@@ -1585,3 +1585,10 @@ scheduled task's last fire was 13 Nov 05:16), so **Give Way had no Tuesday-morni
 - Release Notes (posted 22 Nov): still accurate. Offer €41/share (~€2.05bn), target close Q1 2027; no golden-power notification, no Leonardo or Avio board decision reported (latest dated reporting 18–19 Nov). Nothing makes the film or copy wrong.
 - Be Prepared: nothing new; the Vance quote fix (paraphrase, no quote marks) still waits on the owner's OK.
 Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-iceye-offer-positive-signal-well-consider-it-AJSJIaJC), [Agenzia Nova](https://www.agenzianova.com/en/news/Iceye%27s-lopa-on-Avio-between-Qatari-partners--Leonardo%27s-position-and-Golden-Power/), [Breaking Defense](https://breakingdefense.com/2026/11/iceye-makes-2b-bid-for-italian-rocket-firm-avio/)
+
+## 28 Nov 17:16 check
+- No big development. Pitch fact checks (see the scout files):
+  - **B (No Standing):** confirmed that 33 people plus the association filed, all were turned away for no right of appeal, and five appeals are at the court. The permit also covers a solar plant, so don't frame it as solar replaced. The Yle dates are still to confirm.
+  - **A (Sandbox):** 80+ is OpenAI's own count to the AG and 27 its public count, both per the complaint as reported. Don't use the "53 gap". Read the complaint PDF before stills.
+  - **C (Too Difficult):** the full Truth Social text is consistent across outlets (14 Sep); verify against the original before quoting.
+- Release Notes still accurate. Be Prepared: the Vance fix is pending.
