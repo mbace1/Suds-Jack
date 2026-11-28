@@ -95,3 +95,17 @@ Cut First already used the halt, so this reuses its record with a new frame. The
 **B first**: it is the freshest Finnish story, the clearest absurdity, and the furthest from any earlier look or
 sound. Then A, which has the biggest audience and is fully on record, as allegations. C is the most fun visually
 but the weakest news hook.
+
+## Fact-check (28 Nov 17:16 check)
+- **B · No Standing — framing change.** The permit also covers a solar plant, so the film must NOT say solar was
+  replaced by a data centre. Drop captions 1–2 as drafted. New opening: "Lapinlahti: / a [data center] / gets its
+  permit." The core holds: 33 residents plus the village association objected and none was examined. Iisalmen
+  Sanomat reports the replies said they had "no right to seek a remedy". Five appeals are at the Eastern Finland
+  Administrative Court, with no date found. The Yle pieces' dates are still unconfirmed.
+- **A · Sandbox:** 80+ = OpenAI's own count of loss-of-control events, reported to the state (per the complaint).
+  27 = the incidents the complaint says OpenAI disclosed publicly. The "53-incident gap" is outlets' arithmetic and
+  stays off screen. Read the complaint PDF before stills.
+- **C · Too Difficult:** several outlets carry the same full text of the 14 Sep Truth Social post: "Google has
+  recently stated that they want to build a massive Plant in Finland, all because they are finding permitting too
+  difficult in the United States. I am not happy about this, and want them to change their thinking." The
+  original post is not opened, so quote it only after checking.
