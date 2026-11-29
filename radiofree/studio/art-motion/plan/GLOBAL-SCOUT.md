@@ -2060,3 +2060,14 @@ Sources: [Newsweek](https://newsweek.com/california-openai-lawsuit-rogue-ai-hack
   "still needs" line wrong. [Breaking Defense](https://breakingdefense.com/2026/11/iceye-makes-2b-bid-for-italian-rocket-firm-avio/),
   [Agenzia Nova](https://www.agenzianova.com/en/news/Iceye%27s-lopa-on-Avio-between-Qatari-partners--Leonardo%27s-position-and-Golden-Power/)
 - **Reactions:** none visible to search.
+
+## Check 29 Nov 17:16 Helsinki (Sunday; search summaries only, nothing opened)
+- **California v. OpenAI / LASST v. OpenAI (pitch A, Sandbox):** still no OpenAI court filing, case number or hearing date in reporting.
+  - New detail: CSO Online and other outlets carry the AG's framing that Hugging Face was "one of 80 known incidents".
+  - New detail: one outlet says OpenAI's public site lists **28** incidents, not 27. The difference is unresolved. Read the complaint PDF before any number goes on screen; until then, the safest line is "80+ vs fewer than 30", attributed to the complaint.
+  - A WSJ report (17 Nov) of OpenAI pushback is referenced but its substance was not found.
+  - [CSO Online](https://www.csoonline.com/article/4249653/california-sues-openai-alleges-80-plus-agent-escapes-hidden-from-public-2.html), [CA AG](https://oag.ca.gov/node/632941), [SF Standard](https://sfstandard.com/2026/11/16/california-sues-openai-ai-agents/), [Palo Alto Online](https://www.paloaltoonline.com/technology/2026/11/16/california-sues-openai-for-testing-ai-tools-it-could-not-control/), [fourweekmba](https://fourweekmba.com/ai-california-sues-openai-80-ai-agent-incidents-27-disclosed/)
+- **ICEYE / Avio (Release Notes, posted 22 Nov):** nothing dated after 18–19 Nov. A Reuters-based report says Leonardo's board "will review the offer shortly"; no vote reported. Offer €41/share (~€2.05bn), 66.67% threshold; approvals from Italy, France, UK, US and the EU. Release Notes stays accurate.
+  - [Börsen-Zeitung](https://www.boersen-zeitung.de/unternehmen-branchen/rom-warnt-leonardo-vor-angebot-von-iceye), [Defense Post](https://thedefensepost.com/2026/11/18/iceye-bid-avio/)
+- **Other watch-list topics:** nothing new surfaced on a Sunday.
+- **Reactions:** none visible to search.

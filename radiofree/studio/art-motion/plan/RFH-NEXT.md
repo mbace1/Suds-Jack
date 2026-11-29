@@ -1600,3 +1600,11 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
   minutes before stills. Pitch C: a single Russian outlet mentions a 29 Sep press-conference remark (unverified;
   don't use).
 - Release Notes still accurate. Be Prepared: nothing new; the Vance fix is pending the owner.
+
+## 29 Nov 17:16 check
+- No big development (Sunday).
+- **Pitch A (Sandbox):** one outlet says OpenAI's public list has 28 incidents, not 27. Read the complaint before stills, and keep the on-screen number attributed.
+- **Pitch B (No Standing):** no court step yet.
+- **Pitch C (Too Difficult):** no new statement.
+- **Release Notes:** still accurate.
+- **Be Prepared:** Vance fix still pending the owner's OK.

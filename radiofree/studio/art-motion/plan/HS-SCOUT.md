@@ -1735,3 +1735,12 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
   [ERR](https://www.err.ee/1610138164/trump-kritiseeris-google-i-kava-rajada-soome-andmekeskused),
   [dp.ru](https://www.dp.ru/a/2026/09/30/tramp-rezko-raskritikoval)
 - **Stable / Trade Secret / Count the Trees:** no follow-ups found. Reactions: none visible to search.
+
+## 29 Nov 17:16 Helsinki (Sunday; search summaries only)
+- **HS sweep:** no new Helsingin Sanomat candidate.
+- **Lapinlahti / Alapitkä (pitch B, No Standing):** no court step found at the Eastern Finland Administrative Court, and the Yle dates are still unconfirmed.
+  - Directory listings confirm two separate operators at Alapitkä: Helios Nordic Energy (west of Highway 5) and Greensky Data (~12 ha of industrial land).
+  - MTV has a related piece on data-centre decisions seen by residents as murky and a network forming against them (Lapinlahti, Tuusula); date not shown. A second MTV headline, "Kunta voi rikkoa lakia tietämättään – datakeskuksista linjataan usein piilossa", surfaced as a link only and could not be confirmed. Secondary context only.
+  - [MTV](https://www.mtvuutiset.fi/artikkeli/datakeskuspaatoksia-on-tehty-kuntalaisten-mielesta-hahmaisesti-nyt-sita-vastaan-taistellaan-verkostolla/9390670), [datacentermap](https://www.datacentermap.com/finland/kuopio/helios-lapinlahti-alapitka/), [Baxtel](https://baxtel.com/data-center/greensky-alapitka-lapinlahti)
+- **Trump / Google Finland (pitch C):** nothing new. All coverage is still the 14 Sep Truth Social post (dhnet 14 Sep, Republic World 15 Sep, Dagens PS). No new statement.
+- **Sparta II (Stable), Trade Secret, Count the Trees:** no follow-ups. Reactions: none visible to search.
