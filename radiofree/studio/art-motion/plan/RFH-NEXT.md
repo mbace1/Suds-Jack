@@ -1592,3 +1592,11 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
   - **A (Sandbox):** 80+ is OpenAI's own count to the AG and 27 its public count, both per the complaint as reported. Don't use the "53 gap". Read the complaint PDF before stills.
   - **C (Too Difficult):** the full Truth Social text is consistent across outlets (14 Sep); verify against the original before quoting.
 - Release Notes still accurate. Be Prepared: the Vance fix is pending.
+
+## 29 Nov 07:16 check
+- No big development. Neither lawsuit (California's, LASST's) has a new filing or hearing date. One outlet says
+  the AG seeks $2,500 per violation (unconfirmed).
+- Pitch B: no court step. The council minutes and the Helios/Greensky project companies are now located; read the
+  minutes before stills. Pitch C: a single Russian outlet mentions a 29 Sep press-conference remark (unverified;
+  don't use).
+- Release Notes still accurate. Be Prepared: nothing new; the Vance fix is pending the owner.

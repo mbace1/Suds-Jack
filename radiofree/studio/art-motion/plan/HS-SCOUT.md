@@ -1718,3 +1718,20 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
   - Context, Tribune: Finland's supervisory agency later ordered Google's project company to suspend work at Muhos and Kajaani after more than 300 ha of forest were cleared without a mandatory EIA.
 - **Reactions:** Stable (Sparta II), Trade Secret and Count the Trees: no new follow-ups.
 - Sources: [Yle, objections](https://yle.fi/a/74-20252963), [Yle, five appeals](https://yle.fi/a/74-20256036), [Iisalmen Sanomat](https://www.iisalmensanomat.fi/paikalliset/9877516), [Savon Sanomat](https://www.savonsanomat.fi/paikalliset/9939669), [Matti ja Liisa](https://www.mattijaliisa.fi/paikalliset/9767767), [DCD](https://www.datacenterdynamics.com/en/news/helios-targets-80-hectare-data-center-project-in-lapinlahti-finland/), [Tribune](https://www.tribuneindia.com/news/usa-news/trump-not-happy-with-googles-finland-ai-plan-urges-tech-giant-to-rethink/), [Yle EN](https://yle.fi/a/74-20246367)
+
+## 29 Nov 07:16
+- **HS:** no new hs.fi item in the last ~2 days (search does not reach hs.fi; ERR credits HS for the Google sites).
+- **Pitch B · Lapinlahti (Alapitkä):** no court step found, and Yle's dates are still unconfirmed. New context from
+  search, not opened: the detailed-plan request for ~87 ha at Alapitkä is from Helios 2 Dewberry Oy (a Helios
+  Nordic Energy project company), next to Fingrid's Alapitkä substation. A separate Greensky Data campus
+  (~12 ha) is planned in the same village, which matches the "second data centre" headline. The council
+  minutes (dynasty.lapinlahti.fi) are the primary source to read before stills.
+  [Baxtel](https://baxtel.com/news/helios-plans-80-hectare-data-center-site-in-finland),
+  [Lapinlahti minutes](https://dynasty.lapinlahti.fi/Internet/kokous/2026624-7.PDF)
+- **Pitch C · Trump/Google:** the September post is reported consistently (Kaleva, MTV, Verkkouutiset, ERR, Yle),
+  but the original is still not opened. A Russian outlet (dp.ru, 30 Sep) says Trump also mentioned Finland at a
+  29 Sep press conference after meeting tech executives. That is a single foreign outlet, unverified, and must not
+  be used. [Kaleva](https://www.kaleva.fi/trump-en-ole-tyytyvainen-googlen-miljardi-investoi/13667725),
+  [ERR](https://www.err.ee/1610138164/trump-kritiseeris-google-i-kava-rajada-soome-andmekeskused),
+  [dp.ru](https://www.dp.ru/a/2026/09/30/tramp-rezko-raskritikoval)
+- **Stable / Trade Secret / Count the Trees:** no follow-ups found. Reactions: none visible to search.

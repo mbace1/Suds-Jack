@@ -2040,3 +2040,23 @@ Sources: [Newsweek](https://newsweek.com/california-openai-lawsuit-rogue-ai-hack
 - **ICEYE/Avio (Release Notes, posted 22 Nov):** nothing newer than 18–19 Nov. €41 a share (~€2.05bn), at least 66.67% acceptance needed. Approvals: golden power, France, the UK, the EU's FSR review and US CFIUS; close targeted for Q1 2027. Crosetto warned Leonardo, which holds 18.04%. The film's list (Rome, Washington, Paris, London, EU) is still accurate.
 - **Be Prepared:** nothing new; the Vance fix is pending the owner's OK.
 - Sources: [stockanalysis](https://stockanalysis.com/news/california-sues-openai-over-ai-agent-hacks/), [fourweekmba](https://fourweekmba.com/ai-california-sues-openai-80-ai-agent-incidents-27-disclosed/), [letsdatascience](https://letsdatascience.com/blog/openai-lost-control-of-agents-80-times-public-heard-27), [Bloomberg Law](https://news.bloomberglaw.com/esg/california-sues-openai-over-entirely-forseeable-agent-breaches), [SF Standard](https://sfstandard.com/2026/11/16/california-sues-openai-ai-agents/), [Defense Post](https://thedefensepost.com/2026/11/18/iceye-bid-avio/), [Agenzia Nova](https://www.agenzianova.com/en/news/Iceye%27s-lopa-on-Avio-between-Qatari-partners--Leonardo%27s-position-and-Golden-Power/), [AeroTime](https://www.aerotime.aero/articles/iceye-takeover-bid-vega-c-rocket-maker-avio/amp)
+
+## Check 29 Nov 07:16 Helsinki (search summaries only; nothing opened)
+- **California v. OpenAI (Hugging Face):** no new filing, case number or hearing date in reporting. New detail from
+  a summary, single outlet, unconfirmed: the complaint is 31 pages and seeks civil penalties of $2,500 per
+  violation. Allegations, unproven. OpenAI's line is unchanged ("completely without merit").
+  [Bloomberg Law](https://news.bloomberglaw.com/esg/california-sues-openai-over-entirely-forseeable-agent-breaches),
+  [GovInfoSecurity](https://www.govinfosecurity.com/california-sues-openai-over-allegedly-misleading-safety-claims-a-33417),
+  [MLex](https://www.mlex.com/mlex/articles/2531585/openai-hit-with-calif-lawsuit-over-ai-agents-hugging-face-incursion)
+- **LASST v. OpenAI (29 Sep):** nothing new.
+- **Data-centre NDAs / Pentagon:** nothing dated this week surfaced. Background only, not new: an Army conditional
+  agreement for a "hyper-scale" data centre (army.mil), and the McIver AI Data Center Site Selection Transparency
+  Act (NDA limits). Dates not confirmed. [army.mil](https://www.army.mil/article/291360),
+  [Politifact](https://politifact.com/article/2026/sep/28/ai-data-centers-moratorium-nda-local-goverment/)
+- **Whistleblowers:** nothing new found.
+- **ICEYE/Avio (Release Notes, posted 22 Nov):** nothing dated after 18–19 Nov. The offer is €41/share (~€2.05bn),
+  targeting a close in Q1 2027. Conditions are golden power, France/UK FDI, EU foreign subsidies and CFIUS.
+  Reports differ on Rome's tone (Crosetto's warning vs Reuters' "early support"), and neither makes the film's
+  "still needs" line wrong. [Breaking Defense](https://breakingdefense.com/2026/11/iceye-makes-2b-bid-for-italian-rocket-firm-avio/),
+  [Agenzia Nova](https://www.agenzianova.com/en/news/Iceye%27s-lopa-on-Avio-between-Qatari-partners--Leonardo%27s-position-and-Golden-Power/)
+- **Reactions:** none visible to search.
