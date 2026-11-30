@@ -1608,3 +1608,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Pitch C (Too Difficult):** no new statement.
 - **Release Notes:** still accurate.
 - **Be Prepared:** Vance fix still pending the owner's OK.
+
+## 30 Nov 07:16 check
+- **Global:** no big development. Neither OpenAI suit has a filing or hearing date.
+- **Pitch A (Sandbox):** the public count is **27** in every outlet that reports it (the "28" was a single outlier). Use "80+ told the state, 27 public", attributed to California's complaint.
+- **Pitch B (No Standing):** no court step found; Yle dates still unconfirmed.
+- **Pitch C (Too Difficult):** nothing new.
+- **Release Notes:** still accurate. **Be Prepared:** Vance fix still pending the owner's OK.
