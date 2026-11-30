@@ -1615,3 +1615,8 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Pitch B (No Standing):** no court step found; Yle dates still unconfirmed.
 - **Pitch C (Too Difficult):** nothing new.
 - **Release Notes:** still accurate. **Be Prepared:** Vance fix still pending the owner's OK.
+
+### 30 Nov 17:16 check
+- **Global:** no big development; both OpenAI suits are unchanged. An unsourced claim that Florida and Texas also sued is logged as unverified.
+- **Pitches:** A unchanged ("80+ told the state, 27 public", per the complaint); B no court step; C nothing new.
+- **Release Notes:** still accurate (nothing after 18–19 Nov). **Be Prepared:** the Vance fix is still pending the owner's OK.

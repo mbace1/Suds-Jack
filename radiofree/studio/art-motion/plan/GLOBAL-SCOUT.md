@@ -2077,3 +2077,10 @@ Sources: [Newsweek](https://newsweek.com/california-openai-lawsuit-rogue-ai-hack
 - **ICEYE / Avio (Release Notes):** nothing dated after 18–19 Nov. Same picture: no golden-power notification, no Leonardo or Avio board decision; offer needs 66.67%; target close by Q1 2027. Release Notes stays accurate. [Agenzia Nova](https://www.agenzianova.com/en/news/Iceye%27s-lopa-on-Avio-between-Qatari-partners--Leonardo%27s-position-and-Golden-Power/), [Defense Post](https://thedefensepost.com/2026/11/18/iceye-bid-avio/)
 - **Watch list (NDAs, Pentagon contracts, whistleblowers, GPU probes):** nothing dated this week surfaced; searches return older items only (Anthropic v. Pentagon, March; the Intercept FOIA contracts, Sept).
 - **Reactions:** none visible to search.
+
+## Check 30 Nov 17:16 Helsinki (search summaries only; nothing opened)
+- **No new dated item since 07:16.** California v. OpenAI (16 Nov) and LASST v. OpenAI (29 Sep): still no case number, hearing date or OpenAI court filing in reporting.
+- **Unverified, do not use:** one search summary says Florida and Texas "have sued OpenAI" in connection with the Hugging Face incident. No named outlet surfaced for it, and earlier records have only the Alabama subpoena and the 15-state (Iowa-led) August demand. Check before repeating.
+- **NDAs / Pentagon / whistleblowers / GPU probes:** nothing newer than items already logged (NPR 27 Aug, Politifact 28 Sep).
+- **ICEYE / Avio (Release Notes, posted 22 Nov):** nothing dated after 18–19 Nov. €41/share; 66.67% acceptance threshold (Leonardo's 18.04% matters); golden power "will inevitably" apply, but no notification yet; French, UK, EU and CFIUS clearances pending; target close by Q1 2027. Film still accurate.
+- Sources: [Khaleej Times/AFP](https://www.khaleejtimes.com/business/tech/california-sues-openai-hugging-face-attack), [CA AG subpoena](https://oag.ca.gov/node/630636), [Agenzia Nova](https://www.agenzianova.com/en/news/Iceye%27s-lopa-on-Avio-between-Qatari-partners--Leonardo%27s-position-and-Golden-Power/), [AeroTime](https://www.aerotime.aero/articles/iceye-takeover-bid-vega-c-rocket-maker-avio/amp)
