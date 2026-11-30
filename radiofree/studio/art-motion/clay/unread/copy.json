@@ -1,0 +1,55 @@
+{
+  "film": "unread",
+  "cut": "2D v1 stills (30 Nov, en only). Owner, 30 Nov: 'Go with D, show stills. Then B'. Pitch D of plan/films/55-two-new-pitches-30-nov.md. Device: the object waits. One sealed report on an empty government desk while time passes around it.",
+  "series": "rfh",
+  "captionSize": "big",
+  "argument": "Finland's prime minister ordered a report on AI in government; it was handed in in October and is still unpublished, newspapers have reported what is in it, and his office's strategy chief has not read all of it.",
+  "langs": ["en"],
+  "native_read": { "en": true },
+  "syntax": "'/' breaks a line, [word] is the pop word",
+  "captions": [
+    {
+      "id": "ordered", "role": "setup", "at": "s1+0.4", "until": "s2-0.25", "hold": "s2",
+      "text": { "en": "Finland's PM orders / a report on AI / in [government]." },
+      "source": "PM Petteri Orpo appointed Arto Tenhunen in April 2026 to review how to speed up the use of AI in public administration; term 10 Apr – 31 Oct 2026 (government appointment decision, Hankeikkuna; HS 11 Nov via MTV, Uutissuomalainen, SSS)."
+    },
+    {
+      "id": "handed", "role": "evidence", "at": "s2+0.4", "until": "s3-0.25", "hold": "s3",
+      "text": { "en": "Handed in: / [October]." },
+      "source": "The final report was handed to the PM's Office in October (HS 11 Nov, via MTV, Lansi-Savo/Uutissuomalainen, Demokraatti)."
+    },
+    {
+      "id": "unpublished", "role": "evidence", "at": "s3+0.4", "until": "s4-0.25", "hold": "s4",
+      "text": { "en": "Published: / [not yet]." },
+      "source": "HS 11 Nov: not published; the PM's Office says it has not been shelved and is not finished. Still called 'the unpublished AI report' (julkistamaton tekoalyraportti) by Uutissuomalainen in late November (ESS, Maaseudun Tulevaisuus). Re-check on the day of posting."
+    },
+    {
+      "id": "papers", "role": "evidence", "at": "s4+0.4", "until": "s5-0.25", "hold": "s5",
+      "text": { "en": "Newspapers have / already reported / [what's in it]." },
+      "source": "HS has the report (11 Nov); Yle reported its contents in late November (yle.fi/a/74-20259004); Uutissuomalainen reported its proposals (an 'AI passport' for citizens)."
+    },
+    {
+      "id": "read", "role": "punchline", "at": "s5+0.5", "until": "end-0.3",
+      "text": { "en": "His office's / strategy chief / hasn't read / [all of it] yet." },
+      "source": "Harri Martikainen, head of the PM's Office strategy department, to HS (11 Nov): 'en ole vielä kokonaan ehtinyt lukea sitä' (I have not yet had time to read it all). Paraphrased, no quote marks; not named on screen."
+    }
+  ],
+  "ui": {
+    "folder": { "en": "FINAL REPORT" },
+    "folder2": { "en": "AI IN PUBLIC ADMINISTRATION" },
+    "to": { "en": "TO: PRIME MINISTER'S OFFICE" },
+    "received": { "en": "RECEIVED · OCT 2026" },
+    "paper1": { "en": "HS · 11 NOV" },
+    "paper2": { "en": "YLE" },
+    "paper3": { "en": "UUTISSUOMALAINEN" },
+    "head": { "en": "AI REPORT" },
+    "tag1": { "en": "APPOINTED BY PM PETTERI ORPO · TERM 10 APR – 31 OCT 2026" },
+    "tag2": { "en": "HANDED TO THE PRIME MINISTER'S OFFICE IN OCTOBER" },
+    "tag3": { "en": "PM'S OFFICE: NOT SHELVED, JUST NOT FINISHED (TO HS, 11 NOV)" },
+    "tag4": { "en": "HS 11 NOV · YLE AND UUTISSUOMALAINEN, LATE NOV" },
+    "tag5": { "en": "TO HS, 11 NOV · PARAPHRASED FROM FINNISH" }
+  },
+  "post": {
+    "en": "Finland's PM ordered a report on using AI in government. It was handed in in October and is still unpublished; his office says it isn't finished. HS, Yle and Uutissuomalainen have reported what's in it. The office's strategy chief told HS he hasn't had time to read all of it."
+  }
+}
