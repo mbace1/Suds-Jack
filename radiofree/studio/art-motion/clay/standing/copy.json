@@ -1,0 +1,53 @@
+{
+  "film": "no-standing",
+  "cut": "2D v1 stills (30 Nov, en only). Owner, 30 Nov: 'Go with D, show stills. Then B'. Pitch B of plan/films/54-pitches-30-nov.md, reframed per the 28 Nov fact-check (the permit also covers a solar plant, so the film does not say 'instead of solar'). Device: the pun taken literally — the people who object are laid flat; the permit stays standing.",
+  "series": "rfh",
+  "captionSize": "big",
+  "argument": "In Lapinlahti, Finland, 33 residents and a village group objected to a data center's permits, and the building inspector examined none of the objections because, under the law, none of them had standing.",
+  "langs": ["en"],
+  "native_read": { "en": true },
+  "syntax": "'/' breaks a line, [word] is the pop word",
+  "captions": [
+    {
+      "id": "permit", "role": "setup", "at": "s1+0.4", "until": "s2-0.25", "hold": "s2",
+      "text": { "en": "Lapinlahti, Finland: / a data center / gets its [permit]." },
+      "source": "Helios Nordic Energy's data-center project at Alapitkä, Lapinlahti: a deviation permit for the first phase (5 Aug 2026, per a council member's dissent in the board minutes), then building permits (Yle; Savon Sanomat; Iisalmen Sanomat; Lapinlahti minutes). The permit also covers a solar plant."
+    },
+    {
+      "id": "object", "role": "evidence", "at": "s2+0.4", "until": "s3-0.25", "hold": "s3",
+      "text": { "en": "33 residents / and a village group / [object]." },
+      "source": "33 private individuals and the Lapinlahti-Maailmanparaspaikka association filed rectification requests (Iisalmen Sanomat; Yle: 'dozens')."
+    },
+    {
+      "id": "none", "role": "evidence", "at": "s3+0.4", "until": "s4-0.25", "hold": "s4",
+      "text": { "en": "Objections / examined: [none]." },
+      "source": "The building inspector decided not to examine the requests (Yle yle.fi/a/74-20252963; Iisalmen Sanomat). Not named on screen."
+    },
+    {
+      "id": "why", "role": "evidence", "at": "s4+0.4", "until": "s5-0.25", "hold": "s5",
+      "text": { "en": "The reason: / under the law, / they have [no standing]." },
+      "source": "The objectors were not considered to have a right of appeal under the Building Act; the replies said they had 'no right to seek a remedy' (Iisalmen Sanomat). The association was turned away too, because no environmental impact assessment was applied to the project."
+    },
+    {
+      "id": "still", "role": "punchline", "at": "s5+0.5", "until": "end-0.3",
+      "text": { "en": "Still standing: / the [permit]." },
+      "source": "The station's line. The permits stand; five appeals are now at the Eastern Finland Administrative Court (Yle yle.fi/a/74-20256036), no ruling yet."
+    }
+  ],
+  "ui": {
+    "permit": { "en": "PERMIT" },
+    "permit2": { "en": "DATA CENTER · ALAPITKÄ" },
+    "granted": { "en": "GRANTED" },
+    "stamp": { "en": "NOT EXAMINED" },
+    "banner": { "en": "VILLAGE ASSOCIATION" },
+    "nostanding": { "en": "NO STANDING" },
+    "tag1": { "en": "ALAPITKÄ VILLAGE, LAPINLAHTI · DEVIATION AND BUILDING PERMITS, 2026" },
+    "tag2": { "en": "RECTIFICATION REQUESTS: 33 RESIDENTS AND A LOCAL ASSOCIATION" },
+    "tag3": { "en": "THE BUILDING INSPECTOR DECIDED NOT TO EXAMINE THEM" },
+    "tag4": { "en": "BUILDING ACT · THE ASSOCIATION: NO ENVIRONMENTAL ASSESSMENT, SO NO STANDING EITHER" },
+    "tag5": { "en": "FIVE APPEALS NOW AT THE EASTERN FINLAND ADMINISTRATIVE COURT" }
+  },
+  "post": {
+    "en": "Lapinlahti, Finland: a data center gets its permits. 33 residents and a village association objected. The building inspector examined none of the objections: under the law, they had no standing. Five appeals are now at the administrative court."
+  }
+}
