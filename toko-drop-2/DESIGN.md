@@ -218,6 +218,9 @@ Classic `toko-drop/` remains the historical / hub v221 lineage. Godot port follo
 ### Decision 23 Nov 2026 — every arcade world has its own enemies
 - **Mikael:** "Go ahead, world specific enemies" (the 22 Nov question: A, a signature enemy or two per world, seen mostly there). Each world already had a kind of its own; it now comes about twice as often, and one shared kind that fits the place is favoured there too (v163). The worlds should stay as hard as they were: measured with `scripts/curve.mjs` before it ships.
 
+### Decision 1 Dec 2026 — no separate source repository
+Owner: "Really don't see any need for new repo at this point." 2.0 is worked on in Suds-Jack's `toko-drop-2/`, which has held its tests and scripts since 19 Nov. The §8 item asking for `mbace1/toko-drop` is struck. The pre-v153 history stays in the git bundle on branch `ccr-bc9acb4a-ydet19`; keep that branch as the archive.
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).
@@ -354,6 +357,6 @@ No questions from 18 Nov are open.
 - [x] `main` carries the whole tree (#650).
 - [x] An itch.io kit exists: screenshots, clips, a cover and a zip (at v151).
 - [ ] The itch kit re-shot at the release version.
-- [ ] The source lives in its own repository, `mbace1/toko-drop`, rather than as a bundle.
+- ~~The source lives in its own repository, `mbace1/toko-drop`, rather than as a bundle.~~ Struck (owner, 1 Dec): the source, tests and scripts live in `toko-drop-2/` here.
 - [ ] The release version is tagged, with `VERSIONS.md`, the HUD label and `hub/versions.json` agreeing.
 - [ ] The store or release page text is final, in the languages the target needs.
