@@ -1,0 +1,53 @@
+{
+ "wav": "/tmp/claude-0/-home-user-Suds-Jack/83745c96-d2f6-5fb2-9ae6-f4818d9d4e36/scratchpad/F_wb/build/en/score.wav",
+ "measured": {
+  "I": -14.0,
+  "LRA": 5.9,
+  "TP": -3.1
+ },
+ "limiter": [
+  "None:18.4",
+  "-2:18.4",
+  "-3:17.9",
+  "-4:17.1",
+  "-5:16.3",
+  "-6:15.5",
+  "-7:14.9",
+  "-8:14.3",
+  "-9:13.6",
+  "-10:13.0",
+  "-11:12.8",
+  "-12:12.1",
+  "-14:11.1"
+ ],
+ "ducks": [],
+ "quiet": [],
+ "checks": [
+  {
+   "check": "loudness",
+   "result": "pass",
+   "why": "-14.0 LUFS integrated (target -14.0)"
+  },
+  {
+   "check": "true peak",
+   "result": "pass",
+   "why": "-3.1 dBTP (at most -1.0)"
+  },
+  {
+   "check": "silence",
+   "result": "pass",
+   "why": "no unmarked gap over 1.5 s"
+  },
+  {
+   "check": "continuity",
+   "result": "pass",
+   "why": "0% of the film below \u221235 dBFS outside the quiet spans (at most 8%)"
+  },
+  {
+   "check": "coverage",
+   "result": "pass",
+   "why": "15/15 cues have a sound within 40 ms"
+  }
+ ],
+ "placed": 122
+}

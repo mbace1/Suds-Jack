@@ -1,0 +1,20 @@
+1
+00:00:00,500 --> 00:00:06,179
+In July, an X user wrote a future diary.
+
+2
+00:00:06,929 --> 00:00:12,607
+His date for Riemann: 21 November.
+
+3
+00:00:13,357 --> 00:00:19,036
+20 November: a claimed proof, 17 million
+lines. Not a tweet.
+
+4
+00:00:19,786 --> 00:00:26,536
+21 November: the proof is verified.
+
+5
+00:00:35,857 --> 00:00:43,629
+His next date: 22 January. His birthday.

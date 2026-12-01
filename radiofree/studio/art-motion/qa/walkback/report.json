@@ -1,0 +1,155 @@
+{
+ "lang": "en",
+ "end": 43.92857142857142,
+ "holds": [],
+ "captions": [
+  {
+   "id": "diary",
+   "text": "In July, an X user / wrote a / [future diary].",
+   "plain": "In July, an X user wrote a future diary.",
+   "t0": 0.5,
+   "t1": 6.179,
+   "shown": 5.679,
+   "read": 3,
+   "lastWord": 1.713,
+   "widths": [
+    716,
+    318,
+    532
+   ],
+   "box": {
+    "x": 171,
+    "y": 162,
+    "w": 738,
+    "h": 308
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 3.28,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "date",
+   "text": "His date / for Riemann: / [21 November].",
+   "plain": "His date for Riemann: 21 November.",
+   "t0": 6.929,
+   "t1": 12.607,
+   "shown": 5.679,
+   "read": 2.7,
+   "lastWord": 7.937,
+   "widths": [
+    345,
+    546,
+    568
+   ],
+   "box": {
+    "x": 245,
+    "y": 162,
+    "w": 590,
+    "h": 308
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 1.08,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "claim",
+   "text": "20 November: / a claimed proof, / 17 million lines. / [Not a tweet].",
+   "plain": "20 November: a claimed proof, 17 million lines. Not a tweet.",
+   "t0": 13.357,
+   "t1": 19.036,
+   "shown": 5.679,
+   "read": 4,
+   "lastWord": 15.244,
+   "widths": [
+    590,
+    690,
+    631,
+    504
+   ],
+   "box": {
+    "x": 184,
+    "y": 162,
+    "w": 712,
+    "h": 406
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 2.83,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "verified",
+   "text": "21 November: / the proof is / [verified].",
+   "plain": "21 November: the proof is verified.",
+   "t0": 19.786,
+   "t1": 26.536,
+   "shown": 6.75,
+   "read": 2.75,
+   "lastWord": 20.817,
+   "widths": [
+    568,
+    472,
+    352
+   ],
+   "box": {
+    "x": 245,
+    "y": 162,
+    "w": 590,
+    "h": 308
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 1.18,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "next",
+   "text": "His next date: / [22 January]. / His birthday.",
+   "plain": "His next date: 22 January. His birthday.",
+   "t0": 35.857,
+   "t1": 43.629,
+   "shown": 7.771,
+   "read": 3,
+   "lastWord": 37.002,
+   "widths": [
+    578,
+    496,
+    547
+   ],
+   "box": {
+    "x": 240,
+    "y": 162,
+    "w": 600,
+    "h": 308
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 3.55,
+    "busy": 0
+   },
+   "native": true
+  }
+ ],
+ "frames": 1318,
+ "fps": 30
+}
