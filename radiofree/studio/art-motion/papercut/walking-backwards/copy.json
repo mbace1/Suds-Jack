@@ -1,0 +1,135 @@
+{
+  "film": "walking-backwards",
+  "cut": "Papercut v2 on the restored engine (1 Dec). Owner: 'How about you get all of the fidelity and quality back' → option 1, papercut at Chair Is Taken quality. Owner's pitch: pitches/2026-11-30-walking-backwards.md; disclosure kept (owner, 1 Dec).",
+  "series": "rfh",
+  "captionSize": "big",
+  "argument": "In July an X user wrote a future diary dating Riemann's fall to 21 November; a claimed proof came on the 20th and was verified on the 21st; he says it was a joke and his next date, 22 January, is his birthday.",
+  "langs": [
+    "en"
+  ],
+  "native_read": {
+    "en": true
+  },
+  "syntax": "'/' breaks a line, [word] is the pop word",
+  "captions": [
+    {
+      "id": "diary",
+      "role": "setup",
+      "at": "s1+0.5",
+      "until": "s2-0.25",
+      "hold": "s2",
+      "text": {
+        "en": "In July, an X user / wrote a / [future diary]."
+      },
+      "source": "Myk is Walking Backwards (@mykola), post of 21 Jul 2026, 01:16 UTC: a 'future diary' (x.com/mykola/status/2079374972456255615; owner's pitch). Not named on screen."
+    },
+    {
+      "id": "date",
+      "role": "evidence",
+      "at": "s2+0.5",
+      "until": "s3-0.25",
+      "hold": "s3",
+      "text": {
+        "en": "His date / for Riemann: / [21 November]."
+      },
+      "source": "The diary's first entry: 21 Nov 2026, the Riemann hypothesis falls, 'and the proof fits in a tweet' (owner's pitch, from the post)."
+    },
+    {
+      "id": "claim",
+      "role": "evidence",
+      "at": "s3+0.5",
+      "until": "s4-0.25",
+      "hold": "s4",
+      "text": {
+        "en": "20 November: / a claimed proof, / 17 million lines. / [Not a tweet]."
+      },
+      "source": "Levent Alpöge released a Claude-assisted proof of the Riemann hypothesis with a Lean 4 formalisation of about 17 million lines on 20 Nov 2026 (Wikipedia 'Alpöge's proof of the Riemann hypothesis'; Medium write-up; owner's pitch). Re-read the Lean community blog before posting (unreachable from the build machine)."
+    },
+    {
+      "id": "verified",
+      "role": "evidence",
+      "at": "s4+0.5",
+      "until": "s5-0.25",
+      "hold": "s5",
+      "text": {
+        "en": "21 November: / the proof is / [verified]."
+      },
+      "source": "21 Nov 2026: the Lean FRO and the Mathlib Initiative said the formal statement and proof check (joint statement; secondary reports). Human reading of the argument is still under way — said in the tag."
+    },
+    {
+      "id": "next",
+      "role": "punchline",
+      "at": "s6+0.5",
+      "until": "end-0.3",
+      "text": {
+        "en": "His next date: / [22 January]. / His birthday."
+      },
+      "source": "Myk, 25 Nov 2026, 15:36 UTC (x.com/mykola/status/2125614652348375350): 22 January is his birthday; 21 November was an anniversary; he is not a time traveler; The Song was poetry. The diary's next entry is 22 Jan 2027."
+    }
+  ],
+  "ui": {
+    "dated": {
+      "en": "21 JULY 2026"
+    },
+    "l1": {
+      "en": "It's November 21st, 2026."
+    },
+    "l2": {
+      "en": "…and the proof fits in a tweet."
+    },
+    "song": {
+      "en": "14 FEB · The Song is first played…"
+    },
+    "kiosk": {
+      "en": "KIOSKI"
+    },
+    "lines": {
+      "en": "17 000 000 LINES"
+    },
+    "stamp": {
+      "en": "VERIFIED"
+    },
+    "claim": {
+      "en": "CLAIM"
+    },
+    "b1": {
+      "en": "how did he know??"
+    },
+    "b2": {
+      "en": "is he from the future"
+    },
+    "b3": {
+      "en": "bitcoin price in 2027?"
+    },
+    "b4": {
+      "en": "what is The Song"
+    },
+    "w1": {
+      "en": "NOT A TIME TRAVELER"
+    },
+    "w2": {
+      "en": "NOV 21: AN ANNIVERSARY"
+    },
+    "w3": {
+      "en": "JAN 22: MY BIRTHDAY"
+    },
+    "w4": {
+      "en": "THE SONG: POETRY"
+    },
+    "score": {
+      "en": "WHO'S KEEPING SCORE?"
+    },
+    "tag4": {
+      "en": "VERIFIED IN LEAN · HUMANS ARE STILL READING IT"
+    },
+    "tag5": {
+      "en": "HIS WORDS, 25 NOV · THE REPLIES: PARAPHRASED"
+    },
+    "disclosure": {
+      "en": "MADE WITH ANTHROPIC'S TOOLS"
+    }
+  },
+  "post": {
+    "en": "In July he wrote that Riemann would fall on 21 November, and that the proof would fit in a tweet. A claim landed on the 20th: 17 million lines. The formal proof was verified on the 21st. He says he is not a time traveler, and that 22 January is his birthday. Who's keeping score?"
+  }
+}

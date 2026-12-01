@@ -1,0 +1,77 @@
+{
+ "kind": "engine",
+ "engine": "wb",
+ "bpm": 112,
+ "fps": 30,
+ "libs": [
+  "scenes/rfa_kit.js",
+  "scenes/toko_master.js",
+  "scenes/rfm_kit.js",
+  "scenes/rfp_kit.js",
+  "scenes/rfp_clean.js",
+  "scenes/wb_kit.js"
+ ],
+ "scenes": [
+  "wb_room",
+  "wb_page",
+  "wb_street",
+  "wb_cal",
+  "wb_walk",
+  "wb_next"
+ ],
+ "shots": [
+  {
+   "id": "wb_room",
+   "beats": 12,
+   "cues": {
+    "date": 0.5,
+    "write": 1.5
+   }
+  },
+  {
+   "id": "wb_page",
+   "beats": 12,
+   "cues": {
+    "tweet": 1.0,
+    "dates": 2.4
+   }
+  },
+  {
+   "id": "wb_street",
+   "beats": 12,
+   "cues": {
+    "tram": 0.2,
+    "brick": 3.0
+   }
+  },
+  {
+   "id": "wb_cal",
+   "beats": 14,
+   "cues": {
+    "claim": 0.6,
+    "stamp": "word:verified",
+    "replies": 2.4
+   }
+  },
+  {
+   "id": "wb_walk",
+   "beats": 16,
+   "cues": {
+    "w1": 0.8,
+    "w2": 2.7,
+    "w3": 4.6,
+    "w4": 6.5
+   }
+  },
+  {
+   "id": "wb_next",
+   "beats": 16,
+   "cues": {
+    "circle": 1.2,
+    "score": 4.6
+   }
+  }
+ ],
+ "quiet": [],
+ "keep": []
+}
