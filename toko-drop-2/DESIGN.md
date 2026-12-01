@@ -67,6 +67,7 @@ Classic `toko-drop/` remains the historical / hub v221 lineage. Godot port follo
 | Campaign challenges as portable Arcade strategies | Campaign rooms + mutators exist; "strategy export to Arcade" not named as a system | Design + plumbing |
 | Joint merge process | No producer checklist yet | Process |
 | Arcade = deliberate enemy/wave curriculum | Wave directors exist; "history of gaming" curriculum still open in roadmap | Content design |
+| Daily/weekly challenges and progression (owner, 1 Dec 2026: "Plan a system…") | DAILY run (v118), grades, crown, RECORDS; nothing builds up across sessions | **PROPOSAL** in [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md); its §9 questions go to Mikael one at a time |
 
 ---
 
@@ -223,6 +224,10 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 
 ### Decision 1 Dec 2026 — room 12 asks for aim and position (Claude's room call)
 - **UNDERTOW (room 12)** asked for position and movement; neither changed what either bot scored. On the current, what is hard to hit is a body the floor is carrying, so the room's skill is **aim** (DESIGN 21 Nov: aim is hitting what is hard to hit) — without leading, the sharp bot's score halves. Its **position** is a step downstream of the pack, so the current brings the bodies onto the gun close. Both pay both bots (v164). Owner: "move on to room 12" under "Recommend and choose will be the answer to all room questions".
+
+### Decision 1 Dec 2026 — nothing earned makes a score mode easier
+- **Mikael:** "A", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q1.
+- **Locks:** what a player earns is new asks, looks and knowledge, never strength. ARCADE, HARDCADE, DAILY and the campaign's rooms stay comparable between players and between a player's own runs. Difficulty may be turned *up* for score (the DARES proposal, §5.2), never bought down. The rest of that plan stays PROPOSAL; its questions 2–6 come one at a time.
 
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
