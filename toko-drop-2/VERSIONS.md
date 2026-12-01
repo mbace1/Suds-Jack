@@ -19,6 +19,14 @@
     Never `--no-verify`.
 -->
 
+## v164 — 2026-12-01
+**Room 12 asks for what it pays: lead the drift, and let the current bring them**
+- UNDERTOW (room 12, THE WELL) asked for position and movement, and the strategy report (`scripts/strategy.mjs`) found neither moved a thing: the bots score the same with and without them, to the point. What does pay there is aim — a body on THE WELL's current moves at 2.6 m/s on top of its own walk, and without leading its shots the sharp bot's score halves (13.9k → 6.9k, 12 seeds; leading alone changes almost nothing in rooms 2, 5 and 8). And standing a step downstream of the pack, where the current carries the bodies onto the gun close and a close kill heats the most, adds a little (sharp 13.9k → 14.7k, average 8.2k → 8.7k). The room now asks for aim and position (`plan.strategy`), names its place (`plan.place: "downstream"`), and the bot plays that place (`scripts/bot.mjs`). Worlds 2–3 still pair every two skills at least once (room 17 keeps position + movement). Report, 24 seeds: pays both, sideways and upright. Lines re-measured (`scripts/room-tiers.mjs --both --write`): S/A/B/C 15000/8700/7600/4000 (was 14000/8000/6800/3300), HARD 23000/12000/11000/6100 (was 21000/11000/9900/8600).
+- `itch/tokodropv164.html`; the hub note and `hub/versions.json` at 164.
+- Cache tokens `?v=163` → `?v=164`; HUD label → `2.0 · v164`
+
+---
+
 ## v163 — 2026-11-23
 **Every arcade world has its own enemies**
 - Owner, 23 Nov: "Go ahead, world specific enemies" (DESIGN 22 Nov, A: a signature enemy or two per world, seen mostly there). A world's own kind (HOPPA, WORMA, BUBBLA, STEAMA, SALMA, SKATA, GLOWA, MIRRA — only ever drawn in its world) now comes at `speciesWeight` 6, not 3 (worlds 4–9; the driveway and the sewer keep their 4 and 3), and each world also favours one of the shared kinds that belongs to its place, four copies more in its draw (`favour`): the driveway REDD, the sewer SLUDGE, the cistern SPLITTA, the boiler PYRA, the river RIBBON, the ice YELA, the deep CLOAKER, the core MAGNA. In the ice's late waves the two are about half of the mob's draws (were about a quarter). Measured against the old worlds (`scripts/curve.mjs`, 24 seeds, the average bot's first tries): ORANGE (a shooter) in the driveway and a doubled HOPPA took world 2 from 79% to 38%, SLUG in the sewer took world 3 from 25% to 8%; with REDD, SLUDGE and the old weights they are 67% and 25%. Worlds 4–9 against v162, 24 seeds, sharp / average first tries: 4: 67/0 → 67/4, 5: 79/17 → 83/17, 6: 42/8 → 46/4, 7: 71/29 → 79/42, 8: 58/4 → 83/8, 9: 54/0 → 54/0 — no world harder.
