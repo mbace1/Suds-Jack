@@ -1,0 +1,154 @@
+{
+ "lang": "en",
+ "end": 23.2,
+ "holds": [],
+ "captions": [
+  {
+   "id": "ordered",
+   "text": "Finland's PM / orders a report / on AI in / [government].",
+   "plain": "Finland's PM orders a report on AI in government.",
+   "t0": 0.4,
+   "t1": 4.15,
+   "shown": 3.75,
+   "read": 3.45,
+   "lastWord": 1.924,
+   "widths": [
+    532,
+    632,
+    308,
+    558
+   ],
+   "box": {
+    "x": 213,
+    "y": 162,
+    "w": 654,
+    "h": 406
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 0.56,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "handed",
+   "text": "Handed in: / [October].",
+   "plain": "Handed in: October.",
+   "t0": 4.8,
+   "t1": 8.35,
+   "shown": 3.55,
+   "read": 1.95,
+   "lastWord": 5.27,
+   "widths": [
+    457,
+    369
+   ],
+   "box": {
+    "x": 301,
+    "y": 162,
+    "w": 479,
+    "h": 210
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 0.58,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "unpublished",
+   "text": "Published: / [not yet].",
+   "plain": "Published: not yet.",
+   "t0": 9,
+   "t1": 13.15,
+   "shown": 4.15,
+   "read": 1.95,
+   "lastWord": 9.561,
+   "widths": [
+    449,
+    322
+   ],
+   "box": {
+    "x": 305,
+    "y": 162,
+    "w": 471,
+    "h": 210
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 0.59,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "papers",
+   "text": "Newspapers have / already reported / [what's in it].",
+   "plain": "Newspapers have already reported what's in it.",
+   "t0": 13.8,
+   "t1": 17.55,
+   "shown": 3.75,
+   "read": 3.3,
+   "lastWord": 15.217,
+   "widths": [
+    765,
+    722,
+    483
+   ],
+   "box": {
+    "x": 147,
+    "y": 162,
+    "w": 787,
+    "h": 308
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 2.02,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "read",
+   "text": "His office's / strategy chief / hasn't read / [all of it] yet.",
+   "plain": "His office's strategy chief hasn't read all of it yet.",
+   "t0": 18.3,
+   "t1": 22.9,
+   "shown": 4.6,
+   "read": 3.7,
+   "lastWord": 20.096,
+   "widths": [
+    454,
+    596,
+    484,
+    459
+   ],
+   "box": {
+    "x": 231,
+    "y": 162,
+    "w": 618,
+    "h": 406
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 1.29,
+    "busy": 0
+   },
+   "native": true
+  }
+ ],
+ "frames": 696,
+ "fps": 30
+}

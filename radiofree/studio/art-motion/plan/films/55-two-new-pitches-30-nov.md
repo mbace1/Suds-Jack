@@ -75,3 +75,8 @@ lands home. The phrase repeats, a little faster every lap.
 **D is the strongest of all five for one watch**: everyone gets "the report on speed is late, and unread". It is
 HS-sourced and needs no prior knowledge. E is the most impressive picture, but it is the heaviest build (3D) and the
 most fact-checking, and it carries the Anthropic disclosure.
+
+## D · Unread — built 1 Dec (owner: "Yes, continue")
+`films/01-12-Helsinki6-Unread.mp4` (with the sign-off), `-loop.mp4`, `.en.srt`; preview `previews/01-12-RFH-Unread-en.mp4`;
+QA in `qa/unread/` (text 70 pass, 1 warn: the argument is 38 words; sound 5 pass, −14.0 LUFS, −3.0 dBTP). Own kit: OFFICE
+(`pipeline/sound/office.py`). Not posted; waiting on the owner. Re-check on the day that the report is still unpublished.
