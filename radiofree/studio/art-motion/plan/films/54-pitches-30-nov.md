@@ -99,3 +99,8 @@ snow-shovel scrape and the chime once more, out of tune.
 ## Order
 **B, then A, then C.** B is the freshest, the clearest absurdity in one watch, and needs no prior knowledge. A has the
 largest audience and is fully on the record as allegations. C waits for a news peg.
+
+## B · No Standing — built 1 Dec (owner: "Yes, continue")
+`films/01-12-Helsinki7-No-Standing.mp4` (with the sign-off), `-loop.mp4`, `.en.srt`; preview `previews/01-12-RFH-No-Standing-en.mp4`;
+QA in `qa/standing/` (text 69 pass, 0 warn; sound 5 pass, −14.2 LUFS, −3.2 dBTP). Own kit: SNOWFIELD (`pipeline/sound/snowfield.py`).
+Not posted; waiting on the owner. Re-check on the day that no court ruling has come.

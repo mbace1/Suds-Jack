@@ -1,0 +1,154 @@
+{
+ "lang": "en",
+ "end": 22.8,
+ "holds": [],
+ "captions": [
+  {
+   "id": "permit",
+   "text": "Lapinlahti, / Finland: / a data center / gets its [permit].",
+   "plain": "Lapinlahti, Finland: a data center gets its permit.",
+   "t0": 0.4,
+   "t1": 4.15,
+   "shown": 3.75,
+   "read": 3.55,
+   "lastWord": 2.06,
+   "widths": [
+    456,
+    345,
+    567,
+    640
+   ],
+   "box": {
+    "x": 209,
+    "y": 162,
+    "w": 662,
+    "h": 406
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 0.7,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "object",
+   "text": "33 residents / and a village / group [object].",
+   "plain": "33 residents and a village group object.",
+   "t0": 4.8,
+   "t1": 8.75,
+   "shown": 3.95,
+   "read": 3,
+   "lastWord": 5.99,
+   "widths": [
+    518,
+    546,
+    565
+   ],
+   "box": {
+    "x": 247,
+    "y": 162,
+    "w": 587,
+    "h": 308
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 0.88,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "none",
+   "text": "Objections / examined: [none].",
+   "plain": "Objections examined: none.",
+   "t0": 9.4,
+   "t1": 13.35,
+   "shown": 3.95,
+   "read": 2.3,
+   "lastWord": 10.097,
+   "widths": [
+    461,
+    713
+   ],
+   "box": {
+    "x": 172,
+    "y": 162,
+    "w": 735,
+    "h": 210
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 0.79,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "why",
+   "text": "The reason: / under the law, / they have / [no standing].",
+   "plain": "The reason: under the law, they have no standing.",
+   "t0": 14,
+   "t1": 17.95,
+   "shown": 3.95,
+   "read": 3.45,
+   "lastWord": 15.569,
+   "widths": [
+    495,
+    607,
+    426,
+    535
+   ],
+   "box": {
+    "x": 225,
+    "y": 162,
+    "w": 629,
+    "h": 406
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 0.86,
+    "busy": 0
+   },
+   "native": true
+  },
+  {
+   "id": "still",
+   "text": "Still standing: / the [permit].",
+   "plain": "Still standing: the permit.",
+   "t0": 18.7,
+   "t1": 22.5,
+   "shown": 3.8,
+   "read": 2.35,
+   "lastWord": 19.375,
+   "widths": [
+    588,
+    472
+   ],
+   "box": {
+    "x": 235,
+    "y": 162,
+    "w": 610,
+    "h": 210
+   },
+   "inSafe": true,
+   "inRail": false,
+   "covers": [],
+   "busy": {
+    "edge": 0.91,
+    "busy": 0
+   },
+   "native": true
+  }
+ ],
+ "frames": 684,
+ "fps": 30
+}

@@ -121,7 +121,7 @@ const SHOTS = [
   { t0: () => T.s1, fx: 540, fy: 980, sy: 1160, z0: 1.7, z1: 1.8 },
   { t0: () => T.s2, fx: 540, fy: 1290, sy: 1230, z0: 1.0, z1: 1.04 },
   { t0: () => T.s3, fx: 540, fy: 1320, sy: 1240, z0: 1.0, z1: 1.0 },
-  { t0: () => T.s4, fx: 540, fy: 1540, sy: 1360, z0: 1.12, z1: 1.18 },
+  { t0: () => T.s4, fx: 540, fy: 1500, sy: 1470, z0: 1.05, z1: 1.1 },
   { t0: () => T.s5, fx: 540, fy: 1240, sy: 1220, z0: 0.98, z1: 1.12 },
 ];
 const shotAt = (t) => { for (let i = SHOTS.length - 1; i >= 0; i--) if (t >= SHOTS[i].t0()) return i; return 0; };
@@ -140,7 +140,7 @@ function frame(t, captions = true) {
   snowfall(t);
   const top = g.createLinearGradient(0, 0, 0, 700); top.addColorStop(0, 'rgba(8,12,30,.9)'); top.addColorStop(0.6, 'rgba(8,12,30,.6)'); top.addColorStop(1, 'rgba(8,12,30,0)'); g.fillStyle = top; g.fillRect(0, 0, W, 700);
   grain(t); CAP.bug(g);
-  const tg = (a0, a1) => clamp((t - a0) / 0.3) * clamp((a1 - t) / 0.3); for (const [k, a0, a1] of TAGS) tag(UI[k], tg(a0, a1));
+  const tg = (a0, a1) => clamp((t - a0) / 0.3) * clamp((a1 - t) / 0.3); for (const [k, a0, a1] of TAGS) tag(UI[k], tg(a0, a1), k === 'tag5' ? 1800 : 1700);
   if (captions) CAP.draw(g, P, t, { busy: BUSY || {} });
   return out;
 }
