@@ -67,6 +67,7 @@ Classic `toko-drop/` remains the historical / hub v221 lineage. Godot port follo
 | Campaign challenges as portable Arcade strategies | Campaign rooms + mutators exist; "strategy export to Arcade" not named as a system | Design + plumbing |
 | Joint merge process | No producer checklist yet | Process |
 | Arcade = deliberate enemy/wave curriculum | Wave directors exist; "history of gaming" curriculum still open in roadmap | Content design |
+| Daily/weekly challenges and progression (owner, 1 Dec 2026: "Plan a system…") | DAILY run (v118), grades, crown, RECORDS; nothing builds up across sessions | **PROPOSAL** in [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md); its §9 questions go to Mikael one at a time |
 
 ---
 
