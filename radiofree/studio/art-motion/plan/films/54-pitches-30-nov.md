@@ -104,3 +104,9 @@ largest audience and is fully on the record as allegations. C waits for a news p
 `films/01-12-Helsinki7-No-Standing.mp4` (with the sign-off), `-loop.mp4`, `.en.srt`; preview `previews/01-12-RFH-No-Standing-en.mp4`;
 QA in `qa/standing/` (text 69 pass, 0 warn; sound 5 pass, −14.2 LUFS, −3.2 dBTP). Own kit: SNOWFIELD (`pipeline/sound/snowfield.py`).
 Not posted; waiting on the owner. Re-check on the day that no court ruling has come.
+
+## Owner, 1 Dec, on both previews
+"Unread video seems like it needs to wait for more and the other video seems too violent. Also both the videos visually are
+too simple and basic ai looking." → Unread: HOLD (wait for the report or more news). No Standing: HOLD (the stamping and
+toppling read as violence). Lesson for every next film: flat 2D canvas vectors read as generic AI art; use the textured
+house kits (papercut, clay) built from a reference, and judge the look against it before captions.
