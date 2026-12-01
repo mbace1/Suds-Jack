@@ -459,6 +459,7 @@ function paintDeadAir(p) {
   talk.appendChild(el('p', 'bulletin-line dead-progress',
     dug.length >= m ? c.done : dead.fill(c.progress, { n: dug.length, m })));
   wrap.appendChild(talk);
+  converse(talk, lang, dug);
 
   wrap.appendChild(el('p', 'tally-head', c.jobs));
   for (const d of dead.DROPS) {
@@ -489,6 +490,54 @@ function paintDeadAir(p) {
     box.appendChild(save);
     wrap.appendChild(box);
   }
+}
+
+// THE HANDLER TALKS BACK (Ink, inkle's narrative language — DEAD_AIR.md
+// "Ink"). The static lines above are already the handler; this swaps them for
+// the conversation in ink/handler.<lang>.ink once the runtime and the compiled
+// story arrive, so a failed import leaves him saying what he always said.
+// Deliberately NOT precached (128 KB for a stop past the sign-off): offline,
+// the scripted lines are the handler. The page tells the story what has been dug up; the story decides what
+// there is to ask about. Nothing is saved: every visit is a fresh call.
+async function converse(talk, lang, dug) {
+  let story;
+  try {
+    const [{ Story }, mod] = await Promise.all([
+      import('../vendor/ink-2.3.2.mjs?v=74'),
+      import(`./ink/handler.${lang}.js?v=74`).catch(() => import('./ink/handler.en.js?v=74')),
+    ]);
+    story = new Story(mod.default);
+    story.variablesState.dug = dug.length;
+    story.variablesState.total = dead.DROPS.length;
+    for (const d of dead.DROPS) story.variablesState[d.secret.replace(/-/g, '_')] = dug.includes(d.secret);
+  } catch (err) {
+    console.warn('[rfh] the handler stays scripted:', err);
+    return;
+  }
+  if (!talk.isConnected) return;          // the page repainted while it loaded
+  talk.innerHTML = '';
+  talk.classList.add('inked');
+  const step = () => {
+    while (story.canContinue) {
+      const line = story.Continue().trim();
+      if (line) talk.appendChild(el('p', 'bulletin-line', line));
+    }
+    if (!story.currentChoices.length) return;
+    const asks = el('div', 'dead-asks');
+    story.currentChoices.forEach((ch, i) => {
+      const b = el('button', 'dead-ask', ch.text);
+      b.type = 'button';
+      b.onclick = () => {
+        asks.remove();
+        talk.appendChild(el('p', 'bulletin-line dead-you', ch.text));
+        story.ChooseChoiceIndex(i);
+        step();
+      };
+      asks.appendChild(b);
+    });
+    talk.appendChild(asks);
+  };
+  step();
 }
 
 function saveCard(id, lang) {

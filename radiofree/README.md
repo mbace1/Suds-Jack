@@ -314,6 +314,7 @@ collapses into a regular dot grid — the gulf water column did exactly that. Us
 
 ```sh
 NODE_PATH=/opt/node22/lib/node_modules node radiofree/test/smoke.cjs
+node radiofree/test/ink.mjs   # the dead-air Ink stories, bare node (DEAD_AIR.md "Ink")
 ```
 
 Sixty-two checks, most of them in a real browser — plus a block that drives the

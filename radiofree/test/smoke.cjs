@@ -641,6 +641,30 @@ async function main() {
      da.got === 1 && da.secrets.length === 1 && /Pasila/.test(da.secrets[0]) && da.fresh === 1, JSON.stringify(da));
   ok('the drops not yet dug link into their cabinets', da.go.length === 2 && da.go.every(h => /^\.\.\/[a-z-]+\/\?drop=/.test(h)), JSON.stringify(da.go));
   ok('a dug secret can be saved as a card', da.card === 1, String(da.card));
+  // The handler is an Ink story (ink/handler.*.ink): with one secret dug he
+  // offers four things to say — who, why, the secret, and goodbye — and
+  // answering one is a conversation, not a page that resets.
+  await page.waitForFunction(() => document.querySelectorAll('.post.dead-air .dead-ask').length > 0, null, { timeout: 8000 }).catch(() => {});
+  const asks = await go(() => [...document.querySelectorAll('.post.dead-air .dead-ask')].map(b => b.textContent));
+  ok('the handler talks back: one question per secret dug, plus who, why and goodbye',
+     asks.length === 4 && asks.some(a => /Pasila/.test(a)), JSON.stringify(asks));
+  await go(() => [...document.querySelectorAll('.post.dead-air .dead-ask')].find(b => /Pasila/.test(b.textContent)).click());
+  await wait(200);
+  const after = await go(() => ({
+    text: document.querySelector('.post.dead-air .dead-handler').innerText,
+    asks: [...document.querySelectorAll('.post.dead-air .dead-ask')].map(b => b.textContent),
+    you: (document.querySelector('.post.dead-air .dead-you') || {}).textContent,
+  }));
+  ok('...asking about a secret gets an answer and takes the question away',
+     /night shift/.test(after.text) && after.you === 'The woman in Pasila.' && after.asks.length === 3 && !after.asks.some(a => /Pasila/.test(a)),
+     JSON.stringify(after.asks));
+  await go(() => [...document.querySelectorAll('.post.dead-air .dead-ask')].pop().click());
+  await wait(200);
+  const bye = await go(() => ({
+    text: document.querySelector('.post.dead-air .dead-handler').innerText,
+    asks: document.querySelectorAll('.post.dead-air .dead-ask').length,
+  }));
+  ok('...and goodbye ends it', bye.asks === 0 && /Leave the dial/.test(bye.text), bye.text.slice(-80));
   for (const lang of ['fi', 'ja']) {
     await go((l) => __rfh.debug.setLang(l), lang);
     await wait(900);

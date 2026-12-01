@@ -4,6 +4,16 @@
 
 ---
 
+## Claude (2026-12-01) — v74: the handler talks back (Ink)
+
+Owner: *"start with Ink for dead air"*. Dead air's handler is an Ink story now
+(`ink/handler.{en,fi,ja}.ink` → `node tools/ink.mjs` → `js/ink/`), played by a
+vendored inkjs 2.3.2 runtime that loads only on the dead-air stop and falls
+back to the old scripted lines. Not precached (the `vendor/` rule). New gate:
+`node radiofree/test/ink.mjs` (7/7); smoke 92/92 (3 new). Details: `DEAD_AIR.md`
+"Ink". Same v74 token — this has not shipped yet; v73 on the site is the
+table catch-up. The fi and ja lines are drafts.
+
 ## Claude (2026-10-13) — v74: dead air, and the social cut
 
 Owner direction this session: *"organize and work on moving things forward"*

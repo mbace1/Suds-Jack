@@ -12,6 +12,17 @@
 - **`GATE`** in `js/deadair.js`: `false` (open). On, dead air needs a typed key; the weekly-code scheme is not built yet.
 - Gates: `test/smoke.cjs` plants a best past one line and below another and asserts exactly one secret digs up; fi and ja are checked for leftover English.
 
+## Ink — the handler talks back (v74, owner 2026-12-01: *"start with Ink for dead air"*)
+
+The handler is a conversation now, written in **Ink** (inkle's narrative language, MIT, the one *80 Days* and *Heaven's Vault* were written in) and played by **inkjs 2.3.2**.
+
+- **Where the words live.** `ink/handler.en.ink` is the source; `handler.fi.ink` and `handler.ja.ink` follow it knot for knot and choice for choice (both drafts, needing a native read). Edit the `.ink`, then `node radiofree/tools/ink.mjs` compiles them to `js/ink/handler.<lang>.js`. Nobody edits those.
+- **What it does.** The opening lines are the old ones. Then the listener has things to say: *Who are you?*, *Why hide things in games?*, one question per **dug** secret, and a goodbye. Questions are used once. The page sets five variables before the story starts (`dug`, `total`, one per secret) and the story decides what there is to ask about. Adding a drop means adding its `VAR` and its `* {secret} [...]` choice in all three files.
+- **No build step, no install.** The runtime is vendored (`vendor/ink-2.3.2.mjs`, 128 KB) and loaded only when dead air is painted. The compiler is vendored for the tool alone (`tools/vendor/ink-full-2.3.2.mjs`, 250 KB) and never reaches a listener. A compiled story is a JS module, not a JSON fetch, so it rides the same `?v=` token as everything else.
+- **It may do nothing.** If the runtime or the story fails to load, the static lines in `js/deadair.js` `COPY` are the handler, exactly as in the first v74 build. It is **not precached** (the gate keeps `vendor/` out of the offline shell), so the first offline visit gets the scripted handler; once loaded online the worker keeps it.
+- **Gates.** `node radiofree/test/ink.mjs` (bare node, 7 checks): the compiled modules match the sources; every language walked down every choice path under all 8 combinations of dug secrets (24 walks) reaches the end with no error and no unfilled `{var}`; fi and ja offer exactly the choices en does, everywhere (checked against a control: deleting one ja choice fails it); and a secret's question appears only once it is dug. `test/smoke.cjs` adds three browser checks: four things to say with one secret dug, asking about it answers and removes the question, goodbye ends it.
+- **Why Ink and not `toko/js/chat.js`.** The counter's tree is hand-built JS with its own parser. Ink gives the dead air what a story needs and the counter does not: state that remembers what was said, conditional lines, and a text format the owner can write in directly ([Inky](https://github.com/inkle/inky) is a free editor with a live preview). The parser idea (§10.2) still stands, on top of this.
+
 ## Decided (owner)
 
 | | |
@@ -97,9 +108,10 @@ No account. No server. No leaderboard. No body for Toko. No real names. No secon
 ## 10. Next (v2)
 
 1. **Piece III — the mask.** Grim register, the mask as the device: a listener in the tram-stop queue who takes the mask off and finds the light still blinking in their pocket. Drawn from *You Looked At It*, under invented names. Its drop: a fourth cabinet whose best is really written to disk (Powder `powderBest` or Paper Route `paperRouteHi`).
-2. **The handler parser**: `toko/js/chat.js`'s typed parser in the panel, topics opened by the listener's own words.
-3. **The card in the house style?** The card is a social asset, and the films have moved to papercut. Decide whether it follows them or stays a frame off the station.
-4. Tune the three drop lines from real runs.
+2. **The handler parser**: typed words matched to the Ink story's choices (and to locked ones the menu never shows), the way the counter's parser rewards using your own words.
+3. **The pieces in Ink.** The secrets are still static text in `js/deadair.js`; a piece that branches (Piece III's mask, taken off or not) is the first one worth moving.
+4. **The card in the house style?** The card is a social asset, and the films have moved to papercut. Decide whether it follows them or stays a frame off the station.
+5. Tune the three drop lines from real runs.
 
 ## 11. Still to decide, later, one at a time
 
