@@ -221,6 +221,9 @@ Classic `toko-drop/` remains the historical / hub v221 lineage. Godot port follo
 ### Decision 1 Dec 2026 — no separate source repository
 Owner: "Really don't see any need for new repo at this point." 2.0 is worked on in Suds-Jack's `toko-drop-2/`, which has held its tests and scripts since 19 Nov. The §8 item asking for `mbace1/toko-drop` is struck. The pre-v153 history stays in the git bundle on branch `ccr-bc9acb4a-ydet19`; keep that branch as the archive.
 
+### Decision 1 Dec 2026 — room 12 asks for aim and position (Claude's room call)
+- **UNDERTOW (room 12)** asked for position and movement; neither changed what either bot scored. On the current, what is hard to hit is a body the floor is carrying, so the room's skill is **aim** (DESIGN 21 Nov: aim is hitting what is hard to hit) — without leading, the sharp bot's score halves. Its **position** is a step downstream of the pack, so the current brings the bodies onto the gun close. Both pay both bots (v164). Owner: "move on to room 12" under "Recommend and choose will be the answer to all room questions".
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).
