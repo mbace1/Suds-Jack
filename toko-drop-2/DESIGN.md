@@ -225,6 +225,10 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 ### Decision 1 Dec 2026 — room 12 asks for aim and position (Claude's room call)
 - **UNDERTOW (room 12)** asked for position and movement; neither changed what either bot scored. On the current, what is hard to hit is a body the floor is carrying, so the room's skill is **aim** (DESIGN 21 Nov: aim is hitting what is hard to hit) — without leading, the sharp bot's score halves. Its **position** is a step downstream of the pack, so the current brings the bodies onto the gun close. Both pay both bots (v164). Owner: "move on to room 12" under "Recommend and choose will be the answer to all room questions".
 
+### Decision 1 Dec 2026 — nothing earned makes a score mode easier
+- **Mikael:** "A", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q1.
+- **Locks:** what a player earns is new asks, looks and knowledge, never strength. ARCADE, HARDCADE, DAILY and the campaign's rooms stay comparable between players and between a player's own runs. Difficulty may be turned *up* for score (the DARES proposal, §5.2), never bought down. The rest of that plan stays PROPOSAL; its questions 2–6 come one at a time.
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).
