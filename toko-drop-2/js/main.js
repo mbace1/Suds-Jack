@@ -7,40 +7,40 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=164';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=164';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=164';
-import { kindOf } from './sim/species/bosskit.js?v=164';
-import { buildFloor } from './render/floor.js?v=164';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=164';
-import * as worldsSim from './sim/worlds.js?v=164';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=164';
-import * as reshapeSim from './sim/reshape.js?v=164';
-import { Scenery } from './render/scenery.js?v=164';
-import { DRIFT, CALM } from './render/kit.js?v=164';
-import { Transit } from './render/transit.js?v=164';
-import { Splats } from './render/splats.js?v=164';
-import { Actors } from './render/actors.js?v=164';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=164';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=164';
-import { Specimen } from './render/specimen.js?v=164';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=164';
-import { heroState } from './sim/hero.js?v=164';
-import { stage as stagePk } from './sim/pickups.js?v=164';
-import { Input } from './input.js?v=164';
-import { UI, t, timeText, LANGS, getLang, setLang, goalText, bossName } from './ui.js?v=164';
-import { Announcer } from './announcer.js?v=164';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=164';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=164';
-import { Sound } from './audio.js?v=164';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=164';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=164';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=164';
-import { Readout } from './readout.js?v=164';
-import { Meter, device, Quality } from './meter.js?v=164';
-import * as record from './record.js?v=164';
-import { dailySeed } from './sim/rng.js?v=164';
-import { machine } from './fsm.js?v=164';
+import { TUNING } from './tuning.js?v=165';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=165';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=165';
+import { kindOf } from './sim/species/bosskit.js?v=165';
+import { buildFloor } from './render/floor.js?v=165';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=165';
+import * as worldsSim from './sim/worlds.js?v=165';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=165';
+import * as reshapeSim from './sim/reshape.js?v=165';
+import { Scenery } from './render/scenery.js?v=165';
+import { DRIFT, CALM } from './render/kit.js?v=165';
+import { Transit } from './render/transit.js?v=165';
+import { Splats } from './render/splats.js?v=165';
+import { Actors } from './render/actors.js?v=165';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=165';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=165';
+import { Specimen } from './render/specimen.js?v=165';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=165';
+import { heroState } from './sim/hero.js?v=165';
+import { stage as stagePk } from './sim/pickups.js?v=165';
+import { Input } from './input.js?v=165';
+import { UI, t, timeText, LANGS, getLang, setLang, goalText, bossName } from './ui.js?v=165';
+import { Announcer } from './announcer.js?v=165';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=165';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=165';
+import { Sound } from './audio.js?v=165';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=165';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=165';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=165';
+import { Readout } from './readout.js?v=165';
+import { Meter, device, Quality } from './meter.js?v=165';
+import * as record from './record.js?v=165';
+import { dailySeed } from './sim/rng.js?v=165';
+import { machine } from './fsm.js?v=165';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -70,6 +70,15 @@ const voidHex = '#' + new THREE.Color(T.render.clearColor).getHexString();
 document.documentElement.style.setProperty('--void', voidHex);
 document.querySelector('meta[name="theme-color"]')?.setAttribute('content', voidHex);
 
+// v165: a browser that can draw neither way (no WebGPU adapter, no WebGL 2 context) is told so in a sentence, in its
+// own language, instead of meeting three's TypeError from inside the WebGL backend (DESIGN §8 E). WebGPU-less browsers
+// with WebGL 2 are untouched: three falls back to it by itself
+async function canDraw() {
+  try { const c = document.createElement('canvas').getContext('webgl2'); if (c) { c.getExtension('WEBGL_lose_context')?.loseContext(); return true; } } catch {}
+  if (params.has('webgl')) return false;
+  try { return !!(await navigator.gpu?.requestAdapter()); } catch { return false; }
+}
+if (!(await canDraw())) { window.__fault?.(t('noGraphics')); await new Promise(() => {}); }
 const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: params.has('webgl') });
 renderer.setPixelRatio(Math.min(devicePixelRatio, T.render.maxPixelRatio));
 // v86: AUTO QUALITY — the pixel ratio a step down on a phone that cannot keep
@@ -636,9 +645,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=164';
-import { Lens } from './render/lens.js?v=164';
-import { setSceneSun } from './render/sun.js?v=164';
+import { STYLES } from './render/style.js?v=165';
+import { Lens } from './render/lens.js?v=165';
+import { setSceneSun } from './render/sun.js?v=165';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -850,7 +859,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=164`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=165`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
