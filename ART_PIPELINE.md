@@ -309,6 +309,18 @@ has.**
 
 ---
 
+## Blockbench — the simpler path, not yet tried
+
+For **low-poly props and simple rigs** (CONCRETE's PS1 register, Eeri's toy
+machines), Blockbench is box-and-plane modelling in a free desktop/web app and
+exports `.glb`, which Stage 5 already loads. It is a GUI with no CLI, so
+nothing here has been tested; `TOOLS.md` § *Blockbench* has the check to run
+first (export one prop, load it through the asset seam, check scale and
+facing). It does **not** replace Meshy for characters (§0's rule stands); it is
+the option for the props where Blender has been the bottleneck.
+
+---
+
 ## Verification — what actually catches things
 
 | check | catches | why the obvious thing missed it |
