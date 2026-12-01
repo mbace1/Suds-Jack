@@ -6,7 +6,7 @@
 // coming by looking ahead (plan() below). Moved here from room-tiers.mjs in v42
 // so the passes play the same game.
 import { TUNING as T } from '../js/tuning.js?v=31';
-import { strands } from '../js/sim/formation.js?v=163';
+import { strands } from '../js/sim/formation.js?v=164';
 
 // v56 (owner, 2026-10-28: "Better line bots"): every skill looks AHEAD the way
 // v55's expert did, because a person reads a bullet's line and a hopper's tell,
@@ -120,6 +120,12 @@ export function think(w, mem, K) {
   // lesson, "risk, position"), and the planner below takes it out of the lunge's way
   const ang = w.mode === 'campaign' && (K.reads ?? 0) >= 0.5 ? live.find((g) => g.isBoss && g.kind === 'angler' && g.s?.armour === true && g.s.state === 'creep') : null;
   if (ang && !goalPoint) goalPoint = { x: ang.s.lx, z: ang.s.lz, k: Math.hypot(ang.s.lx - h.x, ang.s.lz - h.z) > 3.5 ? 1.6 : -0.6 };
+  // v164: THE WELL's UNDERTOW (room 12, `plan.place: 'downstream'`): stand a step downstream of the pack, and the
+  // current brings the bodies onto your gun close, where a kill heats the most (sim/heat.js killHeat)
+  if (!goalPoint && w.rule?.kind === 'current' && w.room?.level?.plan?.place === 'downstream' && live.length) {
+    let cx = 0, cz = 0; for (const g of live) { cx += g.x; cz += g.z; }
+    goalPoint = { x: cx / live.length + Math.cos(w.rule.angle) * 2, z: cz / live.length + Math.sin(w.rule.angle) * 2, k: 0.6 };
+  }
   if (off.has('position')) goalPoint = null;
   if (goalPoint) pull(goalPoint.x, goalPoint.z, goalPoint.k);
   // the target: keep at range with a gun, close in with the CUT
