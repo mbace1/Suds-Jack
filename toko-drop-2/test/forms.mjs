@@ -3,9 +3,9 @@
 // touch, a dash cuts it and a death snaps it; the director lays both out, and world 1 has neither.
 //
 //   node test/forms.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=163';
-import { TUNING as T } from '../js/tuning.js?v=163';
-import * as formation from '../js/sim/formation.js?v=163';
+import { createWorld, step, api } from '../js/sim/world.js?v=164';
+import { TUNING as T } from '../js/tuning.js?v=164';
+import * as formation from '../js/sim/formation.js?v=164';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

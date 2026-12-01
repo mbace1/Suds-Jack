@@ -218,6 +218,12 @@ Classic `toko-drop/` remains the historical / hub v221 lineage. Godot port follo
 ### Decision 23 Nov 2026 — every arcade world has its own enemies
 - **Mikael:** "Go ahead, world specific enemies" (the 22 Nov question: A, a signature enemy or two per world, seen mostly there). Each world already had a kind of its own; it now comes about twice as often, and one shared kind that fits the place is favoured there too (v163). The worlds should stay as hard as they were: measured with `scripts/curve.mjs` before it ships.
 
+### Decision 1 Dec 2026 — no separate source repository
+Owner: "Really don't see any need for new repo at this point." 2.0 is worked on in Suds-Jack's `toko-drop-2/`, which has held its tests and scripts since 19 Nov. The §8 item asking for `mbace1/toko-drop` is struck. The pre-v153 history stays in the git bundle on branch `ccr-bc9acb4a-ydet19`; keep that branch as the archive.
+
+### Decision 1 Dec 2026 — room 12 asks for aim and position (Claude's room call)
+- **UNDERTOW (room 12)** asked for position and movement; neither changed what either bot scored. On the current, what is hard to hit is a body the floor is carrying, so the room's skill is **aim** (DESIGN 21 Nov: aim is hitting what is hard to hit) — without leading, the sharp bot's score halves. Its **position** is a step downstream of the pack, so the current brings the bodies onto the gun close. Both pay both bots (v164). Owner: "move on to room 12" under "Recommend and choose will be the answer to all room questions".
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).
@@ -329,6 +335,7 @@ No questions from 18 Nov are open.
 - [x] Boss grade lines re-measured with `scripts/boss-tiers.mjs` with the phases and kinds on (v157).
 - [ ] Room 1 asks for the simplest strategy, and the campaign climbs in tiers that ask for more complex ones, with fun twists and easier stretches along the way: a roller coaster (owner, 18 Nov).
 - [ ] A new world opens **fresh**: a breath, then the squeeze. World 8's first hit at about 1 s is answered (v155 measured it).
+  - *Measured 1 Dec (v164, for the owner to tick or not):* an ARCADE world walked into as a run walks in (the 1.5 s breather after the droplet lands, then its first wave at `entry` [2, 1] waves' less pressure), the average bot, 24 seeds a world. The median first hit is 17–55 s in every world (world 8: 21 s); the earliest are 3.5–6.5 s in, in 0–6 runs of 24 a world (world 3 the most, 6 of 24: WORMA reaching you). The v155 "about 1 s" was a world started straight on its first wave, with no breather and before fair spawns (v158). Tried and not taken: the first wave landing at least 10 m off (no change: the bodies land on the ring far off already), and `entry` [4, 2] or [6, 3] (early hits 19 → 15 or 10 of 216 runs, within noise of each other; a weak knob, as v59 found). A body is dangerous from its first step by the owner's rule (2026-10-22), so a settling-in pause is not offered.
 - [ ] Worlds 7–9 keep rising instead of pressing like world 6 (§6 row 4).
 - [ ] World-specific enemies looked into: a world's own species take a bigger share of its swarm waves, with the rest of the roster still in them (owner, 18 Nov).
 - [ ] Survive-for-score rooms say one goal, not a clock and a points line (§6 rows 1 and 6). **PROPOSAL**
@@ -354,6 +361,6 @@ No questions from 18 Nov are open.
 - [x] `main` carries the whole tree (#650).
 - [x] An itch.io kit exists: screenshots, clips, a cover and a zip (at v151).
 - [ ] The itch kit re-shot at the release version.
-- [ ] The source lives in its own repository, `mbace1/toko-drop`, rather than as a bundle.
+- ~~The source lives in its own repository, `mbace1/toko-drop`, rather than as a bundle.~~ Struck (owner, 1 Dec): the source, tests and scripts live in `toko-drop-2/` here.
 - [ ] The release version is tagged, with `VERSIONS.md`, the HUD label and `hub/versions.json` agreeing.
 - [ ] The store or release page text is final, in the languages the target needs.
