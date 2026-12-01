@@ -29,6 +29,7 @@ Until v156 the gates lived only in the 2.0 source bundle; they are in `test/` an
     bash scripts/smoke.sh                                   # the gate before every commit (bare node + the browser)
     node test/<name>.mjs                                    # one bare-node suite: sim, hero, species, campaign, bossphases, follow…
     NODE_PATH=$(npm root -g) node test/smoke.mjs --quick --gl   # the browser smoke alone; --gl in a sandbox with no GPU
+    NODE_PATH=$(npm root -g) node test/nographics.cjs           # a browser without WebGPU: falls back to WebGL 2, or (with neither) says so
 
 - **`--gl`** runs every scenario on WebGL 2. Without a GPU, WebGPU fails and the browser smoke reports a black screen for every scenario. The browser smoke takes 20–40 minutes under SwiftShader; run it in the background.
 - **Tokens:** a test imports `../js/x.js?v=N` at the game's own token. A test on an old token loads a second copy of the module, and two copies of a module do not share state: v156 found five suites failing for that reason alone. `scripts/bump-version.sh <N>` moves `test/` and `scripts/` with the game; `scripts/check-tokens.mjs` skips `itch/` (minified) and `tools/`.
