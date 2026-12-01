@@ -1627,3 +1627,21 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
   are still unpinned (~26 Nov), carried as "late Nov". Captions hold.
 - **No Standing (stills):** no court step; captions hold.
 - **Release Notes:** still accurate. **Be Prepared:** the Vance fix is pending.
+
+## Check 1 Dec 17:16 Helsinki
+- **Global:** no big development. California v. OpenAI and LASST v. OpenAI: no ruling, case number or OpenAI filing
+  reported; OpenAI's line unchanged ("completely without merit"). ICEYE/Avio: no decision, approvals pending (nothing
+  after 18–19 Nov). Release Notes still accurate.
+- **Walking Backwards (built, waiting on the owner) — FLAG caption 4 ("21 November: the proof is verified").**
+  Secondary sources DISAGREE on the verification: Scientific American says independent researchers verified it;
+  Cryptobriefing and OfficeChai say experts still need to check it; an explainx blog and a Hacker News comment cite a
+  Lean community blog post saying the Lean/Mathlib communities certified it on 21 Nov. No primary Lean FRO / Mathlib
+  Initiative joint statement surfaced in search (the Lean blog host is unreachable from the build machine).
+  Alpöge released NO natural-language proof (Wikipedia, via search summary). Recommendation: say what was checked, not
+  more — e.g. "21 November: / the Lean proof / [checks out]." with the tag "CHECKED BY MACHINE · HUMANS ARE STILL
+  READING IT", OR keep "verified" only after the Lean blog statement is read. Caption 3 (20 Nov, claimed proof,
+  ~17 million lines) holds across sources. Myk's posts (25 Nov walk-back, later posts) are not indexed by search:
+  they rest on the owner's pitch links only; re-open them on X before posting. 22 Jan 2027 is his diary's next date
+  (pitch).
+- **Unread / No Standing (on hold):** nothing new found.
+- **Be Prepared:** the Vance fix is still pending.

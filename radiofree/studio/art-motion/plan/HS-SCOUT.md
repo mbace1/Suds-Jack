@@ -1771,3 +1771,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **Stable / Trade Secret / Count the Trees:** no follow-ups found. Reactions: none visible to search.
   [Lapinlahti minutes](https://dynasty.lapinlahti.fi/Internet/kokous/1F6AEDCEX5BFDX4ACAXADE3X06AAE1C8945C-8-44425.PDF),
   [valtioneuvosto.fi](https://valtioneuvosto.fi/-/hallitus-vauhdittaa-tekoalyn-hyodyntamista-julkisessa-hallinnossa)
+
+## Check 1 Dec 17:16 Helsinki
+- HS / Yle sweep (datakeskus, Lapinlahti, Orpo's AI report): no new item dated in the last ~2 days surfaced; search
+  returned only older Yle topic pages (Forssa, Seinäjoki). Orpo's AI report: no publication found. Lapinlahti: no court
+  step found. Stable / Trade Secret / Count the Trees: no follow-ups. Reactions: none visible to search.

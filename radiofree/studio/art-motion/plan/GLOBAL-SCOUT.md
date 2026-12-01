@@ -2094,3 +2094,17 @@ Sources: [Newsweek](https://newsweek.com/california-openai-lawsuit-rogue-ai-hack
 - **Trump / Google Finland:** nothing new. **Be Prepared:** nothing new; the Vance fix is pending the owner's OK.
   [Defense Post](https://thedefensepost.com/2026/11/18/iceye-bid-avio/), [Milano Finanza](https://www.milanofinanza.it/news/avio-iceye-faro-golden-power-2724557),
   [GovInfoSecurity](https://www.govinfosecurity.com/california-sues-openai-over-allegedly-misleading-safety-claims-a-33417)
+
+## Check 1 Dec 17:16 Helsinki
+- **Alpöge / Claude Riemann hypothesis claim (Walking Backwards; touches Anthropic → disclosure on the film):**
+  announced 20 Nov 2026 as a first-person note on his website with a Lean formalisation, no conventional paper and no
+  natural-language proof. Verification status is reported inconsistently: Scientific American ("later verified by
+  independent researchers"); Cryptobriefing ("experts say verification is still needed"); OfficeChai (earlier: nobody
+  had checked it); explainx blog + an HN comment linking the Lean community blog (Lean/Mathlib certified 21 Nov). A
+  separate, earlier Anthropic result (Alpöge & Furman: >67% of zeros on the critical line, Lean-checked, replayed by a
+  third party) is often confused with it — keep them apart. No joint FRO/Mathlib statement text found by search.
+  Sources: scientificamerican.com (Anthropic mathematician … Riemann hypothesis), cryptobriefing.com, officechai.com,
+  explainx.ai, news.ycombinator.com/item?id=50574968.
+- **OpenAI / Hugging Face suits:** unchanged (LASST 29 Sep; California 16 Nov; SF Superior Court; no hearing date).
+- **ICEYE / Avio:** unchanged; no Leonardo or Avio board decision; golden power pending.
+- Reactions: none new visible to search.
