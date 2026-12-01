@@ -5,9 +5,9 @@
 // stream (an ordinary run) how they played moves the waves after the first.
 //
 //   node test/daily.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=164';
-import { TUNING as T } from '../js/tuning.js?v=164';
-import { dailySeed } from '../js/sim/rng.js?v=164';
+import { createWorld, step, api } from '../js/sim/world.js?v=165';
+import { TUNING as T } from '../js/tuning.js?v=165';
+import { dailySeed } from '../js/sim/rng.js?v=165';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

@@ -19,6 +19,15 @@
     Never `--no-verify`.
 -->
 
+## v165 — 2026-12-01
+**A browser that can draw neither way is told so**
+- DESIGN §8 E asked that "a desktop browser without WebGPU gets a fallback or a clear message". Checked at v164: three's `WebGPURenderer` falls back to WebGL 2 by itself, with no `?webgl` — a Chromium with no WebGPU adapter, and one with `navigator.gpu` removed altogether, both reach the title as `· webgl2` with no page error. But a browser with NEITHER met three's own `Cannot read properties of null (reading 'getSupportedExtensions')` in the fault box. `js/main.js` now checks before it builds the renderer (a WebGL 2 context, else a WebGPU adapter) and, with neither, puts one sentence in the fault box in the player's language (`noGraphics`, en/ja/fi: try a current Chrome, Edge, Firefox or Safari, or turn on hardware acceleration) and goes no further. A browser with either is untouched.
+- `test/nographics.cjs` (browser, as the smoke): the WebGL-2-only boot and the neither boot, each with no page error. Falsified: against v164's `main.js` the neither boot fails it on the TypeError.
+- `itch/tokodropv165.html`; the hub note and `hub/versions.json` at 165.
+- Cache tokens `?v=164` → `?v=165`; HUD label → `2.0 · v165`
+
+---
+
 ## v164 — 2026-12-01
 **Room 12 asks for what it pays: lead the drift, and let the current bring them**
 - UNDERTOW (room 12, THE WELL) asked for position and movement, and the strategy report (`scripts/strategy.mjs`) found neither moved a thing: the bots score the same with and without them, to the point. What does pay there is aim — a body on THE WELL's current moves at 2.6 m/s on top of its own walk, and without leading its shots the sharp bot's score halves (13.9k → 6.9k, 12 seeds; leading alone changes almost nothing in rooms 2, 5 and 8). And standing a step downstream of the pack, where the current carries the bodies onto the gun close and a close kill heats the most, adds a little (sharp 13.9k → 14.7k, average 8.2k → 8.7k). The room now asks for aim and position (`plan.strategy`), names its place (`plan.place: "downstream"`), and the bot plays that place (`scripts/bot.mjs`). Worlds 2–3 still pair every two skills at least once (room 17 keeps position + movement). Report, 24 seeds: pays both, sideways and upright. Lines re-measured (`scripts/room-tiers.mjs --both --write`): S/A/B/C 15000/8700/7600/4000 (was 14000/8000/6800/3300), HARD 23000/12000/11000/6100 (was 21000/11000/9900/8600).
