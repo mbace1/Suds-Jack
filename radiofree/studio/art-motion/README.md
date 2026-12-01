@@ -4,7 +4,7 @@ Films drawn in code with the third-party skill **huashu-art-motion**
 (github.com/alchaincyf/huashu-art-motion, installed user-level, reviewed before
 use: local-only engine; its optional TTS module calls a ByteDance API and was
 not used). Only OUR files live here — scenes, film tables, the score, the
-review. The engine is copied fresh from the skill:
+review. The engine is **vendored in this repo** at `am/代码工程/` (MIT; see `am/VENDOR.md`), so a fresh machine has it — it used to live only on the session machine and was lost once (1 Dec 2026). Stage a scratch copy to render in (the render copies scenes into it), and run it with the Python Playwright that matches the machine's Chromium (`node -p "require('playwright/package.json').version"` with NODE_PATH set; `pipeline/build.py` does this itself). The original install, for reference:
 
 ```sh
 cp -R ~/.claude/skills/huashu-art-motion/scripts/engine <proj>/代码工程

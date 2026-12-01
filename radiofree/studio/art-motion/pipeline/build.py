@@ -36,13 +36,16 @@ fails = []
 npm = ':'.join(filter(None, [os.environ.get('NODE_PATH'), subprocess.run(['node', '-p', "require('path').resolve(process.execPath, '../../lib/node_modules')"], capture_output=True, text=True).stdout.strip()]))
 if (OUT / 'frames').exists() and '--resume-picture' not in a: shutil.rmtree(OUT / 'frames')   # --resume-picture: a page render cut short carries on
 FJ = json.load(open(FILM / 'film.json')) if (FILM / 'film.json').exists() else {'kind': 'page'}
+# the Python Playwright must match the machine's preinstalled Chromium, which moves between machines (1.56 → 1.63 on 1 Dec):
+# read the version off the global node playwright that ships with that browser rather than pinning one
+PW = subprocess.run(['node', '-p', "require(require('path').resolve(process.execPath, '../../lib/node_modules/playwright/package.json')).version"], capture_output=True, text=True).stdout.strip() or '1.56.0'
 if FJ['kind'] == 'engine':
     ENGINE = Path(opt('engine')).resolve(); key = FJ['engine']
     run('node', HERE / 'plan.mjs', FILM, LANG, OUT)                                    # the timeline, from the copy
     for lib in FJ['libs'] + [f'scenes/{s}.js' for s in FJ['scenes']]: shutil.copy(ART / lib, ENGINE / lib)   # stage: the repo is the source
     shutil.copy(OUT / 'film-plan.js', ENGINE / 'scenes' / f'{key}_plan.js'); shutil.copy(OUT / 'eras.js', ENGINE / f'eras_{key}.js')
     if not ('--reuse-picture' in a and (OUT / 'picture.mp4').exists()):         # --reuse-picture: the scenes did not change, only words or sound
-        run('uv', 'run', '-q', '--with', 'playwright==1.56.0', 'python', ENGINE / 'render.py', '--film', key, '--width', '1080', '--height', '1920',
+        run('uv', 'run', '-q', '--with', f'playwright=={PW}', 'python', ENGINE / 'render.py', '--film', key, '--width', '1080', '--height', '1920',
             '--fps', FJ['fps'], '--out', OUT / 'picture.mp4', cwd=ENGINE)
     if (OUT / 'src').exists(): shutil.rmtree(OUT / 'src')
     (OUT / 'src').mkdir(); run('ffmpeg', '-y', '-loglevel', 'error', '-i', OUT / 'picture.mp4', '-q:v', '2', OUT / 'src' / 'f%05d.jpg')
