@@ -121,7 +121,7 @@ const SHOTS = [
   { t0: () => T.s1, fx: 540, fy: 980, sy: 1160, z0: 1.7, z1: 1.8 },
   { t0: () => T.s2, fx: 540, fy: 1290, sy: 1230, z0: 1.0, z1: 1.04 },
   { t0: () => T.s3, fx: 540, fy: 1320, sy: 1240, z0: 1.0, z1: 1.0 },
-  { t0: () => T.s4, fx: 540, fy: 1540, sy: 1280, z0: 1.15, z1: 1.2 },
+  { t0: () => T.s4, fx: 540, fy: 1540, sy: 1360, z0: 1.12, z1: 1.18 },
   { t0: () => T.s5, fx: 540, fy: 1240, sy: 1220, z0: 0.98, z1: 1.12 },
 ];
 const shotAt = (t) => { for (let i = SHOTS.length - 1; i >= 0; i--) if (t >= SHOTS[i].t0()) return i; return 0; };
@@ -146,7 +146,7 @@ function frame(t, captions = true) {
 }
 let BUSY = null; if (Q.get('busy') !== '0') BUSY = CAP.measureBusy(g, P, (t) => frame(t, false));
 const LOOKS = [{ name: '1-permit', t: EV.granted + 0.8 }, { name: '2-object', t: EV.upEnd + 0.8 }, { name: '3-none', t: EV.st2 + 1.0 }, { name: '4-why', t: EV.ban + 1.2 }, { name: '5-still', t: EV.glow + 1.2 }];
-window.__film = { fps: FPS, frames: Math.round(DUR * FPS), events: { ...T, lang: LANG, ...EV, cueNames, ...CAP.events(P), quiet: [] }, lang: LANG,
+window.__film = { fps: FPS, frames: Math.round(DUR * FPS), events: { ...T, lang: LANG, ...EV, cueNames, ...CAP.events(P), quiet: [], ups: DOLLS.map((d) => +d.up.toFixed(3)), falls: DOLLS.map((d) => +(d.fall + 0.29).toFixed(3)) }, lang: LANG,
   report: { ...CAP.report(g, P, { keep: () => [], busy: BUSY || {} }) },
   looks: LOOKS.map((l) => ({ name: l.name })), look(i) { return frame(LOOKS[i].t).toDataURL('image/png'); },
   frame(i, q = 0.92) { return frame(i / FPS).toDataURL('image/jpeg', q); },
