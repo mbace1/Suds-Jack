@@ -1620,3 +1620,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Global:** no big development; both OpenAI suits are unchanged. An unsourced claim that Florida and Texas also sued is logged as unverified.
 - **Pitches:** A unchanged ("80+ told the state, 27 public", per the complaint); B no court step; C nothing new.
 - **Release Notes:** still accurate (nothing after 18–19 Nov). **Be Prepared:** the Vance fix is still pending the owner's OK.
+
+### 1 Dec 07:16 check
+- **Global:** no big development; both OpenAI suits are unchanged; ICEYE/Avio has nothing after 19 Nov.
+- **Unread (stills):** the report is still unpublished; no new PM's Office statement. The Yle/Uutissuomalainen dates
+  are still unpinned (~26 Nov), carried as "late Nov". Captions hold.
+- **No Standing (stills):** no court step; captions hold.
+- **Release Notes:** still accurate. **Be Prepared:** the Vance fix is pending.

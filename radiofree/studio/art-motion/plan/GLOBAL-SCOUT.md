@@ -2084,3 +2084,13 @@ Sources: [Newsweek](https://newsweek.com/california-openai-lawsuit-rogue-ai-hack
 - **NDAs / Pentagon / whistleblowers / GPU probes:** nothing newer than items already logged (NPR 27 Aug, Politifact 28 Sep).
 - **ICEYE / Avio (Release Notes, posted 22 Nov):** nothing dated after 18–19 Nov. €41/share; 66.67% acceptance threshold (Leonardo's 18.04% matters); golden power "will inevitably" apply, but no notification yet; French, UK, EU and CFIUS clearances pending; target close by Q1 2027. Film still accurate.
 - Sources: [Khaleej Times/AFP](https://www.khaleejtimes.com/business/tech/california-sues-openai-hugging-face-attack), [CA AG subpoena](https://oag.ca.gov/node/630636), [Agenzia Nova](https://www.agenzianova.com/en/news/Iceye%27s-lopa-on-Avio-between-Qatari-partners--Leonardo%27s-position-and-Golden-Power/), [AeroTime](https://www.aerotime.aero/articles/iceye-takeover-bid-vega-c-rocket-maker-avio/amp)
+
+## Check 1 Dec 07:16 Helsinki
+- **No big development.** California v. OpenAI and LASST v. OpenAI: no OpenAI court filing, case number or hearing
+  found. OpenAI's public line is unchanged ("completely without merit"). The newest coverage is mid-November.
+- **ICEYE / Avio (Release Notes, posted 22 Nov):** nothing dated after 18–19 Nov. €41/share (max €2,052,657,251 per
+  the offer notice); Leonardo (18.04%) to weigh it "in coordination with the government"; golden power applies but
+  no formal notification as of 19 Nov; France, UK, EU FSR and CFIUS approvals pending. The film still holds.
+- **Trump / Google Finland:** nothing new. **Be Prepared:** nothing new; the Vance fix is pending the owner's OK.
+  [Defense Post](https://thedefensepost.com/2026/11/18/iceye-bid-avio/), [Milano Finanza](https://www.milanofinanza.it/news/avio-iceye-faro-golden-power-2724557),
+  [GovInfoSecurity](https://www.govinfosecurity.com/california-sues-openai-over-allegedly-misleading-safety-claims-a-33417)

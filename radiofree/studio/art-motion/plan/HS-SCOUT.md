@@ -1756,3 +1756,18 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **Lapinlahti / Alapitkä (pitch B):** no Eastern Finland Administrative Court step found. Municipal documents again confirm the ~87 ha Helios plan area next to Fingrid's Alapitkä substation and a building-inspector permit dated 5 Aug 2026. One council document notes that grid-connection blasting would likely be audible in every Alapitkä home (background only). [Lapinlahti minutes](https://dynasty.lapinlahti.fi/Internet/kokous/1F6AEDCEX5BFDX4ACAXADE3X06AAE1C8945C-8-44425.PDF)
 - **Trump / Google Finland (pitch C):** nothing new since the 14 Sep Truth Social post. Muhos is still "in development" on Google's own site.
 - Stable / Trade Secret / Count the Trees: no follow-ups. Reactions: none visible to search.
+
+### 1 Dec 07:16
+- **Unread / Orpo's AI report (Tenhunen):** no publication found. Searches of valtioneuvosto.fi releases found no
+  report, publication date or new statement from the PM's Office, so caption 3 ("Published: not yet") still holds.
+  Still unpinned: the exact date of the Yle content story (yle.fi/a/74-20259004; a search summary on 30 Nov put it
+  about 4 days old, so ~26 Nov) and the Uutissuomalainen "julkistamaton tekoälyraportti … tekoälypassia" piece (ESS,
+  Maaseudun Tulevaisuus, undated in results). Both are carried as "late Nov". Caption 4 ("Newspapers have already
+  reported what's in it") holds. Re-check publication on posting day.
+- **No Standing / Lapinlahti Alapitkä:** no court step found and no new reporting. The council minutes (August 2026)
+  confirm the asemakaava initiative on ~87 ha by Helios 2 Dewberry Oy next to Fingrid's Alapitkä substation, and refer
+  to a permit granted by the building inspector on 5.8.2026 (the snippet is cut off). The Yle piece dates are still
+  unconfirmed. Captions hold.
+- **Stable / Trade Secret / Count the Trees:** no follow-ups found. Reactions: none visible to search.
+  [Lapinlahti minutes](https://dynasty.lapinlahti.fi/Internet/kokous/1F6AEDCEX5BFDX4ACAXADE3X06AAE1C8945C-8-44425.PDF),
+  [valtioneuvosto.fi](https://valtioneuvosto.fi/-/hallitus-vauhdittaa-tekoalyn-hyodyntamista-julkisessa-hallinnossa)
