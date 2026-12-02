@@ -1645,3 +1645,20 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
   (pitch).
 - **Unread / No Standing (on hold):** nothing new found.
 - **Be Prepared:** the Vance fix is still pending.
+
+## Check 2 Dec 07:16 Helsinki
+- **Global:** no big development. California v. OpenAI (SF Superior Court, filed 16 Nov) still has no hearing date and no
+  OpenAI filing reported; LASST's September suit unchanged. ICEYE/Avio: nothing dated after 18–19 Nov (no golden-power
+  notification reported; Leonardo undecided; analysts doubt a Q1 2027 close). Release Notes still accurate.
+- **Walking Backwards, caption 4 ("21 November: the proof is verified"):** the primary source's own word is
+  *verification*. The Lean community's post is titled "Lean verification of the Riemann Hypothesis", and the Lean
+  account on X (x.com/leanprover/status/2124159121645801562) announced "a joint statement on the Lean verification of the
+  Riemann Hypothesis". As summarised, the joint statement certifies that the formal statement (Mathlib's own definition,
+  matched by two independent tools: comparator and con-leche –compare) and the proof are correct. It is a check of the
+  Lean code, not a peer-reviewed mathematical endorsement, and no human review has been reported. So the caption holds
+  if it is read as verified IN LEAN, and the tag already says "VERIFIED IN LEAN · HUMANS ARE STILL READING IT". The
+  safest tweak, if wanted: "21 November: / the proof is / [verified] in Lean." Blog body still not opened (host
+  unreachable); quote the statement only after it is read.
+- **Unread / No Standing (on hold):** no publication date for the Tenhunen report found (still unpublished as far as
+  search shows); nothing new on Lapinlahti.
+- **Be Prepared:** the Vance fix is still pending.

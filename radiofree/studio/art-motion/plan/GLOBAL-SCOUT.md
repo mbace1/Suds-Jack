@@ -2108,3 +2108,14 @@ Sources: [Newsweek](https://newsweek.com/california-openai-lawsuit-rogue-ai-hack
 - **OpenAI / Hugging Face suits:** unchanged (LASST 29 Sep; California 16 Nov; SF Superior Court; no hearing date).
 - **ICEYE / Avio:** unchanged; no Leonardo or Avio board decision; golden power pending.
 - Reactions: none new visible to search.
+
+## Check 2 Dec 07:16 Helsinki
+- **Riemann / Alpöge (Walking Backwards):** the Lean FRO + Mathlib Initiative joint statement (21 Nov) is framed by its
+  authors as "Lean verification of the Riemann Hypothesis" (Lean blog title; Lean on X). Reported content: the statement
+  is Mathlib's definition, matched by two independent comparison tools on an inert export, and the proof checks. Not a
+  peer review; no human-review news found. (A separate, earlier Alpöge–Furman result, >67.25% of zeros on the critical
+  line, circulates on LinkedIn and is NOT the RH proof — do not mix them.) Sources: Lean blog (unopened), x.com/leanprover,
+  dev.to, kingy.ai, Wikipedia.
+- **California v. OpenAI / LASST:** no hearing date, no OpenAI filing reported (MLex, Daily Journal, TNW, Khaleej Times).
+- **ICEYE / Avio:** no December news; latest is 17–19 Nov (Il Fatto, Teleborsa, Milano Finanza, Börsen-Zeitung).
+- **Reactions:** none visible to search.

@@ -1776,3 +1776,10 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - HS / Yle sweep (datakeskus, Lapinlahti, Orpo's AI report): no new item dated in the last ~2 days surfaced; search
   returned only older Yle topic pages (Forssa, Seinäjoki). Orpo's AI report: no publication found. Lapinlahti: no court
   step found. Stable / Trade Secret / Count the Trees: no follow-ups. Reactions: none visible to search.
+
+## Check 2 Dec 07:16 Helsinki
+- **HS sweep:** no new Helsingin Sanomat candidate surfaced.
+- **Orpo's AI report (Unread, on hold):** no publication found; valtioneuvosto.fi still shows only the appointment and the
+  roadmap reference. Treat as unpublished until a release appears.
+- **Lapinlahti (No Standing, on hold), Trade Secret, Count the Trees, Stable:** no follow-ups found. Reactions: none
+  visible to search.
