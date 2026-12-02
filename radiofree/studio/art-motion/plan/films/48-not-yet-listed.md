@@ -43,3 +43,6 @@ Finland's bill HE 282/2026 would make every data center of 0.5 MW or more regist
 ```
 **X** (with the sign-off; the body alone, no hashtags).
 **YouTube Shorts** title: `Not Yet Listed: Finland's data center register | Radio Free Helsinki`; description = the body + hashtags.
+
+## Owner, 2 Dec: "not list[ed] need much more clear messaging"
+Not posted. Needs a rework of the message before anything else (what the register is, who sees it, why it matters, in plain words).

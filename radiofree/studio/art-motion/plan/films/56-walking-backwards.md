@@ -14,3 +14,6 @@
 `films/01-12-Helsinki8-Walking-Backwards.mp4` (with the sign-off), `-loop.mp4`, `.en.srt`; preview
 `previews/01-12-RFH-Walking-Backwards-en.mp4`; QA in `qa/walkback/` (text 77 pass, 1 warn: argument 43 words; sound 5 pass,
 −14.0 LUFS, −3.1 dBTP). Not posted.
+
+## Owner, 2 Dec: "Scrap walking backwards"
+Scrapped. Not posted. Files stay as a record.

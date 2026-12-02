@@ -159,7 +159,7 @@ function drawTV(t) {
   else if (beat === 4) { g.fillStyle = '#e8f4ff'; g.font = '800 60px Anton-400'; g.fillText(UI.tv4, w / 2, 170); if (t > EV.sold) { g.save(); g.translate(w / 2, 300); g.rotate(-0.12); g.strokeStyle = '#ff5a4e'; g.lineWidth = 10; g.strokeRect(-200, -55, 400, 110); g.fillStyle = '#ff5a4e'; g.font = '800 72px Anton-400'; g.fillText(UI.tv4s, 0, 26); g.restore(); } }
   else { g.fillStyle = '#e8f4ff'; g.font = '800 32px Anton-400'; const s1 = UI.tv5, s2 = UI.tv5s, n = Math.floor(clamp((t - EV.quote) / 2.2) * (s1.length + s2.length));
     const wrapL = (s, y) => { const words = s.split(' '); let line = '', yy = y; for (const wd of words) { const tt = line ? line + ' ' + wd : wd; if (g.measureText(tt).width > 480 && line) { g.fillText(line, w / 2, yy); yy += 50; line = wd; } else line = tt; } g.fillText(line, w / 2, yy); return yy; };
-    const y2 = wrapL('“' + s1.slice(0, n), 140); if (n > s1.length) { g.fillStyle = '#f2c21a'; wrapL(s2.slice(0, n - s1.length) + (n >= s1.length + s2.length ? '”' : ''), y2 + 70); } }
+    const y2 = wrapL(s1.slice(0, n), 140); if (n > s1.length) { g.fillStyle = '#f2c21a'; wrapL(s2.slice(0, n - s1.length), y2 + 70); } }   // paraphrased (no quote marks): the reported wording differs between outlets
   for (let y = 0; y < h; y += 4) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y, w, 2); }
   tvTex.needsUpdate = true;
 }
