@@ -1783,3 +1783,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
   roadmap reference. Treat as unpublished until a release appears.
 - **Lapinlahti (No Standing, on hold), Trade Secret, Count the Trees, Stable:** no follow-ups found. Reactions: none
   visible to search.
+
+## 2 Dec 17:16 Helsinki (lean)
+- **HS sweep (datakeskus, last ~2 days):** no new Helsingin Sanomat candidate; results only older items (Helsinki's five candidate areas, HE 282/2026, an April HS-attributed 200 MW Helsinki plan).
+- **Orpo's AI report (Unread, on hold):** no publication found; valtioneuvosto.fi shows only the appointment page. Still reads as unpublished.
+- **Lapinlahti (No Standing, on hold), Trade Secret, Count the Trees, Stable:** no follow-ups found. Reactions: none visible to search.

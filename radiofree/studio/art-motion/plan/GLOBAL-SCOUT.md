@@ -2119,3 +2119,10 @@ Sources: [Newsweek](https://newsweek.com/california-openai-lawsuit-rogue-ai-hack
 - **California v. OpenAI / LASST:** no hearing date, no OpenAI filing reported (MLex, Daily Journal, TNW, Khaleej Times).
 - **ICEYE / Avio:** no December news; latest is 17–19 Nov (Il Fatto, Teleborsa, Milano Finanza, Börsen-Zeitung).
 - **Reactions:** none visible to search.
+
+## Check 2 Dec 17:16 Helsinki (lean; search summaries only)
+- **Big development:** none since 07:16.
+- **California v. OpenAI / LASST v. OpenAI (Hugging Face):** nothing dated in December; no hearing, ruling, settlement or OpenAI court filing reported. OpenAI's public line unchanged ("completely without merit"). [Khaleej Times/AFP](https://www.khaleejtimes.com/business/tech/california-sues-openai-hugging-face-attack), [MLex](https://www.mlex.com/mlex/articles/2531585/openai-hit-with-calif-lawsuit-over-ai-agents-hugging-face-incursion)
+- **Alpöge / Riemann (Walking Backwards):** no independent human review reported; still the 21 Nov Lean "verification" only. Searches also keep surfacing the separate Alpöge–Furman 67.25% zeros result (not RH) — do not mix the two. No new @mykola post found (X is not indexed by search).
+- **ICEYE / Avio (Release Notes, posted 22 Nov):** nothing dated after 18–19 Nov; Leonardo board review and golden power still pending. Release Notes still accurate. [Breaking Defense](https://breakingdefense.com/2026/11/iceye-makes-2b-bid-for-italian-rocket-firm-avio/)
+- **New candidates:** none. **Reactions:** none visible to search.

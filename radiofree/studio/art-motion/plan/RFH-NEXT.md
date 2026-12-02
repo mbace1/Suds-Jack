@@ -1662,3 +1662,7 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Unread / No Standing (on hold):** no publication date for the Tenhunen report found (still unpublished as far as
   search shows); nothing new on Lapinlahti.
 - **Be Prepared:** the Vance fix is still pending.
+
+## Check 2 Dec 17:16 — pre-posting
+- **Walking Backwards** (built, waiting on the owner): captions hold; no human review of the proof yet, which the tag already says. Re-open Myk's posts on X and the Lean blog before posting.
+- **Unread, No Standing:** on hold by the owner; facts unchanged. **Release Notes:** still accurate. **Be Prepared:** the Vance quote fix still waits on the owner's OK.
