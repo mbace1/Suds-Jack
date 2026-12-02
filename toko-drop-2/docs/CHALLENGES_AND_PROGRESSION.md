@@ -1,6 +1,6 @@
 # Daily and weekly challenges, progression, and the UX around them
 
-**Status: PROPOSAL**, except §2 rule 1, LOCKED by the owner on 1 Dec 2026 (Claude, 1 Dec 2026, asked for by the owner: "Plan a system for fun daily and weekly challenges,
+**Status: PROPOSAL**, except §2 rule 1 (LOCKED 1 Dec 2026) and §3.2 TODAY'S ROOM (LOCKED 2 Dec 2026), both by the owner (Claude, 1 Dec 2026, asked for by the owner: "Plan a system for fun daily and weekly challenges,
 fun progression systems and fitting ux"). Nothing here is decided or built. Each part waits for the owner's pick, one
 question at a time (§9). Pillar 1 still wins any conflict: the meta wraps the game; it does not change how it plays.
 
@@ -196,7 +196,7 @@ Each phase ships on its own, with its own gates.
 ## 9. Questions for the owner, one at a time, in this order
 
 1. ~~**No power in score modes.**~~ **Answered A (owner, 1 Dec 2026):** everything earned is new asks, looks and knowledge, never strength. §2 rule 1 is LOCKED (DESIGN.md decision log).
-2. **TODAY'S ROOM.** Should the daily add a generated room next to today's run?
+2. ~~**TODAY'S ROOM.**~~ **Answered A (owner, 2 Dec 2026):** TODAY holds today's run and a generated room (§3.2 LOCKED).
 3. **The weekly.** A five-room gauntlet ending on a boss (§4), or an ARCADE run with the week's dares?
 4. **DARES.** Campaign mods unlocked into ARCADE for a score multiplier (§5.2)?
 5. **The level's rewards.** Are splatter, drop looks, kill bursts, title floors and the jukebox the right things to earn?
