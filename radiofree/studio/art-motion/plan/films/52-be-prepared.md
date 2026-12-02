@@ -39,3 +39,6 @@ the captions stay on the record. Stills replaced in previews/22-11-RFH-Be-Prepar
 Shot 1's camera started at z 0.75 and dollied through the ladder (z 0.6); a rung at lens height crossed the lens as a black slab
 (~0.5–1.9 s). The camera now starts at z 0.52, on the TV's side of the ladder (fov 48→42 to keep the framing). Beat 1 re-rendered.
 Rebuilt 22 Nov: 78+5 pass, 0 warn; −14.1 LUFS, −3.3 dBTP. Files replaced in place (same names).
+
+## v1.3 (2 Dec) — owner: "Be prepared approved"
+Vance paraphrased without quote marks on the TV, the tag and the post (the outlets word him differently; no transcript found); adds his reported "no" to building a bunker. Last beat re-rendered from 16.4 s; earlier frames reused from the approved master. 78 + 5 checks pass, 0 warn. Files replaced in place.
