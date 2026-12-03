@@ -1796,3 +1796,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
   in force 1 Apr 2027 if passed (Edilex). The "IF PASSED" framing still holds.
 - **Unread (on hold):** no publication of Orpo's AI report found. **No Standing (on hold):** nothing new on Lapinlahti.
 - **Trade Secret / Count the Trees / Stable:** no follow-ups found. Reactions: none visible to search.
+
+## 3 Dec 17:16
+- HS sweep ("Helsingin Sanomat datakeskus joulukuu 2026"): no new HS candidate; results are older items only (the Helsinki data-centre principles of 2 Nov, Kangasharju in Verkkouutiset, an April HS-sourced 200 MW Helsinki plan via dp.ru).
+- Unread (on hold): no publication of the Tenhunen AI report found on valtioneuvosto.fi; it still reads as unpublished.
+- No Standing (on hold), Trade Secret, Count the Trees, Stable: no follow-ups found. Reactions: none visible to search.

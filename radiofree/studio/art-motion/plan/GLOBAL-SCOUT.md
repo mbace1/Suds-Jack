@@ -2145,3 +2145,25 @@ Sources: [Newsweek](https://newsweek.com/california-openai-lawsuit-rogue-ai-hack
 - **California v. OpenAI, LASST v. OpenAI, Nscale/Anthropic, Pentagon contracts, GPU probes:** nothing new dated
   after 2 Dec found.
 - **Reactions:** none visible to search.
+
+## Check 3 Dec 17:16 Helsinki
+- **Nonprofit freeze suit (Public Citizen, Heat Initiative, Irreplaceable Education Fund, Future Tech Insights d/b/a The
+  Alliance for Secure AI v. Anthropic, Google, Meta, OpenAI, SpaceX's AI unit; SF Superior Court).**
+  - Filed 11 or 12 Nov (sources differ: Thursday 12 Nov per the Reuters-syndicated report).
+  - Claims: UCL plus public nuisance (as reported).
+  - Relief sought: an emergency injunction freezing further frontier development until the firms show their systems
+    are under human control. It does not seek to shut existing products or damages, and no TRO has been granted.
+  - No case number and no hearing date found.
+  - Company responses (Reuters via The Daily Record, 12 Nov): Meta declined to comment; the others did not
+    immediately respond. No December response found. Allegations only.
+  - Names Anthropic, so any film carries the on-screen disclosure.
+  - **Unverified, do not use yet:** the same summary says OpenAI spokesperson Drew Pusateri, on a *separate Florida
+    filing*, said OpenAI had paused training its most capable models until more safeguards are in place. Only one
+    summary carries it, and the Florida suit itself is still unconfirmed (see 30 Nov). Verify against the primary
+    article before it goes anywhere.
+  - Sources: [Public Citizen release](https://www.citizen.org/news/coalition-of-nonprofits-files-landmark-lawsuit-to-stop-development-of-advanced-ai-systems-at-anthropic-google-meta-openai-and-spacexsi-that-proliferate-bioweapons-and-cyberattacks/),
+    [The Daily Record/Reuters](https://thedailyrecord.com/2026/11/12/nonprofits-sue-openai-google-anthropic-halt-frontier-ai/),
+    [Quartz](https://qz.com/nonprofits-sue-ai-giants-freeze-frontier-model-development-111226),
+    [Tech Times](https://www.techtimes.com/articles/330616/20261114/ai-development-freeze-lawsuit-nonprofits-sue-5-labs-say-real-freeze-needs-government-inspections.htm).
+- **Other watch-list items:** nothing new dated after this morning.
+- **Reactions:** none visible to search.

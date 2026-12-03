@@ -1679,3 +1679,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Unread, No Standing:** on hold; facts unchanged. **Walking Backwards, Due 13 Nov:** scrapped.
 - **New candidate to pitch (global):** the 12 Nov nonprofit suit to freeze frontier AI at five labs, Anthropic
   included (GLOBAL-SCOUT, 3 Dec). Disclosure required.
+
+## 3 Dec 17:16 — pre-posting
+- **Be Prepared (NOW in POSTED.md):** not yet recorded as posted by Grok. No new reporting contradicts the 13 Nov ground
+  stop, the "one a day" bunker sales or the Costco generator sell-outs; the Vance line stays paraphrased. Holds.
+- **Candidate:** the nonprofit freeze suit against five labs (see GLOBAL-SCOUT, 3 Dec 17:16): no company response beyond
+  "declined / did not respond", no hearing. Pitchable as allegations; names Anthropic, so it needs the disclosure.
+- Not Yet Listed (rework pending), Unread and No Standing (on hold): nothing new.
