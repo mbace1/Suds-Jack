@@ -1788,3 +1788,11 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **HS sweep (datakeskus, last ~2 days):** no new Helsingin Sanomat candidate; results only older items (Helsinki's five candidate areas, HE 282/2026, an April HS-attributed 200 MW Helsinki plan).
 - **Orpo's AI report (Unread, on hold):** no publication found; valtioneuvosto.fi shows only the appointment page. Still reads as unpublished.
 - **Lapinlahti (No Standing, on hold), Trade Secret, Count the Trees, Stable:** no follow-ups found. Reactions: none visible to search.
+
+### 3 Dec 07:16 Helsinki
+- **HS sweep (datakeskus, last ~2 days):** no new Helsingin Sanomat item surfaced; results returned only older items
+  (the Helsinki 200 MW site via dp.ru citing HS, 30 Apr; the city's five candidate areas; Kangasharju, Aug).
+- **HE 282/2026 (Not Yet Listed, needs clearer messaging):** still a bill; no committee report (mietintö) found;
+  in force 1 Apr 2027 if passed (Edilex). The "IF PASSED" framing still holds.
+- **Unread (on hold):** no publication of Orpo's AI report found. **No Standing (on hold):** nothing new on Lapinlahti.
+- **Trade Secret / Count the Trees / Stable:** no follow-ups found. Reactions: none visible to search.

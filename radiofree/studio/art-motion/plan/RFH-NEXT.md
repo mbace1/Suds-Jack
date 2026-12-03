@@ -1666,3 +1666,16 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 ## Check 2 Dec 17:16 — pre-posting
 - **Walking Backwards** (built, waiting on the owner): captions hold; no human review of the proof yet, which the tag already says. Re-open Myk's posts on X and the Lean blog before posting.
 - **Unread, No Standing:** on hold by the owner; facts unchanged. **Release Notes:** still accurate. **Be Prepared:** the Vance quote fix still waits on the owner's OK.
+
+## Check 3 Dec 07:16 — pre-posting
+- **Be Prepared (Coxon 18, NOW in POSTED.md since 2 Dec; not yet recorded as posted):** holds.
+  - Costco generators: Fortune 19 Nov (Mizuho's David Bellinger: 21 of 26 high-ticket generators sold out),
+    Fox Business and ConsumerAffairs agree.
+  - The 13 Nov ground stop and the Outlook outage are named as causes in the same reports.
+  - Vance (Fox News): friends asked whether to build a bunker or stock up; his answer was "no". Fortune renders the
+    line "We do not see some crisis coming down", a third wording, which confirms the film was right to paraphrase.
+  - The bunker seller's "one a day" was not re-found today (no new search hit); nothing contradicts it.
+- **Not Yet Listed:** HE 282/2026 still a bill; needs the owner's clearer-message rework before anything.
+- **Unread, No Standing:** on hold; facts unchanged. **Walking Backwards, Due 13 Nov:** scrapped.
+- **New candidate to pitch (global):** the 12 Nov nonprofit suit to freeze frontier AI at five labs, Anthropic
+  included (GLOBAL-SCOUT, 3 Dec). Disclosure required.

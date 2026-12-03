@@ -2126,3 +2126,22 @@ Sources: [Newsweek](https://newsweek.com/california-openai-lawsuit-rogue-ai-hack
 - **Alpöge / Riemann (Walking Backwards):** no independent human review reported; still the 21 Nov Lean "verification" only. Searches also keep surfacing the separate Alpöge–Furman 67.25% zeros result (not RH) — do not mix the two. No new @mykola post found (X is not indexed by search).
 - **ICEYE / Avio (Release Notes, posted 22 Nov):** nothing dated after 18–19 Nov; Leonardo board review and golden power still pending. Release Notes still accurate. [Breaking Defense](https://breakingdefense.com/2026/11/iceye-makes-2b-bid-for-italian-rocket-firm-avio/)
 - **New candidates:** none. **Reactions:** none visible to search.
+
+## Check 3 Dec 07:16 Helsinki
+- **NEW to file (dated 12 Nov, missed by earlier checks; MED-HIGH): four nonprofits sue five frontier labs to FREEZE
+  development.** Filed 12 Nov 2026 in San Francisco Superior Court by Public Citizen, the Heat Initiative, the
+  Irreplaceable Education Fund and the Alliance for Secure AI (counsel reported as former NJ AG Matthew Platkin).
+  Defendants: Anthropic, Google, Meta, OpenAI and SpaceX's AI unit. One UCL claim ("unlawful" and "unfair" prongs)
+  plus public nuisance, citing California's SB 53; asks for an injunction barring models more capable than each
+  company's most advanced model as of 12 Nov 2026. 63-page complaint (reported). No ruling, no defendant response
+  reported. Allegations only. **Touches Anthropic → any film carries the on-screen disclosure; the owner approves the
+  wording.** It sits beside California v. OpenAI and LASST v. OpenAI (three suits, three theories). Verified across
+  Al Jazeera (12 Nov), CBS, Just Security ("Just the Docs"), Yahoo; nothing opened.
+  [Al Jazeera](https://www.aljazeera.com/news/2026/11/12/us-nonprofits-sue-tech-giants-to-halt-ai-development),
+  [CBS](https://www.cbsnews.com/news/advocacy-groups-sue-ai-companies/),
+  [Just Security](https://www.justsecurity.org/164494/nonprofits-lawsuit-freeze-frontier-ai-development/)
+- **Unverified, not logged as a candidate:** an aggregator headline (Yahoo Finance CA, dated 2 Dec) says OpenAI faces
+  a human-rights complaint over its climate emissions; a follow-up search found no named body or filing. Check again.
+- **California v. OpenAI, LASST v. OpenAI, Nscale/Anthropic, Pentagon contracts, GPU probes:** nothing new dated
+  after 2 Dec found.
+- **Reactions:** none visible to search.
