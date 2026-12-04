@@ -1801,3 +1801,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - HS sweep ("Helsingin Sanomat datakeskus joulukuu 2026"): no new HS candidate; results are older items only (the Helsinki data-centre principles of 2 Nov, Kangasharju in Verkkouutiset, an April HS-sourced 200 MW Helsinki plan via dp.ru).
 - Unread (on hold): no publication of the Tenhunen AI report found on valtioneuvosto.fi; it still reads as unpublished.
 - No Standing (on hold), Trade Secret, Count the Trees, Stable: no follow-ups found. Reactions: none visible to search.
+
+## 4 Dec 07:16
+- **HS sweep:** no Helsingin Sanomat data-centre or AI story dated in the last ~2 days surfaced (search does not reach hs.fi). Secondary, date not shown (confirm before use): Kaleva on a Singapore-owned data centre coming to Haapajärvi ([Kaleva](https://www.kaleva.fi/tallainen-on-haapajarvelle-tuleva-singaporelainen/13774137)) — tracking only.
+- **Unread (on hold):** Tenhunen's AI-in-government review still not found as published (valtioneuvosto.fi shows only the appointment). [valtioneuvosto.fi](https://valtioneuvosto.fi/-/hallitus-vauhdittaa-tekoalyn-hyodyntamista-julkisessa-hallinnossa)
+- **No Standing (on hold), Trade Secret, Count the Trees, Stable:** no follow-ups found. Reactions: none visible to search.

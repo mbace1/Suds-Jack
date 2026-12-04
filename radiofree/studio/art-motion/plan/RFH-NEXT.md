@@ -1686,3 +1686,9 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Candidate:** the nonprofit freeze suit against five labs (see GLOBAL-SCOUT, 3 Dec 17:16): no company response beyond
   "declined / did not respond", no hearing. Pitchable as allegations; names Anthropic, so it needs the disclosure.
 - Not Yet Listed (rework pending), Unread and No Standing (on hold): nothing new.
+
+## 4 Dec 07:16 — pre-posting
+- **Be Prepared (Coxon 18, NOW since 2 Dec):** still not recorded as posted by Grok in POSTED.md. Nothing new contradicts it (ground stop 13 Nov, outages, Atlas "one a day" as attributed, Costco generators; Vance paraphrased, no quote marks).
+- **Not Yet Listed:** HE 282/2026 still a bill (edilex). Owner: needs clearer messaging before anything else.
+- **Unread / No Standing:** on hold; nothing new. **Walking Backwards, Due 13 Nov:** scrapped.
+- **Candidate in hand:** the nonprofit AI-freeze suit (allegations; no ruling; names Anthropic → disclosure).
