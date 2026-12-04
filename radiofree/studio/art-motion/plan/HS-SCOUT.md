@@ -1806,3 +1806,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **HS sweep:** no Helsingin Sanomat data-centre or AI story dated in the last ~2 days surfaced (search does not reach hs.fi). Secondary, date not shown (confirm before use): Kaleva on a Singapore-owned data centre coming to Haapajärvi ([Kaleva](https://www.kaleva.fi/tallainen-on-haapajarvelle-tuleva-singaporelainen/13774137)) — tracking only.
 - **Unread (on hold):** Tenhunen's AI-in-government review still not found as published (valtioneuvosto.fi shows only the appointment). [valtioneuvosto.fi](https://valtioneuvosto.fi/-/hallitus-vauhdittaa-tekoalyn-hyodyntamista-julkisessa-hallinnossa)
 - **No Standing (on hold), Trade Secret, Count the Trees, Stable:** no follow-ups found. Reactions: none visible to search.
+
+## 4 Dec 17:16 Helsinki
+- **HS:** no new candidate found in the last ~2 days.
+- **Haapajärvi (Kaleva, secondary; date not shown in search):** Singapore's DayOne plans a **1,000 MW** data-centre campus in Haapajärvi; Kaleva says DayOne is building four data centres in Finland. Its others: Kouvola (with Hypercon; TikTok the end user) and Klaukkala, Nurmijärvi (announced Jan 2026, subject to approvals). No timeline, permits or investment figure found for Haapajärvi. Tracking only (MED-LOW) until a permit, a vote or a local objection appears. [Kaleva](https://www.kaleva.fi/tallainen-on-haapajarvelle-tuleva-singaporelainen/13774137), [GlobeNewswire via AAP](https://www.aap.com.au/aapreleases/globenewswire9630339)
+- Unread (Orpo's AI report), No Standing (Lapinlahti), Trade Secret, Count the Trees: nothing new found. Reactions: none visible to search.

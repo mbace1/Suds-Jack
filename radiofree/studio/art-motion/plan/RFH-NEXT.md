@@ -1692,3 +1692,8 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Not Yet Listed:** HE 282/2026 still a bill (edilex). Owner: needs clearer messaging before anything else.
 - **Unread / No Standing:** on hold; nothing new. **Walking Backwards, Due 13 Nov:** scrapped.
 - **Candidate in hand:** the nonprofit AI-freeze suit (allegations; no ruling; names Anthropic → disclosure).
+
+## 4 Dec 17:16 Helsinki
+- **Be Prepared (NOW since 2 Dec):** still not recorded as posted by Grok in POSTED.md. No new reporting contradicts it.
+- **Not Yet Listed / Unread / No Standing:** nothing new; on hold or awaiting rework.
+- **Candidates:** the AI-freeze suit (allegations; names Anthropic → disclosure); context: the September antitrust suit alleging the labs agreed to slow down. Haapajärvi 1,000 MW (DayOne) tracking only.
