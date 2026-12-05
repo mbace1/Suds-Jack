@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#35b6ff">
+<link rel="icon" href="data:,">
+<title>TOOBERZ — couch co-op tube rafting</title>
+<link rel="stylesheet" href="./style.css?v=1">
+</head>
+<body>
+<div id="world"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="hud" hidden>
+  <div class="clock"><b id="time">0:00</b><small id="team">TEAM 0</small></div>
+  <div class="track" aria-hidden="true"><i class="fin"></i><div id="dots"></div></div>
+</header>
+<div id="cards" hidden></div>
+<div id="big" aria-live="polite"></div>
+
+<section id="lobby" class="panel">
+  <h1>TOOB<span>ERZ</span></h1>
+  <p class="sub">Grab a tube. Ride the river. Sling pebbles at ducks — and at each other.</p>
+  <div id="seats"></div>
+  <p id="bots" class="line"></p>
+  <p id="count" class="line strong"></p>
+  <p class="keys"><b>WASD</b> + <b>SPACE</b> · <b>ARROWS</b> + <b>ENTER</b> · up to four <b>GAMEPADS</b> (press <b>A</b>)</p>
+  <p class="keys">Hold the sling button to pull back, let go to fire. A full pull knocks a tuber clean out of their tube.</p>
+</section>
+
+<section id="pause" class="panel" hidden>
+  <h2>PAUSED</h2>
+  <p class="line">ESC / START — back to the river</p>
+  <p class="line">R / Y — restart the run</p>
+  <p class="line">Q / B — back to the lobby</p>
+  <p class="line">M — sound <span id="mute"></span></p>
+</section>
+
+<section id="results" class="panel" hidden>
+  <h2 id="res-title">WASHED UP!</h2>
+  <p class="line strong" id="res-team"></p>
+  <table id="res-table"></table>
+  <p class="line">SPACE / ENTER / A — again</p>
+</section>
+
+<script type="module" src="./js/main.js?v=1"></script>
+<script type="module" src="../hub/shell.js?v=43"></script>
+<script type="module">
+  import { sign } from '../toko/js/signature.js?v=10';
+  sign({ corner: 'bottom-left', counter: true });
+</script>
+</body>
+</html>
