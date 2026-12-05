@@ -50,7 +50,7 @@ frame), Hyper Dagger is **HYPERDEMON × Bone Dust**. Three things were learned b
 those two and hold generally: a hero cannot be a black silhouette against a dark scene
 (light it, or rim it in two colours); **cropping** a foreground figure at the frame is
 what makes it read as foreground; and a framing device has to be **lighter** than the
-sky behind it or it is just an outline floating in the void. The rack **grows with the screen — 2 / 2 / 3 / 4** at 1100 / 1480px, inside a 1520px
+sky behind it or it is just an outline floating in the void. The rack **grows with the screen — 2 / 3 / 4** at 860 / 1100px (owner, 2026-11-11), inside a 1520px
 wrap; a phone gets two because one cabinet to a screen turns the floor into a scroll and
 you cannot compare what you cannot see at once. At that width the card is cut to a
 **poster** — cover, name, three clamped lines, two of state, the buttons — because the
@@ -60,6 +60,13 @@ records which one was in force**, so "the covers are too small" and "too loud" c
 told apart. The page also has a memory: it diffs `versions.json` against the numbers you
 last saw (`sudsJackHubSeen`, written on `pagehide`) and tags what **moved**; pressing
 Play marks a cabinet **tried** (`sudsJackHubPlayed`). Neither reorders the floor.
+**The floor IS ordered by last update, newest first** (owner, 2026-11-11: *"always keep
+most recently updated at the top of hub"*). Each `versions.json` entry carries `d`, the
+later of its log's newest heading date and its folder's last narrow commit (no merges,
+≤3 top-level folders, not docs-only); both floors re-sort once the file lands, ties
+keep catalogue order, and the Toko Live host goes LAST (he has the counter at the top). `versions.mjs --dates` refreshes
+only `d` and is safe on the deployed tree; `.github/workflows/hub-dates.yml` runs it on
+`gh-pages` every six hours, so a deploy from any lane rises on its own.
 `/#hyperdagger` deep-links a cabinet and `/#hyperdagger/feedback` opens its note panel —
 the cabinet title is the anchor, so there is no third button on the card.
 **`live: false`** marks a cabinet with nothing behind it: the marquee goes unlit and
