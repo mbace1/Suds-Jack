@@ -4,6 +4,44 @@
 
 ---
 
+## Claude (2026-12-01) — v74: the handler talks back (Ink)
+
+Owner: *"start with Ink for dead air"*. Dead air's handler is an Ink story now
+(`ink/handler.{en,fi,ja}.ink` → `node tools/ink.mjs` → `js/ink/`), played by a
+vendored inkjs 2.3.2 runtime that loads only on the dead-air stop and falls
+back to the old scripted lines. Not precached (the `vendor/` rule). New gate:
+`node radiofree/test/ink.mjs` (7/7); smoke 92/92 (3 new). Details: `DEAD_AIR.md`
+"Ink". Same v74 token — this has not shipped yet; v73 on the site is the
+table catch-up. The fi and ja lines are drafts.
+
+## Claude (2026-10-13) — v74: dead air, and the social cut
+
+Owner direction this session: *"organize and work on moving things forward"*
+on the plan in `DEAD_AIR.md` / `PIPELINE.md`. **Token v74 was chosen by Claude (v73 is the site's own catch-up release, below)**
+— AGENTS.md gives token cadence to Grok; noted here and in the commit, and every
+`?v=` moved together (sw VERSION, V, index, all 114 module references, leaves
+included). No art or plate touched.
+
+- `js/deadair.js` (new) + `buildDeadAir`/`paintDeadAir` in `main.js`: the stop
+  past the sign-off. Precached.
+- `film.js` `opts.social`, `render-day.mjs --social`: the feed cut — no DECODE,
+  Toko's take, the card with `film.cta`. `score.js` guards every reveal-keyed
+  event so a film with no reveal renders.
+- **Live bug fixed in `visuals.js`** (Grok's file, one parameter, no art):
+  `beach(scr, t, d)` read `f.plain()`/`f.claim()` with no `f`, so the panel
+  threw on air whenever the feed reached it. It takes `f` like its siblings now.
+- Gates: smoke 89/89 (8 new dead-air checks), film 12/12 (social cut on 150
+  bulletins).
+- **Read with the studio** (`claude/radio-free-helsinki-pvtsw5`,
+  `radiofree/studio/art-motion/`, 2026-10-13): the socials carry the studio's
+  papercut films now, not the bulletin films, so `PIPELINE.md` is rev. 2 and
+  the v74 social cut is an optional track, off. Dead air keeps the wire's
+  invented names even where a film names the real company (see PIPELINE.md
+  "Two naming rules"). The studio folder should reach `main` BY PATH — that
+  branch's app has diverged from the live one.
+
+---
+
 ## Status (2026-07-28, after Claude follow-ups)
 
 | Item | State |
