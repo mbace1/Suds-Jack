@@ -1815,3 +1815,7 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 ## 5 Dec 07:16 Helsinki
 - HS sweep (datakeskus, last ~2 days): no new Helsingin Sanomat item surfaced; results only older (Helsinki 200 MW plan via dp.ru citing HS, April; Kaleva Haapajärvi/DayOne, undated, already logged). No new candidate.
 - Unread (Orpo's AI report), No Standing (Lapinlahti), Not Yet Listed (HE 282/2026): nothing new found. Stable / Trade Secret / Count the Trees: no follow-ups. Reactions: none visible to search.
+
+## 5 Dec 17:16 Helsinki (lean)
+- HS sweep: no Helsingin Sanomat data-centre or AI item dated December found. Nearest: tech-insider roundup (DayOne Nurmijärvi 560 MW; Nebius Lappeenranta 310 MW) — background only. Haapajärvi (Kaleva) unchanged.
+- Unread (Orpo AI report), No Standing (Lapinlahti), Not Yet Listed (HE 282/2026): nothing new found. Reactions: none visible to search.

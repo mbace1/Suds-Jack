@@ -1702,3 +1702,8 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Pitch pair, ready on the record (allegations only):** Sept slowdown antitrust suit (N.D. Cal., subscribers v. Anthropic, OpenAI, SpaceXAI, Google) vs the 12 Nov freeze suit (SF Superior Court, four nonprofits). Neither has a ruling. Names Anthropic → on-screen disclosure.
 - **Be Prepared:** NOW in POSTED.md since 2 Dec; Grok has not recorded it as posted. Nothing new contradicts it.
 - **On hold / needs work:** Unread, No Standing, Not Yet Listed — nothing new.
+
+## 5 Dec 17:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** still marked NOW in POSTED.md (since 2 Dec); Grok has not recorded it as posted. Facts unchanged.
+- **Two-suits pitch:** Altman's line verified as AP relays it (from his X post). Anthropic's reported November filing line is single-source — do not use yet.
+- On hold / not coming: unchanged (Unread, No Standing, Not Yet Listed; Walking Backwards and Due 13 Nov scrapped).
