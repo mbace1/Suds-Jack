@@ -38,16 +38,6 @@ export const GAMES = [
     ja: {tagline:'仲間を選び、救出し、その夜の結果を引き受ける。', controls:'2～3人を選択 · 移動＋行動 · 救助と脱出 · ドラッグでカメラ回転', note:'C.19 — 人物ラベルを簡潔化し、選択対象と出口を明示。VIEWで全数値を表示。人物選択で名簿を閉じます。既存ルールと仮キャラクターを維持。実機確認は未完了。'},
   },
   {
-    id: 'tooberz', title: 'TOOBERZ', status: 'active', path: 'tooberz/',
-    inRepo: true, pad: 'native', accent: '#35b6ff', art: 'rapids',
-    tagline: 'Grab a tube and a slingshot. Ride the rapids with your friends, pop the ducks, and knock each other into the river.',
-    lineage: 'Gang Beasts × Fall Guys, on a river', tags: ['3D', 'physics', 'couch co-op', 'gamepad'],
-    controls: 'Up to 4: gamepads (stick paddle · right stick aim · RT sling · A hop) or one keyboard shared — WASD + Space, Arrows + Enter',
-    note: 'v1 — the first river: real rigid-body tubes on moving water, three rapids, three drops, two whirlpools, CPU tubers to fill the couch. Tuned against bots; a real couch has not sat on it yet.',
-    fi: { tagline: 'Ota rengas ja ritsa. Laske kosket kavereiden kanssa, ammu ankat ja tönäise muut jokeen.', controls: 'Enintään 4: ohjaimet (tatti meloo · oikea tatti tähtää · RT ritsa · A hyppy) tai yksi näppäimistö — WASD + Väli, nuolet + Enter', note: 'v1 — ensimmäinen joki: oikea fysiikka, kolme koskea, kolme putousta, kaksi pyörrettä ja tietokonekaverit täyttämään sohvan.' },
-    ja: { tagline: '浮き輪とパチンコを持って急流へ。友だちと下り、アヒルを撃ち、互いを川に落とそう。', controls: '最大4人：ゲームパッド（左スティックで漕ぐ · 右スティックで狙う · RTで撃つ · Aでジャンプ）またはキーボード共有 — WASD＋Space、矢印＋Enter', note: 'v1 — 最初の川：本物の物理、急流3つ、滝3つ、渦2つ、CPUの仲間つき。' },
-  },
-  {
     id: 'concrete', title: 'CONCRETE', status: 'active', path: 'concrete/',
     inRepo: true, pad: 'native', accent: '#dafa45', art: 'warehouse',
     score: { key: 'concrete-best', fmt: 'points' },

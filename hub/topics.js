@@ -75,7 +75,6 @@ const LEADS = {
   // stops a deploy having to choose between two people's work.
   optionc: ['controls', 'perf', 'look'],
   concrete: ['controls', 'look'],
-  tooberz: ['controls', 'balance'],       // tuned against bots: how it feels on a real couch is the question
   powder: ['balance', 'controls'],        // "the field still needs balancing"
   tinyhawk: ['controls', 'idea'],         // "goals and the node map are not [in]"
   tiny2d: ['controls', 'balance'],        // one button, so the feel is the game

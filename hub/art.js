@@ -31,38 +31,6 @@ const mix = (c1, c2, t) => {
 };
 
 export const ART = {
-  // Tooberz: the river running away to a drop, a bean in a tube cropped by
-  // the frame with the sling pulled back, and the duck it is meant for.
-  rapids(g, a) {
-    const sky = ['#58bdf5', '#74caf7', '#93d8f9', '#b6e6fb', '#dbf3fd'];
-    sky.forEach((c, i) => g.p(0, i * 4, W, 4, c));
-    g.p(0, 20, W, 3, '#3fae74'); g.p(0, 23, W, 49, '#7fd66c');
-    for (const [x, c] of [[14, '#2f9b6a'], [30, '#ff9ec4'], [98, '#2f9b6a'], [114, '#ffd66e']]) { g.p(x, 16, 1, 6, '#8a5a3a'); g.disc(x, 14, 3, c); }
-    // the river: one scanline per row, widening toward the viewer
-    for (let y = 21; y < H; y++) {
-      const t = (y - 21) / 50, half = 7 + t * t * 60 + t * 16, cx = 64 + Math.sin(t * 2.6) * 9 * (1 - t);
-      g.p(cx - half - 3, y, half * 2 + 6, 1, '#f3df9f');
-      g.p(cx - half, y, half * 2, 1, mix('#bdf1f4', '#1c9fd0', Math.min(1, t * 1.6)));
-      if (y % 5 === 1) for (let k = -2; k <= 2; k++) g.p(cx + k * half * 0.38 + (y % 2 ? 3 : -2), y, 2 + t * 6, 1, '#ffffff');
-    }
-    g.p(52, 20, 24, 2, '#ffffff');                                   // the lip of the drop
-    // the duck, and a far tube in the cabinet's own colour
-    g.disc(78, 38, 3, '#ffdf3a'); g.disc(80, 34, 2, '#ffdf3a'); g.p(82, 34, 2, 1, '#ff8a2a'); g.p(74, 41, 9, 1, '#ffffff');
-    for (let dx = -5; dx <= 5; dx++) { const h = Math.round(Math.sqrt(25 - dx * dx) * 0.45); g.p(46 + dx, 30 - h, 1, 1, a); g.p(46 + dx, 30 + h, 1, 1, a); }
-    g.p(45, 26, 3, 4, '#fff7e8');
-    // foreground: the tube, cropped by the frame
-    const ring = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy <= ry; dy++) { const w = Math.round(rx * Math.sqrt(1 - dy * dy / (ry * ry))); g.p(cx - w, cy + dy, w * 2 + 1, 1, c); } };
-    ring(40, 66, 31, 13, '#101622'); ring(40, 66, 29, 11, '#ff5fa2');
-    for (const x of [14, 40, 64]) g.p(x, 56, 6, 5, '#ffffff');
-    ring(40, 63, 14, 5, '#101622'); ring(40, 63, 12, 3, '#12708f');
-    // the bean: black line, flat fill, white cap
-    g.p(31, 37, 19, 27, '#101622'); g.p(33, 39, 15, 25, '#ffa9cd'); g.disc(40, 39, 9, '#101622'); g.disc(40, 39, 7, '#ffffff'); g.p(33, 43, 15, 2, '#ff5fa2');
-    g.p(42, 47, 3, 4, '#ffffff'); g.p(47, 47, 2, 4, '#ffffff'); g.p(44, 48, 1, 2, '#101622'); g.p(48, 48, 1, 2, '#101622');
-    // arm out, the fork, and the band pulled back to the other hand
-    g.line(49, 50, 61, 45, '#101622'); g.line(49, 51, 61, 46, '#ffa9cd'); g.line(49, 52, 61, 47, '#101622');
-    g.line(62, 47, 62, 41, '#8a5a3a'); g.line(62, 41, 59, 36, '#8a5a3a'); g.line(62, 41, 66, 37, '#8a5a3a');
-    g.line(59, 36, 52, 44, '#101622'); g.line(66, 37, 52, 44, '#101622'); g.disc(52, 44, 1, '#4a4f66');
-  },
   tacticsyard(g,a){
     g.bands(['#09121b','#183542','#24282a']);
     for(let i=0;i<9;i++){g.line(8+i*7,38-i*2,57+i*7,64-i*2,'#536763');g.line(8+i*6,38+i*3,64+i*6,22+i*3,'#536763');}

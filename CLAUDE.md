@@ -224,49 +224,6 @@ root's orphaned `game.js`/`style.css`/`levels.json` were removed. `paperboy/` an
 `goo-*.html` sketches had to be carried onto `gh-pages` with the hub — the site had never
 held them, and four of the hub's links pointed at them.
 
-### TOOBERZ (`tooberz/`) — couch co-op tube rafting, ACTIVE
-**Owner's brief, 2026-12-05: "a tube rafting couch coop game where folks tube
-around a river and use tiny weapons like sling shots. Full physics, water
-rapids. Fun mayhem. Looks a bit like gang beasts or fall guys."** Up to four
-people (two halves of one keyboard, four gamepads) plus CPU tubers ride one
-620 m river — three rapids, three drops, two whirlpools — popping ducks for
-points and dunking each other. `tooberz/VERSIONS.md` is the log.
-**Three modules, one direction of knowledge.** `js/river.js` is the river as
-PURE FUNCTIONS (surface height, waves, current, whirlpools, ground, and the
-seeded table of rocks/ducks/floats) — no three.js, no physics, no DOM.
-`js/sim.js` is Rapier (vendored whole at `vendor/rapier.mjs`, wasm inlined, so
-there is still no build step) plus every rule, stepped at exactly 1/60 with no
-clock, so `test/core.mjs` runs whole bot runs in bare node. `js/view.js` is
-three.js r185 and only READS the sim. The terrain collider and the drawn
-ground are the same grid (`terrainGrid()`), and the drawn water is rebuilt
-each frame from the same `waterY()` the buoyancy uses.
-**What is physical and what is a rule.** A tube is a ring of eight balls, each
-pushed up by its own depth and dragged by the current at its own position —
-tilt, spin and being thrown off a drop are consequences, not animations. A
-rider is a capsule on a ball joint with two jointed arms, held upright by a PD
-torque (the one cheat: it does not react on the tube). Pebbles, ducks, barrels
-and logs are bodies. RULES are: who is unseated (a full-pull shot, two bonks
-in 3.5 s, losing 7 m/s in one step, or a flipped tube), remounting ANY empty
-tube, rescue (9 s overboard, 36 m behind the pack, stuck dry, or stalled 12 s),
-scoring and the finish.
-**Gameplay randomness is `sim.rnd`; the view uses `Math.random()`** — the gate
-asserts a seed replays identically, and a particle draw on the sim's stream
-would break that.
-**The trap already paid for:** a tube is the same both ways up, so an empty
-one floats inverted quite happily, and a swimmer who climbed into it was
-flipped out on the next step — 146 dunks in one bot run. `_seat` turns an
-inverted tube over. And beans the colour of their tubes, facing downstream,
-are invisible to a camera that looks downstream: hence the white swim caps.
-**`__tz.debug.advance(n)` steps the SIM, not the clock** (powder's lesson) and
-is how `test/smoke.cjs` gets down a river under SwiftShader; real key events
-cover the lobby, paddling, the sling and pause. Gates:
-`node tooberz/test/core.mjs` and
-`NODE_PATH=$(npm root -g) node tooberz/test/smoke.cjs`. Hub entry: id
-`tooberz`, marquee `rapids`, accent `#35b6ff`; a new cabinet also needs a row
-in `hub/topics.js` or the hub gate's "leads with its own question" check fails.
-**Honest state:** every number was tuned against bots. No touch controls, one
-river, one weapon. Not deployed to `gh-pages`.
-
 ### CONCRETE (`concrete/`) — the skate score attack, ACTIVE
 Two minutes in a warehouse, Tony Hawk's shape: ollie, flip, grab, grind, bank
 the combo. Three.js r185 vendored, no build step, `concrete/VERSIONS.md` is the
