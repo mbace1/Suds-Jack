@@ -4,7 +4,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url), HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(HERE, '../../../../..');
 const argv = process.argv.slice(2), OUT = path.resolve(argv[0]), arg = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
-const CLIPS = arg('clips', 'open,idle,nod,wow,think,laugh,nope,throw,back,outro').split(','), COLORS = arg('colors', 'PINK').split(','), LAYOUTS = arg('layouts', 'desk').split(','), STILL = arg('still', null);
+const CLIPS = arg('clips', 'open,idle,nod,wow,think,laugh,nope,throw,back,outro').split(','), COLORS = arg('colors', 'PINK').split(','), LAYOUTS = arg('layouts', 'desk').split(','), STILL = arg('still', null), EXTRA = arg('query', ''), TAG = arg('tag', '');   // --query 'mask=white' --tag white
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff': 'font/woff', '.png': 'image/png' };
 const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(ROOT)) { r.writeHead(403); r.end(); return; }
   fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
@@ -17,10 +17,10 @@ try {
     if (layout === 'slot' && !['idle', 'nod', 'wow', 'laugh', 'think', 'nope'].includes(clip)) continue;
     if (layout === 'head' && !['idle', 'nod', 'wow', 'laugh', 'think', 'nope'].includes(clip)) continue;
     const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } }); page.on('console', (m) => { if (m.type() === 'error') console.error('page:', m.text()); });
-    await page.goto(`http://localhost:${srv.address().port}/radiofree/studio/art-motion/gl/tokoclips/index.html?clip=${clip}&color=${color}&layout=${layout}`);
+    await page.goto(`http://localhost:${srv.address().port}/radiofree/studio/art-motion/gl/tokoclips/index.html?clip=${clip}&color=${color}&layout=${layout}${EXTRA ? '&' + EXTRA : ''}`);
     await page.waitForFunction('window.__ready || window.__failed', null, { timeout: 120000 });
     const fail = await page.evaluate('window.__failed'); if (fail) throw new Error(fail);
-    const info = await page.evaluate('({ frames: __clip.frames, fps: __clip.fps })'), name = `gl-toko-${layout}-${color.toLowerCase()}-${clip}`, dir = path.join(OUT, '_frames', name);
+    const info = await page.evaluate('({ frames: __clip.frames, fps: __clip.fps })'), name = `gl-toko-${layout}-${color.toLowerCase()}${TAG ? '-' + TAG : ''}-${clip}`, dir = path.join(OUT, '_frames', name);
     fs.mkdirSync(dir, { recursive: true });
     if (STILL !== null) { const b = await page.evaluate(`__clip.frame(${Math.round(+STILL * info.fps)})`); fs.writeFileSync(path.join(OUT, name + '.png'), Buffer.from(b.split(',')[1], 'base64')); await page.close(); console.log('still', name); continue; }
     const t0 = Date.now();

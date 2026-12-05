@@ -16,7 +16,10 @@ import { STICKER } from '../../../../../toko/js/palette.js';
 const Q = new URLSearchParams(location.search), CLIP = Q.get('clip') || 'idle', COLOR = (Q.get('color') || 'PINK').toUpperCase(), LAYOUT = Q.get('layout') || 'desk';
 const FONT_DIR = Q.get('fonts') || '../../am/' + encodeURIComponent('代码工程') + '/lib/fonts/';
 const W = LAYOUT === 'head' ? 720 : 1080, H = LAYOUT === 'head' ? 720 : 1920, FPS = 30, TAU = Math.PI * 2;
-const GROUND = STICKER[COLOR] || STICKER.PINK;
+const GROUND = STICKER[COLOR] || STICKER.PINK;   // the ACCENT: lights, sign, tie
+// the mask: ?mask=white puts the face in the accent colour on a paper-white disc (the sticker sheet's other way round)
+const PAPER = Q.get('mask') === 'white', DISC = PAPER ? '#f1eee6' : GROUND, INK = PAPER ? GROUND : '#f4f1ea';
+const SUIT = Q.get('suit') === '0' ? null : '#' + (Q.get('suit') || 'c9a36c');   // the newscaster's jacket: 80s tan by default
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 const ease = { out: (k) => 1 - Math.pow(1 - clamp(k), 3), io: (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; },
   back: (k) => { k = clamp(k); const s = 1.9; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); } };
@@ -42,8 +45,8 @@ const CLIPS = {
 const C = CLIPS[CLIP] || CLIPS.idle, DUR = C.dur;
 
 // ------------------------------------------------------------------ Toko himself: his own lit render, on twos
-const TOKO = await makeToko3D(LAYOUT === 'head' ? 720 : 900, { style: 'clay', ground: GROUND, prints: 0.28, shadowMap: 2048 });
-function tokoFrame(t) { const th = Math.floor(t * 12) / 12, p = C.pose(th); TOKO.render({ yaw: p.yaw || 0, pitch: p.pitch || 0, roll: p.roll || 0, squash: p.squash ?? 1, grin: p.grin ?? 1, pop: p.pop || 1, boil: Math.floor(t * 12), ground: GROUND, key: GROUND }); return p; }
+const TOKO = await makeToko3D(LAYOUT === 'head' ? 720 : 900, { style: 'clay', ground: DISC, ink: INK, prints: 0.28, shadowMap: 2048 });
+function tokoFrame(t) { const th = Math.floor(t * 12) / 12, p = C.pose(th); TOKO.render({ yaw: p.yaw || 0, pitch: p.pitch || 0, roll: p.roll || 0, squash: p.squash ?? 1, grin: p.grin ?? 1, pop: p.pop || 1, boil: Math.floor(t * 12), ground: DISC, key: GROUND }); return p; }
 
 const out = document.createElement('canvas'); out.width = W; out.height = H; document.body.appendChild(out); out.style.width = '100%';
 const g2d = out.getContext('2d');
@@ -91,11 +94,40 @@ if (LAYOUT === 'head') {
   for (let i = 0; i < 4; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.006, 0.3), std(i % 2 ? '#8f8a7c' : '#7f7a6c')); p.position.set(-0.8 + i * 0.006, 0.487 + i * 0.006, 0.72); p.rotation.y = 0.2 + i * 0.04; p.castShadow = p.receiveShadow = true; desk.add(p); }
   // Toko: his own render as a card standing behind the desk, with a soft contact shadow on the desk top
   const tokoT = new THREE.CanvasTexture(TOKO.canvas); tokoT.colorSpace = THREE.SRGBColorSpace;
-  const tokoM = new THREE.MeshBasicMaterial({ map: tokoT, transparent: true, depthWrite: false, color: new THREE.Color(0.8, 0.8, 0.8) });
-  const SLOT = LAYOUT === 'slot', TS = SLOT ? 1.25 : 1.6, TY = SLOT ? 1.12 : 1.36;
+  const tokoM = new THREE.MeshBasicMaterial({ map: tokoT, transparent: true, depthWrite: false, color: new THREE.Color(PAPER ? 0.95 : 0.8, PAPER ? 0.95 : 0.8, PAPER ? 0.95 : 0.8) });
+  const SLOT = LAYOUT === 'slot', TS = SUIT ? (SLOT ? 0.98 : 1.22) : (SLOT ? 1.25 : 1.6), TY = SUIT ? (SLOT ? 1.3 : 1.63) : (SLOT ? 1.12 : 1.36);
   const toko = new THREE.Mesh(new THREE.PlaneGeometry(TS, TS), tokoM); toko.position.set(0, TY, 0.1); toko.renderOrder = 5; S.add(toko);
   const shT = tex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.6), new THREE.MeshBasicMaterial({ map: shT, transparent: true, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, 0.485, 0.35); S.add(shadow);
+  // the BODY (owner, 5 Dec: "a news caster with a body and some sort of suit. Maybe 80s inspired tan"): a boxy jacket with
+  // big padded shoulders, wide notched lapels, a white shirt and a tie in his colour, sleeves down to mitts on the desk
+  const body = new THREE.Group(); S.add(body);
+  if (SUIT) {
+    const k = TS / 1.22, top = TY - 0.385 * TS + 0.03, EXPO = 0.36, tan = new THREE.Color(SUIT).multiplyScalar(EXPO), dk = tan.clone().multiplyScalar(0.7), lit = (c) => new THREE.Color(c).multiplyScalar(EXPO * 1.15);   // EXPO: the key is hot, the cloth must not glow
+    const cloth = tex(256, 256, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); const r = R(3); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,255,255'},${0.03 + r() * 0.05})`; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1); } }); cloth.wrapS = cloth.wrapT = THREE.RepeatWrapping; cloth.repeat.set(3, 3);
+    const jm = new THREE.MeshStandardMaterial({ color: tan, map: cloth, roughness: 0.85 }), lm = new THREE.MeshStandardMaterial({ color: dk, map: cloth, roughness: 0.8 });
+    const hgt = top - 0.3, torso = new THREE.Mesh(new RoundedBoxGeometry(1.36 * k, hgt, 0.4, 5, 0.12), jm); torso.position.set(0, 0.3 + hgt / 2, -0.24); torso.castShadow = torso.receiveShadow = true; body.add(torso);
+    for (const sx of [-1, 1]) {   // the pads, the sleeves, the cuffs and the mitts
+      const pad = new THREE.Mesh(new RoundedBoxGeometry(0.5 * k, 0.3, 0.42, 5, 0.1), jm); pad.position.set(sx * 0.66 * k, top - 0.15, -0.24); pad.castShadow = true; body.add(pad);
+      const sl = new THREE.Mesh(new THREE.CapsuleGeometry(0.115 * k, 0.5, 6, 14), jm); sl.position.set(sx * 0.78 * k, (top + 0.5) / 2 - 0.02, 0.06); sl.rotation.x = -0.75; sl.rotation.z = sx * 0.12; sl.castShadow = true; body.add(sl);
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.105 * k, 0.105 * k, 0.07, 16), std(lit('#f3efe6'), { roughness: 0.7 })); cuff.position.set(sx * 0.74 * k, 0.56, 0.4); cuff.rotation.x = Math.PI / 2 - 0.5; body.add(cuff);
+      const mitt = new THREE.Mesh(new THREE.SphereGeometry(0.115 * k, 20, 14), std(lit(DISC), { roughness: 0.75 })); mitt.scale.set(1.15, 0.7, 1.25); mitt.position.set(sx * 0.7 * k, 0.555, 0.52); mitt.castShadow = true; body.add(mitt);
+    }
+    // the front, drawn: shirt, tie, lapels, a pocket square, two buttons
+    const fw = 512, fh = Math.round(512 * hgt / (1.36 * k)), frontT = tex(fw, fh, (g, w, h) => { g.clearRect(0, 0, w, h); const c = w / 2, hex = (c3) => '#' + c3.clone().multiplyScalar(1 / EXPO).getHexString();
+      g.fillStyle = '#f3efe6'; g.beginPath(); g.moveTo(c - 92, 0); g.lineTo(c + 92, 0); g.lineTo(c, h * 0.78); g.fill();                         // shirt
+      g.fillStyle = 'rgba(0,0,0,.10)'; g.beginPath(); g.moveTo(c - 92, 0); g.lineTo(c - 40, 0); g.lineTo(c, h * 0.78); g.fill();
+      g.fillStyle = GROUND; g.beginPath(); g.moveTo(c - 20, 6); g.lineTo(c + 20, 6); g.lineTo(c + 13, 44); g.lineTo(c - 13, 44); g.fill();         // tie: knot, blade
+      g.beginPath(); g.moveTo(c - 12, 44); g.lineTo(c + 12, 44); g.lineTo(c + 26, h * 0.6); g.lineTo(c, h * 0.72); g.lineTo(c - 26, h * 0.6); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.moveTo(c, 44); g.lineTo(c + 12, 44); g.lineTo(c + 26, h * 0.6); g.lineTo(c, h * 0.72); g.fill();
+      for (const sx of [-1, 1]) { g.fillStyle = hex(dk); g.beginPath(); g.moveTo(c + sx * 96, 0); g.lineTo(c + sx * 208, 0); g.lineTo(c + sx * 226, h * 0.2); g.lineTo(c + sx * 168, h * 0.27); g.lineTo(c + sx * 4, h * 0.82); g.fill();   // wide notched lapels
+        g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c + sx * 226, h * 0.2); g.lineTo(c + sx * 168, h * 0.27); g.lineTo(c + sx * 4, h * 0.82); g.stroke(); }
+      g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c, h * 0.82); g.lineTo(c, h); g.stroke();
+      g.fillStyle = hex(dk.clone().multiplyScalar(0.7)); for (const y of [0.88, 0.97]) { g.beginPath(); g.arc(c + 14, h * y, 7, 0, TAU); g.fill(); }
+      g.fillStyle = GROUND; g.beginPath(); g.moveTo(c + 128, h * 0.42); g.lineTo(c + 150, h * 0.36); g.lineTo(c + 166, h * 0.41); g.lineTo(c + 184, h * 0.37); g.lineTo(c + 190, h * 0.46); g.lineTo(c + 128, h * 0.46); g.fill();  // pocket square
+      g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c + 124, h * 0.46); g.lineTo(c + 194, h * 0.46); g.stroke(); });
+    const fr = new THREE.Mesh(new THREE.PlaneGeometry(1.36 * k, hgt), new THREE.MeshStandardMaterial({ map: frontT, color: new THREE.Color(EXPO * 1.1, EXPO * 1.1, EXPO * 1.1), transparent: true, roughness: 0.8 })); fr.position.set(0, 0.3 + hgt / 2, -0.035); fr.receiveShadow = true; body.add(fr);
+  }
   // light: a warm key from upper left, a cold fill, his colour from behind and from the screens
   const key = new THREE.SpotLight('#ffe9c8', 0, 12, 0.5, 0.6, 1.2); key.position.set(-2.2, 4.2, 3.4); key.target.position.set(0, 0.6, 0.4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.002; S.add(key, key.target);
   const fill = new THREE.PointLight('#6f8cff', 0, 9, 1.6); fill.position.set(2.6, 1.6, 2.6); S.add(fill);
@@ -112,6 +144,7 @@ if (LAYOUT === 'head') {
     key.intensity = 42 * L; sign.visible = signB.visible = !SLOT; fill.intensity = 5 * L; back.intensity = 16 * (0.3 + 0.7 * L); under.intensity = 2.5 * L; signM.color.setScalar(0.5 + 1.1 * (CLIP === 'open' ? clamp((t - 0.25) / 0.15) * (t < 0.7 && Math.floor(t * 30) % 4 === 0 ? 0.3 : 1) : 1));
     stripM.color.copy(col).multiplyScalar(0.4 + 1.3 * L);
     toko.position.y = TY + (p.y || 0); shadow.material.opacity = clamp(1 + (p.y || 0) * 0.8) * (0.4 + 0.6 * L); toko.visible = toko.position.y > 0.2;
+    body.position.y = (p.y || 0) * (Math.abs(p.y || 0) > 0.2 ? 1 : 0.5); body.rotation.z = (p.roll || 0) * 0.25; body.rotation.y = (p.yaw || 0) * 0.3; body.scale.y = 1 + 0.006 * Math.sin(t * TAU * 0.5);
     dust.position.y = (t * 0.02) % 0.3; dust.rotation.y = t * 0.02;
     // the camera: a slow push on every clip; the whip tilts up into the wall of screens for the cut to gameplay
     const k = ease.io(t / DUR), fy = SLOT ? 1.5 : 1.3;
