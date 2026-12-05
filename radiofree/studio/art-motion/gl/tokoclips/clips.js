@@ -19,12 +19,47 @@ const W = LAYOUT === 'head' ? 720 : 1080, H = LAYOUT === 'head' ? 720 : 1920, FP
 const GROUND = STICKER[COLOR] || STICKER.PINK;   // the ACCENT: lights, sign, tie
 // the mask: ?mask=white puts the face in the accent colour on a paper-white disc (the sticker sheet's other way round)
 const PAPER = Q.get('mask') === 'white', DISC = PAPER ? '#f1eee6' : GROUND, INK = PAPER ? GROUND : '#f4f1ea';
-const SUIT = Q.get('suit') === '0' ? null : '#' + (Q.get('suit') || 'c9a36c');   // the newscaster's jacket: 80s tan by default
+const LOOK = Q.get('look') || 'b';   // a: single-breasted tan · b: double-breasted 80s anchor, chocolate peak lapels, striped tie
+const SUIT = Q.get('suit') === '0' ? null : '#' + (Q.get('suit') || (LOOK === 'b' ? 'b8915a' : 'c9a36c'));
+const VHS = Q.get('vhs') !== '0';     // the old-school broadcast filter (owner, 5 Dec): on unless ?vhs=0   // the newscaster's jacket: 80s tan by default
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
 const ease = { out: (k) => 1 - Math.pow(1 - clamp(k), 3), io: (k) => { k = clamp(k); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; },
   back: (k) => { k = clamp(k); const s = 1.9; return 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2); } };
 const bump = (t, t0, d) => { const k = (t - t0) / d; return k <= 0 || k >= 1 ? 0 : Math.sin(k * Math.PI); };
 for (const [fam, file] of [['Anton-400', 'Anton-400.woff'], ['RobotoCondensed', 'RobotoCondensed-var.woff']]) { const f = new FontFace(fam, `url(${FONT_DIR}${file})`, fam === 'RobotoCondensed' ? { weight: '100 900' } : {}); document.fonts.add(await f.load()); }
+
+// ------------------------------------------------------------------ the old-school filter: an 80s broadcast taped off air
+// soft (a VHS line is ~240 lines of luma and far less chroma), chroma shifted and smeared right, lifted blacks, a warm
+// cast, scanlines, grain, a tracking band that drifts, head-switching noise along the bottom. Alpha is kept.
+const vhsSoft = document.createElement('canvas'), vhsC = document.createElement('canvas');
+function vhs(ctx, w, h, t) {
+  vhsSoft.width = Math.round(w * 0.42); vhsSoft.height = Math.round(h * 0.5); const sc = vhsSoft.getContext('2d');
+  sc.clearRect(0, 0, vhsSoft.width, vhsSoft.height); sc.imageSmoothingQuality = 'high'; sc.drawImage(ctx.canvas, 0, 0, vhsSoft.width, vhsSoft.height);
+  const src = ctx.getImageData(0, 0, w, h); ctx.save(); ctx.globalCompositeOperation = 'copy'; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(vhsSoft, 0, 0, w, h); ctx.restore();
+  const soft = ctx.getImageData(0, 0, w, h), d = soft.data, s0 = src.data, sc0 = new Uint8ClampedArray(s0), f = Math.floor(t * 30);
+  let seed = (f * 9301 + 49297) % 233280; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const band = ((t * 0.23 + 0.15) % 1.3) * h, bandH = h * 0.035;
+    for (let y = 0; y < h; y++) {
+    const inBand = Math.abs(y - band) < bandH, head = y > h - 14;
+    const off = (inBand ? Math.round((rnd() - 0.5) * 18) : 0) + (head ? Math.round(10 + rnd() * 14) : 0) + Math.round(Math.sin(y * 0.02 + t * 3) * 1.2);
+    const scan = y % 3 === 2 ? 0.86 : 1;
+    let cr = 0, cb = 0;   // chroma smears to the right
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, xs = Math.min(w - 1, Math.max(0, x - off)), j = (y * w + xs) * 4;
+      const jr = (y * w + Math.min(w - 1, Math.max(0, xs - 5))) * 4, jb = (y * w + Math.min(w - 1, Math.max(0, xs + 4))) * 4;
+      // luma from the sharp source (luma keeps more detail than chroma), colour from the soft copy
+      const L = 0.299 * (0.5 * sc0[j] + 0.5 * d[j]) + 0.587 * (0.5 * sc0[j + 1] + 0.5 * d[j + 1]) + 0.114 * (0.5 * sc0[j + 2] + 0.5 * d[j + 2]);
+      const sl = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+      cr += ((d[jr] - sl) - cr) * 0.25; cb += ((d[jb + 2] - sl) - cb) * 0.25;
+      let r = L + cr * 0.9, b = L + cb * 0.9, g = L - 0.51 * cr * 0.9 - 0.19 * cb * 0.9;
+      const n = (rnd() - 0.5) * (inBand ? 70 : 14);
+      r = (14 + r * 0.9 * 1.04 + n) * scan; g = (12 + g * 0.9 + n) * scan; b = (16 + b * 0.9 * 0.94 + n) * scan;
+      if (inBand && rnd() < 0.015) { r = g = b = 235; }
+      s0[i] = r; s0[i + 1] = g; s0[i + 2] = b; s0[i + 3] = sc0[j + 3];
+    }
+  }
+  ctx.putImageData(src, 0, 0);
+}
 
 // ------------------------------------------------------------------ the acting: each clip is { dur, pose(t) }
 // pose: yaw/pitch/roll (rad), squash (eyes: 1 open, 0.06 shut), grin, pop (scale), y (lift), lights (0..1), flash (0..1)
@@ -52,7 +87,7 @@ const out = document.createElement('canvas'); out.width = W; out.height = H; doc
 const g2d = out.getContext('2d');
 let frame;
 if (LAYOUT === 'head') {
-  frame = (t) => { const p = tokoFrame(t); g2d.clearRect(0, 0, W, H); g2d.drawImage(TOKO.canvas, 0, -(p.y || 0) * 260, W, H); return out; };
+  frame = (t) => { const p = tokoFrame(t); g2d.clearRect(0, 0, W, H); g2d.drawImage(TOKO.canvas, 0, -(p.y || 0) * 260, W, H); if (VHS) vhs(g2d, W, H, t); return out; };
 } else {
   // ---------------------------------------------------------------- the studio
   const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
@@ -108,22 +143,32 @@ if (LAYOUT === 'head') {
     const jm = new THREE.MeshStandardMaterial({ color: tan, map: cloth, roughness: 0.85 }), lm = new THREE.MeshStandardMaterial({ color: dk, map: cloth, roughness: 0.8 });
     const hgt = top - 0.3, torso = new THREE.Mesh(new RoundedBoxGeometry(1.36 * k, hgt, 0.4, 5, 0.12), jm); torso.position.set(0, 0.3 + hgt / 2, -0.24); torso.castShadow = torso.receiveShadow = true; body.add(torso);
     for (const sx of [-1, 1]) {   // the pads, the sleeves, the cuffs and the mitts
-      const pad = new THREE.Mesh(new RoundedBoxGeometry(0.5 * k, 0.3, 0.42, 5, 0.1), jm); pad.position.set(sx * 0.66 * k, top - 0.15, -0.24); pad.castShadow = true; body.add(pad);
-      const sl = new THREE.Mesh(new THREE.CapsuleGeometry(0.115 * k, 0.5, 6, 14), jm); sl.position.set(sx * 0.78 * k, (top + 0.5) / 2 - 0.02, 0.06); sl.rotation.x = -0.75; sl.rotation.z = sx * 0.12; sl.castShadow = true; body.add(sl);
+      
+      const arm = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.74 * k, top - 0.12, -0.22), new THREE.Vector3(sx * 0.84 * k, (top + 0.56) / 2, -0.06), new THREE.Vector3(sx * 0.8 * k, 0.6, 0.22), new THREE.Vector3(sx * 0.74 * k, 0.56, 0.38)]);
+      const sl = new THREE.Mesh(new THREE.TubeGeometry(arm, 40, 0.12 * k, 18, false), jm); sl.castShadow = true; body.add(sl);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2 * k, 20, 14), jm); cap.scale.set(1.25, 0.95, 1.15); cap.position.set(sx * 0.66 * k, top - 0.1, -0.24); cap.castShadow = true; body.add(cap);
       const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.105 * k, 0.105 * k, 0.07, 16), std(lit('#f3efe6'), { roughness: 0.7 })); cuff.position.set(sx * 0.74 * k, 0.56, 0.4); cuff.rotation.x = Math.PI / 2 - 0.5; body.add(cuff);
       const mitt = new THREE.Mesh(new THREE.SphereGeometry(0.115 * k, 20, 14), std(lit(DISC), { roughness: 0.75 })); mitt.scale.set(1.15, 0.7, 1.25); mitt.position.set(sx * 0.7 * k, 0.555, 0.52); mitt.castShadow = true; body.add(mitt);
     }
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * k, 0.26 * k, 0.16, 24, 1, true), std(lit('#f3efe6'), { roughness: 0.7, side: THREE.DoubleSide })); collar.position.set(0, top + 0.02, -0.2); body.add(collar);
     // the front, drawn: shirt, tie, lapels, a pocket square, two buttons
     const fw = 512, fh = Math.round(512 * hgt / (1.36 * k)), frontT = tex(fw, fh, (g, w, h) => { g.clearRect(0, 0, w, h); const c = w / 2, hex = (c3) => '#' + c3.clone().multiplyScalar(1 / EXPO).getHexString();
       g.fillStyle = '#f3efe6'; g.beginPath(); g.moveTo(c - 92, 0); g.lineTo(c + 92, 0); g.lineTo(c, h * 0.78); g.fill();                         // shirt
       g.fillStyle = 'rgba(0,0,0,.10)'; g.beginPath(); g.moveTo(c - 92, 0); g.lineTo(c - 40, 0); g.lineTo(c, h * 0.78); g.fill();
-      g.fillStyle = GROUND; g.beginPath(); g.moveTo(c - 20, 6); g.lineTo(c + 20, 6); g.lineTo(c + 13, 44); g.lineTo(c - 13, 44); g.fill();         // tie: knot, blade
-      g.beginPath(); g.moveTo(c - 12, 44); g.lineTo(c + 12, 44); g.lineTo(c + 26, h * 0.6); g.lineTo(c, h * 0.72); g.lineTo(c - 26, h * 0.6); g.fill();
+      const B = LOOK === 'b', TW = B ? 1.35 : 1;
+      g.fillStyle = GROUND; g.beginPath(); g.moveTo(c - 20 * TW, 6); g.lineTo(c + 20 * TW, 6); g.lineTo(c + 13 * TW, 44); g.lineTo(c - 13 * TW, 44); g.fill();         // tie: knot, blade
+      g.beginPath(); g.moveTo(c - 12 * TW, 44); g.lineTo(c + 12 * TW, 44); g.lineTo(c + 26 * TW, h * 0.6); g.lineTo(c, h * 0.72); g.lineTo(c - 26 * TW, h * 0.6); g.fill();
+      if (B) { g.save(); g.beginPath(); g.moveTo(c - 12 * TW, 44); g.lineTo(c + 12 * TW, 44); g.lineTo(c + 26 * TW, h * 0.6); g.lineTo(c, h * 0.72); g.lineTo(c - 26 * TW, h * 0.6); g.clip();   // regimental stripes
+        g.strokeStyle = '#f3efe6'; g.lineWidth = 7; for (let y = 30; y < h; y += 34) { g.beginPath(); g.moveTo(c - 60, y); g.lineTo(c + 60, y + 40); g.stroke(); } g.restore(); }
       g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.moveTo(c, 44); g.lineTo(c + 12, 44); g.lineTo(c + 26, h * 0.6); g.lineTo(c, h * 0.72); g.fill();
-      for (const sx of [-1, 1]) { g.fillStyle = hex(dk); g.beginPath(); g.moveTo(c + sx * 96, 0); g.lineTo(c + sx * 208, 0); g.lineTo(c + sx * 226, h * 0.2); g.lineTo(c + sx * 168, h * 0.27); g.lineTo(c + sx * 4, h * 0.82); g.fill();   // wide notched lapels
+      if (B) { g.fillStyle = hex(tan); g.beginPath(); g.moveTo(c + 40, h * 0.62); g.lineTo(c - 150, h * 0.5); g.lineTo(c - 150, h); g.lineTo(c + 40, h); g.fill();   // the double-breasted overlap
+        g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c + 40, h * 0.62); g.lineTo(c + 40, h); g.stroke(); }
+      const LP = B ? hex(new THREE.Color('#5a3a22').multiplyScalar(EXPO)) : hex(dk);
+      for (const sx of [-1, 1]) { g.fillStyle = LP; g.beginPath(); g.moveTo(c + sx * 96, 0); g.lineTo(c + sx * 208, 0); g.lineTo(c + sx * 226, h * 0.2); if (B) { g.lineTo(c + sx * 250, h * 0.13); g.lineTo(c + sx * 228, h * 0.28); } else g.lineTo(c + sx * 168, h * 0.27); g.lineTo(c + sx * (B ? 40 : 4), h * (B ? 0.62 : 0.82)); g.fill();   // lapels: notched (a) or peaked (b)
         g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c + sx * 226, h * 0.2); g.lineTo(c + sx * 168, h * 0.27); g.lineTo(c + sx * 4, h * 0.82); g.stroke(); }
       g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c, h * 0.82); g.lineTo(c, h); g.stroke();
-      g.fillStyle = hex(dk.clone().multiplyScalar(0.7)); for (const y of [0.88, 0.97]) { g.beginPath(); g.arc(c + 14, h * y, 7, 0, TAU); g.fill(); }
+      g.fillStyle = hex(dk.clone().multiplyScalar(0.7)); if (B) { for (const bx of [-110, 10]) for (const y of [0.7, 0.82, 0.94]) { g.beginPath(); g.arc(c + bx, h * y, 9, 0, TAU); g.fill(); } }
+      else for (const y of [0.88, 0.97]) { g.beginPath(); g.arc(c + 14, h * y, 7, 0, TAU); g.fill(); }
       g.fillStyle = GROUND; g.beginPath(); g.moveTo(c + 128, h * 0.42); g.lineTo(c + 150, h * 0.36); g.lineTo(c + 166, h * 0.41); g.lineTo(c + 184, h * 0.37); g.lineTo(c + 190, h * 0.46); g.lineTo(c + 128, h * 0.46); g.fill();  // pocket square
       g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c + 124, h * 0.46); g.lineTo(c + 194, h * 0.46); g.stroke(); });
     const fr = new THREE.Mesh(new THREE.PlaneGeometry(1.36 * k, hgt), new THREE.MeshStandardMaterial({ map: frontT, color: new THREE.Color(EXPO * 1.1, EXPO * 1.1, EXPO * 1.1), transparent: true, roughness: 0.8 })); fr.position.set(0, 0.3 + hgt / 2, -0.035); fr.receiveShadow = true; body.add(fr);
@@ -152,6 +197,7 @@ if (LAYOUT === 'head') {
     post.render(S, cam, { focus: 6.6, aperture: 0.012, maxBlur: 0.006, tilt: 0, threshold: 0.8, knee: 0.5, bloomA: 0.55, bloomB: 0.35, exposure: 1.15, vignette: 0.55, grain: 0.05, seed: Math.floor(t * 24), sat: 1.05, contrast: 1.1, toe: 0.02, lift: [0.004, 0.006, 0.012], gain: [1.03, 1.0, 0.98], aberration: 0.0012 });
     g2d.setTransform(1, 0, 0, 1, 0, 0); g2d.clearRect(0, 0, W, H); g2d.drawImage(renderer.domElement, 0, 0);
     if (p.flash) { g2d.fillStyle = GROUND; g2d.globalAlpha = clamp(p.flash); g2d.fillRect(0, 0, W, H); g2d.globalAlpha = 1; }
+    if (VHS) vhs(g2d, W, H, t);
     if (SLOT) { const x = 60, y = 250, w = 960, h = 540;   // the gameplay slot: a lit bezel, and a hole
       g2d.save(); g2d.shadowColor = GROUND; g2d.shadowBlur = 40 * L; g2d.fillStyle = '#10141f'; g2d.beginPath(); g2d.roundRect(x - 16, y - 16, w + 32, h + 32, 18); g2d.fill(); g2d.restore();
       g2d.strokeStyle = GROUND; g2d.lineWidth = 4; g2d.strokeRect(x - 6, y - 6, w + 12, h + 12);
