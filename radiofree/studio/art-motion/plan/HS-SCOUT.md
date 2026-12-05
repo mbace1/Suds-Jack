@@ -1811,3 +1811,7 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **HS:** no new candidate found in the last ~2 days.
 - **Haapajärvi (Kaleva, secondary; date not shown in search):** Singapore's DayOne plans a **1,000 MW** data-centre campus in Haapajärvi; Kaleva says DayOne is building four data centres in Finland. Its others: Kouvola (with Hypercon; TikTok the end user) and Klaukkala, Nurmijärvi (announced Jan 2026, subject to approvals). No timeline, permits or investment figure found for Haapajärvi. Tracking only (MED-LOW) until a permit, a vote or a local objection appears. [Kaleva](https://www.kaleva.fi/tallainen-on-haapajarvelle-tuleva-singaporelainen/13774137), [GlobeNewswire via AAP](https://www.aap.com.au/aapreleases/globenewswire9630339)
 - Unread (Orpo's AI report), No Standing (Lapinlahti), Trade Secret, Count the Trees: nothing new found. Reactions: none visible to search.
+
+## 5 Dec 07:16 Helsinki
+- HS sweep (datakeskus, last ~2 days): no new Helsingin Sanomat item surfaced; results only older (Helsinki 200 MW plan via dp.ru citing HS, April; Kaleva Haapajärvi/DayOne, undated, already logged). No new candidate.
+- Unread (Orpo's AI report), No Standing (Lapinlahti), Not Yet Listed (HE 282/2026): nothing new found. Stable / Trade Secret / Count the Trees: no follow-ups. Reactions: none visible to search.
