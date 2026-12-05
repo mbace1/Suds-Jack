@@ -89,7 +89,8 @@ export async function makeToko3D(size = 640, opts = {}) {
   key.shadow.camera.left = key.shadow.camera.bottom = -1.4;
   key.shadow.camera.right = key.shadow.camera.top = 1.4;
   key.shadow.camera.near = 1; key.shadow.camera.far = 12;
-  key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01; key.shadow.radius = 6;
+  key.shadow.bias = opts.shadowBias ?? -0.0004; key.shadow.normalBias = opts.shadowNormalBias ?? 0.01; key.shadow.radius = 6;
+  if (opts.shadowMap) key.shadow.mapSize.set(opts.shadowMap, opts.shadowMap);
   key.shadow.intensity = 0.7;
   scene.add(key, new THREE.HemisphereLight(0xffffff, 0x331122, 1.6));
   const rimL = new THREE.PointLight(0x33ffcc, 9, 6, 1.6), rimR = rimL.clone();
@@ -109,7 +110,7 @@ export async function makeToko3D(size = 640, opts = {}) {
     ? new THREE.MeshPhysicalMaterial({
       color: 0xffffff, map: groundTex(GROUND), roughness: 0.74, metalness: 0,
       sheen: 0.45, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xffffff),
-      normalMap: prints, normalScale: new THREE.Vector2(0.75, 0.75),
+      normalMap: prints, normalScale: new THREE.Vector2(opts.prints ?? 0.75, opts.prints ?? 0.75),
     })
     : new THREE.MeshPhysicalMaterial({
       color: 0xffffff, map: groundTex(GROUND), roughness: 0.34, metalness: 0,

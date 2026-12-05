@@ -42,7 +42,7 @@ const CLIPS = {
 const C = CLIPS[CLIP] || CLIPS.idle, DUR = C.dur;
 
 // ------------------------------------------------------------------ Toko himself: his own lit render, on twos
-const TOKO = await makeToko3D(LAYOUT === 'head' ? 720 : 900, { style: 'clay', ground: GROUND });
+const TOKO = await makeToko3D(LAYOUT === 'head' ? 720 : 900, { style: 'clay', ground: GROUND, prints: 0.28, shadowMap: 2048 });
 function tokoFrame(t) { const th = Math.floor(t * 12) / 12, p = C.pose(th); TOKO.render({ yaw: p.yaw || 0, pitch: p.pitch || 0, roll: p.roll || 0, squash: p.squash ?? 1, grin: p.grin ?? 1, pop: p.pop || 1, boil: Math.floor(t * 12), ground: GROUND, key: GROUND }); return p; }
 
 const out = document.createElement('canvas'); out.width = W; out.height = H; document.body.appendChild(out); out.style.width = '100%';
