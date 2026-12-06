@@ -79,6 +79,7 @@ The emoji are the week's grades so far: S/A green, B/C yellow, F or unplayed bla
 - **Why this shape.** DAILY already covers "a run". The weekly asks for **range**: five different asks back to back, the campaign's variety in one sitting. It ends on a boss: squeeze, then release (§1, #009).
 - **Retry.** RETRY restarts the chain from room 1; there is no mid-chain save. It is short enough not to need one, and that keeps the score honest.
 - **What it gives.** A stamp in the calendar (§5.3) and DROPS (§5.1). **Never** a cosmetic you can only get that week (rule 4).
+- **Built in v167** (`js/sim/weekly.js`, `scripts/weekly-rooms.mjs`, `levels/weekly.json`): four campaign rooms, one from each of the daily room's bands, in order of difficulty, then one of the five boss rooms, each with one of the day's twists, no twist twice. Every room passes the daily room's checks, and the week is kept only where the average bot gets through all five on three hits at least half the time, both ways round. Its lines come from the chain's total. It lives on the TODAY card as THIS WEEK. The DROPS and the calendar stamp come with their phases.
 
 ## 5. Progression: what builds up
 
@@ -199,7 +200,7 @@ Each phase ships on its own, with its own gates.
 
 1. ~~**No power in score modes.**~~ **Answered A (owner, 1 Dec 2026):** everything earned is new asks, looks and knowledge, never strength. §2 rule 1 is LOCKED (DESIGN.md decision log).
 2. ~~**TODAY'S ROOM.**~~ **Answered A (owner, 2 Dec 2026):** TODAY holds today's run and a generated room (§3.2 LOCKED).
-3. **The weekly.** A five-room gauntlet ending on a boss (§4), or an ARCADE run with the week's mods?
+3. ~~**The weekly.**~~ **Answered A (owner, 6 Dec 2026):** the five-room gauntlet ending on a boss (§4 LOCKED; built in v167).
 4. ~~**Unlocked mods.**~~ **Answered (owner, 6 Dec 2026):** yes, unlocked at **C**, and named **MODS**, a run with them **MODIFIED** (owner, "Mods or modified"; §5.2 LOCKED).
 5. ~~**The level's rewards.**~~ **Answered A (owner, 6 Dec 2026):** splatter, drop looks, kill bursts, title floors and the jukebox (§5.1 LOCKED).
 6. ~~**Phase order.**~~ **Answered "closer to B" (owner, 6 Dec 2026):** the daily room (Phase 1) first, with only the part of Phase 0 it needs (the TODAY card's RUN and ROOM rows); the week strip and the calendar after.

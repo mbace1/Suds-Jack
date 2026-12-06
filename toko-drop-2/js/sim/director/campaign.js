@@ -12,13 +12,13 @@
 // and w.over, as a death does. What the room ASKS — its goal and its mods —
 // is sim/challenge.js (CAMPAIGN_PLAN.md); `fail` is a room whose clock ran
 // out on a goal it did not meet. Every number is TUNING.campaign.
-import { kindOf } from '../species/bosskit.js?v=166';
-import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=166';
-import { holdRoom } from '../bossfight.js?v=166';
-import { fairPoint } from '../fairspawn.js?v=166';
-import { TUNING } from '../../tuning.js?v=166';
-import * as challenge from '../challenge.js?v=166';
-import * as heat from '../heat.js?v=166';
+import { kindOf } from '../species/bosskit.js?v=167';
+import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=167';
+import { holdRoom } from '../bossfight.js?v=167';
+import { fairPoint } from '../fairspawn.js?v=167';
+import { TUNING } from '../../tuning.js?v=167';
+import * as challenge from '../challenge.js?v=167';
+import * as heat from '../heat.js?v=167';
 
 const T = TUNING, C = T.campaign, ORDER = ['F', 'D', 'C', 'B', 'A', 'S'];   // v157: D, a clear under C
 
@@ -97,7 +97,8 @@ export default {
       if (s.boss) { o.isBoss = true; const S = T.species[s.kind]; o.hp = S.bossHp ?? (S.noHpMult ? S.hp : Math.ceil(S.hp * T.waves.boss.hpMult)); }
       if (s.hp) o.hp = s.hp;   // a room's own number for a body (a boss sized for the room)
       // v159: a STRATEGIC boss is hurt only in its window, so its room gives it its own health (tuning/bosskinds.js)
-      if (s.boss && kindOf(w, s.kind) === 'read' && BOSS_KINDS.rooms?.[w.room.id]?.hp) o.hp = BOSS_KINDS.rooms[w.room.id].hp;
+      const rid = w.room.level?.plan?.base ?? w.room.id;   // v167: a twisted room's boss is its campaign room's
+      if (s.boss && kindOf(w, s.kind) === 'read' && BOSS_KINDS.rooms?.[rid]?.hp) o.hp = BOSS_KINDS.rooms[rid].hp;
       // v157: not on top of the hero, nor just ahead of where it is going (sim/fairspawn.js); a boss as its room put it
       const p = s.boss ? s : fairPoint(w, s.x, s.z);
       const g = api.spawn(w, s.kind, p.x, p.z, o);
