@@ -107,30 +107,31 @@ function studio(t, p, L) {
 const small = document.createElement('canvas');
 function tube(t) {
   // bloom: a small blurred copy added back
-  small.width = W / 8; small.height = H / 8; const sc = small.getContext('2d'); sc.filter = 'blur(2px)'; sc.drawImage(out, 0, 0, small.width, small.height);
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4; g.imageSmoothingEnabled = true; g.drawImage(small, 0, 0, W, H); g.restore();
+  small.width = W / 8; small.height = H / 8; const sc = small.getContext('2d'); sc.filter = 'blur(3px)'; sc.drawImage(out, 0, 0, small.width, small.height);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.62; g.imageSmoothingEnabled = true; g.drawImage(small, 0, 0, W, H); g.restore();
   // everything else in ONE pixel pass on the CPU (canvas compositing tricks rendered black under SwiftShader):
   // barrel curvature, the red and blue guns two pixels apart, an aperture grille, scanlines, vignette, rounded glass
-  const src = g.getImageData(0, 0, W, H).data, dst = g.createImageData(W, H), d = dst.data, K = 0.075, CR = 70;
+  const src = g.getImageData(0, 0, W, H).data, dst = g.createImageData(W, H), d = dst.data, K = 0.12, CR = 90, f = Math.floor(t * 30), wob = (y) => Math.sin(y * 0.013 + t * 7) * 1.6 + (Math.abs(((t * 0.21) % 1.2) * H - y) < 26 ? Math.sin(y * 0.9 + f) * 9 : 0);
   for (let y = 0; y < H; y++) {
-    const v = y / (H - 1) * 2 - 1, scan = y % 5 >= 3 ? 0.6 : 1;
+    const v = y / (H - 1) * 2 - 1, scan = (y + (f & 1)) % 6 >= 3 ? 0.42 : 1, wx = wob(y);   // heavier lines that crawl a row a frame, and a wobble with a torn band
     for (let x = 0; x < W; x++) {
       const u = x / (W - 1) * 2 - 1, i = (y * W + x) * 4;
       const su = u * (1 + K * v * v), sv = v * (1 + K * u * u);   // where this point of the glass looks into the flat picture
-      const sx = Math.round((su + 1) / 2 * (W - 1)), sy = Math.round((sv + 1) / 2 * (H - 1));
+      const sx = Math.round((su + 1) / 2 * (W - 1) + wx), sy = Math.round((sv + 1) / 2 * (H - 1));
       const ex = Math.min(x, W - 1 - x), ey = Math.min(y, H - 1 - y);
-      let inside = sx >= 2 && sx < W - 2 && sy >= 0 && sy < H && ex > 6 && ey > 6;
+      let inside = sx >= 5 && sx < W - 5 && sy >= 0 && sy < H && ex > 6 && ey > 6;
       if (inside && ex < CR && ey < CR) { const dx = CR - ex, dy = CR - ey; inside = dx * dx + dy * dy < CR * CR; }
       if (!inside) { d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = 255; continue; }
-      const j = (sy * W + sx) * 4, rr = u * u * 0.55 + v * v * 0.45, vig = 1 - 0.75 * Math.max(0, rr - 0.25) / 0.75;
-      const grille = x % 3 === 0 ? 0.78 : 1, k = scan * grille * vig * 1.12;
-      d[i] = src[j + 8] * k; d[i + 1] = src[j + 1] * k; d[i + 2] = src[j - 6] * k; d[i + 3] = 255;
+      const j = (sy * W + sx) * 4, rr = u * u * 0.55 + v * v * 0.45, vig = 1 - 0.9 * Math.min(1, Math.max(0, rr - 0.18) / 0.82);
+      const m = x % 3, k = scan * vig * 1.32;   // a slot mask: each column favours one gun
+      d[i] = src[j + 16] * k * (m === 0 ? 1.08 : 0.8); d[i + 1] = src[j + 1] * k * (m === 1 ? 1.08 : 0.8); d[i + 2] = src[j - 14] * k * (m === 2 ? 1.08 : 0.8); d[i + 3] = 255;
     }
   }
   g.putImageData(dst, 0, 0);
   // a slow roll bar and grain, on the glass
-  const rb = ((t * 0.35) % 1.4 - 0.2) * H; const gr = g.createLinearGradient(0, rb - 120, 0, rb + 120); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.05)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, rb - 120, W, 240);
-  const r = R(1 + Math.floor(t * 30)); g.fillStyle = 'rgba(255,255,255,.06)'; for (let i = 0; i < 2600; i++) g.fillRect(70 + r() * (W - 140), 70 + r() * (H - 140), 2, 2);
+  const rb = ((t * 0.35) % 1.4 - 0.2) * H; const gr = g.createLinearGradient(0, rb - 120, 0, rb + 120); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,.09)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, rb - 120, W, 240);
+  const gl = g.createRadialGradient(W * 0.28, H * 0.16, 10, W * 0.28, H * 0.16, W * 0.6); gl.addColorStop(0, 'rgba(255,255,255,.08)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H);   // the room on the glass
+  const r = R(1 + Math.floor(t * 30)); g.fillStyle = 'rgba(255,255,255,.09)'; for (let i = 0; i < 6000; i++) g.fillRect(70 + r() * (W - 140), 70 + r() * (H - 140), 2, 2);
 }
 
 let frame;
