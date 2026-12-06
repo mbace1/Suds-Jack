@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#35b6ff">
+<link rel="icon" href="data:,">
+<title>TOOBERZ — couch tube racing</title>
+<link rel="stylesheet" href="./style.css?v=5">
+</head>
+<body>
+<div id="world"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="hud" hidden>
+  <div class="clock"><b id="time">0:00</b><small id="team"></small></div>
+  <div class="track" aria-hidden="true"><i class="fin"></i><div id="dots"></div></div>
+</header>
+<div id="cards" hidden></div>
+<div id="big" aria-live="polite"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="touch" hidden>
+  <div id="tzone"></div>
+  <div id="tbase"><i id="tknob"></i></div>
+  <button class="tbtn" id="tuse">USE</button>
+  <button class="tbtn" id="thop">HOP</button>
+  <button class="tbtn" id="tpause" aria-label="pause">II</button>
+</div>
+
+<section id="lobby" class="panel">
+  <h1>TOOB<span>ERZ</span></h1>
+  <p class="sub">Grab a tube. Race the river. First across wins — and whatever is in the crates is fair.</p>
+  <div id="seats"></div>
+  <p id="bots" class="line" data-act="bots"></p>
+  <p id="count" class="line strong"></p>
+  <p class="keys"><b>WASD</b> + <b>SPACE</b> · <b>ARROWS</b> + <b>ENTER</b> · up to four <b>GAMEPADS</b> (press <b>A</b>) · or <b>TAP</b> the screen</p>
+  <p class="keys">Drift over a <b>?</b> crate for a weapon with a few uses. Ram tubes. Mind the ducks: they are mines.</p>
+</section>
+
+<section id="pause" class="panel" hidden>
+  <h2>PAUSED</h2>
+  <p class="line" data-act="resume">ESC / START — back to the river</p>
+  <p class="line" data-act="restart">R / Y — restart the race</p>
+  <p class="line" data-act="lobby">Q / B — back to the lobby</p>
+  <p class="line" data-act="mute">M — sound <span id="mute"></span></p>
+</section>
+
+<section id="results" class="panel" hidden>
+  <h2 id="res-title">WASHED UP!</h2>
+  <p class="line strong" id="res-team"></p>
+  <table id="res-table"></table>
+  <p class="line">SPACE / ENTER / A / TAP — again</p>
+</section>
+
+<script type="module" src="./js/main.js?v=5"></script>
+<script type="module" src="../hub/shell.js?v=254"></script>
+</body>
+</html>

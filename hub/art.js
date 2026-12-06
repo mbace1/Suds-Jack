@@ -1333,6 +1333,50 @@ export const ART = {
   // a coin riding the chrome rail over the top toward the row of windows,
   // whose middle one is the red 7:00. Two brown bottles on top are cropped by
   // the top edge and the crank by the right edge: the bar and the hand.
+  // Tooberz: a white-water river running up the frame, one tube cropped in
+  // the foreground on the face of a wave, the pack ahead, a pebble in the air
+  tubes(g, a) {
+    const sky = ['#5cc8ff', '#7fd6ff', '#a6e3ff', '#c9efff'];
+    sky.forEach((c, i) => g.p(0, i * 5, W, 5, c));
+    for (let x = 0; x < W; x++) {                           // the mountains, stepped
+      const h = 7 + Math.abs(((x * 7) % 46) - 23) * 0.42;
+      g.p(x, 20 - h, 1, h, '#9aa6d6'); if (h > 13) g.p(x, 20 - h, 1, 3, '#eef6ff');
+    }
+    g.p(0, 20, W, H - 20, '#6fd06a');                       // the valley
+    for (let y = 20; y < H; y++) g.p(0, y, W, 1, mix('#8fe07a', '#3fae55', (y - 20) / 52));
+    const L = y => 58 - (y - 20) * 1.05, R = y => 70 + (y - 20) * 1.15;   // the river, coming at you
+    for (let y = 20; y < H; y++) {
+      const k = (y - 20) / 52;
+      g.p(L(y) - 2, y, R(y) - L(y) + 4, 1, '#f2dc9a');     // sand
+      g.p(L(y), y, R(y) - L(y), 1, mix('#7fe3e0', '#1f9ad0', k * 0.8));
+    }
+    // wave trains: white crests across the fast water, closer = wider
+    for (const [y, w] of [[25, 8], [29, 12], [34, 16], [40, 22], [47, 30], [55, 38], [64, 46]]) {
+      const cx = 64 + Math.sin(y * 0.3) * 5;
+      g.p(cx - w / 2, y, w, 2, '#ffffff'); g.p(cx - w / 2 + 2, y + 2, w - 4, 1, '#bff3ff');
+      g.p(cx - w / 2 - 3, y + 1, 3, 1, '#e6fbff');
+    }
+    g.disc(44, 50, 4, '#9aa0b8'); g.p(41, 46, 3, 2, '#c3c8da');           // a boulder
+    g.p(38, 55, 12, 1, '#ffffff'); g.p(47, 51, 6, 1, '#e6fbff');
+    for (const [x, y, c] of [[66, 27, '#ffd23f'], [58, 32, '#43d17a'], [73, 35, '#3fa7ff']]) {     // the pack
+      g.p(x - 3, y, 7, 2, c); g.p(x - 1, y - 3, 3, 3, '#ffffff');
+    }
+    g.p(83, 40, 4, 4, '#c98a4a'); g.p(84, 41, 2, 1, '#ffe8b0');          // a crate
+    g.p(56, 37, 2, 2, '#3a3f55'); g.p(58, 39, 1, 1, '#3a3f55');          // the pebble
+    // the hero: a tube cropped by the bottom edge, rider in a white cap, lit pink
+    const tx = 82, ty = 64;
+    for (let dy = -9; dy <= 9; dy++) {
+      const w = Math.floor(Math.sqrt(81 - dy * dy) * 2.1);
+      g.p(tx - w, ty + dy * 0.6, w * 2, 1, dy < -3 ? mix(a, '#ffffff', 0.35) : a);
+    }
+    for (let dy = -4; dy <= 4; dy++) { const w = Math.floor(Math.sqrt(16 - dy * dy) * 2); g.p(tx - w, ty + dy * 0.5 - 1, w * 2, 1, '#2a8fcf'); }
+    for (const sx of [-14, 6]) g.p(tx + sx, ty - 4, 4, 6, '#ffffff');      // the stripes
+    g.p(tx - 5, ty - 18, 10, 14, '#ff8ec0'); g.p(tx - 5, ty - 18, 2, 14, '#ffc3dc');   // the bean, rim-lit
+    g.p(tx - 6, ty - 22, 12, 5, '#ffffff'); g.p(tx - 6, ty - 18, 12, 1, '#e8e8f0'); // the swim cap
+    g.p(tx - 3, ty - 14, 2, 2, '#23314f'); g.p(tx + 2, ty - 14, 2, 2, '#23314f');
+    g.line(tx + 5, ty - 12, tx + 15, ty - 20, '#8a5a3a'); g.p(tx + 14, ty - 23, 4, 5, '#ff5340');   // the paddle, raised
+    for (let i = 0; i < 14; i++) g.p(tx - 22 + i * 3.4, ty - 9 + Math.sin(i) * 2, 2, 2, '#ffffff');   // spray
+  },
   pajatso(g, a) {
     // the bar: orange paint on a white wall
     g.p(0, 0, W, 72, '#e9e4da');

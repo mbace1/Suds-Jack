@@ -49,6 +49,26 @@ export const GAMES = [
     ja: { tagline: '空の倉庫で2分間。ラインを見つけ、レールを滑り、コンボを決めよう。', controls: 'DualSense: ✕ オーリー · □ フリップ · ○ グラブ · △ グラインド · L1/R1 スピン · Options ポーズ — または WASD＋Space/J/K/L、タッチ', note: 'v5 — リップストール、箱やファンボックスのエッジグラインド、実体のある障害物、ランプ背後のデッキ' },
   },
   {
+    id: 'tooberz', title: 'TOOBERZ', status: 'active', path: 'tooberz/',
+    inRepo: true, pad: 'native', accent: '#ff5fa2', art: 'tubes',
+    tagline: 'Couch tube racing down a wild river: wave trains, holes, ledges and boulder pools, crates full of slingshots and water balloons, and wild ducks that are mines. First across wins.',
+    lineage: 'Gang Beasts × Fall Guys on a white-water river', tags: ['couch', 'physics', 'three.js'],
+    controls: 'up to 4: WASD + Space · arrows + Enter · gamepads (A) · touch: tap to join, drag to paddle, USE / HOP',
+    note: 'v5 — a wider river with a fast line that swings bank to bank, river-wide ledges with one gap, boils, boulders with pools behind them, beach balls and buoy lines that show the flow',
+    fi: {
+      tagline: 'Sohvalta pelattava uimarengaskisa villissä joessa: aaltojonoja, kuoppia, kynnyksiä ja kivien taakse jääviä suvantoja, laatikoista ritsoja ja vesipommeja, ja villit ankat ovat miinoja. Ensimmäinen maalissa voittaa.',
+      lineage: 'Gang Beasts × Fall Guys koskessa',
+      controls: '1–4 pelaajaa: WASD + väli · nuolet + Enter · ohjaimet (A) · kosketus: napauta liittyäksesi, vedä meloaksesi, USE / HOP',
+      note: 'v5 — leveämpi joki, jonka nopein virta kiertää rannalta rannalle, koko joen levyiset kynnykset yhdellä aukolla, kuplivat pyörteet, isot kivet suvantoineen, rantapallot ja poijuketjut näyttävät virran',
+    },
+    ja: {
+      tagline: '急流を浮き輪で下るソファ対戦レース。波の列、ホール、段差、岩の裏のよどみ。木箱からパチンコや水風船、野生のアヒルは地雷。先にゴールした人の勝ち。',
+      lineage: 'Gang Beasts × Fall Guys、白い急流で',
+      controls: '最大4人：WASD＋Space · 矢印＋Enter · ゲームパッド（A）· タッチ：タップで参加、ドラッグで漕ぐ、USE／HOP',
+      note: 'v5 — 川幅が広がり、速い流れが岸から岸へ蛇行。一か所だけ抜けられる段差、湧き上がる流れ、大岩の裏のよどみ、流れを見せるビーチボールとブイの列',
+    },
+  },
+  {
     id: 'pajatso',
     fi: {
       tagline: 'Markan pajatso kallioläisen baarin seinällä: vedä vipua, päästä irti, ja kolikko kiertää kaaren yli ikkunariville. R, 1:00, 1:50 — ja keskellä 7:00, POTTI, joka avaa potin keskimmäisen kolikkopinon.',
