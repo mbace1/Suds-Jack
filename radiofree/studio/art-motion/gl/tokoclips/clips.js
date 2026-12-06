@@ -46,13 +46,13 @@ function vhs(ctx, w, h, t) {
     let cr = 0, cb = 0;   // chroma smears to the right
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4, xs = Math.min(w - 1, Math.max(0, x - off)), j = (y * w + xs) * 4;
-      const jr = (y * w + Math.min(w - 1, Math.max(0, xs - 5))) * 4, jb = (y * w + Math.min(w - 1, Math.max(0, xs + 4))) * 4;
+      const jr = (y * w + Math.min(w - 1, Math.max(0, xs - 2))) * 4, jb = (y * w + Math.min(w - 1, Math.max(0, xs + 2))) * 4;
       // luma from the sharp source (luma keeps more detail than chroma), colour from the soft copy
       const L = 0.299 * (0.5 * sc0[j] + 0.5 * d[j]) + 0.587 * (0.5 * sc0[j + 1] + 0.5 * d[j + 1]) + 0.114 * (0.5 * sc0[j + 2] + 0.5 * d[j + 2]);
       const sl = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
       cr += ((d[jr] - sl) - cr) * 0.25; cb += ((d[jb + 2] - sl) - cb) * 0.25;
       let r = L + cr * 0.9, b = L + cb * 0.9, g = L - 0.51 * cr * 0.9 - 0.19 * cb * 0.9;
-      const n = (rnd() - 0.5) * (inBand ? 70 : 14);
+      const n = (rnd() - 0.5) * (inBand ? 70 : 24);
       r = (14 + r * 0.9 * 1.04 + n) * scan; g = (12 + g * 0.9 + n) * scan; b = (16 + b * 0.9 * 0.94 + n) * scan;
       if (inBand && rnd() < 0.015) { r = g = b = 235; }
       s0[i] = r; s0[i + 1] = g; s0[i + 2] = b; s0[i + 3] = sc0[j + 3];
@@ -138,40 +138,37 @@ if (LAYOUT === 'head') {
   // big padded shoulders, wide notched lapels, a white shirt and a tie in his colour, sleeves down to mitts on the desk
   const body = new THREE.Group(); S.add(body);
   if (SUIT) {
-    const k = TS / 1.22, top = TY - 0.385 * TS + 0.03, EXPO = 0.36, tan = new THREE.Color(SUIT).multiplyScalar(EXPO), dk = tan.clone().multiplyScalar(0.7), lit = (c) => new THREE.Color(c).multiplyScalar(EXPO * 1.15);   // EXPO: the key is hot, the cloth must not glow
-    const cloth = tex(256, 256, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); const r = R(3); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,255,255'},${0.03 + r() * 0.05})`; g.fillRect(r() * w, r() * h, 1 + r() * 2, 1); } }); cloth.wrapS = cloth.wrapT = THREE.RepeatWrapping; cloth.repeat.set(3, 3);
-    const jm = new THREE.MeshStandardMaterial({ color: tan, map: cloth, roughness: 0.85 }), lm = new THREE.MeshStandardMaterial({ color: dk, map: cloth, roughness: 0.8 });
-    const hgt = top - 0.3, torso = new THREE.Mesh(new RoundedBoxGeometry(1.36 * k, hgt, 0.4, 5, 0.12), jm); torso.position.set(0, 0.3 + hgt / 2, -0.24); torso.castShadow = torso.receiveShadow = true; body.add(torso);
-    for (const sx of [-1, 1]) {   // the pads, the sleeves, the cuffs and the mitts
-      
-      const arm = new THREE.CatmullRomCurve3([new THREE.Vector3(sx * 0.74 * k, top - 0.12, -0.22), new THREE.Vector3(sx * 0.84 * k, (top + 0.56) / 2, -0.06), new THREE.Vector3(sx * 0.8 * k, 0.6, 0.22), new THREE.Vector3(sx * 0.74 * k, 0.56, 0.38)]);
-      const sl = new THREE.Mesh(new THREE.TubeGeometry(arm, 40, 0.12 * k, 18, false), jm); sl.castShadow = true; body.add(sl);
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.2 * k, 20, 14), jm); cap.scale.set(1.25, 0.95, 1.15); cap.position.set(sx * 0.66 * k, top - 0.1, -0.24); cap.castShadow = true; body.add(cap);
-      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.105 * k, 0.105 * k, 0.07, 16), std(lit('#f3efe6'), { roughness: 0.7 })); cuff.position.set(sx * 0.74 * k, 0.56, 0.4); cuff.rotation.x = Math.PI / 2 - 0.5; body.add(cuff);
-      const mitt = new THREE.Mesh(new THREE.SphereGeometry(0.115 * k, 20, 14), std(lit(DISC), { roughness: 0.75 })); mitt.scale.set(1.15, 0.7, 1.25); mitt.position.set(sx * 0.7 * k, 0.555, 0.52); mitt.castShadow = true; body.add(mitt);
-    }
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * k, 0.26 * k, 0.16, 24, 1, true), std(lit('#f3efe6'), { roughness: 0.7, side: THREE.DoubleSide })); collar.position.set(0, top + 0.02, -0.2); body.add(collar);
-    // the front, drawn: shirt, tie, lapels, a pocket square, two buttons
-    const fw = 512, fh = Math.round(512 * hgt / (1.36 * k)), frontT = tex(fw, fh, (g, w, h) => { g.clearRect(0, 0, w, h); const c = w / 2, hex = (c3) => '#' + c3.clone().multiplyScalar(1 / EXPO).getHexString();
-      g.fillStyle = '#f3efe6'; g.beginPath(); g.moveTo(c - 92, 0); g.lineTo(c + 92, 0); g.lineTo(c, h * 0.78); g.fill();                         // shirt
-      g.fillStyle = 'rgba(0,0,0,.10)'; g.beginPath(); g.moveTo(c - 92, 0); g.lineTo(c - 40, 0); g.lineTo(c, h * 0.78); g.fill();
-      const B = LOOK === 'b', TW = B ? 1.35 : 1;
-      g.fillStyle = GROUND; g.beginPath(); g.moveTo(c - 20 * TW, 6); g.lineTo(c + 20 * TW, 6); g.lineTo(c + 13 * TW, 44); g.lineTo(c - 13 * TW, 44); g.fill();         // tie: knot, blade
-      g.beginPath(); g.moveTo(c - 12 * TW, 44); g.lineTo(c + 12 * TW, 44); g.lineTo(c + 26 * TW, h * 0.6); g.lineTo(c, h * 0.72); g.lineTo(c - 26 * TW, h * 0.6); g.fill();
-      if (B) { g.save(); g.beginPath(); g.moveTo(c - 12 * TW, 44); g.lineTo(c + 12 * TW, 44); g.lineTo(c + 26 * TW, h * 0.6); g.lineTo(c, h * 0.72); g.lineTo(c - 26 * TW, h * 0.6); g.clip();   // regimental stripes
-        g.strokeStyle = '#f3efe6'; g.lineWidth = 7; for (let y = 30; y < h; y += 34) { g.beginPath(); g.moveTo(c - 60, y); g.lineTo(c + 60, y + 40); g.stroke(); } g.restore(); }
-      g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.moveTo(c, 44); g.lineTo(c + 12, 44); g.lineTo(c + 26, h * 0.6); g.lineTo(c, h * 0.72); g.fill();
-      if (B) { g.fillStyle = hex(tan); g.beginPath(); g.moveTo(c + 40, h * 0.62); g.lineTo(c - 150, h * 0.5); g.lineTo(c - 150, h); g.lineTo(c + 40, h); g.fill();   // the double-breasted overlap
-        g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c + 40, h * 0.62); g.lineTo(c + 40, h); g.stroke(); }
-      const LP = B ? hex(new THREE.Color('#5a3a22').multiplyScalar(EXPO)) : hex(dk);
-      for (const sx of [-1, 1]) { g.fillStyle = LP; g.beginPath(); g.moveTo(c + sx * 96, 0); g.lineTo(c + sx * 208, 0); g.lineTo(c + sx * 226, h * 0.2); if (B) { g.lineTo(c + sx * 250, h * 0.13); g.lineTo(c + sx * 228, h * 0.28); } else g.lineTo(c + sx * 168, h * 0.27); g.lineTo(c + sx * (B ? 40 : 4), h * (B ? 0.62 : 0.82)); g.fill();   // lapels: notched (a) or peaked (b)
-        g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c + sx * 226, h * 0.2); g.lineTo(c + sx * 168, h * 0.27); g.lineTo(c + sx * 4, h * 0.82); g.stroke(); }
-      g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c, h * 0.82); g.lineTo(c, h); g.stroke();
-      g.fillStyle = hex(dk.clone().multiplyScalar(0.7)); if (B) { for (const bx of [-110, 10]) for (const y of [0.7, 0.82, 0.94]) { g.beginPath(); g.arc(c + bx, h * y, 9, 0, TAU); g.fill(); } }
-      else for (const y of [0.88, 0.97]) { g.beginPath(); g.arc(c + 14, h * y, 7, 0, TAU); g.fill(); }
-      g.fillStyle = GROUND; g.beginPath(); g.moveTo(c + 128, h * 0.42); g.lineTo(c + 150, h * 0.36); g.lineTo(c + 166, h * 0.41); g.lineTo(c + 184, h * 0.37); g.lineTo(c + 190, h * 0.46); g.lineTo(c + 128, h * 0.46); g.fill();  // pocket square
-      g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3; g.beginPath(); g.moveTo(c + 124, h * 0.46); g.lineTo(c + 194, h * 0.46); g.stroke(); });
-    const fr = new THREE.Mesh(new THREE.PlaneGeometry(1.36 * k, hgt), new THREE.MeshStandardMaterial({ map: frontT, color: new THREE.Color(EXPO * 1.1, EXPO * 1.1, EXPO * 1.1), transparent: true, roughness: 0.8 })); fr.position.set(0, 0.3 + hgt / 2, -0.035); fr.receiveShadow = true; body.add(fr);
+    // v3 (owner, 6 Dec: "grittier, simplistic, somehow more polished"): ONE silhouette, not a kit of parts. The upper body is
+    // a single bevelled extrusion — 80s padded shoulders falling into the arms, the arms going down behind the desk — so
+    // there are no tubes, mitts or seams to read as a toy. The front carries only a V of shirt, a tie and the lapel edge.
+    const k = TS / 1.22, top = TY - 0.385 * TS + 0.03, EXPO = 0.34, tan = new THREE.Color(SUIT).multiplyScalar(EXPO);
+    const hw = 0.86 * k, base = 0.05, hgt = top - base, sh = (x, y) => [x, y];
+    const shape = new THREE.Shape(); { const P = [sh(-0.2 * k, hgt), sh(-0.5 * k, hgt - 0.07), sh(-0.78 * k, hgt - 0.16), sh(-hw, hgt - 0.34), sh(-hw * 0.98, 0), sh(hw * 0.98, 0), sh(hw, hgt - 0.34), sh(0.78 * k, hgt - 0.16), sh(0.5 * k, hgt - 0.07), sh(0.2 * k, hgt)];
+      shape.moveTo(...P[0]); shape.quadraticCurveTo(-0.32 * k, hgt - 0.01, ...P[1]); shape.quadraticCurveTo(-0.7 * k, hgt - 0.09, ...P[2]); shape.quadraticCurveTo(-hw - 0.02, hgt - 0.2, ...P[3]);
+      shape.lineTo(...P[4]); shape.lineTo(...P[5]); shape.lineTo(...P[6]); shape.quadraticCurveTo(hw + 0.02, hgt - 0.2, ...P[7]); shape.quadraticCurveTo(0.7 * k, hgt - 0.09, ...P[8]); shape.quadraticCurveTo(0.32 * k, hgt - 0.01, ...P[9]); shape.lineTo(...P[0]); }
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.3, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.06, bevelSegments: 8, curveSegments: 24 });
+    // the front: drawn in the shape's own coordinates, mapped straight onto the cap
+    const FW = 1024, FH = Math.round(1024 * hgt / (2 * hw)), front = tex(FW, FH, (g, w, h) => {
+      const X = (x) => (x / (2 * hw) + 0.5) * w, Y = (y) => (1 - y / hgt) * h, c = w / 2;
+      const gr = g.createLinearGradient(0, 0, 0, h); g.fillStyle = SUIT; g.fillRect(0, 0, w, h); gr.addColorStop(0, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(0,0,0,.32)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);   // the cloth, falling off toward the desk
+      const r = R(7); for (let i = 0; i < 26000; i++) { const v = r() < 0.5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${0.02 + r() * 0.05})`; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1); }   // weave
+      const vY = Y(hgt * 0.12);
+      g.fillStyle = '#efe9dd'; g.beginPath(); g.moveTo(X(-0.17 * k), 0); g.lineTo(X(0.17 * k), 0); g.lineTo(c, vY); g.fill();   // shirt
+      g.fillStyle = GROUND; g.beginPath(); g.moveTo(c - 40, 0); g.lineTo(c + 40, 0); g.lineTo(c + 26, 70); g.lineTo(c - 26, 70); g.fill();
+      g.beginPath(); g.moveTo(c - 24, 70); g.lineTo(c + 24, 70); g.lineTo(c + 62, vY - 70); g.lineTo(c, vY - 10); g.lineTo(c - 62, vY - 70); g.fill();   // tie
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.moveTo(c, 70); g.lineTo(c + 24, 70); g.lineTo(c + 62, vY - 70); g.lineTo(c, vY - 10); g.fill();
+      for (const sx of [-1, 1]) {   // the lapel: no second colour, just its edge and the shadow it throws
+        g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 18; g.shadowOffsetX = sx * 6; g.fillStyle = SUIT; g.beginPath(); g.moveTo(X(sx * 0.17 * k), 0); g.lineTo(X(sx * 0.42 * k), Y(hgt * 0.55)); g.lineTo(X(sx * 0.3 * k), Y(hgt * 0.5)); g.lineTo(c, vY + 20); g.lineTo(X(sx * 0.12 * k), 0); g.fill(); g.restore();
+        g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.moveTo(X(sx * 0.17 * k), 0); g.lineTo(X(sx * 0.42 * k), Y(hgt * 0.55)); g.lineTo(X(sx * 0.3 * k), Y(hgt * 0.5)); g.lineTo(c, vY + 20); g.lineTo(X(sx * 0.12 * k), 0); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(sx * 0.17 * k) + sx * 4, 0); g.lineTo(X(sx * 0.42 * k) + sx * 4, Y(hgt * 0.55)); g.stroke();
+        const sg2 = g.createLinearGradient(X(sx * 0.55 * k), 0, X(sx * 0.7 * k), 0); sg2.addColorStop(0, 'rgba(0,0,0,0)'); sg2.addColorStop(0.5, 'rgba(0,0,0,.22)'); sg2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = sg2; g.fillRect(Math.min(X(sx * 0.55 * k), X(sx * 0.7 * k)), Y(hgt * 0.8), Math.abs(X(sx * 0.7 * k) - X(sx * 0.55 * k)), h);   // where the arm meets the body: a fold, not a line
+      }
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 4; g.beginPath(); g.moveTo(c, vY + 20); g.lineTo(c, h); g.stroke(); });
+    front.repeat.set(1 / (2 * hw), 1 / hgt); front.offset.set(0.5, 0);
+    const capM = new THREE.MeshStandardMaterial({ color: new THREE.Color(EXPO, EXPO, EXPO), map: front, roughness: 0.82 });
+    const sideM = new THREE.MeshStandardMaterial({ color: tan.clone().multiplyScalar(0.8), roughness: 0.85 });
+    const torso = new THREE.Mesh(geo, [capM, sideM]); torso.position.set(0, base, -0.5); torso.castShadow = torso.receiveShadow = true; body.add(torso);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * k, 0.2 * k, 0.1, 28, 1, true), std(new THREE.Color('#efe9dd').multiplyScalar(EXPO * 1.1), { roughness: 0.75, side: THREE.DoubleSide })); collar.position.set(0, top + 0.02, -0.26); body.add(collar);
   }
   // light: a warm key from upper left, a cold fill, his colour from behind and from the screens
   const key = new THREE.SpotLight('#ffe9c8', 0, 12, 0.5, 0.6, 1.2); key.position.set(-2.2, 4.2, 3.4); key.target.position.set(0, 0.6, 0.4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.002; S.add(key, key.target);
@@ -185,8 +182,8 @@ if (LAYOUT === 'head') {
   frame = (t) => {
     const p = tokoFrame(t); tokoT.needsUpdate = true;
     const L = p.lights ?? 1, wh = p.whip || 0;
-    drawScreen(t, 0.25 + 0.75 * L);
-    key.intensity = 42 * L; sign.visible = signB.visible = !SLOT; fill.intensity = 5 * L; back.intensity = 16 * (0.3 + 0.7 * L); under.intensity = 2.5 * L; signM.color.setScalar(0.5 + 1.1 * (CLIP === 'open' ? clamp((t - 0.25) / 0.15) * (t < 0.7 && Math.floor(t * 30) % 4 === 0 ? 0.3 : 1) : 1));
+    drawScreen(t, (0.25 + 0.75 * L) * (SUIT ? 0.7 : 1));
+    key.intensity = (SUIT ? 48 : 42) * L; sign.visible = signB.visible = !SLOT; fill.intensity = (SUIT ? 2.2 : 5) * L; back.intensity = 16 * (0.3 + 0.7 * L); under.intensity = 2.5 * L; signM.color.setScalar(0.5 + 1.1 * (CLIP === 'open' ? clamp((t - 0.25) / 0.15) * (t < 0.7 && Math.floor(t * 30) % 4 === 0 ? 0.3 : 1) : 1));
     stripM.color.copy(col).multiplyScalar(0.4 + 1.3 * L);
     toko.position.y = TY + (p.y || 0); shadow.material.opacity = clamp(1 + (p.y || 0) * 0.8) * (0.4 + 0.6 * L); toko.visible = toko.position.y > 0.2;
     body.position.y = (p.y || 0) * (Math.abs(p.y || 0) > 0.2 ? 1 : 0.5); body.rotation.z = (p.roll || 0) * 0.25; body.rotation.y = (p.yaw || 0) * 0.3; body.scale.y = 1 + 0.006 * Math.sin(t * TAU * 0.5);
