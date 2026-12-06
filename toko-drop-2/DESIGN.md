@@ -227,7 +227,23 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 
 ### Decision 1 Dec 2026 — nothing earned makes a score mode easier
 - **Mikael:** "A", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q1.
-- **Locks:** what a player earns is new asks, looks and knowledge, never strength. ARCADE, HARDCADE, DAILY and the campaign's rooms stay comparable between players and between a player's own runs. Difficulty may be turned *up* for score (the DARES proposal, §5.2), never bought down. The rest of that plan stays PROPOSAL; its questions 2–6 come one at a time.
+- **Locks:** what a player earns is new asks, looks and knowledge, never strength. ARCADE, HARDCADE, DAILY and the campaign's rooms stay comparable between players and between a player's own runs. Difficulty may be turned *up* for score (MODS, §5.2), never bought down. The rest of that plan stays PROPOSAL; its questions 2–6 come one at a time.
+
+### Decision 2 Dec 2026 — TODAY holds a daily room next to the daily run
+- **Mikael:** "A", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q2.
+- **Locks:** the title's DAILY becomes TODAY, with today's run (v118, unchanged) and TODAY'S ROOM: one goal, one mod or rule, one arena shape, one world's look, built from the campaign's parts. The rooms are generated offline a quarter at a time, kept only where the bots pass them (C reachable, the strategy pays, both orientations), and shipped with their measured lines (plan §3.2). Nothing is generated in the browser. The weekly, MODS, the level's rewards and the phase order are still PROPOSAL.
+
+### Decision 6 Dec 2026 — MODS: campaign mods unlock into ARCADE at C; a run with them is MODIFIED
+- **Mikael:** "Sure but don't call [it] a dare. And unlock at C", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q4.
+- **Locks:** a room's mod unlocks for ARCADE when that room is cleared at **C** (the plan said B). Switched on before a run, each raises the score multiplier, and those scores are kept apart from the plain best (plan §5.2). Not in TODAY's run. **Not called DARES.** Named after the owner's "Mods or modified" (6 Dec): the feature is **MODS**, and a run played with any is marked **MODIFIED**.
+
+### Decision 6 Dec 2026 — what a level gives
+- **Mikael:** "A", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q5.
+- **Locks:** the drop LEVEL's rewards are splatter colours, drop looks (tint, rim, trail, face), a bigger kill burst for S grades and boss kills, title floors (any world reached) and world music on the title (plan §5.1). All looks, never strength (Decision 1 Dec). A few MODS may also come from levels. The pace and the order of the list are tuned when it is built.
+
+### Decision 6 Dec 2026 — the daily room is built first
+- **Mikael:** "Closer to B", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q6 (A: Phase 0 first; B: the daily room first).
+- **Locks:** TODAY'S ROOM (Phase 1) is built first, with only as much of Phase 0 as it needs to be played: the TODAY card with its RUN and ROOM rows, and the room's result. The share line's week strip and the calendar follow. The weekly (Q3) is still open.
 
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
