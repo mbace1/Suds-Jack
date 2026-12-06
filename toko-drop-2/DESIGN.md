@@ -237,6 +237,10 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 - **Mikael:** "Sure but don't call [it] a dare. And unlock at C", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q4.
 - **Locks:** a room's mod unlocks for ARCADE when that room is cleared at **C** (the plan said B). Switched on before a run, each raises the score multiplier, and those scores are kept apart from the plain best (plan §5.2). Not in TODAY's run. **Not called DARES.** Named after the owner's "Mods or modified" (6 Dec): the feature is **MODS**, and a run played with any is marked **MODIFIED**.
 
+### Decision 6 Dec 2026 — what a level gives
+- **Mikael:** "A", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q5.
+- **Locks:** the drop LEVEL's rewards are splatter colours, drop looks (tint, rim, trail, face), a bigger kill burst for S grades and boss kills, title floors (any world reached) and world music on the title (plan §5.1). All looks, never strength (Decision 1 Dec). A few MODS may also come from levels. The pace and the order of the list are tuned when it is built.
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).

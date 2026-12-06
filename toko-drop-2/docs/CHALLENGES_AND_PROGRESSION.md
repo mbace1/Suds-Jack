@@ -200,5 +200,5 @@ Each phase ships on its own, with its own gates.
 2. ~~**TODAY'S ROOM.**~~ **Answered A (owner, 2 Dec 2026):** TODAY holds today's run and a generated room (§3.2 LOCKED).
 3. **The weekly.** A five-room gauntlet ending on a boss (§4), or an ARCADE run with the week's mods?
 4. ~~**Unlocked mods.**~~ **Answered (owner, 6 Dec 2026):** yes, unlocked at **C**, and named **MODS**, a run with them **MODIFIED** (owner, "Mods or modified"; §5.2 LOCKED).
-5. **The level's rewards.** Are splatter, drop looks, kill bursts, title floors and the jukebox the right things to earn?
+5. ~~**The level's rewards.**~~ **Answered A (owner, 6 Dec 2026):** splatter, drop looks, kill bursts, title floors and the jukebox (§5.1 LOCKED).
 6. **Phase order.** Ship Phase 0 first (§7)?
