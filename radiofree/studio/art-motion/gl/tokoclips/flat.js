@@ -90,8 +90,43 @@ function polyHead(r, p) {
     g.beginPath(); g.moveTo(a[0] * r, a[1] * r); g.lineTo(b[0] * r, b[1] * r); g.lineTo(c[0] * r, c[1] * r); g.closePath();
     g.fillStyle = k2 > 1 ? light(f.col, Math.min(0.6, (k2 - 1) * 1.6)) : dark(f.col, 1 - k2); g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = 1.2; g.stroke(); }
 }
+// head=face: a low-poly HUMAN head (owner, 6 Dec: "alternative low poly floating face with Mikael Haveri as the model").
+// DRAFT: this is a GENERIC head — a 12×9 deformed sphere, flat-shaded, with a pyramid nose and quad eyes, brows and mouth.
+// It is not a likeness of anyone; the owner's photo will set the proportions, hair, and colours (?skin= ?hair=).
+const SKIN = hx('skin', 'd9a57c'), HAIR = hx('hair', '3b2a1d'), FLOAT = Q.get('host') === 'float';
+const FACE = (() => { const LON = 12, LAT = 9, V = [], T = [];
+  for (let j = 0; j <= LAT; j++) for (let i = 0; i < LON; i++) { const ph = j / LAT * Math.PI, th = (i + (j % 2) * 0.5) / LON * TAU; let x = Math.sin(ph) * Math.sin(th), y = Math.cos(ph), z = Math.sin(ph) * Math.cos(th);
+    x *= 0.8; z *= 0.9; if (z > 0.45) z = 0.45 + (z - 0.45) * 0.75;                                   // a flatter front
+    if (y < -0.15) { const t = clamp((-0.15 - y) / 0.85); x *= 1 - 0.5 * t; z *= 1 - 0.3 * t; if (z > 0) z += 0.1 * t; y *= 1.08; }   // the jaw tapers to a chin that comes forward
+    if (y > 0.55) y = 0.55 + (y - 0.55) * 0.85;                                                       // a flatter crown
+    V.push([x, y, z]); }
+  for (let j = 0; j < LAT; j++) for (let i = 0; i < LON; i++) { const a = j * LON + i, b = j * LON + (i + 1) % LON, c = a + LON, d = b + LON; if (j % 2) { T.push([a, b, d], [a, d, c]); } else { T.push([a, b, c], [b, d, c]); } }
+  return { V, T }; })();
+function faceHead(r, p) {
+  const yaw = (p.yaw || 0) * 1.5, pitch = (p.pitch || 0) * 1.2, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const rot = ([x, y, z]) => { const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; };
+  const F = [];
+  const add = (pts, col, bias = 0) => { const P = pts.map(rot), [a, b, c] = P, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map((q) => q / l);
+    const cz = P.reduce((s2, q) => s2 + q[2], 0) / P.length, cx = P.reduce((s2, q) => s2 + q[0], 0) / P.length, cy = P.reduce((s2, q) => s2 + q[1], 0) / P.length;
+    if (n[0] * cx + n[1] * cy + n[2] * cz < 0) n = n.map((q) => -q);   // outward
+    if (n[2] < -0.05 && !bias) return;                                  // back faces
+    F.push({ P, z: cz + bias, col, lam: Math.max(0, n[0] * LIGHT[0] - n[1] * LIGHT[1] + n[2] * LIGHT[2]) }); };
+  for (const t of FACE.T) { const P = t.map((k) => FACE.V[k]), my = (P[0][1] + P[1][1] + P[2][1]) / 3, mz = (P[0][2] + P[1][2] + P[2][2]) / 3, mx = (P[0][0] + P[1][0] + P[2][0]) / 3;
+    const hair = my > 0.5 || (mz < 0.12 && my > -0.05) || (my > 0.36 && Math.abs(mx) > 0.5); add(P, hair ? HAIR : SKIN); }
+  const quad = (cx, cy, z, w, h, col, tilt = 0) => add([[cx - w, cy + h + tilt, z], [cx + w, cy + h - tilt, z], [cx + w, cy - h - tilt, z], [cx - w, cy - h + tilt, z]], col, 0.3);
+  const sq = p.squash ?? 1, gr = p.grin ?? 1;
+  for (const sx of [-1, 1]) { quad(sx * 0.27, 0.1, 0.8, 0.11, 0.045 * Math.min(1.3, sq), '#f3efe6'); quad(sx * 0.27, 0.1, 0.81, 0.045, 0.045 * Math.min(1.3, sq), '#1a1512');   // eye, pupil
+    quad(sx * 0.27, 0.23, 0.8, 0.13, 0.022, HAIR, sx * 0.02); add([[sx * 0.8, 0.12, 0.02], [sx * 0.9, 0.02, -0.06], [sx * 0.8, -0.16, 0.02]], dark(SKIN, 0.12), 0.01); }   // brow, ear
+  add([[0, 0.12, 0.76], [-0.1, -0.2, 0.76], [0, -0.16, 1.0]], light(SKIN, 0.08), 0.3); add([[0, 0.12, 0.76], [0.1, -0.2, 0.76], [0, -0.16, 1.0]], dark(SKIN, 0.1), 0.3); add([[-0.1, -0.2, 0.76], [0.1, -0.2, 0.76], [0, -0.16, 1.0]], dark(SKIN, 0.25), 0.3);   // the nose: a pyramid
+  const mw = 0.2 * gr, mo = 0.02 + Math.max(0, gr - 1) * 0.5; quad(0, -0.47, 0.79, mw, mo, '#5a2420'); add([[-mw, -0.47, 0.79], [-mw - 0.05, -0.47 + (gr - 0.95) * 0.5, 0.76], [-mw, -0.47 - mo, 0.79]], '#5a2420', 0.3); add([[mw, -0.47, 0.79], [mw + 0.05, -0.47 + (gr - 0.95) * 0.5, 0.76], [mw, -0.47 - mo, 0.79]], '#5a2420', 0.3);
+  F.sort((A, B) => A.z - B.z);
+  for (const f of F) { const k2 = 0.5 + 0.66 * f.lam; g.beginPath(); f.P.forEach((q, i) => (i ? g.lineTo(q[0] * r, -q[1] * r) : g.moveTo(q[0] * r, -q[1] * r))); g.closePath();
+    g.fillStyle = k2 > 1 ? light(f.col, Math.min(0.5, (k2 - 1) * 1.4)) : dark(f.col, 1 - k2); g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = 1.2; g.stroke(); }
+}
 function head(cx, cy, r, p) {
   g.save(); g.translate(cx, cy); g.rotate(p.roll || 0);
+  if (HEAD === 'face') { g.scale(p.pop || 1, p.pop || 1); faceHead(r * 1.12, p); g.restore(); return; }
   if (HEAD === 'poly') { g.scale(p.pop || 1, p.pop || 1); polyHead(r, p); g.restore(); return; }
   const sx = 1 - Math.abs(p.yaw || 0) * 0.35, sy = 1 - Math.abs(p.pitch || 0) * 0.25; g.scale(sx * (p.pop || 1), sy * (p.pop || 1));
   if (HEAD === 'pixel') { const N = 30, pc = document.createElement('canvas'); pc.width = pc.height = N; const pg = pc.getContext('2d');
@@ -125,8 +160,9 @@ function anchor(cx, deskY, s, p) {
   shape([[0, top + 44 * s], [17 * s, top + 44 * s], [36 * s, top + 196 * s], [0, top + 238 * s]], dark(ACC, 0.25), 0);
   // wide notched lapels, in the second tone
   for (const sx of [-1, 1]) shape([[sx * 82 * s, top - 4 * s], [sx * 150 * s, top - 2 * s], [sx * 192 * s, top + 150 * s], [sx * 150 * s, top + 168 * s], [sx * 186 * s, top + 196 * s], [sx * 4 * s, top + 330 * s], [sx * 4 * s, top + 244 * s]], LP, 9 * s);
+  if (HEAD === 'face') shape([[-46 * s, top - 70 * s], [46 * s, top - 70 * s], [52 * s, top + 40 * s], [0, top + 90 * s], [-52 * s, top + 40 * s]], dark(SKIN, 0.22), 8 * s);   // the neck
   g.restore();
-  head(cx + ox * 1.6, top - 150 * s, 168 * s, p);
+  head(cx + ox * 1.6, top - (HEAD === 'face' ? 190 : 150) * s, 168 * s, p);
 }
 
 // ------------------------------------------------------------------ the set
@@ -148,7 +184,11 @@ function studio(t, p, L) {
     g.fillStyle = '#f1eee6'; g.fillText('GL', 380, 150); g.fillStyle = ACC; g.fillText('NEWS', 625, 150); }
   // the anchor, then the desk over him
   const deskY = SLOT ? 1500 : 1430, s = SLOT ? 0.82 : 1;
-  if ((p.y || 0) > -1.2) anchor(W / 2, deskY, s, p);
+  if (FLOAT) { const bob = Math.sin(t * TAU * 0.5) * 18, hy = deskY - 420 * s + bob - (p.y || 0) * 480 * s;   // design 2: the head alone, floating
+    if ((p.y || 0) > -1.2) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(W / 2, deskY + 14, (190 - bob) * s, 16 * s, 0, 0, TAU); g.fill();
+      for (let k = 0; k < 3; k++) { g.strokeStyle = ACC; g.globalAlpha = 0.5 - k * 0.15; g.lineWidth = 6; g.beginPath(); g.ellipse(W / 2, hy + 330 * s + k * 34, (150 - k * 36) * s, (26 - k * 6) * s, 0, 0, TAU); g.stroke(); } g.globalAlpha = 1;   // the projector rings under it
+      head(W / 2, hy, 250 * s, { ...p, yaw: (p.yaw || 0) + 0.12 * Math.sin(t * TAU * 0.25) }); } }
+  else if ((p.y || 0) > -1.2) anchor(W / 2, deskY, s, p);
   shape([[-20, deskY], [W + 20, deskY], [W + 20, deskY + 60], [-20, deskY + 60]], '#2a3044', 12);   // the top
   shape([[40, deskY + 60], [W - 40, deskY + 60], [W - 40, H + 40], [40, H + 40]], '#141826', 12);   // the front
   g.fillStyle = L > 0.2 ? ACC : dark(ACC, 0.5); g.fillRect(40, deskY + 150, W - 80, 22);
