@@ -514,7 +514,7 @@ export class UI {
     const r = d.room, b = d.roomBest;
     const room = r ? this._button(`${t('todayRoom')} · ${[r.level.name, twistText(r)].filter(Boolean).join(' + ')}`, line(goalText(r), b.tries ? `${b.grade} · ${fmt(b.best) || '0'} · ${t('tries')} ${b.tries}` : t('notPlayed')), () => this.h.onTodayRoom?.()) : null;
     for (const x of [run, room]) if (x) x.classList.add('mode');
-    this._panel([el('h2', null, t('today')), el('p', 'mode', `${d.day} · ${t('newIn').replace('{t}', `${h} h ${m} min`)}`), ...(room ? [room] : []), run,
+    this._panel([el('h2', null, t('today')), el('p', 'mode', `${d.day} · ${t('newIn').replace('{t}', `${h} h ${m} m`)}`), ...(room ? [room] : []), run,
       ...(room ? [] : [el('p', 'hint', t('todayNone'))]), this._button(t('back'), null, () => this.h.onTitle?.())]);
     this.screen = 'today';
   }
