@@ -1,16 +1,17 @@
 #!/usr/bin/env node
-// daily.mjs — DAILY (v118), in bare node: one seed for everyone all day (UTC) and a new one the next; and in a
+// daily.mjs — DAILY (v118), TODAY'S ROOM (v166) and THE WEEK'S GAUNTLET (v167), in bare node: one seed for everyone all day (UTC) and a new one the next; and in a
 // daily run (createWorld fixedWaves) two players who play the day differently meet the same waves — the same
 // plan, the same bodies in the same places at the same sizes, the same curtains — where on the run's one
 // stream (an ordinary run) how they played moves the waves after the first.
 //
 //   node test/daily.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=166';
-import { TUNING as T } from '../js/tuning.js?v=166';
-import { dailySeed } from '../js/sim/rng.js?v=166';
+import { createWorld, step, api } from '../js/sim/world.js?v=167';
+import { TUNING as T } from '../js/tuning.js?v=167';
+import { dailySeed } from '../js/sim/rng.js?v=167';
 import { readFileSync } from 'node:fs';
-import { rooms } from '../js/sim/director/campaign.js?v=166';
-import { TWISTS, shaped, dailyLevel, dayEntry } from '../js/sim/daily.js?v=166';
+import { rooms } from '../js/sim/director/campaign.js?v=167';
+import { TWISTS, shaped, dailyLevel, dayEntry } from '../js/sim/daily.js?v=167';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade, WEEK_ROOMS } from '../js/sim/weekly.js?v=167';
 import { SKILLS, prng, think } from '../scripts/bot.mjs';
 
 let failed = 0, passed = 0;
@@ -104,6 +105,61 @@ const busy = (i) => { const a = i * dt * 1.7; return { mx: Math.cos(a), mz: Math
     if (!end) stuck.push(d.day);
   }
   check('a day\'s room plays to its end (one day a week, the average bot)', stuck.length === 0, stuck.join(', '));
+}
+
+// ── v167: THE WEEK'S GAUNTLET (js/sim/weekly.js, levels/weekly.json from scripts/weekly-rooms.mjs) ──
+{
+  const lv = (id) => JSON.parse(readFileSync(new URL(`../levels/${id}.json`, import.meta.url), 'utf8'));
+  check('the week is Monday to Monday, UTC', weekOf('2026-12-06') === '2026-11-30' && weekOf('2026-11-30') === '2026-11-30' && weekOf('2026-12-07') === '2026-12-07' && weekOf('2027-01-01') === '2026-12-28'
+    && weekEnds('2026-11-30') === Date.parse('2026-12-07T00:00:00Z'));
+  check('the chain\'s grade: F not through, D under C, the lines above', weekGrade({ S: 40, A: 30, B: 20, C: 10 }, false, 99) === 'F' && weekGrade({ S: 40, A: 30, B: 20, C: 10 }, true, 5) === 'D'
+    && weekGrade({ S: 40, A: 30, B: 20, C: 10 }, true, 10) === 'C' && weekGrade({ S: 40, A: 30, B: 20, C: 10 }, true, 41) === 'S');
+  const cal = lv('weekly'), weeks = cal.weeks ?? [], all = rooms(), LOOKS = [...T.worlds.list.map((x) => x.id), 'grid'];
+  check('levels/weekly.json is the weeks, format 1, with weeks in it', cal.format === 1 && weeks.length > 0);
+  check('its weeks are Mondays, one after the other with no week missing', weeks.every((e, i) => weekOf(e.week) === e.week && (i === 0 || Date.parse(e.week) - Date.parse(weeks[i - 1].week) === 7 * 864e5)));
+  const daily = lv('daily').days;
+  check('the weeks reach as far as the days do', weeks.length && weekOf(daily.at(-1).day) <= weeks.at(-1).week, `${weeks.at(-1)?.week} vs ${daily.at(-1).day}`);
+  const bad = [];
+  for (const e of weeks) {
+    const rs = e.rooms ?? [], t = e.tiers ?? {};
+    if (rs.length !== WEEK_ROOMS) { bad.push(`${e.week}: ${rs.length} rooms`); continue; }
+    if (new Set(rs.map((r) => r.base)).size !== rs.length) bad.push(`${e.week}: a room twice`);
+    if (new Set(rs.map((r) => r.twist)).size !== rs.length) bad.push(`${e.week}: a twist twice`);
+    rs.forEach((r, i) => {
+      const c = all.find((x) => x.id === r.base), X = TWISTS[r.twist], B = c && lv(r.base), WD = c && T.campaign.worlds[c.world], rt = r.tiers ?? {};
+      if (!c || !X) { bad.push(`${e.week} ${i + 1}: ${r.base} + ${r.twist}`); return; }
+      if ((B.goal.type === 'boss') !== (i === rs.length - 1)) bad.push(`${e.week} ${i + 1}: ${B.goal.type} ${i === rs.length - 1 ? 'is not a boss' : 'before the end'}`);
+      if (B.goal.type === 'gauntlet') bad.push(`${e.week}: THE CORE`);
+      if (X.rule && X.rule === WD.rule) bad.push(`${e.week} ${r.base}: its own rule`);
+      if (X.mutator && B.score?.mutators?.length) bad.push(`${e.week} ${r.base}: a second mutator`);
+      if (X.mods && B.mods) bad.push(`${e.week} ${r.base}: a second mod`);
+      if (!LOOKS.includes(r.look)) bad.push(`${e.week} ${r.base}: look ${r.look}`);
+      if (!(rt.S > rt.A && rt.A > rt.B && rt.B > rt.C && rt.C > 0)) bad.push(`${e.week} ${r.base}: room lines ${JSON.stringify(rt)}`);
+    });
+    if (rs.slice(0, 4).some((r, i) => i > 0 && r.d < rs[i - 1].d)) bad.push(`${e.week}: the four do not climb`);
+    if (!(t.S > t.A && t.A > t.B && t.B > t.C && t.C > 0)) bad.push(`${e.week}: lines ${JSON.stringify(t)}`);
+  }
+  check('every week is four rooms that climb and a boss to end on, each with its own twist, look and lines, and the chain\'s lines', bad.length === 0, bad.slice(0, 6).join('; '));
+  const again = weeks.flatMap((e, i) => i && e.rooms.some((r) => weeks[i - 1].rooms.some((p) => p.base === r.base && r !== e.rooms.at(-1))) ? [e.week] : []);
+  check('no room comes back from last week\'s gauntlet', again.length === 0, again.join(', '));
+  // the rooms the game builds: copies with the twist on them, the base untouched
+  const e = weeks[0], r0 = e.rooms[4], B = lv(r0.base), before = JSON.stringify(B), L = weekLevel(B, e.week, 4, r0);
+  check('weekLevel builds the week\'s room and leaves the campaign room as it was', JSON.stringify(B) === before && L.id === `week-${e.week}-5` && L.plan.week === e.week && L.plan.n === 5 && L.look === r0.look && L.tiers.S === r0.tiers.S && !L.plan.today);
+  check('weekEntry finds the week, and null on a week the file does not have', weekEntry(cal, e.week) === e && weekEntry(cal, '1999-01-04') === null);
+  // the first week's chain plays through in the sim as the sharp bot plays it, the lives carried from room to room
+  let lives = T.hero.lives, through = 0, sum = 0;
+  for (const [i, r] of e.rooms.entries()) {
+    const c = all.find((x) => x.id === r.base), L2 = weekLevel(lv(r.base), e.week, i, r);
+    const w = createWorld({ seed: 101 + i * 1000, mode: 'campaign', room: { id: L2.id, world: c.world, level: L2 } });
+    w.hero.lives = lives;
+    const mem = { quarry: null, lineup: null, seen: new WeakMap(), rnd: prng((101 + i * 1000) * 31 + 7) };
+    if (L2.goal?.kind) mem.quarry = T.campaign.kinds[L2.goal.kind] ?? L2.goal.kind;
+    let end = null, held = null;
+    for (let k = 0; k < (L2.duration + 3) / dt && !end; k++) { if (k % SKILLS.sharp.every === 0 || !held) held = think(w, mem, SKILLS.sharp); else held = { ...held, dash: false }; step(w, held); end = w.events.find((x) => x.type === 'roomEnd') ?? null; }
+    if (end?.outcome !== 'clear') break;
+    through++; sum += end.score; lives = w.hero.lives;
+  }
+  check('the first week\'s chain plays through for the sharp bot on one set of hits, above its C line', through === WEEK_ROOMS && sum > e.tiers.C, `${through}/${WEEK_ROOMS} rooms, ${sum} vs C ${e.tiers.C}`);
 }
 
 console.log(failed ? `\n✗ daily: ${failed} failed, ${passed} passed` : `✔ daily: ${passed} checks`);
