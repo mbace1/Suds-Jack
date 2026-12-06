@@ -1,6 +1,6 @@
 # Daily and weekly challenges, progression, and the UX around them
 
-**Status: PROPOSAL**, except §2 rule 1, LOCKED by the owner on 1 Dec 2026 (Claude, 1 Dec 2026, asked for by the owner: "Plan a system for fun daily and weekly challenges,
+**Status: PROPOSAL**, except §2 rule 1 (LOCKED 1 Dec 2026) and §3.2 TODAY'S ROOM (LOCKED 2 Dec 2026), both by the owner (Claude, 1 Dec 2026, asked for by the owner: "Plan a system for fun daily and weekly challenges,
 fun progression systems and fitting ux"). Nothing here is decided or built. Each part waits for the owner's pick, one
 question at a time (§9). Pillar 1 still wins any conflict: the meta wraps the game; it does not change how it plays.
 
@@ -53,6 +53,7 @@ The v118 DAILY, unchanged: the same waves for everyone, HARD switch for HARDCADE
   - The game reads the day's entry; nothing is generated in the browser.
   - A day with no entry (the file ran out) falls back to the day's run alone.
 - **Rhythm across a week.** Monday is the gentlest; the week climbs to Saturday; Sunday is a "showcase" day (a moving floor or a boss). It's a roller coaster in small (§8 C), and it gives the week a shape before any weekly exists.
+- **Built in v166** (`js/sim/daily.js`, `scripts/daily-rooms.mjs`, `levels/daily.json`): a day is one campaign room (its floor, goal and roster) plus one twist it does not have: another world's rule, a score mutator or a mod, in the look its twist goes with. Boss rooms and THE CORE are left out. 120 days from 6 Dec 2026, each kept only where the bots pass it both ways round and its strategy still pays. TODAY'S ROOM is not changed by the HARD switch and never touches the campaign's grades.
 - **Why a room, not tasks.** Mobile-style "kill 40 hoppa" chores are background errands. A room is the game's own best unit: one ask, one clock, a grade. It puts the five skills to use daily, in combinations the 36 rooms never made.
 
 ### 3.3 THIS WEEK (row, §4)
@@ -87,7 +88,7 @@ The emoji are the week's grades so far: S/A green, B/C yellow, F or unplayed bla
   - A room pays the first time you reach each grade.
   - TODAY'S ROOM pays a first-play bonus each day.
   - The gauntlet pays by its grade.
-  - Harder modes pay more (HARD ×1.5, DARES §5.2 by their multiplier), so risk carries the return.
+  - Harder modes pay more (HARD ×1.5, MODS §5.2 by their multiplier), so risk carries the return.
 - **A level bar** is always one glance away on the title: "LV 7 · 1,240 drops to LV 8 → a new splatter" (§3: hang the goal in front, #023).
 - **Every level gives one thing**, from a fixed list in a fixed order, shown before you reach it.
   - Pace target, to be tuned with `scripts/curve.mjs`-style measurement: the first levels every ~15–20 min of play, slowing to ~1 h. About 40 levels cover ~25 hours.
@@ -97,16 +98,17 @@ The emoji are the week's grades so far: S/A green, B/C yellow, F or unplayed bla
   - **Kill bursts**: a stronger goo-confetti for S grades and boss kills (the §6 row 10 praise beat).
   - **Title floors**: put any world you have reached behind the title.
   - **Jukebox**: any world's music on the title.
-  - **DARES** (§5.2): a few come from levels; most come from the campaign.
+  - **MODS** (§5.2): a few come from levels; most come from the campaign.
 
-### 5.2 DARES: campaign lessons carried into ARCADE (§4's missing system)
-- **What a dare is.** A campaign mod the player has met, switched on for an ARCADE run, before it starts, next to HARD and START AT.
+### 5.2 MODS: campaign lessons carried into ARCADE (§4's missing system)
+- **The name (owner, 6 Dec 2026: "Mods or modified").** The feature is **MODS**; a run played with any switched on is marked **MODIFIED** on its result card and in RECORDS, which is the word for "kept apart".
+- **What a mod is.** A campaign mod the player has met, switched on for an ARCADE run, before it starts, next to HARD and START AT.
   - **Examples:** COLD GUN, WHITE HEAT, BANK, AMMO, ESCALATE, FLAWLESS, DASH CUT, and a world rule out of its world (THE CURRENT everywhere).
-- **Earned by meeting it.** Clear the room that teaches it at **B** and the dare unlocks. "Learn it in a room, carry it to the arcade" is literally Decision 10 Nov's "some challenges double as strategies usable in Arcade".
+- **Earned by meeting it.** Clear the room that teaches it at **C** and it unlocks (owner, 6 Dec 2026; the plan first said B). "Learn it in a room, carry it to the arcade" is literally Decision 10 Nov's "some challenges double as strategies usable in Arcade".
 - **Risk carries return.**
-  - Each dare raises the run's score multiplier (+10% to +50%, set by bots: the harder it measured, the more it pays).
-  - The total shows on the start card: "DARES ×1.6".
-  - Scores with dares are kept apart from the plain best, as START AT's are ("scores kept apart from the real best").
+  - Each mod raises the run's score multiplier (+10% to +50%, set by bots: the harder it measured, the more it pays).
+  - The total shows on the start card: "MODS ×1.6".
+  - MODIFIED scores are kept apart from the plain best, as START AT's are ("scores kept apart from the real best").
 - **Not in DAILY.** TODAY's run stays pure so everyone plays the same thing.
 - **Why it fits.** It is Hades' Heat / Tony Hawk's modifiers in this game's words. The player turns the difficulty up for score instead of grinding it down for power.
 
@@ -137,7 +139,7 @@ The emoji are the week's grades so far: S/A green, B/C yellow, F or unplayed bla
 ### 6.1 The title
 - **TODAY replaces DAILY** in the same place. Its short line becomes the room's ask: "COLLECT · COLD GUN · ice". A dot appears when today's room is unplayed.
 - **The level bar** is one thin line under the logo: LV, drops to the next, and what it gives.
-- **Nothing else is added.** DARES live inside ARCADE's start card (with HARD and START AT). The GEL FILE, CALENDAR and FEATS live in RECORDS, which becomes **RECORDS · COLLECTION**.
+- **Nothing else is added.** MODS live inside ARCADE's start card (with HARD and START AT). The GEL FILE, CALENDAR and FEATS live in RECORDS, which becomes **RECORDS · COLLECTION**.
 - **Both orientations.** In landscape TODAY keeps the right column with CONTINUE. In portrait it is a full-width box like the others (v89/v156 layout).
 
 ### 6.2 The TODAY card
@@ -178,7 +180,7 @@ Each phase ships on its own, with its own gates.
 | **0** | TODAY card around the existing run. Countdown, share line with a grade strip, CALENDAR stamps in RECORDS. | S | The door and the habit, with no new gameplay |
 | **1** | TODAY'S ROOM. `scripts/calendar.mjs` (generator + bot filter + lines), `daily/<quarter>.json`, and `test/calendar.mjs`: every day loads, has lines, passes the strategy and orientation checks. | L | Variety every day, measured |
 | **2** | THE WEEK'S GAUNTLET, built from the same calendar. | M | Range, and a weekly shape |
-| **3** | DARES. Unlocked by campaign rooms at B, multipliers measured by bots, scores kept apart. | M | §4's portable-strategy gap closed |
+| **3** | MODS. Unlocked by campaign rooms at C, multipliers measured by bots, scores kept apart. | M | §4's portable-strategy gap closed |
 | **4** | DROPS + LEVEL + LOOKS (splatter, drop, burst, title floor, jukebox), and the old-save carry-over. | L | Something builds up, all looks |
 | **5** | GEL FILE + FEATS. | M | The long tail |
 
@@ -196,8 +198,8 @@ Each phase ships on its own, with its own gates.
 ## 9. Questions for the owner, one at a time, in this order
 
 1. ~~**No power in score modes.**~~ **Answered A (owner, 1 Dec 2026):** everything earned is new asks, looks and knowledge, never strength. §2 rule 1 is LOCKED (DESIGN.md decision log).
-2. **TODAY'S ROOM.** Should the daily add a generated room next to today's run?
-3. **The weekly.** A five-room gauntlet ending on a boss (§4), or an ARCADE run with the week's dares?
-4. **DARES.** Campaign mods unlocked into ARCADE for a score multiplier (§5.2)?
-5. **The level's rewards.** Are splatter, drop looks, kill bursts, title floors and the jukebox the right things to earn?
-6. **Phase order.** Ship Phase 0 first (§7)?
+2. ~~**TODAY'S ROOM.**~~ **Answered A (owner, 2 Dec 2026):** TODAY holds today's run and a generated room (§3.2 LOCKED).
+3. **The weekly.** A five-room gauntlet ending on a boss (§4), or an ARCADE run with the week's mods?
+4. ~~**Unlocked mods.**~~ **Answered (owner, 6 Dec 2026):** yes, unlocked at **C**, and named **MODS**, a run with them **MODIFIED** (owner, "Mods or modified"; §5.2 LOCKED).
+5. ~~**The level's rewards.**~~ **Answered A (owner, 6 Dec 2026):** splatter, drop looks, kill bursts, title floors and the jukebox (§5.1 LOCKED).
+6. ~~**Phase order.**~~ **Answered "closer to B" (owner, 6 Dec 2026):** the daily room (Phase 1) first, with only the part of Phase 0 it needs (the TODAY card's RUN and ROOM rows); the week strip and the calendar after.
