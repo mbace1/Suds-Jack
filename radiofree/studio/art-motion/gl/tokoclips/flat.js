@@ -45,8 +45,63 @@ const ink = (lw = 10) => { g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = '
 const shape = (pts, fill, lw = 10) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fillStyle = fill; g.fill(); if (lw) { ink(lw); g.stroke(); } };
 
 // ------------------------------------------------------------------ Toko: the flat badge in a hard black ring
+// three heads (owner, 6 Dec: "an alternative option, pixelated or triangle low poly version of my face"): ?head=
+//   badge  the flat badge in a hard black ring
+//   pixel  the same badge drawn at 30 px and blown up, nearest-neighbour: a sprite
+//   poly   a faceted solid: the disc a low dome, the strokes raised off it, Delaunay-triangulated and FLAT-shaded per
+//          triangle from one key light, so it turns as a real object (yaw/pitch rotate the vertices) — a 1990s-polygon
+//          read built from the traced master and nothing else
+const HEAD = Q.get('head') || 'badge', BR = 128, bc = document.createElement('canvas'); bc.width = bc.height = BR * 2;
+const bg2 = bc.getContext('2d', { willReadFrequently: true });
+function badgeAt(p) { bg2.clearRect(0, 0, BR * 2, BR * 2); drawMasterBadge(bg2, BR, BR, BR - 1, { ground: DISC, ink: INK, squash: p.squash ?? 1, grin: p.grin ?? 1 }); return bg2.getImageData(0, 0, BR * 2, BR * 2).data; }
+const inkAt = (D, x, y) => { const X = Math.round((x + 1) * (BR - 1)), Y = Math.round((y + 1) * (BR - 1)), i = (Y * BR * 2 + X) * 4; const ir = rgb(INK), dr = rgb(DISC);
+  const di = Math.hypot(D[i] - ir[0], D[i + 1] - ir[1], D[i + 2] - ir[2]), dd = Math.hypot(D[i] - dr[0], D[i + 1] - dr[1], D[i + 2] - dr[2]); return di < dd ? 1 : 0; };
+// the mesh: rings of points over the disc plus a dense jittered field, so strokes land on many small facets
+const MESH = (() => { const r = R(42), P = [];
+  for (let k = 0; k < 40; k++) { const a = k / 40 * TAU + (r() - 0.5) * 0.02, q = 1 - r() * 0.006; P.push([Math.cos(a) * q, Math.sin(a) * q]); }   // jittered: co-circular points break Bowyer-Watson
+  for (let k = 0; k < 28; k++) { const a = k / 28 * TAU + 0.1 + (r() - 0.5) * 0.03, q = 0.86 + (r() - 0.5) * 0.01; P.push([Math.cos(a) * q, Math.sin(a) * q]); }
+  for (let i = 0; i < 170; i++) { let x, y; do { x = r() * 2 - 1; y = r() * 2 - 1; } while (x * x + y * y > 0.74); P.push([x, y]); }
+  // and points ON the stroke edges of the face at rest, so a facet boundary runs along every edge of the drawing
+  const D0 = badgeAt({}), st = 0.045; for (let y = -0.9; y < 0.9; y += st) for (let x = -0.9; x < 0.9; x += st) { const a0 = inkAt(D0, x, y);
+    if (a0 !== inkAt(D0, x + st, y) || a0 !== inkAt(D0, x, y + st)) P.push([x + st * 0.5 + (r() - 0.5) * 0.01, y + st * 0.5 + (r() - 0.5) * 0.01]); }
+  // Bowyer-Watson
+  const T = [[P.length, P.length + 1, P.length + 2]], V = P.concat([[-100, -100], [100, -100], [0, 100]]);
+  const circ = ([a, b, c]) => { const [ax, ay] = V[a], [bx, by] = V[b], [cx, cy] = V[c], d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+    const ux = ((ax * ax + ay * ay) * (by - cy) + (bx * bx + by * by) * (cy - ay) + (cx * cx + cy * cy) * (ay - by)) / d, uy = ((ax * ax + ay * ay) * (cx - bx) + (bx * bx + by * by) * (ax - cx) + (cx * cx + cy * cy) * (bx - ax)) / d;
+    return [ux, uy, (ax - ux) ** 2 + (ay - uy) ** 2]; };
+  let tris = T.map((t) => ({ t, c: circ(t) }));
+  for (let i = 0; i < P.length; i++) { const [px, py] = P[i], bad = [], keep = [];
+    for (const o of tris) ((px - o.c[0]) ** 2 + (py - o.c[1]) ** 2 < o.c[2] ? bad : keep).push(o);
+    const edges = new Map(); for (const o of bad) for (const [a, b] of [[o.t[0], o.t[1]], [o.t[1], o.t[2]], [o.t[2], o.t[0]]]) { const k = a < b ? a + ',' + b : b + ',' + a; edges.set(k, edges.has(k) ? null : [a, b]); }
+    tris = keep; for (const e of edges.values()) if (e) { const t = [e[0], e[1], i]; tris.push({ t, c: circ(t) }); } }
+  return { P, T: tris.map((o) => o.t).filter((t) => t.every((v) => v < P.length)) }; })();
+const LIGHT = (() => { const l = [-0.45, -0.6, 0.66], n = Math.hypot(...l); return l.map((v) => v / n); })();
+function polyHead(r, p) {
+  const D = badgeAt(p), yaw = (p.yaw || 0) * 1.3, pitch = (p.pitch || 0) * 1.3, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const Z = MESH.P.map(([x, y]) => { const d = Math.max(0, 1 - x * x - y * y); return 0.34 * Math.sqrt(d) + (inkAt(D, x * 0.985, y * 0.985) ? 0.11 : 0); });
+  const Q3 = MESH.P.map(([x, y], i) => { const z = Z[i], x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp; return [x1, y1, z2]; });
+  const faces = MESH.T.map((t) => { const [a, b, c] = t.map((k) => Q3[k]); const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map((q) => q / l); if (n[2] < 0) n = n.map((q) => -q);
+    const [mx, my] = [0, 1].map((k) => (MESH.P[t[0]][k] + MESH.P[t[1]][k] + MESH.P[t[2]][k]) / 3);
+    // a facet takes the colour most of its corners and its centre agree on
+    const votes = inkAt(D, mx, my) * 2 + t.reduce((s2, k) => s2 + inkAt(D, MESH.P[k][0] * 0.985, MESH.P[k][1] * 0.985), 0);
+    return { t, z: (a[2] + b[2] + c[2]) / 3, col: votes >= 3 ? INK : DISC, lam: Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) }; }).sort((A, B) => A.z - B.z);
+  for (const f of faces) { const [a, b, c] = f.t.map((k) => Q3[k]); const k2 = 0.42 + 0.72 * f.lam;
+    g.beginPath(); g.moveTo(a[0] * r, a[1] * r); g.lineTo(b[0] * r, b[1] * r); g.lineTo(c[0] * r, c[1] * r); g.closePath();
+    g.fillStyle = k2 > 1 ? light(f.col, Math.min(0.6, (k2 - 1) * 1.6)) : dark(f.col, 1 - k2); g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = 1.2; g.stroke(); }
+}
 function head(cx, cy, r, p) {
-  g.save(); g.translate(cx, cy); g.rotate(p.roll || 0); const sx = 1 - Math.abs(p.yaw || 0) * 0.35, sy = 1 - Math.abs(p.pitch || 0) * 0.25; g.scale(sx * (p.pop || 1), sy * (p.pop || 1));
+  g.save(); g.translate(cx, cy); g.rotate(p.roll || 0);
+  if (HEAD === 'poly') { g.scale(p.pop || 1, p.pop || 1); polyHead(r, p); g.restore(); return; }
+  const sx = 1 - Math.abs(p.yaw || 0) * 0.35, sy = 1 - Math.abs(p.pitch || 0) * 0.25; g.scale(sx * (p.pop || 1), sy * (p.pop || 1));
+  if (HEAD === 'pixel') { const N = 30, pc = document.createElement('canvas'); pc.width = pc.height = N; const pg = pc.getContext('2d');
+    drawMasterBadge(pg, N / 2 + (p.yaw || 0) * N * 0.25, N / 2 + (p.pitch || 0) * N * 0.3, N / 2 - 1.5, { ground: DISC, ink: INK, squash: p.squash ?? 1, grin: p.grin ?? 1 });
+    const D = pg.getImageData(0, 0, N, N); const ir = rgb(INK), dr = rgb(DISC); for (let i = 0; i < D.data.length; i += 4) { const q = D.data, c = Math.hypot(q[i] - ir[0], q[i + 1] - ir[1], q[i + 2] - ir[2]) < Math.hypot(q[i] - dr[0], q[i + 1] - dr[1], q[i + 2] - dr[2]) ? ir : dr; q[i] = c[0]; q[i + 1] = c[1]; q[i + 2] = c[2]; q[i + 3] = q[i + 3] > 110 ? 255 : 0; }   // two colours, hard edges: a sprite has no antialiasing pg.putImageData(D, 0, 0);   // hard edges: a sprite has no antialiasing
+    const ol = document.createElement('canvas'); ol.width = ol.height = N + 2; const og = ol.getContext('2d');   // a one-pixel black outline, Master System style
+    for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2]]) og.drawImage(pc, dx, dy); og.globalCompositeOperation = 'source-in'; og.fillStyle = LINE; og.fillRect(0, 0, N + 2, N + 2); og.globalCompositeOperation = 'source-over'; og.drawImage(pc, 1, 1);
+    const s2 = (2 * r + 18) / N, M = N + 2, O = og.getImageData(0, 0, M, M).data;   // blown up as squares, never resampled: smoothing flags are not honoured everywhere
+    for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) { const i = (y * M + x) * 4; if (O[i + 3] < 128) continue; g.fillStyle = `rgb(${O[i]},${O[i + 1]},${O[i + 2]})`; g.fillRect(-s2 * M / 2 + x * s2, -s2 * M / 2 + y * s2, s2 + 0.6, s2 + 0.6); }
+    g.restore(); return; }
   g.beginPath(); g.arc(0, 0, r + 9, 0, TAU); g.fillStyle = LINE; g.fill();
   drawMasterBadge(g, (p.yaw || 0) * r * 0.5, (p.pitch || 0) * r * 0.6, r, { ground: DISC, ink: INK, squash: p.squash ?? 1, grin: p.grin ?? 1 });
   g.beginPath(); g.arc(-r * 0.32, -r * 0.42, r * 0.22, 0, TAU); g.fillStyle = 'rgba(255,255,255,.16)'; g.fill();   // one hard highlight: plastic, not paint
