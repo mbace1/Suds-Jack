@@ -55,7 +55,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=166';
+import { TUNING } from '../js/tuning.js?v=167';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -1082,6 +1082,37 @@ async function drive(cdp, base) {
       else if (!tdy.room && !tdy.none) fail(`a day with no room in levels/daily.json does not say so on the TODAY card (${JSON.stringify(tdy)})`);
       else if (tdy.room && !(tdy.state === 'play' && tdy.today && tdy.look && tdy.hasTiers && tdy.titleSub?.includes(tdy.name))) fail(`TODAY'S ROOM does not start the day's room with its look and lines, or the title does not name it (${JSON.stringify(tdy)})`);
       else if (tdy.room && !(tdy.kept?.tries === 1 && tdy.kept?.best === 4321 && tdy.kept?.grade === 'C' && tdy.share && tdy.back && tdy.retry && tdy.camp && tdy.backTo === 'TODAY')) fail(`a finished TODAY'S ROOM is not counted for the day, its results lack RETRY, SHARE or TODAY, or it touched the campaign's grades (${JSON.stringify(tdy)})`);
+      // v167: THE WEEK'S GAUNTLET — the TODAY card's THIS WEEK row starts its first room with three hits; a clear holds
+      // the chain on the card between rooms (THROUGH, the hits left, NEXT) and the next room starts with the hits that
+      // were left; a death ends it as an F counted for the week (RETRY, SHARE, TODAY, the five rooms listed), RETRY is
+      // room 1 again on three hits, and five clears are ALL FIVE THROUGH with their total kept. The campaign is untouched
+      const wk = await evaluate(`(async () => { const t = __toko, item = (re) => [...document.querySelectorAll('#menu .item')].find((b) => re.test(b.querySelector('.label')?.textContent ?? ''));
+        const wait = async (f) => { for (let i = 0; i < 100 && !f(); i++) await new Promise((r) => setTimeout(r, 100)); };
+        const W = await t.loadWeek(), info = t.weekInfo(), key = 'toko2.week.' + info.week, camp = localStorage.getItem('toko2.campaign'); localStorage.removeItem(key);
+        const r = { week: !!W };
+        if (!W) return r;
+        t.toMenu(); await new Promise((r) => setTimeout(r, 150)); item(/^TODAY$/)?.click(); await new Promise((r) => setTimeout(r, 200));
+        const row = item(/^THIS WEEK/); r.row = !!row; row?.click(); await wait(() => t.state === 'play');
+        r.n1 = t.world?.room?.week?.n; r.lives1 = t.world?.hero?.lives; r.banner = document.querySelector('#banner')?.textContent ?? null;
+        const end = (o) => { t.world.over = true; t.world.roomResult = { id: t.world.room.id, kills: 1, ...o }; t.finish(); };
+        t.world.hero.lives = 2; end({ grade: 'C', outcome: 'clear', score: 1000 }); await new Promise((r) => setTimeout(r, 200));
+        r.step = t.machines?.screen; r.stepH2 = document.querySelector('#menu h2')?.textContent; r.hitsLeft = [...document.querySelectorAll('#menu dd')].map((e) => e.textContent).find((x) => /●/.test(x));
+        item(/^NEXT$/)?.click(); await wait(() => t.state === 'play');
+        r.n2 = t.world?.room?.week?.n; r.lives2 = t.world?.hero?.lives;
+        t.world.hero.lives = 0; t.world.hero.alive = false; end({ grade: 'F', outcome: 'dead', score: 500, why: 'died' }); await new Promise((r) => setTimeout(r, 200));
+        r.dead = JSON.parse(localStorage.getItem(key) || 'null'); r.deadH2 = document.querySelector('#menu h2')?.textContent;
+        r.five = [...document.querySelectorAll('#menu dl.recs dd')].map((e) => e.textContent); r.share = !!item(/^SHARE$/); r.back = !!item(/^TODAY$/);
+        item(/^RETRY$/)?.click(); await wait(() => t.state === 'play');
+        r.n3 = t.world?.room?.week?.n; r.lives3 = t.world?.hero?.lives;
+        for (let i = 0; i < 5; i++) { end({ grade: 'B', outcome: 'clear', score: 2000 }); await new Promise((r) => setTimeout(r, 150)); if (i < 4) { item(/^NEXT$/)?.click(); await wait(() => t.state === 'play'); } }
+        r.all = JSON.parse(localStorage.getItem(key) || 'null'); r.allH2 = document.querySelector('#menu h2')?.textContent; r.camp = localStorage.getItem('toko2.campaign') === camp;
+        localStorage.removeItem(key); t.toMenu(); await new Promise((r) => setTimeout(r, 150)); t.showcase(['globbo'], { heroZ: 0.5 }); r.after = t.weekRun; return r; })()`);
+      if (!wk.week) fail(`levels/weekly.json has no gauntlet for this week (${JSON.stringify(wk)})`);
+      else if (!(wk.row && wk.n1 === 1 && wk.lives1 === 3 && /THIS WEEK 1\/5/.test(wk.banner ?? ''))) fail(`THIS WEEK on the TODAY card does not start the week's first room on three hits (${JSON.stringify(wk)})`);
+      else if (!(wk.step === 'weekStep' && wk.stepH2 === 'THROUGH' && wk.hitsLeft === '●●○' && wk.n2 === 2 && wk.lives2 === 2)) fail(`a cleared week's room does not hold the chain with its hits left, or NEXT does not carry them into room 2 (${JSON.stringify(wk)})`);
+      else if (!(wk.dead?.tries === 1 && wk.dead?.best === 0 && wk.dead?.grade === 'F' && wk.deadH2 === 'GAME OVER' && wk.five.length === 5 && wk.five[0] === '1,000' && wk.five[1] === '✕' && wk.share && wk.back)) fail(`a death in the week is not an F counted for the week, or its results lack the five rooms, SHARE or TODAY (${JSON.stringify(wk)})`);
+      else if (!(wk.n3 === 1 && wk.lives3 === 3)) fail(`RETRY after the week is not its first room on three hits (${JSON.stringify(wk)})`);
+      else if (!(wk.all?.tries === 2 && wk.all?.best === 10000 && wk.allH2 === 'ALL FIVE THROUGH' && wk.camp && wk.after === null)) fail(`five clears are not ALL FIVE THROUGH with their total kept, the campaign was touched, or the chain outlived the menu's next run (${JSON.stringify(wk)})`);
       // v120: ?ending — the campaign's end, previewed: CAMPAIGN CLEAR with its tally, marked PREVIEW, nothing saved
       const end = await evaluate(`(async () => { const t = __toko, before = localStorage.getItem('toko2.campaign');
         await t.endingPreview(false); await new Promise((r) => setTimeout(r, 200));

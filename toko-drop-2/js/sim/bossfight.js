@@ -11,12 +11,12 @@
 //   w.fight  { kind, t, seen, done, tiers, hp, max, ids, x, z, grade, bonus }
 //            v157, an ENDURANCE boss: + { endure, hold, left, dealt, prev, hits0, hits } and tiers are HITS
 //   events   bossDown { kind, grade, time, bonus, tiers }
-import { TUNING } from '../tuning.js?v=166';
-import { BOSS_TIERS } from '../tuning/bossfights.js?v=166';
-import * as pickups from './pickups.js?v=166';
-import { endsWorld, endsRun } from './worlds.js?v=166';
-import { kindOf } from './species/bosskit.js?v=166';
-import { BOSS_KINDS } from '../tuning/bosskinds.js?v=166';
+import { TUNING } from '../tuning.js?v=167';
+import { BOSS_TIERS } from '../tuning/bossfights.js?v=167';
+import * as pickups from './pickups.js?v=167';
+import { endsWorld, endsRun } from './worlds.js?v=167';
+import { kindOf } from './species/bosskit.js?v=167';
+import { BOSS_KINDS } from '../tuning/bosskinds.js?v=167';
 
 const T = TUNING;
 const ORDER = ['S', 'A', 'B', 'C'];
@@ -109,8 +109,10 @@ export function holdRoom(w, dt, api) {
   if (!H) {
     const g = bosses[0];
     if (!g || kindOf(w, g.kind) !== 'endure') return;
-    const E = BOSS_KINDS.endure, hold = BOSS_KINDS.rooms?.[w.room?.id]?.hold ?? E.hold[g.kind] ?? 36;
-    H = w.hold = { kind: g.kind, endure: true, hold, left: hold, t: 0, dealt: 0, prev: new Map(), ids: new Map(), max: 0, hp: 0, hits0: w.hits || 0, hits: 0, need: BOSS_KINDS.rooms?.[w.room?.id]?.need ?? 1 };
+    // v167: a twisted room (TODAY'S, the week's) fights as the campaign room it was built from (`plan.base`)
+    const rid = w.room?.level?.plan?.base ?? w.room?.id;
+    const E = BOSS_KINDS.endure, hold = BOSS_KINDS.rooms?.[rid]?.hold ?? E.hold[g.kind] ?? 36;
+    H = w.hold = { kind: g.kind, endure: true, hold, left: hold, t: 0, dealt: 0, prev: new Map(), ids: new Map(), max: 0, hp: 0, hits0: w.hits || 0, hits: 0, need: BOSS_KINDS.rooms?.[rid]?.need ?? 1 };
   }
   if (H.left <= 0 || !bosses.length) return;
   H.t += dt;

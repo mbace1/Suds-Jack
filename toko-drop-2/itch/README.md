@@ -4,14 +4,14 @@ Everything for the itch.io page, in one place. Upload from here.
 
 | File | What it is | Where it goes on itch |
 |---|---|---|
-| `tokodropv166.html` | The whole game, v166, in one file: code, three.js and all 36 rooms | **Uploads**: tick "This file will be played in the browser" |
+| `tokodropv167.html` | The whole game, v167, in one file: code, three.js and all 36 rooms | **Uploads**: tick "This file will be played in the browser" |
 | `cover.png` | The cover the owner picked on 30 Oct ("core"), 1260 × 1000 | **Cover image** (itch asks for 630 × 500; this is 2×) |
-| `screenshots/` | 11 pictures at 1920 × 1080, from the v166 build: the nine arcade worlds mid-fight, the campaign grid, a boss room | **Screenshots** |
+| `screenshots/` | 11 pictures at 1920 × 1080, from the v166 build (v167 changes no picture): the nine arcade worlds mid-fight, the campaign grid, a boss room | **Screenshots** |
 | `gif/` | All nine worlds in 16 s, ending on the logo, from the v166 build: `tokodrop-nine-worlds.gif` (480 px, 8 MB) and `-small.gif` (360 px, about 3 MB) | **Screenshots** (itch plays GIFs there) |
 
 Settings (owner, 18 Nov 2026): HTML, played in the browser, 960 × 540, Mobile friendly on, Fullscreen button on, "Automatically start on page load" off, pricing "$0 or donate", release status In development.
 
-Only the current version's `.html` is kept here. When a new version ships, its file replaces this one: `tokodropv166.html`, and so on. The folder follows every release; uploading to itch can lag behind it (owner, 19 Nov: "We can push later versions to itch, but keep the folder up to date"). How each part is made is in `../AGENTS.md`, "The itch.io upload".
+Only the current version's `.html` is kept here. When a new version ships, its file replaces this one: `tokodropv167.html`, and so on. The folder follows every release; uploading to itch can lag behind it (owner, 19 Nov: "We can push later versions to itch, but keep the folder up to date"). How each part is made is in `../AGENTS.md`, "The itch.io upload".
 
 The screenshots read `webgl2` in the corner because they were rendered in a container without WebGPU. The game looks the same either way.
 
@@ -19,20 +19,20 @@ Live copy of this folder: https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/
 
 ---
 
-## The next upload: v166 (plan, 1 Dec 2026; moved to v166 on 6 Dec)
+## The next upload: v167 (plan, 1 Dec 2026; moved to v167 on 6 Dec)
 
-**On itch now:** v155 (18 Nov, DESIGN.md decision log). **Ready:** v166, built and checked 6 Dec. Eleven versions sit between them.
+**On itch now:** v155 (18 Nov, DESIGN.md decision log). **Ready:** v167, built and checked 6 Dec. Twelve versions sit between them.
 
 ### Checked on the file itself (AGENTS.md, "Before handing it over")
 - **Served alone**, the file makes no request besides the page itself.
-- **The title** reads `2.0 · v166`.
-- **TODAY'S ROOM loads** from inside the file (6 Dec: PULSE + THE DARK).
+- **The title** reads `2.0 · v167`.
+- **TODAY'S ROOM loads** from inside the file (6 Dec: PULSE + THE DARK), and so does **THE WEEK'S GAUNTLET** (its five rooms).
 - **A campaign room starts** (`__toko.room('anvil')`).
 - **No page error.**
 
 ### What the owner does on itch (about 5 minutes)
-1. **Download the file.** Get `tokodropv166.html` from https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/tokodropv166.html (save the page), or from this folder in the repo.
-2. **Replace the upload.** itch → *Edit game* → **Uploads**: delete `tokodropv155.html`, upload `tokodropv166.html`, and tick "This file will be played in the browser". The embed settings above don't change.
+1. **Download the file.** Get `tokodropv167.html` from https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/tokodropv167.html (save the page), or from this folder in the repo.
+2. **Replace the upload.** itch → *Edit game* → **Uploads**: delete `tokodropv155.html`, upload `tokodropv167.html`, and tick "This file will be played in the browser". The embed settings above don't change.
 3. **Optional: swap the pictures.** Replace the screenshots and the GIF with this folder's. They now show each world's own enemies (v163).
 4. **Save**, then open the page on a phone and play one room.
 5. **Optional: post the devlog below** (*Devlog* → *New post*).
@@ -41,9 +41,10 @@ Live copy of this folder: https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/
 
 ### Devlog draft (English; Finnish and Japanese are the owner's call, DESIGN §8 F)
 
-> **Toko Drop 2.0 — v166: TODAY, a new room every day**
+> **Toko Drop 2.0 — v167: TODAY, a new room every day and a gauntlet every week**
 >
 > - **TODAY.** The daily run now comes with a daily room: a campaign room with one twist it never had (another world's current, the dark, a slippery floor, a banked score, no hits allowed…), the same for everyone, new at midnight UTC. Your best, your tries and your grade for the day, and a line to share.
+> - **THIS WEEK.** Five twisted rooms in a row that climb to a boss, on three hits for all five. One score, one grade, a new gauntlet every Monday.
 > - **Bosses come in two kinds.** An ENDURANCE boss you outlast, then a STRATEGIC boss you read, by turns, world after world. The campaign's boss rooms fight the same way.
 > - **Every world has its own enemies.** The driveway's ORANGE shooters, the sewer's SLUG, and each later world's signature gel now fill its big waves instead of turning up once.
 > - **Worlds 7–9 change shape, not speed.** Linked pairs and new forms, at world 6's pressure.
@@ -56,4 +57,4 @@ Live copy of this folder: https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/
 
 ### Still open before the status leaves "In development" (DESIGN §8)
 - **Not needed for this upload.** The devices row (iPhone), the playtests, a frame-rate target, the version tag, and the page text in the languages the target needs.
-- **Next after this.** The rest of `../docs/CHALLENGES_AND_PROGRESSION.md` in the owner's order: the share line's week strip and the calendar in RECORDS, then MODS and the level.
+- **Next after this.** The rest of `../docs/CHALLENGES_AND_PROGRESSION.md`: the share line's week strip and the calendar in RECORDS, then MODS and the level.
