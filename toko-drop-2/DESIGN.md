@@ -241,6 +241,10 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 - **Mikael:** "A", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q5.
 - **Locks:** the drop LEVEL's rewards are splatter colours, drop looks (tint, rim, trail, face), a bigger kill burst for S grades and boss kills, title floors (any world reached) and world music on the title (plan §5.1). All looks, never strength (Decision 1 Dec). A few MODS may also come from levels. The pace and the order of the list are tuned when it is built.
 
+### Decision 6 Dec 2026 — the daily room is built first
+- **Mikael:** "Closer to B", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q6 (A: Phase 0 first; B: the daily room first).
+- **Locks:** TODAY'S ROOM (Phase 1) is built first, with only as much of Phase 0 as it needs to be played: the TODAY card with its RUN and ROOM rows, and the room's result. The share line's week strip and the calendar follow. The weekly (Q3) is still open.
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).

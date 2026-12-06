@@ -201,4 +201,4 @@ Each phase ships on its own, with its own gates.
 3. **The weekly.** A five-room gauntlet ending on a boss (§4), or an ARCADE run with the week's mods?
 4. ~~**Unlocked mods.**~~ **Answered (owner, 6 Dec 2026):** yes, unlocked at **C**, and named **MODS**, a run with them **MODIFIED** (owner, "Mods or modified"; §5.2 LOCKED).
 5. ~~**The level's rewards.**~~ **Answered A (owner, 6 Dec 2026):** splatter, drop looks, kill bursts, title floors and the jukebox (§5.1 LOCKED).
-6. **Phase order.** Ship Phase 0 first (§7)?
+6. ~~**Phase order.**~~ **Answered "closer to B" (owner, 6 Dec 2026):** the daily room (Phase 1) first, with only the part of Phase 0 it needs (the TODAY card's RUN and ROOM rows); the week strip and the calendar after.
