@@ -140,8 +140,10 @@ const busy = (i) => { const a = i * dt * 1.7; return { mx: Math.cos(a), mz: Math
     if (!(t.S > t.A && t.A > t.B && t.B > t.C && t.C > 0)) bad.push(`${e.week}: lines ${JSON.stringify(t)}`);
   }
   check('every week is four rooms that climb and a boss to end on, each with its own twist, look and lines, and the chain\'s lines', bad.length === 0, bad.slice(0, 6).join('; '));
-  const again = weeks.flatMap((e, i) => i && e.rooms.some((r) => weeks[i - 1].rooms.some((p) => p.base === r.base && r !== e.rooms.at(-1))) ? [e.week] : []);
-  check('no room comes back from last week\'s gauntlet', again.length === 0, again.join(', '));
+  // last week's rooms are the generator's last resort (scripts/weekly-rooms.mjs): one may come back when the checks emptied
+  // its slot, never most of the week
+  const again = weeks.flatMap((e, i) => i && e.rooms.filter((r) => weeks[i - 1].rooms.some((p) => p.base === r.base)).length > 1 ? [e.week] : []);
+  check('at most one of last week\'s rooms comes back', again.length === 0, again.join(', '));
   // the rooms the game builds: copies with the twist on them, the base untouched
   const e = weeks[0], r0 = e.rooms[4], B = lv(r0.base), before = JSON.stringify(B), L = weekLevel(B, e.week, 4, r0);
   check('weekLevel builds the week\'s room and leaves the campaign room as it was', JSON.stringify(B) === before && L.id === `week-${e.week}-5` && L.plan.week === e.week && L.plan.n === 5 && L.look === r0.look && L.tiers.S === r0.tiers.S && !L.plan.today);

@@ -4,7 +4,7 @@
 // A week is five rooms (js/sim/weekly.js): one campaign room from each of the daily room's four bands (room-play.mjs
 // BAND: the gentlest third by `plan.d`, the middle, the hardest, and a showcase floor), played in order of `d`, then
 // one of the five boss rooms. Each takes one twist (js/sim/daily.js TWISTS) it does not already have, no twist twice in
-// the week. No room comes back from last week's gauntlet, and no boss from the two weeks before.
+// the week. Last week's rooms and boss come after every other candidate, so they return only when the rest fail.
 //
 // A room is a CANDIDATE only where the daily room would keep it (scripts/daily-rooms.mjs's two checks: the average bot
 // gets through half the time both ways round, and the room's strategy still pays); its own lines are kept for the HUD.
@@ -72,10 +72,13 @@ for (let n = 0; n < WEEKS; n++) {
   const rnd = prng(dailySeed(date) ^ 0x77ee4b);   // the week's own order, apart from its Monday's room
   const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const lastRooms = new Set((weeks.at(-1)?.rooms ?? []).map((r) => r.base));
-  const lastBosses = new Set(weeks.slice(-2).map((w) => w.rooms.at(-1).base));
-  // each slot's candidates in the week's order, every room with its twists shuffled; measured only when reached
-  const order = [...SLOTS.map((s) => shuffle(BAND[s].filter((b) => !lastRooms.has(b.id)))), shuffle(BOSSES.filter((b) => !lastBosses.has(b.id)))]
-    .map((list) => list.flatMap((b) => shuffle(twistsFor(b)).slice(0, 2).map((twist) => ({ b, twist }))));
+  const lastBoss = weeks.at(-1)?.rooms.at(-1).base;
+  // each slot's candidates in the week's order, every room with its twists shuffled (two a room; a boss, of which there
+  // are only five, all of its own); measured only when reached. Last week's rooms come after the rest, so a slot the
+  // checks have emptied falls back on them rather than leave the week without a gauntlet
+  const cands = (list, n) => shuffle(list).flatMap((b) => shuffle(twistsFor(b)).slice(0, n).map((twist) => ({ b, twist })));
+  const order = [...SLOTS.map((s) => [...cands(BAND[s].filter((b) => !lastRooms.has(b.id)), 2), ...cands(BAND[s].filter((b) => lastRooms.has(b.id)), 2)]),
+    [...cands(BOSSES.filter((b) => b.id !== lastBoss), 10), ...cands(BOSSES.filter((b) => b.id === lastBoss), 10)]];
   const at = order.map(() => 0), pick = Array(WEEK_ROOMS).fill(null);
   // the next candidate of slot s the daily room's checks keep, not clashing with the rooms and twists already picked
   const next = (s) => {
@@ -97,7 +100,7 @@ for (let n = 0; n < WEEKS; n++) {
     return null;
   };
   let entry = null;
-  for (let tries = 0; tries < 10; tries++) {
+  for (let tries = 0; tries < 16; tries++) {
     for (let s = 0; s < WEEK_ROOMS; s++) if (!pick[s]) pick[s] = next(s);
     if (pick.some((p) => !p)) break;
     // the four climb in order of d (the slots' order breaks a tie); the boss ends it
