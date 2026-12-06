@@ -94,41 +94,62 @@ function polyHead(r, p) {
 // Modelled on the owner's two public speaker photos (pocketgamer.biz speaker spotlights, 2014 and 2018; owner asked for
 // his own likeness, 6 Dec): a broad, full face; strawberry-blond hair swept up into a quiff over short sides; dark
 // rectangular glasses; a blond goatee and moustache; fair, ruddy skin. A 14×10 deformed sphere, flat-shaded.
-const SKIN = hx('skin', 'e9b79c'), HAIR = hx('hair', 'b9834a'), BEARD = hx('beard', 'c4925a'), FLOAT = Q.get('host') === 'float';
-const FACE = (() => { const LON = 14, LAT = 10, V = [], T = [];
-  for (let j = 0; j <= LAT; j++) for (let i = 0; i < LON; i++) { const ph = j / LAT * Math.PI, th = (i + (j % 2) * 0.5) / LON * TAU; let x = Math.sin(ph) * Math.sin(th), y = Math.cos(ph), z = Math.sin(ph) * Math.cos(th);
-    x *= 0.9; z *= 0.9; if (z > 0.45) z = 0.45 + (z - 0.45) * 0.75;                                   // broad, with a flatter front
-    if (y < -0.15) { const t = clamp((-0.15 - y) / 0.85); x *= 1 - 0.3 * t * t; z *= 1 - 0.22 * t; if (z > 0) z += 0.08 * t; y *= 0.98; }   // full cheeks, a round jaw
-    if (y > 0.5) { const t = clamp((y - 0.5) / 0.5); y += 0.2 * t * clamp(0.6 + z); z += 0.16 * t * clamp(0.5 + z); x *= 1 + 0.04 * t; }   // the quiff: the crown lifts up and forward
-    V.push([x, y, z]); }
-  for (let j = 0; j < LAT; j++) for (let i = 0; i < LON; i++) { const a = j * LON + i, b = j * LON + (i + 1) % LON, c = a + LON, d = b + LON; if (j % 2) { T.push([a, b, d], [a, d, c]); } else { T.push([a, b, c], [b, d, c]); } }
+const SKIN = hx('skin', 'e9b79c'), HAIR = hx('hair', 'b9834a'), BEARD = hx('beard', 'a8733a'), FLOAT = Q.get('host') === 'float';
+// v2 (owner: "should be more than a circle"): the head is LOFTED from eleven cross-sections — crown, forehead, brow
+// ridge, eye line, cheekbones, mouth, jaw, chin — each a squared-off ring with its own width and front/back depth, so it
+// has planes: a brow that overhangs the eyes, full cheeks, a jaw, a chin. The quiff, the goatee, the nose and the ears
+// are their own solids, not painted facets.
+const FACE = (() => { const SEG = 14, N = 2.6, V = [], T = [];
+  //            y      w     zf    zb
+  const RINGS = [[1.0, 0.34, 0.30, 0.40], [0.86, 0.64, 0.58, 0.72], [0.62, 0.78, 0.76, 0.86], [0.38, 0.81, 0.86, 0.86], [0.13, 0.82, 0.76, 0.80],
+    [-0.12, 0.88, 0.84, 0.72], [-0.38, 0.87, 0.87, 0.62], [-0.62, 0.78, 0.84, 0.50], [-0.84, 0.54, 0.82, 0.36], [-0.99, 0.30, 0.56, 0.24]];
+  const pw = (v) => Math.sign(v) * Math.pow(Math.abs(v), 2 / N);
+  for (const [y, w, zf, zb] of RINGS) for (let i = 0; i < SEG; i++) { const a = i / SEG * TAU, c = Math.cos(a); V.push([w * pw(Math.sin(a)), y, (c > 0 ? zf : zb) * pw(c)]); }
+  for (let j = 0; j < RINGS.length - 1; j++) for (let i = 0; i < SEG; i++) { const A = j * SEG + i, B = j * SEG + (i + 1) % SEG, C = A + SEG, D = B + SEG; T.push([A, B, D], [A, D, C]); }
+  const top = V.push([0, 1.06, 0]) - 1, bot = V.push([0, -1.04, 0.2]) - 1, L = (RINGS.length - 1) * SEG;
+  for (let i = 0; i < SEG; i++) { T.push([top, i, (i + 1) % SEG]); T.push([bot, L + i, L + (i + 1) % SEG]); }
   return { V, T }; })();
 function faceHead(r, p) {
+  r *= 0.8;
   const yaw = (p.yaw || 0) * 1.5, pitch = (p.pitch || 0) * 1.2, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   const rot = ([x, y, z]) => { const x1 = x * cyw + z * syw, z1 = -x * syw + z * cyw; return [x1, y * cp - z1 * sp, y * sp + z1 * cp]; };
   const F = [];
-  const add = (pts, col, bias = 0) => { const P = pts.map(rot), [a, b, c] = P, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  const add = (pts, col, bias = 0, flat = 0) => { const P = pts.map(rot), [a, b, c] = P, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map((q) => q / l);
     const cz = P.reduce((s2, q) => s2 + q[2], 0) / P.length, cx = P.reduce((s2, q) => s2 + q[0], 0) / P.length, cy = P.reduce((s2, q) => s2 + q[1], 0) / P.length;
-    if (n[0] * cx + n[1] * cy + n[2] * cz < 0) n = n.map((q) => -q);   // outward
-    if (n[2] < -0.05 && !bias) return;                                  // back faces
-    F.push({ P, z: cz + bias, col, lam: Math.max(0, n[0] * LIGHT[0] - n[1] * LIGHT[1] + n[2] * LIGHT[2]) }); };
-  for (const t of FACE.T) { const P = t.map((k) => FACE.V[k]), my = (P[0][1] + P[1][1] + P[2][1]) / 3, mz = (P[0][2] + P[1][2] + P[2][2]) / 3, mx = (P[0][0] + P[1][0] + P[2][0]) / 3;
-    const hair = my > 0.5 || (mz < 0.05 && my > -0.05) || (my > 0.4 && Math.abs(mx) > 0.6), side = hair && my < 0.5 && mz > -0.5;
-    const beard = mz > 0.3 && my < -0.52 && Math.abs(mx) < 0.34;   // the goatee
-    add(P, hair ? (side ? dark(HAIR, 0.25) : HAIR) : beard ? BEARD : SKIN); }
-  const quad = (cx, cy, z, w, h, col, tilt = 0) => add([[cx - w, cy + h + tilt, z], [cx + w, cy + h - tilt, z], [cx + w, cy - h - tilt, z], [cx - w, cy - h + tilt, z]], col, 0.3);
-  const sq = p.squash ?? 1, gr = p.grin ?? 1;
-  const GL = '#15161c', gx = 0.31, gw = 0.2, gh = 0.125, gz = 0.9, ft = 0.028;
-  for (const sx of [-1, 1]) { quad(sx * 0.3, 0.1, 0.8, 0.09, 0.04 * Math.min(1.3, sq), '#f3efe6'); quad(sx * 0.3, 0.1, 0.81, 0.04, 0.04 * Math.min(1.3, sq), '#4d6f86');   // eye, a blue-grey iris
-    quad(sx * 0.3, 0.27, 0.8, 0.13, 0.02, dark(HAIR, 0.1), sx * (0.03 + (1 - Math.min(1, sq)) * 0.02));
-    quad(sx * gx, 0.09 + gh, gz, gw, ft, GL); quad(sx * gx, 0.09 - gh, gz, gw, ft * 0.8, GL); quad(sx * (gx - gw), 0.09, gz, ft, gh, GL); quad(sx * (gx + gw), 0.09, gz, ft, gh, GL);   // the frame: four bars
-    add([[sx * (gx + gw), 0.13, gz], [sx * 0.86, 0.15, 0.1], [sx * 0.86, 0.1, 0.1], [sx * (gx + gw), 0.08, gz]], GL, 0.25);   /* the temple, back to the ear */ add([[sx * 0.8, 0.12, 0.02], [sx * 0.9, 0.02, -0.06], [sx * 0.8, -0.16, 0.02]], dark(SKIN, 0.12), 0.01); }   // brow, ear
-  add([[0, 0.12, 0.76], [-0.1, -0.2, 0.76], [0, -0.16, 1.0]], light(SKIN, 0.08), 0.3); add([[0, 0.12, 0.76], [0.1, -0.2, 0.76], [0, -0.16, 1.0]], dark(SKIN, 0.1), 0.3); add([[-0.1, -0.2, 0.76], [0.1, -0.2, 0.76], [0, -0.16, 1.0]], dark(SKIN, 0.25), 0.3);   // the nose: a pyramid
-  quad(0, 0.11, gz, 0.11, ft * 0.8, GL);   // the bridge
-  const mw = 0.17 * gr, mo = 0.02 + Math.max(0, gr - 1) * 0.5; quad(0, -0.36, 0.8, 0.2, 0.035, BEARD); quad(0, -0.47, 0.79, mw, mo, '#7a3a34');   // the moustache, the mouth add([[-mw, -0.47, 0.79], [-mw - 0.05, -0.47 + (gr - 0.95) * 0.5, 0.76], [-mw, -0.47 - mo, 0.79]], '#7a3a34', 0.3); add([[mw, -0.47, 0.79], [mw + 0.05, -0.47 + (gr - 0.95) * 0.5, 0.76], [mw, -0.47 - mo, 0.79]], '#7a3a34', 0.3);
+    if (n[0] * cx + n[1] * (cy - 0.1) + n[2] * cz < 0) n = n.map((q) => -q);   // outward
+    if (n[2] < -0.05 && !bias) return;                                          // back faces
+    F.push({ P, z: cz + bias, col, lam: flat || Math.max(0, n[0] * LIGHT[0] - n[1] * LIGHT[1] + n[2] * LIGHT[2]) }); };
+  const SIDE = dark(HAIR, 0.28);
+  for (const t of FACE.T) { const P = t.map((k) => FACE.V[k]), my = (P[0][1] + P[1][1] + P[2][1]) / 3, mz = (P[0][2] + P[1][2] + P[2][2]) / 3, mx = Math.abs(P[0][0] + P[1][0] + P[2][0]) / 3;
+    const frontal = mz > 0.3 && mx < 0.62, hair = frontal ? my > 0.7 : mz > -0.15 ? my > 0.3 : my > -0.45;   // hairline: high on the forehead, down to the ear at the side, to the nape behind
+    const beard = mz > 0.45 && my < -0.56 && mx < 0.44, shadow = !hair && mz > 0.45 && my < 0.3 && my > 0.02 && mx > 0.12 && mx < 0.55;   // the goatee; the eye sockets under the brow
+    add(P, hair ? (my > 0.66 ? HAIR : SIDE) : beard ? BEARD : shadow ? dark(SKIN, 0.16) : SKIN); }
+  const quad = (cx, cy, z, w, h, col, tilt = 0) => add([[cx - w, cy + h + tilt, z], [cx + w, cy + h - tilt, z], [cx + w, cy - h - tilt, z], [cx - w, cy - h + tilt, z]], col, 0.3, 0.75);
+  const solid = (faces, col, bias = 0.12) => faces.forEach((f, i) => add(f, typeof col === 'function' ? col(i) : col, bias));
+  // the quiff: a wedge swept up and to one side, standing off the forehead
+  { const fl = [-0.6, 0.7, 0.74], fr = [0.6, 0.7, 0.74], tl = [-0.5, 1.2, 0.84], tr = [0.36, 1.36, 0.9], tm = [-0.08, 1.34, 0.9], bl = [-0.66, 1.0, -0.3], br = [0.62, 1.04, -0.3], bm = [0, 1.12, -0.5];
+    solid([[fl, tl, tm], [fl, tm, fr], [fr, tm, tr], [tl, bl, bm], [tl, bm, tm], [tm, bm, tr], [tr, bm, br], [fl, bl, tl], [fr, tr, br]], (i) => (i < 3 ? light(HAIR, 0.12) : HAIR), 0.2); }
+  // the goatee: a tuft that comes off the chin
+  { const l = [-0.26, -0.7, 0.8], rr = [0.26, -0.7, 0.8], t0 = [0, -0.6, 0.86], tip = [0, -0.96, 0.98], un = [0, -1.12, 0.74];
+    solid([[l, t0, tip], [t0, rr, tip], [l, tip, un], [tip, rr, un]], (i) => (i < 2 ? BEARD : dark(BEARD, 0.2)), 0.25); }
+  const sq = p.squash ?? 1, gr = p.grin ?? 1, GL = '#111218', gx = 0.33, gw = 0.21, gh = 0.14, gz = 0.95, ft = 0.034;
+  for (const sx of [-1, 1]) {
+    quad(sx * 0.32, 0.13, 0.8, 0.1, 0.045 * Math.min(1.3, sq), '#f3efe6'); quad(sx * 0.32, 0.13, 0.81, 0.045, 0.045 * Math.min(1.3, sq), '#3f6480');   // eye, a blue-grey iris
+    quad(sx * 0.32, 0.36, 0.89, 0.15, 0.03, dark(HAIR, 0.3), sx * (0.035 + (1 - Math.min(1, sq)) * 0.03));                                                   // brow, on the ridge
+    quad(sx * gx, 0.12 + gh, gz, gw, ft, GL); quad(sx * gx, 0.12 - gh, gz, gw, ft * 0.8, GL); quad(sx * (gx - gw), 0.12, gz, ft, gh, GL); quad(sx * (gx + gw), 0.12, gz, ft, gh, GL);   // the frame: four bars
+    add([[sx * (gx + gw), 0.17, gz], [sx * 0.9, 0.2, 0.1], [sx * 0.9, 0.14, 0.1], [sx * (gx + gw), 0.1, gz]], GL, 0.25, 0.6);                                 // the temple, back to the ear
+    solid([[[sx * 0.84, 0.24, 0.02], [sx * 1.0, 0.16, -0.12], [sx * 0.86, -0.14, 0.0]], [[sx * 0.84, 0.24, 0.02], [sx * 1.0, 0.16, -0.12], [sx * 0.86, 0.1, -0.2]]], dark(SKIN, 0.1), 0.02); }   // the ear
+  quad(0, 0.15, gz, 0.12, ft * 0.8, GL);                                                                                                                      // the bridge
+  { const b0 = [0, 0.3, 0.86], tip = [0, -0.2, 1.16], l = [-0.16, -0.26, 0.86], rr = [0.16, -0.26, 0.86];                                                     // the nose: a real wedge
+    add([b0, l, tip], light(SKIN, 0.06), 0.3); add([b0, rr, tip], dark(SKIN, 0.14), 0.3); add([l, rr, tip], dark(SKIN, 0.3), 0.3); }
+  quad(0, -0.4, 0.9, 0.25, 0.05, dark(BEARD, 0.12));                                                                                                          // the moustache
+  const mw = 0.17 * gr, mo = 0.022 + Math.max(0, gr - 1) * 0.5; quad(0, -0.52, 0.89, mw, mo, '#6d2f2a');
+  add([[-mw, -0.52, 0.89], [-mw - 0.06, -0.52 + (gr - 0.95) * 0.5, 0.86], [-mw, -0.52 - mo, 0.89]], '#6d2f2a', 0.3, 0.75); add([[mw, -0.52, 0.89], [mw + 0.06, -0.52 + (gr - 0.95) * 0.5, 0.86], [mw, -0.52 - mo, 0.89]], '#6d2f2a', 0.3, 0.75);
   F.sort((A, B) => A.z - B.z);
-  for (const f of F) { const k2 = 0.5 + 0.66 * f.lam; g.beginPath(); f.P.forEach((q, i) => (i ? g.lineTo(q[0] * r, -q[1] * r) : g.moveTo(q[0] * r, -q[1] * r))); g.closePath();
+  // a hard black silhouette first (the house line), then the facets with real contrast between planes
+  g.fillStyle = LINE; g.strokeStyle = LINE; g.lineWidth = 16; g.lineJoin = 'round'; for (const f of F) { g.beginPath(); f.P.forEach((q, i) => (i ? g.lineTo(q[0] * r, -q[1] * r) : g.moveTo(q[0] * r, -q[1] * r))); g.closePath(); g.stroke(); }
+  for (const f of F) { const k2 = 0.36 + 0.9 * f.lam; g.beginPath(); f.P.forEach((q, i) => (i ? g.lineTo(q[0] * r, -q[1] * r) : g.moveTo(q[0] * r, -q[1] * r))); g.closePath();
     g.fillStyle = k2 > 1 ? light(f.col, Math.min(0.5, (k2 - 1) * 1.4)) : dark(f.col, 1 - k2); g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = 1.2; g.stroke(); }
 }
 function head(cx, cy, r, p) {
