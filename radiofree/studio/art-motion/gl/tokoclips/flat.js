@@ -91,14 +91,15 @@ function polyHead(r, p) {
     g.fillStyle = k2 > 1 ? light(f.col, Math.min(0.6, (k2 - 1) * 1.6)) : dark(f.col, 1 - k2); g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = 1.2; g.stroke(); }
 }
 // head=face: a low-poly HUMAN head (owner, 6 Dec: "alternative low poly floating face with Mikael Haveri as the model").
-// DRAFT: this is a GENERIC head — a 12×9 deformed sphere, flat-shaded, with a pyramid nose and quad eyes, brows and mouth.
-// It is not a likeness of anyone; the owner's photo will set the proportions, hair, and colours (?skin= ?hair=).
-const SKIN = hx('skin', 'd9a57c'), HAIR = hx('hair', '3b2a1d'), FLOAT = Q.get('host') === 'float';
-const FACE = (() => { const LON = 12, LAT = 9, V = [], T = [];
+// Modelled on the owner's two public speaker photos (pocketgamer.biz speaker spotlights, 2014 and 2018; owner asked for
+// his own likeness, 6 Dec): a broad, full face; strawberry-blond hair swept up into a quiff over short sides; dark
+// rectangular glasses; a blond goatee and moustache; fair, ruddy skin. A 14×10 deformed sphere, flat-shaded.
+const SKIN = hx('skin', 'e9b79c'), HAIR = hx('hair', 'b9834a'), BEARD = hx('beard', 'c4925a'), FLOAT = Q.get('host') === 'float';
+const FACE = (() => { const LON = 14, LAT = 10, V = [], T = [];
   for (let j = 0; j <= LAT; j++) for (let i = 0; i < LON; i++) { const ph = j / LAT * Math.PI, th = (i + (j % 2) * 0.5) / LON * TAU; let x = Math.sin(ph) * Math.sin(th), y = Math.cos(ph), z = Math.sin(ph) * Math.cos(th);
-    x *= 0.8; z *= 0.9; if (z > 0.45) z = 0.45 + (z - 0.45) * 0.75;                                   // a flatter front
-    if (y < -0.15) { const t = clamp((-0.15 - y) / 0.85); x *= 1 - 0.5 * t; z *= 1 - 0.3 * t; if (z > 0) z += 0.1 * t; y *= 1.08; }   // the jaw tapers to a chin that comes forward
-    if (y > 0.55) y = 0.55 + (y - 0.55) * 0.85;                                                       // a flatter crown
+    x *= 0.9; z *= 0.9; if (z > 0.45) z = 0.45 + (z - 0.45) * 0.75;                                   // broad, with a flatter front
+    if (y < -0.15) { const t = clamp((-0.15 - y) / 0.85); x *= 1 - 0.3 * t * t; z *= 1 - 0.22 * t; if (z > 0) z += 0.08 * t; y *= 0.98; }   // full cheeks, a round jaw
+    if (y > 0.5) { const t = clamp((y - 0.5) / 0.5); y += 0.2 * t * clamp(0.6 + z); z += 0.16 * t * clamp(0.5 + z); x *= 1 + 0.04 * t; }   // the quiff: the crown lifts up and forward
     V.push([x, y, z]); }
   for (let j = 0; j < LAT; j++) for (let i = 0; i < LON; i++) { const a = j * LON + i, b = j * LON + (i + 1) % LON, c = a + LON, d = b + LON; if (j % 2) { T.push([a, b, d], [a, d, c]); } else { T.push([a, b, c], [b, d, c]); } }
   return { V, T }; })();
@@ -113,13 +114,19 @@ function faceHead(r, p) {
     if (n[2] < -0.05 && !bias) return;                                  // back faces
     F.push({ P, z: cz + bias, col, lam: Math.max(0, n[0] * LIGHT[0] - n[1] * LIGHT[1] + n[2] * LIGHT[2]) }); };
   for (const t of FACE.T) { const P = t.map((k) => FACE.V[k]), my = (P[0][1] + P[1][1] + P[2][1]) / 3, mz = (P[0][2] + P[1][2] + P[2][2]) / 3, mx = (P[0][0] + P[1][0] + P[2][0]) / 3;
-    const hair = my > 0.5 || (mz < 0.12 && my > -0.05) || (my > 0.36 && Math.abs(mx) > 0.5); add(P, hair ? HAIR : SKIN); }
+    const hair = my > 0.5 || (mz < 0.05 && my > -0.05) || (my > 0.4 && Math.abs(mx) > 0.6), side = hair && my < 0.5 && mz > -0.5;
+    const beard = mz > 0.3 && my < -0.52 && Math.abs(mx) < 0.34;   // the goatee
+    add(P, hair ? (side ? dark(HAIR, 0.25) : HAIR) : beard ? BEARD : SKIN); }
   const quad = (cx, cy, z, w, h, col, tilt = 0) => add([[cx - w, cy + h + tilt, z], [cx + w, cy + h - tilt, z], [cx + w, cy - h - tilt, z], [cx - w, cy - h + tilt, z]], col, 0.3);
   const sq = p.squash ?? 1, gr = p.grin ?? 1;
-  for (const sx of [-1, 1]) { quad(sx * 0.27, 0.1, 0.8, 0.11, 0.045 * Math.min(1.3, sq), '#f3efe6'); quad(sx * 0.27, 0.1, 0.81, 0.045, 0.045 * Math.min(1.3, sq), '#1a1512');   // eye, pupil
-    quad(sx * 0.27, 0.23, 0.8, 0.13, 0.022, HAIR, sx * 0.02); add([[sx * 0.8, 0.12, 0.02], [sx * 0.9, 0.02, -0.06], [sx * 0.8, -0.16, 0.02]], dark(SKIN, 0.12), 0.01); }   // brow, ear
+  const GL = '#15161c', gx = 0.31, gw = 0.2, gh = 0.125, gz = 0.9, ft = 0.028;
+  for (const sx of [-1, 1]) { quad(sx * 0.3, 0.1, 0.8, 0.09, 0.04 * Math.min(1.3, sq), '#f3efe6'); quad(sx * 0.3, 0.1, 0.81, 0.04, 0.04 * Math.min(1.3, sq), '#4d6f86');   // eye, a blue-grey iris
+    quad(sx * 0.3, 0.27, 0.8, 0.13, 0.02, dark(HAIR, 0.1), sx * (0.03 + (1 - Math.min(1, sq)) * 0.02));
+    quad(sx * gx, 0.09 + gh, gz, gw, ft, GL); quad(sx * gx, 0.09 - gh, gz, gw, ft * 0.8, GL); quad(sx * (gx - gw), 0.09, gz, ft, gh, GL); quad(sx * (gx + gw), 0.09, gz, ft, gh, GL);   // the frame: four bars
+    add([[sx * (gx + gw), 0.13, gz], [sx * 0.86, 0.15, 0.1], [sx * 0.86, 0.1, 0.1], [sx * (gx + gw), 0.08, gz]], GL, 0.25);   /* the temple, back to the ear */ add([[sx * 0.8, 0.12, 0.02], [sx * 0.9, 0.02, -0.06], [sx * 0.8, -0.16, 0.02]], dark(SKIN, 0.12), 0.01); }   // brow, ear
   add([[0, 0.12, 0.76], [-0.1, -0.2, 0.76], [0, -0.16, 1.0]], light(SKIN, 0.08), 0.3); add([[0, 0.12, 0.76], [0.1, -0.2, 0.76], [0, -0.16, 1.0]], dark(SKIN, 0.1), 0.3); add([[-0.1, -0.2, 0.76], [0.1, -0.2, 0.76], [0, -0.16, 1.0]], dark(SKIN, 0.25), 0.3);   // the nose: a pyramid
-  const mw = 0.2 * gr, mo = 0.02 + Math.max(0, gr - 1) * 0.5; quad(0, -0.47, 0.79, mw, mo, '#5a2420'); add([[-mw, -0.47, 0.79], [-mw - 0.05, -0.47 + (gr - 0.95) * 0.5, 0.76], [-mw, -0.47 - mo, 0.79]], '#5a2420', 0.3); add([[mw, -0.47, 0.79], [mw + 0.05, -0.47 + (gr - 0.95) * 0.5, 0.76], [mw, -0.47 - mo, 0.79]], '#5a2420', 0.3);
+  quad(0, 0.11, gz, 0.11, ft * 0.8, GL);   // the bridge
+  const mw = 0.17 * gr, mo = 0.02 + Math.max(0, gr - 1) * 0.5; quad(0, -0.36, 0.8, 0.2, 0.035, BEARD); quad(0, -0.47, 0.79, mw, mo, '#7a3a34');   // the moustache, the mouth add([[-mw, -0.47, 0.79], [-mw - 0.05, -0.47 + (gr - 0.95) * 0.5, 0.76], [-mw, -0.47 - mo, 0.79]], '#7a3a34', 0.3); add([[mw, -0.47, 0.79], [mw + 0.05, -0.47 + (gr - 0.95) * 0.5, 0.76], [mw, -0.47 - mo, 0.79]], '#7a3a34', 0.3);
   F.sort((A, B) => A.z - B.z);
   for (const f of F) { const k2 = 0.5 + 0.66 * f.lam; g.beginPath(); f.P.forEach((q, i) => (i ? g.lineTo(q[0] * r, -q[1] * r) : g.moveTo(q[0] * r, -q[1] * r))); g.closePath();
     g.fillStyle = k2 > 1 ? light(f.col, Math.min(0.5, (k2 - 1) * 1.4)) : dark(f.col, 1 - k2); g.fill(); g.strokeStyle = g.fillStyle; g.lineWidth = 1.2; g.stroke(); }
@@ -193,7 +200,8 @@ function studio(t, p, L) {
       // the signal: the head wobbles in slices, and the tube's light lies over it in lines
       const x0 = Math.round(cx - R0 * 1.25), bw = Math.round(R0 * 2.5), y0 = Math.round(hy - R0 * 1.3), bh = Math.round(R0 * 2.75);
       for (let y = 0; y < bh; y += 6) { const off = Math.round(Math.sin((y0 + y) * 0.021 + t * 4.2) * 5 + (Math.sin(t * 9 + y * 0.3) > 0.985 ? 22 : 0)); if (off) g.drawImage(out, x0, y0 + y, bw, 6, x0 + off, y0 + y, bw, 6); }
-      g.fillStyle = ACC; for (let y = 0; y < bh; y += 8) { g.globalAlpha = 0.13 + 0.05 * Math.sin(y * 0.05 - t * 6); g.fillRect(x0, y0 + y, bw, 3); } g.globalAlpha = 0.1; g.fillRect(x0, y0, bw, bh); g.globalAlpha = 1;
+      g.fillStyle = ACC; for (let y = 0; y < bh; y += 8) { g.globalAlpha = 0.08 + 0.04 * Math.sin(y * 0.05 - t * 6); g.fillRect(x0, y0 + y, bw, 3); } g.globalAlpha = 1;
+      g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x0, y0, bw, bh);   // held down a stop: the tube's bloom would wash the face out
     } }
   else if ((p.y || 0) > -1.2) anchor(W / 2, deskY, s, p);
   shape([[-20, deskY], [W + 20, deskY], [W + 20, deskY + 60], [-20, deskY + 60]], '#2a3044', 12);   // the top
