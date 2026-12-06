@@ -1707,3 +1707,9 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Be Prepared (Coxon 18):** still marked NOW in POSTED.md (since 2 Dec); Grok has not recorded it as posted. Facts unchanged.
 - **Two-suits pitch:** Altman's line verified as AP relays it (from his X post). Anthropic's reported November filing line is single-source — do not use yet.
 - On hold / not coming: unchanged (Unread, No Standing, Not Yet Listed; Walking Backwards and Due 13 Nov scrapped).
+
+## 6 Dec 07:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** NOW since 2 Dec; Grok still has not recorded it in POSTED.md (no remote changes on the branch). Facts unchanged.
+- **Pitch A, All You Can Hear:** the record is stronger. NJ DEP's **$1.07M fine (22 Sep) for 62 unpermitted generators** is confirmed by the state and several outlets — it can go in. Court: D.N.J., filed 2 Dec; Microsoft's deal with Nebius is $17.4bn. Caption 3 can read "The state: / [62] generators, / no permits." and a tag "NJ DEP FINE, $1.07M, 22 SEP · DATAONE DISPUTES IT". Allegations only for the suit.
+- **Pitch B, Gold Medal:** youth figure must name its measure: OECD Sept 25.2% (Yle) or Eurostat Oct 24.4% (highest in the EU). Overall 10.6% Oct, highest in the EU. Re-check Telia's 315 before the caption locks.
+- **On hold / needs work:** Unread, No Standing, Not Yet Listed — nothing new.

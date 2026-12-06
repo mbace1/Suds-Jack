@@ -1819,3 +1819,12 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 ## 5 Dec 17:16 Helsinki (lean)
 - HS sweep: no Helsingin Sanomat data-centre or AI item dated December found. Nearest: tech-insider roundup (DayOne Nurmijärvi 560 MW; Nebius Lappeenranta 310 MW) — background only. Haapajärvi (Kaleva) unchanged.
 - Unread (Orpo AI report), No Standing (Lapinlahti), Not Yet Listed (HE 282/2026): nothing new found. Reactions: none visible to search.
+
+## 6 Dec 07:16 Helsinki (Sunday)
+- **HS:** one item via Verkkouutiset, not a candidate yet: former PM **Esko Aho** in an HS guest column proposes a **national data-centre programme** run from the Prime Minister's Office, with builders paying into a national fund and contributing to grid investments (Verkkouutiset, early Dec). Opinion, not a record; tracking as context for the data-centre beat. [Verkkouutiset](https://verkkouutiset.fi/a/hs-esko-aho-esittaa-suomelle-kansallista-datakeskusohjelmaa)
+- **Pitch B (Gold Medal) facts re-checked:**
+  - Youth: **25.2% in September, highest in the OECD** (Yle English). Newer: **Eurostat, October: 24.4%, highest in the EU** (EU 15.9%) — Xinhua via The Star, 2–3 Dec. Statistics Finland's own October trend for 15–24: 25.0%. The three are different measures and months: pick ONE per caption and say which (e.g. "OECD, September: 25.2%" or "EU, October: 24.4%").
+  - Overall: **10.6% in October** (Statistics Finland trend, 15–74; Eurostat also 10.6%, highest in the EU). Non-seasonally adjusted 10.0% (9.6% a year earlier).
+  - Jobs voucher (since January, up to half a young person's wages) confirmed in the same coverage. Telia's 315 jobs not re-checked this run.
+  - Sources: [Yle](https://yle.fi/a/74-20258745), [Yle](https://yle.fi/a/74-20254265), [Statistics Finland Oct](https://stat.fi/en/publication/cmfp9ec5ba8v807vygcirhkel), [The Star/Xinhua](https://www.thestar.com.my/news/world/2026/12/03/finland039s-youth-jobless-rate-tops-eu-rankings-fueling-concern)
+- Unread (Orpo's AI report), No Standing (Lapinlahti), Not Yet Listed (HE 282/2026), Trade Secret, Count the Trees, Stable: nothing new. Haapajärvi (DayOne, Kaleva) unchanged. Reactions: none visible to search.
