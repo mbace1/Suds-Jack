@@ -233,6 +233,10 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 - **Mikael:** "A", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q2.
 - **Locks:** the title's DAILY becomes TODAY, with today's run (v118, unchanged) and TODAY'S ROOM: one goal, one mod or rule, one arena shape, one world's look, built from the campaign's parts. The rooms are generated offline a quarter at a time, kept only where the bots pass them (C reachable, the strategy pays, both orientations), and shipped with their measured lines (plan §3.2). Nothing is generated in the browser. The weekly, DARES, the level's rewards and the phase order are still PROPOSAL.
 
+### Decision 6 Dec 2026 — campaign mods unlock into ARCADE, at C, under another name
+- **Mikael:** "Sure but don't call [it] a dare. And unlock at C", to [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md) §9 Q4.
+- **Locks:** a room's mod unlocks for ARCADE when that room is cleared at **C** (the plan said B). Switched on before a run, each raises the score multiplier, and those scores are kept apart from the plain best (plan §5.2). Not in TODAY's run. **Not called DARES**: the name is the owner's next question; until then the plan says "unlocked mods".
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).

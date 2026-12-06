@@ -99,10 +99,10 @@ The emoji are the week's grades so far: S/A green, B/C yellow, F or unplayed bla
   - **Jukebox**: any world's music on the title.
   - **DARES** (§5.2): a few come from levels; most come from the campaign.
 
-### 5.2 DARES: campaign lessons carried into ARCADE (§4's missing system)
+### 5.2 Unlocked mods (the owner: "don't call it a dare"; name open): campaign lessons carried into ARCADE (§4's missing system)
 - **What a dare is.** A campaign mod the player has met, switched on for an ARCADE run, before it starts, next to HARD and START AT.
   - **Examples:** COLD GUN, WHITE HEAT, BANK, AMMO, ESCALATE, FLAWLESS, DASH CUT, and a world rule out of its world (THE CURRENT everywhere).
-- **Earned by meeting it.** Clear the room that teaches it at **B** and the dare unlocks. "Learn it in a room, carry it to the arcade" is literally Decision 10 Nov's "some challenges double as strategies usable in Arcade".
+- **Earned by meeting it.** Clear the room that teaches it at **C** and it unlocks (owner, 6 Dec 2026; the plan first said B). "Learn it in a room, carry it to the arcade" is literally Decision 10 Nov's "some challenges double as strategies usable in Arcade".
 - **Risk carries return.**
   - Each dare raises the run's score multiplier (+10% to +50%, set by bots: the harder it measured, the more it pays).
   - The total shows on the start card: "DARES ×1.6".
@@ -198,6 +198,6 @@ Each phase ships on its own, with its own gates.
 1. ~~**No power in score modes.**~~ **Answered A (owner, 1 Dec 2026):** everything earned is new asks, looks and knowledge, never strength. §2 rule 1 is LOCKED (DESIGN.md decision log).
 2. ~~**TODAY'S ROOM.**~~ **Answered A (owner, 2 Dec 2026):** TODAY holds today's run and a generated room (§3.2 LOCKED).
 3. **The weekly.** A five-room gauntlet ending on a boss (§4), or an ARCADE run with the week's dares?
-4. **DARES.** Campaign mods unlocked into ARCADE for a score multiplier (§5.2)?
+4. ~~**Unlocked mods.**~~ **Answered (owner, 6 Dec 2026):** yes, unlocked at **C**, and **not called DARES**; the name is still open (§5.2 LOCKED but for its name).
 5. **The level's rewards.** Are splatter, drop looks, kill bursts, title floors and the jukebox the right things to earn?
 6. **Phase order.** Ship Phase 0 first (§7)?
