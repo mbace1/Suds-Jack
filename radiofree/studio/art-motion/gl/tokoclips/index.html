@@ -2,5 +2,5 @@
 <style>html,body{margin:0;background:#000}</style>
 <script type="importmap">{"imports":{"three":"../../clay/vendor/three.module.min.js","three/addons/":"../../clay/vendor/jsm/"}}</script>
 </head><body><script type="module">
-import('./clips.js').catch((e) => { console.error(e && e.stack || e); window.__failed = String(e && e.stack || e); });
+import(new URLSearchParams(location.search).get('style') === 'flat' ? './flat.js' : './clips.js').catch((e) => { console.error(e && e.stack || e); window.__failed = String(e && e.stack || e); });
 </script></body></html>
