@@ -53,6 +53,7 @@ The v118 DAILY, unchanged: the same waves for everyone, HARD switch for HARDCADE
   - The game reads the day's entry; nothing is generated in the browser.
   - A day with no entry (the file ran out) falls back to the day's run alone.
 - **Rhythm across a week.** Monday is the gentlest; the week climbs to Saturday; Sunday is a "showcase" day (a moving floor or a boss). It's a roller coaster in small (§8 C), and it gives the week a shape before any weekly exists.
+- **Built in v166** (`js/sim/daily.js`, `scripts/daily-rooms.mjs`, `levels/daily.json`): a day is one campaign room (its floor, goal and roster) plus one twist it does not have: another world's rule, a score mutator or a mod, in the look its twist goes with. Boss rooms and THE CORE are left out. 120 days from 6 Dec 2026, each kept only where the bots pass it both ways round and its strategy still pays. TODAY'S ROOM is not changed by the HARD switch and never touches the campaign's grades.
 - **Why a room, not tasks.** Mobile-style "kill 40 hoppa" chores are background errands. A room is the game's own best unit: one ask, one clock, a grade. It puts the five skills to use daily, in combinations the 36 rooms never made.
 
 ### 3.3 THIS WEEK (row, §4)
