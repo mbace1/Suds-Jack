@@ -184,10 +184,17 @@ function studio(t, p, L) {
     g.fillStyle = '#f1eee6'; g.fillText('GL', 380, 150); g.fillStyle = ACC; g.fillText('NEWS', 625, 150); }
   // the anchor, then the desk over him
   const deskY = SLOT ? 1500 : 1430, s = SLOT ? 0.82 : 1;
-  if (FLOAT) { const bob = Math.sin(t * TAU * 0.5) * 18, hy = deskY - 420 * s + bob - (p.y || 0) * 480 * s;   // design 2: the head alone, floating
-    if ((p.y || 0) > -1.2) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(W / 2, deskY + 14, (190 - bob) * s, 16 * s, 0, 0, TAU); g.fill();
-      for (let k = 0; k < 3; k++) { g.strokeStyle = ACC; g.globalAlpha = 0.5 - k * 0.15; g.lineWidth = 6; g.beginPath(); g.ellipse(W / 2, hy + 330 * s + k * 34, (150 - k * 36) * s, (26 - k * 6) * s, 0, 0, TAU); g.stroke(); } g.globalAlpha = 1;   // the projector rings under it
-      head(W / 2, hy, 250 * s, { ...p, yaw: (p.yaw || 0) + 0.12 * Math.sin(t * TAU * 0.25) }); } }
+  if (FLOAT) {   // design 2 (owner: "like the power rangers boss or the PS3 face... facing the viewer"): a giant head in a column of light, straight on
+    const bob = Math.sin(t * TAU * 0.4) * 10, R0 = 330 * s, hy = deskY - 520 * s + bob - (p.y || 0) * 480 * s, cx = W / 2;
+    if ((p.y || 0) > -1.2) {
+      for (let k = 0; k < 5; k++) { g.fillStyle = ACC; g.globalAlpha = 0.07 + 0.05 * k + 0.02 * Math.sin(t * 5 + k); const w = (430 - k * 70) * s; g.fillRect(cx - w, wy - 40, w * 2, deskY - wy + 40); } g.globalAlpha = 1;   // the tube: hard bars of light, brighter toward the core
+      shape([[cx - 450 * s, deskY - 30], [cx + 450 * s, deskY - 30], [cx + 480 * s, deskY + 4], [cx - 480 * s, deskY + 4]], '#1b1f2c', 10); g.fillStyle = light(ACC, 0.5); g.fillRect(cx - 420 * s, deskY - 22, 840 * s, 8);   // the emitter
+      head(cx, hy, R0, { ...p, yaw: (p.yaw || 0) * 0.25, pitch: (p.pitch || 0) * 0.4, roll: (p.roll || 0) * 0.3 });
+      // the signal: the head wobbles in slices, and the tube's light lies over it in lines
+      const x0 = Math.round(cx - R0 * 1.25), bw = Math.round(R0 * 2.5), y0 = Math.round(hy - R0 * 1.3), bh = Math.round(R0 * 2.75);
+      for (let y = 0; y < bh; y += 6) { const off = Math.round(Math.sin((y0 + y) * 0.021 + t * 4.2) * 5 + (Math.sin(t * 9 + y * 0.3) > 0.985 ? 22 : 0)); if (off) g.drawImage(out, x0, y0 + y, bw, 6, x0 + off, y0 + y, bw, 6); }
+      g.fillStyle = ACC; for (let y = 0; y < bh; y += 8) { g.globalAlpha = 0.13 + 0.05 * Math.sin(y * 0.05 - t * 6); g.fillRect(x0, y0 + y, bw, 3); } g.globalAlpha = 0.1; g.fillRect(x0, y0, bw, bh); g.globalAlpha = 1;
+    } }
   else if ((p.y || 0) > -1.2) anchor(W / 2, deskY, s, p);
   shape([[-20, deskY], [W + 20, deskY], [W + 20, deskY + 60], [-20, deskY + 60]], '#2a3044', 12);   // the top
   shape([[40, deskY + 60], [W - 40, deskY + 60], [W - 40, H + 40], [40, H + 40]], '#141826', 12);   // the front
