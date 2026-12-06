@@ -55,7 +55,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=165';
+import { TUNING } from '../js/tuning.js?v=166';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -428,7 +428,7 @@ async function drive(cdp, base) {
         return { img: /data:image\\/png/.test(cs.backgroundImage), h: r.height, w: r.width, text: l.textContent }; })()`);
       if (!logo || !logo.img || logo.h < 40 || logo.text) fail(`the title's logo is not the inlined mark (${JSON.stringify(logo)})`);
       // (v80: a run kept at a world's door puts CONTINUE between them and MENU; v85: a world reached, FROM WORLD n)
-      if (!/^ARCADE\|HARD\|(START AT\|)?CAMPAIGN\|(CONTINUE\|)?DAILY\|SETTINGS/.test(rows.join('|'))) fail(`the title is not ARCADE, HARD, (START AT,) CAMPAIGN, (CONTINUE,) DAILY, SETTINGS in that order (menu: "${menuOk}")`);   // v156
+      if (!/^ARCADE\|HARD\|(START AT\|)?CAMPAIGN\|(CONTINUE\|)?TODAY\|SETTINGS/.test(rows.join('|'))) fail(`the title is not ARCADE, HARD, (START AT,) CAMPAIGN, (CONTINUE,) TODAY, SETTINGS in that order (menu: "${menuOk}")`);   // v156; v166 DAILY became TODAY
       // v156: a SETTINGS row is a name and a value ("VOLUME" "25%"); read together, as a player reads the row
       const labels = `[...document.querySelectorAll('#menu .item')].map((b) => [b.querySelector('.label')?.textContent, b.querySelector('.val')?.textContent].filter(Boolean).join(' '))`;
       const clickItem = (re) => evaluate(`[...document.querySelectorAll('#menu .item')].find((b) => ${re}.test(b.querySelector('.label')?.textContent))?.click()`);
@@ -1050,7 +1050,8 @@ async function drive(cdp, base) {
       const dly = await evaluate(`(async () => { const t = __toko, item = (re) => [...document.querySelectorAll('#menu .item')].find((b) => re.test(b.querySelector('.label')?.textContent ?? ''));
         const day = t.dayOf(), key = 'toko2.daily.arcade.' + day; localStorage.removeItem(key); localStorage.removeItem('toko2.hard');
         t.toMenu(); await new Promise((r) => setTimeout(r, 150));
-        const btn = item(/^DAILY$/), sub = btn?.querySelector('.sub')?.textContent ?? null; btn?.click();
+        item(/^TODAY$/)?.click(); await new Promise((r) => setTimeout(r, 150));   // v166: DAILY is TODAY'S RUN, on the TODAY card
+        const btn = item(/^TODAY'S RUN$/), sub = btn?.querySelector('.sub')?.textContent ?? null; btn?.click();
         for (let i = 0; i < 100 && t.state !== 'play'; i++) await new Promise((r) => setTimeout(r, 100));
         const r = { btn: !!btn, sub, state: t.state, day: t.daily?.day, seed: t.world?.seed, fixed: t.world?.fixedWaves, want: t.dailySeed(new Date()), world: t.world?.world };
         t.world.score = 1234; t.world.over = true; t.finish(); await new Promise((r) => setTimeout(r, 200));
@@ -1061,6 +1062,26 @@ async function drive(cdp, base) {
       if (!(dly.btn && dly.state === 'play' && dly.day && dly.seed === dly.want && dly.fixed === true && dly.world === 1)) fail(`DAILY does not start the day's run from the title (${JSON.stringify(dly)})`);
       else if (!(dly.kept?.tries === 1 && dly.kept?.best === 1234 && dly.share && /DAILY/.test(dly.mode ?? ''))) fail(`a finished DAILY run is not counted for the day, or its results offer no SHARE (${JSON.stringify(dly)})`);
       else if (!(dly.againSeed === dly.want && dly.againDaily && dly.after === null)) fail(`AGAIN after a DAILY is not the day again, or an ordinary run after it is still one (${JSON.stringify(dly)})`);
+      // v166: TODAY'S ROOM — the TODAY card offers the day's room (levels/daily.json); it plays as a campaign room with the
+      // day's twist, a finished one counts a try and its best for the day, offers SHARE and TODAY, and the campaign's
+      // grades are untouched. A day the calendar has no room for (the file ran out) shows the run alone and says so
+      const tdy = await evaluate(`(async () => { const t = __toko, item = (re) => [...document.querySelectorAll('#menu .item')].find((b) => re.test(b.querySelector('.label')?.textContent ?? ''));
+        const day = t.dayOf(), key = 'toko2.daily.room.' + day, camp = localStorage.getItem('toko2.campaign'); localStorage.removeItem(key);
+        const room = await t.loadToday(); t.toMenu(); await new Promise((r) => setTimeout(r, 150));
+        const titleSub = item(/^TODAY$/)?.querySelector('.sub')?.textContent ?? null; item(/^TODAY$/)?.click(); await new Promise((r) => setTimeout(r, 150));
+        const r = { room: !!room, titleSub, h2: document.querySelector('#menu h2')?.textContent, none: [...document.querySelectorAll('#menu p.hint')].some((p) => /no room today/.test(p.textContent)) };
+        if (!room) { t.toMenu(); await new Promise((r) => setTimeout(r, 150)); t.showcase(['globbo'], { heroZ: 0.5 }); return r; }
+        r.name = room.level.name; item(/^TODAY'S ROOM/)?.click();
+        for (let i = 0; i < 100 && t.state !== 'play'; i++) await new Promise((r) => setTimeout(r, 100));
+        r.state = t.state; r.today = t.world?.room?.today; r.look = t.world?.room?.level?.look; r.hasTiers = !!t.world?.room?.level?.tiers?.S;
+        t.world.over = true; t.world.roomResult = { id: t.world.room.id, grade: 'C', outcome: 'clear', score: 4321, kills: 3 }; t.finish(); await new Promise((r) => setTimeout(r, 200));
+        r.kept = JSON.parse(localStorage.getItem(key) || 'null'); r.share = !!item(/^SHARE$/); r.back = !!item(/^TODAY$/); r.retry = !!item(/^RETRY$/); r.camp = localStorage.getItem('toko2.campaign') === camp;
+        item(/^TODAY$/)?.click(); await new Promise((r) => setTimeout(r, 200)); r.backTo = document.querySelector('#menu h2')?.textContent;
+        localStorage.removeItem(key); t.toMenu(); await new Promise((r) => setTimeout(r, 150)); t.showcase(['globbo'], { heroZ: 0.5 }); return r; })()`);
+      if (tdy.h2 !== 'TODAY') fail(`the title's TODAY does not open the TODAY card (${JSON.stringify(tdy)})`);
+      else if (!tdy.room && !tdy.none) fail(`a day with no room in levels/daily.json does not say so on the TODAY card (${JSON.stringify(tdy)})`);
+      else if (tdy.room && !(tdy.state === 'play' && tdy.today && tdy.look && tdy.hasTiers && tdy.titleSub?.includes(tdy.name))) fail(`TODAY'S ROOM does not start the day's room with its look and lines, or the title does not name it (${JSON.stringify(tdy)})`);
+      else if (tdy.room && !(tdy.kept?.tries === 1 && tdy.kept?.best === 4321 && tdy.kept?.grade === 'C' && tdy.share && tdy.back && tdy.retry && tdy.camp && tdy.backTo === 'TODAY')) fail(`a finished TODAY'S ROOM is not counted for the day, its results lack RETRY, SHARE or TODAY, or it touched the campaign's grades (${JSON.stringify(tdy)})`);
       // v120: ?ending — the campaign's end, previewed: CAMPAIGN CLEAR with its tally, marked PREVIEW, nothing saved
       const end = await evaluate(`(async () => { const t = __toko, before = localStorage.getItem('toko2.campaign');
         await t.endingPreview(false); await new Promise((r) => setTimeout(r, 200));

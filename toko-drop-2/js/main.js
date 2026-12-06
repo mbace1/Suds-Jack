@@ -7,40 +7,41 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=165';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=165';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=165';
-import { kindOf } from './sim/species/bosskit.js?v=165';
-import { buildFloor } from './render/floor.js?v=165';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=165';
-import * as worldsSim from './sim/worlds.js?v=165';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=165';
-import * as reshapeSim from './sim/reshape.js?v=165';
-import { Scenery } from './render/scenery.js?v=165';
-import { DRIFT, CALM } from './render/kit.js?v=165';
-import { Transit } from './render/transit.js?v=165';
-import { Splats } from './render/splats.js?v=165';
-import { Actors } from './render/actors.js?v=165';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=165';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=165';
-import { Specimen } from './render/specimen.js?v=165';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=165';
-import { heroState } from './sim/hero.js?v=165';
-import { stage as stagePk } from './sim/pickups.js?v=165';
-import { Input } from './input.js?v=165';
-import { UI, t, timeText, LANGS, getLang, setLang, goalText, bossName } from './ui.js?v=165';
-import { Announcer } from './announcer.js?v=165';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=165';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=165';
-import { Sound } from './audio.js?v=165';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=165';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=165';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=165';
-import { Readout } from './readout.js?v=165';
-import { Meter, device, Quality } from './meter.js?v=165';
-import * as record from './record.js?v=165';
-import { dailySeed } from './sim/rng.js?v=165';
-import { machine } from './fsm.js?v=165';
+import { TUNING } from './tuning.js?v=166';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=166';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=166';
+import { kindOf } from './sim/species/bosskit.js?v=166';
+import { buildFloor } from './render/floor.js?v=166';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=166';
+import * as worldsSim from './sim/worlds.js?v=166';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=166';
+import * as reshapeSim from './sim/reshape.js?v=166';
+import { Scenery } from './render/scenery.js?v=166';
+import { DRIFT, CALM } from './render/kit.js?v=166';
+import { Transit } from './render/transit.js?v=166';
+import { Splats } from './render/splats.js?v=166';
+import { Actors } from './render/actors.js?v=166';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=166';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=166';
+import { Specimen } from './render/specimen.js?v=166';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=166';
+import { heroState } from './sim/hero.js?v=166';
+import { stage as stagePk } from './sim/pickups.js?v=166';
+import { Input } from './input.js?v=166';
+import { UI, t, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=166';
+import { Announcer } from './announcer.js?v=166';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=166';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=166';
+import { Sound } from './audio.js?v=166';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=166';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=166';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=166';
+import { Readout } from './readout.js?v=166';
+import { Meter, device, Quality } from './meter.js?v=166';
+import * as record from './record.js?v=166';
+import { dailySeed } from './sim/rng.js?v=166';
+import { dailyLevel, dayEntry, TWISTS } from './sim/daily.js?v=166';
+import { machine } from './fsm.js?v=166';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -434,7 +435,12 @@ const tests = () => {
   const hp = store.num('toko2.gelHp'), d = store.str('toko2.dash'), by = store.str('toko2.dashBy');
   return { dash: DASHES.includes(d) ? d : 'pass', hp: HP_STEPS.includes(hp) ? hp : 1, by: DASH_BY.includes(by) ? by : 'lift' };
 };
-const showTitle = (keep = false) => { nav++; ui.title(bests(), sound.on, input.source, tests(), keep); if (!keep) titleIntro(); };
+const showTitle = (keep = false) => {
+  nav++; ui.title(bests(), sound.on, input.source, tests(), keep); if (!keep) titleIntro();
+  // v166: TODAY's line names the day's room once it has loaded: the title is drawn again then (once: a day with no
+  // room resolves to null and draws nothing)
+  if (!(todayRoom.day === dayOf() && todayRoom.room)) loadToday().then((r) => { if (r && state === 'menu' && ui.screen === 'title') showTitle(true); });
+};
 // a switch flipped: redraw the menu it is on (OPTIONS, or the title). v125: by the screen that IS up (ui.screen) —
 // `inOptions` was a back-target being set, true on the rooms' grid and through a whole room, so an answer that came
 // late (the play record's share sheet) could draw the title over a paused run
@@ -507,6 +513,36 @@ const dayOf = (date = new Date()) => date.toISOString().slice(0, 10);
 const dailyKey = (m, day) => `toko2.daily.${m}.${day}`;
 const dailyGet = (m, day = dayOf()) => { try { const v = JSON.parse(store.str(dailyKey(m, day)) || 'null'); return { best: v?.best || 0, tries: v?.tries || 0 }; } catch { return { best: 0, tries: 0 }; } };
 let daily = null;   // the day this run is the DAILY of, { day, seed }, or null
+// v166: TODAY'S ROOM (js/sim/daily.js; owner, 2 Dec 2026, DESIGN decision log). The day's entry comes from
+// levels/daily.json, written offline by scripts/daily-rooms.mjs with the lines its bots drew; its room is that
+// campaign room with the day's twist. One room for everyone: the HARD switch leaves it alone, and it never touches the
+// campaign's grades. Its best, tries and grade today are kept as the run's are (`toko2.daily.room.<day>`, the same
+// `T.daily.keep` days)
+const roomKey = (day) => `toko2.daily.room.${day}`;
+const roomGet = (day = dayOf()) => { try { const v = JSON.parse(store.str(roomKey(day)) || 'null'); return { best: v?.best || 0, tries: v?.tries || 0, grade: v?.grade || null }; } catch { return { best: 0, tries: 0, grade: null }; } };
+let todayRoom = { day: null, room: null, p: null };   // the day's room once it is loaded (null: none that day, or not yet)
+function loadToday(day = dayOf()) {
+  if (todayRoom.day === day && todayRoom.p) return todayRoom.p;
+  const mine = todayRoom = { day, room: null, p: null };
+  mine.p = loadLevel('daily').then(async (cal) => {
+    const e = dayEntry(cal, day), r = e && campaignRooms().find((x) => x.id === e.base);
+    if (!r) return null;
+    const L = dailyLevel(await loadLevel(e.base), e);
+    return (mine.room = { id: L.id, goal: r.goal, kills: r.kills, world: r.world, level: L, hard: false, today: day, twist: e.twist });
+  }).catch(() => { if (todayRoom === mine) todayRoom = { day: null, room: null, p: null }; return null; });   // a failed load is asked again (v125's rule)
+  return mine.p;
+}
+const todayInfo = () => {
+  const day = dayOf(), now = Date.now(), m = hardOn() ? 'hardcade' : 'arcade';
+  return { day, mode: m, run: dailyGet(m, day), room: todayRoom.day === day ? todayRoom.room : null, roomBest: roomGet(day), left: Date.UTC(...day.split('-').map((v, i) => +v - (i === 1 ? 1 : 0))) + 864e5 - now };
+};
+async function startToday() { const room = await loadToday(); if (room) start('campaign', { room }); }
+// TODAY from a result card: back to the menu's state, then the TODAY card (toMenu's steps, then the card for the title)
+function toToday() {
+  if (state !== 'menu') { transit.reset(floor); setState('menu', 'toMenu'); useArena(screenArena()); }
+  nav++; ui.today(todayInfo());
+}
+const roomText = (day, room, R, tries) => `TOKO DROP · TODAY'S ROOM ${day}\n${R.grade} ${R.score.toLocaleString('en-US')} — ${room.level.name} + ${TWISTS[room.twist].name} · try ${tries}\n${T.daily.url}`;
 (function pruneDailies() {
   if (sandbox) return;   // v154: the testers' sandbox touches no save
   try {
@@ -530,7 +566,7 @@ function recordsData() {
     return { played: got.length > 0, cleared: got.filter((r) => p[r.id].grade !== 'F').length, total: all.length, s: got.filter((r) => p[r.id].grade === 'S').length };
   };
   return { best: bests(), reached: { arcade: reachedOf('arcade'), hardcade: reachedOf('hardcade') }, from, campaign: camp(false), hard: camp(true), recent: list.slice(-12).reverse(), phone: record.lastFrames(list),
-    daily: { day: dayOf(), arcade: dailyGet('arcade'), hardcade: dailyGet('hardcade') } };   // v118
+    daily: { day: dayOf(), arcade: dailyGet('arcade'), hardcade: dailyGet('hardcade'), room: roomGet() } };   // v118; v166 TODAY'S ROOM
 }
 // a room or a run left from the pause menu goes in the record as a quit (js/record.js)
 function recordQuit() {
@@ -589,7 +625,11 @@ const ui = new UI({
   onPause: () => pause(),
   onAgain: () => start(mode, { room: lastRoom, daily: !!daily }),   // v118: AGAIN after a DAILY is the day again
   // v118: DAILY on the title (the HARD switch makes it HARDCADE's), and SHARE on its results
-  dailyInfo: () => ({ day: dayOf(), ...dailyGet(hardOn() ? 'hardcade' : 'arcade') }),
+  dailyInfo: () => ({ day: dayOf(), ...dailyGet(hardOn() ? 'hardcade' : 'arcade'), room: todayInfo().room, roomBest: roomGet() }),
+  // v166: TODAY — the title's DAILY became a card with the day's RUN and the day's ROOM
+  onToday: () => toToday(),
+  todayInfo: () => todayInfo(),
+  onTodayRoom: () => startToday(),
   onDaily: () => start(hardOn() ? 'hardcade' : 'arcade', { intro: true, daily: true }),
   onShare: (text) => handOver(text, 'Toko Drop 2.0 · daily', 'toko-drop-daily.txt'),
   onMenu: () => { recordQuit(); toMenu(); },
@@ -628,7 +668,7 @@ const ui = new UI({
     ...((list) => ({ records: list.length, frames: record.lastFrames(list) }))(record.read(store)), recordSaid }),
   onRecord: () => shareRecord(),
   onRecords: () => ui.records(recordsData()),   // v87: the RECORDS page
-  onBack: () => { if (state === 'paused') resume(); else if (state === 'over') toMenu(); },
+  onBack: () => { if (state === 'paused') resume(); else if (state === 'over') toMenu(); else if (state === 'menu' && ui.screen === 'today') showTitle(); },   // v166: Esc on TODAY is BACK
 });
 // the view of a world change: the swirl, the dark, the fall, the floor running out (render/transit.js)
 const transit = new Transit(T, { scenery, juice: actors.juice, ui, t });
@@ -645,9 +685,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=165';
-import { Lens } from './render/lens.js?v=165';
-import { setSceneSun } from './render/sun.js?v=165';
+import { STYLES } from './render/style.js?v=166';
+import { Lens } from './render/lens.js?v=166';
+import { setSceneSun } from './render/sun.js?v=166';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -845,7 +885,7 @@ function start(m, { intro: asked = false, room = null, resume = null, daily: wan
 function go(why = 'go') {
   setState('play', why);   // leaving the intro puts the film away (flow's exit action)
   ui.hide();
-  ui.banner(world?.room ? `${world.room.hard ? `${t('hardTag')} · ` : ''}${world.room.level.name} · ${goalText(world.room)}` : mode.toUpperCase(), world?.room ? 1.8 : 1.2);
+  ui.banner(world?.room ? `${world.room.hard ? `${t('hardTag')} · ` : ''}${world.room.today ? `${t('today')} · ` : ''}${world.room.level.name}${twistText(world.room) ? ` + ${twistText(world.room)}` : ''} · ${goalText(world.room)}` : mode.toUpperCase(), world?.room ? 1.8 : 1.2);   // v166: TODAY'S ROOM names its twist
   announcer.say('start');
 }
 
@@ -859,7 +899,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=165`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=166`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -922,8 +962,9 @@ async function startRoom(id) {
 // v153 (owner, 2026-11-12: "campaign can use any world"): a ROOM may name a look of its own
 // (`rooms[].look`, any arcade world's id) and wears that instead of its world's — the neon grid for
 // the rooms whose floor is a shape that moves, in its campaign world's own colours and rail
-function roomLook(WD, id) {
-  const look = WD?.rooms?.find((r) => r.id === id)?.look ?? WD?.look ?? 'grid';
+function roomLook(WD, id, own = null) {
+  // v166: TODAY'S ROOM carries the look its twist goes with (`level.look`, js/sim/daily.js)
+  const look = own ?? WD?.rooms?.find((r) => r.id === id)?.look ?? WD?.look ?? 'grid';
   const n = T.worlds.list.findIndex((x) => x.id === look) + 1;
   return n > 0 ? { n, look, style: FLOOR_STYLE.street[n - 1], rail: T.worlds.list[n - 1].rail ?? WD.rail } : { n: 1, look: 'grid', style: 'grid', rail: WD?.rail };
 }
@@ -932,7 +973,7 @@ function useRoom(w) {
   viewWorld = 1; boundsFloor = false; roomFloor = true;
   const hx = w.hx, hz = w.hz, sh = w.region?.shape;
   if (floor) { scene.remove(floor.group); floor.dispose(); }
-  const WD = T.campaign.worlds[w.room.world], L = roomLook(WD, w.room.id), rail = L.rail;
+  const WD = T.campaign.worlds[w.room.world], L = roomLook(WD, w.room.id, w.room.level?.look), rail = L.rail;
   actors.water.use(T.water[L.style]);
   actors.setArena(hx, hz);
   floor = buildFloor(T, hx, hz, actors.light.texture, { style: L.style, film: actors.gooKit.film, water: actors.water, region: sh ? regionSlots(sh) : null, regionRail: rail,
@@ -959,7 +1000,7 @@ let driftT = 0;
 function ruleFrame() {
   const S = world?.rule, WD = world?.room ? T.campaign.worlds[world.room.world] : world ? T.worlds.list[world.world - 1] : null;
   if (!S || !WD || state === 'menu') { if (darkEl.style.opacity !== '0') darkEl.style.opacity = '0'; return; }
-  const railHex = world.room ? roomLook(WD, world.room.id).rail : WD.rail;   // v73: a room's rail is its look's
+  const railHex = world.room ? roomLook(WD, world.room.id, world.room.level?.look).rail : WD.rail;   // v73: a room's rail is its look's
   if (railHex != null) floor.setRail(railHex, S.warnT > 0 ? 0.35 + 0.45 * Math.abs(Math.sin(S.warnT * 14)) : 0);
   // v72: the current's push, for the river's lily pads (kit.js DRIFT). v148: a LEAN, not a sum — the pads are on
   // stems: eased toward `pads.lean` m the way the push goes, in the sim's time, and back when there is none
@@ -1010,6 +1051,19 @@ function finish() {
   if (!world.recorded) { world.recorded = true; record.add(store, record.entryFor(world, mode, lost, recordHow()), T.record.cap); }
   // a room: its grade is kept; a clear goes back to the rooms, a death to the death screen
   const R = world.roomResult;
+  // v166: TODAY'S ROOM: its best, tries and grade today, and the line SHARE hands over. Never the campaign's grades
+  if (R && world.room.today) {
+    const day = world.room.today, was = roomGet(day), tries = was.tries + 1, val = R.grade === 'F' ? 0 : R.score;
+    const grade = was.grade && betterGrade(was.grade, R.grade) ? was.grade : R.grade, best = Math.max(was.best, val);
+    store.set(roomKey(day), JSON.stringify({ best, tries, grade }));
+    ui.results({
+      room: { ...world.room, name: world.room.level.name, grade: R.grade, outcome: R.outcome, why: R.why, value: R.score },
+      mode, score: R.score, best, newBest: val > was.best, time: timeText(world.time),
+      ...(({ kind, name, revenge }) => ({ gotYou: name, gotYouKind: R.outcome === 'clear' ? null : kind, gotYouRevenge: revenge }))(killer(world.killedBy)),
+      kills: world.kills, grazes: world.grazes, daily: { day, best, tries, newBest: val > was.best, room: true, text: roomText(day, world.room, R, tries) },
+    });
+    return;
+  }
   if (R) {
     const hard = !!world.room.hard, p = campaignProgress(hard), was = p[R.id]?.grade;
     // v54: the campaign's end — every room past F on this route, for the first time
@@ -1255,7 +1309,8 @@ const debug = {
   },
   capEnd() { capture.bot = false; capture.think = null; capture.seed = null; },
   finish,   // v85: a run ended now, for a check of what it leaves behind (the death beat is paced by frames, slow under a software GPU)
-  get daily() { return daily; }, dailySeed, dayOf,   // v118: the DAILY this run is, for the smoke
+  get daily() { return daily; }, dailySeed, dayOf, loadToday, todayInfo, roomGet,   // v166: TODAY'S ROOM, for the smoke
+     // v118: the DAILY this run is, for the smoke
   endingPreview,   // v120: ?ending, for the smoke
   quality, applyQuality, meter,   // v86: the quality step and the frame meter, for the smoke
   // ?nointro, switched at run time: the smoke turns the film back on to check it plays from the title only

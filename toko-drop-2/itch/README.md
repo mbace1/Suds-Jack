@@ -4,10 +4,10 @@ Everything for the itch.io page, in one place. Upload from here.
 
 | File | What it is | Where it goes on itch |
 |---|---|---|
-| `tokodropv165.html` | The whole game, v165, in one file: code, three.js and all 36 rooms | **Uploads**: tick "This file will be played in the browser" |
+| `tokodropv166.html` | The whole game, v166, in one file: code, three.js and all 36 rooms | **Uploads**: tick "This file will be played in the browser" |
 | `cover.png` | The cover the owner picked on 30 Oct ("core"), 1260 × 1000 | **Cover image** (itch asks for 630 × 500; this is 2×) |
-| `screenshots/` | 11 pictures at 1920 × 1080, from the v165 build: the nine arcade worlds mid-fight, the campaign grid, a boss room | **Screenshots** |
-| `gif/` | All nine worlds in 16 s, ending on the logo, from the v165 build: `tokodrop-nine-worlds.gif` (480 px, 8 MB) and `-small.gif` (360 px, about 3 MB) | **Screenshots** (itch plays GIFs there) |
+| `screenshots/` | 11 pictures at 1920 × 1080, from the v166 build: the nine arcade worlds mid-fight, the campaign grid, a boss room | **Screenshots** |
+| `gif/` | All nine worlds in 16 s, ending on the logo, from the v166 build: `tokodrop-nine-worlds.gif` (480 px, 8 MB) and `-small.gif` (360 px, about 3 MB) | **Screenshots** (itch plays GIFs there) |
 
 Settings (owner, 18 Nov 2026): HTML, played in the browser, 960 × 540, Mobile friendly on, Fullscreen button on, "Automatically start on page load" off, pricing "$0 or donate", release status In development.
 
@@ -19,19 +19,20 @@ Live copy of this folder: https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/
 
 ---
 
-## The next upload: v165 (plan, 1 Dec 2026)
+## The next upload: v166 (plan, 1 Dec 2026; moved to v166 on 6 Dec)
 
-**On itch now:** v155 (18 Nov, DESIGN.md decision log). **Ready:** v165, built and checked 1 Dec. Ten versions sit between them.
+**On itch now:** v155 (18 Nov, DESIGN.md decision log). **Ready:** v166, built and checked 6 Dec. Eleven versions sit between them.
 
 ### Checked on the file itself (AGENTS.md, "Before handing it over")
 - **Served alone**, the file makes no request besides the page itself.
-- **The title** reads `2.0 · v165`.
+- **The title** reads `2.0 · v166`.
+- **TODAY'S ROOM loads** from inside the file (6 Dec: PULSE + THE DARK).
 - **A campaign room starts** (`__toko.room('anvil')`).
 - **No page error.**
 
 ### What the owner does on itch (about 5 minutes)
-1. **Download the file.** Get `tokodropv165.html` from https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/tokodropv165.html (save the page), or from this folder in the repo.
-2. **Replace the upload.** itch → *Edit game* → **Uploads**: delete `tokodropv155.html`, upload `tokodropv165.html`, and tick "This file will be played in the browser". The embed settings above don't change.
+1. **Download the file.** Get `tokodropv166.html` from https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/tokodropv166.html (save the page), or from this folder in the repo.
+2. **Replace the upload.** itch → *Edit game* → **Uploads**: delete `tokodropv155.html`, upload `tokodropv166.html`, and tick "This file will be played in the browser". The embed settings above don't change.
 3. **Optional: swap the pictures.** Replace the screenshots and the GIF with this folder's. They now show each world's own enemies (v163).
 4. **Save**, then open the page on a phone and play one room.
 5. **Optional: post the devlog below** (*Devlog* → *New post*).
@@ -40,8 +41,9 @@ Live copy of this folder: https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/
 
 ### Devlog draft (English; Finnish and Japanese are the owner's call, DESIGN §8 F)
 
-> **Toko Drop 2.0 — v165: bosses with a plan, worlds with their own gels**
+> **Toko Drop 2.0 — v166: TODAY, a new room every day**
 >
+> - **TODAY.** The daily run now comes with a daily room: a campaign room with one twist it never had (another world's current, the dark, a slippery floor, a banked score, no hits allowed…), the same for everyone, new at midnight UTC. Your best, your tries and your grade for the day, and a line to share.
 > - **Bosses come in two kinds.** An ENDURANCE boss you outlast, then a STRATEGIC boss you read, by turns, world after world. The campaign's boss rooms fight the same way.
 > - **Every world has its own enemies.** The driveway's ORANGE shooters, the sewer's SLUG, and each later world's signature gel now fill its big waves instead of turning up once.
 > - **Worlds 7–9 change shape, not speed.** Linked pairs and new forms, at world 6's pressure.
@@ -54,4 +56,4 @@ Live copy of this folder: https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/
 
 ### Still open before the status leaves "In development" (DESIGN §8)
 - **Not needed for this upload.** The devices row (iPhone), the playtests, a frame-rate target, the version tag, and the page text in the languages the target needs.
-- **Next upload's headline.** If the owner picks it, Phase 0 of `../docs/CHALLENGES_AND_PROGRESSION.md`: the TODAY card, a share line with the week's grades, and a calendar in RECORDS.
+- **Next after this.** The rest of `../docs/CHALLENGES_AND_PROGRESSION.md` in the owner's order: the share line's week strip and the calendar in RECORDS, then MODS and the level.

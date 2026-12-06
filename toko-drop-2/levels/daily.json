@@ -1,0 +1,1686 @@
+{
+ "format": 1,
+ "note": "TODAY'S ROOM, a day each (js/sim/daily.js). Written by scripts/daily-rooms.mjs; never edit by hand.",
+ "days": [
+  {
+   "day": "2026-12-06",
+   "base": "pulse",
+   "twist": "dark",
+   "look": "grid",
+   "d": 5,
+   "tiers": {
+    "S": 45000,
+    "A": 36000,
+    "B": 32000,
+    "C": 29000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-07",
+   "base": "salmon",
+   "twist": "coldgun",
+   "look": "ice",
+   "d": 3,
+   "tiers": {
+    "S": 22000,
+    "A": 16000,
+    "B": 14000,
+    "C": 11000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 75%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-08",
+   "base": "rink",
+   "twist": "current",
+   "look": "grid",
+   "d": 1,
+   "tiers": {
+    "S": 10000,
+    "A": 9000,
+    "B": 7700,
+    "C": 6000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 38% avg 50% rough 13%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-09",
+   "base": "undertow",
+   "twist": "updraft",
+   "look": "boiler",
+   "d": 6,
+   "tiers": {
+    "S": 14000,
+    "A": 6900,
+    "B": 5900,
+    "C": 3400,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 19%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-10",
+   "base": "lights-out",
+   "twist": "slip",
+   "look": "ice",
+   "d": 4,
+   "tiers": {
+    "S": 24000,
+    "A": 22000,
+    "B": 20000,
+    "C": 18000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 69%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-11",
+   "base": "anvil",
+   "twist": "bank",
+   "look": "boiler",
+   "d": 7,
+   "tiers": {
+    "S": 3900,
+    "A": 3500,
+    "B": 3200,
+    "C": 2900,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-12",
+   "base": "orbit",
+   "twist": "current",
+   "look": "grid",
+   "d": 8,
+   "tiers": {
+    "S": 100000,
+    "A": 90000,
+    "B": 81000,
+    "C": 73000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-13",
+   "base": "the-pull",
+   "twist": "flawless",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 15000,
+    "A": 9800,
+    "B": 8600,
+    "C": 6900,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 25%; strategy pays average"
+   }
+  },
+  {
+   "day": "2026-12-14",
+   "base": "eddy",
+   "twist": "bank",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 6600,
+    "A": 4300,
+    "B": 3900,
+    "C": 2500,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 88%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-15",
+   "base": "first-light",
+   "twist": "white",
+   "look": "driveway",
+   "d": 1,
+   "tiers": {
+    "S": 72000,
+    "A": 57000,
+    "B": 51000,
+    "C": 43000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy no strategy"
+   }
+  },
+  {
+   "day": "2026-12-16",
+   "base": "splitter",
+   "twist": "bank",
+   "look": "cistern",
+   "d": 4,
+   "tiers": {
+    "S": 7200,
+    "A": 6500,
+    "B": 5900,
+    "C": 3800,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 63%; strategy pays average"
+   }
+  },
+  {
+   "day": "2026-12-17",
+   "base": "slug-run",
+   "twist": "slip",
+   "look": "ice",
+   "d": 5,
+   "tiers": {
+    "S": 11000,
+    "A": 7200,
+    "B": 6500,
+    "C": 2700,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 63%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2026-12-18",
+   "base": "needle",
+   "twist": "updraft",
+   "look": "boiler",
+   "d": 7,
+   "tiers": {
+    "S": 20000,
+    "A": 18000,
+    "B": 13000,
+    "C": 12000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-19",
+   "base": "bubble-bath",
+   "twist": "dark",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 4900,
+    "A": 4400,
+    "B": 4000,
+    "C": 3600,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-20",
+   "base": "flotsam",
+   "twist": "sweep",
+   "look": "grid",
+   "d": 4,
+   "tiers": {
+    "S": 53000,
+    "A": 27000,
+    "B": 23000,
+    "C": 16000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 31%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-21",
+   "base": "high-ground",
+   "twist": "bank",
+   "look": "driveway",
+   "d": 2,
+   "tiers": {
+    "S": 67000,
+    "A": 60000,
+    "B": 54000,
+    "C": 49000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-22",
+   "base": "first-swarm",
+   "twist": "sweep",
+   "look": "cistern",
+   "d": 4,
+   "tiers": {
+    "S": 260000,
+    "A": 230000,
+    "B": 210000,
+    "C": 180000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 88% rough 56%; strategy pays average"
+   }
+  },
+  {
+   "day": "2026-12-23",
+   "base": "pulse",
+   "twist": "flawless",
+   "look": "grid",
+   "d": 5,
+   "tiers": {
+    "S": 47000,
+    "A": 37000,
+    "B": 33000,
+    "C": 30000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 81% avg 50% rough 6%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-24",
+   "base": "six-shots",
+   "twist": "current",
+   "look": "river",
+   "d": 5,
+   "tiers": {
+    "S": 5800,
+    "A": 4100,
+    "B": 3700,
+    "C": 3300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 75%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2026-12-25",
+   "base": "breath",
+   "twist": "bank",
+   "look": "grid",
+   "d": 9,
+   "tiers": {
+    "S": 56000,
+    "A": 7800,
+    "B": 3400,
+    "C": 2300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 56% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-26",
+   "base": "crucible",
+   "twist": "current",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 110000,
+    "A": 58000,
+    "B": 52000,
+    "C": 42000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 75% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-27",
+   "base": "rink",
+   "twist": "updraft",
+   "look": "grid",
+   "d": 1,
+   "tiers": {
+    "S": 12000,
+    "A": 11000,
+    "B": 9900,
+    "C": 7700,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 56%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-28",
+   "base": "salmon",
+   "twist": "flawless",
+   "look": "ice",
+   "d": 3,
+   "tiers": {
+    "S": 24000,
+    "A": 18000,
+    "B": 16000,
+    "C": 14000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 69% rough 6%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-29",
+   "base": "three-rings",
+   "twist": "slip",
+   "look": "grid",
+   "d": 3,
+   "tiers": {
+    "S": 34000,
+    "A": 31000,
+    "B": 28000,
+    "C": 25000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-30",
+   "base": "undertow",
+   "twist": "dark",
+   "look": "deep",
+   "d": 6,
+   "tiers": {
+    "S": 11000,
+    "A": 7300,
+    "B": 5500,
+    "C": 3300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 25%; strategy pays both"
+   }
+  },
+  {
+   "day": "2026-12-31",
+   "base": "splitter",
+   "twist": "escalate",
+   "look": "cistern",
+   "d": 4,
+   "tiers": {
+    "S": 7200,
+    "A": 6500,
+    "B": 5900,
+    "C": 5300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 63%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-01-01",
+   "base": "crossfire",
+   "twist": "dark",
+   "look": "grid",
+   "d": 9,
+   "tiers": {
+    "S": 11000,
+    "A": 7500,
+    "B": 6600,
+    "C": 3800,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-02",
+   "base": "bellows",
+   "twist": "white",
+   "look": "boiler",
+   "d": 7,
+   "tiers": {
+    "S": 21000,
+    "A": 9100,
+    "B": 8200,
+    "C": 5100,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 6%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-03",
+   "base": "bubble-bath",
+   "twist": "escalate",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 4900,
+    "A": 4400,
+    "B": 4000,
+    "C": 3600,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 88% rough 0%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-01-04",
+   "base": "first-light",
+   "twist": "dark",
+   "look": "deep",
+   "d": 1,
+   "tiers": {
+    "S": 45000,
+    "A": 41000,
+    "B": 37000,
+    "C": 33000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy no strategy"
+   }
+  },
+  {
+   "day": "2027-01-05",
+   "base": "eddy",
+   "twist": "updraft",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 7000,
+    "A": 4300,
+    "B": 3800,
+    "C": 3300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-06",
+   "base": "gate-run",
+   "twist": "current",
+   "look": "river",
+   "d": 6,
+   "tiers": {
+    "S": 47000,
+    "A": 33000,
+    "B": 29000,
+    "C": 26000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 88% avg 100% rough 38%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-07",
+   "base": "pulse",
+   "twist": "escalate",
+   "look": "grid",
+   "d": 5,
+   "tiers": {
+    "S": 47000,
+    "A": 38000,
+    "B": 33000,
+    "C": 27000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 63%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-01-08",
+   "base": "skate",
+   "twist": "current",
+   "look": "river",
+   "d": 9,
+   "tiers": {
+    "S": 9700,
+    "A": 7200,
+    "B": 6500,
+    "C": 5900,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 75% avg 56% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-09",
+   "base": "anvil",
+   "twist": "slip",
+   "look": "ice",
+   "d": 7,
+   "tiers": {
+    "S": 3700,
+    "A": 3300,
+    "B": 3000,
+    "C": 2700,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 56%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-01-10",
+   "base": "breath",
+   "twist": "dark",
+   "look": "grid",
+   "d": 9,
+   "tiers": {
+    "S": 55000,
+    "A": 30000,
+    "B": 25000,
+    "C": 23000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 63% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-11",
+   "base": "the-pull",
+   "twist": "sweep",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 13000,
+    "A": 9000,
+    "B": 8100,
+    "C": 4700,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 81%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-12",
+   "base": "rink",
+   "twist": "coldgun",
+   "look": "grid",
+   "d": 1,
+   "tiers": {
+    "S": 8600,
+    "A": 7700,
+    "B": 6900,
+    "C": 6200,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 75%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-13",
+   "base": "hands-up",
+   "twist": "current",
+   "look": "river",
+   "d": 5,
+   "tiers": {
+    "S": 1700,
+    "A": 1500,
+    "B": 1400,
+    "C": 1300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 94%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-01-14",
+   "base": "undertow",
+   "twist": "bank",
+   "look": "river",
+   "d": 6,
+   "tiers": {
+    "S": 15000,
+    "A": 8400,
+    "B": 7600,
+    "C": 1500,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-15",
+   "base": "crucible",
+   "twist": "sweep",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 110000,
+    "A": 66000,
+    "B": 47000,
+    "C": 42000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 50% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-16",
+   "base": "crossfire",
+   "twist": "updraft",
+   "look": "grid",
+   "d": 9,
+   "tiers": {
+    "S": 12000,
+    "A": 7700,
+    "B": 6900,
+    "C": 6200,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-17",
+   "base": "flotsam",
+   "twist": "slip",
+   "look": "grid",
+   "d": 4,
+   "tiers": {
+    "S": 53000,
+    "A": 32000,
+    "B": 29000,
+    "C": 17000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-18",
+   "base": "salmon",
+   "twist": "bank",
+   "look": "ice",
+   "d": 3,
+   "tiers": {
+    "S": 24000,
+    "A": 18000,
+    "B": 9300,
+    "C": 6800,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 75%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-19",
+   "base": "high-ground",
+   "twist": "flawless",
+   "look": "driveway",
+   "d": 2,
+   "tiers": {
+    "S": 67000,
+    "A": 60000,
+    "B": 54000,
+    "C": 49000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 88%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-20",
+   "base": "six-shots",
+   "twist": "white",
+   "look": "deep",
+   "d": 5,
+   "tiers": {
+    "S": 5800,
+    "A": 4100,
+    "B": 3700,
+    "C": 3300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 69%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-01-21",
+   "base": "slug-run",
+   "twist": "slip",
+   "look": "ice",
+   "d": 5,
+   "tiers": {
+    "S": 11000,
+    "A": 7200,
+    "B": 6500,
+    "C": 2700,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 63%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-01-22",
+   "base": "orbit",
+   "twist": "white",
+   "look": "grid",
+   "d": 8,
+   "tiers": {
+    "S": 190000,
+    "A": 170000,
+    "B": 150000,
+    "C": 140000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-23",
+   "base": "skate",
+   "twist": "sweep",
+   "look": "cistern",
+   "d": 9,
+   "tiers": {
+    "S": 10000,
+    "A": 7200,
+    "B": 6500,
+    "C": 5900,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 94% avg 56% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-24",
+   "base": "pulse",
+   "twist": "current",
+   "look": "grid",
+   "d": 5,
+   "tiers": {
+    "S": 46000,
+    "A": 37000,
+    "B": 33000,
+    "C": 29000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-01-25",
+   "base": "eddy",
+   "twist": "coldgun",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 6300,
+    "A": 3900,
+    "B": 3500,
+    "C": 3200,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 88%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-26",
+   "base": "first-light",
+   "twist": "current",
+   "look": "river",
+   "d": 1,
+   "tiers": {
+    "S": 45000,
+    "A": 41000,
+    "B": 37000,
+    "C": 33000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy no strategy"
+   }
+  },
+  {
+   "day": "2027-01-27",
+   "base": "splitter",
+   "twist": "white",
+   "look": "cistern",
+   "d": 4,
+   "tiers": {
+    "S": 7200,
+    "A": 6500,
+    "B": 5900,
+    "C": 5300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 63%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-01-28",
+   "base": "hands-up",
+   "twist": "updraft",
+   "look": "boiler",
+   "d": 5,
+   "tiers": {
+    "S": 2500,
+    "A": 1800,
+    "B": 1600,
+    "C": 1300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 75%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-01-29",
+   "base": "needle",
+   "twist": "white",
+   "look": "sewer",
+   "d": 7,
+   "tiers": {
+    "S": 21000,
+    "A": 18000,
+    "B": 14000,
+    "C": 12000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 88% rough 31%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-30",
+   "base": "bubble-bath",
+   "twist": "dark",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 4900,
+    "A": 4400,
+    "B": 4000,
+    "C": 3600,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-01-31",
+   "base": "crossfire",
+   "twist": "bank",
+   "look": "grid",
+   "d": 9,
+   "tiers": {
+    "S": 13000,
+    "A": 5900,
+    "B": 2600,
+    "C": 300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 75% rough 6%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-01",
+   "base": "first-swarm",
+   "twist": "sweep",
+   "look": "cistern",
+   "d": 4,
+   "tiers": {
+    "S": 260000,
+    "A": 230000,
+    "B": 210000,
+    "C": 180000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 88% rough 56%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-02-02",
+   "base": "salmon",
+   "twist": "white",
+   "look": "ice",
+   "d": 3,
+   "tiers": {
+    "S": 24000,
+    "A": 18000,
+    "B": 16000,
+    "C": 12000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 75%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-03",
+   "base": "lights-out",
+   "twist": "flawless",
+   "look": "deep",
+   "d": 4,
+   "tiers": {
+    "S": 22000,
+    "A": 17000,
+    "B": 15000,
+    "C": 14000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 0%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-02-04",
+   "base": "undertow",
+   "twist": "escalate",
+   "look": "river",
+   "d": 6,
+   "tiers": {
+    "S": 15000,
+    "A": 9900,
+    "B": 8300,
+    "C": 4800,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-02-05",
+   "base": "anvil",
+   "twist": "coldgun",
+   "look": "boiler",
+   "d": 7,
+   "tiers": {
+    "S": 3800,
+    "A": 3400,
+    "B": 3100,
+    "C": 2800,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-06",
+   "base": "crucible",
+   "twist": "slip",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 110000,
+    "A": 76000,
+    "B": 60000,
+    "C": 44000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 81% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-07",
+   "base": "breath",
+   "twist": "bank",
+   "look": "grid",
+   "d": 9,
+   "tiers": {
+    "S": 56000,
+    "A": 7800,
+    "B": 3400,
+    "C": 2300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 56% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-08",
+   "base": "three-rings",
+   "twist": "slip",
+   "look": "grid",
+   "d": 3,
+   "tiers": {
+    "S": 34000,
+    "A": 31000,
+    "B": 28000,
+    "C": 25000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-09",
+   "base": "the-pull",
+   "twist": "sweep",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 13000,
+    "A": 9000,
+    "B": 8100,
+    "C": 4700,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 81%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-10",
+   "base": "slug-run",
+   "twist": "flawless",
+   "look": "river",
+   "d": 5,
+   "tiers": {
+    "S": 11000,
+    "A": 6900,
+    "B": 5800,
+    "C": 4900,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 88% avg 69% rough 13%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-02-11",
+   "base": "six-shots",
+   "twist": "updraft",
+   "look": "boiler",
+   "d": 5,
+   "tiers": {
+    "S": 5800,
+    "A": 4100,
+    "B": 3700,
+    "C": 3100,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 81%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-02-12",
+   "base": "skate",
+   "twist": "current",
+   "look": "river",
+   "d": 9,
+   "tiers": {
+    "S": 9700,
+    "A": 7200,
+    "B": 6500,
+    "C": 5900,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 75% avg 56% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-13",
+   "base": "orbit",
+   "twist": "flawless",
+   "look": "grid",
+   "d": 8,
+   "tiers": {
+    "S": 100000,
+    "A": 90000,
+    "B": 81000,
+    "C": 73000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 75% avg 56% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-14",
+   "base": "flotsam",
+   "twist": "updraft",
+   "look": "grid",
+   "d": 4,
+   "tiers": {
+    "S": 53000,
+    "A": 29000,
+    "B": 26000,
+    "C": 16000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 75%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-15",
+   "base": "high-ground",
+   "twist": "slip",
+   "look": "ice",
+   "d": 2,
+   "tiers": {
+    "S": 76000,
+    "A": 68000,
+    "B": 61000,
+    "C": 55000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-16",
+   "base": "first-light",
+   "twist": "white",
+   "look": "driveway",
+   "d": 1,
+   "tiers": {
+    "S": 72000,
+    "A": 57000,
+    "B": 51000,
+    "C": 43000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy no strategy"
+   }
+  },
+  {
+   "day": "2027-02-17",
+   "base": "pulse",
+   "twist": "flawless",
+   "look": "grid",
+   "d": 5,
+   "tiers": {
+    "S": 47000,
+    "A": 37000,
+    "B": 33000,
+    "C": 30000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 81% avg 50% rough 6%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-18",
+   "base": "lights-out",
+   "twist": "bank",
+   "look": "deep",
+   "d": 4,
+   "tiers": {
+    "S": 22000,
+    "A": 17000,
+    "B": 15000,
+    "C": 7100,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 75%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-02-19",
+   "base": "bubble-bath",
+   "twist": "escalate",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 4900,
+    "A": 4400,
+    "B": 4000,
+    "C": 3600,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 88% rough 0%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-02-20",
+   "base": "bellows",
+   "twist": "dark",
+   "look": "deep",
+   "d": 7,
+   "tiers": {
+    "S": 19000,
+    "A": 11000,
+    "B": 9200,
+    "C": 5300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 19%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-21",
+   "base": "eddy",
+   "twist": "sweep",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 7100,
+    "A": 4500,
+    "B": 4100,
+    "C": 3400,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-22",
+   "base": "rink",
+   "twist": "dark",
+   "look": "grid",
+   "d": 1,
+   "tiers": {
+    "S": 14000,
+    "A": 13000,
+    "B": 12000,
+    "C": 10000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 69%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-23",
+   "base": "first-swarm",
+   "twist": "sweep",
+   "look": "cistern",
+   "d": 4,
+   "tiers": {
+    "S": 260000,
+    "A": 230000,
+    "B": 210000,
+    "C": 180000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 88% rough 56%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-02-24",
+   "base": "splitter",
+   "twist": "flawless",
+   "look": "cistern",
+   "d": 4,
+   "tiers": {
+    "S": 7200,
+    "A": 6500,
+    "B": 5900,
+    "C": 5300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 94% avg 75% rough 13%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-02-25",
+   "base": "gate-run",
+   "twist": "current",
+   "look": "river",
+   "d": 6,
+   "tiers": {
+    "S": 47000,
+    "A": 33000,
+    "B": 29000,
+    "C": 26000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 88% avg 100% rough 38%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-26",
+   "base": "crucible",
+   "twist": "slip",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 110000,
+    "A": 76000,
+    "B": 60000,
+    "C": 44000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 81% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-27",
+   "base": "anvil",
+   "twist": "bank",
+   "look": "boiler",
+   "d": 7,
+   "tiers": {
+    "S": 3900,
+    "A": 3500,
+    "B": 3200,
+    "C": 2900,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-02-28",
+   "base": "orbit",
+   "twist": "current",
+   "look": "grid",
+   "d": 8,
+   "tiers": {
+    "S": 100000,
+    "A": 90000,
+    "B": 81000,
+    "C": 73000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-01",
+   "base": "the-pull",
+   "twist": "updraft",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 13000,
+    "A": 9100,
+    "B": 8200,
+    "C": 4900,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 94%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-02",
+   "base": "three-rings",
+   "twist": "dark",
+   "look": "grid",
+   "d": 3,
+   "tiers": {
+    "S": 36000,
+    "A": 32000,
+    "B": 29000,
+    "C": 26000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-03-03",
+   "base": "slug-run",
+   "twist": "flawless",
+   "look": "river",
+   "d": 5,
+   "tiers": {
+    "S": 11000,
+    "A": 6900,
+    "B": 5800,
+    "C": 4900,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 88% avg 69% rough 13%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-03-04",
+   "base": "undertow",
+   "twist": "coldgun",
+   "look": "river",
+   "d": 6,
+   "tiers": {
+    "S": 13000,
+    "A": 6800,
+    "B": 6100,
+    "C": 3400,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-03-05",
+   "base": "breath",
+   "twist": "current",
+   "look": "grid",
+   "d": 9,
+   "tiers": {
+    "S": 55000,
+    "A": 29000,
+    "B": 23000,
+    "C": 14000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 63% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-06",
+   "base": "skate",
+   "twist": "escalate",
+   "look": "ice",
+   "d": 9,
+   "tiers": {
+    "S": 8100,
+    "A": 7100,
+    "B": 6400,
+    "C": 5800,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 94% avg 50% rough 0%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-03-07",
+   "base": "pulse",
+   "twist": "dark",
+   "look": "grid",
+   "d": 5,
+   "tiers": {
+    "S": 45000,
+    "A": 36000,
+    "B": 32000,
+    "C": 29000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-08",
+   "base": "eddy",
+   "twist": "updraft",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 7000,
+    "A": 4300,
+    "B": 3800,
+    "C": 3300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-09",
+   "base": "high-ground",
+   "twist": "white",
+   "look": "driveway",
+   "d": 2,
+   "tiers": {
+    "S": 81000,
+    "A": 73000,
+    "B": 66000,
+    "C": 59000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-10",
+   "base": "lights-out",
+   "twist": "flawless",
+   "look": "deep",
+   "d": 4,
+   "tiers": {
+    "S": 22000,
+    "A": 17000,
+    "B": 15000,
+    "C": 14000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 0%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-03-11",
+   "base": "flotsam",
+   "twist": "slip",
+   "look": "grid",
+   "d": 4,
+   "tiers": {
+    "S": 53000,
+    "A": 32000,
+    "B": 29000,
+    "C": 17000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-12",
+   "base": "crossfire",
+   "twist": "current",
+   "look": "grid",
+   "d": 9,
+   "tiers": {
+    "S": 12000,
+    "A": 8900,
+    "B": 7500,
+    "C": 6800,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 13%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-13",
+   "base": "bellows",
+   "twist": "escalate",
+   "look": "boiler",
+   "d": 7,
+   "tiers": {
+    "S": 21000,
+    "A": 10000,
+    "B": 9000,
+    "C": 5500,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 25%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-14",
+   "base": "bubble-bath",
+   "twist": "updraft",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 4900,
+    "A": 4400,
+    "B": 4000,
+    "C": 3500,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 81% rough 6%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-15",
+   "base": "rink",
+   "twist": "current",
+   "look": "grid",
+   "d": 1,
+   "tiers": {
+    "S": 10000,
+    "A": 9000,
+    "B": 7700,
+    "C": 6000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 38% avg 50% rough 13%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-16",
+   "base": "salmon",
+   "twist": "sweep",
+   "look": "cistern",
+   "d": 3,
+   "tiers": {
+    "S": 16000,
+    "A": 14000,
+    "B": 13000,
+    "C": 12000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 94%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-17",
+   "base": "six-shots",
+   "twist": "bank",
+   "look": "deep",
+   "d": 5,
+   "tiers": {
+    "S": 5800,
+    "A": 4100,
+    "B": 3700,
+    "C": 3300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 69%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-03-18",
+   "base": "gate-run",
+   "twist": "slip",
+   "look": "ice",
+   "d": 6,
+   "tiers": {
+    "S": 46000,
+    "A": 31000,
+    "B": 28000,
+    "C": 25000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 88% avg 63% rough 38%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-19",
+   "base": "needle",
+   "twist": "updraft",
+   "look": "boiler",
+   "d": 7,
+   "tiers": {
+    "S": 20000,
+    "A": 18000,
+    "B": 13000,
+    "C": 12000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-20",
+   "base": "orbit",
+   "twist": "flawless",
+   "look": "grid",
+   "d": 8,
+   "tiers": {
+    "S": 100000,
+    "A": 90000,
+    "B": 81000,
+    "C": 73000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 75% avg 56% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-21",
+   "base": "the-pull",
+   "twist": "escalate",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 15000,
+    "A": 9800,
+    "B": 8600,
+    "C": 5000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 94%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-03-22",
+   "base": "first-light",
+   "twist": "white",
+   "look": "driveway",
+   "d": 1,
+   "tiers": {
+    "S": 72000,
+    "A": 57000,
+    "B": 51000,
+    "C": 43000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 100%; strategy no strategy"
+   }
+  },
+  {
+   "day": "2027-03-23",
+   "base": "three-rings",
+   "twist": "updraft",
+   "look": "grid",
+   "d": 3,
+   "tiers": {
+    "S": 33000,
+    "A": 30000,
+    "B": 27000,
+    "C": 23000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 75%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-03-24",
+   "base": "splitter",
+   "twist": "coldgun",
+   "look": "cistern",
+   "d": 4,
+   "tiers": {
+    "S": 6300,
+    "A": 5700,
+    "B": 5100,
+    "C": 4600,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 63%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-03-25",
+   "base": "undertow",
+   "twist": "bank",
+   "look": "river",
+   "d": 6,
+   "tiers": {
+    "S": 15000,
+    "A": 8400,
+    "B": 7600,
+    "C": 1500,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-26",
+   "base": "crucible",
+   "twist": "slip",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 110000,
+    "A": 76000,
+    "B": 60000,
+    "C": 44000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 81% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-27",
+   "base": "crossfire",
+   "twist": "dark",
+   "look": "grid",
+   "d": 9,
+   "tiers": {
+    "S": 11000,
+    "A": 7500,
+    "B": 6600,
+    "C": 3800,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-28",
+   "base": "flotsam",
+   "twist": "slip",
+   "look": "grid",
+   "d": 4,
+   "tiers": {
+    "S": 53000,
+    "A": 32000,
+    "B": 29000,
+    "C": 17000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 50%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-29",
+   "base": "eddy",
+   "twist": "coldgun",
+   "look": "grid",
+   "d": 2,
+   "tiers": {
+    "S": 6300,
+    "A": 3900,
+    "B": 3500,
+    "C": 3200,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 88%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-03-30",
+   "base": "first-swarm",
+   "twist": "sweep",
+   "look": "cistern",
+   "d": 4,
+   "tiers": {
+    "S": 260000,
+    "A": 230000,
+    "B": 210000,
+    "C": 180000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 88% rough 56%; strategy pays average"
+   }
+  },
+  {
+   "day": "2027-03-31",
+   "base": "pulse",
+   "twist": "escalate",
+   "look": "grid",
+   "d": 5,
+   "tiers": {
+    "S": 47000,
+    "A": 38000,
+    "B": 33000,
+    "C": 27000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 63%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-04-01",
+   "base": "hands-up",
+   "twist": "current",
+   "look": "river",
+   "d": 5,
+   "tiers": {
+    "S": 1700,
+    "A": 1500,
+    "B": 1400,
+    "C": 1300,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 94%; strategy pays sharp"
+   }
+  },
+  {
+   "day": "2027-04-02",
+   "base": "bubble-bath",
+   "twist": "sweep",
+   "look": "grid",
+   "d": 10,
+   "tiers": {
+    "S": 5000,
+    "A": 4500,
+    "B": 4100,
+    "C": 3700,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 75% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-04-03",
+   "base": "skate",
+   "twist": "current",
+   "look": "river",
+   "d": 9,
+   "tiers": {
+    "S": 9700,
+    "A": 7200,
+    "B": 6500,
+    "C": 5900,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 75% avg 56% rough 0%; strategy pays both"
+   }
+  },
+  {
+   "day": "2027-04-04",
+   "base": "orbit",
+   "twist": "flawless",
+   "look": "grid",
+   "d": 8,
+   "tiers": {
+    "S": 100000,
+    "A": 90000,
+    "B": 81000,
+    "C": 73000,
+    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 75% avg 56% rough 0%; strategy pays both"
+   }
+  }
+ ]
+}
