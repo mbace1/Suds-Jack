@@ -38,3 +38,12 @@ gameplay in the slot (6–8 s) → `laugh`/`think`/`nope` as the verdict → `ou
 ## Render more
 `NODE_PATH=$(npm root -g) node gl/tokoclips/render.mjs <outdir> --colors LIME,YELLOW --layouts desk,slot,head [--clips wow,nod]`
 About 2 s a frame for desk and slot on the cloud machine (45 min for one colour's full set); head clips are fast.
+
+## 6 Dec: the look changed (owner)
+The clips in `out/` are now the **flat 2D anchor through a CRT** (`?style=flat`, `flat.js`): grey suit, orange mask
+(owner: "4 orange is best"). Same clip names, same slot (x 60, y 250, 960×540), same formats; the folder is
+`out/<layout>/orange/`. The earlier clay magenta set is gone from `out/`; `clips.js` still renders it.
+Render another combo: `node gl/tokoclips/render.mjs <out> --colors ORANGE --layouts desk,slot,head --query "style=flat&accent=f07d12&suit=8a8d93&disc=f07d12&ink=f1eee6"`
+(`accent` lights/tie, `suit`, `disc` mask ground, `ink` face; `head=pixel|poly` swaps the head; `crt=0` drops the tube).
+`sample/gl-sample-orange.mp4` is a worked 28 s item cut by `sample.sh` from these clips and `sample/gameplay-sudsjack.webm`
+(the repo's own Suds Jack, recorded by script). Silent: sound is not made yet.

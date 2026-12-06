@@ -13,7 +13,7 @@ tag="drawtext=fontfile='$FONT':text='SAMPLE CUT':fontsize=30:fontcolor=white@0.5
 ffmpeg -v error -y -i "$D-open.mp4" -vf "$(txt 'INDIE FIND' 110 1500):enable='gte(t,1.4)',$tag" $X "$T/1.mp4"
 ffmpeg -v error -y -i "$D-throw.mp4" -vf "$tag" $X "$T/2.mp4"
 # 3 gameplay full frame: the 16:9 picture sharp in the middle over a blurred copy of itself, the game's name under it
-ffmpeg -v error -y -ss 2 -t 7 -i "$GP" -filter_complex "[0]split[a][b];[a]scale=-2:1920,crop=1080:1920,boxblur=30:4,eq=brightness=0.04:saturation=1.6:gamma=1.5[bg];[b]scale=1080:-2[fg];[bg][fg]overlay=0:(H-h)/2,$(txt "$NAME" 120 1340),$tag" $X "$T/3.mp4"
+ffmpeg -v error -y -ss 2 -t 7 -i "$GP" -filter_complex "[0]split[a][b];[a]scale=-2:1920,crop=1080:1920,boxblur=30:4,eq=brightness=-0.06:saturation=1.8:gamma=1.1[bg];[b]scale=1080:-2[fg];[bg][fg]overlay=0:(H-h)/2,$(txt "$NAME" 120 1340),$tag" $X "$T/3.mp4"
 # 4 back
 ffmpeg -v error -y -i "$D-back.mp4" -vf "$tag" $X "$T/4.mp4"
 # 5-7 Toko under the slot, gameplay BEHIND the transparent hole (x 60, y 250, 960x540)
