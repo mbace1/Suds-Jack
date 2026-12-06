@@ -18,9 +18,9 @@
 // While a transition runs the run is held: no director, no bodies, no gun;
 // the hero is the transition's and cannot be hurt. Every number is
 // TUNING.worlds.
-import { TUNING } from '../tuning.js?v=166';
-import * as rules from './rules.js?v=166';
-import * as posts from './posts.js?v=166';
+import { TUNING } from '../tuning.js?v=167';
+import * as rules from './rules.js?v=167';
+import * as posts from './posts.js?v=167';
 
 const T = TUNING, WD = T.worlds;
 

@@ -30,10 +30,10 @@
 // from its seed, and a pickup roll never shifts the wave's schedule: the
 // director's w.rng stays in lockstep with 1.x's own source
 // (test/director.mjs's oracle neutralises exactly these draws).
-import { TUNING } from '../tuning.js?v=166';
-import { makeRng } from './rng.js?v=166';
-import { equipWeapon, grantInvincibility, grantRapid } from './hero.js?v=166';
-import * as posts from './posts.js?v=166';
+import { TUNING } from '../tuning.js?v=167';
+import { makeRng } from './rng.js?v=167';
+import { equipWeapon, grantInvincibility, grantRapid } from './hero.js?v=167';
+import * as posts from './posts.js?v=167';
 
 const T = TUNING, P = T.pickups, H = T.hero, G = P.gate, C = P.convoy, B = P.bounty, FAM = G.family;
 

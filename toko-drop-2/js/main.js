@@ -7,41 +7,42 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=166';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=166';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=166';
-import { kindOf } from './sim/species/bosskit.js?v=166';
-import { buildFloor } from './render/floor.js?v=166';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=166';
-import * as worldsSim from './sim/worlds.js?v=166';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=166';
-import * as reshapeSim from './sim/reshape.js?v=166';
-import { Scenery } from './render/scenery.js?v=166';
-import { DRIFT, CALM } from './render/kit.js?v=166';
-import { Transit } from './render/transit.js?v=166';
-import { Splats } from './render/splats.js?v=166';
-import { Actors } from './render/actors.js?v=166';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=166';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=166';
-import { Specimen } from './render/specimen.js?v=166';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=166';
-import { heroState } from './sim/hero.js?v=166';
-import { stage as stagePk } from './sim/pickups.js?v=166';
-import { Input } from './input.js?v=166';
-import { UI, t, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=166';
-import { Announcer } from './announcer.js?v=166';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=166';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=166';
-import { Sound } from './audio.js?v=166';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=166';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=166';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=166';
-import { Readout } from './readout.js?v=166';
-import { Meter, device, Quality } from './meter.js?v=166';
-import * as record from './record.js?v=166';
-import { dailySeed } from './sim/rng.js?v=166';
-import { dailyLevel, dayEntry, TWISTS } from './sim/daily.js?v=166';
-import { machine } from './fsm.js?v=166';
+import { TUNING } from './tuning.js?v=167';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=167';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=167';
+import { kindOf } from './sim/species/bosskit.js?v=167';
+import { buildFloor } from './render/floor.js?v=167';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=167';
+import * as worldsSim from './sim/worlds.js?v=167';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=167';
+import * as reshapeSim from './sim/reshape.js?v=167';
+import { Scenery } from './render/scenery.js?v=167';
+import { DRIFT, CALM } from './render/kit.js?v=167';
+import { Transit } from './render/transit.js?v=167';
+import { Splats } from './render/splats.js?v=167';
+import { Actors } from './render/actors.js?v=167';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=167';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=167';
+import { Specimen } from './render/specimen.js?v=167';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=167';
+import { heroState } from './sim/hero.js?v=167';
+import { stage as stagePk } from './sim/pickups.js?v=167';
+import { Input } from './input.js?v=167';
+import { UI, t, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=167';
+import { Announcer } from './announcer.js?v=167';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=167';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=167';
+import { Sound } from './audio.js?v=167';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=167';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=167';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=167';
+import { Readout } from './readout.js?v=167';
+import { Meter, device, Quality } from './meter.js?v=167';
+import * as record from './record.js?v=167';
+import { dailySeed } from './sim/rng.js?v=167';
+import { dailyLevel, dayEntry, TWISTS } from './sim/daily.js?v=167';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=167';
+import { machine } from './fsm.js?v=167';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -534,15 +535,57 @@ function loadToday(day = dayOf()) {
 }
 const todayInfo = () => {
   const day = dayOf(), now = Date.now(), m = hardOn() ? 'hardcade' : 'arcade';
-  return { day, mode: m, run: dailyGet(m, day), room: todayRoom.day === day ? todayRoom.room : null, roomBest: roomGet(day), left: Date.UTC(...day.split('-').map((v, i) => +v - (i === 1 ? 1 : 0))) + 864e5 - now };
+  return { day, mode: m, run: dailyGet(m, day), room: todayRoom.day === day ? todayRoom.room : null, roomBest: roomGet(day), week: weekInfo(), left: Date.UTC(...day.split('-').map((v, i) => +v - (i === 1 ? 1 : 0))) + 864e5 - now };
 };
 async function startToday() { const room = await loadToday(); if (room) start('campaign', { room }); }
 // TODAY from a result card: back to the menu's state, then the TODAY card (toMenu's steps, then the card for the title)
 function toToday() {
   if (state !== 'menu') { transit.reset(floor); setState('menu', 'toMenu'); useArena(screenArena()); }
   nav++; ui.today(todayInfo());
+  // v167: the week's row comes when its five rooms are loaded (the card is drawn again, if it is still up)
+  if (!weekInfo().info) { const n = nav; loadWeek().then((W) => { if (W && n === nav && state === 'menu' && ui.screen === 'today') ui.today(todayInfo()); }); }
 }
 const roomText = (day, room, R, tries) => `TOKO DROP · TODAY'S ROOM ${day}\n${R.grade} ${R.score.toLocaleString('en-US')} — ${room.level.name} + ${TWISTS[room.twist].name} · try ${tries}\n${T.daily.url}`;
+
+// v167: THE WEEK'S GAUNTLET (js/sim/weekly.js; owner, 6 Dec 2026: "A", DESIGN decision log). Five rooms in a row from
+// levels/weekly.json, Monday to Monday UTC, one set of three hits for all five: `weekRun` carries the lives and the
+// scores from room to room, and a card between them (ui.weekStep) holds the chain until NEXT. Anything but a clear
+// ends it; the five scores added are graded once, on the week's own lines. Its best, tries and grade are kept per
+// week (`toko2.week.<monday>`); never the campaign's grades. RETRY (and the pause's RESTART) start again from room 1
+const weekKey = (wk) => `toko2.week.${wk}`;
+const weekGet = (wk = weekOf(dayOf())) => { try { const v = JSON.parse(store.str(weekKey(wk)) || 'null'); return { best: v?.best || 0, tries: v?.tries || 0, grade: v?.grade || null }; } catch { return { best: 0, tries: 0, grade: null }; } };
+let thisWeek = { week: null, info: null, p: null };   // the week's five rooms once they are loaded (null: none that week)
+function loadWeek(week = weekOf(dayOf())) {
+  if (thisWeek.week === week && thisWeek.p) return thisWeek.p;
+  const mine = thisWeek = { week, info: null, p: null };
+  mine.p = loadLevel('weekly').then(async (cal) => {
+    const e = weekEntry(cal, week);
+    if (!e) return null;
+    const all = campaignRooms(), rooms = [];
+    for (const [i, r] of e.rooms.entries()) {
+      const c = all.find((x) => x.id === r.base);
+      if (!c) return null;
+      const L = weekLevel(await loadLevel(r.base), week, i, r);
+      rooms.push({ id: L.id, goal: c.goal, kills: c.kills, world: c.world, level: L, hard: false, twist: r.twist, week: { key: week, n: i + 1, of: e.rooms.length } });
+    }
+    return (mine.info = { week, rooms, tiers: e.tiers });
+  }).catch(() => { if (thisWeek === mine) thisWeek = { week: null, info: null, p: null }; return null; });   // a failed load is asked again
+  return mine.p;
+}
+const weekInfo = () => { const day = dayOf(), week = weekOf(day); return { week, info: thisWeek.week === week ? thisWeek.info : null, best: weekGet(week), left: weekEnds(week) - Date.now() }; };
+let weekRun = null;   // the chain being played: { week, rooms, tiers, i, lives, scores, kills, grazes, time }
+async function startWeek() {
+  const W = await loadWeek();
+  if (!W) return;
+  weekRun = { week: W.week, rooms: W.rooms, tiers: W.tiers, i: 0, lives: T.hero.lives, scores: [], kills: 0, grazes: 0, time: 0 };
+  start('campaign', { room: W.rooms[0] });
+}
+function weekNext() {
+  if (!weekRun || weekRun.i + 1 >= weekRun.rooms.length) return;
+  weekRun.i++;
+  start('campaign', { room: weekRun.rooms[weekRun.i] });
+}
+const weekText = (W, grade, total, tries) => `TOKO DROP · THIS WEEK ${W.week}\n${grade} ${total.toLocaleString('en-US')} — ${W.scores.length}/${W.rooms.length} rooms · try ${tries}\n${W.rooms.map((r, i) => `${i < W.scores.length ? '🟩' : i === W.scores.length ? '🟥' : '⬛'}`).join('')}\n${T.daily.url}`;
 (function pruneDailies() {
   if (sandbox) return;   // v154: the testers' sandbox touches no save
   try {
@@ -566,7 +609,7 @@ function recordsData() {
     return { played: got.length > 0, cleared: got.filter((r) => p[r.id].grade !== 'F').length, total: all.length, s: got.filter((r) => p[r.id].grade === 'S').length };
   };
   return { best: bests(), reached: { arcade: reachedOf('arcade'), hardcade: reachedOf('hardcade') }, from, campaign: camp(false), hard: camp(true), recent: list.slice(-12).reverse(), phone: record.lastFrames(list),
-    daily: { day: dayOf(), arcade: dailyGet('arcade'), hardcade: dailyGet('hardcade'), room: roomGet() } };   // v118; v166 TODAY'S ROOM
+    daily: { day: dayOf(), arcade: dailyGet('arcade'), hardcade: dailyGet('hardcade'), room: roomGet(), week: weekOf(dayOf()), weekBest: weekGet() } };   // v118; v166 TODAY'S ROOM; v167 THE WEEK'S GAUNTLET
 }
 // a room or a run left from the pause menu goes in the record as a quit (js/record.js)
 function recordQuit() {
@@ -623,19 +666,23 @@ const ui = new UI({
   onHard: () => { store.set('toko2.hard', store.str('toko2.hard') === 'on' ? 'off' : 'on'); showTitle(true); },
   onResume: () => resume(),
   onPause: () => pause(),
-  onAgain: () => start(mode, { room: lastRoom, daily: !!daily }),   // v118: AGAIN after a DAILY is the day again
+  onAgain: () => (lastRoom?.week ? startWeek() : start(mode, { room: lastRoom, daily: !!daily })),   // v118: AGAIN after a DAILY is the day again (v167: RETRY after the week, its first room)
   // v118: DAILY on the title (the HARD switch makes it HARDCADE's), and SHARE on its results
   dailyInfo: () => ({ day: dayOf(), ...dailyGet(hardOn() ? 'hardcade' : 'arcade'), room: todayInfo().room, roomBest: roomGet() }),
   // v166: TODAY — the title's DAILY became a card with the day's RUN and the day's ROOM
   onToday: () => toToday(),
   todayInfo: () => todayInfo(),
   onTodayRoom: () => startToday(),
+  // v167: THE WEEK'S GAUNTLET, its row on the TODAY card, and NEXT on the card between its rooms
+  weekInfo: () => weekInfo(),
+  onWeek: () => startWeek(),
+  onWeekNext: () => weekNext(),
   onDaily: () => start(hardOn() ? 'hardcade' : 'arcade', { intro: true, daily: true }),
   onShare: (text) => handOver(text, 'Toko Drop 2.0 · daily', 'toko-drop-daily.txt'),
   onMenu: () => { recordQuit(); toMenu(); },
   // v156: the pause's RESTART is the result screen's AGAIN, for a run abandoned: recorded as quit, then the same
   // mode from the same start (a campaign room again, a DAILY the day again; a fresh ARCADE lets a kept run go, as AGAIN's does)
-  onRestart: () => { if (state !== 'paused') return; recordQuit(); start(mode, { room: lastRoom, daily: !!daily }); },
+  onRestart: () => { if (state !== 'paused') return; recordQuit(); if (lastRoom?.week) startWeek(); else start(mode, { room: lastRoom, daily: !!daily }); },
   dev: () => params.has('dev'),   // v156: SETTINGS shows its DEVELOPER block
   onSound: () => { sound.setVolume(sound.volume > 0 ? 0 : 1); store.set('toko2.volume', sound.volume); refreshMenu(); },
   onVolume: () => { sound.setVolume(next(VOLUMES, sound.volume)); store.set('toko2.volume', sound.volume); sound.unlock(); sound.event?.({ type: 'pickup', kind: 'score' }); refreshMenu(); },
@@ -668,7 +715,7 @@ const ui = new UI({
     ...((list) => ({ records: list.length, frames: record.lastFrames(list) }))(record.read(store)), recordSaid }),
   onRecord: () => shareRecord(),
   onRecords: () => ui.records(recordsData()),   // v87: the RECORDS page
-  onBack: () => { if (state === 'paused') resume(); else if (state === 'over') toMenu(); else if (state === 'menu' && ui.screen === 'today') showTitle(); },   // v166: Esc on TODAY is BACK
+  onBack: () => { if (state === 'paused') resume(); else if (state === 'over' && ui.screen === 'weekStep') toToday(); else if (state === 'over') toMenu(); else if (state === 'menu' && ui.screen === 'today') showTitle(); },   // v166: Esc on TODAY is BACK (v167: between the week's rooms, to TODAY)
 });
 // the view of a world change: the swirl, the dark, the fall, the floor running out (render/transit.js)
 const transit = new Transit(T, { scenery, juice: actors.juice, ui, t });
@@ -685,9 +732,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=166';
-import { Lens } from './render/lens.js?v=166';
-import { setSceneSun } from './render/sun.js?v=166';
+import { STYLES } from './render/style.js?v=167';
+import { Lens } from './render/lens.js?v=167';
+import { setSceneSun } from './render/sun.js?v=167';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -837,6 +884,7 @@ function start(m, { intro: asked = false, room = null, resume = null, daily: wan
   if (mode === 'campaign' && !room) room = lastRoom;
   if (mode === 'campaign' && !room) { showCampaign(); return; }
   lastRoom = room;
+  if (!room?.week) weekRun = null;   // v167: anything else played lets the week's chain go
   titleVoice = false; announcer.stopIntro();   // v156
   useArena(screenArena());
   const test = tests();
@@ -856,6 +904,7 @@ function start(m, { intro: asked = false, room = null, resume = null, daily: wan
     h.lives = Math.max(1, Math.min(T.hero.lives, resume.lives || 1)); h.dashLevel = resume.dashLevel || 0;
     if (resume.weapon?.fam && T.hero.weapons?.[resume.weapon.fam]) h.weapon = { fam: resume.weapon.fam, level: resume.weapon.level || 1 };
   }
+  if (world.room?.week && weekRun) world.hero.lives = weekRun.lives;   // v167: the week's three hits, carried from the room before
   if (world.room) useRoom(world);
   else if (world.world > 1) useWorld(world.world, world.hx, world.hz);
   if (world.shapeT) useSurvival();
@@ -885,7 +934,7 @@ function start(m, { intro: asked = false, room = null, resume = null, daily: wan
 function go(why = 'go') {
   setState('play', why);   // leaving the intro puts the film away (flow's exit action)
   ui.hide();
-  ui.banner(world?.room ? `${world.room.hard ? `${t('hardTag')} · ` : ''}${world.room.today ? `${t('today')} · ` : ''}${world.room.level.name}${twistText(world.room) ? ` + ${twistText(world.room)}` : ''} · ${goalText(world.room)}` : mode.toUpperCase(), world?.room ? 1.8 : 1.2);   // v166: TODAY'S ROOM names its twist
+  ui.banner(world?.room ? `${world.room.hard ? `${t('hardTag')} · ` : ''}${world.room.today ? `${t('today')} · ` : ''}${world.room.week ? `${t('thisWeek')} ${world.room.week.n}/${world.room.week.of} · ` : ''}${world.room.level.name}${twistText(world.room) ? ` + ${twistText(world.room)}` : ''} · ${goalText(world.room)}` : mode.toUpperCase(), world?.room ? 1.8 : 1.2);   // v166: TODAY'S ROOM names its twist
   announcer.say('start');
 }
 
@@ -899,7 +948,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=166`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=167`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -1051,6 +1100,30 @@ function finish() {
   if (!world.recorded) { world.recorded = true; record.add(store, record.entryFor(world, mode, lost, recordHow()), T.record.cap); }
   // a room: its grade is kept; a clear goes back to the rooms, a death to the death screen
   const R = world.roomResult;
+  // v167: THE WEEK'S GAUNTLET: a clear before the fifth holds the chain on the card between rooms; anything else ends
+  // it, graded once on the five added
+  if (R && world.room.week && weekRun) {
+    const W = weekRun, clear = R.outcome === 'clear';
+    W.time += world.time; W.kills += world.kills; W.grazes += world.grazes;
+    if (clear) { W.scores.push(R.score); W.lives = world.hero.lives; }
+    const total = W.scores.reduce((a, b) => a + b, 0);
+    if (clear && W.i + 1 < W.rooms.length) {
+      ui.weekStep({ week: W.week, n: W.i + 1, of: W.rooms.length, room: W.rooms[W.i], score: R.score, grade: R.grade, total, lives: W.lives, next: W.rooms[W.i + 1] });
+      return;
+    }
+    const cleared = clear && W.scores.length === W.rooms.length, grade = weekGrade(W.tiers, cleared, total), val = cleared ? total : 0;
+    const was = weekGet(W.week), tries = was.tries + 1, best = Math.max(was.best, val);
+    const keep = was.grade && betterGrade(was.grade, grade) ? was.grade : grade;
+    store.set(weekKey(W.week), JSON.stringify({ best, tries, grade: keep }));
+    ui.results({
+      room: { id: `week-${W.week}`, name: t('thisWeek'), level: { tiers: W.tiers, goal: { type: 'gauntlet' } }, grade, outcome: cleared ? 'clear' : R.outcome, why: cleared ? null : R.why, value: total,
+        week: { key: W.week, scores: [...W.scores], rooms: W.rooms, at: W.i, lives: W.lives } },
+      mode, score: total, best, newBest: val > was.best, time: timeText(W.time),
+      ...(({ kind, name, revenge }) => ({ gotYou: name, gotYouKind: cleared ? null : kind, gotYouRevenge: revenge }))(killer(world.killedBy)),
+      kills: W.kills, grazes: W.grazes, daily: { day: W.week, best, tries, newBest: val > was.best, room: true, week: true, text: weekText(W, grade, total, tries) },
+    });
+    return;
+  }
   // v166: TODAY'S ROOM: its best, tries and grade today, and the line SHARE hands over. Never the campaign's grades
   if (R && world.room.today) {
     const day = world.room.today, was = roomGet(day), tries = was.tries + 1, val = R.grade === 'F' ? 0 : R.score;
@@ -1310,6 +1383,7 @@ const debug = {
   capEnd() { capture.bot = false; capture.think = null; capture.seed = null; },
   finish,   // v85: a run ended now, for a check of what it leaves behind (the death beat is paced by frames, slow under a software GPU)
   get daily() { return daily; }, dailySeed, dayOf, loadToday, todayInfo, roomGet,   // v166: TODAY'S ROOM, for the smoke
+  loadWeek, weekInfo, weekGet, get weekRun() { return weekRun; },   // v167: THE WEEK'S GAUNTLET, for the smoke
      // v118: the DAILY this run is, for the smoke
   endingPreview,   // v120: ?ending, for the smoke
   quality, applyQuality, meter,   // v86: the quality step and the frame meter, for the smoke

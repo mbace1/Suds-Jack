@@ -37,8 +37,8 @@ import {
   positionLocal, positionWorld, cameraPosition, modelWorldMatrixInverse, modelViewMatrix, cameraNear, cameraFar,
   viewZToPerspectiveDepth, transformNormalToView,
 } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=166';
-import { gelDisplacement, gelReach, gelGlow, gelThickness, DISP } from './gel.js?v=166';
+import { TUNING } from '../tuning.js?v=167';
+import { gelDisplacement, gelReach, gelGlow, gelThickness, DISP } from './gel.js?v=167';
 
 const T = TUNING, B = T.blob;
 
