@@ -1726,3 +1726,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Pitch B, Gold Medal:** figures unchanged; November labour data not yet published, so check again before a caption locks.
 - **Not Yet Listed:** the Government release flagged yesterday is from 5 Dec 2025 — background, not news. Still needs the clearer-messaging rework.
 - **On hold:** Unread, No Standing — nothing new.
+
+## 7 Dec 17:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** NOW since 2 Dec; Grok still has not recorded it in POSTED.md's Posted table. Facts unchanged.
+- **Pitch A, All You Can Hear:** nothing new in court. The advocates' Clean Air Act notice is dated 21 Oct 2026 (Sustain SJ with Earthjustice; a notice, not a suit); its 60-day wait ends about 20 Dec, so a second suit could land while the film is in production — re-check before any caption locks. Plaintiffs are private people: "three neighbours", no names.
+- **Pitch B, Gold Medal:** figures unchanged; November labour data expected late December.
+- **Not Yet Listed:** possible fresh hook inside Helsinki — a councillor's 2 Dec question on how open the city's data-centre projects are (answer not yet read). Still needs the clearer-messaging rework.
+- **On hold:** Unread, No Standing — nothing new.

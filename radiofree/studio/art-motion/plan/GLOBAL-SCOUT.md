@@ -2224,3 +2224,13 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **Slowdown antitrust suit (N.D. Cal., Sept):** nothing new.
 - **Watch list (NDAs, Pentagon contracts, whistleblowers, DRAM/GPU):** nothing dated December surfaced. Latest dated Pentagon item remains The Intercept, 8 Sep.
 - **Reactions:** none visible to search.
+
+## Check 7 Dec 17:16 Helsinki (Monday, lean; search summaries, nothing opened)
+- **Vineland suit (pitch A, All You Can Hear):** no new filing, answer or hearing found. Search now names the plaintiffs as reported: Jason Hernandez, Amber Ayrer and Sharon Freeman (private people: do not name on screen; "three neighbours" is enough). Filed in the U.S. District Court for the District of New Jersey.
+  - **Clean Air Act notice, DATE NOW FOUND (search summary of Earthjustice's own pages; read the document before on-screen use):** the notice of intent to sue is dated **21 Oct 2026**. Sender: Sustain SJ, represented by Earthjustice. Recipients: DataOne USA LLC, DataOne Vineland LLC, Nebius Inc. and Northeast Precast LLC, plus state, regional and federal agencies. Allegation: 62 gas generators run without the federal permits required. It is a notice, not a suit; the 60-day wait ends about 20 Dec, so a filing could come from then. No report of a suit filed or of a DataOne reply to the notice. Advocates' estimate (attributed): about 140 tons of nitrogen oxides, more than five times the permit threshold. [Earthjustice release](https://earthjustice.org/press/2026/community-advocates-plan-to-sue-data-center-company-over-illegal-air-pollution-in-new-jersey), [the notice](https://earthjustice.org/document/sustain-south-jersey-notice-of-intent-to-sue-dataone-for-clean-air-act-violations), [WHYY](https://whyy.org/articles/vineland-residents-lawsuit-data-center/)
+  - **"Survived a motion to dismiss" — still unverified, and now contradicted:** one search summary repeats that a separate state case against DataOne survived dismissal in November (Blockspace), while a Tech Insider headline says "dismissed". Two weak sources that disagree: leave it out. Also keep the May 2026 class action (two other neighbours v. DataOne USA) separate from the 2 Dec federal suit.
+  - Also reported (attributed to an earlier residents' suit): the Cumberland County health department cited DataOne for night-time noise in March. Not verified against a record; do not use yet.
+- **AI-freeze suit (SF Superior Court, 12 Nov):** nothing new found. Names Anthropic → disclosure.
+- **Slowdown antitrust suit (N.D. Cal., Sept):** nothing new.
+- **Watch list (NDAs, Pentagon contracts, whistleblowers, DRAM/GPU):** nothing dated this week surfaced.
+- **Reactions:** none visible to search.
