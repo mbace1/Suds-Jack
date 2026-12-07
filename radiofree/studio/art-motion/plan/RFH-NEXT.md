@@ -1719,3 +1719,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Pitch A, All You Can Hear:** company responses are now on record (DataOne: no comment on the case, says it has added noise mitigation; Microsoft: expects suppliers to meet legal obligations; Nebius: no comment). A response tag is possible: "MICROSOFT: SUPPLIERS MUST MEET THE LAW · NEBIUS, DATAONE: NO COMMENT ON THE CASE". Three homeowners, proposed class. The "survived a motion to dismiss" state case is unverified — leave out.
 - **Pitch B, Gold Medal:** Telia confirmed — "about 315" jobs at Telia Finland, talks ended 1 Dec. Youth figure must still name its measure (OECD Sept 25.2% or Eurostat Oct 24.4%).
 - **On hold / needs work:** Unread, No Standing, Not Yet Listed — nothing new.
+
+## 7 Dec 07:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** NOW since 2 Dec; Grok still has not recorded it in POSTED.md's Posted table (five days). Facts unchanged.
+- **Pitch A, All You Can Hear:** nothing new in court. One possible extra beat: advocates' Clean Air Act notice of intent to sue (Earthjustice; date to confirm) — optional, not needed for the film.
+- **Pitch B, Gold Medal:** figures unchanged; November labour data not yet published, so check again before a caption locks.
+- **Not Yet Listed:** the Government release flagged yesterday is from 5 Dec 2025 — background, not news. Still needs the clearer-messaging rework.
+- **On hold:** Unread, No Standing — nothing new.

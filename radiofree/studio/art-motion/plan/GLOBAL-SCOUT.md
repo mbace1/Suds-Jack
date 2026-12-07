@@ -2214,3 +2214,13 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **Slowdown antitrust suit (N.D. Cal., Sept):** nothing new.
 - **Watch list (NDAs, Pentagon contracts, whistleblowers, DRAM/GPU):** nothing dated this week surfaced.
 - **Reactions:** Vineland suit now carried by the Inquirer, New Jersey Monitor, WHYY, Tom's Hardware, Engadget; no comment counts visible to search.
+
+## Check 7 Dec 07:16 Helsinki (Monday, lean; search summaries, nothing opened)
+- **Vineland suit (pitch A, All You Can Hear):** no filing, answer or hearing found since 2–3 Dec; coverage is still the early-December round. Responses unchanged (Microsoft: suppliers must meet legal obligations; DataOne: no comment on the case, says it has mitigated; Nebius: no comment).
+  - **New thread, date not confirmed:** Earthjustice says Sustain SJ sent DataOne a **notice of intent to sue under the Clean Air Act** over the unpermitted generators (a notice, not a suit). Usable only as "advocates have given notice they intend to sue", attributed, once the date is read off the release. [Earthjustice](https://earthjustice.org/press/2026/community-advocates-plan-to-sue-data-center-company-over-illegal-air-pollution-in-new-jersey)
+  - Still unverified: the "separate state case survived a motion to dismiss in November" line (search summary again, no named outlet read) and a GovTech item describing a class action by two other neighbours against DataOne alone. Leave both out.
+  - Sources: [Inquirer 2 Dec](https://www.inquirer.com/south-jersey/dataone-microsoft-nebius-vineland-data-center-ai-lawsuit-20261202.html), [New Jersey Monitor 3 Dec](https://newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/), [GovTech](https://www.govtech.com/artificial-intelligence/new-jersey-neighbors-sue-over-humming-noise-from-data-center)
+- **AI-freeze suit (SF Superior Court, 12 Nov):** unchanged. No hearing date or judge reported; no company answer. Coverage expects a removal request or a demurrer next (commentary, not a filing). Names Anthropic → disclosure.
+- **Slowdown antitrust suit (N.D. Cal., Sept):** nothing new.
+- **Watch list (NDAs, Pentagon contracts, whistleblowers, DRAM/GPU):** nothing dated December surfaced. Latest dated Pentagon item remains The Intercept, 8 Sep.
+- **Reactions:** none visible to search.
