@@ -43,3 +43,13 @@ Roles: setup, three evidence, punchline. All five lines measure under 800 px and
   frame, the clock, a paper slide and stamp for shots 3-4, the minute turning; drone continues under the sign-off.
 - `score.py`, cue timings checked against the plan (count, fine, stamp, paper, filed, turn).
 - Picture: the sleeper reads as two pillows more than a person; the bedroom's lower third is plain blanket.
+
+## Rewrite for communication (owner, 8 Dec: "Rewrite for communication")
+The captions now tell it as one plain story, each line following from the last (it is night; why; is it allowed; so what; the answer):
+1. It's 3:47 AM / in Vineland, / New Jersey. / Still [awake].
+2. Next door, an / AI data center / runs on [62] / gas generators.
+3. State air permits? / [None], / says the state.
+4. So three neighbors / took Microsoft, / Nebius and / [DataOne] to court.
+5. DataOne says: / the generators / are only / [temporary].
+Shot 2's tag now reads RUNNING DAY AND NIGHT, THE LAWSUIT SAYS (the noise is the allegation; it was missing from the words). Pop words kept (62, none, DataOne, temporary) so the cues still land.
+"Still awake" describes the picture's sleeper, not a reported fact about named people.

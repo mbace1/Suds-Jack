@@ -22,7 +22,7 @@
    "en": "VINELAND, NEW JERSEY · 3:47 AM"
   },
   "tag2": {
-   "en": "GAS GENERATORS, NEXT TO HOMES"
+   "en": "RUNNING DAY AND NIGHT, THE LAWSUIT SAYS"
   },
   "tray": {
    "en": "AIR PERMITS"
@@ -87,7 +87,7 @@
    "until": "s2-0.25",
    "hold": "s2",
    "text": {
-    "en": "Vineland, / New Jersey: / an AI data center / is [next door]."
+    "en": "It's 3:47 AM / in Vineland, / New Jersey. / Still [awake]."
    },
    "source": "The data center in Vineland, NJ is operated by DataOne and used by Microsoft through its deal with Nebius; homes adjoin the site (Philadelphia Inquirer, 2 Dec 2026 (inquirer.com/south-jersey/dataone-microsoft-nebius-vineland-data-center-ai-lawsuit-20261202.html); New Jersey Monitor, 3 Dec 2026 (newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/)). 'Next door' is the homeowners' situation as reported, not a quote."
   },
@@ -98,7 +98,7 @@
    "until": "s3-0.25",
    "hold": "s3",
    "text": {
-    "en": "Its power: / [62] gas / generators."
+    "en": "Next door, an / AI data center / runs on [62] / gas generators."
    },
    "source": "NJ Department of Environmental Protection: 62 gas generators operated at the site without air permits (the DEP penalty of 22 Sep 2026, confirmed by the state and several outlets; logged in plan/RFH-NEXT.md, 6 Dec 07:16 check)."
   },
@@ -109,7 +109,7 @@
    "until": "s4-0.25",
    "hold": "s4",
    "text": {
-    "en": "Air permits, / says the state: / [none]."
+    "en": "State air permits? / [None], / says the state."
    },
    "source": "NJ DEP fined DataOne $1.07M on 22 Sep 2026 for 62 generators run without permits; DataOne disputes the ruling (same record; the dispute is carried in the on-screen tag)."
   },
@@ -120,7 +120,7 @@
    "until": "s5-0.25",
    "hold": "s5",
    "text": {
-    "en": "Three neighbors / are suing / Microsoft, Nebius / and [DataOne]."
+    "en": "So three neighbors / took Microsoft, / Nebius and / [DataOne] to court."
    },
    "source": "Proposed class action filed 2 Dec 2026 in U.S. District Court, District of New Jersey, by three Vineland homeowners against Microsoft, Nebius and DataOne: public nuisance, noise and air pollution (Philadelphia Inquirer, 2 Dec 2026 (inquirer.com/south-jersey/dataone-microsoft-nebius-vineland-data-center-ai-lawsuit-20261202.html); New Jersey Monitor, 3 Dec 2026 (newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/)). Allegations only; the plaintiffs are private people and are not named."
   },
@@ -130,12 +130,12 @@
    "at": "s5+0.5",
    "until": "end-0.3",
    "text": {
-    "en": "DataOne says / the generators are / [temporary]."
+    "en": "DataOne says: / the generators / are only / [temporary]."
    },
    "source": "DataOne has said the generators are temporary, pending fuel cells, and asked the state in November to run 58 of them full-time until then; it says it has added noise mitigation and does not comment on the case. Microsoft: it expects suppliers and partners to meet all applicable legal and regulatory obligations. Nebius: no comment (Philadelphia Inquirer, 2 Dec 2026 (inquirer.com/south-jersey/dataone-microsoft-nebius-vineland-data-center-ai-lawsuit-20261202.html); New Jersey Monitor, 3 Dec 2026 (newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/); WHYY). Paraphrase, no quotation marks."
   }
  ],
  "post": {
-  "en": "An AI data center moved in next door in Vineland, New Jersey. It runs on 62 gas generators. The state says they have no air permits and fined the operator $1.07 million; the operator disputes that. Three neighbors are now suing Microsoft, Nebius and DataOne. DataOne says the generators are temporary."
+  "en": "It's 3:47 AM in Vineland, New Jersey, and the neighbors are still awake. The AI data center next door runs on 62 gas generators. The state says none of them has an air permit and fined the operator $1.07 million; the operator disputes that. So three neighbors took Microsoft, Nebius and DataOne to court. DataOne's answer: the generators are only temporary."
  }
 }
