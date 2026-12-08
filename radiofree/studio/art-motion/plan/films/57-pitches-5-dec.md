@@ -42,3 +42,11 @@ complaint"). Which case, which court, the sums: not yet found. Do not build unti
 ## Order
 A first: it is three days old, needs no background, and its device is the sound, which is what the owner asked RFH
 to do differently. B second. C only if the facts hold up.
+
+## B · Gold Medal — look-into, 8 Dec (search summaries only, no page opened)
+- **The forecast is NOT the finance ministry's.** It is the Ministry of Economic Affairs and Employment's (TEM) labour-market forecast of 17 Nov 2026 (Yle 74-20257261, Verkkouutiset, Y-lehti): unemployment 10.3% average in 2026, 9.6% in 2027, 9.4% in 2028; 27,000 more employed in 2027; young unemployed jobseekers about 42,000 (2026), 41,000 (2027), 38,000 (2028). Caption 5 must change.
+- **Sharper punchline from the same record:** "The forecast for 2028: / [9.4] percent." — gold today, and still on the podium in two years.
+- **Eurostat, October 2026 (published 2 Dec):** Finland highest in the EU overall — 10.5% in most reports, 10.6% in Destatis and Yle; then Spain 10.3%, Sweden 8.6%; EU 6.2%, euro area 6.6%. Youth: Finland highest — 26.0% (Destatis) or 24.4% (Xinhua); EU youth 15.9%. **Two figures each: read the Eurostat release before any number goes on screen.**
+- OECD "25.2% in September" (Yle) is still the only source for the OECD gold; with Eurostat's youth figure also gold, the film could use the EU for both events and drop the OECD to avoid mixing measures.
+- Telia: about 315 jobs, talks ended 1 Dec (confirmed earlier). Long-term unemployed 142,000 at end of October (STT, 24 Nov) unread.
+- **Revised captions (draft):** 1 "Unemployment, / European Union: / gold goes to [Finland]." 2 "Youth unemployment: / gold again. / [Finland]." 3 "Last week, Telia: / [315] more jobs gone." 4 "The ministry's forecast / for [2028]:" 5 "[9.4] percent. / Still on the podium."
