@@ -1,0 +1,60 @@
+{
+ "kind": "engine",
+ "engine": "ayh",
+ "bpm": 90,
+ "fps": 30,
+ "libs": [
+  "scenes/rfa_kit.js",
+  "scenes/toko_master.js",
+  "scenes/rfm_kit.js",
+  "scenes/rfp_kit.js",
+  "scenes/rfp_clean.js",
+  "scenes/ayh_kit.js"
+ ],
+ "scenes": [
+  "ayh_room",
+  "ayh_yard",
+  "ayh_desk",
+  "ayh_suit",
+  "ayh_clock"
+ ],
+ "shots": [
+  {
+   "id": "ayh_room",
+   "beats": 10,
+   "cues": {}
+  },
+  {
+   "id": "ayh_yard",
+   "beats": 10,
+   "cues": {
+    "count": "word:62"
+   }
+  },
+  {
+   "id": "ayh_desk",
+   "beats": 10,
+   "cues": {
+    "fine": 0.9,
+    "stamp": "word:none"
+   }
+  },
+  {
+   "id": "ayh_suit",
+   "beats": 10,
+   "cues": {
+    "paper": 0.7,
+    "filed": "word:dataone"
+   }
+  },
+  {
+   "id": "ayh_clock",
+   "beats": 12,
+   "cues": {
+    "turn": "word:temporary"
+   }
+  }
+ ],
+ "quiet": [],
+ "keep": []
+}
