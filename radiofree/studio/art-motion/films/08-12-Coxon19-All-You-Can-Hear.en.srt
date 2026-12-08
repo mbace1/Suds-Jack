@@ -1,0 +1,23 @@
+1
+00:00:00,500 --> 00:00:06,417
+It's 3:47 AM in Vineland, New Jersey.
+Still awake.
+
+2
+00:00:07,167 --> 00:00:13,083
+Next door, an AI data center runs on 62
+gas generators.
+
+3
+00:00:13,833 --> 00:00:19,750
+State air permits? None, says the state.
+
+4
+00:00:20,500 --> 00:00:26,417
+So three neighbors took Microsoft, Nebius
+and DataOne to court.
+
+5
+00:00:27,167 --> 00:00:34,367
+DataOne says: the generators are only
+temporary.
