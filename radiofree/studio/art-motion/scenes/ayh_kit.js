@@ -104,7 +104,11 @@ window.AYH = (() => {
     g.fillStyle = C.pillowD; g.beginPath(); g.roundRect(-150, 20, 330, 110, 44); g.fill();                                   // the pillow underneath
     g.fillStyle = C.head; g.beginPath(); g.ellipse(-10, 10, 96, 40, 0, Math.PI, TAU); g.fill();                              // a sliver of hair, nothing else
     g.fillStyle = C.pillow; g.beginPath(); g.moveTo(-180, -10); g.quadraticCurveTo(-10, -120, 180, -30); g.quadraticCurveTo(200, 20, 160, 30); g.quadraticCurveTo(0, -30, -170, 34); g.closePath(); g.fill();   // the one pressed on top
-    g.fillStyle = C.bed1; g.beginPath(); g.moveTo(-190, 60); g.quadraticCurveTo(-150, -70, -40, -96); g.lineTo(-10, -66); g.quadraticCurveTo(-110, -30, -130, 80); g.closePath(); g.fill();                    // the sleeve of the arm holding it down
+    g.fillStyle = '#8f9bd6'; g.beginPath(); g.moveTo(-208, 110); g.quadraticCurveTo(-200, -60, -60, -112); g.lineTo(-22, -52); g.quadraticCurveTo(-120, -16, -118, 120); g.closePath(); g.fill();                // the pyjama sleeve: an elbow up, an arm pulling the pillow down
+    g.strokeStyle = 'rgba(0,0,0,.2)'; g.lineWidth = 5; g.beginPath(); g.moveTo(-170, 60); g.quadraticCurveTo(-150, -30, -70, -70); g.stroke();
+    g.fillStyle = '#6f7cc0'; g.beginPath(); g.moveTo(-72, -118); g.lineTo(-20, -52); g.lineTo(-36, -44); g.lineTo(-90, -106); g.closePath(); g.fill();                                                            // the cuff
+    g.fillStyle = '#c79a7c'; g.beginPath(); g.ellipse(4, -74, 50, 30, 0.5, 0, TAU); g.fill();                                                                                                                    // the hand, gripping the pillow's edge
+    g.strokeStyle = 'rgba(90,50,30,.55)'; g.lineWidth = 5; g.lineCap = 'round'; for (const k of [0, 1, 2]) { g.beginPath(); g.moveTo(-8 + k * 20, -66 + k * 9); g.lineTo(10 + k * 20, -44 + k * 9); g.stroke(); }  // knuckles dug in
   }, 12);
   /** the nightstand top (a sheet, for the close shot) and the small table (a sprite, for the wide one) */
   const stand = () => sprite('ayh_stand', 330, 520, 165, 20, (g) => { g.fillStyle = C.wood2; g.fillRect(-150, 0, 300, 26); g.fillStyle = C.wood1; g.fillRect(-136, 26, 272, 420); g.fillStyle = C.wood0; g.fillRect(-116, 56, 232, 110); g.fillRect(-116, 190, 232, 110);
