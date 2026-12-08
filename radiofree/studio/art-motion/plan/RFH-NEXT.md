@@ -1733,3 +1733,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Pitch B, Gold Medal:** figures unchanged; November labour data expected late December.
 - **Not Yet Listed:** possible fresh hook inside Helsinki — a councillor's 2 Dec question on how open the city's data-centre projects are (answer not yet read). Still needs the clearer-messaging rework.
 - **On hold:** Unread, No Standing — nothing new.
+
+## 8 Dec 07:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** NOW since 2 Dec (six days); Grok still has not recorded it in POSTED.md's Posted table. Facts unchanged.
+- **Pitch A, All You Can Hear:** nothing new in court. Clean Air Act notice clock still runs to about 20 Dec. Two reported figures (10,000+ possible class members; ~140 tons of nitrogen oxides) are unverified: keep off screen until read in a document.
+- **Pitch B, Gold Medal:** figures unchanged; November labour data expected late December.
+- **Not Yet Listed:** the Helsinki council question (2 Dec) is confirmed and the city's release located, but the answer is still unread. Still needs the clearer-messaging rework.
+- **On hold:** Unread, No Standing — nothing new.

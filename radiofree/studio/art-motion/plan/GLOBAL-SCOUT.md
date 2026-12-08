@@ -2234,3 +2234,12 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **Slowdown antitrust suit (N.D. Cal., Sept):** nothing new.
 - **Watch list (NDAs, Pentagon contracts, whistleblowers, DRAM/GPU):** nothing dated this week surfaced.
 - **Reactions:** none visible to search.
+
+## Check 8 Dec 07:16 Helsinki (Tuesday, lean; search summaries, nothing opened)
+- **Vineland suit (pitch A, All You Can Hear):** no new filing, answer, hearing or ruling found; coverage is still the 2–3 Dec round (Inquirer, New Jersey Monitor, plus tech-site rewrites). Responses unchanged (Microsoft: suppliers must meet legal obligations; DataOne and Nebius: no comment on the pending case). Search repeats two figures as reported, not verified against a record: plaintiffs' lawyers say more than 10,000 people within about three miles could join the class; advocates cited in coverage put the generators' nitrogen-oxide emissions at about 140 tons. Use neither without the document. Generator count differs between outlets (60+ vs 62); 62 is the regulator's number.
+  - Clean Air Act notice (21 Oct): nothing new; the 60-day wait still ends about 20 Dec.
+  - Sources: [Inquirer 2 Dec](https://www.inquirer.com/south-jersey/dataone-microsoft-nebius-vineland-data-center-ai-lawsuit-20261202.html), [New Jersey Monitor 3 Dec](https://newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/)
+- **AI-freeze suit (SF Superior Court, 12 Nov):** nothing new found. Names Anthropic → disclosure.
+- **Slowdown antitrust suit (N.D. Cal., Sept):** nothing new.
+- **Watch list (NDAs, Pentagon contracts, whistleblowers, DRAM/GPU):** a general search for 7 Dec returned only older copyright rulings (background, already known). Nothing dated this week surfaced.
+- **Reactions:** none visible to search.
