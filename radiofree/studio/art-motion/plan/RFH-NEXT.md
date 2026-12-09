@@ -1747,3 +1747,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Pitch B, Gold Medal:** figures unchanged; November labour data expected late December. Possible extra figure, unread: 142,000 long-term unemployed at end of October (STT, 24 Nov) — read before use.
 - **Not Yet Listed:** the Helsinki council answer is still unread; hel.fi and sttinfo.fi are blocked from this machine. Still needs the clearer-messaging rework.
 - **On hold:** Unread, No Standing — nothing new.
+
+## 9 Dec 07:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** NOW since 2 Dec (seven days); Grok still has not recorded it in POSTED.md's Posted table. Facts unchanged.
+- **All You Can Hear (Coxon 19, BUILT, awaiting the owner):** no new filing or ruling; the on-screen facts hold. ONE flag before posting: outlets differ on the companies' responses (some say Microsoft and Nebius did not comment) — read the Inquirer piece that carries Microsoft's statement, or soften shot 5's tag. "Temporary" is supported by DataOne's stated plan to replace the generators with fuel cells; it has also asked to keep running 58 of them meanwhile. Second-suit window opens about 20 Dec.
+- **Pitch B, Gold Medal:** no change since the 8 Dec look-into (forecast is TEM's; Eurostat figures to read).
+- **Not Yet Listed:** the Herttoniemi/Onzero story now has four Yle pieces (mayors had not heard; locals did not know; a sign appeared after the reporting) — strong enough to carry the "nobody is told" rework proposed 8 Dec. The register's non-public claim is still unread in the bill.
+- **On hold:** Unread, No Standing — nothing new.
