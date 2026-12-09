@@ -1754,3 +1754,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Pitch B, Gold Medal:** no change since the 8 Dec look-into (forecast is TEM's; Eurostat figures to read).
 - **Not Yet Listed:** the Herttoniemi/Onzero story now has four Yle pieces (mayors had not heard; locals did not know; a sign appeared after the reporting) — strong enough to carry the "nobody is told" rework proposed 8 Dec. The register's non-public claim is still unread in the bill.
 - **On hold:** Unread, No Standing — nothing new.
+
+## 9 Dec 17:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** NOW since 2 Dec (seven days); Grok still has not recorded it in POSTED.md's Posted table. Facts unchanged.
+- **All You Can Hear (Coxon 19, BUILT, awaiting the owner):** no new filing or ruling. This morning's flag is cleared in summaries: Microsoft did give a statement (suppliers and partners must follow applicable laws), Nebius and DataOne declined to comment on pending litigation — shot 5's tag stands. Before posting, still read: the NJ DEP penalty document, and DataOne's own wording behind "temporary". Second-suit window opens about 20 Dec.
+- **Pitch B, Gold Medal:** nothing new.
+- **Not Yet Listed:** the bill text's summary gives 1 Apr 2027, so the film's date holds; the "not public" claim is still unread. The Herttoniemi rework has more detail (Mekaanikonkatu plot, permit under review, residents' association heard from Yle, city expects no significant noise); the 2 Dec council answer is still unread.
+- **On hold:** Unread, No Standing — nothing new.
