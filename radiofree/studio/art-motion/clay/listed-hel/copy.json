@@ -1,9 +1,9 @@
 {
  "film": "not-yet-listed-helsinki",
- "cut": "Helsinki cut, 3D stills (10 Dec, en only). Owner, 10 Dec: 'Yes, rework and make stills. Needs to look impressive.' Device: a table model of Helsinki at night under a desk lamp; five map pins with street addresses; one block lit from inside; the neighbours' noticeboard.",
+ "cut": "Helsinki cut, 3D stills (10 Dec, en only). Owner, 10 Dec: 'Yes, rework and make stills. Needs to look impressive.' Device: a table model of Helsinki at night under a desk lamp; five map pins with street addresses; one block lit from inside; the neighbours' noticeboard. v2 (10-11 Dec, owner): 'five private projects pending' and national numbers — a new first shot, a paper map of Finland with 145 illustrative pins; the houses shot is now the head of the noticeboard shot.",
  "series": "rfh",
  "captionSize": "big",
- "argument": "At least five new data centers are planned in Helsinki; one costs about four billion euros; the mayors and the neighbors say they had not heard of it; the neighbors were told about a yard shop.",
+ "argument": "Finland counts 145 data-center projects; Helsinki has five private ones pending; one costs about four billion euros; the mayors say they had not heard of it; its neighbors were told about a yard shop.",
  "langs": [
   "en"
  ],
@@ -13,48 +13,48 @@
  "syntax": "'/' breaks a line, [word] is the pop word",
  "captions": [
   {
-   "id": "five",
+   "id": "count",
    "role": "setup",
    "at": "s1+0.6",
    "until": "s2-0.25",
    "hold": "s2",
    "text": {
-    "en": "At least [five] new / data centers / are planned / in Helsinki."
+    "en": "Finland counts / [145] data-center / projects."
    },
-   "source": "Helsingin Uutiset, 'Helsingissä vireillä ainakin viisi uutta datakeskusta – nämä ovat paikat' (helsinginuutiset.fi/paikalliset/10030411): at least five private data-centre projects pending with the city, with addresses. Search summary only; the page has not been read: UNCHECKED."
+   "source": "Confederation of Finnish Industries (EK): 145 data-centre projects counted in Finland, 60 of them launched in 2026 (as reported; search summary only: UNCHECKED). Fingrid's Jussi Jyrinsalo told Yle that about a tenth of grid-connection enquiries get built (tag wording follows that: enquiries, not projects). Pin positions on the map are illustrative."
   },
   {
-   "id": "cost",
+   "id": "five",
    "role": "evidence",
-   "at": "s2+0.5",
+   "at": "s2+0.6",
    "until": "s3-0.25",
    "hold": "s3",
    "text": {
-    "en": "One of them / costs about / [four billion] euros."
+    "en": "Helsinki has [five] / private projects / pending."
    },
-   "source": "Yle 74-20259369 and Helsingin Uutiset 9991806: a roughly EUR 4bn, 120 MW data centre planned in Herttoniemi (Mekaanikonkatu), building permit pending. Search summaries only: UNCHECKED."
+   "source": "City of Helsinki release 'Helsingissä vireillä useita datakeskushankkeita' and Helsingin Uutiset, 10 Dec 2026 ('Helsingissä vireillä ainakin viisi uutta datakeskusta'; helsinginuutiset.fi/paikalliset/10030411): five private projects pending (vireillä) with the city, at the five addresses on the pins. Search summary only: UNCHECKED."
   },
   {
-   "id": "mayors",
+   "id": "cost",
    "role": "evidence",
    "at": "s3+0.5",
    "until": "s4-0.25",
    "hold": "s4",
    "text": {
-    "en": "The mayors say / they had / [not heard] of it."
+    "en": "One costs about / [four billion] euros."
    },
-   "source": "Yle 74-20259369, headline: the project 'löi Helsingin päättäjät ällikällä: pormestarit eivät olleet kuulleetkaan'. Search summary only; exact wording to be read: UNCHECKED. Note: the project's waste-heat deal with Helen was reported about 1 Sep 2026, so the film says only what they say."
+   "source": "Yle 74-20259369 and Helsingin Uutiset 9991806: a roughly EUR 4bn, 120 MW data centre planned in Herttoniemi (Mekaanikonkatu), building permit pending. Search summaries only: UNCHECKED. v2 tag: 120 MW announced, the building-permit application covers at most 40 MW (Yle 74-20261729). UNCHECKED."
   },
   {
-   "id": "neighbors",
+   "id": "mayors",
    "role": "evidence",
    "at": "s4+0.5",
    "until": "s5-0.25",
    "hold": "s5",
    "text": {
-    "en": "Neither had / the [neighbors]."
+    "en": "The mayors say / they had / [not heard] of it."
    },
-   "source": "Yle 74-20259039: the Herttoniemi residents' association (Herttoniemi-seura) had not been told about the data centre ('Olin aika yllättynyt'). Search summary only: UNCHECKED."
+   "source": "Yle 74-20259369, headline: the project 'löi Helsingin päättäjät ällikällä: pormestarit eivät olleet kuulleetkaan'. Search summary only; exact wording to be read: UNCHECKED. Note: the project's waste-heat deal with Helen was reported about 1 Sep 2026, so the film says only what they say."
   },
   {
    "id": "shop",
@@ -126,19 +126,19 @@
    "en": "NEIGHBORHOOD NOTICES"
   },
   "tag1": {
-   "en": "SOURCE: HELSINGIN UUTISET · YLE"
+   "en": "COUNT: CONFEDERATION OF FINNISH INDUSTRIES (EK)"
   },
   "tag2": {
-   "en": "HERTTONIEMI · BUILDING PERMIT PENDING"
+   "en": "SOURCE: CITY OF HELSINKI · HELSINGIN UUTISET, 10 DEC"
   },
   "tag3": {
-   "en": "ANNOUNCED WITH A HEAT DEAL IN SEPTEMBER · SAY THEY HAD NOT HEARD"
+   "en": "HERTTONIEMI · 120 MW ANNOUNCED, PERMIT SOUGHT FOR 40"
   },
   "tag4": {
-   "en": "THE RESIDENTS' ASSOCIATION, AS REPORTED BY YLE"
+   "en": "ANNOUNCED WITH A HEAT DEAL IN SEPTEMBER · SAY THEY HAD NOT HEARD"
   },
   "tag5": {
-   "en": "AS REPORTED BY YLE"
+   "en": "THE RESIDENTS' ASSOCIATION, AS REPORTED BY YLE"
   },
   "gulf": {
    "en": "GULF OF FINLAND"
@@ -160,10 +160,49 @@
   },
   "cup": {
    "en": "UNTOUCHED"
+  },
+  "tag1b": {
+   "en": "GRID OPERATOR: ABOUT A TENTH OF ENQUIRIES GET BUILT"
+  },
+  "fTitle": {
+   "en": "FINLAND"
+  },
+  "fSub1": {
+   "en": "DATA-CENTER"
+  },
+  "fSub2": {
+   "en": "PROJECTS"
+  },
+  "fPlaque1": {
+   "en": "MODEL NOT TO SCALE"
+  },
+  "fPlaque2": {
+   "en": "PINS ILLUSTRATIVE"
+  },
+  "fGulfB1": {
+   "en": "GULF OF"
+  },
+  "fGulfB2": {
+   "en": "BOTHNIA"
+  },
+  "fGulfF": {
+   "en": "GULF OF FINLAND"
+  },
+  "fArctic": {
+   "en": "ARCTIC CIRCLE"
+  },
+  "fSwe": {
+   "en": "SWEDEN"
+  },
+  "fNor": {
+   "en": "NORWAY"
+  },
+  "fRus": {
+   "en": "RUSSIA"
   }
  },
- "props": "The coastline is hand-drawn and stylised; pin positions are approximate and the blocks are not to scale. No logos, no people. The in-tray, the price tag and the noticeboard are invented props; only the card YARD SHOP carries a reported fact. The developer is not named on screen.",
+ "props": "The coastline is hand-drawn and stylised; pin positions are approximate and the blocks are not to scale. No logos, no people. The in-tray, the price tag and the noticeboard are invented props; only the card YARD SHOP carries a reported fact. The developer is not named on screen. The Finland outline is hand-drawn; the 145 pins are illustrative, not real sites (the card on the table says so); about one in ten is brass.",
  "post": {
-  "en": "At least five new data centers are planned in Helsinki. One of them costs about four billion euros. The mayors say they had not heard of it. Neither had the neighbors, who were told about a yard shop."
+  "en": "Finland counts 145 data-center projects; the grid operator says about a tenth of the enquiries it gets are built. Helsinki has five private projects pending. One costs about four billion euros: 120 megawatts announced, a permit sought for 40. The mayors say they had not heard of it. The neighbors were told about a yard shop."
  }
 }

@@ -3,6 +3,12 @@
 // Device: ONE OBJECT, explored by a camera — a table model of Helsinki at night under a desk lamp. The coast is cut
 // from layered card, the sea is dark glass, the districts are small card blocks. Five pins go in, each with its street
 // address. One block is lit from inside. Then the mayors' in-tray, the neighbours' houses, the neighbours' noticeboard.
+// v2 (owner, 10-11 Dec: "five private projects pending" + national numbers). A NEW first shot widens the film: a tall paper
+// map of FINLAND on the same table, 145 small pins raining in (about one in ten brass, the rest dull), a counter card,
+// then a dive to a red-ringed Helsinki for the cut. The old houses shot is now a 1.5 s head on the noticeboard shot.
+//   s1  FINLAND: 145 pins, the counter, the dive   s2 the Helsinki model and its five pins   s3 the price tag
+//   s4  the mayors' in-tray   s5 the houses for a beat, then the noticeboard
+// (v1 list, for the record:)
 //   s1  the model, a slow push-in while the five pins land
 //   s2  macro: the Herttoniemi pin, its price tag, the hall lit from inside
 //   s3  the mayors' in-tray on the table edge, empty; the hall glows out of focus behind it
@@ -16,7 +22,7 @@ import * as CAP from '../../pipeline/text/captions.js';
 
 const LANG = Q.get('lang') || 'en', TYPE = '"Courier 10 Pitch", "Courier New", monospace';
 const COPY = await CAP.loadCopy('copy.json');
-const BEATS = [['s1', 0], ['s2', 5.4], ['s3', 10.2], ['s4', 14.8], ['s5', 18.8], ['end', 24.2]];
+const BEATS = [['s1', 0], ['s2', 5.8], ['s3', 10.8], ['s4', 15.2], ['s5', 19.6], ['end', 25.6]];
 const P = CAP.plan(COPY, LANG, BEATS, { snap: 0.25 }), T = P.T, DUR = T.end, UI = P.ui;
 
 // ------------------------------------------------------------------ the geography (lon, lat), hand-drawn
@@ -69,8 +75,9 @@ const NAMES = [['KAMPPI', 24.928, 60.1685, 20], ['TÖÖLÖ', 24.918, 60.182, 20]
 const nearLine = (x, z, lines, r) => lines.some((ln) => { for (let i = 0; i < ln.length - 1; i++) { const [ax, az] = toMap(...ln[i]), [bx, bz] = toMap(...ln[i + 1]), dx = bx - ax, dz = bz - az, k = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)); if (Math.hypot(x - ax - dx * k, z - az - dz * k) < r) return true; } return false; });
 // the five: [key, lon, lat, flag side, needle height]
 const PINS = [['p4', 24.918, 60.165, -1, 0.34], ['p3', 24.957, 60.172, 1, 0.46], ['p1', 25.047, 60.2045, -1, 0.62], ['p5', 25.082, 60.211, 1, 0.34], ['p2', 25.066, 60.2265, 1, 0.5]];
-const HALL = toMap(25.047, 60.2045), LAND = PINS.map((p, i) => T.s1 + 0.7 + i * 0.62);
-const EV = { pin1: LAND[0], pin2: LAND[1], pin3: LAND[2], pin4: LAND[3], pin5: LAND[4], tag: T.s2 + 0.5, hall: T.s2 + 1.2, tray: T.s3 + 0.3, windows: T.s4 + 0.4, card: T.s5 + 0.5 };
+const HALL = toMap(25.047, 60.2045), LAND = PINS.map((p, i) => T.s2 + 0.7 + i * 0.62);
+const TB = T.s5 + 1.5;                                                                     // inside shot 5: the cut from the houses to the noticeboard
+const EV = { rain: T.s1 + 0.5, count: T.s1 + 2.9, ring: T.s1 + 4.0, pin1: LAND[0], pin2: LAND[1], pin3: LAND[2], pin4: LAND[3], pin5: LAND[4], tag: T.s3 + 0.5, hall: T.s3 + 1.2, tray: T.s4 + 0.3, windows: T.s5 + 0.3, card: TB + 0.5 };
 
 // ------------------------------------------------------------------ the room: a wooden table, one desk lamp, the night behind
 const S = new THREE.Scene(); S.background = C3('#050608');
@@ -235,38 +242,130 @@ const NB = new THREE.Group(); NB.position.set(HALL[0] - 0.13, 0, MD / 2 + 0.5); 
   NB.userData.card = note(0, 0.185, 0.25, 0.165, 0.025, '#fbf6e6', (g, w, h) => { g.strokeStyle = '#17140f'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = '#17140f'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `bold ${Math.round(h * 0.11)}px ${TYPE}`; g.fillText(UI.cardSub, w / 2, h * 0.24); g.font = `${Math.round(h * 0.4)}px "Anton-400"`; let s = h * 0.4; while (g.measureText(UI.card).width > w * 0.84) { s -= 4; g.font = `${Math.round(s)}px "Anton-400"`; } g.fillText(UI.card, w / 2, h * 0.6);
     g.fillStyle = 'rgba(40,36,30,.45)'; g.fillRect(w * 0.2, h * 0.84, w * 0.6, 5); }); }
+// ------------------------------------------------------------------ shot 1: FINLAND, a paper map on the same table
+// The outline is HAND-DRAWN from memory of the map (about a hundred points); the 145 pins are ILLUSTRATIVE — scattered
+// toward the towns and the coasts, never claimed as real sites (the card says so). About one in ten is brass.
+const FIN = new THREE.Group(); FIN.position.set(0.3, 0, 0); S.add(FIN);
+const FB = { w: 19.6, e: 32.2, s: 59.3, n: 70.5 }, FKX = Math.cos(65 * Math.PI / 180), FSC = 0.29, FLON0 = (FB.w + FB.e) / 2, FLAT0 = (FB.s + FB.n) / 2;
+const FW = (FB.e - FB.w) * FKX * FSC, FD = (FB.n - FB.s) * FSC, FTOP = 0.03;
+const toFin = (lon, lat) => [(lon - FLON0) * FKX * FSC, -(lat - FLAT0) * FSC];
+const fpx = (lon, lat, w, h) => { const [x, z] = toFin(lon, lat); return [(x / FW + 0.5) * w, (z / FD + 0.5) * h]; };
+const FINP = spline([[22.95, 59.83], [23.4, 59.95], [24.0, 60.02], [24.6, 60.1], [24.95, 60.16], [25.6, 60.28], [26.3, 60.4], [26.95, 60.47], [27.5, 60.5], [27.8, 60.55],
+  [28.5, 61.0], [29.3, 61.3], [30.0, 61.85], [30.6, 62.2], [31.3, 62.6], [31.58, 62.9], [31.2, 63.2], [30.5, 63.45], [29.98, 63.75], [30.5, 64.1], [30.55, 64.35], [30.0, 64.6], [29.75, 64.8], [29.65, 65.1],
+  [29.9, 65.6], [30.1, 65.7], [29.9, 66.1], [29.6, 66.5], [29.1, 66.9], [29.6, 67.3], [30.0, 67.68], [29.4, 68.05], [28.65, 68.2], [28.45, 68.55], [28.8, 68.87], [28.45, 68.92], [28.95, 69.05], [28.83, 69.25],
+  [29.3, 69.5], [28.4, 69.82], [28.0, 70.08], [27.3, 69.95], [26.45, 69.93], [25.95, 69.7], [25.75, 69.3], [25.72, 68.95], [25.2, 68.63], [24.9, 68.56], [24.1, 68.78], [23.7, 68.83], [23.2, 68.63], [22.4, 68.72],
+  [21.9, 69.05], [21.6, 69.27], [21.27, 69.31], [21.0, 69.2], [20.55, 69.06], [20.9, 68.93], [21.4, 68.76], [22.0, 68.48], [22.48, 68.44], [22.9, 68.33], [23.2, 68.15], [23.65, 67.95], [23.5, 67.5], [23.8, 67.33],
+  [23.6, 67.2], [23.95, 66.8], [23.9, 66.55], [23.65, 66.32], [23.95, 66.1], [24.15, 65.83], [24.6, 65.7], [25.1, 65.5], [25.35, 65.1], [25.25, 64.9], [24.6, 64.75], [24.3, 64.5], [23.9, 64.26], [23.4, 64.0],
+  [23.1, 63.84], [22.6, 63.6], [22.3, 63.35], [21.5, 63.2], [21.25, 63.0], [21.4, 62.7], [21.15, 62.4], [21.35, 62.0], [21.5, 61.55], [21.45, 61.15], [21.3, 60.85], [21.4, 60.6], [21.9, 60.45], [22.3, 60.3],
+  [22.5, 60.15], [23.0, 60.05]], true, 3);
+const ALAND = spline([[19.75, 60.12], [20.2, 60.05], [20.42, 60.25], [20.05, 60.4], [19.7, 60.3]], true, 4);
+const FCITY = [['HELSINKI', 24.95, 60.17, 1], ['TURKU', 22.27, 60.45, 0], ['TAMPERE', 23.76, 61.5, 0], ['LAHTI', 25.66, 60.98, 0], ['HAMINA', 27.2, 60.57, 0], ['LAPPEENRANTA', 28.19, 61.06, 0], ['PORI', 21.8, 61.48, 0],
+  ['JYVÄSKYLÄ', 25.74, 62.24, 0], ['KUOPIO', 27.68, 62.89, 0], ['JOENSUU', 29.76, 62.6, 0], ['VAASA', 21.62, 63.1, 0], ['KOKKOLA', 23.13, 63.84, 0], ['KAJAANI', 27.73, 64.22, 0], ['OULU', 25.47, 65.01, 0],
+  ['KEMI', 24.56, 65.74, 0], ['ROVANIEMI', 25.73, 66.5, 0], ['SODANKYLÄ', 26.6, 67.42, 0], ['INARI', 27.03, 68.9, 0]];
+const HELF = toFin(24.95, 60.17);
+{ // the board: neighbours as dark card, the seas as a chart
+  const base = canvasTex(1100, 2240, (g, w, h) => { g.fillStyle = '#57503f'; g.fillRect(0, 0, w, h); const im = g.getImageData(0, 0, w, h); for (let i = 0; i < w * h; i++) { const n = (hash2(i % w, (i / w) | 0) - 0.5) * 14; im.data[i * 4] += n; im.data[i * 4 + 1] += n; im.data[i * 4 + 2] += n; } g.putImageData(im, 0, 0);
+    const poly = (pts, col) => { g.fillStyle = col; g.beginPath(); spline(pts, true, 4).forEach(([a, b], i) => { const [x, y] = fpx(a, b, w, h); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.fill(); };
+    const SEA1 = [[19.3, 59.0], [19.3, 63.4], [20.3, 63.75], [21.0, 64.6], [22.1, 65.5], [23.4, 65.8], [24.4, 65.95], [24.6, 64.0], [23.2, 62.0], [23.6, 60.9], [26.0, 60.9], [27.9, 60.6], [28.6, 60.55], [29.2, 60.2], [30.0, 60.05],
+      [30.25, 59.93], [29.6, 59.88], [29.0, 59.92], [28.05, 59.5], [26.5, 59.6], [24.75, 59.47], [24.05, 59.38], [23.4, 59.0]];
+    poly(SEA1, '#0f3346'); poly([[30.9, 59.95], [31.6, 60.1], [32.5, 60.5], [32.5, 61.6], [31.4, 61.7], [30.6, 61.4], [30.1, 60.9], [30.5, 60.3]], '#12303f'); poly([[28.6, 70.8], [32.6, 70.8], [32.6, 69.45], [31.2, 69.7], [30.0, 69.75], [29.2, 70.0]], '#12303f');
+    g.save(); g.beginPath(); spline(SEA1, true, 4).forEach(([a, b], i) => { const [x, y] = fpx(a, b, w, h); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.clip();     // shallows round the Finnish shore, inside the sea only
+    for (const [lw, a] of [[40, 0.08], [22, 0.1], [9, 0.14]]) { g.strokeStyle = `rgba(150,205,225,${a})`; g.lineWidth = lw; g.lineJoin = 'round'; for (const P of [FINP, ALAND]) { g.beginPath(); P.forEach(([a2, b], i) => { const [x, y] = fpx(a2, b, w, h); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); g.stroke(); } }
+    g.strokeStyle = 'rgba(150,200,220,.12)'; g.lineWidth = 1; for (let x = 0; x < w; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } g.restore();
+    const lab = (txt, lon, lat, size, col, gap = 6, it = 'italic ') => { g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `${it}700 ${size}px RobotoCondensed`; const [x, y] = fpx(lon, lat, w, h), ws = [...txt].map((c) => g.measureText(c).width + gap), tot = ws.reduce((a, b) => a + b, 0); let cx = x - tot / 2; [...txt].forEach((c, i) => { g.fillText(c, cx + ws[i] / 2, y); cx += ws[i]; }); };
+    lab(UI.fGulfB1, 20.35, 62.25, 24, 'rgba(190,228,240,.62)', 3); lab(UI.fGulfB2, 20.35, 62.05, 24, 'rgba(190,228,240,.62)', 3); lab(UI.fGulfF, 25.6, 59.78, 26, 'rgba(190,228,240,.62)', 5);
+    lab(UI.fSwe, 21.2, 66.9, 30, 'rgba(210,205,190,.3)', 10, ''); lab(UI.fNor, 23.4, 69.95, 26, 'rgba(210,205,190,.3)', 8, ''); lab(UI.fRus, 31.15, 65.6, 30, 'rgba(210,205,190,.3)', 10, '');
+    { const [cx, cy] = fpx(20.55, 60.95, w, h), r = 46; g.strokeStyle = 'rgba(190,228,240,.6)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();                              // a small compass rose in the Bothnian Sea
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU, l = i % 2 === 0 ? 1.4 : 0.85; g.fillStyle = i % 2 === 0 ? 'rgba(230,244,250,.82)' : 'rgba(190,228,240,.5)'; g.beginPath(); g.moveTo(cx + Math.sin(a) * r * l, cy - Math.cos(a) * r * l); g.lineTo(cx + Math.sin(a + 0.2) * r * 0.22, cy - Math.cos(a + 0.2) * r * 0.22); g.lineTo(cx + Math.sin(a - 0.2) * r * 0.22, cy - Math.cos(a - 0.2) * r * 0.22); g.fill(); }
+      g.fillStyle = 'rgba(230,244,250,.9)'; g.font = '700 26px RobotoCondensed'; g.textAlign = 'center'; g.fillText('N', cx, cy - r * 1.4 - 18); } });
+  mesh(new THREE.BoxGeometry(FW, 0.04, FD), new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: base, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 6 }), { pos: [0, -0.02, 0], parent: FIN });
+  const oak = std('#3a2617', { roughness: 0.5 }), t = 0.06, hh = 0.09; for (const [w, d, x, z] of [[FW + 2 * t, t, 0, -FD / 2 - t / 2], [FW + 2 * t, t, 0, FD / 2 + t / 2], [t, FD, -FW / 2 - t / 2, 0], [t, FD, FW / 2 + t / 2, 0]]) mesh(rbox(w, hh, d, 0.012), oak, { pos: [x, hh / 2 - 0.045, z], parent: FIN });
+  // the land: one sheet of thick card, printed — lakes, the towns, the Arctic Circle
+  const land = canvasTex(1200, 2444, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = 0.9 + fbm(x / 80, y / 80, 3) * 0.14 + (hash2(x, y) - 0.5) * 0.06, i = (y * w + x) * 4, [, la] = [0, FB.n - (y / h) * (FB.n - FB.s)], gr = clamp((la - 60) / 10);
+        im.data[i] = lerp(214, 226, gr) * v; im.data[i + 1] = lerp(212, 214, gr) * v; im.data[i + 2] = lerp(170, 190, gr) * v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0);
+    const blob = (pts, col) => { g.fillStyle = col; g.beginPath(); spline(pts, true, 5).forEach(([a, b], i) => { const [x, y] = fpx(a, b, w, h); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.fill(); };
+    const LAKE = '#86bcd2';
+    for (const L of [[[27.6, 61.1], [28.6, 61.15], [29.3, 61.6], [29.0, 62.1], [28.2, 61.9], [27.8, 61.5]], [[25.3, 61.2], [25.7, 61.3], [25.6, 62.0], [25.9, 62.2], [25.5, 62.25], [25.3, 61.8]], [[23.6, 61.5], [23.9, 61.55], [23.9, 61.9], [23.7, 61.85]],
+      [[26.8, 64.2], [27.6, 64.25], [27.9, 64.45], [27.2, 64.5]], [[27.3, 68.85], [28.3, 68.8], [28.6, 69.1], [27.9, 69.25], [27.4, 69.1]], [[29.4, 63.1], [30.0, 63.2], [30.2, 63.5], [29.6, 63.5]], [[27.5, 62.7], [28.0, 62.75], [28.1, 63.0], [27.6, 63.0]],
+      [[25.8, 62.75], [26.1, 62.8], [26.1, 63.2], [25.85, 63.15]], [[27.2, 66.6], [27.7, 66.65], [27.6, 66.8], [27.2, 66.75]], [[26.4, 61.6], [26.9, 61.65], [27.0, 62.0], [26.5, 61.95]], [[28.9, 62.3], [29.4, 62.35], [29.3, 62.7], [28.9, 62.6]]]) blob(L, LAKE);
+    { const R = rng(77); g.fillStyle = LAKE; for (let i = 0; i < 260; i++) { const lon = 24.2 + R() * 6, lat = 61 + R() * 2.9, [x, y] = fpx(lon, lat, w, h); g.beginPath(); g.ellipse(x, y, 3 + R() * 9, 2 + R() * 5, R() * 3, 0, TAU); g.fill(); } }        // the lake district, in specks
+    g.strokeStyle = 'rgba(60,70,90,.55)'; g.lineWidth = 3; g.setLineDash([16, 12]); g.beginPath(); { const [x0, y0] = fpx(FB.w, 66.56, w, h), [x1] = fpx(FB.e, 66.56, w, h); g.moveTo(x0, y0); g.lineTo(x1, y0); } g.stroke(); g.setLineDash([]);
+    g.fillStyle = 'rgba(60,70,90,.7)'; g.font = 'italic 700 20px RobotoCondensed'; g.textAlign = 'left'; g.textBaseline = 'bottom'; { const [x, y] = fpx(26.4, 66.56, w, h); g.fillText(UI.fArctic, x, y - 4); }
+    g.textBaseline = 'middle'; for (const [n, lon, lat, big] of FCITY) { const [x, y] = fpx(lon, lat, w, h); g.fillStyle = 'rgba(40,32,24,.85)'; g.beginPath(); g.arc(x, y, big ? 9 : 5, 0, TAU); g.fill(); g.font = `700 ${big ? 34 : 19}px RobotoCondensed`; g.textAlign = lon < 23 ? 'left' : 'left'; g.fillText(n, x + (big ? 16 : 9), y - (big ? 22 : 12)); } });
+  land.wrapS = land.wrapT = THREE.RepeatWrapping; land.repeat.set(1 / FW, 1 / FD); land.offset.set(0.5, 0.5); land.anisotropy = 16;
+  const shp = (P) => { const s2 = new THREE.Shape(); P.forEach(([lon, lat], i) => { const [x, z] = toFin(lon, lat); i ? s2.lineTo(x, -z) : s2.moveTo(x, -z); }); return s2; };
+  const geo = new THREE.ExtrudeGeometry([shp(FINP), shp(ALAND)], { depth: FTOP - 0.004, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2, curveSegments: 1 });
+  mesh(geo, [std('#b9b09a', { map: land, roughness: 0.92 }), std('#8d7350', { roughness: 0.95 })], { pos: [0, 0, 0], rot: [-Math.PI / 2, 0, 0], parent: FIN });
+}
+// the 145: a needle and a small head each; one in ten is brass and catches the lamp
+const FPN = 145, FPL = (() => { const R = rng(145), CT = [[24.9, 60.3, 22, 0.28], [27.0, 60.65, 6, 0.2], [23.76, 61.5, 8, 0.25], [22.4, 60.5, 6, 0.2], [25.66, 61.0, 4, 0.2], [25.74, 62.24, 4, 0.25], [27.68, 62.89, 4, 0.25], [25.47, 65.0, 7, 0.25], [21.9, 63.05, 4, 0.2],
+    [27.73, 64.22, 5, 0.25], [23.3, 63.8, 3, 0.2], [25.73, 66.5, 3, 0.25], [24.7, 65.75, 3, 0.15], [29.6, 62.6, 3, 0.25], [28.19, 61.1, 4, 0.2], [21.9, 61.5, 3, 0.2], [27.27, 61.69, 3, 0.2], [22.84, 62.79, 3, 0.25], [26.6, 67.4, 1, 0.3]], tot = CT.reduce((a, c) => a + c[2], 0), L = [];
+  for (let n = 0; n < 60000 && L.length < FPN; n++) { let lon, lat; if (R() < 0.18) { lon = lerp(21, 31, R()); lat = lerp(60, 68.6, R()); } else { let r = R() * tot, c = CT[0]; for (const q of CT) { r -= q[2]; if (r <= 0) { c = q; break; } }
+      const gg = Math.sqrt(-2 * Math.log(R() + 1e-9)), a = R() * TAU; lon = c[0] + gg * Math.cos(a) * c[3] / FKX; lat = c[1] + gg * Math.sin(a) * c[3]; }
+    if (!pip(FINP, lon, lat) || !pip(FINP, lon + 0.12, lat) || !pip(FINP, lon - 0.12, lat) || !pip(FINP, lon, lat - 0.05)) continue; const [x, z] = toFin(lon, lat); if (L.some((q) => Math.hypot(q.x - x, q.z - z) < 0.021)) continue; if (Math.hypot(x - HELF[0], z - HELF[1]) < 0.012) continue;
+    L.push({ x, z, r: R() }); }
+  L.forEach((q, i) => { q.t = EV.rain + (i / L.length) * 2.25; q.brass = i % 10 === 4; q.h = 0.06 + q.r * 0.03; }); return L; })();
+const fNeedle = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0022, 0.0008, 1, 6), std('#b9b2a2', { metalness: 0.8, roughness: 0.35 }), FPL.length);
+const fDull = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0135, 12, 8), std('#5f666e', { roughness: 0.6, metalness: 0.2 }), FPL.filter((q) => !q.brass).length);
+const fBrass = new THREE.InstancedMesh(new THREE.SphereGeometry(0.0175, 14, 10), new THREE.MeshStandardMaterial({ color: '#ffd060', metalness: 1, roughness: 0.14, emissive: '#c07a10', emissiveIntensity: 1.5 }), FPL.filter((q) => q.brass).length);
+FIN.add(fNeedle, fDull, fBrass);
+const fRing = mesh(new THREE.TorusGeometry(0.07, 0.006, 10, 48), new THREE.MeshStandardMaterial({ color: '#e0222e', roughness: 0.4, emissive: '#c0101c', emissiveIntensity: 1.6 }), { pos: [HELF[0], FTOP + 0.012, HELF[1]], rot: [-Math.PI / 2, 0, 0], parent: FIN });
+// the counter card on the table beside the board: the country, the number as it climbs, and what the pins are
+const fCard = document.createElement('canvas'); fCard.width = 900; fCard.height = 1100; const fCardT = new THREE.CanvasTexture(fCard); fCardT.colorSpace = THREE.SRGBColorSpace; fCardT.anisotropy = 16;
+let fShown = -1;
+function drawCount(n) { if (n === fShown) return; fShown = n; const g = fCard.getContext('2d'), w = 900, h = 1100; g.fillStyle = '#f1e8cf'; g.fillRect(0, 0, w, h); const R = rng(5); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${0.02 + R() * 0.03})`; g.fillRect(R() * w, R() * h, 2 + R() * 3, 2); }
+  g.strokeStyle = '#2a1e0c'; g.lineWidth = 9; g.strokeRect(22, 22, w - 44, h - 44); g.lineWidth = 2; g.strokeRect(40, 40, w - 80, h - 80); g.fillStyle = '#2a1e0c'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '150px "Anton-400"'; g.fillText(UI.fTitle, w / 2, 170); g.fillStyle = '#b3121c'; g.font = '430px "Anton-400"'; g.fillText(String(n), w / 2, 520); g.fillStyle = '#2a1e0c'; g.font = '700 74px RobotoCondensed'; g.fillText(UI.fSub1, w / 2, 790); g.fillText(UI.fSub2, w / 2, 872);
+  g.font = '700 34px RobotoCondensed'; g.fillText(UI.fPlaque1, w / 2, 980); g.fillText(UI.fPlaque2, w / 2, 1024); fCardT.needsUpdate = true; }
+drawCount(0);
+{ const cw = 0.7, cd = cw * 1100 / 900, sd = std('#d8cdb0', { roughness: 0.9 }); const m = mesh(new THREE.BoxGeometry(cw, 0.006, cd), [sd, sd, std('#ffffff', { map: fCardT, roughness: 0.9 }), sd, sd, sd], { pos: [-FW / 2 - 0.52, 0.004, 0.5], rot: [0, 0.07, 0], parent: FIN }); m.castShadow = true; }
+const _fD = new THREE.Object3D();
+function finAt(t) { let n = 0, a = 0, b = 0;
+  FPL.forEach((q, i) => { const k = clamp((t - q.t + 0.24) / 0.24), on = t > q.t - 0.24, y = FTOP + (1 - k * k) * 1.0, bob = on ? Math.exp(-Math.max(0, t - q.t) * 12) * Math.sin(Math.max(0, t - q.t) * 50) * 0.08 : 0; if (t >= q.t) n++;
+    _fD.position.set(q.x, y + q.h / 2, q.z); _fD.rotation.set(bob, 0, bob * 0.7); _fD.scale.set(on ? 1 : 0, on ? q.h : 0, on ? 1 : 0); _fD.updateMatrix(); fNeedle.setMatrixAt(i, _fD.matrix);
+    _fD.position.set(q.x, y + q.h + 0.006, q.z); _fD.scale.setScalar(on ? 1 : 0); _fD.updateMatrix(); (q.brass ? fBrass : fDull).setMatrixAt(q.brass ? b++ : a++, _fD.matrix); });
+  fNeedle.instanceMatrix.needsUpdate = fDull.instanceMatrix.needsUpdate = fBrass.instanceMatrix.needsUpdate = true; drawCount(n);
+  const kr = ease.back((t - EV.ring) / 0.5); fRing.visible = t > EV.ring; fRing.scale.setScalar(0.3 + 0.7 * kr + 0.06 * Math.sin(t * 9)); }
+
 castAll(S); SEA.castShadow = false;
 
 // ------------------------------------------------------------------ the camera: five framings of one object. [from, to], [look from, to], fov, aperture, flag yaw
-const hx = HALL[0], hz = HALL[1], ty = MD / 2 + 0.62, nbx = HALL[0] - 0.13, nbz = MD / 2 + 0.5;
+const hx = HALL[0], hz = HALL[1], ty = MD / 2 + 0.62, nbx = HALL[0] - 0.13, nbz = MD / 2 + 0.5, FHX = HELF[0] + FIN.position.x, FHZ = HELF[1];
 // p camera from→to, l look from→to, f the point in focus, ap aperture, tilt the tilt-shift band, yaw/pitch of the flags, key the lamp
 const SHOTS = [
   { p: [[0, 5.5, 1.5], [0, 4.8, 1.3]], l: [[0, 0, -0.42], [0, 0, -0.3]], f: [0, 0.05, 0.2], fov: 44, ap: 1.2, tilt: 0, yaw: 0, pitch: -1.2, key: 62, fs: 0.74 },
   { p: [[hx + 0.34, 0.5, hz + 2.2], [hx + 0.22, 0.46, hz + 2.0]], l: [[hx - 0.2, 0.42, hz], [hx - 0.2, 0.41, hz]], f: [hx, 0.5, hz], fov: 30, ap: 24, tilt: 0, yaw: 0.12, pitch: -0.12, key: 26, hide: [0, 1] },
   { p: [[-0.72, 1.8, ty + 2.15], [-0.76, 1.62, ty + 1.92]], l: [[-0.78, 0.05, ty - 0.22], [-0.78, 0.05, ty - 0.22]], f: [-0.78, 0.05, ty + 0.2], fov: 32, ap: 26, tilt: 0, yaw: 0, pitch: -0.5, key: 60 },
   { p: [[hx + 0.16, 0.075, hz + 0.44], [hx + 0.1, 0.07, hz + 0.38]], l: [[hx - 0.13, 0.07, hz + 0.02], [hx - 0.13, 0.068, hz + 0.02]], f: [hx - 0.08, 0.04, hz + 0.13], fov: 30, ap: 36, tilt: 0, yaw: 0, pitch: -0.1, key: 12, hide: [0, 1] },
-  { p: [[nbx + 0.14, 0.5, nbz + 1.42], [nbx + 0.08, 0.48, nbz + 1.28]], l: [[nbx, 0.47, nbz], [nbx, 0.465, nbz]], f: [nbx, 0.48, nbz], fov: 30, ap: 26, tilt: 0, yaw: 0, pitch: -0.3, key: 18 }];
-const shotAt = (t) => (t < T.s2 ? 0 : t < T.s3 ? 1 : t < T.s4 ? 2 : t < T.s5 ? 3 : 4), TS = () => [T.s1, T.s2, T.s3, T.s4, T.s5, DUR];
+  { p: [[nbx + 0.14, 0.5, nbz + 1.42], [nbx + 0.08, 0.48, nbz + 1.28]], l: [[nbx, 0.47, nbz], [nbx, 0.465, nbz]], f: [nbx, 0.48, nbz], fov: 30, ap: 26, tilt: 0, yaw: 0, pitch: -0.3, key: 18 },
+  // 5 = FINLAND: a slow push over the whole map, then a DIVE (the last third) to the red-ringed Helsinki for the cut
+  { p: [[0.02, 6.75, 1.0], [0.04, 6.3, 0.95]], l: [[0.02, 0, -0.27], [0.04, 0, -0.25]], p2: [FHX + 0.05, 1.05, FHZ + 0.8], l2: [FHX, 0, FHZ - 0.05], dive: 0.7, f: [0.1, 0.03, 0.4], f2: [FHX, 0.03, FHZ], fov: 44, ap: 1.4, tilt: 0, yaw: 0, pitch: -1.2, key: 44 }];
+// the cut: [kind, from, to]. Kinds index SHOTS: 5 Finland, 0 the Helsinki model, 1 the price tag, 2 the in-tray, 3 the houses, 4 the noticeboard
+const SEGS = [[5, T.s1, T.s2], [0, T.s2, T.s3], [1, T.s3, T.s4], [2, T.s4, T.s5], [3, T.s5, TB], [4, TB, DUR]];
+const segAt = (t) => SEGS.find(([, , b]) => t < b) || SEGS[SEGS.length - 1], shotAt = (t) => segAt(t)[0];
 const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 40), _t = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3();
 let FOCUS = 3;
-function poseCam(t) { const i = shotAt(t), s = SHOTS[i], ts = TS(), k = smooth((t - ts[i]) / (ts[i + 1] - ts[i]));
-  cam.position.lerpVectors(_a.set(...s.p[0]), _b.set(...s.p[1]), k); _t.lerpVectors(_a.set(...s.l[0]), _b.set(...s.l[1]), k); cam.position.y += 0.004 * Math.sin(t * 0.9);
-  if (cam.fov !== s.fov) { cam.fov = s.fov; cam.updateProjectionMatrix(); } cam.lookAt(_t); cam.updateMatrixWorld(true); FOCUS = cam.position.distanceTo(_a.set(...s.f)); return s; }
+const _c = new THREE.Vector3();
+function poseCam(t) { const [i, t0, t1] = segAt(t), s = SHOTS[i], kk = clamp((t - t0) / (t1 - t0)), k = smooth(s.dive ? clamp(kk / s.dive) : kk), kd = s.dive ? clamp((kk - s.dive) / (1 - s.dive)) : 0, e = kd * kd * (3 - 2 * kd) * (0.35 + 0.65 * kd);
+  cam.position.lerpVectors(_a.set(...s.p[0]), _b.set(...s.p[1]), k); _t.lerpVectors(_a.set(...s.l[0]), _b.set(...s.l[1]), k); _c.set(...s.f);
+  if (kd > 0) { cam.position.lerp(_a.set(...s.p2), e); _t.lerp(_a.set(...s.l2), e); _c.lerp(_a.set(...s.f2), e); }
+  cam.position.y += 0.004 * Math.sin(t * 0.9);
+  if (cam.fov !== s.fov) { cam.fov = s.fov; cam.updateProjectionMatrix(); } cam.lookAt(_t); cam.updateMatrixWorld(true); FOCUS = cam.position.distanceTo(_c); return s; }
 
 // ------------------------------------------------------------------ the state at t
 function stateAt(t) {
   const s = poseCam(t), i = shotAt(t);
   PIN.forEach((p, j) => { const { x, z, y, hinge } = p.userData, kIn = clamp((t - LAND[j] + 0.4) / 0.4), bob = Math.exp(-Math.max(0, t - LAND[j]) * 9) * Math.sin(Math.max(0, t - LAND[j]) * 40) * 0.05;
-    p.position.set(x, y - 0.012 + (1 - ease.io(kIn)) * 1.1, z); p.visible = t > LAND[j] - 0.4 && !(s.hide || []).includes(j); p.rotation.set(bob, s.yaw, bob * 0.6); hinge.rotation.x = s.pitch; hinge.scale.setScalar((clamp((t - LAND[j]) / 0.25) * 0.999 + 0.001) * (s.fs || 1)); });
+    p.position.set(x, y - 0.012 + (1 - ease.io(kIn)) * 1.1, z); p.visible = i !== 5 && t > LAND[j] - 0.4 && !(s.hide || []).includes(j); p.rotation.set(bob, s.yaw, bob * 0.6); hinge.rotation.x = s.pitch; hinge.scale.setScalar((clamp((t - LAND[j]) / 0.25) * 0.999 + 0.001) * (s.fs || 1)); });
   const kt = ease.back((t - EV.tag) / 0.6); TAGG.visible = t > EV.tag; TAGG.rotation.z = (1 - kt) * 0.9 + 0.06 * Math.sin(t * 2.2) * Math.exp(-Math.max(0, t - EV.tag) * 0.5); TAGG.rotation.y = -s.yaw * 0.5;
-  TRAY.visible = i === 2; NB.visible = i === 4;
+  TRAY.visible = i === 2; NB.visible = i === 4; MODEL.visible = i !== 5; FIN.visible = i === 5; if (i === 5) finAt(t);
   const hk = i === 0 ? clamp((t - LAND[2]) / 0.8) : i === 1 ? 0.6 + 0.4 * ease.io((t - EV.hall) / 1.2) : 1, fl = 1 + 0.04 * Math.sin(t * 13) * Math.sin(t * 3.1);
   const lv = (i === 3 ? 1.5 : 2.6) * hk * fl; louvres.color.setRGB(0.55 * lv, 0.85 * lv, 1.0 * lv); hallLight.intensity = (i === 0 ? 0.9 : 0.5) * hk * fl; hallLight.distance = i === 0 ? 2.0 : 1.6; hallGlow.material.opacity = (i === 3 ? 0.12 : i === 0 ? 0.3 : 0.34) * hk; hallGlow.scale.setScalar((i === 4 ? 0.5 : i === 0 ? 0.2 : 0.16) + 0.12 * hk);
   const wk = i < 3 ? 0.55 : 0.55 + 0.45 * ease.io((t - EV.windows) / 0.8); winMat.color.setRGB(2.0 * wk, 1.25 * wk, 0.55 * wk);
   // the lamp: full on the wide shot, pulled down when the hall is the light, warm again on the noticeboard
-  key.intensity = i === 1 ? lerp(22, 12, ease.io((t - EV.hall) / 1.2)) : s.key; moon.intensity = [0.3, 0.3, 0.25, 0.45, 0.3][i];
+  key.intensity = i === 1 ? lerp(22, 12, ease.io((t - EV.hall) / 1.2)) : s.key; moon.intensity = [0.3, 0.3, 0.25, 0.45, 0.3, 0.3][i];
   if (i === 2) { key.target.position.set(-0.78, 0, ty + 0.1); } else if (i === 4) { key.target.position.set(nbx, 0.3, nbz); } else key.target.position.set(0.1, 0, 0.2);
-  if (i === 0) { key.position.set(-3.6, 4.4, 2.6); key.angle = 0.62; key.target.position.set(0, 0, 0.1); } else { key.position.set(-3.3, 2.5, 1.9); key.angle = 0.55; }
+  if (i === 0 || i === 5) { key.position.set(-3.6, 4.4, 2.6); key.angle = i === 5 ? 0.74 : 0.62; key.target.position.set(0, 0, 0.1); } else { key.position.set(-3.3, 2.5, 1.9); key.angle = 0.55; }
   key.target.updateMatrixWorld();
   return s;
 }
@@ -275,7 +374,7 @@ function stateAt(t) {
 const tag = (g, text, x, y, { size = 26, a = 1 } = {}) => { if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.font = `700 ${size}px RobotoCondensed`; g.textAlign = 'center'; g.textBaseline = 'middle';
   let s = size; while (g.measureText(text).width > W - 140 && s > 18) { s -= 1; g.font = `700 ${s}px RobotoCondensed`; }
   const w = g.measureText(text).width + 36; g.fillStyle = 'rgba(8,10,12,.74)'; g.beginPath(); g.roundRect(x - w / 2, y - s * 0.85, w, s * 1.7, 8); g.fill(); g.fillStyle = 'rgba(255,240,214,.94)'; g.fillText(text, x, y); g.restore(); };
-const TAGS = [['tag1', T.s1 + 1.2, T.s2 - 0.1], ['tag2', T.s2 + 1.0, T.s3 - 0.1], ['tag3', T.s3 + 1.2, T.s4 - 0.1], ['tag4', T.s4 + 1.0, T.s5 - 0.1], ['tag5', T.s5 + 1.4, DUR - 0.2]];
+const TAGS = [['tag1', T.s1 + 1.2, T.s1 + 4.3, 1712], ['tag1b', T.s1 + 1.5, T.s1 + 4.3, 1766], ['tag2', T.s2 + 1.2, T.s3 - 0.1], ['tag3', T.s3 + 1.0, T.s4 - 0.1], ['tag4', T.s4 + 1.2, T.s5 - 0.1], ['tag5', T.s5 + 0.6, DUR - 0.2]];
 let BUSY = null;
 function frame(t, captions = true, kForce = 0) {
   const K = kForce || Number(Q.get('subs') || 0) || 3, SH = 0.5 / FPS, s = stateAt(t);
@@ -284,14 +383,14 @@ function frame(t, captions = true, kForce = 0) {
     update(j) { const tt = t + ((j + 0.5) / K - 0.5) * SH; poseCam(tt); } });
   const g = g2d; g.setTransform(1, 0, 0, 1, 0, 0);
   CAP.bug(g);
-  for (const [k, a0, a1] of TAGS) tag(g, UI[k], W / 2, 1760, { a: clamp((t - a0) / 0.3) * clamp((a1 - t) / 0.3) });
+  for (const [k, a0, a1, y = 1760] of TAGS) tag(g, UI[k], W / 2, y, { a: clamp((t - a0) / 0.3) * clamp((a1 - t) / 0.3) });
   if (captions) CAP.draw(g, P, t, { busy: BUSY || {} });
   return out;
 }
 frame(1.0, false, 1);
 if (Q.get('busy') !== '0') BUSY = CAP.measureBusy(g2d, P, (t) => frame(t, false, 1), 3);
-const cueNames = ['pin1', 'pin2', 'pin3', 'pin4', 'pin5', 'tag', 'hall', 'tray', 'windows', 'card'];
-window.__film = { fps: FPS, frames: Math.round(DUR * FPS), events: { ...T, lang: LANG, ...EV, cueNames, ...CAP.events(P), quiet: [] }, lang: LANG,
+const cueNames = ['rain', 'count', 'ring', 'pin1', 'pin2', 'pin3', 'pin4', 'pin5', 'tag', 'hall', 'tray', 'windows', 'card'];
+window.__film = { fps: FPS, frames: Math.round(DUR * FPS), events: { ...T, tb: TB, rainEnd: EV.rain + 2.25, pins145: FPL.length, lang: LANG, ...EV, cueNames, ...CAP.events(P), quiet: [] }, lang: LANG,
   report: { ...CAP.report(g2d, P, { keep: () => [], busy: BUSY || {} }), look: 'night kit: a table model of Helsinki (layered card, glass sea), desk lamp, depth of field' },
   frame(i, q = 0.92) { return frame(i / FPS).toDataURL('image/jpeg', q); },
   still(t) { return frame(t).toDataURL('image/png'); } };

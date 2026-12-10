@@ -119,3 +119,10 @@ def gull(seed=0, n=3):
         ph = 2 * np.pi * np.cumsum(f) / SR; c = (np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)) * np.sin(np.pi * t / d) ** 0.7 * (1 - 0.18 * k)
         a = int(k * (0.3 + 0.04 * g.random()) * SR); out[a:a + len(c)] += c
     return _fade(_norm(soft(out, 900, 5500), 0.4), 0.005, 0.05)
+
+
+def pin_tick(i=0, v=1.0):
+    """one of the 145: a small pin tapped into card — a few milliseconds of bright metal, each a little different"""
+    g = _g('pintick', i); d = 0.03; t = tv(d); f = 3400 + 2600 * g.random()
+    x = np.sin(2 * np.pi * f * t) * np.exp(-t * 260) + 0.5 * _noise(d, g, 3000, 9000) * np.exp(-t * 420) + 0.25 * np.sin(2 * np.pi * 520 * t) * np.exp(-t * 180)
+    return _fade(_norm(x, 0.3 * v), 0.0005, 0.008)

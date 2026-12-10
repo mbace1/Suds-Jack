@@ -38,24 +38,30 @@ last = {}
 for w in EV['words']: last[w['caption']] = max(last.get(w['caption'], 0), w['t'])
 for cid, t in last.items(): s.fx(carriage(), t + 0.55, 0.15, -0.25, wet=0.15, name=f'carriage return ({cid})')
 
-# s1: the pins are date-stamped onto the map
+# s1: Finland — the teletype rattles off the count (a long run of keys while the 145 land), a carriage bell when it stops,
+# and one stamp where Helsinki is ringed
+s.fx(type_word(64, 145, rate=30.0), T['rain'], 0.2, 0.3, wet=0.1, name='the count, rattled off: 145')
+s.fx(carriage(), T['count'], 0.2, 0.3, wet=0.15, name='the count stops: the carriage and its bell')
+s.fx(date_stamp(7, 0.9), T['ring'], 0.38, 0.1, wet=0.15, name='Helsinki, ringed: a stamp')
+
+# s2: the pins are date-stamped onto the map
 for i in range(5): s.fx(date_stamp(i, 1.0), T[f'pin{i + 1}'], 0.42, -0.3 + 0.15 * i, wet=0.15, name=f'pin {i + 1}: a rubber date stamp')
 
-# s2: the total; the copier
+# s3: the total; the copier
 s.fx(adding(0.6), T['tag'], 0.36, 0.25, wet=0.12, name='the price tag: an adding machine prints the total')
 s.fx(scanner(1.4, 5), T['hall'], 0.3, 0.1, wet=0.15, name="the hall: a photocopier's lamp travelling")
 
-# s3: the PA chime, the announcement nobody can make out, the dial tone that is cut off
-s.fx(pa_chime(), T['s3'] - 1.25, 0.34, 0.35, wet=0.5, name='the public-address chime')
-s.fx(pa_voice(T['s4'] - T['s3'] - 0.5, 2), T['s3'] + 0.25, 0.2, 0.35, wet=0.55, name='the announcement, two rooms away (no words)')
+# s4: the PA chime, the announcement nobody can make out, the dial tone that is cut off
+s.fx(pa_chime(), T['s4'] - 1.25, 0.34, 0.35, wet=0.5, name='the public-address chime')
+s.fx(pa_voice(T['s5'] - T['s4'] - 0.5, 2), T['s4'] + 0.25, 0.2, 0.35, wet=0.55, name='the announcement, two rooms away (no words)')
 cut = pop('not'); dt = dial_tone(cut - T['tray'])
 s.fx(dt, T['tray'], 0.1, -0.35, wet=0.05, name='a dial tone')
 s.fx(line_drop(), cut, 0.4, -0.35, wet=0.1, name='not heard: the line goes dead')
 
-# s4: the windows
+# s5: the windows
 s.fx(lamp_click(), T['windows'], 0.4, 0.2, wet=0.2, name="the windows: a desk lamp's switch")
 
-# s5: the card; the jingle
+# s5 (the board): the card; the jingle
 s.fx(date_stamp(9, 0.9), T['card'], 0.4, 0.1, wet=0.15, name='the card: date-stamped')
 s.fx(toy_jingle(), pop('yard'), 0.3, 0.15, wet=0.3, name="a yard shop: the toy shop's jingle")
 sting(s, END - 0.6)
