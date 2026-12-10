@@ -1768,3 +1768,16 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Not Yet Listed:** caution for the Helsinki rework — the Onzero–Helen heat deal was reported publicly around 1 Sep 2026, so "nobody knew" is too strong; the supportable line is that the mayors and the residents' association say they had not heard of the data centre itself. No permit decision found; HE 282/2026 unchanged.
 - **Pitch B, Gold Medal:** nothing new.
 - **On hold:** Unread, No Standing — nothing new.
+
+## 10 Dec 17:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** NOW since 2 Dec (eight days); Grok still has not recorded it in POSTED.md's Posted table. Facts unchanged.
+- **All You Can Hear (Coxon 19, BUILT, awaiting the owner):** no new filing or ruling in the federal case. **One flag, shot 3:** "State air permits? None, says the state." rests on the NJ DEP penalty, still unread; one summary says the "unpermitted" wording in coverage comes from the plaintiffs' complaint. Read the DEP document or re-attribute to the lawsuit before posting. Second-suit window opens about 20 Dec. (The earlier state case's survival of a motion to dismiss, 17 Nov, is now sourced to WHYY/NJ.com; not in the film.)
+- **Not Yet Listed, Helsinki cut (Helsinki 9, BUILT, awaiting the owner) — fact by fact:**
+  1. "handling at least five" — HOLDS as the newspaper's count (Helsingin Uutiset, 10 Dec) on top of a City of Helsinki release that says "several"; all five addresses on the pins match the summary. Fine with the SOURCE tag.
+  2. "costs about four billion euros" — HOLDS as the developer's own figure; NEW wrinkle: the permit application covers at most 40 MW against the 120 MW announced, and the noise study only a third of the stated power. Nothing on screen says 120 MW (check the hall/tag props once); the tag "BUILDING PERMIT PENDING" holds. This wrinkle could be a sixth beat or a post-text line.
+  3. "The mayors say they had not heard" — HOLDS on Yle's headline; the deputy mayor has since admitted shortcomings in information-sharing at the council.
+  4. "Neither had the neighbors" — HOLDS (the residents' association, per Yle).
+  5. "told about a yard shop" — STILL the Yle headline only; who told them and how is unread. The weakest of the five: read the piece before posting.
+  The tag "ANNOUNCED WITH A HEAT DEAL IN SEPTEMBER · SAY THEY HAD NOT HEARD" matches the counter-frame in coverage (plans were public). Onzero's response (walls damp the noise; cooling at low power) and the city's (effects assessed later) are not on screen — consider one in the post text.
+- **Pitch B, Gold Medal:** nothing new.
+- **On hold:** Unread, No Standing — nothing new.
