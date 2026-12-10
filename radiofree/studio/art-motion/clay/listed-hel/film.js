@@ -1,0 +1,256 @@
+// NOT YET LISTED, the HELSINKI CUT (RFH · Helsinki's data-center projects), 3D, 10 Dec. Owner, 10 Dec: "Yes, rework and
+// make stills. Needs to look impressive." The message changed (plan/films/48-not-yet-listed.md): no register, no bill.
+// Device: ONE OBJECT, explored by a camera — a table model of Helsinki at night under a desk lamp. The coast is cut
+// from layered card, the sea is dark glass, the districts are small card blocks. Five pins go in, each with its street
+// address. One block is lit from inside. Then the mayors' in-tray, the neighbours' houses, the neighbours' noticeboard.
+//   s1  the model, a slow push-in while the five pins land
+//   s2  macro: the Herttoniemi pin, its price tag, the hall lit from inside
+//   s3  the mayors' in-tray on the table edge, empty; the hall glows out of focus behind it
+//   s4  the houses across the road from the hall, windows lit
+//   s5  the neighbourhood noticeboard: one card, YARD SHOP; the hall looms behind
+// The coastline is HAND-DRAWN and stylised (Natural Earth has 28 points here); positions are approximate, nothing is to scale.
+import { THREE, W, H, Q, FPS, TAU, clamp, lerp, smooth, ease, rng, C3, hash2, fbm, canvasTex, std, lum, mesh, rbox, glow,
+  shadowed, castAll, canvasOf, shoot, out, g2d, renderer } from '../kit/night.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as CAP from '../../pipeline/text/captions.js';
+
+const LANG = Q.get('lang') || 'en', TYPE = '"Courier 10 Pitch", "Courier New", monospace';
+const COPY = await CAP.loadCopy('copy.json');
+const BEATS = [['s1', 0], ['s2', 5.4], ['s3', 10.2], ['s4', 14.8], ['s5', 18.8], ['end', 24.2]];
+const P = CAP.plan(COPY, LANG, BEATS, { snap: 0.25 }), T = P.T, DUR = T.end, UI = P.ui;
+
+// ------------------------------------------------------------------ the geography (lon, lat), hand-drawn
+const LON0 = 25.04, LAT0 = 60.2175, KX = Math.cos(60.2 * Math.PI / 180), SC = 10.9;       // degrees → metres on the table
+const BOX = { w: 24.80, e: 25.28, s: 60.125, n: 60.31 }, MW = (BOX.e - BOX.w) * KX * SC, MD = (BOX.n - BOX.s) * SC;
+const toMap = (lon, lat) => [(lon - LON0) * KX * SC, -(lat - LAT0) * SC];                 // x east, z south (toward the first camera)
+const spline = (pts, closed, n = 7) => new THREE.CatmullRomCurve3(pts.map(([a, b]) => new THREE.Vector3(a, b, 0)), closed, 'centripetal').getPoints(pts.length * n).map((v) => [v.x, v.y]);
+const COAST = spline([[25.28, 60.225], [25.25, 60.215], [25.22, 60.20], [25.20, 60.188], [25.17, 60.183], [25.145, 60.19], [25.13, 60.20], [25.115, 60.205], [25.10, 60.215], [25.092, 60.222],
+  [25.085, 60.215], [25.085, 60.205], [25.08, 60.195], [25.07, 60.19], [25.055, 60.188], [25.04, 60.186], [25.03, 60.19], [25.02, 60.195], [25.012, 60.20], [25.01, 60.21], [25.005, 60.218],
+  [24.995, 60.226], [24.985, 60.222], [24.98, 60.212], [24.975, 60.20], [24.978, 60.19], [24.975, 60.182], [24.965, 60.178], [24.962, 60.172], [24.966, 60.168], [24.978, 60.167], [24.976, 60.163],
+  [24.958, 60.164], [24.96, 60.160], [24.955, 60.156], [24.945, 60.154], [24.935, 60.156], [24.925, 60.152], [24.92, 60.150], [24.915, 60.153], [24.908, 60.152], [24.905, 60.158], [24.912, 60.163],
+  [24.918, 60.168], [24.905, 60.170], [24.90, 60.176], [24.903, 60.184], [24.90, 60.192], [24.89, 60.198], [24.878, 60.196], [24.868, 60.20], [24.86, 60.205], [24.845, 60.205], [24.83, 60.20],
+  [24.82, 60.19], [24.815, 60.18], [24.80, 60.175]], false);
+const MAIN = [[BOX.w, BOX.n], [BOX.e, BOX.n], ...COAST];
+const ISLES = [[[24.855, 60.165], [24.87, 60.17], [24.888, 60.165], [24.89, 60.156], [24.878, 60.15], [24.86, 60.152], [24.852, 60.158]],        // Lauttasaari
+  [[24.99, 60.19], [25.005, 60.19], [25.012, 60.186], [25.005, 60.182], [24.992, 60.183]],                                                        // Kulosaari
+  [[25.02, 60.18], [25.04, 60.182], [25.06, 60.178], [25.065, 60.168], [25.055, 60.158], [25.04, 60.155], [25.025, 60.16], [25.018, 60.17]],     // Laajasalo
+  [[24.975, 60.148], [24.99, 60.15], [24.995, 60.143], [24.985, 60.138], [24.975, 60.141]],                                                       // Suomenlinna
+  [[25.03, 60.15], [25.06, 60.152], [25.075, 60.145], [25.065, 60.136], [25.04, 60.137], [25.028, 60.143]],                                       // Santahamina
+  [[24.98, 60.177], [24.99, 60.178], [24.992, 60.173], [24.984, 60.172]], [[24.88, 60.183], [24.888, 60.185], [24.89, 60.18], [24.883, 60.178]],   // Korkeasaari, Seurasaari
+  [[25.075, 60.185], [25.088, 60.186], [25.09, 60.18], [25.078, 60.178]], [[25.10, 60.17], [25.112, 60.172], [25.115, 60.165], [25.103, 60.163]],
+  [[24.93, 60.14], [24.938, 60.141], [24.937, 60.136]], [[25.14, 60.16], [25.152, 60.163], [25.158, 60.156], [25.146, 60.153]], [[24.835, 60.145], [24.846, 60.147], [24.848, 60.14], [24.838, 60.139]],
+  [[25.21, 60.165], [25.225, 60.168], [25.228, 60.16], [25.214, 60.158]]].map((p) => spline(p, true, 6));
+const UP2 = [[[24.86, 60.215], [24.90, 60.21], [24.93, 60.2], [24.945, 60.188], [24.955, 60.192], [24.965, 60.21], [24.96, 60.24], [24.93, 60.27], [24.88, 60.29], [24.83, 60.28], [24.82, 60.24]],
+  [[25.035, 60.218], [25.06, 60.2155], [25.1, 60.228], [25.15, 60.226], [25.2, 60.24], [25.24, 60.27], [25.2, 60.3], [25.1, 60.3], [25.04, 60.28], [25.022, 60.25]],
+  [[24.985, 60.252], [25.0, 60.247], [25.018, 60.27], [25.0, 60.3], [24.972, 60.3], [24.968, 60.272]]].map((p) => spline(p, true, 6));
+const UP3 = [[[24.86, 60.235], [24.9, 60.228], [24.935, 60.225], [24.94, 60.25], [24.91, 60.272], [24.86, 60.275], [24.84, 60.255]],
+  [[25.08, 60.245], [25.12, 60.242], [25.17, 60.255], [25.19, 60.28], [25.14, 60.292], [25.09, 60.285], [25.065, 60.262]]].map((p) => spline(p, true, 6));
+const pip = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const onLand = (lon, lat) => pip(MAIN, lon, lat) || ISLES.some((p) => pip(p, lon, lat));
+const TOP = 0.024, groundY = (lon, lat) => TOP * (1 + (UP2.some((p) => pip(p, lon, lat)) ? 1 : 0) + (UP3.some((p) => pip(p, lon, lat)) ? 1 : 0));
+
+// the five: [key, lon, lat, flag side, needle height]
+const PINS = [['p4', 24.918, 60.165, -1, 0.34], ['p3', 24.957, 60.172, 1, 0.46], ['p1', 25.047, 60.2045, -1, 0.62], ['p5', 25.082, 60.211, 1, 0.34], ['p2', 25.066, 60.2265, 1, 0.5]];
+const HALL = toMap(25.047, 60.2045), LAND = PINS.map((p, i) => T.s1 + 0.7 + i * 0.62);
+const EV = { pin1: LAND[0], pin2: LAND[1], pin3: LAND[2], pin4: LAND[3], pin5: LAND[4], tag: T.s2 + 0.5, hall: T.s2 + 1.2, tray: T.s3 + 0.3, windows: T.s4 + 0.4, card: T.s5 + 0.5 };
+
+// ------------------------------------------------------------------ the room: a wooden table, one desk lamp, the night behind
+const S = new THREE.Scene(); S.background = C3('#050608');
+S.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; S.environmentIntensity = 0.16;
+S.add(new THREE.HemisphereLight('#3c4a66', '#0a0806', 0.5));
+const key = new THREE.SpotLight('#ffcf9a', 60, 16, 0.55, 0.8, 1.3); key.position.set(-3.3, 2.5, 1.9); key.target.position.set(0.1, 0, 0.2); S.add(key, key.target);
+shadowed(key, 4096, 1.5, 12, { bias: -0.00025, normalBias: 0.012 });
+const moon = new THREE.DirectionalLight('#6e8cff', 0.55); moon.position.set(3, 4, -3); S.add(moon);
+{ const wood = canvasTex(1024, 1024, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const gr = fbm(x / 420, y / 14 + fbm(x / 160, y / 160, 2) * 3, 4), v = 0.3 + gr * 0.5 + (hash2(x, y) - 0.5) * 0.05, i = (y * w + x) * 4;
+    im.data[i] = 66 * v + 16; im.data[i + 1] = 54 * v + 13; im.data[i + 2] = 46 * v + 12; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); });
+  wood.wrapS = wood.wrapT = THREE.RepeatWrapping; wood.repeat.set(3, 3);
+  mesh(new THREE.BoxGeometry(12, 0.1, 10), std('#e2dad2', { map: wood, roughness: 0.55 }), { pos: [0, -0.09, 0], parent: S }); }
+
+// ------------------------------------------------------------------ the model: the sea as dark glass, the land as layered card
+const MODEL = new THREE.Group(); S.add(MODEL);
+const seaTex = canvasTex(1024, 800, (g, w, h) => { g.fillStyle = '#12303f'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(150,200,220,.16)'; g.lineWidth = 1; for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); } });
+const SEA = mesh(new THREE.BoxGeometry(MW, 0.04, MD), new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: seaTex, roughness: 0.07, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 9 }), { pos: [0, -0.02, 0], parent: MODEL });
+{ const oak = std('#3a2617', { roughness: 0.5 }), t = 0.07, hh = 0.09;                        // the frame round the board
+  for (const [w, d, x, z] of [[MW + 2 * t, t, 0, -MD / 2 - t / 2], [MW + 2 * t, t, 0, MD / 2 + t / 2], [t, MD, -MW / 2 - t / 2, 0], [t, MD, MW / 2 + t / 2, 0]]) mesh(rbox(w, hh, d, 0.012), oak, { pos: [x, hh / 2 - 0.045, z], parent: MODEL });
+  const pl = canvasTex(900, 150, (g) => { const gr = g.createLinearGradient(0, 0, 0, 150); gr.addColorStop(0, '#d9b76a'); gr.addColorStop(0.5, '#b8924a'); gr.addColorStop(1, '#8f6d33'); g.fillStyle = gr; g.fillRect(0, 0, 900, 150);
+    g.fillStyle = '#2a1e0c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '74px "Anton-400"'; g.fillText(UI.title, 450, 56); g.font = '700 24px RobotoCondensed'; g.fillText(UI.plaque, 450, 118); });
+  mesh(new THREE.BoxGeometry(0.62, 0.104, 0.006), std('#ffffff', { map: pl, metalness: 0.75, roughness: 0.32 }), { pos: [-0.35, 0.0, MD / 2 + t + 0.004], parent: MODEL }); }
+// the printed sheet that every land layer carries: roads, rail, parks, names
+const px = (lon, lat, w, h) => { const [x, z] = toMap(lon, lat); return [(x / MW + 0.5) * w, (z / MD + 0.5) * h]; };
+const MAPC = canvasOf(2600, 2016, (g, w, h) => {
+  const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = 0.9 + fbm(x / 90, y / 90, 3) * 0.14 + (hash2(x, y) - 0.5) * 0.07, i = (y * w + x) * 4; im.data[i] = 226 * v; im.data[i + 1] = 211 * v; im.data[i + 2] = 178 * v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0);
+  const line = (pts, col, lw, dash) => { g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round'; g.setLineDash(dash || []); g.beginPath(); spline(pts, false, 8).forEach(([a, b], i) => { const [x, y] = px(a, b, w, h); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]); };
+  const blob = (pts, col) => { g.fillStyle = col; g.beginPath(); spline(pts, true, 6).forEach(([a, b], i) => { const [x, y] = px(a, b, w, h); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.fill(); };
+  blob([[24.915, 60.195], [24.93, 60.2], [24.925, 60.23], [24.915, 60.26], [24.9, 60.29], [24.885, 60.288], [24.9, 60.25], [24.908, 60.22]], 'rgba(120,150,96,.55)');     // the Central Park
+  blob([[24.995, 60.228], [25.02, 60.225], [25.03, 60.24], [25.01, 60.248], [24.99, 60.24]], 'rgba(120,150,96,.5)'); blob([[25.16, 60.2], [25.19, 60.2], [25.2, 60.215], [25.17, 60.22]], 'rgba(120,150,96,.45)');
+  blob([[25.1, 60.255], [25.14, 60.25], [25.16, 60.27], [25.12, 60.28]], 'rgba(120,150,96,.4)'); blob([[24.83, 60.21], [24.85, 60.213], [24.85, 60.225], [24.83, 60.225]], 'rgba(120,150,96,.4)');
+  const R = rng(9); g.strokeStyle = 'rgba(96,84,66,.28)'; g.lineWidth = 1.6;                                                                                             // a hatch of side streets
+  for (let i = 0; i < 900; i++) { const lon = lerp(BOX.w, BOX.e, R()), lat = lerp(BOX.s, BOX.n, R()), [x, y] = px(lon, lat, w, h), a = (Math.round(R() * 3) * Math.PI) / 2 + (fbm(x / 500, y / 500, 2) - 0.5) * 1.6, l = 20 + R() * 60; g.beginPath(); g.moveTo(x - Math.cos(a) * l, y - Math.sin(a) * l); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  const ROADS = [[[24.975, 60.187], [24.995, 60.187], [25.01, 60.19], [25.03, 60.195], [25.05, 60.2005], [25.08, 60.208], [25.11, 60.215], [25.15, 60.213], [25.2, 60.22], [25.28, 60.235]],
+    [[24.94, 60.168], [24.925, 60.19], [24.905, 60.215], [24.89, 60.24], [24.875, 60.27], [24.86, 60.31]], [[24.975, 60.19], [24.985, 60.21], [25.0, 60.23], [25.02, 60.25], [25.04, 60.27], [25.07, 60.31]],
+    [[24.955, 60.20], [24.955, 60.23], [24.96, 60.26], [24.965, 60.31]], [[24.80, 60.22], [24.85, 60.228], [24.90, 60.238], [24.95, 60.243], [25.0, 60.24], [25.04, 60.232], [25.075, 60.22], [25.09, 60.212]],
+    [[24.915, 60.165], [24.89, 60.163], [24.87, 60.162], [24.85, 60.165], [24.80, 60.165]], [[24.80, 60.285], [24.9, 60.295], [25.0, 60.295], [25.1, 60.275], [25.18, 60.25], [25.2, 60.22]]];
+  for (const r of ROADS) line(r, 'rgba(70,58,44,.75)', 11); for (const r of ROADS) line(r, '#f3e3a8', 6);
+  line([[24.941, 60.172], [24.935, 60.2], [24.955, 60.23], [24.99, 60.255], [25.02, 60.29], [25.04, 60.31]], 'rgba(40,36,32,.8)', 4, [16, 10]);
+  line([[24.90, 60.163], [24.94, 60.170], [24.96, 60.187], [24.995, 60.188], [25.03, 60.195], [25.05, 60.202], [25.08, 60.2095], [25.11, 60.208], [25.145, 60.207]], '#c8642a', 4, [5, 9]);
+  g.fillStyle = 'rgba(52,44,36,.62)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const [n, lon, lat, sz] of [['KAMPPI', 24.928, 60.1685, 20], ['TÖÖLÖ', 24.918, 60.182, 20], ['PASILA', 24.935, 60.2, 22], ['KALLIO', 24.953, 60.186, 20], ['MUNKKINIEMI', 24.873, 60.203, 18], ['LAUTTASAARI', 24.871, 60.16, 18],
+    ['KULOSAARI', 25.0, 60.186, 14], ['LAAJASALO', 25.04, 60.168, 20], ['VUOSAARI', 25.15, 60.212, 22], ['MALMI', 25.01, 60.252, 22], ['VIIKKI', 25.01, 60.234, 18], ['OULUNKYLÄ', 24.965, 60.232, 18], ['HAAGA', 24.89, 60.222, 20],
+    ['KONTULA', 25.088, 60.238, 20], ['ESPOO', 24.822, 60.188, 20], ['SUOMENLINNA', 24.985, 60.144, 13], ['SANTAHAMINA', 25.05, 60.144, 16], ['PAKILA', 24.94, 60.25, 18], ['TAPANILA', 25.04, 60.266, 18], ['MELLUNMÄKI', 25.11, 60.243, 16]]) {
+    const [x, y] = px(lon, lat, w, h); g.font = `700 ${sz * 1.6}px RobotoCondensed`; g.fillText(n, x, y); }
+});
+const mapTex = new THREE.CanvasTexture(MAPC); mapTex.colorSpace = THREE.SRGBColorSpace; mapTex.anisotropy = 16; mapTex.wrapS = mapTex.wrapT = THREE.RepeatWrapping; mapTex.repeat.set(1 / MW, 1 / MD); mapTex.offset.set(0.5, 0.5);
+const shapeOf = (poly) => { const s = new THREE.Shape(); poly.forEach(([lon, lat], i) => { const [x, z] = toMap(lon, lat); i ? s.lineTo(x, -z) : s.moveTo(x, -z); }); return s; };
+const edge = std('#8d7350', { roughness: 0.95 });
+function layer(polys, y, tint) { const geo = new THREE.ExtrudeGeometry(polys.map(shapeOf), { depth: TOP - 0.004, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.0035, bevelSegments: 2, curveSegments: 1 });
+  return mesh(geo, [std(tint, { map: mapTex, roughness: 0.92 }), edge], { pos: [0, y, 0], rot: [-Math.PI / 2, 0, 0], parent: MODEL }); }
+layer([MAIN, ...ISLES], 0, '#b9ad94'); layer(UP2, TOP, '#cfc4aa'); layer(UP3, TOP * 2, '#e4d9bf');
+// the districts: small card blocks, thick where the city is
+{ const HUBS = [[24.94, 60.169, 0.022, 1], [24.953, 60.185, 0.014, 0.8], [24.932, 60.2, 0.012, 0.75], [25.082, 60.2105, 0.012, 0.75], [25.03, 60.196, 0.012, 0.55], [25.068, 60.226, 0.011, 0.6], [25.145, 60.21, 0.016, 0.6],
+    [25.012, 60.251, 0.013, 0.55], [24.875, 60.199, 0.011, 0.5], [24.87, 60.16, 0.011, 0.5], [25.087, 60.237, 0.012, 0.5], [24.965, 60.231, 0.012, 0.4], [24.893, 60.222, 0.012, 0.45], [24.812, 60.18, 0.012, 0.45], [25.04, 60.168, 0.014, 0.3]];
+  const dens = (lon, lat) => { let d = 0.045; for (const [a, b, r, k] of HUBS) { const q = ((lon - a) * KX) ** 2 + (lat - b) ** 2; d += k * Math.exp(-q / (2 * r * r)); } return d; };
+  const R = rng(21), list = [], [hx, hz] = HALL;
+  for (let i = 0; i < 60000 && list.length < 2300; i++) { const lon = lerp(BOX.w, BOX.e, R()), lat = lerp(BOX.s, BOX.n, R()), d = dens(lon, lat); if (R() > d || !onLand(lon, lat)) continue;
+    const [x, z] = toMap(lon, lat); if (x - hx > -0.5 && x - hx < 0.3 && z - hz > -0.13 && z - hz < 0.5) continue;                     // the hall's plot and the houses' street are built by hand
+    if (PINS.some(([, a, b]) => { const [u, v] = toMap(a, b); return Math.hypot(x - u, z - v) < 0.022; })) continue;
+    if (!onLand(lon + 0.002, lat) || !onLand(lon - 0.002, lat) || !onLand(lon, lat + 0.001) || !onLand(lon, lat - 0.001)) continue;
+    list.push([x, groundY(lon, lat), z, d, R(), R(), R()]); }
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), std('#ffffff', { roughness: 0.9 }), list.length), D = new THREE.Object3D(), col = new THREE.Color();
+  list.forEach(([x, y, z, d, a, b, c], i) => { const hgt = 0.008 + (0.014 + d * 0.05) * (0.4 + a), w = 0.012 + b * 0.02, dp = 0.012 + c * 0.02; D.position.set(x, y + hgt / 2, z); D.rotation.y = (Math.round(a * 3) * Math.PI) / 8 + (b - 0.5) * 0.3; D.scale.set(w, hgt, dp); D.updateMatrix(); im.setMatrixAt(i, D.matrix);
+    col.set(c < 0.14 ? '#b9805c' : c < 0.24 ? '#8c989e' : '#d9cfba').multiplyScalar(0.72 + a * 0.3); im.setColorAt(i, col); });
+  im.castShadow = im.receiveShadow = true; MODEL.add(im); }
+
+// ------------------------------------------------------------------ the hall in Herttoniemi, lit from inside; the houses across the road
+const HG = new THREE.Group(); HG.position.set(HALL[0] - 0.13, TOP, HALL[1] - 0.03); HG.rotation.y = 0.1; MODEL.add(HG);
+const slab = std('#23272d', { roughness: 0.55, metalness: 0.3 });
+mesh(rbox(0.26, 0.085, 0.13, 0.004), slab, { pos: [0, 0.0425, 0], parent: HG }); mesh(rbox(0.12, 0.06, 0.1, 0.004), slab, { pos: [-0.2, 0.03, 0.01], parent: HG });
+const louvres = lum(0, 0, 0), louvreTex = canvasTex(512, 64, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 512, 64); g.fillStyle = '#fff'; for (let x = 6; x < 512; x += 14) g.fillRect(x, 10, 9, 44); });
+louvres.map = louvreTex;
+for (const [w, x, y, z, ry] of [[0.24, 0, 0.05, 0.0655, 0], [0.11, -0.2, 0.036, 0.0605, 0], [0.115, 0.1305, 0.05, 0, Math.PI / 2]]) mesh(new THREE.PlaneGeometry(w, 0.03), louvres, { pos: [x, y, z], rot: [0, ry, 0], parent: HG });
+for (let i = 0; i < 6; i++) mesh(rbox(0.028, 0.014, 0.028, 0.003), std('#3a4048', { metalness: 0.5, roughness: 0.4 }), { pos: [-0.1 + i * 0.04, 0.092, -0.02 + (i % 2) * 0.04], parent: HG });   // the chillers on the roof
+const hallGlow = glow(HG, [0, 0.06, 0.09], 0.3, 0.45, 0.8, 1.0), hallLight = new THREE.PointLight('#8fd0ff', 0, 1.6, 1.6); hallLight.position.set(0.02, 0.07, 0.16); HG.add(hallLight);
+const HOUSES = new THREE.Group(); MODEL.add(HOUSES);
+const winMat = lum(0, 0, 0), winTex = canvasTex(64, 64, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.fillRect(8, 14, 18, 22); g.fillRect(38, 14, 18, 22); }); winMat.map = winTex;
+{ const R = rng(4), gable = (w, h, d, roof) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(0, h + roof); s.lineTo(-w / 2, h); const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2); return g; };
+  for (let i = 0; i < 9; i++) { const w = 0.05 + R() * 0.012, h = 0.03 + R() * 0.01, d = 0.045 + R() * 0.01, x = HALL[0] - 0.4 + i * 0.066 + (R() - 0.5) * 0.01, z = HALL[1] + 0.105 + (i % 2) * 0.05 + (R() - 0.5) * 0.008;
+    const hs = new THREE.Group(); hs.position.set(x, TOP, z); hs.rotation.y = (R() - 0.5) * 0.3; HOUSES.add(hs);
+    mesh(gable(w, h, d, 0.022), std(['#e9dfc8', '#d8b08a', '#cfd6d2', '#e3c9a0'][i % 4], { roughness: 0.9 }), { parent: hs });
+    { const ang = Math.atan2(0.022, w / 2), len = Math.hypot(w / 2, 0.022) * 1.16, rm = std('#5b3a2e', { roughness: 0.8 }); for (const sx of [-1, 1]) mesh(new THREE.BoxGeometry(len, 0.004, d * 1.08), rm, { pos: [sx * w * 0.27, h + 0.011 + 0.002, 0], rot: [0, 0, -sx * ang], parent: hs }); }
+    mesh(new THREE.PlaneGeometry(w * 0.8, h * 0.7), winMat, { pos: [0, h * 0.52, d / 2 + 0.0006], parent: hs }); mesh(new THREE.PlaneGeometry(d * 0.8, h * 0.7), winMat, { pos: [w / 2 + 0.0006, h * 0.52, 0], rot: [0, Math.PI / 2, 0], parent: hs }); } }
+
+// ------------------------------------------------------------------ the pins: a brass needle, a red glass head, a paper flag with the address
+const PIN = PINS.map(([k, lon, lat, side, hgt]) => { const [x, z] = toMap(lon, lat), grp = new THREE.Group(); grp.userData = { x, z, y: groundY(lon, lat) }; S.add(grp);
+  mesh(new THREE.CylinderGeometry(0.0045, 0.0012, hgt, 10), std('#d2aa52', { metalness: 0.95, roughness: 0.22 }), { pos: [0, hgt / 2, 0], parent: grp });
+  mesh(new THREE.SphereGeometry(0.034, 28, 18), new THREE.MeshPhysicalMaterial({ color: '#c81e2a', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }), { pos: [0, hgt + 0.022, 0], parent: grp });
+  const lab = canvasTex(760, 240, (g) => { g.fillStyle = '#f6f0de'; g.fillRect(0, 0, 760, 240); const im = g.getImageData(0, 0, 760, 240); for (let i = 0; i < 760 * 240; i++) { const n = (hash2(i % 760, (i / 760) | 0) - 0.5) * 12; im.data[i * 4] += n; im.data[i * 4 + 1] += n; im.data[i * 4 + 2] += n; } g.putImageData(im, 0, 0);
+    g.fillStyle = '#c81e2a'; g.fillRect(0, 0, 760, 14); g.fillStyle = '#17140f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '112px "Anton-400"'; let s = 112; while (g.measureText(UI[k]).width > 700) { s -= 4; g.font = `${s}px "Anton-400"`; } g.fillText(UI[k], 380, 92);
+    g.font = `bold 50px ${TYPE}`; s = 50; while (g.measureText(UI[k + 'a']).width > 700) { s -= 2; g.font = `bold ${s}px ${TYPE}`; } g.fillText(UI[k + 'a'], 380, 190); });
+  const hinge = new THREE.Group(); hinge.position.set(0, hgt - 0.05, 0); grp.add(hinge);
+  const flag = mesh(new THREE.PlaneGeometry(0.42, 0.133, 8, 2), std('#ffffff', { map: lab, roughness: 0.88, side: THREE.DoubleSide }), { pos: [side * 0.22, 0, 0.002], parent: hinge });
+  { const p = flag.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.012 * Math.sin((p.getX(i) / 0.21) * 2.2 + side)); p.needsUpdate = true; flag.geometry.computeVertexNormals(); }
+  grp.userData.hinge = hinge; grp.userData.hgt = hgt; return grp; });
+// the price tag on the Herttoniemi pin: a manila tag on a string, hanging under the flag
+const TAGG = new THREE.Group(); PIN[2].add(TAGG); TAGG.position.set(-0.21, PIN[2].userData.hgt - 0.1, 0.012);
+{ const tg = canvasTex(760, 360, (g) => { g.fillStyle = '#e2c591'; g.beginPath(); g.moveTo(90, 0); g.lineTo(670, 0); g.lineTo(760, 80); g.lineTo(760, 360); g.lineTo(0, 360); g.lineTo(0, 80); g.closePath(); g.fill();
+    g.fillStyle = '#1a140c'; g.beginPath(); g.arc(380, 52, 20, 0, 7); g.fill(); g.strokeStyle = 'rgba(60,40,20,.5)'; g.lineWidth = 5; g.strokeRect(22, 96, 716, 244);
+    g.fillStyle = '#2a1f12'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `bold 52px ${TYPE}`; g.fillText(UI.priceSub, 380, 140); g.font = '140px "Anton-400"'; let s = 140; while (g.measureText(UI.price).width > 680) { s -= 4; g.font = `${s}px "Anton-400"`; } g.fillText(UI.price, 380, 248); });
+  const m = new THREE.MeshStandardMaterial({ map: tg, alphaTest: 0.5, roughness: 0.85, side: THREE.DoubleSide });
+  mesh(new THREE.CylinderGeometry(0.0012, 0.0012, 0.07, 6), std('#d8cdb4', { roughness: 0.9 }), { pos: [0, -0.035, 0], parent: TAGG });
+  const tagMesh = mesh(new THREE.PlaneGeometry(0.36, 0.17), m, { pos: [0, -0.07 - 0.062, 0], parent: TAGG }); tagMesh.castShadow = true; }
+
+// ------------------------------------------------------------------ the mayors' in-tray, on the table in front of the model
+const TRAY = new THREE.Group(); TRAY.position.set(-0.78, 0, MD / 2 + 0.62); TRAY.rotation.y = 0.08; S.add(TRAY);
+{ const wd = std('#a67844', { roughness: 0.5 }), w = 0.56, d = 0.4, hh = 0.085, th = 0.014;
+  mesh(new THREE.BoxGeometry(w, th, d), wd, { pos: [0, th / 2, 0], parent: TRAY }); mesh(new THREE.BoxGeometry(w, hh, th), wd, { pos: [0, hh / 2, -d / 2], parent: TRAY });
+  mesh(new THREE.BoxGeometry(th, hh, d), wd, { pos: [-w / 2, hh / 2, 0], parent: TRAY }); mesh(new THREE.BoxGeometry(th, hh, d), wd, { pos: [w / 2, hh / 2, 0], parent: TRAY });
+  mesh(new THREE.BoxGeometry(w, hh * 0.55, th), wd, { pos: [0, hh * 0.275, d / 2], parent: TRAY });
+  mesh(new THREE.BoxGeometry(w - 0.03, 0.002, d - 0.03), std('#3f6b52', { roughness: 0.95 }), { pos: [0, th + 0.001, 0], parent: TRAY });                    // green baize, and nothing on it
+  const lab = canvasTex(640, 200, (g) => { g.fillStyle = '#efe7d2'; g.fillRect(0, 0, 640, 200); g.strokeStyle = '#17140f'; g.lineWidth = 6; g.strokeRect(8, 8, 624, 184); g.fillStyle = '#17140f'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '110px "Anton-400"'; g.fillText(UI.tray, 320, 78); g.font = `bold 40px ${TYPE}`; g.fillText(UI.traySub, 320, 158); });
+  const br = std('#c9a24a', { metalness: 0.9, roughness: 0.3 }); mesh(new THREE.BoxGeometry(0.25, 0.086, 0.004), br, { pos: [0, 0.052, d / 2 + th / 2 + 0.002], parent: TRAY });
+  mesh(new THREE.PlaneGeometry(0.23, 0.072), std('#ffffff', { map: lab, roughness: 0.8 }), { pos: [0, 0.052, d / 2 + th / 2 + 0.0045], parent: TRAY });
+  const pen = new THREE.Group(); pen.position.set(0.12, 0.012, 0.34); pen.rotation.y = 0.2; TRAY.add(pen);                                                     // a fountain pen, capped
+  mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.26, 16), new THREE.MeshPhysicalMaterial({ color: '#0e1320', roughness: 0.15, clearcoat: 1 }), { rot: [0, 0, Math.PI / 2], parent: pen });
+  mesh(new THREE.CylinderGeometry(0.0118, 0.0118, 0.012, 16), br, { pos: [0.05, 0, 0], rot: [0, 0, Math.PI / 2], parent: pen }); }
+
+// ------------------------------------------------------------------ the neighbourhood noticeboard, standing in front of the model
+const NB = new THREE.Group(); NB.position.set(HALL[0] - 0.13, 0, MD / 2 + 0.5); NB.rotation.y = 0; S.add(NB);
+{ const post = std('#4a3120', { roughness: 0.6 }), bw = 0.62, bh = 0.44, by = 0.3;
+  for (const sx of [-1, 1]) mesh(rbox(0.035, by + bh + 0.06, 0.035, 0.005), post, { pos: [sx * (bw / 2 + 0.018), (by + bh + 0.06) / 2, 0], parent: NB });
+  mesh(rbox(bw + 0.14, 0.03, 0.09, 0.006), post, { pos: [0, by + bh + 0.05, 0.015], rot: [0.12, 0, 0], parent: NB });
+  const cork = canvasTex(1024, 720, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = 0.62 + fbm(x / 9, y / 9, 3) * 0.5 + (hash2(x, y) - 0.5) * 0.22, i = (y * w + x) * 4; im.data[i] = 176 * v; im.data[i + 1] = 124 * v; im.data[i + 2] = 78 * v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); });
+  mesh(new THREE.BoxGeometry(bw, bh, 0.02), std('#ffffff', { map: cork, roughness: 0.95 }), { pos: [0, by + bh / 2, 0], parent: NB });
+  const hd = canvasTex(900, 110, (g) => { g.fillStyle = '#26301f'; g.fillRect(0, 0, 900, 110); });
+  mesh(new THREE.PlaneGeometry(bw - 0.03, 0.062), std('#ffffff', { map: hd, roughness: 0.7 }), { pos: [0, by + bh - 0.04, 0.0105], parent: NB });
+  const R = rng(31), note = (x, y, w, h, rot, col, draw) => { const tx = canvasTex(Math.round(w * 2000), Math.round(h * 2000), (g, cw, ch) => { g.fillStyle = col; g.fillRect(0, 0, cw, ch); draw(g, cw, ch); });
+    const m = mesh(new THREE.PlaneGeometry(w, h, 4, 4), std('#ffffff', { map: tx, roughness: 0.9, side: THREE.DoubleSide }), { pos: [x, by + y, 0.012 + R() * 0.004], rot: [0, 0, rot], parent: NB });
+    const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.006 * Math.max(0, -p.getY(i) / h + 0.1) ** 2 * 6); p.needsUpdate = true; m.geometry.computeVertexNormals(); m.castShadow = true;
+    mesh(new THREE.SphereGeometry(0.009, 14, 10), new THREE.MeshPhysicalMaterial({ color: ['#c81e2a', '#2a5fc8', '#e0b020', '#2f8f4f'][Math.floor(R() * 4)], roughness: 0.15, clearcoat: 1 }), { pos: [x, by + y + h / 2 - 0.014, 0.022], parent: NB }); return m; };
+  const bars = (g, w, h, n, c = 'rgba(40,36,30,.5)') => { g.fillStyle = c; for (let i = 0; i < n; i++) g.fillRect(w * 0.1, h * (0.3 + i * 0.6 / n), w * (0.45 + R() * 0.35), Math.max(3, h * 0.035)); };
+  note(-0.2, 0.3, 0.13, 0.17, -0.05, '#e9e2cf', (g, w, h) => { g.fillStyle = 'rgba(40,36,30,.7)'; g.fillRect(w * 0.1, h * 0.1, w * 0.6, h * 0.07); bars(g, w, h, 7); });
+  note(-0.215, 0.11, 0.12, 0.12, 0.04, '#cfe0e6', (g, w, h) => { g.fillStyle = 'rgba(40,60,80,.55)'; g.fillRect(w * 0.12, h * 0.12, w * 0.76, h * 0.42); bars(g, w, h * 1.3, 3); });
+  note(0.21, 0.29, 0.14, 0.11, 0.06, '#f0d9a0', (g, w, h) => { g.fillStyle = 'rgba(40,36,30,.7)'; g.fillRect(w * 0.1, h * 0.14, w * 0.5, h * 0.1); bars(g, w, h, 4); });
+  note(0.215, 0.11, 0.12, 0.15, -0.03, '#e9e2cf', (g, w, h) => { bars(g, w, h * 0.8, 5); g.strokeStyle = 'rgba(40,36,30,.6)'; g.lineWidth = 2; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(w * i / 6, h * 0.74); g.lineTo(w * i / 6, h); g.stroke(); } });
+  NB.userData.card = note(0, 0.185, 0.25, 0.165, 0.025, '#fbf6e6', (g, w, h) => { g.strokeStyle = '#17140f'; g.lineWidth = 6; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = '#17140f'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `bold ${Math.round(h * 0.11)}px ${TYPE}`; g.fillText(UI.cardSub, w / 2, h * 0.24); g.font = `${Math.round(h * 0.4)}px "Anton-400"`; let s = h * 0.4; while (g.measureText(UI.card).width > w * 0.84) { s -= 4; g.font = `${Math.round(s)}px "Anton-400"`; } g.fillText(UI.card, w / 2, h * 0.6);
+    g.fillStyle = 'rgba(40,36,30,.45)'; g.fillRect(w * 0.2, h * 0.84, w * 0.6, 5); }); }
+castAll(S); SEA.castShadow = false;
+
+// ------------------------------------------------------------------ the camera: five framings of one object. [from, to], [look from, to], fov, aperture, flag yaw
+const hx = HALL[0], hz = HALL[1], ty = MD / 2 + 0.62, nbx = HALL[0] - 0.13, nbz = MD / 2 + 0.5;
+// p camera from→to, l look from→to, f the point in focus, ap aperture, tilt the tilt-shift band, yaw/pitch of the flags, key the lamp
+const SHOTS = [
+  { p: [[-0.3, 3.9, 2.72], [-0.3, 3.15, 2.12]], l: [[-0.3, 0, 0.0], [-0.3, 0.05, 0.04]], f: [-0.3, 0.1, 0.2], fov: 44, ap: 4, tilt: 14, tc: 0.6, tb: 0.4, yaw: 0, pitch: -0.9, key: 34 },
+  { p: [[hx + 0.34, 0.5, hz + 2.2], [hx + 0.22, 0.46, hz + 2.0]], l: [[hx - 0.2, 0.42, hz], [hx - 0.2, 0.41, hz]], f: [hx, 0.5, hz], fov: 30, ap: 24, tilt: 0, yaw: 0.12, pitch: -0.12, key: 26, hide: [0, 1] },
+  { p: [[-0.72, 1.3, ty + 1.5], [-0.76, 1.18, ty + 1.36]], l: [[-0.78, 0.05, ty - 0.2], [-0.78, 0.05, ty - 0.2]], f: [-0.78, 0.05, ty + 0.1], fov: 32, ap: 34, tilt: 0, yaw: 0, pitch: -0.5, key: 34 },
+  { p: [[hx + 0.16, 0.075, hz + 0.44], [hx + 0.1, 0.07, hz + 0.38]], l: [[hx - 0.13, 0.07, hz + 0.02], [hx - 0.13, 0.068, hz + 0.02]], f: [hx - 0.08, 0.04, hz + 0.13], fov: 30, ap: 36, tilt: 0, yaw: 0, pitch: -0.1, key: 12, hide: [0, 1] },
+  { p: [[nbx + 0.14, 0.5, nbz + 1.42], [nbx + 0.08, 0.48, nbz + 1.28]], l: [[nbx, 0.47, nbz], [nbx, 0.465, nbz]], f: [nbx, 0.48, nbz], fov: 30, ap: 26, tilt: 0, yaw: 0, pitch: -0.3, key: 18 }];
+const shotAt = (t) => (t < T.s2 ? 0 : t < T.s3 ? 1 : t < T.s4 ? 2 : t < T.s5 ? 3 : 4), TS = () => [T.s1, T.s2, T.s3, T.s4, T.s5, DUR];
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 40), _t = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3();
+let FOCUS = 3;
+function poseCam(t) { const i = shotAt(t), s = SHOTS[i], ts = TS(), k = smooth((t - ts[i]) / (ts[i + 1] - ts[i]));
+  cam.position.lerpVectors(_a.set(...s.p[0]), _b.set(...s.p[1]), k); _t.lerpVectors(_a.set(...s.l[0]), _b.set(...s.l[1]), k); cam.position.y += 0.004 * Math.sin(t * 0.9);
+  if (cam.fov !== s.fov) { cam.fov = s.fov; cam.updateProjectionMatrix(); } cam.lookAt(_t); cam.updateMatrixWorld(true); FOCUS = cam.position.distanceTo(_a.set(...s.f)); return s; }
+
+// ------------------------------------------------------------------ the state at t
+function stateAt(t) {
+  const s = poseCam(t), i = shotAt(t);
+  PIN.forEach((p, j) => { const { x, z, y, hinge } = p.userData, kIn = clamp((t - LAND[j] + 0.4) / 0.4), bob = Math.exp(-Math.max(0, t - LAND[j]) * 9) * Math.sin(Math.max(0, t - LAND[j]) * 40) * 0.05;
+    p.position.set(x, y - 0.012 + (1 - ease.io(kIn)) * 1.1, z); p.visible = t > LAND[j] - 0.4 && !(s.hide || []).includes(j); p.rotation.set(bob, s.yaw, bob * 0.6); hinge.rotation.x = s.pitch; hinge.scale.setScalar(clamp((t - LAND[j]) / 0.25) * 0.999 + 0.001); });
+  const kt = ease.back((t - EV.tag) / 0.6); TAGG.visible = t > EV.tag; TAGG.rotation.z = (1 - kt) * 0.9 + 0.06 * Math.sin(t * 2.2) * Math.exp(-Math.max(0, t - EV.tag) * 0.5); TAGG.rotation.y = -s.yaw * 0.5;
+  TRAY.visible = i === 2; NB.visible = i === 4;
+  const hk = i === 0 ? 0.6 * clamp((t - LAND[2]) / 0.8) : i === 1 ? 0.6 + 0.4 * ease.io((t - EV.hall) / 1.2) : 1, fl = 1 + 0.04 * Math.sin(t * 13) * Math.sin(t * 3.1);
+  const lv = (i === 3 ? 1.5 : 2.6) * hk * fl; louvres.color.setRGB(0.55 * lv, 0.85 * lv, 1.0 * lv); hallLight.intensity = 0.5 * hk * fl; hallGlow.material.opacity = (i === 3 ? 0.12 : 0.34) * hk; hallGlow.scale.setScalar((i === 4 ? 0.5 : 0.16) + 0.12 * hk);
+  const wk = i < 3 ? 0.55 : 0.55 + 0.45 * ease.io((t - EV.windows) / 0.8); winMat.color.setRGB(2.0 * wk, 1.25 * wk, 0.55 * wk);
+  // the lamp: full on the wide shot, pulled down when the hall is the light, warm again on the noticeboard
+  key.intensity = i === 1 ? lerp(22, 12, ease.io((t - EV.hall) / 1.2)) : s.key; moon.intensity = [0.3, 0.3, 0.25, 0.45, 0.3][i];
+  if (i === 2) { key.target.position.set(-0.78, 0, ty + 0.1); } else if (i === 4) { key.target.position.set(nbx, 0.3, nbz); } else key.target.position.set(0.1, 0, 0.2);
+  key.target.updateMatrixWorld();
+  return s;
+}
+
+// ------------------------------------------------------------------ the frame
+const tag = (g, text, x, y, { size = 26, a = 1 } = {}) => { if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.font = `700 ${size}px RobotoCondensed`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let s = size; while (g.measureText(text).width > W - 140 && s > 18) { s -= 1; g.font = `700 ${s}px RobotoCondensed`; }
+  const w = g.measureText(text).width + 36; g.fillStyle = 'rgba(8,10,12,.74)'; g.beginPath(); g.roundRect(x - w / 2, y - s * 0.85, w, s * 1.7, 8); g.fill(); g.fillStyle = 'rgba(255,240,214,.94)'; g.fillText(text, x, y); g.restore(); };
+const TAGS = [['tag1', T.s1 + 1.2, T.s2 - 0.1], ['tag2', T.s2 + 1.0, T.s3 - 0.1], ['tag3', T.s3 + 1.2, T.s4 - 0.1], ['tag4', T.s4 + 1.0, T.s5 - 0.1], ['tag5', T.s5 + 1.4, DUR - 0.2]];
+let BUSY = null;
+function frame(t, captions = true, kForce = 0) {
+  const K = kForce || Number(Q.get('subs') || 0) || 3, SH = 0.5 / FPS, s = stateAt(t);
+  shoot(S, cam, { K, t, seed: Math.floor(t * 24), grade: { focus: FOCUS, aperture: s.ap, maxBlur: 28, tilt: s.tilt, tiltCenter: s.tc ?? 0.5, tiltBand: s.tb ?? 0.3, exposure: 0.95, bloomA: 0.3, bloomB: 0.24, threshold: 1.1, vignette: 0.7, streak: 0.06, streakThreshold: 4, grain: 0.05,
+      lift: [0.008, 0.007, 0.012], gain: [1.03, 1.0, 0.97], sat: 1.04, contrast: 1.12 },
+    update(j) { const tt = t + ((j + 0.5) / K - 0.5) * SH; poseCam(tt); } });
+  const g = g2d; g.setTransform(1, 0, 0, 1, 0, 0);
+  CAP.bug(g);
+  for (const [k, a0, a1] of TAGS) tag(g, UI[k], W / 2, 1760, { a: clamp((t - a0) / 0.3) * clamp((a1 - t) / 0.3) });
+  if (captions) CAP.draw(g, P, t, { busy: BUSY || {} });
+  return out;
+}
+frame(1.0, false, 1);
+if (Q.get('busy') !== '0') BUSY = CAP.measureBusy(g2d, P, (t) => frame(t, false, 1), 3);
+const cueNames = ['pin1', 'pin2', 'pin3', 'pin4', 'pin5', 'tag', 'hall', 'tray', 'windows', 'card'];
+window.__film = { fps: FPS, frames: Math.round(DUR * FPS), events: { ...T, lang: LANG, ...EV, cueNames, ...CAP.events(P), quiet: [] }, lang: LANG,
+  report: { ...CAP.report(g2d, P, { keep: () => [], busy: BUSY || {} }), look: 'night kit: a table model of Helsinki (layered card, glass sea), desk lamp, depth of field' },
+  frame(i, q = 0.92) { return frame(i / FPS).toDataURL('image/jpeg', q); },
+  still(t) { return frame(t).toDataURL('image/png'); } };
+window.__ready = true;

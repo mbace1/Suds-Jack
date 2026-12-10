@@ -70,3 +70,30 @@ A paper map of HELSINKI on the corkboard. Five pins go in, each with its street 
 5. punchline: "The neighbors were / told about / a [yard shop]."
 Tags: the five addresses as pin flags; "SOURCE: HELSINGIN UUTISET, YLE"; "PERMIT PENDING · ANNOUNCED WITH A HEAT DEAL IN SEPTEMBER". No register, no bill, no secrecy claim: none of the unread material is needed.
 To verify before stills lock: the article's date and its exact count; the Yle wording about the mayors; what exactly the association was told about (pihamyymälä), by whom; Onzero's and the city's responses.
+
+## Helsinki cut stills (10 Dec) — owner: "Yes, rework and make stills. Needs to look impressive."
+`previews/not-yet-listed-helsinki-stills.png` (contact sheet), `previews/not-yet-listed-helsinki-still-1..5.png`. Source: `clay/listed-hel/` (film.html, film.js, copy.json), the night kit in 3D; the old film in `clay/register/` is untouched.
+Render: `NODE_PATH=$(npm root -g) node pipeline/render.mjs clay/listed-hel/film.html <out> --fonts am/代码工程/lib/fonts --lang en --stills 4.6,8.6,13.2,17.4,22.4` (about 2 min).
+
+**The look:** one object, explored by a camera — a table model of Helsinki at night under a warm desk lamp. The coast is three layers of cut card carrying a printed street map; the sea is dark glass with a chart grid; about 2,300 small card blocks stand where the city is thick; brass pins with red glass heads carry paper flags. Real shadows, depth of field on every shot, a tilt-shift band on the wide one.
+
+| # | shot | caption | tag |
+|---|---|---|---|
+| 1 | the model from above, five pins with their addresses | Helsinki is / handling at least / [five] new / data centers. | SOURCE: HELSINGIN UUTISET · YLE |
+| 2 | the Herttoniemi pin: its flag, a manila price tag (ABOUT €4,000,000,000), the hall lit from inside, houses in front | One of them / costs about / [four billion] euros. | HERTTONIEMI · BUILDING PERMIT PENDING |
+| 3 | an empty in-tray on the table edge, labelled IN · MAYORS' OFFICE; the model out of focus behind | The mayors say / they had / [not heard] of it. | ANNOUNCED WITH A HEAT DEAL IN SEPTEMBER · SAY THEY HAD NOT HEARD |
+| 4 | macro: two of the houses, windows lit, the hall's louvres glowing behind them | Neither had / the [neighbors]. | THE RESIDENTS' ASSOCIATION, AS REPORTED BY YLE |
+| 5 | the noticeboard: one card, NOTICE TO NEIGHBORS · YARD SHOP; under the board, the houses and the hall out of focus | The neighbors / were told about / a [yard shop]. | AS REPORTED BY YLE |
+
+All five captions measure under 800 px and inside the safe area (721, 739, 676, 617, 664). Timeline 24.2 s before retiming.
+
+**Sources — search summaries only; no page was opened on this machine. Every caption is marked UNCHECKED in copy.json.**
+Helsingin Uutiset 10030411 (at least five projects, the addresses); Yle 74-20259369 and Helsingin Uutiset 9991806 (about EUR 4bn, 120 MW, Herttoniemi, permit pending; the mayors had not heard); Yle 74-20259039 (the residents' association was told about a pihamyymälä, not the data centre).
+
+**Unverified / to read before any build:** the article's date and exact count; Yle's wording about the mayors; who told the association about the yard shop, and when; the developer's and the city's responses (none is on screen yet). The project was not unannounced (heat deal with Helen, about 1 Sep 2026): the film says only what the mayors and the association say, and tag 3 carries the September announcement. Myllypuro's project is Helen's own; "private" is not said on screen.
+**Invented props:** the price tag, the in-tray and the noticeboard. Tag 4 and the board's label are ours. The coastline is hand-drawn and stylised, pins are approximate, nothing is to scale (the plaque says so). The developer is not named.
+
+**What looks good:** shots 2 and 4 (the flag-and-tag stack over the glowing hall; the lit houses against the louvres) read as a photographed model. Shot 5 is clear at a glance.
+**What still looks weak:** shot 1 leaves the bottom fifth as dark table, the caption sits over the north of the map, and the card blocks hide much of the printed streets, so it reads "a city model" before it reads "Helsinki"; the hall is nearly lost in it. Shot 3's tray is legible but plain, with its label small and the table around it very dark. In shot 5 the hall itself is hidden behind the houses; only its glow shows. The flags turn to face each camera (a cheat between cuts), and two pins are hidden in shots 2 and 4 because their flags crossed the lens.
+
+**The full build still needs:** pin landings and the tag's swing timed to the plan; focus pulls inside shots 2, 4 and 5; a sound kit of its own — suggestion: the MODEL-MAKER'S TABLE: a desk lamp's hum and a clock as the only bed, each pin a dry tap into cork and card with a brass ring, the price tag's string creak, the hall's fans rising as a cold drone when it lights, one sheet of paper for the in-tray that never comes (silence there), a noticeboard pin for the card; no music. score.py, the loop cut, QA.
