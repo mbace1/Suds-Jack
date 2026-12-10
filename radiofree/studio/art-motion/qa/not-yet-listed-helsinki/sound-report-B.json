@@ -1,0 +1,49 @@
+{
+ "wav": "clay/listed-hel/build/en/b/score.wav",
+ "measured": {
+  "I": -14.2,
+  "LRA": 4.0,
+  "TP": -3.0
+ },
+ "limiter": [
+  "None:14.0",
+  "-2:14.0",
+  "-3:13.6",
+  "-4:12.8",
+  "-5:12.4",
+  "-6:12.4",
+  "-7:11.9",
+  "-8:11.6",
+  "-9:11.1"
+ ],
+ "ducks": [],
+ "quiet": [],
+ "checks": [
+  {
+   "check": "loudness",
+   "result": "pass",
+   "why": "-14.2 LUFS integrated (target -14.0)"
+  },
+  {
+   "check": "true peak",
+   "result": "pass",
+   "why": "-3.0 dBTP (at most -1.0)"
+  },
+  {
+   "check": "silence",
+   "result": "pass",
+   "why": "no unmarked gap over 1.5 s"
+  },
+  {
+   "check": "continuity",
+   "result": "pass",
+   "why": "1% of the film below \u221235 dBFS outside the quiet spans (at most 8%)"
+  },
+  {
+   "check": "coverage",
+   "result": "pass",
+   "why": "10/10 cues have a sound within 40 ms"
+  }
+ ],
+ "placed": 63
+}
