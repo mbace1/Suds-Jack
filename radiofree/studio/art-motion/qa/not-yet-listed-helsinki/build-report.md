@@ -1,6 +1,6 @@
 # not-yet-listed-helsinki — en master, built by pipeline
 
-**PASSED**: 112 pass, 0 warn, 0 fail (preview build: unread languages warn)
+**PASSED**: 113 pass, 0 warn, 0 fail (preview build: unread languages warn)
 
 - length 25.60 s · holds none
 - delivered -14.0 LUFS, -1.8 dBTP, LRA 7.7
@@ -66,6 +66,7 @@
 | text | copy ui.fSwe | pass | all languages |
 | text | copy ui.fNor | pass | all languages |
 | text | copy ui.fRus | pass | all languages |
+| text | copy ui.fHel | pass | all languages |
 | text | message: argument | pass | 34 words: Finland counts 145 data-center projects; Helsinki has five private ones pending; one costs |
 | text | message: one sentence | pass | 34 words (at most 35) |
 | text | message: roles | pass | setup → evidence → evidence → evidence → punchline |
@@ -78,7 +79,7 @@
 | text | reading time en:count | pass | on screen 4.95 s, needs 3.00 s (40 chars at 20/s + 1 s) |
 | text | last word en:count | pass | last word up 3.80 s (at least 0.8) |
 | text | key detail en:count | pass | covers nothing the shot needs |
-| text | scrim en:count | pass | picture behind: edge 10.98 → scrim 0.26 |
+| text | scrim en:count | pass | picture behind: edge 14.04 → scrim 0.41 |
 | text | width en:five | pass | widest line 693 px (limit 800) |
 | text | safe zone en:five | pass | box {'x': 183, 'y': 162, 'w': 715, 'h': 308} |
 | text | reading time en:five | pass | on screen 4.15 s, needs 3.15 s (43 chars at 20/s + 1 s) |
@@ -96,7 +97,7 @@
 | text | reading time en:mayors | pass | on screen 3.65 s, needs 3.00 s (40 chars at 20/s + 1 s) |
 | text | last word en:mayors | pass | last word up 2.37 s (at least 0.8) |
 | text | key detail en:mayors | pass | covers nothing the shot needs |
-| text | scrim en:mayors | pass | picture behind: edge 11.78 → scrim 0.3 |
+| text | scrim en:mayors | pass | picture behind: edge 11.58 → scrim 0.29 |
 | text | width en:shop | pass | widest line 664 px (limit 800) |
 | text | safe zone en:shop | pass | box {'x': 197, 'y': 162, 'w': 686, 'h': 308} |
 | text | reading time en:shop | pass | on screen 5.20 s, needs 3.10 s (42 chars at 20/s + 1 s) |

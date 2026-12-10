@@ -188,3 +188,20 @@ Finland counts 145 data-center projects; the grid operator says about a tenth of
 #Helsinki #Finland #DataCenters #AI
 ```
 YouTube Shorts title: `Not Yet Listed: Helsinki's data centers | Radio Free Helsinki`. Nothing is marked NOW.
+
+## Helsinki cut v3 (fixes), 11 Dec — owner: "Fix and render."
+Captions and tags unchanged from v2. Same file names; v2 is replaced.
+**Fixed**
+- **Finland map:** eight town names in big letters (Turku, Tampere, Lappeenranta, Kuopio, Kajaani, Oulu, Rovaniemi on the card; HELSINKI on the water under the city, clear of its own pins); the coast and borders inked; lakes outlined, the specks cut from 260 to 90; brighter shallows round the shore. The counter card is larger (0.86 wide, was 0.7).
+- **"About a tenth" visible:** the fifteen brass pins stand three times as tall as the rest, with polished heads twice the size that throw a highlight and a shadow; the 130 others are short, matte, dark.
+- **The dive:** eased at both ends (smootherstep), a short shutter while it moves, and it LANDS at 5.25 s: the frame is still and sharp on the red ring for 0.55 s (16 frames) before the cut.
+- **The metro thread:** laid flat on the card (it hung at 0.045 and crossed the houses' fronts), its stations flush brass studs instead of standing nails, and re-routed south of the houses' street. Out of the lens altogether in the two macros (houses, noticeboard).
+- **The flags:** one orientation for every camera (leaning back 45°, one scale); they no longer turn between cuts.
+- Found on the way: a comment had swallowed the call that drops the 145 pins (the map rendered bare, the counter at 0) — caught on the second look, before the long render.
+**Not fixed**
+- Two pins (Länsisatama, Kruununhaka) stay hidden in the price-tag shot and the houses macro: their flags sit on the lens's line of sight. No pin appears or vanishes inside a framing.
+- In the wide, the brass pins are still small (orange dots among dark ones); they read as metal only from the dive on.
+- The model's metro line is not the real alignment east of Kulosaari (it bends round the houses); the plaque says the model is not to scale.
+**Files.** `films/10-12-Helsinki9-Not-Yet-Listed.mp4` (28.61 s with the sign-off, −14.4 LUFS, −3.4 dBTP, sound A), `-loop.mp4` (25.60 s, −14.0 LUFS, −1.8 dBTP), `.en.srt`; previews `…-Helsinki-en.mp4` (A, −14.5 LUFS, −3.3 dBTP) and `…-en-B.mp4` (B, −14.1 LUFS, −1.4 dBTP); stills and contact sheet refreshed.
+**QA.** Pipeline report 113 pass, 0 warn, 0 fail (A). Sound 5/5 for A and for B, 13/13 cues within 40 ms each (the timeline did not move, so the cues did not). 14 frames across the film read: no black frames, no caption overlap, the counter climbs 0 → 84 → 145, the landing is sharp, no thread across the houses.
+**Still unverified:** as v2 — every fact is from search summaries, all five captions UNCHECKED in copy.json. Nothing is marked NOW. Nobody has listened to either sound version.
