@@ -53,3 +53,20 @@ Not posted. Needs a rework of the message before anything else (what the registe
 - **Confirmed by several summaries:** bill submitted 29 Oct 2026; 0.5 MW threshold; Huoltovarmuuskeskus keeps it; reports owner, ultimate beneficiary, operator, electricity use; no permit power (cannot block a project). New: registration is tied to the planned data-centre electricity tax support (only registered centres would qualify) — ESS/Uutissuomalainen, Suomenmaa.
 - **A clearer story surfaced: Helsinki.** Yle (yle.fi/a/74-20259369): a developer, Onzero, wants to start a data centre along Itäväylä next year, about EUR 4bn and 120 MW; headline says the project "löi Helsingin päättäjät ällikällä: pormestarit eivät olleet kuulleetkaan" (took Helsinki's decision-makers by surprise; the mayors had not heard of it). 2 Dec council question hour: Mia Haglund (Left Alliance) asked how the city's data-centre principles are met and how open the projects are; Amanda Pasanen (Greens) asked about the Herttoniemi project's noise and how residents and decision-makers are informed; deputy mayor Johanna Laisaari answered. The answers themselves are unread.
 - **Proposed rework (not built):** drop "the list is secret" as the message. Plain message instead: *nobody is told.* "A EUR 4bn data centre was planned in Helsinki. The mayors heard about it from reporters. Finland's fix is a register — which cannot stop anything." Working title: NOBODY TOLD THE MAYOR. Needs: the Yle article's date and exact wording, the city's answer on 2 Dec, Onzero's response.
+
+## Owner's link, 10 Dec: Helsingin Uutiset, "Helsingissä vireillä ainakin viisi uutta datakeskusta – nämä ovat paikat"
+(helsinginuutiset.fi/paikalliset/10030411; read as a search summary, the page itself not opened.)
+- The city is handling **at least five private data-centre projects**. Named: **Herttoniemi**, Mekaanikonkatu (the ~EUR 4bn one; building permit pending); **Myllypuro**, Vuokkiniemenkatu 30 (Helen's); **Kruununhaka**, Mariankatu 22; **Länsisatama**, Porkkalankatu 11; **Itäkeskus**, Itäkatu 1. A possible sixth: **Lassila**, Kaupintie 3 (the leaseholder has asked whether a data centre could go on the city's plot).
+- Separately the city's OWN plan aims at 2-3 new data centres and names five candidate areas (Myllypuro, Salmisaari, Heikinlaakso, Malmi, Östersundom); not yet approved; Heikinlaakso residents oppose.
+- Yle (74-20259039) headline: the Herttoniemi residents' association was told about a "pihamyymälä" (a yard shop) but not about the four-billion-euro data centre: "Olin aika yllättynyt".
+- Caution (10 Dec check): the Herttoniemi project was not secret — Onzero's waste-heat deal with Helen was reported around 1 Sep 2026. Say what is supportable: the mayors and the residents' association say they had not heard of it.
+
+### Rework proposal: NOT YET LISTED, the Helsinki cut (same title, same map-and-pins device, a message a stranger gets in one pass)
+A paper map of HELSINKI on the corkboard. Five pins go in, each with its street address. The fourth-billion one gets a price tag. Then the neighbours' noticeboard: one small card, YARD SHOP.
+1. setup: "Helsinki is handling / at least [five] new / data centers."
+2. evidence: "One of them / costs about / [four billion] euros."
+3. evidence: "The mayors say / they had [not heard] / of it."
+4. evidence: "Neither had / the [neighbors]."
+5. punchline: "The neighbors were / told about / a [yard shop]."
+Tags: the five addresses as pin flags; "SOURCE: HELSINGIN UUTISET, YLE"; "PERMIT PENDING · ANNOUNCED WITH A HEAT DEAL IN SEPTEMBER". No register, no bill, no secrecy claim: none of the unread material is needed.
+To verify before stills lock: the article's date and its exact count; the Yle wording about the mayors; what exactly the association was told about (pihamyymälä), by whom; Onzero's and the city's responses.
