@@ -1,21 +1,20 @@
 1
-00:00:00,600 --> 00:00:05,150
-Helsinki is handling at least five new
-data centers.
+00:00:00,600 --> 00:00:05,550
+Finland counts 145 data-center projects.
 
 2
-00:00:05,900 --> 00:00:09,950
-One of them costs about four billion
-euros.
+00:00:06,400 --> 00:00:10,550
+Helsinki has five private projects
+pending.
 
 3
-00:00:10,700 --> 00:00:14,550
-The mayors say they had not heard of it.
+00:00:11,300 --> 00:00:14,950
+One costs about four billion euros.
 
 4
-00:00:15,300 --> 00:00:18,550
-Neither had the neighbors.
+00:00:15,700 --> 00:00:19,350
+The mayors say they had not heard of it.
 
 5
-00:00:19,300 --> 00:00:23,900
+00:00:20,100 --> 00:00:25,300
 The neighbors were told about a yard shop.

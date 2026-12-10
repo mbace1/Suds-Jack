@@ -134,3 +134,57 @@ Not to be confused with the city's OWN policy: enable 2-3 data centres, five can
 - Fingrid: connection AGREEMENTS for data centres ~5 GW (18 Aug 2026), over 5 GW by October; ENQUIRIES over 50 GW for data centres (over 100 GW all consumption); Fingrid's Jussi Jyrinsalo to Yle: about a tenth of the enquiries will be built.
 - Minister Ranne (earlier): 100-200 projects "under the surface".
 **Usable, if verified:** "Finland counts 145 data-center projects" (EK) and "the grid operator expects about one in ten to be built" (Fingrid). Not usable: any EU ranking.
+
+## Helsinki cut v2: five private projects pending + national numbers (10-11 Dec)
+Owner queried caption 1 ('Helsinki is "handling" ?'); then decided: "five private projects pending", and widen the film
+with national numbers. (A "planned" variant was started and dropped; it was never sent.)
+
+**Structure** (still setup, three evidence, punchline; 25.6 s, 28.6 s with the sign-off):
+| # | shot | caption as rendered | tag |
+|---|---|---|---|
+| 1 | NEW: a paper map of FINLAND on the same table; 145 pins rain in, a counter card climbs to 145, then a dive to a red-ringed Helsinki | Finland counts / [145] data-center / projects. | COUNT: CONFEDERATION OF FINNISH INDUSTRIES (EK) · GRID OPERATOR: ABOUT A TENTH OF ENQUIRIES GET BUILT (two lines) |
+| 2 | the Helsinki model, five pins | Helsinki has [five] / private projects / pending. | SOURCE: CITY OF HELSINKI · HELSINGIN UUTISET, 10 DEC |
+| 3 | the Herttoniemi price tag | One costs about / [four billion] euros. | HERTTONIEMI · 120 MW ANNOUNCED, PERMIT SOUGHT FOR 40 |
+| 4 | the mayors' in-tray | The mayors say / they had / [not heard] of it. | ANNOUNCED WITH A HEAT DEAL IN SEPTEMBER · SAY THEY HAD NOT HEARD |
+| 5 | the houses for 1.5 s, then the noticeboard | The neighbors / were told about / a [yard shop]. | THE RESIDENTS' ASSOCIATION, AS REPORTED BY YLE |
+"Neither had the neighbors." is gone; its houses shot is now the head of shot 5. All lines under 800 px, inside the safe area.
+
+**The Finland shot.** Same table, lamp and frame as the Helsinki model, so it cuts as one film. The outline is hand-drawn
+(about a hundred points: the arm, Lapland, the Bothnian coast, the south coast, Åland); lakes, eighteen town names and the
+Arctic Circle are printed on the card; the seas are a chart, the neighbours dark card. 145 pins, scattered toward the
+towns and the coasts and NOT claimed as real sites: the card on the table reads FINLAND · 145 · DATA-CENTER PROJECTS ·
+MODEL NOT TO SCALE · PINS ILLUSTRATIVE. Fifteen of them (one in ten) are brass and catch the lamp; the rest are dull.
+The last third of the shot dives to Helsinki, ringed in red, and cuts to the Helsinki model. Three look-and-fix passes:
+the first was washed out and too small, the tags sat on the south coast, the glass threw a white glare on the gulf.
+
+**Sound, both versions re-cut** (13 cues each, all within 40 ms; the tram's silence is now shot 4):
+- A (`score.py`, `pipeline/sound/citytram.py` + new `pin_tick`): the 145 are a fast rain of tiny ticks; the count stops on a
+  small bar; Helsinki is ringed on the tune's first note an octave down; then the five struck bars as before.
+- B (`score_b.py`): the teletype rattles off the count, the carriage bell when it stops, a stamp on the ring.
+
+**Files** (same names as before; v1 is replaced).
+`films/10-12-Helsinki9-Not-Yet-Listed.mp4` (28.61 s with the sign-off, −14.4 LUFS, −3.4 dBTP, sound A), `-loop.mp4` (25.60 s,
+−14.0 LUFS, −1.8 dBTP), `.en.srt`; previews `previews/10-12-RFH-Not-Yet-Listed-Helsinki-en.mp4` (A, −14.5 LUFS) and
+`…-en-B.mp4` (B, −14.1 LUFS, −1.4 dBTP). Stills `previews/not-yet-listed-helsinki-still-1..5.png` and the contact sheet.
+**QA.** Pipeline report 112 pass, 0 warn, 0 fail (A). Sound checks 5/5 for A and 5/5 for B. 14 frames across the film and
+the sign-off looked at: no black frames, no caption overlap, the counter reads 145 before the dive, the tags clear the map.
+
+**Weak.** The town names on Finland are too small to read in the wide; the brass pins read as yellow dots rather than
+metal; the dive is motion-blurred (the ring holds it together); the lake district is specks. From v1, unchanged: the metro
+thread crosses in front of the houses; flags turn to face each camera; two pins are hidden in the tag shot.
+
+**Unverified (all five captions still UNCHECKED in copy.json; search summaries only, no page opened).**
+- 145 projects (EK), 60 launched in 2026; "about a tenth of enquiries get built" (Fingrid's Jussi Jyrinsalo to Yle): the
+  tenth is of grid-connection ENQUIRIES, which is why the tag says enquiries and no caption says "one in ten will be built".
+- Five private projects pending: the City of Helsinki's release says "several"; "five" is Helsingin Uutiset's count, 10 Dec.
+- 120 MW announced, permit application for at most 40 MW (Yle 74-20261729).
+- The mayors; the residents' association; the yard shop (the Yle headline only; who told them is unread).
+- Props are invented illustrations (counter card, price tag, in-tray, noticeboard); pin positions on Finland are illustrative.
+
+**Socials copy (DRAFT — NOT approved).**
+```
+Finland counts 145 data-center projects; the grid operator says about a tenth of the enquiries it gets are built. Helsinki has five private projects pending. One costs about four billion euros: 120 megawatts announced, a permit sought for 40. The mayors say they had not heard of it. The neighbors were told about a yard shop.
+
+#Helsinki #Finland #DataCenters #AI
+```
+YouTube Shorts title: `Not Yet Listed: Helsinki's data centers | Radio Free Helsinki`. Nothing is marked NOW.
