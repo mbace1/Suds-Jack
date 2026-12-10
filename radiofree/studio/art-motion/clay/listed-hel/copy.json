@@ -139,6 +139,27 @@
   },
   "tag5": {
    "en": "AS REPORTED BY YLE"
+  },
+  "gulf": {
+   "en": "GULF OF FINLAND"
+  },
+  "gulf2": {
+   "en": "SUOMENLAHTI"
+  },
+  "bay1": {
+   "en": "SEURASAARENSELKÄ"
+  },
+  "bay2": {
+   "en": "VANHANKAUPUNGINLAHTI"
+  },
+  "bay3": {
+   "en": "VARTIOKYLÄNLAHTI"
+  },
+  "metro": {
+   "en": "METRO"
+  },
+  "cup": {
+   "en": "UNTOUCHED"
   }
  },
  "props": "The coastline is hand-drawn and stylised; pin positions are approximate and the blocks are not to scale. No logos, no people. The in-tray, the price tag and the noticeboard are invented props; only the card YARD SHOP carries a reported fact. The developer is not named on screen.",
