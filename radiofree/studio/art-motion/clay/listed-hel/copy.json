@@ -3,7 +3,7 @@
  "cut": "Helsinki cut, 3D stills (10 Dec, en only). Owner, 10 Dec: 'Yes, rework and make stills. Needs to look impressive.' Device: a table model of Helsinki at night under a desk lamp; five map pins with street addresses; one block lit from inside; the neighbours' noticeboard.",
  "series": "rfh",
  "captionSize": "big",
- "argument": "Helsinki is handling at least five new data-center projects; one costs about four billion euros; the mayors and the neighbors say they had not heard of it; the neighbors were told about a yard shop.",
+ "argument": "At least five new data centers are planned in Helsinki; one costs about four billion euros; the mayors and the neighbors say they had not heard of it; the neighbors were told about a yard shop.",
  "langs": [
   "en"
  ],
@@ -19,7 +19,7 @@
    "until": "s2-0.25",
    "hold": "s2",
    "text": {
-    "en": "Helsinki is / handling at least / [five] new / data centers."
+    "en": "At least [five] new / data centers / are planned / in Helsinki."
    },
    "source": "Helsingin Uutiset, 'Helsingissä vireillä ainakin viisi uutta datakeskusta – nämä ovat paikat' (helsinginuutiset.fi/paikalliset/10030411): at least five private data-centre projects pending with the city, with addresses. Search summary only; the page has not been read: UNCHECKED."
   },
@@ -164,6 +164,6 @@
  },
  "props": "The coastline is hand-drawn and stylised; pin positions are approximate and the blocks are not to scale. No logos, no people. The in-tray, the price tag and the noticeboard are invented props; only the card YARD SHOP carries a reported fact. The developer is not named on screen.",
  "post": {
-  "en": "Helsinki is handling at least five new data-center projects. One of them costs about four billion euros. The mayors say they had not heard of it. Neither had the neighbors, who were told about a yard shop."
+  "en": "At least five new data centers are planned in Helsinki. One of them costs about four billion euros. The mayors say they had not heard of it. Neither had the neighbors, who were told about a yard shop."
  }
 }
