@@ -1761,3 +1761,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Pitch B, Gold Medal:** nothing new.
 - **Not Yet Listed:** the bill text's summary gives 1 Apr 2027, so the film's date holds; the "not public" claim is still unread. The Herttoniemi rework has more detail (Mekaanikonkatu plot, permit under review, residents' association heard from Yle, city expects no significant noise); the 2 Dec council answer is still unread.
 - **On hold:** Unread, No Standing — nothing new.
+
+## 10 Dec 07:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** NOW since 2 Dec (eight days); Grok still has not recorded it in POSTED.md's Posted table. Facts unchanged.
+- **All You Can Hear (Coxon 19, BUILT, awaiting the owner):** no new filing or ruling; on-screen facts hold. Still to read before posting: the NJ DEP penalty document and DataOne's wording behind "temporary". Second-suit window opens about 20 Dec.
+- **Not Yet Listed:** caution for the Helsinki rework — the Onzero–Helen heat deal was reported publicly around 1 Sep 2026, so "nobody knew" is too strong; the supportable line is that the mayors and the residents' association say they had not heard of the data centre itself. No permit decision found; HE 282/2026 unchanged.
+- **Pitch B, Gold Medal:** nothing new.
+- **On hold:** Unread, No Standing — nothing new.
