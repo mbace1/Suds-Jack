@@ -123,3 +123,14 @@ Hashtags (Instagram, YouTube): #Helsinki #DataCenters #Herttoniemi #AI
 YouTube Shorts title: "Not Yet Listed: Helsinki's five data centers | Radio Free Helsinki"
 
 **Still unverified.** Every fact is from search summaries; no article was opened on this machine, and all five captions are marked UNCHECKED in `copy.json`. To read before posting: the Helsingin Uutiset article's date and count; Yle's wording about the mayors; who told the residents' association about the yard shop, and when; the developer's and the city's responses (none is on screen). The project was announced with a heat deal in September, which tag 3 says. The price tag, the in-tray, the coffee cup and the noticeboard are invented props that illustrate the reporting; the coastline is hand-drawn, pin positions are approximate and nothing is to scale.
+
+## Research, 10 Dec (owner: are all five planned? "most in EU"?) — search summaries only
+**The five in Helsinki** (City of Helsinki release "Helsingissä vireillä useita datakeskushankkeita"; Helsingin Uutiset 10 Dec): separate private projects, each PENDING with the city, none approved. Herttoniemi (Onzero; ~EUR 4bn, 120 MW announced, but the permit application covers 40 MW — Yle 74-20261729; noise study covers a third; building control: not sufficient; the on-site sign also judged insufficient). Myllypuro (Helen; pending in building control; size not found). Kruununhaka Mariankatu 22, Länsisatama Porkkalankatu 11, Itäkeskus Itäkatu 1: listed as pending; NO size or permit status found — may be small. Caption 1 should say "pending" / "in the works", not "planned".
+Not to be confused with the city's OWN policy: enable 2-3 data centres, five candidate AREAS (Myllypuro, Salmisaari, Heikinlaakso, Malmi, Östersundom), not approved.
+**Finland in Europe — "most in the EU" is NOT supported:**
+- Project count (DC Blueprint pipeline): Germany 58, Spain 52, Finland 41 (8 under construction; median 105 MW). Finland third in that tally.
+- Knight Frank Data Centre Atlas 2026: Finland hosts a 16% share of Europe's 100 MW+ data centres.
+- Confederation of Finnish Industries (EK): 145 data-centre projects in Finland, 60 launched in 2026, 50+ last year. (A Finnish count; no like-for-like EU table found.)
+- Fingrid: connection AGREEMENTS for data centres ~5 GW (18 Aug 2026), over 5 GW by October; ENQUIRIES over 50 GW for data centres (over 100 GW all consumption); Fingrid's Jussi Jyrinsalo to Yle: about a tenth of the enquiries will be built.
+- Minister Ranne (earlier): 100-200 projects "under the surface".
+**Usable, if verified:** "Finland counts 145 data-center projects" (EK) and "the grid operator expects about one in ten to be built" (Fingrid). Not usable: any EU ranking.
