@@ -1,0 +1,4 @@
+# A key-cabinet hook on its screw plate. Millimetres, the plate on the XZ plane, the hook out toward -Y. Our own script.
+units("mm")
+plate = cyl(7, 1.6, segs=24, axis=y, at=(0, -0.8, 0)) | mat("steel", color=(0.6, 0.6, 0.6), metallic=1.0, roughness=0.3)
+wire = tube([(0, -1, 0), (0, -14, 0), (0, -19, -3), (0, -20, -9), (0, -17, -14), (0, -12, -15)], r=1.3) | mat("steel", color=(0.6, 0.6, 0.6), metallic=1.0, roughness=0.3)

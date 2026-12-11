@@ -1,0 +1,6 @@
+# A lever-lock key (Who Has the Key?). Millimetres, lying in the XY plane, the bow at +Z when hung. Our own script.
+units("mm")
+bow = torus(10, 2.6, segs=40) | scale(1, 1, 0.6) | rot(90, 0, 0) | move(0, 0, 0) | mat("brass", color=(0.8, 0.6, 0.22), metallic=1.0, roughness=0.3)
+neck = box(7, 3.2, 5, at=(0, 0, -11.5)) | bevel(vertical, 0.6) | mat("brass", color=(0.8, 0.6, 0.22), metallic=1.0, roughness=0.3)
+shank = cyl(2.1, 42, segs=20, axis=z, at=(0, 0, -34)) | mat("brass", color=(0.8, 0.6, 0.22), metallic=1.0, roughness=0.3)
+bit = box(9, 2.2, 11, at=(4.5, 0, -48)) | cut(box(3, 4, 3, at=(7.5, 0, -45))) | cut(box(2.5, 4, 2.5, at=(8, 0, -51.5))) | mat("brass", color=(0.8, 0.6, 0.22), metallic=1.0, roughness=0.3)

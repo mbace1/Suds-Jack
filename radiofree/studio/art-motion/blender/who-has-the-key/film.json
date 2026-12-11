@@ -1,0 +1,35 @@
+{
+ "kind": "blender",
+ "bpm": 84,
+ "fps": 30,
+ "note": "Picture is rendered by blender/who-has-the-key/scene.py (Cycles). Stills only so far; shots are on the beat grid so the caption pass and a later score share one plan.",
+ "shots": [
+  {
+   "id": "door",
+   "beats": 9,
+   "cues": {}
+  },
+  {
+   "id": "inside",
+   "beats": 9,
+   "cues": {}
+  },
+  {
+   "id": "desk",
+   "beats": 9,
+   "cues": {}
+  },
+  {
+   "id": "cabinet",
+   "beats": 8,
+   "cues": {}
+  },
+  {
+   "id": "hook",
+   "beats": 9,
+   "cues": {}
+  }
+ ],
+ "quiet": [],
+ "keep": []
+}

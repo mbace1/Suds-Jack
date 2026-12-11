@@ -1,0 +1,90 @@
+{
+ "film": "who-has-the-key",
+ "cut": "Stills, 11 Dec (en only). Pitch A of plan/films/59-pitches-11-dec.md. The target is our own housekeeping (nobody named responsible) — never Ukraine or the visit; the shelters are NOT said to be in bad shape.",
+ "series": "rfh",
+ "captionSize": "big",
+ "langs": [
+  "en"
+ ],
+ "native_read": {
+  "en": true
+ },
+ "syntax": "'/' breaks a line, [word] is the pop word",
+ "argument": "Finland leads the world's shelter coalition and has 50,500 shelters of its own, but most property managers in a 2026 survey said nobody is named as responsible for theirs.",
+ "captions": [
+  {
+   "id": "coalition",
+   "role": "setup",
+   "at": "s1+0.5",
+   "until": "s2-0.25",
+   "hold": "s2",
+   "text": {
+    "en": "This week Finland / led the world's / [shelter] coalition."
+   },
+   "source": "UNCHECKED (search summary, page not opened): Helsinki, 8 Dec 2026: summit of the Civil Protection Shelter Coalition for Ukraine, hosted by Finland; 25 members (9 new); over EUR 100M pledged; Finland EUR 10M (Kyiv Independent, Ukrinform, Helsinki Times, Kyiv Post). 'This week' is true of the week of 8 Dec only: reword if the film posts later."
+  },
+  {
+   "id": "own",
+   "role": "evidence",
+   "at": "s2+0.5",
+   "until": "s3-0.25",
+   "hold": "s3",
+   "text": {
+    "en": "It has [50,500] / shelters of its own. / Room for / 4.8 million."
+   },
+   "source": "UNCHECKED (search summary, page not opened): Interior Ministry study 2023:57: about 50,500 civil-defence shelters with places for about 4.8 million people."
+  },
+  {
+   "id": "asked",
+   "role": "evidence",
+   "at": "s3+0.5",
+   "until": "s4-0.25",
+   "hold": "s4",
+   "text": {
+    "en": "A survey asked / property / managers who is / [responsible]."
+   },
+   "source": "UNCHECKED (search summary, page not opened): VSR (Väestönsuojayhdistys), 'Väestönsuojien nykytila Suomessa 2026': a survey of 88 property managers covering 1,451 shelters; Yle 74-20239925."
+  },
+  {
+   "id": "nobody",
+   "role": "evidence",
+   "at": "s4+0.5",
+   "until": "s5-0.25",
+   "hold": "s5",
+   "text": {
+    "en": "Most said: / [nobody] is named."
+   },
+   "source": "UNCHECKED (search summary, page not opened): VSR 2026: 58% of the property managers said no responsible person has been named for their shelters. Official inspections and Kiinteistöliitto (STT, Dec 2026) say most housing-company shelters are in adequate condition — said in the tag."
+  },
+  {
+   "id": "key",
+   "role": "punchline",
+   "at": "s5+0.5",
+   "until": "end-0.3",
+   "text": {
+    "en": "Room for / everyone. / Who has / the [key]?"
+   },
+   "source": "The film's own question. No claim that any key is missing: the empty hook is an illustration of 'nobody is named'."
+  }
+ ],
+ "ui": {
+  "tag1": {
+   "en": "HELSINKI, 8 DEC 2026 · 25 MEMBERS, OVER €100M PLEDGED"
+  },
+  "tag2": {
+   "en": "INTERIOR MINISTRY, 2023"
+  },
+  "tag3": {
+   "en": "VSR SURVEY 2026 · 88 PROPERTY MANAGERS, 1,451 SHELTERS"
+  },
+  "tag4": {
+   "en": "58% OF MANAGERS · INSPECTIONS: MOST SHELTERS ARE IN ADEQUATE CONDITION"
+  },
+  "tag5": {
+   "en": "AN ILLUSTRATION · NO KEY IS REPORTED MISSING"
+  }
+ },
+ "post": {
+  "en": "This week Finland led the world's shelter coalition for Ukraine. It has 50,500 shelters of its own, with room for 4.8 million. A 2026 survey asked property managers who is responsible for theirs. Most said nobody is named. Room for everyone. Who has the key?"
+ }
+}
