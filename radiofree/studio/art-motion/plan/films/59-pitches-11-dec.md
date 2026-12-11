@@ -31,3 +31,8 @@ skip: everything a city throws away, in order, ending on the folder marked SECRE
 
 ## C · A WAVE OF NOISE (US series) — only if All You Can Hear posts
 A 2 Dec report says Amazon, Meta and xAI also face data-centre noise suits. A sequel, not a new film; park it.
+
+## Corrections after the 11 Dec 17:16 check (search summaries)
+- A: the shelter count is **50,500, with places for 4.8 million** (Interior Ministry, 2023), NOT 62,000. Caption 2 becomes "It has [50,500] / of its own."
+- A: the survey is 88 property managers covering 1,451 shelters; ~41% could not confirm the legal condition; 58% of MANAGERS said nobody is named as responsible. Official inspections and a Dec 2026 Kiinteistöliitto survey say most shelters are in adequate condition — so the film is about **nobody being named responsible**, not about shelters being in bad shape. Drop the "4 in 10 / what state" caption or attribute it tightly ("could not confirm").
+- B: real but small (a sack of confidential papers at a closed school in Nastola, 29 people's data, a EUR 500 GDPR claim refused; about two months old). Weaker than A.
