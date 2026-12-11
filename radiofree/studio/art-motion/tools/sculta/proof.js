@@ -21,15 +21,15 @@ const [gen, hall, mic] = await Promise.all(['generator', 'datahall', 'mic'].map(
 const stats = {}; for (const [n, o] of [['generator', gen], ['datahall', hall], ['mic', mic]]) { let tris = 0, meshes = 0, normals = true;
   o.traverse((m) => { if (m.isMesh) { meshes++; m.castShadow = m.receiveShadow = true; const g = m.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; normals = normals && !!g.attributes.normal; } });
   const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); stats[n] = { meshes, tris, normals, size: s.toArray().map((v) => +v.toFixed(3)) }; }
-hall.scale.setScalar(0.16); hall.position.set(0, 0, -3.2); S.add(hall);                       // the hall behind, a model at 1:6
-for (let i = 0; i < 4; i++) { const g = gen.clone(); g.scale.setScalar(0.3); g.position.set(-2.4 + i * 1.95, 0, 0.1 + (i % 2) * 0.12); g.rotation.y = 0.04 * (i - 1.5); S.add(g); }   // a row of generators
-mic.scale.setScalar(4.2); mic.position.set(1.05, 0, 3.1); mic.rotation.y = -0.5; S.add(mic);  // the desk mic, close to the lens
-const key = new THREE.SpotLight('#ffd9a8', 260, 30, 0.6, 0.7, 1.4); key.position.set(-5, 7, 6); key.target.position.set(0, 0.5, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0015; S.add(key, key.target);
-const fill = new THREE.PointLight('#6f8cff', 30, 30, 1.6); fill.position.set(6, 3, 5); S.add(fill);
-const back = new THREE.PointLight('#57c8ff', 60, 20, 1.5); back.position.set(0, 3, -6); S.add(back);
+hall.scale.setScalar(0.085); hall.position.set(0, 0, -2.2); S.add(hall);                       // the hall behind, a model at 1:6
+for (let i = 0; i < 6; i++) { const g = gen.clone(); g.scale.setScalar(0.12); g.position.set(-0.86 + (i % 3) * 0.86, 0, 0.5 - Math.floor(i / 3) * 0.75); g.rotation.y = 0.03 * ((i % 3) - 1); S.add(g); }   // a row of generators
+mic.scale.setScalar(2.2); mic.position.set(0.2, 0, 1.9); mic.rotation.y = 2.6; S.add(mic);  // the desk mic, close to the lens
+const key = new THREE.SpotLight('#ffd9a8', 70, 30, 0.6, 0.7, 1.4); key.position.set(-5, 7, 6); key.target.position.set(0, 0.5, 0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0015; S.add(key, key.target);
+const fill = new THREE.PointLight('#6f8cff', 6, 30, 1.6); fill.position.set(6, 3, 5); S.add(fill);
+const back = new THREE.PointLight('#57c8ff', 10, 20, 1.5); back.position.set(0, 3, -6); S.add(back);
 function frame() {
-  cam.position.set(-1.6, 2.3, 8.6); cam.lookAt(0.1, 0.9, 0); cam.updateProjectionMatrix();
-  post.render(S, cam, { focus: 8.3, aperture: 0.02, maxBlur: 0.008, threshold: 0.9, knee: 0.5, bloomA: 0.5, bloomB: 0.3, exposure: 1.1, vignette: 0.5, grain: 0.04, seed: 1, sat: 1.05, contrast: 1.08, toe: 0.02 });
+  cam.position.set(-0.8, 1.45, 6.4); cam.lookAt(0.05, 0.5, 0.2); cam.updateProjectionMatrix();
+  post.render(S, cam, { focus: 6.2, aperture: 0.012, maxBlur: 0.008, threshold: 0.9, knee: 0.5, bloomA: 0.5, bloomB: 0.3, exposure: 1.1, vignette: 0.5, grain: 0.04, seed: 1, sat: 1.05, contrast: 1.08, toe: 0.02 });
   return renderer.domElement; }
 window.__film = { fps: 30, frames: 1, events: {}, report: { stats }, frame() { return frame().toDataURL('image/jpeg', 0.92); }, still() { return frame().toDataURL('image/png'); } };
 window.__ready = true;

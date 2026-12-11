@@ -1,4 +1,5 @@
-# Eight "films with code" repos: what this studio should adopt (11 Dec)
+# Films-with-code tools: eight repos and Sculta, and what this studio should adopt (11 Dec)
+(renamed from TOOLS-8-REPOS.md when Sculta was added as a ninth tool)
 
 Owner, 11 Dec: pasted a post listing eight GitHub repos and asked "Can you use these...". All eight exist and were
 read from shallow clones OUTSIDE this repo (`/home/user/<owner>/<repo>`). Nothing is vendored and no film changed.
@@ -121,6 +122,40 @@ canvas/three.js like us. One (Escapement) drives Blender, and Blender does run h
   4. One builder agent per act, then a director agent's critique and a second pass.
 - **Not usable:** its models (a car, a canyon), its music (Mixkit licence), Windows scripts.
 
+## 9. wrong-nebula/sculta (GPL-3.0-or-later, commit 739a894; npm `sculta-3d` 0.4.6) — owner: "How about Sculta"
+- **What:** a small pure-Rust solid-modelling engine for agents. You write a short script in its pipe language
+  (`body = box(...) | bevel(vertical, 0.08) | cut(...)`); it returns watertight solids and exports GLB, STEP, 3MF,
+  STL, OBJ, an SVG blueprint and a PNG preview. CLI, WASM build and an MCP server (eval / inspect / tx / export).
+- **Runs here: yes.** `npm install --ignore-scripts sculta-3d` in an empty scratch folder: one package, 1.7 MB, no
+  dependencies, no install script (its `package.json` has only `build:wasm` and `test`). The CLI is a Node launcher
+  over a 1.3 MB WASM file; its launcher makes no network call (the only process it can start is Blender, and only
+  for `.blend` export).
+- **Proof:** three props written as our own scripts in `tools/sculta/`: `generator.sculta` (a containerised gas
+  generator: bevelled body, louvres cut into both ends, doors, skid, exhaust stack with cap, roof fans),
+  `datahall.sculta` (a hall with a slotted lit facade, parapet and twelve roof units) and `mic.sculta` (a desk
+  microphone). Exported to `tools/sculta/models/*.glb`, loaded by three's GLTFLoader into `tools/sculta/proof.html`,
+  lit and graded by `clay/welcome/lib/post.js`, rendered through `pipeline/render.mjs`: `previews/sculta-proof.png`.
+  - **Speed:** modelling + export + preview took **0.06-0.23 s per prop** (CLI start included).
+  - **Meshes:** generator 6 parts / 1,616 triangles; data hall 7 parts / 2,396; microphone 4 parts / 3,268. All
+    watertight (`WT=ok NM=0`), normals present, colours and metal/roughness arrive as glTF materials, Y-up in three.
+    Files are 59-71 KB each.
+  - **Look in our pipeline:** reads as clean hard-surface models: real louvre slots that catch light, bevelled
+    corners, shadows that sit. It is CAD-clean, not weathered: flat colours, no texture, no dirt.
+- **Limits found:**
+  - Multi-segment bevels only work on prism and rim edges; on a body that has already been cut it fell back to a
+    one-step chamfer (its own warning). Fillet first, cut second.
+  - The published npm 0.4.6 has no `%` and no `floor()`, though the repo's docs list both; rows had to be written out.
+  - Its lint flags touching parts as "interpenetrating"; harmless for film props, noise to read.
+  - No textures, UVs only on request, no organic forms: **not** for characters, cloth, terrain or the Toko face.
+  - Speed and quality claims in its README are its own; only the three props above were measured here.
+- **Licence:** GPL-3.0 covers Sculta's code. Using it as a TOOL to make models does not put our films or this repo
+  under the GPL; vendoring its source or shipping its WASM inside our pages would. So: **install at build time,
+  commit only our `.sculta` scripts and the exported `.glb` files, never its code.** (Not legal advice.)
+- **What it is good for here:** precise props that must look the same in every shot and in both renderers: the same
+  GLB loads into three.js and into Blender (Cycles), so a generator modelled once serves the wide three.js shot and a
+  Blender hero close-up. Good candidates: generators and the hall (All You Can Hear, Not Yet Listed), the GL desk,
+  microphone and monitors, map pins, the in-tray, signage with `text3d`.
+
 ## The proof: Blender headless on this machine
 `uv run -q --with bpy python tools/blender_proof.py <out.png> [--engine CYCLES|EEVEE] [--samples N] [--pct P]`
 (our own script; a cork board, 46 pins of which one in ten is brass with a red glass head, two paper cards, a warm
@@ -149,6 +184,10 @@ usable for moving shots.
 - Simple scene only: heavier scenes (thousands of blocks, volumetrics) will cost more per frame. Not measured.
 
 ## Adopt now (ranked; each is a small change to OUR pipeline)
+0. **Sculta for hard-surface props** — `tools/sculta/*.sculta` scripts + exported `models/*.glb`, a `tools/sculta/build.sh`
+   that installs `sculta-3d` into scratch and re-exports; three.js films load the GLBs (GLTFLoader needs vendoring into
+   `clay/vendor/jsm/loaders/`: today it is borrowed from `eeri/vendor`). Cheapest win: seconds to make, and it pairs
+   with item 1, since Blender imports the same files.
 1. **Blender as a second picture renderer for hero shots** — new `pipeline/blender/` (scene helpers + a frame
    renderer writing `build/<lang>/frames/f%05d.jpg`, so `build.py --resume-picture` takes it from there). Try it on
    one macro shot of Not Yet Listed (the price tag or the noticeboard).
@@ -181,6 +220,8 @@ usable for moving shots.
 - Escapement's EEVEE settings (no GPU here).
 
 ## Not checked
+- Sculta's MCP server, STEP export, `text3d`, subdivision and its `.blend` bridge were not tried; the GLBs were not
+  yet imported into Blender.
 - None of the eight was run end to end; the Remotion repos were read, not built.
 - video-shotcraft's media and demo source were not downloaded (208 MB); its cards and references were read.
 - Whether `chip.js`, `pixel.js` and `film.js` are as good in use as they read.
