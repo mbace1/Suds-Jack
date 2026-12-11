@@ -1788,3 +1788,11 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Not Yet Listed, Helsinki cut v3 (Helsinki 9, BUILT, awaiting the owner):** 145 holds (EK via Yle; exact word is "announced"); five pending, four billion, 120/40 MW and the mayors hold; **two shaky items — the "about a tenth" tag (source piece not found today) and the yard shop (headline only)**. No permit decision. Details in HS-SCOUT.
 - **Pitch B, Gold Medal:** nothing new.
 - **On hold:** Unread, No Standing — nothing new.
+
+## 11 Dec 17:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** NOW since 2 Dec (nine days); Grok still has not recorded it in POSTED.md's Posted table. Facts unchanged.
+- **All You Can Hear (Coxon 19, BUILT, awaiting the owner):** no new filing or ruling. Small note: the state penalty is $1,072,000; the card reads $1,070,000 — correct the card or leave as rounded (the caption does not state the sum).
+- **Not Yet Listed, Helsinki cut v3 (Helsinki 9, BUILT, awaiting the owner):** one FIX recommended before posting — the tag "GRID OPERATOR: ABOUT A TENTH OF ENQUIRIES GET BUILT" has no findable source (second day); replace with "GRID OPERATOR: NOT ALL WILL BE BUILT" (Jyrinsalo, Yle 74-20219798) or drop it. Also consider "145 announced data-center projects" (EK's word). Yard shop: headline only, tag already says "as reported by Yle".
+- **Pitch A, Who Has the Key? (59):** summit facts hold; VSR numbers hold (88 managers, 1,451 shelters; 41% unconfirmed; 58% of managers / 63% of shelters with nobody named). **Use 50,500 shelters / 4.8M places (Interior Ministry 2023), not 62,000.** Aim the film at responsibility ("nobody is named"), not condition: the ministry's inspections and Kiinteistöliitto's Dec 2026 survey say most shelters are in adequate shape. Draft caption 4 stays; caption 2 → "It has [50,500] / of its own."; caption 1 softer: "This week Finland / led the world's / [shelter] coalition."
+- **Pitch B, Left in the Building (59):** facts found but small and two months old (29 people's data in a closed Nastola school; a EUR 500 GDPR claim refused). Weaker than A.
+- **Pitch B (57), Gold Medal:** nothing new. **On hold:** Unread, No Standing — nothing new.
