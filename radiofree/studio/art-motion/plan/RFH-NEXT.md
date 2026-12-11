@@ -1781,3 +1781,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
   The tag "ANNOUNCED WITH A HEAT DEAL IN SEPTEMBER · SAY THEY HAD NOT HEARD" matches the counter-frame in coverage (plans were public). Onzero's response (walls damp the noise; cooling at low power) and the city's (effects assessed later) are not on screen — consider one in the post text.
 - **Pitch B, Gold Medal:** nothing new.
 - **On hold:** Unread, No Standing — nothing new.
+
+## 11 Dec 07:16 Helsinki — pre-posting
+- **Be Prepared (Coxon 18):** NOW since 2 Dec (nine days); Grok still has not recorded it in POSTED.md's Posted table. Facts unchanged.
+- **All You Can Hear (Coxon 19, BUILT, awaiting the owner):** yesterday's flag on shot 3 is CLEARED in summaries — "no air permits" is the state's own finding (NJ DEP Administrative Order and Notice of Civil Penalty Assessment, 22 Sep 2026: 62 generators without a preconstruction permit or operating certificate; $1.07M). Shot 3 and its tag stand; the penalty card's heading could read "ADMINISTRATIVE ORDER · NOTICE OF CIVIL PENALTY ASSESSMENT" to match the document. "Temporary" is also on record: DataOne disputes the *temporary-generator determination*. Open: what happened at the 45-day deadline (~6 Nov). No new filing in the federal case. Second-suit window from about 20 Dec.
+- **Not Yet Listed, Helsinki cut v3 (Helsinki 9, BUILT, awaiting the owner):** 145 holds (EK via Yle; exact word is "announced"); five pending, four billion, 120/40 MW and the mayors hold; **two shaky items — the "about a tenth" tag (source piece not found today) and the yard shop (headline only)**. No permit decision. Details in HS-SCOUT.
+- **Pitch B, Gold Medal:** nothing new.
+- **On hold:** Unread, No Standing — nothing new.
