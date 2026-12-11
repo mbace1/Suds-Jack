@@ -1,0 +1,6 @@
+# A desk microphone (GL NEWS). Millimetres, Z up. Our own script.
+units("mm")
+base = revolve([(0, 0), (60, 0), (60, 6), (52, 14), (14, 18), (0, 18)], segs=64) | mat("base", color=(0.12, 0.13, 0.16), metallic=0.9, roughness=0.3)
+stem = tube([(0, 0, 16), (0, 0, 120), (0, -30, 190)], r=5) | mat("stem", color=(0.5, 0.52, 0.55), metallic=1.0, roughness=0.25)
+ring = torus(15, 3.5, segs=48) | rot(60, 0, 0) | move(0, -30, 190) | mat("ring", color=(0.9, 0.5, 0.07), metallic=0.6, roughness=0.35)
+head = revolve([(0, 0), (17, 4), (21, 20), (21, 52), (14, 66), (0, 70)], segs=48) | rot(60, 0, 0) | move(0, -30, 190) | mat("head", color=(0.2, 0.21, 0.24), metallic=0.9, roughness=0.45)

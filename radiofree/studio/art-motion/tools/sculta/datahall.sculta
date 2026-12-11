@@ -1,0 +1,12 @@
+# A data hall block with roof cooling units (Not Yet Listed). Metres, Z up. Our own script.
+# (sculta-3d 0.4.6 from npm has no % or floor(), though the repo docs list them: rows are written out.)
+hall = box(30, 12, 6, z0=0) | bevel(vertical, 0.15, segs=2) | bevel(top_rim, 0.12)
+hall = hall | cut(box(0.5, 0.08, 4.4), at=[(-13.5 + 1.0*i, -6.0, 3.0) for i in range(28)])
+hall = hall | cut(box(2.4, 0.3, 3.0, at=(-11, -6.0, 1.5)))
+hall = hall | mat("wall", color=(0.16, 0.2, 0.26), metallic=0.2, roughness=0.6)
+parapet = box(30.4, 12.4, 0.4, z0=6.0) | cut(box(29.6, 11.6, 1.0, z0=6.05)) | mat("parapet", color=(0.1, 0.12, 0.16), roughness=0.7)
+units_a = box(2.6, 1.8, 1.2, z0=6.05, at=[(-11 + 4.4*i, -2.4, 0) for i in range(6)]) | bevel(vertical, 0.08, segs=2) | mat("units", color=(0.5, 0.52, 0.55), metallic=0.7, roughness=0.4)
+units_b = box(2.6, 1.8, 1.2, z0=6.05, at=[(-11 + 4.4*i, 2.4, 0) for i in range(6)]) | bevel(vertical, 0.08, segs=2) | mat("units", color=(0.5, 0.52, 0.55), metallic=0.7, roughness=0.4)
+fan_a = cyl(0.7, 0.1, segs=32, z0=7.25, at=[(-11 + 4.4*i, -2.4, 0) for i in range(6)]) | mat("fan", color=(0.06, 0.06, 0.07), metallic=0.8, roughness=0.3)
+fan_b = cyl(0.7, 0.1, segs=32, z0=7.25, at=[(-11 + 4.4*i, 2.4, 0) for i in range(6)]) | mat("fan", color=(0.06, 0.06, 0.07), metallic=0.8, roughness=0.3)
+glow = box(27.6, 0.06, 4.2, at=(0.25, -5.95, 3.0)) | mat("glow", color=(0.6, 0.8, 1.0), emissive=(0.5, 0.75, 1.0), emissive_strength=3.0)
