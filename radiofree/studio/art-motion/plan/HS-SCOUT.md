@@ -1928,3 +1928,9 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 ## 12 Dec 2026, 07:16 check (search summaries only; no page opened)
 - Finnish: no new HS item. Shelter background for Who Has the Key?: naming a shelter responsible person is RECOMMENDED, not required (Interior Ministry guidance; Vihti FAQ); a shelter must be ready for use within 72 h (Rescue Act 379/2011). Kiinteistöliitto 2022: 37% of housing companies had no responsible person chosen; its autumn 2026 survey: most boards rate shelters at least satisfactory (STT). Verkkouutiset: one in three does not know where the nearest shelter is.
 - Herttoniemi data centre: no new item since 10 Dec; no permit decision found.
+
+## 12 Dec 2026, 17:16 check (search summaries only; no page opened)
+- No new HS item since the morning check. No Herttoniemi (Onzero) permit decision found; the city's release says the Helen heat deal is separate from the building-permit process.
+- Shelters (Who Has the Key?): nothing new. Background figure found: Helsinki alone has about 5,500 shelters with about 900,000 places (city civil-defence plan; undated in summary) — not needed on screen.
+- Reactions: none new visible.
+- Sources: [City of Helsinki release](https://www.hel.fi/fi/uutiset/helsingissa-vireilla-useita-datakeskushankkeita)

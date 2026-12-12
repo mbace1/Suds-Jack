@@ -2309,3 +2309,9 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 
 ## 12 Dec 2026, 07:16 check (search summaries only; no page opened)
 - Global: nothing new dated 11-12 Dec on the watch list. AI-freeze and slowdown (N.D. Cal., filed 19 Sep) suits unchanged. Vineland: no December hearing or ruling found; DataOne could request an administrative hearing on the DEP penalty within 20 days, not confirmed whether it did (WHYY).
+
+## 12 Dec 2026, 17:16 check (search summaries only; no page opened)
+- Global: nothing new dated 12 Dec on the watch list. AI-freeze and slowdown suits unchanged.
+- Vineland (All You Can Hear): no court activity since filing. Case caption per summaries: *Hernandez et al. v. DataOne USA, LLC et al.*, D.N.J. 1:26-cv-15404, filed 2 Dec 2026; defendants DataOne USA LLC, DataOne Vineland LLC, Nebius Group N.V., Nebius Inc., Microsoft. Complaint says ~1,013 households within a mile (complaint figure; off screen). One aggregator headline says "dismissed" but its body describes an active filing — unreliable, ignore. Background, not new: the City of Vineland issued two stop-construction orders on 6 and 10 Aug 2026 (LNG tank and Bloom fuel cells installed without permits; DataOne: "limited to equipment placement work under the approved site plan") (WHYY, NJBiz).
+- Reactions: none new visible.
+- Sources: [classaction.org complaint](https://www.classaction.org/media/dataone-complaint.pdf), [WHYY: stop-work orders](https://whyy.org/articles/vineland-data-center-stop-work-orders/), [NJBiz](https://njbiz.com/vineland-dataone-data-center-fine/)

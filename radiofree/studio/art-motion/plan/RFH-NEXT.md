@@ -1803,3 +1803,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - All You Can Hear: holds; card $1,070,000 vs state $1,072,000 — make exact before posting. No December filing found.
 - Not Yet Listed v3: tenth-of-enquiries tag still unsourced (replace with "Grid operator: not all will be built" or drop); yard-shop line rests on the Yle headline.
 - Who Has the Key?: facts hold (summit 25 members, >EUR 100M, Finland EUR 10M; 50,500 shelters / 4.8M places; VSR 88 managers / 1,451 shelters / 58% no named person). New and useful: naming a responsible person is only recommended, not required by law — the film must not imply a legal breach. Tag 4 already says most shelters are adequate.
+
+## 12 Dec 2026, 17:16 check (search summaries only)
+- No big development. No film changes from this run.
+- All You Can Hear: holds; card should read $1,072,000 (fix pending owner's go). New background only: case number D.N.J. 1:26-cv-15404; city stop-work orders were in August.
+- Not Yet Listed v3: "about a tenth" tag still unsourced — replace ("Grid operator: not all will be built") or drop. No Herttoniemi permit decision.
+- Who Has the Key?: nothing new; keep "nobody is named" without implying a legal duty.
+- Be Prepared: still NOW in POSTED.md; Grok has not recorded it (10 days).
