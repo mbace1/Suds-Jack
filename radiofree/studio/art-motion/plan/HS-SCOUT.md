@@ -1923,3 +1923,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
   - Also: the fence notice was an A4 the applicant says was posted 3 July; building control wants a proper site board. No permit decision.
   - Sources: [Yle 74-20259039](https://yle.fi/a/74-20259039), [Yle 74-20259398](https://yle.fi/a/74-20259398?origin=rss), [Yle 74-20261729](https://yle.fi/a/74-20261729), [Yle 74-20219798](https://yle.fi/a/74-20219798), [Yle 74-20242796](https://yle.fi/a/74-20242796).
 - HE 282/2026: no new stage. Gold Medal: nothing new. Trade Secret, Count the Trees, Unread, No Standing: nothing new. Reactions: none new visible.
+
+
+## 12 Dec 2026, 07:16 check (search summaries only; no page opened)
+- Finnish: no new HS item. Shelter background for Who Has the Key?: naming a shelter responsible person is RECOMMENDED, not required (Interior Ministry guidance; Vihti FAQ); a shelter must be ready for use within 72 h (Rescue Act 379/2011). Kiinteistöliitto 2022: 37% of housing companies had no responsible person chosen; its autumn 2026 survey: most boards rate shelters at least satisfactory (STT). Verkkouutiset: one in three does not know where the nearest shelter is.
+- Herttoniemi data centre: no new item since 10 Dec; no permit decision found.

@@ -1796,3 +1796,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Pitch A, Who Has the Key? (59):** summit facts hold; VSR numbers hold (88 managers, 1,451 shelters; 41% unconfirmed; 58% of managers / 63% of shelters with nobody named). **Use 50,500 shelters / 4.8M places (Interior Ministry 2023), not 62,000.** Aim the film at responsibility ("nobody is named"), not condition: the ministry's inspections and Kiinteistöliitto's Dec 2026 survey say most shelters are in adequate shape. Draft caption 4 stays; caption 2 → "It has [50,500] / of its own."; caption 1 softer: "This week Finland / led the world's / [shelter] coalition."
 - **Pitch B, Left in the Building (59):** facts found but small and two months old (29 people's data in a closed Nastola school; a EUR 500 GDPR claim refused). Weaker than A.
 - **Pitch B (57), Gold Medal:** nothing new. **On hold:** Unread, No Standing — nothing new.
+
+
+## 12 Dec 2026, 07:16 check (search summaries only; no page opened)
+- Be Prepared: still **NOW** in POSTED.md, not recorded as posted (10 days).
+- All You Can Hear: holds; card $1,070,000 vs state $1,072,000 — make exact before posting. No December filing found.
+- Not Yet Listed v3: tenth-of-enquiries tag still unsourced (replace with "Grid operator: not all will be built" or drop); yard-shop line rests on the Yle headline.
+- Who Has the Key?: facts hold (summit 25 members, >EUR 100M, Finland EUR 10M; 50,500 shelters / 4.8M places; VSR 88 managers / 1,451 shelters / 58% no named person). New and useful: naming a responsible person is only recommended, not required by law — the film must not imply a legal breach. Tag 4 already says most shelters are adequate.
