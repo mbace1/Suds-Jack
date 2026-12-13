@@ -1940,3 +1940,11 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - Shelters (Who Has the Key?): nothing new.
 - Reactions: none new visible.
 - Source: [City of Helsinki release](https://www.hel.fi/fi/uutiset/helsingissa-vireilla-useita-datakeskushankkeita)
+
+## 13 Dec 2026, 17:16 check (search summaries only; no page opened)
+- No new global item dated 12-13 Dec. AI-freeze and slowdown suits unchanged (no hearing/order found).
+- **All You Can Hear:** no dismissal, hearing or ruling found in D.N.J. 1:26-cv-15404; coverage still describes only the 2 Dec complaint. The "dismissed" aggregator headline (tech-insider) remains unsupported. Card fix to $1,072,000 still pending.
+- **Not Yet Listed:** Herttoniemi permit still in process; building control has asked for a noise assessment, and the draft decision goes to the Environment and Permits Sub-committee; backup generators are excluded from the application (City of Helsinki, EN release). "About a tenth" tag still unsourced.
+- **Who Has the Key?:** nothing new.
+- **Be Prepared:** still marked NOW; Grok has not recorded posting it (11 days).
+- New candidates: none. Sources: newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/ ; hel.fi/en/news/several-data-centre-projects-pending-in-helsinki
