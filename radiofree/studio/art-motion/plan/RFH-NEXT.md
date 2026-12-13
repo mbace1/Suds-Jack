@@ -1810,3 +1810,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - Not Yet Listed v3: "about a tenth" tag still unsourced — replace ("Grid operator: not all will be built") or drop. No Herttoniemi permit decision.
 - Who Has the Key?: nothing new; keep "nobody is named" without implying a legal duty.
 - Be Prepared: still NOW in POSTED.md; Grok has not recorded it (10 days).
+
+## 13 Dec 2026, 07:16 check (search summaries only; no page opened)
+- No big development. Be Prepared: still NOW in POSTED.md; Grok has not recorded posting it (11 days).
+- All You Can Hear: holds; card fix to $1,072,000 pending. Watch: an unverified aggregator headline claims the suit was dismissed; nothing else supports it.
+- Not Yet Listed v3: "about a tenth" tag still unsourced; Herttoniemi permit still pending.
+- Who Has the Key?: nothing new.
+- New candidates: none.

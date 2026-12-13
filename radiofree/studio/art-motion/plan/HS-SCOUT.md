@@ -1934,3 +1934,9 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - Shelters (Who Has the Key?): nothing new. Background figure found: Helsinki alone has about 5,500 shelters with about 900,000 places (city civil-defence plan; undated in summary) — not needed on screen.
 - Reactions: none new visible.
 - Sources: [City of Helsinki release](https://www.hel.fi/fi/uutiset/helsingissa-vireilla-useita-datakeskushankkeita)
+
+## 13 Dec 2026, 07:16 check (search summaries only; no page opened)
+- No new HS item. Herttoniemi (Onzero): permit still pending per the City of Helsinki release (noise assessment requested; backup generators not in the current application). No decision found.
+- Shelters (Who Has the Key?): nothing new.
+- Reactions: none new visible.
+- Source: [City of Helsinki release](https://www.hel.fi/fi/uutiset/helsingissa-vireilla-useita-datakeskushankkeita)

@@ -2315,3 +2315,9 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - Vineland (All You Can Hear): no court activity since filing. Case caption per summaries: *Hernandez et al. v. DataOne USA, LLC et al.*, D.N.J. 1:26-cv-15404, filed 2 Dec 2026; defendants DataOne USA LLC, DataOne Vineland LLC, Nebius Group N.V., Nebius Inc., Microsoft. Complaint says ~1,013 households within a mile (complaint figure; off screen). One aggregator headline says "dismissed" but its body describes an active filing — unreliable, ignore. Background, not new: the City of Vineland issued two stop-construction orders on 6 and 10 Aug 2026 (LNG tank and Bloom fuel cells installed without permits; DataOne: "limited to equipment placement work under the approved site plan") (WHYY, NJBiz).
 - Reactions: none new visible.
 - Sources: [classaction.org complaint](https://www.classaction.org/media/dataone-complaint.pdf), [WHYY: stop-work orders](https://whyy.org/articles/vineland-data-center-stop-work-orders/), [NJBiz](https://njbiz.com/vineland-dataone-data-center-fine/)
+
+## 13 Dec 2026, 07:16 check (search summaries only; no page opened)
+- Global: nothing new dated 12-13 Dec on the watch list; AI-freeze and slowdown suits unchanged.
+- Vineland (All You Can Hear): no court activity found since filing (D.N.J. 1:26-cv-15404). One aggregator headline (tech-insider.org) reads "NJ AI Data Center Suit Dismissed"; its text does not support a dismissal and no other outlet reports one: UNVERIFIED, watch. Other reports: 100+ noise complaints; county health officials cited DataOne for nighttime noise in March 2026 (complaint, as reported). Not for screen.
+- Reactions: none new visible.
+- Sources: [tech-insider (unverified headline)](https://tech-insider.org/dataone-vineland-nj-data-center-lawsuit-noise-2026/), [New Jersey Monitor](https://newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/)
