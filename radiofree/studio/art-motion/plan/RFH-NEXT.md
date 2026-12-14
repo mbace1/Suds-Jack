@@ -1832,3 +1832,9 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Not Yet Listed v3:** nothing new; "about a tenth" tag still unsourced.
 - **Who Has the Key?:** nothing new.
 - **Be Prepared:** still marked NOW in POSTED.md; Grok has not recorded posting it (12 days).
+
+## 14 Dec 2026, 17:16 check (search summaries only; no page opened)
+- **Lavansaari (next film):** no official Finnish, Estonian or Russian response to the construction found; no Yle/IS/Iltalehti follow-up. New: an Estonian former defence official (Meelis Oidsalu, to The Baltic Sentinel) links it to keeping sea routes open in a crisis, and says the trigger is unknown — paraphrase only. Ukrainian outlets call it a "base"/"outpost"; our copy keeps "purpose unknown".
+- **Global:** nothing new dated 13-14 Dec.
+- **All You Can Hear:** nothing new; card fix to $1,072,000 pending. **Not Yet Listed v3:** "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
+- **Be Prepared:** still marked NOW in POSTED.md; Grok has not recorded posting it (12 days).
