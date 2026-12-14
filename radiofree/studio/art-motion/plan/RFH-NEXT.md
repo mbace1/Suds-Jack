@@ -1825,3 +1825,10 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Who Has the Key?:** nothing new.
 - **Be Prepared:** still marked NOW; Grok has not recorded posting it (11 days).
 - New candidates: none. Sources: newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/ ; hel.fi/en/news/several-data-centre-projects-pending-in-helsinki
+
+## 14 Dec 2026, 07:16 check (search summaries only; no page opened)
+- **NEXT FILM (owner, 13 Dec): Lavansaari.** Logged as a candidate in HS-SCOUT.md with sources. No official Finnish or Estonian response found; no Yle follow-up found. Rules for the copy: "purpose unknown", "Russia says: drones"; never "base" as fact (only Verkkouutiset's headline says it). The Russian Geographical Society's 2023-24 expeditions are documented on RGO's own site ("Guardians of the Baltic Sky"), with the Navy and an MoD institute as organisers.
+- **All You Can Hear:** nothing new; card fix to $1,072,000 pending.
+- **Not Yet Listed v3:** nothing new; "about a tenth" tag still unsourced.
+- **Who Has the Key?:** nothing new.
+- **Be Prepared:** still marked NOW in POSTED.md; Grok has not recorded posting it (12 days).
