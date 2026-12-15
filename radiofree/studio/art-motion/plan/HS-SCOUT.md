@@ -1984,3 +1984,12 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - Reader reaction: not visible in search.
 - Sources: verkkouutiset.fi/a/venaja-rakentaa-uutta-tukikohtaa-itamerella/ ; defence24.pl/polityka-obronna/rosja-odbudowuje-baze-wojskowa-przy-nato-ujawniono-zdjecia-satelitarne ; balticsentinel.eu/8600080/... ; realcleardefense.com/europe/articles/the-gulf-of-finlands-forgotten-islands-2026-11-11 ; news.err.ee/969333
 - No other new Finnish candidate this run.
+
+## 15 Dec 2026, 17:16 check (search summaries only; no page opened)
+- **Lavansaari (next film):** still **no official Finnish response** (no comment found from the Defence Forces, the Border Guard or defence minister Häkkänen), no Estonian government response, no new Russian statement, and no Yle / IS / Iltalehti follow-up in search.
+- New pickups, all secondary: **Novaya Gazeta Europe** (14 Dec) and **The Insider** in English; Ukrainian outlets (NV, RBC-Ukraine, UNN). They agree on: at least two new buildings, two helipads, pier work; purpose not officially disclosed; the site was vacant as recently as June 2026; access to the outer islands restricted since November 2024.
+- **Attribution wobble to watch:** some pickups credit the first report to *Postimees* rather than The Baltic Sentinel (the Sentinel is Postimees' English-language outlet). HS says The Baltic Sentinel; keep HS's wording.
+- Context item surfaced in summaries, unread: Reuters, early December, on Russia expanding five military sites near the Finnish and Norwegian borders. Background only until read.
+- Copy rules unchanged: "purpose unknown", "Russia says: drones", never "base" as fact (The Insider and Ukrainian outlets use "base"/"outpost").
+- Reader reaction: not visible in search. No other new Finnish candidate.
+- Sources: novayagazeta.eu/en/articles/2026/12/14/satellite-images-suggest-russia-is-building-new-military-infrastructure-on-island-near-finnish-waters-en-news ; theins.press/en/news/300651 ; english.nv.ua/nation/russia-expands-military-infrastructure-on-moshchny-island-50667879.html ; balticsentinel.eu/8600080/satellite-images-russia-builds-new-military-infrastructure-on-lavansaari-island-in-the-gulf-of-finland
