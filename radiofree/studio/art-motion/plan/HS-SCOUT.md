@@ -1974,3 +1974,13 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - Reader reaction: not visible in search.
 - Rule for the copy stands: "purpose unknown" · "Russia says: drones" · never "base" as our own claim.
 - Sources: balticsentinel.eu/8600080/satellite-images-russia-builds-new-military-infrastructure-on-lavansaari-island-in-the-gulf-of-finland ; verkkouutiset.fi/a/venaja-rakentaa-uutta-tukikohtaa-itamerella/ ; united24media.com/world/russia-turns-baltic-sea-island-into-military-outpost-between-finland-and-estonia-25190 ; newsukraine.rbc.ua/news/russia-expands-base-just-30-km-from-finland-1797247374.html ; english.nv.ua/nation/russia-expands-military-infrastructure-on-moshchny-island-50667879.html
+
+## 15 Dec 2026, 07:16 check — LAVANSAARI follow-up (search summaries only; no page opened)
+- **No official Finnish response found** (Defence Forces, Border Guard, defence minister Häkkänen, the President): two searches, nothing. No Yle, IS or Iltalehti follow-up found; Verkkouutiset remains the only other Finnish outlet (its headline says "tukikohta"/base — ours stays "purpose unknown").
+- **No Estonian government response** to Lavansaari specifically. Context only: foreign minister Tsahkna (Moscow Times RU, 4 Dec) said Estonia is ready to close the Gulf of Finland to Russian ships if Moscow attacks a NATO or EU country — said BEFORE the Lavansaari report, not about it; do not link them on screen.
+- **Spread:** now also in Polish (Defence24, "Rosja odbudowuje bazę wojskową przy NATO") and Serbian (Informer) outlets; a pro-Ukrainian X account credits "Estonia's Postimees" as first — The Baltic Sentinel is the name the HS article uses, keep that.
+- **Background found:** RealClearDefense, 11 Nov 2026, "The Gulf of Finland's forgotten islands"; ERR on the earlier military heliport on Gogland (Suursaari) — a precedent, older, tracking only.
+- **No Russian statement** on the construction beyond what HS reports (drone defence; Drozdenko's access restriction).
+- Reader reaction: not visible in search.
+- Sources: verkkouutiset.fi/a/venaja-rakentaa-uutta-tukikohtaa-itamerella/ ; defence24.pl/polityka-obronna/rosja-odbudowuje-baze-wojskowa-przy-nato-ujawniono-zdjecia-satelitarne ; balticsentinel.eu/8600080/... ; realcleardefense.com/europe/articles/the-gulf-of-finlands-forgotten-islands-2026-11-11 ; news.err.ee/969333
+- No other new Finnish candidate this run.

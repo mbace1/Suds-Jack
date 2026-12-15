@@ -1838,3 +1838,11 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Global:** nothing new dated 13-14 Dec.
 - **All You Can Hear:** nothing new; card fix to $1,072,000 pending. **Not Yet Listed v3:** "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
 - **Be Prepared:** still marked NOW in POSTED.md; Grok has not recorded posting it (12 days).
+
+## 15 Dec 2026, 07:16 check (search summaries only; no page opened)
+- **Lavansaari (next film):** no official Finnish, Estonian or Russian response to the construction; no Yle/IS/Iltalehti follow-up. Story has spread to Polish and Serbian outlets. Copy rules unchanged: "purpose unknown", "Russia says: drones", never "base" as fact. Eight Commons photos are in footage/lavansaari/; satellite images still to get.
+- **Global:** nothing new.
+- **All You Can Hear:** unchanged; card fix to $1,072,000 pending the owner's go.
+- **Not Yet Listed v3:** unchanged; "about a tenth" tag still unsourced.
+- **Who Has the Key?:** unchanged.
+- **Be Prepared:** still marked NOW in POSTED.md; Grok has not recorded posting it (13 days).

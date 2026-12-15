@@ -2335,3 +2335,6 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 
 ## 14 Dec 2026, 17:16 check (search summaries only)
 - No new documented item dated 13-14 Dec on the watch list (AI money, data-centre deals and NDAs, military AI contracts, GPU/memory probes, whistleblowers). Search returned only the Aug 2026 Anthropic v. Pentagon ruling, already logged. AI-freeze and slowdown suits: nothing new found.
+
+## 15 Dec 2026, 07:16 check (search summaries only)
+- Nothing new dated 14-15 Dec on the watch list (one broad search returned only the March 2026 Anthropic v. Pentagon coverage, already logged). AI-freeze and slowdown suits: no change found.
