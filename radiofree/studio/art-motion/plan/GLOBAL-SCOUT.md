@@ -2345,3 +2345,7 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 ## 16 Dec 2026, 07:16 check (search summaries only; no page opened)
 - Nothing new dated 15-16 Dec on the watch list; the broad search again returned only the March 2026 Anthropic v. Pentagon coverage, already logged.
 - Vineland (All You Can Hear): the Sustain SJ / Earthjustice Clean Air Act suit is still a notice of intent; no filing found. Notice names DataOne Vineland LLC, DataOne USA LLC, Nebius Inc. and Northeast Precast LLC. Noise class action (Hernandez v. DataOne USA, filed 2 Dec) unchanged. Source: earthjustice.org/press/2026/community-advocates-plan-to-sue-data-center-company-over-illegal-air-pollution-in-new-jersey
+
+## 16 Dec 2026, 17:16 check (search summaries only; no page opened)
+- Nothing new dated 16 Dec on the watch list; the broad search returned only March-September 2026 Pentagon/OpenAI/Anthropic contract coverage, already logged. No new data-centre NDA or whistleblower item.
+- Vineland (All You Can Hear): unchanged. Sustain SJ / Earthjustice Clean Air Act action is still a notice of intent, no filing found; Hernandez v. DataOne USA (D.N.J. 1:26-cv-15404) unchanged, no ruling found. Sources: earthjustice.org/press/2026/community-advocates-plan-to-sue-data-center-company-over-illegal-air-pollution-in-new-jersey ; newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/

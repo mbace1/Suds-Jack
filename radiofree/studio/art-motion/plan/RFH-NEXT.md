@@ -1857,3 +1857,9 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Global:** nothing new.
 - **All You Can Hear:** Clean Air Act suit still only a notice of intent (period ends about 20 Dec); card fix to $1,072,000 pending. **Not Yet Listed v3:** "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
 - **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (14 days).
+
+## 16 Dec 2026, 17:16 check (search summaries only; no page opened)
+- **Lavansaari (next film):** still no official Finnish, Estonian or Russian response to the construction; no Häkkänen or Defence Forces comment on Lavansaari in search; no Yle/IS/Iltalehti follow-up. One context headline, UNREAD: The Defense Post, 13 Dec, "Finnish army chief says Russia is building bases near border surprisingly fast" — not about Lavansaari as far as the headline shows; do not use until read. Copy rules unchanged: "purpose unknown", never "base" as fact.
+- **Global:** nothing new dated 16 Dec.
+- **All You Can Hear:** Clean Air Act suit still only a notice of intent (period ends about 20 Dec); noise class action unchanged; card fix to $1,072,000 pending. **Not Yet Listed v3:** Herttoniemi permit still in process, no decision found; "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
+- **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (14 days).
