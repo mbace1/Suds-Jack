@@ -1851,3 +1851,9 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Lavansaari (next film):** no official Finnish, Estonian or Russian response; no Yle follow-up. New secondary pickups (Novaya Gazeta Europe 14 Dec, The Insider) match HS on buildings, helipads, pier, "purpose not disclosed". Some credit Postimees instead of The Baltic Sentinel — keep HS's attribution. Copy rules unchanged.
 - **All You Can Hear:** nothing new; card fix to $1,072,000 pending. **Not Yet Listed v3:** "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
 - **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (13 days).
+
+## 16 Dec 2026, 07:16 check (search summaries only; no page opened)
+- **Lavansaari (next film):** no official Finnish, Estonian or Russian response. New: RFE/RL and Meduza pickups; expert readings from Emil Kastehelmi (helipads may defend oil terminals and St. Petersburg) and Meelis Oidsalu (work predates the recent drone strikes). Attributed opinion only; "purpose unknown" stands.
+- **Global:** nothing new.
+- **All You Can Hear:** Clean Air Act suit still only a notice of intent (period ends about 20 Dec); card fix to $1,072,000 pending. **Not Yet Listed v3:** "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
+- **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (14 days).

@@ -1993,3 +1993,10 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - Copy rules unchanged: "purpose unknown", "Russia says: drones", never "base" as fact (The Insider and Ukrainian outlets use "base"/"outpost").
 - Reader reaction: not visible in search. No other new Finnish candidate.
 - Sources: novayagazeta.eu/en/articles/2026/12/14/satellite-images-suggest-russia-is-building-new-military-infrastructure-on-island-near-finnish-waters-en-news ; theins.press/en/news/300651 ; english.nv.ua/nation/russia-expands-military-infrastructure-on-moshchny-island-50667879.html ; balticsentinel.eu/8600080/satellite-images-russia-builds-new-military-infrastructure-on-lavansaari-island-in-the-gulf-of-finland
+
+## 16 Dec 2026, 07:16 check (search summaries only; no page opened)
+- **Lavansaari:** still no statement from the Finnish Defence Forces, Border Guard or any Finnish or Estonian minister in search; no Russian official response. No Yle/IS/Iltalehti follow-up surfaced (Verkkouutiset has run it, headlined as a "base").
+- New pickups: RFE/RL ("Russia Revives Dormant Soviet Military Base In Gulf Of Finland") and Meduza (14 Dec). RFE/RL quotes Finnish military analyst Emil Kastehelmi: the helipads may be meant to defend oil terminals and St. Petersburg. Estonian expert Meelis Oidsalu (Baltic Sentinel): work began before the recent Ukrainian drone strikes, so they did not trigger it; the build alone shows no troop numbers, tasks or timetable.
+- Both are expert readings, not official; attribute if used, do not quote without reading the page. Copy rules unchanged: "purpose unknown", never "base" as fact.
+- Reader reaction: not visible in search. No other new Finnish candidate.
+- Sources: rferl.org/a/russia-moshchny-island-military-base-soviet-rebuild/33920219.html ; meduza.io/en/news/2026/12/14/russia-reportedly-begins-restoring-military-infrastructure-on-a-gulf-of-finland-island-30-kilometers-from-finland-s-territorial-waters ; balticsentinel.eu/8600080/satellite-images-russia-builds-new-military-infrastructure-on-lavansaari-island-in-the-gulf-of-finland ; verkkouutiset.fi/a/venaja-rakentaa-uutta-tukikohtaa-itamerella/
