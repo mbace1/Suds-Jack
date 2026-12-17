@@ -21,6 +21,7 @@ The format copied from GL and the reference channels is enough to **start the ch
 ## Document Index
 | File | What It Covers |
 |---|---|
+| [`START_HERE.md`](START_HERE.md) | **Read first.** Reading order, the brand on one screen, the phased plan, and what is for later |
 | [`BRAND_BRIEF.md`](BRAND_BRIEF.md) | Gameplay Laboratory's verified public look & channels, Toko's `toko/BRAND.md` canon, and GameLabNews's visual/editorial adaptation |
 | [`FORMAT_PLAN.md`](FORMAT_PLAN.md) | Narrated news format modeled on `@WaitTheyMadeThat`, beat structure, placeholder-to-final narration workflow, cadence, and licensing stack |
 | [`HANDLES.md`](HANDLES.md) | Verified social handle & domain availability (as of Dec 18, 2026) plus ready-to-paste profile copy for Toko's manual sign-ups |
