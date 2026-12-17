@@ -1,6 +1,8 @@
 # GameLabNews — Handle, Domain & Profile Kit
 
-*All checks performed on **Dec 18, 2026** (Europe/Helsinki, UTC+2). No accounts were created and no verification codes were triggered — Toko handles all sign-ups herself.*
+*All checks performed on **Dec 18, 2026** (Europe/Helsinki, UTC+2). No accounts were created and no verification codes were triggered.*
+
+*Update, Dec 18: a Grok bot will likely create the channels (see `README.md`, rule 4). Logins go to the main password document in the owner's Google Drive, never into this file. Record here only the handle claimed, the platform and the date.*
 
 ---
 
