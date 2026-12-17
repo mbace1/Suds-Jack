@@ -1878,5 +1878,6 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 
 ## 17 Dec 2026: Field Trip (Lavansaari) built — WAITING for the owner
 - `films/17-12-Helsinki10-Field-Trip.mp4` (29.6 s with the sign-off), `-loop.mp4`, `.en.srt`; preview `previews/17-12-RFH-Field-Trip-en.mp4`. Build: 88 text checks pass, 1 warn (fixed after: the one-sentence argument was 42 words), sound 5/5, −14.2 LUFS.
+- Sign-off joined by hand WITHOUT the limiter: build.py's alimiter step overshot to +5.1 dBFS on this film's carousel clack (measured); the plain join is −14.1 LUFS, −3.1 dBFS peak. Worth fixing in build.py before the next film uses --signoff.
 - Not approved, not marked NOW. Known small things: shot 5 opens bright for half a second before the lights go down; the "70 KM" flag on the thread is small (the tag carries it).
 - Before posting: re-read each photo's Commons licence page; keep "purpose unknown"; never "base" as fact.
