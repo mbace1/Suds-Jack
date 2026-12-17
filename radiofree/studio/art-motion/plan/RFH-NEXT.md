@@ -1863,3 +1863,9 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Global:** nothing new dated 16 Dec.
 - **All You Can Hear:** Clean Air Act suit still only a notice of intent (period ends about 20 Dec); noise class action unchanged; card fix to $1,072,000 pending. **Not Yet Listed v3:** Herttoniemi permit still in process, no decision found; "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
 - **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (14 days).
+
+## 17 Dec 2026, 07:16 check (search summaries only; no page opened)
+- **Lavansaari (next film):** still no official Finnish, Estonian or Russian response to the construction; no Häkkänen or Defence Forces comment on Lavansaari in search; no Yle/IS/Iltalehti follow-up; no new satellite reporting. Only further secondary pickups (United24 Media, Militarnyi, Odessa Journal, UNN), all resting on The Baltic Sentinel / Postimees. Copy rules unchanged: "purpose unknown", never "base" as fact.
+- **Global:** nothing new dated 16-17 Dec.
+- **All You Can Hear:** Clean Air Act action still only a notice of intent (period ends about 20 Dec), no filing found; noise class action unchanged; card fix to $1,072,000 pending. **Not Yet Listed v3:** no Herttoniemi permit decision found; "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
+- **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (15 days).
