@@ -1875,3 +1875,8 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Global:** nothing new dated 17 Dec.
 - **All You Can Hear:** Clean Air Act action still only a notice of intent (period ends about 20 Dec), no filing found; noise class action unchanged; card fix to $1,072,000 pending. **Not Yet Listed v3:** no Herttoniemi permit decision found; "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
 - **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (15 days).
+
+## 17 Dec 2026: Field Trip (Lavansaari) built — WAITING for the owner
+- `films/17-12-Helsinki10-Field-Trip.mp4` (29.6 s with the sign-off), `-loop.mp4`, `.en.srt`; preview `previews/17-12-RFH-Field-Trip-en.mp4`. Build: 88 text checks pass, 1 warn (fixed after: the one-sentence argument was 42 words), sound 5/5, −14.2 LUFS.
+- Not approved, not marked NOW. Known small things: shot 5 opens bright for half a second before the lights go down; the "70 KM" flag on the thread is small (the tag carries it).
+- Before posting: re-read each photo's Commons licence page; keep "purpose unknown"; never "base" as fact.

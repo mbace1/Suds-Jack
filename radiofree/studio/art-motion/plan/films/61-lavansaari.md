@@ -29,3 +29,12 @@ Tags: "LAVANSAARI · 70 KM FROM KOTKA"; "RUSSIAN GEOGRAPHICAL SOCIETY · CHAIR: 
 - **Lavansaari-seura** (lavansaariseura.net) album and a Flickr album "Lavansaari" (fish landing in the 1930s): licences unknown — ask before use.
 - **SA-kuva** (Finnish wartime photo archive, free to use with credit) for 1939-44 images, if any show the island.
 Status 14 Dec: nothing downloaded yet — image hosts are blocked in this session until the owner approves adding them.
+
+## Built, 17 Dec (owner, 16 Dec: "Yes, finish the video")
+- **Film:** `clay/lavansaari/` (`film.js`, `copy.json`, `score.py`), a page film on the night kit. Title: FIELD TRIP.
+- **Device:** one table under a desk lamp. A sea chart (Kotka, a thread, 70 km, the island ringed) → the expedition file with two real photographs → the island model and a stamped permit card → the forest clears and the new things stand up → the helipad lights at night.
+- **Captions as built:** "Two research trips / went to a nearly / [empty] island." · "Their stated aim: / [military history]." · "Three months / later, the island / was [closed off]." · "Now it has new / buildings, a rebuilt / harbor and two / [helipads]." · "Russia says: / drone defense. / The purpose is / [unknown]."
+- **Photographs used (no share-alike ones):** the 1914 trade-fleet postcard (public domain), the war memorial (CC0), the 2015 aerial (public domain); copies in `clay/lavansaari/img/`.
+- **Honesty notes:** the model's layout is illustrative and the plaque says so; the island outline is traced loosely from the aerial; the permit card and the stamp are props; the permit wording is paraphrased, not quoted. The film never calls it a base.
+- **Sound:** its own kit, `pipeline/sound/fieldtrip.py`: a slide projector's fan and carousel, the Gulf, a bell buoy, shutters, a stamp, wooden model pieces, two pad-light pips. No music bed.
+- **Satellite images:** not obtained. The approval prompt for the open Sentinel-2 hosts closed unanswered twice (16 and 17 Dec); the film does not depend on them.
