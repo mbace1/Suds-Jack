@@ -15,6 +15,9 @@
 6. **Narration workflow:** Internal review cuts may use temporary placeholder narration (e.g. `edge-tts`, explicitly marked non-commercial / internal review only) so Toko can approve pacing and visuals. Before publishing, Toko records her own narration (or approves a commercially licensed TTS), and word-level caption timing is re-aligned to the final voiceover.
 7. **Published videos:** **Never delete published videos.**
 
+## Launch Status (owner, Dec 18, 2026)
+The format copied from GL and the reference channels is enough to **start the channel**. Launch runs on `FORMAT_PLAN.md` as written. The on-screen Toko host (`TOKO_HOST.md`) stays in testing and is not a launch dependency.
+
 ## Document Index
 | File | What It Covers |
 |---|---|
