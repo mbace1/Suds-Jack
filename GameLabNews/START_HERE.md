@@ -21,7 +21,8 @@ is for later. Owner's direction, Dec 18, 2026: know the host work, but know the 
 
 - **Name and mark:** `gamelab` heavy over `news.` thin, with one accent dot. It copies Gameplay Laboratory's `gameplay / laboratory.` so the two read as sisters.
 - **Ground:** dark slate `#141418`. **Accent:** one flat colour, used as the dot and as a solid bar behind one or two headline words. **Accent for now: GL's orange `#FB5416`** (owner, Dec 18, 2026).
-- **More than one colour is allowed later.** The owner's note: main GL's videos use many colours. Before adding a second colour here, list the colours main GL actually uses (measured off its published videos, with the video each came from) in `BRAND_BRIEF.md`, and propose which news beat each would mark. One accent per video until that list exists and the owner agrees.
+- **One accent per video, as main GL does it.** Watched on Bluesky, 18 Dec: GL gives each video one accent for the hook bar, the border, the beat tags and the end card. Measured: orange `#FF5413` (its default now), pinks `#EE76C7` and `#E93EAC`, mint `#3FDEAB`; cyan and yellow seen but not measured. News starts on orange only. A second colour needs the owner's OK and a stated meaning (for example, one colour per news beat).
+- **Borrow GL's skeleton.** Hook in two lines with the second in the accent bar; a title card; three or four numbered beats; an end card whose top half is the flat accent. The full breakdown is in `GameplayLaboratory/START_HERE.md` on branch `claude/radio-free-helsinki-pvtsw5`.
 - **No gradients, no drop shadows, no tints** in the mark or the headline bar.
 - **Voice:** compressed, concrete, no hype. A title states the exact thing: *"the pinball has a gun."*
 - **Toko has no face of a person.** Only the traced master face is original. Never invent a body, a photo or a quote for Toko.
