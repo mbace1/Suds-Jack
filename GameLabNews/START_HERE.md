@@ -20,7 +20,8 @@ is for later. Owner's direction, Dec 18, 2026: know the host work, but know the 
 ## 2. The brand on one screen
 
 - **Name and mark:** `gamelab` heavy over `news.` thin, with one accent dot. It copies Gameplay Laboratory's `gameplay / laboratory.` so the two read as sisters.
-- **Ground:** dark slate `#141418`. **Accent:** one flat colour, used as the dot and as a solid bar behind one or two headline words. The owner has not yet chosen the accent.
+- **Ground:** dark slate `#141418`. **Accent:** one flat colour, used as the dot and as a solid bar behind one or two headline words. **Accent for now: GL's orange `#FB5416`** (owner, Dec 18, 2026).
+- **More than one colour is allowed later.** The owner's note: main GL's videos use many colours. Before adding a second colour here, list the colours main GL actually uses (measured off its published videos, with the video each came from) in `BRAND_BRIEF.md`, and propose which news beat each would mark. One accent per video until that list exists and the owner agrees.
 - **No gradients, no drop shadows, no tints** in the mark or the headline bar.
 - **Voice:** compressed, concrete, no hype. A title states the exact thing: *"the pinball has a gun."*
 - **Toko has no face of a person.** Only the traced master face is original. Never invent a body, a photo or a quote for Toko.
@@ -33,7 +34,7 @@ is for later. Owner's direction, Dec 18, 2026: know the host work, but know the 
 
 | Phase | What | Needs |
 |---|---|---|
-| **1. Launch** (now) | Narrated motion-graphics Shorts, 50–75 s, one story each. Episode 00 first, then 01–04 | Accounts created; the accent chosen; the owner's sign-off on each video |
+| **1. Launch** (now) | Narrated motion-graphics Shorts, 50–75 s, one story each. Episode 00 first, then 01–04 | Accounts created; the owner's sign-off on each video |
 | **2. Rhythm** | Three a week. Learn which beats and titles hold viewers, and write that down here | Ten or more published Shorts |
 | **3. Host tests** | Try the Toko host as cold open, closing card or corner bug. Compare against the same episode without it | Phase 2 numbers; two bots working together |
 | **4. Advanced** | The weekly long-form "Lab Report"; gameplay splices; the floating head; other carrier colours for other beats | The owner asks for it |

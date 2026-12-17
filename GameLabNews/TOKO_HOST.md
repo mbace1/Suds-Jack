@@ -37,7 +37,7 @@ The chosen look, as a render query: `style=flat&accent=f07d12&suit=8a8d93&disc=f
 ## 3. Open decisions (the owner's)
 
 1. ~~Host on screen, or motion graphics only, or both.~~ **Decided Dec 18: motion graphics only for launch; the host stays in testing.**
-2. One orange: `#FB5416` or `#F07D12`. Or cyan.
+2. ~~One orange.~~ **Decided Dec 18: `#FB5416` for now.** When the host is next tested, re-render it at `#FB5416` (`--query accent=fb5416&disc=fb5416`).
 3. The floating head: motion test as it is, or square the jaw first. Or drop it.
 4. Whether the clip tooling moves into `GameLabNews/` on `main`. Today it lives on the RFH studio branch and is not on `main`; the clip set is about 74 MB.
 

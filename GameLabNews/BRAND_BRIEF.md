@@ -45,7 +45,7 @@ Read-only canon from `mbace1/Suds-Jack/toko/BRAND.md`:
 |---|---|---|
 | **Wordmark** | `gameplay` (heavy) / `laboratory.` (thin) + `#FB5416` dot on white | `gamelab` (heavy) / `news.` (thin) + accent dot — mirrors GL's exact weight contrast so viewers recognize the sister channel instantly |
 | **Video Canvas Ground** | Bright gameplay capture & white minimalist branding | Dark studio slate (`#141418` / `#000000`) for motion-graphics news explainers (inspired by `@WaitTheyMadeThat`'s crisp legibility on mobile) |
-| **Primary Accent** | Signal Orange `#FB5416` (GL logo dot) / Magenta `#F0027F` (Toko workshop) | **Option A (GL-native):** Signal Orange `#FB5416` highlight bars & dot · **Option B (Toko carrier):** Cyan `#33B2D2` from `toko/master/` *(Toko to choose)* |
+| **Primary Accent** | Signal Orange `#FB5416` (GL logo dot) / Magenta `#F0027F` (Toko workshop) | **Option A (GL-native):** Signal Orange `#FB5416` highlight bars & dot · **Option B (Toko carrier):** Cyan `#33B2D2` from `toko/master/` — **Chosen for now (owner, Dec 18, 2026): Option A, `#FB5416`.** Main GL's videos use many colours; a wider palette for news beats is open, pending a measured list of them |
 | **Breaking / Key-Fact Highlight** | — | Solid flat accent bar behind 1–2 words in the top condensed headline (no gradients, no drop shadows — strictly obeying `BRAND.md` §3) |
 | **Typography (100% SIL OFL 1.1)** | Clean grotesque sans-serif | **Space Grotesk** / **Barlow Condensed** (bold top headlines & highlight bars), **Inter** (clean captions/facts), **IBM Plex Mono** (source tags & dates), **Noto Sans JP** (if Japanese appears) |
 | **Closing Beat** | Steam store link & mechanic summary | 3–4s minimal GL/Toko closing card + pinned source links in description |
