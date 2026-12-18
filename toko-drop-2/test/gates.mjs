@@ -4,10 +4,10 @@
 // sliding across), a FUSE (a burst when dashed) or a HOOP (crossed through its middle); each kind pays its own way.
 //
 //   node test/gates.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=170';
-import { TUNING as T } from '../js/tuning.js?v=170';
-import * as PK from '../js/sim/pickups.js?v=170';
-import { waveKind } from '../js/sim/director/arcade.js?v=170';
+import { createWorld, step, api } from '../js/sim/world.js?v=171';
+import { TUNING as T } from '../js/tuning.js?v=171';
+import * as PK from '../js/sim/pickups.js?v=171';
+import { waveKind } from '../js/sim/director/arcade.js?v=171';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
