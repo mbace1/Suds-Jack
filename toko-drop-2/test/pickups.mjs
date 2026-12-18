@@ -8,11 +8,11 @@
 //
 // Usage: node test/pickups.mjs           (exit 1 on any failure)
 import { existsSync, readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../js/sim/world.js?v=175';
-import { TUNING as T } from '../js/tuning.js?v=175';
-import * as PK from '../js/sim/pickups.js?v=175';
-import { invincible } from '../js/sim/hero.js?v=175';
-import { waveKind } from '../js/sim/director/arcade.js?v=175';
+import { createWorld, step, api } from '../js/sim/world.js?v=176';
+import { TUNING as T } from '../js/tuning.js?v=176';
+import * as PK from '../js/sim/pickups.js?v=176';
+import { invincible } from '../js/sim/hero.js?v=176';
+import { waveKind } from '../js/sim/director/arcade.js?v=176';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

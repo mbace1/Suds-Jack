@@ -11,10 +11,10 @@
 //   node scripts/standin.mjs [out=dist/standin-record.txt] [--quick]
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { createWorld, step } from '../js/sim/world.js?v=175';
-import { TUNING as T } from '../js/tuning.js?v=175';
-import { rooms } from '../js/sim/director/campaign.js?v=175';
-import { entryFor, pack } from '../js/record.js?v=175';
+import { createWorld, step } from '../js/sim/world.js?v=176';
+import { TUNING as T } from '../js/tuning.js?v=176';
+import { rooms } from '../js/sim/director/campaign.js?v=176';
+import { entryFor, pack } from '../js/record.js?v=176';
 import { SKILLS, prng, think } from './bot.mjs';
 
 const args = process.argv.slice(2), OUT = args.find((a) => !a.startsWith('--')) ?? 'dist/standin-record.txt', QUICK = args.includes('--quick');
