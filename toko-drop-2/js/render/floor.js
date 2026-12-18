@@ -24,11 +24,11 @@
 // `swirlAt`, out to `swirlR`, and opens a hole of `hole` m in the middle).
 import * as THREE from 'three/webgpu';
 import { Fn, If, uv, uniform, float, abs, fract, min, max, sin, cos, atan, length, smoothstep, step, mix, fwidth, texture, clamp, vec2, vec3, pow, floor as tfloor, round, select, mod, dFdx, dFdy, exp, sqrt, sign, normalize, dot, cameraPosition, positionWorld, vec4 } from 'three/tsl';
-import { pickStyle, grainAt } from './style.js?v=174';
-import { SUN_AT } from './sun.js?v=174';
-import { GEL_TIME } from './gel.js?v=174';
-import { noise, grate, cells, sewerSpots, treeShade } from './scenery.js?v=174';
-import { lilyPads, DRIFT, hash, stoke, CALM } from './kit.js?v=174';
+import { pickStyle, grainAt } from './style.js?v=175';
+import { SUN_AT } from './sun.js?v=175';
+import { GEL_TIME } from './gel.js?v=175';
+import { noise, grate, cells, sewerSpots, treeShade } from './scenery.js?v=175';
+import { lilyPads, DRIFT, hash, stoke, CALM } from './kit.js?v=175';
 
 const _white = new THREE.Color(0xffffff);
 // the floors whose set has a ground of its own under them: a room that is not a rectangle is CUT to its shape there
@@ -48,7 +48,8 @@ const CUT_TO_GROUND = new Set(['concrete', 'river', 'cistern', 'ice']);
 // is the void, and its edge is drawn as 1.x's rail (`regionRail`), the box's
 // rail hidden.
 // `colors` ({ base, gridHi } sRGB 0..1): a campaign world's own floor (1.x's depth looks).
-export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds = false, film = null, water: waterKit = null, region = null, regionRail = null, colors = null } = {}) {
+// `concretePhoto` (optional): the Zero Driveway's aggregate, layered into the concrete.
+export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds = false, film = null, water: waterKit = null, region = null, regionRail = null, colors = null, concretePhoto = null } = {}) {
   const F = T.floor, LF = T.light.arena.floor;
   const group = new THREE.Group();
 
@@ -217,6 +218,10 @@ export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds
     const gs = Sl ? select(sr.lessThan(0.36), vec2(...Sl.grain), select(sr.lessThan(0.72), vec2(Sl.grain[1], Sl.grain[0]), vec2(26, 26))) : vec2(26, 26);
     const grit = noise(w.mul(gs)), sp = noise(w.mul(61).add(3.1)), speck = smoothstep(0.78, 0.86, sp);
     let col = mix(vec3(...C.lo), vec3(...C.hi), mott.mul(0.75).add(grit.mul(0.25))).add(vec3(...C.speck).mul(speck));
+    if (concretePhoto) {
+      const aggregate = texture(concretePhoto, w.div(12).add(0.5)).r;
+      col = col.mul(aggregate.sub(0.16).mul(1.7).clamp(-0.2, 0.24).add(1));
+    }
     // the saw cuts: some pours were cut across, some along, some both ways (`cut.at`: how many were left whole)
     let cutLine = float(0), inP = float(0), pEdge = float(0);
     if (Sl) {

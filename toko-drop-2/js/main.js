@@ -7,42 +7,42 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=174';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=174';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=174';
-import { kindOf } from './sim/species/bosskit.js?v=174';
-import { buildFloor } from './render/floor.js?v=174';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=174';
-import * as worldsSim from './sim/worlds.js?v=174';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=174';
-import * as reshapeSim from './sim/reshape.js?v=174';
-import { Scenery } from './render/scenery.js?v=174';
-import { DRIFT, CALM } from './render/kit.js?v=174';
-import { Transit } from './render/transit.js?v=174';
-import { Splats } from './render/splats.js?v=174';
-import { Actors } from './render/actors.js?v=174';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=174';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=174';
-import { Specimen } from './render/specimen.js?v=174';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=174';
-import { heroState } from './sim/hero.js?v=174';
-import { stage as stagePk } from './sim/pickups.js?v=174';
-import { Input } from './input.js?v=174';
-import { UI, t, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=174';
-import { Announcer } from './announcer.js?v=174';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=174';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=174';
-import { Sound } from './audio.js?v=174';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=174';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=174';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=174';
-import { Readout } from './readout.js?v=174';
-import { Meter, device, Quality } from './meter.js?v=174';
-import * as record from './record.js?v=174';
-import { dailySeed } from './sim/rng.js?v=174';
-import { dailyLevel, dayEntry, TWISTS } from './sim/daily.js?v=174';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=174';
-import { machine } from './fsm.js?v=174';
+import { TUNING } from './tuning.js?v=175';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=175';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=175';
+import { kindOf } from './sim/species/bosskit.js?v=175';
+import { buildFloor } from './render/floor.js?v=175';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=175';
+import * as worldsSim from './sim/worlds.js?v=175';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=175';
+import * as reshapeSim from './sim/reshape.js?v=175';
+import { Scenery } from './render/scenery.js?v=175';
+import { DRIFT, CALM } from './render/kit.js?v=175';
+import { Transit } from './render/transit.js?v=175';
+import { Splats } from './render/splats.js?v=175';
+import { Actors } from './render/actors.js?v=175';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=175';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=175';
+import { Specimen } from './render/specimen.js?v=175';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=175';
+import { heroState } from './sim/hero.js?v=175';
+import { stage as stagePk } from './sim/pickups.js?v=175';
+import { Input } from './input.js?v=175';
+import { UI, t, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=175';
+import { Announcer } from './announcer.js?v=175';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=175';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=175';
+import { Sound } from './audio.js?v=175';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=175';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=175';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=175';
+import { Readout } from './readout.js?v=175';
+import { Meter, device, Quality } from './meter.js?v=175';
+import * as record from './record.js?v=175';
+import { dailySeed } from './sim/rng.js?v=175';
+import { dailyLevel, dayEntry, TWISTS } from './sim/daily.js?v=175';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=175';
+import { machine } from './fsm.js?v=175';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -94,6 +94,19 @@ await renderer.init();
 
 const backend = renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2';
 document.getElementById('backend').textContent = ` · ${backend}`;
+
+// Optional Zero surface for the Driveway, shared by Arcade and Campaign.
+let concretePhoto = null;
+if (params.get('look') === 'zero') {
+  try {
+    const url = new URL('../assets/zero-concrete.jpg', import.meta.url);
+    concretePhoto = await new THREE.TextureLoader().loadAsync(url.href);
+    concretePhoto.colorSpace = THREE.SRGBColorSpace;
+    concretePhoto.wrapS = concretePhoto.wrapT = THREE.RepeatWrapping;
+  } catch (error) {
+    console.warn('Using the standard Driveway surface', error);
+  }
+}
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(T.render.clearColor);
@@ -267,7 +280,7 @@ function useWorld(n, hx, hz) {
   // floor until the shift is on (shiftOpen), so the floor never rebuilds mid-wave
   shiftOpen = WD?.shift ? { slots: [0, 1, 2, 3].map((i) => { const p = WD.shift.parts[i]; return !p ? [0, 0, 0, 0] : p.kind === 'rect' ? [1, hx, hz, 0] : [2, 0, 0, 1e4]; }), combine: WD.shift.combine === 'intersect' ? 1 : 0 } : null;
   floor = buildFloor(T, hx, hz, actors.light.texture, { style: FLOOR_STYLE[worldsLook()][n - 1] ?? 'grid', film: actors.gooKit.film, water: actors.water, bounds: !!WD?.squeeze,
-    region: WD?.shift ? regionSlots(shiftShape({ hx, hz }, WD.shift, 0)) : null, regionRail: WD?.rail });
+    region: WD?.shift ? regionSlots(shiftShape({ hx, hz }, WD.shift, 0)) : null, regionRail: WD?.rail, concretePhoto });
   if (shiftOpen) floor.setRegion(shiftOpen);
   floorFull = { hx, hz };
   if (WD?.rail != null) floor.setRail(WD.rail);
@@ -735,9 +748,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=174';
-import { Lens } from './render/lens.js?v=174';
-import { setSceneSun } from './render/sun.js?v=174';
+import { STYLES } from './render/style.js?v=175';
+import { Lens } from './render/lens.js?v=175';
+import { setSceneSun } from './render/sun.js?v=175';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -951,7 +964,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=174`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=175`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -1029,7 +1042,7 @@ function useRoom(w) {
   actors.water.use(T.water[L.style]);
   actors.setArena(hx, hz);
   floor = buildFloor(T, hx, hz, actors.light.texture, { style: L.style, film: actors.gooKit.film, water: actors.water, region: sh ? regionSlots(sh) : null, regionRail: rail,
-    colors: L.style === 'grid' && WD?.base ? { base: WD.base, gridHi: WD.gridHi } : null });
+    colors: L.style === 'grid' && WD?.base ? { base: WD.base, gridHi: WD.gridHi } : null, concretePhoto });
   if (rail != null) floor.setRail(rail);
   scene.add(floor.group);
   scene.background.copy(floor.reveal.void.value);
