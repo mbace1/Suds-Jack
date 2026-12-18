@@ -19,6 +19,20 @@
     Never `--no-verify`.
 -->
 
+## v175 — 2026-12-18
+**In Finnish and Japanese a run's banners are in the language too: a boss's acts, SWARM, HEAVY**
+- Polish round 8 toward the itch.io release: the two other languages. The menus' 307 strings are whole in all three (none missing, none left in English but names). A run was not: the banners that come out of the game's data stayed English in a Finnish or Japanese game. "THE KING CALLS HIS COURT!", "THE KETTLE BLOWS ITS LID!", and "AALTO 12 · HEAVY".
+- **19 lines, each now in Finnish and Japanese:** the 14 acts of the seven bosses, the twin prisms' "THE SURVIVOR RAGES!", the fallback "BOSS PHASE!", and a wave's SWARM, HEAVY and BOSS!. A boss keeps its name, as on its own card and in "MAW KAATUI": "CURB KING KUTSUU HOVINSA!", "MAWが床を割る！".
+- They are keyed by the English line (`js/gels-said.js` `RUN_LINES`, `ui.js` `said`), which is what the sim sends and what English shows. Nothing in the sim or the data changes.
+- **Left in English on purpose:** a pod's family (SPREAD, BURST, LASER, RAPID, SHOTGUN) and a curtain's style. They are names, like a gel's, and the pod's badge on the floor is the name's letter.
+- Every line was put on the banner at a phone's width (390) and at itch's size in both languages: none off the screen or cut. Six Finnish lines take two lines on the phone, as the longest English ones do.
+- `test/bossphases.mjs`: 6 more checks (105). Every line the data can send has a Finnish and a Japanese line, neither language has a line the data no longer sends, and no Japanese line has English words in it but a boss's name.
+- **The Finnish and Japanese are the agent's**, in the register of the lines already there. Mikael reads Finnish: these are for his eye.
+- The hub note and `hub/versions.json` at 175.
+- Cache tokens `?v=174` → `?v=175`; HUD label → `2.0 · v175`
+
+---
+
 ## v174 — 2026-12-18
 **Three dots while the game loads, where there was a dark page**
 - Polish round 7 toward the itch.io release: the first second. Until the game's first frame the page was the dark floor colour with the version in its corner and nothing else. The itch.io file is 2.3 MB (724 KB as a server sends it), and the site's build is 315 files, so on a phone's network that dark page can last seconds and reads as a game that did not start.

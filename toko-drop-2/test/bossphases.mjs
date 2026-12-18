@@ -5,9 +5,9 @@
 // phase is announced with its own banner; phase 3 brings the world's own gel and its pace; with the phases switched off
 // it is the v153 boss (one rage at half health); and a campaign room keeps the v153 boss unless `campaign` is set.
 import { arena, checker, dt } from './lib/boss.mjs';
-import { BOSS_PHASES } from '../js/tuning/bossphases.js?v=174';
-import { phaseSpec } from '../js/sim/species/bosskit.js?v=174';
-import { TUNING as T } from '../js/tuning.js?v=174';
+import { BOSS_PHASES } from '../js/tuning/bossphases.js?v=175';
+import { phaseSpec } from '../js/sim/species/bosskit.js?v=175';
+import { TUNING as T } from '../js/tuning.js?v=175';
 
 const { check, done } = checker('bossphases');
 const WORLD = { curbking: 2, maw: 3, blister: 4, kettle: 5, pike: 6, berg: 7, angler: 8 };
@@ -67,5 +67,22 @@ for (const [key, world] of Object.entries(WORLD)) {
   BOSS_PHASES.campaign = true;
   check(`${key}: …unless the phases are asked for there (?bossphases=all)`, phaseSpec({ mode: 'campaign' }, key) === B);
   BOSS_PHASES.campaign = false;
+}
+// v175: every line a run's banner takes from the data is said in Finnish and Japanese too (js/gels-said.js RUN_LINES)
+{
+  const { RUN_LINES } = await import('../js/gels-said.js?v=175');
+  const lines = new Set(['BOSS PHASE!']);
+  for (const b of Object.values(BOSS_PHASES.bosses)) for (const p of b.phases ?? []) if (p.label) lines.add(p.label);
+  for (const k of Object.keys(T.species)) if (T.species[k]?.rage?.label) lines.add(T.species[k].rage.label);
+  for (const b of Object.values(T.waves?.banner ?? {})) if (b.label) lines.add(b.label);
+  check(`the banners' lines are found in the data (${lines.size})`, lines.size >= 19, [...lines].join(' | '));
+  for (const l of ['fi', 'ja']) {
+    const missing = [...lines].filter((s) => !RUN_LINES[l]?.[s] || RUN_LINES[l][s] === s);
+    check(`every banner line is said in ${l}`, missing.length === 0, missing.join(' | '));
+    const stale = Object.keys(RUN_LINES[l] ?? {}).filter((s) => !lines.has(s));
+    check(`${l} has no line the data no longer sends`, stale.length === 0, stale.join(' | '));
+  }
+  const latin = Object.entries(RUN_LINES.ja).filter(([, v]) => /\bTHE\b|[a-z]{3}/.test(v)).map(([k]) => k);
+  check('no Japanese line has English words left in it but a boss\'s name', latin.length === 0, latin.join(' | '));
 }
 done();
