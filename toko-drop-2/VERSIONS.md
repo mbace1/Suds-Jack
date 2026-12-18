@@ -19,6 +19,20 @@
     Never `--no-verify`.
 -->
 
+## v172 — 2026-12-18
+**The arrows go where the eye goes: in two columns RIGHT of ARCADE is CAMPAIGN; one focus ring; a held pad direction repeats**
+- Polish round 5 toward the itch.io release: the keys and a pad in the menus. An audit pressed all four arrows from every button of every menu at itch's size (960 x 540) and on a laptop. Since v168 the title, SETTINGS and a pause stand in two columns there, and the arrows still walked them as one list: RIGHT from ARCADE went down to HARD, DOWN from RESUME went across to RESTART.
+- **A direction goes to the button that lies that way.** RIGHT of ARCADE is CAMPAIGN; DOWN from RESUME is SETTINGS under it; in SETTINGS, RIGHT of VOLUME is the right-hand list. The same for a pad's d-pad and stick. The campaign's grid already moved this way and is unchanged.
+- **With nothing that way:** off the foot of a column DOWN goes on to the head of the next (HARD to CAMPAIGN, so DOWN alone still walks the whole title) or round to the head of its own; UP the same the other way; LEFT and RIGHT stay put. A menu of one column (a phone held upright, a result's buttons) moves as before.
+- **One focus ring.** Tab moved the browser's own focus and drew a second, pale ring on another button than the gold one, and Enter pressed the gold one. The gold ring now goes with Tab's focus, and the browser's focus goes with the ring once Tab has put it in the menu. It is never taken from the page around the game.
+- **A direction held on a pad repeats**, as a held key does: after 0.4 s, eight steps a second. It was one step for each push, 35 pushes to cross the campaign.
+- `test/itch.cjs` gains THE KEYS (`--keys`): 25 checks; 14 of them fail on v171's code.
+- No string, rule, score or save changes.
+- The hub note and `hub/versions.json` at 172.
+- Cache tokens `?v=171` → `?v=172`; HUD label → `2.0 · v172`
+
+---
+
 ## v171 — 2026-12-18
 **The controls shown are the ones in your hands: a desktop's title and SETTINGS speak of keys, not thumbs**
 - Polish round 4 toward the itch.io release. On a desktop the title's last line said "LEFT THUMB MOVES · RIGHT THUMB AIMS AND FIRES · LIFT IT TO DASH" until the first key or mouse move, and then only on the title's next redraw. That is the first screen an itch.io player on a laptop sees.
