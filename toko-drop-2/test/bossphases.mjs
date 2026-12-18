@@ -5,9 +5,9 @@
 // phase is announced with its own banner; phase 3 brings the world's own gel and its pace; with the phases switched off
 // it is the v153 boss (one rage at half health); and a campaign room keeps the v153 boss unless `campaign` is set.
 import { arena, checker, dt } from './lib/boss.mjs';
-import { BOSS_PHASES } from '../js/tuning/bossphases.js?v=179';
-import { phaseSpec } from '../js/sim/species/bosskit.js?v=179';
-import { TUNING as T } from '../js/tuning.js?v=179';
+import { BOSS_PHASES } from '../js/tuning/bossphases.js?v=180';
+import { phaseSpec } from '../js/sim/species/bosskit.js?v=180';
+import { TUNING as T } from '../js/tuning.js?v=180';
 
 const { check, done } = checker('bossphases');
 const WORLD = { curbking: 2, maw: 3, blister: 4, kettle: 5, pike: 6, berg: 7, angler: 8 };
@@ -70,7 +70,7 @@ for (const [key, world] of Object.entries(WORLD)) {
 }
 // v175: every line a run's banner takes from the data is said in Finnish and Japanese too (js/gels-said.js RUN_LINES)
 {
-  const { RUN_LINES } = await import('../js/gels-said.js?v=179');
+  const { RUN_LINES } = await import('../js/gels-said.js?v=180');
   const lines = new Set(['BOSS PHASE!']);
   for (const b of Object.values(BOSS_PHASES.bosses)) for (const p of b.phases ?? []) if (p.label) lines.add(p.label);
   for (const k of Object.keys(T.species)) if (T.species[k]?.rage?.label) lines.add(T.species[k].rage.label);

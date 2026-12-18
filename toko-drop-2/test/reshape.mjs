@@ -3,9 +3,9 @@
 // carry what stands in their way, and nothing else changes.
 //
 //   node test/reshape.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=179';
-import { TUNING as T } from '../js/tuning.js?v=179';
-import * as reshape from '../js/sim/reshape.js?v=179';
+import { createWorld, step, api } from '../js/sim/world.js?v=180';
+import { TUNING as T } from '../js/tuning.js?v=180';
+import * as reshape from '../js/sim/reshape.js?v=180';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

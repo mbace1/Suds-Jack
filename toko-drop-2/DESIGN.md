@@ -281,6 +281,12 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
   - **Nothing counts.** No streak, no total, no "days played" number on the page (the plan's rule 4).
   - **The words on the page** (the legend, and the Finnish and Japanese lines) are the agent's and are not reviewed. Month names and weekday letters come from the browser, in the game's language.
 
+### Decision 18 Dec 2026 — polish the game in play
+- **Mikael:** "Can you polish the game itself and all the aspects?"
+- **Locks:** Polish rounds go on, now on a run itself: what it says back, how threats read, the HUD, sound, each world's look, performance, the first minute, the endings, the controls. Every version goes to the site, `main` and Sharez; the itch file at v187–v197 (the rule above).
+- **What a round may not do (the agent's reading, as for the rounds before):** change a rule, a score, a balance number, a mode or an unlock; those go to Mikael as a question first. The locks stand: no hitstop and no freezes, no announcer, no glow, a body dangerous from its first step. A feel change has a switch in `TUNING` so it can be compared on a phone.
+- **Calls the agent made in v180 (not locks):** the × pop, its cold flash and the LIFE BACK / BANKED / POT LOST banners show for every player (they were written inside the announcer's code and so never shown; `TUNING.hudSays.heat`, `.banners`); the last life's dot is red and beats (`hudSays.lastLife`); REDUCE MOTION holds the HUD's pops and the red edge still, and holds a big boss's death flashing at 3 a second (`bossDeath.flashCalm`). Sakurai §9 (the HUD shows what makes play easier) and §4 (every press gets a reaction).
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).
