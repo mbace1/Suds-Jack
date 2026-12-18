@@ -7,9 +7,9 @@
 // starting clock, so the steps the tells start and the rings leave on must
 // match 1.x's frame for frame.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=167';
-import { TUNING as T } from '../../js/tuning.js?v=167';
-import look from '../../js/render/looks/spittor.js?v=167';
+import { createWorld, step, api } from '../../js/sim/world.js?v=168';
+import { TUNING as T } from '../../js/tuning.js?v=168';
+import look from '../../js/render/looks/spittor.js?v=168';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

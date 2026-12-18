@@ -19,6 +19,20 @@
     Never `--no-verify`.
 -->
 
+## v168 — 2026-12-18
+**Every menu whole on a short screen: itch.io's frame, a laptop's window, a phone held sideways**
+- Polish round 1 of the run toward the itch.io release (owner, 18 Dec 2026: "new polish rounds for itch.io"). An audit photographed every menu at itch's frame (960 × 540, `itch/README.md`), a phone upright and sideways, and a small phone, in English, Finnish and Japanese, and listed what was cut off. itch's frame stood **between** the two layouts: taller than the short one's 520 px limit, shorter than the tall one needs. So on itch the title stopped half-way through TODAY, SETTINGS lost BACK, the campaign lost its sixth world, and a room's result lost SHARE and TODAY.
+- **The short layout now reaches 640 px** (it was 520), so itch's frame gets the two-column menus a phone held sideways has. Its logo grows with the height (158 px on a phone, 278 in itch's frame). On the tall layout the logo gives way to a short window, so a 1366 × 768 laptop's browser (about 650 px tall) shows the whole title too; it scrolled by a line.
+- **SETTINGS on a short screen** is SOUND on the left, CONTROLS and GENERAL on the right, RECORDS and BACK under them. It was one list down the left with BACK stretched into a box the height of the panel. Upright it reads as the one list it was.
+- **A result on any wide screen** (a short one, or 860 px and wider) has the words on the left and the buttons on the right, RETRY or AGAIN first: the gel that got you over the numbers, and the grade lines beside them. Before, a phone held sideways put RETRY beside an empty half with SHARE, TODAY and SETTINGS under the fold, and on a laptop a room you died in ran 85 px past the card. **This changes the result card on a desktop from one column to two.** Upright on a phone it is one column, as before.
+- **The campaign on a phone held sideways** (440 px and under) shows all six worlds: the grid on the left with tiles of 44 px (they were 42, under a thumb's size), the route's chart, the room just played and BACK on the right. One column needed 438 px of the 357 a phone gives.
+- `js/ui.js`: the panel carries its screen's name (`#menu[data-screen]`), SETTINGS is two lists, and a result's children are grouped as `info` and `acts`. No string, rule, score or save changes.
+- **A new gate, `test/itch.cjs`** (browser): every menu (title, SETTINGS, RECORDS, TODAY, the campaign, the pause, an ARCADE death, a room cleared and a room died in) must stand inside the screen without scrolling at five sizes (itch 960 × 540, sideways 844 × 390, small 667 × 375, laptop 1366 × 650, upright 390 × 844) in three languages, with every button 44 px or taller on the phone sizes. 489 checks. Falsified: against v167's code it fails 57 of them (the title, SETTINGS, the campaign and both room results in itch's frame; the same and an ARCADE death on a phone held sideways; the title and a room died in on the laptop). Not covered yet: the week's result, which still scrolls on a phone held sideways (its five-room list; a later round).
+- `itch/tokodropv168.html`; the hub note and `hub/versions.json` at 168.
+- Cache tokens `?v=167` → `?v=168`; HUD label → `2.0 · v168`
+
+---
+
 ## v167 — 2026-12-06
 **THIS WEEK: five rooms on three hits, ending on a boss**
 - The owner's "A" (6 Dec 2026, DESIGN decision log; plan `docs/CHALLENGES_AND_PROGRESSION.md` §4). The TODAY card gains a third row, **THIS WEEK**: the week's best, tries and grade, and the days and hours it has left. The week runs Monday 00:00 UTC to the next Monday, the same for everyone.
