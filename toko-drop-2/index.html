@@ -136,7 +136,7 @@
       filter: drop-shadow(0 2px 10px rgba(0,0,0,.55)); }
     #menu h2 { font-size: 20px; letter-spacing: .25em; margin: 4px 0 10px; font-weight: 700; }
     #menu h2.win { color: var(--amber); }
-    #menu .mode { color: var(--dim); letter-spacing: .3em; margin-bottom: 10px; }
+    #menu .mode { color: var(--dim); letter-spacing: .3em; margin-bottom: 10px; text-wrap: balance; }   /* v170: two even lines, not one long and a last word alone */
     #menu .item { display: block; width: 100%; min-height: 48px; margin: 8px 0; padding: 10px 12px; background: none; color: var(--ink);
       border: 1px solid var(--line); font: inherit; text-align: left; cursor: pointer; }
     #menu .item .label { display: block; font-size: 17px; letter-spacing: .2em; }
@@ -195,6 +195,11 @@
     /* v156: the title is one family — the modes full-width boxes with one short line, HARD and START AT rows like
        SETTINGS' (name left, switch or value right), SETTINGS a row last; a phone held sideways keeps two columns */
     #menu .item.mode .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* v170: a row with two lines under its name (TODAY's three rows, the week's NEXT): `name` is what it is (the
+       room and its twist), brighter; `wrap` may take a second line where a phone is narrow, and is never cut off */
+    #menu .item.mode .sub.wrap { white-space: normal; overflow: visible; }
+    #menu .item.mode .sub.name { color: var(--ink); opacity: .82; font-size: 12px; letter-spacing: .1em; }
+    #menu .item.mode .sub + .sub { margin-top: 3px; }
     #menu .side .item.mode { min-height: 64px; padding: 10px 16px; margin: 6px 0; }
     #menu .side .item.big { min-height: 84px; padding: 14px 16px; margin: 6px 0; }
     #menu .side .item.big .label { font-size: 19px; letter-spacing: .16em; white-space: nowrap; }
@@ -290,7 +295,11 @@
       #menu > .info { grid-column: 1; grid-row: 3 / span 2; }
       /* with the gel that got you on the card, the numbers and the grade lines share a row under it */
       #menu > .info.got { display: grid; grid-template-columns: auto auto; gap: 0 18px; justify-content: center; align-items: start; align-content: start; }
-      #menu > .info.got > .gelcard, #menu > .info.got > .stats.recs, #menu > .info.got > .stats:last-child { grid-column: 1 / -1; }
+      #menu > .info.got > .gelcard, #menu > .info.got > .stats.five, #menu > .info.got > .stats:last-child { grid-column: 1 / -1; }
+      /* v170: on the week's result the grade lines stand beside the numbers, and the five rooms under both */
+      #menu > .info.got > .tiers { order: 1; }
+      #menu > .info.got > .stats.five { order: 2; }
+      #menu > .info > .stats.five { margin: 4px auto 2px; }
       #menu > .info > .stats { margin: 4px 0 6px; gap: 4px 14px; }
       #menu > .info > .tiers { margin: 2px 0 4px; }
       #menu > .info > .gelcard { margin: 2px 0 8px; }
@@ -311,6 +320,11 @@
       #menu[data-screen="rooms"] > .route-wrap { grid-column: 2; grid-row: 2; margin: 0 0 6px; }
       #menu[data-screen="rooms"] > .played { grid-column: 2; grid-row: 3; align-self: start; font-size: 12px; }
       #menu[data-screen="rooms"] > .item { grid-column: 2; grid-row: 4; align-self: end; margin: 0; }
+      /* v170: the week's result here — the gel that got you is its picture and its name, without the sentence */
+      #menu > .info.week > .gelcard { padding: 5px 8px; margin: 0 0 4px; }
+      #menu > .info.week > .gelcard .specimen { width: 60px; height: 46px; }
+      #menu > .info.week > .gelcard .line { display: none; }
+      #menu > .info.week > .stats.five { gap: 2px 14px; }
     }
     #menu .hint { margin-top: 12px; font-size: 10px; font-weight: 400; line-height: 1.5; color: var(--dim); letter-spacing: .06em; }
     #menu .stats { display: grid; grid-template-columns: auto auto; gap: 6px 16px; justify-content: center; margin: 4px 0 12px; text-align: left; }
@@ -326,6 +340,10 @@
     #menu .gelcard .name { margin: 2px 0 4px; font-size: 17px; letter-spacing: .14em; color: var(--gel, var(--ink)); font-weight: 700; }
     #menu .gelcard .line { margin: 0; font-size: 11px; line-height: 1.45; color: var(--ink); opacity: .8; }
     #menu .stats dd { letter-spacing: .06em; }
+    /* v170: the week's five rooms on a result — a room and its score on one line, the score at the right */
+    #menu .stats.five { grid-template-columns: minmax(0, 1fr) auto; justify-content: stretch; gap: 3px 14px; width: 100%; max-width: 380px; margin: 2px auto 10px; font-size: 12px; }
+    #menu .stats.five dt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .08em; }
+    #menu .stats.five dd { margin: 0; text-align: right; }
     /* v121: RECORDS' values are long ("123,456 · reached WORLD 9"): on a phone held upright each row stacks, its name over
        its value, where two columns wrapped the value a word at a time */
     @media (max-width: 520px) {
@@ -366,7 +384,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v169<span id="backend"></span></div>
+  <div id="ver">2.0 · v170<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -486,6 +504,6 @@
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=169"></script>
+  <script type="module" src="js/main.js?v=170"></script>
 </body>
 </html>

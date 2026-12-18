@@ -12,13 +12,13 @@
 // and w.over, as a death does. What the room ASKS — its goal and its mods —
 // is sim/challenge.js (CAMPAIGN_PLAN.md); `fail` is a room whose clock ran
 // out on a goal it did not meet. Every number is TUNING.campaign.
-import { kindOf } from '../species/bosskit.js?v=169';
-import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=169';
-import { holdRoom } from '../bossfight.js?v=169';
-import { fairPoint } from '../fairspawn.js?v=169';
-import { TUNING } from '../../tuning.js?v=169';
-import * as challenge from '../challenge.js?v=169';
-import * as heat from '../heat.js?v=169';
+import { kindOf } from '../species/bosskit.js?v=170';
+import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=170';
+import { holdRoom } from '../bossfight.js?v=170';
+import { fairPoint } from '../fairspawn.js?v=170';
+import { TUNING } from '../../tuning.js?v=170';
+import * as challenge from '../challenge.js?v=170';
+import * as heat from '../heat.js?v=170';
 
 const T = TUNING, C = T.campaign, ORDER = ['F', 'D', 'C', 'B', 'A', 'S'];   // v157: D, a clear under C
 
