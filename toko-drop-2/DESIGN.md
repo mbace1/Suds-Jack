@@ -67,7 +67,7 @@ Classic `toko-drop/` remains the historical / hub v221 lineage. Godot port follo
 | Campaign challenges as portable Arcade strategies | Campaign rooms + mutators exist; "strategy export to Arcade" not named as a system | Design + plumbing |
 | Joint merge process | No producer checklist yet | Process |
 | Arcade = deliberate enemy/wave curriculum | Wave directors exist; "history of gaming" curriculum still open in roadmap | Content design |
-| Daily/weekly challenges and progression (owner, 1 Dec 2026: "Plan a system…") | DAILY run (v118), grades, crown, RECORDS; nothing builds up across sessions | [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md): all six §9 questions answered (decision log, 1–6 Dec). **SHIPPED:** TODAY'S ROOM (v166), THE WEEK'S GAUNTLET (v167), the share line's week strip (v178). **LOCKED-NOT-BUILT:** MODS, DROPS and the level's looks, the calendar (next, owner 18 Dec). GEL FILE and FEATS stay PROPOSAL |
+| Daily/weekly challenges and progression (owner, 1 Dec 2026: "Plan a system…") | DAILY run (v118), grades, crown, RECORDS; nothing builds up across sessions | [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md): all six §9 questions answered (decision log, 1–6 Dec). **SHIPPED:** TODAY'S ROOM (v166), THE WEEK'S GAUNTLET (v167), the share line's week strip (v178), the CALENDAR in RECORDS (v179). **LOCKED-NOT-BUILT:** MODS, DROPS and the level's looks. GEL FILE and FEATS stay PROPOSAL |
 
 ---
 
@@ -271,6 +271,15 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 - **Mikael:** "Week strip and calendar? Explain", then, to the agent's account of the two (the strip a fourth line of squares on the share text; the calendar a month grid in RECORDS that only records, with no streak and nothing that resets) and its offer to build the strip first and the calendar after: "Go".
 - **Locks:** Both are built, in that order, as the plan has them (`docs/CHALLENGES_AND_PROGRESSION.md` §3.4 and §5.3). Neither adds a mode, a rule or a score.
 - **Calls the agent made in the strip (v178; not locks):** a D is a yellow square (the plan names none for it); only TODAY'S ROOM's line has the strip, because the squares are the room's grades (the plan drew the run and the room on one line; they were built as two).
+- **Calls the agent made in the calendar (v179; not locks):**
+  - **It is a button at the top of RECORDS, not a tab.** RECORDS has no tabs yet (the plan's Phase 0 tab bar is not built), and one more row on a long page would not be found.
+  - **A day with only the run played shows a dash.** The plan stamps "each played day" with the room's grade and has nothing for a day with no room grade.
+  - **The dot means: that day, a later try at the run beat the day's best.** The plan's words are "a dot when today's run beat that day's previous best". A first try has nothing to beat, so it earns no dot.
+  - **The stamps are kept in one save of their own, `toko2.stamps`,** not under `toko2.daily.*` as the plan has it. An older build still cached in a browser deletes everything under that name after 30 days, and would delete the stamps with it.
+  - **Days played before v179 are folded in from the saves still kept (30 days),** with the room's grade and no dot, because whether a run was bettered was not kept. Older days are gone and stay blank.
+  - **The month can be turned only between the first month with anything in it and this one.** No blank months before the first, no months ahead.
+  - **Nothing counts.** No streak, no total, no "days played" number on the page (the plan's rule 4).
+  - **The words on the page** (the legend, and the Finnish and Japanese lines) are the agent's and are not reviewed. Month names and weekday letters come from the browser, in the game's language.
 
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 

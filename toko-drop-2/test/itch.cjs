@@ -25,6 +25,9 @@
 // v173: and the menus answer with a sound: a tick for the ring moved by a key, a note for a press and for back.
 // v177: and the mouse is a crosshair over the floor in a run, the arrow everywhere else.
 // v174, WHILE IT LOADS (--boot): three dots on the page until the game's first frame; a fault hides them.
+// v179, THE CALENDAR (--cal): RECORDS' month page says what the saves say, turns between the months that have
+// anything on them, goes back the way it came, is written when a room and a run end, and keeps a day's stamp
+// after the day's own saves are let go.
 //
 //   NODE_PATH=$(npm root -g) node test/itch.cjs            # every size, three languages
 //   NODE_PATH=$(npm root -g) node test/itch.cjs --shots /tmp/out   # and a picture of each
@@ -55,6 +58,16 @@ const SCREENS = {
   weekStep: `await t.loadWeek(); t.ui.h.onWeek(); await until(() => t.state === 'play'); t.world.hero.lives = 2; t.world.over = true; t.world.roomResult = { id: t.world.room.id, grade: 'B', outcome: 'clear', score: 14200, kills: 18 }; t.finish(); await nap(400);`,
   weekEnd: `await t.loadWeek(); t.ui.h.onWeek(); await until(() => t.state === 'play'); for (let i = 0; i < 3; i++) { t.world.over = true; t.world.roomResult = { id: t.world.room.id, grade: 'A', outcome: 'clear', score: 21000, kills: 18 }; t.finish(); await nap(250); t.ui.h.onWeekNext(); await until(() => t.state === 'play'); } t.world.hero.lives = 0; t.world.hero.alive = false; t.world.killedBy = 'hoppa'; t.world.over = true; t.world.roomResult = { id: t.world.room.id, grade: 'F', outcome: 'dead', score: 900, kills: 2, why: 'died' }; t.finish(); await nap(400);`,
 };
+// v179: RECORDS' CALENDAR — as a new player finds it (this month, nothing on it, no month to turn to), and full:
+// a month of six weeks with every mark on it and a month to turn to each way (the saves put in by hand, shown on a
+// day of the test's choosing, and taken out again)
+const CAL_SAVES = `const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  put('toko2.stamps', { '2026-06-10': 'B', '2026-07-31': 'Cr', '2026-08-01': 'S', '2026-08-03': 'Ar+', '2026-08-04': '-r', '2026-08-05': 'F', '2026-08-06': 'D', '2026-08-07': 'B', '2026-08-08': 'C', '2026-08-09': '-r+',
+    '2026-08-10': 'S', '2026-08-11': 'S', '2026-08-12': 'A', '2026-08-13': 'A', '2026-08-14': 'Sr+', '2026-08-15': 'B', '2026-08-16': 'A', '2026-08-17': 'Ar', '2026-08-31': 'S', '2026-09-02': 'A' });
+  put('toko2.week.2026-07-27', { best: 0, tries: 1, grade: 'F' }); put('toko2.week.2026-08-03', { best: 90000, tries: 2, grade: 'A' }); put('toko2.week.2026-08-10', { best: 120000, tries: 1, grade: 'S' }); put('toko2.week.2026-08-17', { best: 30000, tries: 3, grade: 'D' });`;
+const CAL_CLEAR = `for (const k of ['toko2.stamps', 'toko2.week.2026-07-27', 'toko2.week.2026-08-03', 'toko2.week.2026-08-10', 'toko2.week.2026-08-17']) localStorage.removeItem(k);`;
+SCREENS.calendar = `t.toMenu(); await nap(150); t.ui.openOptions(() => {}, { records: true }); t.ui.h.onRecords(); t.ui.h.onCalendar(); await nap(250);`;
+SCREENS.calendarFull = `t.toMenu(); await nap(150); t.ui.openOptions(() => {}, { records: true }); t.ui.h.onRecords(); ${CAL_SAVES} t.calendar('2026-08', '2026-09-20'); ${CAL_CLEAR} await nap(250);`;
 const PROBE = `(() => { const m = document.getElementById('menu'), r = m.getBoundingClientRect();
   return { hidden: m.hidden, screen: m.dataset.screen, scroll: m.scrollHeight - m.clientHeight, off: r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1,
     cut: [...m.querySelectorAll('.label, .sub, h2, .mode, dd')].filter((e) => e.getBoundingClientRect().width > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map((e) => e.textContent.slice(0, 40)),
@@ -73,8 +86,8 @@ server.listen(0, '127.0.0.1', async () => {
   const url = `http://127.0.0.1:${server.address().port}/?webgl&nointro`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : process.argv.includes('--boot') ? 'boot' : '';   // one part alone
-  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
+  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : process.argv.includes('--boot') ? 'boot' : process.argv.includes('--cal') ? 'cal' : '';   // one part alone
+  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' || ONLY === 'cal' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: !desk, deviceScaleFactor: 1 });
     await ctx.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
     // v177: every mouse event the page is handed, to tell one nobody sent (see the hint check below)
@@ -264,6 +277,96 @@ server.listen(0, '127.0.0.1', async () => {
       check(!errs.length, `while it loads, ${name}: no page error (${errs.slice(0, 2).join(' | ')})`);
       await ctx.close();
     }
+  }
+  // v179: THE CALENDAR
+  if (!ONLY || ONLY === 'cal') {
+    const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+    await ctx.addInitScript(() => { try { if (!localStorage.getItem('toko2.lang')) localStorage.setItem('toko2.lang', 'en'); } catch {} });
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    const boot = async () => { await page.goto(url, { waitUntil: 'load' }); await page.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(800); };
+    await boot();
+    const run = (code) => page.evaluate(`(async () => { ${PRE} ${code} })()`);
+    const read = () => page.evaluate(() => {
+      const m = document.getElementById('menu'), q = (s) => m.querySelector(s);
+      const day = (d) => { const c = q(`.cal [data-day="${d}"]`); return c ? `${c.querySelector('.g')?.textContent ?? ''}${c.querySelector('.up') ? '•' : ''}${c.classList.contains('on') ? '' : ' (blank)'}${c.classList.contains('now') ? ' now' : ''}${c.classList.contains('ahead') ? ' ahead' : ''}` : null; };
+      return { screen: m.dataset.screen, month: q('.month')?.textContent ?? null, days: m.querySelectorAll('.cal .day:not(.out)').length, rows: m.querySelectorAll('.cal .wk').length, head: [...m.querySelectorAll('.cal .wd')].map((e) => e.textContent).join(' '),
+        day: Object.fromEntries(['2026-08-01', '2026-08-02', '2026-08-03', '2026-08-04', '2026-08-05', '2026-08-06', '2026-08-09', '2026-08-31', '2026-09-02', '2026-09-20', '2026-09-21'].map((d) => [d.slice(5), day(d)])),
+        wk: [...m.querySelectorAll('.cal .wk')].map((e) => `${e.dataset.week.slice(5)}:${e.textContent}`).join(' '), btns: [...m.querySelectorAll('button .label')].map((e) => e.textContent), ring: q('.item.focus .label')?.textContent ?? null };
+    });
+    const open = `t.toMenu(); await nap(150); t.ui.openOptions(() => { t.ui.h.onTitle(); }, { records: true }); await nap(100); t.ui.h.onRecords(); await nap(100);`;
+    // what the page says: a six-week month with every mark on it, on a day in the month after
+    await run(`${open} ${CAL_SAVES} t.calendar('2026-08', '2026-09-20'); await nap(200);`);
+    let c = await read();
+    check(c.screen === 'calendar' && c.month === 'AUGUST 2026', `the calendar: its page is the month asked for (${c.screen}, "${c.month}")`);
+    check(c.days === 31 && c.rows === 6 && c.head === 'M T W T F S S WK', `the calendar: August 2026 is 31 days in six weeks, Monday first, the week's grade last (${c.days} days, ${c.rows} weeks, "${c.head}")`);
+    check(c.day['08-01'] === 'S' && c.day['08-05'] === 'F' && c.day['08-06'] === 'D' && c.day['08-31'] === 'S', `the calendar: a day's room grade is on its day (${JSON.stringify(c.day)})`);
+    check(c.day['08-03'] === 'A•' && c.day['08-04'] === '–' && c.day['08-09'] === '–•', `the calendar: a gold dot where the day's run was bettered, a dash where only the run was played (3rd "${c.day['08-03']}", 4th "${c.day['08-04']}", 9th "${c.day['08-09']}")`);
+    check(c.day['08-02'] === ' (blank)', `the calendar: a day not played is blank ("${c.day['08-02']}")`);
+    check(c.wk === '07-27:F 08-03:A 08-10:S 08-17:D 08-24: 08-31:', `the calendar: each week's gauntlet grade ends its row, and a week not played has none (${c.wk})`);
+    check(c.btns.join(' | ') === '◄ JULY | SEPTEMBER ► | BACK', `the calendar: the months each side to turn to, and BACK (${c.btns.join(' | ')})`);
+    await run(`t.calendar('2026-09', '2026-09-20'); await nap(200);`);
+    c = await read();
+    check(c.day['09-20'] === ' (blank) now' && c.day['09-21'] === ' (blank) ahead' && c.day['09-02'] === 'A', `the calendar: today is marked and the days after it are faint (2nd "${c.day['09-02']}", 20th "${c.day['09-20']}", 21st "${c.day['09-21']}")`);
+    check(c.btns.join(' | ') === '◄ AUGUST | BACK', `the calendar: no month to turn to after this one (${c.btns.join(' | ')})`);
+    await run(`t.calendar('2031-01', '2026-09-20'); await nap(150);`); const late = (await read()).month;
+    await run(`t.calendar('2020-01', '2026-09-20'); await nap(150);`); c = await read();
+    check(late === 'SEPTEMBER 2026' && c.month === 'JUNE 2026' && c.btns.join(' | ') === 'JULY ► | BACK', `the calendar: a month asked for outside what there is, is the nearest there is ("${late}", "${c.month}", ${c.btns.join(' | ')})`);
+    // turning with the keys: the ring stays on the way it is turning while there is a month left that way
+    await run(`${open} t.calendar('2026-08', '2026-09-20'); await nap(150);`);   // opened afresh, the ring is on the first of them
+    await page.keyboard.press('Enter'); await page.waitForTimeout(200); c = await read();
+    check(c.month === 'JULY 2026' && c.ring === '◄ JUNE', `the calendar: Enter on the month before turns to it, the ring on the month before that ("${c.month}", ring on "${c.ring}")`);
+    await page.keyboard.press('Enter'); await page.waitForTimeout(200); c = await read();
+    check(c.month === 'JUNE 2026' && c.btns[0] === 'JULY ►' && c.ring === 'JULY ►', `the calendar: at the first month there is none before it, and the ring is on the way on ("${c.month}", ${c.btns.join(' | ')}, ring on "${c.ring}")`);
+    // back the way it came: the calendar to RECORDS (the ring on CALENDAR), RECORDS to SETTINGS, SETTINGS to the title
+    const seen = [];
+    for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); const r = await read(); seen.push(i < 2 ? `${r.screen}:${r.ring}` : r.screen); }
+    check(seen.join(' > ') === 'records:CALENDAR > options:RECORDS > title', `the calendar: Escape goes back to RECORDS (the ring on CALENDAR), then SETTINGS (the ring on RECORDS), then the title (${seen.join(' > ')})`);
+    await run(`${open}`); const walk = [];
+    for (const label of ['CALENDAR', 'BACK', 'BACK']) { await page.evaluate((l) => [...document.querySelectorAll('#menu button')].find((b) => b.querySelector('.label')?.textContent === l).click(), label); await page.waitForTimeout(250); walk.push((await read()).screen); }
+    check(walk.join(' > ') === 'calendar > records > options', `the calendar: its button in RECORDS opens it, BACK is RECORDS, and RECORDS' BACK is SETTINGS still (${walk.join(' > ')})`);
+    await run(CAL_CLEAR);
+    // a new player's: this month, nothing on it, no month to turn to
+    await run(`${open} t.ui.h.onCalendar(); await nap(200);`); c = await read();
+    const marks = await page.evaluate(() => document.querySelectorAll('#menu .cal .day.on, #menu .cal .wk.on').length);
+    check(c.screen === 'calendar' && marks === 0 && c.btns.join(' | ') === 'BACK', `the calendar: with nothing played it is this month, blank, with BACK alone (${marks} marks, ${c.btns.join(' | ')})`);
+    // written as it is played: TODAY'S ROOM's grade (the best of the day's), then the day's run, then the run bettered
+    const stamp = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('toko2.stamps') || '{}')[__toko.dayOf()] ?? null; } catch { return 'unreadable'; } });
+    const room = (g, out) => run(`await t.loadToday(); t.ui.h.onTodayRoom(); await until(() => t.state === 'play'); t.world.over = true; t.world.roomResult = { id: t.world.room.id, grade: '${g}', outcome: '${out}', score: 9000, kills: 9 }; t.finish(); await nap(300);`);
+    const daily = (score) => run(`t.toMenu(); await nap(150); t.ui.h.onDaily(); await until(() => t.state === 'play'); t.world.score = ${score}; t.world.hero.alive = false; t.world.over = true; t.finish(); await nap(300);`);
+    const said = [];
+    if (await page.evaluate(() => __toko.loadToday().then((r) => !!r))) {
+      await room('C', 'clear'); said.push(await stamp()); await room('A', 'clear'); said.push(await stamp()); await room('F', 'dead'); said.push(await stamp());
+      check(said.join(' ') === 'C A A', `the calendar: TODAY'S ROOM stamps the day with the best grade of the day's tries (C, then A, then F: ${said.join(' ')})`);
+    } else { said.push('none'); check(true, 'the calendar: no room today (the days ran out), nothing to stamp'); }
+    const g = said.at(-1) === 'none' ? '-' : 'A';
+    await daily(5000); const one = await stamp(); await daily(4000); const two = await stamp(); await daily(7000); const three = await stamp();
+    check(one === `${g}r` && two === `${g}r` && three === `${g}r+`, `the calendar: the day's run is stamped, and gets its dot only when a later try beats the day's best (${one}, ${two}, ${three})`);
+    await run(`${open} t.ui.h.onCalendar(); await nap(200);`);
+    const now = await page.evaluate(() => { const c = document.querySelector('#menu .cal .day.now'); return c ? `${c.querySelector('.g')?.textContent ?? ''}${c.querySelector('.up') ? '•' : ''}` : null; });
+    check(now === `${g === '-' ? '–' : g}•`, `the calendar: today's cell shows what was just played ("${now}")`);
+    // a day kept past its own saves: a room and a run from 45 days ago, saved before there was a calendar, and one from
+    // yesterday. After the next start the old day's saves are gone and its stamp is not; yesterday keeps both
+    const days = await page.evaluate(() => { const d = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), old = d(45), yes = d(1);
+      localStorage.removeItem('toko2.stamps');
+      localStorage.setItem(`toko2.daily.room.${old}`, JSON.stringify({ best: 700, tries: 2, grade: 'B' })); localStorage.setItem(`toko2.daily.arcade.${old}`, JSON.stringify({ best: 900, tries: 3 }));
+      localStorage.setItem(`toko2.daily.room.${yes}`, JSON.stringify({ best: 500, tries: 1, grade: 'C' })); return { old, yes }; });
+    await boot();
+    const kept = await page.evaluate(({ old, yes }) => { const s = JSON.parse(localStorage.getItem('toko2.stamps') || '{}');
+      return { old: s[old] ?? null, yes: s[yes] ?? null, oldSaves: [`toko2.daily.room.${old}`, `toko2.daily.arcade.${old}`].filter((k) => localStorage.getItem(k) !== null).length, yesSave: localStorage.getItem(`toko2.daily.room.${yes}`) !== null }; }, days);
+    check(kept.old === 'Br' && kept.oldSaves === 0, `the calendar: a day 45 days back keeps its stamp when its own saves are let go ("${kept.old}", ${kept.oldSaves} of its saves left)`);
+    check(kept.yes === 'C' && kept.yesSave, `the calendar: a day still kept is stamped from its save, and the save stays ("${kept.yes}", save ${kept.yesSave ? 'kept' : 'gone'})`);
+    await boot();
+    const again = await page.evaluate(({ old, yes }) => { const s = JSON.parse(localStorage.getItem('toko2.stamps') || '{}'); return `${s[old]} ${s[yes]}`; }, days);
+    check(again === 'Br C', `the calendar: a second start changes nothing (${again})`);
+    // the other two languages: the month, the weekdays and the months to turn to are theirs
+    for (const [lang, month, head, btns] of [['fi', 'ELOKUU 2026', 'M T K T P L S VK', '◄ HEINÄKUU | SYYSKUU ► | TAKAISIN'], ['ja', '2026年8月', '月 火 水 木 金 土 日 週', '◄ 7月 | 9月 ► | 戻る']]) {
+      await page.evaluate((l) => localStorage.setItem('toko2.lang', l), lang); await boot();
+      await run(`${open} ${CAL_SAVES} t.calendar('2026-08', '2026-09-20'); ${CAL_CLEAR} await nap(200);`); c = await read();
+      check(c.month === month && c.head === head && c.btns.join(' | ') === btns, `the calendar in ${lang}: the month, the weekdays and the months to turn to ("${c.month}", "${c.head}", ${c.btns.join(' | ')})`);
+    }
+    check(!errs.length, `the calendar: no page error (${errs.slice(0, 2).join(' | ')})`);
+    await ctx.close();
   }
   // v169: in the frame
   if (!ONLY || ONLY === 'frame') {
