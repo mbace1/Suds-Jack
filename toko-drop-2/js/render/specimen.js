@@ -8,7 +8,7 @@
 //
 // Every number is TUNING.specimen.
 import * as THREE from 'three/webgpu';
-import { createWorld, api } from '../sim/world.js?v=169';
+import { createWorld, api } from '../sim/world.js?v=170';
 
 export class Specimen {
   constructor(T, actors, environment) {
@@ -110,8 +110,13 @@ export class Specimen {
     renderer.readRenderTargetPixelsAsync(this.rt, 0, 0, W, H).then((px) => {
       this.busy = false; this.done = (this.done ?? 0) + 1;
       if (!this.cv || this.el !== el) return;
+      // v170: a readback that comes back after its box changed size is dropped. The picture is read back a moment
+      // after it is drawn; a card that changed size in between (a phone turned on GAME OVER, a window resized, the
+      // week's smaller card) had its canvas remade, and these W x H rows were then written past the end of the new
+      // image: "offset is out of bounds", unhandled, in the fault box over the game. The next frame draws at the new size
+      if (this.cv.width !== W || this.cv.height !== H) return;
       const ctx = this.cv.getContext('2d');
-      if (!this.img) this.img = ctx.createImageData(W, H);
+      if (!this.img || this.img.width !== W || this.img.height !== H) this.img = ctx.createImageData(W, H);
       // WebGPU pads each row of a readback to 256 bytes: read the stride off the length
       const d = this.img.data, row = W * 4, padded = Math.ceil(row / 256) * 256;
       const stride = padded !== row && px.length >= padded * (H - 1) + row ? padded : row;
