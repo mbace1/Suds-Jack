@@ -19,6 +19,8 @@ A = sys.argv[1:]
 SHOT = A[0]; OUT = A[1]
 def arg(n, d, c=str): return c(A[A.index(n) + 1]) if n in A else d
 SAMPLES = arg('--samples', 16, int); PCT = arg('--pct', 100, int); T = arg('--t', 0.6, float)
+# animation: --anim N renders the shot's N frames (camera a -> b, eased) into OUT as a directory; --step 2 renders on twos; --from i resumes
+ANIM = arg('--anim', 0, int); STEP = arg('--step', 1, int); FROM = arg('--from', 0, int); CAMS = {}
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 MODELS = os.path.join(ROOT, 'tools', 'sculta', 'models'); FONTS = os.path.join(ROOT, 'am', '代码工程', 'lib', 'fonts')
 R = math.radians
@@ -190,6 +192,7 @@ def camera(a, b, target_a, target_b, lens, fstop, focus=None):
     c = cam.constraints.new('TRACK_TO'); c.target = t; c.track_axis = 'TRACK_NEGATIVE_Z'; c.up_axis = 'UP_Y'
     cam.data.lens = lens; cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 36
     cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = fstop
+    CAMS.update(cam=cam, t=t, a=Vector(a), b=Vector(b), ta=Vector(target_a), tb=Vector(target_b))
     if focus is None: cam.data.dof.focus_object = t
     else:
         bpy.ops.object.empty_add(location=focus); cam.data.dof.focus_object = bpy.context.object
@@ -305,7 +308,7 @@ elif SHOT == 'cabinet':
 elif SHOT == 'hook':
     # the empty hook is the 11th: column 4, row 1 -> cabinet-local x = -0.215 + 4*0.086 = 0.129 (world y = -2.05 + 0.129), z = 1.42 + 0.008
     hy, hz = -2.05 - 0.129, 1.42 + 0.008
-    camera((0.9, hy - 0.2, hz + 0.0), (0.93, hy - 0.165, hz + 0.0), (1.14, hy + 0.012, hz + 0.02), (1.14, hy + 0.008, hz + 0.018), 60, 3.5, (1.128, hy, hz))
+    camera((0.88, hy - 0.27, hz + 0.012), (0.93, hy - 0.2, hz + 0.008), (1.128, hy + 0.01, hz + 0.004), (1.128, hy + 0.004, hz + 0.0), 55, 3.2, (1.128, hy, hz))
     light_area((0.9, hy - 0.1, hz + 0.25), 1.2, 0.2, (0, R(-50), 0), (1.0, 0.85, 0.65))
 elif SHOT == 'inside':
     Wd, Hc, Ln = 6.0, 2.6, 16.0
@@ -393,7 +396,17 @@ elif SHOT == 'desk':
     for k in range(5): box('white' if k % 2 else 'paper', (0.62, 0.16, 0.744 + k * 0.003), (0.22, 0.31, 0.002), (0, 0, R(random.uniform(-8, 8))), 0)
     box('ink', (-0.2, 0.22, 0.765), (0.16, 0.2, 0.05), (0, 0, R(-8)), 0.012); box('ink', (-0.25, 0.22, 0.8), (0.05, 0.2, 0.035), (0, 0, R(-8)), 0.014)
     light_area((1.6, -1.6, 1.6), 22, 1.5, (R(60), 0, R(45)), (0.45, 0.6, 1.0)); light_area((0, 0.2, 2.3), 14, 1.2, (0, 0, 0), (1.0, 0.85, 0.7))
-    camera((0.16, -0.7, 1.36), (0.12, -0.6, 1.3), (0.03, -0.1, 0.84), (0.03, -0.13, 0.82), 44, 3.5, (0.02, -0.14, 0.745))
+    camera((0.14, -0.62, 1.22), (0.08, -0.47, 1.06), (0.03, -0.11, 0.8), (0.025, -0.135, 0.76), 50, 4.0, (0.02, -0.14, 0.745))
 
+if ANIM:
+    os.makedirs(OUT, exist_ok=True); t0 = time.time(); n = 0
+    for f in range(FROM, ANIM, STEP):
+        fp = os.path.join(OUT, f'f{f:05d}.png')
+        if os.path.exists(fp): continue
+        k = f / max(1, ANIM - 1); k = k * k * (3 - 2 * k) * 0.5 + k * 0.5        # half eased, half linear: it never quite stops
+        CAMS['cam'].location = CAMS['a'].lerp(CAMS['b'], k); CAMS['t'].location = CAMS['ta'].lerp(CAMS['tb'], k)
+        sc.cycles.seed = f; sc.render.filepath = fp; bpy.ops.render.render(write_still=True); n += 1
+        print(f'FRAME {f}/{ANIM} {time.time() - t0:.0f}s', flush=True)
+    print(f'RENDER shot={SHOT} frames={n} seconds={time.time() - t0:.1f}'); sys.exit(0)
 t0 = time.time(); bpy.ops.render.render(write_still=True)
 print(f'RENDER shot={SHOT} samples={SAMPLES} pct={PCT} seconds={time.time() - t0:.1f}')

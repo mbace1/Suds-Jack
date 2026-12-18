@@ -16,7 +16,22 @@ Accounts:
 - Do not pin. If new reporting contradicts the "one a day" bunker sales or the 13 Nov ground stop, HOLD and tell Mikael.
 - After posting: record the links in "Posted" and mark this item and its row POSTED.
 
-_Not coming: Due 13 Nov (scrapped 22 Nov), Walking Backwards (scrapped 2 Dec). Not Yet Listed needs clearer messaging; Unread and No Standing are on hold. Do not post any of them._
+**READY, NOT YET "NOW" — Grok Bot: do NOT post these until this block says NOW.** The owner approved the films on 18 Dec ("finish and approve any open ones we have"); the copy below still needs the owner's OK. Branch `claude/radio-free-helsinki-pvtsw5`; Instagram takes the `-loop.mp4` (Original aspect, uncropped), X and YouTube the file with the sign-off. Suggested order, one a day.
+
+1. **Helsinki 10, Field Trip** — `radiofree/studio/art-motion/films/17-12-Helsinki10-Field-Trip(-loop).mp4`
+   - Body: In 2023 and 2024, two research expeditions went to Lavansaari, a nearly empty Russian island about 70 km from Kotka. Stated aim: military history. Three months after the last one, access was restricted. Satellite images now show new buildings, a rebuilt harbor and two helipads. Russia says the island is needed against drones. The purpose is unknown.
+   - Instagram: the body + `#Lavansaari #GulfOfFinland #Finland #satelliteimages`. X: the body alone. YouTube: title `Field Trip: Lavansaari, 70 km from Kotka`, description = the Instagram text + `Sources: Helsingin Sanomat, The Baltic Sentinel. Photos: Wikimedia Commons (public domain, CC0).`
+   - HOLD if any official statement gives the construction a purpose, or if reporting changes the two expeditions, the three months or the two helipads. Never call it a base.
+2. **Coxon 19, All You Can Hear** — `films/08-12-Coxon19-All-You-Can-Hear(-loop).mp4`
+   - Body: It's 3:47 AM in Vineland, New Jersey, and the neighbors are still awake. The AI data center next door runs on 62 gas generators. The state says none of them has an air permit and fined the operator $1.07 million; the operator disputes that. So three neighbors took Microsoft, Nebius and DataOne to court. DataOne's answer: the generators are only temporary.
+   - Instagram: the body + `#datacenter #Vineland #NewJersey #AI`. X: the body alone. YouTube: title `All You Can Hear: 62 generators next door`, description = the Instagram text.
+   - HOLD if the suit is dismissed or settled, if the state withdraws the penalty, or if a second (Clean Air Act) suit is filed before posting: the copy would then be out of date. The notice period ends about 20 Dec.
+3. **Helsinki 9, Not Yet Listed (v4)** — `films/10-12-Helsinki9-Not-Yet-Listed(-loop).mp4`
+   - Body: Finland counts 145 announced data-center projects. Helsinki has five private projects pending. One costs about four billion euros: 120 megawatts announced, a permit sought for 40. The mayors say they had not heard of it. The neighbors were told about a yard shop.
+   - Instagram: the body + `#Helsinki #datacenter #Herttoniemi #Finland`. X: the body alone. YouTube: title `Not Yet Listed: Helsinki's five data centers`, description = the Instagram text.
+   - HOLD if the Herttoniemi permit is decided or the project is withdrawn. The mayors' and the yard-shop lines rest on Yle headlines that were not read in full: no quotation marks.
+
+_Not coming: Due 13 Nov (scrapped 22 Nov), Walking Backwards (scrapped 2 Dec). Unread and No Standing are on hold. Who Has the Key? is still being built. Do not post any of them._
 
 _Earlier (done):_
 

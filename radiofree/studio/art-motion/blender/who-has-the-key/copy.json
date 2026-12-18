@@ -10,7 +10,7 @@
   "en": true
  },
  "syntax": "'/' breaks a line, [word] is the pop word",
- "argument": "Finland leads the world's shelter coalition and has 50,500 shelters of its own, but most property managers in a 2026 survey said nobody is named as responsible for theirs.",
+ "argument": "Finland hosted an international shelter coalition and has 50,500 shelters of its own, but most property managers in a 2026 survey said nobody is named as responsible for theirs.",
  "captions": [
   {
    "id": "coalition",
@@ -19,7 +19,7 @@
    "until": "s2-0.25",
    "hold": "s2",
    "text": {
-    "en": "This week Finland / led the world's / [shelter] coalition."
+    "en": "On 8 December, / Finland hosted an / international / [shelter] coalition."
    },
    "source": "UNCHECKED (search summary, page not opened): Helsinki, 8 Dec 2026: summit of the Civil Protection Shelter Coalition for Ukraine, hosted by Finland; 25 members (9 new); over EUR 100M pledged; Finland EUR 10M (Kyiv Independent, Ukrinform, Helsinki Times, Kyiv Post). 'This week' is true of the week of 8 Dec only: reword if the film posts later."
   },
@@ -85,6 +85,6 @@
   }
  },
  "post": {
-  "en": "This week Finland led the world's shelter coalition for Ukraine. It has 50,500 shelters of its own, with room for 4.8 million. A 2026 survey asked property managers who is responsible for theirs. Most said nobody is named. Room for everyone. Who has the key?"
+  "en": "On 8 December, Finland hosted an international shelter coalition for Ukraine. Finland has 50,500 shelters of its own, with room for 4.8 million. A 2026 survey asked property managers who is responsible for theirs. Most said nobody is named. Room for everyone. Who has the key?"
  }
 }
