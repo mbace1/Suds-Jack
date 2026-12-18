@@ -5,16 +5,19 @@
 // stages as seams, a quota's line, a floor's size as it moves, and the clock
 // speeding up. And the ROUTE: every room's difficulty as one line, each
 // room a dot in the colour of the grade you have paid on it.
-import { TUNING } from './tuning.js?v=175';
-import { speciesOf, goalOf, modsOf } from './sim/challenge.js?v=175';
-import { levelShape } from './sim/shape.js?v=175';
+import { TUNING } from './tuning.js?v=176';
+import { speciesOf, goalOf, modsOf } from './sim/challenge.js?v=176';
+import { levelShape } from './sim/shape.js?v=176';
 
 const T = TUNING;
 export const GRADE_COLORS = { S: '#ffdd44', A: '#66ffcc', B: '#88ccff', C: '#bbbbdd', D: '#c9a27a', F: '#ff6655' };   // v157: D, through under C
 const hex = (n) => `#${(n >>> 0).toString(16).padStart(6, '0')}`;
 
 function canvas(w, h) {
-  const c = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  // v176: on a big screen the page draws the menus larger (index.html --big), and a chart with them: it is drawn
+  // with that many more pixels, or it would be a small picture stretched
+  const big = typeof getComputedStyle === 'function' ? parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--big')) || 1 : 1;
+  const c = document.createElement('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1) * big;
   c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
   c.style.width = `${w}px`; c.style.height = `${h}px`;
   const g = c.getContext('2d'); g.scale(dpr, dpr);
