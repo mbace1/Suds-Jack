@@ -14,25 +14,25 @@
 // moves, then everything is tested, against post-move positions.
 //
 // Modes: 'arcade', 'hardcade' (corpses fire back) and 'survival'.
-import { TUNING } from '../tuning.js?v=179';
-import { press, pressReset } from './press.js?v=179';
-import { makeRng } from './rng.js?v=179';
-import { BEHAVIOUR } from './species/index.js?v=179';
-import { armoured, baseOf } from './species/bosskit.js?v=179';
-import { DIRECTORS } from './director/index.js?v=179';
-import * as fire from './fire.js?v=179';
-import { makeHero, heroStep, applyPull, hurtHero, invincible } from './hero.js?v=179';
-import { swarmForces, resolveCrowd } from './crowd.js?v=179';
-import { revengeColor } from './color.js?v=179';
-import * as pickups from './pickups.js?v=179';
-import * as worlds from './worlds.js?v=179';
-import * as reshape from './reshape.js?v=179';
-import { Arena, levelShape, levelMoves, levelEnvelope, KIND } from './shape.js?v=179';
-import * as rules from './rules.js?v=179';
-import * as heat from './heat.js?v=179';
-import * as formation from './formation.js?v=179';
-import * as posts from './posts.js?v=179';
-import * as slam from './slam.js?v=179';
+import { TUNING } from '../tuning.js?v=180';
+import { press, pressReset } from './press.js?v=180';
+import { makeRng } from './rng.js?v=180';
+import { BEHAVIOUR } from './species/index.js?v=180';
+import { armoured, baseOf } from './species/bosskit.js?v=180';
+import { DIRECTORS } from './director/index.js?v=180';
+import * as fire from './fire.js?v=180';
+import { makeHero, heroStep, applyPull, hurtHero, invincible } from './hero.js?v=180';
+import { swarmForces, resolveCrowd } from './crowd.js?v=180';
+import { revengeColor } from './color.js?v=180';
+import * as pickups from './pickups.js?v=180';
+import * as worlds from './worlds.js?v=180';
+import * as reshape from './reshape.js?v=180';
+import { Arena, levelShape, levelMoves, levelEnvelope, KIND } from './shape.js?v=180';
+import * as rules from './rules.js?v=180';
+import * as heat from './heat.js?v=180';
+import * as formation from './formation.js?v=180';
+import * as posts from './posts.js?v=180';
+import * as slam from './slam.js?v=180';
 
 const T = TUNING;
 

@@ -55,7 +55,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=179';
+import { TUNING } from '../js/tuning.js?v=180';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -615,10 +615,13 @@ async function drive(cdp, base) {
         if ((await evaluate('__toko.state')) !== 'play') fail(`Options in the pause menu did not resume (state ${await evaluate('__toko.state')})`);
         await sleep(300);
       }
+      // v180: the hero nobody steers is kept from dying until the run is held still below (v177's print showed it:
+      // every time a scenario failed here in a full run the page was at state "over", the hero dead, and each passed
+      // alone). `grace` is the sim's own guard with nothing drawn for it; it is ended with the hold
+      await evaluate(`(() => { const t = __toko; if (t.state === 'play' && t.world?.hero.alive) t.world.hero.grace = 600; })()`);
       const smallPause = await evaluate(`(() => { const r = document.getElementById('pausebtn')?.getBoundingClientRect(); return r ? [Math.round(r.width), Math.round(r.height)] : null; })()`);
-      // v177: what the page was doing when this fails. In a full run under load one scenario or another has failed here
-      // since v169 and passed alone; the cause is not known, and this is so the next time says (state, the hero alive or not, focus, frames).
-      // The likely cause, read from the code and not proven: the hero nobody steers died. Every check that fails then needs
+      // v177: what the page was doing when this fails. In a full run under load one scenario or another failed here
+      // from v169 and passed alone. v177's print then showed the cause each time: the hero nobody steers had died. Every check that fails then needs
       // a run in play with a live hero (the MENU button, a dash, a bullet, the bounty's label and ping)
       const pageWas = async () => JSON.stringify(await evaluate('({ state: __toko.state, alive: __toko.world?.hero.alive, lives: __toko.world?.hero.lives, focus: document.hasFocus(), seen: document.visibilityState, frames: __toko.frames })'));
       if (smallPause && Math.min(...smallPause) < 44) fail(`the pause button is ${smallPause.join('×')} px, under 44 (the page: ${await pageWas()})`);
@@ -640,7 +643,7 @@ async function drive(cdp, base) {
       // wrong in it (the run's seed is random, so about one run in five). A
       // hit already taken is an event, not the look: its mercy blink and red
       // glow are ended with it
-      await evaluate(`(() => { const t = __toko; if (t.state === 'play') { t.hold = true; t.world.hero.mercy = 0; } })()`);
+      await evaluate(`(() => { const t = __toko; if (t.state === 'play') { t.hold = true; t.world.hero.mercy = 0; t.world.hero.grace = 0; } })()`);
       await waitFrames(2);
 
       // the SDF bodies, held still so the screenshot finds them where they were measured
