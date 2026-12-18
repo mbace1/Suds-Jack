@@ -19,6 +19,20 @@
     Never `--no-verify`.
 -->
 
+## v174 — 2026-12-18
+**Three dots while the game loads, where there was a dark page**
+- Polish round 7 toward the itch.io release: the first second. Until the game's first frame the page was the dark floor colour with the version in its corner and nothing else. The itch.io file is 2.3 MB (724 KB as a server sends it), and the site's build is 315 files, so on a phone's network that dark page can last seconds and reads as a game that did not start.
+- **Three gold dots in the middle of the screen, rising in turn,** from 0.4 s after the page opens until the game is up. A game that comes up at once never shows them. They are in the page itself, so they are there before any script has arrived.
+- **They stand still** where the device asks for reduced motion.
+- **A fault hides them:** the fault box says what went wrong, and dots beside it would say the game is still coming.
+- No word on them, so nothing to translate.
+- `test/itch.cjs` gains WHILE IT LOADS (`--boot`): with the game's script held back, the dots are on the page and in the middle at itch's size and on a phone held upright; they are gone when the title is up; a fault hides them. 7 checks; 4 of them fail on v173's page.
+- No string, rule, score or save changes.
+- The hub note and `hub/versions.json` at 174.
+- Cache tokens `?v=173` → `?v=174`; HUD label → `2.0 · v174`
+
+---
+
 ## v173 — 2026-12-18
 **The menus answer: a tick when the ring moves, a note for a button pressed and for back**
 - Polish round 6 toward the itch.io release: sound in the menus. They had none: 57 sounds in a run, silence on every screen around it, so a key or a pad's push in a menu was answered by the gold ring alone.

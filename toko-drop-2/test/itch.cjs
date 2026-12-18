@@ -21,6 +21,7 @@
 // v172, THE KEYS: in the menus at itch's size, an arrow goes to the button that lies that way where the buttons
 // stand in two columns, Tab's focus and the gold ring are one ring, and a direction held on a pad repeats.
 // v173: and the menus answer with a sound: a tick for the ring moved by a key, a note for a press and for back.
+// v174, WHILE IT LOADS (--boot): three dots on the page until the game's first frame; a fault hides them.
 //
 //   NODE_PATH=$(npm root -g) node test/itch.cjs            # every size, three languages
 //   NODE_PATH=$(npm root -g) node test/itch.cjs --shots /tmp/out   # and a picture of each
@@ -69,8 +70,8 @@ server.listen(0, '127.0.0.1', async () => {
   const url = `http://127.0.0.1:${server.address().port}/?webgl&nointro`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : '';   // one part alone
-  for (const lang of ONLY === 'frame' || ONLY === 'keys' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
+  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : process.argv.includes('--boot') ? 'boot' : '';   // one part alone
+  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: !desk, deviceScaleFactor: 1 });
     await ctx.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
     const page = await ctx.newPage(), errs = [];
@@ -186,6 +187,36 @@ server.listen(0, '127.0.0.1', async () => {
     check(held >= 3 && held <= 9, `a pad: DOWN held for 1.2 s is a step, a wait, then more (${held} steps)`);
     check(!errs.length, `the keys: no page error (${errs.slice(0, 2).join(' | ')})`);
     await ctx.close();
+  }
+  // v174: WHILE IT LOADS. The page shows three dots until the game's first frame: with the game's script held back
+  // they are on screen, in the middle, from 0.4 s; they are gone when the game is up; a fault hides them
+  if (!ONLY || ONLY === 'boot') {
+    for (const [name, w, h] of [['itch', 960, 540], ['upright', 390, 844]]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+      const page = await ctx.newPage(), errs = [];
+      page.on('pageerror', (e) => errs.push(e.message));
+      let held = true;
+      await page.route('**/js/main.js*', async (r) => { for (let i = 0; i < 100 && held; i++) await new Promise((k) => setTimeout(k, 100)); r.continue().catch(() => {}); });
+      page.goto(url, { waitUntil: 'commit' }).catch(() => {});
+      await page.waitForSelector('#loading', { state: 'attached', timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      const d = await page.evaluate(() => { const l = document.getElementById('loading'); if (!l) return null; const r = l.getBoundingClientRect(); return { opacity: +getComputedStyle(l).opacity, x: r.left + r.width / 2, y: r.top + r.height / 2, dots: l.children.length, menu: !document.getElementById('menu').hidden }; });
+      check(d && d.opacity === 1 && d.dots === 3 && !d.menu, `while it loads, ${name}: three dots are on the page before the game is (${JSON.stringify(d)})`);
+      check(d && Math.abs(d.x - w / 2) < 2 && Math.abs(d.y - h / 2) < 2, `while it loads, ${name}: the dots are in the middle of the screen (${d && Math.round(d.x)}, ${d && Math.round(d.y)})`);
+      if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `loading-${name}.png`) });
+      if (name === 'itch') {   // a fault while it loads: the box speaks, the dots go
+        const f = await page.evaluate(() => { window.dispatchEvent(new ErrorEvent('error', { message: 'a test fault' })); const l = document.getElementById('loading'); return { box: !document.getElementById('fault').hidden, dots: !!l && !l.hidden }; });
+        check(f.box && !f.dots, `while it loads: a fault shows its box and hides the dots (${JSON.stringify(f)})`);
+        held = false; await ctx.close(); continue;
+      }
+      held = false;
+      await page.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {});
+      await page.waitForTimeout(300);
+      const after = await page.evaluate(() => ({ dots: !!document.getElementById('loading'), menu: !document.getElementById('menu').hidden }));
+      check(!after.dots && after.menu, `while it loads, ${name}: the dots are gone when the title is up (${JSON.stringify(after)})`);
+      check(!errs.length, `while it loads, ${name}: no page error (${errs.slice(0, 2).join(' | ')})`);
+      await ctx.close();
+    }
   }
   // v169: in the frame
   if (!ONLY || ONLY === 'frame') {

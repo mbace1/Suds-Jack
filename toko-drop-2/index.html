@@ -363,6 +363,18 @@
       user-select: text; -webkit-user-select: text; touch-action: pan-y; z-index: 10;
     }
     #fault[hidden] { display: none; }
+    /* v174: three dots while the game's files arrive. Before it there was the dark page and the version in its corner,
+       for as long as a phone's network took (the itch.io file is 2.3 MB). In the page itself, so it is there before
+       any script; not shown in the first 0.4 s, so a game that comes up at once never flashes it; main.js takes it
+       away with the first frame, and a fault hides it (the box says what went wrong) */
+    #loading { position: fixed; left: 50%; top: 50%; display: flex; gap: 12px; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; animation: loadin .3s .4s both; }
+    #loading[hidden] { display: none; }
+    #loading i { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); animation: loaddot 1.2s ease-in-out infinite; }
+    #loading i:nth-child(2) { animation-delay: .15s; }
+    #loading i:nth-child(3) { animation-delay: .3s; }
+    @keyframes loadin { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes loaddot { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-8px); } }
+    @media (prefers-reduced-motion: reduce) { #loading i { animation: none; opacity: .7; } }
   </style>
   <!-- three.js r186, vendored (vendor/README.md). One renderer path: the WebGPU
        build. 'three' and 'three/webgpu' are the SAME URL, so three loads once. -->
@@ -378,6 +390,7 @@
 </head>
 <body>
   <div id="stage"></div>
+  <div id="loading" role="status" aria-label="loading"><i></i><i></i><i></i></div>
   <canvas id="sticks"></canvas>
   <div id="hud" hidden>
     <div id="scorebox"><span id="score">0</span><span id="mult"></span><span id="pot"></span><div id="heat" hidden><i></i></div><div id="lives"></div><div id="fx"></div></div>
@@ -388,7 +401,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v173<span id="backend"></span></div>
+  <div id="ver">2.0 · v174<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -401,6 +414,7 @@
       var box = document.getElementById('fault'), seen = Object.create(null), lines = [], status = '', button = null;
       function render() {
         box.hidden = !lines.length && !status;
+        var dots = document.getElementById('loading'); if (dots && !box.hidden) dots.hidden = true;   // v174: the box speaks now, not the dots
         box.textContent = lines.join('\n') + (status ? (lines.length ? '\n' : '') + status : '');
         if (button) box.appendChild(button);
       }
@@ -508,6 +522,6 @@
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=173"></script>
+  <script type="module" src="js/main.js?v=174"></script>
 </body>
 </html>
