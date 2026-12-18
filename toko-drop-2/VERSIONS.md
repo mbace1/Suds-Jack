@@ -19,6 +19,22 @@
     Never `--no-verify`.
 -->
 
+## v178 — 2026-12-18
+**TODAY'S ROOM's share line shows the week so far: seven squares, one a day**
+- The first of the two pieces the owner asked for on 18 Dec ("Go", to the week strip and then the calendar; DESIGN decision log). The plan is `docs/CHALLENGES_AND_PROGRESSION.md` §3.4.
+- **The line SHARE hands over for TODAY'S ROOM has a fourth line, `WEEK 🟩🟨⬛⬛🟩⬛⬛`**: the week's seven days, Monday first (UTC, as the week's gauntlet counts them), each a square for the best grade kept for that day's room. S or A is green, B or C yellow, F or a day not played black. Today's square is the best of today's tries, so it can be greener than the grade on the line above, which is this try's.
+- **Two calls the agent made, for the owner to turn back if wrong:**
+  - **A D is yellow.** The plan names squares for S, A, B, C and F and none for D (through the room, under its C line). It is a room got through, which a black square would not say.
+  - **Only the room's line has the strip.** The plan drew one line with the run and the room on it; as built (v166) they are two lines. The squares are the room's grades and the run has none, so the run's line (`DAILY`) and the week's own line are as they were.
+- Nothing is stored that was not: the squares are read from the day's saves (`toko2.daily.room.<day>`), which are kept 30 days.
+- `js/sim/daily.js`: `weekDays`, `stripSquare`, `weekStrip`, `roomLine` (the line itself, moved here from `main.js` so it can be checked without a browser). `test/daily.mjs`: 5 more checks (29). `test/itch.cjs` THE KEYS: 1 more (37), that the strip reads a week of saves put in by hand.
+- No string, rule, score or save changes. The line is English, as the run's is.
+- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
+- The hub note and `hub/versions.json` at 178.
+- Cache tokens `?v=177` → `?v=178`; HUD label → `2.0 · v178`
+
+---
+
 ## v177 — 2026-12-18
 **The mouse is a crosshair in a run; the itch.io kit rebuilt at v177 (the file, the pictures, the GIF)**
 - Polish round 10 toward the itch.io release, and the itch.io file's turn: the owner's rule of 18 Dec builds it every 10 or 20 versions, and this is the tenth since.
