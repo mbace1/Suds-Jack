@@ -19,6 +19,26 @@
     Never `--no-verify`.
 -->
 
+## v181 — 2026-12-18
+**A pad rumbles and its run pauses when it goes; the last boss dies whole before the results; the first ×2 says how heat works**
+- The second round on the game in play (owner, 18 Dec; DESIGN decision log).
+- **A run won holds for the last boss's whole death.** OMEGA's death plays for 2 s (v154) and the results came up 1.4 s after it began, over its last burst. A run won now holds 2.8 s (`TUNING.flow.wonBeat`); a death is 1.4 s as before. The sim is not touched: the run is already won and scored when the hold begins.
+- **A pad in the hands.**
+  - It rumbles on a hit and, longer and harder, on the last one, as a phone buzzes (`heroLook.rumble`; Chrome, Edge and Safari; a pad with no motor is left alone).
+  - The run pauses when the pad it is played on disconnects. It went on with the hero standing still. A pad unplugged while the keys or the thumbs play changes nothing.
+  - **SETTINGS has VIBRATION** (on / off) where something can buzz: a phone that can, or a pad that can rumble. It was a save with no switch. Turning it on gives one buzz to feel. It is the last row under SOUND: under CONTROLS it made a fifth row on the right of a phone held sideways, and the panel went 9 px under the fold at 844×390 (the size walk caught it).
+- **The first time the × climbs to ×2 in a browser, the banner says how heat works**: `KILL CLOSE AND FAST TO HEAT THE ×; A HIT COOLS IT`, once, for 3.6 s. The line was written in v51 in three languages and never shown anywhere.
+- **What a room teaches is in Finnish and Japanese on its card** (36 lines; `js/gels-said.js` `ROOM_LINES`). It was English in every language. A gel's name stays its name.
+- **Calls the agent made, for the owner to turn back if wrong:** 2.8 s for the won run's hold; the rumble's strengths and that only a hit and the last hit rumble (as the phone's buzz); showing the heat line at all, and at the first ×2 (`TUNING.hudSays.heatHint`); the Finnish and Japanese room lines, which nobody who reads those languages has checked.
+- No rule, score, mode or unlock changes. One new string in three languages (VIBRATION).
+- `test/itch.cjs`: a new part `--pad` (10 checks) with a made-up pad that writes down what its motor was asked for; `--says` has 1 more (13). `test/bossphases.mjs`: 5 more (110), that every room's line is said in both languages.
+- Not felt: no real pad was rumbled, no real phone buzzed. Not seen on a real phone.
+- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
+- The hub note and `hub/versions.json` at 181.
+- Cache tokens `?v=180` → `?v=181`; HUD label → `2.0 · v181`
+
+---
+
 ## v180 — 2026-12-18
 **A run says back what it was written to say: the × pops, LIFE BACK and BANKED show, the last life beats red**
 - The first round on the game in play (owner, 18 Dec: "Can you polish the game itself and all the aspects?"; DESIGN decision log). The ten before it were menus.

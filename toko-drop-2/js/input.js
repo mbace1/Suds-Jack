@@ -33,8 +33,8 @@
 // world, because only it knows where the camera is. `dash` is false, true
 // (a button: 1.x's own dash) or a flick's gesture { kind: 'flick', sL, sV,
 // dirX, dirY }, its direction in screen axes too.
-import { TUNING } from './tuning.js?v=180';
-import { analyseTouch } from './flick.js?v=180';
+import { TUNING } from './tuning.js?v=181';
+import { analyseTouch } from './flick.js?v=181';
 
 const I = TUNING.input;
 // the standard Gamepad mapping, bound as 1.x bound it (input.js:135-150)
@@ -258,12 +258,30 @@ export class Input {
   // for main.js to hand the sim's events to: a short one for a hit, a
   // shaped one for the last.
   feel(e) {
-    if (!this.haptics || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    if (!this.haptics) return;
+    const hit = e.type === 'hurt' && e.lives > 0, over = e.type === 'over';
+    if (!hit && !over) return;
+    // v181: a pad in the hands rumbles for the same two moments (a phone's buzz reaches no pad, and a pad-only
+    // player never got one: see below)
+    if (this.source === 'pad') { const R = TUNING.heroLook.rumble; if (R.on) this.rumble(over ? R.death : R.hit); return; }
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
     // Chrome refuses (and logs) a buzz before the page has had a tap or a
     // click; a pad press is not one, so a pad-only player never gets here
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     const V = TUNING.heroLook.haptics;
-    if (e.type === 'hurt' && e.lives > 0) navigator.vibrate(V.hit);
-    else if (e.type === 'over') navigator.vibrate(V.death);
+    navigator.vibrate(over ? V.death : V.hit);
+  }
+  // v181: the first connected pad that can rumble, or null (Gamepad.vibrationActuator: Chrome, Edge, Safari)
+  static rumblePad() {
+    const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const p of pads) if (p && p.connected && typeof p.vibrationActuator?.playEffect === 'function') return p;
+    return null;
+  }
+  // a rumble [ms, strong 0–1, weak 0–1]; a pad that cannot, or a page not in front, is left alone
+  rumble([ms, strong, weak]) {
+    const p = Input.rumblePad();
+    if (!p) return false;
+    try { Promise.resolve(p.vibrationActuator.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: strong, weakMagnitude: weak })).catch(() => {}); } catch { return false; }
+    return true;
   }
 }
