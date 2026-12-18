@@ -51,23 +51,23 @@
 // TUNING.scenery.
 import * as THREE from 'three/webgpu';
 import { Fn, float, vec2, vec3, fract, sin, cos, dot, texture, floor as tfloor, mix, smoothstep, abs, positionWorld, positionLocal, normalWorld, normalView, clamp, max, min, length, step, fwidth, uv, attribute } from 'three/tsl';
-import { GEL_TIME } from './gel.js?v=180';
-import { hash, noise, seeded, motes, phase, groundGeo, sunk } from './kit.js?v=180';
-import { SUN_AT } from './sun.js?v=180';
-import { treeAtlas } from './trees.js?v=180';
-import { LeafLitter } from './leaves.js?v=180';
-import { boiler } from './sets/boiler.js?v=180';
-import { river } from './sets/river.js?v=180';
-import { ice } from './sets/ice.js?v=180';
-import { deep } from './sets/deep.js?v=180';
-import { core } from './sets/core.js?v=180';
+import { GEL_TIME } from './gel.js?v=181';
+import { hash, noise, seeded, motes, phase, groundGeo, sunk } from './kit.js?v=181';
+import { SUN_AT } from './sun.js?v=181';
+import { treeAtlas } from './trees.js?v=181';
+import { LeafLitter } from './leaves.js?v=181';
+import { boiler } from './sets/boiler.js?v=181';
+import { river } from './sets/river.js?v=181';
+import { ice } from './sets/ice.js?v=181';
+import { deep } from './sets/deep.js?v=181';
+import { core } from './sets/core.js?v=181';
 
 // worlds 5-9 (v72): a set of their own each, built to its brief (render/sets/)
 const SETS = { boiler, river, ice, deep, core };
 
 // the noise, the cracks and the seeded numbers are the kit's (v72: render/kit.js),
 // and the floor still takes them from here
-export { noise, cells } from './kit.js?v=180';
+export { noise, cells } from './kit.js?v=181';
 
 // the storm drain's grate (v65, the owner's world-2 sheet), in its own units
 // (q, its frame's radius 1): x the grate, y a slot, z the frame. Rows of
