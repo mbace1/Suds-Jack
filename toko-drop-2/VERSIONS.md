@@ -19,6 +19,24 @@
     Never `--no-verify`.
 -->
 
+## v177 — 2026-12-18
+**The mouse is a crosshair in a run; the itch.io kit rebuilt at v177 (the file, the pictures, the GIF)**
+- Polish round 10 toward the itch.io release, and the itch.io file's turn: the owner's rule of 18 Dec builds it every 10 or 20 versions, and this is the tenth since.
+- **The mouse is a crosshair over the floor while a run is in play.** The mouse aims at the floor under it, and what marked that point was the arrow, whose point is its top left corner. Over the run's MENU button it is the hand; in a menu and a pause, the arrow as before. `test/itch.cjs` THE KEYS: 4 more checks (36).
+- **`itch/tokodropv177.html`** replaces v169's: the whole game in one file, 2.18 MB. Served alone in a 960 x 540 frame: no request but the page, `2.0 · v177` on the title, the title whole, TODAY's room and the week load, a campaign room starts, no page error.
+- **The 11 screenshots are re-shot** from this build at 1920 x 1080. They are the first to show the larger HUD a big screen gets (v176).
+- **The GIF is re-filmed** from this build: the nine worlds in 16 s, and its small copy.
+- **`itch/README.md`** is at v177: what to upload, the checks made on the file, the devlog draft with this run's ten versions in it, and a first draft of the page's text as a **PROPOSAL** (English; the other two languages are the owner's call).
+- **DESIGN.md §8:** the row "The itch kit re-shot at the release version" has a note that it was re-shot at v177. It is not ticked: which version is the release is the owner's to say.
+- **`test/smoke.mjs` says more when its known flake strikes.** Since v169, in a full `--quick --gl` run in the agent's container, one scenario (`world2`, `world2-neon` or `world3`, a different one each time) fails a few HUD and bounty checks and passes when run alone. It also happens with nothing else running (v174's gate). Two of those checks now print the game's state, whether the hero is alive, whether the page has focus and its frame count. **This version's own gate then showed the cause:** `world9` failed the bounty's two checks with the page at `state "over", alive false, lives 0`. The hero nobody steers had died, and every check that fails this way needs a run in play with a live hero (the MENU button, a dash, a bullet in flight, the bounty's label and its ping). Run alone, `world9` passed. No check is loosened. **Not done yet:** keeping that hero alive where the test is about what is drawn, which would end the flake.
+- **`test/itch.cjs`: the wheel check in the frame is tried in a run that is still in play after it**, as the key checks have been since v169. It was made once, and a run that ended between its start and the wheel failed it once in v173's gate (v173 changes nothing near the wheel; the part passed when run again).
+- **`test/itch.cjs`: a phone's hint check no longer fails on a mouse move the browser made up.** In v176's gate "a phone: the title's hint is for the thumbs before any input" failed in English and Japanese. Logged, the phone's page had been handed a trusted mouse move at 0,0 about 0.6 s after it loaded, which the test did not send; a mouse move rightly turns the hint to the keys. It shows only when the machine is quick enough for the game to be listening by then, which is why it was not seen while several jobs ran side by side. A phone's page that was handed a mouse event before the check is now loaded again (up to three times) and the check made on a page that got none; if it fails it says what the page was handed.
+- No string, rule, score or save changes.
+- The hub note and `hub/versions.json` at 177.
+- Cache tokens `?v=176` → `?v=177`; HUD label → `2.0 · v177`
+
+---
+
 ## v176 — 2026-12-18
 **On a big screen everything written is drawn larger: the HUD, the banners, the menus**
 - Polish round 9 toward the itch.io release: the play screen on a desktop. Everything written was the size a phone needs, on a screen of any size. On a 1920 x 1080 monitor (itch.io's fullscreen button, or the game in a desktop's window) the score was 22 px high in a corner, a wave's banner 20 px, and the title a 460 px column in the middle of the screen.
