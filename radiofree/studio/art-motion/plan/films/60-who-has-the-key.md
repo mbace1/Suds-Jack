@@ -76,3 +76,9 @@ keys knocking on their hooks, one hook that makes no sound.
 - First caption reworded: "On 8 December, Finland hosted an international shelter coalition" ("this week" was stale; "led the world's" overstated it).
 - **Owner, 18 Dec, on the recent renders: "don't look well framed for text and the art quality is minimal."** True here too: the captions sit over the door, the ceiling and the form, because no shot was composed with a clear area for words. Do not post. Next pass must compose for the text first.
 - The frames live only in scratch; a re-render is needed for any change.
+
+## 18 Dec, v2: quiet titles and a sparse room (owner: "Shelter graphics look great. Sounds and overlay text is a bit too AI.")
+- **Titles** (`blender/who-has-the-key/titles.py`): no house caption pass. A book serif (Libre Baskerville) set low and left on a soft shade, the one key word in bold, no colour, no word-by-word pop; the source in small caps under a short rule. Each caption fades in and out as a whole.
+- **Sound** (`score.py` v2): the room (ventilation, a tube's ballast, three drips) and five events: the door, a page, the keys once, one bare hook. Nothing lands on a caption word. No marimba sting; the station sign-off keeps its own.
+- Files: `films/18-12-Helsinki11-Who-Has-the-Key(-loop).mp4`, preview `previews/18-12-RFH-Who-Has-the-Key-en.mp4`. Not approved, not for posting.
+- This titles-and-sound treatment is a candidate for every film if the owner likes it; the other three still carry the old captions.
