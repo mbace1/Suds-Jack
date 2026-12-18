@@ -1,6 +1,6 @@
 {
  "film": "not-yet-listed-helsinki",
- "cut": "Helsinki cut, 3D stills (10 Dec, en only). Owner, 10 Dec: 'Yes, rework and make stills. Needs to look impressive.' Device: a table model of Helsinki at night under a desk lamp; five map pins with street addresses; one block lit from inside; the neighbours' noticeboard. v2 (10-11 Dec, owner): 'five private projects pending' and national numbers — a new first shot, a paper map of Finland with 145 illustrative pins; the houses shot is now the head of the noticeboard shot.",
+ "cut": "Helsinki cut, 3D stills (10 Dec, en only). Owner, 10 Dec: 'Yes, rework and make stills. Needs to look impressive.' Device: a table model of Helsinki at night under a desk lamp; five map pins with street addresses; one block lit from inside; the neighbours' noticeboard. v2 (10-11 Dec, owner): 'five private projects pending' and national numbers — a new first shot, a paper map of Finland with 145 illustrative pins; the houses shot is now the head of the noticeboard shot. v4 (18 Dec, owner: 'finish and approve any open ones'): the unsourced tag 'about a tenth of enquiries get built' is removed from the picture and the post; the count is labelled as announced projects, EK's own word.",
  "series": "rfh",
  "captionSize": "big",
  "argument": "Finland counts 145 data-center projects; Helsinki has five private ones pending; one costs about four billion euros; the mayors say they had not heard of it; its neighbors were told about a yard shop.",
@@ -126,7 +126,7 @@
    "en": "NEIGHBORHOOD NOTICES"
   },
   "tag1": {
-   "en": "COUNT: CONFEDERATION OF FINNISH INDUSTRIES (EK)"
+   "en": "ANNOUNCED PROJECTS · COUNT: CONFEDERATION OF FINNISH INDUSTRIES (EK)"
   },
   "tag2": {
    "en": "SOURCE: CITY OF HELSINKI · HELSINGIN UUTISET, 10 DEC"
@@ -162,7 +162,7 @@
    "en": "UNTOUCHED"
   },
   "tag1b": {
-   "en": "GRID OPERATOR: ABOUT A TENTH OF ENQUIRIES GET BUILT"
+   "en": ""
   },
   "fTitle": {
    "en": "FINLAND"
@@ -206,6 +206,6 @@
  },
  "props": "The coastline is hand-drawn and stylised; pin positions are approximate and the blocks are not to scale. No logos, no people. The in-tray, the price tag and the noticeboard are invented props; only the card YARD SHOP carries a reported fact. The developer is not named on screen. The Finland outline is hand-drawn; the 145 pins are illustrative, not real sites (the card on the table says so); about one in ten is brass.",
  "post": {
-  "en": "Finland counts 145 data-center projects; the grid operator says about a tenth of the enquiries it gets are built. Helsinki has five private projects pending. One costs about four billion euros: 120 megawatts announced, a permit sought for 40. The mayors say they had not heard of it. The neighbors were told about a yard shop."
+  "en": "Finland counts 145 announced data-center projects. Helsinki has five private projects pending. One costs about four billion euros: 120 megawatts announced, a permit sought for 40. The mayors say they had not heard of it. The neighbors were told about a yard shop."
  }
 }

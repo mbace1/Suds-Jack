@@ -16,7 +16,7 @@ SCENES['ayh_desk'] = (() => {
           g.save(); g.translate(x, y); g.rotate(rot); g.textAlign = 'center';
           g.font = '400 36px Anton-400'; g.fillStyle = D.C.card; g.fillText(D.ui('agency', 'NJ DEPT. OF ENVIRONMENTAL PROTECTION'), 0, -218);
           g.font = '700 30px Inter'; g.fillStyle = '#5a5248'; g.fillText(D.ui('finehead', 'PENALTY · AIR POLLUTION CONTROL'), 0, -136);
-          g.font = '400 150px Anton-400'; g.fillStyle = D.C.ink; g.fillText(D.ui('sum', '$1,070,000'), 0, 24);
+          g.font = '400 150px Anton-400'; g.fillStyle = D.C.ink; g.fillText(D.ui('sum', '$1,072,000'), 0, 24);
           g.font = '400 46px Anton-400'; g.fillStyle = D.C.red; g.fillText(D.ui('count', '62 GENERATORS · NO PERMITS'), 0, 94);
           D.stamp(g, 150, 200, D.ui('stamp', '22 SEP 2026'), lt < tS ? 0 : D.ease.back((lt - tS) / 0.22), { size: 46, rot: -0.12 });
           g.restore(); }, d: 0.1 },

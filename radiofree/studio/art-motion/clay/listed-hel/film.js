@@ -378,7 +378,7 @@ function stateAt(t) {
 const tag = (g, text, x, y, { size = 26, a = 1 } = {}) => { if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.font = `700 ${size}px RobotoCondensed`; g.textAlign = 'center'; g.textBaseline = 'middle';
   let s = size; while (g.measureText(text).width > W - 140 && s > 18) { s -= 1; g.font = `700 ${s}px RobotoCondensed`; }
   const w = g.measureText(text).width + 36; g.fillStyle = 'rgba(8,10,12,.74)'; g.beginPath(); g.roundRect(x - w / 2, y - s * 0.85, w, s * 1.7, 8); g.fill(); g.fillStyle = 'rgba(255,240,214,.94)'; g.fillText(text, x, y); g.restore(); };
-const TAGS = [['tag1', T.s1 + 1.2, T.s1 + 4.3, 1712], ['tag1b', T.s1 + 1.5, T.s1 + 4.3, 1766], ['tag2', T.s2 + 1.2, T.s3 - 0.1], ['tag3', T.s3 + 1.0, T.s4 - 0.1], ['tag4', T.s4 + 1.2, T.s5 - 0.1], ['tag5', T.s5 + 0.6, DUR - 0.2]];
+const TAGS = [['tag1', T.s1 + 1.2, T.s1 + 4.3], ['tag2', T.s2 + 1.2, T.s3 - 0.1], ['tag3', T.s3 + 1.0, T.s4 - 0.1], ['tag4', T.s4 + 1.2, T.s5 - 0.1], ['tag5', T.s5 + 0.6, DUR - 0.2]];
 let BUSY = null;
 function frame(t, captions = true, kForce = 0) {
   const K = kForce || Number(Q.get('subs') || 0) || 3, SH = 0.5 / FPS, s = stateAt(t);

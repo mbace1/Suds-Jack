@@ -43,7 +43,7 @@ for i in range(N):
     s.fx(count_tick(i), at, 0.4 + 0.3 * i / N, -0.5 + i / N, wet=0.1, name='the count, along the rows')
 s.fx(count_land(), c('ayh_yard.count'), 0.95, 0.3, wet=0.2, name='62')
 # shot 3, the state's desk: the penalty slides in, and its date is stamped
-s.fx(paper_slide(0.45, 0), c('ayh_desk.fine') - 0.08, 0.85, 0.1, wet=0.15, at=c('ayh_desk.fine'), name='the penalty slides in: $1,070,000')
+s.fx(paper_slide(0.45, 0), c('ayh_desk.fine') - 0.08, 0.85, 0.1, wet=0.15, at=c('ayh_desk.fine'), name='the penalty slides in: $1,072,000')
 s.fx(rubber_stamp(), c('ayh_desk.stamp'), 1.0, 0.2, wet=0.22, name='22 SEP 2026, stamped')
 # shot 4, the fence: the complaint comes down, FILED
 s.fx(paper_drop(1), c('ayh_suit.paper'), 1.3, 0.0, wet=0.2, name='the complaint comes down')
