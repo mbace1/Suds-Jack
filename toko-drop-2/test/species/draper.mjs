@@ -12,13 +12,13 @@
 // every bullet of every curtain, must match 1.x's frame for frame.
 import { readFileSync } from 'node:fs';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=173';
-import { makeRng } from '../../js/sim/rng.js?v=173';
-import { TUNING as T } from '../../js/tuning.js?v=173';
-import { BEHAVIOUR } from '../../js/sim/species/index.js?v=173';
-import { LOOKS } from '../../js/render/looks/index.js?v=173';
-import behaviour from '../../js/sim/species/draper.js?v=173';
-import look from '../../js/render/looks/draper.js?v=173';
+import { createWorld, step, api } from '../../js/sim/world.js?v=174';
+import { makeRng } from '../../js/sim/rng.js?v=174';
+import { TUNING as T } from '../../js/tuning.js?v=174';
+import { BEHAVIOUR } from '../../js/sim/species/index.js?v=174';
+import { LOOKS } from '../../js/render/looks/index.js?v=174';
+import behaviour from '../../js/sim/species/draper.js?v=174';
+import look from '../../js/render/looks/draper.js?v=174';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
