@@ -2,8 +2,8 @@
 // stamps.mjs — THE CALENDAR's record (v179, js/sim/stamps.js), in bare node: a stamp says a day's room grade and
 // whether its run was played and bettered; two accounts of a day never take anything away; a month's page is its
 // weeks, Monday first, with the days of other months left out; and the months it can turn to have no gap.
-import { readStamp, writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from '../js/sim/stamps.js?v=179';
-import { weekOf } from '../js/sim/weekly.js?v=179';
+import { readStamp, writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from '../js/sim/stamps.js?v=180';
+import { weekOf } from '../js/sim/weekly.js?v=180';
 
 let failed = 0, passed = 0;
 const check = (c, ok, d = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${c}${d ? ` — ${d}` : ''}`); };

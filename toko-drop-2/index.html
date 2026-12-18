@@ -55,6 +55,7 @@
     @keyframes heat-pop { 0% { transform: scale(1.9); } 100% { transform: scale(1); } }
     @keyframes heat-cold { 0% { color: #8fd8ff; transform: scale(1.4); text-shadow: 0 0 12px #6cf; } 100% { transform: scale(1); } }
     @media (prefers-reduced-motion: reduce) { #mult.pop, #mult.cold { animation: none; } }
+    html.calm #mult.pop, html.calm #mult.cold { animation: none; }   /* v180: the game's own REDUCE MOTION, as the device's */
     #heat { width: 92px; height: 3px; margin: 3px 0 2px; background: rgba(255,255,255,.12); box-shadow: 0 0 0 1px rgba(0,0,0,.28); }
     #heat > i { display: block; height: 100%; width: 0; background: var(--amber); }
     #heat[data-m="5"] > i, #heat[data-m="6"] > i { background: #ff6a3a; }
@@ -64,6 +65,11 @@
     #lives { display: flex; gap: 6px; margin-top: 6px; }
     /* v121: a dark ring round each life, so the three read on the ice's snow as well as on the night */
     #lives i { width: 10px; height: 10px; border-radius: 50%; background: #f2efe6; box-shadow: 0 0 0 1.5px rgba(10, 10, 20, .55), 0 0 6px rgba(242, 239, 230, .5), 0 1px 2px rgba(0, 0, 0, .6); }
+    /* v180: the last life (ui.js): its dot red, beating once a second; still, and red, under REDUCE MOTION */
+    #lives.last i { background: #ff5a4a; box-shadow: 0 0 0 1.5px rgba(10, 10, 20, .55), 0 0 8px rgba(255, 90, 74, .8), 0 1px 2px rgba(0, 0, 0, .6); animation: last-life 1s ease-in-out infinite; }
+    @keyframes last-life { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.55); } 36% { transform: scale(1); } }
+    html.calm #lives.last i { animation: none; }
+    @media (prefers-reduced-motion: reduce) { #lives.last i { animation: none; } }
     #fx { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; max-width: min(48vw, 420px); font-size: 11px; letter-spacing: .08em; }
     #fx span { white-space: nowrap; text-shadow: 0 0 1px rgba(0,0,0,.95), 0 0 6px currentColor, 0 1px 2px rgba(0,0,0,.75); }
     /* MENU sits where 1.x had it, over the clock, top right; the clock under it (owner, 2026-10-24). v121: the clock and
@@ -89,6 +95,7 @@
     #vignette.on { animation: vig .32s linear forwards; }
     @keyframes vig { from { opacity: 1; } to { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { #vignette.on { animation: none; } }
+    html.calm #vignette.on { animation: none; }   /* v180 */
     /* the banner sits in the band under the HUD, clear of the pause button and
        of the floor — never over the middle of the fight (owner, 2026-10-24) */
     #banner { position: fixed; left: 50%; transform: translateX(-50%); top: calc(max(12px, env(safe-area-inset-top)) + 84px); width: max-content; max-width: min(64vw, 720px);
@@ -96,6 +103,8 @@
       background: rgba(8, 8, 16, .55); border-radius: 3px; pointer-events: none; z-index: 5; text-shadow: 0 0 10px rgba(255, 180, 104, .35); }
     #banner[hidden] { display: none; }
     #banner.pop { animation: pop .5s ease-out; }
+    html.calm #banner.pop { animation: none; }   /* v180: under REDUCE MOTION a banner is there, not dropped in */
+    @media (prefers-reduced-motion: reduce) { #banner.pop { animation: none; } }
     /* v109: a card — a boss's name in the banner's band as it comes in, WORLD CLEAR in the middle once the fight is
        over (owner: "finished world 1 quite abruptly"); big letters, the banner's amber, a dark plate, no glow */
     #card { position: fixed; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(86vw, 820px); padding: 8px 22px 9px;
@@ -440,7 +449,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v179<span id="backend"></span></div>
+  <div id="ver">2.0 · v180<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -561,6 +570,6 @@
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=179"></script>
+  <script type="module" src="js/main.js?v=180"></script>
 </body>
 </html>

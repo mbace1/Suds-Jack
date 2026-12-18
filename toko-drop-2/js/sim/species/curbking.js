@@ -12,9 +12,9 @@
 //           it squats again at once for a second hop, then rests; the ring
 //           comes doubled; every `brood.every`th landing shakes HOPPA loose
 // Numbers: js/tuning/species/curbking.js. Seeded: w.rng only.
-import { steerTo } from './base.js?v=179';
-import { rage, range, inside } from './bosskit.js?v=179';
-import { TUNING } from '../../tuning.js?v=179';
+import { steerTo } from './base.js?v=180';
+import { rage, range, inside } from './bosskit.js?v=180';
+import { TUNING } from '../../tuning.js?v=180';
 
 function squat(w, g, S, crouch) {
   const s = g.s, h = w.hero;
