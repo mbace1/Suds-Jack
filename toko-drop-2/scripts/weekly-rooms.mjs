@@ -17,9 +17,9 @@
 //   node scripts/weekly-rooms.mjs --from 2026-11-30 --weeks 2 --dry      print, write nothing
 //   options: --seeds 16 (a skill an orientation), --strategy-seeds 12, --keep (keep the weeks already in the file)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { TUNING as T } from '../js/tuning.js?v=176';
-import { dailySeed } from '../js/sim/rng.js?v=176';
-import { weekLevel, weekOf, WEEK_ROOMS } from '../js/sim/weekly.js?v=176';
+import { TUNING as T } from '../js/tuning.js?v=177';
+import { dailySeed } from '../js/sim/rng.js?v=177';
+import { weekLevel, weekOf, WEEK_ROOMS } from '../js/sim/weekly.js?v=177';
 import { SKILLS, LINE_SKILLS, prng } from './bot.mjs';
 import { scoreLines } from './lines.mjs';
 import { play, BAND, BOSSES, twistsFor, lookFor, roomLines, strategyPays } from './room-play.mjs';

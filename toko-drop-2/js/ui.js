@@ -2,14 +2,14 @@
 // crisp vector type on near-black (DIRECTION). Menus are pad-first — a d-pad
 // or arrow keys move a gold focus ring (1.x v134), A / Enter picks, B / Esc
 // backs out — and a tap or click works on every button just the same.
-import { TUNING } from './tuning.js?v=176';
-import { GEL_LINES, RUN_LINES } from './gels-said.js?v=176';
-import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=176';
-import { TWISTS } from './sim/daily.js?v=176';
-import { mult as heatMult } from './sim/heat.js?v=176';
-import { tiersFor, onCourse } from './sim/director/campaign.js?v=176';
-import { onCourse as fightCourse } from './sim/bossfight.js?v=176';
-import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=176';
+import { TUNING } from './tuning.js?v=177';
+import { GEL_LINES, RUN_LINES } from './gels-said.js?v=177';
+import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=177';
+import { TWISTS } from './sim/daily.js?v=177';
+import { mult as heatMult } from './sim/heat.js?v=177';
+import { tiersFor, onCourse } from './sim/director/campaign.js?v=177';
+import { onCourse as fightCourse } from './sim/bossfight.js?v=177';
+import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=177';
 
 const STR = {
   en: {

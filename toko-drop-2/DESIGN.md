@@ -261,7 +261,11 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 - **Calls the agent made inside these rounds (not locks; Mikael can turn any of them back):**
   - v172: in a menu of two columns an arrow or a pad's direction goes to the button that lies that way, and a direction held on a pad repeats.
   - v173: **the menus have sounds** (a tick as the ring moves, two notes for a press, two for back). They are new sounds, written and measured without speakers, so they wait for Mikael's ear. `TUNING.audio.ui = 0` turns them off.
-- **Where the itch file stands:** `itch/tokodropv169.html` (built before this rule arrived). The next is due with the tenth polish version, with the kit's screenshots and GIF re-shot.
+  - v174: three dots show while the game loads.
+  - v175: a run's banners (a boss's acts, SWARM, HEAVY, BOSS!) have Finnish and Japanese lines. **The lines are the agent's and nobody who reads those languages has checked them**; they are in `js/gels-said.js`, `RUN_LINES`. Boss names stay names.
+  - v176: on a big screen everything written is drawn larger (1.3× from 1400 × 880, 1.5× from 1800 × 1000, 2× from 2400 × 1350, 3× from 3600 × 2000). The steps are the agent's; they are the `--big` lines at the top of `index.html`'s style.
+  - v177: the mouse is a crosshair over the floor during a run.
+- **Where the itch file stands:** `itch/tokodropv177.html`, built with the tenth polish version, with the kit's 11 screenshots and its GIF re-shot from the same build. The next is due between v187 and v197. On itch itself the upload is still v155 until Mikael replaces it (`itch/README.md` has the five steps).
 
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
@@ -399,7 +403,7 @@ No questions from 18 Nov are open.
 - [x] The playable build is live at `toko-drop-2/` on `gh-pages` (v155).
 - [x] `main` carries the whole tree (#650).
 - [x] An itch.io kit exists: screenshots, clips, a cover and a zip (at v151).
-- [ ] The itch kit re-shot at the release version.
+- [ ] The itch kit re-shot at the release version. *Measured 18 Dec, not ticked: the file, the 11 screenshots and the GIF are all from v177. Whether v177 is the release version is Mikael's to say.*
 - ~~The source lives in its own repository, `mbace1/toko-drop`, rather than as a bundle.~~ Struck (owner, 1 Dec): the source, tests and scripts live in `toko-drop-2/` here.
 - [ ] The release version is tagged, with `VERSIONS.md`, the HUD label and `hub/versions.json` agreeing.
-- [ ] The store or release page text is final, in the languages the target needs.
+- [ ] The store or release page text is final, in the languages the target needs. *18 Dec: a first English draft is in `itch/README.md`, "The page's text", as a **PROPOSAL**. Nothing about it is final and no other language is written.*
