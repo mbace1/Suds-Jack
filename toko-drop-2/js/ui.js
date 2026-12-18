@@ -2,14 +2,14 @@
 // crisp vector type on near-black (DIRECTION). Menus are pad-first — a d-pad
 // or arrow keys move a gold focus ring (1.x v134), A / Enter picks, B / Esc
 // backs out — and a tap or click works on every button just the same.
-import { TUNING } from './tuning.js?v=171';
-import { GEL_LINES } from './gels-said.js?v=171';
-import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=171';
-import { TWISTS } from './sim/daily.js?v=171';
-import { mult as heatMult } from './sim/heat.js?v=171';
-import { tiersFor, onCourse } from './sim/director/campaign.js?v=171';
-import { onCourse as fightCourse } from './sim/bossfight.js?v=171';
-import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=171';
+import { TUNING } from './tuning.js?v=172';
+import { GEL_LINES } from './gels-said.js?v=172';
+import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=172';
+import { TWISTS } from './sim/daily.js?v=172';
+import { mult as heatMult } from './sim/heat.js?v=172';
+import { tiersFor, onCourse } from './sim/director/campaign.js?v=172';
+import { onCourse as fightCourse } from './sim/bossfight.js?v=172';
+import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=172';
 
 const STR = {
   en: {
@@ -145,6 +145,7 @@ export function timeText(seconds) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+const PAD_DIRS = [['down', 0, 1], ['up', 0, -1], ['right', 1, 0], ['left', -1, 0]];   // v172: the pad's four directions in a menu
 const SIDE = 440;    // v168: and this tall or less (a phone held sideways), the campaign's chart stands beside its grid
 const SHORT = 640;   // v168: a screen this tall or less is the short tier (index.html: `max-height: 640px`), was 520
 export class UI {
@@ -173,6 +174,9 @@ export class UI {
     this._padPrev = {};
     this._bannerT = 0;
     addEventListener('keydown', (e) => this._menuKey(e));
+    // v172: Tab moves the browser's own focus, and the gold ring goes with it — there were two rings, the browser's
+    // on one button and the gold one, which Enter presses, on another
+    this.menuEl.addEventListener('focusin', (e) => { const i = (this.buttons || []).indexOf(e.target.closest?.('button')); if (i >= 0 && i !== this.focusIndex) { this.focusIndex = i; this._focus(); } });
   }
 
   // HEAT (v52): the × pops as it climbs a level; a hit that throws it away flashes it cold
@@ -334,7 +338,12 @@ export class UI {
   _more(b, cls, txt) { if (b && txt) b.append(el('span', `sub ${cls}`, txt)); return b; }
   _focus() {
     (this.buttons || []).forEach((b, i) => b.classList.toggle('focus', i === this.focusIndex));
-    this.buttons?.[this.focusIndex]?.scrollIntoView?.({ block: 'nearest' });
+    const b = this.buttons?.[this.focusIndex];
+    b?.scrollIntoView?.({ block: 'nearest' });
+    // v172: where Tab has put the browser's focus in the menu, it follows the ring (never taken from outside the
+    // menu: a click on the page around the game must stay there)
+    const a = document.activeElement;
+    if (b && a && a !== b && this.menuEl.contains(a)) b.focus({ preventScroll: true });
   }
 
   // v171: the title's last line is how to play with what is in the player's hands, and it follows them: a pad picked
@@ -788,14 +797,48 @@ export class UI {
   // a direction in a menu: on the campaign's grid, to the tile that way (off
   // its top or bottom, to what is above or below the grid); anywhere else,
   // up and left are back a button and down and right on a button
+  // v172: where the buttons stand in two columns (the title, SETTINGS and a pause on a short screen) a direction
+  // goes to the button that lies that way, as the eye does: RIGHT of ARCADE is CAMPAIGN, not HARD under it.
+  // With nothing that way: off the foot of a column DOWN goes on to the head of the next (HARD to CAMPAIGN, so
+  // DOWN still walks the title) or else round to the head of its own, and UP the same the other way; LEFT and
+  // RIGHT stay where they are. In a menu of one column all four are back or on a button, as before
   _dir(dx, dy) {
     const b = this.buttons?.[this.focusIndex];
-    if (!b || b.dataset.gr == null) { this._move(dy || dx); return; }
+    if (!b || b.dataset.gr == null) {
+      let to = b ? this._toward(b, dx, dy) : -1;
+      if (to < 0 && b && dx && this._toward(b, -dx, 0) >= 0) return;
+      if (to < 0 && b && dy) {
+        const next = this.buttons[this.focusIndex + dy];
+        if (next && next.dataset.gr == null && this._toward(next, 0, -dy) < 0 && this._toward(next, 0, dy) !== this.focusIndex) to = this.focusIndex + dy;
+        else for (let i = this.focusIndex, n; (n = this._toward(this.buttons[i], 0, -dy)) >= 0; i = n) to = n;
+      }
+      if (to >= 0) { this.focusIndex = to; this._focus(); } else this._move(dy || dx);
+      return;
+    }
     const r = +b.dataset.gr + dy, c = +b.dataset.gc + dx, tiles = this.buttons.filter((x) => x.dataset.gr != null);
     let i = this.buttons.findIndex((x) => x.dataset.gr != null && +x.dataset.gr === r && +x.dataset.gc === c);
     if (i < 0 && dx) { this._move(dx); return; }
     if (i < 0) i = dy < 0 ? this.buttons.indexOf(tiles[0]) - 1 : this.buttons.indexOf(tiles[tiles.length - 1]) + 1;
     if (i >= 0 && i < this.buttons.length) { this.focusIndex = i; this._focus(); }
+  }
+  // the nearest button past `b`'s edge that way, of those level with it (beside it for left and right, in its
+  // column for up and down); left and right also reach a column that starts lower or higher. -1: none that way
+  _toward(b, dx, dy) {
+    const a = b.getBoundingClientRect();
+    let best = -1, least = Infinity;
+    this.buttons.forEach((o, i) => {
+      if (o === b) return;
+      const r = o.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const gap = dx > 0 ? r.left - a.right : dx < 0 ? a.left - r.right : dy > 0 ? r.top - a.bottom : a.top - r.bottom;
+      if (gap < -4) return;
+      const over = dx ? Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top) : Math.min(a.right, r.right) - Math.max(a.left, r.left);
+      if (over <= 4 && !dx) return;
+      const off = dx ? Math.abs(r.top - a.top) : Math.abs(r.left - a.left);
+      const d = gap + off * 0.01 + (over > 4 ? 0 : 1e4 - over * 2);
+      if (d < least) { least = d; best = i; }
+    });
+    return best;
   }
   _pick() { this.buttons?.[this.focusIndex]?.click(); }
   _menuKey(e) {
@@ -817,10 +860,13 @@ export class UI {
     const now = { up: p.buttons[12]?.pressed || p.axes[1] < -0.6, down: p.buttons[13]?.pressed || p.axes[1] > 0.6, left: p.buttons[14]?.pressed || p.axes[0] < -0.6, right: p.buttons[15]?.pressed || p.axes[0] > 0.6, a: p.buttons[0]?.pressed, b: p.buttons[1]?.pressed, start: p.buttons[9]?.pressed };
     if (this.menuEl.hidden) { this._padPrev = now; return; }
     const edge = (k) => now[k] && !this._padPrev[k];
-    if (edge('down')) this._dir(0, 1);
-    if (edge('up')) this._dir(0, -1);
-    if (edge('right')) this._dir(1, 0);
-    if (edge('left')) this._dir(-1, 0);
+    // v172: a direction held repeats, as a held key does: after 0.4 s, eight times a second
+    const at = performance.now();
+    for (const [k, dx, dy] of PAD_DIRS) {
+      if (!now[k]) continue;
+      if (!this._padPrev[k]) { this._dir(dx, dy); this._padNext = at + 400; }
+      else if (at >= this._padNext) { this._dir(dx, dy); this._padNext = at + 125; }
+    }
     // v125: Start in a pause resumes, whatever has the focus — it pressed the focused button, QUIT if focus had moved there
     if (edge('start') && this.screen === 'pause') this.h.onResume?.();
     else if (edge('a') || edge('start')) this._pick();

@@ -169,6 +169,8 @@
     #menu .best { margin: 4px 0 6px; letter-spacing: .1em; font-size: 12px; }
     #menu .item.go .label { font-size: 22px; letter-spacing: .3em; }
     #menu .item.focus { outline: 2px solid var(--gold); outline-offset: 2px; border-color: var(--gold); }
+    /* v172: the gold ring is the focus, Tab's too (ui.js moves it with the browser's): the browser's own ring would be a second */
+    #menu button:focus-visible { outline: none; }
     #menu .item.focus .label { color: var(--gold); }
     /* v156: SETTINGS as a list (owner, 19 Nov: "a neat list of toggles or options"): name left, value right, a hairline
        between rows, small headings for the groups. Still buttons, so the focus ring and the pad walk them */
@@ -386,7 +388,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v171<span id="backend"></span></div>
+  <div id="ver">2.0 · v172<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -506,6 +508,6 @@
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=171"></script>
+  <script type="module" src="js/main.js?v=172"></script>
 </body>
 </html>
