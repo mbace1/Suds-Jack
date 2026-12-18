@@ -27,6 +27,7 @@ const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png' };
 const SHOTS = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
 const SIZES = { itch: [960, 540], sideways: [844, 390], small: [667, 375], laptop: [1366, 650], upright: [390, 844] };
+const DESK = ['itch', 'laptop'];   // v171: these two are a desktop's (a mouse, no touch screen); the other three a phone's
 // each screen: what brings it up, run in the page (`t` is __toko)
 const PRE = `const t = __toko, nap = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (f) => { for (let i = 0; i < 150 && !f(); i++) await nap(100); };`;
 const SCREENS = {
@@ -65,8 +66,8 @@ server.listen(0, '127.0.0.1', async () => {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : '';   // one part alone
-  for (const lang of ONLY === 'frame' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) {
-    const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: true, deviceScaleFactor: 1 });
+  for (const lang of ONLY === 'frame' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
+    const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: !desk, deviceScaleFactor: 1 });
     await ctx.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
     const page = await ctx.newPage(), errs = [];
     let at = 'boot';   // where the walk is, so a page error says which screen threw it
@@ -74,7 +75,18 @@ server.listen(0, '127.0.0.1', async () => {
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {});
     await page.waitForTimeout(1000);
+    // v171: what is in the player's hands before they touch anything — a desktop's title says how the keys play
+    // (it said "LEFT THUMB MOVES"), a phone's how the thumbs do; SETTINGS has the thumb sticks' two rows on a phone
+    // and how the keys and a pad play on a desktop
+    {
+      const h = await page.evaluate(`(async () => { ${PRE} t.toMenu(); await nap(300); const src = document.querySelector('#menu .hint')?.dataset.src; t.ui.openOptions(() => {}, { records: true }); await nap(250);
+        const r = { src, rows: document.querySelectorAll('#menu .list.set .item.setting').length, keys: document.querySelectorAll('#menu .list.set .keys').length }; t.toMenu(); return r; })()`);
+      const who = `${desk ? 'a desktop' : 'a phone'} ${lang}`;
+      check(h.src === (desk ? 'keys' : 'touch'), `${who}: the title's hint is for the ${desk ? 'keys' : 'thumbs'} before any input (it is for "${h.src}")`);
+      check(desk ? h.rows === 5 && h.keys === 2 : h.rows === 7 && h.keys === 0, `${who}: SETTINGS has ${desk ? 'five rows and how the keys and a pad play' : 'seven rows, the thumb sticks\' two among them'} (${h.rows} rows, ${h.keys} paragraphs)`);
+    }
     for (const [size, [width, height]] of Object.entries(SIZES)) {
+      if (DESK.includes(size) !== desk) continue;
       await page.setViewportSize({ width, height }); await page.waitForTimeout(200);
       for (const [name, code] of Object.entries(SCREENS)) {
         at = `${size} ${width}x${height} ${lang} ${name}`;
@@ -91,7 +103,7 @@ server.listen(0, '127.0.0.1', async () => {
         if (size !== 'itch' && size !== 'laptop') check(!s.small.length, `${at}: every button is 44px tall or more (${s.small.slice(0, 3).join(', ')}${s.small.length > 3 ? ` and ${s.small.length - 3} more` : ''})`);
       }
     }
-    check(!errs.length, `${lang}: no page error (${errs.slice(0, 3).join(' | ')})`);
+    check(!errs.length, `${lang} ${desk ? 'desktop' : 'phone'}: no page error (${errs.slice(0, 3).join(' | ')})`);
     await ctx.close();
   }
   // v169: in the frame

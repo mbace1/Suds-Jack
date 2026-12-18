@@ -21,15 +21,15 @@
 // runs down in its enemy loop — the same sequence 1.x runs, with the seam in
 // a different place. test/director.mjs holds all of it in lockstep with 1.x's
 // own loop source.
-import { fairPoint } from '../fairspawn.js?v=170';
-import { TUNING } from '../../tuning.js?v=170';
-import * as worlds from '../worlds.js?v=170';
-import * as challenge from '../challenge.js?v=170';
-import { makeRng } from '../rng.js?v=170';
-import * as bossfight from '../bossfight.js?v=170';
-import * as floorshift from '../floorshift.js?v=170';
-import { phaseSpec, kindOf } from '../species/bosskit.js?v=170';
-import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=170';
+import { fairPoint } from '../fairspawn.js?v=171';
+import { TUNING } from '../../tuning.js?v=171';
+import * as worlds from '../worlds.js?v=171';
+import * as challenge from '../challenge.js?v=171';
+import { makeRng } from '../rng.js?v=171';
+import * as bossfight from '../bossfight.js?v=171';
+import * as floorshift from '../floorshift.js?v=171';
+import { phaseSpec, kindOf } from '../species/bosskit.js?v=171';
+import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=171';
 
 const T = TUNING, W = T.waves, TAU = Math.PI * 2;
 
