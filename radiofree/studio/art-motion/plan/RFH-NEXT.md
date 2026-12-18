@@ -1881,3 +1881,9 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - Sign-off joined by hand WITHOUT the limiter: build.py's alimiter step overshot to +5.1 dBFS on this film's carousel clack (measured); the plain join is −14.1 LUFS, −3.1 dBFS peak. Worth fixing in build.py before the next film uses --signoff.
 - Not approved, not marked NOW. Known small things: shot 5 opens bright for half a second before the lights go down; the "70 KM" flag on the thread is small (the tag carries it).
 - Before posting: re-read each photo's Commons licence page; keep "purpose unknown"; never "base" as fact.
+
+## 18 Dec 2026, 07:16 check (search summaries only; no page opened)
+- **Field Trip (Lavansaari, built, waiting):** nothing in search contradicts its captions. Summaries still give: work under way in summer 2026, at least two long red-roofed buildings, new shore structures by the two piers, two helipads in autumn images, purpose undisclosed. Still no official Finnish, Estonian or Russian response; no Häkkänen, Defence Forces or Border Guard comment found; no Yle/IS/Iltalehti follow-up. One attributed line seen in summaries, UNREAD: Estonia's Foreign Intelligence Service is cited as saying Moscow treats a halt to Gulf of Finland shipping as a real risk — it is not a statement about the island; do not use until read.
+- **Global:** nothing new dated 17-18 Dec.
+- **All You Can Hear:** Clean Air Act action still only a notice of intent, no filing found (period ends about 20 Dec); noise class action unchanged; card fix to $1,072,000 pending. **Not Yet Listed v3:** no Herttoniemi permit decision found; "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
+- **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (16 days).

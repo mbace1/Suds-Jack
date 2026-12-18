@@ -2357,3 +2357,7 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 ## 17 Dec 2026, 17:16 check (search summaries only; no page opened)
 - Nothing new dated 17 Dec on the watch list; the broad search returned only 2025 and March 2026 Pentagon/OpenAI/Anthropic/Scale AI contract coverage, already logged. No new data-centre NDA or whistleblower item.
 - Vineland (All You Can Hear): unchanged. Sustain SJ / Earthjustice Clean Air Act action still a notice of intent (Section 304, D.N.J. named as the venue), no filing found; Hernandez v. DataOne USA (D.N.J. 1:26-cv-15404) unchanged. Sources: earthjustice.org/press/2026/community-advocates-plan-to-sue-data-center-company-over-illegal-air-pollution-in-new-jersey ; newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/
+
+## 18 Dec 2026, 07:16 check (search summaries only; no page opened)
+- Nothing new dated 17-18 Dec on the watch list; the broad search returned only March-September 2026 Pentagon/OpenAI/Anthropic/Scale AI contract coverage, already logged. No new data-centre NDA or whistleblower item.
+- Vineland (All You Can Hear): unchanged. Sustain SJ / Earthjustice Clean Air Act action still a notice of intent (Section 304, D.N.J.), no filing found; the homeowners' suit of 3 Dec unchanged, no ruling found. Sources: earthjustice.org/press/2026/community-advocates-plan-to-sue-data-center-company-over-illegal-air-pollution-in-new-jersey ; newjerseymonitor.com/2026/12/03/vineland-data-center-lawsuit/
