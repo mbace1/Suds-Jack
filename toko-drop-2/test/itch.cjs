@@ -10,6 +10,8 @@
 //   small      667 x 375   a small phone held sideways
 //   laptop    1366 x 650   a 1366 x 768 laptop's browser window
 //   upright    390 x 844   a phone held upright
+//   desk      1440 x 900   a desktop's window (v176: everything written drawn 1.3 times larger)
+//   full      1920 x 1080  a monitor, itch.io's fullscreen (v176: 1.5 times larger)
 //
 // in English, Finnish and Japanese. A menu FITS when its panel is inside the screen and does not scroll. The
 // week's cards joined in v170, with two more rules: no line cut off with "…", no button's name over two lines.
@@ -31,8 +33,8 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png' };
 const SHOTS = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
-const SIZES = { itch: [960, 540], sideways: [844, 390], small: [667, 375], laptop: [1366, 650], upright: [390, 844] };
-const DESK = ['itch', 'laptop'];   // v171: these two are a desktop's (a mouse, no touch screen); the other three a phone's
+const SIZES = { itch: [960, 540], sideways: [844, 390], small: [667, 375], laptop: [1366, 650], upright: [390, 844], desk: [1440, 900], full: [1920, 1080] };
+const DESK = ['itch', 'laptop', 'desk', 'full'];   // v171: these two are a desktop's (a mouse, no touch screen); the other three a phone's
 // each screen: what brings it up, run in the page (`t` is __toko)
 const PRE = `const t = __toko, nap = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (f) => { for (let i = 0; i < 150 && !f(); i++) await nap(100); };`;
 const SCREENS = {
@@ -107,6 +109,14 @@ server.listen(0, '127.0.0.1', async () => {
         // a thumb's 44 px on the sizes a thumb plays at
         if (size !== 'itch' && size !== 'laptop') check(!s.small.length, `${at}: every button is 44px tall or more (${s.small.slice(0, 3).join(', ')}${s.small.length > 3 ? ` and ${s.small.length - 3} more` : ''})`);
       }
+      // v176: on a big screen everything written is drawn larger (the title's 460 px column and the version's 13 px
+      // line are the measure); on every other size it is the size it was
+      at = `${size} ${width}x${height} ${lang} the scale`;
+      await page.evaluate(`(async () => { ${PRE} ${SCREENS.title} })()`);
+      const big = await page.evaluate(() => ({ menu: document.getElementById('menu').getBoundingClientRect().width, hud: +getComputedStyle(document.getElementById('hud')).zoom, font: parseFloat(getComputedStyle(document.getElementById('ver')).fontSize), ver: document.getElementById('ver').getBoundingClientRect().height }));
+      const want = size === 'full' ? 1.5 : size === 'desk' ? 1.3 : 1;
+      check(big.hud === want, `${at}: the HUD is drawn ${want} times its size (${big.hud})`);
+      if (size === 'laptop' || size === 'desk' || size === 'full') check(Math.abs(big.menu - 460 * want) < 3, `${at}: the title's column is ${460 * want} px wide (${Math.round(big.menu)})`);
     }
     check(!errs.length, `${lang} ${desk ? 'desktop' : 'phone'}: no page error (${errs.slice(0, 3).join(' | ')})`);
     await ctx.close();

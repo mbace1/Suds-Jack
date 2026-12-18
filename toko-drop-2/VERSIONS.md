@@ -19,6 +19,21 @@
     Never `--no-verify`.
 -->
 
+## v176 — 2026-12-18
+**On a big screen everything written is drawn larger: the HUD, the banners, the menus**
+- Polish round 9 toward the itch.io release: the play screen on a desktop. Everything written was the size a phone needs, on a screen of any size. On a 1920 x 1080 monitor (itch.io's fullscreen button, or the game in a desktop's window) the score was 22 px high in a corner, a wave's banner 20 px, and the title a 460 px column in the middle of the screen.
+- **From 1400 x 880 it is all drawn 1.3 times larger; from 1800 x 1000, 1.5 times; from 2400 x 1350, twice; from 3600 x 2000, three times.** The HUD, a banner, a boss's card, the menus, the version, the loading dots. A 1920 x 1080 screen is now laid out as a 1280 x 720 one, so the score is 33 px and the title's column 690.
+- **A phone, a tablet, a laptop and itch's 960 x 540 frame are as they were** (an iPad Pro held sideways is 1366 wide, under the first step).
+- How: one custom property (`--big` in `index.html`) and CSS `zoom` on those boxes. A menu's height limit and the logo's give-way divide by it, since a length in `vh` inside a zoomed box is zoomed too. The route's and a room's charts are drawn with that many more pixels (`js/chart.js`), so they are not a small picture stretched.
+- The floor, the gels and the labels that stand on the floor are the 3D scene and already filled the screen.
+- `test/itch.cjs` walks two more sizes, a desktop's window (1440 x 900) and a monitor (1920 x 1080), in the three languages: every menu inside the screen, whole, nothing cut off; and at each of the seven sizes the scale is what it should be.
+- **Checked in Chromium only.** `zoom` is in Safari and in Firefox from 126; a browser without it shows the game as before.
+- No string, rule, score or save changes.
+- The hub note and `hub/versions.json` at 176.
+- Cache tokens `?v=175` → `?v=176`; HUD label → `2.0 · v176`
+
+---
+
 ## v175 — 2026-12-18
 **In Finnish and Japanese a run's banners are in the language too: a boss's acts, SWARM, HEAVY**
 - Polish round 8 toward the itch.io release: the two other languages. The menus' 307 strings are whole in all three (none missing, none left in English but names). A run was not: the banners that come out of the game's data stayed English in a Finnish or Japanese game. "THE KING CALLS HIS COURT!", "THE KETTLE BLOWS ITS LID!", and "AALTO 12 · HEAVY".
