@@ -7,43 +7,43 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=180';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=180';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=180';
-import { kindOf } from './sim/species/bosskit.js?v=180';
-import { buildFloor } from './render/floor.js?v=180';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=180';
-import * as worldsSim from './sim/worlds.js?v=180';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=180';
-import * as reshapeSim from './sim/reshape.js?v=180';
-import { Scenery } from './render/scenery.js?v=180';
-import { DRIFT, CALM } from './render/kit.js?v=180';
-import { Transit } from './render/transit.js?v=180';
-import { Splats } from './render/splats.js?v=180';
-import { Actors } from './render/actors.js?v=180';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=180';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=180';
-import { Specimen } from './render/specimen.js?v=180';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=180';
-import { heroState } from './sim/hero.js?v=180';
-import { stage as stagePk } from './sim/pickups.js?v=180';
-import { Input } from './input.js?v=180';
-import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=180';
-import { Announcer } from './announcer.js?v=180';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=180';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=180';
-import { Sound } from './audio.js?v=180';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=180';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=180';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=180';
-import { Readout } from './readout.js?v=180';
-import { Meter, device, Quality } from './meter.js?v=180';
-import * as record from './record.js?v=180';
-import { dailySeed } from './sim/rng.js?v=180';
-import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=180';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=180';
-import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=180';
-import { machine } from './fsm.js?v=180';
+import { TUNING } from './tuning.js?v=181';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=181';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=181';
+import { kindOf } from './sim/species/bosskit.js?v=181';
+import { buildFloor } from './render/floor.js?v=181';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=181';
+import * as worldsSim from './sim/worlds.js?v=181';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=181';
+import * as reshapeSim from './sim/reshape.js?v=181';
+import { Scenery } from './render/scenery.js?v=181';
+import { DRIFT, CALM } from './render/kit.js?v=181';
+import { Transit } from './render/transit.js?v=181';
+import { Splats } from './render/splats.js?v=181';
+import { Actors } from './render/actors.js?v=181';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=181';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=181';
+import { Specimen } from './render/specimen.js?v=181';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=181';
+import { heroState } from './sim/hero.js?v=181';
+import { stage as stagePk } from './sim/pickups.js?v=181';
+import { Input } from './input.js?v=181';
+import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=181';
+import { Announcer } from './announcer.js?v=181';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=181';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=181';
+import { Sound } from './audio.js?v=181';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=181';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=181';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=181';
+import { Readout } from './readout.js?v=181';
+import { Meter, device, Quality } from './meter.js?v=181';
+import * as record from './record.js?v=181';
+import { dailySeed } from './sim/rng.js?v=181';
+import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=181';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=181';
+import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=181';
+import { machine } from './fsm.js?v=181';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -737,6 +737,7 @@ const ui = new UI({
   onAnnVolume: () => { announcer.volume = next(VOLUMES.slice(1), announcer.volume); store.set('toko2.annVolume', announcer.volume); announcer.last = -1e9; announcer.say('clear'); refreshMenu(); },
   onMotion: () => { store.set('toko2.motion', reduceMotion() ? 'off' : 'on'); if (reduceMotion()) trauma = 0; tellCalm(); refreshMenu(); },
   // v86: the controls and the auto-quality
+  onHaptics: () => { input.haptics = !input.haptics; store.set('toko2.haptics', input.haptics ? '1' : '0'); if (input.haptics) { if (input.source === 'pad') input.rumble(T.heroLook.rumble.hit); else try { navigator.vibrate?.(T.heroLook.haptics.hit); } catch { /* no buzz here */ } } refreshMenu(); },   // v181: and one to feel, turned on
   onHand: () => { store.set('toko2.hand', handLeft() ? 'right' : 'left'); applyControls(); refreshMenu(); },
   onStick: () => { store.set('toko2.stick', SIZES[(SIZES.indexOf(stickSize()) + 1) % 3]); applyControls(); refreshMenu(); },
   onDead: () => { store.set('toko2.dead', SIZES[(SIZES.indexOf(deadSize()) + 1) % 3]); applyControls(); refreshMenu(); },
@@ -756,6 +757,7 @@ const ui = new UI({
   onRoom: (id) => startRoom(id),
   optionsState: () => ({ sound: sound.on, volume: sound.volume, music: music.volume, announcer: announcer.on, introVoice: announcer.introOn, follow: input.follow, annVolume: announcer.volume, reduceMotion: reduceMotion(), test: tests(),
     hand: handLeft() ? 'left' : 'right', stick: stickSize(), dead: deadSize(), autoQ: autoQ(), qShare: quality.share,   // v86
+    haptics: input.haptics, canBuzz: (Input.hasTouch() && typeof navigator.vibrate === 'function') || !!Input.rumblePad(),   // v181: VIBRATION, shown where something can buzz
     touch: Input.hasTouch(),   // v171: SETTINGS shows the thumb sticks' rows on a touch screen, the keys and the pad on a desktop
     ...((list) => ({ records: list.length, frames: record.lastFrames(list) }))(record.read(store)), recordSaid }),
   onRecord: () => shareRecord(),
@@ -778,9 +780,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=180';
-import { Lens } from './render/lens.js?v=180';
-import { setSceneSun } from './render/sun.js?v=180';
+import { STYLES } from './render/style.js?v=181';
+import { Lens } from './render/lens.js?v=181';
+import { setSceneSun } from './render/sun.js?v=181';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -994,7 +996,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=180`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=181`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -1138,6 +1140,9 @@ document.addEventListener('visibilitychange', () => {
 // window, a browser's address bar. The keys were let go (input.js) but the run went on, steered by nobody, and
 // was usually dead by the time the player was back. Only a run in play: a menu, a death and the film are left alone
 addEventListener('blur', () => { if (state === 'play') pause(); });
+// v181: and when the pad it is played on goes (its battery, its cable, out of range): the run went on with the
+// hero standing still. Only the pad in the hands: one unplugged while the keys or the thumbs play changes nothing
+addEventListener('gamepaddisconnected', () => { if (state === 'play' && input.source === 'pad') pause(); });
 // v125: a run left by closing the page (hidden, so paused, then closed: a phone's commonest end) goes in the play
 // record as a quit, as QUIT's does — it went nowhere before. Once a run: a page kept and shown again does not file it twice
 addEventListener('pagehide', () => recordQuit());
@@ -1253,7 +1258,13 @@ function squeezeFrame() {
 // v156 (and was off unless turned on before it): so a player never saw them. `T.hudSays` is the switch for each
 function runSays(e) {
   const H = T.hudSays;
-  if (e.type === 'heat') { if (!H.heat) return; if (e.up && e.mult >= H.heatFrom) ui.heatPop(e.mult); else if (e.hit) ui.heatPop(1, true); }
+  if (e.type === 'heat') {
+    // v181: the first time the × climbs in this browser, the one line that says how (the string was written in v51
+    // and never shown anywhere): in the banner's band, once
+    if (H.heatHint && e.up && e.mult === 2 && store.str('toko2.hintHeat') !== '1') { store.set('toko2.hintHeat', '1'); ui.banner(t('heatHint').toUpperCase(), H.heatHintFor); }
+    if (!H.heat) return;
+    if (e.up && e.mult >= H.heatFrom) ui.heatPop(e.mult); else if (e.hit) ui.heatPop(1, true);
+  }
   else if (!H.banners) return;
   else if (e.type === 'heal') ui.banner(`${t(e.n === 1 ? 'lifeBack' : 'livesBack')} +${e.n}`, 1.2);   // HARDCADE's one (v62), ARCADE's all
   else if (e.type === 'bank') ui.banner(`${t('banked')} +${e.n.toLocaleString('en-US')}`, 0.9);
@@ -1607,7 +1618,9 @@ function frame(now, dtFixed) {
       meter.frame(wall, steps * T.sim.dt);   // the play record's frame times (js/meter.js)
       // v86: a window of slow frames steps the picture down; calm ones, in time, back up
       if (autoQ()) { const r = meter.recent(T.quality.window); if (r && quality.judge(r)) { applyQuality(); store.set('toko2.qstep', quality.step); } }
-      if (world.over) { setState('dying', world.won ? 'won' : 'over'); dyingT = T.flow.deathBeat; }
+      // v181: a run WON holds for the last boss's whole death (TUNING.bossDeath.dur, 2 s) and a breath after it; the
+      // 1.4 s of a death put the results over its last burst
+      if (world.over) { setState('dying', world.won ? 'won' : 'over'); dyingT = world.won ? Math.max(T.flow.deathBeat, T.flow.wonBeat) : T.flow.deathBeat; }
     }
   } else if (state === 'paused') {
     if (inp.pause) resume();

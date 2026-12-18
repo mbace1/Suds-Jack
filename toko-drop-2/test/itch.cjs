@@ -86,8 +86,8 @@ server.listen(0, '127.0.0.1', async () => {
   const url = `http://127.0.0.1:${server.address().port}/?webgl&nointro`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : process.argv.includes('--boot') ? 'boot' : process.argv.includes('--cal') ? 'cal' : process.argv.includes('--says') ? 'says' : '';   // one part alone
-  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' || ONLY === 'cal' || ONLY === 'says' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
+  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : process.argv.includes('--boot') ? 'boot' : process.argv.includes('--cal') ? 'cal' : process.argv.includes('--says') ? 'says' : process.argv.includes('--pad') ? 'pad' : '';   // one part alone
+  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' || ONLY === 'cal' || ONLY === 'says' || ONLY === 'pad' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: !desk, deviceScaleFactor: 1 });
     await ctx.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
     // v177: every mouse event the page is handed, to tell one nobody sent (see the hint check below)
@@ -117,7 +117,7 @@ server.listen(0, '127.0.0.1', async () => {
       }
       const who = `${desk ? 'a desktop' : 'a phone'} ${lang}`;
       check(h.src === (desk ? 'keys' : 'touch'), `${who}: the title's hint is for the ${desk ? 'keys' : 'thumbs'} before any input (it is for "${h.src}"${h.mice.length ? `; the page was handed ${h.mice.join(' and ')}, which the test did not send` : ''})`);
-      check(desk ? h.rows === 5 && h.keys === 2 : h.rows === 7 && h.keys === 0, `${who}: SETTINGS has ${desk ? 'five rows and how the keys and a pad play' : 'seven rows, the thumb sticks\' two among them'} (${h.rows} rows, ${h.keys} paragraphs)`);
+      check(desk ? h.rows === 5 && h.keys === 2 : h.rows === 8 && h.keys === 0, `${who}: SETTINGS has ${desk ? 'five rows and how the keys and a pad play' : 'eight rows, the thumb sticks\' two and VIBRATION among them'} (${h.rows} rows, ${h.keys} paragraphs)`);   // v181: seven, and VIBRATION on a phone that can buzz
     }
     for (const [size, [width, height]] of Object.entries(SIZES)) {
       if (DESK.includes(size) !== desk) continue;
@@ -384,7 +384,11 @@ server.listen(0, '127.0.0.1', async () => {
       t.event(${JSON.stringify(e)});
       return { state: t.state, voice: t.ui.h.optionsState().announcer, pop: m.classList.contains('pop'), cold: m.classList.contains('cold'), mult: m.textContent, banner: b.hidden ? null : b.textContent, vig: v.classList.contains('on'),
         anim: { mult: getComputedStyle(m).animationName, banner: getComputedStyle(b).animationName, vig: getComputedStyle(v).animationName } };`);
-    let r = await says({ type: 'heat', mult: 3, up: true });
+    // v181: the first ×2 in a browser says how heat works, once
+    let r = await says({ type: 'heat', mult: 2, up: true }); const hint = r.banner;
+    r = await says({ type: 'heat', mult: 2, up: true });
+    check(hint === 'KILL CLOSE AND FAST TO HEAT THE ×; A HIT COOLS IT' && r.banner === null && !r.pop, `what a run says: the first ×2 in a browser says how heat works, and the next does not ("${hint}", then "${r.banner}")`);
+    r = await says({ type: 'heat', mult: 3, up: true });
     check(r.state === 'play' && r.voice === false, `what a run says: a run is in play and the announcer is off, as every player has it (${r.state}, announcer ${r.voice})`);
     check(r.pop && r.anim.mult === 'heat-pop', `what a run says: the × pops as the heat climbs to ×3 (pop ${r.pop}, animation ${r.anim.mult})`);
     r = await says({ type: 'heat', mult: 2, up: true });
@@ -419,6 +423,54 @@ server.listen(0, '127.0.0.1', async () => {
     check(calm && pop === 'none' && cold === 'none "×1"' && ban === 'none "BANKED +800"' && r.anim.vig === 'none', `what a run says: under REDUCE MOTION the × and the banner still say it and nothing pops or flashes (calm ${calm}; pop ${pop}; cold ${cold}; banner ${ban}; edge ${r.anim.vig})`);
     await run(`if (t.ui.h.optionsState().reduceMotion) t.ui.h.onMotion(); t.toMenu(); await nap(150);`);
     check(!errs.length, `what a run says: no page error (${errs.slice(0, 2).join(' | ')})`);
+    await ctx.close();
+  }
+  // v181: A PAD IN A RUN — it rumbles on a hit and on the last one, the run pauses when it goes, and SETTINGS has
+  // VIBRATION where something can buzz. The pad is a made-up one whose rumble writes down what it was asked for
+  if (!ONLY || ONLY === 'pad') {
+    const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+    await ctx.addInitScript(() => { try { localStorage.setItem('toko2.lang', 'en'); } catch {}
+      window.__rumbles = [];
+      window.__pad = { connected: true, id: 'a pad', index: 0, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), timestamp: 0,
+        vibrationActuator: { playEffect: (type, p) => { window.__rumbles.push(`${type} ${p.duration} ${p.strongMagnitude} ${p.weakMagnitude}`); return Promise.resolve('complete'); } } };
+      navigator.getGamepads = () => (window.__padOn ? [window.__pad] : []); });
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.goto(url, { waitUntil: 'load' }); await page.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(800);
+    const run = (code) => page.evaluate(`(async () => { ${PRE} ${code} })()`);
+    const play = `if (t.state === 'paused') t.ui.h.onResume(); if (t.state !== 'play') { t.start('arcade'); await until(() => t.state === 'play'); await nap(300); } t.world.hero.lives = 3;`;
+    const felt = (e) => run(`${play} __rumbles.length = 0; t.event(${JSON.stringify(e)}); await nap(60); return { source: t.machines.input.source, rumbles: [...__rumbles] };`);
+    const rows = () => run(`t.toMenu(); await nap(150); t.ui.openOptions(() => {}, { records: true }); await nap(250); return [...document.querySelectorAll('#menu .setting, #menu button')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()).filter((x) => /VIBRATION/.test(x));`);
+    // no pad: a hit rumbles nothing, and a desktop's SETTINGS has no VIBRATION
+    let r = await felt({ type: 'hurt', lives: 2, by: 'test' });
+    check(r.rumbles.length === 0, `a pad in a run: with no pad a hit rumbles nothing (${r.rumbles.join(' | ')})`);
+    let rws = await rows();
+    check(rws.length === 0, `a pad in a run: a desktop with no pad has no VIBRATION in SETTINGS (${rws.join(' | ')})`);
+    // the pad picked up: the left stick pushed, so the pad is what is played on
+    await run(`${play} window.__padOn = true; __pad.axes[0] = 1; await nap(300); __pad.axes[0] = 0; await nap(100);`);
+    r = await felt({ type: 'hurt', lives: 2, by: 'test' });
+    check(r.source === 'pad' && r.rumbles.join(' | ') === 'dual-rumble 120 0.55 0.35', `a pad in a run: a hit rumbles the pad in the hands (played on ${r.source}; ${r.rumbles.join(' | ')})`);
+    r = await felt({ type: 'over' });
+    check(r.rumbles.join(' | ') === 'dual-rumble 420 1 0.7', `a pad in a run: the last hit rumbles longer and harder (${r.rumbles.join(' | ')})`);
+    r = await felt({ type: 'kill', r: 0.5, x: 0, z: 0, kind: 'drop' });
+    check(r.rumbles.length === 0, `a pad in a run: a kill does not rumble (${r.rumbles.join(' | ')})`);
+    // the pad goes: the run pauses; with the keys in the hands it does not
+    const gone = await run(`${play} window.__padOn = false; dispatchEvent(new Event('gamepaddisconnected')); await nap(150); return t.state;`);
+    check(gone === 'paused', `a pad in a run: the run pauses when the pad it is played on goes (${gone})`);
+    await run(`${play}`); await page.keyboard.down('KeyD'); await page.waitForTimeout(250); await page.keyboard.up('KeyD');
+    const keys = await run(`const src = t.machines.input.source; dispatchEvent(new Event('gamepaddisconnected')); await nap(150); return src + ' ' + t.state;`);
+    check(/^(?!pad).+ play$/.test(keys), `a pad in a run: a pad unplugged while the keys play pauses nothing (played on, state: ${keys})`);
+    // SETTINGS' VIBRATION with a pad that can rumble: on, off (kept, and a hit then rumbles nothing), on again (one to feel)
+    await run(`${play} window.__padOn = true; __pad.axes[0] = 1; await nap(300); __pad.axes[0] = 0; await nap(100);`);
+    rws = await rows(); const on = rws.join(' | ');
+    await run(`__rumbles.length = 0; t.ui.h.onHaptics(); await nap(150);`);
+    const off = await run(`return { row: [...document.querySelectorAll('#menu .setting, #menu button')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()).filter((x) => /VIBRATION/.test(x)).join(' | '), kept: localStorage.getItem('toko2.haptics'), rumbles: __rumbles.length };`);
+    r = await felt({ type: 'hurt', lives: 2, by: 'test' });
+    check(/VIBRATION.*ON/.test(on) && /VIBRATION.*OFF/.test(off.row) && off.kept === '0' && off.rumbles === 0 && r.rumbles.length === 0, `a pad in a run: VIBRATION is in SETTINGS with a pad, and off is kept and rumbles nothing ("${on}" then "${off.row}", kept "${off.kept}", a hit: ${r.rumbles.length} rumbles)`);
+    const back = await run(`__rumbles.length = 0; t.ui.h.onHaptics(); await nap(150); return { kept: localStorage.getItem('toko2.haptics'), rumbles: [...__rumbles] };`);
+    check(back.kept === '1' && back.rumbles.length === 1, `a pad in a run: turned on again it gives one rumble to feel (kept "${back.kept}", ${back.rumbles.join(' | ')})`);
+    await run(`t.toMenu(); await nap(150);`);
+    check(!errs.length, `a pad in a run: no page error (${errs.slice(0, 2).join(' | ')})`);
     await ctx.close();
   }
   // v169: in the frame

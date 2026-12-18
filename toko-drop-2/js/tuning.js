@@ -7,10 +7,10 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=180';
-import WAVES from './tuning/waves.js?v=180';
-import PICKUPS from './tuning/pickups.js?v=180';
-import MUSIC from './tuning/music.js?v=180';
+import { SPECIES } from './tuning/species/index.js?v=181';
+import WAVES from './tuning/waves.js?v=181';
+import PICKUPS from './tuning/pickups.js?v=181';
+import MUSIC from './tuning/music.js?v=181';
 
 export const TUNING = {
   render: {
@@ -1072,6 +1072,9 @@ export const TUNING = {
     // REDUCE MOTION as well as the device's, which alone it honoured)
     vignette: { life: 0.32, alpha: 0.55, inner: 0.35, outer: 1.05 },
     haptics: { hit: 35, death: [50, 40, 90] },        // navigator.vibrate ms (haptics.js:25, 30)
+    // v181: a pad's rumble for the same two moments, [ms, strong motor 0–1, weak motor 0–1] (input.js rumble); `on`
+    // is the switch for comparing. The player's own switch is SETTINGS' VIBRATION, which is the phone's buzz's too
+    rumble: { on: true, hit: [120, 0.55, 0.35], death: [420, 1, 0.7] },
     deathShake: 0.9,        // the fatal hit's extra shake, on top of the hit's (main.js:9033)
   },
 
@@ -1900,7 +1903,8 @@ export const TUNING = {
   // `heatFrom` or over, and flashes cold when a hit throws it away. `banners`: LIFE BACK, BANKED, POT LOST. Written
   // in v52 and v62 inside the announcer's calls, so they showed only with the announcer on; it is off for everyone
   // `lastLife`: on the last life of a run that began with more, the one dot left is red and beats (ui.js)
-  hudSays: { heat: true, heatFrom: 3, banners: true, lastLife: true },
+  // v181: `heatHint` — the first time the × climbs to ×2 in a browser, the banner says how heat works, for `heatHintFor` s
+  hudSays: { heat: true, heatFrom: 3, banners: true, lastLife: true, heatHint: true, heatHintFor: 3.6 },
   // v58: one sound at most this many times in `window` s (a pile-up's
   // rest is not heard), and the limiter on the master only a pile-up reaches
   // v122: the master 0.5 → 0.8 (+4 dB). A bot's runs rendered with every effect (scripts/music-render.mjs replay)
@@ -1911,7 +1915,9 @@ export const TUNING = {
     limit: { threshold: -3, ratio: 20, attack: 0.002, release: 0.12 } },
   // the music (tuning/music.js, v58): a song a world, layered by the heat
   music: MUSIC,
-  flow: { deathBeat: 1.4 },                 // seconds the last hit holds the screen before the results
+  // seconds the last hit holds the screen before the results; v181: `wonBeat`, the same for a run won — long enough
+  // for the last boss's death (bossDeath.dur) to play out whole, where 1.4 s put the results over its last burst
+  flow: { deathBeat: 1.4, wonBeat: 2.8 },
 
   // HARDCADE's corpse fire, as 1.x had it (tuning.js:486-526, main.js:4390-4420):
   // only the biters (the species with a `revenge` dialect) and bosses bite,
