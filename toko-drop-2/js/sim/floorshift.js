@@ -13,8 +13,8 @@
 //
 //   w.shift  { spec, t, phase: 'warn' | 'on', box: the floor it is sized off }
 //   events   shiftWarn { kind } · shift { kind } · shiftEnd { kind }
-import { TUNING } from '../tuning.js?v=173';
-import { Arena, rectShape, circleShape, unionShape, intersectShape, partAt } from './shape.js?v=173';
+import { TUNING } from '../tuning.js?v=174';
+import { Arena, rectShape, circleShape, unionShape, intersectShape, partAt } from './shape.js?v=174';
 
 const T = TUNING;
 
