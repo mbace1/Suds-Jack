@@ -7,10 +7,10 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=172';
-import WAVES from './tuning/waves.js?v=172';
-import PICKUPS from './tuning/pickups.js?v=172';
-import MUSIC from './tuning/music.js?v=172';
+import { SPECIES } from './tuning/species/index.js?v=173';
+import WAVES from './tuning/waves.js?v=173';
+import PICKUPS from './tuning/pickups.js?v=173';
+import MUSIC from './tuning/music.js?v=173';
 
 export const TUNING = {
   render: {
@@ -1899,7 +1899,8 @@ export const TUNING = {
   // v122: the master 0.5 → 0.8 (+4 dB). A bot's runs rendered with every effect (scripts/music-render.mjs replay)
   // measured −27 to −29 LUFS, quiet for a phone's speaker, with 6–10 dB of headroom: now −23 to −25, the limiter
   // holding the loudest moment at −2.3 dBFS true peak (docs/SOUND.md)
-  audio: { master: 0.8, gate: { window: 0.04, land: 3, spawn: 3, kill: 4, hit: 4, lobLand: 3, mothShot: 3, revengeSeed: 2, revengeFizzle: 2, escortScatter: 1, strandCut: 2, ballBounce: 2, slamWarn: 2, slam: 2 },
+  audio: { master: 0.8, ui: 1,   // v173 `ui`: the menus' own sounds, a scale on their level (0 turns them off)
+    gate: { window: 0.04, land: 3, spawn: 3, kill: 4, hit: 4, lobLand: 3, mothShot: 3, revengeSeed: 2, revengeFizzle: 2, escortScatter: 1, strandCut: 2, ballBounce: 2, slamWarn: 2, slam: 2 },
     limit: { threshold: -3, ratio: 20, attack: 0.002, release: 0.12 } },
   // the music (tuning/music.js, v58): a song a world, layered by the heat
   music: MUSIC,

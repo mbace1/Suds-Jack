@@ -1,7 +1,7 @@
 // audio.js — synthesised, never sampled. Every voice goes through one master
 // gain, so mute really mutes and a sound added later inherits it. Browsers
 // keep audio asleep until a gesture; unlock() is called from the first one.
-import { TUNING } from './tuning.js?v=172';
+import { TUNING } from './tuning.js?v=173';
 
 const A = TUNING.audio;
 
@@ -69,6 +69,12 @@ export class Sound {
   event(e) {
     if (!this._gate(e.type)) return;
     switch (e.type) {
+      // v173: the menus answer. A tick as the ring moves, two notes up for a button pressed, two down for back —
+      // short, the tick under a shot's level and the notes under a hit's (measured: 0.027, 0.057 and 0.048 at the
+      // output against a shot's 0.032 and a hit's 0.071); on SOUND's volume like every other voice. A.ui scales them
+      case 'uiMove': if (A.ui > 0) this._tone('triangle', 1320, 1320, 0.03, 0.03 * A.ui); break;
+      case 'uiPick': if (A.ui > 0) { this._tone('triangle', 660, 660, 0.06, 0.06 * A.ui); this._tone('triangle', 990, 990, 0.09, 0.06 * A.ui, 0.05); } break;
+      case 'uiBack': if (A.ui > 0) { this._tone('triangle', 660, 660, 0.06, 0.05 * A.ui); this._tone('triangle', 440, 440, 0.09, 0.05 * A.ui, 0.05); } break;
       case 'shot': if ((this._shot++ & 1) === 0) this._tone('square', 1500, 900, 0.035, 0.035); break;
       // 1.x's gels fire silently; a quiet tick is 2.0's, and a WEEVA's spiral
       // (6-15 a second) would turn it into a drone, so those stay silent
