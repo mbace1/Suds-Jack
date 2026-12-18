@@ -7,7 +7,7 @@
 // is the five rooms' scores added, graded against lines the bots drew by playing the whole chain (scripts/weekly-rooms.mjs,
 // levels/weekly.json). RETRY starts again from the first room; there is no saving between rooms.
 // The week is Monday 00:00 UTC to the next Monday, the same week for everyone. Nothing here reads a clock.
-import { dailyLevel } from './daily.js?v=178';
+import { dailyLevel } from './daily.js?v=179';
 
 export const WEEK_ROOMS = 5;
 // the Monday (UTC) of the week a day (YYYY-MM-DD) falls in: the week's key
