@@ -20,6 +20,7 @@
 //
 // v172, THE KEYS: in the menus at itch's size, an arrow goes to the button that lies that way where the buttons
 // stand in two columns, Tab's focus and the gold ring are one ring, and a direction held on a pad repeats.
+// v173: and the menus answer with a sound: a tick for the ring moved by a key, a note for a press and for back.
 //
 //   NODE_PATH=$(npm root -g) node test/itch.cjs            # every size, three languages
 //   NODE_PATH=$(npm root -g) node test/itch.cjs --shots /tmp/out   # and a picture of each
@@ -154,6 +155,21 @@ server.listen(0, '127.0.0.1', async () => {
     tab = await page.evaluate(() => ({ gold: __toko.ui.focusIndex, dom: __toko.ui.buttons.indexOf(document.activeElement) }));
     check(tab.gold === tab.dom, `the keys: an arrow after Tab takes the browser's focus with the ring (focus on ${tab.dom}, the ring on ${tab.gold})`);
     await page.evaluate(() => document.activeElement?.blur?.());
+    // v173: the menus answer — a tick when the keys move the ring, a note for a button pressed and one for back
+    await show('title');
+    const heard = () => page.evaluate(() => ['move', 'pick', 'back'].map((k) => __toko.counts['ui.' + k] || 0));
+    const sounds = async (what, act, want) => { const a = await heard(); await act(); await page.waitForTimeout(150); const b = await heard(), got = b.map((n, i) => n - a[i]).join(' ');
+      check(got === want, `the menus' sounds: ${what} (ticks, presses, backs: ${got}; wanted ${want})`); };
+    await page.evaluate(() => __toko.ui._focusOn('ARCADE'));
+    await sounds('RIGHT to CAMPAIGN is one tick', () => page.keyboard.press('ArrowRight'), '1 0 0');
+    await sounds('RIGHT again, with nothing that way, is silent', () => page.keyboard.press('ArrowRight'), '0 0 0');
+    await sounds('Escape on the title, with nowhere back, is silent', () => page.keyboard.press('Escape'), '0 0 0');
+    await sounds('the mouse over a button is silent', async () => { await page.mouse.move(280, 350); await page.mouse.move(700, 350); }, '0 0 0');
+    await page.evaluate(() => __toko.ui._focusOn('SETTINGS'));
+    await sounds('Enter on SETTINGS is one press', () => page.keyboard.press('Enter'), '0 1 0');
+    await sounds('Escape out of SETTINGS is one back', () => page.keyboard.press('Escape'), '0 0 1');
+    await page.evaluate(() => __toko.ui._focusOn('SETTINGS')); await page.keyboard.press('Enter'); await page.waitForTimeout(150);
+    await sounds('a click on BACK is one back', () => page.evaluate(() => __toko.ui.buttons.find((b) => b.querySelector('.label')?.textContent === 'BACK').click()), '0 0 1');
     // a phone held upright has one column: every direction is back or on a button, as before
     await page.setViewportSize({ width: 390, height: 844 }); await show('title');
     await leads('the title in one column', 'ARCADE', ['ArrowRight'], 'HARD');
