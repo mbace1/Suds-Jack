@@ -1887,3 +1887,12 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Global:** nothing new dated 17-18 Dec.
 - **All You Can Hear:** Clean Air Act action still only a notice of intent, no filing found (period ends about 20 Dec); noise class action unchanged; card fix to $1,072,000 pending. **Not Yet Listed v3:** no Herttoniemi permit decision found; "about a tenth" tag still unsourced. **Who Has the Key?:** nothing new.
 - **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (16 days).
+
+## 18 Dec 2026, 17:16 check (search summaries only; no page opened)
+- **ALL WAITING FILMS ARE ON HOLD (owner, 18 Dec): "The renders don't look well framed for text and the art quality is minimal."** This covers Field Trip, All You Can Hear, Not Yet Listed v4 and the Who Has the Key? draft. None is to be posted; the next pass must compose each shot for the words first and raise the art. POSTED.md says the same.
+- **Field Trip (Lavansaari):** nothing in search contradicts its captions. Summaries still give: two new buildings, two helipads, trees cut and land cleared, work on the piers, about 30 km from Finland's territorial waters, about 70 km from Kotka. Still no official Finnish, Estonian or Russian response; no Häkkänen or Defence Forces comment on the island; no Yle/IS/Iltalehti follow-up. New pickup seen as a headline only, UNREAD: TV4 (Sweden), "Rysk upprustning på Lövskär". Meelis Oidsalu's reading (keeping sea routes open in a crisis) is an expert opinion only; "purpose unknown" stands.
+- **Global:** nothing new dated 18 Dec.
+- **All You Can Hear:** the Clean Air Act action is still a notice of intent, no filing found (period ends about 20 Dec); the homeowners' suit of 3 Dec is unchanged. The film's penalty card now reads $1,072,000 (fixed 18 Dec).
+- **Not Yet Listed v4:** no Herttoniemi/Mekaanikonkatu permit decision found; the City page still says the application is being processed (undated in search). The unsourced "about a tenth" tag was removed on 18 Dec.
+- **Who Has the Key?:** nothing new on the survey. Summaries repeat that naming a responsible person is recommended, not required: the film must not imply a breach.
+- **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (16 days).

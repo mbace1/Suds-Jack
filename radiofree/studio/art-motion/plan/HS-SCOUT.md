@@ -2027,3 +2027,10 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - Helsinki data centres (Not Yet Listed): no Herttoniemi/Mekaanikonkatu permit decision found; the City's page still says the application is being processed (page undated in search). Source: hel.fi/fi/uutiset/helsingissa-vireilla-useita-datakeskushankkeita
 - HS search terms (secrecy / trade secret / municipality): no result dated December 2026. No new Finnish candidate. Reader reaction: not visible in search.
 - Sources: balticsentinel.eu/8600080/satellite-images-russia-builds-new-military-infrastructure-on-lavansaari-island-in-the-gulf-of-finland ; theins.press/en/news/300651 ; verkkouutiset.fi/a/venaja-rakentaa-uutta-tukikohtaa-itamerella
+
+## 18 Dec 2026, 17:16 check (search summaries only; no page opened)
+- **Lavansaari:** no statement from the Defence Forces, the Border Guard, defence minister Häkkänen or any Estonian minister about Lavansaari in search; no new Russian statement; no Yle/IS/Iltalehti follow-up. No new satellite reporting. Nothing contradicts the film Field Trip. New pickup, headline only, UNREAD: TV4 (Sweden). Films are on hold by the owner for picture quality, not for facts.
+- Helsinki data centres (Not Yet Listed): no Herttoniemi/Mekaanikonkatu permit decision found; the City's page still says the application is being processed (page undated in search). Source: hel.fi/fi/uutiset/helsingissa-vireilla-useita-datakeskushankkeita
+- Shelters (Who Has the Key?): no new survey or follow-up dated December 2026 in search.
+- HS search terms (secrecy / trade secret / municipality): no result dated December 2026. No new Finnish candidate. Reader reaction: not visible in search.
+- Sources: meduza.io/en/news/2026/12/14/russia-reportedly-begins-restoring-military-infrastructure-on-a-gulf-of-finland-island-30-kilometers-from-finland-s-territorial-waters ; verkkouutiset.fi/a/venaja-rakentaa-uutta-tukikohtaa-itamerella ; tv4.se/artikel/2wbg1VNsuL0QYErkMvIRB3/rysk-upprustning-pa-loevskaer-bara-mil-fran-finland-viktig-region
