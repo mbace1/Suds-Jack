@@ -254,6 +254,12 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
   - **Kept only where the bots pass it:** every room passes the daily room's two checks, and the average bot gets through the whole chain on three hits at least half the time, both ways round. The lines come from the chain's total.
   - **No bonus for hits left.** Each room's own score already pays for playing clean (heat), and a second reward for the same thing would double-count it.
 
+### Decision 18 Dec 2026 — polish rounds toward itch.io; every version to the site and Sharez, the itch file every 10 or 20
+- **Mikael:** "I'm looking at new polish rounds for itch.io and at least 10 versions on Sharez", then, to the agent's stated reading (polish versions of 2.0 toward the itch.io release, each also put on Sharez): "Yes, always keep suds and Sharez updated. Only ship itch.io every 10 or 20 versions".
+- **Locks:** A run of polish versions (v168 on), at least ten. **Every version** ships to `mbace1/Suds-Jack` (the live site on `gh-pages`, then `main`) **and** to `mbace1/Sharez`, whose `toko-drop-2/` is a copy refreshed from the live tree by a PR there. **The itch.io file is not built every version any more:** `itch/tokodropv<N>.html` is rebuilt every 10 or 20 versions. This replaces 19 Nov's "keep the folder up to date" for the file; the kit's other parts follow the file.
+- **What a polish round is (the agent's reading, not a lock):** an audit first (pictures at itch's frame, a phone both ways, three languages; the game framed in a longer page), then fixes for what the audit shows. No new mode, rule, score or unlock. A change to what a card says or how it is laid out is recorded in `VERSIONS.md`; anything that would change the game goes to Mikael as a question first.
+- **Where the itch file stands:** `itch/tokodropv169.html` (built before this rule arrived). The next is due with the tenth polish version, with the kit's screenshots and GIF re-shot.
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).

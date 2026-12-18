@@ -55,7 +55,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=169';
+import { TUNING } from '../js/tuning.js?v=170';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -1101,7 +1101,7 @@ async function drive(cdp, base) {
         r.n2 = t.world?.room?.week?.n; r.lives2 = t.world?.hero?.lives;
         t.world.hero.lives = 0; t.world.hero.alive = false; end({ grade: 'F', outcome: 'dead', score: 500, why: 'died' }); await new Promise((r) => setTimeout(r, 200));
         r.dead = JSON.parse(localStorage.getItem(key) || 'null'); r.deadH2 = document.querySelector('#menu h2')?.textContent;
-        r.five = [...document.querySelectorAll('#menu dl.recs dd')].map((e) => e.textContent); r.share = !!item(/^SHARE$/); r.back = !!item(/^TODAY$/);
+        r.five = [...document.querySelectorAll('#menu dl.five dd')].map((e) => e.textContent); r.share = !!item(/^SHARE$/); r.back = !!item(/^TODAY$/);
         item(/^RETRY$/)?.click(); await wait(() => t.state === 'play');
         r.n3 = t.world?.room?.week?.n; r.lives3 = t.world?.hero?.lives;
         for (let i = 0; i < 5; i++) { end({ grade: 'B', outcome: 'clear', score: 2000 }); await new Promise((r) => setTimeout(r, 150)); if (i < 4) { item(/^NEXT$/)?.click(); await wait(() => t.state === 'play'); } }
