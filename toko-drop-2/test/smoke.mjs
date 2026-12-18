@@ -55,7 +55,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=171';
+import { TUNING } from '../js/tuning.js?v=172';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -499,8 +499,8 @@ async function drive(cdp, base) {
           for (let i = 0; i < toOpt; i++) await key('ArrowDown', 40);
           await key('Enter', 13);
           // v156: SETTINGS opens on VOLUME; DASH heads the ?dev block below the player's rows
-          const toDash = await evaluate(`[...document.querySelectorAll('#menu button')].findIndex((b) => /^DASH · /.test(b.querySelector('.label')?.textContent))`);
-          for (let i = 0; i < toDash; i++) await key('ArrowDown', 40);
+          // v172: DOWN goes down the column it is in, not through every button of every row: walk until DASH has the ring
+          for (let i = 0; i < 30 && !/^DASH · /.test(await focused()); i++) await key('ArrowDown', 40);
           const onDash = await focused();
           await key('Enter', 13); const flipped = await focused();
           await key('Enter', 13); const cut = await focused();
@@ -571,8 +571,7 @@ async function drive(cdp, base) {
         // default again) → PUSH → CUT → back to PASS
         for (let i = 0; i < toOpt; i++) await padPress(13);
         await padPress(0);
-        const toDash = await evaluate(`[...document.querySelectorAll('#menu button')].findIndex((b) => /^DASH · /.test(b.querySelector('.label')?.textContent))`);
-        for (let i = 0; i < toDash; i++) await padPress(13);
+        for (let i = 0; i < 30 && !/^DASH · /.test(await focused()); i++) await padPress(13);   // v172: as the keys above
         const onDash = await focused();
         await padPress(0); const flipped = await focused();
         await padPress(0); const cut = await focused();

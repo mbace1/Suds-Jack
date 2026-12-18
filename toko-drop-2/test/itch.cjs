@@ -18,9 +18,12 @@
 // keys the game plays with (the arrows, Space), Page Up/Down, Home, End and the mouse wheel must not scroll that
 // page, and a click on the page around the frame pauses the run. On the title the wheel is still the page's.
 //
+// v172, THE KEYS: in the menus at itch's size, an arrow goes to the button that lies that way where the buttons
+// stand in two columns, Tab's focus and the gold ring are one ring, and a direction held on a pad repeats.
+//
 //   NODE_PATH=$(npm root -g) node test/itch.cjs            # every size, three languages
 //   NODE_PATH=$(npm root -g) node test/itch.cjs --shots /tmp/out   # and a picture of each
-//   NODE_PATH=$(npm root -g) node test/itch.cjs --frame    # IN THE FRAME alone (--fit: the sizes alone)
+//   NODE_PATH=$(npm root -g) node test/itch.cjs --frame    # IN THE FRAME alone (--fit: the sizes alone, --keys: THE KEYS alone)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -65,8 +68,8 @@ server.listen(0, '127.0.0.1', async () => {
   const url = `http://127.0.0.1:${server.address().port}/?webgl&nointro`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : '';   // one part alone
-  for (const lang of ONLY === 'frame' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
+  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : '';   // one part alone
+  for (const lang of ONLY === 'frame' || ONLY === 'keys' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: !desk, deviceScaleFactor: 1 });
     await ctx.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
     const page = await ctx.newPage(), errs = [];
@@ -106,8 +109,70 @@ server.listen(0, '127.0.0.1', async () => {
     check(!errs.length, `${lang} ${desk ? 'desktop' : 'phone'}: no page error (${errs.slice(0, 3).join(' | ')})`);
     await ctx.close();
   }
+  // v172: THE KEYS AND A PAD in the menus. Where the buttons stand in two columns a direction goes to the button
+  // that lies that way; Tab's focus and the gold ring are one ring; a direction held on a pad repeats
+  if (!ONLY || ONLY === 'keys') {
+    const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+    await ctx.addInitScript(() => { try { localStorage.setItem('toko2.lang', 'en'); } catch {}
+      window.__pad = { connected: true, id: 'a pad', index: 0, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), timestamp: 0 };
+      navigator.getGamepads = () => (window.__padOn ? [window.__pad] : []); });
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.goto(url, { waitUntil: 'load' });
+    await page.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {});
+    await page.waitForTimeout(800);
+    const show = (name) => page.evaluate(`(async () => { ${PRE} ${SCREENS[name]} })()`);
+    const at = () => page.evaluate(() => __toko.ui.buttons[__toko.ui.focusIndex]?.querySelector('.label')?.textContent ?? '');
+    const go = async (from, ...keys) => { await page.evaluate((l) => __toko.ui._focusOn(l), from); for (const k of keys) { await page.keyboard.press(k); await page.waitForTimeout(40); } return at(); };
+    const leads = async (where, from, keys, to) => { const got = await go(from, ...keys); check(got === to, `the keys, ${where}: ${keys.map((k) => k.replace('Arrow', '').toUpperCase()).join(', ')} from ${from} is ${to} (it is "${got}")`); };
+    await show('title');
+    await leads('the title in two columns', 'ARCADE', ['ArrowRight'], 'CAMPAIGN');
+    await leads('the title in two columns', 'CAMPAIGN', ['ArrowLeft'], 'ARCADE');
+    await leads('the title in two columns', 'HARD', ['ArrowRight'], 'TODAY');
+    await leads('the title in two columns', 'ARCADE', ['ArrowLeft'], 'ARCADE');
+    await leads('the title in two columns', 'SETTINGS', ['ArrowRight'], 'SETTINGS');
+    await leads('the title in two columns', 'ARCADE', ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown'], 'SETTINGS');   // DOWN alone still walks it all
+    await leads('the title in two columns', 'SETTINGS', ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp'], 'ARCADE');
+    await leads('the title in two columns', 'SETTINGS', ['ArrowDown'], 'CAMPAIGN');   // off the foot of the last column: round to its head
+    await show('settings');
+    await leads('SETTINGS in two columns', 'VOLUME', ['ArrowRight'], 'REDUCE MOTION');
+    await leads('SETTINGS in two columns', 'INTRO VOICE', ['ArrowDown'], 'RECORDS');
+    await leads('SETTINGS in two columns', 'RECORDS', ['ArrowRight'], 'BACK');
+    await leads('SETTINGS in two columns', 'BACK', ['ArrowUp'], 'LANGUAGE');
+    await show('pause');
+    await leads('a pause, two by two', 'RESUME', ['ArrowDown'], 'SETTINGS');
+    await leads('a pause, two by two', 'RESUME', ['ArrowRight'], 'RESTART');
+    await leads('a pause, two by two', 'QUIT', ['ArrowUp'], 'RESTART');
+    await leads('a pause, two by two', 'QUIT', ['ArrowLeft'], 'SETTINGS');
+    // Tab: one ring. The browser's focus is on the button the gold ring is on, and draws no ring of its own
+    await show('title');
+    await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.waitForTimeout(60);
+    let tab = await page.evaluate(() => ({ gold: __toko.ui.focusIndex, dom: __toko.ui.buttons.indexOf(document.activeElement), rings: [...document.querySelectorAll('#menu button')].filter((b) => getComputedStyle(b).outlineStyle !== 'none').length }));
+    check(tab.dom >= 0 && tab.gold === tab.dom, `the keys: Tab's focus and the gold ring are on one button (focus on ${tab.dom}, the ring on ${tab.gold})`);
+    check(tab.rings === 1, `the keys: one ring in the menu after Tab (${tab.rings})`);
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(60);
+    tab = await page.evaluate(() => ({ gold: __toko.ui.focusIndex, dom: __toko.ui.buttons.indexOf(document.activeElement) }));
+    check(tab.gold === tab.dom, `the keys: an arrow after Tab takes the browser's focus with the ring (focus on ${tab.dom}, the ring on ${tab.gold})`);
+    await page.evaluate(() => document.activeElement?.blur?.());
+    // a phone held upright has one column: every direction is back or on a button, as before
+    await page.setViewportSize({ width: 390, height: 844 }); await show('title');
+    await leads('the title in one column', 'ARCADE', ['ArrowRight'], 'HARD');
+    await leads('the title in one column', 'ARCADE', ['ArrowUp'], 'SETTINGS');
+    await leads('the title in one column', 'SETTINGS', ['ArrowDown'], 'ARCADE');
+    await page.setViewportSize({ width: 960, height: 540 });
+    // a pad: DOWN tapped is one step, DOWN held is a step and then more
+    await show('campaign');
+    await page.evaluate(() => { const u = __toko.ui, d = u._dir.bind(u); window.__steps = 0; u._dir = (...a) => { window.__steps++; return d(...a); }; window.__padOn = true; });
+    await page.waitForTimeout(300);
+    const press = async (ms) => { await page.evaluate(() => { window.__steps = 0; __pad.buttons[13] = { pressed: true, value: 1 }; }); await page.waitForTimeout(ms); await page.evaluate(() => { __pad.buttons[13] = { pressed: false, value: 0 }; }); await page.waitForTimeout(250); return page.evaluate(() => window.__steps); };
+    const tap = await press(150), held = await press(1200);
+    check(tap === 1, `a pad: DOWN tapped is one step in a menu (${tap})`);
+    check(held >= 3 && held <= 9, `a pad: DOWN held for 1.2 s is a step, a wait, then more (${held} steps)`);
+    check(!errs.length, `the keys: no page error (${errs.slice(0, 2).join(' | ')})`);
+    await ctx.close();
+  }
   // v169: in the frame
-  if (ONLY !== 'fit') {
+  if (!ONLY || ONLY === 'frame') {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
     await page.goto(url.replace(/\/\?.*$/, '/host'), { waitUntil: 'load' });
