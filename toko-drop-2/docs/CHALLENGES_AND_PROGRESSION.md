@@ -121,6 +121,8 @@ The emoji are the week's grades so far: S/A green, B/C yellow, F or unplayed bla
 - **Purely a record.** No streak counter, no penalty, nothing that resets (rule 4). The joy is a page that fills.
 - **Storage:** extends `toko2.daily.*`. `T.daily.keep` goes from 30 days to "the stamps forever, the bests for 30 days".
 
+**Built in v179** (`js/sim/stamps.js`, `ui.calendar`): a CALENDAR button at the top of RECORDS opens a month's page, weeks Monday first (UTC), with a column for the week's gauntlet grade. A day with only the run played shows a dash. The dot is a later try that day beating the day's best run. The stamps are one save, `toko2.stamps`, kept forever and outside `toko2.daily.*` (an older cached build prunes that whole name); the day's own saves are still kept 30 days. Days from before v179 come in from the saves still kept, without dots. The calls are listed in `DESIGN.md` (Decision 18 Dec 2026).
+
 ### 5.4 THE GEL FILE (a bestiary that fills as you play)
 - **One card per species and boss**, opened by putting the first one down.
   - Its one line from `gels-said.js` (already in three languages).

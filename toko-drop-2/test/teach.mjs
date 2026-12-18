@@ -5,11 +5,11 @@
 // of it when it came), and not by being hit; and never past `cap` showings.
 //
 //   node test/teach.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=178';
-import { TUNING as T } from '../js/tuning.js?v=178';
-import { reach } from '../js/sim/slam.js?v=178';
-import { inLane } from '../js/sim/posts.js?v=178';
-import { create, update, learned } from '../js/sim/teach.js?v=178';
+import { createWorld, step, api } from '../js/sim/world.js?v=179';
+import { TUNING as T } from '../js/tuning.js?v=179';
+import { reach } from '../js/sim/slam.js?v=179';
+import { inLane } from '../js/sim/posts.js?v=179';
+import { create, update, learned } from '../js/sim/teach.js?v=179';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

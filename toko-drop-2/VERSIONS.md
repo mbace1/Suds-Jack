@@ -19,6 +19,29 @@
     Never `--no-verify`.
 -->
 
+## v179 — 2026-12-18
+**RECORDS has a CALENDAR: a month to a page, a grade on every day played**
+- The second of the two pieces the owner asked for on 18 Dec ("Go", to the week strip and then the calendar; DESIGN decision log). The plan is `docs/CHALLENGES_AND_PROGRESSION.md` §5.3.
+- **A CALENDAR button at the top of RECORDS opens this month's page.** Seven days a row, Monday first (UTC, as the day and the week are counted), and an eighth column, `WK`, for the grade of that week's five rooms.
+  - A day played shows **the grade kept for that day's room**, in the grade's colour. A day when only the run was played shows a dash.
+  - **A gold dot** in the corner: that day, a later try at the run beat the day's best.
+  - Today has a gold edge; days still ahead are dim.
+  - `◄ JULY` and `SEPTEMBER ►` turn the page, and the ring stays on the way it was turning. The page turns only between the first month with anything in it and this one.
+  - One line under the page says what the marks mean. BACK and Escape go back to RECORDS, with the ring on CALENDAR.
+- **It only records.** No streak, no count of days, nothing lost by a day missed, nothing that resets (the plan's rule 4).
+- **What is kept.** One new save, `toko2.stamps`: a day and one to three letters for it (the grade, that the run was played, that it was bettered). It is never pruned. The day's own saves are kept 30 days, as before.
+  - Days played before this version come in from the saves still kept: the room's grade, and no dot, because whether a run was bettered was not kept. Days older than 30 days are gone and stay blank.
+  - The save is outside `toko2.daily.*` on purpose. An older build still cached in a browser deletes everything under that name after 30 days.
+- **Calls the agent made, for the owner to turn back if wrong** (the list is in `DESIGN.md`): a button, not a tab; the dash; what the dot means; where the stamps are kept; the words of the legend. The Finnish and Japanese lines are the agent's and not reviewed. Month names and weekday letters come from the browser, in the game's language.
+- On a short screen (a phone sideways, itch's frame) the page is on the left and the month's name, the two turns, the legend and BACK on the right, so six weeks fit without scrolling.
+- `js/sim/stamps.js` (new, no browser needed): what a stamp is, a month's page, the months that can be turned to. `test/stamps.mjs` (new): 28 checks. `test/itch.cjs`: the calendar, empty and full, is in the walk of every screen at every size in three languages, and a new part `--cal` (24 checks): the marks, the week grades, the turns, the ring, the way back, what a room and a run write, and saves 45 days old folded in and let go.
+- No rule, score, mode or unlock changes. Four new strings in three languages.
+- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
+- The hub note and `hub/versions.json` at 179.
+- Cache tokens `?v=178` → `?v=179`; HUD label → `2.0 · v179`
+
+---
+
 ## v178 — 2026-12-18
 **TODAY'S ROOM's share line shows the week so far: seven squares, one a day**
 - The first of the two pieces the owner asked for on 18 Dec ("Go", to the week strip and then the calendar; DESIGN decision log). The plan is `docs/CHALLENGES_AND_PROGRESSION.md` §3.4.

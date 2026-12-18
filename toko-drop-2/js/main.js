@@ -7,42 +7,43 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=178';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=178';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=178';
-import { kindOf } from './sim/species/bosskit.js?v=178';
-import { buildFloor } from './render/floor.js?v=178';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=178';
-import * as worldsSim from './sim/worlds.js?v=178';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=178';
-import * as reshapeSim from './sim/reshape.js?v=178';
-import { Scenery } from './render/scenery.js?v=178';
-import { DRIFT, CALM } from './render/kit.js?v=178';
-import { Transit } from './render/transit.js?v=178';
-import { Splats } from './render/splats.js?v=178';
-import { Actors } from './render/actors.js?v=178';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=178';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=178';
-import { Specimen } from './render/specimen.js?v=178';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=178';
-import { heroState } from './sim/hero.js?v=178';
-import { stage as stagePk } from './sim/pickups.js?v=178';
-import { Input } from './input.js?v=178';
-import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=178';
-import { Announcer } from './announcer.js?v=178';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=178';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=178';
-import { Sound } from './audio.js?v=178';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=178';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=178';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=178';
-import { Readout } from './readout.js?v=178';
-import { Meter, device, Quality } from './meter.js?v=178';
-import * as record from './record.js?v=178';
-import { dailySeed } from './sim/rng.js?v=178';
-import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=178';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=178';
-import { machine } from './fsm.js?v=178';
+import { TUNING } from './tuning.js?v=179';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=179';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=179';
+import { kindOf } from './sim/species/bosskit.js?v=179';
+import { buildFloor } from './render/floor.js?v=179';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=179';
+import * as worldsSim from './sim/worlds.js?v=179';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=179';
+import * as reshapeSim from './sim/reshape.js?v=179';
+import { Scenery } from './render/scenery.js?v=179';
+import { DRIFT, CALM } from './render/kit.js?v=179';
+import { Transit } from './render/transit.js?v=179';
+import { Splats } from './render/splats.js?v=179';
+import { Actors } from './render/actors.js?v=179';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=179';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=179';
+import { Specimen } from './render/specimen.js?v=179';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=179';
+import { heroState } from './sim/hero.js?v=179';
+import { stage as stagePk } from './sim/pickups.js?v=179';
+import { Input } from './input.js?v=179';
+import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=179';
+import { Announcer } from './announcer.js?v=179';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=179';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=179';
+import { Sound } from './audio.js?v=179';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=179';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=179';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=179';
+import { Readout } from './readout.js?v=179';
+import { Meter, device, Quality } from './meter.js?v=179';
+import * as record from './record.js?v=179';
+import { dailySeed } from './sim/rng.js?v=179';
+import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=179';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=179';
+import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=179';
+import { machine } from './fsm.js?v=179';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -589,9 +590,47 @@ function weekNext() {
   start('campaign', { room: weekRun.rooms[weekRun.i] });
 }
 const weekText = (W, grade, total, tries) => `TOKO DROP · THIS WEEK ${W.week}\n${grade} ${total.toLocaleString('en-US')} — ${W.scores.length}/${W.rooms.length} rooms · try ${tries}\n${W.rooms.map((r, i) => `${i < W.scores.length ? '🟩' : i === W.scores.length ? '🟥' : '⬛'}`).join('')}\n${T.daily.url}`;
+// v179: THE CALENDAR (js/sim/stamps.js; owner, 18 Dec 2026: "Go"; the plan's §5.3). What stays of a day once its
+// own saves are let go after `T.daily.keep` days: a stamp, the grade kept for the day's room and whether its run
+// was played and bettered, all of them in one save (`toko2.stamps`) that nothing prunes. Outside `toko2.daily.*`
+// on purpose: an older build still cached in a browser prunes everything under that name by its last ten letters.
+// A week's grade is read from the week's own save (`toko2.week.<monday>`), which was never pruned
+const STAMPS_KEY = 'toko2.stamps', isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s);
+const stampsGet = () => { try { const v = JSON.parse(store.str(STAMPS_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+function stampDay(day, what) {
+  const all = stampsGet(), s = mergeStamp(all[day], writeStamp(what));
+  if (s && s !== all[day]) { all[day] = s; store.set(STAMPS_KEY, JSON.stringify(all)); }
+}
+// the saves' names that start with `prefix` (the testers' sandbox's too)
+const storeKeys = (prefix) => {
+  const out = new Set(sandbox ? [...sandbox.keys()].filter((k) => k.startsWith(prefix)) : []);
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(prefix)) out.add(k); } } catch { /* private mode */ }
+  return [...out];
+};
+// a month's page for RECORDS' CALENDAR: the month asked for, held between the first month with anything in it and
+// this one; its weeks with each day's stamp and the week's gauntlet grade; and the months it can turn to
+function calendarData(month = null, today = dayOf()) {
+  const all = stampsGet();
+  const span = monthSpan(Object.keys(all).filter(isDay), storeKeys('toko2.week.').map((k) => k.slice(11)).filter((w) => isDay(w) && weekGet(w).tries > 0), today);
+  const m = !month || month > span.last ? span.last : month < span.first ? span.first : month;
+  return { month: m, today, weeks: monthPage(m, (d) => all[d], weekOf).map((w) => ({ ...w, grade: weekGet(w.week).grade })),
+    prev: m > span.first ? monthStep(m, -1) : null, next: m < span.last ? monthStep(m, 1) : null };
+}
 (function pruneDailies() {
   if (sandbox) return;   // v154: the testers' sandbox touches no save
   try {
+    // v179: before a day's saves are let go, and for every day still kept by a save from before the calendar, its
+    // stamp: the room's grade, and that the run was played (whether it was bettered was not kept, so no dot)
+    const all = stampsGet(); let changed = false;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i), day = k?.slice(-10);
+      if (!k?.startsWith('toko2.daily.') || !isDay(day)) continue;
+      let v = null; try { v = JSON.parse(localStorage.getItem(k) || 'null'); } catch { /* not a save */ }
+      const what = k === roomKey(day) ? { grade: v?.grade || null } : v?.tries > 0 ? { run: true } : {};
+      const s = mergeStamp(all[day], writeStamp(what));
+      if (s && s !== all[day]) { all[day] = s; changed = true; }
+    }
+    if (changed) localStorage.setItem(STAMPS_KEY, JSON.stringify(all));
     const keep = new Set(Array.from({ length: T.daily.keep }, (_, i) => dayOf(new Date(Date.now() - i * 864e5))));
     for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k?.startsWith('toko2.daily.') && !keep.has(k.slice(-10))) localStorage.removeItem(k); }
   } catch { /* private mode */ }
@@ -721,6 +760,7 @@ const ui = new UI({
     ...((list) => ({ records: list.length, frames: record.lastFrames(list) }))(record.read(store)), recordSaid }),
   onRecord: () => shareRecord(),
   onRecords: () => ui.records(recordsData()),   // v87: the RECORDS page
+  onCalendar: (month, today) => ui.calendar(calendarData(month, today || dayOf())),   // v179: RECORDS' CALENDAR, a month a page
   onBack: () => { if (state === 'paused') resume(); else if (state === 'over' && ui.screen === 'weekStep') toToday(); else if (state === 'over') toMenu(); else if (state === 'menu' && ui.screen === 'today') showTitle(); },   // v166: Esc on TODAY is BACK (v167: between the week's rooms, to TODAY)
 });
 // the view of a world change: the swirl, the dark, the fall, the floor running out (render/transit.js)
@@ -738,9 +778,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=178';
-import { Lens } from './render/lens.js?v=178';
-import { setSceneSun } from './render/sun.js?v=178';
+import { STYLES } from './render/style.js?v=179';
+import { Lens } from './render/lens.js?v=179';
+import { setSceneSun } from './render/sun.js?v=179';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -954,7 +994,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=178`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=179`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -1139,6 +1179,7 @@ function finish() {
     const day = world.room.today, was = roomGet(day), tries = was.tries + 1, val = R.grade === 'F' ? 0 : R.score;
     const grade = was.grade && betterGrade(was.grade, R.grade) ? was.grade : R.grade, best = Math.max(was.best, val);
     store.set(roomKey(day), JSON.stringify({ best, tries, grade }));
+    stampDay(day, { grade });   // v179: the calendar's stamp, the grade kept for the day
     ui.results({
       room: { ...world.room, name: world.room.level.name, grade: R.grade, outcome: R.outcome, why: R.why, value: R.score },
       mode, score: R.score, best, newBest: val > was.best, time: timeText(world.time),
@@ -1170,6 +1211,7 @@ function finish() {
   if (daily) {
     const was = dailyGet(mode, daily.day), tries = was.tries + 1, dbest = Math.max(was.best, world.score);
     store.set(dailyKey(mode, daily.day), JSON.stringify({ best: dbest, tries }));
+    stampDay(daily.day, { run: true, up: was.best > 0 && world.score > was.best });   // v179: the calendar's dot, the day's run bettered that day
     dailyR = { day: daily.day, best: dbest, tries, newBest: world.score > was.best, text: dailyText(daily.day, mode, world, tries) };
   }
   ui.results({
@@ -1461,6 +1503,8 @@ const debug = {
   // Look checks: one of every pickup round the hero (sim/pickups.js stage),
   // drawn from the next frame on
   stagePickups() { return world ? stagePk(world) : null; },
+  // v179: RECORDS' CALENDAR as the saves stand, on a day of the test's choosing (test/itch.cjs: a six-week month)
+  calendar(month, today) { ui.calendar(calendarData(month, today)); },
   // v178: the share line's week strip as the saves stand (test/itch.cjs)
   weekStrip(day) { return weekSoFar(day); },
   // the campaign's end screen as the saves stand (v54), for the smoke and look checks
