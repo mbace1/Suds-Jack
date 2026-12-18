@@ -19,6 +19,18 @@
     Never `--no-verify`.
 -->
 
+## v169 — 2026-12-18
+**In itch.io's frame: the keys and the wheel stay in the game, and a click outside pauses**
+- Polish round 2 toward the itch.io release. The game was put in a 960 × 540 frame on a longer page that scrolls, as itch.io's is, and played there. Three things went wrong that never show when the game is the whole page.
+- **The arrow keys scrolled the page around the game.** A run steered with the arrows moved itch's page 40 px a press, and Page Down, End and Home threw it to the comments. Only Space was held back (a menu already kept its own arrows). `js/input.js` now keeps the arrows and Space always, and Page Up/Down, Home and End in a run. In a menu those four stay the browser's, as a player may be reading the page under the frame.
+- **The wheel scrolled it too.** In a run the mouse wheel does nothing now. In a menu it is still the browser's: it scrolls a long panel, then the page.
+- **A click outside the frame left the run going.** The keys were let go but the run went on, steered by nobody, and was usually dead by the time the player was back. A run in play now pauses when the page loses the keyboard (`blur`): a click on the page around the frame, another window, the address bar. A menu, a death and the intro film are left alone. A hidden page already paused (v125).
+- `test/itch.cjs` gains IN THE FRAME: the game framed in a longer page; in a run each of the nine keys and the wheel must leave that page where it is, a click on the page around the frame must pause the run, and on the title the wheel must still scroll the page. 14 checks; against v168's code 8 of them fail (ArrowDown and ArrowUp by 40 px, Page Down by 630, End by 2,300, Home and Page Up, the wheel, and the click outside, which left the run in play). `--frame` and `--fit` run one part alone.
+- `itch/tokodropv169.html`; the hub note and `hub/versions.json` at 169.
+- Cache tokens `?v=168` → `?v=169`; HUD label → `2.0 · v169`
+
+---
+
 ## v168 — 2026-12-18
 **Every menu whole on a short screen: itch.io's frame, a laptop's window, a phone held sideways**
 - Polish round 1 of the run toward the itch.io release (owner, 18 Dec 2026: "new polish rounds for itch.io"). An audit photographed every menu at itch's frame (960 × 540, `itch/README.md`), a phone upright and sideways, and a small phone, in English, Finnish and Japanese, and listed what was cut off. itch's frame stood **between** the two layouts: taller than the short one's 520 px limit, shorter than the tall one needs. So on itch the title stopped half-way through TODAY, SETTINGS lost BACK, the campaign lost its sixth world, and a room's result lost SHARE and TODAY.

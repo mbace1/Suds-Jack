@@ -14,8 +14,13 @@
 // in English, Finnish and Japanese. A menu FITS when its panel is inside the screen and does not scroll. The
 // week's result is the one card allowed to scroll (it lists five rooms; v168 leaves it as it was).
 //
+// v169, IN THE FRAME: the game as a 960 x 540 frame on a longer page that scrolls, as itch.io's is. In a run the
+// keys the game plays with (the arrows, Space), Page Up/Down, Home, End and the mouse wheel must not scroll that
+// page, and a click on the page around the frame pauses the run. On the title the wheel is still the page's.
+//
 //   NODE_PATH=$(npm root -g) node test/itch.cjs            # every size, three languages
 //   NODE_PATH=$(npm root -g) node test/itch.cjs --shots /tmp/out   # and a picture of each
+//   NODE_PATH=$(npm root -g) node test/itch.cjs --frame    # IN THE FRAME alone (--fit: the sizes alone)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -41,7 +46,9 @@ const SCREENS = {
 const PROBE = `(() => { const m = document.getElementById('menu'), r = m.getBoundingClientRect();
   return { hidden: m.hidden, screen: m.dataset.screen, scroll: m.scrollHeight - m.clientHeight, off: r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1,
     small: [...m.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 43.5).map((b) => Math.round(b.getBoundingClientRect().height) + 'px ' + (b.textContent || '').slice(0, 16)) }; })()`;
+const HOST = `<!doctype html><body style="margin:0;background:#222;color:#999"><div style="height:80px">a page around the game</div><iframe src="/index.html?webgl&nointro" width="960" height="540" style="border:0;display:block;margin:0 auto" allowfullscreen></iframe><div style="height:2400px">and under it</div></body>`;
 const server = http.createServer((q, r) => {
+  if (q.url === '/host') { r.writeHead(200, { 'content-type': 'text/html' }); r.end(HOST); return; }
   const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
   if (!f.startsWith(ROOT)) { r.writeHead(403); r.end(); return; }
   fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream' }); r.end(b); });
@@ -52,7 +59,8 @@ server.listen(0, '127.0.0.1', async () => {
   const url = `http://127.0.0.1:${server.address().port}/?webgl&nointro`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  for (const lang of ['en', 'fi', 'ja']) {
+  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : '';   // one part alone
+  for (const lang of ONLY === 'frame' ? [] : ['en', 'fi', 'ja']) {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: true, deviceScaleFactor: 1 });
     await ctx.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
     const page = await ctx.newPage(), errs = [];
@@ -75,6 +83,44 @@ server.listen(0, '127.0.0.1', async () => {
     }
     check(!errs.length, `${lang}: no page error (${errs.slice(0, 2).join(' | ')})`);
     await ctx.close();
+  }
+  // v169: in the frame
+  if (ONLY !== 'fit') {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.goto(url.replace(/\/\?.*$/, '/host'), { waitUntil: 'load' });
+    const frame = page.frames().find((f) => f.url().includes('index.html'));
+    await frame.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {});
+    await page.waitForTimeout(1000);
+    const scrolled = async (act) => { await page.evaluate(() => scrollTo(0, 0)); await act(); await page.waitForTimeout(250); return page.evaluate(() => scrollY); };
+    const state = () => frame.evaluate(() => __toko.state);
+    await page.mouse.click(640, 200);   // into the frame (on the logo): the keys are the game's
+    check(await scrolled(async () => { await page.mouse.move(640, 300); await page.mouse.wheel(0, 300); }) > 0, 'in the frame, on the title: the wheel still scrolls the page around the game');
+    await frame.evaluate(() => __toko.ui.h.onStart('arcade')); await frame.waitForFunction(() => __toko.state === 'play', null, { timeout: 20000 }).catch(() => {});
+    check(await state() === 'play', 'in the frame: ARCADE starts');
+    // a run nobody steers ends in a few seconds, and a key pressed after its end is the browser's again: so each
+    // key is pressed in a run that is in play before the press and still in play after it (tried again if not)
+    const play = async () => { if (await state() !== 'play') { await frame.evaluate(() => __toko.ui.h.onStart('arcade')); await frame.waitForFunction(() => __toko.state === 'play', null, { timeout: 20000 }).catch(() => {}); } };
+    for (const k of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Space', 'PageDown', 'End', 'Home', 'PageUp']) {
+      let moved = null;
+      for (let tries = 0; tries < 4 && moved === null; tries++) {
+        await play();
+        const y0 = await page.evaluate((up) => { scrollTo(0, up ? 400 : 0); return scrollY; }, k === 'ArrowUp' || k === 'PageUp' || k === 'Home');
+        await page.keyboard.down(k); await page.waitForTimeout(200); await page.keyboard.up(k); await page.waitForTimeout(150);
+        const y1 = await page.evaluate(() => scrollY);
+        if (await state() === 'play' || (await state()) === 'paused') moved = y1 - y0;
+      }
+      check(moved === 0, `in the frame, in a run: ${k} does not scroll the page around the game (it moved ${moved}px)`);
+    }
+    await play();
+    check(await scrolled(async () => { await page.mouse.move(640, 300); await page.mouse.wheel(0, 300); }) === 0, 'in the frame, in a run: the wheel does not scroll the page around the game');
+    await play();
+    await page.mouse.click(60, 680); await page.waitForTimeout(500);   // the page around the frame
+    const st = await state();
+    check(st === 'paused', `in the frame, in a run: a click on the page around the game pauses the run (it is "${st}")`);
+    check(!errs.length, `in the frame: no page error (${errs.slice(0, 2).join(' | ')})`);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'frame.png') });
+    await page.close();
   }
   console.log(`${failed ? '✘' : '✔'} itch gate: ${passed} checks passed${failed ? `, ${failed} failed` : ''}`);
   await browser.close(); server.close(); process.exit(failed ? 1 : 0);
