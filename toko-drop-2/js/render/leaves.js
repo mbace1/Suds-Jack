@@ -26,9 +26,9 @@
 //              again; and runs from any body that comes near. A burst throws them like anything else
 import * as THREE from 'three/webgpu';
 import { uv, vec3, float, abs, smoothstep, mix } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=172';
-import { seeded, merge } from './kit.js?v=172';
-import { SUN_AT } from './sun.js?v=172';
+import { TUNING } from '../tuning.js?v=173';
+import { seeded, merge } from './kit.js?v=173';
+import { SUN_AT } from './sun.js?v=173';
 
 const T = TUNING;
 

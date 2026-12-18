@@ -19,6 +19,20 @@
     Never `--no-verify`.
 -->
 
+## v173 — 2026-12-18
+**The menus answer: a tick when the ring moves, a note for a button pressed and for back**
+- Polish round 6 toward the itch.io release: sound in the menus. They had none: 57 sounds in a run, silence on every screen around it, so a key or a pad's push in a menu was answered by the gold ring alone.
+- **A tick when the keys or a pad move the ring.** None when a direction has nothing that way, and none for a finger or the mouse passing over a button.
+- **Two notes up for a button pressed** (a tap, a click, Enter, a pad's A), **two notes down for back** (BACK, Escape, a pad's B). Escape on the title, with nowhere back, is silent.
+- **Quiet and short.** Rendered and measured at the output: the tick 0.027 (a shot is 0.032), a press 0.057 and back 0.048 (a hit is 0.071, a bounty 0.117); the tick lasts 35 ms, the notes 140 ms. They are on SOUND's volume, and SOUND at 0 silences them with the rest.
+- `TUNING.audio.ui` scales them and 0 turns them off. **Nobody has heard them yet:** they were written and measured in a browser with no speakers, so this one is for Mikael's ear (DESIGN.md, 18 Dec).
+- `test/itch.cjs` THE KEYS: 7 more checks (32), counting the ticks, presses and backs each key makes.
+- No string, rule, score or save changes.
+- The hub note and `hub/versions.json` at 173.
+- Cache tokens `?v=172` → `?v=173`; HUD label → `2.0 · v173`
+
+---
+
 ## v172 — 2026-12-18
 **The arrows go where the eye goes: in two columns RIGHT of ARCADE is CAMPAIGN; one focus ring; a held pad direction repeats**
 - Polish round 5 toward the itch.io release: the keys and a pad in the menus. An audit pressed all four arrows from every button of every menu at itch's size (960 x 540) and on a laptop. Since v168 the title, SETTINGS and a pause stand in two columns there, and the arrows still walked them as one list: RIGHT from ARCADE went down to HARD, DOWN from RESUME went across to RESTART.
