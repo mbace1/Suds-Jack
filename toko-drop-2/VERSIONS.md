@@ -19,116 +19,19 @@
     Never `--no-verify`.
 -->
 
-## v169 — 2026-12-18
-**In itch.io's frame: the keys and the wheel stay in the game, and a click outside pauses**
-- Polish round 2 toward the itch.io release. The game was put in a 960 × 540 frame on a longer page that scrolls, as itch.io's is, and played there. Three things went wrong that never show when the game is the whole page.
-- **The arrow keys scrolled the page around the game.** A run steered with the arrows moved itch's page 40 px a press, and Page Down, End and Home threw it to the comments. Only Space was held back (a menu already kept its own arrows). `js/input.js` now keeps the arrows and Space always, and Page Up/Down, Home and End in a run. In a menu those four stay the browser's, as a player may be reading the page under the frame.
-- **The wheel scrolled it too.** In a run the mouse wheel does nothing now. In a menu it is still the browser's: it scrolls a long panel, then the page.
-- **A click outside the frame left the run going.** The keys were let go but the run went on, steered by nobody, and was usually dead by the time the player was back. A run in play now pauses when the page loses the keyboard (`blur`): a click on the page around the frame, another window, the address bar. A menu, a death and the intro film are left alone. A hidden page already paused (v125).
-- `test/itch.cjs` gains IN THE FRAME: the game framed in a longer page; in a run each of the nine keys and the wheel must leave that page where it is, a click on the page around the frame must pause the run, and on the title the wheel must still scroll the page. 14 checks; against v168's code 8 of them fail (ArrowDown and ArrowUp by 40 px, Page Down by 630, End by 2,300, Home and Page Up, the wheel, and the click outside, which left the run in play). `--frame` and `--fit` run one part alone.
-- `itch/tokodropv169.html`; the hub note and `hub/versions.json` at 169.
-- Cache tokens `?v=168` → `?v=169`; HUD label → `2.0 · v169`
-
----
-
-## v168 — 2026-12-18
-**Every menu whole on a short screen: itch.io's frame, a laptop's window, a phone held sideways**
-- Polish round 1 of the run toward the itch.io release (owner, 18 Dec 2026: "new polish rounds for itch.io"). An audit photographed every menu at itch's frame (960 × 540, `itch/README.md`), a phone upright and sideways, and a small phone, in English, Finnish and Japanese, and listed what was cut off. itch's frame stood **between** the two layouts: taller than the short one's 520 px limit, shorter than the tall one needs. So on itch the title stopped half-way through TODAY, SETTINGS lost BACK, the campaign lost its sixth world, and a room's result lost SHARE and TODAY.
-- **The short layout now reaches 640 px** (it was 520), so itch's frame gets the two-column menus a phone held sideways has. Its logo grows with the height (158 px on a phone, 278 in itch's frame). On the tall layout the logo gives way to a short window, so a 1366 × 768 laptop's browser (about 650 px tall) shows the whole title too; it scrolled by a line.
-- **SETTINGS on a short screen** is SOUND on the left, CONTROLS and GENERAL on the right, RECORDS and BACK under them. It was one list down the left with BACK stretched into a box the height of the panel. Upright it reads as the one list it was.
-- **A result on any wide screen** (a short one, or 860 px and wider) has the words on the left and the buttons on the right, RETRY or AGAIN first: the gel that got you over the numbers, and the grade lines beside them. Before, a phone held sideways put RETRY beside an empty half with SHARE, TODAY and SETTINGS under the fold, and on a laptop a room you died in ran 85 px past the card. **This changes the result card on a desktop from one column to two.** Upright on a phone it is one column, as before.
-- **The campaign on a phone held sideways** (440 px and under) shows all six worlds: the grid on the left with tiles of 44 px (they were 42, under a thumb's size), the route's chart, the room just played and BACK on the right. One column needed 438 px of the 357 a phone gives.
-- `js/ui.js`: the panel carries its screen's name (`#menu[data-screen]`), SETTINGS is two lists, and a result's children are grouped as `info` and `acts`. No string, rule, score or save changes.
-- **A new gate, `test/itch.cjs`** (browser): every menu (title, SETTINGS, RECORDS, TODAY, the campaign, the pause, an ARCADE death, a room cleared and a room died in) must stand inside the screen without scrolling at five sizes (itch 960 × 540, sideways 844 × 390, small 667 × 375, laptop 1366 × 650, upright 390 × 844) in three languages, with every button 44 px or taller on the phone sizes. 489 checks. Falsified: against v167's code it fails 57 of them (the title, SETTINGS, the campaign and both room results in itch's frame; the same and an ARCADE death on a phone held sideways; the title and a room died in on the laptop). Not covered yet: the week's result, which still scrolls on a phone held sideways (its five-room list; a later round).
-- `itch/tokodropv168.html`; the hub note and `hub/versions.json` at 168.
-- Cache tokens `?v=167` → `?v=168`; HUD label → `2.0 · v168`
-
----
-
-## v167 — 2026-12-06
-**THIS WEEK: five rooms on three hits, ending on a boss**
-- The owner's "A" (6 Dec 2026, DESIGN decision log; plan `docs/CHALLENGES_AND_PROGRESSION.md` §4). The TODAY card gains a third row, **THIS WEEK**: the week's best, tries and grade, and the days and hours it has left. The week runs Monday 00:00 UTC to the next Monday, the same for everyone.
-- **THE WEEK'S GAUNTLET** (`js/sim/weekly.js`) is five rooms in a row. The first four are campaign rooms, one from each of the daily room's bands (the gentlest third, the middle, the hardest and a showcase floor), played in order of difficulty. The fifth is one of the five boss rooms. Each takes one twist (the daily room's ten), and no twist comes twice in a week. **One set of three hits for all five:** the hero walks into each room with the hits it walked out of the last one with. Between rooms, a card says THROUGH and shows the room's score, the total so far, the hits left (●●○) and the next room; NEXT goes on. Anything but a clear ends the chain. The five scores added are graded once against the week's lines (D under C, F not through). RETRY, and the pause's RESTART, start again from room 1 on three hits. The results list the five rooms with what each scored, or ✕ where the chain broke. SHARE hands over `TOKO DROP · THIS WEEK <monday>`, the grade, the total, the rooms reached and a strip (🟩 cleared, 🟥 where it broke, ⬛ not reached). Its best, tries and grade are kept per week (`toko2.week.<monday>`), apart from the campaign's grades. RECORDS lists the week.
-- **The weeks are chosen offline** by `scripts/weekly-rooms.mjs` and shipped in `levels/weekly.json` (18 weeks, from the week of 30 Nov 2026 to the week of 29 Mar 2027, as far as the days go). Every room passes the daily room's two checks (the average bot gets through half the time both ways round; its strategy still pays) and keeps its own lines for the HUD. The **week** is kept only where the average bot gets through the **whole chain on three hits** at least half the time, sideways and upright; its lines come from the chain's total (each the lower of the two orientations, 16 seeds a skill). When a chain fails, the room that ended most of the average bot's chains gives way to the next candidate in its slot. Last week's rooms and boss are tried only after every other candidate, so they come back only when the checks have emptied a slot. Bosses take any of their twists, since there are only five.
-- **Fix: a twisted boss room fights as its campaign room.** `sim/bossfight.js` and `sim/director/campaign.js` looked up a boss room's own hold time, rounds and strategic health (`BOSS_KINDS.rooms`) by the room's id. A room built from a campaign room with a twist has an id of its own (`week-…`), so its boss fell back to the defaults: DEEP END's ANGLER had 36 health instead of 40, PACK ICE's BERG a 36 s hold instead of 34, and PACK ICE and THE SLUDGE asked for one break instead of two. They now look up `plan.base`, the campaign room it was built from. The campaign's own rooms and every daily room (none is a boss room) are unchanged, and every bare-node suite passes as before.
-- **The two generators share their parts.** `scripts/room-play.mjs` now holds the bot's room play (with the lives carried in and out), the pool, the bands, the twists a room can take, the lines and the strategy check. `scripts/daily-rooms.mjs` reproduces `levels/daily.json`'s days exactly from it.
-- **Fix:** a cleared TODAY'S ROOM said GAME OVER over its results. It now says THROUGH, and the week's last clear says ALL FIVE THROUGH.
-- Tests: `test/daily.mjs` checks the weeks: Mondays, none missing, as far as the days go; four climbing rooms and a boss; one twist each, none twice; each room's lines and the chain's; last week's rooms back only rarely. It also plays the first week's chain through for the sharp bot with the hits carried. The browser smoke walks TODAY → THIS WEEK: room 1 on three hits, THROUGH with ●●○, NEXT into room 2 on two, a death as an F with the five rooms listed, RETRY to room 1 on three, and five clears to ALL FIVE THROUGH with the total kept.
-- `itch/tokodropv167.html`; the hub note and `hub/versions.json` at 167.
-- Cache tokens `?v=166` → `?v=167`; HUD label → `2.0 · v167`
-
----
-
-## v166 — 2026-12-06
-**TODAY: the day's run and the day's room**
-- The owner's "A" (2 Dec 2026, DESIGN decision log; plan `docs/CHALLENGES_AND_PROGRESSION.md` §3.2), built first by the owner's "closer to B" (6 Dec). The title's DAILY is now **TODAY**: a card with TODAY'S RUN (v118's DAILY, unchanged, the HARD switch making it HARDCADE's) and **TODAY'S ROOM**, with today's best, tries and grade on each and the time the day has left (UTC, the same day for everyone). The title's line names the day's room once it has loaded.
-- **TODAY'S ROOM** is a campaign room (not a boss room, not THE CORE) with **one twist it does not have**: another world's rule (THE CURRENT, THE SWEEP, THE DARK, THE SLIP, THE UPDRAFT), a score mutator (BANK, COLD GUN, WHITE HEAT) or a mod (FASTER, NO HITS), in the look its twist goes with (a rule wears its world's place; a floor that is a shape or moves wears the grid, as the campaign's do). `js/sim/daily.js` builds the room from the day's entry; the bots and the game build it the same way, so the lines the bots drew are the lines the player is graded on.
-- **The days are chosen offline** by `scripts/daily-rooms.mjs` and shipped in `levels/daily.json` (2026-12-06 onward, 120 days). The week has a shape: Monday and Tuesday draw from the gentlest third of the rooms, Wednesday and Thursday the middle, Friday and Saturday the hardest, and Sunday is a showcase (a floor that is a shape or moves). No room comes back within 14 days, no twist two days running. A candidate is kept only where the average bot gets through at least half the time **both sideways and upright** (room-tiers' rule; each line the lower of the two orientations, 16 seeds a skill), and where **its strategy still pays** (strategy.mjs's verdict: the sharp or the average bot does clearly worse without it). Rejected candidates are printed with why; nothing is generated in the browser. A day the file has no entry for shows the run alone and says so.
-- **It is one room for everyone and stands apart from the campaign:** the HARD switch does not change it, it never touches the campaign's grades, and its best, tries and grade are kept for the day (`toko2.daily.room.<day>`, the same 30 days as the run's). Its results card has RETRY first, SHARE (`TOKO DROP · TODAY'S ROOM <day>`, the grade, the score, the room and its twist, the try) and TODAY. RECORDS lists today's room.
-- Tests: `test/daily.mjs` checks the calendar (every day a campaign room with one twist it does not have, its look, ordered lines, no room within 14 days, no twist twice running, no gap over two days) and plays a day a week to its end; the browser smoke walks TODAY → TODAY'S RUN and TODAY → TODAY'S ROOM to its results and back.
-- Cache tokens `?v=165` → `?v=166`; HUD label → `2.0 · v166`
-
----
-
-## v165 — 2026-12-01
-**A browser that can draw neither way is told so**
-- DESIGN §8 E asked that "a desktop browser without WebGPU gets a fallback or a clear message". Checked at v164: three's `WebGPURenderer` falls back to WebGL 2 by itself, with no `?webgl` — a Chromium with no WebGPU adapter, and one with `navigator.gpu` removed altogether, both reach the title as `· webgl2` with no page error. But a browser with NEITHER met three's own `Cannot read properties of null (reading 'getSupportedExtensions')` in the fault box. `js/main.js` now checks before it builds the renderer (a WebGL 2 context, else a WebGPU adapter) and, with neither, puts one sentence in the fault box in the player's language (`noGraphics`, en/ja/fi: try a current Chrome, Edge, Firefox or Safari, or turn on hardware acceleration) and goes no further. A browser with either is untouched.
-- `test/nographics.cjs` (browser, as the smoke): the WebGL-2-only boot and the neither boot, each with no page error. Falsified: against v164's `main.js` the neither boot fails it on the TypeError.
-- `itch/tokodropv165.html`; the hub note and `hub/versions.json` at 165.
-- Cache tokens `?v=164` → `?v=165`; HUD label → `2.0 · v165`
-
----
-
-## v164 — 2026-12-01
-**Room 12 asks for what it pays: lead the drift, and let the current bring them**
-- UNDERTOW (room 12, THE WELL) asked for position and movement, and the strategy report (`scripts/strategy.mjs`) found neither moved a thing: the bots score the same with and without them, to the point. What does pay there is aim — a body on THE WELL's current moves at 2.6 m/s on top of its own walk, and without leading its shots the sharp bot's score halves (13.9k → 6.9k, 12 seeds; leading alone changes almost nothing in rooms 2, 5 and 8). And standing a step downstream of the pack, where the current carries the bodies onto the gun close and a close kill heats the most, adds a little (sharp 13.9k → 14.7k, average 8.2k → 8.7k). The room now asks for aim and position (`plan.strategy`), names its place (`plan.place: "downstream"`), and the bot plays that place (`scripts/bot.mjs`). Worlds 2–3 still pair every two skills at least once (room 17 keeps position + movement). Report, 24 seeds: pays both, sideways and upright. Lines re-measured (`scripts/room-tiers.mjs --both --write`): S/A/B/C 15000/8700/7600/4000 (was 14000/8000/6800/3300), HARD 23000/12000/11000/6100 (was 21000/11000/9900/8600).
-- `itch/tokodropv164.html`; the hub note and `hub/versions.json` at 164.
-- Cache tokens `?v=163` → `?v=164`; HUD label → `2.0 · v164`
-
----
-
-## v163 — 2026-11-23
-**Every arcade world has its own enemies**
-- Owner, 23 Nov: "Go ahead, world specific enemies" (DESIGN 22 Nov, A: a signature enemy or two per world, seen mostly there). A world's own kind (HOPPA, WORMA, BUBBLA, STEAMA, SALMA, SKATA, GLOWA, MIRRA — only ever drawn in its world) now comes at `speciesWeight` 6, not 3 (worlds 4–9; the driveway and the sewer keep their 4 and 3), and each world also favours one of the shared kinds that belongs to its place, four copies more in its draw (`favour`): the driveway REDD, the sewer SLUDGE, the cistern SPLITTA, the boiler PYRA, the river RIBBON, the ice YELA, the deep CLOAKER, the core MAGNA. In the ice's late waves the two are about half of the mob's draws (were about a quarter). Measured against the old worlds (`scripts/curve.mjs`, 24 seeds, the average bot's first tries): ORANGE (a shooter) in the driveway and a doubled HOPPA took world 2 from 79% to 38%, SLUG in the sewer took world 3 from 25% to 8%; with REDD, SLUDGE and the old weights they are 67% and 25%. Worlds 4–9 against v162, 24 seeds, sharp / average first tries: 4: 67/0 → 67/4, 5: 79/17 → 83/17, 6: 42/8 → 46/4, 7: 71/29 → 79/42, 8: 58/4 → 83/8, 9: 54/0 → 54/0 — no world harder.
-- `itch/tokodropv163.html`; the hub note and `hub/versions.json` at 163.
-- Cache tokens `?v=162` → `?v=163`; HUD label → `2.0 · v163`
-
----
-
-## v162 — 2026-11-22
-**Room 1 eases; ARCADE's worlds 7–9 change shape at world 6's pressure**
-- **Room 1 (FIRST LIGHT)** (owner, 22 Nov: "B" — the same rule, an F likely the first try or two, built easier than now): every fourth GLOBBO is gone (87 bodies → 67) and the walkers come at 0.9 of their speed, the fronts' rhythm kept. No bot can measure it (one weaker than the first-timer gets through 23 times in 24), so the owner's playtest is the check. Lines re-measured.
-- **ARCADE, worlds 7–9** (owner: "A for both" — new shapes, not more pressure): a world past 6 presses as the same wave of world 6 would (`waves.gentle.plateau`, `pressure()`; HARDCADE keeps climbing), and from world 7 a wave carries up to two linked pairs, each at 70% (`forms.pair.late`; before, one at 35%). Measured (`scripts/curve.mjs`, 12 seeds, each world walked into with the kit its run carried): the sharp bot's first tries clear worlds 7, 8, 9 at 92%, 50%, 67% (v161: 58%, 25%, 33%), world 6 unchanged at 42%; the average bot's at 17%, 0%, 0% as before, OMEGA taking 9 of the sharp bot's 11 lives lost in world 9. So the last three worlds are no harder than the sixth; what is left of world 9's wall is its boss.
-- `itch/tokodropv162.html`; the hub note and `hub/versions.json` at 162.
-- Cache tokens `?v=161` → `?v=162`; HUD label → `2.0 · v162`
-
----
-
-## v161 — 2026-11-22
-**Room 20's hunt can end early; the bots hit an endurance boss to cut its clock and hold room 22's middle**
-- `scripts/bot.mjs`: in a campaign endurance room a bot that plays the room's priority keeps on the boss when it is within 8 (hitting it cuts the fight short, and v160 pays the seconds). Measured first without the 8: every shot at a far, tumbling SLUDGE CUBE met an add on the way and the room scored less. With it, room 27 (PACK ICE) pays the best bot +6% and room 34 (BOIL OVER) +16%, and the ordinary bot gets through room 34 nine times in 12 instead of seven; room 9 does not move.
-- Rooms 9, 27 and 34's lines re-measured with it, normal and HARD, both orientations.
-- **Room 20 (LIGHTS OUT):** the second five CLOAKERS come 20 s sooner (27–35 s, not 47–55), so the hunt can end early and putting the quarry down first pays: a first-timer who hunts gets through 10 times in 12, one who does not 3; the ordinary bot scores 6% more. A back-to-the-wall rule (a CLOAKER's flank point past a wall taken on your other side) was built and dropped: from the wall the dark hides the far side, and the best bot then got through 4 times in 12.
-- `scripts/strategy.mjs`: without POSITION, a bot no longer holds the middle (that IS room 22's positioning — three turning circles, and only the middle is always floor); it moves as it always does. A room may name its place for the bot (`plan.place: 'middle'`, room 22). Room 22 and room 34 now pay their strategy; rooms 7 and 12 had looked as if they did only because holding the middle was bad there.
-- A two-rooms rule for room 31 (cross to the other room when a DRAPER in yours winds up) was built and dropped: the bots kill every DRAPER before its first curtain.
-- Rooms 20 and 22's lines re-measured, normal and HARD, both orientations.
-- `scripts/strategy.mjs` flags 7 rooms: 4 and 16 pay the first-timer; 7's order is the room's own rule; 9, 14 and 31 go to a playtest (no bot is hit there, or a DRAPER never fires); 12 is next.
-- `itch/tokodropv161.html`; the hub note and `hub/versions.json` at 161.
-- (superseded) `scripts/strategy.mjs` flagged 6 rooms (4, 9, 14, 16, 22, 34). Rooms 4 and 16 pay the first-timer (room 4 without aim: 12% less; room 16: slower), which the report does not ask; rooms 9 and 14 are rooms where nothing a bot chooses changes anything, because no bot is ever hit there — a person's read, not a bot's (DESIGN, 22 Nov); in rooms 22 and 34 holding the middle still beats moving.
-- Cache tokens `?v=160` → `?v=161`; HUD label → `2.0 · v161`
-
----
-
-## v160 — 2026-11-21
-**An endurance room is graded on its score, the time cut off its boss's clock and the hits taken; room 1 asks for no strategy; room 3 puts its shooters first**
-- Owner, 21 Nov: "Recommend and choose will be the answer to all room questions." Room 1 (FIRST LIGHT) teaches the controls: move, shoot, stay alive. It no longer names a strategy (it named aim, which does nothing against GLOBBOs: the bot without it scored the same), and the room card shows no strategy line for it. THE SURFACE's other five rooms still teach one each, all five.
-- `scripts/strategy.mjs` (a report, not a gate): it plays the AVERAGE bot with and without each room's strategy too, and a strategy pays a player when, without it, they get through clearly less often, or reach their line with it (S for the sharp player, A for the average one; owner, 19 Nov: "proper strategy should earn you A or S a bit more easily") and fall under it without. Rooms are numbered. Rooms 20 and 31 pay the ordinary player (without positioning, the average bot gets through room 20 nine times in 12 instead of 12, and room 31 eight times in 12 at a fifth of the score).
-- Room 3 (THREE RINGS) names what to put down first (`plan.first`: SPITTOR, FANNER — "shooters first"), and the bots that play the room's priority do that (`scripts/bot.mjs`; only where a room names it: a blanket "shooters first" made most rooms worse). The average bot playing it scores 33.2k against 22.3k without (the A line is 23k).
-- `scripts/strategy.mjs`: without AIM is a first-timer's unsteady aim (the rough bot's noise), not only no lead — leading alone changed almost nothing, as a body moves at a sixth of a shot's speed or less. The rooms where the strategy pays neither player: 11, then 7 (3, 4, 9, 14, 16, 22, 34), then 6 with room 3.
-- **The campaign's endurance rooms (9, 27, 34) are graded on one number made of three** (owner, 21 Nov: "Score and time, and hits taken", then "A"). The boss's clock set the length of the fight, so the room's seconds left paid nearly all of its score whatever was played (room 9: 10,750 for every bot). Now: the room's play score, plus 600 a second cut off the boss's clock (hitting hard takes up to 30% off it), less 15% for every hit taken in the room (`campaign.points.endure`, `sim/director/campaign.js` `endure`). The room list shows the three parts under the grade. Rooms 9 and 27 ask for twice the boss's health in damage for the whole cut (`bosskinds.js` rooms `need`: both the sharp and the ordinary bot took all of it off room 9), room 34 once, as before (at twice, the ordinary bot got through 42% of the time). The three rooms' lines re-measured, normal and HARD, both orientations, and room 3's with its priority.
-- `itch/tokodropv160.html`; the hub note and `hub/versions.json` at 160.
-- Archive: v150 to v159 rolled to one line each.
-- Cache tokens `?v=159` → `?v=160`; HUD label → `2.0 · v160`
+## v170 — 2026-12-18
+**TODAY and the week's cards read whole, and a gel's picture no longer faults when its card changes size**
+- Polish round 3 toward the itch.io release: the audit's list for the cards v166 and v167 added. In each of the three languages something on them was cut off with "…" or broke over two lines.
+- **TODAY's three rows** are each a name with two short lines under it: what it is, then how you stand on it. TODAY'S ROOM had its room and twist in its name ("TODAY'S ROOM · NEEDLE + THE UPDRAFT"), which broke over two lines everywhere; the room and its twist are now its first line, its goal and your best the second. THIS WEEK is no longer "THIS WEEK · 5 ROOMS" (its line already says five rooms on three hits, and Finnish read "5 HUONEET" where a number takes "huonetta"); the time it has left is its second line, which was cut off upright in Finnish.
+- **The week's NEXT** says which room on one line and what it asks on a second, and both may wrap. One line held both and was cut off after the goal's first word ("… · SURVIVE · MO…") in every language and at every size.
+- **The week's result** lists its five rooms a room and its score to a line, the score at the right (upright, each score stood on a line of its own under its room). Its summed TIME, KILLS and GRAZES are gone: the five rooms are the detail. On a wide screen the grade lines stand beside the numbers with the five rooms under both, and on a phone held sideways the gel that got you is its picture and name without the sentence. The card is whole at every size now; it ran about 110 px past a phone held sideways and 89 px past one held upright.
+- **ARCADE's best** on the title is a line of its own. One line held the mode's sentence and the best, and Finnish's was cut off upright ("… · ENNÄTY…").
+- A heading's second line (`.mode`) balances its two lines, so a last word no longer stands alone.
+- **Fix: a gel's picture on a GOT YOU card could put "offset is out of bounds" in the fault box.** `js/render/specimen.js` reads the picture back a moment after drawing it. If the card changed size in between (a phone turned on GAME OVER, a window resized), the old rows were written past the end of the new, smaller image, and the error went unhandled into the fault box over the game. A late readback is now dropped and the next frame draws at the new size. Found by the gate below, which changes the screen's size between cards; it reproduced three times in three.
+- `test/itch.cjs`: the week's two cards join the walk, and three rules join the list: no line cut off with "…", no button's name over two lines, and a page error now says which screen threw it and where. RECORDS, a log, may scroll. 912 checks at the sizes, 14 in the frame.
+- Docs: the owner's rule of 18 Dec (DESIGN.md decision log, AGENTS.md, `itch/README.md`): every version goes to the live site, `main` and Sharez; the itch.io file is rebuilt every 10 or 20 versions, so `itch/` stays at v169's until the next is due.
+- The hub note and `hub/versions.json` at 170.
+- Cache tokens `?v=169` → `?v=170`; HUD label → `2.0 · v170`
 
 ---
 
@@ -136,6 +39,16 @@
 
 One line per version; the full entries are in git history (`git log -p VERSIONS.md`).
 
+- **v169** (2026-12-18) — In itch.io's frame: the keys and the wheel stay in the game, and a click outside pauses
+- **v168** (2026-12-18) — Every menu whole on a short screen: itch.io's frame, a laptop's window, a phone held sideways
+- **v167** (2026-12-06) — THIS WEEK: five rooms on three hits, ending on a boss
+- **v166** (2026-12-06) — TODAY: the day's run and the day's room
+- **v165** (2026-12-01) — A browser that can draw neither way is told so
+- **v164** (2026-12-01) — Room 12 asks for what it pays: lead the drift, and let the current bring them
+- **v163** (2026-11-23) — Every arcade world has its own enemies
+- **v162** (2026-11-22) — Room 1 eases; ARCADE's worlds 7–9 change shape at world 6's pressure
+- **v161** (2026-11-22) — Room 20's hunt can end early; the bots hit an endurance boss to cut its clock and hold room 22's middle
+- **v160** (2026-11-21) — An endurance room is graded on its score, the time cut off its boss's clock and the hits taken; room 1 asks for no strategy; room 3 puts its shooters first
 - **v159** (2026-11-21) — The campaign's boss rooms fight as their kind, and the bots read a boss's window
 - **v158** (2026-11-20) — The first boss eased back, and fair spawns in ARCADE
 - **v157** (2026-11-19) — Bosses by turns (an ENDURANCE boss you outlast, then a STRATEGIC boss you read), fair spawns in the campaign, and portrait tested as fully as landscape

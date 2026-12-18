@@ -2,14 +2,14 @@
 // crisp vector type on near-black (DIRECTION). Menus are pad-first — a d-pad
 // or arrow keys move a gold focus ring (1.x v134), A / Enter picks, B / Esc
 // backs out — and a tap or click works on every button just the same.
-import { TUNING } from './tuning.js?v=169';
-import { GEL_LINES } from './gels-said.js?v=169';
-import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=169';
-import { TWISTS } from './sim/daily.js?v=169';
-import { mult as heatMult } from './sim/heat.js?v=169';
-import { tiersFor, onCourse } from './sim/director/campaign.js?v=169';
-import { onCourse as fightCourse } from './sim/bossfight.js?v=169';
-import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=169';
+import { TUNING } from './tuning.js?v=170';
+import { GEL_LINES } from './gels-said.js?v=170';
+import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=170';
+import { TWISTS } from './sim/daily.js?v=170';
+import { mult as heatMult } from './sim/heat.js?v=170';
+import { tiersFor, onCourse } from './sim/director/campaign.js?v=170';
+import { onCourse as fightCourse } from './sim/bossfight.js?v=170';
+import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=170';
 
 const STR = {
   en: {
@@ -330,6 +330,8 @@ export class UI {
     b.addEventListener('pointerenter', () => { this.focusIndex = this.buttons.indexOf(b); this._focus(); });
     return b;
   }
+  // v170: a second line under a button's first (`cls`: `wrap` may break where a phone is narrow)
+  _more(b, cls, txt) { if (b && txt) b.append(el('span', `sub ${cls}`, txt)); return b; }
   _focus() {
     (this.buttons || []).forEach((b, i) => b.classList.toggle('focus', i === this.focusIndex));
     this.buttons?.[this.focusIndex]?.scrollIntoView?.({ block: 'nearest' });
@@ -366,7 +368,8 @@ export class UI {
     const worldName = (n) => t(`world${n}`).split(' · ')[0];
     const startBtn = sa.reached > 1 ? this._setting(t('startAt'), worldName(sa.at), () => this.h.onStartAt?.()) : null;
     const line = (txt, b) => [txt, b].filter(Boolean).join(' · ');
-    const arcadeBtn = this._button(m.toUpperCase(), line(t(`${m}Short`), sa.at > 1 ? fmt(sa.bestFrom) : fmt(best[m])), () => this.h.onStart(m));
+    // v170: ARCADE's best on a line of its own (one line held both, and Finnish's was cut off upright: "… · ENNÄTY…")
+    const arcadeBtn = this._more(this._button(m.toUpperCase(), t(`${m}Short`), () => this.h.onStart(m)), 'wrap', sa.at > 1 ? fmt(sa.bestFrom) : fmt(best[m]));
     const campBtn = this._button(hard ? 'HARD PAIN' : 'CAMPAIGN', t(hard ? 'campHardShort' : 'campShort'), () => this.h.onCampaign?.());
     arcadeBtn.classList.add('big', 'mode'); campBtn.classList.add('big', 'mode');
     const rows = el('div', 'list mods'); rows.append(hardBtn, ...(startBtn ? [startBtn] : []));
@@ -521,12 +524,19 @@ export class UI {
     this.optBack = null;
     const fmt = (v) => (v ? v.toLocaleString('en-US') : ''), line = (...a) => a.filter(Boolean).join(' · ');
     const h = Math.floor(d.left / 3.6e6), m = Math.floor((d.left % 3.6e6) / 6e4);
-    const run = this._button(d.mode === 'hardcade' ? `${t('todayRun')} · HARD` : t('todayRun'), line(t('dailyShort'), d.run.best ? `${t('best')} ${fmt(d.run.best)}` : '', d.run.tries ? `${t('tries')} ${d.run.tries}` : ''), () => this.h.onDaily?.());
+    // v170: each row is its name, then two short lines — what it is, and how you stand on it. The room's name and
+    // twist were in the label ("TODAY'S ROOM · NEEDLE + THE UPDRAFT"), which broke over two lines in every language,
+    // and one line under it held everything else and was cut off with "…" upright in Finnish
+    const more = (b, cls, txt) => this._more(b, cls, txt);
+    const run = more(this._button(d.mode === 'hardcade' ? `${t('todayRun')} · HARD` : t('todayRun'), t('dailyShort'), () => this.h.onDaily?.()), 'wrap', line(d.run.best ? `${t('best')} ${fmt(d.run.best)}` : '', d.run.tries ? `${t('tries')} ${d.run.tries}` : ''));
     const r = d.room, b = d.roomBest;
-    const room = r ? this._button(`${t('todayRoom')} · ${[r.level.name, twistText(r)].filter(Boolean).join(' + ')}`, line(goalText(r), b.tries ? `${b.grade} · ${fmt(b.best) || '0'} · ${t('tries')} ${b.tries}` : t('notPlayed')), () => this.h.onTodayRoom?.()) : null;
+    const room = r ? more(this._button(t('todayRoom'), [r.level.name, twistText(r)].filter(Boolean).join(' + '), () => this.h.onTodayRoom?.()), 'wrap', line(goalText(r), b.tries ? `${b.grade} · ${fmt(b.best) || '0'} · ${t('tries')} ${b.tries}` : t('notPlayed'))) : null;
+    room?.querySelector('.sub')?.classList.add('name');
     // v167: THE WEEK'S GAUNTLET (js/sim/weekly.js): five rooms, its best and tries this week, and how long it has left
     const W = d.week, wb = W?.best, wl = W ? Math.max(0, W.left) : 0, wd = Math.floor(wl / 864e5), wh = Math.floor((wl % 864e5) / 3.6e6);
-    const week = W?.info ? this._button(`${t('thisWeek')} · ${W.info.rooms.length} ${t('rooms')}`, line(wb.tries ? `${wb.grade} · ${fmt(wb.best) || '0'} · ${t('tries')} ${wb.tries}` : t('weekSub'), t(wd ? 'weekLeft' : 'weekLeftH').replace('{d}', wd).replace('{h}', wh)), () => this.h.onWeek?.()) : null;
+    // v170: THIS WEEK, not "THIS WEEK · 5 ROOMS" (its first line says five rooms; and Finnish read "5 HUONEET" where a
+    // number takes "huonetta"). Once played, the first line is how you stand; the time it has left is the second
+    const week = W?.info ? more(this._button(t('thisWeek'), wb.tries ? `${wb.grade} · ${fmt(wb.best) || '0'} · ${t('tries')} ${wb.tries}` : t('weekSub'), () => this.h.onWeek?.()), 'wrap', t(wd ? 'weekLeft' : 'weekLeftH').replace('{d}', wd).replace('{h}', wh)) : null;
     for (const x of [run, room, week]) if (x) x.classList.add('mode');
     this._panel([el('h2', null, t('today')), el('p', 'mode', `${d.day} · ${t('newIn').replace('{t}', `${h} h ${m} m`)}`), ...(room ? [room] : []), run, ...(week ? [week] : []),
       ...(room ? [] : [el('p', 'hint', t('todayNone'))]), this._button(t('back'), null, () => this.h.onTitle?.())]);
@@ -543,8 +553,10 @@ export class UI {
     row(t('weekRoomScore'), `${pts(s.score)}  ${s.grade}`);
     row(t('total').toUpperCase(), pts(s.total));
     row(t('livesLeft'), '●'.repeat(Math.max(0, s.lives)) + '○'.repeat(Math.max(0, TUNING.hero.lives - s.lives)));
-    const next = s.next, nx = this._button(t('weekNext'), `${t('weekUp')} · ${t('weekRoom').replace('{n}', s.n + 1).replace('{of}', s.of)} · ${[next.level.name, twistText(next)].filter(Boolean).join(' + ')} · ${goalText(next)}`, () => this.h.onWeekNext?.());
-    nx.classList.add('mode');
+    // v170: the next room on two lines that wrap — which room, then what it asks. One line held both and was cut
+    // off after the goal's first word ("… · SURVIVE · MO…") in every language
+    const next = s.next, nx = this._button(t('weekNext'), `${t('weekUp')} · ${t('weekRoom').replace('{n}', s.n + 1).replace('{of}', s.of)} · ${[next.level.name, twistText(next)].filter(Boolean).join(' + ')}`, () => this.h.onWeekNext?.());
+    nx.classList.add('mode'); nx.querySelector('.sub').classList.add('name', 'wrap'); nx.append(el('span', 'sub wrap', goalText(next)));
     this._panel([el('h2', null, t('through')), el('p', 'mode', `${t('thisWeek')} · ${t('weekRoom').replace('{n}', s.n).replace('{of}', s.of)} · ${[s.room.level.name, twistName(s.room)].filter(Boolean).join(' + ')}`), nx, rows,
       this._button(t('today'), null, () => this.h.onToday?.())]);
   }
@@ -682,10 +694,12 @@ export class UI {
     const row = (k, v) => rows.append(el('dt', null, k), el('dd', null, v));
     row(t('score'), r.score.toLocaleString('en-US') + (r.newBest ? `  ${t('newbest')}` : ''));
     row(r.from ? `${t('best')} · ${t('fromWorld')} ${r.from}` : t('best'), r.best.toLocaleString('en-US'));   // v85: a run from a later world against its own best
-    row(t('time'), r.time);
+    // v170: the week's result lists its five rooms, so the chain's summed TIME, KILLS and GRAZES give way to them
+    // (with them the card ran 111 px past a phone held sideways)
+    const chain = !!r.room?.week;
+    if (!chain) row(t('time'), r.time);
     if (r.gotYou && !r.gotYouKind) row(t('gotyou'), r.gotYou);
-    row(t('kills'), String(r.kills));
-    row(t('grazes'), String(r.grazes));
+    if (!chain) { row(t('kills'), String(r.kills)); row(t('grazes'), String(r.grazes)); }
     // v118: a DAILY run: today's best and how many tries, and SHARE hands the day's line to a message
     if (r.daily) { if (!r.daily.room) row(t('dailyBest'), r.daily.best.toLocaleString('en-US') + (r.daily.newBest ? `  ${t('newbest')}` : '')); row(t('tries'), String(r.daily.tries)); }   // v166: a day's room's best is the BEST row
     const share = r.daily ? this._button(t('share'), t(r.daily.week ? 'shareWeekSub' : 'shareSub'), async () => { const said = await this.h.onShare?.(r.daily.text); const s = share.querySelector('.sub'); if (said && s) s.textContent = t(said); }) : null;
@@ -699,7 +713,7 @@ export class UI {
     // before the card, the numbers and the lines (a run's AGAIN keeps its place under them)
     const again = this._button(r.room ? t('retry') : t('again'), null, () => this.h.onAgain());
     // v167: the week's five rooms, each with what it scored, or where the chain broke
-    const Wk = r.room?.week, five = Wk ? el('dl', 'stats recs') : null;
+    const Wk = r.room?.week, five = Wk ? el('dl', 'stats five') : null;   // v170: `five`, a room and its score on one line (`recs` stood the score under the name on a phone)
     if (Wk) Wk.rooms.forEach((x, i) => five.append(el('dt', null, `${i + 1} · ${[x.level.name, twistName(x)].filter(Boolean).join(' + ')}`), el('dd', null, i < Wk.scores.length ? pts(Wk.scores[i]) : i === Wk.at ? '✕' : '—')));
     // a room got through shows THROUGH (v166's TODAY'S ROOM said GAME OVER over a clear)
     const head = r.won ? t('won') : r.room?.outcome === 'fail' ? t('timeUp') : r.room?.outcome === 'clear' && (r.room.today || Wk) ? t(Wk ? 'weekThrough' : 'through') : t('over');
@@ -708,7 +722,7 @@ export class UI {
     // (index.html, the short tier) the words take the left and the buttons the right, so nothing is under the fold
     const group = (cls, kids) => { const d = el('div', cls); d.append(...kids); return d; };
     const top = group('acts top', [again]);
-    const info = group(card ? 'info got' : 'info', [...(card ? [card] : []), rows, ...(five ? [five] : []), ...(lines ? [lines] : [])]);
+    const info = group(`info${card ? ' got' : ''}${Wk ? ' week' : ''}`, [...(card ? [card] : []), rows, ...(five ? [five] : []), ...(lines ? [lines] : [])]);
     const acts = group(r.room ? 'acts' : 'acts only', [...(r.room ? [] : [again]), ...(share ? [share] : []),
       r.room?.today || Wk ? this._button(t('today'), null, () => this.h.onToday?.()) : r.room ? this._button(t('rooms'), null, () => this.h.onCampaign?.()) : this._button(t('menu'), null, () => this.h.onMenu()),   // v166
       this._button(t('options'), null, () => this.openOptions(() => { this.results(r); this._focusOn(t('options')); }))]);

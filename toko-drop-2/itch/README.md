@@ -11,7 +11,9 @@ Everything for the itch.io page, in one place. Upload from here.
 
 Settings (owner, 18 Nov 2026): HTML, played in the browser, 960 × 540, Mobile friendly on, Fullscreen button on, "Automatically start on page load" off, pricing "$0 or donate", release status In development.
 
-Only the current version's `.html` is kept here. When a new version ships, its file replaces this one: `tokodropv169.html`, and so on. The folder follows every release; uploading to itch can lag behind it (owner, 19 Nov: "We can push later versions to itch, but keep the folder up to date"). How each part is made is in `../AGENTS.md`, "The itch.io upload".
+**The file is rebuilt every 10 or 20 versions, not every release** (owner, 18 Dec 2026: "Only ship itch.io every 10 or 20 versions"). The live site, `main` and Sharez get every version; this folder holds the last build, v169, until the next one is due (with the tenth polish version, v177 or later, and re-shot pictures).
+
+Only the current build's `.html` is kept here. When a new version ships, its file replaces this one: `tokodropv169.html`, and so on. The folder follows every release; uploading to itch can lag behind it (owner, 19 Nov: "We can push later versions to itch, but keep the folder up to date"). How each part is made is in `../AGENTS.md`, "The itch.io upload".
 
 The screenshots read `webgl2` in the corner because they were rendered in a container without WebGPU. The game looks the same either way.
 
