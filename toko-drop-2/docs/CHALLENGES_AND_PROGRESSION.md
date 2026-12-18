@@ -70,6 +70,8 @@ mbace1.github.io/Suds-Jack/toko-drop-2/
 ```
 The emoji are the week's grades so far: S/A green, B/C yellow, F or unplayed black. The strip is text only, with no images, and it is the same in every language except the words.
 
+**Built in v178** (`js/sim/daily.js` `weekStrip`, `roomLine`): the `WEEK` line is on TODAY'S ROOM's share line, which was built in v166 as a line of its own apart from the run's. Monday first, UTC. A D (through, under the C line), which this section does not name, is yellow. The line is English, as the run's is.
+
 ## 4. THIS WEEK: the weekly
 
 - **THE WEEK'S GAUNTLET.** Five generated rooms in a row, from the same offline calendar but a tier harder. One set of three hits for the whole chain. The fifth room is a **boss room**, with one of the nine bosses under one twist mod.

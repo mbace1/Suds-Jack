@@ -67,7 +67,7 @@ Classic `toko-drop/` remains the historical / hub v221 lineage. Godot port follo
 | Campaign challenges as portable Arcade strategies | Campaign rooms + mutators exist; "strategy export to Arcade" not named as a system | Design + plumbing |
 | Joint merge process | No producer checklist yet | Process |
 | Arcade = deliberate enemy/wave curriculum | Wave directors exist; "history of gaming" curriculum still open in roadmap | Content design |
-| Daily/weekly challenges and progression (owner, 1 Dec 2026: "Plan a system…") | DAILY run (v118), grades, crown, RECORDS; nothing builds up across sessions | [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md): all six §9 questions answered (decision log, 1–6 Dec). **SHIPPED:** TODAY'S ROOM (v166), THE WEEK'S GAUNTLET (v167). **LOCKED-NOT-BUILT:** MODS, DROPS and the level's looks, the calendar, the share line's week strip. GEL FILE and FEATS stay PROPOSAL |
+| Daily/weekly challenges and progression (owner, 1 Dec 2026: "Plan a system…") | DAILY run (v118), grades, crown, RECORDS; nothing builds up across sessions | [`docs/CHALLENGES_AND_PROGRESSION.md`](docs/CHALLENGES_AND_PROGRESSION.md): all six §9 questions answered (decision log, 1–6 Dec). **SHIPPED:** TODAY'S ROOM (v166), THE WEEK'S GAUNTLET (v167), the share line's week strip (v178). **LOCKED-NOT-BUILT:** MODS, DROPS and the level's looks, the calendar (next, owner 18 Dec). GEL FILE and FEATS stay PROPOSAL |
 
 ---
 
@@ -266,6 +266,11 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
   - v176: on a big screen everything written is drawn larger (1.3× from 1400 × 880, 1.5× from 1800 × 1000, 2× from 2400 × 1350, 3× from 3600 × 2000). The steps are the agent's; they are the `--big` lines at the top of `index.html`'s style.
   - v177: the mouse is a crosshair over the floor during a run.
 - **Where the itch file stands:** `itch/tokodropv177.html`, built with the tenth polish version, with the kit's 11 screenshots and its GIF re-shot from the same build. The next is due between v187 and v197. On itch itself the upload is still v155 until Mikael replaces it (`itch/README.md` has the five steps).
+
+### Decision 18 Dec 2026 — the week strip, then the calendar
+- **Mikael:** "Week strip and calendar? Explain", then, to the agent's account of the two (the strip a fourth line of squares on the share text; the calendar a month grid in RECORDS that only records, with no streak and nothing that resets) and its offer to build the strip first and the calendar after: "Go".
+- **Locks:** Both are built, in that order, as the plan has them (`docs/CHALLENGES_AND_PROGRESSION.md` §3.4 and §5.3). Neither adds a mode, a rule or a score.
+- **Calls the agent made in the strip (v178; not locks):** a D is a yellow square (the plan names none for it); only TODAY'S ROOM's line has the strip, because the squares are the room's grades (the plan drew the run and the room on one line; they were built as two).
 
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 

@@ -44,5 +44,16 @@ export function dailyLevel(base, e) {
   return L;
 }
 
+// v178: the share line's week strip (the plan's §3.4). The week's seven days, Monday first (UTC, as the week's
+// gauntlet counts them), each a square for the grade kept for that day's room: S or A green, B or C yellow, F or a
+// day not played black. A D (through the room, under its C line) is yellow too: the plan names no square for it,
+// and it is a room got through, which black would not say. `gradeOf(day)` gives the grade kept for a day ('S' … 'F') or null; no clock is read here
+export const weekDays = (week) => Array.from({ length: 7 }, (_, i) => new Date(new Date(`${week}T00:00:00Z`).getTime() + i * 864e5).toISOString().slice(0, 10));
+export const stripSquare = (g) => (g === 'S' || g === 'A' ? '🟩' : g === 'B' || g === 'C' || g === 'D' ? '🟨' : '⬛');
+export const weekStrip = (week, gradeOf) => weekDays(week).map((d) => stripSquare(gradeOf(d))).join('');
+// the line SHARE hands over for TODAY'S ROOM (English, as the run's line is): the day, this try's grade and score,
+// the room and its twist, which try, the week so far, and where to play it
+export const roomLine = ({ day, grade, score, name, twist, tries, strip, url }) => `TOKO DROP · TODAY'S ROOM ${day}\n${grade} ${score.toLocaleString('en-US')} — ${name} + ${twist} · try ${tries}\nWEEK ${strip}\n${url}`;
+
 // the day's entry, or null when the calendar has none (the file ran out): TODAY then offers the run alone
 export const dayEntry = (cal, day) => cal?.days?.find((e) => e.day === day) ?? null;

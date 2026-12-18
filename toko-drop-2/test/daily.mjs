@@ -5,13 +5,13 @@
 // stream (an ordinary run) how they played moves the waves after the first.
 //
 //   node test/daily.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=177';
-import { TUNING as T } from '../js/tuning.js?v=177';
-import { dailySeed } from '../js/sim/rng.js?v=177';
+import { createWorld, step, api } from '../js/sim/world.js?v=178';
+import { TUNING as T } from '../js/tuning.js?v=178';
+import { dailySeed } from '../js/sim/rng.js?v=178';
 import { readFileSync } from 'node:fs';
-import { rooms } from '../js/sim/director/campaign.js?v=177';
-import { TWISTS, shaped, dailyLevel, dayEntry } from '../js/sim/daily.js?v=177';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade, WEEK_ROOMS } from '../js/sim/weekly.js?v=177';
+import { rooms } from '../js/sim/director/campaign.js?v=178';
+import { TWISTS, shaped, dailyLevel, dayEntry, weekDays, stripSquare, weekStrip, roomLine } from '../js/sim/daily.js?v=178';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade, WEEK_ROOMS } from '../js/sim/weekly.js?v=178';
 import { SKILLS, prng, think } from '../scripts/bot.mjs';
 
 let failed = 0, passed = 0;
@@ -162,6 +162,20 @@ const busy = (i) => { const a = i * dt * 1.7; return { mx: Math.cos(a), mz: Math
     through++; sum += end.score; lives = w.hero.lives;
   }
   check('the first week\'s chain plays through for the sharp bot on one set of hits, above its C line', through === WEEK_ROOMS && sum > e.tiers.C, `${through}/${WEEK_ROOMS} rooms, ${sum} vs C ${e.tiers.C}`);
+}
+
+// v178: the share line's week strip
+{
+  const days = weekDays('2026-12-28');
+  check('a week is seven days, Monday first, across a month and a year', days.length === 7 && days[0] === '2026-12-28' && days[3] === '2026-12-31' && days[4] === '2027-01-01' && days[6] === '2027-01-03', days.join(' '));
+  check('every week in the calendar starts on the Monday its days are counted from', JSON.parse(readFileSync(new URL('../levels/weekly.json', import.meta.url), 'utf8')).weeks.every((e) => weekDays(e.week)[0] === e.week && weekOf(weekDays(e.week)[6]) === e.week));
+  const sq = Object.fromEntries(['S', 'A', 'B', 'C', 'D', 'F', null, undefined].map((g) => [String(g), stripSquare(g)]));
+  check('S and A are green, B, C and D yellow, F and a day not played black', sq.S === '🟩' && sq.A === '🟩' && sq.B === '🟨' && sq.C === '🟨' && sq.D === '🟨' && sq.F === '⬛' && sq.null === '⬛' && sq.undefined === '⬛', JSON.stringify(sq));
+  const kept = { '2026-12-14': 'S', '2026-12-15': 'C', '2026-12-16': 'F', '2026-12-18': 'A', '2026-12-21': 'S' };   // the 21st is the next week's Monday
+  const strip = weekStrip('2026-12-14', (d) => kept[d] ?? null);
+  check('the strip is the week\'s seven squares in order, and no other week\'s', strip === '🟩🟨⬛⬛🟩⬛⬛', strip);
+  const line = roomLine({ day: '2026-12-18', grade: 'A', score: 12345, name: 'NEEDLE', twist: 'THE UPDRAFT', tries: 2, strip, url: 'https://example.test/' });
+  check('the room\'s share line: the day, the grade and score, the room and twist, the try, the week, the address', line === "TOKO DROP · TODAY'S ROOM 2026-12-18\nA 12,345 — NEEDLE + THE UPDRAFT · try 2\nWEEK 🟩🟨⬛⬛🟩⬛⬛\nhttps://example.test/", JSON.stringify(line));
 }
 
 console.log(failed ? `\n✗ daily: ${failed} failed, ${passed} passed` : `✔ daily: ${passed} checks`);
