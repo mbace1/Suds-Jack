@@ -205,6 +205,21 @@
     #menu .item.setting .val { font-size: 14px; letter-spacing: .1em; font-weight: 700; color: var(--gold); white-space: nowrap; }
     #menu .item.setting.focus { outline-offset: -2px; }
     #menu .item.off { opacity: .45; cursor: default; }
+    /* v179: RECORDS' CALENDAR — seven days and the week's grade to a row */
+    #menu .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1fr); gap: 3px; margin: 2px auto 8px; max-width: 420px; }
+    #menu .cal .wd { font-size: 10px; color: var(--dim); letter-spacing: .08em; padding-bottom: 1px; }
+    #menu .cal .day, #menu .cal .wk { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.13); }
+    #menu .cal .day.out { border-color: transparent; }
+    #menu .cal .day .n { position: absolute; left: 3px; top: 1px; font-size: 9px; font-weight: 400; color: var(--dim); }
+    #menu .cal .day .g { font-size: 17px; font-weight: 800; line-height: 1; }
+    #menu .cal .day.on { border-color: rgba(255,255,255,.42); background: rgba(255,255,255,.05); }
+    #menu .cal .day.now { border-color: var(--gold); }
+    #menu .cal .day.ahead { opacity: .4; }
+    #menu .cal .day .up { position: absolute; right: 3px; top: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+    #menu .cal .wk, #menu .cal .wkh { margin-left: 5px; }
+    #menu .cal .wk { border-style: dashed; font-size: 15px; font-weight: 800; }
+    #menu .cal .wk.on { border-style: solid; border-color: rgba(255,255,255,.42); }
+    #menu .mode.month { color: var(--ink); letter-spacing: .22em; margin-bottom: 6px; }
     #menu .row { display: flex; gap: 8px; }
     #menu .row .item { flex: 1 1 0; min-width: 0; }
     #menu .row .item .label { font-size: 14px; letter-spacing: .12em; }
@@ -303,6 +318,13 @@
       #menu > .list.set.b .group:first-child { margin-top: 2px; }
       #menu > .list { align-self: start; }
       #menu[data-screen="options"] > .item, #menu[data-screen="records"] > .item { align-self: start; }
+      #menu[data-screen="records"] > .item.tocal { grid-column: 1 / -1; }
+      /* v179: the CALENDAR on a short screen — the month's page on the left; its name, the months to turn to, what
+         the marks mean and BACK on the right. Its cells are as tall as six weeks leave room for, not square */
+      #menu[data-screen="calendar"] { grid-template-rows: auto auto auto auto 1fr; }
+      #menu[data-screen="calendar"] > .cal { grid-column: 1; grid-row: 2 / span 4; margin: 0; align-self: start; }
+      #menu[data-screen="calendar"] > .mode, #menu[data-screen="calendar"] > .row, #menu[data-screen="calendar"] > .hint, #menu[data-screen="calendar"] > .item { grid-column: 2; grid-row: auto; align-self: start; }
+      #menu[data-screen="calendar"] .cal .day, #menu[data-screen="calendar"] .cal .wk { aspect-ratio: auto; height: clamp(30px, calc((92vh / var(--big) - 96px) / 6), 44px); }
     }
     /* v168: a RESULT on any screen wide enough for it (a short one, or 860 px and wider: a desktop window, itch's
        frame, an iPad sideways) — the words on the left (the gel that got you over the numbers and the grade lines),
@@ -418,7 +440,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v178<span id="backend"></span></div>
+  <div id="ver">2.0 · v179<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -539,6 +561,6 @@
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=178"></script>
+  <script type="module" src="js/main.js?v=179"></script>
 </body>
 </html>
