@@ -2,14 +2,14 @@
 // crisp vector type on near-black (DIRECTION). Menus are pad-first — a d-pad
 // or arrow keys move a gold focus ring (1.x v134), A / Enter picks, B / Esc
 // backs out — and a tap or click works on every button just the same.
-import { TUNING } from './tuning.js?v=167';
-import { GEL_LINES } from './gels-said.js?v=167';
-import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=167';
-import { TWISTS } from './sim/daily.js?v=167';
-import { mult as heatMult } from './sim/heat.js?v=167';
-import { tiersFor, onCourse } from './sim/director/campaign.js?v=167';
-import { onCourse as fightCourse } from './sim/bossfight.js?v=167';
-import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=167';
+import { TUNING } from './tuning.js?v=168';
+import { GEL_LINES } from './gels-said.js?v=168';
+import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=168';
+import { TWISTS } from './sim/daily.js?v=168';
+import { mult as heatMult } from './sim/heat.js?v=168';
+import { tiersFor, onCourse } from './sim/director/campaign.js?v=168';
+import { onCourse as fightCourse } from './sim/bossfight.js?v=168';
+import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=168';
 
 const STR = {
   en: {
@@ -145,6 +145,8 @@ export function timeText(seconds) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
+const SIDE = 440;    // v168: and this tall or less (a phone held sideways), the campaign's chart stands beside its grid
+const SHORT = 640;   // v168: a screen this tall or less is the short tier (index.html: `max-height: 640px`), was 520
 export class UI {
   constructor(handlers) {
     this.h = handlers;
@@ -315,6 +317,9 @@ export class UI {
   // v125 (the state audit): `screen` — which panel is up ('title', 'rooms', 'room', 'options', 'records', 'pause',
   // 'results', 'ending', 'today', 'weekStep', 'none'), set by each panel as it draws. What main.js redraws on a switch, what Start and P
   // do in a pause, and what a test or an agent reads (`__toko.machines.screen`) instead of a heading's English text
+  // v168: the panel carries the screen's name (`data-screen`), so the layout can tell a result from SETTINGS
+  get screen() { return this._screen; }
+  set screen(v) { this._screen = v; if (this.menuEl) this.menuEl.dataset.screen = v; }
   hide() { this.menuEl.hidden = true; this.buttons = []; this.hudEl?.classList.remove('under'); this.screen = 'none'; }
   _button(label, sub, fn, disabled = false) {
     const b = el('button', 'item');
@@ -404,7 +409,11 @@ export class UI {
     const at = played?.focus ?? played?.next ?? flat.find((r) => r.open && !r.grade)?.id ?? flat[0]?.id;
     // the route: every room, how hard each is, and what you have paid on it
     const route = el('div', 'route-wrap');
-    route.append(routeChart(flat, { width: Math.min(560, Math.max(260, (window.innerWidth || 600) - 80)), height: (window.innerHeight || 800) < 520 ? 36 : 54, focus: at }));
+    // v168: on a phone held sideways the chart stands beside the grid (index.html, 440 px and under), in what the
+    // grid leaves of the panel, and taller for it
+    const vw = window.innerWidth || 600, vh = window.innerHeight || 800, beside = vw > vh && vh <= SIDE;
+    route.append(routeChart(flat, beside ? { width: Math.max(180, Math.min(380, Math.round(Math.min(vw * 0.94, 820) - 36 - 16 - (96 + 6 * 48)))), height: 96, focus: at }
+      : { width: Math.min(560, Math.max(260, vw - 80)), height: vh <= SHORT ? 36 : 54, focus: at }));
     items.push(route);
     if (played?.grade) {
       // the room just cleared: its grade, its number, and the S line when it is not an S yet
@@ -587,12 +596,16 @@ export class UI {
   // reduce motion and the language (1.x). One list, three small headings
   _playerRows(o) {
     const pct = (v) => `${Math.round((v ?? 1) * 100)}%`, sz = (k) => t(`sz${k[0].toUpperCase()}${k.slice(1)}`), onOff = (v) => t(v ? 'on' : 'off');
-    const list = el('div', 'list');
+    // v168: two lists, SOUND and the rest: one under the other upright (as one list was), side by side on a short
+    // screen (index.html, the short tier), where one list in one column left BACK a box the height of the panel
+    const list = el('div', 'list set a'), rest = el('div', 'list set b');
     list.append(
       el('p', 'group', t('grpSound')),
       this._setting(t('volume'), pct(o.volume), () => this.h.onVolume?.()),
       this._setting(t('music'), pct(o.music), () => this.h.onMusic?.()),
       this._setting(t('setIntro'), onOff(o.introVoice !== false), () => this.h.onIntroVoice?.()),
+    );
+    rest.append(
       el('p', 'group', t('grpControls')),
       this._setting(t('setHand'), t(o.hand === 'left' ? 'handL' : 'handR'), () => this.h.onHand?.()),
       this._setting(t('setStick'), sz(o.stick ?? 'normal'), () => this.h.onStick?.()),
@@ -600,7 +613,7 @@ export class UI {
       this._setting(t('setMotion'), onOff(o.reduceMotion), () => this.h.onMotion?.()),
       this._setting(t('setLang'), t('langVal'), () => this.h.onLang?.()),
     );
-    return [list];
+    return [list, rest];
   }
   // ?dev only (v156): the test switches (DASH, DASH BY, GEL HP: from the next run), the look comparisons (GELS,
   // render/sdf.js; WORLDS, v23; STYLE, render/style.js; LENS, render/lens.js), SPLATTER (render/goo.js), the DEAD
@@ -690,9 +703,16 @@ export class UI {
     if (Wk) Wk.rooms.forEach((x, i) => five.append(el('dt', null, `${i + 1} · ${[x.level.name, twistName(x)].filter(Boolean).join(' + ')}`), el('dd', null, i < Wk.scores.length ? pts(Wk.scores[i]) : i === Wk.at ? '✕' : '—')));
     // a room got through shows THROUGH (v166's TODAY'S ROOM said GAME OVER over a clear)
     const head = r.won ? t('won') : r.room?.outcome === 'fail' ? t('timeUp') : r.room?.outcome === 'clear' && (r.room.today || Wk) ? t(Wk ? 'weekThrough' : 'through') : t('over');
-    this._panel([el('h2', null, head), el('p', 'mode', r.won ? `${modeLine} · ${t('wonSub')}` : Wk ? `${t('thisWeek')} ${Wk.key} · ${t('gGauntlet')} · ${Wk.scores.length}/${Wk.rooms.length}` : r.room ? `${r.room.today ? `${t('todayRoom')} ${r.room.today} · ` : ''}${[r.room.name, twistText(r.room)].filter(Boolean).join(' + ')} · ${goalText(r.room)}` : modeLine), ...(r.room ? [again] : []), ...(card ? [card] : []), rows, ...(five ? [five] : []), ...(lines ? [lines] : []),
-      ...(r.room ? [] : [again]), ...(share ? [share] : []), r.room?.today || Wk ? this._button(t('today'), null, () => this.h.onToday?.()) : r.room ? this._button(t('rooms'), null, () => this.h.onCampaign?.()) : this._button(t('menu'), null, () => this.h.onMenu()),   // v166
+    // v168: the card in three parts — what it says (`info`: the gel, the numbers, the lines) and what you can do
+    // (`acts`; a room's RETRY first, in `top`). Upright they read down the page as before; on a short screen
+    // (index.html, the short tier) the words take the left and the buttons the right, so nothing is under the fold
+    const group = (cls, kids) => { const d = el('div', cls); d.append(...kids); return d; };
+    const top = group('acts top', [again]);
+    const info = group(card ? 'info got' : 'info', [...(card ? [card] : []), rows, ...(five ? [five] : []), ...(lines ? [lines] : [])]);
+    const acts = group(r.room ? 'acts' : 'acts only', [...(r.room ? [] : [again]), ...(share ? [share] : []),
+      r.room?.today || Wk ? this._button(t('today'), null, () => this.h.onToday?.()) : r.room ? this._button(t('rooms'), null, () => this.h.onCampaign?.()) : this._button(t('menu'), null, () => this.h.onMenu()),   // v166
       this._button(t('options'), null, () => this.openOptions(() => { this.results(r); this._focusOn(t('options')); }))]);
+    this._panel([el('h2', null, head), el('p', 'mode', r.won ? `${modeLine} · ${t('wonSub')}` : Wk ? `${t('thisWeek')} ${Wk.key} · ${t('gGauntlet')} · ${Wk.scores.length}/${Wk.rooms.length}` : r.room ? `${r.room.today ? `${t('todayRoom')} ${r.room.today} · ` : ''}${[r.room.name, twistText(r.room)].filter(Boolean).join(' + ')} · ${goalText(r.room)}` : modeLine), ...(r.room ? [top] : []), info, acts]);
   }
 
   // A room's result against its lines: S, A, B in its own number, C, F —

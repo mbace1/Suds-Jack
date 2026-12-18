@@ -13,10 +13,10 @@
 //   node scripts/soak.mjs                          every arcade world and every room, three bots, 6 seeds
 //   node scripts/soak.mjs --seeds 12 --skills sharp,still --part 1/4
 import { readFileSync } from 'node:fs';
-import { createWorld, step } from '../js/sim/world.js?v=167';
-import { TUNING as T } from '../js/tuning.js?v=167';
-import { rooms } from '../js/sim/director/campaign.js?v=167';
-import { ceiling } from '../js/sim/heat.js?v=167';
+import { createWorld, step } from '../js/sim/world.js?v=168';
+import { TUNING as T } from '../js/tuning.js?v=168';
+import { rooms } from '../js/sim/director/campaign.js?v=168';
+import { ceiling } from '../js/sim/heat.js?v=168';
 import { SKILLS, prng, think } from './bot.mjs';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
