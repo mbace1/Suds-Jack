@@ -130,7 +130,9 @@
     #menu[hidden] { display: none; }
     /* v89: the title wears the logo the icon wears (1.x's brushed mark, scripts/itch-logo-1x.png, inlined below as
        --logo so no file travels with it); "no need for 2.0" (owner), so no numeral under it */
-    #menu .logo { width: min(62vw, 300px); aspect-ratio: 684 / 416; margin: 2px auto 12px; background: var(--logo) center / contain no-repeat;
+    /* v168: and it gives way to a short window — a 1366 x 768 laptop's is ~650 px tall, where the title (615 px
+       with the logo at 300, 630 in Finnish) scrolled by a line: 452 is the title without its logo */
+    #menu .logo { width: min(62vw, 300px, max(120px, calc((92vh - 452px) * 1.644))); aspect-ratio: 684 / 416; margin: 2px auto 12px; background: var(--logo) center / contain no-repeat;
       filter: drop-shadow(0 2px 10px rgba(0,0,0,.55)); }
     #menu h2 { font-size: 20px; letter-spacing: .25em; margin: 4px 0 10px; font-weight: 700; }
     #menu h2.win { color: var(--amber); }
@@ -173,6 +175,9 @@
     #menu .list { text-align: left; margin: 0 0 10px; }
     #menu .list .group { margin: 14px 12px 2px; font-size: 11px; letter-spacing: .3em; color: var(--dim); }
     #menu .list .group:first-child { margin-top: 2px; }
+    /* v168: SETTINGS is two lists (side by side on a short screen); upright they stand as the one list they were */
+    #menu .list.set.a { margin-bottom: 0; }
+    #menu .list.set.b .group:first-child { margin-top: 14px; }
     #menu .item.setting { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; margin: 0; padding: 0 12px;
       border: 0; border-bottom: 1px solid rgba(255,255,255,.12); text-align: left; }
     #menu .item.setting .label { font-size: 14px; letter-spacing: .14em; }
@@ -236,8 +241,11 @@
     #menu .item.go.hard-go { border-color: rgba(255,106,90,.6); }
     @media (prefers-reduced-motion: reduce) { #menu .item .switch, #menu .item .switch .knob { transition: none; animation: none !important; } }
     /* a phone held sideways is ~400 px tall: two columns, so the whole title
-       (the test switches included) shows without scrolling */
-    @media (orientation: landscape) and (max-height: 520px) {
+       (the test switches included) shows without scrolling.
+       v168: the SHORT TIER is 640 px and under (was 520): itch.io's frame is 960 x 540 (itch/README.md) and stood
+       between the two layouts, on the tall one, so the title, SETTINGS, the campaign and a room's result were each
+       cut off at the bottom of the frame. js/ui.js's SHORT is the same number. */
+    @media (orientation: landscape) and (max-height: 640px) {
       #menu { width: min(94vw, 820px); display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; align-content: start; }
       #menu > .logo, #menu > .hint, #menu > h2, #menu > .mode, #menu > .stats, #menu > .world, #menu > .played, #menu > .gelcard, #menu > .grid, #menu > .route-wrap, #menu > .goal, #menu > canvas.chart, #menu > .teaches, #menu > .skills, #menu > .tiers, #menu > .best, #menu > .hardtag { grid-column: 1 / -1; }
       /* v89: on a phone held sideways the stack takes the left column and CONTINUE, FROM WORLD and MENU the right, so nothing scrolls */
@@ -252,7 +260,9 @@
       #menu > .hint { grid-row: 6; }
       #menu .stack .item.big { min-height: 64px; padding: 10px 14px; margin: 4px 0; }
       #menu .stack .item.big .label { font-size: 19px; letter-spacing: .18em; }
-      #menu .logo { width: min(29vw, 158px); margin: 0 auto 0; }   /* v156: 176 → 158, so the tidied title fits a phone held sideways */
+      /* v156: 176 → 158, so the tidied title fits a phone held sideways. v168: and it grows with the height above a
+         phone's 390, to 278 px in itch's frame, where 158 left the title half empty */
+      #menu .logo { width: min(29vw, max(158px, calc(158px + (100vh - 390px) * .9))); margin: 0 auto 0; }
       #menu .item { margin: 4px 0; }
       #menu .hint { margin-top: 4px; }
       /* the campaign's six rows fit a phone held sideways without scrolling */
@@ -261,6 +271,46 @@
       #menu h2 { margin: 0 0 4px; }
       #menu .tile { min-height: 0; }
       #menu > .mode { margin-bottom: 4px; }
+      /* v168: SETTINGS — SOUND on the left, CONTROLS and GENERAL on the right, RECORDS and BACK under them. It was
+         one list down the left and BACK stretched into a box the height of the panel on the right */
+      #menu > .list.set { align-self: start; margin-bottom: 2px; }
+      #menu > .list.set.b .group:first-child { margin-top: 2px; }
+      #menu > .list { align-self: start; }
+      #menu[data-screen="options"] > .item, #menu[data-screen="records"] > .item { align-self: start; }
+    }
+    /* v168: a RESULT on any screen wide enough for it (a short one, or 860 px and wider: a desktop window, itch's
+       frame, an iPad sideways) — the words on the left (the gel that got you over the numbers and the grade lines),
+       the buttons on the right, RETRY first. On a short screen it was one column cut in two by auto-placement: RETRY
+       beside an empty half, and SHARE, TODAY and SETTINGS under the fold; on a laptop's window a room you died in
+       ran 85 px past the card. Upright on a phone it is one column, as it was */
+    @media (orientation: landscape) and (max-height: 640px), (min-width: 860px) {
+      #menu[data-screen="results"] { width: min(94vw, 820px); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr; column-gap: 12px; align-content: start; }
+      #menu[data-screen="results"] > h2, #menu[data-screen="results"] > .mode { grid-column: 1 / -1; }
+      #menu[data-screen="results"] > .mode { margin-bottom: 6px; }
+      #menu > .info { grid-column: 1; grid-row: 3 / span 2; }
+      /* with the gel that got you on the card, the numbers and the grade lines share a row under it */
+      #menu > .info.got { display: grid; grid-template-columns: auto auto; gap: 0 18px; justify-content: center; align-items: start; align-content: start; }
+      #menu > .info.got > .gelcard, #menu > .info.got > .stats.recs, #menu > .info.got > .stats:last-child { grid-column: 1 / -1; }
+      #menu > .info > .stats { margin: 4px 0 6px; gap: 4px 14px; }
+      #menu > .info > .tiers { margin: 2px 0 4px; }
+      #menu > .info > .gelcard { margin: 2px 0 8px; }
+      #menu > .acts { grid-column: 2; align-self: start; }
+      #menu > .acts.top { grid-row: 3; }
+      #menu > .acts:not(.top) { grid-row: 4; }
+      #menu > .acts.only { grid-row: 3 / span 2; }
+      #menu > .acts .item { margin: 4px 0; }
+      #menu > .acts .item:first-child { margin-top: 0; }
+    }
+    /* v168: a phone held sideways (440 px and under) — the CAMPAIGN's grid on the left, whole, its tiles 44 px (they
+       were 42), and the route's chart, the room just played and BACK on the right. One column needed 438 px of the
+       357 a phone gives, so the sixth world and BACK were under the fold */
+    @media (orientation: landscape) and (max-height: 440px) {
+      #menu { padding: 12px 18px 10px; }
+      #menu[data-screen="rooms"] { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 16px; }
+      #menu[data-screen="rooms"] > .grid { grid-column: 1; grid-row: 2 / span 3; grid-template-columns: minmax(56px, auto) repeat(var(--cols, 6), 44px); margin: 0; }
+      #menu[data-screen="rooms"] > .route-wrap { grid-column: 2; grid-row: 2; margin: 0 0 6px; }
+      #menu[data-screen="rooms"] > .played { grid-column: 2; grid-row: 3; align-self: start; font-size: 12px; }
+      #menu[data-screen="rooms"] > .item { grid-column: 2; grid-row: 4; align-self: end; margin: 0; }
     }
     #menu .hint { margin-top: 12px; font-size: 10px; font-weight: 400; line-height: 1.5; color: var(--dim); letter-spacing: .06em; }
     #menu .stats { display: grid; grid-template-columns: auto auto; gap: 6px 16px; justify-content: center; margin: 4px 0 12px; text-align: left; }
@@ -316,7 +366,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v167<span id="backend"></span></div>
+  <div id="ver">2.0 · v168<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -436,6 +486,6 @@
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=167"></script>
+  <script type="module" src="js/main.js?v=168"></script>
 </body>
 </html>

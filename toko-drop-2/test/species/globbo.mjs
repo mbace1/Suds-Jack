@@ -5,10 +5,10 @@
 // against the sim stepping on its fixed 1/60 s, and the look against 1.x's
 // one-mesh transform.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=167';
-import { TUNING as T } from '../../js/tuning.js?v=167';
-import behaviour, { lunge } from '../../js/sim/species/globbo.js?v=167';
-import look from '../../js/render/looks/globbo.js?v=167';
+import { createWorld, step, api } from '../../js/sim/world.js?v=168';
+import { TUNING as T } from '../../js/tuning.js?v=168';
+import behaviour, { lunge } from '../../js/sim/species/globbo.js?v=168';
+import look from '../../js/render/looks/globbo.js?v=168';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
