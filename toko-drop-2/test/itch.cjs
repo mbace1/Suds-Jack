@@ -208,6 +208,16 @@ server.listen(0, '127.0.0.1', async () => {
     await page.evaluate(() => __toko.ui.h.onPause()); await page.waitForTimeout(200);
     cur = await page.evaluate(() => getComputedStyle(document.body).cursor);
     check(cur !== 'crosshair', `the mouse: in a pause it is not a crosshair (${cur})`);
+    // v178: the share line's week strip reads the grades kept for the week's days (js/main.js weekSoFar): a week of
+    // saves put in by hand (Monday S, Tuesday C, Wednesday F, Friday A, and the Monday after, which is another week's)
+    {
+      const strip = await page.evaluate(() => { const put = (d, g) => localStorage.setItem(`toko2.daily.room.${d}`, JSON.stringify({ best: 100, tries: 1, grade: g }));
+        put('2026-11-30', 'S'); put('2026-12-01', 'C'); put('2026-12-02', 'F'); put('2026-12-04', 'A'); put('2026-12-07', 'S');
+        const r = [__toko.weekStrip('2026-12-03'), __toko.weekStrip('2026-12-06')];
+        for (const d of ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-04', '2026-12-07']) localStorage.removeItem(`toko2.daily.room.${d}`);
+        return r; });
+      check(strip[0] === '🟩🟨⬛⬛🟩⬛⬛' && strip[1] === strip[0], `the share line's week strip is the week's kept grades, Monday first, whichever day of it is asked (${strip.join(' / ')})`);
+    }
     // a phone held upright has one column: every direction is back or on a button, as before
     await page.setViewportSize({ width: 390, height: 844 }); await show('title');
     await leads('the title in one column', 'ARCADE', ['ArrowRight'], 'HARD');
