@@ -4,14 +4,14 @@ Everything for the itch.io page, in one place. Upload from here.
 
 | File | What it is | Where it goes on itch |
 |---|---|---|
-| `tokodropv167.html` | The whole game, v167, in one file: code, three.js and all 36 rooms | **Uploads**: tick "This file will be played in the browser" |
+| `tokodropv168.html` | The whole game, v168, in one file: code, three.js and all 36 rooms | **Uploads**: tick "This file will be played in the browser" |
 | `cover.png` | The cover the owner picked on 30 Oct ("core"), 1260 × 1000 | **Cover image** (itch asks for 630 × 500; this is 2×) |
-| `screenshots/` | 11 pictures at 1920 × 1080, from the v166 build (v167 changes no picture): the nine arcade worlds mid-fight, the campaign grid, a boss room | **Screenshots** |
+| `screenshots/` | 11 pictures at 1920 × 1080, from the v166 build (v167 and v168 change no picture): the nine arcade worlds mid-fight, the campaign grid, a boss room | **Screenshots** |
 | `gif/` | All nine worlds in 16 s, ending on the logo, from the v166 build: `tokodrop-nine-worlds.gif` (480 px, 8 MB) and `-small.gif` (360 px, about 3 MB) | **Screenshots** (itch plays GIFs there) |
 
 Settings (owner, 18 Nov 2026): HTML, played in the browser, 960 × 540, Mobile friendly on, Fullscreen button on, "Automatically start on page load" off, pricing "$0 or donate", release status In development.
 
-Only the current version's `.html` is kept here. When a new version ships, its file replaces this one: `tokodropv167.html`, and so on. The folder follows every release; uploading to itch can lag behind it (owner, 19 Nov: "We can push later versions to itch, but keep the folder up to date"). How each part is made is in `../AGENTS.md`, "The itch.io upload".
+Only the current version's `.html` is kept here. When a new version ships, its file replaces this one: `tokodropv168.html`, and so on. The folder follows every release; uploading to itch can lag behind it (owner, 19 Nov: "We can push later versions to itch, but keep the folder up to date"). How each part is made is in `../AGENTS.md`, "The itch.io upload".
 
 The screenshots read `webgl2` in the corner because they were rendered in a container without WebGPU. The game looks the same either way.
 
@@ -19,20 +19,20 @@ Live copy of this folder: https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/
 
 ---
 
-## The next upload: v167 (plan, 1 Dec 2026; moved to v167 on 6 Dec)
+## The next upload: v168 (plan, 1 Dec 2026; moved to v167 on 6 Dec and v168 on 18 Dec)
 
-**On itch now:** v155 (18 Nov, DESIGN.md decision log). **Ready:** v167, built and checked 6 Dec. Twelve versions sit between them.
+**On itch now:** v155 (18 Nov, DESIGN.md decision log). **Ready:** v168, built and checked 18 Dec. Thirteen versions sit between them.
 
 ### Checked on the file itself (AGENTS.md, "Before handing it over")
 - **Served alone**, the file makes no request besides the page itself.
-- **The title** reads `2.0 · v167`.
-- **TODAY'S ROOM loads** from inside the file (6 Dec: PULSE + THE DARK), and so does **THE WEEK'S GAUNTLET** (its five rooms).
+- **The title** reads `2.0 · v168`, and in a 960 × 540 frame (itch's) it shows whole, with nothing to scroll (v168).
+- **TODAY'S ROOM loads** from inside the file (18 Dec: NEEDLE + THE UPDRAFT), and so does **THE WEEK'S GAUNTLET** (its five rooms).
 - **A campaign room starts** (`__toko.room('anvil')`).
 - **No page error.**
 
 ### What the owner does on itch (about 5 minutes)
-1. **Download the file.** Get `tokodropv167.html` from https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/tokodropv167.html (save the page), or from this folder in the repo.
-2. **Replace the upload.** itch → *Edit game* → **Uploads**: delete `tokodropv155.html`, upload `tokodropv167.html`, and tick "This file will be played in the browser". The embed settings above don't change.
+1. **Download the file.** Get `tokodropv168.html` from https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/tokodropv168.html (save the page), or from this folder in the repo.
+2. **Replace the upload.** itch → *Edit game* → **Uploads**: delete `tokodropv155.html`, upload `tokodropv168.html`, and tick "This file will be played in the browser". The embed settings above don't change.
 3. **Optional: swap the pictures.** Replace the screenshots and the GIF with this folder's. They now show each world's own enemies (v163).
 4. **Save**, then open the page on a phone and play one room.
 5. **Optional: post the devlog below** (*Devlog* → *New post*).
@@ -41,7 +41,7 @@ Live copy of this folder: https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/
 
 ### Devlog draft (English; Finnish and Japanese are the owner's call, DESIGN §8 F)
 
-> **Toko Drop 2.0 — v167: TODAY, a new room every day and a gauntlet every week**
+> **Toko Drop 2.0 — v168: TODAY, a new room every day and a gauntlet every week**
 >
 > - **TODAY.** The daily run now comes with a daily room: a campaign room with one twist it never had (another world's current, the dark, a slippery floor, a banked score, no hits allowed…), the same for everyone, new at midnight UTC. Your best, your tries and your grade for the day, and a line to share.
 > - **THIS WEEK.** Five twisted rooms in a row that climb to a boss, on three hits for all five. One score, one grade, a new gauntlet every Monday.
@@ -51,6 +51,7 @@ Live copy of this folder: https://mbace1.github.io/Suds-Jack/toko-drop-2/itch/
 > - **Fairer starts.** Nothing lands on top of you, in ARCADE or a campaign room, and the first boss has eased back.
 > - **The campaign reads better.** Room 1 asks for nothing but getting through; endurance rooms are graded on score, the time you cut off the boss's clock and the hits you took; room 12 now asks for what it pays (lead the drift).
 > - **A pause menu and settings list made for players.** The sticks follow your thumb, and the start menu is one clean list.
+> - **Made to fit this page.** Every menu shows whole in itch's frame, a laptop's window and a phone held sideways; a result has its words on the left and its buttons on the right.
 > - **Older browsers** fall back to WebGL 2 on their own; a browser that can draw neither way now says so in a sentence.
 >
 > Free, in the browser, on a phone or a desktop. Thanks for playing — and for any donation.
