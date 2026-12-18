@@ -11,9 +11,9 @@
 //
 //   k       { slam, ram }  showings so far, `cap` = learned · `dirty` when one moved (main.js stores them)
 //   update  this frame's tags: [{ kind: 'slam' | 'ram', x, y, z }]
-import { TUNING } from '../tuning.js?v=170';
-import { reach } from './slam.js?v=170';
-import { inLane } from './posts.js?v=170';
+import { TUNING } from '../tuning.js?v=171';
+import { reach } from './slam.js?v=171';
+import { inLane } from './posts.js?v=171';
 
 const T = TUNING;
 

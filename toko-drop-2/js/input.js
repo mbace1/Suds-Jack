@@ -33,8 +33,8 @@
 // world, because only it knows where the camera is. `dash` is false, true
 // (a button: 1.x's own dash) or a flick's gesture { kind: 'flick', sL, sV,
 // dirX, dirY }, its direction in screen axes too.
-import { TUNING } from './tuning.js?v=170';
-import { analyseTouch } from './flick.js?v=170';
+import { TUNING } from './tuning.js?v=171';
+import { analyseTouch } from './flick.js?v=171';
 
 const I = TUNING.input;
 // the standard Gamepad mapping, bound as 1.x bound it (input.js:135-150)
@@ -42,6 +42,9 @@ const PAD_DASH = [0, 5, 7];        // A / Cross, RB / R1, RT / R2, one edge for 
 const PAD_PAUSE = 9;               // Start / Options
 
 export class Input {
+  // v171: has this device a touch screen (the thumb sticks' settings are for one), and what it starts on
+  static hasTouch() { return typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0; }
+  static startsOn() { return !Input.hasTouch() && typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches ? 'keys' : 'touch'; }
   constructor(target) {
     this.left = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0, hist: [], wander: 0 };
     this.right = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0, hist: [], wander: 0 };
@@ -51,7 +54,11 @@ export class Input {
     this.keys = new Set();
     this.mouse = { x: 0, y: 0, down: false, seen: false };
     this.pad = { mx: 0, my: 0, ax: 0, ay: 0 };
-    this.source = 'touch';
+    // v171: what is in the player's hands before they have touched anything. A device with no touch screen and a
+    // mouse starts on the keys (it started on 'touch' everywhere, so a desktop's title, itch.io's included, said
+    // "LEFT THUMB MOVES" until the first key or mouse move, and only then on its next redraw). A touch, a key, the
+    // mouse or a pad still moves it, as before
+    this.source = Input.startsOn();
     // v86 (OPTIONS): the stick's size and the dead zones, and LEFT-HANDED, which
     // swaps the halves — a touch on the left half aims, one on the right moves
     this.stickRadius = I.stickRadius; this.aimDead = I.aimDeadzone; this.padDead = I.padDeadzone; this.swap = false;
