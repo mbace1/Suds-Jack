@@ -9,12 +9,12 @@
 // 1.x's own code for them, transcribed with 1.x's literals and fed the same
 // random stream.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=168';
-import { TUNING as T } from '../../js/tuning.js?v=168';
-import { waveScale } from '../../js/sim/director/arcade.js?v=168';
-import { makeRng } from '../../js/sim/rng.js?v=168';
-import behaviour, { broodSize } from '../../js/sim/species/redd.js?v=168';
-import look from '../../js/render/looks/redd.js?v=168';
+import { createWorld, step, api } from '../../js/sim/world.js?v=169';
+import { TUNING as T } from '../../js/tuning.js?v=169';
+import { waveScale } from '../../js/sim/director/arcade.js?v=169';
+import { makeRng } from '../../js/sim/rng.js?v=169';
+import behaviour, { broodSize } from '../../js/sim/species/redd.js?v=169';
+import look from '../../js/render/looks/redd.js?v=169';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
 
 let failed = 0, passed = 0;

@@ -33,8 +33,8 @@
 // world, because only it knows where the camera is. `dash` is false, true
 // (a button: 1.x's own dash) or a flick's gesture { kind: 'flick', sL, sV,
 // dirX, dirY }, its direction in screen axes too.
-import { TUNING } from './tuning.js?v=168';
-import { analyseTouch } from './flick.js?v=168';
+import { TUNING } from './tuning.js?v=169';
+import { analyseTouch } from './flick.js?v=169';
 
 const I = TUNING.input;
 // the standard Gamepad mapping, bound as 1.x bound it (input.js:135-150)
@@ -72,8 +72,14 @@ export class Input {
     target.addEventListener('touchend', (e) => { if (ui(e)) return; e.preventDefault(); this._touch(e, 'end'); }, opt);
     target.addEventListener('touchcancel', (e) => { if (ui(e)) return; e.preventDefault(); this._touch(e, 'cancel'); }, opt);
 
+    // v169: the keys the game plays with never scroll the page it is framed in. On itch.io the game is a frame on
+    // a longer page, and a run steered with the arrow keys scrolled that page 40 px a press (only Space was kept
+    // back; a menu keeps its own arrows, ui.js). Page Up/Down, Home and End scroll it too, so in a run they do
+    // nothing; in a menu they stay the browser's, as a player may be reading the page under the frame
+    const OURS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']), PAGE = new Set(['PageUp', 'PageDown', 'Home', 'End']);
     addEventListener('keydown', (e) => {
-      if (e.code === 'Space') { e.preventDefault(); if (!e.repeat && this.enabled) this._space = true; }
+      if (OURS.has(e.code) || (this.enabled && PAGE.has(e.code))) e.preventDefault();
+      if (e.code === 'Space') { if (!e.repeat && this.enabled) this._space = true; }
       if (e.repeat) return;
       this.keys.add(e.code); this.source = 'keys';
       // in a menu the menu has Esc (ui.js); here it only pauses a run in play
@@ -98,6 +104,9 @@ export class Input {
     // any button fires (1.x input.js:51-52)
     target.addEventListener('mousedown', (e) => { if (ui(e) || fromTouch(e)) return; this.mouse.down = true; this.mouse.seen = true; this.source = 'keys'; });
     addEventListener('mouseup', () => { this.mouse.down = false; });
+    // v169: and in a run the wheel does not scroll the page the game is framed in (a mouse that aims and fires is
+    // a finger's width from its wheel). In a menu the wheel is the browser's: it scrolls a long panel, then the page
+    addEventListener('wheel', (e) => { if (this.enabled) e.preventDefault(); }, { passive: false });
     target.addEventListener('contextmenu', (e) => { if (this.enabled) e.preventDefault(); });   // the right button is a trigger in play
   }
 
