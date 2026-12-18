@@ -2,14 +2,14 @@
 // crisp vector type on near-black (DIRECTION). Menus are pad-first — a d-pad
 // or arrow keys move a gold focus ring (1.x v134), A / Enter picks, B / Esc
 // backs out — and a tap or click works on every button just the same.
-import { TUNING } from './tuning.js?v=172';
-import { GEL_LINES } from './gels-said.js?v=172';
-import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=172';
-import { TWISTS } from './sim/daily.js?v=172';
-import { mult as heatMult } from './sim/heat.js?v=172';
-import { tiersFor, onCourse } from './sim/director/campaign.js?v=172';
-import { onCourse as fightCourse } from './sim/bossfight.js?v=172';
-import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=172';
+import { TUNING } from './tuning.js?v=173';
+import { GEL_LINES } from './gels-said.js?v=173';
+import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=173';
+import { TWISTS } from './sim/daily.js?v=173';
+import { mult as heatMult } from './sim/heat.js?v=173';
+import { tiersFor, onCourse } from './sim/director/campaign.js?v=173';
+import { onCourse as fightCourse } from './sim/bossfight.js?v=173';
+import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=173';
 
 const STR = {
   en: {
@@ -330,7 +330,7 @@ export class UI {
     if (disabled) { b.classList.add('off'); b.setAttribute('aria-disabled', 'true'); }
     b.append(el('span', 'label', label));
     if (sub) b.append(el('span', 'sub', sub));
-    b.addEventListener('click', () => { if (!disabled) fn(); });
+    b.addEventListener('click', () => { if (!disabled) { this.h.onUi?.(label === t('back') ? 'back' : 'pick'); fn(); } });   // v173: and a note for it
     b.addEventListener('pointerenter', () => { this.focusIndex = this.buttons.indexOf(b); this._focus(); });
     return b;
   }
@@ -460,7 +460,7 @@ export class UI {
         if (!r.open) { b.classList.add('off'); b.setAttribute('aria-disabled', 'true'); }
         b.append(el('span', 'num', String(r.index + 1)), goalGlyph(goalOf(r).type, { size: 26, color: wd.rail, locked: !r.open }));
         if (r.grade) { const g = el('span', 'grade', r.grade); g.style.color = GC[r.grade]; b.append(g); b.style.borderColor = GC[r.grade]; }
-        b.addEventListener('click', () => { if (r.open) this.roomCard(r, wd); });
+        b.addEventListener('click', () => { if (r.open) { this.h.onUi?.('pick'); this.roomCard(r, wd); } });
         b.addEventListener('pointerenter', () => { this.focusIndex = this.buttons.indexOf(b); this._focus(); });
         grid.append(b);
       });
@@ -616,7 +616,7 @@ export class UI {
   _setting(label, value, fn) {
     const b = el('button', 'item setting');
     b.append(el('span', 'label', label), el('span', 'val', value));
-    b.addEventListener('click', () => fn());
+    b.addEventListener('click', () => { this.h.onUi?.('pick'); fn(); });
     b.addEventListener('pointerenter', () => { this.focusIndex = this.buttons.indexOf(b); this._focus(); });
     return b;
   }
@@ -802,7 +802,9 @@ export class UI {
   // With nothing that way: off the foot of a column DOWN goes on to the head of the next (HARD to CAMPAIGN, so
   // DOWN still walks the title) or else round to the head of its own, and UP the same the other way; LEFT and
   // RIGHT stay where they are. In a menu of one column all four are back or on a button, as before
-  _dir(dx, dy) {
+  // v173: and a tick when the ring moved (the keys and a pad; a finger or the mouse over a button is silent)
+  _dir(dx, dy) { const was = this.focusIndex; this._step(dx, dy); if (this.focusIndex !== was) this.h.onUi?.('move'); }
+  _step(dx, dy) {
     const b = this.buttons?.[this.focusIndex];
     if (!b || b.dataset.gr == null) {
       let to = b ? this._toward(b, dx, dy) : -1;
@@ -841,6 +843,8 @@ export class UI {
     return best;
   }
   _pick() { this.buttons?.[this.focusIndex]?.click(); }
+  // Escape, or a pad's B: out of SETTINGS, or back a screen (main.js onBack). On the title there is nowhere back
+  _back() { if (this.optBack || this.screen !== 'title') this.h.onUi?.('back'); if (this.optBack) this.closeOptions(); else this.h.onBack?.(); }
   _menuKey(e) {
     if (this.menuEl.hidden) return;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') { this._dir(0, 1); e.preventDefault(); }
@@ -848,7 +852,7 @@ export class UI {
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') { this._dir(1, 0); e.preventDefault(); }
     else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { this._dir(-1, 0); e.preventDefault(); }
     else if (e.code === 'Enter' || e.code === 'Space') { this._pick(); e.preventDefault(); }
-    else if (e.code === 'Escape') { if (this.optBack) this.closeOptions(); else this.h.onBack?.(); }
+    else if (e.code === 'Escape') this._back();
     else if (e.code === 'KeyP' && this.screen === 'pause') { this.h.onResume?.(); e.preventDefault(); }   // v125: P pauses, so P resumes
   }
   // The pad is read every frame, menu or not, so a button already held when
@@ -870,7 +874,7 @@ export class UI {
     // v125: Start in a pause resumes, whatever has the focus — it pressed the focused button, QUIT if focus had moved there
     if (edge('start') && this.screen === 'pause') this.h.onResume?.();
     else if (edge('a') || edge('start')) this._pick();
-    if (edge('b')) { if (this.optBack) this.closeOptions(); else this.h.onBack?.(); }
+    if (edge('b')) this._back();
     this._padPrev = now;
   }
 
