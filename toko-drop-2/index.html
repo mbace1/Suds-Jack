@@ -449,7 +449,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v181<span id="backend"></span></div>
+  <div id="ver">2.0 · v182<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -466,10 +466,11 @@
         box.textContent = lines.join('\n') + (status ? (lines.length ? '\n' : '') + status : '');
         if (button) box.appendChild(button);
       }
-      function fault(msg) {
+      function fault(msg, reload) {   // v182: `reload` puts the RELOAD button under it (the graphics lost, main.js)
         msg = String(msg);
         if (seen[msg] || lines.length >= 40) return;
         seen[msg] = true; lines.push(msg); render();
+        if (reload && !button) offerReload();
       }
       function say(msg) { status = msg; render(); }
       window.__fault = fault;
@@ -570,6 +571,6 @@
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=181"></script>
+  <script type="module" src="js/main.js?v=182"></script>
 </body>
 </html>

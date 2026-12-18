@@ -33,13 +33,14 @@
 // world, because only it knows where the camera is. `dash` is false, true
 // (a button: 1.x's own dash) or a flick's gesture { kind: 'flick', sL, sV,
 // dirX, dirY }, its direction in screen axes too.
-import { TUNING } from './tuning.js?v=181';
-import { analyseTouch } from './flick.js?v=181';
+import { TUNING } from './tuning.js?v=182';
+import { analyseTouch } from './flick.js?v=182';
 
 const I = TUNING.input;
 // the standard Gamepad mapping, bound as 1.x bound it (input.js:135-150)
 const PAD_DASH = [0, 5, 7];        // A / Cross, RB / R1, RT / R2, one edge for the three
 const PAD_PAUSE = 9;               // Start / Options
+const PAD_UP = 12, PAD_DOWN = 13, PAD_LEFT = 14, PAD_RIGHT = 15;   // the d-pad, in the standard mapping
 
 export class Input {
   // v171: has this device a touch screen (the thumb sticks' settings are for one), and what it starts on
@@ -247,6 +248,12 @@ export class Input {
     if (Math.hypot(lx, ly) > dz) { P.mx = lx; P.my = ly; }
     if (Math.hypot(rx, ry) > dz) { P.ax = rx; P.ay = ry; }
     const btn = (i) => !!p.buttons[i]?.pressed;
+    // v182: the d-pad walks too, at full speed in its eight directions, when the left stick is at rest (a pad
+    // with no sticks, a fight stick wired as one, a hand that would rather): it only moved the menus
+    if (!P.mx && !P.my) {
+      const dx = (btn(PAD_RIGHT) ? 1 : 0) - (btn(PAD_LEFT) ? 1 : 0), dy = (btn(PAD_DOWN) ? 1 : 0) - (btn(PAD_UP) ? 1 : 0);
+      if (dx || dy) { const n = Math.hypot(dx, dy); P.mx = dx / n; P.my = dy / n; }
+    }
     const dash = PAD_DASH.some(btn), pause = btn(PAD_PAUSE);
     if (dash && !this._padDash) this._dash = true;
     if (pause && !this._padPause) this._pause = true;
