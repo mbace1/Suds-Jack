@@ -19,6 +19,14 @@
     Never `--no-verify`.
 -->
 
+## v175 — 2026-12-18
+**Optional Zero Driveway surface**
+- Use `?look=zero&worlds=street` for the Zero concrete surface in Arcade and Driveway Campaign rooms. `&world=2` starts Arcade at the Driveway.
+- The existing concrete shader uses the Zero texture for the slab grain. The regular cabinet path does not request the texture. A failed texture load uses the standard surface.
+- Cache tokens `?v=174` → `?v=175`; HUD label → `2.0 · v175`
+
+---
+
 ## v174 — 2026-12-18
 **Three dots while the game loads, where there was a dark page**
 - Polish round 7 toward the itch.io release: the first second. Until the game's first frame the page was the dark floor colour with the version in its corner and nothing else. The itch.io file is 2.3 MB (724 KB as a server sends it), and the site's build is 315 files, so on a phone's network that dark page can last seconds and reads as a game that did not start.
