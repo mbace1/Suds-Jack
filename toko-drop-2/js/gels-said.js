@@ -135,3 +135,47 @@ export const GEL_LINES = {
     mirra: '鏡に映った君の位置に立ち、数秒ごとに連射する。動かしたければ自分が動け。',
   },
 };
+
+// v175: what a run says in its banners out of the game's data — a boss's act, the kind of wave — in the other two
+// languages. Keyed by the English line, which is what the sim sends and the fallback (ui.js `said`). A boss keeps
+// its name, as it does on its own card and in "MAW DOWN".
+export const RUN_LINES = {
+  fi: {
+    'THE KING HOPS TWICE!': 'CURB KING LOIKKAA KAHDESTI!',
+    'THE KING CALLS HIS COURT!': 'CURB KING KUTSUU HOVINSA!',
+    'THE MAW IS HUNGRY!': 'MAW ON NÄLKÄINEN!',
+    'THE MAW SPLITS THE FLOOR!': 'MAW HALKAISEE LATTIAN!',
+    'THE BLISTER SWELLS!': 'BLISTER PAISUU!',
+    'THE BLISTER BROODS!': 'BLISTER POIKII!',
+    'THE KETTLE BOILS OVER!': 'KETTLE KIEHUU YLI!',
+    'THE KETTLE BLOWS ITS LID!': 'KETTLEN KANSI LENTÄÄ!',
+    'THE PIKE STRIKES TWICE!': 'PIKE ISKEE KAHDESTI!',
+    'THE PIKE STRIKES THRICE!': 'PIKE ISKEE KOLMESTI!',
+    'THE BERG CALVES!': 'BERG LOHKEAA!',
+    'THE BERG SHATTERS!': 'BERG PIRSTOUTUU!',
+    'THE DEEP WAKES!': 'SYVYYS HERÄÄ!',
+    'THE LURE BURNS BRIGHT!': 'SYÖTTI HEHKUU KIRKKAANA!',
+    'THE SURVIVOR RAGES!': 'JÄLJELLE JÄÄNYT RAIVOAA!',
+    'BOSS PHASE!': 'POMON VAIHE!',
+    SWARM: 'PARVI', HEAVY: 'RASKAS', 'BOSS!': 'POMO!',
+  },
+  ja: {
+    'THE KING HOPS TWICE!': 'CURB KINGが二度跳ぶ！',
+    'THE KING CALLS HIS COURT!': 'CURB KINGが家来を呼ぶ！',
+    'THE MAW IS HUNGRY!': 'MAWは腹ぺこだ！',
+    'THE MAW SPLITS THE FLOOR!': 'MAWが床を割る！',
+    'THE BLISTER SWELLS!': 'BLISTERがふくらむ！',
+    'THE BLISTER BROODS!': 'BLISTERが子を産む！',
+    'THE KETTLE BOILS OVER!': 'KETTLEが吹きこぼれる！',
+    'THE KETTLE BLOWS ITS LID!': 'KETTLEのふたが飛ぶ！',
+    'THE PIKE STRIKES TWICE!': 'PIKEが二度突く！',
+    'THE PIKE STRIKES THRICE!': 'PIKEが三度突く！',
+    'THE BERG CALVES!': 'BERGが割れて分かれる！',
+    'THE BERG SHATTERS!': 'BERGが砕ける！',
+    'THE DEEP WAKES!': '深海が目を覚ます！',
+    'THE LURE BURNS BRIGHT!': '餌が明るく燃える！',
+    'THE SURVIVOR RAGES!': '残った一体が怒り狂う！',
+    'BOSS PHASE!': 'ボスの次の段階！',
+    SWARM: '群れ', HEAVY: '重量級', 'BOSS!': 'ボス！',
+  },
+};
