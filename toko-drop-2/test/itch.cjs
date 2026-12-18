@@ -86,8 +86,8 @@ server.listen(0, '127.0.0.1', async () => {
   const url = `http://127.0.0.1:${server.address().port}/?webgl&nointro`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : process.argv.includes('--boot') ? 'boot' : process.argv.includes('--cal') ? 'cal' : '';   // one part alone
-  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' || ONLY === 'cal' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
+  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : process.argv.includes('--boot') ? 'boot' : process.argv.includes('--cal') ? 'cal' : process.argv.includes('--says') ? 'says' : '';   // one part alone
+  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' || ONLY === 'cal' || ONLY === 'says' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: !desk, deviceScaleFactor: 1 });
     await ctx.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
     // v177: every mouse event the page is handed, to tell one nobody sent (see the hint check below)
@@ -366,6 +366,59 @@ server.listen(0, '127.0.0.1', async () => {
       check(c.month === month && c.head === head && c.btns.join(' | ') === btns, `the calendar in ${lang}: the month, the weekdays and the months to turn to ("${c.month}", "${c.head}", ${c.btns.join(' | ')})`);
     }
     check(!errs.length, `the calendar: no page error (${errs.slice(0, 2).join(' | ')})`);
+    await ctx.close();
+  }
+  // v180: WHAT A RUN SAYS BACK — the × popping as the heat climbs and flashing cold on a hit, LIFE BACK, BANKED and
+  // POT LOST, with no announcer (as every player has it); and the game's own REDUCE MOTION holding the HUD still
+  if (!ONLY || ONLY === 'says') {
+    const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+    await ctx.addInitScript(() => { try { if (!localStorage.getItem('toko2.lang')) localStorage.setItem('toko2.lang', 'en'); } catch {} });
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.goto(url, { waitUntil: 'load' }); await page.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(800);
+    const run = (code) => page.evaluate(`(async () => { ${PRE} ${code} })()`);
+    // an event handed over while a run is in play, and what the HUD shows straight after
+    const says = (e) => run(`if (t.state !== 'play') { t.start('arcade'); await until(() => t.state === 'play'); await nap(300); }
+      const m = document.getElementById('mult'), b = document.getElementById('banner'), v = document.getElementById('vignette');
+      m.classList.remove('pop', 'cold'); b.hidden = true; v.classList.remove('on');
+      t.event(${JSON.stringify(e)});
+      return { state: t.state, voice: t.ui.h.optionsState().announcer, pop: m.classList.contains('pop'), cold: m.classList.contains('cold'), mult: m.textContent, banner: b.hidden ? null : b.textContent, vig: v.classList.contains('on'),
+        anim: { mult: getComputedStyle(m).animationName, banner: getComputedStyle(b).animationName, vig: getComputedStyle(v).animationName } };`);
+    let r = await says({ type: 'heat', mult: 3, up: true });
+    check(r.state === 'play' && r.voice === false, `what a run says: a run is in play and the announcer is off, as every player has it (${r.state}, announcer ${r.voice})`);
+    check(r.pop && r.anim.mult === 'heat-pop', `what a run says: the × pops as the heat climbs to ×3 (pop ${r.pop}, animation ${r.anim.mult})`);
+    r = await says({ type: 'heat', mult: 2, up: true });
+    check(!r.pop && !r.cold, `what a run says: no pop for ×2, as it was written (pop ${r.pop})`);
+    r = await says({ type: 'heat', mult: 1, up: false });
+    check(!r.pop && !r.cold, `what a run says: heat that only cools on its own does not flash (pop ${r.pop}, cold ${r.cold})`);
+    r = await says({ type: 'heat', mult: 1, up: false, hit: true });
+    check(r.cold && r.mult === '×1' && r.anim.mult === 'heat-cold', `what a run says: a hit that throws the heat away flashes the × cold at ×1 (cold ${r.cold}, "${r.mult}", animation ${r.anim.mult})`);
+    r = await says({ type: 'heal', lives: 3, n: 1 }); const one = r.banner;
+    r = await says({ type: 'heal', lives: 3, n: 2 });
+    check(one === 'A LIFE BACK +1' && r.banner === 'LIVES BACK +2' && r.anim.banner === 'pop', `what a run says: a life back, and lives back, in the banner ("${one}", "${r.banner}", animation ${r.anim.banner})`);
+    r = await says({ type: 'bank', n: 12500 }); const bank = r.banner;
+    r = await says({ type: 'potLost', n: 3400 });
+    check(bank === 'BANKED +12,500' && r.banner === 'POT LOST −3,400', `what a run says: the pot banked and the pot lost ("${bank}", "${r.banner}")`);
+    r = await says({ type: 'hurt', lives: 2, by: 'test' });
+    check(r.vig && r.anim.vig === 'vig', `what a run says: a hit reddens the edge of the screen (on ${r.vig}, animation ${r.anim.vig})`);
+    // the last life: the one dot left is red and beats; with two left it does not
+    const lives = (n) => run(`if (t.state !== 'play') { t.start('arcade'); await until(() => t.state === 'play'); await nap(300); }
+      t.world.hero.lives = ${n}; await nap(250); const l = document.getElementById('lives'), d = l.querySelector('i');
+      return { n: l.children.length, last: l.classList.contains('last'), anim: d ? getComputedStyle(d).animationName : null, red: d ? getComputedStyle(d).backgroundColor : null };`);
+    const two = await lives(2), last = await lives(1);
+    check(two.n === 2 && !two.last && last.n === 1 && last.last && last.anim === 'last-life' && last.red === 'rgb(255, 90, 74)', `what a run says: the last life's dot is red and beats, and two lives are as they were (two: ${JSON.stringify(two)}; one: ${JSON.stringify(last)})`);
+    // REDUCE MOTION, the game's own switch: all of it is still said, and none of it moves
+    await run(`if (!t.ui.h.optionsState().reduceMotion) t.ui.h.onMotion(); await nap(100);`);
+    const calm = await page.evaluate(() => document.documentElement.classList.contains('calm'));
+    r = await says({ type: 'heat', mult: 4, up: true }); const pop = r.anim.mult;
+    r = await says({ type: 'heat', mult: 1, up: false, hit: true }); const cold = `${r.anim.mult} "${r.mult}"`;
+    r = await says({ type: 'bank', n: 800 }); const ban = `${r.anim.banner} "${r.banner}"`;
+    const still = await lives(1);
+    r = await says({ type: 'hurt', lives: 1, by: 'test' });
+    check(still.last && still.anim === 'none' && still.red === 'rgb(255, 90, 74)', `what a run says: under REDUCE MOTION the last life's dot is red and still (${JSON.stringify(still)})`);
+    check(calm && pop === 'none' && cold === 'none "×1"' && ban === 'none "BANKED +800"' && r.anim.vig === 'none', `what a run says: under REDUCE MOTION the × and the banner still say it and nothing pops or flashes (calm ${calm}; pop ${pop}; cold ${cold}; banner ${ban}; edge ${r.anim.vig})`);
+    await run(`if (t.ui.h.optionsState().reduceMotion) t.ui.h.onMotion(); t.toMenu(); await nap(150);`);
+    check(!errs.length, `what a run says: no page error (${errs.slice(0, 2).join(' | ')})`);
     await ctx.close();
   }
   // v169: in the frame

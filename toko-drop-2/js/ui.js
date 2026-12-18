@@ -2,14 +2,14 @@
 // crisp vector type on near-black (DIRECTION). Menus are pad-first — a d-pad
 // or arrow keys move a gold focus ring (1.x v134), A / Enter picks, B / Esc
 // backs out — and a tap or click works on every button just the same.
-import { TUNING } from './tuning.js?v=179';
-import { GEL_LINES, RUN_LINES } from './gels-said.js?v=179';
-import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=179';
-import { TWISTS } from './sim/daily.js?v=179';
-import { mult as heatMult } from './sim/heat.js?v=179';
-import { tiersFor, onCourse } from './sim/director/campaign.js?v=179';
-import { onCourse as fightCourse } from './sim/bossfight.js?v=179';
-import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=179';
+import { TUNING } from './tuning.js?v=180';
+import { GEL_LINES, RUN_LINES } from './gels-said.js?v=180';
+import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=180';
+import { TWISTS } from './sim/daily.js?v=180';
+import { mult as heatMult } from './sim/heat.js?v=180';
+import { tiersFor, onCourse } from './sim/director/campaign.js?v=180';
+import { onCourse as fightCourse } from './sim/bossfight.js?v=180';
+import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=180';
 
 const STR = {
   en: {
@@ -213,9 +213,14 @@ export class UI {
     if (this._mult !== mt) { this._mult = mt; this.multEl.textContent = mt; this.multEl.dataset.m = dm; }
     if (this.heatEl) { this.heatEl.hidden = !(w.heat > 0); this.heatEl.firstElementChild.style.width = `${(into * 100).toFixed(0)}%`; this.heatEl.dataset.m = dm; }
     if (this.potEl) { const pt = w.pot > 0 ? `+${pts(w.pot)}` : ''; if (this.potEl.textContent !== pt) this.potEl.textContent = pt; }
+    if (this._livesOf !== w) { this._livesOf = w; this._livesTop = 0; this._lives = null; }   // v180: a new run counts its lives afresh
     if (this._lives !== w.hero.lives) {
       this._lives = w.hero.lives;
       this.livesEl.replaceChildren(...Array.from({ length: Math.max(0, w.hero.lives) }, () => el('i')));
+      // v180: the last life says so (TUNING.hudSays.lastLife): its dot red and beating, in a run that began with more
+      // than one (a room played on one life is not on its last: it only ever had the one)
+      this._livesTop = Math.max(this._livesTop, w.hero.lives);
+      this.livesEl.classList.toggle('last', !!TUNING.hudSays.lastLife && w.hero.lives === 1 && this._livesTop > 1);
     }
     // a campaign room's clock is its goal and the seconds it has left (1.x v265)
     if (w.room && w.dir) {

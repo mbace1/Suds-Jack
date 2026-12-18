@@ -15,25 +15,25 @@
 // that springs in and fades (splats.js). Views are pooled per species, so a
 // gel's material is built once and reused, never compiled mid-fight.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=179';
+import { TUNING } from '../tuning.js?v=180';
 import * as TSL from 'three/tsl';
-import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=179';
-import { LOOKS } from './looks/index.js?v=179';
-import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=179';
-import { JellyBody } from './jelly.js?v=179';
-import { Juice } from './juice.js?v=179';
-import { ArenaLight } from './light.js?v=179';
-import { toSdf } from './sdf.js?v=179';
-import { PickupView } from './pickups.js?v=179';
-import { ChallengeView } from './challenge.js?v=179';
-import { PostView } from './posts.js?v=179';
-import { SlamView } from './slam.js?v=179';
-import { HintView } from './hints.js?v=179';
-import { Goo } from './goo.js?v=179';
-import { Water } from './water.js?v=179';
-import { mult as heatMult } from '../sim/heat.js?v=179';
-import { CALM } from './kit.js?v=179';
-import { strands as liveStrands } from '../sim/formation.js?v=179';
+import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=180';
+import { LOOKS } from './looks/index.js?v=180';
+import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=180';
+import { JellyBody } from './jelly.js?v=180';
+import { Juice } from './juice.js?v=180';
+import { ArenaLight } from './light.js?v=180';
+import { toSdf } from './sdf.js?v=180';
+import { PickupView } from './pickups.js?v=180';
+import { ChallengeView } from './challenge.js?v=180';
+import { PostView } from './posts.js?v=180';
+import { SlamView } from './slam.js?v=180';
+import { HintView } from './hints.js?v=180';
+import { Goo } from './goo.js?v=180';
+import { Water } from './water.js?v=180';
+import { mult as heatMult } from '../sim/heat.js?v=180';
+import { CALM } from './kit.js?v=180';
+import { strands as liveStrands } from '../sim/formation.js?v=180';
 
 const T = TUNING;
 const B = T.blob, D = T.death;
@@ -906,7 +906,8 @@ export class Actors {
       v.root.position.set(th.x + (Math.random() - 0.5) * 2 * sh, th.y, th.z + (Math.random() - 0.5) * 2 * sh);
       const k = th.scale * (1 + BD.swell * u * u);
       if (v.own) v.root.scale.setScalar(k); else v.body.scale.setScalar(k);
-      th.ph = (th.ph ?? 0) + dt * (BD.flash[0] + (BD.flash[1] - BD.flash[0]) * u * u);
+      const hz = BD.flash[0] + (BD.flash[1] - BD.flash[0]) * u * u;
+      th.ph = (th.ph ?? 0) + dt * (calm ? Math.min(hz, BD.flashCalm) : hz);   // v180: REDUCE MOTION holds the flashing at a few a second
       const lit = Math.sin(th.ph * Math.PI * 2) > 0.2;
       if (v.mat?.emissive) v.mat.emissive.setHex(lit ? hex : 0x000000).lerp(_white, lit ? BD.whiten * (0.4 + 0.6 * u) : 0);
       // the cracks: light and dark goo run out along each line

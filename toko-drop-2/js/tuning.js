@@ -7,10 +7,10 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=179';
-import WAVES from './tuning/waves.js?v=179';
-import PICKUPS from './tuning/pickups.js?v=179';
-import MUSIC from './tuning/music.js?v=179';
+import { SPECIES } from './tuning/species/index.js?v=180';
+import WAVES from './tuning/waves.js?v=180';
+import PICKUPS from './tuning/pickups.js?v=180';
+import MUSIC from './tuning/music.js?v=180';
 
 export const TUNING = {
   render: {
@@ -1068,7 +1068,8 @@ export const TUNING = {
     // it (hero.stretch, stretchX/Z) so the view only copies it.
     stretch: { vel: 0.4, perSpeed: 0.025, max: 0.45, ease: 0.35, minSpeed: 0.3 },
     // the red screen vignette on a hit (main.js:4798, 5550-5564): alpha
-    // (t / 0.32)·0.55 from 0.35·min(cx, cy) to 1.05·max(cx, cy); off under reduce motion
+    // (t / 0.32)·0.55 from 0.35·min(cx, cy) to 1.05·max(cx, cy); off under reduce motion (v180: the game's own
+    // REDUCE MOTION as well as the device's, which alone it honoured)
     vignette: { life: 0.32, alpha: 0.55, inner: 0.35, outer: 1.05 },
     haptics: { hit: 35, death: [50, 40, 90] },        // navigator.vibrate ms (haptics.js:25, 30)
     deathShake: 0.9,        // the fatal hit's extra shake, on top of the hit's (main.js:9033)
@@ -1626,9 +1627,10 @@ export const TUNING = {
   // `crackEvery` s); goo bursts out of it at each of `pops` (s), with a shake of `shake[0]`; then it goes up in one
   // burst `final` × its size, with `shake[1]` and its death sound again. Placeholder art (owner's call on the look).
   // `kinds`: the worlds' bosses and OMEGA; the TWIN PRISMS are a pair of small ones and pop as they did.
-  // REDUCE MOTION keeps the cracks, flashes and bursts and drops the shudder (main.js's shake already honours it)
+  // REDUCE MOTION keeps the cracks, flashes and bursts and drops the shudder (main.js's shake already honours it);
+  // v180: and holds the flashing at `flashCalm` a second, where it otherwise climbs to 16
   bossDeath: { on: true, kinds: ['curbking', 'maw', 'blister', 'kettle', 'pike', 'berg', 'angler', 'omega'],
-    dur: 2.0, shudder: 0.14, swell: 0.22, flash: [3, 16], whiten: 0.85,
+    dur: 2.0, shudder: 0.14, swell: 0.22, flash: [3, 16], flashCalm: 3, whiten: 0.85,   // v180: `flashCalm` — the most flashes a second under REDUCE MOTION
     cracks: 6, crackLen: 3.4, crackEvery: 0.07, crackLight: { r: 1.6, k: 0.9, life: 0.35 }, crackGoo: { rad: 0.16, vol: 0.05 },
     pops: [0.35, 0.7, 1.0, 1.25, 1.45, 1.62, 1.76, 1.88], popN: 8, popSize: [0.12, 0.26], popLight: { r: 2.6, k: 1.2, life: 0.3 },
     final: 1.6, shake: [0.12, 0.7] },
@@ -1894,6 +1896,11 @@ export const TUNING = {
   // 1.x's camera shake (main.js:665-737): trauma adds, decays, and moves the
   // camera by trauma squared
   shake: { decay: 2.8, amp: [1.8, 1.2, 1.2], freq: [41, 37, 43], kill: 0.07, killPerRadius: 0.13, hurt: 0.38, bigKill: 0.1 },
+  // v180: what the HUD says back in a run, voice or none (main.js runSays). `heat`: the × pops as the heat climbs to
+  // `heatFrom` or over, and flashes cold when a hit throws it away. `banners`: LIFE BACK, BANKED, POT LOST. Written
+  // in v52 and v62 inside the announcer's calls, so they showed only with the announcer on; it is off for everyone
+  // `lastLife`: on the last life of a run that began with more, the one dot left is red and beats (ui.js)
+  hudSays: { heat: true, heatFrom: 3, banners: true, lastLife: true },
   // v58: one sound at most this many times in `window` s (a pile-up's
   // rest is not heard), and the limiter on the master only a pile-up reaches
   // v122: the master 0.5 → 0.8 (+4 dB). A bot's runs rendered with every effect (scripts/music-render.mjs replay)
