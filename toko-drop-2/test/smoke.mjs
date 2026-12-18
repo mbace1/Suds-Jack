@@ -55,7 +55,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=180';
+import { TUNING } from '../js/tuning.js?v=181';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -949,12 +949,14 @@ async function drive(cdp, base) {
         item('BACK')?.click(); t.ui.h.dev = dev;
         const was = t.world, rec0 = JSON.parse(localStorage.getItem('toko2.record') || '[]').length;
         item('RESTART')?.click(); for (let i = 0; i < 40 && t.state !== 'play'; i++) await new Promise((r) => setTimeout(r, 100));
-        r.restart = { state: t.state, fresh: t.world !== was && t.world.time < 2, quit: JSON.parse(localStorage.getItem('toko2.record') || '[]').length === rec0 + 1 };
+        const rec1 = JSON.parse(localStorage.getItem('toko2.record') || '[]');
+        r.restart = { state: t.state, fresh: t.world !== was && t.world.time < 2, quit: rec1.length === rec0 + 1,
+          said: { before: rec0, after: rec1.length, wasOver: was.over, wasFiled: was.recorded, last: rec1.at(-1) ? { mode: rec1.at(-1).mode ?? null, quit: rec1.at(-1).quit ?? null } : null } };   // v181: what it was, when this fails (v180's gate: once, cause not known)
         t.world.killedBy = null; return r; })()`);
       if (card && card.items !== 'RESUME|RESTART|SETTINGS|QUIT') fail(`the pause menu is not RESUME, RESTART, SETTINGS, QUIT ("${card.items}")`);
       if (card && card.card) fail('the pause menu still shows a GOT YOU card');
       if (card && (!card.opts || !card.back)) fail(`the pause menu's SETTINGS did not open and come back (${JSON.stringify(card)})`);
-      if (card && card.player !== 'VOLUME|MUSIC|INTRO VOICE|MOVE WITH|STICK SIZE|REDUCE MOTION|LANGUAGE|BACK') fail(`a player's SETTINGS is not the eight player rows ("${card.player}")`);
+      if (card && card.player !== 'VOLUME|MUSIC|INTRO VOICE|VIBRATION|MOVE WITH|STICK SIZE|REDUCE MOTION|LANGUAGE|BACK') fail(`a player's SETTINGS is not the eight player rows and BACK ("${card.player}")`);   // v181: VIBRATION, on this page that can buzz
       if (card && !(card.restart.state === 'play' && card.restart.fresh && card.restart.quit)) fail(`RESTART did not start the run again with the old one recorded as quit (${JSON.stringify(card.restart)})`);
       const cords = await evaluate(`(async () => { const t = __toko; t.showcase(['yela', 'yela'], { heroZ: 0.6, spacing: 6, links: [[0, 1]] });
         for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
