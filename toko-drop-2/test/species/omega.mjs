@@ -10,11 +10,11 @@
 // draws, so every step's position, every volley's step and every bullet's
 // angle must match 1.x's frame for frame.
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=168';
-import { makeRng } from '../../js/sim/rng.js?v=168';
-import { TUNING as T } from '../../js/tuning.js?v=168';
-import { headliner, schedule, waveScale } from '../../js/sim/director/arcade.js?v=168';
-import look from '../../js/render/looks/omega.js?v=168';
+import { createWorld, step, api } from '../../js/sim/world.js?v=169';
+import { makeRng } from '../../js/sim/rng.js?v=169';
+import { TUNING as T } from '../../js/tuning.js?v=169';
+import { headliner, schedule, waveScale } from '../../js/sim/director/arcade.js?v=169';
+import look from '../../js/render/looks/omega.js?v=169';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

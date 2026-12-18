@@ -3,10 +3,10 @@
 // 668-679, 2273-2278, 2741-2769, 2948-2957; tuning.js:43, 49, 301, 511),
 // asserted against the sim stepping on its fixed 1/60 s.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=168';
-import { TUNING as T } from '../../js/tuning.js?v=168';
-import look from '../../js/render/looks/weeva.js?v=168';
-import beh from '../../js/sim/species/weeva.js?v=168';
+import { createWorld, step, api } from '../../js/sim/world.js?v=169';
+import { TUNING as T } from '../../js/tuning.js?v=169';
+import look from '../../js/render/looks/weeva.js?v=169';
+import beh from '../../js/sim/species/weeva.js?v=169';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
