@@ -2,14 +2,14 @@
 // crisp vector type on near-black (DIRECTION). Menus are pad-first — a d-pad
 // or arrow keys move a gold focus ring (1.x v134), A / Enter picks, B / Esc
 // backs out — and a tap or click works on every button just the same.
-import { TUNING } from './tuning.js?v=174';
-import { GEL_LINES } from './gels-said.js?v=174';
-import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=174';
-import { TWISTS } from './sim/daily.js?v=174';
-import { mult as heatMult } from './sim/heat.js?v=174';
-import { tiersFor, onCourse } from './sim/director/campaign.js?v=174';
-import { onCourse as fightCourse } from './sim/bossfight.js?v=174';
-import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=174';
+import { TUNING } from './tuning.js?v=175';
+import { GEL_LINES, RUN_LINES } from './gels-said.js?v=175';
+import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=175';
+import { TWISTS } from './sim/daily.js?v=175';
+import { mult as heatMult } from './sim/heat.js?v=175';
+import { tiersFor, onCourse } from './sim/director/campaign.js?v=175';
+import { onCourse as fightCourse } from './sim/bossfight.js?v=175';
+import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=175';
 
 const STR = {
   en: {
@@ -75,6 +75,8 @@ let lang = pickLang();
 export const getLang = () => lang;
 export function setLang(l) { if (!STR[l]) return; lang = l; try { localStorage.setItem('toko2.lang', l); } catch { /* private mode */ } document.documentElement.lang = l; }
 export const t = (k) => STR[lang][k] ?? STR.en[k] ?? k;
+// v175: a banner line out of the game's data (a boss's act, SWARM, HEAVY), in the language played in; the English is the fallback
+export const said = (s) => RUN_LINES[lang]?.[s] ?? s;
 // what a campaign room asks, in the words the list and the HUD use (1.x goalLabel)
 // (sim/challenge.js): the goal, then what the room takes away. `r` carries its level when there is one.
 export function goalText(r) {
