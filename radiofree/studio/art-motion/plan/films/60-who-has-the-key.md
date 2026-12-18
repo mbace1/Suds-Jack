@@ -70,3 +70,9 @@ keys knocking on their hooks, one hook that makes no sound.
   yet read as "empty" on its own; shot 4's wall above the cabinet is a plain bright field under the caption; the paint
   wear on the door is a little speckled; shot 2's left wall (the bunks) is dark; the blast door is not visible behind
   the hook in shot 5 as first planned (the cabinet is on the side wall, so the angle does not allow it).
+
+## 18 Dec: built as a moving film — a DRAFT, not approved
+- Rendered in Blender on twos at 648×1152 and upscaled (about 2 h on this machine; `scene.py --anim N --step 2`). Sound: its own kit `pipeline/sound/shelter.py`, cue sheet `score.py`. Preview: `previews/18-12-RFH-Who-Has-the-Key-en.mp4`.
+- First caption reworded: "On 8 December, Finland hosted an international shelter coalition" ("this week" was stale; "led the world's" overstated it).
+- **Owner, 18 Dec, on the recent renders: "don't look well framed for text and the art quality is minimal."** True here too: the captions sit over the door, the ceiling and the form, because no shot was composed with a clear area for words. Do not post. Next pass must compose for the text first.
+- The frames live only in scratch; a re-render is needed for any change.

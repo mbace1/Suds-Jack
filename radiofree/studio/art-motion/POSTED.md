@@ -16,7 +16,7 @@ Accounts:
 - Do not pin. If new reporting contradicts the "one a day" bunker sales or the 13 Nov ground stop, HOLD and tell Mikael.
 - After posting: record the links in "Posted" and mark this item and its row POSTED.
 
-**READY, NOT YET "NOW" — Grok Bot: do NOT post these until this block says NOW.** The owner approved the films on 18 Dec ("finish and approve any open ones we have"); the copy below still needs the owner's OK. Branch `claude/radio-free-helsinki-pvtsw5`; Instagram takes the `-loop.mp4` (Original aspect, uncropped), X and YouTube the file with the sign-off. Suggested order, one a day.
+**ON HOLD (owner, 18 Dec: "The renders don't look well framed for text and the art quality is minimal"). Grok Bot: do NOT post any of these.** They were: READY, NOT YET "NOW". The owner approved the films on 18 Dec ("finish and approve any open ones we have"); the copy below still needs the owner's OK. Branch `claude/radio-free-helsinki-pvtsw5`; Instagram takes the `-loop.mp4` (Original aspect, uncropped), X and YouTube the file with the sign-off. Suggested order, one a day.
 
 1. **Helsinki 10, Field Trip** — `radiofree/studio/art-motion/films/17-12-Helsinki10-Field-Trip(-loop).mp4`
    - Body: In 2023 and 2024, two research expeditions went to Lavansaari, a nearly empty Russian island about 70 km from Kotka. Stated aim: military history. Three months after the last one, access was restricted. Satellite images now show new buildings, a rebuilt harbor and two helipads. Russia says the island is needed against drones. The purpose is unknown.
