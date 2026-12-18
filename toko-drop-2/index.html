@@ -132,6 +132,10 @@
        fit from 650 px tall (test/itch.cjs's laptop), and each step leaves them at least 667. A phone and a tablet
        are under the first step (an iPad Pro held sideways is 1366 wide). Lengths in vh inside a zoomed box are
        zoomed too, so the two that hold a menu to the screen's height divide by --big */
+    /* v177: the mouse aims at the floor under it (main.js toWorld), and what marked that point was the arrow, whose
+       point is its top left corner. In a run it is a crosshair; over the MENU button and in every menu, the arrow */
+    html[data-state="play"] body { cursor: crosshair; }
+    html[data-state="play"] #pausebtn { cursor: pointer; }
     :root { --big: 1; }
     @media (min-width: 1400px) and (min-height: 880px) { :root { --big: 1.3; } }
     @media (min-width: 1800px) and (min-height: 1000px) { :root { --big: 1.5; } }
@@ -414,7 +418,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v176<span id="backend"></span></div>
+  <div id="ver">2.0 · v177<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -535,6 +539,6 @@
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=176"></script>
+  <script type="module" src="js/main.js?v=177"></script>
 </body>
 </html>

@@ -23,6 +23,7 @@
 // v172, THE KEYS: in the menus at itch's size, an arrow goes to the button that lies that way where the buttons
 // stand in two columns, Tab's focus and the gold ring are one ring, and a direction held on a pad repeats.
 // v173: and the menus answer with a sound: a tick for the ring moved by a key, a note for a press and for back.
+// v177: and the mouse is a crosshair over the floor in a run, the arrow everywhere else.
 // v174, WHILE IT LOADS (--boot): three dots on the page until the game's first frame; a fault hides them.
 //
 //   NODE_PATH=$(npm root -g) node test/itch.cjs            # every size, three languages
@@ -76,6 +77,8 @@ server.listen(0, '127.0.0.1', async () => {
   for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: !desk, deviceScaleFactor: 1 });
     await ctx.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
+    // v177: every mouse event the page is handed, to tell one nobody sent (see the hint check below)
+    await ctx.addInitScript(() => { window.__mice = []; for (const k of ['mousemove', 'mousedown']) addEventListener(k, (e) => window.__mice.push(`${k} ${e.clientX},${e.clientY}`), true); });
     const page = await ctx.newPage(), errs = [];
     let at = 'boot';   // where the walk is, so a page error says which screen threw it
     page.on('pageerror', (e) => errs.push(`${e.message} [${at}] ${(e.stack || '').split('\n').slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^/]+\//, '')).join(' < ')}`));
@@ -86,10 +89,21 @@ server.listen(0, '127.0.0.1', async () => {
     // (it said "LEFT THUMB MOVES"), a phone's how the thumbs do; SETTINGS has the thumb sticks' two rows on a phone
     // and how the keys and a pad play on a desktop
     {
-      const h = await page.evaluate(`(async () => { ${PRE} t.toMenu(); await nap(300); const src = document.querySelector('#menu .hint')?.dataset.src; t.ui.openOptions(() => {}, { records: true }); await nap(250);
-        const r = { src, rows: document.querySelectorAll('#menu .list.set .item.setting').length, keys: document.querySelectorAll('#menu .list.set .keys').length }; t.toMenu(); return r; })()`);
+      const hands = () => page.evaluate(`(async () => { ${PRE} t.toMenu(); await nap(300); const src = document.querySelector('#menu .hint')?.dataset.src; t.ui.openOptions(() => {}, { records: true }); await nap(250);
+        const r = { src, mice: window.__mice.slice(0, 4), rows: document.querySelectorAll('#menu .list.set .item.setting').length, keys: document.querySelectorAll('#menu .list.set .keys').length }; t.toMenu(); return r; })()`);
+      // v177: headless Chromium now and then hands a new page a mouse move at 0,0 that nobody sent (seen in v176's
+      // gate: trusted, 0.6 s after the load, and only when the machine is quick enough for the game to be listening).
+      // A mouse move rightly turns the hint to the keys, and no phone has a pointer to send one. So a phone's page
+      // that was handed a mouse event before this point is loaded again, up to three times; the check below is made on
+      // a page that got none, or fails saying what it got
+      let h = await hands();
+      for (let tries = 0; !desk && h.mice.length && tries < 3; tries++) {
+        await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(1000);
+        console.log(`· a phone ${lang}: the page was handed ${h.mice.join(' and ')}, which the test did not send; loaded again (${tries + 1})`);
+        h = await hands();
+      }
       const who = `${desk ? 'a desktop' : 'a phone'} ${lang}`;
-      check(h.src === (desk ? 'keys' : 'touch'), `${who}: the title's hint is for the ${desk ? 'keys' : 'thumbs'} before any input (it is for "${h.src}")`);
+      check(h.src === (desk ? 'keys' : 'touch'), `${who}: the title's hint is for the ${desk ? 'keys' : 'thumbs'} before any input (it is for "${h.src}"${h.mice.length ? `; the page was handed ${h.mice.join(' and ')}, which the test did not send` : ''})`);
       check(desk ? h.rows === 5 && h.keys === 2 : h.rows === 7 && h.keys === 0, `${who}: SETTINGS has ${desk ? 'five rows and how the keys and a pad play' : 'seven rows, the thumb sticks\' two among them'} (${h.rows} rows, ${h.keys} paragraphs)`);
     }
     for (const [size, [width, height]] of Object.entries(SIZES)) {
@@ -181,6 +195,19 @@ server.listen(0, '127.0.0.1', async () => {
     await sounds('Escape out of SETTINGS is one back', () => page.keyboard.press('Escape'), '0 0 1');
     await page.evaluate(() => __toko.ui._focusOn('SETTINGS')); await page.keyboard.press('Enter'); await page.waitForTimeout(150);
     await sounds('a click on BACK is one back', () => page.evaluate(() => __toko.ui.buttons.find((b) => b.querySelector('.label')?.textContent === 'BACK').click()), '0 0 1');
+    // v177: the mouse is a crosshair over the floor while a run is in play, and the arrow in a menu and a pause
+    const cursor = () => page.evaluate(() => getComputedStyle(document.elementFromPoint(480, 300)).cursor);
+    await show('title'); await page.mouse.move(480, 300);
+    let cur = await cursor();
+    check(cur !== 'crosshair', `the mouse: on the title it is not a crosshair (${cur})`);
+    await page.evaluate(() => __toko.ui.h.onStart('arcade')); await page.waitForFunction(() => __toko.state === 'play', null, { timeout: 20000 }).catch(() => {});
+    cur = await cursor();
+    check(cur === 'crosshair', `the mouse: over the floor in a run it is a crosshair (${cur})`);
+    cur = await page.evaluate(() => getComputedStyle(document.getElementById('pausebtn')).cursor);
+    check(cur === 'pointer', `the mouse: over the run's MENU button it is the hand (${cur})`);
+    await page.evaluate(() => __toko.ui.h.onPause()); await page.waitForTimeout(200);
+    cur = await page.evaluate(() => getComputedStyle(document.body).cursor);
+    check(cur !== 'crosshair', `the mouse: in a pause it is not a crosshair (${cur})`);
     // a phone held upright has one column: every direction is back or on a button, as before
     await page.setViewportSize({ width: 390, height: 844 }); await show('title');
     await leads('the title in one column', 'ARCADE', ['ArrowRight'], 'HARD');
@@ -256,8 +283,15 @@ server.listen(0, '127.0.0.1', async () => {
       }
       check(moved === 0, `in the frame, in a run: ${k} does not scroll the page around the game (it moved ${moved}px)`);
     }
-    await play();
-    check(await scrolled(async () => { await page.mouse.move(640, 300); await page.mouse.wheel(0, 300); }) === 0, 'in the frame, in a run: the wheel does not scroll the page around the game');
+    // v177: the wheel as the keys above, in a run in play before it and still in play after it. It was turned once after
+    // play(), and a run that ended in between failed this check once in v173's gate, under load
+    let wheeled = null;
+    for (let tries = 0; tries < 4 && wheeled === null; tries++) {
+      await play();
+      const y = await scrolled(async () => { await page.mouse.move(640, 300); await page.mouse.wheel(0, 300); });
+      if (await state() === 'play') wheeled = y;
+    }
+    check(wheeled === 0, `in the frame, in a run: the wheel does not scroll the page around the game (it moved ${wheeled}px)`);
     await play();
     await page.mouse.click(60, 680); await page.waitForTimeout(500);   // the page around the frame
     const st = await state();

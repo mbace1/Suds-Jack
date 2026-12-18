@@ -55,7 +55,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=176';
+import { TUNING } from '../js/tuning.js?v=177';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -616,7 +616,12 @@ async function drive(cdp, base) {
         await sleep(300);
       }
       const smallPause = await evaluate(`(() => { const r = document.getElementById('pausebtn')?.getBoundingClientRect(); return r ? [Math.round(r.width), Math.round(r.height)] : null; })()`);
-      if (smallPause && Math.min(...smallPause) < 44) fail(`the pause button is ${smallPause.join('×')} px, under 44`);
+      // v177: what the page was doing when this fails. In a full run under load one scenario or another has failed here
+      // since v169 and passed alone; the cause is not known, and this is so the next time says (state, the hero alive or not, focus, frames).
+      // The likely cause, read from the code and not proven: the hero nobody steers died. Every check that fails then needs
+      // a run in play with a live hero (the MENU button, a dash, a bullet, the bounty's label and ping)
+      const pageWas = async () => JSON.stringify(await evaluate('({ state: __toko.state, alive: __toko.world?.hero.alive, lives: __toko.world?.hero.lives, focus: document.hasFocus(), seen: document.visibilityState, frames: __toko.frames })'));
+      if (smallPause && Math.min(...smallPause) < 44) fail(`the pause button is ${smallPause.join('×')} px, under 44 (the page: ${await pageWas()})`);
       const menuBtn = await evaluate(`(() => { const b = document.getElementById('pausebtn'), c = document.getElementById('clock'); if (!b) return null; const r = b.getBoundingClientRect(), k = c.getBoundingClientRect();
         return { text: b.textContent, shown: !b.closest('[hidden]') && r.width > 0, right: innerWidth - r.right < 40, top: r.top < 40, clear: k.top >= r.bottom - 1 }; })()`);
       if (!menuBtn || !/MENU/.test(menuBtn.text) || !menuBtn.shown || !menuBtn.right || !menuBtn.top || !menuBtn.clear) fail(`while playing there is no MENU button top right with the clock under it (${JSON.stringify(menuBtn)})`);
@@ -878,7 +883,7 @@ async function drive(cdp, base) {
         const short = want.filter(([k, n]) => drawn[k] !== n).map(([k, n]) => `${k} ${drawn[k]}/${n}`);
         if (short.length) fail(`the staged pickups did not all draw: ${short.join(', ')}`);
         if (!(drawn.moths > 0)) fail('the staged convoy drew no moth');
-        if (staged.bounty != null && !drawn.bounty) fail('the staged bounty drew no ring');
+        if (staged.bounty != null && !drawn.bounty) fail(`the staged bounty drew no ring (the page: ${await pageWas()})`);
         if (staged.bounty != null && !drawn.ping) fail('the marked bounty drew no "!" ping');
         if (drawn.floaters !== 2) fail(`a nugget and a ×2 drew ${drawn.floaters} floating numbers, not 2`);
         if (!(drawn.pools > staged.items)) fail(`the pickups threw ${drawn.pools} pools of light on the floor`);
