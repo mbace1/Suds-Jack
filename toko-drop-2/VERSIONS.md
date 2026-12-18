@@ -19,6 +19,19 @@
     Never `--no-verify`.
 -->
 
+## v171 — 2026-12-18
+**The controls shown are the ones in your hands: a desktop's title and SETTINGS speak of keys, not thumbs**
+- Polish round 4 toward the itch.io release. On a desktop the title's last line said "LEFT THUMB MOVES · RIGHT THUMB AIMS AND FIRES · LIFT IT TO DASH" until the first key or mouse move, and then only on the title's next redraw. That is the first screen an itch.io player on a laptop sees.
+- **The game starts on what the device has.** With no touch screen and a mouse (`navigator.maxTouchPoints`, `pointer: fine`) the input starts on the keys; it started on touch everywhere. A touch, a key, the mouse or a pad still changes it, as before.
+- **The title's hint follows the hands at once.** A pad picked up, a key pressed or the screen touched changes the line on that frame, not when the title is next drawn.
+- **SETTINGS' CONTROLS on a desktop** says how the keys and a pad play. It showed MOVE WITH (LEFT THUMB) and STICK SIZE, which set the touch sticks and do nothing without a touch screen. On a touch screen the two rows are there as before, and a stored choice still applies.
+- **The keys' line says the arrows** ("WASD OR ARROWS MOVE"), in the three languages: they have always moved the hero, and since v169 they no longer scroll itch's page.
+- `test/itch.cjs` now walks a desktop (itch's frame and the laptop, no touch screen) and a phone (the three phone sizes, touch) apart, and checks before any input that the title's hint is for the keys on the one and the thumbs on the other, and that SETTINGS has the right rows for each. 927 checks at the sizes.
+- The hub note and `hub/versions.json` at 171.
+- Cache tokens `?v=170` → `?v=171`; HUD label → `2.0 · v171`
+
+---
+
 ## v170 — 2026-12-18
 **TODAY and the week's cards read whole, and a gel's picture no longer faults when its card changes size**
 - Polish round 3 toward the itch.io release: the audit's list for the cards v166 and v167 added. In each of the three languages something on them was cut off with "…" or broke over two lines.

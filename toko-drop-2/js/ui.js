@@ -2,14 +2,14 @@
 // crisp vector type on near-black (DIRECTION). Menus are pad-first — a d-pad
 // or arrow keys move a gold focus ring (1.x v134), A / Enter picks, B / Esc
 // backs out — and a tap or click works on every button just the same.
-import { TUNING } from './tuning.js?v=170';
-import { GEL_LINES } from './gels-said.js?v=170';
-import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=170';
-import { TWISTS } from './sim/daily.js?v=170';
-import { mult as heatMult } from './sim/heat.js?v=170';
-import { tiersFor, onCourse } from './sim/director/campaign.js?v=170';
-import { onCourse as fightCourse } from './sim/bossfight.js?v=170';
-import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=170';
+import { TUNING } from './tuning.js?v=171';
+import { GEL_LINES } from './gels-said.js?v=171';
+import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=171';
+import { TWISTS } from './sim/daily.js?v=171';
+import { mult as heatMult } from './sim/heat.js?v=171';
+import { tiersFor, onCourse } from './sim/director/campaign.js?v=171';
+import { onCourse as fightCourse } from './sim/bossfight.js?v=171';
+import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=171';
 
 const STR = {
   en: {
@@ -24,7 +24,7 @@ const STR = {
     world1: 'WORLD 1 · THE GRID', worldClear: 'WORLD CLEAR', nextWorld: 'NEXT', bossOf: 'BOSS', world2: 'WORLD 2 · THE DRIVEWAY', world3: 'WORLD 3 · THE SEWER', world4: 'WORLD 4 · THE CISTERN', world5: 'WORLD 5 · THE BOILER ROOM', world6: 'WORLD 6 · THE RIVER', world7: 'WORLD 7 · THE ICE SHEET', world8: 'WORLD 8 · THE DEEP', world9: 'WORLD 9 · THE CORE', won: 'RUN COMPLETE', wonSub: 'all nine worlds',
     dashUp: 'DASH UP', dashDown: 'DASH KNOCKED DOWN TO LV1', fxInv: 'INVINCIBLE', fxRapid: 'RAPID FIRE', fxMult: 'SCORE', fxDash: 'DASH',
     hintTouch: 'LEFT THUMB MOVES · RIGHT THUMB AIMS AND FIRES · LIFT IT TO DASH', hintTouchFlick: 'LEFT THUMB MOVES · RIGHT THUMB AIMS AND FIRES · FLICK TO DASH',
-    hintKeys: 'WASD MOVES · MOUSE AIMS · HOLD CLICK TO FIRE · SPACE DASHES · ESC PAUSES',
+    hintKeys: 'WASD OR ARROWS MOVE · MOUSE AIMS · HOLD CLICK TO FIRE · SPACE DASHES · ESC PAUSES',
     hintPad: 'LEFT STICK MOVES · RIGHT STICK AIMS AND FIRES · A DASHES · START PAUSES',
     gels: 'GELS', worlds: 'WORLDS', street: 'STREET', neon: 'NEON', streetSub: 'driveway, then sewer', neonSub: 'abstract hex, then tide', classic: 'CLASSIC', sdf: 'SDF', classicSub: 'mesh gels, as they are', sdfSub: 'ray-marched fields',
     style: 'STYLE', physical: 'PHYSICAL', cel: 'CEL-SHADED', watercolor: 'WATERCOLOR', physicalSub: 'jelly that bends light', celSub: 'flat tones and an ink line', watercolorSub: 'pigment, dark at the edges',
@@ -42,7 +42,7 @@ const STR = {
     world1: 'ワールド1 · グリッド', worldClear: 'ワールドクリア', nextWorld: '次', bossOf: 'ボス', world2: 'ワールド2 · ドライブウェイ', world3: 'ワールド3 · 下水道', world4: 'ワールド4 · 貯水槽', world5: 'ワールド5 · ボイラー室', world6: 'ワールド6 · 川', world7: 'ワールド7 · 氷原', world8: 'ワールド8 · 深淵', world9: 'ワールド9 · コア', won: 'ラン完走', wonSub: '9ワールドすべて',
     dashUp: 'ダッシュ強化', dashDown: 'ダッシュが LV1 に', fxInv: '無敵', fxRapid: '連射', fxMult: 'スコア', fxDash: 'ダッシュ',
     hintTouch: '左手で移動 · 右手でエイムと射撃 · 離してダッシュ', hintTouchFlick: '左手で移動 · 右手でエイムと射撃 · はじいてダッシュ',
-    hintKeys: 'WASDで移動 · マウスでエイム · クリック長押しで射撃 · スペースでダッシュ · ESCで一時停止',
+    hintKeys: 'WASDか矢印キーで移動 · マウスでエイム · クリック長押しで射撃 · スペースでダッシュ · ESCで一時停止',
     hintPad: '左スティックで移動 · 右スティックでエイムと射撃 · Aでダッシュ · STARTで一時停止',
     gels: 'ゼリー', worlds: 'ワールド', street: 'ストリート', neon: 'ネオン', streetSub: 'ドライブウェイ、そして下水道', neonSub: '抽象の六角、そして潮流', classic: 'クラシック', sdf: 'SDF', classicSub: 'いつものメッシュ', sdfSub: 'レイマーチの距離場',
     style: 'スタイル', physical: 'フィジカル', cel: 'セルシェード', watercolor: '水彩', physicalSub: '光を曲げるゼリー', celSub: 'フラットな階調と輪郭線', watercolorSub: '顔料、縁は濃く',
@@ -60,7 +60,7 @@ const STR = {
     world1: 'MAAILMA 1 · RUUDUKKO', worldClear: 'MAAILMA LÄPI', nextWorld: 'SEURAAVA', bossOf: 'POMO', world2: 'MAAILMA 2 · PIHATIE', world3: 'MAAILMA 3 · VIEMÄRI', world4: 'MAAILMA 4 · VESISÄILIÖ', world5: 'MAAILMA 5 · KATTILAHUONE', world6: 'MAAILMA 6 · JOKI', world7: 'MAAILMA 7 · JÄÄKENTTÄ', world8: 'MAAILMA 8 · SYVYYS', world9: 'MAAILMA 9 · YDIN', won: 'LÄPI PELATTU', wonSub: 'kaikki yhdeksän maailmaa',
     dashUp: 'SYÖKSY PARANI', dashDown: 'SYÖKSY PUTOSI LV1:EEN', fxInv: 'KUOLEMATON', fxRapid: 'PIKATULI', fxMult: 'PISTEET', fxDash: 'SYÖKSY',
     hintTouch: 'VASEN PEUKALO LIIKKUU · OIKEA TÄHTÄÄ JA AMPUU · NOSTA SE SYÖKSYÄKSESI', hintTouchFlick: 'VASEN PEUKALO LIIKKUU · OIKEA TÄHTÄÄ JA AMPUU · SIPAISE SYÖKSYÄKSESI',
-    hintKeys: 'WASD LIIKKUU · HIIRI TÄHTÄÄ · PIDÄ PAINIKE POHJASSA AMPUAKSESI · VÄLILYÖNTI SYÖKSYY · ESC TAUKO',
+    hintKeys: 'WASD TAI NUOLET LIIKUTTAVAT · HIIRI TÄHTÄÄ · PIDÄ PAINIKE POHJASSA AMPUAKSESI · VÄLILYÖNTI SYÖKSYY · ESC TAUKO',
     hintPad: 'VASEN TATTI LIIKKUU · OIKEA TÄHTÄÄ JA AMPUU · A SYÖKSYY · START TAUKO',
     gels: 'GEELIT', worlds: 'MAAILMAT', street: 'KATU', neon: 'NEON', streetSub: 'pihatie, sitten viemäri', neonSub: 'abstrakti kenno, sitten virta', classic: 'KLASSINEN', sdf: 'SDF', classicSub: 'tavalliset verkkogeelit', sdfSub: 'säteenmarssatut kentät',
     style: 'TYYLI', physical: 'FYSIKAALINEN', cel: 'CEL-VARJOSTUS', watercolor: 'AKVARELLI', physicalSub: 'valoa taittava hyytelö', celSub: 'tasaiset sävyt ja tussiviiva', watercolorSub: 'pigmenttiä, tummat reunat',
@@ -337,11 +337,19 @@ export class UI {
     this.buttons?.[this.focusIndex]?.scrollIntoView?.({ block: 'nearest' });
   }
 
+  // v171: the title's last line is how to play with what is in the player's hands, and it follows them: a pad picked
+  // up, a key pressed or the screen touched changes it at once (main.js's loop), not on the title's next redraw
+  titleHint(source, test) {
+    this.hintSrc = source;
+    if (!this.hintEl) return;
+    this.hintEl.textContent = t(source === 'pad' ? 'hintPad' : source === 'keys' ? 'hintKeys' : test?.by === 'flick' ? 'hintTouchFlick' : 'hintTouch');
+    this.hintEl.dataset.src = source;
+  }
   // `keep` holds the focus where it was (on OPTIONS, coming back from it).
   title(best, sound, source, test = { dash: 'pass', hp: 1, by: 'lift' }, keep = false) {
     const prev = this.focusIndex;
     const logo = el('div', 'logo'); logo.setAttribute('role', 'img'); logo.setAttribute('aria-label', 'TOKO DROP');   // v89: the icon's logo (index.html --logo), no numeral
-    const hint = el('p', 'hint', t(source === 'pad' ? 'hintPad' : source === 'keys' ? 'hintKeys' : test?.by === 'flick' ? 'hintTouchFlick' : 'hintTouch'));
+    const hint = el('p', 'hint'); this.hintEl = hint; this.titleHint(source, test);
     const fmt = (v) => (v ? `${t('best')} ${v.toLocaleString('en-US')}` : '');
     // the start screen (owner, 2026-10-27): two big buttons, ARCADE and
     // CAMPAIGN, a small HARD switch between them, and a small MENU under them.
@@ -617,10 +625,13 @@ export class UI {
       this._setting(t('music'), pct(o.music), () => this.h.onMusic?.()),
       this._setting(t('setIntro'), onOff(o.introVoice !== false), () => this.h.onIntroVoice?.()),
     );
+    // v171: CONTROLS on a touch screen is the two thumb sticks' settings; with no touch screen they set nothing,
+    // so a desktop reads how the keys and a pad play instead
     rest.append(
       el('p', 'group', t('grpControls')),
-      this._setting(t('setHand'), t(o.hand === 'left' ? 'handL' : 'handR'), () => this.h.onHand?.()),
-      this._setting(t('setStick'), sz(o.stick ?? 'normal'), () => this.h.onStick?.()),
+      ...(o.touch === false ? [el('p', 'keys', t('hintKeys')), el('p', 'keys', t('hintPad'))] : [
+        this._setting(t('setHand'), t(o.hand === 'left' ? 'handL' : 'handR'), () => this.h.onHand?.()),
+        this._setting(t('setStick'), sz(o.stick ?? 'normal'), () => this.h.onStick?.())]),
       el('p', 'group', t('grpGeneral')),
       this._setting(t('setMotion'), onOff(o.reduceMotion), () => this.h.onMotion?.()),
       this._setting(t('setLang'), t('langVal'), () => this.h.onLang?.()),
