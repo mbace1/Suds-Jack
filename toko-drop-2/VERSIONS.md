@@ -19,6 +19,23 @@
     Never `--no-verify`.
 -->
 
+## v182 — 2026-12-18
+**A world's rule is said the first time it is met; the d-pad walks; a run pauses and says so when the browser drops its graphics**
+- The third round on the game in play (owner, 18 Dec; DESIGN decision log).
+- **A world's rule in a line, the first time a browser meets it** (`TUNING.hudSays.ruleHint`): `THE FLOOR IS SLICK`, `FIND THE GAP IN THE LINE`, `EVERYTHING RIDES THE CURRENT`, `THE DARK CLOSES IN AND OPENS`, `THE FLOOR SHOVES OUTWARD` (each short enough for one line on a phone held sideways, where two lines came down to the hero), in the banner's band 2.5 s after the floor is underfoot, for 3.6 s, once. In ARCADE, HARDCADE and the daily when the run lands in the world; in a CAMPAIGN room when it starts. Nothing in the game said what a world's rule was: the rail flashed and a line of shots came.
+- **A line said once waits for the band and is said again if it was wiped.** v181's heat line was put up at the first ×2 and marked as said on the spot, and WAVE 2's banner could take the band a third of a second later. A line now waits until the band is free, counts as read after 1.8 s in it (`hintMin`), and comes back 1.2 s after a banner that took the band sooner (`hintRetry`).
+- **The d-pad walks**, at full speed in its eight directions, when the left stick is at rest. It only moved the menus; a pad without sticks, or a hand that prefers the d-pad, could not play.
+- **The graphics lost.** A browser can take the GPU from a page (a phone short of memory, a tab long in the background). three stopped drawing and said so in the console's words, and the sim went on unseen under a frozen picture until the hero died. Now the run pauses and stays paused, and the fault box says `The browser stopped drawing the game: it took the graphics back. Reload to play on.` in the language played in, with RELOAD under it and three's own message under that.
+- **Calls the agent made, for the owner to turn back if wrong:** saying a world's rule at all, and the five lines' wording in three languages (the Finnish and Japanese unread by anyone who reads them); the waits (2.5 s, 1.8 s, 1.2 s); the d-pad at full speed with no walk; reload as the only way on after the graphics are lost (a WebGL context can come back, and nothing here tries to pick the run up again).
+- No rule, score, mode or unlock changes. Six new strings in three languages.
+- `test/itch.cjs`: a new part `--lost` (5 checks: the WebGL context taken in a run); `--says` has 15 (the heat line said again after a banner wiped it; a rule said once); `--pad` has 11 (the d-pad's diagonal).
+- Not tried: a real pad's d-pad; a real phone losing its context; WebGPU's device loss (the test takes a WebGL context; the same callback serves both in three r186).
+- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
+- The hub note and `hub/versions.json` at 182.
+- Cache tokens `?v=181` → `?v=182`; HUD label → `2.0 · v182`
+
+---
+
 ## v181 — 2026-12-18
 **A pad rumbles and its run pauses when it goes; the last boss dies whole before the results; the first ×2 says how heat works**
 - The second round on the game in play (owner, 18 Dec; DESIGN decision log).
