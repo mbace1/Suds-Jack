@@ -7,43 +7,43 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=182';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=182';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=182';
-import { kindOf } from './sim/species/bosskit.js?v=182';
-import { buildFloor } from './render/floor.js?v=182';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=182';
-import * as worldsSim from './sim/worlds.js?v=182';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=182';
-import * as reshapeSim from './sim/reshape.js?v=182';
-import { Scenery } from './render/scenery.js?v=182';
-import { DRIFT, CALM } from './render/kit.js?v=182';
-import { Transit } from './render/transit.js?v=182';
-import { Splats } from './render/splats.js?v=182';
-import { Actors } from './render/actors.js?v=182';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=182';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=182';
-import { Specimen } from './render/specimen.js?v=182';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=182';
-import { heroState } from './sim/hero.js?v=182';
-import { stage as stagePk } from './sim/pickups.js?v=182';
-import { Input } from './input.js?v=182';
-import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=182';
-import { Announcer } from './announcer.js?v=182';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=182';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=182';
-import { Sound } from './audio.js?v=182';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=182';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=182';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=182';
-import { Readout } from './readout.js?v=182';
-import { Meter, device, Quality } from './meter.js?v=182';
-import * as record from './record.js?v=182';
-import { dailySeed } from './sim/rng.js?v=182';
-import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=182';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=182';
-import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=182';
-import { machine } from './fsm.js?v=182';
+import { TUNING } from './tuning.js?v=183';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=183';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=183';
+import { kindOf } from './sim/species/bosskit.js?v=183';
+import { buildFloor } from './render/floor.js?v=183';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=183';
+import * as worldsSim from './sim/worlds.js?v=183';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=183';
+import * as reshapeSim from './sim/reshape.js?v=183';
+import { Scenery } from './render/scenery.js?v=183';
+import { DRIFT, CALM } from './render/kit.js?v=183';
+import { Transit } from './render/transit.js?v=183';
+import { Splats } from './render/splats.js?v=183';
+import { Actors } from './render/actors.js?v=183';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=183';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=183';
+import { Specimen } from './render/specimen.js?v=183';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=183';
+import { heroState } from './sim/hero.js?v=183';
+import { stage as stagePk } from './sim/pickups.js?v=183';
+import { Input } from './input.js?v=183';
+import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=183';
+import { Announcer } from './announcer.js?v=183';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=183';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=183';
+import { Sound } from './audio.js?v=183';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=183';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=183';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=183';
+import { Readout } from './readout.js?v=183';
+import { Meter, device, Quality } from './meter.js?v=183';
+import * as record from './record.js?v=183';
+import { dailySeed } from './sim/rng.js?v=183';
+import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=183';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=183';
+import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=183';
+import { machine } from './fsm.js?v=183';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -791,9 +791,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=182';
-import { Lens } from './render/lens.js?v=182';
-import { setSceneSun } from './render/sun.js?v=182';
+import { STYLES } from './render/style.js?v=183';
+import { Lens } from './render/lens.js?v=183';
+import { setSceneSun } from './render/sun.js?v=183';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -1008,7 +1008,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=182`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=183`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -1375,9 +1375,12 @@ function onEvent(e) {
   // a world's floor about to move for a wave (v44, sim/floorshift.js)
   else if (e.type === 'shiftWarn') ui.banner(t(`shift_${e.kind}`), 2.0);
   else if (e.type === 'trialEnd') ui.banner(e.met ? `${t('trialMet')} +${e.bonus.toLocaleString('en-US')}` : t('trialMissed'), 1.6);
-  else if (e.type === 'curtainWarn') ui.banner(`${String(e.style || '').toUpperCase()} ${t('curtain')}`, e.t ?? 1.1);
+  // v183: the curtain's kind and the pod's family in the language played in (they were English words in front of a
+  // Finnish or a Japanese one: "DIAG VERHO!", "SPREAD ポッド"); a kind or a family with no line is said as it was
+  else if (e.type === 'curtainWarn') { const k = `curtain_${e.style}`, s = t(k); ui.banner(s === k ? `${String(e.style || '').toUpperCase()} ${t('curtain')}` : s, e.t ?? 1.1); }
   else if (e.type === 'weapon') {
-    const text = e.down ? `${e.fam.toUpperCase()} ${t('podDown')}` : e.up ? `${e.fam.toUpperCase()} ${t('podUp')}` : `${e.fam.toUpperCase()} ${t('pod')}`;
+    const fk = `fam_${e.fam}`, fs = t(fk), fam = `${fs === fk ? e.fam.toUpperCase() : fs}${t('podJoin')}`;
+    const text = e.down ? `${fam}${t('podDown')}` : e.up ? `${fam}${t('podUp')}` : `${fam}${t('pod')}`;
     if (e.down) podDown = { tick: world.tick, text };
     ui.banner(text, 1.2);
   }
