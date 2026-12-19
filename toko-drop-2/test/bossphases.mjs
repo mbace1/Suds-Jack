@@ -5,9 +5,9 @@
 // phase is announced with its own banner; phase 3 brings the world's own gel and its pace; with the phases switched off
 // it is the v153 boss (one rage at half health); and a campaign room keeps the v153 boss unless `campaign` is set.
 import { arena, checker, dt } from './lib/boss.mjs';
-import { BOSS_PHASES } from '../js/tuning/bossphases.js?v=182';
-import { phaseSpec } from '../js/sim/species/bosskit.js?v=182';
-import { TUNING as T } from '../js/tuning.js?v=182';
+import { BOSS_PHASES } from '../js/tuning/bossphases.js?v=183';
+import { phaseSpec } from '../js/sim/species/bosskit.js?v=183';
+import { TUNING as T } from '../js/tuning.js?v=183';
 
 const { check, done } = checker('bossphases');
 const WORLD = { curbking: 2, maw: 3, blister: 4, kettle: 5, pike: 6, berg: 7, angler: 8 };
@@ -70,7 +70,7 @@ for (const [key, world] of Object.entries(WORLD)) {
 }
 // v175: every line a run's banner takes from the data is said in Finnish and Japanese too (js/gels-said.js RUN_LINES)
 {
-  const { RUN_LINES } = await import('../js/gels-said.js?v=182');
+  const { RUN_LINES } = await import('../js/gels-said.js?v=183');
   const lines = new Set(['BOSS PHASE!']);
   for (const b of Object.values(BOSS_PHASES.bosses)) for (const p of b.phases ?? []) if (p.label) lines.add(p.label);
   for (const k of Object.keys(T.species)) if (T.species[k]?.rage?.label) lines.add(T.species[k].rage.label);
@@ -88,7 +88,7 @@ for (const [key, world] of Object.entries(WORLD)) {
 // v181: what a room teaches is said in Finnish and Japanese on its card (js/gels-said.js ROOM_LINES), unless the line
 // is only gels' names
 {
-  const { ROOM_LINES } = await import('../js/gels-said.js?v=182');
+  const { ROOM_LINES } = await import('../js/gels-said.js?v=183');
   const { readdirSync, readFileSync } = await import('node:fs');
   const dir = new URL('../levels/', import.meta.url), lines = new Set();
   for (const f of readdirSync(dir)) if (f.endsWith('.json')) { const t = JSON.parse(readFileSync(new URL(f, dir), 'utf8')).plan?.teaches; if (t) lines.add(t); }

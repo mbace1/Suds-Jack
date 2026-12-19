@@ -55,7 +55,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=182';
+import { TUNING } from '../js/tuning.js?v=183';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -513,6 +513,10 @@ async function drive(cdp, base) {
           }
         }
         await evaluate(`[...document.querySelectorAll('#menu .item')].find((b) => /^ARCADE/.test(b.textContent)).click()`);
+        // v183: the hero nobody steers is guarded from the run's first frame. v180 began the guard further down, after
+        // the firing, dash and pad checks; v182's gate showed a hero already dead by then (world 6, begun at world 6's
+        // waves). Nothing between here and the hold needs a hit to land
+        await evaluate(`(async () => { const t = __toko; for (let i = 0; i < 50 && t.state !== 'play'; i++) await new Promise((r) => setTimeout(r, 100)); if (t.state === 'play' && t.world?.hero.alive) t.world.hero.grace = 600; })()`);
         const vw = await evaluate('innerWidth'), vh = await evaluate('innerHeight');
         const touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts });
         const aimAt = { x: vw * 0.75, y: vh * 0.55 };
