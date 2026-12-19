@@ -11,8 +11,8 @@
 //   VENT   the jets and the steam
 //   STALL  (every second vent) still and red-hot
 // Numbers: js/tuning/species/kettle.js. Seeded: w.rng only.
-import { rage, toHero } from './bosskit.js?v=182';
-import { TUNING } from '../../tuning.js?v=182';
+import { rage, toHero } from './bosskit.js?v=183';
+import { TUNING } from '../../tuning.js?v=183';
 
 export default {
   init(w, g, api) {

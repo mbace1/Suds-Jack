@@ -440,6 +440,19 @@ server.listen(0, '127.0.0.1', async () => {
     await run(`if (t.ui.h.optionsState().reduceMotion) t.ui.h.onMotion(); t.toMenu(); await nap(150);`);
     check(!errs.length, `what a run says: no page error (${errs.slice(0, 2).join(' | ')})`);
     await ctx.close();
+    // v183: the curtain's kind and the pod's family in the language played in; English as it always was
+    for (const [lang, want] of [['en', 'DIAG CURTAIN! | SPREAD POD | SHOTGUN POD LV2!'], ['fi', 'VINOVERHO! | HAJAKAPSELI | HAULIKKOKAPSELI LV2!'], ['ja', '斜めのカーテン！ | スプレッドポッド | ショットガンポッド LV2！']]) {
+      const c2 = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+      await c2.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
+      const p2 = await c2.newPage(), e2 = []; p2.on('pageerror', (e) => e2.push(e.message));
+      await p2.goto(url, { waitUntil: 'load' }); await p2.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await p2.waitForTimeout(800);
+      const got = await p2.evaluate(`(async () => { ${PRE} t.start('arcade'); await until(() => t.state === 'play'); await nap(300); t.world.hero.grace = 600;
+        const b = document.getElementById('banner'), out = [];
+        for (const e of [{ type: 'curtainWarn', style: 'diag', t: 1.1 }, { type: 'weapon', fam: 'spread', level: 1 }, { type: 'weapon', fam: 'shotgun', level: 2, up: true }]) { t.event(e); out.push(b.hidden ? null : b.textContent); }
+        return out.join(' | '); })()`);
+      check(got === want && !e2.length, `what a run says: the curtain's kind and the pod's family in ${lang} ("${got}"${e2.length ? `; page error: ${e2[0]}` : ''})`);
+      await c2.close();
+    }
   }
   // v181: A PAD IN A RUN — it rumbles on a hit and on the last one, the run pauses when it goes, and SETTINGS has
   // VIBRATION where something can buzz. The pad is a made-up one whose rumble writes down what it was asked for
@@ -494,7 +507,10 @@ server.listen(0, '127.0.0.1', async () => {
     await ctx.close();
   }
   if (!ONLY || ONLY === 'lost') {
-    const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+    // a browser of its own (v183), so a context taken from one page cannot be felt by the parts after it. (Tried as
+    // the cause of IN THE FRAME's wheel check failing in whole runs from v182 on; it was not: see that check)
+    const mine = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    const ctx = await mine.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
     await ctx.addInitScript(() => { try { localStorage.setItem('toko2.lang', 'en'); } catch {} });
     const page = await ctx.newPage(), errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
@@ -512,7 +528,7 @@ server.listen(0, '127.0.0.1', async () => {
     check(r.first === 'The browser stopped drawing the game: it took the graphics back. Reload to play on.' && r.three && r.button === 'RELOAD', `the graphics lost: the fault box says so in the game's words, three's own message under them, and RELOAD ("${r.first}", three's ${r.three}, button "${r.button}")`);
     check(r.after === 'paused' && r.ticks <= 2, `the graphics lost: a resume is paused again, and nothing is played unseen (${r.after}, ${r.ticks} ticks)`);
     check(!errs.length, `the graphics lost: no page error (${errs.slice(0, 2).join(' | ')})`);
-    await ctx.close();
+    await ctx.close(); await mine.close();
   }
   // v169: in the frame
   if (!ONLY || ONLY === 'frame') {
@@ -525,7 +541,12 @@ server.listen(0, '127.0.0.1', async () => {
     const scrolled = async (act) => { await page.evaluate(() => scrollTo(0, 0)); await act(); await page.waitForTimeout(250); return page.evaluate(() => scrollY); };
     const state = () => frame.evaluate(() => __toko.state);
     await page.mouse.click(640, 200);   // into the frame (on the logo): the keys are the game's
-    check(await scrolled(async () => { await page.mouse.move(640, 300); await page.mouse.wheel(0, 300); }) > 0, 'in the frame, on the title: the wheel still scrolls the page around the game');
+    // v183: the page is given up to 3 s to have scrolled (it was one look after 250 ms, and in three whole runs from
+    // v182 on, never alone, the look came back 0), and says what the game was doing if it has not
+    await page.evaluate(() => scrollTo(0, 0)); await page.mouse.move(640, 300); await page.mouse.wheel(0, 300);
+    let wheelY = 0, wheelMs = 0; for (const t0 = Date.now(); (wheelMs = Date.now() - t0) < 3000 && !(wheelY = await page.evaluate(() => scrollY)); ) await page.waitForTimeout(50);
+    const onTitle = await frame.evaluate(() => `${__toko.state}, screen ${document.getElementById('menu').dataset.screen}`).catch((e) => `no answer: ${e.message}`);
+    check(wheelY > 0, `in the frame, on the title: the wheel still scrolls the page around the game (${wheelY} px after ${wheelMs} ms; the game: ${onTitle})`);
     await frame.evaluate(() => __toko.ui.h.onStart('arcade')); await frame.waitForFunction(() => __toko.state === 'play', null, { timeout: 20000 }).catch(() => {});
     check(await state() === 'play', 'in the frame: ARCADE starts');
     // a run nobody steers ends in a few seconds, and a key pressed after its end is the browser's again: so each
