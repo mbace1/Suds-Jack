@@ -7,43 +7,43 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=181';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=181';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=181';
-import { kindOf } from './sim/species/bosskit.js?v=181';
-import { buildFloor } from './render/floor.js?v=181';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=181';
-import * as worldsSim from './sim/worlds.js?v=181';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=181';
-import * as reshapeSim from './sim/reshape.js?v=181';
-import { Scenery } from './render/scenery.js?v=181';
-import { DRIFT, CALM } from './render/kit.js?v=181';
-import { Transit } from './render/transit.js?v=181';
-import { Splats } from './render/splats.js?v=181';
-import { Actors } from './render/actors.js?v=181';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=181';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=181';
-import { Specimen } from './render/specimen.js?v=181';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=181';
-import { heroState } from './sim/hero.js?v=181';
-import { stage as stagePk } from './sim/pickups.js?v=181';
-import { Input } from './input.js?v=181';
-import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=181';
-import { Announcer } from './announcer.js?v=181';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=181';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=181';
-import { Sound } from './audio.js?v=181';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=181';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=181';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=181';
-import { Readout } from './readout.js?v=181';
-import { Meter, device, Quality } from './meter.js?v=181';
-import * as record from './record.js?v=181';
-import { dailySeed } from './sim/rng.js?v=181';
-import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=181';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=181';
-import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=181';
-import { machine } from './fsm.js?v=181';
+import { TUNING } from './tuning.js?v=182';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=182';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=182';
+import { kindOf } from './sim/species/bosskit.js?v=182';
+import { buildFloor } from './render/floor.js?v=182';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=182';
+import * as worldsSim from './sim/worlds.js?v=182';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=182';
+import * as reshapeSim from './sim/reshape.js?v=182';
+import { Scenery } from './render/scenery.js?v=182';
+import { DRIFT, CALM } from './render/kit.js?v=182';
+import { Transit } from './render/transit.js?v=182';
+import { Splats } from './render/splats.js?v=182';
+import { Actors } from './render/actors.js?v=182';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=182';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=182';
+import { Specimen } from './render/specimen.js?v=182';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=182';
+import { heroState } from './sim/hero.js?v=182';
+import { stage as stagePk } from './sim/pickups.js?v=182';
+import { Input } from './input.js?v=182';
+import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=182';
+import { Announcer } from './announcer.js?v=182';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=182';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=182';
+import { Sound } from './audio.js?v=182';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=182';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=182';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=182';
+import { Readout } from './readout.js?v=182';
+import { Meter, device, Quality } from './meter.js?v=182';
+import * as record from './record.js?v=182';
+import { dailySeed } from './sim/rng.js?v=182';
+import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=182';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=182';
+import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=182';
+import { machine } from './fsm.js?v=182';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -84,6 +84,17 @@ async function canDraw() {
 if (!(await canDraw())) { window.__fault?.(t('noGraphics')); await new Promise(() => {}); }
 const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: params.has('webgl') });
 renderer.setPixelRatio(Math.min(devicePixelRatio, T.render.maxPixelRatio));
+// v182: THE GRAPHICS LOST — a browser may take the GPU from a page (a phone short of memory, a tab left in the
+// background, a driver that fell over). three stops drawing and says so in the console's words; the sim went on
+// unseen under a frozen picture, and the hero died there. Now the run pauses and stays paused, and the fault box says
+// what happened in the language played in, with RELOAD under it (index.html), over three's own message
+let graphicsLost = false;
+const threeLost = renderer.onDeviceLost;
+renderer.onDeviceLost = (info) => {
+  graphicsLost = true;
+  window.__fault?.(t('graphicsLost'), true);
+  threeLost?.call(renderer, info);
+};
 // v86: AUTO QUALITY — the pixel ratio a step down on a phone that cannot keep
 // up (js/meter.js Quality, TUNING.quality), the step remembered; `toko2.autoq`
 // off holds the full picture whatever the frame times
@@ -780,9 +791,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=181';
-import { Lens } from './render/lens.js?v=181';
-import { setSceneSun } from './render/sun.js?v=181';
+import { STYLES } from './render/style.js?v=182';
+import { Lens } from './render/lens.js?v=182';
+import { setSceneSun } from './render/sun.js?v=182';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -946,6 +957,7 @@ function start(m, { intro: asked = false, room = null, resume = null, daily: wan
   world = createWorld({ seed: daily ? daily.seed : capture.seed ?? ((Math.random() * 2 ** 32) >>> 0), fixedWaves: !!daily, mode, arena, shape: arenaName, world: mode === 'campaign' ? 1 : startWorld, dashMode: test.dash, hpMult: test.hp, gateUsed: store.num('toko2.gateUsed') === 1,
     room: mode === 'campaign' ? { ...room, turn: turnRoom } : null });
   lost = []; meter.reset(); input.resetCounts();
+  hints.length = 0; ruleSays(world.rule?.kind);   // v182: a run that begins under a rule (a campaign room, a run begun at a later world)
   if (resume && !world.room) {   // v80: what the kept run had at that door
     const h = world.hero;
     world.score = resume.score || 0; world.kills = resume.kills || 0; world.heat = resume.heat || 0;
@@ -996,7 +1008,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=181`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=182`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -1252,16 +1264,42 @@ function squeezeFrame() {
   if (floorFull) floor.border.scale.set(world.hx / floorFull.hx, 1, world.hz / floorFull.hz);
 }
 
+// v182: A LINE SAID ONCE per browser (`toko2.hint…`): how heat works at the first ×2 (v181), and a world's rule the
+// first time it is met. A line waits for the banner's band to be free and counts as read after `hintMin` s in it; a
+// wave's banner that takes the band sooner sends it back to wait `hintRetry` s and be said again (v181 said the
+// heat line straight away, marked it read, and WAVE 2 could wipe it in a third of a second)
+const hints = [];   // { key, text, for, wait, t: s shown so far, on }
+function hint(key, text, seconds, wait = 0) {
+  if (store.str(key) === '1' || hints.some((h) => h.key === key)) return;
+  hints.push({ key, text, for: seconds, wait, t: 0, on: false });
+}
+function hintStep(dt) {
+  const h = hints[0], H = T.hudSays;
+  if (!h || state !== 'play') return;
+  if (!h.on) { if ((h.wait -= dt) <= 0 && ui.bandFree) { ui.banner(h.text, h.for); h.on = true; h.t = 0; } return; }
+  h.t += dt;
+  const there = ui.bannerNow === h.text;
+  if (there && h.t < h.for) return;
+  if (h.t >= H.hintMin) { store.set(h.key, '1'); hints.shift(); } else { h.on = false; h.wait = H.hintRetry; }
+}
+// a world's rule (sim/rules.js), in a line, a moment after the floor it rules is underfoot. The core's rule turns
+// every 20 s through the five: each is said there only if this browser never met it in its own world
+function ruleSays(kind) {
+  const H = T.hudSays;
+  if (H.ruleHint && kind && kind !== 'cycle') hint(`toko2.hintRule.${kind}`, t(`rule_${kind}`).toUpperCase(), H.ruleHintFor, H.ruleHintWait);
+}
+
 // v180: what a run says back on the HUD whether or not there is a voice: the × popping as the heat climbs a level
 // and flashing cold when a hit throws it away (v52), a life or all of them back (v62), the pot banked or lost (BANK).
 // These sat inside announce() below, behind the announcer's switch, and that has been off for every player since
 // v156 (and was off unless turned on before it): so a player never saw them. `T.hudSays` is the switch for each
 function runSays(e) {
   const H = T.hudSays;
+  if (e.type === 'ruleTurn') { ruleSays(e.kind); return; }   // v182
   if (e.type === 'heat') {
     // v181: the first time the × climbs in this browser, the one line that says how (the string was written in v51
     // and never shown anywhere): in the banner's band, once
-    if (H.heatHint && e.up && e.mult === 2 && store.str('toko2.hintHeat') !== '1') { store.set('toko2.hintHeat', '1'); ui.banner(t('heatHint').toUpperCase(), H.heatHintFor); }
+    if (H.heatHint && e.up && e.mult === 2) hint('toko2.hintHeat', t('heatHint').toUpperCase(), H.heatHintFor);
     if (!H.heat) return;
     if (e.up && e.mult >= H.heatFrom) ui.heatPop(e.mult); else if (e.hit) ui.heatPop(1, true);
   }
@@ -1583,7 +1621,8 @@ function frame(now, dtFixed) {
   last = now;
   GEL_TIME.value = time;
   actors.light.extra = scenery.lightsAt(time);   // v123: world 1's neon lines light the floor's edge as they pass
-  ui.pollPad(); ui.tick(dt);
+  ui.pollPad(); ui.tick(dt); hintStep(dt);
+  if (graphicsLost && state === 'play') pause();   // v182: nothing is played unseen: a resume is paused again
   if (ui.screen === 'title' && input.source !== ui.hintSrc) ui.titleHint(input.source, tests());   // v171: the title's hint follows the hands
   const inp = input.read(null), padTap = padTapped();
   let introT = 0;

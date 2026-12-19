@@ -28,6 +28,8 @@
 // v179, THE CALENDAR (--cal): RECORDS' month page says what the saves say, turns between the months that have
 // anything on them, goes back the way it came, is written when a room and a run end, and keeps a day's stamp
 // after the day's own saves are let go.
+// v182, THE GRAPHICS LOST (--lost): the browser takes the WebGL context in the middle of a run; the run pauses and
+// stays paused, and the fault box says so in the game's words with RELOAD under them.
 //
 //   NODE_PATH=$(npm root -g) node test/itch.cjs            # every size, three languages
 //   NODE_PATH=$(npm root -g) node test/itch.cjs --shots /tmp/out   # and a picture of each
@@ -86,8 +88,8 @@ server.listen(0, '127.0.0.1', async () => {
   const url = `http://127.0.0.1:${server.address().port}/?webgl&nointro`;
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
-  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : process.argv.includes('--boot') ? 'boot' : process.argv.includes('--cal') ? 'cal' : process.argv.includes('--says') ? 'says' : process.argv.includes('--pad') ? 'pad' : '';   // one part alone
-  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' || ONLY === 'cal' || ONLY === 'says' || ONLY === 'pad' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
+  const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : process.argv.includes('--boot') ? 'boot' : process.argv.includes('--cal') ? 'cal' : process.argv.includes('--says') ? 'says' : process.argv.includes('--pad') ? 'pad' : process.argv.includes('--lost') ? 'lost' : '';   // one part alone
+  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' || ONLY === 'cal' || ONLY === 'says' || ONLY === 'pad' || ONLY === 'lost' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: !desk, deviceScaleFactor: 1 });
     await ctx.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
     // v177: every mouse event the page is handed, to tell one nobody sent (see the hint check below)
@@ -379,15 +381,29 @@ server.listen(0, '127.0.0.1', async () => {
     const run = (code) => page.evaluate(`(async () => { ${PRE} ${code} })()`);
     // an event handed over while a run is in play, and what the HUD shows straight after
     const says = (e) => run(`if (t.state !== 'play') { t.start('arcade'); await until(() => t.state === 'play'); await nap(300); }
+      t.world.hero.grace = 600;   // v182: nobody is playing, and a line said once is waited for: the hero is not to die meanwhile
       const m = document.getElementById('mult'), b = document.getElementById('banner'), v = document.getElementById('vignette');
       m.classList.remove('pop', 'cold'); b.hidden = true; v.classList.remove('on');
       t.event(${JSON.stringify(e)});
       return { state: t.state, voice: t.ui.h.optionsState().announcer, pop: m.classList.contains('pop'), cold: m.classList.contains('cold'), mult: m.textContent, banner: b.hidden ? null : b.textContent, vig: v.classList.contains('on'),
         anim: { mult: getComputedStyle(m).animationName, banner: getComputedStyle(b).animationName, vig: getComputedStyle(v).animationName } };`);
-    // v181: the first ×2 in a browser says how heat works, once
-    let r = await says({ type: 'heat', mult: 2, up: true }); const hint = r.banner;
-    r = await says({ type: 'heat', mult: 2, up: true });
-    check(hint === 'KILL CLOSE AND FAST TO HEAT THE ×; A HIT COOLS IT' && r.banner === null && !r.pop, `what a run says: the first ×2 in a browser says how heat works, and the next does not ("${hint}", then "${r.banner}")`);
+    // v181: the first ×2 in a browser says how heat works, once. v182: it waits for the band, comes back if a banner
+    // took the band before it was read, and only then counts as said; and a world's rule is said the same way
+    const HINT = 'KILL CLOSE AND FAST TO HEAT THE ×; A HIT COOLS IT', SLIP = 'THE FLOOR IS SLICK';
+    const until_ = (cond, ms) => run(`const b = document.getElementById('banner'), t0 = performance.now(); while (performance.now() - t0 < ${ms}) { if (${cond}) return Math.round(performance.now() - t0); await nap(50); } return -1;`);
+    const shown = (text, ms = 15000) => until_(`!b.hidden && b.textContent === ${JSON.stringify(text)}`, ms);
+    let r = await says({ type: 'heat', mult: 2, up: true });
+    const first = await shown(HINT);
+    const taken = await run(`t.ui.banner('WAVE 2', 0.3); await nap(60); return { banner: document.getElementById('banner').textContent, kept: localStorage.getItem('toko2.hintHeat') };`);
+    const again = await shown(HINT);
+    check(first >= 0 && taken.banner === 'WAVE 2' && taken.kept !== '1' && again >= 0, `what a run says: the first ×2 in a browser says how heat works, and says it again when a banner took the band before it was read (shown after ${first} ms; taken by "${taken.banner}", kept "${taken.kept}"; back after ${again} ms)`);
+    const read = await until_(`localStorage.getItem('toko2.hintHeat') === '1'`, 30000), gone = await until_('b.hidden', 30000);
+    r = await says({ type: 'heat', mult: 2, up: true }); const twice = await shown(HINT, 2500);
+    check(read >= 0 && gone >= 0 && twice === -1 && !r.pop, `what a run says: read, the heat line is kept as said and the next ×2 does not say it (read after ${read} ms, the band free after ${gone} ms, said again: ${twice >= 0})`);
+    await says({ type: 'ruleTurn', kind: null }); await says({ type: 'ruleTurn', kind: 'slip' });
+    const rule = await shown(SLIP, 30000), ruleRead = await until_(`localStorage.getItem('toko2.hintRule.slip') === '1'`, 30000); await until_('b.hidden', 30000);
+    const st = await run(`return t.state;`); await says({ type: 'ruleTurn', kind: 'slip' }); const ruleTwice = await shown(SLIP, 6000);
+    check(rule >= 0 && ruleRead >= 0 && st === 'play' && ruleTwice === -1, `what a run says: a world's rule is said the first time it is met, and not the second (shown after ${rule} ms, read after ${ruleRead} ms, the run still in ${st}, said again: ${ruleTwice >= 0})`);
     r = await says({ type: 'heat', mult: 3, up: true });
     check(r.state === 'play' && r.voice === false, `what a run says: a run is in play and the announcer is off, as every player has it (${r.state}, announcer ${r.voice})`);
     check(r.pop && r.anim.mult === 'heat-pop', `what a run says: the × pops as the heat climbs to ×3 (pop ${r.pop}, animation ${r.anim.mult})`);
@@ -454,6 +470,10 @@ server.listen(0, '127.0.0.1', async () => {
     check(r.rumbles.join(' | ') === 'dual-rumble 420 1 0.7', `a pad in a run: the last hit rumbles longer and harder (${r.rumbles.join(' | ')})`);
     r = await felt({ type: 'kill', r: 0.5, x: 0, z: 0, kind: 'drop' });
     check(r.rumbles.length === 0, `a pad in a run: a kill does not rumble (${r.rumbles.join(' | ')})`);
+    // v182: the d-pad walks: right and up held, the hero goes that way, as far along one as the other
+    const walked = await run(`${play} const h = t.world.hero, x0 = h.x, z0 = h.z; __pad.buttons[15].pressed = true; __pad.buttons[12].pressed = true; await nap(700); __pad.buttons[15].pressed = false; __pad.buttons[12].pressed = false; await nap(100);
+      return { dx: h.x - x0, dz: h.z - z0, source: t.machines.input.source };`);
+    check(walked.source === 'pad' && walked.dx > 0.3 && walked.dz < -0.3 && Math.abs(walked.dx + walked.dz) < 0.4 * walked.dx, `a pad in a run: the d-pad walks the hero, right and up at once on the diagonal (moved ${walked.dx.toFixed(2)}, ${walked.dz.toFixed(2)}; played on ${walked.source})`);
     // the pad goes: the run pauses; with the keys in the hands it does not
     const gone = await run(`${play} window.__padOn = false; dispatchEvent(new Event('gamepaddisconnected')); await nap(150); return t.state;`);
     check(gone === 'paused', `a pad in a run: the run pauses when the pad it is played on goes (${gone})`);
@@ -471,6 +491,27 @@ server.listen(0, '127.0.0.1', async () => {
     check(back.kept === '1' && back.rumbles.length === 1, `a pad in a run: turned on again it gives one rumble to feel (kept "${back.kept}", ${back.rumbles.join(' | ')})`);
     await run(`t.toMenu(); await nap(150);`);
     check(!errs.length, `a pad in a run: no page error (${errs.slice(0, 2).join(' | ')})`);
+    await ctx.close();
+  }
+  if (!ONLY || ONLY === 'lost') {
+    const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+    await ctx.addInitScript(() => { try { localStorage.setItem('toko2.lang', 'en'); } catch {} });
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.goto(url, { waitUntil: 'load' }); await page.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await page.waitForTimeout(800);
+    const run = (code) => page.evaluate(`(async () => { ${PRE} ${code} })()`);
+    const r = await run(`t.start('arcade'); await until(() => t.state === 'play'); await nap(300); t.world.hero.grace = 600;
+      const f = document.getElementById('fault'), gl = t.renderer.backend.gl, ext = gl && gl.getExtension('WEBGL_lose_context');
+      if (!ext) return { ext: false };
+      const clean = f.hidden; ext.loseContext(); await until(() => t.state === 'paused'); await nap(300);
+      const paused = t.state, tick = t.world.tick, text = f.hidden ? '' : f.textContent, button = f.querySelector('button')?.textContent ?? null;
+      t.ui.h.onResume(); await nap(500);
+      return { ext: true, clean, paused, after: t.state, ticks: t.world.tick - tick, first: text.split('\\n')[0], three: /Device Lost/.test(text), button };`);
+    check(r.ext, `the graphics lost: this browser can lose its WebGL context for the test (WEBGL_lose_context)`);
+    check(r.clean && r.paused === 'paused', `the graphics lost: the run pauses when the browser takes the context (the fault box was empty before: ${r.clean}; then ${r.paused})`);
+    check(r.first === 'The browser stopped drawing the game: it took the graphics back. Reload to play on.' && r.three && r.button === 'RELOAD', `the graphics lost: the fault box says so in the game's words, three's own message under them, and RELOAD ("${r.first}", three's ${r.three}, button "${r.button}")`);
+    check(r.after === 'paused' && r.ticks <= 2, `the graphics lost: a resume is paused again, and nothing is played unseen (${r.after}, ${r.ticks} ticks)`);
+    check(!errs.length, `the graphics lost: no page error (${errs.slice(0, 2).join(' | ')})`);
     await ctx.close();
   }
   // v169: in the frame
