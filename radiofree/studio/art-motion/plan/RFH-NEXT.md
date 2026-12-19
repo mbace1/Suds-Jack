@@ -1904,3 +1904,11 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **All You Can Hear:** the Clean Air Act action is still a notice of intent, no filed complaint found (period ends about 20 Dec: check again on the 21st); the homeowners' suit of 2-3 Dec is unchanged.
 - **Not Yet Listed v4:** no Herttoniemi/Mekaanikonkatu permit decision found; the City page still says the application is being processed. **Who Has the Key?:** nothing new on the survey.
 - **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (17 days).
+
+## 19 Dec 2026, 17:16 check (search summaries only; no page opened)
+- **All waiting films remain ON HOLD (owner, 18 Dec).** Who Has the Key? v2: picture and titles liked; sound to be redone from real CC0 recordings (Freesound access still not set up: the approval prompt closed unanswered on 19 Dec).
+- **Field Trip (Lavansaari):** nothing in search contradicts its captions (cleared land, restored piers, two new buildings, two helipads, about 30 km from Finnish waters). Still no Finnish, Estonian or Russian official statement about the island in search; no Häkkänen comment on Lavansaari (his remarks in search are from 2024 and June 2025, about other sites). No Yle/IS/Iltalehti follow-up, no new satellite reporting. The ERR "Mihkelson" headline is still UNREAD.
+- **Global:** nothing new dated 19 Dec.
+- **All You Can Hear:** the Clean Air Act action is still a notice of intent, no filed complaint found (period ends about 20 Dec: check again on the 21st). Search summaries disagree on whether the homeowners' noise suit is in federal or state court — the film's record says D.N.J. 1:26-cv-15404; re-read before posting.
+- **Not Yet Listed v4:** no Herttoniemi/Mekaanikonkatu permit decision found; the City page still says the application is being processed (undated in search). **Who Has the Key?:** nothing new; summaries repeat that naming a responsible person is recommended, not required.
+- **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (17 days).

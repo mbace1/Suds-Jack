@@ -2040,3 +2040,10 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - Helsinki data centres (Not Yet Listed): no Herttoniemi/Mekaanikonkatu permit decision found; the City's page still says the application is being processed (page undated in search). Source: hel.fi/fi/uutiset/helsingissa-vireilla-useita-datakeskushankkeita
 - HS search terms (secrecy / trade secret / municipality): no result dated December 2026. No new Finnish candidate. Reader reaction: not visible in search.
 - Sources: meduza.io/en/news/2026/12/14/russia-reportedly-begins-restoring-military-infrastructure-on-a-gulf-of-finland-island-30-kilometers-from-finland-s-territorial-waters ; verkkouutiset.fi/a/venaja-rakentaa-uutta-tukikohtaa-itamerella ; english.nv.ua/nation/russia-expands-military-infrastructure-on-moshchny-island-50667879.html
+
+## 19 Dec 2026, 17:16 check (search summaries only; no page opened)
+- **Lavansaari:** no statement from the Defence Forces, the Border Guard, defence minister Häkkänen or any Estonian minister about Lavansaari in search; no new Russian statement; no Yle/IS/Iltalehti follow-up; no new satellite reporting. Nothing contradicts the film Field Trip. Reader reaction: not visible in search.
+- Helsinki data centres (Not Yet Listed): no Herttoniemi/Mekaanikonkatu permit decision found; the City's page still says the application is being processed and that building control will ask the applicant for a noise assessment (page undated in search). Source: hel.fi/fi/uutiset/helsingissa-vireilla-useita-datakeskushankkeita
+- Shelters (Who Has the Key?): nothing new on the survey; summaries repeat that a housing company need not name a responsible person, though it is recommended.
+- HS search terms (secrecy / trade secret / municipality): no result dated December 2026. No new Finnish candidate.
+- Sources: meduza.io/en/news/2026/12/14/russia-reportedly-begins-restoring-military-infrastructure-on-a-gulf-of-finland-island-30-kilometers-from-finland-s-territorial-waters ; verkkouutiset.fi/a/venaja-rakentaa-uutta-tukikohtaa-itamerella
