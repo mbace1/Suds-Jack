@@ -5,13 +5,13 @@
 // stream (an ordinary run) how they played moves the waves after the first.
 //
 //   node test/daily.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=182';
-import { TUNING as T } from '../js/tuning.js?v=182';
-import { dailySeed } from '../js/sim/rng.js?v=182';
+import { createWorld, step, api } from '../js/sim/world.js?v=183';
+import { TUNING as T } from '../js/tuning.js?v=183';
+import { dailySeed } from '../js/sim/rng.js?v=183';
 import { readFileSync } from 'node:fs';
-import { rooms } from '../js/sim/director/campaign.js?v=182';
-import { TWISTS, shaped, dailyLevel, dayEntry, weekDays, stripSquare, weekStrip, roomLine } from '../js/sim/daily.js?v=182';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade, WEEK_ROOMS } from '../js/sim/weekly.js?v=182';
+import { rooms } from '../js/sim/director/campaign.js?v=183';
+import { TWISTS, shaped, dailyLevel, dayEntry, weekDays, stripSquare, weekStrip, roomLine } from '../js/sim/daily.js?v=183';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade, WEEK_ROOMS } from '../js/sim/weekly.js?v=183';
 import { SKILLS, prng, think } from '../scripts/bot.mjs';
 
 let failed = 0, passed = 0;

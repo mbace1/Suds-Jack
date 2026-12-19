@@ -19,6 +19,19 @@
     Never `--no-verify`.
 -->
 
+## v183 — 2026-12-19
+**The curtain's kind and the pod's name are said in the language played in**
+- The fourth round on the game in play (owner, 18 Dec; DESIGN decision log). A small one.
+- **Two banners had an English word in front of a Finnish or a Japanese one**: `DIAG VERHO!`, `CROSS カーテン！`, `SPREAD KAPSELI`, `SHOTGUN ポッド LV2！`. The curtain's three kinds and the five pods now have their own words: `VINOVERHO!`, `十字のカーテン！`, `HAJAKAPSELI`, `ショットガンポッド LV2！`. English reads as it did (`DIAG CURTAIN!`, `SPREAD POD`). Seen in v182's pictures of a run in Finnish.
+- **Calls the agent made, for the owner to turn back if wrong:** the words themselves (HAJA, SARJA, LASER, PIKA, HAULIKKO; SEINÄ-, VINO-, RISTIVERHO; スプレッド, バースト, レーザー, ラピッド, ショットガン; 壁の, 斜めの, 十字のカーテン), unread by anyone who reads those languages; Finnish and Japanese write the pod's name and POD as one word.
+- No rule, score, mode or unlock changes. Nine new strings in three languages.
+- `test/itch.cjs` `--says`: 3 more (18), the two banners in each language. `test/smoke.mjs`: the hero nobody steers is guarded from the run's first frame (v180 began the guard after the firing, dash and pad checks, and v182's gate showed a hero already dead by then). `test/itch.cjs`: IN THE FRAME's wheel check gives the page up to 3 s to have scrolled (one look after 250 ms came back 0 in three whole runs from v182 on, never alone; with the wait the whole run passes), and the graphics-lost part has a browser of its own.
+- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
+- The hub note and `hub/versions.json` at 183.
+- Cache tokens `?v=182` → `?v=183`; HUD label → `2.0 · v183`
+
+---
+
 ## v182 — 2026-12-18
 **A world's rule is said the first time it is met; the d-pad walks; a run pauses and says so when the browser drops its graphics**
 - The third round on the game in play (owner, 18 Dec; DESIGN decision log).
