@@ -1896,3 +1896,11 @@ Sources: [Il Sole 24 Ore](https://en.ilsole24ore.com/art/avio-mariani-leonardo-i
 - **Not Yet Listed v4:** no Herttoniemi/Mekaanikonkatu permit decision found; the City page still says the application is being processed (undated in search). The unsourced "about a tenth" tag was removed on 18 Dec.
 - **Who Has the Key?:** nothing new on the survey. Summaries repeat that naming a responsible person is recommended, not required: the film must not imply a breach.
 - **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (16 days).
+
+## 19 Dec 2026, 07:16 check (search summaries only; no page opened)
+- **All waiting films remain ON HOLD (owner, 18 Dec).** Who Has the Key? v2: the owner likes the picture and the new titles; the sound is still not right (too empty, hum too loud) and is to be redone from real CC0 recordings (Freesound; access not yet set up).
+- **Field Trip (Lavansaari):** nothing in search contradicts its captions (two new buildings, two helipads, cleared land, pier work, about 30 km from Finnish waters, about 70 km from Kotka). Still no Finnish, Estonian or Russian official statement about the island in search; no Häkkänen comment on Lavansaari (his earlier remarks concern other sites). One headline seen, UNREAD and undated in search: ERR, "Mihkelson: Russia continuing to militarize Gulf of Finland" — not usable until read.
+- **Global:** nothing new dated 18-19 Dec.
+- **All You Can Hear:** the Clean Air Act action is still a notice of intent, no filed complaint found (period ends about 20 Dec: check again on the 21st); the homeowners' suit of 2-3 Dec is unchanged.
+- **Not Yet Listed v4:** no Herttoniemi/Mekaanikonkatu permit decision found; the City page still says the application is being processed. **Who Has the Key?:** nothing new on the survey.
+- **Be Prepared:** still marked NOW in POSTED.md; no row in the Posted table (17 days).
