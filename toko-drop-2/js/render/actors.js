@@ -15,25 +15,25 @@
 // that springs in and fades (splats.js). Views are pooled per species, so a
 // gel's material is built once and reused, never compiled mid-fight.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=184';
+import { TUNING } from '../tuning.js?v=185';
 import * as TSL from 'three/tsl';
-import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=184';
-import { LOOKS } from './looks/index.js?v=184';
-import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=184';
-import { JellyBody } from './jelly.js?v=184';
-import { Juice } from './juice.js?v=184';
-import { ArenaLight } from './light.js?v=184';
-import { toSdf } from './sdf.js?v=184';
-import { PickupView } from './pickups.js?v=184';
-import { ChallengeView } from './challenge.js?v=184';
-import { PostView } from './posts.js?v=184';
-import { SlamView } from './slam.js?v=184';
-import { HintView } from './hints.js?v=184';
-import { Goo } from './goo.js?v=184';
-import { Water } from './water.js?v=184';
-import { mult as heatMult } from '../sim/heat.js?v=184';
-import { CALM } from './kit.js?v=184';
-import { strands as liveStrands } from '../sim/formation.js?v=184';
+import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=185';
+import { LOOKS } from './looks/index.js?v=185';
+import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=185';
+import { JellyBody } from './jelly.js?v=185';
+import { Juice } from './juice.js?v=185';
+import { ArenaLight } from './light.js?v=185';
+import { toSdf } from './sdf.js?v=185';
+import { PickupView } from './pickups.js?v=185';
+import { ChallengeView } from './challenge.js?v=185';
+import { PostView } from './posts.js?v=185';
+import { SlamView } from './slam.js?v=185';
+import { HintView } from './hints.js?v=185';
+import { Goo } from './goo.js?v=185';
+import { Water } from './water.js?v=185';
+import { mult as heatMult } from '../sim/heat.js?v=185';
+import { CALM } from './kit.js?v=185';
+import { strands as liveStrands } from '../sim/formation.js?v=185';
 
 const T = TUNING;
 const B = T.blob, D = T.death;

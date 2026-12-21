@@ -7,43 +7,43 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=184';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=184';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=184';
-import { kindOf } from './sim/species/bosskit.js?v=184';
-import { buildFloor } from './render/floor.js?v=184';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=184';
-import * as worldsSim from './sim/worlds.js?v=184';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=184';
-import * as reshapeSim from './sim/reshape.js?v=184';
-import { Scenery } from './render/scenery.js?v=184';
-import { DRIFT, CALM } from './render/kit.js?v=184';
-import { Transit } from './render/transit.js?v=184';
-import { Splats } from './render/splats.js?v=184';
-import { Actors } from './render/actors.js?v=184';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=184';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=184';
-import { Specimen } from './render/specimen.js?v=184';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=184';
-import { heroState } from './sim/hero.js?v=184';
-import { stage as stagePk } from './sim/pickups.js?v=184';
-import { Input } from './input.js?v=184';
-import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=184';
-import { Announcer } from './announcer.js?v=184';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=184';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=184';
-import { Sound } from './audio.js?v=184';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=184';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=184';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=184';
-import { Readout } from './readout.js?v=184';
-import { Meter, device, Quality } from './meter.js?v=184';
-import * as record from './record.js?v=184';
-import { dailySeed } from './sim/rng.js?v=184';
-import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=184';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=184';
-import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=184';
-import { machine } from './fsm.js?v=184';
+import { TUNING } from './tuning.js?v=185';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=185';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=185';
+import { kindOf } from './sim/species/bosskit.js?v=185';
+import { buildFloor } from './render/floor.js?v=185';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=185';
+import * as worldsSim from './sim/worlds.js?v=185';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=185';
+import * as reshapeSim from './sim/reshape.js?v=185';
+import { Scenery } from './render/scenery.js?v=185';
+import { DRIFT, CALM } from './render/kit.js?v=185';
+import { Transit } from './render/transit.js?v=185';
+import { Splats } from './render/splats.js?v=185';
+import { Actors } from './render/actors.js?v=185';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=185';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=185';
+import { Specimen } from './render/specimen.js?v=185';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=185';
+import { heroState } from './sim/hero.js?v=185';
+import { stage as stagePk } from './sim/pickups.js?v=185';
+import { Input } from './input.js?v=185';
+import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=185';
+import { Announcer } from './announcer.js?v=185';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=185';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=185';
+import { Sound } from './audio.js?v=185';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=185';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=185';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=185';
+import { Readout } from './readout.js?v=185';
+import { Meter, device, Quality } from './meter.js?v=185';
+import * as record from './record.js?v=185';
+import { dailySeed } from './sim/rng.js?v=185';
+import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=185';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=185';
+import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=185';
+import { machine } from './fsm.js?v=185';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -791,9 +791,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=184';
-import { Lens } from './render/lens.js?v=184';
-import { setSceneSun } from './render/sun.js?v=184';
+import { STYLES } from './render/style.js?v=185';
+import { Lens } from './render/lens.js?v=185';
+import { setSceneSun } from './render/sun.js?v=185';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -1008,7 +1008,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=184`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=185`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -1268,9 +1268,10 @@ function squeezeFrame() {
 // first time it is met. A line waits for the banner's band to be free and counts as read after `hintMin` s in it; a
 // wave's banner that takes the band sooner sends it back to wait `hintRetry` s and be said again (v181 said the
 // heat line straight away, marked it read, and WAVE 2 could wipe it in a third of a second)
-const hints = [];   // { key, text, for, wait, t: s shown so far, on }
+const hints = [], hintSaid = new Set();   // { key, text, for, wait, t: s shown so far, on }; the keys known to be said (v185: a graze asks many times a second)
 function hint(key, text, seconds, wait = 0) {
-  if (store.str(key) === '1' || hints.some((h) => h.key === key)) return;
+  if (hintSaid.has(key) || hints.some((h) => h.key === key)) return;
+  if (store.str(key) === '1') { hintSaid.add(key); return; }
   hints.push({ key, text, for: seconds, wait, t: 0, on: false });
 }
 function hintStep(dt) {
@@ -1280,7 +1281,10 @@ function hintStep(dt) {
   h.t += dt;
   const there = ui.bannerNow === h.text;
   if (there && h.t < h.for) return;
-  if (h.t >= H.hintMin) { store.set(h.key, '1'); hints.shift(); } else { h.on = false; h.wait = H.hintRetry; }
+  if (h.t >= H.hintMin) {
+    store.set(h.key, '1'); hintSaid.add(h.key); hints.shift();
+    if (hints[0]) hints[0].wait = Math.max(hints[0].wait, H.hintGap);   // v185: one thing at a time, and a breath between two
+  } else { h.on = false; h.wait = H.hintRetry; }
 }
 // a world's rule (sim/rules.js), in a line, a moment after the floor it rules is underfoot. The core's rule turns
 // every 20 s through the five: each is said there only if this browser never met it in its own world
@@ -1296,6 +1300,9 @@ function ruleSays(kind) {
 function runSays(e) {
   const H = T.hudSays;
   if (e.type === 'ruleTurn') { ruleSays(e.kind); return; }   // v182
+  // v185: the first near miss in a browser says that it pays (25 × the heat, and it heats the ×: 1.x's graze, which
+  // only a 0.03 s tone ever told the player of)
+  if (e.type === 'graze') { if (H.grazeHint) hint('toko2.hintGraze', t('grazeHint').toUpperCase(), H.grazeHintFor); return; }
   if (e.type === 'heat') {
     // v181: the first time the × climbs in this browser, the one line that says how (the string was written in v51
     // and never shown anywhere): in the banner's band, once

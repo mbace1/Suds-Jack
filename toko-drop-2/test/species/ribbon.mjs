@@ -6,10 +6,10 @@
 // independent model of 1.x's `_arcSteer` and `_updateRibbon` — and its look
 // against a real three.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=184';
-import { TUNING as T } from '../../js/tuning.js?v=184';
-import behaviour from '../../js/sim/species/ribbon.js?v=184';
-import look from '../../js/render/looks/ribbon.js?v=184';
+import { createWorld, step, api } from '../../js/sim/world.js?v=185';
+import { TUNING as T } from '../../js/tuning.js?v=185';
+import behaviour from '../../js/sim/species/ribbon.js?v=185';
+import look from '../../js/render/looks/ribbon.js?v=185';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
 
 let failed = 0, passed = 0;
