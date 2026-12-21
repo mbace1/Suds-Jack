@@ -29,6 +29,7 @@
 //               bright pixel at each one's projected centre), and the title's
 //               GELS switch flips both ways, persists across a reload, and
 //               drops the URL override; `sdf-webgl2` is the same on WebGL 2
+//   sdf-world2  ?webgl&gels=sdf&world=2 — the fields on the driveway and on into the sewer (v184)
 // Every scenario also checks the menu's and the pause button's touch targets
 // are at least 44 px, that the title offers ARCADE (HARD makes it HARDCADE) but not
 // SURVIVAL (hidden for now), and that the arena is 1.x's for the screen's shape,
@@ -55,7 +56,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=183';
+import { TUNING } from '../js/tuning.js?v=184';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -1515,6 +1516,10 @@ async function drive(cdp, base) {
     await scenario('lens-tilt', { query: '?lens=tilt', orientation: 'landscape' });   // v94: the tilt-shift lens: the run boots, plays and fits through it
   }
   // last: the SDF scenarios use the URL (one profile serves every scenario), and clean up the switch
+  // v184: and on the driveway, whose light builds every body's material a second time: the fields' shader function
+  // kept the first build's uniform names and did not compile there (no body drawn, under a box of shader errors). The
+  // gate met it only on a day whose TODAY'S ROOM wore the driveway's look
+  await scenario('sdf-world2', { query: '?webgl&gels=sdf&world=2', orientation: 'landscape', expectBackend: 'webgl2', worldsTest: true });
   await scenario('sdf', { query: '?gels=sdf', orientation: 'landscape' });
   await scenario('sdf-webgl2', { query: '?webgl&gels=sdf', orientation: 'landscape', expectBackend: 'webgl2' });
   return { failures, gpuAdapter };

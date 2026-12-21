@@ -37,8 +37,8 @@ import {
   positionLocal, positionWorld, cameraPosition, modelWorldMatrixInverse, modelViewMatrix, cameraNear, cameraFar,
   viewZToPerspectiveDepth, transformNormalToView,
 } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=183';
-import { gelDisplacement, gelReach, gelGlow, gelThickness, DISP } from './gel.js?v=183';
+import { TUNING } from '../tuning.js?v=184';
+import { gelDisplacement, gelReach, gelGlow, gelThickness, DISP, GEL_TIME } from './gel.js?v=184';
 
 const T = TUNING, B = T.blob;
 
@@ -101,7 +101,13 @@ function makeShared(name, classic, P) {
   m.attenuationDistanceNode = classic.attenuationDistanceNode;   // modelScale: per object already
 
   // ── the field, in the mesh's unit frame ──
+  // v184: gelField and gelRest take every uniform they read as a PARAMETER. three builds a function with a layout
+  // once a backend and hands the same text to every later build of the material (NodeBuilder.buildFunctionNode), so
+  // a uniform read inside it kept the name the FIRST build gave it (nodeUniform5). A world whose light makes the
+  // material build again (the driveway) numbered its uniforms differently, the function no longer compiled, and
+  // every SDF body there was not drawn under a box of shader errors
   const R = U.radius, s = float(1).add(U.tear.mul(DISP.inflate));   // the thrash's inflate, about the floor contact
+  const sOf = (tear) => float(1).add(tear.mul(DISP.inflate));
   const dome = P.shape === 'dome', cut = B.domeCut, inner = dome ? 0 : P.half - P.round;
   const k = B.domeRound, smaxH = (a, b) => max(float(k).sub(abs(a.sub(b))), 0).div(k);
   const smax = (a, b) => { const h = smaxH(a, b); return max(a, b).add(h.mul(h).mul(k * 0.25)); };
@@ -121,12 +127,16 @@ function makeShared(name, classic, P) {
       return x.sub(normalize(n).mul(b));
     }
     : (x, b) => x.sub(normalize(max(abs(x).sub(inner), 0).mul(sign(x)).add(x.mul(1e-4))).mul(b));
-  const field = Fn(([x]) => {
-    const x0 = x.div(s), b = base(x0);
-    return b.sub(gelDisplacement(rest(x0, b).div(R), U).mul(R)).mul(s);
-  }).setLayout({ name: 'gelField', type: 'float', inputs: [{ name: 'x', type: 'vec3' }] });
-  const restField = Fn(([x]) => base(x.div(s)).mul(s))
-    .setLayout({ name: 'gelRest', type: 'float', inputs: [{ name: 'x', type: 'vec3' }] });
+  const gelField = Fn(([x, time, phase, wobble, radius, hit, hitDir, contact, tear]) => {
+    const sc = sOf(tear), x0 = x.div(sc), b = base(x0);
+    return b.sub(gelDisplacement(rest(x0, b).div(radius), { phase, wobble, hit, hitDir, contact, tear }, time).mul(radius)).mul(sc);
+  }).setLayout({ name: 'gelField', type: 'float', inputs: [{ name: 'x', type: 'vec3' }, { name: 'time', type: 'float' }, { name: 'phase', type: 'float' },
+    { name: 'wobble', type: 'float' }, { name: 'radius', type: 'float' }, { name: 'hit', type: 'float' }, { name: 'hitDir', type: 'vec2' },
+    { name: 'contact', type: 'vec4' }, { name: 'tear', type: 'float' }] });
+  const gelRest = Fn(([x, tear]) => { const sc = sOf(tear); return base(x.div(sc)).mul(sc); })
+    .setLayout({ name: 'gelRest', type: 'float', inputs: [{ name: 'x', type: 'vec3' }, { name: 'tear', type: 'float' }] });
+  const field = (x) => gelField(x, GEL_TIME, U.phase, U.wobble, U.radius, U.hit, U.hitDir, U.contact, U.tear);
+  const restField = (x) => gelRest(x, U.tear);
 
   // ── the hull: the sphere (dome) or box (cube) the surface lives in ──
   const disp = gelReach(U).mul(R).toVar('sdfReach');               // the most the surface moves off the base
