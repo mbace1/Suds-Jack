@@ -19,6 +19,19 @@
     Never `--no-verify`.
 -->
 
+## v186 — 2026-12-21
+**A tag over the floor stays whole on the screen**
+- The seventh round on the game in play (owner, 18 Dec; "Keep going", 21 Dec).
+- **DASH THROUGH! over a gate at the arena's side was cut by the screen's edge**: 7 px of it on a desk (960×540), 15 px on a phone held upright, so a new player read `ASH THROUGH!`. A tag's box is now measured on the screen each frame and moved back along the camera's right and up by what hangs over (`render/pickups.js` `onto`; `TUNING.pickups.label.edge`, 0.96 of the half screen, 0 leaves a tag over its thing as before). The same keeps a bounty's tag, STEP OUT! and CLEAR THE LANE! on the screen. A tag that is already whole does not move.
+- Looked at and left alone: a phone held sideways (the floor ends short of the screen's sides there, and the tag was whole); a tag at the arena's top (whole at all three sizes).
+- **Calls the agent made, for the owner to turn back if wrong:** the 0.96 margin.
+- No rule, score, mode or unlock changes. No new strings.
+- `test/itch.cjs`: `--says` has 1 more (21): the tag over a gate at each side is whole on a desk's screen, and hangs off it with the keeping switched off.
+- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
+- Cache tokens `?v=185` → `?v=186`; HUD label → `2.0 · v186`
+
+---
+
 ## v185 — 2026-12-21
 **The lines a run says once are short, and wait their turn**
 - The sixth round on the game in play (owner, 18 Dec; "Keep going", 21 Dec).
