@@ -27,9 +27,9 @@
 // go through the actors' own chunks.
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import { TUNING } from '../tuning.js?v=185';
-import { itemLook, gateLook, glyphOf, colorOf } from '../sim/pickups.js?v=185';
-import { t as say } from '../ui.js?v=185';
+import { TUNING } from '../tuning.js?v=186';
+import { itemLook, gateLook, glyphOf, colorOf } from '../sim/pickups.js?v=186';
+import { t as say } from '../ui.js?v=186';
 
 const T = TUNING, P = T.pickups, G = P.gate, C = P.convoy, B = P.bounty, GL = G.look, FAM = G.family;
 // v121: a label over the floor lets the hero show through it. A screenshot pass found DASH THROUGH! and BOUNTY
@@ -57,6 +57,26 @@ function clearOfHero(cam, w, x, y, z, width, height) {
   const e = Math.min(1, Math.max(0, (k - 0.85) / 0.3));
   return 0.32 + 0.68 * e * e * (3 - 2 * e);
 }
+// v186: a line of text over the floor is kept ON the screen. DASH THROUGH! over a gate at the arena's side, or a
+// bounty's tag near its top, was cut by the screen's edge on a phone held sideways (the floor runs right to it). The
+// tag's box is measured on screen and moved back along the camera's right and up by what hangs over, `edge` of the
+// half screen from its middle (TUNING.pickups.label.edge; 0 leaves it where its thing is)
+export function onto(cam, x, y, z, width, height, out) {
+  out.set(x, y, z);
+  const E = T.pickups.label.edge;
+  if (!cam || !(E > 0)) return out;
+  _r.setFromMatrixColumn(cam.matrixWorld, 0); _u.setFromMatrixColumn(cam.matrixWorld, 1);
+  _v.set(x, y, z).project(cam); const cx = _v.x, cy = _v.y;
+  _v.set(x, y, z).addScaledVector(_r, width / 2).project(cam); const hw = Math.abs(_v.x - cx);
+  _v.set(x, y, z).addScaledVector(_u, height / 2).project(cam); const hh = Math.abs(_v.y - cy);
+  if (!(hw > 1e-6 && hh > 1e-6 && hw < E && hh < E)) return out;   // off the lens, or wider than the screen: left alone
+  const dx = cx + hw > E ? E - (cx + hw) : cx - hw < -E ? -E - (cx - hw) : 0;
+  const dy = cy + hh > E ? E - (cy + hh) : cy - hh < -E ? -E - (cy - hh) : 0;
+  if (dx) out.addScaledVector(_r, dx * (width / 2) / hw);
+  if (dy) out.addScaledVector(_u, dy * (height / 2) / hh);
+  return out;
+}
+const _at = new THREE.Vector3();
 const POOLS = 96;   // pools of light a frame: the drops, the beams, the moths
 const css = (hex) => '#' + hex.toString(16).padStart(6, '0');
 
@@ -357,9 +377,11 @@ export class PickupView {
       v.hint.visible = !!tag;
       if (tag) {
         setPicture(v.hint, hintTex);
-        v.hint.material.opacity = (G.hint.alpha[0] + G.hint.alpha[1] * Math.sin(time * G.hint.rate)) * clearOfHero(this.actors?.camera, w, x, G.hint.y, z, P.label.h * hintTex.userData.aspect, P.label.h);
-        v.hint.scale.set(P.label.h * hintTex.userData.aspect, P.label.h, 1);
-        v.hint.position.set(x, G.hint.y, z);
+        const lw = P.label.h * hintTex.userData.aspect;
+        onto(this.actors?.camera, x, G.hint.y, z, lw, P.label.h, _at);   // v186
+        v.hint.material.opacity = (G.hint.alpha[0] + G.hint.alpha[1] * Math.sin(time * G.hint.rate)) * clearOfHero(this.actors?.camera, w, _at.x, _at.y, _at.z, lw, P.label.h);
+        v.hint.scale.set(lw, P.label.h, 1);
+        v.hint.position.copy(_at);
       }
     }
     for (; i < this.gates.length; i++) { const v = this.gates[i]; v.drawn = false; v.beam = false; v.hint.visible = false; }
@@ -392,8 +414,9 @@ export class PickupView {
       setPicture(this.bountyLabel, tex);
       this.bountyLabel.scale.set(P.label.h * tex.userData.aspect, P.label.h, 1);
       // fxY + 2r + 1.3 (main.js:6021), fxY a body's mid-height, r (tuning/pickups.js)
-      this.bountyLabel.position.set(x, g.r * 3 + B.label.lift, z);
-      this.bountyLabel.material.opacity = clearOfHero(this.actors?.camera, w, x, g.r * 3 + B.label.lift, z, P.label.h * tex.userData.aspect, P.label.h);
+      onto(this.actors?.camera, x, g.r * 3 + B.label.lift, z, P.label.h * tex.userData.aspect, P.label.h, _at);   // v186
+      this.bountyLabel.position.copy(_at);
+      this.bountyLabel.material.opacity = clearOfHero(this.actors?.camera, w, _at.x, _at.y, _at.z, P.label.h * tex.userData.aspect, P.label.h);
     }
 
     // the mark's ping: a gold "!" at fxY + 2r + 0.8 for 1.6 s (main.js:5860-5875)
