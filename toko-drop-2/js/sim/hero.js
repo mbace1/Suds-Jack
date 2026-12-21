@@ -21,12 +21,12 @@
 // (dashPlan). 1.x fires only
 // while the aim is valid AND the trigger is held: a touch or pad aim stick is
 // both at once, a mouse aims all the time and fires only while held.
-import { TUNING } from '../tuning.js?v=184';
-import * as heat from './heat.js?v=184';
-import { BEHAVIOUR } from './species/index.js?v=184';   // read at run time only (a species' hitTest)
-import { armoured } from './species/bosskit.js?v=184';   // v157: a STRATEGIC boss outside its window
-import { slip } from './rules.js?v=184';   // THE FOAM's slick floor
-import * as posts from './posts.js?v=184';
+import { TUNING } from '../tuning.js?v=185';
+import * as heat from './heat.js?v=185';
+import { BEHAVIOUR } from './species/index.js?v=185';   // read at run time only (a species' hitTest)
+import { armoured } from './species/bosskit.js?v=185';   // v157: a STRATEGIC boss outside its window
+import { slip } from './rules.js?v=185';   // THE FOAM's slick floor
+import * as posts from './posts.js?v=185';
 
 const T = TUNING, H = T.hero, L = T.heroLook;
 
