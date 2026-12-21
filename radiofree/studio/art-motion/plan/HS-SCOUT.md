@@ -2054,3 +2054,9 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - Shelters (Who Has the Key?): nothing new on the VSR survey. Seen, UNREAD: Kiinteistöliitto's autumn 2026 barometer release (sttinfo.fi/tiedote/72549135): most housing-company shelters in acceptable condition. A different survey; no conflict with the film.
 - HS search terms (secrecy / trade secret / municipality): no result dated December 2026. No new Finnish candidate.
 - Sources: meduza.io/en/news/2026/12/14/russia-reportedly-begins-restoring-military-infrastructure-on-a-gulf-of-finland-island-30-kilometers-from-finland-s-territorial-waters ; verkkouutiset.fi/a/venaja-rakentaa-uutta-tukikohtaa-itamerella ; newsweek.com/russia-fortifying-secretive-soviet-era-island-base-12827586
+
+## 21 Dec 2026, 17:16 check (search summaries only)
+- **Candidate, UNVERIFIED (headline via an aggregator, HS page not opened):** a data centre planned along Lahdenväylä (Heikinlaakso, Helsinki) that would use about half the electrical output of the Loviisa nuclear plant. The City's own page says a development reservation has been sought and the project needs a change to the detailed plan (hel.fi, "Lahdenväylän varteen suunnitellaan uutta datakeskusta"). Relates to Not Yet Listed; the power figure must be read at source before any use.
+- Council question time, 2 Dec (City release): a councillor asked about the data-centre principles and the openness of data-centre projects; the answer is not in the summary.
+- No new Trade Secret–type story found for 20–21 Dec. No Yle/IS/Iltalehti follow-up on Lavansaari.
+- **Reactions:** Herttoniemi permit still pending per the City page (undated). Shelter survey: nothing new.
