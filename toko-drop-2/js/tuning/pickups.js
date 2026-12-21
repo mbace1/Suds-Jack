@@ -157,7 +157,7 @@ export default {
 
   // the floor's light under a pickup and along a gate's laser (render/light.js's map)
   light: { item: { r: 0.9, k: 0.22 }, laser: { r: 1.2, k: 0.28 }, moth: { r: 0.8, k: 0.16 } },
-  label: { h: 1.2, px: 48 },
+  label: { h: 1.2, px: 48, edge: 0.96 },   // edge (v186): a tag's box is kept inside this share of the half screen from its middle (render/pickups.js onto); 0 leaves it over its thing
   // 1.x's DamageNumber (main.js:2397-2407, 6034-6043): floating text at a
   // world point, rising 2.5 u/s for 0.6 s, alpha = life / 0.6, bold 13 px —
   // "+N" in gold over a nugget (main.js:11276), "x2!" in pink over a ×2
