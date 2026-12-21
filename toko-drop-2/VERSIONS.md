@@ -19,6 +19,22 @@
     Never `--no-verify`.
 -->
 
+## v184 — 2026-12-21
+**The hero has a thin dark rim on the ice; GELS · SDF draws its bodies on the driveway again**
+- The fifth round on the game in play (owner, 18 Dec; "Keep going", 21 Dec).
+- **On the ice the white hero stood on a floor as pale as itself** and was the hardest thing on the screen to find (v121 had already turned its own light down there). It now has a thin dark line round it: the body's shape a tenth bigger, its far side only, drawn under the body in a dark ice blue (`TUNING.worlds.light.ice.heroRim`; `heroLook.rim.on` off takes it away). It blinks with the body through a dash and mercy. World 7 and the CAMPAIGN's rooms in the ice's look have it; no other world does.
+- **Fixed: under GELS · SDF no body was drawn on the driveway**, and a box of shader errors lay over the run (world 2, and every room in the driveway's look; GELS · CLASSIC, which a fresh browser plays, was never touched). The fields' two shader functions read their uniforms from inside; three builds such a function once and hands the same text to every later build of the material, and the driveway's light builds each material a second time with its uniforms numbered differently. The functions now take every uniform as a parameter (`render/sdf.js`). Found because this release's gate failed on 21 Dec: TODAY'S ROOM that day wears the driveway, and v183, already live, fails the same way. How long it had been so was not traced.
+- Looked at and left alone: darker shadows on the ice (×1.5 and ×3 hardly show on that floor); the hero on the driveway and the river (its shadow and the water's colour carry it); what a kill leaves on the ice (it shows well); all nine worlds photographed in a fight, and a phone's HUD in Finnish and Japanese (nothing collides).
+- **Calls the agent made, for the owner to turn back if wrong:** the rim itself (the hero's look is the owner's: 1.x's white satin is untouched, the line is outside it), its colour, width and strength.
+- No rule, score, mode or unlock changes. No new strings.
+- `test/smoke.mjs`: a thirteenth scenario, `sdf-world2` (the fields on the driveway and on into the sewer). It fails on v183's shader and passes on this one, so the gate no longer needs a lucky date to meet it.
+- `test/itch.cjs`: `--says` has 1 more (19), the rim on world 7 and not on world 1; IN THE FRAME's hero is guarded while nobody steers it (v183's gate found it dying before a click).
+- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
+- The hub note and `hub/versions.json` at 184.
+- Cache tokens `?v=183` → `?v=184`; HUD label → `2.0 · v184`
+
+---
+
 ## v183 — 2026-12-19
 **The curtain's kind and the pod's name are said in the language played in**
 - The fourth round on the game in play (owner, 18 Dec; DESIGN decision log). A small one.

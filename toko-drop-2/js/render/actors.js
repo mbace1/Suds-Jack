@@ -15,25 +15,25 @@
 // that springs in and fades (splats.js). Views are pooled per species, so a
 // gel's material is built once and reused, never compiled mid-fight.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=183';
+import { TUNING } from '../tuning.js?v=184';
 import * as TSL from 'three/tsl';
-import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=183';
-import { LOOKS } from './looks/index.js?v=183';
-import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=183';
-import { JellyBody } from './jelly.js?v=183';
-import { Juice } from './juice.js?v=183';
-import { ArenaLight } from './light.js?v=183';
-import { toSdf } from './sdf.js?v=183';
-import { PickupView } from './pickups.js?v=183';
-import { ChallengeView } from './challenge.js?v=183';
-import { PostView } from './posts.js?v=183';
-import { SlamView } from './slam.js?v=183';
-import { HintView } from './hints.js?v=183';
-import { Goo } from './goo.js?v=183';
-import { Water } from './water.js?v=183';
-import { mult as heatMult } from '../sim/heat.js?v=183';
-import { CALM } from './kit.js?v=183';
-import { strands as liveStrands } from '../sim/formation.js?v=183';
+import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=184';
+import { LOOKS } from './looks/index.js?v=184';
+import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=184';
+import { JellyBody } from './jelly.js?v=184';
+import { Juice } from './juice.js?v=184';
+import { ArenaLight } from './light.js?v=184';
+import { toSdf } from './sdf.js?v=184';
+import { PickupView } from './pickups.js?v=184';
+import { ChallengeView } from './challenge.js?v=184';
+import { PostView } from './posts.js?v=184';
+import { SlamView } from './slam.js?v=184';
+import { HintView } from './hints.js?v=184';
+import { Goo } from './goo.js?v=184';
+import { Water } from './water.js?v=184';
+import { mult as heatMult } from '../sim/heat.js?v=184';
+import { CALM } from './kit.js?v=184';
+import { strands as liveStrands } from '../sim/formation.js?v=184';
 
 const T = TUNING;
 const B = T.blob, D = T.death;
@@ -226,6 +226,11 @@ export class Actors {
     const body = new THREE.Mesh(this.geo.hero, mat);
     body.scale.setScalar(r);
     squash.add(body); root.add(squash);
+    // v184: a thin dark RIM round the body where the world's floor is as pale as the hero (TUNING.worlds.light[…]
+    // .heroRim; the ice): the body's own shape a little bigger, its far side only, drawn under the body, so what
+    // shows is a line round the silhouette. Nothing on the other worlds
+    const rim = new THREE.Mesh(this.geo.hero, new THREE.MeshBasicNodeMaterial({ color: 0x000000, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false }));
+    rim.visible = false; rim.renderOrder = -1; squash.add(rim);
     // 1.x's dash ghosts and muzzle pop (player.js:70-78, 99-108), pooled
     // v76: a ghost is lit at its rim (the fresnel × `rim` over its opacity), so it reads as
     // the body's outline left behind rather than a blue blot, and keeps the body's squash
@@ -274,7 +279,7 @@ export class Actors {
       eyes.add(eye);
     }
     root.add(eyes);
-    return { root, squash, body, mat, eyes, ghosts, muzzle, halo, muzzleT: 0 };
+    return { root, squash, body, mat, eyes, ghosts, muzzle, halo, rim, muzzleT: 0 };
   }
 
   _makeGel(kind) {
@@ -670,6 +675,10 @@ export class Actors {
     // blinks base + amp·|sin(rate·t)| and glows red; a dash blinks faster
     const blink = (B) => B.base + B.amp * Math.abs(Math.sin(time * B.rate));
     hv.mat.opacity = h.mercy > 0 ? blink(L.mercyBlink) : h.dash > 0 ? blink(L.dashBlink) : L.opacity;
+    // v184: the rim where this world asks for one, blinking with the body
+    const RM = L.rim.on ? this.light.heroRim : null;
+    hv.rim.visible = !!RM;
+    if (RM) { hv.rim.scale.setScalar(T.hero.radius * (1 + RM.grow)); hv.rim.material.color.setHex(RM.color); hv.rim.material.opacity = RM.k * hv.mat.opacity; }
     // HEAT (v52): the halo under you and a tint in the gel, warmer as the multiplier climbs.
     // Past ×8 (WHITE HEAT, v60) the halo holds its ×8 size and burns toward white instead
     const HV = T.heat.view, m = heatMult(w), hot = m > 1 && h.alive, top = T.heat.levels;
