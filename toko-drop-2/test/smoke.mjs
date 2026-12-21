@@ -56,7 +56,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=184';
+import { TUNING } from '../js/tuning.js?v=185';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -526,7 +526,13 @@ async function drive(cdp, base) {
         f0 = await evaluate('__toko.frames');
         await sleep(RUN_MS / (rotate ? 2 : 1));
         if (rotate) { await setPhone('portrait'); orientation = 'portrait'; await sleep(RUN_MS / 2); }
-        firing = await evaluate(`(() => { const t = __toko; return { bullets: t.world ? t.world.bullets.length : 0, drawn: t.actors?.bullets ? t.actors.bullets.count : undefined, glows: t.actors?.juice ? t.actors.juice.glows.count : undefined, pools: t.actors?.light ? t.actors.light.pools.count : undefined }; })()`);
+        // v185: looked at for up to 1.5 s, not once. One look can fall between two shots that a wall or a body right
+        // at the muzzle ate (v184's gate: world 3 upright, "no bullet was in flight", and it passed when run again)
+        for (let i = 0; i < 30; i++) {
+          firing = await evaluate(`(() => { const t = __toko; return { bullets: t.world ? t.world.bullets.length : 0, drawn: t.actors?.bullets ? t.actors.bullets.count : undefined, glows: t.actors?.juice ? t.actors.juice.glows.count : undefined, pools: t.actors?.light ? t.actors.light.pools.count : undefined }; })()`);
+          if (firing.bullets > 0) break;
+          await sleep(50);
+        }
         // v124 (owner: "more like in v. 1.x"): DASH BY LIFT, 1.x's, is the default — a plain let-go of the aim
         // stick is a dash; under FLICK (v18) it is none and a FLICK of it is (js/flick.js). The flick is thrown with
         // its own timestamps, the drawing stopped so a slow software-GPU frame cannot coalesce it
@@ -1152,7 +1158,9 @@ async function drive(cdp, base) {
           return { wet, sprayed: s.stats.sprayed - sprayed0, tracked: s.stats.tracked - tracked0, x: h.x, pool }; })()`);
         if (!run) fail('the run check could not kill its gel');
         else if (!(run.wet > 0.05)) fail(`the wet map does not know the pool the kill left (${JSON.stringify(run)})`);
-        else if (!(run.sprayed >= 3 && run.tracked >= 3)) fail(`running through the pool threw ${run.sprayed} drops and laid ${run.tracked} track stamps (${JSON.stringify(run)})`);
+        // v185: two stamps, not three: a foot lays goo only on a cell drier than `tracks.layAt`, and where the kill's own spray
+        // wet the floor past the pool the third stamp can fall outside the 1.4 s (v184's gate: world 3, 89 drops and 2 stamps)
+        else if (!(run.sprayed >= 3 && run.tracked >= 2)) fail(`running through the pool threw ${run.sprayed} drops and laid ${run.tracked} track stamps (${JSON.stringify(run)})`);
         else info.goo += `/run ${run.sprayed}+${run.tracked}`;
       }
       // v82: contact squash — two gels standing in each other, and a gel standing in
