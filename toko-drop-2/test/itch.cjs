@@ -389,7 +389,7 @@ server.listen(0, '127.0.0.1', async () => {
         anim: { mult: getComputedStyle(m).animationName, banner: getComputedStyle(b).animationName, vig: getComputedStyle(v).animationName } };`);
     // v181: the first ×2 in a browser says how heat works, once. v182: it waits for the band, comes back if a banner
     // took the band before it was read, and only then counts as said; and a world's rule is said the same way
-    const HINT = 'KILL CLOSE AND FAST TO HEAT THE ×; A HIT COOLS IT', SLIP = 'THE FLOOR IS SLICK';
+    const HINT = 'CLOSE, FAST KILLS HEAT THE ×', SLIP = 'THE FLOOR IS SLICK';
     const until_ = (cond, ms) => run(`const b = document.getElementById('banner'), t0 = performance.now(); while (performance.now() - t0 < ${ms}) { if (${cond}) return Math.round(performance.now() - t0); await nap(50); } return -1;`);
     const shown = (text, ms = 15000) => until_(`!b.hidden && b.textContent === ${JSON.stringify(text)}`, ms);
     let r = await says({ type: 'heat', mult: 2, up: true });
@@ -404,6 +404,11 @@ server.listen(0, '127.0.0.1', async () => {
     const rule = await shown(SLIP, 30000), ruleRead = await until_(`localStorage.getItem('toko2.hintRule.slip') === '1'`, 30000); await until_('b.hidden', 30000);
     const st = await run(`return t.state;`); await says({ type: 'ruleTurn', kind: 'slip' }); const ruleTwice = await shown(SLIP, 6000);
     check(rule >= 0 && ruleRead >= 0 && st === 'play' && ruleTwice === -1, `what a run says: a world's rule is said the first time it is met, and not the second (shown after ${rule} ms, read after ${ruleRead} ms, the run still in ${st}, said again: ${ruleTwice >= 0})`);
+    // v185: the first near miss says that it pays, once; two near misses in a frame ask once
+    await says({ type: 'graze', x: 0, z: 0 }); await says({ type: 'graze', x: 0, z: 0 });
+    const graze = await shown('A NEAR MISS PAYS', 30000), grazeRead = await until_(`localStorage.getItem('toko2.hintGraze') === '1'`, 30000); await until_('b.hidden', 30000);
+    await says({ type: 'graze', x: 0, z: 0 }); const grazeTwice = await shown('A NEAR MISS PAYS', 5000);
+    check(graze >= 0 && grazeRead >= 0 && grazeTwice === -1, `what a run says: the first near miss says that it pays, and the next does not (shown after ${graze} ms, read after ${grazeRead} ms, said again: ${grazeTwice >= 0})`);
     r = await says({ type: 'heat', mult: 3, up: true });
     check(r.state === 'play' && r.voice === false, `what a run says: a run is in play and the announcer is off, as every player has it (${r.state}, announcer ${r.voice})`);
     check(r.pop && r.anim.mult === 'heat-pop', `what a run says: the × pops as the heat climbs to ×3 (pop ${r.pop}, animation ${r.anim.mult})`);

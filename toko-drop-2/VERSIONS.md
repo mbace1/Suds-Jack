@@ -19,6 +19,24 @@
     Never `--no-verify`.
 -->
 
+## v185 — 2026-12-21
+**The lines a run says once are short, and wait their turn**
+- The sixth round on the game in play (owner, 18 Dec; "Keep going", 21 Dec).
+- **The heat tip is one line.** It was two sentences and wrapped onto a second row on a phone, down toward the fight. It now reads `CLOSE, FAST KILLS HEAT THE ×` (fi, ja to match).
+- **A near miss is named the first time it pays.** A bullet that passes close has always paid; nothing said so. The first graze of a browser's life raises `A NEAR MISS PAYS`, once, as the heat and rule lines are (`TUNING.hudSays.grazeHint`; off takes it away).
+- **Two of these lines never come back to back.** After one has been read the next waits at least 6 s (`hudSays.hintGap`), so a first run on a ruled world is not a string of lessons.
+- **GRAPHICS LOST's RELOAD button takes the focus**, so Enter or a pad's A reloads without a pointer.
+- A line already said is remembered for the session, so a browser that refuses storage is not told twice in one sitting.
+- Looked at and left alone, after v184's SDF bug hid on one world: every optional look (GELS · SDF, STYLE cel and watercolor, the tilt lens, SPLATTER off, the neon worlds) booted and fought for 3 s on each of the nine worlds, on WebGL 2. 54 runs, no error in any. Both new lines photographed on a phone in three languages: one row each held sideways; upright the heat line takes two short rows, high above the fight.
+- **Calls the agent made, for the owner to turn back if wrong:** the new line and its words in three languages (the Finnish and Japanese are unreviewed), the 6 s gap, the shorter heat line.
+- No rule, score, mode or unlock changes.
+- `test/itch.cjs`: `--says` has 1 more (20): the graze line shown, read, and not said twice.
+- `test/smoke.mjs`: two checks that failed once each on v184 and passed when run again are made steady. The bullets in flight while the gun is held are looked at for up to 1.5 s, not once; a run through a pool must lay two track stamps, not three (a foot lays goo only on a dry cell, and the kill's own spray can wet the floor past the pool).
+- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
+- Cache tokens `?v=184` → `?v=185`; HUD label → `2.0 · v185`
+
+---
+
 ## v184 — 2026-12-21
 **The hero has a thin dark rim on the ice; GELS · SDF draws its bodies on the driveway again**
 - The fifth round on the game in play (owner, 18 Dec; "Keep going", 21 Dec).

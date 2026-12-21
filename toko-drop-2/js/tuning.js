@@ -7,10 +7,10 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=184';
-import WAVES from './tuning/waves.js?v=184';
-import PICKUPS from './tuning/pickups.js?v=184';
-import MUSIC from './tuning/music.js?v=184';
+import { SPECIES } from './tuning/species/index.js?v=185';
+import WAVES from './tuning/waves.js?v=185';
+import PICKUPS from './tuning/pickups.js?v=185';
+import MUSIC from './tuning/music.js?v=185';
 
 export const TUNING = {
   render: {
@@ -1911,7 +1911,9 @@ export const TUNING = {
              // v182: a world's rule in a line the first time it is met (`ruleHint`), `ruleHintWait` s after it begins, for
              // `ruleHintFor` s; a line said once counts as read after `hintMin` s in the band, and waits `hintRetry` s to be
              // said again if a banner took the band sooner
-             ruleHint: true, ruleHintWait: 2.5, ruleHintFor: 3.6, hintMin: 1.8, hintRetry: 1.2 },
+             ruleHint: true, ruleHintWait: 2.5, ruleHintFor: 3.6, hintMin: 1.8, hintRetry: 1.2,
+             // v185: the first near miss says that it pays (`grazeHint`); two lines said once stand `hintGap` s apart
+             grazeHint: true, grazeHintFor: 3, hintGap: 6 },
   // v58: one sound at most this many times in `window` s (a pile-up's
   // rest is not heard), and the limiter on the master only a pile-up reaches
   // v122: the master 0.5 → 0.8 (+4 dB). A bot's runs rendered with every effect (scripts/music-render.mjs replay)
