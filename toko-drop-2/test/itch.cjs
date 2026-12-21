@@ -456,6 +456,28 @@ server.listen(0, '127.0.0.1', async () => {
       }
       check(/^world 1: no rim$/.test(rims[0]) && /^world 7: a rim 0\.[5-9]/.test(rims[1]), `what a run shows: the hero has a dark rim on the ice and none on the grid (${rims.join('; ')})`);
     }
+    // v186: a tag over a gate at the arena's side is whole on the screen (it hung 7 px off a desk's edge, 15 off an
+    // upright phone's); with the keeping switched off (label.edge 0) it hangs off again, so the check can fail
+    {
+      const c2 = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+      await c2.addInitScript(() => { try { localStorage.removeItem('toko2.gateUsed'); } catch (e) {} });
+      const p2 = await c2.newPage(); await p2.goto(url, { waitUntil: 'load' }); await p2.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await p2.waitForTimeout(800);
+      const tag = (side, edge) => p2.evaluate(`(async () => { ${PRE} if (t.state !== 'play') { t.showcase([], { heroZ: 0 }); await until(() => t.state === 'play'); }
+        const w = t.world, k = w.pk, h = w.hero; t.hold = true; t.tuning.pickups.label.edge = ${edge}; k.gateUsed = false; k.gates.length = 0; k.on = true;
+        const x = ${side} * (w.hx - 0.6);
+        k.gates.push({ id: k.nextId++, x, z: 0, px: x, pz: 0, angle: 0, ax: 0, az: 1, risk: false, green: true, alive: true, cd: 0, retireT: null, drift: false, dx: 0, dz: 0 });
+        h.x = h.px = x * 0.5; h.z = h.pz = 2.5; h.grace = 600;
+        t.hold = false; for (let i = 0; i < 5; i++) await new Promise((r) => requestAnimationFrame(r)); t.hold = true;
+        const v = t.actors.pickups.gates.find((g) => g.hint.visible); if (!v) return null;
+        const cam = t.actors.camera, sp = v.hint, p = sp.position.clone(), c = p.clone().project(cam);
+        const R = p.clone().add(new p.constructor().setFromMatrixColumn(cam.matrixWorld, 0).multiplyScalar(sp.scale.x / 2)).project(cam), hw = Math.abs(R.x - c.x);
+        return { left: Math.round((c.x - hw + 1) / 2 * innerWidth), right: Math.round((c.x + hw + 1) / 2 * innerWidth) }; })()`);
+      const kept = [await tag(-1, 0.96), await tag(1, 0.96)], was = [await tag(-1, 0), await tag(1, 0)];
+      await p2.evaluate('__toko.tuning.pickups.label.edge = 0.96');
+      const on = (b) => !!b && b.left >= 0 && b.right <= 960;
+      check(kept.every(on) && !was.some(on), `what a run shows: DASH THROUGH! over a gate at the arena's side is whole on the screen, and hangs off it with the keeping off (kept ${JSON.stringify(kept)}; off ${JSON.stringify(was)})`);
+      await c2.close();
+    }
     // v183: the curtain's kind and the pod's family in the language played in; English as it always was
     for (const [lang, want] of [['en', 'DIAG CURTAIN! | SPREAD POD | SHOTGUN POD LV2!'], ['fi', 'VINOVERHO! | HAJAKAPSELI | HAULIKKOKAPSELI LV2!'], ['ja', '斜めのカーテン！ | スプレッドポッド | ショットガンポッド LV2！']]) {
       const c2 = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
