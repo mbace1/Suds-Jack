@@ -440,6 +440,17 @@ server.listen(0, '127.0.0.1', async () => {
     await run(`if (t.ui.h.optionsState().reduceMotion) t.ui.h.onMotion(); t.toMenu(); await nap(150);`);
     check(!errs.length, `what a run says: no page error (${errs.slice(0, 2).join(' | ')})`);
     await ctx.close();
+    // v184: the hero's dark rim is on the ice and nowhere else
+    {
+      const rims = [];
+      for (const w of [1, 7]) {
+        const c2 = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+        const p2 = await c2.newPage(); await p2.goto(`${url}&world=${w}`, { waitUntil: 'load' }); await p2.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await p2.waitForTimeout(800);
+        rims.push(await p2.evaluate(`(async () => { ${PRE} t.start('arcade'); await until(() => t.state === 'play'); await nap(500); const r = t.actors.hero.rim; return \`world \${t.world.world}: \${r.visible ? 'a rim ' + r.material.opacity.toFixed(2) : 'no rim'}\`; })()`));
+        await c2.close();
+      }
+      check(/^world 1: no rim$/.test(rims[0]) && /^world 7: a rim 0\.[5-9]/.test(rims[1]), `what a run shows: the hero has a dark rim on the ice and none on the grid (${rims.join('; ')})`);
+    }
     // v183: the curtain's kind and the pod's family in the language played in; English as it always was
     for (const [lang, want] of [['en', 'DIAG CURTAIN! | SPREAD POD | SHOTGUN POD LV2!'], ['fi', 'VINOVERHO! | HAJAKAPSELI | HAULIKKOKAPSELI LV2!'], ['ja', '斜めのカーテン！ | スプレッドポッド | ショットガンポッド LV2！']]) {
       const c2 = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
@@ -549,9 +560,13 @@ server.listen(0, '127.0.0.1', async () => {
     check(wheelY > 0, `in the frame, on the title: the wheel still scrolls the page around the game (${wheelY} px after ${wheelMs} ms; the game: ${onTitle})`);
     await frame.evaluate(() => __toko.ui.h.onStart('arcade')); await frame.waitForFunction(() => __toko.state === 'play', null, { timeout: 20000 }).catch(() => {});
     check(await state() === 'play', 'in the frame: ARCADE starts');
+    await frame.evaluate(() => { const t = __toko; if (t.state === 'play' && t.world?.hero.alive) t.world.hero.grace = 600; });
     // a run nobody steers ends in a few seconds, and a key pressed after its end is the browser's again: so each
     // key is pressed in a run that is in play before the press and still in play after it (tried again if not)
-    const play = async () => { if (await state() !== 'play') { await frame.evaluate(() => __toko.ui.h.onStart('arcade')); await frame.waitForFunction(() => __toko.state === 'play', null, { timeout: 20000 }).catch(() => {}); } };
+    // v184: and the hero nobody steers is guarded while it is (v183's gate: a click that should have paused a run
+    // found it "dying")
+    const guard = () => frame.evaluate(() => { const t = __toko; if (t.state === 'play' && t.world?.hero.alive) t.world.hero.grace = 600; });
+    const play = async () => { if (await state() !== 'play') { await frame.evaluate(() => __toko.ui.h.onStart('arcade')); await frame.waitForFunction(() => __toko.state === 'play', null, { timeout: 20000 }).catch(() => {}); } await guard(); };
     for (const k of ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Space', 'PageDown', 'End', 'Home', 'PageUp']) {
       let moved = null;
       for (let tries = 0; tries < 4 && moved === null; tries++) {

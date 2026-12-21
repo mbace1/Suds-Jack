@@ -20,7 +20,7 @@
 // TUNING.light.arena.
 import * as THREE from 'three/webgpu';
 import { uv, vec2, vec3, float, length, clamp, pow, uniform, mix, smoothstep, abs, max, step, instanceColor } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=183';
+import { TUNING } from '../tuning.js?v=184';
 
 const T = TUNING, A = T.light.arena, _Y = new THREE.Vector3(0, 1, 0);
 // v131: how tall a thing stands, in its radii, for the length of its shadow in a low sun: a dome its cut sphere ×
@@ -114,10 +114,10 @@ export class ArenaLight {
   // slides `offset` × its radius away from it along the floor
   // v121: how strong the hero's own light is in the world on now (TUNING.worlds.light[…].hero, 1 where unsaid)
   // v123: and how strong the bullets' (`shots`), and whether every body is a light of its own (`bodies`)
-  heroK = 1; shotK = 1; bodyLight = null;
+  heroK = 1; shotK = 1; bodyLight = null; heroRim = null;   // v184: and the hero's rim, where a world has one
   extra = [];   // v123: pools of light from outside the floor, { x, z, r, hex, k } (scenery.lightsAt)
   setWorldLight(L = {}) {
-    this.heroK = L.hero ?? 1; this.shotK = L.shots ?? 1; this.bodyLight = L.bodies ?? null;
+    this.heroK = L.hero ?? 1; this.shotK = L.shots ?? 1; this.bodyLight = L.bodies ?? null; this.heroRim = L.heroRim ?? null;
     this.shadeK.value = L.shadow?.k ?? 1; this.shadeHard.value = L.shadow?.hard ?? 0;   // v128
     // v128: and a hard shadow drawn where a ball's would fall (`r` × the radius across, its middle `offset` × cot θ × r
     // on), not the soft one's wider disc, whose sun side would show as a dark rim round the body's foot
