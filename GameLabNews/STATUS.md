@@ -42,10 +42,11 @@ Box path: `/workspace/gamelabnews/ue_roadmap_tests/`
 |---|---|---|---|
 | 01 So they dug | No host. Yacht Club Games | 50 s | `episodes/01-so-they-dug/` |
 | 02 The queue | No host. *Food Devils* and Steam's review queue | 53 s | `episodes/02-the-queue/` |
-| 03 Four numbers | **With the host.** Four stories in one bulletin | 91 s | `episodes/03-four-numbers/` |
+| 03 Four numbers | **With the host.** Four stories in one bulletin. Guide voice and sound | 98 s | `episodes/03-four-numbers/` |
 
 - **Owner, 22 Dec:** the voice will be the owner's own, recorded later. Test more of the no-host format, and some with the host that are longer and cover several stories.
-- All three are silent and none is approved. The recording scripts are in each `script.md`.
+- **Owner, after seeing them:** the longer video (03) is great, the shorter (02) is OK. Host designs are in test: **A** the anchor in the owner's likeness, **B** Toko talking.
+- None is approved. 01 and 02 are silent. 03 has a guide voice (Kokoro, Apache-2.0, never published) and real recorded sounds (CC0). The recording scripts are in each `script.md`.
 - The review cuts have game footage in them, so they go straight to the owner and never into git.
-- **The bot's Faceted Anchor now has a printed version** (`lib/host.js`): same model, flat colour, ink outline. Used in 03.
+- **The bot's Faceted Anchor now has a printed version** (`lib/host.js`), with five designs. See them side by side with `tests/hosts.html`.
 - **Needed from the bot:** the original GL logo file (`gl_logo_dark_transparent.png` in its `CREDITS.md`). `lib/gl-logo.svg` is a trace.

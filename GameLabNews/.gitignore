@@ -1,2 +1,4 @@
 # third-party footage: fetched by lib/footage.mjs, never committed (this repo is public)
 episodes/*/footage/
+# the guide voice is never published, and the owner's recordings are private until they are
+episodes/*/voice/

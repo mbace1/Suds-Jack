@@ -34,4 +34,4 @@ The format copied from GL and the reference channels is enough to **start the ch
 | [`episodes/01-so-they-dug/`](episodes/01-so-they-dug/script.md) | Episode 01, Yacht Club Games: script, sources and code. The first in the printed look, with real game footage |
 | [`episodes/02-the-queue/`](episodes/02-the-queue/script.md) | Episode 02, *Food Devils*: no host. Script, sources and code |
 | [`episodes/03-four-numbers/`](episodes/03-four-numbers/script.md) | Episode 03, a four-story bulletin **with the host**. Script, sources and code |
-| `lib/` | `print.js` (the look), `host.js` (the anchor), `render.mjs` (the renderer), `footage.mjs` (fetches official Steam trailers and Bluesky videos) and `gl-logo.svg`, shared by new episodes. **Copy episode 02 for one story, 03 for a bulletin** |
+| `lib/` | `print.js` (the look), `host.js` (the anchor), `render.mjs` (the renderer), `footage.mjs` (fetches official Steam trailers and Bluesky videos), `guide-voice.py`, `mix.py` and `sounds/` (real CC0 recordings), and `gl-logo.svg`, shared by new episodes. **Copy episode 02 for one story, 03 for a bulletin** |

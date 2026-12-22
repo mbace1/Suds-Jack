@@ -67,4 +67,6 @@ All footage segments are credited on-screen as `SOURCE: EPIC GAMES / UNREAL ENGI
 - **Drawing, host and rendering:** original code. Three.js r167 (MIT), vendored in `lib/vendor/`. Headless Chromium through Playwright (Apache-2.0). FFmpeg.
 - **Typography:** Inter, IBM Plex Mono (SIL OFL 1.1).
 - **Footage:** listed per episode in `footage.json` and `sources.md`, and credited on screen.
-- **Sound:** none yet. The voice will be the owner's.
+- **Sound:** real recordings, all CC0, listed in `lib/sounds/CREDITS.md`.
+- **Guide voice (review only, never published):** Kokoro-82M v1.0, Apache-2.0, voice `am_michael`. The final voice will be the owner's.
+- **Host likeness:** the owner's own, at the owner's request. The reference photos are not in this repo.
