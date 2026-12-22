@@ -27,9 +27,9 @@
 // go through the actors' own chunks.
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import { TUNING } from '../tuning.js?v=186';
-import { itemLook, gateLook, glyphOf, colorOf } from '../sim/pickups.js?v=186';
-import { t as say } from '../ui.js?v=186';
+import { TUNING } from '../tuning.js?v=187';
+import { itemLook, gateLook, glyphOf, colorOf } from '../sim/pickups.js?v=187';
+import { t as say } from '../ui.js?v=187';
 
 const T = TUNING, P = T.pickups, G = P.gate, C = P.convoy, B = P.bounty, GL = G.look, FAM = G.family;
 // v121: a label over the floor lets the hero show through it. A screenshot pass found DASH THROUGH! and BOUNTY

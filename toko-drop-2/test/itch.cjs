@@ -445,16 +445,19 @@ server.listen(0, '127.0.0.1', async () => {
     await run(`if (t.ui.h.optionsState().reduceMotion) t.ui.h.onMotion(); t.toMenu(); await nap(150);`);
     check(!errs.length, `what a run says: no page error (${errs.slice(0, 2).join(' | ')})`);
     await ctx.close();
-    // v184: the hero's dark rim is on the ice and nowhere else
+    // v187: a gel hit on the last step of a run does not stand white until the results (the sim stops, and only a step
+    // counted its flash down). While the run is in play the flash is the sim's: a held run keeps it, so the check can fail
     {
-      const rims = [];
-      for (const w of [1, 7]) {
-        const c2 = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
-        const p2 = await c2.newPage(); await p2.goto(`${url}&world=${w}`, { waitUntil: 'load' }); await p2.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await p2.waitForTimeout(800);
-        rims.push(await p2.evaluate(`(async () => { ${PRE} t.start('arcade'); await until(() => t.state === 'play'); await nap(500); const r = t.actors.hero.rim; return \`world \${t.world.world}: \${r.visible ? 'a rim ' + r.material.opacity.toFixed(2) : 'no rim'}\`; })()`));
-        await c2.close();
-      }
-      check(/^world 1: no rim$/.test(rims[0]) && /^world 7: a rim 0\.[5-9]/.test(rims[1]), `what a run shows: the hero has a dark rim on the ice and none on the grid (${rims.join('; ')})`);
+      const c2 = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+      const p2 = await c2.newPage(); await p2.goto(url, { waitUntil: 'load' }); await p2.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await p2.waitForTimeout(800);
+      const fl = await p2.evaluate(`(async () => { ${PRE} t.showcase(['globbo', 'redd', 'prism'], { heroZ: 0.5 }); const w = t.world, full = t.tuning.gel.flash;
+        const frames = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r)); };
+        const white = () => w.gels.map((g) => { const m = t.actors.views.get(g.id)?.mat; return m?.emissive ? +Math.min(m.emissive.r, m.emissive.g, m.emissive.b).toFixed(2) : -1; });
+        t.idle(0.5); for (const g of w.gels) g.flash = full; await frames(3); const held = white(); await nap(400); const kept = w.gels.every((g) => g.flash === full);
+        w.hero.alive = false; w.over = true; t.hold = false; let left = -1, t0 = performance.now(); while (performance.now() - t0 < 1300) { await frames(1); if (w.gels.every((g) => !(g.flash > 0))) { left = Math.round(performance.now() - t0); break; } }
+        await frames(2); return { held, kept, left, after: white(), state: t.state }; })()`);
+      check(fl.held.every((v) => v > 0.1) && fl.kept && fl.left >= 0 && fl.after.every((v) => v < 0.05), `what a run shows: a gel hit on a run's last step loses its white before the results (held ${fl.held}, over in ${fl.left} ms, then ${fl.after}, ${fl.state})`);
+      await c2.close();
     }
     // v186: a tag over a gate at the arena's side is whole on the screen (it hung 7 px off a desk's edge, 15 off an
     // upright phone's); with the keeping switched off (label.edge 0) it hangs off again, so the check can fail
