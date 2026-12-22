@@ -6,12 +6,12 @@
 //
 //   node test/campaign.mjs
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../js/sim/world.js?v=187';
-import { TUNING as T } from '../js/tuning.js?v=187';
-import { grade, rooms, isOpen, roomBodies, tiersFor } from '../js/sim/director/campaign.js?v=187';
-import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=187';
-import * as heatMod from '../js/sim/heat.js?v=187';
-import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=187';
+import { createWorld, step, api } from '../js/sim/world.js?v=188';
+import { TUNING as T } from '../js/tuning.js?v=188';
+import { grade, rooms, isOpen, roomBodies, tiersFor } from '../js/sim/director/campaign.js?v=188';
+import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=188';
+import * as heatMod from '../js/sim/heat.js?v=188';
+import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=188';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };
