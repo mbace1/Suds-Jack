@@ -2383,3 +2383,8 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - Nothing new dated 21 Dec on the watch list (AI money, data-centre NDAs, military AI contracts, GPU/memory, whistleblowers). Search returned only background already logged (NDA reporting from 2025; the Anthropic v. Pentagon supply-chain-risk suits; the FOIA'd contract ceilings).
 - **Reactions — Vineland (All You Can Hear):** the 2 Dec federal class action is pending, no defendant responses reported; an earlier May 2026 federal suit against DataOne alone was voluntarily dismissed on 19 June (this explains the "dismissed" headline); no Clean Air Act complaint found filed after the notice period ran. All from summaries, UNREAD.
 - **Reactions — Lavansaari:** pickups continue (Newsweek, TVP, TV4); no official response.
+
+## 22 Dec 2026, 07:16 check (search summaries only)
+- Nothing new dated 21–22 Dec on the watch list. Search returned background already logged: the Vineland suits, the NAACP Clean Air Act suit over xAI's turbines (the Justice Department's June 2026 move to dismiss; current status not found), noise suits naming Amazon, Meta and xAI (2 Dec report).
+- **Reactions — Vineland (All You Can Hear):** 2 Dec class action pending, no class certified, no ruling found; no Clean Air Act complaint filed. Summaries conflict on the fate of the earlier 2026 suit (denied dismissal 17 Nov vs voluntarily dismissed 19 June): UNVERIFIED, docket unread.
+- **Reactions — Lavansaari:** no new outlets since 21 Dec; no official response.
