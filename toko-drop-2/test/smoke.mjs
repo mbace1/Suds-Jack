@@ -56,7 +56,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=188';
+import { TUNING } from '../js/tuning.js?v=189';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -185,7 +185,8 @@ class CDP {
     return new Promise((resolve, reject) => {
       // v101: name what stalled (a bare "no answer" took a re-run with logging to place)
       const what = typeof params.expression === 'string' ? ` — ${params.expression.replace(/\s+/g, ' ').slice(0, 220)}` : '';
-      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error(`${method}: no answer in 60 s${what}`)); }, 60_000);
+      const timer = setTimeout(() => { this.pending.delete(id); reject(new Error(`${method}: no answer in 150 s${what}`)); }, 150_000);   // v189: 60 s was under what one step of sdf-world2 takes beside another browser
+
       this.pending.set(id, { resolve, reject, method, timer });
     });
   }
@@ -987,7 +988,7 @@ async function drive(cdp, base) {
           t.idle(1 / 60, { x: g.x, z: g.z });
         }
         if ((t.counts.kill || 0) === k0) return null;
-        t.idle(0.1); const thrown = await t.gooAt(g.x, g.z); const strands = t.actors.strandCount, chunks = t.actors.chunks.length;
+        t.idle(0.1); const thrown = await t.gooAt(g.x, g.z); const strands = t.actors.strandCount, chunks = t.tuning.death.tear.on ? t.actors.tear.sim.pieces.length : t.actors.chunks.length;
         return (window.__gooCheck = { x: g.x, z: g.z, thrown, strands, chunks }); })()`);
       // the film is stepped by the FRAMES (goo.js render, at most maxDt a frame), not by idle(): let it spread before it is read.
       // (World 3 on WebGL 2 reading a dozen texels here, v93–v98, was not slowness: WebGL read the probe's rows from the other
@@ -996,18 +997,18 @@ async function drive(cdp, base) {
         t.idle(0.6); const until = performance.now() + 9000; for (let i = 0; i < 24 && performance.now() < until; i++) await new Promise((r) => requestAnimationFrame(r)); const laid = await t.gooAt(c.x, c.z);   // at most 9 s of frames: an iPad-sized frame under SwiftShader takes seconds
         // v83: 1.9 s on, every chunk of the kill has melted away (or faded, with the goo off). Counted by AGE (v108): a
         // shot dying on a post in the meantime throws two fresh droplets of its own, and those are not the kill's
-        t.idle(1.2); const D = t.tuning.death, late = t.actors.chunks.filter((c) => c.age >= Math.max(D.burstLife ?? 0, D.chunkLife) + 0.05).length;
+        t.idle(1.2); const D = t.tuning.death, late = t.actors.chunks.filter((c) => c.age >= Math.max(D.burstLife ?? 0, D.chunkLife) + 0.05).length + t.actors.tear.sim.pieces.filter((p) => p.age >= p.life + 0.05).length;
         return { ...c, laid, late }; })()`);
       if (!goo) fail('the goo check could not kill its gel');
       // v83: the chunks trail strands out of the burst, and are gone by the end of their life
-      else if (!(goo.chunks >= 3 && goo.strands >= 1)) fail(`a kill threw ${goo.chunks} chunks trailing ${goo.strands} strands`);
-      else if (goo.late !== 0) fail(`${goo.late} chunks outlive their life, still lying there 1.9 s after the kill`);
+      else if (!(goo.chunks >= 2)) fail(`a kill tore its gel into ${goo.chunks} pieces`);   // v189: its own pieces (render/tear.js), not chunks on strands
+      else if (goo.late !== 0) fail(`${goo.late} pieces outlive their life, still lying there 1.9 s after the kill`);
       else if (gooOff) {
         if (goo.thrown.on || goo.thrown.drops || goo.laid.covered) fail(`?goo=off still threw goo: ${goo.thrown.drops} drops, ${goo.laid.covered} film texels`);
         if (!(goo.thrown.splats > 0)) fail('?goo=off: the kill left none of 1.x\'s puddles');
         info.goo = `off (${goo.thrown.splats} puddles)`;
       } else {
-        if (!(goo.thrown.drops >= 10)) fail(`a kill threw ${goo.thrown.drops} drops of goo`);
+        if (!(goo.thrown.drops >= 2)) fail(`a kill threw ${goo.thrown.drops} drops of goo`);
         // since v81 a gel that dies at the rail throws most of its goo UP the wall (world 3 once read 7 floor texels against 684 on the wall), so the wall's film counts with the floor's
         const wallGoo = goo.laid.wall ? (goo.laid.wall.covered || 0) : 0;
         if (!(goo.laid.covered + wallGoo >= 20 && goo.laid.wet + goo.laid.dry + (goo.laid.wall ? goo.laid.wall.wet + goo.laid.wall.dry : 0) > 1)) fail(`neither the floor's film nor the wall's holds goo where the gel died (${goo.laid.covered} floor texels, ${wallGoo} wall texels, ${(goo.laid.wet + goo.laid.dry).toFixed(2)} mm on the floor)`);
@@ -1015,14 +1016,19 @@ async function drive(cdp, base) {
         info.goo = `${goo.thrown.drops}/${goo.laid.covered}`;
         // v81: a kill against the far wall throws goo UP THE WALL, and the wall's
         // own film holds it (read back whole: it is one small strip)
-        const wall = await evaluate(`(async () => { const t = __toko; t.showcase(['globbo'], { heroZ: 0.5 });
-          // the gel against the far wall and the hero four metres off it, so the shot lands before the gel has walked away from the wall
-          const w = t.world, g = w.gels[0], h = w.hero; g.z = -w.hz + g.r + 0.25; g.pz = g.z; g.hp = 1; h.z = h.pz = g.z + 4; const k0 = t.counts.kill || 0;
-          for (let i = 0; i < 240 && (t.counts.kill || 0) === k0; i++) t.idle(1 / 60, { x: g.x, z: g.z });
-          if ((t.counts.kill || 0) === k0) return null;
-          t.idle(0.8); const r = await t.gooAt(g.x, g.z); return r.wall; })()`);
+        // (v189: a kill throws two or three drops, and any one of them may miss the wall: up to eight kills at the same spot)
+        const wall = await evaluate(`(async () => { const t = __toko; let r = null;
+          for (let k = 0; k < 8; k++) {
+            t.showcase(['globbo'], { heroZ: 0.5 });
+            // the gel against the far wall and the hero four metres off it, so the shot lands before the gel has walked away from the wall
+            const w = t.world, g = w.gels[0], h = w.hero; g.z = -w.hz + g.r + 0.25; g.pz = g.z; g.hp = 1; h.z = h.pz = g.z + 4; const k0 = t.counts.kill || 0;
+            for (let i = 0; i < 240 && (t.counts.kill || 0) === k0; i++) t.idle(1 / 60, { x: g.x, z: g.z });
+            if ((t.counts.kill || 0) === k0) return null;
+            t.idle(0.8); r = (await t.gooAt(g.x, g.z)).wall; if (r && r.covered >= 8 && r.wet + r.dry > 0.5) break;
+          }
+          return r; })()`);
         if (!wall) fail('the wall check could not kill its gel against the rail');
-        else if (!(wall.covered >= 8 && wall.wet + wall.dry > 0.5)) fail(`a kill against the rail left no goo on the wall (${JSON.stringify(wall)})`);
+        else if (!(wall.covered >= 8 && wall.wet + wall.dry > 0.5)) fail(`eight kills against the rail left no goo on the wall (${JSON.stringify(wall)})`);
         else info.goo += `/wall ${wall.covered}`;
       }
       // v86: CONTROLS and AUTO QUALITY in OPTIONS — the rows are there; MOVE WITH (was LEFT-HANDED) makes a
@@ -1218,11 +1224,12 @@ async function drive(cdp, base) {
             const btn = [...document.querySelectorAll('#menu .item')].find((b) => b.querySelector('.label')?.textContent === 'CONTINUE');
             const sub = btn?.querySelector('.sub')?.textContent ?? null; btn?.click();
             for (let i = 0; i < 40 && t.state !== 'play'; i++) await new Promise((r) => setTimeout(r, 100));
-            const r = { kept, btn: !!btn, sub, state: t.state, world: t.world?.world, score: t.world?.score, lives: t.world?.hero.lives, after: JSON.parse(localStorage.getItem('toko2.continue') || 'null') };
+            const r = { kept, btn: !!btn, sub, state: t.state, world: t.world?.world, score: t.world?.score, lives: t.world?.hero.lives, from: t.startedAt, after: JSON.parse(localStorage.getItem('toko2.continue') || 'null') };
             localStorage.removeItem('toko2.continue'); return r; })()`);
           if (!cont.kept || cont.kept.world !== 3 || cont.kept.mode !== 'arcade') fail(`the run was not kept at world 3's door (${JSON.stringify(cont.kept)})`);
           else if (!cont.btn || !/3/.test(cont.sub ?? '')) fail(`the title offers no CONTINUE for the kept run (btn ${cont.btn}, "${cont.sub}")`);
           else if (cont.state !== 'play' || cont.world !== 3 || cont.score !== cont.kept.score || cont.lives !== cont.kept.lives) fail(`CONTINUE did not take the run up at world 3 with its score and lives (${JSON.stringify(cont)})`);
+          else if (!(cont.kept.from >= 1) || cont.from !== cont.kept.from) fail(`the run taken up forgot which world it began at (kept ${cont.kept.from}, taken up ${cont.from})`);   // v189: its best is that start's own
           else if (!cont.after || cont.after.world !== 3) fail(`taking the run up dropped the kept run (${JSON.stringify(cont.after)})`);
           // v85: world 3 reached, the title offers FROM WORLD; set to 3 it starts a run there,
           // whose score is kept apart from the real best

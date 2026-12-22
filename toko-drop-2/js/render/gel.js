@@ -15,8 +15,8 @@ import {
   uniform, positionLocal, normalLocal, normalView, positionViewDirection, cameraViewMatrix,
   materialEmissive, modelScale, vec3, vec4, float, sin, cos, exp, dot, normalize, clamp, max, abs, smoothstep, length, materialColor, materialOpacity,
   materialReference } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=188';
-import { styleName, styledBody } from './style.js?v=188';
+import { TUNING } from '../tuning.js?v=189';
+import { styleName, styledBody } from './style.js?v=189';
 
 const T = TUNING;
 
@@ -31,6 +31,11 @@ const SUN_DIR = new THREE.Vector3(...T.light.sun.position).normalize();
 // tight hot spot inside a broader sheen, so it reads at the floor's distance where a clearcoat's pinpoint does not
 export const GEL_SUN = uniform(SUN_DIR.clone());
 export const GEL_GLINT = uniform(new THREE.Color(0, 0, 0));
+// v189: a soft light on the HERO alone, from over the camera's shoulder: where a world's sun stands behind the arena
+// (the cistern, the boiler room) the side of him you see was all shade. rgb the world's (TUNING.worlds.light[…].heroKey),
+// 0 through mercy so the hit's red stays red (render/actors.js). Shaded like a lamp: his underside stays dark
+export const HERO_KEY = uniform(new THREE.Color(0, 0, 0));
+export const heroKeyLight = () => HERO_KEY.mul(clamp(dot(normalize(normalView), normalize(vec3(0.2, 0.75, 0.62))).mul(0.8).add(0.2), 0.0, 1.0));
 export const GEL_CORE = uniform(1);   // v128: × every gel's inner glow, the world's (TUNING.worlds.light[…].core)
 
 // 1.x's contrast floor: a body darker than `minLum` gets a rim in its own hue,

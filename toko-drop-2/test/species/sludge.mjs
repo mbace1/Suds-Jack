@@ -5,9 +5,9 @@
 // the sim stepping on its fixed 1/60 s, and the look against real three.
 import { readFileSync } from 'node:fs';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=188';
-import { TUNING as T } from '../../js/tuning.js?v=188';
-import look from '../../js/render/looks/sludge.js?v=188';
+import { createWorld, step, api } from '../../js/sim/world.js?v=189';
+import { TUNING as T } from '../../js/tuning.js?v=189';
+import look from '../../js/render/looks/sludge.js?v=189';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

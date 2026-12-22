@@ -15,25 +15,27 @@
 // that springs in and fades (splats.js). Views are pooled per species, so a
 // gel's material is built once and reused, never compiled mid-fight.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=188';
+import { TUNING } from '../tuning.js?v=189';
 import * as TSL from 'three/tsl';
-import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=188';
-import { LOOKS } from './looks/index.js?v=188';
-import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=188';
-import { JellyBody } from './jelly.js?v=188';
-import { Juice } from './juice.js?v=188';
-import { ArenaLight } from './light.js?v=188';
-import { toSdf } from './sdf.js?v=188';
-import { PickupView } from './pickups.js?v=188';
-import { ChallengeView } from './challenge.js?v=188';
-import { PostView } from './posts.js?v=188';
-import { SlamView } from './slam.js?v=188';
-import { HintView } from './hints.js?v=188';
-import { Goo } from './goo.js?v=188';
-import { Water } from './water.js?v=188';
-import { mult as heatMult } from '../sim/heat.js?v=188';
-import { CALM } from './kit.js?v=188';
-import { strands as liveStrands } from '../sim/formation.js?v=188';
+import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=189';
+import { LOOKS } from './looks/index.js?v=189';
+import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=189';
+import { JellyBody } from './jelly.js?v=189';
+import { Juice } from './juice.js?v=189';
+import { ArenaLight } from './light.js?v=189';
+import { toSdf } from './sdf.js?v=189';
+import { PickupView } from './pickups.js?v=189';
+import { ChallengeView } from './challenge.js?v=189';
+import { PostView } from './posts.js?v=189';
+import { SlamView } from './slam.js?v=189';
+import { HintView } from './hints.js?v=189';
+import { Goo } from './goo.js?v=189';
+import { clearAt } from './goo-sim.js?v=189';
+import { Tear } from './tear.js?v=189';
+import { Water } from './water.js?v=189';
+import { mult as heatMult } from '../sim/heat.js?v=189';
+import { CALM } from './kit.js?v=189';
+import { strands as liveStrands } from '../sim/formation.js?v=189';
 
 const T = TUNING;
 const B = T.blob, D = T.death;
@@ -65,6 +67,7 @@ export class Actors {
     this.dying = [];             // killed gels playing out their last beat
     this.throes = [];            // v154: big bosses playing out their death (TUNING.bossDeath, _throe)
     this.fx = null;              // v154: main.js's shake and sound, for the throes' bursts
+    this.tear = new Tear(scene);   // v189: a killed gel's own pieces (TUNING.death.tear)
     this.jellies = [];           // big gels dying as jelly halves (jelly.js)
     this.jellyMats = new Map();  // their material, per species, built and warmed when it first appears
     // the cut's code, warmed while the game loads: cold, the first slice of a
@@ -198,6 +201,7 @@ export class Actors {
   _heroMat() {
     const L = T.heroLook, mat = gelMaterial(T.hero.color, 'blob', 1, { wobble: L.wobble, jelly: false });
     mat.transparent = true; mat.opacity = L.opacity;
+    mat.emissiveNode = mat.emissiveNode.add(heroKeyLight());   // v189: the world's own light on him alone
     return mat;
   }
   // a chunk's or a strand's material (v83): glossy physical goo, or the style's own paint over the instance's colour (v92)
@@ -395,7 +399,7 @@ export class Actors {
   // game adds ({ on, off }: the drain). True while there is more to do
   warmStep(extra = []) {
     this._unholdWarm();
-    if (!this.warmQueue) this.warmQueue = [...Object.keys(T.species).map((kind) => ({ kind })), { on: () => this.challenge.warm(true), off: () => this.challenge.warm(false) },
+    if (!this.warmQueue) this.warmQueue = [...Object.keys(T.species).map((kind) => ({ kind })), { on: () => this.challenge.warm(true), off: () => this.challenge.warm(false) }, ...(D.tear.on ? this.tear.warmSteps() : []),
       { on: () => this._warmFx(true), off: () => this._warmFx(false) }, ...extra];
     const step = this.warmQueue.shift();
     if (!step) return false;
@@ -465,6 +469,7 @@ export class Actors {
     const hv = this.hero, old = hv.mat;
     hv.mat = this._heroMat(); hv.body.material = hv.mat; old.dispose();
     for (const m of [...Object.values(this.chunkMesh), this.strands, this.cords]) { const o = m.material; m.material = this._chunkMat(); o.dispose(); }
+    this.tear.restyle();
     this.jellyMats.clear();
     this.warmQueue = null;
   }
@@ -479,7 +484,8 @@ export class Actors {
     for (const m of Object.values(this.chunkMesh)) m.count = 0;   // v127: stepFx draws them, and nothing steps on the title
     this.strands.count = this.strandCount = 0; this.cords.count = 0;
     for (const j of this.jellies) { this.scene.remove(j.mesh); j.geo.dispose(); }
-    this.jellies.length = 0;
+    this.jellies.length = 0; this.tear.clear();
+    for (const p of this.popEyes ?? []) { p.on = false; p.g.visible = false; }   // v189
     this.juice.reset();
     this.light.reset();
     this.caustics.count = 0;
@@ -508,7 +514,39 @@ export class Actors {
   }
 
   // the sim's events that only the view cares about
+  // v189: the hero's own death (TUNING.heroLook.burst): goo, a puddle, and two eyes that hop out of it and settle
+  _heroBurst(w) {
+    const B = T.heroLook.burst, h = w.hero, hex = T.hero.color, y = T.hero.radius * 0.8;
+    if (!B.on) return;
+    if (D.tear.on) this.tear.kill('hero', T.hero.radius, { way: 1, x: h.x, z: h.z, yaw: Math.random() * 6.28, dir: [0, 0], hex, scale: [T.hero.radius, T.hero.radius, T.hero.radius], force: 1.1, life: 1.6 });
+    else for (let i = 0; i < B.chunks && this.chunks.length < this.chunkMax; i++) {
+      const a = ((i + Math.random()) / B.chunks) * Math.PI * 2, sp = rand(...B.speed), s = rand(...B.size);
+      this.chunks.push({ fam: 'blob', x: h.x, y, z: h.z, vx: Math.cos(a) * sp, vy: rand(...B.up), vz: Math.sin(a) * sp, s, hex, life: D.burstLife ?? D.chunkLife, sq: 1, sqV: 0, ox: h.x, oy: y * 0.6, oz: h.z, age: 0, strand: true, bounces: 0, rest: false, vol: D.melt.vol * VOLC * s * s * s });
+    }
+    if (this.goo) { this.goo.spray(h.x, y, h.z, B.drops, hex, { speed: B.speed, up: B.up, size: D.tear.goo.size }); this.goo.puddle(h.x, h.z, B.puddle * T.hero.radius, B.vol, hex); }
+    else this.splats?.puddle(h.x, h.z, B.puddle, hex);
+    const E = B.eyes, src = this.hero.eyes;
+    this.popEyes ||= src.children.map((c) => { const g = new THREE.Group(), o = c.clone(); g.add(o); o.position.set(0, 0, 0); this.scene.add(g); return { g, on: false }; });
+    this.popEyes.forEach((p, i) => {
+      const sg = i ? 1 : -1, fx = Math.sin(src.rotation.y), fz = Math.cos(src.rotation.y), out = rand(...E.out);
+      Object.assign(p, { on: true, x: h.x + fz * sg * 0.14, y: T.hero.radius + 0.3, z: h.z - fx * sg * 0.14, vx: fz * sg * out + fx * 0.8, vy: rand(...E.up), vz: -fx * sg * out + fz * 0.8, spin: 0, w: sg * 9, yaw: src.rotation.y });
+      p.g.visible = true; p.g.scale.setScalar(E.scale);
+    });
+  }
+
+  _stepEyes(dt) {
+    const E = T.heroLook.burst.eyes, lie = 0.1;
+    for (const p of this.popEyes ?? []) {
+      if (!p.on) continue;
+      p.vy -= D.gravity * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.spin += p.w * dt;
+      if (p.y < lie) { p.y = lie; p.vy = p.vy < -1.2 ? -p.vy * E.keep * (1 - 0.6 * CALM.value) : 0; p.vx *= 0.6; p.vz *= 0.6; p.w *= 0.5; if (!p.vy) { p.w = 0; p.spin += (Math.round(p.spin / (Math.PI * 2)) * Math.PI * 2 - p.spin) * Math.min(1, dt * 12); } }
+      p.x = Math.max(-this.hx + 0.2, Math.min(this.hx - 0.2, p.x)); p.z = Math.max(-this.hz + 0.2, Math.min(this.hz - 0.2, p.z));
+      p.g.position.set(p.x, p.y, p.z); p.g.rotation.set(-0.9, p.yaw * 0, p.spin);   // lying back, so it looks up at the camera
+    }
+  }
+
   onEvent(e, w) {
+    if (e.type === 'over') { this._heroBurst(w); return; }
     if (e.type === 'kill' && !e.throeDone && this._throe(e, w)) return;   // v154: a big boss dies slowly (the rest of its kill comes at the end)
     this.juice.onEvent(e, w);
     this.light.onEvent(e);
@@ -549,13 +587,29 @@ export class Actors {
     } else if (e.type === 'kill') {
       this.burst(e, w);
       const v = this.views.get(e.id);
-      if (!v) return;
+      // v189: a dash CUTS a big body clean in two (jelly.js); anything else is TORN, along the shot that did it (tear.js).
+      // A body you could half see (a CLOAKER) still fades, and one with a body of its own pops as it always has, over its pieces
+      const torn = D.tear.on && !(v?.mat && v.mat.opacity < 1);
+      if (!v) { if (torn) this._tear(e, w, null); return; }
       this.views.delete(e.id);
-      if (this._sliceJelly(e, w, v)) { this._release(v); return; }
+      if ((!torn || e.src === 'dash') && this._sliceJelly(e, w, v)) { this._release(v); return; }
+      if (torn) { this._tear(e, w, v); if (S0(e.kind) !== 'custom') { this._release(v); return; } }
       v.dyingT = B.death;
       v.mat?.emissive?.setHex(e.color).lerp(_white, D.whiten);
       this.dying.push(v);
     }
+  }
+
+  // v189: the body torn into its own pieces, the way the shot (or the dash) went. A cube breaks along its own sides, the
+  // way nearest the shot; a dome has none, so it breaks along the shot itself
+  _tear(e, w, v) {
+    const S = T.species[e.kind], h = w?.hero, cube = S?.family === 'cube' || (S?.family === 'custom' && S.deathSound === 'cube'), sh = v?.shape ?? (cube ? _one : B.shape);
+    let dx = 1, dz = 0;
+    if (h) { if (e.src === 'dash') { dx = h.dashX; dz = h.dashZ; } else { dx = e.x - h.x; dz = e.z - h.z; } }
+    const l = Math.hypot(dx, dz); if (l < 1e-3) { dx = 1; dz = 0; } else { dx /= l; dz /= l; }
+    let yaw = Math.atan2(-dz, dx);
+    if (cube) { const y0 = v?.yaw || 0; yaw = y0 + Math.round((yaw - y0) / (Math.PI / 2)) * (Math.PI / 2); }
+    this.tear.kill(cube ? 'cube' : 'blob', e.r, { x: e.x, z: e.z, yaw, dir: [dx, dz], hex: e.color, scale: [e.r * sh.x, e.r * sh.y * (v?.squat ?? 1), e.r * (sh.z ?? sh.x)], force: e.boss ? 1.5 : 1, life: e.boss ? 1.5 : 1 });
   }
 
   // The rest of a kill, all at the killing hit (1.x onKill): goo thrown out,
@@ -571,7 +625,7 @@ export class Actors {
           s, hex: e.color, life: D.burstLife ?? D.chunkLife, sq: 1, sqV: 0, ox: e.x, oy: y * 0.6, oz: e.z, age: 0, strand: true, bounces: 0, rest: false, vol: D.melt.vol * VOLC * s * s * s });
       }
     };
-    throwOut(Math.round(rand(D.chunks[0], D.chunks[1] + 0.99) - 0.49), [D.chunkSize, D.chunkSize], D.chunkSpeed, D.chunkUp);
+    if (!D.tear.on) throwOut(Math.round(rand(D.chunks[0], D.chunks[1] + 0.99) - 0.49), [D.chunkSize, D.chunkSize], D.chunkSpeed, D.chunkUp);
     if (!this.goo) throwOut(Math.round((e.boss ? D.dropletsBoss : big ? D.dropletsBig : D.droplets) * (1 + this.heat)), D.dropletSize, [D.dropletSpeed, D.dropletSpeed + 4 * (1 + 0.5 * this.heat)], D.dropletUp);
     if (this.splats && !this.goo) {
       this.splats.puddle(e.x, e.z, e.r * D.puddle, e.color);
@@ -604,12 +658,13 @@ export class Actors {
       let dx = 0, dz = 0;
       if (e.src === 'dash' && h) { dx = h.dashX; dz = h.dashZ; } else if (h) { dx = e.x - h.x; dz = e.z - h.z; }
       const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-      const n = Math.round((K.base + K.perR * R) * (1 + K.heat * this.heat)), nx = Math.round(n * K.exit), y = R * 0.8;
-      goo.spray(e.x, y, e.z, n - nx, e.color, { speed: K.speed, up: K.up });
-      goo.spray(e.x + dx * R * 0.5, y, e.z + dz * R * 0.5, nx, e.color, { dx, dz, cone: K.exitCone, speed: K.speed.map((s) => s * K.exitBoost), up: K.up });
+      const TG = D.tear.on ? D.tear.goo : null, size = TG?.size;   // v189: the body itself is the show, so few drops and fat ones
+      const n = Math.round(TG ? TG.base + TG.perR * R : (K.base + K.perR * R) * (1 + K.heat * this.heat)), nx = Math.round(n * K.exit), y = R * 0.8;
+      goo.spray(e.x, y, e.z, n - nx, e.color, { speed: K.speed, up: K.up, size });
+      goo.spray(e.x + dx * R * 0.5, y, e.z + dz * R * 0.5, nx, e.color, { dx, dz, cone: K.exitCone, speed: K.speed.map((s) => s * K.exitBoost), up: K.up, size });
       goo.puddle(e.x, e.z, R * K.puddleR, K.puddle * R * R, e.color);
       // v128: the splash's crown, evenly round the rim, each drop thrown straight out from where it leaves
-      const Cr = K.crown;
+      const Cr = TG ? null : K.crown;
       if (Cr) {
         const m = Math.round(Cr.n + Cr.perR * R), a0 = Math.random() * Math.PI * 2;
         for (let i = 0; i < m; i++) {
@@ -685,6 +740,12 @@ export class Actors {
     if (h.mercy > 0) hv.mat.emissive.setHex(L.flashColor);
     else if (hot) hv.mat.emissive.setHex(HV.colors[Math.min(HV.colors.length - 1, hk - 2)]).lerp(_white, white).multiplyScalar(HV.tint * (hk - 1));
     else hv.mat.emissive.setScalar(0);
+    // v189: the world's light on him alone; dark through mercy, so the hit's red stays red, and part the heat's own
+    // colour while he is hot, so a climbing × still warms him
+    {
+      const HK = L.key.on && !(h.mercy > 0) ? this.heroKey : null, k = HERO_KEY.value;
+      if (HK) { k.setRGB(HK[0], HK[1], HK[2]); if (hot) k.multiply(_heatC.setHex(HV.colors[Math.min(HV.colors.length - 1, hk - 2)]).lerp(_white, Math.max(white, 1 - L.key.heat))); } else k.setRGB(0, 0, 0);
+    }
     // the lunge the sim keeps (hero.stretch), into the gel's stretch
     hv.mat.gel.stretch.value = h.stretch || 0;
     hv.mat.gel.stretchDir.value.set(h.stretchX || 0, h.stretchZ || 0);
@@ -730,11 +791,16 @@ export class Actors {
     // bullets
     const bm = this.bullets;
     let n = 0;
-    const BD = T.bullets.look.draw;
+    const BD = T.bullets.look.draw, CL = T.goo.clear.on && this.camera ? T.goo.clear : null, cam = this.camera?.position;
     for (const bl of w.bullets) {
       const x = bl.px + (bl.x - bl.px) * alpha, z = bl.pz + (bl.z - bl.pz) * alpha;
       const s = bl.r * (bl.hero ? BD.hero : BD.gel);   // drawn bigger than it hits: what you dodge is never smaller than what hurts
-      this._m.makeScale(s, s, s).setPosition(x, BULLET_Y, z);
+      // v189: a gel's shot is drawn nearer the camera along its own line to it, and smaller by as much: the same dot on
+      // the screen, over whatever flies (TUNING.goo.clear.shots)
+      if (CL && !bl.hero) {
+        const dx = cam.x - x, dy = cam.y - BULLET_Y, dz = cam.z - z, k = CL.shots / Math.max(CL.shots * 2, Math.hypot(dx, dy, dz)), q = s * (1 - k);
+        this._m.makeScale(q, q, q).setPosition(x + dx * k, BULLET_Y + dy * k, z + dz * k);
+      } else this._m.makeScale(s, s, s).setPosition(x, BULLET_Y, z);
       bm.setMatrixAt(n, this._m);
       this._c.setHex(bl.color); this.bCol.setXYZ(n, this._c.r, this._c.g, this._c.b);
       n++;
@@ -955,7 +1021,11 @@ export class Actors {
     this.juice.step(dt);
     this.light.step(dt);
     this.pickups.stepFx(dt);
-    if (this.goo) { this.goo.step(dt); this.goo.sync(); }   // the goo's drops fly, and what they lay down goes to the film
+    this._stepEyes(dt);
+    // v189: where he stands, and the camera, for what flies to keep clear of (TUNING.goo.clear)
+    const hr = this.hero.root, keep = T.goo.clear.on && this.camera && hr.visible ? Object.assign(this._keep ||= {}, { x: hr.position.x, y: T.hero.radius, z: hr.position.z, cam: this.camera.position }) : null;
+    this.tear.step(dt, this.hx, this.hz, w0(this, hr), this.goo);
+    if (this.goo) { this.goo.step(dt); this.goo.sync(keep); }   // the goo's drops fly, and what they lay down goes to the film
     this.water.step(dt);                                    // v144: and what moved in the water moves the water
     // jelly halves: step, redraw, and in their last part slump into the puddle
     const J = D.jelly;
@@ -1048,14 +1118,14 @@ export class Actors {
     let ns = 0;
     const sm = this.strands, up = this._up ||= new THREE.Vector3(0, 1, 0), dir = this._dir ||= new THREE.Vector3(), q = this._q ||= new THREE.Quaternion(), sc = this._sc ||= new THREE.Vector3(), at = this._at ||= new THREE.Vector3();
     for (const c of this.chunks) {
-      const fade = Math.min(1, c.life / D.shrink), s = c.s * fade, sx = s / Math.sqrt(c.sq);
+      const thin = keep ? clearAt(T.goo.clear, keep.x, keep.y, keep.z, keep.cam, c.x, c.y, c.z) : 1, fade = Math.min(1, c.life / D.shrink) * thin, s = c.s * fade, sx = s / Math.sqrt(c.sq);
       this._m.makeScale(sx, s * c.sq, sx).setPosition(c.x, c.y, c.z);
       const m = this.chunkMesh[c.fam];
       m.setMatrixAt(n[c.fam], this._m); m.setColorAt(n[c.fam], this._c.setHex(c.hex)); n[c.fam]++;
       // the strand: from the burst to the chunk, thinner the longer it is stretched, until it snaps
       if (c.strand && ns < this.chunkMax) {
         dir.set(c.x - c.ox, c.y - c.oy, c.z - c.oz);
-        const len = dir.length(), w = c.s * St.w * Math.pow(Math.max(0, 1 - len / St.max), 0.6) * Math.max(0, 1 - c.age / St.life);
+        const len = dir.length(), mid = keep ? Math.min(thin, clearAt(T.goo.clear, keep.x, keep.y, keep.z, keep.cam, (c.x + c.ox) / 2, (c.y + c.oy) / 2, (c.z + c.oz) / 2)) : 1, w = mid * c.s * St.w * Math.pow(Math.max(0, 1 - len / St.max), 0.6) * Math.max(0, 1 - c.age / St.life);
         if (len < 1e-3 || w < 0.004) { c.strand = false; continue; }
         q.setFromUnitVectors(up, dir.multiplyScalar(1 / len));
         sm.setMatrixAt(ns, this._m.compose(at.set(c.ox, c.oy, c.oz), q, sc.set(w, len, w))); sm.setColorAt(ns, this._c.setHex(c.hex)); ns++;
@@ -1071,6 +1141,9 @@ export class Actors {
   }
 }
 
+const S0 = (kind) => T.species[kind]?.family;
+const _heatC = new THREE.Color(), _one = { x: 1, y: 1, z: 1 };   // v189
+const w0 = (A, hr) => (hr.visible ? { x: hr.position.x, z: hr.position.z } : null);   // v189: the hero as he stands, for the pieces he shoves
 const _white = new THREE.Color(0xffffff), _dim = new THREE.Color(), _gooC = new THREE.Color(), _tickS = new THREE.Vector3(), _hsl = { h: 0, s: 0, l: 0 };
 const VOLC = 4 / 3 * Math.PI;   // a chunk of radius s is drawn as VOLC s³ of goo
 
