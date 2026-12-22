@@ -1,6 +1,6 @@
 # GLN pitches, 22 Dec 2026
 
-**Status: pitched, none chosen.** Everything below comes from search summaries. **No page was opened.** Whoever builds one opens and reads the linked sources first, and starts a `sources.md`.
+**Status: pitch 3 chosen by the owner and built (`episodes/01-so-they-dug/`).** Everything below comes from search summaries. **No page was opened.** Whoever builds one opens and reads the linked sources first, and starts a `sources.md`.
 
 ## Coverage rules (owner, 22 Dec 2026)
 - **No Sony coverage:** no PlayStation, no Sony-owned studio, no story whose point is a Sony platform. A game that also ships there is fine; do not mention the platform.
@@ -27,7 +27,7 @@
 - **Disclosure:** several outlets say xQc used Anthropic's Claude; one says that is not established. Claude helped write this pitch. If the film names the tool, say on screen that it was made with Anthropic's tools.
 - **Sources:** kotaku.com/twitch-streamer-xqc-accused-of-vibe-coding-rip-off-indie-game-steam-demo-2001012132 · tweaktown.com/news/115378 · gameriv.com/xqc-ai-indie-game-controversy/
 
-### 3. So they dug
+### 3. So they dug — BUILT. The episode's `sources.md` corrects this entry: the game used a large part of the savings, not all the money
 - **News hook:** *Mina the Hollower* won Best Independent Game at The Game Awards on 10 Dec.
 - **Story:** Yacht Club Games had burned through its capital and paused its next game to finish this one. Before launch Sean Velasco said 200,000 sales would be "really, really great" and 500,000 "golden". It launched on 29 May; 500,000 was announced on 9 June, 11 days later. No one-million announcement was found.
 - **Person:** Sean Velasco, co-founder.

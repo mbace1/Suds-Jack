@@ -34,6 +34,7 @@ is for later. Owner's direction, Dec 18, 2026: know the host work, but know the 
 ## 2b. What we cover (owner, 22 Dec 2026)
 - **No Sony coverage:** no PlayStation, no Sony-owned studio.
 - All other games news and related tech. **Lead with indies and people.**
+- **The kind of story to look for (owner, 22 Dec):** a small studio or a person with something at stake, told through real numbers, like Yacht Club Games. Any news peg will do.
 - Current pitches, and the look proposed for real episodes: `pitches/2026-12-22/PITCHES.md`. It moves from the dark slate of the trailer to one flat colour per video; not approved yet.
 
 ## 3. The plan, in phases
