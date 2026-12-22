@@ -303,6 +303,14 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 - **Locks:** a world's swarm waves hold its own species, the rest of the roster stays in them, and the worlds stay as hard as they were. Worlds 7-9 change shape, not pressure (22 Nov).
 - **Calls the agent made in v188 (not locks):** about a quarter of the bodies; the wave opens on a pack of them; fewer bodies to pay for it; the sewer left as it is (two thirds SLUDGE already, and WORMA in a crowd is a wall); a ceiling of eight. All in `TUNING.waves.signature`. For a person to judge: whether a thinner swarm still feels like a swarm.
 
+### Decision 22 Dec 2026 — what the picture is for: kills that tear, not confetti (Mikael)
+- **Mikael:** "Latest screens look like way too busy. If we can utilize the graphics side, it should feel really gelatin physics and ripping into these shapes and real breaks rather than random confetti."
+- **Mikael, asked where visual work goes first:** kills and hits, "if I had to pick 1". Then boss entrances and deaths, one wow moment per world, and the title, menus and results.
+- **Mikael, on three more questions:** the hero in dim worlds is **bold** (a brighter light on him; still no rim, no glow); **splatter keeps clear of the hero**; the first look on itch.io shows **juicy gels first, clean arcade action second**, and the two swap if that does not work.
+- **Locks:** a body breaks into pieces of itself; loose bits are kept few and small; live shots are the brightest small things on the floor. This replaces v102's "more goo to see".
+- *Built 22 Dec (v189, for the owner to judge after playing it):* `TUNING.death.tear`, `heroLook.key`, `goo.clear`.
+- **Calls the agent made in v189 (not locks):** two to five pieces by size; about a second on the floor; at most 72 at once; a dash still cuts a big body in two; the hero tears the same way.
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).

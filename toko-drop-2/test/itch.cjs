@@ -481,6 +481,19 @@ server.listen(0, '127.0.0.1', async () => {
       check(kept.every(on) && !was.some(on), `what a run shows: DASH THROUGH! over a gate at the arena's side is whole on the screen, and hangs off it with the keeping off (kept ${JSON.stringify(kept)}; off ${JSON.stringify(was)})`);
       await c2.close();
     }
+    // v189: a browser that blocks a framed game's saves (as Safari may): what is won still counts while the game is
+    // open (room 1 cleared opens room 2), the title says nothing is kept, and nothing throws
+    {
+      const c2 = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+      await c2.addInitScript(() => { const no = () => { throw new DOMException('blocked', 'SecurityError'); }; Object.defineProperty(window, 'localStorage', { get: no }); });
+      const p2 = await c2.newPage(), e2 = []; p2.on('pageerror', (e) => e2.push(e.message));
+      await p2.goto(url, { waitUntil: 'load' }); await p2.waitForFunction(() => !!window.__toko?.ready, null, { timeout: 90000 }).catch(() => {}); await p2.waitForTimeout(800);
+      const got = await p2.evaluate(`(async () => { ${PRE} t.toMenu(); await nap(200); const m = document.getElementById('menu'), says = /KEEPS NO SAVES/.test(m.textContent), scroll = m.scrollHeight - m.clientHeight;
+        const before = await t.opensRooms(); await t.room('first-light'); await until(() => t.state === 'play'); t.world.over = true; t.world.roomResult = { id: t.world.room.id, grade: 'A', outcome: 'clear', score: 9000, kills: 18 }; t.finish(); await nap(200);
+        return { says, scroll, before, after: await t.opensRooms() }; })()`).catch((e) => ({ error: String(e).slice(0, 200) }));
+      check(got.says && got.scroll <= 0 && got.before === 1 && got.after === 2 && !e2.length, `saves blocked: the title says so, fits, and a room cleared opens the next (${JSON.stringify(got)}${e2.length ? `; page error: ${e2[0]}` : ''})`);
+      await c2.close();
+    }
     // v183: the curtain's kind and the pod's family in the language played in; English as it always was
     for (const [lang, want] of [['en', 'DIAG CURTAIN! | SPREAD POD | SHOTGUN POD LV2!'], ['fi', 'VINOVERHO! | HAJAKAPSELI | HAULIKKOKAPSELI LV2!'], ['ja', '斜めのカーテン！ | スプレッドポッド | ショットガンポッド LV2！']]) {
       const c2 = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
