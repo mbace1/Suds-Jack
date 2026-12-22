@@ -1,5 +1,7 @@
 # GameLabNews — start here
 
+> **Adding an idea or a detail?** Ideas go in [`ideas/`](ideas/README.md), one file each. News about the channel itself goes in [`STATUS.md`](STATUS.md).
+
 *For any bot or person picking this channel up. Read this page first; it says what to learn, in what order, and what
 is for later. Owner's direction, Dec 18, 2026: know the host work, but know the **branding and the plans** best.*
 
