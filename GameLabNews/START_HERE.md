@@ -31,6 +31,11 @@ is for later. Owner's direction, Dec 18, 2026: know the host work, but know the 
 
 > **Check before use:** `BRAND_BRIEF.md` lists yellow `#FFCC00` and cyan `#33B2D2` as measured off the master artwork. `palette.js` gives yellow `#F5C400` and sky `#4CB7E2`. Where they differ, the code is the canon. The cyan in the brief's "Option B" should be read as sky `#4CB7E2` unless the owner says otherwise. GL's own dot, `#FB5416`, is GL's colour and is not one of Toko's nine.
 
+## 2b. What we cover (owner, 22 Dec 2026)
+- **No Sony coverage:** no PlayStation, no Sony-owned studio.
+- All other games news and related tech. **Lead with indies and people.**
+- Current pitches, and the look proposed for real episodes: `pitches/2026-12-22/PITCHES.md`. It moves from the dark slate of the trailer to one flat colour per video; not approved yet.
+
 ## 3. The plan, in phases
 
 | Phase | What | Needs |

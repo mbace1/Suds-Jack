@@ -28,3 +28,4 @@ The format copied from GL and the reference channels is enough to **start the ch
 | [`EPISODE_IDEAS.md`](EPISODE_IDEAS.md) | First 5 pilot & launch episode concepts with working titles, hooks, visual beat sheets, and sourcing/licensing notes |
 | [`TOKO_HOST.md`](TOKO_HOST.md) | The Toko newscaster clips that already exist, where they live, how they fit this plan, and the decisions still open |
 | [`episodes/00-trailer/`](episodes/00-trailer/README.md) | Episode 00, the channel trailer: silent review cut, script, and the code to copy for the next episode |
+| [`pitches/2026-12-22/`](pitches/2026-12-22/PITCHES.md) | Six story pitches, frames for the top three, a motion test, and the coverage rules |
