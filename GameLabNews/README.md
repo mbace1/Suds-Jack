@@ -27,3 +27,4 @@ The format copied from GL and the reference channels is enough to **start the ch
 | [`HANDLES.md`](HANDLES.md) | Verified social handle & domain availability (as of Dec 18, 2026) plus ready-to-paste profile copy for Toko's manual sign-ups |
 | [`EPISODE_IDEAS.md`](EPISODE_IDEAS.md) | First 5 pilot & launch episode concepts with working titles, hooks, visual beat sheets, and sourcing/licensing notes |
 | [`TOKO_HOST.md`](TOKO_HOST.md) | The Toko newscaster clips that already exist, where they live, how they fit this plan, and the decisions still open |
+| [`episodes/00-trailer/`](episodes/00-trailer/README.md) | Episode 00, the channel trailer: silent review cut, script, and the code to copy for the next episode |

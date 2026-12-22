@@ -42,6 +42,8 @@ is for later. Owner's direction, Dec 18, 2026: know the host work, but know the 
 
 Do the phases in order. Phase 3 and 4 ideas are welcome as notes; they are not work to start.
 
+**Where phase 1 stands (22 Dec 2026):** Episode 00 exists as a silent review cut in `episodes/00-trailer/`, waiting for the owner. Its `README.md` says how to build the next one from it. It is not approved: do not publish it.
+
 ## 4. How to learn from what is published
 
 - After each video, add one line to a `LOG.md` in this folder: title, date, length, the hook used, and what the numbers said after a week. Facts, not guesses.
