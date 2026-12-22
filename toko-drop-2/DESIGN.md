@@ -311,6 +311,14 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 - *Built 22 Dec (v189, for the owner to judge after playing it):* `TUNING.death.tear`, `heroLook.key`, `goo.clear`.
 - **Calls the agent made in v189 (not locks):** two to five pieces by size; about a second on the floor; at most 72 at once; a dash still cuts a big body in two; the hero tears the same way.
 
+### Decision 22 Dec 2026 — shots cut into the big jellies (Mikael)
+- **Mikael:** "Better but maybe test a bigger [jelly enemy] where smaller bullets really tear into the jelly flesh." Then, on the first try: "Doesn't look natural. Think of a machine gun cutting into a block of butter, just making it a gelatin cube. Moving from left to right, not like the premade portions but actually physical deformation."
+- **Mikael, asked about the physics:** one bullet **digs a groove**, also dents then tears, "sometimes maybe" knocks a chunk off; a sweep is **mostly a row of separate holes**, maybe one trench; the jelly is **firm gelatin**, with a wobble at every hit; cut through, it "kinda" **only falls at death**, with "many real physics options".
+- **Mikael, on a film of three deaths (split, top slides off, topples):** "None work. If I had to choose, 1 is ok"; what is wrong: "Top gets carved into, when it should be a 3d cube with holes and chunks"; the death lasts about a second; "Imagine what it would look like from a 3rd person cam. Then we need to simplify that to an isometric view"; "Bigger cube to see impact"; "One shot enemies don't need as much details, but the look is central".
+- **Mikael, not built:** a cut that sags shut "could work on a taller enemy, like the stationary lobber".
+- *Built 22 Dec (v190, for the owner to judge after playing it):* `render/flesh.js`, `TUNING.death.flesh`.
+- **Calls the agent made in v190 (not locks):** which bodies (size class 3 and up, or over 1.05 m round); holes land all over the face that was hit, on its least dug part; one shot in five takes a chunk off the top edge; a hole's inside is darker than the skin; the last shot always splits it (the one of the three deaths he could live with).
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).

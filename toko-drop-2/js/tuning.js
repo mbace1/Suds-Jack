@@ -7,10 +7,10 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=189';
-import WAVES from './tuning/waves.js?v=189';
-import PICKUPS from './tuning/pickups.js?v=189';
-import MUSIC from './tuning/music.js?v=189';
+import { SPECIES } from './tuning/species/index.js?v=190';
+import WAVES from './tuning/waves.js?v=190';
+import PICKUPS from './tuning/pickups.js?v=190';
+import MUSIC from './tuning/music.js?v=190';
 
 export const TUNING = {
   render: {
@@ -1672,6 +1672,22 @@ export const TUNING = {
     whiten: 0.4,                           // a dying body glows its colour, this far toward white
     hitFlash: 1.0,                         // 1.x: emissive #ffffff for the flash (enemy.js:2650-2652)
     hitFlashJelly: 0.4,                    // 2.0: a jelly body flashes at 0.4, so the dent (blob.dent) reads through it
+    // v190 THE FLESH of a big body (render/flesh.js): size class `from` and up, or a radius of `r` m. Owner, 22 Dec 2026:
+    // "think of a machine gun cutting into … a gelatin cube … actually physical deformation"; firm; it falls at death; then,
+    // of v190's first try, whose shots ploughed it open from above: "it should be a 3d cube with holes and chunks. Imagine
+    // what it would look like from a 3rd person cam. Then we need to simplify that to an isometric view".
+    // So: a shot dents the face it hits (`dent`: `deep`, over `wide` × its width, for `give` s), then tears a round hole in it,
+    // `cut` m half across (the more of its hp a shot takes the wider: `share` of it is gone at its last), `deep` × that deep, at a
+    // height in `high` (shares of its height); `chunk` of them take a piece `big` × as wide off its top edge (`edge`), which
+    // flies (`fling`). The body is a lattice of `cells` a side: `stiff`, `damp`, `gravity`, `punch` a shot's shove (m/s, over
+    // `reach` m), `hold` how it keeps its stance, `rip` the stretch it gives at, `threads` what holds it while it lives. It dies
+    // ripped in two through its last hole (`die`: `open` to the sides, `push` along the shot, `up`). `life` s on the floor
+    flesh: { on: true, from: 3, r: 1.05, share: 0.42, cut: [0.22, 0.4], deep: 1.7, high: [0.3, 0.93], edge: 0.8, wander: 0.1, grid: 40, cells: 7,
+      dent: { give: 0.05, deep: 0.2, wide: 2.1, ring: 0.5, damp: 9, rate: 32, max: 8 }, lip: 0.05, chunk: 0.2, big: 1.35, threads: 0.3, lump: 0.05,
+      fling: { back: [0.8, 2.4], side: 1.8, up: [3, 5] },
+      stiff: 0.09, damp: 0.8, gravity: 12, punch: 26, reach: 0.95, hold: 0.008, rip: 0.8, tears: 14, life: [0.95, 1.2], melt: 0.6, max: 10, small: 0.012,
+      die: { stiff: 1, rip: 0.7, open: 4, up: 1.6, push: 1.2 }, goo: { n: 2, speed: [2, 5], up: [1, 4], cone: 0.5, size: { min: 0.04, max: 0.09, skew: 1.3 } },
+      flash: 0.1, shade: 0.75, dark: 0.55 },
     // v189 THE TEAR (render/tear.js, render/fracture.js; owner, 22 Dec 2026: "way too busy … it should feel really gelatin
     // physics and ripping into these shapes and real breaks rather than random confetti"). A gel dies in a few big pieces
     // of ITSELF: 2 of a small one, 3, then 5 (`ways`: from this radius, these ways of breaking, fracture.js BREAKS), each a
