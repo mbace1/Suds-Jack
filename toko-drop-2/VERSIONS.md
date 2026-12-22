@@ -19,6 +19,19 @@
     Never `--no-verify`.
 -->
 
+## v187 — 2026-12-22
+**No dark rim on the ice, and no gel left standing white as a run ends**
+- The eighth round on the game in play (owner, 18 Dec; "yes continue to 187", 22 Dec).
+- **The hero's dark rim on the ice is gone** (owner, 22 Dec, on seeing it before and after in the trailer: "Actually, no dark rim"). v184 drew it; its mesh, its colours (`worlds.light.ice.heroRim`) and its switch (`heroLook.rim`) are taken out, so the hero on the ice is v183's again.
+- **A gel hit on the very last step of a run stood solid white until the results**, 1.4 s after a death and 2.8 s after a win. A step is what counts a hit flash down (`sim/world.js`), and a run that is over is not stepped. The view now counts the rest of it (`render/actors.js`), in the one place every species' own look reads. Seen in the footage for the trailer.
+- Measured and left alone, for the owner: how the hero stands out from the floor in each world (the body's brightness against the floor round it, WCAG contrast, six spots a world). Lowest on the ice (1.02–1.17), then the cistern (1.26–1.85), the boiler room (1.57–2.28 where the hero is not behind a post), the river (1.66–1.90) and the deep (1.45–2.33); the grid is 6–7. In the cistern and the boiler room the hero is a dull grey on a grey or a brown floor.
+- No rule, score, mode or unlock changes. No new strings.
+- `test/itch.cjs`: `--says` still has 21: the rim's check is replaced by one on the white gel (it fails on v186).
+- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
+- Cache tokens `?v=186` → `?v=187`; HUD label → `2.0 · v187`
+
+---
+
 ## v186 — 2026-12-21
 **A tag over the floor stays whole on the screen**
 - The seventh round on the game in play (owner, 18 Dec; "Keep going", 21 Dec).

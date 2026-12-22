@@ -4,13 +4,13 @@
 // world's own boss (v45) and the measured lines, the boss going down ends the wave (what it
 // brought is popped: no score, no streak, no corpse fire, no carry into the
 // next wave), and the grade pays its share and, on an S or an A, a pod.
-import { createWorld, step, api } from '../js/sim/world.js?v=186';
-import { TUNING as T } from '../js/tuning.js?v=186';
-import { gradeOf, tiersFor } from '../js/sim/bossfight.js?v=186';
-import { headliner } from '../js/sim/director/arcade.js?v=186';
-import { BOSS_TIERS } from '../js/tuning/bossfights.js?v=186';
-import { phaseSpec } from '../js/sim/species/bosskit.js?v=186';
-import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=186';
+import { createWorld, step, api } from '../js/sim/world.js?v=187';
+import { TUNING as T } from '../js/tuning.js?v=187';
+import { gradeOf, tiersFor } from '../js/sim/bossfight.js?v=187';
+import { headliner } from '../js/sim/director/arcade.js?v=187';
+import { BOSS_TIERS } from '../js/tuning/bossfights.js?v=187';
+import { phaseSpec } from '../js/sim/species/bosskit.js?v=187';
+import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=187';
 // v157: the fight on the clock, graded on time, as v156 fought every boss; the kinds (an endurance boss's clock and
 // hits, a strategic boss's armour) are test/bosskinds.mjs
 BOSS_KINDS.on = false;
