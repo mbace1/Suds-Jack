@@ -36,3 +36,9 @@ Box path: `/workspace/gamelabnews/ue_roadmap_tests/`
 - `scripts/`: recording and test scripts
 - `sculpt_tests/`: comparison sheets, QA contact sheet, Three.js scene sources (sculpt v2 + anchor C), audit notes
 - `CREDITS.md`: asset and tool credits (commercial/CC0 only)
+
+## Episode 01, "So they dug" (Claude's side, 22 Dec 2026)
+- Yacht Club Games and *Mina the Hollower*. 50 s, 9:16, silent, no caster yet. Not approved.
+- Script, sources and code: `episodes/01-so-they-dug/`. The review cut has game footage in it, so it was sent straight to the owner and is not in git.
+- Look: one flat colour per video, drawn pictures with a print filter, official trailer footage, and clean words and logo. This differs from the anchor episodes above. **Whether the two are combined is the owner's decision.**
+- **Needed from the bot:** the original GL logo file. `lib/gl-logo.svg` is a trace of the end card, and the original is not in `toko/master/` or `branding/`.
