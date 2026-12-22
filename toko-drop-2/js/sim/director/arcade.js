@@ -21,15 +21,15 @@
 // runs down in its enemy loop — the same sequence 1.x runs, with the seam in
 // a different place. test/director.mjs holds all of it in lockstep with 1.x's
 // own loop source.
-import { fairPoint } from '../fairspawn.js?v=187';
-import { TUNING } from '../../tuning.js?v=187';
-import * as worlds from '../worlds.js?v=187';
-import * as challenge from '../challenge.js?v=187';
-import { makeRng } from '../rng.js?v=187';
-import * as bossfight from '../bossfight.js?v=187';
-import * as floorshift from '../floorshift.js?v=187';
-import { phaseSpec, kindOf } from '../species/bosskit.js?v=187';
-import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=187';
+import { fairPoint } from '../fairspawn.js?v=188';
+import { TUNING } from '../../tuning.js?v=188';
+import * as worlds from '../worlds.js?v=188';
+import * as challenge from '../challenge.js?v=188';
+import { makeRng } from '../rng.js?v=188';
+import * as bossfight from '../bossfight.js?v=188';
+import * as floorshift from '../floorshift.js?v=188';
+import { phaseSpec, kindOf } from '../species/bosskit.js?v=188';
+import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=188';
 
 const T = TUNING, W = T.waves, TAU = Math.PI * 2;
 
@@ -187,8 +187,22 @@ export function schedule(wave, rng, seed, world = 1, bossWorld = 0, press = wave
     spent += sSpent;
   }
 
+  // v188: a swarm in a world is part that world's own species (TUNING.waves.signature): 1.x's swarm draws bodies of
+  // cost 2 or less and every world's own costs 3, so the biggest waves held none of it in any world. Whenever the own
+  // kind has had less than its `share` of the mob's spend, the next entry is a pack of it; the first one is, so the
+  // wave opens on it. The rest is drawn as ever. A HARDCADE or DAILY swarm is made the same way
+  const SG = { ...W.signature, ...W.signature.worlds?.[world] }, sig = SG.on && swarm && own?.species?.length ? own.species.filter(([, min]) => wave >= min) : [];
+  let mobSpent = 0, sigSpent = 0, sigN = 0, sigRoom = 0;
+
   // the mob (main.js:299-339): stop at the first entry that would overspend
-  while (spent < budget && list.length < cap) {
+  while (spent < budget && list.length + sigRoom < cap) {
+    if (sig.length && sigN < SG.most && sigSpent <= mobSpent * SG.share) {
+      const [type] = pick(sig), size = SG.pack.base + Math.floor(r() * SG.pack.rand), c = SG.cost * size;
+      if (spent + c > budget + W.budget.slack) break;
+      list.push({ kind: type, t: 0, variant: size >= V.group.min ? 'group' : size > 1 ? 'twin' : 'normal', ...(size > 1 ? { count: size } : {}), signature: true });
+      spent += c; mobSpent += c; sigSpent += c; sigN += size; sigRoom += SG.takes - 1;
+      continue;
+    }
     const [type, , cost] = pick(drawPool);
     const variant = pick(VARIANTS);
     let entry, entryCost;
@@ -214,7 +228,7 @@ export function schedule(wave, rng, seed, world = 1, bossWorld = 0, press = wave
     if (spent + entryCost > budget + W.budget.slack) break;
     list.push(entry);
     r();   // 1.x's drip cadence (main.js:337-338): the fronts replace its times, but the draw is spent
-    spent += entryCost;
+    spent += entryCost; mobSpent += entryCost;
   }
 
   // the fronts (main.js:341-359): only the mob is re-paced; bosses keep

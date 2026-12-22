@@ -3,11 +3,11 @@
 // later worlds are bigger and some of their bodies arrive heavy.
 //
 //   node test/worlds.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=187';
-import { TUNING as T } from '../js/tuning.js?v=187';
-import * as worlds from '../js/sim/worlds.js?v=187';
-import { pressure, schedule } from '../js/sim/director/arcade.js?v=187';
-import { makeRng } from '../js/sim/rng.js?v=187';
+import { createWorld, step, api } from '../js/sim/world.js?v=188';
+import { TUNING as T } from '../js/tuning.js?v=188';
+import * as worlds from '../js/sim/worlds.js?v=188';
+import { pressure, schedule, waveKind } from '../js/sim/director/arcade.js?v=188';
+import { makeRng } from '../js/sim/rng.js?v=188';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -78,7 +78,7 @@ const runFor = (w, s, inp = IDLE) => { const log = []; for (let i = 0; i < Math.
   const D = worlds.arenaFor(2, 'landscape');
   let normal = 0, heavy = 0, bad = [], w;
   const F = [];
-  for (const seed of [11, 12, 13, 14, 15, 16]) {
+  for (let seed = 11; seed < 31; seed++) {   // v188: twenty seeds; six drew about 100 plain bodies, 0.35 give or take 0.05
   w = createWorld({ seed, mode: 'arcade', shape: 'landscape', world: 2 });
   if (seed === 11) check('a run can start in world 2: its arena, at wave 9', w.world === 2 && w.hx === D.hx && w.hz === D.hz);
   w.hero.invinc = 1e9;
@@ -167,6 +167,29 @@ const runFor = (w, s, inp = IDLE) => { const log = []; for (let i = 0; i < Math.
   runFor(a, 9); runFor(b, 9);
   const key = (w) => JSON.stringify([w.world, w.wave, w.tick, w.score, w.hero.x, w.hero.z, w.gels.map((g) => [g.kind, g.x, g.z, g.heavy])]);
   check('two runs from one seed go through the vortex and on identically', key(a) === key(b) && a.world === 2);
+}
+
+// ── v188: a swarm holds the world's own species ─────────────────────
+{
+  const SG = T.waves.signature, saved = SG.on, EVERYW = T.waves.rhythm.bossEvery, swarms = [];
+  for (let world = 1; world <= 9; world++) for (let k = 1; k <= EVERYW; k++) if (waveKind((world - 1) * EVERYW + k) === 'swarm') swarms.push([world, (world - 1) * EVERYW + k]);
+  const mix = (world, wave) => { const own = T.worlds.list[world - 1].species?.[0]?.[0]; let n = 0, o = 0, first = 0, over = 0, runs = 0;
+    for (let s = 1; s <= 60; s++) { const p = schedule(wave, makeRng(s * 31 + wave), s, world, world), mob = p.list.filter((e) => !e.boss && !e.shooter); runs++;
+      for (const e of mob) { n += e.count || 1; if (e.kind === own) o += e.count || 1; } if (mob[0]?.kind === own) first++; if (p.spent > p.budget + T.waves.budget.slack || p.list.length > p.cap) over++; }
+    return { share: o / n, first: first / runs, over }; };
+  const later = swarms.filter(([w]) => w > 1 && SG.worlds?.[w]?.on !== false), m = later.map(([w, v]) => [w, mix(w, v)]);
+  check('every world past the first has a swarm wave, and all but the sewer a swarm of their own', new Set(swarms.filter(([w]) => w > 1).map(([w]) => w)).size === 8 && [...new Set(later.map(([w]) => w))].join() === '2,4,5,6,7,8,9', JSON.stringify(swarms));
+  check('a quarter to a half of a swarm is its world\'s own species, the rest of the roster still in it', m.every(([, x]) => x.share >= 0.22 && x.share <= 0.5), m.map(([w, x]) => `${w}: ${x.share.toFixed(2)}`).join(', '));
+  check('a swarm opens on its world\'s own species', m.every(([, x]) => x.first === 1), m.map(([w, x]) => `${w}: ${x.first}`).join(', '));
+  check('…and spends no more than any other wave may', m.every(([, x]) => x.over === 0));
+  const plan = (on, world, wave) => { SG.on = on; const j = JSON.stringify(schedule(wave, makeRng(7), 7, world, world)); SG.on = saved; return j; };
+  const all = []; for (let v = 1; v <= 72; v++) all.push([Math.ceil(v / EVERYW), v]);
+  const moved = all.filter(([w, v]) => plan(true, w, v) !== plan(false, w, v)).map(([, v]) => v);
+  check('nothing but the later worlds\' swarms is drawn differently', moved.length > 0 && moved.every((v) => later.some(([, x]) => x === v)), moved.join(','));
+  { const wave = swarms.find(([w]) => w === 3)[1]; let n = 0, sl = 0; for (let k = 1; k <= 60; k++) for (const e of schedule(wave, makeRng(k * 31 + wave), k, 3, 3).list) { n += e.count || 1; if (e.kind === 'sludge') sl += e.count || 1; }
+    check('the sewer\'s swarm is mostly SLUDGE, its favoured kind, as v163 made it', sl / n > 0.5, (sl / n).toFixed(2)); }
+  SG.on = false; const off = later.map(([w, v]) => mix(w, v).share); SG.on = saved;
+  check('switched off, a swarm holds none of it, as before v188', off.every((x) => x === 0), off.join(', '));
 }
 
 console.log(failed ? `\n✗ worlds: ${failed} failed, ${passed} passed` : `✔ worlds: ${passed} checks`);
