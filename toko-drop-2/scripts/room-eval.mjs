@@ -15,9 +15,9 @@
 //
 //   node scripts/room-eval.mjs <room-id | path/to/level.json> [--seeds 16] [--json out.json] [--why] [--hard]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { createWorld, step } from '../js/sim/world.js?v=187';
-import { TUNING as T } from '../js/tuning.js?v=187';
-import { roomBodies } from '../js/sim/director/campaign.js?v=187';
+import { createWorld, step } from '../js/sim/world.js?v=188';
+import { TUNING as T } from '../js/tuning.js?v=188';
+import { roomBodies } from '../js/sim/director/campaign.js?v=188';
 import { SKILLS, LINE_SKILLS, prng, think } from './bot.mjs';
 import { scoreLines, gradeOf as lineGrade, BANDS } from './lines.mjs';
 

@@ -8,13 +8,13 @@
 // also checked against an ORACLE: 1.x's own code for them, transcribed with
 // 1.x's literals and fed the same random stream.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=187';
-import { TUNING as T } from '../../js/tuning.js?v=187';
-import { waveScale } from '../../js/sim/director/arcade.js?v=187';
-import { makeRng } from '../../js/sim/rng.js?v=187';
-import behaviour, { broodSize, orbitHeading } from '../../js/sim/species/purp.js?v=187';
-import look from '../../js/render/looks/purp.js?v=187';
-import reddLook from '../../js/render/looks/redd.js?v=187';
+import { createWorld, step, api } from '../../js/sim/world.js?v=188';
+import { TUNING as T } from '../../js/tuning.js?v=188';
+import { waveScale } from '../../js/sim/director/arcade.js?v=188';
+import { makeRng } from '../../js/sim/rng.js?v=188';
+import behaviour, { broodSize, orbitHeading } from '../../js/sim/species/purp.js?v=188';
+import look from '../../js/render/looks/purp.js?v=188';
+import reddLook from '../../js/render/looks/redd.js?v=188';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
 
 let failed = 0, passed = 0;

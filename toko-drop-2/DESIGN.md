@@ -298,6 +298,11 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 - **Decision:** the hero has no dark outline, on the ice or in any world. Taken out in v187.
 - **What stays open:** the hero is hard to pick out on the ice, and dull against the cistern's and the boiler room's floors (measured in VERSIONS v187). Any answer has to be something other than a rim, and is shown to the owner first.
 
+### Decision 22 Dec 2026 — each world's own species in its swarms (Mikael)
+- **Mikael:** "yes continue to 187", to "do v187 with the two small items, then start on each world's own enemies behind a switch?". It carries out the 18 Nov answer on swarms (above) and goes on from v163.
+- **Locks:** a world's swarm waves hold its own species, the rest of the roster stays in them, and the worlds stay as hard as they were. Worlds 7-9 change shape, not pressure (22 Nov).
+- **Calls the agent made in v188 (not locks):** about a quarter of the bodies; the wave opens on a pack of them; fewer bodies to pay for it; the sewer left as it is (two thirds SLUDGE already, and WORMA in a crowd is a wall); a ceiling of eight. All in `TUNING.waves.signature`. For a person to judge: whether a thinner swarm still feels like a swarm.
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).
@@ -412,6 +417,7 @@ No questions from 18 Nov are open.
   - *Measured 1 Dec (v164, for the owner to tick or not):* an ARCADE world walked into as a run walks in (the 1.5 s breather after the droplet lands, then its first wave at `entry` [2, 1] waves' less pressure), the average bot, 24 seeds a world. The median first hit is 17–55 s in every world (world 8: 21 s); the earliest are 3.5–6.5 s in, in 0–6 runs of 24 a world (world 3 the most, 6 of 24: WORMA reaching you). The v155 "about 1 s" was a world started straight on its first wave, with no breather and before fair spawns (v158). Tried and not taken: the first wave landing at least 10 m off (no change: the bodies land on the ring far off already), and `entry` [4, 2] or [6, 3] (early hits 19 → 15 or 10 of 216 runs, within noise of each other; a weak knob, as v59 found). A body is dangerous from its first step by the owner's rule (2026-10-22), so a settling-in pause is not offered.
 - [ ] Worlds 7–9 keep rising instead of pressing like world 6 (§6 row 4).
 - [ ] World-specific enemies looked into: a world's own species take a bigger share of its swarm waves, with the rest of the roster still in them (owner, 18 Nov).
+  - *Built 22 Dec (v188, for the owner to tick or not after playing it):* 0% of a swarm was the world's own in all eight worlds; now about a quarter, except in the sewer, whose swarm is mostly SLUDGE. Difficulty measured level (VERSIONS v188).
 - [ ] Survive-for-score rooms say one goal, not a clock and a points line (§6 rows 1 and 6). **PROPOSAL**
 
 ### D. Playtests (people, not bots)
