@@ -32,4 +32,6 @@ The format copied from GL and the reference channels is enough to **start the ch
 | [`episodes/00-trailer/`](episodes/00-trailer/README.md) | Episode 00, the channel trailer: silent review cut, script, and the code to copy for the next episode |
 | [`pitches/2026-12-22/`](pitches/2026-12-22/PITCHES.md) | Six story pitches, frames for the top three, a motion test, and the coverage rules |
 | [`episodes/01-so-they-dug/`](episodes/01-so-they-dug/script.md) | Episode 01, Yacht Club Games: script, sources and code. The first in the printed look, with real game footage |
-| `lib/` | `print.js` (the look), `render.mjs` (the renderer), `footage.mjs` (fetches official Steam trailers) and `gl-logo.svg`, shared by new episodes. Copy episode 01's folder to start the next one |
+| [`episodes/02-the-queue/`](episodes/02-the-queue/script.md) | Episode 02, *Food Devils*: no host. Script, sources and code |
+| [`episodes/03-four-numbers/`](episodes/03-four-numbers/script.md) | Episode 03, a four-story bulletin **with the host**. Script, sources and code |
+| `lib/` | `print.js` (the look), `host.js` (the anchor), `render.mjs` (the renderer), `footage.mjs` (fetches official Steam trailers and Bluesky videos) and `gl-logo.svg`, shared by new episodes. **Copy episode 02 for one story, 03 for a bulletin** |

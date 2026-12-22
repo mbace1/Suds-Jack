@@ -37,8 +37,15 @@ Box path: `/workspace/gamelabnews/ue_roadmap_tests/`
 - `sculpt_tests/`: comparison sheets, QA contact sheet, Three.js scene sources (sculpt v2 + anchor C), audit notes
 - `CREDITS.md`: asset and tool credits (commercial/CC0 only)
 
-## Episode 01, "So they dug" (Claude's side, 22 Dec 2026)
-- Yacht Club Games and *Mina the Hollower*. 50 s, 9:16, silent, no caster yet. Not approved.
-- Script, sources and code: `episodes/01-so-they-dug/`. The review cut has game footage in it, so it was sent straight to the owner and is not in git.
-- Look: one flat colour per video, drawn pictures with a print filter, official trailer footage, and clean words and logo. This differs from the anchor episodes above. **Whether the two are combined is the owner's decision.**
-- **Needed from the bot:** the original GL logo file. `lib/gl-logo.svg` is a trace of the end card, and the original is not in `toko/master/` or `branding/`.
+## Episodes in review (Claude's side, 22 Dec 2026)
+| # | Format | Length | Where |
+|---|---|---|---|
+| 01 So they dug | No host. Yacht Club Games | 50 s | `episodes/01-so-they-dug/` |
+| 02 The queue | No host. *Food Devils* and Steam's review queue | 53 s | `episodes/02-the-queue/` |
+| 03 Four numbers | **With the host.** Four stories in one bulletin | 91 s | `episodes/03-four-numbers/` |
+
+- **Owner, 22 Dec:** the voice will be the owner's own, recorded later. Test more of the no-host format, and some with the host that are longer and cover several stories.
+- All three are silent and none is approved. The recording scripts are in each `script.md`.
+- The review cuts have game footage in them, so they go straight to the owner and never into git.
+- **The bot's Faceted Anchor now has a printed version** (`lib/host.js`): same model, flat colour, ink outline. Used in 03.
+- **Needed from the bot:** the original GL logo file (`gl_logo_dark_transparent.png` in its `CREDITS.md`). `lib/gl-logo.svg` is a trace.

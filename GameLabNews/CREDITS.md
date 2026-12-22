@@ -60,3 +60,11 @@ All footage segments are credited on-screen as `SOURCE: EPIC GAMES / UNREAL ENGI
 - **Voiceover (NON-COMMERCIAL / TEMPORARY INTERNAL REVIEW ONLY — DO NOT PUBLISH):**
   - Generated via `edge-tts` (`en-US-BrianNeural`) strictly for internal creative review and lip-sync timing verification.
   - **DO NOT PUBLISH** with `edge-tts` audio — replace with Toko Midori's final recorded narration using `ue_roadmap_9x16_anchor_c_script.md` before publishing.
+
+---
+
+## 6. Episodes 01 to 03 (Claude's side, 22 Dec 2026)
+- **Drawing, host and rendering:** original code. Three.js r167 (MIT), vendored in `lib/vendor/`. Headless Chromium through Playwright (Apache-2.0). FFmpeg.
+- **Typography:** Inter, IBM Plex Mono (SIL OFL 1.1).
+- **Footage:** listed per episode in `footage.json` and `sources.md`, and credited on screen.
+- **Sound:** none yet. The voice will be the owner's.
