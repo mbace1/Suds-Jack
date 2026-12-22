@@ -18,11 +18,23 @@
 | 0:42.0 | His own goal? / **One million.** | His own goal? A million. Keep digging. |
 | 0:46.6 | End card | |
 
-"A mouse with a whip" describes the game's hero, Mina: check it against the store page with the rest.
+"A mouse with a whip" is the game's hero, Mina. The store page confirms the whip and the burrowing.
+
+## Pictures (v2, 22 Dec)
+The digging is drawn; the game is real footage from the studio's official Steam trailers. It fills the picture at 0:00, 0:03.6, 0:07.4, 0:25.0 and 0:36.4, and shows inside the hole from 0:27.5 and again from 0:43.9. "FOOTAGE: YACHT CLUB GAMES" is on screen whenever it is.
+
+The footage is not in this folder, because the repo is public. Fetch it, then render:
+
+```
+node lib/footage.mjs episodes/01-so-they-dug
+NODE_PATH=$(npm root -g) node lib/render.mjs episodes/01-so-they-dug <out folder>
+```
+
+**The review cut is not here either.** It has the footage in it, so it goes straight to the owner.
 
 ## Post copy (draft)
 - **Title:** `The Shovel Knight studio had one shot left`
 - **Text:** Six years, $5 million, one paused game. Sean Velasco said 500,000 sales of Mina the Hollower would be "golden". It took eleven days, and this month it won Best Independent Game. Sources in the description.
 
 ## To change the timing for a voice
-Move the times in `SAY` (words) and `DIG` (strikes) in `film.js` together. The camera's look ahead (21.5), step back (36.4) and jump (42) are in `camera`.
+Move the times in `SAY` (words), `REEL` (footage) and `DIG` (strikes) in `film.js` together. The camera's look ahead (21.5), step back (36.4) and jump (42) are in `camera`.

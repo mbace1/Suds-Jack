@@ -35,6 +35,8 @@ is for later. Owner's direction, Dec 18, 2026: know the host work, but know the 
 - **No Sony coverage:** no PlayStation, no Sony-owned studio.
 - All other games news and related tech. **Lead with indies and people.**
 - **The kind of story to look for (owner, 22 Dec):** a small studio or a person with something at stake, told through real numbers, like Yacht Club Games. Any news peg will do.
+- **Look rules (owner, 22 Dec):** the print filter goes on the drawings only. The logo and the words stay clean. Use main GL's real logo with a NEWS tag under it.
+- **Footage:** use real pictures or video of the game whenever they exist, from the studio's official trailers, credited on screen. `lib/footage.mjs` fetches them. Never commit footage, or a video that contains it: this repo is public.
 - Current pitches, and the look proposed for real episodes: `pitches/2026-12-22/PITCHES.md`. It moves from the dark slate of the trailer to one flat colour per video; not approved yet.
 
 ## 3. The plan, in phases

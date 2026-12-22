@@ -1,6 +1,6 @@
 # Sources: 01, So they dug
 
-**Read this first: every fact below comes from search summaries. No page was opened by the studio.** Several outlets agree on each one. Open and read the marked links before the video is published, above all for the words in quotation marks.
+**Read this first: every fact below comes from search summaries. None of the pages was opened by the studio.** (The one exception is the Steam store page, which confirms Mina's whip and the burrowing and gives 28 May 2026 as the release date in US time; the articles say 29 May.) Several outlets agree on each one. Open and read the marked links before the video is published, above all for the words in quotation marks.
 
 | On screen | The record | Where | Read? |
 |---|---|---|---|
@@ -21,5 +21,13 @@
 - The studio's two founders ended their Game Awards speech with the words "free Palestine" (thenationalnews.com, 11 Dec 2026). The video is about the money and the game and does not cover the speech. If asked, say so plainly.
 - The game also ships on Sony's console. The channel does not cover Sony, and the video names no platform.
 
-## Pictures
-All drawn in code. The shovel is a plain shovel: no character, logo, art or music from *Shovel Knight* or *Mina the Hollower* is used. Depth below the launch is to scale: the same distance for every 100,000 copies. The twelve coins are $100,000 each.
+## Pictures and footage
+- **Footage:** the studio's own trailers on Steam, for *Mina the Hollower* (app 1875580) and *Shovel Knight: Treasure Trove* (app 250760). `footage.json` lists every shot. Picture only: no trailer sound or music is used.
+- **Rights:** the footage belongs to Yacht Club Games. It is used in short pieces, credited on screen, to report on the studio. **The studio has not been asked.** Main GL works the same way. Put the credit in the description too.
+- **Never commit it.** `episodes/*/footage/` is ignored by git, and the repo is public.
+- **Drawn in code:** the ground, the tunnel, the shovel and the coins. The shovel is a plain shovel, not the knight's.
+- **To scale:** below the launch, every 100,000 copies is the same distance. The twelve coins are $100,000 each.
+- **Logo:** `lib/gl-logo.svg` is traced from main GL's end card. Replace it with the original file when the owner sends it.
+
+## Description credit (draft)
+`Footage: Mina the Hollower and Shovel Knight: Treasure Trove, official trailers, © Yacht Club Games.`
