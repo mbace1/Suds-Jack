@@ -4,14 +4,13 @@ Point any bot or person at the folder for the channel, and tell it to read `STAR
 Each folder is an **index**: it says what the channel is, its rules, where the real files live and what state it is in.
 It does not copy those files.
 
-| Channel | Folder | Branch that holds it | State (18 Dec 2026) |
+| Channel | Folder | Branch that holds it | State (22 Dec 2026) |
 |---|---|---|---|
 | Radio Free Helsinki | [`RadioFreeHelsinki/`](RadioFreeHelsinki/START_HERE.md) | `claude/radio-free-helsinki-pvtsw5` | Live. Films posted since October; four waiting for approval |
 | Toko Midori Games | [`TokoMidoriGames/`](TokoMidoriGames/START_HERE.md) | `claude/radio-free-helsinki-pvtsw5` (films) · `main` (`toko/` brand) | Live, quiet. Six films made, last post 8 Nov |
 | Gameplay Laboratory | [`GameplayLaboratory/`](GameplayLaboratory/START_HERE.md) | `claude/radio-free-helsinki-pvtsw5` (this index only) | Live, run by Grok Bot. This folder is thin: Grok to fill it |
-| GameLabNews | `GameLabNews/` | `gamelabnews/launch-plan` (PR #699, not merged) | Planned. No accounts, no episodes |
-
-**Not here, because nothing is known in this repo:** Time Machine Club / Aikakoneklubi (named once in the GameLabNews plan).
+| GameLabNews | `GameLabNews/` (ideas go in `GameLabNews/ideas/`) | `gamelabnews/launch-plan` (PR #699, not merged) | Accounts live on YouTube and Bluesky. Episode 01 in review, nothing posted |
+| Time Machine Club / Aikakoneklubi | `TimeMachineClub/` (ideas go in `TimeMachineClub/ideas/`) | `gamelabnews/launch-plan` (PR #699, not merged) | New folder, 22 Dec. Its own bot fills it in |
 
 ## Rules every channel shares
 - The owner approves every post, merge and spend. An approval covers one thing, once.
