@@ -7,10 +7,10 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=186';
-import WAVES from './tuning/waves.js?v=186';
-import PICKUPS from './tuning/pickups.js?v=186';
-import MUSIC from './tuning/music.js?v=186';
+import { SPECIES } from './tuning/species/index.js?v=187';
+import WAVES from './tuning/waves.js?v=187';
+import PICKUPS from './tuning/pickups.js?v=187';
+import MUSIC from './tuning/music.js?v=187';
 
 export const TUNING = {
   render: {
@@ -231,9 +231,7 @@ export const TUNING = {
       cistern:  { sun: 0xffc98e, sunI: 1.0, at: [-6, 10, -14],  ambient: 0x7fa2aa, ambientI: 0.40, env: 0.9 },
       boiler:   { sun: 0xffbd7a, sunI: 1.3, at: [4, 9, -16],    ambient: 0xb49070, ambientI: 0.38, env: 0.8 },
       river:    { sun: 0xfff4e2, sunI: 1.5, at: [8, 24, 10],     ambient: 0xd8ecff, ambientI: 0.62, env: 1.08, hero: 0.6 },
-      // v184: `heroRim` — a thin dark line round the white hero on the pale ice (`grow` × its radius wide, `k` solid)
-      ice:      { sun: 0xfff8ee, sunI: 1.5, at: [-10, 22, 10],   ambient: 0xdceeff, ambientI: 0.66, env: 1.12, hero: 0.3,
-                  heroRim: { color: 0x16324e, grow: 0.1, k: 0.85 } },
+      ice:      { sun: 0xfff8ee, sunI: 1.5, at: [-10, 22, 10],   ambient: 0xdceeff, ambientI: 0.66, env: 1.12, hero: 0.3 },
       deep:     { sun: 0x6a8cff, sunI: 1.0, at: [0, 20, 2],     ambient: 0x4a5c8c, ambientI: 0.50, env: 0.7 },
       core:     { sun: 0xff6ae0, sunI: 1.0, at: [-10, 18, -10], ambient: 0x6c48a8, ambientI: 0.42, env: 1.1 },
     },
@@ -1049,7 +1047,6 @@ export const TUNING = {
     eye: { r: 0.13, scale: [0.55, 1.15, 0.4], forward: 0.44, side: 0.14, up: 0.18, glint: 0.042,
            hi: { size: [0.03, 0.046], at: [-0.008, 0.062] }, dot: { r: 0.012, at: [0.02, -0.042] } },
     opacity: 0.98,          // the body at rest (player.js:63)
-    rim: { on: true },      // v184: the dark rim on worlds that ask for one (worlds.light[…].heroRim); off: no world has it
     flashColor: 0xff1100,   // red emissive from the hit to the END of mercy (player.js:266-273, 329-331)
     mercyBlink: { base: 0.3, amp: 0.7, rate: 12 },    // opacity through mercy (player.js:328)
     dashBlink: { base: 0.35, amp: 0.65, rate: 55 },   // opacity through a dash (player.js:280-282)
