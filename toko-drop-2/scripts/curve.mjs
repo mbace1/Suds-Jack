@@ -25,11 +25,12 @@
 //   node scripts/curve.mjs --part 1/4 --json out.json        a quarter of the runs (run four at once), as JSON
 //   node scripts/curve.mjs --seeds 24 --from 24 …            the next 24 seeds, to add to a first 24
 //   node scripts/curve.mjs --offsets 0,0,-2,-1,… --entry 2,1  a trial of the curve's numbers, the tuning untouched
+//   node scripts/curve.mjs --signature off            the swarms as they were before v188, or a trial: share[,cost]
 //   node scripts/curve.mjs --kit none …                      every world started with the bare gun (v59's first instrument)
 //   node scripts/curve.mjs --merge a.json,b.json,…           the parts, as one table
 import { writeFileSync, readFileSync } from 'node:fs';
-import { createWorld, step } from '../js/sim/world.js?v=187';
-import { TUNING as T } from '../js/tuning.js?v=187';
+import { createWorld, step } from '../js/sim/world.js?v=188';
+import { TUNING as T } from '../js/tuning.js?v=188';
 import { SKILLS, prng, think } from './bot.mjs';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
@@ -42,6 +43,9 @@ if (opt('--offsets', null)) T.waves.gentle.world = opt('--offsets').split(',').m
 if (opt('--entry', null)) T.waves.gentle.entry = opt('--entry').split(',').map(Number);
 // --rooms 1,1,…,0.75 each world's share of the bodies (TUNING.worlds.list `room`)
 if (opt('--rooms', null)) opt('--rooms').split(',').map(Number).forEach((r, i) => { if (T.worlds.list[i]) T.worlds.list[i].room = r; });
+
+// --signature off|share[,cost]: the swarms without the world's own species (v188), or with a trial share and price
+if (opt('--signature', null)) { const v = opt('--signature'), S = T.waves.signature; if (v === 'off') S.on = false; else { const [a, b] = v.split(',').map(Number); S.share = a; if (b) S.cost = b; } }
 
 // what a run carries from world to world (sim/hero.js): the weapon pod, the DASH level, and in
 // HARDCADE, which gives no lives back, the lives

@@ -95,6 +95,15 @@ export default {
     twinOffset: 3,                                    // the twin lands (rng − 0.5) × 3 off, per axis
   },
 
+  // v188 (owner, 18 Nov: "a world's own species take a bigger share of its swarm waves, with the rest of the roster
+  // still in them"; 22 Dec: go): past world 1 the world's own kind has `share` of a swarm's mob spend, in packs of
+  // base..base+rand-1, each body priced at `cost`. on: false is 1.x's swarm, cost 2 and under only. `worlds`: a
+  // world's own numbers. The driveway's HOPPA cost a little more; the sewer keeps its swarm as it was, which is two
+  // thirds SLUDGE, its favoured kind (v163), already: one or two WORMA in it cost the average bot half a life a wave
+  // where the swarm cost 0.08 (scripts/swarms.mjs)
+  signature: { on: true, share: 0.5, cost: 3, most: 8, takes: 3, pack: { base: 2, rand: 2 },
+               worlds: { 2: { cost: 4, pack: { base: 2, rand: 1 } }, 3: { on: false }, 9: { takes: 4 } } },
+
   // a classic round is a clock, by kind (1.x tuning.js:460; the breather and
   // prize rows are never read, main.js:7248 — a breather runs 14 s)
   round: { normal: 14, swarm: 12, spike: 15, boss: 16, curtain: 15 },
