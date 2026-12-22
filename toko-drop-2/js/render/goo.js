@@ -50,10 +50,10 @@ import {
   Fn, uniform, attribute, texture, uv, vec2, vec3, vec4, float, normalize, dot, length, max, min, clamp, pow, sqrt,
   mix, cameraViewMatrix, varying, select, positionGeometry, step, smoothstep, mrt, fwidth, dFdx, dFdy, exp, abs, normalLocal, cameraPosition, positionWorld,
 } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=188';
-import { GooSim, BODY, STAMP, wallLen, WALL_N, WALL_T } from './goo-sim.js?v=188';
-import { GEL_SUN, GEL_GLINT } from './gel.js?v=188';
-import { pickStyle, grainAt } from './style.js?v=188';
+import { TUNING } from '../tuning.js?v=189';
+import { GooSim, BODY, STAMP, wallLen, WALL_N, WALL_T, clearAt } from './goo-sim.js?v=189';
+import { GEL_SUN, GEL_GLINT } from './gel.js?v=189';
+import { pickStyle, grainAt } from './style.js?v=189';
 
 const T = TUNING, G = T.goo;
 const MAX_BODIES = 256;
@@ -312,10 +312,12 @@ export class Goo {
   }
 
   // the drops, as the GPU reads them: one contiguous run, uploaded as far as it goes
-  sync() {
-    const s = this.sim, n = s.n, P = this.iPos.array, V = this.iVel.array, C = this.iCol.array;
+  // `keep` (v189): the hero and the camera, where the bits that would hide him are drawn small (goo-sim.js clearAt)
+  sync(keep = null) {
+    const s = this.sim, n = s.n, P = this.iPos.array, V = this.iVel.array, C = this.iCol.array, K = keep && G.clear.on ? keep : null;
     for (let i = 0; i < n; i++) {
-      P[i * 4] = s.x[i]; P[i * 4 + 1] = s.y[i]; P[i * 4 + 2] = s.z[i]; P[i * 4 + 3] = s.r[i];
+      P[i * 4] = s.x[i]; P[i * 4 + 1] = s.y[i]; P[i * 4 + 2] = s.z[i];
+      P[i * 4 + 3] = K ? s.r[i] * clearAt(G.clear, K.x, K.y, K.z, K.cam, s.x[i], s.y[i], s.z[i]) : s.r[i];
       V[i * 3] = s.vx[i]; V[i * 3 + 1] = s.vy[i]; V[i * 3 + 2] = s.vz[i];
       C[i * 3] = s.cr[i]; C[i * 3 + 1] = s.cg[i]; C[i * 3 + 2] = s.cb[i];
     }

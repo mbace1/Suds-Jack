@@ -8,11 +8,11 @@
 //
 // Usage: node test/pickups.mjs           (exit 1 on any failure)
 import { existsSync, readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../js/sim/world.js?v=188';
-import { TUNING as T } from '../js/tuning.js?v=188';
-import * as PK from '../js/sim/pickups.js?v=188';
-import { invincible } from '../js/sim/hero.js?v=188';
-import { waveKind } from '../js/sim/director/arcade.js?v=188';
+import { createWorld, step, api } from '../js/sim/world.js?v=189';
+import { TUNING as T } from '../js/tuning.js?v=189';
+import * as PK from '../js/sim/pickups.js?v=189';
+import { invincible } from '../js/sim/hero.js?v=189';
+import { waveKind } from '../js/sim/director/arcade.js?v=189';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -351,6 +351,9 @@ const mothBullet = (w, m) => w.bullets.push({ hero: true, x: m.x, z: m.z, px: m.
   hint.hero.x = 4.5; hint.hero.px = 4.5; hint.hero.dashCd = 0;
   step(hint, { ...IDLE, mx: 1, dash: true }); for (let i = 0; i < 10; i++) { step(hint, { ...IDLE, mx: 1 }); firstUse.push(...evs(hint, 'gateUsed')); }
   check('…until the first dash through, said once (main.js keeps it under toko2.gateUsed)', hint.pk.gateUsed === true && firstUse.length === 1 && !hint.pk.gates[1].alive);
+  // v189: a red gate that has not turned green pays nothing, so it teaches nothing: the tag stays for the next gate
+  const redG = W(); gateAt(redG, 0, 0, 0, { risk: true }); redG.time = 1.8; redG.pk.gateUsed = false; const seen = dashAcross(redG);
+  check('…and a dud does not count as one dashed through', redG.pk.gateUsed === false && seen.some((e) => e.type === 'gateDash' && e.dud) && !seen.some((e) => e.type === 'gateUsed'));
   check('…and a player who has dashed one starts without it', createWorld({ seed: 1, gateUsed: true }).pk.gateUsed === true);
 }
 

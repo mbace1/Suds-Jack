@@ -2,14 +2,14 @@
 // crisp vector type on near-black (DIRECTION). Menus are pad-first — a d-pad
 // or arrow keys move a gold focus ring (1.x v134), A / Enter picks, B / Esc
 // backs out — and a tap or click works on every button just the same.
-import { TUNING } from './tuning.js?v=188';
-import { GEL_LINES, RUN_LINES, ROOM_LINES } from './gels-said.js?v=188';
-import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=188';
-import { TWISTS } from './sim/daily.js?v=188';
-import { mult as heatMult } from './sim/heat.js?v=188';
-import { tiersFor, onCourse } from './sim/director/campaign.js?v=188';
-import { onCourse as fightCourse } from './sim/bossfight.js?v=188';
-import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=188';
+import { TUNING } from './tuning.js?v=189';
+import { GEL_LINES, RUN_LINES, ROOM_LINES } from './gels-said.js?v=189';
+import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=189';
+import { TWISTS } from './sim/daily.js?v=189';
+import { mult as heatMult } from './sim/heat.js?v=189';
+import { tiersFor, onCourse } from './sim/director/campaign.js?v=189';
+import { onCourse as fightCourse } from './sim/bossfight.js?v=189';
+import { roomChart, routeChart, goalGlyph, GRADE_COLORS } from './chart.js?v=189';
 
 const STR = {
   en: {
@@ -24,6 +24,7 @@ const STR = {
     world1: 'WORLD 1 · THE GRID', worldClear: 'WORLD CLEAR', nextWorld: 'NEXT', bossOf: 'BOSS', world2: 'WORLD 2 · THE DRIVEWAY', world3: 'WORLD 3 · THE SEWER', world4: 'WORLD 4 · THE CISTERN', world5: 'WORLD 5 · THE BOILER ROOM', world6: 'WORLD 6 · THE RIVER', world7: 'WORLD 7 · THE ICE SHEET', world8: 'WORLD 8 · THE DEEP', world9: 'WORLD 9 · THE CORE', won: 'RUN COMPLETE', wonSub: 'all nine worlds',
     dashUp: 'DASH UP', dashDown: 'DASH KNOCKED DOWN TO LV1', fxInv: 'INVINCIBLE', fxRapid: 'RAPID FIRE', fxMult: 'SCORE', fxDash: 'DASH',
     hintTouch: 'LEFT THUMB MOVES · RIGHT THUMB AIMS AND FIRES · LIFT IT TO DASH', hintTouchFlick: 'LEFT THUMB MOVES · RIGHT THUMB AIMS AND FIRES · FLICK TO DASH',
+    savesOff: 'THIS BROWSER KEEPS NO SAVES: RECORDS LAST UNTIL YOU CLOSE THE GAME',   // v189
     hintKeys: 'WASD OR ARROWS MOVE · MOUSE AIMS · HOLD CLICK TO FIRE · SPACE DASHES · ESC PAUSES',
     hintPad: 'LEFT STICK MOVES · RIGHT STICK AIMS AND FIRES · A DASHES · START PAUSES',
     gels: 'GELS', worlds: 'WORLDS', street: 'STREET', neon: 'NEON', streetSub: 'driveway, then sewer', neonSub: 'abstract hex, then tide', classic: 'CLASSIC', sdf: 'SDF', classicSub: 'mesh gels, as they are', sdfSub: 'ray-marched fields',
@@ -42,6 +43,7 @@ const STR = {
     world1: 'ワールド1 · グリッド', worldClear: 'ワールドクリア', nextWorld: '次', bossOf: 'ボス', world2: 'ワールド2 · ドライブウェイ', world3: 'ワールド3 · 下水道', world4: 'ワールド4 · 貯水槽', world5: 'ワールド5 · ボイラー室', world6: 'ワールド6 · 川', world7: 'ワールド7 · 氷原', world8: 'ワールド8 · 深淵', world9: 'ワールド9 · コア', won: 'ラン完走', wonSub: '9ワールドすべて',
     dashUp: 'ダッシュ強化', dashDown: 'ダッシュが LV1 に', fxInv: '無敵', fxRapid: '連射', fxMult: 'スコア', fxDash: 'ダッシュ',
     hintTouch: '左手で移動 · 右手でエイムと射撃 · 離してダッシュ', hintTouchFlick: '左手で移動 · 右手でエイムと射撃 · はじいてダッシュ',
+    savesOff: 'このブラウザでは保存できません：記録はゲームを閉じるまで',   // v189
     hintKeys: 'WASDか矢印キーで移動 · マウスでエイム · クリック長押しで射撃 · スペースでダッシュ · ESCで一時停止',
     hintPad: '左スティックで移動 · 右スティックでエイムと射撃 · Aでダッシュ · STARTで一時停止',
     gels: 'ゼリー', worlds: 'ワールド', street: 'ストリート', neon: 'ネオン', streetSub: 'ドライブウェイ、そして下水道', neonSub: '抽象の六角、そして潮流', classic: 'クラシック', sdf: 'SDF', classicSub: 'いつものメッシュ', sdfSub: 'レイマーチの距離場',
@@ -60,6 +62,7 @@ const STR = {
     world1: 'MAAILMA 1 · RUUDUKKO', worldClear: 'MAAILMA LÄPI', nextWorld: 'SEURAAVA', bossOf: 'POMO', world2: 'MAAILMA 2 · PIHATIE', world3: 'MAAILMA 3 · VIEMÄRI', world4: 'MAAILMA 4 · VESISÄILIÖ', world5: 'MAAILMA 5 · KATTILAHUONE', world6: 'MAAILMA 6 · JOKI', world7: 'MAAILMA 7 · JÄÄKENTTÄ', world8: 'MAAILMA 8 · SYVYYS', world9: 'MAAILMA 9 · YDIN', won: 'LÄPI PELATTU', wonSub: 'kaikki yhdeksän maailmaa',
     dashUp: 'SYÖKSY PARANI', dashDown: 'SYÖKSY PUTOSI LV1:EEN', fxInv: 'KUOLEMATON', fxRapid: 'PIKATULI', fxMult: 'PISTEET', fxDash: 'SYÖKSY',
     hintTouch: 'VASEN PEUKALO LIIKKUU · OIKEA TÄHTÄÄ JA AMPUU · NOSTA SE SYÖKSYÄKSESI', hintTouchFlick: 'VASEN PEUKALO LIIKKUU · OIKEA TÄHTÄÄ JA AMPUU · SIPAISE SYÖKSYÄKSESI',
+    savesOff: 'TÄMÄ SELAIN EI TALLENNA: ENNÄTYKSET SÄILYVÄT PELIN SULKEMISEEN ASTI',   // v189
     hintKeys: 'WASD TAI NUOLET LIIKUTTAVAT · HIIRI TÄHTÄÄ · PIDÄ PAINIKE POHJASSA AMPUAKSESI · VÄLILYÖNTI SYÖKSYY · ESC TAUKO',
     hintPad: 'VASEN TATTI LIIKKUU · OIKEA TÄHTÄÄ JA AMPUU · A SYÖKSYY · START TAUKO',
     gels: 'GEELIT', worlds: 'MAAILMAT', street: 'KATU', neon: 'NEON', streetSub: 'pihatie, sitten viemäri', neonSub: 'abstrakti kenno, sitten virta', classic: 'KLASSINEN', sdf: 'SDF', classicSub: 'tavalliset verkkogeelit', sdfSub: 'säteenmarssatut kentät',
@@ -403,7 +406,7 @@ export class UI {
     startRow.append(arcadeBtn, rows);   // CAMPAIGN heads the side column: under these in portrait, at the top right sideways
     // v80: a run kept at a world's door (main.js saveContinue) can be taken up again
     const c = this.h.continueInfo?.();
-    const contBtn = c ? this._button(t('cont'), line(worldName(c.world), c.score.toLocaleString('en-US')), () => this.h.onContinue?.()) : null;
+    const contBtn = c ? this._button(t('cont'), line(worldName(c.world), c.score.toLocaleString('en-US'), c.from ? `${t('fromWorld')} ${c.from}` : ''), () => this.h.onContinue?.()) : null;
     // v118: DAILY — the day's waves, the same for everyone (the HARD switch makes it HARDCADE's); its best today
     const dy = this.h.dailyInfo?.();
     // v166: DAILY became TODAY (owner, 2 Dec 2026): a card with the day's RUN and the day's ROOM; its line names the room
@@ -415,7 +418,7 @@ export class UI {
     const side = el('div', 'side'), last = el('div', 'list'); last.append(menuBtn);
     side.append(campBtn, ...(contBtn ? [contBtn] : []), ...(dailyBtn ? [dailyBtn] : []), last);
     this.optBack = null;
-    this._panel([logo, startRow, side, hint]);
+    this._panel([logo, startRow, side, hint, ...(this.savesOff ? [el('p', 'hint', t('savesOff'))] : [])]);
     this.screen = 'title';
     this.menuEl.classList.toggle('hardmode', hard);
     if (keep && prev > 0 && prev < this.buttons.length) { this.focusIndex = prev; this._focus(); }
