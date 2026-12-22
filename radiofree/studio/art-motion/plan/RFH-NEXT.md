@@ -1939,3 +1939,8 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **All You Can Hear:** no Clean Air Act complaint found filed; only the 21 Oct notice of intent. The 2 Dec federal class action (D.N.J. 1:26-cv-15404) is pending; no ruling found. UNVERIFIED conflict about the EARLIER suit: one summary says a judge denied dismissal on 17 Nov, yesterday's said it was voluntarily dismissed on 19 June. Neither touches the film's captions; the docket is still unread.
 - **Who Has the Key?:** nothing new on the VSR survey. Summaries repeat that naming a responsible person is recommended, not required. Background, unread: the second phase of the Rescue Act reform (HE 278/2026 vp) is meant to take effect 1 Apr 2027; whether it touches shelter responsibility is not known.
 - **Be Prepared:** still marked NOW in POSTED.md, no posted link (20 days). All other waiting films remain ON HOLD by the owner (18 Dec). Freesound access for the Who Has the Key? sound is still not set up.
+
+## 22 Dec 2026, 17:16 check (light run; search summaries only)
+- **RFH is paused until Saturday evening, 26 Dec** (owner, 22 Dec: the posting bot is out of usage). Checks are light until then.
+- **BIG candidate, missed by the 16–22 Dec checks:** four US states sued nine AI developers on 16 Dec. See GLOBAL-SCOUT.md, same date.
+- **Waiting films:** nothing found that contradicts Field Trip, All You Can Hear or Not Yet Listed. All remain on hold. The Finnish sweep and the reactions were NOT run beyond these stories.
