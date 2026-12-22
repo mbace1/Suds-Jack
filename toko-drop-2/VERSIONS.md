@@ -19,6 +19,20 @@
     Never `--no-verify`.
 -->
 
+## v189 — 2026-12-22
+**Kills that tear**
+- Asked for (owner, 22 Dec: "it should feel really gelatin physics and ripping into these shapes and real breaks rather than random confetti"; kills first; "bold" light on the hero; splatter kept clear of him). A look, and four faults put right. No score, damage, wave, mode or unlock changes.
+- **A killed gel is torn into its own pieces**: it rips along the shot that killed it into two to five big pieces of its own body with torn faces, held by threads of goo that let go from the shot's side first. Each piece is soft: it comes off stretched, wobbles, tumbles, lands and sinks into a puddle. New: `render/fracture.js` (how a body breaks), `render/tear-sim.js` (how the pieces move), `render/tear.js` (how they are drawn). `TUNING.death.tear`; `on: false` is v188's burst.
+- **The confetti is gone**: no cubes, no crown of beads, a few fine drops. This takes back v102's "more goo to see". A dash through a big body still cuts it clean in two.
+- **A dying boss is watched to the end**: it breaks into five slabs, the view leans up to 6 m toward it, and WORLD CLEAR waits until it is over. The run's own clock is as it was.
+- **The hero comes apart too**: on the last hit he tears and his two eyes hop out, inside the same 1.4 s before the results. A wave's words no longer stand over it.
+- **He is lit in the dark worlds** (cistern, boiler room, the deep) by a brighter light of his own, with no rim and no glow; and splatter keeps clear of him and draws under the shots. `heroLook.key`, `goo.clear`.
+- **Fixed: CONTINUE forgot where a run began.** A run started at world 4 and taken up again was scored as one from world 1 and could overwrite the real best. It keeps its start, its time and its near misses now.
+- **Fixed: a browser that blocks saves** (as some do to a game in a frame) could not open campaign room 2. What is won now counts while the game is open, and the title says that nothing is kept.
+- **Fixed: DASH THROUGH! stood over red gates**, where a dash pays nothing. It skips them, hides while a boss dies, has lost its glow, and dashing a red gate no longer counts as having learned it.
+- `test/tear.mjs`: new (292 checks: closed pieces, volume, threads, motion, the cap). `test/pickups.mjs`, `test/itch.cjs` (saves blocked) and `test/smoke.mjs` have checks for the rest; smoke waits 150 s for a slow machine's answer, not 60.
+- Not yet played by a person, on a phone or on WebGPU. New strings in Finnish and Japanese are not yet read by a speaker.
+
 ## v188 — 2026-12-22
 **A world's big swarms hold its own species**
 - A balance change, asked for (owner, 18 Nov: "a world's own species take a bigger share of its swarm waves, with the rest of the roster still in them"; 22 Dec: go, behind a switch).

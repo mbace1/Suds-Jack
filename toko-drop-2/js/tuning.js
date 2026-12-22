@@ -7,10 +7,10 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=188';
-import WAVES from './tuning/waves.js?v=188';
-import PICKUPS from './tuning/pickups.js?v=188';
-import MUSIC from './tuning/music.js?v=188';
+import { SPECIES } from './tuning/species/index.js?v=189';
+import WAVES from './tuning/waves.js?v=189';
+import PICKUPS from './tuning/pickups.js?v=189';
+import MUSIC from './tuning/music.js?v=189';
 
 export const TUNING = {
   render: {
@@ -228,11 +228,11 @@ export const TUNING = {
                   sky: { zenith: [0.16, 0.3, 0.62], horizon: [1.0, 0.66, 0.36], ground: [0.09, 0.11, 0.05], curve: 0.45,
                          sun: { color: [1.0, 0.8, 0.52], size: 0.05, radiance: 40, halo: 1.4, haloWidth: 0.22 } } },
       sewer:    { sun: 0xd4ecdc, sunI: 1.0, at: [3, 22, 4],     ambient: 0x9cc6c0, ambientI: 0.42, env: 0.85 },
-      cistern:  { sun: 0xffc98e, sunI: 1.0, at: [-6, 10, -14],  ambient: 0x7fa2aa, ambientI: 0.40, env: 0.9 },
-      boiler:   { sun: 0xffbd7a, sunI: 1.3, at: [4, 9, -16],    ambient: 0xb49070, ambientI: 0.38, env: 0.8 },
+      cistern:  { sun: 0xffc98e, sunI: 1.0, at: [-6, 10, -14],  ambient: 0x7fa2aa, ambientI: 0.40, env: 0.9, heroKey: [0.90, 0.90, 0.90] },
+      boiler:   { sun: 0xffbd7a, sunI: 1.3, at: [4, 9, -16],    ambient: 0xb49070, ambientI: 0.38, env: 0.8, heroKey: [0.90, 0.90, 0.90] },
       river:    { sun: 0xfff4e2, sunI: 1.5, at: [8, 24, 10],     ambient: 0xd8ecff, ambientI: 0.62, env: 1.08, hero: 0.6 },
       ice:      { sun: 0xfff8ee, sunI: 1.5, at: [-10, 22, 10],   ambient: 0xdceeff, ambientI: 0.66, env: 1.12, hero: 0.3 },
-      deep:     { sun: 0x6a8cff, sunI: 1.0, at: [0, 20, 2],     ambient: 0x4a5c8c, ambientI: 0.50, env: 0.7 },
+      deep:     { sun: 0x6a8cff, sunI: 1.0, at: [0, 20, 2],     ambient: 0x4a5c8c, ambientI: 0.50, env: 0.7, heroKey: [0.62, 0.74, 0.90] },
       core:     { sun: 0xff6ae0, sunI: 1.0, at: [-10, 18, -10], ambient: 0x6c48a8, ambientI: 0.42, env: 1.1 },
     },
     // the floors (render/floor.js `style`), linear rgb. The swirl winds the
@@ -847,7 +847,9 @@ export const TUNING = {
     // v156 (owner, 19 Nov: the controls are "not responsive enough"): 1.x's camera stood still over the whole arena;
     // 2.0's (v104's zoom) eases after the hero, and at tau 0.22 s a start or a turn slid the hero across the screen
     // before the view caught up, which reads as lag. 0.1 s keeps the view with the hero without the drag
-    follow: { tau: 0.1, edge: 2.5 },
+    // v189 `throe`: while a world's boss plays out its death the view leans `k` of the way to it, `max` m at most, at
+    // `tau` s; k: 0 is v188's camera
+    follow: { tau: 0.1, edge: 2.5, throe: { k: 0.5, max: 6, tau: 0.35 } },
     // v104 (owner, 2026-11-02: "We need a slight zoom in"): in play the camera fits this share of the run's
     // arena, not all of it, and follows the hero over the rest (main.js viewBox), as it does over a bigger world
     zoom: 0.88,
@@ -1038,6 +1040,10 @@ export const TUNING = {
   // gels, with black eyes that face the last shot. Times are seconds; the
   // blinks are 1.x's opacity curves, base + amp·|sin(rate·t)| on the timer.
   heroLook: {
+    key: { on: true, heat: 0.45 },   // v189: the world's own light on him alone (worlds.light[…].heroKey); false is v188's look. `heat`: how much of the heat's colour it takes while the × is up
+    // v189: his own death. He bursts as the goo he is: `drops` of it and `chunks` thrown out, a `puddle` left, and his two
+    // eyes hop out (`eyes`: m/s out and up, how much of a bounce stays) and come to rest. All inside flow.deathBeat; on: false is v188's
+    burst: { on: true, drops: 14, chunks: 12, size: [0.12, 0.24], speed: [2, 6.5], up: [3, 7.5], puddle: 1.0, vol: 0.035, eyes: { out: [1.6, 2.6], up: [5, 6.5], keep: 0.45, scale: 1.35 } },
     wobble: 0.6,            // 1.x uWobble on the hero (player.js:65); the gels wear 1.0
     // 1.x's black ovals (player.js:81-93, 478-494): r 0.13 scaled (0.55, 1.15,
     // 0.4), a 0.042 glint. 1.x set them 0.4 forward and 0.16 up, which buried
@@ -1666,6 +1672,22 @@ export const TUNING = {
     whiten: 0.4,                           // a dying body glows its colour, this far toward white
     hitFlash: 1.0,                         // 1.x: emissive #ffffff for the flash (enemy.js:2650-2652)
     hitFlashJelly: 0.4,                    // 2.0: a jelly body flashes at 0.4, so the dent (blob.dent) reads through it
+    // v189 THE TEAR (render/tear.js, render/fracture.js; owner, 22 Dec 2026: "way too busy … it should feel really gelatin
+    // physics and ripping into these shapes and real breaks rather than random confetti"). A gel dies in a few big pieces
+    // of ITSELF: 2 of a small one, 3, then 5 (`ways`: from this radius, these ways of breaking, fracture.js BREAKS), each a
+    // soft body of its own, held to its neighbours by threads that stretch and snap from where the shot went in to where
+    // it goes out. In their place go the chunks, the crown and most of the drops (`goo`: what a kill throws instead of
+    // goo.emit.kill's). on: false is v188's death.
+    // `push`: what it takes from the shot, m/s; `open`: how hard the near side parts; `up`; `spring` the jelly's set (a
+    // share a substep: higher is firmer), `damp` 1/s; `melt`: from this share of its life it sinks into its own puddle, dimming to `dim` of its colour, so what is dead never
+    // passes for a gel
+    tear: { on: true, max: 72, ways: [[0, [0]], [0.5, [1, 2]], [0.95, [3]]], grid: 22, rough: 0.13, round: 0.1,
+            push: 2.8, open: 5.2, up: [2.4, 4.0], jitter: 1.2, spin: 2.6, stretch: 8, gravity: 14, spring: 0.05, damp: 0.9, wobble: 2.6, friction: 0.12, substeps: 2,
+            life: [0.75, 1.0], melt: 0.38, spread: 1.35, dim: 0.5, flash: 0.07,
+            bond: { pull: 0.02, near: 0.4, far: 1.6, hold: [0.1, 0.4], w: 0.17, drops: 0.12 },   // a thread snaps at near … far × the body's radius, or after `hold` s, entry … exit; w × the radius thick
+            flesh: 0.34, core: 0.2,                                           // how much paler and brighter a torn face is than the skin
+            hero: 0.62,                                                       // m: he shoves a piece out of his way, so none lies over him
+            goo: { base: 0, perR: 4, size: { min: 0.03, max: 0.075, skew: 1.4 } } },
     // 2.0's jelly death (render/jelly.js; the owner's melon-jelly reference,
     // ported from toko-drop-godot Q-052's scripts/jelly_body.gd): a big blob
     // (`minRadius`, 1.x's own `big`) dies as a soft body of tetrahedra cut in
@@ -1749,6 +1771,12 @@ export const TUNING = {
                        worldLand: { amp: 0.3, size: 2.2, r: 0.8 } } },
   },
   goo: {
+    // v189 (owner, 22 Dec: "keep clear of the hero"): what flies thins out where it would hide him. A drop, a chunk or
+    // a strand is drawn at `min` of its size where it stands over him ON SCREEN (within r[0] m of him) and in full
+    // from r[1] on; its flight, and what it lays on the floor, are as they were. `shots`: a gel's bullet is drawn this
+    // many metres nearer the camera, the same size and place on screen, so nothing that flies covers it.
+    // on: false is v188's
+    clear: { on: true, r: [1.1, 2.6], min: 0.12, shots: 1.4 },
     cap: 2400,              // drops alive at once (all of them step in ~0.6 ms in bare node: test/goo.mjs)
     budget: 320,            // drops one frame may throw: a boss's death cannot stall a frame
     stampCap: 4096,         // what drops lay into the film between two film steps
@@ -1869,7 +1897,7 @@ export const TUNING = {
               // as a ring before they fall round the puddle
               crown: { n: 12, perR: 22, at: 0.85, y: 0.08, speed: [2.4, 3.6], up: [3.2, 4.6], size: { min: 0.045, max: 0.1, skew: 1.2 } } },
       // a hit: back-spray out of the entry toward the gun, a few out of the far side
-      hit: { count: 5, cone: 0.8, speed: [2, 6], up: [1, 4], size: { min: 0.016, max: 0.04, skew: 1.6 }, through: 1 },
+      hit: { count: 3, cone: 0.8, speed: [2, 6], up: [1, 4], size: { min: 0.016, max: 0.04, skew: 1.6 }, through: 1 },
       lob: { count: 26, speed: [2.5, 6.5], up: [2, 5], puddle: 0.04, puddleR: 0.6 },          // a lob's splashdown
       shove: { count: 8, cone: 1.0, speed: [1.5, 4], up: [1, 3], inherit: 0.5 },                // the dash shoves a body: it slops forward
       cut: { count: 16, along: 6, cone: 0.5, speed: [3, 7], up: [1.5, 4], streak: 0.012 },        // the CUT dash: two sheets out of the sides, a streak along the cut

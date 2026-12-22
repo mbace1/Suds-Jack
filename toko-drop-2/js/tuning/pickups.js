@@ -70,7 +70,7 @@ export default {
     post: { r: 0.25, h: 1.8, segments: 8, color: 0x888899, roughness: 0.4, metalness: 0.2 },   // 1.x's was Phong, shininess 60
     laser: { y: 0.9, w: 0.25, d: 0.5, glow: [0.7, 1.1], opacity: { base: 0.5, amp: 0.4, rate: 8 }, glowOpacity: { base: 0.12, amp: 0.18 } },
     green: 0x44ff88, red: 0xff4455, shard: 0x88ffcc,
-    hint: { y: 2.1, color: '#aaffcc', glow: '#44ff88', alpha: [0.75, 0.25], rate: 6 },
+    hint: { y: 2.1, color: '#aaffcc', glow: 'rgba(0,0,0,0.9)', alpha: [0.75, 0.25], rate: 6 },
     // v107 THE GATE FAMILY (owner: "the gates are a good base concept but we need more similar ones … gates get
     // boring fast and look boring"). From world 2 a gate may stand as one of these, the mix opening a world at a
     // time (`from`, by weight), drawn from a stream of its own so world 1's gates stay 1.x's. Each keeps the gate's

@@ -30,10 +30,10 @@
 // from its seed, and a pickup roll never shifts the wave's schedule: the
 // director's w.rng stays in lockstep with 1.x's own source
 // (test/director.mjs's oracle neutralises exactly these draws).
-import { TUNING } from '../tuning.js?v=188';
-import { makeRng } from './rng.js?v=188';
-import { equipWeapon, grantInvincibility, grantRapid } from './hero.js?v=188';
-import * as posts from './posts.js?v=188';
+import { TUNING } from '../tuning.js?v=189';
+import { makeRng } from './rng.js?v=189';
+import { equipWeapon, grantInvincibility, grantRapid } from './hero.js?v=189';
+import * as posts from './posts.js?v=189';
 
 const T = TUNING, P = T.pickups, H = T.hero, G = P.gate, C = P.convoy, B = P.bounty, FAM = G.family;
 
@@ -383,7 +383,8 @@ function gatesTouch(w, k, api) {
   for (const g of k.gates) {
     if (!g.alive) continue;
     if (h.alive && h.dash > 0 && hitsGate(g, h.x, h.z, H.radius)) {
-      if (!k.gateUsed) { k.gateUsed = true; w.events.push({ type: 'gateUsed' }); }
+      if (!k.gateUsed && !(g.risk && !g.green)) { k.gateUsed = true;   // v189: a dud taught nothing: the tag stays until one has paid
+        w.events.push({ type: 'gateUsed' }); }
       g.alive = false;
       if (g.risk && !g.green) {
         w.events.push({ type: 'gateDash', id: g.id, x: g.x, z: g.z, dud: true, banner: G.banner.dud });

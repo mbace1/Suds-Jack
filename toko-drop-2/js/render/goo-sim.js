@@ -417,3 +417,13 @@ export function radiusAt(shape, R, H, y) {
   const Y = (y / H) * 1.7 - 0.7;
   return R * Math.sqrt(Math.max(0, 1 - Y * Y));
 }
+
+// v189: how much of its size a flying bit is drawn at (TUNING.goo.clear): `min` where it stands between the camera and
+// the hero, 1 away from him. The bit is dropped along the camera's own line to the height of his middle, so what
+// counts is where it stands on the SCREEN, however high it flies. (hx, hz) him, cam {x, y, z}
+export function clearAt(C, hx, hy, hz, cam, x, y, z) {
+  const k = y < cam.y - 0.5 ? (cam.y - hy) / (cam.y - y) : 1;
+  const d = Math.hypot(cam.x + (x - cam.x) * k - hx, cam.z + (z - cam.z) * k - hz);
+  const t = Math.min(1, Math.max(0, (d - C.r[0]) / (C.r[1] - C.r[0])));
+  return C.min + (1 - C.min) * t * t * (3 - 2 * t);
+}

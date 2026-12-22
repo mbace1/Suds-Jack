@@ -27,9 +27,9 @@
 // go through the actors' own chunks.
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import { TUNING } from '../tuning.js?v=188';
-import { itemLook, gateLook, glyphOf, colorOf } from '../sim/pickups.js?v=188';
-import { t as say } from '../ui.js?v=188';
+import { TUNING } from '../tuning.js?v=189';
+import { itemLook, gateLook, glyphOf, colorOf } from '../sim/pickups.js?v=189';
+import { t as say } from '../ui.js?v=189';
 
 const T = TUNING, P = T.pickups, G = P.gate, C = P.convoy, B = P.bounty, GL = G.look, FAM = G.family;
 // v121: a label over the floor lets the hero show through it. A screenshot pass found DASH THROUGH! and BOUNTY
@@ -327,7 +327,8 @@ export class PickupView {
     const hintTex = k.gateUsed ? null : labelTexture(say('dashThrough'), G.hint.color, G.hint.glow);
     // v48: the tag over the nearest live gate only; on every gate at once it crowded the HUD
     let near = null, nd = Infinity;
-    if (hintTex) for (const g of k.gates) { const d = g.alive ? Math.hypot(g.x - w.hero.x, g.z - w.hero.z) : Infinity; if (d < nd) { nd = d; near = g; } }
+    // v189: a RISK gate on red is a dud, so the tag passes it by until it is green; and it is down while a boss is dying
+    if (hintTex && !this.actors?.throes.length) for (const g of k.gates) { const d = g.alive && !(g.risk && !g.green) ? Math.hypot(g.x - w.hero.x, g.z - w.hero.z) : Infinity; if (d < nd) { nd = d; near = g; } }
     // v107: each kind's shape from the shared parts — pylons at a beam's ends (a fence's along it too, a fuse's
     // banded), a turnstile's hub and tip caps, a hoop's ring; a broken gate's pylons stand, capped dark, till it retires
     const gp = this.gp, cnt = { foot: 0, stem: 0, cap: 0, hub: 0, band: 0, hoop: 0, spark: 0, beam: 0 };

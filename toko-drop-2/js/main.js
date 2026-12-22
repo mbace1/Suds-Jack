@@ -7,43 +7,43 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=188';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=188';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=188';
-import { kindOf } from './sim/species/bosskit.js?v=188';
-import { buildFloor } from './render/floor.js?v=188';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=188';
-import * as worldsSim from './sim/worlds.js?v=188';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=188';
-import * as reshapeSim from './sim/reshape.js?v=188';
-import { Scenery } from './render/scenery.js?v=188';
-import { DRIFT, CALM } from './render/kit.js?v=188';
-import { Transit } from './render/transit.js?v=188';
-import { Splats } from './render/splats.js?v=188';
-import { Actors } from './render/actors.js?v=188';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=188';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=188';
-import { Specimen } from './render/specimen.js?v=188';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=188';
-import { heroState } from './sim/hero.js?v=188';
-import { stage as stagePk } from './sim/pickups.js?v=188';
-import { Input } from './input.js?v=188';
-import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=188';
-import { Announcer } from './announcer.js?v=188';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=188';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=188';
-import { Sound } from './audio.js?v=188';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=188';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=188';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=188';
-import { Readout } from './readout.js?v=188';
-import { Meter, device, Quality } from './meter.js?v=188';
-import * as record from './record.js?v=188';
-import { dailySeed } from './sim/rng.js?v=188';
-import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=188';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=188';
-import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=188';
-import { machine } from './fsm.js?v=188';
+import { TUNING } from './tuning.js?v=189';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=189';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=189';
+import { kindOf } from './sim/species/bosskit.js?v=189';
+import { buildFloor } from './render/floor.js?v=189';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=189';
+import * as worldsSim from './sim/worlds.js?v=189';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=189';
+import * as reshapeSim from './sim/reshape.js?v=189';
+import { Scenery } from './render/scenery.js?v=189';
+import { DRIFT, CALM } from './render/kit.js?v=189';
+import { Transit } from './render/transit.js?v=189';
+import { Splats } from './render/splats.js?v=189';
+import { Actors } from './render/actors.js?v=189';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=189';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=189';
+import { Specimen } from './render/specimen.js?v=189';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=189';
+import { heroState } from './sim/hero.js?v=189';
+import { stage as stagePk } from './sim/pickups.js?v=189';
+import { Input } from './input.js?v=189';
+import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=189';
+import { Announcer } from './announcer.js?v=189';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=189';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=189';
+import { Sound } from './audio.js?v=189';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=189';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=189';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=189';
+import { Readout } from './readout.js?v=189';
+import { Meter, device, Quality } from './meter.js?v=189';
+import * as record from './record.js?v=189';
+import { dailySeed } from './sim/rng.js?v=189';
+import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=189';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=189';
+import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=189';
+import { machine } from './fsm.js?v=189';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -130,7 +130,7 @@ function applyLight(id) {
   actors.causticShape = L.caustic ?? null; actors.causticRing.value = L.caustic?.ring ?? 1; actors.causticSoft.value = L.caustic?.soft ?? 0;   // v128
   setSceneSun(...L.at);           // v93: the slab's and the lawn's curb shadows too (render/sun.js)
   GEL_SUN.value.set(...L.at).normalize();           // v128: every gel's translucency and glint from this world's sun
-  GEL_GLINT.value.setRGB(...(L.glint ?? [0, 0, 0])); GEL_CORE.value = L.core ?? 1;
+  GEL_GLINT.value.setRGB(...(L.glint ?? [0, 0, 0])); GEL_CORE.value = L.core ?? 1; actors.heroKey = L.heroKey ?? null;
   ambient.color.setHex(L.ambient); ambient.intensity = L.ambientI;
   if (T.env.on) {
     // v128: an outdoor world's gels reflect its own sky, its sun a glint in every body (render/env.js); the rest the studio
@@ -149,16 +149,21 @@ const splats = new Splats(scene);
 const ROOM_PARAM = params.get('room');
 const UNLOCK_ALL = params.get('unlock') === 'all' || !!ROOM_PARAM;
 const sandbox = UNLOCK_ALL ? new Map() : null;
+// v189: a browser that will not keep a save (its storage blocked, as an embedded frame's may be, or full) keeps it for
+// the visit, here. Before, a room cleared there opened nothing and no setting changed
+const kept = sandbox ?? new Map();
 const store = {
-  num(k) { if (sandbox?.has(k)) return Number(sandbox.get(k)) || 0; try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } },
-  str(k) { if (sandbox?.has(k)) return sandbox.get(k) || ''; try { return localStorage.getItem(k) || ''; } catch { return ''; } },
-  set(k, v) { if (sandbox) { sandbox.set(k, String(v)); return; } try { localStorage.setItem(k, String(v)); } catch { /* private mode */ } },
+  num(k) { if (kept.has(k)) return Number(kept.get(k)) || 0; try { return Number(localStorage.getItem(k)) || 0; } catch { return 0; } },
+  off: false,   // v189: nothing can be saved here (storage blocked, as a browser may do to a game in a frame): the title says so
+  str(k) { if (kept.has(k)) return kept.get(k) || ''; try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+  set(k, v) { if (sandbox) { sandbox.set(k, String(v)); return; } try { localStorage.setItem(k, String(v)); kept.delete(k); } catch { kept.set(k, String(v)); } },
 };
 // the goo (render/goo.js) is on unless the title's SPLATTER switch says off
 // (localStorage toko2.goo); ?goo=off|on overrides it for a link, as ?gels does
 let urlGoo = ['on', 'off'].includes(params.get('goo')) ? params.get('goo') : null;
 const gooOn = () => (urlGoo ?? store.str('toko2.goo')) !== 'off';
 const actors = new Actors(scene, splats, { goo: gooOn() });
+if (!sandbox) { try { localStorage.setItem('toko2.try', '1'); localStorage.removeItem('toko2.try'); } catch { store.off = true; } }
 const scenery = new Scenery(scene, T);   // the curb and the lawn, the sewer's walls (render/scenery.js)
 const camera = new THREE.PerspectiveCamera();
 actors.camera = camera;   // v121: a label over the floor fades where it stands over the hero on screen (render/pickups.js)
@@ -389,8 +394,17 @@ function offscreen() {
   return _pips;
 }
 
+// v189: a card held until the big boss on the floor has finished dying
+let later = null;
+function tickLater() {
+  if (!later || (later.of === world && actors.throes.length)) return;
+  const { of, say } = later; later = null;
+  if (of === world && state !== 'menu') say();
+}
+
 // the followed point this frame: the hero, eased, held so the view shows at
 // most `edge` of what lies past the floor (the curb and the lawn beyond it)
+let leanT = 0;
 function follow(dt, a) {
   if (!following || !world) { camAt.set(0, 0, 0); return; }
   const F = T.camera.follow, A = T.arena[arenaName], h = world.hero;
@@ -403,8 +417,14 @@ function follow(dt, a) {
   const side = (lo, hi, oLo, oHi, upLo, upHi) => { if (!seen.ok) return [oLo, oHi]; const a = upLo ? oLo : lo, b = upHi ? oHi : hi; return a > b ? [(a + b) / 2, (a + b) / 2] : [a, b]; };
   const [x0, x1] = side(-world.hx - F.edge - seen.x0, world.hx + F.edge - seen.x1, -ox, ox, dx === 1, dx === -1);
   const [z0, z1] = side(-world.hz - F.edge - seen.z0, world.hz + F.edge - seen.z1, -oz, oz, dz === 1, dz === -1);
-  const tx = Math.max(x0, Math.min(x1, h.px + (h.x - h.px) * a)), tz = Math.max(z0, Math.min(z1, h.pz + (h.z - h.pz) * a));
-  const k = 1 - Math.exp(-dt / F.tau);
+  // v189: a world's boss playing out its death with the hero safe: the view leans its way, so the end of it is in the
+  // picture (TUNING.camera.follow.throe; `max` m at most, so he stays in it too)
+  const TH = F.throe, th = TH.k > 0 && h.grace > 0 ? actors.throes[0] : null;
+  let hx = h.px + (h.x - h.px) * a, hz = h.pz + (h.z - h.pz) * a;
+  if (th) { const lx = (th.x - hx) * TH.k, lz = (th.z - hz) * TH.k, q = Math.min(1, TH.max / Math.max(1e-6, Math.hypot(lx, lz))); hx += lx * q; hz += lz * q; }
+  leanT = th ? TH.tau : Math.max(F.tau, leanT - dt * 0.4);   // and eases there and back, slower than it follows
+  const tx = Math.max(x0, Math.min(x1, hx)), tz = Math.max(z0, Math.min(z1, hz));
+  const k = 1 - Math.exp(-dt / leanT);
   camAt.x += (tx - camAt.x) * k; camAt.z += (tz - camAt.z) * k;
 }
 
@@ -450,7 +470,7 @@ const tests = () => {
   return { dash: DASHES.includes(d) ? d : 'pass', hp: HP_STEPS.includes(hp) ? hp : 1, by: DASH_BY.includes(by) ? by : 'lift' };
 };
 const showTitle = (keep = false) => {
-  nav++; ui.title(bests(), sound.on, input.source, tests(), keep); if (!keep) titleIntro();
+  ui.savesOff = store.off; nav++; ui.title(bests(), sound.on, input.source, tests(), keep); if (!keep) titleIntro();
   // v166: TODAY's line names the day's room once it has loaded: the title is drawn again then (once: a day with no
   // room resolves to null and draws nothing)
   if (!(todayRoom.day === dayOf() && todayRoom.room)) loadToday().then((r) => { if (r && state === 'menu' && ui.screen === 'title') showTitle(true); });
@@ -515,9 +535,9 @@ const contSnap = () => { try { const s = JSON.parse(store.str(CONT_KEY) || 'null
 function saveContinue() {
   if (!world || world.room || world.over || daily || !(mode === 'arcade' || mode === 'hardcade')) return;   // v118: a DAILY is never kept
   const h = world.hero;
-  store.set(CONT_KEY, JSON.stringify({ mode, world: world.world, score: world.score, kills: world.kills, heat: world.heat || 0, lives: h.lives, weapon: h.weapon ? { ...h.weapon } : null, dashLevel: h.dashLevel || 0, when: Date.now(), v: T.version ?? null }));
+  store.set(CONT_KEY, JSON.stringify({ mode, world: world.world, score: world.score, kills: world.kills, heat: world.heat || 0, lives: h.lives, weapon: h.weapon ? { ...h.weapon } : null, dashLevel: h.dashLevel || 0, from: startedAt, time: world.time, grazes: world.grazes || 0, when: Date.now(), v: T.version ?? null }));
 }
-const clearContinue = () => { if (sandbox) { sandbox.set(CONT_KEY, ''); return; } try { localStorage.removeItem(CONT_KEY); } catch { /* private mode */ } };
+const clearContinue = () => { if (sandbox) { sandbox.set(CONT_KEY, ''); return; } kept.delete(CONT_KEY); try { localStorage.removeItem(CONT_KEY); } catch { /* private mode */ } };
 // v118: DAILY — the day's seed (sim/rng.js dailySeed: the UTC day) for everyone, ARCADE's rules (HARDCADE's with
 // the title's HARD switch on), from world 1, every wave drawn from dice of its own so that how a player played
 // cannot move what comes next (sim/director/arcade.js waveRng). Its best and tries are kept a day at a time
@@ -614,7 +634,7 @@ function stampDay(day, what) {
 }
 // the saves' names that start with `prefix` (the testers' sandbox's too)
 const storeKeys = (prefix) => {
-  const out = new Set(sandbox ? [...sandbox.keys()].filter((k) => k.startsWith(prefix)) : []);
+  const out = new Set([...kept.keys()].filter((k) => k.startsWith(prefix)));
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k?.startsWith(prefix)) out.add(k); } } catch { /* private mode */ }
   return [...out];
 };
@@ -709,7 +729,7 @@ const ui = new UI({
   // a start from the title plays the intro film first; AGAIN after a run does not (owner, 2026-10-24)
   onStart: (m) => start(m, { intro: true }),
   // v80: the run kept at a world's door, for the title's CONTINUE, and taking it up
-  continueInfo: () => { const c = contSnap(); return c && c.mode === (hardOn() ? 'hardcade' : 'arcade') ? { world: c.world, score: c.score } : null; },
+  continueInfo: () => { const c = contSnap(); return c && c.mode === (hardOn() ? 'hardcade' : 'arcade') ? { world: c.world, score: c.score, from: c.from > 1 ? c.from : 0 } : null; },
   onContinue: () => { const c = contSnap(); if (c) start(c.mode, { intro: true, resume: c }); },
   // v85: the world a run starts at, up to the furthest reached, and its own best from there
   startAtInfo: () => { const m = hardOn() ? 'hardcade' : 'arcade', at = startAtOf(m), reached = reachedOf(m); return { at, reached, bestFrom: at > 1 ? store.num(bestFromKey(m, at)) : 0 }; },
@@ -791,9 +811,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=188';
-import { Lens } from './render/lens.js?v=188';
-import { setSceneSun } from './render/sun.js?v=188';
+import { STYLES } from './render/style.js?v=189';
+import { Lens } from './render/lens.js?v=189';
+import { setSceneSun } from './render/sun.js?v=189';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -952,7 +972,7 @@ function start(m, { intro: asked = false, room = null, resume = null, daily: wan
   // ?world=2 or 3 starts the run in a later world (a test on the phone)
   // v80: or the kept run's door; v85: or the world the title was set to start at
   const startWorld = daily ? 1 : Math.max(1, Math.min(T.worlds.list.length, resume ? resume.world : Number(params.get('world')) || ((mode === 'arcade' || mode === 'hardcade') && !room ? startAtOf(mode) : 1)));   // v118: a DAILY from the start
-  startedAt = resume ? 1 : startWorld;   // a taken-up run is the run it was: its scores are real
+  startedAt = resume ? resume.from || 1 : startWorld;   // a taken-up run is the run it was, the world it began at with it (v189: a run from world 4, taken up at 5, was scored as one from world 1)
   const turnRoom = arenaName === 'portrait';   // a room lies along the phone, either way up
   world = createWorld({ seed: daily ? daily.seed : capture.seed ?? ((Math.random() * 2 ** 32) >>> 0), fixedWaves: !!daily, mode, arena, shape: arenaName, world: mode === 'campaign' ? 1 : startWorld, dashMode: test.dash, hpMult: test.hp, gateUsed: store.num('toko2.gateUsed') === 1,
     room: mode === 'campaign' ? { ...room, turn: turnRoom } : null });
@@ -961,6 +981,7 @@ function start(m, { intro: asked = false, room = null, resume = null, daily: wan
   if (resume && !world.room) {   // v80: what the kept run had at that door
     const h = world.hero;
     world.score = resume.score || 0; world.kills = resume.kills || 0; world.heat = resume.heat || 0;
+    world.time = resume.time || 0; world.grazes = resume.grazes || 0;   // v189: and its clock and grazes, which began again at 0
     h.lives = Math.max(1, Math.min(T.hero.lives, resume.lives || 1)); h.dashLevel = resume.dashLevel || 0;
     if (resume.weapon?.fam && T.hero.weapons?.[resume.weapon.fam]) h.weapon = { fam: resume.weapon.fam, level: resume.weapon.level || 1 };
   }
@@ -1008,7 +1029,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=188`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=189`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -1321,7 +1342,7 @@ function announce(e) {
   if (e.type === 'wave') announcer.say(e.kind === 'boss' ? 'boss' : 'wave', e.kind === 'boss' ? world?.world : e.wave);   // v156: a boss is named by its world
   else if (e.type === 'clear') announcer.say('clear');
   else if (e.type === 'hurt' && e.lives > 0) announcer.say('ouch');
-  else if (e.type === 'over') announcer.say('gameover');
+  else if (e.type === 'over') { announcer.say('gameover'); ui.bannerEl.hidden = true; ui._bannerT = 0; }   // v189: and no wave's words stand over his end
   // HEAT (v51): the announcer calls the multiplier as it climbs (it called every fifth kill of the streak)
   else if (e.type === 'heat' && e.up && e.mult >= 3) announcer.say('streak');   // (v180: the × popping is runSays', voice or none)
   else if (e.type === 'pickup') announcer.say(e.kind === 'score' ? 'money' : e.kind === 'scoremult' ? 'mult' : 'prize');
@@ -1370,7 +1391,9 @@ function onEvent(e) {
   // v154: WORLD CLEAR is a side card at the far right (owner, 2026-11-15) — the world just done, and the next one
   else if (e.type === 'worldClear') {
     const nk = `world${e.world + 1}`, nx = t(nk);
-    ui.card(t('worldClear'), `${t(`world${e.world}`)}${e.grade ? ` · ${e.grade}` : ''}`, e.dur ?? 2.4, 'side', nx !== nk ? `${t('nextWorld')} → ${nx}` : '');
+    // v189: it waits for the boss to finish dying (tickLater), so it never lies over the end of it
+    later = { of: world, say: () => ui.card(t('worldClear'), `${t(`world${e.world}`)}${e.grade ? ` · ${e.grade}` : ''}`, e.dur ?? 2.4, 'side', nx !== nk ? `${t('nextWorld')} → ${nx}` : '') };
+    tickLater();
   }
   // a boss wave's clear comes a beat after its fight's banner: it joins it rather than writing over it (v42)
   else if (e.type === 'clear' && world?.fight?.done) ui.banner(`${bossName(world.fight.kind)} ${t('bossDown')} · ${world.fight.grade} · +${(world.fight.bonus + e.bonus).toLocaleString('en-US')}`, 2.2);
@@ -1457,7 +1480,7 @@ const capture = { on: false, bot: false, t0: 0, think: null, seed: null };
 // ── the loop ───────────────────────────────────────────────────────
 const debug = {
   THREE, renderer, scene, camera, backend, input, ui, actors,
-  get arena() { return arenaBox(); }, splats,
+  get arena() { return arenaBox(); }, splats, get startedAt() { return startedAt; }, opensRooms: async () => (await campaignList()).flatMap((w) => w.rooms).filter((r) => r.open).length,
   frames: 0, ready: false, counts: {},
   announcer, music, get world() { return world; }, get state() { return state; }, get turn() { return turn; }, get lastDash() { return lastDash; },
   floor: () => floor, get litAs() { return litAs; },   // v75: which world's light is on
@@ -1631,7 +1654,7 @@ function frame(now, dtFixed) {
   last = now;
   GEL_TIME.value = time;
   actors.light.extra = scenery.lightsAt(time);   // v123: world 1's neon lines light the floor's edge as they pass
-  ui.pollPad(); ui.tick(dt); hintStep(dt);
+  ui.pollPad(); tickLater(); ui.tick(dt); hintStep(dt);
   if (graphicsLost && state === 'play') pause();   // v182: nothing is played unseen: a resume is paused again
   if (ui.screen === 'title' && input.source !== ui.hintSrc) ui.titleHint(input.source, tests());   // v171: the title's hint follows the hands
   const inp = input.read(null), padTap = padTapped();
