@@ -23,8 +23,8 @@ the beach and the cave. The rest of that list is still the right list.
 | Teleport and walking, hands, spatial sound | live; hands only point so far |
 | Weather, stars | not built |
 | Mountains with balloons, wetland | not built |
-| LED-lit park (Helsinki photos, Nov 2020), skyscraper, stream, train | not built |
-| Music in layers by AriTunes | not built; two public-domain 78s and a synth bed |
+| LED-lit park, a Helsinki wood (photos, Nov 2020), skyscraper, stream, train | not built |
+| Music in layers by AriTunes | openly licensed music for now (owner, 2026-12-23); today two public-domain 78s and a synth bed |
 | Lying back and looking up; sound with no picture | not built |
 | Free, with one place a day; more places paid | not built |
 
@@ -84,13 +84,22 @@ Every place is one nook, one chair, one element in the lead.
 | | place | leads with | what you remember |
 |---|---|---|---|
 | 1 | **Cove** (live) | water, sand | drawing in the sand, and the tide taking it |
-| 2 | **Lantern park** — Helsinki, winter | light, snow | snow falling through coloured light, footprints filling in |
+| 2 | **Lantern park** — a Helsinki wood on a winter night | light, snow | coloured lights strung through pines, snow falling through them, footprints filling in |
 | 3 | **Balloon ridge** | air | cloud below you, balloons drifting on the wind you feel |
 | 4 | **Wetland in rain** | water, sound | rain walking towards you across the reeds |
 | 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
 
-Place 2 is recommended second because the photos exist, snow is the sand
-system in another colour, and it is the season. **OPEN.**
+**Place 2 is OPEN.** The owner picked the lantern park, then asked what it was,
+so the pick waits until they have seen it described. The name is ours. The deck
+only says *"walks in a led filled park"*. The Drive folder "Park, Helsinki,
+Nov. 2020" is something else: the two photos opened so far show a daylight wood
+of pine and birch with bare rock and fallen leaves, and a low sun behind bare
+trees. No LEDs, no snow. Together they would make the place: that wood, at
+night, with the lights. Snow is our addition; it reuses the sand system.
+
+**Music** is CC0 or public domain first, CC-BY if credited in the world, each
+file with its provenance row (`audio/README.md`). A dead composer frees the
+tune, not the recording: both are checked, per track.
 
 You travel by **postcard**. The card on the table becomes a small rack, and
 choosing one takes you there. The mechanism has worked since v20.
