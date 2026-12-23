@@ -1,6 +1,6 @@
 # Toko Move — roadmap after v2.36
 
-## THE BIG UPGRADES — proposed 2026-12-23, waiting for the owner
+## THE BIG UPGRADES — proposed 2026-12-23, step 0 started the same day
 
 Owner: *"Look at all latest versions and make a plan for big upgrades."* Six
 audits of v3.30 (bots over hundreds of seeds, a stranger on a phone-sized
@@ -108,10 +108,16 @@ name promises. Every balance number moves when the map moves.
 
 ### For the owner
 
-1. A lost parcel is a strike, and so is selling one? *Suggested: yes to both.*
-2. May approved pictures be cut into layers and recombined? *Suggested: yes.*
-3. Pin a normal weekday network, and not follow HSL's diversions? *Suggested: yes.*
-4. The app replaces Dispatch, and Aino's story stays? *Suggested: yes.*
+Answered 2026-12-23 (*"Yes to all, start the honest numbers release"*):
+
+1. A lost parcel is a strike, and so is selling one: **yes**.
+2. Approved pictures may be cut into layers and recombined: **yes**.
+3. Pin a normal weekday network, and do not follow HSL's diversions: **yes**.
+
+Open:
+
+4. The app replaces Dispatch, and Aino's story stays? The owner asked what this
+   meant, so it is **not** a yes. Shown as a picture in the pitch of 2026-12-23.
 5. HARD may be sunny, and spring counts as summer? *Suggested: yes.*
 6. The Long Shift is the one run allowed past five minutes? *Suggested: yes.*
 7. The itch page says "no mature content". Change it for Night? *Before 6 only.*
