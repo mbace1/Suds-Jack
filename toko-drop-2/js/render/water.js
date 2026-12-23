@@ -239,6 +239,8 @@ export class Water {
   }
 
   // the frame clock: the bodies' way since the last frame goes in, and whatever never stops
+  // v191: something small lands in it: a torn piece of a gel (`r` m), on the ice a patch of its snow gone
+  land(x, z, r) { const E = this.P?.events.land; if (E) this.splash(x, z, Math.max(0.25, r * E.size), E.amp * 0.5); }
   step(dt) {
     if (!this.on || dt <= 0) return;
     const P = this.P, Bd = P.body, t0 = this.t, t1 = (this.t += dt);

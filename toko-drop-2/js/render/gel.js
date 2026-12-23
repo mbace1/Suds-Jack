@@ -15,8 +15,8 @@ import {
   uniform, positionLocal, normalLocal, normalView, positionViewDirection, cameraViewMatrix,
   materialEmissive, modelScale, vec3, vec4, float, sin, cos, exp, dot, normalize, clamp, max, abs, smoothstep, length, materialColor, materialOpacity,
   materialReference, attribute, varying, mix } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=190';
-import { styleName, styledBody } from './style.js?v=190';
+import { TUNING } from '../tuning.js?v=191';
+import { styleName, styledBody } from './style.js?v=191';
 
 const T = TUNING;
 

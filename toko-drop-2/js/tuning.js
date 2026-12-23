@@ -7,10 +7,10 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=190';
-import WAVES from './tuning/waves.js?v=190';
-import PICKUPS from './tuning/pickups.js?v=190';
-import MUSIC from './tuning/music.js?v=190';
+import { SPECIES } from './tuning/species/index.js?v=191';
+import WAVES from './tuning/waves.js?v=191';
+import PICKUPS from './tuning/pickups.js?v=191';
+import MUSIC from './tuning/music.js?v=191';
 
 export const TUNING = {
   render: {
@@ -227,12 +227,12 @@ export const TUNING = {
                   caustic: { at: 1.0, long: 0.42, wide: 0.36, k: 0.7, ring: 0, soft: 1 },
                   sky: { zenith: [0.16, 0.3, 0.62], horizon: [1.0, 0.66, 0.36], ground: [0.09, 0.11, 0.05], curve: 0.45,
                          sun: { color: [1.0, 0.8, 0.52], size: 0.05, radiance: 40, halo: 1.4, haloWidth: 0.22 } } },
-      sewer:    { sun: 0xd4ecdc, sunI: 1.0, at: [3, 22, 4],     ambient: 0x9cc6c0, ambientI: 0.42, env: 0.85 },
-      cistern:  { sun: 0xffc98e, sunI: 1.0, at: [-6, 10, -14],  ambient: 0x7fa2aa, ambientI: 0.40, env: 0.9, heroKey: [0.90, 0.90, 0.90] },
-      boiler:   { sun: 0xffbd7a, sunI: 1.3, at: [4, 9, -16],    ambient: 0xb49070, ambientI: 0.38, env: 0.8, heroKey: [0.90, 0.90, 0.90] },
-      river:    { sun: 0xfff4e2, sunI: 1.5, at: [8, 24, 10],     ambient: 0xd8ecff, ambientI: 0.62, env: 1.08, hero: 0.6 },
-      ice:      { sun: 0xfff8ee, sunI: 1.5, at: [-10, 22, 10],   ambient: 0xdceeff, ambientI: 0.66, env: 1.12, hero: 0.3 },
-      deep:     { sun: 0x6a8cff, sunI: 1.0, at: [0, 20, 2],     ambient: 0x4a5c8c, ambientI: 0.50, env: 0.7, heroKey: [0.62, 0.74, 0.90] },
+      sewer:    { sun: 0xd4ecdc, sunI: 1.0, at: [3, 22, 4],     ambient: 0x9cc6c0, ambientI: 0.42, env: 0.85, core: 1.6 },
+      cistern:  { sun: 0xffc98e, sunI: 1.0, at: [-6, 10, -14],  ambient: 0x7fa2aa, ambientI: 0.40, env: 0.9, heroKey: [0.90, 0.90, 0.90], core: 1.7 },
+      boiler:   { sun: 0xffbd7a, sunI: 1.3, at: [4, 9, -16],    ambient: 0xb49070, ambientI: 0.38, env: 0.8, heroKey: [0.90, 0.90, 0.90], core: 1.7 },
+      river:    { sun: 0xfff4e2, sunI: 1.5, at: [8, 24, 10],     ambient: 0xd8ecff, ambientI: 0.62, env: 1.08, hero: 0.6, core: 1.8 },
+      ice:      { sun: 0xfff8ee, sunI: 1.5, at: [-10, 22, 10],   ambient: 0xdceeff, ambientI: 0.66, env: 1.12, hero: 0.3, core: 2.4 },   // v191 `core`: a big gel over the blue ice went brown; its own colour shows
+      deep:     { sun: 0x6a8cff, sunI: 1.0, at: [0, 20, 2],     ambient: 0x4a5c8c, ambientI: 0.50, env: 0.7, heroKey: [0.62, 0.74, 0.90], core: 2.0 },
       core:     { sun: 0xff6ae0, sunI: 1.0, at: [-10, 18, -10], ambient: 0x6c48a8, ambientI: 0.42, env: 1.1 },
     },
     // the floors (render/floor.js `style`), linear rgb. The swirl winds the
@@ -1672,7 +1672,7 @@ export const TUNING = {
     whiten: 0.4,                           // a dying body glows its colour, this far toward white
     hitFlash: 1.0,                         // 1.x: emissive #ffffff for the flash (enemy.js:2650-2652)
     hitFlashJelly: 0.4,                    // 2.0: a jelly body flashes at 0.4, so the dent (blob.dent) reads through it
-    // v190 THE FLESH of a big body (render/flesh.js): size class `from` and up, or a radius of `r` m. Owner, 22 Dec 2026:
+    // v190 THE FLESH of a big body (render/flesh.js): size class `from` and up, or a radius of `r` m (v191: 0.97, so the campaign's first boss, a 150 hp cube, is cut too). Owner, 22 Dec 2026:
     // "think of a machine gun cutting into … a gelatin cube … actually physical deformation"; firm; it falls at death; then,
     // of v190's first try, whose shots ploughed it open from above: "it should be a 3d cube with holes and chunks. Imagine
     // what it would look like from a 3rd person cam. Then we need to simplify that to an isometric view".
@@ -1682,12 +1682,30 @@ export const TUNING = {
     // flies (`fling`). The body is a lattice of `cells` a side: `stiff`, `damp`, `gravity`, `punch` a shot's shove (m/s, over
     // `reach` m), `hold` how it keeps its stance, `rip` the stretch it gives at, `threads` what holds it while it lives. It dies
     // ripped in two through its last hole (`die`: `open` to the sides, `push` along the shot, `up`). `life` s on the floor
-    flesh: { on: true, from: 3, r: 1.05, share: 0.42, cut: [0.22, 0.4], deep: 1.7, high: [0.3, 0.93], edge: 0.8, wander: 0.1, grid: 40, cells: 7,
+    flesh: { on: true, from: 3, r: 0.97, share: 0.42, cut: [0.22, 0.4], deep: 1.7, high: [0.3, 0.93], edge: 0.8, wander: 0.1, grid: 40, cells: 7,
       dent: { give: 0.05, deep: 0.2, wide: 2.1, ring: 0.5, damp: 9, rate: 32, max: 8 }, lip: 0.05, chunk: 0.2, big: 1.35, threads: 0.3, lump: 0.05,
       fling: { back: [0.8, 2.4], side: 1.8, up: [3, 5] },
       stiff: 0.09, damp: 0.8, gravity: 12, punch: 26, reach: 0.95, hold: 0.008, rip: 0.8, tears: 14, life: [0.95, 1.2], melt: 0.6, max: 10, small: 0.012,
       die: { stiff: 1, rip: 0.7, open: 4, up: 1.6, push: 1.2 }, goo: { n: 2, speed: [2, 5], up: [1, 4], cone: 0.5, size: { min: 0.04, max: 0.09, skew: 1.3 } },
       flash: 0.1, shade: 0.75, dark: 0.55 },
+    // v191 WHERE IT IS TORN (render/place.js; owner, 22 Dec 2026: "look into the enemies and the arenas. How can we tie all
+    // these features and feels in?"). What is cut out of a gel obeys the floor it lies on, as the hero and the living do.
+    // Each world's numbers are × the pieces' own: `soft` how hard they pull back to their shape, `gravity`, `friction`,
+    // `life`, `thread` (how far a thread stretches; 0: none), `shatter` (the size they break as: over 1, in more pieces),
+    // `chunk` (how often a shot knocks one off), `puddle` (the goo they leave), `pop` (how high they jump); `melt` is
+    // when in their life they start to sink; `drag` is added, 1/s. `rule`: a rule brings its own world's jelly wherever it
+    // is played. `carry`: the share of the current and of the updraft they take. A look only. on: false is v190
+    place: { on: true,
+      of: {
+        sewer:   { soft: 0.75, melt: 0.8, thread: 1.5, puddle: 1.6 },                                                        // slime: long threads, wide puddles
+        cistern: { friction: 0.35, thread: 1.2, puddle: 1.3 },                                                                 // wet tiles: they skid a little
+        boiler:  { soft: 0.4, melt: 0.35, life: 0.9, thread: 1.4, chunk: 0.6, puddle: 2 },                                    // hot plates: limp, and running at once
+        river:   { friction: 0.5, life: 1.15, puddle: 0.7 },                                                                   // carried off
+        ice:     { soft: 2.6, friction: 0.03, melt: 1.7, life: 1.3, thread: 0, shatter: 1.8, chunk: 1.8, puddle: 0.4 },        // frozen: it shatters, and the bits skate
+        deep:    { gravity: 0.22, drag: 2.6, soft: 0.8, life: 1.45, melt: 1.3, thread: 1.6, pop: 1.25, puddle: 0.5 },          // under water: slow, and floating
+      },
+      rule: { slip: 'ice', current: 'river', sweep: 'cistern', dark: 'deep', updraft: 'boiler' },
+      carry: { current: 0.9, updraft: 0.45 } },
     // v189 THE TEAR (render/tear.js, render/fracture.js; owner, 22 Dec 2026: "way too busy … it should feel really gelatin
     // physics and ripping into these shapes and real breaks rather than random confetti"). A gel dies in a few big pieces
     // of ITSELF: 2 of a small one, 3, then 5 (`ways`: from this radius, these ways of breaking, fracture.js BREAKS), each a

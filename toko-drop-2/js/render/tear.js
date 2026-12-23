@@ -5,11 +5,12 @@
 // body's jelly in each instance's own colour, paler and brighter on a torn face, so you see what is skin and what is flesh.
 import * as THREE from 'three/webgpu';
 import { attribute, vec3, vec4, float, mix, cross, normalize, varying, clamp, dot, positionViewDirection, cameraViewMatrix, normalView } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=190';
-import { fracture, BREAKS } from './fracture.js?v=190';
-import { TearSim } from './tear-sim.js?v=190';
-import { GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=190';
-import { styleName, styledBody } from './style.js?v=190';
+import { PLACE } from './place.js?v=191';
+import { TUNING } from '../tuning.js?v=191';
+import { fracture, BREAKS } from './fracture.js?v=191';
+import { TearSim } from './tear-sim.js?v=191';
+import { GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=191';
+import { styleName, styledBody } from './style.js?v=191';
 
 const D = TUNING.death.tear, STRIDE = 28, PER = 32;
 const cache = new Map(), built = (fam, way) => { const k = fam + way; if (!cache.has(k)) cache.set(k, fracture(fam, way)); return cache.get(k); };
@@ -71,7 +72,7 @@ export class Tear {
 
   // a body torn: which way it breaks by its size
   kill(fam, r, o) {
-    const ways = [...D.ways].reverse().find(([from]) => r >= from)[1], way = o.way ?? ways[Math.floor(Math.random() * ways.length)];
+    const ways = [...D.ways].reverse().find(([from]) => r * PLACE.shatter >= from)[1], way = o.way ?? ways[Math.floor(Math.random() * ways.length)];
     return this.sim.add(built(fam, way), `${fam}:${way}`, { r, ...o });
   }
 
@@ -86,7 +87,7 @@ export class Tear {
       const A = m.ib.array, o = m.n++ * STRIDE, sy = (1 - k) ** 1.5, sx = 1 + (D.spread - 1) * Math.sin(k * Math.PI * 0.5) - k ** 6 * 0.9;
       for (let q = 0; q < 24; q += 3) { A[o + q] = p.c[0] + (p.X[q] - p.c[0]) * sx; A[o + q + 1] = p.X[q + 1] * sy + 0.004; A[o + q + 2] = p.c[2] + (p.X[q + 2] - p.c[2]) * sx; }
       this._c.setHex(p.hex).multiplyScalar(1 - (1 - D.dim) * Math.min(1, p.age / (p.life * D.melt))); A[o + 24] = this._c.r; A[o + 25] = this._c.g; A[o + 26] = this._c.b; A[o + 27] = Math.max(0, 1 - p.age / D.flash) * 0.7;
-      if (goo && k > 0) { const v = p.vol * p.r ** 3 * 0.012 * (k - p.poured); p.poured = k; goo.pour(p.c[0], p.c[2], p.r * 0.42, v, p.hex); }
+      if (goo && k > 0) { const v = p.vol * p.r ** 3 * 0.012 * PLACE.puddle * (k - p.poured); p.poured = k; goo.pour(p.c[0], p.c[2], p.r * 0.42, v, p.hex); }
     }
     for (const m of this.meshes.values()) { m.g.instanceCount = m.n; m.mesh.visible = m.n > 0; if (m.n) { m.ib.clearUpdateRanges(); m.ib.addUpdateRange(0, m.n * STRIDE); m.ib.needsUpdate = true; } }
     let n = 0;

@@ -4,11 +4,11 @@
 // rooms (v166) and the week's gauntlet (v167) all measure a room. Shared so the three draw their lines from the same
 // play: `lives`, when given, is what the hero walks in with (the gauntlet's three hits for the whole chain); the
 // result carries what it walks out with.
-import { createWorld, step } from '../js/sim/world.js?v=190';
-import { TUNING as T } from '../js/tuning.js?v=190';
+import { createWorld, step } from '../js/sim/world.js?v=191';
+import { TUNING as T } from '../js/tuning.js?v=191';
 import { readFileSync } from 'node:fs';
-import { rooms } from '../js/sim/director/campaign.js?v=190';
-import { TWISTS, shaped } from '../js/sim/daily.js?v=190';
+import { rooms } from '../js/sim/director/campaign.js?v=191';
+import { TWISTS, shaped } from '../js/sim/daily.js?v=191';
 import { SKILLS, LINE_SKILLS, prng, think } from './bot.mjs';
 import { scoreLines } from './lines.mjs';
 
