@@ -32,7 +32,7 @@ down to what is worth doing.
 | Hyper Dagger | 7 | too dark to judge distance until it is on you |
 | TURF | 6 | you cannot tell your side from theirs; the melee marker sits on people's eyes |
 | Slay Kallio | 6 | name plates cover faces; the bright Helsinki photos sit unused |
-| CONCRETE | 7 | the combo is printed over the skater; every trick is the same pose |
+| CONCRETE | 7 | every trick is the same pose (the combo is off the skater since v6) |
 | Pajatso | 7 | on a wide screen the pot, where the money lands, is cut off |
 | Toko Drop | 7 | the hero is the smallest, greyest thing on the screen |
 | Flash Prince | 7 | the first two screens are the hardest; help text is unreadable |

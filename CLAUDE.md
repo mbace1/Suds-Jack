@@ -1686,6 +1686,10 @@ ground scars, and the camera rig. Read this section before retuning anything —
 the numbers in it were reached by measurement and the reasons are recorded here.
 
 A hover racer on an open flatland cut by a canyon. Three.js r167, no build step.
+**v12 (2026-12-23): you can see where to go.** `js/route.js` draws a column of light
+on the gate, a ring that opens as you near it, and arrows on the sand along `wayX(z)`,
+which goes through the breaches; props keep off that line. three.js is in `powder/vendor/`
+(nothing comes from a CDN any more). `scripts/tapes/powder.cjs` has a bot that follows it.
 
 **The simulation** (`js/vehicle.js`). There is no lerp toward a target pose anywhere. The
 craft is a rigid body on **four sprung hover pads**, integrated at a fixed **120 Hz** on
