@@ -19,6 +19,20 @@
     Never `--no-verify`.
 -->
 
+## v191 — 2026-12-22
+**Torn jelly obeys the world it lies in**
+- Asked for (owner, 22 Dec: "look into the enemies and the arenas. How can we tie all these features and feels in? It's an arcade game with modern heart"). A look only: no score, damage, health, wave, mode or unlock changes.
+- **The floor's rule now moves the pieces too.** The hero and the living gels always felt it; what was cut out of them lay still. Pieces and halves drift with the river's current, are shoved out by the boiler's updraft, and slide on the ice.
+- **Each world's jelly is its own**: on the **ice** it is frozen stiff, holds no threads, breaks in more pieces and skates; on the **boiler's** hot plates it goes limp and runs to a puddle at once; in the **deep** it hangs in the water and sinks slowly; in the **sewer** the threads are long and the puddles wide; the **cistern** and the **river** splash where a piece lands. THE CORE takes the jelly of whichever rule is on. A campaign room on the neon grid takes its rule's, so its world is felt there too.
+- **The big ones keep their colour**: over the blue ice, in the boiler and in the deep a big gel went brown; more of its own colour shows from inside (no glow added).
+- THE SLUDGE, the campaign's first boss, is cut by your shots like the other big cubes (it was 7 cm too small).
+- A dead half gives way to the hero, so none lies over him.
+- New: `render/place.js`, `TUNING.death.place` (`on: false` is v190's), `test/place.mjs` (28 checks).
+- Not yet played by a person, on a phone or on WebGPU. No new strings.
+- Cache tokens `?v=190` → `?v=191`; HUD label → `2.0 · v191`
+
+---
+
 ## v190 — 2026-12-22
 **Every shot punches a hole in the big jellies**
 - Asked for (owner, 22 Dec: "test a bigger [jelly enemy] where smaller bullets really tear into the jelly flesh"; "think of a machine gun cutting into a block of butter, just making it a gelatin cube … actually physical deformation"). His word on the first try, whose shots ploughed the top open and whose dead slid, toppled or split: "none work. If I had to choose, 1 is ok"; "it should be a 3d cube with holes and chunks. Imagine what it would look like from a 3rd person cam. Then we need to simplify that to an isometric view"; the death about one second. A look only: no score, damage, health, wave, mode or unlock changes.

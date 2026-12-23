@@ -11,8 +11,9 @@
 // A part no flesh joins to the rest any more is a Flesh of its own, with the motion it had. Nothing is premade.
 //
 // Pure JS: no three.js, no DOM. A look only: what the gel IS (its circle, its hp) knows nothing of it.
-import { TUNING } from '../tuning.js?v=190';
-import { SOLIDS, mesh } from './fracture.js?v=190';
+import { PLACE, carried } from './place.js?v=191';
+import { TUNING } from '../tuning.js?v=191';
+import { SOLIDS, mesh } from './fracture.js?v=191';
 
 const C = () => TUNING.death.flesh, X0 = -1.16, Y0 = -0.12, L = 2.32, whole = new Map();
 const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
@@ -177,6 +178,13 @@ export class Flesh {
     this._lengths(); this.free = true; this.still = false; this.age = 0; P.set(X); return this;
   }
 
+  // v191: a dead part gives way to the hero, `reach` m round him: none lies over him
+  clear(x, z, reach) {
+    const { X, P } = this; let cx = 0, cz = 0, m = 0, r = 0; for (let q = 0; q < X.length; q += 3) if (this.mass[q / 3] < 4) { cx += X[q]; cz += X[q + 2]; m++; } if (!m) return;
+    cx /= m; cz /= m; const ex = cx - x, ez = cz - z, e = Math.hypot(ex, ez) || 1; for (let q = 0; q < X.length; q += 3) if (this.mass[q / 3] < 4) r = Math.max(r, -((X[q] - cx) * ex + (X[q + 2] - cz) * ez) / e);
+    const near = reach + r - e; if (near <= 0) return; const k = Math.min(0.12, near * 0.3) / e; for (let q = 0; q < X.length; q += 3) { X[q] += ex * k; X[q + 2] += ez * k; P[q] += ex * k; P[q + 2] += ez * k; } this.still = false;
+  }
+
   // a shove at `p` (its own space): the points near it take `v`, the nearer the more
   punch(p, vx, vy, vz, reach) { const { X, V } = this; for (let q = 0; q < X.length; q += 3) { const m = Math.exp(-(((X[q] - p[0]) ** 2 + (X[q + 1] - p[1]) ** 2 + (X[q + 2] - p[2]) ** 2) / (reach * reach))); V[q] += vx * m; V[q + 1] += vy * m; V[q + 2] += vz * m; } this.still = false; }
 
@@ -184,7 +192,8 @@ export class Flesh {
   // → the parts that ripped off
   step(dt, unit = 1, ax = 0, az = 0) {
     if (this.still) return [];
-    const off = this._give(dt), T = C(), { X, V, P, R, S, len, mass, H } = this, { a, b } = this.net, n = Math.max(1, Math.round(dt / (1 / 120))), h = dt / n, drag = Math.exp(-T.damp * h), G = T.gravity / unit, k0 = 1 - (1 - T.stiff * this.soft) ** (h * 120), hold = this.free ? 0 : T.hold, rips = [];
+    let tx = 0, tz = 0; if (this.free && (PLACE.cx || PLACE.cz || PLACE.out)) { const X = this.X; let x = 0, z = 0, low = 9; for (let q = 0; q < X.length; q += 3) { x += X[q]; z += X[q + 2]; low = Math.min(low, X[q + 1]); } if (low < this.floor + 0.05) [tx, tz] = carried(x * 3 / X.length, z * 3 / X.length); }   // the floor takes what lies on it (place.js)
+    const off = this._give(dt), T = C(), { X, V, P, R, S, len, mass, H } = this, { a, b } = this.net, n = Math.max(1, Math.round(dt / (1 / 120))), h = dt / n, drag = Math.exp(-(T.damp + (this.free ? PLACE.drag : 0)) * h), G = T.gravity * (this.free ? PLACE.gravity : 1) / unit, k0 = 1 - (1 - Math.min(0.5, T.stiff * this.soft * (this.free ? PLACE.soft : Math.sqrt(PLACE.soft)))) ** (h * 120), fr = Math.min(1, 0.3 * PLACE.friction), cw = [0, 0], hold = this.free ? 0 : T.hold, rips = [];
     for (let s = 0; s < n; s++) {
       for (let q = 0; q < X.length; q += 3) {
         V[q] = (V[q] - ax / unit * h) * drag; V[q + 1] = V[q + 1] * drag - G * h; V[q + 2] = (V[q + 2] - az / unit * h) * drag;
@@ -202,10 +211,11 @@ export class Flesh {
         if (!this.free) {
           // it stands: its foot stays where it is, and all of it leans back to its stance a little
           const foot = p % (H * H) < 2 * H ? 0.5 : hold; X[q] += (R[q] - X[q]) * foot; X[q + 1] += (R[q + 1] - X[q + 1]) * foot; X[q + 2] += (R[q + 2] - X[q + 2]) * foot;
-        } else if (X[q + 1] < this.floor) { X[q + 1] = this.floor; X[q] -= (X[q] - P[q]) * 0.3; X[q + 2] -= (X[q + 2] - P[q + 2]) * 0.3; }
+        } else if (X[q + 1] < this.floor) { X[q + 1] = this.floor; X[q] -= (X[q] - P[q]) * fr; X[q + 2] -= (X[q + 2] - P[q + 2]) * fr; }
         V[q] = (X[q] - P[q]) / h; V[q + 1] = (X[q + 1] - P[q + 1]) / h; V[q + 2] = (X[q + 2] - P[q + 2]) / h; most = Math.max(most, Math.abs(V[q]) + Math.abs(V[q + 1]) + Math.abs(V[q + 2]));
       }
       this.busy = most;
+      if (tx || tz) for (let q = 0; q < X.length; q += 3) { X[q] += tx * h; X[q + 2] += tz * h; }   // carried, not thrown
     }
     if (!rips.length) return off;
     let gone = 0;

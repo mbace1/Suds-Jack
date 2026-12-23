@@ -319,6 +319,12 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 - *Built 22 Dec (v190, for the owner to judge after playing it):* `render/flesh.js`, `TUNING.death.flesh`.
 - **Calls the agent made in v190 (not locks):** which bodies (size class 3 and up, or over 1.05 m round); holes land all over the face that was hit, on its least dug part; one shot in five takes a chunk off the top edge; a hole's inside is darker than the skin; the last shot always splits it (the one of the three deaths he could live with).
 
+### Decision 22 Dec 2026 — enemies, arenas and jelly are one idea (Mikael)
+- **Mikael:** "Look into the enemies and the arenas. How can we tie all these features and feels in? It's an arcade game with modern heart. Make sure campaign mode reflects it and is balanced."
+- **The one idea (the agent's reading, for Mikael to correct):** *everything is jelly, and the place decides how it breaks.* An enemy is a shape to tear; an arena is what that tearing does.
+- *Built 22 Dec (v191, for the owner to judge after playing it):* `render/place.js`, `TUNING.death.place`. Torn jelly takes the floor's rule (current, updraft, slip, dark, sweep) and its world's stiffness, weight and speed of melting. A look only.
+- **Calls the agent made in v191 (not locks):** the jelly goes by the RULE before the look, so the 17 campaign rooms on the neon grid feel their world too; THE CORE takes the jelly of the rule that is on; big gels show more of their own colour in the five worlds that turned them brown.
+
 ## 6. Sakurai principles (adopted 15 Nov 2026)
 
 **Source:** [kociden/sakurai-skill](https://github.com/kociden/sakurai-skill). It's an unofficial, fan-made AI summary of Masahiro Sakurai's YouTube series *桜井政博のゲーム作るには* and **not Sakurai's own words**. Agents load it as `.claude/skills/sakurai` (see `toko-drop-2/AGENTS.md`). Citations below use the skill's chapter (§) and video numbers (#NNN).
