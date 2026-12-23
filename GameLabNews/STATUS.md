@@ -37,16 +37,23 @@ Box path: `/workspace/gamelabnews/ue_roadmap_tests/`
 - `sculpt_tests/`: comparison sheets, QA contact sheet, Three.js scene sources (sculpt v2 + anchor C), audit notes
 - `CREDITS.md`: asset and tool credits (commercial/CC0 only)
 
-## Episodes in review (Claude's side, 22 Dec 2026)
-| # | Format | Length | Where |
+## Episodes in review (Claude's side, 23 Dec 2026)
+| # | Host | Length | Where |
 |---|---|---|---|
-| 01 So they dug | No host. Yacht Club Games | 50 s | `episodes/01-so-they-dug/` |
-| 02 The queue | No host. *Food Devils* and Steam's review queue | 53 s | `episodes/02-the-queue/` |
-| 03 Four numbers | **With the host.** Four stories in one bulletin. Guide voice and sound | 98 s | `episodes/03-four-numbers/` |
+| 03 Four numbers | **The anchor** (the owner's likeness). Four stories in one bulletin | 88 s | `episodes/03-four-numbers/` |
+| 04 Keep the sand | **Toko**. *Sandcastle*, one developer | 37 s | `episodes/04-keep-the-sand/` |
+| 05 Tiny patch | **Both**, talking to each other. Why a small fix is a huge download | 39 s | `episodes/05-tiny-patch/` |
+| 01 So they dug | None, narration only. Yacht Club Games | 46 s | `episodes/01-so-they-dug/` |
+| 06 Two doors | **Both**, two stories: a festival shuts and another opens; twenty laid-off developers now own their studio | 54 s | `episodes/06-two-doors/` |
+| 02 The queue | None, narration only. *Food Devils* and Steam's review queue | 53 s | `episodes/02-the-queue/` |
 
-- **Owner, 22 Dec:** the voice will be the owner's own, recorded later. Test more of the no-host format, and some with the host that are longer and cover several stories.
-- **Owner, after seeing them:** the longer video (03) is great, the shorter (02) is OK. Host designs are in test: **A** the anchor in the owner's likeness, **B** Toko talking.
-- None is approved. 01 and 02 are silent. 03 has a guide voice (Kokoro, Apache-2.0, never published) and real recorded sounds (CC0). The recording scripts are in each `script.md`.
+- **None is approved.** All six now have a guide voice and real recorded sounds (CC0). **The guide voice is never published:** the owner records the final one from each `script.md`.
+- **Owner, 22 Dec:** the anchor's look is OK; voice and pacing needed much work. Toko must feel different from the anchor: **orange here, never like a golf ball, more anime**. Make separate videos for Toko, for the anchor and with no host, and combine the hosts too.
+- **What that became:**
+  - *Voice:* a new guide voice, about 200 words a minute instead of 116, written as talk. Several takes of every paragraph, and the best one is kept (`lib/narrate.py`).
+  - *Pacing:* every cut, word and sound now hangs on a word of the voice (`lib/show.js`). Change the recording and the film re-times itself.
+  - *Anchor:* halftone print, large squared glasses, and the glasses are screens: the numbers appear in the lenses and the camera dives through one into the next story.
+  - *Toko:* flat manga ink (`lib/toko2d.js`): the traced face on an orange mask, headphones, a scarf, a hoodie, white gloves. Speed lines and big landing words instead of a news desk.
 - The review cuts have game footage in them, so they go straight to the owner and never into git.
-- **The bot's Faceted Anchor now has a printed version** (`lib/host.js`), with five designs. See them side by side with `tests/hosts.html`.
+- See the designs side by side: `tests/variations.html` (five anchors, five Tokos), `tests/hosts.html` and `tests/toko.html`.
 - **Needed from the bot:** the original GL logo file (`gl_logo_dark_transparent.png` in its `CREDITS.md`). `lib/gl-logo.svg` is a trace.
