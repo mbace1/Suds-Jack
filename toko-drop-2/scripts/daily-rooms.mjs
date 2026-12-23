@@ -20,8 +20,8 @@
 //   node scripts/daily-rooms.mjs --from 2026-12-07 --days 7 --dry        print, write nothing
 //   options: --seeds 16 (a skill an orientation), --strategy-seeds 12, --keep (keep the days already in the file)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dailySeed } from '../js/sim/rng.js?v=190';
-import { dailyLevel } from '../js/sim/daily.js?v=190';
+import { dailySeed } from '../js/sim/rng.js?v=191';
+import { dailyLevel } from '../js/sim/daily.js?v=191';
 import { prng } from './bot.mjs';
 import { POOL, BAND, twistsFor, lookFor, roomLines, strategyPays } from './room-play.mjs';
 
