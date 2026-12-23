@@ -382,7 +382,12 @@ try {
 // sit on the server and never be fetched. So every module that imports a
 // bumped module is bumped too, to a fixpoint — the page itself carries no
 // token (it is network-first) which is where the climb stops.
-const importsOf = f => [...(read(site, f) ?? '').matchAll(/from '\.\/([\w.-]+\.js)\?v=\d+'/g)]
+//
+// `import('./x.js?v=N')` is an import too. hub-entry.js is written that way
+// and nothing else, so it was never seen to import hub.js: its number stayed
+// put on every run while its bytes moved, and a browser holding the old copy
+// started the old hub beside the new one. Lanes had been moving it by hand.
+const importsOf = f => [...(read(site, f) ?? '').matchAll(/(?:from |import\()'\.\/([\w.-]+\.js)\?v=\d+'/g)]
   .map(m => `hub/${m[1]}`);
 const hubFiles = files.filter(f => /^hub\/[\w.-]+\.js$/.test(f));
 for (let moved = true; moved;) {
