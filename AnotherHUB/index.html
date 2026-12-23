@@ -10,18 +10,19 @@
   <meta name="description" content="Every game in the Suds Jack workshop on one page — vector tube shooters, gelatin bullet hell, voxel first-person survival, a paper route, and quiet stories that send you back outside." />
   <meta name="theme-color" content="#06070a" />
   <meta name="color-scheme" content="dark" />
-  <link rel="stylesheet" href="hub/hub.css?v=24" />
+  <link rel="stylesheet" href="hub/hub.css?v=25" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%2306070a'/><circle cx='8' cy='8' r='4' fill='%2335e8d8'/></svg>" />
 </head>
 <body>
   <div class="wrap">
     <header>
       <h1>Suds <span class="amp">Jack</span></h1>
+      <section class="attract" id="attract" aria-label="Now playing" hidden></section>
       <p class="sub">A workshop of browser games. Nothing to install, nothing to sign up for — pick a cabinet and press Play.</p>
     </header>
 
     <div class="rule"></div>
-    <p class="count" id="floor-head">The floor — in development</p>
+    <p class="count" id="floor-head">The floor — newest first</p>
 
     <main>
       <h2 class="sr-only" id="floor-sr">Games in development</h2>
@@ -53,10 +54,10 @@
     }
   </style>
 
-  <script type="module" src="hub/hub-entry.js?v=208"></script>
+  <script type="module" src="hub/hub-entry.js?v=218"></script>
   <script type="module">
     import { mountChat } from './toko/js/chat.js?v=26';
-    await import('./hub/hub.js?v=287');
+    await import('./hub/hub.js?v=298');
     window.__hub.chat = mountChat(document.querySelector('header'));
   </script>
 

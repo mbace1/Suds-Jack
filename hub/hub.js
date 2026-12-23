@@ -27,9 +27,11 @@ import { GAMES, SKETCHES } from './games.js?v=291';
 import { drawMarquee } from './art.js?v=29';
 import * as feedback from './feedback.js?v=13';
 import * as topics from './topics.js?v=13';
-import { LANGS, t, gameText, setLang, getLang, preferred, remember } from './i18n.js?v=11';
+import { LANGS, t, gameText, setLang, getLang, preferred, remember } from './i18n.js?v=12';
 import { watchPad, padPresent } from './pad.js?v=10';
-import * as room from './arcade.js?v=5';
+import * as room from './arcade.js?v=6';
+import { createAttract } from './attract.js?v=1';
+import * as run from './run.js?v=1';
 
 const el = (tag, cls = '', text = '') => {
   const e = document.createElement(tag);
@@ -47,6 +49,28 @@ function introSeen() {
 }
 
 // ── cabinets ───────────────────────────────────────────────────────
+// Every way into a game goes through here: the Play button, the cover, the big
+// screen and the coin. The cover used to be a bare link, so a game opened by
+// its picture was never marked as tried and cost no credit.
+function launch(game, e) {
+  if (e && (e.metaKey || e.ctrlKey || e.shiftKey)) return;     // a new tab is the browser's business
+  markPlayed(game.id);
+  room.sound.coin();
+  const gone = () => { location.href = launchPath(game); };
+  // The workshop's mark, in front of the game — which is where a studio
+  // logo belongs and is the one place it is not in the way of anything.
+  // Once per browser (playStingOnce's own key), skippable from the first
+  // frame, and the navigation happens when it is done EITHER WAY: if the
+  // import fails, or toko/ is not in this tree at all, the catch still
+  // sends you to the game. A nicety must never be the reason a Play button
+  // does nothing.
+  if (introSeen()) { if (!e) gone(); return; }
+  e?.preventDefault();
+  import('../toko/js/sting.js')
+    .then(m => m.playStingOnce('tokoSting')?.done ?? null)
+    .then(gone, gone);
+}
+
 function cabinet(game) {
   const card = el('article', 'cab');
   card.id = `cab-${game.id}`;
@@ -61,6 +85,7 @@ function cabinet(game) {
     frame.dataset.game = game.id;
     frame.setAttribute('aria-label', t('play.aria', { x: game.title }));
     frame.tabIndex = -1;                 // the Play button below is the real target
+    frame.addEventListener('click', e => launch(game, e));
   }
   const canvas = el('canvas', 'art');
   canvas.setAttribute('aria-hidden', 'true');
@@ -118,23 +143,7 @@ function cabinet(game) {
     go.dataset.game = game.id;
     // pressing Play is the only honest signal the hub has that you tried it —
     // it cannot know whether you liked it, and does not ask
-    go.addEventListener('click', e => {
-      markPlayed(game.id);
-      room.sound.coin();
-      // The workshop's mark, in front of the game — which is where a studio
-      // logo belongs and is the one place it is not in the way of anything.
-      // Once per browser (playStingOnce's own key), skippable from the first
-      // frame, and the navigation happens when it is done EITHER WAY: if the
-      // import fails, or toko/ is not in this tree at all, the catch still
-      // sends you to the game. A nicety must never be the reason a Play button
-      // does nothing.
-      if (introSeen() || e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      const gone = () => { location.href = launchPath(game); };
-      import('../toko/js/sting.js')
-        .then(m => m.playStingOnce('tokoSting')?.done ?? null)
-        .then(gone, gone);
-    });
+    go.addEventListener('click', e => launch(game, e));
   } else {
     // a dead button that says so beats a live one that 404s
     go = el('button', 'btn dead', `[ ${t('notup')} ]`);
@@ -684,6 +693,7 @@ function navigables() {
   // offsetParent is null for anything display:none — a filtered-out cabinet is
   // not somewhere the pad should be able to walk to
   return [
+    ...document.querySelectorAll('#attract:not([hidden])'),
     ...document.querySelectorAll('.cab'),
     ...document.querySelectorAll('.sketch'),
   ].filter(n => n.offsetParent !== null);
@@ -695,6 +705,7 @@ const target = row =>
   row.querySelector('.btn.play') || row.querySelector('.sketch-link') || row.querySelector('.btn.ghost');
 
 let sel = -1;
+let attract = null;                    // hub/attract.js, once its films are known
 
 function select(i, scroll = true) {
   const rows = navigables();
@@ -713,6 +724,12 @@ function columns() {
 }
 
 function move(dx, dy) {
+  // the big screen is a row of its own: sideways changes what is on it, down
+  // goes to the first cabinet, and up from the top row comes back to it
+  const big = attract && navigables()[0]?.id === 'attract' ? 1 : 0;
+  if (big && sel === 0 && dx) { attract.turn(dx); return; }
+  if (big && sel === 0 && dy > 0) return select(1);
+  if (big && dy < 0 && sel > 0 && sel <= columns()) return select(0);
   const step = dx + dy * columns();
   select(sel < 0 ? 0 : sel + step);
 }
@@ -729,11 +746,13 @@ document.addEventListener('keydown', e => {
 
 watchPad({
   dir(dx, dy) {
+    if (run.running()) return;
     if (!dx && !dy) return;          // the stick coming back to centre; nothing to move
     if (openPanel) { if (dx) openPanel.rate(ratingFromDir(dx)); return; }
     move(dx, dy);
   },
   press(i) {
+    if (run.running()) return;         // the game on the screen has the pad
     if (openPanel) {
       if (i === A) openPanel.send();
       if (i === B) openPanel.close();
@@ -1013,6 +1032,7 @@ function render() {
   showPlayed();
   wallRow();
   showVersions();
+  attract?.refresh();
   // a rebuild threw away the elements the selection pointed at
   sel = -1;
 }
@@ -1078,6 +1098,24 @@ if (!location.hash) room.powerOn();
 room.sound.start();                    // a no-op unless it was left switched on
 room.flicker();
 
+// the big screen, if this tree has any films for it
+{
+  const root = document.getElementById('attract');
+  // one coin, five games: hub/run.js, on top of this page
+  const begin = () => {
+    const over = () => { attract?.rest(false); render(); };
+    over.again = () => attract?.spin();
+    const five = run.draw(active(), readPlayed());
+    if (!five.length) return over();
+    return run.start({ games: five, t, lang: getLang, href: launchPath, played: markPlayed, coin: () => room.sound.coin(), tick: n => room.sound.tick(n), done: over });
+  };
+  if (root) createAttract({
+    root, games: active, t, launch, coin: () => room.sound.coin(), begin,
+    href: launchPath, line: g => gameText(g, 'tagline'),
+    version: id => window.__hub?.versions?.[id]?.v ?? '',
+  }).then(a => { attract = window.__hub.attract = a; }).catch(e => console.warn('[hub] no big screen', e));
+}
+
 // The code. What it reveals is a cabinet that was in the catalogue the whole
 // time — re-rendering is the entire unlock, because `active()` reads `unlocked`
 // rather than having been handed a list.
@@ -1095,7 +1133,7 @@ room.konami(() => {
 // its own ?v= token: a second instance of feedback.js has its own endpoint
 // configuration, which is a bug that only shows up after the next token bump.
 window.__hub = {
-  games: GAMES, sketches: SKETCHES, feedback, topics, room,
+  games: GAMES, sketches: SKETCHES, feedback, topics, room, run,
   // GETTERS, not the arrays. The counter reads `__hub.active` and expects a
   // list, and these two now depend on whether the secret cabinet is unlocked —
   // handing over a snapshot would freeze it at whatever was true when hub.js
