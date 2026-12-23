@@ -78,10 +78,11 @@ const look = page => page.evaluate(() => {
 });
 // Play by tapping: the first button of every card; tap the scene to hurry a
 // hop or a stamp along. Returns everything it saw.
-async function playOut(page, { maxSteps = 600, pick = () => 0, onCard = null } = {}) {
+async function playOut(page, { maxSteps = 600, pick = () => 0, onCard = null, onStep = null } = {}) {
   const seen = { scenes: new Set(), kinds: new Set(), boards: 0, signs: [], stamps: [], cards: [], bad: [], clocks: [], strips: [], end: false, reveals: new Set(), trams: [], lands: new Set(), plates: new Set(), wx: new Set(), stakes: [], cars: new Set(), layers: new Set() };
   for (let i = 0; i < maxSteps; i++) {
     const s = await look(page);
+    if (onStep) await onStep(s);
     seen.scenes.add(s.scene); if (s.board) seen.boards++; if (s.sign) seen.signs.push(s.sign); if (s.stamp) seen.stamps.push(s.stamp);
     if (s.rev) seen.reveals.add(s.rev); if (s.tram) seen.trams.push(s.tram); if (s.car) seen.cars.add(s.car); for (const l of s.layers) seen.layers.add(l); if (s.land) seen.lands.add(s.land); if (s.plate) seen.plates.add(s.plate); seen.wx.add(s.wx); seen.stakes.push(...s.stakes);
     if (s.overflow) seen.bad.push('the page scrolled or overflowed');
@@ -118,9 +119,9 @@ server.listen(0, '127.0.0.1', async () => {
         runs: [...document.querySelectorAll('#mutRow .run[data-run]')].map(r => ({ id: r.dataset.run, open: !r.classList.contains('locked'), lit: r.classList.contains('on') })),
         goal: document.getElementById('titleGoal').textContent, play: document.getElementById('play').textContent,
         links: ['dailyLink', 'weekLink', 'liveLink'].filter(id => { const e = document.getElementById(id); return e && !e.hidden && getComputedStyle(e).display !== 'none'; }) }));
-      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '3.24' && /v3\.24/.test(t.hero));
+      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '3.30' && /v3\.30/.test(t.hero));
       ok(`it is Act 1, in Helsinki (${await page.evaluate(() => document.getElementById('titleWhen').textContent)})`, await page.evaluate(() => /^Act 1 · Helsinki · 07:00/.test(document.getElementById('titleWhen').textContent)));
-      ok(`the ladder: EASY open and lit, three locked (${t.runs.map(r => r.id + (r.open ? '' : '🔒')).join(' ')})`, t.runs.map(r => r.id).join() === 'easy,medium,hard,night' && t.runs[0].open && t.runs[0].lit && t.runs.slice(1).every(r => !r.open) && t.run === 'easy');
+      ok(`the ladder: EASY open and lit, three locked, and the long shift locked beside them (${t.runs.map(r => r.id + (r.open ? '' : '🔒')).join(' ')})`, t.runs.map(r => r.id).join() === 'easy,medium,hard,night,long' && t.runs[0].open && t.runs[0].lit && t.runs.slice(1).every(r => !r.open) && t.run === 'easy');
       ok(`the goal and the button (${t.goal} · ${t.play})`, /^Three deliveries before 08:15/.test(t.goal) && t.play === 'START SHIFT');
       ok(`no daily, week or LIVE before NIGHT (${t.links})`, !t.links.length);
       // the same address with a pinned shift, so the gate sees the same one
@@ -234,9 +235,10 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── the old trams from inside (v3.3): seed 1197's EASY rides the museum tram, then an Nr II
+    // (&written: the shift as v3.21 dealt it, so the trams it rides are the ones named)
     {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
-      await page.goto(`${base}/toko-move/?run=easy&seed=1197`, { waitUntil: 'load' }); await ready(page);
+      await page.goto(`${base}/toko-move/?run=easy&seed=1197&written`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       const seen = await playOut(page, { maxSteps: 260 });
       // the in-car sign names the model too, but a hurried tap skips it in a frame; the tram at the stop stays
@@ -507,6 +509,12 @@ server.listen(0, '127.0.0.1', async () => {
       await page.goto(`${base}/toko-move/?run=easy&seed=1111`, { waitUntil: 'load' }); await ready(page);
       const st = await page.evaluate(() => { const r = document.getElementById('play').getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0; });
       ok('a phone held sideways shows START without scrolling', st);
+      // (v3.27) and so does a returning player's title: the long shift open beside the four, the missions' map
+      { const c2 = await browser.newContext(SIDEWAYS); await seedRuns(c2, { easy: { done: true, stars: 1, best: 40, plays: 1 } }); const p2 = await c2.newPage();
+        await p2.goto(`${base}/toko-move/?run=medium&seed=1111`, { waitUntil: 'load' }); await ready(p2);
+        const s2 = await p2.evaluate(() => { const r = document.getElementById('play').getBoundingClientRect(), rows = new Set([...document.querySelectorAll('#mutRow .runList:not(.missionList) .run')].map(x => Math.round(x.getBoundingClientRect().top))); return { fits: r.bottom <= innerHeight && r.top >= 0, bottom: Math.round(r.bottom), h: innerHeight, card: Math.round(document.querySelector('#title .card').getBoundingClientRect().height), rows: rows.size, short: document.querySelector('[data-run="long"] .runNs')?.offsetParent !== null, extra: [...document.querySelectorAll('#title .card > *')].filter(e => e.getClientRects().length).map(e => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height)).join(' ') }; });
+        ok(`and so does a returning player's, with the long shift open (${JSON.stringify(s2)})`, s2.fits && s2.rows === 1 && s2.short);
+        await c2.close(); }
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       const seen = await playOut(page, { maxSteps: 60 });
       ok(`sideways, every card fits beside the scene ${seen.bad.slice(0, 2).join(' | ')}`, !seen.bad.length && seen.cards.length >= 4);
@@ -536,6 +544,48 @@ server.listen(0, '127.0.0.1', async () => {
       ok('no page or network errors (the board)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
+    // ── the long shift (v3.26): open beside MEDIUM once EASY is done, its rules on the title,
+    // and its dots grow with the jobs instead of counting down to a last one
+    for (const lang of ['en', 'fi']) {
+      const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 1, best: 40, plays: 1 } });
+      const page = await ctx.newPage(), errs = watch(page);
+      await page.goto(`${base}/toko-move/?lang=${lang}`, { waitUntil: 'load' }); await ready(page);
+      const row = await page.evaluate(() => { const a = document.querySelector('#mutRow [data-run="long"]'); return a ? { open: a.tagName === 'A', text: a.textContent } : null; });
+      ok(`${lang}: the long shift is listed and open once EASY is done (${row?.text})`, row?.open && (lang === 'en' ? /THE LONG SHIFT.*no end/.test(row.text) : /PITKÄ VUORO.*ei loppua/.test(row.text)));
+      await page.goto(`${base}/toko-move/?run=long&seed=7&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
+      const goal = await page.evaluate(() => document.getElementById('titleGoal')?.textContent || '');
+      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Jobs keep coming until 10:00, .*Three late drops and it is over.*Stars at 5, 10, 15 jobs\.$/.test(goal) : /^Keikkoja tulee kello 10\.00 asti, .*Kolme myöhästymistä.*Tähdet 5, 10, 15 keikasta\.$/.test(goal));
+      if (lang === 'en') {
+        await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
+        let done = 0; for (let i = 0; i < 160 && done < 2; i++) { const t = await look(page); if (t.end) break;
+          done = await page.evaluate(() => window.__tm3.state().done); if (t.buttons.length && !t.busy) await page.tap('#v3panel .eventOpt[data-i="0"]').catch(() => {}); await page.waitForTimeout(250); }
+        const dots = await page.evaluate(() => document.getElementById('v3dots').textContent);
+        ok(`the dots are the jobs so far and the one under way, with no last one (${done} done: "${dots}")`, done >= 2 && dots.replace(/[^●○]/g, '').length === done + 1);
+      }
+      ok(`no page or network errors (the long shift, ${lang})`, !errs.length, errs.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
+    // ── the long shift's end (v3.30): LONG 28, tapped through, is five jobs and three late drops — one star.
+    // The end card names the two trade-offs that star opens and offers the result as a line to send; and the
+    // next shift's draft pool has them
+    {
+      const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 1, best: 40, plays: 1 } });
+      const page = await ctx.newPage(), errs = watch(page);
+      await page.goto(`${base}/toko-move/?run=long&seed=28`, { waitUntil: 'load' }); await ready(page);
+      await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
+      const seen = await playOut(page, { maxSteps: 400 });
+      const end = await page.evaluate(() => ({ t: document.getElementById('endTitle').textContent, stars: document.querySelector('.runStars')?.textContent || '', opened: [...document.querySelectorAll('.runOpened')].map(e => e.textContent),
+        grid: document.querySelector('#endStats .dailyGrid')?.textContent || '', btn: document.getElementById('shareLong')?.textContent || '', text: window.__tm3.result?.text || '', gained: window.__tm3.result?.gained || [] }));
+      ok(`the long shift ends on its jobs and its stars (${end.t} ${end.stars})`, seen.end && end.t === '5 JOBS' && end.stars === '★☆☆');
+      ok(`its first star opens two trade-offs for every draft after it (${end.opened.join(' | ')})`, end.gained.join() === 'thermos,charm' && end.opened.includes('NEW IN EVERY DRAFT: A THERMOS') && end.opened.includes('NEW IN EVERY DRAFT: CHARM'));
+      ok(`and the result is a line to send (${end.text.split('\n').slice(0, 2).join(' / ')})`, /^Toko Move · The Long Shift · 5 jobs ★☆☆\n[🟩🟨]{5} · €\d+/u.test(end.text) && end.btn === 'COPY THE RESULT' && /^[🟩🟨]{5}$/u.test(end.grid));
+      await page.goto(`${base}/toko-move/?run=easy&seed=3`, { waitUntil: 'load' }); await ready(page);
+      await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
+      const pool = await page.evaluate(() => window.__tm3.state().run.perkPool);
+      ok(`the next shift drafts from them too (${pool.join(', ')})`, pool.join() === 'shoes,pass,map,thermos,charm');
+      ok('no page or network errors (the long shift\'s end)', !errs.length, errs.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
     // ── the day (v3.23) and the area (v3.24): EASY 7 is the Helsinki Festival with its drops east
     // of the bridge, said on the shift's first card, in both languages
     for (const [lang, want] of [['en', 'HELSINKI FESTIVAL · TIPS +€2 · FULLER TRAMS · DROPS EAST OF THE BRIDGE'], ['fi', 'HELSINGIN JUHLAVIIKOT · TIPIT +2 € · TÄYDEMMÄT RATIKAT · KOHTEET SILLAN ITÄPUOLELLA']]) {
@@ -550,6 +600,27 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`no page or network errors (the day, ${lang})`, !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
+    // ── nothing stands still (v3.28): a moment keeps drifting after its push, a card's buttons come in
+    // one after another, the day's line is drawn in, the end card's stars land one at a time; and with
+    // reduced motion asked for, none of it runs
+    for (const calm of [false, true]) {
+      const ctx = await browser.newContext({ ...PHONE, reducedMotion: calm ? 'reduce' : 'no-preference' }), page = await ctx.newPage(), errs = watch(page);
+      await page.goto(`${base}/toko-move/?run=easy&seed=7`, { waitUntil: 'load' }); await ready(page);
+      const title = await page.evaluate(() => getComputedStyle(document.getElementById('title')).animationName);
+      await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
+      const first = await page.evaluate(() => ({ opts: [...document.querySelectorAll('#v3panel .eventOpt')].map(b => { const c = getComputedStyle(b); return [c.animationName, parseFloat(c.animationDelay)]; }), day: getComputedStyle(document.querySelector('#v3panel .evAt')).animationName }));
+      let moment = null;
+      const seen = await playOut(page, { maxSteps: 400, onStep: async () => { if (!moment) moment = await page.evaluate(() => document.getElementById('v3').classList.contains('moment') ? getComputedStyle(document.getElementById('v3frame')).animationName : null); } });
+      const stars = await page.evaluate(() => { const e = document.querySelector('.runStars'); return e ? { n: e.querySelectorAll('.st').length, text: e.textContent, anim: getComputedStyle(e.querySelector('.st')).animationName } : null; });
+      if (!calm) {
+        ok(`a moment keeps drifting in on the courier after its push (${moment})`, /v3push/.test(moment || '') && /v3breathe/.test(moment || ''));
+        ok(`a card's buttons come in one after another (${first.opts.map(o => o.join(' ')).join(' · ')})`, first.opts.length === 3 && first.opts.every(o => o[0] === 'v3opt') && first.opts[0][1] < first.opts[1][1] && first.opts[1][1] < first.opts[2][1]);
+        ok(`the day's line is drawn in (${first.day}), and the title's picture drifts (${title})`, first.day === 'v3day' && title === 'v3title');
+        ok(`the end card's stars land one at a time, and still read as stars (${stars?.text})`, seen.end && stars?.n === 3 && /^[★☆]{3}$/.test(stars.text) && stars.anim === 'v3star');
+      } else ok(`with reduced motion asked for, none of it runs (${[moment, first.opts[0]?.[0], first.day, title, stars?.anim].join(' ')})`, [moment, first.opts[0]?.[0], first.day, title, stars?.anim].every(a => a === 'none') && seen.end);
+      ok(`no page or network errors (motion${calm ? ', calm' : ''})`, !errs.length, errs.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
     // ── cards made from modules (v3.22): the same seed without &written deals made
     // cards among the written ones, three buttons on the phone, and in Finnish too
     for (const lang of ['en', 'fi']) {
@@ -559,7 +630,7 @@ server.listen(0, '127.0.0.1', async () => {
       const seen = await playOut(page, { maxSteps: 400 }), made = seen.cards.filter(c => c.cardId.startsWith('m:'));
       ok(`${lang}: a shift deals cards made from modules (${made.map(c => c.cardId).join(', ') || 'none'})`, made.length >= 1 && seen.end);
       ok(`${lang}: each with three buttons on the screen`, made.every(c => c.buttons.length === 3 && c.buttons.every(b => b.inside)));
-      if (lang === 'fi') ok(`and its line is Finnish (${made[0]?.line.slice(0, 60)})`, made.every(c => !/\b(the|is|with|has|your)\b/.test(c.line) && /[äö]/.test(c.line)));
+      if (lang === 'fi') ok(`and its line is Finnish (${made[0]?.line.slice(0, 60)})`, made.every(c => c.line.length > 20 && !/\b(the|is|with|has|your|and|of|to)\b/i.test(c.line)));
       ok(`no page or network errors (made cards, ${lang})`, !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }

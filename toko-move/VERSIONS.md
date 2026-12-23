@@ -1,5 +1,192 @@
 # Toko Move — versions
 
+## v3.30 — 2026-11-12
+
+**SOMETHING TO CHASE** — the long shift had stars and nothing behind them.
+
+- **Its stars open the trade-off perks, for good.** The six trade-offs
+  (v3.24) were drawn two a shift as the draft's special third button. Each
+  star of The Long Shift now puts two of them in every draft after it, on
+  every run: one star *A thermos* and *Charm*, two *A bike* and *Take it
+  easy*, three *Hustle* and *Nerve* (`LONG_PERKS`, `perkPool(done, stars)`).
+  The end card names what a shift just opened (*NEW IN EVERY DRAFT: …*) and
+  only that; stars are kept, never lost.
+  - A trade-off is never the first button beside a plain perk, so tapping
+    the first option is no worse off for having opened them. Measured, 60
+    seeds, first-button bot, none opened → all six: EASY 60 → 60, MEDIUM
+    48 → 48, HARD 32 → 36, NIGHT 27 → 24.
+  - A mission's draft stays its own.
+- **A result to send.** The long shift's end card has the shift as a line:
+  how far, a square a job (green on time, yellow late), the euros and the
+  build, with COPY THE RESULT (`longShare`). Nothing is sent anywhere; it
+  is your clipboard.
+- Gates: `test/long.mjs` (+7), `test/play.cjs` plays LONG 28 to its end on a
+  phone: five jobs, one star, the two perks named, the line, and the next
+  shift drafting from them.
+
+## v3.29 — 2026-11-11
+
+**THE MAP FROM THE PAD, AND THE TRAILER CAUGHT UP**
+
+- **The map from a pad.** v3.27 could close the map from a controller but
+  not open it: that still took a tap. A shoulder button (L1 or R1; M on a
+  keyboard) now opens it from any card and closes it again, and the corner
+  map says so while a pad is connected (*L1 · MAP*). `test/pad.cjs` opens
+  and closes it from the stubbed DualSense.
+- **The trailer** (`tools/film3.cjs`) had been filmed at v3.21, and since
+  v3.22 a seed no longer deals what it dealt then.
+  - Its thirteen run takes are pinned with `&written` (the shift as v3.21
+    dealt it), so each still shows what its caption names.
+  - Three new takes, of what a shift draws now: a card made from parts
+    (*Thirty thousand strangers to meet.*), the day on the first card (*No
+    two days the same.*), and the long shift's draft with its special third
+    (*The Long Shift. Until you drop.*).
+- **The store page** (`store/ITCH.md`): the long shift, the drawn day, area
+  and perk, the made cards, and the keys (M for the map, the arrows on the
+  title and the end card).
+
+## v3.28 — 2026-11-11
+
+**NOTHING STANDS STILL** — the owner: *"Animations?"* (and, on v3.17: *"a longer
+loop of travel, animations and choices"*). A pass with the art the repo holds;
+no picture was drawn or changed.
+
+- **What already moved**: the layered scenes (the tram's window scrolling,
+  the car and its riders swaying, the tram driving in and out of the stop,
+  the weather), the map's hops, the card's stamp, the euros rolling.
+- **What stood still, and moves now** (`play.js`):
+  - **The moments** (the owner's illustrations, one flat picture each) pushed
+    in for 2.4 s and then froze for as long as the card was read. They now
+    keep drifting in on the courier's face, slowly, and back.
+  - **A card's buttons** come in one after another instead of all at once.
+  - **The day's line** (v3.23) is drawn in under a yellow rule.
+  - **The end card's stars** land one at a time.
+  - **The title's picture** drifts behind the card.
+- All of it stops when the device asks for reduced motion.
+- **What needs art** (asked for in PR #633 §7): the courier walking, sitting
+  down and turning; the tram's doors; riders stepping on and off; the gull.
+  Code can move a picture; it cannot make a figure take a step.
+- `test/play.cjs`: each of the five runs its animation on a phone, the stars
+  still read as stars, and none of it runs with reduced motion asked for.
+- `test/stranger.cjs` (the real-time game behind `?classic`, untouched here):
+  its ladder case played a fresh random shift each run, and on about one
+  EASY shift in four a stranger who only taps finishes before the shift's one
+  event card comes up, so the gate failed one full run in three with nothing
+  wrong. The case is pinned to an EASY shift now (`?classic&run=easy&shift=1`).
+
+## v3.27 — 2026-11-11
+
+**THE PAD ON EVERY SCREEN** — the owner: *"Dualsense with ipad doesn't work."*
+
+- **What was wrong.** The pad reached Toko Move only through its cards: the
+  arcade's bridge (`hub/padkeys.js`) turns a pad's buttons into keys, and
+  only a card listened to them (v3.20). START SHIFT, the run list, the end
+  card and the map answered a tap or a click and nothing else, so with only
+  a controller the game could not even be started. On an iPad, a controller
+  is often the only thing in your hands.
+- **Now** (`play.js`):
+  - **The title and the end card**: the d-pad (the bridge's arrow keys,
+    `hub/games.js`) walks the screen's buttons and links, lit in yellow;
+    cross presses the lit one, or the screen's main button when nothing is
+    lit (START SHIFT; NEXT, else AGAIN). A touch puts the light out.
+  - **A card**: cross, circle, square are its three buttons as before, and
+    each button now wears its pad button while a pad is connected (✕ ○ □ on
+    a DualSense, A B X on another pad).
+  - **The map**: any face button closes it.
+  - Triangle still hurries what is playing; holding Options (Start) still
+    goes back to the arcade.
+- **Tested without the hardware**: `test/pad.cjs` (new) gives the page a
+  DualSense through the browser's own Gamepad API and plays from the title
+  to the end card with nothing else: the d-pad lighting the title, cross as
+  START SHIFT, ✕ ○ □ on the cards, a whole shift answered, the map closed
+  from the pad, cross on the end card going to NEXT. A real iPad and
+  DualSense were not available here.
+- **A phone held sideways** keeps START on screen. The title card scrolls
+  inside on a short screen, and a returning player's card (the missions' map,
+  the day's errand, the missions) had START 6 px under the edge, before the
+  long shift as well as after it. On a short screen START now comes straight
+  under the title, with the runs and the missions below it; the run row is
+  five names wide, and the long shift shows there as *∞ LONG*.
+- `test/play.cjs`: the ladder check knows the long shift sits locked beside
+  the four runs on a first visit (v3.26), and the sideways check now covers
+  a returning player's title too.
+
+## v3.26 — 2026-11-11
+
+**THE LONG SHIFT** — the owner's *"the game actually becomes like a roguelike,
+and no strict missions are needed"*, as a run: one that does not end until
+you do.
+
+- **An endless run** (`runs.js` `LONG`), beside the ladder rather than on it:
+  it opens once EASY is done (finishing EASY now says *MEDIUM IS OPEN* and
+  *THE LONG SHIFT IS OPEN*), and the ladder is the four runs it was.
+  - Jobs keep coming until three late drops or ten o'clock end it (a
+    three-hour shift, 07:00–10:00, `shiftMin`).
+  - Every job's clock is 6% shorter than the last (`ramp`): about 1.5× the
+    best route on the first jobs, 0.9× from the ninth.
+  - The day, the area, the drawn perks, the forks and the made cards come as
+    on any run; the deck never runs out (made cards fill what the written
+    ones lack, 24 a shift).
+  - **Stars for how far it went**: one at 5 jobs, two at 10, three at 15,
+    struck out or not. Its best is jobs, not euros, and the run list shows it
+    (*Until you drop · best 12 jobs*).
+- **The screen**: the title says how it ends; the job dots grow with the
+  jobs (the last nine, with the count before them) instead of counting down
+  to a last one; the end card leads with the jobs, says what ended it and
+  how many the next star needs.
+- **Measured** (`test/long.mjs`, 60 shifts): the board-reading bot does 12
+  jobs on the median (best 16), the tapper 8 (best 13); most shifts end on
+  the strikes. So three stars ask for a top-fifth shift.
+- In Finnish too (*PITKÄ VUORO*, *Kunnes uuvut*).
+- **Gates.**
+  - `test/long.mjs` (new, also in CI): not a rung, opened by EASY, the save
+    (stars by jobs, best by jobs), it ends both ways, the deck holds, the
+    ramp, the measured band.
+  - `test/runs.mjs`: finishing EASY opens MEDIUM and the long shift.
+  - `test/play.cjs`: the long shift listed and open after EASY, its title in
+    English and Finnish, its dots growing with the jobs.
+
+## v3.25 — 2026-11-11
+
+**MORE PARTS** — the owner's *"100x content so it never feels stale"*, taken
+further: every part added multiplies the cards the modules make.
+
+- **The modules grow** (`js/modules.js`): 41 people (+15), 32 wants (+12) and
+  25 twists (+11), which is **32,800 cards** before the third is drawn,
+  against 7,500 in v3.22.
+  - **New people:** a sailor on shore leave, a woman in a moose costume, a
+    retired opera singer, a man walking three dachshunds, a climber with a
+    crash pad, a bride on her way to the church, a nurse home from the
+    night shift…
+  - **New wants:** on foot, a map held upside down, a flat tyre, eight
+    pizza boxes, the way to the public sauna; aboard, the tram doors, the
+    crossword's last word, a pickpocket; at the stop, a proposal and a
+    dropped ring, a drone over the wires, free ice cream (sun only). For
+    NIGHT, two more strange ones: a whistler who keeps pace with the
+    streetlights (on foot), and someone at the stop waiting for the tram
+    that left an hour ago.
+  - **New twists:** a trumpet in an open window, a gull eating a whole
+    croissant, a ferry horn, a name day, the ice groaning on the bay (snow),
+    a very large moon (night)…
+- **The days bring the new ones out**: ice cream on a heatwave, the sauna on
+  the first snow, the crossword on a quiet Sunday, the map for the cruise
+  ships, the whistler and the last tram under a full moon.
+- Every new line is in Finnish. A sample of 3,000 made cards in every
+  weather and hour translates whole.
+- **Measured** (`test/journey.mjs`, 60 seeds, reader · tapper): EASY 60 · 57,
+  MEDIUM 58 · 52, HARD 53 · 34, NIGHT 46 · 28. The ladder holds; NIGHT's two
+  new waits cost the reader four shifts in sixty.
+- **Gates.**
+  - `test/modules.mjs`: at least 40 people, 32 wants and 25 twists, over
+    30,000 cards, and every place with its share of wants.
+  - `test/journey.mjs`: the regulars check asks that a standing rose, not
+    that it is exactly 4 (it reads the shift's end, and a seed may visit the
+    same regular twice).
+  - `test/play.cjs`: the museum-tram test that names EASY 1197's rides plays
+    it `&written`; the Finnish check on a made card's line looks for English
+    words left in it, rather than for an ä or ö (*"Tikkaita kantava mies
+    katsoo istumapaikkaasi hyvin toiveikkaasti"* has neither).
+
 ## v3.24 — 2026-11-09
 
 **THE SHIFT, DRAWN** — the rest of v3.23's step toward the owner's *"like a
