@@ -19,7 +19,7 @@ even when the code is otherwise correct, tested and pretty.
 | `eeri/` | `eeri/PHASING.md` first, then `DESIGN.md`, `ART_BRIEF.md`, `VERSIONS.md` | multi-agent; PHASING supersedes on conflict |
 | `kindling/` | `BETTERMENT_OWNER_DIRECTION.md` | newest authority; supersedes older "cozy hut" calls |
 | `toko/` | `toko/BRAND.md` | two colours only, geometry invariants |
-| `gameoflife/` | `gameoflife/EXPERIENCES.md` + `ideas/` | read before adding an experience |
+| `gameoflife/` | `gameoflife/PLAN_2.0.md` (direction), `gameoflife/EXPERIENCES.md` + `ideas/` | read before adding an experience |
 
 **When canon is deliberately overridden**, the override is recorded in the file
 that breaks it, naming what it contradicts. Example: `piritori/js/fight.js`

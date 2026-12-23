@@ -394,23 +394,10 @@ code at 192×128 from `palette.js`, no image assets.
 Module imports carry `?v=N` cache-busters; bump them together when shipping
 to `gh-pages` so clients pick up coherent versions.
 
-## Roadmap — an expanding experience
+## Roadmap
 
-The owner's 2026-07 master idea queue is **fully shipped** (see
-`ideas/2026-07-master-ideas.md`). Remaining ideas, roughly in order; each lands
-as its own small versioned addition:
-
-- ✅ **Seasonal awareness**: invitations that know winter from summer — done,
-  `nature.js` `season()`, and now **hemisphere-aware** (see below).
-- ✅ **A day-shape**: done — `daySlot()` greeting + the living hub sky follow the
-  hour, and evening swaps the invitation for a poem.
-- ✅ **Sound garden**: done — the hub's ambient bed grows one voice per *accepted*
-  invitation (see below). Screen time never earns one.
-- **More experiences**: seed-to-tree patience garden; a tide/moon rhythm toy; a
-  mycelium maze. (The hedgerow/Hooper's-rule idea shipped as `hedge`.)
-- **Shared feedback**: opt-in export of feedback to an issue/form endpoint,
-  replacing the copy-paste loop.
-
+The plan for 2.0 is in [`PLAN_2.0.md`](PLAN_2.0.md). The owner's 2026-07 idea
+queue is fully shipped.
 
 ### The sound garden
 
