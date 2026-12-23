@@ -25,6 +25,7 @@ import { Fx } from './fx.js?v=5';
 import { Input } from './input.js?v=5';
 import { Audio } from './audio.js?v=5';
 import { randomSeed, clamp, lerp } from './rng.js?v=5';
+import { tell } from './words.js?v=5';
 
 // ── Tuning ─────────────────────────────────────────────────────────────────
 // The view is anchored on its WIDTH, not its height. This is a side-on game
@@ -241,7 +242,7 @@ function updateHud() {
   el.dist.textContent = Math.floor(dist) + 'm';
   el.speed.textContent = Math.round(skater.speed) + ' km/h';
   el.score.textContent = Math.floor(score).toLocaleString();
-  el.hi.textContent = hi ? 'best ' + hi.toLocaleString() : '';
+  el.hi.textContent = hi ? tell('best {n}', { n: hi.toLocaleString() }) : '';
   el.lightFill.style.width = (clamp(light / LIGHT_CAP, 0, 1) * 100).toFixed(1) + '%';
   if (fever > 1) {
     el.fever.style.opacity = '1';
@@ -302,9 +303,9 @@ function gameOver() {
   if (s > hi) { hi = s; saveHi(hi); }
   el.overStats.innerHTML = `
     <div class="big">${s.toLocaleString()}</div>
-    <div class="sub">${Math.floor(dist)}m · top ${Math.round(peakSpeed)} km/h</div>
-    <div class="sub">${perfects} perfect · ${met} friends · ${tricks} tricks</div>
-    <div class="sub best">${s >= hi ? 'new best' : 'best ' + hi.toLocaleString()}</div>`;
+    <div class="sub">${tell('{d}m · top {s} km/h', { d: Math.floor(dist), s: Math.round(peakSpeed) })}</div>
+    <div class="sub">${tell('{p} perfect · {f} friends · {t} tricks', { p: perfects, f: met, t: tricks })}</div>
+    <div class="sub best">${s >= hi ? tell('new best') : tell('best {n}', { n: hi.toLocaleString() })}</div>`;
   el.over.classList.remove('hidden');
   el.hud.classList.add('hidden');
 }
@@ -546,15 +547,15 @@ $('btnMenu').addEventListener('click', () => {
   input.enabled = false;
   el.over.classList.add('hidden');
   el.menu.classList.remove('hidden');
-  el.menuBest.textContent = hi ? 'best ' + hi.toLocaleString() : '';
+  el.menuBest.textContent = hi ? tell('best {n}', { n: hi.toLocaleString() }) : '';
 });
 el.sound.addEventListener('click', () => {
   audio.init();
   audio.setMuted(audio.on);
-  el.sound.textContent = audio.on ? '♪ on' : '♪ off';
+  el.sound.textContent = tell(audio.on ? '♪ on' : '♪ off');
 });
-el.sound.textContent = audio.on ? '♪ on' : '♪ off';
-el.menuBest.textContent = hi ? 'best ' + hi.toLocaleString() : '';
+el.sound.textContent = tell(audio.on ? '♪ on' : '♪ off');
+el.menuBest.textContent = hi ? tell('best {n}', { n: hi.toLocaleString() }) : '';
 
 addEventListener('keydown', (e) => {
   if (e.code === 'KeyR' && state === 'play') startEndless();

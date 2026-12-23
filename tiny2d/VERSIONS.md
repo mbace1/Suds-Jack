@@ -32,6 +32,7 @@
   did not change**: `test/bench.cjs` reads the same landings as v4 (32% perfect,
   33% hard at the start).
 - three.js comes from `vendor/` now, so the game opens where jsdelivr is blocked.
+- The few lines it has are in Finnish and Japanese too (`js/words.js`).
 
 ## v4 — 2026-08-10
 **A fat bird rides it, and the hills stop turning into walls**
