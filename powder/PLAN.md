@@ -5,8 +5,8 @@ Powder pull request, the 16 concept plates, and the sibling games that solved
 related problems. This file is the design authority for Powder from v13 on.
 `VERSIONS.md` stays the record of what shipped.
 
-**Status:** direction set by Mikael; details below are proposals until he
-answers the four questions in section 9. Defaults are marked **(default)**.
+**Status:** direction set by Mikael, including the four answers of 23 December
+recorded in section 9. The details are proposals until they are played.
 
 ---
 
@@ -15,9 +15,9 @@ answers the four questions in section 9. Defaults are marked **(default)**.
 You race a rocket sled one full lap around a small planet, chasing the setting
 sun. Ride fast and the sun climbs back up the sky. Ride slowly and it sinks,
 the shadows reach across the sand, and the ground behind you freezes. A grid of
-sleds starts with you and the cold takes them one at a time. Between legs you
-stop at a safety hub to repair, fit a part and pick the next route, while the
-sun keeps moving. The sand is a real surface: every sled cuts it, piles it up
+sleds races with you. Machines break, lose power and freeze, and new racers join
+at the safety hubs, where you repair, fit a part and pick the next route while
+the sun keeps moving. The sand is a real surface: every sled cuts it, piles it up
 and leaves a line that others can use.
 
 ### Mikael's direction (his words in quotes)
@@ -177,12 +177,33 @@ Phase 1 exists to find out before anything depends on it.
 2. **Six to eight legs**, about two minutes each. Split times at landmarks.
 3. **A safety hub** between legs: a huge lit structure you see from kilometres
    out and drive *into*. Repair **or** take one of three parts, then choose one
-   of two or three routes. The sun keeps moving **(default)**.
-4. **The cold cuts the field.** Rivals who fall behind freeze, and you pass
-   their statues on a later leg.
+   of two or three routes. The sun keeps moving the whole time.
+4. **The grid changes at every hub.** Racers leave there and fresh ones join, so
+   the pack is full again at each start and thins out during the leg.
+   **You can leave too:** stop at a hub and your result is banked, or go on and
+   risk it.
 5. **The finish** is the place you started, reached from the other side. The
    sun's height as you cross the line is your score, from dusk to noon.
 6. **Close the tab mid-run and it is there tomorrow**, saved at the last hub.
+
+### Breakdowns
+
+Machines fail, yours and theirs. Failure follows from how a sled is ridden, and
+it always warns first. Nothing breaks on a dice roll.
+
+| system | what wears it | first sign | when it fails |
+|---|---|---|---|
+| Turbine | running hot, long boosts in full sun | orange, coughing flame | power drops to a limp |
+| Power cell | boosting on empty, deep cold | lights and panel flicker | no boost, weak pads |
+| Pads | hard landings, rocks | one corner sags | the sled pulls to that side |
+| Hull | walls, rivals, ice | panels tear off | the machine is dead |
+
+- **One failure is a limp, not an ending.** You can still nurse the sled to the
+  next hub, if the sun allows it.
+- **A dead machine ends that racer's round, and yours.** So does the freeze.
+- Rivals follow the same rules. A sled ahead with a coughing flame can be
+  caught, and a dead one is an obstacle on the line everybody was following.
+- At a hub you can fix one system fully or take a part. That is the pit stop.
 
 ### Parts
 
@@ -202,23 +223,48 @@ Every one has a price. First set, about 24 in total:
 | Ballast | stays down over crests | slower to turn |
 | Bare frame | lighter, quicker everywhere | half a hull |
 
-### What carries over **(default)**
+### What carries over
 
-New sleds, parts and routes join the pool for later runs. Your sled never
-starts stronger. Records: furthest leg, best sun at the finish, best split per
-region, and your own ghost.
+**New options, never a stronger start.** Every run adds something, even a bad
+one. What each reference teaches:
+
+| game | what it does | what Powder takes |
+|---|---|---|
+| FTL | A fleet chases you across every sector, so you cannot linger. Ships unlock through deeds, and each has other layouts to earn | The sun already is that fleet. Sleds unlock through deeds, and each has a second build |
+| Slay the Spire | New cards and characters join the pool; you start no stronger | New parts join the pool after a run, win or lose |
+| Hades | Dying moves the story on | Hub crews and rivals remember how your last run ended |
+| Spelunky | Shortcuts to later areas | Start from a hub you have reached, but without the parts you would have collected |
+| Pacific Drive | Reviewers liked the drives; some found the late upgrades a chore | No currency and no grinding for materials |
+
+It can grow in this order, and each layer works without the next:
+
+1. **Parts and routes** join the pool as you reach new hubs.
+2. **Sleds**, each won by one deed that suits it. Examples: beat the gold needle
+   to a hub; cross a leg without boosting; bring a sled home with a dead turbine.
+3. **Start hubs**, which also make a short session on a phone possible.
+4. **A second build** for each sled: same body, different starting parts.
+5. **Your own statue.** The sled you lost stands where it froze. Reach it on a
+   later run and you may take back one part.
+6. **Latitudes**, the difficulty ladder for people who have finished a lap. Each
+   step nearer the equator adds one rule and keeps those before it.
+
+Records: furthest hub, best sun at the finish, best split per region, and your
+own ghost. Records from a later start hub are kept separately.
 
 ---
 
 ## 6. The F1 part
 
-- **Twelve sleds, drawn from your plates.** The 16 plates hold at least a dozen
+- **Twelve sleds on track, drawn from your plates.** The 16 plates hold at least a dozen
   different machines: the delta 5, the tail-fin 7, the gold needle 1, the green
   six-bore 1, the purple roundel, the maroon twin and more. Each becomes a
-  rival with a number, a colour and a way of driving. You already know them
+  rival with a number, a colour and a way of driving. The full cast is larger
+  than one grid, because racers come and go at the hubs. You already know them
   before you unlock one.
 - Six are playable at 1.0. Each has a different handling idea, not better stats.
 - The feel stays v12's: tiny inputs flat out, deep board-like carves when slow.
+- **Your place at the hub matters.** The first three in choose from four parts
+  instead of three.
 - Racecraft: the groove slipstream, the launch, pit timing, clean landings
   paying a kick of speed (from v1), and roofing a rival with an avalanche.
 - Distant sleds use a one-piece version, because twelve full ones would cost
@@ -275,10 +321,10 @@ sun might not be fun. Both get tested first, side by side and separately.
 | **1a. Sand lab** | A test page: one sled, 128 m of real sand with grooves, slumping, a curl and a tunnel, at three quality levels, showing its frame rate | **You open it on your phone.** 60 fps is the goal, 30 the floor at the lowest level. Below that, curls become plain meshes and the short march goes |
 | **1b. Sun test** | v12's world with the sun as the clock, shade, frost, and one leg to a hub. Plain visuals | You play five runs and want a sixth. If not, we fix the rule before building on it |
 | **v13. The sand** | The field replaces the ground for driving and drawing; Full HD; three.js bundled locally | Handling matches v12's measured numbers on untouched sand; sleds and picture agree on where the ground is |
-| **v14. The run** | Legs, hubs, routes, ten parts, saving, the finish | A bot can finish a lap, and bots with different parts finish at different rates |
-| **v15. The grid** | Twelve sleds, launch, groove slipstream, freezing rivals | Following a groove is measurably faster, and passing is possible |
+| **v14. The run** | Legs, hubs, routes, breakdowns, ten parts, leaving at a hub, saving, the finish | A bot can finish a lap, and bots with different parts finish at different rates |
+| **v15. The grid** | Twelve sleds, launch, groove slipstream, racers joining, leaving, breaking down and freezing | Following a groove is measurably faster, and passing is possible |
 | **v16. The planet** | Five regions, giant landmarks, the sun's colour curve | A screenshot of each region is recognisable with the panel hidden |
-| **v17. The cast** | Rivals and six playable sleds from the plates, all 24 parts, music and sound | Each sled is picked by somebody for a reason |
+| **v17. The cast** | Rivals and six playable sleds from the plates, all 24 parts, sled deeds and second builds, music and sound | Each sled is picked by somebody for a reason |
 | **1.0** | Finnish, English and Japanese; first-minute teaching; offline play; pad menus; a trailer cut from real play | A stranger finishes a leg without being told anything |
 
 Every step ships to the hub on its own and is playable. The regions, cast and
@@ -297,19 +343,34 @@ nor lost, and no route puts a hub out of reach.
 | Sand too heavy for phones | Step 1a, three quality levels, meshes as the fallback |
 | Phone and desktop sand behave differently | Quality changes only the drawing. Physics is identical everywhere |
 | Chasing the sun means always driving into glare | The sun sits off to one side of the route; the glare is already tuned not to cover the sled |
+| Breakdowns feel unfair | Every failure has a cause and a visible warning, and one failure still leaves you a way home |
 | Falling behind feels hopeless | Shade recharges boost, routes differ in risk, and a good leg visibly lifts the sun |
 | Twelve full physics sleds cost too much | Only nearby ones run the full model |
 | Scope | One region with all the rules beats five without. Cut content, not rules |
 
 ---
 
-## 9. Four questions for Mikael
+## 9. Mikael's answers, 23 December
 
-1. **The sun.** You chase it west and speed raises it **(default)**; or it sets
-   on a fixed clock; or it is the danger and rises behind you?
-2. **Hubs.** An F1 pit stop while the sun keeps moving **(default)**; or a calm
-   break where it waits?
-3. **Rivals.** A full grid that the cold thins out **(default)**; a few named
-   drivers; or only you and the sun?
-4. **After you freeze.** New sleds, parts and routes unlock **(default)**;
-   permanent upgrades; or nothing but the record?
+| question | answer |
+|---|---|
+| How is the sun the threat? | You chase it west. Speed raises it, slowness sinks it |
+| What is a safety hub? | A pit stop, and the sun keeps moving |
+| Who else is racing? | "Full grid, but racers can enter and exit at safety spots. Sometimes machines break, loose power, etc, round ends" |
+| What carries over? | "New options, not power. Can be expanded on, look at Roguelike references" |
+
+**How "round ends" was read:** a dead machine is out, and if it is yours the run
+is over, but a single fault only slows you down.
+
+### References
+
+- FTL: [ships and layouts](https://ftl.fandom.com/wiki/Ship),
+  [the fleet](https://tvtropes.org/pmwiki/pmwiki.php/VideoGame/FTL)
+- Variety instead of power:
+  [design note](https://saschb2b.github.io/game-mechanics/concepts/meta-as-variety-not-power),
+  [roguelite progression guide](https://bugnet.io/blog/how-to-design-a-roguelite-meta-progression)
+- Hades: [Greg Kasavin on death and story](https://gamedeveloper.com/design/how-supergiant-weaves-narrative-rewards-into-i-hades-i-cycle-of-perpetual-death)
+- Pacific Drive: [Goonhammer](https://goonhammer.com/pacific-drive-a-challenging-run-based-ride-through-the-zone-if-you-want-it-to-be),
+  [Press Start](https://press-start.com.au/reviews/ps5-reviews/2024/02/21/pacific-drive-review-a-captivating-roadlite/)
+
+Read as search summaries, not in full. The Spelunky row is from general knowledge.
