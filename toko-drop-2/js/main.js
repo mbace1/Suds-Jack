@@ -7,43 +7,44 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=193';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=193';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=193';
-import { kindOf } from './sim/species/bosskit.js?v=193';
-import { buildFloor } from './render/floor.js?v=193';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=193';
-import * as worldsSim from './sim/worlds.js?v=193';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=193';
-import * as reshapeSim from './sim/reshape.js?v=193';
-import { Scenery } from './render/scenery.js?v=193';
-import { DRIFT, CALM } from './render/kit.js?v=193';
-import { Transit } from './render/transit.js?v=193';
-import { Splats } from './render/splats.js?v=193';
-import { Actors } from './render/actors.js?v=193';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=193';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=193';
-import { Specimen } from './render/specimen.js?v=193';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=193';
-import { heroState } from './sim/hero.js?v=193';
-import { stage as stagePk } from './sim/pickups.js?v=193';
-import { Input } from './input.js?v=193';
-import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=193';
-import { Announcer } from './announcer.js?v=193';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=193';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=193';
-import { Sound } from './audio.js?v=193';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=193';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=193';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=193';
-import { Readout } from './readout.js?v=193';
-import { Meter, device, Quality } from './meter.js?v=193';
-import * as record from './record.js?v=193';
-import { dailySeed } from './sim/rng.js?v=193';
-import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=193';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=193';
-import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=193';
-import { machine } from './fsm.js?v=193';
+import { TUNING } from './tuning.js?v=194';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=194';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=194';
+import { kindOf } from './sim/species/bosskit.js?v=194';
+import { buildFloor } from './render/floor.js?v=194';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=194';
+import * as worldsSim from './sim/worlds.js?v=194';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=194';
+import * as reshapeSim from './sim/reshape.js?v=194';
+import { Scenery } from './render/scenery.js?v=194';
+import { DRIFT, CALM } from './render/kit.js?v=194';
+import { Transit } from './render/transit.js?v=194';
+import { Splats } from './render/splats.js?v=194';
+import { Actors } from './render/actors.js?v=194';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=194';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=194';
+import { Specimen } from './render/specimen.js?v=194';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=194';
+import { heroState } from './sim/hero.js?v=194';
+import { stage as stagePk } from './sim/pickups.js?v=194';
+import { Input } from './input.js?v=194';
+import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=194';
+import { Announcer } from './announcer.js?v=194';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=194';
+import { levelShape, slots as regionSlots } from './sim/shape.js?v=194';
+import { Sound } from './audio.js?v=194';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=194';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=194';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=194';
+import { Readout } from './readout.js?v=194';
+import { Meter, device, Quality } from './meter.js?v=194';
+import { setClearSteps } from './render/clear.js?v=194';
+import * as record from './record.js?v=194';
+import { dailySeed } from './sim/rng.js?v=194';
+import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=194';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=194';
+import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=194';
+import { machine } from './fsm.js?v=194';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -100,7 +101,7 @@ renderer.onDeviceLost = (info) => {
 // off holds the full picture whatever the frame times
 const quality = new Quality(T.quality, 0);
 const autoQ = () => store.str('toko2.autoq') !== 'off';
-const applyQuality = () => renderer.setPixelRatio(Math.min(devicePixelRatio, T.render.maxPixelRatio) * (autoQ() ? quality.share : 1));
+const applyQuality = () => { renderer.setPixelRatio(Math.min(devicePixelRatio, T.render.maxPixelRatio) * (autoQ() ? quality.share : 1)); setClearSteps(autoQ() ? quality.share : 1); };   // v194: and the big jellies' light in fewer steps
 stage.appendChild(renderer.domElement);
 await renderer.init();
 
@@ -132,6 +133,7 @@ function applyLight(id) {
   GEL_SUN.value.set(...L.at).normalize();           // v128: every gel's translucency and glint from this world's sun
   GEL_GLINT.value.setRGB(...(L.glint ?? [0, 0, 0])); GEL_CORE.value = L.core ?? 1; actors.heroKey = L.heroKey ?? null;
   ambient.color.setHex(L.ambient); ambient.intensity = L.ambientI;
+  actors.setClearLight(sun.color, sun.intensity, ambient.color, ambient.intensity);   // v194
   if (T.env.on) {
     // v128: an outdoor world's gels reflect its own sky, its sun a glint in every body (render/env.js); the rest the studio
     if (L.sky && !skyEnvs.has(litAs)) skyEnvs.set(litAs, skyEnvironment(L.sky, L.at));
@@ -811,9 +813,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=193';
-import { Lens } from './render/lens.js?v=193';
-import { setSceneSun } from './render/sun.js?v=193';
+import { STYLES } from './render/style.js?v=194';
+import { Lens } from './render/lens.js?v=194';
+import { setSceneSun } from './render/sun.js?v=194';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -1029,7 +1031,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map();
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=193`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=194`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades

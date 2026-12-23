@@ -19,6 +19,25 @@
     Never `--no-verify`.
 -->
 
+## v194 — 2026-12-23
+**Every big jelly is its own kind, and comes apart its own way**
+- **Lit as gelatin is** (owner, 23 Dec: "It could be actual physical rendering"). In a big jelly, light is followed through the flesh that is really there: it bends going in, takes the gel's colour the deeper it goes, scatters, and shows the floor behind, bent. A hole lets light in. The painted shading is gone from big bodies (`js/render/clear.js`).
+- **Something is set in each** ("more variations make it better"): cherries in REDD, grapes in PURP, an orange's slices in ORANGE, air in YELA, layers in HOPPA, FANNER, GLOBBO and MIRRA, what it splits into in SPLITTA, bubbles in BUBBLA, a fire in STEAMA and KETTLE, cracks in SKATA's and BERG's ice, a lit heart in GLOWA and WARDEN, iron in MAGNA, a marbling in SLUDGE. Three arrangements of each. `TUNING.death.flesh.clear.kinds`.
+- **It comes apart five ways** ("try cutting along the waist of the cube … cubes should not always split in the middle"): cut round the waist, so the lid tips off; a corner on a slope; a slab off one side; the lid in two; or, one time in seven, down the middle. Two thirds of your shots dig along the line it will break on, the rest scatter. A dash always takes the lid off. `death.flesh.breaks`.
+- **A rolling cube takes its holes with it.** They used to jump back to where they were cut each time it landed, and a cube hit mid-roll was cut at its own level, not the floor's.
+- **A hit shakes the jelly, not the whole model.** A cube lost half its height in one frame; the top now sinks about a tenth and rings for most of a second.
+- **The sun shines through it.** In worlds with a low sun, a big jelly's shadow is stained with its colour. No world is so dark now that a big jelly turns to mud.
+- STEAMA has an outline of its own: a brass valve on top.
+- A phone that has already lowered its picture works the light out in fewer steps.
+- Looks only: no rule, score, wave or health number changes. No new strings. Still code only, no picture or sound files: the light and everything inside the jellies is 14 KB (6 KB zipped).
+- Reviewed before release, and mended: a big CLOAKER never faded; about one death in 25 lost a piece; with four or more big bodies one could be drawn for a frame with no flesh to light; the memory of melted pieces was never given back (since v190). The new shader and the insides are made on the title, not in the fight.
+- Cost, on a desktop: four untouched big bodies take 2 ms a frame to wobble and light (nothing before v194), more once carved. How a phone copes is not known.
+- Tests: new `bigjelly.mjs` (the real drawing code: 12 checks, each a fault the other gates let through); `flesh.mjs` (each way goes right through; the lid is on top; a hole goes round with the cube and comes home after four rolls); `place.mjs` samples more kills.
+- Not yet played by a person, on a phone or on WebGPU. Small jellies keep the older shading.
+- Cache tokens `?v=193` → `?v=194`; HUD label → `2.0 · v194`
+
+---
+
 ## v193 — 2026-12-23
 **Bosses come apart as you carved them**
 - **A boss's death is its own flesh breaking** (owner, 22 Dec: "real breaks rather than random confetti"). For two seconds wide bites give way all round it, then the rest rips in two. The white flashing, the cracks of dark goo and the big flash of light are gone for it, and so is its danger ring. CURB KING, BLISTER, KETTLE, PIKE, BERG and THE ANGLER; MAW, OMEGA and the TWIN PRISMS have no single gel and die as they did. Switch: `TUNING.bossDeath.flesh.on`.
@@ -39,7 +58,7 @@
 - **Big jellies to carve, from room 1 on.** Twenty of the 36 rooms hold one (eight of the first twelve); before, the first big body stood in room 13 of 36. A room file can name a `size`, as ARCADE's waves do.
 - **Every campaign world has its own gels**: HOPPA on THE SURFACE, SALMA in THE WELL, BUBBLA in THE VEIN, GLOWA in THE VOID, SKATA in THE FOAM, STEAMA in THE KILN. Four of the six had none. THE CORE's stages each bring back the gel of the world their rule is from.
 - **Balance.** Rooms 18, 22 and 28-31 lose spare shooters: the weakest test player got through them in 0 to 5% of runs, four in a row. ONE BY ONE has a second beat (it was over in 4 s). THE DEEP END comes before ORBIT, and CRUCIBLE before BOIL OVER, so the climb has no cliff. THE ANGLER has 55 health there, not 40. Rooms 2-6 stay as gentle as they were.
-- **S has to be earned where everybody got one**: HIGH GROUND, ORBIT and THE DEEP END gave an S to almost any run. All 36 rooms' lines are measured again, normal and HARD, both ways up. Grades you already have stay. The days and weeks built on the edited rooms are measured again too; a few take another twist.
+- **S has to be earned where everybody got one**: HIGH GROUND and THE DEEP END gave an S to almost any run. (Corrected in v194: this entry named ORBIT too, and that was wrong. The average bot still gets an S in nine runs of ten there.) All 36 rooms' lines are measured again, normal and HARD, both ways up. Grades you already have stay. The days and weeks built on the edited rooms are measured again too; a few take another twist.
 - **Jelly falls off the edge.** Where a floor is a shape, or has an open well, a piece or a half knocked past the edge tips over and drops out of sight. It used to lie on nothing.
 - SKATA bounces off a round floor's rim (it slid along it), in the campaign and on ARCADE's ice floe.
 - Big jellies keep their colour over the neon grid and in THE CORE, and a hole's inside is honey, not mud. A carved body that has come to rest costs nothing, and at most three are worked out a frame.
