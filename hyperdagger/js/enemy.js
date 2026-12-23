@@ -1,7 +1,10 @@
 import * as THREE from 'three';
-import { VoxelSprite, MODELS } from './voxel.js?v=63';
-import { MESH_FOR_TYPE, cloneMeshEnemy, flashMeshRoot, updateMeshRoot } from './mesh-enemies.js?v=63';
+import { createSdfSkull, carveSdfImpact, sdfSkullsEnabled } from './sdf-skull.js?v=3';
+import { VoxelSprite, MODELS, modelFor, getRosterPalette } from './voxel.js?v=85';
+import { MESH_FOR_TYPE, cloneMeshEnemy, flashMeshRoot, updateMeshRoot } from './mesh-enemies.js?v=107';
 
+// fraction of the lattice lost before the mesh skin comes off (v4.35: ~22%)
+const SKIN_SHED = 0.22;
 const _dir = new THREE.Vector3();
 const _c = new THREE.Vector3();
 
@@ -25,17 +28,48 @@ class VoxelEnemy {
   center(out) { return out.copy(this.pos); }
 
   tryMeshVisual(type) {
-    if (this.meshRoot) return true;
-    const kind = MESH_FOR_TYPE[type];
-    if (!kind) return false;
-    const root = cloneMeshEnemy(kind);
+    if (this.sdfRoot || this.meshRoot || this.skinShed) return true;
+    const kind = MESH_FOR_TYPE[type] ?? type;
+    const root = cloneMeshEnemy(kind, !!this.sprite.def.voxels);
     if (!root) return false;
     this.meshRoot = root;
     this.group.add(root);
-    // hide voxel skin while mesh is up; voxels still drive physics/gibs
-    this.sprite.mesh.visible = false;
-    if (this.sprite.hull) this.sprite.hull.visible = false;
+    // the skin is up: every voxel part hides under it (the jaw too), while
+    // the lattice keeps driving physics, chips and gibs
+    for (const part of this.parts) {
+      part.mesh.visible = false;
+      if (part.hull) part.hull.visible = false;
+    }
     return true;
+  }
+
+  /** The wound shows. Past SKIN_SHED of the lattice lost, the skin comes off
+   *  and the cube body underneath — holes and all — fights on. Never re-skins. */
+  shedSkin() {
+    if (!this.meshRoot) return;
+    this.group.remove(this.meshRoot);
+    this.meshRoot = null;
+    this.skinShed = true;
+    for (const part of this.parts) {
+      part.mesh.visible = true;
+      if (part.hull) part.hull.visible = true;
+    }
+  }
+
+  useSdfVisual(variant) {
+    if (!sdfSkullsEnabled) return;
+    const bone = new THREE.Color(...(variant==='totem'?[.075,.065,.06]:variant==='watcher'?[.32,.29,.25]:[.72,.66,.55])), eyes = new THREE.Color(4.4,.12,.025);
+    const palette = getRosterPalette();
+    if (palette) {
+      palette(bone, { x: 0, y: 0, z: 0 }, .14);
+      palette(eyes, { x: 0, y: 0, z: 0 }, .14);
+    }
+    this.sdfRoot = createSdfSkull({ variant, bone, eyes });
+    this.group.add(this.sdfRoot);
+    for (const part of this.parts) {
+      part.mesh.visible = false;
+      if (part.hull) part.hull.visible = false;
+    }
   }
 
   baseUpdate(dt) {
@@ -44,17 +78,27 @@ class VoxelEnemy {
       this.group.scale.setScalar(this.spawnK);
     }
     if (!this.meshRoot && this.type) this.tryMeshVisual(this.type);
+    if (this.meshRoot && this.sprite.aliveCount < this.sprite.voxels.length * (1 - SKIN_SHED)) this.shedSkin();
     for (const part of this.parts) {
       part.update(dt);
       if (part.hull) part.hull.layers.enable(2);
     }
     updateMeshRoot(this.meshRoot, dt);
+    if (this.sdfRoot) {
+      const u=this.sdfRoot.material.uniforms;
+      u.time.value+=dt;u.flash.value=Math.max(0,u.flash.value-dt*8);
+      for(const part of this.parts){part.mesh.visible=false;if(part.hull)part.hull.visible=false;}
+    }
   }
 
-  hit(dmg, dir) {
+  hit(dmg, dir, impact) {
     this.hp -= dmg;
     for (const part of this.parts) part.flash();
     flashMeshRoot(this.meshRoot);
+    if (this.sdfRoot) {
+      this.sdfRoot.material.uniforms.flash.value = 1;
+      carveSdfImpact(this.sdfRoot, impact || this.pos, dir, dmg);
+    }
   }
 
   deathVoxels() { return this.parts.flatMap(part => part.worldVoxels()); }
@@ -65,29 +109,48 @@ class VoxelEnemy {
     scene.remove(this.group);
     for (const part of this.parts) part.dispose();
     this.meshRoot = null;
+    if (this.sdfRoot) {
+      this.sdfRoot.material.dispose();
+      this.sdfRoot = null;
+    }
   }
 }
 
 /** Fast chaser. One dagger kills it; takes knockback. */
 export class Skull extends VoxelEnemy {
-  constructor(scene, pos, speedBoost = 0, model = MODELS.skull) {
-    const animatedJaw = model === MODELS.skull;
-    super(scene, animatedJaw ? MODELS.skullHead : model, pos);
+  constructor(scene, pos, speedBoost = 0, model = modelFor('skull')) {
+    // a def that carries head/jaw sub-defs gets the hinge — the string-art
+    // skull and a voxelized Meshy skull both do, so the bite survives the swap
+    const animatedJaw = !!(model.head && model.jaw);
+    super(scene, animatedJaw ? model.head : model, pos);
     if (animatedJaw) {
-      this.jaw = new VoxelSprite(MODELS.skullJaw);
+      this.jaw = new VoxelSprite(model.jaw);
       this.jaw.material.transparent = true;
       this.jaw.material.depthTest = false;
       this.jaw.material.depthWrite = false;
       this.jaw.mesh.renderOrder = 3;
       this.jawPivot = new THREE.Group();
-      this.jawPivot.position.set(0, -0.44, -0.05);
-      this.jaw.mesh.position.set(0, 0.52, 0.12);
+      if (model.hinge) {
+        // a voxelized asset says where its own hinge is; the jaw's voxels stay
+        // exactly where they were cut and only ROTATE about that point
+        const h = model.hinge;
+        this.hinge = h;
+        this.jawPivot.position.set(h.x, h.y, h.z);
+        this.jaw.mesh.position.set(-h.x, -h.y, -h.z);
+      } else {
+        this.jawPivot.position.set(0, -0.44, -0.05);
+        this.jaw.mesh.position.set(0, 0.52, 0.12);
+      }
       this.jawPivot.add(this.jaw.mesh);
       this.group.add(this.jawPivot);
       this.parts.push(this.jaw);
       this.jawPivot.traverse(o => o.layers.enable(2));
       this.jawT = Math.random() * Math.PI * 2;
       this.jawOpen = 0;
+    }
+    // Subclasses select their own profile after their gameplay fields are set.
+    if (sdfSkullsEnabled && new.target === Skull) {
+      this.useSdfVisual('skull');
     }
     this.type = 'skull';
     this.hp = 1;
@@ -110,8 +173,21 @@ export class Skull extends VoxelEnemy {
       const bite = Math.pow(0.5 + 0.5 * Math.sin(this.jawT), 1.6);
       this.jawOpen = 0.05 + bite * (0.28 + near * 0.16);
       this.jawPivot.rotation.x = this.jawOpen;
-      this.jawPivot.position.y = -0.44 - this.jawOpen * 0.12;
-      this.jawPivot.position.z = -0.05 + this.jawOpen * 0.08;
+      if (this.hinge) {
+        this.jawPivot.position.y = this.hinge.y - this.jawOpen * 0.06;
+      } else {
+        this.jawPivot.position.y = -0.44 - this.jawOpen * 0.12;
+        this.jawPivot.position.z = -0.05 + this.jawOpen * 0.08;
+      }
+    }
+    if (this.sdfRoot) {
+      this.sdfRoot.material.uniforms.jawOpen.value = this.jawOpen || (.08+.16*(.5+.5*Math.sin(this.bobT*2.7)));
+
+      // VoxelSprite lazily creates a hull during update; it must stay hidden too.
+      for (const part of this.parts) {
+        part.mesh.visible = false;
+        if (part.hull) part.hull.visible = false;
+      }
     }
     _dir.y += Math.sin(this.bobT) * 0.5;
     _dir.normalize();
@@ -123,15 +199,15 @@ export class Skull extends VoxelEnemy {
     this.group.lookAt(playerEye);
   }
 
-  hit(dmg, dir) {
-    super.hit(dmg, dir);
+  hit(dmg, dir, impact) {
+    super.hit(dmg, dir, impact);
     this.vel.addScaledVector(dir, this.knock);
   }
 }
 
 export class Husk extends VoxelEnemy {
   constructor(scene, pos, speedBoost = 0) {
-    super(scene, MODELS.husk, pos);
+    super(scene, modelFor('husk'), pos);
     this.type = 'husk';
     this.hp = 16;
     this.maxHp = 16;
@@ -177,7 +253,7 @@ export class Husk extends VoxelEnemy {
 
 export class Revenant extends VoxelEnemy {
   constructor(scene, pos, speedBoost = 0) {
-    super(scene, MODELS.revenant, pos);
+    super(scene, modelFor('revenant'), pos);
     this.type = 'revenant';
     this.hp = 6;
     this.maxHp = 6;
@@ -210,56 +286,60 @@ export class Revenant extends VoxelEnemy {
     this.pos.addScaledVector(this.vel, dt);
     this.pos.y = 1.05 + Math.sin(this.bobT) * 0.08;
   }
-  hit(dmg, dir) {
-    super.hit(dmg, dir);
+  hit(dmg, dir, impact) {
+    super.hit(dmg, dir, impact);
     this.vel.addScaledVector(dir, this.knock);
   }
 }
 
 export class Wraith extends Skull {
   constructor(scene, pos, speedBoost = 0) {
-    super(scene, pos, speedBoost + 1.8, MODELS.skull2);
+    super(scene, pos, speedBoost + 1.8, modelFor('skull2'));
     this.hp = 2;
     this.score = 2;
     this.accel = 18;
+    this.useSdfVisual('wraith');
   }
 }
 
 export class Splitter extends Skull {
   constructor(scene, pos, speedBoost = 0) {
-    super(scene, pos, speedBoost - 1.5, MODELS.skullBig);
+    super(scene, pos, speedBoost - 1.5, modelFor('skullBig'));
     this.hp = 4;
     this.radius = 1.05;
     this.score = 2;
     this.knock = 4;
     this.splits = true;
+    this.useSdfVisual('splitter');
   }
 }
 
 export class DreadSkull extends Skull {
   constructor(scene, pos, speedBoost = 0) {
-    super(scene, pos, speedBoost + 2.6, MODELS.skullDread);
+    super(scene, pos, speedBoost + 2.6, modelFor('skullDread'));
     this.type = 'dread';
     this.hp = 8;
     this.radius = 1.3;
     this.score = 5;
     this.accel = 22;
     this.knock = 2;
+    this.useSdfVisual('dread');
   }
 }
 
 export class MiniSkull extends Skull {
   constructor(scene, pos, speedBoost = 0) {
-    super(scene, pos, speedBoost + 2.6, MODELS.skullTiny);
+    super(scene, pos, speedBoost + 2.6, modelFor('skullTiny'));
     this.radius = 0.45;
     this.accel = 20;
     this.knock = 11;
+    this.useSdfVisual('mini');
   }
 }
 
 export class Watcher extends VoxelEnemy {
   constructor(scene, pos, bound = 25) {
-    super(scene, MODELS.watcher, pos);
+    super(scene, modelFor('watcher'), pos);
     this.type = 'watcher';
     this.hp = 4;
     this.radius = 0.85;
@@ -273,6 +353,7 @@ export class Watcher extends VoxelEnemy {
     this.warnReq = false;
     this.volley = null;
     this._warned = false;
+    this.useSdfVisual('watcher');
   }
   update(dt, playerEye) {
     this.baseUpdate(dt);
@@ -293,9 +374,10 @@ export class Watcher extends VoxelEnemy {
     this.group.lookAt(playerEye);
     if (this.spawnK < 1) return;
     this.fireT -= dt;
+    if(this.sdfRoot)this.sdfRoot.material.uniforms.charge.value=Math.min(1,Math.max(0,1-this.fireT/.7));
     if (this.fireT <= 0.7) {
       if (!this._warned) { this._warned = true; this.warnReq = true; }
-      this.sprite.flash(0.5);
+      this.sprite.flash(1.8);
     }
     if (this.fireT <= 0) {
       this.fireT = 4.2;
@@ -309,12 +391,12 @@ export class Watcher extends VoxelEnemy {
       this.volley = dirs;
     }
   }
-  hit(dmg, dir) { super.hit(dmg, dir); this.vel.addScaledVector(dir, 5); }
+  hit(dmg, dir, impact) { super.hit(dmg, dir, impact); this.vel.addScaledVector(dir, 5); }
 }
 
 export class Blinker extends VoxelEnemy {
   constructor(scene, pos, bound = 25) {
-    super(scene, MODELS.blinker, pos);
+    super(scene, modelFor('blinker'), pos);
     this.type = 'blinker';
     this.hp = 3;
     this.radius = 0.8;
@@ -350,7 +432,7 @@ export class Blinker extends VoxelEnemy {
 
 export class Egg extends VoxelEnemy {
   constructor(scene, pos) {
-    super(scene, MODELS.egg, pos);
+    super(scene, modelFor('egg'), pos);
     this.type = 'egg';
     this.hp = 2;
     this.radius = 0.55;
@@ -371,7 +453,7 @@ export class Egg extends VoxelEnemy {
 
 export class Brute extends Skull {
   constructor(scene, pos, speedBoost = 0) {
-    super(scene, pos, 0, MODELS.brute);
+    super(scene, pos, 0, modelFor('brute'));
     this.type = 'brute';
     this.hp = 10;
     this.radius = 1.55;
@@ -379,16 +461,25 @@ export class Brute extends Skull {
     this.maxSpeed = 3.7 + speedBoost;
     this.accel = 6;
     this.knock = 1.6;
+    this._chargeT = 0;
   }
   update(dt, playerEye) {
     super.update(dt, playerEye);
     if (this.pos.y < 1.25) this.pos.y = 1.25;
+    const d = Math.hypot(this.pos.x - playerEye.x, this.pos.z - playerEye.z);
+    if (d < 5.5) {
+      this._chargeT += dt;
+      if (this._chargeT > 0.4) {
+        this.sprite.flash(1.4);
+        this._chargeT = 0;
+      }
+    } else this._chargeT = 0;
   }
 }
 
 export class Totem extends VoxelEnemy {
   constructor(scene, pos, interval, ddTier = 0) {
-    super(scene, MODELS.totem, pos);
+    super(scene, modelFor('totem'), pos);
     this.type = 'totem';
     this.ddTier = ddTier;
     this.hp = ddTier ? ddTier * 10 : 25;
@@ -403,6 +494,7 @@ export class Totem extends VoxelEnemy {
     this.orbitA = Math.atan2(pos.z, pos.x);
     this.ringTimer = 5 + Math.random() * 3;
     this.ringReq = false;
+    this.useSdfVisual('totem');
   }
   center(out) { return out.set(this.pos.x, this.hitY, this.pos.z); }
   mouthPos(out) { return out.set(this.pos.x, 2.9, this.pos.z); }
@@ -415,6 +507,7 @@ export class Totem extends VoxelEnemy {
     this.pos.z = Math.sin(this.orbitA) * this.orbitR;
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) { this.spawnTimer = this.interval; this.emit = true; }
+    if(this.sdfRoot)this.sdfRoot.material.uniforms.charge.value=Math.max(0,1-this.spawnTimer/.8);
     if (this.ddTier) return;
     this.ringTimer -= dt;
     if (this.ringTimer <= 0) { this.ringTimer = 6; this.ringReq = true; }
@@ -423,7 +516,7 @@ export class Totem extends VoxelEnemy {
 
 export class Spider extends VoxelEnemy {
   constructor(scene, pos, ddRules = false) {
-    super(scene, MODELS.spider, pos);
+    super(scene, modelFor('spider'), pos);
     this.type = 'spider';
     this.ddRules = ddRules;
     this.hp = ddRules ? 25 : 6;
@@ -481,8 +574,8 @@ export class Spider extends VoxelEnemy {
     _c.y = this.pos.y;
     this.group.lookAt(_c);
   }
-  hit(dmg, dir) {
-    super.hit(dmg, dir);
+  hit(dmg, dir, impact) {
+    super.hit(dmg, dir, impact);
     this.vel.addScaledVector(dir, 4);
     this.vel.y = 0;
   }
@@ -490,7 +583,7 @@ export class Spider extends VoxelEnemy {
 
 export class Leviathan extends VoxelEnemy {
   constructor(scene, interval) {
-    super(scene, MODELS.leviathan, new THREE.Vector3(0, 3.2, 0));
+    super(scene, modelFor('leviathan'), new THREE.Vector3(0, 3.2, 0));
     this.type = 'leviathan';
     this.hp = 60;
     this.radius = 4.2;

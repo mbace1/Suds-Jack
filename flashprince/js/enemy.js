@@ -49,9 +49,12 @@ export class Sentry {
         const ahead = this.x + this.face * 9;
         const floor = world.boxSolid(ahead - 3, this.y + 1, 6, 4);
         const wall = world.boxSolid(ahead - 3, this.y - 26, 6, 24);
-        if (!floor || wall || Math.abs(this.x - this.home) > 54) { this.face *= -1; this.f = 0; }
+        // Distance alone stays true after he turns, so he flipped every frame
+        // and never walked back. Reverse only while he is still walking away.
+        const pastLeash = Math.abs(this.x - this.home) > 54 && Math.sign(this.x - this.home) === this.face;
+        if (!floor || wall || pastLeash) { this.face *= -1; this.f = 0; }
         else this.x += step;
-        if (this.sees(hero)) this.go('spot');
+        if (this.sees(hero)) { this.faceHero(hero); this.go('spot'); }
         break;
       }
       case 'spot':
@@ -67,7 +70,11 @@ export class Sentry {
         }
         break;
       case 'recover':
-        if (this.f >= RECOVER) this.go(this.sees(hero) ? 'aim' : 'patrol');
+        if (this.f >= RECOVER) {
+          // Same as the first spot: seeing him is not the same as facing him.
+          if (this.sees(hero)) { this.faceHero(hero); this.go('aim'); }
+          else this.go('patrol');
+        }
         break;
       case 'hit':
         if (this.f >= 18) this.go('aim');
@@ -77,6 +84,13 @@ export class Sentry {
   }
 
   go(s) { this.state = s; this.f = 0; }
+
+  // SIGHT_NEAR lets him notice someone close behind. The gun was still
+  // pointing the way he had been walking, so that shot left the wrong way.
+  faceHero(hero) {
+    const dx = hero.x - this.x;
+    if (dx) this.face = Math.sign(dx);
+  }
 
   strike(game) {
     if (this.dead) return;
@@ -135,6 +149,7 @@ export class Beast {
 
   update(world, hero, game) {
     this.f++;
+    if (this.hurtT > 0) this.hurtT--;
     if (this.dead) return;
     const dx = hero.x - this.x;
 
@@ -216,6 +231,7 @@ export class Drone {
 
   update(world, hero, game) {
     this.f++;
+    if (this.hurtT > 0) this.hurtT--;
     if (this.dead) { this.vy += 0.24; this.y += this.vy; return; }
     const dx = hero.x - this.x;
     this.face = Math.sign(dx) || this.face;

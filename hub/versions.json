@@ -1,4 +1,9 @@
 {
+  "optionc-lab": {
+    "v": "19",
+    "n": 19000,
+    "from": "VERSIONS.md"
+  },
   "concrete": {
     "v": "5",
     "n": 5000,
@@ -10,8 +15,8 @@
     "from": "VERSIONS.md"
   },
   "tokomove": {
-    "v": "2.63",
-    "n": 2063,
+    "v": "3.30",
+    "n": 3030,
     "from": "VERSIONS.md"
   },
   "tokodrop": {
@@ -20,8 +25,8 @@
     "from": "VERSIONS.md"
   },
   "hyperdagger": {
-    "v": "51",
-    "n": 51000,
+    "v": "62",
+    "n": 62000,
     "from": "VERSIONS.md"
   },
   "dropcabal": {
@@ -122,11 +127,6 @@
   "tokolive": {
     "v": "48",
     "n": 48000,
-    "from": "VERSIONS.md"
-  },
-  "optionc-lab": {
-    "v": "19",
-    "n": 19000,
     "from": "VERSIONS.md"
   }
 }

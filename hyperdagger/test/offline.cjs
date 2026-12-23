@@ -11,7 +11,7 @@
 // anyway. The correct offline page has no HOME button, not a dead one.
 const { chromium } = require('playwright');
 const http = require('http'); const fs = require('fs'); const path = require('path');
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = process.env.HD_SITE_ROOT || path.resolve(__dirname, '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const u = req.url.split('?')[0];
@@ -82,14 +82,20 @@ const ok = (n, c, d) => { c ? (pass++, console.log('  ok   ' + n)) : (fail++, co
   ok('the game boots with the network gone', booted);
   if (booted) {
     await pg.evaluate(() => localStorage.setItem('hyperDaggerSeenTips', '1'));
-    await pg.mouse.click(550, 360);
+    // HD-019: START is the way in (a tap on the empty menu starts nothing)
+    { const bb = await pg.locator('#startBtn').boundingBox(); await pg.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); }
     const playing = await pg.waitForFunction(
       () => window.__hd.debug.getState().state === 'playing', null, { timeout: 10000 }).then(() => true, () => false);
     ok('a run starts offline', playing);
   } else {
     ok('a run starts offline', false, 'no boot');
   }
-  const foreign = failures.filter(u => !u.includes('/hub/shell.js'));
+  // The art under assets/ — enemy GLBs, and since v39 the backdrop pieces and
+  // floor texture under assets/env/ — is allowed to miss on a COLD offline
+  // visit: none of it is precached (see scripts/hd-shell.mjs), all of it fails
+  // soft (string-art sculpts; the one-horizon-line arena), and sw.js caches it
+  // the first time you actually play. What must never miss is the game itself.
+  const foreign = failures.filter(u => !u.includes('/hub/shell.js') && !/\/assets\/.+\.(?:glb|png)(?:\?|$)/.test(u));
   ok('only the arcade shell is allowed to miss', foreign.length === 0, foreign.slice(0, 4).join(' | '));
   ok('zero page errors offline', errs.length === 0, errs.slice(0, 3).join(' | '));
 

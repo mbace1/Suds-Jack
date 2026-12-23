@@ -1,4 +1,4 @@
-import { TUNING as T } from './tuning.js?v=63';
+import { TUNING as T } from './tuning.js?v=85';
 
 // all feel numbers live in tuning.js; these aliases keep the code readable
 const STICK_R = T.touch.stickR;
@@ -38,8 +38,9 @@ function shapeStick(x, y, dz, sat = 1, exp = 1) {
  * RMB spends homing ammo at LV3+, Shift = dash in the HYPER remix. Gamepad:
  * left stick moves, right stick looks, RT/RB fire, LT homing, A jumps, B dashes
  * in HYPER. Touch: left stick moves,
- * right stick looks/fires; a left tap jumps, a right tap fires the burst, and
- * a second finger can tap either occupied half without releasing its stick.
+ * right stick looks and HOLDING it fires; a tap on either stick jumps (tap
+ * again in the air for the double jump), and a second finger can tap either
+ * occupied half without releasing its stick.
  * A fast flick on either stick dashes in the flick direction. Flicks are
  * judged by the LAST 150 ms of movement before release. No buttons.
  */
@@ -61,8 +62,8 @@ export class InputManager {
     this._dash = false;
     this._dashFlick = null; // {x, y} normalized screen-space flick direction
     this._pad = { move: { x: 0, y: 0 }, look: { x: 0, y: 0 }, firing: false, altFiring: false };
-    this._padPrev = { jump: false, dash: false, up: false, down: false, a: false, b: false, start: false };
-    this._ui = { up: false, down: false, a: false, b: false, start: false }; // menu edges
+    this._padPrev = { jump: false, dash: false, up: false, down: false, left: false, right: false, a: false, b: false, start: false };
+    this._ui = { up: false, down: false, left: false, right: false, a: false, b: false, start: false }; // menu edges
     this._init();
   }
 
@@ -119,6 +120,19 @@ export class InputManager {
     this.touchMode = true;
     const now = performance.now();
     for (const t of e.changedTouches) {
+      // One native multi-touch batch can target START and empty space. Its
+      // pointerdowns run before touchstart; START has already changed state
+      // when the second finger arrives. Drain that batch, not later presses.
+      if (typeof e.timeStamp === 'number' && e.timeStamp === this._uiTouchStamp) {
+        this._touchMap.set(t.identifier, 'ui');
+        continue;
+      }
+      const sw = this._swallow;
+      if (sw && now - sw.t < 500 && Math.abs(t.clientX - sw.x) < 2 && Math.abs(t.clientY - sw.y) < 2) {
+        this._swallow = null;
+        this._touchMap.set(t.identifier, 'ui');
+        continue;
+      }
       const side = t.clientX < window.innerWidth / 2 ? 'left' : 'right';
       const stick = this[side];
       if (!stick.active) {
@@ -129,10 +143,10 @@ export class InputManager {
         stick.t0 = now;
         stick.hist = [{ x: t.clientX, y: t.clientY, t: now }];
       } else {
-        // A second finger can trigger the action without releasing the stick:
-        // left = jump while moving, right = burst while holding an aim angle.
-        if (side === 'right') this._fireTap = true;
-        else this._jump = true;
+        // A second finger on an occupied half is a jump, either side (v50:
+        // the right-hand tap used to be a shotgun burst; the owner plays the
+        // jump under the right thumb, and holding it is already the fire).
+        this._jump = true;
         this._touchMap.set(t.identifier, 'tap');
       }
     }
@@ -153,6 +167,21 @@ export class InputManager {
     }
   }
 
+  /** HD-003: let go of every finger that is down now. The tap that starts a
+   *  run (or retries it) began on the menu; its lift must not land in the
+   *  run as a stick tap — a jump — or a flick. Those fingers end as UI. */
+  releaseTouches() {
+    for (const id of this._touchMap.keys()) this._touchMap.set(id, 'ui');
+    for (const stick of [this.left, this.right]) { stick.active = false; stick.dx = 0; stick.dy = 0; stick.hist = []; }
+    this._jump = false;
+    this._dashFlick = null;
+  }
+
+  /** HD-003: the same, for a finger whose touchstart has not arrived yet —
+   *  the browser sends pointerdown (which starts the run) BEFORE touchstart.
+   *  The next touch to begin at this point, promptly, is that finger: UI. */
+  swallowTouchAt(x, y, stamp) { this._swallow = { x, y, t: performance.now() }; this._uiTouchStamp = stamp; }
+
   _touchEnd(e) {
     const now = performance.now();
     for (const t of e.changedTouches) {
@@ -163,8 +192,7 @@ export class InputManager {
       const dur = now - stick.t0;
       const dist = Math.hypot(stick.dx, stick.dy);
       if (dur < TAP_MS && dist < TAP_PX) {
-        if (side === 'right') this._fireTap = true;
-        else this._jump = true;
+        this._jump = true;   // v50: a tap on EITHER stick jumps (again in the air = the double jump)
       } else {
         // flick = fast travel within the last FLICK_WINDOW ms before release,
         // so a flick at the end of a long look-drag still dashes
@@ -183,6 +211,17 @@ export class InputManager {
     }
   }
 
+  /** Is the jump control HELD right now (not the edge)? Glide needs a held
+   *  read; every other jump path is edge-triggered. */
+  jumpHeld() {
+    if (this.keys['Space']) return true;
+    const gp = this._gp;
+    if (gp && gp.buttons[0]?.pressed) return true;
+    // touch: a held left stick is movement, not a jump — so touch glides
+    // from the pad/key paths only, deliberately.
+    return false;
+  }
+
   /** Poll the first connected controller once per frame. Feeds the same
    *  move/look/fire/jump/dash paths as mouse+keyboard, so nothing downstream
    *  needs to know a pad is in use. Buttons are edge-detected here. */
@@ -197,7 +236,7 @@ export class InputManager {
       this._pad.look = { x: 0, y: 0 };
       this._pad.firing = false;
       this._pad.altFiring = false;
-      this._padPrev = { jump: false, dash: false, up: false, down: false, a: false, b: false, start: false };
+      this._padPrev = { jump: false, dash: false, up: false, down: false, left: false, right: false, a: false, b: false, start: false };
       return;
     }
     this.gamepad = true;
@@ -227,17 +266,24 @@ export class InputManager {
     this._padPrev.jump = jumpNow;
     this._padPrev.dash = dashNow;
     // menu-facing edges: d-pad (12/13) or left-stick Y past ±0.55 moves focus,
-    // A activates, B backs out of pause, Start (9) toggles pause
+    // d-pad (14/15) or stick X steps the main menu's season (HD-019), A
+    // activates, B backs out of pause, Start (9) toggles pause
     const upNow = btn(12) || (gp.axes[1] || 0) < -0.55;
     const downNow = btn(13) || (gp.axes[1] || 0) > 0.55;
+    const leftNow = btn(14) || (gp.axes[0] || 0) < -0.55;
+    const rightNow = btn(15) || (gp.axes[0] || 0) > 0.55;
     const startNow = btn(9);
     if (upNow && !this._padPrev.up) this._ui.up = true;
     if (downNow && !this._padPrev.down) this._ui.down = true;
+    if (leftNow && !this._padPrev.left) this._ui.left = true;
+    if (rightNow && !this._padPrev.right) this._ui.right = true;
     if (jumpNow && !this._padPrev.a) this._ui.a = true;
     if (dashNow && !this._padPrev.b) this._ui.b = true;
     if (startNow && !this._padPrev.start) this._ui.start = true;
     this._padPrev.up = upNow;
     this._padPrev.down = downNow;
+    this._padPrev.left = leftNow;
+    this._padPrev.right = rightNow;
     this._padPrev.a = jumpNow;
     this._padPrev.b = dashNow;
     this._padPrev.start = startNow;
@@ -258,7 +304,7 @@ export class InputManager {
   /** Edge-detected gamepad UI actions since last call (menus + pause). */
   consumeUi() {
     const u = this._ui;
-    this._ui = { up: false, down: false, a: false, b: false, start: false };
+    this._ui = { up: false, down: false, left: false, right: false, a: false, b: false, start: false };
     return u;
   }
 
