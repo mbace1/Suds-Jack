@@ -35,7 +35,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { PAL, SUN_DIR, FILL_DIR } from './palette.js?v=11';
 import { Terrain, SURF, SALT, ROAD, VIEW } from './terrain.js?v=11';
-import { Vehicle } from './vehicle.js?v=11';
+import { Vehicle } from './vehicle.js?v=12';
 import { DustPool, ScarField } from './dust.js?v=11';
 import { StreakPool } from './streaks.js?v=11';
 import { TrenchField } from './trench.js?v=11';
@@ -43,7 +43,7 @@ import { Route, RADIUS } from './route.js?v=11';
 import { InputManager, STICK_R } from './input.js?v=11';
 import { AudioKit } from './audio.js?v=11';
 import { makeSky } from './sky.js?v=12';
-import { makeEnvMap, L_CAST } from './craft.js?v=11';
+import { makeEnvMap, L_CAST } from './craft.js?v=12';
 import { HeatHaze } from './haze.js?v=11';
 import { makeFlare } from './flare.js?v=11';
 import { preloadModels, models } from './models.js?v=11';
@@ -216,7 +216,7 @@ const GradeShader = {
     }`,
 };
 
-// v11 hotfix: SANITISE before bloom. The world renders into a half-float target,
+// v12: SANITISE before bloom. The world renders into a half-float target,
 // which holds NaN and Infinity, and bloom blurs every pixel into every
 // other through its mips — so ONE non-finite pixel anywhere in the scene
 // becomes the whole frame (black on a desktop GPU, WHITE on a phone's).
