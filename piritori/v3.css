@@ -359,6 +359,8 @@ html body .arcade-home { display: none; }
 }
 .city-relief { pointer-events: none; }
 .city-map { touch-action: manipulation; z-index: 1; }
+.map-credit { margin: 6px 12px 8px; font: 12px/1.4 var(--mono); color: #a9b3b8; }
+.map-credit a { color: inherit; }
 /* .map-water / .map-land / .map-district / .map-park are gone with the seven
    invented shapes they styled — see mapBackground() in app.js. */
 /* The real HSL tram/metro network (TRANSIT_LAYERS.md §3 L2, §9.3's Era I
@@ -797,6 +799,7 @@ html body .arcade-home { display: none; }
   left: 50%;
   bottom: calc(76px + var(--safe-bottom));
   max-width: min(90vw, 560px);
+  pointer-events: none;
   transform: translateX(-50%);
   padding: 11px 16px;
   color: var(--ink);
@@ -805,6 +808,8 @@ html body .arcade-home { display: none; }
   box-shadow: 0 8px 25px rgba(0,0,0,.5);
   font: 12px/1.35 var(--mono);
 }
+/* Above the one lit button, never over it. */
+body:has(.next-step) .toast { bottom: calc(184px + var(--safe-bottom)); }
 
 @media (max-width: 980px) {
   .topbar { grid-template-columns: minmax(220px, 1fr) auto minmax(300px, 1fr) auto; }
