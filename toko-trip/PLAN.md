@@ -89,13 +89,10 @@ Every place is one nook, one chair, one element in the lead.
 | 4 | **Wetland in rain** | water, sound | rain walking towards you across the reeds |
 | 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
 
-**Place 2 is OPEN.** The owner picked the lantern park, then asked what it was,
-so the pick waits until they have seen it described. The name is ours. The deck
-only says *"walks in a led filled park"*. The Drive folder "Park, Helsinki,
-Nov. 2020" is something else: the two photos opened so far show a daylight wood
-of pine and birch with bare rock and fallen leaves, and a low sun behind bare
-trees. No LEDs, no snow. Together they would make the place: that wood, at
-night, with the lights. Snow is our addition; it reuses the sand system.
+**Place 2 is the wood itself**, as the owner's November 2020 photographs show
+it (their call, 2026-12-23: *"the photos are great, work as is"*). The lantern
+night is our version of the same place: one switch, one wood. The photographs
+are private references and never go in this repo.
 
 **Music** is CC0 or public domain first, CC-BY if credited in the world, each
 file with its provenance row (`audio/README.md`). A dead composer frees the
@@ -103,6 +100,30 @@ tune, not the recording: both are checked, per track.
 
 You travel by **postcard**. The card on the table becomes a small rack, and
 choosing one takes you there. The mechanism has worked since v20.
+
+## Real walks (idea, owner, 2026-12-23)
+
+Helsinki filmed while walking, extended into something you can be inside.
+Three ways, from cheapest to best:
+
+1. **Window.** The clip plays on a soft-edged surface that stays still in the
+   world, and the rendered place carries on past its edges: same light, same
+   wind, snow falling across both. Phone video works as it is.
+2. **Depth.** The clip gets a depth map, so near trunks slide past far ones
+   when you lean. Good for small head movements, breaks on large ones.
+3. **Scanned spot.** One place filmed slowly in an arc becomes a real 3D scan
+   you can sit in. The most real. It is frozen, so our wind, snow, light and
+   sound are what bring it to life.
+
+**The shape to try: stepping stones.** A walk is five or six scanned spots to
+sit in, joined by short window clips. You are never carried along by someone
+else's head movement, which is what makes walking video sickening in a headset.
+
+First test: the 2020 wood. It exists as photographs, as video, and as our
+rendered place, so all three can be compared on one spot.
+Rules: footage of places, not people; nobody recognisable, no number plates;
+nothing published before the owner has seen that exact clip approved.
+Unknown: how large a scan a Quest 3 browser holds at 72 Hz. Measure first.
 
 ## The forms
 
