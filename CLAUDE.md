@@ -104,6 +104,20 @@ pad but not aim — that needs their own code. On the arcade itself a direction 
 selection, A plays, Y leaves a note, B backs out, and in the note panel left/right sets
 the rating and A sends; selection is real DOM focus with its own ring, since a pad user
 may never trigger `:focus-visible`.
+**The arcade plays itself** (2026-12-23; `docs/ARCADE_PLAN.md` says why and what
+is next). `hub/attract.js` is one big curved tube under the title showing **real
+play**, newest game first, one film at a time; the same films run on a cover
+under the pointer, or on the middle row of a phone. It does nothing where there
+is no `hub/tapes/tapes.json`, and shows stills for reduced motion and Save-Data.
+`hub/run.js` is **the coin run**: one coin, five games, 45 seconds each, in an
+iframe on the arcade's own page, untried games first, then "which one was best?"
+as a one-tap note. `ROSTER` there is how each game is got past its title, and its
+`go(w)` returns true only when the game is really being PLAYED (Toko Drop 2.0
+waited for a state called `playing` that is spelled `play`, and never started).
+Films are made with `node scripts/tape.cjs <id> --site <root>` from a small
+script in `scripts/tapes/<id>.cjs`, on a fake clock: refilm a game when its look
+changes. `node test/attract.cjs` is their gate. `sw.js` never caches films: a
+range reply cannot be. On a pad the big screen is stop 0.
 **The room.** `hub/arcade.js` is the atmosphere layer, kept out of `hub.js` because
 hub.js is the floor. Everything in it is allowed to do nothing: `prefers-reduced-motion`
 turns off the **marquee flicker** (one tube struggles for a moment, never two at once).
@@ -308,15 +322,35 @@ the ordered distance to Tony Hawk's Pro Skater, with three things deliberately
 out of scope and the two pieces of art-side drift the Blender room still
 carries (its bins stand inside the east quarter pipe; it has no decks).
 
-### Suds Jack (`sudz/`) — Horizon Mesh, ACTIVE
-**Owner's call, 2026-08-19: continue the current live Bomb Jack × Tempest
-lane-survival direction and make it a functioning game.** This is the canvas
-Horizon Mesh build at `sudz/`: nine clamped lanes, left/right movement, jump,
-incoming orbs and hazards, chains, waves and three-life score attack. It is
-not the Hyper-Dagger-based rebuild below. Author it on `main`, add a top entry
-to `sudz/VERSIONS.md` for every game change, bump its `game.js?v=` cache token,
-run `node sudz/test/core.mjs`, then deploy the `sudz/` copy plus only its
-catalogue/version changes to `gh-pages`.
+### Suds Jack (`sudz/`) — the river along the bar, ACTIVE
+**Owner's call, 2026-08-19: continue the live Bomb Jack × Tempest lane-survival
+game and make it a functioning one; 2026-12-22: "plan some suds jack upgrades and
+make big moves".** v7 is that move. It is still Horizon Mesh underneath: nine
+clamped lanes, left/right and jump, everything arrives from the horizon, waves,
+three lives. What changed is that it is a PLACE: Jack, mostly foam, surfs a bar
+of soap down a river of suds along a giant bar at night. **Read `sudz/DESIGN.md`
+first**; it is one page and holds the seam.
+**`game.js` is the rules and imports nothing**, which is why `node
+sudz/test/core.mjs` runs the real file in bare Node. Once a frame it hands one
+object to `window.__sudzView` (`js/view.js`), which feeds `world.js` (river,
+banks, sky, camera), `cast.js` (Jack, bubbles, grime) and `sound.js` (music and
+effects, synthesised). They read it and never change it. No WebGL: `game.js`
+draws its old lines. **Positions come only from `js/space.js`**, and every import
+of it carries the same `?v=`: two spellings are two copies of the river's bend,
+which happened in the first hour and is gated now.
+**The colour law**: what you want is cold, round and glows; what hurts is warm,
+angular or drippy and never does. **One bubble is lit** and only it builds the
+chain. **The river comes in phrases** (`PHRASES`), each with a way through that
+the test proves, half of them aimed at the lane you are in, because a hazard that
+comes down somewhere else asks nothing. **The suds tank** fills with chained
+bubbles and the next landing washes the river clean. **Every wave ends in a wall
+of foam** that throws you over the bar through a trail of bubbles; nobody can
+miss it or lose to it. Foam ramps are RARE on purpose (gated at 2 to 9% of the
+river): at a fifth of it they meant nothing.
+Every game change: a top entry in `sudz/VERSIONS.md`, `VERSION` in `game.js` and
+the badge (the gate compares them), and the `?v=` of what changed. Deploy the
+folder minus `test/` plus only its own rows of the catalogue. It is NOT the
+Hyper-Dagger-based rebuild below.
 
 ### Suds Jack (`sudsjack/`) — the earlier rebuild, SET DOWN
 **Owner's call, 2026-08: the Hyper-Dagger-based rebuild was a mistake — stop building
@@ -2810,9 +2844,13 @@ slaykallio/     # Slay Kallio — the deckbuilder. Read GDD.md first
   test/
     core.mjs    # bare node: exact numbers, English-only, and a bot over 160 runs
     smoke.cjs   # a browser: puppets, the topple, the staging rules, the plate, both formats
-sudz/           # Suds Jack — active Horizon Mesh canvas score attack
-  game.js       #   lanes, terrain, director, collisions, score and render
-  test/core.mjs #   bare-Node core-loop gate
+sudz/           # Suds Jack — the river along the bar. Read DESIGN.md first
+  DESIGN.md     #   the picture, the colour law, and the object handed over each frame
+  game.js       #   THE RULES, input and HUD; imports nothing (and the old lines, for no WebGL)
+  js/space.js   #   (lane, depth, up) → world, and a palette a wave
+  js/world.js js/cast.js js/sound.js js/view.js
+  vendor/       #   three.js r167, local
+  test/core.mjs #   bare-Node gate, runs the real game.js
 sudsjack/       # Suds Jack — earlier tube-collection rebuild, SET DOWN
   index.html    #   deployed unlisted; the arcade points at sudz/
   VERSIONS.md
@@ -2868,6 +2906,9 @@ index.html      # the arcade: every game on one page, Play + Feedback each
 hub/
   games.js      # the catalogue — one entry per playable thing (path, accent, art, inRepo)
   art.js        # a 128×72 pixel marquee per game, drawn in code (no image assets)
+  attract.js    # the big screen and the living covers; plays hub/tapes/
+  run.js        # the coin run: five games in a row, and how to get past each title
+  tapes/        # films of real play, made by scripts/tape.cjs
   feedback.js   # SHEET_ENDPOINT (no-cors) → Formspree → local archive + retried outbox
   hub.js        # renders the cabinets, runs the feedback panel (modal, focus, Esc)
   hub.css       # the dark room; AA contrast + 44px controls are load-bearing here
