@@ -17,6 +17,12 @@ const zip = Buffer.from(await response.arrayBuffer());
 console.error(`downloaded ${(zip.length / 1048576).toFixed(1)} MB`);
 
 const net = packFromGtfs(readZip(zip), { modes: ['TRAM', 'SUBWAY'], shapeTol: 0 });
+// Say what was picked and what it beat: a line whose second way is close behind
+// is one to look at by hand before the pack ships.
+for (const { name, ways } of net.patterns) {
+  const all = ways.reduce((a, w) => a + w.weight, 0);
+  console.log(`${name.padEnd(4)} ${ways.slice(0, 3).map(w => `${all ? Math.round(100 * w.weight / all) : 0}% (${w.calls} stops)`).join(' · ')}${ways.length > 3 ? ` · ${ways.length - 3} more` : ''}`);
+}
 const finitePath = line => Array.isArray(line.path) && line.path.length > 1 && line.path.every(p => Number.isFinite(p[0]) && Number.isFinite(p[1]));
 const lines = net.lines.filter(finitePath);
 
@@ -27,6 +33,7 @@ const pack = {
   licence: 'CC BY 4.0',
   fetched: new Date().toISOString().slice(0, 10),
   feed: FEED,
+  pattern: 'most weekday trips',
   exactGeometry: true,
   shapeToleranceMetres: 0,
   modes: ['TRAM', 'SUBWAY'],
