@@ -19,166 +19,33 @@
     Never `--no-verify`.
 -->
 
-## v189 — 2026-12-22
-**Kills that tear**
-- Asked for (owner, 22 Dec: "it should feel really gelatin physics and ripping into these shapes and real breaks rather than random confetti"; kills first; "bold" light on the hero; splatter kept clear of him). A look, and four faults put right. No score, damage, wave, mode or unlock changes.
-- **A killed gel is torn into its own pieces**: it rips along the shot that killed it into two to five big pieces of its own body with torn faces, held by threads of goo that let go from the shot's side first. Each piece is soft: it comes off stretched, wobbles, tumbles, lands and sinks into a puddle. New: `render/fracture.js` (how a body breaks), `render/tear-sim.js` (how the pieces move), `render/tear.js` (how they are drawn). `TUNING.death.tear`; `on: false` is v188's burst.
-- **The confetti is gone**: no cubes, no crown of beads, a few fine drops. This takes back v102's "more goo to see". A dash through a big body still cuts it clean in two.
-- **A dying boss is watched to the end**: it breaks into five slabs, the view leans up to 6 m toward it, and WORLD CLEAR waits until it is over. The run's own clock is as it was.
-- **The hero comes apart too**: on the last hit he tears and his two eyes hop out, inside the same 1.4 s before the results. A wave's words no longer stand over it.
-- **He is lit in the dark worlds** (cistern, boiler room, the deep) by a brighter light of his own, with no rim and no glow; and splatter keeps clear of him and draws under the shots. `heroLook.key`, `goo.clear`.
-- **Fixed: CONTINUE forgot where a run began.** A run started at world 4 and taken up again was scored as one from world 1 and could overwrite the real best. It keeps its start, its time and its near misses now.
-- **Fixed: a browser that blocks saves** (as some do to a game in a frame) could not open campaign room 2. What is won now counts while the game is open, and the title says that nothing is kept.
-- **Fixed: DASH THROUGH! stood over red gates**, where a dash pays nothing. It skips them, hides while a boss dies, has lost its glow, and dashing a red gate no longer counts as having learned it.
-- `test/tear.mjs`: new (292 checks: closed pieces, volume, threads, motion, the cap). `test/pickups.mjs`, `test/itch.cjs` (saves blocked) and `test/smoke.mjs` have checks for the rest; smoke waits 150 s for a slow machine's answer, not 60.
-- Not yet played by a person, on a phone or on WebGPU. New strings in Finnish and Japanese are not yet read by a speaker.
-
-## v188 — 2026-12-22
-**A world's big swarms hold its own species**
-- A balance change, asked for (owner, 18 Nov: "a world's own species take a bigger share of its swarm waves, with the rest of the roster still in them"; 22 Dec: go, behind a switch).
-- **The biggest waves were the same three gels in every world.** A swarm in worlds 2-9 held 0% of that world's own species (300 seeds a wave): 1.x's swarm draws bodies of cost 2 or less, and every world's own costs 3. v163's extra copies never reached it.
-- **Now a swarm opens on a pack of the world's own kind and about a quarter of it is that kind** (HOPPA, BUBBLA, STEAMA, SALMA, SKATA, GLOWA, MIRRA), with GLOBBO, YELA and SLUDGE still in it. They cost more, so the wave has about a quarter fewer bodies. `TUNING.waves.signature`; `on: false` with `worlds: {}` is the swarm as it was (`sim/director/arcade.js` `schedule`).
-- **The sewer keeps its swarm**: it was two thirds SLUDGE already, its favoured kind, and one or two WORMA in it cost the average bot half a life a wave where the swarm cost 0.08.
-- **As hard as they were, measured** (`scripts/swarms.mjs`, new: a bot put straight at each swarm; mean lives lost a wave). ARCADE, average bot, before then after: driveway 0.05 and 0.00 then 0.10 and 0.11; cistern 0.29, 0.16; boiler 0.15 and 0.14, 0.14 and 0.15; river 0.25, 0.23; ice 0.20, 0.11; deep 0.20 and 0.21, 0.19 and 0.17; core 0.28, 0.36 (each give or take 0.05). The driveway's rise is real and small. HARDCADE: level with before or under it from world 4 on, once a pack was made to take the room of three entries (four in the core) and a swarm held to eight of its own; without that the core's swarm cost twice the lives.
-- ARCADE, HARDCADE and DAILY draw these waves the same way, so a DAILY's swarms differ from v187's on the same day. World 1, every wave that is not a swarm, SURVIVAL and the campaign are drawn exactly as before. No score, mode or unlock changes. No new strings.
-- `test/worlds.mjs`: 7 more (44); the heavy bodies' share is read over twenty seeds, not six. `scripts/curve.mjs --signature off` plays the swarms as they were.
-- Not tried by a person. The itch file is not rebuilt (v177's stands).
-- Cache tokens `?v=187` → `?v=188`; HUD label → `2.0 · v188`
+## v190 — 2026-12-22
+**Every shot punches a hole in the big jellies**
+- Asked for (owner, 22 Dec: "test a bigger [jelly enemy] where smaller bullets really tear into the jelly flesh"; "think of a machine gun cutting into a block of butter, just making it a gelatin cube … actually physical deformation"). His word on the first try, whose shots ploughed the top open and whose dead slid, toppled or split: "none work. If I had to choose, 1 is ok"; "it should be a 3d cube with holes and chunks. Imagine what it would look like from a 3rd person cam. Then we need to simplify that to an isometric view"; the death about one second. A look only: no score, damage, health, wave, mode or unlock changes.
+- **Every shot at a big body leaves a round, ragged hole in the face it hit** (the brutes, tanks and giants, and any gel over a metre round). The skin dents, tears, and the shot digs in; the body around and over the hole stays, so a cube stays a cube. Holes land all over the face and join where they meet. The insides are darker and wet, so a hole reads as a hole from the game's own camera. One shot in five takes a chunk off the top edge, which flies.
+- **It moves as jelly**: a lattice of springs as strong as the flesh still between them, so it wobbles at each hit and is weaker where it is cut. It hangs together while it lives.
+- **The last shot rips it in two through where it went in.** The halves flop over on their sides, bend, slap down and melt, in about a second.
+- Not cut: the bamboo lobber (its segments pop off, as before), bodies made of several parts, and every small gel, which tears as in v189.
+- New: `render/flesh.js` and `test/flesh.mjs` (44 checks: dent before cut, holes apart then joined, closed skins, nothing lost, parts at rest on the floor). `TUNING.death.flesh`; `on: false` is v189.
+- Cost, on this machine: about 2 ms for a shot that cuts, 1.5 ms a frame while it wobbles, up to 20-30 ms once when a giant dies. Not measured on a phone.
+- Not yet played by a person, on a phone or on WebGPU. No new strings.
+- Cache tokens `?v=189` → `?v=190`; HUD label → `2.0 · v190`
 
 ---
-
-## v187 — 2026-12-22
-**No dark rim on the ice, and no gel left standing white as a run ends**
-- The eighth round on the game in play (owner, 18 Dec; "yes continue to 187", 22 Dec).
-- **The hero's dark rim on the ice is gone** (owner, 22 Dec, on seeing it before and after in the trailer: "Actually, no dark rim"). v184 drew it; its mesh, its colours (`worlds.light.ice.heroRim`) and its switch (`heroLook.rim`) are taken out, so the hero on the ice is v183's again.
-- **A gel hit on the very last step of a run stood solid white until the results**, 1.4 s after a death and 2.8 s after a win. A step is what counts a hit flash down (`sim/world.js`), and a run that is over is not stepped. The view now counts the rest of it (`render/actors.js`), in the one place every species' own look reads. Seen in the footage for the trailer.
-- Measured and left alone, for the owner: how the hero stands out from the floor in each world (the body's brightness against the floor round it, WCAG contrast, six spots a world). Lowest on the ice (1.02–1.17), then the cistern (1.26–1.85), the boiler room (1.57–2.28 where the hero is not behind a post), the river (1.66–1.90) and the deep (1.45–2.33); the grid is 6–7. In the cistern and the boiler room the hero is a dull grey on a grey or a brown floor.
-- No rule, score, mode or unlock changes. No new strings.
-- `test/itch.cjs`: `--says` still has 21: the rim's check is replaced by one on the white gel (it fails on v186).
-- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
-- Cache tokens `?v=186` → `?v=187`; HUD label → `2.0 · v187`
-
----
-
-## v186 — 2026-12-21
-**A tag over the floor stays whole on the screen**
-- The seventh round on the game in play (owner, 18 Dec; "Keep going", 21 Dec).
-- **DASH THROUGH! over a gate at the arena's side was cut by the screen's edge**: 7 px of it on a desk (960×540), 15 px on a phone held upright, so a new player read `ASH THROUGH!`. A tag's box is now measured on the screen each frame and moved back along the camera's right and up by what hangs over (`render/pickups.js` `onto`; `TUNING.pickups.label.edge`, 0.96 of the half screen, 0 leaves a tag over its thing as before). The same keeps a bounty's tag, STEP OUT! and CLEAR THE LANE! on the screen. A tag that is already whole does not move.
-- Looked at and left alone: a phone held sideways (the floor ends short of the screen's sides there, and the tag was whole); a tag at the arena's top (whole at all three sizes).
-- **Calls the agent made, for the owner to turn back if wrong:** the 0.96 margin.
-- No rule, score, mode or unlock changes. No new strings.
-- `test/itch.cjs`: `--says` has 1 more (21): the tag over a gate at each side is whole on a desk's screen, and hangs off it with the keeping switched off.
-- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
-- Cache tokens `?v=185` → `?v=186`; HUD label → `2.0 · v186`
-
----
-
-## v185 — 2026-12-21
-**The lines a run says once are short, and wait their turn**
-- The sixth round on the game in play (owner, 18 Dec; "Keep going", 21 Dec).
-- **The heat tip is one line.** It was two sentences and wrapped onto a second row on a phone, down toward the fight. It now reads `CLOSE, FAST KILLS HEAT THE ×` (fi, ja to match).
-- **A near miss is named the first time it pays.** A bullet that passes close has always paid; nothing said so. The first graze of a browser's life raises `A NEAR MISS PAYS`, once, as the heat and rule lines are (`TUNING.hudSays.grazeHint`; off takes it away).
-- **Two of these lines never come back to back.** After one has been read the next waits at least 6 s (`hudSays.hintGap`), so a first run on a ruled world is not a string of lessons.
-- **GRAPHICS LOST's RELOAD button takes the focus**, so Enter or a pad's A reloads without a pointer.
-- A line already said is remembered for the session, so a browser that refuses storage is not told twice in one sitting.
-- Looked at and left alone, after v184's SDF bug hid on one world: every optional look (GELS · SDF, STYLE cel and watercolor, the tilt lens, SPLATTER off, the neon worlds) booted and fought for 3 s on each of the nine worlds, on WebGL 2. 54 runs, no error in any. Both new lines photographed on a phone in three languages: one row each held sideways; upright the heat line takes two short rows, high above the fight.
-- **Calls the agent made, for the owner to turn back if wrong:** the new line and its words in three languages (the Finnish and Japanese are unreviewed), the 6 s gap, the shorter heat line.
-- No rule, score, mode or unlock changes.
-- `test/itch.cjs`: `--says` has 1 more (20): the graze line shown, read, and not said twice.
-- `test/smoke.mjs`: two checks that failed once each on v184 and passed when run again are made steady. The bullets in flight while the gun is held are looked at for up to 1.5 s, not once; a run through a pool must lay two track stamps, not three (a foot lays goo only on a dry cell, and the kill's own spray can wet the floor past the pool).
-- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
-- Cache tokens `?v=184` → `?v=185`; HUD label → `2.0 · v185`
-
----
-
-## v184 — 2026-12-21
-**The hero has a thin dark rim on the ice; GELS · SDF draws its bodies on the driveway again**
-- The fifth round on the game in play (owner, 18 Dec; "Keep going", 21 Dec).
-- **On the ice the white hero stood on a floor as pale as itself** and was the hardest thing on the screen to find (v121 had already turned its own light down there). It now has a thin dark line round it: the body's shape a tenth bigger, its far side only, drawn under the body in a dark ice blue (`TUNING.worlds.light.ice.heroRim`; `heroLook.rim.on` off takes it away). It blinks with the body through a dash and mercy. World 7 and the CAMPAIGN's rooms in the ice's look have it; no other world does.
-- **Fixed: under GELS · SDF no body was drawn on the driveway**, and a box of shader errors lay over the run (world 2, and every room in the driveway's look; GELS · CLASSIC, which a fresh browser plays, was never touched). The fields' two shader functions read their uniforms from inside; three builds such a function once and hands the same text to every later build of the material, and the driveway's light builds each material a second time with its uniforms numbered differently. The functions now take every uniform as a parameter (`render/sdf.js`). Found because this release's gate failed on 21 Dec: TODAY'S ROOM that day wears the driveway, and v183, already live, fails the same way. How long it had been so was not traced.
-- Looked at and left alone: darker shadows on the ice (×1.5 and ×3 hardly show on that floor); the hero on the driveway and the river (its shadow and the water's colour carry it); what a kill leaves on the ice (it shows well); all nine worlds photographed in a fight, and a phone's HUD in Finnish and Japanese (nothing collides).
-- **Calls the agent made, for the owner to turn back if wrong:** the rim itself (the hero's look is the owner's: 1.x's white satin is untouched, the line is outside it), its colour, width and strength.
-- No rule, score, mode or unlock changes. No new strings.
-- `test/smoke.mjs`: a thirteenth scenario, `sdf-world2` (the fields on the driveway and on into the sewer). It fails on v183's shader and passes on this one, so the gate no longer needs a lucky date to meet it.
-- `test/itch.cjs`: `--says` has 1 more (19), the rim on world 7 and not on world 1; IN THE FRAME's hero is guarded while nobody steers it (v183's gate found it dying before a click).
-- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
-- The hub note and `hub/versions.json` at 184.
-- Cache tokens `?v=183` → `?v=184`; HUD label → `2.0 · v184`
-
----
-
-## v183 — 2026-12-19
-**The curtain's kind and the pod's name are said in the language played in**
-- The fourth round on the game in play (owner, 18 Dec; DESIGN decision log). A small one.
-- **Two banners had an English word in front of a Finnish or a Japanese one**: `DIAG VERHO!`, `CROSS カーテン！`, `SPREAD KAPSELI`, `SHOTGUN ポッド LV2！`. The curtain's three kinds and the five pods now have their own words: `VINOVERHO!`, `十字のカーテン！`, `HAJAKAPSELI`, `ショットガンポッド LV2！`. English reads as it did (`DIAG CURTAIN!`, `SPREAD POD`). Seen in v182's pictures of a run in Finnish.
-- **Calls the agent made, for the owner to turn back if wrong:** the words themselves (HAJA, SARJA, LASER, PIKA, HAULIKKO; SEINÄ-, VINO-, RISTIVERHO; スプレッド, バースト, レーザー, ラピッド, ショットガン; 壁の, 斜めの, 十字のカーテン), unread by anyone who reads those languages; Finnish and Japanese write the pod's name and POD as one word.
-- No rule, score, mode or unlock changes. Nine new strings in three languages.
-- `test/itch.cjs` `--says`: 3 more (18), the two banners in each language. `test/smoke.mjs`: the hero nobody steers is guarded from the run's first frame (v180 began the guard after the firing, dash and pad checks, and v182's gate showed a hero already dead by then). `test/itch.cjs`: IN THE FRAME's wheel check gives the page up to 3 s to have scrolled (one look after 250 ms came back 0 in three whole runs from v182 on, never alone; with the wait the whole run passes), and the graphics-lost part has a browser of its own.
-- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
-- The hub note and `hub/versions.json` at 183.
-- Cache tokens `?v=182` → `?v=183`; HUD label → `2.0 · v183`
-
----
-
-## v182 — 2026-12-18
-**A world's rule is said the first time it is met; the d-pad walks; a run pauses and says so when the browser drops its graphics**
-- The third round on the game in play (owner, 18 Dec; DESIGN decision log).
-- **A world's rule in a line, the first time a browser meets it** (`TUNING.hudSays.ruleHint`): `THE FLOOR IS SLICK`, `FIND THE GAP IN THE LINE`, `EVERYTHING RIDES THE CURRENT`, `THE DARK CLOSES IN AND OPENS`, `THE FLOOR SHOVES OUTWARD` (each short enough for one line on a phone held sideways, where two lines came down to the hero), in the banner's band 2.5 s after the floor is underfoot, for 3.6 s, once. In ARCADE, HARDCADE and the daily when the run lands in the world; in a CAMPAIGN room when it starts. Nothing in the game said what a world's rule was: the rail flashed and a line of shots came.
-- **A line said once waits for the band and is said again if it was wiped.** v181's heat line was put up at the first ×2 and marked as said on the spot, and WAVE 2's banner could take the band a third of a second later. A line now waits until the band is free, counts as read after 1.8 s in it (`hintMin`), and comes back 1.2 s after a banner that took the band sooner (`hintRetry`).
-- **The d-pad walks**, at full speed in its eight directions, when the left stick is at rest. It only moved the menus; a pad without sticks, or a hand that prefers the d-pad, could not play.
-- **The graphics lost.** A browser can take the GPU from a page (a phone short of memory, a tab long in the background). three stopped drawing and said so in the console's words, and the sim went on unseen under a frozen picture until the hero died. Now the run pauses and stays paused, and the fault box says `The browser stopped drawing the game: it took the graphics back. Reload to play on.` in the language played in, with RELOAD under it and three's own message under that.
-- **Calls the agent made, for the owner to turn back if wrong:** saying a world's rule at all, and the five lines' wording in three languages (the Finnish and Japanese unread by anyone who reads them); the waits (2.5 s, 1.8 s, 1.2 s); the d-pad at full speed with no walk; reload as the only way on after the graphics are lost (a WebGL context can come back, and nothing here tries to pick the run up again).
-- No rule, score, mode or unlock changes. Six new strings in three languages.
-- `test/itch.cjs`: a new part `--lost` (5 checks: the WebGL context taken in a run); `--says` has 15 (the heat line said again after a banner wiped it; a rule said once); `--pad` has 11 (the d-pad's diagonal).
-- Not tried: a real pad's d-pad; a real phone losing its context; WebGPU's device loss (the test takes a WebGL context; the same callback serves both in three r186).
-- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
-- The hub note and `hub/versions.json` at 182.
-- Cache tokens `?v=181` → `?v=182`; HUD label → `2.0 · v182`
-
----
-
-## v181 — 2026-12-18
-**A pad rumbles and its run pauses when it goes; the last boss dies whole before the results; the first ×2 says how heat works**
-- The second round on the game in play (owner, 18 Dec; DESIGN decision log).
-- **A run won holds for the last boss's whole death.** OMEGA's death plays for 2 s (v154) and the results came up 1.4 s after it began, over its last burst. A run won now holds 2.8 s (`TUNING.flow.wonBeat`); a death is 1.4 s as before. The sim is not touched: the run is already won and scored when the hold begins.
-- **A pad in the hands.**
-  - It rumbles on a hit and, longer and harder, on the last one, as a phone buzzes (`heroLook.rumble`; Chrome, Edge and Safari; a pad with no motor is left alone).
-  - The run pauses when the pad it is played on disconnects. It went on with the hero standing still. A pad unplugged while the keys or the thumbs play changes nothing.
-  - **SETTINGS has VIBRATION** (on / off) where something can buzz: a phone that can, or a pad that can rumble. It was a save with no switch. Turning it on gives one buzz to feel. It is the last row under SOUND: under CONTROLS it made a fifth row on the right of a phone held sideways, and the panel went 9 px under the fold at 844×390 (the size walk caught it).
-- **The first time the × climbs to ×2 in a browser, the banner says how heat works**: `KILL CLOSE AND FAST TO HEAT THE ×; A HIT COOLS IT`, once, for 3.6 s. The line was written in v51 in three languages and never shown anywhere.
-- **What a room teaches is in Finnish and Japanese on its card** (36 lines; `js/gels-said.js` `ROOM_LINES`). It was English in every language. A gel's name stays its name.
-- **Calls the agent made, for the owner to turn back if wrong:** 2.8 s for the won run's hold; the rumble's strengths and that only a hit and the last hit rumble (as the phone's buzz); showing the heat line at all, and at the first ×2 (`TUNING.hudSays.heatHint`); the Finnish and Japanese room lines, which nobody who reads those languages has checked.
-- No rule, score, mode or unlock changes. One new string in three languages (VIBRATION).
-- `test/itch.cjs`: a new part `--pad` (10 checks) with a made-up pad that writes down what its motor was asked for; `--says` has 1 more (13). `test/bossphases.mjs`: 5 more (110), that every room's line is said in both languages.
-- Not felt: no real pad was rumbled, no real phone buzzed. Not seen on a real phone.
-- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
-- The hub note and `hub/versions.json` at 181.
-- Cache tokens `?v=180` → `?v=181`; HUD label → `2.0 · v181`
-
----
-
-## v180 — 2026-12-18
-**A run says back what it was written to say: the × pops, LIFE BACK and BANKED show, the last life beats red**
-- The first round on the game in play (owner, 18 Dec: "Can you polish the game itself and all the aspects?"; DESIGN decision log). The ten before it were menus.
-- **Feedback that was written and never seen.** The × popping as the heat climbs to ×3 and over, its cold flash when a hit throws the heat away (both v52), and the banners `A LIFE BACK +1` / `LIVES BACK +n` (v62), `BANKED +n` and `POT LOST −n` were inside the announcer's code, after its "is the announcer on?" line. The announcer has been off for every player since v156, and was off unless turned on before that, so a player never saw any of them. They are now said voice or none (`main.js` `runSays`). Nothing about when they fire changes.
-- **The last life says so.** In a run that began with more than one life, the one dot left turns red and beats once a second. A room played on a single life is not marked: it only ever had the one.
-- **REDUCE MOTION (the game's own switch in SETTINGS) now holds the HUD still too.** It stopped the camera's shake and the scenery; the × pop, the banner's drop and the red edge on a hit obeyed only the device's own setting. Now both. The words still show; they do not move. The last life's dot is red and still.
-- **Under REDUCE MOTION a big boss's death flashes at most 3 times a second.** It climbed from 3 to 16 a second (v154); the shudder was already dropped. With the switch off, the death is as it was.
-- **Calls the agent made, for the owner to turn back if wrong** (each has a switch in `TUNING.hudSays`, and `bossDeath.flashCalm`): showing the pop and the banners at all (they were written, and by the look of the code meant, for every player); the last life's red beating dot, which is new; 3 a second as the limit.
-- No rule, score, mode or unlock changes. No new strings.
-- `test/itch.cjs`: a new part `--says` (12 checks) hands a run the sim's own events with the announcer off and reads the HUD: the pop from ×3 and not ×2, the cold flash, the three banners, the red edge, the last life, and all of it still under REDUCE MOTION. `__toko.event(e)` is the hook it uses.
-- `test/smoke.mjs`: the hero nobody steers is kept from dying until the run is held still for the look checks. Since v169 one scenario or another failed in a full run and passed alone; v177's print showed the page at `state "over"` with the hero dead each time. Whether this ends it is for the next full runs to show.
-- Not heard and not felt: this round has no sound in it. Not seen on a real phone.
-- The itch file is not rebuilt (v177's stands; the owner's rule of 18 Dec).
-- The hub note and `hub/versions.json` at 180.
-- Cache tokens `?v=179` → `?v=180`; HUD label → `2.0 · v180`
-
----
-
 ## Archive
 
 One line per version; the full entries are in git history (`git log -p VERSIONS.md`).
 
+- **v189** (2026-12-22) — Kills that tear
+- **v188** (2026-12-22) — A world's big swarms hold its own species
+- **v187** (2026-12-22) — No dark rim on the ice, and no gel left standing white as a run ends
+- **v186** (2026-12-21) — A tag over the floor stays whole on the screen
+- **v185** (2026-12-21) — The lines a run says once are short, and wait their turn
+- **v184** (2026-12-21) — The hero has a thin dark rim on the ice; GELS · SDF draws its bodies on the driveway again
+- **v183** (2026-12-19) — The curtain's kind and the pod's name are said in the language played in
+- **v182** (2026-12-18) — A world's rule is said the first time it is met; the d-pad walks; a run pauses and says so when the browser drops its graphics
+- **v181** (2026-12-18) — A pad rumbles and its run pauses when it goes; the last boss dies whole before the results; the first ×2 says how heat works
+- **v180** (2026-12-18) — A run says back what it was written to say: the × pops, LIFE BACK and BANKED show, the last life beats red
 - **v179** (2026-12-18) — RECORDS has a CALENDAR: a month to a page, a grade on every day played
 - **v178** (2026-12-18) — TODAY'S ROOM's share line shows the week so far: seven squares, one a day
 - **v177** (2026-12-18) — The mouse is a crosshair in a run; the itch.io kit rebuilt at v177 (the file, the pictures, the GIF)

@@ -14,9 +14,9 @@ import * as THREE from 'three/webgpu';
 import {
   uniform, positionLocal, normalLocal, normalView, positionViewDirection, cameraViewMatrix,
   materialEmissive, modelScale, vec3, vec4, float, sin, cos, exp, dot, normalize, clamp, max, abs, smoothstep, length, materialColor, materialOpacity,
-  materialReference } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=189';
-import { styleName, styledBody } from './style.js?v=189';
+  materialReference, attribute, varying, mix } from 'three/tsl';
+import { TUNING } from '../tuning.js?v=190';
+import { styleName, styledBody } from './style.js?v=190';
 
 const T = TUNING;
 
@@ -58,7 +58,7 @@ function contrastLift(col) {
 // The gel bodies are jelly (the blob and cube families) unless the tuning
 // turns it off; the crystals, the wheel and the stalk keep their tuned satin
 // (their looks set their own transmission), and the hero never is.
-export function gelMaterial(hex, fam, radius, { wobble, jelly = T.material.jelly.on && JELLY_FAMILIES.has(fam), style = styleName() } = {}) {
+export function gelMaterial(hex, fam, radius, { wobble, jelly = T.material.jelly.on && JELLY_FAMILIES.has(fam), flesh = JELLY_FAMILIES.has(fam), style = styleName() } = {}) {
   const M = T.material, ov = M.families[fam] || {}, J = { ...M.jelly, ...(ov.jelly || {}) };
   const col = new THREE.Color(hex);
   const baseLum = lumOf(col);
@@ -99,8 +99,9 @@ export function gelMaterial(hex, fam, radius, { wobble, jelly = T.material.jelly
     lean: uniform(new THREE.Vector2(0, 0)),         // v129: the top's lag (radii, local xz), render/actors.js wobble
   };
   // the graph: one a kind of gel, shared (see graphOf), reading this body's numbers off userData.u as it is drawn
-  const G = graphOf(fam, jelly, style);
+  const G = graphOf(fam, jelly, style, flesh);
   if (G.attenuationDistanceNode) m.attenuationDistanceNode = G.attenuationDistanceNode;
+  if (G.colorNode) m.colorNode = G.colorNode;
   m.positionNode = G.positionNode;
   m.emissiveNode = G.emissiveNode;
   m.thicknessNode = G.thicknessNode;
@@ -132,8 +133,8 @@ const U_TYPES = { phase: 'float', wobble: 'float', radius: 'float', hit: 'float'
   stretchDir: 'vec2', contact: 'vec4', sss: 'float', sssColor: 'color', lightDir: 'vec3', thick: 'float', rim: 'float',
   rimPow: 'float', rimColor: 'color', core: 'float', corePow: 'float', coreColor: 'color', lean: 'vec2' };
 const GRAPHS = new Map();
-export function graphOf(fam, jelly, style) {
-  const key = `${fam}|${jelly ? 1 : 0}|${style}`;
+export function graphOf(fam, jelly, style, flesh = JELLY_FAMILIES.has(fam)) {
+  const key = `${fam}|${jelly ? 1 : 0}|${style}|${flesh}`;
   let G = GRAPHS.get(key);
   if (G) return G;
   const r = {};
@@ -150,15 +151,18 @@ export function graphOf(fam, jelly, style) {
   // back past rest when it stops — a shear, so it keeps its volume — more the higher up (`lean`, set each frame from
   // a damped spring on the body's acceleration, render/actors.js); 0 at rest
   p = p.add(vec3(r.lean.x, 0.0, r.lean.y).mul(clamp(p.y.mul(LEAN_H), 0.0, 1.0).pow(1.4)));
+  // v190: where a shot has torn the skin off (render/flesh.js; `torn` is 0 all over a whole body): darker, wetter flesh, without the skin's glow: a hole reads as a hole from above
+  const FL = T.death.flesh, torn = flesh ? varying(attribute('torn', 'float')) : null, pale = (c) => (torn ? c.mul(float(1).sub(torn.mul(FL.dark))) : c);
   G = {
+    colorNode: torn && style === 'physical' ? pale(materialColor) : null,
     positionNode: vec3(p.x, p.y.mul(float(1.0).sub(r.stretch.mul(0.4))), p.z),
     // ── the glow and the dome's refraction depth ──
-    emissiveNode: gelGlow(r, materialEmissive),
+    emissiveNode: torn ? gelGlow(r, materialEmissive).mul(float(1).sub(torn.mul(FL.shade))) : gelGlow(r, materialEmissive),
     thicknessNode: gelThickness(r, positionLocal.y),
     // absorption scales with the body: the views are pooled at unit size and
     // scaled, so the distance is in radii of the mesh as it stands
     attenuationDistanceNode: jelly ? float(J.attenuation).mul(modelScale.x) : null,
-    fragmentNode: style !== 'physical' ? vec4(styledBody(style, materialColor, positionLocal.xz.div(r.radius), r.lightDir).add(materialEmissive), materialOpacity) : null,
+    fragmentNode: style !== 'physical' ? vec4(styledBody(style, pale(materialColor), positionLocal.xz.div(r.radius), r.lightDir).add(materialEmissive), materialOpacity) : null,
   };
   GRAPHS.set(key, G);
   return G;

@@ -7,7 +7,7 @@
 // jelly breaks. Local space is the body's: unit radius, standing on y = 0, THE SHOT RUNNING ALONG +x (it came in at −x).
 //
 // Pure JS: no three.js, no DOM. Built once a shape and kept (tear.js).
-import { TUNING } from '../tuning.js?v=189';
+import { TUNING } from '../tuning.js?v=190';
 
 const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
 
@@ -52,39 +52,41 @@ export function fracture(family, way) {
   return { pieces, bonds };
 }
 
-// naive surface nets over one piece's field
-function mesh(F, body, N, d, X0, Y0) {
-  const M = N + 1, at = (i, j, k) => (i * M + j) * M + k, cell = new Int32Array(N * N * N).fill(-1), pos = [], nor = [], cut = [], idx = [];
-  const box = [9, 9, 9, -9, -9, -9]; let vol = 0;
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (let k = 0; k < N; k++) {
-    let sx = 0, sy = 0, sz = 0, c = 0, inside = 0; const v = [];
-    for (let q = 0; q < 8; q++) { v[q] = F[at(i + (q & 1), j + ((q >> 1) & 1), k + ((q >> 2) & 1))]; if (v[q] < 0) inside++; }
-    vol += (inside / 8) * d * d * d;
-    if (inside === 0 || inside === 8) continue;
-    for (let a = 0; a < 8; a++) for (const bit of [1, 2, 4]) {
+// naive surface nets over one piece's field: a point in every cell the surface runs through, a quad over every edge it
+// cuts. v190: written for speed (a bitten body is meshed again as each shot lands): only the cells on the surface are
+// looked at closely, and nothing is allocated for the rest
+let scratch = null;
+export function mesh(F, body, N, d, X0, Y0) {
+  const M = N + 1, MM = M * M, E = [0, MM, M, M + MM, 1, MM + 1, M + 1, MM + M + 1], T = MM * M;
+  if (!scratch || scratch.sign.length < T) scratch = { sign: new Uint8Array(T), cell: new Int32Array(T), v: new Float64Array(8), w: new Float64Array(8) };
+  const { sign, cell, v, w: bv } = scratch, pos = [], nor = [], cut = [], idx = [], box = [9, 9, 9, -9, -9, -9]; let n8 = 0;
+  for (let q = 0; q < T; q++) sign[q] = F[q] < 0 ? 1 : 0;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (let k = 0, q = (i * M + j) * M; k < N; k++, q++) {
+    const n = sign[q] + sign[q + MM] + sign[q + M] + sign[q + M + MM] + sign[q + 1] + sign[q + MM + 1] + sign[q + M + 1] + sign[q + MM + M + 1];
+    n8 += n; if (n === 0 || n === 8) continue;
+    let sx = 0, sy = 0, sz = 0, c = 0;
+    for (let a = 0; a < 8; a++) { v[a] = F[q + E[a]]; bv[a] = body[q + E[a]]; }
+    for (let a = 0; a < 8; a++) for (let bit = 1; bit < 8; bit <<= 1) {
       const b = a | bit; if (b === a || (v[a] < 0) === (v[b] < 0)) continue;
       const t = v[a] / (v[a] - v[b]);
-      sx += (a & 1) + (bit === 1 ? t : 0); sy += ((a >> 1) & 1) + (bit === 2 ? t : 0); sz += ((a >> 2) & 1) + (bit === 4 ? t : 0); c++;
+      sx += (a & 1) + (bit === 1 ? t : 0); sy += ((a >> 1) & 1) + (bit === 2 ? t : 0); sz += (a >> 2) + (bit === 4 ? t : 0); c++;
     }
-    const u = sx / c, w = sy / c, t = sz / c, lerp3 = (A, dx, dy, dz) => {   // the field's gradient at the vertex, off the cell's corners
-      let g = 0;
-      for (let q = 0; q < 8; q++) { const a = q & 1, b = (q >> 1) & 1, e = (q >> 2) & 1;
-        g += A[at(i + a, j + b, k + e)] * (dx ? (a ? 1 : -1) : a ? u : 1 - u) * (dy ? (b ? 1 : -1) : b ? w : 1 - w) * (dz ? (e ? 1 : -1) : e ? t : 1 - t); }
-      return g;
-    };
-    const gx = lerp3(F, 1, 0, 0), gy = lerp3(F, 0, 1, 0), gz = lerp3(F, 0, 0, 1), l = Math.hypot(gx, gy, gz) || 1;
-    const x = X0 + (i + u) * d, y = Math.max(0, Y0 + (j + w) * d), z = X0 + (k + t) * d;
-    cell[(i * N + j) * N + k] = pos.length / 3;
-    pos.push(x, y, z); nor.push(gx / l, gy / l, gz / l);
-    const deep = -lerp3(body, 0, 0, 0); cut.push(Math.min(1, Math.max(0, (deep - 0.03) / 0.09)));
-    [x, y, z].forEach((p, a) => { box[a] = Math.min(box[a], p); box[a + 3] = Math.max(box[a + 3], p); });
+    const u = sx / c, y1 = sy / c, t = sz / c, u0 = 1 - u, y0 = 1 - y1, t0 = 1 - t;
+    // the field's gradient at the point, off the cell's corners, and how deep in the whole body it is
+    const gx = ((v[1] - v[0]) * y0 + (v[3] - v[2]) * y1) * t0 + ((v[5] - v[4]) * y0 + (v[7] - v[6]) * y1) * t;
+    const gy = ((v[2] - v[0]) * u0 + (v[3] - v[1]) * u) * t0 + ((v[6] - v[4]) * u0 + (v[7] - v[5]) * u) * t;
+    const gz = ((v[4] - v[0]) * u0 + (v[5] - v[1]) * u) * y0 + ((v[6] - v[2]) * u0 + (v[7] - v[3]) * u) * y1, l = Math.hypot(gx, gy, gz) || 1;
+    const deep = -(((bv[0] * u0 + bv[1] * u) * y0 + (bv[2] * u0 + bv[3] * u) * y1) * t0 + ((bv[4] * u0 + bv[5] * u) * y0 + (bv[6] * u0 + bv[7] * u) * y1) * t);
+    const x = X0 + (i + u) * d, y = Math.max(0, Y0 + (j + y1) * d), z = X0 + (k + t) * d;
+    cell[q] = pos.length / 3; pos.push(x, y, z); nor.push(gx / l, gy / l, gz / l); cut.push(Math.min(1, Math.max(0, (deep - 0.03) / 0.09)));
+    if (x < box[0]) box[0] = x; if (y < box[1]) box[1] = y; if (z < box[2]) box[2] = z; if (x > box[3]) box[3] = x; if (y > box[4]) box[4] = y; if (z > box[5]) box[5] = z;
   }
-  const C = (i, j, k) => cell[(i * N + j) * N + k], quad = (a, b, c, e, flip) => { if (flip) idx.push(a, c, b, a, e, c); else idx.push(a, b, c, a, c, e); };
-  for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) for (let k = 1; k < N; k++) {
-    const o = F[at(i, j, k)] < 0;
-    if (o !== F[at(i + 1, j, k)] < 0) quad(C(i, j - 1, k - 1), C(i, j, k - 1), C(i, j, k), C(i, j - 1, k), !o);
-    if (o !== F[at(i, j + 1, k)] < 0) quad(C(i - 1, j, k - 1), C(i - 1, j, k), C(i, j, k), C(i, j, k - 1), !o);
-    if (o !== F[at(i, j, k + 1)] < 0) quad(C(i - 1, j - 1, k), C(i, j - 1, k), C(i, j, k), C(i - 1, j, k), !o);
+  const quad = (a, b, c, e, flip) => { if (flip) idx.push(a, c, b, a, e, c); else idx.push(a, b, c, a, c, e); };
+  for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) for (let k = 1, q = (i * M + j) * M + 1; k < N; k++, q++) {
+    const o = sign[q];
+    if (o !== sign[q + MM]) quad(cell[q - M - 1], cell[q - 1], cell[q], cell[q - M], !o);
+    if (o !== sign[q + M]) quad(cell[q - MM - 1], cell[q - MM], cell[q], cell[q - 1], !o);
+    if (o !== sign[q + 1]) quad(cell[q - MM - M], cell[q - M], cell[q], cell[q - MM], !o);
   }
-  return { pos: Float32Array.from(pos), nor: Float32Array.from(nor), cut: Float32Array.from(cut), idx: Uint16Array.from(idx), box, vol };
+  return { pos: Float32Array.from(pos), nor: Float32Array.from(nor), cut: Float32Array.from(cut), idx: Uint16Array.from(idx), box, vol: n8 / 8 * d * d * d };
 }

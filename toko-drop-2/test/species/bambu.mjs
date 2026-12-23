@@ -9,10 +9,10 @@
 // segments on must match 1.x's frame for frame.
 import { readFileSync } from 'node:fs';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=189';
-import { TUNING as T } from '../../js/tuning.js?v=189';
-import behaviour from '../../js/sim/species/bambu.js?v=189';
-import look from '../../js/render/looks/bambu.js?v=189';
+import { createWorld, step, api } from '../../js/sim/world.js?v=190';
+import { TUNING as T } from '../../js/tuning.js?v=190';
+import behaviour from '../../js/sim/species/bambu.js?v=190';
+import look from '../../js/render/looks/bambu.js?v=190';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
