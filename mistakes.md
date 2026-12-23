@@ -78,3 +78,16 @@ this file once per session before finishing, and append anything new.
   deploy was the wrong size. Fix: edit with `open(p, newline='')` or in bytes,
   and read `git diff --stat` before every commit. A file-sized diff for a
   line-sized change is the tell.
+
+- **The owner's answers sat on branches nobody had merged, so the plan of
+  record kept asking questions they had already answered.** On 9 November
+  another session recorded three of Piritori's open decisions (the finale, the
+  EUR 400, the chapter count) on `g2/shipment-night` and built the finale
+  there; on 11 November a producer agent put more rulings in PRs #135
+  (piritori-eden) and #646 (here). `main`'s ROADMAP.md still listed them as
+  open, v4.104 shipped without them, and the closing note asked the owner
+  again. Caught six weeks later, by listing every branch by date instead of
+  reading `main` alone. Fix: before planning, or before asking the owner
+  anything, run `git for-each-ref --sort=-committerdate refs/remotes`, list the
+  open PRs, and `git log --all --grep=[Oo]wner`; and put an owner's answer on
+  `main` the day it is given, on its own if the code it belongs to is not ready.
