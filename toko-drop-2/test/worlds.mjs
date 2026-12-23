@@ -3,11 +3,11 @@
 // later worlds are bigger and some of their bodies arrive heavy.
 //
 //   node test/worlds.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=192';
-import { TUNING as T } from '../js/tuning.js?v=192';
-import * as worlds from '../js/sim/worlds.js?v=192';
-import { pressure, schedule, waveKind } from '../js/sim/director/arcade.js?v=192';
-import { makeRng } from '../js/sim/rng.js?v=192';
+import { createWorld, step, api } from '../js/sim/world.js?v=193';
+import { TUNING as T } from '../js/tuning.js?v=193';
+import * as worlds from '../js/sim/worlds.js?v=193';
+import { pressure, schedule, waveKind } from '../js/sim/director/arcade.js?v=193';
+import { makeRng } from '../js/sim/rng.js?v=193';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -167,6 +167,16 @@ const runFor = (w, s, inp = IDLE) => { const log = []; for (let i = 0; i < Math.
   runFor(a, 9); runFor(b, 9);
   const key = (w) => JSON.stringify([w.world, w.wave, w.tick, w.score, w.hero.x, w.hero.z, w.gels.map((g) => [g.kind, g.x, g.z, g.heavy])]);
   check('two runs from one seed go through the vortex and on identically', key(a) === key(b) && a.world === 2);
+}
+
+// ── v193: a world's giant is one of its own, and the first minute has a big cube ─────
+{
+  const H = T.sizes.draw.show, seen = (w, s, each) => { const got = new Set(); w.hero.invinc = 1e9; for (let i = 0; i < s / dt; i++) { step(w, IDLE); for (const g of w.gels) if (!got.has(g.id)) { got.add(g.id); each(g); } } };
+  for (const world of [2, 7, 8]) { const G = T.worlds.list[world - 1].giant, c = {}; let n = 0, own = 0; for (let s = 1; s <= 40; s++) { const w = createWorld({ seed: s * 13 + world, mode: 'arcade', world }); seen(w, 45, (g) => { if (g.size !== 5) return; n++; c[g.kind] = (c[g.kind] ?? 0) + 1; if (G.kinds.includes(g.kind)) own++; }); }
+    check(`world ${world}: most giants are its own gel (${G.kinds})`, n > 3 && own / n >= 0.6, JSON.stringify(c)); }
+  // (in the wave as laid out or already on its way in: an idle hero's floor fills up, and its later fronts wait)
+  let shown = 0, not = ''; for (let s = 1; s <= 60; s++) { const w = createWorld({ seed: s, mode: 'arcade' }), is = (q) => q.kind === H.kind && q.size === H.size && (q.hp ?? q.maxHp) >= H.hp - 1; let got = false; w.hero.invinc = 1e9; for (let i = 0; i < 60 / dt && w.wave <= H.wave && !got; i++) { step(w, IDLE); got = w.wave === H.wave && (w.dir.queue.some(is) || w.gels.some(is)); } if (got) shown++; else not += ` ${s}`; }
+  check('every ARCADE run meets a big cube in its second wave', shown === 60, `${shown} of 60, not${not}`);
 }
 
 // ── v188: a swarm holds the world's own species ─────────────────────
