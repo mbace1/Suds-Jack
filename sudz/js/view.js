@@ -61,7 +61,7 @@ try {
         if (e.type === 'wave') shout(names(S.wave).name, `wave ${S.wave}`, true);
         if (e.type === 'surge') shout('HOLD ON');
         if (e.type === 'perfect') shout('PERFECT FLIGHT', '', true);
-        if (e.type === 'full') shout('FULL OF SUDS', 'jump: landing washes the river');
+        if (e.type === 'full' && S.player.up < 3 && big.fly < .04) shout('FULL OF SUDS', 'jump: landing washes the river');
         if (e.type === 'wash') shout('WASH!');
         if (['hurt', 'over', 'wash', 'boost', 'lit', 'stomp', 'land', 'peakjump', 'wave'].includes(e.type)) world.punch(e.type);
       }

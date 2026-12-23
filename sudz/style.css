@@ -46,7 +46,7 @@ kbd { display: inline-block; font: inherit; min-width: 28px; padding: 2px 8px; m
 #hud { transition: opacity .3s; } body:has(#overlay.show) #hud { opacity: 0; }
 #sound { display: none; } .show ~ #sound, .held #sound { display: block; }
 .touch { display: none !important; } @media (pointer: coarse) { .keys { display: none; } .touch { display: list-item !important; } }
-#build { position: fixed; right: 16px; bottom: 12px; z-index: 11; font-size: 11px; letter-spacing: .12em; opacity: 0; } .show ~ #build { opacity: .75; }
+#build { position: fixed; right: 16px; bottom: 12px; z-index: 11; font-size: 11px; letter-spacing: .12em; opacity: 0; } .show ~ #build { opacity: .75; } @media (pointer: coarse) { #build { right: auto; left: 16px; } }
 #pause { display: none; position: fixed; right: max(14px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 54px); z-index: 7; font: inherit; font-size: 15px; width: 48px; height: 48px; border: 0; border-radius: 24px; color: #fff; background: rgba(20, 0, 60, .35); }
 @media (pointer: coarse) { #pause { display: block; } } .show ~ #pause, .held #pause { display: none; }
 .held::before { content: 'P or Space to go on'; position: fixed; left: 0; right: 0; top: calc(50% + clamp(30px, 6vw, 74px)); text-align: center; font-size: 18px; z-index: 7; pointer-events: none; } @media (pointer: coarse) { .held::before { content: 'tap to go on'; } }
