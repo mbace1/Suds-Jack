@@ -19,6 +19,20 @@
     Never `--no-verify`.
 -->
 
+## v193 — 2026-12-23
+**Bosses come apart as you carved them**
+- **A boss's death is its own flesh breaking** (owner, 22 Dec: "real breaks rather than random confetti"). For two seconds wide bites give way all round it, then the rest rips in two. The white flashing, the cracks of dark goo and the big flash of light are gone for it, and so is its danger ring. CURB KING, BLISTER, KETTLE, PIKE, BERG and THE ANGLER; MAW, OMEGA and the TWIN PRISMS have no single gel and die as they did. Switch: `TUNING.bossDeath.flesh.on`.
+- **The results wait for it in a room as well.** A campaign, daily or weekly room cleared by its boss had 1.4 s before the results, and the death takes 2 s: they covered the end of it. (v181 mended this for ARCADE only.)
+- **Your first minute has a big cube.** ARCADE's second wave always brings one big YELA, 18 shots deep. World 1 had a big body in one wave of four. It takes an ordinary body's place, and the bill for it is paid as for any big one.
+- **A world's giant is one of its own**: HOPPA, SLUDGE, SPLITTA or BUBBLA, STEAMA, SKATA, GLOWA, MIRRA or MAGNA, where the wave holds one; on THE DRIVEWAY, the ice and the deep always. The river keeps a mix (a SALMA is too small to make a giant of).
+- SALMA is a long drop, nose upstream, and MIRRA a wide pane. Both were a GLOBBO in another colour.
+- Measured by bots: the first seven waves are no harder with the cube (0.42 → 0.45 hits a run, ±0.11), nor are the driveway (−0.12 ±0.12 hits), the ice (−0.31 ±0.32), the boiler (−0.08 ±0.17). The deep and the core rest on an earlier, smaller run (−0.03, +0.22).
+- Tests: `worlds.mjs` (own giants; the cube in 60 runs of 60), `flesh.mjs` (a boss is in pieces, with a body left for the last rip).
+- STEAMA still has no outline of its own. Not yet played by a person, on a phone or on WebGPU. No new strings.
+- Cache tokens `?v=192` → `?v=193`; HUD label → `2.0 · v193`
+
+---
+
 ## v192 — 2026-12-23
 **The campaign is made of jelly, and its walls come down**
 - Asked for (owner, 22 Dec: "Look into the enemies and the arenas. How can we tie all these features and feels in? … Make sure campaign mode reflects it and is balanced"). Room files, score lines and looks. ARCADE's waves, the scoring rules, modes and unlocks are unchanged.
