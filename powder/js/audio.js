@@ -130,7 +130,13 @@ export class AudioKit {
     this._tone('square', 150, 44, 0.34 + s * 0.3, 0.06 + s * 0.10);
   }
   land(sev)  { this._burst(0.34, 380, 0.7, 0.10 + Math.min(0.2, sev * 0.02), 'lowpass'); }
-  gate()     { this._tone('square', 760, 760, 0.07, 0.13); setTimeout(() => this._tone('square', 1140, 1140, 0.14, 0.13), 90); }
+  // v12: a rush of air through the ring and a rising chord, not two beeps
+  gate() {
+    this._burst(0.55, 1500, 0.6, 0.30);
+    this._tone('sine', 150, 48, 0.40, 0.42);
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => this._tone(i < 3 ? 'triangle' : 'square', f, f, 0.42 + i * 0.08, i < 3 ? 0.17 : 0.07), i * 65));
+  }
+  miss() { this._tone('triangle', 330, 196, 0.35, 0.10); }
   overheat() { this._tone('sawtooth', 420, 180, 0.5, 0.14); }
   over()     { this._tone('sawtooth', 300, 55, 1.2, 0.15); }
 }

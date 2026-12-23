@@ -1,9 +1,9 @@
 # Tiny 2D
 
 A one-button momentum skater. **Tiny Wings' verb on a skateboard**, side-on, low-poly,
-no build step — open `index.html`. The rider is a **fat bird**, which at this size means
-one round mass with no neck: the beak and the tail are what say it is a bird, and what
-say which way it is going.
+no build step — open `index.html`. The rider is a **fat bird** with a face: a big eye, a
+crest that lags, a scarf that streams. Small birds hang where a good jump goes; meet one and
+it follows, land badly and they scatter.
 
 Art direction matches `tinyhawk/`: **Skate Story**. A near-black cold world, the lit lip of
 the hill glowing neon, and bloom + smear doing the work — ACES with an `EffectComposer`,
@@ -52,6 +52,10 @@ The sun sets in real time; every 200 m buys 7 s of daylight back.
   terrain if you ended up underground; if so snap to the surface and project velocity onto
   the slope tangent. Cresting a hill launches you for free, and landing quality is just
   the perpendicular component. Substepped at 1/120 s so a fast descent can't step over a hill.
+* `bird.js` — the rider's look, run once a drawn frame. It sits on its own layer and is drawn
+  after the bloom and the smear, so it is never blurred. `flock.js` is the small birds,
+  `fx.js` the sparks and the ring, `Terrain.strike` the light that runs along the hill.
+* `HOURS` in `palette.js` — dusk, night, aurora, dawn, one every 420 m, every colour in one table.
 * `main.js` — ortho camera that leads by speed and zooms out as you go faster; three
   parallax hill layers anchored to a *smoothed* camera height (the world descends forever,
   so anything anchored to absolute height eventually floods the screen).
@@ -59,7 +63,8 @@ The sun sets in real time; every 200 m buys 7 s of daylight back.
   surface; the difference is that the lip tone is HDR and blooms. All colour in
   `palette.js`, glow values in `GLOW`.
 
-`window.__t2` exposes `{skater, terrain, audio, input, debug}` for console tinkering and
+`window.__t2` exposes `{skater, terrain, flock, fx, audio, input, debug}` (`debug.hold(true)`,
+then `debug.step(seconds)`, runs it on a held clock) for console tinkering and
 the headless smoke test.
 
 ## The bench

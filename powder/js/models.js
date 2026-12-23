@@ -44,9 +44,9 @@ const note = (line, warn = false) => { models.report.push(line); (warn ? console
 
 function makeLoader() {
   const draco = new DRACOLoader();
-  // the decoder rides on the same CDN as three itself (the importmap in
-  // index.html), so a Draco-compressed file needs no local copy of it
-  draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.167.0/examples/jsm/libs/draco/');
+  // v12: the decoder is local, beside the copy of three in vendor/ (the game
+  // used to fetch both from a CDN and showed nothing where that is blocked)
+  draco.setDecoderPath(new URL('../vendor/three/jsm/libs/draco/', import.meta.url).href);
   const loader = new GLTFLoader();
   loader.setDRACOLoader(draco);
   return loader;

@@ -12,23 +12,23 @@ down to what is worth doing.
 2. **Suds Jack v7.** The game the site is named after scored 4 out of 10 and was
    the weakest film of the twenty. It is a new game on its old rules: a river of
    soap along a bar (`sudz/DESIGN.md`).
+3. **One fix each for Powder, Flowsnow and Tiny 2D**, the three with the clearest
+   single flaw: you did not know where to go, there was nothing to aim for, and
+   there was nobody to root for.
 
 ## Next, in this order
 
-3. **Press PLAY and you are playing.** Six games open on a wall of text (Powder,
+4. **Press PLAY and you are playing.** Six games open on a wall of text (Powder,
    TURF, Night Shift, Pajatso, Toko Drop, Toko Move). The coin run already knows
    how to get past thirteen titles: use the same list for PLAY, with one line of
    what to do. Opening a game directly keeps its title.
-4. **A shorter floor.** Three games take eight places between them. One cabinet
+5. **A shorter floor.** Three games take eight places between them. One cabinet
    a game, with a small link to its other builds. *The owner decides: it hides
    cabinets he listed.*
-5. **One fix a game**, the one that shows from across the room:
+6. **One fix a game**, the one that shows from across the room:
 
 | game | seen | fix |
 |---|---|---|
-| Powder | 8 | you never know where to go: a gate you can see, not "BREACH 544m 85 L"; rocks read as holes |
-| Tiny 2D | 7 | the rider is a smudge with nobody to root for; a face, and something to land on |
-| Flowsnow | 6 | beautiful and nothing to aim at: gates, a rival, a cliff |
 | Hyper Dagger | 7 | too dark to judge distance until it is on you |
 | TURF | 6 | you cannot tell your side from theirs; the melee marker sits on people's eyes |
 | Slay Kallio | 6 | name plates cover faces; the bright Helsinki photos sit unused |
@@ -39,8 +39,8 @@ down to what is worth doing.
 | Eeri | 8 | the diggers are what you came for, and they wait in the background |
 | Tooberz | 9 | the camera follows the pack, so you become a dot |
 
-6. **Three games fetch three.js from the web** (SKLTR, Tiny 2D, Powder) and show
-   nothing where that host is blocked. A local copy each, like the others have.
+7. **SKLTR fetches three.js from the web** and shows nothing where that host is
+   blocked. A local copy, like the others have.
 
 ## For the Sharez disk
 

@@ -24,6 +24,7 @@
       --hud-top: calc(max(12px, env(safe-area-inset-top)) + 48px);
       position: fixed; inset: 0;
       pointer-events: none;
+      text-shadow: 0 1px 6px rgba(8, 6, 20, 0.7);
       padding: var(--hud-top) 14px 14px;
     }
     #hudTop { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -37,7 +38,7 @@
       position: absolute;
       left: 50%; transform: translateX(-50%);
       top: var(--hud-top);
-      width: min(38vw, 190px); height: 6px;
+      width: min(29vw, 190px); height: 6px;
       background: rgba(255, 255, 255, 0.14);
       border-radius: 3px; overflow: hidden;
     }
@@ -46,10 +47,11 @@
       background: linear-gradient(90deg, #ff9a4e, #ffd98a);
       transition: width 0.12s linear;
     }
-    #lightLabel {
-      position: absolute; left: 50%; transform: translateX(-50%);
-      top: calc(var(--hud-top) + 10px);
-      font-size: 9px; letter-spacing: 2px; opacity: 0.5;
+    /* the bar is daylight: a little sun at the full end says so without a word */
+    #hud::after {
+      content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%;
+      background: #ffd98a; box-shadow: 0 0 10px #ffb45e;
+      left: calc(50% + min(14.5vw, 95px) + 7px); top: calc(var(--hud-top) - 4px);
     }
 
     #fever {
@@ -75,6 +77,14 @@
       background: rgba(11, 10, 20, 0.72);
       text-align: center;
     }
+    /* the title leaves its middle open: the bird is riding there */
+    #menu { justify-content: flex-end; gap: 10px; padding-bottom: max(26px, env(safe-area-inset-bottom));
+      background: linear-gradient(rgba(11,10,20,.5), rgba(11,10,20,0) 34%, rgba(11,10,20,0) 55%, rgba(11,10,20,.72)); }
+    #menu h1 { position: absolute; top: max(8vh, 26px); left: 0; right: 0; }
+    #over { justify-content: flex-end; gap: 10px; padding-bottom: max(26px, env(safe-area-inset-bottom));
+      background: linear-gradient(rgba(11,10,20,.7), rgba(11,10,20,.1) 40%, rgba(11,10,20,.1) 55%, rgba(11,10,20,.7)); }
+    #overStats { position: absolute; top: max(8vh, 14px); left: 0; right: 0; }
+    @media (max-height: 480px) { #menu h1 { font-size: 40px; top: 14px; } #over { flex-direction: row; align-items: flex-end; justify-content: center; } #overStats .big { font-size: 34px; } }
     h1 {
       font-size: clamp(38px, 11vw, 66px);
       letter-spacing: 3px;
@@ -100,7 +110,7 @@
     .overlay button:focus-visible, #btnSound:focus-visible {
       outline: 3px solid #ffd166; outline-offset: 3px;
     }
-    .hint { font-size: 12px; line-height: 1.7; opacity: 0.6; max-width: 430px; }
+    .hint { font-size: 12px; line-height: 1.7; opacity: 0.9; max-width: 560px; }
     .hint b { color: #8dfff0; }
     #menuBest, .sub { font-size: 12px; opacity: 0.6; }
     #overStats .big { font-size: 52px; font-weight: bold; }
@@ -115,6 +125,7 @@
        the whole game is one press — the sound toggle cannot be sitting under
        the thumb that plays it. Same query the shell uses to put it there. */
     @media (hover: none) and (pointer: coarse) {
+      #menu, #over { padding-bottom: 134px; }   /* clear of the shell's HOLD ring */
       #btnSound {
         bottom: auto;
         top: calc(max(12px, env(safe-area-inset-top)) + 108px);
@@ -138,21 +149,15 @@
       </div>
     </div>
     <div id="lightBar"><div id="lightFill"></div></div>
-    <div id="lightLabel">DAYLIGHT</div>
     <div id="fever">×1</div>
     <div id="toast"></div>
   </div>
 
   <div id="menu" class="overlay">
-    <h1>TINY 2D<small>HOLD · POP · LAND ALONG</small></h1>
+    <h1>TINY 2D</h1>
     <button id="btnEndless" class="primary">SKATE</button>
     <div id="menuBest"></div>
-    <p class="hint">
-      <b>Hold</b> to press into the hill — you speed up going down.<br>
-      <b>Let go at the lip</b> to pop. Hold again in the air to dive.<br>
-      Land <b>along</b> the next slope, not into it.<br>
-      <span style="opacity:.7">flick up / second tap / X = trick · space or tap = press</span>
-    </p>
+    <p class="hint"><b>Hold</b> down the hill. <b>Let go</b> at the top. Land <b>along</b> the slope.</p>
   </div>
 
   <div id="over" class="overlay hidden">
@@ -166,12 +171,12 @@
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.167.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.167.0/examples/jsm/"
+      "three": "./vendor/build/three.module.min.js",
+      "three/addons/": "./vendor/jsm/"
     }
   }
   </script>
-  <script type="module" src="js/main.js?v=4"></script>
+  <script type="module" src="js/main.js?v=5"></script>
   <!-- the arcade shell: a home button and a controller way back -->
   <script type="module" src="../hub/shell.js?v=254"></script>
 </body>

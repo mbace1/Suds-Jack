@@ -33,20 +33,20 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { PAL, SUN_DIR, FILL_DIR } from './palette.js?v=11';
-import { Terrain, SURF, SALT, ROAD, VIEW } from './terrain.js?v=11';
-import { Vehicle } from './vehicle.js?v=11';
-import { DustPool, ScarField } from './dust.js?v=11';
-import { StreakPool } from './streaks.js?v=11';
-import { TrenchField } from './trench.js?v=11';
-import { Route, RADIUS } from './route.js?v=11';
-import { InputManager, STICK_R } from './input.js?v=11';
-import { AudioKit } from './audio.js?v=11';
-import { makeSky } from './sky.js?v=12';
-import { makeEnvMap, L_CAST } from './craft.js?v=11';
-import { HeatHaze } from './haze.js?v=11';
-import { makeFlare } from './flare.js?v=11';
-import { preloadModels, models } from './models.js?v=11';
+import { PAL, SUN_DIR, FILL_DIR } from './palette.js?v=13';
+import { Terrain, SURF, SALT, ROAD, VIEW } from './terrain.js?v=13';
+import { Vehicle } from './vehicle.js?v=13';
+import { DustPool, ScarField } from './dust.js?v=13';
+import { StreakPool } from './streaks.js?v=13';
+import { TrenchField } from './trench.js?v=13';
+import { Route } from './route.js?v=13';
+import { InputManager, STICK_R } from './input.js?v=13';
+import { AudioKit } from './audio.js?v=13';
+import { makeSky } from './sky.js?v=13';
+import { makeEnvMap, L_CAST } from './craft.js?v=13';
+import { HeatHaze } from './haze.js?v=13';
+import { makeFlare } from './flare.js?v=13';
+import { preloadModels, models } from './models.js?v=13';
 
 // Fog has to reach nearly the edge of the streamed world, not half way
 // into it, or the flats read as a 300 m milk bowl instead of a plain.
@@ -179,11 +179,11 @@ const GradeShader = {
   uniforms: {
     tDiffuse: { value: null }, uTime: { value: 0 },
     uAberr: { value: 0.0011 }, uShimmer: { value: 0.0016 }, uVig: { value: 0.55 },
-    uLevels: { value: 36.0 }, uRes: { value: new THREE.Vector2(640, 400) },
+    uLevels: { value: 36.0 }, uFlash: { value: 0 }, uRes: { value: new THREE.Vector2(640, 400) },
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uTime, uAberr, uShimmer, uVig, uLevels;
+    uniform sampler2D tDiffuse; uniform float uTime, uAberr, uShimmer, uVig, uLevels, uFlash;
     uniform vec2 uRes;
     varying vec2 vUv;
     // 4x4 Bayer: the console's dither, so the posterised gradients band the
@@ -211,6 +211,7 @@ const GradeShader = {
       c.g = texture2D(tDiffuse, uv).g;
       c.b = texture2D(tDiffuse, uv - off).b;
       c *= 1.0 - uVig * r2 * 1.35;
+      c = mix(c, vec3(0.45, 1.5, 1.4), uFlash * uFlash * (0.08 + smoothstep(0.04, 0.5, r2) * 0.68));
       c = floor(c * uLevels + bayer(vUv * uRes) * 0.9) / uLevels;
       gl_FragColor = vec4(c, 1.0);
     }`,
@@ -310,7 +311,7 @@ const state = {
   camYaw: 0, camY: 0, pan: 0, shake: 0, toastT: 0, fov: 62, t: 0,
   // v11: which chase seat — 0 the low formula seat, 1 the old high one
   cam: Number(localStorage.getItem('powderCam') || 0) === 1 ? 1 : 0,
-  camBack: 10, camRoll: 0, buffet: 0,
+  camBack: 10, camRoll: 0, buffet: 0, flash: 0,
 };
 
 let player = null, field = [];
@@ -339,11 +340,18 @@ function startRace() {
     v.power = v.basePower;
     field.push(v);
   }
+  // v12: the grid faces down the arrows, so the way is the first thing seen
+  const yaw0 = Math.atan2(route.wayX(-170) - sx, 170);
+  for (const v of field) {
+    const sp = Math.hypot(v.vel.x, v.vel.z);
+    v.yaw = yaw0; v.vel.x = Math.sin(yaw0) * sp; v.vel.z = -Math.cos(yaw0) * sp;
+  }
   state.mode = 'race';
   state.timer = START_TIME; state.gates = 0; state.rift = 0; state.score = 0;
-  state.shake = 0;
+  state.shake = 0; state.flash = 0;
   hud.msg.style.display = 'none';
   hud.cluster.style.display = '';
+  toast('FOLLOW THE ARROWS', 3200);
   audio.startLoops();
   terrain.update(player.pos.x, player.pos.z);
   placeCamera(0, true);
@@ -371,7 +379,7 @@ function ordinal(n) {
 
 function toast(text, ms = 1500) {
   hud.toast.textContent = text;
-  hud.toast.style.display = '';
+  hud.toast.style.display = 'block';           // '' fell back to the stylesheet's none: no toast ever showed
   state.toastT = ms / 1000;
 }
 
@@ -402,7 +410,7 @@ function step(dt) {
   trenches.update(player.pos.x, player.pos.z);
   emitAir(dt);
   terrain.update(player.pos.x, player.pos.z);
-  route.update();
+  route.update(dt, player.pos);
 
   // floating rock: turn it slowly and let it breathe
   floatT -= dt;
@@ -413,13 +421,17 @@ function step(dt) {
   }
 
   // ---- gates
+  const live = route.index;
   if (route.check(player.pos.x, player.pos.z)) {
     state.gates++;
+    route.taken(live);
+    gateKick();
     state.timer += GATE_TIME;
     state.score += 400;
     audio.gate();
-    toast(`GATE ${state.gates}   +${GATE_TIME}s`);
-  }
+    toast(`+${GATE_TIME} SECONDS`);
+  } else if (route.index !== live) { audio.miss(); toast('MISSED', 900); }
+  state.flash = Math.max(0, state.flash - dt * 2.2);
   state.rift = player.riftT;
   state.score += (player.surf === SALT && player.grounded ? 26 : 8) * dt * (player.speed / 40);
 
@@ -437,6 +449,27 @@ function step(dt) {
   updateHud(dt);
   audio.drive(player.n1, clamp(player.speed / TOP_SPEED, 0, 1),
     player.grounded ? 1 : 0, Math.abs(player.slip), player.overdrive);
+}
+
+/**
+ * v12: taking a gate has to be FELT. The ring bursts (route.js), the frame
+ * flares cold from its edges, the view opens, the sled is shoved on by the
+ * gate, and the ring's light comes off it as sparks of the same colour.
+ */
+const _cold = new THREE.Color(0.35, 1.7, 1.55);
+function gateKick() {
+  const p = player;
+  basis(p);
+  p.vel.addScaledVector(_fwd, 7);
+  state.flash = 1;
+  state.fov = Math.min(100, state.fov + 13);
+  state.shake = Math.min(1, state.shake + 0.35);
+  for (let i = 0; i < 90; i++) {
+    const a = Math.random() * 6.283, r = 3 + Math.random() * 3, out = 6 + Math.random() * 16, c = Math.cos(a), k = Math.sin(a);
+    spray.emit(p.pos.x + _right.x * c * r + _fwd.x * 6, p.pos.y + 1 + Math.abs(k) * r, p.pos.z + _right.z * c * r + _fwd.z * 6,
+      p.vel.x * 0.9 + _right.x * c * out, 2 + Math.abs(k) * out, p.vel.z * 0.9 + _right.z * c * out,
+      0.05 + Math.random() * 0.07, 0.5 + Math.random() * 0.5, _cold, 0.9);
+  }
 }
 
 let wasTripped = false;
@@ -821,33 +854,53 @@ function updateHud(dt) {
   hud.gate.textContent = state.gates;
   hud.rift.textContent = state.rift.toFixed(0);
   hud.pos.textContent = state.rank + '/' + field.length;
-  // Bearing and range to the live gate — and, when the gate is on the canyon
-  // floor and you are still up on the flats, to the BREACH instead. The walls
-  // are unclimbable by design, so without this the display is telling you to
-  // drive at something you cannot reach, which is how the autopilot wrecked.
-  const g = route.current;
+  aim();
+  hud.compass.textContent = `${guide.label}  ${Math.max(10, Math.round(guide.range / 10) * 10)} m`;
+  hud.compass.style.color = guide.breach ? '#ffa04d' : '#8fe8d8';
+}
+
+/**
+ * v12: what you are being sent to right now, in the words a passenger would
+ * use. The walls cannot be climbed, so when the ring is on the other side of
+ * the rim it is the DOOR in the wall first (route.js stands it there in
+ * orange), and once you are through it, the ring.
+ */
+const guide = { x: 0, y: 0, z: 0, range: 0, breach: false, label: 'GATE' };
+function aim() {
+  const p = player, g = route.current, d = route.lights.doorAt;
   const c = terrain.canyon(p.pos.x, p.pos.z, _cinfo);
   const inRift = c.d < 1 && c.df > 0.4;
-  let tx = g.x, tz = g.z, label = g.rift ? 'RIFT GATE' : 'FLATS GATE';
-  // Either way across the rim — into the rift for a rift gate, OUT of it for
-  // a flats gate — the way is a breach, and the display has to say so. The
-  // first version only covered the way in, and the autopilot wedged itself
-  // against the far wall trying to climb out to a flats gate.
-  if (g.rift !== inRift) {
-    const bz = terrain.nextBreach(p.pos.z);
-    if (bz > g.z) { tz = bz; tx = terrain.canyonX(bz); label = 'BREACH'; }
-  }
-  const dx = tx - p.pos.x, dz = tz - p.pos.z;
-  const rng = Math.hypot(dx, dz);
-  let rel = Math.atan2(dx, -dz) - p.yaw;
-  while (rel > Math.PI) rel -= Math.PI * 2;
-  while (rel < -Math.PI) rel += Math.PI * 2;
-  const deg = Math.round(rel * 180 / Math.PI);
-  hud.compass.textContent =
-    `${label}  ${Math.round(rng)}m  ` +
-    (Math.abs(deg) < 4 ? 'AHEAD' : (deg > 0 ? `${deg}\u00b0 R` : `${-deg}\u00b0 L`));
-  hud.compass.style.color = label === 'BREACH' ? '#ffb066'
-    : (rng < RADIUS * 2.5 ? '#8fe8d8' : '');
+  // half way down the slope is not in yet, and half way up is not out
+  const crossed = g.rift ? c.d < 0.55 && c.df > 0.4 : !inRift && c.d > 1;
+  guide.breach = !!d && d.rift === g.rift && !crossed && p.pos.z > d.z;
+  guide.x = guide.breach ? d.x : g.x; guide.z = guide.breach ? d.z : g.z;
+  guide.y = g.y + 15;
+  guide.label = guide.breach ? (g.rift ? 'WAY IN' : 'WAY OUT') : 'GATE';
+  guide.range = Math.hypot(guide.x - p.pos.x, guide.z - p.pos.z);
+}
+
+/** One arrow at the edge of the glass, and only when the light is off it. */
+const _g = new THREE.Vector3();
+function drawGuide() {
+  if (state.mode !== 'race' || !player || !route.lights.doorAt) return;
+  aim();
+  _g.set(guide.x, camera.position.y, guide.z).applyMatrix4(camera.matrixWorldInverse);
+  const behind = _g.z > -1, half = Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+  const nx = _g.x / (Math.max(1, -_g.z) * half);
+  if (!behind && Math.abs(nx) < 0.96) return;
+  const side = _g.x >= 0 ? 1 : -1;
+  const w = ui.width, h = ui.height, s = clamp(Math.min(w, h) * 0.085, 26, 58);
+  const beat = Math.sin(performance.now() / 130) * s * 0.12;
+  const c = uiCtx;
+  c.save();
+  c.translate(side > 0 ? w - s * 1.15 + beat : s * 1.15 - beat, h * 0.44);
+  c.scale(side, 1);
+  c.beginPath();
+  c.moveTo(s * 0.8, 0); c.lineTo(-s * 0.15, -s); c.lineTo(-s * 0.75, -s);
+  c.lineTo(s * 0.1, 0); c.lineTo(-s * 0.75, s); c.lineTo(-s * 0.15, s); c.closePath();
+  c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = 'rgba(29,23,38,.8)'; c.stroke();
+  c.fillStyle = guide.breach ? '#ff8a2a' : '#5ff0dc'; c.fill();
+  c.restore();
 }
 
 // ------------------------------------------------------------ stick overlay
@@ -878,6 +931,7 @@ function drawStick(s, label, hx, hy) {
 
 function drawSticks() {
   uiCtx.clearRect(0, 0, ui.width, ui.height);
+  drawGuide();
   if (!input.touchSeen || input.gamepad) return;
   const s = input.sticks();
   drawStick(s.left, 'STEER / THR', ui.width * 0.17, ui.height * 0.74);
@@ -953,6 +1007,7 @@ function animate() {
   if (state.mode === 'race') step(dt);
   else if (state.mode !== 'paused') idle(dt);
   grade.uniforms.uTime.value = state.t;
+  grade.uniforms.uFlash.value = state.mode === 'race' ? state.flash : 0;
   renderFrame();
   drawSticks();
 }
@@ -965,7 +1020,7 @@ function idle(dt) {
   const z = -400 - idleT * 26;
   const x = terrain.canyonX(z) + Math.sin(idleT * 0.22) * 70;
   terrain.update(x, z);
-  route.update();
+  route.update(dt, camera.position);
   _idle.set(x, terrain.height(x, z) + 42, z + 80);
   camera.position.lerp(_idle, Math.min(1, 1.6 * dt));
   camera.lookAt(x, terrain.height(x, z - 90) + 6, z - 90);
@@ -1029,25 +1084,21 @@ input.onPause = () => {
 /** The menu names the chassis you are about to race, because the two do not
  *  drive the same and the difference is the point of having both. */
 function showMenu() {
+  const thumb = matchMedia('(pointer: coarse)').matches;
   hud.msg.innerHTML =
     '<img class="logo" src="logo.png" alt="POWDER">' +
     // the concept plate for the chassis you are about to race
     `<img class="plate" src="art/${CHASSIS === 'front' ? 'nose-green' : 'aft-five'}.jpg" alt="">` +
-    '<br><small>' + (CHASSIS === 'front'
-      ? 'NOSE ROCKETS &nbsp;·&nbsp; power pulls you through the corner; lift off and the tail comes round.'
-      : 'AFT ROCKETS &nbsp;·&nbsp; sharper turn-in, but power mid-corner steps the tail out.') +
-    '<br><b style="color:#8fe8d8;font-size:1.4em">F</b> TO SWAP</small>' +
-    '<br><small>LEFT STICK STEERS AND WORKS THE THROTTLE.' +
-    '<br>RIGHT STICK IS YOUR WEIGHT — <b style="color:#8fe8d8">BACK</b> TO BOOST AND LIFT THE NOSE,' +
-    ' <b style="color:#ffb066">FORWARD</b> TO PRESS IT DOWN.' +
-    '<br>LEFT AND RIGHT PAN THE CAMERA.</small>' +
-    '<br><small style="opacity:.65">W / &uarr; THROTTLE &nbsp; A D / &larr; &rarr; STEER &nbsp; S / &darr; BRAKE' +
-    '<br>SPACE BOOST &nbsp; SHIFT SPOILER &nbsp; Q E PAN &nbsp; C CAMERA &nbsp; F CHASSIS' +
-    '<br>GAMEPAD: STICKS AS ABOVE &nbsp;·&nbsp; RT / LT &nbsp;·&nbsp; RB CAMERA &nbsp;·&nbsp; A START &nbsp;·&nbsp; Y CHASSIS' +
-    // which shop each chassis came out of, so an export that loaded says so
-    `<br>SHIPS &nbsp;·&nbsp; NOSE ${models.ships.nose ? 'BLENDER' : 'KIT'} &nbsp;·&nbsp; AFT ${models.ships.aft ? 'BLENDER' : 'KIT'}` +
-    (models.landmarks.length ? ` &nbsp;·&nbsp; ${models.landmarks.length} LANDMARK${models.landmarks.length > 1 ? 'S' : ''}` : '') + '</small>' +
-    '<br><small style="opacity:.65">ENTER / TAP TO DROP IN</small>';
+    '<span class="goal">FOLLOW THE ARROWS TO THE LIGHT</span>' +
+    `<span class="go">${thumb ? 'TAP' : 'ENTER'} TO DROP IN</span>` +
+    '<small>' + (thumb
+      ? 'LEFT THUMB &nbsp;STEER AND THROTTLE<br>RIGHT THUMB &nbsp;PULL BACK TO BOOST'
+      : 'W A S D &nbsp;DRIVE &nbsp;·&nbsp; SPACE &nbsp;BOOST &nbsp;·&nbsp; SHIFT &nbsp;PRESS THE NOSE DOWN' +
+        '<br>Q E &nbsp;LOOK &nbsp;·&nbsp; C &nbsp;CAMERA &nbsp;·&nbsp; PAD &nbsp;STICKS, A TO START' +
+        `<br>F &nbsp;SWAP SLED &nbsp;·&nbsp; ${CHASSIS === 'front' ? 'NOSE ROCKETS: POWER PULLS YOU ROUND' : 'TAIL ROCKETS: POWER SWINGS THE TAIL'}`) +
+    // only when a model from the pipeline is in (pipeline/README.md)
+    (models.ships.nose || models.ships.aft ? `<br>SHIPS &nbsp;·&nbsp; NOSE ${models.ships.nose ? 'BLENDER' : 'KIT'} &nbsp;·&nbsp; AFT ${models.ships.aft ? 'BLENDER' : 'KIT'}` : '') +
+    '</small>';
   hud.msg.style.display = '';
 }
 showMenu();

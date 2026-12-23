@@ -9,15 +9,64 @@
 // that crossing, so it is built exactly once.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { PAL } from './palette.js?v=11';
+import { PAL, SUN_DIR } from './palette.js?v=13';
+
+/** Knock a stock solid out of true, the same way at every shared corner. */
+function rough(geo, amt, foot = false) {
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const r = (a, b, c) => { const s = Math.sin(Math.round(x * 50) * a + Math.round(y * 50) * b + Math.round(z * 50) * c) * 43758.5; return (s - Math.floor(s)) - 0.5; };
+    const k = foot && Math.abs(y) > 0.49 ? 0.4 : 1;
+    p.setXYZ(i, x + r(1.1, 2.7, 3.9) * 2 * amt * k, y + (foot ? r(5.3, 0.9, 2.2) * amt * k : r(5.3, 0.9, 2.2) * 2 * amt), z + r(2.3, 4.1, 0.7) * 2 * amt * k);
+  }
+  return geo;
+}
+
+// v12: the LIGHT ON THE ROCKS, painted into them. "Flat black shapes with no
+// shading that read as holes": the route runs toward a low sun, so the face of
+// every rock you drive at is its shadow side, and all a Lambert material had
+// for that side was one flat fill at a tenth of the sand's brightness. Real
+// stone on white sand is lit by the sand and the sky from every side. So: a
+// warm key from the sun, a violet one over the driver's shoulder (the one that
+// shapes the side you see), light coming up off the sand, and a cap of powder
+// lying on whatever is flat enough to hold it. Static things under a fixed
+// sun, so it is worked out once, when a tile is built, and costs nothing after.
+const nrm = (x, y, z) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
+const TO_SUN = nrm(-SUN_DIR[0], -SUN_DIR[1] + 0.12, -SUN_DIR[2]);
+const TO_EYE = nrm(-0.75, 0.42, 0.62);
+const _cap = new THREE.Color(PAL.dune);
+function lit(g, base, cap) {
+  g.computeVertexNormals();                               // unindexed: one normal a facet
+  g.computeBoundingBox();
+  const N = g.attributes.normal, P = g.attributes.position, n = N.count;
+  const y0 = g.boundingBox.min.y, h = Math.max(0.01, g.boundingBox.max.y - y0);
+  const own = g.attributes.color, col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const x = N.getX(i), y = N.getY(i), z = N.getZ(i);
+    const sun = Math.max(0, x * TO_SUN[0] + y * TO_SUN[1] + z * TO_SUN[2]);
+    const eye = Math.max(0, x * TO_EYE[0] + y * TO_EYE[1] + z * TO_EYE[2]);
+    const up = Math.max(0, y), k = (P.getY(i) - y0) / h;
+    let r = own ? own.getX(i) : base.r, gg = own ? own.getY(i) : base.g, b = own ? own.getZ(i) : base.b;
+    if (cap && y > 0.62) {
+      const c = Math.min(1, (y - 0.62) * 5) * 0.62;
+      r += (_cap.r - r) * c; gg += (_cap.g - gg) * c; b += (_cap.b - b) * c;
+    }
+    const foot = 0.72 + 0.28 * Math.min(1, k * 2.2);       // it sits IN the sand
+    col[i * 3]     = r  * foot * (0.40 + sun * 1.05 + eye * 0.62 + up * 0.22);
+    col[i * 3 + 1] = gg * foot * (0.36 + sun * 0.90 + eye * 0.54 + up * 0.21);
+    col[i * 3 + 2] = b  * foot * (0.48 + sun * 0.72 + eye * 0.70 + up * 0.28);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+}
 
 export function makePropKit() {
   const lam = (c) => new THREE.MeshLambertMaterial({ color: c });
   return {
     geo: {
       slab: new THREE.BoxGeometry(1, 1, 1),
-      spire: new THREE.ConeGeometry(1, 1, 5),
-      rock: new THREE.DodecahedronGeometry(1, 0),
+      spire: rough(new THREE.CylinderGeometry(0.10, 1, 1, 6, 4), 0.16, true),
+      rock: rough(new THREE.DodecahedronGeometry(1, 0), 0.22),
       shard: new THREE.OctahedronGeometry(1, 0),
       bar: new THREE.BoxGeometry(1, 1, 1),
       scrub: new THREE.ConeGeometry(1, 1, 4),
@@ -25,12 +74,15 @@ export function makePropKit() {
     },
     mat: {
       mono: lam(PAL.monolith), monoLit: lam(PAL.monoLit),
-      arch: lam(PAL.arch), rock: lam(PAL.rock), rockDark: lam(PAL.rockDark),
-      floater: lam(PAL.floater), scrub: lam(PAL.scrub),
+      arch: lam(PAL.stoneDark), rock: lam(PAL.stone), rockDark: lam(PAL.stoneDark),
+      // it turns, so it cannot carry baked light; the lift is its sky
+      floater: new THREE.MeshLambertMaterial({ color: PAL.stoneDark, emissive: 0x3c2e50, flatShading: true }),
+      scrub: lam(PAL.scrub),
       bridge: lam(PAL.bridge), bridgeLit: lam(PAL.bridgeLit),
       glow: new THREE.MeshBasicMaterial({ color: PAL.glow }),
-      // props are merged per tile, so their colour lives in a vertex attribute
-      baked: new THREE.MeshLambertMaterial({ vertexColors: true }),
+      // props are merged per tile, so their colour lives in a vertex attribute,
+      // and since v12 their light does too (see `lit` below)
+      baked: new THREE.MeshBasicMaterial({ vertexColors: true }),
     },
     // landmarks from the Blender pipeline: [{ name, geo, radius }], filled in
     // by main.js once models.js has loaded them. Empty means none.
@@ -44,6 +96,9 @@ export function populate(terrain, group, i, j, TILE) {
   const x0 = i * TILE - TILE / 2, z0 = j * TILE - TILE / 2;
   const _c = {}, _r = {};
 
+  // v12: the line the arrows draw is kept clear (route.js); the random draws
+  // still happen, so everything else stands where it always stood
+  const onWay = (x, z, room) => !!terrain.clearOf && terrain.clearOf(x, z, room);
   const place = (mesh, x, z, lift = 0) => {
     mesh.position.set(x, terrain.height(x, z) + lift, z);
     mesh.castShadow = true;
@@ -79,6 +134,7 @@ export function populate(terrain, group, i, j, TILE) {
         const n = Math.max(2, Math.round(span / 22));   // piers down to the floor
         for (let s = 1; s < n; s++) {
           const x = cx - span + (2 * span) * s / n;
+          if (onWay(x, road.z, 11)) continue;             // no pier in the middle of the road under it
           const floor = terrain.height(x, road.z);
           const top = yl + (yr - yl) * s / n - 1.2;
           const pier = new THREE.Mesh(k.geo.pier, k.mat.bridge);
@@ -108,7 +164,7 @@ export function populate(terrain, group, i, j, TILE) {
       m.scale.set(3.4 + rnd() * 2, hh, 1.4 + rnd());
       m.rotation.y = ang + (rnd() - 0.5) * 0.3;
       m.rotation.z = (rnd() - 0.5) * 0.06;
-      place(m, x, z, hh / 2 - 1.5);
+      if (!onWay(x, z)) place(m, x, z, hh / 2 - 1.5);
     }
   }
 
@@ -118,7 +174,7 @@ export function populate(terrain, group, i, j, TILE) {
   const L = k.landmarks;
   if (L && L.length && !overRift && rnd() < 0.06) {
     const x = x0 + rnd() * TILE, z = z0 + rnd() * TILE;
-    if (!terrain.roadAt(z, _r).on) {
+    if (!terrain.roadAt(z, _r).on && !onWay(x, z, 40)) {
       const l = L[Math.floor(rnd() * L.length) % L.length];
       const m = new THREE.Mesh(l.geo, k.mat.baked);
       m.rotation.y = rnd() * Math.PI * 2;
@@ -144,7 +200,7 @@ export function populate(terrain, group, i, j, TILE) {
     }
     g.rotation.y = rnd() * Math.PI;
     g.position.set(x, terrain.height(x, z) - 2, z);
-    group.add(g);
+    if (!onWay(x, z, span / 2 + 10)) group.add(g);
   }
 
   // ---- floating rock ------------------------------------------------------
@@ -179,6 +235,7 @@ export function populate(terrain, group, i, j, TILE) {
     const m = new THREE.Mesh(k.geo.rock, rnd() < 0.5 ? k.mat.rock : k.mat.rockDark);
     m.scale.set(r, r * (0.5 + rnd() * 0.5), r * (0.7 + rnd() * 0.6));
     m.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3);
+    if (onWay(x, z)) continue;
     place(m, x, z, -r * 0.35);
     (group.userData.rocks = group.userData.rocks || []).push({ x, z, r: r * 1.1 });
   }
@@ -193,7 +250,7 @@ export function populate(terrain, group, i, j, TILE) {
       const m = new THREE.Mesh(k.geo.spire, k.mat.rockDark);
       m.scale.set(2.2 + rnd() * 2, h, 2.2 + rnd() * 2);
       m.rotation.y = rnd() * 3;
-      place(m, x, z, h / 2 - 2);
+      if (!onWay(x, z)) place(m, x, z, h / 2 - 2);
     }
   }
 
@@ -207,7 +264,7 @@ export function populate(terrain, group, i, j, TILE) {
     const m = new THREE.Mesh(k.geo.scrub, k.mat.scrub);
     m.scale.set(r, r * 1.6, r); m.rotation.y = rnd() * 3;
     m.position.set(x, terrain.height(x, z) + r * 0.6, z);
-    group.add(m);
+    if (!onWay(x, z, 8)) group.add(m);
   }
 }
 
@@ -246,13 +303,9 @@ export function bakeProps(group, kit) {
     g.applyMatrix4(o.matrixWorld);
     for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(a)) g.deleteAttribute(a);
     // a landmark arrives with its vertex colours already authored; a kit
-    // prop gets its material's flat colour painted on
-    if (!g.attributes.color) {
-      const c = o.material.color;
-      const n = g.attributes.position.count, col = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
-      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    }
+    // prop gets its material's flat colour. Either way the light goes on top.
+    const M = kit.mat;
+    lit(g, o.material.color, o.material === M.rock || o.material === M.rockDark || o.material === M.arch || o.material === M.floater);
     parts.push(g);
   });
   group.clear();

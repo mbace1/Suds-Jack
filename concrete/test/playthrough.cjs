@@ -55,7 +55,7 @@ const dataset = (page) => page.locator("#world").evaluate((e) => ({ ...e.dataset
     await page.locator('a.play[href="concrete/"]').click();
     await page.waitForURL("**/concrete/");
     await page.locator("#start:not([disabled])").waitFor();
-    assert.match(await page.locator(".build").first().innerText(), /v5/);
+    assert.match(await page.locator(".build").first().innerText(), /v6/);
     assert.equal(await page.locator("#world").getAttribute("data-art"), "ready");
     assert.equal(await page.locator("#world").getAttribute("data-quality"), "mobile");
     assert.equal(await page.locator("#world").getAttribute("data-skater"), "thps");
@@ -170,7 +170,7 @@ const dataset = (page) => page.locator("#world").evaluate((e) => ({ ...e.dataset
     await page.keyboard.press("Escape");
     assert.equal(await page.evaluate(() => window.__concrete.screen), "play");
     console.log(
-      "PASS Hub -> v5 title -> drop in -> ollie + kickflip -> bank " +
+      "PASS Hub -> v6 title -> drop in -> ollie + kickflip -> bank " +
         score +
         " -> reset -> pause/controls/resume by keyboard",
     );

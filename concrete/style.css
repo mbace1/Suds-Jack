@@ -263,7 +263,7 @@ footer button {
 }
 .trick {
   position: absolute;
-  top: 29%;
+  bottom: 78px; /* under the board, never over the skater */
   width: 100%;
   text-align: center;
   pointer-events: none;
@@ -274,8 +274,11 @@ footer button {
   font-size: 55px;
   font-weight: 900;
   font-style: italic;
+  line-height: 1;
+  text-shadow: 0 3px 10px #000a;
 }
 .trick p {
+  margin: 4px 0 0;
   font-size: 18px;
   text-shadow: 0 2px 5px #000;
 }
@@ -411,7 +414,8 @@ footer button {
     font-size: 16px;
   }
   .trick {
-    top: 25%;
+    top: 21%;
+    bottom: auto;
   }
   .trick strong {
     font-size: 36px;

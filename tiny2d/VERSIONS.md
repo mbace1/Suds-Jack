@@ -8,6 +8,31 @@
   - scripts/versions.mjs reads the top entry to show the version on the arcade.
 -->
 
+## v5 — 2026-12-23
+**Somebody to root for, and something to land on**
+- **The bird is a character.** Drawn again in round shapes, nearly twice the
+  size on screen: a big eye that blinks, a crest that lags, a yellow scarf that
+  streams, wings that beat in the air. It tucks when you hold, stretches when it
+  flies, squashes when it lands, grins at a clean one and gapes at a bad one. It
+  is drawn last, over the glow and the smear, so it is sharp at any speed
+  (`js/bird.js`).
+- **A clean landing is a moment.** Sparks, a ring on the ground, and light that
+  runs out along the hill both ways (`js/fx.js`, `Terrain.strike`). A chain of
+  clean ones climbs a five-note scale, changes colour, and the bird carries more
+  light with it. The words PERFECT and BAIL are gone: the face says it.
+- **Small birds to meet.** They hang where a good jump goes. Touch one and it
+  falls in behind and rides the line you rode, up to fourteen. A hard landing
+  loses half of them, a bail loses them all (`js/flock.js`). Each one met gives
+  0.4 s of daylight and a few points.
+- **The light travels**: dusk, night, aurora, dawn, one every 420 m. The moon
+  crosses the sky, and the hills are lit from inside instead of flat black.
+- The title shows the bird riding, with one line of text under it. The end screen
+  leaves it asleep on its board.
+- The view is closer (60 to 50 units across at a standstill). **The ride itself
+  did not change**: `test/bench.cjs` reads the same landings as v4 (32% perfect,
+  33% hard at the start).
+- three.js comes from `vendor/` now, so the game opens where jsdelivr is blocked.
+
 ## v4 — 2026-08-10
 **A fat bird rides it, and the hills stop turning into walls**
 - The rider is a **fat bird on a skateboard** — one round mass, no neck, beak

@@ -29,14 +29,16 @@ export const PAL = {
   rock:     0x8a5c56,   // oxide canyon wall, greyed
   rockDark: 0x4a3340,
   rockLit:  0xc08c80,
-  scrub:    0x5a6258,
+  scrub:    0x7d8674,
+  stone:    0xa67668,   // v12: loose rock — lighter than the canyon wall it fell from
+  stoneDark:0x836279,
 
   // shadow tint — violet, not grey. This is most of the surreal read.
   shade:    0x5a4a8e,
 
   // ---- set dressing ------------------------------------------------------
-  monolith: 0x5c5478,
-  monoLit:  0x9088b4,
+  monolith: 0x7d749e,
+  monoLit:  0xaaa2cc,
   arch:     0x7c5062,
   floater:  0x80708c,
   bridge:   0x6a6272,

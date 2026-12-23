@@ -4,7 +4,7 @@
 // (the same version the page asks the network for), and the lens sits nearer
 // than the game's, whose rider is a speck on a small screen.
 const only = process.env.SHOT && process.env.SHOT.split(',').map(Number);
-const VIEW = 38;                                            // metres across at a standstill (the game: 60)
+const VIEW = 38;                                            // metres across at a standstill (the game: 50)
 
 const ride = (p, x) => p.eval((x) => { while (__t2.skater.x < x) { __blind = __t2.skater.x < x - 14; bot(); __tape.step(1000 / 30); } __blind = false; }, x);
 const film = (x, frames) => ({ frames, setup: (p) => ride(p, x), async frame(p, i) { const s = await p.eval(() => bot()); if (process.env.LOG && i % 3 === 0) console.log(i, s); } });
@@ -19,7 +19,7 @@ module.exports = {
     });
     await p.page.route('**/tiny2d/js/main.js*', async (r) => {
       const q = await r.fetch(), js = (await q.text())
-        .replace(/VIEW_W_MIN {3}= 60/, `VIEW_W_MIN = ${VIEW}`).replace(/VIEW_W_MAX {3}= 89/, `VIEW_W_MAX = ${VIEW * 1.3}`).replace(/VIEW_H_MIN {3}= 34/, 'VIEW_H_MIN = 10')
+        .replace(/VIEW_W_MIN +=\s*50/, `VIEW_W_MIN = ${VIEW}`).replace(/VIEW_W_MAX +=\s*74/, `VIEW_W_MAX = ${VIEW * 1.3}`).replace(/VIEW_H_MIN +=\s*28/, 'VIEW_H_MIN = 10')
         .replace('  composer.render();', '  if (!window.__blind) composer.render();')
         .replace('skater.speed * 0.32, 4, 16) * (viewW / VIEW_W_MIN)', 'skater.speed * 0.32, 4, 16) * 0.55');
       await r.fulfill({ contentType: 'text/javascript', body: js });

@@ -4,6 +4,57 @@ The `## vN` heading at the top is what the arcade floor shows as the build
 number (`scripts/versions.mjs` reads it at deploy time). The `?v=N` token on
 the module graph is a cache-bust, kept separately.
 
+## v12 — 2026-12-23
+You can see where to go. And the rocks are rocks.
+
+TWO PLAYERS SAID IT: "the speed reads instantly, the goal does not. `BREACH
+544m 85 L` is a note, not a direction", and "rocks are flat black shapes with
+no shading that read as holes". Both were right.
+
+THE WAY IS IN THE WORLD NOW, in one sentence: follow the arrows to the light.
+A tall column of cold light stands over the next gate and is never thinner
+than a few pixels however far off it is; the one after it is fainter. In the
+gate stands a ring that opens as you come, and you drive through it. Fat
+arrowheads stand along the ground from where you are to the ring, with a
+pulse running up them. Where the way goes through the canyon wall they turn
+ORANGE and two orange posts of light stand either side of the opening. All of
+it is seven draw calls (`WayLights` in route.js), where the old posts, caps
+and flat hoop were sixteen, and none of it is in the fog.
+
+The arrows are a promise, so nothing you can hit stands on them: rocks,
+spires, slabs, arches and the middle pier of each bridge keep off that line
+(`terrain.clearOf`). Everything else stands where it always stood. The first
+line was two sharp corners, and a bot that simply drove along it left the way
+by 20 metres and hit a rock at the first one. It is eased now: the same bot
+takes 6 gates in 100 seconds at part throttle, with one brush against a rock,
+after it had drifted wide.
+
+WORDS. The panel says GATE, WAY IN or WAY OUT and a distance. No bearing: if
+the light is off the glass, one big arrow at that edge points at it. On a
+phone, either way up, the chassis telemetry (lat g, slip, gap, sink) is
+hidden, because it sat on top of the car.
+
+The menu is one sentence, how to start, and the controls for the device in
+your hand; on an upright phone the old one ran off the bottom before it said
+how to begin. And the short messages in a race had never once been shown: the
+code cleared a style and the stylesheet hid them again.
+
+TAKING A GATE. The ring bursts outward, cold sparks come off the car, the
+frame flares from its edges, the view opens, the gate shoves you on by 7 m/s,
+and there is a rush of air and a rising chord instead of two beeps. Missing
+one says MISSED.
+
+THE ROCKS. The route runs toward a low sun, so the side of a rock you drive
+at is always its shadow side, and that side had one flat fill at a tenth of
+the sand's brightness. The light on them is painted in now, facet by facet,
+when a tile is built (`lit` in props.js): a warm key, a violet one from over
+the driver's shoulder, a darker foot, and powder lying on top. The stock
+solids are knocked out of true so no two sides match. It costs nothing per
+frame.
+
+OFFLINE. three.js 0.167.0 is in `vendor/three/` with only the add-ons the
+game loads, and the Draco decoder. Nothing is fetched from another site.
+
 ## v11 — 2026-09-27
 A formula car that carves the sand like powder — and, underneath it, two
 bugs from the rebuild that had the car pointing the wrong way.

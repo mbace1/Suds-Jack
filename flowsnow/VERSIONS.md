@@ -7,6 +7,39 @@
   js/main.js carries an independent integer ?v= cache token in index.html.
 -->
 
+## v8 — 2026-12-23
+**Follow the lanterns.** Two people played it and said the same thing: lovely,
+and slow, and empty, and where did my rider go.
+- **A string of paper lanterns hangs down the best line of the mountain.** The
+  first is sixteen metres in. Carve through one and it plays the next note of a
+  rising scale, nudges you along and falls in behind you. Gather eight and they
+  let go and climb into the sky ahead of you. Miss one and nothing happens. The
+  string bends toward the kickers near the line and lifts past the lip, where you
+  will be. `lights.js`; `lightAt(i)` is the one place that knows where they are.
+- **The top is the steepest part now.** `dropIn` in `terrain.js` adds 17 metres of
+  fall, most of it at the start, and you arrive moving. Measured with the same
+  kind of simple rider: 75 km/h at three seconds where it was 35, and 95 at eight
+  where it was 58. Snow holds you back a little less everywhere (`DRAG`,
+  `POWDER_DRAG`).
+- **Something to go past.** Pines beside the line all the way down, which drop
+  their snow when you brush by, and five cabins with a lamp in the window. None of
+  them can knock you down: they slide you round. The old black stones still can.
+- **The rider is two to three times bigger and stays that size.** The camera
+  followed his position with a lag, so the faster he went the smaller he got. Now
+  it is carried with him and only the turn lags. It sits lower with speed.
+- **The spray is grain, not balls**, and any snow between the lens and the rider
+  clears round him. Thin wind streaks come in with speed.
+- **Hands off, the board keeps to the valley floor** instead of drifting into the
+  deep and stopping. It does not take the lights for you.
+- **Far stones and trees dissolve into the haze.** They were painted one flat fog
+  colour while the snow faded into the real sky, so they hung up there as chips.
+- Less to read: one short line of controls, the snow depth number is now your
+  lights, and on a phone the numbers sit below the HUB button, not under it.
+- The last screen lost two rows of numbers from behind it and shows your lights.
+- The number in the corner says 8. It had said 5 since v5.
+- **Not checked:** the sound by ear, a real thumb, and the frame rate on a real
+  phone. This folder has no tests of its own on this branch.
+
 ## v7 — 2026-09-26
 
 **Toko saw you play.** The recap this game gives Toko at the table — the run so far, or on the finish its score, top speed, air time, falls and your best —

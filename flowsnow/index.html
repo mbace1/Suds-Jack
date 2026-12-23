@@ -44,6 +44,13 @@
     .panel .press { margin-top: 44px; font-size: 16px; letter-spacing: 0.3em; text-indent: 0.3em; animation: breathe 2.6s ease-in-out infinite; }
     .panel .lines { margin-top: 20px; font-size: 12px; letter-spacing: 0.08em; line-height: 2; opacity: 0.78; max-width: 560px; }
     .panel .best { margin-top: 14px; font-size: 13px; letter-spacing: 0.25em; opacity: 0.85; min-height: 1.4em; }
+    /* the title keeps the middle of the picture clear for the rider and the lights */
+    #title { justify-content: flex-start; padding-top: 11vh; padding-bottom: 7vh; }
+    #title .press { margin-top: auto; }
+    #title .lines { margin-top: 12px; }
+    #title .best:empty { display: none; }
+    @media (pointer: coarse) { #padline { display: none; } }
+    #done { background: rgba(38, 30, 66, 0.42); }
     #done .score { font-size: clamp(50px, 10vw, 100px); line-height: 1; margin-top: 8px; }
     #done .stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin-top: 22px; font-size: 13px; letter-spacing: 0.12em; }
     #done .stats div { display: flex; flex-direction: column; gap: 3px; min-width: 80px; }
@@ -63,7 +70,8 @@
     @keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .panel .press { animation: none; } }
     @media (max-width: 560px) {
-      #hud { gap: 22px; padding: 0 56px; }
+      #hud { gap: 22px; padding: 0 16px; top: 66px; }
+      #title { padding-bottom: 104px; }
       #hud .big { font-size: 24px; }
       #flow, #float { width: 96px; }
     }
@@ -84,8 +92,8 @@
       <div class="lbl" id="flowLabel">flow</div>
     </div>
     <div class="cell">
-      <div class="big"><span id="depth">0.0</span></div>
-      <div class="lbl" id="depthLabel">snow</div>
+      <div class="big"><span id="depth">0</span></div>
+      <div class="lbl" id="depthLabel">lights</div>
       <div id="float"><div id="floatFill"></div></div>
       <div class="lbl" id="floatLabel">float</div>
     </div>
@@ -109,7 +117,7 @@
   </div>
 
   <button id="mute" class="ui" type="button">sound on</button>
-  <div id="ver" class="ui">v1</div>
+  <div id="ver" class="ui">v8</div>
 
   <script type="importmap">
   {
@@ -118,7 +126,7 @@
     }
   }
   </script>
-  <script type="module" src="js/main.js?v=7"></script>
+  <script type="module" src="js/main.js?v=8"></script>
   <script type="module">
     import { sign } from '../toko/js/signature.js?v=10';
     sign({ corner: 'bottom-left', counter: true, table: true });

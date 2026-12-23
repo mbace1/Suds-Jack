@@ -9,14 +9,13 @@
 // A difficulty curve is only honest if a good line can still land clean deep
 // into a run, and that is the number that says whether it can.
 //
-// Needs playwright + three in node_modules (npm i -D playwright three).
+// Needs playwright; three.js is the game's own copy in tiny2d/vendor/.
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '../..');
-const THREE_DIR = path.join(ROOT, 'node_modules', 'three');
 const SK = path.join(ROOT, 'tiny2d/js/skater.js');
 const TR = path.join(ROOT, 'tiny2d/js/terrain.js');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
@@ -97,12 +96,6 @@ async function report(page, label) {
   await new Promise(r => server.listen(PORT, r));
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.route('https://cdn.jsdelivr.net/**', route => {
-    const rel = new URL(route.request().url()).pathname.replace('/npm/three@0.167.0/', '');
-    const f = path.join(THREE_DIR, rel);
-    if (!fs.existsSync(f)) return route.fulfill({ status: 404, body: 'no' });
-    route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(f, 'utf8') });
-  });
   const load = async () => {
     await page.goto(`http://localhost:${PORT}/tiny2d/test/sim.html`, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__ready, null, { timeout: 20000 });

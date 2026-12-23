@@ -91,7 +91,12 @@ export class Audio {
   trick()         { this.tone(660, 0.07, 'triangle', 0.18, 300); }
   landSoft()      { this.noise(0.1, 260, 0.2); }
   landHard()      { this.noise(0.24, 150, 0.42); }
-  perfect(n)      { this.tone(520 * Math.pow(1.09, Math.min(n, 12)), 0.16, 'triangle', 0.24, 180); }
+  // One step up a five-note scale for every clean landing in a row, so a chain is
+  // a tune climbing; past the third it is played as a chord.
+  note(i, dur, vol, type = 'triangle') { this.tone(294 * Math.pow(2, [0, 2, 4, 7, 9][i % 5] / 12 + Math.floor(i / 5)), dur, type, vol); }
+  clean(n)        { const i = Math.min(n - 1, 13); this.tone(70, 0.16, 'sine', 0.4, -28); this.note(i, 0.42, 0.24); if (n > 2) this.note(i + 2, 0.5, 0.13); if (n > 5) this.note(i + 5, 0.6, 0.09, 'sine'); }
+  meet(n)         { const f = 1250 * Math.pow(1.06, Math.min(n, 12)); this.tone(f, 0.07, 'sine', 0.2, 500); setTimeout(() => this.tone(f * 1.25, 0.1, 'sine', 0.18, 700), 70); }
+  scatter()       { for (let i = 0; i < 4; i++) setTimeout(() => this.tone(1700 - i * 210, 0.07, 'sine', 0.13, -500), i * 55); }
   bail()          { this.noise(0.4, 220, 0.5); this.tone(150, 0.35, 'sawtooth', 0.2, -90); }
   checkpoint()    { this.tone(700, 0.1, 'square', 0.2); setTimeout(() => this.tone(940, 0.16, 'square', 0.2), 90); }
   gameOver()      { [520, 400, 300, 210].forEach((f, i) => setTimeout(() => this.tone(f, 0.24, 'sawtooth', 0.2), i * 130)); }

@@ -20,14 +20,14 @@
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.167.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.167.0/examples/jsm/"
+      "three": "../vendor/build/three.module.min.js",
+      "three/addons/": "../vendor/jsm/"
     }
   }
   </script>
   <script type="module">
-    import { Terrain } from '../js/terrain.js?v=4';
-    import { Skater } from '../js/skater.js?v=4';
+    import { Terrain } from '../js/terrain.js?v=5';
+    import { Skater } from '../js/skater.js?v=5';
 
     const VOID = { add() {}, remove() {} };   // the meshes go nowhere
     const STEP = 1 / 120;                     // main.js's PHYS_STEP

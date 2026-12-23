@@ -1,5 +1,11 @@
 # CONCRETE
 
+## v6 — 2026-12-23
+
+**You can see the trick.** The combo stood right over the skater, so you read
+words instead of watching the board. It is under the board now, and over the ramp
+on a phone.
+
 ## v5 — 2026-09-20
 
 **The room is a level now.** Every prop stands in ONE table (`PROPS` in

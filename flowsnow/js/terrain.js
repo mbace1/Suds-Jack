@@ -142,6 +142,12 @@ export function crevasseAt(k) {
   };
 }
 
+// THE DROP IN. The top of the run is the steepest part of it, so the first five
+// seconds are a fall rather than a walk; it eases into the mountain's own grade.
+// Above the start it carries on as a straight slope, so nothing has a crease.
+const DROP = 17, DROP_L = 62;
+const dropIn = z => z < 0 ? DROP * Math.exp(z / DROP_L) : DROP + z * DROP / DROP_L;
+
 function crevasses(x, z, w) {
   if (w <= 0.001) return 0;
   const k0 = Math.round(-z / CREV_STEP);
@@ -213,7 +219,7 @@ export function base(x, z) {
   // rollers across the fall line, their amplitude breathing along the run
   const breathe = 0.5 + 0.5 * Math.sin(z * 0.0021 + 2.0);
   const roll = Math.sin(z * 0.062 + Math.sin(x * 0.01) * 1.5) * 1.6 * breathe * C.roll;
-  return z * GRADE + wall + swell + skin + roll + kickers(x, z) - crevasses(x, z, C.crev);
+  return z * GRADE + dropIn(z) + wall + swell + skin + roll + kickers(x, z) - crevasses(x, z, C.crev);
 }
 
 // THE SNOWPACK — how deep the loose snow lies over that floor, and the whole
@@ -304,5 +310,31 @@ export function monolithsIn(ix, iz) {
   return out;
 }
 
-export const terrain = { height, base, depth, normal, occlusion, lineX, kickerAt, crevasseAt, chapter, monolithsIn, TILE, GRADE, DEEP };
+// Pines, and a few cabins with a lamp in the window. Things to go PAST: speed is
+// only as fast as what goes by. They stand off the lanterns' line, thick beside
+// the bowl, the gully and the run-out, and thin where the wind has scoured.
+const WOODS = { bowl: 3, gully: 4, couloir: 2, glacier: 0, runout: 3 };
+export function treesIn(ix, iz) {
+  const out = [];
+  const zc = (iz + 0.5) * TILE, n = WOODS[chapter(zc).name] ?? 2;
+  const near = Math.abs((ix + 0.5) * TILE - lineX(zc)) < 75;
+  for (let i = 0; i < (near ? n + 3 : n); i++) {
+    const x = (ix + hash2(ix, iz, 301 + i * 7)) * TILE, z = (iz + hash2(ix, iz, 303 + i * 7)) * TILE;
+    const off = Math.abs(x - lineX(z));
+    if (off < 12.5 || off > 120 || z > 30) continue;
+    if (cabins.some(c => Math.hypot(c.x - x, c.z - z) < 9)) continue;
+    let clear = true;
+    for (let k = Math.floor(-z / KICK_STEP) - 1; k <= Math.floor(-z / KICK_STEP) + 1; k++) {
+      const K = kickerAt(k);
+      if (K && Math.abs(x - K.x) < 9 && Math.abs(z - K.z) < 40) clear = false;
+    }
+    if (clear) out.push({ x, z, y: height(x, z), h: 4.2 + hash2(ix, iz, 307 + i * 7) * 5.5, yaw: hash2(ix, iz, 311 + i * 7) * 6.28 });
+  }
+  return out;
+}
+export const cabins = [[-78, 17], [-420, -19], [-760, 20], [-1240, -17], [-2080, 19]].map(([z, o]) => {
+  const x = lineX(z) + o; return { x, z, y: height(x, z), side: Math.sign(o) };
+});
+
+export const terrain = { height, base, depth, normal, occlusion, lineX, kickerAt, crevasseAt, chapter, monolithsIn, treesIn, cabins, TILE, GRADE, DEEP };
 export default terrain;

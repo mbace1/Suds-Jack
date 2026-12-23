@@ -29,8 +29,8 @@
 // wishbones where the wheels would be.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { PAL, SUN_DIR } from './palette.js?v=11';
-import { models, numeralTexture, SHIP } from './models.js?v=11';
+import { PAL, SUN_DIR } from './palette.js?v=13';
+import { models, numeralTexture, SHIP } from './models.js?v=13';
 
 const _geo = {};
 const geo = (k, make) => _geo[k] || (_geo[k] = make());
