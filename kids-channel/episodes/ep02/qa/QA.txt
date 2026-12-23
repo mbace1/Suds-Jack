@@ -1,0 +1,3 @@
+ep02_footprints_en | 1080,1920,60/1 | 53.653000s | LUFS/TP -14.04 -1.54 | Toko visible 11.6s = 22% of runtime
+ep02_jalanjaljet_fi | 1080,1920,60/1 | 67.712000s | LUFS/TP -14.02 -1.63 | Toko visible 13.2s = 19% of runtime
+ep02_ashiato_jp | 1080,1920,60/1 | 58.752000s | LUFS/TP -14.01 -1.61 | Toko visible 12.5s = 21% of runtime

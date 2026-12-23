@@ -1,0 +1,38 @@
+{
+  "canon_source": "mbace1/Suds-Jack (toko/BRAND.md, toko/js/master.js, toko/js/palette.js)",
+  "channels": {
+    "en": {
+      "name": "Time Machine Club",
+      "handle": "@TimeMachineClub",
+      "carrier_token": "STICKER.BLUE",
+      "carrier_hex": "#1149a6",
+      "ink_hex": "#ffffff",
+      "tagline": "60-second true history & science for curious minds",
+      "description": "Hop in — we're traveling through time! Time Machine Club brings curious kids (ages 8–12) 60-second true stories from history and science. From ancient mummies and Ice Age footprints to surprising discoveries from real museums and scientists, every short is fact-checked and backed by real sources. New adventures in time, one minute at a time!",
+      "avatar": "/workspace/kids-history/branding/avatar_en.png",
+      "banner": "/workspace/kids-history/branding/banner_en.png"
+    },
+    "fi": {
+      "name": "Aikakoneklubi",
+      "handle": "@Aikakoneklubi",
+      "carrier_token": "STICKER.GREEN",
+      "carrier_hex": "#12783a",
+      "ink_hex": "#ffffff",
+      "tagline": "60 sekunnin tositietoa historiasta ja tieteestä",
+      "description": "Hyppää kyytiin — matkataan ajassa! Aikakoneklubi tarjoaa uteliaille 8–12-vuotiaille 60 sekunnin tositietoa historiasta ja tieteestä. Muinaisista muumioista ja jääkauden jalanjäljistä aina tutkijoiden ja museoiden tuoreimpiin löytöihin — jokainen video perustuu oikeisiin lähteisiin. Uusia aikamatkoja, minuutti kerrallaan!",
+      "avatar": "/workspace/kids-history/branding/avatar_fi.png",
+      "banner": "/workspace/kids-history/branding/banner_fi.png"
+    },
+    "jp": {
+      "name": "タイムマシンクラブ",
+      "handle": "@TimeMachineClubJP",
+      "carrier_token": "TOKO.MAGENTA",
+      "carrier_hex": "#f0027f",
+      "ink_hex": "#ffffff",
+      "tagline": "60秒でめぐる、ほんとうの歴史と科学",
+      "description": "さあ、タイムマシンに乗って出発しよう！タイムマシンクラブは、好奇心いっぱいの小学生（8〜12歳）に向けて、ほんとうの歴史と科学のふしぎを60秒のショート動画でお届けします。古代のミイラや氷河時代の足あと、博物館や研究者の最新の発見まで、すべての動画が確かな資料と論文にもとづいています。1分で広がる、ワクワクのタイムトラベル！",
+      "avatar": "/workspace/kids-history/branding/avatar_jp.png",
+      "banner": "/workspace/kids-history/branding/banner_jp.png"
+    }
+  }
+}
