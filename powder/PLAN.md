@@ -366,6 +366,12 @@ sun might not be fun. Both get tested first, side by side and separately.
 | **v17. The full circle** | Glass Coast, the way home, the ending, six playable sleds, all 24 parts, sled deeds and second builds, music and sound | A bot can finish the circle, and each sled is picked by somebody for a reason |
 | **1.0** | Finnish, English and Japanese; first-minute teaching; offline play; pad menus; a trailer cut from real play | A stranger finishes a leg without being told anything |
 
+**Built, waiting for Mikael's hands (24 December):** 1a is `sandlab.html` with
+`lab/`; 1b is the normal game with `?sun=1` (`js/sun.js`). Neither is on the
+hub. Starting tuning in 1b differs from section 3 after measuring a clean line
+down the rift at 38 to 43 m/s: the sun starts at 10 degrees and night moves at
+34 m/s, 2 faster each leg. No frame rate has been measured on a real phone yet.
+
 Every step ships to the hub on its own and is playable. The quarter is
 already a whole small game, so each later goal adds to something finished. The
 regions, cast and parts can each be cut in half without breaking it. The sand, sun and hubs

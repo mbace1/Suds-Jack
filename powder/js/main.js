@@ -48,6 +48,12 @@ import { HeatHaze } from './haze.js?v=11';
 import { makeFlare } from './flare.js?v=11';
 import { preloadModels, models } from './models.js?v=11';
 
+// The sun test (PLAN.md 1b), behind ?sun=1: the sun is the clock. Everything
+// it changes is in sun.js; without the flag not a byte of it is fetched.
+const SUN = window.POWDER_SUN || new URLSearchParams(location.search).has('sun') ? await import('./sun.js?v=1') : null;
+SUN?.faceWest();                           // before anything is built from SUN_DIR
+let sun = null;
+
 // Fog has to reach nearly the edge of the streamed world, not half way
 // into it, or the flats read as a 300 m milk bowl instead of a plain.
 const FOG_NEAR = 300, FOG_FAR = VIEW;
@@ -326,13 +332,16 @@ function startRace() {
   // gate is deep in the canyon and the breach between here and there is the
   // opening move of a run
   const sx = terrain.canyonX(0) + 95;
-  player = new Vehicle(terrain, { isPlayer: true, accent: PAL.accents[0], number: 1, x: sx, z: 0, drive: CHASSIS, env: ENV });
+  const from = sun?.from;                  // the next leg leaves from the hub
+  const sx0 = from ? from.x : sx, z0 = from ? from.z - 130 : 0;
+  if (from) route.index = from.i + 1;
+  player = new Vehicle(terrain, { isPlayer: true, accent: PAL.accents[0], number: 1, x: sx0, z: z0, drive: CHASSIS, env: ENV });
   field.push(player);
   for (let i = 0; i < RIVALS; i++) {
     const v = new Vehicle(terrain, {
       accent: PAL.accents[(i + 1) % PAL.accents.length],
       number: [7, 5, 3, 9][i],
-      x: sx + (i - 1.5) * 13, z: 8 + (i % 2) * 9,
+      x: sx0 + (i - 1.5) * 13, z: z0 + 8 + (i % 2) * 9,
       drive: i % 2 ? 'rear' : 'front', env: ENV,
     });
     v.basePower = 0.90 + i * 0.028;
@@ -346,6 +355,7 @@ function startRace() {
   hud.cluster.style.display = '';
   audio.startLoops();
   terrain.update(player.pos.x, player.pos.z);
+  sun?.start(player, field);
   placeCamera(0, true);
 }
 
@@ -355,6 +365,8 @@ function gameOver(reason) {
   audio.over();
   const sc = Math.floor(state.score);
   if (sc > state.best) { state.best = sc; localStorage.setItem('powderBest', String(sc)); }
+  state.overT = performance.now();
+  if (sun) { hud.msg.innerHTML = sun.card(reason); hud.msg.style.display = ''; return; }
   hud.msg.innerHTML =
     `<img class="plate" src="art/${reason === 'TIME OUT' ? 'delta' : 'intake-green'}.jpg" alt="">` +
     `<br><b>${reason}</b><br><small>${state.gates} GATES &nbsp;·&nbsp; ` +
@@ -418,12 +430,14 @@ function step(dt) {
     state.timer += GATE_TIME;
     state.score += 400;
     audio.gate();
-    toast(`GATE ${state.gates}   +${GATE_TIME}s`);
+    if (sun) { player.heat = 0; player.tripped = false; }       // no clock to feed: a gate is a cold turbine
+    toast(sun ? 'GATE. BOOST FULL' : `GATE ${state.gates}   +${GATE_TIME}s`);
   }
   state.rift = player.riftT;
   state.score += (player.surf === SALT && player.grounded ? 26 : 8) * dt * (player.speed / 40);
 
-  state.timer -= dt;
+  if (sun) { const end = sun.step(dt); if (end) { gameOver(end); return; } }
+  else state.timer -= dt;
   if (state.timer <= 0) { state.timer = 0; gameOver('TIME OUT'); return; }
   if (player.damage >= 1) { gameOver('HULL FAILURE'); return; }
 
@@ -961,6 +975,14 @@ const _idle = new THREE.Vector3();
 function idle(dt) {
   // a slow drift over the rift, so the menu is never a still frame
   state.t += dt;
+  if (sun && state.mode === 'over') {      // stay with the sled where it stopped
+    ctl.pan = 0; state.shake = 0;
+    player.vel.multiplyScalar(Math.max(0, 1 - 1.6 * dt));
+    player.pos.addScaledVector(player.vel, dt); player.mesh.position.addScaledVector(player.vel, dt);
+    placeCamera(dt, false); spray.update(dt, camera, player.vel); air.update(dt, camera, player.vel);
+    dust.update(dt); sparks.update(dt); haze.update(dt);
+    return;
+  }
   idleT += dt;
   const z = -400 - idleT * 26;
   const x = terrain.canyonX(z) + Math.sin(idleT * 0.22) * 70;
@@ -986,6 +1008,8 @@ input.onStart = () => {
   audio.ensure();
   if (state.mode === 'paused') {
     state.mode = 'race'; hud.msg.style.display = 'none'; last = performance.now();
+  } else if (sun && state.mode === 'over' && performance.now() - state.overT < 900) {
+    // a thumb still on the stick when the run ended is not asking for another
   } else if (state.mode !== 'race') startRace();
 };
 input.onSwap = () => {
@@ -1029,6 +1053,7 @@ input.onPause = () => {
 /** The menu names the chassis you are about to race, because the two do not
  *  drive the same and the difference is the point of having both. */
 function showMenu() {
+  if (SUN) { hud.msg.innerHTML = SUN.SunRun.menu(CHASSIS, '<img class="logo" src="logo.png" alt="POWDER">'); hud.msg.style.display = ''; return; }
   hud.msg.innerHTML =
     '<img class="logo" src="logo.png" alt="POWDER">' +
     // the concept plate for the chassis you are about to race
@@ -1050,6 +1075,7 @@ function showMenu() {
     '<br><small style="opacity:.65">ENTER / TAP TO DROP IN</small>';
   hud.msg.style.display = '';
 }
+if (SUN) sun = new SUN.SunRun({ scene, terrain, sky, key, fill, hemi, shipLight, renderer, state, hud, route, toast, audio });
 showMenu();
 hud.cluster.style.display = 'none';
 terrain.update(0, -400);
@@ -1069,6 +1095,7 @@ window.__pw = {
   THREE, scene, camera, renderer, composer, terrain, route, state, dust, scars,
   audio, sky, input, spray, air, trenches, sparks, haze, flare, models, quality: QUALITY,
   get chassis() { return CHASSIS; },
+  get sun() { return sun; },
   get player() { return player; },
   get field() { return field; },
   debug: {
