@@ -179,7 +179,7 @@ export function packFromGtfs(files, opts = {}) {
   if (!routes.size) throw new Error(`no routes of ${[...want].join('/')} in this feed`);
 
   const tripsCsv = get('trips.txt');
-  const tripRoute = new Map(), tripShape = new Map();
+  const tripRoute = new Map(), tripShape = new Map(), tripWay = new Map();
   for (const t of tripsCsv.rows) {
     const rid = tripsCsv.at(t, 'route_id');
     if (!routes.has(rid)) continue;
@@ -187,6 +187,7 @@ export function packFromGtfs(files, opts = {}) {
     tripRoute.set(tid, rid);
     const sh = tripsCsv.at(t, 'shape_id');
     if (sh) tripShape.set(tid, sh);
+    tripWay.set(tid, { service: tripsCsv.at(t, 'service_id'), dir: tripsCsv.at(t, 'direction_id') || '' });
   }
 
   const stCsv = get('stop_times.txt');
@@ -196,10 +197,26 @@ export function packFromGtfs(files, opts = {}) {
     if (!tripRoute.has(tid)) continue;
     calls.set(tid, (calls.get(tid) ?? 0) + 1);
   }
-  const best = new Map();
+  // WHICH TRIP STANDS FOR THE LINE. It was the longest one, so a diversion won
+  // every time: it is longer because it goes round. The line is what it does on
+  // most weekdays: trips are grouped by the way they go (shape and direction)
+  // and each group weighs its trips times the Mondays to Fridays they run.
+  // `pattern: 'longest'` is the old rule, kept for the feeds with no calendar.
+  const days = opts.pattern === 'longest' ? null : weekdaysOf(files, get);
+  const ways = new Map();
   for (const [tid, n] of calls) {
-    const rid = tripRoute.get(tid), cur = best.get(rid);
-    if (!cur || n > calls.get(cur)) best.set(rid, tid);
+    const rid = tripRoute.get(tid), { service, dir } = tripWay.get(tid);
+    const key = `${rid}|${dir}|${tripShape.get(tid) ?? n}`;
+    let w = ways.get(key);
+    if (!w) ways.set(key, w = { key, rid, tid, calls: n, weight: 0 });
+    w.weight += days ? (days.get(service) ?? 0) : 0;
+    if (n > w.calls || (n === w.calls && tid < w.tid)) { w.tid = tid; w.calls = n; }
+  }
+  const best = new Map(), report = new Map();
+  for (const w of [...ways.values()].sort((a, b) => b.weight - a.weight || b.calls - a.calls || (a.key < b.key ? -1 : 1))) {
+    if (!best.has(w.rid)) best.set(w.rid, w.tid);
+    if (!report.has(w.rid)) report.set(w.rid, []);
+    report.get(w.rid).push({ weight: w.weight, calls: w.calls, shape: tripShape.get(w.tid) ?? null });
   }
   const chosen = new Map([...best].map(([rid, tid]) => [tid, rid]));
 
@@ -276,5 +293,37 @@ export function packFromGtfs(files, opts = {}) {
     lines.push({ id: r.id, name: r.name, longName: r.longName, mode: r.mode, hex: r.hex, colour: slot++, stops: ids, path });
   }
 
-  return { stops: [...used.values()], lines };
+  // every way each line goes, most-run first: what a person reads to see
+  // whether the line that was picked is the one people know
+  const patterns = [...report].map(([rid, list]) => ({ route: rid, name: routes.get(rid).name, ways: list }));
+  return { stops: [...used.values()], lines, patterns };
+}
+
+// How many Mondays to Fridays each service runs in the feed's own window:
+// calendar.txt's weekly pattern, then calendar_dates.txt's additions and
+// removals. Null when the feed has neither file.
+export function weekdaysOf(files, get) {
+  const has = n => files.has(n) || files.has('gtfs/' + n);
+  if (!has('calendar.txt') && !has('calendar_dates.txt')) return null;
+  const at = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)));
+  const ymd = t => t.toISOString().slice(0, 10).replaceAll('-', '');
+  const weekday = t => t.getUTCDay() >= 1 && t.getUTCDay() <= 5;
+  const on = new Map(), of = id => { if (!on.has(id)) on.set(id, new Set()); return on.get(id); };
+  if (has('calendar.txt')) {
+    const c = get('calendar.txt'), names = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    for (const r of c.rows) {
+      const set = of(c.at(r, 'service_id')), end = at(c.at(r, 'end_date'));
+      for (let t = at(c.at(r, 'start_date')), n = 0; t <= end && n < 1000; t = new Date(+t + 864e5), n++)
+        if (weekday(t) && c.at(r, names[t.getUTCDay()]) === '1') set.add(ymd(t));
+    }
+  }
+  if (has('calendar_dates.txt')) {
+    const c = get('calendar_dates.txt');
+    for (const r of c.rows) {
+      const d = c.at(r, 'date'), set = of(c.at(r, 'service_id'));
+      if (!weekday(at(d))) continue;
+      if (c.at(r, 'exception_type') === '2') set.delete(d); else set.add(d);
+    }
+  }
+  return new Map([...on].map(([id, set]) => [id, set.size]));
 }
