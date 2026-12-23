@@ -97,6 +97,8 @@ const seenSting = ctx => ctx.addInitScript(() => localStorage.setItem('tokoSting
     await q.waitForTimeout(600);
     check('with less motion asked for it is a picture, and nothing plays', await q.evaluate(() => !__hub.attract.video && !!__hub.attract.at));
     check('and it fits a phone', await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const wide = await q.evaluate(async () => { const out = []; for (const l of ['en', 'fi', 'ja']) { __hub.debug.setLang(l); const n = __hub.run.start({ games: [__hub.games.find(g => g.id === 'sudsjack')], t: __hub.t, lang: __hub.lang, href: () => 'about:blank', played() {}, done() {} }); await new Promise(r => setTimeout(r, 250)); out.push(...[...document.querySelectorAll('.run-bar .btn')].map(b => Math.round(b.getBoundingClientRect().right))); document.querySelector('.run-bar .btn:last-of-type').click(); await new Promise(r => setTimeout(r, 400)); } return out; });
+    check(`on a phone the way out of a run is on the screen (${wide})`, wide.length === 6 && wide.every(x => x <= 390));
     await calm.close();
 
     const bare = await browser.newContext();

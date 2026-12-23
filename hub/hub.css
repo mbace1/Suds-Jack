@@ -825,7 +825,7 @@ html[data-layout="rack"] .actions { margin-top: auto; }
    Five games in a row, on this page. One bar on top holds the clock; the game
    has everything under it. */
 .in-run, .in-run body { overflow: hidden; }
-.run { position: fixed; inset: 0; z-index: 60; background: #000; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.run { position: fixed; inset: 0; z-index: 60; background: #000; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
 .run-bar { position: relative; display: flex; align-items: center; gap: 4px 12px; min-height: 46px; padding: 0 max(6px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); padding-top: env(safe-area-inset-top); background: #06070a; }
 .run-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; letter-spacing: .12em; text-transform: uppercase; }
 .run-time { font-size: 22px; min-width: 3.2em; text-align: right; color: var(--cab); font-variant-numeric: tabular-nums; }
