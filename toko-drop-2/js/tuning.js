@@ -7,10 +7,10 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=193';
-import WAVES from './tuning/waves.js?v=193';
-import PICKUPS from './tuning/pickups.js?v=193';
-import MUSIC from './tuning/music.js?v=193';
+import { SPECIES } from './tuning/species/index.js?v=194';
+import WAVES from './tuning/waves.js?v=194';
+import PICKUPS from './tuning/pickups.js?v=194';
+import MUSIC from './tuning/music.js?v=194';
 
 export const TUNING = {
   render: {
@@ -904,7 +904,8 @@ export const TUNING = {
       // `lobes` arcs at `shimmer` rad/s, and a faint `glow` out to the edge;
       // `k` the alpha (a heavy body's × `heavy`, a boss's × `boss`), slid
       // `offset` × r away from the world's sun, `y` m over the floor
-      caustic: { cap: 200, r: 1.7, k: 0.65, core: 0.4, ring: [0.62, 0.1, 1.0], lobes: 3, shimmer: 4, glow: 0.3, offset: 0.25, heavy: 0.8, boss: 1.4, y: 0.012 },
+      caustic: { cap: 200, r: 1.7, k: 0.65, core: 0.4, ring: [0.62, 0.1, 1.0], lobes: 3, shimmer: 4, glow: 0.3, offset: 0.25, heavy: 0.8, boss: 1.4, y: 0.012,
+        big: { at: 1.7, long: 1.75, wide: 1.0, k: 0.85 } },   // v194: a big jelly's, where a world throws its light into the shadow (`at`, `long`, `wide` × its radius): the shadow stained with its colour
     },
   },
 
@@ -1696,8 +1697,48 @@ export const TUNING = {
       dent: { give: 0.05, deep: 0.2, wide: 2.1, ring: 0.5, damp: 9, rate: 32, max: 8 }, lip: 0.05, chunk: 0.2, big: 1.35, threads: 0.3, lump: 0.05,
       fling: { back: [0.8, 2.4], side: 1.8, up: [3, 5] },
       stiff: 0.09, damp: 0.8, gravity: 12, punch: 26, reach: 0.95, hold: 0.008, rip: 0.8, tears: 14, life: [0.95, 1.2], melt: 0.6, max: 10, small: 0.012,
-      die: { stiff: 1, rip: 0.7, open: 4, up: 1.6, push: 1.2 }, goo: { n: 2, speed: [2, 5], up: [1, 4], cone: 0.5, size: { min: 0.04, max: 0.09, skew: 1.3 } },
-      flash: 0.1, shade: 0.75, dark: 0.42, rich: 0.25 },
+      die: { stiff: 1, rip: 0.7, open: 4, up: 1.6, push: 1.2 }, goo: { n: 1, speed: [2, 5], up: [1, 4], cone: 0.5, size: { min: 0.04, max: 0.09, skew: 1.3 } },
+      flash: 0.1, shade: 0.75, dark: 0.42, rich: 0.25 ,
+      // v194 HOW IT COMES APART (owner, 23 Dec 2026: "try cutting along the waist of the cube … should not always split in
+      // the middle"): each body is dealt one of `deal`. `line`: where it will break, and `along` of its shots cut there: `h` how
+      // high (of its height), `o` how far to the side of the shot's line, `slope`; the rest scatter over `high`, so your own
+      // fire saws it round. `slide`: how the part over a level or a sloping cut goes (`go` m/s, `turn` as it tips, `up`,
+      // `apart` for a crumbling top's two), and how the foot `shake`s
+      breaks: { deal: ['waist', 'waist', 'slant', 'slant', 'crumble', 'third', 'middle'], along: 0.65,
+        line: { waist: { h: [0.44, 0.56], o: [-0.75, 0.75] }, crumble: { h: [0.44, 0.58], o: [-0.75, 0.75] }, slant: { h: [0.6, 0.68], o: [-0.6, 0.6], slope: 1 }, third: { h: [0.15, 0.85], o: [0.3, 0.45] } },
+        slide: { go: 4.4, turn: 2.6, up: 1.2, apart: 1.6, shake: 3 } },
+      squash: 0.25, jolt: 3,   // v194: with `clear`: how much of the old whole-body squash is left, and how hard its flesh is jolted instead (at most, m/s at 1 up)
+      // v194 LIT AS GELATIN (render/clear.js; owner, 23 Dec 2026: "doesn't look physical yet … could be actual physical
+      // rendering"): the line of sight goes into the body and through its flesh in `steps`, and light is taken by how much
+      // jelly it crossed: `absorb` its colour's depth, `scatter` how milky it is, `reach` how fast the sun dies inside it, `fwd`
+      // and `back` how much of the sun comes on through and comes back, `white` how far the world's light is made white first (a gel's colour is who it is), `torn` how much deeper torn flesh is, `bright` × it all, `wall` what each wall inside turns
+      // away, `bend` how far what is behind it shifts; `ior`, `rough`, `coat` its skin
+      clear: { on: true, steps: [12, 24], ior: 1.34, rough: 0.12, coat: 0.6, absorb: 0.55, scatter: 0.45, torn: 0.35, white: 0.7, reach: 0.75, hue: 0.6, fwd: 2.2, back: 1.0, bright: 1.4, bend: 0.05, sun: 0.75, sky: 0.8, least: 0.62, ways: 3,   // `least`: no world's sky lights it less than this, or in the dark ones it goes to mud
+        // what each kind is made of (owner, 23 Dec 2026: "more variations make it better"): × the numbers above, and what is
+        // set `in` it: a second jelly of `color`, `scatter2` milky, `dense`, giving `light` of its own; `air` bubbles. What is inside
+        // says what the thing is: SPLITTA carries the balls it splits into, STEAMA and KETTLE a fire, BUBBLA its bubbles
+        kinds: {
+          any: { absorb: 1, scatter: 1, bright: 1, scatter2: 1, light: 0, dense: 1, wall: 0.12, air: 5 },
+          yela: { air: 14, airR: [0.05, 0.13], wall: 0.2, absorb: 0.8 },                                                    // lemon jelly, fizzy
+          redd: { in: 'pips', dense: 3, n: 7, r: [0.15, 0.23], color: 0xa80020, scatter2: 0.8, absorb: 0.62, scatter: 0.45, bright: 1.35, air: 0 },                  // cherries set in it
+          orange: { in: 'slices', n: 9, color: 0xffe0a8, scatter2: 4, air: 0 },                                            // the pith between an orange's slices
+          purp: { in: 'pips', dense: 3.5, n: 12, r: [0.13, 0.19], color: 0x4412c8, scatter2: 0.8, absorb: 0.62, scatter: 0.45, bright: 1.35, air: 0 },                              // grapes
+          globbo: { in: 'layers', n: 2, color: 0xe0fff6, scatter2: 4, absorb: 0.7 },                                                  // mint and cream
+          splitta: { in: 'pips', dense: 5, n: 5, r: [0.24, 0.32], color: 0x1a8a10, scatter2: 1, absorb: 0.55, scatter: 0.4, bright: 1.35, air: 0 },               // what it splits into
+          fanner: { in: 'layers', n: 3, color: 0xffc0ea, scatter2: 3.5, absorb: 1.1 },
+          sludge: { in: 'swirl', color: 0x1e4400, scatter2: 0.5, absorb: 0.6, bright: 1.3 },
+          hoppa: { in: 'layers', n: 3, color: 0xfdffd8, scatter2: 3.5, absorb: 1.3, bright: 0.85 }, curbking: { in: 'layers', n: 3, color: 0xfdffd8, scatter2: 3.5, absorb: 1.3, bright: 0.85 },
+          bubbla: { air: 26, airR: [0.1, 0.24], wall: 0.42, scatter: 0.8, bright: 1.7 }, blister: { air: 26, airR: [0.1, 0.24], wall: 0.42, scatter: 0.8, bright: 1.7 },
+          steama: { in: 'core', r: 0.45, color: 0xff4a10, scatter2: 1.5, light: 1.2, absorb: 0.6 }, kettle: { in: 'core', r: 0.5, color: 0xff3c08, scatter2: 1.5, light: 1.0 },
+          skata: { in: 'cracks', n: 5, color: 0xffffff, scatter2: 9, scatter: 0.4 }, berg: { in: 'cracks', n: 7, color: 0xffffff, scatter2: 9, scatter: 0.45, air: 10 },
+          glowa: { in: 'core', r: 0.45, color: 0x7fd8ff, scatter2: 1, light: 1.1, goo: 0x5f9cff },
+          mirra: { in: 'layers', n: 4, color: 0xffffff, scatter2: 4, absorb: 0.6 },
+          magna: { in: 'pips', dense: 7, n: 18, r: [0.07, 0.12], color: 0x2a1204, scatter2: 0.5, absorb: 1.2, scatter: 0.6, bright: 1.7, air: 0 },                // iron in amber
+          warden: { in: 'core', r: 0.5, color: 0xf4fffc, scatter2: 2.6, scatter: 0.35, absorb: 0.6, bright: 1.05 },
+          worma: { in: 'swirl', color: 0xffe0ec, scatter2: 3 }, maw: { in: 'swirl', color: 0xffc8dc, scatter2: 3 },
+          salma: { in: 'swirl', color: 0xffb090, scatter2: 2, scatter: 0.7 },
+          siren: { in: 'swirl', color: 0xf0c8ff, scatter2: 2.5 }, spittor: { in: 'core', r: 0.4, color: 0xffb060, scatter2: 2 },
+        } } },
     // v191 WHERE IT IS TORN (render/place.js; owner, 22 Dec 2026: "look into the enemies and the arenas. How can we tie all
     // these features and feels in?"). What is cut out of a gel obeys the floor it lies on, as the hero and the living do.
     // Each world's numbers are × the pieces' own: `soft` how hard they pull back to their shape, `gravity`, `friction`,

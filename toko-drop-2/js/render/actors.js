@@ -15,36 +15,37 @@
 // that springs in and fades (splats.js). Views are pooled per species, so a
 // gel's material is built once and reused, never compiled mid-fight.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=193';
+import { TUNING } from '../tuning.js?v=194';
 import * as TSL from 'three/tsl';
-import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=193';
-import { LOOKS } from './looks/index.js?v=193';
-import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=193';
-import { JellyBody } from './jelly.js?v=193';
-import { Juice } from './juice.js?v=193';
-import { ArenaLight } from './light.js?v=193';
-import { toSdf } from './sdf.js?v=193';
-import { PickupView } from './pickups.js?v=193';
-import { ChallengeView } from './challenge.js?v=193';
-import { PostView } from './posts.js?v=193';
-import { SlamView } from './slam.js?v=193';
-import { HintView } from './hints.js?v=193';
-import { Goo } from './goo.js?v=193';
-import { clearAt } from './goo-sim.js?v=193';
-import { Tear } from './tear.js?v=193';
-import { PLACE, setPlace } from './place.js?v=193';
-import { Flesh } from './flesh.js?v=193';
-import { Water } from './water.js?v=193';
-import { mult as heatMult } from '../sim/heat.js?v=193';
-import { CALM } from './kit.js?v=193';
-import { strands as liveStrands } from '../sim/formation.js?v=193';
+import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=194';
+import { LOOKS } from './looks/index.js?v=194';
+import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=194';
+import { JellyBody } from './jelly.js?v=194';
+import { Juice } from './juice.js?v=194';
+import { ArenaLight } from './light.js?v=194';
+import { toSdf } from './sdf.js?v=194';
+import { PickupView } from './pickups.js?v=194';
+import { ChallengeView } from './challenge.js?v=194';
+import { PostView } from './posts.js?v=194';
+import { SlamView } from './slam.js?v=194';
+import { HintView } from './hints.js?v=194';
+import { Goo } from './goo.js?v=194';
+import { clearAt } from './goo-sim.js?v=194';
+import { Tear } from './tear.js?v=194';
+import { PLACE, setPlace } from './place.js?v=194';
+import { Flesh } from './flesh.js?v=194';
+import { Clear, CLEAR_SUN, CLEAR_SKY, warmInside } from './clear.js?v=194';
+import { Water } from './water.js?v=194';
+import { mult as heatMult } from '../sim/heat.js?v=194';
+import { CALM } from './kit.js?v=194';
+import { strands as liveStrands } from '../sim/formation.js?v=194';
 
 const T = TUNING;
 const B = T.blob, D = T.death;
 // v114: how much of itself a big body has lost — it draws a little smaller as its life goes (TUNING.sizes.wear)
 const worn = (g) => (g.size >= 3 && g.maxHp > 0 ? 1 - T.sizes.wear.shrink * (1 - Math.max(0, g.hp) / g.maxHp) : 1);
 const rand = (a, b) => a + Math.random() * (b - a);
-const _fm = new THREE.Matrix4(), _fp = new THREE.Vector3(), _fq = new THREE.Vector3();
+const _fm = new THREE.Matrix4(), _fp = new THREE.Vector3(), _fq = new THREE.Vector3(), _fr = new THREE.Quaternion();
 // v128: a chunk of a cube: a rounded cube `h` half a side, corners `round` round, centred (unit-ish, as the sphere was)
 function roundedCube(h, round, seg) {
   const g = new THREE.BoxGeometry(2 * h, 2 * h, 2 * h, seg, seg, seg), p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3(), inner = h - round;
@@ -414,6 +415,7 @@ export class Actors {
   warmStep(extra = []) {
     this._unholdWarm();
     if (!this.warmQueue) this.warmQueue = [...Object.keys(T.species).map((kind) => ({ kind })), { on: () => this.challenge.warm(true), off: () => this.challenge.warm(false) }, ...(D.tear.on ? this.tear.warmSteps() : []),
+      ...(D.flesh.on && D.flesh.clear.on ? [{ on: () => this._warmClear(true), off: () => this._warmClear(false) }] : []),
       { on: () => this._warmFx(true), off: () => this._warmFx(false) }, ...extra];
     const step = this.warmQueue.shift();
     if (!step) return false;
@@ -422,6 +424,7 @@ export class Actors {
         const v = this._take(step.kind);
         v.root.position.set(0, -50, 0); v.root.scale.setScalar(1e-4);
         v.root.traverse((o) => { o.userData.warmCull = o.frustumCulled; o.frustumCulled = false; });
+        if (v.jelly && D.flesh.on && D.flesh.clear.on) warmInside(step.kind, v.jelly.fam);   // v194: and what is set in it, painted here and not on the frame it comes in
         this.warmHeld = { v };
       } else { step.on(); this.warmHeld = step; }
     } catch (e) { console.warn('warm-up step skipped:', e); this.warmHeld = null; }
@@ -444,6 +447,12 @@ export class Actors {
   // first stamp on the floor and the wall, the hero's heat ring, a dash ghost, the muzzle pop — drawn once on the
   // title at nothing's size or opacity, so their shaders compile here and not on the run's first shot, kill or dash
   // (measured: a first run compiled them in world 1's first second, and the first dash's ghost at its own)
+  // v194: the big jellies' light, drawn once at nothing's size: its shader is a long one
+  _warmClear(on) {
+    if (!on) { const W = this._warmC; if (W) { this.scene.remove(W.mesh); W.mesh.dispatchEvent({ type: 'dispose' }); W.mesh.geometry.dispose(); this.clears.push(W.c); this._warmC = null; } return; }
+    const F = new Flesh('cube'), c = this._clearOf().as('yela', T.species.yela.color, 'cube', 0), at = { s: new THREE.Vector3(1, 1, 1), o: new THREE.Vector3() }; c.set(F, [0, 1, 0], [0, 1, 0], 1);
+    const mesh = new THREE.Mesh(this._skinGeo(null, F.skin(), at), c.mat); mesh.position.y = -50; mesh.scale.setScalar(1e-4); mesh.frustumCulled = false; mesh.castShadow = true; this.scene.add(mesh); this._warmC = { mesh, c };
+  }
   _warmFx(on) {
     const hv = this.hero;
     this.light.warm(on);
@@ -626,25 +635,44 @@ export class Actors {
   }
   // the flesh's code and its two solids, run once while the game loads: cold, the first shot at a big body cost ~5x a warm one
   static warmFlesh() { for (const fam of ['blob', 'cube']) { const f = new Flesh(fam); for (let i = 0; i < 12; i++) { const p = f.meet(0, 0.7, (i % 5 - 2) * 0.2, 1, 0); if (p) f.hit(p, 1, 0, 0.1, 0.25, i === 3); f.punch([0, 0.7, 0], 1, 0, 0, 0.5); for (let k = 0; k < 6; k++) f.step(1 / 60, 1); f.skin(); } f.split([0, 0, 0], 1, 0); f.end(); f.skin(); } }
-  _heal(v) { if (v.flesh) { v.flesh = null; v.jelly.mesh.geometry = v.jelly.geo; } }
+  _heal(v) { v.how = v.side = v.faced = null; if (v.flesh) { v.flesh = null; v.jelly.mesh.geometry = v.jelly.geo; } this._unclear(v); }
+  // v194: a big body drawn as real gelatin (clear.js): its own material while it is one, out of a few kept for the next
+  _clearOf() { return (this.clears ??= []).pop() ?? new Clear(); }
+  _unclear(v) { if (v.clear) { v.jelly.mesh.material = v.skin; this.clears.push(v.clear); v.clear = v.skin = null; } }
+  setClearLight(sun, I, sky, J) { const K = D.flesh.clear, W = (to, c, k) => { const l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; to.value.setRGB(l, l, l).lerp(c, 1 - K.white).multiplyScalar(k); }; W(CLEAR_SUN, sun, I * K.sun); W(CLEAR_SKY, sky, J * K.sky); const S = CLEAR_SKY.value, l = 0.2126 * S.r + 0.7152 * S.g + 0.0722 * S.b; if (l < K.least) { if (l > 1e-3) S.multiplyScalar(K.least / l); else S.setScalar(K.least); } }
+  // where the sun and the sky stand, seen from inside a body: `F`'s own sides, in a space turned by `m` (none: the world's)
+  _lightIn(F, m) { const o = F.sides(), e = m?.elements, S = GEL_SUN.value, w = o.map((t) => { if (!e) return t; const x = e[0] * t[0] + e[4] * t[1] + e[8] * t[2], y = e[1] * t[0] + e[5] * t[1] + e[9] * t[2], z = e[2] * t[0] + e[6] * t[1] + e[10] * t[2], l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; }), n = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }; return [n(w.map((t) => t[0] * S.x + t[1] * S.y + t[2] * S.z)), n(w.map((t) => t[1]))]; }
   _fleshy(v, g) { const C = D.flesh; return C.on && !!v?.jelly && (g.size >= C.from || (g.r ?? 0) >= C.r); }
   // its space to the world's, as it stands now; and how many metres one of its units is
   _toWorld(v) { const m = v.jelly.mesh.matrixWorld.clone(), J = v.jelly, p = new THREE.Vector3(); return (x, y, z, o) => { p.set(x, y, z).multiply(J.s).add(J.o).applyMatrix4(m); o[0] = p.x; o[1] = p.y; o[2] = p.z; }; }
+  // the world's own lines, in a body's space as it stands (it may be mid-roll): `back` a point's, `d` the way (wx, wz) goes,
+  // `up` the world's up, and `unit` the metres in one of its units that way
+  _line(v, wx, wz) {
+    const J = v.jelly, inv = _fm.copy(J.mesh.matrixWorld).invert().clone(), back = (x, y, z) => { const p = _fp.set(x, y, z).applyMatrix4(inv).sub(J.o).divide(J.s); return [p.x, p.y, p.z]; }, o = back(0, 0, 0), way = (x, y, z) => { const p = back(x, y, z).map((k, i) => k - o[i]), l = Math.hypot(...p) || 1; return [p.map((k) => k / l), 1 / l]; }, [d, unit] = way(wx, 0, wz);
+    // (square to the way it flies, whatever the squash)
+    let [up] = way(0, 1, 0); const k = up[0] * d[0] + up[1] * d[1] + up[2] * d[2]; up = up.map((u, i) => u - d[i] * k); const l = Math.hypot(...up) || 1; return { back, d, unit, up: up.map((u) => u / l) };
+  }
+  // v194: a cube has come down on another side, and its look has stood it upright: its flesh goes round instead (flesh.js roll)
+  _roll(v) {
+    const q = v.jelly.mesh.quaternion, was = v.faced ??= q.clone(); _fr.copy(q).invert().multiply(was); was.copy(q); if (!v.flesh || Math.abs(_fr.w) > 0.92) return;
+    if (Math.abs(_fr.w) > 0.38) { const k = ['x', 'y', 'z'].sort((a, b) => Math.abs(_fr[b]) - Math.abs(_fr[a]))[0], s = Math.sign(_fr[k] * _fr.w) || 1; _fr.set(0, 0, 0, Math.SQRT1_2); _fr[k] = s * Math.SQRT1_2; }   // a quarter turn about a slanting line (ORANGE rolls any way it likes, and is stood square again) is one about the side nearest it
+    const e = _fm.makeRotationFromQuaternion(_fr).elements, Q = [e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10]].map((k) => Math.round(k)); if (Q.reduce((t, k) => t + Math.abs(k), 0) !== 3) return;
+    if (Q[0] + Q[4] + Q[8] < 3) v.flesh.roll(Q);
+  }
   // a shot landed: it cuts a channel where it lands, on its own line, and shoves the jelly there
   _bite(v, g, e) {
     if (!this._fleshy(v, g)) return false;
-    const C = D.flesh, J = v.jelly, F = v.flesh ??= new Flesh(J.fam), m = J.mesh, inv = _fm.copy(m.matrixWorld).invert(), vx = e.vx ?? g.x - e.x, vz = e.vz ?? g.z - e.z, vl = Math.hypot(vx, vz) || 1;
-    const P = _fp.set(e.x, 0.5, e.z).applyMatrix4(inv).sub(J.o).divide(J.s), Q = _fq.set(e.x + vx / vl, 0.5, e.z + vz / vl).applyMatrix4(inv).sub(J.o).divide(J.s);
-    let dx = Q.x - P.x, dz = Q.z - P.z; const l = Math.hypot(dx, dz) || 1, unit = v.unit = 1 / l; dx /= l; dz /= l;
+    const C = D.flesh, J = v.jelly, F = v.flesh ??= new Flesh(J.fam), vx = e.vx ?? g.x - e.x, vz = e.vz ?? g.z - e.z, vl = Math.hypot(vx, vz) || 1, wx = vx / vl, wz = vz / vl;
+    const { back, d, unit } = this._line(v, wx, wz); v.unit = unit;
     // the shots pepper the face they hit: of a few heights on it, the one least dug already; now and then one takes a
     // chunk off the edge at the top. How wide a hole is goes by how much of it each of its shots takes
-    const chunk = Math.random() < C.chunk * PLACE.chunk, aim = (h, o) => { const q = F.meet(P.x - dz * o, h * J.high, P.z + dx * o, dx, dz); return q && { q, far: q[0] * dx + q[2] * dz }; }; let best = null;
-    if (chunk) best = aim(C.edge, 0); else for (let i = 0; i < 4; i++) { const b = aim(rand(...C.high), rand(-C.wander, C.wander)); if (b && (!best || b.far < best.far)) best = b; }
+    const B = C.breaks, how = v.how ??= this._how(), side = v.side ??= Math.random() < 0.5 ? 1 : -1, along = Math.random() < B.along ? B.line[how] : null, chunk = Math.random() < C.chunk * PLACE.chunk * (B.line[how] ? 0.4 : 1), aim = (h, o) => { const P = back(e.x - wz * o * unit, h * J.high * unit, e.z + wx * o * unit), q = F.meet(P[0], P[1], P[2], d[0], d[2], d[1]); return q && { q, far: q[0] * d[0] + q[1] * d[1] + q[2] * d[2] }; }; let best = null;
+    if (chunk) best = aim(C.edge, 0); else for (let i = 0; i < 4; i++) { const o = along ? rand(...along.o) * side : rand(-C.wander, C.wander), b = aim(along ? rand(...along.h) - (along.slope ?? 0) * o * side / J.high : rand(...C.high), o); if (b && (!best || b.far < best.far)) best = b; }
     best ??= aim(0.5, 0) ?? aim(0.25, 0);
     const p = best?.q, r = Math.max(C.cut[0] / unit, Math.min(C.cut[1] / unit, F.wide(C.share * F.n0 * F.d ** 3 / Math.max(1, g.maxHp)))) * (chunk ? C.big : 1), to = this._toWorld(v), at = [e.x, 0.5, e.z];
-    if (p) { F.hit(p, dx, dz, r, r * C.deep, chunk); F.punch(p, dx * C.punch / unit, 0, dz * C.punch / unit, C.reach / unit); to(...p, at); v.shot = [vx / vl, vz / vl]; }
+    if (p) { F.hit(p, d[0], d[2], r, r * C.deep, chunk, d[1]); F.punch(p, ...d.map((k) => k * C.punch / unit), C.reach / unit); to(...p, at); v.shot = [wx, wz]; }
     // what the shot dug out sprays back out of the hole
-    const G = C.goo; this.goo?.spray(at[0], at[1], at[2], G.n, v.S.color, { dx: -vx / vl, dz: -vz / vl, cone: G.cone, speed: G.speed, up: G.up, size: G.size });
+    const G = C.goo; this.goo?.spray(at[0], at[1], at[2], G.n, C.clear.kinds[v.kind]?.goo ?? v.S.color, { dx: -vx / vl, dz: -vz / vl, cone: G.cone, speed: G.speed, up: G.up, size: G.size });
     return true;
   }
   // v193: a dying boss's flesh gives way on its own: one wide bite in from the rim at angle `a`, `cut` × its radius
@@ -653,6 +681,8 @@ export class Actors {
     let p = null; for (const h of [0.75, 0.5, 0.3]) for (const o of [0, 0.25, -0.25]) p ??= F.meet(-dx - dz * o, h * J.high, -dz + dx * o, dx, dz);
     if (p) { F.hit(p, dx, dz, cut, cut * C.deep, true); F.punch(p, -dx * C.punch / unit, 0.4 * C.punch / unit, -dz * C.punch / unit, C.reach / unit); }
   }
+  // v194: how a body will come apart, dealt from a shuffled hand, so no two run on alike for long
+  _how() { const B = D.flesh.breaks; if (!this._hand?.length) { this._hand = [...B.deal]; for (let i = this._hand.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this._hand[i], this._hand[j]] = [this._hand[j], this._hand[i]]; } } return this._hand.pop(); }
   // a part cut free: a body of its own from here (or, a crumb, a drop of goo)
   _drop(part, v, free, to) {
     if (!part.flesh) { const o = [0, 0, 0]; to ? to(...part.at, o) : ([o[0], o[1], o[2]] = part.at); this.goo?.spray(o[0], o[1], o[2], 1, v.hex ?? v.S.color, { speed: [0.3, 1.5], up: [0, 1], size: D.flesh.goo.size }); return; }
@@ -660,22 +690,23 @@ export class Actors {
   }
   // `v`: the view it came off, or the free part it came off
   _gob(F, v) {
-    const C = D.flesh, kind = v.kind, fam = v.fam ?? v.jelly.fam, as = v.jelly?.mesh.material; let mat = v.mesh?.material;
+    const C = D.flesh, kind = v.kind, fam = v.fam ?? v.jelly.fam, as = v.skin ?? v.jelly?.mesh.material; let mat = v.mesh ? v.skin : null;
     if (!mat) {   // its own colour, as deep as its body's was (a bigger body is a deeper one)
       const key = `${kind}|${this.look}|${as.color.getHex()}`; mat = (this.gobMats ??= new Map()).get(key);
       if (!mat) { mat = gelMaterial(T.species[kind].color, fam, 1, { wobble: 0 }); mat.color.copy(as.color); if (as.attenuationColor && mat.attenuationColor) { mat.attenuationColor.copy(as.attenuationColor); mat.attenuationDistance = as.attenuationDistance; } const U = as.userData.u, W = mat.userData.u; if (U && W) for (const k of ['core', 'coreColor']) if (U[k]) { if (U[k].value?.copy) W[k].value.copy(U[k].value); else W[k].value = U[k].value; } this.gobMats.set(key, mat); }
     }
     // drawn at its body's own scale: how deep light goes into a gel is told by its mesh's scale (gel.js)
     const u = v.at?.s.x ?? 1 / _fp.setFromMatrixScale(v.jelly.mesh.matrixWorld).x, at = { s: new THREE.Vector3(u, u, u), o: new THREE.Vector3() };
-    const mesh = new THREE.Mesh(this._skinGeo(null, F.skin(), at), mat); mesh.scale.setScalar(1 / u); mesh.frustumCulled = false; mesh.castShadow = true; this.scene.add(mesh);
+    const clear = D.flesh.clear.on && (v.clear || v.lit) ? this._clearOf().as(v.kind, v.S.color, fam, (v.clear ?? v.lit).way) : null; if (clear) { clear.mat.userData.u.glow.value.setScalar(0); clear.set(F, ...this._lightIn(F), F.metre ?? 1); }
+    const mesh = new THREE.Mesh(this._skinGeo(null, F.skin(), at), clear?.mat ?? mat); mesh.scale.setScalar(1 / u); mesh.frustumCulled = false; mesh.castShadow = true; this.scene.add(mesh);
     const G = this.gobs ??= []; if (G.length >= C.max) G[0].life = Math.min(G[0].life, G[0].age + 0.15);
-    G.push({ F, mesh, at, kind, fam, S: v.S, hex: v.S.color, age: 0, life: rand(...C.life) * PLACE.life, poured: 0, vol: F.n * F.d ** 3 });
+    G.push({ F, mesh, at, lit: clear, skin: mat, kind, fam, S: v.S, hex: v.S.color, age: 0, life: rand(...C.life) * PLACE.life, poured: 0, vol: F.n * F.d ** 3 });
   }
   _stepGobs(dt, hero = null) {
     const C = D.flesh, G = this.gobs; if (!G?.length) return;
     for (let i = G.length - 1; i >= 0; i--) {
       const b = G[i], F = b.F; b.age += dt; F.edge = D.tear.edge.on ? this.edge : null; if (hero && !b.off) F.clear(hero.x, hero.z, D.tear.hero);
-      if (b.off ? b.low < -D.tear.edge.deep || b.age > b.life + 2 : b.age >= b.life) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); G.splice(i, 1); continue; }
+      if (b.off ? b.low < -D.tear.edge.deep || b.age > b.life + 2 : b.age >= b.life) { this._gone(b); G.splice(i, 1); continue; }
       for (const part of F.step(dt, 1)) this._drop(part, b, (f) => { f.age = 0; });
       const t = b.age / b.life, m0 = Math.min(0.8, C.melt * PLACE.melt), k = b.off ? b.poured : t <= m0 ? 0 : (t - m0) / (1 - m0), S = F.skin(), p = S.pos;
       if (k > 0) {   // it sinks into its own puddle
@@ -685,7 +716,7 @@ export class Actors {
       }
       const u = 1 / b.at.s.x; b.mesh.scale.setScalar(u); b.mesh.position.set(0, 0, 0);
       if (F.fell) this._over(b, p, u);
-      b.mesh.geometry = this._skinGeo(b.mesh.geometry, S, b.at);
+      b.mesh.geometry = this._skinGeo(b.mesh.geometry, S, b.at); b.lit?.set(F, ...this._lightIn(F), F.metre ?? 1);
     }
   }
   // v192: a half that hangs over the floor's edge, or has gone over it (F.fell): the void is a plane at the floor's own
@@ -702,23 +733,40 @@ export class Actors {
     if (low >= 0) return;
     const t = (eye.y - 0.03) / (eye.y - low); b.mesh.scale.setScalar(u * t); b.mesh.position.copy(eye).multiplyScalar(1 - t);
   }
-  _clearGobs() { for (const b of this.gobs ?? []) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); } if (this.gobs) this.gobs.length = 0; }
+  // (three keeps what it made to draw a mesh till the mesh, or its material, says it is done with: the materials are pooled)
+  _gone(b) { this.scene.remove(b.mesh); b.mesh.dispatchEvent({ type: 'dispose' }); b.mesh.geometry.dispose(); if (b.lit) { this.clears.push(b.lit); b.lit = null; } }
+  _clearGobs() { for (const b of this.gobs ?? []) this._gone(b); if (this.gobs) this.gobs.length = 0; }
   // the big body dies: nothing holds it up any more, and it goes with the shot, opening to either side of it
   _collapse(v, e, dx, dz) {
-    const C = D.flesh.die, F = v.flesh ??= new Flesh(v.jelly.fam), to = this._toWorld(v), inv = _fm.copy(v.jelly.mesh.matrixWorld).invert(), J = v.jelly;
-    const Q = _fq.set(e.x + dx, 0.5, e.z + dz).applyMatrix4(inv).sub(J.o).divide(J.s), P = _fp.set(e.x, 0.5, e.z).applyMatrix4(inv).sub(J.o).divide(J.s), l = Math.hypot(Q.x - P.x, Q.z - P.z) || 1, ux = (Q.x - P.x) / l, uz = (Q.z - P.z) / l;
-    // where it was cut through it is apart already; the last shot rips it in two through where it went in
-    const all = F.end(), last = F.dents.at(-1)?.p ?? [P.x + rand(-0.2, 0.2), 0, P.z + rand(-0.2, 0.2)]; all.push(...F.split(last, ux, uz));
+    const F = v.flesh ??= new Flesh(v.jelly.fam), to = this._toWorld(v), { back, d, up } = this._line(v, dx, dz), P = back(e.x, 0.5, e.z);
+    // where it was cut through it is apart already; the last shot takes it the rest of the way, its own way (v194)
+    const how = e.src === 'dash' ? 'waist' : v.how ?? this._how(), side = v.side ?? (Math.random() < 0.5 ? 1 : -1), crumble = how === 'crumble';
+    const all = F.end(), last = F.dents.at(-1)?.p ?? [P[0] + rand(-0.2, 0.2), P[1], P[2] + rand(-0.2, 0.2)], cut = F.split(last, d[0], d[2], crumble ? 'waist' : how, side, d[1], up); all.push(...cut);
+    // (where that side of it was shot away already nothing comes off: then through the middle of what is left)
+    if (!all.some((b) => b.flesh)) all.push(...F.split(F.heart(), d[0], d[2], 'middle', 1, d[1], up)); const plane = F.plane;
+    // (a crumbling one: its top goes in two as well)
+    if (crumble) { const tops = [F, ...cut.map((b) => b.flesh)].filter((f) => f && f.over(plane) > 0).sort((a, b) => b.n - a.n); if (tops[0]) all.push(...tops[0].split(last, d[0], d[2], 'middle', 1, d[1], up)); }
     for (const b of all) if (!b.flesh) this._drop(b, v, null, to);
-    for (const b of [F, ...all.map((b) => b.flesh).filter(Boolean)]) { b.free = false; this._fall(b, v, e, dx, dz, to); }
-    v.flesh = null; v.jelly.mesh.geometry = v.jelly.geo;
+    const n = [0, 0, 0], o = [0, 0, 0]; to(0, 0, 0, o); to(...plane.n, n); for (let i = 0; i < 3; i++) n[i] -= o[i]; const nl = Math.hypot(...n) || 1; for (let i = 0; i < 3; i++) n[i] /= nl;
+    for (const b of [F, ...all.map((b) => b.flesh).filter(Boolean)]) { b.free = false; this._fall(b, v, e, dx, dz, to, how, n, b.over(plane)); }
+    v.how = v.side = null;
+    v.flesh = null; v.jelly.mesh.geometry = v.jelly.geo; this._unclear(v);
   }
-  // a part of a dying one: it goes over sideways, its top the fastest, so it flops down on its side
-  _fall(F, v, e, dx, dz, to) {
-    const C = D.flesh.die; F.release(to, v.vx * 0.5, v.vz * 0.5); F.soft = C.stiff; F.ripAt = C.rip;
-    let cx = 0, cz = 0, m = 0; for (let q = 0; q < F.X.length; q += 3) if (F.mass[q / 3] < 4) { cx += F.X[q]; cz += F.X[q + 2]; m++; }
-    const side = ((cx / m - e.x) * -dz + (cz / m - e.z) * dx) >= 0 ? 1 : -1;
-    for (let q = 0; q < F.X.length; q += 3) { const up = Math.min(2, F.X[q + 1] / e.r); F.V[q] += dx * C.push * up - dz * side * C.open * up; F.V[q + 2] += dz * C.push * up + dx * side * C.open * up; F.V[q + 1] += C.up; }
+  // a part of a dying one. Split down: it goes over sideways, its top the fastest, so it flops down on its side. Cut across
+  // (v194): what stands `over` the cut slides off it, down its slope or along the shot, and turns over as it goes; what is
+  // under it stays where it is, and shakes. `n` the cut's own normal
+  _fall(F, v, e, dx, dz, to, how = 'middle', n = [0, 0, 0], over = 0) {
+    const C = D.flesh.die, S = D.flesh.breaks.slide, across = n[1] > 0.4, foot = across && over <= 0; F.release(to, v.vx * (foot ? 0.2 : 0.5), v.vz * (foot ? 0.2 : 0.5)); F.soft = C.stiff; F.ripAt = foot ? C.rip * 1.6 : C.rip;
+    let cx = 0, cy = 0, cz = 0, m = 0; for (let q = 0; q < F.X.length; q += 3) if (F.mass[q / 3] < 4) { cx += F.X[q]; cy += F.X[q + 1]; cz += F.X[q + 2]; m++; } if (m) { cx /= m; cy /= m; cz /= m; } else { cx = e.x; cy = e.r; cz = e.z; }   // (a sliver may hold no point of the lattice)
+    if (foot) F.jolt(-S.shake / Math.max(0.5, e.r), cx, cz);
+    else if (across) {
+      const flat = Math.hypot(n[0], n[2]), k = Math.min(1, flat / 0.6); let sx = dx * (1 - k) + (flat ? n[0] / flat : 0) * k, sz = dz * (1 - k) + (flat ? n[2] / flat : 0) * k; const l = Math.hypot(sx, sz) || 1, w = rand(-1, 1) * 0.35; sx = sx / l - dz * w; sz = sz / l + dx * w;
+      const part = how === 'crumble' ? ((cx - e.x) * -dz + (cz - e.z) * dx >= 0 ? 1 : -1) * S.apart : 0;
+      for (let q = 0; q < F.X.length; q += 3) { const y = (F.X[q + 1] - cy) / e.r, f = ((F.X[q] - cx) * sx + (F.X[q + 2] - cz) * sz) / e.r; F.V[q] += sx * (S.go + S.turn * y) - dz * part; F.V[q + 2] += sz * (S.go + S.turn * y) + dx * part; F.V[q + 1] += S.up - S.turn * f; }
+    } else {
+      const side = (cx - e.x) * -dz + (cz - e.z) * dx >= 0 ? 1 : -1;
+      for (let q = 0; q < F.X.length; q += 3) { const up = Math.min(2, F.X[q + 1] / e.r); F.V[q] += dx * C.push * up - dz * side * C.open * up; F.V[q + 2] += dz * C.push * up + dx * side * C.open * up; F.V[q + 1] += C.up; }
+    }
     this._gob(F, v);
   }
   // a skin put into a geometry (`J`: the jelly whose space it is for, or none: the world's), made or made again when it
@@ -727,12 +775,14 @@ export class Actors {
     const n = S.pos.length / 3;
     if (!g || g.userData.max < n || g.userData.maxI < S.idx.length) {
       g?.dispose(); g = new THREE.BufferGeometry(); const max = g.userData.max = Math.ceil(n * 1.4), maxI = g.userData.maxI = Math.ceil(S.idx.length * 1.4), at = (name, c) => g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(max * c), c).setUsage(THREE.DynamicDrawUsage));
-      at('position', 3); at('normal', 3); at('uv', 2); at('torn', 1); g.setIndex(new THREE.BufferAttribute(new Uint16Array(maxI), 1).setUsage(THREE.DynamicDrawUsage)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 4); g.boundingBox = new THREE.Box3(new THREE.Vector3(-2, 0, -2), new THREE.Vector3(2, 3, 2));
+      at('position', 3); at('normal', 3); at('uv', 2); at('torn', 1); if (D.flesh.clear.on) { at('at', 3); at('inA', 3); at('inB', 3); at('inC', 3); } g.setIndex(new THREE.BufferAttribute(new Uint16Array(maxI), 1).setUsage(THREE.DynamicDrawUsage)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 4); g.boundingBox = new THREE.Box3(new THREE.Vector3(-2, 0, -2), new THREE.Vector3(2, 3, 2));
     }
     const p = g.attributes.position;
     if (J) for (let i = 0; i < n; i++) { const o = i * 3; p.array[o] = S.pos[o] * J.s.x + J.o.x; p.array[o + 1] = S.pos[o + 1] * J.s.y + J.o.y; p.array[o + 2] = S.pos[o + 2] * J.s.z + J.o.z; } else p.array.set(S.pos);
     g.attributes.normal.array.set(S.nor); p.needsUpdate = g.attributes.normal.needsUpdate = true;
-    if (g.userData.of !== S.idx) { g.userData.of = S.idx; g.attributes.torn.array.set(S.cut); g.index.array.set(S.idx); g.setDrawRange(0, S.idx.length); g.attributes.torn.needsUpdate = g.index.needsUpdate = true; }
+    if (g.userData.of !== S.idx) { g.userData.of = S.idx; g.attributes.torn.array.set(S.cut); g.index.array.set(S.idx); g.setDrawRange(0, S.idx.length); g.attributes.torn.needsUpdate = g.index.needsUpdate = true; if (g.attributes.at) { g.attributes.at.array.set(S.at); g.attributes.at.needsUpdate = true; } }
+    if (g.attributes.inA && S.inv) { const A = g.attributes.inA, B = g.attributes.inB, E = g.attributes.inC, a = A.array, b = B.array, c = E.array, I = S.inv, x = J ? 1 / J.s.x : 1, y = J ? 1 / J.s.y : 1, z = J ? 1 / J.s.z : 1; for (let i = 0, q = 0; q < 3 * n; i += 9, q += 3) { a[q] = I[i] * x; a[q + 1] = I[i + 1] * y; a[q + 2] = I[i + 2] * z; b[q] = I[i + 3] * x; b[q + 1] = I[i + 4] * y; b[q + 2] = I[i + 5] * z; c[q] = I[i + 6] * x; c[q + 1] = I[i + 7] * y; c[q + 2] = I[i + 8] * z; } A.needsUpdate = B.needsUpdate = E.needsUpdate = true; }
+    for (const k of ['position', 'normal', 'inA', 'inB', 'inC']) { const a = g.attributes[k]; if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, 3 * n); } }   // (only what is used of them is sent)
     return g;
   }
   // a frame of a living one: its lattice carried along with the body, and its skin set
@@ -740,12 +790,26 @@ export class Actors {
     // v192: at most three are worked out a frame; when more are cut at once they take turns, each with the time it is owed
     if (this._fleshAt !== this._frame) { this._fleshAt = this._frame; this._fleshN = this._fleshC ?? 0; this._fleshC = 0; }
     const turns = Math.ceil(this._fleshN / 3), mine = this._fleshC++; v.owed = Math.min(0.05, (v.owed ?? 0) + fdt);
-    if (turns > 1 && v.fleshGeo && (this._frame + mine) % turns) return;
+    const F0 = v.flesh, known = v.fleshGeo && v.fleshOf === F0 && v.rolled === F0.rolls;   // (one new to its view, or just rolled over, does not wait: it would be drawn as another body, or with its holes where they were)
+    if (known && (turns > 1 ? (this._frame + mine) % turns : F0.n === F0.n0 && !F0.dents.length && (this._frame + mine) % 2)) return;   // v194: a whole one only wobbles: every other frame will do
     fdt = v.owed; v.owed = 0; if (v.flesh.still && v.fleshGeo && v.fleshOf === v.flesh && !v.flesh.dirty && Math.abs(v.vx - (v.fvx ?? v.vx)) + Math.abs(v.vz - (v.fvz ?? v.vz)) < 2 * fdt) return;
     const F = v.flesh, c = Math.cos(v.yaw || 0), s = Math.sin(v.yaw || 0), ax = fdt > 0 ? Math.max(-30, Math.min(30, (v.vx - (v.fvx ?? v.vx)) / fdt)) : 0, az = fdt > 0 ? Math.max(-30, Math.min(30, (v.vz - (v.fvz ?? v.vz)) / fdt)) : 0; v.fvx = v.vx; v.fvz = v.vz;
     if (fdt > 0) { const to = this._toWorld(v); for (const part of F.step(fdt, v.unit ?? 1, ax * c - az * s, ax * s + az * c)) this._drop(part, v, (f) => { f.release(to, v.vx, v.vz); const [x, z] = v.shot ?? [0, 0], K = D.flesh.fling, w = rand(-1, 1) * K.side, b = rand(...K.back), y = part.chunk ? rand(...K.up) : 0.5; for (let q = 0; q < f.X.length; q += 3) { f.V[q] += -x * b - z * w; f.V[q + 1] += y; f.V[q + 2] += -z * b + x * w; } }, to); }
-    v.fleshOf = F;
+    v.fleshOf = F; v.rolled = F.rolls;
     v.jelly.mesh.geometry = v.fleshGeo = this._skinGeo(v.fleshGeo, F.skin(), v.jelly);
+  }
+  // the body as its look sees it: the same, but squashed only `squash` of the way; the rest goes into the flesh
+  _soft(v, g) {
+    const K = D.flesh, o = v.soft?.of === g ? v.soft : (v.soft = { of: g, g: Object.create(g, { sq: { value: 1, writable: true } }), v: g.sqV }), dv = g.sqV - o.v; o.v = g.sqV;
+    o.g.sq = 1 + (g.sq - 1) * K.squash; if (Math.abs(dv) > 0.03) v.flesh.jolt(Math.max(-1, Math.min(1, dv / 0.4)) * K.jolt / (1 + (v.flesh.busy ?? 0) * 0.08));   // (one already shaking takes less: a burst would crush it flat)
+    return o.g;
+  }
+  _stepClear(v) {
+    if (!D.flesh.clear.on || v.mat?.userData?.style !== 'physical') return; const J = v.jelly;
+    if (v.mat.opacity < 1) { this._unclear(v); return; }   // (one that fades, a CLOAKER, is its own gel while it does)
+    if (!v.clear) { v.skin = J.mesh.material; v.clear = this._clearOf().as(v.kind, v.S.color, J.fam, v.way ??= (this._ways = (this._ways ?? 0) + 1)); J.mesh.material = v.clear.mat; }
+    J.mesh.updateWorldMatrix(true, false); const m = J.mesh.matrixWorld, unit = _fp.setFromMatrixScale(m).x * J.s.x; v.clear.set(v.flesh, ...this._lightIn(v.flesh, m), unit);
+    v.clear.mat.userData.u.glow.value.copy(v.skin.emissive);
   }
 
   // v189: the body torn into its own pieces, the way the shot (or the dash) went. A cube breaks along its own sides, the
@@ -921,7 +985,10 @@ export class Actors {
       v.vx += ((g.x - g.px) / T.sim.dt - v.vx) * 0.3;
       v.vz += ((g.z - g.pz) / T.sim.dt - v.vz) * 0.3;
       wobble(v, g, fdt);   // v129: the top carries the body's motion (a damped spring on its acceleration)
-      v.squash.scale.set(1 / Math.sqrt(g.sq), g.sq * (v.squat ?? 1), 1 / Math.sqrt(g.sq));   // v131: a dome squats (TUNING.blob.squat)
+      // v194: a body of real flesh gives by itself, so the old squash of the whole of it (it halved a cube's height in a
+      // frame) is mostly handed to its lattice as a jolt
+      const sq = v.flesh && D.flesh.clear.on ? this._soft(v, g).sq : g.sq;
+      v.squash.scale.set(1 / Math.sqrt(sq), sq * (v.squat ?? 1), 1 / Math.sqrt(sq));   // v131: a dome squats (TUNING.blob.squat)
       v.press = g; v.pressR = g.r;   // v82: what pressed on it this step (sim/press.js; eased below)
       // the swell is the view's alone (the body is live from its first step): a
       // child never swells, and a brood still waiting out its parent's pop is not drawn
@@ -936,8 +1003,10 @@ export class Actors {
         else if (g.tell > 0) v.mat.emissive.setHex(v.S.color).multiplyScalar(g.tell * (0.5 + 0.5 * Math.sin(time * 30)));
         else v.mat.emissive.setScalar(0);
       }
-      v.L.update?.(v, g, w, time, grow);
-      if (v.flesh) this._stepFlesh(v, fdt);   // v190
+      v.L.update?.(v, v.flesh && D.flesh.clear.on && v.soft?.of === g ? v.soft.g : g, w, time, grow);
+      if (!v.flesh && D.flesh.clear.on && v.mat?.userData?.style === 'physical' && !(v.mat.opacity < 1) && this._fleshy(v, g)) { v.flesh = new Flesh(v.jelly.fam); v.root.updateMatrixWorld(true); v.unit = _fp.setFromMatrixScale(v.jelly.mesh.matrixWorld).x * v.jelly.s.x; }   // v194: whole, it is lit as gelatin too
+      if (v.jelly?.fam === 'cube') this._roll(v);   // v194
+      if (v.flesh) { this._stepFlesh(v, fdt); this._stepClear(v); }   // v190
       contactEase(v, fdt, v.yaw);   // v82: eased here, on the frame clock, where the press is fresh
     }
     for (const [id, v] of this.views) if (!seen.has(id)) { this._release(v); this.views.delete(id); }
@@ -1000,18 +1069,18 @@ export class Actors {
         const spread = Math.max(0.6, Math.min(1.6, v.squash.scale.x));
         const r = g.r * C.r * grow * spread * (v.shadow ?? 1);
         if (r < 0.1) continue;
-        const LC = this.causticShape;
+        const LC = this.causticShape, thru = v.clear ? C.big : null;   // v194: a big jelly lets the sun through: its shadow is stained with it (`big`)
         if (LC) {
           // v128: thrown INTO the body's shadow (the world's sun, light.js sunDir). v132: a pool just past its foot —
           // `at` × its radius on, `long` × and `wide` × its radius in size — where v128's ran most of the shadow's
           // length and read as a glowing tail where the dark should be (the concept: dark, with a pool in it)
-          const d = this.light.sunDir, R = g.r * grow * spread, off = R * LC.at;
+          const d = this.light.sunDir, R = g.r * grow * spread, off = R * (thru?.at ?? LC.at);
           this._cq ||= new THREE.Quaternion(); this._cs ||= new THREE.Vector3(); this._cp ||= new THREE.Vector3();
           this._cq.setFromAxisAngle(this._cy ||= new THREE.Vector3(0, 1, 0), Math.atan2(-d.dz, d.dx));
-          M.compose(this._cp.set(g.px + (g.x - g.px) * alpha + d.dx * off, C.y, g.pz + (g.z - g.pz) * alpha + d.dz * off), this._cq, this._cs.set(R * LC.long, 1, R * LC.wide));
+          M.compose(this._cp.set(g.px + (g.x - g.px) * alpha + d.dx * off, C.y, g.pz + (g.z - g.pz) * alpha + d.dz * off), this._cq, this._cs.set(R * (thru?.long ?? LC.long), 1, R * (thru?.wide ?? LC.wide)));
         } else M.makeScale(r, 1, r).setPosition(g.px + (g.x - g.px) * alpha + O.x * r, C.y, g.pz + (g.z - g.pz) * alpha + O.z * r);
         cm.setMatrixAt(c, M);
-        col.setHex(T.species[g.kind]?.color ?? 0xffffff).multiplyScalar((g.isBoss ? C.boss : 1) * (g.heavy ? C.heavy : 1) / Math.sqrt(spread) * (LC?.k ?? 1));
+        col.setHex(T.species[g.kind]?.color ?? 0xffffff).multiplyScalar((g.isBoss ? C.boss : 1) * (g.heavy ? C.heavy : 1) / Math.sqrt(spread) * (LC?.k ?? 1) * (thru?.k ?? 1));
         cm.setColorAt(c++, col);
       }
       cm.count = c; cm.instanceMatrix.needsUpdate = true; if (cm.instanceColor) cm.instanceColor.needsUpdate = true;
@@ -1133,7 +1202,7 @@ export class Actors {
       th.ph = (th.ph ?? 0) + dt * (calm ? Math.min(hz, BD.flashCalm) : hz);   // v180: REDUCE MOTION holds the flashing at a few a second
       const lit = Math.sin(th.ph * Math.PI * 2) > 0.2;
       if (v.mat?.emissive) v.mat.emissive.setHex(lit ? hex : 0x000000).multiplyScalar(TF ? TF.tint : 1).lerp(_white, lit ? (TF ? TF.whiten : BD.whiten) * (0.4 + 0.6 * u) : 0);
-      if (TF) { v.root.updateMatrixWorld(true); if (v.flesh) this._stepFlesh(v, dt); }
+      if (TF) { v.root.updateMatrixWorld(true); if (v.flesh) { this._stepFlesh(v, dt); this._stepClear(v); } }
       // the cracks: light and dark goo run out along each line
       if (!TF && (th.crackT -= dt) <= 0) {
         th.crackT = BD.crackEvery;
