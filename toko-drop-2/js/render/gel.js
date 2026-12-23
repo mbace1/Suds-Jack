@@ -15,8 +15,8 @@ import {
   uniform, positionLocal, normalLocal, normalView, positionViewDirection, cameraViewMatrix,
   materialEmissive, modelScale, vec3, vec4, float, sin, cos, exp, dot, normalize, clamp, max, abs, smoothstep, length, materialColor, materialOpacity,
   materialReference, attribute, varying, mix } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=191';
-import { styleName, styledBody } from './style.js?v=191';
+import { TUNING } from '../tuning.js?v=192';
+import { styleName, styledBody } from './style.js?v=192';
 
 const T = TUNING;
 
@@ -152,7 +152,7 @@ export function graphOf(fam, jelly, style, flesh = JELLY_FAMILIES.has(fam)) {
   // a damped spring on the body's acceleration, render/actors.js); 0 at rest
   p = p.add(vec3(r.lean.x, 0.0, r.lean.y).mul(clamp(p.y.mul(LEAN_H), 0.0, 1.0).pow(1.4)));
   // v190: where a shot has torn the skin off (render/flesh.js; `torn` is 0 all over a whole body): darker, wetter flesh, without the skin's glow: a hole reads as a hole from above
-  const FL = T.death.flesh, torn = flesh ? varying(attribute('torn', 'float')) : null, pale = (c) => (torn ? c.mul(float(1).sub(torn.mul(FL.dark))) : c);
+  const FL = T.death.flesh, torn = flesh ? varying(attribute('torn', 'float')) : null, pale = (c) => (torn ? c.max(1e-4).pow(vec3(float(1).add(torn.mul(FL.rich)))).mul(float(1).sub(torn.mul(FL.dark))) : c);   // (v192: `rich`, deeper in its own colour as well as darker: yellow goes to honey, not to mud)
   G = {
     colorNode: torn && style === 'physical' ? pale(materialColor) : null,
     positionNode: vec3(p.x, p.y.mul(float(1.0).sub(r.stretch.mul(0.4))), p.z),

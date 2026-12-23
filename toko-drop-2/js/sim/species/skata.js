@@ -14,6 +14,12 @@ export default {
     let bounced = false;
     if ((g.x <= -w.hx + m + 1e-3 && s.vx < 0) || (g.x >= w.hx - m - 1e-3 && s.vx > 0)) { s.vx = -s.vx; bounced = true; }
     if ((g.z <= -w.hz + m + 1e-3 && s.vz < 0) || (g.z >= w.hz - m - 1e-3 && s.vz > 0)) { s.vz = -s.vz; bounced = true; }
+    // v192: a round or moving floor is a wall as well: off it, by its own normal (it read the outer box only, so on a round
+    // floor it slid along the rail and never bounced)
+    if (w.region && !w.region.contains(g.x, g.z, m + 0.05)) {
+      const q = w.region.clamp(g.x, g.z, m + 0.4, { x: 0, z: 0 }), nx = q.x - g.x, nz = q.z - g.z, n = Math.hypot(nx, nz) || 1, k = (s.vx * nx + s.vz * nz) / n;
+      if (k < 0) { s.vx -= 2 * k * nx / n; s.vz -= 2 * k * nz / n; bounced = true; }
+    }
     if (bounced) {
       s.bounces++;
       let sp = Math.min(S.max, Math.hypot(s.vx, s.vz) * S.gain);

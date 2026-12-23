@@ -20,7 +20,7 @@
  },
  "plan": {
   "world": 5,
-  "d": 10,
+  "d": 9,
   "teaches": "the later waves' speed",
   "strategy": [
    "aim",
@@ -203,7 +203,7 @@
   },
   {
    "t": 18,
-   "type": "FANNER",
+   "type": "steama",
    "px": 7.37,
    "pz": -7.34
   },
@@ -262,7 +262,9 @@
    "t": 24,
    "type": "REDD_CUBE",
    "px": 5.17,
-   "pz": 9.02
+   "pz": 9.02,
+   "size": 4,
+   "hp": 18
   },
   {
    "t": 25,
@@ -272,7 +274,7 @@
   },
   {
    "t": 25.4,
-   "type": "FANNER",
+   "type": "steama",
    "px": 9.91,
    "pz": 3.16
   },
@@ -405,7 +407,7 @@
   },
   {
    "t": 39.4,
-   "type": "FANNER",
+   "type": "steama",
    "px": -8.28,
    "pz": 6.29
   },
@@ -479,18 +481,18 @@
   }
  },
  "tiers": {
-  "S": 110000,
-  "A": 57000,
-  "B": 51000,
+  "S": 105000,
+  "A": 60000,
+  "B": 53000,
   "C": 46000,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 83%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 96%, average 79%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 150000,
-  "A": 85000,
-  "B": 74000,
-  "C": 67000,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 71%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 145000,
+  "A": 91000,
+  "B": 76000,
+  "C": 68000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 50%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "score": {
   "mutators": [
