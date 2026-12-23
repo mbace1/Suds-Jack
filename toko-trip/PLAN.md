@@ -84,10 +84,11 @@ Every place is one nook, one chair, one element in the lead.
 | | place | leads with | what you remember |
 |---|---|---|---|
 | 1 | **Cove** (live) | water, sand | drawing in the sand, and the tide taking it |
-| 2 | **Lantern park** — a Helsinki wood on a winter night | light, snow | coloured lights strung through pines, snow falling through them, footprints filling in |
+| 2 | **The wood** — Helsinki, a low November sun; lantern night in snow as a second look | light, snow | sun through pine trunks; or coloured lights, falling snow, footprints filling in |
 | 3 | **Balloon ridge** | air | cloud below you, balloons drifting on the wind you feel |
 | 4 | **Wetland in rain** | water, sound | rain walking towards you across the reeds |
 | 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
+| – | **A real walk** (to be tested) | your own footage | a place you have actually stood in |
 
 **Place 2 is the wood itself**, as the owner's November 2020 photographs show
 it (their call, 2026-12-23: *"the photos are great, work as is"*). The lantern
@@ -98,8 +99,19 @@ are private references and never go in this repo.
 file with its provenance row (`audio/README.md`). A dead composer frees the
 tune, not the recording: both are checked, per track.
 
-You travel by **postcard**. The card on the table becomes a small rack, and
-choosing one takes you there. The mechanism has worked since v20.
+You travel by **postcard** (owner's call, 2026-12-23). Toko Trip is a set of
+cards, not one connected world: no map, no journey between places, no order.
+The card on the table becomes a small rack, and choosing one takes you there.
+The night train is a card like the others, not the way to get around.
+
+**Each card may have its own look** (owner's call, same day). The cove can stay
+painterly, the wood can follow its photographs, a real walk can be real
+footage. What every card shares is what makes it Toko Trip: the chair, how you
+move, one wind, the sound, and leaving by postcard. The four elements are
+shared as *behaviour*; each card draws them its own way.
+
+Open, and technical: whether a card can change without dropping you out of VR.
+If each card is its own page, that has to be proved on a Quest first.
 
 ## Real walks (idea, owner, 2026-12-23)
 
@@ -142,12 +154,17 @@ Each release does one thing you can feel, and each puts a postcard in the rack
 that asks *more of this / not this*.
 
 **First: make the sit real**
-- **v22** VR entry fixed, and an emulated headset in the tests. *Built.*
+- **v22** VR entry fixed, and an emulated headset in the tests. *Live 2026-12-23.*
 - **You sit in it.** Two numbers decide the rest: the frame time on the slate,
   and whether you wanted to stay. Nothing below is tuned before this.
 - **v23** three.js r188, and the single 4,700-line file split into modules
   (`air`, `water`, `sand`, `light`, `places/cove`). No visible change. r188
   already passes all 136 checks with no edits.
+
+**Alongside: the second card**
+- **The wood** is being built now, on its own page. It ships with the smallest
+  rack that works, two cards, as soon as it is good enough to sit in. Being a
+  set of cards means the rack no longer has to wait for v30.
 
 **Then: the four elements, in the cove**
 - **v24 Water answers.** The wave surface; hands, feet, skipping stones.
@@ -158,7 +175,7 @@ that asks *more of this / not this*.
 - **v29 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
 
 **Then: more than one place**
-- **v30** the postcard rack and place 2. **v31–33** the other places.
+- **v30** a proper rack, and a real walk if its test held. **v31–33** the other cards.
 - **Window** and **Eyes closed** go in when there are two places to choose from.
 
 **1.0** is five places, the first four forms, installable and offline.
