@@ -114,13 +114,17 @@ Answered 2026-12-23 (*"Yes to all, start the honest numbers release"*):
 2. Approved pictures may be cut into layers and recombined: **yes**.
 3. Pin a normal weekday network, and do not follow HSL's diversions: **yes**.
 
-Open:
+The rest was left to me (*"Choose and continue"*, 2026-12-23, after the
+pictures of the pitch). My choices, which the owner can still turn over:
 
-4. The app replaces Dispatch, and Aino's story stays? The owner asked what this
-   meant, so it is **not** a yes. Shown as a picture in the pitch of 2026-12-23.
-5. HARD may be sunny, and spring counts as summer? *Suggested: yes.*
-6. The Long Shift is the one run allowed past five minutes? *Suggested: yes.*
-7. The itch page says "no mature content". Change it for Night? *Before 6 only.*
+4. The app replaces Dispatch, and Aino's story stays: **yes**.
+5. HARD may be sunny, and spring counts as summer: **yes**.
+6. The Long Shift is the one run allowed past five minutes: **yes**.
+7. The itch page says "no mature content": still to decide, before 6 only.
+
+The order picked from the pitch: the detour (1) with **the shift as a line** (the
+run's own map on the end card, one piece of 7 brought forward), then the app (3),
+then the people (2), then seasons (4). Night (6) waits for its pictures.
 
 ### Not doing
 
