@@ -19,5 +19,6 @@ export default {
   tell: 0.65,             // s of swelling before one
   cloud: { r: 2.3, life: 2.6 },   // the scalding cloud it leaves
   ring: 6,                // shots in its ring
+  look: { brass: 0xe0b060, mouth: 0x2a1408 },   // v194: the valve on its crown (js/render/looks/steama.js)
   ringSpeed: 0.6,         // × the base gel bullet speed
 };

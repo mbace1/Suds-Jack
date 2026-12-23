@@ -3,8 +3,8 @@
 //   a shot dents it first and digs after; holes stay apart till more shots join them; shots on one line dig through; its
 //   skin is always closed; alive it hangs together however it is cut, and stands where it stood; when it ends it is in the
 //   parts it was cut into, each with its own flesh, and they fall, and lie on the floor
-import { TUNING } from '../js/tuning.js?v=193';
-import { Flesh } from '../js/render/flesh.js?v=193';
+import { TUNING } from '../js/tuning.js?v=194';
+import { Flesh } from '../js/render/flesh.js?v=194';
 
 const C = TUNING.death.flesh; let bad = 0, n = 0;
 const check = (what, ok, more = '') => { n++; if (!ok) { bad++; console.log(`✘ ${what} ${more}`); } };
@@ -57,5 +57,16 @@ for (const fam of ['cube', 'blob']) { const F = new Flesh(fam), hit = (y) => { c
 // v193: a dying boss's bites (render/actors.js _biteAt, TUNING.bossDeath.flesh): it is in pieces by the last of them, and there is enough left to go up
 for (const fam of ['cube', 'blob']) { const BF = TUNING.bossDeath.flesh, F = new Flesh(fam), hi = fam === 'cube' ? 1.8 : 1.4; let parts = 0; TUNING.bossDeath.pops.forEach((t, i) => { const a = i * 2.4, dx = -Math.cos(a), dz = -Math.sin(a); let p = null; for (const h of [0.75, 0.5, 0.3]) p ??= F.meet(-dx, h * hi, -dz, dx, dz); if (p) F.hit(p, dx, dz, BF.cut, BF.cut * TUNING.death.flesh.deep, true); parts += run(F, 0.15).length; });
   check(`v193: ${fam}: a dying boss is in pieces, with a body left for the last burst`, parts >= 4 && F.n / F.n0 > 0.35 && F.n / F.n0 < 0.85, `${parts} parts, ${(100 * F.n / F.n0).toFixed(0)}% left`); }
+// v194: the ways it comes apart: each goes right through, the part over a level or a sloping cut is on top, and the slab's is the smaller
+for (const fam of ['cube', 'blob']) for (const how of ['middle', 'third', 'waist', 'slant']) { const F = new Flesh(fam); F.end(); const n = F.n, o = F.split([0, F.top / 2, 0], 1, 0, how, 1).filter((q) => q.flesh).map((q) => q.flesh), all = [F, ...o].sort((a, b) => b.n - a.n), share = all[1]?.n / n;
+  check(`v194: ${fam}: ${how} goes right through`, o.length === 1 && share > 0.14 && share < 0.5, `${o.length} ${share}`);
+  if (how === 'waist' || how === 'slant') { const h = (f) => { let y = 0, c = 0; for (let i = 0; i < f.F.length; i++) if (f.F[i] < 0) { y += Math.floor(i / f.M) % f.M; c++; } return y / c; }, up = all.find((f) => f.over(F.plane) > 0), dn = all.find((f) => f.over(F.plane) <= 0); check(`v194: ${fam}: ${how}: what is over the cut is on top`, up && dn && h(up) > h(dn) + 2); } }
+check('v194: they are not all split down the middle', C.breaks.deal.filter((k) => k === 'middle').length / C.breaks.deal.length < 0.25 && C.breaks.deal.every((k) => ['middle', 'third', 'waist', 'slant', 'crumble'].includes(k)));
+// v194: a tipped cube's waist is level with the world, not with itself
+{ const F = new Flesh('cube'); F.end(); const o = F.split([0, 0.9, 0], 0, 0, 'waist', 1, 1, [1, 0, 0]).filter((q) => q.flesh); check('v194: a cube on its side is cut level with the floor', o.length === 1 && Math.abs(F.plane.n[0]) > 0.95); }
+// v194: a cube that rolls takes its holes with it, and four quarters bring it back as it was
+{ const F = new Flesh('cube'), at = (x, y, z) => F.at(x, y, z) < 0, p = F.meet(0, 1.2, 0, 1, 0); F.cut(p, 1, 0, 0.25, 0.5); const n = F.n, x = p[0] + 0.1, Q = [0, 1, 0, -1, 0, 0, 0, 0, 1]; F.roll(Q);
+  check('v194: a hole goes round with the cube', at(x, 1.2, 0) && !at(0.3, 0.9 - x, 0) && Math.abs(F.holes[0][1] - (0.9 - p[0])) < 1e-9, `${at(x, 1.2, 0)} ${at(0.3, 0.9 - x, 0)}`); const m1 = F.map.slice(); for (let i = 0; i < 3; i++) F.roll(Q);
+  check('v194: four quarters bring it home', !at(x, 1.2, 0) && Math.abs(F.n - n) < n * 0.01 && F.map.every((v, i) => v === i) && m1.some((v, i) => v !== i), `${F.n} ${n}`); }
 check('a grid no phone chokes on', C.grid <= 40); check('the shots aim at the body, not over it', C.high[0] > 0 && C.high[1] < 1 && C.edge < 1);
 console.log(bad ? `flesh: ${bad} of ${n} FAILED` : `✔ flesh: ${n} checks passed`); process.exit(bad ? 1 : 0);
