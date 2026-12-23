@@ -2,7 +2,7 @@
 // Toko in clay at the desk. The page is asked to export one, its frames are caught as it
 // draws them, and the picture half is shown here; the captions under it are left out.
 // Each cut is [first frame, last frame, top edge] in the 1080x1920 film.
-const CUTS = [[84, 148, 392], [432, 459, 330], [508, 540, 400], [548, 592, 396]];
+const CUTS = [[84, 148, 392], [432, 459, 330], [508, 540, 400], [546, 580, 384]];
 
 module.exports = {
   async ready(p) {
