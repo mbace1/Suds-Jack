@@ -1,40 +1,37 @@
-# 01: So they dug (49.6 s)
+# 01: So they dug (46 s, no host, narration)
 
-**Status: review cut, silent. Not for publishing.** Waiting for the owner's OK on the picture and script, for a voice, and for the sources to be read.
+**Status: review cut with a guide voice and sound. Not for publishing. Waiting for the owner's OK, the owner's own voice, and the facts marked NOT READ in sources.md.**
 
-| Time | On screen | Voice (105 words) |
-|---|---|---|
-| 0:00 | Six years. $5 million. / **One shot.** | Six years. Five million dollars. One shot. |
-| 0:03.6 | The Shovel Knight team / **starts digging.** | Yacht Club Games made Shovel Knight. Then they bet the studio on a mouse with a whip. |
-| 0:07.4 | Fans put in / **$1.2 million.** | Twenty-one thousand fans chipped in. |
-| 0:11.6 | The studio splits / **into two teams.** | The studio split in two, to make two games at once. |
-| 0:14.6 | In 2024, one game / **has to stop.** | It didn't work. One game was paused. People were let go. |
-| 0:17.1 | "It's make-or-break / **for sure."** | The boss, Sean Velasco, said it out loud: make or break. |
-| 0:21.5 | Then he says / **what's enough.** | A hundred thousand sales? Not so good. Two hundred? Great. Five hundred? Golden. |
-| 0:25.0 | 29 May 2026. / **It's out.** | In May, it came out. |
-| 0:27.5 | Three days: / **300,000.** | Three days: three hundred thousand. |
-| 0:32.3 | Eleven days: / **500,000.** | Eleven days: golden. |
-| 0:36.4 | 10 December: / **Best Independent Game.** | This month, it won best independent game of the year. |
-| 0:42.0 | His own goal? / **One million.** | His own goal? A million. Keep digging. |
-| 0:46.6 | End card | |
+## To record
+Read the lines in order, in one take or many. Leave about a second between them, and change any wording that does not sound like you. **The film is cut to the voice, word by word**, so it follows your pace. If you change a line, say so: the pictures wait for certain words. Send one long file, or one file per line named as below. Whoever builds it puts them in `voice/recorded/` and runs `lib/narrate.py` with `--recorded`.
 
-"A mouse with a whip" is the game's hero, Mina. The store page confirms the whip and the burrowing.
+1. Yacht Club Games made Shovel Knight. And then they bet the studio on a mouse. Six years. Five million dollars. One shot.  `bet.wav`
+2. Fans chipped in more than a million. The studio split in two, to make two games at once. And it didn't work. One game was paused, and people lost their jobs.  `fans.wav`
+3. Before launch, Sean Velasco said out loud what would save them. A hundred thousand copies? Not so good. Two hundred? Really, really great. Five hundred thousand? Golden.  `line.wav`
+4. In May, Mina the Hollower came out. Three days: three hundred thousand. Eleven days? Golden.  `launch.wav`
+5. This month, it won best independent game of the year. And the next number is a million. So, they keep digging.  `end.wav`
 
-## Pictures (v2, 22 Dec)
-The digging is drawn; the game is real footage from the studio's official Steam trailers. It fills the picture at 0:00, 0:03.6, 0:07.4, 0:25.0 and 0:36.4, and shows inside the hole from 0:27.5 and again from 0:43.9. "FOOTAGE: YACHT CLUB GAMES" is on screen whenever it is.
+## When each line starts (guide voice)
+| Time | Line |
+|---|---|
+| 0:00.1 | Yacht Club Games made Shovel Knight. And then they bet the studio on a mouse. Six years. Five million dollars. One shot. |
+| 0:08.0 | Fans chipped in more than a million. The studio split in two, to make two games at once. And it didn't work. One game was paused, and people lost their jobs. |
+| 0:18.0 | Before launch, Sean Velasco said out loud what would save them. A hundred thousand copies? Not so good. Two hundred? Really, really great. Five hundred thousand? Golden. |
+| 0:28.5 | In May, Mina the Hollower came out. Three days: three hundred thousand. Eleven days? Golden. |
+| 0:35.7 | This month, it won best independent game of the year. And the next number is a million. So, they keep digging. |
 
-The footage is not in this folder, because the repo is public. Fetch it, then render:
-
-```
-node lib/footage.mjs episodes/01-so-they-dug
-NODE_PATH=$(npm root -g) node lib/render.mjs episodes/01-so-they-dug <out folder>
-```
-
-**The review cut is not here either.** It has the footage in it, so it goes straight to the owner.
+## The picture
+A shovel digs from the surface to 500,000 sales. Past the launch, depth is copies sold, to scale, and the game plays inside the hole.
 
 ## Post copy (draft)
 - **Title:** `The Shovel Knight studio had one shot left`
-- **Text:** Six years, $5 million, one paused game. Sean Velasco said 500,000 sales of Mina the Hollower would be "golden". It took eleven days, and this month it won Best Independent Game. Sources in the description.
+- **Text:** Six years, $5 million, one paused game. Sean Velasco said 500,000 sales of Mina the Hollower would be "golden". It took eleven days, and this month it won Best Independent Game. Sources below.
 
-## To change the timing for a voice
-Move the times in `SAY` (words), `REEL` (footage) and `DIG` (strikes) in `film.js` together. The camera's look ahead (21.5), step back (36.4) and jump (42) are in `camera`.
+## To build
+```
+node lib/footage.mjs episodes/01-so-they-dug
+python lib/narrate.py episodes/01-so-they-dug <model dir>                             # guide voice only
+NODE_PATH=$(npm root -g) node lib/render.mjs episodes/01-so-they-dug <out> --cues
+python lib/mix.py episodes/01-so-they-dug <out>                                       # voice + sounds
+NODE_PATH=$(npm root -g) node lib/render.mjs episodes/01-so-they-dug <out>
+```

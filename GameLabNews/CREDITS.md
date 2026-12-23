@@ -63,10 +63,10 @@ All footage segments are credited on-screen as `SOURCE: EPIC GAMES / UNREAL ENGI
 
 ---
 
-## 6. Episodes 01 to 05 (Claude's side, 23 Dec 2026)
+## 6. Episodes 01 to 06 (Claude's side, 23 Dec 2026)
 - **Drawing, hosts and rendering:** original code. Three.js r167 (MIT), vendored in `lib/vendor/`. Headless Chromium through Playwright (Apache-2.0). FFmpeg.
 - **Typography:** Inter, IBM Plex Mono (SIL OFL 1.1).
-- **Footage:** listed per episode in `footage.json` and `sources.md`, and credited on screen. Episode 05 has none.
+- **Footage:** listed per episode in `footage.json` and `sources.md`, and credited on screen. Episodes 05 and 06 have none.
 - **Sound:** real recordings, all CC0, listed in `lib/sounds/CREDITS.md`.
 - **Guide voices (review only, never published):** Chatterbox Turbo (Resemble AI, MIT), through its ONNX export. The voices it follows are synthetic ones made with Kokoro-82M v1.0 (Apache-2.0): **no real person's voice was copied.** Takes are checked with Whisper small.en through faster-whisper (both MIT). The final voice will be the owner's.
 - **Anchor's likeness:** the owner's own, at the owner's request. The reference photos are not in this repo.

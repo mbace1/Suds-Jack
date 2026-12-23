@@ -36,4 +36,5 @@ The format copied from GL and the reference channels is enough to **start the ch
 | [`episodes/03-four-numbers/`](episodes/03-four-numbers/script.md) | Episode 03, a four-story bulletin **with the anchor**. Script, sources and code |
 | [`episodes/04-keep-the-sand/`](episodes/04-keep-the-sand/script.md) | Episode 04, *Sandcastle*, **with Toko**. Script, sources and code |
 | [`episodes/05-tiny-patch/`](episodes/05-tiny-patch/script.md) | Episode 05, why a tiny patch is a huge download, **with both hosts**. Script, sources and code |
+| [`episodes/06-two-doors/`](episodes/06-two-doors/script.md) | Episode 06, two stories about shut doors, **with both hosts**. Script, sources and code |
 | `lib/` | `print.js` (the look), `show.js` (cuts the film to the voice), `host.js` (the anchor), `toko2d.js` (Toko), `narrate.py` (the guide voice, and the timing), `mix.py` and `sounds/` (real CC0 recordings), `footage.mjs` (fetches official Steam trailers and Bluesky videos), `render.mjs` (the renderer), `make_script.py` (writes `script.md`), and `gl-logo.svg`. **Copy episode 01 for one story, 03 for a bulletin, 04 for Toko, 05 for a conversation** |

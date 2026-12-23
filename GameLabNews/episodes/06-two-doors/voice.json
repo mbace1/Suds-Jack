@@ -1,0 +1,13 @@
+[ { "id": "shut", "who": "host", "say": "Steam shut a door. In February, tiny games were going to show their demos to the whole world. And now? Cancelled.", "gap": 0.12 },
+  { "id": "slam", "who": "toko", "say": "Slam!", "gap": 0.3 },
+  { "id": "many", "who": "host", "say": "Too many games, says Valve. It can't check them all in time.", "gap": 0.2 },
+  { "id": "who", "who": "toko", "say": "So, who opened one?", "gap": 0.2 },
+  { "id": "itch", "who": "host", "say": "Itch did. One day later! That's the little shop where anybody can put up a game. Now it gets its own festival, the same month.", "gap": 0.2 },
+  { "id": "rules", "who": "toko", "say": "The rules? Bring something new. And if you used AI, you say so!", "gap": 0.45 },
+  { "id": "cut", "who": "host", "say": "Now, a heavier door. In July, Microsoft cut a hundred and thirty-six people from the studio that makes Doom.", "gap": 0.3 },
+  { "id": "own", "who": "host", "say": "About twenty of them started over, together. And this time, they own the place. All of them. In equal shares.", "gap": 0.15 },
+  { "id": "keys", "who": "toko", "say": "Twenty keys! All the same. I counted! Roughly.", "gap": 0.3 },
+  { "id": "game", "who": "host", "say": "And their first game? It's about a deadly game show.", "gap": 0.2 },
+  { "id": "sure", "who": "toko", "say": "Of course it is.", "gap": 0.35 },
+  { "id": "so", "who": "host", "say": "So. What do you do, when somebody shuts a door?", "gap": 0.25 },
+  { "id": "make", "who": "toko", "say": "Go make your own!", "gap": 0.9 } ]
