@@ -3,11 +3,11 @@
 //   every arcade world and rule gives its own numbers and nothing leaks from the last one; the current carries what lies on
 //   the floor as far as it says and nothing in the air; pieces skate on ice and stop on stone, sink slowly in the deep and
 //   melt sooner on the boiler; ice holds no thread; and the world is never written
-import { TUNING } from '../js/tuning.js?v=193';
-import { PLACE, setPlace, placeOf, carried } from '../js/render/place.js?v=193';
-import { TearSim } from '../js/render/tear-sim.js?v=193';
-import { Flesh } from '../js/render/flesh.js?v=193';
-import { fracture, BREAKS } from '../js/render/fracture.js?v=193';
+import { TUNING } from '../js/tuning.js?v=194';
+import { PLACE, setPlace, placeOf, carried } from '../js/render/place.js?v=194';
+import { TearSim } from '../js/render/tear-sim.js?v=194';
+import { Flesh } from '../js/render/flesh.js?v=194';
+import { fracture, BREAKS } from '../js/render/fracture.js?v=194';
 
 let bad = 0, n = 0; const check = (what, ok, more = '') => { n++; if (!ok) { bad++; console.log(`✘ ${what} ${more}`); } };
 const P = TUNING.death.place, L = TUNING.worlds.list, arcade = (id, rule = null) => ({ mode: 'arcade', world: L.findIndex((x) => x.id === id) + 1, rule });
@@ -22,7 +22,7 @@ setPlace(arcade('boiler', { kind: 'updraft', pushT: 0 })); check('the updraft on
 
 // one kill at the origin, shot along +x: where its pieces are, and how they went
 const shapes = new Map(), F = (way) => { if (!shapes.has(way)) shapes.set(way, fracture('cube', way, 1)); return shapes.get(way); };
-const kill = (world, s = 1.2, r = 0.7) => { let far = 0, high = 0, gone = 0, held = 0, melted = 0, m = 0, fine = true; for (let t = 0; t < 12; t++) { setPlace(world); const S = new TearSim(); S.add(F(1), 'cube:1', { x: 0, z: 0, scale: [r, r, r], yaw: 0, dir: [1, 0], hex: 0xffffff, r }); const all = S.pieces.slice(); held += S.bonds.length; for (let i = 0; i < s * 60; i++) { S.step(1 / 60, 30, 30); if (i === 36) for (const p of all) melted += S.melt(p); } for (const p of all) { m++; far += Math.hypot(p.c[0], p.c[2]); high += p.c[1]; if (p.gone) gone++; fine &&= p.X.every(Number.isFinite); } } return { far: far / m, high: high / m, gone: gone / m, held, melted: melted / m, fine }; };
+const kill = (world, s = 1.2, r = 0.7) => { let far = 0, high = 0, gone = 0, held = 0, melted = 0, m = 0, fine = true; for (let t = 0; t < 30; t++) { setPlace(world); const S = new TearSim(); S.add(F(1), 'cube:1', { x: 0, z: 0, scale: [r, r, r], yaw: 0, dir: [1, 0], hex: 0xffffff, r }); const all = S.pieces.slice(); held += S.bonds.length; for (let i = 0; i < s * 60; i++) { S.step(1 / 60, 30, 30); if (i === 36) for (const p of all) melted += S.melt(p); } for (const p of all) { m++; far += Math.hypot(p.c[0], p.c[2]); high += p.c[1]; if (p.gone) gone++; fine &&= p.X.every(Number.isFinite); } } return { far: far / m, high: high / m, gone: gone / m, held, melted: melted / m, fine }; };
 const stone = kill(arcade('grid')), ice = kill(arcade('ice', { kind: 'slip' })), deep = kill(arcade('deep', { kind: 'dark' }), 0.5), stone5 = kill(arcade('grid'), 0.5), hot = kill(arcade('boiler', { kind: 'updraft', pushT: 0 })), river = kill(arcade('river', { kind: 'current', angle: 0 }));
 check('nothing blows up anywhere', [stone, ice, deep, hot, river].every((q) => q.fine)); check('pieces skate on the ice', ice.far > stone.far * 1.3, `${ice.far.toFixed(2)} ${stone.far.toFixed(2)}`); check('no thread holds frozen jelly', ice.held === 0 && stone.held > 0);
 check('they hang in the deep', deep.high > stone5.high * 1.3, `${deep.high.toFixed(2)} ${stone5.high.toFixed(2)}`); check('they run sooner on the hot plates', hot.melted > stone.melted + 0.15, `${hot.melted.toFixed(2)} ${stone.melted.toFixed(2)}`); check('the river takes them', river.far > stone.far + 0.8, `${river.far.toFixed(2)} ${stone.far.toFixed(2)}`);

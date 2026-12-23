@@ -50,10 +50,10 @@ import {
   Fn, uniform, attribute, texture, uv, vec2, vec3, vec4, float, normalize, dot, length, max, min, clamp, pow, sqrt,
   mix, cameraViewMatrix, varying, select, positionGeometry, step, smoothstep, mrt, fwidth, dFdx, dFdy, exp, abs, normalLocal, cameraPosition, positionWorld,
 } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=193';
-import { GooSim, BODY, STAMP, wallLen, WALL_N, WALL_T, clearAt } from './goo-sim.js?v=193';
-import { GEL_SUN, GEL_GLINT } from './gel.js?v=193';
-import { pickStyle, grainAt } from './style.js?v=193';
+import { TUNING } from '../tuning.js?v=194';
+import { GooSim, BODY, STAMP, wallLen, WALL_N, WALL_T, clearAt } from './goo-sim.js?v=194';
+import { GEL_SUN, GEL_GLINT } from './gel.js?v=194';
+import { pickStyle, grainAt } from './style.js?v=194';
 
 const T = TUNING, G = T.goo;
 const MAX_BODIES = 256;
