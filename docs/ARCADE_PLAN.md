@@ -37,7 +37,6 @@ down to what is worth doing.
 | Toko Drop | 7 | the hero is the smallest, greyest thing on the screen |
 | Flash Prince | 7 | the first two screens are the hardest; help text is unreadable |
 | Eeri | 8 | the diggers are what you came for, and they wait in the background |
-| Tooberz | 9 | the camera follows the pack, so you become a dot |
 
 7. **SKLTR fetches three.js from the web** and shows nothing where that host is
    blocked. A local copy, like the others have.
@@ -47,7 +46,7 @@ down to what is worth doing.
 One, not five. **Suds Jack v7** suits it best now: it says what it is in a
 second, one thumb plays it, it is a self-contained folder of about a megabyte,
 and a run lasts a minute. **Pajatso** is the runner-up, because it is the one you
-hand around a sofa. Tooberz and Toko Drop 2.0 are there already.
+hand around a sofa. Toko Drop 2.0 is there already (Tooberz moved to Sharez, 2026-12-23).
 
 ## Leave alone
 

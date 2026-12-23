@@ -27,7 +27,6 @@ const tap = (w, q) => { const b = w.document.querySelector(q); if (!b || b.disab
 export const ROSTER = {
   tokodrop: { do: ['Move. Dash. Stay alive.', 'Liiku. Syöksy. Pysy hengissä.', '動け、かわせ、生きのびろ'], go: w => shown(w, '#overlay') ? (press(w, 'Space', ' '), false) : true },
   tokodrop2: { do: ['Shoot. Dash. Stay alive.', 'Ammu. Syöksy. Pysy hengissä.', '撃て、かわせ、生きのびろ'], go: w => { const at = w.document.documentElement.dataset.state; if (w.__toko?.ready && at === 'menu') w.__toko.start(); return at === 'play'; }, heavy: true },
-  tooberz: { do: ['Paddle. Shove. Win.', 'Melo. Tönäise. Voita.', '漕いで、押して、勝て'], go: w => w.__tz ? w.__tz.mode === 'play' || (w.__tz.debug.start(w.matchMedia('(pointer: coarse)').matches ? ['touch'] : ['kb1'], 3), true) : false, heavy: true },
   hyperdagger: { do: ['Last as long as you can', 'Kestä niin kauan kuin pystyt', 'できるだけ長く生きろ'], go: w => w.__hd ? (w.__hd.debug.startGame(), true) : false },
   sudsjack: { do: ['Dodge and jump. Grab the glow.', 'Väistä ja hyppää. Nappaa hehku.', 'よけて跳べ、光を取れ'], go: w => w.__sudz?.state().mode === 'play' || (tap(w, '#play'), false) },
   tiny2d: { do: ['Hold downhill. Let go at the lip.', 'Pidä alamäessä. Päästä reunalla.', '下りで押し、縁で離せ'], go: w => tap(w, '#btnEndless') },
