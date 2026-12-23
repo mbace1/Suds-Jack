@@ -14,25 +14,25 @@
 // moves, then everything is tested, against post-move positions.
 //
 // Modes: 'arcade', 'hardcade' (corpses fire back) and 'survival'.
-import { TUNING } from '../tuning.js?v=189';
-import { press, pressReset } from './press.js?v=189';
-import { makeRng } from './rng.js?v=189';
-import { BEHAVIOUR } from './species/index.js?v=189';
-import { armoured, baseOf } from './species/bosskit.js?v=189';
-import { DIRECTORS } from './director/index.js?v=189';
-import * as fire from './fire.js?v=189';
-import { makeHero, heroStep, applyPull, hurtHero, invincible } from './hero.js?v=189';
-import { swarmForces, resolveCrowd } from './crowd.js?v=189';
-import { revengeColor } from './color.js?v=189';
-import * as pickups from './pickups.js?v=189';
-import * as worlds from './worlds.js?v=189';
-import * as reshape from './reshape.js?v=189';
-import { Arena, levelShape, levelMoves, levelEnvelope, KIND } from './shape.js?v=189';
-import * as rules from './rules.js?v=189';
-import * as heat from './heat.js?v=189';
-import * as formation from './formation.js?v=189';
-import * as posts from './posts.js?v=189';
-import * as slam from './slam.js?v=189';
+import { TUNING } from '../tuning.js?v=190';
+import { press, pressReset } from './press.js?v=190';
+import { makeRng } from './rng.js?v=190';
+import { BEHAVIOUR } from './species/index.js?v=190';
+import { armoured, baseOf } from './species/bosskit.js?v=190';
+import { DIRECTORS } from './director/index.js?v=190';
+import * as fire from './fire.js?v=190';
+import { makeHero, heroStep, applyPull, hurtHero, invincible } from './hero.js?v=190';
+import { swarmForces, resolveCrowd } from './crowd.js?v=190';
+import { revengeColor } from './color.js?v=190';
+import * as pickups from './pickups.js?v=190';
+import * as worlds from './worlds.js?v=190';
+import * as reshape from './reshape.js?v=190';
+import { Arena, levelShape, levelMoves, levelEnvelope, KIND } from './shape.js?v=190';
+import * as rules from './rules.js?v=190';
+import * as heat from './heat.js?v=190';
+import * as formation from './formation.js?v=190';
+import * as posts from './posts.js?v=190';
+import * as slam from './slam.js?v=190';
 
 const T = TUNING;
 
@@ -506,7 +506,7 @@ function heroBulletsHit(w) {
       g.hp -= T.bullets.heroDamage;
       g.flash = T.gel.flash;
       g.sqV += T.gel.sq.hit;
-      w.events.push({ type: 'hit', x: b.x, z: b.z, id: g.id, kind: g.kind });
+      w.events.push({ type: 'hit', x: b.x, z: b.z, id: g.id, kind: g.kind, vx: b.vx, vz: b.vz });   // v190: which way it flew, for the cut it makes (render/flesh.js)
       if (g.hp <= 0) kill(w, g, 'hero');
       break;
     }

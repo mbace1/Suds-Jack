@@ -9,10 +9,10 @@
 // state and every burst must match 1.x's frame for frame. The look is checked
 // against real three.
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=189';
-import { makeRng } from '../../js/sim/rng.js?v=189';
-import { TUNING as T } from '../../js/tuning.js?v=189';
-import look, { opacity, deathOpacity } from '../../js/render/looks/cloaker.js?v=189';
+import { createWorld, step, api } from '../../js/sim/world.js?v=190';
+import { makeRng } from '../../js/sim/rng.js?v=190';
+import { TUNING as T } from '../../js/tuning.js?v=190';
+import look, { opacity, deathOpacity } from '../../js/render/looks/cloaker.js?v=190';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

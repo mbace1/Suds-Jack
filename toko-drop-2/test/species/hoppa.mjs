@@ -2,11 +2,11 @@
 // hoppa.mjs — HOPPA, the driveway's curb-hopper, in bare node: it squats,
 // marks where it will land, hops there out of reach, and lands with a ring.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=189';
-import { TUNING as T } from '../../js/tuning.js?v=189';
-import behaviour from '../../js/sim/species/hoppa.js?v=189';
-import { schedule } from '../../js/sim/director/arcade.js?v=189';
-import { makeRng } from '../../js/sim/rng.js?v=189';
+import { createWorld, step, api } from '../../js/sim/world.js?v=190';
+import { TUNING as T } from '../../js/tuning.js?v=190';
+import behaviour from '../../js/sim/species/hoppa.js?v=190';
+import { schedule } from '../../js/sim/director/arcade.js?v=190';
+import { makeRng } from '../../js/sim/rng.js?v=190';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };
