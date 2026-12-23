@@ -25,9 +25,9 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr } from './lang.js?v=20';
-import * as J from './journey.js?v=12';
-import * as Runs from './runs.js?v=6';
+import { tr } from './lang.js?v=23';
+import * as J from './journey.js?v=15';
+import * as Runs from './runs.js?v=8';
 import { HopBoard } from './hopboard.js?v=4';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
@@ -42,12 +42,12 @@ import { TRAMS } from './cards.js?v=4';
 import { mountAudio } from './audio.js?v=2';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
-import { MISSIONS, PERKS, STRIKES, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=5';
+import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=6';
 import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=4';
-import { resolveMode, dailyShare, errandShare, errandStore, errandOf, W } from './modes.js?v=7';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=9';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '3.24';
+export const BUILD_VERSION = '3.30';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -95,6 +95,10 @@ const CSS = `
 #v3 .frame.fade{opacity:0}
 #v3 .frame.push{animation:v3push 2.4s ease-out both}
 @keyframes v3push{from{transform:scale(1)}to{transform:scale(1.035)}}
+/* (v3.28) a moment is one flat picture, and after its push it stood still: it now keeps drifting in on the
+   courier's face (the frame's transform-origin), slowly, and back — the picture never freezes */
+#v3.moment .frame.push{animation:v3push 2.4s ease-out both,v3breathe 17s ease-in-out 2.4s infinite alternate}
+@keyframes v3breathe{from{transform:scale(1.035)}to{transform:scale(1.075)}}
 #v3 .L{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
 #v3 .L.tile{background-size:auto 100%;background-repeat:repeat-x;animation:v3scroll 11s linear infinite}
 @keyframes v3scroll{from{background-position:0 0}to{background-position:calc(var(--tw,1000px) * -1) 0}}
@@ -153,6 +157,9 @@ const CSS = `
 .v3pill .clk{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .v3pill .wxg{font-size:14px;line-height:1;opacity:.75}
 .v3pill .dots{font-size:14px;letter-spacing:2px;color:#233d4d;line-height:1}
+.v3pill .dots .dotN{font-size:12px;letter-spacing:0;margin-right:4px;font-weight:800}
+.evPad{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-right:8px;border-radius:50%;border:2px solid currentColor;color:inherit;font:800 12px/1 system-ui,sans-serif;flex:none;box-sizing:border-box}
+.padLit{outline:3px solid #ffcc00!important;outline-offset:3px}
 .v3pill .dots i{font-style:normal;color:#e2683c}
 .v3pill .dots .pop{display:inline-block;animation:v3pop .5s ease-out}
 @keyframes v3pop{0%{transform:scale(1)}35%{transform:scale(1.8)}100%{transform:scale(1)}}
@@ -184,6 +191,21 @@ const CSS = `
 #v3panel .eventCard{margin:0;animation:v3stamp .26s cubic-bezier(.2,.8,.3,1.2) both}
 #v3panel .leaving{animation:v3leave .18s ease-in both}
 @keyframes v3stamp{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+/* (v3.28) a card's buttons come in one after another, from above (never past the screen's edge), and the
+   day's line (v3.23) is drawn in under its own rule */
+#v3panel .eventOpt{animation:v3opt .3s cubic-bezier(.2,.8,.3,1.15) both}
+#v3panel .eventOpt:nth-child(1){animation-delay:.1s}#v3panel .eventOpt:nth-child(2){animation-delay:.17s}#v3panel .eventOpt:nth-child(3){animation-delay:.24s}
+@keyframes v3opt{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+.evAt.evDay{width:fit-content;max-width:100%;padding-bottom:3px;background:linear-gradient(#ffcc00,#ffcc00) left bottom/100% 2px no-repeat;animation:v3day .7s ease-out .3s both}
+@keyframes v3day{from{opacity:0;background-size:0 2px}to{opacity:1;background-size:100% 2px}}
+/* the end card's stars land one at a time */
+.runStars .st{display:inline-block;animation:v3star .42s cubic-bezier(.2,.9,.3,1.5) both}
+.runStars .st:nth-child(1){animation-delay:.35s}.runStars .st:nth-child(2){animation-delay:.65s}.runStars .st:nth-child(3){animation-delay:.95s}
+@keyframes v3star{from{opacity:0;transform:scale(.2) rotate(-40deg)}to{opacity:1;transform:none}}
+/* the title's picture drifts behind the card */
+#title.veil{animation:v3title 30s ease-in-out infinite alternate}
+@keyframes v3title{from{background-position:0 0,47% 26%,0 0}to{background-position:0 0,53% 33%,0 0}}
+@media (prefers-reduced-motion:reduce){#v3panel .eventOpt,.evAt.evDay,.runStars .st,#title.veil{animation:none!important}}
 @keyframes v3leave{to{opacity:0;transform:translateY(16px)}}
 .evAt{display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;color:#69777a;margin-bottom:3px}
 .evBtn .evLb{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -402,18 +424,21 @@ const hhmm = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(
 function paintTitle() {
   // Toko on the title, as on every card (v3.18)
   const h1 = document.querySelector('#title .card h1'); if (h1 && !h1.querySelector('.face')) h1.insertAdjacentHTML('afterbegin', face('info'));
-  const start = (RUN.startHour ?? 7) * 60, end = start + J.SHIFT_SECONDS / 60;
+  const start = (RUN.startHour ?? 7) * 60, end = start + (RUN.shiftMin || J.SHIFT_SECONDS / 60);
   const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
   set('titleWhen', `Act 1 · Helsinki · ${hhmm(start)} · ${RUN.title}`);
   const body = document.querySelector('#title .cardBody p'); if (body) body.textContent = 'A courier in Helsinki. At every stop, one card: which tram, which way, who to help, and what to risk. The clock only moves when you choose.';
   // v3.16: the run's roguelike rules, said once (strikes, the perk draft)
   const rules = J.strikesOf(RUN) ? ` ${COUNT[J.strikesOf(RUN)]} late drops and the shift is lost; between jobs, pick a perk.` : RUN.perks ? ' Between jobs, pick a perk.' : '';
-  set('titleGoal', `${COUNT[RUN.target] || RUN.target} deliveries before ${hhmm(end)}.${rules}`);
+  set('titleGoal', RUN.endless ? `Jobs keep coming until ${hhmm(end)}, each clock a little shorter than the last. ${COUNT[J.strikesOf(RUN)]} late drops and it is over; between jobs, pick a perk. Stars at ${RUN.stars.join(', ')} jobs.`
+    : `${COUNT[RUN.target] || RUN.target} deliveries before ${hhmm(end)}.${rules}`);
   const n = $('shiftNo'); if (n) n.hidden = true;
   const all = Runs.loadRuns(), star = k => '★'.repeat(k) + '☆'.repeat(3 - k), row = $('mutRow');
-  if (row) row.innerHTML = `<p class="mutHead">RUNS</p><div class="runList">${Runs.RUNS.map((r, i) => {
-    const open = Runs.unlocked(r.id, all), rec = all[r.id], prev = Runs.RUNS[i - 1];
-    return open ? `<a class="run${r.id === RUN.id ? ' on' : ''}" href="${Runs.runHref(r.id, location.search)}" data-run="${r.id}"${r.id === RUN.id ? ' aria-current="true"' : ''}><span class="runG" aria-hidden="true">${r.glyph}</span><span class="runT"><b>${esc(r.name)}</b><small>${esc(r.title)} · ${r.target} jobs</small></span><span class="runS" title="${rec.stars} stars">${rec.done ? star(rec.stars) : ''}</span></a>`
+  // (v3.26) the long shift sits after the ladder, opened by EASY; its line is its best, in jobs
+  if (row) row.innerHTML = `<p class="mutHead">RUNS</p><div class="runList">${[...Runs.RUNS, Runs.LONG].map((r, i) => {
+    const open = Runs.unlocked(r.id, all), rec = all[r.id], prev = Runs.BY_ID[r.opens] || Runs.RUNS[i - 1];
+    const what = r.endless ? `${r.title} · ${rec.best ? `best ${rec.best} jobs` : 'no end'}` : `${r.title} · ${r.target} jobs`;
+    return open ? `<a class="run${r.id === RUN.id ? ' on' : ''}" href="${Runs.runHref(r.id, location.search)}" data-run="${r.id}"${r.id === RUN.id ? ' aria-current="true"' : ''}><span class="runG" aria-hidden="true">${r.glyph}</span><span class="runT"><b${r.short ? ' class="runN"' : ''}>${esc(r.name)}</b>${r.short ? `<b class="runNs">${esc(r.short)}</b>` : ''}<small>${esc(what)}</small></span><span class="runS" title="${rec.stars} stars">${rec.done ? star(rec.stars) : ''}</span></a>`
       : `<span class="run locked" data-run="${r.id}" aria-disabled="true"><span class="runG" aria-hidden="true">🔒</span><span class="runT"><b>${esc(r.name)}</b><small>finish ${esc(prev.name)} to open</small></span></span>`;
   }).join('')}</div>${missionList(all)}<p class="hint mutBlurb">${esc(RUN.blurb)}</p>`;
   // the daily, the week and LIVE are still the real-time game, and still the
@@ -533,7 +558,9 @@ function paintHud() {
   else { const up = s.score > shownEur; roll(shownEur, s.score, 700, v => { eur.textContent = `€${v}`; }, id => { eurTimer = id; }); if (up) { eur.classList.remove('up'); void eur.offsetWidth; eur.classList.add('up'); } }
   shownEur = s.score;
   const fresh = s.results.length > shownDone; shownDone = s.results.length;
-  $('v3dots').innerHTML = Array.from({ length: s.target }, (_, i) => { const d = i < s.results.length ? (s.results[i] === 'late' ? '<i>●</i>' : '●') : '○'; return fresh && i === s.results.length - 1 ? `<span class="pop">${d}</span>` : d; }).join('');
+  // (v3.26) the long shift has no last dot: the jobs so far (the last nine, with the count before them) and the one under way
+  const dots = s.run.endless ? s.results.length + 1 : s.target, from = s.run.endless ? Math.max(0, dots - 10) : 0;
+  $('v3dots').innerHTML = (from ? `<b class="dotN">${s.results.length}</b>` : '') + Array.from({ length: dots - from }, (_, k) => { const i = from + k, d = i < s.results.length ? (s.results[i] === 'late' ? '<i>●</i>' : '●') : '○'; return fresh && i === s.results.length - 1 ? `<span class="pop">${d}</span>` : d; }).join('');
   const ring = $('v3ring'), job = s.job, left = J.timeLeft(s);
   if (job) { const p = Math.max(0, Math.min(1, left / job.limit)); ring.style.setProperty('--p', String(Math.round(p * 100))); ring.style.setProperty('--ring', p < 0.3 ? '#e2683c' : (NIGHT ? '#7ad3b0' : '#233d4d')); ring.innerHTML = parcelHtml(job.cargo, { max: 17 }); }
   else { ring.style.setProperty('--p', '0'); ring.innerHTML = ''; }
@@ -583,9 +610,10 @@ function paintCard(c) {
   const stack = c.options.length > 2 || c.options.some(o => String(tr(o.label)).length > 18 || o.stakes);
   const cls = (o, i) => o.tier === 'very' ? 'evVery' : o.tier === 'special' ? 'evSpecial' : i === 0 ? 'evPrimary' : 'evGhost';
   const tag = o => o.tier === 'very' ? '<span class="evTier">✦ VERY SPECIAL</span>' : o.tier === 'special' ? '<span class="evTier">★ SPECIAL</span>' : '';
-  panel.innerHTML = `<section class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.id ? ` data-card="${c.id}"` : ''}><div class="evHead">${face(c.mood)}<b class="evLine">${c.at ? `<span class="evAt">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b></div><div class="evOpts${stack ? ' evStack' : ''}${c.options.length > 2 ? ' ev3' : ''}">${c.options.map((o, i) => `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}><span class="evLb">${tag(o)}<span>${esc(o.label)}</span>${stakesHtml(o.stakes)}</span><span class="evCost">${price(o.price)}</span></button>`).join('')}</div></section>`;
+  panel.innerHTML = `<section class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.id ? ` data-card="${c.id}"` : ''}><div class="evHead">${face(c.mood)}<b class="evLine">${c.at ? `<span class="evAt${c.day || c.area ? ' evDay' : ''}">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b></div><div class="evOpts${stack ? ' evStack' : ''}${c.options.length > 2 ? ' ev3' : ''}">${c.options.map((o, i) => `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}><span class="evLb">${tag(o)}<span>${esc(o.label)}</span>${stakesHtml(o.stakes)}</span><span class="evCost">${price(o.price)}</span></button>`).join('')}</div></section>`;
   const armed = performance.now() + 300;
   panel.querySelectorAll('.eventOpt').forEach(b => b.addEventListener('click', () => { if (performance.now() >= armed) pick(Number(b.dataset.i)); }));
+  padGlyphs();
 }
 
 // Where the drop is — unless the parcel is sealed and its label has not made
@@ -744,6 +772,52 @@ addEventListener('keydown', e => { const n = /^[1-3]$/.test(e.key) ? Number(e.ke
   if (!n || uiState() !== 'card') return;
   const b = panel.querySelector(`.eventOpt[data-i="${n - 1}"]:not([disabled])`); if (b) { e.preventDefault(); b.click(); } });
 
+// (v3.27) THE PAD ON EVERY SCREEN (owner: "Dualsense with ipad doesn't work"). A pad
+// reached the game only through the cards: the hub's bridge (hub/padkeys.js) turns
+// its buttons into keys, and only a card listened, so START SHIFT, the run list,
+// the end card and the map were out of reach for anyone holding only a pad. Now:
+//   · on a card, cross / circle / square (A, B, X) are its three buttons as before,
+//     and each button wears its pad button while a pad is connected
+//   · on the title and the end card, the d-pad (the arrow keys) walks the screen's
+//     buttons and links, lit; cross (1) presses the lit one, or the screen's main
+//     button when none is lit (START SHIFT; NEXT, else AGAIN)
+//   · with the map open, any of them closes it
+//   · (v3.29) a shoulder button (M on a keyboard) opens the map from a card, and closes it; the corner
+//     map wears L1 (LB) while a pad is connected
+const PAD_GLYPHS = { ps: ['✕', '○', '□'], xb: ['A', 'B', 'X'] };
+function padKind() {
+  const p = [...(navigator.getGamepads?.() || [])].find(x => x && x.connected);
+  return p ? (/054c|dualsense|dualshock|wireless controller|playstation/i.test(p.id) ? 'ps' : 'xb') : null;
+}
+function padGlyphs() {
+  const k = padKind(), g = k && PAD_GLYPHS[k];
+  panel.querySelectorAll('.eventOpt').forEach((b, i) => { let t = b.querySelector('.evPad');
+    if (!g || !g[i]) { t?.remove(); return; }
+    if (!t) { t = document.createElement('span'); t.className = 'evPad'; t.setAttribute('aria-hidden', 'true'); b.prepend(t); }
+    t.textContent = g[i]; });
+  const tag = document.querySelector('#v3mini .tag'); if (tag) tag.textContent = k ? `${k === 'ps' ? 'L1' : 'LB'} · MAP` : 'MAP';
+}
+addEventListener('gamepadconnected', padGlyphs); addEventListener('gamepaddisconnected', padGlyphs);
+const PRIMARY = { title: '#play', end: '#nextRun, #again' };
+const padTargets = () => { const v = [...document.querySelectorAll('.veil:not([hidden])')].pop();
+  return v ? [...v.querySelectorAll('button:not([disabled]), a[href]')].filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden') : []; };
+function padLight(el) { document.querySelectorAll('.padLit').forEach(x => x !== el && x.classList.remove('padLit')); el.classList.add('padLit'); el.focus({ preventScroll: true }); el.scrollIntoView?.({ block: 'nearest' }); }
+addEventListener('pointerdown', () => document.querySelectorAll('.padLit').forEach(x => x.classList.remove('padLit')));
+addEventListener('keydown', e => {
+  const ui = uiState(), arrow = /^Arrow(Up|Down|Left|Right)$/.exec(e.key || ''), n = /^[1-3]$/.test(e.key) ? Number(e.key) : /^Digit[1-3]$/.test(e.code || '') ? Number(e.code.slice(5)) : 0;
+  const map = e.key === 'm' || e.key === 'M' || e.code === 'KeyM';        // (v3.29) M, or a pad's shoulder buttons through the hub
+  if (ui === 'card') { if (map && !$('v3mini').hidden) { e.preventDefault(); openBoard(); } else if (n) padGlyphs(); return; }   // the card's own handler answers 1, 2, 3
+  if (ui === 'board') { if (arrow || n || map) { e.preventDefault(); $('v3board').click(); } return; }
+  if (ui !== 'title' && ui !== 'end') return;
+  if (!arrow && n !== 1) return;
+  const t = padTargets(); if (!t.length) return;
+  e.preventDefault();
+  const at = t.findIndex(el => el.classList.contains('padLit'));
+  if (n === 1) { (at >= 0 ? t[at] : document.querySelector(PRIMARY[ui]) || t[0])?.click(); return; }
+  const step = arrow[1] === 'Down' || arrow[1] === 'Right' ? 1 : -1;
+  padLight(t[at < 0 ? (step > 0 ? 0 : t.length - 1) : (at + step + t.length) % t.length]);
+});
+
 // The in-car display: the line, where it is going, the next stop — and, on a
 // tram, which tram (look only).
 function sign(hop, next = null) {
@@ -901,21 +975,27 @@ function finish() {
   Runs.remember(S.keep);                                  // what the city remembers (ACT1.md §10)
   if (S.keep.regulars) saveStanding({ ...loadStanding(), ...S.keep.regulars });   // the regulars' standing (§11)
   const r = Runs.record(RUN.id, { delivered: S.done, target: S.target, late: S.late, score: S.score, failed: !!S.failed });
-  const i = Runs.ORDER.indexOf(RUN.id), next = Runs.RUNS[i + 1], star = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  const i = Runs.ORDER.indexOf(RUN.id), next = i < 0 ? null : Runs.RUNS[i + 1], star = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   const struck = J.strikesOf(RUN) && S.strikes >= J.strikesOf(RUN);
-  const why = r.done ? (r.stars === 1 ? 'every job delivered · some late' : r.stars === 2 ? `every job on time · €${RUN.par} for the third star` : 'every job on time, at par') : struck ? `${COUNT[S.strikes].toLowerCase()} late drops: the shift is lost` : `deliver all ${S.target} to complete ${RUN.name}`;
+  const why = RUN.endless ? `${S.done} jobs · ${struck ? `${COUNT[S.strikes].toLowerCase()} late drops ended it` : 'the clock ended it'}${r.stars < 3 ? ` · ${RUN.stars[r.stars]} for the next star` : ''}`
+    : r.done ? (r.stars === 1 ? 'every job delivered · some late' : r.stars === 2 ? `every job on time · €${RUN.par} for the third star` : 'every job on time, at par') : struck ? `${COUNT[S.strikes].toLowerCase()} late drops: the shift is lost` : `deliver all ${S.target} to complete ${RUN.name}`;
   const build = S.perks.length ? `<p class="hint">your build: ${S.perks.map(p => esc(PERKS[p].name)).join(' · ')}</p>` : '';
-  const opened = r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
+  // (v3.30) the long shift: each new star opens two trade-offs for every shift after it, and the result is a line to send
+  const gained = RUN.endless ? LONG_PERKS.slice(r.starsWas, r.stars).flat() : [];
+  const longText = RUN.endless ? longShare({ results: S.results, score: S.score, stars: r.stars, perks: S.perks.map(p => PERKS[p].name) }, location.href.split('#')[0].replace(/[?&](lang|seed)=[^&]*/g, '')) : '';
+  const share = RUN.endless && S.done ? `<p class="dailyGrid">${esc(longText.split('\n')[1].split(' · ')[0])}</p><button class="btn ghost wide" id="shareLong" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" translate="no" hidden>${esc(longText)}</pre>` : '';
+  const opened = gained.map(id => `<p class="runOpened">NEW IN EVERY DRAFT: ${esc(PERKS[id].name.toUpperCase())}</p>`).join('') + r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
   const go = r.done && next && Runs.unlocked(next.id, r.all) ? `<a class="btn prime wide" id="nextRun" href="${Runs.runHref(next.id, location.search)}">NEXT · ${esc(next.name)}</a>` : '';
-  $('endTitle').textContent = r.done ? `${RUN.name} COMPLETE` : 'NOT YET';
+  $('endTitle').textContent = RUN.endless ? `${S.done} JOBS` : r.done ? `${RUN.name} COMPLETE` : 'NOT YET';
   const carried = S.seen.length ? `<div class="carried"><h3>WHAT YOU CARRIED</h3><ul>${S.seen.map(x => `<li>${esc(x.contents)} <small>· ${x.how}</small></li>`).join('')}</ul></div>` : '';
-  $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="dailyHead">${esc(RUN.name)} · ${esc(RUN.title)}</p><p class="runStars" aria-label="${r.stars} of 3 stars">${star(r.stars)}</p><p class="hint">${esc(why)}${r.newBest && r.all[RUN.id].plays > 1 ? ' · a new best' : ''}</p>${build}${opened}${go}</div>`
-    + `<p>earned <b>€${S.score}</b></p><p>deliveries <b>${S.done}/${S.target}</b></p><p>on time <b>${S.done - S.late}</b></p>${J.strikesOf(RUN) ? `<p>strikes <b>${S.strikes}/${J.strikesOf(RUN)}</b></p>` : ''}${S.sold ? `<p>sold <b>${S.sold}</b></p>` : ''}<p>best streak <b>${S.bestStreak}</b></p>${carried}`;
-  $('endNote').textContent = r.done ? 'Every job delivered.' : struck ? 'Too many late drops.' : 'The shift ended.';
-  const again = $('again'); if (again) { again.textContent = r.done ? `${RUN.name} AGAIN · A NEW SHIFT` : `TRY ${RUN.name} AGAIN`; again.classList.toggle('prime', !go); again.classList.toggle('ghost', !!go); again.onclick = () => { location.href = Runs.runHref(RUN.id, location.search); }; }
+  $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="dailyHead">${esc(RUN.name)} · ${esc(RUN.title)}</p><p class="runStars" aria-label="${r.stars} of 3 stars">${[...star(r.stars)].map(ch => `<span class="st">${ch}</span>`).join('')}</p><p class="hint">${esc(why)}${r.newBest && r.all[RUN.id].plays > 1 ? ' · a new best' : ''}</p>${build}${opened}${share}${go}</div>`
+    + `<p>earned <b>€${S.score}</b></p><p>deliveries <b>${RUN.endless ? `${S.done} · best ${r.all[RUN.id].best}` : `${S.done}/${S.target}`}</b></p><p>on time <b>${S.done - S.late}</b></p>${J.strikesOf(RUN) ? `<p>strikes <b>${S.strikes}/${J.strikesOf(RUN)}</b></p>` : ''}${S.sold ? `<p>sold <b>${S.sold}</b></p>` : ''}<p>best streak <b>${S.bestStreak}</b></p>${carried}`;
+  $('endNote').textContent = RUN.endless ? (struck ? 'Too many late drops.' : 'Ten o\'clock. The shift is over.') : r.done ? 'Every job delivered.' : struck ? 'Too many late drops.' : 'The shift ended.';
+  const again = $('again'); if (again) { again.textContent = RUN.endless ? `${RUN.name} AGAIN` : r.done ? `${RUN.name} AGAIN · A NEW SHIFT` : `TRY ${RUN.name} AGAIN`; again.classList.toggle('prime', !go); again.classList.toggle('ghost', !!go); again.onclick = () => { location.href = Runs.runHref(RUN.id, location.search); }; }
+  if ($('shareLong')) $('shareLong').onclick = async () => { const pre = $('shareText'); pre.hidden = false; try { await navigator.clipboard.writeText(longText); $('shareLong').textContent = 'COPIED'; } catch { $('shareLong').textContent = 'SELECT AND COPY'; } };
   $('end').hidden = false;
   sfx(RUN.id === 'night' && r.first && r.done ? 'act' : r.done ? 'end' : 'miss');
-  game.result = r;
+  game.result = RUN.endless ? { ...r, gained, text: longText } : r;
 }
 
 // The daily's end: the grid, the euros, whether this finish stands, the streak,
@@ -987,7 +1067,7 @@ async function start() {
   if (MODE.mode === 'week' && W.isOver(MODE.week)) { W.clearWeek(MODE.store); location.href = location.href; return; }
   const own = MODE.mode !== 'daily' && !MODE.errand;   // the daily is the same shift for everyone: nothing of this device's in it
   // a run's perks come from the same pool the missions grow (the daily's is the first three, the same for everyone)
-  let run = MODE.mode === 'mission' || !RUN.perks ? RUN : { ...RUN, perkPool: perkPool(own ? doneCount(loadMissions()) : 0) };
+  let run = MODE.mode === 'mission' || !RUN.perks ? RUN : { ...RUN, perkPool: perkPool(own ? doneCount(loadMissions()) : 0, own ? Runs.loadRuns().long.stars : 0) };   // (v3.30) and what the long shift's stars opened
   // ?written is the shift as v3.21 dealt it, for a seed a test or a trailer names: the written deck only,
   // none made from modules (v3.22), and an ordinary day (v3.23)
   if (params.has('written')) run = { ...run, modules: 0, days: false };
