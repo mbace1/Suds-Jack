@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Powder sand lab</title>
+  <meta name="claude:search" content="A drivable 3D test page for the racing game Powder: one rocket sled on white dunes under a violet sky, cutting real grooves in sand that slumps, through a tunnel and a curling sand wave. It measures the frame rate of three drawing qualities on the phone or computer it runs on.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; background: #1a1226; overflow: hidden; touch-action: none; overscroll-behavior: none; }
+    body { font: 14px/1.4 'Courier New', monospace; color: #f0e6d2; user-select: none; -webkit-user-select: none; }
+    #game, #sticks { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #sticks { pointer-events: none; z-index: 2; }
+    .box { position: fixed; z-index: 5; background: rgba(29,23,38,.66); border: 1px solid rgba(240,230,210,.24); border-radius: 4px; }
+    #fps { top: 10px; left: 10px; padding: 7px 11px; pointer-events: none; }
+    #fps b { font-size: 26px; line-height: 1; }
+    #fps small, #speed small { font-size: 13px; opacity: .85; }
+    #speed { top: 10px; right: 10px; padding: 7px 11px; text-align: right; pointer-events: none; }
+    #speed b { font-size: 26px; line-height: 1; }
+    #bar { position: fixed; z-index: 6; top: 92px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+    button { pointer-events: auto; touch-action: none; min-height: 44px; min-width: 52px; padding: 0 12px; font: bold 14px 'Courier New', monospace; color: #f0e6d2;
+      background: rgba(29,23,38,.72); border: 1px solid rgba(240,230,210,.3); border-radius: 4px; cursor: pointer; }
+    button[aria-pressed=true] { background: #8fe8d8; color: #1d1726; border-color: #8fe8d8; }
+    button:focus-visible { outline: 2px solid #ffb066; outline-offset: 2px; }
+    #test { border-color: #ffb066; color: #ffb066; }
+    #msg { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(92vw, 470px); padding: 18px 20px; z-index: 7; background: rgba(29,23,38,.9); }
+    #msg h1 { font-size: 20px; margin-bottom: 8px; }
+    #msg p { margin: 8px 0; }
+    #msg table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+    #msg td, #msg th { text-align: right; padding: 4px 0; border-bottom: 1px solid rgba(240,230,210,.16); font-weight: normal; }
+    #msg td:first-child, #msg th:first-child { text-align: left; }
+    #msg .row { display: flex; gap: 8px; margin-top: 12px; }
+    #msg small { font-size: 13px; opacity: .8; }
+    [hidden] { display: none !important; }
+  </style>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.167.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.167.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <canvas id="sticks"></canvas>
+  <div id="fps" class="box"><b id="f">--</b> fps<br><small id="fi">starting</small></div>
+  <div id="speed" class="box"><b id="k">0</b> km/h<br><small id="s">&nbsp;</small></div>
+  <div id="bar">
+    <button type="button" data-q="low">Low</button>
+    <button type="button" data-q="mid">Mid</button>
+    <button type="button" data-q="high">High</button>
+    <button type="button" id="auto">Auto</button>
+    <button type="button" id="back">Restart</button>
+    <button type="button" id="test">Run test</button>
+  </div>
+  <div id="msg" class="box"><h1>Powder sand lab</h1><p id="mt">Loading three.js and building the sand.</p></div>
+  <script type="module" src="lab/lab.js?v=1" onerror="document.getElementById('mt').textContent='A file did not load. Check the connection and reload.'"></script>
+</body>
+</html>
