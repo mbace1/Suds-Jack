@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // NODE_PATH=$(npm root -g) node lib/render.mjs episodes/01-so-they-dug <out dir> [--stills 1,2.5] [--jobs 4] [--from s --to s] [--review 0] [--host design] [--brand gl] [--cues] [--rate 3200] [--preset medium]
-// Renders frames, then <out dir>/picture.mp4. --from/--to (seconds) renders a part, so a long film can be done in pieces; frames already there are kept.
+// Renders frames, then <out dir>/picture.mp4. --from/--to (seconds) renders a part, so a long film can be done in pieces; frames already there are kept, unless --redo.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright'), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), a = process.argv.slice(2), opt = (n, d) => { const i = a.indexOf('--' + n); return i < 0 ? d : a[i + 1]; }, OUT = path.resolve(a[1]), FR = path.join(OUT, 'frames');
 fs.mkdirSync(FR, { recursive: true }); const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.woff2': 'font/woff2' };
@@ -12,7 +12,7 @@ try { const p0 = await open(), { fps, frames } = await p0.evaluate(() => ({ fps:
   else if (opt('stills')) for (const t of opt('stills').split(',')) await save(p0, Math.round(t * fps), path.join(OUT, `still-${t}.png`), 'image/png');
   else { const J = +opt('jobs', 4), ps = [p0], lo = Math.round(opt('from', 0) * fps), hi = Math.min(frames, Math.round(opt('to', 1e6) * fps)); while (ps.length < J) ps.push(await open());
     // drawings are held for two frames and the boil changes on even ones, so an odd frame is a copy of the one before it
-    let next = lo - lo % 2; await Promise.all(ps.map(async (p) => { while (next < hi) { const i = next; next += 2; if (!fs.existsSync(name(i))) await save(p, i, name(i), 'image/jpeg'); if (i + 1 < frames) fs.copyFileSync(name(i), name(i + 1)); } }));
+    let next = lo - lo % 2; await Promise.all(ps.map(async (p) => { while (next < hi) { const i = next; next += 2; if (a.includes('--redo') || !fs.existsSync(name(i))) await save(p, i, name(i), 'image/jpeg'); if (i + 1 < frames) fs.copyFileSync(name(i), name(i + 1)); } }));
     const have = fs.readdirSync(FR).length; console.log(`${have}/${frames} frames`); const mix = path.join(OUT, 'mix.wav'), snd = fs.existsSync(mix), RATE = +opt('rate', 3200);   // lib/mix.py has been run: the film comes out with its sound
     if (have === frames) execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(fps), '-i', path.join(FR, 'f%04d.jpg'), ...(snd ? ['-i', mix, '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-c:v', 'libx264', '-crf', '23', '-maxrate', RATE + 'k', '-bufsize', 2 * RATE + 'k', '-preset', opt('preset', 'medium'), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(OUT, snd ? 'film.mp4' : 'picture.mp4')]); }
 } finally { await b.close(); srv.close(); }
