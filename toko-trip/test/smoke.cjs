@@ -7,8 +7,8 @@
 // second, and a test that waits for seconds is a test that fails on a slow
 // machine and passes on a fast one for the same broken code.
 //
-// XR itself cannot be driven headlessly — there is no headset here — so what
-// this can honestly check is everything up to and including the interaction
+// Entering VR is test/xr.cjs's job, on an emulated headset. What this one
+// checks is everything up to and including the interaction
 // logic: the terrain function, the teleport clamp, the moods, the book, the
 // radio and its attribution, the way home. What it cannot check is the part
 // that needs eyes and a head, and it does not pretend to.

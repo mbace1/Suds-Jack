@@ -1,0 +1,160 @@
+# Toko Trip — the plan for the whole thing
+
+Written 2026-12-23. `VERSIONS.md` says what shipped; this says where it goes.
+Lines marked **OPEN** are the owner's to answer.
+
+## What it is
+
+A place to sit. You put your real chair in it, and wind, water, sand and light
+do the rest. A visit is 10–15 minutes, and there is nothing to win.
+
+It has been this since 2020. The first pitch reads: *"a few small nooks"*,
+*"swaying with the wind and ripples on water are the focus"*, *"no need for
+excess exploration, just sit and relax"*. An Unreal version ran on Quest from
+November 2020 to February 2021, with a beach, mountains, a wetland and a cave,
+and hot-air balloons as the third milestone. The browser island has rebuilt
+the beach and the cave. The rest of that list is still the right list.
+
+| 2020–21 idea | today |
+|---|---|
+| Beach island, second island with cliffs | live (cove, islet) |
+| Cave | live, opened by the tide (v18) |
+| Day and night | live, 14 minutes (v17) |
+| Teleport and walking, hands, spatial sound | live; hands only point so far |
+| Weather, stars | not built |
+| Mountains with balloons, wetland | not built |
+| LED-lit park (Helsinki photos, Nov 2020), skyscraper, stream, train | not built |
+| Music in layers by AriTunes | not built; two public-domain 78s and a synth bed |
+| Lying back and looking up; sound with no picture | not built |
+| Free, with one place a day; more places paid | not built |
+
+## Where v21 really is
+
+Good: the sunset, the sun's path on the water, the tide as the island's clock,
+glowing surf, sound that comes from where things are, a chair that is yours.
+
+Weak, from looking at it in all three moods:
+
+1. **The sky.** A flat gradient, a few identical oval clouds, and no stars.
+   It is half of every view.
+2. **Arm's reach.** Chair, radio and table are boxes, and a seated person
+   looks at them for ten minutes.
+3. **Wind** shows in the palm crowns, the reeds and nowhere else.
+4. **Nothing answers a touch** except the glow at dusk. Water has no wake and
+   sand keeps no footprint.
+5. **Nobody has sat in it.** v21 could not enter VR on a browser with WebGPU
+   on, which the Quest browser reportedly has by default. Fixed in v22.
+
+## The idea that makes it one game: four elements, one of each
+
+The island works because every system asks one `groundHeight()`. The same rule
+now goes to the elements. Each is one shared thing that everything reads, so
+one improvement shows up in every place we ever build.
+
+**AIR: one wind.** `wind(x, z, t)`: direction, strength, and gusts that TRAVEL,
+so you see one cross the bay before it reaches you. Read by palms, grass,
+reeds, cat's-paws on the water, blowing sand, smoke, rain, snow, clouds and
+the sound. Today's gust is a single number for the whole island.
+
+**WATER: a surface that remembers.** A real wave simulation on the near cove.
+Hands, feet, stones, rain and driftwood disturb it; rings spread, cross and
+come back off the jetty posts. The bed's light is bent by those same waves.
+The solver already exists in this repo and ships in Toko Drop 2
+(`js/render/water.js`). The v19 ripple stays as the far sea.
+
+**SAND: a surface that keeps.** Footprints, and lines drawn with a finger, a
+stick or a rake. Wind softens them and the tide takes them. Wet sand darkens
+where the water just was. The same solver has a trail mode that does this for
+snow. **This is the signature**: a zen garden that the sea resets for you.
+
+**LIGHT: a sky worth lying under.** Colour from the sun's height instead of a
+painted gradient, clouds with a lit side, stars and a moon, haze, a few cheap
+shafts through the palms, fire that lights the sand around it.
+
+**Particles** belong to the four, never to themselves: spray, blown sand,
+embers, fireflies, rain, snow, leaves. One pool, moved by the one wind.
+
+**Things you can hold**, few and slow: a stone to skip, a shell to listen to,
+a paper lantern to set on the water, a rake, a stick for the fire.
+
+## The places
+
+Every place is one nook, one chair, one element in the lead.
+
+| | place | leads with | what you remember |
+|---|---|---|---|
+| 1 | **Cove** (live) | water, sand | drawing in the sand, and the tide taking it |
+| 2 | **Lantern park** — Helsinki, winter | light, snow | snow falling through coloured light, footprints filling in |
+| 3 | **Balloon ridge** | air | cloud below you, balloons drifting on the wind you feel |
+| 4 | **Wetland in rain** | water, sound | rain walking towards you across the reeds |
+| 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
+
+Place 2 is recommended second because the photos exist, snow is the sand
+system in another colour, and it is the season. **OPEN.**
+
+You travel by **postcard**. The card on the table becomes a small rack, and
+choosing one takes you there. The mechanism has worked since v20.
+
+## The forms
+
+One world in several shapes. Only the first is a headset.
+
+- **Sit** — VR, seated, in your real chair. The reference; everything is tuned here.
+- **Lie back** — the same places, recentred for looking up.
+- **Window** — phone or desktop left open on a desk. A slow camera, no controls.
+- **Eyes closed** — sound only, screen dark, with a sleep timer.
+- **In your room** — Quest passthrough: the cove on your own floor. Later; an experiment.
+- **On the shelf** — an installed app, then the Horizon Store.
+
+## The order
+
+Each release does one thing you can feel, and each puts a postcard in the rack
+that asks *more of this / not this*.
+
+**First: make the sit real**
+- **v22** VR entry fixed, and an emulated headset in the tests. *Built.*
+- **You sit in it.** Two numbers decide the rest: the frame time on the slate,
+  and whether you wanted to stay. Nothing below is tuned before this.
+- **v23** three.js r188, and the single 4,700-line file split into modules
+  (`air`, `water`, `sand`, `light`, `places/cove`). No visible change. r188
+  already passes all 136 checks with no edits.
+
+**Then: the four elements, in the cove**
+- **v24 Water answers.** The wave surface; hands, feet, skipping stones.
+- **v25 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
+- **v26 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
+- **v27 The sky.** Clouds, stars, moon, haze, shafts, lying back.
+- **v28 Weather.** Rain on the water, a far storm, a fire to sit by.
+- **v29 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
+
+**Then: more than one place**
+- **v30** the postcard rack and place 2. **v31–33** the other places.
+- **Window** and **Eyes closed** go in when there are two places to choose from.
+
+**1.0** is five places, the first four forms, installable and offline.
+After that: a place of the day, seasons, passthrough, the store.
+
+## What limits it
+
+- **Quest 3 at 72 Hz is 13.9 ms for everything**, and nobody has measured this
+  island on one. The rule for every element: a budget first, a cheaper version
+  behind a switch, and it stays off by default until it holds 72 on the
+  headset. Working limit for all four elements together: 3 ms. That is a
+  target, not a measurement.
+- **WebGPU in VR is close, not here.** three.js supports it from r185. An
+  independent project had it on a Quest 3 in October (browser 154), but only
+  with experimental flags on. So everything ships on WebGL2, with simulations
+  written as texture passes, which run on both. Compute particles wait.
+- **No post-processing** still stands. Light comes from the scene.
+- **Nothing here proves comfort.** The emulator shows the island starts and
+  draws. Only a head can say the rest.
+- **Biggest risk:** simulation passes during a VR session. Unproven here, so
+  it is the first thing v24 tests, before any art.
+- **The store:** a web app there is reported to be free-only, with paid
+  add-ons. That fits the 2020 model. It also needs a domain check that a
+  sub-folder of the arcade probably cannot pass, so it waits for its own address.
+
+## Housekeeping
+
+- `main` carries v11. The current source is on `claude/toko-trip-vr-zen-0gdqei`.
+- Gates: `test/smoke.cjs` (136 checks) and `test/xr.cjs` (14, emulated Quest 3).

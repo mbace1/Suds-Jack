@@ -33,7 +33,7 @@
       color: #f2e9d8; font-size: 12px; letter-spacing: 0.14em; opacity: 0;
       transition: opacity 0.4s; text-shadow: 0 1px 2px rgba(0,0,0,0.6); pointer-events: none;
     }
-    /* XRButton injects its own styles; keep it above the canvas */
+    /* the VR button injects its own styles; keep it above the canvas */
     #XRButton { z-index: 4 !important; }
   </style>
 </head>
@@ -76,8 +76,20 @@
     // and the sea ends up ~0.9 m below your feet — the nook is a dune top
     // looking down its own cove. gy() converts terrain y → world y.
     //
-    // Flip this if the Quest browser's WebGPU build misbehaves in XR.
-    const FORCE_WEBGL = false;
+    // A headset gets WebGL2, decided BEFORE the renderer exists, because the
+    // backend cannot be swapped afterwards. This three (r180) throws on a VR
+    // session when it is running on WebGPU, and the Quest browser hands every
+    // page WebGPU by default: the page looked fine, ENTER VR started a
+    // session, and nothing was ever drawn into it. three can present from
+    // WebGPU from r185, but only where the browser has XRGPUBinding, so this
+    // line goes when both of those are true and not before.
+    // `?webgpu` skips the question, for testing exactly that.
+    const FORCE_WEBGL = !/[?&]webgpu\b/.test(location.search)
+      && (/OculusBrowser|Quest/i.test(navigator.userAgent)
+        || await Promise.race([
+          Promise.resolve(navigator.xr?.isSessionSupported('immersive-vr')).catch(() => false),
+          new Promise(r => setTimeout(r, 1500, false)),
+        ]) === true);
     // ── what the radio plays ──────────────────────────────────────────────
     // Out-of-copyright recordings only, each one credited in world. Drop the
     // file into toko-trip/audio/ and add a row: the plaque above the radio
@@ -168,7 +180,7 @@
     ];
 
     import * as THREE from 'three';
-    import { XRButton } from 'three/addons/webxr/XRButton.js';
+    import { VRButton } from 'three/addons/webxr/VRButton.js';
     import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     // three-mesh-bvh (MIT, vendored — see vendor/three-mesh-bvh.LICENSE). The
@@ -3465,11 +3477,16 @@
     }
 
     // ═══ XR — teleport, totem, radio, the way back to the chair ═══
-    document.body.appendChild(XRButton.createButton(renderer, {
+    // VRButton, not XRButton: that one offers immersive-AR first wherever it
+    // exists, so a Quest was being sent into a passthrough session with the
+    // island painted over the living room.
+    const vrBtn = VRButton.createButton(renderer, {
       // hand-tracking for Quest hands; Vision Pro's gaze + pinch arrives as
       // transient-pointer input sources and needs nothing declared
       optionalFeatures: ['local-floor', 'hand-tracking'],
-    }));
+    });
+    vrBtn.id = 'XRButton';               // the name the page's styles know it by
+    document.body.appendChild(vrBtn);
     let baseRef = null;
     renderer.xr.addEventListener('sessionstart', () => {
       baseRef = renderer.xr.getReferenceSpace();
@@ -3506,7 +3523,7 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 21;
+    const TRIP_V = 22;
     const NEWS = [
       { v: 20, key: 'seafire', title: 'THE SURF GLOWS',
         lines: ['after sunset the break', 'lights up blue. point at', 'the sea and it answers.'],

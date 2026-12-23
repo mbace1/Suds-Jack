@@ -1,33 +1,29 @@
 /**
  * A utility class for creating a button that allows to initiate
- * immersive XR sessions based on WebXR. The button can be created
+ * immersive VR sessions based on WebXR. The button can be created
  * with a factory method and then appended ot the website's DOM.
  *
  * ```js
- * document.body.appendChild( XRButton.createButton( renderer ) );
+ * document.body.appendChild( VRButton.createButton( renderer ) );
  * ```
  *
- * Compared to {@link ARButton} and {@link VRButton}, this class will
- * try to offer an immersive AR session first. If the device does not
- * support this type of session, it uses an immersive VR session.
- *
  * @hideconstructor
- * @three_import import { XRButton } from 'three/addons/webxr/XRButton.js';
+ * @three_import import { VRButton } from 'three/addons/webxr/VRButton.js';
  */
-class XRButton {
+class VRButton {
 
 	/**
-	 * Constructs a new XR button.
+	 * Constructs a new VR button.
 	 *
 	 * @param {WebGLRenderer|WebGPURenderer} renderer - The renderer.
 	 * @param {XRSessionInit} [sessionInit] - The a configuration object for the AR session.
-	 * @return {HTMLElement} The button or an error message if WebXR isn't supported.
+	 * @return {HTMLElement} The button or an error message if `immersive-ar` isn't supported.
 	 */
 	static createButton( renderer, sessionInit = {} ) {
 
 		const button = document.createElement( 'button' );
 
-		function showStartXR( mode ) {
+		function showEnterVR( /*device*/ ) {
 
 			let currentSession = null;
 
@@ -36,8 +32,7 @@ class XRButton {
 				session.addEventListener( 'end', onSessionEnded );
 
 				await renderer.xr.setSession( session );
-
-				button.textContent = 'STOP XR';
+				button.textContent = 'EXIT VR';
 
 				currentSession = session;
 
@@ -47,7 +42,7 @@ class XRButton {
 
 				currentSession.removeEventListener( 'end', onSessionEnded );
 
-				button.textContent = 'START XR';
+				button.textContent = 'ENTER VR';
 
 				currentSession = null;
 
@@ -61,7 +56,14 @@ class XRButton {
 			button.style.left = 'calc(50% - 50px)';
 			button.style.width = '100px';
 
-			button.textContent = 'START XR';
+			button.textContent = 'ENTER VR';
+
+			// WebXR's requestReferenceSpace only works if the corresponding feature
+			// was requested at session creation time. For simplicity, just ask for
+			// the interesting ones as optional features, but be aware that the
+			// requestReferenceSpace call will fail if it turns out to be unavailable.
+			// ('local' is always available for immersive sessions and doesn't need to
+			// be requested separately.)
 
 			const sessionOptions = {
 				...sessionInit,
@@ -89,8 +91,7 @@ class XRButton {
 
 				if ( currentSession === null ) {
 
-					navigator.xr.requestSession( mode, sessionOptions )
-						.then( onSessionStarted );
+					navigator.xr.requestSession( 'immersive-vr', sessionOptions ).then( onSessionStarted );
 
 				} else {
 
@@ -98,7 +99,7 @@ class XRButton {
 
 					if ( navigator.xr.offerSession !== undefined ) {
 
-						navigator.xr.offerSession( mode, sessionOptions )
+						navigator.xr.offerSession( 'immersive-vr', sessionOptions )
 							.then( onSessionStarted )
 							.catch( ( err ) => {
 
@@ -114,7 +115,7 @@ class XRButton {
 
 			if ( navigator.xr.offerSession !== undefined ) {
 
-				navigator.xr.offerSession( mode, sessionOptions )
+				navigator.xr.offerSession( 'immersive-vr', sessionOptions )
 					.then( onSessionStarted )
 					.catch( ( err ) => {
 
@@ -141,21 +142,21 @@ class XRButton {
 
 		}
 
-		function showXRNotSupported() {
+		function showWebXRNotFound() {
 
 			disableButton();
 
-			button.textContent = 'XR NOT SUPPORTED';
+			button.textContent = 'VR NOT SUPPORTED';
 
 		}
 
-		function showXRNotAllowed( exception ) {
+		function showVRNotAllowed( exception ) {
 
 			disableButton();
 
 			console.warn( 'Exception when trying to call xr.isSessionSupported', exception );
 
-			button.textContent = 'XR NOT ALLOWED';
+			button.textContent = 'VR NOT ALLOWED';
 
 		}
 
@@ -178,38 +179,22 @@ class XRButton {
 
 		if ( 'xr' in navigator ) {
 
-			button.id = 'XRButton';
+			button.id = 'VRButton';
 			button.style.display = 'none';
 
 			stylizeElement( button );
 
-			navigator.xr.isSessionSupported( 'immersive-ar' )
-				.then( function ( supported ) {
+			navigator.xr.isSessionSupported( 'immersive-vr' ).then( function ( supported ) {
 
-					if ( supported ) {
+				supported ? showEnterVR() : showWebXRNotFound();
 
-						showStartXR( 'immersive-ar' );
+				if ( supported && VRButton.xrSessionIsGranted ) {
 
-					} else {
+					button.click();
 
-						navigator.xr.isSessionSupported( 'immersive-vr' )
-							.then( function ( supported ) {
+				}
 
-								if ( supported ) {
-
-									showStartXR( 'immersive-vr' );
-
-								} else {
-
-									showXRNotSupported();
-
-								}
-
-							} ).catch( showXRNotAllowed );
-
-					}
-
-				} ).catch( showXRNotAllowed );
+			} ).catch( showVRNotAllowed );
 
 			return button;
 
@@ -241,6 +226,39 @@ class XRButton {
 
 	}
 
+	/**
+	 * Registers a `sessiongranted` event listener. When a session is granted, the {@link VRButton#xrSessionIsGranted}
+	 * flag will evaluate to `true`. This method is automatically called by the module itself so there
+	 * should be no need to use it on app level.
+	 */
+	static registerSessionGrantedListener() {
+
+		if ( typeof navigator !== 'undefined' && 'xr' in navigator ) {
+
+			// WebXRViewer (based on Firefox) has a bug where addEventListener
+			// throws a silent exception and aborts execution entirely.
+			if ( /WebXRViewer\//i.test( navigator.userAgent ) ) return;
+
+			navigator.xr.addEventListener( 'sessiongranted', () => {
+
+				VRButton.xrSessionIsGranted = true;
+
+			} );
+
+		}
+
+	}
+
 }
 
-export { XRButton };
+/**
+ * Whether a XR session has been granted or not.
+ *
+ * @static
+ * @type {boolean}
+ * @default false
+ */
+VRButton.xrSessionIsGranted = false;
+VRButton.registerSessionGrantedListener();
+
+export { VRButton };

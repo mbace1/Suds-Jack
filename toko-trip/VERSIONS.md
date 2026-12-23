@@ -1,5 +1,26 @@
 # Toko Trip — release log
 
+## v22 — 2026-12-23
+
+**ENTER VR works on a browser with WebGPU on.** It did not, and that is the
+Quest browser. The page got WebGPU, looked right, and offered the button; the
+session started; and then three r180 threw, because it cannot present to a
+headset from WebGPU. The island never appeared in it. Every version since v1
+had this in it. No headset had been near the island, and the gate said in its
+own header that XR could not be driven.
+
+- **A headset gets WebGL2**, decided before the renderer exists: a Quest by
+  name, anything else by asking whether it supports `immersive-vr`. Flat
+  browsers with no headset keep WebGPU. `?webgpu` skips the question.
+- **VR, not passthrough.** three's `XRButton` offers immersive-AR first where
+  it exists, so a Quest was being sent into a passthrough session. It is
+  `VRButton` now, and it says ENTER VR.
+- **`test/xr.cjs`**, 14 checks: Meta's IWER emulator (MIT, `test/vendor/`, not
+  deployed) stands in for a Quest 3 with WebGPU available, and the gate
+  presses the button. v21 fails 12 of them.
+
+`PLAN.md` is new: where this goes, from the 2020 pitch to five places.
+
 ## v21 — 2026-09-27
 
 **The first Quest sit.** The owner's answers (2026-09-27): a visit is for
