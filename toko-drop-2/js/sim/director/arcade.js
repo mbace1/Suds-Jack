@@ -21,15 +21,15 @@
 // runs down in its enemy loop — the same sequence 1.x runs, with the seam in
 // a different place. test/director.mjs holds all of it in lockstep with 1.x's
 // own loop source.
-import { fairPoint } from '../fairspawn.js?v=192';
-import { TUNING } from '../../tuning.js?v=192';
-import * as worlds from '../worlds.js?v=192';
-import * as challenge from '../challenge.js?v=192';
-import { makeRng } from '../rng.js?v=192';
-import * as bossfight from '../bossfight.js?v=192';
-import * as floorshift from '../floorshift.js?v=192';
-import { phaseSpec, kindOf } from '../species/bosskit.js?v=192';
-import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=192';
+import { fairPoint } from '../fairspawn.js?v=193';
+import { TUNING } from '../../tuning.js?v=193';
+import * as worlds from '../worlds.js?v=193';
+import * as challenge from '../challenge.js?v=193';
+import { makeRng } from '../rng.js?v=193';
+import * as bossfight from '../bossfight.js?v=193';
+import * as floorshift from '../floorshift.js?v=193';
+import { phaseSpec, kindOf } from '../species/bosskit.js?v=193';
+import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=193';
 
 const T = TUNING, W = T.waves, TAU = Math.PI * 2;
 
@@ -392,6 +392,7 @@ function pump(w, d, dt, api) {
     }
     // v105: a plain body's SIZE CLASS (TUNING.sizes), drawn when its wave was laid out (sizeWave)
     else if (s.size) o.size = s.size;
+    if (s.hp) o.hp = s.hp;   // v193: the first minute's cube (sizes.draw.show)
     // v106: an escort's mite rides the giant that landed before it (sim/formation.js)
     if (s.moon) o.form = { kind: 'escort', lead: d.giantId ?? -1, slot: s.moon.slot, n: s.moon.n, phase: d.giantPhase ?? 0 };
     // and "a bit less shooting" (owner): every body the worlds spawn runs its fire clocks this much slower
@@ -421,21 +422,33 @@ const waveRng = (w, wave, salt = 0) => makeRng((Math.imul(((w.seed ^ salt) >>> 0
 // worth more; never a shooter, a boss or a sized body), keeping `keep` of its mob — a giant's wave is the giant
 // and a few, not a full wave and a giant (a mite, under one body, pays some of the bill back)
 function sizeWave(w, d) {
-  const Z = T.sizes, C = Z.cost;
+  const Z = T.sizes, C = Z.cost, plain = (s) => !s.boss && (s.variant ?? 'normal') === 'normal', mob = (s) => plain(s) && !s.shooter && s.front != null && !Z.skip.includes(s.kind);
+  // v193: a world's GIANT is one of its own (TUNING.worlds.list `giant`): the first plain body of `kinds` in the wave
+  // that is due one, or with `make` the wave's first walker, made one. And `sizes.draw.show`: the first minute has a big cube
+  let lead = null; const G = T.worlds.list[w.world - 1]?.giant, H = Z.draw.show;
+  if (d.giantDue && G) {
+    lead = d.queue.find((s) => plain(s) && G.kinds.includes(s.kind)) ?? null;
+    if (!lead && G.make && (lead = d.queue.find(mob) ?? null)) lead.kind = G.kinds[0];
+    if (lead) { lead.size = 5; d.giantDue = false; }
+  }
+  if (H?.on && w.world === H.world && d.wave === H.wave) {
+    lead = d.queue.find(mob) ?? d.queue.find((s) => !s.boss) ?? null;
+    if (lead) Object.assign(lead, { kind: H.kind, size: H.size, hp: H.hp, variant: 'normal', affix: null, shooter: false });
+  }
   for (const s of d.queue) {
-    if (s.boss || (s.variant ?? 'normal') !== 'normal') continue;
+    if (s === lead || !plain(s)) continue;
     s.size = drawSize(w, d, s.kind);
   }
   formWave(w, d);
   let extra = 0;
   for (const s of d.queue) if (s.size) extra += (C[s.size] ?? 1) - 1;
-  let owe = extra * Z.pay - 0.5, mob = 0;
-  for (const s of d.queue) if (s.front != null) mob++;
-  const keep = Math.ceil(mob * Z.keep);
-  for (let i = d.queue.length - 1; i >= 0 && owe > 0 && mob > keep; i--) {
+  let owe = extra * Z.pay - 0.5, left = 0;
+  for (const s of d.queue) if (s.front != null) left++;
+  const keep = Math.ceil(left * Z.keep);
+  for (let i = d.queue.length - 1; i >= 0 && owe > 0 && left > keep; i--) {
     const s = d.queue[i];
     if (s.front == null || s.shooter || s.boss || (s.size ?? 2) !== 2 || s.pair) continue;
-    d.queue.splice(i, 1); owe -= Z.worth[s.variant] ?? 1; mob--;
+    d.queue.splice(i, 1); owe -= Z.worth[s.variant] ?? 1; left--;
     d.thinned = (d.thinned ?? 0) + 1;
   }
 }

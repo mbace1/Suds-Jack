@@ -11,9 +11,9 @@
 // A part no flesh joins to the rest any more is a Flesh of its own, with the motion it had. Nothing is premade.
 //
 // Pure JS: no three.js, no DOM. A look only: what the gel IS (its circle, its hp) knows nothing of it.
-import { PLACE, carried } from './place.js?v=192';
-import { TUNING } from '../tuning.js?v=192';
-import { SOLIDS, mesh } from './fracture.js?v=192';
+import { PLACE, carried } from './place.js?v=193';
+import { TUNING } from '../tuning.js?v=193';
+import { SOLIDS, mesh } from './fracture.js?v=193';
 
 const C = () => TUNING.death.flesh, X0 = -1.16, Y0 = -0.12, L = 2.32, whole = new Map();
 const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };

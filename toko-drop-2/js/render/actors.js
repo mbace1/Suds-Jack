@@ -15,29 +15,29 @@
 // that springs in and fades (splats.js). Views are pooled per species, so a
 // gel's material is built once and reused, never compiled mid-fight.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=192';
+import { TUNING } from '../tuning.js?v=193';
 import * as TSL from 'three/tsl';
-import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=192';
-import { LOOKS } from './looks/index.js?v=192';
-import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=192';
-import { JellyBody } from './jelly.js?v=192';
-import { Juice } from './juice.js?v=192';
-import { ArenaLight } from './light.js?v=192';
-import { toSdf } from './sdf.js?v=192';
-import { PickupView } from './pickups.js?v=192';
-import { ChallengeView } from './challenge.js?v=192';
-import { PostView } from './posts.js?v=192';
-import { SlamView } from './slam.js?v=192';
-import { HintView } from './hints.js?v=192';
-import { Goo } from './goo.js?v=192';
-import { clearAt } from './goo-sim.js?v=192';
-import { Tear } from './tear.js?v=192';
-import { PLACE, setPlace } from './place.js?v=192';
-import { Flesh } from './flesh.js?v=192';
-import { Water } from './water.js?v=192';
-import { mult as heatMult } from '../sim/heat.js?v=192';
-import { CALM } from './kit.js?v=192';
-import { strands as liveStrands } from '../sim/formation.js?v=192';
+import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=193';
+import { LOOKS } from './looks/index.js?v=193';
+import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=193';
+import { JellyBody } from './jelly.js?v=193';
+import { Juice } from './juice.js?v=193';
+import { ArenaLight } from './light.js?v=193';
+import { toSdf } from './sdf.js?v=193';
+import { PickupView } from './pickups.js?v=193';
+import { ChallengeView } from './challenge.js?v=193';
+import { PostView } from './posts.js?v=193';
+import { SlamView } from './slam.js?v=193';
+import { HintView } from './hints.js?v=193';
+import { Goo } from './goo.js?v=193';
+import { clearAt } from './goo-sim.js?v=193';
+import { Tear } from './tear.js?v=193';
+import { PLACE, setPlace } from './place.js?v=193';
+import { Flesh } from './flesh.js?v=193';
+import { Water } from './water.js?v=193';
+import { mult as heatMult } from '../sim/heat.js?v=193';
+import { CALM } from './kit.js?v=193';
+import { strands as liveStrands } from '../sim/formation.js?v=193';
 
 const T = TUNING;
 const B = T.blob, D = T.death;
@@ -647,6 +647,12 @@ export class Actors {
     const G = C.goo; this.goo?.spray(at[0], at[1], at[2], G.n, v.S.color, { dx: -vx / vl, dz: -vz / vl, cone: G.cone, speed: G.speed, up: G.up, size: G.size });
     return true;
   }
+  // v193: a dying boss's flesh gives way on its own: one wide bite in from the rim at angle `a`, `cut` × its radius
+  _biteAt(v, a, e, cut) {
+    const C = D.flesh, J = v.jelly, F = v.flesh ??= new Flesh(J.fam), dx = -Math.cos(a), dz = -Math.sin(a), unit = v.unit ||= Math.max(0.1, e.r) / 1;
+    let p = null; for (const h of [0.75, 0.5, 0.3]) for (const o of [0, 0.25, -0.25]) p ??= F.meet(-dx - dz * o, h * J.high, -dz + dx * o, dx, dz);
+    if (p) { F.hit(p, dx, dz, cut, cut * C.deep, true); F.punch(p, -dx * C.punch / unit, 0.4 * C.punch / unit, -dz * C.punch / unit, C.reach / unit); }
+  }
   // a part cut free: a body of its own from here (or, a crumb, a drop of goo)
   _drop(part, v, free, to) {
     if (!part.flesh) { const o = [0, 0, 0]; to ? to(...part.at, o) : ([o[0], o[1], o[2]] = part.at); this.goo?.spray(o[0], o[1], o[2], 1, v.hex ?? v.S.color, { speed: [0.3, 1.5], up: [0, 1], size: D.flesh.goo.size }); return; }
@@ -1106,8 +1112,8 @@ export class Actors {
     const p = v.root.position, a0 = Math.random() * Math.PI * 2;
     const cracks = Array.from({ length: BD.cracks }, (_, i) => ({ a: a0 + (i / BD.cracks) * Math.PI * 2 + (Math.random() - 0.5) * 0.5, d: e.r * 0.6 }));
     const scale = v.own ? v.root.scale.x : v.body.scale.x;
-    this.throes.push({ v, e, w, t: 0, pop: 0, crackT: 0, x: p.x, y: p.y, z: p.z, scale, cracks, emissive: v.mat?.emissive?.getHex?.() ?? null });
-    v.squash.scale.set(1, v.squat ?? 1, 1);
+    this.throes.push({ v, e, w, flesh: BD.flesh.on && this._fleshy(v, { size: e.size, r: e.r }), t: 0, pop: 0, crackT: 0, x: p.x, y: p.y, z: p.z, scale, cracks, emissive: v.mat?.emissive?.getHex?.() ?? null });
+    v.squash.scale.set(1, v.squat ?? 1, 1); if (v.auraRing) v.auraRing.visible = false;   // (v193: a dead boss is no danger, so its ring is gone)
     this.fx?.shake?.(BD.shake[0]);
     return true;
   }
@@ -1121,14 +1127,15 @@ export class Actors {
       // the body: a shudder that rises, a slow swell, a white flash that comes faster and faster
       const calm = CALM.value, sh = BD.shudder * u * (1 - calm) * e.r;
       v.root.position.set(th.x + (Math.random() - 0.5) * 2 * sh, th.y, th.z + (Math.random() - 0.5) * 2 * sh);
-      const k = th.scale * (1 + BD.swell * u * u);
+      const TF = th.flesh ? BD.flesh : null, k = th.scale * (1 + (TF ? TF.swell : BD.swell) * u * u);
       if (v.own) v.root.scale.setScalar(k); else v.body.scale.setScalar(k);
       const hz = BD.flash[0] + (BD.flash[1] - BD.flash[0]) * u * u;
       th.ph = (th.ph ?? 0) + dt * (calm ? Math.min(hz, BD.flashCalm) : hz);   // v180: REDUCE MOTION holds the flashing at a few a second
       const lit = Math.sin(th.ph * Math.PI * 2) > 0.2;
-      if (v.mat?.emissive) v.mat.emissive.setHex(lit ? hex : 0x000000).lerp(_white, lit ? BD.whiten * (0.4 + 0.6 * u) : 0);
+      if (v.mat?.emissive) v.mat.emissive.setHex(lit ? hex : 0x000000).multiplyScalar(TF ? TF.tint : 1).lerp(_white, lit ? (TF ? TF.whiten : BD.whiten) * (0.4 + 0.6 * u) : 0);
+      if (TF) { v.root.updateMatrixWorld(true); if (v.flesh) this._stepFlesh(v, dt); }
       // the cracks: light and dark goo run out along each line
-      if ((th.crackT -= dt) <= 0) {
+      if (!TF && (th.crackT -= dt) <= 0) {
         th.crackT = BD.crackEvery;
         const C = BD.crackLight, G = BD.crackGoo, len = e.r * BD.crackLen;
         for (const c of th.cracks) {
@@ -1147,7 +1154,8 @@ export class Actors {
         const a = Math.random() * Math.PI * 2, px = th.x + Math.cos(a) * e.r * 0.8, pz = th.z + Math.sin(a) * e.r * 0.8, P = BD.popLight;
         if (this.goo) this.goo.spray(px, e.r * 0.8, pz, BD.popN, hex, { dx: Math.cos(a), dz: Math.sin(a), cone: 0.9, speed: [3, 8], up: [2, 6] });
         else this.spray(px, pz, BD.popN, hex, BD.popSize);
-        if (this.light.bursts.length < LB) this.light.bursts.push({ x: px, z: pz, r: P.r, k: P.k, life: P.life, max: P.life, hex });
+        if (!TF && this.light.bursts.length < LB) this.light.bursts.push({ x: px, z: pz, r: P.r, k: P.k, life: P.life, max: P.life, hex });
+        if (TF) this._biteAt(v, a, e, TF.cut);
         this.fx?.shake?.(BD.shake[0]);
       }
       if (th.t < BD.dur) continue;
@@ -1156,7 +1164,7 @@ export class Actors {
       v.root.position.set(th.x, th.y, th.z);
       if (v.mat?.emissive && th.emissive != null) v.mat.emissive.setHex(th.emissive);
       this.views.set(e.id, v);
-      const fin = { ...e, r: e.r * BD.final, throeDone: true };
+      const fin = { ...e, r: e.r * (th.flesh ? BD.flesh.final : BD.final), dim: th.flesh ? BD.flesh.light : 1, throeDone: true };
       this.onEvent(fin, th.w);
       this.fx?.shake?.(BD.shake[1]);
       this.fx?.sound?.({ type: 'kill', kind: e.kind, x: e.x, z: e.z, m: 1 });
