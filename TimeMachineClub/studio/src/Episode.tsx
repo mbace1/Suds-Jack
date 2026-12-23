@@ -1,13 +1,13 @@
 import React from 'react';
 import {AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame, random} from 'remotion';
 import {Audio, Video} from '@remotion/media';
-import {loadFont as loadLilita} from '@remotion/google-fonts/LilitaOne';
-import {loadFont as loadAtk} from '@remotion/google-fonts/AtkinsonHyperlegible';
+import {loadLilita as loadLilita} from './fonts';
+import {loadAtk as loadAtk} from './fonts';
 import {Data, P, SAFE, Shot, Word, seg, springT, inOutCubic, outExpo, lerp, inOutSine} from './lib';
 import {Toko, Expr, Pose, Carrier} from './Toko';
 import {Temple3D} from './Temple3D';
-const {fontFamily: DISPLAY} = loadLilita('normal', {weights: ['400'], subsets: ['latin', 'latin-ext']});
-const {fontFamily: BODY} = loadAtk('normal', {weights: ['700'], subsets: ['latin', 'latin-ext']});
+const {fontFamily: DISPLAY} = loadLilita();
+const {fontFamily: BODY} = loadAtk();
 const TR = 0.55; // transition length (s)
 
 // ---------- grade: warm paper multiply, grain, vignette ----------

@@ -1,5 +1,7 @@
 # Word films (Finnish): the format
 
+**Superseded as a film format, 23 Dec 2026, night:** the owner wants the narrated look of episodes 1 and 2 as the base. The word trick below is now one short scene inside a narrated episode (see `episodes/ep03`). The rules about letters, the face and comments still hold.
+
 **State: draft, 23 Dec 2026. The owner said of the first draft and stills: "These are cool". Nothing is approved for posting.** The channel guide (`README.md`) wins wherever this file disagrees.
 
 Finnish history told through the history of Finnish words: who made this word, when, and what did people say before?

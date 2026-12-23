@@ -1,0 +1,20 @@
+{
+ "id": "ep03_fi", "ep": "ep03", "lang": "fi", "mode": "recording", "gap": 0.42, "lead": 0.9,
+ "sentences": [
+  "Kuume! Tiesitkö, että joku keksi tämän sanan?",
+  "Hän oli lääkäri nimeltä Elias Lönnrot.",
+  "Melkein kaksisataa vuotta sitten hän hoiti potilaita Kajaanissa.",
+  "Kaupungissa ei ollut edes sairaalaa!",
+  "Sitten Elias sairastui itsekin, ja hän oli sairaana kuusi viikkoa.",
+  "Helsingissä luultiin jo, että hän oli kuollut!",
+  "Mutta hän parani ja jatkoi työtään.",
+  "Lääkäri tarvitsi sanoja, joita suomen kielessä ei vielä ollut.",
+  "Niinpä hän otti sanan kuuma ja vaihtoi yhden kirjaimen.",
+  "Kuuma. Kuume!",
+  "Hän keksi myös sanat laskimo, valtimo ja muste.",
+  "Ja samaan aikaan hän keräsi vanhoja runoja, joista syntyi Kalevala!",
+  "Kun seuraavan kerran mittaat kuumeen, muista: sanatkin on joku keksinyt."
+ ],
+ "highlight": ["Kuume!", "lääkäri", "Lönnrot.", "kaksisataa", "Kajaanissa.", "sairaalaa!", "sairastui", "kuusi", "kuollut!", "parani", "sanoja,", "kuuma", "yhden", "Kuuma.", "laskimo,", "valtimo", "muste.", "runoja,", "Kalevala!", "kuumeen,", "keksinyt."],
+ "voice": "piper fi_FI-harri-medium (guide voice, never published)", "rate": "0%"
+}

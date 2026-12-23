@@ -35,6 +35,18 @@ bash render.sh                                  # renders/tmc_proof_en.mp4, tmc_
 
 Software WebGL (`--gl=swangle`) renders about 6 frames a second on 8 CPU cores.
 
+## Episode 3 onwards: Finnish word stories
+
+`episodes/specs/ep03_fi.json` is the script. The order is: voice, picture, sound.
+
+```sh
+python tools/fetch_ep03.py                                             # the old pictures, slowly
+python pipeline/guide_voice.py episodes/specs/ep03_fi.json <piper fi_FI-harri-medium.onnx>    # review only; or put the owner's s0.mp3, s1.mp3 ... in work/ep03_fi/
+WHISPER=<faster-whisper model> python pipeline/ep_prep.py episodes/specs/ep03_fi.json         # words and times
+VSCO_DIR=audio_src/vsco SWITCH=lib/sounds/switch.ogg python pipeline/ep_audio.py ep03_fi      # the mix
+cd studio && npx remotion render ep03-fi ../renders/ep03_fi.mp4 --gl=swangle
+```
+
 ## Voice
 
 The proof uses a placeholder TTS voice, **internal only, not licensed for publishing**. The final narration is Toko's own recording: set `"voice": {"mode": "recording", "recording": "path/to/narration.wav", ...}` in the scene file; `prep.py` finds the words with Whisper and cuts the sentences. The host does not lip-sync.

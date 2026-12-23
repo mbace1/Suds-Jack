@@ -5,6 +5,7 @@ import type {Data} from './lib';
 import {KidReel} from './reel/Reel';
 import {KidReelV2} from './reel/ReelV2';
 import {Ep1, Ep2} from './episodes/Episodes';
+import {Ep3} from './episodes/Kuume';
 import {JarOnly} from './reel/Reel3D';
 const calcEp = (id: string) => async () => { const tl = await (await fetch(staticFile(`${id}/timeline.json`))).json(); return {durationInFrames: tl.frames, props: {tl}}; };
 const calcReel2 = async () => { const tl = await (await fetch(staticFile('reel/timeline_v2.json'))).json(); return {durationInFrames: tl.frames, props: {tl}}; };
@@ -27,6 +28,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ep02-fi" component={Ep2 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep02_fi') as any} />
     <Composition id="ep01-ja" component={Ep1 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep01_ja') as any} />
     <Composition id="ep02-ja" component={Ep2 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep02_ja') as any} />
+    <Composition id="ep03-fi" component={Ep3 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep03_fi') as any} />
     <Still id="jar-cut" component={JarOnly} width={600} height={900} />
     <Still id="kid-sheet" component={ModelSheet} width={2000} height={1560} />
     <Still id="kid-sheet-blue" component={ModelSheet} defaultProps={{carrier: "blue"}} width={2000} height={1560} />

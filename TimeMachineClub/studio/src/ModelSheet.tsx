@@ -1,8 +1,8 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {loadFont} from '@remotion/google-fonts/LilitaOne';
+import {loadLilita as loadFont} from './fonts';
 import {Toko, CARRIERS, Carrier, Expr, Pose} from './Toko';
-const {fontFamily} = loadFont('normal', {weights: ['400'], subsets: ['latin']});
+const {fontFamily} = loadFont();
 // Model sheet drawn by the code rig itself (the guide forbids a generated or re-drawn face: the face is the traced master).
 const opts: Carrier[] = ['sky', 'blue', 'purple', 'green'];
 const cells: [string, Expr, Pose, number][] = [

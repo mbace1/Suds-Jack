@@ -1,8 +1,8 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
-import {loadFont} from '@remotion/google-fonts/LilitaOne';
+import {loadLilita as loadFont} from './fonts';
 import {Toko, Expr, Pose} from './Toko';
-const {fontFamily} = loadFont('normal', {weights: ['400'], subsets: ['latin']});
+const {fontFamily} = loadFont();
 const cells: [string, Expr, Pose, number][] = [
   ['Happy', 'happy', 'idle', 0.3], ['Blink', 'happy', 'idle', 0.88], ['Curious', 'curious', 'curious', 0.3], ['Surprised', 'surprised', 'idle', 0.3],
   ['Laughing', 'laughing', 'idle', 0.3], ['Thinking', 'thinking', 'curious', 0.3], ['Proud', 'proud', 'idle', 0.3], ['Point', 'happy', 'point', 0.3], ['Wave', 'happy', 'wave', 0.1],

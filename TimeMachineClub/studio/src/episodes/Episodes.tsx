@@ -7,8 +7,8 @@ import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
-import {loadFont as loadLilita} from '@remotion/google-fonts/LilitaOne';
-import {loadFont as loadAtk} from '@remotion/google-fonts/AtkinsonHyperlegible';
+import {loadLilita as loadLilita} from '../fonts';
+import {loadAtk as loadAtk} from '../fonts';
 import {continueRender, delayRender} from 'remotion';
 import {P, SAFE} from '../lib';
 import {Expr} from '../Toko';
@@ -19,18 +19,18 @@ import {sk, imp, lerp, seg, springT, clamp01, inOutCubic} from '../reel/anim';
 const {fontFamily: DISPLAY} = loadLilita(); const {fontFamily: BODY} = loadAtk();
 const JP_FONT = '"Noto Sans CJK JP", "Noto Sans JP", sans-serif';
 const dispFont = (lang: string) => (lang === 'ja' ? JP_FONT : DISPLAY);
-const bodyFont = (lang: string) => (lang === 'ja' ? JP_FONT : BODY);
+export const bodyFont = (lang: string) => (lang === 'ja' ? JP_FONT : BODY);
 export type ETL = {id: string; lang: 'en' | 'fi' | 'ja'; sentences: {i: number; s: number; e: number}[]; words: {w: string; s: number; e: number; sent: number; hl: boolean}[]; end: number; total: number; frames: number};
-const wordT = (tl: ETL, sent: number, starts: string) => { const w = tl.words.find((x) => x.sent === sent && x.w.toLowerCase().startsWith(starts.toLowerCase())); return w ? w.s : tl.sentences[sent].s + 0.5; };
-const Cap: React.FC<{tl: ETL; T: number; y: number}> = ({tl, T, y}) => {
+export const wordT = (tl: ETL, sent: number, starts: string) => { const w = tl.words.find((x) => x.sent === sent && x.w.toLowerCase().startsWith(starts.toLowerCase())); return w ? w.s : tl.sentences[sent].s + 0.5; };
+export const Cap: React.FC<{tl: ETL; T: number; y: number}> = ({tl, T, y}) => {
   const w = tl.words.filter((x) => T >= x.s - 0.05 && T < x.e + 0.25).slice(-2); if (!w.length || T > tl.end) return null;
   const ja = tl.lang === 'ja', maxFs = ja ? 76 : 88, charW = ja ? 80 : 45;
   const est = w.reduce((a, x) => a + x.w.length * charW + 34, 0) + 10 * (w.length - 1), fs = Math.min(maxFs, Math.floor((maxFs * (1080 - SAFE.left - SAFE.right - 8)) / Math.max(est, 1)));
   return <div style={{position: 'absolute', left: SAFE.left, right: SAFE.right, top: y + (maxFs - fs) * 0.45, whiteSpace: 'nowrap', textAlign: 'center', fontFamily: dispFont(tl.lang), fontWeight: ja ? 700 : undefined, fontSize: fs, lineHeight: 1.15, color: '#fff', WebkitTextStroke: `${(10 * fs) / 88}px ${P.ink}`, paintOrder: 'stroke fill'}}>
-    {w.map((x, i) => <span key={i} style={{background: x.hl ? P.gold : 'transparent', color: x.hl ? P.ink : '#fff', WebkitTextStroke: ja && x.hl ? '0px transparent' : undefined, borderRadius: 18, padding: '0 12px', margin: '0 5px'}}>{x.w}</span>)}</div>;
+    {w.map((x, i) => <span key={i} style={{background: x.hl ? P.gold : 'transparent', color: x.hl ? P.ink : '#fff', WebkitTextStroke: x.hl ? '0px transparent' : undefined, borderRadius: 18, padding: '0 12px', margin: '0 5px'}}>{x.w}</span>)}</div>;
 };
 /** generic brief beat: hop in from a side, react at t0 (optional jump), hop out. Faces: approved set only. */
-const rigReact = (T: number, t0: number, o: {x: number; from: 1 | -1; expr0: Expr; expr1: Expr; jump?: boolean; y?: number; s?: number; point?: [number, number]}): R3 | null => {
+export const rigReact = (T: number, t0: number, o: {x: number; from: 1 | -1; expr0: Expr; expr1: Expr; jump?: boolean; y?: number; s?: number; point?: [number, number]}): R3 | null => {
   const t = T - t0; if (t < -1.0 || t > 1.4) return null;
   const inn = hop3(t, -0.95, -0.5, 0.3), out = hop3(t, 0.9, 1.3, 0.3), j = o.jump ? hop3(t, 0.08, 0.5, 0.45) : {y: 0, stretch: 0, p: 0, x: 0};
   const land = imp(t, -0.5, -0.15, 0.3, 17) + (o.jump ? imp(t, 0.5, -0.2, 0.3, 16) : 0), antic = -0.13 * Math.exp(-((t - 0.02) ** 2) / 0.003) * (o.jump ? 1 : 0) - 0.1 * Math.exp(-((t - 0.86) ** 2) / 0.003);
@@ -46,11 +46,11 @@ const rigReact = (T: number, t0: number, o: {x: number; from: 1 | -1; expr0: Exp
 };
 const HOLD: Record<string, number> = {ep01_en: 0.4, ep01_fi: 1.1, ep01_ja: 0.4, ep02_en: 0, ep02_fi: 0.5, ep02_ja: 0.2};
 /** hold a rig's rest pose for `ex` extra seconds at time tp (same single appearance, a little longer; a gentle breathing bob keeps it alive) */
-const hold = (f: (T: number) => R3 | null, tp: number, ex: number) => (x: number): R3 | null => {
+export const hold = (f: (T: number) => R3 | null, tp: number, ex: number) => (x: number): R3 | null => {
   if (ex <= 0) return f(x); const t = x < tp ? x : x < tp + ex ? tp : x - ex; const R = f(t);
   if (R && x >= tp && x < tp + ex) { const u = (x - tp) / ex; return {...R, y: R.y + 0.012 * Math.sin(2 * Math.PI * Math.max(1, Math.round(ex)) * u)}; } return R;
 };
-const Kid: React.FC<{f: (T: number) => R3 | null; T: number}> = ({f, T}) => <KidOverlay R={lag(f, T)} />;
+export const Kid: React.FC<{f: (T: number) => R3 | null; T: number}> = ({f, T}) => <KidOverlay R={lag(f, T)} />;
 const Badge: React.FC<{text: string; sub: string; k: number; lang?: string}> = ({text, sub, k, lang = 'en'}) => (
   <div style={{position: 'absolute', left: SAFE.left + 12, top: SAFE.top + 40, padding: '16px 30px', borderRadius: 26, background: P.papyrus, border: `6px solid ${P.ink}`, boxShadow: `0 12px 0 ${P.ink}`, fontFamily: dispFont(lang), fontWeight: lang === 'ja' ? 700 : undefined, color: P.ink, fontSize: lang === 'ja' && text.length > 5 ? 64 : 88, transform: `scale(${k})`, transformOrigin: '0 0'}}>
     <span style={{fontSize: lang === 'ja' ? 36 : 42, display: 'block', marginBottom: lang === 'ja' ? 2 : -8, color: P.terracotta}}>{sub}</span>{text}</div>
@@ -58,7 +58,7 @@ const Badge: React.FC<{text: string; sub: string; k: number; lang?: string}> = (
 const Grains: React.FC<{t: number; n?: number; color?: string}> = ({t, n = 70, color = '#fffaf0'}) => (
   <svg width="1080" height="1920" style={{position: 'absolute'}}>{Array.from({length: n}).map((_, i) => { const x = (i * 137.5) % 1000 + 40, sp = 380 + (i % 7) * 60, y = ((t * sp + i * 97) % 1300) + 300; return <circle key={i} cx={x + Math.sin(t * 2 + i) * 8} cy={y} r={3 + (i % 3)} fill={color} opacity={0.85} />; })}</svg>
 );
-const EndCard: React.FC<{tl: ETL; src: string}> = ({tl, src}) => (
+export const EndCard: React.FC<{tl: ETL; src: string}> = ({tl, src}) => (
   <AbsoluteFill>
     <Paper />
     <div style={{position: 'absolute', top: 700, left: SAFE.left, right: SAFE.right, textAlign: 'center', fontFamily: dispFont(tl.lang), fontWeight: tl.lang === 'ja' ? 700 : undefined, fontSize: tl.lang === 'ja' ? 80 : 104, color: P.terracotta, WebkitTextStroke: `8px ${P.ink}`, paintOrder: 'stroke fill', whiteSpace: 'nowrap'}}>{tl.lang === 'fi' ? 'Aikakoneklubi' : tl.lang === 'ja' ? 'タイムマシンクラブ' : 'Time Machine Club'}</div>
@@ -66,7 +66,7 @@ const EndCard: React.FC<{tl: ETL; src: string}> = ({tl, src}) => (
     <div style={{position: 'absolute', top: 1380, left: SAFE.left, right: SAFE.right, textAlign: 'center', fontFamily: bodyFont(tl.lang), fontSize: 28, color: P.ink, opacity: 0.7}}>{tl.lang === 'fi' ? 'tarkistusversio · väliaikainen ääni' : tl.lang === 'ja' ? 'レビュー版 · 仮ナレーション' : 'review cut · placeholder voice'}</div>
   </AbsoluteFill>
 );
-const Seq: React.FC<{T: number; scenes: [number, React.ReactNode][]}> = ({T, scenes}) => {
+export const Seq: React.FC<{T: number; scenes: [number, React.ReactNode][]}> = ({T, scenes}) => {
   let cur = 0; scenes.forEach(([s], i) => { if (T >= s - 0.2) cur = i; });
   const prev = cur > 0 ? scenes[cur - 1][1] : null; const inWipe = T < scenes[cur][0] + 0.25 && cur > 0;
   return <>{inWipe && prev}{cur > 0 ? <Wipe T={T} at={scenes[cur][0]}>{scenes[cur][1]}</Wipe> : scenes[0][1]}</>;
@@ -101,7 +101,7 @@ const MuseumCard: React.FC<{T: number; t0: number; src: string; label: string; l
       <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></div>
     <div style={{position: 'absolute', left: SAFE.left, right: SAFE.right, top: 1260, textAlign: 'center', opacity: k}}><span style={{fontFamily: bodyFont(lang), fontWeight: 700, fontSize: lang === 'ja' ? 34 : 40, color: P.ink, background: '#fffaf0cc', borderRadius: 14, padding: '6px 18px'}}>{label}</span></div>
   </AbsoluteFill>; };
-const GizaSlit: React.FC<{T: number}> = ({T}) => {
+export const GizaSlit: React.FC<{T: number}> = ({T}) => {
   const t = T - 0.6; const open = sk(t, [[0, 0], [0.35, 1, 0.5, 10], [1.45, 0, 0.7, 12]]); const w = Math.max(0, open) * 300;
   const N = 16, jag = (i: number, k: number) => Math.sin(i * 2.3 + k) * 14 + ((i * 29 + k * 7) % 11) - 5;
   const left = Array.from({length: N + 1}, (_, i) => `${540 - (w / 2) * Math.sin((i / N) * Math.PI) + jag(i, 1) * open},${600 + i * 50}`).join(' ');

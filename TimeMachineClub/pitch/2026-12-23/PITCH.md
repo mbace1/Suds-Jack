@@ -1,6 +1,6 @@
 # Pitch, 23 Dec 2026: looks and ideas for Aikakoneklubi
 
-**Waiting for the owner. Nothing here is approved.**
+**Answered by the owner, 23 Dec:** "These are cool but keep resting look at the original narrated ones. All historical videos and pics and art are up for use." The narrated episodes stay the base; these looks are short accents. *Kuume* was made first: `episodes/ep03/`.
 
 ## Looks
 | | Look | One line | Still |

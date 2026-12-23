@@ -5,7 +5,7 @@ import numpy as np
 SR = 48000
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = json.load(open(sys.argv[1])); ID = S["id"]; L = S["lang"]
-OUT = os.path.join(ROOT, "hh-video", "public", ID); os.makedirs(OUT, exist_ok=True); W = os.path.join(ROOT, "work", ID); os.makedirs(W, exist_ok=True)
+OUT = os.path.join(ROOT, "studio", "public", ID); os.makedirs(OUT, exist_ok=True); W = os.path.join(ROOT, "work", ID); os.makedirs(W, exist_ok=True)
 TTS = os.environ.get("EDGE_TTS", "/workspace/kids-history/v2/bin/edge-tts")
 AF = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,highpass=f=70,afftdn=nf=-30,acompressor=threshold=-21dB:ratio=2.5:attack=8:release=140:makeup=2,equalizer=f=220:t=q:w=1:g=-1.5,equalizer=f=3400:t=q:w=1:g=1.8"
 def rd(f, sr=SR): return np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", f, "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"]), np.float32)
@@ -19,7 +19,7 @@ for i, s in enumerate(S["sentences"]):
 NOW = os.environ.get("NOWHISPER") == "1"
 if not NOW:
     from faster_whisper import WhisperModel
-    m = WhisperModel("small", device="cpu", compute_type="int8")
+    m = WhisperModel(os.environ.get("WHISPER","small"), device="cpu", compute_type="int8")
 GAP = float(S.get("gap", 0.42)); pos = float(S.get("lead", 0.9)); words = []; sent = []
 for i, (s, y) in enumerate(zip(S["sentences"], clips)):
     d = len(y) / SR; sw = S["chunks"][i] if "chunks" in S else s.split(); heard = []

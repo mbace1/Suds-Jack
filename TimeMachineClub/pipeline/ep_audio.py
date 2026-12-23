@@ -6,7 +6,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compose as cp
 SR = 48000; ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ID = sys.argv[1]; EP = ID[:4]; PUB = os.path.join(ROOT, "hh-video", "public", ID); W = os.path.join(ROOT, "work", ID)
+ID = sys.argv[1]; EP = ID[:4]; PUB = os.path.join(ROOT, "studio", "public", ID); W = os.path.join(ROOT, "work", ID)
 tl = json.load(open(f"{PUB}/timeline.json")); FI = tl["lang"] == "fi"; JA = tl["lang"] == "ja"; TOTAL = tl["total"]; N = int((TOTAL + 1) * SR)
 S = [x["s"] for x in tl["sentences"]]
 def wt(sent, st):
@@ -41,8 +41,22 @@ def splash():  # water: noisy burst + falling bubble chirps
     return y
 vo = np.zeros((N, 2), np.float32); v = np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", f"{W}/voice.wav", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]), np.float32)
 put(vo, v, 0.0)
-era = "egypt" if EP == "ep01" else "iceage"
-bed = cp.Score(TOTAL + 1); cp.bed(bed, era, tl["end"] + 0.3)
+era = {"ep01": "egypt", "ep02": "iceage"}.get(EP, "suomi")
+bed = cp.Score(TOTAL + 1)
+if era != "suomi": cp.bed(bed, era, tl["end"] + 0.3)
+else:  # Finland: our own tune on the harp, kept to the five notes of the old five-string kantele (D E F# G A) and to the 5/4 time of rune singing:
+    # eight short notes and two long ones to a line. While Elias is ill only the low string is left. It comes back when he gets well.
+    q = 60 / 88; LN = [([62, 62, 64, 66, 67, 66, 64, 66], [69, 69]), ([69, 67, 66, 64, 66, 64, 62, 64], [62, 62]), ([66, 66, 67, 69, 67, 66, 64, 62], [64, 66]), ([67, 66, 64, 62, 64, 66, 64, 64], [62, 62])]
+    t, n = 0.0, 0; bar = 5 * q
+    while t < tl["end"] - 0.5:
+        ill = S[4] - 0.6 < t + bar * 0.5 < S[6] - 0.2; dark = S[8] - 0.4 < t + 0.4 < S[9] + 0.6
+        bed.add(cp.play_pitched(cp.HARP, 50, bar * 0.8, 0.7, release=1.6), t, 0.42, -0.1)
+        if not ill: bed.add(cp.play_pitched(cp.HARP, 57, 1.0, 0.5, release=1.4), t + 2 * q, 0.24, 0.12); bed.add(cp.hit("Tumba-HitN", n, 0.6), t, 0.22, 0.05)
+        if not ill and not dark:
+            a, b = LN[n % 4]
+            for i, m in enumerate(a): bed.add(cp.play_pitched(cp.HARP, m, q / 2, 0.62 + 0.14 * (i % 2 == 0), release=0.9), t + i * q / 2, 0.30, -0.25 + 0.05 * i)
+            for i, m in enumerate(b): bed.add(cp.play_pitched(cp.HARP, m, q, 0.72, release=1.3), t + (4 + i * 0.5) * q, 0.32, 0.18)
+        t += bar; n += 1
 if era == "iceage":  # EP02's own score: marimba-free, airy flute calls answered by low log drums and a harp shimmer (no Egypt harp ostinato)
     for b, t in enumerate(np.arange(0.0, tl["end"], 60 / 76 * 8)):
         for i, m in enumerate([57, 64, 69, 71, 69, 64]): bed.add(cp.play_pitched(cp.HARP, m, 0.5, 0.5, release=1.0), t + i * 0.39, 0.16, -0.3 + 0.1 * i)
@@ -76,6 +90,14 @@ if EP == "ep01":
     sig.add(cp.hit("Triangle6-Hit", 2, 0.6), S[11] + 0.9, 0.2)   # wedjat eye charm
     cC = S[14] - 0.3; put(fx, scrape(0.5), cC + 0.4, 0.8); sig.add(cp.hit("Tumba-HitN", 0), cC + 0.78, 0.8); sig.add(cp.hit("LogDrumLo_MedM", 0), cC + 0.78, 0.6)
     sig.add(cp.hit("Quinto-HitN", 2), cC + 0.95, 0.4); put(fx, step(), cC + 1.25, 0.6); put(fx, step(), cC + 3.2, 0.3, -0.6)
+elif EP == "ep03":
+    dead, meas = wt(5, "kuollut"), wt(12, "mittaat"); react(dead + 0.1); react(meas + 0.1)
+    hot, swap = wt(8, "kuuma") - 0.35, wt(9, "kuume") - 0.12
+    for i, m in enumerate([62, 64, 66, 67, 69]): sig.add(cp.play_pitched(cp.HARP, m, 0.16, 0.7, release=0.7), hot + i * 0.07, 0.5, -0.2 + 0.1 * i)          # five letters land
+    sig.add(cp.hit("LogDrumLo_MedM", 1), swap + 0.05, 0.7); sig.add(cp.play_pitched(cp.HARP, 74, 0.5, 0.9, release=1.2), swap + 0.2, 0.7, 0.2)                 # the last one is swapped
+    for i, m in enumerate([62, 66, 69, 74, 78, 81]): sig.add(cp.play_pitched(cp.HARP, m, 0.12, 0.6, release=0.6), swap + 0.5 + i * 0.1, 0.34, 0.1)           # the thermometer climbs
+    for i, k in enumerate(["laskimo", "valtimo", "muste"]): sig.add(cp.hit("LogDrumHi_MedM", i), wt(10, k) - 0.02, 0.5); sig.add(cp.play_pitched(cp.HARP, [69, 66, 50][i], 0.3, 0.8, release=0.9), wt(10, k), 0.45)
+    c = wt(12, "sanatkin") - 0.45; put(fx, np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", os.environ["SWITCH"], "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]), np.float32), c + 0.5, 0.9)   # the lamp: a real switch (CC0)
 else:
     pud = wt(5, "lätäk" if FI else "水たまり" if JA else "puddles"); yrs = wt(9, "約2万1千" if JA else "21"); earl = wt(11, "aiemmin" if FI else "早く" if JA else "earlier"); jump = wt(12, "hyppäät" if FI else "ジャンプ" if JA else "jump")
     react(pud); put(fx, splash(), pud + 0.5, 0.9)
@@ -97,6 +119,6 @@ subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", "acompressor=threshold=-18dB:ratio=2.2:attack=15:release=250,alimiter=limit=0.85:level=false", lim], check=True)
 mj = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", lim, "-af", "loudnorm=I=-14:TP=-1.5:LRA=9:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr; mj = json.loads(mj[mj.rindex("{"):mj.rindex("}") + 1])
 gain = -14.0 - float(mj["input_i"])
-subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", lim, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.83:level=false:attack=3:release=50", "-ar", str(SR), fin], check=True)
+subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", lim, "-af", f"volume={gain:.2f}dB,alimiter=limit=0.82:level=false:attack=3:release=50", "-ar", str(SR), fin], check=True)
 o = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", fin, "-af", "loudnorm=print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr; o = json.loads(o[o.rindex("{"):o.rindex("}") + 1])
 print(ID, "mix", o["input_i"], "LUFS", o["input_tp"], "dBTP", "total", TOTAL)
