@@ -214,6 +214,8 @@ const CSS = `
 .evStk em.usually{background:#dff0e3;color:#2f6b3a}.evStk em.maybe{background:#fff1c7;color:#7a5a00}.evStk em.long{background:#fde0d4;color:#a13d1d}
 .evPrimary .evStk em.usually{background:#3f7a45;color:#fff}.evPrimary .evStk em.maybe{background:#ffcc00;color:#15262b}.evPrimary .evStk em.long{background:#e2683c;color:#fff}
 .evStk .or{opacity:.7;margin:0 2px}
+.evWay{display:block;font-size:11.5px;font-weight:600;line-height:1.25;color:#52636b;white-space:normal}.evPrimary .evWay{color:#cfe0e6}
+.evWay b{font-weight:800;color:#a13d1d}.evPrimary .evWay b{color:#ffb59a}
 /* v3.18: the menus wear the game's own lower third (owner: "This same lower third look, should be used in
    menus and the intro screen"): the card sits at the foot of an approved picture, with the same pill buttons */
 .veil{align-items:flex-end;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(237,242,238,.28)}
@@ -226,12 +228,15 @@ const CSS = `
 .veil .run{border-radius:999px;border:1.5px solid #233d4d;min-height:46px;padding:2px 14px}
 .veil .run.on{background:#233d4d;color:#fff;border-color:#233d4d}.veil .run.on small{color:#cfe0e6}
 .veil .run.locked{border:1.5px dashed #b9c2bd;color:#69777a}
+.veil .runList.solo .run.on{background:#eef5ef;color:#15262b}.veil .runList.solo .run.on small{color:#52636b}   /* the only run: START is the one navy button */
 .veil .mutHead{margin-top:10px}
 .playsText{white-space:pre-wrap;font-size:11px;line-height:1.45;max-height:200px;overflow:auto;text-align:left}
 #title .card{max-height:min(60dvh,600px)}
+/* a short phone: the card takes more of it, so the pitch and the goal stand above START */
+@media (max-height:700px) and (orientation:portrait){#title .card{max-height:74dvh}#title .versionHero{margin-top:2px}#title .card>.hint,#title .cardBody>p{margin-top:6px}}
 @media (orientation:landscape){#title .card{max-height:calc(100dvh - 24px)}}
 .veil a.btn{display:block;text-align:center;text-decoration:none;line-height:1.25;padding:13px 12px}
-.veil #play{position:sticky;bottom:-12px;z-index:2;box-shadow:0 0 0 6px #fffdf7,0 -10px 14px 2px #fffdf7}
+.veil #play{position:sticky;bottom:-12px;z-index:2;margin-top:16px;box-shadow:0 0 0 6px #fffdf7,0 -6px 8px 2px #fffdf7}
 /* v3.18: three at every choice; the third sometimes special (gold), now and then very special */
 .ev3 .evBtn{min-height:46px;padding:6px 14px}.ev3{gap:6px!important}
 .evTier{display:block;font-size:9.5px;font-weight:900;letter-spacing:1.6px;line-height:1;margin-bottom:2px}
@@ -249,7 +254,7 @@ const CSS = `
 .v3stamp .pts{font-size:16px;font-weight:800;color:#3f7a45}
 .v3stamp .inside{font-size:13px;color:#4d5a5e;font-style:italic}
 .v3stamp .xtra{font-size:12px;font-weight:700;color:#233d4d}.v3stamp .xtra.strike{color:#b34a36;letter-spacing:1px;font-weight:900}.v3stamp .xtra.note{font-weight:400;font-style:italic;color:#6b5a2e}
-.v3strip .race{color:#b5532c;font-weight:700}.v3strip .race.late{text-decoration:line-through}
+.v3strip .race{color:#b5532c;font-weight:700}#v3.night .v3strip .left{color:#a9b7bf}#v3.night .v3strip .left.late,#v3.night .v3strip .race{color:#ffb59a}.v3strip .race.late{text-decoration:line-through}
 .v3stamp.rare{border-color:#c9a24a;background:#fffaf0}.v3stamp.rare .big{color:#8a6802}
 .v3stamp.wxs{border-color:#33b2d2}.v3stamp.wxs .big{color:#176b73}
 .v3rev{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#fffdf7;border:2px solid #233d4d;box-shadow:0 6px 20px rgba(21,38,43,.22);animation:v3bump .4s cubic-bezier(.2,.9,.3,1.35) both}
@@ -435,12 +440,14 @@ function paintTitle() {
   const n = $('shiftNo'); if (n) n.hidden = true;
   const all = Runs.loadRuns(), star = k => '★'.repeat(k) + '☆'.repeat(3 - k), row = $('mutRow');
   // (v3.26) the long shift sits after the ladder, opened by EASY; its line is its best, in jobs
-  if (row) row.innerHTML = `<p class="mutHead">RUNS</p><div class="runList">${[...Runs.RUNS, Runs.LONG].map((r, i) => {
+  // and until EASY is done the ladder is the run you can play and what it opens, not a wall of locks
+  const fresh = !all.easy?.done, ladder = [...Runs.RUNS, Runs.LONG].filter(r => !fresh || r.id === RUN.id || Runs.unlocked(r.id, all));
+  if (row) row.innerHTML = `<p class="mutHead">RUNS</p><div class="runList${fresh ? ' solo' : ''}">${ladder.map((r, i) => {
     const open = Runs.unlocked(r.id, all), rec = all[r.id], prev = Runs.BY_ID[r.opens] || Runs.RUNS[i - 1];
     const what = r.endless ? `${r.title} · ${rec.best ? `best ${rec.best} jobs` : 'no end'}` : `${r.title} · ${r.target} jobs`;
     return open ? `<a class="run${r.id === RUN.id ? ' on' : ''}" href="${Runs.runHref(r.id, location.search)}" data-run="${r.id}"${r.id === RUN.id ? ' aria-current="true"' : ''}><span class="runG" aria-hidden="true">${r.glyph}</span><span class="runT"><b${r.short ? ' class="runN"' : ''}>${esc(r.name)}</b>${r.short ? `<b class="runNs">${esc(r.short)}</b>` : ''}<small>${esc(what)}</small></span><span class="runS" title="${rec.stars} stars">${rec.done ? star(rec.stars) : ''}</span></a>`
       : `<span class="run locked" data-run="${r.id}" aria-disabled="true"><span class="runG" aria-hidden="true">🔒</span><span class="runT"><b>${esc(r.name)}</b><small>finish ${esc(prev.name)} to open</small></span></span>`;
-  }).join('')}</div>${missionList(all)}<p class="hint mutBlurb">${esc(RUN.blurb)}</p>`;
+  }).join('')}</div>${fresh ? `<p class="hint opensNext">${esc(Runs.RUNS[1].name)} opens when ${esc(Runs.RUNS[0].name)} is done</p>` : missionList(all)}<p class="hint mutBlurb">${esc(RUN.blurb)}</p>`;
   // the daily, the week and LIVE are still the real-time game, and still the
   // reward for clearing NIGHT (owner: ladder first)
   const extras = Runs.extrasOpen(all);
@@ -568,7 +575,7 @@ function paintHud() {
   const strip = $('v3strip');
   if (job) { strip.hidden = false; const m = job.mult;
     const sealed = !dropOf(job), race = job.rival ? `<span class="left race${S.clock > job.rival.until ? ' late' : ''}">beat her by ${J.clockAt(S, job.rival.until)}</span>` : '';
-    strip.innerHTML = `${parcelHtml(job.cargo, { max: 15 })}<span>${esc(job.regular ? job.regular.name : J.cargoWord(job.cargo))}</span><span aria-hidden="true">→</span><b>${sealed ? `SEALED · ${esc(job.sealed.family)}` : esc(net.name(job.to).toUpperCase())}</b><span class="fee">€${job.fee}</span>${m !== 1 ? `<span class="mult${m < 1 ? ' down' : ''}">×${+m.toFixed(2)}</span>` : ''}${race || `<span class="left${left < 0 ? ' late' : ''}">${left < 0 ? `late by ${Math.ceil(-left / 60)} min` : `${Math.max(1, Math.ceil(left / 60))} min left`}</span>`}`; }
+    strip.innerHTML = `${parcelHtml(job.cargo, { max: 15 })}<span>${esc(job.regular ? job.regular.name : J.cargoWord(job.cargo))}</span><span aria-hidden="true">→</span><b>${sealed ? `SEALED · ${esc(job.sealed.family)}` : esc(net.name(job.to).toUpperCase())}</b><span class="fee">€${job.fee}</span>${m !== 1 ? `<span class="mult${m < 1 ? ' down' : ''}">×${+m.toFixed(2)}</span>` : ''}${race || `<span class="left${left < 0 ? ' late' : ''}">${left < 0 ? `late by ${watch(-left)}` : `${watch(left)} left`}</span>`}`; }
   else strip.hidden = true;
   fitTop();
 }
@@ -595,7 +602,17 @@ function fitTop() {
 // tram ride would be "+1260 s", which nobody can compare at a glance. Under
 // the label, the STAKES (ACT1.md §3): the odds as a word, then what is won,
 // then what is lost — "maybe ×1.3 · or +3:00".
-const price = sec => `+${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+// What is left on the job is told the same way, to the second: rounded up to a
+// minute, a +9:00 tram "fitted" 9 min left and was late. No time, no price.
+const watch = sec => { const s = Math.floor(sec); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const price = sec => sec > 0 ? `<span class="evCost">+${watch(sec)}</span>` : '';
+// Where a route button leaves you: the whole way to the drop, not only this hop.
+// "Late" is the model's word, never read off the rounded minutes.
+function wayHtml(w) {
+  if (!w) return '';
+  const about = `about ${Math.ceil(w.total / 60)} min`, far = w.direct ? 'straight there' : w.late ? about : `${about} to the drop`;
+  return `<small class="evWay">${w.late ? `${far} · <b>too late</b>` : far}</small>`;
+}
 const face = (mood, px = 44) => { const url = moodFace(mood), disc = (MOODS[mood] || MOODS.info).disc; return url ? `<img class="evFace" src="${url}" alt="" width="${px}" height="${px}">` : `<i class="evFace" style="background:${disc}"></i>`; };
 const chipSpans = list => list.map(c => `<span>${esc(c)}</span>`).join(' ');
 function stakesHtml(st) {
@@ -610,7 +627,7 @@ function paintCard(c) {
   const stack = c.options.length > 2 || c.options.some(o => String(tr(o.label)).length > 18 || o.stakes);
   const cls = (o, i) => o.tier === 'very' ? 'evVery' : o.tier === 'special' ? 'evSpecial' : i === 0 ? 'evPrimary' : 'evGhost';
   const tag = o => o.tier === 'very' ? '<span class="evTier">✦ VERY SPECIAL</span>' : o.tier === 'special' ? '<span class="evTier">★ SPECIAL</span>' : '';
-  panel.innerHTML = `<section class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.id ? ` data-card="${c.id}"` : ''}><div class="evHead">${face(c.mood)}<b class="evLine">${c.at ? `<span class="evAt${c.day || c.area ? ' evDay' : ''}">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b></div><div class="evOpts${stack ? ' evStack' : ''}${c.options.length > 2 ? ' ev3' : ''}">${c.options.map((o, i) => `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}><span class="evLb">${tag(o)}<span>${esc(o.label)}</span>${stakesHtml(o.stakes)}</span><span class="evCost">${price(o.price)}</span></button>`).join('')}</div></section>`;
+  panel.innerHTML = `<section class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.id ? ` data-card="${c.id}"` : ''}><div class="evHead">${face(c.mood)}<b class="evLine">${c.at ? `<span class="evAt${c.day || c.area ? ' evDay' : ''}">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b></div><div class="evOpts${stack ? ' evStack' : ''}${c.options.length > 2 ? ' ev3' : ''}">${c.options.map((o, i) => `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}><span class="evLb">${tag(o)}<span>${esc(o.label)}</span>${wayHtml(o.way)}${stakesHtml(o.stakes)}</span>${price(o.price)}</button>`).join('')}</div></section>`;
   const armed = performance.now() + 300;
   panel.querySelectorAll('.eventOpt').forEach(b => b.addEventListener('click', () => { if (performance.now() >= armed) pick(Number(b.dataset.i)); }));
   padGlyphs();

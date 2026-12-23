@@ -447,6 +447,7 @@ export const FI = new Map(Object.entries({
   "earned": "ansaittu",
   "sold": "myyty",
   "delivered": "toimitettu",
+  "straight there": "suoraan perille", "too late": "liian myöhään",
   "WHAT YOU CARRIED": "MITÄ KANNOIT",
   "A seagull lands on your parcel and looks at you like you owe it money.": "Lokki laskeutuu pakettisi päälle ja katsoo sinua kuin olisit sille velkaa.",
   "Shoo it": "Hätistä se",
@@ -809,11 +810,17 @@ const PATTERNS = [
   [/^A march on Mannerheimintie, by the Parliament House\. The (\S+) is halted\.$/, 'Mielenosoitus Mannerheimintiellä, eduskuntatalon kohdalla. Linja $1 on pysäytetty.'],
   [/^(\d+) min left$/, '$1 min jäljellä'],
   [/^late by (\d+) min$/, 'myöhässä $1 min'],
+  // the journey's clock, to the second, and where a route button leaves you
+  [/^(\d+:\d\d) left$/, '$1 jäljellä'],
+  [/^late by (\d+:\d\d)$/, 'myöhässä $1'],
+  [/^about (\d+) min to the drop$/, 'noin $1 min perille'],
+  [/^then (.+)$/, 'sitten $1'],
   [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\. (Two|Three) late drops and the shift is lost; between jobs, pick a perk\.$/, (m, n, h, mm, k) => `${({ Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' })[n]} toimitusta ennen kello ${Number(h)}.${mm}. ${({ Two: 'Kaksi', Three: 'Kolme' })[k]} myöhästymistä ja vuoro on menetetty; keikkojen välissä valitse etu.`],
   [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\. Between jobs, pick a perk\.$/, (m, n, h, mm) => `${({ Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' })[n]} toimitusta ennen kello ${Number(h)}.${mm}. Keikkojen välissä valitse etu.`],
   [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\.?$/, (m, n, h, mm) => `${({ Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' })[n]} toimitusta ennen kello ${Number(h)}.${mm}.`],
   // v2.73: the ladder — a run's name inside a line is translated with it
   [/^(\d+) jobs$/, '$1 keikkaa'],
+  [/^(MEDIUM|HARD|NIGHT) opens when (EASY|MEDIUM|HARD) is done$/, (m, a, b) => `${FI.get(a)} aukeaa, kun ${FI.get(b)} on suoritettu`],
   [/^finish (EASY|MEDIUM|HARD|NIGHT) to open$/, (m, a) => `aukeaa, kun ${FI.get(a)} on suoritettu`],
   // v3.14 — missions (missions.js): a locked one, its jobs, a strike, the draft
   [/^finish (AINO'S MORNING|LOST AND FOUND|EAST OF THE BRIDGE|THE HARBOUR ROUND|THE STICKER) to open$/, (m, a) => `aukeaa, kun ${FI.get(a)} on suoritettu`],
@@ -872,7 +879,7 @@ const PATTERNS = [
   [/^GET OFF lights at (.+)\.$/, 'JÄÄ POIS syttyy pysäkillä $1.'],
   [/^(\S+) is coming for it$/, '$1 tulee hakemaan sen'],
   [/^(\S+) took the (.+) job\.$/, '$1 vei keikan: $2.'],
-  [/^(\S+) delivered$/, '$1 toimitti'],
+  [/^([^\s·]\S*) delivered$/, '$1 toimitti'],   // a name; "· delivered" on the end card is the parcel
   [/^took (.+)$/, 'vei $1'],
   [/^(\d+) days running$/, '$1 päivää putkeen'],
   [/^practice — today's result stands at (.+)$/, 'harjoitus — päivän tulos on $1'],
