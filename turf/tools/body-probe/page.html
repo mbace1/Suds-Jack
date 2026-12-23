@@ -1,0 +1,18 @@
+<!doctype html><script type="importmap">{"imports":{"three":"/pir/web/vendor/three.module.min.js?v=2"}}</script><script type="module">
+import * as T from 'three';import {loadBodies,makeBody} from '/pir/web/fight-module/body.js';import {mstCut} from '/turf/js/mstcut.js';
+const CELL=512,SPAN=3.4;
+const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(CELL,CELL);r.setClearColor(0,0);
+const el=Math.PI/6,cam=new T.OrthographicCamera(-SPAN/2,SPAN/2,SPAN/2,-SPAN/2,.1,40);const dir=new T.Vector3(Math.SQRT1_2*Math.cos(el),Math.sin(el),Math.SQRT1_2*Math.cos(el));cam.position.copy(dir).multiplyScalar(12);cam.position.y+=.8;cam.lookAt(0,.8,0);
+window.make=async(name,equipment,side,rear)=>{const lib=await loadBodies([name]);const scene=new T.Scene();scene.add(new T.HemisphereLight(0xcfe0ff,0x6a5a50,2.5));const k=new T.DirectionalLight(0xffd9a8,3.6);k.position.set(-3,5,2);scene.add(k);
+ const a=makeBody(lib.get(name),{id:'p'+name,side,equipment,appearanceSeed:3},scene);a.ring.visible=a.shadow.visible=false;a.body.children.filter(o=>o.isSkinnedMesh&&o!==a.mesh).forEach(o=>o.visible=false);a.group.rotation.y=rear?Math.PI:0;for(const [n,v] of [['Head',1.38],['LeftHand',1.45],['RightHand',1.45],['LeftFoot',1.22],['RightFoot',1.22]])a.bones.get(n)?.scale.setScalar(v);a.prop.scale.setScalar(1.25);
+ const list=[];const add=(m,t,d,label)=>list.push({m,t,d,label});
+ for(let i=0;i<4;i++)add('idle',i/4,3.3,'idle');for(let i=0;i<8;i++)add('walk',i/8,1.15/1.45,'walk');
+ const act=equipment.includes('handgun')?'shoot':'strike';for(const t of [0,.18,.34,.40,.44,.58,.72,.9])add(act,t,1,act);for(const t of [.05,.12,.25,.4,.7])add('hit',t,1,'hit');for(const t of [.1,.25,.46,.58,.68,1])add('down',t,1,'down');
+ const sheet=document.createElement('canvas');sheet.width=CELL*list.length;sheet.height=CELL;const g=sheet.getContext('2d',{willReadFrequently:true});
+ list.forEach((f,i)=>{a.mode='x';a.play(f.m,f.d);a.unit&&0;if(f.m==='idle')a.time=f.t*3.3;else if(f.m==='walk'){a.elapsed=0;a.at('walk',f.t);}else a.at(f.m,f.t);if(f.m==='idle')a.at('idle',f.t);r.render(scene,cam);g.drawImage(r.domElement,i*CELL,0);});
+ const px=g.getImageData(0,0,sheet.width,CELL).data;let top=CELL,bot=0;for(let y=0;y<CELL;y++)for(let x=0;x<CELL;x++)if(px[(y*sheet.width+x)*4+3]>128){top=Math.min(top,y);bot=Math.max(bot,y);}
+ const scale=58/270,t0=performance.now();const cut=mstCut(px,sheet.width,CELL,{left:0,top:0,right:sheet.width-1,bottom:CELL-1},{height:Math.round(CELL*scale),colours:22,cover:.42});
+ const c=document.createElement('canvas');c.width=cut.w;c.height=cut.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(cut.data),cut.w,cut.h),0,0);
+ a.dispose();return {n:list.length,labels:list.map(f=>f.label),stand:bot-top+1,ms:Math.round(performance.now()-t0),cell:CELL*scale,png:c.toDataURL(),raw:sheet.toDataURL()};};
+window.ready=true;
+</script>
