@@ -18,6 +18,185 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v45 — 2026-09-29
+
+**THE CARDBOARD IS GONE, AND THE BOARD IS DRAWN IN METAL SLUG TACTICS'
+TECHNIQUE.** Owner: *"Let's get rid of the cardboard part of the player
+characters. Also let's aim to make a huge leap into the visuals, more Metal Slug
+Tactics look that was in the art bible."* The bible is ART_REQUEST.md §2, and it
+names the technique in three measurable parts: a hard dark outline carrying the
+whole silhouette, flat fills with no soft edges, a real pixel grid.
+
+**The cardboard.** v38's standee drew a kraft-coloured extrusion behind every
+figure and rested it at 0.42 rad, so the cut edge always showed; moving swept
+the card through 1.3 rad like a Paper Mario turn. All of it is off: yaw is zero
+at rest, mid-stride, mid-swing and mid-fall, and render.js asks the standee for
+zero thickness. A figure faces the camera and flips by mirroring, as an MST
+sprite does. Hop, lean, lunge, recoil and the death fall stay — those are
+motion, not cardboard. Two v38 checks asserted the cardboard itself and are
+inverted rather than deleted.
+
+**The figures** (`js/mstcut.js`, pure, bare-node gated). Every plate is re-cut
+at load onto a 58-pixel figure grid: median-sampled (a mean smears the plates'
+own line art into every fill — the first draft was mud), hard alpha, flattened
+to 18 bands per sprite by k-means seeded MAXIMIN (quantile seeds put every
+centre in the mid-tones and ate the trainers, stripes and eyes), a gentle value
+stretch, a 4-neighbour cleanup and a closed 1px outline. **The height was chosen
+off a contact sheet**, not guessed (`tools/mst-sheet.html`): 29px is the board's
+own grid and collapses a face (ART_REQUEST §2.4's "messy and low detail",
+again), 87px is the plate with an outline, 58px is the first height at which a
+face, a weapon and a pair of trainers are all still a decision. **Three drafts
+were discarded on the way** and each is named in `mstcut.js`.
+
+**The props go through the same cut at the same density** (2 cut pixels per
+board pixel), because a painted bin beside a pixel man is two art languages on
+one board — slaykallio v29's lesson. Thin structure (a bicycle's frame and
+spokes) never reaches half a cut pixel and vanished into a smudge, so props cut
+at 28% coverage.
+
+**The board.** The plate carried a **55-85% black scrim** over the whole
+photograph — most of why the yard read as murk — and every tile had a 55%
+near-black outline. The scrim is 18-42% now and the grid a light hairline, so
+the courtyard is finally visible: buildings, railings, paving, kerb. The plate
+itself is **cut too** (`flattenImage`): median-denoised, snapped to 28 bands
+fitted to itself, lifted, and cleaned by two 3x3 majority passes — the first
+cut was a single-pixel speckle at a phone's zoom, and a majority filter alone
+could not touch it (no band held five of nine). It runs in a **module Worker**
+(`platecut.js`): ~1.2s on a desktop, several seconds on a phone, which on the
+main thread would freeze the board at the start of every encounter. The
+photograph stays up until the cut arrives, and for good if a Worker cannot
+start. Figures stand on a hard drop shadow again (with the card's thickness
+gone their footprint had shrunk to a sliver).
+
+**The nameplate.** The role glyph used to be drawn at `topY + 8` — across every
+figure's face or chest. It lives on a plate over the head now: dark frame,
+faction-coloured cap holding the glyph, HP ticked once per point so damage
+reads as a count.
+
+**A switch, not a replacement** — `Look: pixel (MST) / painted` on the title,
+`?figures=painted` for a link, persisted under `turf.figures` — because a style
+toggle is a comparison. The default is the MST look.
+
+**The ceiling is named, and the seam for going past it is built.** An algorithm
+cannot decide that an eye is one dark pixel. `js/mstart.js` maps a plate to a
+hand-authored sprite; listed, the board draws it and skips the cut. Proven end
+to end with a tinted stand-in before this shipped. `CODEX_BRIEF.md` is the work
+order for filling it: `node tools/mst-export.mjs` writes every cut as a
+native-size scaffold, `--check` runs the art-bible check (`mstProblems`, the one
+definition the gate uses too) on a delivery.
+
+Gates: `smoke.mjs` holds all 32 plates to the bible — a closed outline with no
+figure pixel touching empty space, alpha 0 or 255 only, ≤18 bands, the 58px
+grid, determinism — and asserts **the highlights survive against the draft
+that lost them** (every plate keeps ≥0.92 of its source's 99th-percentile
+brightness; the discarded settings fail that on most plates, so the check can
+tell a good cut from the rejected one). The plate filter is checked against its
+own disabled control, and `mstProblems` passes every cut and fails a painted
+plate. `test/png.mjs` is a 40-line PNG reader so all of this runs on the real
+art in bare node. Balance is untouched and reads identical.
+
+## v44 — 2026-09-26
+
+**THE READING IS ON THE SCREEN NOW, AND THE VERSION LIVES IN ONE FILE.**
+
+v41 built the instrument that answers GDD §9's exit criterion — the one question
+no bot can be asked, because a bot has no clock, never hesitates, never misreads
+a telegraph and never closes the tab. Then it put the answer behind
+`__turf.play.report()` in a **console**, and this game is played on a phone. A
+reading nobody can reach is a reading that does not exist: "open the devtools" is
+the step that ended the loop v41 exists to close, and it went unnoticed for two
+versions because the console works perfectly on the machine the code was written
+on.
+
+- **`reportLines` / `reportText` (playlog.js) are PURE**, like everything else
+  this project trusts: no DOM, no clock, so `smoke.mjs` asserts the WORDING in
+  bare node exactly as it already asserted the numbers. That is not ceremony —
+  two of the lines are written so they cannot be read as a score, and a report
+  that blames the player for the board is a worse instrument than none. *Moves
+  into fire* says closing distance under fire is usually correct; *offered and
+  never used* says a declined skill may be a weak skill rather than a bad
+  decision. Both notes are gated, because both are the point.
+- **The card is CLOSED by default and one line tall.** The result screen already
+  gates Continue behind the skill pick, and pushing that button below the fold to
+  make room for a report about legibility would be its own joke. The toggle is a
+  real `<button>`, so it joins `menuButtons()` and a pad-only player reaches it
+  like everything else here.
+- **It is on the TITLE screen too, and that is where the loudest signal lives.**
+  A quit files its record on `pagehide`; by the next visit there is no result
+  screen left to put it on, so the only place a stopped block can ever be read is
+  the screen you come back to.
+- **One folding of the records** (`sessionSummary`), shared by the card and the
+  console hook, so the panel and `__turf.play.report()` cannot give two answers
+  about one session. `__turf.play.text()` and `.card()` are the seams a harness
+  uses.
+- **`summarise()` was left alone.** Its headline says "too few plays" under three
+  and that is right for an instrument with a sample — but on the card it is the
+  first thing a player sees after their FIRST block, and it reads as a shrug at
+  what they just did. The card substitutes *"one block in — the numbers below are
+  real, the pattern is not yet"*, which is the same claim without the shrug, and
+  the gate asserts the instrument's own wording is unchanged.
+- **Copy, then paste.** The card's whole reason to exist is the loop *play →
+  copy → paste*: one session on a sofa becoming something readable by someone who
+  was not holding the phone. Clipboard access is gated in plenty of contexts, so
+  a refusal falls back to a selected `<textarea>` and says so — a dead button
+  would be worse than no button.
+
+**And a bug the work walked into: the title screen said `v42` while this log said
+`v43`.** A release pin is a number, so it lives in ONE file — slaykallio paid for
+this exact lesson twice (v34 shipped with three files giving three answers) and
+TURF had quietly started down the same road. `VERSION` is one constant in
+`main.js`, written into the title at boot, and two gates now hold it: one fails
+when it disagrees with this log's top entry, one fails if a literal version
+appears in the title markup again. Nothing caught the drift before, because
+nothing was looking.
+
+Nothing is uploaded, there is no leaderboard, and the card says so in its own
+footer. The engine is untouched — `balance.mjs` reads bit-identical, which is the
+only claim worth making about a change that adds a panel.
+
+## v43 — 2026-09-23
+**RULE PROFILES: Piritori's C.11 rules, played on this engine.**
+
+TURF is Option A in piritori-eden: "Turf as the first implementation base for
+the shared battle mechanic" (its DESIGN_AUTHORITY.md, 2026-09-10). A.1 there
+ran this engine, pinned, from Piritori's battle request and measured the
+distance to Piritori's own resolver on the same 200 boards: reach 91.9%,
+odds 80.6%, hp lost 0%, sight 65.9% (design/A1_TURF_BASE.md). The owner said
+yes to closing it on this side. So `js/rules.js` holds **profiles**, and an
+encounter opts in with a `rules` field; TURF's own game is the default
+profile and is **unchanged**.
+
+`'piritori-c11'` switches, each read at the one place its rule forks:
+**armour** that absorbs a blow before hp (a weapon's `pierce` ignores that
+much); a **brace** verb (+2 armour, cap 4) and an **item** verb (a +2
+bandage), both spending the action and never the move, both through
+`resolve` like everything else; **edge cover** — a low wall on ONE face of
+its tile, `[x, y, 'north']`, walked around rather than through, protecting
+only a gun firing in through that face (-25 rather than -30); **supercover
+sight** in which bodies block a shot and no line threads between two walls
+touching at a corner; **no momentum, no drops**; Piritori's **LCG dice**,
+compared in whole percentage points exactly as it does, so a seed rolls the
+same hit in both engines; and **frozen plans** — shown once at the top of the
+round, and a plan the board has broken is cancelled WHOLE, no step and no
+swing, rather than walking somewhere to find nothing to hit.
+
+What it does NOT switch is the rival brain. Which plan a rival picks is the
+candidate's own; the rules it is held to are shared.
+
+**The promise, and how it is kept.** With no `rules` on an encounter, no
+profile field exists anywhere in the state and every code path is the old
+one: `balance.mjs` reads **bit-identical** (53/82/65/32/68/45/12) under all
+four `--los` modes, smoke 177/177, and the four browser gates pass. The new
+`test/rules.mjs` (40 checks) asserts both halves: that a TURF board carries
+no trace of a profile and refuses the new verbs, and that each switch does
+what Piritori's resolver does, with Piritori's numbers. It was checked
+against its own failure: breaking the cover penalty, body-blocking, frozen
+plans or armour in the profile is each caught.
+
+Tokens: `rules.js?v=1` new; `grid.js` 6→7 and `combat.js` 22→23 for their
+bytes, and the importers that moved with them — `abilities` 4→5, `autoplay`
+9→10, `input` 21→22, `render` 29→30, `main` 43→44. One token per module.
+
 ## v42 — 2026-09-20
 **IMPACT (`MST_PARITY` §2.7): a blow says how hard it was.**
 
