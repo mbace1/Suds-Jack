@@ -7,10 +7,10 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=191';
-import WAVES from './tuning/waves.js?v=191';
-import PICKUPS from './tuning/pickups.js?v=191';
-import MUSIC from './tuning/music.js?v=191';
+import { SPECIES } from './tuning/species/index.js?v=192';
+import WAVES from './tuning/waves.js?v=192';
+import PICKUPS from './tuning/pickups.js?v=192';
+import MUSIC from './tuning/music.js?v=192';
 
 export const TUNING = {
   render: {
@@ -202,7 +202,7 @@ export const TUNING = {
       // v123 (owner, 2026-11-08: "push for more lights"): in the neon world the bullets throw `shots` × their light,
       // and every body is a light of its own (render/light.js `bodies`)
       grid:     { sun: 0xffffff, sunI: 1.3, at: [8, 20, 10],    ambient: 0xffffff, ambientI: 0.45, env: 1.0,
-                  shots: 2.0, bodies: { r: 2.4, add: 0.7, k: 0.3, boss: 1.6 } },
+                  shots: 2.0, bodies: { r: 2.4, add: 0.7, k: 0.3, boss: 1.6 }, core: 1.9 },   // v192 `core`: a big yellow cube over the dark grid was khaki
       // v93: the sun from the near left, lower (38°): the long curb on the left throws its shadow onto the slab, every
       // body's shadow falls away toward the far right, and the bodies are lit from the camera's side
       // v121: `hero`, how strong the light the hero carries is in this world (TUNING.light.arena.hero × it): in the sun a
@@ -233,7 +233,7 @@ export const TUNING = {
       river:    { sun: 0xfff4e2, sunI: 1.5, at: [8, 24, 10],     ambient: 0xd8ecff, ambientI: 0.62, env: 1.08, hero: 0.6, core: 1.8 },
       ice:      { sun: 0xfff8ee, sunI: 1.5, at: [-10, 22, 10],   ambient: 0xdceeff, ambientI: 0.66, env: 1.12, hero: 0.3, core: 2.4 },   // v191 `core`: a big gel over the blue ice went brown; its own colour shows
       deep:     { sun: 0x6a8cff, sunI: 1.0, at: [0, 20, 2],     ambient: 0x4a5c8c, ambientI: 0.50, env: 0.7, heroKey: [0.62, 0.74, 0.90], core: 2.0 },
-      core:     { sun: 0xff6ae0, sunI: 1.0, at: [-10, 18, -10], ambient: 0x6c48a8, ambientI: 0.42, env: 1.1 },
+      core:     { sun: 0xff6ae0, sunI: 1.0, at: [-10, 18, -10], ambient: 0x6c48a8, ambientI: 0.42, env: 1.1, core: 1.6 },
     },
     // the floors (render/floor.js `style`), linear rgb. The swirl winds the
     // floor `twist` rad at the drain, falling off as (1 − r/R)^falloff, and
@@ -1391,9 +1391,9 @@ export const TUNING = {
       { name: 'THE SURFACE', look: 'driveway', rail: 0x5555cc, base: [0.079, 0.079, 0.169], gridHi: [0.0, 0.55, 0.50], rule: null, rooms: [{ id: 'first-light' }, { id: 'high-ground' }, { id: 'three-rings', look: 'grid' }, { id: 'first-swarm' }, { id: 'hands-up' }, { id: 'gate-run' }] },
       { name: 'THE WELL', look: 'river', rail: 0x33ccbb, base: [0.030, 0.105, 0.115], gridHi: [0.10, 0.70, 0.60], rule: 'current', rooms: [{ id: 'in-order' }, { id: 'eddy', look: 'grid' }, { id: 'the-sludge', look: 'grid' }, { id: 'flotsam', look: 'grid' }, { id: 'slug-run' }, { id: 'undertow' }] },
       { name: 'THE VEIN', look: 'cistern', rail: 0xdd3344, base: [0.130, 0.030, 0.040], gridHi: [0.85, 0.16, 0.22], rule: 'sweep', rooms: [{ id: 'splitter' }, { id: 'clot', look: 'grid' }, { id: 'pulse', look: 'grid' }, { id: 'spike' }, { id: 'needle', look: 'sewer' }, { id: 'crossfire', look: 'grid' }] },
-      { name: 'THE VOID', look: 'deep', rail: 0x8866cc, base: [0.012, 0.012, 0.022], gridHi: [0.18, 0.10, 0.32], rule: 'dark', rooms: [{ id: 'the-pull', look: 'grid' }, { id: 'lights-out' }, { id: 'six-shots' }, { id: 'orbit', look: 'grid' }, { id: 'deep-end', look: 'grid' }, { id: 'siren', look: 'grid' }] },
+      { name: 'THE VOID', look: 'deep', rail: 0x8866cc, base: [0.012, 0.012, 0.022], gridHi: [0.18, 0.10, 0.32], rule: 'dark', rooms: [{ id: 'the-pull', look: 'grid' }, { id: 'lights-out' }, { id: 'six-shots' }, { id: 'deep-end', look: 'grid' }, { id: 'orbit', look: 'grid' }, { id: 'siren', look: 'grid' }] },
       { name: 'THE FOAM', look: 'ice', rail: 0x99ffee, base: [0.055, 0.105, 0.125], gridHi: [0.60, 1.00, 0.92], rule: 'slip', rooms: [{ id: 'rink', look: 'grid' }, { id: 'salmon' }, { id: 'pack-ice' }, { id: 'breath', look: 'grid' }, { id: 'skate' }, { id: 'bubble-bath', look: 'grid' }] },
-      { name: 'THE KILN', look: 'boiler', rail: 0xffaa33, base: [0.130, 0.060, 0.018], gridHi: [1.00, 0.62, 0.14], rule: 'updraft', rooms: [{ id: 'forge', look: 'grid' }, { id: 'anvil' }, { id: 'bellows' }, { id: 'boil-over', look: 'grid' }, { id: 'crucible', look: 'grid' }, { id: 'the-core', look: 'core' }] },
+      { name: 'THE KILN', look: 'boiler', rail: 0xffaa33, base: [0.130, 0.060, 0.018], gridHi: [1.00, 0.62, 0.14], rule: 'updraft', rooms: [{ id: 'forge', look: 'grid' }, { id: 'anvil' }, { id: 'bellows' }, { id: 'crucible', look: 'grid' }, { id: 'boil-over', look: 'grid' }, { id: 'the-core', look: 'core' }] },
     ],
     // A ROOM IS GRADED ON ITS SCORE (v51, owner 2026-10-27: "Campaign room
     // goals should be score based"; "F is a small but still challenging
@@ -1687,7 +1687,7 @@ export const TUNING = {
       fling: { back: [0.8, 2.4], side: 1.8, up: [3, 5] },
       stiff: 0.09, damp: 0.8, gravity: 12, punch: 26, reach: 0.95, hold: 0.008, rip: 0.8, tears: 14, life: [0.95, 1.2], melt: 0.6, max: 10, small: 0.012,
       die: { stiff: 1, rip: 0.7, open: 4, up: 1.6, push: 1.2 }, goo: { n: 2, speed: [2, 5], up: [1, 4], cone: 0.5, size: { min: 0.04, max: 0.09, skew: 1.3 } },
-      flash: 0.1, shade: 0.75, dark: 0.55 },
+      flash: 0.1, shade: 0.75, dark: 0.4, rich: 0.55 },
     // v191 WHERE IT IS TORN (render/place.js; owner, 22 Dec 2026: "look into the enemies and the arenas. How can we tie all
     // these features and feels in?"). What is cut out of a gel obeys the floor it lies on, as the hero and the living do.
     // Each world's numbers are × the pieces' own: `soft` how hard they pull back to their shape, `gravity`, `friction`,
@@ -1720,6 +1720,7 @@ export const TUNING = {
             life: [0.75, 1.0], melt: 0.38, spread: 1.35, dim: 0.5, flash: 0.07,
             bond: { pull: 0.02, near: 0.4, far: 1.6, hold: [0.1, 0.4], w: 0.17, drops: 0.12 },   // a thread snaps at near … far × the body's radius, or after `hold` s, entry … exit; w × the radius thick
             flesh: 0.34, core: 0.2,                                           // how much paler and brighter a torn face is than the skin
+            edge: { on: true, deep: 7, away: 0.25, fade: 0.32 },             // v192: past the edge of a floor that is a shape, a piece or a half falls: gone `deep` m down, smaller by `away` and darker by `fade` a metre
             hero: 0.62,                                                       // m: he shoves a piece out of his way, so none lies over him
             goo: { base: 0, perR: 4, size: { min: 0.03, max: 0.075, skew: 1.4 } } },
     // 2.0's jelly death (render/jelly.js; the owner's melon-jelly reference,

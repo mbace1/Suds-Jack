@@ -4,11 +4,11 @@
 // rooms (v166) and the week's gauntlet (v167) all measure a room. Shared so the three draw their lines from the same
 // play: `lives`, when given, is what the hero walks in with (the gauntlet's three hits for the whole chain); the
 // result carries what it walks out with.
-import { createWorld, step } from '../js/sim/world.js?v=191';
-import { TUNING as T } from '../js/tuning.js?v=191';
+import { createWorld, step } from '../js/sim/world.js?v=192';
+import { TUNING as T } from '../js/tuning.js?v=192';
 import { readFileSync } from 'node:fs';
-import { rooms } from '../js/sim/director/campaign.js?v=191';
-import { TWISTS, shaped } from '../js/sim/daily.js?v=191';
+import { rooms } from '../js/sim/director/campaign.js?v=192';
+import { TWISTS, shaped } from '../js/sim/daily.js?v=192';
 import { SKILLS, LINE_SKILLS, prng, think } from './bot.mjs';
 import { scoreLines } from './lines.mjs';
 
@@ -54,7 +54,7 @@ export function roomLines(L, world, SEEDS = 16) {
   const one = (turn) => {
     const by = {};
     for (const k of LINE_SKILLS) { const rs = Array.from({ length: SEEDS }, (_, i) => play(L, world, 101 + i * 7, SKILLS[k], turn)); by[k] = { pass: rs.filter((e) => e.outcome === 'clear').length / rs.length, vs: rs.filter((e) => e.outcome === 'clear').map((e) => e.score) }; }
-    return { by, tiers: by.average.pass >= 0.5 ? scoreLines({ sharp: by.sharp.vs, average: by.average.vs, rough: by.rough.vs }, { seeds: SEEDS }) : null };
+    return { by, tiers: by.average.pass >= 0.5 ? scoreLines({ sharp: by.sharp.vs, average: by.average.vs, rough: by.rough.vs }, { seeds: SEEDS, bank: (L.score?.mutators ?? []).includes('bank') }) : null };
   };
   const a = one(false), b = one(true);
   const pass = Object.fromEntries(LINE_SKILLS.map((k) => [k, Math.min(a.by[k].pass, b.by[k].pass)]));

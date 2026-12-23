@@ -19,9 +19,12 @@
 //   node scripts/daily-rooms.mjs --from 2026-12-07 --days 120            write levels/daily.json
 //   node scripts/daily-rooms.mjs --from 2026-12-07 --days 7 --dry        print, write nothing
 //   options: --seeds 16 (a skill an orientation), --strategy-seeds 12, --keep (keep the days already in the file)
+//   node scripts/daily-rooms.mjs --from 2026-12-23 --relines orbit,breath   (v192) those rooms' spawns were edited: every
+//     day already in the file from then on that is built on one of them keeps its room and twist and has its lines measured
+//     again; a day the average bot no longer gets through half the time is reported, and left as it was
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dailySeed } from '../js/sim/rng.js?v=191';
-import { dailyLevel } from '../js/sim/daily.js?v=191';
+import { dailySeed } from '../js/sim/rng.js?v=192';
+import { dailyLevel } from '../js/sim/daily.js?v=192';
 import { prng } from './bot.mjs';
 import { POOL, BAND, twistsFor, lookFor, roomLines, strategyPays } from './room-play.mjs';
 
@@ -35,6 +38,33 @@ const bandOfDay = (wd) => (wd === 0 ? 'show' : wd <= 2 ? 'low' : wd <= 4 ? 'mid'
 
 const dayStr = (d) => d.toISOString().slice(0, 10);
 const old = DRY || !existsSync(OUT) ? null : JSON.parse(readFileSync(OUT, 'utf8'));
+const RE = opt('--relines', null)?.split(',');
+if (RE) {
+  const seen = new Map(); let n = 0;
+  for (const e of old?.days ?? []) {
+    if (e.day < FROM || !RE.includes(e.base)) continue;
+    const b = POOL.find((x) => x.id === e.base), key = `${e.base}+${e.twist}`;
+    if (!seen.has(key)) seen.set(key, roomLines(dailyLevel(b.L, { day: e.day, base: e.base, twist: e.twist, look: e.look }), b.world, SEEDS));
+    const { tiers, pass } = seen.get(key), pc = `sharp ${Math.round(pass.sharp * 100)}% avg ${Math.round(pass.average * 100)}% rough ${Math.round(pass.rough * 100)}%`;
+    if (!tiers) {   // too hard now with its twist: the same room, with the next twist of its own that both checks keep
+      const at = old.days.indexOf(e), near = [old.days[at - 1]?.twist, old.days[at + 1]?.twist, e.twist], was = e.twist; let got = null;
+      for (const twist of twistsFor(b).filter((k) => !near.includes(k))) {
+        const d = { day: e.day, base: e.base, twist, look: lookFor(b, twist) }, m = roomLines(dailyLevel(b.L, d), b.world, SEEDS);
+        if (m.tiers && strategyPays(dailyLevel(b.L, { ...d, tiers: m.tiers }), b.world, SSEEDS).pays) { got = { ...d, m }; break; }
+      }
+      if (!got) { console.log(`  ${e.day} ${key}: NOT MEASURED, the average bot gets through under half the time one way (${pc}), and no other twist will do`); continue; }
+      e.twist = got.twist; e.look = got.look; e.d = b.d; n++;
+      e.tiers = { ...got.m.tiers, source: `scripts/daily-rooms.mjs --relines: ${SEEDS} seeds a skill an orientation, each line the lower; average ${Math.round(got.m.pass.average * 100)}%; its twist was ${was}, too hard since the room changed` };
+      console.log(`${e.day} ${e.base}: ${was} → ${got.twist}  S/A/B/C ${e.tiers.S}/${e.tiers.A}/${e.tiers.B}/${e.tiers.C}`);
+      continue;
+    }
+    e.d = b.d; e.tiers = { ...tiers, source: `scripts/daily-rooms.mjs --relines: ${SEEDS} seeds a skill an orientation, each line the lower; ${pc}` }; n++;
+    console.log(`${e.day} ${key.padEnd(24)} S/A/B/C ${tiers.S}/${tiers.A}/${tiers.B}/${tiers.C}  (${pc})`);
+  }
+  writeFileSync(OUT, JSON.stringify(old, null, 1) + '\n');
+  console.log(`\n✔ levels/daily.json: ${n} days' lines measured again`);
+  process.exit(0);
+}
 const kept = args.includes('--keep') && old ? old.days.filter((e) => e.day < FROM) : [];
 const days = [...kept];
 const start = new Date(`${FROM}T00:00:00Z`);

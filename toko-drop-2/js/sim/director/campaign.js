@@ -12,13 +12,13 @@
 // and w.over, as a death does. What the room ASKS — its goal and its mods —
 // is sim/challenge.js (CAMPAIGN_PLAN.md); `fail` is a room whose clock ran
 // out on a goal it did not meet. Every number is TUNING.campaign.
-import { kindOf } from '../species/bosskit.js?v=191';
-import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=191';
-import { holdRoom } from '../bossfight.js?v=191';
-import { fairPoint } from '../fairspawn.js?v=191';
-import { TUNING } from '../../tuning.js?v=191';
-import * as challenge from '../challenge.js?v=191';
-import * as heat from '../heat.js?v=191';
+import { kindOf } from '../species/bosskit.js?v=192';
+import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=192';
+import { holdRoom } from '../bossfight.js?v=192';
+import { fairPoint } from '../fairspawn.js?v=192';
+import { TUNING } from '../../tuning.js?v=192';
+import * as challenge from '../challenge.js?v=192';
+import * as heat from '../heat.js?v=192';
 
 const T = TUNING, C = T.campaign, ORDER = ['F', 'D', 'C', 'B', 'A', 'S'];   // v157: D, a clear under C
 
@@ -79,7 +79,7 @@ export default {
   create(w, api) {
     const R = w.room, L = R.level;
     const queue = L.spawns.filter((s) => s.kind !== 'pickup' && challenge.speciesOf(s.type))
-      .map((s, i) => ({ t: s.t, kind: challenge.speciesOf(s.type), x: R.turn ? s.pz : s.px, z: R.turn ? s.px : s.pz, speedMult: s.speedMult ?? 1, intervalMult: s.intervalMult ?? 1, boss: !!s.boss, elite: !!s.elite, order: s.order, hp: s.hp, i }))
+      .map((s, i) => ({ t: s.t, kind: challenge.speciesOf(s.type), x: R.turn ? s.pz : s.px, z: R.turn ? s.px : s.pz, speedMult: s.speedMult ?? 1, intervalMult: s.intervalMult ?? 1, boss: !!s.boss, elite: !!s.elite, order: s.order, hp: s.hp, size: s.size, i }))
       .sort((a, b) => a.t - b.t || a.i - b.i);
     const d = { queue, t: 0, duration: L.duration, ended: false, endT: 0, childCap: 0 };
     challenge.create(w);
@@ -95,6 +95,7 @@ export default {
       const s = d.queue.shift();
       const o = { speedMult: s.speedMult, intervalMult: s.intervalMult, variant: s.elite ? 'elite' : 'normal' };
       if (s.boss) { o.isBoss = true; const S = T.species[s.kind]; o.hp = S.bossHp ?? (S.noHpMult ? S.hp : Math.ceil(S.hp * T.waves.boss.hpMult)); }
+      if (s.size) o.size = s.size;   // v192: a room's BIG body (TUNING.sizes.classes: 3 a brute, 4 a tank, 5 a giant)
       if (s.hp) o.hp = s.hp;   // a room's own number for a body (a boss sized for the room)
       // v159: a STRATEGIC boss is hurt only in its window, so its room gives it its own health (tuning/bosskinds.js)
       const rid = w.room.level?.plan?.base ?? w.room.id;   // v167: a twisted room's boss is its campaign room's

@@ -3,8 +3,8 @@
 //   a shot dents it first and digs after; holes stay apart till more shots join them; shots on one line dig through; its
 //   skin is always closed; alive it hangs together however it is cut, and stands where it stood; when it ends it is in the
 //   parts it was cut into, each with its own flesh, and they fall, and lie on the floor
-import { TUNING } from '../js/tuning.js?v=191';
-import { Flesh } from '../js/render/flesh.js?v=191';
+import { TUNING } from '../js/tuning.js?v=192';
+import { Flesh } from '../js/render/flesh.js?v=192';
 
 const C = TUNING.death.flesh; let bad = 0, n = 0;
 const check = (what, ok, more = '') => { n++; if (!ok) { bad++; console.log(`✘ ${what} ${more}`); } };
@@ -47,5 +47,12 @@ for (const fam of ['blob', 'cube']) {
   // the last shot rips it in two, through where it went in
   const sp = new Flesh(fam); sp.end(); const ha = sp.split([0, 0, 0], 1, 0).filter((q) => q.flesh); check(`${fam}: the last shot rips it in two`, ha.length === 1 && ha[0].vol > vol(new Flesh(fam)) * 0.25, `${ha.map((q) => q.vol.toFixed(2))}`);
 }
+// v192: past the edge of a floor that is a shape nothing holds a part up: a half at the edge goes over, one well inside stays
+{ const at = (x0) => (x, y, z, o) => { o[0] = x + x0; o[1] = y; o[2] = z; }, low = (F) => { let m = 0, y = 0; for (let q = 0; q < F.X.length; q += 3) if (F.mass[q / 3] < 4) { y += F.X[q + 1]; m++; } return y / m; };
+  const out = {}; for (const [k, x0] of [['over', 4.6], ['in', 0]]) { const F = new Flesh('cube'); F.end(); F.release(at(x0), k === 'over' ? 1 : 0, 0); F.edge = { sdf: (x, z) => Math.hypot(x, z) - 4 }; for (let i = 0; i < 90; i++) F.step(1 / 60, 1); out[k] = low(F); }
+  check('v192: a half knocked over the edge falls', out.over < -2, out.over.toFixed(2)); check('v192: one on the floor stays on it', out.in > 0, out.in.toFixed(2)); }
+// v192: carved and left alone it comes to rest, and sleeps (a phone's sake); the next hit wakes it
+for (const fam of ['cube', 'blob']) { const F = new Flesh(fam), hit = (y) => { const q = F.meet(-2, y, 0, 1, 0); if (q) F.hit(q, 1, 0, 0.12, 0.2, false); }; for (let i = 0; i < 8; i++) { hit(0.3 + 0.07 * i); run(F, 0.1); }
+  run(F, 3); check(`v192: ${fam}: carved, then left alone, it rests`, F.still === true, F.busy.toFixed(3)); hit(0.5); check(`v192: ${fam}: the next hit wakes it`, F.still === false); }
 check('a grid no phone chokes on', C.grid <= 40); check('the shots aim at the body, not over it', C.high[0] > 0 && C.high[1] < 1 && C.edge < 1);
 console.log(bad ? `flesh: ${bad} of ${n} FAILED` : `✔ flesh: ${n} checks passed`); process.exit(bad ? 1 : 0);

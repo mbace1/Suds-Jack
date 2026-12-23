@@ -9,13 +9,15 @@
 // one side to the other and hangs on by its last thread.
 //
 // Pure JS: no three.js, no DOM, no clock; a look only (the kill was over before it began).
-import { TUNING } from '../tuning.js?v=191';
-import { PLACE, carried } from './place.js?v=191';
+import { TUNING } from '../tuning.js?v=192';
+import { PLACE, carried } from './place.js?v=192';
 
 const D = () => TUNING.death.tear, rnd = (a) => a[0] + Math.random() * (a[1] - a[0]);
 
 export class TearSim {
-  constructor() { this.pieces = []; this.bonds = []; this.snaps = []; this.lands = []; }
+  // v192: `edge`, where the floor has an end with no wall, else null: sdf(x, z), over 0 past it. A piece knocked past it
+  // tips over and falls. `walls`: the rails still stand (a plain floor with an open well)
+  constructor() { this.pieces = []; this.bonds = []; this.snaps = []; this.lands = []; this.edge = null; }
   clear() { this.pieces.length = this.bonds.length = this.snaps.length = 0; }
 
   // break a body: `F` its fracture; (x, z) where it stood, `scale` [x, y, z] its size, `yaw` its shape's turn (the
@@ -56,8 +58,10 @@ export class TearSim {
   step(dt, hx, hz, hero = null) {
     const T = D(), n = T.substeps, h = dt / n, k = 1 - Math.pow(1 - Math.min(0.5, T.spring * PLACE.soft), h * 120), ax = Math.exp(-(T.damp + PLACE.drag) * h), ay = Math.exp(-PLACE.drag * h), G = T.gravity * PLACE.gravity * h, fr = Math.min(1, T.friction * PLACE.friction), cw = [0, 0], sh = Math.exp(-T.wobble * h);
     this.snaps.length = this.lands.length = 0;
-    for (let i = this.pieces.length - 1; i >= 0; i--) { const p = this.pieces[i]; if ((p.age += dt) >= p.life) { p.gone = true; this.pieces.splice(i, 1); } }
+    for (let i = this.pieces.length - 1; i >= 0; i--) { const p = this.pieces[i]; if ((p.age += dt) >= p.life && !p.off || p.c[1] < -T.edge.deep) { p.gone = true; this.pieces.splice(i, 1); } }
     if (!this.pieces.length) { this.bonds.length = 0; return; }
+    const E = T.edge.on ? this.edge : null;
+    if (E) for (const p of this.pieces) { const d = E.sdf(p.c[0], p.c[2]); p.rim = d > -p.r; if (d > 0 && !p.off) { p.k = this.melt(p); p.off = true; } }   // over: it falls, it does not melt
     for (let s = 0; s < n; s++) {
       for (const p of this.pieces) {
         const { X, V, P } = p; let vx = 0, vy = 0, vz = 0;
@@ -85,13 +89,13 @@ export class TearSim {
         const [qx, qy, qz, qw] = p.quat, r00 = 1 - 2 * (qy * qy + qz * qz), r01 = 2 * (qx * qy - qz * qw), r02 = 2 * (qx * qz + qy * qw), r10 = 2 * (qx * qy + qz * qw), r11 = 1 - 2 * (qx * qx + qz * qz), r12 = 2 * (qy * qz - qx * qw), r20 = 2 * (qx * qz - qy * qw), r21 = 2 * (qy * qz + qx * qw), r22 = 1 - 2 * (qx * qx + qy * qy);
         let px = 0, pz = 0, low = 9; for (let q = 1; q < 24; q += 3) low = Math.min(low, X[q]);
         // what lies on the floor goes where the floor takes it (place.js)
-        carried(c[0], c[2], cw); const on = low < 0.05 ? 1 : 0; if (on && !p.down && p.age > 0.12) { p.down = true; this.lands.push(p); } const tx = cw[0] * h * on, tz = cw[1] * h * on;
+        carried(c[0], c[2], cw); const on = low < 0.05 && !p.off ? 1 : 0; if (on && !p.down && p.age > 0.12) { p.down = true; this.lands.push(p); } const tx = cw[0] * h * on, tz = cw[1] * h * on;
         if (hero) { const ex = c[0] - hero.x, ez = c[2] - hero.z, e = Math.hypot(ex, ez) || 1, near = T.hero + p.r * 0.55 - e; if (near > 0) { px = (ex / e) * near * 0.35; pz = (ez / e) * near * 0.35; } }
-        const wx = Math.max(0, Math.abs(c[0]) + p.r * 0.4 - hx) * -Math.sign(c[0]), wz = Math.max(0, Math.abs(c[2]) + p.r * 0.4 - hz) * -Math.sign(c[2]);
+        const free = p.off || (E && p.rim), wx = (E && !E.walls) || p.off ? 0 : Math.max(0, Math.abs(c[0]) + p.r * 0.4 - hx) * -Math.sign(c[0]), wz = (E && !E.walls) || p.off ? 0 : Math.max(0, Math.abs(c[2]) + p.r * 0.4 - hz) * -Math.sign(c[2]);
         for (let q = 0; q < 24; q += 3) {
           const a = rest[q], b = rest[q + 1], e = rest[q + 2];
           X[q] += (c[0] + r00 * a + r01 * b + r02 * e - X[q]) * k + px + wx; X[q + 1] += (c[1] + r10 * a + r11 * b + r12 * e - X[q + 1]) * k; X[q + 2] += (c[2] + r20 * a + r21 * b + r22 * e - X[q + 2]) * k + pz + wz;
-          if (X[q + 1] < 0) { X[q + 1] = 0; X[q] -= (X[q] - P[q]) * fr; X[q + 2] -= (X[q + 2] - P[q + 2]) * fr; }
+          if (X[q + 1] < 0 && !(free && (p.off || P[q + 1] < -0.02 || E.sdf(X[q], X[q + 2]) > 0))) { X[q + 1] = 0; X[q] -= (X[q] - P[q]) * fr; X[q + 2] -= (X[q + 2] - P[q + 2]) * fr; }
           V[q] = (X[q] - P[q]) / h; V[q + 1] = (X[q + 1] - P[q + 1]) / h; V[q + 2] = (X[q + 2] - P[q + 2]) / h; X[q] += tx; X[q + 2] += tz;   // (carried, not thrown: it stops when the floor does)
         }
       }
@@ -99,7 +103,7 @@ export class TearSim {
   }
 
   // how far gone a piece is: 0 whole … 1 sunk into its puddle
-  melt(p) { const m = Math.min(0.8, D().melt * PLACE.melt), t = p.age / p.life; return t <= m ? 0 : Math.min(1, (t - m) / (1 - m)); }
+  melt(p) { if (p.off) return p.k ?? 0; const m = Math.min(0.8, D().melt * PLACE.melt), t = p.age / p.life; return t <= m ? 0 : Math.min(1, (t - m) / (1 - m)); }
 }
 
 // a point's hold on the eight corners of a box

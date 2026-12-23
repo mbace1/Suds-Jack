@@ -34,7 +34,7 @@
  },
  "plan": {
   "world": 4,
-  "d": 10,
+  "d": 8,
   "teaches": "bubbla; the slick floor",
   "strategy": [
    "aim",
@@ -212,18 +212,12 @@
    "intervalMult": 0.78
   },
   {
-   "t": 24,
-   "type": "SPITTOR",
-   "px": -16.5,
-   "pz": 4,
-   "intervalMult": 0.78
-  },
-  {
    "t": 25.5,
    "type": "bubbla",
    "px": 15,
    "pz": -3,
-   "intervalMult": 0.65
+   "intervalMult": 0.65,
+   "size": 4
   },
   {
    "t": 25.8,
@@ -417,17 +411,17 @@
   ]
  },
  "tiers": {
-  "S": 4800,
-  "A": 4300,
-  "B": 3900,
-  "C": 3500,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 83%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 5100,
+  "A": 4600,
+  "B": 4100,
+  "C": 3700,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 92%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 7400,
-  "A": 6700,
-  "B": 6000,
-  "C": 5400,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 88%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 7800,
+  "A": 7000,
+  "B": 6300,
+  "C": 5700,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 83%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }

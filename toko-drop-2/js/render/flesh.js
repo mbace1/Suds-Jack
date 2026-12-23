@@ -11,9 +11,9 @@
 // A part no flesh joins to the rest any more is a Flesh of its own, with the motion it had. Nothing is premade.
 //
 // Pure JS: no three.js, no DOM. A look only: what the gel IS (its circle, its hp) knows nothing of it.
-import { PLACE, carried } from './place.js?v=191';
-import { TUNING } from '../tuning.js?v=191';
-import { SOLIDS, mesh } from './fracture.js?v=191';
+import { PLACE, carried } from './place.js?v=192';
+import { TUNING } from '../tuning.js?v=192';
+import { SOLIDS, mesh } from './fracture.js?v=192';
 
 const C = () => TUNING.death.flesh, X0 = -1.16, Y0 = -0.12, L = 2.32, whole = new Map();
 const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
@@ -191,7 +191,8 @@ export class Flesh {
   // a step. `unit`: metres in one of its units (1 when free); `ax, az`: how its body is being hurried along (it lags)
   // → the parts that ripped off
   step(dt, unit = 1, ax = 0, az = 0) {
-    if (this.still) return [];
+    // v192: a living one that has come to rest sleeps till it is hit, or its body is hurried along again
+    if (this.still) { if (this.free || Math.abs(ax) + Math.abs(az) < 2) return []; this.still = false; this.calm = 0; }
     let tx = 0, tz = 0; if (this.free && (PLACE.cx || PLACE.cz || PLACE.out)) { const X = this.X; let x = 0, z = 0, low = 9; for (let q = 0; q < X.length; q += 3) { x += X[q]; z += X[q + 2]; low = Math.min(low, X[q + 1]); } if (low < this.floor + 0.05) [tx, tz] = carried(x * 3 / X.length, z * 3 / X.length); }   // the floor takes what lies on it (place.js)
     const off = this._give(dt), T = C(), { X, V, P, R, S, len, mass, H } = this, { a, b } = this.net, n = Math.max(1, Math.round(dt / (1 / 120))), h = dt / n, drag = Math.exp(-(T.damp + (this.free ? PLACE.drag : 0)) * h), G = T.gravity * (this.free ? PLACE.gravity : 1) / unit, k0 = 1 - (1 - Math.min(0.5, T.stiff * this.soft * (this.free ? PLACE.soft : Math.sqrt(PLACE.soft)))) ** (h * 120), fr = Math.min(1, 0.3 * PLACE.friction), cw = [0, 0], hold = this.free ? 0 : T.hold, rips = [];
     for (let s = 0; s < n; s++) {
@@ -211,12 +212,14 @@ export class Flesh {
         if (!this.free) {
           // it stands: its foot stays where it is, and all of it leans back to its stance a little
           const foot = p % (H * H) < 2 * H ? 0.5 : hold; X[q] += (R[q] - X[q]) * foot; X[q + 1] += (R[q + 1] - X[q + 1]) * foot; X[q + 2] += (R[q + 2] - X[q + 2]) * foot;
-        } else if (X[q + 1] < this.floor) { X[q + 1] = this.floor; X[q] -= (X[q] - P[q]) * fr; X[q + 2] -= (X[q + 2] - P[q + 2]) * fr; }
+        // (v192: past the edge of a floor that is a shape, `edge`, nothing holds a point up, and what has gone under stays under)
+        } else if (X[q + 1] < this.floor && !(this.edge && ((this.fell ??= new Uint8Array(mass.length))[p] ||= this.edge.sdf(X[q], X[q + 2]) > 0 ? 1 : 0)) && !this.fell?.[p]) { X[q + 1] = this.floor; X[q] -= (X[q] - P[q]) * fr; X[q + 2] -= (X[q + 2] - P[q + 2]) * fr; }
         V[q] = (X[q] - P[q]) / h; V[q + 1] = (X[q + 1] - P[q + 1]) / h; V[q + 2] = (X[q + 2] - P[q + 2]) / h; most = Math.max(most, Math.abs(V[q]) + Math.abs(V[q + 1]) + Math.abs(V[q + 2]));
       }
       this.busy = most;
       if (tx || tz) for (let q = 0; q < X.length; q += 3) { X[q] += tx * h; X[q + 2] += tz * h; }   // carried, not thrown
     }
+    if (!this.free && !this.dents.length && this.busy < 0.04 && Math.abs(ax) + Math.abs(az) < 2) { if (++this.calm >= 8) this.still = true; } else this.calm = 0;
     if (!rips.length) return off;
     let gone = 0;
     for (const e of rips) {   // a rip is a crack in the flesh too, across the link that gave

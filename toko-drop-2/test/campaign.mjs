@@ -6,12 +6,12 @@
 //
 //   node test/campaign.mjs
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../js/sim/world.js?v=191';
-import { TUNING as T } from '../js/tuning.js?v=191';
-import { grade, rooms, isOpen, roomBodies, tiersFor } from '../js/sim/director/campaign.js?v=191';
-import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=191';
-import * as heatMod from '../js/sim/heat.js?v=191';
-import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=191';
+import { createWorld, step, api } from '../js/sim/world.js?v=192';
+import { TUNING as T } from '../js/tuning.js?v=192';
+import { grade, rooms, isOpen, roomBodies, tiersFor } from '../js/sim/director/campaign.js?v=192';
+import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=192';
+import * as heatMod from '../js/sim/heat.js?v=192';
+import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=192';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };
@@ -177,6 +177,33 @@ for (const r of rooms()) {
 }
 
 // ── the route: a room opens when the one before it is past F ─────────
+// ── v192: the campaign is where the jelly is: big bodies a room asks for by name, and every world's own gels ──
+{
+  const bigs = rooms().flatMap((r, i) => level(r.id).spawns.filter((s) => s.size).map((s) => ({ room: r.id, n: i + 1, world: r.world, s })));
+  check('v192: a room\'s `size` is a size class, on a species that takes one', bigs.length > 0 && bigs.every(({ s }) => T.sizes.classes[s.size] && !T.sizes.skip.includes(speciesOf(s.type))),
+    JSON.stringify(bigs.filter(({ s }) => !T.sizes.classes[s.size] || T.sizes.skip.includes(speciesOf(s.type))).map((b) => [b.room, b.s.type, b.s.size])));
+  // and it reaches the floor: a room that is played puts down as many sized bodies as it names (a dropped field was silent)
+  for (const id of ['first-light', 'high-ground', 'first-swarm']) {
+    const R = roomOf(id), want = R.level.spawns.filter((s) => s.size).length, w = createWorld({ seed: 7, mode: 'campaign', room: R }); w.hero.invinc = 1e9;
+    const seen = new Set(); let fat = 0;
+    for (let i = 0; i < (R.level.duration + 5) / dt && !w.over; i++) { step(w, IDLE); for (const g of w.gels) if (g.size >= 3 && !g.child && !g.isBoss && !seen.has(g.id)) { seen.add(g.id); fat++; } }
+    check(`v192: ${id}: its big bodies come in big`, want > 0 && fat === want, `${fat} of ${want}`);
+  }
+  // and while the room is still going: a room with a count to meet ends early, and EDDY's first tank came in after its end
+  { const late = []; const { SKILLS, prng, think } = await import('../scripts/bot.mjs');
+    for (const id of new Set(bigs.map((b) => b.room))) {
+      const R = roomOf(id), first = Math.min(...bigs.filter((b) => b.room === id).map((b) => b.s.t)), w = createWorld({ seed: 101, mode: 'campaign', room: R }), mem = { quarry: null, lineup: null, seen: new WeakMap(), rnd: prng(101) };
+      if (R.level.goal?.kind) mem.quarry = T.campaign.kinds[R.level.goal.kind] ?? R.level.goal.kind;
+      while (!w.over && w.time < first + 0.5) step(w, think(w, mem, SKILLS.sharp));
+      if (w.over) late.push(`${id} over at ${w.time.toFixed(1)}, its first big one due at ${first}`);
+    }
+    check('v192: a room is still going when its first big body is due', late.length === 0, late.join('; ')); }
+  check('v192: the first room has one, and every world of the campaign', bigs.some((b) => b.n === 1) && T.campaign.worlds.every((_, k) => bigs.some((b) => b.world === k)), [...new Set(bigs.map((b) => b.world))].join(' '));
+  const own = { hoppa: 0, salma: 1, bubbla: 2, glowa: 3, skata: 4, steama: 5 };
+  const lone = Object.entries(own).filter(([k, wd]) => rooms().filter((r) => r.world === wd && level(r.id).spawns.some((s) => speciesOf(s.type) === k)).length < 1).map(([k]) => k);
+  check('v192: every world\'s own gel is in one of its rooms', lone.length === 0, lone.join(' '));
+}
+
 {
   const all = rooms();
   check('thirty-six rooms in six worlds of six', all.length === 36 && C.worlds.length === 6 && C.worlds.every((wd) => wd.rooms.length === 6));

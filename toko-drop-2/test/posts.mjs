@@ -8,10 +8,10 @@
 // shot that dies on it nudges it on.
 //
 //   node test/posts.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=191';
-import { TUNING as T } from '../js/tuning.js?v=191';
-import * as posts from '../js/sim/posts.js?v=191';
-import { rooms } from '../js/sim/director/campaign.js?v=191';
+import { createWorld, step, api } from '../js/sim/world.js?v=192';
+import { TUNING as T } from '../js/tuning.js?v=192';
+import * as posts from '../js/sim/posts.js?v=192';
+import { rooms } from '../js/sim/director/campaign.js?v=192';
 import { readFileSync } from 'node:fs';
 
 let failed = 0, passed = 0;
