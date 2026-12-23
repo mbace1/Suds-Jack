@@ -80,7 +80,7 @@
   },
   {
    "t": 8.07,
-   "type": "FANNER",
+   "type": "hoppa",
    "px": -15.4,
    "pz": -0.13
   },
@@ -152,7 +152,7 @@
   },
   {
    "t": 18.36,
-   "type": "FANNER",
+   "type": "hoppa",
    "px": 14.22,
    "pz": 8.4
   },
@@ -238,17 +238,17 @@
   }
  ],
  "tiers": {
-  "S": 49000,
-  "A": 34000,
+  "S": 51000,
+  "A": 37000,
   "B": 30000,
   "C": 27000,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 96%, average 100%, rough 46%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 38%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 65000,
-  "A": 45000,
+  "S": 64000,
+  "A": 44000,
   "B": 39000,
-  "C": 35000,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 96%, rough 21%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "C": 31000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 21%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }

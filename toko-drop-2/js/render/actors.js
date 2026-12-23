@@ -15,29 +15,29 @@
 // that springs in and fades (splats.js). Views are pooled per species, so a
 // gel's material is built once and reused, never compiled mid-fight.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=191';
+import { TUNING } from '../tuning.js?v=192';
 import * as TSL from 'three/tsl';
-import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=191';
-import { LOOKS } from './looks/index.js?v=191';
-import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=191';
-import { JellyBody } from './jelly.js?v=191';
-import { Juice } from './juice.js?v=191';
-import { ArenaLight } from './light.js?v=191';
-import { toSdf } from './sdf.js?v=191';
-import { PickupView } from './pickups.js?v=191';
-import { ChallengeView } from './challenge.js?v=191';
-import { PostView } from './posts.js?v=191';
-import { SlamView } from './slam.js?v=191';
-import { HintView } from './hints.js?v=191';
-import { Goo } from './goo.js?v=191';
-import { clearAt } from './goo-sim.js?v=191';
-import { Tear } from './tear.js?v=191';
-import { PLACE, setPlace } from './place.js?v=191';
-import { Flesh } from './flesh.js?v=191';
-import { Water } from './water.js?v=191';
-import { mult as heatMult } from '../sim/heat.js?v=191';
-import { CALM } from './kit.js?v=191';
-import { strands as liveStrands } from '../sim/formation.js?v=191';
+import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=192';
+import { LOOKS } from './looks/index.js?v=192';
+import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=192';
+import { JellyBody } from './jelly.js?v=192';
+import { Juice } from './juice.js?v=192';
+import { ArenaLight } from './light.js?v=192';
+import { toSdf } from './sdf.js?v=192';
+import { PickupView } from './pickups.js?v=192';
+import { ChallengeView } from './challenge.js?v=192';
+import { PostView } from './posts.js?v=192';
+import { SlamView } from './slam.js?v=192';
+import { HintView } from './hints.js?v=192';
+import { Goo } from './goo.js?v=192';
+import { clearAt } from './goo-sim.js?v=192';
+import { Tear } from './tear.js?v=192';
+import { PLACE, setPlace } from './place.js?v=192';
+import { Flesh } from './flesh.js?v=192';
+import { Water } from './water.js?v=192';
+import { mult as heatMult } from '../sim/heat.js?v=192';
+import { CALM } from './kit.js?v=192';
+import { strands as liveStrands } from '../sim/formation.js?v=192';
 
 const T = TUNING;
 const B = T.blob, D = T.death;
@@ -57,6 +57,14 @@ function roundedCube(h, round, seg) {
   return g;
 }
 const BULLET_Y = 0.45;
+
+// v192: how far past the floor a point is (over 0: nothing under it), where the floor has an end that is no wall: the
+// edge of a shaped floor (sim/shape.js), the open wells of a plain one (sim/posts.js `pit`, whose rails still stand)
+const _edge = { region: null, pits: [], walls: true, sdf(x, z) { let d = this.region ? this.region.sdf(x, z) : -99; for (const p of this.pits) d = Math.max(d, p.r - Math.hypot(x - p.x, z - p.z)); return d; } };
+function edgeOf(w) {
+  _edge.region = w.region ?? null; _edge.walls = !w.region; _edge.pits.length = 0; for (const p of w.posts ?? []) if (p.pit) _edge.pits.push(p);
+  return _edge.region || _edge.pits.length ? _edge : null;
+}
 
 export class Actors {
   // `goo: false` keeps 1.x's droplets and puddles instead of the goo
@@ -660,17 +668,33 @@ export class Actors {
   _stepGobs(dt, hero = null) {
     const C = D.flesh, G = this.gobs; if (!G?.length) return;
     for (let i = G.length - 1; i >= 0; i--) {
-      const b = G[i], F = b.F; b.age += dt; if (hero) F.clear(hero.x, hero.z, D.tear.hero);
-      if (b.age >= b.life) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); G.splice(i, 1); continue; }
+      const b = G[i], F = b.F; b.age += dt; F.edge = D.tear.edge.on ? this.edge : null; if (hero && !b.off) F.clear(hero.x, hero.z, D.tear.hero);
+      if (b.off ? b.low < -D.tear.edge.deep || b.age > b.life + 2 : b.age >= b.life) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); G.splice(i, 1); continue; }
       for (const part of F.step(dt, 1)) this._drop(part, b, (f) => { f.age = 0; });
-      const t = b.age / b.life, m0 = Math.min(0.8, C.melt * PLACE.melt), k = t <= m0 ? 0 : (t - m0) / (1 - m0), S = F.skin(), p = S.pos;
+      const t = b.age / b.life, m0 = Math.min(0.8, C.melt * PLACE.melt), k = b.off ? b.poured : t <= m0 ? 0 : (t - m0) / (1 - m0), S = F.skin(), p = S.pos;
       if (k > 0) {   // it sinks into its own puddle
         F.soft = Math.min(F.soft, 1 - 0.8 * k); let x = 0, z = 0; const n = p.length / 3; for (let q = 0; q < p.length; q += 3) { x += p[q] / n; z += p[q + 2] / n; }
         const sy = (1 - k) ** 1.4, sx = 1 + 0.35 * Math.sin(k * Math.PI / 2) - k ** 6 * 0.9; for (let q = 0; q < p.length; q += 3) { p[q] = x + (p[q] - x) * sx; p[q + 1] *= sy; p[q + 2] = z + (p[q + 2] - z) * sx; }
-        this.goo?.pour(x, z, 0.5, b.vol * 0.02 * PLACE.puddle * (k - b.poured), b.hex); b.poured = k;
+        if (!b.off) this.goo?.pour(x, z, 0.5, b.vol * 0.02 * PLACE.puddle * (k - b.poured), b.hex); b.poured = k;
       }
+      const u = 1 / b.at.s.x; b.mesh.scale.setScalar(u); b.mesh.position.set(0, 0, 0);
+      if (F.fell) this._over(b, p, u);
       b.mesh.geometry = this._skinGeo(b.mesh.geometry, S, b.at);
     }
+  }
+  // v192: a half that hangs over the floor's edge, or has gone over it (F.fell): the void is a plane at the floor's own
+  // height and would hide it, so it is drawn nearer, scaled about the camera's eye until its lowest point is on that plane:
+  // the same picture. Falling, it shrinks away; behind the floor's far lip it is not seen
+  _over(b, p, u) {
+    const eye = this.camera?.position, n = p.length / 3; let x = 0, y = 0, z = 0, low = 9; for (let q = 0; q < p.length; q += 3) { x += p[q] / n; y += p[q + 1] / n; z += p[q + 2] / n; low = Math.min(low, p[q + 1]); }
+    b.low = y; if (!eye || low >= 0) return;
+    if (!b.off && (!this.edge || this.edge.sdf(x, z) > 0) && y < 0) b.off = true;
+    if (b.off) {
+      const c = (eye.y - 0.03) / (eye.y - y), d = this.edge ? this.edge.sdf(eye.x + (x - eye.x) * c, eye.z + (z - eye.z) * c) : -9, k = Math.exp(Math.min(0, y) * D.tear.edge.away) * Math.min(1, Math.max(0, d / 0.5 + 0.8));
+      low = y + (low - y) * k; for (let q = 0; q < p.length; q += 3) { p[q] = x + (p[q] - x) * k; p[q + 1] = y + (p[q + 1] - y) * k; p[q + 2] = z + (p[q + 2] - z) * k; }
+    }
+    if (low >= 0) return;
+    const t = (eye.y - 0.03) / (eye.y - low); b.mesh.scale.setScalar(u * t); b.mesh.position.copy(eye).multiplyScalar(1 - t);
   }
   _clearGobs() { for (const b of this.gobs ?? []) { this.scene.remove(b.mesh); b.mesh.geometry.dispose(); } if (this.gobs) this.gobs.length = 0; }
   // the big body dies: nothing holds it up any more, and it goes with the shot, opening to either side of it
@@ -707,8 +731,14 @@ export class Actors {
   }
   // a frame of a living one: its lattice carried along with the body, and its skin set
   _stepFlesh(v, fdt) {
+    // v192: at most three are worked out a frame; when more are cut at once they take turns, each with the time it is owed
+    if (this._fleshAt !== this._frame) { this._fleshAt = this._frame; this._fleshN = this._fleshC ?? 0; this._fleshC = 0; }
+    const turns = Math.ceil(this._fleshN / 3), mine = this._fleshC++; v.owed = Math.min(0.05, (v.owed ?? 0) + fdt);
+    if (turns > 1 && v.fleshGeo && (this._frame + mine) % turns) return;
+    fdt = v.owed; v.owed = 0; if (v.flesh.still && v.fleshGeo && v.fleshOf === v.flesh && !v.flesh.dirty && Math.abs(v.vx - (v.fvx ?? v.vx)) + Math.abs(v.vz - (v.fvz ?? v.vz)) < 2 * fdt) return;
     const F = v.flesh, c = Math.cos(v.yaw || 0), s = Math.sin(v.yaw || 0), ax = fdt > 0 ? Math.max(-30, Math.min(30, (v.vx - (v.fvx ?? v.vx)) / fdt)) : 0, az = fdt > 0 ? Math.max(-30, Math.min(30, (v.vz - (v.fvz ?? v.vz)) / fdt)) : 0; v.fvx = v.vx; v.fvz = v.vz;
     if (fdt > 0) { const to = this._toWorld(v); for (const part of F.step(fdt, v.unit ?? 1, ax * c - az * s, ax * s + az * c)) this._drop(part, v, (f) => { f.release(to, v.vx, v.vz); const [x, z] = v.shot ?? [0, 0], K = D.flesh.fling, w = rand(-1, 1) * K.side, b = rand(...K.back), y = part.chunk ? rand(...K.up) : 0.5; for (let q = 0; q < f.X.length; q += 3) { f.V[q] += -x * b - z * w; f.V[q + 1] += y; f.V[q + 2] += -z * b + x * w; } }, to); }
+    v.fleshOf = F;
     v.jelly.mesh.geometry = v.fleshGeo = this._skinGeo(v.fleshGeo, F.skin(), v.jelly);
   }
 
@@ -823,6 +853,8 @@ export class Actors {
   }
 
   sync(w, alpha, time) {
+    this._frame = (this._frame ?? 0) + 1;
+    this.edge = edgeOf(w);   // v192: a floor that is a shape has an edge, and an open well a rim, torn jelly falls off (render/tear-sim.js)
     // the hero
     const h = w.hero, hv = this.hero, L = T.heroLook;
     setPlace(w, this.placeLook);   // v191: how torn jelly behaves here
@@ -1140,7 +1172,7 @@ export class Actors {
     this._stepEyes(dt);
     // v189: where he stands, and the camera, for what flies to keep clear of (TUNING.goo.clear)
     const hr = this.hero.root, keep = T.goo.clear.on && this.camera && hr.visible ? Object.assign(this._keep ||= {}, { x: hr.position.x, y: T.hero.radius, z: hr.position.z, cam: this.camera.position }) : null;
-    this.tear.step(dt, this.hx, this.hz, w0(this, hr), this.goo); for (const p of this.tear.sim.lands) this.water.land(p.c[0], p.c[2], p.r * 0.5);   // v191: a piece slaps down
+    this.tear.step(dt, this.hx, this.hz, w0(this, hr), this.goo, this.edge, this.camera?.position); for (const p of this.tear.sim.lands) this.water.land(p.c[0], p.c[2], p.r * 0.5);   // v191: a piece slaps down
     this._stepGobs(dt, w0(this, hr));   // v190
     if (this.goo) { this.goo.step(dt); this.goo.sync(keep); }   // the goo's drops fly, and what they lay down goes to the film
     this.water.step(dt);                                    // v144: and what moved in the water moves the water

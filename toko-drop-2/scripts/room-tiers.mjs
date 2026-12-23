@@ -24,9 +24,9 @@
 // does not get through). A room the average bot gets through less than half
 // the time is reported, not tiered — that is a room to fix, not to grade.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createWorld, step } from '../js/sim/world.js?v=191';
-import { TUNING as T } from '../js/tuning.js?v=191';
-import { rooms, roomBodies } from '../js/sim/director/campaign.js?v=191';
+import { createWorld, step } from '../js/sim/world.js?v=192';
+import { TUNING as T } from '../js/tuning.js?v=192';
+import { rooms, roomBodies } from '../js/sim/director/campaign.js?v=192';
 import { SKILLS, LINE_SKILLS, prng, think } from './bot.mjs';
 import { scoreLines, BANDS, bandOf } from './lines.mjs';
 
@@ -82,7 +82,7 @@ for (const [ri, r] of rooms().entries()) {
     // v51: a room is graded on its SCORE; the lines come from scripts/lines.mjs.
     // HARD (v49) is the mode you choose to be hard in: a room the average bot
     // rarely gets through is the point, not a fault, so it is tiered anyway
-    const tiers = (by.average.pass >= 0.5 || HARD) ? scoreLines({ sharp: by.sharp.vs, average: by.average.vs, rough: by.rough.vs }, { seeds: SEEDS }) : null;
+    const tiers = (by.average.pass >= 0.5 || HARD) ? scoreLines({ sharp: by.sharp.vs, average: by.average.vs, rough: by.rough.vs }, { seeds: SEEDS, bank: (L.score?.mutators ?? []).includes('bank') }) : null;
     return { by, tiers };
   };
   let { by, tiers } = measure(TURN);

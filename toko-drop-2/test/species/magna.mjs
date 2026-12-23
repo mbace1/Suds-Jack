@@ -9,10 +9,10 @@
 // the core's; they are checked here only as dashes that break the hold.
 import { readFileSync } from 'node:fs';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=191';
-import { TUNING as T } from '../../js/tuning.js?v=191';
-import behaviour from '../../js/sim/species/magna.js?v=191';
-import look from '../../js/render/looks/magna.js?v=191';
+import { createWorld, step, api } from '../../js/sim/world.js?v=192';
+import { TUNING as T } from '../../js/tuning.js?v=192';
+import behaviour from '../../js/sim/species/magna.js?v=192';
+import look from '../../js/render/looks/magna.js?v=192';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

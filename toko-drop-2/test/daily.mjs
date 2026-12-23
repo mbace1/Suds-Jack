@@ -5,13 +5,13 @@
 // stream (an ordinary run) how they played moves the waves after the first.
 //
 //   node test/daily.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=191';
-import { TUNING as T } from '../js/tuning.js?v=191';
-import { dailySeed } from '../js/sim/rng.js?v=191';
+import { createWorld, step, api } from '../js/sim/world.js?v=192';
+import { TUNING as T } from '../js/tuning.js?v=192';
+import { dailySeed } from '../js/sim/rng.js?v=192';
 import { readFileSync } from 'node:fs';
-import { rooms } from '../js/sim/director/campaign.js?v=191';
-import { TWISTS, shaped, dailyLevel, dayEntry, weekDays, stripSquare, weekStrip, roomLine } from '../js/sim/daily.js?v=191';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade, WEEK_ROOMS } from '../js/sim/weekly.js?v=191';
+import { rooms } from '../js/sim/director/campaign.js?v=192';
+import { TWISTS, shaped, dailyLevel, dayEntry, weekDays, stripSquare, weekStrip, roomLine } from '../js/sim/daily.js?v=192';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade, WEEK_ROOMS } from '../js/sim/weekly.js?v=192';
 import { SKILLS, prng, think } from '../scripts/bot.mjs';
 
 let failed = 0, passed = 0;
@@ -106,6 +106,12 @@ const busy = (i) => { const a = i * dt * 1.7; return { mx: Math.cos(a), mz: Math
   }
   check('a day\'s room plays to its end (one day a week, the average bot)', stuck.length === 0, stuck.join(', '));
 }
+
+// v192: a room edited after its days were drawn leaves them with its old difficulty and its old lines: every day and week
+// still to come says the `d` its room has now
+{ const read = (f) => JSON.parse(readFileSync(new URL(`../levels/${f}.json`, import.meta.url), 'utf8')), d = {}, now = (id) => (d[id] ??= read(id).plan.d);
+  const stale = [...read('daily').days.filter((e) => e.day >= '2026-12-23').filter((e) => e.d !== now(e.base)).map((e) => `${e.day} ${e.base}`), ...read('weekly').weeks.filter((e) => e.week >= '2026-12-21').flatMap((e) => e.rooms.filter((r) => r.d !== now(r.base)).map((r) => `${e.week} ${r.base}`))];
+  check('v192: no day or week to come was measured on a room as it used to be', stale.length === 0, stale.slice(0, 6).join(', ')); }
 
 // ── v167: THE WEEK'S GAUNTLET (js/sim/weekly.js, levels/weekly.json from scripts/weekly-rooms.mjs) ──
 {

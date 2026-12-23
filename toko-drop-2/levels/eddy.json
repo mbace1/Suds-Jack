@@ -52,7 +52,8 @@
    "type": "YELA_CUBE",
    "px": -9.39,
    "pz": 0.39,
-   "speedMult": 1.15
+   "size": 4,
+   "hp": 18
   },
   {
    "t": 3.33,
@@ -98,7 +99,7 @@
   },
   {
    "t": 10.83,
-   "type": "GLOBBO",
+   "type": "salma",
    "px": 4.68,
    "pz": 8.15,
    "speedMult": 1.15
@@ -182,7 +183,7 @@
   },
   {
    "t": 25.83,
-   "type": "GLOBBO",
+   "type": "salma",
    "px": 0.04,
    "pz": -9.4,
    "speedMult": 1.15
@@ -224,17 +225,17 @@
   }
  ],
  "tiers": {
-  "S": 6700,
-  "A": 4300,
-  "B": 3900,
-  "C": 3300,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 92%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 5600,
+  "A": 4200,
+  "B": 3800,
+  "C": 3400,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 83%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 11000,
-  "A": 6800,
-  "B": 6100,
-  "C": 5400,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 54%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 9100,
+  "A": 7100,
+  "B": 6400,
+  "C": 5600,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 67%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }

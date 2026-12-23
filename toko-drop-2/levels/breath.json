@@ -26,7 +26,7 @@
  },
  "plan": {
   "world": 4,
-  "d": 9,
+  "d": 8,
   "teaches": "warden, bulwark: the shield-bearer first",
   "strategy": [
    "priority",
@@ -91,23 +91,10 @@
    "speedMult": 0.7
   },
   {
-   "t": 5.45,
-   "type": "GLOBBO",
-   "px": 10.6,
-   "pz": 0
-  },
-  {
    "t": 5.6,
    "type": "GLOBBO",
    "px": 10.06,
    "pz": 3.33
-  },
-  {
-   "t": 5.7,
-   "type": "BULWARK",
-   "px": -10.06,
-   "pz": 3.33,
-   "speedMult": 0.7
   },
   {
    "t": 6.5,
@@ -170,12 +157,6 @@
    "pz": -9.78
   },
   {
-   "t": 14,
-   "type": "GLOBBO",
-   "px": 9.62,
-   "pz": 4.45
-  },
-  {
    "t": 15,
    "type": "WARDEN",
    "px": 0.01,
@@ -189,12 +170,6 @@
    "speedMult": 0.7
   },
   {
-   "t": 15.4,
-   "type": "WARDEN",
-   "px": -0.01,
-   "pz": -10
-  },
-  {
    "t": 15.45,
    "type": "BULWARK",
    "px": 1.7,
@@ -203,7 +178,7 @@
   },
   {
    "t": 15.6,
-   "type": "SPITTOR",
+   "type": "skata",
    "px": -1.68,
    "pz": 10.47
   },
@@ -262,12 +237,6 @@
    "pz": -3.55
   },
   {
-   "t": 20.75,
-   "type": "GLOBBO",
-   "px": -8.64,
-   "pz": -6.15
-  },
-  {
    "t": 20.9,
    "type": "GLOBBO",
    "px": -6.27,
@@ -301,7 +270,8 @@
    "t": 25,
    "type": "WARDEN",
    "px": 8.25,
-   "pz": -5.65
+   "pz": -5.65,
+   "size": 4
   },
   {
    "t": 25.3,
@@ -309,12 +279,6 @@
    "px": 3.44,
    "pz": -10.03,
    "speedMult": 0.7
-  },
-  {
-   "t": 25.4,
-   "type": "WARDEN",
-   "px": -8.25,
-   "pz": 5.65
   },
   {
    "t": 25.45,
@@ -342,7 +306,7 @@
   },
   {
    "t": 26.15,
-   "type": "SPITTOR",
+   "type": "skata",
    "px": -10.19,
    "pz": 2.93
   },
@@ -384,29 +348,10 @@
    "pz": 10.22
   },
   {
-   "t": 30.5,
-   "type": "WARDEN",
-   "px": 3.62,
-   "pz": -9.32
-  },
-  {
-   "t": 30.6,
-   "type": "GLOBBO",
-   "px": -5.89,
-   "pz": 8.81
-  },
-  {
    "t": 30.75,
    "type": "YELA_CUBE",
    "px": -8.36,
    "pz": 6.51
-  },
-  {
-   "t": 30.8,
-   "type": "BULWARK",
-   "px": 0.54,
-   "pz": -10.59,
-   "speedMult": 0.7
   },
   {
    "t": 30.95,
@@ -455,12 +400,6 @@
    "type": "GLOBBO",
    "px": 8.11,
    "pz": -6.83
-  },
-  {
-   "t": 39.4,
-   "type": "GLOBBO",
-   "px": -8.11,
-   "pz": 6.83
   },
   {
    "t": 40,
@@ -545,27 +484,20 @@
    "px": -10.06,
    "pz": 3.33,
    "speedMult": 0.7
-  },
-  {
-   "t": 46.5,
-   "type": "GLOBBO",
-   "px": 9.39,
-   "pz": -4.93,
-   "speedMult": 1
   }
  ],
  "tiers": {
-  "S": 55000,
-  "A": 32000,
-  "B": 29000,
-  "C": 26000,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 50%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 49000,
+  "A": 30000,
+  "B": 25000,
+  "C": 23000,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 92%, rough 8%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 74000,
-  "A": 46000,
-  "B": 41000,
-  "C": 35000,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 42%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 64000,
+  "A": 39000,
+  "B": 32000,
+  "C": 29000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 75%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }

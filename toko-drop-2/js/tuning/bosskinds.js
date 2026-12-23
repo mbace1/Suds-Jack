@@ -66,7 +66,7 @@ export const BOSS_KINDS = {
     'the-sludge': { hold: 26, need: 2 },
     'boil-over': { hold: 38, need: 1 },
     'pack-ice': { hold: 34, need: 2 },
-    'deep-end': { hp: 40 },   // measured: the reading bots 100%, the weakest (no reads) 54%
+    'deep-end': { hp: 55 },   // v192 (was 40): an 11 s fight became 15 s, long enough to watch it break; the reading bots 100%, the weakest 44%
     siren: { hp: 120 },   // measured: at 60 the weakest bot (which reads no window) got through 83%, its band says ≤ 60%
   },
 };

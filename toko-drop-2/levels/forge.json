@@ -93,16 +93,9 @@
   },
   {
    "t": 6.3,
-   "type": "SPITTOR",
+   "type": "steama",
    "px": -12,
    "pz": -1.12,
-   "speedMult": 1.35
-  },
-  {
-   "t": 7.35,
-   "type": "FANNER",
-   "px": -12,
-   "pz": 2.63,
    "speedMult": 1.35
   },
   {
@@ -154,13 +147,6 @@
    "speedMult": 1.35
   },
   {
-   "t": 14.7,
-   "type": "SPITTOR",
-   "px": -12,
-   "pz": 3.96,
-   "speedMult": 1.35
-  },
-  {
    "t": 15.75,
    "type": "FANNER",
    "px": -12,
@@ -189,16 +175,9 @@
   },
   {
    "t": 18.9,
-   "type": "SPITTOR",
+   "type": "steama",
    "px": -12,
    "pz": -3,
-   "speedMult": 1.35
-  },
-  {
-   "t": 19.95,
-   "type": "FANNER",
-   "px": -12,
-   "pz": 0.6,
    "speedMult": 1.35
   },
   {
@@ -275,20 +254,15 @@
    "type": "YELA_CUBE",
    "px": 12,
    "pz": -2.65,
-   "speedMult": 1.35
+   "speedMult": 1.35,
+   "size": 5,
+   "hp": 30
   },
   {
    "t": 31.5,
-   "type": "SPITTOR",
+   "type": "steama",
    "px": -12,
    "pz": -3.95,
-   "speedMult": 1.35
-  },
-  {
-   "t": 32.55,
-   "type": "FANNER",
-   "px": -12,
-   "pz": -1.62,
    "speedMult": 1.35
   },
   {
@@ -303,13 +277,6 @@
    "type": "YELA_CUBE",
    "px": 12,
    "pz": 4,
-   "speedMult": 1.35
-  },
-  {
-   "t": 35.7,
-   "type": "SPITTOR",
-   "px": -12,
-   "pz": 2.12,
    "speedMult": 1.35
   },
   {
@@ -370,16 +337,9 @@
   },
   {
    "t": 46.3,
-   "type": "SPITTOR",
+   "type": "steama",
    "px": -12,
    "pz": -1.12,
-   "speedMult": 1.35
-  },
-  {
-   "t": 47.35,
-   "type": "FANNER",
-   "px": -12,
-   "pz": 2.63,
    "speedMult": 1.35
   },
   {
@@ -467,16 +427,16 @@
  },
  "tiers": {
   "S": 38000,
-  "A": 29000,
-  "B": 2300,
-  "C": 1500,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "A": 30000,
+  "B": 27000,
+  "C": 23000,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 8%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 56000,
-  "A": 13000,
-  "B": 4600,
-  "C": 2600,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 96%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 57000,
+  "A": 34000,
+  "B": 26000,
+  "C": 17000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 92%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }

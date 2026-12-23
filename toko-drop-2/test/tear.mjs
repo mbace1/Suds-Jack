@@ -3,9 +3,9 @@
 //   the shapes: every way a body breaks gives closed pieces that add up to the body, with torn faces, held together
 //   the motion: the threads all let go, soonest where the shot came in; the pieces part, stay on the floor and inside
 //   it, stretch, sink and are gone inside their time; and never more of them than the cap
-import { TUNING } from '../js/tuning.js?v=191';
-import { fracture, SOLIDS, BREAKS } from '../js/render/fracture.js?v=191';
-import { TearSim } from '../js/render/tear-sim.js?v=191';
+import { TUNING } from '../js/tuning.js?v=192';
+import { fracture, SOLIDS, BREAKS } from '../js/render/fracture.js?v=192';
+import { TearSim } from '../js/render/tear-sim.js?v=192';
 
 const T = TUNING.death.tear; let bad = 0, n = 0;
 const check = (what, ok, more = '') => { n++; if (!ok) { bad++; console.log(`✘ ${what} ${more}`); } };
@@ -47,5 +47,17 @@ check('the side the shot came in at lets go first', early < late, `${early.toFix
   const S = new TearSim(); for (let i = 0; i < 60; i++) S.add(fracture('cube', 3), 'k', O(0.5, { x: i % 9 })); for (let i = 0; i < 10; i++) S.step(1 / 60, 10, 8);
   check('a swarm at once: the oldest make room', S.pieces.length <= T.max + 5, `${S.pieces.length} of ${T.max}`);
   S.clear(); check('cleared, nothing is left', !S.pieces.length && !S.bonds.length);
+}
+// v192: the floor that is a shape of its own ends in a drop. Knocked past it, a piece falls and is gone; on it, nothing changes
+{ const E = { sdf: (x, z) => Math.hypot(x, z) - 4 }; let fell = 0, runs = 0, up = 0, held = 0, sank = 0;
+  for (let go = 0; go < 20; go++) {
+    const S = new TearSim(); S.edge = E; S.add(fracture('cube', 1), 'k', { ...O(0.75), x: 3.9 }); const all = [...S.pieces]; runs += all.length; let was = new Map();
+    for (let i = 0; i < 240 && S.pieces.length; i++) { S.step(1 / 60, 10, 8); for (const p of S.pieces) { if (p.off && p.c[1] > (was.get(p) ?? 99) + 0.02 && p.c[1] < -0.3) up++; was.set(p, p.c[1]); } }
+    fell += all.filter((p) => p.off && p.c[1] < -T.edge.deep).length; if (S.pieces.length) held++;
+    const M = new TearSim(); M.edge = E; M.add(fracture('cube', 1), 'k', O(0.75)); for (let i = 0; i < 40; i++) { M.step(1 / 60, 10, 8); for (const p of M.pieces) if (p.c[1] < 0 || p.off) sank++; }
+  }
+  check('v192: most of what is torn at an edge with the shot going out falls off it', fell / runs > 0.5, `${fell} of ${runs}`);
+  check('v192: what falls keeps falling, and is gone', up === 0 && held === 0, `${up} ${held}`);
+  check('v192: in the middle of the same floor nothing falls', sank === 0, String(sank));
 }
 console.log(bad ? `tear: ${bad} of ${n} FAILED` : `✔ tear: ${n} checks passed`); process.exit(bad ? 1 : 0);

@@ -12,10 +12,10 @@
 // test dashes against a charging wheel, and the dying view's swell.
 import { readFileSync } from 'node:fs';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=191';
-import { makeRng } from '../../js/sim/rng.js?v=191';
-import { TUNING as T } from '../../js/tuning.js?v=191';
-import look from '../../js/render/looks/toro.js?v=191';
+import { createWorld, step, api } from '../../js/sim/world.js?v=192';
+import { makeRng } from '../../js/sim/rng.js?v=192';
+import { TUNING as T } from '../../js/tuning.js?v=192';
+import look from '../../js/render/looks/toro.js?v=192';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
