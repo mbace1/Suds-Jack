@@ -1,3 +1,64 @@
+## v4.105 — 2026-12-23
+
+**Fights with real people in them, on trial** (owner, 2026-12-23: *"Can you overhaul fights with good 3d? … C19 was the latest battle … C19 looks awful"*). The rules, the places and the turn order of Night Shift are untouched. What changed is who you see and how a blow is shown.
+
+**Nothing changes for anybody who does not ask for it.** The ruling of 2 October stands (*"Stand ins should be the only characters used until others are proven to work"*): stand-ins stay the default. `crew-run/?people=new` turns the new people on for that browser, in Act I's fights too; the menu button then says VIEW · TRIAL, and *Back to stand-ins* in it turns them off.
+
+- **Ten bodies** (`art/v3/fight3d/`), built from the `cast3d` masters by `web/tools/build-fight-people.mjs`: metres, feet on the floor, fingers closed round what they hold, no seams of pale ground, 360–930 KB each. The masters are not changed.
+  - Who looks like whom follows the **first aptitude**, as in Act I (`people.js`). Nobody shares a body while there is one left, and a crew member keeps theirs whoever they go out with.
+  - **Aatami has no 3D body.** The `hired` body only holds his place. An owner question, not a decision.
+  - The old lady is not in fights.
+- **How they are drawn** (`person-look.js`): two hard steps of warm light, a broken pale edge on the lamp's side, an ink line of one thickness, after the battle pictures. Whoever is hidden shows through as printed dots.
+- **How they move** (`body-poses.js`, `body.js`): our own keyframes on one shared 24-joint skeleton, feet planted, hands reaching the thing they hold. No bought clips.
+- **How a blow is shown** (`blow.js`, `blow-camera.js`):
+  - A swing: face each other, a close view, a step in, contact held for a moment, the shove, the fall.
+  - A shot is two pictures: who fires, then who it was fired at. One picture of both was two dots on a phone.
+  - The close view swings up to 50° to see past a bin, a wall or a bystander. A sign in front of it is not drawn.
+  - The damage is said over the head, never in the panel, which would have resized the picture on the frame it lands.
+- **The planning view frames the people**, not the whole car park, and follows them. While a move is being chosen it also holds every tile that can be reached. Oblique and Overhead still show the whole board.
+- **Pace: 1×, 1.5× or 2×** in VIEW, remembered. A tap on the board while a turn plays hurries it. FOCUS OFF turns the close views off.
+- **Sharp where the device can hold it** (`quality.js`): a phone starts low, steps up while it keeps 30 frames a second, steps down when it does not, and remembers. No shadow maps on a phone. Edges are smoothed by the canvas itself.
+- **If one body cannot be loaded, stand-ins play that fight.** Reduced motion: no shake, no held beat, cuts instead of moves.
+- **Reviewed before release, seven faults fixed.** The worst: when a swing felled somebody, the attacker turned to the next person standing and hit the air. `fight-blow.mjs` now plays every weapon, hit and fall and checks who is being faced.
+- **Gates:** `fight-people.mjs` (the switch, the casting, sharpness, 960 poses, the files against their masters and the register, one token a module) and `fight-people-browser.cjs` (off unless asked; a missing body; a round by hand on a phone; graphics lost and back; the park with reduced motion).
+- **Not there yet:** sound, bodies in Finnish winter coats, a face for Aatami, and the Godot side.
+- **Cache:** main v63, startup v38, ui v40, locations v12, portraits v3, park v13, development-look v7, framing v4, render-profile v4, actors, assets and presentation up by one; app v72. The label is v4.105.
+- **Owner played: pending.** The question for the phone: *are these the people?*
+
+### Port
+
+- **RULES:** nothing.
+- **PRESENTATION:** not to be ported yet. When the owner says yes, the default moves in both builds together; the poses are plain numbers so they can cross as data.
+
+## v4.104 · Godot catches up, part 1 — 2026-12-23
+
+**Night Shift is playable in the Godot build, with a controller** (owner, 2026-12-23: *"can you start godot version here too?"*, which ends the pause of 26 October). The web game has not changed in this entry; its label stays v4.104.
+
+- **Two faults that were already there, both fixed:**
+  - **Every Godot fight since 6 September showed no battlefield.** The board was laid out at zero height, so there were buttons and an empty screen. No test looked; one does now.
+  - **A controller's A and B did nothing** in the whole Godot build. Godot's own "accept" and "cancel" are keyboard keys unless the project says otherwise.
+- **The fight:** door, road and mission fights open Night Shift, as they do on the web. The old formation board is only the training fight.
+  - **The rules are the web's, proved and not just copied.** `port/night-vectors.mjs` records 61 whole fights from the web (979 commands, refused ones included); Godot replays them and must have the same board after every command.
+  - **The people:** the web's stand-in figures, 117 poses within half a millimetre.
+  - **The places:** courtyard, yard, tram street and quay are built from the web's own `layouts.js`, so a wall that moves there moves here. **The park is not built yet:** a fight in Karhupuisto is staged in the courtyard.
+  - **One cursor is the whole preview.** Point at a place or a person and the screen says what the main button would do, the odds, and who plans to hit you there. Nothing is committed until the button.
+  - **Controller** (Xbox and PlayStation pictures on the buttons), **keys, mouse and finger** all do everything. English, Finnish and Japanese.
+  - **The fight has the whole screen.** Held upright, held sideways, or on a TV. The first build of today could not start a fight on a phone: the opening question was a 96-pixel strip with its button below the screen. The test ran the fight on its own; it now also opens it inside the game, at four screen sizes.
+  - **What a fight does to the campaign:** hurt, carried, arrested and missing people, what is picked up, and what the place remembers.
+- **Rules Godot was missing:**
+  - **Aatami fights all of chapter 1** (answer 26). Godot still sent him home at three hired.
+  - **A trip or a trade takes 30% of a block** (v4.98). Three fit; the dots beside the clock show what is left.
+  - **Selling at the market now counts towards the €400.** In Godot it never did: only the fence counted, so trading could not reach the goal.
+- **Not there yet:** the park, wounds that last after a fight, the job strip, the shot camera, the playtest notes, and rivals' and places' names in Finnish or Japanese.
+- **Gates:** `test_night`, `test_night_actor`, `test_night_ui` (106 checks, two whole fights on a pad, all 27 door fights set up as the web sets them up). `web-reference --check` no longer has an exception for Aatami.
+- **Owner played: pending.** The hub's Godot card still opens the August build; this one is on the repository's own page.
+
+### Port
+
+- **DATA:** `godot/data/night-places.json` and `godot/data/night/`, made by `godot/tools/build-night-places.mjs`.
+- **RULES:** `night` rev 1 (new).
+- **PRESENTATION:** Night Shift's dock, tags and panels are Godot's own. A change to the web's `ui.js` does not cross.
+
 ## v4.104 — 2026-11-09
 
 **Playtest notes now cover the fights** (owner, 2026-11-09: *"Continue"*). v4.103's notes went blind at the door of every fight: Night Shift is its own page, so the core of the game showed up only as a gap between leaving Kallio and coming back.

@@ -114,9 +114,10 @@
     "d": "2026-11-09"
   },
   "piritori": {
-    "v": "4.104",
-    "n": 4104,
-    "from": "VERSIONS.md"
+    "v": "4.105",
+    "n": 4105,
+    "from": "VERSIONS.md",
+    "d": "2026-12-23"
   },
   "piritori-godot": {
     "v": "4",
