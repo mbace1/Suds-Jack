@@ -130,11 +130,19 @@ const EXTRA = [
 //              catches a deploy whose log line never moved
 //
 // A commit that touches more than WIDE top-level folders is not evidence
-// about any one of them: the whole-site deploys stamp every folder on the
-// same day, and counting them would sort the floor by the last time somebody
-// copied the site. On the deployed tree git is the deploy history, which is
-// exactly "updated on the site".
-const WIDE = 3;   // a commit touching more top-level folders than this is a site-wide copy
+// about any one of them BY ITSELF: a deploy that moves one shared token
+// (hub/shell.js?v=N) rewrites every game's index.html, and counting those
+// would sort the floor by the last time somebody deployed anything.
+//
+// It is not evidence of NOTHING either, and throwing it away whole was a
+// fault (2026-12-23): once the deploy tool renumbered the shell on every run,
+// the release of the game itself arrived in exactly such a commit. TURF v45
+// shipped that way on the 23rd and stayed filed under its log's date, 29
+// September. So a wide commit is read folder by folder: it counts for a
+// cabinet when that cabinet's own files really changed, with the ?v= tokens
+// taken out and its docs, its page's shared hub/toko lines and its offline
+// worker's list left out.
+const WIDE = 3;   // a commit touching more top-level folders than this is read folder by folder
 const ISO = /\b(20\d\d-\d\d-\d\d)\b/;
 function logDate(file) {
   if (!existsSync(file)) return null;
@@ -143,29 +151,66 @@ function logDate(file) {
   const m = head && head.match(ISO);
   return m ? m[1] : null;
 }
-const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
 let inGit = true;
 try { git('rev-parse', '--git-dir'); } catch { inGit = false; }
-function gitDate(dir) {
+
+// each commit's files, asked for once: thirty cabinets walk the same history
+const FILES = new Map();
+function filesOf(sha) {
+  if (!FILES.has(sha)) {
+    let files = [];
+    try { files = git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', sha).split('\n').filter(Boolean); } catch { /* unreadable: no evidence */ }
+    FILES.set(sha, files);
+  }
+  return FILES.get(sha);
+}
+
+// Did this commit change the cabinet, or only a number it shares with every
+// other one? `files` are its files under one folder.
+const TOKEN = /\?v=[\w.]+/g;
+const SHARED = /(?:^|[^\w])(?:\.\.\/)+(?:hub|toko)\//;   // ../hub/shell.js, ../toko/js/signature.js
+function reallyMoved(sha, files) {
+  const own = files.filter(f => !f.endsWith('.md') && path.basename(f) !== 'sw.js');
+  if (!own.length) return false;
+  let patch = '';
+  try { patch = git('diff-tree', '--no-commit-id', '-p', '-U0', '-r', sha, '--', ...own); } catch { return false; }
+  for (const part of patch.split(/^diff --git /m).slice(1)) {
+    // a picture or a model has no lines to compare: it is new bytes, so it moved
+    if (/^(?:Binary files |GIT binary patch)/m.test(part)) return true;
+    const side = mark => part.split('\n')
+      .filter(l => l[0] === mark && !l.startsWith(mark.repeat(3)) && !SHARED.test(l))
+      .map(l => l.slice(1).replace(TOKEN, '').trim()).join('\n');
+    if (side('+') !== side('-')) return true;
+  }
+  return false;
+}
+
+// `since` is the log's own date. The later of the two witnesses wins, so a
+// commit from before that day cannot change the answer. What comes back is the
+// minute (UTC), not only the day: five cabinets shipped on 2026-12-23, and a
+// bare day left the top of the floor to catalogue order. A minute sorts after
+// its own bare day as text, which is how hub.js compares them.
+function gitDate(dir, since) {
   if (!inGit) return null;
   const rel = path.relative(ROOT, dir) || '.';
   let lines = [];
-  try { lines = git('log', '--no-merges', '-n', '300', '--format=%H %cs', '--', rel).trim().split('\n').filter(Boolean); }
+  try { lines = git('log', '--no-merges', '-n', '300', '--format=%H %ct %p', '--', rel).trim().split('\n').filter(Boolean); }
   catch { return null; }
   for (const line of lines) {
-    const [sha, day] = line.split(' ');
-    let files = [];
-    try { files = git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', sha).trim().split('\n'); }
-    catch { continue; }
-    files = files.filter(Boolean);
-    if (!files.length) continue;
-    const tops = new Set(files.map(f => f.split('/')[0]));
-    if (tops.size > WIDE) continue;
+    const [sha, secs, parent] = line.split(' ');
+    const when = new Date(secs * 1000).toISOString().slice(0, 16);
+    if (since && when.slice(0, 10) < since) return null;
+    const files = filesOf(sha);
     // a commit that only touched this cabinet's docs (a plan, a handoff) is
     // not an update anybody playing it would notice
     const mine = files.filter(f => rel === '.' || f === rel || f.startsWith(rel + '/'));
-    if (mine.length && mine.every(f => f.endsWith('.md'))) continue;
-    return day;
+    if (!mine.length || mine.every(f => f.endsWith('.md'))) continue;
+    // no parent is the first commit, or the edge of a shallow clone, where
+    // every file looks new
+    const wide = new Set(files.map(f => f.split('/')[0])).size > WIDE;
+    if (wide && (!parent || !reallyMoved(sha, mine))) continue;
+    return when;
   }
   return null;
 }
@@ -173,13 +218,14 @@ function dateOf(dir, logFile) {
   const top = path.join(ROOT, path.relative(ROOT, dir).split(path.sep)[0]);
   const fromLog = logFile ? logDate(logFile)
     : (logDate(path.join(dir, 'VERSIONS.md')) ?? logDate(path.join(top, 'VERSIONS.md')));
-  const fromGit = gitDate(top);
+  const fromGit = gitDate(top, fromLog);
   const all = [fromLog, fromGit].filter(Boolean).sort();
   return all.length ? all.at(-1) : null;
 }
 
 const rootLog = rootLogOwner();
 const out = {};
+const dates = {};   // apart from `out`: a build with no log and no token still moved on a day
 const dirs = {};
 const missing = [];
 for (const g of [...GAMES, ...EXTRA]) {
@@ -189,13 +235,17 @@ for (const g of [...GAMES, ...EXTRA]) {
   // never there — so the cabinet was reported as unsourceable on every run
   // while its log sat in plain sight one level up, and the number in
   // versions.json (v68, correct) was flagged as drift nobody could fix.
-  const dir = path.join(ROOT, g.path.split(/[#?]/)[0]);
+  // It can also name a page: Piritori opens `piritori/act1.html`, so the
+  // project is the folder that page is in.
+  let dir = path.join(ROOT, g.path.split(/[#?]/)[0]);
+  if (existsSync(dir) && statSync(dir).isFile()) dir = path.dirname(dir);
   if (!existsSync(dir) || !statSync(dir).isDirectory()) { missing.push(`${g.id} (not here)`); continue; }
   const owned = rootLog && rootLog.id === g.id && rootLog.v
     ? { v: rootLog.v.v, n: rootLog.v.n, from: 'VERSIONS.md' } : null;
   const found = owned ?? fromLog(dir) ?? fromToken(dir);
-  if (!found) { missing.push(`${g.id} (no log, no token)`); continue; }
   const d = dateOf(dir, owned ? path.join(ROOT, 'VERSIONS.md') : null);
+  if (d) dates[g.id] = d;
+  if (!found) { missing.push(`${g.id} (no log, no token)`); continue; }
   out[g.id] = d ? { ...found, d } : found;
   dirs[g.id] = { dir, root: !!owned };
 }
@@ -209,7 +259,7 @@ if (process.argv.includes('--dates')) {
   const was = existsSync(dest) ? JSON.parse(readFileSync(dest, 'utf8')) : {};
   const moved = [];
   for (const [id, w] of Object.entries(was)) {
-    const d = out[id] && out[id].d;
+    const d = dates[id];
     if (d && d !== w.d) { moved.push(`${id}: ${w.d ?? '-'} -> ${d}`); w.d = d; }
   }
   if (moved.length) writeFileSync(dest, JSON.stringify(was, null, 2) + '\n');

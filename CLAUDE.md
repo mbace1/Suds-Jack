@@ -63,7 +63,8 @@ Play marks a cabinet **tried** (`sudsJackHubPlayed`). Neither reorders the floor
 **The floor IS ordered by last update, newest first** (owner, 2026-11-11: *"always keep
 most recently updated at the top of hub"*). Each `versions.json` entry carries `d`, the
 later of its log's newest heading date and its folder's last narrow commit (no merges,
-≤3 top-level folders, not docs-only); both floors re-sort once the file lands, ties
+not docs-only; a commit over more than 3 folders counts only where the game's own
+files changed beyond their `?v=` numbers); both floors re-sort once the file lands, ties
 keep catalogue order, and the Toko Live host goes LAST (he has the counter at the top). `versions.mjs --dates` refreshes
 only `d` and is safe on the deployed tree; `.github/workflows/hub-dates.yml` runs it on
 `gh-pages` every six hours, so a deploy from any lane rises on its own.
