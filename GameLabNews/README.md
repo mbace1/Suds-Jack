@@ -33,5 +33,7 @@ The format copied from GL and the reference channels is enough to **start the ch
 | [`pitches/2026-12-22/`](pitches/2026-12-22/PITCHES.md) | Six story pitches, frames for the top three, a motion test, and the coverage rules |
 | [`episodes/01-so-they-dug/`](episodes/01-so-they-dug/script.md) | Episode 01, Yacht Club Games: script, sources and code. The first in the printed look, with real game footage |
 | [`episodes/02-the-queue/`](episodes/02-the-queue/script.md) | Episode 02, *Food Devils*: no host. Script, sources and code |
-| [`episodes/03-four-numbers/`](episodes/03-four-numbers/script.md) | Episode 03, a four-story bulletin **with the host**. Script, sources and code |
-| `lib/` | `print.js` (the look), `host.js` (the anchor), `render.mjs` (the renderer), `footage.mjs` (fetches official Steam trailers and Bluesky videos), `guide-voice.py`, `mix.py` and `sounds/` (real CC0 recordings), and `gl-logo.svg`, shared by new episodes. **Copy episode 02 for one story, 03 for a bulletin** |
+| [`episodes/03-four-numbers/`](episodes/03-four-numbers/script.md) | Episode 03, a four-story bulletin **with the anchor**. Script, sources and code |
+| [`episodes/04-keep-the-sand/`](episodes/04-keep-the-sand/script.md) | Episode 04, *Sandcastle*, **with Toko**. Script, sources and code |
+| [`episodes/05-tiny-patch/`](episodes/05-tiny-patch/script.md) | Episode 05, why a tiny patch is a huge download, **with both hosts**. Script, sources and code |
+| `lib/` | `print.js` (the look), `show.js` (cuts the film to the voice), `host.js` (the anchor), `toko2d.js` (Toko), `narrate.py` (the guide voice, and the timing), `mix.py` and `sounds/` (real CC0 recordings), `footage.mjs` (fetches official Steam trailers and Bluesky videos), `render.mjs` (the renderer), `make_script.py` (writes `script.md`), and `gl-logo.svg`. **Copy episode 01 for one story, 03 for a bulletin, 04 for Toko, 05 for a conversation** |

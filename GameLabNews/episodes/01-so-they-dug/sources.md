@@ -17,6 +17,8 @@
 | Best Independent Game, 10 December | The Game Awards 2026 | variety.com/2026/gaming/awards/game-awards-2026-winners-list-1236968937/ | NO |
 | His own goal: one million. Latest announced total: 500,000 | Velasco said he would be "disappointed" with less than a million. No later total was found | gameinformer.com/2026/06/02/ | NO |
 
+**In the voice, not on screen:** "people lost their jobs" is the layoffs in the row above. "The next number is a million" is Velasco's own goal, not a sales figure.
+
 ## Left out, so nobody is surprised
 - The studio's two founders ended their Game Awards speech with the words "free Palestine" (thenationalnews.com, 11 Dec 2026). The video is about the money and the game and does not cover the speech. If asked, say so plainly.
 - The game also ships on Sony's console. The channel does not cover Sony, and the video names no platform.

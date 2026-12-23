@@ -1,0 +1,8 @@
+[ { "id": "stop", "who": "toko", "say": "Stop scrolling! Somebody made a beach.", "gap": 0.2 },
+  { "id": "big", "who": "toko", "say": "One person. Fabien Weibel. First, there was another game. A much, much bigger one! Eight, nine months of work.", "gap": 0.25 },
+  { "id": "throw", "who": "toko", "say": "And then Fabien threw it out! All of it. Except, the sand.", "gap": 0.35 },
+  { "id": "water", "who": "toko", "say": "Now, sand needs water. And nobody sells water that moves sand. So Fabien read science papers, and built it. By hand!", "gap": 0.3 },
+  { "id": "game", "who": "toko", "say": "You make a castle. The sea eats it. That's it! That's the game.", "gap": 0.35 },
+  { "id": "sold", "who": "toko", "say": "One week later? A hundred thousand people have it.", "gap": 0.4 },
+  { "id": "you", "who": "toko", "say": "So, your big game. The one you never finish. What's the sand in it? Find it. Throw out the rest.", "gap": 0.3 },
+  { "id": "cry", "who": "toko", "say": "Go make your own!", "gap": 0.9 } ]

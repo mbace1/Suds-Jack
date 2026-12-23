@@ -1,0 +1,12 @@
+[ { "id": "why", "who": "host", "say": "Why does a tiny fix make you download half the game again?", "gap": 0.1 },
+  { "id": "ooh", "who": "toko", "say": "Ooh! I can show you! Give me a game.", "gap": 0.2 },
+  { "id": "cut", "who": "host", "say": "Steam cuts a game into small pieces. When something changes, it only sends you the pieces that changed.", "gap": 0.12 },
+  { "id": "one", "who": "toko", "say": "One piece. Tiny patch. Boring!", "gap": 0.2 },
+  { "id": "hide", "who": "host", "say": "But some studios encrypt their files, so nobody can peek inside.", "gap": 0.1 },
+  { "id": "scr", "who": "toko", "say": "Secrets! Scramble, scramble, scramble!", "gap": 0.25 },
+  { "id": "all", "who": "host", "say": "And now one small change makes every piece look new. So Steam sends you everything. Again.", "gap": 0.15 },
+  { "id": "oops", "who": "toko", "say": "Oops.", "gap": 0.4 },
+  { "id": "valve", "who": "host", "say": "Valve now tells developers, in writing: don't encrypt your assets.", "gap": 0.2 },
+  { "id": "un", "who": "toko", "say": "So, unscramble?", "gap": 0.12 },
+  { "id": "yes", "who": "host", "say": "Unscramble.", "gap": 0.2 },
+  { "id": "love", "who": "toko", "say": "Tiny patch. Boring! I love it.", "gap": 0.8 } ]

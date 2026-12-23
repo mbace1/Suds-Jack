@@ -17,6 +17,8 @@
 | Valve cancelled the February Next Fest | Steamworks post, 30 Nov. It gives a "recent substantial increase" in games as the reason and does not mention AI. The June 2027 festival is still planned | pcgamer.com · videogameschronicle.com/news/valve-has-cancelled-its-february-2027-steam-next-fest-so-it-can-take-time-to-improve-how-it-works/ | **NOT READ** |
 | 18 December update; "a little break" | "it's finally time for us to take a little break over the Christmas holidays!" The next update is planned for January 2027 | Studio Daimon on Steam, 18 Dec | READ |
 
+**Counting the days:** "three weeks late" is 3 November, the planned launch, to 24 November, the real one. "Last Friday" is 18 December 2026: **change those words if the video goes out after 24 December.** "Almost ninety-nine percent" is the 98.8% above.
+
 ## Be fair
 - The debt, the lost exposure and the cause are **the studio's account**. The film says so each time. Valve's side is missing because we found none.
 - Kamon is a private person in money trouble. No jokes about it, and no picture of them.

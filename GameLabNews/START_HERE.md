@@ -40,7 +40,8 @@ is for later. Owner's direction, Dec 18, 2026: know the host work, but know the 
 - **Look rules (owner, 22 Dec):** the print filter goes on the drawings only. The logo and the words stay clean. Use main GL's real logo with a NEWS tag under it.
 - **Footage:** use real pictures or video of the game whenever they exist, from the studio's official trailers, credited on screen. `lib/footage.mjs` fetches them. Never commit footage, or a video that contains it: this repo is public.
 - **Sound (owner, 22 Dec):** no typical AI sound effects. Real recordings only, and a thing makes its own sound. Rules and credits: `lib/sounds/CREDITS.md`.
-- **Voice:** the owner's. The film is timed by the voice, so record first or last, either works.
+- **Voice:** the owner's, recorded later. Until then a guide voice stands in, for review only. **The voice comes first:** `timing.json` holds the time of every spoken word, and every cut, caption and sound hangs on a word.
+- **Hosts (owner, 22 Dec), three ways to make a video:** the anchor for bulletins, Toko for one story told fast, and no host for the short ones. Both hosts can share one. Toko is orange here, more anime than news, and never looks like a golf ball.
 - Current pitches, and the look proposed for real episodes: `pitches/2026-12-22/PITCHES.md`. It moves from the dark slate of the trailer to one flat colour per video; not approved yet.
 
 ## 3. The plan, in phases

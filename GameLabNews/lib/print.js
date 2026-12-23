@@ -29,7 +29,7 @@ export function film({ ground, dur, draw, note = 'REVIEW CUT · NO VOICE YET' })
   const paint = (t) => { for (const c of [g, k]) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); } o.fillStyle = typeof ground === 'function' ? ground(t) : ground; o.fillRect(0, 0, W, H); draw(t); };
   const frame = async (i) => { const t = Math.floor(i / 2) * 2 / FPS; NEED = []; paint(t); if (NEED.length) { await Promise.all(NEED.map(async (u) => { const im = new Image(); im.src = u; try { await im.decode(); IMG.set(u, im); } catch { IMG.set(u, 'none'); } })); paint(t); if (IMG.size > 40) for (const u of [...IMG.keys()].slice(0, 20)) IMG.delete(u); }
     if (review) T(note, 1020, 60, 22, { w: 500, f: 'Plex', al: 'right', tr: 0, c: k });
-    o.filter = `url(#b${Math.floor(i / 5) % 3})`; o.drawImage(art, -10, -18, W + 20, H + 36); o.filter = 'none'; o.save(); if (Math.floor(i / 5) % 2) { o.translate(W, 0); o.scale(-1, 1); } o.drawImage(grain, 0, 0, W, H); o.restore(); o.drawImage(type, 0, 0); return out; };
+    o.filter = `url(#b${Math.floor(i / 6) % 3})`; o.drawImage(art, -10, -18, W + 20, H + 36); o.filter = 'none'; o.save(); if (Math.floor(i / 6) % 2) { o.translate(W, 0); o.scale(-1, 1); } o.drawImage(grain, 0, 0, W, H); o.restore(); o.drawImage(type, 0, 0); return out; };
   window.film = { fps: FPS, frames: Math.round(dur * FPS), frame: async (i, type = 'image/jpeg') => (await frame(i)).toDataURL(type, 0.95) }; frame(0).then(() => { window.ready = true; }); }
 // ---- shared furniture, used from episode 02 on
 export const TOP = 330, BOT = 1206;                                                                      // the picture band
