@@ -1024,6 +1024,7 @@ function check(name, cond) {
   // "down crosses a row" means something different in one column.
   await page.setViewportSize({ width: 1100, height: 900 });
   await page.goto(`${base}/index.html`, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => window.__hub?.attract);
   await page.evaluate(() => {
     window.__pad = { buttons: Array.from({ length: 16 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0], connected: true, id: 'stub' };
     navigator.getGamepads = () => [window.__pad];
@@ -1047,17 +1048,26 @@ function check(name, cond) {
 
   check('a connected pad announces itself in the status line',
     await page.locator('#pad-hint').count() === 1);
-  check('and takes the first cabinet', await page.evaluate(() => __hub.debug.selected()) === 0);
+  // the big screen is stop 0 and the cabinets follow it
+  check('and takes the big screen', await page.evaluate(() => __hub.debug.selected() === 0 && document.getElementById('attract').classList.contains('sel')));
+  const onScreen = await page.evaluate(() => __hub.attract.at);
   await push(1, 0);
-  check('right moves one cabinet along', await page.evaluate(() => __hub.debug.selected()) === 1);
+  check('right turns it to another game, and stays on it', await page.evaluate(was => __hub.debug.selected() === 0 && __hub.attract.at !== was, onScreen));
+  await push(0, 1);
+  check('down goes to the first cabinet', await page.evaluate(() => __hub.debug.selected()) === 1);
+  await push(0, -1);
+  check('and up comes back to the screen', await page.evaluate(() => __hub.debug.selected()) === 0);
+  await push(0, 1);
+  await push(1, 0);
+  check('right moves one cabinet along', await page.evaluate(() => __hub.debug.selected()) === 2);
   const liveCols = await cols();
   await push(0, 1);
   check(`down crosses a whole row of ${liveCols}, not one card`,
-    await page.evaluate(() => __hub.debug.selected()) === 1 + liveCols);
+    await page.evaluate(() => __hub.debug.selected()) === 2 + liveCols);
   await push(-1, 0);
-  check('left comes back', await page.evaluate(() => __hub.debug.selected()) === liveCols);
+  check('left comes back', await page.evaluate(() => __hub.debug.selected()) === 1 + liveCols);
   check('the selection is real focus, so the keyboard agrees',
-    await page.evaluate(() => document.activeElement.closest('.cab') === document.querySelectorAll('.cab')[__hub.debug.selected()]));
+    await page.evaluate(() => document.activeElement.closest('.cab') === document.querySelectorAll('.cab')[__hub.debug.selected() - 1]));
   check('and it is visible without a mouse',
     await page.locator('.cab.sel').count() === 1);
 
@@ -1070,7 +1080,7 @@ function check(name, cond) {
   check('B closes the panel', await page.locator('.scrim').count() === 0);
 
   // A plays: the cabinet's own Play link, followed for real
-  const want = await page.evaluate(() => document.querySelectorAll('.cab')[__hub.debug.selected()].querySelector('.btn.play').getAttribute('href'));
+  const want = await page.evaluate(() => document.querySelectorAll('.cab')[__hub.debug.selected() - 1].querySelector('.btn.play').getAttribute('href'));
   await Promise.all([
     page.waitForURL(u => u.href.includes(want.replace(/\/$/, '')), { timeout: 8000 }).catch(() => {}),
     tap(0),
@@ -1079,10 +1089,11 @@ function check(name, cond) {
   await page.goto(`${base}/index.html`, { waitUntil: 'networkidle' });
 
   // arrow keys do the same, for anyone who never picks up a pad
-  await page.evaluate(() => __hub.debug.select(0));
+  await page.waitForFunction(() => window.__hub?.attract);
+  await page.evaluate(() => __hub.debug.select(1));
   await page.keyboard.press('ArrowRight');
   check('the arrow keys move the same selection',
-    await page.evaluate(() => __hub.debug.selected()) === 1);
+    await page.evaluate(() => __hub.debug.selected()) === 2);
 
   // ── the way back, on every game page ──
   const shelled = games.filter(g => g.inRepo && g.live !== false);

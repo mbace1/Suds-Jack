@@ -750,3 +750,109 @@ footer {
      end it and take it away */
   .power-on { display: none !important; }
 }
+
+
+/* ── the big screen (attract.js) ─────────────────────────────────────
+   One tube of real play above the floor, as wide as leaves its words and the
+   first row of covers in sight. */
+.attract { display: grid; gap: 14px 34px; margin-top: 16px; align-items: center; }
+.attract[hidden] { display: none; }
+.big-frame {
+  position: relative; display: block; line-height: 0; padding: 8px; border-radius: 16px;
+  background: linear-gradient(#171b20, #090b0e); border: 1px solid #2a3138;
+  box-shadow: 0 1px 0 #333b43 inset, 0 18px 60px -18px color-mix(in srgb, var(--cab) 45%, transparent), 0 14px 30px rgba(0, 0, 0, .6);
+  transition: box-shadow .5s, border-color .2s;
+}
+.big-frame:hover { border-color: var(--cab); }
+.big-glass { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 9px; background: #000; }
+.big-osd { position: absolute; top: 26px; right: 32px; font-size: 22px; line-height: 1; letter-spacing: .06em; color: #9dffb0; text-shadow: 0 0 6px #000, 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000; opacity: 0; }
+.big-osd.up { animation: big-osd 2s linear; }
+@keyframes big-osd { 0%, 70% { opacity: 1 } 100% { opacity: 0 } }
+.big-name { font-size: clamp(22px, 3vw, 40px); line-height: 1.15; letter-spacing: .1em; font-weight: 400; text-transform: uppercase; }
+.big-name .ver { margin-left: 14px; }
+.big-line { color: #c4cbd0; margin-top: 10px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.big-row { display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: 18px; }
+.btn.big-play { background: var(--cab); color: #06070a; min-height: 54px; padding: 12px 26px; font-size: 16px; }
+.btn.big-play:hover { background: #fff; }
+.big-row .btn { white-space: nowrap; }
+/* the screen says what this place is; the sentence stays for a page without one */
+.attract:not([hidden]) ~ .sub { display: none; }
+.btn.big-coin { border: 1px solid var(--accent); color: var(--accent); min-height: 54px; padding: 12px 20px; }
+.btn.big-coin:hover { background: var(--accent); color: #06070a; }
+.big-next { list-style: none; margin-top: 18px; border-top: 1px solid var(--line); }
+.big-to { display: flex; align-items: center; width: 100%; min-height: 44px; background: none; border: 0; border-bottom: 1px solid var(--line); font: inherit; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); text-align: left; cursor: pointer; }
+.big-to::before { content: '>'; margin-right: 12px; color: transparent; }
+.on > .big-to { color: var(--ink); } .on > .big-to::before, .big-to:hover::before { color: var(--cab); }
+.big-to:hover { color: var(--ink); }
+.attract.sel .big-frame { outline: 2px solid var(--accent); outline-offset: 5px; }
+@media (min-width: 860px) {
+  .attract { grid-template-columns: minmax(0, min(64%, 104vh)) minmax(280px, 1fr); }
+}
+@media (min-width: 860px) and (max-height: 760px) { .big-to { min-height: 44px; } .big-next li:nth-child(n+5) { display: none; } }
+/* a phone: the set edge to edge, the words under it, no list */
+@media (max-width: 859px) {
+  .big-frame { margin: 0 -10px; padding: 5px; border-radius: 12px; } .big-osd { top: 16px; right: 20px; font-size: 18px; }
+  .big-next { display: none; } .big-row { margin-top: 12px; } .big-line { margin-top: 6px; font-size: 13px; }
+  .btn.big-play { flex: 1 1 34%; justify-content: center; padding: 12px 6px; } .btn.big-coin { flex: 1 1 50%; justify-content: center; padding: 12px 6px; font-size: 13px; letter-spacing: .08em; }
+  .lang-row { margin-bottom: -40px; } h1 { min-height: 44px; display: flex; align-items: center; gap: .3em; }
+}
+
+/* the film over a cover, on the same glass */
+.marquee { position: relative; }
+.alive { position: absolute; left: 7px; top: 7px; width: calc(100% - 14px); height: calc(100% - 14px); border-radius: 6px; opacity: 0; transition: opacity .18s; pointer-events: none; }
+.alive.on { opacity: 1; }
+@media (max-width: 659px) { .alive { left: 5px; top: 5px; width: calc(100% - 10px); height: calc(100% - 10px); } }
+
+/* ── fewer words on the floor ────────────────────────────────────────
+   The picture moves now, so it does the explaining. The rack keeps the name, a
+   line of what it is, your best, and the two buttons; everything else is still
+   there in `wide`, and for anything reading the page aloud. */
+html[data-layout="rack"] :is(.lineage, .tags, .controls, .note) { display: none; }
+html[data-layout="rack"] .cab.dark .controls { display: block; }
+html[data-layout="rack"] .tagline { -webkit-line-clamp: 2; }
+html[data-layout="rack"] .actions { margin-top: auto; }
+@media (max-width: 659px) {
+  html[data-layout="rack"] .tagline { display: none; }
+  /* the picture is the button; the two words under it share one line */
+  html[data-layout="rack"] .actions { flex-wrap: nowrap; padding-top: 0; margin-left: 0; }
+  html[data-layout="rack"] .actions .btn { font-size: 11.5px; letter-spacing: 0; padding: 12px 5px; white-space: nowrap; }
+  /* a long name takes two lines beside its version, and never pushes it down */
+  .cab-head { gap: 7px; margin: -6px 0; align-items: center; } .cab-head h3 { min-width: 0; } .cab .cab-link { min-height: 44px; line-height: 1.25; } .cab-head .tried, .cab-head .fresh { margin-left: 0; padding: 1px 3px; letter-spacing: .04em; }
+}
+
+
+/* ── the coin run (run.js) ───────────────────────────────────────────
+   Five games in a row, on this page. One bar on top holds the clock; the game
+   has everything under it. */
+.in-run, .in-run body { overflow: hidden; }
+.run { position: fixed; inset: 0; z-index: 60; background: #000; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.run-bar { position: relative; display: flex; align-items: center; gap: 4px 12px; min-height: 46px; padding: 0 max(6px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left)); padding-top: env(safe-area-inset-top); background: #06070a; }
+.run-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; letter-spacing: .12em; text-transform: uppercase; }
+.run-time { font-size: 22px; min-width: 3.2em; text-align: right; color: var(--cab); font-variant-numeric: tabular-nums; }
+.run-time.low { color: #fff; animation: run-low 1s steps(2, end) infinite; }
+@keyframes run-low { 50% { color: #ff4a4a } }
+.run-line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--cab); transform-origin: left; }
+.run-bar .btn { padding: 10px 8px; font-size: 12.5px; letter-spacing: .06em; white-space: nowrap; }
+.run-stage { position: relative; }
+.run-game { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.run-card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 20px; text-align: center; overflow: auto;
+  background: linear-gradient(rgba(4, 5, 8, .5), rgba(4, 5, 8, .82)), var(--still) center / cover, #06070a; }
+.run-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgba(0, 0, 0, .26) 0 1px, transparent 1px 3px); }
+.run [hidden] { display: none !important; }
+.run-card:not(.end) { animation: run-on .24s ease-out; }
+.run-card.off { transform: scaleY(.006); filter: brightness(4); transition: transform .18s ease-in, filter .18s; }
+@keyframes run-on { from { transform: scaleY(.006); filter: brightness(4) } }
+.run-dots { display: flex; gap: 8px; } .run-dots i { width: 26px; height: 6px; background: #3a424a; } .run-dots .was { background: #99a2a9; } .run-dots .on { background: var(--cab); }
+.run-title { letter-spacing: .2em; text-transform: uppercase; color: var(--cab); text-shadow: 0 1px 3px #000; }
+.run-do { font-size: clamp(28px, 6.4vw, 76px); line-height: 1.1; max-width: 18ch; text-shadow: 0 2px 14px #000; text-wrap: balance; }
+.run-keys { max-width: 60ch; color: #dfe5e8; text-shadow: 0 1px 3px #000; } .run-load { color: var(--ink-dim); font-size: 12px; }
+.run-card.end { background: #06070a; justify-content: safe center; gap: 18px; }
+.run-ask { font-size: clamp(20px, 3.4vw, 36px); font-weight: 400; letter-spacing: .06em; }
+.run-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; width: min(1240px, 100%); }
+.run-pick { width: 100%; background: none; border: 2px solid #2a3138; border-radius: 10px; padding: 6px 6px 10px; font: inherit; color: inherit; cursor: pointer; }
+.run-pick img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; display: block; background: #000; }
+.run-pick:hover, .run-pick:focus-visible, .best .run-pick { border-color: var(--cab); } .run-list[data-done] .run-got:not(.best) { opacity: .4; } .run-list[data-done] .run-pick { cursor: default; }
+.run-word { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; font-size: 13px; } .run-word b { font-weight: 400; letter-spacing: .1em; text-transform: uppercase; } .run-word em { font-style: normal; font-size: 12px; color: var(--cab); }
+.run-tells { color: var(--ink-dim); font-size: 12px; }
+.run .big-row { justify-content: center; margin: 0; }
+@media (max-width: 659px) { .run-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .run-card.end { justify-content: flex-start; } .run-pick img { aspect-ratio: 2 / 1; } .run-keys { font-size: 13px; } }

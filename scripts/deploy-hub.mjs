@@ -68,7 +68,7 @@ if (!site || !fs.existsSync(path.join(site, 'index.html'))) {
 const OWNED = [
   'hub/hub.js', 'hub/hub.css', 'hub/i18n.js', 'hub/topics.js',
   'hub/feedback.js', 'hub/pad.js', 'hub/padkeys.js', 'hub/shell.js',
-  'hub/arcade.js',
+  'hub/arcade.js', 'hub/attract.js',
   // pad.js imports playlog-auto.js for its side effect, and playlog-auto.js
   // imports playlog.js. Neither carries a token and neither was in here, so a
   // deploy that moved pad.js took the site's HOME button off every cabinet.
@@ -228,6 +228,21 @@ const held = (f, text) => {
   } catch { /* not a checkout, or the path never existed — fall through */ }
   return false;
 };
+
+// The films for the big screen (scripts/tape.cjs). Pictures and video, so they
+// are copied as bytes and compared as bytes; a film the site has and this
+// branch does not stays, and tapes.json lists what is really there.
+{
+  const from = path.join(REPO, 'hub/tapes'), to = path.join(site, 'hub/tapes');
+  const has = d => { try { return fs.readdirSync(d).filter(f => /\.(mp4|jpg)$/.test(f)); } catch { return []; } };
+  const moved = has(from).filter(f => {
+    try { return !fs.readFileSync(path.join(from, f)).equals(fs.readFileSync(path.join(to, f))); } catch { return true; }
+  });
+  if (!dry && moved.length) { fs.mkdirSync(to, { recursive: true }); for (const f of moved) fs.copyFileSync(path.join(from, f), path.join(to, f)); }
+  const all = [...new Set([...has(from), ...has(to)])], ids = all.filter(f => f.endsWith('.mp4') && all.includes(f.replace('.mp4', '.jpg'))).map(f => f.slice(0, -4)).sort();
+  if (ids.length) write(site, 'hub/tapes/tapes.json', JSON.stringify(ids) + '\n');
+  if (moved.length) note(`  ${moved.length} film file(s) for the big screen`);
+}
 
 const changed = new Set();
 const stale = [];

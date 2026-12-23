@@ -19,7 +19,7 @@
 // caching their files from out here would be two answers to the same question.
 // A narrower scope wins the page, so those keep controlling themselves.
 
-const VERSION = 'v283';
+const VERSION = 'v284';
 const CACHE = `suds-hub-${VERSION}`;
 
 const SHELL = [
@@ -27,6 +27,7 @@ const SHELL = [
   './index.html',
   './hub/arcade.js?v=5',
   './hub/art.js?v=21',
+  './hub/attract.js?v=1',
   './hub/feedback.js?v=13',
   './hub/games.js?v=104',
   './hub/hub-entry.js?v=32',
@@ -36,6 +37,7 @@ const SHELL = [
   './hub/pad.js?v=10',
   './hub/playlog-auto.js',
   './hub/playlog.js',
+  './hub/run.js?v=1',
   './hub/toko-cabinet-dom.js?v=1',
   './hub/topics.js?v=13',
   './toko/js/chat.js?v=26',
@@ -73,6 +75,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // The films for the big screen are never kept: megabytes, asked for in
+  // ranges (which a cache refuses), and with no signal there are the covers.
+  if (url.pathname.includes('/hub/tapes/')) return;
 
   // versions.json is the one thing that is supposed to change under the page
   // without a deploy of the arcade, so it is never served from the cache while

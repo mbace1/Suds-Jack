@@ -144,6 +144,17 @@ export const sound = {
     bed = null;
   },
 
+  // the last five seconds of a coin run, one tick each, the last one higher
+  tick(n) {
+    if (!sound.on() || !ctx || !master) return;
+    try {
+      const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'square'; o.frequency.value = n === 1 ? 880 : 440;
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+      o.connect(g); g.connect(master); o.start(now); o.stop(now + 0.1);
+    } catch { /* */ }
+  },
+
   // the coin on the way in — two notes, up, over in a fifth of a second
   coin() {
     if (!sound.on() || !ctx || !master) return;
