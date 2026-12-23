@@ -1,4 +1,4 @@
-# Toko Move — art request, after v3.18 (2026-11-08; the stop, the modules and the logo added 2026-11-09; the logo done, more modules and frames for animation 2026-11-11)
+# Toko Move — art request, after v3.18 (2026-11-08; the stop, the modules and the logo added 2026-11-09; the logo done, more modules and frames for animation 2026-11-11; the dark night set 2026-12-23)
 
 The owner's direction on v3.17:
 
@@ -201,6 +201,99 @@ transparent PNGs, same size and registration as the layer it replaces, named
 
 Loops should close on their first frame. The courier's face stays on its own
 registered layer in every frame, as in the stills.
+
+## 8 · THE DARK NIGHT SET — priority 2, right after the stop
+
+The owner, 2026-12-23: *"Piritori darker art can still be ordered and made
+similar to how the new Toko Move 9:16 works."*
+
+**Why.** The NIGHT run has no illustrations. Every approved scene is sunny, so
+the game shows them by day only: at night a job is taken, a tram is boarded and
+a parcel is handed over with no picture. This set fills those beats.
+
+**The look: Toko Move's drawing, Piritori's darkness.**
+
+- **The drawing** is the approved Toko Move one: flat shapes, clean edges, real
+  proportions, one clear action, lots of empty space. Same courier, coat, bag
+  and parcel.
+- **The darkness** is Piritori's: near-black blue and brown, one or two pools of
+  orange street light, a few lit windows, everything else falling away. The
+  references are the two the owner shortlisted for Piritori's own night, in the
+  public repo `mbace1/piritori-eden`, `design/concepts/c16-stylized/`:
+  - **`03-lantern-noir.png` first:** clear painted planes, ink edges only where
+    they help, one lantern doing the work;
+  - **`06-ink-after-dark.png` second:** muted plaster and the same warm lamp.
+
+  For single places, see `art-src/scenes/jade-lantern-front-v01.png` (a lit
+  window in a dark street) and `art-library/locations/era1/`
+  `location-kallio-service-yard-v01.png` (a back yard under one lamp).
+- **Mood only.** All of it is new art. No Piritori character, place, prop or
+  picture is copied: Toko Move ships with nothing of Piritori in it.
+- **Readable on a phone outdoors.** The courier, the parcel and the other person
+  stand in the light. The dark belongs to the background.
+- **Toko's face stays as it is:** the exact flat cyan and white, not dimmed, not
+  glowing, on its own registered layer. In a dark picture it is the first thing
+  seen.
+- **Dread, not gore.** No blood, bodies, weapons or drugs.
+- **Dry nights, or snow.** The paving may be wet enough to mirror the lamps, as in
+  both references. No falling rain.
+
+**The format** is the one above: a 1024 × 1024 master, with 9:16 (576 × 1024) and
+16:9 (1024 × 576) as real crops of it. **Compose for 9:16 first.** Keep faces and
+the parcel out of the top third (the corner map) and the bottom third (the card's
+panel).
+
+### 8a · The job at night — 8 scenes, first batch
+
+| scene | the picture | where it plays |
+|---|---|---|
+| `night-kiosk` | a lit kiosk hatch in a dark street, a hand passing the parcel out | taking a job |
+| `night-doorway` | a stairwell lamp, a door open by a hand's width, someone's silhouette | taking a job, or a drop |
+| `night-bench` | a bench under one street lamp, the parcel left on it, nobody there | taking a job |
+| `night-quay` | the harbour, one lamp, black water, a figure waiting at the end | a job or a drop by the sea |
+| `night-courtyard` | an inner yard, one lit window high up, the courier looking up at it | a drop |
+| `night-stop` | the shelter as an island of light, the tram's headlight far off | boarding a tram |
+| `night-metro` | the escalator going down, empty, very long | boarding the metro |
+| `night-walk` | the courier between two street lamps, a longer shadow behind than there should be | walking |
+
+### 8b · The night's cards — 8 scenes, second batch
+
+These cards are in the game already.
+
+| scene | the card |
+|---|---|
+| `night-longcoat` | *"A woman in a long coat knows your name. She offers €200 for the parcel."* |
+| `night-moved` | *"The parcel moved. Just slightly. Just once."* The courier, holding it a little further away |
+| `night-humming` | *"Someone at the back of the empty car is humming your ringtone."* |
+| `night-flicker` | *"Every passenger is suddenly asleep, except one, who is looking at your parcel."* |
+| `night-lastmetro` | *"The last metro is leaving. The doors are closing slowly. Very slowly."* |
+| `night-kebab` | *"The kebab place is open. It is always open."* |
+| `night-fog` | *"Fog off the sea. You can hear the harbour cranes but not see them."* |
+| `night-karaoke` | *"A karaoke bar door opens. Someone is singing … directly at you."* The funny one: keep it warm |
+
+The ghost tram's driver is already asked for in §4 (5). Please draw it in this
+look.
+
+### 8c · Night people, as cutouts — 8 figures
+
+One per file, full frame, transparent, at the actor's mark, as in §5, lit from one
+side by a street lamp:
+
+- a woman in a long coat;
+- a man holding an umbrella on a dry night;
+- somebody facing the wrong way;
+- a man with a picnic cool box;
+- two people in matching raincoats;
+- a taxi driver with no taxi;
+- an old man in slippers;
+- a figure far off who is always the same distance away.
+
+### 8d · Held — do not draw yet
+
+The Night story (what is in the parcels: hinted, then revealed, then worse) is
+agreed as a direction in PR #646 but not yet written. Its scenes are ordered once
+the owner has signed off the story, so that no art is made for a scene that
+changes.
 
 ## Not asked for
 
