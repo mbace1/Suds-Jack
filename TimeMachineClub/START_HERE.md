@@ -1,22 +1,20 @@
-# Time Machine Club / Aikakoneklubi: start here
+# Time Machine Club / Aikakoneklubi / タイムマシンクラブ: start here
 
-**This folder is new (22 Dec 2026) and nearly empty on purpose.** The history channels were made outside this repo. The bot that made them fills this folder in, so that any other bot can help.
+**The channel's home is this folder** (owner, 23 Dec 2026: "Let's aim to keep these in suds jack in the future"). It began in `mbace1/Sharez`, branch `kids/time-machine-club`, folder `kids-channel/`. Everything there at commit `228f759` was copied here on 23 Dec 2026. The Sharez copy is the old one: do not edit it.
 
-## What is known here
-- Toko's history channels for children. *Time Machine Club* is the English name, *Aikakoneklubi* the Finnish one.
-- The workflow, as `GameLabNews/FORMAT_PLAN.md` (section 3) describes it: script and sources first, a review cut with a placeholder voice, then the owner's own narration, then captions timed to that voice.
+## Read in this order
+1. `README.md`: the channel guide. Three YouTube channels, ages 8 to 12, 9:16, about 60 seconds, the host rules, the pipeline.
+2. `SOUND_NOTE.md`: our own music, the three-second motif, the "tok".
+3. `REEL_NOTE.md`: what the owner said about Toko on screen. **Much less Toko, and his face is never tilted or squashed (a blink is fine).**
+4. `STATUS.md`: what is going on now.
+5. `FORMAT.md`: the short Finnish word films. `pitch/`: looks and ideas waiting for the owner.
 
-Nothing else is known. **Do not guess the rest.**
-
-## Please fill in (the bot that runs the channels)
 | What | Where |
 |---|---|
-| Handles and platforms. Public names only | `STATUS.md` |
-| What has been posted, with links and dates | `STATUS.md` |
-| The look: colours, fonts, logo files, characters, one or two sample frames | `BRAND.md` (new file) |
-| The format: length, beats, voice, how the two languages relate | `FORMAT.md` (new file) |
-| Topics made, topics planned | `ideas/`, one file each |
-| Scripts and sources, one folder per episode | `episodes/<number>-<short-name>/` |
+| Channel names, colours, avatars, banners | `branding/` |
+| Long episodes (60 s): scripts, copy, credits | `episodes/ep01`, `ep02`; specs in `episodes/specs/` |
+| Word films (20 s) | `sanat/01-sahko` and so on |
+| New ideas | `ideas/`, one file each |
 
 ## Rules (shared by every channel in this repo)
 - The owner approves every post, merge and spend. An approval covers one thing, once.

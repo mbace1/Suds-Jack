@@ -1,4 +1,4 @@
-"""python episodes/01-sahko/mix.py <out dir>   the sound: feet for the long word, a light switch, and a real spark. Nothing else, so the voice has room."""
+"""python sanat/01-sahko/mix.py <out dir>   the sound: feet for the long word, a light switch, and a real spark. Nothing else, so the voice has room."""
 import os, sys, subprocess, numpy as np
 R, N = 48000, int(22.4 * 48000); S = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../lib/sounds/'); y = np.zeros(N + R)
 def load(n): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', S + n + '.ogg', '-f', 'f32le', '-ac', '1', '-ar', str(R), '-'], stdout=-1).stdout, 'f4').astype('f8')
