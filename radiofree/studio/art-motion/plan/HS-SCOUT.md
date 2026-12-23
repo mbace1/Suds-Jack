@@ -2069,3 +2069,16 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 ## 23 Dec 2026, 07:16 check (light run; search summaries only)
 - No new candidate found for 22-23 Dec. Only two Finnish searches were run (Lavansaari; Helsinki data centres and shelters), so this is not a full sweep.
 - **Reactions:** Herttoniemi permit still under review per the City page (undated). No Häkkänen or Defence Forces comment on Lavansaari found.
+
+## 23 Dec 2026, 17:16 check (light run; yle.fi can be opened from this session, so the items below were READ at source)
+- **NEW CANDIDATE, STRONG (Yle, secondary outlet; missed in May and in November): Lahti, "The Same Drawing".** A Trade Secret–type story with documents on both sides.
+  - **What happened (Yle, 28 May 2026, yle.fi/a/74-20221470, READ):** the Finnish Supervisory Agency (Lupa- ja valvontavirasto, LVV) gave Yle the site plan and the stormwater plan of the DayOne data centre in Lahti mostly blacked out, as trade secrets. The city of Lahti's building control gave out the site plan and the stormwater plan from the building permit with nothing covered: 41 pages. In the building permit the applicant had not asked for secrecy. TikTok is to be a user.
+  - **Critic:** Tomi Voutilainen, professor of public law, University of Eastern Finland, thinks the grounds are wrong, and that the secrecy endangers people's right to take part.
+  - **Replies, to be shown in any film:** LVV says the decision is its own assessment, that the papers hold detailed technical solutions, and that a paper of the same name being public at another authority does not settle the matter. DayOne says it asked, but the authority decided, and that the information has business value.
+  - **Second act (Yle, 12 Nov 2026, yle.fi/a/74-20256640, READ):** LVV granted the environmental permit in October. **One appeal was filed, and it came from LVV's own public-interest supervision unit,** to the Vaasa Administrative Court. It wants limits on the generators' nitrogen oxides, taller chimneys, a noise plan and use of the waste heat, or else the permit cancelled and sent back. **Be fair:** by law that unit is independent, so this is the system working as designed.
+  - **From a search summary, UNREAD:** the permit is dated 5 Oct 2026, no. 469/2026, and lets operations start despite an appeal (sttinfo.fi/tiedote/72369251).
+  - **Picture idea:** one drawing, two desks. Desk one slides over a black sheet. Desk two slides over the drawing.
+  - **Status since 12 Nov:** no ruling found (one search).
+- **BIG NEWS, NOT A CANDIDATE (Yle, 23 Dec, READ):** the Finnish Air Force shot down an object, "a drone or a missile", over Pyhäjärvi at 11:55. It had crossed the eastern border at 11:18. The origin has not been given officially; the Air Force says no military threat is directed at Finland. The Border Guard has opened an investigation and will report on Thursday. No public warning was issued. Sources: yle.fi/a/74-20263911, yle.fi/a/74-20263881, yle.fi/a/74-20263927.
+  - **Do not make a film of it now.** See RFH-NEXT.md, same date, for what it does to Field Trip.
+- **Reactions, Lavansaari:** no new December coverage found.

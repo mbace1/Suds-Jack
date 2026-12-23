@@ -1949,3 +1949,9 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **RFH stays paused until Saturday evening, 26 Dec.** All waiting films stay on hold. Nothing found that contradicts Field Trip, All You Can Hear or Not Yet Listed.
 - **Stronger angle for the four-states pitch:** the same labs were sued in September for agreeing to slow down and in December to make them stop. See GLOBAL-SCOUT.md, same date. To do first: read the states' filing (riag.ri.gov, not reachable from this session).
 - Full Finnish sweep due on Saturday.
+
+## 23 Dec 2026, 17:16 check (light run; Yle read at source, the rest search summaries)
+- **FIELD TRIP (Lavansaari) MUST NOT GO OUT NOW.** On 23 Dec the Finnish Air Force shot down a drone or missile that had come over the eastern border (Yle, READ; see HS-SCOUT.md). A light film about a Russian island would land wrong, and its lines on "purpose unknown" and drones need checking against whatever the authorities say next. It was never approved, so nothing has to be pulled. Look again when the origin is known. The next official word is due on Thursday 24 Dec.
+- **Not affected:** All You Can Hear, Not Yet Listed. Both stay on hold.
+- **New candidate to pitch on Saturday: "The Same Drawing" (Lahti data centre).** See HS-SCOUT.md, same date.
+- **RFH stays paused until Saturday evening, 26 Dec.** Full Finnish sweep then. **yle.fi can be opened from this session,** so Yle items should be read at source from now on.
