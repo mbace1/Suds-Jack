@@ -13,6 +13,6 @@
 
 **Worth adding later:** Steam already encrypts everything it stores and sends, so a studio's own encryption adds little.
 
-**To scale:** no. The picture has 48 pieces; a real game has tens of thousands. The screen says so.
+**To scale:** no. The cake has 8 slices; a real game has thousands of pieces of about 1 MB. The screen says so. The blender is a picture of what encryption does to a file: one small change, and nothing in it looks the same.
 
 **Footage:** none. Everything is drawn, including the game.

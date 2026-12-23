@@ -12,6 +12,6 @@
 | About twenty started over; they own it in equal shares | Hidden Horses, announced 10 to 11 Nov 2026. Owned by its developers, with the equity split equally | videogameschronicle.com/news/a-group-of-developers-laid-off-from-id-software-have-formed-new-studio-hidden-horses · godisageek.com/2026/11/danger-pay-fps-hidden-horses | **NOT READ** |
 | First game: a deadly game show | *Danger Pay*, a single-player arena shooter. A Kickstarter was planned. **Reports disagree on whether it has opened, so the film does not say** | shacknews.com/article/151329/hidden-horses-studio-kickstarter-danger-pay-announcement | **NOT READ** |
 
-**Counted:** 136 figures, 20 keys. Toko says "Roughly", because the reports say "about 20".
+**Counted:** the badge reader counts to 136. The tag on Toko's key counts to 20 and ends on "20-ish", because the reports say "about 20". The APPLAUSE / RUN! sign is our drawing, not a picture of the game.
 
 **Be fair:** the people who were laid off are drawn alike and without faces. No jokes about them; Toko's jokes are about the keys and the game show.

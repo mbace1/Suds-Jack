@@ -37,7 +37,7 @@ Read the lines in order, in one take or many. Leave about a second between them,
 | 0:49.7 | Go make your own! |
 
 ## The picture
-Doors. Steam shuts one, itch.io opens one. Microsoft shuts one, and about twenty people cut their own keys. Counted, not decorated: 136 figures for 136 people, 20 keys. At the end Toko draws a door on the wall and it opens. No footage.
+Doors. Steam shuts a very big one on a very small game; itch.io opens one exactly its size. Microsoft shuts one: a staff badge stops working while the reader counts to 136. Then the badge is cut into a key, and the key opens a door of their own. At the end Toko draws a door in the air and it opens. No footage.
 
 ## Post copy (draft)
 - **Title:** `What do you do when somebody shuts the door?`

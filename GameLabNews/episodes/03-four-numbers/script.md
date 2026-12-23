@@ -31,7 +31,7 @@ Read the lines in order, in one take or many. Leave about a second between them,
 | 1:21.3 | So. Which number do you want the whole story on? |
 
 ## The picture
-The anchor is printed in one ink. The big square glasses are screens: the next story plays in them, and the picture goes through the glass into it. One drawing to scale per story: 95 handhelds of a thousand, 25 desk lamps, a zero painted a pixel at a time, ten sandcastles of ten thousand.
+The anchor is printed in one ink, and the big square glasses are screens: the picture goes through a glass into each story. One object per story, built in 3D and printed: a handheld whose crank winds the price down, a tape measure pulled past the hope to 95,000, a desk lamp with the game playing in its light until somebody turns it off, a till that rings up nothing, an empty office chair, and a sandcastle of two equal storeys, 50,000 copies each. The tape and the castle are to scale.
 
 ## Post copy (draft)
 - **Title:** `December in games, in four numbers`

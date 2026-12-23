@@ -38,6 +38,7 @@ is for later. Owner's direction, Dec 18, 2026: know the host work, but know the 
 - All other games news and related tech. **Lead with indies and people.**
 - **The kind of story to look for (owner, 22 Dec):** a small studio or a person with something at stake, told through real numbers, like Yacht Club Games. Any news peg will do.
 - **Look rules (owner, 22 Dec):** the print filter goes on the drawings only. The logo and the words stay clean. Use main GL's real logo with a NEWS tag under it.
+- **One idea, one object (owner, 23 Dec):** never a crowd, a grid or a row of small drawn items to show a number. They read as generic AI. Find the one object that carries the idea and print it big (`lib/things.js`; all of them in `tests/things.html`).
 - **Footage:** use real pictures or video of the game whenever they exist, from the studio's official trailers, credited on screen. `lib/footage.mjs` fetches them. Never commit footage, or a video that contains it: this repo is public.
 - **Sound (owner, 22 Dec):** no typical AI sound effects. Real recordings only, and a thing makes its own sound. Rules and credits: `lib/sounds/CREDITS.md`.
 - **Voice:** the owner's, recorded later. Until then a guide voice stands in, for review only. **The voice comes first:** `timing.json` holds the time of every spoken word, and every cut, caption and sound hangs on a word.

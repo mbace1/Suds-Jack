@@ -10,7 +10,7 @@
 | Nobody sells water that moves sand; built from science papers | Built the fluid simulation from scratch with scientific papers as reference, because no suitable plugins existed. "The simulation itself, the water and sand, is all made by me" | Same 80.lv interview | **NOT READ** |
 | 100,000 in one week | "Wow Sandcastle has reached 100,000 sales in 1 week!" | Bubblebird Studio on Steam, 21 Dec: store.steampowered.com/news/app/3216520 | READ |
 
-**To scale:** the crowd is 1,000 small Tokos, 100 buyers each.
+**Our joke, not a fact:** the box of water with DOES NOT MOVE SAND on its side is not a real product. It stands for the row above about plugins.
 
 **Pronoun:** the script says "Fabien" and no pronoun, because no source we read states one.
 

@@ -35,7 +35,7 @@ Read the lines in order, in one take or many. Leave about a second between them,
 | 0:33.6 | Tiny patch. Boring! I love it. |
 
 ## The picture
-A small game, cut into 48 pieces. Change one piece and one piece travels. Scramble it, and one change makes all 48 look new. The anchor explains; Toko does it to the picture. No footage.
+The game is a cake. Cut it, change one slice, and one slice travels. Encrypting is the blender: put one drop in, and the whole jug is different. The anchor explains; Toko does it to the cake. No footage.
 
 ## Post copy (draft)
 - **Title:** `Why a tiny patch can be a huge download`

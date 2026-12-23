@@ -27,7 +27,7 @@ Read the lines in order, in one take or many. Leave about a second between them,
 | 0:33.0 | Go make your own! |
 
 ## The picture
-Toko's own page, not a news desk: manga panels, focus lines, and words that land as they are said. The crowd is to scale: 1,000 Tokos, 100 buyers each. It ends on Toko's cry, GO MAKE YOUR OWN.
+Toko's own page, not a news desk: manga panels, focus lines, and words that land as they are said. One object per idea: one drop on the sand, a box of water that admits on its side that it does not move sand, a science paper folded into a boat, and the number 100,000 built of sand. It ends on Toko's cry, GO MAKE YOUR OWN.
 
 ## Post copy (draft)
 - **Title:** `They threw out the game and kept the sand`
