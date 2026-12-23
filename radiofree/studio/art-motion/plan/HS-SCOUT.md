@@ -2065,3 +2065,7 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **Correction to the 21 Dec candidate (Lahdenväylä data centre):** the aggregator dates the HS headline to 1 June 2025, so it is not new reporting. No megawatt figure, owner or status in any summary; the "half of Loviisa" comparison is unread at source. Not established as a sixth Helsinki project. Keep as background for Not Yet Listed, not as a new candidate.
 - No new Trade Secret–type story found for 21–22 Dec. No Yle/IS/Iltalehti follow-up on Lavansaari; no ministry comment.
 - **Reactions:** Herttoniemi permit still pending per the City page (undated); the City says a noise study will be requested. Shelters: a Kiinteistöliitto autumn 2026 barometer (154 property managers among 4,122 respondents) is about shelter condition, a different survey from the film's; no conflict.
+
+## 23 Dec 2026, 07:16 check (light run; search summaries only)
+- No new candidate found for 22-23 Dec. Only two Finnish searches were run (Lavansaari; Helsinki data centres and shelters), so this is not a full sweep.
+- **Reactions:** Herttoniemi permit still under review per the City page (undated). No Häkkänen or Defence Forces comment on Lavansaari found.

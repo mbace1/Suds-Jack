@@ -1944,3 +1944,8 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **RFH is paused until Saturday evening, 26 Dec** (owner, 22 Dec: the posting bot is out of usage). Checks are light until then.
 - **BIG candidate, missed by the 16–22 Dec checks:** four US states sued nine AI developers on 16 Dec. See GLOBAL-SCOUT.md, same date.
 - **Waiting films:** nothing found that contradicts Field Trip, All You Can Hear or Not Yet Listed. All remain on hold. The Finnish sweep and the reactions were NOT run beyond these stories.
+
+## 23 Dec 2026, 07:16 check (light run; search summaries only)
+- **RFH stays paused until Saturday evening, 26 Dec.** All waiting films stay on hold. Nothing found that contradicts Field Trip, All You Can Hear or Not Yet Listed.
+- **Stronger angle for the four-states pitch:** the same labs were sued in September for agreeing to slow down and in December to make them stop. See GLOBAL-SCOUT.md, same date. To do first: read the states' filing (riag.ri.gov, not reachable from this session).
+- Full Finnish sweep due on Saturday.
