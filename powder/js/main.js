@@ -33,20 +33,21 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { PAL, SUN_DIR, FILL_DIR } from './palette.js?v=13';
+import { PAL, SUN_DIR, FILL_DIR } from './palette.js?v=11';
 import { Terrain, SURF, SALT, ROAD, VIEW } from './terrain.js?v=13';
 import { Vehicle } from './vehicle.js?v=13';
-import { DustPool, ScarField } from './dust.js?v=13';
-import { StreakPool } from './streaks.js?v=13';
-import { TrenchField } from './trench.js?v=13';
+import { DustPool, ScarField } from './dust.js?v=11';
+import { StreakPool } from './streaks.js?v=11';
+import { TrenchField } from './trench.js?v=11';
 import { Route } from './route.js?v=13';
-import { InputManager, STICK_R } from './input.js?v=13';
+import { InputManager, STICK_R } from './input.js?v=11';
 import { AudioKit } from './audio.js?v=13';
-import { makeSky } from './sky.js?v=13';
+import { makeSky } from './sky.js?v=12';
 import { makeEnvMap, L_CAST } from './craft.js?v=13';
-import { HeatHaze } from './haze.js?v=13';
-import { makeFlare } from './flare.js?v=13';
+import { HeatHaze } from './haze.js?v=11';
+import { makeFlare } from './flare.js?v=11';
 import { preloadModels, models } from './models.js?v=13';
+import { t, lang } from './lang.js?v=13';
 
 // Fog has to reach nearly the edge of the streamed world, not half way
 // into it, or the flats read as a 300 m milk bowl instead of a plain.
@@ -217,7 +218,7 @@ const GradeShader = {
     }`,
 };
 
-// v11 hotfix: SANITISE before bloom. The world renders into a half-float target,
+// v12: SANITISE before bloom. The world renders into a half-float target,
 // which holds NaN and Infinity, and bloom blurs every pixel into every
 // other through its mips — so ONE non-finite pixel anywhere in the scene
 // becomes the whole frame (black on a desktop GPU, WHITE on a phone's).
@@ -340,7 +341,7 @@ function startRace() {
     v.power = v.basePower;
     field.push(v);
   }
-  // v12: the grid faces down the arrows, so the way is the first thing seen
+  // v13: the grid faces down the arrows, so the way is the first thing seen
   const yaw0 = Math.atan2(route.wayX(-170) - sx, 170);
   for (const v of field) {
     const sp = Math.hypot(v.vel.x, v.vel.z);
@@ -351,7 +352,7 @@ function startRace() {
   state.shake = 0; state.flash = 0;
   hud.msg.style.display = 'none';
   hud.cluster.style.display = '';
-  toast('FOLLOW THE ARROWS', 3200);
+  toast(t('go'), 3200);
   audio.startLoops();
   terrain.update(player.pos.x, player.pos.z);
   placeCamera(0, true);
@@ -365,10 +366,10 @@ function gameOver(reason) {
   if (sc > state.best) { state.best = sc; localStorage.setItem('powderBest', String(sc)); }
   hud.msg.innerHTML =
     `<img class="plate" src="art/${reason === 'TIME OUT' ? 'delta' : 'intake-green'}.jpg" alt="">` +
-    `<br><b>${reason}</b><br><small>${state.gates} GATES &nbsp;·&nbsp; ` +
-    `${state.rift.toFixed(0)} s IN THE RIFT &nbsp;·&nbsp; ${ordinal(state.rank)} OF ${field.length}` +
-    `<br>SCORE ${sc} &nbsp;·&nbsp; BEST ${state.best}</small>` +
-    `<br><small style="opacity:.65">ENTER / TAP TO RUN AGAIN</small>`;
+    `<br><b>${t(reason === 'TIME OUT' ? 'timeOut' : 'hull')}</b><br><small>` +
+    t('result', { g: state.gates, r: state.rift.toFixed(0), p: lang === 'en' ? ordinal(state.rank) : state.rank, n: field.length }) +
+    `<br>${t('score', { s: sc, b: state.best })}</small>` +
+    `<br><small style="opacity:.65">${t('again')}</small>`;
   hud.msg.style.display = '';
 }
 
@@ -429,8 +430,8 @@ function step(dt) {
     state.timer += GATE_TIME;
     state.score += 400;
     audio.gate();
-    toast(`+${GATE_TIME} SECONDS`);
-  } else if (route.index !== live) { audio.miss(); toast('MISSED', 900); }
+    toast(t('more', { n: GATE_TIME }));
+  } else if (route.index !== live) { audio.miss(); toast(t('missed'), 900); }
   state.flash = Math.max(0, state.flash - dt * 2.2);
   state.rift = player.riftT;
   state.score += (player.surf === SALT && player.grounded ? 26 : 8) * dt * (player.speed / 40);
@@ -452,15 +453,14 @@ function step(dt) {
 }
 
 /**
- * v12: taking a gate has to be FELT. The ring bursts (route.js), the frame
- * flares cold from its edges, the view opens, the sled is shoved on by the
- * gate, and the ring's light comes off it as sparks of the same colour.
+ * v13: taking a gate has to be FELT. The ring bursts (route.js), the frame
+ * flares cold from its edges, the view opens, and the ring's light comes off it
+ * as sparks of the same colour. Nothing here moves the sled.
  */
 const _cold = new THREE.Color(0.35, 1.7, 1.55);
 function gateKick() {
   const p = player;
   basis(p);
-  p.vel.addScaledVector(_fwd, 7);
   state.flash = 1;
   state.fov = Math.min(100, state.fov + 13);
   state.shake = Math.min(1, state.shake + 0.35);
@@ -485,7 +485,7 @@ function feedback() {
     }
     state.shake = Math.min(1, state.shake + clamp(p.impact / 18, 0.2, 1));
     burst(p, Math.min(28, 6 + p.impact));
-    if (p.impact > 12) toast('IMPACT', 800);
+    if (p.impact > 12) toast(t('impact'), 800);
     p.impact = 0;
   }
   if (p.grounded && p.airT === 0 && p._wasAir > 0.35) {
@@ -493,7 +493,7 @@ function feedback() {
     burst(p, 14);
   }
   p._wasAir = p.airT;
-  if (p.tripped && !wasTripped) { audio.overheat(); toast('TURBINE OVERTEMP', 1600); }
+  if (p.tripped && !wasTripped) { audio.overheat(); toast(t('hot'), 1600); }
   wasTripped = p.tripped;
 }
 
@@ -860,12 +860,12 @@ function updateHud(dt) {
 }
 
 /**
- * v12: what you are being sent to right now, in the words a passenger would
+ * v13: what you are being sent to right now, in the words a passenger would
  * use. The walls cannot be climbed, so when the ring is on the other side of
  * the rim it is the DOOR in the wall first (route.js stands it there in
  * orange), and once you are through it, the ring.
  */
-const guide = { x: 0, y: 0, z: 0, range: 0, breach: false, label: 'GATE' };
+const guide = { x: 0, y: 0, z: 0, range: 0, breach: false, label: '' };
 function aim() {
   const p = player, g = route.current, d = route.lights.doorAt;
   const c = terrain.canyon(p.pos.x, p.pos.z, _cinfo);
@@ -875,7 +875,7 @@ function aim() {
   guide.breach = !!d && d.rift === g.rift && !crossed && p.pos.z > d.z;
   guide.x = guide.breach ? d.x : g.x; guide.z = guide.breach ? d.z : g.z;
   guide.y = g.y + 15;
-  guide.label = guide.breach ? (g.rift ? 'WAY IN' : 'WAY OUT') : 'GATE';
+  guide.label = t(guide.breach ? (g.rift ? 'wayIn' : 'wayOut') : 'gate');
   guide.range = Math.hypot(guide.x - p.pos.x, guide.z - p.pos.z);
 }
 
@@ -1054,7 +1054,7 @@ input.onSwap = () => {
 input.onCam = () => {
   state.cam = state.cam ? 0 : 1;
   localStorage.setItem('powderCam', String(state.cam));
-  toast(state.cam ? 'CAMERA: HIGH' : 'CAMERA: LOW', 900);
+  toast(t(state.cam ? 'camHigh' : 'camLow'), 900);
 };
 // and for a thumb: every touchstart is cancelled for the sticks, which kills
 // the synthesised click, so the chip answers touchend and pointerup (once)
@@ -1074,7 +1074,7 @@ input.onCam = () => {
 input.onPause = () => {
   if (state.mode === 'race') {
     state.mode = 'paused';
-    hud.msg.innerHTML = '<b>PAUSED</b><br><small>ENTER TO RESUME</small>';
+    hud.msg.innerHTML = `<b>${t('paused')}</b><br><small>${t('resume')}</small>`;
     hud.msg.style.display = '';
   } else if (state.mode === 'paused') {
     state.mode = 'race'; hud.msg.style.display = 'none'; last = performance.now();
@@ -1089,13 +1089,9 @@ function showMenu() {
     '<img class="logo" src="logo.png" alt="POWDER">' +
     // the concept plate for the chassis you are about to race
     `<img class="plate" src="art/${CHASSIS === 'front' ? 'nose-green' : 'aft-five'}.jpg" alt="">` +
-    '<span class="goal">FOLLOW THE ARROWS TO THE LIGHT</span>' +
-    `<span class="go">${thumb ? 'TAP' : 'ENTER'} TO DROP IN</span>` +
-    '<small>' + (thumb
-      ? 'LEFT THUMB &nbsp;STEER AND THROTTLE<br>RIGHT THUMB &nbsp;PULL BACK TO BOOST'
-      : 'W A S D &nbsp;DRIVE &nbsp;·&nbsp; SPACE &nbsp;BOOST &nbsp;·&nbsp; SHIFT &nbsp;PRESS THE NOSE DOWN' +
-        '<br>Q E &nbsp;LOOK &nbsp;·&nbsp; C &nbsp;CAMERA &nbsp;·&nbsp; PAD &nbsp;STICKS, A TO START' +
-        `<br>F &nbsp;SWAP SLED &nbsp;·&nbsp; ${CHASSIS === 'front' ? 'NOSE ROCKETS: POWER PULLS YOU ROUND' : 'TAIL ROCKETS: POWER SWINGS THE TAIL'}`) +
+    `<span class="goal">${t('goal')}</span>` +
+    `<span class="go">${t(thumb ? 'tap' : 'enter')}</span>` +
+    '<small>' + (thumb ? t('touch') : t('keys') + t(CHASSIS === 'front' ? 'front' : 'rear')) +
     // only when a model from the pipeline is in (pipeline/README.md)
     (models.ships.nose || models.ships.aft ? `<br>SHIPS &nbsp;·&nbsp; NOSE ${models.ships.nose ? 'BLENDER' : 'KIT'} &nbsp;·&nbsp; AFT ${models.ships.aft ? 'BLENDER' : 'KIT'}` : '') +
     '</small>';

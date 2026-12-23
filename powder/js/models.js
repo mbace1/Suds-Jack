@@ -44,7 +44,7 @@ const note = (line, warn = false) => { models.report.push(line); (warn ? console
 
 function makeLoader() {
   const draco = new DRACOLoader();
-  // v12: the decoder is local, beside the copy of three in vendor/ (the game
+  // v13: the decoder is local, beside the copy of three in vendor/ (the game
   // used to fetch both from a CDN and showed nothing where that is blocked)
   draco.setDecoderPath(new URL('../vendor/three/jsm/libs/draco/', import.meta.url).href);
   const loader = new GLTFLoader();

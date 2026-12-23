@@ -11,7 +11,7 @@
 // within `RADIUS` of the post line. Threading would be a different, meaner
 // game, and this one is already asking you to read a canyon at 300 km/h.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=13';
+import { PAL } from './palette.js?v=11';
 
 // Half the terrain's breach cycle, so gates land alternately on the deepest
 // part of the rift and on a breach — which guarantees a way in and a way out
@@ -79,7 +79,7 @@ export class Route {
   }
 
   /**
-   * v12: the way from the last gate to gate `i`, as corners on the ground.
+   * v13: the way from the last gate to gate `i`, as corners on the ground.
    * Every leg crosses the canyon rim, and the walls cannot be climbed, so every
    * leg goes through a breach: `from`..`to` is that stretch.
    */
@@ -116,7 +116,7 @@ export class Route {
 }
 
 // ------------------------------------------------------------ the way, in light
-// v12. "The speed reads instantly, the goal does not." So the goal is IN THE
+// v13. "The speed reads instantly, the goal does not." So the goal is IN THE
 // WORLD now, and it is one sentence: follow the arrows to the light.
 //   the COLUMN   cold light over the next gate, seen from anywhere; the one
 //                after it is thinner and fainter
@@ -254,6 +254,10 @@ class WayLights {
       this.ring.scale.setScalar((0.4 + 0.6 * k * k * (3 - 2 * k)) * (1 + 0.025 * Math.sin(t * 5)));
       // stand clear of the glass when it fills the frame
       this.next.material.uniforms.uAlpha.value = 0.95 * Math.min(1, Math.max(0.12, (far - 25) / 120));
+    }
+    for (const m of this.door) {
+      const near = eye ? Math.hypot(eye.x - m.position.x, eye.z - m.position.z) : 300;
+      m.material.uniforms.uAlpha.value = Math.min(1, Math.max(0.10, (near - 18) / 90));
     }
     if (this.blast.visible) {
       this.blastT += dt * 1.6;

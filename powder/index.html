@@ -47,7 +47,7 @@
     #nav #compass { font-size: 19px; font-weight: bold; letter-spacing: 2px; white-space: pre; }
     #race .val { font-size: 30px; }
 
-    /* v11 hotfix: a phone held upright. The panels above are placed for a landscape
+    /* v12: a phone held upright. The panels above are placed for a landscape
        screen, and on a 412px-wide portrait one the NEXT GATE bar ran over the
        CLOCK and the telemetry ran over the ground speed (the owner's phone
        screenshot; test/hud.mjs measures every pair of boxes). So: the clock
@@ -73,11 +73,6 @@
       #dyn .row { flex-wrap: wrap; gap: 4px 12px; }
       #dyn .row .val { font-size: 15px !important; }
     }
-
-    /* v12: on a phone, either way up, the glass is for the way ahead: the
-       chassis telemetry was sitting on top of the car. Speed, turbine, hull,
-       clock and the gate stay. */
-    @media (max-width: 600px), (max-height: 480px) { #dyn { display: none; } }
 
     /* The panel has to fit the viewport it is given — a laptop in a browser
        window is often under 620px tall, and the menu grew a gamepad line.
@@ -121,7 +116,7 @@
     }
     #msg .goal { display: block; color: #8fe8d8; letter-spacing: 2px; margin-top: 1.2vh; }
     #msg .go { display: block; letter-spacing: 3px; margin: .8vh 0 1vh; }
-    #msg small { display: block; }
+    #msg small { display: block; white-space: pre-wrap; }
     /* short words over the road, clear of the car and of the gate panel */
     #toast {
       position: fixed; top: 23%; left: 50%; transform: translateX(-50%);
@@ -180,7 +175,7 @@
     </div>
 
     <div class="panel" id="nav">
-      <div id="compass">GATE</div>
+      <div id="compass"></div>
     </div>
   </div>
 
@@ -195,7 +190,7 @@
     }
   }
   </script>
-  <script type="module" src="js/main.js?v=13"></script>
-  <script type="module" src="../hub/shell.js?v=43"></script>
+  <script type="module" src="js/main.js?v=14"></script>
+  <script type="module" src="../hub/shell.js?v=261"></script>
 </body>
 </html>
