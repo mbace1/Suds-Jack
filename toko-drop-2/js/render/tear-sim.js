@@ -9,12 +9,13 @@
 // one side to the other and hangs on by its last thread.
 //
 // Pure JS: no three.js, no DOM, no clock; a look only (the kill was over before it began).
-import { TUNING } from '../tuning.js?v=190';
+import { TUNING } from '../tuning.js?v=191';
+import { PLACE, carried } from './place.js?v=191';
 
 const D = () => TUNING.death.tear, rnd = (a) => a[0] + Math.random() * (a[1] - a[0]);
 
 export class TearSim {
-  constructor() { this.pieces = []; this.bonds = []; this.snaps = []; }
+  constructor() { this.pieces = []; this.bonds = []; this.snaps = []; this.lands = []; }
   clear() { this.pieces.length = this.bonds.length = this.snaps.length = 0; }
 
   // break a body: `F` its fracture; (x, z) where it stood, `scale` [x, y, z] its size, `yaw` its shape's turn (the
@@ -23,7 +24,7 @@ export class TearSim {
     const T = D(), c = Math.cos(yaw), s = Math.sin(yaw), born = [], over = this.pieces.length + F.pieces.length - T.max;
     for (let i = 0; i < over && i < this.pieces.length; i++) this.pieces[i].life = Math.min(this.pieces[i].life, this.pieces[i].age + 0.12);   // the oldest make room
     F.pieces.forEach((P, n) => {
-      const b = P.box, X = new Float64Array(24), V = new Float64Array(24), ctr = [0, 0, 0], up = rnd(T.up) * force, j = () => (Math.random() - 0.5) * 2 * T.jitter;
+      const b = P.box, X = new Float64Array(24), V = new Float64Array(24), ctr = [0, 0, 0], up = rnd(T.up) * force * PLACE.pop, j = () => (Math.random() - 0.5) * 2 * T.jitter;
       const kick = [j(), j(), j()], sp = () => (Math.random() - 0.5) * 2 * T.spin * force, wx = sp(), wy = sp(), wz = sp(), mx = (b[0] + b[3]) / 2, mz = (b[2] + b[5]) / 2;
       for (let q = 0; q < 8; q++) {
         const lx = q & 1 ? b[3] : b[0], ly = q & 2 ? b[4] : b[1], lz = q & 4 ? b[5] : b[2], px = lx * scale[0], pz = lz * scale[2];
@@ -40,21 +41,21 @@ export class TearSim {
       const ex = ctr[0] - x, ey = ctr[1] - r * 0.7, ez = ctr[2] - z, e = Math.hypot(ex, ey, ez) || 1, ax = ex / e, ay = ey / e, az = ez / e, g = T.stretch * (0.7 + 0.6 * Math.random()) * force;
       for (let q = 0; q < 24; q += 3) { const ox = X[q] - ctr[0], oy = X[q + 1] - ctr[1], oz = X[q + 2] - ctr[2], on = (ox * ax + oy * ay + oz * az) * 1.5; V[q] += g * (on * ax - ox * 0.5); V[q + 1] += g * (on * ay - oy * 0.5); V[q + 2] += g * (on * az - oz * 0.5); }
       const rest = new Float64Array(24); for (let q = 0; q < 24; q++) rest[q] = X[q] - ctr[q % 3];
-      const p = { key: `${key}:${n}`, X, V, P: new Float64Array(24), rest, quat: [0, 0, 0, 1], c: ctr, hex, r, age: 0, life: rnd(T.life) * life * (0.85 + 0.3 * Math.min(1.5, r)), poured: 0, box: b, vol: P.vol };
+      const p = { key: `${key}:${n}`, X, V, P: new Float64Array(24), rest, quat: [0, 0, 0, 1], c: ctr, hex, r, age: 0, life: rnd(T.life) * life * PLACE.life * (0.85 + 0.3 * Math.min(1.5, r)), poured: 0, box: b, vol: P.vol };
       born.push(p); this.pieces.push(p);
     });
     // `dir` and the shape's +x agree, so a bond's x says how far along the shot it is
-    for (const [a, b, bx, by, bz] of F.bonds) {
+    if (PLACE.thread > 0) for (const [a, b, bx, by, bz] of F.bonds) {
       const u = Math.min(1, Math.max(0, (bx + 1) / 2));
-      this.bonds.push({ a: born[a], b: born[b], wa: weights(born[a].box, bx, by, bz), wb: weights(born[b].box, bx, by, bz), snap: r * (T.bond.near + (T.bond.far - T.bond.near) * u) * (0.8 + 0.4 * Math.random()), age: 0, hold: (T.bond.hold[0] + (T.bond.hold[1] - T.bond.hold[0]) * u) * (0.8 + 0.4 * Math.random()), w: r * T.bond.w * (0.7 + 0.6 * Math.random()), len: 0, hex, pa: [0, 0, 0], pb: [0, 0, 0] });
+      this.bonds.push({ a: born[a], b: born[b], wa: weights(born[a].box, bx, by, bz), wb: weights(born[b].box, bx, by, bz), snap: r * PLACE.thread * (T.bond.near + (T.bond.far - T.bond.near) * u) * (0.8 + 0.4 * Math.random()), age: 0, hold: (T.bond.hold[0] + (T.bond.hold[1] - T.bond.hold[0]) * u) * (0.8 + 0.4 * Math.random()), w: r * T.bond.w * (0.7 + 0.6 * Math.random()), len: 0, hex, pa: [0, 0, 0], pb: [0, 0, 0] });
     }
     return born;
   }
 
   // `hx, hz`: the floor's half sizes; hero {x, z} or null: he shoves what lies in his way
   step(dt, hx, hz, hero = null) {
-    const T = D(), n = T.substeps, h = dt / n, k = 1 - Math.pow(1 - T.spring, h * 120), ax = Math.exp(-T.damp * h), sh = Math.exp(-T.wobble * h);
-    this.snaps.length = 0;
+    const T = D(), n = T.substeps, h = dt / n, k = 1 - Math.pow(1 - Math.min(0.5, T.spring * PLACE.soft), h * 120), ax = Math.exp(-(T.damp + PLACE.drag) * h), ay = Math.exp(-PLACE.drag * h), G = T.gravity * PLACE.gravity * h, fr = Math.min(1, T.friction * PLACE.friction), cw = [0, 0], sh = Math.exp(-T.wobble * h);
+    this.snaps.length = this.lands.length = 0;
     for (let i = this.pieces.length - 1; i >= 0; i--) { const p = this.pieces[i]; if ((p.age += dt) >= p.life) { p.gone = true; this.pieces.splice(i, 1); } }
     if (!this.pieces.length) { this.bonds.length = 0; return; }
     for (let s = 0; s < n; s++) {
@@ -63,7 +64,7 @@ export class TearSim {
         for (let q = 0; q < 24; q += 3) { vx += V[q] / 8; vy += V[q + 1] / 8; vz += V[q + 2] / 8; }
         // the wobble dies away on its own; the whole of it only slows
         for (let q = 0; q < 24; q += 3) {
-          V[q] = (vx + (V[q] - vx) * sh) * ax; V[q + 1] = (vy + (V[q + 1] - vy) * sh) - T.gravity * h; V[q + 2] = (vz + (V[q + 2] - vz) * sh) * ax;
+          V[q] = (vx + (V[q] - vx) * sh) * ax; V[q + 1] = (vy + (V[q + 1] - vy) * sh) * ay - G; V[q + 2] = (vz + (V[q + 2] - vz) * sh) * ax;
           P[q] = X[q]; P[q + 1] = X[q + 1]; P[q + 2] = X[q + 2];
           X[q] += V[q] * h; X[q + 1] += V[q + 1] * h; X[q + 2] += V[q + 2] * h;
         }
@@ -82,21 +83,23 @@ export class TearSim {
         c[0] = c[1] = c[2] = 0; for (let q = 0; q < 24; q++) c[q % 3] += X[q] / 8;
         turn(p);
         const [qx, qy, qz, qw] = p.quat, r00 = 1 - 2 * (qy * qy + qz * qz), r01 = 2 * (qx * qy - qz * qw), r02 = 2 * (qx * qz + qy * qw), r10 = 2 * (qx * qy + qz * qw), r11 = 1 - 2 * (qx * qx + qz * qz), r12 = 2 * (qy * qz - qx * qw), r20 = 2 * (qx * qz - qy * qw), r21 = 2 * (qy * qz + qx * qw), r22 = 1 - 2 * (qx * qx + qy * qy);
-        let px = 0, pz = 0;
+        let px = 0, pz = 0, low = 9; for (let q = 1; q < 24; q += 3) low = Math.min(low, X[q]);
+        // what lies on the floor goes where the floor takes it (place.js)
+        carried(c[0], c[2], cw); const on = low < 0.05 ? 1 : 0; if (on && !p.down && p.age > 0.12) { p.down = true; this.lands.push(p); } const tx = cw[0] * h * on, tz = cw[1] * h * on;
         if (hero) { const ex = c[0] - hero.x, ez = c[2] - hero.z, e = Math.hypot(ex, ez) || 1, near = T.hero + p.r * 0.55 - e; if (near > 0) { px = (ex / e) * near * 0.35; pz = (ez / e) * near * 0.35; } }
         const wx = Math.max(0, Math.abs(c[0]) + p.r * 0.4 - hx) * -Math.sign(c[0]), wz = Math.max(0, Math.abs(c[2]) + p.r * 0.4 - hz) * -Math.sign(c[2]);
         for (let q = 0; q < 24; q += 3) {
           const a = rest[q], b = rest[q + 1], e = rest[q + 2];
           X[q] += (c[0] + r00 * a + r01 * b + r02 * e - X[q]) * k + px + wx; X[q + 1] += (c[1] + r10 * a + r11 * b + r12 * e - X[q + 1]) * k; X[q + 2] += (c[2] + r20 * a + r21 * b + r22 * e - X[q + 2]) * k + pz + wz;
-          if (X[q + 1] < 0) { X[q + 1] = 0; X[q] -= (X[q] - P[q]) * T.friction; X[q + 2] -= (X[q + 2] - P[q + 2]) * T.friction; }
-          V[q] = (X[q] - P[q]) / h; V[q + 1] = (X[q + 1] - P[q + 1]) / h; V[q + 2] = (X[q + 2] - P[q + 2]) / h;
+          if (X[q + 1] < 0) { X[q + 1] = 0; X[q] -= (X[q] - P[q]) * fr; X[q + 2] -= (X[q + 2] - P[q + 2]) * fr; }
+          V[q] = (X[q] - P[q]) / h; V[q + 1] = (X[q + 1] - P[q + 1]) / h; V[q + 2] = (X[q + 2] - P[q + 2]) / h; X[q] += tx; X[q + 2] += tz;   // (carried, not thrown: it stops when the floor does)
         }
       }
     }
   }
 
   // how far gone a piece is: 0 whole … 1 sunk into its puddle
-  melt(p) { const m = D().melt, t = p.age / p.life; return t <= m ? 0 : Math.min(1, (t - m) / (1 - m)); }
+  melt(p) { const m = Math.min(0.8, D().melt * PLACE.melt), t = p.age / p.life; return t <= m ? 0 : Math.min(1, (t - m) / (1 - m)); }
 }
 
 // a point's hold on the eight corners of a box
