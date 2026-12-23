@@ -26,7 +26,9 @@
 
 // The feel spec (MST_PARITY §2.7). Pure and bare-node tested; this file is
 // only the clock that drives it.
-import { tierFor, addTrauma, decayTrauma, shakeAt, punchAt, PUNCH_MS } from './impact.js?v=1';
+import { tierFor, addTrauma, decayTrauma, shakeAt, punchAt, PUNCH_MS } from './impact.js?v=2';
+import { walkPath, walkMs, alongPath, legsOf, SHOVE_MS, SETTLE } from './stage.js?v=1';
+import { frameAt, clipMs, CONTACT_MS } from './bodies.js?v=1';
 
 const CAST_DIR = 'art-src/sprites/cast/';
 
@@ -44,8 +46,8 @@ export const CAST = {
 // snapping back to standing.
 const CLIPS = {
   idle: [['idle', Infinity]],
-  move: [['move', 280], ['idle', Infinity]],
-  attack: [['attack-windup', 170], ['attack-release', 260], ['idle', Infinity]],
+  move: [['move', Infinity]],   // held until the walk ends; schedule() is told how long
+  attack: [['attack-windup', 230], ['attack-release', 280], ['idle', Infinity]],
   hit: [['hit', 300], ['idle', Infinity]],
   death: [['death-fall', 300], ['death-down', Infinity]],
 };
@@ -198,10 +200,16 @@ export function framePath(prefix, pose, back) {
 // the player has to WAIT through stops being feedback and becomes a toll on
 // every single order. Long enough to read the motion, over before it is in
 // the way.
-const MOVE_MS_PER_TILE = 85, MOVE_MS_MIN = 130;
-const KNOCK_MS = 190, FLASH_MS = 220, FLOAT_MS = 780;
+// Walk and shove timings live in stage.js, which owns when things happen.
+const FLASH_MS = 220, FLOAT_MS = 780;
 
+const REST_MS = 120;
 const easeOut = t => 1 - (1 - t) * (1 - t);
+// When a swing lands, for a figure with no strike frames: the release pose's
+// own furthest reach (postureFor's 0.35 of the way through it).
+export const PLATE_CONTACT_MS = CLIPS.attack[0][1] + CLIPS.attack[1][1] * 0.35;
+// The four clips a baked fighter has frames for, by this file's names.
+const BODY_CLIP = { move: 'run', attack: 'strike', hit: 'hit', death: 'down', idle: 'idle' };
 // Stable per-unit phase for the idle breath. A uid, not an index: a unit's
 // rhythm must not change because somebody died earlier in the array.
 function hashUid(uid) {
@@ -228,7 +236,11 @@ export function facingFor(dgx, dgy) {
 // off this rather than walking state.log itself: two independent cursors over
 // the same list is two chances to double-fire or skip, and they would drift
 // the moment one of them was reset and the other was not.
-export function createAnimator({ onFrame, onEvent = null, now: rawNow = () => performance.now(), reduced = false }) {
+//
+// `onSound(entry, layer)` is told WHEN each sound is due, not merely that
+// something happened: see stage.js. `bodyOf(unit)` names the baked sheet a unit
+// is drawn from, or null for a single plate.
+export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf = () => null, now: rawNow = () => performance.now(), reduced = false }) {
   // THE HITSTOP CLOCK. Everything in this file reads `now()`, so freezing it
   // holds every clip, tween, flash and floater mid-pose for a beat — which is
   // what a freeze-frame IS. The game is NOT paused: no input is swallowed and
@@ -260,23 +272,22 @@ export function createAnimator({ onFrame, onEvent = null, now: rawNow = () => pe
   // shaking under a frozen figure is the effect this is for.
   let trauma = 0, traumaAt = rawNow();
   let punch = 0, punchAt_ = 0;
-  // uid → { prefix, clip, i, startedAt, mirror, back }
+  // uid → { prefix, body, clip, i, startedAt, mirror, back }
   const live = new Map();
-  // Where each unit stood last time we looked. The move log records the
-  // DESTINATION and combat.js has already moved the unit by the time we read
-  // it, so the origin is not recoverable from state — we have to carry it.
-  const lastPos = new Map();
-  // uid -> { fgx, fgy, dur, startedAt }: how far BEHIND its true tile a unit
-  // is currently drawn, in fractional tiles. combat.js teleports a unit to its
-  // destination the instant the order resolves; this carries the visual back
-  // to where it started and lets it catch up, which is the whole difference
-  // between a piece appearing somewhere else and a person walking there.
-  //
-  // Tile space, not screen space, on purpose: toScreen() is linear in
-  // (gx, gy), so interpolating tiles and projecting once is identical to
-  // interpolating screen positions — and it keeps this file free of layout.
+  // Where each unit stood last time we looked, and with how much health. The
+  // move log records the DESTINATION and combat.js has already moved the unit
+  // by the time we read it, so neither is recoverable from state.
+  const lastPos = new Map(), lastHp = new Map();
+  // uid -> [{ path, at, dur }]: glides, in fractional tiles behind the true
+  // position. A list, because one order can walk somebody into a shove, and
+  // each is an offset from where it ends, so they simply add.
   const tweens = new Map();
   const flashes = new Map();   // uid -> { startedAt, dur }
+  const hurts = new Map();     // uid -> [{ at, was }]: health not yet lost on screen
+  const busy = new Map();      // uid -> when it is free to start something else
+  const cues = [];             // { at, fn }: everything that waits for its moment
+  const fx = [];               // { kind, gx, gy, dir, startedAt, dur }
+  let pushAt = null;           // the tile a kill pushes the camera toward
   let lastTier = null;         // the tier of the most recent blow
   const floats = [];           // { gx, gy, text, kind, startedAt, dur }
   let cursor = 0;       // how far through state.log we have read
@@ -285,118 +296,170 @@ export function createAnimator({ onFrame, onEvent = null, now: rawNow = () => pe
   // units.json's `id` becomes `defId` on the live unit (combat.js makeUnit).
   const prefixFor = unit => (unit && CAST[unit.defId]) || null;
 
-  function schedule(unit, clipName, facing) {
-    const prefix = prefixFor(unit);
-    if (!prefix) return; // no frame set — the static plate keeps drawing
+  // EVERY unit gets a clip, frames or not. Through v45 this returned early for
+  // a unit with no frame set, which was twelve of the fourteen operators and
+  // every rival in the game: postureFor's lunge, flinch and fall were written
+  // for exactly those figures and had never once run on them.
+  function schedule(unit, clipName, facing, at = now()) {
     const prev = live.get(unit.uid);
     // A death outranks everything: a unit killed by the blow that also made
     // it flinch must not be left playing `hit` over its own corpse.
     if (prev && prev.clip === 'death' && clipName !== 'death') return;
     live.set(unit.uid, {
-      prefix,
+      prefix: prefixFor(unit),
+      body: bodyOf(unit),
       clip: clipName,
       i: 0,
-      startedAt: now(),
-      mirror: facing ? facing.mirror : (prev ? prev.mirror : false),
+      startedAt: at,
+      mirror: facing ? facing.mirror : (prev ? prev.mirror : unit.faction !== 'player'),
       back: facing ? facing.back : (prev ? prev.back : false),
     });
     start();
   }
 
-  // Start a unit drawn (fgx, fgy) tiles away from its true position and let
-  // it close the gap. Both a walk and a knockback are the same motion with a
-  // different origin and clock.
-  function glideFrom(uid, fgx, fgy, dur) {
-    if (!fgx && !fgy) return;
-    tweens.set(uid, { fgx, fgy, dur, startedAt: now() });
+  function cue(at, fn) { cues.push({ at, fn }); start(); }
+  const free = uid => Math.max(now(), busy.get(uid) || 0);
+
+  // Draw a unit back at the start of `path` until `at`, then along it.
+  function glide(uid, path, at, dur) {
+    if (path.length < 2) return;
+    if (!tweens.has(uid)) tweens.set(uid, []);
+    tweens.get(uid).push({ path, at, dur });
     start();
   }
 
-  // Reads whatever combat.js has appended since the last call and turns it
-  // into clips. Called from the same onChange() that triggers a render, so
-  // it never misses an entry and never replays one.
+  function addFx(kind, gx, gy, dir, at, dur) { fx.push({ kind, gx, gy, dir, startedAt: at, dur }); }
+  function sound(entry, name, at) { if (onSound) cue(at, () => { try { onSound(entry, name); } catch { /* never fatal */ } }); }
+
+  // Reads whatever combat.js has appended since the last call and gives each
+  // entry its place in time. Called from the same onChange() that triggers a
+  // render, so it never misses an entry and never replays one.
   function sync(state) {
     const log = state.log || [];
     // A fresh encounter resets the log — rewind rather than reading garbage
     // off the end of a shorter array.
-    if (log.length < cursor) { cursor = 0; live.clear(); lastPos.clear(); }
+    if (log.length < cursor) { reset(); }
+    let swing = null;   // the last blow, so a Cleave is one swing and not three
     for (; cursor < log.length; cursor++) {
       const e = log[cursor];
       report(e, state);
       if (e.type === 'move') {
         const u = state.units.find(x => x.uid === e.uid);
         if (!u) continue;
-        const from = lastPos.get(e.uid);
-        const facing = from ? facingFor(e.x - from.x, e.y - from.y) : null;
-        schedule(u, 'move', facing);
-        if (from) glideFrom(e.uid, from.x - e.x, from.y - e.y,
-          Math.max(MOVE_MS_MIN, (Math.abs(from.x - e.x) + Math.abs(from.y - e.y)) * MOVE_MS_PER_TILE));
+        const from = lastPos.get(e.uid), at = free(e.uid);
+        lastPos.set(e.uid, { x: e.x, y: e.y });
+        sound(e, 'move', at);
+        if (!from || (from.x === e.x && from.y === e.y)) continue;
+        const path = walkPath(state, e.uid, from, e), dur = walkMs(path);
+        for (const leg of legsOf(path)) {
+          const f = facingFor(leg.dx, leg.dy), t = at + leg.at * dur;
+          cue(t, () => { const a = live.get(e.uid); if (a && a.clip === 'move') { a.mirror = f.mirror; a.back = f.back; } else schedule(u, 'move', f, t); });
+        }
+        cue(at + dur, () => { const a = live.get(e.uid); if (a && a.clip === 'move') schedule(u, 'idle', null, at + dur); });
+        for (let t = 0; t < dur; t += 190) { const p = alongPath(path, t / dur); addFx('dust', p.x, p.y, 1, at + t, 260); }
+        glide(e.uid, path, at, dur);
+        busy.set(e.uid, at + dur);
       } else if (e.type === 'hazard') {
         // Hazard damage needs its own number or a unit quietly loses health
         // with nothing on screen accounting for it. The event carries the
         // tile, so this works for a burn the unit is standing in as well as
         // for a body that was shoved somewhere fatal.
-        const u = state.units.find(x => x.uid === e.uid);
-        if (u) {
-          flashes.set(u.uid, { startedAt: now(), dur: FLASH_MS });
-          if (e.killed) schedule(u, 'death', null);
-        }
-        floats.push({
-          gx: e.x, gy: e.y,
-          text: e.lethal ? e.name.toUpperCase() : String(e.damage),
-          kind: e.killed ? 'kill' : 'dmg', startedAt: now(), dur: FLOAT_MS,
+        const u = state.units.find(x => x.uid === e.uid), at = free(e.uid);
+        if (u) hurt(u, e.damage, at);
+        sound(e, e.killed ? 'down' : 'hit', at);
+        cue(at, () => {
+          if (u) {
+            flashes.set(u.uid, { startedAt: at, dur: FLASH_MS });
+            if (e.killed) schedule(u, 'death', null, at);
+          }
+          floats.push({
+            gx: e.x, gy: e.y,
+            text: e.lethal ? e.name.toUpperCase() : String(e.damage),
+            kind: e.killed ? 'kill' : 'dmg', startedAt: at, dur: FLOAT_MS,
+          });
         });
-        start();
+        if (e.killed) busy.set(e.uid, at + SETTLE.fallen);
       } else if (e.type === 'attack') {
         const a = state.units.find(x => x.uid === e.attackerUid);
         const t = state.units.find(x => x.uid === e.targetUid);
-        if (a && t) schedule(a, 'attack', facingFor(t.x - a.x, t.y - a.y));
+        if (!t) continue;
+        const same = swing && e.ability && swing.by === e.attackerUid && !swing.at.has(e.targetUid);
+        const at = same ? swing.start : Math.max(free(e.attackerUid), free(e.targetUid));
+        const toward = a ? facingFor(t.x - a.x, t.y - a.y) : null;
+        const contact = at + (a && bodyOf(a) ? CONTACT_MS : PLATE_CONTACT_MS);
+        const ranged = !!(a && a.weapon && a.weapon.archetype === 'ranged');
+        if (a && !same) cue(at, () => schedule(a, 'attack', toward, at));
+        if (!same) swing = { by: e.attackerUid, start: at, at: new Set() };
+        swing.at.add(e.targetUid);
+        // A body that dies in the fire it was shoved into was not killed by
+        // the shove: that death is the hazard entry's, one beat later.
+        const killed = e.killed && !(e.hazard && e.hazard.killed);
+        const tier = tierFor({ hit: e.hit, killed, damage: e.damage, maxHp: t.maxHp });
+        const shoved = !!(e.hit && e.knockback && e.knockback.moved);
+        if (e.hit) hurt(t, e.damage, contact);
+        blow(e, { a, t, killed, tier, shoved, ranged, contact, toward });
+        if (shoved) {
+          const end = { x: t.x, y: t.y }, n = e.knockback.moved;
+          glide(t.uid, [{ x: end.x - e.knockback.dx * n, y: end.y - e.knockback.dy * n }, end], contact, SHOVE_MS);
+          addFx('dust', end.x, end.y, 1, contact + SHOVE_MS * 0.7, 300);
+        }
+        lastPos.set(t.uid, { x: t.x, y: t.y });
+        busy.set(e.attackerUid, contact + SETTLE.attacker);
+        busy.set(e.targetUid, contact + (killed ? SETTLE.fallen : shoved ? SHOVE_MS : SETTLE.target));
+      } else if (e.type === 'pickup') {
+        sound(e, 'pickup', free(e.uid));
+      }
+    }
+    for (const u of state.units) { lastPos.set(u.uid, { x: u.x, y: u.y }); lastHp.set(u.uid, u.hp); }
+    settle();
+  }
+
+  // Health leaves the bar when the blow lands. `was` is what it read before.
+  function hurt(u, damage, at) {
+    const was = lastHp.has(u.uid) ? lastHp.get(u.uid) : u.hp;
+    if (!hurts.has(u.uid)) hurts.set(u.uid, []);
+    hurts.get(u.uid).push({ at, was });
+    lastHp.set(u.uid, Math.max(0, was - damage));
+  }
+
+  // Everything one blow does, all of it at the contact.
+  function blow(e, { a, t, killed, tier, shoved, ranged, contact, toward }) {
+    // The tier is read once, beside the flash and the floater that describe
+    // the same blow, so shake, hitstop and sound cannot disagree about it.
+    sound(e, { tier, ranged, shoved, at: contact }, contact);
+    const tile = { x: t.x - (shoved ? e.knockback.dx * e.knockback.moved : 0), y: t.y - (shoved ? e.knockback.dy * e.knockback.moved : 0) };
+    const dir = toward && toward.mirror ? -1 : 1;
+    if (ranged && a) addFx('muzzle', a.x, a.y, dir, contact, 90);
+    if (e.hit) addFx(killed || tier.id === 'heavy' ? 'burst' : 'spark', tile.x, tile.y, dir, contact, killed ? 260 : 190);
+    if (killed) addFx('dust', t.x, t.y, 1, contact + 250, 340);
+    cue(contact, () => {
+      if (!reduced) {
+        // The decay clock STARTS when the trauma does. Without this reset
+        // `traumaAt` is whatever the last frame was, and the loop stops
+        // itself whenever nothing is animating — so after an idle player
+        // turn the very next tick decayed a fresh shake by several seconds
+        // and the board never moved at all. Measured, not reasoned.
+        traumaAt = rawNow();
+        trauma = addTrauma(trauma, tier);
+        if (tier.punch) { punch = tier.punch; punchAt_ = rawNow(); pushAt = tile; }
+      }
+      lastTier = tier;
+      if (e.hit) {
         // Only a landed blow moves the target. A miss animating a flinch
         // would tell the player they were hit when the roll says they were
         // not — the telegraph/readability contract this game is built on.
-        if (t && e.hit) schedule(t, e.killed ? 'death' : 'hit', a ? facingFor(a.x - t.x, a.y - t.y) : null);
-        if (t) {
-          // One reading of the tier, here, beside the flash and the floater
-          // that already describe this blow — so the shake, the punch, the
-          // hitstop and the sound can never disagree about how hard it was.
-          const tier = tierFor({ hit: e.hit, killed: e.killed, damage: e.damage, maxHp: t.maxHp });
-          if (!reduced) {
-            // The decay clock STARTS when the trauma does. Without this reset
-            // `traumaAt` is whatever the last frame was, and the loop stops
-            // itself whenever nothing is animating — so after an idle player
-            // turn the very next tick decayed a fresh shake by several seconds
-            // and the board never moved at all. Measured, not reasoned: the
-            // punch worked and the shake read 0.00 px across a real kill.
-            traumaAt = rawNow();
-            trauma = addTrauma(trauma, tier);
-            if (tier.punch) { punch = tier.punch; punchAt_ = rawNow(); }
-            if (tier.freeze) freeze(tier.freeze);
-          }
-          lastTier = tier;
-          if (e.hit) {
-            flashes.set(t.uid, { startedAt: now(), dur: FLASH_MS });
-            // The momentum share is named in the floater rather than folded
-            // silently into the total: a hit that suddenly reads 5 instead of
-            // 4 with no reason on screen is exactly the unexplained number a
-            // full-information game is not allowed to show.
-            const text = e.bonus > 0 ? `${e.damage} (+${e.bonus})` : String(e.damage);
-            floats.push({ gx: t.x, gy: t.y, text,
-              kind: e.killed ? 'kill' : 'dmg', startedAt: now(), dur: FLOAT_MS });
-            // A knockback has ALREADY moved the target by the time this event
-            // is read, so the glide starts from where it was shoved from.
-            if (e.knockback && e.knockback.moved) {
-              glideFrom(t.uid, -e.knockback.dx * e.knockback.moved,
-                -e.knockback.dy * e.knockback.moved, KNOCK_MS);
-            }
-          } else {
-            floats.push({ gx: t.x, gy: t.y, text: 'MISS', kind: 'miss',
-              startedAt: now(), dur: FLOAT_MS });
-          }
-          start();
-        }
+        schedule(t, killed ? 'death' : 'hit', a ? facingFor(a.x - t.x, a.y - t.y) : null, contact);
+        flashes.set(t.uid, { startedAt: contact, dur: FLASH_MS });
       }
-    }
-    for (const u of state.units) lastPos.set(u.uid, { x: u.x, y: u.y });
+      // The momentum share is named in the floater rather than folded
+      // silently into the total: a hit that suddenly reads 5 instead of 4
+      // with no reason on screen is exactly the unexplained number a
+      // full-information game is not allowed to show.
+      floats.push({ gx: tile.x, gy: tile.y, text: !e.hit ? 'MISS' : e.bonus > 0 ? `${e.damage} (+${e.bonus})` : String(e.damage),
+        kind: !e.hit ? 'miss' : killed ? 'kill' : 'dmg', startedAt: contact, dur: FLOAT_MS });
+      // Last: this stops the clock everything above has just been placed on.
+      if (!reduced && tier.freeze) freeze(tier.freeze);
+    });
   }
 
   // Split out so the event walk above stays about animation. Called for every
@@ -407,9 +470,21 @@ export function createAnimator({ onFrame, onEvent = null, now: rawNow = () => pe
 
   // Advances every live clip and reports whether any is still running.
   function settle() {
-    const t = now();
+    let t = now();
     let animating = false;
+    // Due cues first, oldest first: a cue may start a clip this same pass
+    // should advance, and a hitstop inside one holds the clock for the rest.
+    cues.sort((x, y) => x.at - y.at);
+    while (cues.length && cues[0].at <= t) { cues.shift().fn(); t = now(); }
+    if (cues.length) animating = true;
     for (const [uid, a] of live) {
+      if (a.body) {
+        // A baked fighter's clip runs on its own frame times (bodies.js).
+        if (a.clip === 'idle') continue;
+        const ms = t - a.startedAt, name = BODY_CLIP[a.clip];
+        if (frameAt(name, ms) == null) { a.clip = 'idle'; a.i = 0; a.startedAt = t; } else if (a.clip !== 'death' || ms < 700) animating = true;
+        continue;
+      }
       const steps = CLIPS[a.clip];
       let elapsed = t - a.startedAt;
       while (a.i < steps.length) {
@@ -423,8 +498,16 @@ export function createAnimator({ onFrame, onEvent = null, now: rawNow = () => pe
       if (a.i >= steps.length) { live.delete(uid); continue; }
       if (Number.isFinite(steps[a.i][1])) animating = true;
     }
-    for (const [uid, tw] of tweens) {
-      if (t - tw.startedAt >= tw.dur) tweens.delete(uid); else animating = true;
+    for (const [uid, list] of tweens) {
+      const left = list.filter(tw => t - tw.at < tw.dur);
+      if (left.length) { tweens.set(uid, left); animating = true; } else tweens.delete(uid);
+    }
+    for (let i = fx.length - 1; i >= 0; i--) {
+      if (t - fx[i].startedAt >= fx[i].dur) fx.splice(i, 1); else animating = true;
+    }
+    for (const [uid, list] of hurts) {
+      const left = list.filter(h => t < h.at);
+      if (left.length) hurts.set(uid, left); else hurts.delete(uid);
     }
     for (const [uid, fl] of flashes) {
       if (t - fl.startedAt >= fl.dur) flashes.delete(uid); else animating = true;
@@ -446,6 +529,23 @@ export function createAnimator({ onFrame, onEvent = null, now: rawNow = () => pe
     // clip reports "not animating" (its clock is stopped), and a shake or a
     // punch outliving the clip that caused it still has frames to draw.
     if (animating || trauma > 0 || freezeBegan || (punch && t - punchAt_ < PUNCH_MS)) start();
+    else rest();
+  }
+
+  // Nobody stands perfectly still. Between orders the board is redrawn a few
+  // times a second, not sixty: idle art has four frames, and a phone left on
+  // the table should not be running a game loop. (The breath was written for
+  // v38 and never seen, because the loop stopped the moment nothing moved.)
+  let resting = null;
+  function rest() {
+    if (reduced || resting != null || typeof requestAnimationFrame !== 'function' || !live.size && !lastPos.size) return;
+    resting = setTimeout(() => { resting = null; start(); }, REST_MS);
+  }
+
+  function reset() {
+    cursor = 0;
+    for (const m of [live, lastPos, lastHp, tweens, flashes, hurts, busy]) m.clear();
+    floats.length = cues.length = fx.length = 0;
   }
 
   function start() {
@@ -462,7 +562,7 @@ export function createAnimator({ onFrame, onEvent = null, now: rawNow = () => pe
       if (reduced) return { x: 0, y: 0, scale: 1, frozen: false };
       const t = rawNow();
       const sh = shakeAt(trauma, t);
-      return { x: sh.x, y: sh.y, scale: punchAt(punch, t - punchAt_), frozen: !!freezeBegan };
+      return { x: sh.x, y: sh.y, scale: punchAt(punch, t - punchAt_), at: pushAt, frozen: !!freezeBegan };
     },
     // The tier of the most recent blow — main.js reads it to pick the sound
     // layers, so the mix is tiered by the same number the shake is.
@@ -470,9 +570,16 @@ export function createAnimator({ onFrame, onEvent = null, now: rawNow = () => pe
     // What the renderer asks per unit. null = "no frame set, draw the static
     // plate you already had" — the path 12 of 14 characters take today.
     spriteFor(unit) {
+      const a = live.get(unit.uid), body = bodyOf(unit);
+      if (body) {
+        const clip = a ? BODY_CLIP[a.clip] : 'idle';
+        // Off step with one another, or a row of six breathes like a choir.
+        const ms = clip === 'idle' ? now() + hashUid(unit.uid) % 960 : now() - a.startedAt;
+        const col = frameAt(clip, ms) ?? frameAt('idle', 0);
+        return { body, col, row: a && a.back ? 1 : 0, mirror: a ? a.mirror : unit.faction !== 'player' };
+      }
       const prefix = prefixFor(unit);
       if (!prefix) return null;
-      const a = live.get(unit.uid);
       const pose = a ? CLIPS[a.clip][a.i][0] : 'idle';
       const back = a ? a.back : false;
       return {
@@ -502,21 +609,50 @@ export function createAnimator({ onFrame, onEvent = null, now: rawNow = () => pe
     // projecting it. Zero once the tween has landed, which is most of the
     // time — a tactics board is still between orders.
     offsetFor(unit) {
-      const tw = tweens.get(unit.uid);
-      if (!tw) return null;
-      const k = 1 - easeOut(Math.min(1, (now() - tw.startedAt) / tw.dur));
-      return { gx: tw.fgx * k, gy: tw.fgy * k };
+      const list = tweens.get(unit.uid);
+      if (!list) return null;
+      const t = now();
+      let gx = 0, gy = 0;
+      for (const tw of list) {
+        const k = Math.min(1, Math.max(0, (t - tw.at) / tw.dur)), end = tw.path[tw.path.length - 1];
+        const p = alongPath(tw.path, tw.dur === SHOVE_MS ? easeOut(k) : k);
+        gx += p.x - end.x; gy += p.y - end.y;
+      }
+      return { gx, gy };
     },
     // The transform to draw this unit under — see postureFor's header. Idle
     // gets a breath here rather than inside postureFor because the phase is
     // per-unit and postureFor is deliberately pure.
     postureFor(unit) {
-      const p = postureFor(live.get(unit.uid), tweens.get(unit.uid), now());
-      if (!live.has(unit.uid) && !tweens.has(unit.uid)) {
+      const a = live.get(unit.uid), t = now();
+      // A baked fighter's motion is in its frames; the card must not add its own.
+      if (bodyOf(unit)) return postureFor(null, null, t);
+      const walk = (tweens.get(unit.uid) || []).find(tw => tw.dur !== SHOVE_MS && t >= tw.at && t < tw.at + tw.dur);
+      const p = postureFor(a, walk ? { fgx: walk.dur / 230, fgy: 0, dur: walk.dur, startedAt: walk.at } : null, t);
+      if ((!a || a.clip === 'idle') && !tweens.has(unit.uid)) {
         const phase = (hashUid(unit.uid) % 1000) / 1000 * Math.PI * 2;
         p.hop = (Math.sin(now() / 1400 + phase) * 0.5 + 0.5) * BREATH_H;
       }
       return p;
+    },
+    // What the health bar should read. combat.js has already taken the damage;
+    // the player has not seen it land yet.
+    hpFor(unit) {
+      const t = now(), next = (hurts.get(unit.uid) || []).find(h => t < h.at);
+      return next ? next.was : unit.hp;
+    },
+    effects() {
+      const t = now();
+      return fx.filter(f => t >= f.startedAt).map(f => ({ ...f, k: Math.min(1, (t - f.startedAt) / f.dur) }));
+    },
+    // How long until everything already ordered has played out, in ms. The
+    // enemy phase and the result screen wait for this rather than guessing.
+    busyFor() {
+      const t = now();
+      let end = t;
+      for (const v of busy.values()) end = Math.max(end, v);
+      for (const c of cues) end = Math.max(end, c.at);
+      return end - t + (freezeBegan ? Math.max(0, frozenUntil - rawNow()) : 0);
     },
     // 0..1, how hard this unit is flashing right now.
     flashFor(unit) {
@@ -537,12 +673,9 @@ export function createAnimator({ onFrame, onEvent = null, now: rawNow = () => pe
     stop() {
       if (raf != null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
       raf = null;
-      live.clear();
-      lastPos.clear();
-      tweens.clear();
-      flashes.clear();
-      floats.length = 0;
-      cursor = 0;
+      if (resting != null) clearTimeout(resting);
+      resting = null;
+      reset();
     },
     // for tests / the debug hook
     _live: live,

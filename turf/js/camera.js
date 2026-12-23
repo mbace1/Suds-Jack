@@ -78,8 +78,12 @@ export function createCamera({ stage, canvas, getLayout, getScale, onZoom, onVie
     // Sub-pixel on purpose: rounding a 0.4px shake to zero is no shake at all,
     // while the PAN is rounded because a fractional pan resamples the board.
     const sc0 = getScale() || 1;
-    const ox = (Math.round(tx) + imp.x * sc0).toFixed(2);
-    const oy = (Math.round(ty) + imp.y * sc0).toFixed(2);
+    // A push goes toward `imp.at` (board pixels), not the middle of the board:
+    // holding one point still under a scale is the same scale plus a shift.
+    // The plate shares this transform and this origin, so it goes along.
+    const l = getLayout(), push = imp.scale - 1, at = push && imp.at && l;
+    const ox = (Math.round(tx) + imp.x * sc0 - (at ? push * (imp.at.x - l.width / 2) * sc0 : 0)).toFixed(2);
+    const oy = (Math.round(ty) + imp.y * sc0 - (at ? push * (imp.at.y - l.height / 2) * sc0 : 0)).toFixed(2);
     stage.style.setProperty('--cam', `translate(${ox}px, ${oy}px)${sc}`);
     const plate = stage.querySelector('#plate');
     if (plate) {

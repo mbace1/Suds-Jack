@@ -35,11 +35,13 @@
 // it outranks a scratch that happened to finish someone off.
 export const TIERS = [
   { id: 'graze', atLeast: 0,    trauma: 0.16, punch: 0,     freeze: 0 },
-  { id: 'solid', atLeast: 0.25, trauma: 0.32, punch: 0.010, freeze: 0 },
-  { id: 'heavy', atLeast: 0.50, trauma: 0.50, punch: 0.020, freeze: 45 },
-  { id: 'kill',  atLeast: null, trauma: 0.72, punch: 0.030, freeze: 110 },
+  { id: 'solid', atLeast: 0.25, trauma: 0.32, punch: 0, freeze: 0 },
+  { id: 'heavy', atLeast: 0.50, trauma: 0.50, punch: 0, freeze: 45 },
+  { id: 'kill',  atLeast: null, trauma: 0.72, punch: 0.055, freeze: 110 },
 ];
 
+// v46: ONLY a kill moves the camera in, and it moves toward the body that fell.
+// Three sizes of push for three sizes of blow read as a wobble, not as emphasis.
 export const KILL = TIERS[TIERS.length - 1];
 export const NONE = { id: 'none', trauma: 0, punch: 0, freeze: 0 };
 
@@ -71,7 +73,7 @@ export function tierFor({ hit = true, killed = false, damage = 0, maxHp = 0 } = 
 // anything.
 export const TRAUMA_MS = 520;
 // How long a punch takes to spike and return.
-export const PUNCH_MS = 220;
+export const PUNCH_MS = 420;
 // The largest shake at trauma 1, in BOARD pixels — the same unit SPRITE_H (29)
 // and TILE_W (32) are in, and camera.js multiplies by the live CSS scale when
 // it composes the transform. That matters: the first cut wrote board pixels
