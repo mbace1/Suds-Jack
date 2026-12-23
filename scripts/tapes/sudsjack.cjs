@@ -5,7 +5,7 @@
 //   SCOUT=1200 prints what happens when, for choosing the cuts.
 const until = (p, at) => p.eval((at) => { while (window.n < at) { bot(); __tape.step(1000 / 30); } }, at);
 const film = (from, frames) => ({ frames, setup: (p) => until(p, from), async frame(p) { await p.eval(() => { bot(); }); } });
-const CUTS = (process.env.CUTS || '60:66,330:66,600:66').split(',').map((c) => c.split(':').map(Number));
+const CUTS = (process.env.CUTS || '114:44,520:146').split(',').map((c) => c.split(':').map(Number));
 
 module.exports = {
   url: '?q=high',
@@ -46,5 +46,5 @@ module.exports = {
     }
   },
   shots: CUTS.map(([from, frames]) => film(from, frames)),
-  still: 46,
+  still: 126,
 };

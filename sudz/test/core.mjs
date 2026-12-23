@@ -133,7 +133,7 @@ ok(state.score >= 200 && state.chain >= 1, 'standing still catches the first one
 }
 
 // each thing, met on purpose
-const clear = () => { D().things().length = 0; D().player.invuln = 0; D().player.z = 0; D().player.vz = 0; D().player.onGround = true; D().player.floating = false; D().player.lane = 4; };
+const clear = () => { D().calm(); D().things().length = 0; D().player.invuln = 0; D().player.z = 0; D().player.vz = 0; D().player.onGround = true; D().player.floating = false; D().player.lane = 4; };
 const set = (kind, more = {}) => { const x = { id: 1e6 + Math.random(), kind, lane: 4, depth: 0.85, up: 0, alive: true, lit: false, phase: 0, speed: 1, ...more }; D().things().push(x); return x; };
 const until = (test, n = 90) => { for (let i = 0; i < n; i++) { if (test()) return true; frame(); } return test(); };
 const fresh = () => { if (G().state().mode !== 'play') key('Enter'); clear(); };
@@ -161,9 +161,20 @@ ok(G().state().chain === 0 && G().state().multiplier === 1, 'letting the lit one
 
 // the wash
 fresh(); D().suds(1); const g1 = set('crawler', { lane: 1, depth: 0.3 }), g2 = set('spike', { lane: 7, depth: 0.5 }), keepOrb = set('orb', { lane: 1, depth: 0.4 });
-key('Space'); frames(50);
+key('Space'); until(() => G().state().suds < 0.3, 140);
 ok(!g1.alive && !g2.alive && keepOrb.alive, 'full of suds, landing cleans the river and leaves the bubbles');
 ok(G().state().suds < 0.3, 'and empties the tank');
+
+// only what touches him hurts him
+fresh(); lives0 = G().state().lives; set('crawler', { lane: 4.3, depth: 0.893 }); frames(12);
+ok(G().state().lives === lives0, 'grime that has gone by cannot catch him from behind');
+fresh(); lives0 = G().state().lives; set('crawler', { depth: 0.845 }); key('Space'); frames(20);
+ok(G().state().lives === lives0, 'a jump in the last moment is still a jump');
+// the lit one can always be got to, and a flight costs nothing
+fresh(); D().player.lane = 8; const farOff = set('orb', { lane: 0, depth: 0.5 }); D().wave(9); frames(2);
+ok(!farOff.lit, 'a bubble too far off to reach is never the lit one'); farOff.alive = false;
+fresh(); const tooHigh = set('orb', { up: 2.9, depth: 0.4 }); frames(2); ok(!tooHigh.lit, 'nor one over the top of a jump');
+fresh(); for (let i = 0; i < 4; i++) { set('orb', { lit: true }); frames(8); } { const had = G().state().chain; set('orb', { lit: true, fly: true, lane: 0, depth: 0.9 }); frames(8); ok(had >= 2 && G().state().chain === had, 'a bubble missed in the air does not cost the chain'); }
 
 // a press a touch early still jumps
 fresh(); key('Space'); until(() => D().player.vz < 0 && D().player.z < 0.35, 60); key('Space'); until(() => D().player.onGround === false && D().player.vz > 5, 12);
@@ -209,7 +220,19 @@ for (const name of ['trail', 'weave', 'arc', 'guard', 'duck', 'darts', 'gate', '
   frames(80); T.get('touchstart')(ev(200, 500, 2, 2000)); ok(!D().player.onGround, 'a second finger jumps at once');
   T.get('touchend')(ev(200, 500, 2, 2050)); T.get('touchend')(ev(728, 460, 1, 2060)); frames(80);
   T.get('touchstart')(ev(300, 500, 3, 4000)); T.get('touchend')(ev(302, 501, 3, 4090)); ok(!D().player.onGround, 'and so does a tap');
+  frames(80); T.get('touchstart')(ev(900, 500, 4, 6000)); T.get('touchmove')(ev(100, 500, 4, 6100)); frames(90); T.get('touchmove')(ev(228, 500, 4, 7000)); frames(50);
+  ok(Math.abs(D().player.lane - 2) < 0.3, `past the bank and back: he turns when the thumb does (${D().player.lane.toFixed(2)})`); T.get('touchend')(ev(228, 500, 4, 9000)); frames(5);
   D().player.invuln = 0;
+}
+
+// a pad
+{
+  const pad = { connected: true, axes: [0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }, press = b => { pad.buttons[b].pressed = true; frame(); pad.buttons[b].pressed = false; frame(); };
+  sandbox.navigator.getGamepads = () => [pad]; fresh(); D().player.invuln = 99;
+  press(0); ok(!D().player.onGround, 'A jumps'); frames(60);
+  press(9); const at = G().state().distance; frames(20); ok(G().state().distance === at, 'Start pauses'); press(0); frames(5); ok(G().state().distance > at && D().player.onGround, 'A goes on, without a jump');
+  frames(50); pad.axes[0] = 1; frames(20); ok(D().player.lane > 5, 'the stick steers'); pad.axes[0] = 0; pad.buttons[14].pressed = true; const l = D().player.lane; frames(20); ok(D().player.lane < l, 'and so does the d-pad');
+  sandbox.navigator.getGamepads = () => []; frame(); D().player.invuln = 0;
 }
 
 // a run is lost by somebody who does nothing, and not at once
@@ -218,6 +241,10 @@ for (let i = 0; i < 14000 && G().state().mode === 'play'; i++) frame();
 state = G().state();
 ok(state.mode === 'over' && state.lives === 0, 'doing nothing loses');
 ok(overlay.classList.contains('show') && play.textContent === 'PLAY AGAIN', 'with a way to go again');
+key('Space'); ok(G().state().mode === 'over', 'a jump pressed as he goes down does not start the next run');
+frames(50); key('Space'); ok(G().state().mode === 'play', 'and a moment later it does');
+key('KeyP'); { const at = G().state().distance; frames(30); ok(G().state().distance === at, 'P holds the river'); key('Space'); frames(10); ok(G().state().distance > at && D().player.onGround, 'Space lets it go, and is not a jump'); }
+for (let i = 0; i < 14000 && G().state().mode === 'play'; i++) frame();
 key('Enter');
 state = G().state();
 ok(state.mode === 'play' && state.lives === 3 && state.wave === 1 && state.score === 0, 'Enter starts clean');

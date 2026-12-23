@@ -5,7 +5,7 @@
 import { createWorld } from './world.js?v=1';
 import { createCast } from './cast.js?v=1';
 import { createSound } from './sound.js?v=1';
-import { place, heightAt } from './space.js?v=1';
+import { place, heightAt, big } from './space.js?v=1';
 
 const canvas = document.getElementById('gl'), pops = document.getElementById('pops');
 const asked = new URLSearchParams(location.search).get('q');
@@ -27,16 +27,16 @@ try {
   let P = null;
   function pop(S, e, text, cls) {
     if (!P) P = world.camera.position.clone();
-    place(v, e.lane, e.depth, heightAt(S.rows, e.lane, e.depth) + (e.up || 0) + 1.5);
+    place(v, e.lane, e.depth, heightAt(S.rows, e.lane, e.depth) + (e.up || 0) * (e.up > .6 ? big.up : 1) + 1.5 + big.fly * 2.4);
     P.set(v.x, v.y, v.z).project(world.camera);
     const n = free.pop() || document.createElement('b');
     n.className = cls; n.textContent = text;
-    n.style.left = `${Math.max(8, Math.min(92, (P.x * .5 + .5) * 100))}%`; n.style.top = `${Math.max(16, Math.min(80, (-P.y * .5 + .5) * 100))}%`;
+    n.style.left = `${Math.max(8, Math.min(92, (P.x * .5 + .5) * 100))}%`; n.style.top = `${Math.max(16, Math.min(80, (-P.y * .5 + .5) * 100 + (cls === 'teach' ? 34 : 0)))}%`;
     pops.append(n);
     n.onanimationend = () => { n.remove(); if (free.length < 12) free.push(n); };
   }
   const banner = document.getElementById('banner');
-  const shout = (big, small = '') => { banner.innerHTML = ''; const a = document.createElement('b'), b = document.createElement('span'); a.textContent = big; b.textContent = small; banner.append(a, b); banner.classList.remove('go'); void banner.offsetWidth; banner.classList.add('go'); };
+  const shout = (text, small = '', low = false) => { banner.innerHTML = ''; const a = document.createElement('b'), b = document.createElement('span'); a.textContent = text; b.textContent = small; banner.append(a, b); banner.classList.remove('go'); banner.classList.toggle('low', low); void banner.offsetWidth; banner.classList.add('go'); };
 
   // a slow machine gets the light version, once, and keeps it
   let slow = 0, seen = 0;
@@ -54,12 +54,14 @@ try {
       for (const e of S.events) {
         if (e.points && e.type !== 'near') pop(S, e, `+${e.points}`, e.big ? 'lit' : e.type === 'wash' ? 'wash' : '');
         else if (e.type === 'near') pop(S, e, 'close!', 'near');
+        if (e.type === 'over') { pops.textContent = ''; banner.classList.remove('go'); }
+        if (e.type === 'teach' && !pops.querySelector('.teach')) pop(S, e, { touch: 'FLICK UP!', pad: 'A!' }[e.via] || 'SPACE!', 'teach');
         if (e.type === 'miss') pop(S, e, 'chain lost', 'bad');
-        if (e.type === 'start') shout(names(1).name, 'follow the lit bubble');
-        if (e.type === 'wave') shout(names(S.wave).name, `wave ${S.wave}`);
+        if (e.type === 'start') shout(names(1).name, `${{ touch: 'drag', pad: 'steer' }[e.via] || '← →'} to the lit bubble`);
+        if (e.type === 'wave') shout(names(S.wave).name, `wave ${S.wave}`, true);
         if (e.type === 'surge') shout('HOLD ON');
-        if (e.type === 'perfect') shout('PERFECT FLIGHT');
-        if (e.type === 'full') shout('FULL OF SUDS', 'jump and land to wash the river');
+        if (e.type === 'perfect') shout('PERFECT FLIGHT', '', true);
+        if (e.type === 'full') shout('FULL OF SUDS', 'jump: landing washes the river');
         if (e.type === 'wash') shout('WASH!');
         if (['hurt', 'over', 'wash', 'boost', 'lit', 'stomp', 'land', 'peakjump', 'wave'].includes(e.type)) world.punch(e.type);
       }

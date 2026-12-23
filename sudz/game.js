@@ -33,7 +33,8 @@
   const FLOAT_G = 12;
   const MOVE_SPEED = 7.2;
   const PLAYER_DEPTH = 0.88;
-  const HIT_NEAR = 0.862, HIT_PAST = 0.906;      // the stretch of water Jack is standing on
+  const HIT_NEAR = 0.862, HIT_PAST = 0.906;      // how far off he can still catch a bubble
+  const HURT_NEAR = 0.868, HURT_PAST = 0.891;    // and what can hurt him: only what touches him in the picture
   const JUMP_UNITS = 0.62;                       // js/space.js JUMP: height in the rules → in the world
   const WAVE_LEN = 34, FLIGHT = 3.4, FLIGHT_Z = 6.6;
   const HI_KEY = "sudsJack.horizon.best";
@@ -54,7 +55,8 @@
   let t = 0, last = 0, hue = 172, seed = 11;
   let distance = 0, intensity = 1, wave = 1;
   let shake = 0, flash = 0, travelled = 0;
-  let surge = null, surgeAt = WAVE_LEN, flight = 0, flown = 0;      // THE BIG ONE: see launch()
+  let warned = false, surge = null, surgeAt = WAVE_LEN, flight = 0, flown = 0;      // THE BIG ONE: see launch()
+  let nearAt = 0, overAt = 0, thaw = 0, via = "key", taught = 0, padStartDown = false;
   let suds = 0, lit = null, thingId = 0, events = [], held = false, buffer = 0, vel = 0;
   const say = (type, more) => { events.push(Object.assign({ type, lane: player.lane, depth: PLAYER_DEPTH, up: player.z * JUMP_UNITS }, more)); };
 
@@ -217,7 +219,7 @@
   }
 
   function currentSpeed() {
-    return mode === "play" ? 0.17 + Math.min(0.19, (wave - 1) * 0.026) : 0.12;
+    return mode === "play" ? 0.17 + Math.min(0.196, (wave - 1) * 0.028) + Math.min(0.05, Math.max(0, wave - 8) * 0.006) : 0.12;
   }
 
   function advanceLandscape(dt) {
@@ -227,16 +229,16 @@
     ensureSlices();
     if (mode === "play") {
       distance += travel * 12;
-      if (surge === null && !flight && distance > surgeAt) { surge = nextFarRow - 10; say("surge"); }
-      if (surge !== null) { const top = slices.find(r => r.row === surge); if (top && top.depth >= PLAYER_DEPTH) launch(); }
+      if (surge === null && !flight && distance > surgeAt) { surge = nextFarRow - 10; warned = false; }
+      if (surge !== null) { const top = slices.find(r => r.row === surge); if (top && !warned && PLAYER_DEPTH - top.depth < currentSpeed() * 2) { warned = true; say("surge"); } if (top && top.depth >= PLAYER_DEPTH) launch(); }
     }
     return travel;
   }
 
   // One thing on the water. `up` is in world units: 0 rides on it.
-  function put(kind, lane, back = 0, up = 0) {
+  function put(kind, lane, back = 0, up = 0, fly = false) {
     const thing = {
-      id: ++thingId, kind, up, lit: false,
+      id: ++thingId, kind, up, fly, lit: false,
       lane: Math.max(0, Math.min(LANES - 1, lane)),
       depth: -0.01 - back,
       alive: true,
@@ -260,7 +262,7 @@
     arc(l) { put("crawler", l, 2 * GAP); [0.5, 1.5, 1.9, 1.5, 0.5].forEach((u, i) => put("orb", l, (i + 0) * GAP * 0.9, u)); return 5; },
     guard(l) { put("crawler", l, 0); put("orb", l, GAP * 1.6); put("crawler", l + (l > MID ? -2 : 2), GAP * 2.4); put("orb", l + (l > MID ? -2 : 2), GAP * 4); return 5; },
     duck(l) { put("boost", l, 0); [2.2, 2.9, 2.9, 2.2].forEach((u, i) => put("orb", l, GAP * (0.9 + i * 0.9), u)); return 5; },
-    darts(l) { for (let i = -1; i <= 1; i++) put("dart", l + i, 0, 1.3); put("orb", l, 0.4 * GAP); return 3; },
+    darts(l) { for (let i = -1; i <= 1; i++) put("dart", l + i, 0.19, 1.3); put("orb", l, 0.4 * GAP); return 3; },
     // a wall with one way through, and something worth having in it
     gate(l) { const g = Math.max(1, Math.min(LANES - 2, Math.round(l + (rand() < 0.5 ? -2 : 2)))); for (let i = 0; i < LANES; i++) if (Math.abs(i - g) > 0.5 && (wave > 4 || i % 2 === g % 2 || Math.abs(i - l) < 1)) put("spike", i, 0); put("orb", g, 0); put("orb", g, GAP); return 4; },
     swarm(l) { for (let i = 0; i < 4; i++) put("crawler", l - 1.5 + i, (i % 2) * GAP * 1.4); put("orb", l, GAP * 3); return 5; },
@@ -272,17 +274,25 @@
     let n = rand() * open.reduce((a, b) => a + b[2], 0), name = open[0][0];
     for (const b of open) { n -= b[2]; if (n <= 0) { name = b[0]; break; } }
     name = forced || name; lastPhrase = name;
-    let lane = rand() < 0.5 ? Math.round(player.lane) : Math.floor(rand() * LANES);
+    let lane = rand() < Math.min(0.75, 0.46 + wave * 0.04) ? Math.round(player.lane) : Math.floor(rand() * LANES);
     if (forced === undefined && lane === lastSpawnLane && rand() < 0.6) lane = (lane + 2 + Math.floor(rand() * 5)) % LANES;
     return PHRASES[name](lane);
   }
 
-  // THE LIT ONE. One bubble at a time, always far enough off to get to.
+  // THE LIT ONE. One bubble at a time, always one you can get to from here.
   function light() {
     if (lit && lit.alive) return;
     lit = null;
-    let pick = null;
-    for (const th of things) if (th.alive && th.kind === "orb" && th.depth < (flight ? 0.8 : 0.52) && th.depth > 0.02 && (!pick || th.depth > pick.depth)) pick = th;
+    let pick = null; const v = currentSpeed();
+    for (const th of things) {
+      if (!th.alive || th.kind !== "orb" || (pick && th.depth < pick.depth)) continue;
+      if (flight) { if (!th.fly || th.depth > 0.8) continue; }
+      else {
+        if (th.depth > 0.52 || th.depth < 0.02 || th.up > 2.2) continue;                       // a jump reaches 2.2, and only a duck higher
+        if (Math.abs(th.lane - player.lane) - 0.6 > 6 * ((PLAYER_DEPTH - th.depth) / v - 0.3)) continue;
+      }
+      pick = th;
+    }
     if (pick) { pick.lit = true; lit = pick; }
   }
 
@@ -300,7 +310,7 @@
     const v = currentSpeed(), from = player.lane, side = from > MID ? -1 : 1;
     for (let i = 0; i < 13; i++) {
       const when = 0.62 + i * 0.18, lane = MID + (from - MID) * Math.max(0, 1 - i / 4) + side * Math.sin(i * 0.52) * 2.6;
-      put("orb", lane, 0, arc(when / FLIGHT) * JUMP_UNITS).depth = PLAYER_DEPTH - v * when;
+      put("orb", lane, 0, arc(when / FLIGHT) * JUMP_UNITS, true).depth = PLAYER_DEPTH - v * when;
     }
     flown = 0;
     spawnTimer = 0.02; if (lit) { lit.lit = false; lit = null; }
@@ -372,7 +382,7 @@
     ensureAudio();
     mode = "play";
     score = 0; lives = 3; mult = 1; combo = 0;
-    wave = 1; surge = null; surgeAt = WAVE_LEN; flight = 0;
+    wave = 1; surge = null; surgeAt = 22; flight = 0;        // the first one comes early: everybody should see it
     player.lane = (LANES - 1) / 2;
     player.z = 0; player.vz = 0;
     player.onGround = true; player.floating = false; player.invuln = 0;
@@ -385,7 +395,7 @@
     for (let i = 0; i < 3; i++) put("orb", player.lane, -0.5 + i * GAP * 1.3);
     PHRASES.arc(player.lane + 2); for (const th of things.slice(3)) th.depth += 0.22;
     overlay.classList.remove("show");
-    say("start");
+    say("start", { via });
     updateHud();
   }
 
@@ -393,18 +403,18 @@
     if (player.invuln > 0) return;
     lives--;
     player.invuln = 1.6;
-    shake = 12;
+    shake = 12; thaw = 0.45;
     chainOff();
     sfxHit();
     say(lives > 0 ? "hurt" : "over");
     if (lives <= 0) {
-      mode = "over";
+      mode = "over"; overAt = t; steer = null;
       const record = score > best;
       if (record) {
         best = score;
         localStorage.setItem(HI_KEY, String(best));
       }
-      overlayTag.textContent = record ? "A NEW BEST" : "WASHED UP ON WAVE " + wave;
+      overlayTag.textContent = record ? "A NEW BEST, WAVE " + wave : "WASHED UP ON WAVE " + wave;
       overlaySub.textContent = (score | 0).toLocaleString("en") + (record ? "" : "  ·  best " + (best | 0).toLocaleString("en"));
       overlayHowto.innerHTML = "";
       playBtn.textContent = "PLAY AGAIN";
@@ -419,44 +429,60 @@
     for (const candidate of pads) {
       if (candidate && candidate.connected) { pad = candidate; break; }
     }
-    if (!pad) { padJumpDown = false; return 0; }
+    if (!pad) { padJumpDown = padStartDown = false; return 0; }
 
-    let move = Math.abs(pad.axes[0] || 0) > 0.2 ? pad.axes[0] : 0;
+    const ax = pad.axes[0] || 0;
+    let move = Math.abs(ax) > 0.2 ? Math.sign(ax) * Math.min(1, (Math.abs(ax) - 0.2) / 0.65) : 0;
     if (pad.buttons[14]?.pressed) move = -1;
     if (pad.buttons[15]?.pressed) move = 1;
     const jump = !!(pad.buttons[0]?.pressed || pad.buttons[1]?.pressed);
+    const start = !!pad.buttons[9]?.pressed;
+    if (move || jump) via = "pad";
+    if (start && !padStartDown && mode === "play") pause(!held);
+    padStartDown = start;
     if (jump && !padJumpDown) {
-      if (mode === "title" || mode === "over") startGame();
+      if (held) pause(false);
+      else if (mode !== "play") again();
       else tryJump();
     }
     padJumpDown = jump;
     return move;
   }
 
+  function pause(on) {
+    if (on && mode !== "play") return;
+    held = on; last = 0; if (!on) thaw = 0.7;
+    document.body?.classList.toggle("held", held); window.__sudzView?.duck(held);
+  }
+  // a jump pressed as you go down must not start the next run
+  function again(wait = 0.6) { if (mode === "title" || (mode === "over" && t - overAt > wait)) startGame(); }
+
   window.addEventListener("keydown", e => {
     if (["ArrowLeft","ArrowRight","ArrowUp","Space"].includes(e.code)) e.preventDefault();
-    if (keys.has(e.code)) return;
-    keys.add(e.code);
+    if (e.repeat || keys.has(e.code)) return;
+    keys.add(e.code); via = "key";
+    const jump = e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp";
+    if (held && mode === "play" && (e.code === "Space" || e.code === "Enter")) { pause(false); return; }
     if (e.code === "Enter" && (mode === "title" || mode === "over")) startGame();
     if (e.code === "KeyM") window.__sudzView?.mute();
-    if (mode === "play" && (e.code === "KeyP" || e.code === "Escape")) { held = !held; last = 0; document.body.classList.toggle("held", held); window.__sudzView?.duck(held); }
-    if (!held && mode === "play" && (e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp")) tryJump();
+    if (mode === "play" && (e.code === "KeyP" || e.code === "Escape")) pause(!held);
+    else if (jump && mode !== "play") again();
+    else if (jump && !held) tryJump();
   });
   window.addEventListener("keyup", e => keys.delete(e.code));
-  document.addEventListener?.("visibilitychange", () => { if (document.hidden && mode === "play" && !held) { held = true; document.body.classList.add("held"); window.__sudzView?.duck(true); } });
+  document.addEventListener?.("visibilitychange", () => { if (document.hidden && !held) pause(true); });
   window.addEventListener("blur", () => { keys.clear(); thumbs.clear(); steer = null; });
 
-  playBtn.addEventListener("click", startGame);
-  overlay.addEventListener("click", e => {
-    if (e.target === overlay) startGame();
-  });
+  overlay.addEventListener("click", () => again(0.4));             // anywhere, the button included
+  document.getElementById("pause")?.addEventListener("click", () => pause(true));
 
   function onTS(e) {
     e.preventDefault();
-    if (held) { held = false; last = 0; document.body.classList.remove("held"); window.__sudzView?.duck(false); return; }
-    if (mode !== "play") { startGame(); return; }
+    via = "touch";
+    if (held) { pause(false); return; }
+    if (mode !== "play") { again(); return; }
     for (const te of e.changedTouches) {
-      if (thumbs.size) { thumbs.set(te.identifier, { jumped: true }); tryJump(); continue; }
+      if ([...thumbs.values()].some(f => f.main)) { thumbs.set(te.identifier, { jumped: true }); tryJump(); continue; }
       thumbs.set(te.identifier, { x: te.clientX, y: te.clientY, lane: player.lane, t: e.timeStamp, moved: 0, jumped: false, main: true });
     }
   }
@@ -468,7 +494,9 @@
       if (!f || !f.main) continue;
       const dx = te.clientX - f.x, dy = te.clientY - f.y;
       f.moved = Math.max(f.moved, Math.hypot(dx, dy));
-      if (Math.abs(dx) > 5) steer = Math.max(0, Math.min(LANES - 1, f.lane + dx / Math.min(64, W / 11)));
+      const per = Math.min(64, W / 11), to = f.lane + dx / per;
+      if (Math.abs(dx) > 5) steer = Math.max(0, Math.min(LANES - 1, to));
+      if (to < 0 || to > LANES - 1) { f.x = te.clientX; f.lane = steer ?? f.lane; }      // at the bank: turning back answers at once
       if (dy < -26 && !f.jumped) { f.jumped = true; tryJump(); }
       if (dy > -8 && f.jumped) f.jumped = false;           // thumb back down: ready to flick again
       if (dy > 20) f.y = te.clientY - 20;                   // and the flick is measured from wherever it rests
@@ -482,7 +510,7 @@
       thumbs.delete(te.identifier);
     }
   }
-  canvas.addEventListener("mousedown", () => { if (held) { held = false; last = 0; document.body.classList.remove("held"); window.__sudzView?.duck(false); } });
+  canvas.addEventListener("mousedown", () => { if (held) pause(false); });
   canvas.addEventListener("touchstart", onTS, { passive: false });
   canvas.addEventListener("touchmove", onTM, { passive: false });
   canvas.addEventListener("touchend", onTE, { passive: false });
@@ -517,13 +545,13 @@
       if (!th.alive) continue;
       th.depth += travel * th.speed;
       th.phase += dt * (5 + intensity);
-      if (th.kind === "crawler" || th.kind === "spike") {
+      if (th.kind === "crawler") {
         th.lane += Math.sin(th.phase * 0.35) * 0.32 * dt;
         th.lane = Math.max(0, Math.min(LANES - 1, th.lane));
       }
       if (th.lit && th.depth > HIT_PAST) {
         th.lit = false; lit = null;
-        if (mode === "play") { if (combo > 1) say("miss", { lane: th.lane, up: th.up }); chainOff(); }
+        if (mode === "play" && !th.fly) { if (combo > 1) say("miss", { lane: th.lane, up: th.up }); chainOff(); }
       }
       if (th.depth > 1.05) th.alive = false;
     }
@@ -558,21 +586,31 @@
 
     if (buffer > 0) { buffer -= dt; if (player.onGround) tryJump(); }
     const flew = flight > 0;
-    if (fall(dt)) { say("land", { big: flew }); if (flew && flown >= 13) say("perfect", { points: pay(2000) }); if (suds >= 1) wash(); if (buffer > 0) tryJump(); }
+    if (fall(dt)) {
+      say("land", { big: flew });
+      if (flew) for (const th of things) if (th.kind !== "orb" && th.kind !== "boost" && th.depth > PLAYER_DEPTH - currentSpeed() * 0.9) th.alive = false;      // his splash clears a second of water
+      if (flew && flown >= 13) say("perfect", { points: pay(2000) }); if (suds >= 1) wash(); if (buffer > 0) tryJump(); }
 
     if (player.invuln > 0) player.invuln -= dt;
 
     spawnTimer -= travel;                       // in water, not seconds: the river is as full at any speed
     if (spawnTimer <= 0 && surge === null) spawnTimer = nextPhrase() * GAP + Math.max(0.05, 0.16 - wave * 0.013);
     light();
+    // the first time grime is coming at you, and only then: the word, in time to use it
+    if (taught < 3 && player.onGround) {
+      const v = currentSpeed(), th = things.find(x => x.alive && x.kind === "crawler" && !x.told && Math.abs(x.lane - player.lane) < 0.7 && x.depth > PLAYER_DEPTH - v * 0.75 && x.depth < PLAYER_DEPTH - v * 0.3);
+      if (th) { th.told = true; taught++; say("teach", { via }); }
+    }
 
     const high = player.z * JUMP_UNITS;
     for (const th of things) {
       if (!th.alive || th.depth < HIT_NEAR || th.depth > HIT_PAST) continue;
       const off = Math.abs(th.lane - player.lane), good = th.kind === "orb" || th.kind === "boost";
       if (!good) {
-        if (off < 1.15) th.close = true;
-        if (off > 0.52) continue;
+        if (flight) continue;                    // nothing touches him up there
+        if (off < 0.95) th.close = true;
+        if (th.kind === "crawler" && player.vz < -1 && player.z > 0.12) { if (off > 0.72) continue; }     // coming down on it: be kind
+        else if (off > 0.5 || th.depth < HURT_NEAR || th.depth > HURT_PAST) continue;
       } else if (off > 0.72) continue;
       const ground = terrainAt(th.lane, th.depth), at = { lane: th.lane, depth: th.depth, up: th.up, kind: th.kind };
       if (th.kind === "orb") {
@@ -581,7 +619,7 @@
         if (th.lit) { chainUp(); lit = null; }
         at.points = pay(th.lit ? 200 : 100); at.big = th.lit; at.chain = combo;
         if (flight && th.up > 1) flown++;
-        addSuds(th.lit ? 0.12 : 0.045);
+        addSuds(th.lit ? 0.08 : 0.025);
         sfxCollect(); say(th.lit ? "lit" : "collect", at);
         burst(th.lane, th.depth, ground, 10, 130);
       } else if (th.kind === "boost") {
@@ -590,21 +628,21 @@
         sfxBoost();
         player.vz = Math.max(player.vz, BOOST_V * 0.8);
         player.onGround = false; player.floating = true; player.boostUntil = t + 0.5;
-        at.points = pay(200); addSuds(0.1); say("boost", at);
+        at.points = pay(200); addSuds(0.06); say("boost", at);
         burst(th.lane, th.depth, ground, 16, 40);
       } else if (th.kind === "crawler" && player.vz < -1 && player.z > 0.12) {
         th.alive = false;
         player.vz = JUMP_V * 0.72; player.z = Math.max(player.z, 0.3);
-        sfxStomp(); chainUp();
-        at.points = pay(240); at.chain = combo; addSuds(0.08); say("stomp", at);
+        sfxStomp(); chainUp(); taught = 3;
+        at.points = pay(240); at.chain = combo; addSuds(0.06); say("stomp", at);
         burst(th.lane, th.depth, ground, 16, 0);
       } else {
-        const hit = th.kind === "crawler" ? player.z < 0.9 : th.kind === "dart" ? player.z > 0.75 && player.z < 3.2 : player.z < 1.55;
+        const hit = th.kind === "crawler" ? player.z < 0.4 : th.kind === "dart" ? player.z > 0.75 && player.z < 3.2 : player.z < 1.3;
         if (hit && player.invuln <= 0) { th.alive = false; hurt(); if (mode !== "play") break; }
       }
     }
     // a hazard that went by close enough to touch, and did not
-    for (const th of things) if (th.close && th.alive && th.depth > HIT_PAST) { th.close = false; if (player.invuln <= 0) { const got = pay(25); addSuds(0.02); say("near", { lane: th.lane, up: th.up, kind: th.kind, points: got }); } }
+    for (const th of things) if (th.close && th.alive && th.depth > HIT_PAST) { th.close = false; if (player.invuln <= 0) { const got = pay(25); addSuds(0.02); if (t - nearAt < 0.35) continue; nearAt = t; say("near", { lane: th.lane, up: th.up, kind: th.kind, points: got }); } }
     things = things.filter(th => th.alive);
 
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -820,7 +858,7 @@
   let tokoHeld = false;
   window.__tokoTable = {
     pause() { tokoHeld = true; window.__sudzView?.duck(true); },
-    resume() { tokoHeld = false; last = 0; window.__sudzView?.duck(false); },
+    resume() { tokoHeld = false; last = 0; thaw = 0.7; window.__sudzView?.duck(false); },
     recap() {
       if (mode === "play") return [
         `WAVE ${wave}, ${score | 0} POINTS, ${lives} ${lives === 1 ? "LIFE" : "LIVES"} LEFT.`,
@@ -836,10 +874,11 @@
   };
 
   function frame(ts) {
-    if (tokoHeld || held) { last = ts; requestAnimationFrame(frame); return; }
+    if (tokoHeld || held) { last = ts; if (held && !tokoHeld) readGamepad(); requestAnimationFrame(frame); return; }
     if (!last) last = ts;
-    const dt = Math.min(0.05, (ts - last) / 1000);
+    let dt = Math.min(0.05, (ts - last) / 1000);
     last = ts;
+    if (thaw > 0) { thaw -= dt; dt *= 1 - Math.max(0, thaw) * 1.2; }        // eases back in after a pause or a knock
     update(dt);
     render(dt);
     requestAnimationFrame(frame);
@@ -858,7 +897,7 @@
       lit: lit && lit.alive ? { lane: lit.lane, depth: lit.depth, up: lit.up } : null
     }),
     // for the tests and the film rig
-    debug: { suds: v => { suds = v; updateHud(); }, wave: n => { wave = n; surgeAt = distance + WAVE_LEN; surge = null; }, surge: () => { surgeAt = 0; }, phrase: n => nextPhrase(n), things: () => things, rows: () => slices, player, hold: v => { held = !!v; }, step: (dt, draw = true) => { update(dt); if (draw) render(dt); else events.length = 0; } }
+    debug: { suds: v => { suds = v; updateHud(); }, wave: n => { wave = n; surgeAt = distance + WAVE_LEN; surge = null; }, surge: () => { surgeAt = 0; }, calm: () => { flight = 0; surge = null; surgeAt = distance + WAVE_LEN; }, phrase: n => nextPhrase(n), things: () => things, rows: () => slices, player, hold: v => { held = !!v; }, step: (dt, draw = true) => { update(dt); if (draw) render(dt); else events.length = 0; } }
   };
   requestAnimationFrame(frame);
 })();

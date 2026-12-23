@@ -31,6 +31,11 @@ bottles and pint glasses the size of towers. Same nine lanes, same controls.
   touch early still counts, a near miss pays, and grime is really stomped now.
 - Seven waves with their own colours and names, then round again, faster. It used
   to stop getting harder at wave 7. Music, at last.
+- Hits are fair: what hurts is half as long as what you can catch, spikes can be
+  jumped at every speed, nothing touches you in the air, and the lit bubble is
+  always one you can reach. Playing well now lasts longer than playing badly.
+- SPACE! shows under Jack as his first grime arrives, until he has stomped one.
+  Space, a tap or A starts the next run; Start pauses on a pad.
 - On a touchscreen the boxes are gone: one thumb anywhere, drag to steer, flick up
   or tap to jump. A second finger jumps the moment it lands.
 - The score no longer sits under the HUB button. P pauses, M mutes.

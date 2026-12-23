@@ -4,7 +4,7 @@
 // Eleven draw calls at most. Every solid thing is one merged geometry whose ink
 // outline is folded in as a second, inside-out copy, so an outline costs no call.
 import * as THREE from 'three';
-import { LANES, LANE_W, PLAYER_DEPTH, K, place, heightAt, bendAt, zOf, depthOf, waveOf } from './space.js?v=1';
+import { LANES, LANE_W, PLAYER_DEPTH, K, place, heightAt, bendAt, zOf, depthOf, waveOf, big } from './space.js?v=1';
 
 const V3 = THREE.Vector3, TAU = Math.PI * 2;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t;
@@ -180,6 +180,21 @@ function crestGeo() {
   return k.build();
 }
 
+// THE BIG ONE: a wave of foam from bank to bank, hollow in front, its lip falling over you
+const wallTop = x => 1 + 0.10 * Math.sin(x * 0.55 + 0.6) + 0.05 * Math.sin(x * 1.7);
+function wallGeo() {
+  const k = new Kit(), prof = new THREE.CatmullRomCurve3([[3.4, -0.6], [1.5, 0.4], [0.2, 1.9], [-0.5, 3.8], [-0.3, 5.7], [0.8, 7.3], [2.4, 8.0], [3.7, 7.5], [4.2, 6.6]].map(p => new V3(0, p[1], p[0])));
+  const nx = 56, ny = 26, pos = [], idx = []; let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const on = (u, x) => { const p = prof.getPoint(u), t = wallTop(x); return [x, p.y * t, p.z * (0.8 + 0.2 * t) + x * x * 0.018]; };
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) pos.push(...on(j / ny, (i / nx * 2 - 1) * 11.5));
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + nx + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  k.add(g, { type: 6, hull: 0 });
+  for (let i = 0; i < 46; i++) { const x = (i / 45 * 2 - 1) * 11.6, p = on(0.97, x), R = 0.62 + r() * 0.5; k.ball(R, { at: [p[0], p[1] + r() * 0.3, p[2]], type: 2, seg: [10, 7], hull: 2 }); if (i % 2) k.ball(R * 0.6, { at: [p[0], p[1] - 0.8 - r() * 0.9, p[2] + 0.25], type: 2, seg: [9, 6], hull: 2 }); if (i % 2 === 0) { const q = on(0.78, x); k.ball(0.75 + r() * 0.5, { at: [q[0], q[1] + 0.35, q[2] - 0.2], type: 2, seg: [10, 7], hull: 2 }); } }
+  for (let i = 0; i < 30; i++) { const x = (i / 29 * 2 - 1) * 11.4; k.ball(0.5 + r() * 0.75, { at: [x, 0.35 + r() * 0.3, 2.9 + x * x * 0.018 + r()], type: 2, seg: [10, 7], hull: 1.6 }); }
+  return k.build();
+}
+
 // ── shaders ──────────────────────────────────────────────────────────────────
 const TOON_V = `
 attribute vec3 aC, aB, aM; varying vec3 vC, vN, vW, vL; varying vec3 vM;
@@ -205,11 +220,11 @@ void main(){
 }`;
 const TOON_F = `
 varying vec3 vC, vN, vW, vL; varying vec3 vM;
-uniform vec3 uGrime, uRim, uFog, uInk; uniform float uFlash;
+uniform vec3 uGrime, uRim, uFog, uInk, uDeep, uWater; uniform float uFlash, uT;
 void main(){
   vec3 n = normalize(vN), v = normalize(cameraPosition - vW), col = vC; float ty = vM.x;
   vec3 shade = vec3(.5, .36, .62);
-  bool warm = ty > 2.5; if (warm && ty < 3.5) col *= uGrime * 1.25; if (ty > 4.5) ty = 3.;
+  bool wall = ty > 5.5, warm = ty > 2.5 && !wall; if (wall) ty = 0.; if (warm && ty < 3.5) col *= uGrime * 1.25; if (ty > 4.5) ty = 3.;
   if (ty > .5 && ty < 1.5) col = mix(vec3(1.), vec3(.03, .1, 1.), smoothstep(-.12, .12, sin(vL.y * 46. + .9)));
   float d = dot(n, normalize(vec3(-.45, .75, .55))) * .5 + .5, ndv = max(0., dot(n, v));
   float band = smoothstep(.40, .45, d) * .62 + smoothstep(.70, .76, d) * .38;
@@ -221,9 +236,15 @@ void main(){
     col += (warm ? vec3(.42, .22, .10) : uRim * .42) * rim;
     float s = dot(n, normalize(normalize(vec3(-.45, .75, .55)) + v)); col += vM.y * .55 * smoothstep(.955, .97, s);
   }
+  if (wall) { // water sucked up the face, and foam torn into strings by it
+    float x = vL.x, y = vL.y, w = sin(x * 1.9 + sin(y * .8 + x * .6) * 1.1) + .6 * sin(x * 4.3 - y * .5 + 2.) + .35 * sin(y * 2.6 - uT * 9. + x * 1.3);
+    col = mix(uDeep, uWater, smoothstep(.5, 3., y)); col = mix(col, uWater * 1.5 + uRim * .22, smoothstep(3.6, 4.1, y + w * .35)); col = mix(col, uWater * 1.2 + uRim * .5, smoothstep(5.4, 5.8, y + w * .3));
+    float foam = smoothstep(.95, 1.1, w + smoothstep(4., 8., y) * .5); foam = max(foam, smoothstep(6.6, 6.8, y + w * .5)); foam = max(foam, 1. - smoothstep(1., 1.25, y - w * .3));
+    col = mix(col, mix(vec3(.62, .84, 1.), vec3(1.), smoothstep(1.1, 1.5, w + y * .06)), foam);
+  }
   if (vM.z > 0.) col = uInk;
   col = mix(col, vec3(1.), uFlash);
-  float dist = length(cameraPosition - vW); col = mix(col, uFog, smoothstep(26., 70., dist) * .55);
+  float dist = length(cameraPosition - vW); col = mix(col, uFog, smoothstep(26., 70., dist) * (wall ? .4 : .18));
   gl_FragColor = vec4(col, 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -270,7 +291,7 @@ void main(){
   if (iD.x > 5.5 && iD.x < 6.5) { vec4 e = viewMatrix * vec4(iA.xyz - iV, 1.); vec2 d = normalize((mv.xy / mv.z - e.xy / e.z) + 1e-5); mv = mix(mv, e, position.y * .5 + .5); mv.xy += vec2(-d.y, d.x) * position.x * iA.w; }
   else if (iD.x > 6.5 && iD.x < 7.5) { mv.x += position.x * iA.w; vec4 u = viewMatrix * vec4(0., 1., 0., 0.); mv.xyz += u.xyz * (position.y * .5 + .5) * iV.y; }
   else { float c = cos(iD.y), s = sin(iD.y); mv.xy += mat2(c, s, -s, c) * q; }
-  if (abs(iD.x - 3.) < .5 || iD.x > 7.5) mv.xyz *= 1. - min(.4, iA.w * .7 / length(mv.xyz)); // the ray stays, the water stops cutting it
+  if (abs(iD.x - 3.) < .5 || abs(iD.x - 8.) < .5) mv.xyz *= 1. - min(.4, iA.w * .7 / length(mv.xyz)); // the ray stays, the water stops cutting it
   if (iD.x < 5.5) vC.a *= smoothstep(1.2, 2.8, -mv.z); // nothing smears across the lens
   gl_Position = projectionMatrix * mv; if (abs(iD.x - 3.) < .5) gl_Position.z = -.9 * gl_Position.w; // a pop is never half under water
 }`;
@@ -286,6 +307,8 @@ void main(){
   else if (t < 5.5) { vec2 q = abs(vU); float s = max(0., 1. - (q.x * q.y * 26. + r)); a = smoothstep(0., .35, s); c *= 1.5; add = .8; }
   else if (t < 6.5) { a = (1. - abs(vU.x)) * smoothstep(-1., -.4, vU.y) * (1. - smoothstep(.0, 1., vU.y)); add = .5; }
   else if (t < 7.5) { float y = vU.y * .5 + .5, w = 1. - abs(vU.x); a = (smoothstep(0., .9, w) * .5 + smoothstep(.55, .9, w) * .5) * pow(1. - y, 1.1); c = mix(c * 1.25, vec3(1.4, 1.25, .8), smoothstep(.7, 1., w) * (1. - y)); a = min(1., a * 1.5); c = mix(vec3(1., .70, .06), c, smoothstep(.1, .5, w)); add = .15; }
+  else if (t > 8.5) { // far-off grime: a dark, jagged patch with a hot edge, so it reads before its face does
+    float an = atan(vU.y, vU.x), e = .70 + .26 * abs(fract(an / 6.2832 * 9.) * 2. - 1.); a = 1. - smoothstep(e - .04, e, r); c = mix(vec3(.05, .01, .07), c, smoothstep(e - .17, e - .13, r)); }
   else { // a turning ring of dashes and a round glow: never points, points are for what hurts
     float an = atan(vU.y, vU.x), seg = abs(fract(an / 6.2832 * 7.) - .5) * 2., rr = abs(r - .84), dash = max(rr / .075, (seg - .62) / .16);
     float ink = 1. - smoothstep(1.35, 1.6, dash), on = 1. - smoothstep(.75, 1., dash), glow = .62 * (1. - smoothstep(.45, .98, r)) * smoothstep(.36, .5, r);
@@ -349,7 +372,7 @@ export function createCast({ scene, quality = 'high' }) {
   const group = new THREE.Group(); group.name = 'cast'; scene.add(group);
   const trash = [], keep = x => (trash.push(x), x);
   let q = quality, wave = -1, clock = 0;
-  const U = { uT: { value: 0 }, uGrime: { value: lin('#8a5a1c') }, uRim: { value: lin('#35e8d8') }, uFog: { value: lin('#7a1f7d') }, uInk: { value: lin('#1b0a38') }, uBub: { value: lin('#8ff3ff') }, uFoam: { value: lin('#eafcff') } };
+  const U = { uT: { value: 0 }, uGrime: { value: lin('#8a5a1c') }, uRim: { value: lin('#35e8d8') }, uFog: { value: lin('#7a1f7d') }, uInk: { value: lin('#1b0a38') }, uBub: { value: lin('#8ff3ff') }, uFoam: { value: lin('#eafcff') }, uDeep: { value: lin('#062a52') }, uWater: { value: lin('#0e7fb0') } };
   const flash = { value: 0 }, noFlash = { value: 0 }, bones = Array.from({ length: NB }, () => new THREE.Matrix4());
   const shader = (v, f, extra = {}, u = {}) => keep(new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, uniforms: { ...U, uFlash: noFlash, ...u }, ...extra }));
   const mesh = (g, m, order = 0) => { const o = new THREE.Mesh(keep(g), m); o.frustumCulled = false; o.renderOrder = order; group.add(o); return o; };
@@ -360,7 +383,7 @@ export function createCast({ scene, quality = 'high' }) {
   const toon = shader(TOON_V, TOON_F), CAP = 24, M4 = new THREE.Matrix4();
   const solid = geo => { const g = keep(geo), m = new THREE.InstancedMesh(g, toon, CAP); m.iP = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 3), 3).setUsage(THREE.DynamicDrawUsage); g.setAttribute('iP', m.iP); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; group.add(m); return m; };
   const solids = { crawler: solid(crawlerGeo()), spike: solid(spikeGeo()), dart: solid(dartGeo()), boost: solid(duckGeo()) };
-  const crest = solid(crestGeo());
+  const crest = solid(crestGeo()), wall = solid(wallGeo());
 
   const BCAP = 34, bubG = keep(new THREE.SphereGeometry(1, 28, 20)), bubP = new THREE.InstancedBufferAttribute(new Float32Array(BCAP * 4), 4).setUsage(THREE.DynamicDrawUsage);
   bubG.setAttribute('iP', bubP);
@@ -374,7 +397,7 @@ export function createCast({ scene, quality = 'high' }) {
     g.instanceCount = 0; const m = mesh(g, mat, order); m.at = at; m.cap = cap; return m;
   };
   const send = (m, n) => { m.geometry.instanceCount = n; m.visible = n > 0; for (const k in m.at) { const a = m.at[k]; a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } };
-  const PCAP = 560, PX = 24, par = quad(PCAP + PX, [['iA', 4], ['iC', 4], ['iD', 4], ['iV', 3]], shader(PAR_V, PAR_F, { ...pre, side: THREE.DoubleSide }), 8);
+  const PCAP = 560, PX = 56, par = quad(PCAP + PX, [['iA', 4], ['iC', 4], ['iD', 4], ['iV', 3]], shader(PAR_V, PAR_F, { ...pre, side: THREE.DoubleSide }), 8);
   const DCAP = 72, dec = quad(DCAP, [['iA', 4], ['iD', 4], ['iS', 2], ['iC', 3]], shader(DEC_V, DEC_F, { transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }), 1);
 
   // ── particles: struct of arrays, dead ones swapped out ──
@@ -386,7 +409,7 @@ export function createCast({ scene, quality = 'high' }) {
   }
   const RINGS = 18, rg = new Float32Array(RINGS * 8); let rp = 0;         // x z lane size life max  (they ride away with the water)
   function ring(x, z, size, life, warm = 0) { const o = (rp++ % RINGS) * 8; rg[o] = x; rg[o + 1] = z; rg[o + 2] = size; rg[o + 3] = rg[o + 4] = life; rg[o + 5] = warm; rg[o + 6] = Math.random(); }
-  const WHITE = lin('#ffffff'), GOLD = lin('#ffcf3a'), YEL = lin('#ffd60a'), CREAM = lin('#ffe2a0'), RUST = lin('#d63a12');
+  const WHITE = lin('#ffffff'), GOLD = lin('#ffcf3a'), YEL = lin('#ffd60a'), CREAM = lin('#ffe2a0'), RUST = lin('#d63a12'), HOT = lin('#ff5a1f');
   const cap = n => q === 'low' ? Math.ceil(n * 0.5) : n;
   function spray(type, n, x, y, z, sp, up, size, col, life = 0.6, grav = 12, flat = 1) { n = cap(n); for (let i = 0; i < n; i++) { const a = (i + Math.random()) / n * TAU, s = sp * rnd(1.15, 0.55); puff(type, x + Math.cos(a) * 0.12, y, z + Math.sin(a) * 0.12, Math.cos(a) * s, up * rnd(1.2, 0.4), Math.sin(a) * s * flat, size * rnd(1.35, 0.6), 0, col, life * rnd(1.2, 0.7), grav); } }
 
@@ -410,7 +433,7 @@ export function createCast({ scene, quality = 'high' }) {
   const X = new Float32Array(PN.length), XV = new Float32Array(PN.length), XT = new Float32Array(PN.length), XK = PN.map(n => STIFF[n] || [150, 0.62]);
   const set = (n, v) => { XT[PI[n]] = v; }, kick = (n, v) => { XV[PI[n]] += v; }, jump = (n, v) => { X[PI[n]] = v; }, get = n => X[PI[n]];
   const hands = (lx, ly, lz, rx, ry, rz) => { XT[PI.lx] = lx; XT[PI.ly] = ly; XT[PI.lz] = lz; XT[PI.rx] = rx; XT[PI.ry] = ry; XT[PI.rz] = rz; };
-  const J = { x: 0, y: 0, lean: 0, vx: 0, tHurt: 9, tWash: 9, tLand: 9, tJump: 9, tDuck: 9, spin: 0, peak: false, air: 0, over: 0, last: -1, sprayAcc: 0, mode: '', b1: new V3(), b2: new V3(), v1: new V3(), v2: new V3(), hop: 0 };
+  const J = { x: 0, y: 0, lean: 0, vx: 0, tHurt: 9, tWash: 9, tLand: 9, tJump: 9, tDuck: 9, spin: 0, peak: false, air: 0, over: 0, last: -1, sprayAcc: 0, mode: '', b1: new V3(), b2: new V3(), v1: new V3(), v2: new V3(), hop: 0, face: 2.55, fly: 0 };
   X[PI.foam] = 1; X[PI.hipY] = 0.36;
 
   const a = new V3(), b = new V3(), c = new V3(), d = new V3(), e = new V3(), hint = new V3(), wp = new V3(), tq = new THREE.Quaternion(), te = new THREE.Euler(), one = new V3(1, 1, 1), sc = new V3();
@@ -435,14 +458,14 @@ export function createCast({ scene, quality = 'high' }) {
     let lane = P.lane, extra = 0, input = P.input || 0, ground = P.onGround, spin = 0, floating = P.floating, vz = P.vz || 0;
     const cyc = T % 11;
     if (title) { // he shows off when nobody is playing
-      lane += Math.sin(T * 0.9) * 0.9; input = Math.cos(T * 0.9);
+      lane += Math.sin(T * 0.9) * 0.55; input = Math.cos(T * 0.9);
       if (cyc > 6 && cyc < 7.3) { const u = (cyc - 6) / 1.3; extra = 4 * u * (1 - u) * 1.9; ground = false; vz = (0.5 - u) * 20; spin = -TAU * sm(0.08, 0.92, u); if (J.hop !== 1) { J.hop = 1; kick('hipY', 3); splash(J.x, J.y, 10); } }
       else if (J.hop === 1) { J.hop = 0; land(); }
     }
     const nx = place(wp, lane, PLAYER_DEPTH, 0).x, h = heightAt(S.rows, lane, PLAYER_DEPTH);
     if (J.last < 0) { J.x = nx; J.last = 0; J.y = h; }
     const vx = clamp((nx - J.x) / Math.max(dt, 0.001), -14, 14); J.vx += (vx - J.vx) * ease(14, dt); J.x = nx;
-    J.y += (h - J.y) * ease(ground ? 22 : 8, dt); const y = J.y + (P.up || 0) + extra;
+    J.y += (h - J.y) * ease(ground ? 22 : 8, dt); const y = J.y + (P.up || 0) * big.up + extra;
     const lean = clamp(input * 0.55 + J.vx * 0.075, -1, 1); J.lean += (lean - J.lean) * ease(12, dt); const L = J.lean, al = Math.abs(L);
     const bob = Math.sin(T * 5.2) * 0.012, wind = T * 17;
 
@@ -455,29 +478,34 @@ export function createCast({ scene, quality = 'high' }) {
     const idle = T % 7;
     if (ground && al < 0.15 && idle > 5.2 && !title) { set('hYaw', idle < 6.1 ? 2.2 : -1.0); set('hPitch', 0); if (idle < 6.1) set('yaw', 0.05); }
     if (title) {
-      if (cyc > 2.4 && cyc < 5.6) { set('yaw', -1.7); set('hYaw', -1.05); set('roll', 0.1); const w = Math.sin(T * 11) * 0.13; hands(-0.4, 0.1, -0.02, 0.5 + w, 0.62, 0.0); set('pitch', 0.02); set('hRoll', 0.2); }
+      if (cyc > 2.4 && cyc < 5.6) { set('yaw', 0.15); set('hYaw', 0.25); set('roll', 0.1); const w = Math.sin(T * 11) * 0.13; hands(-0.4, 0.1, -0.02, 0.5 + w, 0.62, 0.0); set('pitch', 0.02); set('hRoll', 0.2); }
       else if (cyc > 7.8) { const f = Math.sin(T * 7) * 0.03; set('pitch', -0.12); set('hipY', 0.39); hands(-0.48, 0.58 + f, -0.04, 0.48, 0.58 - f, -0.04); set('hPitch', 0.15); }
     }
     if (!ground) {
-      set('bRoll', -L * 0.45); J.air += dt;
-      if (floating && vz > 5) { set('hipY', 0.15); set('pitch', 0.95); set('hPitch', -0.75); set('bPitch', 0.12); set('bRoll', -0.75); hands(-0.5, 0.55, 0.1, 0.24, -0.16, -0.1); } // the grab
+      set('bRoll', -L * 0.45); J.air += dt; J.fly = big.fly > 0.05 ? J.fly + dt : 0;
+      if (J.fly) { // the big one: a full turn out of the lip, arms out over the bar, a look back at you, then down
+        const u = J.fly, fl = Math.sin(T * 13) * 0.05; if (u < 0.95) spin = -TAU * sm(0.1, 0.95, u);
+        if (u < 0.6) { set('hipY', 0.15); set('pitch', 0.95); set('hPitch', -0.7); hands(-0.5, 0.6, 0.1, 0.24, -0.16, -0.1); }
+        else { set('hipY', 0.4); set('pitch', -0.18); set('hPitch', 0.12); set('roll', L * 0.35); set('bPitch', 0.35); set('bRoll', -0.35 - L * 0.4); hands(-0.62, 0.42 + fl, -0.05, 0.62, 0.42 - fl, -0.05); if (u > 1.15 && u < 2.1) { set('hYaw', 2.3); set('yaw', 0.25); hands(-0.6, 0.4, 0, 0.42 + Math.sin(T * 12) * 0.12, 0.68, 0); } }
+      } else if (floating && vz > 5) { set('hipY', 0.15); set('pitch', 0.95); set('hPitch', -0.75); set('bPitch', 0.12); set('bRoll', -0.75); hands(-0.5, 0.55, 0.1, 0.24, -0.16, -0.1); } // the grab
       else if (floating) { const w = 0.34, k = T * 16; set('hipY', 0.38); set('pitch', 0.05 + Math.sin(k * 0.5) * 0.1); hands(-0.32, 0.36 + Math.sin(k) * w, Math.cos(k) * w, 0.32, 0.36 + Math.sin(k + 2.6) * w, Math.cos(k + 2.6) * w); set('bPitch', Math.sin(k * 0.5) * 0.18 + 0.1); set('hPitch', 0.12); }
       else if (vz > 0) { set('hipY', 0.45); set('pitch', -0.05); hands(-0.5, 0.55, -0.06, 0.5, 0.55, -0.06); set('bPitch', 0.4); set('sq', 0.07); }
       else { set('hipY', 0.29); set('pitch', 0.3); hands(-0.52, 0.56, 0.02, 0.52, 0.56, 0.02); set('bPitch', -0.12); set('sq', 0.06); }
       if (title) { set('hipY', 0.17); set('pitch', 0.8); set('hPitch', -0.6); hands(-0.5, 0.6, 0.1, 0.25, -0.14, -0.1); }
-    } else J.air = 0;
+    } else J.air = J.fly = 0;
     if (J.tDuck < 0.22 && ground) { set('hipY', 0.1); set('pitch', 1.05); set('hPitch', -0.5); hands(-0.3, 0.42, -0.24, 0.3, 0.42, -0.24); }
     if (J.tWash < 1.5) { const f = Math.sin(T * 16) * 0.04; set('yaw', -0.15); set('pitch', -0.18); set('hPitch', 0.25); set('hipY', 0.41 + Math.abs(Math.sin(T * 8)) * 0.05); hands(-0.5, 0.56 + f, -0.05, 0.5, 0.56 - f, -0.05); set('hYaw', 0.1); }
     let roll = 0; const hurtU = J.tHurt / 0.75;
     if (hurtU < 1) { roll = -TAU * sm(0, 1, hurtU); const k = T * 24; hands(-0.4, 0.4 + Math.sin(k) * 0.3, Math.cos(k) * 0.3, 0.4, 0.4 + Math.cos(k) * 0.3, Math.sin(k) * 0.3); set('hipY', 0.2); extra += Math.sin(hurtU * Math.PI) * 0.75; }
     if (J.tHurt < 1.3) set('foam', 0.38);
-    if (over) { set('hipY', 0.09); set('hipZ', 0.05); set('yaw', -0.35); set('pitch', 0.55 + Math.sin(T * 1.6) * 0.04); set('hPitch', 0.62); set('hYaw', 0.1); set('roll', 0.06); set('foam', 0.5); hands(-0.2, 0.0, -0.26, 0.2, 0.0, -0.26); set('bRoll', Math.sin(T * 1.3) * 0.08); }
+    if (over) { set('sq', 0); set('hipY', 0.09); set('hipZ', 0.05); set('yaw', -0.35); set('pitch', 0.55 + Math.sin(T * 1.6) * 0.04); set('hPitch', 0.62); set('hYaw', 0.1); set('roll', 0.06); set('foam', 0.5); hands(-0.2, 0.0, -0.26, 0.2, 0.0, -0.26); set('bRoll', Math.sin(T * 1.3) * 0.08); }
 
     const ax_ = clamp((J.vx - (J.pvx || 0)) / Math.max(dt, 0.004), -60, 60); J.pvx = J.vx; set('fx', -ax_ * 0.004 - J.vx * 0.012); set('fz', 0.05 + S.speed * 0.25 + clamp(-vz * 0.004, -0.05, 0.05));
     for (let s = 0, hd = dt / n; s < n; s++) for (let i = 0; i < X.length; i++) { const [k, z] = XK[i]; XV[i] += (k * (XT[i] - X[i]) - 2 * z * Math.sqrt(k) * XV[i]) * hd; X[i] += XV[i] * hd; }
     X[PI.hipY] = clamp(X[PI.hipY], 0.05, 0.5); const sq = clamp(get('sq'), -0.3, 0.13);
 
-    root.position.set(J.x, y + (hurtU < 1 ? Math.sin(hurtU * Math.PI) * 0.75 : 0), 0); root.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5).multiplyScalar(1.24);
+    root.position.set(J.x, y + (hurtU < 1 ? Math.sin(hurtU * Math.PI) * 0.75 : 0), 0); root.scale.set(1 - sq * 0.5, 1 + sq, 1 - sq * 0.5).multiplyScalar(innerWidth < innerHeight ? 1.42 : 1.28);
+    J.face += ((title ? 2.55 : over ? 2.7 : 0) - J.face) * ease(5, dt); root.rotation.y = J.face; // nobody playing: he turns round, so you meet him
     tum.rotation.set(roll ? Math.sin(hurtU * Math.PI) * 0.5 : 0, spin, roll); // a cartwheel: end over end hid him behind his own board
     board.rotation.set(get('bPitch'), get('bYaw'), get('bRoll'), 'YXZ');
     // hips sit over the board's own tilt, so he and it carve as one
@@ -495,7 +523,7 @@ export function createCast({ scene, quality = 'high' }) {
       bones[l ? B.handL : B.handR].copy(chest.matrixWorld).setPosition(b);
     }
     // hurt: flicker by flashing white, and only blink out in the gaps, so you never lose him
-    const inv = P.invuln > 0 && !over; flash.value = J.tHurt < 0.12 ? 0.9 : inv && Math.sin(T * 40) > 0.2 ? 0.55 : 0; jack.visible = scarf.visible = !(inv && J.tHurt > 0.75 && Math.sin(T * 40) < -0.75);
+    const inv = P.invuln > 0 && !over; flash.value = J.tHurt < 0.12 ? 0.9 : inv && !J.fly && Math.sin(T * 26) > 0.55 ? 0.4 : 0; jack.visible = scarf.visible = !(inv && !J.fly && J.tHurt > 0.75 && Math.sin(T * 40) < -0.75);
     J.wy = y;
   }
   const hv = new V3(); // knee and elbow hints
@@ -510,7 +538,7 @@ export function createCast({ scene, quality = 'high' }) {
         for (let i = 1; i < SN; i++) {
           const k = R[i], u = i / SN; const vx = (k.p.x - k.o.x) * 0.95, vy = (k.p.y - k.o.y) * 0.95, vz = (k.p.z - k.o.z) * 0.95; k.o.copy(k.p);
           const g = Math.sin(T * 7.5 - i * 0.62 + t * 2) * u, g2 = Math.sin(T * 5.1 - i * 0.5 + t);
-          k.p.x += vx + (g * 26 + (t ? 7 : 11) * (1 - u * 0.4)) * h * h; k.p.y += vy + (g2 * u * 15 + 2.6 - 0.5 * w * u * 0.2) * h * h; k.p.z += vz + w * 1.35 * h * h;
+          k.p.x += vx + (g * 26 + (t ? 7 : 11) * (1 - u * 0.4) + J.face * 9) * h * h; k.p.y += vy + (g2 * u * 15 + 2.6 - 0.5 * w * u * 0.2) * h * h; k.p.z += vz + w * (1.35 - J.face * 0.55) * h * h;
         }
         for (let it = 0; it < 5; it++) for (let i = 1; i < SN; i++) { const p0 = R[i - 1].p, p1 = R[i].p; b.subVectors(p1, p0); const l = b.length() || 1e-4, m = (l - len) / l; if (i > 1) { p0.addScaledVector(b, m * 0.5); p1.addScaledVector(b, -m * 0.5); } else p1.addScaledVector(b, -m); }
       }
@@ -570,7 +598,7 @@ export function createCast({ scene, quality = 'high' }) {
   // the thing an event is about: nearest of its kind, dying or not
   function cause(kind, lane, dep, how, fx, x, y, z) {
     let best = null, bd = 1.6; for (const r of recs) if (!r.how && (!r.seen || how === 'grey') && (!kind || r.kind === kind)) { const dd = Math.abs(r.lane - lane) + Math.abs(r.depth - dep) * 8; if (dd < bd) { bd = dd; best = r; } }
-    if (best) { best.how = how; best.age = 0; x = best.pos.x; z = best.pos.z; y = best.pos.y + best.wy + (kind === 'orb' ? 0.7 + best.up : 0.2); } if (fx) burst(fx, x, y, z);
+    if (best) { best.how = how; best.age = 0; x = best.pos.x; z = best.pos.z; y = best.pos.y + best.wy + (kind === 'orb' ? 0.7 + best.up * (best.up > 0.6 ? big.up : 1) : 0.2); } if (fx) burst(fx, x, y, z);
   }
 
   const cnt = { crawler: 0, spike: 0, dart: 0, boost: 0 }; let bn = 0, dn = 0, xn = 0;
@@ -611,14 +639,17 @@ export function createCast({ scene, quality = 'high' }) {
       const h = heightAt(S.rows, r.lane, r.depth); r.wy += (h - r.wy) * ease(25, dt); r.grow += (1 - r.grow) * ease(5, dt); r.lit += ((r.want || 0) - r.lit) * ease(8, dt);
       const f = r.how === 'fade' ? Math.max(0, 1 - r.age / 0.12) : 1, g = r.grow * f, x = r.pos.x, z = r.pos.z, wy = r.pos.y + r.wy, T = clock, ph = r.ph;
       if (r.kind === 'orb') {
-        let R = lerp(0.6, 0.76, r.lit) * g, y = wy + 0.72 + r.up + Math.sin(T * 2.4 + r.id) * 0.08, sy = 1;
+        const hi = r.up > 0.6 ? r.up * big.up : r.up; let R = lerp(0.6, 0.76, r.lit) * g * (1 + clamp((-z - 9) / 40, 0, 1) * 0.6), y = wy + 0.72 + hi + Math.sin(T * 2.4 + r.id) * 0.08, sy = 1;
         if (r.how === 'grey') { r.grey += (1 - r.grey) * ease(14, dt); y -= r.age * r.age * 5; sy = 1 - Math.min(0.4, r.age * 0.6); if (y < wy - 0.3) { if (!r.plop) { r.plop = true; ring(x, z, 1.2, 0.5); } continue; } } else r.plop = false;
-        putBub(x, y, z, R, r.id * 1.7 % 7, r.lit, r.grey, 1, sy); putDec(S, 0, x, wy, z, (r.up > 0.6 ? 0.34 : 0.68) * g, r.up > 0.6 ? 0.4 : 0.85, 0, r.id * 0.37 % 1, U.uFoam.value);
+        putBub(x, y, z, R, r.id * 1.7 % 7, r.lit, r.grey, clamp((3.4 - z) / 2.2, 0, 1), sy); putDec(S, 0, x, wy, z, (r.up > 0.6 ? 0.34 : 0.68) * g, r.up > 0.6 ? 0.4 : 0.85, 0, r.id * 0.37 % 1, U.uFoam.value);
         if (r.lit > 0.05 && xn + 2 < PX) { const far = clamp(-z / 50, 0, 1), k = r.lit * f * clamp(1.5 - z / 2, 0, 1); putExtra(7, x, r.up > 0.6 ? y - 0.4 : wy, z, 0.5 + far * 0.45, GOLD, 0.9 * k, 0, 7 + far * 5); putExtra(8, x, y, z, (1.45 + far * 1.3 + Math.sin(T * 5) * 0.08) , GOLD, 0.85 * k, T * 0.5, 0); }
         continue;
       }
       const m = solids[r.kind]; if (!m) continue; const n = cnt[r.kind]; if (n >= CAP) continue; cnt[r.kind]++;
-      let rx = 0, ry = 0, rz = 0, sx = g, sy = g, y = wy, px = x, pz = z, shadow = 1;
+      // drawn larger the further off it is, true to size by the time it can touch you
+      const far = clamp((-z - 9) / 40, 0, 1), bad = r.kind !== 'boost' && !r.how; if (!r.tossed) r.big = 1 + far * (bad ? 1.25 : 0.7);
+      if (bad && far > 0.02 && xn < PX) putExtra(9, x, wy + (r.kind === 'dart' ? 1.72 : 0.42) * r.big, z - 1.1, (0.95 + far * 0.2) * r.big * g, HOT, Math.min(1, far * 5) * f, 0.17, 0);
+      let rx = 0, ry = 0, rz = 0, sx = g * r.big, sy = g * r.big, y = wy, px = x, pz = z, shadow = 1;
       if (r.how === 'toss') { // the wash throws it up as the ring goes by
         if (!r.tossed && r.depth > PLAYER_DEPTH + 0.02) { r.depth = 9; continue; } // behind him: gone, not in the lens
         if (!r.tossed && front < r.depth) { r.tossed = true; r.age = 0; r.vel.set(rnd(5, -5), rnd(13, 8), rnd(-2, -9)); spray(2, 7, x, wy + 0.3, z, 3, 5, 0.35, WHITE, 0.6, 9); spray(4, 5, x, wy + 0.3, z, 3, 6, 0.18, grimeC, 0.7, 14); }
@@ -638,6 +669,14 @@ export function createCast({ scene, quality = 'high' }) {
       crest.count = 1; crest.visible = true; putSolid(crest, 0, bd.x, bd.y + hh * 0.6, z, 0, 0, Math.sin(clock * 20) * 0.01, 1, s, 1 + u, 0); crest.instanceMatrix.needsUpdate = crest.iP.needsUpdate = true;
       for (let i = cap(5); i--;) { const x = bd.x + rnd(6, -6); puff(rnd() > 0.4 ? 2 : 0, x, bd.y + hh + 0.8, z, rnd(1, -1), rnd(6, 3), rnd(3, 0), rnd(0.35, 0.12) * (1 + u), 0, WHITE, 0.6, 12); }
     } else { crest.count = 0; crest.visible = false; front = 9; }
+
+    // the wall of foam: it grows as it comes, and breaks under his feet
+    if (big.wall < 0) {
+      const z = big.wall, bd = bendAt(z), fall = clamp((z + 7) / 7, 0, 1), s = (1.05 + 0.4 * clamp((z + 60) / 45, 0, 1)) * (1 - 0.8 * fall * fall);
+      wall.count = 1; wall.visible = true; putSolid(wall, 0, bd.x, bd.y + Math.sin(clock * 7) * 0.12, z, 0, 0, Math.sin(clock * 5) * 0.012, 1.12, s, 1.15, 0); wall.instanceMatrix.needsUpdate = wall.iP.needsUpdate = true;
+      for (let i = cap(3); i--;) { const x = bd.x + rnd(11, -11); puff(rnd() > 0.35 ? 2 : 0, x, bd.y + 7.6 * s, z + 4, rnd(1, -1), rnd(5, 1), rnd(7, 2), rnd(0.6, 0.2), 0, WHITE, 0.9, 12); }
+      J.wall = true;
+    } else { wall.count = 0; wall.visible = false; if (J.wall) { J.wall = false; for (let i = cap(46); i--;) puff(i % 3 ? 2 : 0, J.x + rnd(6, -6), J.y + rnd(1), rnd(0, -3), rnd(3, -3), rnd(15, 4), rnd(-2, -9), rnd(0.55, 0.15), 0, WHITE, rnd(1.2, 0.6), 14); } }
 
     // his own shadow, and two loose bubbles that never quite keep up with his hair
     const upH = Math.max(0, J.wy - J.y); putDec(S, upH > 0.25 ? 3 : 0, J.x, J.y, 0.02, upH > 0.25 ? 0.7 + upH * 0.08 : 1.02, 0.85, 0, 0.3, upH > 0.25 ? U.uRim.value : U.uFoam.value);
@@ -659,6 +698,7 @@ export function createCast({ scene, quality = 'high' }) {
     }
     const fast = clamp((S.speed - 0.17) / 0.16, 0, 1); J.streak = (J.streak || 0) + dt * (4 + fast * 34) * (q === 'low' ? 0.5 : 1);
     while (J.streak > 1 && S.mode === 'play') { J.streak--; const s = Math.random() < 0.5 ? -1 : 1; puff(6, s * rnd(8.5, 3.2), rnd(3.4, 0.5), rnd(-14, -26), 0, 0, 24 + fast * 26, 0.018 + fast * 0.014, 0, U.uFoam.value, 0.8, 0); }
+    if (big.fly > 0.2) { J.rush = (J.rush || 0) + dt * 70 * (q === 'low' ? 0.5 : 1); while (J.rush > 1) { J.rush--; const an = rnd(TAU), R = rnd(9, 3.4); puff(6, J.x + Math.cos(an) * R * 1.3, J.wy + 0.8 + Math.sin(an) * R * 0.8, rnd(-18, -34), 0, 0, 62, 0.035, 0, U.uFoam.value, 0.65, 0); } }
     for (let i = 0; i < pn; i++) {
       const o = i * S_; pd[o + 14] -= dt;
       if (pd[o + 14] <= 0) { pn--; if (i < pn) pd.copyWithin(o, pn * S_, pn * S_ + S_); i--; continue; }
@@ -671,7 +711,7 @@ export function createCast({ scene, quality = 'high' }) {
   }
 
   function palette(n) {
-    const w = waveOf(n); wave = n; U.uGrime.value.set(w.grime); U.uRim.value.set(w.line); U.uFog.value.set(w.sky[1]); U.uBub.value.set(w.bubble); U.uFoam.value.set(w.foam); grimeC.set(w.grime).multiplyScalar(1.3);
+    const w = waveOf(n); wave = n; U.uGrime.value.set(w.grime); U.uRim.value.set(w.line); U.uFog.value.set(w.sky[1]); U.uBub.value.set(w.bubble); U.uFoam.value.set(w.foam); U.uDeep.value.set(w.water[0]); U.uWater.value.set(w.water[1]); grimeC.set(w.grime).multiplyScalar(1.3);
   }
   function update(S) {
     const dt = clamp(S.dt || 0, 0, 0.05); clock += dt; U.uT.value = clock; if (S.wave !== wave) palette(S.wave); if (S.quality && S.quality !== q) q = S.quality;

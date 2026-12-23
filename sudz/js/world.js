@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { LANES, MID, LANE_W, K, RISE, PLAYER_DEPTH, WAVES, river, heightAt } from './space.js?v=1';
+import { LANES, MID, LANE_W, K, RISE, PLAYER_DEPTH, WAVES, river, big, heightAt } from './space.js?v=1';
 
 const MAXROWS = 40, BINS = 16, BIN = 8.5, Z_NEAR = 18, Z_FAR = -118, TILE = 12;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -277,7 +277,7 @@ export function createWorld({ canvas, quality = 'high' }) {
       // what it mirrors: the sky, the neon on both banks, the moon's path
       vec3 R = reflect(-V,N); R.y = abs(R.y)+.015; vec3 rc = skyCol(normalize(R))*.85;
       float sd = R.x>0. ? 1. : -1., tt = (sd*9.-(lane-4.)*${LANE_W})/(R.x+sd*.02), hy = R.y*tt;
-      vec3 nb = bank(sd, z+R.z*tt)*exp(-hy*.13)*smoothstep(0.,.10,abs(R.x));
+      vec3 nb = bank(sd, z+R.z*tt); nb = mix(nb, dot(nb, vec3(.35))*(uWater*1.5+uLine*.35), .72)*exp(-hy*.13)*smoothstep(0.,.10,abs(R.x));
       c = mix(c, uWater*1.42+uLine*.07, crest*.85); c = mix(c, rc, clamp(.05+.75*fr,0.,.66)*(1.-.55*crest)); c += nb*(.18+1.1*fr);
       float gl = (1.-crest*.7)*pow(max(dot(normalize(R*vec3(1.,.45,1.)), normalize(uMoon*vec3(1.,.45,1.))),0.), 90.); c += (uSky2*.6+uFoam*.4)*gl*(.35+1.6*smoothstep(.5,.8,b.a));
       // the web: a line between every two lanes, a fainter one across each row
@@ -305,7 +305,7 @@ export function createWorld({ canvas, quality = 'high' }) {
       // chevrons on the ramps: up here, and you fly
       float lx = abs(fract(lane+.5)-.5), cv = fract(-(z-uScroll)*.17 + lx*.95 - uT*.7), chev = smoothstep(.0,.03,cv)*(1.-smoothstep(.17,.20,cv))*(1.-smoothstep(.30,.34,lx))*smoothstep(.66,.72,h)*(1.-smoothstep(26.,50.,dist))*step(vL.z,0.);
       c = mix(c, uFoam*1.08, chev*.92);
-      c = mix(c, uLine*1.25, ln*.5*(1.-.55*foam)); c = mix(c, uLine*1.1, (mine*.17+edge*.75)*ahead);
+      c = mix(c, uLine*1.25, ln*.5*(1.-.55*foam)); c = mix(c, uLine*1.1, (mine*.30+edge*.95)*ahead);
       c = mix(c, skyCol(normalize(-V*vec3(1.,0.,1.)+vec3(0.,.055,0.))), hazeAt(dist)*.96);
       gl_FragColor = vec4(c,1.); ${OUT} }`, { side: THREE.DoubleSide })));
   function buildRiver() {
@@ -405,7 +405,7 @@ export function createWorld({ canvas, quality = 'high' }) {
       const s = slots[i]; if (s.row === 3) s.size = camera.aspect < 1 ? 1.75 : 1; s.z += move; if (s.z > Z_NEAR) { s.z -= span; dress(s); }
       const m = meshes[s.kind], n = m.count; if (n >= CAP || (s.row === 3 && s.z > -14 && camera.aspect < 1)) continue; // on a phone the last string would cross the score
       m.count++;
-      const b = bends(s.z), x = s.x + river.bend * 15 * b, y = s.y + river.rise * 7 * b, a = m.instanceMatrix.array, o = n * 16, c = Math.cos(s.rot) * s.size, q = Math.sin(s.rot) * s.size, ct = Math.cos(s.tilt), st = Math.sin(s.tilt);
+      const b = bends(s.z), near = clamp((s.z + 15) / 12, 0, 1), x = s.x + s.side * (s.row === 3 ? 0 : 3.4 * near * near) + river.bend * 15 * b, y = s.y + river.rise * 7 * b + (s.row === 3 ? big.fly * 9 : 0), a = m.instanceMatrix.array, o = n * 16, c = Math.cos(s.rot) * s.size, q = Math.sin(s.rot) * s.size, ct = Math.cos(s.tilt), st = Math.sin(s.tilt);
       a[o] = ct * c; a[o + 1] = st * c; a[o + 2] = -q; a[o + 3] = 0; a[o + 4] = -st * s.size; a[o + 5] = ct * s.size; a[o + 6] = 0; a[o + 7] = 0; a[o + 8] = ct * q; a[o + 9] = st * q; a[o + 10] = c; a[o + 11] = 0; a[o + 12] = x; a[o + 13] = y; a[o + 14] = s.z; a[o + 15] = 1;
       let r = s.r, gg = s.g, bb = s.b; if (s.neon) { const p = s.neon === 1 ? g : l; r = p.r; gg = p.g; bb = p.b; if (s.row === 0 && Math.sin(t * 17 + i * 9) * Math.sin(t * 2.3 + i) > .93) { r *= .35; gg *= .35; bb *= .35; } }
       const ca = m.instanceColor.array; ca[n * 3] = r; ca[n * 3 + 1] = gg; ca[n * 3 + 2] = bb;
@@ -423,7 +423,7 @@ export function createWorld({ canvas, quality = 'high' }) {
 
   // ---------------------------------------------------------------- each frame
 
-  let camX = 0, lean = 0, lift = 0, fov = 60, shake = 0, kick = 0, dip = 0, waveNow = 0, flash = 0, washR = 0, washA = 0, ground = 0, yaw = 0, warm = 0, lastTravel = null, flashZ = 0;
+  let camX = 0, lean = 0, lift = 0, fov = 60, shake = 0, kick = 0, dip = 0, waveNow = 0, flash = 0, washR = 0, washA = 0, ground = 0, yaw = 0, warm = 0, lastTravel = null, flashZ = 0, face = -1, air = 0, waveWas = 0;
 
   // Asking twice for the same punch in one frame is the same as asking once.
   function punch(kind) {
@@ -442,6 +442,10 @@ export function createWorld({ canvas, quality = 'high' }) {
     if (!waveNow) { paletteTo(S.wave, 1); waveNow = S.wave; } else if (waveNow !== S.wave) { waveNow = S.wave; warm = 1.6; punch('wave'); }
     if (warm > 0) { warm -= dt; paletteTo(waveNow, warm <= 0 ? 1 : ease(3.4, dt)); }
     scene.fog.color.copy(U.uSky2.value).lerp(U.uSky1.value, .25); hemi.color.copy(U.uSky2.value).lerp(U.uFoam.value, .6); hemi.groundColor.copy(U.uWater.value); key.color.copy(U.uFoam.value); back.color.copy(U.uSky2.value).lerp(U.uFoam.value, .3);
+    // the big one: where the wall stands, and whether it has thrown him
+    if (S.mode !== 'play' || p.onGround) air = 0; else if (S.wave !== waveWas) air = 1; waveWas = S.wave;
+    big.fly += (air - big.fly) * ease(air ? 3.2 : 6, dt); big.up = 1 + 1.25 * big.fly; big.wall = 1;
+    if (S.mode === 'play' && !air) for (let r = 0; r < S.rows.length; r++) { const hs = S.rows[r].heights; let m = 1; for (let l = 0; l < LANES; l++) m = Math.min(m, hs[l]); if (m > .5) { big.wall = (S.rows[r].depth - PLAYER_DEPTH) * K; break; } }
     // water rows
     const n = Math.min(S.rows.length, MAXROWS);
     for (let r = 0; r < n; r++) { const hs = S.rows[r].heights; for (let l = 0; l < LANES; l++) rowData[r * LANES + l] = hs[l]; }
@@ -459,13 +463,17 @@ export function createWorld({ canvas, quality = 'high' }) {
     U.uJack.value.set(px, 0, p.up > .15 ? 0 : 1, p.lane); U.uBoost.value += ((p.boosting ? 1 : 0) - U.uBoost.value) * ease(5, dt);
     // camera: on a tall screen it stands back until all nine lanes fit beside him
     const k = still ? 0 : 1; shake = Math.max(0, shake - dt * 1.7); kick *= Math.exp(-7 * dt); dip *= Math.exp(-6 * dt);
-    const want = (tall ? 66 : 60) + U.uBoost.value * 13 + kick * 1.6 * k; fov += (want - fov) * ease(9, dt); camera.fov = fov;
-    const half = Math.tan(33 * Math.PI / 180) * camera.aspect, back_ = tall ? clamp(4.9 / half, 8.5, 22) : 7.6, high = tall ? back_ * .45 + .5 : 4.35;
-    const title = S.mode === 'title' ? 1 : 0; camX += (px * (tall ? .36 : .55) + title * Math.sin(t * .22) * 1.6 - camX) * ease(7, dt);
+    const F = big.fly, up_ = p.up * big.up, loom = big.wall < 0 ? clamp((big.wall + 46) / 40, 0, 1) : 0, mix = (a, b, k) => a + (b - a) * k;
+    // on the title and at the end the camera comes down to look him in the face
+    const show = S.mode === 'title' ? 1 : S.mode === 'over' ? .9 : 0; face = face < 0 ? show : face + (show - face) * ease(2.6, dt);
+    const want = (tall ? 66 : 60) + U.uBoost.value * 13 + kick * 1.6 * k + F * 7 * (still ? .3 : 1) - face * 8; fov += (want - fov) * ease(9, dt); camera.fov = fov;
+    const half = Math.tan(33 * Math.PI / 180) * camera.aspect, back_ = tall ? clamp(3.75 / half, 7.6, 18) : 7.6, high = tall ? back_ * .42 + .5 : 4.35;
+    const title = S.mode === 'title' ? 1 : 0; camX += (px * mix(tall ? .76 : .55, .92, F) + title * ((tall ? 0 : -1.35) + Math.sin(t * .22) * .3) + (S.mode === 'over' && !tall ? -1.2 : 0) - camX) * ease(7, dt);
     lean += ((p.input || 0) - lean) * ease(6, dt); lift += (Math.min(p.up, 6) - lift) * ease(p.up > lift ? 7 : 5, dt); yaw += (river.bend * .075 - yaw) * ease(1.5, dt);
     const s2 = shake * shake * k; const sx = (Math.sin(t * 71) + Math.sin(t * 43 + 1)) * .24 * s2, sy = (Math.sin(t * 59 + 2) + Math.sin(t * 37)) * .2 * s2;
-    camera.position.set(camX + sx, high + ground * .45 + lift * .42 - dip * .28 * k + sy, back_ - kick * .22 * k);
-    const pitch = tall ? .225 : .205; camera.rotation.set(-pitch - lift * .012 + dip * .008 * k, -yaw * (tall ? .3 : 1) - lean * .018, -lean * .035 * k + sx * .05, 'YXZ'); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const cy = mix(mix(high - loom * 1.1 + ground * .45 + lift * .42, ground + up_ + (tall ? 2.1 : 1.5), F), tall ? 2.7 : 2.05, face), cz = mix(mix(back_, tall ? back_ * .8 : 5.1, F), tall ? 8.4 : 4.7, face);
+    camera.position.set(camX + sx, cy - dip * .28 * k + sy, cz - kick * .22 * k);
+    const pitch = mix(mix(tall ? .165 : .205, tall ? .27 : .2, F) - loom * (tall ? .07 : .05), tall ? .27 : .12, face); camera.rotation.set(-pitch - lift * .012 * (1 - F) + dip * .008 * k, -yaw * (tall ? .3 : 1) - lean * .018, -lean * (.035 + F * .07) * k + Math.sin(t * 1.9) * .05 * F * k + sx * .05, 'YXZ'); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     // sky things travel with you
     sky.position.copy(camera.position); const M = U.uMoon.value; bPos[0] = camera.position.x + M.x * 520; bPos[1] = camera.position.y + M.y * 520; bPos[2] = camera.position.z + M.z * 520; bPos[3] = tall ? 74 : 92;
     for (let i = 1; i < NB; i++) { const o = i * 4; bPos[o + 2] += move * .8 + dt * .6; bPos[o + 1] += dt * (.25 + bPos[o + 3] * .3); bPos[o] += Math.sin(t * .7 + i) * dt * .3; if (bPos[o + 2] > 4 || bPos[o + 1] > 24) { bPos[o + 2] = -70 - Math.random() * 30; bPos[o + 1] = 2 + Math.random() * 10; } }
