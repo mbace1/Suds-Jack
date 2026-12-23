@@ -1,6 +1,6 @@
 // index.js — who comes and when, per mode (docs/SIM_CONTRACT.md).
-import arcade from './arcade.js?v=192';
-import survival from './survival.js?v=192';
-import campaign from './campaign.js?v=192';
+import arcade from './arcade.js?v=193';
+import survival from './survival.js?v=193';
+import campaign from './campaign.js?v=193';
 
 export const DIRECTORS = { arcade, hardcade: arcade, survival, campaign };

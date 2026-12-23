@@ -20,7 +20,7 @@
 // TUNING.light.arena.
 import * as THREE from 'three/webgpu';
 import { uv, vec2, vec3, float, length, clamp, pow, uniform, mix, smoothstep, abs, max, step, instanceColor } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=192';
+import { TUNING } from '../tuning.js?v=193';
 
 const T = TUNING, A = T.light.arena, _Y = new THREE.Vector3(0, 1, 0);
 // v131: how tall a thing stands, in its radii, for the length of its shadow in a low sun: a dome its cut sphere ×
@@ -178,7 +178,7 @@ export class ArenaLight {
     const B = A.burst;
     if (e.type === 'kill') {
       const k = e.boss ? B.kill.boss : e.big ? B.kill.big : 1;
-      this.bursts.push({ x: e.x, z: e.z, r: e.r * B.kill.r * Math.sqrt(k), k: B.kill.k * k, life: B.kill.life, max: B.kill.life, hex: e.color });
+      this.bursts.push({ x: e.x, z: e.z, r: e.r * B.kill.r * Math.sqrt(k), k: B.kill.k * k * (e.dim ?? 1), life: B.kill.life, max: B.kill.life, hex: e.color });
     } else if (e.type === 'dashBoom') {
       this.bursts.push({ x: e.x, z: e.z, r: B.dash.r, k: B.dash.k, life: B.dash.life, max: B.dash.life, hex: T.hero.dashBoom.color });
     } else if (e.type === 'shot' && !e.round) {

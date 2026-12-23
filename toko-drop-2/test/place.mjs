@@ -3,11 +3,11 @@
 //   every arcade world and rule gives its own numbers and nothing leaks from the last one; the current carries what lies on
 //   the floor as far as it says and nothing in the air; pieces skate on ice and stop on stone, sink slowly in the deep and
 //   melt sooner on the boiler; ice holds no thread; and the world is never written
-import { TUNING } from '../js/tuning.js?v=192';
-import { PLACE, setPlace, placeOf, carried } from '../js/render/place.js?v=192';
-import { TearSim } from '../js/render/tear-sim.js?v=192';
-import { Flesh } from '../js/render/flesh.js?v=192';
-import { fracture, BREAKS } from '../js/render/fracture.js?v=192';
+import { TUNING } from '../js/tuning.js?v=193';
+import { PLACE, setPlace, placeOf, carried } from '../js/render/place.js?v=193';
+import { TearSim } from '../js/render/tear-sim.js?v=193';
+import { Flesh } from '../js/render/flesh.js?v=193';
+import { fracture, BREAKS } from '../js/render/fracture.js?v=193';
 
 let bad = 0, n = 0; const check = (what, ok, more = '') => { n++; if (!ok) { bad++; console.log(`✘ ${what} ${more}`); } };
 const P = TUNING.death.place, L = TUNING.worlds.list, arcade = (id, rule = null) => ({ mode: 'arcade', world: L.findIndex((x) => x.id === id) + 1, rule });

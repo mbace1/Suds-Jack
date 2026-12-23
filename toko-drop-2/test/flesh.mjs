@@ -3,8 +3,8 @@
 //   a shot dents it first and digs after; holes stay apart till more shots join them; shots on one line dig through; its
 //   skin is always closed; alive it hangs together however it is cut, and stands where it stood; when it ends it is in the
 //   parts it was cut into, each with its own flesh, and they fall, and lie on the floor
-import { TUNING } from '../js/tuning.js?v=192';
-import { Flesh } from '../js/render/flesh.js?v=192';
+import { TUNING } from '../js/tuning.js?v=193';
+import { Flesh } from '../js/render/flesh.js?v=193';
 
 const C = TUNING.death.flesh; let bad = 0, n = 0;
 const check = (what, ok, more = '') => { n++; if (!ok) { bad++; console.log(`✘ ${what} ${more}`); } };
@@ -54,5 +54,8 @@ for (const fam of ['blob', 'cube']) {
 // v192: carved and left alone it comes to rest, and sleeps (a phone's sake); the next hit wakes it
 for (const fam of ['cube', 'blob']) { const F = new Flesh(fam), hit = (y) => { const q = F.meet(-2, y, 0, 1, 0); if (q) F.hit(q, 1, 0, 0.12, 0.2, false); }; for (let i = 0; i < 8; i++) { hit(0.3 + 0.07 * i); run(F, 0.1); }
   run(F, 3); check(`v192: ${fam}: carved, then left alone, it rests`, F.still === true, F.busy.toFixed(3)); hit(0.5); check(`v192: ${fam}: the next hit wakes it`, F.still === false); }
+// v193: a dying boss's bites (render/actors.js _biteAt, TUNING.bossDeath.flesh): it is in pieces by the last of them, and there is enough left to go up
+for (const fam of ['cube', 'blob']) { const BF = TUNING.bossDeath.flesh, F = new Flesh(fam), hi = fam === 'cube' ? 1.8 : 1.4; let parts = 0; TUNING.bossDeath.pops.forEach((t, i) => { const a = i * 2.4, dx = -Math.cos(a), dz = -Math.sin(a); let p = null; for (const h of [0.75, 0.5, 0.3]) p ??= F.meet(-dx, h * hi, -dz, dx, dz); if (p) F.hit(p, dx, dz, BF.cut, BF.cut * TUNING.death.flesh.deep, true); parts += run(F, 0.15).length; });
+  check(`v193: ${fam}: a dying boss is in pieces, with a body left for the last burst`, parts >= 4 && F.n / F.n0 > 0.35 && F.n / F.n0 < 0.85, `${parts} parts, ${(100 * F.n / F.n0).toFixed(0)}% left`); }
 check('a grid no phone chokes on', C.grid <= 40); check('the shots aim at the body, not over it', C.high[0] > 0 && C.high[1] < 1 && C.edge < 1);
 console.log(bad ? `flesh: ${bad} of ${n} FAILED` : `✔ flesh: ${n} checks passed`); process.exit(bad ? 1 : 0);
