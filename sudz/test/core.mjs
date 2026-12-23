@@ -98,64 +98,142 @@ const key = code => {
   listeners.get('keyup')({ code });
 };
 
+const G = () => sandbox.__sudz, D = () => G().debug;
+let count = 0;
+const ok = (cond, what) => { count++; assert.ok(cond, what); };
+
 frames(1800);
-let state = sandbox.__sudz.state();
-assert.equal(state.mode, 'title');
-assert.equal(state.slices, 31, 'terrain recycles to a fixed slice budget');
-assert.ok(state.things.length < 12, 'title objects leave the horizon instead of accumulating forever');
-assert.ok(state.things.some(thing => thing.depth > 0.2), 'title objects advance toward the player');
+let state = G().state();
+ok(state.mode === 'title', 'boots to the title');
+ok(state.slices === 31, 'the river recycles to a fixed budget');
+ok(state.things.length < 40, 'title things leave instead of piling up');
+ok(state.things.some(x => x.depth > 0.2), 'and they come toward you');
 
 key('Enter');
-state = sandbox.__sudz.state();
-assert.equal(state.mode, 'play', 'Enter starts through the public input path');
-assert.equal(state.things.length, 1, 'a run starts with one readable orb');
-const firstDepth = state.things[0].depth;
+state = G().state();
+ok(state.mode === 'play', 'Enter starts');
+ok(state.things.some(x => x.kind === 'orb' && x.lane === 4 && x.depth > 0.3), 'the first bubble is already on its way, in your lane');
+const first = state.things[0].depth;
+frames(30);
+ok(G().state().things[0].depth > first + 0.06, 'and moves down the river');
+ok(G().state().lit, 'one bubble is lit');
+frames(170);
+state = G().state();
+ok(state.score >= 200 && state.chain >= 1, 'standing still catches the first one, and the lit one starts the chain');
 
-frames(60);
-state = sandbox.__sudz.state();
-const firstOrb = state.things.find(thing => thing.kind === 'orb' && thing.lane === 4);
-assert.ok(firstOrb && firstOrb.depth > firstDepth + 0.12, 'the opening orb travels down the mesh');
-
-frames(270);
-state = sandbox.__sudz.state();
-assert.ok(state.score >= 100, 'the opening orb reaches the player and scores');
-assert.ok(state.things.every(thing => thing.depth < 1.06), 'passed objects are removed');
-
-for (let i = 0; i < 240 && sandbox.__sudz.state().mode === 'play'; i++) {
-  if (i % 45 === 0 && sandbox.__sudz.state().player.onGround) key('Space');
-  frame();
+// exactly one lit, ever; it is never lit too late to reach
+{
+  let most = 0, late = 0, was = D().things().find(x => x.alive && x.lit);
+  for (let i = 0; i < 2400; i++) {
+    D().player.invuln = 9; frame();
+    const L = D().things().filter(x => x.alive && x.lit); most = Math.max(most, L.length);
+    if (L[0] && L[0] !== was) { if (L[0].depth > 0.53 && !G().state().flight) late++; was = L[0]; }
+  }
+  ok(most === 1, `never two lit (${most})`); ok(!late, 'never lit when it is nearly past');
 }
-state = sandbox.__sudz.state();
-assert.ok(state.wave >= 2 || state.mode === 'over', 'survival advances into explicit waves');
 
-for (let i = 0; i < 7200 && sandbox.__sudz.state().mode === 'play'; i++) frame();
-state = sandbox.__sudz.state();
-assert.equal(state.mode, 'over', 'three collisions end the run');
-assert.equal(state.lives, 0);
-assert.ok(overlay.classList.contains('show'), 'game over returns a visible restart surface');
-assert.equal(play.textContent, 'PLAY AGAIN');
+// each thing, met on purpose
+const clear = () => { D().things().length = 0; D().player.invuln = 0; D().player.z = 0; D().player.vz = 0; D().player.onGround = true; D().player.floating = false; D().player.lane = 4; };
+const set = (kind, more = {}) => { const x = { id: 1e6 + Math.random(), kind, lane: 4, depth: 0.85, up: 0, alive: true, lit: false, phase: 0, speed: 1, ...more }; D().things().push(x); return x; };
+const until = (test, n = 90) => { for (let i = 0; i < n; i++) { if (test()) return true; frame(); } return test(); };
+const fresh = () => { if (G().state().mode !== 'play') key('Enter'); clear(); };
 
+fresh(); let lives0 = G().state().lives; set('crawler'); until(() => G().state().lives < lives0);
+ok(G().state().lives === lives0 - 1, 'grime hurts from the front');
+fresh(); D().player.z = 0.7; D().player.vz = -4; D().player.onGround = false; lives0 = G().state().lives; let sc = G().state().score; const c = set('crawler', { depth: 0.863 }); until(() => !c.alive, 30);
+ok(!c.alive && G().state().lives === lives0 && G().state().score > sc, 'and is stomped from above');
+ok(D().player.vz > 0, 'which bounces you');
+fresh(); lives0 = G().state().lives; const d = set('dart', { up: 1.3 }); frames(40);
+ok(G().state().lives === lives0, 'a dart goes over your head');
+fresh(); D().player.z = 1.8; D().player.vz = 3; D().player.onGround = false; lives0 = G().state().lives; set('dart', { up: 1.3, depth: 0.863 }); frames(8);
+ok(G().state().lives === lives0 - 1, 'unless you jump into it');
+fresh(); if (G().state().lives < 2) { D().player.invuln = 0; } sc = G().state().score; const hi = set('orb', { up: 2.4, depth: 0.863 }); frames(6);
+ok(hi.alive, 'a bubble in the air is not caught from the water');
+fresh(); const duck = set('boost'); until(() => !duck.alive, 60);
+ok(!duck.alive && D().player.z >= 0 && !D().player.onGround, 'the duck throws you');
+let top = 0; for (let i = 0; i < 80; i++) { frame(); top = Math.max(top, D().player.z); } ok(top > 2.5, `high enough for the arc (${top.toFixed(1)})`);
+
+// the chain
+fresh(); for (let i = 0; i < 4; i++) { set('orb', { lit: true }); until(() => !D().things().some(x => x.lit && x.lane === 4 && x.depth > 0.84), 40); }
+ok(G().state().chain >= 4 && G().state().multiplier >= 3, `lit bubbles build the multiplier (chain ${G().state().chain}, x${G().state().multiplier})`);
+fresh(); set('orb', { lit: true, lane: 0, depth: 0.9 }); frames(10);
+ok(G().state().chain === 0 && G().state().multiplier === 1, 'letting the lit one past loses it');
+
+// the wash
+fresh(); D().suds(1); const g1 = set('crawler', { lane: 1, depth: 0.3 }), g2 = set('spike', { lane: 7, depth: 0.5 }), keepOrb = set('orb', { lane: 1, depth: 0.4 });
+key('Space'); frames(50);
+ok(!g1.alive && !g2.alive && keepOrb.alive, 'full of suds, landing cleans the river and leaves the bubbles');
+ok(G().state().suds < 0.3, 'and empties the tank');
+
+// a press a touch early still jumps
+fresh(); key('Space'); until(() => D().player.vz < 0 && D().player.z < 0.35, 60); key('Space'); until(() => D().player.onGround === false && D().player.vz > 5, 12);
+ok(D().player.vz > 5, 'an early press is kept for the landing');
+
+// every phrase can be survived by somebody: no wall without a way through
+for (const name of ['trail', 'weave', 'arc', 'guard', 'duck', 'darts', 'gate', 'swarm']) {
+  fresh(); D().wave(6); for (let k = 0; k < 12; k++) {
+    D().things().length = 0; D().phrase(name);
+    const bad = D().things().filter(x => x.kind === 'spike'), lanes = [];
+    for (let l = 0; l < 9; l += 0.25) if (l <= 8 && !bad.some(b => Math.abs(b.lane - l) < 0.55)) lanes.push(l);
+    ok(lanes.length > 0, `${name} has a way through`);
+  }
+}
+
+// waves you can see: few, one lane wide, and long enough to ride up
+{
+  fresh(); let peaks = 0, all = 0; const rows = new Set();
+  for (let i = 0; i < 1800; i++) { D().player.invuln = 9; frame(); for (const r of D().rows()) if (!rows.has(r.id)) { rows.add(r.id); r.peak.forEach(p => { all++; peaks += p; }); } }
+  ok(peaks / all > 0.02 && peaks / all < 0.09, `the foam ramps are rare (${(peaks / all * 100).toFixed(1)}% of the river)`);
+}
+
+// the wall of foam: it always comes, never hurts, and is worth flying through
+{
+  while (G().state().flight) { D().player.invuln = 9; frame(); }
+  fresh(); const lives = G().state().lives, w = G().state().wave; let sc = G().state().score, high = 0, hurt = 0, flown = 0, got = 0;
+  D().surge(); for (let i = 0; i < 900 && !G().state().flight; i++) { D().player.invuln = 9; frame(); }
+  ok(G().state().flight > 0, 'the wall arrives and throws you'); ok(G().state().wave === w + 1, 'into the next wave');
+  D().player.invuln = 0; sc = G().state().score; const air = D().things().filter(x => x.up > 1.2).length;
+  while (G().state().flight && flown < 400) { const next = D().things().filter(x => x.alive && x.kind === 'orb' && x.depth < 0.89).sort((a, b) => b.depth - a.depth)[0]; if (next) { const d = next.lane - D().player.lane; listeners.get(d > 0.15 ? 'keydown' : 'keyup')({ code: 'ArrowRight', preventDefault() {} }); listeners.get(d < -0.15 ? 'keydown' : 'keyup')({ code: 'ArrowLeft', preventDefault() {} }); } frame(); flown++; high = Math.max(high, D().player.z); }
+  key('ArrowLeft'); key('ArrowRight');
+  ok(high > 6 && flown > 150, `it is a flight, not a hop (${high.toFixed(1)} high, ${(flown / 60).toFixed(1)} s)`);
+  ok(air >= 10 && G().state().score - sc > 1200, `with bubbles on the arc that can be had (${air} up there, ${G().state().score - sc} points)`);
+  frame(); ok(D().player.onGround, 'and he comes down');
+}
+
+// one thumb
+{
+  const T = canvas.listeners, ev = (x, y, id, ms) => ({ timeStamp: ms, preventDefault() {}, changedTouches: [{ identifier: id, clientX: x, clientY: y }] });
+  fresh(); D().player.invuln = 99; T.get('touchstart')(ev(600, 500, 1, 0)); T.get('touchmove')(ev(728, 500, 1, 50)); frames(40);
+  ok(Math.abs(D().player.lane - 6) < 0.25, `dragging two lanes' worth goes two lanes (${D().player.lane.toFixed(2)})`);
+  T.get('touchmove')(ev(728, 460, 1, 700)); ok(!D().player.onGround, 'a flick up jumps without letting go');
+  frames(80); T.get('touchstart')(ev(200, 500, 2, 2000)); ok(!D().player.onGround, 'a second finger jumps at once');
+  T.get('touchend')(ev(200, 500, 2, 2050)); T.get('touchend')(ev(728, 460, 1, 2060)); frames(80);
+  T.get('touchstart')(ev(300, 500, 3, 4000)); T.get('touchend')(ev(302, 501, 3, 4090)); ok(!D().player.onGround, 'and so does a tap');
+  D().player.invuln = 0;
+}
+
+// a run is lost by somebody who does nothing, and not at once
+D().wave(1); key('Enter'); if (G().state().mode === 'play') { D().player.invuln = 0; }
+for (let i = 0; i < 14000 && G().state().mode === 'play'; i++) frame();
+state = G().state();
+ok(state.mode === 'over' && state.lives === 0, 'doing nothing loses');
+ok(overlay.classList.contains('show') && play.textContent === 'PLAY AGAIN', 'with a way to go again');
 key('Enter');
-state = sandbox.__sudz.state();
-assert.equal(state.mode, 'play', 'Enter restarts after game over');
-assert.equal(state.lives, 3);
-assert.equal(state.wave, 1);
+state = G().state();
+ok(state.mode === 'play' && state.lives === 3 && state.wave === 1 && state.score === 0, 'Enter starts clean');
+let steps = 0; for (; steps < 14000 && G().state().mode === 'play'; steps++) frame();
+ok(steps > 60 * 8, `standing still lasts a while (${(steps / 60).toFixed(0)} s)`);
+ok(steps < 60 * 70, 'but not long');
 
-assert.match(source, /const VERSION = "v6"/);
-assert.match(source, /const VANISH_Y = 0\.48/);
-assert.match(source, /const DEPTH_CURVE = 1\.8/);
-assert.match(source, /const MESH_WIDTH = 1\.16/);
-assert.match(index, /game\.js\?v=54/);
-assert.match(index, /style\.css\?v=1/);
-assert.match(index, /id="build"[^>]*>BUILD v6<\/div>/);
-assert.match(styles, /#build\s*\{/);
-// The shell is here, but its ?v= is NOT this gate's to assert. That token is
-// a cache-buster owned by scripts/deploy-hub.mjs, which renumbers it across
-// every cabinet whenever hub/shell.js changes — so pinning the digits made
-// this gate go red for the deploy tooling doing its job, and it had been red
-// on main at v17 while the rest of the floor moved to v37. Assert the thing
-// that is actually Suds Jack's contract: the way home is on the page.
-assert.match(index, /hub\/shell\.js\?v=\d+/);
-assert.match(index, /id="wave"/);
+// and the pieces of the page agree with each other
+const V = source.match(/const VERSION = "(v\d+)"/)[1], log = fs.readFileSync(path.join(ROOT, 'VERSIONS.md'), 'utf8').match(/^## (v\d+)/m)[1];
+ok(V === log, `the code and the log say the same version (${V}, ${log})`);
+ok(index.includes(`BUILD ${V}<`), 'and so does the badge');
+ok(/hub\/shell\.js\?v=\d+/.test(index), 'the way home is on the page');
+ok(/id="wave"/.test(index) && /#build\s*\{/.test(styles), 'wave and build are shown');
+const js = fs.readdirSync(path.join(ROOT, 'js')), tokens = new Map();
+for (const f of ['index.html', ...js.map(x => `js/${x}`)]) for (const [, name, v] of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(/(?:js\/|\.\/)(\w+\.js)\?v=(\d+)/g)) (tokens.get(name) ?? tokens.set(name, new Set()).get(name)).add(v);
+for (const [name, set] of tokens) ok(set.size === 1, `one number for ${name}, or it is loaded twice (${[...set]})`);
+for (const f of js) ok(!/from '\.\/\w+\.js'/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')), `${f} asks for its neighbours by number`);
 
-console.log('Suds Jack core gate: 26 checks passed');
+console.log(`Suds Jack rules: ${count} checks passed`);

@@ -26,7 +26,7 @@ const tap = (w, q) => { const b = w.document.querySelector(q); if (!b || b.disab
 
 export const ROSTER = {
   tokodrop: { do: ['Move. Dash. Stay alive.', 'Liiku. Syöksy. Pysy hengissä.', '動け、かわせ、生きのびろ'], go: w => shown(w, '#overlay') ? (press(w, 'Space', ' '), false) : true },
-  tokodrop2: { do: ['Shoot. Dash. Stay alive.', 'Ammu. Syöksy. Pysy hengissä.', '撃て、かわせ、生きのびろ'], go: w => w.__toko?.ready ? w.__toko.state === 'playing' || (w.__toko.start(), false) : false, heavy: true },
+  tokodrop2: { do: ['Shoot. Dash. Stay alive.', 'Ammu. Syöksy. Pysy hengissä.', '撃て、かわせ、生きのびろ'], go: w => { const at = w.document.documentElement.dataset.state; if (w.__toko?.ready && at === 'menu') w.__toko.start(); return at === 'play'; }, heavy: true },
   tooberz: { do: ['Paddle. Shove. Win.', 'Melo. Tönäise. Voita.', '漕いで、押して、勝て'], go: w => w.__tz ? w.__tz.mode === 'play' || (w.__tz.debug.start(w.matchMedia('(pointer: coarse)').matches ? ['touch'] : ['kb1'], 3), true) : false, heavy: true },
   hyperdagger: { do: ['Last as long as you can', 'Kestä niin kauan kuin pystyt', 'できるだけ長く生きろ'], go: w => w.__hd ? (w.__hd.debug.startGame(), true) : false },
   sudsjack: { do: ['Dodge and jump. Grab the glow.', 'Väistä ja hyppää. Nappaa hehku.', 'よけて跳べ、光を取れ'], go: w => w.__sudz?.state().mode === 'play' || (tap(w, '#play'), false) },
@@ -146,7 +146,7 @@ export function start({ games, t, lang, href, played, coin, tick, done, seconds 
     const ask = el('h2', 'run-ask', t('run.best')), list = el('ul', 'run-list'), foot = el('div', 'big-row');
     for (const x of log.filter(x => x.state !== 'missed')) {
       const li = el('li', 'run-got'), pick = el('button', 'run-pick'), pic = el('img'), word = el('span', 'run-word'), after = best(x.g);
-      li.style.setProperty('--cab', x.g.accent); pic.src = still(x.g.id); pic.alt = ''; pick.type = 'button';
+      li.style.setProperty('--cab', x.g.accent); pic.src = still(x.g.id); pic.alt = ''; pic.onerror = () => { pic.style.visibility = 'hidden'; }; pick.type = 'button';
       word.append(el('b', '', x.g.title)); if (after !== null && after !== x.was) word.append(el('em', '', t('run.new')));
       pick.append(pic, word); pick.setAttribute('aria-pressed', 'false');
       pick.onclick = () => {

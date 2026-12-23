@@ -68,7 +68,7 @@ if (!site || !fs.existsSync(path.join(site, 'index.html'))) {
 const OWNED = [
   'hub/hub.js', 'hub/hub.css', 'hub/i18n.js', 'hub/topics.js',
   'hub/feedback.js', 'hub/pad.js', 'hub/padkeys.js', 'hub/shell.js',
-  'hub/arcade.js', 'hub/attract.js',
+  'hub/arcade.js', 'hub/attract.js', 'hub/run.js',
   // pad.js imports playlog-auto.js for its side effect, and playlog-auto.js
   // imports playlog.js. Neither carries a token and neither was in here, so a
   // deploy that moved pad.js took the site's HOME button off every cabinet.
