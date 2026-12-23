@@ -46,7 +46,9 @@
     .panel .best { margin-top: 14px; font-size: 13px; letter-spacing: 0.25em; opacity: 0.85; min-height: 1.4em; }
     /* the title keeps the middle of the picture clear for the rider and the lights */
     #title { justify-content: flex-start; padding-top: 11vh; padding-bottom: 7vh; }
-    #title .press { margin-top: auto; }
+    /* ink on snow: the bottom of the picture is always pale */
+    #title .press { margin-top: auto; color: #2a2048; text-shadow: none; font-size: 20px; }
+    #title .lines { color: #2a2048; text-shadow: none; background: rgba(251, 239, 228, 0.62); opacity: 1; font-size: 13px; }
     #title .lines { margin-top: 12px; }
     #title .best:empty { display: none; }
     @media (pointer: coarse) { #padline { display: none; } }
@@ -64,10 +66,10 @@
     button.ui:hover, button.ui:focus-visible { background: rgba(251, 239, 228, 0.28); outline: none; }
     #mute {
       position: fixed; right: 14px; bottom: 40px; z-index: 12; min-height: 44px; min-width: 44px; padding: 8px 14px;
-      background: transparent; border: none; font-size: 12px; letter-spacing: 0.2em; opacity: 0.75; cursor: pointer;
+      background: transparent; border: none; font-size: 12px; letter-spacing: 0.2em; color: #2a2048; text-shadow: none; opacity: 0.8; cursor: pointer;
     }
-    #ver { position: fixed; right: 16px; bottom: 12px; z-index: 12; font-size: 11px; letter-spacing: 0.2em; opacity: 0.6; pointer-events: none; }
-    @keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+    #ver { position: fixed; right: 16px; bottom: 12px; z-index: 12; font-size: 11px; letter-spacing: 0.2em; color: #2a2048; text-shadow: none; opacity: 0.7; pointer-events: none; }
+    @keyframes breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) { .panel .press { animation: none; } }
     @media (max-width: 560px) {
       #hud { gap: 22px; padding: 0 16px; top: 66px; }
@@ -132,6 +134,6 @@
     sign({ corner: 'bottom-left', counter: true, table: true });
   </script>
   <!-- the arcade shell: a home button and a controller way back -->
-  <script type="module" src="../hub/shell.js?v=254"></script>
+  <script type="module" src="../hub/shell.js?v=43"></script>
 </body>
 </html>
