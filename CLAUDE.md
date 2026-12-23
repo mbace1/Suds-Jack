@@ -1641,7 +1641,7 @@ caveat as paperboy.
 
 ### Powder (`powder/`)
 **Read `powder/PLAN.md` first (Mikael, 23 Dec 2026).** It is the design authority from
-v13 on: one lap of a small planet, racing the setting sun, in roguelike runs between
+v13 on: a quarter, a half, then the full circle of a small planet, racing the setting sun, in roguelike runs between
 safety hubs; the sand becomes a real distance field; Full HD replaces the PS2 look.
 What follows records v3 to v12, and the plan wins where they disagree.
 

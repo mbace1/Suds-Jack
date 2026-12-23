@@ -12,8 +12,8 @@ recorded in section 9. The details are proposals until they are played.
 
 ## 1. The game in one paragraph
 
-You race a rocket sled one full lap around a small planet, chasing the setting
-sun. Ride fast and the sun climbs back up the sky. Ride slowly and it sinks,
+You race a rocket sled around a small planet, chasing the setting sun. The goals
+are a quarter of the way round, then half way, then the full circle. Ride fast and the sun climbs back up the sky. Ride slowly and it sinks,
 the shadows reach across the sand, and the ground behind you freezes. A grid of
 sleds races with you. Machines break, lose power and freeze, and new racers join
 at the safety hubs, where you repair, fit a part and pick the next route while
@@ -30,6 +30,7 @@ and leaves a line that others can use.
 | 27 Sep | "high octane racing with miniscule movements at high speed and more snowboarding like at lower speeds. It's a rocket sled after all" |
 | 23 Dec | "racing against a setting sun. Sort of roguelike runs. Planet will freeze when the sun catches you, possibly some safety hubs. Dynamic, epic looking, giant scale. F1 of space speeders" |
 | 23 Dec | "SDF is a central feature": **the sand is SDF**. World look: **Full HD** |
+| 23 Dec | "Ultimate goals are quarter round, half way across the planet, and then full circle around the globe" |
 
 ---
 
@@ -98,7 +99,8 @@ microseconds on the test machine, cheap enough for a full grid of sleds.
 - The planet turns under you at 26 m/s in the first leg and 42 m/s in the last.
 - Standing still at the start gives you about 56 seconds. A 15-second pit stop
   costs about 4°. A five-second crash costs a little over 1°.
-- A full lap takes about 18 minutes. Most early runs should end in 4 to 8.
+- A full circle takes about 18 minutes. Most early runs should end around the
+  quarter, 3 to 5 minutes in.
 
 **Route choice comes from geography.** Near the pole the planet turns slowly:
 a gentler sun, rougher ground. Near the equator the sun is fast and so is the
@@ -174,7 +176,8 @@ Phase 1 exists to find out before anything depends on it.
 
 1. **The grid.** Twelve sleds on the salt, engines spooling, sun low ahead.
    Launch is a skill: catch the turbine at the right moment.
-2. **Six to eight legs**, about two minutes each. Split times at landmarks.
+2. **Eight legs to a full circle**, a little over two minutes each. Split times
+   at landmarks.
 3. **A safety hub** between legs: a huge lit structure you see from kilometres
    out and drive *into*. Repair **or** take one of three parts, then choose one
    of two or three routes. The sun keeps moving the whole time.
@@ -182,9 +185,39 @@ Phase 1 exists to find out before anything depends on it.
    the pack is full again at each start and thins out during the leg.
    **You can leave too:** stop at a hub and your result is banked, or go on and
    risk it.
-5. **The finish** is the place you started, reached from the other side. The
-   sun's height as you cross the line is your score, from dusk to noon.
+5. **Three finishes on one lap:** the quarter, the half and the full circle
+   (below). The sun's height as you cross each is your score there, from dusk to
+   noon.
 6. **Close the tab mid-run and it is there tomorrow**, saved at the last hub.
+
+### Quarter, half, full circle
+
+One continuous run, not three modes. Each mark is a real win with its own
+ending. You can stop there and keep it, or ride on.
+
+| goal | hubs | distance | riding time | how fast night follows |
+|---|---|---|---|---|
+| **Quarter round** | 2 | 9 km | about 4 to 5 minutes | 26 to 30 m/s |
+| **Half way across** | 4 | 19 km | about 9 minutes | up to 34 m/s |
+| **Full circle** | 8 | 38 km | about 18 minutes | up to 42 m/s |
+
+- **Quarter** is the first thing a new player wins, after a handful of tries.
+- **Half** needs a sled built with some thought.
+- **Full circle** is the ending of the game. It brings you back to the start line
+  from the other side, past the salt your own grid launched from.
+
+**The sky shows how far round you are.** The ringed moon hangs above the starting
+line and never moves from there, so your own travel moves it across the sky:
+
+| place | the moon |
+|---|---|
+| Start | straight overhead |
+| Quarter | setting on the horizon behind you |
+| Half | gone; the far side has its own dark sky |
+| Three quarters | rising ahead, beside the sun |
+| Full circle | overhead again |
+
+No progress bar is needed, and the moonrise tells you that you are going home.
 
 ### Breakdowns
 
@@ -238,17 +271,18 @@ one. What each reference teaches:
 
 It can grow in this order, and each layer works without the next:
 
-1. **Parts and routes** join the pool as you reach new hubs.
+1. **Parts and routes** join the pool as you reach new hubs. The quarter, the
+   half and the full circle each open a bigger set.
 2. **Sleds**, each won by one deed that suits it. Examples: beat the gold needle
    to a hub; cross a leg without boosting; bring a sled home with a dead turbine.
 3. **Start hubs**, which also make a short session on a phone possible.
 4. **A second build** for each sled: same body, different starting parts.
 5. **Your own statue.** The sled you lost stands where it froze. Reach it on a
    later run and you may take back one part.
-6. **Latitudes**, the difficulty ladder for people who have finished a lap. Each
+6. **Latitudes**, the difficulty ladder for people who have finished the full circle. Each
    step nearer the equator adds one rule and keeps those before it.
 
-Records: furthest hub, best sun at the finish, best split per region, and your
+Records: furthest hub, best sun at the quarter, half and full circle, best split per region, and your
 own ghost. Records from a later start hub are kept separately.
 
 ---
@@ -285,9 +319,14 @@ own ghost. Records from a later start hub are kept separately.
 - The palette moves toward the plates: cream, ochre, teal and maroon against
   bleached sand. Violet is kept for dusk, so it means something.
 - Sand gets the grain sparkle and the low-sun sheen that made *Journey*'s dunes.
-- **Five regions:** Salt Pans (fast and flat), Dune Sea (big rollers and
-  tunnels), The Rift (today's canyon, with its breaches and bridges), Boneyard
-  (wrecks and sand banked over ruins), Glass Coast (half-frozen, near the end).
+- **Five regions, placed by how far round you are:**
+  - *Start to quarter:* Salt Pans (fast and flat), then Dune Sea (big rollers and
+    tunnels).
+  - *Quarter to half:* The Rift (today's canyon, with its breaches and bridges),
+    then Boneyard (wrecks and sand banked over ruins).
+  - *The far side:* Glass Coast (half-frozen, crevasses, no moon).
+  - *The way home:* the first four again, crossed the other way round, lower in
+    the light and partly frozen.
 - The instrument panel shrinks to speed, turbine and hull. The sun, the frost on
   the canopy and the sound carry the rest.
 - **Sound:** the turbine leads, the pack has a voice, music rises as the sun
@@ -321,14 +360,15 @@ sun might not be fun. Both get tested first, side by side and separately.
 | **1a. Sand lab** | A test page: one sled, 128 m of real sand with grooves, slumping, a curl and a tunnel, at three quality levels, showing its frame rate | **You open it on your phone.** 60 fps is the goal, 30 the floor at the lowest level. Below that, curls become plain meshes and the short march goes |
 | **1b. Sun test** | v12's world with the sun as the clock, shade, frost, and one leg to a hub. Plain visuals | You play five runs and want a sixth. If not, we fix the rule before building on it |
 | **v13. The sand** | The field replaces the ground for driving and drawing; Full HD; three.js bundled locally | Handling matches v12's measured numbers on untouched sand; sleds and picture agree on where the ground is |
-| **v14. The run** | Legs, hubs, routes, breakdowns, ten parts, leaving at a hub, saving, the finish | A bot can finish a lap, and bots with different parts finish at different rates |
+| **v14. The quarter** | The first real game: two regions, two legs, hubs, routes, breakdowns, ten parts, leaving at a hub, saving, the quarter finish | A bot can reach the quarter, bots with different parts reach it at different rates, and a person wins it within about ten tries |
 | **v15. The grid** | Twelve sleds, launch, groove slipstream, racers joining, leaving, breaking down and freezing | Following a groove is measurably faster, and passing is possible |
-| **v16. The planet** | Five regions, giant landmarks, the sun's colour curve | A screenshot of each region is recognisable with the panel hidden |
-| **v17. The cast** | Rivals and six playable sleds from the plates, all 24 parts, sled deeds and second builds, music and sound | Each sled is picked by somebody for a reason |
+| **v16. The half** | The Rift and Boneyard, giant landmarks, the sun's colour curve, the moon that marks your progress | The half can be won, and a screenshot of each region is recognisable with the panel hidden |
+| **v17. The full circle** | Glass Coast, the way home, the ending, six playable sleds, all 24 parts, sled deeds and second builds, music and sound | A bot can finish the circle, and each sled is picked by somebody for a reason |
 | **1.0** | Finnish, English and Japanese; first-minute teaching; offline play; pad menus; a trailer cut from real play | A stranger finishes a leg without being told anything |
 
-Every step ships to the hub on its own and is playable. The regions, cast and
-parts can each be cut in half without breaking the game. The sand, sun and hubs
+Every step ships to the hub on its own and is playable. The quarter is
+already a whole small game, so each later goal adds to something finished. The
+regions, cast and parts can each be cut in half without breaking it. The sand, sun and hubs
 cannot, so they come first.
 
 **Checks that stay on throughout:** handling ladder, thumb test, phone layout,
@@ -357,6 +397,7 @@ nor lost, and no route puts a hub out of reach.
 | How is the sun the threat? | You chase it west. Speed raises it, slowness sinks it |
 | What is a safety hub? | A pit stop, and the sun keeps moving |
 | Who else is racing? | "Full grid, but racers can enter and exit at safety spots. Sometimes machines break, loose power, etc, round ends" |
+| What are the goals? | "Quarter round, half way across the planet, and then full circle around the globe" |
 | What carries over? | "New options, not power. Can be expanded on, look at Roguelike references" |
 
 **How "round ends" was read:** a dead machine is out, and if it is yours the run
