@@ -125,7 +125,7 @@
   },
   {
    "t": 13.2,
-   "type": "YELA_CUBE",
+   "type": "glowa",
    "px": 0.04,
    "pz": 9.4
   },
@@ -196,8 +196,15 @@
    "pz": 5.53
   },
   {
+   "t": 27,
+   "type": "CLOAKER",
+   "px": -15,
+   "pz": 7,
+   "speedMult": 1
+  },
+  {
    "t": 27.6,
-   "type": "YELA_CUBE",
+   "type": "glowa",
    "px": 5.4,
    "pz": -9.4
   },
@@ -208,10 +215,24 @@
    "pz": 9.4
   },
   {
+   "t": 29,
+   "type": "CLOAKER",
+   "px": 15,
+   "pz": -7,
+   "speedMult": 1
+  },
+  {
    "t": 30,
    "type": "GLOBBO",
    "px": -13.49,
    "pz": -9.4
+  },
+  {
+   "t": 31,
+   "type": "CLOAKER",
+   "px": 0,
+   "pz": 8,
+   "speedMult": 1
   },
   {
    "t": 31.2,
@@ -226,6 +247,13 @@
    "pz": 9.4
   },
   {
+   "t": 33,
+   "type": "CLOAKER",
+   "px": 0,
+   "pz": -8,
+   "speedMult": 1
+  },
+  {
    "t": 33.6,
    "type": "GLOBBO",
    "px": -0.43,
@@ -236,6 +264,13 @@
    "type": "YELA_CUBE",
    "px": 9.43,
    "pz": 9.4
+  },
+  {
+   "t": 35,
+   "type": "CLOAKER",
+   "px": 15,
+   "pz": 7,
+   "speedMult": 1
   },
   {
    "t": 36,
@@ -269,7 +304,7 @@
   },
   {
    "t": 42,
-   "type": "YELA_CUBE",
+   "type": "glowa",
    "px": -16.25,
    "pz": 9.4
   },
@@ -288,13 +323,6 @@
    "speedMult": 1
   },
   {
-   "t": 27,
-   "type": "CLOAKER",
-   "px": -15,
-   "pz": 7,
-   "speedMult": 1
-  },
-  {
    "t": 47.4,
    "type": "YELA_CUBE",
    "px": 3.84,
@@ -306,13 +334,6 @@
    "type": "GLOBBO",
    "px": 3.48,
    "pz": 9.4,
-   "speedMult": 1
-  },
-  {
-   "t": 29,
-   "type": "CLOAKER",
-   "px": 15,
-   "pz": -7,
    "speedMult": 1
   },
   {
@@ -330,24 +351,10 @@
    "speedMult": 1
   },
   {
-   "t": 31,
-   "type": "CLOAKER",
-   "px": 0,
-   "pz": 8,
-   "speedMult": 1
-  },
-  {
    "t": 52.2,
    "type": "GLOBBO",
    "px": -5.93,
    "pz": 9.4,
-   "speedMult": 1
-  },
-  {
-   "t": 33,
-   "type": "CLOAKER",
-   "px": 0,
-   "pz": -8,
    "speedMult": 1
   },
   {
@@ -362,13 +369,6 @@
    "type": "YELA_CUBE",
    "px": 12.36,
    "pz": 9.4,
-   "speedMult": 1
-  },
-  {
-   "t": 35,
-   "type": "CLOAKER",
-   "px": 15,
-   "pz": 7,
    "speedMult": 1
   },
   {
@@ -388,16 +388,16 @@
  ],
  "tiers": {
   "S": 22000,
-  "A": 17000,
-  "B": 15000,
-  "C": 14000,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 71%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "A": 18500,
+  "B": 16500,
+  "C": 15000,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 63%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 31000,
-  "A": 28000,
-  "B": 25000,
+  "S": 32000,
+  "A": 29000,
+  "B": 26000,
   "C": 23000,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 96%, rough 38%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 8%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }

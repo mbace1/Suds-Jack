@@ -24,7 +24,7 @@
  },
  "plan": {
   "world": 2,
-  "d": 9,
+  "d": 8,
   "teaches": "the curtain wave",
   "strategy": [
    "movement",
@@ -103,13 +103,6 @@
    "intervalMult": 0.77
   },
   {
-   "t": 10,
-   "type": "FANNER",
-   "px": 16,
-   "pz": -3,
-   "intervalMult": 0.77
-  },
-  {
    "t": 11,
    "type": "GLOBBO",
    "px": 17.4,
@@ -153,10 +146,12 @@
   },
   {
    "t": 19,
-   "type": "GLOBBO",
+   "type": "YELA_CUBE",
    "px": -17.4,
    "pz": 1.6,
-   "intervalMult": 0.55
+   "intervalMult": 0.55,
+   "size": 4,
+   "hp": 18
   },
   {
    "t": 21,
@@ -281,14 +276,6 @@
    "speedMult": 1
   },
   {
-   "t": 40,
-   "type": "FANNER",
-   "px": 16,
-   "pz": -3,
-   "intervalMult": 0.77,
-   "speedMult": 1
-  },
-  {
    "t": 41,
    "type": "GLOBBO",
    "px": 17.4,
@@ -298,17 +285,17 @@
   }
  ],
  "tiers": {
-  "S": 13000,
-  "A": 7800,
-  "B": 6700,
-  "C": 6000,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 79%, rough 4%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 12500,
+  "A": 7500,
+  "B": 6800,
+  "C": 5800,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 88%, rough 4%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 19000,
-  "A": 13000,
-  "B": 10000,
-  "C": 9000,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 83%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 16000,
+  "A": 10000,
+  "B": 8200,
+  "C": 7400,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 92%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }

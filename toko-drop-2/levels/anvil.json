@@ -77,6 +77,14 @@
    "elite": true
   },
   {
+   "t": 9,
+   "type": "YELA_CUBE",
+   "px": 18,
+   "pz": 0,
+   "size": 4,
+   "hp": 24
+  },
+  {
    "t": 10.27,
    "type": "ORANGE_CUBE",
    "px": 0.2,
@@ -155,17 +163,17 @@
   }
  ],
  "tiers": {
-  "S": 4000,
-  "A": 3600,
-  "B": 3200,
-  "C": 2900,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 42%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 4500,
+  "A": 4100,
+  "B": 3700,
+  "C": 3300,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 38%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 5900,
-  "A": 5300,
-  "B": 4800,
-  "C": 4300,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 17%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 6800,
+  "A": 6000,
+  "B": 5400,
+  "C": 4900,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 96%, rough 8%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }

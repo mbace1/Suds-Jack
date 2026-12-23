@@ -5,12 +5,12 @@
 // body's jelly in each instance's own colour, paler and brighter on a torn face, so you see what is skin and what is flesh.
 import * as THREE from 'three/webgpu';
 import { attribute, vec3, vec4, float, mix, cross, normalize, varying, clamp, dot, positionViewDirection, cameraViewMatrix, normalView } from 'three/tsl';
-import { PLACE } from './place.js?v=191';
-import { TUNING } from '../tuning.js?v=191';
-import { fracture, BREAKS } from './fracture.js?v=191';
-import { TearSim } from './tear-sim.js?v=191';
-import { GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=191';
-import { styleName, styledBody } from './style.js?v=191';
+import { PLACE } from './place.js?v=192';
+import { TUNING } from '../tuning.js?v=192';
+import { fracture, BREAKS } from './fracture.js?v=192';
+import { TearSim } from './tear-sim.js?v=192';
+import { GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=192';
+import { styleName, styledBody } from './style.js?v=192';
 
 const D = TUNING.death.tear, STRIDE = 28, PER = 32;
 const cache = new Map(), built = (fam, way) => { const k = fam + way; if (!cache.has(k)) cache.set(k, fracture(fam, way)); return cache.get(k); };
@@ -77,8 +77,9 @@ export class Tear {
   }
 
   // → what snapped this step, and what melted: [{ x, z, r, vol, hex }], for the goo to take
-  step(dt, hx, hz, hero, goo) {
-    const S = this.sim; S.step(dt, hx, hz, hero);
+  // `edge`: the floor's shape where it is one (sim/shape.js Arena), and `eye` the camera, for what falls past it
+  step(dt, hx, hz, hero, goo, edge = null, eye = null) {
+    const S = this.sim; S.edge = eye ? edge : null; S.step(dt, hx, hz, hero);
     for (const b of S.snaps) for (const p of [b.pa, b.pb]) if (Math.random() < D.bond.drops) goo?.spray(p[0], Math.max(0.1, p[1]), p[2], 1, b.hex, { speed: [0.4, 1.6], up: [0.5, 2], size: D.goo.size });
     for (const m of this.meshes.values()) m.n = 0;
     for (const p of S.pieces) {
@@ -86,8 +87,9 @@ export class Tear {
       if (m.n >= PER) continue;
       const A = m.ib.array, o = m.n++ * STRIDE, sy = (1 - k) ** 1.5, sx = 1 + (D.spread - 1) * Math.sin(k * Math.PI * 0.5) - k ** 6 * 0.9;
       for (let q = 0; q < 24; q += 3) { A[o + q] = p.c[0] + (p.X[q] - p.c[0]) * sx; A[o + q + 1] = p.X[q + 1] * sy + 0.004; A[o + q + 2] = p.c[2] + (p.X[q + 2] - p.c[2]) * sx; }
-      this._c.setHex(p.hex).multiplyScalar(1 - (1 - D.dim) * Math.min(1, p.age / (p.life * D.melt))); A[o + 24] = this._c.r; A[o + 25] = this._c.g; A[o + 26] = this._c.b; A[o + 27] = Math.max(0, 1 - p.age / D.flash) * 0.7;
-      if (goo && k > 0) { const v = p.vol * p.r ** 3 * 0.012 * PLACE.puddle * (k - p.poured); p.poured = k; goo.pour(p.c[0], p.c[2], p.r * 0.42, v, p.hex); }
+      const under = p.off && eye ? this._under(p, A, o, edge, eye) : 1;
+      this._c.setHex(p.hex).multiplyScalar(under * (1 - (1 - D.dim) * Math.min(1, p.age / (p.life * D.melt)))); A[o + 24] = this._c.r; A[o + 25] = this._c.g; A[o + 26] = this._c.b; A[o + 27] = Math.max(0, 1 - p.age / D.flash) * 0.7;
+      if (goo && k > 0 && !p.off) { const v = p.vol * p.r ** 3 * 0.012 * PLACE.puddle * (k - p.poured); p.poured = k; goo.pour(p.c[0], p.c[2], p.r * 0.42, v, p.hex); }
     }
     for (const m of this.meshes.values()) { m.g.instanceCount = m.n; m.mesh.visible = m.n > 0; if (m.n) { m.ib.clearUpdateRanges(); m.ib.addUpdateRange(0, m.n * STRIDE); m.ib.needsUpdate = true; } }
     let n = 0;
@@ -98,6 +100,19 @@ export class Tear {
       this.threads.setMatrixAt(n, this._m.compose(this._p.set(...b.pa), this._q.setFromUnitVectors(this._up, this._d), this._s.set(w, b.len, w))); this.threads.setColorAt(n, this._c.setHex(b.hex)); n++;
     }
     this.threads.count = n; this.threads.instanceMatrix.needsUpdate = true; if (this.threads.instanceColor) this.threads.instanceColor.needsUpdate = true;
+  }
+
+  // v192: what has gone over the edge is under the void's own plane, which would hide it. It is drawn nearer, scaled about
+  // the camera's eye until its lowest corner is on that plane: the same picture. It shrinks away and darkens as it falls;
+  // one the floor itself stands before is not drawn. → its brightness
+  _under(p, A, o, edge, eye) {
+    let low = 0; for (let q = 1; q < 24; q += 3) low = Math.min(low, A[o + q]);
+    if (low >= 0) return 1;
+    if (!edge) { for (let q = 0; q < 24; q++) A[o + q] = p.c[q % 3] * (q % 3 === 1 ? 0 : 1) - (q % 3 === 1 ? 1 : 0); return 0; }   // (the floor has closed over it)
+    const E = D.edge, t = (eye.y - 0.03) / (eye.y - p.c[1]), d = edge.sdf(eye.x + (p.c[0] - eye.x) * t, eye.z + (p.c[2] - eye.z) * t), k = Math.min(1, Math.max(0, d / (p.r * 0.5) + 0.5)) * Math.exp(Math.min(0, p.c[1]) * E.away);
+    const u = (eye.y - 0.03) / (eye.y - low), [cx, cy, cz] = p.c;
+    for (let q = 0; q < 24; q += 3) for (let i = 0; i < 3; i++) { const e = i ? i === 1 ? eye.y : eye.z : eye.x, c = i ? i === 1 ? cy : cz : cx; A[o + q + i] = e + (c + (A[o + q + i] - c) * k - e) * u; }
+    return Math.exp(low * E.fade);
   }
 
   clear() { this.sim.clear(); for (const m of this.meshes.values()) { m.g.instanceCount = 0; m.mesh.visible = false; } this.threads.count = 0; }

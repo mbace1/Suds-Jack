@@ -15,9 +15,9 @@
 //
 //   node scripts/room-eval.mjs <room-id | path/to/level.json> [--seeds 16] [--json out.json] [--why] [--hard]
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { createWorld, step } from '../js/sim/world.js?v=191';
-import { TUNING as T } from '../js/tuning.js?v=191';
-import { roomBodies } from '../js/sim/director/campaign.js?v=191';
+import { createWorld, step } from '../js/sim/world.js?v=192';
+import { TUNING as T } from '../js/tuning.js?v=192';
+import { roomBodies } from '../js/sim/director/campaign.js?v=192';
 import { SKILLS, LINE_SKILLS, prng, think } from './bot.mjs';
 import { scoreLines, gradeOf as lineGrade, BANDS } from './lines.mjs';
 
@@ -56,7 +56,7 @@ for (const [name, K] of LINE_SKILLS.map((k) => [k, SKILLS[k]])) by[name] = Array
 
 // provisional lines, as room-tiers.mjs sets them (scripts/lines.mjs)
 const ok = (k) => by[k].filter((r) => r.outcome === 'clear');
-const tiers = scoreLines({ sharp: ok('sharp').map((r) => r.value), average: ok('average').map((r) => r.value), rough: ok('rough').map((r) => r.value) }, { seeds: SEEDS });
+const tiers = scoreLines({ sharp: ok('sharp').map((r) => r.value), average: ok('average').map((r) => r.value), rough: ok('rough').map((r) => r.value) }, { seeds: SEEDS, bank: (L.score?.mutators ?? []).includes('bank') });
 const G = { F: 0, C: 1, B: 2, A: 3, S: 4 };
 const gradeOf = (r) => (r.outcome !== 'clear' ? 0 : !tiers ? 1 : G[lineGrade(tiers, r.value)]);
 const stat = {};

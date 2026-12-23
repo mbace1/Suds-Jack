@@ -19,6 +19,22 @@
     Never `--no-verify`.
 -->
 
+## v192 — 2026-12-23
+**The campaign is made of jelly, and its walls come down**
+- Asked for (owner, 22 Dec: "Look into the enemies and the arenas. How can we tie all these features and feels in? … Make sure campaign mode reflects it and is balanced"). Room files, score lines and looks. ARCADE's waves, the scoring rules, modes and unlocks are unchanged.
+- **Big jellies to carve, from room 1 on.** Twenty of the 36 rooms hold one (eight of the first twelve); before, the first big body stood in room 13 of 36. A room file can name a `size`, as ARCADE's waves do.
+- **Every campaign world has its own gels**: HOPPA on THE SURFACE, SALMA in THE WELL, BUBBLA in THE VEIN, GLOWA in THE VOID, SKATA in THE FOAM, STEAMA in THE KILN. Four of the six had none. THE CORE's stages each bring back the gel of the world their rule is from.
+- **Balance.** Rooms 18, 22 and 28-31 lose spare shooters: the weakest test player got through them in 0 to 5% of runs, four in a row. ONE BY ONE has a second beat (it was over in 4 s). THE DEEP END comes before ORBIT, and CRUCIBLE before BOIL OVER, so the climb has no cliff. THE ANGLER has 55 health there, not 40. Rooms 2-6 stay as gentle as they were.
+- **S has to be earned where everybody got one**: HIGH GROUND, ORBIT and THE DEEP END gave an S to almost any run. All 36 rooms' lines are measured again, normal and HARD, both ways up. Grades you already have stay. The days and weeks built on the edited rooms are measured again too; a few take another twist.
+- **Jelly falls off the edge.** Where a floor is a shape, or has an open well, a piece or a half knocked past the edge tips over and drops out of sight. It used to lie on nothing.
+- SKATA bounces off a round floor's rim (it slid along it), in the campaign and on ARCADE's ice floe.
+- Big jellies keep their colour over the neon grid and in THE CORE, and a hole's inside is honey, not mud. A carved body that has come to rest costs nothing, and at most three are worked out a frame.
+- Tests: `campaign.mjs` (big bodies arrive, and before the room ends; each world's own gel), `daily.mjs` (no day measured on a room as it used to be), `tear.mjs`, `flesh.mjs`, `skata.mjs`.
+- Measured by bots only. Not yet played by a person, on a phone or on WebGPU. No new strings.
+- Cache tokens `?v=191` → `?v=192`; HUD label → `2.0 · v192`
+
+---
+
 ## v191 — 2026-12-22
 **Torn jelly obeys the world it lies in**
 - Asked for (owner, 22 Dec: "look into the enemies and the arenas. How can we tie all these features and feels in? It's an arcade game with modern heart"). A look only: no score, damage, health, wave, mode or unlock changes.

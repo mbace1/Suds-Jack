@@ -16,10 +16,12 @@
 //   node scripts/weekly-rooms.mjs --from 2026-11-30 --weeks 18           write levels/weekly.json
 //   node scripts/weekly-rooms.mjs --from 2026-11-30 --weeks 2 --dry      print, write nothing
 //   options: --seeds 16 (a skill an orientation), --strategy-seeds 12, --keep (keep the weeks already in the file)
+//   node scripts/weekly-rooms.mjs --from 2026-12-21 --relines orbit,breath  (v192) those rooms' spawns were edited: the weeks
+//     from then on that hold one keep their rooms and twists and have their lines measured again (daily-rooms.mjs the same)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { TUNING as T } from '../js/tuning.js?v=191';
-import { dailySeed } from '../js/sim/rng.js?v=191';
-import { weekLevel, weekOf, WEEK_ROOMS } from '../js/sim/weekly.js?v=191';
+import { TUNING as T } from '../js/tuning.js?v=192';
+import { dailySeed } from '../js/sim/rng.js?v=192';
+import { weekLevel, weekOf, WEEK_ROOMS } from '../js/sim/weekly.js?v=192';
 import { SKILLS, LINE_SKILLS, prng } from './bot.mjs';
 import { scoreLines } from './lines.mjs';
 import { play, BAND, BOSSES, twistsFor, lookFor, roomLines, strategyPays } from './room-play.mjs';
@@ -61,6 +63,38 @@ function chainLines(levels, worlds) {
 }
 
 const old = !existsSync(OUT) ? null : JSON.parse(readFileSync(OUT, 'utf8'));
+const RE = opt('--relines', null)?.split(',');
+if (RE) {
+  const seen = new Map(), at = (id) => Object.values(BAND).flat().concat(BOSSES).find((b) => b.id === id); let n = 0;
+  const say = (p) => `sharp ${Math.round(p.sharp * 100)}% avg ${Math.round(p.average * 100)}% rough ${Math.round(p.rough * 100)}%`;
+  for (const e of old?.weeks ?? []) {
+    if (e.week < FROM || !e.rooms.some((r) => RE.includes(r.base))) continue;
+    e.rooms.forEach((r, i) => {
+      if (!RE.includes(r.base)) return;
+      const b = at(r.base), key = `${r.base}+${r.twist}`;
+      if (!seen.has(key)) seen.set(key, roomLines(weekLevel(b.L, e.week, i, { twist: r.twist, look: r.look }), b.world, SEEDS));
+      const { tiers, pass } = seen.get(key);
+      if (tiers) { r.tiers = tiers; r.d = b.d; } else console.log(`  ${e.week} ${key}: NOT MEASURED, under half the time one way (${say(pass)})`);
+    });
+    const run = () => chainLines(e.rooms.map((r, i) => weekLevel(at(r.base).L, e.week, i, r)), e.rooms.map((r) => at(r.base).world));
+    let C = run();
+    // too hard a chain now: the edited rooms in it try their other twists, one room at a time, until the week is one the average bot gets through
+    for (const r of C.tiers ? [] : e.rooms.filter((x) => RE.includes(x.base))) {
+      const b = at(r.base), was = { ...r };
+      for (const twist of twistsFor(b).filter((k) => !e.rooms.some((x) => x.twist === k))) {
+        const key = `${r.base}+${twist}`, look = lookFor(b, twist); if (!seen.has(key)) seen.set(key, roomLines(weekLevel(b.L, e.week, 0, { twist, look }), b.world, SEEDS));
+        const m = seen.get(key); if (!m.tiers) continue;
+        Object.assign(r, { twist, look, tiers: m.tiers, d: b.d }); C = run(); if (C.tiers) { console.log(`  ${e.week} ${r.base}: ${was.twist} → ${twist}`); break; }
+      }
+      if (C.tiers) break; Object.assign(r, was);
+    }
+    if (C.tiers) { e.tiers = { ...C.tiers, source: `scripts/weekly-rooms.mjs --relines: the whole chain on three hits, ${SEEDS} seeds a skill an orientation, each line the lower; got through ${say(C.pass)}` }; n++; }
+    console.log(`${e.week} ${e.rooms.map((r) => r.base).join(' → ')}  ${C.tiers ? `S/A/B/C ${C.tiers.S}/${C.tiers.A}/${C.tiers.B}/${C.tiers.C}` : 'CHAIN NOT MEASURED'}  (${say(C.pass)})`);
+  }
+  writeFileSync(OUT, JSON.stringify(old, null, 1) + '\n');
+  console.log(`\n✔ levels/weekly.json: ${n} weeks' lines measured again`);
+  process.exit(0);
+}
 const kept = args.includes('--keep') && old && !DRY ? old.weeks.filter((e) => e.week < FROM) : [];
 const weeks = [...kept];
 // a room with a twist measures the same whatever the week (the sim reads neither the week nor the room's place in it),
