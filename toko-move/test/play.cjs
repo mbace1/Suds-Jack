@@ -591,7 +591,10 @@ server.listen(0, '127.0.0.1', async () => {
       const info0 = await page.evaluate(() => window.__tm3.board());
       ok(`the board stands on the ground: a solved sea, ${info0.streets} streets, ${info0.marks} landmarks`, info0.ground && info0.sea >= 1 && info0.islands >= 40 && info0.streets > 1000 && info0.marks >= 6);
       await page.tap('#play');
-      for (let i = 0; i < 400; i++) { const s = await look(page); if (s.board && s.busy) break; if (!s.busy && s.buttons.length) { await page.tap('#v3panel .eventOpt[data-i="0"]').catch(() => {}); await page.waitForTimeout(250); } else await page.waitForTimeout(40); }
+      // (watched frame by frame in the page: a short walk can come and go between two looks from out here)
+      const onBoard = () => window.__tm3.busy() && !!window.__tm3.board().view && document.getElementById('v3board').classList.contains('on');
+      for (let i = 0; i < 40; i++) { const s = await look(page); if (!s.busy && s.buttons.length) await page.tap('#v3panel .eventOpt[data-i="0"]').catch(() => {});
+        if (await page.waitForFunction(onBoard, null, { timeout: 1500, polling: 'raf' }).then(() => true, () => false)) break; }
       await page.waitForTimeout(150);
       const { view, ms } = await page.evaluate(() => window.__tm3.board());
       const { seaRings, isSea } = await import(require('url').pathToFileURL(path.join(ROOT, 'toko-move/js/sea.js')).href);
