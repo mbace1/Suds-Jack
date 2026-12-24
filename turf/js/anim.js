@@ -208,7 +208,7 @@ const easeOut = t => 1 - (1 - t) * (1 - t);
 // When a swing lands, for a figure with no strike frames: the release pose's
 // own furthest reach (postureFor's 0.35 of the way through it).
 export const PLATE_CONTACT_MS = CLIPS.attack[0][1] + CLIPS.attack[1][1] * 0.35;
-// The four clips a baked fighter has frames for, by this file's names.
+// The four clips a drawn fighter has frames for, by this file's names.
 const BODY_CLIP = { move: 'run', attack: 'strike', hit: 'hit', death: 'down', idle: 'idle' };
 // Stable per-unit phase for the idle breath. A uid, not an index: a unit's
 // rhythm must not change because somebody died earlier in the array.
@@ -238,7 +238,7 @@ export function facingFor(dgx, dgy) {
 // the moment one of them was reset and the other was not.
 //
 // `onSound(entry, layer)` is told WHEN each sound is due, not merely that
-// something happened: see stage.js. `bodyOf(unit)` names the baked sheet a unit
+// something happened: see stage.js. `bodyOf(unit)` names the packed sheet a unit
 // is drawn from, or null for a single plate.
 export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf = () => null, now: rawNow = () => performance.now(), reduced = false }) {
   // THE HITSTOP CLOCK. Everything in this file reads `now()`, so freezing it
@@ -479,7 +479,7 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
     if (cues.length) animating = true;
     for (const [uid, a] of live) {
       if (a.body) {
-        // A baked fighter's clip runs on its own frame times (bodies.js).
+        // A drawn fighter's clip runs on its own frame times (bodies.js).
         if (a.clip === 'idle') continue;
         const ms = t - a.startedAt, name = BODY_CLIP[a.clip];
         if (frameAt(name, ms) == null) { a.clip = 'idle'; a.i = 0; a.startedAt = t; } else if (a.clip !== 'death' || ms < 700) animating = true;
@@ -575,8 +575,8 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
         const clip = a ? BODY_CLIP[a.clip] : 'idle';
         // Off step with one another, or a row of six breathes like a choir.
         const ms = clip === 'idle' ? now() + hashUid(unit.uid) % 960 : now() - a.startedAt;
-        const col = frameAt(clip, ms) ?? frameAt('idle', 0);
-        return { body, col, row: a && a.back ? 1 : 0, mirror: a ? a.mirror : unit.faction !== 'player' };
+        const f = frameAt(clip, ms) || frameAt('idle', 0);
+        return { body, col: f.col, low: f.low, row: a && a.back ? 1 : 0, mirror: a ? a.mirror : unit.faction !== 'player' };
       }
       const prefix = prefixFor(unit);
       if (!prefix) return null;
@@ -625,7 +625,7 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
     // per-unit and postureFor is deliberately pure.
     postureFor(unit) {
       const a = live.get(unit.uid), t = now();
-      // A baked fighter's motion is in its frames; the card must not add its own.
+      // A drawn fighter's motion is in its frames; the card must not add its own.
       if (bodyOf(unit)) return postureFor(null, null, t);
       const walk = (tweens.get(unit.uid) || []).find(tw => tw.dur !== SHOVE_MS && t >= tw.at && t < tw.at + tw.dur);
       const p = postureFor(a, walk ? { fgx: walk.dur / 230, fgy: 0, dur: walk.dur, startedAt: walk.at } : null, t);

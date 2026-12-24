@@ -9,6 +9,7 @@ import { magOf, roundsLeft } from './ammo.js?v=3';
 import { incomingArrivals, incomingThreats } from './combat.js?v=23';
 import { drawStandee, footprint } from './standee.js?v=3';
 import { mstCut } from './mstcut.js?v=2';
+import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND } from './bodies.js?v=1';
 import { MST_ART, MST_PROPS } from './mstart.js?v=1';
 
 export const TILE_W = 32, TILE_H = 16, UNIT_H = 18;
@@ -55,8 +56,11 @@ const imageCache = new Map();
 // 1px dark outline); 'painted' draws the plate as it was through v44. A
 // comparison rather than a decision, so it is a switch — the same rule
 // slaykallio's `figures`/`art` toggles follow.
-export const FIGURE_LOOKS = ['mst', 'painted'];
-let figureLook = 'mst';
+// 'moving' (v46) is 'mst' with drawn animation for every fighter that has a
+// sheet (bodies.js), and 'mst' for everyone who does not.
+export const FIGURE_LOOKS = ['moving', 'mst', 'painted'];
+let figureLook = 'moving';
+const pixelLook = () => figureLook !== 'painted';
 export function setFigureLook(v) { if (FIGURE_LOOKS.includes(v)) figureLook = v; }
 export function getFigureLook() { return figureLook; }
 // The figure's own pixel grid: how many pixels tall a standing body is.
@@ -268,7 +272,7 @@ function drawFloor(g, layout, grid, fullCover, partialCover) {
       // Tactics' way, not a near-black 55% outline on every tile — which
       // is what made the whole board read as murk. The checker is halved
       // for the same reason; a tile is told from its neighbour by the line.
-      if (figureLook === 'mst') {
+      if (pixelLook()) {
         fill[3] *= 0.5;
         g.diamond(x, y, TILE_W, TILE_H, rgba(fill), 'rgba(214,224,236,0.16)', 0.5);
       } else {
@@ -588,7 +592,11 @@ function drawUnit(g, layout, unit, isSelected, anim) {
   // playing, or null for the twelve characters that have no frame set yet —
   // those keep the single static plate they already had.
   const frame = anim ? anim.spriteFor(unit) : null;
-  const src = frame ? frame.src : unit.sprite;
+  if (frame && frame.body) {
+    const sheet = getImageEntry(`art-src/sprites/bodies/${frame.body}.png`);
+    if (sheet.loaded) { drawBody(g, sheet, frame, x, feetY, anim.flashFor(unit)); return drawPlate(g, unit, anim, x, feetY - SPRITE_H); }
+  }
+  const src = frame && !frame.body ? frame.src : unit.sprite;
   let entry = src ? getImageEntry(src) : null;
   // The scale reference: this character's idle frame, so every pose of the
   // same character is drawn at ONE scale and a crouch stays shorter than a
@@ -599,8 +607,8 @@ function drawUnit(g, layout, unit, isSelected, anim) {
   // The MST cut replaces the entry wholesale: its own canvas, its own ink
   // bounds, and a reference height that IS the figure grid, so the scale
   // below maps MST_H pixels onto SPRITE_H board pixels for every character.
-  const authored = figureLook === 'mst' ? authoredFor(src, MST_ART) : null;
-  const mst = authored || (figureLook === 'mst' ? mstEntryFor(entry, refEntry) : null);
+  const authored = pixelLook() ? authoredFor(src, MST_ART) : null;
+  const mst = authored || (pixelLook() ? mstEntryFor(entry, refEntry) : null);
   if (mst) {
     entry = mst;
     // An authored frame of a posed character is drawn at the SAME scale as
@@ -659,9 +667,15 @@ function drawUnit(g, layout, unit, isSelected, anim) {
     g.ctx.restore();
   }
 
+  drawPlate(g, unit, anim, x, topY);
+}
+
+// Everything that hangs over a fighter's head.
+function drawPlate(g, unit, anim, x, topY) {
   // HP bar — not over a body that is mid-death-clip, where it would read as
   // an empty track floating above a corpse.
-  if (unit.hp <= 0) return;
+  const hp = anim ? anim.hpFor(unit) : unit.hp;
+  if (hp <= 0 || (anim && anim.isDying(unit))) return;
   // THE NAMEPLATE (v45). The role glyph used to be drawn at topY + 8, which
   // on every figure is the face or the chest — a black slash across the one
   // part of the art that says who this is. It lives on a plate above the
@@ -676,7 +690,7 @@ function drawUnit(g, layout, unit, isSelected, anim) {
   if (unit.role === 'melee') g.line(x - 8.4, hpY + 1.6, x - 5.6, hpY - 0.6, PAL.INK, null, 0.8);
   else if (unit.role === 'ranged') g.disc(x - 7, hpY + 0.5, 0.8, PAL.INK);
   else g.line(x - 8.5, hpY + 0.5, x - 5.5, hpY + 0.5, PAL.INK, null, 0.8);
-  const trackX = x - 4, trackW = 13, frac = Math.max(0, unit.hp / unit.maxHp);
+  const trackX = x - 4, trackW = 13, frac = Math.max(0, hp / unit.maxHp);
   g.p(trackX, hpY - 1, trackW, 3, PAL.HP_TRACK);
   const hpColor = frac > 0.5 ? PAL.HP_GOOD : frac > 0.25 ? PAL.HP_MID : PAL.HP_BAD;
   g.ctx.fillStyle = hpColor;
@@ -714,6 +728,26 @@ function drawUnit(g, layout, unit, isSelected, anim) {
     }
   }
 }
+// One drawing of an animated fighter, set down by its feet on the board's real
+// pixels: a sprite resting between two pixels shimmers as it walks.
+function drawBody(g, sheet, frame, x, feetY, flash) {
+  const c = g.ctx, s = SPRITE_H / STAND, snap = v => Math.round(v * SUPERSAMPLE) / SUPERSAMPLE;
+  const sx = frame.col * CELL_W, sy = frame.row * CELL_H, top = FOOT_Y - Math.round(STAND * 0.45);
+  const paint = () => {
+    if (!frame.low) { c.drawImage(sheet.img, sx, sy, CELL_W, CELL_H, -FOOT_X * s, -FOOT_Y * s, CELL_W * s, CELL_H * s); return; }
+    // The breath: everything above the belt one pixel lower, over the legs.
+    c.drawImage(sheet.img, sx, sy + top, CELL_W, CELL_H - top, -FOOT_X * s, (top - FOOT_Y) * s, CELL_W * s, (CELL_H - top) * s);
+    c.drawImage(sheet.img, sx, sy, CELL_W, top, -FOOT_X * s, (1 - FOOT_Y) * s, CELL_W * s, top * s);
+  };
+  c.save();
+  c.imageSmoothingEnabled = false;
+  c.translate(snap(x), snap(feetY));
+  if (frame.mirror) c.scale(-1, 1);
+  paint();
+  if (flash > 0) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = flash > 0.45 ? 0.85 : 0.3; paint(); }
+  c.restore();
+}
+
 // Draws the real sprite, anchored so the character's actual FEET (entry's
 // scanned ink bounds — see scanInkBounds) land on feetY, not the bottom of
 // the source canvas, which is usually many transparent rows lower. Returns
@@ -1146,7 +1180,9 @@ function drawCursor(g, layout, state) {
 // CSS magnifies that back up ~3x on a phone. The detail is thrown away once
 // and the loss is then enlarged — which is what "very pixelated" was.
 // Supersampling keeps the art's own resolution instead of discarding it.
-export const SUPERSAMPLE = 3;
+// v46: 4, so one figure pixel (half a board pixel) is exactly two real ones.
+// At 3 it was one and a half, and every sprite had uneven pixels.
+export const SUPERSAMPLE = 4;
 
 export function render(canvas, state, layout, anim = null) {
   lastRenderArgs = { canvas, state, layout, anim };
@@ -1197,12 +1233,14 @@ export function render(canvas, state, layout, anim = null) {
     // A unit at hp 0 keeps drawing for as long as its death clip is playing —
     // filtered on hp alone the corpse vanishes on the very frame the clip
     // starts, and the death animation is never seen at all.
-    ...state.units.filter(u => u.hp > 0 || (anim && anim.isDying(u))).map(u => ({
-      depth: u.x + u.y,
+    ...state.units.filter(u => u.hp > 0 || (anim && (anim.isDying(u) || anim.hpFor(u) > 0))).map(u => ({
+      // The fallen lie under whoever stands on or behind their tile.
+      depth: u.x + u.y - (u.hp > 0 ? 0 : 0.6),
       draw: () => drawUnit(g, layout, u, state.selected === u.uid, anim),
     })),
   ].sort((a, b) => a.depth - b.depth);
   for (const d of drawables) d.draw();
+  if (anim) for (const f of anim.effects()) drawEffect(g, layout, f);
 
   if (state.turn === 'player') {
     drawTelegraph(g, layout, state);
@@ -1217,6 +1255,38 @@ export function render(canvas, state, layout, anim = null) {
   // Damage numbers last, above every unit and overlay: a number that a
   // later-drawn sprite paints over is a number the player does not read.
   if (anim) for (const f of anim.floaters()) drawFloater(g, layout, f);
+}
+
+// What a blow throws off, on the figures' own pixel grid: flat, hard-edged and
+// gone in a few frames. A burst is a drawn thing here, not a particle system.
+const FX_PX = SPRITE_H / MST_H;
+const FX = {
+  spark: ['..w..', '.wyw.', 'wyyyw', '.wyw.', '..w..'],
+  burst: ['w....w....w', '.w...w...w.', '..wy.w.yw..', '...yyyyy...', '...yyoyy...', 'wwwyoooywww', '...yyoyy...', '...yyyyy...', '..wy.w.yw..', '.w...w...w.', 'w....w....w'],
+  muzzle: ['......w....', '..yyyyw....', 'wwyyyyyyyww', '..yyyyw....', '......w....'],
+};
+const FX_INK = { w: '#fffbe8', y: '#ffd27a', o: '#ff8a3c' };
+function drawEffect(g, layout, f) {
+  const at = toScreen(layout, f.gx, f.gy), c = g.ctx;
+  if (f.kind === 'dust') {
+    const n = f.k < 0.5 ? 2 : 1;
+    c.fillStyle = f.k < 0.5 ? '#b9ab98' : '#8d8274';
+    for (const [dx, dy] of [[-5, 0], [4, 1], [-1, -1], [7, -1], [-8, 1]]) {
+      c.fillRect(Math.round((at.x + dx * (0.5 + f.k * 0.9)) * 2) / 2, Math.round((at.y - 2 + dy - f.k * 4) * 2) / 2, n, n);
+    }
+    return;
+  }
+  const art = FX[f.kind];
+  if (!art) return;
+  // Two sizes, never a smooth zoom: it is drawn big, then it is breaking up.
+  const grow = f.kind === 'muzzle' ? 1 : f.k < 0.35 ? 2 : 3, px = FX_PX * grow;
+  const cx = at.x + (f.kind === 'muzzle' ? f.dir * 13 : 0), cy = at.y - SPRITE_H * 0.55;
+  const w = art[0].length, h = art.length;
+  art.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === '.' || (f.k > 0.5 && (x + y) % 2) || (f.k > 0.35 && ch === 'o')) return;
+    c.fillStyle = FX_INK[ch];
+    c.fillRect(Math.round((cx + (f.dir < 0 ? w - 1 - x - w / 2 : x - w / 2) * px) * 2) / 2, Math.round((cy + (y - h / 2) * px) * 2) / 2, px, px);
+  }));
 }
 
 // A hit's damage, rising and fading off the tile it landed on. Colour carries

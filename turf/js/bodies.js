@@ -1,52 +1,61 @@
-// THE FIGHTERS THAT MOVE (v46): which frame of a baked sheet is on screen.
+// THE FIGHTERS THAT MOVE (v46): which drawing of a packed sheet is on screen.
 //
 // Pure — no DOM, no clock — so a bare-node gate holds every timing. The sheets
-// are baked by tools/bodies/bake.cjs, which imports ORDER from here, so the
-// picture and the table that reads it cannot fall out of step.
+// are packed by tools/clips/pack.py out of the finished clips in
+// art-src/sprites/cast/.
 //
-// One sheet per fighter: a row per facing (toward the camera, away from it),
-// a column per frame. Both rows face RIGHT; left is the same row mirrored.
+// One sheet per fighter: a column per drawing, a row per facing. Row 0 looks
+// DOWN-right along a tile edge, row 1 UP-right; mirrored, that is the board's
+// four directions. Nobody ever looks flat left or right.
 
 export const CELL_W = 128, CELL_H = 104;
+// Who has a drawn sheet, by unit or enemy id. Everyone else keeps one plate.
+export const BODY_SHEETS = new Set([
+  'cleaver', 'denny', 'deuce', 'grunt_alfie', 'grunt_barfly', 'grunt_beard', 'grunt_chain',
+  'grunt_curt', 'grunt_duffy', 'grunt_hollow', 'grunt_milo', 'grunt_ragged', 'grunt_runt', 'grunt_sable',
+  'grunt_smoke', 'grunt_spike', 'grunt_tanner', 'grunt_track', 'gunner', 'knuckle', 'leopard',
+  'otter', 'reed', 'rook', 'sledge', 'vex',
+]);
 // Where the feet stand inside a cell, and how tall a standing fighter is.
-export const FOOT_X = 64, FOOT_Y = 78, STAND = 56;
+export const FOOT_X = 64, FOOT_Y = 84, STAND = 58;
 
-// m/t name the pose and how far through it; the bake reads those. ms is how
-// long it holds; the board reads that.
-const strike = (t, ms, extra) => ({ m: 'strike', t, ms, ...extra });
+// THE FIFTEEN DRAWINGS, in sheet order (the packer's NAMES; a gate compares
+// them). Few and strong rather than many and weak: a pixel sprite is read as a
+// run of held poses.
+export const NAMES = ['idle', 'run1', 'run2', 'run3', 'run4', 'ready', 'windup', 'contact', 'follow', 'recover', 'impact', 'recoil', 'stagger', 'buckle', 'down'];
+const f = (d, ms, more) => ({ d: NAMES.indexOf(d), ms, ...more });
+
+// Which drawing, for how long. The two guides are the owner's: FINAL FANTASY
+// TACTICS for standing and walking (nobody is ever quite still, a walk is four
+// drawings, two facings mirrored cover the four tile directions) and METAL SLUG
+// TACTICS for a blow (hold the wind-up, land it in one drawing, take your time
+// coming out). The hold is what makes it read: a swing with no wait before it
+// is only a blur. `low` drops the body one pixel onto its legs, so a sprite
+// breathes without a second drawing.
 export const CLIPS = {
-  idle: [0, 0.25, 0.5, 0.75].map(t => ({ m: 'idle', t, ms: 240 })),
-  run: [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ m: 'walk', t: i / 8, ms: 48 })),
-  // Gather, HOLD, then the blow in one frame and a long finish. The hold is
-  // what makes it read: a swing with no wait before it is only a blur.
-  strike: [
-    strike(0.12, 40), strike(0.24, 50), strike(0.34, 130),
-    strike(0.44, 90, { contact: true, smear: [0.35, 0.44] }), strike(0.52, 60, { smear: [0.41, 0.52] }),
-    strike(0.58, 110), strike(0.72, 80), strike(0.86, 80),
-  ],
-  hit: [[0.10, 50], [0.18, 70], [0.40, 110], [0.62, 80], [0.82, 70]].map(([t, ms]) => ({ m: 'hit', t, ms })),
-  down: [[0.10, 50], [0.24, 80], [0.40, 80], [0.52, 60], [0.68, 60], [1, Infinity]].map(([t, ms]) => ({ m: 'down', t, ms })),
+  idle: [f('idle', 520), f('idle', 440, { low: 1 })],
+  run: [f('run1', 80), f('run2', 80), f('run3', 80), f('run4', 80)],
+  strike: [f('ready', 50), f('windup', 180), f('contact', 130, { contact: true }), f('follow', 150), f('recover', 110)],
+  hit: [f('impact', 90), f('recoil', 170), f('impact', 70)],
+  down: [f('impact', 70), f('stagger', 130), f('buckle', 150), f('down', Infinity)],
 };
-export const ORDER = Object.values(CLIPS).flat();
-const START = {};
-{ let n = 0; for (const [k, v] of Object.entries(CLIPS)) { START[k] = n; n += v.length; } }
 
 export const LOOPS = new Set(['idle', 'run']);
-const sum = list => list.reduce((n, f) => n + f.ms, 0);
+const sum = list => list.reduce((n, x) => n + x.ms, 0);
 /** How long one pass of a clip takes. */
 export const clipMs = name => sum(CLIPS[name]);
 /** When the blow lands, measured from the start of the swing. */
-export const CONTACT_MS = sum(CLIPS.strike.slice(0, CLIPS.strike.findIndex(f => f.contact)));
+export const CONTACT_MS = sum(CLIPS.strike.slice(0, CLIPS.strike.findIndex(x => x.contact)));
 
-/** The sheet column for a clip at `ms`, or null once a one-shot has ended. */
+/** What to draw for a clip at `ms` ({ col, low }), or null once it has ended. */
 export function frameAt(name, ms) {
   const list = CLIPS[name];
   if (!list) return null;
   let t = Math.max(0, ms);
   if (LOOPS.has(name)) t %= clipMs(name);
-  for (let i = 0; i < list.length; i++) {
-    if (t < list[i].ms) return START[name] + i;
-    t -= list[i].ms;
+  for (const x of list) {
+    if (t < x.ms) return { col: x.d, low: x.low || 0 };
+    t -= x.ms;
   }
   return null;
 }
