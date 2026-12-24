@@ -1955,3 +1955,7 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **Not affected:** All You Can Hear, Not Yet Listed. Both stay on hold.
 - **New candidate to pitch on Saturday: "The Same Drawing" (Lahti data centre).** See HS-SCOUT.md, same date.
 - **RFH stays paused until Saturday evening, 26 Dec.** Full Finnish sweep then. **yle.fi can be opened from this session,** so Yle items should be read at source from now on.
+
+## 24 Dec 2026, 07:16 check (light run)
+- **Field Trip stays on hold.** The origin of the object shot down on 23 Dec is still open, and the first official-source reports point to Ukraine, not Russia. That makes any quick joke about it riskier. See HS-SCOUT.md, same date.
+- **RFH stays paused until Saturday evening, 26 Dec.** To pitch then: "The Same Drawing" (Lahti) and the four-states suit.

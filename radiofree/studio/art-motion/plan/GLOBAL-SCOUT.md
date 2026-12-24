@@ -2411,3 +2411,7 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **Four states v. nine AI developers (D.R.I., filed 16 Dec):** no ruling, hearing date or new reply found. Added detail, from a search summary only: the counts are said to be negligence, public nuisance, abnormally dangerous activity and a breach of the federal children's online privacy law (malwarebytes.com, December; not reachable from this session, UNREAD). The filing at riag.ri.gov is still not reachable.
 - **New suits dated 22-23 Dec:** none found with the standing terms. California v. OpenAI came up again; it is the 16 Nov suit, already logged. The "22 December" result is the authors' copyright suit of 2025, not 2026.
 - **Data-centre NDAs:** nothing dated December 2026 found.
+
+## 24 Dec 2026, 07:16 check (light run: RFH is paused until Sat 26 Dec; search summaries only for this file)
+- **Four states v. nine AI developers (D.R.I., No. 1:26-cv-00944):** no ruling and no hearing date found. New details, from summaries only, UNREAD: the complaint is 111 pages; **the motion to stop training is aimed only at the five US companies, not at the four Chinese ones** (a film must not say all nine are asked to stop now); one outlet says the states expect a 14-hour evidentiary hearing. Sources: ppc.land/four-states-sue-openai-and-8-other-ai-firms-to-force-outside-safety-checks ; stockanalysis.com/news/states-sue-halt-frontier-ai-training
+- **New suits dated 23-24 Dec:** none found with the standing terms.

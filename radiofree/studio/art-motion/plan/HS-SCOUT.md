@@ -2082,3 +2082,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **BIG NEWS, NOT A CANDIDATE (Yle, 23 Dec, READ):** the Finnish Air Force shot down an object, "a drone or a missile", over Pyhäjärvi at 11:55. It had crossed the eastern border at 11:18. The origin has not been given officially; the Air Force says no military threat is directed at Finland. The Border Guard has opened an investigation and will report on Thursday. No public warning was issued. Sources: yle.fi/a/74-20263911, yle.fi/a/74-20263881, yle.fi/a/74-20263927.
   - **Do not make a film of it now.** See RFH-NEXT.md, same date, for what it does to Field Trip.
 - **Reactions, Lavansaari:** no new December coverage found.
+
+## 24 Dec 2026, 07:16 check (light run; Yle READ at source, the rest search summaries)
+- **Pyhäjärvi shoot-down, follow-up (yle.fi/a/74-20263911, updated 03:27, READ):** police searched through the night and found nothing certain; some signs are to be checked in daylight. **HS, as reported by Yle: an official source says the working assumption is that the object was Ukrainian,** and that nothing is sure yet. The Defence Forces say it flew a straight line from the south-east, from the Russian side. The defence minister says nobody can be ruled out. The Border Guard was to report on Thursday.
+- **Also seen, not a candidate:** Foreign Policy, as reported by Yle, says Finnish authorities prevented a new cable break in the Baltic in December after a tip about a suspected shadow-fleet ship (yle.fi/a/74-20263950, READ). One columnist's report.
+- **New Trade Secret–type story:** none found (one Finnish search only). **Lahti, "The Same Drawing":** not searched again today.
