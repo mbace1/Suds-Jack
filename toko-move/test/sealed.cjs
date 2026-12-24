@@ -49,6 +49,13 @@ const look = () => {
   const sealedOffer = q('#jobBoard .jobOffer:not([disabled])').find(b => /SEALED/.test(b.innerText));
   if (q('.eventCard button').length) return { ...out, phase: 'event', card: document.querySelector('.eventCard .evLine')?.textContent || '', buttons: q('.eventCard button').map(b => b.innerText.replace(/\s+/g, ' ')) };
   if (q('#getOff').length) return { ...out, phase: 'getoff', sel: '#getOff' };
+  // the label says which line brings you there: take the way that ends on it, as the card asks, and let the others go by
+  if (j && !j.sealed.revealed && !st?.ride) {
+    const ways = [...document.querySelectorAll('.catchChoice')], mine = ways.filter(b => { const l = b.parentElement?._choices?.[Number(b.dataset.choice)]?.legs?.at(-1)?.line; return l && (l.family || l.label.match(/^M?\d*/)[0]) === j.sealed.family; });
+    const now = mine.find(b => b.classList.contains('lit') && vis(b));
+    if (now) return { ...out, phase: 'catch', sel: `.catchChoice.lit[data-choice="${now.dataset.choice}"]` };
+    if (mine.length && q('.catchChoice.lit').length) return { ...out, phase: 'pass' };
+  }
   if (q('.catchChoice.lit').length) return { ...out, phase: 'catch', sel: '.catchChoice.lit:not([disabled])' };
   if (!ch.active && sealedOffer) return { ...out, phase: 'sealedOffer', offerText: sealedOffer.innerText.replace(/\s+/g, ' '), sel: `#jobBoard .jobOffer[data-id="${sealedOffer.dataset.id}"]` };
   if (!ch.active && q('#jobBoard .jobOffer:not([disabled])').length) return { ...out, phase: 'jobs', sel: '#jobBoard .jobOffer:not([disabled])' };
@@ -59,7 +66,7 @@ const look = () => {
 async function play(page, { kiosk = false } = {}) {
   await page.evaluate(() => window.__tm.flow.clock.setPaused(true));
   const log = { offered: null, card: null, buttons: null, took: false, leaks: [], named: [], opened: null, end: null };
-  let held = 0;
+  let held = 0, seen = 0;
   for (let i = 0; i < 6000; i++) {
     const s = await page.evaluate(look);
     if (s.sealed) {
@@ -76,6 +83,7 @@ async function play(page, { kiosk = false } = {}) {
       const sel = sealedCard && kiosk ? '.eventCard button:not([disabled]) >> nth=1' : '.eventCard button:not([disabled])';
       await page.locator(sel).first().tap({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(60); continue;
     }
+    if (s.pend && kiosk && seen++ < 40) { await page.waitForTimeout(80); continue; }   // the card is dealt and not drawn yet: wait for it, as a person would
     if (s.sel) { await page.tap(s.sel, { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(60); continue; }
     if (s.due && held++ < 8) { await page.waitForTimeout(80); continue; }
     held = 0;
@@ -89,9 +97,7 @@ server.listen(0, '127.0.0.1', async () => {
   const browser = await chromium.launch();
   try {
     // ── ride and watch
-    // (v3.31: the weekday network; this tapper takes the first line that lights, and on
-    // shifts 3 and 5 that is the one the label names)
-    for (const q of ['?shift=3', '?shift=5']) {
+    for (const q of ['?shift=1', '?shift=2']) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
       const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e).slice(0, 140)));
       await boot(page, `${base}/toko-move/${q}`);
