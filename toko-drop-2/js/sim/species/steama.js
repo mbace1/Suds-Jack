@@ -3,12 +3,12 @@
 // on the floor where it stands (api.fire.hazard: it hurts to stand in) and a
 // slow ring of shots. Its cloud is what makes it a place rather than a body:
 // kill it in the open, or fight round the steam. Seeded: w.rng only.
-import { steerTo } from './base.js?v=196';
+import { steerTo } from './base.js?v=197';
 
 const range = (w, [a, b]) => a + w.rng.next() * (b - a);
 
 export default {
-  init(w, g, api) { const S = api.S(g); g.s.t = range(w, S.every); g.s.venting = false; },
+  init(w, g, api) { const S = api.S(g); g.s.t = range(w, w.mode !== 'campaign' && S.first ? S.first : S.every); g.s.venting = false; },
 
   step(w, g, dt, api) {
     const S = api.S(g), s = g.s, h = w.hero;

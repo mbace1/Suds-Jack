@@ -1297,6 +1297,2814 @@
     "C": 120000,
     "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 56% rough 0%"
    }
+  },
+  {
+   "week": "2027-04-05",
+   "rooms": [
+    {
+     "base": "eddy",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 6200,
+      "A": 4300,
+      "B": 3900,
+      "C": 3500
+     }
+    },
+    {
+     "base": "first-swarm",
+     "twist": "sweep",
+     "look": "cistern",
+     "d": 4,
+     "tiers": {
+      "S": 280000,
+      "A": 230000,
+      "B": 210000,
+      "C": 160000
+     }
+    },
+    {
+     "base": "flotsam",
+     "twist": "dark",
+     "look": "grid",
+     "d": 4,
+     "tiers": {
+      "S": 53000,
+      "A": 29000,
+      "B": 26000,
+      "C": 19000
+     }
+    },
+    {
+     "base": "bellows",
+     "twist": "current",
+     "look": "river",
+     "d": 7,
+     "tiers": {
+      "S": 19500,
+      "A": 11000,
+      "B": 7200,
+      "C": 5300
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "bank",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 10000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 370000,
+    "A": 290000,
+    "B": 260000,
+    "C": 230000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 69% rough 0%"
+   }
+  },
+  {
+   "week": "2027-04-12",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 9800,
+      "A": 8600,
+      "B": 7700,
+      "C": 6200
+     }
+    },
+    {
+     "base": "splitter",
+     "twist": "bank",
+     "look": "cistern",
+     "d": 4,
+     "tiers": {
+      "S": 7000,
+      "A": 6300,
+      "B": 5000,
+      "C": 3300
+     }
+    },
+    {
+     "base": "bubble-bath",
+     "twist": "dark",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 5100,
+      "A": 4600,
+      "B": 4100,
+      "C": 3700
+     }
+    },
+    {
+     "base": "orbit",
+     "twist": "current",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 100000,
+      "A": 90000,
+      "B": 81000,
+      "C": 73000
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "flawless",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16500,
+      "A": 15000,
+      "B": 13500,
+      "C": 12000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 140000,
+    "A": 125000,
+    "B": 115000,
+    "C": 105000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
+   }
+  },
+  {
+   "week": "2027-04-19",
+   "rooms": [
+    {
+     "base": "first-light",
+     "twist": "current",
+     "look": "river",
+     "d": 1,
+     "tiers": {
+      "S": 48000,
+      "A": 43000,
+      "B": 39000,
+      "C": 35000
+     }
+    },
+    {
+     "base": "lights-out",
+     "twist": "updraft",
+     "look": "boiler",
+     "d": 4,
+     "tiers": {
+      "S": 22000,
+      "A": 18500,
+      "B": 16500,
+      "C": 15000
+     }
+    },
+    {
+     "base": "pulse",
+     "twist": "slip",
+     "look": "grid",
+     "d": 5,
+     "tiers": {
+      "S": 35000,
+      "A": 29000,
+      "B": 26000,
+      "C": 23000
+     }
+    },
+    {
+     "base": "breath",
+     "twist": "dark",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 49000,
+      "A": 28000,
+      "B": 24000,
+      "C": 18000
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "bank",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 10000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 170000,
+    "A": 135000,
+    "B": 120000,
+    "C": 110000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 88% rough 0%"
+   }
+  },
+  {
+   "week": "2027-04-26",
+   "rooms": [
+    {
+     "base": "the-pull",
+     "twist": "flawless",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 14500,
+      "A": 9800,
+      "B": 8600,
+      "C": 6900
+     }
+    },
+    {
+     "base": "three-rings",
+     "twist": "escalate",
+     "look": "grid",
+     "d": 3,
+     "tiers": {
+      "S": 36000,
+      "A": 32000,
+      "B": 29000,
+      "C": 26000
+     }
+    },
+    {
+     "base": "slug-run",
+     "twist": "slip",
+     "look": "ice",
+     "d": 5,
+     "tiers": {
+      "S": 10500,
+      "A": 9300,
+      "B": 7000,
+      "C": 2900
+     }
+    },
+    {
+     "base": "needle",
+     "twist": "white",
+     "look": "sewer",
+     "d": 7,
+     "tiers": {
+      "S": 21000,
+      "A": 18500,
+      "B": 14000,
+      "C": 11500
+     }
+    },
+    {
+     "base": "pack-ice",
+     "twist": "bank",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 18500,
+      "A": 13500,
+      "B": 8300,
+      "C": 5600
+     }
+    }
+   ],
+   "tiers": {
+    "S": 98000,
+    "A": 86000,
+    "B": 77000,
+    "C": 69000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+   }
+  },
+  {
+   "week": "2027-05-03",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 9800,
+      "A": 8600,
+      "B": 7700,
+      "C": 6200
+     }
+    },
+    {
+     "base": "undertow",
+     "twist": "slip",
+     "look": "ice",
+     "d": 6,
+     "tiers": {
+      "S": 9300,
+      "A": 5100,
+      "B": 4600,
+      "C": 3400
+     }
+    },
+    {
+     "base": "skate",
+     "twist": "dark",
+     "look": "deep",
+     "d": 8,
+     "tiers": {
+      "S": 9900,
+      "A": 7400,
+      "B": 6700,
+      "C": 5900
+     }
+    },
+    {
+     "base": "bubble-bath",
+     "twist": "current",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 5200,
+      "A": 4700,
+      "B": 4200,
+      "C": 3800
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "bank",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 10000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 51000,
+    "A": 43000,
+    "B": 39000,
+    "C": 35000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
+   }
+  },
+  {
+   "week": "2027-05-10",
+   "rooms": [
+    {
+     "base": "eddy",
+     "twist": "dark",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 6200,
+      "A": 4400,
+      "B": 4000,
+      "C": 3600
+     }
+    },
+    {
+     "base": "three-rings",
+     "twist": "flawless",
+     "look": "grid",
+     "d": 3,
+     "tiers": {
+      "S": 36000,
+      "A": 32000,
+      "B": 29000,
+      "C": 26000
+     }
+    },
+    {
+     "base": "lights-out",
+     "twist": "sweep",
+     "look": "cistern",
+     "d": 4,
+     "tiers": {
+      "S": 23000,
+      "A": 19000,
+      "B": 17000,
+      "C": 15500
+     }
+    },
+    {
+     "base": "orbit",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 100000,
+      "A": 90000,
+      "B": 81000,
+      "C": 73000
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16500,
+      "A": 15000,
+      "B": 13500,
+      "C": 12000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 180000,
+    "A": 160000,
+    "B": 145000,
+    "C": 130000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 81% rough 0%"
+   }
+  },
+  {
+   "week": "2027-05-17",
+   "rooms": [
+    {
+     "base": "first-light",
+     "twist": "coldgun",
+     "look": "driveway",
+     "d": 1,
+     "tiers": {
+      "S": 46000,
+      "A": 41000,
+      "B": 37000,
+      "C": 33000
+     }
+    },
+    {
+     "base": "splitter",
+     "twist": "updraft",
+     "look": "boiler",
+     "d": 4,
+     "tiers": {
+      "S": 7000,
+      "A": 6300,
+      "B": 5700,
+      "C": 5100
+     }
+    },
+    {
+     "base": "skate",
+     "twist": "dark",
+     "look": "deep",
+     "d": 8,
+     "tiers": {
+      "S": 9900,
+      "A": 7400,
+      "B": 6700,
+      "C": 5900
+     }
+    },
+    {
+     "base": "crossfire",
+     "twist": "current",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 12000,
+      "A": 7300,
+      "B": 6600,
+      "C": 3800
+     }
+    },
+    {
+     "base": "pack-ice",
+     "twist": "bank",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 18500,
+      "A": 13500,
+      "B": 8300,
+      "C": 5600
+     }
+    }
+   ],
+   "tiers": {
+    "S": 92000,
+    "A": 78000,
+    "B": 70000,
+    "C": 63000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 56% rough 0%"
+   }
+  },
+  {
+   "week": "2027-05-24",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "bank",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 9700,
+      "A": 8600,
+      "B": 7700,
+      "C": 2900
+     }
+    },
+    {
+     "base": "eddy",
+     "twist": "escalate",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 5500,
+      "A": 4200,
+      "B": 3800,
+      "C": 3400
+     }
+    },
+    {
+     "base": "lights-out",
+     "twist": "slip",
+     "look": "ice",
+     "d": 4,
+     "tiers": {
+      "S": 26000,
+      "A": 23000,
+      "B": 21000,
+      "C": 19000
+     }
+    },
+    {
+     "base": "bubble-bath",
+     "twist": "current",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 5200,
+      "A": 4700,
+      "B": 4200,
+      "C": 3800
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17000,
+      "A": 15500,
+      "B": 14000,
+      "C": 9700
+     }
+    }
+   ],
+   "tiers": {
+    "S": 62000,
+    "A": 56000,
+    "B": 50000,
+    "C": 45000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 88% rough 0%"
+   }
+  },
+  {
+   "week": "2027-05-31",
+   "rooms": [
+    {
+     "base": "the-pull",
+     "twist": "escalate",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 14500,
+      "A": 9800,
+      "B": 8600,
+      "C": 5000
+     }
+    },
+    {
+     "base": "pulse",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 5,
+     "tiers": {
+      "S": 40000,
+      "A": 29000,
+      "B": 26000,
+      "C": 22000
+     }
+    },
+    {
+     "base": "bellows",
+     "twist": "slip",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 16500,
+      "A": 7200,
+      "B": 6300,
+      "C": 5700
+     }
+    },
+    {
+     "base": "crossfire",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 10000,
+      "A": 5500,
+      "B": 5000,
+      "C": 4500
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "sweep",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16500,
+      "A": 15000,
+      "B": 13500,
+      "C": 12000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 95000,
+    "A": 68000,
+    "B": 61000,
+    "C": 55000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 81% rough 0%"
+   }
+  },
+  {
+   "week": "2027-06-07",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "dark",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 15000,
+      "A": 13500,
+      "B": 12000,
+      "C": 9600
+     }
+    },
+    {
+     "base": "gate-run",
+     "twist": "bank",
+     "look": "driveway",
+     "d": 6,
+     "tiers": {
+      "S": 50000,
+      "A": 35000,
+      "B": 23000,
+      "C": 19000
+     }
+    },
+    {
+     "base": "anvil",
+     "twist": "coldgun",
+     "look": "boiler",
+     "d": 7,
+     "tiers": {
+      "S": 4500,
+      "A": 4100,
+      "B": 3700,
+      "C": 3300
+     }
+    },
+    {
+     "base": "bubble-bath",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 5100,
+      "A": 4600,
+      "B": 4100,
+      "C": 3700
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "escalate",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 13000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 93000,
+    "A": 73000,
+    "B": 59000,
+    "C": 53000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 75% rough 0%"
+   }
+  },
+  {
+   "week": "2027-06-14",
+   "rooms": [
+    {
+     "base": "high-ground",
+     "twist": "slip",
+     "look": "ice",
+     "d": 2,
+     "tiers": {
+      "S": 100000,
+      "A": 85000,
+      "B": 77000,
+      "C": 69000
+     }
+    },
+    {
+     "base": "the-pull",
+     "twist": "flawless",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 14500,
+      "A": 9800,
+      "B": 8600,
+      "C": 6900
+     }
+    },
+    {
+     "base": "six-shots",
+     "twist": "updraft",
+     "look": "boiler",
+     "d": 5,
+     "tiers": {
+      "S": 5800,
+      "A": 4100,
+      "B": 3700,
+      "C": 3100
+     }
+    },
+    {
+     "base": "breath",
+     "twist": "bank",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 49000,
+      "A": 29000,
+      "B": 22000,
+      "C": 14500
+     }
+    },
+    {
+     "base": "pack-ice",
+     "twist": "coldgun",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 14000,
+      "A": 11000,
+      "B": 9500,
+      "C": 7500
+     }
+    }
+   ],
+   "tiers": {
+    "S": 165000,
+    "A": 140000,
+    "B": 120000,
+    "C": 110000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 63% rough 0%"
+   }
+  },
+  {
+   "week": "2027-06-21",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "dark",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 15000,
+      "A": 13500,
+      "B": 12000,
+      "C": 9600
+     }
+    },
+    {
+     "base": "salmon",
+     "twist": "current",
+     "look": "river",
+     "d": 3,
+     "tiers": {
+      "S": 21000,
+      "A": 17000,
+      "B": 14000,
+      "C": 11000
+     }
+    },
+    {
+     "base": "slug-run",
+     "twist": "escalate",
+     "look": "river",
+     "d": 5,
+     "tiers": {
+      "S": 12500,
+      "A": 7500,
+      "B": 5600,
+      "C": 3800
+     }
+    },
+    {
+     "base": "crucible",
+     "twist": "slip",
+     "look": "grid",
+     "d": 9,
+     "tiers": {
+      "S": 110000,
+      "A": 86000,
+      "B": 63000,
+      "C": 44000
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17000,
+      "A": 15500,
+      "B": 14000,
+      "C": 9700
+     }
+    }
+   ],
+   "tiers": {
+    "S": 175000,
+    "A": 130000,
+    "B": 115000,
+    "C": 105000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 69% rough 0%"
+   }
+  },
+  {
+   "week": "2027-06-28",
+   "rooms": [
+    {
+     "base": "eddy",
+     "twist": "white",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 5500,
+      "A": 4100,
+      "B": 3700,
+      "C": 3300
+     }
+    },
+    {
+     "base": "three-rings",
+     "twist": "flawless",
+     "look": "grid",
+     "d": 3,
+     "tiers": {
+      "S": 36000,
+      "A": 32000,
+      "B": 29000,
+      "C": 26000
+     }
+    },
+    {
+     "base": "splitter",
+     "twist": "coldgun",
+     "look": "cistern",
+     "d": 4,
+     "tiers": {
+      "S": 6200,
+      "A": 5600,
+      "B": 5000,
+      "C": 4500
+     }
+    },
+    {
+     "base": "crossfire",
+     "twist": "dark",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 10500,
+      "A": 6700,
+      "B": 5700,
+      "C": 4000
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "escalate",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16500,
+      "A": 15000,
+      "B": 13500,
+      "C": 12000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 74000,
+    "A": 65000,
+    "B": 59000,
+    "C": 53000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 56% rough 0%"
+   }
+  },
+  {
+   "week": "2027-07-05",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "sweep",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 13500,
+      "A": 12000,
+      "B": 11000,
+      "C": 8300
+     }
+    },
+    {
+     "base": "flotsam",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 4,
+     "tiers": {
+      "S": 51000,
+      "A": 34000,
+      "B": 25000,
+      "C": 15000
+     }
+    },
+    {
+     "base": "bubble-bath",
+     "twist": "current",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 5200,
+      "A": 4700,
+      "B": 4200,
+      "C": 3800
+     }
+    },
+    {
+     "base": "crucible",
+     "twist": "dark",
+     "look": "grid",
+     "d": 9,
+     "tiers": {
+      "S": 115000,
+      "A": 66000,
+      "B": 56000,
+      "C": 50000
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17000,
+      "A": 15500,
+      "B": 14000,
+      "C": 9700
+     }
+    }
+   ],
+   "tiers": {
+    "S": 200000,
+    "A": 145000,
+    "B": 130000,
+    "C": 115000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
+   }
+  },
+  {
+   "week": "2027-07-12",
+   "rooms": [
+    {
+     "base": "first-light",
+     "twist": "escalate",
+     "look": "driveway",
+     "d": 1,
+     "tiers": {
+      "S": 48000,
+      "A": 43000,
+      "B": 39000,
+      "C": 35000
+     }
+    },
+    {
+     "base": "eddy",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 5200,
+      "A": 4000,
+      "B": 3600,
+      "C": 3200
+     }
+    },
+    {
+     "base": "slug-run",
+     "twist": "slip",
+     "look": "ice",
+     "d": 5,
+     "tiers": {
+      "S": 10500,
+      "A": 9300,
+      "B": 7000,
+      "C": 2900
+     }
+    },
+    {
+     "base": "anvil",
+     "twist": "white",
+     "look": "boiler",
+     "d": 7,
+     "tiers": {
+      "S": 4500,
+      "A": 4100,
+      "B": 3700,
+      "C": 3300
+     }
+    },
+    {
+     "base": "pack-ice",
+     "twist": "bank",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 18500,
+      "A": 13500,
+      "B": 8300,
+      "C": 5600
+     }
+    }
+   ],
+   "tiers": {
+    "S": 88000,
+    "A": 71000,
+    "B": 64000,
+    "C": 58000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 56% rough 0%"
+   }
+  },
+  {
+   "week": "2027-07-19",
+   "rooms": [
+    {
+     "base": "salmon",
+     "twist": "escalate",
+     "look": "ice",
+     "d": 3,
+     "tiers": {
+      "S": 24000,
+      "A": 18000,
+      "B": 16000,
+      "C": 12500
+     }
+    },
+    {
+     "base": "six-shots",
+     "twist": "current",
+     "look": "river",
+     "d": 5,
+     "tiers": {
+      "S": 5800,
+      "A": 4100,
+      "B": 3700,
+      "C": 3300
+     }
+    },
+    {
+     "base": "crossfire",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 10000,
+      "A": 5500,
+      "B": 5000,
+      "C": 4500
+     }
+    },
+    {
+     "base": "breath",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 49000,
+      "A": 28000,
+      "B": 23000,
+      "C": 19000
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "slip",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16500,
+      "A": 15000,
+      "B": 13500,
+      "C": 12000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 105000,
+    "A": 70000,
+    "B": 63000,
+    "C": 57000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+   }
+  },
+  {
+   "week": "2027-07-26",
+   "rooms": [
+    {
+     "base": "high-ground",
+     "twist": "escalate",
+     "look": "driveway",
+     "d": 2,
+     "tiers": {
+      "S": 90000,
+      "A": 76000,
+      "B": 68000,
+      "C": 61000
+     }
+    },
+    {
+     "base": "the-pull",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 12500,
+      "A": 9100,
+      "B": 8200,
+      "C": 4900
+     }
+    },
+    {
+     "base": "gate-run",
+     "twist": "coldgun",
+     "look": "driveway",
+     "d": 6,
+     "tiers": {
+      "S": 43000,
+      "A": 32000,
+      "B": 29000,
+      "C": 26000
+     }
+    },
+    {
+     "base": "crucible",
+     "twist": "dark",
+     "look": "grid",
+     "d": 9,
+     "tiers": {
+      "S": 115000,
+      "A": 66000,
+      "B": 56000,
+      "C": 50000
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "sweep",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 13000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 260000,
+    "A": 210000,
+    "B": 190000,
+    "C": 170000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
+   }
+  },
+  {
+   "week": "2027-08-02",
+   "rooms": [
+    {
+     "base": "salmon",
+     "twist": "escalate",
+     "look": "ice",
+     "d": 3,
+     "tiers": {
+      "S": 24000,
+      "A": 18000,
+      "B": 16000,
+      "C": 12500
+     }
+    },
+    {
+     "base": "flotsam",
+     "twist": "white",
+     "look": "grid",
+     "d": 4,
+     "tiers": {
+      "S": 62000,
+      "A": 41000,
+      "B": 31000,
+      "C": 20000
+     }
+    },
+    {
+     "base": "pulse",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 5,
+     "tiers": {
+      "S": 37000,
+      "A": 20000,
+      "B": 16000,
+      "C": 13000
+     }
+    },
+    {
+     "base": "bellows",
+     "twist": "slip",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 16500,
+      "A": 7200,
+      "B": 6300,
+      "C": 5700
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "current",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16000,
+      "A": 14500,
+      "B": 13000,
+      "C": 11500
+     }
+    }
+   ],
+   "tiers": {
+    "S": 155000,
+    "A": 105000,
+    "B": 86000,
+    "C": 77000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 56% rough 0%"
+   }
+  },
+  {
+   "week": "2027-08-09",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "white",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 9800,
+      "A": 8600,
+      "B": 7700,
+      "C": 6200
+     }
+    },
+    {
+     "base": "the-pull",
+     "twist": "current",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 14000,
+      "A": 9900,
+      "B": 8900,
+      "C": 7000
+     }
+    },
+    {
+     "base": "lights-out",
+     "twist": "escalate",
+     "look": "deep",
+     "d": 4,
+     "tiers": {
+      "S": 25000,
+      "A": 20000,
+      "B": 18000,
+      "C": 16000
+     }
+    },
+    {
+     "base": "needle",
+     "twist": "coldgun",
+     "look": "sewer",
+     "d": 7,
+     "tiers": {
+      "S": 19500,
+      "A": 16500,
+      "B": 13000,
+      "C": 11000
+     }
+    },
+    {
+     "base": "boil-over",
+     "twist": "bank",
+     "look": "grid",
+     "d": 10,
+     "tiers": {
+      "S": 14000,
+      "A": 8900,
+      "B": 7000,
+      "C": 5900
+     }
+    }
+   ],
+   "tiers": {
+    "S": 81000,
+    "A": 66000,
+    "B": 59000,
+    "C": 53000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+   }
+  },
+  {
+   "week": "2027-08-16",
+   "rooms": [
+    {
+     "base": "three-rings",
+     "twist": "sweep",
+     "look": "grid",
+     "d": 3,
+     "tiers": {
+      "S": 35000,
+      "A": 27000,
+      "B": 24000,
+      "C": 22000
+     }
+    },
+    {
+     "base": "undertow",
+     "twist": "slip",
+     "look": "ice",
+     "d": 6,
+     "tiers": {
+      "S": 9300,
+      "A": 5100,
+      "B": 4600,
+      "C": 3400
+     }
+    },
+    {
+     "base": "skate",
+     "twist": "escalate",
+     "look": "ice",
+     "d": 8,
+     "tiers": {
+      "S": 8500,
+      "A": 7400,
+      "B": 6700,
+      "C": 6000
+     }
+    },
+    {
+     "base": "crucible",
+     "twist": "current",
+     "look": "grid",
+     "d": 9,
+     "tiers": {
+      "S": 115000,
+      "A": 60000,
+      "B": 54000,
+      "C": 49000
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "flawless",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 13000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 185000,
+    "A": 120000,
+    "B": 110000,
+    "C": 99000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 56% rough 0%"
+   }
+  },
+  {
+   "week": "2027-08-23",
+   "rooms": [
+    {
+     "base": "eddy",
+     "twist": "escalate",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 5500,
+      "A": 4200,
+      "B": 3800,
+      "C": 3400
+     }
+    },
+    {
+     "base": "pulse",
+     "twist": "current",
+     "look": "grid",
+     "d": 5,
+     "tiers": {
+      "S": 40000,
+      "A": 30000,
+      "B": 27000,
+      "C": 24000
+     }
+    },
+    {
+     "base": "needle",
+     "twist": "coldgun",
+     "look": "sewer",
+     "d": 7,
+     "tiers": {
+      "S": 19500,
+      "A": 16500,
+      "B": 13000,
+      "C": 11000
+     }
+    },
+    {
+     "base": "bubble-bath",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 5100,
+      "A": 4600,
+      "B": 4100,
+      "C": 3700
+     }
+    },
+    {
+     "base": "pack-ice",
+     "twist": "dark",
+     "look": "deep",
+     "d": 7,
+     "tiers": {
+      "S": 17000,
+      "A": 14500,
+      "B": 10500,
+      "C": 8900
+     }
+    }
+   ],
+   "tiers": {
+    "S": 86000,
+    "A": 72000,
+    "B": 65000,
+    "C": 59000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+   }
+  },
+  {
+   "week": "2027-08-30",
+   "rooms": [
+    {
+     "base": "the-pull",
+     "twist": "current",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 14000,
+      "A": 9900,
+      "B": 8900,
+      "C": 7000
+     }
+    },
+    {
+     "base": "three-rings",
+     "twist": "dark",
+     "look": "grid",
+     "d": 3,
+     "tiers": {
+      "S": 34000,
+      "A": 31000,
+      "B": 28000,
+      "C": 22000
+     }
+    },
+    {
+     "base": "gate-run",
+     "twist": "escalate",
+     "look": "driveway",
+     "d": 6,
+     "tiers": {
+      "S": 49000,
+      "A": 37000,
+      "B": 32000,
+      "C": 26000
+     }
+    },
+    {
+     "base": "anvil",
+     "twist": "coldgun",
+     "look": "boiler",
+     "d": 7,
+     "tiers": {
+      "S": 4500,
+      "A": 4100,
+      "B": 3700,
+      "C": 3300
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "bank",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 10000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 125000,
+    "A": 98000,
+    "B": 88000,
+    "C": 79000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 100% rough 0%"
+   }
+  },
+  {
+   "week": "2027-09-06",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 9800,
+      "A": 8600,
+      "B": 7700,
+      "C": 6200
+     }
+    },
+    {
+     "base": "splitter",
+     "twist": "updraft",
+     "look": "boiler",
+     "d": 4,
+     "tiers": {
+      "S": 7000,
+      "A": 6300,
+      "B": 5700,
+      "C": 5100
+     }
+    },
+    {
+     "base": "skate",
+     "twist": "current",
+     "look": "river",
+     "d": 8,
+     "tiers": {
+      "S": 9800,
+      "A": 7500,
+      "B": 6800,
+      "C": 6100
+     }
+    },
+    {
+     "base": "crucible",
+     "twist": "slip",
+     "look": "grid",
+     "d": 9,
+     "tiers": {
+      "S": 110000,
+      "A": 86000,
+      "B": 63000,
+      "C": 44000
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "white",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16500,
+      "A": 15000,
+      "B": 13500,
+      "C": 12000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 155000,
+    "A": 105000,
+    "B": 95000,
+    "C": 86000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
+   }
+  },
+  {
+   "week": "2027-09-13",
+   "rooms": [
+    {
+     "base": "eddy",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 6200,
+      "A": 4300,
+      "B": 3900,
+      "C": 3500
+     }
+    },
+    {
+     "base": "three-rings",
+     "twist": "dark",
+     "look": "grid",
+     "d": 3,
+     "tiers": {
+      "S": 34000,
+      "A": 31000,
+      "B": 28000,
+      "C": 22000
+     }
+    },
+    {
+     "base": "six-shots",
+     "twist": "bank",
+     "look": "deep",
+     "d": 5,
+     "tiers": {
+      "S": 5800,
+      "A": 4100,
+      "B": 3700,
+      "C": 3300
+     }
+    },
+    {
+     "base": "bellows",
+     "twist": "escalate",
+     "look": "boiler",
+     "d": 7,
+     "tiers": {
+      "S": 22000,
+      "A": 10500,
+      "B": 9400,
+      "C": 8500
+     }
+    },
+    {
+     "base": "boil-over",
+     "twist": "white",
+     "look": "grid",
+     "d": 10,
+     "tiers": {
+      "S": 14000,
+      "A": 9600,
+      "B": 8600,
+      "C": 7700
+     }
+    }
+   ],
+   "tiers": {
+    "S": 83000,
+    "A": 61000,
+    "B": 55000,
+    "C": 50000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 63% rough 0%"
+   }
+  },
+  {
+   "week": "2027-09-20",
+   "rooms": [
+    {
+     "base": "first-light",
+     "twist": "flawless",
+     "look": "driveway",
+     "d": 1,
+     "tiers": {
+      "S": 48000,
+      "A": 43000,
+      "B": 39000,
+      "C": 35000
+     }
+    },
+    {
+     "base": "gate-run",
+     "twist": "white",
+     "look": "driveway",
+     "d": 6,
+     "tiers": {
+      "S": 50000,
+      "A": 38000,
+      "B": 34000,
+      "C": 30000
+     }
+    },
+    {
+     "base": "skate",
+     "twist": "dark",
+     "look": "deep",
+     "d": 8,
+     "tiers": {
+      "S": 9900,
+      "A": 7400,
+      "B": 6700,
+      "C": 5900
+     }
+    },
+    {
+     "base": "crucible",
+     "twist": "slip",
+     "look": "grid",
+     "d": 9,
+     "tiers": {
+      "S": 110000,
+      "A": 86000,
+      "B": 63000,
+      "C": 44000
+     }
+    },
+    {
+     "base": "pack-ice",
+     "twist": "coldgun",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 14000,
+      "A": 11000,
+      "B": 9500,
+      "C": 7500
+     }
+    }
+   ],
+   "tiers": {
+    "S": 230000,
+    "A": 175000,
+    "B": 160000,
+    "C": 145000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 50% rough 0%"
+   }
+  },
+  {
+   "week": "2027-09-27",
+   "rooms": [
+    {
+     "base": "the-pull",
+     "twist": "flawless",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 14500,
+      "A": 9800,
+      "B": 8600,
+      "C": 6900
+     }
+    },
+    {
+     "base": "six-shots",
+     "twist": "slip",
+     "look": "ice",
+     "d": 5,
+     "tiers": {
+      "S": 4500,
+      "A": 4100,
+      "B": 3700,
+      "C": 3300
+     }
+    },
+    {
+     "base": "orbit",
+     "twist": "bank",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 100000,
+      "A": 90000,
+      "B": 72000,
+      "C": 24000
+     }
+    },
+    {
+     "base": "breath",
+     "twist": "current",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 42000,
+      "A": 26000,
+      "B": 21000,
+      "C": 14500
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16500,
+      "A": 15000,
+      "B": 13500,
+      "C": 12000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 175000,
+    "A": 155000,
+    "B": 140000,
+    "C": 86000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 75% rough 0%"
+   }
+  },
+  {
+   "week": "2027-10-04",
+   "rooms": [
+    {
+     "base": "three-rings",
+     "twist": "slip",
+     "look": "grid",
+     "d": 3,
+     "tiers": {
+      "S": 34000,
+      "A": 31000,
+      "B": 28000,
+      "C": 25000
+     }
+    },
+    {
+     "base": "pulse",
+     "twist": "current",
+     "look": "grid",
+     "d": 5,
+     "tiers": {
+      "S": 40000,
+      "A": 30000,
+      "B": 27000,
+      "C": 24000
+     }
+    },
+    {
+     "base": "undertow",
+     "twist": "dark",
+     "look": "deep",
+     "d": 6,
+     "tiers": {
+      "S": 11500,
+      "A": 7300,
+      "B": 6100,
+      "C": 3400
+     }
+    },
+    {
+     "base": "needle",
+     "twist": "white",
+     "look": "sewer",
+     "d": 7,
+     "tiers": {
+      "S": 21000,
+      "A": 18500,
+      "B": 14000,
+      "C": 11500
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "bank",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 10000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 125000,
+    "A": 105000,
+    "B": 95000,
+    "C": 86000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 94% rough 0%"
+   }
+  },
+  {
+   "week": "2027-10-11",
+   "rooms": [
+    {
+     "base": "high-ground",
+     "twist": "current",
+     "look": "river",
+     "d": 2,
+     "tiers": {
+      "S": 77000,
+      "A": 69000,
+      "B": 62000,
+      "C": 56000
+     }
+    },
+    {
+     "base": "clot",
+     "twist": "bank",
+     "look": "grid",
+     "d": 4,
+     "tiers": {
+      "S": 64000,
+      "A": 58000,
+      "B": 22000,
+      "C": 11500
+     }
+    },
+    {
+     "base": "slug-run",
+     "twist": "flawless",
+     "look": "river",
+     "d": 5,
+     "tiers": {
+      "S": 11000,
+      "A": 7300,
+      "B": 5800,
+      "C": 4900
+     }
+    },
+    {
+     "base": "bellows",
+     "twist": "sweep",
+     "look": "cistern",
+     "d": 7,
+     "tiers": {
+      "S": 23000,
+      "A": 10000,
+      "B": 9000,
+      "C": 5400
+     }
+    },
+    {
+     "base": "pack-ice",
+     "twist": "coldgun",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 14000,
+      "A": 11000,
+      "B": 9500,
+      "C": 7500
+     }
+    }
+   ],
+   "tiers": {
+    "S": 180000,
+    "A": 160000,
+    "B": 145000,
+    "C": 120000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 69% rough 0%"
+   }
+  },
+  {
+   "week": "2027-10-18",
+   "rooms": [
+    {
+     "base": "salmon",
+     "twist": "dark",
+     "look": "deep",
+     "d": 3,
+     "tiers": {
+      "S": 16500,
+      "A": 14500,
+      "B": 12500,
+      "C": 11500
+     }
+    },
+    {
+     "base": "pulse",
+     "twist": "current",
+     "look": "grid",
+     "d": 5,
+     "tiers": {
+      "S": 40000,
+      "A": 30000,
+      "B": 27000,
+      "C": 24000
+     }
+    },
+    {
+     "base": "bubble-bath",
+     "twist": "escalate",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 5100,
+      "A": 4600,
+      "B": 4100,
+      "C": 3700
+     }
+    },
+    {
+     "base": "crucible",
+     "twist": "sweep",
+     "look": "grid",
+     "d": 9,
+     "tiers": {
+      "S": 110000,
+      "A": 64000,
+      "B": 56000,
+      "C": 48000
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "white",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 10500
+     }
+    }
+   ],
+   "tiers": {
+    "S": 185000,
+    "A": 125000,
+    "B": 115000,
+    "C": 105000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
+   }
+  },
+  {
+   "week": "2027-10-25",
+   "rooms": [
+    {
+     "base": "the-pull",
+     "twist": "slip",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 13500,
+      "A": 9300,
+      "B": 8400,
+      "C": 4700
+     }
+    },
+    {
+     "base": "three-rings",
+     "twist": "current",
+     "look": "grid",
+     "d": 3,
+     "tiers": {
+      "S": 33000,
+      "A": 30000,
+      "B": 27000,
+      "C": 24000
+     }
+    },
+    {
+     "base": "six-shots",
+     "twist": "sweep",
+     "look": "cistern",
+     "d": 5,
+     "tiers": {
+      "S": 6100,
+      "A": 4100,
+      "B": 3700,
+      "C": 3300
+     }
+    },
+    {
+     "base": "orbit",
+     "twist": "flawless",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 100000,
+      "A": 90000,
+      "B": 81000,
+      "C": 73000
+     }
+    },
+    {
+     "base": "pack-ice",
+     "twist": "bank",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 18500,
+      "A": 13500,
+      "B": 8300,
+      "C": 5600
+     }
+    }
+   ],
+   "tiers": {
+    "S": 175000,
+    "A": 160000,
+    "B": 145000,
+    "C": 130000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 75% avg 56% rough 0%"
+   }
+  },
+  {
+   "week": "2027-11-01",
+   "rooms": [
+    {
+     "base": "eddy",
+     "twist": "slip",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 6800,
+      "A": 4500,
+      "B": 3800,
+      "C": 3100
+     }
+    },
+    {
+     "base": "first-swarm",
+     "twist": "sweep",
+     "look": "cistern",
+     "d": 4,
+     "tiers": {
+      "S": 280000,
+      "A": 230000,
+      "B": 210000,
+      "C": 160000
+     }
+    },
+    {
+     "base": "slug-run",
+     "twist": "flawless",
+     "look": "river",
+     "d": 5,
+     "tiers": {
+      "S": 11000,
+      "A": 7300,
+      "B": 5800,
+      "C": 4900
+     }
+    },
+    {
+     "base": "bellows",
+     "twist": "current",
+     "look": "river",
+     "d": 7,
+     "tiers": {
+      "S": 19500,
+      "A": 11000,
+      "B": 7200,
+      "C": 5300
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "white",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16500,
+      "A": 15000,
+      "B": 13500,
+      "C": 12000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 330000,
+    "A": 250000,
+    "B": 230000,
+    "C": 210000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 56% rough 0%"
+   }
+  },
+  {
+   "week": "2027-11-08",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "bank",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 9700,
+      "A": 8600,
+      "B": 7700,
+      "C": 2900
+     }
+    },
+    {
+     "base": "high-ground",
+     "twist": "flawless",
+     "look": "driveway",
+     "d": 2,
+     "tiers": {
+      "S": 85000,
+      "A": 75000,
+      "B": 68000,
+      "C": 61000
+     }
+    },
+    {
+     "base": "undertow",
+     "twist": "white",
+     "look": "river",
+     "d": 6,
+     "tiers": {
+      "S": 13500,
+      "A": 7600,
+      "B": 6000,
+      "C": 3600
+     }
+    },
+    {
+     "base": "anvil",
+     "twist": "current",
+     "look": "river",
+     "d": 7,
+     "tiers": {
+      "S": 4500,
+      "A": 4100,
+      "B": 3700,
+      "C": 3300
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17000,
+      "A": 15500,
+      "B": 14000,
+      "C": 9700
+     }
+    }
+   ],
+   "tiers": {
+    "S": 115000,
+    "A": 105000,
+    "B": 95000,
+    "C": 86000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 88% rough 0%"
+   }
+  },
+  {
+   "week": "2027-11-15",
+   "rooms": [
+    {
+     "base": "eddy",
+     "twist": "slip",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 6800,
+      "A": 4500,
+      "B": 3800,
+      "C": 3100
+     }
+    },
+    {
+     "base": "splitter",
+     "twist": "updraft",
+     "look": "boiler",
+     "d": 4,
+     "tiers": {
+      "S": 7000,
+      "A": 6300,
+      "B": 5700,
+      "C": 5100
+     }
+    },
+    {
+     "base": "orbit",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 100000,
+      "A": 90000,
+      "B": 81000,
+      "C": 73000
+     }
+    },
+    {
+     "base": "bubble-bath",
+     "twist": "escalate",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 5100,
+      "A": 4600,
+      "B": 4100,
+      "C": 3700
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "sweep",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16500,
+      "A": 15000,
+      "B": 13500,
+      "C": 12000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 135000,
+    "A": 120000,
+    "B": 110000,
+    "C": 99000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 75% rough 0%"
+   }
+  },
+  {
+   "week": "2027-11-22",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "white",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 9800,
+      "A": 8600,
+      "B": 7700,
+      "C": 6200
+     }
+    },
+    {
+     "base": "salmon",
+     "twist": "escalate",
+     "look": "ice",
+     "d": 3,
+     "tiers": {
+      "S": 24000,
+      "A": 18000,
+      "B": 16000,
+      "C": 12500
+     }
+    },
+    {
+     "base": "hands-up",
+     "twist": "updraft",
+     "look": "boiler",
+     "d": 5,
+     "tiers": {
+      "S": 2500,
+      "A": 1800,
+      "B": 1600,
+      "C": 1300
+     }
+    },
+    {
+     "base": "breath",
+     "twist": "dark",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 49000,
+      "A": 28000,
+      "B": 24000,
+      "C": 18000
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 10000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 100000,
+    "A": 75000,
+    "B": 68000,
+    "C": 61000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
+   }
+  },
+  {
+   "week": "2027-11-29",
+   "rooms": [
+    {
+     "base": "high-ground",
+     "twist": "coldgun",
+     "look": "driveway",
+     "d": 2,
+     "tiers": {
+      "S": 80000,
+      "A": 70000,
+      "B": 63000,
+      "C": 57000
+     }
+    },
+    {
+     "base": "lights-out",
+     "twist": "flawless",
+     "look": "deep",
+     "d": 4,
+     "tiers": {
+      "S": 22000,
+      "A": 19000,
+      "B": 17000,
+      "C": 15500
+     }
+    },
+    {
+     "base": "orbit",
+     "twist": "white",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 190000,
+      "A": 170000,
+      "B": 155000,
+      "C": 140000
+     }
+    },
+    {
+     "base": "bubble-bath",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 5100,
+      "A": 4600,
+      "B": 4100,
+      "C": 3700
+     }
+    },
+    {
+     "base": "pack-ice",
+     "twist": "bank",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 18500,
+      "A": 13500,
+      "B": 8300,
+      "C": 5600
+     }
+    }
+   ],
+   "tiers": {
+    "S": 300000,
+    "A": 270000,
+    "B": 240000,
+    "C": 220000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
+   }
+  },
+  {
+   "week": "2027-12-06",
+   "rooms": [
+    {
+     "base": "the-pull",
+     "twist": "current",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 14000,
+      "A": 9900,
+      "B": 8900,
+      "C": 7000
+     }
+    },
+    {
+     "base": "eddy",
+     "twist": "bank",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 5500,
+      "A": 4000,
+      "B": 3600,
+      "C": 2900
+     }
+    },
+    {
+     "base": "splitter",
+     "twist": "updraft",
+     "look": "boiler",
+     "d": 4,
+     "tiers": {
+      "S": 7000,
+      "A": 6300,
+      "B": 5700,
+      "C": 5100
+     }
+    },
+    {
+     "base": "crossfire",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 10000,
+      "A": 5500,
+      "B": 5000,
+      "C": 4500
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "slip",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 18000,
+      "A": 16000,
+      "B": 14500,
+      "C": 11500
+     }
+    }
+   ],
+   "tiers": {
+    "S": 55000,
+    "A": 45000,
+    "B": 41000,
+    "C": 37000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 75% rough 0%"
+   }
+  },
+  {
+   "week": "2027-12-13",
+   "rooms": [
+    {
+     "base": "first-light",
+     "twist": "slip",
+     "look": "ice",
+     "d": 1,
+     "tiers": {
+      "S": 46000,
+      "A": 41000,
+      "B": 37000,
+      "C": 33000
+     }
+    },
+    {
+     "base": "three-rings",
+     "twist": "dark",
+     "look": "grid",
+     "d": 3,
+     "tiers": {
+      "S": 34000,
+      "A": 31000,
+      "B": 28000,
+      "C": 22000
+     }
+    },
+    {
+     "base": "pulse",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 5,
+     "tiers": {
+      "S": 37000,
+      "A": 20000,
+      "B": 16000,
+      "C": 13000
+     }
+    },
+    {
+     "base": "anvil",
+     "twist": "bank",
+     "look": "boiler",
+     "d": 7,
+     "tiers": {
+      "S": 4500,
+      "A": 4100,
+      "B": 3700,
+      "C": 3300
+     }
+    },
+    {
+     "base": "pack-ice",
+     "twist": "escalate",
+     "look": "ice",
+     "d": 7,
+     "tiers": {
+      "S": 18000,
+      "A": 16000,
+      "B": 12500,
+      "C": 10000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 140000,
+    "A": 115000,
+    "B": 105000,
+    "C": 95000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+   }
+  },
+  {
+   "week": "2027-12-20",
+   "rooms": [
+    {
+     "base": "rink",
+     "twist": "coldgun",
+     "look": "grid",
+     "d": 1,
+     "tiers": {
+      "S": 9800,
+      "A": 8600,
+      "B": 7700,
+      "C": 6200
+     }
+    },
+    {
+     "base": "flotsam",
+     "twist": "escalate",
+     "look": "grid",
+     "d": 4,
+     "tiers": {
+      "S": 53000,
+      "A": 39000,
+      "B": 31000,
+      "C": 20000
+     }
+    },
+    {
+     "base": "slug-run",
+     "twist": "slip",
+     "look": "ice",
+     "d": 5,
+     "tiers": {
+      "S": 10500,
+      "A": 9300,
+      "B": 7000,
+      "C": 2900
+     }
+    },
+    {
+     "base": "orbit",
+     "twist": "white",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 190000,
+      "A": 170000,
+      "B": 155000,
+      "C": 140000
+     }
+    },
+    {
+     "base": "siren",
+     "twist": "sweep",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 13000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 280000,
+    "A": 250000,
+    "B": 230000,
+    "C": 210000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 75% rough 0%"
+   }
+  },
+  {
+   "week": "2027-12-27",
+   "rooms": [
+    {
+     "base": "the-pull",
+     "twist": "current",
+     "look": "grid",
+     "d": 2,
+     "tiers": {
+      "S": 14000,
+      "A": 9900,
+      "B": 8900,
+      "C": 7000
+     }
+    },
+    {
+     "base": "first-swarm",
+     "twist": "sweep",
+     "look": "cistern",
+     "d": 4,
+     "tiers": {
+      "S": 280000,
+      "A": 230000,
+      "B": 210000,
+      "C": 160000
+     }
+    },
+    {
+     "base": "undertow",
+     "twist": "escalate",
+     "look": "river",
+     "d": 6,
+     "tiers": {
+      "S": 14000,
+      "A": 8400,
+      "B": 6800,
+      "C": 3800
+     }
+    },
+    {
+     "base": "needle",
+     "twist": "white",
+     "look": "sewer",
+     "d": 7,
+     "tiers": {
+      "S": 21000,
+      "A": 18500,
+      "B": 14000,
+      "C": 11500
+     }
+    },
+    {
+     "base": "deep-end",
+     "twist": "updraft",
+     "look": "grid",
+     "d": 8,
+     "tiers": {
+      "S": 16500,
+      "A": 15000,
+      "B": 13500,
+      "C": 12000
+     }
+    }
+   ],
+   "tiers": {
+    "S": 340000,
+    "A": 280000,
+    "B": 250000,
+    "C": 230000,
+    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+   }
   }
  ]
 }

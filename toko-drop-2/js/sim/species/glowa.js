@@ -3,7 +3,7 @@
 // look). When you come within `bite.range` of the light it tells for
 // `bite.tell` s and lunges along that line at `bite.speed`; then it rests.
 // Seeded: w.rng only.
-import { steerTo } from './base.js?v=196';
+import { steerTo } from './base.js?v=197';
 
 export default {
   init(w, g, api) { const s = g.s; s.state = 'creep'; s.t = 0; s.lx = g.x; s.lz = g.z; s.dx = 0; s.dz = 1; },
@@ -16,7 +16,7 @@ export default {
       g.tell = 0;
       const reach = g.r * S.lure.reach;
       s.lx = g.x + g.faceX * reach; s.lz = g.z + g.faceZ * reach;
-      if (s.t <= 0 && Math.hypot(h.x - s.lx, h.z - s.lz) < B.range) {
+      if (s.t <= 0 && Math.hypot(h.x - s.lx, h.z - s.lz) < (w.mode !== 'campaign' && B.reach || B.range)) {
         const dx = h.x - g.x, dz = h.z - g.z, d = Math.hypot(dx, dz) || 1;
         s.dx = dx / d; s.dz = dz / d; s.state = 'tell'; s.t = B.tell; g.sqV -= 0.6;
       }

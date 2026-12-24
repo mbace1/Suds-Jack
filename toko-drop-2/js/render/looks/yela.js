@@ -32,7 +32,7 @@
 // pop. The core drives every gel's `mat.gel`, so this look hands it stand-in
 // uniforms and keeps the real ones at rest. A cube killed mid-flop snaps
 // upright as it pops (enemy.js:3015).
-import { under } from '../closing.js?v=196';
+import { under } from '../closing.js?v=197';
 
 const DEG = Math.PI / 180;
 let GEO = null;            // one rounded cube for every view
