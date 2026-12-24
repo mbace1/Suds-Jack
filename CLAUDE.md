@@ -390,6 +390,11 @@ coins go**, the wedge rule counts a part's walls along their whole length, and
 clearing antes mid-measure). **v6** adds a joker for every part and the REACH
 (the camera leans in on the LCD). Gates: `core.mjs` 157, `classic.cjs` 32,
 `kuoppa.cjs` 31, `smoke.cjs` 44.
+**VALOMERKKI** (`valomerkki.html`, `js/valo/`; owner: *"Clover pit"*, *"Show"*)
+is a first slice on the branch, unlinked and undeployed: CloverPit's run on the
+bare Pajatso in a closed bar. `pajatso/ROADMAP.md` §0 has its rules, bot numbers
+and what is open. `Valo` subclasses `Pajatso`; `BarView` subclasses `View` and
+SOLVES each wall's distance the way the machine does.
 **The old pit run (v1's KUOPPA)** (`pit.html`) still loads at its address but
 is no longer linked from the base machine (v10); what follows is its record.
 

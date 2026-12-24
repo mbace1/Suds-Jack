@@ -24,6 +24,30 @@ Eight short questions, eight answers — this file is ordered by them:
    the list in §3, in that order, and never on the base machine.
 8. **Setting** — a Kallio bar (v3).
 
+## 0. VALOMERKKI: the first slice, on the branch, NOT deployed
+
+Owner, 2026-12-24, asked how to make the best version of this: *"Clover pit"*,
+then *"Show"*. So: CloverPit's run on the bare Pajatso, in one bar after closing.
+`valomerkki.html`, `js/valo/` (`data` numbers, `run` rules, `view` the room,
+`art` paint, `main` page). English only until the shape is agreed; nothing links
+to it. The base machine, KUOPPA and the old pit are unchanged.
+
+- **Money is the score.** A coin costs a markka; the TAB (50 / 100 / 180) is due
+  after three rounds; the till pays 10% a round and never gives money back.
+- **Every round opens on a choice**: 14 coins and 1 ticket, or 7 and 3 tickets.
+- **The lever is a skill**: wobble 1.5 against the base machine's 5.
+- **Every stack pays**: each belongs to the nearest paying window, with a tag
+  saying what is under it. A miss feeds the next win.
+- **Four walls**: till, machine, shelf (12 charms), door (locks, Toko's phone).
+
+Bots (`test/valorun.mjs 200`), locks 1/2/3 opened: random 72/5/0%, aims without
+charms 96/51/0, charms without aim 92/73/31, both 99/99/81.
+Gates: `test/valo.mjs` (33), `test/valo.cjs` (13).
+
+Open: is the third round tense for a PERSON; a house threat like CloverPit's 666
+(there is none yet); locks 4 to 8; fi / ja; the left R, which the guide's tip
+covers, still never catches a coin.
+
 ## 1. Regular Pajatso — v3, SHIPPED
 
 The base machine is `index.html` (`js/classic/`), and since v3 it is the
