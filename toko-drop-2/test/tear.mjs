@@ -3,9 +3,9 @@
 //   the shapes: every way a body breaks gives closed pieces that add up to the body, with torn faces, held together
 //   the motion: the threads all let go, soonest where the shot came in; the pieces part, stay on the floor and inside
 //   it, stretch, sink and are gone inside their time; and never more of them than the cap
-import { TUNING } from '../js/tuning.js?v=196';
-import { fracture, SOLIDS, BREAKS } from '../js/render/fracture.js?v=196';
-import { TearSim } from '../js/render/tear-sim.js?v=196';
+import { TUNING } from '../js/tuning.js?v=197';
+import { fracture, SOLIDS, BREAKS } from '../js/render/fracture.js?v=197';
+import { TearSim } from '../js/render/tear-sim.js?v=197';
 
 const T = TUNING.death.tear; let bad = 0, n = 0;
 const check = (what, ok, more = '') => { n++; if (!ok) { bad++; console.log(`✘ ${what} ${more}`); } };

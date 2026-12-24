@@ -20,5 +20,6 @@ export default {
   gain: 1.08,             // × its speed off every wall
   max: 11,                // u/s at most
   reaim: 4,               // every this many bounces it lines up on you
+  reaimArcade: 2,         // v197: in ARCADE every second one (it was a puck that never came near you)
   knock: 2.2,             // u/s a shot adds along it
 };

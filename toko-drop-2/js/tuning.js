@@ -7,12 +7,12 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=196';
-import WAVES from './tuning/waves.js?v=196';
-import PICKUPS from './tuning/pickups.js?v=196';
-import { SHOTS } from './tuning/shots.js?v=196';
-import MUSIC from './tuning/music.js?v=196';
-import CLEARED from './tuning/cleared.js?v=196';
+import { SPECIES } from './tuning/species/index.js?v=197';
+import WAVES from './tuning/waves.js?v=197';
+import PICKUPS from './tuning/pickups.js?v=197';
+import { SHOTS } from './tuning/shots.js?v=197';
+import MUSIC from './tuning/music.js?v=197';
+import CLEARED from './tuning/cleared.js?v=197';
 
 export const TUNING = {
   render: {
@@ -2127,7 +2127,10 @@ export const TUNING = {
 // ice. CORE: the same machine, its lines, pads and rotor dimmer than the smallest shot
 TUNING.calmFloors = { on: true,
   floor: { ice: { base: [0.15, 0.31, 0.50], deep: [0.07, 0.18, 0.35], snow: { at: 0.67, bank: { reach: 3 }, dust: { k: 0.12 }, spindrift: { k: 0.1 } }, bubble: { keep: 0.15 } },
+           // v197 RIVER: ink blue down the middle, so its mint gels stand on it. DEEP: blue, and its sparks no longer your own mint
+           river: { run: { deep: [0.008, 0.07, 0.2], deepK: 0.75 } },
+           deep: { bed: { lo: [0.012, 0.02, 0.045], hi: [0.035, 0.055, 0.105] }, stir: { color: [0.16, 0.42, 1.0], sparkK: 1.8, haze: 0.18 }, glow2: [0.35, 0.55, 1.0] },
            core: { tiles: { line_: [0.7, 0.14, 0.52], lineGlow: 0.16, padGlow: 0.2, washGlow: 0.6, under: { edgeK: 0.35, haloK: 0.6, waveK: 1.0, metal: [0.007, 0.004, 0.012] } } } },
   light: { core: { heroKey: [0.85, 0.80, 0.85] } } };
 const over = (to, from) => { for (const k in from) if (from[k] && typeof from[k] === 'object' && !Array.isArray(from[k])) over(to[k] ??= {}, from[k]); else to[k] = from[k]; };
-if (TUNING.calmFloors.on) over(TUNING.worlds, { floor: TUNING.calmFloors.floor, light: TUNING.calmFloors.light });
+if (TUNING.calmFloors.on) { over(TUNING.worlds, { floor: TUNING.calmFloors.floor, light: TUNING.calmFloors.light }); for (const k of TUNING.worlds.floor.deep.shoal.kinds) Object.assign(k, { keep: 0.32, k: 0.5 }); }   // (and the deep's shoals thinner: they were the size of its shots)
