@@ -88,6 +88,7 @@ Every place is one nook, one chair, one element in the lead.
 | 3 | **Balloon ridge** | air | cloud below you, balloons drifting on the wind you feel |
 | 4 | **Wetland in rain** | water, sound | rain walking towards you across the reeds |
 | 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
+| 6 | **Cave** (live, v24) | water, light | a shaft of noon on the moss; glow-worms in the pool |
 | – | **A real walk** (to be tested) | your own footage | a place you have actually stood in |
 
 **Place 2 is the wood itself**, as the owner's November 2020 photographs show
@@ -98,6 +99,25 @@ are private references and never go in this repo.
 **Music** is CC0 or public domain first, CC-BY if credited in the world, each
 file with its provenance row (`audio/README.md`). A dead composer frees the
 tune, not the recording: both are checked, per track.
+
+**The fourth card: two pitches** (2026-12-24, the owner picks one).
+
+*Above the clouds* (place 3). A wooden terrace on a ridge at dawn. The cloud is
+a sea below you that breaks slowly over the lower ridges and pours through a
+gap. Balloons rise out of it, lit by their own burners. Wind leads: it moves
+the cloud, the grass, the prayer-flag line and the balloons, and you hear it
+arrive first. By your hand: a paper glider the same wind carries off. Second
+look: night, stars above, valley towns glowing up through the cloud. Hard part:
+a cloud sea that holds up in stereo without filling the Quest's screen with
+transparent layers, and a height that is calm, so a railing and no edge at your feet.
+
+*Rain on the wetland* (place 4). A roofed bird hide on stilts among reeds. A
+shower walks towards you over the water, drums on the roof, and passes. Water
+leads: rings from every drop, runnels off the eaves, wet boards, mist after.
+By your hand: hold it out under the eaves; a paper boat. Second look: the same
+place at night, still, with a far storm lighting the clouds from inside and
+frogs starting up again. Hard part: rain that reads as rain at two metres and
+at two hundred, and sound that changes with where the shower is.
 
 You travel by **postcard** (owner's call, 2026-12-23). Toko Trip is a set of
 cards, not one connected world: no map, no journey between places, no order.
@@ -123,6 +143,7 @@ chairs, sharing the same sky, sand and weather. The older designs found so far
 do not mention friends, so how it works is new ground. It needs a small server
 or a direct link between headsets, which is the first online part of the game,
 so it is a release of its own and the solitary place must work without it.
+The skier in the wood is off (owner, 2026-12-24: *"no need"*).
 
 Open, and technical: whether a card can change without dropping you out of VR.
 If each card is its own page, that has to be proved on a Quest first.
