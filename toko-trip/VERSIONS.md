@@ -1,5 +1,33 @@
 # Toko Trip — release log
 
+## v23 — 2026-12-24
+
+**Two places, and the first one drawn again.** The wood is the second place,
+and the cove was rebuilt to stand beside it.
+
+**The cove.** How it looks now lives in `cove/js/`; what it does is unchanged.
+
+- **One light** (`shade.js`). Three hours of one palette, read by the sky, the
+  haze, the sea, the sand and every leaf, so the air and the things in it
+  cannot disagree. Leaves are lit from behind as well as in front.
+- **A sky** (`sky.js`). Cumulus standing along the horizon, thin cloud drifting
+  overhead, headlands going away into haze; a young moon and stars after dark.
+- **One shore** (`shore.js`). The sea, the foam and the sand run on one clock:
+  a wave breaks, runs up, leaves its foam, and the sand shines and then dries.
+  The sand also stays dark to where the tide has lately been.
+- **Palms, marram, sea oats** (`plants.js`), and **wood, rock and canvas**
+  (`solid.js`): boards with worn edges, boulders that hold together, paper
+  lanterns, and a deck chair with a striped sling at your real seat height.
+- Retired: the baked water, the TSL water and the `?water=` switch between
+  them, the caustic sheet (the sand draws that light itself now), the env cube.
+- The arcade sign's post stands behind its screen, not through it.
+
+**The wood** (`wood/`). A snowy path by afternoon and by lantern light. Its
+picture postcard lies on the cove's table; point at it to go.
+
+three.js is r188. On a Quest the cove draws at most about 415k triangles an
+eye. Not yet seen on a real headset, so the frame rate there is not known.
+
 ## v22 — 2026-12-23
 
 **ENTER VR works on a browser with WebGPU on.** It did not, and that is the

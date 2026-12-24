@@ -188,6 +188,12 @@
     // frame, which is affordable with a bounds tree and nothing like
     // affordable without one. That is the whole reason it is here.
     import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+    // how the cove LOOKS lives in cove/js; what it does lives here
+    import * as shade from './cove/js/shade.js?v=1';
+    import { createSky } from './cove/js/sky.js?v=1';
+    import { createShore, SURF_HZ } from './cove/js/shore.js?v=1';
+    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=1';
+    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=1';
 
     // ── palette ──
     const P = {
@@ -207,8 +213,8 @@
     // Everything that scales reads TIER; nothing else knows which device.
     if (/OculusBrowser|Quest/i.test(navigator.userAgent)) document.documentElement.classList.add('quest');
     const TIER = /OculusBrowser|Quest/i.test(navigator.userAgent)
-      ? { name: 'quest', fb: 1.0, shadow: 1024, density: 1, foam: 2000, seg: 168 }
-      : { name: 'high', fb: 1.2, shadow: 2048, density: 2.2, foam: 3200, seg: 208 };
+      ? { name: 'quest', fb: 1.0, shadow: 1024, density: 1, foam: 1200, seg: 168 }
+      : { name: 'high', fb: 1.2, shadow: 2048, density: 2.2, foam: 1800, seg: 208 };
 
     // ── the tide: the island's one clock ─────────────────────────────────
     // Everything else on this island happens because you DID something — you
@@ -644,92 +650,12 @@
     const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 0.5);
     scene.add(hemi);
 
-    // ── sky dome + sun disc ──
-    const skyGeo = new THREE.SphereGeometry(170, 24, 16);
-    skyGeo.setAttribute('color',
-      new THREE.BufferAttribute(new Float32Array(skyGeo.attributes.position.count * 3), 3));
-    const sky = new THREE.Mesh(skyGeo,
-      new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true, fog: false }));
-    scene.add(sky);
-    const _skyC = new THREE.Color(), _skySea = new THREE.Color();
-    function paintSky(top, horiz, sea) {     // takes linear THREE.Colors
-      // below the horizon the dome dives toward the sea colour, so the water
-      // plane's far edge never draws a band against a lighter dome
-      _skySea.copy(sea ?? horiz).multiplyScalar(0.8);
-      const pos = skyGeo.attributes.position, out = skyGeo.attributes.color;
-      for (let i = 0; i < pos.count; i++) {
-        const y = pos.getY(i) / 170;
-        if (y >= 0) _skyC.copy(horiz).lerp(top, Math.pow(y, 0.55));
-        else _skyC.copy(horiz).lerp(_skySea, Math.min(1, -y * 18));
-        out.setXYZ(i, _skyC.r, _skyC.g, _skyC.b);
-      }
-      out.needsUpdate = true;
-    }
-    const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(7, 24),
-      new THREE.MeshBasicMaterial({ fog: false, transparent: true, opacity: 0.95 }));
-    scene.add(sunDisc);
-    const sunHalo = new THREE.Mesh(new THREE.CircleGeometry(16, 24),
-      new THREE.MeshBasicMaterial({ fog: false, transparent: true, opacity: 0.22, depthWrite: false }));
-    scene.add(sunHalo);
-
-    scene.fog = new THREE.Fog(0xe8c49a, 18, 130);
-
-    // ═══ SKY DETAIL ═══ Half of what a seated person looks at is sky, and a
-    // bare gradient is the cheapest thing in the scene to improve. Clouds are
-    // soft sprites on a slowly turning ring — no volumetrics, no cost, and
-    // they take the mood's own colour so a sunset lights their undersides.
-    // its own seeded source: the scatter plan's rng is not born yet, and
-    // sharing one would make the sky reshuffle every time a rock moves
-    const rngSky = (() => { let s = 90210; return () => (s = (Math.imul(s, 48271) >>> 0) % 2147483647) / 2147483647; })();
-    const cloudTex = (() => {
-      const cv = document.createElement('canvas');
-      cv.width = cv.height = 128;
-      const g = cv.getContext('2d');
-      // a few overlapping soft discs read as a cloud; one disc reads as a dot
-      for (const [cx, cy, r, a] of [[64, 74, 34, 0.85], [42, 78, 24, 0.7],
-        [88, 80, 26, 0.7], [58, 60, 26, 0.75], [80, 62, 20, 0.6]]) {
-        const grd = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-        grd.addColorStop(0, `rgba(255,255,255,${a})`);
-        grd.addColorStop(0.55, `rgba(255,255,255,${a * 0.5})`);
-        grd.addColorStop(1, 'rgba(255,255,255,0)');
-        g.fillStyle = grd;
-        g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
-      }
-      const t = new THREE.CanvasTexture(cv);
-      t.colorSpace = THREE.SRGBColorSpace;
-      return t;
-    })();
-    const clouds = new THREE.Group();
-    const cloudMats = [];
-    for (let i = 0; i < 16; i++) {
-      const m = new THREE.MeshBasicMaterial({
-        map: cloudTex, transparent: true, depthWrite: false, fog: false,
-        opacity: 0.5 + rngSky() * 0.35,
-      });
-      const w = 26 + rngSky() * 40;
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.42), m);
-      const a = (i / 16) * Math.PI * 2 + rngSky() * 0.3;
-      const rad = 105 + rngSky() * 45;
-      s.position.set(Math.cos(a) * rad, 16 + rngSky() * 42, Math.sin(a) * rad);
-      s.lookAt(0, s.position.y * 0.4, 0);
-      cloudMats.push(m);
-      clouds.add(s);
-    }
-    scene.add(clouds);
-
-    // ═══ THE HORIZON ═══ Two far islands. An empty horizon has no scale in
-    // it — with something on it, the sea reads as distance rather than as a
-    // flat band. They sit in fog colour so they never look like near geometry.
-    const farIsles = [];
-    for (const [a, dist, w, h] of [[1.15, 165, 62, 6.5], [2.05, 205, 40, 4.2], [-0.55, 185, 30, 3.4]]) {
-      const g = new THREE.SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-      g.scale(w, h, w * 0.5);
-      const m = new THREE.MeshBasicMaterial({ fog: false, transparent: true, opacity: 0.85 });
-      const isle = new THREE.Mesh(g, m);
-      isle.position.set(Math.cos(a) * dist, -PAD_H - 0.4, Math.sin(a) * dist);
-      scene.add(isle);
-      farIsles.push(m);
-    }
+    // a second fill, lying along the sun: warm from its side, cool from the
+    // other, which is what gives a thing in shadow a front and a back
+    const along = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
+    scene.add(along);
+    // one air for the sky and for everything standing in it
+    scene.fogNode = shade.airFog();
 
     // ═══ BIRDS ═══ Three of them, circling, never landing. The cheapest
     // possible life: two triangles each, and a wingbeat that is one sine.
@@ -763,32 +689,27 @@
         arr[i * 3] = v.r; arr[i * 3 + 1] = v.g; arr[i * 3 + 2] = v.b;
       }
       geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
-      return geo;
+      if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2));
+      return geo.attributes.aKind ? geo : kind(geo, 0);
     }
 
-    // one satin material family for everything solid. Foliage carries a
-    // whisper of emissive — an ambient floor, so a frond against a dusk sky
-    // is a lit shape, never a black silhouette (the cover-art lesson).
-    const satin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, flatShading: true });
-    // NOT flatShading: derivative normals on thin double-sided planes go
-    // dark from half the angles — the attribute normals light both faces.
-    const foliage = new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.9, metalness: 0,
-      side: THREE.DoubleSide, emissive: col('#1a2a10'), emissiveIntensity: 1,
-    });
+    // One material for everything hard — wood, rock, canvas, paint — so it can
+    // all merge into one draw; the geometry says which it is (`aKind`). And
+    // two for what grows, lit from behind as much as from in front.
+    const satin = createSolid(-PAD_H);
+    const plants = createPlantMaterials();
 
     // transformed clone → the static merge pile (one draw call at the end).
     // Pile geometry is TERRAIN space; the merged mesh joins `island`.
     const pile = [];
     // mergeGeometries refuses a list whose attribute sets disagree, so every
-    // pile is normalised the same way: unindexed, and given the empty UVs the
-    // textured members already carry. One copy of this, because two piles now
-    // go through it and a second copy is the one that misses a fix.
-    const mergeFor = list => BGU.mergeGeometries(list.map(g => {
-      const c = g.index ? g.toNonIndexed() : g;
-      if (!c.attributes.uv) c.setAttribute('uv',
-        new THREE.BufferAttribute(new Float32Array(c.attributes.position.count * 2), 2));
-      return c;
+    // pile is normalised the same way: indexed, with UVs and a kind. One copy
+    // of this, because a second copy is the one that misses a fix.
+    const mergeFor = list => BGU.mergeGeometries(list.map(c => {
+      const n = c.attributes.position.count;
+      if (!c.attributes.uv) c.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+      if (!c.attributes.aKind) kind(c, 0);
+      return c.index ? c : BGU.mergeVertices(c);
     }));
     function drop(geo, x, y, z, ry = 0, sx = 1, sy = 1, sz = 1) {
       const g = geo.clone();
@@ -959,82 +880,22 @@
       const pos = terrainGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) pos.setY(i, groundHeight(pos.getX(i), pos.getZ(i)));
       terrainGeo.computeVertexNormals();
-      const cSand = col(P.sand), cWet = col(P.wetSand), cDune = col(P.dune),
-        cGrass = col(P.grass), cLeaf = col(P.leaf), cBed = col(P.seabed);
-      paint(terrainGeo, (x, y, z) => {
-        const c = _c, s = slopeAt(x, z);
-        // height bands: seabed → wet sand → dry sand and dune patches → grass
-        if (y < -0.5) c.copy(cWet).lerp(cBed, smooth(-0.5, -1.7, y));
-        else {
-          c.copy(cWet).lerp(cSand, smooth(-0.05, 0.34, y));
-          c.lerp(cDune, smooth(0.35, 0.85, fbm(x * 0.5 + 3, z * 0.5)) * smooth(0.1, 0.5, y));
-          // green stops at the edge of the sand: the cove reads as one beach
-          const g = smooth(1.0, 1.38, y + (fbm(x * 0.8 - 9, z * 0.8 + 5) - 0.5) * 0.5)
-            * (1 - smooth(0.45, 0.8, s))
-            * (1 - beachness(x, z));
-          c.lerp(_c2.copy(cGrass).lerp(cLeaf, fbm(x * 1.7, z * 1.7)), g);
-        }
-        // THE TIDE LINE. The waterline is the edge of this scene people look
-        // at most, and until now the sand simply stopped there. Wet sand is
-        // darker and more saturated than dry, and above the water's reach a
-        // pale rime of dried salt and shell marks how far it came in.
-        const damp = smooth(0.5, 0.0, y);
-        c.multiplyScalar(1 - 0.26 * damp);
-        c.lerp(_c2.copy(cWet).multiplyScalar(0.82), 0.45 * damp);
-        c.lerp(_c2.setRGB(1.0, 0.98, 0.93),
-          0.42 * Math.exp(-Math.pow((y - 0.12) / 0.055, 2)));
-        // grain, slope shade, baked contact AO
-        c.multiplyScalar((0.93 + 0.12 * fbm(x * 5.1, z * 5.1))
-          * (1 - 0.16 * smooth(0.35, 0.9, s))
-          * bakedAO(x, z));
-        return c;
-      });
+      // What the sand has to know that it cannot work out per pixel: how much
+      // sky the baked shade leaves it (r) and how far the grass has got (g).
+      // Everything else — wet, dry, rippled, sunk — is the shore's own shader.
+      paint(terrainGeo, (x, y, z) => _c.setRGB(bakedAO(x, z),
+        smooth(1.0, 1.38, y + (fbm(x * 0.8 - 9, z * 0.8 + 5) - 0.5) * 0.5)
+          * (1 - smooth(0.45, 0.8, slopeAt(x, z))) * (1 - beachness(x, z)), 0));
     }
-    // a faint repeating grain so big flats never read as plastic
-    function noiseTex(repeat, lo = 235, hi = 255) {
-      const cv = document.createElement('canvas'); cv.width = cv.height = 128;
-      const g = cv.getContext('2d'), im = g.createImageData(128, 128);
-      for (let i = 0; i < 128 * 128; i++) {
-        const v = lo + hash(i & 127, i >> 7) * (hi - lo);
-        im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255;
-      }
-      g.putImageData(im, 0, 0);
-      const tx = new THREE.CanvasTexture(cv);
-      tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(repeat, repeat);
-      return tx;
-    }
-    // the bake also ships as a texture, so the shading is finer than the mesh:
-    // aoMap darkens indirect light between vertices, where a 27 cm vertex
-    // spacing has nothing to say
-    const aoTex = (() => {
-      const data = new Uint8Array(AO_N * AO_N * 4);
-      for (let i = 0; i < AO_N * AO_N; i++) {
-        const v = Math.round(Math.min(1, aoGrid[i]) * 255);
-        data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = v;
-        data[i * 4 + 3] = 255;
-      }
-      const t = new THREE.DataTexture(data, AO_N, AO_N);
-      t.needsUpdate = true;
-      t.minFilter = THREE.LinearMipmapLinearFilter;
-      t.magFilter = THREE.LinearFilter;
-      t.generateMipmaps = true;
-      // the terrain plane is 56 m and the bake covers 56 m, so its own UVs
-      // land on it exactly — no second UV set to keep in sync
-      return t;
-    })();
-    const terrain = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 1, metalness: 0, map: noiseTex(26),
-      aoMap: aoTex, aoMapIntensity: 1,
-    }));
+    const terrain = new THREE.Mesh(terrainGeo, null);      // the shore gives it its material
     terrain.receiveShadow = true;
     island.add(terrain);
 
     // ═══ WATER ═══
-    // v2 was a flat plane with a scrolling bump map. This is the sea: it
-    // reflects the sky it sits under, it swells, its surface has direction,
-    // and its edge climbs the sand and falls back. None of it is a custom
-    // shader — it is a normal map, a displacement map and an environment
-    // cube, all drawn in code, so it renders the same on both backends.
+    // The sea, the foam and the sand are one module (cove/js/shore.js), because
+    // they are one event: a wave comes in, the edge runs up the beach, the
+    // foam is left behind and the sand shines and then dries. What stays here
+    // is the light on the bottom, baked once, and the clocks.
 
     // tiling noise for the surface maps: the lattice wraps at `P`, so a map
     // drawn in [0,1) repeats without a seam
@@ -1046,128 +907,6 @@
       return lerp(lerp(a2, b2, sx), lerp(c2, d2, sx), sy);
     };
     const tfbm = (u, v, P) => tv(u * P, v * P, P) * 0.5 + tv(u * P * 2, v * P * 2, P * 2) * 0.3 + tv(u * P * 4, v * P * 4, P * 4) * 0.2;
-
-    // the surface: TWO fields of different scale summed into one height, and
-    // its normals baked — so the water has capillary ripple riding on a
-    // longer chop, which is what stops it reading as frosted glass
-    function waterNormalTex(size = 256) {
-      const cv = document.createElement('canvas'); cv.width = cv.height = size;
-      const g = cv.getContext('2d'), im = g.createImageData(size, size);
-      const H = (u, v) => tfbm(u, v, 5) * 0.65 + tfbm(u + 0.31, v + 0.17, 13) * 0.35;
-      const e = 1 / size;
-      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-        const u = x / size, v = y / size;
-        const dx = (H(u + e, v) - H(u - e, v)) * 22, dy = (H(u, v + e) - H(u, v - e)) * 22;
-        const nl = Math.hypot(dx, dy, 1);
-        const i = (y * size + x) * 4;
-        im.data[i] = (-dx / nl * 0.5 + 0.5) * 255;
-        im.data[i + 1] = (-dy / nl * 0.5 + 0.5) * 255;
-        im.data[i + 2] = (1 / nl) * 255;
-        im.data[i + 3] = 255;
-      }
-      g.putImageData(im, 0, 0);
-      const t = new THREE.CanvasTexture(cv);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      return t;
-    }
-    // the swell: one slow, wide field the GPU displaces the mesh by, so the
-    // sea rises and falls without a single vertex touched on the CPU
-    function waterDispTex(size = 128) {
-      const cv = document.createElement('canvas'); cv.width = cv.height = size;
-      const g = cv.getContext('2d'), im = g.createImageData(size, size);
-      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-        const v = tfbm(x / size, y / size, 3) * 255;
-        const i = (y * size + x) * 4;
-        im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255;
-      }
-      g.putImageData(im, 0, 0);
-      const t = new THREE.CanvasTexture(cv);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      return t;
-    }
-
-    // ═══ THE SAND ═══
-    // The beach is the biggest surface in view from the chair and it had no
-    // surface: rich colour bands, a tide line, a salt rime — and then one
-    // flat roughness and no relief at all, which is why it read as painted
-    // paper. Two maps, neither of which costs a frame.
-    //
-    // It lives down here rather than beside the terrain because it wants the
-    // water's tiling-noise helpers, and one copy of a noise function beats
-    // two that drift.
-
-    // ── ripples ──
-    // Wind ripples are DIRECTIONAL: long crests across the wind, wandering
-    // slowly along their length. Round noise gives porridge; a wave whose
-    // phase is pushed about by a low-frequency field gives sand. Troughs are
-    // sharpened and peaks flattened, the way blown grains actually pile. And
-    // from a deck chair the beach is a grazing-angle surface, which is
-    // exactly where a normal map earns its place and a colour map does not.
-    function sandNormalTex(size = 256) {
-      const cv = document.createElement('canvas'); cv.width = cv.height = size;
-      const g = cv.getContext('2d'), im = g.createImageData(size, size);
-      // every term wraps on the unit square, so the tile has no seam: the
-      // crest count is a whole number of cycles and the wander is tiling fbm
-      const H = (u, v) => {
-        const wander = tfbm(u, v, 3) - 0.5;
-        const crest = Math.sin((v * 18 + wander * 1.5) * Math.PI * 2);
-        const shaped = crest > 0 ? Math.pow(crest, 0.7) : -Math.pow(-crest, 1.7);
-        return shaped * 0.5 + (tfbm(u, v, 11) - 0.5) * 0.45;
-      };
-      const e = 1 / size;
-      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-        const u = x / size, v = y / size;
-        const dx = (H(u + e, v) - H(u - e, v)) * 3.5, dy = (H(u, v + e) - H(u, v - e)) * 3.5;
-        const nl = Math.hypot(dx, dy, 1);
-        const i = (y * size + x) * 4;
-        im.data[i] = (-dx / nl * 0.5 + 0.5) * 255;
-        im.data[i + 1] = (-dy / nl * 0.5 + 0.5) * 255;
-        im.data[i + 2] = (1 / nl) * 255;
-        im.data[i + 3] = 255;
-      }
-      g.putImageData(im, 0, 0);
-      const t = new THREE.CanvasTexture(cv);
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(30, 30);           // one tile ~1.9 m, so a ripple is ~10 cm
-      return t;
-    }
-
-    // ── the sheen ──
-    // Wet sand is smoother than dry, and under a low sun that is the single
-    // most recognisable thing a beach does: a band of gloss along the water's
-    // edge that moves when you move. This map is NOT tiled — it is the
-    // island — and it is built on the AO bake's own grid, with the same
-    // indexing and the same 56 m extent, so it inherits whatever mapping the
-    // lightmap already lands with instead of inventing a second one to keep
-    // in sync. It reads groundHeight, so the gloss follows the cove if the
-    // cove is ever reshaped again.
-    function sandRoughTex() {
-      const step = (AO_HALF * 2) / AO_N;
-      const data = new Uint8Array(AO_N * AO_N * 4);
-      for (let j = 0; j < AO_N; j++) for (let i = 0; i < AO_N; i++) {
-        const wx = (i + 0.5) * step - AO_HALF, wz = (j + 0.5) * step - AO_HALF;
-        const h = groundHeight(wx, wz);
-        const wet = smooth(0.5, -0.2, h);                 // 0 dry … 1 wet
-        // never mirror-flat: a perfectly smooth beach is a swimming pool
-        const r = lerp(1, 0.4, wet) * (0.94 + 0.12 * fbm(wx * 0.9, wz * 0.9));
-        const v = Math.max(0, Math.min(255, Math.round(r * 255)));
-        const k = (j * AO_N + i) * 4;
-        data[k] = data[k + 1] = data[k + 2] = v;
-        data[k + 3] = 255;
-      }
-      const t = new THREE.DataTexture(data, AO_N, AO_N);
-      t.needsUpdate = true;
-      t.minFilter = THREE.LinearMipmapLinearFilter;
-      t.magFilter = THREE.LinearFilter;
-      t.generateMipmaps = true;
-      return t;
-    }
-    const sandRough = sandRoughTex();
-    terrain.material.normalMap = sandNormalTex();
-    terrain.material.normalScale.set(0.09, 0.09);
-    terrain.material.roughnessMap = sandRough;
-    terrain.material.roughness = 1;        // the map carries it; this scales it
-    terrain.material.needsUpdate = true;
 
     // ═══ CAUSTICS ═══ the light the water throws on the sand ═══════════════
     //
@@ -1269,294 +1008,16 @@
       return [make(0.0045, 1.05, 0.13, 0), make(0.0060, 1.15, 0.11, 0.45)];
     }
     const [causA, causB] = causticsPair();
-    causA.repeat.set(9, 9);
-    causB.repeat.set(5.5, 5.5);
 
-    // The sheet the light lands on: the seabed itself, followed vertex by
-    // vertex off groundHeight so it cannot float or sink into the sand.
-    // `map` x `alphaMap` is the whole trick — three gives each map its own
-    // transform, so two caustic layers scroll in different directions and
-    // MULTIPLY on a stock material, which is the interference that stops a
-    // scrolling texture reading as a scrolling texture. No shader, no post,
-    // one draw call, and it runs the same on both backends.
-    const CAUS_SEG = 96;
-    const causGeo = new THREE.PlaneGeometry(56, 56, CAUS_SEG, CAUS_SEG);
-    causGeo.rotateX(-Math.PI / 2);
-    {
-      const pos = causGeo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        pos.setY(i, groundHeight(pos.getX(i), pos.getZ(i)) + 0.02);
-      }
-      causGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
-    }
-    const caustics = new THREE.Mesh(causGeo, new THREE.MeshBasicMaterial({
-      map: causA, alphaMap: causB, vertexColors: true, transparent: true,
-      blending: THREE.AdditiveBlending, depthWrite: false, fog: true,
-    }));
-    caustics.renderOrder = 1;
-    island.add(caustics);
-
-    // Where the light reaches, which MOVES, because the tide moves. Rebaked
-    // rather than shaded: 9.4k vertices is a 113 KB upload and the tide needs
-    // it a few times a minute, where a shader to do the same would have to be
-    // written twice — once in GLSL and once in TSL — to survive both backends.
-    let causBakedAt = 1e9;
-    function causRebake() {
-      const pos = causGeo.attributes.position, colA = causGeo.attributes.color;
-      for (let i = 0; i < pos.count; i++) {
-        const depth = tide - groundHeight(pos.getX(i), pos.getZ(i));
-        // brightest in the shallows and gone on dry sand: caustics are a
-        // focused image of the surface, and they defocus as the bottom drops
-        // Caustics are a focused image of the surface: they are brightest in
-        // the shallows and gone by the time the bottom is a couple of metres
-        // down, which is also what keeps this decal off the open sea.
-        const v = smooth(0.0, 0.22, depth) * lerp(1, 0.08, smooth(0.3, 2.2, depth));
-        colA.setXYZ(i, v, v, v);
-      }
-      colA.needsUpdate = true;
-      causBakedAt = tide;
-    }
-    causRebake();
-    const waterNormal = waterNormalTex(), waterDisp = waterDispTex();
-    waterDisp.repeat.set(5, 5);
-
-    // The sky, as something the water can reflect. Six small faces painted
-    // from the SAME gradient the dome uses, plus the sun, rebuilt when the
-    // mood moves. A real cube camera would also catch the clouds, but it
-    // would cost a six-view render and a backend-specific code path for a
-    // reflection nobody will read cloud shapes out of; the colour is the
-    // point, and this gets the colour exactly.
-    const ENV_N = 32;
-    const envFaces = Array.from({ length: 6 }, () => {
-      const cv = document.createElement('canvas'); cv.width = cv.height = ENV_N; return cv;
-    });
-    const ENV_DIR = [
-      (u, v) => [1, -v, -u], (u, v) => [-1, -v, u],
-      (u, v) => [u, 1, v], (u, v) => [u, -1, -v],
-      (u, v) => [u, -v, 1], (u, v) => [-u, -v, -1],
-    ];
-    let envCube = null, envStamp = -1;
-    const _envC = new THREE.Color(), _envSea = new THREE.Color();
-    function rebuildEnv() {
-      _envSea.copy(cur.water).multiplyScalar(0.8);
-      const sd = cur.sunDir;
-      envFaces.forEach((cv, f) => {
-        const g = cv.getContext('2d'), im = g.createImageData(ENV_N, ENV_N);
-        for (let y = 0; y < ENV_N; y++) for (let x = 0; x < ENV_N; x++) {
-          const [dx0, dy0, dz0] = ENV_DIR[f]((x + 0.5) / ENV_N * 2 - 1, (y + 0.5) / ENV_N * 2 - 1);
-          // three.js samples a CubeTexture with X mirrored (its flipEnvMap
-          // convention for authored cubemaps), so the sun is painted mirrored
-          // too, or its reflection lands on the wrong side of the sea
-          const L = Math.hypot(dx0, dy0, dz0), dx = -dx0 / L, dy = dy0 / L, dz = dz0 / L;
-          if (dy >= 0) _envC.copy(cur.skyHoriz).lerp(cur.skyTop, Math.pow(dy, 0.55));
-          else _envC.copy(cur.skyHoriz).lerp(_envSea, Math.min(1, -dy * 18));
-          const d = dx * sd.x + dy * sd.y + dz * sd.z;
-          _envC.lerp(cur.sunCol, smooth(0.975, 0.9995, d));       // the sun and its glow
-          _envC.convertLinearToSRGB();
-          const i = (y * ENV_N + x) * 4;
-          im.data[i] = _envC.r * 255; im.data[i + 1] = _envC.g * 255; im.data[i + 2] = _envC.b * 255; im.data[i + 3] = 255;
-        }
-        g.putImageData(im, 0, 0);
-      });
-      // a fresh texture each time: the renderer caches its filtered copy per
-      // texture object, and an in-place update would keep reflecting the
-      // previous mood
-      const old = envCube;
-      envCube = new THREE.CubeTexture(envFaces.slice());
-      envCube.colorSpace = THREE.SRGBColorSpace;
-      envCube.needsUpdate = true;
-      waterMat.envMap = envCube; waterMat.needsUpdate = true;
-      if (envNodeRef) envNodeRef.value = envCube;
-      sea.material.envMap = envCube; sea.material.needsUpdate = true;
-      if (old) old.dispose();
-    }
-
-    // ── the ripple: TWO layers, crossing ──
-    // v2–v18 slid ONE normal map at 1.7 cm/s, and the owner's first word on
-    // it from a headset was "still". Both halves of that were the fault. The
-    // speed: real wind ripple travels at tens of centimetres a second, and at
-    // a hundredth of that a surface reads as glass with a pattern printed on
-    // it. And the single layer: one map sliding faster does not read as
-    // water either, it reads as a conveyor — the pattern keeps its shape and
-    // just moves. Two scales travelling in different directions, summed, make
-    // a surface whose SHAPE changes every frame, which is the thing the eye
-    // actually takes for moving water.
-    //
-    // Sampled in WORLD xz rather than per-mesh uv, so the near water and the
-    // ring out to the horizon are one surface with no seam where they meet.
-    // (x, −z) because both meshes are laid down by the same −90° turn about x,
-    // which puts uv v along −z; sampled the other way round, the tangent frame
-    // three builds from the uv would light every ripple from the wrong side.
-    const uRipA = THREE.TSL.uniform(new THREE.Vector2());
-    const uRipB = THREE.TSL.uniform(new THREE.Vector2());
-    const RIPPLE = { a: 1.6, b: 0.62, va: [0.10, -0.055], vb: [-0.075, -0.12], scale: 0.42 };
-    function rippleTS() {           // tangent-space normal, −1..1
-      const { texture, positionWorld, vec2, vec3, normalize } = THREE.TSL;
-      const w = vec2(positionWorld.x, positionWorld.z.negate());
-      const a = texture(waterNormal, w.div(RIPPLE.a).add(uRipA)).xyz.mul(2).sub(1);
-      const b = texture(waterNormal, w.div(RIPPLE.b).add(uRipB).add(0.37)).xyz.mul(2).sub(1);
-      // whiteout blend: slopes add, so neither layer flattens the other
-      return normalize(vec3(a.xy.add(b.xy.mul(0.6)), a.z.mul(b.z)));
-    }
-    const rippleNormal = () => THREE.TSL.normalMap(rippleTS().mul(0.5).add(0.5),
-      THREE.TSL.vec2(RIPPLE.scale, RIPPLE.scale));
-
-    const waterMat = new THREE.MeshStandardNodeMaterial({
-      color: col(P.teal), transparent: true, opacity: 0.82,
-      roughness: 0.12, metalness: 0,
-      displacementMap: waterDisp, displacementScale: 0.13, displacementBias: -0.065,
-      envMapIntensity: 1.15,
-    });
-    waterMat.normalNode = rippleNormal();
-    // The shore fade is EXACT rather than screen-space. The usual way to fade
-    // water at a beach is to read the depth buffer and compare — but this
-    // island already has the seabed as a function, so every vertex can simply
-    // ask how deep the water is above it. No depth texture, no backend
-    // difference, and it cannot disagree with the ground it is lying on.
-    // Colour and alpha both ride that depth: shallows are pale and see-
-    // through, so the bay reads as a bowl you can see the bottom of.
-    waterMat.vertexColors = true;
-    const waterGeo = new THREE.PlaneGeometry(70, 70, 200, 200);
-    waterGeo.rotateX(-Math.PI / 2);
-    {
-      const pos = waterGeo.attributes.position;
-      const col4 = new Float32Array(pos.count * 4);
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i), z = pos.getZ(i);
-        const depth = Math.max(0, -groundHeight(x, z));
-        const k = smooth(0.0, 1.5, depth);         // 0 at the waterline
-        // a modulation around white, so the mood's own water colour still
-        // tints it. Shallow must still read as WATER: too transparent and
-        // the bay becomes wet sand with a film on it.
-        col4[i * 4] = lerp(1.2, 0.55, k);
-        col4[i * 4 + 1] = lerp(1.34, 0.8, k);
-        col4[i * 4 + 2] = lerp(1.28, 0.9, k);
-        col4[i * 4 + 3] = lerp(0.44, 1.0, smooth(0.0, 0.6, depth));
-      }
-      waterGeo.setAttribute('color', new THREE.BufferAttribute(col4, 4));
-      // And the seabed height under every vertex, as an attribute. This is
-      // what lets the TSL material below know how deep the water is at a
-      // pixel WITHOUT a bathymetry texture and without baking anything that
-      // the tide would then invalidate: the height is static, sea level is a
-      // uniform, and the rasteriser interpolates between 28 cm samples.
-      // WORLD y, not terrain height. The water mesh lives in scene space and
-      // its uniform is `water.position.y`, so storing groundHeight() raw here
-      // put the seabed a whole PAD_H above sea level, made every depth
-      // negative, clamped it to zero — and left a shader that was all Fresnel
-      // and no absorption, which reads exactly like water that is working.
-      const bathy = new Float32Array(pos.count);
-      for (let i = 0; i < pos.count; i++) bathy[i] = gy(pos.getX(i), pos.getZ(i));
-      waterGeo.setAttribute('bathy', new THREE.BufferAttribute(bathy, 1));
-    }
-    // ═══ THE TSL WATER ═══════════════════════════════════════════════════
-    //
-    // The baked material below is good and has one thing it can never do:
-    // FRESNEL. How much of the bottom you see through water depends on the
-    // angle you are looking at it from — steeply, it is clear; at a graze, it
-    // is a mirror — and that is a per-PIXEL, per-view quantity. Vertex colours
-    // are baked once and cannot know where your head is, so v2's water is
-    // equally see-through from every angle, which is the single loudest "this
-    // is not water" tell left in the frame.
-    //
-    // This is the same shading model Clearwater uses, written as a three node
-    // material so it compiles to WGSL on the WebGPU backend AND to GLSL on
-    // WebGL2 — which is the only reason it is allowed to exist here, since a
-    // hand-written shader would have to be maintained twice.
-    //
-    // It also lifts a cap. v14 held the tide to 28 cm because the baked
-    // colours are painted for the depth at MEAN sea level and drift out of
-    // true as the water moves. Here depth is `seaLevel − bathy` evaluated per
-    // pixel, so the shallows repaint themselves as the tide goes out and the
-    // amplitude is free.
-    const TSL = THREE.TSL;
-    const uSea = TSL.uniform(0);
-    const uShallow = TSL.uniform(new THREE.Color());
-    const uDeep = TSL.uniform(new THREE.Color());
-    const uSunDir = TSL.uniform(new THREE.Vector3());
-    const uSunCol = TSL.uniform(new THREE.Color());
-    const uOpacity = TSL.uniform(1);
-    // Built LAZILY, because `envCube` does not exist until the first mood
-    // settles and a cubeTexture node needs a texture to hold. `envNodeRef`
-    // is kept so rebuildEnv can hand it each new cube: the node captures a
-    // texture object, and rebuildEnv deliberately makes a fresh one per mood
-    // rather than updating in place, so without this the reflection would
-    // freeze on whatever sky the island booted under.
-    let waterTslMat = null, envNodeRef = null;
-    function buildWaterTsl() {
-      if (waterTslMat) return waterTslMat;
-      const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-      const { vec2, vec3, float, texture, cubeTexture, positionWorld, cameraPosition,
-        normalize, reflect, dot, max, pow, exp, mix, saturate, oneMinus, attribute } = TSL;
-
-      // the surface, from the same scrolling normal map the baked water uses
-      // the same two crossing layers the baked water wears, so a comparison
-      // between the two is a comparison of SHADING and not of ripple
-      const nt = rippleTS();
-      const N = normalize(vec3(nt.x.mul(RIPPLE.scale), float(1), nt.y.mul(RIPPLE.scale)));
-
-      const V = normalize(positionWorld.sub(cameraPosition));
-      const NdotV = max(dot(N, V.negate()), float(0.02));
-
-      // Schlick, with water's own F0. This is the whole point of the exercise.
-      const fres = float(0.02).add(float(0.98).mul(pow(oneMinus(NdotV), 5)));
-
-      // how much water the light actually came through: deeper, and longer at
-      // a graze, which is why a shallow bay still goes opaque toward the horizon
-      const depth = max(uSea.sub(attribute('bathy', 'float')), float(0));
-      const path = depth.div(max(NdotV, float(0.22)));
-
-      // Beer–Lambert rather than a lerp: absorption is exponential, and doing
-      // it properly is what makes the shallows pale and the channel deepen
-      // without either being painted in by hand.
-      // 1.3 per metre, found by looking at three values through the same
-      // view. At 0.85 the bay read as MUD — the seabed's wet band was painted
-      // dark back when the baked water was hiding it, and too little
-      // absorption just shows you that paint. At 2.4 the colour was right and
-      // the bottom was GONE, which costs this cove the one thing its own code
-      // comment claims for it: a bowl you can see the bottom of.
-      const trans = exp(path.mul(-1.3));
-      const tint = mix(uShallow, uDeep, oneMinus(trans));
-
-      envNodeRef = cubeTexture(envCube, reflect(V, N));
-      const refl = envNodeRef.xyz;
-      // one sun glint, which is the other half of reading as a liquid
-      const glint = pow(max(dot(reflect(V, N), uSunDir), float(0)), 220).mul(1.6);
-
-      m.colorNode = mix(tint, refl, fres).add(uSunCol.mul(glint));
-      // plus a little presence at zero depth, or the waterline is a place
-      // where the water simply is not
-      m.opacityNode = saturate(fres.add(oneMinus(fres).mul(oneMinus(trans))).add(0.1)).mul(uOpacity);
-      waterTslMat = m;
-      return m;
-    }
-
-    // Which water is on. A COMPARISON, not a decision — the two are built to
-    // be swapped under the same sky, on the same frame, from the same chair.
-    let waterMode = new URLSearchParams(location.search).get('water') === 'tsl' ? 'tsl' : 'baked';
-    function setWater(mode) {
-      waterMode = mode === 'tsl' ? 'tsl' : 'baked';
-      water.material = waterMode === 'tsl' ? buildWaterTsl() : waterMat;
-      return waterMode;
-    }
-
-    const water = new THREE.Mesh(waterGeo, waterMat);
+    const shore = createShore({ groundHeight, vnoise, floorY: -PAD_H, caustics: [causA, causB],
+      tideAmp: TIDE_AMP, quest: TIER.name === 'quest' });
+    terrain.material = shore.sandMat;
+    const water = shore.sea;
     water.position.y = -PAD_H;
-    water.renderOrder = 1;
     scene.add(water);
-    // Out to the horizon behind it — as a RING, not a sheet. A full sheet
-    // under the island is opaque, so light through the shallow water lands on
-    // that instead of on the sand and the whole depth fade is invisible. It
-    // starts where the detailed mesh ends. No displacement out here: a ring
-    // with one radial segment has nothing to displace.
-    const sea = new THREE.Mesh(new THREE.RingGeometry(34, 220, 72, 1),
-      new THREE.MeshStandardNodeMaterial({
-        color: waterMat.color, roughness: 0.12, metalness: 0,
-        envMapIntensity: 1.15,
-      }));
-    sea.material.normalNode = rippleNormal();
-    sea.rotation.x = -Math.PI / 2;
-    sea.position.y = -PAD_H - 0.02;
-    scene.add(sea);
+
+    let dampTo = TIDE_AMP + shore.REACH;
+    const causSun = () => (0.3 + 0.7 * smooth(0.0, 0.7, Math.max(0, cur.sunDir.y))) * smooth(0.6, 3.1, cur.sunInt);
 
     // ── the foam line ──
     // The old foam sat where the sand met still water and breathed in place.
@@ -1634,10 +1095,12 @@
         arr[i * 4 + 3] = Math.min(1, a);
       }
       cols.needsUpdate = true;
+      foam.visible = seaFire > 0.02;         // by day the shore draws its own
     }
 
     // ═══ THE NOOK — deck, chair, table, radio, book ═══
-    const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+    // a board unless told otherwise: edges taken off, grain along its length
+    const box = (w, h, d, k = 1) => kind(board(w, h, d), k);
     const cWood = col(P.driftwood);
     // CHAIR CONVENTION, one place: `chairYaw` is the direction the SITTER
     // FACES as a direction-vector angle — facing = (sin, cos). That is what
@@ -1675,28 +1138,52 @@
           (x, y) => _c.copy(cWood).multiplyScalar(0.78 + 0.3 * smooth(-0.045, 0.045, y)));
         put(beam, sx, 0.045, 0.5);
       }
-      // beach chair — the seat top lands at chairP[1], the REAL seat height
-      const seatY = chairP[1], legH = Math.max(0.2, seatY - 0.06);
-      const cCush = col(P.teal);
-      for (const [lx, lz] of [[-0.24, -0.2], [0.24, -0.2], [-0.24, 0.22], [0.24, 0.22]]) {
-        const leg = paint(box(0.05, legH, 0.05),
-          (x, y) => _c.copy(cWood).multiplyScalar(0.72 + 0.3 * smooth(-legH / 2, legH / 2, y)));
-        put(leg, lx, 0.06 + legH / 2, lz, chairPile);
+      // THE DECK CHAIR. Two crossed frames and a length of striped canvas
+      // hung between them. The canvas is lowest at chairP[1], the REAL seat
+      // height, because that is where the real chair will catch you.
+      const seatY = chairP[1], cStripe = [col('#efe4cc'), col('#1f7f7c')];
+      const rod = (x0, y0, z0, x1, y1, z1, w, d, tone = 1) => {
+        const a = new THREE.Vector3(x0, y0, z0), b = new THREE.Vector3(x1, y1, z1), len = a.distanceTo(b);
+        const g = paint(box(w, d, len), cWood.clone().multiplyScalar(tone));
+        g.applyMatrix4(new THREE.Matrix4().lookAt(b, a, new THREE.Vector3(0, 1, 0.01)));
+        a.add(b).multiplyScalar(0.5);
+        put(g, a.x, a.y, a.z, chairPile);
+      };
+      const F = 0.06, topY = Math.max(1.12, seatY + 0.68);
+      for (const sx of [-1, 1]) {
+        rod(sx * 0.31, F, -0.50, sx * 0.31, topY, 0.62, 0.030, 0.052);               // back frame, floor to head
+        rod(sx * 0.275, seatY + 0.05, -0.47, sx * 0.275, F, 0.58, 0.028, 0.048, 0.92);   // seat frame, crossing it
+        rod(sx * 0.345, F + 0.02, 0.72, sx * 0.345, seatY + 0.33, 0.33, 0.024, 0.040, 0.88); // the prop
+        rod(sx * 0.355, seatY + 0.20, -0.34, sx * 0.355, seatY + 0.21, 0.36, 0.060, 0.022, 1.05); // arm
+        rod(sx * 0.350, seatY - 0.12, -0.27, sx * 0.350, seatY + 0.19, -0.27, 0.026, 0.036, 0.92);
       }
-      put(paint(box(0.56, 0.06, 0.52), cWood), 0, seatY - 0.03, 0, chairPile);
-      const back = paint(box(0.56, 0.62, 0.06),
-        (x, y) => _c.copy(cWood).multiplyScalar(0.86 + 0.18 * smooth(-0.31, 0.31, y)));
-      back.rotateX(0.22);
-      put(back, 0, seatY + 0.3, 0.33, chairPile);
-      for (const ax of [-0.31, 0.31]) put(paint(box(0.06, 0.05, 0.5), cWood), ax, seatY + 0.18, 0.02, chairPile);
-      put(paint(box(0.5, 0.05, 0.46), cCush), 0, seatY + 0.025, -0.01, chairPile);
-      const backCush = paint(box(0.48, 0.5, 0.05), cCush);
-      backCush.rotateX(0.22);
-      put(backCush, 0, seatY + 0.28, 0.28, chairPile);
+      rod(-0.33, topY, 0.62, 0.33, topY, 0.62, 0.034, 0.034);
+      rod(-0.30, seatY + 0.05, -0.47, 0.30, seatY + 0.05, -0.47, 0.034, 0.034);
+      rod(-0.31, F + 0.02, -0.49, 0.31, F + 0.02, -0.49, 0.030, 0.040, 0.9);
+      rod(-0.36, F + 0.02, 0.60, 0.36, F + 0.02, 0.60, 0.030, 0.040, 0.9);
+      {
+        const line = new THREE.CatmullRomCurve3([[seatY + 0.072, -0.485], [seatY + 0.066, -0.455], [seatY + 0.012, -0.24], [seatY - 0.004, 0.02],
+          [seatY + 0.09, 0.235], [seatY + 0.36, 0.415], [topY + 0.004, 0.605], [topY + 0.022, 0.632]].map(([y, z]) => new THREE.Vector3(0, y, z)));
+        const P = [], Q = [], K = [], I = [], rows = 34, W = 0.49, stripes = 11, L = line.getLength(), q = new THREE.Vector3();
+        for (let k = 0; k < stripes; k++) for (let e = 0; e < 3; e++) for (let r = 0; r <= rows; r++) {
+          line.getPointAt(r / rows, q);
+          const u = (k + e / 2) / stripes * 2 - 1, held = Math.sin(Math.PI * Math.min(1, r / rows)), c = cStripe[k % 2], sag = 0.018 * held * (1 - u * u);
+          P.push(u * W / 2 * (1 - 0.03 * held), q.y - sag, q.z + sag * 0.6); Q.push(r / rows * L, u * W / 2);
+          const l = 0.93 + 0.07 * Math.sin(r * 0.9 + k); K.push(c.r * l, c.g * l, c.b * l);
+          if (e < 2 && r < rows) { const a = (k * 3 + e) * (rows + 1) + r, b = a + rows + 1; I.push(a, a + 1, b, b, a + 1, b + 1); }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Q, 2));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals();
+        put(kind(g, 3), 0, 0, 0, chairPile);
+        // a roll for the back of your neck, tied to the top bar
+        const roll = paint(new THREE.CapsuleGeometry(0.052, 0.30, 5, 14), cStripe[0]);
+        roll.rotateZ(Math.PI / 2); put(kind(roll, 3), 0, topY - 0.10, 0.515, chairPile);
+      }
       // the side table (the book is its own object — it opens)
       put(paint(box(0.07, 0.5, 0.07),
         (x, y) => _c.copy(cWood).multiplyScalar(0.75 + 0.28 * smooth(-0.25, 0.25, y))), 0.62, 0.31, -0.05);
-      put(paint(new THREE.CylinderGeometry(0.26, 0.29, 0.05, 10), cWood), 0.62, 0.585, -0.05);
+      put(paint(new THREE.CylinderGeometry(0.27, 0.262, 0.032, 36), cWood), 0.62, 0.585, -0.05);
     }
     // the stand-in, and the thing a live chair file replaces wholesale
     let chairProp = new THREE.Mesh(mergeFor(chairPile), satin);
@@ -1791,10 +1278,10 @@
     const bookRest = { x: bookRestX, z: bookRestZ };
     const bookRead = { x: bookReadX, z: bookReadZ };
     {
-      const cover = new THREE.Mesh(paint(box(0.19, 0.032, 0.26), col('#8a3a2e')), satin);
-      const leaves = new THREE.Mesh(paint(box(0.175, 0.028, 0.245), col('#e4d9bd')), satin);
+      const cover = new THREE.Mesh(paint(box(0.19, 0.032, 0.26, 0), col('#8a3a2e')), satin);
+      const leaves = new THREE.Mesh(paint(box(0.175, 0.028, 0.245, 0), col('#e4d9bd')), satin);
       leaves.position.y = 0.004;
-      const band = new THREE.Mesh(paint(box(0.02, 0.033, 0.26), col(P.sunset)), satin);
+      const band = new THREE.Mesh(paint(box(0.02, 0.033, 0.26, 3), col(P.sunset)), satin);
       band.position.set(-0.07, 0.001, 0);
       book.add(cover, leaves, band);
       // the open spread, hidden until the book is opened
@@ -1851,8 +1338,8 @@
     // the radio — its own mesh: it is a ray target and the audio anchor
     const radio = new THREE.Group();
     {
-      const body = new THREE.Mesh(paint(box(0.3, 0.17, 0.1), col('#8a4a3a')), satin);
-      const grille = new THREE.Mesh(paint(box(0.16, 0.11, 0.012), col(P.cream)), satin);
+      const body = new THREE.Mesh(paint(box(0.3, 0.17, 0.1), col('#a9714a')), satin);
+      const grille = new THREE.Mesh(paint(box(0.16, 0.11, 0.012, 3), col(P.cream)), satin);
       grille.position.set(-0.045, 0, 0.055);
       const dial = new THREE.Mesh(paint(new THREE.CylinderGeometry(0.03, 0.03, 0.015, 8), col(P.sunset)), satin);
       dial.rotation.x = Math.PI / 2; dial.position.set(0.09, 0.02, 0.055);
@@ -1974,123 +1461,15 @@
     }
     paintSlate();
 
-    // ═══ PALMS — leaning segmented trunks, drooping fronds, coconuts ═══
+    // ═══ PALMS ═══ where they stand and how they lean is the plan's; what
+    // they are made of is cove/js/plants.js
     const crowns = [];   // swayed per frame
-    const cLeafD = col(P.leaf), cLeafL = col(P.leafLight);
-    for (const spot of palmSpots) {
-      const lean = 0.14 + rng() * 0.12, leanDir = spot.lean;
-      const segs = 6, segH = 0.62;
-      let px = 0, pz = 0, py = groundHeight(spot.x, spot.z), ang = 0;
-      for (let i = 0; i < segs; i++) {
-        ang += lean / segs * (i + 1);
-        const seg = new THREE.CylinderGeometry(0.16 - (i + 1) * 0.013, 0.16 - i * 0.013, segH, 7);
-        const tone = i % 2 ? 0.82 : 0.98;
-        paint(seg, (x, y) => _c.copy(cWood).multiplyScalar(
-          tone * (0.82 + 0.22 * smooth(-segH / 2, segH / 2, y))
-          * (i === 0 ? 0.72 + 0.28 * smooth(-segH / 2, 0, y) : 1)));
-        seg.applyMatrix4(new THREE.Matrix4().makeRotationAxis(
-          new THREE.Vector3(Math.cos(leanDir), 0, -Math.sin(leanDir)), ang));
-        seg.translate(spot.x + px, py + Math.cos(ang) * segH / 2, spot.z + pz);
-        pile.push(seg);
-        px += Math.sin(ang) * segH * Math.sin(leanDir);
-        pz += Math.sin(ang) * segH * Math.cos(leanDir);
-        py += Math.cos(ang) * segH;
-      }
-      // ── the crown ──
-      // v1–v6 fronds were seven flat planes. Against the sky — which is where
-      // a palm lives, in every mood — a flat plane reads as a flat plane. A
-      // real frond is a spine with LEAFLETS: a rachis that rises and then
-      // droops, and pairs of narrow blades along it, angled forward and down
-      // so the outline is a feathered sweep rather than a paddle. Nine live
-      // fronds at varying pitch, a couple of dead ones hanging brown below
-      // (the single most recognisable thing about a coconut palm), and the
-      // nuts in a cluster at the base.
-      const crownGeos = [];
-      const cDead = col('#8a6b45'), cRachis = col('#6f7a3f');
-      function frondGeo(L, up, droop, base, tip, dead) {
-        const P = [], N = [], C = [];
-        const spine = t => [0, up * t - droop * t * t, L * t];
-        const push = (v, n, c) => { P.push(...v); N.push(...n); C.push(c.r, c.g, c.b); };
-        const quad = (p0, p1, p2, p3, c0, c1) => {
-          // two triangles, one face normal — flat leaflets, hard edges
-          const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2];
-          const vx = p3[0] - p0[0], vy = p3[1] - p0[1], vz = p3[2] - p0[2];
-          let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-          const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
-          const n = [nx, ny, nz];
-          push(p0, n, c0); push(p1, n, c0); push(p2, n, c1);
-          push(p0, n, c0); push(p2, n, c1); push(p3, n, c1);
-        };
-        // the rachis: a thin ribbon along the curve
-        const S = 12;
-        for (let i = 0; i < S; i++) {
-          const t0 = i / S, t1 = (i + 1) / S, w0 = 0.028 * (1 - t0 * 0.7), w1 = 0.028 * (1 - t1 * 0.7);
-          const a0 = spine(t0), a1 = spine(t1);
-          quad([a0[0] - w0, a0[1], a0[2]], [a0[0] + w0, a0[1], a0[2]],
-            [a1[0] + w1, a1[1], a1[2]], [a1[0] - w1, a1[1], a1[2]], cRachis, cRachis);
-        }
-        // the leaflets, in pairs
-        const n = 15;
-        for (let i = 0; i < n; i++) {
-          const t = 0.1 + 0.88 * i / (n - 1);
-          const a = spine(t), a2 = spine(Math.min(1, t + 0.02));
-          // spine tangent, for the forward lean of each leaflet
-          let tx = a2[0] - a[0], ty = a2[1] - a[1], tz = a2[2] - a[2];
-          const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
-          const len = 0.1 + 0.5 * (0.35 + 0.65 * Math.sin(Math.PI * Math.pow(t, 0.85)));
-          const jit = 0.85 + 0.3 * hash(i, 41);
-          for (const side of [-1, 1]) {
-            // out to the side, leaning toward the tip, dropping as it goes
-            const dx = side * 0.78, dy = -0.42 - t * 0.25, dz = 0.42;
-            const dl = Math.hypot(dx, dy, dz);
-            const ex = dx / dl, ey = dy / dl, ez = dz / dl;
-            const l = len * jit;
-            const wb = 0.05, wt = 0.012;
-            // width runs along the spine tangent, so the blade lies flat-ish
-            const p0 = [a[0] - tx * wb, a[1] - ty * wb, a[2] - tz * wb];
-            const p1 = [a[0] + tx * wb, a[1] + ty * wb, a[2] + tz * wb];
-            const p2 = [a[0] + ex * l + tx * wt, a[1] + ey * l + ty * wt, a[2] + ez * l + tz * wt];
-            const p3 = [a[0] + ex * l - tx * wt, a[1] + ey * l - ty * wt, a[2] + ez * l - tz * wt];
-            const c0 = _c.copy(base).lerp(tip, t * 0.8).multiplyScalar(0.9 + 0.2 * hash(i, 7 + side)).clone();
-            const c1 = _c2.copy(c0).multiplyScalar(dead ? 0.85 : 1.12).clone();
-            quad(p0, p1, p2, p3, c0, c1);
-          }
-        }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3));
-        g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N), 3));
-        g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(C), 3));
-        g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
-        return g;
-      }
-      const live = 9;
-      for (let f = 0; f < live; f++) {
-        // pitch varies round the crown: some fronds stand, some lie out flat
-        const k = hash(f, 19 + spot.x | 0);
-        const L = 2.0 + k * 0.5, up = 0.55 + k * 0.85, droop = 1.15 + (1 - k) * 0.55;
-        const g = frondGeo(L, up, droop, cLeafD, cLeafL, false);
-        g.rotateY(f / live * Math.PI * 2 + rng() * 0.35);
-        g.translate(0, 0.06, 0);
-        crownGeos.push(g);
-      }
-      for (let f = 0; f < 3; f++) {
-        // the dead ones: shorter, hanging, brown
-        const g = frondGeo(1.4, -0.35, 0.75, cDead, cDead, true);
-        g.rotateY(f * 2.2 + rng() * 0.6);
-        g.translate(0, -0.05, 0);
-        crownGeos.push(g);
-      }
-      // the growing point and the nuts
-      crownGeos.push(paint(new THREE.SphereGeometry(0.17, 7, 6), col('#5c4a34')).translate(0, 0.02, 0));
-      for (let c = 0; c < 5; c++) {
-        const coco = paint(new THREE.SphereGeometry(0.09, 6, 5), col(c % 2 ? '#7a5c40' : '#8f7a4a'));
-        const a = c * 1.3 + rng() * 0.5;
-        coco.translate(Math.cos(a) * 0.16, -0.14 - (c % 2) * 0.06, Math.sin(a) * 0.16);
-        crownGeos.push(coco);
-      }
-      const crown = new THREE.Mesh(BGU.mergeGeometries(crownGeos.map(g => g.toNonIndexed())), foliage);
-      crown.castShadow = true;
-      crown.position.set(spot.x + px, py - PAD_H, spot.z + pz);
+    for (const [i, spot] of palmSpots.entries()) {
+      const p = palm(spot, groundHeight(spot.x, spot.z), 400 + i, TIER.name === 'quest');
+      pile.push(kind(p.trunk, 0));
+      const crown = new THREE.Mesh(p.crown, plants.frond);
+      crown.castShadow = crown.receiveShadow = true;
+      crown.position.set(spot.crown[0], spot.crown[1] - PAD_H, spot.crown[2]);
       crown.userData.phase = rng() * Math.PI * 2;
       scene.add(crown);
       crowns.push(crown);
@@ -2098,28 +1477,30 @@
 
     // ═══ ROCKS · LOG · SHELLS ═══
     for (const r of rockSpots) {
-      const g = new THREE.IcosahedronGeometry(r.s, 1);
-      const pos = g.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const k = 0.75 + hash(i, 11) * 0.5;
-        pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k * (0.6 + hash(i, 5) * 0.5), pos.getZ(i) * k);
-      }
-      const base = col(P.rock).lerp(col(P.rockDark), rng() * 0.6);
-      paint(g, (x, y) => _c.copy(base).multiplyScalar(0.6 + 0.45 * smooth(-r.s, r.s * 0.8, y)));
+      if (Math.hypot(r.x - logSpot.x, r.z - logSpot.z) < 1.5) continue;      // the log lies here
+      const g = boulder(r.s, 60 + Math.floor(r.s * 1e4), r.s > 0.4 ? 3 : 2);
       drop(g, r.x, groundHeight(r.x, r.z) + r.s * 0.15, r.z, rng() * 6.3);
     }
     {
       // driftwood log lying in the wet band, plus a broken branch stub
-      const log = new THREE.CylinderGeometry(0.14, 0.18, 2.6, 7, 6);
-      const lp = log.attributes.position;
-      for (let i = 0; i < lp.count; i++) lp.setX(i, lp.getX(i) + Math.pow((lp.getY(i) + 1.3) / 2.6, 2) * 0.45);
-      paint(log, (x, y) => _c.copy(cWood).multiplyScalar(
-        0.72 + 0.3 * smooth(-0.18, 0.18, x - Math.pow((y + 1.3) / 2.6, 2) * 0.45)));
+      // stripped of bark, so it is all grain, with the grain running along it
+      const timber = (r0, r1, len, bend, seed) => {
+        const g = new THREE.CylinderGeometry(r1, r0, len, 14, 18), p = g.attributes.position, uv = g.attributes.uv;
+        for (let i = 0; i < p.count; i++) {
+          const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), v = (y + len / 2) / len;
+          const k = 1 + 0.10 * Math.sin(a * 2 + v * 5 + seed) + 0.05 * Math.sin(a * 5 - v * 9) + 0.10 * vnoise(v * 9 + seed, a);
+          p.setXYZ(i, x * k + v * v * bend, y, z * k + 0.05 * Math.sin(v * 7 + seed)); uv.setXY(i, y, a * r0);
+        }
+        g.computeVertexNormals();
+        return kind(paint(g, cWood.clone().multiplyScalar(0.92)), 1);
+      };
+      const log = timber(0.18, 0.11, 2.6, 0.45, 1);
       log.rotateZ(Math.PI / 2 - 0.06);
-      drop(log, logSpot.x, groundHeight(logSpot.x, logSpot.z) + 0.14, logSpot.z, logSpot.ry);
-      const stub = paint(new THREE.CylinderGeometry(0.05, 0.07, 0.5, 6), cWood);
-      stub.rotateZ(0.9);
-      drop(stub, logSpot.x + 0.5, groundHeight(logSpot.x, logSpot.z) + 0.3, logSpot.z + 0.3, logSpot.ry);
+      const lh = groundHeight(logSpot.x, logSpot.z);
+      drop(log, logSpot.x, lh + 0.12, logSpot.z, logSpot.ry);
+      const stub = timber(0.055, 0.03, 0.62, 0.12, 4);
+      stub.rotateZ(-0.7); stub.translate(0.25, 0.27, 0.02);
+      drop(stub, logSpot.x, lh + 0.05, logSpot.z, logSpot.ry);
     }
     {
       // ═══ THE JETTY ═══ planks across, two beams under, posts into the bed.
@@ -2197,18 +1578,25 @@
 
     // ═══ LANTERNS — they brighten as the mood darkens ═══
     const lanternLights = [], lanternGlassGeos = [];
-    const cPost = col('#6b5c48');
+    const cPost = col('#b39c7a');
     for (const l of lanternSpots) {
       const gh = groundHeight(l.x, l.z);
-      drop(paint(box(0.06, 1.35, 0.06),
-        (x, y) => _c.copy(cPost).multiplyScalar(0.66 + 0.34 * smooth(-0.675, 0.2, y))), l.x, gh + 0.675, l.z);
-      drop(paint(box(0.3, 0.05, 0.05), cPost), l.x + 0.06, gh + 1.32, l.z);
-      const glass = paint(box(0.14, 0.18, 0.14), col('#ffd9a0'));
-      glass.translate(l.x + 0.18, gh + 1.2, l.z);
+      const lx = l.x + 0.2, ly = gh + 1.17, iron = col('#3d3833');
+      drop(paint(box(0.062, 1.5, 0.062), cPost), l.x, gh + 0.62, l.z, 0.06);
+      drop(paint(box(0.36, 0.042, 0.042), cPost), l.x + 0.1, gh + 1.33, l.z);
+      const strut = paint(box(0.2, 0.028, 0.028), cPost); strut.rotateZ(0.8);
+      drop(strut, l.x + 0.085, gh + 1.25, l.z);
+      // the lamp: a tin base and roof, four thin uprights, and paper between
+      drop(paint(box(0.15, 0.018, 0.15, 0), iron), lx, ly - 0.105, l.z);
+      const roof = paint(new THREE.CylinderGeometry(0.030, 0.125, 0.065, 4, 1), iron); roof.rotateY(Math.PI / 4);
+      const flat = roof.toNonIndexed(); flat.computeVertexNormals(); drop(flat, lx, ly + 0.125, l.z);
+      const ring = paint(new THREE.TorusGeometry(0.018, 0.004, 5, 12), iron); drop(ring, lx, ly + 0.172, l.z);
+      for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) drop(paint(box(0.011, 0.2, 0.011, 0), iron), lx + a * 0.062, ly, l.z + b * 0.062);
+      const glass = paint(box(0.112, 0.185, 0.112, 0), (x, y) => _c.set('#ffdca8').multiplyScalar(1.15 - 0.5 * smooth(0, 0.1, Math.abs(y + 0.02))));
+      glass.translate(lx, ly, l.z);
       lanternGlassGeos.push(glass);
-      drop(paint(new THREE.ConeGeometry(0.13, 0.1, 4), col('#4a4038')), l.x + 0.18, gh + 1.34, l.z);
       const pt = new THREE.PointLight(0xffbf7a, 0, 7, 1.8);
-      pt.position.set(l.x + 0.18, gy(l.x, l.z) + 1.2, l.z);
+      pt.position.set(lx, gy(l.x, l.z) + 1.17, l.z);
       scene.add(pt);
       lanternLights.push(pt);
     }
@@ -2216,7 +1604,7 @@
       vertexColors: true, roughness: 0.6, emissive: col('#ffbf7a'), emissiveIntensity: 0,
     });
     const lanternGlass = new THREE.Mesh(
-      BGU.mergeGeometries(lanternGlassGeos.map(g => g.toNonIndexed())), lanternGlassMat);
+      BGU.mergeGeometries(lanternGlassGeos), lanternGlassMat);
     island.add(lanternGlass);
 
     // ═══ MOOD TOTEM ═══ point + trigger (or M) — the island's one control
@@ -2226,11 +1614,11 @@
     const totemCap = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), totemCapMat);
     {
       const post = new THREE.Mesh(paint(box(0.16, 0.9, 0.16),
-        (x, y) => _c.copy(col('#7a6a52')).multiplyScalar(0.62 + 0.38 * smooth(-0.45, 0.1, y))), satin);
+        (x, y) => _c.copy(col('#b8a07c')).multiplyScalar(0.62 + 0.38 * smooth(-0.45, 0.1, y))), satin);
       post.position.y = 0.45;
       totem.add(post);
       [P.sunset, P.teal, P.cream].forEach((c2, i) => {
-        const b = new THREE.Mesh(paint(box(0.2, 0.09, 0.2), col(c2)), satin);
+        const b = new THREE.Mesh(paint(box(0.2, 0.09, 0.2, 0), col(c2)), satin);
         b.position.y = 0.34 + i * 0.18;
         totem.add(b);
       });
@@ -2303,8 +1691,8 @@
       const gh = groundHeight(signSpot.x, signSpot.z);
       const post = new THREE.Mesh(paint(box(0.08, 1.5, 0.08),
         (x, y) => _c.copy(cWood).multiplyScalar(0.6 + 0.4 * smooth(-0.75, 0.1, y))), satin);
-      post.position.y = 0.75;
-      const frame = new THREE.Mesh(paint(box(0.56, 0.36, 0.05), col('#4a4038')), satin);
+      post.position.set(0, 0.75, -0.075);
+      const frame = new THREE.Mesh(paint(box(0.56, 0.36, 0.05, 0), col('#4a4038')), satin);
       frame.position.y = 1.42;
       const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 0.28), signScreenMat);
       screen.position.set(0, 1.42, 0.027);
@@ -2315,11 +1703,12 @@
       sign.rotation.y = Math.atan2(chairP[0] - signSpot.x, chairP[2] - signSpot.z);
       scene.add(sign);
     }
-    function goHome() {
+    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/');
+    function leaveFor(where) {
       // end the session before navigating: a browser that changes page while
       // still presenting leaves the headset staring at a dead compositor
       const s = renderer.xr.getSession?.();
-      const leave = () => { location.href = '../'; };
+      const leave = () => { location.href = where; };
       chime(587.33, 392);
       if (s) s.end().then(leave, leave); else leave();
     }
@@ -2593,23 +1982,10 @@
     const shell = new THREE.Group();
     {
       const gh = groundHeight(caveSpot.x, caveSpot.z);
-      const cDark = col(P.rockDark), cRock = col(P.rock);
       for (const [i, b] of CAVE_BLOBS.entries()) {
-        const g = new THREE.IcosahedronGeometry(b.s, 1);
-        const pos = g.attributes.position;
-        for (let j = 0; j < pos.count; j++) {
-          // ±10%, not ±20: at ±20 an icosahedron shatters into shards and a
-          // cave wall becomes a pile of black glass
-          const k = 0.9 + hash(j, i + 90) * 0.2;
-          pos.setXYZ(j, pos.getX(j) * k, pos.getY(j) * k * b.sy, pos.getZ(j) * k);
-        }
-        // darker toward the bottom and darker on the roof, whose faces only
-        // ever see the inside of the cave
-        // Rock-coloured, not black. The house rule for a figure against a
-        // dark scene holds for a landmark too: a black mass on a dusk sky is
-        // a hole in the picture, and this is the thing the chair looks at.
-        paint(g, (x, y) => _c.copy(b.roof ? cRock.clone().lerp(cDark, 0.45) : cRock)
-          .multiplyScalar(0.7 + 0.4 * smooth(-b.s, b.s, y)));
+        // whole boulders, bent by one smooth noise: displaced vertex by vertex
+        // a cave wall becomes a pile of black glass
+        const g = boulder(b.s, 900 + i * 7, 3, { flat: 1, rough: 0.5, sy: b.sy });
         drop(g, b.x, b.y, b.z, b.rot);
       }
       // the arch over the mouth, where the old cave's was: the island's one
@@ -2762,36 +2138,20 @@
 
     // ═══ INSTANCED — grass on the high dry ground, pebbles in the wet band:
     // two draw calls, so density is ~free ═══
-    function bladeGeo() {
-      const gs = [];
-      const cBase = col('#4e7a44'), cTip = col('#8cbf6e');
-      for (let k = 0; k < 3; k++) {
-        const b = new THREE.PlaneGeometry(0.07, 0.32, 1, 2);
-        const bp = b.attributes.position;
-        for (let i = 0; i < bp.count; i++) {
-          const t = (bp.getY(i) + 0.16) / 0.32;
-          bp.setX(i, bp.getX(i) * (1 - t * 0.8));
-          bp.setZ(i, t * t * 0.06);
-        }
-        paint(b, (x, y) => _c.copy(cBase).lerp(cTip, (y + 0.16) / 0.32));
-        b.translate(0, 0.16, 0);
-        b.rotateY(k / 3 * Math.PI * 2);
-        gs.push(b.toNonIndexed());
-      }
-      return BGU.mergeGeometries(gs);
-    }
-    const GRASS_N = Math.round(420 * TIER.density), PEBBLE_N = Math.round(260 * TIER.density);
-    const grass = new THREE.InstancedMesh(bladeGeo(),
-      foliage, GRASS_N);
+    const GRASS_N = Math.round(900 * TIER.density), PEBBLE_N = Math.round(260 * TIER.density);
+    const grass = new THREE.InstancedMesh(tuft(12, TIER.name === 'quest' ? 12 : 18), plants.grass, GRASS_N);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0),
         s = new THREE.Vector3(), p = new THREE.Vector3();
+      grass.receiveShadow = true;
       let placed = 0, guard = 120000;
       while (placed < GRASS_N && guard-- > 0) {
         const x = (rng() - 0.5) * ISLAND_R * 2, z = (rng() - 0.5) * ISLAND_R * 2;
         const h = groundHeight(x, z);
         // nothing grows on the beach — the sand is the point of the cove
-        if (h < 1.05 || Math.hypot(x, z) < 2.3 || beachness(x, z) > 0.1) continue;
+        if (h < 1.02 || Math.hypot(x, z) < 2.3 || beachness(x, z) > 0.1) continue;
+        // marram grows in drifts, and thins to single tufts at its edge
+        if (rng() > smooth(0.32, 0.62, fbm(x * 0.45 + 3, z * 0.45 - 7)) + 0.12) continue;
         const k = 0.7 + rng() * 0.8;
         q.setFromAxisAngle(up, rng() * Math.PI * 2);
         m.compose(p.set(x, h - 0.01, z), q, s.set(k, k * (0.8 + rng() * 0.5), k));
@@ -2803,8 +2163,8 @@
     }
     island.add(grass);
 
-    const pebbles = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.05, 0),
-      new THREE.MeshStandardMaterial({ roughness: 0.95 }), PEBBLE_N);
+    const pebbles = new THREE.InstancedMesh(
+      paint(kind(boulder(0.05, 3, 1, { flat: 1, rough: 0.4 }), 0), new THREE.Color(1, 1, 1)), satin, PEBBLE_N);
     pebbles.receiveShadow = true;
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(),
@@ -2832,7 +2192,6 @@
     // were otherwise the only things moving on land.
     const reedClumps = [];
     {
-      const cStem = col('#7c9b5a'), cHead = col('#6b4a34');
       let placed = 0, guard = 4000;
       while (placed < 7 && guard-- > 0) {
         const a = rng() * Math.PI * 2, rr = 5.5 + rng() * 3.5;
@@ -2840,19 +2199,9 @@
         const ch = groundHeight(cx, cz);
         if (ch < 1.15 || beachness(cx, cz) > 0.08) continue;
         placed++;
-        const gs = [];
-        for (let i = 0; i < 7; i++) {
-          const ox = (rng() - 0.5) * 0.5, oz = (rng() - 0.5) * 0.5, hh = 0.7 + rng() * 0.45;
-          const stem = paint(new THREE.CylinderGeometry(0.012, 0.02, hh, 5),
-            (x, y) => _c.copy(cStem).multiplyScalar(0.7 + 0.4 * smooth(-hh / 2, hh / 2, y)));
-          stem.translate(ox, hh / 2, oz);
-          gs.push(stem.toNonIndexed());
-          const head = paint(new THREE.CylinderGeometry(0.028, 0.032, 0.16, 5), cHead);
-          head.translate(ox, hh + 0.08, oz);
-          gs.push(head.toNonIndexed());
-        }
-        const clump = new THREE.Group();
-        clump.add(new THREE.Mesh(BGU.mergeGeometries(gs), foliage));
+        const clump = new THREE.Group(), stems = new THREE.Mesh(oats(70 + placed, 9), plants.grass);
+        stems.castShadow = true;
+        clump.add(stems);
         clump.position.set(cx, gy(cx, cz) - 0.02, cz);
         clump.userData.phase = rng() * Math.PI * 2;
         scene.add(clump);
@@ -2884,30 +2233,24 @@
 
     // ═══ MOODS ═══ one config each — adding a mood stays a five-line job.
     const MOODS = [
-      { name: 'GOLDEN HOUR', skyTop: '#6f8fb8', skyHoriz: '#e8a05c', sunCol: '#ffd9a0', sunInt: 2.6,
-        sunDir: [0.34, 0.16, 0.93], hemiSky: '#ffd7b0', hemiGround: '#b99c72', hemiInt: 0.55,
-        fog: '#e8c49a', fogNear: 20, fogFar: 130, water: '#3aa8a0', waterOp: 0.82,
-        cloud: '#ffd2a4', lantern: 0.35, fireflies: 0, neon: 0.55 },
-      { name: 'DUSK & FIREFLIES', skyTop: '#141f3a', skyHoriz: '#b06a8c', sunCol: '#ff9a6a', sunInt: 1.0,
-        sunDir: [0.3, 0.055, 0.95], hemiSky: '#5a6a9a', hemiGround: '#3a3a4a', hemiInt: 0.46,
-        fog: '#3a3a56', fogNear: 14, fogFar: 95, water: '#2b6a74', waterOp: 0.88,
-        cloud: '#6b5878', lantern: 1.7, fireflies: 0.85, neon: 1.4 },
-      { name: 'BRIGHT MIDDAY', skyTop: '#57a0d8', skyHoriz: '#bfe0ea', sunCol: '#fff6e0', sunInt: 3.1,
-        sunDir: [0.25, 0.8, 0.4], hemiSky: '#cfe6ee', hemiGround: '#d8c893', hemiInt: 0.8,
-        fog: '#cfe6ee', fogNear: 30, fogFar: 140, water: '#46b8b0', waterOp: 0.78,
-        cloud: '#ffffff', lantern: 0, fireflies: 0, neon: 0.3 },
+      { name: 'GOLDEN HOUR', sunInt: 2.6,
+        sunDir: [0.34, 0.16, 0.93],
+        gold: 1, dusk: 0, noon: 0, lantern: 0.35, fireflies: 0, neon: 0.55 },
+      { name: 'DUSK & FIREFLIES', sunInt: 1.0,
+        sunDir: [0.3, 0.055, 0.95],
+        gold: 0, dusk: 1, noon: 0, lantern: 1.7, fireflies: 0.85, neon: 1.4 },
+      { name: 'BRIGHT MIDDAY', sunInt: 3.1,
+        sunDir: [0.25, 0.8, 0.4],
+        gold: 0, dusk: 0, noon: 1, lantern: 0, fireflies: 0, neon: 0.3 },
     ];
-    const MOOD_NUM = ['sunInt', 'hemiInt', 'fogNear', 'fogFar', 'waterOp', 'lantern', 'fireflies', 'neon'];
-    const MOOD_COL = ['skyTop', 'skyHoriz', 'sunCol', 'hemiSky', 'hemiGround', 'fog', 'water', 'cloud'];
+    const MOOD_NUM = ['gold', 'dusk', 'noon', 'sunInt', 'lantern', 'fireflies', 'neon'];
     const mkMoodState = () => {
       const o = { sunDir: new THREE.Vector3() };
-      for (const k of MOOD_COL) o[k] = new THREE.Color();
       return o;
     };
     const cur = mkMoodState(), from = mkMoodState(), target = mkMoodState();
     const snapshot = (m, into) => {
       for (const k of MOOD_NUM) into[k] = m[k];
-      for (const k of MOOD_COL) into[k].copy(typeof m[k] === 'string' ? col(m[k]) : m[k]);
       Array.isArray(m.sunDir) ? into.sunDir.fromArray(m.sunDir).normalize() : into.sunDir.copy(m.sunDir);
     };
     let moodIdx = 0, blend = 1;
@@ -2941,7 +2284,7 @@
     const HOLDS = { 0: [0.30, 0.76], 1: [0.55], 2: [0.06] };
     const MOOD_STATES = MOODS.map(m => { const o = mkMoodState(); snapshot(m, o); return o; });
     let dayT = HOLDS[0][0] * DAY;
-    let dayHold = -1, dayEnvT = 0, dayShadowT = 0;
+    let dayHold = -1, dayShadowT = 0;
     const dayPhase = () => ((dayT / DAY) % 1 + 1) % 1;
     function daySegment(ph) {
       for (let i = 0; i < DAY_KEYS.length - 1; i++) {
@@ -2977,11 +2320,10 @@
         dayHold = m0;
         const S = MOOD_STATES[m0];
         for (const key of MOOD_NUM) cur[key] = S[key];
-        for (const key of MOOD_COL) cur[key].copy(S[key]);
         cur.sunDir.copy(S.sunDir);
         if (moodIdx !== m0) { moodIdx = m0; applyAir(); }
         announceMood(m0);
-        pushMood(true);
+        pushMood();
         shadowDirty();
         return;
       }
@@ -2989,18 +2331,16 @@
       const k = u * u * (3 - 2 * u);
       const A = MOOD_STATES[m0], B = MOOD_STATES[m1];
       for (const key of MOOD_NUM) cur[key] = lerp(A[key], B[key], k);
-      for (const key of MOOD_COL) cur[key].copy(A[key]).lerp(B[key], k);
       cur.sunDir.copy(A.sunDir).lerp(B.sunDir, k).normalize();
       const near = k < 0.5 ? m0 : m1;
       if (moodIdx !== near) { moodIdx = near; applyAir(); }
-      pushMood(false);
+      pushMood();
       // The two costs a moving sun has, throttled rather than per frame: a
       // shadow map re-render once a second (the sun moves about half a
       // degree in that time) and a fresh reflection cube every two. Static
       // shadows stay static through every hold, which is most of the day.
-      dayShadowT += dt; dayEnvT += dt;
+      dayShadowT += dt;
       if (dayShadowT > 1) { dayShadowT = 0; shadowDirty(); }
-      if (dayEnvT > 2) { dayEnvT = 0; rebuildEnv(); }
     }
     function setMood(i, instant = false) {
       moodIdx = ((i % MOODS.length) + MOODS.length) % MOODS.length;
@@ -3024,37 +2364,24 @@
       if (blend < 1) {
         const k = blend * blend * (3 - 2 * blend);
         for (const key of MOOD_NUM) cur[key] = lerp(from[key], target[key], k);
-        for (const key of MOOD_COL) cur[key].copy(from[key]).lerp(target[key], k);
         cur.sunDir.copy(from.sunDir).lerp(target.sunDir, k).normalize();
       }
-      pushMood(force);
+      pushMood();
     }
     // Everything that paints the world from `cur`. Split out of applyMood so
     // the day can write `cur` itself and reuse all of it — one place that
     // knows what a mood touches, however the mood arrived.
-    function pushMood(rebuild) {
-      paintSky(cur.skyTop, cur.skyHoriz, cur.water);
-      if (rebuild) rebuildEnv();
-      sun.color.copy(cur.sunCol); sun.intensity = cur.sunInt;
+    function pushMood() {
+      shade.paint(cur.gold, cur.dusk, cur.noon, cur.sunDir);
+      const L = shade.C;
+      sun.color.copy(L.sun.value); sun.intensity = 1;
       sun.position.copy(cur.sunDir).multiplyScalar(60);
-      hemi.color.copy(cur.hemiSky); hemi.groundColor.copy(cur.hemiGround); hemi.intensity = cur.hemiInt;
-      scene.fog.color.copy(cur.fog); scene.fog.near = cur.fogNear; scene.fog.far = cur.fogFar;
-      // vertex alpha carries the shore fade; the mood only scales it, so the
-      // shallows stay see-through whatever the hour
-      waterMat.color.copy(cur.water); waterMat.opacity = cur.waterOp;
-      sea.material.color.copy(cur.water);
+      hemi.color.copy(L.up.value); hemi.groundColor.copy(L.down.value); hemi.intensity = 1;
+      along.color.copy(L.front.value); along.groundColor.copy(L.back.value);
+      along.position.set(cur.sunDir.x, 0.12, cur.sunDir.z);
       for (const l of lanternLights) { l.intensity = cur.lantern * 1.6; l.visible = cur.lantern > 0.02; }
       lanternGlassMat.emissiveIntensity = cur.lantern * 1.4;
       fireflies.material.opacity = cur.fireflies;
-      for (const m of cloudMats) m.color.copy(cur.cloud);
-      // the far islands sit IN the haze rather than in front of it
-      for (const m of farIsles) m.color.copy(cur.fog).multiplyScalar(0.72);
-      sunDisc.material.color.copy(cur.sunCol);
-      sunHalo.material.color.copy(cur.skyHoriz);
-      sunDisc.position.copy(cur.sunDir).multiplyScalar(150);
-      sunDisc.lookAt(0, 0, 0);
-      sunHalo.position.copy(cur.sunDir).multiplyScalar(152);
-      sunHalo.lookAt(0, 0, 0);
     }
 
     // ═══ AUDIO — the sound of the place; the radio is its own machine ═══
@@ -3070,7 +2397,6 @@
     // goes through the listener, so ONE setting silences all of it and any
     // sound added later inherits that for free.
     let AC = null, noiseBuf = null, chimeBus = null, gullBus = null, gullHost = null;
-    const SURF_HZ = 0.065;
     const surfVoices = [];        // the wash, breathed by the visible tide
     const windVoices = [];        // one per swaying crown
     // The wind is GUSTS, not weather. Until v19 every crown near the chair
@@ -3523,8 +2849,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 22;
+    const TRIP_V = 23;
     const NEWS = [
+      { v: 23, key: 'cove', title: 'THE COVE, AGAIN',
+        lines: ['sky, sea, sand and palms', 'are all drawn afresh. is', 'it a place to stay in?'],
+        at: 0, spot: () => shoreSpot(1.8), look: () => shoreSpot(-6) },
       { v: 20, key: 'seafire', title: 'THE SURF GLOWS',
         lines: ['after sunset the break', 'lights up blue. point at', 'the sea and it answers.'],
         at: 1, spot: () => shoreSpot(1.4), look: () => shoreSpot(-3) },
@@ -3569,7 +2898,7 @@
       const [px, pz] = nook(0.66, 0.16);
       postcard.position.set(px, 0.66, pz);
       postcard.rotation.order = 'YXZ';
-      postcard.rotation.y = NOOK_YAW + Math.PI + 0.35;   // turned to the sitter
+      postcard.rotation.y = NOOK_YAW - 1.65;               // turned to the sitter
       postcard.rotation.x = -0.75;                          // propped, leaning back
       scene.add(postcard);
     }
@@ -3613,6 +2942,40 @@
       }
     }
     paintPostcard();
+
+    // ═══ THE CARD FROM THE WOOD ═══ a picture postcard, and the way there.
+    // Places are cards on this table: no map and no order, you just point at
+    // the one you want to be in. It is a page change, like the way home, so a
+    // headset leaves the session first and enters again on the other side.
+    const woodCard = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.127), new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
+    {
+      const W = 512, H = 342, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g = cv.getContext('2d'), rnd = shade.rng(7);
+      const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0d1526'); sky.addColorStop(0.62, '#2b3553'); sky.addColorStop(1, '#46506c');
+      g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      for (let row = 0; row < 3; row++) for (let i = 0; i < 26 - row * 6; i++) {      // the wood, far to near
+        const x = rnd() * W, w = 2 + row * 3 + rnd() * 2, l = 58 - row * 17;
+        if (row === 2 && Math.abs(x - W / 2) < 95) continue;
+        g.fillStyle = `rgb(${l},${l + 6},${l + 22})`; g.fillRect(x, 0, w, H);
+        for (let y = 20 + rnd() * 30; y < H * 0.62; y += 24 + rnd() * 16) { g.beginPath(); g.moveTo(x + w / 2, y - 14); g.lineTo(x - 26 - row * 12, y + 14); g.lineTo(x + 26 + row * 12, y + 14); g.fill(); }
+      }
+      g.fillStyle = '#5a678c'; g.beginPath(); g.moveTo(0, H); g.lineTo(0, 250); g.quadraticCurveTo(W / 2, 214, W, 246); g.lineTo(W, H); g.fill();
+      g.fillStyle = '#74819f'; g.beginPath(); g.moveTo(170, H); g.quadraticCurveTo(300, 270, 262, 230); g.quadraticCurveTo(330, 275, 330, H); g.fill();
+      g.globalCompositeOperation = 'lighter';
+      for (const [x, y, r] of [[262, 176, 128], [262, 176, 38], [262, 262, 92]]) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(255,186,96,0.75)'); q.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H); }
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#15161d'; g.fillRect(259, 186, 5, 62); g.fillStyle = '#ffe9bd'; g.fillRect(253, 164, 17, 22);
+      g.fillStyle = 'rgba(255,255,255,0.8)'; for (let i = 0; i < 90; i++) { const r = 0.8 + rnd() * 1.6; g.fillRect(rnd() * W, rnd() * H, r, r); }
+      g.strokeStyle = '#efe4cc'; g.lineWidth = 22; g.strokeRect(0, 0, W, H);
+      g.font = 'bold 30px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#efe4cc'; g.fillText('THE WOOD', 32, 58);
+      g.font = 'bold 20px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#ffcf8f'; g.fillText('[ TAP: GO THERE ]', 32, 308);
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+      woodCard.material.map = woodCard.material.emissiveMap = tx;
+      const [px, pz] = nook(0.60, -0.235);
+      woodCard.position.set(px, 0.66, pz);
+      woodCard.rotation.order = 'YXZ'; woodCard.rotation.set(-0.72, NOOK_YAW - 0.95, 0);
+      scene.add(woodCard);
+    }
 
     // The board that asks the question: two halves, read off the hit's uv.
     const verdictMat = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide });
@@ -3882,7 +3245,7 @@
     // `statics` carries the jetty deck, so it has to be aimable — and
     // `ownerOf` calls it ground, which is only true where the face points up.
     // actOn asks that, so the side of a rock is not a destination.
-    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, shell, postcard, verdict, welcome];
+    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, shell, postcard, woodCard, verdict, welcome];
     const controllers = [];
     for (let i = 0; i < 2; i++) {
       const c = renderer.xr.getController(i);
@@ -3976,6 +3339,7 @@
         if (o === statics) return 'ground';
         if (o === shell) return 'shell';
         if (o === postcard) return 'postcard';
+        if (o === woodCard) return 'woodCard';
         if (o === verdict) return 'verdict';
         if (o === welcome) return 'welcome';
         if (o === terrain) return 'ground';
@@ -3992,6 +3356,7 @@
       if (kind === 'slate') return slateAct(slateRow(hit));
       if (kind === 'shell') return goChair();
       if (kind === 'postcard') return postcardAct();
+      if (kind === 'woodCard') return goWood();
       if (kind === 'verdict') return verdictAct(hit);
       if (kind === 'welcome') return welcomeEnd();
       if (kind === 'chair') {
@@ -4228,7 +3593,6 @@
 
       if (blend < 1) {
         blend = Math.min(1, blend + dt / 2.5); applyMood(); shadowDirty();
-        if (blend >= 1) rebuildEnv();                 // the settled sky, reflected exactly
       } else {
         daySky(dt);                                   // otherwise the day has the sky
       }
@@ -4284,48 +3648,22 @@
       // different directions so the ripple has cross-motion, and the foam
       // line follows the water's reach up the sand
       water.position.y = -PAD_H + tide + surfLevel(t);
-      sea.position.y = water.position.y - 0.02;
-      // offsets in TILES per second: a 1.6 m layer at 0.114/s is 18 cm/s,
-      // the 0.62 m one crosses it at 9 cm/s, and the 14 m swell field rolls
-      // through at 30 cm/s — slow enough to be calm, fast enough to be alive
-      uRipA.value.set(t * RIPPLE.va[0], t * RIPPLE.va[1]);
-      uRipB.value.set(t * RIPPLE.vb[0], t * RIPPLE.vb[1]);
-      waterDisp.offset.set(-t * 0.013, t * 0.017);
-      // the two caustic layers drift against each other; their product is
-      // what moves, and it moves far less obviously than either layer does
-      if (waterMode === 'tsl') {
-        // everything the node material needs that changes: where the surface
-        // is, where the sun is, and what colour the water is being this mood
-        uSea.value = water.position.y;
-        uShallow.value.copy(cur.water).lerp(_envC.setRGB(1, 1, 1), 0.55);
-        uDeep.value.copy(cur.water).multiplyScalar(0.42);
-        uSunDir.value.copy(cur.sunDir);
-        uSunCol.value.copy(cur.sunCol).multiplyScalar(smooth(0.6, 3.1, cur.sunInt));
-      }
-      causA.offset.set(t * 0.0085, t * 0.0062);
-      causB.offset.set(-t * 0.0051, t * 0.0037);
+      const U = shade.U;
+      U.time.value = t; U.sea.value = tide + surfLevel(t); U.tide.value = tide; U.gust.value = gust;
+      // The sand remembers the tide: it is dark up to where the water has
+      // lately been, and dries over minutes rather than as the sea leaves it.
+      dampTo = Math.max(tide + shore.REACH + 0.02, dampTo - dt * TIDE_RATES[comfort.time][1] * 0.0011);
+      U.damp.value = dampTo;
       // Caustics are sunlight that got through the surface, so they follow
       // the sun rather than the exposure: a low sun puts little light INTO
-      // the water however warm the sky looks, which is why golden hour keeps
-      // only a trace of them and midday has them properly.
-      const causSun = (0.3 + 0.7 * smooth(0.0, 0.7, Math.max(0, cur.sunDir.y)))
-        * smooth(0.6, 3.1, cur.sunInt);
-      // Sunlight that has been through water, so it is the sun's colour bent
-      // toward the sea's — not white. Added at half strength: caustics are a
-      // MODULATION of the sand, and at full additive white they stop being
-      // light on a beach and become lace laid over one.
-      caustics.material.color.copy(cur.sunCol).lerp(cur.water, 0.4)
-        .multiplyScalar(causSun * 0.85);
-      caustics.visible = causSun > 0.02;
-      if (Math.abs(tide - causBakedAt) > 0.02) causRebake();
+      // the water however warm the sky looks.
+      U.caustic.value = causSun();
+      shore.fire.value = seaFire;
       foamUpdate(t);
       sparksUpdate(dt, t);
       visitUpdate();
       // the card breathes while it has something you have not tried
       postcardMat.emissiveIntensity = postcard.userData.item ? 0.32 + 0.22 * Math.sin(t * 2.2) : 0.12;
-      // the reflection is rebuilt a few times across a mood blend, not every
-      // frame: each rebuild is a fresh filtered cube on the GPU
-      if (blend < 1 && t - envStamp > 0.3) { envStamp = t; rebuildEnv(); }
       gustUpdate(dt);
       // a gust is SEEN as well as heard: the crowns lean into it
       const lean = 1 + 1.8 * gust;
@@ -4350,7 +3688,7 @@
         }
       }
       soundUpdate(dt, t);
-      clouds.rotation.y = t * 0.0045;
+      skyDome?.update();
       for (const b of birds) {
         const d = b.userData, a = t * d.sp + d.ph;
         b.position.set(Math.cos(a) * d.r, d.y + Math.sin(t * 0.3 + d.ph) * 0.6, Math.sin(a) * d.r);
@@ -4440,14 +3778,18 @@
       }
     }
 
-    setWater(waterMode);
+    let skyDome = null;
     makeSolid(terrain);
     makeSolid(statics);
     makeSolid(chairProp);
     openPropDoor();
     setMood(0, true);
     (renderer.init ? renderer.init() : Promise.resolve())
-      .then(() => { shadowDirty(); renderer.setAnimationLoop(animate); });
+      .then(() => {
+        // the clouds are drawn on the GPU, once, so the sky waits for one
+        skyDome = createSky({ scene, renderer, quest: TIER.name === 'quest', floorY: -PAD_H });
+        shadowDirty(); renderer.setAnimationLoop(animate);
+      });
 
     // the smoke test drives game state, not the wall clock
     window.__tt = {
@@ -4458,7 +3800,7 @@
       debug: {
         radioToggle, actOn, rayTargets, sitCheck, bookAct, PLAYLIST,
         radio: () => ({ on: radioOn, track: trackIdx, plaque: plaque.visible }),
-        sign, goHome, PROPS, DRESSING,
+        sign, goHome, goWood, woodCard, PROPS, DRESSING,
         imported: () => imported.map(i => ({ file: i.spec.file, pos: i.obj.position.toArray() })),
         // the prop door: what each slot declared, and what the file actually
         // was. A slot that failed is reported, never silently absent.
@@ -4514,11 +3856,11 @@
         day: () => {
           const seg = daySegment(dayPhase());
           return { phase: +dayPhase().toFixed(4), mood: moodIdx, hold: seg.m0 === seg.m1 ? seg.m0 : -1,
-            from: seg.m0, to: seg.m1, fog: cur.fog.getHexString(), sunY: +cur.sunDir.y.toFixed(3),
+            from: seg.m0, to: seg.m1, fog: shade.C.haze.value.getHexString(), sunY: +cur.sunDir.y.toFixed(3),
             period: DAY, rate: TIDE_RATES[comfort.time][0] };
         },
         setDay: (phase01) => { dayT = phase01 * DAY; dayHold = -1; blend = 1; daySky(0); return dayPhase(); },
-        moodFog: (i) => MOOD_STATES[i].fog.getHexString(),
+        moodFog: i => shade.hazeAt(i),
         // the cave: where it is, whether the way is open, and the way home
         cave: () => {
           const bar = [];
@@ -4549,29 +3891,13 @@
         tidePhase: () => +((tideT % TIDE_PERIOD) / TIDE_PERIOD).toFixed(4),
         retuneSurf,
         foamReach: () => +(tide + surfLevel(clock.elapsedTime) + 0.045).toFixed(4),
-        // the caustics: the light the water throws on the sand
-        caustics: () => {
-          const c = causGeo.attributes.color, pos = causGeo.attributes.position;
-          let lit = 0, dry = 0;
-          for (let i = 0; i < c.count; i++) {
-            const submerged = tide - groundHeight(pos.getX(i), pos.getZ(i)) > 0.05;
-            if (c.getX(i) > 0.05) { lit++; if (!submerged) dry++; }
-          }
-          return { lit, dry, verts: c.count, bakedAt: +causBakedAt.toFixed(3),
-            sun: +caustics.material.color.r.toFixed(3), visible: caustics.visible,
-            tiles: [causA.repeat.x, causB.repeat.x], additive: caustics.material.blending === THREE.AdditiveBlending };
-        },
-        causRebake, caustMesh: caustics, waterMesh: water, seaMesh: sea,
-        // the two waters, swappable on the frame, for comparing them
-        setWater, water: () => ({ mode: waterMode,
-          // the range the depth term is computed against — sea level has to
-          // land INSIDE it, or every depth clamps to zero and the material is
-          // all Fresnel and no absorption, which is what the first cut did
-          bathyMin: +Math.min(...waterGeo.attributes.bathy.array).toFixed(3),
-          bathyMax: +Math.max(...waterGeo.attributes.bathy.array).toFixed(3),
-          tsl: water.material === waterTslMat && waterTslMat !== null,
-          nodes: !!waterTslMat, envLive: !!envNodeRef && envNodeRef.value === envCube,
-          sea: +water.position.y.toFixed(3) }),
+        // the light the water throws on the sand: how much is over a depth,
+        // and how strong the sun makes it
+        caustics: () => ({ sun: +causSun().toFixed(3), at: under => +shore.causticAt(under).toFixed(3), live: shade.U.caustic.value }),
+        // the shore: one run-up, read by the sea and by the sand
+        shore: () => ({ sea: +shade.U.sea.value.toFixed(4), damp: +shade.U.damp.value.toFixed(4), reach: shore.REACH,
+          tris: water.geometry.index.count / 3, waterY: +water.position.y.toFixed(4) }),
+        reachAt: shore.reachAt, waterMesh: water, sky: () => skyDome, shade,
         // the height band the foam points actually occupy — the tide walks
         // the break through this, and a band that does not span the tide is
         // a surf line that stops existing at low water
@@ -4592,6 +3918,8 @@
         // stand somewhere and face something — the flat camera, for the gate
         // `h` is the eye height, for the capture rig's close-ups; players
         // stand at 1.5 m and nothing else in the game moves it
+        clutter: () => [...palmSpots, ...rockSpots, ...lanternSpots, totemSpot, signSpot, logSpot, { x: chairP[0], z: chairP[2] },
+          ...[0, 0.25, 0.5, 0.75, 1].map(k => { const p = JETTY.at(JETTY.s0 + (JETTY.s1 - JETTY.s0) * k); return { x: p[0], z: p[1] }; })],
         stand: (x, z, ry, p = -0.15, h = 1.5) => {
           eyeH = h;
           // stand on what a PLAYER would stand on — the deck if there is one
@@ -4620,23 +3948,6 @@
         setComfort,
         vignette: () => ({ on: vignette.visible, opacity: +vignette.material.opacity.toFixed(3) }),
         perf: () => ({ ...perfSample, on: perfOn, backend: backendName(), tier: TIER.name }),
-        // the sand: relief that tiles, and gloss that follows the water
-        sand: () => {
-          const m = terrain.material, d = sandRough.image.data, step = (AO_HALF * 2) / AO_N;
-          const at = (x, z) => {
-            const i = Math.min(AO_N - 1, Math.max(0, Math.round((x + AO_HALF) / step - 0.5)));
-            const j = Math.min(AO_N - 1, Math.max(0, Math.round((z + AO_HALF) / step - 0.5)));
-            return d[(j * AO_N + i) * 4] / 255;
-          };
-          const fx = Math.sin(chairYaw), fz = Math.cos(chairYaw);
-          return {
-            normal: !!m.normalMap, scale: m.normalScale.x,
-            tile: m.normalMap ? m.normalMap.repeat.x : 0,
-            rough: !!m.roughnessMap,
-            wet: +at(fx * 5, fz * 5).toFixed(3),        // out toward the water
-            dry: +at(-fx * 5, -fz * 5).toFixed(3),      // back up the beach
-          };
-        },
         // the soundscape: where it comes from, and whether it is really off
         audioStart, gullCry, waterEdge,
         gustNow: gustStart, gustUpdate,
@@ -4659,7 +3970,7 @@
         resetNews: () => { tried = []; store.set('tried', []); paintPostcard(); },
         fire: () => ({ seaFire: +seaFire.toFixed(3), tint: foam.geometry.attributes.color.array.slice(0, 3).map(v => +v.toFixed(3)), sparks: sparkCount }),
         sparkAt: (ox, oy, oz, dx, dy, dz) => sparkAt(new THREE.Ray(new THREE.Vector3(ox, oy, oz), new THREE.Vector3(dx, dy, dz).normalize())),
-        ripple: () => ({ offA: [uRipA.value.x, uRipA.value.y].map(v => +v.toFixed(4)), offB: [uRipB.value.x, uRipB.value.y].map(v => +v.toFixed(4)), ...RIPPLE, node: !!waterMat.normalNode && !!sea.material.normalNode }),
+ripple: () => ({ ...shore.RIPPLE, time: shade.U.time.value }),
         air: () => ({
           started: !!AC,
           surf: surfVoices.map(v => ({

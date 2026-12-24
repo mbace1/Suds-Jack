@@ -223,109 +223,79 @@ const check = (label, ok) => {
   check(`still holds the tide (${held.a} → ${held.b})`, Math.abs(held.a - held.b) < 1e-6);
   check(`and the slate names the rate (${held.rate})`, typeof held.rate === 'string');
 
-  // ── the caustics ──
-  // The one thing taken from Clearwater, and the test of it is not that a
-  // texture is present: it is that the light lands only where there is water
-  // over the sand, moves when the tide does, and goes out with the sun.
-  const caus0 = await page.evaluate(() => {
-    window.__tt.debug.setTide(0.25); window.__tt.debug.causRebake();
-    return window.__tt.debug.caustics();
+  // ── the shore ──
+  // The sea, the foam and the sand are one module on one clock. What is gated
+  // is what you would SEE, read back off the canvas, because a shader that is
+  // wrong still reports every uniform correctly.
+  const px = await page.evaluate(async () => {
+    const t = window.__tt, d = t.debug, cv = t.renderer.domElement, c = document.createElement('canvas');
+    c.width = c.height = 48; const g = c.getContext('2d', { willReadFrequently: true });
+    // three refreshes its lights and shared uniforms once per real frame, so
+    // a picture taken without waiting for one is a picture of the last hour
+    const look = async (x, z, ry, p, h, part = 0.4) => { d.stand(x, z, ry, p, h); for (let i = 0; i < 2; i++) { d.step(1 / 60); await new Promise(r => requestAnimationFrame(r)); } d.step(1 / 60);
+      const s = Math.min(cv.width, cv.height) * part; g.drawImage(cv, (cv.width - s) / 2, (cv.height - s) / 2, s, s, 0, 0, 48, 48); return g.getImageData(0, 0, 48, 48).data; };
+    const mean = a => { const m = [0, 0, 0]; for (let i = 0; i < a.length; i += 4) for (let k = 0; k < 3; k++) m[k] += a[i + k] / (a.length / 4); return m.map(v => +v.toFixed(1)); };
+    const lum = m => 0.21 * m[0] + 0.72 * m[1] + 0.07 * m[2];
+    const move = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i + 1] - b[i + 1]); return +(s / (a.length / 4)).toFixed(2); };
+    // open beach, clear of palms and props: one spot by the water, one well above it
+    const at = (lo, hi) => { let best = null, far = 0; for (let x = -9; x <= 9; x += 0.4) for (let z = 3; z <= 11; z += 0.4) { const h = t.groundHeight(x, z); if (h < lo || h > hi) continue;
+      let clear = 9; for (const p of d.clutter()) clear = Math.min(clear, Math.hypot(p.x - x, p.z - z)); if (clear > far) { far = clear; best = [x, z]; } } return best; };
+    d.capture(true); d.setComfort('time', 0); d.setTide(0.25); t.setMood(2, true); for (let i = 0; i < 3; i++) d.step(1 / 60);
+    const out = { tide: d.tide().level }, wet = at(out.tide + 0.04, out.tide + 0.09), dry = at(0.8, 1.0), bed = at(out.tide - 0.42, out.tide - 0.25);
+    out.wet = lum(mean(await look(...wet, 0, -1.5, 1.2, 0.2))); out.dry = lum(mean(await look(...dry, 0, -1.5, 1.2, 0.2)));
+    const a = (await look(...bed, 0, -0.9, 1.2)).slice(); for (let i = 0; i < 20; i++) d.step(1 / 30); out.moved = move(a, await look(...bed, 0, -0.9, 1.2));
+    const sky = {}; for (const [n, i] of [['midday', 2], ['golden', 0], ['dusk', 1]]) { t.setMood(i, true); d.step(1 / 60); d.step(1 / 60); sky[n] = mean(await look(0, 0, Math.PI * 0.9, 0.45, 1.2)); sky[n + 'Sea'] = mean(await look(0, 9, Math.PI + 0.4, -0.12, 1.2)); }
+    out.sky = sky; d.capture(false); t.setMood(0, true); d.setComfort('time', 1); d.goChair(); return out;
   });
-  check(`the caustics are additive light on the seabed (${caus0.verts} verts)`,
-    caus0.additive === true && caus0.verts > 4000);
-  check(`and two layers tile at different rates, so their product moves (${caus0.tiles.join(' / ')})`,
-    caus0.tiles[0] !== caus0.tiles[1]);
-  // they must not land on dry sand — that is the whole reason the mask exists
-  check(`they fall on water, not on dry sand (${caus0.dry} of ${caus0.lit} lit verts are dry)`,
-    caus0.dry / caus0.lit < 0.02);
+  check(`wet sand is darker than dry (${px.wet.toFixed(0)} < ${px.dry.toFixed(0)})`, px.wet < px.dry * 0.86);
+  check(`the water moves on its own (${px.moved} levels in two thirds of a second)`, px.moved > 1.5);
+  check(`the three hours have three skies (${['midday', 'golden', 'dusk'].map(k => px.sky[k].map(Math.round)).join(' · ')})`,
+    px.sky.midday[2] > px.sky.midday[0] + 15 && px.sky.golden[0] - px.sky.golden[2] > px.sky.midday[0] - px.sky.midday[2] + 25
+    && px.sky.dusk[1] < px.sky.golden[1] * 0.7);
+  check(`and the sea takes its colour from whichever it is under (${['midday', 'golden', 'dusk'].map(k => px.sky[k + 'Sea'].map(Math.round)).join(' · ')})`,
+    px.sky.middaySea[2] > px.sky.middaySea[0] && px.sky.duskSea[1] < px.sky.goldenSea[1] * 0.7
+    && px.sky.goldenSea[0] / px.sky.goldenSea[2] > px.sky.middaySea[0] / px.sky.middaySea[2] + 0.2);
 
-  // and the lit area has to FOLLOW the tide, or it is a decal rather than light
-  const causTide = await page.evaluate(() => {
-    const d = window.__tt.debug;
-    d.setTide(0.75); d.causRebake(); const low = d.caustics().lit;
-    d.setTide(0.25); d.causRebake(); const high = d.caustics().lit;
-    return { low, high };
-  });
-  check(`the lit area follows the tide (low ${causTide.low} → high ${causTide.high} verts)`,
-    causTide.high > causTide.low);
+  // the one clock: the run-up the sand dries from is the run-up the sea makes
+  const shore = await page.evaluate(() => { const d = window.__tt.debug, r = []; for (let t = 0; t < 32; t += 0.25) r.push(d.reachAt(t, 2, 6)); return { ...d.shore(), lo: Math.min(...r), hi: Math.max(...r), step: Math.max(...r.map((v, i) => i ? Math.abs(v - r[i - 1]) : 0)) }; });
+  check(`a wave runs up the beach and all the way back (${shore.lo.toFixed(3)} … ${shore.hi.toFixed(3)} m)`,
+    shore.lo < 0.005 && shore.hi > shore.reach * 0.95 && shore.step < shore.reach * 0.35);
+  check(`the sand is damp above the water, never below it (${shore.damp} > ${shore.sea})`, shore.damp > shore.sea);
 
-  // caustics are sunlight that got through the surface, so a low sun means
-  // almost none however warm the sky looks
-  const causSun = await page.evaluate(async () => {
-    const out = {};
+  // caustics are sunlight that got through the surface: none on dry sand,
+  // less in deep water, and almost none from a low sun
+  const caus = await page.evaluate(async () => {
+    const d = window.__tt.debug, c = d.caustics(), out = { dry: c.at(-0.1), shallow: c.at(0.3), deep: c.at(4) };
     for (const [n, i] of [['midday', 2], ['golden', 0], ['dusk', 1]]) {
       window.__tt.setMood(i, true);
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-      out[n] = window.__tt.debug.caustics().sun;
+      out[n] = d.caustics().live;
     }
     window.__tt.setMood(0, true);
     return out;
   });
-  check(`and they follow the sun, not the sky (midday ${causSun.midday} · golden ${causSun.golden} · dusk ${causSun.dusk})`,
-    causSun.midday > causSun.golden && causSun.golden > causSun.dusk);
+  check(`caustics fall under water, not on dry sand (dry ${caus.dry} · shallow ${caus.shallow} · deep ${caus.deep})`,
+    caus.dry === 0 && caus.shallow > 0.5 && caus.deep < 0.1);
+  check(`and they follow the sun, not the sky (midday ${caus.midday.toFixed(2)} · golden ${caus.golden.toFixed(2)} · dusk ${caus.dusk.toFixed(2)})`,
+    caus.midday > caus.golden && caus.golden > caus.dusk);
 
-  // ── the two waters ──
-  // A comparison, not a decision: the baked material and the TSL one are
-  // built to be swapped under the same sky so they can be judged against each
-  // other. What is gated is that both exist, that they really swap, and the
-  // one thing that silently broke the node version once.
   // THE WATER MOVES (v19). One map sliding at 1.7 cm/s was the owner's
-  // "still". Two layers of different size, travelling in different
-  // directions at tens of centimetres a second, on BOTH the near water and
-  // the ring to the horizon so there is no seam where one still sea meets a
-  // moving one.
+  // "still". Ripples of different size, travelling in different directions
+  // at tens of centimetres a second.
   const rip = await page.evaluate(async () => {
-    const d = window.__tt.debug;
-    const r0 = d.ripple(), t0 = performance.now();
-    await new Promise(r => setTimeout(r, 1500));
+    const d = window.__tt.debug, r0 = d.ripple();
+    await new Promise(r => setTimeout(r, 1200));
     await new Promise(r => requestAnimationFrame(r));
-    return { r0, r1: d.ripple(), dt: (performance.now() - t0) / 1000 };
+    return { r0, r1: d.ripple() };
   });
   {
-    const { r0, r1 } = rip;
-    const spd = v => Math.hypot(v[0], v[1]);
+    const { r0, r1 } = rip, spd = v => Math.hypot(v[0], v[1]);
     const cms = [spd(r0.va) * r0.a, spd(r0.vb) * r0.b].map(v => Math.round(v * 100));
     const cosAB = (r0.va[0] * r0.vb[0] + r0.va[1] * r0.vb[1]) / (spd(r0.va) * spd(r0.vb));
-    check(`the water is two ripple layers, on the cove and the open sea alike (${r0.a} m / ${r0.b} m)`,
-      r0.node === true && r0.a / r0.b > 1.8);
-    check(`travelling at water speed, not glass speed (${cms.join(' / ')} cm/s)`,
-      cms.every(v => v >= 8 && v <= 40));
-    check(`and crossing rather than parallel, so the pattern changes shape (cos ${cosAB.toFixed(2)})`,
-      Math.abs(cosAB) < 0.6);
-    check(`and the render loop actually moves them (${r1.offA.map((v, i) => (v - r0.offA[i]).toFixed(3)).join(', ')} tiles)`,
-      r1.offA.some((v, i) => Math.abs(v - r0.offA[i]) > 0.01));
+    check(`the ripples travel at water speed, not glass speed (${cms.join(' / ')} cm/s)`, cms.every(v => v >= 8 && v <= 40));
+    check(`and cross rather than run parallel (cos ${cosAB.toFixed(2)})`, Math.abs(cosAB) < 0.6);
+    check(`on a clock the render loop moves (${(r1.time - r0.time).toFixed(2)} s)`, r1.time > r0.time + 0.2);
   }
-
-  const w0 = await page.evaluate(() => window.__tt.debug.water());
-  check(`the island boots on the baked water (${w0.mode})`, w0.mode === 'baked' && w0.tsl === false);
-  const wSwap = await page.evaluate(() => {
-    const d = window.__tt.debug;
-    const tsl = (d.setWater('tsl'), d.water());
-    const back = (d.setWater('baked'), d.water());
-    d.setWater('tsl');
-    return { tsl, back, live: d.water() };
-  });
-  check('and swaps to the TSL one and back', wSwap.tsl.tsl === true && wSwap.back.tsl === false);
-  check('the TSL material is really a node material', wSwap.tsl.nodes === true);
-  // THE BUG THIS GATE EXISTS FOR: the bathy attribute is world y and the sea
-  // uniform is world y, and when they were not, every depth clamped to zero —
-  // leaving a shader that was all Fresnel and no absorption, which reads
-  // exactly like water that is working.
-  check(`sea level lands inside the seabed's range (${wSwap.live.bathyMin} < ${wSwap.live.sea} < ${wSwap.live.bathyMax})`,
-    wSwap.live.sea > wSwap.live.bathyMin && wSwap.live.sea < wSwap.live.bathyMax);
-  // and the reflection has to follow the mood, since rebuildEnv makes a FRESH
-  // cube each time rather than updating one in place
-  const envLive = await page.evaluate(async () => {
-    window.__tt.setMood(1, true);
-    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const a = window.__tt.debug.water().envLive;
-    window.__tt.setMood(0, true);
-    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const b = window.__tt.debug.water().envLive;
-    window.__tt.debug.setWater('baked');
-    return a && b;
-  });
-  check('and its reflection follows the mood rather than freezing on one sky', envLive === true);
 
   // ── the day ──
   // The sky on the same clock as the sea. What matters is that the three
@@ -466,12 +436,10 @@ const check = (label, ok) => {
     const out = [];
     for (let i = 0; i < window.__tt.MOODS.length; i++) {
       window.__tt.setMood(i, true);
-      const s = window.__tt.scene;
       out.push({
         i: window.__tt.mood,
         name: window.__tt.MOODS[i].name,
-        fog: s.fog.color.getHexString(),
-        far: s.fog.far,
+        fog: window.__tt.debug.day().fog,
       });
     }
     window.__tt.setMood(0, true);
@@ -648,7 +616,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'seafire' && news0.fresh.length === 3);
+    news0.card === 'cove' && news0.fresh.length === 4);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -656,6 +624,19 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
+  // the cove's own card first: golden hour, on the beach, and a verdict moves it on
+  const first = await page.evaluate(async () => {
+    const d = window.__tt.debug; d.feedbackOff(); d.postcardAct();
+    await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const mood = window.__tt.mood, r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } });
+    return { mood, text: r && r.text, next: d.news().card };
+  });
+  check(`the new cove is shown at golden hour, and the card moves on (${first.next})`, first.mood === 0 && /cove/.test(first.text) && first.next === 'seafire');
+  // and the picture card beside it is a door
+  const door = await page.evaluate(() => { const d = window.__tt.debug; return { ray: d.rayTargets.includes(d.woodCard), pic: !!d.woodCard.material.map, away: d.woodCard.position.distanceTo(d.postcard.position) }; });
+  check(`the card from the wood lies beside it (${door.away.toFixed(2)} m apart)`, door.ray && door.pic && door.away > 0.12 && door.away < 0.5);
+  const wood = await page.request.get(new URL('wood/index.html', page.url()).href);
+  check(`and the wood is there to go to (${wood.status()})`, wood.status() === 200);
   await page.evaluate(() => window.__tt.debug.postcardAct());
   await frames(5);
   const visit = await page.evaluate(() => {
@@ -765,19 +746,6 @@ const check = (label, ok) => {
   });
   check(`a verdict carries the frame with it (${perfVerdict && perfVerdict.text.split(' · ').slice(-1)[0]})`,
     perfVerdict && perfVerdict.perf && typeof perfVerdict.perf.fps === 'number' && perfVerdict.perf.tier && /fps/.test(perfVerdict.text));
-
-  // ── the sand ──
-  // The beach is the biggest surface in view from the chair, and the two
-  // things it was missing are the two things you only see at a grazing
-  // angle: relief, and a change of gloss where the water has been.
-  const sand = await page.evaluate(() => window.__tt.debug.sand());
-  check(`the sand has relief that tiles (scale ${sand.scale}, ${sand.tile}x over 56 m)`,
-    sand.normal === true && sand.tile >= 20 && sand.scale > 0 && sand.scale < 0.4);
-  check('and a roughness map', sand.rough === true);
-  // wet sand is smoother than dry — that is the sheen band, and it has to be
-  // on the WATER side of the chair, not merely present somewhere
-  check(`and the gloss is at the water, not up the beach (wet ${sand.wet} < dry ${sand.dry})`,
-    sand.wet < sand.dry - 0.2);
 
   // ── the prop door ──
   // The door's whole point is that it cannot fail quietly, so most of what is

@@ -820,7 +820,11 @@ today**, so node materials buy forward-compatibility, not speed.
 everything asks it.** The terrain mesh, every scatter pass, the teleport clamp, the
 walk clamp, the water depth fade, the foam line and the surf emitters all read it, so
 the cove reshapes from two constants (`INLET_A`/`INLET_B`) and nothing downstream
-knows. `beachness(x, z)` is its companion — the one place that decides where sand is,
+knows. **How the cove LOOKS lives in `toko-trip/cove/js/`** (v23): `shade.js` is one
+palette of three hours that the sky, haze, sea, sand and leaves all read; `shore.js` is
+the sea and the sand on **one `swash()` clock**; `solid.js` is one material for wood, rock
+and cloth, picked by an `aKind` attribute, so every merged pile must carry it.
+**`toko-trip/wood/`** is the second place, its own page, reached by the picture postcard. `beachness(x, z)` is its companion — the one place that decides where sand is,
 which is how the cove became **a wide cantaloupe slice with no grass on it** in one
 edit. **`gy(x,z)` converts terrain y → world y**: the island group drops by `PAD_H` so
 the pad under the chair lands on the real floor.
@@ -829,12 +833,12 @@ ladder that actually buys fidelity is static sun shadows (`shadowMap.autoUpdate 
 rebuilt only while a mood blends) → a `TIER` object (framebuffer scale, shadow size,
 instance density, mesh density; Quest keeps the palette, the lighting, the AO and the
 motion and loses supersampling) → **a baked hemisphere-sampled AO lightmap** (sphere and
-AABB proxies binned into 4 m cells, shipped as vertex colours *and* a 256² `aoMap`) →
-the water. Every texture is drawn in code: noise, the water's normal and displacement
-maps, the cloud sprite, the book pages, the sign's CRT, the slate's face. The water's
-reflection is a **hand-authored `CubeTexture`** painted from the same gradient the dome
-uses — three.js samples an authored cubemap **with X mirrored**, which put a second sun
-on the wrong side of the sea until `dx` was negated.
+AABB proxies binned into 4 m cells, shipped as vertex colours) →
+the shore. Every texture is drawn in code: noise, foam, sand ripples, the sea's slopes,
+the cloud bank (baked once on the GPU at boot, which is why the sky waits for
+`renderer.init()`), the book pages, the sign's CRT, the slate's face. The sea and wet
+sand reflect `skyColour(d)` — the dome's own function, not a cube map — so there is no
+second sky to keep in step.
 **Controls are on-screen twin sticks** (owner's direction) plus keys, and in XR the left
 stick glides while the right **snaps**. The **slate leaning against the chair is the only
 menu**: five rows read off the ray hit's UV — the frame readout, glide speed, turn style,

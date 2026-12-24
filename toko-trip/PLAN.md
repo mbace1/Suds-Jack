@@ -175,21 +175,23 @@ that asks *more of this / not this*.
 - **v22** VR entry fixed, and an emulated headset in the tests. *Live 2026-12-23.*
 - **You sit in it.** Two numbers decide the rest: the frame time on the slate,
   and whether you wanted to stay. Nothing below is tuned before this.
-- **v23** three.js r188, and the single 4,700-line file split into modules
-  (`air`, `water`, `sand`, `light`, `places/cove`). No visible change. r188
-  already passes all 136 checks with no edits.
+- **v23** three.js r188, the wood as a second card, and the cove drawn again to
+  stand beside it (owner, 2026-12-24: *"woods look great. Can the beach receive
+  a similar visual overhaul?"*). How the cove looks moved out of the one big
+  file into `cove/js/`: light, sky, shore, plants, solid.
 
 **Alongside: the second card**
 - **The wood** is built, on its own page (`toko-trip/wood/`, gate `test/wood.cjs`),
-  not yet live or tried on a headset. It ships with the smallest
-  rack that works, two cards, as soon as it is good enough to sit in. Being a
+  not yet live or tried on a headset. Its picture postcard lies on the
+  cove's table (v23); that and the way back are the smallest rack that works. Being a
   set of cards means the rack no longer has to wait for v30.
 
 **Then: the four elements, in the cove**
 - **v24 Water answers.** The wave surface; hands, feet, skipping stones.
 - **v25 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
 - **v26 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
-- **v27 The sky.** Clouds, stars, moon, haze, shafts, lying back.
+- **v27 The sky.** Clouds, stars, moon and haze came early, in v23. Left:
+  shafts, lying back.
 - **v28 Weather.** Rain on the water, a far storm, a fire to sit by.
 - **v29 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
 
