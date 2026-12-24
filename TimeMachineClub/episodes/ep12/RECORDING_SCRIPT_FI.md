@@ -9,10 +9,10 @@ Tallenna yksi tiedosto per repliikki: s0.wav, s1.wav, … (tai yksi pitkä otto;
 | # | Start | Length | Line | Miten |
 |---|---|---|---|---|
 | 0 | 0.9 s | 2.4 s | Ennen vanhaan herätyskello saattoi olla ihminen! | kuin salaisuus; *ihminen!* on yllätys |
-| 1 | 3.7 s | 4.3 s | Englannin tehdaskaupungeissa se oli ihan oikea ammatti: herättäjä! | ylpeästi, kuin torilla kuulutettaisiin; pieni tauko ennen *herättäjä!* |
+| 1 | 3.7 s | 4.4 s | Englannin tehdaskaupungeissa se oli ihan oikea ammatti: herättäjä! | ylpeästi, kuin torilla kuulutettaisiin; pieni tauko ennen *herättäjä!* |
 | 2 | 8.3 s | 4.0 s | Herättäjä kulki aamuyöllä talolta talolle pitkän kepin kanssa. | hiljaa hiipien, tahti kuin askeleet |
-| 3 | 12.7 s | 4.6 s | Kop, kop, kop! Hän naputti ikkunaan, kunnes nukkuja heräsi. | *Kop, kop, kop!* koputa ääneen; *nukkuja heräsi* iloisesti ylös |
-| 4 | 17.7 s | 1.7 s | Palkka oli muutama kolikko viikossa. | kuin laskisit kolikoita kädelle |
+| 3 | 12.7 s | 4.5 s | Kop, kop, kop! Hän naputti ikkunaan, kunnes nukkuja heräsi. | *Kop, kop, kop!* koputa ääneen; *nukkuja heräsi* iloisesti ylös |
+| 4 | 17.7 s | 1.6 s | Palkka oli muutama kolikko viikossa. | kuin laskisit kolikoita kädelle |
 | 5 | 19.8 s | 4.8 s | Lontoossa Mary Smith puhalsi ikkunoihin kuivattuja herneitä. Putkella! | nauru jo mukana; tauko, sitten *Putkella!* |
 | 6 | 25.0 s | 1.5 s | Mutta kuka herätti herättäjän? | hitaasti ja ihmetellen, viimeinen tavu ylös; sitten hiljaa |
 | 7 | 26.9 s | 3.5 s | Moni heistä valvoi koko yön ja meni nukkumaan vasta aamulla! | haukotus saa kuulua; *vasta aamulla!* huvittuneena |

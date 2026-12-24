@@ -32,9 +32,10 @@ if not NOW:
         for w in words:
             a, b = p_, p_ + len(w) + 1; p_ = b; hit = [x for x in spans if x[1] > a and x[0] < b and x[4]]; out.append((hit[0][2], hit[-1][3]) if hit else None)
         return out
+OLD = json.load(open(f"{OUT}/timeline.json")) if os.environ.get("KEEP") else None      # KEEP=1: a better take of the same lines, at the places the pictures were made for
 GAP = float(S.get("gap", 0.42)); pos = float(S.get("lead", 0.9)); words = []; sent = []
 for i, (s, y) in enumerate(zip(S["sentences"], clips)):
-    d = len(y) / SR; sw = S["chunks"][i] if "chunks" in S else s.split(); heard = []
+    pos = OLD["sentences"][i]["s"] if OLD else pos; d = len(y) / SR; sw = S["chunks"][i] if "chunks" in S else s.split(); heard = []
     if not NOW:
         heard = forced(rd(f"{W}/s{i}.wav", 16000), list(sw)); heard = heard if all(heard) and all(a[0] <= b[0] for a, b in zip(heard, heard[1:])) else []
     if len(heard) != len(sw):
@@ -44,7 +45,7 @@ for i, (s, y) in enumerate(zip(S["sentences"], clips)):
     sent.append(dict(i=i, s=round(pos, 3), e=round(pos + d, 3), text=s))
     for w, (a, b) in zip(sw, heard): words.append(dict(w=w, s=round(pos + a, 3), e=round(pos + b, 3), sent=i, hl=w in S["highlight"]))
     pos += d + GAP
-vend = pos - GAP; total = round(vend + 0.8 + 3.0, 2)
+vend = OLD["voice_end"] if OLD else pos - GAP; total = round(vend + 0.8 + 3.0, 2)
 vo = np.zeros(int((total + 1) * SR), np.float32)
 for st, y in zip(sent, clips): k = int(st["s"] * SR); vo[k:k + len(y)] += y
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", f"{W}/voice.wav"], input=vo.tobytes(), check=True)

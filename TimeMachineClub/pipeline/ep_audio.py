@@ -40,6 +40,8 @@ def splash():  # water: noisy burst + falling bubble chirps
         put_ = np.sin(2 * np.pi * (f0 * tt + 3000 * tt * tt)) * np.exp(-tt / 0.02) * 0.18; a = int(t0 * SR); y[a:a + m] += put_[:max(0, n - a)].astype(np.float32)
     return y
 vo = np.zeros((N, 2), np.float32); v = np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", f"{W}/voice.wav", "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]), np.float32)
+if EP in ("ep12", "ep13", "ep14"):      # any voice, any microphone: brought to the same strength before the music comes in
+    fr_ = v[:len(v) // 960 * 960].reshape(-1, 960); r_ = np.sqrt((fr_ ** 2).mean(1)); act = r_[r_ > r_.max() * db(-26)]; v = v * (db(-15.0) / np.sqrt((act ** 2).mean())); v = np.tanh(v * 0.9) / 0.9
 put(vo, v, 0.0)
 era = {"ep01": "egypt", "ep02": "iceage", "ep05": "antiikki", "ep06": "kiina", "ep07": "antiikki", "ep09": "rooma", "ep10": "egypti2", "ep11": "kupari", "ep12": "kello", "ep13": "tuohi", "ep14": "almanakka"}.get(EP, "suomi")
 bed = cp.Score(TOTAL + 1)
@@ -379,7 +381,7 @@ elif EP in ("ep12", "ep13", "ep14"):      # the puppet films: every shot says it
         def twig(t0, g=0.4, r=1.0, pan=0.0): sig.add(cp.hit("LogDrumLo_MedM" if int(t0 * 11) % 3 else "LogDrumHi_MedM", int(t0 * 7), 0.6, r * (1.2 + 0.25 * math.sin(t0 * 9)), 0.10), t0, g, pan); put(fx, grains(0.07, 900, 5200, 1500), t0, g * 1.1, pan)      # a willow twig knocks on wood
         for ab in cue("jatti", "grow")[:1] and [cue("jatti", "grow")]: [twig(t, 0.24 + 0.015 * i, 1.0 - 0.02 * i, 0.4 * (-1) ** i) for i, t in enumerate(np.arange(ab[0] + 0.1, ab[1], 0.24))]
         [harp((57, 64, 69, 72), t, 0.10, 0.42, 0.4, 1.6) for t in cue("jatti", "eyes")]
-        for sh, g_ in (("nimi", 0.42), ("kirjaimet", 0.62), ("puikko", 0.60), ("karkaa", 0.58), ("oma", 0.45), ("peto", 0.0)): scratch(cue(sh, "scratch"), g_) if g_ else [scratch([(a_ + 0.17 * i, a_ + 0.17 * i + 0.12) for i in range(int((b_ - a_) / 0.17))], 0.45) for a_, b_ in cue(sh, "scratch")]
+        for sh, g_ in (("nimi", 0.40), ("kirjaimet", 0.52), ("puikko", 0.52), ("karkaa", 0.52), ("oma", 0.42), ("peto", 0.0)): scratch(cue(sh, "scratch"), g_) if g_ else [scratch([(a_ + 0.17 * i, a_ + 0.17 * i + 0.12) for i in range(int((b_ - a_) / 0.17))], 0.45) for a_, b_ in cue(sh, "scratch")]
         for sh in ("jatti", "peto", "loppu"): [thump(t) for t in cue(sh, "hop")]
         [sig.add(cp.play_pitched(cp.HARP, m, 0.2, 0.75, release=0.8), t, 0.44) for m, t in ((74, wt(1, "kuusi")), (77, wt(1, "seitsemän")))]
         nv = wt(2, "novgorodissa"); sig.add(cp.play_pitched(cp.HARP, 50, 1.6, 0.8, release=2.0), nv, 0.42); sig.add(cp.play_pitched(cp.HARP, 62, 1.2, 0.6, release=1.8), nv + 0.12, 0.34); [(wood(t, 0.26, 1.25, 0.15 * (-1) ** i), put(fx, step(), t, 0.25)) for i, t in enumerate(cue("novgorod", "step"))]
@@ -435,6 +437,7 @@ e = np.sqrt(np.convolve(vo[:, 0] ** 2, np.ones(SR // 50) / (SR // 50), "same"));
 dec = 48; levd = lev[::dec]; gd = np.zeros(len(levd)); cur = 0.0; a1, r1 = 1 - math.exp(-dec / (SR * 0.03)), 1 - math.exp(-dec / (SR * 0.45))
 for j, x in enumerate(levd): cur += (x - cur) * (a1 if x > cur else r1); gd[j] = cur
 g = np.interp(np.arange(N), np.arange(len(gd)) * dec, gd); mus *= db(-9 * g)[:, None]; sg *= db(-4 * g)[:, None]
+if EP in ("ep12", "ep13", "ep14"): mus *= db(-2 * g)[:, None]; sg *= db(-4 * g)[:, None]; fx *= db(-8 * g)[:, None]      # scratching and knocking go under the voice, not over it
 mix = vo + mus + sg + fx; k = int(TOTAL * SR); fo = np.ones(N, np.float32); fo[k - int(0.6 * SR):k] = np.linspace(1, 0, int(0.6 * SR)); fo[k:] = 0; mix = (mix * fo[:, None])[:k]
 raw, lim, fin = f"{W}/mix_raw.wav", f"{W}/mix_lim.wav", f"{PUB}/mix.wav"
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", raw], input=np.clip(mix, -1, 1).astype(np.float32).tobytes(), check=True)

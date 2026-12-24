@@ -4,5 +4,5 @@ import sys, json, subprocess, os; import soundfile as sf; H=os.path.dirname(os.p
 J=json.load(open(sys.argv[1])); V=sys.argv[2] if len(sys.argv)>2 else 'F1'; W='work/'+J['id']; os.makedirs(W,exist_ok=True)
 for i,s in enumerate(J['sentences']):
     for a,b in J.get('say',{}).items(): s=s.replace(a,b)
-    sf.write(f'{W}/g{i}.wav',speak(s.replace('”','"'),V,J.get('pace',[1.05]*99)[i],14,i),SR)
+    sf.write(f'{W}/g{i}.wav',speak(s.replace('”','"'),V,J.get('pace',[1.05]*99)[i],14,J.get('seed',list(range(99)))[i]),SR)
     subprocess.run(['ffmpeg','-v','error','-y','-i',f'{W}/g{i}.wav','-b:a','192k',f'{W}/s{i}.mp3'],check=True)

@@ -3,11 +3,11 @@
 *Newest at the top. Say who wrote it and when.*
 
 ## 24 Dec 2026, late evening (Claude)
-**The owner on the three puppet films:** "Narration and Finnish language needs some checks … narration isn't too monotone … Otherwise videos are ok. The toko animation needs much improvement. It's static and hands mostly weird … If you don't change the outfit every time you can do more animations. Also 2d was fine. Especially the hand writing was too stiff animations."
+**The owner on the three puppet films:** "Narration and Finnish language needs some checks … narration is too monotone … Otherwise videos are ok. The toko animation needs much improvement. It's static and hands mostly weird … If you don't change the outfit every time you can do more animations. Also 2d was fine. Especially the hand writing was too stiff animations."
 **Done about it:**
 - **One Toko in every film**, with a skeleton and mittens (`workshop/rig.py`), moving like the flat one: springs, squash and stretch, hands that lag. 24 pictures a second instead of 12. All shots of ep12, 13 and 14 animated again; handwriting has its own file, `workshop/pen.py`.
 - **Finnish read through**, ep01 to ep14. Changed lines in ep02, 03, 04, 08, 09, 11, 12, 13, 14. How each number is said aloud is written in the recording scripts (`750 vuotta` = *seitsemänsataaviisikymmentä vuotta*); the line with *750 vuoden päästä* is gone.
-- **Guide voice:** Supertonic 3 instead of Piper (`pipeline/voice/`): twice the melody, cleaner Finnish. Still only for review. The recording scripts of ep12 to 14 say how to read each line.
+- **Guide voice:** Supertonic 3 instead of Piper (`pipeline/voice/`): twice the melody, cleaner Finnish. `pipeline/pick_takes.py` makes several takes of a line and keeps the clearest; `pipeline/hearline.py` checks that every line can be heard in the finished mix. Still only for review. The recording scripts of ep12 to 14 say how to read each line.
 - ep04 to ep11 have the old words in their captions until the owner's voice comes and they are rendered again.
 
 ## 24 Dec 2026, evening (Claude)

@@ -1,0 +1,4 @@
+#!/bin/bash
+# part.sh <bundle> <composition> <spec id> <from s> <to s> <hold s> <out.mp4> : a piece of a film with its own sound
+cd "$(dirname "$0")/studio"; A=$(python3 -c "print(round($4*60))"); B=$(python3 -c "print(round($5*60)-1)"); npx remotion render $1 $2 ../part_$7 --frames=$A-$B --gl=swangle --browser-executable=/opt/pw-browsers/chromium_headless_shell --concurrency=4 --codec=h264 --crf=17 --muted --log=error > ../part_$7.log 2>&1 || exit 1
+D=$(python3 -c "print(round(($B-$A+1)/60+$6,4))"); ffmpeg -v error -y -i ../part_$7 -ss $4 -t $D -i public/$3/mix.wav -vf "tpad=stop_mode=clone:stop_duration=$6" -map 0:v -map 1:a -af "afade=t=in:d=0.04,afade=t=out:st=$(python3 -c "print($D-0.12)"):d=0.12" -t $D -r 60 -c:v libx264 -crf 19 -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 192k ../$7 && echo "ok $7 $D"
