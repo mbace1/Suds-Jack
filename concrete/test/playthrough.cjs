@@ -52,7 +52,7 @@ const dataset = (page) => page.locator("#world").evaluate((e) => ({ ...e.dataset
       if (r.status() >= 400) console.log("HTTP", r.status(), r.url());
     });
     await page.goto(base + "/#concrete");
-    await page.locator('a.play[href="concrete/"]').click();
+    await page.locator('#cab-concrete a.play').click();
     await page.waitForURL("**/concrete/");
     await page.locator("#start:not([disabled])").waitFor();
     assert.match(await page.locator(".build").first().innerText(), /v6/);

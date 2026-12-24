@@ -9,6 +9,7 @@ import { place, heightAt, big } from './space.js?v=1';
 
 const canvas = document.getElementById('gl'), pops = document.getElementById('pops');
 const asked = new URLSearchParams(location.search).get('q');
+const tell = window.__sudzWords || (s => s);
 let quality = asked === 'low' || asked === 'high' ? asked : 'high';
 
 const fail = why => { console.warn('[suds jack] no picture:', why); window.__sudzWait = false; canvas.hidden = true; document.body.classList.add('lines'); };
@@ -17,7 +18,7 @@ try {
   const world = createWorld({ canvas, quality }), cast = createCast({ scene: world.scene, quality });
   let sound; try { sound = createSound(); } catch (e) { console.warn('[suds jack] no sound', e); }
   const MUTE = 'sudsJack.muted';
-  const setMuted = m => { sound?.setMuted(m); try { localStorage.setItem(MUTE, m ? '1' : ''); } catch { /* */ } button.setAttribute('aria-pressed', String(!m)); button.textContent = m ? '♪ off' : '♪ on'; };
+  const setMuted = m => { sound?.setMuted(m); try { localStorage.setItem(MUTE, m ? '1' : ''); } catch { /* */ } button.setAttribute('aria-pressed', String(!m)); button.textContent = tell(m ? '♪ off' : '♪ on'); };
   const button = document.getElementById('sound');
   const resize = () => world.resize(innerWidth, innerHeight);
   addEventListener('resize', resize); resize();
@@ -53,16 +54,16 @@ try {
       S.quality = quality; pace(S.dt);
       for (const e of S.events) {
         if (e.points && e.type !== 'near') pop(S, e, `+${e.points}`, e.big ? 'lit' : e.type === 'wash' ? 'wash' : '');
-        else if (e.type === 'near') pop(S, e, 'close!', 'near');
+        else if (e.type === 'near') pop(S, e, tell('close!'), 'near');
         if (e.type === 'over') { pops.textContent = ''; banner.classList.remove('go'); }
-        if (e.type === 'teach' && !pops.querySelector('.teach')) pop(S, e, { touch: 'FLICK UP!', pad: 'A!' }[e.via] || 'SPACE!', 'teach');
-        if (e.type === 'miss') pop(S, e, 'chain lost', 'bad');
-        if (e.type === 'start') shout(names(1).name, `${{ touch: 'drag', pad: 'steer' }[e.via] || '← →'} to the lit bubble`);
-        if (e.type === 'wave') shout(names(S.wave).name, `wave ${S.wave}`, true);
-        if (e.type === 'surge') shout('HOLD ON');
-        if (e.type === 'perfect') shout('PERFECT FLIGHT', '', true);
-        if (e.type === 'full' && S.player.up < 3 && big.fly < .04) shout('FULL OF SUDS', 'jump: landing washes the river');
-        if (e.type === 'wash') shout('WASH!');
+        if (e.type === 'teach' && !pops.querySelector('.teach')) pop(S, e, tell({ touch: 'FLICK UP!', pad: 'A!' }[e.via] || 'SPACE!'), 'teach');
+        if (e.type === 'miss') pop(S, e, tell('chain lost'), 'bad');
+        if (e.type === 'start') shout(tell(names(1).name), tell(`${{ touch: 'drag', pad: 'steer' }[e.via] || '← →'} to the lit bubble`));
+        if (e.type === 'wave') shout(tell(names(S.wave).name), tell('wave {n}', { n: S.wave }), true);
+        if (e.type === 'surge') shout(tell('HOLD ON'));
+        if (e.type === 'perfect') shout(tell('PERFECT FLIGHT'), '', true);
+        if (e.type === 'full' && S.player.up < 3 && big.fly < .04) shout(tell('FULL OF SUDS'), tell('jump: landing washes the river'));
+        if (e.type === 'wash') shout(tell('WASH!'));
         if (['hurt', 'over', 'wash', 'boost', 'lit', 'stomp', 'land', 'peakjump', 'wave'].includes(e.type)) world.punch(e.type);
       }
       world.update(S); cast.update(S); sound?.update(S); world.render();

@@ -263,4 +263,16 @@ for (const f of ['index.html', ...js.map(x => `js/${x}`)]) for (const [, name, v
 for (const [name, set] of tokens) ok(set.size === 1, `one number for ${name}, or it is loaded twice (${[...set]})`);
 for (const f of js) ok(!/from '\.\/\w+\.js'/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')), `${f} asks for its neighbours by number`);
 
+// the words: every line the page, the rules and the view ask for has a Finnish and a Japanese one
+{
+  const win = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/words.js'), 'utf8'), { window: win, URLSearchParams, location: { search: '?lang=fi' }, localStorage: { getItem: () => '' }, navigator: { language: 'en' }, document: { documentElement: {}, querySelectorAll: () => [], getElementById: () => null } });
+  const view = fs.readFileSync(path.join(ROOT, 'js/view.js'), 'utf8'), space = fs.readFileSync(path.join(ROOT, 'js/space.js'), 'utf8'), asked = new Set(['steer to the lit bubble', 'drag to the lit bubble', '← → to the lit bubble']);
+  for (const [, s] of index.matchAll(/data-(?:say|label)="([^"]+)"/g)) asked.add(s);
+  for (const text of [source, view]) for (const [, args] of text.matchAll(/\btell\((.*?)\)/g)) for (const [, s] of args.matchAll(/['"]([^'"]*[A-Za-z!][^'"]*)['"]/g)) if (!['touch', 'pad', 'drag', 'steer'].includes(s)) asked.add(s);
+  for (const [, s] of space.matchAll(/name: '([^']+)'/g)) asked.add(s);
+  const bare = [...asked].filter(s => { const t = win.__sudzWords.table[s]; return !t || t.length !== 2 || t.some(x => !x) || (s.includes('{n}') && !t.every(x => x.includes('{n}'))); });
+  ok(asked.size > 30 && !bare.length, `all ${asked.size} lines are in three languages ${bare.join(' | ')}`);
+  ok(win.__sudzWords('WAVE {n}', { n: 3 }) === 'AALTO 3', 'and the number lands in them');
+}
+
 console.log(`Suds Jack rules: ${count} checks passed`);

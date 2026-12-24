@@ -28,10 +28,10 @@ export const ROSTER = {
   tokodrop: { do: ['Move. Dash. Stay alive.', 'Liiku. Syöksy. Pysy hengissä.', '動け、かわせ、生きのびろ'], go: w => shown(w, '#overlay') ? (press(w, 'Space', ' '), false) : true },
   tokodrop2: { do: ['Shoot. Dash. Stay alive.', 'Ammu. Syöksy. Pysy hengissä.', '撃て、かわせ、生きのびろ'], go: w => { const at = w.document.documentElement.dataset.state; if (w.__toko?.ready && at === 'menu') w.__toko.start(); return at === 'play'; }, heavy: true },
   hyperdagger: { do: ['Last as long as you can', 'Kestä niin kauan kuin pystyt', 'できるだけ長く生きろ'], go: w => w.__hd ? (w.__hd.debug.startGame(), true) : false },
-  sudsjack: { do: ['Dodge and jump. Grab the glow.', 'Väistä ja hyppää. Nappaa hehku.', 'よけて跳べ、光を取れ'], go: w => w.__sudz?.state().mode === 'play' || (tap(w, '#play'), false) },
+  sudsjack: { do: ['Chase the lit bubble. Jump the grime.', 'Seuraa valokuplaa. Hyppää lian yli.', '光る泡を追え、汚れは跳べ'], go: w => w.__sudz?.state().mode === 'play' || (tap(w, '#play'), false) },
   tiny2d: { do: ['Hold downhill. Let go at the lip.', 'Pidä alamäessä. Päästä reunalla.', '下りで押し、縁で離せ'], go: w => tap(w, '#btnEndless') },
-  flowsnow: { do: ['Lean. Find the powder.', 'Nojaa. Etsi puuteri.', '体を傾けて粉雪へ'], go: w => w.__fs ? (w.__fs.debug.start(), true) : false },
-  powder: { do: ['Full power. Reach the gates.', 'Täysi teho. Porteille.', '全開でゲートへ'], go: w => w.__pw ? (w.__pw.debug.start(), true) : false, heavy: true },
+  flowsnow: { do: ['Carve through the lanterns.', 'Kaarra lyhtyjen läpi.', '灯籠をくぐれ'], go: w => w.__fs ? (w.__fs.debug.start(), true) : false },
+  powder: { do: ['Follow the arrows. Through the ring.', 'Seuraa nuolia. Renkaan läpi.', '矢印を追い、リングをくぐれ'], go: w => w.__pw ? (w.__pw.debug.start(), true) : false, heavy: true },
   concrete: { do: ['Ollie, flip, grind. Bank it.', 'Ollie, flippi, grindi. Talteen.', 'オーリー、フリップ、グラインド'], go: w => tap(w, '#start'), heavy: true },
   skltr: { do: ['Keep moving. It shoots by itself.', 'Pysy liikkeessä. Se ampuu itse.', '動き続けろ、弾は勝手に出る'], go: w => press(w, 'Enter') },
   pajatso: { do: ['Pull the knob. Let go.', 'Vedä nupista. Päästä irti.', 'つまみを引いて、離せ'], go: w => w.__pj ? (w.__pj.debug.begin(), true) : false },
@@ -45,6 +45,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const best = g => { const v = g.score && parseFloat(localStorage.getItem(g.score.key)); return Number.isFinite(v) ? v : null; };
 const still = id => new URL(`./tapes/${id}.jpg`, import.meta.url).href;
+// only a game that has been filmed has a still; the card is plain for the rest
+const films = fetch(new URL('./tapes/tapes.json', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
 
 // five of them, the ones you have not opened first
 export function draw(games, seen = {}, n = GAMES) {
@@ -82,7 +84,8 @@ export function start({ games, t, lang, href, played, coin, tick, done, seconds 
 
   function show(g, n) {
     card.textContent = ''; card.hidden = false;
-    root.style.setProperty('--cab', g.accent); card.style.setProperty('--still', `url("${still(g.id)}")`);
+    root.style.setProperty('--cab', g.accent); card.style.setProperty('--still', 'none');
+    films.then(ids => { if (log[i]?.g === g && ids.includes(g.id)) card.style.setProperty('--still', `url("${still(g.id)}")`); });
     const say = ROSTER[g.id].do[LANG[lang()] ?? 0], keys = el('p', 'run-keys', (g[lang()]?.controls ?? g.controls ?? '').split(' · ').slice(0, 4).join(' · '));
     const dots = el('p', 'run-dots'); log.forEach((_, k) => dots.append(el('i', k < n ? 'was' : k === n ? 'on' : '')));
     card.append(dots, el('p', 'run-title', g.title), el('p', 'run-do', say), keys, el('p', 'run-load', t('run.load')));

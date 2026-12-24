@@ -16,6 +16,8 @@
   const playBtn = document.getElementById("play");
   const elMult = document.getElementById("mult");
   const elSuds = document.getElementById("suds");
+  // js/words.js, if it is there: the same line in the player's language
+  const tell = window.__sudzWords || ((s, v) => { for (const k in v) s = s.replaceAll(`{${k}}`, v[k]); return s; });
   const overlayTag = overlay.querySelector(".tag");
   const overlaySub = overlay.querySelector(".sub");
   const overlayHowto = overlay.querySelector(".howto");
@@ -372,7 +374,7 @@
     put_(elScore, String(score | 0));
     put_(elBest, String(Math.max(best, score) | 0));
     put_(elLives, lives > 0 ? "● ".repeat(lives).trim() : "—");
-    put_(elWave, "WAVE " + wave);
+    put_(elWave, tell("WAVE {n}", { n: wave }));
     put_(elMult, "×" + mult);
     if (elMult) elMult.className = "m" + mult;
     if (elSuds) { elSuds.style.width = Math.round(suds * 100) + "%"; elSuds.className = suds >= 1 ? "full" : ""; }
@@ -414,10 +416,10 @@
         best = score;
         localStorage.setItem(HI_KEY, String(best));
       }
-      overlayTag.textContent = record ? "A NEW BEST, WAVE " + wave : "WASHED UP ON WAVE " + wave;
-      overlaySub.textContent = (score | 0).toLocaleString("en") + (record ? "" : "  ·  best " + (best | 0).toLocaleString("en"));
+      overlayTag.textContent = tell(record ? "A NEW BEST, WAVE {n}" : "WASHED UP ON WAVE {n}", { n: wave });
+      overlaySub.textContent = (score | 0).toLocaleString("en") + (record ? "" : "  ·  " + tell("best {n}", { n: (best | 0).toLocaleString("en") }));
       overlayHowto.innerHTML = "";
-      playBtn.textContent = "PLAY AGAIN";
+      playBtn.textContent = tell("PLAY AGAIN");
       overlay.classList.add("show", "over");
     }
     updateHud();

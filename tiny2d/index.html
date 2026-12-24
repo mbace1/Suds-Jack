@@ -132,6 +132,8 @@
         right: max(12px, env(safe-area-inset-right));
       }
     }
+    /* and the end numbers go under the sound toggle, not behind it */
+    @media (pointer: coarse) and (min-height: 600px) { #overStats { top: calc(max(12px, env(safe-area-inset-top)) + 160px); } }
   </style>
 </head>
 <body>
@@ -155,15 +157,15 @@
 
   <div id="menu" class="overlay">
     <h1>TINY 2D</h1>
-    <button id="btnEndless" class="primary">SKATE</button>
+    <button id="btnEndless" class="primary" data-say="SKATE">SKATE</button>
     <div id="menuBest"></div>
-    <p class="hint"><b>Hold</b> down the hill. <b>Let go</b> at the top. Land <b>along</b> the slope.</p>
+    <p class="hint" data-say="Hold down the hill. Let go at the top. Land along the slope."><b>Hold</b> down the hill. <b>Let go</b> at the top. Land <b>along</b> the slope.</p>
   </div>
 
   <div id="over" class="overlay hidden">
     <div id="overStats"></div>
-    <button id="btnAgain" class="primary">AGAIN</button>
-    <button id="btnMenu">MENU</button>
+    <button id="btnAgain" class="primary" data-say="AGAIN">AGAIN</button>
+    <button id="btnMenu" data-say="MENU">MENU</button>
   </div>
 
   <button id="btnSound">♪ on</button>
@@ -176,8 +178,8 @@
     }
   }
   </script>
-  <script type="module" src="js/main.js?v=5"></script>
+  <script type="module" src="js/main.js?v=6"></script>
   <!-- the arcade shell: a home button and a controller way back -->
-  <script type="module" src="../hub/shell.js?v=43"></script>
+  <script type="module" src="../hub/shell.js?v=262"></script>
 </body>
 </html>

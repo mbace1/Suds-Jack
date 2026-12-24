@@ -130,7 +130,7 @@ export class AudioKit {
     this._tone('square', 150, 44, 0.34 + s * 0.3, 0.06 + s * 0.10);
   }
   land(sev)  { this._burst(0.34, 380, 0.7, 0.10 + Math.min(0.2, sev * 0.02), 'lowpass'); }
-  // v12: a rush of air through the ring and a rising chord, not two beeps
+  // v13: a rush of air through the ring and a rising chord, not two beeps
   gate() {
     this._burst(0.55, 1500, 0.6, 0.30);
     this._tone('sine', 150, 48, 0.40, 0.42);
