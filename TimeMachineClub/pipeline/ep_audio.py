@@ -285,7 +285,7 @@ elif EP == "ep10":
     def drop(t0, g=0.6, hi=1.0):      # one drop into a full bowl
         m = int(0.16 * SR); tt = np.arange(m) / SR; put(fx, (np.sin(2 * np.pi * (620 * hi * tt + 3800 * tt * tt)) * np.exp(-tt / 0.034) * np.minimum(1, tt / 0.002)).astype(np.float32), t0, g, 0.1); put(fx, bp(rng.standard_normal(m).astype(np.float32), 2500, 8000) * env(m, 0.001, 0.008), t0, g * 0.5)
     d0 = wt(3, "valuu") - 0.2; tf_ = 0.16 + math.sqrt(2 * (1700 - 1236) / 3400)
-    for i in range(3): drop(wt(1, "tippua") - 0.35 + i * 0.5, 0.8, 1 + 0.12 * i)
+    for i in range(3): drop(wt(1, "tippua") - 0.95 + 0.62 + i * 0.5, 0.8, 1 + 0.12 * i)
     for i, t in enumerate(np.arange(d0 + tf_, S[7] - 0.35, 0.42)): drop(t, 0.42, 1 + 0.10 * math.sin(i * 1.9))
     dk = wt(0, "mutta") - 0.2
     for i, m in enumerate([86, 81, 78, 74, 69, 66, 62]): sig.add(cp.play_pitched(cp.HARP, m, 0.3, 0.5, release=1.6), dk + i * 0.16, 0.30, 0.3 - 0.1 * i)      # night falls
