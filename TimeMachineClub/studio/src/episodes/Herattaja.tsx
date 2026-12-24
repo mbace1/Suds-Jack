@@ -18,9 +18,9 @@ export const Ep12: React.FC<{tl: ETL | null}> = ({tl}) => {
     [c[5], <Shot key="5" dir={D + 'putki'} n={39} T={T} t0={c[5]} t1={pane} at={[0.6, 0.45]} b={1.08}>{cap()}</Shot>],
     [pane, <Shot key="5b" dir={D + 'herneikkuna'} n={29} T={T} t0={pane} t1={c[6]} at={[0.52, 0.48]} a={1.10} b={1.18}>{cap()}</Shot>],
     [c[6], <Shot key="6" dir={D + 'kuka'} n={32} T={T} t0={c[6]} t1={c[7]} at={[0.5, 0.5]} b={1.05}>{cap(1560)}</Shot>],
-    [c[7], <Shot key="7" dir={D + 'uni'} n={51} T={T} t0={c[7]} t1={c[8]} at={[0.5, 0.42]} a={1.06} b={1.20}>{cap(1480)}</Shot>],
+    [c[7], <Shot key="7" dir={D + 'uni'} n={51} T={T} t0={c[7]} t1={c[8]} at={[0.62, 0.40]} a={1.0} b={1.12}>{cap(1480)}</Shot>],
     [c[8], <Shot key="8" dir={D + 'tv'} n={75} T={T} t0={c[8]} t1={c[9]} at={[0.62, 0.36]} b={1.09}><Word k={springT(T - w(8, '1970') + 0.05, 0.5, 12)} text="1970" size={230} color="#fff" y={250} />{cap()}</Shot>],
-    [c[9], <Shot key="9" dir={D + 'puhelin'} n={47} T={T} t0={c[9]} t1={cE} at={[0.56, 0.36]} a={1.06} b={1.24}>{cap(1480)}</Shot>],
+    [c[9], <Shot key="9" dir={D + 'puhelin'} n={47} T={T} t0={c[9]} t1={cE} at={[0.90, 0.32]} a={1.02} b={1.22}>{cap(1480)}</Shot>],
     [cE, <Bye key="e" tl={tl} T={T} dir={D + 'loppu'} n={38} src="Lähteet: Snopes, Atlas Obscura, Journal of Victorian Culture. Kolikot: The Met" />],
   ];
   return <AbsoluteFill style={{background: P.ink}}><Seq T={T} scenes={scenes} /><Audio src={staticFile(`${tl.id}/mix.wav`)} /></AbsoluteFill>;
