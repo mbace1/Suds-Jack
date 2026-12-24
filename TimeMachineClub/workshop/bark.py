@@ -54,7 +54,7 @@ def stylus(tip, lift=0., side=1, hand_=True):
     """a bone point in a big clay hand"""
     tip = Vector(tip) + Vector((0, -lift, 0)); d = Vector((.34 * side, -.80, -.50)).normalized(); bone = mat('bone', (.80, .70, .52), .38, sss=.2, bumps=(('noise', 14, .3, .006),), vary=.2); cyl(bone, tip, tip + d * .10, .0035, 24, 0, r2=.017); cyl(bone, tip + d * .10, tip + d * .62, .017, 32, .004); torus(.0175, .004, tip + d * .56, bone, d.to_track_quat('Z', 'Y').to_euler())
     if hand_:
-        P = lambda n, c: mat(n, c, .52, sss=.12, bumps=(('thumb', 7, .75, .030), ('noise', 38, .30, .006)), vary=.10, vscale=4.); w = tip + d * .40 + Vector((.10 * side, -.02, -.17)); hd = Vector((-.55 * side, .05, .85)).normalized(); hand(w, hd, P('c1', BLUE), side, 1.55, True); sweep([tuple(w - hd * .02), tuple(w - hd * .30 + Vector((.05 * side, -.10, 0))), tuple(w - hd * .9 + Vector((.30 * side, -.40, -.2)))], [.080, .098, .115], P('c3', (.022, .022, .026)), n=40, lump=.016, lscale=6)
+        P = lambda n, c: mat(n, c, .52, sss=.12, bumps=(('thumb', 7, .75, .030), ('noise', 38, .30, .006)), vary=.10, vscale=4.); w = tip + d * .40 + Vector((.10 * side, -.02, -.17)); hd = Vector((-.55 * side, .05, .85)).normalized(); hand(w, hd, P('c1', BLUE), side, 1.55, True); sweep([tuple(w - hd * .02), tuple(w - hd * .30 + Vector((.05 * side, -.10, 0))), tuple(w - hd * .9 + Vector((.30 * side, -.40, -.2))), tuple(w - hd * 2.2 + Vector((.95 * side, -.95, -.6)))], [.080, .098, .115, .135], P('c3', (.022, .022, .026)), n=70, lump=.016, lscale=6)
 def cabin(x, y, w, d, h, rot, log, roof, glow, lit=True):
     E = grp('cabin', (x, y, 0), rot); before = set(bpy.data.objects); n = int(h / .075)
     for i in range(n):

@@ -88,16 +88,20 @@ if S == 'maa':      # down in the wet ground, layer on layer
         if i in (1, 3, 5): [cyl(lg, (-1.75 + k * .185, -.70, z + h - .045), (-1.75 + k * .185, .3, z + h - .045), .075, 24, .006) for k in range(20)]      # the old street, under the next one
         else: [ball(random.uniform(.03, .075), (random.uniform(-1.5, 1.5), -.60, z + h * random.uniform(.25, .75)), st, (1.3, .7, .9), lump=.012, seg=32) for _ in range(5)]
     def scroll(z, s=1.): m = barkmat('sb', (.8, .5), (.80, .50, .26)); P = [(.80, 0)] ; o, _ = sheet(.86, [(0, i * .01) for i in range(90)], m, 24, name='roll', bend=lambda x, y, zz, u, v: (x, -.60 - (.060 + .055 * v) * math.cos(v * 10.5) , z + .115 + (.060 + .055 * v) * math.sin(v * 10.5))); q = o.modifiers.new('s', 'SOLIDIFY'); q.thickness = .008
-    def b_(n, drop, sq, tk, blink):
+    def b_(n, slide, hop, blink):      # the next layer comes in from the side, and he hops up onto it
         z = HGT[0]
-        for i in range(1, n + 1): layer(i, z + (drop if i == n else 0) + (.0 if i > 1 else .0), sq if i == n else 0); z += HGT[i]
-        if tk: savi(at=(.45, -.15, z + drop + .02), s=.62, blink=blink, armR=((.320, -.03, .74), (.350, -.12, .92), (.10, -.2, 1)))
+        for i in range(1, n + 1):
+            n0 = set(bpy.data.objects); layer(i, z)
+            if i == n and slide:
+                for o in set(bpy.data.objects) - n0: o.location.x += slide
+            z += HGT[i]
+        savi(at=(.45, -.15, z + hop + .02), s=.62, blink=blink, armR=((.320, -.03, .74), (.350, -.12, .92), (.10, -.2, 1)), armL=((-.320, -.03, .74), (-.350, -.12, .92), (-.10, -.2, 1)) if hop > .05 else None)
     layer(0, 0.); layer(5, -.36); layer(6, -.76); layer(7, -1.20); scroll(HGT[0] - .02)
     for i in FR or range(66):
-        n, d_, sq = 0, 0., 0.
+        n, sl, hp = 0, 0., 0.
         for k, t0 in enumerate((14, 24, 33, 42)):
-            if i >= t0 - 3: n = k + 1; u = i - t0; d_ = {-3: 1.5, -2: .85, -1: .35}.get(u, 0.); sq = {0: .16, 1: .05}.get(u, 0.)
-        X.frame(i, b_, dict(n=n, drop=d_, sq=sq, tk=i >= 0, blink=BL[{6: 1, 7: 2, 8: 1, 54: 1, 55: 2, 56: 1}.get(i, 0)]), 'a')
+            if i >= t0 - 3: n = k + 1; u = i - t0; sl = {-3: 3.3, -2: 2.1, -1: .9}.get(u, 0.); hp = {-3: .10, -2: .26, -1: .30, 0: .16, 1: 0.}.get(u, 0.)
+        X.frame(i, b_, dict(n=n, slide=sl, hop=hp, blink=BL[{6: 1, 7: 2, 8: 1, 54: 1, 55: 2, 56: 1}.get(i, 0)]), 'a')
 def face_lines():      # Toko's own face, one line at a time, to be scratched
     P = []
     for k in ('eyeL', 'eyeR', 'mouthOuter', 'mouthInner'): Q = [((a - FCX) / FW, (b - FCY) / FW) for a, b in zip(F[k][0::2], F[k][1::2])][::3]; P.append(Q + [Q[0]])

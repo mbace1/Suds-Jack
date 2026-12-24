@@ -19,11 +19,11 @@ export const Ep13: React.FC<{tl: ETL | null}> = ({tl}) => {
     [c[4], <Shot key="4" dir={D + 'karkaa'} n={37} T={T} t0={c[4]} t1={c[5]} at={[0.5, 0.55]} a={1.02} b={1.08}>{cap(1560)}</Shot>],
     [c[5], <Pic key="5" src={D + 'bark210.jpg'} w={1920} h={1173} a={[0.47, 0.50, 1.0]} b={[0.53, 0.46, 1.32]} k={inOutCubic(seg(T, c[5], horse + 0.3))}><Label T={T} t0={c[5]} text="Onfimin oikea piirros, 1200-luku" dur={1.5} />{cap()}</Pic>],
     [horse, <Shot key="5b" dir={D + 'hevonen'} n={22} T={T} t0={horse} t1={c[6]} at={[0.5, 0.6]} b={1.05}>{cap(1560)}</Shot>],
-    [c[6], <Shot key="6" dir={D + 'peto'} n={59} T={T} t0={c[6]} t1={c[7]} at={[0.55, 0.5]} b={1.08}>{cap(1560)}</Shot>],
+    [c[6], <Shot key="6" dir={D + 'peto'} n={59} T={T} t0={c[6]} t1={c[7]} at={[0.04, 0.55]} b={1.05}>{cap(1560)}</Shot>],
     [c[7], <Shot key="7" dir={D + 'kirje'} n={59} T={T} t0={c[7]} t1={c[8]} at={[0.5, 0.62]} b={1.10}>{cap(1560)}</Shot>],
     [c[8], <Shot key="8" dir={D + 'maa'} n={66} T={T} t0={c[8]} t1={c[9]} at={[0.5, 0.6]} b={1.06}>{cap(1560)}</Shot>],
     [c[9], <Shot key="9" dir={D + 'oma'} n={76} T={T} t0={c[9]} t1={cE} at={[0.5, 0.45]} b={1.07}>{cap(1560)}</Shot>],
-    [cE, <Bye key="e" tl={tl} T={T} dir={D + 'loppu'} n={38} src="Lähteet: Wikipedia, Live Science. Kuva tuohesta: Wikimedia Commons" />],
+    [cE, <Bye key="e" tl={tl} T={T} dir={D + 'loppu'} n={38} top={110} src="Lähteet: Wikipedia, Live Science. Kuva tuohesta: Wikimedia Commons" />],
   ];
   return <AbsoluteFill style={{background: P.ink}}><Seq T={T} scenes={scenes} /><Audio src={staticFile(`${tl.id}/mix.wav`)} /></AbsoluteFill>;
 };
