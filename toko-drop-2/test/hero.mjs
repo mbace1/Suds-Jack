@@ -7,8 +7,8 @@
 // through stubbed DOM events and a stubbed pad.
 //
 // Usage: node test/hero.mjs           (exit 1 on any failure)
-import { createWorld, step, api } from '../js/sim/world.js?v=195';
-import { TUNING as T } from '../js/tuning.js?v=195';
+import { createWorld, step, api } from '../js/sim/world.js?v=196';
+import { TUNING as T } from '../js/tuning.js?v=196';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -36,10 +36,14 @@ check('1/60 s steps, so 1.x\'s per-frame counts port as they are', near(dt, 1 / 
   check('the pickups: reach 0.8, 3.0 s invincible, 8.0 s fire rate', H.pickup.reach === 0.8 && H.pickup.invincible === 3 && H.pickup.rapid === 8);
   const Wp = H.weapons;   // 1.x tuning.js:146-160 and the pod colours at main.js:1986-1995
   check('SPREAD 5 / 7 shots, pi/9 / pi/11 apart, rate 1', Wp.spread.l1.shots === 5 && Wp.spread.l1.step === 9 && Wp.spread.l1.rate === 1 && Wp.spread.l2.shots === 7 && Wp.spread.l2.step === 11 && Wp.spread.l2.rate === 1);
+  const Wn = Wp; { const Wp = { ...Wn, ...H.weaponsWas };   // 1.x's, kept behind `weaponsNew`
   check('BURST 4 / 6 rounds at rate 2.0 / 2.2', Wp.burst.l1.rounds === 4 && Wp.burst.l1.rate === 2 && Wp.burst.l2.rounds === 6 && Wp.burst.l2.rate === 2.2);
   check('LASER 1 rail at 1, then 2 rails 0.55 apart at 1.5', Wp.laser.l1.rails === 1 && Wp.laser.l1.rate === 1 && Wp.laser.l2.rails === 2 && Wp.laser.l2.railGap === 0.55 && Wp.laser.l2.rate === 1.5);
   check('RAPID at 0.45 / 0.30', Wp.rapid.l1.rate === 0.45 && Wp.rapid.l2.rate === 0.3);
   check('SHOTGUN 5 / 7 pellets over 0.45 / 0.5 rad at 1.55 / 1.5', Wp.shotgun.l1.pellets === 5 && Wp.shotgun.l1.spread === 0.45 && Wp.shotgun.l1.rate === 1.55 && Wp.shotgun.l2.pellets === 7 && Wp.shotgun.l2.spread === 0.5 && Wp.shotgun.l2.rate === 1.5);
+  }
+  check('v196: BURST thumps then waits, LASER goes through at 2, SHOTGUN is slow, heavy and short',
+    Wn.burst.l1.over < 0.5 && Wn.laser.l1.pierce && Wn.laser.l1.dmg === 2 && Wn.shotgun.l1.dmg === 2 && Wn.shotgun.l1.reach === 10 && Wn.shotgun.l1.rate > 3 && H.weaponsNew);
   check('a hit costs a level (tuning.js:158)', Wp.hitCostsLevel === true);
   const cols = { spread: [0xffcc44, 0xffee11], burst: [0x44ffcc, 0x11ffee], laser: [0xff3355, 0xff1133], rapid: [0xaa55ff, 0xcc22ff], shotgun: [0xff8833, 0xffaa22] };
   check('the pod orbs wear WEAPON_PODS\' colours', Object.entries(cols).every(([k, c]) => Wp[k].color[0] === c[0] && Wp[k].color[1] === c[1]));
@@ -134,7 +138,7 @@ check('1/60 s steps, so 1.x\'s per-frame counts port as they are', near(dt, 1 / 
 // ── the FLICK dash (v18; owner, 2026-10-23): a flick's length is the
 // distance, its speed the speed, its direction the way it goes ──────
 {
-  const { dashPlan } = await import('../js/sim/hero.js?v=195');
+  const { dashPlan } = await import('../js/sim/hero.js?v=196');
   const F = H.flick, flick = (sL, sV, dx = 0, dz = -1) => ({ kind: 'flick', sL, sV, dx, dz });
   const lo = dashPlan(flick(0, 0)), hi = dashPlan(flick(1, 1));
   check('the lightest flick is 1.x\'s dash, 4.77 u at 26 u/s in 11 steps (v91); the longest 11 u', near(lo.d, 26 * 11 / 60) && near(lo.v, 26) && lo.steps === 11 && near(hi.d, F.d[1]) && F.d[1] > 2 * 26 * 11 / 60, `${lo.d} @ ${lo.v} in ${lo.steps} … ${hi.d}`);
@@ -206,7 +210,7 @@ check('1/60 s steps, so 1.x\'s per-frame counts port as they are', near(dt, 1 / 
   check('a walk-in touch is the same reach: what would hurt is what is cut', H.dashKill.reach === T.gel.contactRadius && H.dashKill.reach === H.radius);
 
   // a species' own hitTest decides touching (a long body along its length)
-  const { BEHAVIOUR } = await import('../js/sim/species/index.js?v=195');
+  const { BEHAVIOUR } = await import('../js/sim/species/index.js?v=196');
   const hadHit = BEHAVIOUR.globbo.hitTest, hadKill = BEHAVIOUR.globbo.onKill;
   const ht = W(); ht.hero.dashLevel = 1;
   const far = api.spawn(ht, 'globbo', 15, 8), on = api.spawn(ht, 'globbo', x1, 0);
@@ -270,7 +274,7 @@ check('1/60 s steps, so 1.x\'s per-frame counts port as they are', near(dt, 1 / 
 
 // ── the pods (player.js:404-465, main.js:2058-2091) ─────────────────
 {
-  const { equipWeapon } = await import('../js/sim/hero.js?v=195');
+  const { equipWeapon } = await import('../js/sim/hero.js?v=196');
   const FIRE = { ...IDLE, ax: 1, az: 0, aim: true, fire: true };
   // 1.x's own recurrence (player.js:261, 387-397, 400, 465): the period is
   // ASSIGNED on the trigger and ticked once a frame, each owed round's timer
@@ -292,6 +296,7 @@ check('1/60 s steps, so 1.x\'s per-frame counts port as they are', near(dt, 1 / 
   const sp2 = W(); equipWeapon(sp2, 'spread'); equipWeapon(sp2, 'spread'); step(sp2, FIRE);
   check('SPREAD L2: seven, pi/11 apart', angles(sp2).length === 7 && angles(sp2).every((a, i) => near(a, (i - 3) * (Math.PI / 11))));
   check('SPREAD fires on the bare gun\'s cadence', fireAt(W((w) => equipWeapon(w, 'spread'))) === cadence(0.09) && cadence(0.09) === '1,7,13,19');
+  H.weaponsNew = false;   // 1.x's own three, up to v195
   const sg = W(); equipWeapon(sg, 'shotgun'); step(sg, FIRE);
   check('SHOTGUN L1: five pellets at (i-2)·0.225 rad, so ±0.45 (player.js:417-426)', angles(sg).every((a, i) => near(a, (i - 2) * 0.225)), angles(sg).map((a) => a.toFixed(3)).join(' '));
   check('SHOTGUN L1 fires every 9 steps (0.1395 s): 6.7/s at 60 Hz', fireAt(W((w) => equipWeapon(w, 'shotgun'))) === cadence(0.09 * 1.55) && cadence(0.09 * 1.55) === '1,10,19');
@@ -302,8 +307,9 @@ check('1/60 s steps, so 1.x\'s per-frame counts port as they are', near(dt, 1 / 
   const la = W(); equipWeapon(la, 'laser'); equipWeapon(la, 'laser'); step(la, FIRE);
   const rails = heroShots(la).map((b) => b.z).sort((a, b) => a - b);
   check('LASER L2: two rails ±0.55 across the shot (player.js:446-449)', rails.length === 2 && near(rails[0], -0.55) && near(rails[1], 0.55), rails.join(' '));
-  check('and every LASER bullet pierces (main.js:2075-2076)', heroShots(la).every((b) => b.pierce === true));
+  check('and none pierced before v196: nothing read the flag', heroShots(la).every((b) => !b.went));
   check('LASER L2 fires every 9 steps (0.135 s)', fireAt(W((w) => { equipWeapon(w, 'laser'); equipWeapon(w, 'laser'); })) === '1,10,19');
+  H.weaponsNew = true;
   check('RAPID L1 fires every 3 steps (0.0405 s: 20/s at 60 Hz, not the nominal 24.7)', fireAt(W((w) => equipWeapon(w, 'rapid'))) === cadence(0.09 * 0.45) && cadence(0.09 * 0.45) === '1,4,7,10,13,16,19,22');
   check('RAPID L2 every 2 (0.027 s: 30/s)', fireAt(W((w) => { equipWeapon(w, 'rapid'); equipWeapon(w, 'rapid'); })) === cadence(0.09 * 0.3) && cadence(0.09 * 0.3).startsWith('1,3,5,7,9'));
   // equipping, 1.x main.js:2058-2078: a pod lands at level 1; the same family
@@ -312,8 +318,7 @@ check('1/60 s steps, so 1.x\'s per-frame counts port as they are', near(dt, 1 / 
   const eq = W();
   check('a pod lands at level 1', equipWeapon(eq, 'spread') === 1 && eq.hero.weapon.fam === 'spread');
   check('the same family again is level 2', equipWeapon(eq, 'spread') === 2);
-  check('the same family at level 2 lands at level 1 again, as 1.x wrote it (held.level === 1 is part of the test, main.js:2065)', equipWeapon(eq, 'spread') === 1);
-  equipWeapon(eq, 'spread');
+  check('v196: the same family at level 2 stays at level 2 (1.x dropped it to 1, main.js:2065)', equipWeapon(eq, 'spread') === 2);
   check('a different family swaps in at level 1', equipWeapon(eq, 'burst') === 1 && eq.hero.weapon.fam === 'burst');
   check('an unknown pod is refused', equipWeapon(eq, 'homing') === 0 && eq.hero.weapon.fam === 'burst');
   // a hit, 1.x weaponTakeHit (main.js:2083-2091, from tryHitPlayer at 4801)
@@ -341,7 +346,7 @@ check('1/60 s steps, so 1.x\'s per-frame counts port as they are', near(dt, 1 / 
   check('a dead hero cannot be hit again', !api.hurt(w, 'globbo') && w.hero.lives === 0);
   const s = W(); s.hero.invinc = 3;
   check('the invincibility pickup\'s timer is i-frames too', !api.hurt(s, 'globbo') && s.hero.lives === 3);
-  const { grantInvincibility, grantRapid } = await import('../js/sim/hero.js?v=195');
+  const { grantInvincibility, grantRapid } = await import('../js/sim/hero.js?v=196');
   const gi = W(); grantInvincibility(gi); check('the invincibility pickup gives 3.0 s (main.js:11249)', gi.hero.invinc === 3);
   gi.hero.invinc = 2; grantInvincibility(gi, 1); check('a pickup takes the LONGER timer, never adds (player.js:177)', gi.hero.invinc === 2);
   grantRapid(gi); check('the fire-rate pickup gives 8.0 s (main.js:11268)', gi.hero.rapid === 8);
@@ -387,7 +392,7 @@ check('1/60 s steps, so 1.x\'s per-frame counts port as they are', near(dt, 1 / 
   globalThis.innerWidth = 1000; globalThis.innerHeight = 500;
   let pads = [];
   Object.defineProperty(globalThis, 'navigator', { value: { getGamepads: () => pads }, configurable: true });
-  const { Input } = await import('../js/input.js?v=195');
+  const { Input } = await import('../js/input.js?v=196');
   const fire = (on, type, e) => (on[type] || []).forEach((f) => f({ preventDefault() {}, target: null, repeat: false, ...e }));
   let clock = 1000;   // the events' own timeStamps, ms (flick.js reads those, never the wall clock)
   const touch = (type, id, x, y, dt = 16) => fire(tgt.l, type, { timeStamp: (clock += dt), changedTouches: [{ identifier: id, clientX: x, clientY: y }] });
@@ -574,11 +579,13 @@ check('1/60 s steps, so 1.x\'s per-frame counts port as they are', near(dt, 1 / 
   const sh = mz.events.find((e) => e.type === 'shot');
   check('the muzzle is 0.85 out along the shot', sh && near(sh.x, 0) && near(sh.z, -0.85) && !sh.round);
   // a BURST's owed round leaves from where the hero is NOW (player.js:391-393)
-  const { equipWeapon: eqw } = await import('../js/sim/hero.js?v=195');
+  const { equipWeapon: eqw } = await import('../js/sim/hero.js?v=196');
+  H.weaponsNew = false;
   const bw = W(); eqw(bw, 'burst');
   run(bw, 4, { ...IDLE, mz: 1, ax: 1, az: 0, aim: true, fire: true });
   const zs = heroShots(bw).map((b) => b.z).sort((a, b) => a - b);
   check('a BURST round leaves from where the hero has walked to', zs.length === 2 && near(zs[0], 6 * dt) && near(zs[1], 4 * 6 * dt), zs.join(' '));
+  H.weaponsNew = true;
   // the fatal hit: 1.x die() hides the hero (no flash, no mercy, no squash),
   // and weaponTakeHit runs after hit() whatever it did (main.js:4799-4801), so
   // a level 2 pod goes down a level on the way out too

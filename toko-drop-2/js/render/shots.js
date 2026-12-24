@@ -6,7 +6,7 @@
 // its colour. A look only: where a shot is, how wide it hits and how fast it goes are the sim's.
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import { TUNING } from '../tuning.js?v=195';
+import { TUNING } from '../tuning.js?v=196';
 
 const S = () => TUNING.shots, FAMS = Object.keys(TUNING.shots.of);
 
@@ -72,7 +72,8 @@ export class Shots {
   put(bl, x, y, z) {
     const K = this.kinds[bl.fam]; if (K.n >= K.mesh.instanceMatrix.count) return;
     const flown = (TUNING.bullets.life - bl.life) * bl.speed, grow = K.reach > 0.3 ? Math.max(0.25, Math.min(1, flown / K.reach)) : 1;
-    this._m.makeRotationY(-Math.atan2(bl.vz, bl.vx)).scale(this._s.set(grow, 1, 1)).setPosition(x, y, z);
+    const last = bl.short ? Math.min(1, bl.life / S().spent) : 1;   // v196: a shot at the end of its reach shrinks away
+    this._m.makeRotationY(-Math.atan2(bl.vz, bl.vx)).scale(this._s.set(grow * last, last, last)).setPosition(x, y, z);
     K.mesh.setMatrixAt(K.n++, this._m);
   }
   end() { for (const f of FAMS) { const K = this.kinds[f], was = K.mesh.count; K.mesh.count = K.n; K.mesh.visible = K.n > 0; if (K.n || was) K.mesh.instanceMatrix.needsUpdate = true; } }

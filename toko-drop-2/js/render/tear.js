@@ -5,12 +5,12 @@
 // body's jelly in each instance's own colour, paler and brighter on a torn face, so you see what is skin and what is flesh.
 import * as THREE from 'three/webgpu';
 import { attribute, vec3, vec4, float, mix, cross, normalize, varying, clamp, dot, positionViewDirection, cameraViewMatrix, normalView } from 'three/tsl';
-import { PLACE } from './place.js?v=195';
-import { TUNING } from '../tuning.js?v=195';
-import { fracture, BREAKS } from './fracture.js?v=195';
-import { TearSim } from './tear-sim.js?v=195';
-import { GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=195';
-import { styleName, styledBody } from './style.js?v=195';
+import { PLACE } from './place.js?v=196';
+import { TUNING } from '../tuning.js?v=196';
+import { fracture, BREAKS } from './fracture.js?v=196';
+import { TearSim } from './tear-sim.js?v=196';
+import { GEL_SUN, GEL_GLINT, GEL_CORE } from './gel.js?v=196';
+import { styleName, styledBody } from './style.js?v=196';
 
 const D = TUNING.death.tear, STRIDE = 28, PER = 32;
 const cache = new Map(), built = (fam, way) => { const k = fam + way; if (!cache.has(k)) cache.set(k, fracture(fam, way)); return cache.get(k); };

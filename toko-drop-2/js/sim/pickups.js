@@ -30,10 +30,10 @@
 // from its seed, and a pickup roll never shifts the wave's schedule: the
 // director's w.rng stays in lockstep with 1.x's own source
 // (test/director.mjs's oracle neutralises exactly these draws).
-import { TUNING } from '../tuning.js?v=195';
-import { makeRng } from './rng.js?v=195';
-import { equipWeapon, grantInvincibility, grantRapid } from './hero.js?v=195';
-import * as posts from './posts.js?v=195';
+import { TUNING } from '../tuning.js?v=196';
+import { makeRng } from './rng.js?v=196';
+import { equipWeapon, grantInvincibility, grantRapid } from './hero.js?v=196';
+import * as posts from './posts.js?v=196';
 
 const T = TUNING, P = T.pickups, H = T.hero, G = P.gate, C = P.convoy, B = P.bounty, FAM = G.family;
 
@@ -488,7 +488,9 @@ function collect(w, k, api) {
     if (it.taken || Math.hypot(h.x - it.x, h.z - it.z) >= reach) continue;
     it.taken = true;
     let value = 0;
-    if (it.type === 'pod') equipWeapon(w, it.fam);
+    // v196: a third pod of the weapon in your hands took its second level away (as 1.x did); now it is worth a nugget
+    if (it.type === 'pod' && h.weapon?.fam === it.fam && h.weapon.level >= 2) { value = (P.score.base + w.wave * P.score.perWave) * scoreMult(w); api.score(w, value); }
+    else if (it.type === 'pod') equipWeapon(w, it.fam);
     else if (it.type === 'dash') {
       // a DASH pod taken with the dash already maxed (a second one dropped
       // before the first was taken) is the prize the sweep gives a maxed

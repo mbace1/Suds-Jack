@@ -56,7 +56,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=195';
+import { TUNING } from '../js/tuning.js?v=196';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -1235,7 +1235,7 @@ async function drive(cdp, base) {
           // whose score is kept apart from the real best
           const urlWorld = Number(new URLSearchParams(query).get('world')) || 0;
           const from = await evaluate(`(async () => { const t = __toko; const reached = +localStorage.getItem('toko2.reached.arcade');
-            const best0 = +(localStorage.getItem('toko2.heat.best.arcade') || 0);
+            const best0 = +(localStorage.getItem('toko2.heat.best.arcade.v196') || 0);
             t.toMenu(); await new Promise((r) => setTimeout(r, 300));
             // v156: START AT (was FROM WORLD) is a row under ARCADE, the world it starts at as its value
             const btn = () => [...document.querySelectorAll('#menu .item')].find((b) => b.querySelector('.label')?.textContent === 'START AT');
@@ -1243,7 +1243,7 @@ async function drive(cdp, base) {
             const label = btn()?.querySelector('.val').textContent ?? null, arcadeSub = [...document.querySelectorAll('#menu .item')][0]?.querySelector('.sub')?.textContent ?? '';
             t.start('arcade'); for (let i = 0; i < 40 && t.state !== 'play'; i++) await new Promise((r) => setTimeout(r, 100));
             const w = t.world; const world = w?.world; w.score = 777; w.over = true; t.finish(); await new Promise((r) => setTimeout(r, 200));
-            const r = { reached, labels, label, arcadeSub, world, state: t.state, best: +(localStorage.getItem('toko2.heat.best.arcade') || 0), best0, bestFrom: +(localStorage.getItem('toko2.heat.best.arcade.from' + world) || 0),
+            const r = { reached, labels, label, arcadeSub, world, state: t.state, best: +(localStorage.getItem('toko2.heat.best.arcade.v196') || 0), best0, bestFrom: +(localStorage.getItem('toko2.heat.best.arcade.v196.from' + world) || 0),
               rec: JSON.parse(localStorage.getItem('toko2.record') || '[]').slice(-1)[0]?.w0 ?? null };
             localStorage.removeItem('toko2.startAt.arcade'); return r; })()`);
           if (!(from.reached >= 3)) fail(`world 3 was not kept as reached (${JSON.stringify(from)})`);

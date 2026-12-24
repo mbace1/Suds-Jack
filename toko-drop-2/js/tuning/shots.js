@@ -13,7 +13,7 @@
 //          often it takes a lump, `same` shots down one hole, or a `row` that many widths apart, `half` to each side. None:
 //          the bare gun's. Together they take about as much of a body as the gun does (test/shots.mjs)
 //   pop    flat kites out of the muzzle, [angle, from, long, wide] in m, swelling from `from` for `life` s; `mint` its paleness
-export const SHOTS = { mint: 0xc8ffe9, rim: 0.45, shine: 0.25, popY: 0.42,
+export const SHOTS = { mint: 0xc8ffe9, rim: 0.45, shine: 0.25, popY: 0.42, spent: 0.08,   // spent: s a short shot (SHOTGUN's) shrinks over as its reach runs out
   of: {
     laser: { color: 0xff2348, mint: 0.42, body: { a: 0.085, b: 0.05, len: 1.5 },   // a long thin needle
       sound: { hold: { type: 'triangle', f: 740, vol: 0.0125, time: 0.2, from: 1.12, ease: 0.02, sink: [1.5, 0.55] } },
