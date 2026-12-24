@@ -21,7 +21,8 @@
 |---|---|
 | Steam ball, coin machine, temple doors; meant to amaze more than to be useful | fi.wikipedia (read) |
 | A coin on a plate opens a plug; the fire on the altar opens the doors | Mental Floss, Hackaday, Wikipedia: **search summaries only, not read** |
-| Newcomen 1712; most power stations turn turbines with steam | General knowledge: **needs one source** |
+| Newcomen's engine pumped water out of mines in 1712 | Science Museum, National Museums Scotland: **search summaries only, not read** |
+| Steam turbines make most of the world's electricity | US Energy Information Administration: **search summary only, not read** |
 
 ## To check before posting
 - Open each Commons page once.

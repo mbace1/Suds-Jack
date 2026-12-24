@@ -22,9 +22,8 @@
 |---|---|
 | The model that points to southern Finland; no Stone Age skates found in Finland, says the Heritage Agency | fi.wikipedia (read), which cites The Times and Turun Sanomat; the article itself: abstract only |
 | Bones of animals; a pole for speed, no kicking | fi.wikipedia (read) |
-| A metal blade in the Middle Ages | **Needs one source**: fi.wikipedia says the date is not known exactly |
+| A metal blade in the 13th–14th centuries, in what is now the Netherlands; its edges made it possible to push | International Skating Union, Smithsonian, Popular Science: **search summaries only, not read** |
 
 ## To check before posting
 - Open each Commons page once.
-- The line "vasta keskiajalla".
 - Britannica says Scandinavia, about 1000 BC. The film says "varmaa se ei ole".
