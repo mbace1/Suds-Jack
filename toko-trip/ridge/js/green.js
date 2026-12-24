@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import * as F from './field.js?v=1';
 import { C, S, lightAt, air, noise } from './light.js?v=1';
-import { tube, merge, hard } from './near.js?v=1';
+import { hard } from './near.js?v=1';
+import { tube, merge } from '../../place/make.js?v=1';
 const { rng, smooth, TIER, PINE, DECK } = F, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const { attribute, varying, vertexColor, positionGeometry, positionWorld, cameraPosition, vec2, vec3, float, mix, smoothstep, max, dot, normalize, length, sin, cos } = THREE.TSL;
 const W3 = vec3(F.WIND.x, 0, F.WIND.z);

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toko Trip — The Raft House</title>
+<meta name="description" content="A place to sit: a raft house on a lake among limestone towers in southern Thailand, morning and night, and a shower that comes over the water. Nothing to win.">
+<meta name="theme-color" content="#5f8583">
+<link rel="icon" href="data:,">
+<style>
+  /* the wait: mist standing on green water */
+  html, body { background: #5f8583; }
+  #load { position: fixed; inset: 0; z-index: 10; overflow: hidden; opacity: 1; transition: opacity 2.2s ease; background: linear-gradient(#8fb4cc 0%, #cfdcd8 40%, #e9e4cf 54%, #a9c0b4 57%, #4f8478 72%, #1f5a50 100%); }
+  .night #load { background: linear-gradient(#04060f 0%, #0b1226 55%, #16203a 62%, #0a1020 100%); }
+  #load i { position: absolute; left: -20%; right: -20%; top: 60%; height: 60%; background: radial-gradient(38% 60% at 22% 34%, rgba(255,232,206,.75), transparent 70%), radial-gradient(44% 70% at 64% 40%, rgba(236,208,212,.7), transparent 70%), radial-gradient(30% 50% at 88% 28%, rgba(255,226,196,.6), transparent 70%); filter: blur(14px); animation: low 7s ease-in-out infinite alternate; }
+  .night #load i { opacity: .10; }
+</style>
+<link rel="stylesheet" href="../place/place.css?v=1">
+<script>
+  // known before the first paint, so nothing flashes up and away again
+  { const q = new URLSearchParams(location.search), c = document.documentElement.classList;
+    if (q.get('window') === '1') c.add('window');
+    if (q.get('look') === 'night') c.add('night');
+    if (/OculusBrowser|Quest/i.test(navigator.userAgent)) c.add('quest'); }
+</script>
+<!-- Every three.js file has ?v=188 on it, the ones it imports by itself
+       included: a new release under an old address is half a release for as
+       long as somebody's cache lasts. Bump them all together. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../vendor/three.webgpu.min.js?v=188",
+      "three/webgpu": "../vendor/three.webgpu.min.js?v=188",
+      "../vendor/three.core.min.js": "../vendor/three.core.min.js?v=188",
+      "../vendor/three.nodes.min.js": "../vendor/three.nodes.min.js?v=188",
+      "../vendor/three.module.min.js": "../vendor/three.module.min.js?v=188",
+      "../vendor/jsm/utils/BufferGeometryUtils.js": "../vendor/jsm/utils/BufferGeometryUtils.js?v=188",
+      "../vendor/jsm/utils/SkeletonUtils.js": "../vendor/jsm/utils/SkeletonUtils.js?v=188",
+      "three/addons/webxr/VRButton.js": "../vendor/jsm/webxr/VRButton.js?v=188",
+      "three/addons/utils/BufferGeometryUtils.js": "../vendor/jsm/utils/BufferGeometryUtils.js?v=188",
+      "three/addons/loaders/GLTFLoader.js": "../vendor/jsm/loaders/GLTFLoader.js?v=188",
+      "three/addons/": "../vendor/jsm/",
+      "three-mesh-bvh": "../vendor/three-mesh-bvh.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="load" role="status">
+  <i></i>
+  <p id="loadline">the raft house</p>
+</div>
+<p id="how">
+  <span class="mouse">drag to look · WASD to walk · click the water for a small light · R for rain · C to sit · L for the night</span>
+  <span class="thumb">left thumb walks · right thumb looks · tap the water for a small light</span>
+  <span class="head">left stick walks · right stick turns · trigger at the water for a small light, at the chime for rain · hold it to step there · A to sit · hold a grip for the night</span>
+</p>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="chrome">
+  <a id="cove" href="../">back to the cove</a>
+  <button id="look" class="t" type="button" role="switch" aria-checked="false" aria-label="night"><span class="a">morning</span><b aria-hidden="true"></b><span class="n">night</span></button>
+</div>
+<script type="module" src="./js/main.js?v=1"></script>
+<script type="module" src="../../hub/shell.js?v=18"></script>
+<script type="module">
+  // The shell goes one level up, which from here is the cove. Send its button
+  // to the arcade, two levels up. (Its hold on Start still goes to the cove.)
+  const home = window.__arcadeShell?.home;
+  if (home) {
+    home.href = new URL('../../', location.href).href;
+    const out = e => { if (e.type === 'pointerup' && e.button > 0) return; e.stopImmediatePropagation(); e.preventDefault(); location.href = home.href; };
+    for (const n of ['pointerup', 'touchend']) home.addEventListener(n, out, true);
+  }
+</script>
+</body>
+</html>
