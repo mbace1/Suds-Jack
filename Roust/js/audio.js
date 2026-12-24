@@ -1,4 +1,4 @@
-// Scratches and one drum. Small, dry sounds in the spirit of the chalk line.
+// Small, dry sounds: noise, one drum and a few clean tones.
 let ctx = null; export const sound = { on: true };
 const ready = () => { if (!sound.on) return null; try { ctx ||= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; } };
 function tone(f, d, type = 'triangle', v = 0.12, to = f) { const c = ready(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d); }
@@ -10,4 +10,5 @@ export const PLAY = {
   open: () => { tone(660, 0.1, 'triangle', 0.12, 990); }, finish: () => { tone(110, 0.22, 'sine', 0.35, 45); scratch(0.25, 0.35, 1800, 0.6); tone(880, 0.2, 'triangle', 0.1, 1320); }, kill: () => tone(170, 0.14, 'triangle', 0.16, 60),
   parry: () => { tone(1320, 0.25, 'triangle', 0.18, 1980); scratch(0.06, 0.3, 4000); }, block: () => tone(300, 0.08, 'square', 0.07, 200), flurry: () => tone(700, 0.5, 'sine', 0.15, 175), hurt: () => { tone(140, 0.2, 'sawtooth', 0.2, 55); scratch(0.12, 0.3, 500); },
   wind: e => tone(e.kind === 'slam' ? 130 : 340, 0.22, 'sine', 0.06, e.kind === 'slam' ? 190 : 520), slam: () => { tone(80, 0.25, 'sine', 0.35, 35); scratch(0.15, 0.25, 400); }, spit: () => tone(420, 0.12, 'triangle', 0.08, 200), wave: () => { tone(196, 0.12, 'triangle', 0.12); }, won: () => [392, 523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 0.2, 'triangle', 0.13), i * 100)), dead: () => tone(200, 0.8, 'sawtooth', 0.2, 40), swap: () => scratch(0.08, 0.2, 2600),
+  offer: () => [523, 784].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'sine', 0.1), i * 90)), pill: e => { tone(70, 0.5, 'sine', 0.35, 40); [262, 392, 523, 784, 1047].slice(0, 3 + e.level).forEach((f, i) => setTimeout(() => tone(f, 0.35, 'sawtooth', 0.045, f * 1.01), i * 55)); }, shock: () => { tone(95, 0.3, 'sine', 0.4, 32); scratch(0.18, 0.25, 500); }, ward: () => tone(1046, 0.3, 'sine', 0.16, 523),
 };

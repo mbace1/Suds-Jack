@@ -1,8 +1,9 @@
 // The rules of the room. No three.js, no DOM: tests drive this through the same
 // intent object the keyboard, pad and touch controls fill in.
-import { WEAPONS } from '../content/weapons.js?v=1';
-import { VERSIONS } from '../content/versions.js?v=1';
-import { ENEMIES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=1';
+import { WEAPONS } from '../content/weapons.js?v=2';
+import { VERSIONS } from '../content/versions.js?v=2';
+import { ENEMIES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=2';
+import { PARTS, MAX_LEVEL } from '../content/parts.js?v=2';
 
 // Movement carried over from SKLTR, where it was already tuned.
 export const MOVE = { speed: 8.8, sprint: 1.45, accel: 30, airAccel: 7, dashSpeed: 35, dashTime: 0.22, dashCD: 0.8,
@@ -29,11 +30,11 @@ export const emptyIntent = () => ({ mx: 0, mz: 0, yaw: 0, pitch: 0, sprint: fals
 export class Sim {
   constructor(versionId = 'simple', { seed = 7, waves = WAVES } = {}) {
     this.version = VERSIONS.find(v => v.id === versionId); this.waves = waves; this.rand = rng(seed);
-    this.time = 0; this.state = 'playing'; this.events = []; this.enemies = []; this.shots = []; this.wave = -1; this.waveT = 0.8; this.slow = 0; this.nextId = 1;
+    this.time = 0; this.state = 'playing'; this.events = []; this.enemies = []; this.shots = []; this.wave = -1; this.waveT = 0.8; this.slow = 0; this.nextId = 1; this.pills = []; this.pillT = 0; this.trail = []; this.offerRand = rng(seed * 31 + 5);
     this.p = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, face: 0, hp: 100, maxHp: 100, ground: true, coyote: 0, jumpBuf: 0, airJump: true,
       dash: 0, dashX: 0, dashZ: 0, dashCD: 0, iframe: 0, tagged: new Set(), fireT: 0, faceHold: 0, swing: null, chain: 0, chainT: 0, swingBuf: 0,
-      guard: false, guardT: 0, hurtT: 0, weapon: 0, colour: 0, target: null, stride: 0 };
-    this.stats = { version: versionId, time: 0, moving: 0, dashes: 0, dashDodges: 0, gunKills: 0, meleeKills: 0, finishes: 0, hits: 0, hitsWhileSwinging: 0, parries: 0, flurries: 0, nearMisses: 0, waves: 0, won: false, weaponTime: {} };
+      guard: false, guardT: 0, hurtT: 0, weapon: 0, colour: 0, parts: {}, spare: 0, spareT: 0, ward: 0, wardT: 0, inkT: 0, target: null, stride: 0 };
+    this.stats = { version: versionId, time: 0, moving: 0, dashes: 0, dashDodges: 0, gunKills: 0, pillKills: 0, meleeKills: 0, finishes: 0, hits: 0, hitsWhileSwinging: 0, parries: 0, flurries: 0, nearMisses: 0, waves: 0, won: false, pills: [], weaponTime: {} };
   }
   get weapon() { return WEAPONS[this.version.weapons[this.p.weapon]]; }
   get weaponId() { return this.version.weapons[this.p.weapon]; }
@@ -79,14 +80,32 @@ export class Sim {
     this.emit('wave', { n: this.wave + 1 });
   }
 
+  // ---- pills ----
+  level(part) { return this.p.parts[part] || 0; }
+  get mutation() { return Object.values(this.p.parts).reduce((a, b) => a + b, 0); }
+  offer() {
+    const open = Object.keys(PARTS).filter(k => this.level(k) < MAX_LEVEL), pick = list => list.splice(Math.floor(this.offerRand() * list.length), 1)[0];
+    const owned = open.filter(k => this.level(k) > 0), fresh = open.filter(k => !this.level(k)), two = [];
+    if (owned.length) two.push(pick(owned)); while (two.length < 2 && fresh.length) two.push(pick(fresh)); while (two.length < 2 && owned.length) two.push(pick(owned));
+    // Set down towards the middle of the room, clear of the blocks, one either side of the way you face.
+    const p = this.p, l = Math.hypot(p.x, p.z) || 1, cx = p.x - p.x / l * Math.min(6, l), cz = p.z - p.z / l * Math.min(6, l), rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw), f = dirOf(p.yaw);
+    this.pills = two.map((part, i) => { const o = { x: cx * 0.5 + p.x * 0.5 + f.x * 4 + rx * (i ? 1.9 : -1.9), z: cz * 0.5 + p.z * 0.5 + f.z * 4 + rz * (i ? 1.9 : -1.9) }; for (let n = 0; n < 3; n++) this.pushOut(o, 1.2, 0); return { part, ...o, level: this.level(part) + 1 }; });
+    this.pillT = 14; this.emit('offer');
+  }
+  stepPills(dt) {
+    const p = this.p; this.pillT -= dt; const got = this.pills.find(q => Math.hypot(q.x - p.x, q.z - p.z) < 1.25 && p.y < 1.6);
+    if (got) this.take(got.part); if (got || this.pillT <= 0) { this.pills = []; this.waveT = 1.1; }
+  }
+  take(part) { const p = this.p; p.parts[part] = Math.min(MAX_LEVEL, this.level(part) + 1); if (part === 'body') p.spare = p.parts.body; if (part === 'leftHand') p.ward = 1; this.stats.pills.push(part); this.emit('pill', { part, level: p.parts[part], x: p.x, y: p.y, z: p.z }); }
+
   // ---- step ----
   step(dt, it) {
     if (this.state !== 'playing') return;
     this.time += dt; this.stats.time = this.time; this.stats.weaponTime[this.weaponId] = (this.stats.weaponTime[this.weaponId] || 0) + dt;
     const wdt = this.slow > 0 ? dt * FLURRY.slow : dt; this.slow = Math.max(0, this.slow - dt);
-    this.stepPlayer(dt, it); this.stepEnemies(wdt); this.stepShots(dt, wdt);
+    this.stepPlayer(dt, it); this.stepTrail(dt); this.stepEnemies(wdt); this.stepShots(dt, wdt);
     this.enemies = this.enemies.filter(e => e.alive);
-    if (this.state === 'playing' && !this.enemies.length) { if (this.wave >= 0 && this.waveT <= 0) { this.waveT = 1.3; this.stats.waves = this.wave + 1; } this.waveT -= dt; if (this.waveT <= 0) this.nextWave(); }
+    if (this.state === 'playing' && !this.enemies.length) { if (this.wave >= 0 && this.waveT <= 0) { this.waveT = 1.3; this.stats.waves = this.wave + 1; if (this.wave + 1 < this.waves.length) this.offer(); } if (this.pills.length) this.stepPills(dt); else this.waveT -= dt; if (this.waveT <= 0) this.nextWave(); }
   }
 
   stepPlayer(dt, it) {
@@ -105,6 +124,9 @@ export class Sim {
 
     // dash, or the dash strike
     p.target = this.pickTarget(it);
+    if (this.level('body') && p.dashCD <= 0 && p.spare < this.level('body')) { p.spareT += dt; if (p.spareT > 1.3) { p.spareT = 0; p.spare++; } }
+    if (this.level('leftHand') && !p.ward) { p.wardT -= dt; if (p.wardT <= 0) p.ward = 1; }
+    const wants = it.dash || (it.melee && w.melee === 'dash'); if (wants && p.dashCD > 0 && p.spare > 0 && p.dash <= 0) { p.spare--; p.spareT = 0; p.dashCD = 0; }
     if (p.dashCD <= 0 && p.dash <= 0) {
       if (it.melee && w.melee === 'dash') this.startDash(null, true);
       else if (it.dash) this.startDash(ml > 0.1 ? { x: mx / (ml > 1 ? 1 : ml), z: mz / (ml > 1 ? 1 : ml) } : f, false);
@@ -122,7 +144,7 @@ export class Sim {
     // integrate, then resolve blocks at the real height
     const ox = p.x, oz = p.z; p.x += p.vx * dt; p.z += p.vz * dt; this.pushOut(p, BODY.r, p.y);
     if (p.dash <= 0) { const g = (p.vy > 0 ? MOVE.gravUp : MOVE.gravDown) * (Math.abs(p.vy) < MOVE.apexBand ? MOVE.apexHang : 1); p.vy -= g * dt; p.y += p.vy * dt; }
-    const h = this.heightAt(p.x, p.z), was = p.ground; if (p.y <= h || (p.ground && p.y - h < MOVE.stepUp && p.vy <= 0)) { p.y = h; if (!was) this.emit('land', { v: p.vy }); p.vy = 0; p.ground = true; } else p.ground = false;
+    const h = this.heightAt(p.x, p.z), was = p.ground; if (p.y <= h || (p.ground && p.y - h < MOVE.stepUp && p.vy <= 0)) { p.y = h; if (!was) { this.emit('land', { v: p.vy }); if (p.vy < -9 && this.level('leftFoot')) this.slamDown(); } p.vy = 0; p.ground = true; } else p.ground = false;
     if (p.strike) this.dashContact(ox, oz); if (p.dash <= 0) p.strike = false;
     const sp = Math.hypot(p.x - ox, p.z - oz) / dt; p.stride += sp * dt; if (sp > 2) this.stats.moving += dt;
 
@@ -132,6 +154,12 @@ export class Sim {
     // face the aim while fighting, the way you run otherwise
     const want = p.faceHold > 0 || p.guard || p.swing ? (p.swing ? p.swing.yaw : p.yaw) : p.dash > 0 ? yawOf(p.dashX, p.dashZ) : ml > 0.1 ? yawOf(mx, mz) : p.face;
     p.face += angDiff(want, p.face) * Math.min(1, dt * 18);
+  }
+  slamDown() { const p = this.p, k = this.level('leftFoot'), R = 2.4 + k * 0.9; this.emit('shock', { x: p.x, y: p.y, z: p.z, R }); for (const e of this.enemies) { if (!e.alive || e.state === 'arrive') continue; const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz) || 1; if (d > R + e.d.r) continue; e.kx += dx / d * 9; e.kz += dz / d * 9; this.hurtEnemy(e, 8 * k, 16 * k, 'pill'); } }
+  stepTrail(dt) {
+    const p = this.p, k = this.level('rightFoot'); if (k && p.dash > 0) { p.inkT -= dt; if (p.inkT <= 0) { p.inkT = 0.022; this.trail.push({ x: p.x, y: p.y, z: p.z, t: 0.9 + k * 0.7, max: 0.9 + k * 0.7 }); } }
+    for (const s of this.trail) s.t -= dt; this.trail = this.trail.filter(s => s.t > 0);
+    if (this.trail.length) for (const e of this.enemies) { e.burnT = (e.burnT || 0) - dt; if (e.burnT > 0 || !e.alive || e.state === 'arrive') continue; if (this.trail.some(s => Math.hypot(s.x - e.x, s.z - e.z) < e.d.r + 0.7)) { e.burnT = 0.2; this.hurtEnemy(e, 4 * k, 5 * k, 'pill'); } }
   }
   damageMul() { return 1 + this.p.colour * 0.06; }
   addColour(n) { this.p.colour = clamp(this.p.colour + n, 0, COLOUR_MAX); }
@@ -147,7 +175,7 @@ export class Sim {
     const p = this.p, g = this.weapon.gun, c = this.cameraRay(it.yaw, it.pitch), t = p.target, sx = p.x, sy = p.y + BODY.muzzle, sz = p.z;
     const tx = t ? t.x : c.x + c.f.x * 45, ty = t ? t.y + t.d.h * 0.55 : c.y + c.f.y * 45, tz = t ? t.z : c.z + c.f.z * 45, l = Math.hypot(tx - sx, ty - sy, tz - sz) || 1;
     p.fireT = g.interval; p.faceHold = 0.5;
-    this.shots.push({ mine: true, x: sx, y: sy, z: sz, vx: (tx - sx) / l * g.speed, vy: (ty - sy) / l * g.speed, vz: (tz - sz) / l * g.speed, r: g.r, damage: g.damage, poise: g.poise, pierce: !!g.pierce, hit: new Set(), life: 1.6 });
+    this.shots.push({ mine: true, x: sx, y: sy, z: sz, vx: (tx - sx) / l * g.speed, vy: (ty - sy) / l * g.speed, vz: (tz - sz) / l * g.speed, r: g.r, damage: g.damage * (1 + 0.2 * this.level('rightHand')), poise: g.poise * (1 + 0.2 * this.level('rightHand')), pierce: !!g.pierce, hit: new Set(), life: 1.6 });
     this.emit('fire', { weapon: this.weaponId });
   }
 
@@ -174,10 +202,11 @@ export class Sim {
     const p = this.p, k = this.weapon.strike;
     for (const e of this.enemies) { if (!e.alive || e.state === 'arrive' || p.tagged.has(e)) continue; if (p.y > e.y + e.d.h + 0.3 || p.y + BODY.h < e.y) continue; if (segPoint(ox, 0, oz, p.x, 0, p.z, e.x, 0, e.z) > e.d.r + 0.75) continue; p.tagged.add(e); this.meleeHit(e, k.damage, k.poise, p.dashX, p.dashZ, 'dash'); }
   }
+  spark(e, i) { const a = i * 2.4 + this.time; this.shots.push({ mine: true, home: true, spark: true, x: e.x, y: e.y + e.d.h, z: e.z, vx: Math.cos(a) * 9, vy: 7, vz: Math.sin(a) * 9, r: 0.25, damage: 14, poise: 16, hit: new Set([e]), life: 2.2 }); }
   meleeHit(e, damage, poise, dx, dz, how) {
     const p = this.p;
     if (e.open > 0) { // the finish
-      this.stats.finishes++; p.hp = Math.min(p.maxHp, p.hp + 6); p.dashCD = 0; if (p.dash > 0) p.refund = true; this.addColour(1); this.emit('finish', { x: e.x, y: e.y, z: e.z, h: e.d.h, dx, dz, how, weapon: this.weaponId }); return this.kill(e, 'melee');
+      this.stats.finishes++; p.hp = Math.min(p.maxHp, p.hp + 6 + 5 * this.level('rightHand')); for (let i = 0; i < this.level('head') * 2; i++) this.spark(e, i); p.dashCD = 0; if (p.dash > 0) p.refund = true; this.addColour(1); this.emit('finish', { x: e.x, y: e.y, z: e.z, h: e.d.h, dx, dz, how, weapon: this.weaponId }); return this.kill(e, 'melee');
     }
     const mul = this.damageMul() * (this.slow > 0 ? FLURRY.bonus : 1), shielded = this.shielded(e, p.x, p.z);
     const through = shielded && how === 'dash'; // the lance goes past a shield and leaves the back exposed
@@ -190,7 +219,7 @@ export class Sim {
     if (e.hp <= 0) this.kill(e, by);
   }
   openUp(e) { e.open = e.d.openTime; e.poise = e.d.poise; e.state = 'open'; e.t = e.d.openTime; this.emit('open', { x: e.x, y: e.y, z: e.z }); }
-  kill(e, by) { if (!e.alive) return; e.alive = false; this.stats[by === 'melee' ? 'meleeKills' : 'gunKills']++; if (by !== 'melee') this.addColour(0.2); this.emit('kill', { x: e.x, y: e.y, z: e.z, h: e.d.h, by, type: e.type }); }
+  kill(e, by) { if (!e.alive) return; e.alive = false; this.stats[by + 'Kills']++; if (by !== 'melee') this.addColour(0.2); this.emit('kill', { x: e.x, y: e.y, z: e.z, h: e.d.h, by, type: e.type }); }
 
   stepSwing(dt, it, w, mx, mz) {
     const p = this.p; if (w.melee !== 'swing') return; if (it.melee) p.swingBuf = 0.2;
@@ -211,6 +240,7 @@ export class Sim {
   hitPlayer(damage, fx, fz) {
     const p = this.p; if (p.iframe > 0) return 'dodged';
     if (p.guard && Math.abs(angDiff(yawOf(fx - p.x, fz - p.z), p.yaw)) < GUARD_ARC) { if (p.guardT <= PARRY) { this.stats.parries++; this.addColour(0.5); p.iframe = 0.2; this.emit('parry', { x: p.x, y: p.y + 1.1, z: p.z }); return 'parried'; } damage *= 0.2; this.emit('block'); p.hp -= damage; if (p.hp <= 0) this.die(); return 'blocked'; }
+    if (p.ward) { p.ward = 0; p.wardT = 10 - 3 * this.level('leftHand'); p.iframe = 0.5; this.emit('ward', { x: p.x, y: p.y + 1, z: p.z }); return 'blocked'; }
     p.hp -= damage; p.iframe = 0.55; p.hurtT = 0.35; this.stats.hits++; if (p.swing) this.stats.hitsWhileSwinging++; p.colour = Math.max(0, Math.ceil(p.colour) - 1); this.emit('hurt'); if (p.hp <= 0) this.die(); return 'hit';
   }
   die() { this.p.hp = 0; this.state = 'dead'; this.emit('dead'); }
@@ -252,10 +282,11 @@ export class Sim {
   stepShots(dt, wdt) {
     const p = this.p, keep = [];
     for (const s of this.shots) {
+      if (s.home) { let g = null, gd = 1e9; for (const e of this.enemies) { const d = Math.hypot(e.x - s.x, e.z - s.z); if (e.alive && e.state !== 'arrive' && !s.hit.has(e) && d < gd) { gd = d; g = e; } } if (g) { const dx = g.x - s.x, dy = g.y + g.d.h * 0.5 - s.y, dz = g.z - s.z, l = Math.hypot(dx, dy, dz) || 1, k = Math.min(1, dt * 6); s.vx += (dx / l * 24 - s.vx) * k; s.vy += (dy / l * 24 - s.vy) * k; s.vz += (dz / l * 24 - s.vz) * k; } }
       const t = s.mine ? dt : wdt, ox = s.x, oy = s.y, oz = s.z; s.x += s.vx * t; s.y += s.vy * t; s.z += s.vz * t; s.life -= t; let live = s.life > 0 && Math.hypot(s.x, s.z) < ROOM.radius + 2;
       if (s.mine) { for (const e of this.enemies) { if (!live) break; if (!e.alive || e.state === 'arrive' || s.hit.has(e)) continue; const cy = clamp(s.y, e.y + 0.3, e.y + e.d.h); if (segPoint(ox, oy, oz, s.x, s.y, s.z, e.x, cy, e.z) > e.d.r + s.r) continue; s.hit.add(e);
           if (!s.pierce && this.shielded(e, ox, oz)) { this.emit('clang', { x: s.x, y: s.y, z: s.z }); e.reveal = 1; live = false; break; }
-          this.hurtEnemy(e, s.damage * this.damageMul(), s.poise * this.damageMul(), 'gun'); this.emit('hit', { x: s.x, y: s.y, z: s.z }); if (!s.pierce) live = false; } }
+          this.hurtEnemy(e, s.damage * this.damageMul(), s.poise * this.damageMul(), s.spark ? 'pill' : 'gun'); this.emit('hit', { x: s.x, y: s.y, z: s.z }); if (!s.pierce) live = false; } }
       else if (live) { const cy = clamp(s.y, p.y + 0.15, p.y + BODY.h), d = segPoint(ox, oy, oz, s.x, s.y, s.z, p.x, cy, p.z);
         if (d < BODY.r + s.r) { const r = this.hitPlayer(s.damage, ox, oz); if (r === 'parried') { const e = s.from && s.from.alive ? s.from : null, tx = e ? e.x - s.x : -s.vx, ty = e ? e.y + 0.8 - s.y : 0, tz = e ? e.z - s.z : -s.vz, l = Math.hypot(tx, ty, tz) || 1; Object.assign(s, { mine: true, vx: tx / l * 34, vy: ty / l * 34, vz: tz / l * 34, damage: 26, poise: 40, r: 0.3, hit: new Set(), life: 1.6, pierce: false }); } else if (r !== 'dodged') live = false; }
         else if (!s.near && d < 1.15 && Math.hypot(p.vx, p.vz) > 3) { s.near = true; this.stats.nearMisses++; this.addColour(0.08); } }

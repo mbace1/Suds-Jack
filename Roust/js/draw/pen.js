@@ -1,0 +1,59 @@
+// One pen for everything. Each frame the figures push strokes and faceted solids; the
+// drawing is two draws, plus two more for its reflection in the floor.
+// With no pills the ink is plain white. `amp` (0..1, from pills) is the only thing that
+// lets colour, light and motion into the line.
+import * as THREE from 'three';
+export const PAINT = { red: ['#ff5a2b', '#ff9a5c', '#d92a12'], yellow: ['#ffd21f', '#fff08a', '#ffa400'], blue: ['#2b8cff', '#7cc4ff', '#1b4dff'], silver: ['#cfd6e4', '#ffffff', '#8d97ab'], purple: ['#9a5bff', '#c9a2ff', '#6a2bf0'], green: ['#35e07a', '#b4ff5c', '#00b98a'] };
+const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+export const WHITE = [0.96, 0.96, 0.97], DANGER = [1, 0.18, 0.56], DIM = [0.3, 0.31, 0.34], BLACK = [0.035, 0.036, 0.042];
+export const PAINTS = Object.fromEntries(Object.entries(PAINT).map(([k, v]) => [k, v.map(rgb)]));
+export const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+export const shared = { res: { value: new THREE.Vector2(1, 1) }, t: { value: 0 }, amp: { value: 0 } };
+
+export class Pen {
+  constructor(scene, maxStrokes, maxTris) {
+    const g = this.sg = new THREE.InstancedBufferGeometry(); g.setIndex([0, 1, 2, 2, 1, 3]);
+    g.setAttribute('position', new THREE.Float32BufferAttribute([0, -1, 0, 0, 1, 0, 1, -1, 0, 1, 1, 0], 3));
+    this.max = maxStrokes; const dyn = (n, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(maxStrokes * k), k); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
+    this.a = dyn('pa', 3); this.b = dyn('pb', 3); this.c = dyn('col', 3); this.d = dyn('dat', 4); // width, seedA, seedB, wear
+    const f = this.fg = new THREE.BufferGeometry(); this.maxV = maxTris * 3; const fd = n => { const a = new THREE.BufferAttribute(new Float32Array(this.maxV * 3), 3); a.setUsage(THREE.DynamicDrawUsage); f.setAttribute(n, a); return a; };
+    this.fp = fd('position'); this.fc = fd('color'); this.meshes = [];
+    for (const mirror of [-1, 1]) {
+      const uni = { ...shared, mir: { value: mirror } };
+      const line = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, vertexShader: `
+        attribute vec3 pa,pb,col; attribute vec4 dat; uniform vec2 res; uniform float t,amp,mir; varying vec3 vc; varying vec3 vd; varying float vy;
+        void main(){ vec3 p=pa,q=pb; p.y*=mir; q.y*=mir; vec4 A=modelViewMatrix*vec4(p,1.),B=modelViewMatrix*vec4(q,1.); float near=-.12;
+          if(A.z>near&&B.z>near){gl_Position=vec4(2.,2.,2.,1.);return;}
+          if(A.z>near)A=mix(B,A,(near-B.z)/(A.z-B.z)); if(B.z>near)B=mix(A,B,(near-A.z)/(B.z-A.z));
+          vec4 ca=projectionMatrix*A,cb=projectionMatrix*B; vec2 sa=ca.xy/ca.w*res*.5,sb=cb.xy/cb.w*res*.5;
+          float k=projectionMatrix[1][1]*res.y*.5,px=res.y/900.; vec2 w2=clamp(dat.x*k/-vec2(A.z,B.z),1.5*px,90.*px);
+          vec2 d=sb-sa; float l=length(d); d=l>.001?d/l:vec2(1.,0.); float e=position.x,w=mix(w2.x,w2.y,e)*.5;
+          vec2 s=mix(sa,sb,e)+d*(e*2.-1.)*w+vec2(-d.y,d.x)*position.y*w; vec4 v=mix(A,B,e); v.xyz*=1.-min(.01,.07/-v.z); vec4 cz=projectionMatrix*v; float cw=mix(ca.w,cb.w,e);
+          gl_Position=vec4(s/(res*.5)*cw,cz.z/cz.w*cw,cw); vc=col*smoothstep(90.,18.,-v.z); vd=vec3(e*(l+2.*w)/w-1.,position.y,l/w+1.); vy=mix(pa.y,pb.y,e); if(dat.w>0.)vd.z=-vd.z*1.; }`,
+        fragmentShader: `uniform float mir,t; varying vec3 vc; varying vec3 vd; varying float vy;
+        void main(){ float L=abs(vd.z); vec2 p=vec2(vd.x<0.?vd.x:max(0.,vd.x-L+1.),vd.y); if(dot(p,p)>1.)discard; if(vd.z<0.&&fract(vd.x*.12-t*1.5)>.55)discard; gl_FragColor=vec4(mir<0.?vc*.34*exp(-vy*.75):vc,1.); }` });
+      const solid = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, vertexColors: true, vertexShader: 'uniform float mir; varying vec3 vc,vp; varying float vy; void main(){vc=color; vec3 p=position; vy=p.y; p.y*=mir; vec4 v=modelViewMatrix*vec4(p,1.); vp=v.xyz; gl_Position=projectionMatrix*v;}',
+        fragmentShader: `uniform float mir,amp,t; varying vec3 vc,vp; varying float vy;
+        void main(){ vec3 n=normalize(cross(dFdx(vp),dFdy(vp))); if(dot(n,vp)>0.)n=-n; float key=max(0.,dot(n,normalize(vec3(-.35,.8,.45)))),rim=pow(1.-abs(dot(n,normalize(-vp))),2.5),sat=max(vc.r,max(vc.g,vc.b))-min(vc.r,min(vc.g,vc.b));
+          vec3 c=vc*(.55+key*.75)+vec3(.05,.052,.062)*key+vec3(.1,.105,.125)*rim; if(sat>.1)c+=vc*.35*smoothstep(.6,1.,sin(vy*7.-t*3.))*amp; c*=smoothstep(95.,20.,-vp.z); gl_FragColor=vec4(mir<0.?c*.3*exp(-vy*.75):c,1.); }` });
+      const a = new THREE.Mesh(g, line), b = new THREE.Mesh(f, solid); a.renderOrder = mirror < 0 ? 1 : 4; b.renderOrder = mirror < 0 ? 0 : 3; for (const m of [a, b]) { m.frustumCulled = false; scene.add(m); this.meshes.push(m); }
+    }
+    this.flow = null; this.time = 0; this.begin();
+  }
+  begin() { this.n = 0; this.v = 0; this.flow = null; }
+  stroke(a, b, w, c, s1 = 0, s2 = 0, wear = 0) {
+    if (this.n >= this.max) return; const i = this.n++; this.a.setXYZ(i, a[0], a[1], a[2]); this.b.setXYZ(i, b[0], b[1], b[2]);
+    if (this.flow) { // white ink running with the colours Ronnie has taken
+      const f = this.flow, q = (s1 * 0.13 + this.time * 0.9) % f.cols.length, k = Math.floor(q), u = q - k, m = f.cols[k], n = f.cols[(k + 1) % f.cols.length]; c = [0, 1, 2].map(j => c[j] + (m[j] + (n[j] - m[j]) * u - c[j]) * f.mix);
+    }
+    this.c.setXYZ(i, c[0], c[1], c[2]); this.d.setXYZW(i, w, s1, s2, wear);
+  }
+  line(pts, w, c, seed = 0, closed = false, wear = 0) { const n = pts.length; for (let i = 0; i < n - 1; i++) this.stroke(pts[i], pts[i + 1], w, c, seed + i, seed + i + 1, wear); if (closed) this.stroke(pts[n - 1], pts[0], w, c, seed + n - 1, seed, wear); }
+  tri(a, b, c, k) { if (this.v + 3 > this.maxV) return; for (const q of [a, b, c]) { this.fp.setXYZ(this.v, q[0], q[1], q[2]); this.fc.setXYZ(this.v, k[0], k[1], k[2]); this.v++; } }
+  quad(a, b, c, d, k) { this.tri(a, b, c, k); this.tri(a, c, d, k); }
+  end() {
+    const up = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; };
+    for (const a of [this.a, this.b, this.c, this.d]) up(a, this.n); up(this.fp, this.v); up(this.fc, this.v); this.sg.instanceCount = this.n; this.fg.setDrawRange(0, this.v);
+    this.meshes.forEach((m, i) => { m.visible = (i % 2 ? this.v : this.n) > 0; });
+  }
+}
