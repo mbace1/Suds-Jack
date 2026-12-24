@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game of Life 2.0</title>
+<meta name="claude:search" content="A playable first build of The Game of Life 2.0: one tall pixel-art world on a phone screen. Catch a petal, ride the wind as a tern, follow a whale to the seabed, find the North Star and balance a cairn at dawn. A short, quiet nature game in English, Finnish and Japanese.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<style>
+@font-face { font-family: DotGothic16; src: url(fonts/dotgothic16-latin-400-normal.woff2); unicode-range: U+0-24F, U+2000-206F; }
+@font-face { font-family: DotGothic16; src: url(fonts/dotgothic16-japanese-400-normal.woff2); unicode-range: U+3000-9FFF, U+FF00-FFEF; }
+html, body { margin: 0; height: 100%; background: #07080b; overflow: hidden; }
+body { display: flex; align-items: center; justify-content: center; }
+canvas { image-rendering: pixelated; touch-action: none; width: min(100vw, 56.25vh); width: min(100vw, 56.25dvh); aspect-ratio: 9/16; display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="180" height="320" aria-label="The Game of Life. Hold and move your finger on the picture."></canvas>
+<script type="module" src="play.js"></script>
+</body>
+</html>

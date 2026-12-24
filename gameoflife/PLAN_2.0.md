@@ -57,6 +57,14 @@ Three working studies of the same screens (front page, `hanami`, `whale`) on a p
 - **C. Field notebook.** Dark paper, ink and one plant green. The furthest from today.
 
 A is the recommendation: it refines what exists, as asked.
+
+*2026-12-24: all three were built and shown. The owner answered "Show in a trailer.
+Really make it 2.0". So B was taken further, as a proposal (`gameoflife/next/`):
+five places redrawn to fill a tall phone screen (180x320), joined into one world,
+each with its one real action. `next/index.html` plays it; `render.cjs` and
+`sound.mjs` make the trailer from the same code. Nothing links to it yet, and the
+28 pieces are unchanged. Open: the owner's yes, taller phones, and whether every
+piece gets a full redraw.*
 **Done when** the owner has picked one, or a mix.
 
 ### Step 3. Apply the look everywhere
