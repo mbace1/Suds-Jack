@@ -401,43 +401,100 @@ export const ART = {
     for (let i = 0; i < 5; i++) g.p(58 + i * 8, 40 - i * (4 - i * 0.7), 3, 3, '#f2f2e8');   // the throw
   },
 
-  // Powder: white sand under a purple sky, the rift, a bridge, two sleds
+  // Powder: a rocket sled coming past you out of the canyon. The two walls and the
+  // bridge are the frame, lighter at the lip than the sky behind them; the hull
+  // runs off the left edge, and the chrome can nearest you is the size of the
+  // cockpit, because that is what the concept plates and the game are about.
   powder(g, a) {
-    g.bands(['#1c1440', '#4a2f7a', '#8b5fa8', '#d9a4cc']);
-    g.p(0, 34, W, H - 34, '#e6e2de');            // the sand, white with grey in it
-    g.disc(100, 20, 15, '#a07898');              // the ringed body
-    g.disc(90, 15, 6, '#e6c8e0');
-    for (let i = -22; i <= 22; i++) g.p(100 + i, 20 + (i * i) / 60 - 4, 1, 1, '#e6c8e0');
-    g.disc(28, 9, 4, '#fff3dc');                 // the sun
-    g.disc(28, 9, 7, 'rgba(255,220,200,0.35)');  // and its bloom
-    for (let y = 40; y < H; y++) {               // the rift
-      const w = 12 + (y - 40) * 2.2, cx = 58 + (y - 40) * 0.3;
-      g.p(cx - w / 2 - 5, y, 5, 1, '#8a5c56');
-      g.p(cx - w / 2, y, w, 1, y % 3 ? '#f6f4f0' : '#d8d4d2');
-      g.p(cx + w / 2, y, 5, 1, '#5a4a8e');
-    }
-    g.p(30, 44, 62, 3, '#9c94a8');               // the bridge deck
-    g.p(30, 43, 62, 1, '#6a6272');
-    for (const px of [44, 58, 72]) g.p(px, 47, 2, 12, '#6a6272');
-    g.p(10, 28, 4, 22, '#5c5478');               // monoliths on the rim
-    g.p(18, 24, 3, 26, '#9088b4');
-    g.p(112, 34, 6, 3, '#80708c');               // a rock that hangs
-    // the aft-rocket sled, behind: flame trailing from the tail
-    g.p(28, 50, 16, 3, '#e8dfc6');
-    g.p(36, 50, 4, 3, '#25493f');
-    g.p(24, 51, 4, 2, a);
-    // the nose-rocket sled, leading, carving: spindrift off its outside runner
-    for (let i = 0; i < 9; i++) g.p(48 + i * 3, 60 - i, 2, 2, i % 2 ? '#ffffff' : '#dfe4f0');
-    g.p(56, 55, 24, 4, '#e8dfc6');               // fuselage
-    g.p(52, 56, 5, 2, '#e8dfc6');
-    g.p(66, 55, 5, 4, '#6b3550');                // accent band
-    g.p(59, 53, 6, 2, '#2b3340');                // canopy
-    g.p(48, 53, 6, 3, '#c4c8d2');                // the rockets, on the NOSE
-    g.p(48, 58, 6, 3, '#c4c8d2');
-    g.p(45, 53, 3, 3, a);                        // their flame
-    g.p(45, 58, 3, 3, a);
-    g.p(44, 54, 2, 1, '#ffffff');
-    g.p(44, 59, 2, 1, '#ffffff');
+    const ink = '#0d0716', cream = '#f0e6cc', lit = '#fffaf0', dim = '#b9a98f';
+    const poly = (pts, c) => {
+      const ys = pts.map(p => p[1]);
+      for (let y = Math.min(...ys); y <= Math.max(...ys); y++) {
+        const xs = [];
+        for (let i = 0; i < pts.length; i++) {
+          const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length];
+          if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) xs.push(x0 + (y - y0) / (y1 - y0) * (x1 - x0));
+        }
+        xs.sort((m, n) => m - n);
+        for (let i = 0; i + 1 < xs.length; i += 2) g.p(Math.round(xs[i]), y, Math.round(xs[i + 1]) - Math.round(xs[i]) + 1, 1, c);
+      }
+    };
+    const oval = (cx, cy, rx, ry, c) => {
+      for (let dy = -ry; dy <= ry; dy++) {
+        const dx = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2)));
+        g.p(cx - dx, cy + dy, dx * 2 + 1, 1, c);
+      }
+    };
+
+    // the sky: six flat bars, violet down to a pink haze
+    ['#2b1850', '#48297a', '#6d43a0', '#9a68be', '#c795d2', '#efc6dd'].forEach((c, i) => g.p(0, i * 5, W, 5, c));
+    // the ringed body, and the sun low over the far end of the canyon
+    oval(45, 11, 8, 8, '#c08fc8'); g.p(38, 9, 15, 2, '#d9b2da'); g.p(39, 14, 13, 2, '#a273b4');
+    for (let i = -15; i <= 15; i++) { const y = 11 + Math.round(i * 0.22); g.p(45 + i, y, 1, 1, '#f3dcef'); if (Math.abs(i) > 8) g.p(45 + i, y + 1, 1, 1, '#a273b4'); }
+    oval(78, 19, 8, 8, '#fbe3ea'); oval(78, 19, 6, 6, '#ffffff');
+
+    // the floor of the canyon: pale sand, rippled in flat bars toward you
+    g.p(0, 30, W, H - 30, '#c9b9dc');
+    for (const [y, h, c] of [[31, 1, '#f3e4ee'], [35, 1, '#b5a2cd'], [40, 2, '#b5a2cd'], [47, 2, '#a994c4'], [56, 3, '#a994c4'], [66, 3, '#9983b8']]) g.p(0, y, W, h, c);
+
+    // the bridge from wall to wall, and the walls: rust on the lit side, plum
+    // on the other, both with a bright lip so they frame the sky
+    g.p(48, 24, 42, 2, '#5c3a6a'); g.p(48, 23, 42, 1, '#8c639a');
+    for (const x of [58, 70, 82]) g.p(x, 26, 2, 5, '#5c3a6a');
+    poly([[0, 3], [15, 5], [27, 13], [35, 16], [44, 25], [53, 32], [0, 44]], '#8a3638');
+    poly([[0, 20], [22, 23], [36, 28], [50, 32], [0, 44]], '#6c2734');
+    poly([[0, 33], [24, 32], [46, 32], [0, 43]], '#4f1c30');
+    for (const [x0, y0, x1, y1] of [[0, 3, 15, 5], [15, 5, 27, 13], [27, 13, 35, 16], [35, 16, 44, 25], [44, 25, 53, 32]]) g.line(x0, y0, x1, y1, '#e08a68');
+    poly([[127, 1], [115, 4], [106, 12], [98, 15], [92, 23], [84, 32], [127, 42]], '#4a2352');
+    poly([[127, 20], [110, 24], [96, 29], [86, 32], [127, 42]], '#331740');
+    for (const [x0, y0, x1, y1] of [[127, 1, 115, 4], [115, 4, 106, 12], [106, 12, 98, 15], [98, 15, 92, 23], [92, 23, 84, 32]]) g.line(x0, y0, x1, y1, '#b678ba');
+
+    // the one it is ahead of, far back on the floor
+    g.p(66, 33, 9, 2, cream); g.p(64, 32, 3, 1, '#ffffff'); g.p(64, 35, 3, 1, '#ffffff'); g.p(56, 33, 8, 1, a);
+
+    // THE SLED, coming past you. Its shadow, then the sand it is throwing
+    poly([[8, 61], [60, 66], [108, 71], [60, 71], [4, 66]], '#6f5a96');
+    for (const [x, y, w] of [[2, 58, 7], [12, 62, 5], [0, 64, 9], [22, 67, 6], [8, 69, 8], [36, 69, 4]]) g.p(x, y, w, 2, '#f7f1fa');
+
+    // rockets lit: the far one behind the hull
+    poly([[30, 34], [68, 32], [68, 37], [30, 36]], a); g.p(44, 34, 24, 2, '#ffffff');
+
+    // the far can, over the back of the hull
+    poly([[66, 29], [104, 34], [104, 45], [66, 38]], ink);
+    poly([[67, 30], [104, 35], [104, 43], [67, 37]], '#8d86a6'); poly([[67, 31], [104, 36], [104, 39], [67, 33]], '#ffffff');
+    oval(105, 40, 3, 6, ink); oval(105, 40, 2, 5, '#dcd6ea'); oval(106, 40, 1, 3, ink);
+
+    // the hull: a fin, a long cream body with a dark lower half, a chrome nose
+    poly([[3, 22], [9, 22], [26, 37], [3, 38]], ink); poly([[4, 23], [8, 23], [23, 37], [4, 37]], a); g.line(4, 23, 8, 23, lit);
+    poly([[0, 35], [44, 34], [78, 39], [104, 47], [114, 55], [104, 60], [60, 59], [0, 49]], ink);
+    poly([[0, 36], [44, 35], [78, 40], [103, 48], [112, 55], [103, 58], [60, 57], [0, 47]], cream);
+    poly([[0, 36], [44, 35], [78, 40], [102, 48], [78, 42], [44, 37], [0, 38]], lit);
+    poly([[0, 43], [60, 50], [92, 54], [60, 57], [0, 47]], '#5b3a92');
+    for (const [x, y, w] of [[10, 43, 5], [52, 48, 6], [66, 50, 4], [82, 52, 5]]) g.p(x, y, w, 2, cream);   // the paint is flaking
+    poly([[96, 46], [104, 48], [112, 55], [103, 58], [96, 57]], '#8d86a6'); poly([[96, 47], [103, 49], [109, 53], [96, 51]], '#ffffff');
+    // the bay behind the cockpit, cut open on the engine
+    poly([[24, 36], [42, 36], [42, 47], [24, 45]], ink);
+    for (const x of [26, 30, 34, 38]) { g.p(x, 38, 2, 6, '#a59eb8'); g.p(x, 38, 2, 1, '#ffffff'); }
+    g.p(27, 32, 13, 4, ink); g.p(28, 33, 11, 2, '#a59eb8');
+    // the bubble canopy, and the number on its side
+    poly([[46, 35], [51, 29], [61, 29], [72, 39]], ink); poly([[48, 35], [52, 30], [60, 30], [69, 38]], '#2f5f8f'); g.p(52, 31, 7, 1, '#d5f0ff'); g.p(51, 32, 2, 2, '#d5f0ff');
+    oval(78, 47, 4, 4, ink); oval(78, 47, 3, 3, '#ffffff'); g.p(78, 45, 1, 5, ink); g.p(77, 46, 1, 1, ink);
+
+    // and the near can, the size of the cockpit: chrome in flat bands, a
+    // black mouth with the fan in it
+    // the near one burns right across the hull and out of the frame
+    poly([[0, 46], [20, 47], [50, 48], [50, 60], [20, 56], [0, 53]], a);
+    poly([[0, 48], [50, 49], [50, 59], [0, 51]], '#fbe6ff'); poly([[14, 50], [50, 51], [50, 57], [14, 51]], '#ffffff');
+    poly([[48, 47], [106, 54], [106, 72], [48, 60]], ink);
+    poly([[49, 48], [106, 55], [106, 71], [49, 59]], '#8d86a6');
+    poly([[49, 49], [106, 56], [106, 60], [49, 52]], '#ffffff');
+    poly([[49, 52], [106, 60], [106, 62], [49, 54]], '#cfc6e2');
+    poly([[49, 56], [106, 66], [106, 71], [49, 59]], '#3d2a63');
+    poly([[62, 50], [70, 51], [70, 63], [62, 61]], a); poly([[92, 54], [96, 54], [96, 69], [92, 68]], ink);
+    oval(108, 62, 7, 10, ink); oval(108, 62, 6, 9, '#f4f0fb'); oval(109, 62, 5, 8, ink);
+    oval(110, 62, 4, 7, '#2a1c46'); oval(111, 62, 3, 5, ink);                       // deep, not a wheel
+    for (const [x, y] of [[106, 57], [108, 55], [111, 55], [113, 58], [106, 66], [108, 69], [111, 68]]) g.p(x, y, 1, 2, '#a59eb8');
+    g.p(110, 60, 3, 4, '#8d86a6'); g.p(110, 60, 2, 2, '#ffffff');
   },
 
   // Flowsnow: a cover, not an icon. A sky in flat Atari bars, snow dunes as
@@ -1589,134 +1646,161 @@ export const ART = {
     g.p(110, 13, 6, 12, '#6f9a2a'); g.p(111, 25, 2, 10, '#22323f'); g.p(114, 25, 2, 10, '#22323f');
   },
 
-  // TURF: the backlot at dusk. A standoff, not an icon — an operator cropped
-  // by the near edge of the frame (rim-lit in the accent, since a dark
-  // silhouette against a dark scene disappears), a rival held at the far
-  // edge of the lot, sodium-lit windows for depth, and two ruled lines
-  // ghosting the tactics grid underfoot.
+  // TURF: a yard at night in the rain, drawn the way the game is now: pixel
+  // people with a hard black line round them, on a 2:1 board. Yours is cut by
+  // the bottom of the frame and lit from both sides (lamp and cold), the rival
+  // stands on his own tile, and the arrow says what he is about to do. That
+  // arrow is the game: you see every blow before it lands.
   backlot(g, a) {
-    const HZ = 34;
-    for (let i = 0; i < HZ; i++) g.p(0, i, W, 1, mix('#05060a', '#241a12', (i / HZ) ** 2));
+    const ink = '#07080c';
+    const poly = (pts, c) => {
+      const ys = pts.map(p => p[1]);
+      for (let y = Math.min(...ys); y <= Math.max(...ys); y++) {
+        const xs = [];
+        for (let i = 0; i < pts.length; i++) {
+          const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length];
+          if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) xs.push(x0 + (y - y0) / (y1 - y0) * (x1 - x0));
+        }
+        xs.sort((m, n) => m - n);
+        for (let i = 0; i + 1 < xs.length; i += 2) g.p(Math.round(xs[i]), y, Math.round(xs[i + 1]) - Math.round(xs[i]) + 1, 1, c);
+      }
+    };
+    // a tile of the board: the same 2:1 diamond the game is played on
+    const tile = (cx, cy, r, edge, fill) => {
+      for (let i = 0; i <= r; i++) { const w = (r - i) * 2; if (fill) { g.p(cx - w, cy - i, w * 2 + 1, 1, fill); g.p(cx - w, cy + i, w * 2 + 1, 1, fill); } }
+      for (let i = 0; i <= r; i++) for (const sy of [-1, 1]) { const w = (r - i) * 2; g.p(cx - w, cy + sy * i, 2, 1, edge); g.p(cx + w - 1, cy + sy * i, 2, 1, edge); }
+    };
 
-    // rain, faint and diagonal
-    for (let i = 0; i < 9; i++) { const x = (i * 41) % W; g.line(x, 3 + (i * 7) % 22, x - 3, 13 + (i * 7) % 22, 'rgba(140,160,180,0.16)'); }
+    // the block behind: a cold sky, a wall of windows, two of them lit
+    g.p(0, 0, W, 6, '#0d1420');
+    g.p(0, 4, W, 20, '#2b2f3a'); g.p(0, 4, W, 1, '#4d5566');
+    for (let x = 3; x < W; x += 13) for (const y of [7, 15]) { const on = (x * 7 + y * 3) % 11 < 3; g.p(x, y, 6, 6, '#14171f'); g.p(x + 1, y + 1, 4, 4, on ? '#ffc25e' : '#3b4556'); g.p(x + 3, y + 1, 1, 4, '#14171f'); }
+    g.p(0, 23, W, 3, '#1a1c24');
 
-    // the block: lit-window silhouettes along the horizon, lighter than the
-    // sky behind them or they read as a hole, not a building
-    g.p(0, HZ - 14, 22, 14, '#181c24'); g.p(18, HZ - 20, 20, 20, '#1c2028');
-    g.p(34, HZ - 10, 16, 10, '#151920'); g.p(70, HZ - 24, 24, 24, '#1c2028');
-    g.p(90, HZ - 14, 20, 14, '#181c24'); g.p(108, HZ - 18, 20, 18, '#1c2028');
-    for (const [x, y] of [[4, HZ - 10], [9, HZ - 6], [22, HZ - 14], [28, HZ - 8], [76, HZ - 18], [82, HZ - 10], [112, HZ - 12]]) g.p(x, y, 2, 3, '#e8a34a');
+    // the yard: wet asphalt, and the lamp standing in it
+    g.p(0, 26, W, H - 26, '#3a3430');
+    for (let k = -4; k < 12; k++) { g.line(k * 20 - 20, 26, k * 20 + 72, 72, '#4d453f'); g.line(k * 20 + 20, 26, k * 20 - 72, 72, '#4d453f'); }
+    for (const [y, half, c] of [[26, 13, '#8a6238'], [29, 18, '#775632'], [32, 22, '#66492d'], [35, 25, '#554030']]) g.p(72 - half, y, half * 2, 3, c);
+    for (let y = 45; y < H; y += 3) { const w = 9 - (y - 45) * 0.22; g.p(72 - w / 2 + (y * 5) % 4 - 1, y, w, 1, mix('#c08a48', '#4a4038', (y - 45) / 30)); }        // it runs down the wet ground
+    g.p(71, 2, 2, 26, ink); g.p(63, 2, 10, 2, ink); g.p(61, 3, 7, 3, '#fff1c4'); g.p(60, 6, 9, 1, '#ffc25e');
 
-    // the lot: wet asphalt, two reflection bands, two grid lines ghosting
-    // the board this cover is a marquee for
-    g.p(0, HZ, W, H - HZ, '#22262d');
-    g.p(0, HZ + 6, W, 2, '#2a2f37'); g.p(0, HZ + 17, W, 2, '#262b32');
-    g.line(28, HZ + 3, 6, H, 'rgba(111,168,201,0.22)');
-    g.line(74, HZ + 3, 100, H, 'rgba(111,168,201,0.22)');
+    // rain, straight through the light
+    for (let i = 0; i < 26; i++) { const x = (i * 37) % 132, y = (i * 23) % 60; g.line(x, y, x - 2, y + 6, x > 48 && x < 90 ? '#d9b98a' : '#66788f'); }
 
-    // full cover, cropped by the left edge — a dumpster, not a prop shelf
-    g.p(-4, H - 22, 26, 22, '#181b21'); g.p(-4, H - 27, 26, 6, '#20242b');
+    // his tile, and the arrow that says what he is about to do
+    tile(99, 58, 9, '#e8683a', '#5a2c22');
+    for (let i = 0; i < 4; i++) g.p(80 - i * 5, 59 + i, 3, 2, '#ffbe3a');
+    poly([[63, 60], [68, 57], [68, 66]], '#ffbe3a');
 
-    // the rival: midground, small, warm and backlit by the block behind it
-    g.p(83, HZ + 2, 6, 11, '#5a3324'); g.disc(86, HZ - 2, 3, '#7a4530');
+    // the rival: a hood, a bat, and a hard black line round all of it
+    poly([[91, 40], [107, 40], [110, 55], [106, 59], [92, 59], [88, 53]], ink);
+    poly([[92, 41], [106, 41], [108, 52], [105, 53], [93, 53], [90, 51]], '#6b7a3c'); g.p(92, 41, 4, 11, '#92a356'); g.p(103, 42, 3, 11, '#48542a');
+    g.p(92, 53, 6, 6, '#3c4658'); g.p(100, 53, 6, 6, '#2c3444'); g.p(91, 58, 7, 3, ink); g.p(100, 58, 8, 3, ink); g.p(91, 58, 6, 2, '#d8d4c8'); g.p(100, 58, 6, 2, '#d8d4c8');
+    g.disc(98, 34, 7, ink); g.disc(98, 34, 6, '#6b7a3c'); g.p(93, 30, 3, 6, '#92a356'); g.p(93, 33, 8, 6, ink); g.p(94, 34, 6, 5, '#d89a6c'); g.p(94, 35, 2, 1, ink); g.p(98, 35, 2, 1, ink); g.p(94, 38, 4, 1, '#7a3e2c');
+    poly([[108, 22], [113, 22], [112, 46], [108, 46]], ink); g.p(109, 23, 3, 16, '#d9a05a'); g.p(109, 23, 1, 16, '#ffd694'); g.p(109, 39, 2, 6, '#8a5a30');
+    g.p(105, 42, 6, 5, ink); g.p(106, 43, 4, 3, '#d89a6c');
+    // full cover: a skip, hard outlined like everything else here
+    poly([[112, 54], [128, 50], [128, 72], [116, 72]], ink); poly([[114, 56], [128, 52], [128, 72], [118, 72]], '#2f6a55'); g.line(114, 56, 128, 52, '#6fbf9c'); g.line(116, 62, 128, 59, '#1d4638');
 
-    // the operator: foreground, cropped by the bottom of the frame — cropping
-    // is what reads as "standing closer to you than the rival is"
-    g.p(40, H - 20, 12, 24, '#12141a');
-    g.p(41, H - 19, 3, 22, a);
-    g.disc(46, H - 23, 5, '#12141a');
-    g.disc(45, H - 24, 4, a);
+    // YOURS: the leopard coat, near enough that the frame cuts her at the hip.
+    // Lamp on one side of her, cold on the other
+    tile(30, 71, 17, a, '#22465c');
+    poly([[12, 42], [24, 35], [41, 36], [52, 44], [56, 72], [6, 72]], ink);
+    poly([[13, 43], [25, 36], [40, 37], [50, 45], [53, 72], [8, 72]], '#d08f3e');
+    poly([[40, 37], [50, 45], [53, 72], [46, 72], [43, 50]], '#f0bc62');
+    poly([[13, 43], [17, 41], [14, 72], [8, 72]], a);
+    for (const [x, y] of [[19, 44], [25, 48], [18, 53], [24, 58], [17, 63], [40, 45], [46, 52], [41, 57], [47, 63], [40, 67], [24, 68], [31, 71]]) { g.p(x, y, 4, 3, '#4a2614'); g.p(x + 1, y + 1, 2, 1, '#a3622a'); }
+    poly([[28, 40], [39, 40], [38, 72], [29, 72]], ink); g.p(30, 34, 7, 14, '#c07f56'); g.p(30, 48, 6, 24, '#2a2230');
+    // the head: yellow hair past the shoulders, eyes on him
+    poly([[20, 14], [26, 8], [39, 8], [46, 15], [47, 40], [40, 46], [38, 34], [27, 34], [25, 46], [17, 40]], ink);
+    poly([[21, 15], [27, 9], [38, 9], [44, 15], [45, 39], [41, 43], [38, 32], [26, 32], [24, 43], [19, 39]], '#e6b23c');
+    poly([[34, 9], [38, 9], [44, 15], [45, 39], [42, 41], [40, 18]], '#ffe487'); poly([[21, 15], [24, 12], [22, 40], [19, 38]], '#a8742a');
+    g.p(27, 16, 14, 17, ink); g.p(28, 33, 11, 1, ink); g.p(28, 16, 12, 17, '#e0a274'); g.p(36, 16, 4, 17, '#f6c79a'); g.p(28, 14, 12, 4, '#e6b23c'); g.p(28, 17, 4, 2, '#e6b23c');
+    g.p(31, 21, 4, 1, ink); g.p(37, 21, 3, 1, ink); g.p(32, 22, 2, 2, '#ffffff'); g.p(33, 22, 1, 2, ink); g.p(37, 22, 2, 2, '#ffffff'); g.p(38, 22, 1, 2, ink);
+    g.p(35, 24, 2, 3, '#b8744c'); g.p(33, 29, 5, 1, '#8a2f2c');
+    // and the knife, up between the two of them
+    poly([[48, 50], [58, 45], [63, 50], [54, 60]], ink); poly([[49, 51], [58, 47], [61, 50], [54, 58]], '#f0bc62'); g.p(56, 43, 7, 7, ink); g.p(57, 44, 5, 5, '#e0a274');
+    poly([[59, 44], [59, 26], [63, 22], [65, 28], [63, 44]], ink); poly([[60, 42], [60, 27], [63, 24], [64, 28], [62, 42]], '#dfe9f2'); g.p(60, 28, 1, 14, a);
   },
-
-  // Toko Drop 2.0: the driveway at night, seen from over the street. The flood
-  // over the garage is the only warm thing in the world, so its light is a
-  // stack of flat bars with hard seams poured down the slab — the 2600 way, one
-  // colour per band — narrow and bright at the door, wide and spent by the
-  // street. The hero is the one pale thing standing in it (lit, never a
-  // silhouette); a cube is hopping the curb out of the cold toward it, one
-  // splat is already on the slab (by dawn the slab is a painting), and a gel
-  // in the street is cropped by the frame, rimmed cold and warm, because
-  // cropping is what puts it nearer to you than the hero.
+  // Toko Drop 2.0: a jelly as big as a house, shot to pieces by a drop. The
+  // cube fills the frame and runs off the top of it, lit in three flat faces;
+  // the shots go in at its left side and the hole goes right through, so you
+  // see the floor behind it. A slab is coming off the corner on its strings.
+  // The hero is the one white thing here, small, and with its back to the gel
+  // the frame has cut in half. (The key kept its name from the first cover,
+  // which was the driveway at night.)
   driveway(g, a) {
-    const ink = '#0a090b';
-    const slabTop = 21, slabBot = 63;
-    // a gel sits SQUASHED on the ground — an oval, not a ball — and the half
-    // pixel on the radius keeps the poles from growing a one-pixel spike
+    const ink = '#0a0812';
+    const poly = (pts, c) => {
+      const ys = pts.map(p => p[1]);
+      for (let y = Math.min(...ys); y <= Math.max(...ys); y++) {
+        const xs = [];
+        for (let i = 0; i < pts.length; i++) {
+          const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length];
+          if ((y0 <= y && y1 > y) || (y1 <= y && y0 > y)) xs.push(x0 + (y - y0) / (y1 - y0) * (x1 - x0));
+        }
+        xs.sort((m, n) => m - n);
+        for (let i = 0; i + 1 < xs.length; i += 2) g.p(Math.round(xs[i]), y, Math.round(xs[i + 1]) - Math.round(xs[i]) + 1, 1, c);
+      }
+    };
     const oval = (cx, cy, rx, ry, c) => {
       for (let dy = -ry; dy <= ry; dy++) {
         const dx = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / (ry + 0.5)) ** 2)));
         g.p(cx - dx, cy + dy, dx * 2 + 1, 1, c);
       }
     };
-    const edge = (y) => { const t = (y - slabTop) / (slabBot - slabTop); return [30 - 22 * t, 98 + 22 * t]; };
-    g.p(0, 0, W, H, '#050506');
 
-    // the house front: roof, wall, and the garage door lit from just above
-    g.p(0, 0, W, 6, '#0c0d11');
-    g.p(0, 6, W, 15, '#191a20');
-    const DOOR = ['#f4dfbd', '#dbc4a0', '#b9a385', '#8e7d68'];   // pale paint, lit warm from above
-    for (let i = 0; i < 4; i++) g.p(36, 6 + i * 4, 56, 3, DOOR[i]);  // four panels, three seams
-    g.p(35, 6, 1, 15, ink); g.p(92, 6, 1, 15, ink);
-    g.p(48, 0, 32, 6, '#1a1714'); g.p(53, 1, 22, 5, '#2a231b');       // the flood warms the wall it hangs on
-    g.p(59, 2, 10, 4, ink); g.p(60, 3, 8, 2, '#fff7e6');          // the flood
+    // the floor: a dark grid, and the pool of light under the cube in flat rings
+    g.p(0, 0, W, H, '#17163a');
+    for (const [rx, ry, c] of [[70, 28, '#24204a'], [58, 22, '#3b2f4c'], [46, 16, '#5c4646']]) oval(82, 56, rx, ry, c);
+    for (const y of [3, 11, 21, 33, 48, 66]) g.p(0, y, W, 1, '#2b5c78');
+    for (let k = -5; k <= 6; k++) g.line(60 + k * 14, 0, 60 + k * 27, H, '#2b5c78');
 
-    // lawns either side, cold; the street beyond the far curb, colder
-    g.p(0, slabTop, W, slabBot - slabTop, '#142219');
-    for (const [x, y] of [[6, 26], [14, 48], [3, 58], [112, 29], [121, 40], [116, 55]]) g.p(x, y, 3, 1, '#1d3324');
-    g.p(0, slabBot + 2, W, H - slabBot - 2, '#101116');
-    for (let x = 4; x < W; x += 22) g.p(x, H - 3, 10, 1, '#2a2b30');
+    // THE CUBE: ink all round, then top, left face, right face
+    poly([[56, 6], [92, -6], [122, 4], [120, 47], [88, 64], [55, 49]], ink);
+    poly([[58, 7], [92, -4], [120, 5], [88, 16]], '#fff2a6');
+    poly([[57, 9], [87, 18], [87, 62], [57, 48]], '#f2c832');
+    poly([[89, 18], [119, 7], [118, 46], [89, 62]], '#c08a1e');
+    g.line(88, 17, 88, 62, '#ffe679'); g.line(58, 8, 88, 17, '#fff8d0'); g.line(88, 17, 120, 6, '#ffe679');
+    poly([[57, 42], [87, 55], [87, 62], [57, 48]], '#d9a526'); poly([[89, 54], [118, 39], [118, 46], [89, 62]], '#94631a');
 
-    // the slab, and on it the pool: bands of rows, each one flat colour,
-    // inside a cone that widens as it falls toward the street
-    const POOL = ['#e8ab6a', '#cf955c', '#b07e50', '#8d6646', '#6c513d', '#4d3d34', '#3a3130'];
-    for (let y = slabTop; y < slabBot; y++) {
-      const [l, r] = edge(y), t = (y - slabTop) / (slabBot - slabTop);
-      g.p(l, y, r - l, 1, '#262a34');                               // moonlit concrete
-      const band = Math.min(POOL.length - 1, Math.floor(t * POOL.length));
-      const half = 12 + 40 * t;
-      g.p(64 - half - 4, y, (half + 4) * 2, 1, mix(POOL[band], '#262a34', 0.55));  // penumbra
-      g.p(64 - half, y, half * 2, 1, POOL[band]);
-      g.p(l, y, 1, 1, '#8f8c86'); g.p(r - 1, y, 2, 1, '#8f8c86');   // the side curbs
+    // the bite: ragged, out of the near edge and through the top face. Pale lip,
+    // the thick wet wall inside it, and the floor through the far side
+    poly([[54, 14], [66, 10], [76, 17], [80, 28], [75, 38], [78, 46], [68, 47], [62, 43], [54, 45]], ink);
+    poly([[54, 17], [66, 12], [75, 18], [78, 28], [73, 37], [76, 45], [68, 45], [61, 41], [54, 43]], '#fff8d0');
+    poly([[54, 20], [66, 15], [73, 20], [75, 28], [70, 37], [72, 42], [61, 39], [54, 40]], '#b8771c');
+    poly([[54, 23], [64, 19], [70, 23], [71, 30], [66, 36], [54, 37]], '#7a4616');
+    poly([[53, 26], [61, 22], [66, 27], [62, 34], [53, 34]], '#17163a'); g.p(54, 33, 9, 1, '#2b5c78');
+    g.p(53, 16, 4, 29, '#17163a'); g.p(53, 21, 4, 1, '#2b5c78'); g.p(53, 33, 4, 1, '#2b5c78'); g.p(57, 16, 1, 7, ink); g.p(57, 38, 1, 6, ink);
+    // it runs: goo hanging off the lip and down the face
+    for (const [x, y, h] of [[66, 46, 7], [71, 45, 4], [62, 20, 6], [75, 34, 5]]) { g.p(x, y, 2, h, '#fff2a6'); g.p(x, y + h, 2, 1, '#d9a526'); }
+    // and a crack from it, right across to where the slab is leaving
+    for (const [x0, y0, x1, y1] of [[78, 28, 84, 31], [84, 31, 88, 28], [88, 28, 95, 34], [95, 34, 101, 32], [101, 32, 106, 38]]) { g.line(x0, y0, x1, y1, ink); g.line(x0, y0 + 1, x1, y1 + 1, '#fff2a6'); }
+
+    // a slab coming off the near corner, and the strings still holding it
+    poly([[104, 36], [128, 24], [128, 60], [106, 66]], ink);
+    for (const [y0, y1] of [[36, 40], [44, 47], [52, 56]]) { g.line(98, y0, 108, y1, '#ffe679'); g.line(98, y0 + 1, 108, y1 + 1, '#c08a1e'); }
+    poly([[106, 38], [128, 27], [128, 34], [106, 45]], '#fff2a6'); poly([[106, 45], [128, 34], [128, 58], [107, 64]], '#f2c832'); poly([[106, 56], [128, 47], [128, 58], [107, 64]], '#d9a526');
+
+    // bits of it in the air, no two the same, every one with its black line
+    for (const q of [[[44, 9], [51, 6], [53, 12], [47, 15]], [[35, 20], [41, 19], [39, 25]], [[44, 51], [53, 49], [54, 56], [47, 58]], [[29, 6], [34, 4], [34, 9]], [[40, 61], [45, 60], [43, 65]], [[92, 66], [101, 64], [103, 70], [94, 71]], [[68, 63], [75, 62], [74, 68]]]) {
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) poly(q.map(([x, y]) => [x + dx, y + dy]), ink);
+      poly(q, '#f2c832'); g.p(q[0][0] + 1, q[0][1], 3, 1, '#fff2a6');
     }
-    // expansion joints, converging on the door
-    for (const [x0, x1] of [[47, 36], [64, 64], [81, 92]]) g.line(x0, slabTop, x1, slabBot - 1, '#1c1814');
-    g.line(edge(42)[0], 42, edge(42)[1], 42, '#1c1814');
-    g.p(0, slabBot, W, 2, '#8f8c86');                               // the street curb
 
-    // the painting has started: one splat — a flat puddle and the drops it
-    // flung — already part of the slab
-    oval(37, 55, 5, 2, '#3a8a5d'); oval(43, 57, 2, 1, '#3a8a5d');
-    for (const [x, y] of [[30, 53], [46, 53], [33, 59], [41, 52]]) g.p(x, y, 2, 1, '#3a8a5d');
-    g.p(35, 54, 3, 1, '#86d6ad');
+    // the shots: cold, bright, and a flash where they go in
+    for (const [x, y] of [[34, 40], [42, 38], [50, 36]]) { g.p(x - 2, y, 6, 3, '#2f8f9c'); g.p(x, y, 4, 2, '#c9fbff'); }
+    for (const [x0, y0, x1, y1] of [[55, 26, 55, 43], [48, 34, 63, 34], [50, 29, 60, 39], [60, 29, 50, 39]]) g.line(x0, y0, x1, y1, '#ffffff');
+    g.disc(55, 34, 3, '#ffffff');
 
-    // a gel rustling on the far lawn, eyes catching the light
-    g.disc(13, 33, 5, ink); g.disc(13, 33, 4, '#2f7f66'); g.p(10, 31, 2, 1, '#8fd9bf');
-    g.p(13, 32, 1, 1, '#f2efe6'); g.p(16, 32, 1, 1, '#f2efe6');
+    // the hero: a white drop, both eyes on what it is doing
+    oval(21, 53, 11, 3, '#0e0d24');
+    oval(20, 44, 11, 9, ink); oval(20, 44, 10, 8, '#b9bcd6'); oval(20, 42, 9, 6, '#f1f0f6'); g.p(13, 38, 7, 2, '#ffffff'); g.p(27, 47, 3, 1, '#fff2a6'); g.p(25, 49, 4, 1, '#d8c49a');
+    g.p(21, 40, 3, 5, ink); g.p(27, 40, 3, 5, ink); g.p(22, 40, 1, 2, '#ffffff'); g.p(28, 40, 1, 2, '#ffffff');
 
-    // a cube hopping the near curb, its shadow left behind on the kerb
-    g.p(97, 52, 9, 2, '#0e0f13');
-    g.p(98, 37, 11, 11, ink); g.p(99, 38, 9, 9, '#cdb43a'); g.p(99, 38, 9, 3, '#f0de7a');
-    g.p(101, 42, 1, 2, ink); g.p(105, 42, 1, 2, ink);
-
-    // the hero: pearl-white, squashed on the slab, lit from the flood above,
-    // both eyes turned toward the cube
-    oval(60, 51, 9, 1, '#3a2a20');                                   // contact shadow
-    oval(60, 46, 9, 6, ink);
-    oval(60, 46, 8, 5, '#d6cdbd');
-    oval(60, 45, 7, 4, '#efe9dd');
-    g.p(55, 42, 7, 1, '#fffaf0'); g.p(54, 43, 2, 1, '#ffffff');      // the light on its crown
-    g.p(58, 44, 2, 3, ink); g.p(63, 44, 2, 3, ink);
-    g.p(59, 44, 1, 1, '#ffffff'); g.p(64, 44, 1, 1, '#ffffff');
-
-    // foreground: a gel in the street, cropped by the frame and rising over
-    // the kerb, rimmed cold (moon) and warm (flood) so it is never a black
-    // hole punched in the picture
-    oval(13, H + 2, 14, 12, '#6a7dab');
-    oval(15, H + 3, 14, 12, a);
-    oval(14, H + 4, 14, 12, '#11141c');
-    g.p(8, H - 5, 3, 3, '#f2efe6'); g.p(16, H - 5, 3, 3, '#f2efe6');
-    g.p(9, H - 5, 1, 1, ink); g.p(17, H - 5, 1, 1, ink);
+    // and one behind it, cut by the frame: warm on one side, cold on the other
+    oval(8, H + 1, 17, 12, ink); oval(7, H + 1, 16, 11, '#58b7d6'); oval(9, H + 2, 15, 11, a); oval(8, H + 4, 14, 11, '#c9622e');
+    g.p(9, H - 6, 3, 4, ink); g.p(17, H - 6, 3, 4, ink); g.p(10, H - 6, 1, 2, '#ffffff'); g.p(18, H - 6, 1, 2, '#ffffff');
   },
 
 };

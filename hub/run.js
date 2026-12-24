@@ -45,6 +45,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const best = g => { const v = g.score && parseFloat(localStorage.getItem(g.score.key)); return Number.isFinite(v) ? v : null; };
 const still = id => new URL(`./tapes/${id}.jpg`, import.meta.url).href;
+// only a game that has been filmed has a still; the card is plain for the rest
+const films = fetch(new URL('./tapes/tapes.json', import.meta.url)).then(r => r.ok ? r.json() : []).catch(() => []);
 
 // five of them, the ones you have not opened first
 export function draw(games, seen = {}, n = GAMES) {
@@ -82,7 +84,8 @@ export function start({ games, t, lang, href, played, coin, tick, done, seconds 
 
   function show(g, n) {
     card.textContent = ''; card.hidden = false;
-    root.style.setProperty('--cab', g.accent); card.style.setProperty('--still', `url("${still(g.id)}")`);
+    root.style.setProperty('--cab', g.accent); card.style.setProperty('--still', 'none');
+    films.then(ids => { if (log[i]?.g === g && ids.includes(g.id)) card.style.setProperty('--still', `url("${still(g.id)}")`); });
     const say = ROSTER[g.id].do[LANG[lang()] ?? 0], keys = el('p', 'run-keys', (g[lang()]?.controls ?? g.controls ?? '').split(' · ').slice(0, 4).join(' · '));
     const dots = el('p', 'run-dots'); log.forEach((_, k) => dots.append(el('i', k < n ? 'was' : k === n ? 'on' : '')));
     card.append(dots, el('p', 'run-title', g.title), el('p', 'run-do', say), keys, el('p', 'run-load', t('run.load')));
