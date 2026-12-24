@@ -8,6 +8,43 @@
   release number shown by the arcade.
 -->
 
+## v7 — 2026-12-23
+
+**The river along the bar.** The Horizon Mesh had good bones and no picture: a
+wire grid, a diamond, three dots. It is a place now. Jack, who is mostly foam,
+surfs a bar of soap down a river that runs along a giant bar at night, between
+bottles and pint glasses the size of towers. Same nine lanes, same controls.
+
+- **One bubble is lit.** Only the lit one builds the chain (it was a timer
+  before), and letting it past loses it. So there is always somewhere to be.
+- **The river comes in phrases**: a trail, a weave, an arc over a lump of grime,
+  a wall with one way through. Half are aimed at the lane you are in. A test
+  proves every one of them has a way through.
+- **The suds.** Chained bubbles fill the tank; full, your next landing washes
+  every bit of grime off the river.
+- **The big one.** Every wave ends in a wall of foam across the whole river. It
+  throws you over the bar for three seconds, through a trail of bubbles, and you
+  land in the next wave. Catch all thirteen for a perfect flight.
+- Foam ramps are rare now and always worth it (a fifth of the river used to be
+  "peak", so none of it meant anything).
+- Bubbles hang in the air, a rubber duck throws you up to them, a jump pressed a
+  touch early still counts, a near miss pays, and grime is really stomped now.
+- Seven waves with their own colours and names, then round again, faster. It used
+  to stop getting harder at wave 7. Music, at last.
+- Hits are fair: what hurts is half as long as what you can catch, spikes can be
+  jumped at every speed, nothing touches you in the air, and the lit bubble is
+  always one you can reach. Playing well now lasts longer than playing badly.
+- SPACE! shows under Jack as his first grime arrives, until he has stomped one.
+  Space, a tap or A starts the next run; Start pauses on a pad.
+- It speaks Finnish and Japanese as well (`js/words.js`): the language chosen on the
+  arcade, then the browser's.
+- On a touchscreen the boxes are gone: one thumb anywhere, drag to steer, flick up
+  or tap to jump. A second finger jumps the moment it lands.
+- The score no longer sits under the HUB button. P pauses, M mutes.
+- The picture is `js/` in WebGL with its own copy of three.js in `vendor/`; the
+  rules are still `game.js`, still run in bare Node, and still draw the old
+  lines where there is no WebGL. `DESIGN.md` says how the two meet.
+
 ## v6 — 2026-09-24
 
 **Signed, and Toko at the table.** The live Suds Jack was the one cabinet on

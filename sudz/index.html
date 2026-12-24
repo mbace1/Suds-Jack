@@ -4,59 +4,64 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <title>Suds Jack</title>
-  <link rel="stylesheet" href="style.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=2" />
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/jsm/" } }</script>
 </head>
 <body>
+  <!-- the picture (js/view.js); #c above it carries touch, and the old lines if there is no WebGL -->
+  <canvas id="gl"></canvas>
   <canvas id="c"></canvas>
 
   <div id="hud">
     <div class="hud-l">
       <span id="score">0</span>
-      <span class="label">SCORE</span>
+      <span id="mult" class="m1">×1</span>
     </div>
     <div class="hud-c">
-      <span id="lives">● ● ●</span>
+      <div id="tank" title="Suds: full, then land to wash the river"><i id="suds"></i></div>
       <span id="wave" class="label">WAVE 1</span>
     </div>
     <div class="hud-r">
-      <span id="best">0</span>
-      <span class="label">BEST</span>
+      <span id="lives">● ● ●</span>
+      <span class="label"><span data-say="BEST">BEST</span> <span id="best">0</span></span>
     </div>
   </div>
-
-  <div id="build" aria-label="Current build">BUILD v6</div>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="banner" role="status"></div>
 
   <div id="overlay" class="show">
     <div class="panel">
-      <p class="tag">HORIZON MESH · v6</p>
-      <h1>SUDS JACK</h1>
-      <p class="sub">Bomb Jack · Tempest · Tiny Wings · Suda51</p>
+      <h1><span>SUDS</span> <span>JACK</span></h1>
+      <p class="tag" data-say="Surf the bar. Mind the grime.">Surf the bar. Mind the grime.</p>
+      <p class="sub"></p>
       <ul class="howto">
-        <li>Nine lanes. Everything arrives from the horizon.</li>
-        <li><kbd>A</kbd><kbd>D</kbd> / ◀▶ move · <kbd>Space</kbd> / JUMP — peaks boost-float</li>
-        <li>Chain orbs · stomp crawlers · stay low under darts</li>
-        <li>Bright peaks and boost triangles extend your jump</li>
+        <li class="keys"><kbd>←</kbd><kbd>→</kbd> <span data-say="steer">steer</span> · <kbd>Space</kbd> <span data-say="jump">jump</span></li>
+        <li class="touch" data-say="Drag to steer. Flick up to jump.">Drag to steer. Flick up to jump.</li>
+        <li id="say-lit">The <b>lit</b> bubble builds your chain</li>
+        <li data-say="Land on grime. Jump off the foam.">Land on grime. Jump off the foam.</li>
       </ul>
-      <button id="play" type="button">PLAY</button>
-      <p class="hint">Enter · tap</p>
+      <button id="play" type="button" data-say="PLAY">PLAY</button>
+      <p class="hint"></p>
     </div>
   </div>
+  <button id="pause" type="button" data-label="Pause" aria-label="Pause">II</button>
+  <button id="sound" type="button" data-label="Sound" aria-label="Sound" aria-pressed="true">♪ on</button>
+  <div id="build" aria-label="Current build">BUILD v7</div>
 
-  <div id="glitch" aria-hidden="true"></div>
-  <script src="game.js?v=54"></script>
+  <script>window.__sudzWait = true; setTimeout(() => { window.__sudzWait = false; }, 9000);</script>
+  <script src="js/words.js?v=1"></script>
+  <script src="game.js?v=56"></script>
+  <script type="module" src="js/view.js?v=2"></script>
   <script type="module" src="../hub/shell.js?v=263"></script>
   <!-- signed by Toko Midori Games. `table: true` seats him OVER the run
-       rather than leaving for the arcade. On a touchscreen the move/JUMP pad
-       spans the bottom edge and the lanes run right up to it, so there is no
-       bottom corner that is not either a control or the near end of the
-       board; the badge goes to the empty sky under BEST instead. Under a
-       thumb it is a picture anyway, and TOKO beside HOME is the way to him.
+       rather than leaving for the arcade. A thumb steers from anywhere on a
+       touchscreen, so the badge sits in the far corner there, a picture and not a button.
        See ../toko/BRAND.md and ../toko/js/table.js -->
   <script type="module">
     import { sign } from '../toko/js/signature.js?v=10';
     const coarse = matchMedia('(pointer: coarse)').matches;
     sign(coarse
-      ? { corner: 'top-right', counter: true, inset: 56, table: true }
+      ? { corner: 'bottom-right', counter: true, table: true }
       : { corner: 'bottom-left', counter: true, table: true });
   </script>
 </body>

@@ -49,21 +49,48 @@ export const ART = {
 
   // Suds Jack: the well, in vectors, seen straight down
   tube(g, a) {
-    g.p(0, 0, W, H, '#05060c');
-    const cx = 64, cy = 36;
-    for (const r of [34, 22, 13, 7]) {
-      for (let i = 0; i < 16; i++) {
-        const t = i / 16 * Math.PI * 2, t2 = (i + 1) / 16 * Math.PI * 2;
-        g.line(cx + Math.cos(t) * r * 1.6, cy + Math.sin(t) * r,
-          cx + Math.cos(t2) * r * 1.6, cy + Math.sin(t2) * r, r > 20 ? a : '#146a70');
-      }
+    const sky = ['#1a0b45', '#2f0f58', '#4d1668', '#741f78', '#a02f7c', '#cc4a78', '#ee7168', '#ffa062'];
+    sky.forEach((c, i) => g.p(0, i * 4, W, 4, c));
+    // the bubble: a rim and two lights, never a fill
+    g.disc(91, 12, 13, '#ffb0d8'); g.disc(91, 12, 12, '#8a3a86'); g.disc(92, 13, 10, '#6d2a78');
+    g.p(83, 5, 5, 2, '#ffffff'); g.p(82, 7, 2, 4, '#ffffff'); g.p(96, 20, 4, 1, '#a8f2ff'); g.p(99, 17, 2, 3, '#a8f2ff');
+    // the bar top, plank by plank
+    for (let y = 31; y < H; y++) g.p(0, y, W, 1, y < 34 ? '#3a1148' : (y * y / 90 | 0) % 2 ? '#2c0f3e' : '#371450');
+    // the river, one flat colour a row, opening toward you
+    for (let y = 31; y < H; y++) {
+      const t = (y - 31) / 40, half = 5 + t * t * 26 + t * 20, mid = 64 + (1 - t) * (1 - t) * 6;
+      g.p(mid - half - 3 - t * 3, y, half * 2 + 6 + t * 6, 1, '#f4fbff');
+      g.p(mid - half, y, half * 2, 1, ['#0a4f86', '#0d6aa6', '#1186c0', '#19a3d4'][Math.min(3, t * 4 | 0)]);
+      for (const k of [-.6, -.2, .2, .6]) g.p(mid + k * half, y, 1, 1, a);
     }
-    for (let i = 0; i < 16; i += 2) {
-      const t = i / 16 * Math.PI * 2;
-      g.line(cx + Math.cos(t) * 11, cy + Math.sin(t) * 7, cx + Math.cos(t) * 54, cy + Math.sin(t) * 34, '#0e3f52');
-    }
-    g.p(cx - 5, cy + 26, 4, 3, '#ff46d0');
-    g.p(cx + 14, cy + 22, 4, 3, '#ff46d0');
+    for (const [x, y, w] of [[50, 58, 7], [78, 50, 6], [72, 42, 4], [84, 64, 9], [36, 68, 8]]) g.p(x, y, w, 1, '#dff6ff');
+    // bottles, standing where buildings would
+    const bottle = (x, y, w, h, c, d) => {
+      g.p(x - 1, y + h * .34 - 1, w + 2, h * .66 + 2, '#12062e'); g.p(x + w * .32 - 1, y - 1, w * .36 + 2, h * .4, '#12062e');
+      g.p(x, y + h * .34, w, h * .66, c); g.p(x + w * .32, y, w * .36, h * .38, c); g.p(x + w * .28, y, w * .44, 3, '#ffd166');
+      g.p(x + w * .7, y + h * .34, w * .3, h * .66, d); g.p(x + w * .12, y + h * .4, 2, h * .5, '#ffffff');
+      g.p(x, y + h * .56, w, h * .22, '#fff0d8'); g.disc(x + w / 2, y + h * .67, Math.max(1, w * .16), '#ff4fa3');
+    };
+    bottle(45, 12, 9, 22, '#20b6a8', '#0f7f7a'); bottle(108, 10, 11, 30, '#8a4fe0', '#5d2fae');
+    bottle(27, 3, 15, 42, '#e8386e', '#a81f52'); bottle(4, -8, 21, 66, '#22a9d8', '#12709e');
+    // a pint, close on the right
+    g.p(109, 29, 21, 45, '#12062e'); g.p(111, 34, 19, 40, '#ffb02e'); g.p(125, 34, 5, 40, '#e07f14'); g.p(113, 38, 2, 26, '#ffe9a8');
+    for (const [x, y, r] of [[111, 31, 4], [118, 29, 5], [126, 31, 5]]) g.disc(x, y, r, '#ffffff');
+    // grime ahead, and the lit one over it
+    g.disc(80, 41, 3, '#3a2210'); g.p(77, 42, 7, 3, '#5b3416'); g.p(79, 40, 1, 1, '#ffe9a8'); g.p(82, 40, 1, 1, '#ffe9a8');
+    for (const [x0, y0, x1, y1] of [[80, 25, 80, 37], [74, 31, 86, 31], [76, 27, 84, 35], [84, 27, 76, 35]]) g.line(x0, y0, x1, y1, '#ffd166');
+    g.disc(80, 31, 3, '#fffbe0');
+    // Jack, from behind: foam for hair, a scarf twice as long as he is
+    g.p(46, 66, 26, 5, '#ffffff'); g.p(42, 69, 34, 2, '#dff6ff');
+    g.p(50, 61, 18, 7, '#12062e'); g.p(51, 62, 16, 5, '#ff9ccb'); g.p(51, 62, 16, 1, '#ffd6ea');
+    g.p(54, 57, 4, 5, '#ffcfa8'); g.p(61, 57, 4, 5, '#ffcfa8'); g.p(54, 54, 11, 4, '#e8203c');
+    for (let y = 46; y < 54; y++) g.p(55, y, 9, 1, (y >> 1) % 2 ? '#2456d8' : '#ffffff');
+    g.line(54, 48, 47, 51, '#ffcfa8'); g.line(54, 49, 47, 52, '#ffcfa8'); g.line(64, 48, 72, 45, '#ffcfa8'); g.line(64, 49, 72, 46, '#ffcfa8');
+    for (let i = 0; i < 26; i++) { const x = 55 - i, y = 44 + Math.sin(i * .38) * 2.4 - i * .14; g.p(x, y - 1, 1, 6, '#12062e'); g.p(x, y, 1, 4, i % 8 > 5 ? '#ffffff' : '#ff2f4f'); }
+    g.p(54, 43, 11, 4, '#ff2f4f');
+    for (const [x, y, r] of [[55, 38, 4], [64, 38, 4], [59, 34, 6], [54, 34, 3], [66, 33, 3], [60, 30, 4], [51, 37, 2]]) g.disc(x, y, r + 1, '#12062e');
+    for (const [x, y, r] of [[55, 38, 4], [64, 38, 4], [59, 34, 6], [54, 34, 3], [66, 33, 3], [60, 30, 4], [51, 37, 2], [60, 39, 4]]) g.disc(x, y, r, '#ffffff');
+    for (const [x, y, w] of [[63, 40, 5], [56, 42, 7], [57, 36, 3], [65, 35, 4], [52, 38, 2]]) g.p(x, y, w, 1, '#a9dcf5');
   },
 
   // Toko Drop: a gel and the ring it just exhaled

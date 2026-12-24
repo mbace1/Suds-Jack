@@ -28,7 +28,7 @@ export const ROSTER = {
   tokodrop: { do: ['Move. Dash. Stay alive.', 'Liiku. Syöksy. Pysy hengissä.', '動け、かわせ、生きのびろ'], go: w => shown(w, '#overlay') ? (press(w, 'Space', ' '), false) : true },
   tokodrop2: { do: ['Shoot. Dash. Stay alive.', 'Ammu. Syöksy. Pysy hengissä.', '撃て、かわせ、生きのびろ'], go: w => { const at = w.document.documentElement.dataset.state; if (w.__toko?.ready && at === 'menu') w.__toko.start(); return at === 'play'; }, heavy: true },
   hyperdagger: { do: ['Last as long as you can', 'Kestä niin kauan kuin pystyt', 'できるだけ長く生きろ'], go: w => w.__hd ? (w.__hd.debug.startGame(), true) : false },
-  sudsjack: { do: ['Dodge and jump. Grab the glow.', 'Väistä ja hyppää. Nappaa hehku.', 'よけて跳べ、光を取れ'], go: w => w.__sudz?.state().mode === 'play' || (tap(w, '#play'), false) },
+  sudsjack: { do: ['Chase the lit bubble. Jump the grime.', 'Seuraa valokuplaa. Hyppää lian yli.', '光る泡を追え、汚れは跳べ'], go: w => w.__sudz?.state().mode === 'play' || (tap(w, '#play'), false) },
   tiny2d: { do: ['Hold downhill. Let go at the lip.', 'Pidä alamäessä. Päästä reunalla.', '下りで押し、縁で離せ'], go: w => tap(w, '#btnEndless') },
   flowsnow: { do: ['Carve through the lanterns.', 'Kaarra lyhtyjen läpi.', '灯籠をくぐれ'], go: w => w.__fs ? (w.__fs.debug.start(), true) : false },
   powder: { do: ['Follow the arrows. Through the ring.', 'Seuraa nuolia. Renkaan läpi.', '矢印を追い、リングをくぐれ'], go: w => w.__pw ? (w.__pw.debug.start(), true) : false, heavy: true },
