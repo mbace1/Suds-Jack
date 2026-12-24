@@ -32,6 +32,7 @@
 // Finnish and fails on any English left on screen, which is what keeps a new
 // English line from shipping silently untranslated.
 import { WHO, WANT, TWIST } from './modules.js?v=4';
+import { LINES, IN } from './detours.js?v=1';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 
@@ -259,6 +260,16 @@ export const FI = new Map(Object.entries({
   'A courier in Helsinki. At every stop, one card: which tram, which way, who to help. The clock only moves when you choose.': 'Lähetti Helsingissä. Jokaisella pysäkillä yksi kortti: mikä ratikka, mihin suuntaan, ketä autat. Kello liikkuu vain, kun valitset.',
   // v3.18: the third option at every choice
   "Take it, express": "Ota se, pikana",
+  "Turn back": "Käänny takaisin",
+  "EXPRESS · double or nothing": "PIKA · tuplat tai ei mitään", "LOST": "KADONNUT", "LATE": "MYÖHÄSSÄ",
+  "turned back": "käännyit takaisin", "would have fitted": "olisi ehtinyt", "STRUCK OUT": "VUORO PÄÄTTYI",
+  "SAVE THE PICTURE": "TALLENNA KUVA", "SHARE": "JAA", "the shift as a line": "vuoro viivana",
+  "Too many strikes.": "Liian monta virhettä.", "every job delivered · not without a strike": "kaikki keikat toimitettu · ei ilman virhettä",
+  "opens something": "avaa jotain",
+  "no errand": "ei keikkaa",
+  "parcel gone": "paketti menee",
+  "parcel back": "paketti löytyi",
+  "a strike": "yksi virhe",
   "Take it slow": "Ota se rauhassa",
   "Buy her a coffee": "Tarjoa hänelle kahvi",
   "Toss a coin": "Heitä kolikkoa",
@@ -771,6 +782,13 @@ export function moduleLine(s) {
   return null;
 }
 const PATTERNS = [
+  // v4.0: the detours' buttons and chips
+  [/^OPENED FOR GOOD: (.+)$/, (m, a) => `AVATTU PYSYVÄSTI: ${FI.get(a) ?? a}`], [/^PEOPLE MET (\d+)\/(\d+)$/, 'TAVATUT IHMISET $1/$2'], [/^Helsinki · shift (\d+)$/, 'Helsinki · vuoro $1'],
+  [/^(two|three) strikes: the shift is lost$/, (m, k) => `${({ two: 'kaksi', three: 'kolme' })[k]} virhettä: vuoro on menetetty`],
+  [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\. (Two|Three) strikes and the shift is lost; between jobs, pick a perk\.$/, (m, n, h, mm, k) => `${({ Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' })[n]} toimitusta ennen kello ${Number(h)}.${mm}. ${({ Two: 'Kaksi', Three: 'Kolme' })[k]} virhettä ja vuoro on menetetty; keikkojen välissä valitse etu.`],
+  [/^Go to (.+)$/, 'Mene: $1'], [/^(\d+) min to the drop$/, '$1 min perille'], [/^(\d+) min that way$/, '$1 min tätä kautta'], [/^(\d+) min on the clock$/, 'aikaa $1 min'], [/^(\d+) MIN ON THE CLOCK$/, 'AIKAA $1 MIN'],
+  [/^no €(\d+)$/, 'ei €$1'], [/^€(\d+) or nothing$/, '€$1 tai ei mitään'], [/^(\d+) min clock$/, 'aikaa $1 min'],
+  [/^(.+): ([^.:]+)\. Then ([^.]+)\.$/, (m, a, b, c) => `${FI.get(a) ?? a}: ${b}. Sitten ${c}.`],
   // v3.6 — the daily and the week on the journey (ACT1.md §12)
   [/^The same shift for everyone today\. (Three|Four|Five) deliveries before (\d\d:\d\d)\. Your first finish stands\.$/, (m, n, t) => `Sama vuoro kaikille tänään. ${({ Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' })[n]} toimitusta ennen kello ${t}. Ensimmäinen tuloksesi jää voimaan.`],
   [/^Today's result already stands: €(\d+)\. This one was practice\.$/, 'Tämän päivän tulos on jo voimassa: €$1. Tämä oli harjoitus.'],
@@ -997,6 +1015,14 @@ const CONTENT_LINES = [
 ];
 const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 for (const [en, fi] of CONTENT_LINES) PATTERNS.push([new RegExp('^' + reEsc(en).replace('\\{contents\\}', '(.+?)') + '$'), (m, c) => fi.replace('{contents}', FI.get(c) ?? c)]);
+
+// v4.0: the detours are written in both languages side by side (detours.js). A
+// line with blanks is a pattern; {in} is the place with its ending ("Kalliossa").
+{ const id = new Map(Object.entries({ Kallio: 'kallionkirkko' })), inPlace = p => IN[id.get(p)] || Object.values(IN).find((_, i) => placeKey(Object.keys(IN)[i]) === placeKey(p)) || p;
+  for (const [en, fi] of LINES) { if (!/\{\w+\}/.test(en)) { FI.set(en, fi); continue; }
+    const names = [...en.matchAll(/\{(\w+)\}/g)].map(m => m[1]);
+    PATTERNS.push([new RegExp('^' + reEsc(en).replace(/\\\{(\w+)\\\}/g, (_, k) => (k === 'cut' || k === 'owe' ? '(\\d+)' : '(.+?)')) + '$'), (m, ...v) => fi.replace(/\{(\w+)\}/g, (_, k) => { const x = v[names.indexOf(k === 'in' ? 'place' : k)]; return k === 'in' ? inPlace(x) : k === 'contents' ? FI.get(x) ?? x : x; })]); } }
+function placeKey(x) { return x.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/[^a-z]/g, ''); }
 
 // Finnish that happens to spell an English word (TO is torstai) is output, not a miss.
 const OUT = new Set([...FI.values(), 'MA', 'TI', 'KE', 'TO', 'PE']);

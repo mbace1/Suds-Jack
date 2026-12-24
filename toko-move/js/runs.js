@@ -84,6 +84,23 @@ export const LONG = { id: 'long', name: 'THE LONG SHIFT', short: '∞ LONG', tit
   rush: null, weather: null, cityDay: true, rival: true, sealed: false, reach: 16, race: { pace: 1 },
   perks: true, forks: [2, 5, 8, 11, 14, 17], strikes: 3, stars: [5, 11, 17], par: 0,
   tones: { fun: 2, risky: 2, scary: 1 }, skies: ['clear', 'clear', 'snow', 'rain'], cards: 24, opens: 'easy' };
+// THE SIDE TRACKS (v4.0, journey.js `detours`): a run opts in with withDetours(),
+// so the ladder, the daily, the missions and a saved run are untouched until it
+// does. A rung differs by how many errands come (`n`), how many of them fit the
+// clock (`fit`, else a gamble) and how good they look (`pay`), never by a harsher
+// clock: with side tracks every rung has the same one (`deadline`), with room for
+// a short one, and a shift long enough that only the strikes can end it.
+// Express is double or nothing on it: its clock (0.55 of that one) is just
+// about the best route, and its button says both numbers before you press it.
+const SIDE = { deadline: 1.2, shiftMin: 120, express: { fee: 2, clock: 0.55 } };
+// `par` is set from the player who takes the errands that fit: about half of that
+// player's clean shifts reach it (164 / 183 / 205 is the middle one).
+export const DETOUR_RUNS = {
+  medium: { ...SIDE, par: 160, detours: { n: 3, fit: 0.95, pay: 1 } },
+  hard: { ...SIDE, par: 185, detours: { n: 3, fit: 0.6, pay: 1.15 } },
+  night: { ...SIDE, par: 205, detours: { n: 3, fit: 0.5, pay: 1.3 } },
+};
+export const withDetours = run => (DETOUR_RUNS[run?.id] ? { ...run, ...DETOUR_RUNS[run.id] } : run);
 export const BY_ID = Object.fromEntries([...RUNS, LONG].map(r => [r.id, r]));
 export const ORDER = RUNS.map(r => r.id);
 const SAVED = [...ORDER, LONG.id];
@@ -108,11 +125,17 @@ const MKEY = 'tokoMoveMemory', MEM = ['dispatch', 'ticket', 'sentOther'];
 export function loadMemory(s = store()) {
   let raw = {}; try { raw = JSON.parse(s?.getItem(MKEY) || '{}'); } catch { raw = {}; }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
-  return Object.fromEntries(MEM.map(k => [k, Math.max(0, Math.min(9, Number(raw[k]) | 0))]));
+  const m = Object.fromEntries(MEM.map(k => [k, Math.max(0, Math.min(9, Number(raw[k]) | 0))]));
+  // who you have met on a side track (v4.0): { errand: times }, there once there is one
+  if (raw.met && typeof raw.met === 'object' && !Array.isArray(raw.met)) m.met = Object.fromEntries(Object.entries(raw.met).filter(([k, n]) => /^d-[a-z]+$/.test(k) && n > 0).map(([k, n]) => [k, Math.min(99, n | 0)]));
+  if (Array.isArray(raw.cold)) m.cold = raw.cold.filter(k => /^d-[a-z]+$/.test(k)).slice(0, 40);   // who you last turned back on
+  return m;
 }
 // what a run kept, merged in; a counter only ever moves forward
 export function remember(keep, s = store()) {
   const m = loadMemory(s); for (const k of MEM) if (keep?.[k] != null) m[k] = Math.max(m[k], Number(keep[k]) | 0);
+  if (keep?.met) { m.met = { ...(m.met || {}) }; for (const [k, n] of Object.entries(keep.met)) m.met[k] = Math.max(m.met[k] || 0, n | 0); }
+  if (Array.isArray(keep?.cold)) m.cold = [...keep.cold];   // the last time is the one they remember
   try { s?.setItem(MKEY, JSON.stringify(m)); } catch {}
   return m;
 }
