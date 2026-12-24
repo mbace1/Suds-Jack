@@ -7,7 +7,7 @@
 // jelly breaks. Local space is the body's: unit radius, standing on y = 0, THE SHOT RUNNING ALONG +x (it came in at −x).
 //
 // Pure JS: no three.js, no DOM. Built once a shape and kept (tear.js).
-import { TUNING } from '../tuning.js?v=196';
+import { TUNING } from '../tuning.js?v=197';
 
 const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
 

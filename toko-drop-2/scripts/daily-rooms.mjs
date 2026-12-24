@@ -23,8 +23,8 @@
 //     day already in the file from then on that is built on one of them keeps its room and twist and has its lines measured
 //     again; a day the average bot no longer gets through half the time is reported, and left as it was
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dailySeed } from '../js/sim/rng.js?v=196';
-import { dailyLevel } from '../js/sim/daily.js?v=196';
+import { dailySeed } from '../js/sim/rng.js?v=197';
+import { dailyLevel } from '../js/sim/daily.js?v=197';
 import { prng } from './bot.mjs';
 import { POOL, BAND, twistsFor, lookFor, roomLines, strategyPays } from './room-play.mjs';
 
@@ -68,6 +68,9 @@ if (RE) {
 const kept = args.includes('--keep') && old ? old.days.filter((e) => e.day < FROM) : [];
 const days = [...kept];
 const start = new Date(`${FROM}T00:00:00Z`);
+// v197: a room with a twist plays the same whatever the day (its seeds are the script's), so it is measured once a run
+const memo = (f) => { const seen = new Map(); return (b, twist, L) => { const k = `${b.id}+${twist}`; if (!seen.has(k)) seen.set(k, f(b, L)); return seen.get(k); }; };
+const lines = memo((b, L) => roomLines(L, b.world, SEEDS)), pays = memo((b, L) => strategyPays(L, b.world, SSEEDS));
 for (let n = 0; n < DAYS; n++) {
   const date = new Date(start.getTime() + n * 864e5), day = dayStr(date), band = bandOfDay(date.getUTCDay());
   const rnd = prng(dailySeed(date));
@@ -79,10 +82,10 @@ for (let n = 0; n < DAYS; n++) {
   for (const { b, twist } of cands) {
     const e = { day, base: b.id, twist, look: lookFor(b, twist) };
     const draft = dailyLevel(b.L, e);
-    const { tiers, pass } = roomLines(draft, b.world, SEEDS);
+    const { tiers, pass } = lines(b, twist, draft);
     const pc = `sharp ${Math.round(pass.sharp * 100)}% avg ${Math.round(pass.average * 100)}% rough ${Math.round(pass.rough * 100)}%`;
     if (!tiers) { console.log(`  ${day} ${b.id} + ${twist}: rejected, the average bot gets through under half the time one way (${pc})`); continue; }
-    const s = strategyPays(dailyLevel(b.L, { ...e, tiers }), b.world, SSEEDS);
+    const s = pays(b, twist, dailyLevel(b.L, { ...e, tiers }));
     if (!s.pays) { console.log(`  ${day} ${b.id} + ${twist}: rejected, its strategy pays neither player`); continue; }
     chosen = { ...e, d: b.d, tiers: { ...tiers, source: `scripts/daily-rooms.mjs: ${SEEDS} seeds a skill an orientation, each line the lower; ${pc}; strategy ${s.why}` } };
     break;

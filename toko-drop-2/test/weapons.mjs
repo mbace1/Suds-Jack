@@ -1,9 +1,9 @@
 // weapons.mjs — v196: LASER goes through, BURST thumps and waits, SHOTGUN is slow, heavy and short, and what each does to
 // the bodies with a rule of their own for a shot (SLUG, PYRA, BUBBLA, BLISTER, BULWARK, WARDEN's aura, an armoured boss).
-import { TUNING as T } from '../js/tuning.js?v=196';
-import { createWorld, step, api } from '../js/sim/world.js?v=196';
-import { equipWeapon, weaponRow } from '../js/sim/hero.js?v=196';
-import * as pickups from '../js/sim/pickups.js?v=196';
+import { TUNING as T } from '../js/tuning.js?v=197';
+import { createWorld, step, api } from '../js/sim/world.js?v=197';
+import { equipWeapon, weaponRow } from '../js/sim/hero.js?v=197';
+import * as pickups from '../js/sim/pickups.js?v=197';
 
 let passed = 0, failed = 0;
 const check = (name, ok, got = '') => { if (ok) passed++; else { failed++; console.log(`✗ ${name}${got !== '' ? ` (${got})` : ''}`); } };
