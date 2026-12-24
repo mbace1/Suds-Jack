@@ -828,6 +828,12 @@ and cloth, picked by an `aKind` attribute, so every merged pile must carry it.
 which is how the cove became **a wide cantaloupe slice with no grass on it** in one
 edit. **`gy(x,z)` converts terrain y → world y**: the island group drops by `PAD_H` so
 the pad under the chair lands on the real floor.
+**Travel happens inside one VR session** (v28, `toko-trip/place/travel.js`): the cove lends its
+renderer, so a place's `main.js` runs hosted (`window.__tripHost`) and must not assume a page. Its
+`MAIN` table must equal each page's `main.js?v=N` (`test/travel.cjs` asserts it). Never call
+`setAnimationLoop` in a session; the cove's `animate` dispatches instead. Foveation stays off on the
+copy that reaches the lens (`place/eye.js`), or thin twigs turn to dots. B/Y (P on keys) calls the
+cards anywhere.
 **No post-processing, ever.** A headset is fill-bound (~3.7K per eye on AVP), and the
 ladder that actually buys fidelity is static sun shadows (`shadowMap.autoUpdate = false`,
 rebuilt only while a mood blends) → a `TIER` object (framebuffer scale, shadow size,

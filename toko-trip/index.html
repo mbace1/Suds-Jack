@@ -207,9 +207,10 @@
     import * as cards from './place/cards.js?v=1';
     import * as shade from './cove/js/shade.js?v=2';
     import { createSky } from './cove/js/sky.js?v=2';
-    import { createShore, SURF_HZ } from './cove/js/shore.js?v=2';
+    import { createShore, SURF_HZ } from './cove/js/shore.js?v=3';
     import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=2';
     import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=2';
+    import { dayPost, lampPaper, gull, radioSet } from './cove/js/props.js?v=1';
     import { createJungle } from './cove/js/jungle.js?v=1';
 
     // ── palette ──
@@ -648,22 +649,14 @@
     // one air for the sky and for everything standing in it
     scene.fogNode = shade.airFog();
 
-    // ═══ BIRDS ═══ Three of them, circling, never landing. The cheapest
-    // possible life: two triangles each, and a wingbeat that is one sine.
+    // ═══ BIRDS ═══ Three of them, circling, never landing. A few
+    // beats of the wing, then a long glide (cove/js/props.js).
     const birds = [];
     {
-      const bm = new THREE.MeshBasicMaterial({ color: 0x2b2b30, side: THREE.DoubleSide, fog: false });
+      const bm = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false });
       for (let i = 0; i < 3; i++) {
-        const b = new THREE.Group();
-        for (const s of [-1, 1]) {
-          const wing = new THREE.BufferGeometry();
-          wing.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
-            0, 0, 0, s * 0.62, 0.1, -0.16, s * 0.55, 0, 0.2,
-          ]), 3));
-          const w = new THREE.Mesh(wing, bm);
-          b.add(w);
-        }
-        b.userData = { r: 15 + i * 7, y: 7 + i * 3.5, sp: 0.05 + i * 0.012, ph: i * 2.1 };
+        const b = gull(bm), fly = b.userData.fly;
+        b.userData = { r: 15 + i * 7, y: 7 + i * 3.5, sp: 0.05 + i * 0.012, ph: i * 2.1, fly };
         scene.add(b);
         birds.push(b);
       }
@@ -1164,7 +1157,16 @@
       // the side table (the book is its own object — it opens)
       put(paint(box(0.07, 0.5, 0.07),
         (x, y) => _c.copy(cWood).multiplyScalar(0.75 + 0.28 * smooth(-0.25, 0.25, y))), 0.62, 0.31, -0.05);
-      put(paint(new THREE.CylinderGeometry(0.27, 0.262, 0.032, 36), cWood), 0.62, 0.585, -0.05);
+      { // three boards across, cut round, with a gap you could lose a coin in
+        for (const [a, b] of [[-0.27, -0.092], [-0.088, 0.088], [0.092, 0.27]]) {
+          const S = new THREE.Shape(), n = 12, e = z => Math.sqrt(Math.max(0, 0.27 * 0.27 - z * z));
+          for (let i = 0; i <= n; i++) { const z = a + (b - a) * i / n; S[i ? 'lineTo' : 'moveTo'](e(z), z); } for (let i = n; i >= 0; i--) { const z = a + (b - a) * i / n; S.lineTo(-e(z), z); }
+          const g = new THREE.ExtrudeGeometry(S, { depth: 0.022, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.004, bevelSegments: 2 }); g.rotateX(Math.PI / 2);
+          const q = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < q.count; i++) u.setXY(i, q.getX(i) + a * 7, q.getZ(i) + q.getY(i));
+          put(paint(kind(g, 1), _c.copy(cWood).multiplyScalar(0.93 + 0.5 * Math.abs(a)).clone()), 0.62, 0.598, -0.05);
+        }
+        put(paint(box(0.05, 0.02, 0.46), cWood), 0.62, 0.562, -0.05);
+      }
       // and a shelf run out from it, on a leg of its own, for the picture postcards
       put(paint(box(0.88, 0.020, 0.17), cWood).rotateY(0.374), 0.883, 0.598, -0.347);
       put(paint(box(0.045, 0.588, 0.045), cWood).rotateY(0.374), 1.22, 0.294, -0.480);
@@ -1320,21 +1322,12 @@
     }
 
     // the radio — its own mesh: it is a ray target and the audio anchor
-    const radio = new THREE.Group();
+    const radio = radioSet(satin, cWood);
     {
-      const body = new THREE.Mesh(paint(box(0.3, 0.17, 0.1), col('#a9714a')), satin);
-      const grille = new THREE.Mesh(paint(box(0.16, 0.11, 0.012, 3), col(P.cream)), satin);
-      grille.position.set(-0.045, 0, 0.055);
-      const dial = new THREE.Mesh(paint(new THREE.CylinderGeometry(0.03, 0.03, 0.015, 8), col(P.sunset)), satin);
-      dial.rotation.x = Math.PI / 2; dial.position.set(0.09, 0.02, 0.055);
-      const ant = new THREE.Mesh(paint(new THREE.CylinderGeometry(0.004, 0.004, 0.3, 5), col('#555550')), satin);
-      ant.position.set(0.12, 0.22, -0.02); ant.rotation.z = -0.35;
-      radio.add(body, grille, dial, ant);
-      // on the side table, in world space
-      radio.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      const [rx, rz] = nook(0.62, -0.05);
-      radio.position.set(rx, 0.7, rz);
-      radio.rotation.y = NOOK_YAW + 0.5;
+      const [rx, rz] = nook(0.67, -0.075); radio.scale.setScalar(0.88);
+      radio.position.set(rx, 0.694, rz);
+      // its face to the chair. It stood with its back to you until v28.
+      radio.rotation.y = Math.atan2(chairP[0] - rx, chairP[2] - rz) + 0.30;
       scene.add(radio);
     }
 
@@ -1578,7 +1571,7 @@
       const flat = roof.toNonIndexed(); flat.computeVertexNormals(); drop(flat, lx, ly + 0.125, l.z);
       const ring = paint(new THREE.TorusGeometry(0.018, 0.004, 5, 12), iron); drop(ring, lx, ly + 0.172, l.z);
       for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) drop(paint(box(0.011, 0.2, 0.011, 0), iron), lx + a * 0.062, ly, l.z + b * 0.062);
-      const glass = paint(box(0.112, 0.185, 0.112, 0), (x, y) => _c.set('#ffdca8').multiplyScalar(1.15 - 0.5 * smooth(0, 0.1, Math.abs(y + 0.02))));
+      const glass = new THREE.BoxGeometry(0.112, 0.185, 0.112);
       glass.translate(lx, ly, l.z);
       lanternGlassGeos.push(glass);
       const pt = new THREE.PointLight(0xffbf7a, 0, 7, 1.8);
@@ -1587,30 +1580,15 @@
       lanternLights.push(pt);
     }
     const lanternGlassMat = new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.6, emissive: col('#ffbf7a'), emissiveIntensity: 0,
+      ...lampPaper(), roughness: 0.7, emissive: col('#ffffff'), emissiveIntensity: 0,
     });
     const lanternGlass = new THREE.Mesh(
       BGU.mergeGeometries(lanternGlassGeos), lanternGlassMat);
     island.add(lanternGlass);
 
     // ═══ MOOD TOTEM ═══ point + trigger (or M) — the island's one control
-    const totem = new THREE.Group();
-    const totemCapMat = new THREE.MeshStandardMaterial({
-      color: col(P.sunset), emissive: col(P.sunset), emissiveIntensity: 0.7, roughness: 0.5 });
-    const totemCap = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), totemCapMat);
+    const dayPole = dayPost(satin, cWood), totem = dayPole.group;
     {
-      const post = new THREE.Mesh(paint(box(0.16, 0.9, 0.16),
-        (x, y) => _c.copy(col('#b8a07c')).multiplyScalar(0.62 + 0.38 * smooth(-0.45, 0.1, y))), satin);
-      post.position.y = 0.45;
-      totem.add(post);
-      [P.sunset, P.teal, P.cream].forEach((c2, i) => {
-        const b = new THREE.Mesh(paint(box(0.2, 0.09, 0.2, 0), col(c2)), satin);
-        b.position.y = 0.34 + i * 0.18;
-        totem.add(b);
-      });
-      totemCap.position.y = 1.02;
-      totem.add(totemCap);
-      totem.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       totem.position.set(totemSpot.x, gy(totemSpot.x, totemSpot.z), totemSpot.z);
       scene.add(totem);
     }
@@ -1728,7 +1706,7 @@
         return { x: chairP[0], y: groundHeight(chairP[0], chairP[2]), z: chairP[2], yaw: NOOK_YAW };
       }
       if (spec.id === 'radio') {
-        const [rx, rz] = nook(0.62, -0.05);
+        const [rx, rz] = nook(0.67, -0.075); radio.scale.setScalar(0.88);
         return { x: rx, y: PAD_H + 0.61, z: rz, yaw: NOOK_YAW + 0.5 };   // the table top
       }
       if (spec.id === 'cove') return { x: 0, y: 0, z: 0, yaw: 0 };       // island origin
@@ -2856,7 +2834,7 @@
     });
     const postcard = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.13), postcardMat);
     {
-      const [px, pz] = nook(0.66, 0.16);
+      const [px, pz] = nook(0.60, 0.185);
       postcard.position.set(px, 0.66, pz);
       postcard.rotation.order = 'YXZ';
       postcard.rotation.y = NOOK_YAW - 1.65;               // turned to the sitter
@@ -3715,10 +3693,7 @@
         const d = b.userData, a = t * d.sp + d.ph;
         b.position.set(Math.cos(a) * d.r, d.y + Math.sin(t * 0.3 + d.ph) * 0.6, Math.sin(a) * d.r);
         b.rotation.y = -a + Math.PI / 2;
-        // one sine is a whole wingbeat, and it is the only thing that makes
-        // three triangles read as a bird rather than as a speck
-        b.children[0].rotation.z = Math.sin(t * 5 + d.ph) * 0.5;
-        b.children[1].rotation.z = -Math.sin(t * 5 + d.ph) * 0.5;
+        d.fly(t + d.ph * 5);
       }
       // the credit hangs over the radio and turns to face whoever is reading it
       if (plaque.visible) {
@@ -3742,8 +3717,8 @@
         book.position.set(bookRest.x, 0.075, bookRest.z);
         book.rotation.set(0, NOOK_YAW + 0.4, 0);
       }
-      totemCap.rotation.y = t * 0.6;
-      totemCapMat.emissiveIntensity = 0.55 + 0.3 * Math.sin(t * 2.1);
+      radio.userData.play(radioOn, dt);
+      dayPole.update(t, smooth(0.2, 1.6, cur.lantern));
       jungle.update(t, smooth(0.2, 1.6, cur.lantern));
       if (fireflies.material.opacity > 0.01) {
         const { base, ph, n } = fireflies.userData;

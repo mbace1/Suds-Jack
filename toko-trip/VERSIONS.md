@@ -24,6 +24,12 @@ polish."*
   It used to open facing the jungle. Turning and stepping now go round your
   head; before, one snap of the stick sent every later step the wrong way.
 - The welcome board is smaller, off to the side, and says two useful things.
+- **Things near the chair, made again** (`cove/js/props.js`): the radio is a
+  wooden set with a lit dial, and faces you (it had its back to the chair since
+  it was built); the striped block with a spinning gem is a driftwood post with
+  rope and a glass net-float, and still turns the day; paper lamps with a flame
+  in them; a boarded table; gulls that beat and glide; sand with grain at your
+  feet.
 
 Gate: `test/travel.cjs` presses the real buttons, there and back, in one session.
 
