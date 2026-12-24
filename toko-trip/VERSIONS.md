@@ -48,7 +48,7 @@ and the cove was rebuilt to stand beside it.
   them, the caustic sheet (the sand draws that light itself now), the env cube.
 - The arcade sign's post stands behind its screen, not through it.
 
-**The wood** (`wood/`). A snowy path by afternoon and by lantern light. Its
+**The wood** (`wood/`). A November afternoon, and a lantern night in snow. Its
 picture postcard lies on the cove's table; point at it to go.
 
 three.js is r188. On a Quest the cove draws at most about 415k triangles an
