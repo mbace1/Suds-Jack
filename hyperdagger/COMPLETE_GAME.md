@@ -1,7 +1,7 @@
 # Hyper Dagger: the plan for the complete game
 
 Written 23 December 2026. This is a plan. Nothing in it is built, except where it says so.
-Work items get their `HD-NNN` blocks in `QUEUE.md` when #644 and #645 are in, because both edit that file.
+Each release gets its `HD-NNN` block in `QUEUE.md` before its code starts.
 
 ## Decided by Mikael, 23 December 2026
 
@@ -10,12 +10,14 @@ Work items get their `HD-NNN` blocks in `QUEUE.md` when #644 and #645 are in, be
 3. **Season 1 is the small open disc.** About half today's radius, no obstacles, one skull type first, then spider, squid, brute and flying centipede. About 49 s is average, 90 s is great, 300 s is nearly impossible.
 4. **Season 2 is an island in the sea.** The wave sweeps over it and you jump it. The sea eats the shore during the run. Shots and waves carve one shared surface.
 
+5. **One rule for hits and time.** Three hits in Seasons 1 and 2, one hit in Season 3. The timer always counts up, in every season.
+
 Everything else below is a proposal. Numbers marked *start* are starting values to tune in play. Numbers marked *sim* come from bots in a headless simulation. No person has tested them, and no real phone or iPad has been measured.
 
 ## One language for all three seasons
 
 - The big number is always **time survived**, counting up.
-- **Hits left** are the same marks in the same place in every season. Proposal: three in Seasons 1 and 2, one in Season 3.
+- **Hits left** are the same marks in the same place in every season: three in Seasons 1 and 2, one in Season 3.
 - The kill counter stays visible under the clock (HD-008).
 - Hold fires, a short press jumps (HD-001). There is no burst.
 - A goal card names the goal in the buttons of the device in hand.
@@ -133,7 +135,7 @@ One release answers one question Mikael can judge in five minutes of play. One o
 
 | Release | The question | What is in it | Size |
 |---|---|---|---|
-| **v64** It fires | Does the controller shoot, and does the sky look right? | #644 and #645. Built and tested, waiting for a yes | S |
+| **v64** It fires | Does the controller shoot, and does the sky look right? | #644 and #645, merged 23 December 2026 | S |
 | **v65** The small disc | Do I want one more run at 40 seconds? | Season 1's disc, script and three hits, on today's bodies. The spawn director moves out of `main.js` first. New rules get a new record. TEST THIS DEVICE | L |
 | **v66** The road bites | Did the road make me jump? | One new landspeeder pull request, the seeded road, trucks that crash on their own | L |
 | **v67** Your sculpts, carved | Did my shot dig into it? | The matter module on brute, squid and spider. SDF by default | XL |
@@ -180,7 +182,6 @@ Asked two at a time, when their release starts. Each has a recommendation and no
 
 | For | Question | Recommendation |
 |---|---|---|
-| v65 | Three hits in Seasons 1 and 2, one in Season 3, and time always counts up? | Yes |
 | v65 | On a controller, should the trigger shoot at once? Jump has its own button. | Yes |
 | v66 | Must you cross the pile-up on foot? | Yes |
 | v66 | Hover glow in cyan or amber? | Cyan. Amber disappears into the sunset |

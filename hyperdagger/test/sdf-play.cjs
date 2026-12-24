@@ -148,6 +148,13 @@ s.listen(0, '127.0.0.1', async () => {
       const hold = () => cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 640, y: 260, id: 7 }] });
       const lift = () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       const killByPlay = async (setup, sec) => {
+        // count BEFORE the finger goes down: on a fast machine the parked skull
+        // is dead before the next evaluate starts, and its voxels went uncounted
+        await p.evaluate(() => {
+          const hd = window.__hd, burst = hd.debris.burst.bind(hd.debris);
+          const c = window.__thrown = { g0: hd.debug.getGibs().n, spray: 0, off: () => { hd.debris.burst = burst; } };
+          hd.debris.burst = (vox, ...rest) => { c.spray += vox.length; return burst(vox, ...rest); };
+        });
         if (gun) await hold();
         const r = await p.evaluate(async ([setup, sec]) => {
           const d = window.__hd.debug, hd = window.__hd, f = () => new Promise(r => requestAnimationFrame(r));
@@ -157,9 +164,7 @@ s.listen(0, '127.0.0.1', async () => {
           // a death hands its voxels to the physical gibs and the rest to the
           // debris spray; on season 3's road the gibs are off by design and
           // the spray takes all of them, so count both
-          const g0 = d.getGibs().n; let spray = 0;
-          const burst = hd.debris.burst.bind(hd.debris);
-          hd.debris.burst = (vox, ...rest) => { spray += vox.length; return burst(vox, ...rest); };
+          const thrown = window.__thrown;
           const t0 = d.getState().gameTime;
           for (let i = 0; i < 6000 && e.alive && d.getState().gameTime - t0 < sec; i++) {
             e.pos.copy(cam.position).addScaledVector(fwd(), 6); e.group.position.copy(e.pos); e.group.lookAt(cam.position);   // held in the eye line
@@ -169,8 +174,8 @@ s.listen(0, '127.0.0.1', async () => {
           // still running, and a few frames later it has killed some of them
           const minis = hd.enemies.filter(x => x.alive && x.radius < 0.5).map(x => x.sdfRoot?.userData.sdfVariant ?? null);
           for (let i = 0; i < 3; i++) await f();
-          hd.debris.burst = burst;
-          return { variant: e.sdfRoot?.userData.sdfVariant ?? 'released', dead: !e.alive, t: +(d.getState().gameTime - t0).toFixed(1), gibs: [g0, d.getGibs().n], spray, released: e.sdfRoot === null, minis };
+          thrown.off();
+          return { variant: e.sdfRoot?.userData.sdfVariant ?? 'released', dead: !e.alive, t: +(d.getState().gameTime - t0).toFixed(1), gibs: [thrown.g0, d.getGibs().n], spray: thrown.spray, released: e.sdfRoot === null, minis };
         }, [setup, sec]);
         if (gun) await lift();
         return r;
