@@ -56,6 +56,11 @@ Arrow-key camera fallback) or touch (left-stick move, right-stick free-look + fi
 > `/Suds-Jack/Skltr/`, linked from the gh-pages landing page. Copy the `skltr/` folder onto
 > `gh-pages` as `Skltr/` to update it.
 
+### Roust (`Roust/`)
+The shipping name of the game that tests as SKLTR, built clean beside it. Currently a **combat lab**:
+one room, three versions of close combat, a tester report. Chalk line on black, hero is Ronnie, colour
+is earned. Read `Roust/README.md` for the rules that hold; run `node Roust/tests/lab.mjs` after any change.
+
 ### Toko Drop — Gelatin Bullet-Hell Twin-Stick Shooter
 Top-down arena twin-stick shooter. Primary development is in **Unreal Engine 5.4** (started from the Top Down template), with a potential HTML5 prototype / Godot port planned.
 
