@@ -32,21 +32,28 @@ then *"Show"*. So: CloverPit's run on the bare Pajatso, in one bar after closing
 `art` paint, `main` page). English only until the shape is agreed; nothing links
 to it. The base machine, KUOPPA and the old pit are unchanged.
 
-- **Money is the score.** A coin costs a markka; the TAB (50 / 100 / 180) is due
+- **Money is the score.** A coin costs a markka; the TAB (45 / 80 / 140) is due
   after three rounds; the till pays 10% a round and never gives money back.
 - **Every round opens on a choice**: 14 coins and 1 ticket, or 7 and 3 tickets.
 - **The lever is a skill**: wobble 1.5 against the base machine's 5.
 - **Every stack pays**: each belongs to the nearest paying window, with a tag
   saying what is under it. A miss feeds the next win.
-- **Four walls**: till, machine, shelf (12 charms), door (locks, Toko's phone).
+- **Four walls**: till, machine, shelf (14 charms), door (locks, Toko's phone).
+- **TOKO'S COIN** (owner: *"Yes, add the nasty surprise next"*): the house's 666.
+  Some rounds (50 / 75 / 100% by lock) one coin of the hand is his, and shows
+  itself only when it is next. In a paying window it takes what you won this
+  round and have not banked; miss and he pays a ticket. The till shuts while it
+  is in the slot, so banking (a coin of the hand, mid-round) has to come BEFORE.
+  A tilt counts as caught. At this spring a random pull is caught 43% of the
+  time, the worst spot 76%, the safest (about 95% power) 21%.
 
-Bots (`test/valorun.mjs 200`), locks 1/2/3 opened: random 72/5/0%, aims without
-charms 96/51/0, charms without aim 92/73/31, both 99/99/81.
-Gates: `test/valo.mjs` (33), `test/valo.cjs` (13).
+Bots (`test/valorun.mjs 200`), locks 1/2/3 opened: random 67/6/0%, aims without
+charms 92/34/0, charms without aim 81/46/19, both 98/90/58, both but never
+learned to miss his coin 97/72/29, both and banks mid-round 99/96/66.
+Gates: `test/valo.mjs` (46), `test/valo.cjs` (16).
 
-Open: is the third round tense for a PERSON; a house threat like CloverPit's 666
-(there is none yet); locks 4 to 8; fi / ja; the left R, which the guide's tip
-covers, still never catches a coin.
+Open: is it tense for a PERSON; locks 4 to 8; fi / ja; the left R, which the
+guide's tip covers, still never catches a coin.
 
 ## 1. Regular Pajatso — v3, SHIPPED
 

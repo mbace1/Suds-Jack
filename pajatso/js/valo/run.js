@@ -32,6 +32,7 @@ export class Valo extends Pajatso {
     super({ seed, coins: D.START.pocket, mods: { ...BASE_FACE, wobble: D.WOBBLE }, pot: D.POT });
     this.shelfRng = makeRng((Math.imul(this.seed, 2654435761) ^ 0x51ed270b) >>> 0);
     this.phoneRng = makeRng((this.seed * 7 + 0x2545f491) >>> 0);
+    this.tokoRng = makeRng((this.seed * 31 + 0x1b873593) >>> 0);
     this.tickets = D.START.tickets;
     this.till = 0;
     this.lock = 1; this.round = 1;
@@ -40,7 +41,11 @@ export class Valo extends Pajatso {
     this.charms = []; this.deals = [];
     this.offers = []; this.calls = [];
     this.wins = 0; this.streak = 0; this.roundWon = 0;
-    this.run = { shots: 0, won: 0, biggest: 0, pottis: 0, paid: 0, interest: 0 };
+    this.risk = 0;                 // won this round and not in the till: what Toko's coin can take
+    this.black = false;            // the next coin (or the one in play) is his
+    this.blackAt = null;           // how many coins are left when it turns up
+    this.metToko = false;
+    this.run = { dodged: 0, taken: 0, shots: 0, won: 0, biggest: 0, pottis: 0, paid: 0, interest: 0 };
     this.recompute();
     this.stock();
     this.phase = 'choose';
@@ -104,11 +109,39 @@ export class Valo extends Pajatso {
     this.coins -= h.cost; this.tickets += h.tickets;
     this.hand = this.handSize = h.coins;
     this.wins = 0; this.streak = 0; this.roundWon = 0;
+    this.risk = 0; this.black = false; this.blackAt = this.drawBlack(h.coins);
     if (this.rules.feed) this.feed(this.rules.feed);
     this.phase = 'idle';
     this.events.push({ t: 'round', hand: id, coins: h.coins, tickets: h.tickets });
     return true;
   }
+  // where in the hand his coin is, or nowhere. Never the first round of a run;
+  // and by the third you have met him, so the first tab is never paid in ignorance
+  drawBlack(n) {
+    const roll = this.tokoRng.next(), spot = this.tokoRng.next();
+    if (this.lock === 1 && this.round === 1) return null;
+    const sure = this.lock === 1 && this.round === D.ROUNDS && !this.metToko;
+    if (!sure && roll >= D.TOKO.chance[this.lock - 1] + this.rules.tokoOdds) return null;
+    // not before a third of the hand is shot (nothing to lose yet), not the last coin
+    const most = Math.max(2, Math.ceil(n * 0.67));
+    return 2 + Math.floor(spot * (most - 1));
+  }
+  // what he would take right now
+  get atStake() { return half(Math.min(this.coins, this.risk) * D.TOKO.takes * this.rules.takes); }
+  // his coin is off the face: caught in a paying window (or tilted), or away
+  tokoDone(caught, at) {
+    this.black = false; this.blackAt = null;
+    if (caught) {
+      const n = this.atStake;
+      this.coins -= n; this.risk = 0; this.run.taken += n;
+      this.events.push({ t: 'taken', n, ...at });
+    } else {
+      const n = D.TOKO.nerve + this.rules.nerve;
+      this.tickets += n; this.run.dodged++;
+      this.events.push({ t: 'dodged', tickets: n, ...at });
+    }
+  }
+
   // the house's own coins, spread from the middle stack outward
   feed(n) {
     const order = this.pot.map((_, k) => k).sort((a, b) => Math.abs(a - 6) - Math.abs(b - 6));
@@ -129,6 +162,7 @@ export class Valo extends Pajatso {
     super.onBoard(ev);
   }
   window(p) {
+    if (this.black) return this.tokoDone(p.pay !== 'R', { x: p.x, y: p.y, cup: p.id });
     if (p.pay === 'R') {
       this.hand += 1;
       this.events.push({ t: 'win', pay: 0, column: 0, cup: p.id, kind: 'R', x: p.x, y: p.y });
@@ -137,7 +171,7 @@ export class Valo extends Pajatso {
     const mult = this.mult(), pay = this.worth(p.id);
     let column = 0;
     for (const k of this.takes(p.id)) { column += this.pot[k]; this.pot[k] = 0; }
-    this.coins += pay;
+    this.coins += pay; this.risk += pay;
     this.wins++; this.streak++;
     this.roundWon += pay;
     this.run.won += pay; this.run.biggest = Math.max(this.run.biggest, pay);
@@ -145,10 +179,27 @@ export class Valo extends Pajatso {
     this.stats.hits[p.id] = (this.stats.hits[p.id] ?? 0) + 1;
     this.events.push({ t: 'win', pay, column, mult, cup: p.id, kind: p.pay, x: p.x, y: p.y });
   }
-  intoPot(k, x) { this.streak = 0; super.intoPot(k, x); }
+  intoPot(k, x) {
+    // his coin never joins the pot; and shaking the machine at him is no way out
+    if (this.black) return this.tokoDone(this.tilted, { x, y: 30 });
+    this.streak = 0; super.intoPot(k, x);
+  }
+  nudge(dx, dy) {
+    const c = this.board.coins[0];
+    this.tilted = !!c && (c.nudges ?? 0) + 1 > this.nudgesFree;
+    const ok = super.nudge(dx, dy);
+    this.tilted = false;
+    return ok;
+  }
+  arrive() {
+    if (this.black || this.blackAt == null || this.hand > this.blackAt) return;
+    this.black = true; this.metToko = true;
+    this.events.push({ t: 'black', stake: this.atStake });
+  }
 
   settle() {
-    if (this.canSpend) { this.phase = 'idle'; this.events.push({ t: 'ready' }); return; }
+    if (this.canSpend) { this.phase = 'idle'; this.events.push({ t: 'ready' }); this.arrive(); return; }
+    this.risk = 0; this.black = false; this.blackAt = null;
     const interest = this.nextInterest;
     this.till += interest; this.run.interest += interest;
     const last = this.round === D.ROUNDS;
@@ -160,11 +211,18 @@ export class Valo extends Pajatso {
 
   // ── the till ──────────────────────────────────────────────────────────
   // money goes in and does not come out, except as the tab
+  // Mid-round it costs a coin of the hand (the barman's trouble), and while
+  // Toko's coin is in the slot the till is shut: bank before you see it.
+  get tillOpen() { return !this.inFlight && !this.black && (['choose', 'due'].includes(this.phase) || (this.phase === 'idle' && this.hand > D.RUNNER)); }
   deposit(n) {
     const v = half(Math.min(n, this.coins));
+    if (!this.tillOpen) return 0;
     if (v <= 0 || this.inFlight || ['won', 'fell', 'phone'].includes(this.phase)) return 0;
+    if (this.phase === 'idle') this.hand -= D.RUNNER;
     this.coins -= v; this.till += v;
+    this.risk = Math.max(0, this.risk - v);      // what you won goes in first
     this.events.push({ t: 'deposit', n: v });
+    if (this.phase === 'idle') this.arrive();
     return v;
   }
   pay() {

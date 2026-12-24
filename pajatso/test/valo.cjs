@@ -30,6 +30,14 @@ const check = (n, ok, x = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'ok
   check('a charm is bought off the shelf and hangs on the hooks', await p.evaluate(() => __va.game.charms.length === 1 && __va.view.mine[0].visible));
   const small = await p.evaluate(() => [...document.querySelectorAll('#panel button')].filter(b => b.getBoundingClientRect().height < 43.5).length);
   check('every button is a thumb tall', small === 0, `${small} short`);
+  // Toko's coin
+  await p.click('[data-go=machine]'); await turned();
+  await p.evaluate(() => { const g = __va.game; g.charms = []; g.recompute(); g.coins = 30; g.risk = 18; g.blackAt = g.hand; g.arrive(); }); await p.waitForTimeout(500);
+  check('his coin waits in the lane, his face is the knob, and it says what is at stake', await p.evaluate(() => __va.view.waiting.visible && document.body.classList.contains('black') && /18 mk/.test(document.querySelector('#side').textContent)));
+  await p.click('[data-go=till]'); await turned(); check('the till is shut to you', await p.evaluate(() => !document.querySelector('[data-act^="put:"]')));
+  await p.click('[data-go=machine]'); await turned();
+  await p.evaluate(() => { const g = __va.game; g.window(g.L.byId.w3); }); await p.waitForTimeout(500);
+  check('caught, he takes it and shows himself', await p.evaluate(() => __va.game.coins === 12 && __va.view.ghost.material.opacity > 0 && !document.body.classList.contains('black')));
   await p.click('[data-go=till]'); await turned();
   await p.evaluate(() => { __va.game.till = 50; }); await p.waitForTimeout(300);
   check('mid-round the till says why it will not take the tab', /coins are spent/.test(await p.locator('[data-act=pay]').textContent()));

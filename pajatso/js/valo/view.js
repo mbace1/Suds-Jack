@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { View } from '../classic/view.js?v=11';
 import { FACE } from '../classic/layout.js?v=11';
-import { tillWall, shelfWall, doorWall, charmCanvas, tagCanvas, tillCanvas, WALL } from './art.js?v=11';
+import { BOARD } from '../board.js?v=11';
+import { tillWall, shelfWall, doorWall, charmCanvas, tagCanvas, tillCanvas, tokoCanvas, WALL } from './art.js?v=11';
 
 export const STATIONS = ['till', 'machine', 'shelf', 'door'];
 const YAW = { till: Math.PI / 2, machine: 0, shelf: -Math.PI / 2, door: Math.PI };
@@ -61,6 +62,14 @@ export class BarView extends View {
     const dial = new THREE.Mesh(new THREE.CircleGeometry(3.6, 24), flat(0xa89a78)); dial.position.set(0, -2, 2.1); phone.add(dial);
     // the tags over the stacks
     this.tags = [];
+    // TOKO'S COIN: his own coin in the lane, a red bulb behind every window
+    // that would give it to him, and his face on the glass when it does
+    const face = this.tex(tokoCanvas()), rim = new THREE.MeshBasicMaterial({ color: 0xf0027f, toneMapped: false }), side = new THREE.MeshBasicMaterial({ map: face, toneMapped: false });
+    this.tokoMat = [rim, side, side];
+    this.waiting = new THREE.Mesh(this.coinGeo, this.tokoMat); this.waiting.visible = false; this.scene.add(this.waiting);
+    this.alarms = [];
+    this.ghost = new THREE.Mesh(new THREE.CircleGeometry(24, 48), new THREE.MeshBasicMaterial({ map: face, transparent: true, opacity: 0, depthWrite: false, depthTest: false, toneMapped: false }));
+    this.ghost.position.set(1.5, 42, 6); this.ghost.renderOrder = 9; this.scene.add(this.ghost); this.ghostT = 0; this.dark = 0;
   }
   coinGeo0() { const g = this.coinGeo.clone(); g.rotateX(Math.PI / 2); return g; }
 
@@ -73,6 +82,11 @@ export class BarView extends View {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 3.4), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
       m.position.set((x0 + x1) / 2, FACE.COL_TOP + 2.2, 2.35); this.scene.add(m);
       return { id, c, tex, m, w, n: null, hot: null };
+    });
+    for (const a of this.alarms) { this.scene.remove(a); a.geometry.dispose(); a.material.dispose(); }
+    this.alarms = this.L.pockets.filter(p => p.window != null && p.pay !== 'R').map(p => {
+      const a = new THREE.Mesh(new THREE.PlaneGeometry(p.w + 1.4, 5.6), new THREE.MeshBasicMaterial({ color: 0xf0027f, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+      a.position.set(p.x, p.y - 1.6, 0.09); this.scene.add(a); return a;
     });
   }
 
@@ -87,6 +101,7 @@ export class BarView extends View {
     }
   }
 
+  haunt() { this.ghostT = 1.8; }
   turnTo(id) { this.station = id; }
   get turned() { return Math.abs(wrap(YAW[this.station] - this.yaw)) < 0.03; }
 
@@ -103,7 +118,22 @@ export class BarView extends View {
     if (g.phase === 'fell') { this.dropT += dt; this.camera.position.y -= 160 * this.dropT * this.dropT; this.camera.rotation.x = -Math.min(0.5, this.dropT * 0.5); } else this.dropT = 0;
     // VALOMERKKI: the lights flash when the tab is due, and sit low until it is paid
     const due = g.phase === 'due' ? 0.62 + 0.38 * Math.sign(Math.sin(time * 5)) * Math.max(0, 1 - (this.dueT = (this.dueT ?? 0) + dt) / 2.4) : (this.dueT = 0, 1);
-    for (const [l, k] of this.lampsOn) l.intensity = k * due;
+    for (const [l, k] of this.lampsOn) l.intensity = k * due * (1 - 0.62 * this.dark);
+
+    // his coin: the room drops, the windows that pay turn on you
+    this.dark += ((g.black ? 1 : 0) - this.dark) * Math.min(1, dt * 5);
+    const beat = 0.5 + 0.5 * Math.sin(time * 7);
+    for (const a of this.alarms) a.material.opacity = this.dark * (0.38 + 0.4 * beat);
+    const mats = g.black ? this.tokoMat : this.coinMat;
+    if (this.coin.material !== mats) this.coin.material = mats;
+    this.waiting.visible = g.black && !g.inFlight;
+    if (this.waiting.visible) { this.waiting.position.set(-BOARD.R + FACE.LANE / 2, 7.2 + beat * 0.5, 1.2); this.waiting.scale.setScalar(1.15); }
+    if (this.ghostT > 0) {
+      this.ghostT -= dt; const u = 1 - this.ghostT / 1.8, near = this.cam.d / this.whole.d;
+      // held in the middle of the picture however close the camera still is
+      this.ghost.position.set(this.cam.x + (1.5 - this.whole.x) * near, this.cam.y + (44 - this.whole.y) * near, 6);
+      this.ghost.material.opacity = Math.min(1, u * 9) * Math.min(1, (1 - u) * 2.5) * 0.95; this.ghost.scale.setScalar((0.55 + 0.6 * Math.min(1, u * 5) + u * 0.12) * near); this.ghost.rotation.z = Math.sin(u * 30) * 0.05 * (1 - u);
+    } else this.ghost.material.opacity = 0;
 
     for (const t of this.tags) {
       const n = g.takes(t.id).reduce((a, k) => a + g.pot[k], 0), hot = n >= 12;

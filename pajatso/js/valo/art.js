@@ -3,6 +3,8 @@
 // Light is PAINTED into every wall (a pool that falls to near-black), so the
 // room is dark everywhere the lamp is not and no station needs its own rig.
 
+import { drawBadge } from '../../../toko/js/face.js';   // the brand's own mark, from the site's toko/
+
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const rnd = seed => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 export const WALL = { w: 170, h: 150, px: 8 };      // world units, and pixels per unit
@@ -89,6 +91,8 @@ const P = {
   spare(g) { g.fillStyle = '#4a6a48'; g.beginPath(); g.moveTo(28, 34); g.lineTo(100, 34); g.lineTo(100, 88); g.lineTo(64, 110); g.lineTo(28, 88); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#e0aa30'; dot(g, 50, 32, 14, true); dot(g, 78, 30, 14, true); g.fillStyle = '#5d8159'; g.fillRect(26, 36, 76, 16); g.strokeRect(26, 36, 76, 16); },
   book(g) { g.fillStyle = '#f0e6cc'; g.fillRect(36, 28, 64, 80); g.strokeRect(36, 28, 64, 80); g.fillStyle = '#24507a'; g.fillRect(28, 22, 64, 80); g.strokeRect(28, 22, 64, 80); g.fillStyle = '#ffd76a'; g.font = `900 34px ${F}`; g.textAlign = 'center'; g.fillText('%', 60, 74); },
 };
+P.cat = g => { g.fillStyle = '#1c1a22'; g.beginPath(); g.moveTo(26, 22); g.lineTo(48, 42); g.lineTo(80, 42); g.lineTo(102, 22); g.lineTo(104, 78); g.quadraticCurveTo(64, 126, 24, 78); g.closePath(); g.fill(); g.lineWidth = 3; g.strokeStyle = '#ff5ab0'; g.stroke(); g.fillStyle = '#ffe06a'; for (const x of [46, 82]) { g.beginPath(); g.ellipse(x, 68, 11, 8, 0, 0, 7); g.fill(); } g.fillStyle = '#120804'; for (const x of [46, 82]) g.fillRect(x - 2, 60, 4, 16); g.fillStyle = '#ff5ab0'; g.fillRect(59, 84, 10, 6); g.strokeStyle = '#120804'; g.lineWidth = 5; };
+P.sock = g => { g.save(); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 48; path(g, [[52, 30], [52, 82], [88, 92]]); g.strokeStyle = '#c8bfa8'; g.lineWidth = 38; path(g, [[52, 30], [52, 82], [88, 92]]); g.restore(); g.fillStyle = '#b5442a'; g.fillRect(29, 22, 46, 15); g.strokeRect(29, 22, 46, 15); g.fillStyle = '#e0aa30'; dot(g, 44, 18, 11, true); dot(g, 62, 15, 11, true); };
 function dot(g, x, y, r, line) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (line) g.stroke(); }
 function path(g, p) { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
 function coin(g, x, y, r, col, s) { g.fillStyle = col; dot(g, x, y, r, true); g.lineWidth = 3; g.beginPath(); g.arc(x, y, r - 8, 0, 7); g.stroke(); g.fillStyle = '#2a1405'; g.font = `900 ${s.length > 1 ? r * 0.62 : r}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y + 2); }
@@ -100,6 +104,17 @@ export function charmCanvas(id) {
   g.strokeStyle = '#120804'; g.lineWidth = 5; g.lineJoin = 'round';
   P[id]?.(g);
   return (cache[id] = c);
+}
+
+// TOKO'S COIN: black, a magenta rim, his face struck into it
+let _toko = null;
+export function tokoCanvas() {
+  if (_toko) return _toko;
+  const [c, g] = mk(256, 256);
+  g.fillStyle = '#0a0a0c'; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = '#f0027f'; g.lineWidth = 12; g.beginPath(); g.arc(128, 128, 116, 0, 7); g.stroke();
+  drawBadge(g, 128, 128, 98, { ground: '#0a0a0c', ink: '#f0027f' });
+  return (_toko = c);
 }
 
 // the enamel tag over a window's stacks: how many markka stand under it

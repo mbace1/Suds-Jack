@@ -7,6 +7,7 @@ import { Valo, CHARM, DEAL, DATA as D } from './run.js?v=11';
 import { BarView, STATIONS } from './view.js?v=11';
 import { mountTable, store, $, buzz, seedFrom, mk, sfx, initAudio } from '../classic/table.js?v=11';
 import { extend } from '../classic/lang.js?v=11';
+import { tokoCanvas } from './art.js?v=11';
 
 extend({ en: {
   vHand: 'Buy a handful of coins. The long one gives you <b>more pulls</b>, the short one <b>more tickets</b>.',
@@ -14,6 +15,7 @@ extend({ en: {
   vStacks: 'The <b>tags</b> are what each window has under it. A win takes its number and that stack.',
   vMiss: 'A coin that misses joins the stack it falls on, so a miss feeds the next win.',
   vTill: 'Money in the <b>till</b> earns interest and pays the tab. You cannot take it back out.',
+  vBlack: 'The black coin is <b>Toko’s</b>. In a window that pays, he takes what you won this round. For one pull, <b>miss</b>: R and the pot are safe, and a tap still nudges it.',
   vShelf: '<b>Tickets</b> buy charms. Shorter rounds hand out more tickets.',
 } });
 
@@ -27,7 +29,7 @@ const m = n => `${mk(n)} mk`;
 const table = mountTable({
   game: () => game, view,
   marksKey: 'pajatso.valo.marks',
-  tips: { pull: 'vHand', lever: 'vPull', stacks: 'vStacks', miss: 'vMiss', till: 'vTill', shelf: 'vShelf' },
+  tips: { pull: 'vHand', lever: 'vPull', stacks: 'vStacks', miss: 'vMiss', black: 'vBlack', till: 'vTill', shelf: 'vShelf' },
   onEvent, hud,
   onBegin: () => { side(); },
   blocked: () => view.station !== 'machine' || !['idle', 'flight'].includes(game.phase),
@@ -90,12 +92,14 @@ const PANELS = {
     }
     if (game.phase === 'due') return `<div class="say">The lights are flashing. The tab is due.</div>${act('go:till', 'TURN TO THE TILL')}`;
     if (game.phase === 'phone') return `<div class="say toko">A phone is ringing by the door.</div>${act('go:door', 'TURN TO THE DOOR')}`;
-    return `<div id="coinsLeft">${game.hand} <small>coin${game.hand === 1 ? '' : 's'} left · round ${game.round} of ${D.ROUNDS}</small></div>${tabLine()}`;
+    if (game.black) return `<div class="say toko"><b>Toko’s coin is next.</b> ${game.atStake > 0 ? `If it pays, he takes <b>${m(game.atStake)}</b>.` : 'Nothing on you to take, this time.'} Miss, and he owes you ${D.TOKO.nerve + game.rules.nerve} ticket${D.TOKO.nerve + game.rules.nerve > 1 ? 's' : ''}.</div>${tabLine()}`;
+    return `<div id="coinsLeft">${game.hand} <small>coin${game.hand === 1 ? '' : 's'} left · round ${game.round} of ${D.ROUNDS}</small></div>${game.risk > 0 ? `<div class="tab">Won and not in the till: <b>${mk(Math.min(game.coins, game.risk))}</b></div>` : ''}${tabLine()}`;
   },
   till() {
-    const need = Math.max(0, game.tab - game.till), open = ['choose', 'idle', 'due'].includes(game.phase);
+    const need = Math.max(0, game.tab - game.till), open = game.tillOpen;
+    if (game.black) return `${tabLine()}<div class="say toko">The barman will not open the till while Toko’s coin is in the machine.</div>${act('go:machine', 'BACK TO THE MACHINE', '', { cls: 'dim' })}`;
     const spare = game.phase === 'due' ? 0 : game.roundsLeft * D.EARLY_TICKETS;
-    const line = game.phase === 'due' && game.doomed ? `<div class="say">You are ${m(need - game.coins)} short. The barman looks at the floor under you.</div>` : `${tabLine()}${game.phase === 'due' ? '' : `<div class="tab">Pays ${m(game.nextInterest)} interest at the end of the round.</div>`}`;
+    const line = game.phase === 'due' && game.doomed ? `<div class="say">You are ${m(need - game.coins)} short. The barman looks at the floor under you.</div>` : `${tabLine()}${game.phase === 'due' ? '' : `<div class="tab">Pays ${m(game.nextInterest)} interest at the end of the round.${game.phase === 'idle' ? ' Banking mid-round costs a coin.' : ''}</div>`}`;
     if (game.doomed) return `${line}${act('fall', 'TURN OUT YOUR POCKETS')}`;
     return `${line}<div class="acts">${act('put:5', '+5', '', { cls: 'dim', off: !open || game.coins < 5 })}${need > 0 && game.coins >= need ? act('put:need', `+${mk(need)}`, 'what is owed', { cls: 'dim', off: !open }) : ''}${act('put:all', 'ALL', m(game.coins), { cls: 'dim', off: !open || game.coins <= 0 })}</div>
       ${act('pay', 'PAY THE TAB', game.canPay && spare ? `early: +${spare} tickets` : game.canPay ? 'a lock opens' : need > 0 ? `${m(need)} to go` : 'when your coins are spent', { cls: 'gold', off: !game.canPay })}`;
@@ -156,6 +160,7 @@ function hud() {
   $('coins').querySelector('b').textContent = mk(game.coins);
   $('tickets').querySelector('b').textContent = game.tickets;
   document.body.classList.toggle('due', game.phase === 'due');
+  if (document.body.classList.contains('black') !== game.black) document.body.classList.toggle('black', game.black);
   document.body.classList.toggle('fell', game.phase === 'fell');
   side();
   if (game.phase === 'phone' && !game.answered && table.st.time - (hud.rang ?? -9) > 2.8) { hud.rang = table.st.time; sfx.ring(); buzz([60, 80, 60]); }
@@ -192,6 +197,9 @@ function onEvent(ev) {
     case 'returned': sfx.beep(); break;
     case 'nudge': sfx.rattle(); buzz(20); table.pop(ev.x, ev.y + 3, `nudge ${'●'.repeat(Math.max(0, ev.left))}`); break;
     case 'tilt': sfx.foul(); buzz([120, 60, 120]); table.toast('TILT', 'the coin is the machine’s', '', 1600); break;
+    case 'black': sfx.powerDown(); setTimeout(() => sfx.voice(), 350); buzz([40, 60, 40, 60, 160]); table.toast('TOKO’S COIN', ev.stake > 0 ? `${m(ev.stake)} at stake: miss on purpose` : 'miss on purpose', 'toko', 2000); table.tip('black'); break;
+    case 'taken': view.haunt(); sfx.bandit(false); buzz([200, 60, 300]); table.toast(ev.n ? `−${mk(ev.n)}` : 'NOTHING?', ev.n ? 'Toko thanks you' : 'he will be back', 'toko taken', 2200); break;
+    case 'dodged': sfx.feverEnd(); buzz(30); table.pop(ev.x, ev.y + 4, `+${ev.tickets} ticket${ev.tickets > 1 ? 's' : ''}`); table.toast('MISSED', 'he pays up', '', 1300); break;
     case 'roundEnd': table.toast(`+${mk(ev.won)}`, `round ${ev.round} over${ev.interest ? ` · the till pays ${m(ev.interest)}` : ''}`, '', 2000); break;
     case 'due': sfx.powerDown(); buzz([200, 100, 200]); setTimeout(() => table.toast('VALOMERKKI', `the tab is due: ${m(game.tab)}`, 'reach', 2600), 2000); break;
     case 'deposit': sfx.deposit(); buzz(14); break;
@@ -208,7 +216,7 @@ function ending(won, short) {
   const r = game.run;
   $('endSheet').innerHTML = `<h1 class="t">${won ? 'THREE LOCKS' : 'THE FLOOR OPENS'}</h1>
     <div class="sub">${won ? 'Five to go. This is as far as the first slice reaches.' : `${m(short)} short on lock ${game.lock}`}</div>
-    <div class="stats"><span>Coins shot <b>${r.shots}</b></span><span>Won <b>${mk(r.won)}</b></span><span>Biggest win <b>${mk(r.biggest)}</b></span><span>POTTI <b>${r.pottis}</b></span><span>Tabs paid <b>${mk(r.paid)}</b></span><span>Interest <b>${mk(r.interest)}</b></span></div>
+    <div class="stats"><span>Coins shot <b>${r.shots}</b></span><span>Won <b>${mk(r.won)}</b></span><span>Biggest win <b>${mk(r.biggest)}</b></span><span>POTTI <b>${r.pottis}</b></span><span>Tabs paid <b>${mk(r.paid)}</b></span><span>Interest <b>${mk(r.interest)}</b></span><span>Toko took <b>${mk(r.taken)}</b></span><span>Toko missed <b>${r.dodged}</b></span></div>
     <div class="btns"><button class="big" id="again">ANOTHER NIGHT</button></div>`;
   $('end').hidden = false;
   store.set('pajatso.valo.best', Math.max(store.get('pajatso.valo.best', 0), game.lock - 1));
@@ -220,6 +228,8 @@ function fresh() {
   picked = null; $('end').hidden = true; table.resume(); hud();
 }
 $('restart').addEventListener('click', fresh);
+// on his pull the lever's knob is his face
+document.documentElement.style.setProperty('--toko', `url(${tokoCanvas().toDataURL()})`);
 
 window.__va = {
   get game() { return game; }, view, table, turn,
