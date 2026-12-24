@@ -50,10 +50,10 @@ import {
   Fn, uniform, attribute, texture, uv, vec2, vec3, vec4, float, normalize, dot, length, max, min, clamp, pow, sqrt,
   mix, cameraViewMatrix, varying, select, positionGeometry, step, smoothstep, mrt, fwidth, dFdx, dFdy, exp, abs, normalLocal, cameraPosition, positionWorld,
 } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=194';
-import { GooSim, BODY, STAMP, wallLen, WALL_N, WALL_T, clearAt } from './goo-sim.js?v=194';
-import { GEL_SUN, GEL_GLINT } from './gel.js?v=194';
-import { pickStyle, grainAt } from './style.js?v=194';
+import { TUNING } from '../tuning.js?v=195';
+import { GooSim, BODY, STAMP, wallLen, WALL_N, WALL_T, clearAt } from './goo-sim.js?v=195';
+import { GEL_SUN, GEL_GLINT } from './gel.js?v=195';
+import { pickStyle, grainAt } from './style.js?v=195';
 
 const T = TUNING, G = T.goo;
 const MAX_BODIES = 256;
@@ -144,7 +144,8 @@ export class Goo {
       const wcOut = vec4(wCol.mul(wWet).add(wDryCol.mul(wDryK).mul(float(1).sub(wWet))).div(max(wA, 1e-4)), wA);
       return pickStyle(vec4(col, a), celOut, wcOut);
     })();
-    mat.colorNode = out.rgb; mat.opacityNode = out.a;
+    this.wOld = uniform(1);   // v195: the goo on the walls goes dim with the rail once the walls have moved in from it
+    mat.colorNode = out.rgb; mat.opacityNode = out.a.mul(this.wOld);
     this.strip = new THREE.Mesh(geo, mat);
     this.strip.frustumCulled = false; this.strip.renderOrder = 2;
     this.scene.add(this.strip);

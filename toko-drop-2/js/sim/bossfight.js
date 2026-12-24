@@ -11,12 +11,12 @@
 //   w.fight  { kind, t, seen, done, tiers, hp, max, ids, x, z, grade, bonus }
 //            v157, an ENDURANCE boss: + { endure, hold, left, dealt, prev, hits0, hits } and tiers are HITS
 //   events   bossDown { kind, grade, time, bonus, tiers }
-import { TUNING } from '../tuning.js?v=194';
-import { BOSS_TIERS } from '../tuning/bossfights.js?v=194';
-import * as pickups from './pickups.js?v=194';
-import { endsWorld, endsRun } from './worlds.js?v=194';
-import { kindOf } from './species/bosskit.js?v=194';
-import { BOSS_KINDS } from '../tuning/bosskinds.js?v=194';
+import { TUNING } from '../tuning.js?v=195';
+import { BOSS_TIERS } from '../tuning/bossfights.js?v=195';
+import * as pickups from './pickups.js?v=195';
+import { endsWorld, endsRun } from './worlds.js?v=195';
+import { kindOf } from './species/bosskit.js?v=195';
+import { BOSS_KINDS } from '../tuning/bosskinds.js?v=195';
 
 const T = TUNING;
 const ORDER = ['S', 'A', 'B', 'C'];

@@ -1,7 +1,7 @@
 // audio.js — synthesised, never sampled. Every voice goes through one master
 // gain, so mute really mutes and a sound added later inherits it. Browsers
 // keep audio asleep until a gesture; unlock() is called from the first one.
-import { TUNING } from './tuning.js?v=194';
+import { TUNING } from './tuning.js?v=195';
 
 const A = TUNING.audio;
 
@@ -56,13 +56,32 @@ export class Sound {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.02);
   }
-  _hiss(dur, vol, f0, f1, q = 1) {
+  _hiss(dur, vol, f0, f1, q = 1, when = 0) {
     if (!this.ctx) return;
-    const t = this.ctx.currentTime, s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    const t = this.ctx.currentTime + when, s = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
     s.buffer = this._noise; f.type = 'bandpass'; f.Q.value = q;
     f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(40, f1), t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
     s.connect(f); f.connect(g); g.connect(this.master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  }
+
+  // v195: a pod's shot (TUNING.shots.of[…].sound): every `every`th volley speaks, each a hair off the last (`vary`), so
+  // twenty minutes of it is not one sample; a `hold` is a single voice kept sounding while the volleys come
+  _weapon(V) {
+    if (!this.ctx) return;
+    if (V.hold) { this._hold(V.hold); return; }
+    if (this._shot++ % (V.every ?? 1)) return;
+    const k = 1 + (Math.random() * 2 - 1) * (V.vary ?? 0);
+    for (const [type, f0, f1, dur, vol, when = 0] of V.tones ?? []) this._tone(type, f0 * k, f1 * k, dur, vol, when);
+    if (V.hiss) { const [dur, vol, f0, f1, q] = V.hiss; this._hiss(dur, vol, f0 * k, f1 * k, q); }
+  }
+  // one voice, made at the first shot and let go `time` s after the last
+  _hold({ type, f, vol, time, from, ease, sink }) {
+    const t = this.ctx.currentTime; let H = this._held;
+    if (H?.ctx !== this.ctx) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = type; o.frequency.value = f; g.gain.value = 0; o.connect(g); g.connect(this.master); o.start(t); H = this._held = { ctx: this.ctx, o, g, end: -1 }; }
+    if (t > H.end) { H.since = t; H.o.frequency.cancelScheduledValues(t); H.o.frequency.setValueAtTime(f * from, t); H.o.frequency.exponentialRampToValueAtTime(f, t + ease * 4); }   // (it starts a little sharp and settles)
+    const v = vol * (1 - (1 - sink[1]) * Math.min(1, (t - H.since) / sink[0]));
+    H.g.gain.cancelScheduledValues(t); H.g.gain.setTargetAtTime(v, t, ease); H.g.gain.setTargetAtTime(0, t + time, ease * 1.6); H.end = t + time + ease * 4;
   }
 
   // one call per sim event
@@ -75,7 +94,12 @@ export class Sound {
       case 'uiMove': if (A.ui > 0) this._tone('triangle', 1320, 1320, 0.03, 0.03 * A.ui); break;
       case 'uiPick': if (A.ui > 0) { this._tone('triangle', 660, 660, 0.06, 0.06 * A.ui); this._tone('triangle', 990, 990, 0.09, 0.06 * A.ui, 0.05); } break;
       case 'uiBack': if (A.ui > 0) { this._tone('triangle', 660, 660, 0.06, 0.05 * A.ui); this._tone('triangle', 440, 440, 0.09, 0.05 * A.ui, 0.05); } break;
-      case 'shot': if ((this._shot++ & 1) === 0) this._tone('square', 1500, 900, 0.035, 0.035); break;
+      case 'shot': {
+        const V = TUNING.shots.of[e.fam]?.sound;   // v195: a pod has a voice of its own; the bare gun's chirp is as it was
+        if (V && e.round && !V.hold) break;   // (a BURST's three knocks are the volley's, said once as it leaves: its other rounds are in them)
+        if (V) this._weapon(V); else if ((this._shot++ & 1) === 0) this._tone('square', 1500, 900, 0.035, 0.035);
+        break;
+      }
       // 1.x's gels fire silently; a quiet tick is 2.0's, and a WEEVA's spiral
       // (6-15 a second) would turn it into a drone, so those stay silent
       case 'gelShot': if (!e.spiral) this._tone('triangle', 520, 300, 0.09, 0.04); break;
@@ -134,6 +158,15 @@ export class Sound {
       // a boss's act change or a twin's rage: 1.x phaseShift (audio.js:270-273), two rising saws 0.13 s apart
       case 'phase': this._tone('sawtooth', 160, 230, 0.22, 0.32); this._tone('sawtooth', 210, 320, 0.26, 0.30, 0.13); break;
       case 'weapon': [0, 0.08, 0.16].forEach((w, i) => this._tone('square', 660 * [1, 1.25, 1.5][i], 660 * [1, 1.25, 1.5][i], 0.12, 0.06, w)); break;
+      // a cleared room's grade stamped on its card (tuning/cleared.js): the thump and the wet of it as it lands, then its notes
+      case 'stamp': {
+        const C = TUNING.cleared, S = C.sound, at = e.still ? 0 : C.drop, notes = S.notes[e.grade] ?? S.notes.D, end = at + S.after + (notes.length - 1) * S.gap;
+        this._tone('sine', 150, 42, 0.24, S.thump, at); this._tone('square', 95, 48, 0.07, S.thump * 0.35, at);
+        this._hiss(0.2, S.wet, 1500, 260, 1, at);
+        notes.forEach((f, i) => { const last = i === notes.length - 1; this._tone('triangle', f, f, last ? S.hold : 0.12, S.vol, last ? end : at + S.after + i * S.gap); });
+        for (const f of S.chord[e.grade] ?? []) this._tone('triangle', f, f, S.hold, S.vol * 0.5, end);
+        break;
+      }
       case 'curtainWarn': this._tone('sawtooth', 300, 420, 0.25, 0.12); break;
       case 'clear': this._tone('triangle', 520, 780, 0.3, 0.1); break;
       // a world change (sim/worlds.js): the floor goes down the plughole —

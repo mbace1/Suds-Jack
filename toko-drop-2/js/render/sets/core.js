@@ -8,8 +8,8 @@
 // side. Every number TUNING.scenery.core
 import * as THREE from 'three/webgpu';
 import { Fn, float, vec2, vec3, sin, abs, max, mix, smoothstep, length, clamp, fract, fwidth, atan, uv, instanceIndex, positionWorld, positionLocal, positionGeometry, normalGeometry } from 'three/tsl';
-import { GEL_TIME } from '../gel.js?v=194';
-import { noise, seeded, phase, put, stations, groundPlane } from '../kit.js?v=194';
+import { GEL_TIME } from '../gel.js?v=195';
+import { noise, seeded, phase, put, stations, groundPlane } from '../kit.js?v=195';
 
 const v3 = (a) => vec3(...a);
 const hex = (h) => vec3(...new THREE.Color(h).toArray());
@@ -37,7 +37,7 @@ export function core(sc, hx, hz) {
     const mat = new THREE.MeshBasicNodeMaterial();
     mat.colorNode = Fn(() => {
       const dash = smoothstep(0.8, 1, fract(run(positionWorld).div(E.dash).sub(GEL_TIME.mul(E.speed))));
-      return hex(E.color).mul(float(E.glow).add(dash.mul(E.dashGlow)));
+      return hex(E.color).mul(float(E.glow).add(dash.mul(E.dashGlow))).mul(sc.edgeK);   // v195: dimmed once the walls have left it
     })();
     sc._add(new THREE.Mesh(new THREE.BoxGeometry(sx, E.height, sz), mat)).position.set(x, E.height / 2, z);
   }

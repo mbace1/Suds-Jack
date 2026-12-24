@@ -9,10 +9,10 @@
 // state and every burst must match 1.x's frame for frame. The look is checked
 // against real three.
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=194';
-import { makeRng } from '../../js/sim/rng.js?v=194';
-import { TUNING as T } from '../../js/tuning.js?v=194';
-import look, { opacity, deathOpacity } from '../../js/render/looks/cloaker.js?v=194';
+import { createWorld, step, api } from '../../js/sim/world.js?v=195';
+import { makeRng } from '../../js/sim/rng.js?v=195';
+import { TUNING as T } from '../../js/tuning.js?v=195';
+import look, { opacity, deathOpacity } from '../../js/render/looks/cloaker.js?v=195';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -98,8 +98,8 @@ function oracle(steps, { x, z, rng, heroAt, spd = 2.4, r = 0.7, hx = 19, hz = 11
 
 // ── the CFG row and its own numbers ──────────────────────────────────
 {
-  check('CFG: radius 0.7, hp 3, speed 2.4, ice blue 0x66ddee, bullets 0x88eeff, no fire clock (1.x enemy.js:598)',
-    S.radius === 0.7 && S.hp === 3 && S.speed === 2.4 && S.color === 0x66ddee && S.bulletColor === 0x88eeff && S.fireInterval === null);
+  check('CFG: radius 0.7, hp 3, speed 2.4, lilac 0xb8a0ff and its bullets 0xa07cff (v195), no fire clock (1.x enemy.js:598)',
+    S.radius === 0.7 && S.hp === 3 && S.speed === 2.4 && S.color === 0xb8a0ff && S.bulletColor === 0xa07cff && S.fireInterval === null);
   check('a blob dome (BLOB_TYPES, enemy.js:647), HUNTER (tuning.js:308), harmless to touch (not in MELEE_TYPES), an AIMED biter (tuning.js:497, 510), "ice Cloaker" (main.js:5046)',
     S.family === 'blob' && S.role === 'HUNTER' && S.contact === false && S.revenge === 'AIMED' && S.deathLabel === 'ice Cloaker' && S.name === 'CLOAKER' && !S.noHpMult);
   check('its silhouette is the default dome (no shape row, enemy.js:802-805)', !T.blob.shapes.cloaker);
@@ -111,8 +111,8 @@ function oracle(steps, { x, z, rng, heroAt, spd = 2.4, r = 0.7, hx = 19, hz = 11
     S.flankSide === 0.5 && S.flankTurn === Math.PI / 2 && S.flankJitter === 0.6 && S.flankRange.base === 6.5 && S.flankRange.rand === 1.5 && S.arrive === 0.3);
   check('the burst: 3 shots 0.18 rad apart at the plain gel speed (enemy.js:1876-1880, bullet.js:94)',
     S.burst.count === 3 && S.burst.step === 0.18 && S.burstSpeedMult === 1 && T.bullets.gelSpeed === 7);
-  check('the look: floor 0.14 ± 0.05 at 9 rad/s; the strobe 0x226677 / black at 24 rad/s; its clock from U·2π (enemy.js:668, 1860, 1871-1872)',
-    L.floor === 0.14 && L.shimmer === 0.05 && L.shimmerRate === 9 && L.strobeOn === 0x226677 && L.strobeOff === 0x000000 && L.strobeRate === 24
+  check('the look: floor 0.14 ± 0.05 at 9 rad/s; the strobe 0x504088 / black at 24 rad/s; its clock from U·2π (enemy.js:668, 1860, 1871-1872)',
+    L.floor === 0.14 && L.shimmer === 0.05 && L.shimmerRate === 9 && L.strobeOn === 0x504088 && L.strobeOff === 0x000000 && L.strobeRate === 24
     && L.clockStart[0] === 0 && L.clockStart[1] === Math.PI * 2 && L.strobe === true);
   check('the death fade: (1 − t)² × 0.82 over the 0.28 s pop (enemy.js:2983-2984)', L.deathOpacity === 0.82 && L.deathFadePow === 2 && T.blob.death === 0.28);
   check('its swarm profile is HUNTER: dodge 0.4, weave 0.8, current 0.5, no flock (1.x tuning.js:296-308)',
@@ -154,7 +154,7 @@ function compare(label, { seed, x, z, hero = [0, 0], o = {}, spd = 2.4, r = 0.7,
       bursts++;
       for (let j = 0; j < 3; j++) {
         const s = a.shots[j], q = b.shots[j];
-        if (s.x !== q.x || s.z !== q.z || angDiff(Math.atan2(s.vz, s.vx), q.a) > 1e-12 || !near(Math.hypot(s.vx, s.vz), 7, 1e-12) || s.color !== 0x88eeff || s.src !== 'cloaker' || s.r !== T.bullets.gelRadius)
+        if (s.x !== q.x || s.z !== q.z || angDiff(Math.atan2(s.vz, s.vx), q.a) > 1e-12 || !near(Math.hypot(s.vx, s.vz), 7, 1e-12) || s.color !== 0xa07cff || s.src !== 'cloaker' || s.r !== T.bullets.gelRadius)
           bad = `step ${i}: shot ${j} (${s.x}, ${s.z}) @${Math.atan2(s.vz, s.vx)}, 1.x (${q.x}, ${q.z}) @${q.a}`;
       }
     }
@@ -264,8 +264,8 @@ compare('an elite (r 0.84 at the walls)', { seed: 24, x: 17.5, z: -9.5, hero: [1
   check('… and the burst comes on the step the 0.6 s runs out', n === k, `${n} vs ${k}`);
   const aim = Math.atan2(1 - -4, -1 - 6);
   const offs = shots.map((b) => Math.atan2(Math.sin(Math.atan2(b.vz, b.vx) - aim), Math.cos(Math.atan2(b.vz, b.vx) - aim)));
-  check('the burst: 3 shots from its centre at −0.18, 0, +0.18 rad about the aim at you, 7 u/s, 0x88eeff', shots.length === 3
-    && shots.every((b) => b.x === 6 && b.z === -4 && near(Math.hypot(b.vx, b.vz), 7, 1e-12) && b.color === 0x88eeff && b.src === 'cloaker' && !b.revenge && !b.homing)
+  check('the burst: 3 shots from its centre at −0.18, 0, +0.18 rad about the aim at you, 7 u/s, 0xa07cff', shots.length === 3
+    && shots.every((b) => b.x === 6 && b.z === -4 && near(Math.hypot(b.vx, b.vz), 7, 1e-12) && b.color === 0xa07cff && b.src === 'cloaker' && !b.revenge && !b.homing)
     && near(offs[0], -0.18, 1e-12) && near(offs[1], 0, 1e-12) && near(offs[2], 0.18, 1e-12), offs.join(', '));
   check('… snapped back to full view, visible again for 0.9–1.4 s', g.cloak === 0 && g.s.drew === 'burst' && g.s.state === 'visible' && g.s.t >= 0.9 && g.s.t < 1.4 && g.s.bursts === 1);
   const gs = w.events.filter((e) => e.type === 'gelShot' && e.kind === 'cloaker');
@@ -375,7 +375,7 @@ for (const state of ['visible', 'cloak', 'decloak']) {
     gelMaterial: (hex, fam, r, o) => { matArgs = [hex, fam, r, o]; const m = new THREE.MeshPhysicalNodeMaterial(); m.emissive = new THREE.Color(); m.gel = { tear: { value: 0 } }; return m; } };
   const v = { kind: 'cloaker', S, L: look, root: new THREE.Group(), squash: new THREE.Group(), phase: 0.7, vx: 0, vz: 0, yaw: 0, dyingT: 0, ...look.build(ctx) };
   check('it builds the plain blob gel in its own colour, on the shared dome, transparent from birth (enemy.js:1206)',
-    matArgs[0] === 0x66ddee && matArgs[1] === 'blob' && matArgs[2] === 1 && v.mat.transparent === true && v.mat.opacity === 1 && v.body.geometry === ctx.geo.blob && !v.own);
+    matArgs[0] === 0xb8a0ff && matArgs[1] === 'blob' && matArgs[2] === 1 && v.mat.transparent === true && v.mat.opacity === 1 && v.body.geometry === ctx.geo.blob && !v.own);
   check('… on its own clock, started at U·2π', v.clock0 >= 0 && v.clock0 < Math.PI * 2);
   const { w, g } = world({ seed: 2 });
   const sync = (tm) => { v.mat.emissive.setScalar(0); look.update(v, g, w, tm, 1); };   // the core clears the glow first (actors.js sync)
@@ -388,7 +388,7 @@ for (const state of ['visible', 'cloak', 'decloak']) {
   // a clock where sin(24·clock) > 0, and one where it is not
   const tOn = (Math.PI / 4) / 24 - c0 + 2 * Math.PI, tOff = (Math.PI * 1.25) / 24 - c0 + 2 * Math.PI;
   sync(tOn);
-  check('decloak: drawn at 0.57, strobing 0x226677 on the bright half', near(v.mat.opacity, 0.14 + 0.86 * 0.5, 1e-12) && v.mat.emissive.getHex() === 0x226677);
+  check('decloak: drawn at 0.57, strobing 0x504088 on the bright half', near(v.mat.opacity, 0.14 + 0.86 * 0.5, 1e-12) && v.mat.emissive.getHex() === 0x504088);
   sync(tOff);
   check('… and black on the dark half (sin(24·clock), enemy.js:1872)', v.mat.emissive.getHex() === 0x000000);
   g.flash = 0.1; v.mat.emissive.setScalar(0.6); look.update(v, g, w, tOn, 1);

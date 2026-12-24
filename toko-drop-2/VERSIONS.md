@@ -19,6 +19,17 @@
     Never `--no-verify`.
 -->
 
+## v195 — 2026-12-24
+**Everything tells itself apart: your weapon, the wall, the clear and the gels**
+- **Each weapon is its own to the eye, the ear and the jelly** (owner, 23 Dec: "Weapons need more ideas and rebalancing"). LASER is a long needle that drills straight bores, SHOTGUN fat pellets with wide craters, BURST three slugs down one hole, RAPID small caps that stitch a line, SPREAD a fan of drops. Each has its own sound and its own pop at the muzzle. All of yours have a pale mint nose, and a gel's shot is a round ball, so the two never mix. What they do is unchanged; that comes next.
+- **When the walls come in, you see which wall stops you.** A dashed line shows where they are going, and fills in. Then the edge that stops you wears the world's own rail (the cistern's stone, the boiler's hazard band), the floor beyond it drops away, and the old rail goes dark. It used to stay the brightest line on the screen. The same for a world's floor that moves and a campaign room's.
+- **Clearing a campaign room is a moment.** What is still standing bursts, nearest first. The grade is stamped on a splat of goo, bigger and with more notes the better it is, beside your score, the points to the next grade and what is new. NEXT is lit from the first frame, and the room you won stays in view.
+- **A run that died with points for a C or better says so.** The grade is still an F.
+- **No two gels share a colour.** CLOAKER, WARDEN, SHEPHERD, MAGNA, WORMA, BOTFLY, PYRA and SLUDGE moved off the colours they shared. SKATA has a dark heart, GLOWA a pale belly and SALMA a stripe, small ones too.
+- A key or a stick still held from the fight no longer presses anything on a result.
+- For us: the play record keeps how long each weapon was held and the hits taken with it; `scripts/probe.mjs` measures what a wave is like to stand in, for the waves to come; the bots read the game's own tuning; the cache-token check covers the tests and the scripts.
+- No rule, score, balance number or saved grade changed.
+
 ## v194 — 2026-12-23
 **Every big jelly is its own kind, and comes apart its own way**
 - **Lit as gelatin is** (owner, 23 Dec: "It could be actual physical rendering"). In a big jelly, light is followed through the flesh that is really there: it bends going in, takes the gel's colour the deeper it goes, scatters, and shows the floor behind, bent. A hole lets light in. The painted shading is gone from big bodies (`js/render/clear.js`).

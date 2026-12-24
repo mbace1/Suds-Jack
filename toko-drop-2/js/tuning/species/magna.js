@@ -1,7 +1,7 @@
 // magna.js — MAGNA: its numbers. The 1.x CFG row (1.x enemy.js:599), melee
 // flag (1.x main.js:2410-2420: not in MELEE_TYPES), movement role (1.x
 // tuning.js:308), revenge dialect (1.x tuning.js:496-513: not a biter), and
-// everything its port reads: the v144 puller — an amber support dome that
+// everything its port reads: the v144 puller — a gold support dome that
 // lumbers to 9 from you and holds, while every living MAGNA within 11 drags
 // you toward itself at 1.1 u/s (stacked, capped at 2.0 u/s) on a faint amber
 // tether; a dash breaks the hold for the dash and 1.2 s after it.
@@ -12,7 +12,8 @@ export default {
   radius: 0.8,
   hp: 4,
   speed: 0.9,
-  color: 0xff9944,
+  // v195: from 1.x's 0xff9944, which was STEAMA's copper to the eye, to gold
+  color: 0xffb030,
   bulletColor: null,
   fireInterval: null,      // no gun: the pull is its attack (1.x enemy.js:599)
   contact: false,         // touching it hurts in classic (1.x MELEE_TYPES): it does not (1.x main.js:2410-2420)

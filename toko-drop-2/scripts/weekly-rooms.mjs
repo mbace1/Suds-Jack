@@ -19,9 +19,9 @@
 //   node scripts/weekly-rooms.mjs --from 2026-12-21 --relines orbit,breath  (v192) those rooms' spawns were edited: the weeks
 //     from then on that hold one keep their rooms and twists and have their lines measured again (daily-rooms.mjs the same)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { TUNING as T } from '../js/tuning.js?v=194';
-import { dailySeed } from '../js/sim/rng.js?v=194';
-import { weekLevel, weekOf, WEEK_ROOMS } from '../js/sim/weekly.js?v=194';
+import { TUNING as T } from '../js/tuning.js?v=195';
+import { dailySeed } from '../js/sim/rng.js?v=195';
+import { weekLevel, weekOf, WEEK_ROOMS } from '../js/sim/weekly.js?v=195';
 import { SKILLS, LINE_SKILLS, prng } from './bot.mjs';
 import { scoreLines } from './lines.mjs';
 import { play, BAND, BOSSES, twistsFor, lookFor, roomLines, strategyPays } from './room-play.mjs';

@@ -26,9 +26,10 @@
 //              again; and runs from any body that comes near. A burst throws them like anything else
 import * as THREE from 'three/webgpu';
 import { uv, vec3, float, abs, smoothstep, mix } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=194';
-import { seeded, merge } from './kit.js?v=194';
-import { SUN_AT } from './sun.js?v=194';
+import { TUNING } from '../tuning.js?v=195';
+import { seeded, merge } from './kit.js?v=195';
+import { onFloor } from './closing.js?v=195';
+import { SUN_AT } from './sun.js?v=195';
 
 const T = TUNING;
 
@@ -169,7 +170,7 @@ export class LeafLitter {
 
   // where leaf i is drawn, and its shadow
   _put(i) {
-    const L = this.L, fl = this.K.afloat, s = this.size[i] * (this.sunk[i] === 2 ? 0 : 1) * (fl ? Math.min(1, this.age[i] / L.grow) : 1), y = this.y[i];
+    const L = this.L, fl = this.K.afloat, s = this.size[i] * (this.sunk[i] === 2 ? 0 : 1) * (fl ? Math.min(1, this.age[i] / L.grow) * onFloor(this.x[i], this.z[i]) : 1), y = this.y[i];
     // in the air it tumbles (flip); lying, it keeps the tilt it settled with (afloat, it rocks on the water)
     const ph = fl && y === 0 ? this.time * L.bobHz * 6.2832 + i * 2.4 : 0, bx = fl && y === 0 ? Math.sin(ph) * L.bob : 0, bz = fl && y === 0 ? Math.cos(ph * 0.77) * L.bob : 0;
     const rock = this.K.alive && y === 0 && this.go[i] ? Math.sin(this.time * 22 + i * 1.7) * 0.07 : 0;   // (a crab under way rocks on its legs)

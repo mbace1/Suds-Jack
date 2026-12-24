@@ -5,10 +5,10 @@
 // 496-497), asserted against the sim stepping on its fixed 1/60 s, and the
 // look against real three.
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=194';
-import { TUNING as T } from '../../js/tuning.js?v=194';
-import { BEHAVIOUR } from '../../js/sim/species/index.js?v=194';
-import look from '../../js/render/looks/warden.js?v=194';
+import { createWorld, step, api } from '../../js/sim/world.js?v=195';
+import { TUNING as T } from '../../js/tuning.js?v=195';
+import { BEHAVIOUR } from '../../js/sim/species/index.js?v=195';
+import look from '../../js/render/looks/warden.js?v=195';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -50,7 +50,7 @@ const has = (w, type, id) => w.events.some((e) => e.type === type && e.id === id
 
 // ── the CFG row and its own numbers ──────────────────────────────────
 {
-  check('CFG: radius 0.85, hp 5, speed 1.1, teal 0x33ffdd (1.x enemy.js:595)', S.radius === 0.85 && S.hp === 5 && S.speed === 1.1 && S.color === 0x33ffdd);
+  check('CFG: radius 0.85, hp 5, speed 1.1, cyan 0x2fdcff (v195; 1.x enemy.js:595)', S.radius === 0.85 && S.hp === 5 && S.speed === 1.1 && S.color === 0x2fdcff);
   check('CFG: no gun, never fires (enemy.js:595)', S.bulletColor === null && S.fireInterval === null);
   check('a blob dome, SUPPORT, harmless to touch in classic (not in MELEE_TYPES), not a biter',
     S.family === 'blob' && S.role === 'SUPPORT' && S.contact === false && S.revenge === null && !S.noHpMult);
@@ -58,10 +58,10 @@ const has = (w, type, id) => w.events.some((e) => e.type === type && e.id === id
   check('it walks at you until within 1.4 (enemy.js:1758); the aura is 4.5 (WARDEN_AURA, enemy.js:575)', S.stopAt === 1.4 && S.aura === 4.5 && S.distFloor === 0.001);
   const R = S.ring;
   check('the ring: RingGeometry(4.5 − 0.18, 4.5, 48) at y 0.06, cyan, 0.30 + 0.13·sin(3.1·t) (enemy.js:1124-1130, 1764)',
-    R.width === 0.18 && R.segments === 48 && R.y === 0.06 && R.color === 0x33ffdd && R.base === 0.30 && R.amp === 0.13 && R.hz === 3.1);
+    R.width === 0.18 && R.segments === 48 && R.y === 0.06 && R.color === 0x2fdcff && R.base === 0.30 && R.amp === 0.13 && R.hz === 3.1);
   const K = S.spark;
   check('a shielded shot: 3 cyan droplets of 0.08, ±0.8 rad about the hit, 4 u/s out, 2–4 up, from mid-height + 0.15 (main.js:10714-10717)',
-    K.count === 3 && K.color === 0x33ffdd && K.size === 0.08 && K.spread === 1.6 && K.speed === 4 && K.up[0] === 2 && K.up[1] === 4 && K.lift === 0.15);
+    K.count === 3 && K.color === 0x2fdcff && K.size === 0.08 && K.spread === 1.6 && K.speed === 4 && K.up[0] === 2 && K.up[1] === 4 && K.lift === 0.15);
   check('… on the goo pool\'s physics: life 1.4, gravity 14, keep 0.35 on landing, spring 0.32/0.80, shrink 0.3 (main.js:1353, 1373-1387)',
     K.life === 1.4 && K.gravity === 14 && K.floorAt === 0.01 && K.floorKeep === 0.35 && K.landSquash === 0.4 && K.spring === 0.32 && K.damp === 0.8
     && K.sqMin === 0.55 && K.sqMax === 1.4 && K.sxFloor === 0.1 && K.shrink === 0.3);
@@ -332,12 +332,12 @@ const has = (w, type, id) => w.events.some((e) => e.type === type && e.id === id
     gelMaterial: (hex, fam, r, o) => { matArgs = [hex, fam, r, o]; const m = new THREE.MeshPhysicalNodeMaterial(); m.emissive = new THREE.Color(); m.gel = { tear: { value: 0 } }; return m; } };
   const mk = () => ({ kind: 'warden', S, L: look, root: new THREE.Group(), squash: new THREE.Group(), phase: 0.7, vx: 0, vz: 0, yaw: 0, dyingT: 0, ...look.build(ctx) });
   const v = mk();
-  check('the body is the plain gel dome in 0x33ffdd, shaped by the core (not `own`)',
-    !v.own && matArgs[0] === 0x33ffdd && matArgs[1] === 'blob' && matArgs[2] === 1 && matArgs[3] === undefined && v.body.geometry === ctx.geo.blob && v.body.material === v.mat);
+  check('the body is the plain gel dome in 0x2fdcff, shaped by the core (not `own`)',
+    !v.own && matArgs[0] === 0x2fdcff && matArgs[1] === 'blob' && matArgs[2] === 1 && matArgs[3] === undefined && v.body.geometry === ctx.geo.blob && v.body.material === v.mat);
   const geo = v.ring.geometry.parameters, rmat = v.ringMat;
   check('the ring: RingGeometry(4.32, 4.5, 48), drawn, not added (v104: no glow), no depth write, both sides, cyan',
     near(geo.innerRadius, 4.32, 1e-12) && geo.outerRadius === 4.5 && geo.thetaSegments === 48 && rmat.blending === THREE.NormalBlending
-    && rmat.depthWrite === false && rmat.side === THREE.DoubleSide && rmat.transparent && rmat.color.getHex() === 0x33ffdd);
+    && rmat.depthWrite === false && rmat.side === THREE.DoubleSide && rmat.transparent && rmat.color.getHex() === 0x2fdcff);
   check('… laid flat at y 0.06', near(v.ring.rotation.x, -Math.PI / 2) && v.ring.position.y === 0.06);
   const g = { id: 1, kind: 'warden', state: 'active', r: 0.85, x: 0, z: 0, s: {} };
   look.update(v, g, null, 1.5, 1);

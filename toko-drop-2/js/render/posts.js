@@ -19,9 +19,9 @@
 // Reads the world, never writes it. Every number is TUNING.posts (sim) and the look's own below.
 import * as THREE from 'three/webgpu';
 import { Fn, float, vec2, vec3, smoothstep, mix, positionWorld, positionLocal, normalWorld, cameraPosition, normalize, dot, sqrt, max, select, fract, abs, atan, uniform, floor as tfloor, attribute, sin, cos, clamp, step } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=194';
-import { noise, merge, hash } from './kit.js?v=194';
-import { GEL_TIME } from './gel.js?v=194';
+import { TUNING } from '../tuning.js?v=195';
+import { noise, merge, hash } from './kit.js?v=195';
+import { GEL_TIME } from './gel.js?v=195';
 
 const T = TUNING;
 const std = (color, rough = 0.6, metal = 0, extra = {}) => new THREE.MeshStandardNodeMaterial({ color, roughness: rough, metalness: metal, ...extra });
@@ -894,6 +894,21 @@ export class PostView {
     for (const L of this.lanes) {
       const st = L.p.ram.stage;
       L.mat.opacity = st === 'warn' ? 0.5 + 0.3 * Math.sin(time * 18) : st === 'punch' || st === 'hold' ? 0.45 : 0.18;
+    }
+  }
+
+  // v195: a post past the walls as they stand (`box`, render/closing.js) is on floor that has dropped `deep` m. The
+  // floor's picture is a plane at the height you walk on and would hide anything under it, so the post is drawn
+  // nearer instead, scaled about the camera's eye until its foot is on that plane: the same picture (as a torn half
+  // going over an edge is, actors.js _over)
+  sink(box, deep, eye) {
+    if (!eye) return;
+    for (const v of this.views) {
+      const p = v.position, k = box ? Math.min(1, Math.max(0, box.sdf(p.x, p.z) - 0.6)) : 0, low = -deep * k;
+      if (!k) { if (v.userData.sunk) { v.scale.setScalar(v.userData.sunk); v.userData.sunk = 0; } continue; }
+      v.userData.sunk ||= v.scale.x;
+      const t = eye.y / (eye.y - low); v.scale.setScalar(v.userData.sunk * t);
+      p.y += low; p.sub(eye).multiplyScalar(t).add(eye);
     }
   }
 }

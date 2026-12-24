@@ -50,24 +50,24 @@
 // bars stand up, so they are lit by the scene's lights. Every number is
 // TUNING.scenery.
 import * as THREE from 'three/webgpu';
-import { Fn, float, vec2, vec3, fract, sin, cos, dot, texture, floor as tfloor, mix, smoothstep, abs, positionWorld, positionLocal, normalWorld, normalView, clamp, max, min, length, step, fwidth, uv, attribute } from 'three/tsl';
-import { GEL_TIME } from './gel.js?v=194';
-import { hash, noise, seeded, motes, phase, groundGeo, sunk } from './kit.js?v=194';
-import { SUN_AT } from './sun.js?v=194';
-import { treeAtlas } from './trees.js?v=194';
-import { LeafLitter } from './leaves.js?v=194';
-import { boiler } from './sets/boiler.js?v=194';
-import { river } from './sets/river.js?v=194';
-import { ice } from './sets/ice.js?v=194';
-import { deep } from './sets/deep.js?v=194';
-import { core } from './sets/core.js?v=194';
+import { Fn, float, vec2, vec3, fract, sin, cos, dot, texture, floor as tfloor, mix, smoothstep, abs, positionWorld, positionLocal, normalWorld, normalView, clamp, max, min, length, step, fwidth, uv, attribute, uniform } from 'three/tsl';
+import { GEL_TIME } from './gel.js?v=195';
+import { hash, noise, seeded, motes, phase, groundGeo, sunk } from './kit.js?v=195';
+import { SUN_AT } from './sun.js?v=195';
+import { treeAtlas } from './trees.js?v=195';
+import { LeafLitter } from './leaves.js?v=195';
+import { boiler } from './sets/boiler.js?v=195';
+import { river } from './sets/river.js?v=195';
+import { ice } from './sets/ice.js?v=195';
+import { deep } from './sets/deep.js?v=195';
+import { core } from './sets/core.js?v=195';
 
 // worlds 5-9 (v72): a set of their own each, built to its brief (render/sets/)
 const SETS = { boiler, river, ice, deep, core };
 
 // the noise, the cracks and the seeded numbers are the kit's (v72: render/kit.js),
 // and the floor still takes them from here
-export { noise, cells } from './kit.js?v=194';
+export { noise, cells } from './kit.js?v=195';
 
 // the storm drain's grate (v65, the owner's world-2 sheet), in its own units
 // (q, its frame's radius 1): x the grate, y a slot, z the frame. Rows of
@@ -127,6 +127,7 @@ export class Scenery {
     this.group = new THREE.Group();
     scene.add(this.group);
     this.parts = [];
+    this.edgeK = uniform(1);   // v195: how much of its light the rail round the floor keeps (render/closing.js `old`)
     this.drain = this._drain();
     this.drain.visible = false;
     scene.add(this.drain);
@@ -194,7 +195,7 @@ export class Scenery {
       const t = clamp(float(1).sub(d.div(tail)), 0, 1);
       const tip = float(1).sub(smoothstep(0, 0.4, d));                            // the head, white-hot for 40 cm
       const core = float(1).sub(smoothstep(0.45, 1, abs(x)));                     // full across the middle, soft at the edges
-      return col.mul(t.mul(t).add(N.track)).add(vec3(1, 1, 1).mul(tip.mul(N.tip))).mul(core);
+      return col.mul(t.mul(t).add(N.track)).add(vec3(1, 1, 1).mul(tip.mul(N.tip))).mul(core).mul(this.edgeK.mul(1 - N.kept).add(N.kept));   // v195: quieter once the floor has gone from inside them
     })();
     const m = this._add(new THREE.Mesh(g, mat));
     m.renderOrder = 2; m.frustumCulled = false;
@@ -561,7 +562,8 @@ export class Scenery {
   _edgeAndProps(S, id, hx, hz) {
     // the edge: a thin line glowing in the world's rail colour, all four sides
     if (S.edge) {
-      const E = S.edge, mat = new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(E.color).multiplyScalar(E.glow ?? 1) });
+      const E = S.edge, mat = new THREE.MeshBasicNodeMaterial();
+      mat.colorNode = vec3(...new THREE.Color(E.color).multiplyScalar(E.glow ?? 1).toArray()).mul(this.edgeK);
       const w = E.width;
       for (const [sx, sz, x, z] of [[2 * hx + 2 * w, w, 0, -(hz + w / 2)], [2 * hx + 2 * w, w, 0, hz + w / 2], [w, 2 * hz, -(hx + w / 2), 0], [w, 2 * hz, hx + w / 2, 0]]) {
         const m = this._add(new THREE.Mesh(new THREE.BoxGeometry(sx, E.height, sz), mat.clone()));
@@ -634,7 +636,8 @@ export class Scenery {
     const water = this._add(new THREE.Mesh(groundGeo(2 * (hx + W.out), 2 * (hz + W.out)), sunk(waterMat)));   // (v144: in small pieces, kit.js)
     water.position.y = -0.03; water.renderOrder = 1;   // after the floor, as every ground (v68)
     // the platform's glowing edge, and a stone kerb round it
-    const E = C.edge, K = C.kerb, edgeMat = new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(E.color).multiplyScalar(E.glow) });
+    const E = C.edge, K = C.kerb, edgeMat = new THREE.MeshBasicNodeMaterial();
+    edgeMat.colorNode = vec3(...new THREE.Color(E.color).multiplyScalar(E.glow).toArray()).mul(this.edgeK);
     const kerbMat = new THREE.MeshStandardNodeMaterial({ roughness: 0.9, metalness: 0 });
     kerbMat.colorNode = Fn(() => vec3(...K.color).mul(noise(positionWorld.xz.mul(6)).mul(0.3).add(0.8)))();
     const ew = E.width, kw = K.w, ko = ew + kw / 2;
