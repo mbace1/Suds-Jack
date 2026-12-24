@@ -3,8 +3,8 @@
 Roust is the shipping name of the game that has been testing as SKLTR. This folder is its first
 build step: one room that answers how deep close combat should go. It is a test build, not the game.
 
-**Fixed in every version:** movement, dash, enemies, waves, pills, guns opening enemies.
-**What changes:** only the weapon list (`js/content/versions.js`).
+**Fixed in every version:** movement, dash, enemies, pills, guns opening enemies.
+**What changes:** only the weapon list (`js/content/versions.js`). Runs are endless and random.
 
 | Version | Close combat |
 |---|---|
@@ -13,8 +13,19 @@ build step: one room that answers how deep close combat should go. It is a test 
 | All | Lance, blade and a plasma gun; each weapon sets its own mix |
 
 ## Pills
-After every wave but the last, two pills appear; walk into one. The first of a kind grows and colours
-a body part and adds a skill. The second mutates that part. All of them are in `js/content/parts.js`.
+After every wave three generated pills appear, each about something different. Look at one to read it,
+walk into it to take it.
+
+- **Scopes:** hero, gun, foe, room. Every third offer has one that touches all four. A "deal" gives
+  three good effects for 25 health. A mystery pill hides its effects and is always strong.
+- **Effects** live in `js/content/effects.js`: one line each. `js/core/pills.js` mixes, names, colours and
+  shapes them. Anything marked `bad` is always paid for with a good effect. `LIMITS` keeps endless stacks playable.
+- **Colour is the family.** Every pill grows something on Ronnie; three of a family transform the whole figure.
+- Room pills also change the skyline, the shape in the sky and the floor pattern.
+- **Champions** are tinted enemies with one trait; they drop health.
+
+Variety follows The Binding of Isaac: effects that combine instead of a list of finished items, looks that
+stack on the body, sets of three, coloured enemy variants. Unlike it, a pill says what it does up front.
 
 ## The look
 Clean white line, black solids, glossy floor. One number, `amp` (0 to 1, from pills and the colour
@@ -35,6 +46,7 @@ still and white. Add new effects by multiplying by `amp`, never as an always-on 
 No build step. Serve the folder and open `index.html`.
 
     node Roust/tests/lab.mjs            # the rules, and a bot through every version
+    node Roust/tests/pace.mjs [version] # how long endless runs last
     node Roust/tests/lab-browser.cjs    # real keys, mouse and touch (needs Playwright)
 
 Results stay on the tester's device. "Copy" under Results puts them on the clipboard.

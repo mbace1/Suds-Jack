@@ -1,0 +1,8 @@
+import { Sim, emptyIntent, yawOf } from '../js/core/sim.js?v=3';
+const DT = 1 / 120;
+// A plain bot plays each version from the first wave to the last.
+export function bot(version, seed, skill = 1, endless = false, limit = 400) { const s = new Sim(version, { seed, endless }); let k = 0, sharp = null; const it = emptyIntent();
+  while (s.state === 'playing' && s.time < limit) { k++; const p = s.p; let e = null, bd = 1e9; for (const q of s.enemies) { const d = Math.hypot(q.x - p.x, q.z - p.z) - (q.open ? 20 : 0); if (d < bd) { bd = d; e = q; } } Object.assign(it, emptyIntent()); it.yaw = s.p.yaw; it.pitch = -0.12; it.assist = 0.9;
+    if (!e && s.pills.length) { const q = s.pills[seed % 3]; it.yaw = yawOf(q.x - p.x, q.z - p.z); it.mz = 1; it.jump = p.vx ** 2 + p.vz ** 2 < 1 && k % 60 === 0; }
+    if (e) { const d = Math.hypot(e.x - p.x, e.z - p.z), w = s.weapon; it.yaw = yawOf(e.x - p.x, e.z - p.z); it.fire = true; it.mx = Math.floor(k / 150) % 2 ? 1 : -1; it.mz = w.melee === 'swing' ? (d > 2.5 ? 1 : 0) : d > 13 ? 0.7 : d < 7 ? -0.7 : 0; const th = s.threatNear(); if (!th) sharp = null; else if (sharp === null) sharp = Math.abs(Math.sin(k * 12.9898 + seed)) < skill; if (th && sharp) it.dash = true; if ((e.open || (e.type === 'warden' && s.shielded(e, p.x, p.z))) && d < 10 && w.melee === 'dash') it.melee = true; if (w.melee === 'swing' && d < 4) it.melee = k % 30 === 0; if (s.shots.some(b => !b.mine && b.y < 0.7 && Math.hypot(b.x - p.x, b.z - p.z) < 2) && p.ground) it.jump = true; if (version === 'mixed' && k % 1500 === 0) it.swap = 1; }
+    s.step(DT, it); s.events.length = 0; } return s; }

@@ -7,6 +7,8 @@ export const PAINT = { red: ['#ff5a2b', '#ff9a5c', '#d92a12'], yellow: ['#ffd21f
 const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 export const WHITE = [0.96, 0.96, 0.97], DANGER = [1, 0.18, 0.56], DIM = [0.3, 0.31, 0.34], BLACK = [0.035, 0.036, 0.042];
 export const PAINTS = Object.fromEntries(Object.entries(PAINT).map(([k, v]) => [k, v.map(rgb)]));
+// Three tones of any hue, for pills and what they grow.
+const tones = new Map(); export function hueTones(h) { if (!tones.has(h)) { const f = (l, s = 0.95) => [0, 8, 4].map(n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }); tones.set(h, [f(0.58), f(0.76), f(0.42)]); } return tones.get(h); }
 export const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 export const shared = { res: { value: new THREE.Vector2(1, 1) }, t: { value: 0 }, amp: { value: 0 } };
 
@@ -40,16 +42,19 @@ export class Pen {
     }
     this.flow = null; this.time = 0; this.begin();
   }
-  begin() { this.n = 0; this.v = 0; this.flow = null; }
+  begin() { this.n = 0; this.v = 0; this.flow = null; this.xf = null; }
+  // While set, everything drawn is scaled about a point: k sideways, ky upwards.
+  scaled(x, y, z, k, ky = k) { this.xf = k === 1 && ky === 1 ? null : { x, y, z, k, ky }; }
+  at(q) { const f = this.xf; return f ? [f.x + (q[0] - f.x) * f.k, f.y + (q[1] - f.y) * f.ky, f.z + (q[2] - f.z) * f.k] : q; }
   stroke(a, b, w, c, s1 = 0, s2 = 0, wear = 0) {
-    if (this.n >= this.max) return; const i = this.n++; this.a.setXYZ(i, a[0], a[1], a[2]); this.b.setXYZ(i, b[0], b[1], b[2]);
+    if (this.n >= this.max) return; if (this.xf) { a = this.at(a); b = this.at(b); w *= Math.max(0.7, this.xf.k); } const i = this.n++; this.a.setXYZ(i, a[0], a[1], a[2]); this.b.setXYZ(i, b[0], b[1], b[2]);
     if (this.flow) { // white ink running with the colours Ronnie has taken
       const f = this.flow, q = (s1 * 0.13 + this.time * 0.9) % f.cols.length, k = Math.floor(q), u = q - k, m = f.cols[k], n = f.cols[(k + 1) % f.cols.length]; c = [0, 1, 2].map(j => c[j] + (m[j] + (n[j] - m[j]) * u - c[j]) * f.mix);
     }
     this.c.setXYZ(i, c[0], c[1], c[2]); this.d.setXYZW(i, w, s1, s2, wear);
   }
   line(pts, w, c, seed = 0, closed = false, wear = 0) { const n = pts.length; for (let i = 0; i < n - 1; i++) this.stroke(pts[i], pts[i + 1], w, c, seed + i, seed + i + 1, wear); if (closed) this.stroke(pts[n - 1], pts[0], w, c, seed + n - 1, seed, wear); }
-  tri(a, b, c, k) { if (this.v + 3 > this.maxV) return; for (const q of [a, b, c]) { this.fp.setXYZ(this.v, q[0], q[1], q[2]); this.fc.setXYZ(this.v, k[0], k[1], k[2]); this.v++; } }
+  tri(a, b, c, k) { if (this.v + 3 > this.maxV) return; for (let q of [a, b, c]) { q = this.at(q); this.fp.setXYZ(this.v, q[0], q[1], q[2]); this.fc.setXYZ(this.v, k[0], k[1], k[2]); this.v++; } }
   quad(a, b, c, d, k) { this.tri(a, b, c, k); this.tri(a, c, d, k); }
   end() {
     const up = (a, n) => { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; };
