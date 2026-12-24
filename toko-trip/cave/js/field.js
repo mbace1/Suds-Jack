@@ -5,8 +5,8 @@
 // floor is y = 0, so the real chair and the real floor need no offset. The
 // sitter faces −z, over the pool, toward the rock the light falls on.
 //
-// wood/js/move.js reads this file as its own field.js (see the import map in
-// cave/index.html), so getting about is the same here as in the wood.
+// place/move.js is handed this file as its field, so getting about is the same
+// here as in the wood.
 import * as THREE from 'three';
 import { rng, smooth, lerp } from '../../cove/js/shade.js?v=2';
 import { n3 } from '../../cove/js/solid.js?v=2';

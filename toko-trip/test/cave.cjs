@@ -22,8 +22,12 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
   const helpers = () => {
     // what is on the canvas after a real frame: three refreshes its shared numbers once per browser frame
     window.__shot = async () => { const W = window.__cave, raf = () => new Promise(r => requestAnimationFrame(r)), c = document.createElement('canvas'); c.width = 96; c.height = 54; const g = c.getContext('2d'); W.step(1 / 60, 1); await raf(); W.step(1 / 60, 1); await raf(); W.step(1 / 60, 1); g.drawImage(W.renderer.domElement, 0, 0, 96, 54);
-      const d = g.getImageData(0, 0, 96, 54).data, at = (x, y) => [0, 1, 2].map(i => d[(y * 96 + x) * 4 + i]); let s = 0, s2 = 0, blue = 0, peak = []; const n = d.length / 4; for (let i = 0; i < d.length; i += 4) { const v = (d[i] + d[i + 1] + d[i + 2]) / 3; s += v; s2 += v * v; peak.push(d[i + 2]); if (d[i + 2] > 90 && d[i + 2] > d[i] * 1.5) blue++; }
-      return { mean: s / n, dev: Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)), blue, peak: peak.sort((a, b) => b - a)[Math.floor(n / 100)], mid: at(48, 27) }; };
+      const d = g.getImageData(0, 0, 96, 54).data, at = (x, y) => [0, 1, 2].map(i => d[(y * 96 + x) * 4 + i]); let s = 0, s2 = 0, blue = 0; const n = d.length / 4; for (let i = 0; i < d.length; i += 4) { const v = (d[i] + d[i + 1] + d[i + 2]) / 3; s += v; s2 += v * v; if (d[i + 2] > 90 && d[i + 2] > d[i] * 1.5) blue++; }
+      // points of light: bluer than the ring of pixels around them, however lit the rest is
+      // counted at full size, because shrinking the picture averages a pinprick away
+      const e = document.createElement('canvas'), w = e.width = 640, h = e.height = 360, q = e.getContext('2d'); q.drawImage(W.renderer.domElement, 0, 0, w, h); const f = q.getImageData(0, 0, w, h).data; let points = 0;
+      for (let y = 3; y < h - 3; y++) for (let x = 3; x < w - 3; x++) { const B = (i, j) => f[((y + j) * w + x + i) * 4 + 2]; let ring = 0; for (const [i, j] of [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]]) ring += B(i, j) / 8; if (B(0, 0) > ring + 70) points++; }
+      return { points, mean: s / n, dev: Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)), blue, mid: at(48, 27) }; };
     window.__go = (secs, dt = 0.05) => { for (let i = 0; i < Math.round(secs / dt); i++) window.__cave.move.update(dt, null); };
   };
   const open = async (query, opts = {}, before) => { const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, ...opts }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error' || (m.type() === 'warning' && /shader|THREE|program/i.test(m.text()))) errors.push(m.text()); }); await page.addInitScript(helpers); if (before) await before(page); await page.goto(base + query, { waitUntil: 'commit' }); return { ctx, page, errors }; };
@@ -59,7 +63,7 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     check(`the shaft lights what it falls on (${sum(pic.lit)} against ${sum(pic.dark)})`, sum(pic.lit) > sum(pic.dark) * 1.6);
     check(`night is darker, with ${pic.night.blue} blue lights in it`, pic.night.mean < pic.noon.mean * 0.6 && pic.night.blue > 25 && pic.noon.blue < pic.night.blue / 2);
     check(`half way is not a hole (mean ${pic.mid.mean.toFixed(0)})`, pic.mid.mean > 5);
-    check(`the pool holds the glow-worms (brightest hundredth ${pic.glass.peak} with the water, ${pic.bare.peak} without)`, pic.glass.peak > pic.bare.peak * 1.4);
+    check(`the pool holds the glow-worms (${pic.glass.points} points of light with the water, ${pic.bare.points} without)`, pic.glass.points > 400 && pic.glass.points > pic.bare.points * 3);
 
     const wet = await page.evaluate(() => { const W = __cave, F = W.field, D = W.parts.life.wet, n0 = D.fell; W.step(0.05, 400); const seen = F.RINGS.filter(r => r.z > 0), tip = D.from.every(d => F.groundHeight(d.p.x, d.p.z) < F.WATER && d.p.y > F.WATER + 1); return { fell: D.fell - n0, rings: seen.length, tip, here: seen.every(r => F.bedHeight(r.x, r.y) < F.WATER) }; });
     check(`drops fall off the stones overhead, and each one rings the pool (${wet.fell} in twenty seconds)`, wet.fell >= 9 && wet.rings === 6 && wet.tip && wet.here);
