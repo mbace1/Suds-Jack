@@ -375,6 +375,12 @@ jobs:
       - name: the journey (v3) — the network, the card grammar, the clock, the halt, the ladder's bands
         run: node toko-move/test/journey.mjs
 
+      - name: the errands (v4.0) — never trapped, honest odds, the bands, the line, both languages
+        run: node toko-move/test/detours.mjs && node toko-move/test/detours-fi.mjs
+
+      - name: without errands, a shift is v3.31's to the last euro
+        run: node toko-move/test/detours-off.mjs
+
       - name: the sea (v3.8) — solved from the coastline, the harbours water, the squares land, no stop in the sea
         run: node toko-move/test/sea.mjs
 
@@ -529,6 +535,9 @@ jobs:
 
       - name: the card journey (v3) — EASY tapped through on a phone to NEXT · MEDIUM; the scenes, the board, HARD, NIGHT, Finnish, sideways
         run: NODE_PATH=$(npm root -g) node toko-move/test/play.cjs
+
+      - name: the errands by touch (v4.0) — both ways on the map, Turn back, a strike that says so, the line and its picture
+        run: NODE_PATH=$(npm root -g) node toko-move/test/detours.cjs
 
       - name: a pad and nothing else (v3.27) — a stubbed DualSense plays a whole shift through the hub's bridge
         run: NODE_PATH=$(npm root -g) node toko-move/test/pad.cjs

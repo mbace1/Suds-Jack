@@ -277,3 +277,5 @@ export const THIRDS = {
   sealed: { label: 'Shake it gently', time: 10, tier: 'special', risk: { odds: 'maybe', win: { unseal: true, say: 'It rattles a name: {stop}.' }, lose: { pay: 0.8, say: 'It rattles. Something inside is now in two pieces.' } } },
 };
 for (const c of [...CARDS, ...Object.values(CALLBACKS), ...ARCS, SEALED_CARD]) if (THIRDS[c.id] && !c.options.includes(THIRDS[c.id])) c.options.push(THIRDS[c.id]);
+
+// THE DETOURS (v4.0) are in detours.js.

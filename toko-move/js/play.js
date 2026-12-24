@@ -25,34 +25,38 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr } from './lang.js?v=24';
-import * as J from './journey.js?v=16';
-import * as Runs from './runs.js?v=9';
-import { HopBoard } from './hopboard.js?v=4';
+import { tr } from './lang.js?v=25';
+import * as J from './journey.js?v=17';
+import * as Runs from './runs.js?v=10';
+import { HopBoard } from './hopboard.js?v=5';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
+import { DETOURS } from './detours.js?v=1';
+import { drawLine, drawPicture } from './shiftline.js?v=1';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
 import { lineFamily } from './board.js?v=8';
-import { TRAMS } from './cards.js?v=5';
+import { TRAMS } from './cards.js?v=6';
 import { mountAudio } from './audio.js?v=2';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
-import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=6';
+import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=7';
 import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=4';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=10';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=11';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '3.31';
+export const BUILD_VERSION = '4.0';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
 const MODE = resolveMode(params);
-const RUN = MODE.run;
+// (v4.0) MEDIUM, HARD and NIGHT have side tracks: an errand somewhere else on the map, for money.
+// ?written is the shift as v3.21 dealt it, so it has none.
+const RUN = MODE.mode === 'run' && !params.has('written') ? Runs.withDetours(MODE.run) : MODE.run, SIDES = !!RUN.detours;
 const SEED = MODE.seed || (1000 + Math.floor(Math.random() * 9000));
 const SKIN = skinFor({ mutator: RUN.skin || null });
 const NIGHT = SKIN.id === 'night';
@@ -178,6 +182,20 @@ const CSS = `
 .v3strip .mult{color:#3f7a45;font-weight:800}.v3strip .mult.down{color:#b34a36}
 .v3strip .left{color:#69777a;font-variant-numeric:tabular-nums}
 .v3strip .left.late{color:#b34a36}
+/* the errand you said yes to (v4.0): its own chip under the strip, the map pin's diamond and colour */
+#v3side{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 98px);z-index:3;max-width:calc(100vw - min(34vw,164px) - 36px);display:flex;align-items:center;gap:6px;min-height:28px;padding:4px 11px;border-radius:999px;background:#6b3fa0;color:#fff;font-size:12.5px;font-weight:800;box-shadow:0 0 0 2px #fff,0 3px 10px rgba(21,38,43,.22);white-space:nowrap}
+#v3side[hidden]{display:none}#v3side b{overflow:hidden;text-overflow:ellipsis;letter-spacing:.6px}#v3side span{flex:none}
+#v3mini.left~#v3side{left:auto;right:12px}#v3side.up{animation:v3bump .5s cubic-bezier(.2,.9,.3,1.35) 2}
+@media (orientation:landscape){#v3side{top:auto;bottom:16px;left:12px;max-width:calc(50vw - 40px)}#v3mini.left~#v3side{right:auto;left:12px}}
+.v3pill .dots .x{font-style:normal;color:#c2442a;font-weight:900}#v3.night .v3pill .dots .x{color:#ffb59a}
+.v3rev .open{margin-top:8px;font-size:12.5px;font-weight:900;letter-spacing:.8px;color:#6b3fa0}.v3rev .strike{margin-top:8px;font-size:12.5px;font-weight:900;letter-spacing:.8px;color:#a13d1d}
+.eventCard[data-word] .evLine{animation:v3bump .45s cubic-bezier(.2,.9,.3,1.35) both}
+/* the shift as a line (v4.0) */
+.lineBox{display:block;width:100%;padding:0;margin:10px 0 9px;border:0;border-radius:12px;overflow:hidden;background:none;cursor:pointer;box-shadow:0 0 0 2px var(--navy,#233d4d)}.lineBox canvas{display:block;width:100%;aspect-ratio:16/10}
+.lineBtns{display:flex;gap:8px}.lineBtns .btn{flex:1;min-height:44px;padding:0 8px;font-size:12px}.lineBtns [hidden]{display:none}
+#linePic{z-index:60;padding:14px;background:rgba(15,24,29,.86)}#linePic img{display:block;max-width:100%;max-height:calc(100dvh - 90px);margin:0 auto;border-radius:12px}#linePic .btn{display:block;margin:10px auto 0;min-width:180px;min-height:44px}
+.evStk .c+.c::before{content:' · ';opacity:.7;white-space:pre}.evStk b.c{font-weight:800;color:#a13d1d}.evPrimary .evStk b.c{color:#ffb59a}
+.metBox{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:#40525a}.metBox b{color:#6b3fa0}
 #v3.night .v3pill,#v3.night .v3strip{background:#161e24;color:#f6f9fc;box-shadow:0 0 0 1px #2a363e}
 #v3.night .v3pill .dots{color:#f6f9fc}#v3.night .v3pill .eur,#v3.night .v3strip .fee{color:#7ad3b0}
 #v3.night .v3ring{background:conic-gradient(var(--ring,#7ad3b0) calc(var(--p) * 1%),#2a363e 0)}
@@ -188,7 +206,7 @@ const CSS = `
 #v3mini.left{right:auto;left:12px}   /* v3.22: the inset steps aside when Toko's face would be under it */
 #v3mini .tag{position:absolute;left:8px;bottom:6px;font:800 10px/1 ui-monospace,Menlo,monospace;letter-spacing:1.5px;color:#15262b;background:rgba(255,255,255,.85);padding:3px 5px;border-radius:5px}
 #v3panel{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:520px;margin:0 auto;z-index:4}
-@media (orientation:landscape){#v3panel{left:auto;right:16px;width:min(440px,50vw)}#v3mini{top:calc(env(safe-area-inset-top) + 64px)}}
+@media (orientation:landscape){#v3panel{left:auto;right:16px;width:min(440px,50vw)}#v3mini{top:calc(env(safe-area-inset-top) + 64px);right:auto;left:12px;width:min(20vw,38vh,150px)}}
 /* a moment (v3.12) is a picture of people at the middle of the frame: sideways, its stamp is narrower, so the parcel in their hands stays in view */
 @media (orientation:landscape){#v3.moment #v3panel{width:min(340px,38vw)}}
 #v3panel .eventCard{margin:0;animation:v3stamp .26s cubic-bezier(.2,.8,.3,1.2) both}
@@ -285,7 +303,7 @@ for (const id of ['hud', 'map', 'transitPanel', 'zoomRail', 'pop', 'feed', 'shee
 document.head.insertAdjacentHTML('beforeend', `<style id="v3css">${CSS}</style>`);
 document.body.insertAdjacentHTML('afterbegin', `<div id="v3" hidden class="${NIGHT ? 'night' : ''}"><div class="frame" id="v3frame"></div><div id="v3wx"></div><canvas id="v3board" aria-label="the board: where you are going"></canvas>
 <div id="v3top"><span class="v3pill" id="v3pill"><span class="wxg" id="v3wxg" aria-hidden="true"></span><span class="clk" id="v3clock">07:00</span><span class="dots" id="v3dots" aria-label="jobs"></span><span class="eur" id="v3eur">€0</span><span class="v3ring" id="v3ring" title="time left on this job"></span></span><div class="v3strip" id="v3strip" hidden></div></div>
-<button id="v3sound" type="button" aria-pressed="true" aria-label="sound on" title="sound on">♪</button><button id="v3mini" type="button" hidden aria-label="the board"><canvas id="v3minic"></canvas><span class="tag">MAP</span></button><div id="v3panel" aria-live="polite"></div></div>`);
+<button id="v3sound" type="button" aria-pressed="true" aria-label="sound on" title="sound on">♪</button><button id="v3mini" type="button" hidden aria-label="the board"><canvas id="v3minic"></canvas><span class="tag">MAP</span></button><div id="v3side" hidden></div><div id="v3panel" aria-live="polite"></div></div>`);
 const stage = $('v3'), frameEl = $('v3frame'), panel = $('v3panel'), wxEl = $('v3wx');
 // focusing a button that is still sliding in scrolled the stage under the HUD
 // (overflow:hidden is a scroll container); the stage never scrolls
@@ -437,7 +455,7 @@ function paintTitle() {
   set('titleWhen', `Act 1 · Helsinki · ${hhmm(start)} · ${RUN.title}`);
   const body = document.querySelector('#title .cardBody p'); if (body) body.textContent = 'A courier in Helsinki. At every stop, one card: which tram, which way, who to help, and what to risk. The clock only moves when you choose.';
   // v3.16: the run's roguelike rules, said once (strikes, the perk draft)
-  const rules = J.strikesOf(RUN) ? ` ${COUNT[J.strikesOf(RUN)]} late drops and the shift is lost; between jobs, pick a perk.` : RUN.perks ? ' Between jobs, pick a perk.' : '';
+  const rules = J.strikesOf(RUN) ? ` ${COUNT[J.strikesOf(RUN)]}${SIDES ? ' strikes' : ' late drops'} and the shift is lost; between jobs, pick a perk.` : RUN.perks ? ' Between jobs, pick a perk.' : '';
   set('titleGoal', RUN.endless ? `Jobs keep coming until ${hhmm(end)}, each clock a little shorter than the last. ${COUNT[J.strikesOf(RUN)]} late drops and it is over; between jobs, pick a perk. Stars at ${RUN.stars.join(', ')} jobs.`
     : `${COUNT[RUN.target] || RUN.target} deliveries before ${hhmm(end)}.${rules}`);
   const n = $('shiftNo'); if (n) n.hidden = true;
@@ -570,7 +588,7 @@ function paintHud() {
   const fresh = s.results.length > shownDone; shownDone = s.results.length;
   // (v3.26) the long shift has no last dot: the jobs so far (the last nine, with the count before them) and the one under way
   const dots = s.run.endless ? s.results.length + 1 : s.target, from = s.run.endless ? Math.max(0, dots - 10) : 0;
-  $('v3dots').innerHTML = (from ? `<b class="dotN">${s.results.length}</b>` : '') + Array.from({ length: dots - from }, (_, k) => { const i = from + k, d = i < s.results.length ? (s.results[i] === 'late' ? '<i>●</i>' : '●') : '○'; return fresh && i === s.results.length - 1 ? `<span class="pop">${d}</span>` : d; }).join('');
+  $('v3dots').innerHTML = (from ? `<b class="dotN">${s.results.length}</b>` : '') + Array.from({ length: dots - from }, (_, k) => { const i = from + k, d = i < s.results.length ? (s.results[i] === 'late' ? '<i>●</i>' : '●') : '○'; return fresh && i === s.results.length - 1 ? `<span class="pop">${d}</span>` : d; }).join('') + '<i class="x">✕</i>'.repeat(SIDES ? s.sold + s.lost : 0);
   const ring = $('v3ring'), job = s.job, left = J.timeLeft(s);
   if (job) { const p = Math.max(0, Math.min(1, left / job.limit)); ring.style.setProperty('--p', String(Math.round(p * 100))); ring.style.setProperty('--ring', p < 0.3 ? '#e2683c' : (NIGHT ? '#7ad3b0' : '#233d4d')); ring.innerHTML = parcelHtml(job.cargo, { max: 17 }); }
   else { ring.style.setProperty('--p', '0'); ring.innerHTML = ''; }
@@ -580,6 +598,9 @@ function paintHud() {
     const sealed = !dropOf(job), hers = J.raceLeft(s), race = hers != null && hers < left ? `<span class="left race">beat her ${watch(hers)}</span>` : '';   // whichever clock runs out first
     strip.innerHTML = `${parcelHtml(job.cargo, { max: 15 })}<span class="what">${esc(job.regular ? job.regular.name : J.cargoWord(job.cargo))}</span><span class="to" aria-hidden="true">→</span><b>${sealed ? `SEALED · ${esc(job.sealed.family)}` : esc(net.name(job.to).toUpperCase())}</b><span class="fee">€${job.fee}</span>${m !== 1 ? `<span class="mult${m < 1 ? ' down' : ''}">×${+m.toFixed(2)}</span>` : ''}${race || `<span class="left${left < 0 ? ' late' : ''}">${left < 0 ? `late by ${watch(-left)}` : `${watch(left)} left`}</span>`}`; }
   else strip.hidden = true;
+  // the errand under way: where, and what is waiting there (it goes on arrival, or when you turn back)
+  const chip = $('v3side'), t = s.detour?.on && s.at !== s.detour.to ? s.detour : null; chip.hidden = !t;
+  if (t) { const was = Number(chip.dataset.cut) || 0; chip.dataset.cut = t.cut; chip.innerHTML = `<span aria-hidden="true">◆</span><b>${esc(net.name(t.to).toUpperCase())}</b><span>€${t.cut}</span>`; chip.classList.toggle('up', !!(was && t.cut > was)); } else chip.dataset.cut = 0;
   fitTop();
 }
 
@@ -611,20 +632,25 @@ const watch = sec => { const s = Math.floor(sec); return `${Math.floor(s / 60)}:
 const price = sec => sec > 0 ? `<span class="evCost">+${watch(sec)}</span>` : '';
 // Where a route button leaves you: the whole way to the drop, not only this hop.
 // "Late" is the model's word, never read off the rounded minutes.
-function wayHtml(w) {
+// `brief`: the button's own chips already say the minutes, so only the verdict is added.
+function wayHtml(w, brief = false) {
   if (!w) return '';
   // what fits never reads as longer than the clock beside it
   const word = w.ends ? 'the shift ends first' : w.late ? 'too late' : w.her ? 'she gets there first' : '', fit = w.late ? Infinity : Math.floor(J.timeLeft(S) / 60);
+  if (brief) return word;
   if (w.total == null) return `<small class="evWay"><b>${word}</b></small>`;
   const about = `about ${Math.max(1, Math.min(fit, Math.ceil(w.total / 60)))} min`, far = w.direct ? 'straight there' : word ? about : `${about} to the drop`;
   return `<small class="evWay">${word ? `${far} · <b>${word}</b>` : far}</small>`;
 }
 const face = (mood, px = 44) => { const url = moodFace(mood), disc = (MOODS[mood] || MOODS.info).disc; return url ? `<img class="evFace" src="${url}" alt="" width="${px}" height="${px}">` : `<i class="evFace" style="background:${disc}"></i>`; };
-const chipSpans = list => list.map(c => `<span>${esc(c)}</span>`).join(' ');
-function stakesHtml(st) {
+const chipSpans = list => list.map(c => `<span class="c">${esc(c)}</span>`).join(' ');
+// `late`: the verdict on the way, first in the line (v4.0), where the chips themselves say the minutes
+const saysMinutes = (c, o) => c.state === 'detour' || o.way?.limit != null || o.hop?.kind === 'back';
+function stakesHtml(st, late = '') {
   if (!st) return '';
-  if (st.sure) return `<small class="evStk">${chipSpans(st.sure)}</small>`;
-  return `<small class="evStk"><em class="${st.odds === 'long shot' ? 'long' : st.odds}">${esc(st.odds)}</em> ${chipSpans(st.win)} <span class="or">· or</span> ${chipSpans(st.lose)}</small>`;
+  const first = late ? `<b class="c">${late}</b>` : '';
+  if (st.sure) return `<small class="evStk">${first}${chipSpans(st.sure)}</small>`;
+  return `<small class="evStk">${first}${first ? ' ' : ''}<em class="${st.odds === 'long shot' ? 'long' : st.odds}">${esc(st.odds)}</em> ${chipSpans(st.win)} <span class="or">· or</span> ${chipSpans(st.lose)}</small>`;
 }
 let dealt = '';
 function paintCard(c) {
@@ -633,7 +659,7 @@ function paintCard(c) {
   const stack = c.options.length > 2 || c.options.some(o => String(tr(o.label)).length > 18 || o.stakes);
   const cls = (o, i) => o.tier === 'very' ? 'evVery' : o.tier === 'special' ? 'evSpecial' : i === 0 ? 'evPrimary' : 'evGhost';
   const tag = o => o.tier === 'very' ? '<span class="evTier">✦ VERY SPECIAL</span>' : o.tier === 'special' ? '<span class="evTier">★ SPECIAL</span>' : '';
-  panel.innerHTML = `<section class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.id ? ` data-card="${c.id}"` : ''}><div class="evHead">${face(c.mood)}<b class="evLine">${c.at ? `<span class="evAt${c.day || c.area ? ' evDay' : ''}">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b></div><div class="evOpts${stack ? ' evStack' : ''}${c.options.length > 2 ? ' ev3' : ''}">${c.options.map((o, i) => `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}><span class="evLb">${tag(o)}<span>${esc(o.label)}</span>${wayHtml(o.way)}${stakesHtml(o.stakes)}</span>${price(o.price)}</button>`).join('')}</div></section>`;
+  panel.innerHTML = `<section class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}><div class="evHead">${face(c.mood)}<b class="evLine">${c.at ? `<span class="evAt${c.day || c.area ? ' evDay' : ''}">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b></div><div class="evOpts${stack ? ' evStack' : ''}${c.options.length > 2 ? ' ev3' : ''}">${c.options.map((o, i) => `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}><span class="evLb">${tag(o)}<span>${esc(o.label)}</span>${saysMinutes(c, o) ? stakesHtml(o.stakes, wayHtml(o.way, true)) : wayHtml(o.way) + stakesHtml(o.stakes)}</span>${price(o.price)}</button>`).join('')}</div></section>`;
   const armed = performance.now() + 300;
   panel.querySelectorAll('.eventOpt').forEach(b => b.addEventListener('click', () => { if (performance.now() >= armed) pick(Number(b.dataset.i)); }));
   padGlyphs();
@@ -642,14 +668,18 @@ function paintCard(c) {
 // Where the drop is — unless the parcel is sealed and its label has not made
 // sense yet (ACT1.md §11): the strip, the corner map and the board all ask here.
 const dropOf = job => job && !(job.sealed && !job.sealed.revealed) ? job.to : undefined;
+// The errand on the map (v4.0): its pin while it is asked for and while you are on the way,
+// and with the question, the two ways with their minutes. At the place itself only the drop is left.
+const sideOf = c => { const t = S?.detour; if (!t || S.at === t.to) return null; const [no, yes] = c?.state === 'detour' ? c.options.map(o => o.way) : [], m = w => tr(`${Math.ceil(w.total / 60)} min`);
+  return { to: t.to, on: !!t.on, ways: no && yes ? { straight: m(no), via: m(yes), late: no.late, lateVia: yes.late } : null }; };
 // the corner inset: here, the drop, and the hops on offer as their own paths
 function paintMini(c) {
   const btn = $('v3mini'), hops = c?.kind === 'route' ? c.options.map(o => o.hop).filter(h => h?.to) : [];
   // at dispatch the drop on offer is the job's; it shows where it is before you take it
-  const job = S.job || (S.offer ? { to: S.offer.to, cargo: S.offer.cargo, sealed: S.offer.sealed } : null), show = !!job && c && c.kind !== 'story';
+  const job = S.job || (S.offer ? { to: S.offer.to, cargo: S.offer.cargo, sealed: S.offer.sealed } : null), show = !!job && c && (c.kind !== 'story' || !!c.detour);
   btn.hidden = !show; if (!show) { still = null; return; }
   clearFace(btn);
-  still = () => { mini.resize(); mini.draw({ at: S.at, dest: dropOf(job), destColour: colourOf(job.cargo), previews: hops, labels: false, lift: false, halted: haltedLayer }); };
+  still = () => { mini.resize(); mini.draw({ at: S.at, dest: dropOf(job), destColour: colourOf(job.cargo), previews: hops, labels: false, lift: false, halted: haltedLayer, side: sideOf(c) }); };
   still();
 }
 // Toko's face is never under the corner map (owner, 2026-11-09: "Toko face get buried behind map"):
@@ -669,7 +699,7 @@ function openBoard() {
   boardOpen = true; panel.style.visibility = 'hidden'; $('v3mini').hidden = true;
   const cv = $('v3board'); cv.classList.add('on'); board.resize();
   const job = S.job || (S.offer ? { to: S.offer.to, cargo: S.offer.cargo, sealed: S.offer.sealed } : null);
-  board.draw({ at: S.at, dest: dropOf(job), destColour: job ? colourOf(job.cargo) : undefined, previews: c.kind === 'route' ? c.options.map(o => o.hop).filter(h => h?.to) : [], lift: false, halted: haltedLayer });
+  board.draw({ at: S.at, dest: dropOf(job), destColour: job ? colourOf(job.cargo) : undefined, previews: c.kind === 'route' ? c.options.map(o => o.hop).filter(h => h?.to) : [], lift: false, halted: haltedLayer, side: sideOf(c) });
   hint('TAP TO CLOSE'); weather(); markUi();
 }
 $('v3mini').addEventListener('click', openBoard);
@@ -890,17 +920,19 @@ async function moment(id, html = '', ms = 1500) {
   await beat(ms + wait); return true;
 }
 // What a choice did (ACT1.md §3): the line, and its chips.
-async function reveal(rv) {
+async function reveal(rv, opened = null) {
   if (!rv || (!rv.say && !rv.chips.length)) return;
+  const struck = SIDES && (rv.lost || rv.sold) ? `STRIKE ${S.strikes} OF ${J.strikesOf(RUN)}${S.failed ? ' · THE SHIFT IS LOST' : ''}` : '';
   const mood = rv.sold ? 'opportunity' : rv.how === 'win' ? 'opportunity' : rv.how === 'lose' ? 'warning' : 'info';
-  const tag = rv.sold ? (rv.sold.cash > 0 ? 'SOLD' : 'SWINDLED') : rv.how === 'win' ? 'IT WORKED' : rv.how === 'lose' ? 'IT DID NOT' : '';
+  const tag = rv.lost ? 'LOST' : rv.sold ? (rv.sold.cash > 0 ? 'SOLD' : 'SWINDLED') : rv.how === 'win' ? 'IT WORKED' : rv.how === 'lose' ? 'IT DID NOT' : '';
   const bad = c => /^(\+\d|−€|×0\.|€0|job gone|fees)/.test(c) && !/^\+€/.test(c);
   sfx(rv.sold ? (rv.sold.cash > 0 ? 'coin' : 'lose') : rv.how === 'win' ? 'win' : rv.how === 'lose' ? 'lose' : rv.chips.some(c => /^\+€/.test(c)) ? 'coin' : 'tap');
-  panel.innerHTML = `<div class="v3rev ${rv.sold ? 'sold' : rv.how}" role="status" data-how="${rv.how}">${face(mood)}<div>${tag ? `<div class="tag">${tag}</div>` : ''}<div class="say">${esc(rv.say)}</div>${rv.chips.length ? `<div class="chips">${rv.chips.map(c => `<i class="${bad(c) ? 'bad' : ''}">${esc(c)}</i>`).join('')}</div>` : ''}</div></div>`;
+  panel.innerHTML = `<div class="v3rev ${rv.sold ? 'sold' : rv.how}" role="status" data-how="${rv.how}">${face(mood)}<div>${tag ? `<div class="tag">${tag}</div>` : ''}<div class="say">${esc(rv.say)}</div>${rv.chips.length ? `<div class="chips">${rv.chips.map(c => `<i class="${bad(c) ? 'bad' : ''}">${esc(c)}</i>`).join('')}</div>` : ''}${struck ? `<div class="strike">${struck}</div>` : ''}${opened ? `<div class="open">OPENED FOR GOOD: ${esc(opened.name)}</div>` : ''}</div></div>`;
   paintHud();
-  await beat(rv.say.length > 70 ? 3200 : 2500);
+  await beat((rv.say.length > 70 ? 3200 : 2500) + (struck || opened ? 700 : 0));
 }
 
+const openedNow = [];   // what this shift opened for good (v4.0), for the end card
 async function pick(i) {
   if (busy || !S || S.phase === 'end') return;
   busy = true; panel.querySelectorAll('button').forEach(b => { b.disabled = true; }); markUi();
@@ -917,7 +949,7 @@ async function pick(i) {
       sfx('coin');
       // (a sealed parcel's address stays hidden: the line is the one its dispatch card said)
       const what = S.job.sealed ? 'A sealed parcel. No address, only a sticker.' : `${J.cargoWord(S.job.cargo)} for ${S.job.toName}.`;
-      const how = r.express ? '<span class="xtra">EXPRESS · the clock ×0.7</span>' : r.slow ? '<span class="xtra">SLOW · the clock ×1.3</span>' : '';
+      const how = S.job.express ? '<span class="xtra">EXPRESS · double or nothing</span>' : r.express ? '<span class="xtra">EXPRESS · the clock ×0.7</span>' : r.slow ? '<span class="xtra">SLOW · the clock ×1.3</span>' : '';
       await moment(pickupMoment(S.at, S.job, fmt, sky()), `<div class="v3stamp pickup" role="status"><span class="big">PICKED UP</span><span>${esc(what)}</span>${how}<span class="pts">€${S.job.fee}</span></div>`, 1400);
     }
     if (r.hop) {
@@ -952,7 +984,8 @@ async function pick(i) {
       // a choice with its consequence drawn (v3.13): walking the lady across is the crossing
       const cm = before?.kind === 'story' ? choiceMoment(before.id, before.options[i]?.label, fmt, sky()) : null;
       if (cm) { hideBoard(); setActor(null); paintScene(`m-${cm}`); arrived = null; }
-      await reveal(r.reveal);
+      if (r.opened) openedNow.push(r.opened);
+      await reveal(r.reveal, r.opened);
     }
     pendingHop = null;
     if (r.delivered) await stamp(r.delivered);
@@ -997,28 +1030,45 @@ function finish() {
   if (MODE.mode !== 'run') return finishMode();
   Runs.remember(S.keep);                                  // what the city remembers (ACT1.md §10)
   if (S.keep.regulars) saveStanding({ ...loadStanding(), ...S.keep.regulars });   // the regulars' standing (§11)
-  const r = Runs.record(RUN.id, { delivered: S.done, target: S.target, late: S.late, score: S.score, failed: !!S.failed });
+  const r = Runs.record(RUN.id, { delivered: S.done, target: S.target, late: SIDES ? S.strikes : S.late, score: S.score, failed: !!S.failed });
   const i = Runs.ORDER.indexOf(RUN.id), next = i < 0 ? null : Runs.RUNS[i + 1], star = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   const struck = J.strikesOf(RUN) && S.strikes >= J.strikesOf(RUN);
   const why = RUN.endless ? `${S.done} jobs · ${struck ? `${COUNT[S.strikes].toLowerCase()} late drops ended it` : 'the clock ended it'}${r.stars < 3 ? ` · ${RUN.stars[r.stars]} for the next star` : ''}`
-    : r.done ? (r.stars === 1 ? 'every job delivered · some late' : r.stars === 2 ? `every job on time · €${RUN.par} for the third star` : 'every job on time, at par') : struck ? `${COUNT[S.strikes].toLowerCase()} late drops: the shift is lost` : `deliver all ${S.target} to complete ${RUN.name}`;
+    : r.done ? (r.stars === 1 ? (SIDES ? 'every job delivered · not without a strike' : 'every job delivered · some late') : r.stars === 2 ? `every job on time · €${RUN.par} for the third star` : 'every job on time, at par') : struck ? `${COUNT[S.strikes].toLowerCase()} ${SIDES ? 'strikes' : 'late drops'}: the shift is lost` : `deliver all ${S.target} to complete ${RUN.name}`;
   const build = S.perks.length ? `<p class="hint">your build: ${S.perks.map(p => esc(PERKS[p].name)).join(' · ')}</p>` : '';
   // (v3.30) the long shift: each new star opens two trade-offs for every shift after it, and the result is a line to send
   const gained = RUN.endless ? LONG_PERKS.slice(r.starsWas, r.stars).flat() : [];
   const longText = RUN.endless ? longShare({ results: S.results, score: S.score, stars: r.stars, perks: S.perks.map(p => PERKS[p].name) }, location.href.split('#')[0].replace(/[?&](lang|seed)=[^&]*/g, '')) : '';
   const share = RUN.endless && S.done ? `<p class="dailyGrid">${esc(longText.split('\n')[1].split(' · ')[0])}</p><button class="btn ghost wide" id="shareLong" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" translate="no" hidden>${esc(longText)}</pre>` : '';
   const opened = gained.map(id => `<p class="runOpened">NEW IN EVERY DRAFT: ${esc(PERKS[id].name.toUpperCase())}</p>`).join('') + r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
+  // who you have met, and what that opened (v4.0): the drawer that fills up shift by shift
+  const known = SIDES ? DETOURS.filter(d => S.met[d.id]) : [], met = SIDES ? openedNow.map(o => `<p class="runOpened">OPENED FOR GOOD: ${esc(o.name)}</p>`).join('') + `<p class="metBox"><b>PEOPLE MET ${known.length}/${DETOURS.length}</b>${known.length ? '<br>' : ''}${known.map(d => `<span>${esc(d.short)}</span>`).join(' · ')}</p>` : '';
   const go = r.done && next && Runs.unlocked(next.id, r.all) ? `<a class="btn prime wide" id="nextRun" href="${Runs.runHref(next.id, location.search)}">NEXT · ${esc(next.name)}</a>` : '';
   $('endTitle').textContent = RUN.endless ? `${S.done} JOBS` : r.done ? `${RUN.name} COMPLETE` : 'NOT YET';
   const carried = S.seen.length ? `<div class="carried"><h3>WHAT YOU CARRIED</h3><ul>${S.seen.map(x => `<li>${esc(x.contents)} <small>· ${x.how}</small></li>`).join('')}</ul></div>` : '';
-  $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="dailyHead">${esc(RUN.name)} · ${esc(RUN.title)}</p><p class="runStars" aria-label="${r.stars} of 3 stars">${[...star(r.stars)].map(ch => `<span class="st">${ch}</span>`).join('')}</p><p class="hint">${esc(why)}${r.newBest && r.all[RUN.id].plays > 1 ? ' · a new best' : ''}</p>${build}${opened}${share}${go}</div>`
+  $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="dailyHead">${esc(RUN.name)} · ${esc(RUN.title)}</p><p class="runStars" aria-label="${r.stars} of 3 stars">${[...star(r.stars)].map(ch => `<span class="st">${ch}</span>`).join('')}</p><p class="hint">${esc(why)}${r.newBest && r.all[RUN.id].plays > 1 ? ' · a new best' : ''}</p>${build}${opened}${met}${lineHtml()}${share}${go}</div>`
     + `<p>earned <b>€${S.score}</b></p><p>deliveries <b>${RUN.endless ? `${S.done} · best ${r.all[RUN.id].best}` : `${S.done}/${S.target}`}</b></p><p>on time <b>${S.done - S.late}</b></p>${J.strikesOf(RUN) ? `<p>strikes <b>${S.strikes}/${J.strikesOf(RUN)}</b></p>` : ''}${S.sold ? `<p>sold <b>${S.sold}</b></p>` : ''}<p>best streak <b>${S.bestStreak}</b></p>${carried}`;
-  $('endNote').textContent = RUN.endless ? (struck ? 'Too many late drops.' : 'Ten o\'clock. The shift is over.') : r.done ? 'Every job delivered.' : struck ? 'Too many late drops.' : 'The shift ended.';
+  $('endNote').textContent = RUN.endless ? (struck ? 'Too many late drops.' : 'Ten o\'clock. The shift is over.') : r.done ? 'Every job delivered.' : struck ? (SIDES ? 'Too many strikes.' : 'Too many late drops.') : 'The shift ended.';
   const again = $('again'); if (again) { again.textContent = RUN.endless ? `${RUN.name} AGAIN` : r.done ? `${RUN.name} AGAIN · A NEW SHIFT` : `TRY ${RUN.name} AGAIN`; again.classList.toggle('prime', !go); again.classList.toggle('ghost', !!go); again.onclick = () => { location.href = Runs.runHref(RUN.id, location.search); }; }
   if ($('shareLong')) $('shareLong').onclick = async () => { const pre = $('shareText'); pre.hidden = false; try { await navigator.clipboard.writeText(longText); $('shareLong').textContent = 'COPIED'; } catch { $('shareLong').textContent = 'SELECT AND COPY'; } };
-  $('end').hidden = false;
+  $('end').hidden = false; mountLine(RUN.name);
   sfx(RUN.id === 'night' && r.first && r.done ? 'act' : r.done ? 'end' : 'miss');
   game.result = RUN.endless ? { ...r, gained, text: longText } : r;
+}
+
+// THE SHIFT AS A LINE (v4.0, shiftline.js): the shift drawn over the city, on the end card; a tap opens
+// the whole picture, to keep or to send. Every run has one, with side tracks or without.
+const lineHtml = () => `<button class="lineBox" id="lineBox" type="button" aria-label="the shift as a line"><canvas id="lineCv"></canvas></button><div class="lineBtns"><button class="btn ghost" id="lineSave" type="button">SAVE THE PICTURE</button><button class="btn ghost" id="lineShare" type="button" hidden>SHARE</button></div>`;
+function mountLine(name) {
+  const cv = $('lineCv'), line = J.lineOf(S); if (!cv) return; if (line.stops.length < 1) { $('lineBox').hidden = true; $('lineSave').hidden = true; return; }
+  const opts = { line, net, pack: PACK, ground: { water: board.water }, skin: SKIN, errand: id => J.errandName(id) || '' }, d = Math.min(2, devicePixelRatio || 1), r = cv.getBoundingClientRect();
+  cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d)); game.line = drawLine(cv, { ...opts, scale: d * Math.max(0.8, Math.min(1.15, r.width / 330)) });
+  const pic = () => { const c = document.createElement('canvas'); game.picture = drawPicture(c, { ...opts, title: tr(name), sum: `€${S.score} · ${S.done}/${S.run.endless ? '∞' : S.target}${S.failed ? ` · ${tr('STRUCK OUT')}` : ''}`, foot: tr(`Helsinki · shift ${S.seed}`) }); return c; };
+  const file = () => new Promise(done => pic().toBlob(b => done(new File([b], `toko-move-${S.seed}.png`, { type: 'image/png' })), 'image/png'));
+  $('lineSave').onclick = async () => { const f = await file(), a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+  let can = false; try { can = !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }); } catch {}
+  $('lineShare').hidden = !can; $('lineShare').onclick = async () => { try { await navigator.share({ files: [await file()] }); } catch {} };
+  $('lineBox').onclick = () => { $('linePic')?.remove(); const v = document.createElement('div'); v.className = 'veil'; v.id = 'linePic'; v.innerHTML = `<div><img alt="the shift as a line" src="${pic().toDataURL('image/png')}"><button class="btn prime" type="button">CLOSE</button></div>`; v.onclick = () => { v.remove(); markUi(); }; document.body.append(v); };
 }
 
 // The daily's end: the grid, the euros, whether this finish stands, the streak,
@@ -1032,11 +1082,11 @@ function finishMode() {
     $('endTitle').textContent = `ERRAND ${MODE.number}${done ? ' DONE' : ' LOST'}`;
     $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="dailyHead">${esc(MODE.mission.name)} · ${esc(MODE.label)} · the same errand for everyone</p><p class="dailyGrid">${esc(text.split('\n')[1])}</p>`
       + `<p class="hint">${rec.first ? 'This finish is the day\'s result.' : `Today's result already stands. This one was practice.`} · ${streak(MODE.key, errandStore())} day streak</p>`
-      + `<button class="btn prime wide" id="shareDaily" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" hidden>${esc(text)}</pre></div>`;
+      + `<button class="btn prime wide" id="shareDaily" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" hidden>${esc(text)}</pre>${lineHtml()}</div>`;
     $('endNote').textContent = 'A new errand tomorrow.';
     $('shareDaily').onclick = async () => { const pre = $('shareText'); pre.hidden = false; try { await navigator.clipboard.writeText(text); $('shareDaily').textContent = 'COPIED'; } catch { $('shareDaily').textContent = 'SELECT AND COPY'; } };
     if (again) { again.textContent = 'PLAY IT AGAIN · PRACTICE'; again.classList.remove('prime'); again.classList.add('ghost'); again.onclick = () => { location.href = location.href; }; }
-    $('end').hidden = false; sfx(done ? 'end' : 'miss'); game.result = { mode: 'errand', first: rec.first, done, id: MODE.mission.id, text };
+    $('end').hidden = false; mountLine(MODE.mission.name); sfx(done ? 'end' : 'miss'); game.result = { mode: 'errand', first: rec.first, done, id: MODE.mission.id, text };
     return;
   }
   if (MODE.mode === 'mission') {
@@ -1047,10 +1097,10 @@ function finishMode() {
       + (S.perks.length ? `<p class="hint">your build: ${S.perks.map(p => esc(PERKS[p].name)).join(' · ')}</p>` : '')
       + (rec.opened ? `<p class="runOpened">${esc(next.name)} IS OPEN</p>` : '') + (rec.perk ? `<p class="runOpened">A NEW PERK: ${esc(PERKS[rec.perk].name.toUpperCase())}</p>` : '')
       + (done && next && rec.all && missionOpen(next.id, rec.all, true) ? `<a class="btn prime wide" id="nextRun" href="?mission=${next.id}">NEXT · ${esc(next.name)}</a>` : '')
-      + `</div><p>earned <b>€${S.score}</b></p><p>deliveries <b>${S.done}/${S.target}</b></p><p>strikes <b>${S.strikes}/${STRIKES}</b></p>`;
+      + `${lineHtml()}</div><p>earned <b>€${S.score}</b></p><p>deliveries <b>${S.done}/${S.target}</b></p><p>strikes <b>${S.strikes}/${STRIKES}</b></p>`;
     $('endNote').textContent = done ? 'A new version of it every time you run it.' : 'Every attempt is a different errand.';
     if (again) { again.textContent = done ? `${m.name} AGAIN · A NEW VERSION` : `TRY ${m.name} AGAIN`; again.classList.toggle('prime', !done); again.classList.toggle('ghost', done); again.onclick = () => { location.href = location.href.replace(/[?&]seed=\d+/, ''); }; }
-    $('end').hidden = false; sfx(done ? 'end' : 'miss');
+    $('end').hidden = false; mountLine(m.name); sfx(done ? 'end' : 'miss');
     game.result = { mode: 'mission', id: m.id, done, strikes: S.strikes, perks: [...S.perks], opened: rec.opened };
     return;
   }
@@ -1060,11 +1110,11 @@ function finishMode() {
     $('endTitle').textContent = `DAILY ${MODE.number}${done ? ' COMPLETE' : ''}`;
     $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="dailyHead">${esc(MODE.label)} · the same shift for everyone</p><p class="dailyGrid">${esc(text.split('\n')[1])}</p>`
       + `<p class="hint">${rec.first ? 'This finish is the day\'s result.' : `Today's result already stands: €${rec.record.score}. This one was practice.`} · ${streak(MODE.key)} day streak</p>`
-      + `<button class="btn prime wide" id="shareDaily" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" hidden>${esc(text)}</pre></div>`;
+      + `<button class="btn prime wide" id="shareDaily" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" hidden>${esc(text)}</pre>${lineHtml()}</div>`;
     $('endNote').textContent = 'A new daily tomorrow.';
     $('shareDaily').onclick = async () => { const pre = $('shareText'); pre.hidden = false; try { await navigator.clipboard.writeText(text); $('shareDaily').textContent = 'COPIED'; } catch { $('shareDaily').textContent = 'SELECT AND COPY'; } };
     if (again) { again.textContent = 'PLAY IT AGAIN · PRACTICE'; again.classList.remove('prime'); again.classList.add('ghost'); again.onclick = () => { location.href = location.href; }; }
-    $('end').hidden = false; game.result = { mode: 'daily', first: rec.first, score: S.score, text };
+    $('end').hidden = false; mountLine(`DAILY ${MODE.number}`); game.result = { mode: 'daily', first: rec.first, score: S.score, text };
     return;
   }
   // the week: the day closes with what it banked (×PER_EURO: week.js counts points)
@@ -1075,11 +1125,11 @@ function finishMode() {
   $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="dailyHead">Week ${w.seed} · ${esc(day.name)}</p><p class="dailyGrid">${W.dayGrid(day.results, S.target)} · €${day.euros}</p>`
     + `<div class="weekStrip">${W.DAY_NAMES.map((d, i) => `<span class="wd${w.shifts[i] ? ' done' : ''}"><b>${d.slice(0, 3)}</b><i>${w.shifts[i] ? `€${w.shifts[i].euros}` : '·'}</i></span>`).join('')}</div>`
     + (over ? `<p class="weekVerdict ${v.paid ? 'paid' : 'short'}">${v.paid ? `RENT PAID · €${v.over} over` : `SHORT €${-v.over} ON THE RENT`}</p>` : `<p class="hint">€${p.total} of €${W.RENT} · about €${p.perDay} a shift to go</p>`)
-    + `</div>`;
+    + `${lineHtml()}</div>`;
   $('endNote').textContent = over ? 'Friday night. The week is done.' : `${W.DAY_NAMES[w.day]} is next.`;
   if (again) { again.textContent = over ? 'A NEW WEEK' : `NEXT · ${W.DAY_NAMES[w.day]}`; again.classList.add('prime'); again.classList.remove('ghost');
     again.onclick = () => { if (over) W.clearWeek(MODE.store); location.href = location.href; }; }
-  $('end').hidden = false; game.result = { mode: 'week', day: day.name, euros: day.euros, over, paid: v.paid, total: v.total };
+  $('end').hidden = false; mountLine(day.name); game.result = { mode: 'week', day: day.name, euros: day.euros, over, paid: v.paid, total: v.total };
   sfx(over ? (v.paid ? 'act' : 'miss') : 'end');
 }
 
@@ -1120,6 +1170,7 @@ const game = { version: BUILD_VERSION, mode: MODE.mode, run: RUN, seed: SEED, re
   machine: () => { const st = S ? J.stateOf(S) : null, c = S && st !== 'end' ? J.card(net, S) : null;
     return { state: st, ui: uiState(), next: st ? J.STATES[st].next : [], about: st ? J.STATES[st].card : UI[uiState()],
       options: c ? c.options.map(o => ({ label: o.label, price: o.price, tier: o.tier || null })) : [], problems: S ? J.check(net, S) : [] }; }, net: () => net, card: () => (S ? J.card(net, S) : null), busy: () => busy, scene: () => scene, result: null, boards: 0,
+  sideTags: () => (still && !$('v3mini').hidden && J.stateOf(S) === 'detour' ? mini.tags?.length || 0 : 0),
   board: () => ({ ground: !!board?.ground, sea: board?.sea?.sea.length || 0, islands: board?.sea?.islands.length || 0, streets: board?.streets.length || 0, marks: board?.marks.length || 0, ms: board?.baseMs ?? null, view: board?.view || null }),
   probe: (lat, lon) => { if (Array.isArray(lat)) return lat.map(([a, o]) => game.probe(a, o)); if (!board?.fit || !$('v3board').classList.contains('on')) return null; const p = board.fit(lat, lon), c = $('v3board'); if (p.x < 0 || p.y < 0 || p.x >= c.width || p.y >= c.height) return null; return [...c.getContext('2d').getImageData(Math.round(p.x), Math.round(p.y), 1, 1).data].slice(0, 3); } };
 globalThis.__tm3 = game;

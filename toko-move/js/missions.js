@@ -24,6 +24,7 @@
 //
 // Pure apart from the save: test/missions.mjs holds it in bare node.
 
+import { DETOUR_PERKS } from './detours.js?v=1';
 export const MISSION_CARDS = {
   wallet: { id: 'wallet', tone: ['fun', 'risky'], where: 'stop', mood: 'opportunity', text: 'A wallet on the bench by the shelter. A bus card, a library card, €40.',
     options: [{ label: 'Hand it in at the kiosk', time: 60, pay: 1.1, set: 'wallet', say: 'The kiosk keeps a drawer for this. The drawer is full of gloves.' },
@@ -96,7 +97,9 @@ export const MISSION_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
 export const STRIKES = 2;
 
 // the perks: one of two drafted between jobs, for the rest of the mission
+// (v4.0) what a detour opens: PERKS too, but only ever in a draft with `detours`
 export const PERKS = {
+  ...Object.fromEntries(Object.entries(DETOUR_PERKS).map(([k, p]) => [k, { name: p.name.en, line: p.line.en, detour: true, apply: p.apply }])),
   shoes:    { name: 'Good shoes', line: 'walks a fifth quicker', apply: s => { s.run.walkFactor *= 0.8; } },
   pass:     { name: 'A season pass', line: 'trams come sooner', apply: s => { s.run.headway *= 0.7; } },
   map:      { name: 'A paper map', line: 'every deadline a fifth longer', apply: s => { s.mods.deadline *= 1.2; } },

@@ -61,13 +61,13 @@ export class HopBoard {
   resize() { const d = Math.min(2, globalThis.devicePixelRatio || 1), r = this.canvas.getBoundingClientRect();
     this.d = d; this.canvas.width = Math.max(1, Math.round(r.width * d)); this.canvas.height = Math.max(1, Math.round(r.height * d)); }
   // A projection that fits these points (with padding) into the canvas.
-  frame(points, lift = true) {
+  frame(points, lift = true, [padV, padH] = [1.8, 2.2]) {
     const W = this.canvas.width, H = this.canvas.height, lat0 = points.reduce((a, p) => a + p.lat, 0) / points.length, kx = kxAt(lat0);
     let s = Math.min(...points.map(p => p.lat)), n = Math.max(...points.map(p => p.lat)), w = Math.min(...points.map(p => p.lon)), e = Math.max(...points.map(p => p.lon));
     // names are written to the RIGHT of a place, so the frame sits a little
     // east of the points' middle and is padded wider than it is tall
     const minSpan = 0.011, cy = (s + n) / 2, cx = (w + e) / 2 + (e - w) * 0.12;
-    let hLat = Math.max(minSpan, (n - s) * 1.8), hLon = Math.max(minSpan / kx, (e - w) * 2.2);
+    let hLat = Math.max(minSpan, (n - s) * padV), hLon = Math.max(minSpan / kx, (e - w) * padH);
     // the frame's own shape
     if (hLon * kx / hLat < W / H) hLon = hLat * (W / H) / kx; else hLat = hLon * kx / (W / H);
     const sc = H / hLat, top = cy + hLat / 2, left = cx - hLon / 2;
@@ -83,17 +83,18 @@ export class HopBoard {
   // `previews` are hops on offer (the stop's card), drawn as their own paths so
   // a choice reads as WHERE it leaves you; `labels: false` is the corner inset.
   // `vignette` (v3.9) is the walking card's id: its picture rides beside the courier.
-  draw({ at, hop = null, t = 1, dest = null, destColour = '#233d4d', halted = null, previews = [], labels = true, lift = true, vignette = null }) {
+  draw({ at, hop = null, t = 1, dest = null, destColour = '#233d4d', halted = null, previews = [], labels = true, lift = true, vignette = null, side = null }) {
     const { ctx, canvas, skin, net } = this, d = this.d || 1, W = canvas.width, H = canvas.height;
-    const from = net.nodes.get(hop ? hop.from : at), to = hop ? net.nodes.get(hop.to) : null, dn = dest ? net.nodes.get(dest) : null;
-    const fit = this.frame([from, to, dn, ...previews.map(p => net.nodes.get(p.to))].filter(Boolean), lift);
+    const from = net.nodes.get(hop ? hop.from : at), to = hop ? net.nodes.get(hop.to) : null, dn = dest ? net.nodes.get(dest) : null, sn = side ? net.nodes.get(side.to) : null;
+    const fit = this.frame([from, to, dn, sn, ...previews.map(p => net.nodes.get(p.to))].filter(Boolean), lift);
     // the lines in focus: the one being ridden, or the ones on offer
     const focus = new Set([hop?.line?.sourceId, ...previews.map(p => p.line?.sourceId)].filter(Boolean));
     const held = halted ? this.transit.layers.filter(l => halted(l)).map(l => l.id).join() : '';
-    const named = new Map(labels ? [[from.id, from], ...(to ? [[to.id, to]] : []), ...(dn ? [[dn.id, dn]] : []), ...previews.map(p => [p.to, net.nodes.get(p.to)])] : []);
+    const named = new Map(labels ? [[from.id, from], ...(to ? [[to.id, to]] : []), ...(dn ? [[dn.id, dn]] : []), ...(sn ? [[sn.id, sn]] : []), ...previews.map(p => [p.to, net.nodes.get(p.to)])] : []);
     const key = `${this.cam.key}|${skin.id}|${[...focus].join()}|${held}|${[...named.keys()].join()}`;
     if (key !== this.baseKey || !this.base) { const t0 = performance.now(); this.renderBase(fit, { focus, halted, named }); this.baseKey = key; this.baseMs = performance.now() - t0; }
     ctx.save(); ctx.clearRect(0, 0, W, H); ctx.drawImage(this.base, 0, 0);
+    if (sn && dn) this.drawWays(ctx, fit, from, sn, dn, side);
     // the offers: each hop's own path, heavy, in its line's ink (a walk dashed)
     for (const p of previews) { const pts = this.hopPath({ ...p, from: from.id }).map(([lat, lon]) => fit(lat, lon)), ink = p.kind === 'ride' ? this.inkOf(p) : skin.label;
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; trace(ctx, pts);
@@ -117,6 +118,7 @@ export class HopBoard {
       }
       ctx.restore();
     }
+    if (sn) drawSidePin(ctx, fit(sn.lat, sn.lon), d, hop ? (performance.now() % 1600) / 1600 : null);
     // the drop: a pin in the parcel's colour, breathing while a hop plays
     if (dn) { const p = fit(dn.lat, dn.lon);
       if (hop) { const k = (performance.now() % 1600) / 1600; ctx.beginPath(); ctx.arc(p.x, p.y, (12 + 12 * k) * d, 0, Math.PI * 2); ctx.globalAlpha = 0.45 * (1 - k); ctx.lineWidth = 2.5 * d; ctx.strokeStyle = destColour; ctx.stroke(); ctx.globalAlpha = 1; }
@@ -128,7 +130,36 @@ export class HopBoard {
     if (hop && hop.kind !== 'walk') drawPill(ctx, pos.x, pos.y, ang, this.inkOf(hop), hop.line?.mode === 'metro' ? 'M' : (hop.line?.family || hop.line?.label || ''), d);
     drawCourier(ctx, pos.x, pos.y, d);
     if (vignette) drawVignette(ctx, vignette, pos.x, pos.y, d);
+    if (sn && dn && side.ways) this.drawTotals(ctx, fit, from, sn, dn, side);
     ctx.restore();
+  }
+  // THE TWO WAYS (v4.0): an errand is asked for, and the map shows what it costs:
+  // straight to the drop, solid, and round by the errand's pin, dashed. They are
+  // two plain sweeps, not a route: which tram is still the player's to work out.
+  // Late is the dash in the warning colour and the word beside it, never colour alone.
+  // `side`: { to, on, ways: { straight, via, late, lateVia } } (seconds are the caller's words)
+  drawWays(ctx, fit, from, sn, dn, side) {
+    const d = this.d || 1, a = fit(from.lat, from.lon), s = fit(sn.lat, sn.lon), z = fit(dn.lat, dn.lon), ink = this.skin.label;
+    const line = (p, q, bow) => { const [mx, my] = bowed(p, q, bow); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.quadraticCurveTo(mx, my, q.x, q.y); };
+    const stroke = (dash, col) => { ctx.setLineDash([]); ctx.strokeStyle = this.skin.paper; ctx.lineWidth = 8 * d; ctx.stroke(); ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = 4.4 * d; ctx.stroke(); };
+    ctx.save(); ctx.lineCap = 'round';
+    if (!side.on) { line(a, z, -0.08); stroke([], ink); }
+    const col = side.ways?.lateVia ? LATE_INK : SIDE_INK;
+    if (!side.on) { line(a, s, 0.1); stroke([1 * d, 8 * d], col); }
+    ctx.globalAlpha = side.on ? 0.75 : 1; line(s, z, 0.1); stroke([1 * d, 8 * d], col); ctx.restore();
+  }
+  // What each way takes, on it: the straight one's words by its middle, the long one's by the pin
+  drawTotals(ctx, fit, from, sn, dn, side) {
+    const d = this.d || 1, W = this.canvas.width, H = this.canvas.height, a = fit(from.lat, from.lon), s = fit(sn.lat, sn.lon), z = fit(dn.lat, dn.lon), put = [];
+    ctx.save(); ctx.font = `800 ${Math.round(11 * d)}px Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const taken = [a, s, z].map(p => ({ x: p.x - 12 * d, y: p.y - 12 * d, w: 24 * d, h: 24 * d }));
+    const tag = (txt, p, col) => { const w = ctx.measureText(txt).width + 10 * d, h = 17 * d; let best = null;
+      for (const r of [0, 20, 30, 42]) { for (let k = 0; k < 8; k++) { const x = Math.max(3 * d, Math.min(W - w - 3 * d, p.x + Math.cos(k * Math.PI / 4) * r * d - w / 2)), y = Math.max(3 * d, Math.min(H - h - 3 * d, p.y + Math.sin(k * Math.PI / 4) * r * d - h / 2)), b = { x, y, w, h };
+        if (![...taken, ...put].some(o => o.x < b.x + b.w && b.x < o.x + o.w && o.y < b.y + b.h && b.y < o.y + o.h)) { best = b; break; } } if (best) break; }
+      if (!best) return; put.push(best); ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(best.x, best.y, w, h, 6 * d); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.fillText(txt, best.x + w / 2, best.y + h / 2 + 0.5 * d); };
+    const mid = (p, q, bow) => { const [mx, my] = bowed(p, q, bow); return { x: (p.x + 2 * mx + q.x) / 4, y: (p.y + 2 * my + q.y) / 4 }; };
+    tag(side.ways.via, mid(s, z, 0.1), side.ways.lateVia ? LATE_INK : SIDE_INK); if (side.ways.straight) tag(side.ways.straight, mid(a, z, -0.08), side.ways.late ? LATE_INK : '#233d4d');
+    ctx.restore(); this.tags = put;
   }
   // THE MISSION MAP (v3.17): the city with a pin where each mission starts —
   // done (filled, its best), open (pulsing at `t`), locked (a small grey dot).
@@ -259,6 +290,16 @@ export class HopBoard {
   }
 }
 
+// the errand's own colour and shape (v4.0): a violet diamond, never mistaken for the
+// drop's round pin; and the colour of late
+export const SIDE_INK = '#6b3fa0', LATE_INK = '#a13d1d';
+const bowed = (p, q, k) => [(p.x + q.x) / 2 - (q.y - p.y) * k, (p.y + q.y) / 2 + (q.x - p.x) * k];
+function drawSidePin(ctx, p, d, k = null) {
+  const di = r => { ctx.beginPath(); ctx.moveTo(p.x, p.y - r); ctx.lineTo(p.x + r, p.y); ctx.lineTo(p.x, p.y + r); ctx.lineTo(p.x - r, p.y); ctx.closePath(); };
+  ctx.save(); ctx.lineJoin = 'round';
+  if (k != null) { di((13 + 12 * k) * d); ctx.globalAlpha = 0.45 * (1 - k); ctx.lineWidth = 2.5 * d; ctx.strokeStyle = SIDE_INK; ctx.stroke(); ctx.globalAlpha = 1; }
+  di(13 * d); ctx.fillStyle = SIDE_INK; ctx.fill(); ctx.lineWidth = 2.6 * d; ctx.strokeStyle = '#ffffff'; ctx.stroke(); di(4.6 * d); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.restore();
+}
 const trace = (ctx, pts) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); };
 
 function alongPath(pts, t) {

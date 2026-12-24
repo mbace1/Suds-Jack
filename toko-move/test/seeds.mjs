@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as J from '../js/journey.js';
-import { BY_ID } from '../js/runs.js';
+import { BY_ID, withDetours } from '../js/runs.js';
 import { buildRealHelsinki } from '../js/real-helsinki.js';
 import { perkPool } from '../js/missions.js';
 import { play } from './bots.mjs';
@@ -37,11 +37,15 @@ export const NEEDS = {
   shore: { run: 'easy', from: 1000, plays: 0, is: t => ['eira', 'kauppatori'].includes(t.find(x => x.hop)?.hop.to) },
   // the long shift, struck out at five jobs: one star
   longOne: { run: 'long', from: 1, plays: 1, is: (t, s) => s.failed && s.done === 5 },
+  // (v4.0) an errand asked for early, with somewhere to turn back from
+  errand: { run: 'medium', from: 1, plays: 1, pick: (c, s) => c.state === 'detour' ? 1 : c.kind === 'route' && s.detour?.on ? 2 : 0, is: t => { const i = t.findIndex(x => x.card.state === 'detour'); return i > 0 && i < 6 && t.some(x => x.out?.detour === 'back'); } },
+  // a parcel lost at the first errand, on a shift that ends soon, with something opened
+  lost: { run: 'hard', from: 1, plays: 2, pick: c => c.state === 'detour' ? 1 : c.state === 'place' ? 2 : 0, is: (t, s) => { const at = t.filter(x => x.out?.detour === 'there'); return t.length < 34 && !!at[0]?.out.reveal?.lost && at.some(x => x.out.opened) && s.failed; } },
   // the march, by the Parliament House
   march: { run: 'medium', from: 1, plays: 1, is: t => t.some(x => x.card.kind === 'halt' && /^A march on Mannerheimintie/.test(x.card.text)) },
 };
 export function trace(run, seed, { pick = first, written = false, plays = 0 } = {}) {
-  const base = BY_ID[run], steps = [];
+  const base = written ? BY_ID[run] : withDetours(BY_ID[run]), steps = [];
   const { s } = play(J, net, { ...base, perkPool: perkPool(0, 0), ...(written ? { modules: 0, days: false } : {}) }, seed, pick,
     { memory: { runs: plays }, watch: (c, st) => steps.push({ card: c, at: st.at, hop: null }), after: (r, st) => { const x = steps[steps.length - 1]; x.out = r; if (r.hop) x.hop = st.hop; } });
   return { steps, s };
