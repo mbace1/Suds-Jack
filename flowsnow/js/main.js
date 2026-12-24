@@ -3,18 +3,19 @@
 // snow in particles.js, both pure; this file is the only one that touches the
 // DOM or the clock.
 import * as THREE from 'three';
-import { terrain } from './terrain.js?v=3';
-import { createRider, stepRider, RUN_LENGTH } from './physics.js?v=1';
+import { terrain } from './terrain.js?v=4';
+import { createRider, stepRider, RUN_LENGTH } from './physics.js?v=2';
 import { SnowSim } from './particles.js?v=1';
 import { hour } from './palette.js?v=1';
-import { makeUniforms, skyMaterial, snowPointsMaterial } from './snowmat.js?v=2';
+import { makeUniforms, skyMaterial, snowPointsMaterial } from './snowmat.js?v=3';
 import { Figure } from './figure.js?v=1';
-import { Field, Trail, Shadow } from './world.js?v=2';
+import { Field, Trail, Shadow } from './world.js?v=3';
 import { Input } from './input.js?v=1';
-import { Audio } from './audio.js?v=1';
-import { pickLang, t } from './lang.js?v=1';
+import { Audio } from './audio.js?v=2';
+import { pickLang, t } from './lang.js?v=2';
+import { Lights, Wind } from './lights.js?v=1';
 
-export const VERSION = 5;
+export const VERSION = 8;
 const BEST_KEY = 'flowsnow.best';
 const STEP = 1 / 120;
 const MAX_SNOW = 5000;
@@ -43,6 +44,8 @@ const field = new Field(scene, u, terrain);
 const trail = new Trail(scene, u);
 const shadow = new Shadow(scene, u);
 const figure = new Figure(scene);
+const lights = new Lights(scene, u);
+const wind = new Wind(scene);
 
 // ---- the snow ----
 const sim = new SnowSim(MAX_SNOW);
@@ -74,6 +77,7 @@ let debugInput = null, noPopUntil = 0;
 let best = (() => { try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; } })();
 
 const P = new THREE.Vector3(), D = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+const camAt = new THREE.Vector3();
 const head = new THREE.Vector3(0, 0, -1), camPos = new THREE.Vector3(), look = new THREE.Vector3(), tmp = new THREE.Vector3();
 
 // Snow is thrown FROM the snow. The board rides below the surface in powder,
@@ -139,7 +143,7 @@ function updateHud(now) {
   hud.dist.textContent = `${Math.round(s.dist)}`;
   hud.flow.style.width = `${Math.round(s.flow * 100)}%`;
   hud.speed.textContent = `${Math.round(s.speed * 3.6)}`;
-  hud.depth.textContent = s.depth.toFixed(1);
+  hud.depth.textContent = `${lights.taken}`;
   hud.float.style.width = `${Math.round(s.plane * 100)}%`;
 }
 function setupText() {
@@ -150,7 +154,7 @@ function setupText() {
   $('press').textContent = L('press');
   $('flowLabel').textContent = L('flow');
   $('floatLabel').textContent = L('float');
-  $('depthLabel').textContent = L('snow');
+  $('depthLabel').textContent = L('lights');
   $('speedLabel').textContent = L('speed');
   $('distLabel').textContent = L('dist');
   $('doneTitle').textContent = L('done');
@@ -163,7 +167,8 @@ function setupText() {
 // ---- states ----
 function startRun() {
   s = createRider(terrain, terrain.lineX(0), 0);
-  s.vz = -2;
+  s.vz = -9; s.vy = -4;                 // dropped in, not set down
+  lights.reset(); shook.clear();
   trail.clear(); sim.count = 0;
   sprayAcc = hazeAcc = 0; flowMark = 0;
   mode = 'play';
@@ -172,7 +177,7 @@ function startRun() {
   input.clearPending();
   audio.start();
   head.set(0, 0, -1);
-  camPos.set(s.x, s.y + 2.5, s.z + 7);
+  camPos.set(s.x, s.y + 3.4, s.z + 5); camAt.set(s.x, s.y, s.z);
 }
 function finish() {
   mode = 'done';
@@ -183,12 +188,12 @@ function finish() {
   $('doneScore').textContent = score.toLocaleString();
   $('doneScoreLabel').textContent = isBest ? `${L('score')} · ${L('newBest')}` : L('score');
   $('doneStats').innerHTML = [
-    [L('time'), `${s.time.toFixed(1)} s`], [L('top'), `${Math.round(s.speedMax * 3.6)} km/h`],
+    [L('lights'), `${lights.taken}`], [L('top'), `${Math.round(s.speedMax * 3.6)} km/h`],
     [L('air'), `${s.airBest.toFixed(1)} s`], [L('spin'), `${s.spinBest}°`],
-    [L('deepest'), `${s.deepBest.toFixed(1)} m`], [L('falls'), `${s.tumbles}`],
+    [L('falls'), `${s.tumbles}`],
   ].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
   hud.best.textContent = `${L('best')} ${Math.round(best).toLocaleString()}`;
-  hud.done.hidden = false;
+  hud.done.hidden = false; $('hud').hidden = true;
   input.clearPending();
 }
 $('again').addEventListener('click', () => startRun());
@@ -197,20 +202,30 @@ addEventListener('keydown', e => { if (e.code === 'KeyM') { audio.start(); audio
 
 // ---- one physics step, and what it throws ----
 function physicsStep(inp, dt) {
-  stepRider(s, inp, dt, terrain, events);
+  // Hands off, the board keeps to the valley floor, so nobody ends up parked in
+  // the deep. It does NOT carve the lights for you, and it is gone the moment you lean
+  let lean = inp.lean ?? 0;
+  if (Math.abs(lean) < 0.08 && s.grounded) {
+    const z = s.z - 26; let d = Math.atan2(terrain.lineX(z) - s.x, 26) - s.yaw;
+    lean = Math.max(-0.22, Math.min(0.22, d * 0.7));
+  }
+  stepRider(s, { ...inp, lean }, dt, terrain, events);
+  if (mode !== 'play') return;
+  lights.step(s, lightEvents);
+  brush();
   // spray off the working edge. The board rides BELOW the surface in powder,
   // so the plume has to leave the snow rather than the buried edge — emitted at
   // the board it fired from inside the mountain and was never seen.
-  sprayAcc += s.spray * 1300 * dt;
+  sprayAcc += Math.min(1.5, s.spray) * 1500 * dt;
   let n = Math.floor(sprayAcc); sprayAcc -= n;
   if (n > 0) {
     figure.edgePoint(s, P, D);
     P.y = surfaceY(P.x, P.z);
-    sim.burst(n, P.x, P.y, P.z, D.x, D.y, D.z, 1.8 + s.speed * 0.45, 0.6, 1.0, 0.16, 0);
+    sim.burst(n, P.x, P.y, P.z, D.x, D.y, D.z, 1.6 + s.speed * 0.3, 0.55, 0.85, 0.045, 0);
   }
   // the rooster tail: a buried board at speed throws a wall of it up behind
   if (s.grounded && s.sink > 0.12) {
-    tailAcc += s.sink * Math.min(1, s.speed / 14) * 340 * dt;
+    tailAcc += s.sink * Math.min(1, s.speed / 14) * 150 * dt;
     n = Math.floor(tailAcc); tailAcc -= n;
     if (n > 0) {
       tmp.set(0, 0.1, 0.55).applyQuaternion(figure.root.quaternion).add(figure.root.position);
@@ -219,7 +234,7 @@ function physicsStep(inp, dt) {
       // tail aimed straight astern is a tail aimed at the lens, and at speed it
       // filled the frame and hid the run
       D.set(0, 0.96, 0.28).applyQuaternion(figure.root.quaternion).normalize();
-      sim.burst(n, tmp.x, tmp.y, tmp.z, D.x, D.y, D.z, 1.7 + s.speed * 0.26, 0.7, 1.05, 0.34, 1);
+      sim.burst(n, tmp.x, tmp.y, tmp.z, D.x, D.y, D.z, 1.2 + s.speed * 0.12, 0.7, 0.9, 0.5, 1);
     }
   }
   // a low haze off the tail at speed
@@ -229,13 +244,53 @@ function physicsStep(inp, dt) {
     if (n > 0) {
       tmp.set(0, 0.05, 0.75).applyQuaternion(figure.root.quaternion).add(figure.root.position);
       tmp.y = surfaceY(tmp.x, tmp.z, 0.04);
-      D.set(0, 0.5, 0.85).applyQuaternion(figure.root.quaternion).normalize();
-      sim.burst(n, tmp.x, tmp.y, tmp.z, D.x, D.y, D.z, 1.2 + s.speed * 0.12, 0.6, 1.5, 1.0, 1);
+      D.set(0, 0.22, 0.95).applyQuaternion(figure.root.quaternion).normalize();
+      sim.burst(n, tmp.x, tmp.y, tmp.z, D.x, D.y, D.z, 1.0 + s.speed * 0.1, 0.5, 1.2, 0.9, 1);
     }
   }
   if (s.flow >= 0.999 && flowMark < 1) { flowMark = 1; audio.flowUp(); }
   if (s.flow < 0.5) flowMark = 0;
 }
+
+// ---- the lanterns ----
+const lightEvents = {
+  light(note, chain, L) {
+    audio.light(note, chain);
+    sim.burst(26, L.x, L.y, L.z, 0, 0.6, 0, 3.4, 1.4, 0.8, 0.06, 0);
+    s.flow = Math.min(1, s.flow + 0.05);
+    s.score += 25 * (1 + s.flow);
+    glide(0.55);
+  },
+  phrase() { audio.phrase(); s.score += 250 * (1 + s.flow); s.flow = Math.min(1, s.flow + 0.12); glide(2.4); kick = 1; },
+};
+// the string pulls you along: a push the way you are already going, up to a cap
+function glide(dv) {
+  if (s.speed < 1 || s.speed > 31) return;
+  const k = Math.min(31, s.speed + dv) / s.speed;
+  s.vx *= k; s.vy *= k; s.vz *= k;
+}
+// A tree you pass close to drops its snow; one you ride into just slides you by.
+const shook = new Set();
+function brush() {
+  for (const c of terrain.cabins) shove(c.x, c.z, 3.6);
+  for (const t of field.near ?? []) {
+    const d = Math.hypot(s.x - t.x, s.z - t.z);
+    if (d < 0.9) shove(t.x, t.z, 0.9);
+    if (d < t.h * 0.27 + 2.2 && !shook.has(t.x)) {
+      shook.add(t.x); audio.brush();
+      for (let i = 0; i < 4; i++) sim.burst(16, t.x, t.y + t.h * (0.3 + i * 0.17), t.z, 0, 0.2, 0, 1.6, 1.8, 1.3, i % 2 ? 0.07 : 0.6, i % 2 ? 0 : 1);
+    }
+  }
+}
+function shove(x, z, r) {
+  const dx = s.x - x, dz = s.z - z, d = Math.hypot(dx, dz);
+  if (d >= r) return;
+  const px = d > 0.01 ? dx / d : 1, pz = d > 0.01 ? dz / d : 0;
+  s.x = x + px * r; s.z = z + pz * r;
+  const into = s.vx * px + s.vz * pz;
+  if (into < 0) { s.vx -= into * px; s.vz -= into * pz; }
+}
+let kick = 0;
 
 // ---- the camera ----
 function placeCamera(dt) {
@@ -252,16 +307,24 @@ function placeCamera(dt) {
   if (sp > 1.5) tmp.set(s.vx, s.vy * 0.4, s.vz).normalize();
   else tmp.set(Math.sin(s.yaw), 0, -Math.cos(s.yaw));
   head.lerp(tmp, 1 - Math.exp(-dt * 2.6)).normalize();
-  const dist = 6.2 + sp * 0.11, height = 2.3 + sp * 0.035;
+  // Close, and lower the faster you go. The seat is carried WITH the rider and
+  // only the turn is allowed to lag: chasing his position alone left it four
+  // metres further back at speed, which is how he came to be a dot.
+  const fast = Math.min(1, sp / 28);
+  const tall = camera.aspect < 0.8 ? 1.25 : 1;
+  const dist = (4.7 + fast * 0.5) * tall, height = 2.15 - fast * 0.55;
+  camPos.x += s.x - camAt.x; camPos.y += (s.y - camAt.y) * 0.9; camPos.z += s.z - camAt.z; camAt.set(s.x, s.y, s.z);
   tmp.copy(head).multiplyScalar(-dist);
   tmp.x += s.x; tmp.z += s.z; tmp.y = s.y + height + head.y * -dist * 0.4;
-  tmp.y = Math.max(tmp.y, terrain.height(tmp.x, tmp.z) + 1.4);
+  tmp.y = Math.max(tmp.y, terrain.height(tmp.x, tmp.z) + 1.15);
   camPos.lerp(tmp, 1 - Math.exp(-dt * 5.5));
+  camPos.y = Math.max(camPos.y, terrain.height(camPos.x, camPos.z) + 0.7);
   camera.position.copy(camPos);
-  look.set(s.x, s.y + 1.0, s.z).addScaledVector(head, 5 + sp * 0.12);
+  look.set(s.x, s.y + 1.25, s.z).addScaledVector(head, 5 + sp * 0.12);
   camera.lookAt(look);
-  camera.rotateZ(-s.edge * 0.05);
-  const targetFov = 60 + Math.min(1, sp / 28) * 16;
+  camera.rotateZ(-s.edge * 0.09);
+  kick = Math.max(0, kick - dt * 1.4);
+  const targetFov = 58 + fast * fast * 22 + kick * 9;
   camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4);
   camera.updateProjectionMatrix();
 }
@@ -284,6 +347,7 @@ function flakes(dt) {
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
+  u.uScale.value = renderer.domElement.height * 0.8;
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
@@ -347,7 +411,10 @@ function advanceWorld(dt, now) {
   if (mode === 'play') trail.add(s, figure.root.quaternion, terrain);
   shadow.update(s, terrain);
   field.update(s.x, s.z);
+  lights.update(s, dt, time);
+  u.uRider.value.set(s.x, s.y + 0.7, s.z);
   placeCamera(dt);
+  if (mode === 'play') wind.update(s, camera.position); else wind.mesh.visible = false;
   sky.position.copy(camera.position);
   u.uCam.value.copy(camera.position); u.uTime.value = time;
   applyHour(mode === 'title' ? 0 : s.dist / RUN_LENGTH);
@@ -364,7 +431,7 @@ requestAnimationFrame(frame);
 
 // ---- the seam the smoke test drives ----
 window.__fs = {
-  get state() { return s; }, sim, terrain, field, version: VERSION,
+  get state() { return s; }, sim, terrain, field, lights, version: VERSION,
   mode: () => mode,
   debug: {
     start: startRun,
@@ -381,13 +448,14 @@ window.__fs = {
         if (t % (1 / 30) < STEP) advanceWorld(1 / 30);
       }
       advanceWorld(1 / 60);
-      renderer.render(scene, camera);
+      if (!this.nodraw) renderer.render(scene, camera);
     },
     hour: applyHour,
     scene, camera, sky,
     render: () => renderer.render(scene, camera),
     hud: () => { hudAt = 0; updateHud(performance.now()); },
     best: () => best,
+    calls: () => [renderer.info.render.calls, renderer.info.render.triangles],
     flush: () => field.flush(),
   },
 };

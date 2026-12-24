@@ -30,7 +30,7 @@ export const ROSTER = {
   hyperdagger: { do: ['Last as long as you can', 'Kestä niin kauan kuin pystyt', 'できるだけ長く生きろ'], go: w => w.__hd ? (w.__hd.debug.startGame(), true) : false },
   sudsjack: { do: ['Dodge and jump. Grab the glow.', 'Väistä ja hyppää. Nappaa hehku.', 'よけて跳べ、光を取れ'], go: w => w.__sudz?.state().mode === 'play' || (tap(w, '#play'), false) },
   tiny2d: { do: ['Hold downhill. Let go at the lip.', 'Pidä alamäessä. Päästä reunalla.', '下りで押し、縁で離せ'], go: w => tap(w, '#btnEndless') },
-  flowsnow: { do: ['Lean. Find the powder.', 'Nojaa. Etsi puuteri.', '体を傾けて粉雪へ'], go: w => w.__fs ? (w.__fs.debug.start(), true) : false },
+  flowsnow: { do: ['Carve through the lanterns.', 'Kaarra lyhtyjen läpi.', '灯籠をくぐれ'], go: w => w.__fs ? (w.__fs.debug.start(), true) : false },
   powder: { do: ['Follow the arrows. Through the ring.', 'Seuraa nuolia. Renkaan läpi.', '矢印を追い、リングをくぐれ'], go: w => w.__pw ? (w.__pw.debug.start(), true) : false, heavy: true },
   concrete: { do: ['Ollie, flip, grind. Bank it.', 'Ollie, flippi, grindi. Talteen.', 'オーリー、フリップ、グラインド'], go: w => tap(w, '#start'), heavy: true },
   skltr: { do: ['Keep moving. It shoots by itself.', 'Pysy liikkeessä. Se ampuu itse.', '動き続けろ、弾は勝手に出る'], go: w => press(w, 'Enter') },

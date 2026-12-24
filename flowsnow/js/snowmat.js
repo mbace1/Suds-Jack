@@ -17,6 +17,8 @@ export function makeUniforms() {
     uFogDensity: { value: 0.0062 },
     uCam: { value: new THREE.Vector3() },
     uTime: { value: 0 },
+    uScale: { value: 400 },               // pixels per metre at one metre
+    uRider: { value: new THREE.Vector3() },
     // how much of the shading is the SUN'S terminator against the wrapped
     // scatter term — 0 is v3's luminous-but-formless snow, 1 is a hard dune face
     uForm: { value: 0.72 },
@@ -195,11 +197,11 @@ export function skyMaterial(u) {
 // aData = (age/life, size, kind)
 export function snowPointsMaterial(u) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...u, uScale: { value: 400 } },
+    uniforms: u,
     transparent: true, depthWrite: false,
     vertexShader: /* glsl */`
       attribute vec3 aData;
-      uniform vec3 uCam; uniform float uFogDensity, uScale;
+      uniform vec3 uCam, uRider; uniform float uFogDensity, uScale;
       varying float vA; varying float vKind; varying float vFog; varying float vSeed;
       ${FOG}
       void main() {
@@ -211,8 +213,17 @@ export function snowPointsMaterial(u) {
         vFog = fogAt(w.xyz);
         vec4 mv = viewMatrix * w;
         float grow = aData.z > 0.5 ? (1.0 + t * 1.6) : (1.0 + t * 0.6);
-        gl_PointSize = clamp(aData.y * grow * uScale / max(1.0, -mv.z), 1.0, aData.z > 0.5 ? 90.0 : 26.0);
+        // spray is grain and the cloud is smoke: neither may be a ball. The caps are
+        // shares of the picture, so a phone and a wall see the same snow.
+        gl_PointSize = clamp(aData.y * grow * uScale / max(1.0, -mv.z), 1.0,
+          uScale * (aData.z > 1.5 ? 0.007 : aData.z > 0.5 ? 0.24 : 0.0065));
         gl_Position = projectionMatrix * mv;
+        // NEVER OVER THE RIDER. Snow between the lens and him clears around him
+        vec4 rv = viewMatrix * vec4(uRider, 1.0);
+        vec2 off = mv.xy / max(0.1, -mv.z) - rv.xy / max(0.1, -rv.z);
+        float front = smoothstep(0.6, -0.4, rv.z - mv.z + 0.4);
+        float own = smoothstep(0.06, 0.24, length(off * vec2(1.0, 0.8)));
+        vA *= mix(own, 1.0, front) * smoothstep(1.2, 3.6, -mv.z);
       }`,
     fragmentShader: /* glsl */`
       uniform vec3 uLit, uShade, uFog, uSunCol;
@@ -220,14 +231,14 @@ export function snowPointsMaterial(u) {
       void main() {
         vec2 q = gl_PointCoord - 0.5;
         float d = length(q) * 2.0;
-        float soft = vKind > 0.5 ? smoothstep(1.0, 0.15, d) : smoothstep(1.0, 0.6, d);
+        float soft = vKind > 1.5 ? smoothstep(1.0, 0.4, d) : vKind > 0.5 ? pow(max(0.0, 1.0 - d), 1.7) : smoothstep(1.0, 0.3, d);
         if (soft < 0.01) discard;
         vec3 bright = mix(uLit, vec3(1.0), 0.55);
         vec3 col = vKind > 1.5 ? mix(uLit, vec3(1.0), 0.8)
                  : vKind > 0.5 ? mix(uShade, uLit, 0.75 + 0.25 * vSeed)
                  : mix(bright, uSunCol, vSeed * 0.35);
         col = mix(col, uFog, vFog);
-        float a = soft * vA * (vKind > 0.5 ? (vKind > 1.5 ? 0.6 : 0.42) : 0.9);
+        float a = soft * vA * (vKind > 0.5 ? (vKind > 1.5 ? 0.6 : 0.20) : 0.85);
         gl_FragColor = vec4(col, a);
       }`,
   });
