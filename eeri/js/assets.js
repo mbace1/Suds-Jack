@@ -10,7 +10,7 @@
 // the placeholder ships instead — a silent half-rig is worse than a grey box.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=66';
+import { PAL } from './palette.js?v=67';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
 
 const BASE = new URL('../assets/', import.meta.url);
@@ -114,7 +114,7 @@ export async function loadManifest() {
   // this line asked for `?v=32`. So the exact failure the paragraph above
   // describes was live and silent. `test/smoke.cjs` now really does assert
   // it, in its static section beside the other token checks.
-  const res = await fetch(new URL('manifest.json?v=33', BASE));
+  const res = await fetch(new URL('manifest.json?v=34', BASE));
   manifest = await res.json();
   return manifest;
 }
@@ -151,7 +151,25 @@ function paintedToy(root) {
 }
 
 
-export async function getModel(name, buildPlaceholder, kind = 'models') {
+// THE SHELF. Everything here is parsed afresh for each room, which nobody
+// notices behind a fade and everybody notices at the builder's table, where the
+// room is rebuilt on every tap. So while the table is open there is one spare of
+// each thing ready, and taking it starts the next. Each is its own copy: the room
+// that got it may throw it away.
+let shelf = null;
+export function stock(list) {
+  if (!list) { shelf = null; return; }
+  shelf ||= new Map();
+  for (const [name, build, kind = 'models'] of list) if (!shelf.has(kind + name)) shelf.set(kind + name, loadModel(name, build, kind));
+}
+export function getModel(name, buildPlaceholder, kind = 'models') {
+  if (!shelf || manifest?.[kind]?.[name]?.status !== 'live') return loadModel(name, buildPlaceholder, kind);
+  const ready = shelf.get(kind + name);
+  shelf.set(kind + name, loadModel(name, buildPlaceholder, kind));
+  return ready || loadModel(name, buildPlaceholder, kind);
+}
+
+async function loadModel(name, buildPlaceholder, kind) {
   const entry = manifest?.[kind]?.[name];
   if (!entry || entry.status !== 'live') return buildPlaceholder();
   try {

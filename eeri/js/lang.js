@@ -27,6 +27,22 @@ export const LANGS = ['fi', 'en', 'ja'];
 
 export const STRINGS = {
   en: {
+    // his own site (js/maker.js)
+    own: 'MY SITE', build: 'BUILD', play: 'PLAY', undo: 'take it back', send: 'send it to somebody', sent: 'LINK COPIED', ownDone: 'YOU BUILT THAT!',
+    p_bolts: 'BOLTS', p_steps: 'STEPS', p_hole: 'HOLE', p_ladder: 'LADDER', p_tarp: 'BOUNCE', p_water: 'WATER', p_belt: 'BELT', p_hopper: 'HOPPER', p_roller: 'ROLLER', p_steam: 'STEAM', p_ball: 'BALL', p_digger: 'DIGGER', p_crane: 'CRANE', p_pump: 'PUMP', p_floor: 'FLOOR',
+    cont: 'CARRY ON',
+    hWhistle: 'Ⓑ  WHISTLE!',
+    friend: 'A NEW FRIEND!',
+    goldBolt: 'GOLDEN BOLT!',
+    friends: 'friends',
+    theEnd: 'ALL DONE!',
+    endLine: 'the whole site is finished, and it was you',
+    endMore: 'PLAY MORE',
+    // the twelve levels and the four buildings, in campaign order
+    n0: 'GROUNDWORKS', n1: 'THE SCAFFOLD', n2: 'THE HIGH WALL', n3: 'THE WET TRENCH',
+    n4: 'THE PIPE RUN', n5: 'THE PUMPHOUSE', n6: 'THE CUT BANK', n7: 'THE TIMBER LIFT',
+    n8: 'ROOT WORKS', n9: 'THE NIGHT SHIFT', n10: 'THE LIT SCAFFOLD', n11: 'LAST LIGHTS',
+    b0: 'the tower', b1: 'the pumphouse', b2: 'the lodge', b3: 'the depot',
     mResume: 'carry on',
     mRestart: 'start this bit again',
     mHome: 'back to the arcade',
@@ -86,6 +102,22 @@ export const STRINGS = {
     hOut: '▶  WAY OUT!',
   },
   fi: {
+    // his own site (js/maker.js)
+    own: 'OMA TYÖMAA', build: 'RAKENNA', play: 'PELAA', undo: 'peru', send: 'lähetä kaverille', sent: 'LINKKI KOPIOITU', ownDone: 'SINÄ TEIT TÄMÄN!',
+    p_bolts: 'MUTTERIT', p_steps: 'PORTAAT', p_hole: 'KUOPPA', p_ladder: 'TIKKAAT', p_tarp: 'POMPPU', p_water: 'VESI', p_belt: 'HIHNA', p_hopper: 'HYPPIJÄ', p_roller: 'RULLA', p_steam: 'HÖYRY', p_ball: 'PALLO', p_digger: 'KAIVURI', p_crane: 'NOSTURI', p_pump: 'PUMPPU', p_floor: 'LATTIA',
+    cont: 'JATKA',
+    hWhistle: 'Ⓑ  VIHELLÄ!',
+    friend: 'UUSI KAVERI!',
+    goldBolt: 'KULTAPULTTI!',
+    friends: 'kaverit',
+    theEnd: 'VALMISTA TULI!',
+    endLine: 'koko työmaa on valmis, ja sinä teit sen',
+    endMore: 'PELAA LISÄÄ',
+    // the twelve levels and the four buildings, in campaign order
+    n0: 'KAIVUUTYÖT', n1: 'TELINEET', n2: 'KORKEA MUURI', n3: 'MÄRKÄ OJA',
+    n4: 'PUTKIREITTI', n5: 'PUMPPAAMO', n6: 'JYRKKÄ RINNE', n7: 'TUKKIEN NOSTO',
+    n8: 'JUURAKKO', n9: 'YÖVUORO', n10: 'VALOJEN TELINE', n11: 'VIIMEISET VALOT',
+    b0: 'torni', b1: 'pumppaamo', b2: 'maja', b3: 'varikko',
     mResume: 'jatka',
     mRestart: 'aloita tämä kohta alusta',
     mHome: 'takaisin pelihalliin',
@@ -109,7 +141,7 @@ export const STRINGS = {
     clear: 'KENTTÄ SELVÄ',
     clockOut: 'TYÖPÄIVÄ PÄÄTTYY',
     blueprint: 'PIIRUSTUS',
-    built: 'rakensit',
+    built: 'rakensit:',
     builtDone: 'valmis, ja valot palavat',
     bolts: 'pultit',
     golden: 'kultapultit',
@@ -138,6 +170,22 @@ export const STRINGS = {
     hOut: '▶  ULOS!',
   },
   ja: {
+    // his own site (js/maker.js)
+    own: 'じぶんの現場', build: 'つくる', play: 'あそぶ', undo: 'もどす', send: 'だれかに おくる', sent: 'リンクを コピーしたよ', ownDone: 'きみが つくった！',
+    p_bolts: 'ナット', p_steps: 'かいだん', p_hole: 'あな', p_ladder: 'はしご', p_tarp: 'トランポリン', p_water: 'みず', p_belt: 'ベルト', p_hopper: 'ぴょん', p_roller: 'ローラー', p_steam: 'ゆげ', p_ball: 'てっきゅう', p_digger: 'ショベル', p_crane: 'クレーン', p_pump: 'ポンプ', p_floor: 'ゆか',
+    cont: 'つづける',
+    hWhistle: 'Ⓑ  ふえを ふこう！',
+    friend: 'あたらしい ともだち！',
+    goldBolt: 'きんの ボルト！',
+    friends: 'ともだち',
+    theEnd: 'ぜんぶ かんせい！',
+    endLine: 'げんばが できあがった。きみが つくったんだよ',
+    endMore: 'もっと あそぶ',
+    // the twelve levels and the four buildings, in campaign order
+    n0: 'つちほり', n1: 'あしば', n2: 'たかい かべ', n3: 'みずびたしの みぞ',
+    n4: 'パイプの みち', n5: 'ポンプごや', n6: 'けわしい がけ', n7: 'まるたはこび',
+    n8: 'ねっこの した', n9: 'よるの しごと', n10: 'ひかる あしば', n11: 'さいごの あかり',
+    b0: 'とう', b1: 'ポンプごや', b2: 'やまごや', b3: 'しゃこ',
     mResume: 'つづける',
     mRestart: 'ここからやりなおす',
     mHome: 'アーケードにもどる',
