@@ -11,7 +11,8 @@
 
 import { TOKO, TYPE, VOICE, SHEET } from './palette.js';
 import { fillMaster, masterBounds, drawMasterBadge } from './master.js';
-import { drawWord, widthOf, drawBlock, LOGO, M as WM } from './wordmark.js';
+import { drawBadge, svgBadge } from './face.js';
+import { drawWord, widthOf, drawBlock, svgBlock, LOGO, M as WM } from './wordmark.js';
 
 // Nothing is substituted any more — the letterforms are ours and are drawn.
 // Kept as an export because the board still asks.
@@ -70,6 +71,27 @@ export function drawLogotype(ctx, x, y, size, opts = {}) {
 // One line: "Toko Midori Games". For anywhere too short to stack.
 export function drawLogotypeLine(ctx, x, y, size, opts = {}) {
   return drawLogotype(ctx, x, y, size, { ...opts, lines: [VOICE.company] });
+}
+
+// ── THE LOGO ─────────────────────────────────────────────────────────────
+// The owner's own arrangement, off master/logo-original.png: the face on a
+// disc, and the three lines beside it, in ONE colour. `h` is the disc's
+// height. Numbers are that file's pixels over the disc's 1005 — not taste.
+// `ink` is what shows through the disc, so give it the colour of the ground.
+export const LOGO_AT = { disc: 1005, x: 1060, y: 49, block: 921.7, w: 2048 };
+export function drawLogo(ctx, x, y, h, opts = {}) {
+  const { color = TOKO.MAGENTA, ink = TOKO.PAPER, face } = opts;
+  const k = h / LOGO_AT.disc;
+  drawBadge(ctx, x + h / 2, y + h / 2, h / 2, { ground: color, ink, face });
+  drawBlock(ctx, x + LOGO_AT.x * k, y + LOGO_AT.y * k, LOGO_AT.block * k, color);
+  return { w: LOGO_AT.w * k, h };
+}
+export function svgLogo({ color = TOKO.MAGENTA, ink = TOKO.PAPER, px = 1 } = {}) {
+  const inner = (svg) => svg.replace(/^<svg[^>]*>(<title>.*?<\/title>)?/, '').replace(/<\/svg>$/, '');
+  const { w, disc, x, y, block } = LOGO_AT, k = block / LOGO.h;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${disc}" width="${Math.round(w * px)}" height="${Math.round(disc * px)}" role="img" aria-label="Toko Midori Games">`
+    + `<title>Toko Midori Games</title><g transform="scale(${disc / 100})">${inner(svgBadge({ ground: color, ink }))}</g>`
+    + `<g transform="translate(${x} ${y}) scale(${k.toFixed(5)})">${inner(svgBlock({ color }).svg)}</g></svg>`;
 }
 
 // ── the primary lockup ───────────────────────────────────────────────────

@@ -1,10 +1,11 @@
 // TOKO MIDORI GAMES — the sting. Two of them, on purpose.
 //
 //   draw   the face draws itself: the mouth sweeps open, the eyes drop in, it
-//          blinks once, the logotype lands beside it. The arcs are stroked
-//          with a dash offset so they genuinely GROW along their own path
-//          rather than fading in — the mark is made of strokes, and this
-//          should look like somebody drawing them.
+//          blinks once, the logotype lands beside it. Each stroke is
+//          uncovered from one end to the other by a turning wedge, so it
+//          GROWS along itself rather than fading in — this should look like
+//          somebody drawing it. What is uncovered is the traced original, cut
+//          ends and all, so the last frame is the mark and not a likeness.
 //
 //   goo    a gel cube flops in from above, lands, and thins into the face.
 //          Then it flops down and the impact throws out the logotype, and
@@ -26,20 +27,20 @@
 // squash-and-stretch and a decaying wobble on its outline, never shading.
 //
 // AND THE MARK EMERGES FROM ITS OWN MOST SENSITIVE NUMBER. The face is not
-// faded in over the blob: it is DRAWN, at a stroke weight that starts about
-// four times too heavy — which is exactly the failure the brand doc warns
-// about, "too heavy and the slots close and the eyes go solid". At that weight
-// the three arcs merge into one mass, and that mass IS the blob. Thinning the
-// stroke back to GEO.stroke is the entire transformation: the slots open, the
-// mouth separates from the eyes, and the mark is standing there. Nothing
-// crossfades, so nothing needs a third colour to do it.
+// faded in over the blob: it is DRAWN, with so much extra weight round every
+// outline that the slots close and the eyes go solid — exactly the failure the
+// brand doc warns about. At that weight the four shapes merge into one mass,
+// and that mass IS the blob. Taking the extra weight back to nothing is the
+// entire transformation: the slots open, the mouth separates from the eyes, and
+// the original is standing there. Nothing crossfades, so nothing needs a third
+// colour to do it.
 
 import { Surface } from './surface.js';
 import { TOKO, VOICE, TYPE } from './palette.js';
-import { GEO, bounds } from './face.js';
+import { drawFace, bounds } from './face.js';
 import { drawLogotype } from './lockup.js';
 
-const D = Math.PI / 180;
+const PI = Math.PI;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (p) => 1 - Math.pow(1 - clamp(p), 3);
 const easeIn = (p) => Math.pow(clamp(p), 1.9);
@@ -54,15 +55,23 @@ const T = {
   fade:  2.70, end: 3.05,
 };
 
-// stroke one arc, revealed along its own length by `p` (0..1)
-function growArc(ctx, cx, cy, r, a0, a1, p) {
-  const len = Math.abs((a1 - a0) * D) * r;
+// Uncover some of the face's shapes from one end to the other by `p` (0..1).
+// A wedge turns about (cx, cy) — box units — and only what it has passed is
+// drawn: left tip, round the bottom, right tip for a mouth (`dir` 1), left
+// foot, over the crown, right foot for an eye (`dir` -1).
+function growShapes(ctx, x, y, w, only, cx, cy, dir, p, face) {
+  if (p <= 0) return;
   ctx.save();
-  ctx.setLineDash([len, len]);
-  ctx.lineDashOffset = len * (1 - clamp(p));
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, a0 * D, a1 * D);
-  ctx.stroke();
+  if (p < 1) {
+    const s = w / 100, ox = x + cx * s, oy = y + cy * s;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    // a touch before the tip, so the slanted cut is inside the wedge from the off
+    ctx.arc(ox, oy, w * 2, PI + dir * 0.35, PI - dir * p * (PI + 0.7) + dir * 0.35, dir > 0);
+    ctx.closePath();
+    ctx.clip();
+  }
+  drawFace(ctx, x, y, w, { ...face, only });
   ctx.restore();
 }
 
@@ -73,57 +82,29 @@ function frameDraw(scr, t, W, H) {
 
   const b = bounds();
   const faceH = H * 0.34;
-  const boxW = faceH * (GEO.box / b.h);
-  const faceW = boxW * (b.w / GEO.box);
-  const x = (W - faceW) / 2 - (b.x / GEO.box) * boxW;
-  const y = H * 0.20 - (b.y / GEO.box) * boxW;
-  const s = boxW / GEO.box;
-
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  ctx.strokeStyle = TOKO.PAPER;
-  ctx.lineWidth = GEO.stroke;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-
-  const m = GEO.mouth, e = GEO.eye;
+  const faceW = faceH * (b.w / b.h);
+  const x = (W - faceW) / 2, y = H * 0.20, s = faceW / b.w;
 
   // 1. the mouth sweeps open, outer then inner
   const pm = ease((t - T.mouth) / (T.mouthEnd - T.mouth));
-  if (pm > 0) {
-    growArc(ctx, m.cx, m.cy, m.outer.r, m.outer.a0, m.outer.a1, pm);
-    growArc(ctx, m.cx, m.cy, m.inner.r, m.inner.a0, m.inner.a1, clamp((pm - 0.25) / 0.75));
-  }
+  growShapes(ctx, x, y, faceW, ['mouthOuter'], 50, 39, 1, pm, { color: TOKO.PAPER });
+  growShapes(ctx, x, y, faceW, ['mouthInner'], 50, 37, 1, clamp((pm - 0.25) / 0.75), { color: TOKO.PAPER });
 
   // 2. the eyes drop in from above and blink once when they land
   const pe = ease((t - T.eyes) / (T.eyesEnd - T.eyes));
   if (pe > 0) {
-    const drop = (1 - pe) * -18;
+    const drop = (1 - pe) * -18 * s;
     // the same heavy lid as everywhere else — eased, not snapped. The sting's
     // TIMELINE stays brisk (it is an event, and an event you cannot skip is an
     // ad), but the blink inside it is Toko's own.
     const bt = (t - T.blink) / 0.52;
     const lid = bt < 0 || bt > 1 ? 0
       : (bt < 0.32 ? bt / 0.32 : 1 - (bt - 0.32) / 0.68);
-    const blink = 1 - Math.max(0, Math.min(1, lid * lid * (3 - 2 * lid))) * 0.92;
-    for (const side of [-1, 1]) {
-      const cx = 50 + side * e.dx;
-      ctx.save();
-      ctx.translate(cx, e.cy + drop);
-      ctx.scale(1, blink);
-      growArc(ctx, 0, 0, e.outer.r, e.outer.a0, e.outer.a1, pe);
-      ctx.setLineDash([]);
-      for (const s2 of [-1, 1]) {               // the legs grow after the crown
-        ctx.beginPath();
-        ctx.moveTo(s2 * e.outer.r, 0);
-        ctx.lineTo(s2 * e.outer.r, (e.legs.y - e.cy) * clamp((pe - 0.4) / 0.6));
-        ctx.stroke();
-      }
-      ctx.restore();
+    const squash = 1 - Math.max(0, Math.min(1, lid * lid * (3 - 2 * lid))) * 0.92;
+    for (const [k, cx] of [['eyeL', 19.4], ['eyeR', 80.6]]) {
+      growShapes(ctx, x, y + drop, faceW, [k], cx, 30, -1, pe, { color: TOKO.PAPER, squash });
     }
   }
-  ctx.restore();
 
   // 3. the logotype lands under it
   if (t >= T.type) {
@@ -178,35 +159,9 @@ function gel(ctx, cx, cy, rx, ry, n, wob, phase) {
   ctx.fill();
 }
 
-// The mark, at a stroke weight of your choosing. `weight` 1 is the shipping
-// mark; above about 3 the slots have closed and it is a blob.
-function markAt(ctx, weight, blink = 1) {
-  const m = GEO.mouth, e = GEO.eye;
-  ctx.lineWidth = GEO.stroke * weight;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.arc(m.cx, m.cy, m.outer.r, m.outer.a0 * D, m.outer.a1 * D);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(m.cx, m.cy, m.inner.r, m.inner.a0 * D, m.inner.a1 * D);
-  ctx.stroke();
-  for (const side of [-1, 1]) {
-    ctx.save();
-    ctx.translate(50 + side * e.dx, e.cy);
-    ctx.scale(1, blink);
-    ctx.beginPath();
-    ctx.arc(0, 0, e.outer.r, e.outer.a0 * D, e.outer.a1 * D);
-    ctx.stroke();
-    for (const s2 of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(s2 * e.outer.r, 0);
-      ctx.lineTo(s2 * e.outer.r, e.legs.y - e.cy);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-}
+// How much extra weight makes the mark a blob, in box units: at this the slots
+// have shut and the four shapes are one. 0 is the shipping mark.
+const BLOB = 34;
 
 const G = {
   land: 0.44,                  // the cube comes down and hits
@@ -225,8 +180,7 @@ function frameGoo(scr, t, W, H) {
 
   const b = bounds();
   const faceH = H * 0.30;
-  const boxW = faceH * (GEO.box / b.h);
-  const s = boxW / GEO.box;
+  const faceW = faceH * (b.w / b.h);
   const restY = H * 0.19;
   const typeY = H * 0.66;
 
@@ -261,8 +215,8 @@ function frameGoo(scr, t, W, H) {
   // all: the cube shrinks away underneath exactly as the mark's stroke gets
   // heavy enough to fill the same footprint.
   const pThin = clamp((t - G.thin) / (G.thinEnd - G.thin));
-  // A short handover on purpose. Held open longer, the mark's mouth at four
-  // times weight reaches wider than the cube does and sticks out either side
+  // A short handover on purpose. Held open longer, the mark's mouth at that
+  // weight reaches wider than the cube does and sticks out either side
   // of it — the union stops being one body and starts being a lump with ears.
   const cube = 1 - clamp((t - G.thin) / 0.14);
   if (cube > 0) {
@@ -273,12 +227,9 @@ function frameGoo(scr, t, W, H) {
   if (t >= G.thin) {
     const bt = (t - G.blink) / 0.5;
     const lid = bt < 0 || bt > 1 ? 0 : (bt < 0.32 ? bt / 0.32 : 1 - (bt - 0.32) / 0.68);
-    const blink = 1 - Math.max(0, Math.min(1, lid * lid * (3 - 2 * lid))) * 0.92;
-    ctx.save();
-    ctx.scale(s, s);
-    ctx.translate(-50, -(b.y + b.h / 2));
-    markAt(ctx, lerp(3.9, 1, ease(pThin)), blink);
-    ctx.restore();
+    const squash = 1 - Math.max(0, Math.min(1, lid * lid * (3 - 2 * lid))) * 0.92;
+    drawFace(ctx, -faceW / 2, -faceH / 2, faceW,
+      { color: TOKO.PAPER, squash, fat: lerp(BLOB, 0, ease(pThin)) });
   }
   ctx.restore();
 

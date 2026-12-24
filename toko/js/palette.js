@@ -43,6 +43,23 @@ export const STICKER = {
   PINK: '#ec1a7c',
 };
 
+// THE OWNER'S TEN (2026-10-14; all ten may be used, 2026-10-17). Magenta is the
+// original and stands first. `file` marks a colour measured off the owner's own
+// artwork in master/ — the rest are STICKER's until those files arrive, and
+// then the files win (BRAND.md §3).
+export const TEN = [
+  { id: 'magenta', hex: '#f0027f', file: true },
+  { id: 'black',   hex: '#000000', file: true },
+  { id: 'yellow',  hex: '#ffcc00', file: true },
+  { id: 'cyan',    hex: '#33b2d2', file: true },
+  { id: 'red',     hex: STICKER.RED },
+  { id: 'orange',  hex: STICKER.ORANGE },
+  { id: 'lime',    hex: STICKER.LIME },
+  { id: 'green',   hex: STICKER.GREEN },
+  { id: 'blue',    hex: STICKER.BLUE },
+  { id: 'purple',  hex: STICKER.PURPLE },
+];
+
 // the sheet: every carrier, both ways round
 export const SHEET = [
   { bg: TOKO.PAPER, ink: TOKO.INK },

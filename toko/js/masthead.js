@@ -11,9 +11,9 @@
 
 import { Surface } from './surface.js';
 import { TOKO, VOICE } from './palette.js';
-import { drawFace, bounds, GEO } from './face.js';
+import { drawFace, bounds } from './face.js';
 import { drawLogotype } from './lockup.js';
-import { glance, drift } from './util.js';
+import { blink, drift } from './util.js';
 
 export function startMasthead(parent, opts = {}) {
   const {
@@ -38,15 +38,14 @@ export function startMasthead(parent, opts = {}) {
     ctx.fillRect(0, 0, w, h);
 
     const faceH = h * 0.62;
-    const boxW = faceH * (GEO.box / b.h);
-    const faceW = boxW * (b.w / GEO.box);
+    const faceW = faceH * (b.w / b.h);
     const x = h * 0.14, y = (h - faceH) / 2;
 
-    // eyes shut and smiling, opening now and then — and, because the mouth is
-    // a stroked arc and nothing else, a breath of a grin under it
-    drawFace(ctx, x - (b.x / GEO.box) * boxW, y - (b.y / GEO.box) * boxW, boxW, {
+    // smiling with the eyes shut, blinking now and then, with a breath of a
+    // grin under it — the two things the original can do
+    drawFace(ctx, x, y, faceW, {
       color: ink,
-      open: glance(t, { every: blinkEvery + 3.5, offset: 1.4 }),
+      squash: 1 - blink(t, { every: blinkEvery, offset: 1.4 }) * 0.92,
       grin: 1 + drift(t) * 0.007,
     });
 

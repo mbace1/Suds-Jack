@@ -1,13 +1,126 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><title>Toko Midori Games — the brand</title><link id="favicon" rel="icon" href="data:,"/><meta name="theme-color" content="#f0027f"/><link rel="stylesheet" href="toko.css?v=2"/></head><body>
-<div class="wrap"><header class="mast"><div class="head" id="masthead"></div><h1>Toko Midori Games<span class="tm">™</span></h1><p style="margin-top:14px"><span id="artist-kanji" style="font-size:22px;color:#fff">美鳥十湖</span> &nbsp;<em>Toko Midori</em> — The Game Creator</p></header><div class="rule hot"></div>
-<section><h2>Who is signing this</h2><div class="creed"><p>Toko Midori is the masked artist behind the look of every cabinet in this workshop. The mask is not a gimmick — it is the terms. You do not get a face, a founder story or a personal brand to buy into. You get the work.</p><p>Toko is not against the machine. Toko is holding one. What Toko is against is the machine becoming the <em>audience</em>: a world where everything is generated and nothing is <strong>made</strong>.</p></div></section><div class="rule"></div>
-<section><h2>The face</h2><div class="grid" id="marks" style="margin-top:20px"></div></section><div class="rule"></div>
-<section><h2>Two colours</h2><div class="duo" style="margin-top:18px"><div class="k"><b>RGB 0 · 0 · 0</b><span>CMYK 0 · 0 · 0 · 100 · #000000</span></div><div class="m"><b>RGB 240 · 2 · 127</b><span>CMYK 0 · 100 · 0 · 0 · #F0027F</span></div></div></section><div class="rule"></div>
-<section><h2>Lockups</h2><div class="grid" id="lockups" style="margin-top:20px"></div></section><div class="rule"></div>
-<section><h2>The one, and the clusters</h2><div class="card" style="margin-top:20px;align-items:center"><div class="shot paper" id="heads"></div><p class="meta">The one · the clusters · the members</p></div></section><div class="rule"></div>
-<section><h2>The carriers</h2><div class="card" style="margin-top:20px;align-items:center"><div class="shot paper" id="carriers"></div></div><div class="card" style="margin-top:20px;align-items:center"><div class="shot" id="sheet" style="background:#3a3f47"></div></div></section><div class="rule"></div>
-<section><h2>The counter</h2><p>A slim bar that opens into a conversation with Toko in the old Sierra idiom. It begins as a hand-written dialogue tree, then grows local memory, commentary, game lineage, internal game-design/roadmap knowledge, a local retrieval/learning brain, cross-game play awareness and a shared news wire behind it.</p><p>You can type at him on the <code>&gt;</code> line. The visible prompts stay short and contextual; typing is the deeper route.</p><div id="chat-demo" style="margin-top:20px"></div><p class="meta" style="margin-top:10px">1–5 pick · type anything · ESC leaves.</p></section><div class="rule"></div>
-<section><h2>The glitch</h2><div class="grid" style="margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="card"><h3>The lab</h3><div class="shot" id="lab"></div><div style="align-self:stretch"><label class="slider">INTENSITY <input id="s-int" type="range" min="0" max="100" value="40"/><output id="o-int">0.40</output></label><label class="slider">TEAR <input id="s-tear" type="range" min="0" max="14" value="0"/><output id="o-tear">0</output></label><label class="slider">SPLIT <input id="s-split" type="range" min="0" max="8" value="0"/><output id="o-split">0</output></label><label class="slider">SEED <input id="s-seed" type="range" min="1" max="24" value="1"/><output id="o-seed">1</output></label></div><div class="row"><button id="b-pulse">Resting pulse</button><button id="b-copy">Copy the call</button></div><pre class="meta" id="lab-code"></pre></div><div class="card"><h3>How it rests</h3><div class="shot" id="rest"></div></div></div></section><div class="rule"></div>
-<section><h2>The sting</h2><div class="row"><button id="b-sting">Play the sting — drawn</button><button id="b-sting-goo">Play the sting — gel</button></div></section><div class="rule hot"></div><footer><div class="row"><span id="credit-badge"></span><span>Toko Midori Games™ · 美鳥十湖 · drawn in code</span></div></footer></div>
-<script type="module" src="js/board.js?v=3"></script><script type="module" src="js/mind.js?v=10"></script><script type="module" src="js/news-wire.js?v=2"></script><script type="module" src="js/news-sources.js?v=2"></script><script type="module" src="js/news-conversation.js?v=1"></script><script type="module" src="js/project-knowledge.js?v=3"></script><script type="module" src="js/project-conversation.js?v=3"></script><script type="module" src="js/brain.js?v=2"></script><script type="module" src="js/brain-conversation.js?v=2"></script><script type="module" src="js/play-awareness.js?v=2"></script><script type="module" src="js/play-conversation.js?v=2"></script><script type="module" src="js/conversation-plus.js?v=11"></script><script type="module" src="js/chat-layout-fix.js?v=1"></script><script type="module" src="../hub/shell.js?v=43"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Toko Midori Games — the brand</title>
+<meta name="description" content="Who Toko is, the face, the ten colours, the logo, and the files."/>
+<link id="favicon" rel="icon" href="data:,"/>
+<meta name="theme-color" content="#f0027f"/>
+<link rel="stylesheet" href="toko.css?v=3"/>
+</head>
+<body class="brand">
+
+<header class="hero" id="hero">
+  <div class="wrap">
+    <h1 class="sr-only">Toko Midori Games</h1>
+    <div id="masthead"></div>
+    <p class="sign"><b lang="ja">美鳥十湖</b><span>Toko Midori, the game creator</span></p>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="who">
+  <h2>Who is Toko</h2>
+  <p class="lead">A masked game maker. You don't get a face or a founder story. You get the work.</p>
+  <p>Toko builds with AI, out loud and on purpose. What Toko is against is a world where everything is
+  generated and nothing is made, where people scroll instead of making their own.</p>
+  <p class="cry">GO MAKE YOUR OWN</p>
+</section>
+
+<section id="face">
+  <h2>The face</h2>
+  <p>One drawing. Every Toko anywhere is this same shape, eyes shut and smiling. It is traced from the
+  original artwork, so what you see here and the file you download are the same thing.</p>
+  <div class="grid" id="marks"></div>
+</section>
+
+<section id="colours">
+  <h2>The colours</h2>
+  <p>Black and magenta are the brand, and magenta is the original Toko. Any of these ten is still Toko:
+  one colour at a time, never two in one face. <b>Tap one to try it on.</b></p>
+  <div class="duo">
+    <div class="k"><b>Black</b><span>#000000</span><span>CMYK 0 0 0 100</span></div>
+    <div class="m"><b>Magenta</b><span>#F0027F</span><span>CMYK 0 100 0 0</span></div>
+  </div>
+  <div class="ten" id="ten" role="group" aria-label="Try a colour on"></div>
+  <div class="takes" id="takes">
+    <h3>Take the files <span id="takes-in"></span></h3>
+    <div class="row" id="files"></div>
+    <p class="meta">They come out in the colour you picked. PNGs have no background.</p>
+  </div>
+</section>
+
+<section id="logo">
+  <h2>The logo</h2>
+  <p>The face and the name, in one colour. The letters are drawn, not typed. Keep the two at these sizes next
+  to each other.</p>
+  <div class="grid wide" id="lockups"></div>
+</section>
+
+<section id="round">
+  <h2>In the round</h2>
+  <p>The same face as an object. <b>Clay</b> is how Toko looks on film. <b>Enamel</b>, a lacquered pin, is how
+  Toko looks on a stage.</p>
+  <div class="pair">
+    <figure><div class="stage" id="clay"></div><figcaption>Clay, for films</figcaption></figure>
+    <figure><div class="stage" id="enamel"></div><figcaption>Enamel, for screens</figcaption></figure>
+  </div>
+</section>
+
+<section id="lives">
+  <h2>One Toko, many lives</h2>
+  <p>Not new characters. The same face, somewhere else, and each place has its own colour.</p>
+  <div class="grid four" id="personas"></div>
+  <p class="meta">After dark there is also Toko Slomo, from the Kallio Noir stories.</p>
+</section>
+
+<section id="one">
+  <h2>The one, and the clusters</h2>
+  <p><b>Toko Midori is the one, the person. But Toko Midori is also clusters:</b> the members, the ones who
+  left, the ones who haven't arrived yet, and the players.</p>
+  <div class="shot paper" id="heads"></div>
+</section>
+
+<section id="moves">
+  <h2>How Toko moves</h2>
+  <p>Toko blinks, slowly, and the smile breathes. That is all, most of the time. A glitch is an event, and
+  the opening animation can always be skipped.</p>
+  <div class="grid two">
+    <div class="card"><h3>At rest</h3><div class="shot" id="rest"></div>
+      <div class="row"><button id="b-sting">Play the opening, drawn</button><button id="b-sting-goo">Play the opening, jelly</button></div></div>
+    <div class="card"><h3>The glitch</h3><div class="shot" id="lab"></div>
+      <div class="sliders">
+        <label class="slider">Strength <input id="s-int" type="range" min="0" max="100" value="40"/><output id="o-int">0.40</output></label>
+        <label class="slider">Tear <input id="s-tear" type="range" min="0" max="14" value="0"/><output id="o-tear">0</output></label>
+        <label class="slider">Split <input id="s-split" type="range" min="0" max="8" value="0"/><output id="o-split">0</output></label>
+        <label class="slider">Seed <input id="s-seed" type="range" min="1" max="24" value="1"/><output id="o-seed">1</output></label>
+      </div></div>
+  </div>
+</section>
+
+<section id="rules">
+  <h2>Yes and no</h2>
+  <div class="grid six" id="dos"></div>
+  <div class="grid six" id="donts"></div>
+</section>
+
+<section id="where">
+  <h2>Where to find Toko</h2>
+  <p>At the counter of the arcade, in the corner of the games, and on
+  <a href="https://www.instagram.com/tokomidorigames/">Instagram</a> and <a href="https://x.com/tokomidori">X</a>.
+  You can talk to Toko here too.</p>
+  <div id="chat-demo"></div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <span id="credit-badge"></span>
+  <span class="links"><a href="../">The arcade</a><a href="../toko-live/">Toko Live</a><a href="BRAND.md">The full rules</a></span>
+</footer>
+
+<script type="module" src="js/board.js?v=4"></script><script type="module" src="js/mind.js?v=10"></script><script type="module" src="js/news-wire.js?v=2"></script><script type="module" src="js/news-sources.js?v=2"></script><script type="module" src="js/news-conversation.js?v=1"></script><script type="module" src="js/project-knowledge.js?v=3"></script><script type="module" src="js/project-conversation.js?v=3"></script><script type="module" src="js/brain.js?v=2"></script><script type="module" src="js/brain-conversation.js?v=2"></script><script type="module" src="js/play-awareness.js?v=2"></script><script type="module" src="js/play-conversation.js?v=2"></script><script type="module" src="js/conversation-plus.js?v=11"></script><script type="module" src="js/chat-layout-fix.js?v=1"></script><script type="module" src="../hub/shell.js?v=43"></script>
+</body>
+</html>
