@@ -1,5 +1,28 @@
 # Toko Trip — release log
 
+## v25 — 2026-12-24
+
+**A fourth place: above the clouds** (`ridge/`).
+
+A wooden deck on a mountain ridge at dawn, with a railing and a slope of grass
+in front of it. The cloud is a sea below you, and it pours through a gap in the
+mountains.
+- **One wind.** A gust starts to your left and crosses the ridge. The grass
+  bends as it passes, then the flags lift, then the bell on the pole. What you
+  hear follows the same gust, so between gusts it is nearly silent. It is low
+  and soft, with no whistling.
+- **Balloons** rise out of the cloud and sink back into it. The far-off burners
+  arrive late, as they would.
+- **Paper gliders.** Click the air, or point and pull the trigger. The wind has
+  it from there.
+- **Night** is the second look: stars, the moon, balloons lit like lanterns and
+  towns glowing up through the cloud.
+
+**The cove.** The picture postcards stand on a small shelf beside the radio now,
+and there are three of them.
+
+Not yet seen on a real headset.
+
 ## v24 — 2026-12-24
 
 **The cave has its own card, and the beach has a jungle behind it.**

@@ -824,7 +824,7 @@ knows. **How the cove LOOKS lives in `toko-trip/cove/js/`** (v23): `shade.js` is
 palette of three hours that the sky, haze, sea, sand and leaves all read; `shore.js` is
 the sea and the sand on **one `swash()` clock**; `solid.js` is one material for wood, rock
 and cloth, picked by an `aKind` attribute, so every merged pile must carry it.
-**`toko-trip/wood/`** and **`toko-trip/cave/`** are the second and third places (v24), each its own page, reached by picture postcards on the side table; the page, loop and movement they share is `toko-trip/place/`, and a new place brings only a `field.js` and its parts. `jungleAt(x, z)` decides where the jungle is. `beachness(x, z)` is its companion — the one place that decides where sand is,
+**`toko-trip/wood/`** and **`toko-trip/cave/`** are the second and third places (v24) and **`toko-trip/ridge/`** the fourth (v25: cloud sea, balloons, paper gliders; `gustAt`/`gustNode` in its `field.js` are ONE wind, the same formula for the ear and the shader, so change both), each its own page, reached by picture postcards on a shelf by the side table; the page, loop and movement they share is `toko-trip/place/`, and a new place brings only a `field.js` and its parts. `jungleAt(x, z)` decides where the jungle is. `beachness(x, z)` is its companion — the one place that decides where sand is,
 which is how the cove became **a wide cantaloupe slice with no grass on it** in one
 edit. **`gy(x,z)` converts terrain y → world y**: the island group drops by `PAD_H` so
 the pad under the chair lands on the real floor.
@@ -864,7 +864,7 @@ is built with its backrest at local `+z`, so the nook rotates by `chairYaw + π`
 `NOOK_YAW` faces the *opposite* way from what the layout implies. Getting it wrong sat
 you with your back to the cove, and later turned the slate into a plank. The gate asserts
 it **behaviourally** — a few steps in front of the seat there must be water.
-`node toko-trip/test/smoke.cjs` = 130 checks (with `cave.cjs`, `wood.cjs` and `xr.cjs` beside it), every one driven off `window.__tt` state and
+`node toko-trip/test/smoke.cjs` = 132 checks (with `cave.cjs`, `wood.cjs`, `ridge.cjs` and `xr.cjs` beside it; each takes a list of parts, and the cove's runs best as `shore`, `seat` and `cards` apart), every one driven off `window.__tt` state and
 never the wall clock, because a sandbox with no GPU renders this at 20 fps. It cannot
 drive XR and does not pretend to. Same `gh-pages` deploy caveat as paperboy; a hand copy
 must re-pin the `../hub/shell.js?v=N` tag to the site's current token, and

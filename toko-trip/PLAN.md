@@ -22,7 +22,8 @@ the beach and the cave. The rest of that list is still the right list.
 | Day and night | live, 14 minutes (v17) |
 | Teleport and walking, hands, spatial sound | live; hands only point so far |
 | Weather, stars | not built |
-| Mountains with balloons, wetland | not built |
+| Mountains with balloons | built as the ridge (v25) |
+| Wetland | not built |
 | LED-lit park, a Helsinki wood (photos, Nov 2020), skyscraper, stream, train | not built |
 | Music in layers by AriTunes | openly licensed music for now (owner, 2026-12-23); today two public-domain 78s and a synth bed |
 | Lying back and looking up; sound with no picture | not built |
@@ -85,7 +86,7 @@ Every place is one nook, one chair, one element in the lead.
 |---|---|---|---|
 | 1 | **Cove** (live) | water, sand | drawing in the sand, and the tide taking it |
 | 2 | **The wood** — Helsinki, a low November sun; lantern night in snow as a second look | light, snow | sun through pine trunks; or coloured lights, falling snow, footprints filling in |
-| 3 | **Balloon ridge** | air | cloud below you, balloons drifting on the wind you feel |
+| 3 | **Balloon ridge** (built, v25) | air | cloud below you, balloons drifting on the wind you feel |
 | 4 | **Wetland in rain** | water, sound | rain walking towards you across the reeds |
 | 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
 | 6 | **Cave** (live, v24) | water, light | a shaft of noon on the moss; glow-worms in the pool |
@@ -100,7 +101,8 @@ are private references and never go in this repo.
 file with its provenance row (`audio/README.md`). A dead composer frees the
 tune, not the recording: both are checked, per track.
 
-**The fourth card: two pitches** (2026-12-24, the owner picks one).
+**The fourth card: two pitches** (2026-12-24). The owner picked the first; it is
+`toko-trip/ridge/`, gate `test/ridge.cjs`. The second is kept for later.
 
 *Above the clouds* (place 3). A wooden terrace on a ridge at dawn. The cloud is
 a sea below you that breaks slowly over the lower ridges and pours through a
@@ -202,6 +204,9 @@ that asks *more of this / not this*.
   file into `cove/js/`: light, sky, shore, plants, solid.
 - **v24** the cave as a third card, a jungle and boulders for the beach, and
   `place/`, the frame every new card starts from.
+- **v25** the ridge as a fourth card, and a shelf for the cards to stand on.
+  Its wind (`ridge/js/field.js`: gusts that travel, one formula for the shader
+  and the sound) is what the cove gets when *One wind* comes round.
 
 **Alongside: more cards**
 - **The wood** is built, on its own page (`toko-trip/wood/`, gate `test/wood.cjs`),
@@ -210,16 +215,16 @@ that asks *more of this / not this*.
   set of cards means the rack no longer has to wait.
 
 **Then: the four elements, in the cove**
-- **v25 Water answers.** The wave surface; hands, feet, skipping stones.
-- **v26 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
-- **v27 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
-- **v28 The sky.** Clouds, stars, moon and haze came early, in v23. Left:
+- **v26 Water answers.** The wave surface; hands, feet, skipping stones.
+- **v27 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
+- **v28 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
+- **v29 The sky.** Clouds, stars, moon and haze came early, in v23. Left:
   shafts, lying back.
-- **v29 Weather.** Rain on the water, a far storm, a fire to sit by.
-- **v30 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
+- **v30 Weather.** Rain on the water, a far storm, a fire to sit by.
+- **v31 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
 
 **Then: more than one place**
-- **v31** a proper rack, and a real walk if its test held. **v32–34** the other cards.
+- **v32** a proper rack, and a real walk if its test held. **v33–35** the other cards.
 - **Window** and **Eyes closed** go in when there are two places to choose from.
 
 **1.0** is five places, the first four forms, installable and offline.
@@ -240,7 +245,7 @@ After that: a place of the day, seasons, passthrough, the store.
 - **Nothing here proves comfort.** The emulator shows the island starts and
   draws. Only a head can say the rest.
 - **Biggest risk:** simulation passes during a VR session. Unproven here, so
-  it is the first thing v25 tests, before any art.
+  it is the first thing v26 tests, before any art.
 - **The store:** a web app there is reported to be free-only, with paid
   add-ons. That fits the 2020 model. It also needs a domain check that a
   sub-folder of the arcade probably cannot pass, so it waits for its own address.

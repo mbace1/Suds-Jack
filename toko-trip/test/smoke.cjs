@@ -594,7 +594,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'jungle' && news0.fresh.length === 4);
+    news0.card === 'ridge' && news0.fresh.length === 5);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -602,6 +602,15 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
+  // the ridge's card turns you to the shelf the picture cards stand on
+  const shelf = await page.evaluate(async () => {
+    const tt = window.__tt, d = tt.debug; d.feedbackOff(); d.postcardAct();
+    await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.ridgeCard.position.clone().sub(c.position); to.y = v.y = 0;
+    const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }), all = [d.woodCard, d.caveCard, d.ridgeCard].map(o => o.position);
+    return { facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card, gap: Math.min(all[0].distanceTo(all[1]), all[1].distanceTo(all[2])), ray: d.rayTargets.includes(d.ridgeCard) };
+  });
+  check(`the ridge's card turns you to the shelf of cards (${shelf.gap.toFixed(2)} m apart), and moves on (${shelf.next})`, shelf.ray && shelf.facing > 0.95 && shelf.gap > 0.17 && /ridge/.test(shelf.text) && shelf.next === 'jungle');
   // the jungle's card turns you round to face it
   const back = await page.evaluate(async () => {
     const tt = window.__tt, d = tt.debug; d.feedbackOff(); d.postcardAct();
@@ -625,6 +634,8 @@ const check = (label, ok) => {
   check(`and the wood is there to go to (${wood.status()})`, wood.status() === 200);
   const cavern = await page.request.get(new URL('cave/index.html', page.url()).href);
   check(`and so is the cave (${cavern.status()})`, cavern.status() === 200);
+  const above = await page.request.get(new URL('ridge/index.html', page.url()).href);
+  check(`and the ridge (${above.status()})`, above.status() === 200);
   await page.evaluate(() => window.__tt.debug.postcardAct());
   await frames(5);
   const visit = await page.evaluate(() => {
