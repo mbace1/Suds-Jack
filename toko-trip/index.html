@@ -1161,6 +1161,9 @@
       put(paint(box(0.07, 0.5, 0.07),
         (x, y) => _c.copy(cWood).multiplyScalar(0.75 + 0.28 * smooth(-0.25, 0.25, y))), 0.62, 0.31, -0.05);
       put(paint(new THREE.CylinderGeometry(0.27, 0.262, 0.032, 36), cWood), 0.62, 0.585, -0.05);
+      // and a shelf run out from it, on a leg of its own, for the picture postcards
+      put(paint(box(0.68, 0.020, 0.17), cWood).rotateY(0.374), 0.79, 0.598, -0.31);
+      put(paint(box(0.045, 0.588, 0.045), cWood).rotateY(0.374), 1.04, 0.294, -0.41);
     }
     // the stand-in, and the thing a live chair file replaces wholesale
     let chairProp = new THREE.Mesh(mergeFor(chairPile), satin);
@@ -1682,7 +1685,7 @@
       sign.rotation.y = Math.atan2(chairP[0] - signSpot.x, chairP[2] - signSpot.z);
       scene.add(sign);
     }
-    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/'), goCave = () => leaveFor('cave/');
+    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/'), goCave = () => leaveFor('cave/'), goRidge = () => leaveFor('ridge/');
     function leaveFor(where) {
       // end the session before navigating: a browser that changes page while
       // still presenting leaves the headset staring at a dead compositor
@@ -2769,8 +2772,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 24;
+    const TRIP_V = 25;
     const NEWS = [
+      { v: 25, key: 'ridge', title: 'OVER THE CLOUDS',
+        lines: ['a third card on the shelf.', 'balloons, a wind you can', 'see, and paper to throw.'],
+        at: 0, spot: () => nook(0.55, -1.15), look: () => nook(0.98, -0.385) },
       { v: 24, key: 'jungle', title: 'A JUNGLE BEHIND',
         lines: ['turn round. trees, ferns', 'and a way in between. the', 'cave has its own card now.'],
         at: 0, spot: () => [-0.6, -3.1], look: () => [-1.0, -10] },
@@ -2917,10 +2923,44 @@
       g.font = 'bold 20px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#9ff5e4'; g.fillText('[ TAP: GO THERE ]', 32, 312);
       const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
       caveCard.material.map = caveCard.material.emissiveMap = tx;
-      const [px, pz] = nook(0.80, -0.235);
+      const [px, pz] = nook(0.79, -0.31);
       caveCard.position.set(px, 0.66, pz);
       caveCard.rotation.order = 'YXZ'; caveCard.rotation.set(-0.72, NOOK_YAW - 0.95, 0);
       scene.add(caveCard);
+    }
+
+    // ═══ THE CARD FROM THE RIDGE ═══ and the third: above the clouds.
+    const ridgeCard = new THREE.Mesh(woodCard.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
+    {
+      const W = 512, H = 342, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g = cv.getContext('2d'), rnd = shade.rng(25);
+      const sky = g.createLinearGradient(0, 0, 0, 230); sky.addColorStop(0, '#4a5fa6'); sky.addColorStop(0.55, '#c9a0b4'); sky.addColorStop(1, '#ffd49a');
+      g.fillStyle = sky; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'lighter'; const sun = g.createRadialGradient(178, 142, 4, 178, 142, 150); sun.addColorStop(0, 'rgba(255,246,214,1)'); sun.addColorStop(0.10, 'rgba(255,226,160,0.7)'); sun.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = sun; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+      // three ranges, each nearer one darker and sharper
+      for (const [y, h, c, n] of [[206, 40, '#d8a596', 9], [220, 76, '#a87b86', 6], [238, 118, '#6b5468', 4]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, H); for (let i = 0; i <= n * 2; i++) g.lineTo(i / (n * 2) * W, i % 2 ? y - h * (0.45 + rnd() * 0.55) : y - rnd() * 14); g.lineTo(W, H); g.fill(); }
+      // the sea of cloud, in heaps
+      for (let row = 0; row < 5; row++) for (let i = 0; i < 26; i++) { const x = rnd() * W, y = 226 + row * 26 + rnd() * 10, q = 20 + rnd() * 22 + row * 4, m = g.createRadialGradient(x - q * 0.2, y - q * 0.5, 1, x, y, q); m.addColorStop(0, '#fff0e2'); m.addColorStop(0.6, '#e8cbd2'); m.addColorStop(1, '#b9a3c6'); g.fillStyle = m; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); }
+      // a balloon, and a string of flags across the top
+      g.fillStyle = '#c23a2a'; g.beginPath(); g.arc(352, 128, 26, 2.6, 6.83); g.quadraticCurveTo(370, 160, 357, 172); g.lineTo(347, 172); g.quadraticCurveTo(332, 158, 330, 141); g.fill(); g.fillStyle = '#f2c46a'; g.fillRect(345, 103, 14, 68); g.fillStyle = '#5a3a22'; g.fillRect(347, 178, 10, 8);
+      ['#2b4f9c', '#f1ead8', '#b93424', '#2f7a43', '#e2a02c', '#2b4f9c', '#f1ead8', '#b93424', '#2f7a43', '#e2a02c', '#2b4f9c'].forEach((c, i) => { const x = 236 + i * 24, y = 38 + 26 * Math.sin((i + 0.5) / 11 * Math.PI); g.fillStyle = c; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18, y + 1); g.lineTo(x + 21, y + 19); g.lineTo(x + 3, y + 18); g.fill(); });
+      g.strokeStyle = '#efe4cc'; g.lineWidth = 22; g.strokeRect(0, 0, W, H);
+      g.font = 'bold 30px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#fff6e4'; g.fillText('THE RIDGE', 32, 58);
+      g.font = 'bold 20px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#4a2a4a'; g.fillText('[ TAP: GO THERE ]', 32, 312);
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+      ridgeCard.material.map = ridgeCard.material.emissiveMap = tx;
+      const [px, pz] = nook(0.98, -0.385);
+      ridgeCard.position.set(px, 0.66, pz);
+      ridgeCard.rotation.order = 'YXZ'; ridgeCard.rotation.set(-0.72, NOOK_YAW - 0.95, 0);
+      scene.add(ridgeCard);
+    }
+
+    // Each card stands on the shelf: a strip under its foot, a stick at its back.
+    {
+      const lean = 0.72, up = [Math.cos(lean), Math.sin(lean)], leg = paint(box(0.012, 0.074, 0.006), cWood).rotateX(lean), foot = paint(box(0.13, 0.010, 0.022), cWood);
+      leg.translate(0, 0.035 - up[0] * 0.037, -0.006 - up[1] * 0.037); foot.translate(0, -0.0685, 0.004);
+      const easel = mergeFor([leg, foot]);
+      for (const c of [woodCard, caveCard, ridgeCard]) { const e = new THREE.Mesh(easel, satin); e.name = 'easel'; c.add(e); }
     }
 
     // The board that asks the question: two halves, read off the hit's uv.
@@ -3182,7 +3222,7 @@
     // `statics` carries the jetty deck, so it has to be aimable — and
     // `ownerOf` calls it ground, which is only true where the face points up.
     // actOn asks that, so the side of a rock is not a destination.
-    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, verdict, welcome];
+    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, ridgeCard, verdict, welcome];
     const controllers = [];
     for (let i = 0; i < 2; i++) {
       const c = renderer.xr.getController(i);
@@ -3277,6 +3317,7 @@
         if (o === postcard) return 'postcard';
         if (o === woodCard) return 'woodCard';
         if (o === caveCard) return 'caveCard';
+        if (o === ridgeCard) return 'ridgeCard';
         if (o === verdict) return 'verdict';
         if (o === welcome) return 'welcome';
         if (o === terrain) return 'ground';
@@ -3294,6 +3335,7 @@
       if (kind === 'postcard') return postcardAct();
       if (kind === 'woodCard') return goWood();
       if (kind === 'caveCard') return goCave();
+      if (kind === 'ridgeCard') return goRidge();
       if (kind === 'verdict') return verdictAct(hit);
       if (kind === 'welcome') return welcomeEnd();
       if (kind === 'chair') {
@@ -3778,7 +3820,7 @@
         setDay: (phase01) => { dayT = phase01 * DAY; dayHold = -1; blend = 1; daySky(0); return dayPhase(); },
         moodFog: i => shade.hazeAt(i),
         jungle: () => ({ tris: jungle.tris, trees: jungle.trees.length, plants: jungle.placed.length, placed: jungle.placed, boulders: boulderSpots.length }), jungleAt, inland, pathGap, boulderSpots: boulderSpots.map(b => [b.x, b.z, b.s]), surfAt, within,
-        goChair, goCave, caveCard,
+        goChair, goCave, caveCard, goRidge, ridgeCard,
         // let time pass, on both clocks at once, exactly as sitting would
         advance: (sec) => {
           // a JUMP, so the surf is re-seated now rather than on its two-second
@@ -3886,6 +3928,6 @@ ripple: () => ({ ...shore.RIPPLE, time: shade.U.time.value }),
       },
     };
   </script>
-  <script type="module" src="../hub/shell.js?v=264"></script>
+  <script type="module" src="../hub/shell.js?v=265"></script>
 </body>
 </html>
