@@ -266,7 +266,7 @@ for (const f of js) ok(!/from '\.\/\w+\.js'/.test(fs.readFileSync(path.join(ROOT
 // the words: every line the page, the rules and the view ask for has a Finnish and a Japanese one
 {
   const win = {}; vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'js/words.js'), 'utf8'), { window: win, URLSearchParams, location: { search: '?lang=fi' }, localStorage: { getItem: () => '' }, navigator: { language: 'en' }, document: { documentElement: {}, querySelectorAll: () => [], getElementById: () => null } });
-  const view = fs.readFileSync(path.join(ROOT, 'js/view.js'), 'utf8'), space = fs.readFileSync(path.join(ROOT, 'js/space.js'), 'utf8'), asked = new Set(['steer to the lit bubble', 'drag to the lit bubble', '← → to the lit bubble']);
+  const view = fs.readFileSync(path.join(ROOT, 'js/view.js'), 'utf8'), space = fs.readFileSync(path.join(ROOT, 'js/space.js'), 'utf8'), asked = new Set(['steer to the lit bomb', 'drag to the lit bomb', '← → to the lit bomb']);
   for (const [, s] of index.matchAll(/data-(?:say|label)="([^"]+)"/g)) asked.add(s);
   for (const text of [source, view]) for (const [, args] of text.matchAll(/\btell\((.*?)\)/g)) for (const [, s] of args.matchAll(/['"]([^'"]*[A-Za-z!][^'"]*)['"]/g)) if (!['touch', 'pad', 'drag', 'steer'].includes(s)) asked.add(s);
   for (const [, s] of space.matchAll(/name: '([^']+)'/g)) asked.add(s);

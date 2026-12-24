@@ -323,31 +323,34 @@ the ordered distance to Tony Hawk's Pro Skater, with three things deliberately
 out of scope and the two pieces of art-side drift the Blender room still
 carries (its bins stand inside the east quarter pipe; it has no decks).
 
-### Suds Jack (`sudz/`) — the river along the bar, ACTIVE
+### Suds Jack (`sudz/`) — Geometry Wars meets Bomb Jack, ACTIVE
 **Owner's call, 2026-08-19: continue the live Bomb Jack × Tempest lane-survival
-game and make it a functioning one; 2026-12-22: "plan some suds jack upgrades and
-make big moves".** v7 is that move. It is still Horizon Mesh underneath: nine
-clamped lanes, left/right and jump, everything arrives from the horizon, waves,
-three lives. What changed is that it is a PLACE: Jack, mostly foam, surfs a bar
-of soap down a river of suds along a giant bar at night. **Read `sudz/DESIGN.md`
-first**; it is one page and holds the seam.
+game and make it a functioning one. 2026-12-24, on v7's soap river along a bar:
+"the gameplay is close but visuals made up. It should be more like geometry wars
+meets bomb jack."** So the look follows those two references and nothing is
+invented on top of them. **Read `sudz/DESIGN.md` first**; it holds the seam.
+It is the Horizon Mesh underneath: nine clamped lanes, left/right and jump,
+everything arrives from the horizon, waves, three lives.
 **`game.js` is the rules and imports nothing**, which is why `node
 sudz/test/core.mjs` runs the real file in bare Node. Once a frame it hands one
-object to `window.__sudzView` (`js/view.js`), which feeds `world.js` (river,
-banks, sky, camera), `cast.js` (Jack, bubbles, grime) and `sound.js` (music and
-effects, synthesised). They read it and never change it. No WebGL: `game.js`
+object to `window.__sudzView` (`js/view.js`), which feeds `neon.js` (the whole
+picture) and `sound.js`. They read it and never change it. No WebGL: `game.js`
 draws its old lines. **Positions come only from `js/space.js`**, and every import
-of it carries the same `?v=`: two spellings are two copies of the river's bend,
+of it carries the same `?v=`: two spellings are two copies of the grid's bend,
 which happened in the first hour and is gated now.
-**The colour law**: what you want is cold, round and glows; what hurts is warm,
-angular or drippy and never does. **One bubble is lit** and only it builds the
-chain. **The river comes in phrases** (`PHRASES`), each with a way through that
-the test proves, half of them aimed at the lane you are in, because a hazard that
-comes down somewhere else asks nothing. **The suds tank** fills with chained
-bubbles and the next landing washes the river clean. **Every wave ends in a wall
-of foam** that throws you over the bar through a trail of bubbles; nobody can
-miss it or lose to it. Foam ramps are RARE on purpose (gated at 2 to 9% of the
-river): at a fifth of it they meant nothing.
+**It is all lines** (`js/lines.js`): each a quad laid along a segment on the
+screen, added to what is behind it. Lines do not hide one another, so a shape is
+a near-black fill plus its lines, and Jack is four layers (limbs, body, head,
+cape). **The grid is the reaction**: `shock()` sends a ring through it. What you
+want is round, what hurts is sharp, and those colours never change; the grid and
+the landmark on the horizon (`js/places.js`) change every wave.
+**One bomb is lit** and only it builds the chain. **The river comes in phrases**
+(`PHRASES`), each with a way through that the test proves, half of them aimed at
+the lane you are in, because a hazard that comes down somewhere else asks nothing.
+**The charge** (`suds` in the code) fills with chained bombs and the next landing
+clears the grid. **Every wave ends in a great wave** that throws you up through a
+trail of bombs; nobody can miss it or lose to it. Peaks are RARE on purpose (gated
+at 2 to 9% of the grid): at a fifth of it they meant nothing.
 Every game change: a top entry in `sudz/VERSIONS.md`, `VERSION` in `game.js` and
 the badge (the gate compares them), and the `?v=` of what changed. Deploy the
 folder minus `test/` plus only its own rows of the catalogue. It is NOT the
@@ -2851,11 +2854,11 @@ slaykallio/     # Slay Kallio — the deckbuilder. Read GDD.md first
   test/
     core.mjs    # bare node: exact numbers, English-only, and a bot over 160 runs
     smoke.cjs   # a browser: puppets, the topple, the staging rules, the plate, both formats
-sudz/           # Suds Jack — the river along the bar. Read DESIGN.md first
+sudz/           # Suds Jack — Geometry Wars meets Bomb Jack. Read DESIGN.md first
   DESIGN.md     #   the picture, the colour law, and the object handed over each frame
   game.js       #   THE RULES, input and HUD; imports nothing (and the old lines, for no WebGL)
   js/space.js   #   (lane, depth, up) → world, and a palette a wave
-  js/world.js js/cast.js js/sound.js js/view.js
+  js/lines.js js/places.js js/neon.js js/sound.js js/view.js
   vendor/       #   three.js r167, local
   test/core.mjs #   bare-Node gate, runs the real game.js
 sudsjack/       # Suds Jack — earlier tube-collection rebuild, SET DOWN

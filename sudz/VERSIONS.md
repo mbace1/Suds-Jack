@@ -8,6 +8,27 @@
   release number shown by the arcade.
 -->
 
+## v8 — 2026-12-24
+
+**Geometry Wars meets Bomb Jack.** The owner on v7: the gameplay is close, the
+visuals are made up. The bar, the soap and the foam are gone. The rules are the
+same rules to the last number; everything you see is new, and all of it is lines.
+
+- **The grid.** Glowing on black, and everything shakes it: a landing dents it, a
+  lit bomb throws a ring through it, a full charge rolls a wave to the horizon.
+  Enemies sit heavy in it and the lit bomb lifts it.
+- **Jack has a cape**, a helmet with two fins, gold gloves and boots. The cape
+  hangs when he runs, spreads when he glides and streams when he flies.
+- **Bombs.** Round, with a fuse, and exactly one of them is lit: gold, spitting
+  sparks. It is still the only one that builds the chain.
+- **What hurts is sharp**: pinwheels to land on, spikes to go round, birds at head
+  height. The spinning P throws you up to the high bombs.
+- **Everything bursts** into sparks, hundreds of them, each a line as long as it
+  is fast.
+- **Seven places on the horizon**, one a wave, drawn in as the wave begins: Giza,
+  Athens, the castle, Miami, the bridge, Paris, deep space.
+- The river's rush is out of the sound. The music and the effects are v7's.
+
 ## v7 — 2026-12-23
 
 **The river along the bar.** The Horizon Mesh had good bones and no picture: a

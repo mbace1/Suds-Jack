@@ -1,9 +1,9 @@
 // Where things are. The one place that turns the game's (lane, depth, height)
-// into the world, so the river, Jack and everything on the water agree.
+// into the world, so the grid, Jack and everything on it agree.
 //
 //   lane   0..8, a float while something moves between two
 //   depth  0 at the horizon, PLAYER_DEPTH where Jack rides, about 1.05 gone past
-//   up     world units above the water's own level
+//   up     world units above the grid's own level
 //
 // World: Jack rides at z = 0 looking down -z. Right is +x, up is +y. A lane is
 // one unit and a bit wide; the horizon is 62 units away.
@@ -16,13 +16,13 @@ export const JUMP = 0.62;                        // the rules' jump height → w
 export const zOf = depth => (depth - PLAYER_DEPTH) * K;
 export const depthOf = z => z / K + PLAYER_DEPTH;
 
-// The river bends, and never where you ride: nothing within 8 units of Jack moves
+// The grid bends, and never where you ride: nothing within 8 units of Jack moves
 // sideways, so what you see beside you is exactly what you can touch.
-export const river = { bend: 0, rise: 0 };       // world.js eases these; both about -1..1
+export const river = { bend: 0, rise: 0 };       // neon.js eases these; both about -1..1
 export function bendAt(z) { const d = Math.max(0, -z - 8) / 54; return { x: river.bend * 15 * d * d, y: river.rise * 7 * d * d }; }
 
-// The big one, as far as the picture knows; world.js keeps it. fly 0..1 while the
-// wall of foam has him in the air, up how much taller height is drawn then,
+// The big one, as far as the picture knows; neon.js keeps it. fly 0..1 while the
+// great wave has him in the air, up how much taller height is drawn then,
 // wall the z the wall stands at (above 0: there is none).
 export const big = { fly: 0, up: 1, wall: 1 };
 
@@ -43,15 +43,16 @@ export function heightAt(rows, lane, depth) {
   return (at(a) * (1 - m) + at(b) * m) * RISE;
 }
 
-// One palette a wave. Cold is what you want, warm is what you do not: bubbles,
-// foam and Jack are never drawn in `grime`, and grime never glows.
+// One place and one palette a wave: `grid` the floor, `hot` what it turns where
+// something has shaken it, `far` and `far2` the landmark on the horizon.
+// What you want and what hurts keep their own colours in every wave: neon.js, INK.
 export const WAVES = [
-  { name: 'HAPPY HOUR',   sky: ['#160a3a', '#7a1f7d', '#ff7a59'], water: ['#062a52', '#0e7fb0'], foam: '#eafcff', line: '#35e8d8', glow: '#ff4fa3', bubble: '#8ff3ff', grime: '#8a5a1c' },
-  { name: 'PINK SOAP',    sky: ['#2a0838', '#c2307f', '#ffc07a'], water: ['#3a0f4d', '#c04a9c'], foam: '#fff0fa', line: '#ff8ad0', glow: '#ffd166', bubble: '#c4f4ff', grime: '#7d5a12' },
-  { name: 'LAST ORDERS',  sky: ['#08101f', '#17435a', '#6fd6c4'], water: ['#03252b', '#0c7a70'], foam: '#eafff6', line: '#6bffb8', glow: '#35e8d8', bubble: '#c8fff0', grime: '#a03a1c' },
-  { name: 'GRAPEFRUIT',   sky: ['#3a0a1e', '#e0405a', '#ffd9a0'], water: ['#1b1a5e', '#6f7cf0'], foam: '#fff4fb', line: '#9df4ff', glow: '#ff4f6a', bubble: '#cdf6ff', grime: '#8a4310' },
-  { name: 'BLUE MONDAY',  sky: ['#020410', '#0d1f6b', '#5a8bff'], water: ['#030a30', '#1a3fd0'], foam: '#eef3ff', line: '#6fa8ff', glow: '#b06bff', bubble: '#cfe0ff', grime: '#8a4a12' },
-  { name: 'ACID WASH',    sky: ['#0b1f0a', '#4fa01a', '#f3ff6b'], water: ['#0a2a14', '#3fae3a'], foam: '#fbffe6', line: '#d4ff3a', glow: '#35e8d8', bubble: '#c9fff0', grime: '#8f2f12' },
-  { name: 'LOCK-IN',      sky: ['#000000', '#2a0a3a', '#ff2f92'], water: ['#08020f', '#5a1a8a'], foam: '#ffffff', line: '#ff2f92', glow: '#35e8d8', bubble: '#ffffff', grime: '#b0521a' },
+  { name: 'GIZA',       grid: '#1b3cff', hot: '#59e1ff', far: '#ffb03a', far2: '#ff5fa8', haze: '#3a1466' },
+  { name: 'ATHENS',     grid: '#7a22ff', hot: '#ff7bf0', far: '#7fd4ff', far2: '#ffd34d', haze: '#0d2b72' },
+  { name: 'THE CASTLE', grid: '#008f86', hot: '#8dffd9', far: '#b58cff', far2: '#ffe27a', haze: '#1c1250' },
+  { name: 'MIAMI',      grid: '#d3187f', hot: '#ffb0dc', far: '#3ff0ff', far2: '#ff9a3c', haze: '#4a0f5e' },
+  { name: 'THE BRIDGE', grid: '#2261d8', hot: '#bfe2ff', far: '#ff5a3c', far2: '#ffc65a', haze: '#0c1f55' },
+  { name: 'PARIS',      grid: '#2f9a1c', hot: '#e6ff7a', far: '#ffd76a', far2: '#ff7ad9', haze: '#0f3a2c' },
+  { name: 'DEEP SPACE', grid: '#5b5f86', hot: '#ffffff', far: '#c9a2ff', far2: '#4dffc3', haze: '#15102e' },
 ];
 export const waveOf = n => WAVES[(Math.max(1, n) - 1) % WAVES.length];

@@ -1,4 +1,4 @@
-// Suds Jack v7 — the rules, the input and the HUD. The picture is js/ (WebGL),
+// Suds Jack v8 — the rules, the input and the HUD. The picture is js/ (WebGL),
 // handed the state below once a frame; without it this file draws the old
 // Horizon Mesh lines itself. See DESIGN.md. No imports: test/core.mjs runs it bare.
 // Bomb Jack × Tempest × Tiny Wings × Suda51
@@ -23,7 +23,7 @@
   const overlayHowto = overlay.querySelector(".howto");
   const overlayHint = overlay.querySelector(".hint");
 
-  const VERSION = "v7";
+  const VERSION = "v8";
   const LANES = 9, MID = 4;
   const SLICE_COUNT = 31;
   const SLICE_SPACING = 0.036;
@@ -416,7 +416,7 @@
         best = score;
         localStorage.setItem(HI_KEY, String(best));
       }
-      overlayTag.textContent = tell(record ? "A NEW BEST, WAVE {n}" : "WASHED UP ON WAVE {n}", { n: wave });
+      overlayTag.textContent = tell(record ? "A NEW BEST, WAVE {n}" : "DOWN ON WAVE {n}", { n: wave });
       overlaySub.textContent = (score | 0).toLocaleString("en") + (record ? "" : "  ·  " + tell("best {n}", { n: (best | 0).toLocaleString("en") }));
       overlayHowto.innerHTML = "";
       playBtn.textContent = tell("PLAY AGAIN");
@@ -869,7 +869,7 @@
       if (mode === "over") return [
         `DOWN ON WAVE ${wave} WITH ${score | 0} POINTS.`,
         score >= best && score > 0 ? "A NEW BEST." : `YOUR BEST IS ${best | 0}.`,
-        "FOLLOW THE LIT BUBBLE. IT IS THE ONLY ONE THAT BUILDS THE CHAIN.",
+        "FOLLOW THE LIT BOMB. IT IS THE ONLY ONE THAT BUILDS THE CHAIN.",
       ];
       return null;
     },

@@ -541,7 +541,7 @@ export function createSound({ context = null, log = null, solo = '' } = {}) {
     // when the page stops calling (paused, hidden) it goes quiet by itself.
     if (now > waterAt) {
       waterAt = now + 0.12; const sp = Math.max(0, Math.min(1, ((S.speed || 0.12) - 0.1) / 0.25)), p = S.player || {}, air = p.onGround === false ? 0.45 : 1;
-      const v = S.mode === 'play' ? (0.12 + 0.24 * sp) * air * (p.boosting ? 1.5 : 1) : 0.05;
+      const v = S.mode === 'play' && p.boosting ? 0.16 + 0.14 * sp : 0;      // there is no river now: only the wind of a flight
       waterG.gain.cancelScheduledValues(now); waterG.gain.setTargetAtTime(v, now, 0.09); waterG.gain.setTargetAtTime(0, now + 0.7, 0.15);
       waterF.frequency.setTargetAtTime(650 + 2600 * sp * air, now, 0.12);
     }

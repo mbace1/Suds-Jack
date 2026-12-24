@@ -1,11 +1,10 @@
-// Joins the river, the cast and the sound to the rules. game.js calls
+// Joins the picture and the sound to the rules. game.js calls
 // frame(S) once a frame and knows nothing else about any of it; if anything
 // here cannot start, game.js draws its own lines and the game is still a game.
 
-import { createWorld } from './world.js?v=1';
-import { createCast } from './cast.js?v=1';
-import { createSound } from './sound.js?v=1';
-import { place, heightAt, big } from './space.js?v=1';
+import { createNeon } from './neon.js?v=1';
+import { createSound } from './sound.js?v=2';
+import { place, heightAt, big } from './space.js?v=2';
 
 const canvas = document.getElementById('gl'), pops = document.getElementById('pops');
 const asked = new URLSearchParams(location.search).get('q');
@@ -15,7 +14,7 @@ let quality = asked === 'low' || asked === 'high' ? asked : 'high';
 const fail = why => { console.warn('[suds jack] no picture:', why); window.__sudzWait = false; canvas.hidden = true; document.body.classList.add('lines'); };
 
 try {
-  const world = createWorld({ canvas, quality }), cast = createCast({ scene: world.scene, quality });
+  const world = createNeon({ canvas, quality });
   let sound; try { sound = createSound(); } catch (e) { console.warn('[suds jack] no sound', e); }
   const MUTE = 'sudsJack.muted';
   const setMuted = m => { sound?.setMuted(m); try { localStorage.setItem(MUTE, m ? '1' : ''); } catch { /* */ } button.setAttribute('aria-pressed', String(!m)); button.textContent = tell(m ? '♪ off' : '♪ on'); };
@@ -45,10 +44,10 @@ try {
     if (asked || quality === 'low' || document.hidden) return;
     if (++seen < 30) return;
     slow = slow * .96 + (dt > .024 ? .04 : 0);
-    if (slow > .7) { quality = 'low'; world.setQuality('low'); cast.setQuality('low'); resize(); }
+    if (slow > .7) { quality = 'low'; world.setQuality('low'); resize(); }
   }
 
-  const names = (await import('./space.js?v=1')).waveOf;
+  const names = (await import('./space.js?v=2')).waveOf;
   window.__sudzView = {
     frame(S) {
       S.quality = quality; pace(S.dt);
@@ -58,20 +57,19 @@ try {
         if (e.type === 'over') { pops.textContent = ''; banner.classList.remove('go'); }
         if (e.type === 'teach' && !pops.querySelector('.teach')) pop(S, e, tell({ touch: 'FLICK UP!', pad: 'A!' }[e.via] || 'SPACE!'), 'teach');
         if (e.type === 'miss') pop(S, e, tell('chain lost'), 'bad');
-        if (e.type === 'start') shout(tell(names(1).name), tell(`${{ touch: 'drag', pad: 'steer' }[e.via] || '← →'} to the lit bubble`));
+        if (e.type === 'start') shout(tell(names(1).name), tell(`${{ touch: 'drag', pad: 'steer' }[e.via] || '← →'} to the lit bomb`));
         if (e.type === 'wave') shout(tell(names(S.wave).name), tell('wave {n}', { n: S.wave }), true);
         if (e.type === 'surge') shout(tell('HOLD ON'));
         if (e.type === 'perfect') shout(tell('PERFECT FLIGHT'), '', true);
-        if (e.type === 'full' && S.player.up < 3 && big.fly < .04) shout(tell('FULL OF SUDS'), tell('jump: landing washes the river'));
-        if (e.type === 'wash') shout(tell('WASH!'));
-        if (['hurt', 'over', 'wash', 'boost', 'lit', 'stomp', 'land', 'peakjump', 'wave'].includes(e.type)) world.punch(e.type);
+        if (e.type === 'full' && S.player.up < 3 && big.fly < .04) shout(tell('FULL CHARGE'), tell('jump: landing clears the grid'));
+        if (e.type === 'wash') shout(tell('BOOM!'));
       }
-      world.update(S); cast.update(S); sound?.update(S); world.render();
+      world.update(S); sound?.update(S); world.render();
     },
     unlock() { sound?.unlock(); },
     mute() { setMuted(!sound?.muted); },
     duck(on) { sound?.duck(on); },
-    world, cast, sound, get quality() { return quality; },
+    world, sound, get quality() { return quality; },
   };
   let was = false; try { was = !!localStorage.getItem(MUTE); } catch { /* */ }
   setMuted(was);
