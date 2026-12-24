@@ -10,13 +10,13 @@ const { uniform, uniformArray, float, vec2, vec3, vec4, texture, positionWorld, 
 
 // colours are linear light, by eye through ACES:   noon              glow-worm night
 const KEYS = {
-  beam:  [[7.6, 6.7, 5.0],       [0.110, 0.165, 0.280]],     // the shaft itself
-  sky:   [[27.0, 28.5, 29.0],    [0.260, 0.420, 0.800]],     // the rest of the hole
-  pool:  [[2.30, 5.20, 4.40],    [0.010, 0.075, 0.105]],     // up off the water
-  amb:   [[0.050, 0.052, 0.050], [0.0030, 0.0062, 0.0105]],
+  beam:  [[7.6, 6.7, 5.0],       [0.230, 0.330, 0.520]],     // the shaft itself
+  sky:   [[27.0, 28.5, 29.0],    [0.620, 0.950, 1.600]],     // the rest of the hole
+  pool:  [[2.30, 5.20, 4.40],    [0.018, 0.125, 0.170]],     // up off the water
+  amb:   [[0.050, 0.052, 0.050], [0.0075, 0.0140, 0.0210]],
   lamp:  [[1.150, 0.560, 0.180], [0.820, 0.380, 0.115]],
-  deep:  [[0.004, 0.062, 0.066], [0.0004, 0.0030, 0.0050]],  // the water's own colour, lit
-  worms: [[0, 0, 0],             [0.010, 0.082, 0.105]],     // all of them together
+  deep:  [[0.004, 0.062, 0.066], [0.0007, 0.0060, 0.0095]],  // the water's own colour, lit
+  worms: [[0, 0, 0],             [0.020, 0.150, 0.185]],     // all of them together
   out:   [[0.95, 1.55, 2.30],    [0.010, 0.020, 0.052]],     // the sky you see through it
 };
 export const C = {}; for (const k in KEYS) C[k] = uniform(new THREE.Color());

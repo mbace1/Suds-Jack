@@ -14,7 +14,7 @@
 
 **The cave** (`cave/`). The third place. A shelf to sit on beside clear water,
 under a hole in the roof. By noon a shaft of light falls on a mossy rock; at
-night there are glow-worms, and the pool holds them. Drops fall and ring the
+night there are glow-worms, enough to see the walls by, and the pool holds them. Drops fall and ring the
 water, stepping stones cross it, and a click or a trigger drops a pebble in.
 Every light in it is worked out in the surfaces (`light.js`), so it has no
 lamps, no shadow maps and about 17 draw calls.
