@@ -1,5 +1,39 @@
 # Toko Trip — release log
 
+## v27 — 2026-12-24
+
+**A fifth place: a raft house in Thailand** (`lake/`).
+
+Owner: *"make a spot in Thailand"*, *"research realistic spots"*. The spot is
+Cheow Lan Lake in Khao Sok, in the south: a forested valley flooded by a dam in
+the 1980s, with limestone towers standing out of green water, the trunks of the
+old forest still in it, and bamboo raft houses along the shore. The cliffs and
+the bay here are made up; the kind of place is real.
+
+- **You sit on a bamboo raft** under a thatched roof, among the towers, with a
+  long-tail boat tied up at your left hand. Scarves on its bow are for Mae Ya
+  Nang, who looks after boats. A gangway leads out to a pier.
+- **A shower.** Every few minutes, or when you ring the bamboo chime (or press R),
+  rain comes over the lake: the far towers go first, then the water, then it is
+  on your roof. It lasts about a minute. The thatch drips afterwards and the
+  boards stay dark until they dry. The air, the water, the boards and the sound
+  all ask one question of the same shower.
+- **A light on the water.** Point at the lake and a small banana-leaf float with
+  a candle is set down on it. It drifts out, and rain puts it out.
+- **Signs of life**: two hornbills cross by day, a fish now and then, fireflies
+  at night, and five neighbours whose windows go dark one at a time when the
+  generators stop.
+- **Sound** is computed: lapping, gibbons far off in the morning, frogs and
+  crickets at night, thunder before the rain. No steady wind.
+- The lake is a real mirror from the chair: the towers are photographed once
+  from the eye's own reflection, and near things are drawn a second time.
+- Its card is the fourth on the cove's shelf, which grew to hold it.
+
+About 25 draw calls, 132k triangles an eye on a Quest. Gate: `test/lake.cjs`.
+Shared shape-making moved from the ridge to `place/make.js`.
+
+Not yet seen on a real headset.
+
 ## v26 — 2026-12-24
 
 **The cave has its electric lights** (`cave/js/lamps.js`).

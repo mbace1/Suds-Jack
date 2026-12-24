@@ -143,7 +143,7 @@ function boat() {
 
 // ---- small lights, and the chime ---------------------------------------------------------------------------------
 function lamp() {
-  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), q = uv().sub(vec2(0.5, 0.40)), on = F.LOOK.u.mul(0.90).add(F.uOver.mul(0.5)).add(0.08).min(1), y = q.y.add(0.10), wide = y.mul(7).clamp().sqrt().mul(float(0.30).sub(y).max(0).pow(0.9)).mul(0.26), tongue = smoothstep(wide, wide.mul(0.2), abs(q.x)).mul(smoothstep(0, 0.05, y));
+  const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), q = uv().sub(vec2(0.5, 0.40)), on = F.LOOK.u.mul(0.90).add(F.uOver.mul(0.5)).add(0.08).min(1), y = q.y.add(0.10), wide = y.mul(7).clamp().sqrt().mul(float(0.30).sub(y).max(0).pow(0.9)).mul(0.26), tongue = smoothstep(wide.add(1e-3), wide.mul(0.2), abs(q.x)).mul(smoothstep(0, 0.05, y)).mul(smoothstep(0.30, 0.27, y));
   m.colorNode = mix(vec3(3.2, 1.25, 0.24), vec3(5, 3.2, 1.3), smoothstep(0.2, 0.0, y)).mul(tongue).add(vec3(1.2, 0.52, 0.13).mul(exp(length(q).mul(-9))).mul(smoothstep(0.42, 0.15, length(q))).mul(0.9)).mul(uFlame).mul(on); const f = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), m); f.position.copy(LAMP).y += 0.03; f.renderOrder = 8; f.name = 'flame'; f.userData.noMirror = true;
   return f;
 }

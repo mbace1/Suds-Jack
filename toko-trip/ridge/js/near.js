@@ -2,8 +2,8 @@
 // with steam on it, a lantern, a pole, and two lines of flags that tell you what
 // the wind is doing before you feel it.
 import * as THREE from 'three';
-import * as F from './field.js?v=1';
-import { C, S, lightAt, railShade, air, noise, uFlame } from './light.js?v=1';
+import * as F from './field.js?v=2';
+import { C, S, lightAt, railShade, air, noise, uFlame } from './light.js?v=2';
 import { board, boulder, kind } from '../../cove/js/solid.js?v=2';
 import { tint, tube, lathe, merge } from '../../place/make.js?v=1';
 const { attribute, varying, vertexColor, uv, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, sin, cos, exp, frontFacing, step } = THREE.TSL;

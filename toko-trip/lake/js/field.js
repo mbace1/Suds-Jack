@@ -17,7 +17,7 @@ export { rng, smooth, lerp, n3 };
 export const TIER = /OculusBrowser|Quest/i.test(navigator.userAgent) || /[?&]quest\b/.test(location.search)
   ? { name: 'quest', density: 0.5, scale: 1.0, mirror: 384 } : { name: 'desk', density: 1, scale: 1.0, mirror: 768 };
 export const SUN = new THREE.Vector3(-0.80, 0.50, -0.42).normalize(), MOON = new THREE.Vector3(0.80, 0.52, 0.02).normalize();   // toward them
-export const WATER = -0.36, WALK_R = 16, REACH = 1100;
+export const WATER = -0.36, WALK_R = 19, REACH = 1100;
 
 export const f2 = (x, z, s, n = 4) => { let a = 0.5, v = 0, w = 0; for (let i = 0; i < n; i++) { v += a * n3(x, i * 7.3, z, s + i); w += a; a *= 0.5; x = x * 2.03 + 11.7; z = z * 2.03 - 5.1; } return v / w; };
 

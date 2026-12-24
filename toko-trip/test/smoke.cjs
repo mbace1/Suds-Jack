@@ -594,7 +594,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'neon' && news0.fresh.length === 6);
+    news0.card === 'lake' && news0.fresh.length === 7);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -602,6 +602,10 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
+  // the lake's card turns you to its picture, at the far end of the shelf
+  const lake = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.lakeCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card, gap: d.lakeCard.position.distanceTo(d.ridgeCard.position), ray: d.rayTargets.includes(d.lakeCard) }; });
+  check(`the lake's card turns you to its picture (${lake.facing.toFixed(2)}, ${lake.gap.toFixed(2)} m from the next), and moves on (${lake.next})`, lake.ray && lake.facing > 0.95 && lake.gap > 0.17 && /lake/.test(lake.text) && lake.next === 'neon');
   // the neon's card turns you to the cave's picture, and the next in line comes up
   const neon = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.caveCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card }; });
@@ -640,6 +644,8 @@ const check = (label, ok) => {
   check(`and so is the cave (${cavern.status()})`, cavern.status() === 200);
   const above = await page.request.get(new URL('ridge/index.html', page.url()).href);
   check(`and the ridge (${above.status()})`, above.status() === 200);
+  const raft = await page.request.get(new URL('lake/index.html', page.url()).href);
+  check(`and the lake (${raft.status()})`, raft.status() === 200);
   await page.evaluate(() => window.__tt.debug.postcardAct());
   await frames(5);
   const visit = await page.evaluate(() => {

@@ -2,8 +2,8 @@
 // by your feet and wide far off, so the edge where cloud meets rock is known
 // exactly at every knot of it and can be soft without asking the depth buffer.
 import * as THREE from 'three';
-import * as F from './field.js?v=1';
-import { C, S, M, lightAt, air, hazeAt, noise } from './light.js?v=1';
+import * as F from './field.js?v=2';
+import { C, S, M, lightAt, air, hazeAt, noise } from './light.js?v=2';
 import { slopes, tile } from '../../cove/js/shade.js?v=2';
 const { smooth, lerp, rng, TIER, SEA } = F;
 const { attribute, varying, texture, vertexColor, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, exp, sin, Fn } = THREE.TSL;

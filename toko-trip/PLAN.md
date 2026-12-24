@@ -21,9 +21,9 @@ the beach and the cave. The rest of that list is still the right list.
 | Cave | live, its own card (v24); its neon is back (v26) |
 | Day and night | live, 14 minutes (v17) |
 | Teleport and walking, hands, spatial sound | live; hands only point so far |
-| Weather, stars | not built |
+| Weather, stars | rain in the lake (v27), stars in the ridge and the lake |
 | Mountains with balloons | built as the ridge (v25) |
-| Wetland | not built |
+| Wetland | its rain is in the lake (v27); reeds and a hide not built |
 | LED-lit park, a Helsinki wood (photos, Nov 2020), skyscraper, stream, train | not built |
 | Music in layers by AriTunes | openly licensed music for now (owner, 2026-12-23); today two public-domain 78s and a synth bed |
 | Lying back and looking up; sound with no picture | not built |
@@ -87,7 +87,7 @@ Every place is one nook, one chair, one element in the lead.
 | 1 | **Cove** (live) | water, sand | drawing in the sand, and the tide taking it |
 | 2 | **The wood** — Helsinki, a low November sun; lantern night in snow as a second look | light, snow | sun through pine trunks; or coloured lights, falling snow, footprints filling in |
 | 3 | **Balloon ridge** (live, v25) | air | cloud below you, balloons drifting on the wind you feel |
-| 4 | **Wetland in rain** | water, sound | rain walking towards you across the reeds |
+| 4 | **The lake** (built, v27; was *Wetland in rain*) | water, sound | rain walking towards you across a green lake in Thailand, and then on your roof |
 | 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
 | 6 | **Cave** (live, v24; neon and halogens v26) | water, light | a line of neon where the rock meets the water; glow-worms when you switch it off |
 | 7 | **The singing dunes** (planned, next) | sand, wind | sand smoking off a crest at last light, and the dune humming when it slides |
@@ -266,7 +266,10 @@ that asks *more of this / not this*.
 
 - **v26** the cave's line of neon and halogen floods, with a switch
   (owner, 2026-12-24: *"cave was supposed to have neon or halogen lights"*).
-- **v27** the singing dunes, a fifth card. Its sliding sand is made to be used
+- **v27** a raft house on Cheow Lan Lake, Thailand, a fifth card (owner,
+  2026-12-24). Its shower (`lake/js/field.js`: one moving band that the shader,
+  the boards and the sound all ask) is what the cove gets when *Weather* comes round.
+- **v28** the singing dunes, a sixth card. Its sliding sand is made to be used
   again in the cove.
 
 **Alongside: more cards**
@@ -276,16 +279,16 @@ that asks *more of this / not this*.
   set of cards means the rack no longer has to wait.
 
 **Then: the four elements, in the cove**
-- **v28 Water answers.** The wave surface; hands, feet, skipping stones.
-- **v29 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
-- **v30 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
-- **v31 The sky.** Clouds, stars, moon and haze came early, in v23. Left:
+- **v29 Water answers.** The wave surface; hands, feet, skipping stones.
+- **v30 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
+- **v31 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
+- **v32 The sky.** Clouds, stars, moon and haze came early, in v23. Left:
   shafts, lying back.
-- **v32 Weather.** Rain on the water, a far storm, a fire to sit by.
-- **v33 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
+- **v33 Weather.** Rain on the water, a far storm, a fire to sit by.
+- **v34 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
 
 **Then: more than one place**
-- **v34** a proper rack, and a real walk if its test held. **v35–37** the other cards.
+- **v35** a proper rack, and a real walk if its test held. **v36–38** the other cards.
 - **Window** and **Eyes closed** go in when there are two places to choose from.
 
 **1.0** is five places, the first four forms, installable and offline.
@@ -306,7 +309,7 @@ After that: a place of the day, seasons, passthrough, the store.
 - **Nothing here proves comfort.** The emulator shows the island starts and
   draws. Only a head can say the rest.
 - **Biggest risk:** simulation passes during a VR session. Unproven here, so
-  it is the first thing v28 tests, before any art.
+  it is the first thing v29 tests, before any art.
 - **The store:** a web app there is reported to be free-only, with paid
   add-ons. That fits the 2020 model. It also needs a domain check that a
   sub-folder of the arcade probably cannot pass, so it waits for its own address.

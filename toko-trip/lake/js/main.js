@@ -17,7 +17,7 @@ await openPlace({
   },
   each(dt, t) { F.weather(dt, t); const k = F.LOOK.v.toFixed(3) + F.RAIN.over.toFixed(3); if (k !== was) { was = k; paint(F.LOOK.v, F.RAIN.over); uMist.value = 1 - 0.55 * F.RAIN.over + 0.25 * F.RAIN.damp; } },
   onStep(parts, x, z) { parts.sound?.footstep?.(); },
-  onTap(parts, ray) { parts.life?.float?.(ray); },
+  onTap(parts, ray, at) { parts.life?.float?.(ray, at); },
 });
 
 const chime = window.__lake.parts.near?.chime; if (chime) window.__lake.cards.push(chime);
