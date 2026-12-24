@@ -96,6 +96,26 @@ Plan sketch:
 - Later: generated days could draw from the same segments, so the hand-built pieces turn up in ordinary runs too.
 - Schedule, as read from "just one for now": one road, and it is the daily one day a week, the same road every week, so a player races their own last time. Correct this line if that is not what was meant.
 
+### HD-026 — v65: Season 1 is the small disc, and three hits
+
+- status: Queued
+- size: L
+- blocked-by: —
+- design: `COMPLETE_GAME.md`, "Season 1: the small disc"; Mikael, 23 Dec 2026 — the small open disc; three hits in Seasons 1 and 2, one in Season 3, and the timer always counts up
+
+Season 1 moves to a bare disc of radius 13 with one fixed script (skull, spider, squid, brute, centipede, then laps), on today's bodies. The clock you buy with kills goes: time counts up, a body takes three hits, and new rules get a new record so old bests are not compared with new ones.
+
+In order:
+
+1. Move the spawn director out of `main.js` with no change in play. The existing gates prove it.
+2. The hits and timer rule, for all three seasons, with its own record key.
+3. The disc, its rim and the script, with one pace dial.
+4. TEST THIS DEVICE: a short check that reports frame time and what the controller sends, because no real iPad, phone or DualSense has been measured.
+
+Gate: a body that never fires is dead by 40 s at the median; standing still is never better than moving; the script is the same on every run; three real hits end a run in Seasons 1 and 2 and one ends it in Season 3; the timer never goes down.
+
+Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island, Season 3's roads.
+
 ## In progress
 
 
@@ -113,18 +133,9 @@ Plan sketch: change the truck mesh/visuals only — remove wheels, add a hover h
 
 Note, 18 Oct (HD-018, v58): there is no haul scoring any more, and the missiles no longer jackknife a truck. The fold itself stays, for the pile-up and HD-016. Read "do not change haul scoring" as "do not bring a cargo score back", and "jackknife" as the fold.
 
-### HD-025 — A pad on a touch screen: it shoots, the menus can be walked, the run says what it wants
-
-- status: In progress
-- size: M
-- blocked-by: —
-- design: Mikael, 11 Nov 2026 playtest (iPad + DualSense) — *"Dualsense with ipad doesn't work well. The menus are hard to navigate. Controller doesn't shoot. Lack of communication of clear objectives. In general hard to read."*
-
-Ahead of HD-024's remaining steps. The trigger was ignored in touch mode (0 daggers in 3 s held; 25 after). Pad hints in the pad's own shapes; the pause list cut to RESUME + five rows + MORE; a run progress strip, an objective line and a controls card; the HUD a size up on a tablet. Gate: `test/pad-tablet.cjs`.
-
 ### HD-024 — The top visual: sky, lit bodies, the sea as a surface, the platforms, SDF as the hero
 
-- status: In progress
+- status: In progress (steps 1 and 2 landed: #644, 08267675; live as gh-pages 8d9fc5d0)
 - size: L
 - blocked-by: —
 - design: Mikael, 11 Nov 2026 — asked *"What's the top visual we can aim for"*, given five gaps in order of payoff, answered *"All in order"*
@@ -139,9 +150,20 @@ In order, each looked at on a contact sheet before the next:
 
 All of it sits behind the switches the look already has: EFFECTS OFF and the lowest perf tier draw the sky and the bodies as they were. VOID stays the control.
 
+## Landed
+
+### HD-025 — A pad on a touch screen: it shoots, the menus can be walked, the run says what it wants
+
+- status: Landed (#645, 29f27c30; live as gh-pages 8d9fc5d0)
+- size: M
+- blocked-by: —
+- design: Mikael, 11 Nov 2026 playtest (iPad + DualSense) — *"Dualsense with ipad doesn't work well. The menus are hard to navigate. Controller doesn't shoot. Lack of communication of clear objectives. In general hard to read."*
+
+Ahead of HD-024's remaining steps. The trigger was ignored in touch mode (0 daggers in 3 s held; 25 after). Pad hints in the pad's own shapes; the pause list cut to RESUME + five rows + MORE; a run progress strip, an objective line and a controls card; the HUD a size up on a tablet. Gate: `test/pad-tablet.cjs`.
+
 ### HD-023 — Three seasons, feature complete: a run can be finished, and finishing counts
 
-- status: In progress
+- status: Landed (#641, b765a555; live as gh-pages ca06ec17)
 - size: L
 - blocked-by: HD-022 (#640) — built on its branch
 - design: Mikael, 11 Nov 2026 — *"Plan and execute to ship 3 seasons feature complete. Act as Game design and art direction"*; ROADMAP "Feature Complete Ship"
@@ -169,7 +191,7 @@ Gate: `test/seasons.cjs` (acts open and are named, the roster arrives, a second 
 
 ### HD-022 — The look: particles, fluids and light, a different one per season
 
-- status: In progress
+- status: Landed (#640, 9e63e2c4; live as gh-pages ca06ec17)
 - size: L
 - blocked-by: —
 - design: Mikael, 10 Nov 2026 — *"Plan and execute the most visually impressive version of the game. Utilizing SDF and other systems that aren't that demanding but can be tweaked for impressive visuals. Including expert particle effects and fluids. Remember, seasons have slightly different styles and looks"*; `SEASONS.md` (a season is the arena's art); `ROADMAP.md` (the SDF track stays opt-in)
@@ -197,9 +219,6 @@ Not in this item: SDF as the default, new enemies or arenas (ROADMAP builds 4–
 
 Exit: before/after screenshots of each season, a new gate (`test/fx-look.cjs`) that proves the effects fire, differ by season and switch off, `perf.cjs` and the whole existing suite green, and Mikael's look at it. Frame times on real hardware stay unmeasured here and are named as such.
 
-
-## Landed
-
 ### HD-021 — One arena navigation per touch gesture
 
 - status: Landed (#638, f8353e757)
@@ -212,7 +231,6 @@ On the deployed site both handlers assign location.href and abort the first
 navigation. Guard the shared handler once per menu render; retain native
 keyboard activation and the original exit/record assertions. Add a delayed
 navigation regression and prove the old implementation fails it.
-
 
 
 ### HD-020 — SDF on the live menu: RENDER · CLASSIC | SDF
