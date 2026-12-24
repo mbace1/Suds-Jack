@@ -11,8 +11,8 @@
 //   VENT   the jets and the steam
 //   STALL  (every second vent) still and red-hot
 // Numbers: js/tuning/species/kettle.js. Seeded: w.rng only.
-import { rage, toHero } from './bosskit.js?v=195';
-import { TUNING } from '../../tuning.js?v=195';
+import { rage, toHero } from './bosskit.js?v=196';
+import { TUNING } from '../../tuning.js?v=196';
 
 export default {
   init(w, g, api) {
@@ -61,7 +61,7 @@ export default {
 
   // red-hot, a shot does more: the core takes its own 1, this takes the rest
   onHit(w, g, b, api) {
-    if (g.s.hot && !g.shield) g.hp -= TUNING.species[g.kind].stall.damage - 1;
+    if (g.s.hot && !g.shield) g.hp -= TUNING.species[g.kind].stall.damage - 1;   // (on top of what the shot itself takes)
     return undefined;
   },
 };

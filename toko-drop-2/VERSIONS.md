@@ -19,6 +19,20 @@
     Never `--no-verify`.
 -->
 
+## v196 — 2026-12-24
+**Weapons that play differently, and floors that let you see**
+- **LASER goes through.** One shot hits every body in its line, once each, for 2. A plate, a bubble or a pillar still stops it. It used to be the bare gun in red.
+- **BURST thumps, then waits.** Seven rounds come out almost together, then there is a gap. Before, its rounds were spaced so evenly it felt like the gun.
+- **SHOTGUN is slow, heavy and short.** Seven pellets of 2, in a tighter fan, gone 10 m out. Get close.
+- **SPREAD, RAPID and the bare gun are as they were.** Measured with a bot holding each one for a whole world, the five now stand closer together; LASER was the weakest and is no longer.
+- **A third pod of the weapon in your hands keeps its second level** and pays points. It used to drop you back to level 1, as in 1.x. A shot moth drops a pod 35% of the time, not 55%, so you keep a weapon longer.
+- **ARCADE and HARDCADE bests start again** (owner, 23 Dec: old bests stay in RECORDS as from before the change). The old ones are listed there, marked "before v196". The campaign's rooms hand out no weapons, so its grades are untouched.
+- **The ice is darker in the middle.** The snow lies banked along the rail, and you, the gels and the shots stand out from the sheet. The core's grid, pads and machine are dimmer than the smallest shot.
+- `TUNING.hero.weaponsNew: false` plays the old weapons and `TUNING.calmFloors.on: false` shows the old floors.
+- Cache tokens `?v=195` → `?v=196`; HUD label → `2.0 · v196`
+
+---
+
 ## v195 — 2026-12-24
 **Everything tells itself apart: your weapon, the wall, the clear and the gels**
 - **Each weapon is its own to the eye, the ear and the jelly** (owner, 23 Dec: "Weapons need more ideas and rebalancing"). LASER is a long needle that drills straight bores, SHOTGUN fat pellets with wide craters, BURST three slugs down one hole, RAPID small caps that stitch a line, SPREAD a fan of drops. Each has its own sound and its own pop at the muzzle. All of yours have a pale mint nose, and a gel's shot is a round ball, so the two never mix. What they do is unchanged; that comes next.

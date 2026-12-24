@@ -7,9 +7,9 @@
 //   node scripts/swarms.mjs                              worlds 2-9, sharp and average, 100 seeds
 //   node scripts/swarms.mjs --signature off              the swarms as they were before v188
 //   node scripts/swarms.mjs --worlds 3 --signature 0.35,4 --pack 1,2     a trial: share, price a body, pack base and spread
-import { createWorld, step } from '../js/sim/world.js?v=195';
-import { waveKind } from '../js/sim/director/arcade.js?v=195';
-import { TUNING as T } from '../js/tuning.js?v=195';
+import { createWorld, step } from '../js/sim/world.js?v=196';
+import { waveKind } from '../js/sim/director/arcade.js?v=196';
+import { TUNING as T } from '../js/tuning.js?v=196';
 import { SKILLS, prng, think } from './bot.mjs';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };

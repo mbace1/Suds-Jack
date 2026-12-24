@@ -6,7 +6,7 @@
 //
 // g.s.shell is the bubble's hits left (the look reads it); g.s.bolt the
 // seconds of running left. Seeded: w.rng only.
-import { steerTo } from './base.js?v=195';
+import { steerTo } from './base.js?v=196';
 
 export default {
   init(w, g, api) {
@@ -36,7 +36,7 @@ export default {
     const s = g.s;
     s.since = 0;
     if (s.shell <= 0) return undefined;           // popped: the gel takes it
-    s.shell--;
+    s.shell = Math.max(0, s.shell - (b.dmg ?? 1));   // v196: a heavy shot takes as much of it as of a gel
     g.sqV += 0.35;
     if (s.shell === 0) { s.bolt = api.S(g).bolt.time; w.events.push({ type: 'bubble', id: g.id, x: g.x, z: g.z, popped: true }); }
     return 'block';
