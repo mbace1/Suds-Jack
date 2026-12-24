@@ -122,9 +122,20 @@ pictures of the pitch). My choices, which the owner can still turn over:
 6. The Long Shift is the one run allowed past five minutes: **yes**.
 7. The itch page says "no mature content": still to decide, before 6 only.
 
-The order picked from the pitch: the detour (1) with **the shift as a line** (the
-run's own map on the end card, one piece of 7 brought forward), then the app (3),
-then the people (2), then seasons (4). Night (6) waits for its pictures.
+Answered 2026-12-24:
+
+8. A detour should feel like a tense gamble, a funny story and meeting someone:
+   **all of the above**.
+9. A detour that goes wrong costs **one strike**: the parcel is gone, the shift
+   goes on.
+10. Daytime Helsinki is **a bit absurd**: a gull with a grudge, a sauna on a
+    tram. The truly strange is still kept for the night.
+11. What brings a player back tomorrow is **new things to unlock**.
+
+The order: the detour (1) with **the shift as a line** (the run's own map on the
+end card, one piece of 7 brought forward), then the app (3), then seasons and
+what they open (4), then the people (2). Answer 11 moved seasons ahead of the
+people. Night (6) waits for its pictures.
 
 ### Not doing
 
