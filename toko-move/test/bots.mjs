@@ -12,6 +12,16 @@
 //   left          the first button, always
 //   reader        reads the board, and the euros of a taxi (25 s each); takes the
 //                 cheapest story button; the one par is set from
+//   planner       careful, and says yes to an errand when the button's own time
+//                 is inside the clock; turns back when it stops being; stays for
+//                 more at the pin when that fits too. Never risks the parcel
+//   yes           careful, but takes every errand and never turns back: what the
+//                 side tracks do on their own, with no express and no story in it
+//
+// On a run with SIDE TRACKS (v4.0, `detours`) the others meet them too: careful,
+// beginner, left and reader say no; greedy says yes, never turns back, and takes
+// whatever is worth most at the pin; nosy says yes, turns back when the way is
+// late, and presses the special button when it gets there.
 //
 // A bot reads what a person can: a sealed parcel has no time to its drop on the
 // buttons, so the careful ones look for the line the sticker names.
@@ -25,8 +35,9 @@ const isLift = o => o.hop?.kind === 'taxi' || o.hop?.kind === 'bike';
 const plain = c => least(c.options, o => (sells(o) ? 1e7 : 0) + (o.tier ? 1e6 : 0) + (o.stakes?.odds ? 1e6 : 0) + o.price + (/−€/.test(`${o.stakes?.sure}`) ? 1 : 0));
 
 // the way with the least to go, by what the buttons say
+const isBack = o => o.hop?.kind === 'back';
 const quickest = (c, s, lifts) => {
-  const ways = c.options.map((o, i) => ({ o, i })).filter(({ o }) => lifts || !isLift(o));
+  const ways = c.options.map((o, i) => ({ o, i })).filter(({ o }) => (lifts || !isLift(o)) && !isBack(o));
   if (ways.some(({ o }) => o.way?.total != null)) return ways[least(ways, ({ o }) => o.way?.total ?? 1e9)].i;
   const named = ways.find(({ o }) => o.hop?.line && o.hop.line.family === s.job?.sealed?.family);
   return (named || ways[0]).i;
@@ -42,8 +53,18 @@ const worth = (o, s) => { const p = o.risk ? Math.min(0.95, (ODDS[o.risk.odds] ?
 const TIME = ['map', 'easy', 'thermos', 'pass', 'shoes', 'bike', 'umbrella', 'coin', 'number', 'charm'], CASH = ['number', 'hustle', 'charm', 'thermos'];
 const draft = order => c => least(c.options, o => { const k = order.indexOf(o.perk); return k >= 0 ? k : o.perk ? 50 : 40; });
 
+// a side track: the offer (no, yes, all of it), the way there, and the place
+const side = { offer: c => c.state === 'detour', there: c => c.state === 'place', way: c => c.options.findIndex(isBack) };
+const fitsNow = (c, s) => !c.options[quickest(c, s, false)].way?.late;
+const planned = (c, s) => side.offer(c) ? (c.options[1].way.late ? 0 : 1)
+  : side.there(c) ? (c.options[1].way.late ? 0 : 1)
+    : c.kind === 'route' && side.way(c) >= 0 && !fitsNow(c, s) ? side.way(c) : null;
+const pinWorth = (c, s) => { const p = o => ODDS[o.stakes?.odds] ?? 1, eur = xs => (xs || []).reduce((a, x) => a + (/^\+€(\d+)/.test(x) ? +x.slice(2) : /parcel gone/.test(x) ? -(s.job?.fee || 0) : 0), 0);
+  return least(c.options, o => -(o.stakes?.odds ? p(o) * eur(o.stakes.win) + (1 - p(o)) * eur(o.stakes.lose) : eur(o.stakes?.sure))); };
+
 const careful = ({ lifts = false, route = null } = {}) => (c, s) =>
-  c.kind === 'route' ? (route ? route(c, s) : quickest(c, s, lifts))
+  side.offer(c) || side.there(c) ? 0
+    : c.kind === 'route' ? (route ? route(c, s) : quickest(c, s, lifts))
     : c.kind === 'perk' ? draft(TIME)(c)
     : c.fork ? least(s.fork, o => o.best)          // the nearer of the two
     : c.kind === 'halt' ? 0                         // find another way
@@ -53,15 +74,19 @@ export const BOTS = {
   careful: careful(),
   'careful-lift': careful({ lifts: true }),
   beginner: careful({ route: () => 0 }),
-  greedy: (c, s) => c.kind === 'route' ? quickest(c, s, false)
+  planner: (c, s) => planned(c, s) ?? careful()(c, s),
+  // careful with everything but the errands: always yes, never back, whatever is worth most at the pin
+  yes: (c, s) => side.offer(c) ? 1 : side.there(c) ? pinWorth(c, s) : c.kind === 'route' ? quickest(c, s, false) : careful()(c, s),
+  greedy: (c, s) => side.offer(c) ? 1 : side.there(c) ? pinWorth(c, s) : c.kind === 'route' ? quickest(c, s, false)
     : c.kind === 'perk' ? draft(CASH)(c)
     : c.kind === 'story' ? least(dealt(s), o => -worth(o, s))
     : c.fork ? least(s.fork, o => -o.fee)
     : c.kind === 'halt' || c.rival ? 0 : 2,
-  nosy: (c, s) => { const shiny = ['very', 'special'].map(t => c.options.findIndex(o => o.tier === t)).find(i => i >= 0);
+  nosy: (c, s) => { if (side.offer(c)) return 1; if (side.there(c)) return 2; if (side.way(c) >= 0) return fitsNow(c, s) ? quickest(c, s, false) : side.way(c);
+     const shiny = ['very', 'special'].map(t => c.options.findIndex(o => o.tier === t)).find(i => i >= 0);
     return shiny ?? (c.kind === 'route' ? quickest(c, s, false) : c.kind === 'halt' ? 0 : c.options.length - 1); },
   left: () => 0,
-  reader: c => c.kind === 'route' && c.options[0].hop ? least(c.options, o => o.hop.total + Math.max(0, -(o.hop.cash || 0)) * 25)
+  reader: c => side.offer(c) || side.there(c) ? 0 : c.kind === 'route' && c.options[0].hop ? least(c.options, o => o.hop.total + Math.max(0, -(o.hop.cash || 0)) * 25)
     : c.kind === 'story' || c.kind === 'halt' ? least(c.options, o => o.price + (sells(o) ? 1e6 : 0)) : 0,
 };
 

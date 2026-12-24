@@ -40,6 +40,10 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' });
   fs.createReadStream(p).pipe(res);
 });
+// PLAY_PART=2/3 plays every third section, starting at the second: three copies side by side are the
+// whole gate in a third of the time. Without it, all of them.
+const [PART, PARTS] = (process.env.PLAY_PART || '1/1').split('/').map(Number); let section = 0;
+const mine = () => section++ % PARTS === PART - 1;
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log(`  ok   ${name}`); } else { fail++; console.log(`  FAIL ${name}${extra ? ' — ' + extra : ''}`); } };
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'en-US' };
@@ -143,14 +147,14 @@ server.listen(0, '127.0.0.1', async () => {
   const watch = page => { const errs = []; page.on('pageerror', e => errs.push(String(e).slice(0, 160))); page.on('response', r => { if (r.status() >= 400) errs.push(`HTTP ${r.status()} ${r.url().replace(base, '')}`); }); return errs; };
   try {
     // ── a new player, EASY, on a phone
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/`, { waitUntil: 'load' }); await ready(page);
       const t = await page.evaluate(() => ({ classic: !!window.__tm, v: window.__tm3.version, hero: document.querySelector('.versionHero')?.textContent || '', run: window.__tm3.run.id,
         runs: [...document.querySelectorAll('#mutRow .run[data-run]')].map(r => ({ id: r.dataset.run, open: !r.classList.contains('locked'), lit: r.classList.contains('on') })),
         goal: document.getElementById('titleGoal').textContent, play: document.getElementById('play').textContent,
         links: ['dailyLink', 'weekLink', 'liveLink'].filter(id => { const e = document.getElementById(id); return e && !e.hidden && getComputedStyle(e).display !== 'none'; }) }));
-      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '3.31' && /v3\.31/.test(t.hero));
+      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '4.0' && /v4\.0/.test(t.hero));
       ok(`it is Act 1, in Helsinki (${await page.evaluate(() => document.getElementById('titleWhen').textContent)})`, await page.evaluate(() => /^Act 1 · Helsinki · 07:00/.test(document.getElementById('titleWhen').textContent)));
       const next = await page.evaluate(() => ({ lines: [...document.querySelectorAll('#mutRow .opensNext')].map(e => e.textContent), locks: document.querySelectorAll('#title .locked').length }));
       ok(`a new player's ladder is EASY, open and lit, and one line on what it opens (${next.lines.join(' | ')}; ${next.locks} locked rows)`, t.runs.map(r => r.id).join() === 'easy' && t.runs[0].open && t.runs[0].lit && t.run === 'easy' && next.lines.join() === 'MEDIUM opens when EASY is done' && next.locks === 0);
@@ -227,7 +231,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── HARD halts a line
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true }, medium: { done: true } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=hard&seed=${seedFor('halt')}`, { waitUntil: 'load' }); await ready(page);
@@ -245,12 +249,12 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── NIGHT: 23:00, the night car
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true }, medium: { done: true }, hard: { done: true } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=night&seed=${seedFor('ghost')}`, { waitUntil: 'load' }); await ready(page);
       const t = await page.evaluate(() => ({ when: document.getElementById('titleWhen').textContent, goal: document.getElementById('titleGoal').textContent }));
-      ok(`NIGHT on the title: 23:00, five jobs before 00:15 (${t.when} · ${t.goal})`, /23:00/.test(t.when) && /^Five deliveries before 00:15/.test(t.goal));
+      ok(`NIGHT on the title: 23:00, five jobs before 01:00 (${t.when} · ${t.goal})`, /23:00/.test(t.when) && /^Five deliveries before 01:00/.test(t.goal));
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       let ghost = null;
       const seen = await playOut(page, { maxSteps: 90, onCard: async s => { if (/no number/.test(s.line) && !ghost) { await page.waitForTimeout(1200); ghost = await look(page); } },
@@ -268,7 +272,7 @@ server.listen(0, '127.0.0.1', async () => {
     }
     // ── the old trams from inside (v3.3): an EASY that rides the museum tram and an old Nr (seeds.mjs finds it)
     // (&written: the shift as v3.21 dealt it, so the trams it rides are the ones named)
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('oldTrams')}&written`, { waitUntil: 'load' }); await ready(page);
       // every car the frame ever holds, written down as it is drawn: a hurried ride can come and go between two looks
@@ -286,7 +290,7 @@ server.listen(0, '127.0.0.1', async () => {
     // MEDIUM 1162 is a rainy day that rides the metro and is dealt the crush aboard it;
     // MEDIUM 1027 rides a tram in the rain and is dealt the crush there. (&written since
     // v3.22: the written deck only, so these seeds deal the cards they always did)
-    for (const [seed, car] of [[1162, 'metro'], [1027, 'tram']]) {
+    if (mine()) for (const [seed, car] of [[1162, 'metro'], [1027, 'tram']]) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=medium&seed=${seed}&written`, { waitUntil: 'load' }); await ready(page);
@@ -306,7 +310,7 @@ server.listen(0, '127.0.0.1', async () => {
     // takes jobs, boards trams, delivers, and boards the metro at Kalasatama, each
     // beat with its picture (&written: the shift as v3.21 dealt it, so the route
     // these pictures are on is the one named)
-    {
+    if (mine()) {
       const M = await import(require('url').pathToFileURL(require('path').join(__dirname, '../js/moments.js')).href);
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('moments')}&written`, { waitUntil: 'load' }); await ready(page);
@@ -325,7 +329,7 @@ server.listen(0, '127.0.0.1', async () => {
     // ── a card's own scene, and a choice's consequence (v3.13): EASY 1152 deals the
     // tourist and her map, then the lady at the crossing (walked across), then the
     // seat she saved
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=1152&written`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
@@ -339,7 +343,7 @@ server.listen(0, '127.0.0.1', async () => {
     // ── missions (v3.14): the title lists them (the first open after EASY), and LOST AND
     // FOUND plays through: the wallet handed in at the kiosk, a perk drafted between jobs,
     // the owner aboard, the end card with the build
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 2, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/`, { waitUntil: 'load' }); await ready(page);
@@ -367,7 +371,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // v3.15: a fork in EAST OF THE BRIDGE (two errands, one card), and THE LAST TRAM at night
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?mission=east&seed=4`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
@@ -383,7 +387,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // v3.16: the march on Mannerheimintie: a MEDIUM shift (seeds.mjs) where it holds the 4 by the Parliament House
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 2, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=medium&seed=${seedFor('march')}`, { waitUntil: 'load' }); await ready(page);
@@ -396,7 +400,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // v3.17: today's errand — one mission a day, the same for everyone, its first finish stands
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 2, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/`, { waitUntil: 'load' }); await ready(page);
@@ -415,7 +419,7 @@ server.listen(0, '127.0.0.1', async () => {
     }
     // v3.20: the two machines, read as one (__tm3.machine(), body[data-ui], body[data-state]), and a
     // shift played from the keyboard alone: 1, 2, 3 answer whatever card is waiting
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=1009`, { waitUntil: 'load' }); await ready(page);
       const t = await page.evaluate(() => [document.body.dataset.ui, window.__tm3.machine().ui]);
@@ -434,7 +438,7 @@ server.listen(0, '127.0.0.1', async () => {
     }
     // v3.21: the play log — a shift played is written down on this device, one left mid-way is a QUIT
     // with the state it was left in, and the title offers the readout to copy back
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=1009`, { waitUntil: 'load' }); await ready(page);
       ok('a new device has no play log on its title', await page.evaluate(() => !document.getElementById('playsBtn')));
@@ -453,7 +457,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── story arcs (v3.4, ACT1.md §10): a second run meets Dispatch, and the city remembers
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 2, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=1002`, { waitUntil: 'load' }); await ready(page);
@@ -468,7 +472,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── the rival and the sealed parcel (v3.5, ACT1.md §11): a fourth run of MEDIUM
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 2, plays: 2 }, medium: { plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=medium&seed=1002`, { waitUntil: 'load' }); await ready(page);
@@ -483,7 +487,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── the daily and the week on the journey (v3.6, ACT1.md §12)
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?daily&date=2026-11-04`, { waitUntil: 'load' }); await ready(page);
       const t = await page.evaluate(() => ({ mode: window.__tm3.mode, when: document.getElementById('titleWhen').textContent, goal: document.getElementById('titleGoal').textContent, classic: !!window.__tm }));
@@ -511,7 +515,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── a 320px phone: the pill still clears both corners, scaled if it must be
-    {
+    if (mine()) {
       const ctx = await browser.newContext({ ...PHONE, viewport: { width: 320, height: 640 } }); await seedRuns(ctx, { easy: { done: true }, medium: { done: true }, hard: { done: true } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=night&seed=60`, { waitUntil: 'load' }); await ready(page);
@@ -536,7 +540,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close(); })));
     // ── a route card with a drop you cannot make (v3.31): EASY 3, answered second, first, second… on a small
     // phone and sideways; every card's numbers are held by playOut, and here the late words must turn up
-    for (const [name, view] of [['320px', { ...PHONE, viewport: { width: 320, height: 568 } }], ['sideways', SIDEWAYS]]) {
+    if (mine()) for (const [name, view] of [['320px', { ...PHONE, viewport: { width: 320, height: 568 } }], ['sideways', SIDEWAYS]]) {
       const ctx = await browser.newContext(view), page = await ctx.newPage(), errs = watch(page); let k = 0;
       await page.goto(`${base}/toko-move/?run=easy&seed=3`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
@@ -546,7 +550,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── in Finnish
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=1185&lang=fi`, { waitUntil: 'load' }); await ready(page);
       const t = await page.evaluate(() => ({ play: document.getElementById('play').textContent, body: document.querySelector('#title .cardBody p').textContent, goal: document.getElementById('titleGoal').textContent }));
@@ -565,7 +569,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── sideways: START on screen, the card beside the scene
-    {
+    if (mine()) {
       const ctx = await browser.newContext(SIDEWAYS), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=1111`, { waitUntil: 'load' }); await ready(page);
       const st = await page.evaluate(() => { const r = document.getElementById('play').getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0; });
@@ -585,7 +589,7 @@ server.listen(0, '127.0.0.1', async () => {
     // ── the board, polished (v3.8): it stands on the ground — the sea filled
     // where sea.js says the sea is, paper where the land is — read off the
     // pixels at real places across the whole frame of the first hop
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('shore')}`, { waitUntil: 'load' }); await ready(page);
       const info0 = await page.evaluate(() => window.__tm3.board());
@@ -610,7 +614,7 @@ server.listen(0, '127.0.0.1', async () => {
     }
     // ── the long shift (v3.26): open beside MEDIUM once EASY is done, its rules on the title,
     // and its dots grow with the jobs instead of counting down to a last one
-    for (const lang of ['en', 'fi']) {
+    if (mine()) for (const lang of ['en', 'fi']) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 1, best: 40, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?lang=${lang}`, { waitUntil: 'load' }); await ready(page);
@@ -632,7 +636,7 @@ server.listen(0, '127.0.0.1', async () => {
     // ── the long shift's end (v3.30): a LONG shift (seeds.mjs) that taps out at five jobs and three late drops — one star.
     // The end card names the two trade-offs that star opens and offers the result as a line to send; and the
     // next shift's draft pool has them
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 1, best: 40, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=long&seed=${seedFor('longOne')}`, { waitUntil: 'load' }); await ready(page);
@@ -652,7 +656,7 @@ server.listen(0, '127.0.0.1', async () => {
     }
     // ── the day (v3.23) and the area (v3.24): EASY 7 is the Helsinki Festival with its drops east
     // of the bridge, said on the shift's first card, in both languages
-    for (const [lang, want] of [['en', 'HELSINKI FESTIVAL · TIPS +€2 · FULLER TRAMS · DROPS EAST OF THE BRIDGE'], ['fi', 'HELSINGIN JUHLAVIIKOT · TIPIT +2 € · TÄYDEMMÄT RATIKAT · KOHTEET SILLAN ITÄPUOLELLA']]) {
+    if (mine()) for (const [lang, want] of [['en', 'HELSINKI FESTIVAL · TIPS +€2 · FULLER TRAMS · DROPS EAST OF THE BRIDGE'], ['fi', 'HELSINGIN JUHLAVIIKOT · TIPIT +2 € · TÄYDEMMÄT RATIKAT · KOHTEET SILLAN ITÄPUOLELLA']]) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=7&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
@@ -667,7 +671,7 @@ server.listen(0, '127.0.0.1', async () => {
     // ── nothing stands still (v3.28): a moment keeps drifting after its push, a card's buttons come in
     // one after another, the day's line is drawn in, the end card's stars land one at a time; and with
     // reduced motion asked for, none of it runs
-    for (const calm of [false, true]) {
+    if (mine()) for (const calm of [false, true]) {
       const ctx = await browser.newContext({ ...PHONE, reducedMotion: calm ? 'reduce' : 'no-preference' }), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=7`, { waitUntil: 'load' }); await ready(page);
       const title = await page.evaluate(() => getComputedStyle(document.getElementById('title')).animationName);
@@ -687,7 +691,7 @@ server.listen(0, '127.0.0.1', async () => {
     }
     // ── cards made from modules (v3.22): the same seed without &written deals made
     // cards among the written ones, three buttons on the phone, and in Finnish too
-    for (const lang of ['en', 'fi']) {
+    if (mine()) for (const lang of ['en', 'fi']) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=1152&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
@@ -700,7 +704,7 @@ server.listen(0, '127.0.0.1', async () => {
     }
     // ── scenarios in the scene (v3.9): a stop card's subject stands in the
     // scene while it is played (EASY seed 1000 deals the vappu student second)
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=1000&written`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play');
@@ -717,7 +721,7 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── ?classic is still the real-time game
-    {
+    if (mine()) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?classic`, { waitUntil: 'load' });
       const up = await page.waitForFunction(() => window.__tm?.flow && !document.getElementById('play').disabled, null, { timeout: 30000 }).then(() => true, () => false);

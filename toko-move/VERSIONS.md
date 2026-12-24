@@ -1,5 +1,45 @@
 # Toko Move — versions
 
+## v4.0 — 2026-12-24
+
+**THE DETOUR** — a side track is a place on the map. Somebody stops you with an
+errand on the other side of town: you ride there on the real network, the parcel
+in your bag and its clock running. On MEDIUM, HARD and NIGHT.
+
+- **Ten errands**, in English and Finnish: a sauna, a man under a clock, a dog who
+  knows the way home, a gull with a grudge. Two or three a shift.
+- **You can see what it costs before you say yes.** The corner map draws both
+  ways with the minutes on each; the button says *too late* when it is.
+- **Turn back** is the third button at every stop on the way, and it is free. When
+  a yes can no longer make it, they ring once with more money: the last chance.
+- **Going wrong is one strike.** The parcel is gone, the shift goes on, and the
+  card says *STRIKE 1 OF 3*. Going there can open something for good.
+- **Express is double or nothing**: twice the fee on time, no fee late. Never on a
+  race, a sealed parcel or an errand.
+- **The shift as a line.** The end card draws the way you went on the map, with a
+  mark for every drop, errand, strike and sale. SAVE THE PICTURE keeps it.
+- PEOPLE MET n/10 on the end card. Some of them remember you.
+- These three shifts run two hours now (NIGHT ends at 01:00), and each clock has
+  a fifth more on it, so there is time to say yes.
+- EASY, the long shift, the missions, the daily and the week are v3.31's to the
+  last euro (`test/detours-off.mjs`, 1,980 shifts).
+
+Completed, MEDIUM / HARD / NIGHT:
+
+| player | completed | earns |
+|---|---|---|
+| no to everything | 100 / 100 / 100 | €113 / 145 / 153 |
+| yes when the map says it fits | 100 / 100 / 100 | €163 / 182 / 205 |
+| yes to every errand | 93 / 62 / 29 | |
+| greedy | 77 / 55 / 17 | |
+
+- Refitted: pars 160 / 185 / 205 on those three rungs. Stars already won are kept.
+- Express, taken blind, is on time 67 to 70%; when its button does not say late, 88 to 91%.
+- All numbers are from the test players. Nothing yet says whether the jokes land.
+- Gates: `detours.mjs`, `detours-fi.mjs`, `detours-off.mjs`, and `detours.cjs`,
+  which plays it by touch on a phone. `seeds.mjs` finds the shifts they need.
+- `?written` plays the three rungs without errands.
+
 ## v3.31 — 2026-12-24
 
 **HONEST NUMBERS** — a shift is lost to a choice, not to a clock that could not

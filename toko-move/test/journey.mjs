@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as J from '../js/journey.js';
-import { RUNS, BY_ID, LONG } from '../js/runs.js';
+import { RUNS, BY_ID, LONG, withDetours } from '../js/runs.js';
 import { MISSIONS, missionRun } from '../js/missions.js';
 import { BOTS, play as shift, lossOf, tally as count } from './bots.mjs';
 import { buildRealHelsinki } from '../js/real-helsinki.js';
@@ -130,7 +130,7 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
 // the six missions, four ways of playing (the first button, the second, the third,
 // and a scatter), a hundred seeds each
 { const M = await import('../js/missions.js');
-  const sets = [...RUNS, ...M.MISSIONS.map(m => M.missionRun(BY_ID[m.base || 'medium'], m, 3))];
+  const sets = [...RUNS, ...RUNS.slice(1).map(withDetours), ...M.MISSIONS.map(m => M.missionRun(BY_ID[m.base || 'medium'], m, 3))];   // the ladder with side tracks too (v4.0)
   const seen = {}, broken = [], stray = []; let steps = 0;
   for (const run of sets) for (let k = 1; k <= 100; k++) for (const pol of [0, 1, 2, 'r']) {
     const s = J.newRun(net, run, 8000 + k * 7, { memory: { runs: k % 5 } }); let st = 0;
