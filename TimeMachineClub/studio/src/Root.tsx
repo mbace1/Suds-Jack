@@ -14,6 +14,9 @@ import {Ep8} from './episodes/Luuluistimet';
 import {Ep9} from './episodes/Betoni';
 import {Ep10} from './episodes/Vesikello';
 import {Ep11} from './episodes/Otzi';
+import {Ep12} from './episodes/Herattaja';
+import {Ep13} from './episodes/Onfim';
+import {Ep14} from './episodes/Helmikuu';
 import {JarOnly} from './reel/Reel3D';
 const calcEp = (id: string) => async () => { const tl = await (await fetch(staticFile(`${id}/timeline.json`))).json(); return {durationInFrames: tl.frames, props: {tl}}; };
 const calcReel2 = async () => { const tl = await (await fetch(staticFile('reel/timeline_v2.json'))).json(); return {durationInFrames: tl.frames, props: {tl}}; };
@@ -45,6 +48,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ep09-fi" component={Ep9 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep09_fi') as any} />
     <Composition id="ep10-fi" component={Ep10 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep10_fi') as any} />
     <Composition id="ep11-fi" component={Ep11 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep11_fi') as any} />
+    <Composition id="ep12-fi" component={Ep12 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep12_fi') as any} />
+    <Composition id="ep13-fi" component={Ep13 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep13_fi') as any} />
+    <Composition id="ep14-fi" component={Ep14 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep14_fi') as any} />
     <Still id="jar-cut" component={JarOnly} width={600} height={900} />
     <Still id="kid-sheet" component={ModelSheet} width={2000} height={1560} />
     <Still id="kid-sheet-blue" component={ModelSheet} defaultProps={{carrier: "blue"}} width={2000} height={1560} />

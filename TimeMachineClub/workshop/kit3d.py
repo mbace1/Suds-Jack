@@ -64,19 +64,32 @@ def sweep(path, rad, m, seg=48, n=64, cap=(1, 1), mod=None, arc=None, up=(0, 1, 
     if solid: q = o.modifiers.new('so', 'SOLIDIFY'); q.thickness = solid; q.offset = 1.
     if sub: q = o.modifiers.new('su', 'SUBSURF'); q.levels = 0; q.render_levels = sub
     return o
+_S = {}
+def mkob(n, me, m, loc=(0, 0, 0), rot=(0, 0, 0), smooth=True):
+    if smooth: me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+    if m: me.materials.append(m)
+    o = bpy.data.objects.new(n, me); o.location = loc; o.rotation_euler = rot; bpy.context.scene.collection.objects.link(o); return o
 def ball(r, loc, m, sc=(1, 1, 1), lump=0., lscale=3., seg=64, rot=(0, 0, 0)):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, segments=seg, ring_count=seg // 2, location=loc, rotation=rot); o = bpy.context.object
-    for v in o.data.vertices: v.co = Vector((v.co.x * sc[0], v.co.y * sc[1], v.co.z * sc[2])); v.co += v.co.normalized() * noise.noise(v.co * lscale / r) * lump
-    bpy.ops.object.shade_smooth(); o.data.materials.append(m); return o
+    me = bpy.data.meshes.new('ball'); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=seg // 2, radius=r)
+    for v in bm.verts:
+        v.co = Vector((v.co.x * sc[0], v.co.y * sc[1], v.co.z * sc[2]))
+        if lump: v.co += v.co.normalized() * noise.noise(v.co * lscale / r) * lump
+    bm.to_mesh(me); bm.free(); return mkob('ball', me, m, loc, rot)
 def box(m, loc, dim, bevel=.01, rot=(0, 0, 0), seg=3):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot); o = bpy.context.object; o.scale = dim; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True); o.data.materials.append(m)
+    x, y, z = (d / 2 for d in dim); V = [(a * x, b * y, c * z) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]; F = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]; me = bpy.data.meshes.new('box'); me.from_pydata(V, [], F); me.uv_layers.new(); o = mkob('box', me, m, loc, rot, False)
     if bevel: b = o.modifiers.new('b', 'BEVEL'); b.width = bevel; b.segments = seg; b.limit_method = 'NONE'
     return o
-def cyl(m, a, b, r, seg=40, bevel=.004):
-    a, b = Vector(a), Vector(b); d = b - a; bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=d.length, vertices=seg, location=(a + b) / 2, rotation=d.to_track_quat('Z', 'Y').to_euler()); o = bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(m)
+def cyl(m, a, b, r, seg=40, bevel=.004, r2=None):
+    a, b = Vector(a), Vector(b); d = b - a; me = bpy.data.meshes.new('cyl'); bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r if r2 is None else r2, depth=d.length); bm.to_mesh(me); bm.free(); o = mkob('cyl', me, m, (a + b) / 2, d.to_track_quat('Z', 'Y').to_euler())
     if bevel: q = o.modifiers.new('b', 'BEVEL'); q.width = bevel; q.segments = 2; q.angle_limit = .7; q.limit_method = 'ANGLE'
+    if seg >= 12: e = o.modifiers.new('e', 'EDGE_SPLIT'); e.split_angle = .7
     return o
-def torus(R, r, loc, m, rot=(0, 0, 0), sc=(1, 1, 1)): bpy.ops.mesh.primitive_torus_add(major_radius=R, minor_radius=r, major_segments=96, minor_segments=20, location=loc, rotation=rot); o = bpy.context.object; o.scale = sc; bpy.ops.object.shade_smooth(); o.data.materials.append(m); return o
+def torus(R, r, loc, m, rot=(0, 0, 0), sc=(1, 1, 1)):
+    n, k = 96, 20; V = [((R + r * math.cos(j * math.tau / k)) * math.cos(i * math.tau / n), (R + r * math.cos(j * math.tau / k)) * math.sin(i * math.tau / n), r * math.sin(j * math.tau / k)) for i in range(n) for j in range(k)]; F = [(i * k + j, (i + 1) % n * k + j, (i + 1) % n * k + (j + 1) % k, i * k + (j + 1) % k) for i in range(n) for j in range(k)]; me = bpy.data.meshes.new('torus'); me.from_pydata(V, [], F); o = mkob('torus', me, m, loc, rot); o.scale = sc; return o
+def plane(m, loc, w, h, rot=(0, 0, 0)):
+    me = bpy.data.meshes.new('plane'); me.from_pydata([(-w / 2, -h / 2, 0), (w / 2, -h / 2, 0), (w / 2, h / 2, 0), (-w / 2, h / 2, 0)], [], [(0, 1, 2, 3)]); u = me.uv_layers.new().data
+    for i, c in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))): u[i].uv = c
+    return mkob('plane', me, m, loc, rot, False)
 def fuzz(o, n=9000, length=.012, r=.0007, m=None):      # the short hairs that make wool look like wool
     bpy.context.view_layer.objects.active = o; q = o.modifiers.new('fz', 'PARTICLE_SYSTEM'); s = o.particle_systems[-1].settings; s.type = 'HAIR'; s.count = n; s.hair_length = length; s.hair_step = 2; s.use_advanced_hair = True; s.brownian_factor = length * .55; s.normal_factor = .0; s.factor_random = length * .3; s.root_radius = r * 1000 / 1000; s.tip_radius = r * .3; s.radius_scale = 1.; s.render_step = 2; s.material = 1
 # ---------------------------------------------------------------- the face, exact from the front

@@ -22,15 +22,17 @@ def watch(p, d, brass, dial, ink, strap, s=1.):
     p, d = Vector(p), Vector(d).normalized(); u = Vector((0, -1, 0)); u = (u - d * u.dot(d)).normalized(); sweep([tuple(p - d * .018 * s), tuple(p + d * .018 * s)], [.056 * s, .056 * s], strap, n=8, cap=(0, 0), solid=.007 * s); c = p + u * .066 * s; cyl(brass, c - u * .012 * s, c + u * .012 * s, .046 * s, bevel=.006); cyl(dial, c + u * .0121 * s, c + u * .0141 * s, .038 * s, bevel=0)
     a = d.cross(u); cyl(ink, c + u * .016 * s, c + u * .016 * s + d * .026 * s, .0028 * s, bevel=0); cyl(ink, c + u * .016 * s, c + u * .016 * s + a * .018 * s, .0028 * s, bevel=0); cyl(brass, c - a * .046 * s, c - a * .060 * s, .009 * s, bevel=.002)
 @own
-def nukke(head=BLUE, armL=None, armR=None, gripL=False, gripR=False, stance=.12, egg=True, hair=True, blink=0., lean=0.):
+def nukke(head=BLUE, armL=None, armR=None, gripL=False, gripR=False, stance=.12, egg=True, hair=True, blink=0., lean=0., legL=(0, 0), legR=(0, 0), watch_=True):
     """wool jumper, yellow quilted vest, corduroy, rubber boots. arms: (elbow, wrist, hand direction) from the shoulder at +-.17, .80"""
     skin = mat('head', head, .34, coat=.35, sss=.08, bumps=(('noise', 3.2, .05, .02),), vary=.07, vscale=2.); felt = mat('hand', head, .85, sheen=.7, bumps=(('noise', 60, .5, .004),)); white = mat('white', (.93, .92, .88), .30, coat=.4); wool = mat('wool', (.020, .022, .030), .95, sheen=.6, bumps=(('rib', (30, 30), .9, .010), ('noise', 160, .4, .002))); sleeve = mat('sleeve', (.020, .022, .030), .95, sheen=.6, bumps=(('rib', (13, 26), .9, .009), ('noise', 160, .4, .002))); rib = mat('rib', (.026, .028, .038), .95, sheen=.6, bumps=(('cord', (22, 0), .9, .012), ('noise', 140, .4, .002)))
     vest = mat('vest', lin('#FFC400'), .42, sheen=.25, bumps=(('noise', 9, .35, .012), ('noise', 45, .30, .003)), vary=.10); lining = mat('lining', (.72, .33, .02), .7); cordu = mat('cord', (.030, .034, .055), .9, sheen=.5, bumps=(('cord', (34, 0), .8, .007),)); rubber = mat('boot', (.90, .88, .82), .26, coat=.5, bumps=(('noise', 5, .15, .01),)); sole = mat('sole', tuple(c * .9 for c in head), .5); brass = mat('brass', (.86, .56, .20), .22, 1., bumps=(('noise', 30, .15, .003),)); dial = mat('dial', (.95, .93, .85), .4); ink = mat('ink', (.02, .02, .02), .5); strap = mat('strap', (.26, .10, .035), .6, bumps=(('noise', 40, .4, .004),)); steel = mat('zip', (.65, .66, .68), .28, 1.)
     # legs and boots
     for s in (-1, 1):
-        x = s * stance; L_ = sweep([(s * .075, 0, .46), (s * .10, -.01, .33), (x, .0, .17)], [(.088, .092), (.074, .078), (.078, .082)], cordu, n=40, cap=(1, 0), lump=.010, lscale=9)
+        x = s * stance; dy, dz = legL if s < 0 else legR; n0 = set(bpy.data.objects); L_ = sweep([(s * .075, 0, .46), (s * .10, -.01 + dy * .45 - dz * .5, .33 + dz * .45), (x, dy, .17 + dz)], [(.088, .092), (.074, .078), (.078, .082)], cordu, n=40, cap=(1, 0), lump=.010, lscale=9)
+        n1 = set(bpy.data.objects)
         sweep([(x, .0, .065), (x, .0, .15), (x, .0, .235)], [(.070, .076), (.074, .080), (.090, .096)], rubber, n=30, cap=(0, 0), solid=.010); sweep([(x, .0, .213), (x, .0, .240)], [(.0945, .1005), (.0955, .1015)], sole, n=8, cap=(0, 0), solid=.007)
         sweep([(x, .075, .058), (x, .0, .062), (x * 1.04, -.095, .054), (x * 1.06, -.165, .050)], [(.062, .056), (.074, .066), (.080, .062), (.066, .050)], rubber, n=44, up=(0, 0, 1)); sweep([(x, .078, .016), (x, .0, .016), (x * 1.04, -.095, .016), (x * 1.06, -.172, .016)], [(.066, .017), (.079, .017), (.086, .017), (.072, .017)], sole, n=44, up=(0, 0, 1))
+        for o in set(bpy.data.objects) - n1: o.location = (0, dy, dz)
     # jumper, collar, hem
     b = sweep([(0, 0, .42), (0, 0, .52), (0, -.004, .66), (0, 0, .80), (0, .004, .875)], [(.158, .122), (.170, .132), (.164, .126), (.138, .106), (.080, .078)], wool, n=70, seg=96, cap=(1, 0)); sweep([(0, 0, .405), (0, 0, .455)], [(.166, .130), (.174, .137)], rib, n=12, cap=(0, 0), solid=.012); col = sweep([(0, .004, .845), (0, .002, .885), (0, .0, .930), (0, .0, .938), (0, .0, .895)], [(.098, .094), (.088, .086), (.092, .090), (.102, .100), (.106, .104)], rib, n=40, seg=96, cap=(0, 0))
     if hair: fuzz(b, 7000, .013, m=wool)
@@ -46,7 +48,7 @@ def nukke(head=BLUE, armL=None, armR=None, gripL=False, gripR=False, stance=.12,
     for s, arm, grip in ((-1, armL, gripL), (1, armR, gripR)):
         el, wr, dr = arm or ((s * .262, .012, .665), (s * .285, -.055, .535), (s * .05, -.22, -1)); a = sweep([(s * .118, .002, .802), (s * .178, .004, .775), el, wr], [(.066, .062), (.070, .068), (.060, .060), (.054, .054)], sleeve, n=70, cap=(1, 0), up=(0, 1, 0), lump=.012, lscale=10); d = (Vector(wr) - Vector(el)).normalized(); w = Vector(wr); sweep([tuple(w - d * .012), tuple(w + d * .028)], [(.058, .058), (.056, .056)], rib, n=8, cap=(0, 0), solid=.009); H = hand(w + d * .035, dr, felt, s, 1., grip)
         if hair: fuzz(a, 3500, .012, m=sleeve); [fuzz(h, 500, .006, m=felt) for h in H]
-        if s < 0: watch(w - d * .045, d, brass, dial, ink, strap)
+        if s < 0 and watch_: watch(w - d * .045, d, brass, dial, ink, strap)
     # neck and head
     sweep([(0, 0, .86), (0, -.002, .93), (0, -.004, 1.0)], [.070, .064, .070], skin, n=20, cap=(0, 0)); a, b_, c, zc = (.262, .232, .305, 1.235) if egg else (.272, .236, .272, 1.215); tp = (lambda z: 1 - .085 * max(0, -z) ** 1.4 - .055 * max(0, z) ** 2) if egg else (lambda z: 1.)
     h = ball(1., (0, 0, 0), skin, seg=128)

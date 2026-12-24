@@ -1,0 +1,46 @@
+{
+ "id": "ep14_fi",
+ "ep": "ep14",
+ "lang": "fi",
+ "mode": "recording",
+ "gap": 0.4,
+ "lead": 0.9,
+ "sentences": [
+  "Tämä päivä on ollut Suomessa vain kerran: 30. helmikuuta!",
+  "Se oli vuonna 1712. Tässä on oikea almanakan sivu.",
+  "Miten se on mahdollista? Kalenteri meni sekaisin!",
+  "Suomi kuului Ruotsiin. Ruotsi alkoi vaihtaa uuteen kalenteriin, ja vuonna 1700 karkauspäivä jätettiin pois.",
+  "Sitten suunnitelma unohtui, ehkä sodan takia.",
+  "Nyt Ruotsissa oli eri päivä kuin missään muualla!",
+  "Kuningas Kaarle kahdestoista päätti palata vanhaan.",
+  "Siksi helmikuu sai yhden päivän lisää.",
+  "Vuonna 1753 kalenteri vihdoin vaihtui. Yhdessä yössä katosi yksitoista päivää!",
+  "Jos olisit syntynyt 30. helmikuuta, milloin viettäisit synttäreitä?"
+ ],
+ "highlight": [
+  "kerran:",
+  "30.",
+  "helmikuuta!",
+  "1712.",
+  "oikea",
+  "sekaisin!",
+  "1700",
+  "karkauspäivä",
+  "unohtui,",
+  "eri",
+  "muualla!",
+  "Kaarle",
+  "vanhaan.",
+  "lisää.",
+  "1753",
+  "yksitoista",
+  "katosi",
+  "helmikuuta,",
+  "synttäreitä?"
+ ],
+ "voice": "piper fi_FI-harri-medium (guide voice, never published)",
+ "rate": "0%",
+ "say": {
+  "30. helmikuuta": "kolmaskymmenes helmikuuta"
+ }
+}
