@@ -141,6 +141,11 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/node_modules
 
+      - name: 2.0, every place finished by hand
+        run: node gameoflife/test/next.cjs
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+
       - name: and with the network gone
         run: node gameoflife/test/offline.cjs
         env:

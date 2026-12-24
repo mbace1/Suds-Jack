@@ -1,0 +1,94 @@
+# The Game of Life 2.0: roadmap
+
+Written 2026-12-24 after the owner approved the look, and after reading all 28
+pieces of 1.0, the July idea document, its four reference pictures, the poems,
+the invitations and the version log. 2.0 lives in `next/`.
+
+## What 2.0 is
+A walk through three places, each filling the screen and each with one real thing
+to do with your thumb. Then one true line. Then an invitation outside. The
+almanac keeps the places you have met, and files the older stories beside them.
+
+**Built:** blossoms, wind, whale, stars, cairn, mist, blueberries, ice, starlings.
+
+## What the old content taught
+**Keep**
+- One true fact, told straight, is the strongest thing here. The eel, the whale
+  and the single aspen are the best three ideas in the set.
+- Every piece ends in something small and real to do outside.
+- The best pieces make the hand learn it: pouring past full (`cup`), leaving the
+  stone alone (`lichen`), waiting for mist (`wait`).
+
+**Missing**
+- **The hand.** Most pieces are tapped through. Eleven had no other action at all.
+- **The ear.** In no piece is listening the thing you do.
+- **Weather.** One storm. No quiet rain, no falling snow to stand in.
+- **The very small.** Nearly everything is a landscape.
+- **The city**, where many players are. Only old Paris and a Philadelphia roof.
+- **A laugh.** Not one piece is funny.
+- **Company.** Everything is done alone.
+- **The rest of the world.** Mostly Europe, North America and Japan.
+
+## Next places
+Each needs a verb no other place has. *From* names the old piece it grows out of.
+
+### First: the three that add most
+| place | what the thumb does | the true thing | fills |
+|---|---|---|---|
+| **City lights** | put out windows and street lamps one at a time; the Milky Way comes up over the roofs | the stars were there all along | the city |
+| **Frog pond** | move and the frogs fall silent; keep still and they start again, one voice at a time, until it is a choir | you hear more when you stop | the ear, night |
+| **First snow** | hold out a mitten; catch one flake and look closer, and closer | it grew on its way down | weather, the small |
+
+### Then: old stories worth a full place
+| place | what the thumb does | from |
+|---|---|---|
+| **One tree** | press the ground and feel along the root; trunk after trunk answers | `pando` |
+| **The storm** | hold the shutter open in the dark, then count to the thunder | `lightning` |
+| **The eel** | follow it by touch through brown water until it leaves your reach. There is no ending, because nobody knows one | `eel` |
+| **The balloon** | feed the fire and wet the cloth to stay up; a city shrinks to a map | `tether` |
+| **Water's way** | draw a channel in wet sand and the stream takes it, or doesn't | `aqueduct`, `downhill` |
+| **The gold seam** | bring the shards together, then trace the break in gold | `seam`, `cup` |
+| **One twig, one year** | drag the sun across and watch a single bud | `maple`, `seed` |
+| **Four moons** | mark the dots each night; your own marks turn into orbits | `dots` |
+
+### And new ones, to keep it varied
+| place | what the thumb does | fills |
+|---|---|---|
+| **The goose** | it will not let you past. Rush and it hisses; bow, and wait, and it may | a laugh |
+| **Sauna** | throw the water, breathe with the steam, then the lake | breath, home |
+| **The tide** | you are the Moon; drag the sea off the rocks and see who lives in the pools | scale |
+| **Under the moss** | go smaller and smaller, to a dried-out tardigrade; give it one drop of water | the small |
+| **The web** | string it thread by thread; the wind takes it; string it again; dew | patience |
+| **The dunes** | your breath is the wind; draw the ridges and watch them walk | a desert |
+| **Two cranes** | two thumbs, two people, one dance | company |
+| **The swell** | steer at night by the rock of the boat alone, as Pacific navigators do. Only with someone who knows the tradition | the world, touch |
+
+## Ideas that change the whole
+- **The real sky.** Places take your own hour and season: starlings come at dusk
+  in winter, blueberries in July, stars only after dark.
+- **Weather passes through.** Any place can have rain, snow or fog on a given day,
+  so the same place is not the same twice.
+- **The place remembers.** The stone you balanced stands there next time. Berries
+  you left have been eaten. Nothing is counted.
+- **The music grows** by one instrument each time you say yes to going outside.
+  This was 1.0's best hidden idea; it returns in the open.
+- **A place of your own.** After going out, choose three things you saw and the
+  game draws them as the last page of the almanac.
+- **Trailers from the same code.** Each new place gives a short vertical clip.
+
+## Order of work
+1. **Now:** nine places, the walk, the almanac, live music. The owner plays it.
+2. **City lights, Frog pond, First snow.** Twelve places is a full first set.
+3. **Finish 2.0:** the hour and season, offline, the app icon, a read of the
+   Finnish and the Japanese, a check of every fact, five people playing for a week.
+4. **Release 2.0** as the front page. 1.0 stays whole behind the almanac.
+5. **Then one place at a time**, alternating an old story and a new idea.
+
+## Facts to check before release
+Tambora's ash as a visible line in the ice (it is a chemical trace, drawn here as
+a line); the ages at each depth; "a few others" for starlings (studies say about
+seven); how long a whale fall lasts; `eel` on Freud; `hedge` on Hooper's rule.
+
+## For the owner
+1. Are City lights, Frog pond and First snow the right next three?
+2. Which of the others would you miss most if it never came?

@@ -2,6 +2,11 @@
 // Writing pixels straight into memory (rather than one fillRect each) is what
 // lets a whole phone screen be dithered on every frame.
 export const W = 180, H = 320;
+// A tall phone shows more sky: rows above 0, down to TOP (negative). The ground
+// stays at the bottom, so a scene is composed once and only its sky grows.
+export let TOP = 0, ROWS = H;
+export function setTall(extra) { extra = Math.max(0, Math.min(90, Math.round(extra))); const was = TOP; TOP = -extra || 0; ROWS = H + extra; return was !== TOP; }
+export const at = (x, y) => (y - TOP) * W + x;
 
 export const hex = h => { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; };
 export const mix = (a, b, t) => {
@@ -31,11 +36,11 @@ export const ramp = a => a.map(hex);
 export const pick = (r, u, d) => r[Math.min(r.length - 1, Math.max(0, Math.floor(clamp(u) * (r.length - 1) + d)))];
 
 export class Buf {
-  constructor() { this.d = new Uint32Array(W * H); }
-  px(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) this.d[y * W + x] = c; }
-  get(x, y) { x = clamp(x | 0, 0, W - 1); y = clamp(y | 0, 0, H - 1); return this.d[y * W + x]; }
-  tint(x, y, c, a) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) { const i = y * W + x; this.d[i] = mix(this.d[i], c, a); } }
-  rect(x, y, w, h, c) { for (let j = Math.max(0, Math.round(y)); j < Math.min(H, Math.round(y + h)); j++) this.d.fill(c, j * W + clamp(Math.round(x), 0, W), j * W + clamp(Math.round(x + w), 0, W)); }
+  constructor() { this.d = new Uint32Array(W * ROWS); }
+  px(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= TOP && x < W && y < H) this.d[at(x, y)] = c; }
+  get(x, y) { x = clamp(x | 0, 0, W - 1); y = clamp(y | 0, TOP, H - 1); return this.d[at(x, y)]; }
+  tint(x, y, c, a) { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= TOP && x < W && y < H) { const i = at(x, y); this.d[i] = mix(this.d[i], c, a); } }
+  rect(x, y, w, h, c) { for (let j = Math.max(TOP, Math.round(y)); j < Math.min(H, Math.round(y + h)); j++) this.d.fill(c, at(clamp(Math.round(x), 0, W), j), at(clamp(Math.round(x + w), 0, W), j)); }
   disc(cx, cy, r, c) { for (let y = Math.ceil(cy - r); y <= cy + r; y++) { const w = Math.sqrt(Math.max(0, r * r - (y - cy) ** 2)); for (let x = Math.round(cx - w); x <= Math.round(cx + w); x++) this.px(x, y, c); } }
   ring(cx, cy, r, c) { const n = Math.ceil(r * 7); for (let i = 0; i < n; i++) this.px(cx + Math.cos(i / n * 6.2832) * r, cy + Math.sin(i / n * 6.2832) * r, c); }
   // a lit ball: light from the upper left, tones stippled into each other
@@ -54,21 +59,21 @@ export class Buf {
   line(x0, y0, x1, y1, c, w = 1) { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1)); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; if (w > 1.5) this.disc(x, y, w / 2, c); else this.px(x, y, c); } }
   poly(p, c) {
     const f = typeof c === 'function' ? c : () => c; let lo = 1e9, hi = -1e9; for (const q of p) { lo = Math.min(lo, q[1]); hi = Math.max(hi, q[1]); }
-    for (let y = Math.max(0, Math.floor(lo)); y <= Math.min(H - 1, hi); y++) {
+    for (let y = Math.max(TOP, Math.floor(lo)); y <= Math.min(H - 1, hi); y++) {
       const xs = []; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; if ((a[1] <= y + .5) !== (b[1] <= y + .5)) xs.push(a[0] + (y + .5 - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
-      xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.max(0, Math.round(xs[i])); x < Math.min(W, Math.round(xs[i + 1])); x++) this.d[y * W + x] = f(x, y);
+      xs.sort((a, b) => a - b); for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.max(0, Math.round(xs[i])); x < Math.min(W, Math.round(xs[i + 1])); x++) this.d[at(x, y)] = f(x, y);
     }
   }
   // a tall gradient through [y, colour] stops, in many small stippled steps
-  sky(stops, y0 = 0, y1 = H) {
-    for (let y = Math.max(0, y0); y < Math.min(H, y1); y++) for (let x = 0; x < W; x++) {
+  sky(stops, y0 = TOP, y1 = H) {
+    for (let y = Math.max(TOP, y0); y < Math.min(H, y1); y++) for (let x = 0; x < W; x++) {
       const yy = y + (bay(x, y) - .5) * 9; let i = 0; while (i < stops.length - 2 && yy > stops[i + 1][0]) i++;
-      const a = stops[i], b = stops[i + 1]; this.d[y * W + x] = mix(a[1], b[1], Math.round(clamp((yy - a[0]) / (b[0] - a[0])) * 12) / 12);
+      const a = stops[i], b = stops[i + 1]; this.d[at(x, y)] = mix(a[1], b[1], Math.round(clamp((yy - a[0]) / (b[0] - a[0])) * 12) / 12);
     }
   }
   copy(b) { this.d.set(b.d); }
   // b laid over this one; empty pixels are 0. `bend` shifts a row sideways
-  over(b, bend) { for (let y = 0; y < H; y++) { const s = bend ? Math.round(bend(y)) : 0; for (let x = 0; x < W; x++) { const X = x - s; const c = b.d[y * W + (X < 0 ? 0 : X >= W ? W - 1 : X)]; if (c) this.d[y * W + x] = c; } } }
+  over(b, bend) { for (let y = TOP; y < H; y++) { const s = bend ? Math.round(bend(y)) : 0; for (let x = 0; x < W; x++) { const X = x - s; const c = b.d[at(X < 0 ? 0 : X >= W ? W - 1 : X, y)]; if (c) this.d[at(x, y)] = c; } } }
 }
 export const stops = a => a.map(([y, c]) => [y, hex(c)]);
 export const blend = (a, b, t) => a.map((s, i) => [s[0] + (b[i][0] - s[0]) * t, mix(s[1], b[i][1], t)]);

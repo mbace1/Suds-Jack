@@ -47,6 +47,11 @@ burning out. Run the three gates in CI. Correct `CLAUDE.md`, which describes the
 curved screen and the accent colour in two conflicting ways.
 **Done when** the live phone view shows a clear title and scene, and CI is green.
 
+> **2026-12-24: the owner approved the 2.0 look** ("This trailer and look upgrade is
+> great. Keep old visuals and stories as reference or usable items but start working
+> on 2.0"). Steps 2 to 5 below are replaced by [`ROADMAP_2.0.md`](ROADMAP_2.0.md).
+> The 28 pieces of 1.0 stay as they are and are reached from the 2.0 almanac.
+
 ### Step 2. Choose the look
 Three working studies of the same screens (front page, `hanami`, `whale`) on a phone:
 

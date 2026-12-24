@@ -3,7 +3,7 @@
 //   draw(buf)           paints all 180x320 of it
 //   done                true once the thing has been done
 // Nothing here knows about the page, the clock or the trailer.
-import { W, H, Buf, hex, mix, mul, clamp, ease, span, bay, hash, noise, ramp, pick, stops, blend } from './buf.js';
+import { W, H, TOP, ROWS, at, Buf, hex, mix, mul, clamp, ease, span, bay, hash, noise, ramp, pick, stops, blend } from './buf.js';
 const { sin, cos, PI, hypot, abs, min, max, round, floor } = Math;
 const INK = hex('#1b1620');
 
@@ -11,7 +11,7 @@ const INK = hex('#1b1620');
 export const DAY = stops([[0, '#5f9fc4'], [70, '#8fc3d6'], [140, '#cfe4dc'], [196, '#f6e3cf'], [215, '#f4cfc0']]);
 const PINKS = ramp(['#8e3f63', '#b65c80', '#d9819f', '#eea5b9', '#f8c9d2', '#fff0ee']);
 export class Blossoms {
-  cap = 'petal'; done = false; t = 0; caught = 0; gust = 0; still = 0; hand = null;
+  cap = 'petal'; wait = 0; done = false; t = 0; caught = 0; gust = 0; still = 0; hand = null;
   constructor() {
     this.base = new Buf(); this.crown = new Buf(); this.land(); this.tree();
     this.p = Array.from({ length: 70 }, (_, i) => ({ x: hash(i, 1) * 200 - 10, y: hash(i, 2) * 290, vx: 0, vy: 0, s: hash(i, 3), a: hash(i, 4) * 6 }));
@@ -21,15 +21,15 @@ export class Blossoms {
     for (let k = 0; k < 3; k++) { // far hills, each nearer one deeper
       const c = [hex('#c9c6cf'), hex('#a3b3b6'), hex('#7a9a8e')][k], lit = mix(c, hex('#fff1dc'), .35);
       for (let x = 0; x < W; x++) { const h = 178 + k * 12 - 26 * noise(x / 34 + k * 9, k) - 9 * noise(x / 9 + k * 5, 3) + (k == 2 ? 6 : 0);
-        for (let y = max(0, round(h)); y < 226; y++) b.d[y * W + x] = pick([c, lit], (1 - (y - h) / 16) * .8, bay(x, y) * .9); } }
+        for (let y = max(TOP, round(h)); y < 226; y++) b.d[at(x, y)] = pick([c, lit], (1 - (y - h) / 16) * .8, bay(x, y) * .9); } }
     const wood = hex('#5a3b35'), roof = hex('#3a3a4a');  // a pavilion across the water
     b.rect(20, 196, 34, 14, hex('#ead9bd')); for (let x = 20; x < 55; x += 8) b.rect(x, 196, 2, 16, wood); b.rect(18, 209, 38, 2, wood);
     for (let i = 0; i < 9; i++) b.rect(20 - i * .9 + (8 - i) * .3, 187 + i, 34 + i * 1.6 - (8 - i) * .4, 1, i < 2 ? hex('#55566a') : roof);
     b.px(12, 195, roof); b.px(61, 195, roof); b.rect(35, 183, 5, 4, roof);
-    for (let y = 214; y < 232; y++) for (let x = 0; x < W; x++) b.d[y * W + x] = pick(ramp(['#5f9aa8', '#8dbfc4', '#d8e4da', '#f3d5cb']), .75 - (y - 214) / 26 + (noise(x / 14, y * .9) - .5) * .7, bay(x, y));
+    for (let y = 214; y < 232; y++) for (let x = 0; x < W; x++) b.d[at(x, y)] = pick(ramp(['#5f9aa8', '#8dbfc4', '#d8e4da', '#f3d5cb']), .75 - (y - 214) / 26 + (noise(x / 14, y * .9) - .5) * .7, bay(x, y));
     const G = ramp(['#22382f', '#325040', '#46704d', '#679058', '#96b266']);
     for (let x = 0; x < W; x++) { const h = 228 + 8 * sin(x / 45 + 2.4) + 3 * noise(x / 11, 7);
-      for (let y = round(h); y < H; y++) { const shade = clamp(1 - hypot((x - 112) / 80, (y - 262) / 24)); b.d[y * W + x] = pick(G, .92 - (y - h) / 105 - shade * .55 + (noise(x / 5, y / 2.4) - .5) * .45, bay(x, y)); }
+      for (let y = round(h); y < H; y++) { const shade = clamp(1 - hypot((x - 112) / 80, (y - 262) / 24)); b.d[at(x, y)] = pick(G, .92 - (y - h) / 105 - shade * .55 + (noise(x / 5, y / 2.4) - .5) * .45, bay(x, y)); }
       if (hash(x, 5) > .4) b.px(x, h - 1, G[3]); if (hash(x, 6) > .75) b.px(x, h - 2, G[4]); }
     for (let i = 0; i < 420; i++) { const a = hash(i, 11) * 6.3, r = Math.sqrt(hash(i, 12)); b.px(110 + cos(a) * r * 86, 264 + sin(a) * r * 24, PINKS[3 + floor(hash(i, 13) * 3)]); }
     const who = (x, y, robe, dark) => { b.poly([[x - 6, y], [x - 4, y - 8], [x, y - 11], [x + 4, y - 8], [x + 8, y]], (X) => X < x ? robe : dark); b.disc(x, y - 13, 2.6, hex('#e9c3a0')); b.disc(x - .6, y - 14.4, 2.4, INK); b.px(x - 3, y - 14, INK); };
@@ -55,7 +55,7 @@ export class Blossoms {
       let ax = (-g * (.5 + p.s * .8) + sin(this.t * 2 + p.a) * 16 - p.vx) * 2, ay = (13 + p.s * 15 + cos(this.t * 2.4 + p.a) * 9 - this.gust * 40 - p.vy) * 2;
       if (this.hand) { const dx = this.hand.x - p.x, dy = this.hand.y - p.y, d = hypot(dx, dy);
         if (this.hand.v > 60 && d < 34) { ax -= dx * 14; ay -= dy * 14; }                          // grab at them and they go
-        else if (this.still > .45 && d < 40) { ax += dx * 9; ay += dy * 9; if (d < 6 && this.caught < 3 && !(this.wait > 0)) { p.held = true; this.caught++; this.wait = .38; say('petal'); if (this.caught == 3) { this.gust = 1; this.done = true; say('gust'); for (let i = 0; i < 190; i++) this.p.push({ x: hash(i, 21) * 200, y: 30 + hash(i, 22) * 120, vx: -hash(i, 23) * 60, vy: 0, s: hash(i, 24), a: hash(i, 25) * 6 }); } } } }
+        else if (this.still > .45 && d < 40) { ax += dx * 9; ay += dy * 9; if (d < 6 && this.caught < 5 && !(this.wait > 0)) { p.held = true; this.caught++; this.wait = this.caught < 5 ? .62 : .3; say('petal'); if (this.caught == 5) { this.gust = 1; this.done = true; say('gust'); for (let i = 0; i < 190; i++) this.p.push({ x: hash(i, 21) * 200, y: 30 + hash(i, 22) * 120, vx: -hash(i, 23) * 60, vy: 0, s: hash(i, 24), a: hash(i, 25) * 6 }); } } } }
       p.vx += ax * dt; p.vy += ay * dt; p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.y > 292 || p.x < -14) { p.x = 20 + hash(round(this.t * 60), round(p.a * 99)) * 190; p.y = 60 + hash(round(p.a * 77), round(this.t * 31)) * 70; p.vy = 0; }
     }
@@ -93,7 +93,7 @@ export class Tern {
       const C = [ramp(['#d98a78', '#f7b98c', '#ffdfb0']), ramp(['#8fa8b4', '#dcc5b5', '#ffe6c4']), ramp(['#6f9db8', '#b9cfd0', '#f3e4d0'])][k];
       for (let x = -w; x < w; x++) { const h = (1 - (x / w) ** 2) * w * .3 * (.45 + noise((x + i * 99) / 7, k) * .9); for (let y = -h; y < h * .34; y++) if ((1 - abs(y) / (h + 1)) * 1.7 > hash(round(x + 99), round(y + 50)) * .55) b.px(X + x, Y + y, pick(C, .35 + y / h * .55 + noise((x + 200) / 5, y / 3 + 40) * .4, bay(round(x + 99), round(y + 99)))); } }
     for (let y = 236; y < H; y++) for (let x = 0; x < W; x++) { // sea, with the sun laid on it
-      const f = (y - 236) / 84, wv = noise(x / (5 + f * 16) + t * (1 + f), y / (1.2 + f * 3.4) - t * .7), gl = clamp(1 - abs(x - 128 + (wv - .5) * 24) / (9 + f * 38)); b.d[y * W + x] = pick(SEA_TOP, .56 - f * .5 + (wv - .5) * .55 + (wv > .52 ? gl * .7 : 0), bay(x, y)); }
+      const f = (y - 236) / 84, wv = noise(x / (5 + f * 16) + t * (1 + f), y / (1.2 + f * 3.4) - t * .7), gl = clamp(1 - abs(x - 128 + (wv - .5) * 24) / (9 + f * 38)); b.d[at(x, y)] = pick(SEA_TOP, .56 - f * .5 + (wv - .5) * .55 + (wv > .52 ? gl * .7 : 0), bay(x, y)); }
     const lit = 1 - this.flap; // the wind itself
     for (let j = -3; j <= 3; j++) for (let x = 0; x < W; x++) { const on = noise(x / 15 + t * 4.6 + j * 9, j * 3) ; if (on > .52 && (x + j) % 2 == 0 || on > .68) b.tint(x, this.wind(x) + j * 5 + 3 * sin(x / 19 + j), hex('#fffbe6'), .34 + .4 * lit); }
     for (const [i, q] of this.trail.entries()) if (q[2] && i % 3 == 0) b.px(q[0], q[1] + sin(i) * 3, hex(i % 2 ? '#fff6d2' : '#ffd27a'));
@@ -130,32 +130,32 @@ export class Whale {
   }
   draw(b) {
     const t = this.t, d = ease(this.d), k = ease(this.life); b.sky(blend(DEEP, BLACK, d));
-    if (d < .9) for (let y = 0; y < 210; y++) for (let x = 0; x < W; x++) { const s = noise((x + y * .34) / 13 + t * .15, 4) * noise((x + y * .3) / 5 - t * .1, 9); if (s > .3 + y / 480 + bay(x, y) * .16) b.tint(x, y, hex('#8fd0cc'), .3 * (1 - d) * (1 - y / 230)); } // shafts of day
-    if (d < .3) for (let x = 0; x < W; x++) b.px(x, 1 + 2 * noise(x / 6 + t * 2, 1) - d * 40, hex('#b9d8cc'));
+    if (d < .9) for (let y = TOP; y < 210; y++) for (let x = 0; x < W; x++) { const s = noise((x + y * .34) / 13 + t * .15, 4) * noise((x + y * .3) / 5 - t * .1, 9); if (s > .3 + y / 480 + bay(x, y) * .16) b.tint(x, y, hex('#8fd0cc'), .3 * (1 - d) * (1 - y / 230)); } // shafts of day
+    if (d < .3) for (let x = 0; x < W; x++) b.px(x, TOP + 1 + 2 * noise(x / 6 + t * 2, 1) - d * 40, hex('#b9d8cc'));
     const floorY = 330 - 90 * span(this.d, .55, 1), cx = 92, cy = 150 + 26 * sin(d * PI) * .6 + (floorY - 28 - 150) * ease(span(this.d, .6, 1)), tilt = .26 * (1 - d) + .1 * sin(t * .6) * (1 - d);
-    for (let x = 0; x < W; x++) { const h = floorY + 3 * noise(x / 15, 2) + 2 * noise(x / 5, 8); for (let y = max(0, round(h)); y < H; y++) b.d[y * W + x] = pick(SILT, .95 - (y - h) / 60 + (noise(x / 4, y / 2) - .5) * .5, bay(x, y)); }
+    for (let x = 0; x < W; x++) { const h = floorY + 3 * noise(x / 15, 2) + 2 * noise(x / 5, 8); for (let y = max(TOP, round(h)); y < H; y++) b.d[at(x, y)] = pick(SILT, .95 - (y - h) / 60 + (noise(x / 4, y / 2) - .5) * .5, bay(x, y)); }
     this.beast(b, cx, cy, tilt, k);
     // your light: everything outside it falls to the dark, in steps
     const L = this.lamp, amb = 1 - .7 * d;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = hypot(x - L.x, y - L.y), f = clamp(1.16 - r / 92) * ease(L.on) * 1.25, v = min(1.3, amb * .9 + f * (1.1 - amb * .5)), i = y * W + x; b.d[i] = mul(b.d[i], floor(v * 7 + bay(x, y)) / 7); if (f > .5) b.d[i] = mix(b.d[i], hex('#ffe9b8'), (f - .5) * .12); }
+    for (let y = TOP; y < H; y++) for (let x = 0; x < W; x++) { const r = hypot(x - L.x, y - L.y), f = clamp(1.16 - r / 92) * ease(L.on) * 1.25, v = min(1.3, amb * .9 + f * (1.1 - amb * .5)), i = at(x, y); b.d[i] = mul(b.d[i], floor(v * 7 + bay(x, y)) / 7); if (f > .5) b.d[i] = mix(b.d[i], hex('#ffe9b8'), (f - .5) * .12); }
     for (const s of this.silt) b.tint(s.x, s.y, SILT[4], min(1, s.a) * .8);
-    for (let i = 0; i < 70; i++) { const sp = 5 + hash(i, 3) * 9 + (this.d < 1 && L.on ? 60 * (.4 + hash(i, 4)) : 0); this.off ??= []; this.off[i] = (this.off[i] ?? hash(i, 5) * H) - sp / 30; if (this.off[i] < 0) this.off[i] += H; if (this.off[i] < floorY) b.tint(hash(i, 6) * W + 3 * sin(t + i), this.off[i], hex('#cfe5e0'), .25 + hash(i, 7) * .5); }
+    for (let i = 0; i < 70; i++) { const sp = 5 + hash(i, 3) * 9 + (this.d < 1 && L.on ? 60 * (.4 + hash(i, 4)) : 0); this.off ??= []; this.off[i] = (this.off[i] ?? TOP + hash(i, 5) * ROWS) - sp / 30; if (this.off[i] < TOP) this.off[i] += ROWS; if (this.off[i] < floorY) b.tint(hash(i, 6) * W + 3 * sin(t + i), this.off[i], hex('#cfe5e0'), .25 + hash(i, 7) * .5); }
     this.town(b, cx, floorY, k);
   }
   beast(b, cx, cy, tilt, k) {
-    const N = 132, at = u => [cx - 74 + u * N, cy + (u - .42) * -N * tilt + 5 * u * u];
+    const N = 132, rib = u => [cx - 74 + u * N, cy + (u - .42) * -N * tilt + 5 * u * u];
     const put = (x, y, c, u) => { if (hash(round(x * 1.7), round(y * 1.3) + 400) * .8 + abs(u - .4) * .3 > k * 1.35 - .12) b.px(x, y, c); };
     if (k > .06) { // bones, waiting inside
-      for (let u = .24; u < .97; u += .034) { const [x, y] = at(u); b.disc(x, y - 1, 2.3 - u, pick(BONE, .8, .4)); b.px(x, y - 4 + u * 2, BONE[3]); }
-      for (let i = 0; i < 11; i++) { const u = .27 + i * .033, [x, y] = at(u), r = 30 - abs(i - 4) * 2; for (let a = 0; a <= 1; a += .03) { const X = x - 5 + sin(a * PI) * 9 - a * 3, Y = y - 10 - 5 * sin(a * PI) + a * (r + 5); b.px(X, Y + 1, BONE[floor(3.9 - a * 2.5)]); b.px(X + 1, Y + 1, BONE[1]); } }
-      if (k > .3) { const [hx, h0] = at(0), hy = h0 + 16; b.poly([[hx, hy + 6], [hx + 16, hy - 3], [hx + 32, hy - 12], [hx + 38, hy - 3], [hx + 34, hy + 5], [hx + 16, hy + 6]], (x, y) => pick(BONE, .9 - (y - hy + 8) / 20, bay(x, y))); b.line(hx + 1, hy + 14, hx + 34, hy + 8, BONE[2], 2); b.disc(hx + 30, hy - 3, 2, INK); }
+      for (let u = .24; u < .97; u += .034) { const [x, y] = rib(u); b.disc(x, y - 1, 2.3 - u, pick(BONE, .8, .4)); b.px(x, y - 4 + u * 2, BONE[3]); }
+      for (let i = 0; i < 11; i++) { const u = .27 + i * .033, [x, y] = rib(u), r = 30 - abs(i - 4) * 2; for (let a = 0; a <= 1; a += .03) { const X = x - 5 + sin(a * PI) * 9 - a * 3, Y = y - 10 - 5 * sin(a * PI) + a * (r + 5); b.px(X, Y + 1, BONE[floor(3.9 - a * 2.5)]); b.px(X + 1, Y + 1, BONE[1]); } }
+      if (k > .3) { const [hx, h0] = rib(0), hy = h0 + 16; b.poly([[hx, hy + 6], [hx + 16, hy - 3], [hx + 32, hy - 12], [hx + 38, hy - 3], [hx + 34, hy + 5], [hx + 16, hy + 6]], (x, y) => pick(BONE, .9 - (y - hy + 8) / 20, bay(x, y))); b.line(hx + 1, hy + 14, hx + 34, hy + 8, BONE[2], 2); b.disc(hx + 30, hy - 3, 2, INK); }
     }
     if (k > .95) return;
-    const [tx, ty] = at(.985); const fl = [[tx - 6, ty - 2], [tx + 9, ty - 15], [tx + 20, ty - 17], [tx + 13, ty - 3], [tx + 18, ty + 9], [tx + 8, ty + 7]]; b.poly(fl, (x, y) => hash(x, y + 9) > k * 1.2 ? pick(SKIN, .55 - (y - ty) / 50, bay(x, y)) : b.get(x, y));
-    for (let i = 0; i <= N; i += .5) { const u = i / N, [x, y] = at(u), [up, dn] = this.body(u), mouth = y + 5 - u * 22 + (u > .2 ? 9 : 0);
+    const [tx, ty] = rib(.985); const fl = [[tx - 6, ty - 2], [tx + 9, ty - 15], [tx + 20, ty - 17], [tx + 13, ty - 3], [tx + 18, ty + 9], [tx + 8, ty + 7]]; b.poly(fl, (x, y) => hash(x, y + 9) > k * 1.2 ? pick(SKIN, .55 - (y - ty) / 50, bay(x, y)) : b.get(x, y));
+    for (let i = 0; i <= N; i += .5) { const u = i / N, [x, y] = rib(u), [up, dn] = this.body(u), mouth = y + 5 - u * 22 + (u > .2 ? 9 : 0);
       for (let v = -up; v <= dn; v++) { const s = (v + up) / (up + dn); let q = .74 - s * .5 + (noise(x / 7, (y + v) / 5) - .5) * .2; if (s < .1) q += .24; if (u < .46 && s > .56) q = (floor(v) % 3 ? .82 : .3) - (s - .56) * .5; if (u < .25 && abs(y + v - mouth) < .8) q = .02; if (hash(round(x), round(v) + 77) > .975 && u < .4) q = 1; put(x, y + v, pick(SKIN, q, bay(round(x), round(y + v))), u); } }
-    const [ex, ey] = at(.215); if (k < .3) { b.px(ex, ey + 2, INK); b.px(ex + 1, ey + 2, INK); b.px(ex, ey + 1, SKIN[5]); }
-    const [fx, fy] = at(.33), w = 4 * sin(this.t * .8) * (this.d < 1); if (k < .5) b.poly([[fx - 5, fy + 9], [fx + 7, fy + 8], [fx + 22, fy + 25 + w], [fx + 20, fy + 30 + w], [fx + 7, fy + 22 + w / 2]], (x, y) => pick(SKIN, .52 - (y - fy - 8) / 60, bay(x, y)));
+    const [ex, ey] = rib(.215); if (k < .3) { b.px(ex, ey + 2, INK); b.px(ex + 1, ey + 2, INK); b.px(ex, ey + 1, SKIN[5]); }
+    const [fx, fy] = rib(.33), w = 4 * sin(this.t * .8) * (this.d < 1); if (k < .5) b.poly([[fx - 5, fy + 9], [fx + 7, fy + 8], [fx + 22, fy + 25 + w], [fx + 20, fy + 30 + w], [fx + 7, fy + 22 + w / 2]], (x, y) => pick(SKIN, .52 - (y - fy - 8) / 60, bay(x, y)));
   }
   // what moves in: every light down here is alive
   spots() { return Array.from({ length: 46 }, (_, i) => [14 + hash(i, 31) * 154, 5 + hash(i, 32) ** 1.6 * 58, i]); }
@@ -173,19 +173,19 @@ export const NIGHT = stops([[0, '#070a1c'], [110, '#0d1233'], [210, '#1b1c4a'], 
 export class Stars {
   cap = 'north'; done = false; t = 0; got = 0; found = 0; seen = 0;
   constructor() { this.base = new Buf(); this.sky(this.base, NIGHT); }
-  sky(b, st) { b.sky(st); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = (x - 90) * .8 + (y - 150) * .42, m = clamp(1 - abs(a + 26 * (noise(x / 30, y / 30) - .5)) / 46), n = noise(x / 11, y / 11) * .6 + noise(x / 4, y / 4) * .4; const v = m * n * 1.5; if (v > .3) b.tint(x, y, v > .8 ? hex('#d9c0e6') : hex('#6d5aa8'), .42 * floor(clamp(v - .3) * 5 + bay(x, y)) / 4); if (hash(x, y) > .9962 - m * .012) b.px(x, y, mix(hex('#7f86c8'), hex('#fff4dc'), hash(y, x))); } }
+  sky(b, st) { b.sky(st); for (let y = TOP; y < H; y++) for (let x = 0; x < W; x++) { const a = (x - 90) * .8 + (y - 150) * .42, m = clamp(1 - abs(a + 26 * (noise(x / 30, y / 30) - .5)) / 46), n = noise(x / 11, y / 11) * .6 + noise(x / 4, y / 4) * .4; const v = m * n * 1.5; if (v > .3) b.tint(x, y, v > .8 ? hex('#d9c0e6') : hex('#6d5aa8'), .42 * floor(clamp(v - .3) * 5 + bay(x, y)) / 4); if (hash(x, y) > .9962 - m * .012) b.px(x, y, mix(hex('#7f86c8'), hex('#fff4dc'), hash(y, x))); } }
   // the bowl's two pointers are the last two stars drawn
   static pts = [[20, 236], [44, 226], [64, 212], [84, 200], [90, 226], [126, 224], [120, 194]];
   step(dt, ptr, say) {
-    this.t += dt; const P = Stars.pts; if (ptr?.down && this.got < 7) { const q = P[this.got]; if (hypot(ptr.x - q[0], ptr.y - q[1]) < 13) { this.got++; say('star' + this.got); } this.at = ptr; } else this.at = null;
+    this.t += dt; const P = Stars.pts; if (ptr?.down && this.got < 7) { const q = P[this.got]; if (hypot(ptr.x - q[0], ptr.y - q[1]) < 13) { this.got++; say('star' + this.got); } this.tip = ptr; } else this.tip = null;
     if (this.got == 7) { this.seen += dt; if (!this.found && this.seen > .5) { this.found = .001; say('north'); } }
     if (this.found) { this.found = min(1, this.found + dt * .8); if (this.found == 1) this.done = true; }
   }
   draw(b) {
     b.copy(this.base); const t = this.t, P = Stars.pts, G = hex('#ffd75a');
-    for (let i = 0; i < 60; i++) if (sin(t * (1 + hash(i, 1) * 2) + i) > .5) b.px(hash(i, 2) * W, hash(i, 3) * H, hex('#fff8e8'));
+    for (let i = 0; i < 60; i++) if (sin(t * (1 + hash(i, 1) * 2) + i) > .5) b.px(hash(i, 2) * W, TOP + hash(i, 3) * ROWS, hex('#fff8e8'));
     const m = (t * .09) % 1; if (m < .12) for (let k = 0; k < 26; k++) b.tint(24 + m * 900 - k, 34 + m * 300 - k * .33, hex('#ffffff'), 1 - k / 26);
-    for (let i = 1; i < this.got; i++) this.join(b, P[i - 1], P[i], G); if (this.got == 7) this.join(b, P[6], P[3], G); if (this.at && this.got && this.got < 7) this.join(b, P[this.got - 1], [this.at.x, this.at.y], mul(G, .6));
+    for (let i = 1; i < this.got; i++) this.join(b, P[i - 1], P[i], G); if (this.got == 7) this.join(b, P[6], P[3], G); if (this.tip && this.got && this.got < 7) this.join(b, P[this.got - 1], [this.tip.x, this.tip.y], mul(G, .6));
     P.forEach(([x, y], i) => this.star(b, x, y, i < this.got ? 1 : .45 + .15 * sin(t * 3 + i), i < this.got ? G : hex('#c7d2ff')));
     const c = P[6], f = ease(this.found), N = this.north(); if (f) { const x = c[0] + (N[0] - c[0]) * f, y = c[1] + (N[1] - c[1]) * f; for (let k = 0; k < 1; k += .03) b.px(c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k, hex('#8ff5e8')); }
     this.star(b, N[0], N[1], .7 + (this.found == 1 ? 1.5 + .2 * sin(t * 4) : 0), this.found == 1 ? hex('#8ff5e8') : hex('#c7d2ff'));
@@ -212,13 +212,13 @@ export class Cairn {
   }
   draw(b) {
     const d = ease(this.sun), t = this.t; b.sky(blend(DARK, DAWN, d));
-    if (d < 1) for (let i = 0; i < 90; i++) { const y = hash(i, 2) * 130; if (hash(i, 4) > d && y / 150 < hash(i, 5)) b.tint(hash(i, 1) * W, y, hex('#fff4dc'), (.5 + .4 * sin(t * 2 + i)) * (1 - d)); }
+    if (d < 1) for (let i = 0; i < 90; i++) { const y = TOP + hash(i, 2) * (130 - TOP); if (hash(i, 4) > d && y / 150 < hash(i, 5)) b.tint(hash(i, 1) * W, y, hex('#fff4dc'), (.5 + .4 * sin(t * 2 + i)) * (1 - d)); }
     const sy = 216 - 62 * d; b.glow(91, sy, 40 + 90 * d, hex('#fff0b0'), .25 + .7 * d); if (d > .02) b.disc(91, sy, 21, hex('#fffbe0'));
     for (let k = 0; k < 4; k++) { const c = mix([hex('#8a5a80'), hex('#694a72'), hex('#4b3a5f'), hex('#33294a')][k], [hex('#e9b48f'), hex('#c08f86'), hex('#836e78'), hex('#4f5560')][k], d);
-      for (let x = 0; x < W; x++) { const h = 206 + k * 9 - (22 - k * 3) * noise(x / (40 - k * 5) + k * 7, k + 3) - 4 * noise(x / 9, k); for (let y = round(h); y < 270; y++) b.d[y * W + x] = pick([c, mix(c, hex('#ffe6bd'), .25 + .3 * d)], (y - h) / 22 - .1, bay(x, y)); } }
+      for (let x = 0; x < W; x++) { const h = 206 + k * 9 - (22 - k * 3) * noise(x / (40 - k * 5) + k * 7, k + 3) - 4 * noise(x / 9, k); for (let y = round(h); y < 270; y++) b.d[at(x, y)] = pick([c, mix(c, hex('#ffe6bd'), .25 + .3 * d)], (y - h) / 22 - .1, bay(x, y)); } }
     for (let y = 226; y < 247; y++) for (let x = 0; x < W; x++) { const f = noise(x / 26 - t * .12, y / 5) - abs(y - 237) / 17; if (f > .12 + bay(x, y) * .3) b.tint(x, y, mix(hex('#a98aa8'), hex('#fff0cf'), d), .6); } // mist
     const G = [ramp(['#0f0d18', '#1c1826', '#2f2736', '#4a3c46']), ramp(['#251f22', '#4a3a30', '#7d5a38', '#d08f4c'])];
-    for (let x = 0; x < W; x++) { const h = 262 - 5 * sin(x / 34 + .2) + 4 * noise(x / 9, 6); for (let y = round(h); y < H; y++) { const q = 1.02 - (y - h) / 46 + (noise(x / 5, y / 3) - .5) * .6; b.d[y * W + x] = mix(pick(G[0], q, bay(x, y)), pick(G[1], q, bay(x, y)), d); } if (hash(x, 9) > .5) b.line(x, h, x + 2 * sin(t * 1.5 + x), h - 2 - hash(x, 10) * 5, mix(G[0][2], G[1][3], d)); }
+    for (let x = 0; x < W; x++) { const h = 262 - 5 * sin(x / 34 + .2) + 4 * noise(x / 9, 6); for (let y = round(h); y < H; y++) { const q = 1.02 - (y - h) / 46 + (noise(x / 5, y / 3) - .5) * .6; b.d[at(x, y)] = mix(pick(G[0], q, bay(x, y)), pick(G[1], q, bay(x, y)), d); } if (hash(x, 9) > .5) b.line(x, h, x + 2 * sin(t * 1.5 + x), h - 2 - hash(x, 10) * 5, mix(G[0][2], G[1][3], d)); }
     this.person(b, 146, 263, d);
     const w = sin(t * 17) * this.wob * 1.6; this.stack.forEach(([x, y, a, h, s], i) => this.rock(b, x + w * i * .25, y, a, h, s, d)); const s = this.last; this.rock(b, s.x + w, s.y, s.w, s.h, 17, d);
     if (!s.set) for (let y = 150; y < 192; y += 4) b.tint(91, y, hex('#ffffff'), this.held ? .5 : .16);

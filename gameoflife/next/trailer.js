@@ -5,7 +5,7 @@ import { Stars } from './scenes.js';
 import { WORDS, write } from './words.js';
 
 const FPS = 30, PALE = hex('#fffaf0'), INK = hex('#1b1620'), VOID = hex('#07080b');
-await document.fonts.load('16px DotGothic16', 'Aあ外'); await document.fonts.ready;
+await document.fonts.load('16px Dot', 'Aあ外'); await document.fonts.ready;
 
 // 1.0, for the opening: its real hanami scene on a clock of our own
 const queue = []; const real = window.requestAnimationFrame; window.requestAnimationFrame = f => (queue.push(f), queue.length);
