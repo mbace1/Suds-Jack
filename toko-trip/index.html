@@ -1459,7 +1459,7 @@
       drop(g, r.x, groundHeight(r.x, r.z) + r.s * 0.15, r.z, rng() * 6.3);
     }
     for (const [i, b] of boulderSpots.entries())
-      drop(boulder(b.s, 700 + i * 7, b.s > 0.8 ? 3 : 2, { flat: 1, rough: 0.55, sy: b.sy }), b.x, b.y, b.z, b.rot);
+      drop(boulder(b.s, 700 + i * 7, b.s > (TIER.name === 'quest' ? 1.6 : 0.8) ? 3 : 2, { flat: 1, rough: 0.55, sy: b.sy }), b.x, b.y, b.z, b.rot);
     {
       // driftwood log lying in the wet band, plus a broken branch stub
       // stripped of bark, so it is all grain, with the grain running along it

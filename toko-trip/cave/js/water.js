@@ -23,8 +23,8 @@ export async function create({ scene, renderer }) {
     const N = normalize(vec3(s.x, 1, s.y)).toVar(), f = float(1).sub(max(dot(N, V), 0.02)).pow(4.2).mul(0.90).add(F.LOOK.u.mul(0.42).add(0.055)).toVar();
     const R = reflect(V.negate(), N).toVar(); R.y.assign(abs(R.y).add(0.01));
     const o = P.sub(M).div(H), d = R.div(H), a = dot(d, d), b = dot(o, d), c = dot(o, o).sub(1), k = b.negate().add(max(b.mul(b).sub(a.mul(c)), 0).sqrt()).div(a), D = P.add(R.mul(k)).sub(vec3(eye.x, eye.y, eye.z)).toVar();
-    const blur = smoothstep(3, 16, dist).mul(0.9);
-    const far = mix(cubeTexture(shots[0].rt.texture, D).level(blur).rgb, cubeTexture(shots[1].rt.texture, D).level(blur).rgb, F.LOOK.u);
+    const blur = smoothstep(4, 16, dist).mul(0.7);
+    const far = mix(cubeTexture(shots[0].rt.texture, D).level(blur).rgb, cubeTexture(shots[1].rt.texture, D).level(blur).rgb.mul(1.7), F.LOOK.u);      // the small lights lose half of themselves in the cube; give it back
     // The rock in the light is too near the middle for that trick: its image
     // would land beside it. It is an egg of moss to the water, and that is a sum.
     const E = vec3(1.75, 0.80, 1.62), eo = P.sub(vec3(F.ISLE.x, F.WATER, F.ISLE.z)).div(E), ed = R.div(E), ea = dot(ed, ed), eb = dot(eo, ed), ec = dot(eo, eo).sub(1), eq = eb.mul(eb).sub(ea.mul(ec)).toVar(), et = eb.negate().sub(max(eq, 0).sqrt()).div(ea).toVar();

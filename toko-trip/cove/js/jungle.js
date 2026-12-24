@@ -132,7 +132,7 @@ export function createJungle({ groundHeight, jungleAt, inland, pathGap, quest, d
     [-14.5, 14, 13, 0.32], [-8.5, 15.5, 14, 0.34], [-1.8, 14.5, 13.5, 0.33], [5.8, 16, 14.5, 0.36], [12.0, 14.8, 13, 0.30], [18.0, 15, 12.5, 0.28]]) { const z = -f - 0.0045 * x * x; if (pathGap(x, z) > 0.7) tree(x, z, H, R); }
 
   // bushes: what fills the dark between the trunks
-  for (let i = 0, k = 0; i < 1200 && k < (quest ? 64 : 90); i++) { const x = (r() * 2 - 1) * 24, z = -6 - r() * 17, f = inland(x, z); if (f < 7.5 || f > 20 || pathGap(x, z) < 1.7) continue; k++; const R = 0.8 + 0.9 * r(), y = groundHeight(x, z) + R * (0.7 + 1.3 * r()), at = V(x, y, z); strikeOf(x).near.put(r, at, R, at.clone().add(V(0, -R * 0.6, 0)), greens[Math.floor(r() * 4)].clone().multiplyScalar(shadeAt(x, z) * 0.95), quest ? 5 : 6, r() * 6); }
+  for (let i = 0, k = 0; i < 1200 && k < (quest ? 50 : 90); i++) { const x = (r() * 2 - 1) * 24, z = -6 - r() * 17, f = inland(x, z); if (f < 7.5 || f > 20 || pathGap(x, z) < 1.7) continue; k++; const R = 0.8 + 0.9 * r(), y = groundHeight(x, z) + R * (0.7 + 1.3 * r()), at = V(x, y, z); strikeOf(x).near.put(r, at, R, at.clone().add(V(0, -R * 0.6, 0)), greens[Math.floor(r() * 4)].clone().multiplyScalar(shadeAt(x, z) * 0.95), quest ? 5 : 6, r() * 6); }
 
   // lianas: they hang between the front trees, and somebody always looks up
   for (let i = 0; i < 13; i++) { const T = trees[i % 7], a = r() * 6.28, q = T.W * (0.3 + 0.6 * r()), top = T.heart.clone().add(V(Math.sin(a) * q, 0.3, Math.cos(a) * q)), L = Math.min(top.y - T.y - 0.6, 3 + 5 * r()), S = strikeOf(T.x).s, sw = (r() - 0.5) * 1.6, ph = r() * 6, d = dirOf(r() * 6.28), x = V(d.z, 0, -d.x), c = rgb(0.085, 0.085, 0.030), n = 9; let l = null;
@@ -141,7 +141,7 @@ export function createJungle({ groundHeight, jungleAt, inland, pathGap, quest, d
   function s2(S, p, x, w, n, c, t, ph) { return S.v(p.clone().addScaledVector(x, w), n, c, t * 0.9, ph); }
 
   // ---- the hill: nothing but crowns, going up into the haze ----
-  for (let i = 0, k = 0; i < 6000 && k < (quest ? 260 : 360); i++) { const a = (r() * 2 - 1) * 1.9, d = 19 + 52 * Math.pow(r(), 1.25), x = Math.sin(a) * d, z = -Math.cos(a) * d, f = inland(x, z); if (f < 17 && d < 27) continue; const g = groundHeight(x, z); if (g < 0.7) continue; k++; const R = lerp(1.7, 3.3, smooth(19, 60, d)) * (0.8 + 0.5 * r()), up = lerp(3.0, 5.0, r()) * smooth(0.5, 4, g), at = V(x, g + up, z); strikeOf(x).far.put(r, at, R, at.clone().add(V(0, -R * 0.7, 0)), greens[Math.floor(r() * 4)].clone().multiplyScalar(1.05), quest ? 6 : 7, r() * 6, 1, 0.6); }
+  for (let i = 0, k = 0; i < 6000 && k < (quest ? 190 : 360); i++) { const a = (r() * 2 - 1) * 1.9, d = 19 + 52 * Math.pow(r(), 1.25), x = Math.sin(a) * d, z = -Math.cos(a) * d, f = inland(x, z); if (f < 17 && d < 27) continue; const g = groundHeight(x, z); if (g < 0.7) continue; k++; const R = lerp(1.7, 3.3, smooth(19, 60, d)) * (0.8 + 0.5 * r()), up = lerp(3.0, 5.0, r()) * smooth(0.5, 4, g), at = V(x, g + up, z); strikeOf(x).far.put(r, at, R, at.clone().add(V(0, -R * 0.7, 0)), greens[Math.floor(r() * 4)].clone().multiplyScalar(1.05), quest ? 6 : 7, r() * 6, 1, 0.6); }
 
   // ---- what they are made of ----
   const bend = attribute('aBend', 'vec2'), under = new CoveMaterial({ wrap: 0.28, thin: vertexColor().mul(vec3(2.1, 2.3, 0.75)), spec: 0.16, shine: 34 }, { side: THREE.DoubleSide });
