@@ -39,6 +39,8 @@ Completed, MEDIUM / HARD / NIGHT:
 - Gates: `detours.mjs`, `detours-fi.mjs`, `detours-off.mjs`, and `detours.cjs`,
   which plays it by touch on a phone. `seeds.mjs` finds the shifts they need.
 - `?written` plays the three rungs without errands.
+- After the release: *parcel gone* and *a strike* are red on the card, not green.
+  `tools/film3.cjs --next` films v4.0 and then draws what comes after it.
 
 ## v3.31 — 2026-12-24
 

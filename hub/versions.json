@@ -25,8 +25,8 @@
     "from": "VERSIONS.md"
   },
   "hyperdagger": {
-    "v": "62",
-    "n": 62000,
+    "v": "64",
+    "n": 64000,
     "from": "VERSIONS.md"
   },
   "dropcabal": {
@@ -35,8 +35,8 @@
     "from": "VERSIONS.md"
   },
   "powder": {
-    "v": "11",
-    "n": 11000,
+    "v": "12",
+    "n": 12000,
     "from": "VERSIONS.md"
   },
   "paperboy": {
@@ -70,8 +70,8 @@
     "from": "VERSIONS.md"
   },
   "turf": {
-    "v": "43",
-    "n": 43000,
+    "v": "45",
+    "n": 45000,
     "from": "VERSIONS.md"
   },
   "gameoflife": {
