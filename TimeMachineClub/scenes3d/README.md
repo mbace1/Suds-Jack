@@ -17,6 +17,6 @@ uv run --with bpy python scene.py <scene> <out.png> [samples] [percent of 1080 x
 | 8 Luuluistimet | ice | `scene.py ice ice.png 26` | |
 | 9 Tulivuoribetoni | concrete wall | `scene.py betoni betoni.png 20` | |
 | 10 Vesikello | alabaster clock | `scene.py vesikello vesikello.png 24`, then `post_vesikello.py` | the stars get their yellow back |
-| 11 Ötzin reppu | all his things | `scene.py otzi otzi.png 18 150` | also writes `otzi.json`: where each thing is, for the camera (`studio/src/episodes/otzi.json`) |
+| 11 Ötzin reppu | all his things | `scene.py otzi otzi.png 18 150`, then `post_otzi.py` | also writes `otzi.json`: where each thing is, for the camera (`studio/src/episodes/otzi.json`) |
 
-The pictures go to `studio/public/ep<n>assets/` as `.jpg` (the ball stays `.png`). Finished stills are kept in `renders/`, because some take ten minutes. Bark scenes need `python tex.py` once first.
+The pictures go to `studio/public/ep<n>assets/` as `.jpg` (the ball stays `.png`). Finished stills are kept in `pictures/`, because some take ten minutes. Bark scenes need `python tex.py` once first.
