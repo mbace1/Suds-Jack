@@ -2,8 +2,8 @@
 // being. One material, one kind of stone.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import * as F from './field.js?v=1';
-import { C, lightAt, noise, air } from './light.js?v=1';
+import * as F from './field.js?v=2';
+import { C, lineHue, nearLine, roundPool, lightAt, noise, air } from './light.js?v=2';
 const { rng, smooth, lerp, n3, WATER, TIER } = F;
 const { vertexColor, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, vec4, float, mix, smoothstep, normalize, max, abs, dot, exp, length } = THREE.TSL;
 
@@ -25,7 +25,8 @@ export function rockMaterial() {
   const E = lightAt(P, N, K.r), wet = smoothstep(0.50, 0.72, run.b.mul(0.6).add(a.r.mul(0.4))).mul(moss.oneMinus()).mul(0.92).add(0.08);
   // the wet shine: the hole, the pool and the lantern, each seen in the stone
   const shine = (L, p) => dot(N, normalize(L.add(V))).clamp().pow(p), O = normalize(q), W = vec3(F.ISLE.x, WATER, F.ISLE.z + 2.2).sub(P), l = vec3(F.LAMP.x, F.LAMP.y + 0.1, F.LAMP.z).sub(P);
-  const spec = C.sky.mul(shine(O, 60)).mul(0.62).div(dot(q, q).add(8)).add(C.pool.mul(shine(normalize(W), 26)).mul(0.42).div(dot(W, W).add(18))).add(C.lamp.mul(shine(normalize(l), 50)).mul(0.5).div(dot(l, l).add(0.2))).mul(K.r).mul(wet).mul(smoothstep(-0.05, 0.05, h));
+  const lu = roundPool(P).toVar(), nl = nearLine(P, lu).sub(P).toVar();
+  const spec = C.sky.mul(shine(O, 60)).mul(0.62).div(dot(q, q).add(8)).add(C.pool.mul(shine(normalize(W), 26)).mul(0.42).div(dot(W, W).add(18))).add(C.lamp.mul(shine(normalize(l), 50)).mul(0.5).div(dot(l, l).add(0.2))).add(lineHue(lu).mul(shine(normalize(nl), 34)).mul(0.40).div(length(nl).add(1.0)).mul(smoothstep(3.0, 1.7, abs(lu)))).mul(K.r).mul(wet).mul(smoothstep(-0.05, 0.05, h));
   m.colorNode = air(col.mul(E).add(spec), P);
   return m;
 }

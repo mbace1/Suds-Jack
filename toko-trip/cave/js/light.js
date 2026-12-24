@@ -1,10 +1,11 @@
 // THE CAVE'S LIGHT, worked out by hand, because there is only one real source:
-// a hole in the roof. No lamps in the scene and no shadow maps. Every surface
+// a hole in the roof (and, since v26, what somebody ran a cable to: a line of neon
+// round the pool, two halogen floods). No lamps in the scene and no shadow maps. Every surface
 // asks lightAt() the same five questions: is the shaft on me, how much of the
 // hole can I see, how much comes up off the lit water, is the lantern near, and
 // what is left. That is also why it is cheap enough for a headset.
 import * as THREE from 'three';
-import { SUN, HOLE, ISLE, WATER, LAMP, LOOK, RINGS, uTime, rng, smooth } from './field.js?v=1';
+import { SUN, HOLE, ISLE, WATER, LAMP, LINE, MID, HALOS, LOOK, RINGS, uTime, rng, smooth } from './field.js?v=2';
 import { noise, NOISE } from '../../cove/js/shade.js?v=2';
 const { uniform, uniformArray, float, vec2, vec3, vec4, texture, positionWorld, cameraPosition, mix, smoothstep, max, min, abs, exp, sin, cos, atan, dot, normalize, length } = THREE.TSL;
 
@@ -22,6 +23,27 @@ const KEYS = {
 export const C = {}; for (const k in KEYS) C[k] = uniform(new THREE.Color());
 export function paint(v) { for (const k in KEYS) { const [a, b] = KEYS[k]; C[k].value.setRGB(...a.map((q, i) => q + (b[i] - q) * v), THREE.LinearSRGBColorSpace); } }
 paint(0);
+
+// The electric ones, apart from noon and night because a switch works them.
+// Each is worked out from the nearest point of its glass, which is what a long
+// light looks like from close by; lamps.js says how awake they are.
+export const E3 = { neon: uniform(new THREE.Color(0, 0, 0)), tube: uniform(new THREE.Color(0, 0, 0)), halo: uniform(new THREE.Color(0, 0, 0)) };
+const HOT = { neon: [2.7, 0.10, 1.15], tube: [0.05, 0.80, 2.1] };
+export function electric(neon, tube, halo) {
+  E3.neon.value.setRGB(...HOT.neon.map(v => v * neon), THREE.LinearSRGBColorSpace); E3.tube.value.setRGB(...HOT.tube.map(v => v * tube), THREE.LinearSRGBColorSpace);
+  E3.halo.value.setRGB(17 * halo, 17 * halo * (0.34 + 0.28 * halo), 17 * halo * (0.08 + 0.20 * halo * halo), THREE.LinearSRGBColorSpace);   // a filament comes up through orange
+}
+// nothing but the electric light: how the pool takes its picture of them
+export function dark() { for (const k in KEYS) C[k].value.setRGB(0, 0, 0); }
+// where the line of neon is, by angle round the pool: rg = x,z  b = glass or a gap
+const LT = (() => { const n = LINE.n, d = new Uint16Array(n * 4), H = THREE.DataUtils.toHalfFloat; for (let i = 0; i < n; i++) { const p = LINE.at(i), on = LINE.lengths.some(([a, b]) => i >= a && i <= b); d.set([H(p.x), H(p.z), H(on ? 1 : 0), H(1)], i * 4); } const t = new THREE.DataTexture(d, n, 1, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })();
+export const roundPool = P => atan(P.x.sub(MID.x), float(MID.z).sub(P.z));
+export const lineAt = u => texture(LT, vec2(u.sub(LINE.u0).div(LINE.u1 - LINE.u0).clamp(0.002, 0.998), 0.5));
+export const lineHue = u => mix(E3.tube, E3.neon, smoothstep(-0.95, 1.05, u));      // blue on your left, violet behind the pool, pink on your right
+export const nearLine = (P, u) => { const c = lineAt(u); return vec3(c.r, LINE.y, c.g); };
+const V3 = v => vec3(v.x, v.y, v.z);
+const line = (c, d, N, w) => { const l = max(length(d), 0.05).toVar(); return c.mul(dot(N, d.div(l)).add(w).div(1 + w).clamp()).div(l.mul(l.mul(0.30).add(1)).add(0.42));      // never a white-hot seam against the stone
+  };
 
 export const uFlame = uniform(1), rings = uniformArray(RINGS, 'vec4');
 const S = vec3(SUN.x, SUN.y, SUN.z), O = vec3(HOLE.x, HOLE.y, HOLE.z), L0 = vec3(LAMP.x, LAMP.y + 0.10, LAMP.z), POOL = vec3(ISLE.x - 0.4, WATER, ISLE.z + 2.2);
@@ -60,6 +82,10 @@ export function lightAt(P, N, open = float(1), { wrap = 0.18, thin = null } = {}
   E = E.add(C.worms.mul(N.y.mul(0.5).add(0.5)).mul(open));
   // the lantern by your foot
   const c = L0.sub(P), c2 = dot(c, c), cn = c.div(c2.sqrt()); E = E.add(C.lamp.mul(uFlame).mul(dot(N, cn).add(0.25).div(1.25).clamp()).div(c2.add(0.10)));
+  // the neon and the two floods; behind your back the line has no nearest point, and fades
+  const u = roundPool(P).toVar(); E = E.add(line(lineHue(u), nearLine(P, u).sub(P), N, 0.22).mul(smoothstep(3.0, 1.7, abs(u))).mul(open));
+  for (const h of HALOS) { const e = V3(h.at).sub(P).toVar(), e2 = dot(e, e).toVar(), en = e.div(e2.sqrt()).toVar(), aim = V3(h.to.clone().sub(h.at).normalize());
+    E = E.add(E3.halo.mul(smoothstep(0.52, 0.93, dot(en, aim).negate())).mul(dot(N, en).add(0.12).div(1.12).clamp()).div(e2.mul(0.8).add(0.55))); }
   return E.add(C.amb.mul(N.y.mul(0.35).add(0.75)).mul(open)).mul(sunk);
 }
 // what stands between you and it: a little air by noon, and the water

@@ -1,5 +1,27 @@
 # Toko Trip — release log
 
+## v26 — 2026-12-24
+
+**The cave has its electric lights** (`cave/js/lamps.js`).
+
+- **A thin line of neon** runs along the back of the pool, exactly where the rock
+  comes down to the water: blue on your left, violet behind the pool, pink on
+  your right. The cave gives it its shape. It lights the wall from below, and
+  the water under it. (The first try was a neon arch standing in the pool.
+  Owner: *"isn't good"*. It looked like something put there.)
+- **Two halogen floods** light the columns from the waterline. They come up
+  through orange, as a filament does; the neon stutters three times and catches.
+- **A yellow box** by your chair switches them all. Point at it, tap it, or
+  press N. With them off the cave is as it was: noon through the roof, or the
+  glow-worms.
+- Close to the glass there is a very low hum. At the chair it is next to nothing.
+- Asked for less motion, the lights fade up and never flicker.
+
+The light is worked out in the stone and the water like the rest of the cave's,
+so there are still no lamps in the scene and no shadow maps: about 22 draw calls.
+
+Not yet seen on a real headset.
+
 ## v25 — 2026-12-24
 
 **A fourth place: above the clouds** (`ridge/`).
