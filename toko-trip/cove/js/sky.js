@@ -4,7 +4,7 @@
 //
 // skyColour() is the same sky without the fine parts, for the sea to reflect.
 import * as THREE from 'three';
-import { C, U, rng } from './shade.js?v=1';
+import { C, U, rng } from './shade.js?v=2';
 const { uv, vec2, vec3, vec4, float, texture, positionWorld, positionGeometry, cameraPosition, attribute, varying,
   mix, smoothstep, exp, sin, min, max, dot, cross, normalize, fract, screenCoordinate, Fn, uniform } = THREE.TSL;
 

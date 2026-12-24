@@ -1,6 +1,6 @@
 // Toko Trip — the gate.
 //
-//   node toko-trip/test/smoke.cjs
+//   node toko-trip/test/smoke.cjs [shore,seat,cards]
 //
 // Everything here is driven off game state through `window.__tt`, never off
 // the wall clock: a sandbox with no GPU renders this at a handful of frames a
@@ -42,20 +42,25 @@ const check = (label, ok) => {
   const base = `http://127.0.0.1:${server.address().port}`;
 
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
   const errors = [];
-  page.on('pageerror', e => errors.push(String(e)));
-  page.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push(m.text()); });
+  // Three visitors at once, each through a third of the list: nothing here is
+  // timed, and a visitor starts from a fresh page, so no third needs another.
+  const visitor = async () => {
+    const page = await (await browser.newContext({ viewport: { width: 560, height: 392 } })).newPage();
+    page.on('pageerror', e => errors.push(String(e)));
+    page.on('console', m => { if (m.type() === 'error' && !/favicon/.test(m.text())) errors.push(m.text()); });
+    await page.goto(`${base}/toko-trip/`, { waitUntil: 'domcontentloaded' });
+    const booted = await Promise.race([page.waitForFunction(() => window.__tt && window.__tt.renderer, null, { timeout: 120000 }).then(() => true, () => false),
+      new Promise(done => page.once('pageerror', () => setTimeout(() => done(page.evaluate(() => !!window.__tt).catch(() => false)), 1500)))]);
+    check('the island boots and exposes __tt', booted);
+    if (!booted) throw new Error('it did not open: ' + errors.slice(0, 2));
+    return page;
+  };
+  const parts = {};
 
+  parts.shore = async () => {
+  const page = await visitor();
   // ── it boots ──
-  await page.goto(`${base}/toko-trip/`, { waitUntil: 'domcontentloaded' });
-  let booted = true;
-  try {
-    await page.waitForFunction(() => window.__tt && window.__tt.renderer, null, { timeout: 120000 });
-  } catch (e) { booted = false; }
-  check('the island boots and exposes __tt', booted);
-  if (!booted) { console.log('\nnothing else can be checked'); process.exit(1); }
-
   const scene = await page.evaluate(() => {
     let meshes = 0, points = 0, lights = 0, casters = 0;
     window.__tt.scene.traverse(o => {
@@ -80,7 +85,7 @@ const check = (label, ok) => {
     // walk out along the direction the chair FACES
     const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
     const ahead = [2, 4, 6, 8].map(d => +g(c.p[0] + fx * d, c.p[2] + fz * d).toFixed(3));
-    // and out the back, which should be the mellow beach
+    // and out the back, which climbs to the trees
     const behind = [4, 6, 8, 10, 12, 14].map(d => +g(-fx * d, -fz * d).toFixed(3));
     return { pad: +g(0, 0).toFixed(3), ahead, behind, far: +g(0, 24).toFixed(2) };
   });
@@ -91,10 +96,10 @@ const check = (label, ok) => {
   check(`the chair faces the water (${land.ahead.join(' ')})`, land.ahead.some(h => h < -0.1));
   check('and the cove is water the whole way out, not a puddle',
     land.ahead[land.ahead.length - 1] < -0.1);
-  // a mellow beach: falling, but never a cliff between samples
-  const steps = land.behind.slice(1).map((h, i) => land.behind[i] - h);
-  check(`the beach falls away gently (${land.behind.join(' ')})`,
-    steps.every(s => s < 0.75) && land.behind[0] > land.behind[land.behind.length - 1]);
+  // never a cliff between samples, and uphill all told
+  const steps = land.behind.slice(1).map((h, i) => Math.abs(land.behind[i] - h));
+  check(`the land climbs gently behind (${land.behind.join(' ')})`,
+    steps.every(s => s < 0.75) && land.behind[0] < land.behind[land.behind.length - 1]);
   check(`and the sea bed is deep further out (${land.far})`, land.far < -1);
 
   // ── the teleport clamp asks that same function ──
@@ -363,74 +368,31 @@ const check = (label, ok) => {
   check(`and still holds the sun as well as the sea (${stillDay.a} → ${stillDay.b})`,
     stillDay.a === stillDay.b);
 
-  // ── the cave ──
-  // There is no rule in the code that says "the cave opens at low tide".
-  // The bar's crest sits between low and high water and the tide decides.
-  // So what is gated is the SEA doing its job — closed at high water, open
-  // at low, the channel beside it never — and that nothing jumps it.
-  const caveAt = async (ph) => page.evaluate((p) => {
-    const d = window.__tt.debug; d.setTide(p); return d.cave();
-  }, ph);
-  const cHigh = await caveAt(0.25), cMid = await caveAt(0.0), cLow = await caveAt(0.75);
-  check(`the islet is dry land even at high water (floor ${cHigh.floor?.toFixed(2)})`, cHigh.floor !== null);
-  check(`at high water the bar is under (${cHigh.bar.map(b => b ? '#' : '.').join('')})`, cHigh.open === false);
-  check(`at mid-tide it surfaces from both ends and the gap is still open (${cMid.bar.map(b => b ? '#' : '.').join('')})`,
-    cMid.open === false && cMid.bar[0] && cMid.bar[cMid.bar.length - 1]);
-  check(`at low water it is dry end to end (${cLow.bar.map(b => b ? '#' : '.').join('')})`, cLow.open === true);
-  check('and the channel beside the bar never dries — the bar is the only way',
-    cHigh.channelDry === false && cLow.channelDry === false);
-
-  // the composition v17 set up: sitting through the sunset from boot brings
-  // dusk at low water, which is when the way to the cave is open
-  const dusk = await page.evaluate(() => {
-    const d = window.__tt.debug;
-    d.setDay(0.30); d.setTide(0.25);
-    const before = d.cave().open;
-    d.advance(0.25 * d.day().period);
-    return { before, after: d.cave().open, hold: d.day().hold };
+  // ── what is behind you, and beside you ──
+  const ground = await page.evaluate(() => {
+    const d = window.__tt.debug, J = d.jungle(), out = {}, yaw = window.__tt.chair.yaw, bx = -Math.sin(yaw), bz = -Math.cos(yaw), at = r => [bx * r, bz * r];
+    out.seat = d.jungleAt(0, 0); out.behind = [8, 12, 18].map(r => d.jungleAt(...at(r))); out.sea = [6, 14].map(r => d.jungleAt(...at(-r)));
+    out.trees = J.trees; out.plants = J.plants; out.tris = J.tris; out.rise = window.__tt.groundHeight(...at(26)) - window.__tt.groundHeight(...at(6));
+    // the way in: a path no plant stands on, and an end to it
+    let clear = 9; for (const p of J.placed) if (d.pathGap(p.x, p.z) < 0.3 && d.inland(p.x, p.z) < 9) clear = Math.min(clear, d.pathGap(p.x, p.z));
+    out.clear = clear; out.tries = 0; out.deep = 0; out.wet = 0;
+    for (let i = 0; i < 40; i++) { let x = 0, z = -2.6, y = d.standY(x, z, 1) ?? 0; const a = Math.PI + yaw + (i - 20) * 0.05; for (let k = 0; k < 120; k++) { const m = d.tryMove(x, z, x + Math.sin(a) * 0.2, z + Math.cos(a) * 0.2, y); if (!m.moved) break; x = m.x; z = m.z; y = m.y; } out.deep = Math.max(out.deep, d.inland(x, z)); if (!d.within(x, z)) out.tries++; }
+    // boulders: at the sides, not in the view, and solid
+    const B = d.boulderSpots; out.stones = B.length; out.inView = B.filter(b => { const [x, z] = b, along = -(x * bx + z * bz), off = Math.abs(x * bz - z * bx); return along > 0 && off < along * 0.35 && along < 20 && window.__tt.groundHeight(x, z) > -0.4; }).length;
+    return out;
   });
-  check(`the bar is closed at golden hour and open by dusk (${dusk.before} → ${dusk.after})`,
-    dusk.before === false && dusk.after === true && dusk.hold === 1);
-
-  const inside = await page.evaluate(() => {
-    const d = window.__tt.debug, c = d.cave(), S = d.caveSpot;
-    d.setTide(0.75);
-    let x = c.mouth[0], z = c.mouth[1], y = d.standY(x, z, 1) ?? 0;
-    for (let i = 0; i < 60; i++) {
-      const dx = S.x - x, dz = S.z - z, L = Math.hypot(dx, dz); if (L < 0.3) break;
-      const m = d.tryMove(x, z, x + dx / L * 0.25, z + dz / L * 0.25, y); if (!m.moved) break;
-      x = m.x; z = m.z; y = m.y;
-    }
-    return { reached: Math.hypot(S.x - x, S.z - z),
-      wall: d.wallBetween(S.x, S.z, S.x - (c.mouth[0] - S.x), S.z - (c.mouth[1] - S.z), y) };
-  });
-  check(`you can walk in through the mouth to the pool (${inside.reached.toFixed(2)} m from it)`, inside.reached < 0.5);
-  check('and the back of the cave is rock', inside.wall === true);
-
-  // teleport would make the tide scenery again, so it may not jump the channel
-  const jump = await page.evaluate(() => {
-    const d = window.__tt.debug, S = d.caveSpot;
-    d.setTide(0.25); const high = d.canCross(0, 0, S.x, S.z);
-    d.setTide(0.75); const low = d.canCross(0, 0, S.x, S.z);
-    return { high, low };
-  });
-  check(`teleport cannot jump the channel at high water, can when the bar is dry (${jump.high} / ${jump.low})`,
-    jump.high === false && jump.low === true);
-
-  // and a way home that is not the sea
-  const shellHome = await page.evaluate(async () => {
-    const d = window.__tt.debug, S = d.caveSpot, c = window.__tt.chair;
-    d.stand(S.x, S.z, 0, 0);
-    d.goChair();
-    // the camera follows the eye in the render loop, so read it after a frame
-    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const p = window.__tt.camera.position;
-    return { rayTarget: d.rayTargets.includes(d.shell), dist: Math.hypot(p.x - c.p[0], p.z - c.p[2]) };
-  });
-  check(`the shell is something you can point at (${shellHome.rayTarget})`, shellHome.rayTarget === true);
-  check(`and it takes you back to the chair (${shellHome.dist.toFixed(2)} m away)`, shellHome.dist < 0.3);
+  check(`behind the chair it is jungle (${ground.behind.map(v => v.toFixed(2))}), and out to sea it is not`, ground.seat < 0.05 && ground.behind[1] > 0.6 && ground.behind[2] > 0.8 && ground.sea.every(v => v === 0));
+  check(`with ${ground.trees} trees and ${ground.plants} plants, on rising ground (${ground.rise.toFixed(1)} m)`, ground.trees >= 9 && ground.plants >= 80 && ground.rise > 3);
+  check(`there is a way in between them, and it ends (${ground.deep.toFixed(1)} m deep at most)`, ground.deep > 5 && ground.deep < 12.5 && ground.tries === 0);
+  check(`${ground.stones} boulders stand to the sides, none in the way of the view (${ground.inView})`, ground.stones >= 8 && ground.inView === 0);
+  const cards = await page.evaluate(() => { const d = window.__tt.debug, a = d.woodCard?.position, b = d.caveCard.position, c = window.__tt.chair.p; return { ray: d.rayTargets.includes(d.caveCard), apart: a ? Math.hypot(a.x - b.x, a.z - b.z) : null, reach: Math.hypot(b.x - c[0], b.z - c[2]), left: typeof d.cave }; });
+  check(`the cave is a postcard on the table now (${cards.reach.toFixed(2)} m from the seat), and gone from the water`, cards.ray && cards.reach < 1.3 && (cards.apart === null || cards.apart > 0.15) && cards.left === 'undefined');
   await page.evaluate(() => window.__tt.debug.setTide(0.25));
 
+  };
+
+  parts.seat = async () => {
+  const page = await visitor();
   // ── the moods ──
   const moods = await page.evaluate(() => {
     const out = [];
@@ -609,6 +571,22 @@ const check = (label, ok) => {
   check(`and between gusts the air is silent, not a fan in the next room (${wind.quiet.join(' ')}, next in ${wind.next} s)`,
     wind.gust === 0 && wind.quiet.every(g => g === 0) && wind.next >= 5);
 
+  // ── the way back, the same one every cabinet carries ──
+  const home = await page.goto(`${base}/toko-trip/`, { waitUntil: 'domcontentloaded' })
+    .then(() => page.waitForSelector('.arcade-home', { timeout: 60000 }).then(() => true, () => false));
+  check('the island carries the arcade home button', home);
+  // the settings were tuned once, in a headset, and must still be there the
+  // next visit — otherwise every session starts by tuning them again
+  await page.waitForFunction(() => window.__tt && window.__tt.debug, null, { timeout: 120000 })
+    .catch(() => {});
+  const kept = await page.evaluate(() => window.__tt.debug.comfort());
+  check(`and remembers what you set (${kept.speed} · ${kept.turn} · edges ${kept.vig} · sound ${kept.sound})`,
+    kept.speed === 'easy' && kept.turn === 'snap 45' && kept.vig === 0 && kept.sound === 1);
+
+  };
+
+  parts.cards = async () => {
+  const page = await visitor();
   // ── the postcard (v20) ──
   // The testing hook: the side table says what is new, one tap takes you
   // there at the right hour, and one more sends a verdict home. Everything
@@ -616,7 +594,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'cove' && news0.fresh.length === 4);
+    news0.card === 'jungle' && news0.fresh.length === 4);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -624,7 +602,15 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
-  // the cove's own card first: golden hour, on the beach, and a verdict moves it on
+  // the jungle's card turns you round to face it
+  const back = await page.evaluate(async () => {
+    const tt = window.__tt, d = tt.debug; d.feedbackOff(); d.postcardAct();
+    await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const c = tt.camera, v = c.getWorldDirection(c.position.clone()), r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } });
+    return { at: d.jungleAt(c.position.x + v.x * 9, c.position.z + v.z * 9), away: v.x * Math.sin(tt.chair.yaw) + v.z * Math.cos(tt.chair.yaw), text: r && r.text, next: d.news().card };
+  });
+  check(`the jungle's card turns you round to face it (${back.at.toFixed(2)} jungle ahead), and moves on (${back.next})`, back.at > 0.5 && back.away < -0.8 && /jungle/.test(back.text) && back.next === 'cove');
+  // the cove's own card: golden hour, on the beach, and a verdict moves it on
   const first = await page.evaluate(async () => {
     const d = window.__tt.debug; d.feedbackOff(); d.postcardAct();
     await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
@@ -637,6 +623,8 @@ const check = (label, ok) => {
   check(`the card from the wood lies beside it (${door.away.toFixed(2)} m apart)`, door.ray && door.pic && door.away > 0.12 && door.away < 0.5);
   const wood = await page.request.get(new URL('wood/index.html', page.url()).href);
   check(`and the wood is there to go to (${wood.status()})`, wood.status() === 200);
+  const cavern = await page.request.get(new URL('cave/index.html', page.url()).href);
+  check(`and so is the cave (${cavern.status()})`, cavern.status() === 200);
   await page.evaluate(() => window.__tt.debug.postcardAct());
   await frames(5);
   const visit = await page.evaluate(() => {
@@ -693,19 +681,6 @@ const check = (label, ok) => {
   check(`the ripple visit is at golden hour, where the surf does not glow (fire ${noon.fire}, ${noon.spark} flecks)`,
     noon.mood === 0 && noon.fire < 0.25 && noon.spark === 0);
   check('and the right half says no', noon.r && noon.r.rating === 1 && /not this/.test(noon.r.text));
-  const cave = await page.evaluate(async () => {
-    const d = window.__tt.debug;
-    d.postcardAct();
-    await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
-    const c = window.__tt.camera.position, S = d.caveSpot;
-    return { mood: window.__tt.mood, open: d.cave().open, card: d.news().card,
-      toward: Math.hypot(c.x - S.x, c.z - S.z) < Math.hypot(S.x, S.z) };
-  });
-  check(`the cave visit waits for the bar to surface (dusk ${cave.mood === 1}, bar open ${cave.open})`,
-    cave.mood === 1 && cave.open === true && cave.toward);
-  await page.evaluate(async () => {
-    const d = window.__tt.debug; await d.verdictAct({ uv: { x: 0.2 } });
-  });
   const done = await page.evaluate(() => window.__tt.debug.news());
   check(`and when everything is tried the card says so rather than nagging (${done.card}, glow ${done.glow})`,
     done.card === null && done.fresh.length === 0);
@@ -846,18 +821,10 @@ const check = (label, ok) => {
   check('chair-lab throws nothing', labErrors.length === 0);
   await lab.close();
 
-  // ── the way back, the same one every cabinet carries ──
-  const home = await page.goto(`${base}/toko-trip/`, { waitUntil: 'domcontentloaded' })
-    .then(() => page.waitForSelector('.arcade-home', { timeout: 20000 }).then(() => true, () => false));
-  check('the island carries the arcade home button', home);
-  // the settings were tuned once, in a headset, and must still be there the
-  // next visit — otherwise every session starts by tuning them again
-  await page.waitForFunction(() => window.__tt && window.__tt.debug, null, { timeout: 120000 })
-    .catch(() => {});
-  const kept = await page.evaluate(() => window.__tt.debug.comfort());
-  check(`and remembers what you set (${kept.speed} · ${kept.turn} · edges ${kept.vig} · sound ${kept.sound})`,
-    kept.speed === 'easy' && kept.turn === 'snap 45' && kept.vig === 0 && kept.sound === 1);
+  };
 
+  const want = (process.argv[2] || Object.keys(parts).join()).split(',');
+  await Promise.all(want.map(n => parts[n]().catch(e => check(`${n} stopped: ${String(e.message || e).slice(0, 300)}`, false))));
   check(`zero page errors${errors.length ? ` — ${errors.slice(0, 2)}` : ''}`, errors.length === 0);
 
   await browser.close();

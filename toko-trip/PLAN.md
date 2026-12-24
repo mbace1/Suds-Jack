@@ -17,8 +17,8 @@ the beach and the cave. The rest of that list is still the right list.
 
 | 2020–21 idea | today |
 |---|---|
-| Beach island, second island with cliffs | live (cove, islet) |
-| Cave | live, opened by the tide (v18) |
+| Beach, jungle, boulders | live (cove, v24) |
+| Cave | live, its own card (v24) |
 | Day and night | live, 14 minutes (v17) |
 | Teleport and walking, hands, spatial sound | live; hands only point so far |
 | Weather, stars | not built |
@@ -179,24 +179,26 @@ that asks *more of this / not this*.
   stand beside it (owner, 2026-12-24: *"woods look great. Can the beach receive
   a similar visual overhaul?"*). How the cove looks moved out of the one big
   file into `cove/js/`: light, sky, shore, plants, solid.
+- **v24** the cave as a third card, a jungle and boulders for the beach, and
+  `place/`, the frame every new card starts from.
 
-**Alongside: the second card**
+**Alongside: more cards**
 - **The wood** is built, on its own page (`toko-trip/wood/`, gate `test/wood.cjs`),
-  not yet live or tried on a headset. Its picture postcard lies on the
+  live since v23, not yet tried on a headset. Its picture postcard lies on the
   cove's table (v23); that and the way back are the smallest rack that works. Being a
-  set of cards means the rack no longer has to wait for v30.
+  set of cards means the rack no longer has to wait.
 
 **Then: the four elements, in the cove**
-- **v24 Water answers.** The wave surface; hands, feet, skipping stones.
-- **v25 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
-- **v26 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
-- **v27 The sky.** Clouds, stars, moon and haze came early, in v23. Left:
+- **v25 Water answers.** The wave surface; hands, feet, skipping stones.
+- **v26 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
+- **v27 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
+- **v28 The sky.** Clouds, stars, moon and haze came early, in v23. Left:
   shafts, lying back.
-- **v28 Weather.** Rain on the water, a far storm, a fire to sit by.
-- **v29 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
+- **v29 Weather.** Rain on the water, a far storm, a fire to sit by.
+- **v30 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
 
 **Then: more than one place**
-- **v30** a proper rack, and a real walk if its test held. **v31–33** the other cards.
+- **v31** a proper rack, and a real walk if its test held. **v32–34** the other cards.
 - **Window** and **Eyes closed** go in when there are two places to choose from.
 
 **1.0** is five places, the first four forms, installable and offline.
@@ -217,7 +219,7 @@ After that: a place of the day, seasons, passthrough, the store.
 - **Nothing here proves comfort.** The emulator shows the island starts and
   draws. Only a head can say the rest.
 - **Biggest risk:** simulation passes during a VR session. Unproven here, so
-  it is the first thing v24 tests, before any art.
+  it is the first thing v25 tests, before any art.
 - **The store:** a web app there is reported to be free-only, with paid
   add-ons. That fits the 2020 model. It also needs a domain check that a
   sub-folder of the arcade probably cannot pass, so it waits for its own address.

@@ -1,8 +1,9 @@
 // How you get about, and how you stay put. A headset, a thumb and a keyboard
-// all end in the same walk(): field.js says where the ground and the trunks
-// are, and nothing here has an opinion of its own.
+// all end in the same walk(): the place's own field.js says where the ground and
+// the solid things are, and nothing here has an opinion of its own.
+// F.dry(x, z), if a place has it, says where a foot may go.
 import * as THREE from 'three';
-import * as F from './field.js?v=1';
+let F = null;                              // the place we are in; createMove sets it
 const { uniform, uv, smoothstep, max, float } = THREE.TSL;
 
 const SEAT_EYE = 1.2, STAND_EYE = 1.6, STRIDE = 0.66, SUBSTEP = 0.1;
@@ -17,7 +18,7 @@ export function readComfort() {
 
 const smooth = (a, b, v) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 const inSolid = (x, z) => { for (const s of F.SOLIDS) if ((x - s.x) ** 2 + (z - s.z) ** 2 < (s.r - 0.001) ** 2) return true; return false; };
-export const canStand = (x, z) => Math.hypot(x, z) <= F.WALK_R && !inSolid(x, z);
+export const canStand = (x, z) => Math.hypot(x, z) <= F.WALK_R && !inSolid(x, z) && (!F.dry || F.dry(x, z));
 
 // One move, in short steps so a slow frame cannot carry you through a trunk.
 // Trunks push you round themselves and the edge of the wood slides you along.
@@ -37,13 +38,20 @@ export function walk(x, z, dx, dz) {
       if (r > F.WALK_R) { nx *= F.WALK_R / r; nz *= F.WALK_R / r; }
     }
     if (inSolid(nx, nz) && !inSolid(x, z)) break;      // wedged between two: stay
+    if (F.dry && !F.dry(nx, nz) && F.dry(x, z)) {      // along the water's edge, not into it
+      if (F.dry(nx, z) && !inSolid(nx, z)) nz = z; else if (F.dry(x, nz) && !inSolid(x, nz)) nx = x; else break;
+    }
     x = nx; z = nz;
   }
   _w.x = x; _w.z = z;
   return _w;
 }
 
-export function createMove({ scene, camera, renderer, still = false, windowMode = false, onStep, onLook, onGesture }) {
+// cards: things to point at; each has userData.go(). onTap(ray, at): a click
+// or a trigger that was neither a card nor a place to stand; `at` is where the
+// thrown line came down, in a headset.
+export function createMove({ field, scene, camera, renderer, still = false, windowMode = false, onStep, onLook, onGesture, onTap, cards = [] }) {
+  F = field;
   let comfort = readComfort();
   camera.rotation.order = 'YXZ';
 
@@ -158,7 +166,17 @@ export function createMove({ scene, camera, renderer, still = false, windowMode 
     stick.style.transform = `translate(${touch.ox}px,${touch.oy}px)`;
     stick.firstElementChild.style.transform = `translate(${dx * c}px,${dy * c}px)`;
   };
+  const caster = new THREE.Raycaster(), _c = new THREE.Vector2();
+  const cardAt = () => caster.intersectObjects(cards, false)[0]?.object ?? null;
+  let press = null;
   const lift = e => {
+    if (press && press.id === e.pointerId) {
+      const p = press; press = null;
+      if (e.type === 'pointerup' && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 8 && performance.now() - p.t < 400) {
+        camera.updateMatrixWorld(); caster.setFromCamera(_c.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), camera);
+        const c = cardAt(); if (c) c.userData.go(); else onTap?.(caster.ray);
+      }
+    }
     if (e.pointerId === touch.id) { touch.id = null; showStick(); }
     if (e.pointerId === look.id) look.id = null;
   };
@@ -166,6 +184,7 @@ export function createMove({ scene, camera, renderer, still = false, windowMode 
     cv.addEventListener('pointerdown', e => {
       onGesture?.();
       if (renderer.xr.isPresenting || e.button > 0) return;
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
       const left = e.pointerType !== 'mouse' && e.clientX < innerWidth / 2;
       if (left && touch.id === null) { touch.id = e.pointerId; touch.ox = touch.x = e.clientX; touch.oy = touch.y = e.clientY; showStick(); }
       else if (!left && look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; }
@@ -281,18 +300,18 @@ export function createMove({ scene, camera, renderer, still = false, windowMode 
   const marker = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xffe2b0, transparent: true, opacity: 0.75, depthWrite: false, fog: false }));
   marker.visible = false; marker.name = 'marker'; marker.renderOrder = 5;
   if (!windowMode) scene.add(arc, marker);
-  const hit = { x: 0, y: 0, z: 0, ok: false };
+  const hit = { x: 0, y: 0, z: 0, ok: false, landed: false, card: null };
   const _o = new THREE.Vector3(), _v = new THREE.Vector3(), _n = new THREE.Vector3();
   // A thrown line against the ground function, so there is no mesh to ask.
   function aim(origin, dir) {
-    hit.ok = false;
+    hit.ok = hit.landed = false;
     let x = origin.x, y = origin.y, z = origin.z, vy = dir.y * 8, end = -1;
     const dt = 0.05;
     for (let i = 0; i < ARC; i++) {
       if (end < 0) {
         arcPos[i * 3] = x; arcPos[i * 3 + 1] = y; arcPos[i * 3 + 2] = z;
         const g = F.groundHeight(x, z);
-        if (y <= g) { arcPos[i * 3 + 1] = g + 0.01; hit.x = x; hit.y = g; hit.z = z; hit.ok = canStand(x, z); end = i; continue; }
+        if (y <= g) { arcPos[i * 3 + 1] = g + 0.01; hit.x = x; hit.y = g; hit.z = z; hit.ok = canStand(x, z); hit.landed = true; end = i; continue; }
         x += dir.x * 8 * dt; z += dir.z * 8 * dt; y += vy * dt; vy -= 9.8 * dt;
       } else { arcPos[i * 3] = arcPos[end * 3]; arcPos[i * 3 + 1] = arcPos[end * 3 + 1]; arcPos[i * 3 + 2] = arcPos[end * 3 + 2]; }
     }
@@ -319,7 +338,8 @@ export function createMove({ scene, camera, renderer, still = false, windowMode 
     c.addEventListener('selectstart', () => { onGesture?.(); aiming = c; });
     c.addEventListener('selectend', () => {
       if (aiming !== c) return;
-      aiming = null; pointing(c); if (hit.ok) go(hit.x, hit.z);
+      aiming = null; pointing(c);
+      if (hit.card) hit.card.userData.go(); else if (hit.ok) go(hit.x, hit.z); else onTap?.(caster.ray, hit.landed ? { x: hit.x, z: hit.z } : null);
       arc.visible = marker.visible = false;
     });
     c.addEventListener('squeezestart', () => { grips[i] = 1e-6; });
@@ -329,11 +349,15 @@ export function createMove({ scene, camera, renderer, still = false, windowMode 
   });
   function pointing(c) {
     _o.setFromMatrixPosition(c.matrixWorld); _v.set(0, 0, -1).transformDirection(c.matrixWorld);
-    return aim(_o, _v);
+    caster.set(_o, _v); const card = cardAt();
+    aim(_o, _v); hit.card = card;
+    for (const m of cards) m.userData.lit?.(m === card);
+    if (card) marker.visible = arc.visible = false;
+    return hit;
   }
   const GRIP_S = 1.4;
   function handsUpdate(dt) {
-    if (aiming) pointing(aiming); else arc.visible = marker.visible = false;
+    if (aiming) pointing(aiming); else { arc.visible = marker.visible = false; if (hit.card) { hit.card.userData.lit?.(false); hit.card = null; } }
     for (let i = 0; i < 2; i++) {
       if (!(grips[i] > 0)) continue;
       grips[i] += dt;

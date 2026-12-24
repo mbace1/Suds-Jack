@@ -1,5 +1,31 @@
 # Toko Trip — release log
 
+## v24 — 2026-12-24
+
+**The cave has its own card, and the beach has a jungle behind it.**
+
+**The cove.** The neon cave, its islet and the sandbar are gone from the view.
+- Behind the chair it is **jungle** (`cove/js/jungle.js`): bananas, taro, ferns,
+  fan palms, ginger, tall trees with lianas, and a green hill going up behind.
+  A trodden way goes in a little, on the left of the chair.
+- **Boulders** to both sides of the bay, none in front of the view. All solid.
+- A bird calls now and then by day and small frogs after dark, both from in
+  there. The surf now comes only from where there is water.
+
+**The cave** (`cave/`). The third place. A shelf to sit on beside clear water,
+under a hole in the roof. By noon a shaft of light falls on a mossy rock; at
+night there are glow-worms, and the pool holds them. Drops fall and ring the
+water, stepping stones cross it, and a click or a trigger drops a pebble in.
+Every light in it is worked out in the surfaces (`light.js`), so it has no
+lamps, no shadow maps and about 17 draw calls.
+
+**All places.** What the wood and the cave share is now `place/`: the page, the
+loop, the movement. By your foot in each there is a **postcard of the cove**, so
+you can go home without taking the headset off to find the page's link.
+
+Not yet seen on a real headset. Changing places still ends the VR session, so
+you press ENTER VR again on the other side.
+
 ## v23 — 2026-12-24
 
 **Two places, and the first one drawn again.** The wood is the second place,

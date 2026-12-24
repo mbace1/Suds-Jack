@@ -200,11 +200,12 @@
     // affordable without one. That is the whole reason it is here.
     import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
     // how the cove LOOKS lives in cove/js; what it does lives here
-    import * as shade from './cove/js/shade.js?v=1';
-    import { createSky } from './cove/js/sky.js?v=1';
-    import { createShore, SURF_HZ } from './cove/js/shore.js?v=1';
-    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=1';
-    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=1';
+    import * as shade from './cove/js/shade.js?v=2';
+    import { createSky } from './cove/js/sky.js?v=2';
+    import { createShore, SURF_HZ } from './cove/js/shore.js?v=2';
+    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=2';
+    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=2';
+    import { createJungle } from './cove/js/jungle.js?v=1';
 
     // ── palette ──
     const P = {
@@ -353,16 +354,23 @@
       const w = 2.7 + u * 5.8;
       return 1 - smooth(w * 1.15, w * 2.6, d);
     }
-    function baseHeight(x, z) {
-      const r = Math.hypot(x, z);
-      let h = profile(r);
+    // THE LAND BEHIND. The cove used to be one side of a small round island;
+    // it is a shore now, with a hill at its back. `coast` is metres inland of
+    // the open coast, a wide curve that falls away behind you on both sides,
+    // and `inland` is the same thing for the trees, whose edge is flatter.
+    const coast = (x, z) => -z - 0.010 * x * x;
+    const inland = (x, z) => -z - 0.0045 * x * x;
+    function groundHeight(x, z) {
+      const r = Math.hypot(x, z), c = coast(x, z);
+      let h = Math.max(profile(r), lerp(-1.75, 1.3, smooth(-10, 4, c)));
+      h += 7.5 * smooth(7, 32, c) + 14 * smooth(20, 58, c);
       const { d, u } = inletDist(x, z);
       const w = 2.7 + u * 5.8;
       const beach = 1 - smooth(w * 1.15, w * 2.6, d);
       // Dunes belong to the crown. The noise is switched off across the sand,
       // because a beach with lumps in it is a dune field, not a beach.
       h += (fbm(x * 0.3 + 7.3, z * 0.3 - 4.1) - 0.5) * 1.15
-        * smooth(13.0, 4.0, r) * (1 - beach * 0.92);
+        * Math.max(smooth(13.0, 4.0, r), smooth(4, 10, c)) * (1 - beach * 0.92);
       h = Math.max(h, -2.4);
       // The cove: a broad bay with a broad beach, not a channel between banks.
       // The apron runs out to nearly three times the water's width, so the
@@ -385,53 +393,21 @@
       // so the crown behind is untouched.
       const ramp = Math.max(0, d - w * 1.15) * 0.10;
       h = lerp(h, Math.min(h, ramp), beach);
+      // past the mouth there is no bar: the bed falls away to the open sea
+      if (c < -11) h = Math.min(h, lerp(2, -1.9, smooth(11, 19, -c)));
       // the pad: honest level ground under the real chair
       h = lerp(h, PAD_H, smooth(PAD_OUTER, PAD_INNER, r));
       return h;
     }
 
-    // ── the islet, and the bar that reaches it at low water ─────────────
-    // The cave lives on a rock off the right-hand shore, where it can be seen
-    // from the chair, and the only way to it is a sandbar whose crest sits
-    // between low and high water. There is no rule anywhere that says "the
-    // cave opens at low tide": standY() already refuses anything below sea
-    // level, so a bar at −10 cm is dry exactly when the tide is under it and
-    // the gate is the ocean. The crest dips 5 cm in the middle, so the two
-    // ends surface first and the gap closes from both sides while you watch.
-    //
-    // FOUND, not placed, like the jetty: walk out from the chair's bearing on
-    // the base terrain until the sea floor drops past low water, and put the
-    // rock ten metres beyond that — far enough that the channel either side
-    // of the bar never dries. The bearing is fixed off the inlet rather than
-    // off the calibrated chair, because the terrain does not turn when you
-    // recalibrate your seat and the islet must not either.
-    const ISLET = (() => {
-      const yaw = Math.atan2(INLET_A.x, INLET_A.z) + 0.85;
-      const ux = Math.sin(yaw), uz = Math.cos(yaw);
-      let shore = 15;
-      for (let r = 4; r < 26; r += 0.25) if (baseHeight(ux * r, uz * r) < -0.3) { shore = r; break; }
-      const R = shore + 10;
-      return { x: ux * R, z: uz * R, ux, uz, R, shore,
-        top: 0.95, flat: 3.5, outer: 6.4,          // a sand-topped rock, level where the cave stands
-        barFrom: shore - 5, barTo: R - 4.2 };
-    })();
-    const barCrest = t => -0.10 - 0.05 * Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
-
-    function groundHeight(x, z) {
-      let h = baseHeight(x, z);
-      const d = Math.hypot(x - ISLET.x, z - ISLET.z);
-      if (d < ISLET.outer) h = Math.max(h, lerp(h, ISLET.top, smooth(ISLET.outer, ISLET.flat, d)));
-      const along = x * ISLET.ux + z * ISLET.uz;
-      if (along > ISLET.barFrom - 1.5 && along < ISLET.barTo + 1.5) {
-        const perp = Math.abs(x * ISLET.uz - z * ISLET.ux);
-        if (perp < 1.8) {
-          const t = (along - ISLET.barFrom) / (ISLET.barTo - ISLET.barFrom);
-          const ends = smooth(ISLET.barFrom - 1.5, ISLET.barFrom, along)
-            * smooth(ISLET.barTo + 1.5, ISLET.barTo, along);
-          h = Math.max(h, lerp(-2.4, barCrest(t), smooth(1.6, 0.55, perp) * ends));
-        }
-      }
-      return h;
+    // ── where the jungle is ──
+    // 0 on the sand, 1 under the trees: the one place that decides it, asked
+    // by the ground's colour and shade, by every planting pass, and by how far
+    // in you may walk. A trodden way goes in a little on the left of the chair.
+    const pathGap = (x, z) => z > -2 || z < -13 ? 9 : Math.abs(x + 1.2 - 1.1 * Math.sin(z * 0.42));
+    function jungleAt(x, z) {
+      const f = inland(x, z) + (fbm(x * 0.35 + 20, z * 0.35) - 0.5) * 3.2;
+      return smooth(4.0, 6.4, f) * smooth(0.55, 1.05, groundHeight(x, z));
     }
     const gy = (x, z) => groundHeight(x, z) - PAD_H;   // terrain → world y
     const slopeAt = (x, z) => {
@@ -770,35 +746,26 @@
     occlude(logSpot.x, logSpot.z, 1.5, 0.45);
     const totemSpot = { x: 1.75, z: -0.6 };
     occlude(totemSpot.x, totemSpot.z, 0.55, 0.5);
-    const caveSpot = { x: ISLET.x, z: ISLET.z };
-    occlude(caveSpot.x, caveSpot.z, 3.6, 0.5);
-    // The grotto is a ring of rock with a roof, open on the side that faces
-    // the bar. Declared here, before the lightmap, because the bake has to
-    // know the roof is there: a cave floor lit like open sand is not a cave.
-    const CAVE_RING = 2.6;
-    const caveMouth = Math.atan2(-ISLET.ux, -ISLET.uz);       // facing back along the bar
-    const CAVE_BLOBS = (() => {
-      const out = [], gh = groundHeight(caveSpot.x, caveSpot.z);
-      // walls: flanking the mouth wide enough to walk through (1.6 m between
-      // rock faces), then round the back, each overlapping the next
-      const gap = 0.86, n = 8, span = Math.PI * 2 - gap * 2;
-      for (let i = 0; i < n; i++) {
-        const a = caveMouth + gap + span * (i / (n - 1));
-        const s = 1.2 + hash(i, 31) * 0.3;
-        out.push({ x: caveSpot.x + Math.sin(a) * CAVE_RING, z: caveSpot.z + Math.cos(a) * CAVE_RING,
-          y: gh + s * 0.45, s, sy: 1.15, rot: hash(i, 7) * 6, roof: false });
-      }
-      // roof: flat slabs over the chamber, held back from the mouth so the
-      // doorway is two metres high rather than a crawl
-      for (let i = 0; i < 5; i++) {
-        const a = caveMouth + Math.PI + (i - 2) * 0.75;
-        const rr = i === 2 ? 0.35 : 1.15;
-        const s = 1.55 + hash(i, 53) * 0.25;
-        out.push({ x: caveSpot.x + Math.sin(a) * rr, z: caveSpot.z + Math.cos(a) * rr,
-          y: gh + 2.35, s, sy: 0.42, rot: hash(i, 11) * 6, roof: true });
-      }
+    // ── the boulders ── granite, worn round, going down into the water where
+    // the beach ends on one side, and a few more across from them. Found, like
+    // the jetty: `s` is metres past the water's edge along the bearing, `v`
+    // metres across it, so they follow the shore if the shore moves.
+    const boulderSpots = (() => {
+      const out = [], run = (yaw, list) => {
+        const ux = Math.sin(yaw), uz = Math.cos(yaw); let shore = 15;
+        for (let r = 4; r < 26; r += 0.25) if (groundHeight(ux * r, uz * r) < 0) { shore = r; break; }
+        for (const [s, v, size, sy, up] of list) {
+          const x = ux * (shore + s) + uz * v, z = uz * (shore + s) - ux * v;
+          out.push({ x, z, s: size, sy, y: Math.max(groundHeight(x, z), -0.9) + size * up, rot: hash(out.length, 7) * 6 });
+        }
+      };
+      const at = Math.atan2(INLET_A.x, INLET_A.z);
+      run(at + 1.08, [[-1.6, 0.9, 1.75, 0.95, 0.35], [0.9, -0.7, 2.15, 0.80, 0.25], [0.2, 2.9, 1.25, 0.9, 0.3], [-2.9, -1.2, 0.95, 0.85, 0.25],
+        [3.3, 0.9, 1.45, 0.75, 0.28], [2.6, -3.1, 1.05, 0.8, 0.2], [5.6, -0.9, 0.95, 0.7, 0.25], [-3.3, 2.9, 0.62, 0.8, 0.2], [-0.6, -3.2, 0.70, 0.8, 0.2]]);
+      run(at - 1.35, [[0.3, 0.4, 1.35, 0.85, 0.25], [2.3, -0.9, 0.95, 0.75, 0.25], [-1.2, -1.5, 0.70, 0.85, 0.2], [1.6, 2.2, 0.60, 0.8, 0.2]]);
       return out;
     })();
+    boulderSpots.forEach(b => occlude(b.x, b.z, b.s * 1.3, 0.55));
     const signSpot = { x: -3.3, z: 1.5 };
     occlude(signSpot.x, signSpot.z, 0.7, 0.42);
     // ── the jetty ──────────────────────────────────────────────────────────
@@ -867,8 +834,7 @@
     proxyBox(logSpot.x, groundHeight(logSpot.x, logSpot.z) + 0.16, logSpot.z, 1.3, 0.16, 0.3);
     proxySphere(totemSpot.x, groundHeight(totemSpot.x, totemSpot.z) + 0.5, totemSpot.z, 0.22);
     proxySphere(signSpot.x, groundHeight(signSpot.x, signSpot.z) + 1.4, signSpot.z, 0.32);
-    // the grotto's own rock, so the floor under the roof bakes dark
-    for (const b of CAVE_BLOBS) proxySphere(b.x, b.y, b.z, b.s * (b.roof ? 1.1 : 0.95));
+    for (const b of boulderSpots) proxySphere(b.x, b.y, b.z, b.s * 0.92);
     // the deck, which is what puts the chair in its own pool of shade
     proxyBox(chairP[0] + Math.sin(chairYaw) * 0.5, PAD_H + 0.06, chairP[2] + Math.cos(chairYaw) * 0.5,
       1.6, 0.1, 1.6);
@@ -894,9 +860,9 @@
       // What the sand has to know that it cannot work out per pixel: how much
       // sky the baked shade leaves it (r) and how far the grass has got (g).
       // Everything else — wet, dry, rippled, sunk — is the shore's own shader.
-      paint(terrainGeo, (x, y, z) => _c.setRGB(bakedAO(x, z),
-        smooth(1.0, 1.38, y + (fbm(x * 0.8 - 9, z * 0.8 + 5) - 0.5) * 0.5)
-          * (1 - smooth(0.45, 0.8, slopeAt(x, z))) * (1 - beachness(x, z)), 0));
+      paint(terrainGeo, (x, y, z) => _c.setRGB(bakedAO(x, z) * (1 - 0.66 * jungleAt(x, z)),
+        Math.max(jungleAt(x, z) * smooth(0.25, 0.8, pathGap(x, z)), smooth(1.0, 1.38, y + (fbm(x * 0.8 - 9, z * 0.8 + 5) - 0.5) * 0.5)
+          * (1 - smooth(0.45, 0.8, slopeAt(x, z))) * (1 - beachness(x, z))), 0));
     }
     const terrain = new THREE.Mesh(terrainGeo, null);      // the shore gives it its material
     terrain.receiveShadow = true;
@@ -1488,10 +1454,12 @@
 
     // ═══ ROCKS · LOG · SHELLS ═══
     for (const r of rockSpots) {
-      if (Math.hypot(r.x - logSpot.x, r.z - logSpot.z) < 1.5) continue;      // the log lies here
+      if (Math.hypot(r.x - logSpot.x, r.z - logSpot.z) < 1.5 || jungleAt(r.x, r.z) > 0.3) continue;      // the log lies here
       const g = boulder(r.s, 60 + Math.floor(r.s * 1e4), r.s > 0.4 ? 3 : 2);
       drop(g, r.x, groundHeight(r.x, r.z) + r.s * 0.15, r.z, rng() * 6.3);
     }
+    for (const [i, b] of boulderSpots.entries())
+      drop(boulder(b.s, 700 + i * 7, b.s > 0.8 ? 3 : 2, { flat: 1, rough: 0.55, sy: b.sy }), b.x, b.y, b.z, b.rot);
     {
       // driftwood log lying in the wet band, plus a broken branch stub
       // stripped of bark, so it is all grain, with the grain running along it
@@ -1714,7 +1682,7 @@
       sign.rotation.y = Math.atan2(chairP[0] - signSpot.x, chairP[2] - signSpot.z);
       scene.add(sign);
     }
-    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/');
+    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/'), goCave = () => leaveFor('cave/');
     function leaveFor(where) {
       // end the session before navigating: a browser that changes page while
       // still presenting leaves the headset staring at a dead compositor
@@ -1967,69 +1935,12 @@
       }
     }
 
-    // ═══ THE CAVE ═══ on its islet, across the bar, open at low water ════════
-    const C_NEON = col(P.neon);
-    const neonMat = new THREE.MeshBasicMaterial({ color: C_NEON.clone(), fog: false });
-    const neonLight = new THREE.PointLight(C_NEON.getHex(), 0, 12, 1.6);
-    // What is in it: a pool that glows, because a cave you crossed a bar at
-    // dusk to reach should be worth the crossing, and a shell by the water
-    // that takes you back to your chair — because the tide comes back in, and
-    // a place you can be cut off in needs a way home that is not the sea.
-    const C_POOL = col('#5ff0dc');
-    const poolLight = new THREE.PointLight(C_POOL.getHex(), 0, 4.5, 1.8);
-    // A soft-edged glow rather than a disc: at full opacity with a hard rim
-    // it read as a lit plate lying on the floor.
-    const poolTex = (() => {
-      const cv = document.createElement('canvas'); cv.width = cv.height = 64;
-      const g = cv.getContext('2d'), rg = g.createRadialGradient(32, 32, 4, 32, 32, 32);
-      rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.55, 'rgba(255,255,255,0.55)');
-      rg.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
-      return new THREE.CanvasTexture(cv);
-    })();
-    const pool = new THREE.Mesh(new THREE.CircleGeometry(0.75, 28),
-      new THREE.MeshBasicMaterial({ color: C_POOL.clone(), map: poolTex, transparent: true,
-        opacity: 0.5, fog: false, depthWrite: false, blending: THREE.AdditiveBlending }));
-    const shell = new THREE.Group();
-    {
-      const gh = groundHeight(caveSpot.x, caveSpot.z);
-      for (const [i, b] of CAVE_BLOBS.entries()) {
-        // whole boulders, bent by one smooth noise: displaced vertex by vertex
-        // a cave wall becomes a pile of black glass
-        const g = boulder(b.s, 900 + i * 7, 3, { flat: 1, rough: 0.5, sy: b.sy });
-        drop(g, b.x, b.y, b.z, b.rot);
-      }
-      // the arch over the mouth, where the old cave's was: the island's one
-      // magenta, and the thing you see from the chair that says go there
-      const mx = caveSpot.x + Math.sin(caveMouth) * (CAVE_RING - 0.2);
-      const mz = caveSpot.z + Math.cos(caveMouth) * (CAVE_RING - 0.2);
-      const arch = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.055, 6, 20, Math.PI), neonMat);
-      arch.position.set(mx, gy(caveSpot.x, caveSpot.z) + 0.95, mz);
-      // its ring faces ALONG the mouth, toward the bar and the chair — set
-      // side-on it is a single magenta line from every angle that matters
-      arch.rotation.y = caveMouth;
-      scene.add(arch);
-      neonLight.position.set(mx, gy(caveSpot.x, caveSpot.z) + 1.4, mz);
-      scene.add(neonLight);
-      // the pool, in the middle of the floor
-      pool.rotation.x = -Math.PI / 2;
-      pool.position.set(caveSpot.x, gy(caveSpot.x, caveSpot.z) + 0.025, caveSpot.z);
-      scene.add(pool);
-      poolLight.position.set(caveSpot.x, gy(caveSpot.x, caveSpot.z) + 0.5, caveSpot.z);
-      scene.add(poolLight);
-      // the shell, at the pool's edge on the mouth side, so it is the first
-      // thing you pass coming in and the last thing you see going out
-      const cone = new THREE.Mesh(paint(new THREE.ConeGeometry(0.08, 0.24, 7), col(P.cream)), satin);
-      cone.rotation.z = Math.PI / 2;
-      const lip = new THREE.Mesh(paint(new THREE.TorusGeometry(0.07, 0.025, 5, 10), col('#f0c9b6')), satin);
-      lip.position.x = -0.12; lip.rotation.y = Math.PI / 2;
-      shell.add(cone, lip);
-      const sx = caveSpot.x + Math.sin(caveMouth) * 0.95, sz = caveSpot.z + Math.cos(caveMouth) * 0.95;
-      shell.position.set(sx, gy(sx, sz) + 0.07, sz);
-      shell.rotation.y = caveMouth + 0.7;
-      shell.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      scene.add(shell);
-    }
+    // ═══ THE JUNGLE ═══ behind the chair: cove/js/jungle.js. Its trunks join
+    // the static pile, so you walk round them like anything else that is hard.
+    const jungle = createJungle({ groundHeight, jungleAt, inland, pathGap,
+      quest: TIER.name === 'quest', density: TIER.name === 'quest' ? 0.72 : 1 });
+    for (const g of jungle.trunks) pile.push(g);
+    island.add(jungle.group);
 
     // the static merge — everything above that neither moves nor answers a ray
     const statics = new THREE.Mesh(mergeFor(pile), satin);
@@ -2111,31 +2022,13 @@
     // sliding along a wall rather than sticking to it — refusing the whole
     // step makes a doorway feel like glue, and this island is all doorways
     // between a chair, a table and a palm.
-    // How far out you may go at all. It was the island's own radius, which
-    // left the islet unreachable by a rule nobody would ever see; it is the
-    // edge of the terrain mesh now, and the SEA decides the rest — beyond
-    // the coast there is nothing dry to stand on except the rock and the bar.
-    const WALK_R = 27.5;
-    // The bar is the gate, so nothing may jump it. Teleport would: point at
-    // the islet from the beach at high water and you are there, and the tide
-    // is scenery again. A jump that crosses between the island and the islet
-    // is only allowed while the bar is dry end to end — which is exactly when
-    // you could have walked it.
-    const onIslet = (x, z) => Math.hypot(x - ISLET.x, z - ISLET.z) < ISLET.outer - 1.5
-      || (x * ISLET.ux + z * ISLET.uz) > ISLET.barTo - 0.5;
-    function barOpen() {
-      for (let i = 0; i <= 12; i++) {
-        const a = lerp(ISLET.barFrom + 0.5, ISLET.barTo, i / 12);
-        const x = ISLET.ux * a, z = ISLET.uz * a;
-        if (standY(x, z, gy(x, z) + 0.3) === null) return false;
-      }
-      return true;
-    }
-    const canCross = (fx, fz, tx, tz) => onIslet(fx, fz) === onIslet(tx, tz) || barOpen();
+    // How far out you may go at all: the edge of the terrain mesh, and the SEA
+    // decides the rest. Inland you may go a little way in under the trees.
+    const WALK_R = 27.5, DEEP = 11.5;
+    const within = (x, z) => Math.hypot(x, z) < WALK_R && inland(x, z) < DEEP;
     const _cout = { x: 0, z: 0, y: 0, moved: false };
     function tryMove(fx, fz, tx, tz, feetY) {
-      const edge = (x, z) => Math.hypot(x, z) < WALK_R;
-      const ok = (x, z) => edge(x, z) && standY(x, z, feetY) !== null
+      const ok = (x, z) => within(x, z) && standY(x, z, feetY) !== null
         && !wallBetween(fx, fz, x, z, feetY);
       let nx = fx, nz = fz;
       if (ok(tx, tz)) { nx = tx; nz = tz; }
@@ -2160,9 +2053,9 @@
         const x = (rng() - 0.5) * ISLAND_R * 2, z = (rng() - 0.5) * ISLAND_R * 2;
         const h = groundHeight(x, z);
         // nothing grows on the beach — the sand is the point of the cove
-        if (h < 1.02 || Math.hypot(x, z) < 2.3 || beachness(x, z) > 0.1) continue;
+        if (h < 1.02 || Math.hypot(x, z) < 2.3 || beachness(x, z) > 0.1 || jungleAt(x, z) > 0.12 || pathGap(x, z) < 0.5) continue;
         // marram grows in drifts, and thins to single tufts at its edge
-        if (rng() > smooth(0.32, 0.62, fbm(x * 0.45 + 3, z * 0.45 - 7)) + 0.12) continue;
+        if (rng() > (smooth(0.32, 0.62, fbm(x * 0.45 + 3, z * 0.45 - 7)) + 0.12) * (1 - 0.6 * smooth(1.5, 4, inland(x, z)))) continue;
         const k = 0.7 + rng() * 0.8;
         q.setFromAxisAngle(up, rng() * Math.PI * 2);
         m.compose(p.set(x, h - 0.01, z), q, s.set(k, k * (0.8 + rng() * 0.5), k));
@@ -2208,7 +2101,7 @@
         const a = rng() * Math.PI * 2, rr = 5.5 + rng() * 3.5;
         const cx = Math.cos(a) * rr, cz = Math.sin(a) * rr;
         const ch = groundHeight(cx, cz);
-        if (ch < 1.15 || beachness(cx, cz) > 0.08) continue;
+        if (ch < 1.15 || beachness(cx, cz) > 0.08 || jungleAt(cx, cz) > 0.1) continue;
         placed++;
         const clump = new THREE.Group(), stems = new THREE.Mesh(oats(70 + placed, 9), plants.grass);
         stems.castShadow = true;
@@ -2439,7 +2332,7 @@
       if (e <= 0) { gustAge = -1; gust = 0; return; }
       gust = e * e * (3 - 2 * e);
     }
-    let nextGull = 0, swell = 0, tideEdgeT = 0, dripBus = null, nextDrip = 0;
+    let nextGull = 0, swell = 0, tideEdgeT = 0, wildBus = null, wildHost = null, nextWild = 0;
     // the mix the mood asks for, eased rather than switched
     const AIR = [
       { wash: 1.0, wind: 1.0, cut: 430, gull: [26, 70] },   // golden hour
@@ -2462,6 +2355,10 @@
       return [sx * r, sz * r];
     }
 
+    // Six places for the surf to come from, spread along the shore from one
+    // side of the view to the other. Behind you there is land, not water.
+    const surfAt = i => waterEdge(chairYaw + (i / 5 - 0.5) * 2.7, tide);
+
     function audioStart() {
       if (AC) return;
       AC = listener.context;
@@ -2480,7 +2377,7 @@
       // sound and the nook is the quiet end of it. Each starts at a different
       // offset in the same loop: six copies in phase is mono with extra steps.
       for (let i = 0; i < 6; i++) {
-        const [wx, wz] = waterEdge((i / 6) * Math.PI * 2 + 0.3, tide);
+        const [wx, wz] = surfAt(i);
         const host = new THREE.Object3D();
         host.position.set(wx, -PAD_H + tide, wz);
         scene.add(host);
@@ -2520,13 +2417,14 @@
         windVoices.push({ gain: g, phase: c.userData.phase });
       }
 
-      // ── a drip in the cave, which you only hear when you are in it ──
-      dripBus = AC.createGain(); dripBus.gain.value = 1;
-      const da = new THREE.PositionalAudio(listener);
-      da.setRefDistance(0.9); da.setRolloffFactor(2.4);
-      pool.add(da);
-      da.setNodeSource(dripBus);
-      nextDrip = 2;
+      // ── the jungle: a bird now and then by day, small frogs after dark ──
+      // One voice at a time from somewhere behind you, and silence between.
+      wildHost = new THREE.Object3D(); wildHost.position.set(0, 2, -9); scene.add(wildHost);
+      wildBus = AC.createGain(); wildBus.gain.value = 1;
+      const wa = new THREE.PositionalAudio(listener);
+      wa.setRefDistance(5); wa.setRolloffFactor(0.9);
+      wildHost.add(wa); wa.setNodeSource(wildBus);
+      nextWild = 5 + Math.random() * 6;
 
       // ── a gull, now and then, out over the water ──
       gullHost = new THREE.Object3D();
@@ -2609,7 +2507,7 @@
     // clock and a test that waits for it is a test that measures the harness.
     function retuneSurf() {
       for (let i = 0; i < surfVoices.length; i++) {
-        const [wx, wz] = waterEdge((i / surfVoices.length) * Math.PI * 2 + 0.3, tide);
+        const [wx, wz] = surfAt(i);
         surfVoices[i].host.position.set(wx, -PAD_H + tide, wz);
       }
     }
@@ -2644,18 +2542,29 @@
       if (tideEdgeT <= 0) { tideEdgeT = 2; retuneSurf(); }
       nextGull -= dt;
       if (nextGull <= 0) { gullCry(); nextGull = gullEvery(); }
-      nextDrip -= dt;
-      if (nextDrip <= 0 && dripBus) {
-        nextDrip = 2.5 + Math.random() * 4;
-        const t0 = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(1500 + Math.random() * 300, t0);
-        o.frequency.exponentialRampToValueAtTime(700, t0 + 0.07);
-        g.gain.setValueAtTime(0, t0);
-        g.gain.linearRampToValueAtTime(0.12, t0 + 0.005);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
-        o.connect(g); g.connect(dripBus);
-        o.start(t0); o.stop(t0 + 0.3);
+      nextWild -= dt;
+      if (nextWild <= 0 && wildBus) wildCall(smooth(0.2, 1.6, cur.lantern) > 0.5);
+    }
+    function wildCall(night) {
+      const x = (Math.random() - 0.5) * 22;
+      wildHost.position.set(x, night ? 0.6 : 3 + Math.random() * 4, -7 - Math.random() * 6);
+      const t0 = AC.currentTime + 0.02, note = (f0, f1, at, len, vol) => {
+        const o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f0, t0 + at); o.frequency.exponentialRampToValueAtTime(f1, t0 + at + len);
+        g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(vol, t0 + at + Math.min(0.03, len * 0.3));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
+        o.connect(g); g.connect(wildBus); o.start(t0 + at); o.stop(t0 + at + len + 0.02);
+      };
+      if (night) {                                   // two pips, and maybe an answer
+        const f = 1900 + Math.random() * 700, n = 2 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < n; i++) { note(f, f * 1.05, i * 0.42, 0.07, 0.10); note(f * 1.02, f * 1.08, i * 0.42 + 0.10, 0.07, 0.08); }
+        nextWild = 2.5 + Math.random() * 5;
+      } else {                                       // three whistles of one bird
+        const k = 0.8 + Math.random() * 0.5, way = Math.floor(Math.random() * 3);
+        if (way === 0) { note(1300 * k, 1750 * k, 0, 0.22, 0.10); note(1750 * k, 1250 * k, 0.28, 0.42, 0.12); }
+        else if (way === 1) for (let i = 0; i < 4; i++) note(2300 * k, 2050 * k, i * 0.17, 0.10, 0.07);
+        else { note(950 * k, 980 * k, 0, 0.5, 0.10); note(1420 * k, 1180 * k, 0.62, 0.55, 0.10); }
+        nextWild = 7 + Math.random() * 12;
       }
     }
 
@@ -2860,8 +2769,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 23;
+    const TRIP_V = 24;
     const NEWS = [
+      { v: 24, key: 'jungle', title: 'A JUNGLE BEHIND',
+        lines: ['turn round. trees, ferns', 'and a way in between. the', 'cave has its own card now.'],
+        at: 0, spot: () => [-0.6, -3.1], look: () => [-1.0, -10] },
       { v: 23, key: 'cove', title: 'THE COVE, AGAIN',
         lines: ['sky, sea, sand and palms', 'are all drawn afresh. is', 'it a place to stay in?'],
         at: 0, spot: () => shoreSpot(1.8), look: () => shoreSpot(-6) },
@@ -2871,11 +2783,6 @@
       { v: 19, key: 'sea', title: 'THE SEA MOVES',
         lines: ['the ripple runs now, and', 'the wind comes and goes', 'instead of hissing.'],
         at: 0, spot: () => shoreSpot(1.8), look: () => shoreSpot(-6) },
-      { v: 18, key: 'cave', title: 'A CAVE',
-        lines: ['out on the islet. the', 'sandbar only surfaces', 'when the tide is low.'],
-        at: 1, low: true,
-        spot: () => [ISLET.ux * (ISLET.barFrom - 1.2), ISLET.uz * (ISLET.barFrom - 1.2)],
-        look: () => [caveSpot.x, caveSpot.z] },
     ];
     const store = {
       get(k, d) { try { return JSON.parse(localStorage.getItem('tokoTrip.' + k)) ?? d; } catch (e) { return d; } },
@@ -2988,6 +2895,34 @@
       scene.add(woodCard);
     }
 
+    // ═══ THE CARD FROM THE CAVE ═══ the same, for the other place there is.
+    const caveCard = new THREE.Mesh(woodCard.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
+    {
+      const W = 512, H = 342, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g = cv.getContext('2d'), rnd = shade.rng(19);
+      const rock = g.createLinearGradient(0, 0, 0, H); rock.addColorStop(0, '#1a1613'); rock.addColorStop(0.55, '#2b2824'); rock.addColorStop(1, '#0c1a1c');
+      g.fillStyle = rock; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#d9ecd2'; g.beginPath(); g.ellipse(300, 20, 74, 34, 0.1, 0, 7); g.fill();          // the hole in the roof
+      g.globalCompositeOperation = 'lighter';
+      const beam = g.createLinearGradient(0, 20, 0, 262); beam.addColorStop(0, 'rgba(255,246,214,0.62)'); beam.addColorStop(1, 'rgba(120,230,214,0.16)');
+      g.fillStyle = beam; g.beginPath(); g.moveTo(236, 22); g.lineTo(364, 22); g.lineTo(330, 262); g.lineTo(158, 262); g.fill();
+      const pool = g.createRadialGradient(246, 262, 6, 246, 262, 190); pool.addColorStop(0, 'rgba(120,255,232,0.95)'); pool.addColorStop(0.45, 'rgba(26,170,164,0.65)'); pool.addColorStop(1, 'rgba(0,60,70,0)');
+      g.save(); g.translate(0, 180); g.scale(1, 0.32); g.fillStyle = pool; g.fillRect(0, 0, W, H * 2); g.restore();
+      g.globalCompositeOperation = 'source-over';
+      for (let i = 0; i < 34; i++) { const x = rnd() * W, w = 5 + rnd() * 17, l = 18 + rnd() * 92; if (x > 214 && x < 388) continue; g.fillStyle = `rgb(${22 + rnd() * 16 | 0},${19 + rnd() * 13 | 0},${17 + rnd() * 10 | 0})`; g.beginPath(); g.moveTo(x - w, 0); g.quadraticCurveTo(x - 1, l * 0.5, x, l); g.quadraticCurveTo(x + 1, l * 0.5, x + w, 0); g.fill(); }
+      g.strokeStyle = '#3f5a2a'; g.lineWidth = 3; for (let i = 0; i < 15; i++) { const x = 226 + rnd() * 148, l = 40 + rnd() * 84; g.beginPath(); g.moveTo(x, 14); g.quadraticCurveTo(x + 5, l * 0.6, x - 2, l); g.stroke(); }
+      g.strokeStyle = 'rgba(206,255,246,0.75)'; g.lineWidth = 2; for (const [x, y, r] of [[246, 268, 18], [246, 268, 36], [246, 268, 58], [128, 286, 14], [128, 286, 27]]) { g.beginPath(); g.ellipse(x, y, r, r * 0.27, 0, 0, 7); g.stroke(); }
+      g.strokeStyle = '#efe4cc'; g.lineWidth = 22; g.strokeRect(0, 0, W, H);
+      g.font = 'bold 30px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#efe4cc'; g.fillText('THE CAVE', 32, 58);
+      g.font = 'bold 20px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#9ff5e4'; g.fillText('[ TAP: GO THERE ]', 32, 312);
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+      caveCard.material.map = caveCard.material.emissiveMap = tx;
+      const [px, pz] = nook(0.80, -0.235);
+      caveCard.position.set(px, 0.66, pz);
+      caveCard.rotation.order = 'YXZ'; caveCard.rotation.set(-0.72, NOOK_YAW - 0.95, 0);
+      scene.add(caveCard);
+    }
+
     // The board that asks the question: two halves, read off the hit's uv.
     const verdictMat = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide });
     const verdict = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.26), verdictMat);
@@ -3021,16 +2956,7 @@
       // the day; a visit must not break the composition it is showing you.
       const before = dayT;
       jumpDayTo(item.at);
-      let sec = dayT - before;
-      if (item.low) {
-        // and the cave needs the bar dry, whatever the clocks were doing
-        let best = 0, lo = Infinity;
-        for (let k = 0; k < 96; k++) {
-          const s2 = sec + (k / 96) * TIDE_PERIOD, h = tideAt(tideT + s2);
-          if (h < lo) { lo = h; best = s2; }
-        }
-        sec = best;
-      }
+      const sec = dayT - before;
       tideT += sec; tide = tideAt(tideT); retuneSurf();
       dayHold = -1; blend = 1;
       visiting = item; visitFrames = 2;      // placed after the tide settles
@@ -3256,7 +3182,7 @@
     // `statics` carries the jetty deck, so it has to be aimable — and
     // `ownerOf` calls it ground, which is only true where the face points up.
     // actOn asks that, so the side of a rock is not a destination.
-    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, shell, postcard, woodCard, verdict, welcome];
+    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, verdict, welcome];
     const controllers = [];
     for (let i = 0; i < 2; i++) {
       const c = renderer.xr.getController(i);
@@ -3348,9 +3274,9 @@
         if (o === chairHit) return 'chair';
         if (o === slate) return 'slate';
         if (o === statics) return 'ground';
-        if (o === shell) return 'shell';
         if (o === postcard) return 'postcard';
         if (o === woodCard) return 'woodCard';
+        if (o === caveCard) return 'caveCard';
         if (o === verdict) return 'verdict';
         if (o === welcome) return 'welcome';
         if (o === terrain) return 'ground';
@@ -3365,9 +3291,9 @@
       if (kind === 'book') return bookAct();
       if (kind === 'sign') return goHome();
       if (kind === 'slate') return slateAct(slateRow(hit));
-      if (kind === 'shell') return goChair();
       if (kind === 'postcard') return postcardAct();
       if (kind === 'woodCard') return goWood();
+      if (kind === 'caveCard') return goCave();
       if (kind === 'verdict') return verdictAct(hit);
       if (kind === 'welcome') return welcomeEnd();
       if (kind === 'chair') {
@@ -3386,8 +3312,7 @@
         // the teleport clamp asks the same thing walking asks
         if (hit.face && hit.face.normal.y < 0.5) return;       // not a floor
         if (standY(p.x, p.z, p.y) === null) return;
-        if (Math.hypot(p.x, p.z) > WALK_R) return;
-        if (!canCross(xrPos.x, xrPos.z, p.x, p.z)) return;   // no jumping the channel
+        if (!within(p.x, p.z)) return;
         // written through the same offset the sticks use, so the two ways of
         // moving cannot disagree about where you are standing
         xrPos.set(p.x, p.y, p.z);
@@ -3416,9 +3341,7 @@
         if (seated && _headV.y > chairP[1] + 0.95) seated = false;
       }
     }
-    // Back to the nook from anywhere, which is what the shell in the cave is
-    // for: the tide comes back over the bar, and being kept on the rock for a
-    // few minutes by the sea is fine — being kept there with no way off is not.
+    // Back to the nook from anywhere.
     function goChair() {
       chime(523.25, 392);
       if (renderer.xr.isPresenting) {
@@ -3585,7 +3508,6 @@
 
     // ═══ THE LOOP ═══
     const clock = new THREE.Clock();
-    const neonFlick = { until: 0, dim: 1 };
     const _plaqueV = new THREE.Vector3();
     let perfT = 0, perfN = 0, perfMs = 0, perfWorst = 0, perfCalls = 0, perfTris = 0;
     // the surface under the flat camera's feet, carried between frames so a
@@ -3733,24 +3655,7 @@
       }
       totemCap.rotation.y = t * 0.6;
       totemCapMat.emissiveIntensity = 0.55 + 0.3 * Math.sin(t * 2.1);
-      // neon: mostly on, with honest dropouts
-      if (neonFlick.until < t) {
-        if (Math.random() < 0.008) {
-          neonFlick.until = t + 0.06 + Math.random() * 0.12;
-          neonFlick.dim = 0.15 + Math.random() * 0.3;
-        } else neonFlick.dim = 1;
-      }
-      const neonK = cur.neon * (neonFlick.until > t ? neonFlick.dim : 1);
-      neonMat.color.copy(C_NEON).multiplyScalar(0.4 + neonK);
-      neonLight.intensity = neonK * 3.2;
-      neonLight.visible = neonK > 0.05;
-      // the pool: always faintly there, properly lit once the lanterns are
-      const night = smooth(0.2, 1.6, cur.lantern);
-      const breathe = 0.85 + 0.15 * Math.sin(t * 0.9);
-      pool.material.opacity = (0.18 + 0.4 * night) * breathe;
-      // physical units: at the 1.6 first tried it lit nothing past its own
-      // rim, and the walls of the cave it is the only light in stayed black
-      poolLight.intensity = (0.6 + 7.5 * night) * breathe;
+      jungle.update(t, smooth(0.2, 1.6, cur.lantern));
       if (fireflies.material.opacity > 0.01) {
         const { base, ph, n } = fireflies.userData;
         const pp = fireflies.geometry.attributes.position;
@@ -3872,25 +3777,8 @@
         },
         setDay: (phase01) => { dayT = phase01 * DAY; dayHold = -1; blend = 1; daySky(0); return dayPhase(); },
         moodFog: i => shade.hazeAt(i),
-        // the cave: where it is, whether the way is open, and the way home
-        cave: () => {
-          const bar = [];
-          for (let i = 0; i <= 12; i++) {
-            const a = lerp(ISLET.barFrom + 0.5, ISLET.barTo, i / 12);
-            bar.push(standY(ISLET.ux * a, ISLET.uz * a, gy(ISLET.ux * a, ISLET.uz * a) + 0.3) !== null);
-          }
-          // beside the bar, half way along: the channel, which must never dry
-          const mid = lerp(ISLET.barFrom, ISLET.barTo, 0.5), off = 3.2;
-          const cx = ISLET.ux * mid + ISLET.uz * off, cz = ISLET.uz * mid - ISLET.ux * off;
-          return { at: [+ISLET.x.toFixed(2), +ISLET.z.toFixed(2)], r: +ISLET.R.toFixed(2),
-            barFrom: +ISLET.barFrom.toFixed(2), barTo: +ISLET.barTo.toFixed(2),
-            open: barOpen(), bar, channelDry: standY(cx, cz, gy(cx, cz) + 0.3) !== null,
-            floor: standY(caveSpot.x, caveSpot.z, gy(caveSpot.x, caveSpot.z) + 0.3),
-            mouth: [+(caveSpot.x + Math.sin(caveMouth) * 4.2).toFixed(2), +(caveSpot.z + Math.cos(caveMouth) * 4.2).toFixed(2)],
-            blobs: CAVE_BLOBS.length, pool: +pool.material.opacity.toFixed(3) };
-        },
-        canCross: (fx, fz, tx, tz) => canCross(fx, fz, tx, tz),
-        goChair, shell, caveSpot,
+        jungle: () => ({ tris: jungle.tris, trees: jungle.trees.length, plants: jungle.placed.length, placed: jungle.placed, boulders: boulderSpots.length }), jungleAt, inland, pathGap, boulderSpots: boulderSpots.map(b => [b.x, b.z, b.s]), surfAt, within,
+        goChair, goCave, caveCard,
         // let time pass, on both clocks at once, exactly as sitting would
         advance: (sec) => {
           // a JUMP, so the surf is re-seated now rather than on its two-second
@@ -3929,7 +3817,7 @@
         // stand somewhere and face something — the flat camera, for the gate
         // `h` is the eye height, for the capture rig's close-ups; players
         // stand at 1.5 m and nothing else in the game moves it
-        clutter: () => [...palmSpots, ...rockSpots, ...lanternSpots, totemSpot, signSpot, logSpot, { x: chairP[0], z: chairP[2] },
+        clutter: () => [...palmSpots, ...rockSpots, ...boulderSpots, ...jungle.placed, ...lanternSpots, totemSpot, signSpot, logSpot, { x: chairP[0], z: chairP[2] },
           ...[0, 0.25, 0.5, 0.75, 1].map(k => { const p = JETTY.at(JETTY.s0 + (JETTY.s1 - JETTY.s0) * k); return { x: p[0], z: p[1] }; })],
         stand: (x, z, ry, p = -0.15, h = 1.5) => {
           eyeH = h;
@@ -3942,7 +3830,7 @@
         book: () => ({ open: bookOpen, page: bookPage, pages: PAGES.length }),
         seated: () => seated,
         canTeleport: (x, z) => standY(x, z, gy(x, z) + 0.2) !== null
-          && Math.hypot(x, z) <= WALK_R,
+          && within(x, z),
         // collision, which is the island's geometry rather than its height field
         collide: () => ({ solids: solids.length, seaY: +seaY().toFixed(3), stepUp: STEP_UP,
           trees: solids.filter(m => !!m.geometry.boundsTree).length }),

@@ -53,7 +53,10 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     await page.goto(base + query, { waitUntil: 'commit' });
     return { ctx, page, errors };
   };
-  const ready = page => page.waitForFunction(() => window.__wood && window.__wood.ready, null, { timeout: 100000 }).then(() => true, () => false);
+  // a page that throws before it is ready never will be: say so now
+  const ready = page => Promise.race([
+    page.waitForFunction(() => window.__wood && window.__wood.ready, null, { timeout: 100000 }).then(() => true, () => false),
+    new Promise(done => page.once('pageerror', () => setTimeout(() => done(page.evaluate(() => !!window.__wood?.ready).catch(() => false)), 300)))]);
   const first = e => e.length ? ` — ${e.length}: ${e[0].slice(0, 200)}` : '';
 
   // ── 1. the place, on a flat screen ──

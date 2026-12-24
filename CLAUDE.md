@@ -824,7 +824,7 @@ knows. **How the cove LOOKS lives in `toko-trip/cove/js/`** (v23): `shade.js` is
 palette of three hours that the sky, haze, sea, sand and leaves all read; `shore.js` is
 the sea and the sand on **one `swash()` clock**; `solid.js` is one material for wood, rock
 and cloth, picked by an `aKind` attribute, so every merged pile must carry it.
-**`toko-trip/wood/`** is the second place, its own page, reached by the picture postcard. `beachness(x, z)` is its companion — the one place that decides where sand is,
+**`toko-trip/wood/`** and **`toko-trip/cave/`** are the second and third places (v24), each its own page, reached by picture postcards on the side table; the page, loop and movement they share is `toko-trip/place/`, and a new place brings only a `field.js` and its parts. `jungleAt(x, z)` decides where the jungle is. `beachness(x, z)` is its companion — the one place that decides where sand is,
 which is how the cove became **a wide cantaloupe slice with no grass on it** in one
 edit. **`gy(x,z)` converts terrain y → world y**: the island group drops by `PAD_H` so
 the pad under the chair lands on the real floor.
