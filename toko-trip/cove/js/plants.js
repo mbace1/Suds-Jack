@@ -2,11 +2,11 @@
 // and the sun is low, so most of the light on it comes from behind and through.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import { U, rng, lerp, smooth, noise, CoveMaterial } from './shade.js?v=1';
+import { U, rng, lerp, smooth, noise, CoveMaterial } from './shade.js?v=2';
 const { attribute, vertexColor, positionLocal, positionWorld, vec3, sin, mix } = THREE.TSL;
 
 // aBend: x how far it gives (0 at the root), y where in the gust it is
-const breeze = (bend, ph, amt) => { const g = U.gust.mul(2.2).add(1);
+export const breeze = (bend, ph, amt) => { const g = U.gust.mul(2.2).add(1);
   return vec3(sin(U.time.mul(1.15).add(ph)).mul(0.6).add(sin(U.time.mul(2.7).add(ph.mul(2.3))).mul(0.32)).add(U.gust.mul(0.9)), sin(U.time.mul(1.9).add(ph.mul(1.7))).mul(-0.42), sin(U.time.mul(1.4).add(ph.mul(1.3))).mul(0.5)).mul(bend.mul(bend)).mul(g).mul(amt); };
 export function createPlantMaterials() {
   const bend = attribute('aBend', 'vec2');
@@ -20,7 +20,7 @@ export function createPlantMaterials() {
 }
 
 // a growing list of triangles, with everything the materials ask for
-function strip() {
+export function strip() {
   const P = [], N = [], K = [], B = [], I = [];
   return { P, N, K, B, I, v(p, n, c, bx, by) { P.push(p.x, p.y, p.z); N.push(n.x, n.y, n.z); K.push(c.r, c.g, c.b); B.push(bx, by); return P.length / 3 - 1; },
     tri(a, b, c) { I.push(a, b, c); },

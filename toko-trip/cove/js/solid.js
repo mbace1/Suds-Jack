@@ -3,7 +3,7 @@
 // grain), 2 rock, 3 woven cloth.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import { C, U, rng, smooth, lerp, noise, CoveMaterial, toView } from './shade.js?v=1';
+import { C, U, rng, smooth, lerp, noise, CoveMaterial, toView } from './shade.js?v=2';
 const { attribute, vertexColor, uv, vec2, vec3, float, positionWorld, normalWorldGeometry, mix, smoothstep, normalize, sin, abs, max, frontFacing } = THREE.TSL;
 
 export function kind(g, k) { g.setAttribute('aKind', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(k), 1)); return g; }
@@ -24,7 +24,7 @@ export function board(w, h, d, bevel = Math.min(0.007, Math.min(w, h, d) * 0.22)
 
 // Solid noise, for bending rock. Never by vertex number: that is how the old rocks came apart.
 const h3 = (x, y, z, s) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1440662683) + Math.imul(s, 69069)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-function n3(x, y, z, s) { const a = Math.floor(x), b = Math.floor(y), c = Math.floor(z), f = smooth(0, 1, x - a), g = smooth(0, 1, y - b), k = smooth(0, 1, z - c), q = (i, j, l) => h3(a + i, b + j, c + l, s);
+export function n3(x, y, z, s) { const a = Math.floor(x), b = Math.floor(y), c = Math.floor(z), f = smooth(0, 1, x - a), g = smooth(0, 1, y - b), k = smooth(0, 1, z - c), q = (i, j, l) => h3(a + i, b + j, c + l, s);
   return lerp(lerp(lerp(q(0, 0, 0), q(1, 0, 0), f), lerp(q(0, 1, 0), q(1, 1, 0), f), g), lerp(lerp(q(0, 0, 1), q(1, 0, 1), f), lerp(q(0, 1, 1), q(1, 1, 1), f), g), k); }
 // A boulder: split along its bedding, worn round everywhere else.
 export function boulder(size, seed, detail = 3, { flat = 0.72, rough = 1, sy = 1 } = {}) {

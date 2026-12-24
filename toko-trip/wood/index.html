@@ -8,12 +8,6 @@
 <meta name="theme-color" content="#1b1a18">
 <link rel="icon" href="data:,">
 <style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #1b1a18; overflow: hidden; }
-  body { font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; color: #f2e9d8; touch-action: none; -webkit-user-select: none; user-select: none; }
-  #stage, #stage canvas { position: fixed; inset: 0; display: block; }
-  #stage canvas { outline: none; }
-
   /* the wait: the same low sun behind the same kind of trunks, already warm */
   #load { position: fixed; inset: 0; z-index: 10; overflow: hidden; opacity: 1; transition: opacity 2.2s ease;
     background: linear-gradient(#54657f 0%, #8d95a0 24%, #cdb48c 46%, #6f5c3c 56%, #2b2619 74%, #1b1a18 100%); }
@@ -22,57 +16,12 @@
     background: radial-gradient(closest-side, rgba(255,240,205,.95) 0 3%, rgba(255,214,146,.55) 9%, rgba(255,190,110,.16) 38%, transparent 70%);
     animation: low 6s ease-in-out infinite alternate; }
   .night #load i { background: radial-gradient(closest-side, rgba(255,196,120,.34) 0 1%, rgba(255,170,90,.12) 14%, transparent 52%); }
-  @keyframes low { from { opacity: .62; } to { opacity: 1; } }
   #load svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #1d1812; }
   #load svg .f { fill: #4a4031; opacity: .72; } #load svg .m { fill: #322a1d; }
   #load svg .w { fill: none; stroke: #1d1812; stroke-width: 2.4; stroke-linecap: round; }
   .night #load svg { fill: #04050a; } .night #load svg .f { fill: #0b0d14; } .night #load svg .m { fill: #080a10; } .night #load svg .w { stroke: #04050a; }
-  #loadline { position: absolute; left: 0; right: 0; bottom: 15%; margin: 0; text-align: center; letter-spacing: .08em; color: #f2e9d8; }
-  .open #load { opacity: 0; pointer-events: none; }
-  .failed #load i { animation: none; }
-
-  #chrome { transition: opacity 1.6s ease; }
-  .quiet #chrome { opacity: .28; }
-  .quiet #chrome:focus-within { opacity: 1; }
-  #chrome a, #chrome button.t { position: fixed; z-index: 4; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
-    font: inherit; letter-spacing: .06em; color: #f2e9d8; background: rgba(14,13,11,.72); border: 1px solid rgba(242,233,216,.22); border-radius: 9px;
-    text-decoration: none; cursor: pointer; }
-  #chrome a:hover, #chrome button.t:hover { border-color: rgba(242,233,216,.6); }
-  #chrome :focus-visible { outline: 2px solid #ffd59a; outline-offset: 3px; }
-  #cove { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
-  #look { bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); gap: 12px; white-space: nowrap; }
-  #look span { opacity: .72; transition: opacity .6s; }
-  #look b { width: 7px; height: 7px; border-radius: 50%; background: #ffd59a; transition: background .6s, box-shadow .6s; }
-  #look .a, .night #look .n { opacity: 1; }
-  .night #look .a { opacity: .72; }
-  .night #look b { background: #ff9d5c; box-shadow: 0 0 10px 2px rgba(255,140,70,.7); }
-  #how { position: fixed; left: 16px; right: 16px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 56px); z-index: 3; margin: 0; text-align: center;
-    pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 14px rgba(0,0,0,.5); opacity: 0; }
-  .open #how { animation: say 14s ease 1.5s both; }
-  @keyframes say { 0% { opacity: 0; } 9% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
-  #how span { display: none; }
-  #how .mouse { display: inline; }
-  @media (hover: none) and (pointer: coarse) { #how .mouse { display: none; } #how .thumb { display: inline; } }
-  .quest #how .mouse, .quest #how .thumb { display: none; } .quest #how .head { display: inline; }
-
-  html:not(.xr) #XRButton { display: none !important; }
-  .xr #XRButton { position: fixed !important; z-index: 4 !important; bottom: auto !important; top: max(10px, env(safe-area-inset-top)) !important;
-    min-height: 44px; padding: 0 18px !important; width: auto !important; left: 50% !important; transform: translateX(-50%);
-    font: inherit !important; letter-spacing: .06em; color: #f2e9d8 !important; background: rgba(14,13,11,.62) !important;
-    border: 1px solid rgba(242,233,216,.4) !important; border-radius: 9px !important; opacity: 1 !important; }
-  .quest.xr #XRButton { top: 50% !important; transform: translate(-50%,-50%); font-size: 26px !important; padding: 22px 40px !important; }
-  .quest #chrome { opacity: 1; }
-
-  #stick { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .35s; }
-  #stick.on { opacity: 1; }
-  #stick::before { content: ''; position: absolute; left: -62px; top: -62px; width: 124px; height: 124px; border-radius: 50%; border: 1.5px solid rgba(242,233,216,.28); }
-  #stick i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(242,233,216,.26); }
-
-  .window #chrome, .window .arcade-home, .window #how, .inside #how, .bare #chrome, .bare #how, .bare #stick, .bare .arcade-home, .bare #load { display: none !important; }
-  .window { cursor: none; }
-  @media (max-width: 560px) { #cove { padding: 0 11px; } #how { font-size: 12px; } }
-  @media (prefers-reduced-motion: reduce) { #load i { animation: none; } #load { transition-duration: .5s; } }
 </style>
+<link rel="stylesheet" href="../place/place.css?v=1">
 <script>
   // known before the first paint, so nothing flashes up and away again
   { const q = new URLSearchParams(location.search), c = document.documentElement.classList;
@@ -125,8 +74,8 @@
   <a id="cove" href="../">back to the cove</a>
   <button id="look" class="t" type="button" role="switch" aria-checked="false" aria-label="lantern night"><span class="a">afternoon</span><b aria-hidden="true"></b><span class="n">lantern night</span></button>
 </div>
-<script type="module" src="./js/main.js?v=1"></script>
-<script type="module" src="../../hub/shell.js?v=262"></script>
+<script type="module" src="./js/main.js?v=2"></script>
+<script type="module" src="../../hub/shell.js?v=263"></script>
 <script type="module">
   // The shell goes one level up, which from here is the cove. Send its button
   // to the arcade, two levels up. (Its hold on Start still goes to the cove.)

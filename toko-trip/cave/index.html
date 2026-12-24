@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toko Trip — The Cave</title>
+<meta name="description" content="A place to sit: clear water under a hole in the roof, and the same cave by the light of glow-worms. Nothing to win.">
+<meta name="theme-color" content="#0c1213">
+<link rel="icon" href="data:,">
+<style>
+  /* the wait: dark, a hole, and the light coming down through it */
+  html, body { background: #0c1213; }
+  #load { position: fixed; inset: 0; z-index: 10; overflow: hidden; opacity: 1; transition: opacity 2.2s ease; background: radial-gradient(120% 60% at 50% 100%, #1f5a58 0%, #12292a 42%, #0c1213 78%); }
+  .night #load { background: radial-gradient(120% 60% at 50% 100%, #0a2029 0%, #071015 45%, #05080a 80%); }
+  #load i { position: absolute; left: 50%; top: -6vh; width: 44vmin; height: 84vh; margin-left: -20vmin; transform: skewX(-9deg); background: linear-gradient(rgba(255,248,222,.62), rgba(150,236,220,.20) 78%, transparent); filter: blur(12px); animation: low 6s ease-in-out infinite alternate; }
+  .night #load i { background: linear-gradient(rgba(120,170,220,.16), transparent 80%); }
+</style>
+<link rel="stylesheet" href="../place/place.css?v=1">
+<script>
+  // known before the first paint, so nothing flashes up and away again
+  { const q = new URLSearchParams(location.search), c = document.documentElement.classList;
+    if (q.get('window') === '1') c.add('window');
+    if (q.get('look') === 'night') c.add('night');
+    if (/OculusBrowser|Quest/i.test(navigator.userAgent)) c.add('quest'); }
+</script>
+<!-- Every three.js file has ?v=188 on it, the ones it imports by itself
+       included: a new release under an old address is half a release for as
+       long as somebody's cache lasts. Bump them all together. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../vendor/three.webgpu.min.js?v=188",
+      "three/webgpu": "../vendor/three.webgpu.min.js?v=188",
+      "../vendor/three.core.min.js": "../vendor/three.core.min.js?v=188",
+      "../vendor/three.nodes.min.js": "../vendor/three.nodes.min.js?v=188",
+      "../vendor/three.module.min.js": "../vendor/three.module.min.js?v=188",
+      "../vendor/jsm/utils/BufferGeometryUtils.js": "../vendor/jsm/utils/BufferGeometryUtils.js?v=188",
+      "../vendor/jsm/utils/SkeletonUtils.js": "../vendor/jsm/utils/SkeletonUtils.js?v=188",
+      "three/addons/webxr/VRButton.js": "../vendor/jsm/webxr/VRButton.js?v=188",
+      "three/addons/utils/BufferGeometryUtils.js": "../vendor/jsm/utils/BufferGeometryUtils.js?v=188",
+      "three/addons/loaders/GLTFLoader.js": "../vendor/jsm/loaders/GLTFLoader.js?v=188",
+      "three/addons/": "../vendor/jsm/",
+      "three-mesh-bvh": "../vendor/three-mesh-bvh.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="load" role="status">
+  <i></i>
+  <p id="loadline">the cave</p>
+</div>
+<p id="how">
+  <span class="mouse">drag to look · WASD to walk · click the water · C to sit · L for the light</span>
+  <span class="thumb">left thumb walks · right thumb looks · tap the water</span>
+  <span class="head">left stick walks · right stick turns · hold the trigger to step there · A to sit · hold a grip for the light</span>
+</p>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="chrome">
+  <a id="cove" href="../">back to the cove</a>
+  <button id="look" class="t" type="button" role="switch" aria-checked="false" aria-label="glow-worms"><span class="a">noon</span><b aria-hidden="true"></b><span class="n">glow-worms</span></button>
+</div>
+<script type="module" src="./js/main.js?v=1"></script>
+<script type="module" src="../../hub/shell.js?v=263"></script>
+<script type="module">
+  // The shell goes one level up, which from here is the cove. Send its button
+  // to the arcade, two levels up. (Its hold on Start still goes to the cove.)
+  const home = window.__arcadeShell?.home;
+  if (home) {
+    home.href = new URL('../../', location.href).href;
+    const out = e => { if (e.type === 'pointerup' && e.button > 0) return; e.stopImmediatePropagation(); e.preventDefault(); location.href = home.href; };
+    for (const n of ['pointerup', 'touchend']) home.addEventListener(n, out, true);
+  }
+</script>
+</body>
+</html>
