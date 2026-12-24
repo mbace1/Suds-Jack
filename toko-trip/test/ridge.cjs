@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const QUEST = 'Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/154.0 Chrome/154.0 VR Safari/537.36';
-const PARTS = ['sky', 'land', 'near', 'green', 'aloft', 'sound'], CALLS = 30, TRIS = 420000, QUEST_TRIS = 240000;
+const PARTS = ['sky', 'land', 'near', 'green', 'aloft', 'sound'], CALLS = 30, TRIS = 460000, QUEST_TRIS = 240000;
 let pass = 0, fail = 0; const report = {};
 const checker = name => { const out = report[name] = []; return (label, ok) => { out.push(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${label}`); ok ? pass++ : fail++; }; };
 (async () => {
@@ -51,6 +51,9 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     check(`in front it falls away to a sea of cloud ${-place.sea} m down (${place.drop.map(v => v.toFixed(0))})`, place.drop[3] < -15 && place.sea < -25);
     check(`you can stand on the deck, not through the rail, the pine or the table (${place.says})`, place.says.join() === 'true,false,false,false,false');
     check(`walking any way for ten seconds never goes over the edge (lowest ground ${place.low.toFixed(1)} m, ${place.far.toFixed(1)} m out, ${place.over} past the rail)`, !place.over && place.low > -3 && place.far < 10);
+
+    const green = await page.evaluate(() => { const F = __ridge.field, M = __ridge.move, p = __ridge.parts.green.bushes.geometry.attributes.position; let deck = 0, view = 0; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (x > F.DECK.x0 && x < F.DECK.x1 && z > F.DECK.z0 && z < F.DECK.z1 && y > 0) deck++; if (z < F.RAIL.z && Math.abs(x) < -z && y > 1.2 + (F.RAIL.y - 1.2) * z / F.RAIL.z) view++; } return { n: F.BUSHES.length, deck, view, through: F.BUSHES.filter(b => M.canStand(b.x, b.z)).length }; });
+    check(`${green.n} bushes round the deck: none grows through it (${green.deck}), none hides the cloud over the rail (${green.view}), none can be walked through (${green.through})`, green.n >= 12 && !green.deck && !green.view && !green.through);
 
     // one wind: a gust is a thing that travels, and the shader and the sound are told the same thing
     const wind = await page.evaluate(() => { const F = __ridge.field, W = F.WIND, was = F.uTime.value, A = [], B = []; for (let s = 0; s < 240; s += 0.25) { F.uTime.value = 5000 + s; F.windUpdate(5000 + s); A.push(F.gustAt(-W.x * 20, -W.z * 20)); B.push(F.gustAt(0, 0)); }

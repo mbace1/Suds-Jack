@@ -12,7 +12,7 @@ const { uniform, uniformArray, float, vec2, sin, dot, smoothstep, exp, max } = T
 export { rng, smooth, lerp, n3 };
 
 export const TIER = /OculusBrowser|Quest/i.test(navigator.userAgent) || /[?&]quest\b/.test(location.search)
-  ? { name: 'quest', density: 0.62, scale: 1.0, round: 440, out: 124 } : { name: 'desk', density: 1, scale: 1.0, round: 560, out: 184 };
+  ? { name: 'quest', density: 0.5, scale: 1.0, round: 400, out: 116 } : { name: 'desk', density: 1, scale: 1.0, round: 560, out: 184 };
 export const SUN = new THREE.Vector3(-0.30, 0.150, -0.94).normalize(), MOON = new THREE.Vector3(0.50, 0.40, -0.76).normalize();   // toward them
 export const SEA = -34, REACH = 900, WALK_R = 9;
 
@@ -73,7 +73,10 @@ export function groundNormal(x, z, out = new THREE.Vector3(), e = 0.12) { return
 export const dry = (x, z) => (Math.abs(x) < DECK.x1 + 0.35 ? z > RAIL.z + 0.34 : z > -2.3) && Math.abs(z - crestZ(x)) < 6.4;
 export const PINE = { x: -3.55, z: -3.35 }, POLE = { x: 3.15, z: -2.95, h: 3.5 }, LAMP = new THREE.Vector3(-0.98, 0.17, -0.62), TABLE = { x: 0.86, z: -0.30, y: 0.42 };
 export const ROCKS = [[-4.6, -1.0, 0.75, 2], [-5.3, 0.3, 0.42, 5], [4.3, 0.9, 0.62, 7], [3.7, -4.4, 0.95, 11], [-2.2, -5.6, 0.60, 13], [1.4, 4.6, 0.85, 17], [-3.6, 4.4, 0.50, 19], [6.2, -2.9, 1.15, 23], [-7.4, -3.6, 1.3, 29], [5.2, 4.2, 0.40, 31]].map(([x, z, r, s]) => ({ x, z, r, s }));
-export const SOLIDS = [{ x: PINE.x, z: PINE.z, r: 0.45 }, { x: POLE.x, z: POLE.z, r: 0.30 }, { x: LAMP.x, z: LAMP.z, r: 0.26 }, { x: TABLE.x, z: TABLE.z, r: 0.34 }, ...ROCKS.map(r => ({ x: r.x, z: r.z, r: r.r + 0.22 }))];
+// Low bushes, where the wind lets them: in the lee of a rock or against the
+// deck. kind 0 creeping juniper, 1 alpine rose in flower, 2 bilberry gone red.
+export const BUSHES = [[-3.05, -2.55, 0.50, 1], [-4.35, -2.35, 0.71, 0], [-3.15, 0.55, 0.42, 2], [-5.9, -1.5, 0.78, 1], [-4.4, 1.55, 0.65, 0], [-1.35, -4.15, 0.54, 2], [0.75, -3.75, 0.47, 0], [2.35, -3.75, 0.59, 1], [3.05, -0.55, 0.45, 2], [4.75, -3.6, 0.73, 0], [5.15, 0.25, 0.61, 1], [3.35, 2.1, 0.68, 0], [6.9, -1.3, 0.83, 2], [0.2, 3.9, 0.66, 1], [-2.6, 3.5, 0.73, 0], [-6.6, 3.0, 0.89, 2], [7.4, 2.6, 0.94, 0], [2.4, 5.6, 0.71, 2], [-8.6, 0.4, 1.00, 0], [-3.6, -6.6, 0.65, 1]].map(([x, z, r, kind]) => ({ x, z, r, kind }));
+export const SOLIDS = [{ x: PINE.x, z: PINE.z, r: 0.45 }, { x: POLE.x, z: POLE.z, r: 0.30 }, { x: LAMP.x, z: LAMP.z, r: 0.26 }, { x: TABLE.x, z: TABLE.z, r: 0.34 }, ...ROCKS.map(r => ({ x: r.x, z: r.z, r: r.r + 0.22 })), ...BUSHES.map(b => ({ x: b.x, z: b.z, r: b.r * 0.85 }))];
 
 // ---- what moves ------------------------------------------------------------------------------
 export const uTime = uniform(0), uWind = uniform(1);

@@ -15,6 +15,8 @@ mountains.
   arrive late, as they would.
 - **Paper gliders.** Click the air, or point and pull the trigger. The wind has
   it from there.
+- **Low bushes and small stones** round the deck: juniper, alpine rose in
+  flower, bilberry gone red, and a small cairn. The bushes shiver in a gust.
 - **Night** is the second look: stars, the moon, balloons lit like lanterns and
   towns glowing up through the cloud.
 
