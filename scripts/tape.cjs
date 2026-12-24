@@ -13,6 +13,7 @@
 //
 //   module.exports = {
 //     url: '?seed=6',                 // added to the cabinet's path
+//     async before(page, root) { ... }, // optional, before the page loads (page.route)
 //     async ready(p) { ... },         // real time still runs: wait for loading
 //     async start(p) { ... },         // the clock is held: get past the menus
 //     shots: [                        // one after the other, cut hard
@@ -109,6 +110,7 @@ function fake() {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 200)));
   await page.addInitScript(fake);
+  if (tape.before) await tape.before(page, ROOT);        // before the page loads: files a game fetches from elsewhere
   await page.goto(`http://127.0.0.1:${server.address().port}/${tape.path || game.path}${tape.url || ''}`, { waitUntil: 'load' });
   const p = {
     page, W, H, FPS,
