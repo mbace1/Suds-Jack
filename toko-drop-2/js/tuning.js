@@ -7,12 +7,12 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=195';
-import WAVES from './tuning/waves.js?v=195';
-import PICKUPS from './tuning/pickups.js?v=195';
-import { SHOTS } from './tuning/shots.js?v=195';
-import MUSIC from './tuning/music.js?v=195';
-import CLEARED from './tuning/cleared.js?v=195';
+import { SPECIES } from './tuning/species/index.js?v=196';
+import WAVES from './tuning/waves.js?v=196';
+import PICKUPS from './tuning/pickups.js?v=196';
+import { SHOTS } from './tuning/shots.js?v=196';
+import MUSIC from './tuning/music.js?v=196';
+import CLEARED from './tuning/cleared.js?v=196';
 
 export const TUNING = {
   render: {
@@ -1298,12 +1298,22 @@ export const TUNING = {
     // pods drop from the convoy and the bounty (tuning/pickups.js); `color` is each pod's orb (L1, L2).
     weapons: {
       spread:  { l1: { shots: 5, step: 9, rate: 1 }, l2: { shots: 7, step: 11, rate: 1 }, color: [0xffcc44, 0xffee11] },
-      burst:   { l1: { rounds: 4, rate: 2.0 }, l2: { rounds: 6, rate: 2.2 }, color: [0x44ffcc, 0x11ffee] },
-      laser:   { l1: { rails: 1, rate: 1 }, l2: { rails: 2, railGap: 0.55, rate: 1.5 }, color: [0xff3355, 0xff1133] },
+      // v196 (owner, 23 Dec: weapon strength may change): `rate` × the gun's period, `dmg` a shot takes (1 where not said),
+      // `reach` m it flies. The numbers before are `weaponsWas`; `weaponsNew: false` plays them.
+      //   LASER goes on through what it hits, each body once: line them up. BURST thumps, `over` of its cycle, then a gap:
+      //   move in the gap. SHOTGUN is slow, heavy and short: stand close. SPREAD, RAPID and the bare gun are as they were
+      burst:   { l1: { rounds: 7, rate: 3, over: 0.44 }, l2: { rounds: 10, rate: 3.6, over: 0.5 }, color: [0x44ffcc, 0x11ffee] },
+      laser:   { l1: { rails: 1, rate: 1.2, dmg: 2, pierce: true }, l2: { rails: 2, railGap: 0.35, rate: 1.7, dmg: 2, pierce: true }, color: [0xff3355, 0xff1133] },
       rapid:   { l1: { rate: 0.45 }, l2: { rate: 0.30 }, color: [0xaa55ff, 0xcc22ff] },
-      shotgun: { l1: { pellets: 5, spread: 0.45, rate: 1.55 }, l2: { pellets: 7, spread: 0.5, rate: 1.5 }, color: [0xff8833, 0xffaa22] },
+      shotgun: { l1: { pellets: 7, spread: 0.36, rate: 3.2, dmg: 2, reach: 10 }, l2: { pellets: 9, spread: 0.4, rate: 3.1, dmg: 2, reach: 10 }, color: [0xff8833, 0xffaa22] },
       hitCostsLevel: true,
       favourUnheld: 0.7,     // how strongly a drop favours a family you are NOT holding
+    },
+    weaponsNew: true,
+    weaponsWas: {   // 1.x's, up to v195
+      burst:   { l1: { rounds: 4, rate: 2.0 }, l2: { rounds: 6, rate: 2.2 } },
+      laser:   { l1: { rails: 1, rate: 1 }, l2: { rails: 2, railGap: 0.55, rate: 1.5 } },
+      shotgun: { l1: { pellets: 5, spread: 0.45, rate: 1.55 }, l2: { pellets: 7, spread: 0.5, rate: 1.5 } },
     },
     // 1.x's squash spring, per 60 Hz step (player.js:362-365): a dash
     // stretches it tall (player.js:252), a hit flattens it (player.js:241)
@@ -2110,3 +2120,14 @@ export const TUNING = {
     room: { who: 'all', density: 0.4, others: 0.25, near: 3, cap: 6 },   // a level's own `hard` overrides these
   },
 };
+
+// v196: THE TWO FLOORS THAT HID THE FIGHT. Measured round every shot and gel, the ice (v145 and v149's snow over the
+// whole sheet) stood 1.2 : 1 against them, the core's grid drew the eye before any of them. `calmFloors.on: false` is v195's.
+// ICE: the snow the owner asked for stays, banked deep along the rail and blown off the middle, which is darker, bluer
+// ice. CORE: the same machine, its lines, pads and rotor dimmer than the smallest shot
+TUNING.calmFloors = { on: true,
+  floor: { ice: { base: [0.15, 0.31, 0.50], deep: [0.07, 0.18, 0.35], snow: { at: 0.67, bank: { reach: 3 }, dust: { k: 0.12 }, spindrift: { k: 0.1 } }, bubble: { keep: 0.15 } },
+           core: { tiles: { line_: [0.7, 0.14, 0.52], lineGlow: 0.16, padGlow: 0.2, washGlow: 0.6, under: { edgeK: 0.35, haloK: 0.6, waveK: 1.0, metal: [0.007, 0.004, 0.012] } } } },
+  light: { core: { heroKey: [0.85, 0.80, 0.85] } } };
+const over = (to, from) => { for (const k in from) if (from[k] && typeof from[k] === 'object' && !Array.isArray(from[k])) over(to[k] ??= {}, from[k]); else to[k] = from[k]; };
+if (TUNING.calmFloors.on) over(TUNING.worlds, { floor: TUNING.calmFloors.floor, light: TUNING.calmFloors.light });

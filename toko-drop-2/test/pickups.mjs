@@ -8,11 +8,11 @@
 //
 // Usage: node test/pickups.mjs           (exit 1 on any failure)
 import { existsSync, readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../js/sim/world.js?v=195';
-import { TUNING as T } from '../js/tuning.js?v=195';
-import * as PK from '../js/sim/pickups.js?v=195';
-import { invincible } from '../js/sim/hero.js?v=195';
-import { waveKind } from '../js/sim/director/arcade.js?v=195';
+import { createWorld, step, api } from '../js/sim/world.js?v=196';
+import { TUNING as T } from '../js/tuning.js?v=196';
+import * as PK from '../js/sim/pickups.js?v=196';
+import { invincible } from '../js/sim/hero.js?v=196';
+import { waveKind } from '../js/sim/director/arcade.js?v=196';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -364,8 +364,8 @@ const mothBullet = (w, m) => w.bullets.push({ hero: true, x: m.x, z: m.z, px: m.
     C.speed.base === 5.5 && C.speed.rand === 2 && C.gap === 1.4);
   check('…swaying (3–8) × sin((0.7–1.7) t + φ); escaped past 5 outside; hit at 0.32 + the bullet (main.js:2331-2333, 2379, 10766)',
     C.sway.amp.join() === '3,5' && C.sway.freq.join() === '0.7,1' && C.escape === 5 && C.r === 0.32);
-  check('…a shot moth drops 55% pod / 25% nugget / 20% ×2, drifting 0.8–1.4 u/s for 7 s; the clean sweep a pod for 12 s (main.js:10786-10808)',
-    C.drop.pod === 0.55 && C.drop.score === 0.25 && C.drop.life === 7 && C.drop.drift.join() === '0.8,0.6' && C.sweepLife === 12);
+  check('…a shot moth drops 35% pod / 45% nugget / 20% ×2 (55/25/20 in 1.x), drifting 0.8–1.4 u/s for 7 s; the clean sweep a pod for 12 s (main.js:10786-10808)',
+    C.drop.pod === 0.35 && C.drop.score === 0.45 && C.drop.life === 7 && C.drop.drift.join() === '0.8,0.6' && C.sweepLife === 12);
 
   // when, and the formation
   const counts = new Set(), edges = new Set();
@@ -430,8 +430,8 @@ const mothBullet = (w, m) => w.bullets.push({ hero: true, x: m.x, z: m.z, px: m.
     const sp = Math.hypot(it.vx, it.vz); if (!(sp >= 0.8 && sp < 1.4)) driftOk = false;
     if (v.score !== 0 || v.kills !== 0 || v.streak !== 0 || ev.clean) quiet = false;
   }
-  check(`a shot moth drops 55% a pod, 25% a nugget, 20% a ×2 (${tally.pod} / ${tally.score} / ${tally.scoremult} of 3000)`,
-    Math.abs(tally.pod / 3000 - 0.55) < 0.03 && Math.abs(tally.score / 3000 - 0.25) < 0.025 && Math.abs(tally.scoremult / 3000 - 0.2) < 0.025);
+  check(`a shot moth drops 35% a pod, 45% a nugget, 20% a ×2 (${tally.pod} / ${tally.score} / ${tally.scoremult} of 3000)`,
+    Math.abs(tally.pod / 3000 - 0.35) < 0.03 && Math.abs(tally.score / 3000 - 0.45) < 0.025 && Math.abs(tally.scoremult / 3000 - 0.2) < 0.025);
   check('…drifting 0.8–1.4 u/s for 7 s', lifeOk && driftOk);
   check('…and never scores or touches the streak', quiet);
   const hit = shoot(3);
