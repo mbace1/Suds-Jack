@@ -48,14 +48,25 @@
   <canvas id="ui"></canvas>
   <div id="mood-name"></div>
 
-  <!-- three r180 from a local vendor/ copy, not the CDN — same rule sudsjack
+  <!-- three r188 from a local vendor/ copy, not the CDN — same rule sudsjack
        and hyperdagger landed on (offline workers and captive networks both
        punish a CDN import; a beach should not need a signal) -->
+  <!-- Every three.js file has ?v=188 on it, the ones it imports by itself
+       included: a new release under an old address is half a release for as
+       long as somebody's cache lasts. Bump them all together. -->
   <script type="importmap">
   {
     "imports": {
-      "three": "./vendor/three.webgpu.min.js",
-      "three/webgpu": "./vendor/three.webgpu.min.js",
+      "three": "./vendor/three.webgpu.min.js?v=188",
+      "three/webgpu": "./vendor/three.webgpu.min.js?v=188",
+      "./vendor/three.core.min.js": "./vendor/three.core.min.js?v=188",
+      "./vendor/three.nodes.min.js": "./vendor/three.nodes.min.js?v=188",
+      "./vendor/three.module.min.js": "./vendor/three.module.min.js?v=188",
+      "./vendor/jsm/utils/BufferGeometryUtils.js": "./vendor/jsm/utils/BufferGeometryUtils.js?v=188",
+      "./vendor/jsm/utils/SkeletonUtils.js": "./vendor/jsm/utils/SkeletonUtils.js?v=188",
+      "three/addons/webxr/VRButton.js": "./vendor/jsm/webxr/VRButton.js?v=188",
+      "three/addons/utils/BufferGeometryUtils.js": "./vendor/jsm/utils/BufferGeometryUtils.js?v=188",
+      "three/addons/loaders/GLTFLoader.js": "./vendor/jsm/loaders/GLTFLoader.js?v=188",
       "three/addons/": "./vendor/jsm/",
       "three-mesh-bvh": "./vendor/three-mesh-bvh.module.js"
     }

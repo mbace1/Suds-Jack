@@ -39,5 +39,5 @@ it as it plays. See `audio/README.md`.
 
 ## three.js and three-mesh-bvh
 
-three.js r180 (MIT) and three-mesh-bvh (MIT, Copyright (c) 2018 Garrett
+three.js r188 (MIT) and three-mesh-bvh (MIT, Copyright (c) 2018 Garrett
 Johnson) are vendored under `vendor/`, each with its licence beside it.
