@@ -6,9 +6,9 @@
 // coming straight at it: it steps off the line. A ring closing on it that it
 // cannot walk out of: it dashes. A hopper about to land on it: it is gone
 // before the landing. The three skills that set the grade lines never plan.
-import { createWorld, step } from '../js/sim/world.js?v=194';
-import { TUNING as T } from '../js/tuning.js?v=194';
-import * as fire from '../js/sim/fire.js?v=194';
+import { createWorld, step } from '../js/sim/world.js?v=197';
+import { TUNING as T } from '../js/tuning.js?v=197';
+import * as fire from '../js/sim/fire.js?v=197';
 import { SKILLS, plan, think, prng, sight } from '../scripts/bot.mjs';
 
 let failed = 0, passed = 0;
@@ -97,6 +97,17 @@ function floor() {
   w.gels.push({ alive: true, state: 'active', kind: 'hoppa', x: 6, z: 0, r: S.radius, velX: 0, velZ: 0, s: { state: 'hop', t: 0.3, tx: 0, tz: 0, y: 2 } });
   const p = plan(w, 0, 0, false), clear = 0.3 * T.hero.speed * Math.hypot(p.mx, p.mz);
   check('a hopper about to land where it stands: it is out from under before the landing', clear > S.radius + T.gel.contactRadius, `${clear.toFixed(2)} u in 0.3 s`);
+}
+
+{
+  // v195: a BULWARK's plate is read in ARCADE too: with the plate square to it, a reader goes round and shoots past the
+  // rim, the same way it does in a room; one that reads nothing stands and shoots the plate
+  const at = (mode, reads) => { const w = floor(); w.mode = mode;
+    w.gels.push({ alive: true, state: 'active', kind: 'bulwark', x: 6, z: 0, r: T.species.bulwark.radius, velX: 0, velZ: 0, faceX: -1, faceZ: 0, s: {} });
+    return think(w, { quarry: null, lineup: null, seen: new WeakMap(), rnd: () => 0.5 }, { ...SKILLS.expert, reads, noise: 0, jitter: 0 }); };
+  const off = (q) => Math.abs(q.az) / Math.hypot(q.ax, q.az), arcade = at('arcade', 1), room = at('campaign', 1), blind = at('arcade', 0);
+  check('a BULWARK\'s plate: ARCADE\'s reader goes round it and aims for its rim, as the campaign\'s does', Math.abs(arcade.mz) > 0.5 && off(arcade) > 0.05 && Math.abs(room.mz) > 0.5 && off(room) > 0.05, JSON.stringify([arcade, room]));
+  check('and one that reads nothing shoots it square', off(blind) < 0.01 && Math.abs(blind.mz) < 0.3, JSON.stringify(blind));
 }
 
 {

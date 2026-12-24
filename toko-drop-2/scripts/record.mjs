@@ -21,12 +21,14 @@
 //               no dash) — a thumb whose flicks often read near may want the
 //               flick's floors lower (TUNING.input.flick)
 //
+//   the weapons (v195 on) how long each was held, and the hits taken with it
+//
 //   node scripts/record.mjs record.txt
 //   node scripts/record.mjs record.txt --since 61     only entries from v61 on
 import { readFileSync } from 'node:fs';
-import { unpack } from '../js/record.js?v=194';
-import { TUNING as T } from '../js/tuning.js?v=194';
-import { rooms } from '../js/sim/director/campaign.js?v=194';
+import { unpack } from '../js/record.js?v=197';
+import { TUNING as T } from '../js/tuning.js?v=197';
+import { rooms } from '../js/sim/director/campaign.js?v=197';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
 const file = args.find((a) => !a.startsWith('--') && a !== opt('--since', null));
@@ -104,6 +106,15 @@ for (const [kind, name] of [['a', 'ARCADE'], ['h', 'HARDCADE']]) {
   }
   console.log(`  lives lost by the world's wave (1-${PER}, ${PER} is its boss), and what took them:`);
   for (const wn of Object.keys(byWorld).map(Number).sort((a, b) => a - b)) console.log(`    world ${wn}: ${byWorld[wn].waves.join(' ')}   ${list(byWorld[wn].what).split(', ').slice(0, 4).join(', ')}`);
+}
+
+// ── the weapons (v195) ─────────────────────────────────────────────────
+const armed = all.filter((e) => e.wp);
+if (armed.length) {
+  console.log(`\nTHE WEAPONS — ${armed.length} of ${all.length} entries say what was in hand (from v195)`);
+  const sum = {}; for (const e of armed) for (const [f, [s, x]] of Object.entries(e.wp)) { const o = (sum[f] ??= { s: 0, x: 0, n: 0 }); o.s += s; o.x += x; o.n++; }
+  const tot = Object.values(sum).reduce((a, o) => a + o.s, 0) || 1;
+  for (const [f, o] of Object.entries(sum).sort((a, b) => b[1].s - a[1].s)) console.log(`  ${f.padEnd(8)} held ${String(Math.round(o.s)).padStart(5)} s (${String(Math.round((100 * o.s) / tot)).padStart(3)}%) in ${o.n} entries · ${o.x} hits taken, ${o.s ? (o.x / (o.s / 60)).toFixed(1) : '–'} a minute`);
 }
 
 // ── the phone (v63) ────────────────────────────────────────────────────

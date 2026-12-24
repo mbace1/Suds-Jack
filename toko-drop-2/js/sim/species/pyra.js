@@ -100,7 +100,7 @@ export default {
   // nothing.
   onHit(w, g, b, api) {
     if (g.shield) return;
-    loseTo(w, g, api.S(g), g.hp - api.T.bullets.heroDamage);
+    loseTo(w, g, api.S(g), g.hp - (b.dmg ?? api.T.bullets.heroDamage));
   },
 
   // whatever took its last hp without a shot (a CUT) took its holes too; a

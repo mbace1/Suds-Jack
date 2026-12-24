@@ -8,14 +8,15 @@
 // ORACLE: 1.x's own code, transcribed with 1.x's literals and fed the same
 // random stream.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=194';
-import { TUNING as T } from '../../js/tuning.js?v=194';
-import { waveScale } from '../../js/sim/director/arcade.js?v=194';
-import { makeRng } from '../../js/sim/rng.js?v=194';
-import behaviour from '../../js/sim/species/purpmini.js?v=194';
-import look from '../../js/render/looks/purpmini.js?v=194';
-import purpLook from '../../js/render/looks/purp.js?v=194';
+import { createWorld, step, api } from '../../js/sim/world.js?v=197';
+import { TUNING as T } from '../../js/tuning.js?v=197';
+import { waveScale } from '../../js/sim/director/arcade.js?v=197';
+import { makeRng } from '../../js/sim/rng.js?v=197';
+import behaviour from '../../js/sim/species/purpmini.js?v=197';
+import look from '../../js/render/looks/purpmini.js?v=197';
+import purpLook from '../../js/render/looks/purp.js?v=197';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
+T.waves.shapes.on = false;   // v197: 1.x's brood, uncapped (test/shapes.mjs has the cap)
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

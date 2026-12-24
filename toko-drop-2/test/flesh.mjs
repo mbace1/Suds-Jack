@@ -3,8 +3,8 @@
 //   a shot dents it first and digs after; holes stay apart till more shots join them; shots on one line dig through; its
 //   skin is always closed; alive it hangs together however it is cut, and stands where it stood; when it ends it is in the
 //   parts it was cut into, each with its own flesh, and they fall, and lie on the floor
-import { TUNING } from '../js/tuning.js?v=194';
-import { Flesh } from '../js/render/flesh.js?v=194';
+import { TUNING } from '../js/tuning.js?v=197';
+import { Flesh } from '../js/render/flesh.js?v=197';
 
 const C = TUNING.death.flesh; let bad = 0, n = 0;
 const check = (what, ok, more = '') => { n++; if (!ok) { bad++; console.log(`✘ ${what} ${more}`); } };

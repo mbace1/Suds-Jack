@@ -14,25 +14,25 @@
 // moves, then everything is tested, against post-move positions.
 //
 // Modes: 'arcade', 'hardcade' (corpses fire back) and 'survival'.
-import { TUNING } from '../tuning.js?v=194';
-import { press, pressReset } from './press.js?v=194';
-import { makeRng } from './rng.js?v=194';
-import { BEHAVIOUR } from './species/index.js?v=194';
-import { armoured, baseOf } from './species/bosskit.js?v=194';
-import { DIRECTORS } from './director/index.js?v=194';
-import * as fire from './fire.js?v=194';
-import { makeHero, heroStep, applyPull, hurtHero, invincible } from './hero.js?v=194';
-import { swarmForces, resolveCrowd } from './crowd.js?v=194';
-import { revengeColor } from './color.js?v=194';
-import * as pickups from './pickups.js?v=194';
-import * as worlds from './worlds.js?v=194';
-import * as reshape from './reshape.js?v=194';
-import { Arena, levelShape, levelMoves, levelEnvelope, KIND } from './shape.js?v=194';
-import * as rules from './rules.js?v=194';
-import * as heat from './heat.js?v=194';
-import * as formation from './formation.js?v=194';
-import * as posts from './posts.js?v=194';
-import * as slam from './slam.js?v=194';
+import { TUNING } from '../tuning.js?v=197';
+import { press, pressReset } from './press.js?v=197';
+import { makeRng } from './rng.js?v=197';
+import { BEHAVIOUR } from './species/index.js?v=197';
+import { armoured, baseOf } from './species/bosskit.js?v=197';
+import { DIRECTORS } from './director/index.js?v=197';
+import * as fire from './fire.js?v=197';
+import { makeHero, heroStep, applyPull, hurtHero, invincible } from './hero.js?v=197';
+import { swarmForces, resolveCrowd } from './crowd.js?v=197';
+import { revengeColor } from './color.js?v=197';
+import * as pickups from './pickups.js?v=197';
+import * as worlds from './worlds.js?v=197';
+import * as reshape from './reshape.js?v=197';
+import { Arena, levelShape, levelMoves, levelEnvelope, KIND } from './shape.js?v=197';
+import * as rules from './rules.js?v=197';
+import * as heat from './heat.js?v=197';
+import * as formation from './formation.js?v=197';
+import * as posts from './posts.js?v=197';
+import * as slam from './slam.js?v=197';
 
 const T = TUNING;
 
@@ -494,7 +494,7 @@ function heroBulletsHit(w) {
       if (!g.alive || g.state !== 'active') continue;
       const B = BEHAVIOUR[g.kind];
       const touching = B.hitTest ? B.hitTest(w, g, b.x, b.z, b.r) : Math.hypot(g.x - b.x, g.z - b.z) < b.r + g.r;
-      if (!touching) continue;
+      if (!touching || b.went?.includes(g.id)) continue;   // v196: a LASER's shot hits each body once
       // a campaign room's ORDER: not this one's turn, so the shot is spent on it and nothing else happens
       if (g.locked) { b.dead = true; w.events.push({ type: 'block', x: b.x, z: b.z, id: g.id, by: 'locked' }); break; }
       const res = B.onHit?.(w, g, b, api);
@@ -503,11 +503,13 @@ function heroBulletsHit(w) {
       if (res === 'block' || g.shield) { w.events.push({ type: 'block', x: b.x, z: b.z, id: g.id, by: res === 'block' ? 'plate' : 'aura' }); break; }
       // v157: a STRATEGIC boss outside its window (tuning/bosskinds.js): the shot clinks off
       if (armoured(w, g, B)) { w.events.push({ type: 'block', x: b.x, z: b.z, id: g.id, by: 'armour' }); break; }
-      g.hp -= T.bullets.heroDamage;
+      const dmg = b.dmg ?? T.bullets.heroDamage;
+      g.hp -= dmg;
       g.flash = T.gel.flash;
       g.sqV += T.gel.sq.hit;
-      w.events.push({ type: 'hit', x: b.x, z: b.z, id: g.id, kind: g.kind, vx: b.vx, vz: b.vz });   // v190: which way it flew, for the cut it makes (render/flesh.js)
+      w.events.push({ type: 'hit', x: b.x, z: b.z, id: g.id, kind: g.kind, vx: b.vx, vz: b.vz, fam: b.fam, ...(dmg !== 1 ? { dmg } : {}) });   // v190: which way it flew, for the cut it makes (render/flesh.js); v195: and what fired it
       if (g.hp <= 0) kill(w, g, 'hero');
+      if (b.went) { b.went.push(g.id); b.dead = false; continue; }   // v196: and goes on; a plate, an aura, a shell or a post stops it
       break;
     }
   }

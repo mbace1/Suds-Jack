@@ -4,9 +4,9 @@
 //   · it keeps going: jobs come until the strikes or the three-hour clock end
 //     it, and the deck never runs out (made cards fill what the written lack)
 //   · every job's clock is a little shorter than the last (`ramp`)
-//   · stars for how far it went (5, 10, 15 jobs), struck out or not; the best
+//   · stars for how far it went (5, 11, 17 jobs), struck out or not; the best
 //     is jobs, not euros
-//   · measured: the two bots the ladder is measured with, and a band
+//   · measured: the players the ladder is measured with (bots.mjs), and a band
 //
 //   node toko-move/test/long.mjs
 import assert from 'node:assert/strict';
@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import * as J from '../js/journey.js';
 import { RUNS, LONG, BY_ID, ORDER, loadRuns, unlocked, starsFor, record } from '../js/runs.js';
 import { buildRealHelsinki } from '../js/real-helsinki.js';
+import { BOTS } from './bots.mjs';
 
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
@@ -27,20 +28,15 @@ ok(ORDER.join() === 'easy,medium,hard,night' && !RUNS.includes(LONG) && BY_ID.lo
   const a = record('long', { delivered: 7, target: 99, late: 3, score: 90, failed: true }, s), b = record('long', { delivered: 4, target: 99, late: 1, score: 40 }, s);
   ok(a.stars === 1 && a.newBest && loadRuns(s).long.best === 7 && b.stars === 0 && !b.newBest && loadRuns(s).long.best === 7 && loadRuns(s).long.plays === 2,
     'stars for how far it went, struck out or not; the best is jobs (7), and a shorter shift does not lower it'); }
-ok(starsFor(LONG, { delivered: 4 }) === 0 && starsFor(LONG, { delivered: 5 }) === 1 && starsFor(LONG, { delivered: 12 }) === 2 && starsFor(LONG, { delivered: 15, failed: true }) === 3, 'one star at 5 jobs, two at 10, three at 15');
+ok(starsFor(LONG, { delivered: 4 }) === 0 && starsFor(LONG, { delivered: 5 }) === 1 && starsFor(LONG, { delivered: 12 }) === 2 && starsFor(LONG, { delivered: 17, failed: true }) === 3, 'one star at 5 jobs, two at 11, three at 17');
 
 // it keeps going
-const POL = {
-  reader: c => c.kind === 'route' && c.options[0].hop ? c.options.map((o, k) => [o.hop.total + Math.max(0, -(o.hop.cash || 0)) * 25, k]).sort((a, b) => a[0] - b[0])[0][1]
-    : c.kind === 'story' || c.kind === 'halt' ? c.options.map((o, k) => [o.price + (/job gone/.test(`${o.stakes?.win} ${o.stakes?.sure}`) ? 1e6 : 0), k]).sort((a, b) => a[0] - b[0])[0][1] : 0,
-  left: () => 0,
-};
 const run = { ...LONG, perkPool: ['shoes', 'pass', 'map'] };
 const band = {}, limits = [];
-for (const pol of ['reader', 'left']) { const jobs = []; let struck = 0, timed = 0;
+for (const pol of ['reader', 'left', 'careful', 'greedy']) { const jobs = []; let struck = 0, timed = 0;
   for (let seed = 1; seed <= 60; seed++) { const s = J.newRun(net, run, 9000 + seed); let st = 0, last = null;
     while (s.phase !== 'end' && st++ < 3000) { const c = J.card(net, s); if (!c) break;
-      const r = J.choose(net, s, POL[pol](c, s)); assert.ok(!r.error, r.error); assert.equal(J.check(net, s).length, 0, J.check(net, s).join());
+      const r = J.choose(net, s, BOTS[pol](c, s)); assert.ok(!r.error, r.error); assert.equal(J.check(net, s).length, 0, J.check(net, s).join());
       if (pol === 'reader' && s.job && s.job !== last) { last = s.job; limits.push([s.done, s.job.limit / s.job.best]); } }
     assert.equal(s.phase, 'end'); jobs.push(s.done); if (s.failed) struck++; else { timed++; assert.equal(s.clock, J.shiftSecondsOf(s)); } }
   jobs.sort((a, b) => a - b); band[pol] = { median: jobs[30], best: jobs[59], struck, timed }; }
@@ -48,8 +44,10 @@ ok(band.reader.struck > 0 && band.reader.timed > 0 && band.left.struck > 0, `it 
 ok(J.newRun(net, run, 3).deck.length === LONG.cards && J.newRun(net, run, 3).deck.every(d => d.card), `the deck never runs out: ${LONG.cards} cards, the written ones and made ones after`);
 const early = limits.filter(([d]) => d <= 1).map(x => x[1]), late = limits.filter(([d]) => d >= 8).map(x => x[1]), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 ok(late.length && mean(late) < mean(early) * 0.85, `every clock a little shorter: ${mean(early).toFixed(2)}× the best route on the first jobs, ${mean(late).toFixed(2)}× from the ninth`);
-ok(band.reader.median >= band.left.median && band.reader.median >= 7 && band.reader.median <= 14 && band.left.median >= 5, `measured, median jobs: reader ${band.reader.median} (best ${band.reader.best}), tapper ${band.left.median} (best ${band.left.best})`);
-ok(band.reader.best < 25, 'and nobody runs it forever');
+// (v3.31: the clocks know the parcel, so everyone goes further: the reader was at 12, the tapper at 8)
+ok(band.reader.median > band.left.median && band.reader.median >= 12 && band.reader.median <= 18 && band.left.median >= 8 && band.left.median <= 14, `measured, median jobs: reader ${band.reader.median} (best ${band.reader.best}), tapper ${band.left.median} (best ${band.left.best})`);
+ok(band.careful.median > band.greedy.median + 3, `and the careful go further than the greedy: ${band.careful.median} jobs against ${band.greedy.median}`);
+ok(Math.max(...Object.values(band).map(b => b.best)) < 25, 'and nobody runs it forever');
 
 // ── v3.30: its stars open the trade-offs for good, and the result is a line to send
 import { PERKS, PERK_ORDER, LONG_PERKS, perkPool, MISSIONS, missionRun } from '../js/missions.js';
@@ -68,5 +66,5 @@ ok(longShare({ results: ['ok', 'ok', 'late', 'ok', 'ok'], score: 88, stars: 1, p
 { const won = pool => { let n = 0; for (let seed = 1; seed <= 60; seed++) { const s = J.newRun(net, { ...BY_ID.medium, perkPool: pool }, 7000 + seed); let st = 0; while (s.phase !== 'end' && st++ < 600) { J.card(net, s); J.choose(net, s, 0); } if (J.complete(s)) n++; } return n; };
   const plain = won(perkPool(0, 0)), opened = won(perkPool(0, 3));
   ok(Math.abs(opened - plain) <= 5, `and tapping the first button is no worse off for having opened them: MEDIUM ${plain}/60 before, ${opened}/60 with all six`); }
-console.log(`  long: reader ${JSON.stringify(band.reader)} · tapper ${JSON.stringify(band.left)}`);
+console.log(`  long: reader ${JSON.stringify(band.reader)} · tapper ${JSON.stringify(band.left)} · careful ${JSON.stringify(band.careful)} · greedy ${JSON.stringify(band.greedy)}`);
 console.log(`long: ${n} checks passed`);

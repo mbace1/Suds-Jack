@@ -3,11 +3,11 @@
 // later worlds are bigger and some of their bodies arrive heavy.
 //
 //   node test/worlds.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=194';
-import { TUNING as T } from '../js/tuning.js?v=194';
-import * as worlds from '../js/sim/worlds.js?v=194';
-import { pressure, schedule, waveKind } from '../js/sim/director/arcade.js?v=194';
-import { makeRng } from '../js/sim/rng.js?v=194';
+import { createWorld, step, api } from '../js/sim/world.js?v=197';
+import { TUNING as T } from '../js/tuning.js?v=197';
+import * as worlds from '../js/sim/worlds.js?v=197';
+import { pressure, schedule, waveKind } from '../js/sim/director/arcade.js?v=197';
+import { makeRng } from '../js/sim/rng.js?v=197';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -77,6 +77,7 @@ const runFor = (w, s, inp = IDLE) => { const log = []; for (let i = 0; i < Math.
 {
   const D = worlds.arenaFor(2, 'landscape');
   let normal = 0, heavy = 0, bad = [], w;
+  T.waves.shapes.on = false;   // v197: the draw's own bodies (a shape's small ones are on top of it)
   const F = [];
   for (let seed = 11; seed < 31; seed++) {   // v188: twenty seeds; six drew about 100 plain bodies, 0.35 give or take 0.05
   w = createWorld({ seed, mode: 'arcade', shape: 'landscape', world: 2 });
@@ -100,6 +101,7 @@ const runFor = (w, s, inp = IDLE) => { const log = []; for (let i = 0; i < Math.
   }
   }
   const share = heavy / Math.max(1, heavy + normal);
+  T.waves.shapes.on = true;
   check('about 35% of world 2\'s plain bodies arrive heavy', Math.abs(share - 0.35) < 0.08, `${heavy}/${heavy + normal} = ${share.toFixed(2)}`);
   check('a heavy body is its size class: a brute 1.3× as big with 2× the hp, a tank 1.65× with 4× (v105)', heavy > 0 && !bad.length, bad.slice(0, 3).join('; '));
   check('every body lands on the floor', F.every(([x, z]) => Math.abs(x) <= w.hx && Math.abs(z) <= w.hz));
@@ -172,7 +174,11 @@ const runFor = (w, s, inp = IDLE) => { const log = []; for (let i = 0; i < Math.
 // ── v193: a world's giant is one of its own, and the first minute has a big cube ─────
 {
   const H = T.sizes.draw.show, seen = (w, s, each) => { const got = new Set(); w.hero.invinc = 1e9; for (let i = 0; i < s / dt; i++) { step(w, IDLE); for (const g of w.gels) if (!got.has(g.id)) { got.add(g.id); each(g); } } };
-  for (const world of [2, 7, 8]) { const G = T.worlds.list[world - 1].giant, c = {}; let n = 0, own = 0; for (let s = 1; s <= 40; s++) { const w = createWorld({ seed: s * 13 + world, mode: 'arcade', world }); seen(w, 45, (g) => { if (g.size !== 5) return; n++; c[g.kind] = (c[g.kind] ?? 0) + 1; if (G.kinds.includes(g.kind)) own++; }); }
+  // v197: over the world's seven waves, each body gone 4 s after it lands, as a player clears them: a shaped wave has more
+  // in it, so a fixed 45 s of nobody shooting (as before) saw fewer waves, not other giants
+  for (const world of [2, 7, 8]) { const G = T.worlds.list[world - 1].giant, c = {}; let n = 0, own = 0;
+    for (let s = 1; s <= 30; s++) { const w = createWorld({ seed: s * 13 + world, mode: 'arcade', world }), got = new Set();
+      for (let i = 0; i < 90 / dt && w.wave <= (world - 1) * 8 + 7; i++) { w.hero.invinc = 9; step(w, IDLE); for (const g of w.gels) { if (!got.has(g.id)) { got.add(g.id); if (g.size === 5) { n++; c[g.kind] = (c[g.kind] ?? 0) + 1; if (G.kinds.includes(g.kind)) own++; } } if (g.t > 4) g.alive = false; } } }
     check(`world ${world}: most giants are its own gel (${G.kinds})`, n > 3 && own / n >= 0.6, JSON.stringify(c)); }
   // (in the wave as laid out or already on its way in: an idle hero's floor fills up, and its later fronts wait)
   let shown = 0, not = ''; for (let s = 1; s <= 60; s++) { const w = createWorld({ seed: s, mode: 'arcade' }), is = (q) => q.kind === H.kind && q.size === H.size && (q.hp ?? q.maxHp) >= H.hp - 1; let got = false; w.hero.invinc = 1e9; for (let i = 0; i < 60 / dt && w.wave <= H.wave && !got; i++) { step(w, IDLE); got = w.wave === H.wave && (w.dir.queue.some(is) || w.gels.some(is)); } if (got) shown++; else not += ` ${s}`; }

@@ -11,11 +11,11 @@
 // every step's position, spin and squash must match 1.x's frame for frame.
 import { readFileSync } from 'node:fs';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=194';
-import { TUNING as T } from '../../js/tuning.js?v=194';
-import { BEHAVIOUR } from '../../js/sim/species/index.js?v=194';
-import behaviour from '../../js/sim/species/shepherd.js?v=194';
-import look from '../../js/render/looks/shepherd.js?v=194';
+import { createWorld, step, api } from '../../js/sim/world.js?v=197';
+import { TUNING as T } from '../../js/tuning.js?v=197';
+import { BEHAVIOUR } from '../../js/sim/species/index.js?v=197';
+import behaviour from '../../js/sim/species/shepherd.js?v=197';
+import look from '../../js/render/looks/shepherd.js?v=197';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -58,7 +58,7 @@ const run = (w, n, input = IDLE) => { for (let i = 0; i < n; i++) step(w, input)
 
 // ── the CFG row and its own numbers ──────────────────────────────────
 {
-  check('CFG: radius 0.6, hp 3, speed 1.6, teal 0x66ffcc (1.x enemy.js:624)', S.radius === 0.6 && S.hp === 3 && S.speed === 1.6 && S.color === 0x66ffcc);
+  check('CFG: radius 0.6, hp 3, speed 1.6, green 0x5dff9e (v195; 1.x enemy.js:624)', S.radius === 0.6 && S.hp === 3 && S.speed === 1.6 && S.color === 0x5dff9e);
   check('CFG: no gun, never fires (1.x enemy.js:624, 2788-2790)', S.bulletColor === null && S.fireInterval === null);
   check('its own body (a spire), HERDER, harmless to touch in classic (not in MELEE_TYPES), not a biter',
     S.family === 'custom' && S.role === 'HERDER' && S.contact === false && S.revenge === null && !S.noHpMult);
@@ -77,8 +77,8 @@ const run = (w, n, input = IDLE) => { for (let i = 0; i < n; i++) step(w, input)
     && S.deathSound.noiseVol === 0.09 && S.deathSound.noiseDur === 0.13);
   check('the spire: ConeGeometry(0.75 r, 2.6 r, 6) in the omega satin — roughness 0.04, transmission 0.40, wobble 0.35 (enemy.js:323, 786; tuning.js:32)',
     L.coneRadius === 0.75 && L.coneHeight === 2.6 && L.coneSegments === 6 && L.roughness === 0.04 && L.transmission === 0.40 && L.wobble === 0.35 && L.sqFloor === 0.1);
-  check('the ring: RingGeometry(7.5 − 0.14, 7.5, 64) at y 0.05, 0x66ffcc, built at 0.18, then 0.16 + 0.10·sin(4t) (enemy.js:1139-1145, 1788)',
-    R.width === 0.14 && R.segments === 64 && R.color === 0x66ffcc && R.opacity0 === 0.18 && R.y === 0.05 && R.base === 0.16 && R.amp === 0.10 && R.hz === 4.0);
+  check('the ring: RingGeometry(7.5 − 0.14, 7.5, 64) at y 0.05, 0x5dff9e, built at 0.18, then 0.16 + 0.10·sin(4t) (enemy.js:1139-1145, 1788)',
+    R.width === 0.14 && R.segments === 64 && R.color === 0x5dff9e && R.opacity0 === 0.18 && R.y === 0.05 && R.base === 0.16 && R.amp === 0.10 && R.hz === 4.0);
   const src = readFileSync(new URL('../../js/sim/species/shepherd.js', import.meta.url), 'utf8');
   check('the behaviour uses no Math.random and no clock', !/Math\.random|Date\.now|performance\./.test(src));
   check('it has no special hits, no contact and no death of its own', !behaviour.onHit && !behaviour.onKill && !behaviour.hitTest && !behaviour.touches);
@@ -357,7 +357,7 @@ const run = (w, n, input = IDLE) => { for (let i = 0; i < n; i++) step(w, input)
   const v = { kind: 'shepherd', S, L: look, root: new THREE.Group(), squash: new THREE.Group(), phase: 0.4, vx: 0, vz: 0, yaw: 0, dyingT: 0, ...look.build(ctx) };
   v.squash.add(v.body); v.root.add(v.squash);
   check('the look builds its own body, one gel of 1.x\'s omega family (uRadius 0.6, wobble 0.35, roughness 0.04, transmission 0.40)',
-    v.own === true && matArgs[0] === 0x66ffcc && matArgs[1] === 'omega' && matArgs[2] === 0.6 && matArgs[3].wobble === 0.35
+    v.own === true && matArgs[0] === 0x5dff9e && matArgs[1] === 'omega' && matArgs[2] === 0.6 && matArgs[3].wobble === 0.35
     && near(v.mat.roughness, 0.04) && near(v.mat.transmission, 0.40) && v.mesh.material === v.mat);
   check('no hit ripple and no death thrash (1.x: blob bodies only) — the core sees no gel handle, the look keeps it', v.mat.gel === undefined && v.gel && v.gel.hit);
   const P = v.mesh.geometry.parameters, pos = v.mesh.geometry.getAttribute('position');
@@ -367,10 +367,10 @@ const run = (w, n, input = IDLE) => { for (let i = 0; i < n; i++) step(w, input)
     v.mesh.geometry.type === 'ConeGeometry' && near(P.radius, 0.45) && near(P.height, 1.56) && P.radialSegments === 6 && P.heightSegments === 1 && !P.openEnded
     && near(yMin, -0.78, 1e-6) && near(yMax, 0.78, 1e-6) && near(rOut, 0.45, 1e-6));
   const RP = v.ring.geometry.parameters;
-  check('the ring is RingGeometry(7.36, 7.5, 64), flat at y 0.05, drawn, not added (v104: no glow), no depth write, double-sided, 0x66ffcc at 0.18 as built (enemy.js:1137-1145)',
+  check('the ring is RingGeometry(7.36, 7.5, 64), flat at y 0.05, drawn, not added (v104: no glow), no depth write, double-sided, 0x5dff9e at 0.18 as built (enemy.js:1137-1145)',
     v.ring.geometry.type === 'RingGeometry' && near(RP.innerRadius, 7.36) && near(RP.outerRadius, 7.5) && RP.thetaSegments === 64
     && near(v.ring.rotation.x, -Math.PI / 2) && v.ring.position.y === 0.05 && v.ringMat.transparent && v.ringMat.blending === THREE.NormalBlending
-    && v.ringMat.depthWrite === false && v.ringMat.side === THREE.DoubleSide && v.ringMat.color.getHex() === 0x66ffcc && v.ringMat.opacity === 0.18);
+    && v.ringMat.depthWrite === false && v.ringMat.side === THREE.DoubleSide && v.ringMat.color.getHex() === 0x5dff9e && v.ringMat.opacity === 0.18);
   check('… its outer edge IS the herd\'s radius (the rule and the tell cannot drift, enemy.js:569-571)', near(RP.outerRadius, S.herd.radius));
 
   // 1.x's mesh matrix: T(x, 0.6, z) · R(0, spin, 0) · S(sx·rm, sq·rm, sx·rm) (enemy.js:1000, 1785, 2779)

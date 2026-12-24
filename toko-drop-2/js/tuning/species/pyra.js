@@ -15,7 +15,7 @@ export default {
   radius: 1.0,             // CFG radius (1.x enemy.js:592): the hitbox (×1.2 elite, ×1.5 boss), the ring's size and its height
   hp: 4,                   // CFG hp (1.x enemy.js:592) — never the hp it fights with: the constructor makes that the hole count (enemy.js:967)
   speed: 0,                // 1.x enemy.js:592: it never walks
-  color: 0xff9900,         // the ring (1.x enemy.js:592, 937)
+  color: 0xffa500,         // the ring (v195: goldened from 1.x's 0xff9900, enemy.js:592, 937, a step off ORANGE's)
   bulletColor: 0xffcc44,   // its fans (1.x enemy.js:592, 2804)
   fireInterval: 2.5,       // s × the wave's intervalMult, every hole at once (1.x enemy.js:592, 971, 2795)
   contact: false,          // its touch never hurts in classic (1.x MELEE_TYPES, main.js:2409-2420)

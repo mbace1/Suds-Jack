@@ -1,5 +1,95 @@
 # Toko Move — versions
 
+## v4.0 — 2026-12-24
+
+**THE DETOUR** — a side track is a place on the map. Somebody stops you with an
+errand on the other side of town: you ride there on the real network, the parcel
+in your bag and its clock running. On MEDIUM, HARD and NIGHT.
+
+- **Ten errands**, in English and Finnish: a sauna, a man under a clock, a dog who
+  knows the way home, a gull with a grudge. Two or three a shift.
+- **You can see what it costs before you say yes.** The corner map draws both
+  ways with the minutes on each; the button says *too late* when it is.
+- **Turn back** is the third button at every stop on the way, and it is free. When
+  a yes can no longer make it, they ring once with more money: the last chance.
+- **Going wrong is one strike.** The parcel is gone, the shift goes on, and the
+  card says *STRIKE 1 OF 3*. Going there can open something for good.
+- **Express is double or nothing**: twice the fee on time, no fee late. Never on a
+  race, a sealed parcel or an errand.
+- **The shift as a line.** The end card draws the way you went on the map, with a
+  mark for every drop, errand, strike and sale. SAVE THE PICTURE keeps it.
+- PEOPLE MET n/10 on the end card. Some of them remember you.
+- These three shifts run two hours now (NIGHT ends at 01:00), and each clock has
+  a fifth more on it, so there is time to say yes.
+- EASY, the long shift, the missions, the daily and the week are v3.31's to the
+  last euro (`test/detours-off.mjs`, 1,980 shifts).
+
+Completed, MEDIUM / HARD / NIGHT:
+
+| player | completed | earns |
+|---|---|---|
+| no to everything | 100 / 100 / 100 | €113 / 145 / 153 |
+| yes when the map says it fits | 100 / 100 / 100 | €163 / 182 / 205 |
+| yes to every errand | 93 / 62 / 29 | |
+| greedy | 77 / 55 / 17 | |
+
+- Refitted: pars 160 / 185 / 205 on those three rungs. Stars already won are kept.
+- Express, taken blind, is on time 67 to 70%; when its button does not say late, 88 to 91%.
+- All numbers are from the test players. Nothing yet says whether the jokes land.
+- Gates: `detours.mjs`, `detours-fi.mjs`, `detours-off.mjs`, and `detours.cjs`,
+  which plays it by touch on a phone. `seeds.mjs` finds the shifts they need.
+- `?written` plays the three rungs without errands.
+- After the release: *parcel gone* and *a strike* are red on the card, not green.
+  `tools/film3.cjs --next` films v4.0 and then draws what comes after it.
+
+## v3.31 — 2026-12-24
+
+**HONEST NUMBERS** — a shift is lost to a choice, not to a clock that could not
+be met. DESIGN.md §6 is the ruling: base pressure does not fail a careful courier.
+
+- **A clock is set from the parcel's own best route.** A fragile parcel was
+  timed on the metro it may not ride. The wait a clock counts on is now the
+  wait a card draws, rush and snow included, and a route goes round a line
+  that is held. The same offer has 4 % more time on EASY and about a third more
+  on the other rungs: a tenth for a letter, close to double for market goods.
+- **Every way says where it leaves you**: *about 14 min to the drop*, *straight
+  there*, and when it does not fit *too late*, *the shift ends first* or, on a
+  race, *she gets there first*. A sealed parcel keeps its address, but a hop
+  longer than its clock says so. The time left is told to the second.
+- **"Let her have it" ends the race.** It used to come back on the next offer,
+  for ever: a careful courier lost every MEDIUM and HARD shift to it.
+- **An ordinary weekday's network.** The HSL pack took each line's longest trip,
+  which was a depot run or a roadworks diversion. It takes the way most weekday
+  trips go now (`scripts/gtfs.mjs`), so line 4 is Meilahti, Ooppera,
+  Lasipalatsi, Senaatintori, Katajanokka. 34 lines, 325 stops; the works
+  variants 7B, 9B and 10B are gone.
+- **A parcel that cannot make its drop in time is swapped** for one that can,
+  any of them as likely as another.
+- **The title fits.** Goal and START are on the first screen at 320 px and
+  sideways. A new player sees EASY and one line about what comes next.
+- Finnish: the missions' titles, the day's fees and clocks, *sitten* and
+  *toimitettu*. Dispatch no longer says three jobs on a run of five.
+- At 320 px the strip keeps the address and the clock; the parcel's name gives way.
+
+Completed, 400 shifts a rung, before → after (MEDIUM / HARD / NIGHT):
+
+| player | before | after |
+|---|---|---|
+| careful | 0 / 0 / 73 | 100 / 99 / 99 |
+| first button on every stop | 0 / 0 / 50 | 98 / 89 / 84 |
+| first button always | 81 / 62 / 40 | 98 / 91 / 81 |
+| greedy | 78 / 18 / 12 | 97 / 72 / 33 |
+
+- Refitted to it: pars 70 / 130 / 160 / 170; her pace in a race (1.05 MEDIUM,
+  0.95 HARD, 1.0 long shift); the long shift's stars at 5, 11 and 17 jobs. Stars
+  already won are kept.
+- Not refitted: the week's rent, which nearly every week now pays (`week.js`).
+- Gates: the test players are one file (`test/bots.mjs`); `journey.mjs` holds
+  the clocks, the ways, the parcel mix and the race; `play.cjs` reads every
+  card's numbers off the screen; `gtfs-pattern.mjs` holds the packer. The shifts
+  `play.cjs` plays are found by what they need (`test/seeds.mjs`), not typed in,
+  so the next change of the map does not turn the gate red over a seed.
+
 ## v3.30 — 2026-11-12
 
 **SOMETHING TO CHASE** — the long shift had stars and nothing behind them.

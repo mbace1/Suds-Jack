@@ -9,11 +9,11 @@
 // fans leave on and the angles they leave at must match 1.x's frame for frame.
 import { readFileSync } from 'node:fs';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=194';
-import { TUNING as T } from '../../js/tuning.js?v=194';
-import { waveScale } from '../../js/sim/director/arcade.js?v=194';
-import behaviour, { holeCount } from '../../js/sim/species/pyra.js?v=194';
-import look from '../../js/render/looks/pyra.js?v=194';
+import { createWorld, step, api } from '../../js/sim/world.js?v=197';
+import { TUNING as T } from '../../js/tuning.js?v=197';
+import { waveScale } from '../../js/sim/director/arcade.js?v=197';
+import behaviour, { holeCount } from '../../js/sim/species/pyra.js?v=197';
+import look from '../../js/render/looks/pyra.js?v=197';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -60,8 +60,8 @@ function oracle(steps, { iM = 1, hits = new Set() } = {}) {
 
 // ── the CFG row and its own numbers ───────────────────────────────────
 {
-  check('CFG: orange 0xff9900, radius 1.0, speed 0, hp 4, gold 0xffcc44 fans every 2.5 s (1.x enemy.js:592)',
-    S.color === 0xff9900 && S.radius === 1.0 && S.speed === 0 && S.hp === 4 && S.bulletColor === 0xffcc44 && S.fireInterval === 2.5);
+  check('CFG: orange 0xffa500, radius 1.0, speed 0, hp 4, gold 0xffcc44 fans every 2.5 s (1.x enemy.js:592; the ring v195)',
+    S.color === 0xffa500 && S.radius === 1.0 && S.speed === 0 && S.hp === 4 && S.bulletColor === 0xffcc44 && S.fireInterval === 2.5);
   check('its own body, FIXED, harmless to touch in classic, bites FAN, never takes the elite hp multiplier',
     S.family === 'custom' && S.role === 'FIXED' && S.contact === false && S.revenge === 'FAN' && S.noHpMult === true);
   check('FIXED is 1.x\'s: no dodge, no flock, no current, no weave (1.x tuning.js:295)',
@@ -314,8 +314,8 @@ for (const iM of [1, 0.89, 0.505]) {
     return v;
   };
   const v = make();
-  check('it builds its own body in 1.x\'s pyra satin: 0xff9900, uRadius 1.0, wobble 0.35, roughness 0.10, transmission 0.25',
-    v.own === true && matArgs[0] === 0xff9900 && matArgs[2] === 1.0 && matArgs[3].wobble === 0.35 && near(v.mat.roughness, 0.10) && near(v.mat.transmission, 0.25));
+  check('it builds its own body in 1.x\'s pyra satin: 0xffa500, uRadius 1.0, wobble 0.35, roughness 0.10, transmission 0.25',
+    v.own === true && matArgs[0] === 0xffa500 && matArgs[2] === 1.0 && matArgs[3].wobble === 0.35 && near(v.mat.roughness, 0.10) && near(v.mat.transmission, 0.25));
   check('… with no hit ripple and no death thrash for the core to drive (1.x: blobs only)', v.mat.gel === undefined && v.gel && v.gel.hit);
   const tp = v.ring.geometry.parameters;
   check('the ring: torus 0.9 / 0.15, 8 × 20, in the gel', near(tp.radius, 0.9) && tp.tube === 0.15 && tp.radialSegments === 8 && tp.tubularSegments === 20 && v.ring.material === v.mat);

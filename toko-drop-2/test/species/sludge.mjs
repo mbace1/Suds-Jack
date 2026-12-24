@@ -5,9 +5,9 @@
 // the sim stepping on its fixed 1/60 s, and the look against real three.
 import { readFileSync } from 'node:fs';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=194';
-import { TUNING as T } from '../../js/tuning.js?v=194';
-import look from '../../js/render/looks/sludge.js?v=194';
+import { createWorld, step, api } from '../../js/sim/world.js?v=197';
+import { TUNING as T } from '../../js/tuning.js?v=197';
+import look from '../../js/render/looks/sludge.js?v=197';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -56,7 +56,7 @@ const disp = (L, D, p) => L + D * Math.cos((F.arcStartDeg + (F.arcEndDeg - F.arc
 // ── the CFG row and its own numbers ──────────────────────────────────
 {
   check('CFG: radius 0.65, hp 2, speed 0.75 (1.x enemy.js:585)', S.radius === 0.65 && S.hp === 2 && S.speed === 0.75);
-  check('CFG: lime 0xaaee00, no bullets, never fires', S.color === 0xaaee00 && S.bulletColor === null && S.fireInterval === null);
+  check('CFG: lime 0x7fd020 (v195), no bullets, never fires', S.color === 0x7fd020 && S.bulletColor === null && S.fireInterval === null);
   check('a cube, MASS (the current at 0.10, nothing else), hurts on touch, not a biter',
     S.family === 'cube' && S.role === 'MASS' && S.contact === true && S.revenge === null
     && T.movement.roles.MASS.current === 0.10 && T.movement.roles.MASS.dodge === 0 && T.movement.roles.MASS.flock === 0 && T.movement.roles.MASS.weave === 0);
@@ -449,7 +449,7 @@ const disp = (L, D, p) => L + D * Math.cos((F.arcStartDeg + (F.arcEndDeg - F.arc
     return v;
   };
   const v = mkView();
-  check('own body, the satin gel in the cube family at unit radius', v.own === true && matArgs.join() === `${0xaaee00},cube,1`);
+  check('own body, the satin gel in the cube family at unit radius', v.own === true && matArgs.join() === `${0x7fd020},cube,1`);
   const cube = v.cube;
   // 1.x's RoundedBoxGeometry(1.8r, 1.8r, 1.8r, 4, 0.18): 1.8 a side, centred,
   // its corner 0.18 at the CFG size (0.277 radii), whatever the elite scale

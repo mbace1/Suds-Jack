@@ -19,6 +19,48 @@
     Never `--no-verify`.
 -->
 
+## v197 — 2026-12-24
+**Waves with a shape, from every side**
+- **FLOOD.** One small kind pours in along a whole wall, and then it is quiet.
+- **PINCER.** Two packs land on opposite walls at the same time.
+- **LINE.** Three or four shooters of one kind stand ranked along a wall, a few small ones in front.
+- **World 1 teaches them one at a time**, on waves 3, 4 and 6. Past it a world draws one on most of its waves, never the same one twice running, and a shaped wave holds three kinds at most, so you can read it. (Owner, 22 Dec: "Enemy waves and designs aren't all working"; 23 Dec: small bodies in clear shapes first, tougher giants tried after.)
+- **Waves come from every side.** Measured over 368 waves, 301 used to open on the right. Now each wall gets about a quarter.
+- **The floor is empty less often.** The time with two bodies or fewer up is down from 55% to 43% of a run. It is about as hard as before: an average bot is hit 0.49 times a wave, against 0.45 in v195.
+- **Four gels act sooner in ARCADE.** STEAMA vents within two seconds, SKATA lines up on you every second bounce, GLOWA bites from further out, and PURP's brood stops at eight. The campaign's rooms, and so their grades, are as they were.
+- **The river is ink blue down the middle and the deep is blue.** The gels, the shots and the hero stand out from them. The deep's fish are fewer and fainter; they were the size of its shots.
+- **TODAY and THIS WEEK are filled in to the end of 2027.** Every room was played by the bots first, as before.
+- ARCADE bests carry on from v196, which started them again earlier today.
+- `TUNING.waves.shapes.on: false` plays the old waves.
+- Cache tokens `?v=196` → `?v=197`; HUD label → `2.0 · v197`
+
+---
+
+## v196 — 2026-12-24
+**Weapons that play differently, and floors that let you see**
+- **LASER goes through.** One shot hits every body in its line, once each, for 2. A plate, a bubble or a pillar still stops it. It used to be the bare gun in red.
+- **BURST thumps, then waits.** Seven rounds come out almost together, then there is a gap. Before, its rounds were spaced so evenly it felt like the gun.
+- **SHOTGUN is slow, heavy and short.** Seven pellets of 2, in a tighter fan, gone 10 m out. Get close.
+- **SPREAD, RAPID and the bare gun are as they were.** Measured with a bot holding each one for a whole world, the five now stand closer together; LASER was the weakest and is no longer.
+- **A third pod of the weapon in your hands keeps its second level** and pays points. It used to drop you back to level 1, as in 1.x. A shot moth drops a pod 35% of the time, not 55%, so you keep a weapon longer.
+- **ARCADE and HARDCADE bests start again** (owner, 23 Dec: old bests stay in RECORDS as from before the change). The old ones are listed there, marked "before v196". The campaign's rooms hand out no weapons, so its grades are untouched.
+- **The ice is darker in the middle.** The snow lies banked along the rail, and you, the gels and the shots stand out from the sheet. The core's grid, pads and machine are dimmer than the smallest shot.
+- `TUNING.hero.weaponsNew: false` plays the old weapons and `TUNING.calmFloors.on: false` shows the old floors.
+- Cache tokens `?v=195` → `?v=196`; HUD label → `2.0 · v196`
+
+---
+
+## v195 — 2026-12-24
+**Everything tells itself apart: your weapon, the wall, the clear and the gels**
+- **Each weapon is its own to the eye, the ear and the jelly** (owner, 23 Dec: "Weapons need more ideas and rebalancing"). LASER is a long needle that drills straight bores, SHOTGUN fat pellets with wide craters, BURST three slugs down one hole, RAPID small caps that stitch a line, SPREAD a fan of drops. Each has its own sound and its own pop at the muzzle. All of yours have a pale mint nose, and a gel's shot is a round ball, so the two never mix. What they do is unchanged; that comes next.
+- **When the walls come in, you see which wall stops you.** A dashed line shows where they are going, and fills in. Then the edge that stops you wears the world's own rail (the cistern's stone, the boiler's hazard band), the floor beyond it drops away, and the old rail goes dark. It used to stay the brightest line on the screen. The same for a world's floor that moves and a campaign room's.
+- **Clearing a campaign room is a moment.** What is still standing bursts, nearest first. The grade is stamped on a splat of goo, bigger and with more notes the better it is, beside your score, the points to the next grade and what is new. NEXT is lit from the first frame, and the room you won stays in view.
+- **A run that died with points for a C or better says so.** The grade is still an F.
+- **No two gels share a colour.** CLOAKER, WARDEN, SHEPHERD, MAGNA, WORMA, BOTFLY, PYRA and SLUDGE moved off the colours they shared. SKATA has a dark heart, GLOWA a pale belly and SALMA a stripe, small ones too.
+- A key or a stick still held from the fight no longer presses anything on a result.
+- For us: the play record keeps how long each weapon was held and the hits taken with it; `scripts/probe.mjs` measures what a wave is like to stand in, for the waves to come; the bots read the game's own tuning; the cache-token check covers the tests and the scripts.
+- No rule, score, balance number or saved grade changed.
+
 ## v194 — 2026-12-23
 **Every big jelly is its own kind, and comes apart its own way**
 - **Lit as gelatin is** (owner, 23 Dec: "It could be actual physical rendering"). In a big jelly, light is followed through the flesh that is really there: it bends going in, takes the gel's colour the deeper it goes, scatters, and shows the floor behind, bent. A hole lets light in. The painted shading is gone from big bodies (`js/render/clear.js`).

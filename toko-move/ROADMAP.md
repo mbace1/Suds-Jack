@@ -21,7 +21,7 @@ only way to fail, and the game does the opposite.
 
 All of it comes from bots. None of it says whether the jokes land.
 
-### 0 · Honest numbers (v3.31, no decision needed)
+### 0 · Honest numbers — SHIPPED, v3.31
 
 Faults that make a loss feel unfair, and the base for everything after:
 
@@ -34,7 +34,7 @@ Faults that make a loss feel unfair, and the base for everything after:
   screen size.
 - One set of test players in the gate: careful, beginner, greedy, nosy.
 
-### 1 · A side track is a place on the map (v4.0, the centre of the plan)
+### 1 · A side track is a place on the map — SHIPPED, v4.0, with ten errands on three rungs
 
 *"My brother's sauna. Linnanmäki. Ten minutes."* Say yes and a second pin lights
 up. You ride there on the real network with the parcel in your bag and its clock
@@ -122,9 +122,23 @@ pictures of the pitch). My choices, which the owner can still turn over:
 6. The Long Shift is the one run allowed past five minutes: **yes**.
 7. The itch page says "no mature content": still to decide, before 6 only.
 
-The order picked from the pitch: the detour (1) with **the shift as a line** (the
-run's own map on the end card, one piece of 7 brought forward), then the app (3),
-then the people (2), then seasons (4). Night (6) waits for its pictures.
+Answered 2026-12-24:
+
+8. A detour should feel like a tense gamble, a funny story and meeting someone:
+   **all of the above**.
+9. A detour that goes wrong costs **one strike**: the parcel is gone, the shift
+   goes on.
+10. Daytime Helsinki is **a bit absurd**: a gull with a grudge, a sauna on a
+    tram. The truly strange is still kept for the night.
+11. What brings a player back tomorrow is **new things to unlock**.
+
+**Next: five to ten people on phones with v4.0, before more errands are written.**
+The week's rent is nearly always paid since v3.31 and wants refitting.
+
+The order: the detour (1) with **the shift as a line** (the run's own map on the
+end card, one piece of 7 brought forward), then the app (3), then seasons and
+what they open (4), then the people (2). Answer 11 moved seasons ahead of the
+people. Night (6) waits for its pictures.
 
 ### Not doing
 

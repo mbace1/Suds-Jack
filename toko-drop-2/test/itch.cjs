@@ -70,9 +70,22 @@ const CAL_SAVES = `const put = (k, v) => localStorage.setItem(k, JSON.stringify(
 const CAL_CLEAR = `for (const k of ['toko2.stamps', 'toko2.week.2026-07-27', 'toko2.week.2026-08-03', 'toko2.week.2026-08-10', 'toko2.week.2026-08-17']) localStorage.removeItem(k);`;
 SCREENS.calendar = `t.toMenu(); await nap(150); t.ui.openOptions(() => {}, { records: true }); t.ui.h.onRecords(); t.ui.h.onCalendar(); await nap(250);`;
 SCREENS.calendarFull = `t.toMenu(); await nap(150); t.ui.openOptions(() => {}, { records: true }); t.ui.h.onRecords(); ${CAL_SAVES} t.calendar('2026-08', '2026-09-20'); ${CAL_CLEAR} await nap(250);`;
+// v195: A CAMPAIGN ROOM GOT THROUGH — its card at its fullest, both ways it can be full: the first clear of a world's
+// last room (its three parts, the world crowned, a new world opened), and a replay that bettered the grade; the least
+// it says (a D under the best there was); and a room died in, whose F now says what getting through was worth. The
+// saves are put in by hand and taken out again
+const CAMP = (i, g, before, more = '', end = '') => `const all = t.tuning.campaign.worlds.flatMap((w) => w.rooms.map((r) => r.id)), id = all[${i}]; { const p = Object.fromEntries(all.map((x, k) => [x, { grade: 'S', pts: 1000 }]).filter((x, k) => k < ${i})); ${before} localStorage.setItem('toko2.campaign', JSON.stringify(p)); }
+  await t.room(id); await until(() => t.state === 'play'); await nap(200); t.world.over = true; ${end} t.world.score = 23800; t.world.roomResult = { id, grade: '${g}', outcome: '${g === 'F' ? 'dead' : 'clear'}', score: 23800, kills: 21, why: ${g === 'F' ? "'died'" : 'null'} ${more} }; t.finish(); localStorage.removeItem('toko2.campaign'); await nap(700);`;
+const PARTS = ', parts: { play: 21900, time: 3100, cut: 12.4, hits: 2, lost: 1200 }';
+SCREENS.cleared = CAMP(5, 'S', '', PARTS);
+SCREENS.clearedUp = CAMP(11, 'S', "p[id] = { grade: 'C', pts: 900 }; p[all[12]] = { grade: 'C', pts: 900 };", PARTS);
+SCREENS.clearedLow = CAMP(3, 'D', "p[id] = { grade: 'S', pts: 412000 };");
+SCREENS.roomFail = CAMP(3, 'F', '', '', "t.world.hero.alive = false; t.world.killedBy = 'hoppa';");
 const PROBE = `(() => { const m = document.getElementById('menu'), r = m.getBoundingClientRect();
-  return { hidden: m.hidden, screen: m.dataset.screen, scroll: m.scrollHeight - m.clientHeight, off: r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1,
-    cut: [...m.querySelectorAll('.label, .sub, h2, .mode, dd')].filter((e) => e.getBoundingClientRect().width > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map((e) => e.textContent.slice(0, 40)),
+  return { hidden: m.hidden, screen: m.dataset.screen, first: { SEURAAVA: 'NEXT', 次へ: 'NEXT' }[m.querySelector('.focus .label')?.textContent] ?? m.querySelector('.focus .label')?.textContent, scroll: m.scrollHeight - m.clientHeight, off: r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1,
+    cut: [...m.querySelectorAll('.label, .sub, h2, .mode, dd, dt, .to, .news span, .tag')].filter((e) => e.getBoundingClientRect().width > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map((e) => e.textContent.slice(0, 40)),
+    // v195: a tag on a button (NEW WORLD) never lies over the button's own words
+    over: [...m.querySelectorAll('.item .tag')].flatMap((g) => { const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; }, G = box(g); return [...g.parentElement.querySelectorAll('.label, .sub')].filter((e) => box(e).some((a) => G.some((b) => a.left < b.right + 2 && b.left < a.right + 2 && a.top < b.bottom && b.top < a.bottom))).map((e) => g.textContent + ' / ' + e.textContent); }),
     broke: [...m.querySelectorAll('.item .label')].filter((e) => e.getBoundingClientRect().height > (parseFloat(getComputedStyle(e).fontSize) || 17) * 1.9).map((e) => e.textContent.slice(0, 40)),
     small: [...m.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 43.5).map((b) => Math.round(b.getBoundingClientRect().height) + 'px ' + (b.textContent || '').slice(0, 16)) }; })()`;
 const HOST = `<!doctype html><body style="margin:0;background:#222;color:#999"><div style="height:80px">a page around the game</div><iframe src="/index.html?webgl&nointro" width="960" height="540" style="border:0;display:block;margin:0 auto" allowfullscreen></iframe><div style="height:2400px">and under it</div></body>`;
@@ -129,11 +142,13 @@ server.listen(0, '127.0.0.1', async () => {
         let s; try { await page.evaluate(`(async () => { ${PRE} ${code} })()`); s = await page.evaluate(PROBE); } catch (e) { check(false, `${at}: ${String(e).slice(0, 160)}`); continue; }
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${size}-${lang}-${name}.png`) });
         check(!s.hidden, `${at}: the panel is up`);
+        if (name.startsWith('cleared')) check(s.screen === 'cleared' && s.first === 'NEXT', `${at}: the cleared room's card, NEXT in focus (${s.screen}, "${s.first}")`);
         check(!s.off, `${at}: the panel is inside the screen`);
         // RECORDS is a log (the last dozen rooms and runs): it may be longer than the screen, and scrolls
         if (name !== 'records') check(s.scroll <= 1, `${at}: the panel shows whole (it scrolls by ${s.scroll}px)`);
         // v170: no line cut off with "…", and no button's name broken over two lines
         check(!s.cut.length, `${at}: no line is cut off ("${s.cut.slice(0, 2).join('", "')}")`);
+        check(!s.over.length, `${at}: no tag lies over its button's words ("${s.over.join('", "')}")`);
         check(!s.broke.length, `${at}: no button's name breaks over two lines ("${s.broke.slice(0, 2).join('", "')}")`);
         // a thumb's 44 px on the sizes a thumb plays at
         if (size !== 'itch' && size !== 'laptop') check(!s.small.length, `${at}: every button is 44px tall or more (${s.small.slice(0, 3).join(', ')}${s.small.length > 3 ? ` and ${s.small.length - 3} more` : ''})`);
@@ -247,6 +262,26 @@ server.listen(0, '127.0.0.1', async () => {
     const tap = await press(150), held = await press(1200);
     check(tap === 1, `a pad: DOWN tapped is one step in a menu (${tap})`);
     check(held >= 3 && held <= 9, `a pad: DOWN held for 1.2 s is a step, a wait, then more (${held} steps)`);
+    // v195: a cleared room's card by the keys and a pad: NEXT has the focus though a key or a stick is still held from the
+    // fight, RETRY and ROOMS lie under it, Escape goes to the rooms with the next room's tile in focus, NEXT plays it
+    await page.evaluate(() => { window.__padOn = true; __pad.axes[1] = 1; });
+    await show('clearedLow');
+    const kept = await at(), up = await page.evaluate(() => __toko.ui.screen);
+    await page.evaluate(() => { __pad.axes[1] = 0; window.__padOn = false; });
+    check(up === 'cleared' && kept === 'NEXT', `a cleared room: a stick held since the fight leaves the ring on NEXT (${up}, "${kept}")`);
+    const hold = await page.evaluate(() => { for (const code of ['KeyS', 'Space']) dispatchEvent(new KeyboardEvent('keydown', { code, repeat: true, cancelable: true })); return [__toko.ui.screen, __toko.state]; });
+    check(hold.join() === 'cleared,over' && await at() === 'NEXT', `a cleared room: S and Space held since the fight press nothing (${hold.join()}, "${await at()}")`);
+    await leads('a cleared room', 'NEXT', ['ArrowDown'], 'RETRY');
+    await leads('a cleared room', 'RETRY', ['ArrowRight'], 'ROOMS');
+    await leads('a cleared room', 'ROOMS', ['ArrowUp'], 'NEXT');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => __toko.ui.screen === 'rooms', null, { timeout: 20000 }).catch(() => {});
+    const grid = await page.evaluate(() => ({ screen: __toko.ui.screen, state: __toko.state, tile: document.querySelector('#menu .tile.focus')?.dataset.id, line: !!document.querySelector('#menu .played') }));
+    check(grid.screen === 'rooms' && grid.state === 'menu' && grid.tile && !grid.line, `a cleared room: Escape goes to the rooms, a tile in focus and the result not said twice (${JSON.stringify(grid)})`);
+    await show('clearedUp'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => __toko.state === 'play', null, { timeout: 20000 }).catch(() => {});
+    const went = await page.evaluate(() => ({ state: __toko.state, room: __toko.world.room?.id, want: __toko.tuning.campaign.worlds.flatMap((w) => w.rooms.map((r) => r.id))[12] }));
+    check(went.state === 'play' && went.room === went.want, `a cleared room: Enter on NEXT plays the next room (${JSON.stringify(went)})`);
     check(!errs.length, `the keys: no page error (${errs.slice(0, 2).join(' | ')})`);
     await ctx.close();
   }

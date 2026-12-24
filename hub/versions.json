@@ -15,8 +15,8 @@
     "from": "VERSIONS.md"
   },
   "tokomove": {
-    "v": "3.30",
-    "n": 3030,
+    "v": "4.0",
+    "n": 4000,
     "from": "VERSIONS.md"
   },
   "tokodrop": {
@@ -25,8 +25,8 @@
     "from": "VERSIONS.md"
   },
   "hyperdagger": {
-    "v": "62",
-    "n": 62000,
+    "v": "64",
+    "n": 64000,
     "from": "VERSIONS.md"
   },
   "dropcabal": {

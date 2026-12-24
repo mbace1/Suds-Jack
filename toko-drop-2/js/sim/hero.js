@@ -21,12 +21,12 @@
 // (dashPlan). 1.x fires only
 // while the aim is valid AND the trigger is held: a touch or pad aim stick is
 // both at once, a mouse aims all the time and fires only while held.
-import { TUNING } from '../tuning.js?v=194';
-import * as heat from './heat.js?v=194';
-import { BEHAVIOUR } from './species/index.js?v=194';   // read at run time only (a species' hitTest)
-import { armoured } from './species/bosskit.js?v=194';   // v157: a STRATEGIC boss outside its window
-import { slip } from './rules.js?v=194';   // THE FOAM's slick floor
-import * as posts from './posts.js?v=194';
+import { TUNING } from '../tuning.js?v=197';
+import * as heat from './heat.js?v=197';
+import { BEHAVIOUR } from './species/index.js?v=197';   // read at run time only (a species' hitTest)
+import { armoured } from './species/bosskit.js?v=197';   // v157: a STRATEGIC boss outside its window
+import { slip } from './rules.js?v=197';   // THE FOAM's slick floor
+import * as posts from './posts.js?v=197';
 
 const T = TUNING, H = T.hero, L = T.heroLook;
 
@@ -117,6 +117,8 @@ export function heroStep(w, input, dt, api) {
   if (h.rapid > 0) h.rapid -= dt;
   if (h.flash > 0) h.flash -= dt;
 
+  held(w)[0] += dt;
+
   // 3. the dash, or the walk (player.js:275-323)
   const dashing = h.dash > 0;
   if (dashing) {
@@ -147,8 +149,8 @@ export function heroStep(w, input, dt, api) {
   for (let i = h.burst.length - 1; i >= 0; i--) {
     const q = h.burst[i];
     if ((q.t -= dt) > 0) continue;
-    shoot(w, h, q.dx, q.dz, 0, api);
-    w.events.push({ type: 'shot', x: h.x, z: h.z, dx: q.dx, dz: q.dz, round: true });
+    shoot(w, h, q.dx, q.dz, 0, api, 'burst');
+    w.events.push({ type: 'shot', x: h.x, z: h.z, dx: q.dx, dz: q.dz, round: true, fam: 'burst' });
     h.burst.splice(i, 1);
   }
 
@@ -163,12 +165,12 @@ export function heroStep(w, input, dt, api) {
     if (gun && gun.ammo !== Infinity) { gun.ammo--; if (gun.ammo <= 0) w.events.push({ type: 'dry' }); }
     const ax = input.ax / al, az = input.az / al;
     h.aimX = ax; h.aimZ = az;
-    const fam = h.weapon ? H.weapons[h.weapon.fam][h.weapon.level >= 2 ? 'l2' : 'l1'] : null;
+    const fam = weaponRow(h.weapon);
     const base = H.fireEvery * (h.rapid > 0 ? H.rapidMult : 1);
     volley(w, h, ax, az, fam, base, api);
     h.fireCd = base * (fam?.rate ?? 1);
     const m = H.radius + L.muzzle.offset;
-    w.events.push({ type: 'shot', x: h.x + ax * m, z: h.z + az * m, dx: ax, dz: az });
+    w.events.push({ type: 'shot', x: h.x + ax * m, z: h.z + az * m, dx: ax, dz: az, fam: h.weapon?.fam ?? null, level: h.weapon?.level ?? 0 });
   }
 
   // 7. dash level 1: the dash kills what it passes through (a boss takes
@@ -272,24 +274,34 @@ function shove(w, h, api) {
   }
 }
 
-// One hero bullet along (dx, dz), a unit vector. While a LASER is held every
-// hero bullet pierces (1.x set one global flag, BULLET_CONFIG.playerWeaponPierce,
-// main.js:2075-2076, read for every player bullet at main.js:10644), so the
-// bullet carries `pierce` for world.js to honour.
-function bullet(w, h, x, z, dx, dz, color, api) {
+// a weapon's numbers at its level ({ fam, level }; null the bare gun)
+export function weaponRow(W) {
+  if (!W) return null;
+  return ((!H.weaponsNew && H.weaponsWas[W.fam]) || H.weapons[W.fam])[W.level >= 2 ? 'l2' : 'l1'];
+}
+
+// One hero bullet along (dx, dz), a unit vector. 1.x's LASER set one global flag that made every shot of yours pierce
+// while it was held (main.js:2075-2076, 10644); 2.0 set it on the bullet and nothing read it until v196. Now a shot has
+// what its own weapon gives it, whatever is held when it lands.
+function bullet(w, h, x, z, dx, dz, color, api, fam = null, level = h.weapon?.level) {
   const n = w.bullets.length;
   api.heroBullet(w, x, z, Math.atan2(dz, dx));
   const b = w.bullets.length > n ? w.bullets[n] : null;
   if (!b) return;                   // the hero's pool is full
   if (color != null) b.color = color;
-  if (h.weapon?.fam === 'laser') b.pierce = true;
+  // v196: the row of the weapon that fired it: what it takes, whether it goes on through, how far it flies
+  const row = fam && weaponRow({ fam, level });
+  if (row?.dmg) b.dmg = row.dmg;
+  if (row?.pierce) b.went = [];         // the bodies it has gone through, each hit once (world.js heroBulletsHit)
+  if (row?.reach) { b.life = row.reach / T.bullets.heroSpeed; b.short = true; }
+  if (fam) b.fam = fam;             // v195: what fired it, for its look and the hole it leaves
 }
 
 // a shot from the muzzle, radius + 0.3 out along (dx, dz) (player.js:391-393,
 // 402-403), `side` u to its left (a LASER L2 rail: player.js:446-449)
-function shoot(w, h, dx, dz, side, api) {
+function shoot(w, h, dx, dz, side, api, fam = h.weapon?.fam) {
   const o = H.radius + H.muzzle;
-  bullet(w, h, h.x + dx * o - dz * side, h.z + dz * o + dx * side, dx, dz, null, api);
+  bullet(w, h, h.x + dx * o - dz * side, h.z + dz * o + dx * side, dx, dz, null, api, fam);
 }
 
 // what one pull of the trigger fires (player.js:404-464); `fam` is the pod's
@@ -309,7 +321,7 @@ function volley(w, h, ax, az, fam, base, api) {
     // one round now and the rest owed inside the same cycle, on the line it
     // was fired (player.js:436-441)
     shoot(w, h, ax, az, 0, api);
-    const gap = (base * fam.rate) / fam.rounds;
+    const gap = (base * fam.rate * (fam.over ?? 1)) / fam.rounds;   // v196: all of them in the first `over` of the cycle, then the gap
     for (let i = 1; i < fam.rounds; i++) h.burst.push({ t: gap * i, dx: ax, dz: az });
   } else if (kind === 'laser' && (fam.rails ?? 1) > 1) {
     // level 2 is a second RAIL, ±railGap across the shot (player.js:446-449)
@@ -319,16 +331,19 @@ function volley(w, h, ax, az, fam, base, api) {
   }
 }
 
+// v195: the play record's own count (js/record.js): seconds held and hits taken with each weapon, [s, hits], the bare gun
+// as 'gun', and 'none' in a room that takes the gun away. No rule reads it
+export function held(w) { return (w.held ??= {})[w.gun?.off ? 'none' : w.hero.weapon?.fam ?? 'gun'] ??= [0, 0]; }
+
 // A pod picked up (1.x equipWeapon, main.js:2058-2079): it always lands at
 // level 1, and the same family picked up again at level 1 takes it to
-// level 2. As 1.x wrote it, ANY other pick lands at level 1 — a different
-// family, and also the same family picked up while already at level 2
-// (held.level === 1 is part of the upgrade test, main.js:2065). Returns the
-// level now held.
+// level 2. A different family lands at level 1. In 1.x the same family picked
+// up while already at level 2 fell back to 1 too (main.js:2065); since v196 it
+// stays at 2 (sim/pickups.js pays it as a nugget). Returns the level now held.
 export function equipWeapon(w, fam) {
   const h = w.hero;
   if (!H.weapons[fam]) return 0;
-  const level = h.weapon && h.weapon.fam === fam && h.weapon.level === 1 ? 2 : 1;
+  const level = h.weapon && h.weapon.fam === fam ? 2 : 1;
   h.weapon = { fam, level };
   w.events.push({ type: 'weapon', fam, level, up: level === 2 });
   return level;
@@ -386,6 +401,7 @@ export function hurtHero(w, by) {
   w.streak = 0;                     // 1.x: the streak resets only on a hit, the fatal one too
   heat.hit(w);                      // and the heat with it, and an unbanked pot (v51)
   w.killedBy = by;                  // the last one to land is what got you (main.js:4810)
+  held(w)[1]++;                     // v195: what was in hand when it landed (the play record)
   w.hits = (w.hits || 0) + 1;       // a campaign room grades on it (sim/director/campaign.js)
   w.events.push({ type: 'hurt', x: h.x, z: h.z, by, lives: h.lives });
   // a hit knocks a level-2 pod down to level 1, never off (weaponTakeHit,

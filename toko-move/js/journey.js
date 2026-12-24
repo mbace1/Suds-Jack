@@ -29,15 +29,16 @@
 //
 // Pure: no DOM, no clock, deterministic from a seed (one integer of rng state),
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
-import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=4';
+import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=6';
+import { DETOURS, FOUND } from './detours.js?v=1';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
 import { payFor } from './parcels.js?v=1';
-import { makeCard } from './modules.js?v=3';
+import { makeCard } from './modules.js?v=4';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
 import { CARGO } from './deliveries.js?v=28';
-import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=6';
+import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=7';
 
 export const SHIFT_SECONDS = 75 * 60;            // 07:00–08:15, or 23:00–00:15
 // a run may name its own length (the long shift, v3.26: three hours)
@@ -85,27 +86,51 @@ export function rideSeconds(net, line, i, j) {
 export const walkSeconds = (d, run) => d / (SPEED_KMH.walk / (run?.walkFactor || 1)) * 3600;
 const headwayS = (line, run) => HEADWAY_MIN[line.mode] * (run?.headway || 1) * 60;
 
-// The best door-to-door time between every pair, at the run's AVERAGE wait
-// (NIGHT's half-the-trams included — a deadline set from daytime waits put two
-// of forty night jobs on time) — the heuristic a card is ranked by and a
-// deadline is set from. Dijkstra over ride segments and walks; small enough
-// (23 places) to do once per run.
-export function bestTable(net, run = {}) {
-  const ids = [...net.nodes.keys()], out = {};
-  const edges = new Map(ids.map(id => [id, []]));
-  for (const l of net.lines) for (let i = 0; i < l.nodes.length; i++) for (let j = 0; j < l.nodes.length; j++) if (i !== j && l.nodes[i] !== l.nodes[j])
-    edges.get(l.nodes[i]).push({ to: l.nodes[j], s: headwayS(l, run) / 2 + rideSeconds(net, l, i, j) });
-  for (const w of net.walks) { const s = walkSeconds(w.km, run); edges.get(w.a).push({ to: w.b, s }); edges.get(w.b).push({ to: w.a, s }); }
-  for (const src of ids) {
-    const dist = Object.fromEntries(ids.map(id => [id, Infinity])); dist[src] = 0; const done = new Set();
-    while (done.size < ids.length) {
-      let u = null; for (const id of ids) if (!done.has(id) && (u == null || dist[id] < dist[u])) u = id;
-      if (u == null || dist[u] === Infinity) break; done.add(u);
-      for (const e of edges.get(u)) if (dist[u] + e.s < dist[e.to]) dist[e.to] = dist[u] + e.s;
-    }
-    out[src] = dist;
-  }
-  return out;
+// THE WAIT FOR A LINE, written once (v3.31): a minute at least, up to its
+// headway, and now and then (HARD's rush, snow) the first one comes full and
+// the next is a whole headway more. A card draws from these numbers and a clock
+// is set from what they come to on average, so the two cannot drift.
+export function waitOf(line, run = {}, weather = 'clear') {
+  const h = headwayS(line, run);
+  return { min: 60, spread: Math.max(60, h - 60), next: h, full: (run.rush === 'max' ? 0.25 : 0) + (weather === 'snow' ? 0.15 : 0) };
+}
+export const expectedWait = (line, run, weather) => { const w = waitOf(line, run, weather); return w.min + w.spread / 2 + w.full * w.next; };
+// What a parcel may ride, and whether it may be walked (deliveries.js CARGO).
+export const mayRide = (cargo, line) => { const m = CARGO[cargo]?.modes; return !m || m.includes(line.mode); };
+export const mayWalk = cargo => !CARGO[cargo]?.heavy;
+
+// The best door-to-door time between every pair, at the waits a card draws on
+// average, for a parcel of that kind (`cargo`: a fragile one is not timed on
+// the metro) and without a line that is held (`without`): what a route is ranked
+// by and a deadline is set from. Infinity where the parcel cannot go. 23 places,
+// so every pair through every other (Floyd–Warshall) is quick enough to do when
+// asked; the rides themselves never change, and are measured once a network.
+const RIDES = new WeakMap();
+function ridesOf(net) {
+  if (!RIDES.has(net)) { const at = new Map([...net.nodes.keys()].map((id, i) => [id, i]));
+    RIDES.set(net, { at, lines: net.lines.map(line => ({ line, legs: line.nodes.flatMap((a, i) => line.nodes.map((b, j) => [at.get(a), at.get(b), a === b ? 0 : rideSeconds(net, line, i, j)])).filter(([a, b]) => a !== b) })) }); }
+  return RIDES.get(net);
+}
+export function bestTable(net, run = {}, { cargo = null, weather = 'clear', without = null } = {}) {
+  const { at, lines } = ridesOf(net), n = at.size, d = new Float64Array(n * n).fill(Infinity);
+  const edge = (a, b, s) => { if (s < d[a * n + b]) d[a * n + b] = s; };
+  for (let i = 0; i < n; i++) edge(i, i, 0);
+  for (const { line, legs } of lines) { if (!mayRide(cargo, line) || (without && line.family === without)) continue;
+    const wait = expectedWait(line, run, weather); for (const [a, b, s] of legs) edge(a, b, wait + s); }
+  if (mayWalk(cargo)) for (const w of net.walks) { const s = walkSeconds(w.km, run), a = at.get(w.a), b = at.get(w.b); edge(a, b, s); edge(b, a, s); }
+  for (let k = 0; k < n; k++) for (let a = 0; a < n; a++) { const to = d[a * n + k]; if (to !== Infinity) for (let b = 0; b < n; b++) edge(a, b, to + d[k * n + b]); }
+  const ids = [...at.keys()]; return Object.fromEntries(ids.map((a, i) => [a, Object.fromEntries(ids.map((b, j) => [b, d[i * n + j]]))]));
+}
+// The run's tables, made when first asked for and kept beside the run, out of
+// its JSON: one for each rule a parcel can have, on the city as it was dealt
+// (the clock's) or as the perks have made it (`now`: the route's), and with a
+// held line left out.
+function tableOf(net, s, cargo, { now = false, without = null } = {}) {
+  if (!s.tables) Object.defineProperty(s, 'tables', { value: new Map(), enumerable: false });
+  const run = now ? s.run : { ...s.run, ...s.dealt };
+  const key = [mayRide(cargo, { mode: 'metro' }), mayWalk(cargo), run.walkFactor, run.headway, without].join('|');
+  if (!s.tables.has(key)) s.tables.set(key, bestTable(net, run, { cargo, weather: s.weather, without }));
+  return s.tables.get(key);
 }
 
 // ── the run ───────────────────────────────────────────────────────────────
@@ -171,7 +196,7 @@ export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory 
   const s = { v: 5, seed, rng: seed >>> 0, run, clock: 0, at: net.nodes.has(start) ? start : [...net.nodes.keys()][0],
     target: run.target || 3, done: 0, late: 0, sold: 0, trust: 1, score: 0, streak: 0, bestStreak: 0, job: null, offer: null, weather: 'clear',
     phase: 'dispatch', deck: [], used: new Set(), halt: null, haltSeen: false, log: [], hop: null, pending: null, results: [], seen: [],
-    memory: { ...(memory || {}) }, flags: new Set(), keep: {}, standing: { ...(standing || {}) }, sealedJob: -1, rivalJob: -1 };
+    memory: { ...(memory || {}) }, flags: new Set(), keep: {}, standing: { ...(standing || {}) }, sealedJob: -1, rivalJob: -1, yielded: false };
   // a mission (missions.js): where it starts, its perks and strikes
   if (run.mission) { s.at = net.nodes.has(run.mission.start) ? run.mission.start : s.at; s.picks = []; }
   // the roguelike levers (v3.14 for missions; v3.16 for every run that asks —
@@ -190,9 +215,11 @@ export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory 
   // (v3.24) where the drops lean, and the perks the draft can offer: drawn the same way
   const drawn = !run.mission && run.days !== false;
   s.area = drawn ? areaFor(seed) : null;
-  s.perksToday = drawn && run.perks ? perksFor(seed, run.perkPool || perkPool(0), Object.keys(PERKS)).drawn : [];
+  s.perksToday = drawn && run.perks ? perksFor(seed, run.perkPool || perkPool(0), Object.keys(PERKS).filter(p => !PERKS[p].detour)).drawn : [];
   s.run = { ...run, walkFactor: (run.walkFactor || 1) * W.walk * (D.walk || 1), headway: (run.headway || 1) * W.wait * (D.wait || 1) };
-  Object.defineProperty(s, 'best', { value: bestTable(net, s.run), enumerable: false });
+  // the clocks are set from the city as dealt, so a perk that quickens it buys time
+  s.dealt = { walkFactor: s.run.walkFactor, headway: s.run.headway };
+  Object.defineProperty(s, 'best', { value: tableOf(net, s, null), enumerable: false });   // any parcel's: a parcel's own is tableOf
   s.deck = dealDeck(s, run, s.weather);
   // a mission deals its own: one event a step, drawn from the step's few — and
   // the drop each step sends you to, drawn now, so a seed IS a version of it
@@ -216,9 +243,101 @@ export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory 
   else if (run.march && hashOf(`march:${seed}`) % (run.march.every || 1) === 0) { const fams = marchFamilies(net);
     if (fams.length) { const fam = fams[hashOf(`marchline:${seed}`) % fams.length], from = run.march.atMin * 60;
       s.halt = { family: fam, from, until: from + haltMinutes(seed, { halt: run.march }) * 60, recoverJobs: run.march.recoverJobs, startDone: null, lifted: false, cause: 'march' }; } }
+  // the side tracks (v4.0): how many errands this shift has left to offer
+  if (run.detours) { s.lost = 0; s.detour = null; s.errands = run.detours.n; s.met = { ...(s.memory.met || {}) }; s.cold = [...(s.memory.cold || [])]; }
   dispatch(net, s);
   return s;
 }
+
+// ── A SIDE TRACK IS A PLACE ON THE MAP (v4.0; only on a run with `detours`) ──
+// Take a job and, on some of them, somebody at the stop has an errand somewhere
+// else: a second pin, and money for you there. Four rules, and no more:
+//   1. The offer says both times, straight and by way of the pin, and what is on
+//      the clock. No is free.
+//   2. Say yes and the cards ride to the PIN, on the same network, with the parcel
+//      in the bag and its clock running. The third button is always "Turn back".
+//   3. At the pin the money is always there. Leave with it, stay for more (time),
+//      or risk the parcel for more still (the odds as a word).
+//   4. A late drop, a lost parcel and a sold one are each ONE strike, and a job
+//      ends with its first: one side track can never cost two.
+//   5. Go there once, however it ends, and they know you: what the errand `opens`
+//      is yours for good (a perk in the draft, or another errand), and next time
+//      they have their own line and asking for all of it `usually` works.
+// One at a time (`s.detour`): { id, to, cut, fits, known, on }; who you have met is
+// `s.met` { id: times }, kept across runs (`s.keep.met`, runs.js `remember`).
+export const DETOUR = { base: 12, perMin: 2, gamble: 1.3, least: 120, raise: 1.5 };   // the cut, €: base + a minute of extra way; how far over the clock a gamble may be; the shortest extra way worth asking for
+const detourOf = s => DETOURS.find(d => d.id === s.detour?.id) || null;
+// the job in hand, counted with the ones that never arrived
+const jobIndex = s => s.done + s.sold + (s.lost || 0);
+// where the cards ride to: the pin, or the drop
+const headedTo = s => (s.detour?.on ? s.detour.to : s.job.to);
+// from the pin on to the drop
+const onwardOf = (net, s, pin = s.detour?.to) => goingTo(net, s, s.job.to).toGo(pin);
+// an errand that has to be opened first (`shut`) is, once whoever opens it has met you
+const isOpen = (s, d) => !d.shut || DETOURS.some(x => x.opens?.detour === d.id && s.met[x.id]);
+// the perks the people you have met put in the draft, for good
+export const openedPerks = met => DETOURS.filter(d => d.opens?.perk && met?.[d.id]).map(d => d.opens.perk);
+// is there anything behind this door you do not have yet? (a perk may have come from a mission or the long shift)
+const opensNew = (s, d) => !!d.opens && !s.met[d.id] && !(d.opens.perk && (s.run.perkPool || perkPool(0)).includes(d.opens.perk));
+export const errandName = id => DETOURS.find(d => d.id === id)?.short || null;
+export function detourOffer(net, s) {
+  const cfg = s.run.detours, idx = jobIndex(s); if (!cfg || !s.errands || !s.job || idx === s.rivalJob || idx === s.sealedJob || s.job.express) return null;
+  const drop = goingTo(net, s, s.job.to), straight = drop.toGo(s.at), left = timeLeft(s), all = [];
+  for (const d of DETOURS) { if (!isOpen(s, d)) continue; const w = s.used.has(d.id) ? 0 : Math.max(...d.tone.map(x => (s.run.tones || { fun: 1 })[x] || 0)) * d.rare; if (!(w > 0)) continue;
+    for (const to of d.at) { if (to === s.at || to === s.job.to || !net.nodes.has(to)) continue;
+      const out = goingTo(net, s, to).toGo(s.at), via = out + drop.toGo(to);
+      // a real way round, no further than a gamble, and not a place past the drop
+      if (!(via - straight >= DETOUR.least && via <= left * DETOUR.gamble) || straight + goingTo(net, s, to).toGo(s.job.to) - out < 60) continue;
+      all.push({ d, w, to, via, fits: !overBy(via, left) }); } }
+  const h = k => hashOf(`detour:${k}:${s.seed}:${idx}`), want = h('fit') % 100 < cfg.fit * 100;
+  const some = all.filter(o => o.fits === want);
+  // none of the kind drawn: another job may have one; when there are no jobs to spare, the other kind will do
+  if (!some.length && s.target - s.done > s.errands) return null;
+  const pool = some.length ? some : all; if (!pool.length) return null;
+  const cards = [...new Set(pool.map(o => o.d))], w = d => pool.find(o => o.d === d).w; let r = h('who') % cards.reduce((a, d) => a + w(d), 0), card = cards[0];
+  for (const d of cards) { r -= w(d); if (r < 0) { card = d; break; } }
+  const places = pool.filter(o => o.d === card), o = places[h('where') % places.length];
+  return { id: card.id, to: o.to, toName: net.name(o.to), cut: 5 * Math.max(2, Math.round((DETOUR.base + (o.via - straight) / 60 * DETOUR.perMin) * (cfg.pay || 1) / 5)), fits: o.fits, known: !!s.met[card.id], cold: s.cold.includes(card.id), hops: 0, word: false, on: false };
+}
+// The three buttons of an offer, and of the place, with the euros worked out
+// from the cut: `cut: 2` is twice what was agreed.
+const inEuros = (s, e) => { if (!e || (e.cut ?? e.sellCut) == null) return e; const { cut, sellCut, ...x } = e; return { ...x, [sellCut ? 'sell' : 'cash']: 5 * Math.round((sellCut || cut) * s.detour.cut / 5) }; };
+const placeOptions = s => detourOf(s).place.options.map(o => ({ ...o, time: round10(o.time * (s.mods?.stay || 1)) })).map(o => (o.risk ? { ...o, risk: { ...o.risk, win: inEuros(s, o.risk.win), lose: inEuros(s, o.risk.lose) } } : inEuros(s, o)));
+const mins = sec => `${Math.ceil(sec / 60)} min`, minsLeft = s => `${Math.max(0, Math.floor(timeLeft(s) / 60))} min on the clock`;
+// late as the card's own whole minutes say it (up for the way, down for the clock),
+// so "26 min" beside "25 min on the clock" is never called on time
+const overBy = (total, left) => Math.ceil(total / 60) > Math.floor(left / 60);
+const wayTotal = (s, total) => ({ total, late: overBy(total, timeLeft(s)), direct: false });
+function detourCard(net, s, st) {
+  const d = detourOf(s), t = s.detour, base = { kind: 'story', id: d.id, mood: st === 'place' ? d.place.mood || 'opportunity' : d.mood || 'opportunity', where: 'stop', tram: null, sale: false, detour: { to: t.to, cut: t.cut, fits: t.fits, known: t.known, left: timeLeft(s) }, at: minsLeft(s) };
+  if (st === 'place') { const rest = onwardOf(net, s, s.at);
+    return { ...base, text: fill(s, d.place.text), options: placeOptions(s).map(o => ({ label: fill(s, o.label), price: o.time || 0, tier: o.tier || null, way: wayTotal(s, rest + (o.time || 0)), stakes: stakesOf(o, true) })) }; }
+  const straight = onwardOf(net, s, s.at), via = goingTo(net, s, t.to).toGo(s.at) + onwardOf(net, s), all = 2 * t.cut;
+  return { ...base, text: fill(s, t.cold ? d.cold : t.known ? d.again : d.text), options: [
+    { label: d.no.label, price: 0, tier: null, way: wayTotal(s, straight), stakes: { sure: [`${mins(straight)} to the drop`] } },
+    { label: `Go to ${t.toName}`, price: 0, tier: null, way: wayTotal(s, via), stakes: { sure: [`+€${t.cut}`, `${mins(via)} that way`, ...(opensNew(s, d) ? ['opens something'] : [])] } },
+    { label: fill(s, d.ask.label), price: 0, tier: 'special', way: wayTotal(s, via), stakes: { odds: askOdds(t), win: [`+€${all}`, `${mins(via)} that way`], lose: ['no errand'] } }] };
+}
+const askOdds = t => (t.known && !t.cold ? 'usually' : 'maybe');
+// The one message (v4.0): when every way on is late and turning back is still in
+// time, they write, once, and there is half as much again in it. So a message
+// always means the same thing: this is the last stop where you can still turn back.
+function lastWord(s) { const t = s.detour; if (t) t.fresh = false; if (!t?.on || t.word || !t.hops) return;
+  const late = s.options.map(o => !!wayOf(s, o)?.late), b = s.options.findIndex(o => o.kind === 'back');
+  t.fresh = b > 0 && !late[b] && late.every((l, i) => l || i === b); if (t.fresh) { t.word = true; t.cut = 5 * Math.round(t.cut * DETOUR.raise / 5); } }
+const turnCold = s => { if (!s.cold.includes(s.detour.id)) s.cold.push(s.detour.id); s.keep.cold = [...s.cold]; };
+// An answer to an offer: no, yes, or all of it (which is maybe yes, maybe no)
+function answerOffer(net, s, out, i) {
+  const d = detourOf(s), won = i === 2 ? roll(s, { risk: { odds: askOdds(s.detour), win: true, lose: false } }, s.mods?.ask || 0).e : i === 1;
+  const say = fill(s, i === 0 ? d.no.say : i === 1 ? d.yes : won ? d.ask.win : d.ask.lose);
+  if (i === 2 && won) s.detour.cut *= 2;
+  out.reveal = { say, chips: [], how: i < 2 ? 'sure' : won ? 'win' : 'lose', odds: i === 2 ? askOdds(s.detour) : null };
+  out.detour = won ? 'yes' : 'no';
+  if (won) s.detour.on = true; else s.detour = null;
+  return nextMoment(net, s, out, 'stop', true);
+}
+// a strike, whatever it was for; the last one ends the run
+function strike(s) { const max = strikesOf(s.run); if (!max) return; if (++s.strikes >= max) { s.phase = 'end'; s.failed = true; } }
 
 // THE MARCH (v3.16; owner, 2026-11-08: "For central lines, especially around
 // Mannerheimintie. The congress building area"): a peaceful march on
@@ -242,28 +361,41 @@ function weighted(s, list, w) {
   for (const x of list) { r -= w(x); if (r < 0) return x; }
   return list[list.length - 1];
 }
+// The parcel for a drop (v3.31): the one drawn, unless it cannot get there by its
+// own rules (or not within the run's reach) — then one of the kinds that can, any
+// as likely as another. `r` is one draw in [0,1): what is left of it after the first
+// pick chooses the second, so no more dice are rolled.
+function parcelTo(net, s, to, keys, r, reach = Infinity) {
+  const all = keys.map(cargo => ({ cargo, best: tableOf(net, s, cargo)[s.at][to] })), x = r * keys.length, i = Math.min(keys.length - 1, Math.floor(x));
+  const from = list => list[Math.min(list.length - 1, Math.floor((x - i) * list.length))];
+  return all[i].best <= reach ? all[i] : from(all.filter(p => p.best <= reach)) || from(all.filter(p => Number.isFinite(p.best))) || all[i];
+}
 function dispatch(net, s, notTo = null) {
   if (s.run.mission) return missionDispatch(net, s);
-  const from = s.at, best = s.best[from], cands = [...net.nodes.keys()].filter(id => id !== from && id !== notTo && Number.isFinite(best[id]));
+  const from = s.at, keys = s.run.cargo?.length ? s.run.cargo : Object.keys(CARGO), reach = s.run.board === 'short' ? Infinity : (s.run.reach || 20) * 60;
+  // how far a drop is: the best any of the run's parcels can do
+  const own = keys.map(c => tableOf(net, s, c)[from]), best = Object.fromEntries([...net.nodes.keys()].map(id => [id, Math.min(...own.map(o => o[id]))]));
+  const cands = [...net.nodes.keys()].filter(id => id !== from && id !== notTo && Number.isFinite(best[id]));
   cands.sort((a, b) => best[a] - best[b]);
-  const pool = s.run.board === 'short' ? cands.slice(0, Math.max(3, Math.ceil(cands.length / 3))) : cands.filter(id => best[id] <= (s.run.reach || 20) * 60);
-  const pick = weighted(s, pool.length ? pool : cands, id => pullOf(s.area, id));
-  const keys = s.run.cargo?.length ? s.run.cargo : Object.keys(CARGO);
-  const cargo = keys[Math.floor(rand(s) * keys.length)];
-  s.offer = { to: pick, cargo, best: best[pick], contents: pickOf(s, CONTENTS[cargo] || ['something']) };
+  const near = s.run.board === 'short' ? cands.slice(0, Math.max(3, Math.ceil(cands.length / 3))) : cands.filter(id => best[id] <= reach);
+  const pool = near.length ? near : cands.slice(0, 3);             // nothing within reach (a far stop, at night): the nearest few
+  const pick = weighted(s, pool, id => pullOf(s.area, id));
+  const p = parcelTo(net, s, pick, keys, rand(s), Math.max(reach, best[pick])), cargo = p.cargo;
+  s.offer = { to: pick, cargo, best: p.best, contents: pickOf(s, CONTENTS[cargo] || ['something']) };
   s.offer.fee = Math.round(feeOf(s.offer) * s.trust * (s.dayFee || 1));   // a sold parcel costs every fee after it (dispatch hears)
-  const idx = s.done + s.sold, reg = regularAt(pick);
+  const idx = jobIndex(s), reg = regularAt(pick);
   // a fork (v3.16, `forks`: the jobs it falls on): a second job comes in with
   // the first, somewhere else, and the card asks which — never on the race's or
   // the sealed parcel's job, which have their own card
   if (s.run.forks?.includes(idx) && idx !== s.rivalJob && idx !== s.sealedJob) {
-    const rest = pool.filter(id => id !== pick), other = rest.length ? weighted(s, rest, id => pullOf(s.area, id)) : null;
-    if (other) { const cg = keys[Math.floor(rand(s) * keys.length)], b = { to: other, cargo: cg, best: best[other], contents: pickOf(s, CONTENTS[cg] || ['something']) };
+    let rest = pool.filter(id => id !== pick); if (!rest.length) rest = cands.filter(id => id !== pick).slice(0, 3);   // only one in reach: the next nearest
+    const other = rest.length ? weighted(s, rest, id => pullOf(s.area, id)) : null;
+    if (other) { const q = parcelTo(net, s, other, keys, rand(s), Math.max(reach, best[other])), cg = q.cargo, b = { to: other, cargo: cg, best: q.best, contents: pickOf(s, CONTENTS[cg] || ['something']) };
       b.fee = Math.round(feeOf(b) * s.trust * (s.dayFee || 1)); const rb = regularAt(other); if (rb) b.regular = { id: rb.id, name: rb.name };
       const ra = regularAt(pick); if (ra) s.offer.regular = { id: ra.id, name: ra.name };
       s.fork = [s.offer, b]; s.phase = 'dispatch'; return; } }
   if (reg) s.offer.regular = { id: reg.id, name: reg.name };
-  if (idx === s.rivalJob) s.offer.rival = { eta: round10(s.offer.best * (s.run.race?.pace || 1.2)) };
+  if (idx === s.rivalJob && !s.yielded) s.offer.rival = { eta: round10(s.offer.best * (s.run.race?.pace || 1.2)) };
   if (idx === s.sealedJob) { const fams = [...new Set((net.at.get(pick) || []).filter(l => l.mode === 'tram').map(l => l.family))].sort();
     if (fams.length) { s.offer.sealed = { family: fams[hashOf(`sealed:${s.seed}`) % fams.length], revealed: false }; s.offer.fee = Math.round(s.offer.fee * 1.5); } }
   s.phase = 'dispatch';
@@ -281,8 +413,10 @@ function missionDispatch(net, s) {
 }
 function missionOffer(net, s, st, to, from) {
   if (!to || to === from) to = st.to.find(t => t !== from) || [...net.nodes.keys()].find(t => t !== from);
-  const best = s.best[from][to];
-  const o = { to, cargo: st.cargo, best, contents: pickOf(s, CONTENTS[st.cargo] || ['something']), brief: st.brief.replace('{stop}', net.name(to)), step: st };
+  // its parcel must be able to get there: another of the step's drops, else another parcel
+  if (!Number.isFinite(tableOf(net, s, st.cargo)[from][to])) to = st.to.find(t => t !== from && Number.isFinite(tableOf(net, s, st.cargo)[from][t])) || to;
+  const kinds = Object.keys(CARGO), { cargo, best } = parcelTo(net, s, to, kinds, (kinds.indexOf(st.cargo) + 0.5) / kinds.length);
+  const o = { to, cargo, best, contents: pickOf(s, CONTENTS[cargo] || ['something']), brief: st.brief.replace('{stop}', net.name(to)), step: st };
   o.fee = Math.round(feeOf(o) * s.trust * (s.dayFee || 1));
   const reg = regularAt(to); if (reg) o.regular = { id: reg.id, name: reg.name };
   // the run's own modifiers, on a step that asks for them: the rival races you
@@ -301,45 +435,47 @@ function missionOffer(net, s, st, to, from) {
 // always the right answer. The weather puts stakes on a walk: snow can slip
 // you, rain can soak a paper parcel (ACT1.md §4).
 export function routeOptions(net, s) {
-  const to = s.job.to, best = s.best, here = s.at, cands = [];
-  const rule = CARGO[s.job.cargo] || {}, allowMetro = !rule.modes || rule.modes.includes('metro'), allowWalk = !rule.heavy;
+  const to = headedTo(s), here = s.at, cands = [], { toGo, after } = goingTo(net, s, to), side = !!s.detour?.on;
   for (const line of net.at.get(here) || []) {
-    if (line.mode === 'metro' && !allowMetro) continue;
+    if (!mayRide(s.job.cargo, line)) continue;
     if (halted(s, line.family)) continue;
     const idx = line.nodes.map((id, i) => id === here ? i : -1).filter(i => i >= 0);
     for (const i of idx) for (const dir of [1, -1]) {
       let pick = null;
       for (let k = i + dir; k >= 0 && k < line.nodes.length; k += dir) {
-        const node = line.nodes[k], ride = rideSeconds(net, line, i, k), rest = best[node][to];
+        const node = line.nodes[k], ride = rideSeconds(net, line, i, k), rest = toGo(node);
         if (!pick || ride + rest < pick.ride + pick.rest) pick = { node, ride, rest, k };
         if (node === to) break;
       }
       if (!pick) continue;
-      cands.push({ kind: 'ride', line, i, k: pick.k, to: pick.node, ride: pick.ride, rest: pick.rest, progress: pick.rest < best[here][to] });
+      cands.push({ kind: 'ride', line, i, k: pick.k, to: pick.node, ride: pick.ride, rest: pick.rest });
     }
   }
-  if (allowWalk) for (const w of net.walks) { const other = w.a === here ? w.b : w.b === here ? w.a : null; if (!other) continue;
-    const walk = walkSeconds(w.km, s.run), rest = best[other][to];
-    cands.push({ kind: 'walk', to: other, walk, rest, km: w.km, progress: rest < best[here][to] || other === to }); }
-  // only ways that leave less to go — unless nothing does (a dead end), when
-  // every way out is offered rather than none
-  if (cands.some(c => c.progress)) for (let i = cands.length - 1; i >= 0; i--) if (!cands[i].progress) cands.splice(i, 1);
+  if (mayWalk(s.job.cargo)) for (const w of net.walks) { const other = w.a === here ? w.b : w.b === here ? w.a : null; if (!other) continue;
+    cands.push({ kind: 'walk', to: other, walk: walkSeconds(w.km, s.run), rest: toGo(other), km: w.km }); }
+  // only ways that leave less to go, for THIS parcel: there always is one, but
+  // where a held line is the only way on, and then the card is the wait
+  for (let i = cands.length - 1; i >= 0; i--) if (!(cands[i].rest < toGo(here))) cands.splice(i, 1);
+  // on a side track the drop is not a stop on the way, while there is another way
+  if (side && cands.some(c => c.to !== s.job.to)) for (let i = cands.length - 1; i >= 0; i--) if (cands[i].to === s.job.to) cands.splice(i, 1);
   // price each: a ride waits for its line (drawn from the headway; HARD's rush
   // and the snow fill the first one now and then), a walk is its length
-  const fullChance = (s.run.rush === 'max' ? 0.25 : 0) + (s.weather === 'snow' ? 0.15 : 0);
   for (const c of cands) {
-    if (c.kind === 'ride') { const h = headwayS(c.line, s.run); let wait = 60 + rand(s) * Math.max(60, h - 60);
-      if (fullChance && rand(s) < fullChance) { wait += h; c.full = true; }
+    if (c.kind === 'ride') { const w = waitOf(c.line, s.run, s.weather); let wait = w.min + rand(s) * w.spread;
+      if (w.full && rand(s) < w.full) { wait += w.next; c.full = true; }
       c.wait = wait; c.price = round10(wait + c.ride); }
     else c.price = round10(c.walk);
-    c.total = c.price + c.rest;
+    c.rest = after(c.to, c.price); c.total = c.price + c.rest;
   }
-  // dedupe: one option per (where it leaves you, kind, family)
-  const seen = new Set(), uniq = [];
-  for (const c of cands.sort((a, b) => a.total - b.total)) { const key = `${c.to}|${c.kind}|${c.line?.family || ''}`; if (seen.has(key)) continue; seen.add(key); uniq.push(c); }
-  if (!uniq.length) {                               // a dead end for this parcel: wait, or (if there is an address) a lift
-    const w = { kind: 'wait', to: null, price: STUCK_S, rest: best[here][to], total: STUCK_S + best[here][to] };
-    return isSealed(s) ? [w] : [w, lift(net, s, 'taxi'), lift(net, s, 'bike')]; }
+  // dedupe: one option for each thing a button can say (two metros to Kamppi
+  // are one button, the one that comes first)
+  const seen = new Set(), uniq = [], wait = { kind: 'wait', to: null, price: STUCK_S, rest: after(here, STUCK_S), total: STUCK_S + after(here, STUCK_S) };
+  for (const c of cands.sort((a, b) => a.total - b.total)) { const key = optionLabel(net, c); if (seen.has(key)) continue; seen.add(key); uniq.push(c); }
+  // nothing this parcel can ride until the held line runs: wait, or (if there is an address) a lift
+  if (side) { const on = onwardOf(net, s), two = uniq.length ? [uniq[0], uniq.find(c => c !== uniq[0] && (c.kind !== uniq[0].kind || c.to !== uniq[0].to)) || uniq[1] || wait] : [wait, lift(net, s, 'taxi')], rest = onwardOf(net, s, here);
+    for (const c of two) { c.onward = on; stakeWalk(s, c); }
+    return [...(uniq.length > 1 ? two.sort((a, b) => a.price - b.price) : two), { kind: 'back', to: null, price: 0, rest, total: rest }]; }
+  if (!uniq.length) return isSealed(s) ? [wait] : [wait, lift(net, s, 'taxi'), lift(net, s, 'bike')];
   // the second is the best that leaves you somewhere else or another way; else
   // another line to the same stop (two lines, two waits, is still a choice)
   const first = uniq[0], second = uniq.find(c => c !== first && (c.kind !== first.kind || c.to !== first.to)) || uniq.find(c => c !== first) || null;
@@ -349,32 +485,64 @@ export function routeOptions(net, s) {
   // one; sometimes a taxi straight to the drop, for cash (special); now and
   // then a cargo bike's lift, free (very special). Drawn from a hash, not the
   // rng, so the rest of the shift is the shift it always was.
-  const roll = hashOf(`way:${s.seed}:${s.log.length}:${here}`) % 100, third = uniq.find(c => !out.includes(c) && (c.kind !== first.kind || c.to !== first.to || c.line?.family !== first.line?.family));
+  const roll = hashOf(`way:${s.seed}:${s.log.length}:${here}`) % 100, third = uniq.find(c => !out.includes(c));
   const blind = isSealed(s);                       // a sticker is not an address: no lift until the label makes sense
   const special = blind ? null : roll < WAY.bike ? lift(net, s, 'bike') : roll < WAY.taxi || !third ? lift(net, s, 'taxi') : null;
   // the two regular ways stay where they were (the cheaper on the left); then the third:
   // a special one, else another way, else waiting — and with only one way, waiting is second
-  const wait = { kind: 'wait', to: null, price: STUCK_S, rest: best[here][to], total: STUCK_S + best[here][to] };
-  if (out.length < 2) out.push(third && !special ? third : wait);
-  out.push(special || (third && !out.includes(third) ? third : uniq.find(c => !out.includes(c)) || wait));
-  for (const c of out) if (c.kind === 'walk') {
+  // (a sticker's card may be two buttons rather than the same wait twice)
+  if (out.length < 2) out.push(wait);
+  if (special || third || !out.includes(wait)) out.push(special || third || wait);
+  for (const c of out) stakeWalk(s, c);
+  return out;
+}
+// the weather's stakes on a walk
+function stakeWalk(s, c) {
+  if (c.kind === 'walk') {
     if (s.weather === 'snow') c.risk = { odds: 'usually', win: { say: 'Not a single slip. You are basically a local.' }, lose: { time: 90, say: '@slip' } };
     else if (s.weather === 'rain' && PAPER.has(s.job.cargo)) c.risk = { odds: 'maybe', win: { say: 'The bag holds. The paper stays paper.' }, lose: { pay: 0.7, say: '@soak' } };
   }
-  return out;
 }
+
+// What is left to go from a place, for the parcel in the bag, as the city runs
+// now: with a line held, by the ways round it (so nobody is sent back to wait for
+// it) — or, where there is none, the hold and then the way. `after` is the same
+// `t` seconds from now, when the line may be running again.
+function goingTo(net, s, to = headedTo(s), cargo = s.job.cargo) {
+  const open = tableOf(net, s, cargo, { now: true }), held = s.halt && halted(s, s.halt.family);
+  if (!held) return { toGo: id => open[id][to], after: id => open[id][to] };
+  const round = tableOf(net, s, cargo, { now: true, without: s.halt.family }), left = s.halt.until - s.clock;
+  const toGo = id => (Number.isFinite(round[id][to]) ? round[id][to] : open[id][to]);
+  return { toGo, after: (id, t) => (t >= left ? open[id][to] : Number.isFinite(round[id][to]) ? round[id][to] : left - t + open[id][to]) };
+}
+// THE TIME TO THE DROP by an option (v3.31), not only this hop's: what it should
+// take from now to the door, whether that is past the deadline, and whether it
+// goes there directly (then it is exact). A sticker has none: it would be the address.
+// `ends`: the shift is over before you get there, whatever the job's clock says.
+// `her`: on a race, she is there first. A sealed parcel keeps its address, but not
+// this: a hop longer than its clock is late wherever the label turns out to point.
+export function wayOf(s, o) {
+  if (!s.job) return null;
+  const left = timeLeft(s), day = shiftSecondsOf(s) - s.clock, sealed = isSealed(s), t = sealed ? o.price : o.total + (o.onward || 0);   // by way of the pin, on a side track
+  const late = o.onward != null ? overBy(t, left) : t > left, ends = t >= day;
+  if (sealed) return late || ends ? { late: true, ends: ends && !late, her: false, direct: false } : null;
+  return { total: t, late: late || ends, ends: ends && !late, her: !late && !ends && raceLeft(s) != null && t > raceLeft(s), direct: o.to === s.job.to };
+}
+// seconds until the other courier is there, while the race is still on
+export const raceLeft = s => s.job?.rival && s.clock <= s.job.rival.until ? s.job.rival.until - s.clock : null;
 
 // A lift straight to the drop (v3.18): a taxi, priced in time and euros (snow
 // slows it), or a cargo bike courier going your way, free and quick.
 export const TAXI = { kmh: 24, wait: 240, base: 8, perKm: 3 }, BIKE = { kmh: 18 }, WAY = { bike: 4, taxi: 20 };   // WAY: how often (of 100) the third is a bike, else a taxi
 export function lift(net, s, kind) {
-  const a = net.nodes.get(s.at), b = net.nodes.get(s.job.to), d = km(a, b) * ROUTE_FACTOR;
-  if (kind === 'bike') { const walk = round10(d / BIKE.kmh * 3600 * (s.weather === 'snow' ? 1.3 : 1)); return { kind: 'bike', to: s.job.to, price: walk, rest: 0, total: walk, tier: 'very' }; }
+  const goal = headedTo(s), side = s.detour?.on ? { onward: onwardOf(net, s) } : null, a = net.nodes.get(s.at), b = net.nodes.get(goal), d = km(a, b) * ROUTE_FACTOR;
+  if (kind === 'bike') { const walk = round10(d / BIKE.kmh * 3600 * (s.weather === 'snow' ? 1.3 : 1)); return { kind: 'bike', to: goal, price: walk, rest: 0, total: walk, tier: 'very', ...side }; }
   const t = round10(TAXI.wait + d / TAXI.kmh * 3600 * (s.weather === 'snow' ? 1.25 : 1)), cash = -Math.round(TAXI.base + TAXI.perKm * d);
-  return { kind: 'taxi', to: s.job.to, price: t, rest: 0, total: t, cash, tier: 'special' };
+  return { kind: 'taxi', to: goal, price: t, rest: 0, total: t, cash, tier: 'special', ...side };
 }
 export function optionLabel(net, o) {
   if (o.kind === 'wait') return 'Wait for the next one';
+  if (o.kind === 'back') return 'Turn back';
   if (o.kind === 'taxi') return `Taxi to ${net.name(o.to)}`;
   if (o.kind === 'bike') return `A cargo bike's lift to ${net.name(o.to)}`;
   if (o.kind === 'walk') return `Walk to ${net.name(o.to)}`;
@@ -384,18 +552,19 @@ export function optionLabel(net, o) {
 
 // ── the stakes, as the button shows them (ACT1.md §3) ─────────────────────
 const clockOf = sec => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
-export function chips(e = {}) {
+export function chips(e = {}, strikes = false) {
   const out = [];
-  if (e.sell != null) out.push(e.sell > 0 ? `+€${e.sell}` : '€0', 'job gone', `fees ×${SALE_TRUST}`);
+  if (e.sell != null) out.push(e.sell > 0 ? `+€${e.sell}` : '€0', 'job gone', strikes ? 'a strike' : `fees ×${SALE_TRUST}`);
   if (e.pay != null && e.pay !== 1) out.push(`×${+e.pay.toFixed(2)}`);
   if (e.cash) out.push(e.cash > 0 ? `+€${e.cash}` : `−€${-e.cash}`);
   if (e.time) out.push(`+${clockOf(e.time)}`);
+  if (e.lost) out.push('parcel gone', 'a strike');
   return out;
 }
 // Arrays of chips, one word-group each, so the screen can set (and translate) them one by one.
-export function stakesOf(o) {
-  if (o.risk) { const w = chips(o.risk.win), l = chips(o.risk.lose); return { odds: o.risk.odds, win: w.length ? w : ['fine'], lose: l.length ? l : ['nothing'] }; }
-  const sure = chips({ ...o, time: 0 }); return sure.length ? { sure } : null;   // a sure option's time IS its price
+export function stakesOf(o, strikes = false) {
+  if (o.risk) { const w = chips(o.risk.win, strikes), l = chips(o.risk.lose, strikes); return { odds: o.risk.odds, win: w.length ? w : ['fine'], lose: l.length ? l : ['nothing'] }; }
+  const sure = chips({ ...o, time: 0 }, strikes); return sure.length ? { sure } : null;   // a sure option's time IS its price
 }
 
 // ── THE MACHINE (v3.20) ─────────────────────────────────────────────────────
@@ -409,17 +578,21 @@ export function stakesOf(o) {
 // same run, byte for byte, as before the table existed.
 export const STATES = {
   dispatch: { card: 'a job is offered: take it, ask for another, or take it express',
-    holds: s => !s.job && !!s.offer && !s.fork && !s.offer.brief, next: ['dispatch', 'story', 'route', 'halt', 'end'] },
+    holds: s => !s.job && !!s.offer && !s.fork && !s.offer.brief, next: ['dispatch', 'detour', 'story', 'route', 'halt', 'end'] },
   fork:     { card: 'two jobs (or errands) at once, and a coin',
-    holds: s => !s.job && s.fork?.length === 2, next: ['story', 'route', 'halt', 'end'] },
+    holds: s => !s.job && s.fork?.length === 2, next: ['detour', 'story', 'route', 'halt', 'end'] },
   errand:   { card: "a mission's job: take it, slow, or express (or race her)",
     holds: s => !s.job && !!s.offer?.brief, next: ['story', 'route', 'halt', 'end'] },
   story:    { card: 'a story card at the stop, aboard or on foot',
-    holds: s => !!s.job && !!s.pending?.card, next: ['route', 'halt', 'story', 'perk', 'dispatch', 'fork', 'errand', 'end'] },
+    holds: s => !!s.job && !!s.pending?.card, next: ['route', 'halt', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'end'] },
   halt:     { card: 'a line is halted here: find another way, wait it out, or a taxi',
-    holds: s => !!s.job && !!s.halt, next: ['route', 'story', 'perk', 'dispatch', 'fork', 'errand', 'end'] },
+    holds: s => !!s.job && !!s.halt, next: ['route', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'end'] },
   route:    { card: 'where to go from this stop: two ways and a third',
-    holds: s => !!s.job && Array.isArray(s.options), next: ['route', 'story', 'halt', 'perk', 'dispatch', 'fork', 'errand', 'end'] },
+    holds: s => !!s.job && Array.isArray(s.options), next: ['route', 'story', 'halt', 'place', 'perk', 'dispatch', 'fork', 'errand', 'end'] },
+  detour:   { card: 'an errand somewhere else, for money: no, yes, or all of it',
+    holds: s => !!s.job && !!s.run.detours && !!s.detour && !s.detour.on && s.detour.to !== s.at, next: ['route', 'halt'] },
+  place:    { card: 'at the pin: take the money and go, stay for more, or risk the parcel',
+    holds: s => !!s.job && !!s.detour?.on && s.at === s.detour.to, next: ['route', 'halt', 'dispatch', 'fork', 'end'] },
   perk:     { card: 'between jobs: one of two perks, or the cash',
     holds: s => !s.job && s.perkOffer?.length === 2, next: ['dispatch', 'fork', 'errand', 'end'] },
   end:      { card: null, holds: () => true, next: [] },
@@ -427,7 +600,7 @@ export const STATES = {
 // Which state a run is in: the precedence card() always had, written once.
 export function stateOf(s) {
   if (s.phase === 'end') return 'end';
-  if (s.phase === 'perk') return 'perk';
+  if (s.phase === 'perk' || s.phase === 'detour' || s.phase === 'place') return s.phase;
   if (s.phase === 'dispatch') return s.fork ? 'fork' : s.offer?.brief ? 'errand' : 'dispatch';
   if (s.pending) return 'story';
   return s.phase === 'halt' ? 'halt' : 'route';
@@ -438,18 +611,26 @@ export function check(net, s) {
   const st = stateOf(s), bad = [];
   if (!STATES[st].holds(s)) bad.push(`${st}: its conditions do not hold`);
   if (!(s.clock >= 0 && s.clock <= shiftSecondsOf(s))) bad.push(`the clock is off the shift (${s.clock})`);
-  if (s.done + s.sold > s.target + 1 || s.late > s.done || s.strikes > s.late) bad.push('the counts disagree');
+  if (jobIndex(s) > s.target + (s.run.detours ? 2 : 1) || s.late > s.done || s.strikes > s.late + (s.run.detours ? s.sold + s.lost : 0)) bad.push('the counts disagree');
   if ((s.phase === 'end') !== (st === 'end')) bad.push('end is not the end');
   const c = st === 'end' ? null : card(net, s);
   if (c && !(c.options.length === 3 || (st === 'route' && (isSealed(s) || c.options.length === 1)))) bad.push(`${st}: ${c.options.length} buttons`);
+  if (c && c.options.some(o => !Number.isFinite(o.price) || (o.way && !isSealed(s) && !Number.isFinite(o.way.total)) || /Infinity|NaN/.test(`${o.label} ${JSON.stringify(o.stakes)}`))) bad.push(`${st}: a number that is not one`);
+  if (c && new Set(c.options.map(o => o.label)).size !== c.options.length) bad.push(`${st}: the same button twice`);
   return bad;
 }
 const MOODS_FOR = { dispatch: 'info', halt: 'warning', route: 'info' };
 // the third of a dispatch (v3.18): express — more money, less clock (special);
 // with the rival, buy her a coffee and she lets it go (special)
 export const EXPRESS = { fee: 1.5, clock: 0.7 }, SLOW = { fee: 0.8, clock: 1.3 }, COFFEE = 3, PERK_CASH = 8, COIN_CASH = 3;
-const thirdDispatch = o => o.rival ? { label: 'Buy her a coffee', price: 30, tier: 'special', stakes: { sure: [`−€${COFFEE}`, 'no race'] } }
-  : { label: 'Take it, express', price: 0, tier: 'special', stakes: { sure: [`€${Math.round(o.fee * EXPRESS.fee)}`, `clock ×${EXPRESS.clock}`] } };
+const expressOf = s => s.run.express || EXPRESS;
+// a job's clock: its best route, with the run's own room in it
+const limitOf = (s, o, clock = 1) => Math.round(o.best * GRACE * (s.run.deadline || 1) * (s.mods?.deadline || 1) * clock * (s.run.ramp || 1) ** s.done);
+// express with side tracks says both its numbers, as an errand does: the clock you
+// would get, and the time to the drop as the city runs now
+const expressWay = (net, s, o) => { if (!s.run.detours || o.sealed) return null; const limit = limitOf(s, o, expressOf(s).clock), total = goingTo(net, s, o.to, o.cargo).toGo(s.at); return { total, late: overBy(total, limit), direct: false, limit }; };
+const thirdDispatch = (o, s, net) => o.rival ? { label: 'Buy her a coffee', price: 30, tier: 'special', stakes: { sure: [`−€${COFFEE}`, 'no race'] } }
+  : (w => ({ label: 'Take it, express', price: 0, tier: 'special', ...(w ? { way: w } : {}), stakes: { sure: [`€${Math.round(o.fee * expressOf(s).fee)}${s.run.detours ? ' or nothing' : ''}`, ...(w ? [`${Math.floor(w.limit / 60)} min clock`, `${mins(w.total)} to the drop`] : [`clock ×${expressOf(s).clock}`])] } }))(expressWay(net, s, o));
 const eligible = (c, s) => c.options.filter(o => !o.needs || o.needs === s.job?.cargo).slice(0, 3);
 // The card the run is showing now. Every card is the same shape: a mood, one
 // line, and up to two buttons, each with its price in time and its stakes.
@@ -461,7 +642,7 @@ export function card(net, s) { const st = stateOf(s), c = cardFor(net, s, st); i
 // The draft's third button (v3.24): a perk drawn for this shift, as a special,
 // while one is left to take; else the cash
 function perkThird(s) {
-  const id = (s.perksToday || []).find(p => !s.perks.includes(p));
+  const id = (s.perksToday || []).find(p => !s.perks.includes(p) && !s.perkOffer?.includes(p));
   return id ? { label: PERKS[id].name, price: 0, perk: id, tier: 'special', stakes: { sure: [PERKS[id].line] } } : { label: 'Keep the cash', price: 0, stakes: { sure: [`+€${PERK_CASH}`] } };
 }
 function cardFor(net, s, st) {
@@ -473,25 +654,26 @@ function cardFor(net, s, st) {
   if (st === 'errand') { const o = s.offer;
     return { kind: 'dispatch', mood: o.rival ? 'warning' : MOODS_FOR.dispatch, text: o.rival ? `${o.brief} The other courier wants it too.` : o.brief, fee: o.fee, mission: true, sealed: !!o.sealed, rival: !!o.rival,
       options: [{ label: o.rival ? 'Race her' : 'Take it', price: 0, stakes: o.rival ? { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } : { sure: [`€${o.fee}`] } },
-        { label: 'Take it slow', price: 0, stakes: { sure: [`€${Math.round(o.fee * SLOW.fee)}`, `clock ×${SLOW.clock}`] } }, thirdDispatch(o)] }; }
+        { label: 'Take it slow', price: 0, stakes: { sure: [`€${Math.round(o.fee * SLOW.fee)}`, `clock ×${SLOW.clock}`] } }, thirdDispatch(o, s, net)] }; }
   if (st === 'dispatch') { const o = s.offer;
     const base = o.sealed ? 'A sealed parcel. No address, only a sticker.' : o.regular ? `${cargoWord(o.cargo)} for ${o.regular.name} at ${net.name(o.to)}.` : `${cargoWord(o.cargo)} for ${net.name(o.to)}.`;
     if (o.rival) return { kind: 'dispatch', mood: 'warning', text: `${base} The other courier wants it too.`, fee: o.fee, rival: true,
-      options: [{ label: 'Race her', price: 0, stakes: { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } }, { label: 'Let her have it', price: REROLL_S, stakes: null }, thirdDispatch(o)] };
+      options: [{ label: 'Race her', price: 0, stakes: { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } }, { label: 'Let her have it', price: REROLL_S, stakes: null }, thirdDispatch(o, s, net)] };
     return { kind: 'dispatch', mood: MOODS_FOR.dispatch, text: base, fee: o.fee, sealed: !!o.sealed,
-      options: [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Ask for another', price: REROLL_S, stakes: null }, thirdDispatch(o)] }; }
+      options: [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Ask for another', price: REROLL_S, stakes: null }, thirdDispatch(o, s, net)] }; }
+  if (st === 'detour' || st === 'place') return detourCard(net, s, st);
   if (st === 'story') { const c = s.pending.card;
     return { kind: 'story', id: c.id, mood: c.mood || 'info', text: fill(s, c.text), where: c.where, tram: c.tram || null, sale: !!c.sale,
-      options: eligible(c, s).map(o => ({ label: fill(s, o.label), price: o.time || 0, tier: o.tier || null, stakes: stakesOf(o) })) }; }
+      options: eligible(c, s).map(o => ({ label: fill(s, o.label), price: o.time || 0, tier: o.tier || null, stakes: stakesOf(o, !!s.run.detours) })) }; }
   if (st === 'halt') { const h = s.halt;
     return { kind: 'halt', mood: MOODS_FOR.halt, cause: h.cause || null, text: h.cause === 'march' ? `A march on Mannerheimintie, by the Parliament House. The ${h.family} is halted.` : `The ${h.family} is halted.`, options: [{ label: 'Find another way', price: 0, stakes: null }, { label: 'Wait it out', price: round10(Math.max(0, h.until - s.clock)), stakes: null },
-      ...(isSealed(s) ? [{ label: 'Walk to the next stop', price: 300, stakes: null }] : [(t => ({ label: optionLabel(net, t), price: t.price, hop: t, tier: 'special', stakes: { sure: chips({ cash: t.cash }) } }))(lift(net, s, 'taxi'))])] }; }
+      ...(isSealed(s) ? [{ label: 'Walk to the next stop', price: 300, stakes: null }] : [(t => ({ label: optionLabel(net, t), price: t.price, hop: t, way: wayOf(s, t), tier: 'special', stakes: { sure: chips({ cash: t.cash }) } }))(lift(net, s, 'taxi'))])] }; }
   const opts = s.options || [];
   // nowhere this parcel may go from here (a dead end for its rules): the next
   // one is always a way on, so the card never strands the courier
-  const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'bike' ? { sure: ['free'] } : null }))
-    : [{ label: 'Wait for the next one', price: STUCK_S, stakes: null }];
-  const text = s.job.sealed && !s.job.sealed.revealed ? `A sealed parcel. Ride the ${s.job.sealed.family}.` : `${cargoWord(s.job.cargo)} for ${net.name(s.job.to)}.`;
+  const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, way: wayOf(s, o), tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'bike' ? { sure: ['free'] } : o.kind === 'back' ? { sure: [`${mins(o.total)} to the drop`, `no €${s.detour.cut}`] } : null }))
+    : [{ label: 'Wait for the next one', price: STUCK_S, way: wayOf(s, { to: null, total: STUCK_S + goingTo(net, s).after(s.at, STUCK_S) }), stakes: null }];
+  const text = s.detour?.on && s.detour.fresh ? fill(s, detourOf(s).word) : s.detour?.on ? `${detourOf(s).short}: ${s.detour.toName}. Then ${s.job.toName}.` : s.job.sealed && !s.job.sealed.revealed ? `A sealed parcel. Ride the ${s.job.sealed.family}.` : `${cargoWord(s.job.cargo)} for ${net.name(s.job.to)}.`;
   return { kind: 'route', mood: MOODS_FOR.route, at: net.name(s.at), text, options };
 }
 export const cargoWord = c => ({ documents: 'Documents', 'hot food': 'Hot food', parts: 'Parts', fragile: 'Something fragile', equipment: 'Equipment', express: 'An express parcel', 'fresh food': 'Fresh food', 'market goods': 'Market goods' })[c] || 'A parcel';
@@ -501,14 +683,15 @@ export const cargoWord = c => ({ documents: 'Documents', 'hot food': 'Hot food',
 // reveal (the line and its chips), a sale, a delivery, the end. The state is
 // advanced in place.
 // a card's words, filled in: what is inside, where it goes, which line
-const fill = (s, t) => String(t || '').replace('{contents}', s.job?.contents || 'something').replace('{stop}', s.job?.toName || '').replace('{fam}', s.job?.sealed?.family || '');
+const fill = (s, t) => String(t || '').replace('{contents}', s.job?.contents || 'something').replace('{stop}', s.job?.toName || '').replace('{fam}', s.job?.sealed?.family || '')
+  .replace('{place}', s.detour?.toName || '').replace('{cut}', s.detour?.cut ?? '').replace('{owe}', 2 * (s.detour?.cut || 0));
 function say(s, line) {
   return fill(s, line === '@slip' ? pickOf(s, SLIPS) : line === '@soak' ? pickOf(s, SOAKS) : line || '');
 }
 export const isSealed = s => !!(s?.job?.sealed && !s.job.sealed.revealed);
 // Apply an outcome; returns the reveal for the screen.
 function apply(net, s, e, how, odds = null) {
-  const r = { say: say(s, e.say), chips: chips(e), how, odds };
+  const r = { say: say(s, e.say), chips: chips(e, !!s.run.detours), how, odds };
   if (e.reveal && s.job) s.job.known = true;
   if (e.unseal && s.job?.sealed) s.job.sealed.revealed = true;
   if (e.pay != null && s.job) s.job.mult = Math.round(s.job.mult * e.pay * 1000) / 1000;
@@ -517,15 +700,39 @@ function apply(net, s, e, how, odds = null) {
   if (e.sell != null && s.job) {
     // the job is gone, and DISPATCH HEARS: every fee after this one is ×0.85 —
     // without it a sale was free money on any clock with room in it
-    s.score += e.sell; s.sold++; s.streak = 0; s.trust = Math.round(s.trust * SALE_TRUST * 1000) / 1000;
+    s.score += e.sell; s.sold++; s.streak = 0; if (s.run.detours) strike(s); else s.trust = Math.round(s.trust * SALE_TRUST * 1000) / 1000;   // on a run with side tracks a sold parcel is a strike instead
     s.seen.push({ contents: s.job.contents, how: 'sold' }); r.sold = { contents: s.job.contents, cash: e.sell, trust: s.trust };
-    s.job = null; s.options = null; if (s.phase !== 'end') dispatch(net, s);
+    s.job = null; s.options = null; if (s.run.detours) s.detour = null; if (s.phase !== 'end') dispatch(net, s);
+  }
+  if (e.lost && s.job && s.mods.found) { s.mods.found = 0; r.say = FOUND; r.chips = ['parcel back']; r.found = true; return r; }   // the dog's nose, once
+  if (e.lost && s.job) {                                   // the parcel is gone, and the job with it
+    s.lost++; s.streak = 0; s.seen.push({ contents: s.job.contents, how: 'lost' }); r.lost = { contents: s.job.contents };
+    s.job = null; s.detour = null; s.options = null; if (s.phase !== 'end') { strike(s); if (s.phase !== 'end') dispatch(net, s); }
   }
   return r;
 }
-const roll = (s, o) => { const win = rand(s) < Math.min(0.95, (ODDS[o.risk.odds] ?? 0.5) + (s.mods?.luck || 0)); return { e: win ? o.risk.win : o.risk.lose, how: win ? 'win' : 'lose' }; };
+const roll = (s, o, more = 0) => { const win = rand(s) < Math.min(0.95, (ODDS[o.risk.odds] ?? 0.5) + (s.mods?.luck || 0) + more); return { e: win ? o.risk.win : o.risk.lose, how: win ? 'win' : 'lose' }; };
 
+// Every step says where it was (v4.0): `node`, `to` when it moved, and on the few
+// steps where something happened a `mark`, which is what THE SHIFT AS A LINE draws
+// (lineOf). Nothing in the run reads them back.
 export function choose(net, s, i) {
+  const node = s.at, n = s.log.length, was = s.detour, had = s.score, out = step(net, s, i), e = s.log[n];
+  if (e) { e.node = node; if (s.at !== node) e.to = s.at;
+    const d = out.delivered, r = out.reveal, side = was && out.detour, mark = d ? { how: d.late ? 'late' : 'ok', eur: d.pay } : r?.lost ? { how: 'lost' } : r?.sold ? { how: 'sold', eur: r.sold.cash }
+      : side === 'there' ? { how: 'there', eur: s.score - had } : side === 'back' ? { how: 'back' } : side === 'no' && was.fits ? { how: 'missed' } : null;
+    if (mark) e.mark = { ...mark, ...(side ? { id: was.id, place: was.to } : {}) }; }
+  return out;
+}
+// The shift as a line: the stops in order, each hop once, and the marks on it. A
+// `missed` mark is off the line, at the place that would have fitted the clock.
+export function lineOf(s) {
+  const stops = [], marks = [];
+  for (const e of s.log) { if (!e.node) continue; if (stops.at(-1) !== e.node) stops.push(e.node); if (e.to) stops.push(e.to);
+    if (e.mark) marks.push({ ...e.mark, at: e.at, node: e.mark.how === 'missed' ? e.mark.place : e.to || e.node }); }
+  return { stops, marks };
+}
+function step(net, s, i) {
   const c = card(net, s); if (!c) return { error: 'the run is over' };
   const opt = c.options[i]; if (!opt) return { error: 'no such option' };
   const out = { kind: c.kind, price: opt.price, label: opt.label };
@@ -536,15 +743,27 @@ export function choose(net, s, i) {
     if (c.fork) { const k = i === 2 ? Math.floor(rand(s) * 2) : i;   // a coin tossed: one of the two, and a coin's worth
       if (i === 2) { s.score += COIN_CASH; out.coin = k; }
       s.offer = s.fork[k]; s.fork = null; if (s.offer.step) { const ok = cardsOf(s.offer.step, s); if (ok.length) slot(s, pickOf(s, ok), s.done + s.sold); } i = 0; }
-    if (i === 1 && !c.mission) { advance(s, REROLL_S); if (s.phase !== 'end') dispatch(net, s, s.offer.to); return out; }
+    if (i === 1 && !c.mission) { if (s.offer.rival) s.yielded = true;   // (v3.31) she has it: no more race this shift
+      advance(s, REROLL_S); if (s.phase !== 'end') dispatch(net, s, s.offer.to); return out; }
     if (i === 1) { fee = SLOW.fee; clock = SLOW.clock; out.slow = true; }   // a mission's errand, taken slow
     if (i === 2 && s.offer.rival) { advance(s, opt.price); s.score = Math.max(0, s.score - COFFEE); s.offer = { ...s.offer, rival: null }; out.coffee = true; if (s.phase === 'end') return out; }
-    else if (i === 2) { fee = EXPRESS.fee; clock = EXPRESS.clock; out.express = true; }
-    s.job = { ...s.offer, fee: Math.round(s.offer.fee * fee), startedAt: s.clock, limit: Math.round(s.offer.best * GRACE * (s.run.deadline || 1) * (s.mods?.deadline || 1) * clock * (s.run.ramp || 1) ** s.done), mult: 1, known: false, toName: net.name(s.offer.to) }; s.offer = null;
+    else if (i === 2) { fee = expressOf(s).fee; clock = expressOf(s).clock; out.express = true; }
+    s.job = { ...s.offer, fee: Math.round(s.offer.fee * fee), startedAt: s.clock, limit: limitOf(s, s.offer, clock), mult: 1, known: false, toName: net.name(s.offer.to), ...(s.run.detours && out.express ? { express: true } : {}) }; s.offer = null;
     if (!s.job.rival) delete s.job.rival;
     if (s.job.rival) s.job.rival.until = s.clock + s.job.rival.eta;
     return nextMoment(net, s, out, 'stop');
   }
+  if (c.state === 'detour') return answerOffer(net, s, out, i);
+  if (c.state === 'place') { const o = placeOptions(s)[i];
+    advance(s, opt.price); if (s.phase === 'end') return out;
+    const { e, how } = o.risk ? roll(s, o) : { e: { ...o, time: 0 }, how: 'sure' }, d = detourOf(s);
+    // they know you now, however it goes; the first time, what they open is yours
+    if (opensNew(s, d)) out.opened = d.opens.perk ? { perk: d.opens.perk, name: PERKS[d.opens.perk].name } : { detour: d.opens.detour, name: errandName(d.opens.detour) };
+    s.met[d.id] = (s.met[d.id] || 0) + 1; s.keep.met = { ...s.met }; s.cold = s.cold.filter(x => x !== d.id); s.keep.cold = [...s.cold];
+    out.reveal = apply(net, s, e, how, o.risk?.odds || null); out.detour = 'there';
+    s.detour = null;                                       // the pin goes out; the drop is next
+    if (s.failed) { out.end = true; out.failed = true; }
+    return s.job ? nextMoment(net, s, out, 'stop', true) : out; }
   if (c.kind === 'story') { const p = s.pending, o = eligible(p.card, s)[i];
     s.pending = null; advance(s, opt.price);
     const { e, how } = o.risk ? roll(s, o) : { e: { ...o, time: 0 }, how: 'sure' };
@@ -552,8 +771,9 @@ export function choose(net, s, i) {
     // what the city remembers: across runs (`keep`), and for the rest of this
     // one (`set`: its callback takes the next job's card slot)
     Object.assign(s.keep, p.card.keep || {}, o.keep || {});
-    if (o.set && callbackOf(o.set) && !s.flags.has(o.set)) { s.flags.add(o.set); const j = s.done + s.sold + 1;
+    if (o.set && callbackOf(o.set) && !s.flags.has(o.set)) { s.flags.add(o.set); const j = jobIndex(s) + 1;
       if (j < s.target && !s.deck.some(d => d.job === j && d.card.arc && !s.used.has(d.card.id))) slot(s, callbackOf(o.set), j); }   // an arc step keeps its slot
+    if (s.failed) { out.end = true; out.failed = true; }
     if (s.phase === 'end') return out;
     if (out.reveal.sold) return out;                       // the job went with the buyer: the next dispatch is up
     if (p.thenArrive) return arrive(net, s, out);
@@ -565,6 +785,7 @@ export function choose(net, s, i) {
     if (i !== 2 || !opt.hop) return nextMoment(net, s, out, 'stop', true); }
   // a hop (or, with nowhere to go, the wait for one)
   const hop = opt.hop;
+  if (hop?.kind === 'back') { turnCold(s); out.reveal = { say: fill(s, detourOf(s).back), chips: [], how: 'sure', odds: null }; s.detour = null; out.detour = 'back'; return nextMoment(net, s, out, 'stop', true); }
   if (!hop || hop.kind === 'wait') { advance(s, opt.price); return nextMoment(net, s, out, 'stop', true); }
   // a tram ride is drawn a model — LOOK ONLY (signed off): it rides the same
   const model = hop.kind === 'ride' && hop.line.mode === 'tram' ? (() => { let r = rand(s) * 100; for (const t of TRAMS) { r -= t.w; if (r < 0) return t.id; } return TRAMS[0].id; })() : hop.kind === 'ride' ? 'metro' : null;
@@ -574,7 +795,7 @@ export function choose(net, s, i) {
   if (isSealed(s) && hop.line?.family === s.job.sealed.family) { s.job.sealed.revealed = true; out.unsealed = { family: hop.line.family, stop: s.job.toName }; }
   if (hop.cash) s.score = Math.max(0, s.score + hop.cash);   // a taxi is paid for
   advance(s, hop.price); if (s.phase === 'end') return out;
-  s.at = hop.to;
+  s.at = hop.to; if (s.detour?.on) s.detour.hops++;
   // the weather's stakes on a walk land on the way
   if (hop.risk && !s.mods?.dry) { const { e, how } = roll(s, hop); out.reveal = apply(net, s, e, how, hop.risk.odds); if (s.phase === 'end') return out; }
   // a card that happens aboard (or on foot) plays out before the doors open
@@ -585,10 +806,11 @@ export function choose(net, s, i) {
 
 function arrive(net, s, out) {
   if (s.phase === 'end') return out;
-  if (s.at === s.job.to) {
+  if (s.detour?.on && s.at === s.detour.to) { s.phase = 'place'; return out; }
+  if (s.at === s.job.to) { if (s.detour) s.detour = null;
     const took = s.clock - s.job.startedAt, late = took > s.job.limit;
     let pay = s.job.fee;
-    if (late) { s.late++; s.streak = 0; pay *= 0.5; }
+    if (late) { s.late++; s.streak = 0; pay *= s.job.express ? 0 : 0.5; }   // express on a run with detours is all or nothing
     else { s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak); pay *= 1 + 0.25 * Math.min(4, s.streak - 1); }
     pay = pay * s.job.mult;
     // the race (the rival), the regular's tip and standing, the sealed note
@@ -610,7 +832,7 @@ function arrive(net, s, out) {
     if (maxStrikes && late) out.delivered.strike = s.strikes;
     if (s.done >= s.target) { s.phase = 'end'; out.end = true; return out; }
     // between a mission's jobs, the draft: two of the pool you do not have yet
-    if (s.run.mission || s.run.perks) { const pool = (s.run.perkPool || perkPool(0)).filter(p => !s.perks.includes(p));
+    if (s.run.mission || s.run.perks) { const pool = [...new Set([...(s.run.perkPool || perkPool(0)), ...openedPerks(s.met)])].filter(p => !s.perks.includes(p));
       // (v3.30) a trade-off the long shift opened is never the first button beside a plain perk:
       // whoever taps the first thing takes the plain one (the sort is stable, so two of a kind keep their order)
       if (pool.length >= 2) { const a = pickOf(s, pool), b = pickOf(s, pool.filter(p => p !== a)); s.perkOffer = [a, b].sort((x, y) => (PERKS[x].drawn ? 1 : 0) - (PERKS[y].drawn ? 1 : 0)); s.phase = 'perk'; return out; } }
@@ -623,10 +845,14 @@ function arrive(net, s, out) {
 function nextMoment(net, s, out, phase, skipStory = false) {
   if (s.phase === 'end') return out;
   s.phase = phase;
+  // a job taken: is there somebody with an errand? They take the card slot of the job.
+  if (s.run.detours && !s.detour && out.kind === 'dispatch') { s.detour = detourOffer(net, s);
+    if (s.detour) { s.errands--; s.used.add(s.detour.id); const d = s.deck.find(x => x.job === jobIndex(s) && !s.used.has(x.card.id) && !x.card.arc && !Object.values(CALLBACKS).includes(x.card)); if (d) s.used.add(d.card.id);
+      s.phase = 'detour'; return out; } }
   if (s.halt && !s.halt.lifted && s.halt.startDone == null && s.clock >= s.halt.from) s.halt.startDone = s.done;
   if (s.halt && !s.haltSeen && halted(s, s.halt.family) && (net.at.get(s.at) || []).some(l => l.family === s.halt.family)) { s.phase = 'halt'; return out; }
   if (!skipStory) { const due = dueCard(s, 'stop'); if (due) { s.pending = { card: due.card }; s.used.add(due.card.id); return out; } }
-  s.options = routeOptions(net, s);
+  s.options = routeOptions(net, s); lastWord(s);
   return out;
 }
 
@@ -634,7 +860,7 @@ function nextMoment(net, s, out, phase, skipStory = false) {
 // of that job whose place is its own (a stop, aboard, on foot) and whose
 // parcel it wants; a card that needs a job waits until there is one.
 function dueCard(s, place) {
-  return s.deck.find(d => !s.used.has(d.card.id) && d.job <= s.done + s.sold && s.job && (d.card.where === place || d.card.where === 'any') && (!d.card.sealed || isSealed(s))
+  return s.deck.find(d => !s.used.has(d.card.id) && d.job <= jobIndex(s) && s.job && (d.card.where === place || d.card.where === 'any') && (!d.card.sealed || isSealed(s))
     && (!d.card.cargo || d.card.cargo.includes(s.job.cargo))) || null;
 }
 

@@ -7,10 +7,12 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=194';
-import WAVES from './tuning/waves.js?v=194';
-import PICKUPS from './tuning/pickups.js?v=194';
-import MUSIC from './tuning/music.js?v=194';
+import { SPECIES } from './tuning/species/index.js?v=197';
+import WAVES from './tuning/waves.js?v=197';
+import PICKUPS from './tuning/pickups.js?v=197';
+import { SHOTS } from './tuning/shots.js?v=197';
+import MUSIC from './tuning/music.js?v=197';
+import CLEARED from './tuning/cleared.js?v=197';
 
 export const TUNING = {
   render: {
@@ -799,7 +801,7 @@ export const TUNING = {
       // the way round), each a white-hot head and a `tail` m streak of `color` × `i`; `light`: the inner loop's lines
       // light the floor's edge in their colour as they pass — `along` pools down the streak, `step` m apart, each
       // that share of `k`, `r` m across (round pools at the head alone read as blobs). `track`: the loops' own line, faint
-      grid: { neon: { track: 0.05, tip: 1.0, loops: [
+      grid: { neon: { track: 0.05, tip: 1.0, kept: 0.35, loops: [
         { out: 0.8, y: -0.02, w: 0.08, n: 6, speed: 6.5, tail: 9, color: 0x22f2ff, i: 2.2, light: { r: 2.2, k: 0.75, step: 2.4, along: [1, 0.65, 0.35] } },
         { out: 2.1, y: -0.45, w: 0.09, n: 5, speed: -5, tail: 12, color: 0xff2fe0, i: 2.0 },
         { out: 3.8, y: -1.2, w: 0.1, n: 5, speed: 4, tail: 14, color: 0x8a6bff, i: 1.9 },
@@ -857,6 +859,34 @@ export const TUNING = {
     pips: { inset: 14, max: 40, fade: 0.8, minAlpha: 0.35 },
     searchMin: 5,
     searchMax: 200,
+  },
+
+  // v195: THE CLOSING FLOOR (render/closing.js says how far it has gone, render/floor.js draws it). Where the walls come
+  // in (worlds.list `squeeze`), a world's floor moves for a wave (`shift`) or a campaign room's floor moves, the edge
+  // that stops you NOW wears the world's own rail, and the floor past it drops away. Nothing here is a rule.
+  closing: {
+    depth: 1.5,                                   // m the closed-off floor goes down
+    first: 0.5, remain: 0.1, fade: 7,             // its light as it starts to go, once it is down, and m it fades to nothing over
+    rise: 0.4,                                    // of the way back up while the walls warn that they are going out again
+    going: 0.55,                                  // the light the floor about to go has lost by the end of the warning
+    lie: 0.12,                                    // what lies flat on it (a slime trail, leaves) keeps this of itself past the edge
+    old: { left: 0.1, coming: 0.5 },             // the set's own rail once the walls have left it, and as they come back
+    // the line where the walls are going: `fade` s to show, `dash` m a dash, `duty` of it drawn at first and all of it as
+    // the walls set off; `lead` s ahead in a room whose floor goes in jumps (it has no warning of its own)
+    next: { w: 0.1, k: 0.85, dash: 0.8, duty: 0.35, fade: 0.25, lead: 1.2 },
+    // by the floor's style. `gain` × the rail's colour, `w` m wide, `inset` m in from the edge
+    // (a room's floor has no set's rail outside it to match); `remain` its own share of light, once down; `collar`: what stands outside the rail, as at the
+    // floor's own edge ('kerb' the cistern's stone, 'hazard' the boiler's band, their sizes and colours the set's);
+    // `face`: the side of the deck the drop shows, a seam every `seam` m; `cut`: a floor cut to the ground under it
+    // (floor.js CUT_TO_GROUND) has no drop, only its line; `run`: the core's light going round its rail
+    styles: {
+      grid:    { w: 0.12, inset: 0.12, gain: 1.5, face: [0.05, 0.05, 0.12], seam: 1.286 },
+      cistern: { w: 0.12, gain: 1.6, collar: 'kerb', face: [0.045, 0.06, 0.062], seam: 1.2, remain: 0.2, deep: [0, 0.003, 0.005] },
+      boiler:  { w: 0.12, gain: 1.8, collar: 'hazard', face: [0.06, 0.045, 0.035], seam: 1.6, deep: [0.02, 0.006, 0.002] },
+      core:    { w: 0.15, gain: 1.7, face: [0.07, 0.012, 0.075], seam: 0.8, run: true },
+      river:   { w: 0.1, gain: 1.3, cut: true },
+      ice:     { w: 0.1, gain: 1.2, cut: true },
+    },
   },
 
   // 1.x's floor (FLOOR_FRAG, the studio-default depth). Colours are what 1.x
@@ -1268,12 +1298,22 @@ export const TUNING = {
     // pods drop from the convoy and the bounty (tuning/pickups.js); `color` is each pod's orb (L1, L2).
     weapons: {
       spread:  { l1: { shots: 5, step: 9, rate: 1 }, l2: { shots: 7, step: 11, rate: 1 }, color: [0xffcc44, 0xffee11] },
-      burst:   { l1: { rounds: 4, rate: 2.0 }, l2: { rounds: 6, rate: 2.2 }, color: [0x44ffcc, 0x11ffee] },
-      laser:   { l1: { rails: 1, rate: 1 }, l2: { rails: 2, railGap: 0.55, rate: 1.5 }, color: [0xff3355, 0xff1133] },
+      // v196 (owner, 23 Dec: weapon strength may change): `rate` × the gun's period, `dmg` a shot takes (1 where not said),
+      // `reach` m it flies. The numbers before are `weaponsWas`; `weaponsNew: false` plays them.
+      //   LASER goes on through what it hits, each body once: line them up. BURST thumps, `over` of its cycle, then a gap:
+      //   move in the gap. SHOTGUN is slow, heavy and short: stand close. SPREAD, RAPID and the bare gun are as they were
+      burst:   { l1: { rounds: 7, rate: 3, over: 0.44 }, l2: { rounds: 10, rate: 3.6, over: 0.5 }, color: [0x44ffcc, 0x11ffee] },
+      laser:   { l1: { rails: 1, rate: 1.2, dmg: 2, pierce: true }, l2: { rails: 2, railGap: 0.35, rate: 1.7, dmg: 2, pierce: true }, color: [0xff3355, 0xff1133] },
       rapid:   { l1: { rate: 0.45 }, l2: { rate: 0.30 }, color: [0xaa55ff, 0xcc22ff] },
-      shotgun: { l1: { pellets: 5, spread: 0.45, rate: 1.55 }, l2: { pellets: 7, spread: 0.5, rate: 1.5 }, color: [0xff8833, 0xffaa22] },
+      shotgun: { l1: { pellets: 7, spread: 0.36, rate: 3.2, dmg: 2, reach: 10 }, l2: { pellets: 9, spread: 0.4, rate: 3.1, dmg: 2, reach: 10 }, color: [0xff8833, 0xffaa22] },
       hitCostsLevel: true,
       favourUnheld: 0.7,     // how strongly a drop favours a family you are NOT holding
+    },
+    weaponsNew: true,
+    weaponsWas: {   // 1.x's, up to v195
+      burst:   { l1: { rounds: 4, rate: 2.0 }, l2: { rounds: 6, rate: 2.2 } },
+      laser:   { l1: { rails: 1, rate: 1 }, l2: { rails: 2, railGap: 0.55, rate: 1.5 } },
+      shotgun: { l1: { pellets: 5, spread: 0.45, rate: 1.55 }, l2: { pellets: 7, spread: 0.5, rate: 1.5 } },
     },
     // 1.x's squash spring, per 60 Hz step (player.js:362-365): a dash
     // stretches it tall (player.js:252), a hit flattens it (player.js:241)
@@ -1296,6 +1336,8 @@ export const TUNING = {
     heroColor: 0x66ffcc,    // 1.x's player halo
     gelColor: 0xff5533,     // 1.x's default enemy bullet
   },
+
+  shots: SHOTS,   // v195: the pods' own shots, their sounds and their holes (tuning/shots.js)
 
   graze: { radius: 1.2, points: 25 },   // 1.x: a gel bullet passing this close while you are vulnerable, once each
 
@@ -1730,13 +1772,13 @@ export const TUNING = {
           hoppa: { in: 'layers', n: 3, color: 0xfdffd8, scatter2: 3.5, absorb: 1.3, bright: 0.85 }, curbking: { in: 'layers', n: 3, color: 0xfdffd8, scatter2: 3.5, absorb: 1.3, bright: 0.85 },
           bubbla: { air: 26, airR: [0.1, 0.24], wall: 0.42, scatter: 0.8, bright: 1.7 }, blister: { air: 26, airR: [0.1, 0.24], wall: 0.42, scatter: 0.8, bright: 1.7 },
           steama: { in: 'core', r: 0.45, color: 0xff4a10, scatter2: 1.5, light: 1.2, absorb: 0.6 }, kettle: { in: 'core', r: 0.5, color: 0xff3c08, scatter2: 1.5, light: 1.0 },
-          skata: { in: 'cracks', n: 5, color: 0xffffff, scatter2: 9, scatter: 0.4 }, berg: { in: 'cracks', n: 7, color: 0xffffff, scatter2: 9, scatter: 0.45, air: 10 },
-          glowa: { in: 'core', r: 0.45, color: 0x7fd8ff, scatter2: 1, light: 1.1, goo: 0x5f9cff },
+          skata: { in: 'core', r: 0.46, color: 0x143080, scatter2: 0.5, dense: 5, scatter: 0.4, air: 8 }, berg: { in: 'cracks', n: 7, color: 0xffffff, scatter2: 9, scatter: 0.45, air: 10 },
+          glowa: { in: 'belly', y: 0.55, tilt: 0.5, color: 0xbfe2ea, scatter2: 4, dense: 1.5, goo: 0x5f9cff },                             // v195: these three as their small ones are marked
           mirra: { in: 'layers', n: 4, color: 0xffffff, scatter2: 4, absorb: 0.6 },
           magna: { in: 'pips', dense: 7, n: 18, r: [0.07, 0.12], color: 0x2a1204, scatter2: 0.5, absorb: 1.2, scatter: 0.6, bright: 1.7, air: 0 },                // iron in amber
           warden: { in: 'core', r: 0.5, color: 0xf4fffc, scatter2: 2.6, scatter: 0.35, absorb: 0.6, bright: 1.05 },
           worma: { in: 'swirl', color: 0xffe0ec, scatter2: 3 }, maw: { in: 'swirl', color: 0xffc8dc, scatter2: 3 },
-          salma: { in: 'swirl', color: 0xffb090, scatter2: 2, scatter: 0.7 },
+          salma: { in: 'stripe', w: 0.3, color: 0xff5b3d, scatter2: 2, dense: 2.5, scatter: 0.7 },
           siren: { in: 'swirl', color: 0xf0c8ff, scatter2: 2.5 }, spittor: { in: 'core', r: 0.4, color: 0xffb060, scatter2: 2 },
         } } },
     // v191 WHERE IT IS TORN (render/place.js; owner, 22 Dec 2026: "look into the enemies and the arenas. How can we tie all
@@ -2038,6 +2080,8 @@ export const TUNING = {
   // seconds the last hit holds the screen before the results; v181: `wonBeat`, the same for a run won — long enough
   // for the last boss's death (bossDeath.dur) to play out whole, where 1.4 s put the results over its last burst
   flow: { deathBeat: 1.4, wonBeat: 2.8 },
+  // a cleared campaign room's card: its stamp, its thump and its notes (tuning/cleared.js, js/cleared.js)
+  cleared: CLEARED,
 
   // HARDCADE's corpse fire, as 1.x had it (tuning.js:486-526, main.js:4390-4420):
   // only the biters (the species with a `revenge` dialect) and bosses bite,
@@ -2076,3 +2120,17 @@ export const TUNING = {
     room: { who: 'all', density: 0.4, others: 0.25, near: 3, cap: 6 },   // a level's own `hard` overrides these
   },
 };
+
+// v196: THE TWO FLOORS THAT HID THE FIGHT. Measured round every shot and gel, the ice (v145 and v149's snow over the
+// whole sheet) stood 1.2 : 1 against them, the core's grid drew the eye before any of them. `calmFloors.on: false` is v195's.
+// ICE: the snow the owner asked for stays, banked deep along the rail and blown off the middle, which is darker, bluer
+// ice. CORE: the same machine, its lines, pads and rotor dimmer than the smallest shot
+TUNING.calmFloors = { on: true,
+  floor: { ice: { base: [0.15, 0.31, 0.50], deep: [0.07, 0.18, 0.35], snow: { at: 0.67, bank: { reach: 3 }, dust: { k: 0.12 }, spindrift: { k: 0.1 } }, bubble: { keep: 0.15 } },
+           // v197 RIVER: ink blue down the middle, so its mint gels stand on it. DEEP: blue, and its sparks no longer your own mint
+           river: { run: { deep: [0.008, 0.07, 0.2], deepK: 0.75 } },
+           deep: { bed: { lo: [0.012, 0.02, 0.045], hi: [0.035, 0.055, 0.105] }, stir: { color: [0.16, 0.42, 1.0], sparkK: 1.8, haze: 0.18 }, glow2: [0.35, 0.55, 1.0] },
+           core: { tiles: { line_: [0.7, 0.14, 0.52], lineGlow: 0.16, padGlow: 0.2, washGlow: 0.6, under: { edgeK: 0.35, haloK: 0.6, waveK: 1.0, metal: [0.007, 0.004, 0.012] } } } },
+  light: { core: { heroKey: [0.85, 0.80, 0.85] } } };
+const over = (to, from) => { for (const k in from) if (from[k] && typeof from[k] === 'object' && !Array.isArray(from[k])) over(to[k] ??= {}, from[k]); else to[k] = from[k]; };
+if (TUNING.calmFloors.on) { over(TUNING.worlds, { floor: TUNING.calmFloors.floor, light: TUNING.calmFloors.light }); for (const k of TUNING.worlds.floor.deep.shoal.kinds) Object.assign(k, { keep: 0.32, k: 0.5 }); }   // (and the deep's shoals thinner: they were the size of its shots)

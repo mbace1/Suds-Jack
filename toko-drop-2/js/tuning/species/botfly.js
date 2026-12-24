@@ -21,7 +21,7 @@ export default {
   radius: 0.5,             // 1.x enemy.js:594; an elite × 1.2 → 0.6 (the core's variants.elite)
   hp: 2,                   // 1.x enemy.js:594; an elite ceil(2 × 2) = 4
   speed: 2.0,              // u/s × the wave's speedMult (1.x enemy.js:594, 1699-1700)
-  color: 0xff55bb,         // pink (1.x enemy.js:594); above the contrast floor: no rim
+  color: 0xff80cc,         // pale pink (v195; 1.x enemy.js:594 had 0xff55bb, FANNER's near enough); above the contrast floor: no rim
   bulletColor: 0xff66ee,   // 1.x enemy.js:594
   fireInterval: 3.8,       // s, × the wave's intervalMult (1.x enemy.js:594, 2873)
   contact: false,          // touching it never hurts in classic (1.x MELEE_TYPES, main.js:2408-2420)

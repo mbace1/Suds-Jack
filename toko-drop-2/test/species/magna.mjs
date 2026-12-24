@@ -9,10 +9,10 @@
 // the core's; they are checked here only as dashes that break the hold.
 import { readFileSync } from 'node:fs';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=194';
-import { TUNING as T } from '../../js/tuning.js?v=194';
-import behaviour from '../../js/sim/species/magna.js?v=194';
-import look from '../../js/render/looks/magna.js?v=194';
+import { createWorld, step, api } from '../../js/sim/world.js?v=197';
+import { TUNING as T } from '../../js/tuning.js?v=197';
+import behaviour from '../../js/sim/species/magna.js?v=197';
+import look from '../../js/render/looks/magna.js?v=197';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -51,7 +51,7 @@ function pulled(w) {
 
 // ── the CFG row and its own numbers ──────────────────────────────────
 {
-  check('CFG: radius 0.8, hp 4, speed 0.9, amber 0xff9944 (1.x enemy.js:599)', S.radius === 0.8 && S.hp === 4 && S.speed === 0.9 && S.color === 0xff9944);
+  check('CFG: radius 0.8, hp 4, speed 0.9, gold 0xffb030 (v195; 1.x enemy.js:599)', S.radius === 0.8 && S.hp === 4 && S.speed === 0.9 && S.color === 0xffb030);
   check('CFG: no gun', S.bulletColor === null && S.fireInterval === null);
   check('a blob dome, SUPPORT, harmless to touch in classic (not in MELEE_TYPES), not a biter',
     S.family === 'blob' && S.role === 'SUPPORT' && S.contact === false && S.revenge === null);
@@ -406,7 +406,7 @@ function pulled(w) {
     kill = w.events.find((e) => e.type === 'kill' && e.id === g.id) || null;
   }
   check('4 hero bullets kill it', kill && hits === 4 && !g.alive, `${hits}`);
-  check('… a big death (r 0.8), in amber, and nothing comes out of it', kill && kill.big && kill.color === 0xff9944 && w.gels.length === 0);
+  check('… a big death (r 0.8), in its gold, and nothing comes out of it', kill && kill.big && kill.color === 0xffb030 && w.gels.length === 0);
   const x0 = w.hero.x;
   step(w, IDLE);
   check('dead, it pulls no more', w.hero.x === x0);
@@ -437,7 +437,7 @@ function pulled(w) {
   v.squash.add(v.body); v.root.add(v.squash); scene.add(v.root);
   const tm = v.tether, tmat = v.tmat, gp = tm.geometry.parameters;
   check('it builds its own body: one plain gel dome of the blob family (uWobble 1, uRadius 1)',
-    v.own === true && matArgs[0] === 0xff9944 && matArgs[1] === 'blob' && matArgs[2] === 1 && matArgs[3] === undefined && v.mesh.geometry === ctx.geo.blob && v.mesh.material === v.mat);
+    v.own === true && matArgs[0] === 0xffb030 && matArgs[1] === 'blob' && matArgs[2] === 1 && matArgs[3] === undefined && v.mesh.geometry === ctx.geo.blob && v.mesh.material === v.mat);
   check('the tether is BoxGeometry(0.09, 0.02, 1), drawn, not added (v104: no glow) 0xffaa55, no depth write, unlit to start (1.x enemy.js:1175-1180)',
     gp.width === 0.09 && gp.height === 0.02 && gp.depth === 1 && tmat.blending === THREE.NormalBlending && tmat.depthWrite === false
     && tmat.transparent && tmat.color.getHex() === 0xffaa55 && tmat.opacity === 0 && !tm.visible && tmat.isMeshBasicNodeMaterial);

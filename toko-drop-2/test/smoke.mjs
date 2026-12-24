@@ -56,7 +56,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=194';
+import { TUNING } from '../js/tuning.js?v=197';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -530,7 +530,7 @@ async function drive(cdp, base) {
         // v185: looked at for up to 1.5 s, not once. One look can fall between two shots that a wall or a body right
         // at the muzzle ate (v184's gate: world 3 upright, "no bullet was in flight", and it passed when run again)
         for (let i = 0; i < 30; i++) {
-          firing = await evaluate(`(() => { const t = __toko; return { bullets: t.world ? t.world.bullets.length : 0, drawn: t.actors?.bullets ? t.actors.bullets.count : undefined, glows: t.actors?.juice ? t.actors.juice.glows.count : undefined, pools: t.actors?.light ? t.actors.light.pools.count : undefined }; })()`);
+          firing = await evaluate(`(() => { const t = __toko; return { bullets: t.world ? t.world.bullets.length : 0, drawn: t.actors?.bullets ? t.actors.bullets.count + t.actors.shots.count : undefined, glows: t.actors?.juice ? t.actors.juice.glows.count : undefined, pools: t.actors?.light ? t.actors.light.pools.count : undefined }; })()`);
           if (firing.bullets > 0) break;
           await sleep(50);
         }
@@ -614,7 +614,7 @@ async function drive(cdp, base) {
         // a second of the RUN's time, not the wall's: 0.7 of a stick is 4.2 u
         const t0 = await evaluate('__toko.world.time');
         for (const end = Date.now() + RUN_MS + FRAME_GRACE; Date.now() < end && (await evaluate('__toko.world.time')) < t0 + 1; ) await sleep(100);
-        firing = await evaluate(`(() => { const t = __toko; return { bullets: t.world ? t.world.bullets.length : 0, drawn: t.actors?.bullets ? t.actors.bullets.count : undefined, glows: t.actors?.juice ? t.actors.juice.glows.count : undefined, pools: t.actors?.light ? t.actors.light.pools.count : undefined }; })()`);
+        firing = await evaluate(`(() => { const t = __toko; return { bullets: t.world ? t.world.bullets.length : 0, drawn: t.actors?.bullets ? t.actors.bullets.count + t.actors.shots.count : undefined, glows: t.actors?.juice ? t.actors.juice.glows.count : undefined, pools: t.actors?.light ? t.actors.light.pools.count : undefined }; })()`);
         await padSet('p.axes[0] = 0; p.axes[1] = 0; p.axes[2] = 0; p.axes[3] = 0');
         const x1 = await evaluate('__toko.world ? __toko.world.hero.x : 0');
         if (!(x1 > x0 + 1)) fail(`the left stick did not walk the hero (x ${x0.toFixed(2)} → ${x1.toFixed(2)})`);
@@ -1235,7 +1235,7 @@ async function drive(cdp, base) {
           // whose score is kept apart from the real best
           const urlWorld = Number(new URLSearchParams(query).get('world')) || 0;
           const from = await evaluate(`(async () => { const t = __toko; const reached = +localStorage.getItem('toko2.reached.arcade');
-            const best0 = +(localStorage.getItem('toko2.heat.best.arcade') || 0);
+            const best0 = +(localStorage.getItem('toko2.heat.best.arcade.v196') || 0);
             t.toMenu(); await new Promise((r) => setTimeout(r, 300));
             // v156: START AT (was FROM WORLD) is a row under ARCADE, the world it starts at as its value
             const btn = () => [...document.querySelectorAll('#menu .item')].find((b) => b.querySelector('.label')?.textContent === 'START AT');
@@ -1243,7 +1243,7 @@ async function drive(cdp, base) {
             const label = btn()?.querySelector('.val').textContent ?? null, arcadeSub = [...document.querySelectorAll('#menu .item')][0]?.querySelector('.sub')?.textContent ?? '';
             t.start('arcade'); for (let i = 0; i < 40 && t.state !== 'play'; i++) await new Promise((r) => setTimeout(r, 100));
             const w = t.world; const world = w?.world; w.score = 777; w.over = true; t.finish(); await new Promise((r) => setTimeout(r, 200));
-            const r = { reached, labels, label, arcadeSub, world, state: t.state, best: +(localStorage.getItem('toko2.heat.best.arcade') || 0), best0, bestFrom: +(localStorage.getItem('toko2.heat.best.arcade.from' + world) || 0),
+            const r = { reached, labels, label, arcadeSub, world, state: t.state, best: +(localStorage.getItem('toko2.heat.best.arcade.v196') || 0), best0, bestFrom: +(localStorage.getItem('toko2.heat.best.arcade.v196.from' + world) || 0),
               rec: JSON.parse(localStorage.getItem('toko2.record') || '[]').slice(-1)[0]?.w0 ?? null };
             localStorage.removeItem('toko2.startAt.arcade'); return r; })()`);
           if (!(from.reached >= 3)) fail(`world 3 was not kept as reached (${JSON.stringify(from)})`);
@@ -1403,16 +1403,21 @@ async function drive(cdp, base) {
         const fWait = await evaluate('__toko.frames');
         // v101: wait for the menu by FRAMES as well as by the clock — a wall-clock wait measures the machine: with other
         // work on its CPUs a room drew at 2–3 s a frame under SwiftShader, so 30 s was ~13 frames, short of the death beat's 14
-        const untilMenu = async (frames = 40, capMs = 150000) => {
+        // v195: a room got through ends on its card ('over', js/ui.js cleared()); its ROOMS is the way to the grid
+        const untilMenu = async (frames = 40, capMs = 150000, ends = ['menu']) => {
           const f0 = await evaluate('__toko.frames');
           for (const end = Date.now() + capMs; Date.now() < end; await sleep(250)) {
             const [st, f] = await evaluate('[__toko.state, __toko.frames]');
-            if (st === 'menu' || f - f0 > frames) return;
+            if (ends.includes(st) || f - f0 > frames) return;
           }
         };
-        await untilMenu();
+        await untilMenu(40, 150000, ['menu', 'over']);
         await sleep(300);
-        const after = await evaluate(`({ state: __toko.state, fault: document.getElementById('fault')?.hidden ? null : document.getElementById('fault')?.textContent?.slice(0, 300), vis: document.visibilityState, frames: __toko.frames - ${fWait}, played: document.querySelector('#menu .played')?.textContent, saved: JSON.parse(localStorage.getItem('toko2.campaign') || '{}')['${QID}'] })`);
+        const card = await evaluate(`(() => { const t = __toko, q = (s) => document.querySelector('#menu ' + s), names = [...document.querySelectorAll('#menu .item .label')].map((x) => x.textContent);
+          return { state: t.state, screen: t.ui.screen, stamp: q('.stamp')?.getAttribute('aria-label'), pts: q('.worth .pts')?.textContent, names: names.join('|'), focus: q('.item.focus .label')?.textContent, next: q('.item.next .sub')?.textContent, tag: q('.item.next .tag')?.textContent, gels: t.world.gels.length, bullets: t.world.bullets.length }; })()`);
+        writeFileSync(join(OUT, `${name}-cleared.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+        await evaluate(`(async () => { [...document.querySelectorAll('#menu .item')].find((b) => b.querySelector('.label')?.textContent === 'ROOMS')?.click(); for (let i = 0; i < 60 && !document.querySelector('#menu .grid .tile'); i++) await new Promise((r) => setTimeout(r, 100)); })()`);
+        const after = await evaluate(`({ state: __toko.state, fault: document.getElementById('fault')?.hidden ? null : document.getElementById('fault')?.textContent?.slice(0, 300), vis: document.visibilityState, frames: __toko.frames - ${fWait}, grade: document.querySelector('#menu .tile[data-id="${QID}"] .grade')?.textContent, focus: document.querySelector('#menu .tile.focus')?.dataset.id, saved: JSON.parse(localStorage.getItem('toko2.campaign') || '{}')['${QID}'] })`);
         if (camp.tiles !== ORDER.length || camp.open.join() !== ORDER.slice(0, Q + 1).join() || !camp.route) fail(`the grid is not ${ORDER.length} tiles with the rooms up to ${QID} open (${JSON.stringify(camp)})`);
         if (camp.focus !== QID || camp.right !== QRIGHT || camp.down !== QDOWN) fail(`the grid does not start on the next room or the pad does not walk it in 2-D (${camp.focus} → ${camp.right} → ${camp.down}; want ${QID} → ${QRIGHT} → ${QDOWN})`);
         if (camp.card?.title !== QLV.name || camp.card.tiers !== 6 || !camp.card.chart || camp.card.state !== 'menu' || !camp.card.start) fail(`a tile does not open its card with its chart, six grade lines (S A B C, v157's D, F) and START in focus (${JSON.stringify(camp.card)})`);
@@ -1423,7 +1428,13 @@ async function drive(cdp, base) {
         const wantStyle = QLOOK === 'driveway' ? 'concrete' : QLOOK, wantKind = QLOOK === 'driveway' || QLOOK === 'sewer' ? QLOOK : `surround:${QLOOK}`;
         if (camp.style !== wantStyle || camp.kind !== wantKind) fail(`${QLV.name} does not wear its look (floor ${camp.style}, set ${camp.kind}; want ${wantStyle}, ${wantKind})`);
         if (!cend.over || !cend.res || cend.res.outcome !== 'clear' || !/^[SABC]$/.test(cend.res.grade)) fail(`${QLV.name} did not play to a grade (${JSON.stringify(cend)})`);
-        if (!after.played || !after.saved) fail(`after the room the list did not come back with its grade, or the grade was not kept (${JSON.stringify(after)})`);
+        // v195: the clear shows its card over the room it was won in — the grade stamped, the score, NEXT first and in focus
+        // with the next room's name on it — and what was still standing has let go; ROOMS is the grid with the grade on its
+        // tile and the next room in focus (where a line over the grid was all a clear got)
+        const QNEXT = ORDER[Q + 1];
+        if (card.state !== 'over' || card.screen !== 'cleared' || card.stamp !== cend.res?.grade || card.pts !== cend.res?.score.toLocaleString('en-US') || card.names !== 'NEXT|RETRY|ROOMS' || card.focus !== 'NEXT' || !card.next?.startsWith(`${Q + 2} · `) || card.tag !== 'NEW ROOM') fail(`a cleared room does not show its card: the grade, the score, NEXT (in focus, the next room on it), RETRY, ROOMS (${JSON.stringify(card)})`);
+        if (card.gels || card.bullets) fail(`a cleared room's leftovers still stand behind its card (${card.gels} gels, ${card.bullets} shots)`);
+        if (after.state !== 'menu' || after.grade !== after.saved?.grade || after.focus !== QNEXT || !after.saved) fail(`ROOMS from the card is not the grid with the room's grade on its tile and the next room in focus, or the grade was not kept (${JSON.stringify(after)})`);
         // the HARD CAMPAIGN (v49), called HARD PAIN on the title from v50: the title's HARD switch
         // turns the grid into its own route, where a room opens only once it is cleared on the normal
         // one (here the first is); the title goes red, and the room's card says HARD PAIN
