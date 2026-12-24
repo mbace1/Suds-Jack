@@ -23,14 +23,17 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=64';
-import { getLayerTexture } from './assets.js?v=64';
-import { buildGroundworksDressing } from './world1-dressing.js?v=64';
-import { buildPipeworksDressing } from './world2-dressing.js?v=64';
-import { craftMat, craftBox } from './craft.js?v=64';
-import { placeScenery } from './scenery.js?v=64';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=64';
-import { applyMood, buildLamp, flicker } from './light.js?v=64';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=66';
+import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
+import { paperLane, dropCatcher } from './stage.js?v=66';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=66';
+import { getLayerTexture } from './assets.js?v=66';
+import { buildGroundworksDressing } from './world1-dressing.js?v=66';
+import { buildPipeworksDressing } from './world2-dressing.js?v=66';
+import { craftMat, craftBox } from './craft.js?v=66';
+import { placeScenery } from './scenery.js?v=66';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=66';
+import { applyMood, buildLamp, flicker } from './light.js?v=66';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -131,7 +134,7 @@ function mountLayer(scene, rect, tex, label = 'layer') {
   return texs.map((t, i) => {
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(cw, h),
-      new THREE.MeshBasicMaterial({ map: t, transparent: true }),
+      new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }),
     );
     // NAME IT. Every one of these was an anonymous `Mesh` sitting directly in
     // the scene, which is fine for the renderer and useless to a person: the
@@ -142,6 +145,10 @@ function mountLayer(scene, rect, tex, label = 'layer') {
     // them can have the seam in it.
     mesh.name = texs.length > 1 ? `${label}:${i + 1}/${texs.length}` : label;
     mesh.position.set(rect.x0 + cw * (i + 0.5), rect.y0 + h / 2, rect.z);
+    // THE ORDER IS THE DEPTH, said out loud. Left to sort by distance, the
+    // sheets only stacked correctly while the lens faced them square; a few
+    // degrees round, the empty half of a front sheet hid the ground.
+    mesh.renderOrder = rect.z;
     scene.add(mesh);
     return mesh;
   });
@@ -908,6 +915,8 @@ function foregroundOccluders(scene, world) {
 // live PNG first and paints its placeholder if there is none.
 export async function buildLayers(scene, world = 'groundworks', reduced = false) {
   const mounted = [];
+  const glass = [];        // the shadow-catching sheets (js/stage.js)
+  const walls = [];               // the two painted sheets that rise out of the table (js/magic.js)
   let lampT = 0;
   const foreMeshes = [];   // …kept apart, so the foreground can get out of the way
   // the sky is a layer like any other now — the crafted paper sky ships as a
@@ -925,6 +934,9 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     const planes = mountLayer(scene, rect, live || paintCanvas({ ...rect, ...set[name] }),
       `${world}/${name}${live ? '' : ' (painted)'}`);
     mounted.push(...planes);
+    const clear = paperLane(scene, name, planes, rect, world);
+    glass.push(...clear);
+    if (name === 'mid' || name === 'near') walls.push({ name, sheets: [...planes, ...clear] });
     if (name === 'fore') foreMeshes.push(...planes);
   }
   const events = backgroundEvents(scene, world);
@@ -947,6 +959,8 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   applyMood(world, mounted);
   const lamps = [];
   const artMade = [];
+  const setMade = [];
+  const standing = [];            // every piece that can fold flat (js/magic.js)
   // ART ROWS, FOR EVERY WORLD (v15.57). The keyed cutouts used to be
   // hard-coded calls inside `world34-dressing.js`, which is why only worlds
   // 3 and 4 had any and why the editor could not offer them: a tool can only
@@ -961,7 +975,10 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // sits a little behind the playfield, where a dressing cutout belongs —
   // in front of the near lane, behind anything the player can touch.
   const zFor = (lane) => (lane === 'play' ? -0.85 : LAYER_Z[String(lane).toUpperCase()] ?? -0.85);
-  const artBuilders = buildArtBuilders(THREE, scene, zFor, import.meta.url);
+  const artBuilders = {
+    ...buildArtBuilders(THREE, scene, zFor, import.meta.url),
+    ...buildSetBuilders(THREE, GLTFLoader, scene, import.meta.url),
+  };
   placeScenery(world, {
     lamp: (p) => {
       const m = buildLamp(THREE, p);
@@ -975,11 +992,15 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     if (!made) return;
     made.userData.sceneryRow = row;
     if (made.name?.startsWith('art:')) artMade.push(made);
+    if (made.name?.startsWith('set:')) setMade.push(made);
+    if (row.prop !== 'lamp' && made.isObject3D && Math.abs(made.position.x - row.x) < 0.01) standing.push(made);
   });
 
   return {
     world,
     lamps,
+    standing, walls,
+    floods: setMade.map((g) => g.userData.flood).filter(Boolean),
     // The art lane's own placeable vocabulary for this world, if it has
     // one — world2-dressing's builders, keyed the same way scenery.js
     // names its rows. Read by the dev-page editor for live placement;
@@ -1060,6 +1081,10 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
       lamps.length = 0;
       dressing?.dispose?.();
       events.dispose?.();
+      disposeSet(scene, setMade);
+      setMade.length = 0; standing.length = 0;
+      for (const q of glass) { scene.remove(q); dropCatcher(q); q.geometry.dispose(); q.material.dispose(); }
+      glass.length = 0;
       disposeArt(scene, artMade);
       artMade.length = 0;
       if (fore) {

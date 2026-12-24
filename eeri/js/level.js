@@ -10,11 +10,12 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=64';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=64';
+import { PAL, mix } from './palette.js?v=66';
+import { EARTH_FOR, LIP_FOR, FRINGE_FOR } from './ground.js?v=66';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=66';
 
-import { ROOMS, LAB } from './rooms.js?v=64';
-import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=64';
+import { ROOMS, LAB } from './rooms.js?v=66';
+import { compile, W, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=66';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -23,65 +24,20 @@ const EPS = 0.001;
 // sharing a grid, because DIGGING AND SPANNING EDIT THE MAP — two Levels
 // over one grid would have the second remember the first one's excavation.
 
-// ---- THE GROUND IS NOT THE SAME GROUND IN EVERY WORLD --------------------
+// ---- THE GROUND'S COLOUR NOW LIVES IN `js/ground.js` ---------------------
 //
-// One `PAL.EARTH` ramp served all four worlds, so the strip you stand on was
-// the identical brown under a sunlit construction site, a flooded trench, a
-// forest and a night shift. It is the one band on screen in EVERY frame of
-// the game — the backdrops change completely behind it and the floor
-// underneath answered none of it, which is most of why four worlds read as
-// the same place with different wallpaper.
+// `EARTH_FOR`, `LIP_FOR` and `FRINGE_FOR` used to be right here, and being
+// here is why they could not flow: this file imports `three` on its first
+// line, and Node cannot resolve a bare `three` specifier without the
+// browser's import map, so no exporter could ever read them. Meanwhile
+// `godot/scenes/play.gd` carried retyped copies that had ALREADY DRIFTED —
+// the pipeworks lip at 0.3 here against 0.2 there, the night lip with sky in
+// it here and none there. `js/ground.js` records the measurements and
+// `godot/tools/export-palette.mjs` now carries them across, so the numbers
+// are typed once.
 //
-// Each world TINTS the ramp rather than replacing it: the strata keep their
-// order and their spacing, because the cut has to stay legible as a section.
-// No new palette constants — every colour is `PAL.EARTH` mixed toward
-// something already in the palette, which keeps this a level-lane change. If
-// the art lane wants real per-world earth, this is the one table to replace.
-//
-//   groundworks  untouched. It is what everything else is judged against.
-//   pipeworks    cooler and greyer — wet ground beside concrete.
-//   grove        peat: darker, with humus in the topsoil, because the top of
-//                a cut in a forest is roots and leaf litter.
-//   nightshift   the whole ramp toward INK. Not "the same earth, darker" — a
-//                warm brown goes BLUE before it goes black at night, so the
-//                mix is toward the ink the night sky already uses.
-//
-// v15.51: the mixes were roughly doubled, because at the strengths above
-// all four worlds still screenshotted as the same brown — Lambert and the
-// detail map between them flatten a 15% tint to nothing a phone can see.
-// And the night ramp goes toward SKY as well as INK: the blue is what says
-// "night" rather than "dim".
-const EARTH_FOR = {
-  groundworks: (E) => [E[0], mix(E[1], E[0], 0.5), E[1], E[2]],
-  pipeworks: (E) => [
-    mix(E[0], PAL.STEEL[0], 0.4),
-    mix(mix(E[1], E[0], 0.5), PAL.STEEL[0], 0.36),
-    mix(E[1], PAL.STEEL[1], 0.32),
-    mix(E[2], PAL.STEEL[2], 0.28),
-  ],
-  grove: (E) => [
-    mix(E[0], PAL.INK, 0.32),
-    mix(mix(E[1], E[0], 0.5), PAL.INK, 0.24),
-    mix(E[1], PAL.GREEN_DK, 0.22),
-    mix(E[2], PAL.GREEN_DK, 0.38),
-  ],
-  nightshift: (E) => [
-    mix(mix(E[0], PAL.INK, 0.58), PAL.SKY, 0.14),
-    mix(mix(mix(E[1], E[0], 0.5), PAL.INK, 0.5), PAL.SKY, 0.13),
-    mix(mix(E[1], PAL.INK, 0.44), PAL.SKY, 0.12),
-    mix(mix(E[2], PAL.INK, 0.38), PAL.SKY, 0.1),
-  ],
-};
-
-// The grass lip goes with it: a daylight green strip is wrong at night and
-// wrong in a trench, and it is the brightest thing on the floor — so it is
-// the first thing that gives the reuse away.
-const LIP_FOR = {
-  groundworks: (g) => g,
-  pipeworks: (g) => mix(g, PAL.STEEL[2], 0.3),
-  grove: (g) => mix(g, PAL.GREEN_DK, 0.45),
-  nightshift: (g) => mix(mix(g, PAL.INK, 0.48), PAL.SKY, 0.12),
-};
+// Nothing else changed: the tables are the same tables and this file uses
+// them exactly as it did.
 
 export class Level {
   // `world` is the dressing key main.js already computes (`worldOf`), handed
@@ -310,6 +266,7 @@ export class Level {
       // the light soft — both are painted in, and between them they are
       // what makes a rectangle read as a block standing on a floor.
       cutR:   new THREE.MeshLambertMaterial({ color: mix(mix(mix(STRATA[3], PAL.EARTH[3], 0.6), PAL.CLOUD, 0.3), PAL.INK, 0.3) }),
+      tape: new THREE.MeshLambertMaterial({ color: mix(mix(STRATA[3], PAL.EARTH[3], 0.6), PAL.CLOUD, 0.5) }),
       shadow: new THREE.MeshBasicMaterial({ color: PAL.INK, transparent: true, opacity: 0.3, depthWrite: false }),
       // pressed steel in three tones: the painted body, the lit top plate,
       // and the raw edge where the paint stops — one value cannot say
@@ -368,7 +325,23 @@ export class Level {
     });
     // …and a back wall behind the ground band, darker than any face, so a
     // pit reads as a hole receding rather than a notch cut in a wall
-    box(136, 3.98, 0.1, mat.back, 48, 2, -0.9);
+    box(136, 5.98, 0.1, mat.back, 48, 1, -0.9);   // …down past the pit's floor, or the sky shows under it
+
+    // THE TABLETOP (js/stage.js). The ground used to stop dead a hand behind
+    // the grass, so the painted lanes stood on nothing and there was nowhere
+    // for a shadow to fall. It runs back to the `mid` sheet now: a sandy card
+    // top that the standees and the set pieces stand on. It is a floor for
+    // the EYE only; the map has no idea it is there, and it lies behind the
+    // back wall so a pit is still a dark hole.
+    const DEPTH = 5.4;
+    const deck = new THREE.Mesh(new THREE.PlaneGeometry(136, DEPTH),
+      craftMat(mix(mix(STRATA[3], PAL.EARTH[3], 0.7), PAL.CLOUD, 0.22), 'card'));
+    const duv = deck.geometry.attributes.uv;
+    for (let i = 0; i < duv.count; i++) duv.setXY(i, duv.getX(i) * 136 / 5, duv.getY(i) * DEPTH / 5);
+    deck.rotation.x = -Math.PI / 2;
+    deck.position.set(48, 3.985, -0.84 - DEPTH / 2);
+    deck.name = 'tabletop';
+    group.add(deck);
 
     // deterministic, so a screenshot of the same frame is the same picture
     // twice
@@ -428,7 +401,11 @@ export class Level {
     // and a stretched tear is still a tear), the count is a different PRIME-
     // ish number per boundary, and each strip starts at its own offset — so
     // no two boundaries line up with each other anywhere along the room.
-    const EDGE_H = 1.0;
+    // v15.73: a hair TALLER than its band. At exactly one unit, set high, each
+    // sheet left a fifth of a tile of near-black section showing under it, and
+    // five dark bars across a third of the screen read as floorboards. Now the
+    // sheets overlap and what is left is the shadow under a torn lip.
+    const EDGE_H = 1.16;
     const REPS = [11, 13, 9, 14, 12, 10];
     const OFFS = [0, 3.4, 6.1, 1.7, 8.3, 4.9];
     // …AND IN THE BAND'S OWN COLOUR. The first cut drew the strip in the
@@ -439,17 +416,47 @@ export class Level {
     // and multiplies the colour of the band BELOW the tear, which is the
     // card the tear belongs to.
     let edgeN = 0;
-    const edgeAt = (y, colour) => {
+    const edgeAt = (y, colour, tall = EDGE_H) => {
       const w = 136;
       const i = edgeN++;
       // lifted a little toward the sky tone: the strip multiplies, so at
       // the band's own colour it could only darken, and the night shift's
       // earth went to black. A tear catches the light; it is not a shadow.
-      const q = cutQuad(w, EDGE_H, 'earth_edge', { repeatX: REPS[i % REPS.length], mirror: true, color: mix(colour, PAL.SKY_PALE, 0.22) });
-      q.position.set(48 + OFFS[i % OFFS.length], y + EDGE_H * 0.28, 0.86);
-      group.add(q);
+      const strip = () => cutQuad(w, EDGE_H, 'earth_edge', { repeatX: REPS[i % REPS.length], mirror: true, color: this.world === 'nightshift'
+        ? mix(colour, PAL.SKY_PALE, 0.22) : mix(colour, PAL.CLOUD, 0.3) });
+      const mid = 48 + OFFS[i % OFFS.length];
+      // …AND NEVER ACROSS A HOLE. One strip used to run the whole room, so
+      // every pit had four sheets of card drawn over it and only the top
+      // sliver looked open: a gap that kills you, painted as solid ground.
+      // Each run of real earth gets its own piece, cut from the same strip.
+      const runs = [];
+      if (y < 0) runs.push([mid - w / 2, mid + w / 2]);
+      else {
+        for (let c = 0; c < W; c++) {
+          if (!this.solidCell(c, y)) continue;
+          let e = c;
+          while (e + 1 < W && this.solidCell(e + 1, y)) e++;
+          // held back from a cut end, so its fluted edge shows
+          runs.push([c === 0 ? -20 : c + 0.36, e === W - 1 ? 116 : e + 0.64]);
+          c = e;
+        }
+      }
+      for (const [x0, x1] of runs) {
+        const q = strip();                     // same cached material each time
+        q.geometry.dispose();
+        q.geometry = new THREE.PlaneGeometry(x1 - x0, tall);
+        const uv = q.geometry.attributes.uv;
+        for (let k = 0; k < uv.count; k++) {
+          uv.setX(k, (x0 + uv.getX(k) * (x1 - x0) - (mid - w / 2)) / w);
+        }
+        q.position.set((x0 + x1) / 2, y - 0.2 + tall / 2, 0.86 + i * 0.004);
+        group.add(q);
+      }
     };
-    for (const b of DEEP) edgeAt(b.y1, b.c);
+    // the deep sheets are as tall as the band they cover. An upright phone
+    // shows all of them, and there they were a third of the picture.
+    DEEP.forEach((b, i) => edgeAt(b.y1, b.c, (i ? DEEP[i - 1].y1 : 1) - b.y1 + 0.16));
+    edgeAt(-10, DEEP[2].c, 5.96);
     for (let cy = 1; cy < STRATA.length; cy++) edgeAt(cy, tone(cy - 1));
 
     // LADDERS. Two stiles and a rung every tile — drawn from the map, so a
@@ -508,7 +515,7 @@ export class Level {
       // pasted onto the face rather than buried in it — it is the only thing
       // in the section that was not lit by the same light.
       const q = cutQuad(f.w * s, f.h * s, f.n, { color: 0x9d8d7a });
-      q.position.set(x, y, 0.84);
+      q.position.set(x, y, 0.9);        // proud of the sheets, which hid it
       q.rotation.z = (rnd() - 0.5) * 0.5;
       group.add(q);
       placed++;
@@ -528,7 +535,14 @@ export class Level {
         const cy = H - 1 - r;
         const cx = (c + e + 1) / 2, w = e - c + 1;
         if (ch === '#') {
-          box(w, 1, 1.6, dirtMat(tone(cy), section(cy)), cx, cy + 0.5, 0);
+          // A MOUND ON A WORKSITE IS A CARTON (v15.73). Everything above the
+          // table used the topsoil section squeezed into one tile, which came
+          // out as a stack of dark ribs. In a set made of card, the thing you
+          // step up onto is a cardboard box, with its tape on.
+          const carton = cy >= STRATA.length && this.world !== 'grove';
+          box(w, 1, 1.6, carton ? dirtMat(mix(tone(cy), PAL.CLOUD, this.world === 'nightshift' ? 0.06 : 0.2), 'card')
+            : dirtMat(tone(cy), section(cy)), cx, cy + 0.5, 0);
+          if (carton && w >= 3) box(0.52, 1, 1.612, mat.tape, cx, cy + 0.5, 0);
           // …and the boundary with the stratum below wanders, per run, so a
           // dug hole is never bridged
           // …and the same for the play rows' own boundaries — the torn edge
@@ -565,7 +579,9 @@ export class Level {
             // run before it. The seeded rnd keeps a frame the same twice.
             const FH = 0.42;
             const reps = Math.max(1, Math.round(w / (FH * 5.6)) + (rnd() < 0.5 ? -1 : 1));
-            const fr = cutQuad(w, FH, 'fringe', { repeatX: reps });
+            // the world's own light, per FRINGE_FOR above — the lip bar under
+            // it has been doing this since v15.5x and the felt never was
+            const fr = cutQuad(w, FH, 'fringe', { repeatX: reps, color: FRINGE_FOR[this.world] ?? FRINGE_FOR.groundworks });
             fr.position.set(cx, cy + 1.12, 0.85);
             if (((c + cy) & 1) === 1) fr.scale.x = -1;
             group.add(fr);

@@ -1,47 +1,306 @@
 # EERI — versions
 
-## v15.70 — 2026-10-18 — one Eeri: the live site's table hooks come home
+## v15.74 — the set is pleased to see you
 
-**Owner's call, 2026-10-18: this repo is the real Eeri.** The live site
-(Suds-Jack `gh-pages`, `eeri/`) had drifted to its own v15.67/v15.68,
-which were not this repo's v15.67/v15.68 — they were the cabinet's
-chrome, landed there and never here. A line-by-line comparison (line
-endings and `?v=` tokens ignored) found this repo ahead everywhere
-except those two hooks, so they are carried over, and after this the
-live copy is a strict subset of what is here:
+Owner, 2026-12-24, on the first trailer: *"stretched visually … camera is quite
+close. No visual upgrades or enchantment"*, then *"We want Yoshi's crafted
+world quality visuals (and gameplay)"*. The stretch was the film camera's lens
+set square, a fault in the trailer rig and not in the game. The rest was fair.
 
-- **Toko at the table** (the live site's v15.67): `sign({ table: true })`
-  in `index.html`, and `window.__tokoTable` in `js/main.js` — pause,
-  resume and a one-line recap read off the title the game already
-  writes. No score, no deaths. While held, the loop still CALLS
-  `clock.getDelta()` so coming back does not hand the first frame the
-  whole conversation.
-- **The play-log recap** (the live site's v15.68) needs nothing here:
-  `hub/playlog-auto.js` reads `__tokoTable.recap()` from the arcade's
-  side.
+- **The camera stands a few degrees round the set** (`js/camera.js`), and
+  drifts as he travels, so tops, sides and the gaps between the sheets are all
+  visible. It aims where it always aimed: no room was reframed.
+- **A level opens like a pop-up book** (`js/magic.js`). The two painted walls
+  rise out of the table, then every standing piece swings up; further on they
+  swing up as he arrives.
+- **Sunbeams, drifting dust, and cut-paper confetti** when a machine wakes,
+  when a job is done and for a golden bolt; a pinch for every ordinary one.
+- **Colour.** The near sheets are richer than they were painted and the far
+  framework melts into the sky (`COLOUR` in `js/stage.js`), so the bright
+  things are the near things.
+- **Order is depth, said out loud.** The painted lanes were stacked by a
+  distance sort that only held while the lens faced them square; a few degrees
+  round, the empty half of the front sheet hid the ground. Each now carries its
+  own drawing order.
+- The night's painted lamp glows are down to a third; the real lights do it.
+- A slow phone goes without the sunbeams, as it does without the shadows.
+- Reduced motion gets a still, finished set: nothing folds, drifts or falls.
 
-Also: `spec/eeri.json` had stopped at `15.49` while the game moved on
-twenty versions; it reads `15.70` now.
+## v15.73 — the set is a table with the sun on it
 
-### Both editors, brought up to the game they edit
+Owner, 2026-12-23: *"keep the look and start refining the visuals closer to
+Yoshi's Crafted World … you can add 3d assets and lights."* No painting was
+redrawn. What changed is how the set is lit and what stands on it.
 
-**The browser editor had been unstyled since it was rebuilt.** The first
-lines of its stylesheet were `//` comments, which CSS does not have, so the
-browser read them as part of the first selector and threw the `.ed` rule
-away — the font, and the fixed, click-through wrapper the whole layout
-assumes. Every rail row and palette entry rendered in Times. Fixed, along
-with the two things it was hiding: the sidebar now starts where the top
-bar actually ends (the bar wraps on a narrow window and covered the
-GAMEPLAY row), and the panel stops overflowing its column, which had cut
-off every PLACE tag. Its GAMEPLAY list catches up to `parts.js`: `sheet`,
-`flooded`, `plank`, and the pump among the machines.
+- **A sun with real shadows** (`js/stage.js`), upper left and in front, one
+  light per world. Machines, blocks and the kid throw shadows on the ground
+  and on the painted fences behind them.
+- **A tabletop.** The ground stopped a hand behind the grass; it now runs back
+  to the `mid` sheet and the lens sits a little higher, so you see the top of
+  things. For the eye only: the map does not know it is there.
+- **Paper with an edge.** Each painted lane has a bright cut edge toward the
+  sun and drops a soft shadow on the sheet behind it; the two far lanes are
+  slightly out of focus.
+- **Twelve 3D set pieces** (`js/setpieces.js`), the project's own unused
+  models cut to a tenth of the size (1.6 MB for all twelve). Nothing big stands
+  near the machine you are meant to ride.
+- **The ground is sheets of card with things buried in it**; the buried pieces
+  were always there, hidden behind the sheets. Raised blocks are taped cartons.
+- **A pit is a hole.** The torn-card strips ran straight across every pit, so
+  a gap that ends your run was painted as solid ground.
+- **World 1's dressing appears for the first time.** Its builders read the row
+  object as a number, so every piece was placed at NaN and never drawn.
+- **Bolts are gold, not brown.**
+- **The night shift has floodlights that light things** (`js/stage.js`,
+  `js/setpieces.js`): five stands, each with a visible beam, and two real
+  spotlights that move to whichever stands are nearest. The kid and the
+  machines step into the light and throw shadows. The stands are plain
+  tripods: the project's floodlight model is a cart on wheels, and nothing on
+  wheels may stand where he cannot ride it.
+- **He no longer hangs on the lip of a hole.** v15.72's kinder edge could
+  catch a toes-only landing and hold him there wobbling, for as long as the
+  stick was held. Now the lip carries him until his other foot arrives.
+  `test/readable.cjs` tries it at four frame rates.
+- A phone that cannot keep up drops the sun's shadows by itself and keeps the
+  rest. `?look=high` / `?look=low` pins it.
 
-**The Godot editor could not build two of the game's five machine jobs.**
-No `F` tile, no FLATTENER or PUMP on the machine marker, and no way to say
-"this hole is a flooded trench". Now `F` paints the flattener's sheet,
-`EeriFloodedTrench` writes the trench exactly as `flooded()` compiles it,
-and an exported level with a job but no machine to do it says so.
-`test_leveleditor` 110; all fifteen Godot scenes green (394).
+The Godot build does not have any of this yet; it follows.
+
+## v15.72 — World 1 you can read
+
+From a real playtest: the owner's six-year-old got stuck in World 1. *"It's
+just difficult to read, machine mainly, but jumping is hard too."* The player
+can **almost** read.
+
+- **The machines are asleep** (owner: *"make the digger asleep and
+  friendly"*). World 1 only: arm down, breathing, paper Zs. Nothing swings.
+  They stir when you walk up, and wake with a hop and a toot.
+- **Pictures instead of sentences.** The button, a picture and one short word
+  in a paper bubble hung on the thing itself (`js/cue.js`), and the button
+  lights up under the thumb. The old line, "NOBODY IS DRIVING IT — WAIT FOR
+  THE BUCKET TO LIFT", ran off both sides of an upright phone. Off-screen jobs
+  get a bubble at the edge that points. Walk past a machine you need and the
+  bubble points back at it. Run and jump are taught once, then get out of the
+  way. All twelve levels use it.
+- **The machine stands beside its job.** 1-1's digger was 21 tiles from its
+  bank; an upright phone shows ten. Digger 63 → 77, roller 50 → 53, crane
+  66 → 73, and those stretches frame at least 16 tiles (`minW` on a shot). 1-1
+  gets a one-tile hop where the digger used to stand.
+- **Nothing in front of the machine.** The foreground lane clears completely
+  from the walk up until the job is done. The background digger that worked
+  right behind 1-1's mount, in full yellow, is now pale and off by itself.
+- **Kinder jumps, same jump.** A quick tap clears a one-tile step (it cleared
+  none), a toe over the edge counts as landed, and early and late presses get
+  a little more grace. Full height and reach are unchanged, a three-tile bank
+  is still impossible on foot, and a flooded trench is still the pump's job.
+- **Ⓐ in the cab is the horn.** It used to throw you out.
+
+Browser build only. The Godot port still has the old jump, the swinging
+machines and its own prompt pill; the shorter words, the new parking places
+and the shots reach it through the export. **Not published**: it waits for the
+owner's kid to try it. The Finnish and Japanese words are drafts.
+
+## v15.71 — editor workflow and presentation polish
+
+The Godot Layers dock opens campaign levels as durable drafts, searches the
+real art catalog, adds pieces with native undo/redo, validates, and launches
+preview from the start or checkpoint. Art placement, order, layer, size, flip,
+opacity and shared lamp properties survive save/reopen and runtime export.
+Invalid edits preserve the last valid export. Apply world art reviews its
+three-level scope before updating canonical JS; stale drafts cannot overwrite
+newer source, and unchanged imports require no source rewrite. Gameplay drafts
+remain separate from the twelve authored JS campaign levels.
+
+The editor covers sheet/flattener, flooded trench/pump, tipping plank and
+clock-out gate, including machine tracks, reach and girder overhang. This
+rebuilds the source missing from the public v15.70 claims. The deployed browser
+fixes are recovered, including Toko pause/resume/recap and editor layout.
+
+The port now uses the existing bolt and wing-nut models instead of box pickups,
+shared radial lamp gradients instead of flat light circles, and the authored
+depot cutouts without the old grey wall hiding them. Per-world palette/fringe
+work and optimized flag/checkpoint assets are integrated from PRs #15–18.
+The Web port reads reduced-motion preferences at startup for camera drift
+and lamp flicker. Browser placed cutouts receive a depth bias that removes grove tree stripes
+without moving their authored depth layer. The Eeri module graph uses v=65.
+
+Verified: 497 checks in 18 Godot scenes; editor commands 10; scenery source
+application 12; seven generation drift gates; browser smoke 437, editor 9,
+rooms 246, FX 31, dev contracts 36 and clock-out 21, all green. The final full
+browser bot passed 25/25, with zero ride losses and no page errors.
+Engine tested: 4.6.3. Device acceptance and a hands-on editor recording remain
+open. This source milestone is not yet published. See `SESSION_HANDOFF.md`
+and `docs/shipping-review/README.md` for evidence and remaining release gates.
+
+### Integrated visual fix — the night shift's grass stops being daylight
+
+`js/level.js` — the tile painter — has carried this rule since the worlds
+got their own earth palettes:
+
+> *"The grass lip goes with it: a daylight green strip is wrong at night and
+> wrong in a trench, and it is the brightest thing on the floor — so it is
+> the first thing that gives the reuse away."*
+
+It was written for `LIP_FOR`, the per-world table that tints the 0.14 green
+bar. Then v15.59 added the **felt fringe** on top of that bar — the answer
+to the owner's *"grass is always the same art multiplied"* — and drew it at
+`color: 0xffffff`. The photograph's own daylight green, untouched, in every
+world.
+
+**In THE NIGHT SHIFT it is the brightest thing in a blue-black frame**, with
+a correctly night-dark hairline of lip visible underneath it. Precisely the
+failure the paragraph predicted, one surface further on, four worlds later.
+
+`FRINGE_FOR` now gives each world a **light**: World 1 unchanged by
+construction (it is the light the felt was photographed in), the pipeworks
+cooler and paler, the grove shaded and greener, the night shift dark and
+blue. `cutMat`'s colour multiplies the map, so the nap, the cut tufts and
+the split pins all survive — a flat recolour would have thrown away the
+photograph the fringe is there for.
+
+### The derivation that looked obviously right and turned the grass pink
+
+The first version took the ratio
+`LIP_FOR[world](GREEN) / LIP_FOR.groundworks(GREEN)` per channel: one number
+that moves the fringe exactly as far as the lip already moved, derived
+rather than hand-tuned, no second table to keep in step. Very tidy.
+
+**It made the night shift's grass magenta.** A hue ratio between two
+saturated greens is a large red multiplier and a small green one — correct
+on the green pixels it was reasoned about, and wrong on every neutral one,
+so the pale card and balsa in the same photograph came out pink. **A light
+is desaturated by nature; a hue ratio is the opposite of one.** Recorded in
+the file, because the tidy version is the one someone will reach for again.
+
+### Two things found on the way, neither fixed here
+
+- **THE SAME BUG IS IN THE GODOT PORT**, in `godot/scenes/play.gd`, with the
+  same comment next to it: *"The cutout carries its own colour, so it is not
+  tinted."* It is a hand-typed copy of the browser painter — and **the
+  copies have already drifted**: the browser's pipeworks lip mixes toward
+  steel at 0.3 against Godot's 0.2, and its night lip is
+  `mix(mix(GREEN, INK, 0.48), SKY, 0.12)` against Godot's
+  `mix(GREEN, INK, 0.45)` with no sky in it at all. Hand-copying four more
+  colours across would deepen exactly the pattern the repo rule exists to
+  stop. **The fix is a palette exporter**, so `EARTH_FOR`, `LIP_FOR` and
+  `FRINGE_FOR` flow the way levels, scenery, strings, glyphs and audio
+  already do.
+- **A probe that lied, and it was mine.** The first look at this said the
+  fringe was missing entirely and the grass was a flat green bar. It was
+  not: the screenshot tool had a `HIDE_FORE` flag that hid everything past
+  z 0.6, and the fringe sits at z 0.85. Half an hour of diagnosing a bug
+  that did not exist. A debug affordance is part of the thing being
+  debugged.
+
+**Gates:** rooms 246, world34 structural, fx-smoke 31, dev-menu 36 — green.
+`smoke.cjs` is flaky on this machine right now and can be shown to be: the
+same commit gave *three* failures and then *one*, and the two extra are
+cascade — the crane checks at lines 719–722 run unconditionally after the
+`site 2 leads on to SITE 3` progression check, so when the timed run does
+not reach site 3 they interrogate the wrong room. Unmodified `main` fails
+the same first check.
+
+### Integrated asset optimization — three props lose half their weight, and the download budget turns out not to be where anyone thought
+
+**The errand was wrong before it started, and finding that out was worth
+more than the errand.** The plan said "Blender on the machines — about
+2 MB each of Meshy output, the biggest download cost left". `assets/3d/`
+is 33 MB and eight machines are ~2 MB apiece, so that looked obvious.
+
+**A network trace of the running game, twelve levels with a fresh browser
+cache each time, says the game downloads exactly TEN models totalling
+6.4 MB — and none of the eight big machines is among them.** `dumptruck`,
+`crane`, `roller`, `forklift`, `cherrypicker`, `pipelayer`, `floodlight`
+and `excavator_v2` are declared in `assets/manifest.json` and loaded by
+nothing. **26.7 MB — 80% of `assets/3d/` — is never fetched by a player.**
+Decimating any of it would have saved the player nothing at all.
+
+That 26.7 MB is a question for the owner, not a thing to delete: several
+of those machines are rides `js/rooms.js` names but greyboxes today
+(`flattener`, `skidder`), so they are stock, not litter. It only costs a
+clone, never a play.
+
+### What actually ships, and what changed
+
+Of the 6.4 MB the game does fetch, three static props were a third of it:
+
+| piece | before | after |
+|---|---|---|
+| flag | 1021 KB | 523 KB |
+| big flag | 934 KB | 445 KB |
+| checkpoint | 927 KB | 435 KB |
+
+**1.5 MB off, 51%, with the node contract byte-identical** — `pole`,
+`phase0/1/2`, `lamp`, `cloth`, every name `js/flag.js` drives, checked
+against the glTF rather than hoped for.
+
+### Why Blender, when `gltf-transform simplify` was already in the toolchain
+
+Because on these files it does **nothing**. `dumptruck_v1` has 95,337
+vertices for 31,779 triangles — **3.0 per triangle, every triangle owning
+its own three and sharing none.** Meshy splits every vertex to store UV
+seams. `weld` only merges vertices agreeing on *every* attribute, so it
+recovered 285 of 95,337, meshoptimizer got an index buffer with no
+collapsible edges, and the file came back slightly LARGER. Blender's
+**merge by distance** welds on position alone, which is the one thing the
+CLI will not do. This is the routing rule working: *Meshy is for a NEW
+object; Blender is for a WRONG one.*
+
+### Three things tried and rejected, each on a picture
+
+- **Flat shading.** "Every triangle owns its vertices" reads like flat
+  shading. It is not — Meshy writes AVERAGED normals onto the split
+  copies. Forcing flat turned the checkpoint's cylindrical post into a
+  faceted square column *and* made the file a third bigger, because flat
+  shading forces the exporter to split every vertex again. 500 KB flat
+  against 366 KB smooth at the same 4,151 triangles. The wrong choice cost
+  a third of the file to look worse.
+- **Planar dissolve**, normally the right tool for boxy man-made objects
+  since it merges coplanar faces without moving a vertex. It removed 4–8%
+  — Meshy meshes have almost no coplanar faces — and the n-gons it made
+  **tore the UVs**, returning the checkpoint with its texture in streaks.
+- **Ratio 0.35.** Fine in a thumbnail. At full size the post was creased
+  and the big flag's cloth had dents in it. **0.60 keeps it round for
+  about 70 KB more**, and these pieces are seen at roughly that size on a
+  phone.
+
+### And a comment that had been lying for a while
+
+`js/assets.js` carries a careful paragraph about the manifest being the
+one file that cannot bust its own cache, ending *"the smoke gate now
+asserts the two agree"*. **No gate anywhere compared them**, and they had
+already drifted — `"v": 31` inside the manifest against
+`manifest.json?v=32` in the fetch, which is exactly the silent-stale-art
+failure the paragraph describes. `test/smoke.cjs` now really does assert
+it. Both are 33.
+
+**Known flaky, and not caused by this:** `test/smoke.cjs`'s *"site 2 leads
+on to SITE 3"* progression check failed on this branch — and failed
+identically on a control run of unmodified `main`, having passed 434/0
+twice earlier the same day. Machine pressure, the same phantom this repo
+has seen before. Every other gate is green: rooms 246, fx 31, dev-menu 36,
+playthrough 25.
+
+**Not done, deliberately:** `excavator_v1` is the ride machine, on screen
+large in all twelve levels, and even a gentle 0.60 pass softened its track
+frame — 230 KB is not worth that. And `eeri_v5` is 1462 KB of which **934
+KB is animation keyframes**, not mesh, so decimation is the wrong tool
+entirely; `gltf-transform resample --tolerance 0.001` takes it to 1164 KB
+and is the next candidate, but it changes the character's motion and wants
+a moving comparison before anyone ships it.
+
+## v15.70 — 2026-11-07 — recover the deployed browser fixes into source
+
+The public Hub already ships v15.70. Its browser-only changes are now in the
+source repository: Toko pause/resume/recap hooks, the table-enabled signature,
+and the editor CSS/layout and sheet/flood/plank/pump reference entries.
+Recovered from Suds-Jack gh-pages, compared with source with line endings and
+module tokens normalized. The game module and editor entry tokens move with
+the recovered bytes; unchanged imports keep their current tokens.
+
+The deployed v15.70 log also claimed Godot editor job additions and 110 checks.
+That Godot source was not in main or the available branches. Those additions
+are not claimed as recovered here; the source editor still has 99 checks.
 
 ## v15.69 — 2026-09-10 — World 2 gets its own verb: the pump, and the trench it empties
 

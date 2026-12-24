@@ -149,7 +149,7 @@ const CSS = `
 .ed .kv b { font-weight: 400; word-break: break-all; }
 .ed label.f { display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: #8d8165; }
 .ed input[type=number] {
-  width: 100%; background: #241d16; color: #e8e2d8; border: 1px solid #4a3f33;
+  box-sizing: border-box; min-width: 0; width: 100%; background: #241d16; color: #e8e2d8; border: 1px solid #4a3f33;
   border-radius: 4px; padding: 3px 5px; font: 11px/1 ui-monospace, monospace;
 }
 .ed .out {
@@ -226,8 +226,8 @@ const MINE = '__insp';
 // GAMEPLAY first because it is the layer everything else frames, then the
 // six painted lanes in depth order — nearest to the eye first, matching
 // how a person reads "what's in front of what" faster than back-to-front.
-import { PROPS, propsForLayer, SCENERY } from '../js/scenery.js?v=64';
-import { ART } from '../js/artprops.js?v=64';
+import { PROPS, propsForLayer, SCENERY } from '../js/scenery.js?v=66';
+import { ART } from '../js/artprops.js?v=66';
 
 const RAIL = [
   { key: 'gameplay', label: 'GAMEPLAY', n: '★' },
@@ -470,8 +470,8 @@ export class Inspector {
       // both — as this file's first cut did, copying the shape of an
       // older draft of `rooms.mjs` — double-counted worlds 3-4 into an
       // 18-level list and broke every level-index lookup after level 6.
-      const { labelOf } = await import('../js/levelid.js?v=64');
-      const { ROOMS } = await import('../js/rooms.js?v=64');
+      const { labelOf } = await import('../js/levelid.js?v=66');
+      const { ROOMS } = await import('../js/rooms.js?v=66');
       this.levels = ROOMS.map((r, i) => ({ i, label: labelOf(i, ROOMS.length), name: r.name }));
     } catch { this.levels = []; }
     if (!this.el.hidden) this.syncLevel();
@@ -844,7 +844,7 @@ export class Inspector {
     if (this.pendingProp === 'lamp') row.z = z;
     let made = null;
     if (this.pendingProp === 'lamp') {
-      import('../js/light.js?v=64').then(({ buildLamp }) => {
+      import('../js/light.js?v=66').then(({ buildLamp }) => {
         made = buildLamp(A.THREE, row);
         made.userData.sceneryRow = { world: A.debug.world(), index: -1, ...row };
         A.scene.add(made);
