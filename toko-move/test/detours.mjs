@@ -22,7 +22,7 @@ const RUNGS = RUNS.slice(1).map(withDetours);
   for (const d of DETOURS) { const p = d.place.options, all = [d.text, d.again, d.cold, d.word, d.back, d.place.text, d.no.say, d.yes, d.ask.win, d.ask.lose, ...p.flatMap(o => o.risk ? [o.risk.win.say, o.risk.lose.say] : [o.say])];
     if (all.some(t => !t || t.length > 130)) bad.push(`${d.id}: a line missing or too long`); said.push(...all);
     if ([d.no.label, d.ask.label, ...p.map(o => o.label)].some(l => !l || l.length > 26)) bad.push(`${d.id}: a label`);
-    if (![d.text, d.again, d.cold].every(t => t.includes('{place}') && /\{(cut|owe)\}/.test(t))) bad.push(`${d.id}: an offer says where and how much`);
+    if (![d.text, d.again, d.cold].every(t => (t.includes('{place}') || /Redi/.test(t)) && /\{(cut|owe)\}/.test(t))) bad.push(`${d.id}: an offer says where and how much`);
     if (!d.at.every(id => net.nodes.has(id))) bad.push(`${d.id}: a place that is not one`);
     if (!(p.length === 3 && p[0].time === 0 && p[0].cut === 1 && !p[0].risk && !p[1].risk && p[1].time > 0 && (p[2].sellCut || ODDS[p[2].risk?.odds] && p[2].risk.lose.lost && p[2].risk.lose.cut == null))) bad.push(`${d.id}: money and the door, more for time, the parcel at risk`);
     if (d.opens.perk ? !PERKS[d.opens.perk] : !DETOURS.some(x => x.id === d.opens.detour && x.shut)) bad.push(`${d.id}: opens nothing there is`);

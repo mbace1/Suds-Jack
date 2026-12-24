@@ -19,5 +19,5 @@ export default {
   revenge: 'RING',
 
   lure: { reach: 1.9, glow: 0x9fe8ff },   // the light, this far in front (× radius), this colour
-  bite: { range: 3.6, tell: 0.4, time: 0.32, speed: 13, rest: 1.6 },   // close to the lure: a tell, then the lunge
+  bite: { range: 3.6, reach: 5.2, tell: 0.4, time: 0.32, speed: 13, rest: 1.6 },   // close to the lure: a tell, then the lunge (`reach`: v197, how close in ARCADE)
 };

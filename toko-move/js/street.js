@@ -1,0 +1,59 @@
+// Toko Move v4.1 — THE STREET (owner, 2026-12: "Last 2/3 of the video look great", the painted scenes;
+// "We need more animations"). The stop is the owner's own tram picture now, cut into layers
+// (tools/cut_street.py), so the tram can drive: it comes out from behind the corner house along its
+// track and leaves past you. One picture, and a street of its own for every stop: the houses wear that
+// stop's colours, and its landmark stands at the end of the street.
+//   · clouds drift, the courier breathes, the tram is scaled about the point its rails meet at
+//   · rain and snow are the same picture in that light (never painted rain: the owner's rule)
+//   · a place with a picture of its own (the station, the canal, a park, the harbour) stands in that instead
+// The night keeps the drawn stop until it has art of its own. Pure: strings and numbers, no DOM.
+import { HANDOFF_AT, pick } from './moments.js?v=4';
+
+export const DIR = 'scenes/street';
+export const SPEC = { ar: 1, face: [.43, .673], focus: { '916': [.6, .6], '169': [.6, .62] }, focusEmpty: { '916': [.4, .6], '169': [.44, .66] }, focusActor: { '916': [.52, .66], '169': [.52, .72] } };
+// where the rails meet, as fractions of the picture: the tram is scaled about it (transform-origin)
+export const VANISH = [-298 / 1024, 196 / 1024];
+// the line's number, on the tram's own sign over the windscreen
+export const SIGN = [.7305, .5755, .062, .021];
+
+// [the far house, the corner house, the near house]; a stop that is not listed wears the picture's own
+const WALLS = {
+  kallionkirkko: ['#f0c4b0', '#5c7a70', null], senaatintori: ['#e4e2cc', '#c79a3c', '#dfe3cf'], kamppi: [null, '#5b7396', null], pasila: ['#cfdde2', '#7d6a66', '#ecd2c8'],
+  sornainen: [null, null, '#e9cdb6'], kapyla: ['#dce3c0', '#b8503f', '#ead9a0'], hakaniemi: ['#ecd0a0', '#8a6f9c', null], ooppera: ['#eadfcd', '#7f9a86', '#d9e2e4'],
+  lasipalatsi: ['#ece6d2', '#4f8390', null], ruoholahti: ['#e9d9a4', '#a8674e', '#dbe2cf'], kruunuvuori: ['#d6e0e0', '#4f7d86', null], laajasalo: ['#dfe6cf', '#74906a', '#ecdcc0'], arabia: ['#e6c9ba', '#8c4b3d', '#efe0bd'], eira: ['#efcdbd', '#6f8f6d', '#e8dcb4'],
+  meilahti: ['#dfe5d8', '#7a8ea6', null], messukeskus: ['#d8dfe4', '#99805f', '#e6e0d0'], hietalahti: ['#e9d4ac', '#516f86', '#ecd6cc'], katajanokka: ['#ead0b4', '#a4553f', '#dfe0c4'] };
+export const wallsOf = at => WALLS[at] || [null, null, null];
+export const walled = () => Object.keys(WALLS);
+
+// which picture a stop stands in: 'legacy' (the drawn iso stop), 'place' (a picture of its own) or 'street'
+export function standsIn({ at, fmt, sky, model = null, busy = false }) {
+  if (sky === 'night' || model === 'museum') return { kind: 'legacy' };
+  const pic = !busy && sky === 'clear' && (at === 'kalasatama' ? pick(['kalasatama'], fmt, at) : pick(HANDOFF_AT[at], fmt, at));
+  return pic ? { kind: 'place', pic } : { kind: 'street' };
+}
+const css = o => Object.entries(o).map(([k, v]) => `${k}:${v}`).join(';'), pct = v => `${+(v * 100).toFixed(3)}%`;
+const boxed = b => css({ left: pct(b[0]), top: pct(b[1]), width: pct(b[2]), height: pct(b[3]), right: 'auto', bottom: 'auto' });
+const layer = (file, cls = '', style = '', extra = '') => `<div class="L ${cls}" style="background-image:url(${DIR}/${file}.webp)${style ? ';' + style : ''}"${extra}></div>`;
+const wall = (name, colour) => (colour ? `<div class="L wall" style="background-color:${colour};-webkit-mask-image:url(${DIR}/wall-${name}.webp);mask-image:url(${DIR}/wall-${name}.webp)"></div>` : '');
+const light = w => (w === 'rain' || w === 'snow' ? `-${w}` : '');
+export function streetHtml({ at, weather = 'clear', boxes = null }) {
+  const k = light(weather), [far, red, near] = k === '-snow' ? [null, null, null] : wallsOf(at), land = boxes?.land?.[at];
+  return `<div class="L sky ${esc(weather)}"></div>${k ? '' : layer('clouds', 'clouds')}`
+    + (land ? layer(`land-${at}`, 'land', boxed(land), ` data-land="${at}"`) : '')
+    + layer(`street${k}`, 'street') + wall('far', far) + wall('red', red)
+    + `<div class="L tram street" id="v3tram" hidden style="background-image:url(${DIR}/tram.webp);transform-origin:${pct(VANISH[0])} ${pct(VANISH[1])}"><span class="chip" id="v3chip"></span></div>`
+    + layer(`front${k}`, 'front') + wall('near', near)
+    + layer('courier', 'courier', boxed([392 / 1024, 660 / 1024, 128 / 1024, 220 / 1024]));
+}
+const esc = s => String(s).replace(/[^a-z0-9-]/gi, '');
+export const actorHtml = (id, boxes) => (boxes?.actor?.[id] ? layer(`actor-${id}`, 'actor', boxed(boxes.actor[id]), ` data-actor="${esc(id)}"`) : '');
+// The drive, as distances: a tram that is D times as far as where it stops is 1/D as big. It slows in
+// evenly, and gathers speed on its way out until its tail has left the picture.
+export function driveFrames(dir, n = 14) {
+  const out = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, D = dir === 'in' ? 1 + 6.5 * (1 - t) ** 2.2 : 1 - 0.69 * t ** 1.9; out.push({ transform: `scale(${(1 / D).toFixed(4)})`, offset: t }); }
+  return out;
+}
+// the pictures a street needs, to have them in hand before it is shown
+export const files = (at, weather, boxes) => { const k = light(weather), [far, red, near] = wallsOf(at);
+  return [...(k ? [] : ['clouds']), `street${k}`, `front${k}`, 'tram', 'courier', ...(boxes?.land?.[at] ? [`land-${at}`] : []), ...(far ? ['wall-far'] : []), ...(red ? ['wall-red'] : []), ...(near ? ['wall-near'] : [])].map(f => `${DIR}/${f}.webp`); };

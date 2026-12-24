@@ -76,6 +76,7 @@ node test/worlds.mjs
 node test/cleared.mjs
 node test/shots.mjs          # v195: the pods' shots, their holes and their sounds
 node test/weapons.mjs        # v196: what each weapon does, and to the bodies with a rule of their own
+node test/shapes.mjs         # v197: a wave has a shape and a side
 node test/closing.mjs        # v195: the floor that closed off, and that showing it changes no run
 node test/forms.mjs
 node test/posts.mjs

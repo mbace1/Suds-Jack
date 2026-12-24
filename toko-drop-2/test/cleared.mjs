@@ -1,9 +1,9 @@
 // cleared.mjs — the card of a cleared campaign room (js/cleared.js): the points to the next grade, what a clear
 // changed, and the stamp's drawing. No page: the card on a screen is test/itch.cjs's.
 import { readFileSync } from 'node:fs';
-import { nextGrade, clearNews, splat } from '../js/cleared.js?v=196';
-import { rooms as campaignRooms } from '../js/sim/director/campaign.js?v=196';
-import { TUNING as T } from '../js/tuning.js?v=196';
+import { nextGrade, clearNews, splat } from '../js/cleared.js?v=197';
+import { rooms as campaignRooms } from '../js/sim/director/campaign.js?v=197';
+import { TUNING as T } from '../js/tuning.js?v=197';
 
 let failed = 0, passed = 0;
 const check = (what, ok, got = '') => { if (ok) passed++; else { failed++; console.log(`✘ ${what}${got !== '' ? ` (${got})` : ''}`); } };

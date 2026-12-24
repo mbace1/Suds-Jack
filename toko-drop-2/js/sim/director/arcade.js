@@ -21,15 +21,17 @@
 // runs down in its enemy loop — the same sequence 1.x runs, with the seam in
 // a different place. test/director.mjs holds all of it in lockstep with 1.x's
 // own loop source.
-import { fairPoint } from '../fairspawn.js?v=196';
-import { TUNING } from '../../tuning.js?v=196';
-import * as worlds from '../worlds.js?v=196';
-import * as challenge from '../challenge.js?v=196';
-import { makeRng } from '../rng.js?v=196';
-import * as bossfight from '../bossfight.js?v=196';
-import * as floorshift from '../floorshift.js?v=196';
-import { phaseSpec, kindOf } from '../species/bosskit.js?v=196';
-import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=196';
+import { fairPoint } from '../fairspawn.js?v=197';
+import { TUNING } from '../../tuning.js?v=197';
+import * as worlds from '../worlds.js?v=197';
+import * as challenge from '../challenge.js?v=197';
+import { makeRng } from '../rng.js?v=197';
+import * as bossfight from '../bossfight.js?v=197';
+import * as floorshift from '../floorshift.js?v=197';
+import * as shapes from './shapes.js?v=197';
+import * as posts from '../posts.js?v=197';
+import { phaseSpec, kindOf } from '../species/bosskit.js?v=197';
+import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=197';
 
 const T = TUNING, W = T.waves, TAU = Math.PI * 2;
 
@@ -330,6 +332,8 @@ function startWave(w, d, carry) {
   // v105: every plain body's SIZE CLASS, drawn for the whole wave as it is laid out, and the mob THINNED to pay
   // for its big ones — fewer, bigger bodies, never a full wave with tanks on top
   if (worlds.on(w)) sizeWave(w, d);
+  // v197: where it comes from, and its shape. A wave with a goal of its own, or a floor that moves, has its idea already
+  if (worlds.on(w) && w.world) shapes.apply(w, d, shapeRng(w, d.wave), !shift && !challenge.trialFor(d.wave, w.seed, w.world));
   Object.assign(d.curtain, armCurtain(d.wave, plan.kind, wr), { warnT: 0, cross: null });
 
   const B = W.banner[plan.kind] ?? W.banner.normal, K = W.calls;
@@ -376,7 +380,8 @@ function pump(w, d, dt, api) {
     // v158: fair, as the campaign's (sim/fairspawn.js): not on top of the hero nor just ahead of it, moved along the
     // ring; a boss lands where 1.x lands it
     let p = api.ringPoint(w, s.angle, P.ring, P.clearOfHero);
-    if (!s.boss) { const Fr = worlds.spawnFrame(w); p = fairPoint(w, p.x, p.z, { cx: Fr.cx, cz: Fr.cz, rx: Fr.hx * P.ring, rz: Fr.hz * P.ring }); }
+    if (s.at) { const [x, z] = shapes.wallAt(worlds.spawnFrame(w), ...s.at); p = fairPoint(w, x, z); posts.clear(w, p, 1.2); }
+    else if (!s.boss) { const Fr = worlds.spawnFrame(w); p = fairPoint(w, p.x, p.z, { cx: Fr.cx, cz: Fr.cz, rx: Fr.hx * P.ring, rz: Fr.hz * P.ring }); }
     const S = T.species[s.kind];
     const o = { speedMult: s.speedMult, intervalMult: s.intervalMult, variant: s.variant, affix: s.affix,
                 ping: s.shooter || W.ping.includes(s.kind) };
@@ -413,6 +418,8 @@ function pump(w, d, dt, api) {
 // v105: the sizes' own random stream, so drawing a size never moves the waves' draws
 const SIZE_SALT = 0x6f1d3a27;
 const sizeRng = (w) => (w.rngSize ??= makeRng((w.seed ^ SIZE_SALT) >>> 0));
+// v197: a shape's own dice, by the seed and the wave: the same wave comes the same way however you played the last one
+const SHAPE_SALT = 0x2b7e1516, shapeRng = (w, wave) => waveRng(w, wave, SHAPE_SALT);
 // v118: a wave's own dice in a DAILY run, from the run's seed and the wave alone
 const waveRng = (w, wave, salt = 0) => makeRng((Math.imul(((w.seed ^ salt) >>> 0) + 0x632be5ab, 0x9e3779b1) ^ Math.imul(wave + 1, 0x85ebca6b)) >>> 0);
 // A wave's sizes, where a later world's share of HEAVY bodies was: drawn from the sizes' own stream, so the
