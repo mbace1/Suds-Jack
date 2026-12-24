@@ -1,0 +1,2 @@
+watz2.jpg::1280::Caspar David Friedrich - Der Watzmann.jpg
+alps1.jpg::1280::Compton, 1906, The Alps.jpg

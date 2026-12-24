@@ -1,0 +1,42 @@
+{
+ "id": "ep10_fi",
+ "ep": "ep10",
+ "lang": "fi",
+ "mode": "recording",
+ "gap": 0.4,
+ "lead": 0.9,
+ "sentences": [
+  "Päivällä aurinko näyttää ajan. Mutta mistä tietää, mitä kello on yöllä?",
+  "Muinaisessa Egyptissä annettiin veden tippua!",
+  "Tämä astia on yli kolmetuhatta kolmesataa vuotta vanha.",
+  "Pohjassa on pieni reikä. Vesi valuu ulos hitaasti.",
+  "Sisällä on viivoja. Kun vesi laski viivalta viivalle, oli kulunut yksi tunti.",
+  "Yössä oli kaksitoista tuntia. Talvella yö on pitkä, joten tunnitkin olivat pidempiä!",
+  "Siksi jokaisella kuukaudella oli omat viivansa.",
+  "Näin temppelin papit tiesivät ajan pimeässäkin.",
+  "Myöhemmin kreikkalaiset antoivat kellolle hauskan nimen: vesivaras!",
+  "Katso kelloa. Siinä on yhä kaksitoista tuntia. Aivan kuin Egyptissä!"
+ ],
+ "highlight": [
+  "aurinko",
+  "yöllä?",
+  "Egyptissä",
+  "tippua!",
+  "kolmetuhatta",
+  "reikä.",
+  "hitaasti.",
+  "viivoja.",
+  "tunti.",
+  "kaksitoista",
+  "Talvella",
+  "pidempiä!",
+  "kuukaudella",
+  "papit",
+  "pimeässäkin.",
+  "vesivaras!",
+  "kelloa.",
+  "Egyptissä!"
+ ],
+ "voice": "piper fi_FI-harri-medium (guide voice, never published)",
+ "rate": "0%"
+}

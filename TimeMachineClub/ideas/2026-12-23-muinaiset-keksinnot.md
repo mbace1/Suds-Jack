@@ -1,6 +1,6 @@
 # Muinaiset keksinnöt: ancient inventions, in the narrated look
 
-**Owner, 23 Dec 2026: "Inventions in different ancient eras is usually cool content."** Plan by Claude. Nothing is approved. Each fact below was read in fi.wikipedia on 23 Dec; every film needs a second source before the script is locked.
+**Owner, 23 Dec 2026: "Inventions in different ancient eras is usually cool content."** Plan by Claude. **24 Dec: the owner said "Start working on that list". The films are made as ep04 to ep11 (see `STATUS.md`); nothing is posted.** Each fact below was read in fi.wikipedia on 23 Dec; every film needs a second source before the script is locked.
 
 The look is the one of episodes 1 to 3: real objects, pictures and old film full screen, torn-paper wipes, Toko in three short beats. **One rule for this series: every film ends in something the viewer used today.**
 

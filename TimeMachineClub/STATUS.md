@@ -2,6 +2,25 @@
 
 *Newest at the top. Say who wrote it and when.*
 
+## 24 Dec 2026 (Claude)
+**The owner: "Start working on that list."** The eight films of `ideas/2026-12-23-muinaiset-keksinnot.md`, in the look of the narrated episodes, Finnish, with a guide voice. **Nothing posted. Each one waits for the owner's word, the owner's own voice, and the checks at the end of its `CREDITS.md`.**
+
+| Episode | Film | 3D scene | Length |
+|---|---|---|---|
+| ep04 | Verkko | a float of pine bark | 57 s |
+| ep05 | Tietokone meren pohjassa | bronze gears; a gear from the sea | 53 s |
+| ep06 | Lohikäärmehälytin | a bronze ball | 57 s |
+| ep07 | Turha höyrykone | a copper pot and its steam ball | 57 s |
+| ep08 | Luuluistimet | black ice | 53 s |
+| ep09 | Tulivuoribetoni | a concrete wall that cracks and heals | 51 s |
+| ep10 | Vesikello | an alabaster clock | 52 s |
+| ep11 | Ötzin reppu | everything he carried, on a hide | 58 s |
+
+**Two pictures need a name in the post and have it on the end card:** Logg Tandy (ep05) and Tiia Monto (ep09), both CC BY 4.0. Everything else is public domain, CC0, without known restrictions, or ours.
+**Facts:** most were read in fi.wikipedia; ep04 in the two research articles. Museum and university pages could not be opened from this session, so some facts come from search summaries only. Each `CREDITS.md` says which.
+
+**How a film is made now** (all from this folder): spec in `episodes/specs/` → `pipeline/guide_voice.py` → `pipeline/ep_prep.py` → `pipeline/ep_audio.py` → `tools/fetch_pictures.py ep06` → `scenes3d/scene.py` → `./stills.sh ep06-fi 2 5 8` (look first) → `./full.sh ep06-fi ep06_fi name` → `./qa.sh name`. A small change: `./seg.sh`, then `./splice.sh`.
+
 ## 23 Dec 2026, night (Claude)
 **The owner has chosen:** "These are cool but keep resting look at the original narrated ones. All historical videos and pics and art are up for use." So the look of episodes 1 and 2 is the base: real pictures full screen, torn-paper wipes, two-word captions, Toko in a few short beats. The new looks (word, lamp, metal type) are accents of a few seconds.
 

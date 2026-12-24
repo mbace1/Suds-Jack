@@ -18,7 +18,7 @@ import {rigArrive, rigPoint, rigCoffin, rigJar, hop3, base, lag, GROUND, COFFIN_
 import {sk, imp, lerp, seg, springT, clamp01, inOutCubic} from '../reel/anim';
 const {fontFamily: DISPLAY} = loadLilita(); const {fontFamily: BODY} = loadAtk();
 const JP_FONT = '"Noto Sans CJK JP", "Noto Sans JP", sans-serif';
-const dispFont = (lang: string) => (lang === 'ja' ? JP_FONT : DISPLAY);
+export const dispFont = (lang: string) => (lang === 'ja' ? JP_FONT : DISPLAY);
 export const bodyFont = (lang: string) => (lang === 'ja' ? JP_FONT : BODY);
 export type ETL = {id: string; lang: 'en' | 'fi' | 'ja'; sentences: {i: number; s: number; e: number}[]; words: {w: string; s: number; e: number; sent: number; hl: boolean}[]; end: number; total: number; frames: number};
 export const wordT = (tl: ETL, sent: number, starts: string) => { const w = tl.words.find((x) => x.sent === sent && x.w.toLowerCase().startsWith(starts.toLowerCase())); return w ? w.s : tl.sentences[sent].s + 0.5; };

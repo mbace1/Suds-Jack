@@ -6,6 +6,14 @@ import {KidReel} from './reel/Reel';
 import {KidReelV2} from './reel/ReelV2';
 import {Ep1, Ep2} from './episodes/Episodes';
 import {Ep3} from './episodes/Kuume';
+import {Ep4} from './episodes/Verkko';
+import {Ep5} from './episodes/Antikythera';
+import {Ep6} from './episodes/Lohikaarme';
+import {Ep7} from './episodes/Hoyrykone';
+import {Ep8} from './episodes/Luuluistimet';
+import {Ep9} from './episodes/Betoni';
+import {Ep10} from './episodes/Vesikello';
+import {Ep11} from './episodes/Otzi';
 import {JarOnly} from './reel/Reel3D';
 const calcEp = (id: string) => async () => { const tl = await (await fetch(staticFile(`${id}/timeline.json`))).json(); return {durationInFrames: tl.frames, props: {tl}}; };
 const calcReel2 = async () => { const tl = await (await fetch(staticFile('reel/timeline_v2.json'))).json(); return {durationInFrames: tl.frames, props: {tl}}; };
@@ -29,6 +37,14 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ep01-ja" component={Ep1 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep01_ja') as any} />
     <Composition id="ep02-ja" component={Ep2 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep02_ja') as any} />
     <Composition id="ep03-fi" component={Ep3 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep03_fi') as any} />
+    <Composition id="ep04-fi" component={Ep4 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep04_fi') as any} />
+    <Composition id="ep05-fi" component={Ep5 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep05_fi') as any} />
+    <Composition id="ep06-fi" component={Ep6 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep06_fi') as any} />
+    <Composition id="ep07-fi" component={Ep7 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep07_fi') as any} />
+    <Composition id="ep08-fi" component={Ep8 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep08_fi') as any} />
+    <Composition id="ep09-fi" component={Ep9 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep09_fi') as any} />
+    <Composition id="ep10-fi" component={Ep10 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep10_fi') as any} />
+    <Composition id="ep11-fi" component={Ep11 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep11_fi') as any} />
     <Still id="jar-cut" component={JarOnly} width={600} height={900} />
     <Still id="kid-sheet" component={ModelSheet} width={2000} height={1560} />
     <Still id="kid-sheet-blue" component={ModelSheet} defaultProps={{carrier: "blue"}} width={2000} height={1560} />
