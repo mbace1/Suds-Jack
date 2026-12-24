@@ -24,7 +24,7 @@
 //
 // Pure apart from the save: test/missions.mjs holds it in bare node.
 
-import { DETOUR_PERKS } from './detours.js?v=1';
+import { DETOUR_PERKS } from './detours.js?v=2';
 export const MISSION_CARDS = {
   wallet: { id: 'wallet', tone: ['fun', 'risky'], where: 'stop', mood: 'opportunity', text: 'A wallet on the bench by the shelter. A bus card, a library card, €40.',
     options: [{ label: 'Hand it in at the kiosk', time: 60, pay: 1.1, set: 'wallet', say: 'The kiosk keeps a drawer for this. The drawer is full of gloves.' },

@@ -45,7 +45,7 @@ server.listen(0, '127.0.0.1', async () => {
       let offer = null, way = null, back = null;
       await drive(page, s => s.state === 'detour' ? 1 : s.on ? 2 : 0, async s => { if (s.busy || !s.b.length) return false;
         if (s.state === 'detour' && !offer) { await page.waitForTimeout(400); offer = await look(page); } if (s.on && s.state === 'route' && !way) { await page.waitForTimeout(400); way = await look(page); } if (way && !s.on && s.state !== 'detour') back = s; return !!back; }, () => false);
-      ok(`an errand is asked for, with both ways in minutes (${offer?.b.map(b => b.t).join(' | ')})`, !!offer && /\d+ min to the drop/.test(offer.b[0].t) && /\+€\d+.*\d+ min that way/.test(offer.b[1].t) && offer.b.length === 3);
+      ok(`an errand is asked for, with both ways in minutes (${offer?.b.map(b => b.t).join(' | ')})`, !!offer && /\d+ min$/.test(offer.b[0].t) && /\+€\d+.*\d+ min that way/.test(offer.b[1].t) && offer.b.length === 3);
       ok('the corner map is up while it is asked, with both times on it, clear of the card', !!offer?.mini && offer.tags === 2 && offer.mini.y + offer.mini.h <= Math.min(...offer.b.map(b => b.y)));
       ok(`yes puts the errand's chip up (${way?.chip})`, /^◆ .+ €\d+$/.test(way?.chip || ''));
       ok('the third button on the way is Turn back, a thumb high', /^Turn back/.test(way?.b[2]?.t || '') && way.b[2].h >= 44 && way.b[2].in);

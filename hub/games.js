@@ -128,13 +128,13 @@ export const GAMES = [
       tagline: 'Lähetin vuoro Helsingissä kortti kerrallaan: mikä ratikka, mihin suuntaan, ketä autat.',
       lineage: '80 Days × Mini Metro × oikea Helsinki',
       controls: 'napauta korttia · valitse ratikka tai kävely · avaa kartta kulmasta',
-      note: 'v4.0: joku pyytää asialle kaupungin toiselle puolelle, ja sinä päätät, ehditkö. Lopuksi vuorosi piirtyy viivana kartalle.',
+      note: 'v4.1: kuva ensin, vähemmän tekstiä, ja kartta liikkuu mukanasi. v4.0: joku pyytää asialle kaupungin toiselle puolelle, ja sinä päätät, ehditkö. Lopuksi vuorosi piirtyy viivana kartalle.',
     },
     ja: {
       tagline: 'ヘルシンキの配達シフトを一枚ずつ。どのトラム、どの道、誰を助けるか。',
       lineage: '80 Days × Mini Metro × 実在のヘルシンキ',
       controls: 'カードをタップ · トラムか徒歩を選ぶ · 角の地図を開く',
-      note: 'v4.0：街の反対側への頼まれごと。寄り道するか、引き返すかはあなた次第。最後にシフトが地図の上の一本の線になる。',
+      note: 'v4.1：絵が主役に。文字は少なく、地図がなめらかに動く。v4.0：街の反対側への頼まれごと。寄り道するか、引き返すかはあなた次第。最後にシフトが地図の上の一本の線になる。',
     },
     // v3.20: a pad answers the card — A, B, X are its three buttons, Y hurries what is playing;
     // v3.27: the d-pad walks the title's and the end card's buttons, and A presses the lit one;
@@ -143,7 +143,7 @@ export const GAMES = [
     pad: { keys: { b0: 'Digit1', b1: 'Digit2', b2: 'Digit3', b3: 'Space', b4: 'KeyM', b5: 'KeyM', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' } },
     status: 'active',
     live: true,
-    note: 'v4.0: people ask you to go somewhere else first, and the map shows whether you have the time. At the end your shift is drawn as one line.',
+    note: 'v4.1: the picture first, less to read, and a map that moves with you. v4.0: people ask you to go somewhere else first, and the map shows whether you have the time. At the end your shift is drawn as one line.',
     title: 'Toko Move',
     tagline: 'A courier\'s shift in Helsinki, one card at a time: which tram, which way, who to help.',
     lineage: '80 Days × Mini Metro × real Helsinki',

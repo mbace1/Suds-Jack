@@ -31,8 +31,8 @@
 // the same caveat toko/'s packs carry. test/lang.cjs plays real shifts in
 // Finnish and fails on any English left on screen, which is what keeps a new
 // English line from shipping silently untranslated.
-import { WHO, WANT, TWIST } from './modules.js?v=4';
-import { LINES, IN } from './detours.js?v=1';
+import { WHO, WANT, TWIST } from './modules.js?v=5';
+import { LINES, IN } from './detours.js?v=2';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 
@@ -49,6 +49,10 @@ export const LANG = typeof location === 'undefined' ? 'en' : pick();
 // ── the table ────────────────────────────────────────────────────────────
 // Keys are the English exactly as the game writes it, after trimming.
 export const FI = new Map(Object.entries({
+  // v4.1
+  'A courier in Helsinki. One card at a time: which way, and what to risk?': 'Lähetti Helsingissä. Yksi kortti kerrallaan: mitä kautta, ja mitä uskallat?',
+  'MORE': 'LISÄÄ', 'MISSIONS AND MORE': 'TEHTÄVÄT JA MUUT', 'THE WHOLE SHIFT': 'KOKO VUORO',
+  'too late': 'liian myöhään', 'less time': 'vähemmän aikaa', 'more time': 'enemmän aikaa', 'not without a strike': 'ei ilman virhettä',
   // title card
   'PLAYABLE BUILD': 'PELATTAVA VERSIO',
   'five minutes': 'viisi minuuttia',
@@ -777,11 +781,19 @@ for (const w of Object.values(WANT)) for (const o of [...w.opts, ...w.thirds]) {
   if (o.risk) { FI.set(o.risk.win.say, o.risk.winFi); FI.set(o.risk.lose.say, o.risk.loseFi); } }
 const WANTS = Object.values(WANT), WHOS = new Map(Object.values(WHO).map(x => [x.en, x.fi])), TWISTS = new Map(Object.values(TWIST).map(x => [x.en, x.fi]));
 export function moduleLine(s) {
-  for (const w of WANTS) { const i = s.indexOf(` ${w.en} `); if (i < 0) continue;
+  for (const w of WANTS) { if (s.endsWith(` ${w.en}`)) { const who = WHOS.get(s.slice(0, -w.en.length - 1)); if (who != null) return `${who} ${w.fi}`; }   // v4.1: the day around it is left out where there is no room
+    const i = s.indexOf(` ${w.en} `); if (i < 0) continue;
     const who = WHOS.get(s.slice(0, i)), tw = TWISTS.get(s.slice(i + w.en.length + 2)); if (who != null && tw != null) return `${who} ${w.fi} ${tw}`; }
   return null;
 }
+const NUM = { Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' }, MISS = { Two: 'Kaksi', Three: 'Kolme' };
 const PATTERNS = [
+  // v4.1: one line, one number
+  [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\. (Two|Three) (strikes|late drops) and it is over\.$/, (m, n, h, mm, k, w) => `${NUM[n]} toimitusta ennen kello ${Number(h)}.${mm}. ${MISS[k]} ${w === 'strikes' ? 'virhettä' : 'myöhästymistä'}, ja se on siinä.`],
+  [/^Jobs keep coming until (\d\d):(\d\d)\. (Two|Three) late drops and it is over\. Stars at (\d+), (\d+), (\d+) jobs\.$/, (m, h, mm, k, a, b, c) => `Keikkoja tulee kello ${Number(h)}.${mm} asti. ${MISS[k]} myöhästymistä, ja se on siinä. Tähdet: ${a}, ${b}, ${c} keikkaa.`],
+  [/^(.+[.]) (Three|Four|Five) jobs\. Two late drops and it is lost\.$/, (m, a, n) => `${FI.get(a) || a} ${NUM[n]} keikkaa. Kaksi myöhästymistä, ja se on menetetty.`],
+  [/^The same errand for everyone today\. (.+) Two late drops and it is lost\. Your first finish stands\.$/, (m, a) => `Sama asia kaikille tänään. ${FI.get(a) || a} Kaksi myöhästymistä, ja se on menetetty. Ensimmäinen tuloksesi jää voimaan.`],
+  [/^(\d+)% of the pay$/, '$1 % palkasta'],
   // v4.0: the detours' buttons and chips
   [/^OPENED FOR GOOD: (.+)$/, (m, a) => `AVATTU PYSYVÄSTI: ${FI.get(a) ?? a}`], [/^PEOPLE MET (\d+)\/(\d+)$/, 'TAVATUT IHMISET $1/$2'], [/^Helsinki · shift (\d+)$/, 'Helsinki · vuoro $1'],
   [/^(two|three) strikes: the shift is lost$/, (m, k) => `${({ two: 'kaksi', three: 'kolme' })[k]} virhettä: vuoro on menetetty`],
@@ -1099,7 +1111,7 @@ function mountSwitch() {
   const a = document.createElement('a');
   a.id = 'langLink'; a.className = 'btn ghost wide'; a.setAttribute('translate', 'no'); a.lang = other;
   a.href = u.pathname + u.search + u.hash; a.textContent = other === 'fi' ? 'SUOMEKSI' : 'IN ENGLISH';
-  card.append(a);
+  (document.getElementById('titleBtns') || card).append(a);
 }
 export function mountLang() {
   if (typeof document === 'undefined') return;

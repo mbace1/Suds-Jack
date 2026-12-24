@@ -41,7 +41,7 @@ const DATA = [
       { label: P('Swim, leave the parcel', 'Uimaan, paketti jää'), time: 60, odds: 'usually', win: P('He bet you would not go in. You went in. The parcel waited like a good dog.', 'Hän löi vetoa, ettet mene. Sinä menit. Paketti odotti kuin kiltti koira.'), lose: P('The parcel left with a man in a towel. They are all men in towels.', 'Paketti lähti pyyhkeisen miehen mukaan. Täällä kaikki ovat pyyhkeisiä miehiä.') }] } },
 
   { id: 'd-tram', shut: true, tone: ['fun', 'risky'], at: TOWN, opens: { perk: 'towel' }, short: P('The sauna tram', 'Saunaratikka'),
-    text: P('The brother again. "The sauna is on a tram now. It is in {place}, and it is hot. €{cut} if you open a window."', 'Taas se veli. "Sauna on nyt ratikassa. Se on {in}, ja siellä on kuuma. {cut} €, jos avaat ikkunan."'),
+    text: P('The brother again. "The sauna is on a tram now. In {place}. €{cut} if you open a window."', 'Taas se veli. "Sauna on nyt ratikassa, {in}. {cut} €, jos avaat ikkunan."'),
     again: P('"It is a proper line now," says the brother. "Line 0. It is in {place}. €{cut} for the window."', '"Se on nyt ihan oikea linja", veli sanoo. "Linja 0. Se on {in}. Ikkunasta {cut} €."'),
     cold: P('"They are still in there," says the brother. "{place}. €{cut} for the window."', '"Ne ovat siellä yhä", veli sanoo. "{place}. Ikkunasta {cut} €."'),
     no: [P('Let them steam', 'Antaa heidän hautua'), P('"They have water," he says. Mostly to himself.', '"Onhan niillä vettä", hän sanoo. Lähinnä itselleen.')],
@@ -55,7 +55,7 @@ const DATA = [
       { label: P('Parcel on the top bench', 'Paketti ylälauteelle'), time: 60, odds: 'usually', win: P('Lightly smoked. The whole bench tips you for the smell.', 'Kevyesti savustettu. Koko laude antaa tippiä tuoksusta.'), lose: P('It was cardboard. It is now a very good löyly.', 'Se oli pahvia. Nyt se on erittäin hyvät löylyt.') }] } },
 
   { id: 'd-clock', tone: ['fun', 'risky'], at: ['rautatientori', 'lasipalatsi', 'kamppi'], opens: { detour: 'd-wedding' }, short: P('The man under the clock', 'Mies kellon alla'),
-    text: P('A woman, not looking at you. "There is a man with flowers under the clock at {place}. Tell him I am not coming. €{cut}."', 'Nainen, joka ei katso sinuun. "Kellon alla on mies ja kukat, {in}. Sano, etten tule. {cut} €."'),
+    text: P('"There is a man with flowers under the clock at {place}. Tell him I am not coming. €{cut}."', '"Kellon alla on mies ja kukat, {in}. Sano, etten tule. {cut} €."'),
     again: P('The woman, nearly looking at you. "He is under a clock again. {place}. Tell him I am only late. €{cut}."', 'Nainen, joka melkein katsoo sinuun. "Hän on taas kellon alla, {in}. Sano, että olen vain myöhässä. {cut} €."'),
     cold: P('"He is still there," says the woman. "{place}. I can see him from the tram. €{cut}."', '"Hän on siellä yhä", nainen sanoo. "{place}. Näen hänet ratikasta. {cut} €."'),
     no: [P('Not my message', 'Ei minun viestini'), P('"No," she says. "That is what I should have said. In 1994."', '"Ei", hän sanoo. "Noin minunkin olisi pitänyt sanoa. Vuonna 1994."')],
@@ -63,13 +63,13 @@ const DATA = [
     ask: [P('€{owe}, it is sad news', '{owe} €, uutinen on surullinen'), P('"It is," she says, and pays for the sadness.', '"Niin on", hän sanoo ja maksaa surustakin.'), P('"Then he can wait," she says. "He is good at it."', '"Sitten hän saa odottaa", nainen sanoo. "Sen hän osaa."')],
     word: P('She rings. "He has sat down. €{cut}. He never sits down."', 'Nainen soittaa. "Hän on istuutunut. {cut} €. Hän ei koskaan istu."'),
     back: P('She rings. "Leave it. I will be late myself."', 'Nainen soittaa. "Anna olla. Myöhästyn sitten itse."'),
-    place: { text: P('Six people are waiting under the clock. One has flowers. They have been flowers for some time.', 'Kellon alla odottaa kuusi ihmistä. Yhdellä on kukat. Ne ovat olleet kukkia jo pitkään.'), options: [
+    place: { text: P('One man under the clock has flowers. They have been flowers for some time.', 'Yhdellä kellon alla on kukat. Ne ovat olleet kukkia jo pitkään.'), options: [
       { label: P('Tell him', 'Kerro hänelle'), say: P('"She says that every year," says Olavi. He pays you, and goes on waiting.', '"Noin hän sanoo joka vuosi", Olavi sanoo. Hän maksaa ja jatkaa odottamista.') },
       { label: P('Wait with him a bit', 'Odota hetki hänen kanssaan'), time: 240, say: P('It is easier with two. "The clock is four minutes slow," he says. "I never told her."', 'Kaksin se on helpompaa. "Kello jätättää neljä minuuttia", hän sanoo. "En ole kertonut hänelle."') },
       { label: P('Hold the flowers for him', 'Pidä hänen kukkiaan'), time: 60, odds: 'maybe', win: P('She was at the corner, not leaving. He runs. The money was in the flower paper.', 'Nainen oli kulmalla eikä lähtenyt. Olavi juoksee. Rahat olivat kukkapaperissa.'), lose: P('You hold the flowers. He holds the parcel. He sees her, and runs: he is giving her {contents}.', 'Sinulla on kukat, hänellä paketti. Hän näkee naisen ja juoksee. Lahja on {contents}.') }] } },
 
   { id: 'd-wedding', shut: true, tone: ['fun', 'risky'], at: ['senaatintori', 'kauppatori'], rare: 2, opens: { perk: 'bouquet' }, short: P('The Cathedral steps', 'Tuomiokirkon portaat'),
-    text: P('Olavi, in a suit from 1994. "She came. The Cathedral steps, by {place}. We have no witness. €{cut}?"', 'Olavi, puku vuodelta 1994. "Hän tuli. Tuomiokirkon portaat, pysäkki {place}. Todistaja puuttuu. {cut} €?"'),
+    text: P('Olavi, in a suit. "She came. The Cathedral steps, {place}. We need a witness. €{cut}?"', 'Olavi puku päällä. "Hän tuli. Tuomiokirkon portaat, {place}. Todistaja puuttuu. {cut} €?"'),
     again: P('Olavi and Aino. "It went so well that we are doing it again. {place}. €{cut}?"', 'Olavi ja Aino. "Se meni niin hyvin, että menemme uudestaan. {place}. {cut} €?"'),
     cold: P('Olavi, the same suit. "The priest went for coffee. He is back now. {place}. €{cut}?"', 'Olavi, sama puku. "Pappi kävi kahvilla. Nyt hän on palannut. {place}. {cut} €?"'),
     no: [P('Wish them luck', 'Toivota onnea'), P('"We have had the luck," he says. "It is the witness we are short of."', '"Onnea meillä jo oli", hän sanoo. "Todistaja tässä puuttuu."')],
@@ -77,7 +77,7 @@ const DATA = [
     ask: [P('€{owe}, and cake', '{owe} € ja kakkua'), P('"And cake," says Olavi. He had not thought of cake.', '"Ja kakkua", Olavi sanoo. Kakkua hän ei ollut ajatellut.'), P('"We will ask the tour group," he says. He looks at the tour group.', '"Kysymme turistiryhmältä", hän sanoo. Hän katsoo turistiryhmää.')],
     word: P('Olavi rings. "She has looked at her watch. €{cut}."', 'Olavi soittaa. "Hän vilkaisi kelloaan. {cut} €."'),
     back: P('Olavi rings. "A gull signed it. It is fine."', 'Olavi soittaa. "Lokki allekirjoitti. Ei hätää."'),
-    place: { text: P('Forty-seven steps, one couple, and a tour group that thinks this is included. "Rings?" says the priest, to you.', '47 askelmaa, yksi pari ja turistiryhmä, joka luulee tämän kuuluvan hintaan. "Sormukset?" pappi kysyy sinulta.'), options: [
+    place: { text: P('One couple, and a tour group that thinks this is included. "Rings?" says the priest.', 'Yksi pari ja turistiryhmä, joka luulee tämän kuuluvan hintaan. "Sormukset?" pappi kysyy.'), options: [
       { label: P('Sign and go', 'Allekirjoita ja mene'), say: P('Married, thirty years and four minutes late. Your name is on it.', 'Naimisissa, kolmekymmentä vuotta ja neljä minuuttia myöhässä. Paperissa on sinun nimesi.') },
       { label: P('Stay for the vows', 'Jää kuulemaan valat'), time: 300, say: P('"If anyone objects," says the priest. A gull objects. It goes on for some time.', '"Jos joku vastustaa", pappi sanoo. Lokki vastustaa. Siinä menee hetki.') },
       { label: P('Give them the parcel', 'Anna heille paketti'), sell: 3, say: P('Aino opens it: {contents}. "It is what we always wanted," she says, and looks at Olavi.', 'Aino avaa sen: {contents}. "Juuri tätä olemme aina halunneet", hän sanoo ja katsoo Olavia.') }] } },
@@ -91,13 +91,13 @@ const DATA = [
     ask: [P('Ring: €{owe}?', 'Soita: {owe} €?'), P('"Oh, all right," says the phone. "But it chooses the seat."', '"No, olkoon", puhelin sanoo. "Mutta se valitsee paikan."'), P('"Then it can walk," says the phone. The dog has heard, and walks.', '"Sitten se saa kävellä", puhelin sanoo. Koira kuuli ja kävelee.')],
     word: P('The dog looks at the clock, then at you. The phone rings: "€{cut}. It gets worried."', 'Koira katsoo kelloa ja sitten sinua. Puhelin soi: "{cut} €. Se alkaa huolestua."'),
     back: P('The dog stays on. It knows the way. It was only being polite.', 'Koira jää kyytiin. Se osaa kyllä. Se oli vain kohtelias.'),
-    place: { text: P('The door opens before you ring. "Him again," says the woman, and looks for her purse.', 'Ovi aukeaa ennen kuin soitat. "Taas se", nainen sanoo ja etsii kukkaroa.'), options: [
+    place: { text: P('The door opens before you ring. "Him again," says the woman, and finds her purse.', 'Ovi aukeaa ennen kuin soitat. "Taas se", nainen sanoo ja etsii kukkaroa.'), options: [
       { label: P('Hand over the dog', 'Luovuta koira'), say: P('The dog goes in without looking back. Professionals never do.', 'Koira menee sisään katsomatta taakseen. Ammattilaiset eivät koskaan katso.') },
       { label: P('Tell her where it was', 'Kerro, missä se kävi'), time: 240, say: P('She wants every stop. She writes them down. She pays by the stop.', 'Hän haluaa joka pysäkin. Hän kirjoittaa ne ylös. Hän maksaa pysäkeittäin.') },
       { label: P('Let it carry the parcel', 'Anna sen kantaa paketti'), odds: 'usually', win: P('Three floors, both hands free. She has never seen it work before.', 'Kolme kerrosta, molemmat kädet vapaina. Nainen ei ole ennen nähnyt sen tekevän töitä.'), lose: P('It has buried it. It will not say where. It looks very pleased.', 'Se on haudannut paketin. Se ei kerro minne. Se on hyvin tyytyväinen.') }] } },
 
   { id: 'd-gull', tone: ['fun', 'risky'], at: HARBOUR, opens: { perk: 'lawyer' }, short: P('The gull', 'Lokki'),
-    text: P('A man with one shoe. "The gull in {place} has the other one. It is about a sandwich, in 2019. €{cut}."', 'Mies, yksi kenkä. "Lokki vei toisen. Se on nyt {in}. Riita koskee voileipää vuodelta 2019. {cut} €."'),
+    text: P('A man with one shoe. "The gull in {place} has the other one. It is personal. €{cut}."', 'Mies, yksi kenkä. "Lokki vei toisen. Se on nyt {in}. Asia on henkilökohtainen. {cut} €."'),
     again: P('The man, two shoes, no hat. "It is the gull. {place}. €{cut}. It asked for you."', 'Sama mies, kaksi kenkää, ei hattua. "Se lokki. {place}. {cut} €. Se kysyi sinua."'),
     cold: P('The man with one shoe. "It saw you turn back. It told the others. {place}. €{cut}."', 'Yksikenkäinen mies. "Se näki, kun käännyit takaisin. Se kertoi muille. {place}. {cut} €."'),
     no: [P('Buy new shoes', 'Osta uudet kengät'), P('"It knows where I buy them," he says.', '"Se tietää, mistä ostan ne", hän sanoo.')],
@@ -105,13 +105,13 @@ const DATA = [
     ask: [P('€{owe}, danger money', '{owe} €, vaararahaa'), P('"Yes," he says at once. That is when you begin to worry.', '"Sopii", hän sanoo heti. Siinä kohtaa alat huolestua.'), P('"The gull asked for less," he says.', '"Lokki pyysi vähemmän", hän sanoo.')],
     word: P('He rings. "There are two gulls now. €{cut}."', 'Mies soittaa. "Niitä on nyt kaksi. {cut} €."'),
     back: P('A feather lands on your bag. It does not feel like an accident.', 'Laukullesi laskeutuu sulka. Se ei tunnu vahingolta.'),
-    place: { text: P('It is standing on a café table, on the shoe. Everybody has moved one table away. The waiter calls it sir.', 'Se seisoo kahvilan pöydällä, kengän päällä. Kaikki ovat siirtyneet pöydän verran. Tarjoilija teitittelee sitä.'), options: [
+    place: { text: P('It is standing on a café table, on the shoe. The waiter calls it sir.', 'Se seisoo kahvilan pöydällä, kengän päällä. Tarjoilija teitittelee sitä.'), options: [
       { label: P('Swap it for a bun', 'Vaihda se pullaan'), say: P('One cinnamon bun, one shoe. The waiter asks you not to look back.', 'Yksi korvapuusti, yksi kenkä. Tarjoilija pyytää, ettet katso taaksesi.') },
       { label: P('Sit down opposite', 'Istu vastapäätä'), time: 240, say: P('It moves the shoe one centimetre. That is an opening offer. You settle over the second bun.', 'Se siirtää kenkää sentin. Se on avaustarjous. Sovitte toisen pullan kohdalla.') },
       { label: P('Gull guards the parcel', 'Lokki vahtii pakettia'), odds: 'maybe', win: P('Nobody goes near it. Three people pay you to be let past.', 'Kukaan ei mene lähelle. Kolme ihmistä maksaa päästäkseen ohi.'), lose: P('It has taken the parcel to Suomenlinna. That was the grudge.', 'Se vei paketin Suomenlinnaan. Siitä kaunasta oli kyse.') }] } },
 
   { id: 'd-redi', tone: ['fun', 'risky', 'scary'], at: ['kalasatama'], rare: 4, opens: { perk: 'coin' }, short: P('The Redi car park', 'Redin parkkihalli'),
-    text: P('"My husband went into the Redi car park on Tuesday. {place}. Could you look? €{cut}." It is Thursday.', '"Mieheni meni tiistaina Redin parkkihalliin. {place}. Voisitko katsoa? {cut} €." Nyt on torstai.'),
+    text: P('"My husband went into the Redi car park on Tuesday. Could you look? €{cut}." It is Thursday.', '"Mieheni meni tiistaina Redin parkkihalliin. Voisitko katsoa? {cut} €." Nyt on torstai.'),
     again: P('"Veikko went back for the car," she says. "Redi, {place}. €{cut}. He took sandwiches."', '"Veikko meni hakemaan autoa", nainen sanoo. "Redi, {place}. {cut} €. Hän otti eväät."'),
     cold: P('"He saw you turn back, from a window," she says. "There are no windows. Redi, {place}. €{cut}."', '"Hän näki ikkunasta, kun käännyit", nainen sanoo. "Siellä ei ole ikkunoita. Redi, {place}. {cut} €."'),
     no: [P('He will find a door', 'Kyllä hän oven löytää'), P('"That is what he said," she says.', '"Noin hänkin sanoi", nainen sanoo.')],
@@ -119,13 +119,13 @@ const DATA = [
     ask: [P('€{owe}, I know P2', '{owe} €, tunnen P2:n'), P('"Nobody knows P2," she says. But she pays.', '"P2:ta ei tunne kukaan", nainen sanoo. Mutta hän maksaa.'), P('"Nobody knows P2," she says, and asks somebody else.', '"P2:ta ei tunne kukaan", nainen sanoo ja kysyy joltakulta muulta.')],
     word: P('She rings. "He has sent a photo of a wall. €{cut}. It is a new wall."', 'Nainen soittaa. "Hän lähetti kuvan seinästä. {cut} €. Se on uusi seinä."'),
     back: P('She rings. "He says he can hear a tram. It is a start."', 'Nainen soittaa. "Hän sanoo kuulevansa ratikan. Se on alku."'),
-    place: { text: P('Level P2. Every door leads to P2. A man in a blue anorak sits on a trolley, quite calm. "Are you the exit?"', 'Taso P2. Joka ovi vie tasolle P2. Sinianorakkinen mies istuu ostoskärryssä, aivan rauhassa. "Oletko sinä uloskäynti?"'), options: [
+    place: { text: P('Every door leads to P2. A man sits on a trolley, quite calm. "Are you the exit?"', 'Joka ovi vie tasolle P2. Mies istuu ostoskärryssä, aivan rauhassa. "Oletko sinä uloskäynti?"'), options: [
       { label: P('Point at the green sign', 'Osoita vihreää kylttiä'), say: P('He pays you in parking coins and walks the other way. You did what you could.', 'Hän maksaa parkkikolikoilla ja lähtee toiseen suuntaan. Teit minkä voit.') },
       { label: P('Lead him out', 'Johdata hänet ulos'), time: 300, say: P('You follow the trolleys. The trolleys know. Outside, his wife asks him about the milk.', 'Seuraatte ostoskärryjä. Kärryt tietävät. Ulkona vaimo kysyy maidosta.') },
       { label: P('Go back in for his car', 'Palaa hakemaan auto'), time: 60, odds: 'maybe', win: P('It was on P2. He tips like a man who has seen daylight.', 'Se oli tasolla P2. Hän antaa tippiä kuin päivänvalon nähnyt mies.'), lose: P('You find the car. Now you cannot find the parcel. Somewhere on P2: {contents}.', 'Löydät auton. Nyt et löydä pakettia. Jossain tasolla P2: {contents}.') }] } },
 
   { id: 'd-cat', tone: ['scary'], at: STAIRS, opens: { perk: 'nerve' }, mood: 'notice', short: P('The fourth floor', 'Neljäs kerros'),
-    text: P('A woman in front of you, without turning round. "Feed my cat. {place}, fourth floor. €{cut}. Do not take the lift."', 'Nainen edessäsi, kääntymättä. "Ruoki kissani. {place}, neljäs kerros. {cut} €. Älä mene hissillä."'),
+    text: P('"Feed my cat. {place}, fourth floor. €{cut}. Do not take the lift." She has not turned round.', '"Ruoki kissani. {place}, neljäs kerros. {cut} €. Älä mene hissillä." Hän ei ole kääntynyt.'),
     again: P('The same coat, the same back. "It liked you. {place}, fourth floor. €{cut}. Still not the lift."', 'Sama takki, sama selkä. "Se piti sinusta. {place}, neljäs kerros. {cut} €. Ei vieläkään hissillä."'),
     cold: P('The same coat, the same back. "It had set a plate for you. {place}, fourth floor. €{cut}."', 'Sama takki, sama selkä. "Se oli kattanut sinullekin. {place}, neljäs kerros. {cut} €."'),
     no: [P('I have a parcel', 'Minulla on paketti'), P('"So does the cat," she says.', '"Niin on kissallakin", nainen sanoo.')],
@@ -133,13 +133,13 @@ const DATA = [
     ask: [P('€{owe}, at this hour', '{owe} €, tähän aikaan'), P('"It said you would ask," she says.', '"Se sanoi, että kysyisit", nainen sanoo.'), P('"Then it will come down," she says. You would rather it did not.', '"Sitten se tulee alas", nainen sanoo. Mieluummin ei.')],
     word: P('Your phone lights up. A photo of a plate, getting cold. €{cut}.', 'Puhelimesi syttyy. Kuva lautasesta, joka jäähtyy. {cut} €.'),
     back: P('Somewhere above you, a small door closes.', 'Jossain yläpuolellasi sulkeutuu pieni ovi.'),
-    place: { mood: 'notice', text: P('Fourth floor. The cat has eaten. It is sitting on one of the two chairs, and there is a plate for you.', 'Neljäs kerros. Kissa on syönyt. Se istuu toisella tuolilla. Toisen edessä on lautanen sinulle.'), options: [
+    place: { mood: 'notice', text: P('The cat has eaten. It is sitting on one of two chairs. There is a plate for you.', 'Kissa on syönyt. Se istuu toisella tuolilla. Toisen edessä on lautanen sinulle.'), options: [
       { label: P('Take the money and go', 'Ota rahat ja mene'), say: P('It was under the plate. The cat watches you count it, and you count it again, correctly.', 'Ne olivat lautasen alla. Kissa katsoo, kun lasket. Lasket uudestaan, oikein.') },
       { label: P('Sit down and eat', 'Istu ja syö'), time: 300, say: P('It is very good. You do not ask who made it. The cat looks modest.', 'Se on oikein hyvää. Et kysy, kuka sen teki. Kissa näyttää vaatimattomalta.') },
       { label: P('Take the lift down', 'Mene hissillä alas'), odds: 'maybe', win: P('Straight down. The doors say good night. The money on the floor is folded into a small cat.', 'Suoraan alas. Ovet toivottavat hyvää yötä. Lattialla on rahaa, taiteltuna pieneksi kissaksi.'), lose: P('It opens on the street. Your arms are empty. Up on four, somebody is unwrapping {contents}.', 'Ovi aukeaa kadulle. Sylisi on tyhjä. Neljännessä joku avaa pakettia: {contents}.') }] } },
 
   { id: 'd-office', tone: ['scary'], at: OFFICES, opens: { detour: 'd-screen' }, mood: 'notice', short: P('The office light', 'Toimiston valo'),
-    text: P('The light is on in my office in {place}. I work alone. Turn it off. There is €{cut} on the desk.', 'Toimistossani palaa valo, {in}. Olen siellä ainoa työntekijä. Sammuta se. Pöydällä on {cut} €.'),
+    text: P('The light is on in my office in {place}. I work alone. €{cut} to turn it off.', 'Toimistossani palaa valo, {in}. Olen siellä ainoa työntekijä. Sammuta se, saat {cut} €.'),
     again: P('The light is on again. It is a different office, in {place}. It is still mine. €{cut}, same desk.', 'Valo palaa taas. Se on eri toimisto, {in}. Se on silti minun. {cut} €, sama pöytä.'),
     cold: P('"You did not come," he says. "Somebody did." The light is on in {place}. €{cut}, same desk.', '"Sinä et tullut", hän sanoo. "Joku tuli." Valo palaa {in}. {cut} €, sama pöytä.'),
     no: [P('Leave it on', 'Jätä se päälle'), P('"That is what it wants," he says, and buttons his coat.', '"Sitä se haluaakin", hän sanoo ja napittaa takkinsa.')],
@@ -153,7 +153,7 @@ const DATA = [
       { label: P('Sit down for a minute', 'Istu hetkeksi'), time: 60, odds: 'maybe', win: P('The top drawer opens by itself. It is payday.', 'Ylälaatikko aukeaa itsestään. On palkkapäivä.'), lose: P('You get up. The parcel is on the other side of the glass, leaving.', 'Nouset. Paketti on lasin toisella puolella, lähdössä.') }] } },
 
   { id: 'd-screen', shut: true, tone: ['scary'], at: HARBOUR, opens: { perk: 'thermos' }, mood: 'notice', short: P('The man with the thermos', 'Termosmies'),
-    text: P('The timetable screen says: "{place}. €{cut}. Come alone." Then it says the next tram is in two minutes.', 'Aikataulunäytöllä lukee: "{place}. {cut} €. Tule yksin." Sitten siinä lukee, että ratikka tulee kahden minuutin päästä.'),
+    text: P('The timetable screen says: "{place}. €{cut}. Come alone." Then it is trams again.', 'Aikataulunäytöllä lukee: "{place}. {cut} €. Tule yksin." Sitten taas ratikoita.'),
     again: P('The timetable screen says your name. Then: "{place}. €{cut}. He has made more cocoa."', 'Aikataulunäytöllä lukee nimesi. Sitten: "{place}. {cut} €. Hän on keittänyt lisää kaakaota."'),
     cold: P('The timetable screen says: "{place}. €{cut}. The cocoa is cold. He is not angry."', 'Aikataulunäytöllä lukee: "{place}. {cut} €. Kaakao jäähtyi. Hän ei ole vihainen."'),
     no: [P('Read the timetable', 'Lue aikataulua'), P('It is only a timetable now. It looks disappointed.', 'Nyt se on pelkkä aikataulu. Se näyttää pettyneeltä.')],
