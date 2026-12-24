@@ -4,6 +4,53 @@ The `## vN` heading at the top is what the arcade floor shows as the build
 number (`scripts/versions.mjs` reads it at deploy time). The `?v=N` token on
 the module graph is a cache-bust, kept separately.
 
+## v13 — 2026-12-24
+You can see where to go.
+
+Two players of v11 said the same thing: "the speed reads instantly, the goal
+does not. `BREACH 544m 85 L` is a note, not a direction". v12 changed the sleds
+and not that. This is v12, sleds, handling, sand, sky and rocks as they were,
+with the way put into the world. (It was first built on v11, under the number
+12, and never went out.)
+
+FOLLOW THE ARROWS TO THE LIGHT. A tall column of cold light stands over the next
+gate and is never thinner than a few pixels however far off it is; the one after
+it is fainter. In the gate stands a ring that opens as you come, and you drive
+through it. Arrowheads stand along the ground from where you are to the ring,
+with a pulse running up them. Where the way goes through the canyon wall they
+turn ORANGE and two orange posts of light stand either side of the opening. All
+of it is seven draw calls (`WayLights` in route.js), where the old posts, caps
+and flat hoop were sixteen, and none of it is in the fog. Lights you are close to
+fade, so none of them fills the glass.
+
+The arrows are a promise, so nothing you can hit stands on them: rocks, spires,
+slabs, arches and the middle pier of each bridge keep off that line
+(`terrain.clearOf`). Everything else stands where it always stood. Measured with
+the rocket sleds (`test/way.mjs`, new): a driver that steers down the arrows and
+lifts for the bends takes 6 gates in 100 seconds, on 0 hull damage, never more
+than 12 m off the line, in both sleds. At full power without lifting it runs wide
+and hits things, as it should.
+
+WORDS. The panel says GATE, WAY IN or WAY OUT and a distance. No bearing: if the
+light is off the glass, one big arrow at that edge points at it. The menu is one
+sentence, how to start, and the controls for the device in your hand; on an
+upright phone the old one ran off the bottom before it said how to begin. The
+short messages in a race had never once been shown: the code cleared a style and
+the stylesheet hid them again. All of it speaks Finnish and Japanese too
+(`js/lang.js`; the language chosen on the arcade, then the browser's).
+
+TAKING A GATE. The ring bursts outward, cold sparks come off the sled, the frame
+flares from its edges, and there is a rush of air and a rising chord instead of
+two beeps. Nothing pushes the sled. Missing a gate says MISSED.
+
+OFFLINE. three.js 0.167.0 is in `vendor/three/` with only the add-ons the game
+loads, and the Draco decoder. Nothing is fetched from another site.
+
+Tokens: `main.js` 14; `route`, `terrain`, `props`, `vehicle`, `craft`, `models`,
+`audio` and the new `lang` 13; the rest as v12.
+
+Not checked: a real phone, and the sound by ear.
+
 ## v12 — 2026-09-27
 A rocket sled, off the concept plates — and the feel the formula brief
 actually meant: tiny, exact movements flat out, a board's lean slow.

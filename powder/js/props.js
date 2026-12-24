@@ -44,6 +44,9 @@ export function populate(terrain, group, i, j, TILE) {
   const x0 = i * TILE - TILE / 2, z0 = j * TILE - TILE / 2;
   const _c = {}, _r = {};
 
+  // v13: the line the arrows draw is kept clear (route.js); the random draws
+  // still happen, so everything else stands where it always stood
+  const onWay = (x, z, room) => !!terrain.clearOf && terrain.clearOf(x, z, room);
   const place = (mesh, x, z, lift = 0) => {
     mesh.position.set(x, terrain.height(x, z) + lift, z);
     mesh.castShadow = true;
@@ -79,6 +82,7 @@ export function populate(terrain, group, i, j, TILE) {
         const n = Math.max(2, Math.round(span / 22));   // piers down to the floor
         for (let s = 1; s < n; s++) {
           const x = cx - span + (2 * span) * s / n;
+          if (onWay(x, road.z, 11)) continue;             // no pier in the middle of the road under it
           const floor = terrain.height(x, road.z);
           const top = yl + (yr - yl) * s / n - 1.2;
           const pier = new THREE.Mesh(k.geo.pier, k.mat.bridge);
@@ -108,7 +112,7 @@ export function populate(terrain, group, i, j, TILE) {
       m.scale.set(3.4 + rnd() * 2, hh, 1.4 + rnd());
       m.rotation.y = ang + (rnd() - 0.5) * 0.3;
       m.rotation.z = (rnd() - 0.5) * 0.06;
-      place(m, x, z, hh / 2 - 1.5);
+      if (!onWay(x, z)) place(m, x, z, hh / 2 - 1.5);
     }
   }
 
@@ -118,7 +122,7 @@ export function populate(terrain, group, i, j, TILE) {
   const L = k.landmarks;
   if (L && L.length && !overRift && rnd() < 0.06) {
     const x = x0 + rnd() * TILE, z = z0 + rnd() * TILE;
-    if (!terrain.roadAt(z, _r).on) {
+    if (!terrain.roadAt(z, _r).on && !onWay(x, z, 40)) {
       const l = L[Math.floor(rnd() * L.length) % L.length];
       const m = new THREE.Mesh(l.geo, k.mat.baked);
       m.rotation.y = rnd() * Math.PI * 2;
@@ -144,7 +148,7 @@ export function populate(terrain, group, i, j, TILE) {
     }
     g.rotation.y = rnd() * Math.PI;
     g.position.set(x, terrain.height(x, z) - 2, z);
-    group.add(g);
+    if (!onWay(x, z, span / 2 + 10)) group.add(g);
   }
 
   // ---- floating rock ------------------------------------------------------
@@ -179,6 +183,7 @@ export function populate(terrain, group, i, j, TILE) {
     const m = new THREE.Mesh(k.geo.rock, rnd() < 0.5 ? k.mat.rock : k.mat.rockDark);
     m.scale.set(r, r * (0.5 + rnd() * 0.5), r * (0.7 + rnd() * 0.6));
     m.rotation.set(rnd() * 3, rnd() * 6, rnd() * 3);
+    if (onWay(x, z)) continue;
     place(m, x, z, -r * 0.35);
     (group.userData.rocks = group.userData.rocks || []).push({ x, z, r: r * 1.1 });
   }
@@ -193,7 +198,7 @@ export function populate(terrain, group, i, j, TILE) {
       const m = new THREE.Mesh(k.geo.spire, k.mat.rockDark);
       m.scale.set(2.2 + rnd() * 2, h, 2.2 + rnd() * 2);
       m.rotation.y = rnd() * 3;
-      place(m, x, z, h / 2 - 2);
+      if (!onWay(x, z)) place(m, x, z, h / 2 - 2);
     }
   }
 
@@ -207,7 +212,7 @@ export function populate(terrain, group, i, j, TILE) {
     const m = new THREE.Mesh(k.geo.scrub, k.mat.scrub);
     m.scale.set(r, r * 1.6, r); m.rotation.y = rnd() * 3;
     m.position.set(x, terrain.height(x, z) + r * 0.6, z);
-    group.add(m);
+    if (!onWay(x, z, 8)) group.add(m);
   }
 }
 
