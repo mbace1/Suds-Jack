@@ -403,6 +403,56 @@
       #menu .stats.recs dt { margin-top: 7px; font-size: 11px; }
       #menu .stats.recs dd { margin: 0; }
     }
+    /* A CAMPAIGN ROOM GOT THROUGH (ui.js cleared()): the card stands to one side, or upright at the foot of the screen
+       by the thumbs, and the room it was won in stays in view. Its edge is the grade's colour */
+    #menu[data-screen="cleared"] { display: block; left: auto; right: max(18px, env(safe-area-inset-right)); transform: translateY(-50%); width: min(50vw, 350px); padding: 14px 16px 12px; border-color: var(--grade); }
+    #menu[data-screen="cleared"][hidden] { display: none; }
+    #menu[data-screen="cleared"] h2 { margin: 0 0 6px; letter-spacing: .3em; }
+    #menu[data-screen="cleared"] > .mode { margin: 0 0 2px; color: var(--ink); letter-spacing: .16em; }
+    #menu .stamp { display: block; width: 100%; max-width: 330px; margin: 0 auto; }
+    #menu .stamp text { font: 900 80px ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace; }
+    #menu .stamp .splat, #menu .stamp .letter { transform-box: view-box; transform-origin: 50% 50%; transform: rotate(var(--tilt)); }
+    /* the letter falls, and as it lands the goo under it spreads and is thrown (tuning/cleared.js: the lengths) */
+    #menu .stamp .letter { animation: st-letter calc(var(--drop) * 1.9) cubic-bezier(.5, 0, .9, .6) both; }
+    #menu .stamp .splat { animation: st-splat var(--spread) cubic-bezier(.15, .8, .3, 1) var(--drop) both; }
+    #menu .stamp .drop { transform-box: view-box; animation: st-drop var(--spread) cubic-bezier(.1, .75, .3, 1) var(--drop) both; }
+    @keyframes st-letter { 0% { transform: rotate(6deg) scale(var(--from)); opacity: 0; } 25% { opacity: 1; } 53% { transform: rotate(var(--tilt)) scale(.9); } 78% { transform: rotate(var(--tilt)) scale(1.06); } 100% { transform: rotate(var(--tilt)); } }
+    @keyframes st-splat { 0% { transform: rotate(var(--tilt)) scale(.15); opacity: 0; } 1% { opacity: 1; } 45% { transform: rotate(var(--tilt)) scale(1.13); } 72% { transform: rotate(var(--tilt)) scale(.96); } 100% { transform: rotate(var(--tilt)); } }
+    @keyframes st-drop { 0% { transform: translate(var(--dx), var(--dy)); opacity: 0; } 8% { opacity: 1; } 100% { transform: none; } }
+    #menu .stamp.still *, html.calm #menu .stamp * { animation: none; }
+    @media (prefers-reduced-motion: reduce) { #menu .stamp * { animation: none !important; } }
+    #menu .worth .pts { font-size: 30px; letter-spacing: .04em; font-weight: 800; }
+    #menu .worth .to { margin-top: 6px; font-size: 14px; letter-spacing: .08em; }
+    #menu .worth .to { color: var(--grade); }
+    #menu .news { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 8px; font-size: 12px; letter-spacing: .1em; }
+    #menu .news .new { color: var(--gold); }
+    #menu .news .was { color: var(--dim); }
+    #menu .news b { font-weight: 800; }
+    #menu .stats.parts { grid-template-columns: 1fr auto; gap: 4px 14px; margin: 10px 4px 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; }
+    #menu .stats.parts dt { letter-spacing: .08em; }
+    #menu .stats.parts dd { text-align: right; }
+    #menu[data-screen="cleared"] .item.go { margin: 12px 0 8px; }
+    #menu .item.next { position: relative; }
+    #menu .item.next .tag { position: absolute; right: 12px; top: 15px; font-size: 10px; letter-spacing: .08em; color: var(--gold); text-align: right; white-space: pre-line; line-height: 1.9; }
+    #menu[data-screen="cleared"] .row .item { flex: 1 1 auto; min-height: 44px; margin: 0; padding: 8px 10px; text-align: center; }
+    #menu[data-screen="cleared"] .row .item .label { font-size: 12px; letter-spacing: .06em; white-space: nowrap; }
+    @media (orientation: portrait) {
+      #menu[data-screen="cleared"] { left: 50%; right: auto; top: auto; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(94vw, 420px); }
+    }
+    /* a phone held sideways: the stamp and what it was worth side by side */
+    @media (orientation: landscape) and (max-height: 440px) {
+      #menu[data-screen="cleared"] { width: min(52vw, 370px); padding: 10px 14px 10px; }
+      #menu[data-screen="cleared"] h2 { font-size: 16px; margin-bottom: 4px; }
+      #menu .lockup { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; overflow: hidden; }
+      #menu .lockup .stamp { width: 230px; margin: -2px 0 -2px calc(50% - 115px); }   /* its far drops go under the words */
+      #menu .lockup .worth { position: relative; }
+      #menu .worth .pts { font-size: 24px; }
+      #menu .worth .to { font-size: 12px; letter-spacing: .02em; }
+      #menu .news { font-size: 11px; letter-spacing: .04em; margin-top: 6px; }
+      #menu .stats.parts { margin-top: 4px; padding-top: 6px; gap: 3px 12px; }
+      #menu[data-screen="cleared"] .item.go { margin: 8px 0 6px; padding: 7px 12px; min-height: 48px; }
+      #menu .item.next .tag { top: 12px; }
+    }
     #fault {
       position: fixed; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top));
       max-width: min(92vw, 640px); max-height: 60vh; overflow: auto;
@@ -449,7 +499,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v194<span id="backend"></span></div>
+  <div id="ver">2.0 · v195<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -568,10 +618,10 @@
     // checkout have no hub beside them, and a request for it there would only 404
     if (/\/toko-drop-2\//.test(location.pathname)) {
       const shell = document.createElement('script');
-      shell.type = 'module'; shell.src = new URL('../hub/shell.js?v=260', location.href).href;
+      shell.type = 'module'; shell.src = new URL('../hub/shell.js?v=261', location.href).href;
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=194"></script>
+  <script type="module" src="js/main.js?v=195"></script>
 </body>
 </html>

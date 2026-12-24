@@ -19,6 +19,8 @@
 // Since v63 both say how the phone ran it (js/meter.js): f [p50, p95 ms,
 // late frames %, refresh Hz, game speed], dv the phone in a few words, and on
 // touch fl [flicks, near flicks, let-gos, taps], the aim stick's let-gos.
+// Since v195 both say what was in hand: wp { weapon: [seconds held, hits taken
+// with it] }, the bare gun as 'gun'; one held under a second and never hit with is left out.
 // Pure: the store is handed in (main.js's), no DOM, no clock but the date given.
 
 const KEY = 'toko2.record', HEAD = 'TOKO DROP 2.0 · PLAY RECORD';
@@ -43,6 +45,12 @@ export function clear(store) { store.set(KEY, '[]'); }
 const two = (n) => String(n).padStart(2, '0');
 export const stamp = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
 
+// what was held, and for how long (sim/hero.js held): whole seconds, or null for nothing
+function weapons(held) {
+  const o = {}; for (const [k, [s, x]] of Object.entries(held ?? {})) if (s >= 1 || x) o[k] = [Math.round(s), x];
+  return Object.keys(o).length ? o : null;
+}
+
 // the entry for a finished attempt (or, `quit`, one left from the pause
 // menu): `w` the sim's world, `mode` the run's, `lost` the lives it lost as
 // [wave, what], `how` { input, screen, date, and since v63 frames (a Meter's
@@ -51,6 +59,7 @@ export function entryFor(w, mode, lost, how, quit = false) {
   const G = how.letGos, fl = G ? [G.flick, G.near, G.release, G.tap] : null;
   const base = { v: VERSION, at: stamp(how.date), i: how.input?.[0] ?? '?', or: how.screen === 'portrait' ? 'p' : 'l',
     ...(how.frames ? { f: how.frames } : {}), ...(how.device ? { dv: how.device } : {}), ...(fl?.some((n) => n > 0) ? { fl } : {}), ...(how.cont ? { c: how.cont } : {}), ...(how.from ? { w0: how.from } : {}), ...(how.daily ? { dy: how.daily } : {}) };   // dy (v118): a DAILY run, and its day   // c (v80): taken up at that world's door; w0 (v85): started at that world, its score kept apart
+  const wp = weapons(w.held); if (wp) base.wp = wp;
   const R = w.roomResult, h = w.room?.hard ? 1 : 0;
   if (R) return { k: 'r', id: R.id, h, g: R.grade, s: R.score, o: R.outcome, y: R.why ?? null, t: R.time, x: R.hits, kl: R.kills, ...base };
   if (w.room) return { k: 'r', id: w.room.id, h, g: null, s: w.score, o: 'quit', y: null, t: Math.round((w.dir?.t ?? w.time) * 10) / 10, x: w.hits || 0, kl: w.kills, ...base };

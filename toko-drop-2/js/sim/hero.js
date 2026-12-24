@@ -21,12 +21,12 @@
 // (dashPlan). 1.x fires only
 // while the aim is valid AND the trigger is held: a touch or pad aim stick is
 // both at once, a mouse aims all the time and fires only while held.
-import { TUNING } from '../tuning.js?v=194';
-import * as heat from './heat.js?v=194';
-import { BEHAVIOUR } from './species/index.js?v=194';   // read at run time only (a species' hitTest)
-import { armoured } from './species/bosskit.js?v=194';   // v157: a STRATEGIC boss outside its window
-import { slip } from './rules.js?v=194';   // THE FOAM's slick floor
-import * as posts from './posts.js?v=194';
+import { TUNING } from '../tuning.js?v=195';
+import * as heat from './heat.js?v=195';
+import { BEHAVIOUR } from './species/index.js?v=195';   // read at run time only (a species' hitTest)
+import { armoured } from './species/bosskit.js?v=195';   // v157: a STRATEGIC boss outside its window
+import { slip } from './rules.js?v=195';   // THE FOAM's slick floor
+import * as posts from './posts.js?v=195';
 
 const T = TUNING, H = T.hero, L = T.heroLook;
 
@@ -117,6 +117,8 @@ export function heroStep(w, input, dt, api) {
   if (h.rapid > 0) h.rapid -= dt;
   if (h.flash > 0) h.flash -= dt;
 
+  held(w)[0] += dt;
+
   // 3. the dash, or the walk (player.js:275-323)
   const dashing = h.dash > 0;
   if (dashing) {
@@ -147,8 +149,8 @@ export function heroStep(w, input, dt, api) {
   for (let i = h.burst.length - 1; i >= 0; i--) {
     const q = h.burst[i];
     if ((q.t -= dt) > 0) continue;
-    shoot(w, h, q.dx, q.dz, 0, api);
-    w.events.push({ type: 'shot', x: h.x, z: h.z, dx: q.dx, dz: q.dz, round: true });
+    shoot(w, h, q.dx, q.dz, 0, api, 'burst');
+    w.events.push({ type: 'shot', x: h.x, z: h.z, dx: q.dx, dz: q.dz, round: true, fam: 'burst' });
     h.burst.splice(i, 1);
   }
 
@@ -168,7 +170,7 @@ export function heroStep(w, input, dt, api) {
     volley(w, h, ax, az, fam, base, api);
     h.fireCd = base * (fam?.rate ?? 1);
     const m = H.radius + L.muzzle.offset;
-    w.events.push({ type: 'shot', x: h.x + ax * m, z: h.z + az * m, dx: ax, dz: az });
+    w.events.push({ type: 'shot', x: h.x + ax * m, z: h.z + az * m, dx: ax, dz: az, fam: h.weapon?.fam ?? null, level: h.weapon?.level ?? 0 });
   }
 
   // 7. dash level 1: the dash kills what it passes through (a boss takes
@@ -276,20 +278,21 @@ function shove(w, h, api) {
 // hero bullet pierces (1.x set one global flag, BULLET_CONFIG.playerWeaponPierce,
 // main.js:2075-2076, read for every player bullet at main.js:10644), so the
 // bullet carries `pierce` for world.js to honour.
-function bullet(w, h, x, z, dx, dz, color, api) {
+function bullet(w, h, x, z, dx, dz, color, api, fam = null) {
   const n = w.bullets.length;
   api.heroBullet(w, x, z, Math.atan2(dz, dx));
   const b = w.bullets.length > n ? w.bullets[n] : null;
   if (!b) return;                   // the hero's pool is full
   if (color != null) b.color = color;
   if (h.weapon?.fam === 'laser') b.pierce = true;
+  if (fam) b.fam = fam;             // v195: what fired it, for its look and the hole it leaves; no rule reads it
 }
 
 // a shot from the muzzle, radius + 0.3 out along (dx, dz) (player.js:391-393,
 // 402-403), `side` u to its left (a LASER L2 rail: player.js:446-449)
-function shoot(w, h, dx, dz, side, api) {
+function shoot(w, h, dx, dz, side, api, fam = h.weapon?.fam) {
   const o = H.radius + H.muzzle;
-  bullet(w, h, h.x + dx * o - dz * side, h.z + dz * o + dx * side, dx, dz, null, api);
+  bullet(w, h, h.x + dx * o - dz * side, h.z + dz * o + dx * side, dx, dz, null, api, fam);
 }
 
 // what one pull of the trigger fires (player.js:404-464); `fam` is the pod's
@@ -318,6 +321,10 @@ function volley(w, h, ax, az, fam, base, api) {
     shoot(w, h, ax, az, 0, api);    // the bare gun, RAPID, LASER L1 (player.js:451, 460-463)
   }
 }
+
+// v195: the play record's own count (js/record.js): seconds held and hits taken with each weapon, [s, hits], the bare gun
+// as 'gun', and 'none' in a room that takes the gun away. No rule reads it
+export function held(w) { return (w.held ??= {})[w.gun?.off ? 'none' : w.hero.weapon?.fam ?? 'gun'] ??= [0, 0]; }
 
 // A pod picked up (1.x equipWeapon, main.js:2058-2079): it always lands at
 // level 1, and the same family picked up again at level 1 takes it to
@@ -386,6 +393,7 @@ export function hurtHero(w, by) {
   w.streak = 0;                     // 1.x: the streak resets only on a hit, the fatal one too
   heat.hit(w);                      // and the heat with it, and an unbanked pot (v51)
   w.killedBy = by;                  // the last one to land is what got you (main.js:4810)
+  held(w)[1]++;                     // v195: what was in hand when it landed (the play record)
   w.hits = (w.hits || 0) + 1;       // a campaign room grades on it (sim/director/campaign.js)
   w.events.push({ type: 'hurt', x: h.x, z: h.z, by, lives: h.lives });
   // a hit knocks a level-2 pod down to level 1, never off (weaponTakeHit,

@@ -24,11 +24,11 @@
 // `swirlAt`, out to `swirlR`, and opens a hole of `hole` m in the middle).
 import * as THREE from 'three/webgpu';
 import { Fn, If, uv, uniform, float, abs, fract, min, max, sin, cos, atan, length, smoothstep, step, mix, fwidth, texture, clamp, vec2, vec3, pow, floor as tfloor, round, select, mod, dFdx, dFdy, exp, sqrt, sign, normalize, dot, cameraPosition, positionWorld, vec4 } from 'three/tsl';
-import { pickStyle, grainAt } from './style.js?v=194';
-import { SUN_AT } from './sun.js?v=194';
-import { GEL_TIME } from './gel.js?v=194';
-import { noise, grate, cells, sewerSpots, treeShade } from './scenery.js?v=194';
-import { lilyPads, DRIFT, hash, stoke, CALM } from './kit.js?v=194';
+import { pickStyle, grainAt } from './style.js?v=195';
+import { SUN_AT } from './sun.js?v=195';
+import { GEL_TIME } from './gel.js?v=195';
+import { noise, grate, cells, sewerSpots, treeShade } from './scenery.js?v=195';
+import { lilyPads, DRIFT, hash, stoke, CALM } from './kit.js?v=195';
 
 const _white = new THREE.Color(0xffffff);
 // the floors whose set has a ground of its own under them: a room that is not a rectangle is CUT to its shape there
@@ -47,8 +47,11 @@ const CUT_TO_GROUND = new Set(['concrete', 'river', 'cistern', 'ice']);
 // up to four rects and circles, joined or intersected. Outside it the floor
 // is the void, and its edge is drawn as 1.x's rail (`regionRail`), the box's
 // rail hidden.
+// `moves` (v195): this floor's region MOVES, and what of it was ever floor: 'floor' all of it, a region ({ slots,
+// combine }) that shape, 'none' nothing that can be said. With it, or with `bounds` on a world's floor, the edge
+// is drawn as TUNING.closing has it (render/closing.js).
 // `colors` ({ base, gridHi } sRGB 0..1): a campaign world's own floor (1.x's depth looks).
-export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds = false, film = null, water: waterKit = null, region = null, regionRail = null, colors = null } = {}) {
+export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds = false, film = null, water: waterKit = null, region = null, regionRail = null, colors = null, moves = null } = {}) {
   const F = T.floor, LF = T.light.arena.floor;
   const group = new THREE.Group();
 
@@ -76,16 +79,21 @@ export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds
   // orbit, pulse) redraws it every frame with setRegion; the kinds and how
   // they combine are fixed for the room.
   const regionU = region ? region.slots.map(([, a, b, c]) => uniform(new THREE.Vector3(a, b, c))) : null;
-  const regionSdf = region ? (wp) => {
+  const sdfOf = (U) => (wp) => {
     let d = null;
     region.slots.forEach(([k], i) => {
       if (!k) return;
-      const u = regionU[i];
+      const u = U[i];
       const di = k === 1 ? max(abs(wp.x).sub(u.x), abs(wp.y).sub(u.y)) : length(wp.sub(vec2(u.x, u.y))).sub(u.z);
       d = d === null ? di : region.combine === 1 ? max(d, di) : min(d, di);
     });
     return d;
-  } : null;
+  };
+  const regionSdf = region ? sdfOf(regionU) : null;
+  // v195: the closing floor (TUNING.closing). SURVIVAL's grid keeps its own look below: its floor grows and shrinks
+  // over a void that was never floor
+  const CL = T.closing, CS = moves || (hasBounds && style !== 'grid') ? CL.styles[style] : null;
+  const close = CS ? { sink: uniform(0), mark: uniform(0), k: uniform(0), next: region ? regionU.map((u) => uniform(u.value.clone())) : null } : null;
   const railCol = uniform(new THREE.Color(regionRail ?? F.rail));
 
   const wetTex = film ? texture(film.wetTexture) : null, dryTex = film ? texture(film.dryTexture) : null;
@@ -1463,9 +1471,85 @@ export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds
     return [col.mul(E).add(spec).add(glow), E];
   };
 
+  // v195: the closing floor (TUNING.closing), at the floor point `wp` this pixel looks at. `at`: where on the floor its
+  // picture is read; `draw(col)`: that picture as it stands inside the walls, or as what is left of it outside them
+  const closedOff = (wp) => {
+    const nowAt = (q) => { const b = bounds ? max(abs(q.x).sub(bounds.cur.x), abs(q.y).sub(bounds.cur.y)) : null; return b && regionSdf ? max(b, regionSdf(q)) : b ?? regionSdf(q); };
+    const nextRegion = close.next ? sdfOf(close.next) : null;
+    const nextAt = (q) => { const b = bounds ? max(abs(q.x).sub(bounds.next.x), abs(q.y).sub(bounds.next.y)) : null; return b && nextRegion ? max(b, nextRegion(q)) : b ?? nextRegion(q); };
+    const Bd = CS.collar === 'hazard' ? T.scenery.boiler.band : null, Kb = CS.collar === 'kerb' ? T.scenery.cistern.kerb : null;
+    const lip = CS.w + (Bd?.w ?? Kb?.w ?? 0);   // the rail and what stands outside it: the drop starts past them
+    const inset = CS.inset ?? 0, D = nowAt(wp).add(inset).toVar(), aa = max(fwidth(D), 1e-3).toVar();
+    // along the edge, for its seams and dashes: down the side of a box a point is past, slantwise round any other shape
+    const px = max(length(fwidth(wp)), 1e-3).toVar(), naa = px, slant = wp.x.add(wp.y), box = region && !bounds ? (region.slots[0][0] === 1 && !region.slots[1][0] ? [regionU[0], close.next[0]] : null) : region ? null : [bounds.cur, bounds.next];
+    const down = (h) => (h ? select(abs(wp.x).sub(h.x).greaterThan(abs(wp.y).sub(h.y)), wp.y, wp.x) : slant), along = down(box?.[0]), nextAlong = down(box?.[1]);
+    // where the walls are going is looked up only while there is a line to draw, and the way down only while there is a
+    // drop: an open floor pays for neither (every pixel of it walked all five steps)
+    const N = float(-99).toVar(); If(close.mark.greaterThan(0), () => { N.assign(nextAt(wp).add(inset)); });
+    const gone = step(lip, D).toVar(), at = vec2(wp).toVar(), hit = float(0).toVar(), deep = float(0).toVar();
+    if (!CS.cut) If(close.sink.greaterThan(0).and(gone.greaterThan(0)), () => {
+      // down the ray: `run` m sideways by the time it is `depth` m down. The way to the deck's side is walked by its
+      // distance, five steps (a box is met in one, seen square on)
+      const run = wp.sub(cameraPosition.xz).div(max(cameraPosition.y, 1)).mul(close.sink.mul(CL.depth)), L = max(length(run), 1e-3), u = run.div(L);
+      const s = float(0).toVar();
+      for (let i = 0; i < 5; i++) s.addAssign(max(nowAt(wp.add(u.mul(s))).sub(lip - inset), 0));
+      hit.assign(step(nowAt(wp.add(u.mul(s))).sub(lip - inset), 0.05).mul(step(s, L)));
+      deep.assign(clamp(s.div(L), 0, 1));
+      at.assign(wp.add(run));
+    });
+    const draw = (col) => {
+      // the floor about to go gives up its light as the warning runs, and a dashed line stands where the walls will:
+      // the dashes close up as the time runs out
+      const X = CL.next, rail = railCol.mul(CS.gain), going = smoothstep(naa.negate(), naa, N).mul(close.mark).mul(close.k.mul(0.6).add(0.4));
+      const out = vec3(col).toVar();
+      If(close.mark.greaterThan(0), () => {
+      const dq = abs(fract(nextAlong.div(X.dash)).sub(0.5)).mul(2), daa = px.div(X.dash).mul(2), duty = mix(float(X.duty), float(1.1), close.k);
+      const mark = smoothstep(naa.mul(-0.5), naa.mul(0.5), N).mul(float(1).sub(smoothstep(float(X.w).sub(naa.mul(0.5)), float(X.w).add(naa.mul(0.5)), N))).mul(float(1).sub(smoothstep(duty.sub(daa), duty.add(daa), dq)));
+      out.assign(mix(col.mul(float(1).sub(going.mul(CL.going))), rail.mul(X.k), mark.mul(close.mark)));
+      });
+      // the edge and what is past it, worked out only out there (`band`: a derivative may not be taken in a branch)
+      const band = Bd ? fwidth(slant.div(Bd.stripe)).mul(2).toVar() : null;
+      If(D.greaterThan(aa.negate()), () => {
+      // what is left of the floor that went: its own picture, down in the dark, and less of it the further off
+      let left = voidCol;
+      if (!CS.cut) {
+        const over = max(abs(at.x).sub(hx), abs(at.y).sub(hz)), ever = moves && moves !== 'floor' ? (moves === 'none' ? float(0) : step(sdfOf(moves.slots.map(([, a, b, c]) => vec3(a, b, c)))(at), 0)) : float(1);
+        const was = ever.mul(step(over, 0)), k = mix(float(CL.first), float(CS.remain ?? CL.remain), close.sink).mul(float(1).sub(smoothstep(0, CL.fade, D.sub(lip)).mul(close.sink)));
+        left = voidCol.add(col.mul(k).add(v3(CS.deep ?? [0, 0, 0]).mul(close.sink)).mul(was));
+        // the side of the deck over it, a seam every so often, going into the dark
+        const sq = abs(fract(along.div(CS.seam)).sub(0.5)).mul(CS.seam), seam = smoothstep(0.02, 0.05, sq).mul(0.5).add(0.5);
+        left = mix(left, v3(CS.face).mul(seam).mul(float(1).sub(deep).pow(1.4)).add(voidCol.mul(deep)), hit);
+      }
+      // the edge itself, from the floor out: the rail, then the set's own collar, then the drop
+      const inside = float(1).sub(smoothstep(aa.mul(-0.5), aa.mul(0.5), D)), onRail = float(1).sub(smoothstep(float(CS.w).sub(aa.mul(0.5)), float(CS.w).add(aa.mul(0.5)), D)), onLip = float(1).sub(smoothstep(float(lip).sub(aa.mul(0.5)), float(lip).add(aa.mul(0.5)), D));
+      let edge = left;
+      if (Bd) {
+        // the hazard band, as the boiler's own is painted (sets/boiler.js)
+        const st = slant.div(Bd.stripe), tri = abs(fract(st).sub(0.5)).mul(2), ba = band;
+        const wear = smoothstep(0.55, 0.85, noise(wp.mul(2.7))).mul(0.55);
+        edge = mix(left, mix(mix(v3(Bd.black), v3(Bd.yellow), smoothstep(float(0.5).sub(ba), float(0.5).add(ba), tri)), v3(Bd.worn), wear), onLip);
+      }
+      if (Kb) {
+        // the stone kerb: its top, lit along its inner lip
+        const joint = smoothstep(0.012, 0.03, abs(fract(along.div(CS.seam)).sub(0.5)).mul(CS.seam));
+        edge = mix(left, v3(Kb.color).mul(noise(wp.mul(6)).mul(0.5).add(0.75)).mul(joint.mul(0.4).add(0.6)).mul(float(1).sub(smoothstep(CS.w, lip, D).mul(0.35))), onLip);
+      }
+      let line = rail;
+      if (CS.run) { const E = T.scenery.core.edge; line = line.mul(0.85).add(v3(new THREE.Color(E.color).toArray()).mul(smoothstep(0.8, 1, fract(along.div(E.dash).sub(GEL_TIME.mul(E.speed)))).mul(E.dashGlow * 0.6))); }
+      edge = mix(edge, line, onRail);
+      out.assign(mix(edge, out, inside));
+      });
+      return out;
+    };
+    return { at, draw };
+  };
+
   const mat = new THREE.MeshBasicNodeMaterial();
   mat.colorNode = Fn(() => {
-    const p0 = uv(), w0 = toWorld(p0);
+    const p0 = uv(), wp = toWorld(p0);
+    // v195: past the walls the floor is DOWN: this pixel's view goes on past the floor's own height to where the
+    // dropped floor lies, so the same picture is read further off, or it meets the side of the deck on the way
+    const Cz = close ? closedOff(wp) : null, w0 = Cz ? Cz.at : wp;
     // the swirl: the floor wound round the drain and drawn in toward it,
     // more the nearer it is (none at rest: swirl 0 leaves w = w0)
     const d0 = w0.sub(swirlAt), r = length(d0);
@@ -1495,7 +1579,8 @@ export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds
     const inHole = float(1).sub(smoothstep(hole.mul(0.82), hole, r));
     const lip = float(1).sub(smoothstep(0, max(hole.mul(0.25), 0.05), abs(r.sub(hole)))).mul(select(hole.greaterThan(0.01), float(1), float(0)));
     out = mix(out, vec3(0.004, 0.006, 0.012), inHole).add(holeRim.mul(lip).mul(swirl).mul(0.9));
-    if (bounds) {
+    if (Cz) out = Cz.draw(out);
+    else if (bounds) {
       // inside the walls as they are now, and as they will be
       const ax = abs(w0.x), az = abs(w0.y), e = 0.05;
       const inCur = float(1).sub(smoothstep(bounds.cur.x.sub(e), bounds.cur.x, ax)).mul(float(1).sub(smoothstep(bounds.cur.y.sub(e), bounds.cur.y, az)));
@@ -1507,14 +1592,14 @@ export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds
       const lit = mix(voidCol, out.mul(0.6), coming.mul(0.7)).add(comeCol.mul(S.mask.mul(0.9).add(0.08)).mul(coming));
       out = mix(lit, out.add(goCol.mul(S.mask.mul(0.8).add(0.12)).mul(going)), inCur);
     }
-    if (regionSdf) {
+    if (regionSdf && !Cz) {
       // outside the room's region the floor is gone; its edge is the rail
       const d = regionSdf(w0), aa = max(fwidth(d), 1e-3);
       const rail = float(1).sub(smoothstep(0.02, 0.07, abs(d))).add(float(1).sub(smoothstep(0, 0.5, abs(d))).mul(0.18));
       out = mix(out, voidCol, smoothstep(aa.negate(), aa, d)).add(railCol.mul(rail).mul(1.2));
     }
     // the reveal, in world units
-    const rd = length(w0.sub(revealAt));
+    const rd = length(wp.sub(revealAt));
     const inside = float(1).sub(smoothstep(revealR.sub(1.1), revealR, rd));
     // a crisp line on the edge, with a faint glow either side of it
     const edge = abs(rd.sub(revealR));
@@ -1529,7 +1614,7 @@ export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds
   // groundPlane), so past a shaped room's edge there is the river's bank and stream, the cistern's dark water, the
   // snowfield, where the floor painted one flat colour (a river's disc sat in an olive square). The boiler and the
   // deep keep their dark: under a deck and past a reef the dark is what is there
-  if (regionSdf && CUT_TO_GROUND.has(style)) { mat.opacityNode = Fn(() => step(regionSdf(toWorld(uv())), 0.09))(); mat.alphaTest = 0.5; }
+  if (regionSdf && CUT_TO_GROUND.has(style)) { mat.opacityNode = Fn(() => step(regionSdf(toWorld(uv())), CS ? CS.w : 0.09))(); mat.alphaTest = 0.5; }
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(hx * 2, hz * 2).rotateX(-Math.PI / 2), mat);
   group.add(plane);
 
@@ -1546,13 +1631,21 @@ export function buildFloor(T, hx, hz, light, { style = 'grid', bounds: hasBounds
   const arena = new THREE.Box3(new THREE.Vector3(-hx, 0, -hz), new THREE.Vector3(hx, F.railHeight, hz));
 
   return {
-    group, arena, border, style, bounds,
+    group, arena, border, style, bounds, close,
     reveal: { at: revealAt, r: revealR, front: revealFront, void: voidCol },
     // the rail's colour, lerped toward white by k (a world rule's warning flash)
     setRail(hex, k = 0) { const c = railCol.value.setHex(hex).lerp(_white, Math.max(0, Math.min(1, k))); border.material.color.copy(c); },
     swirl: { k: swirl, at: swirlAt, r: swirlR, hole },
     // a moving room's region, this frame (sim/shape.js slots())
     setRegion(r) { if (!regionU) return; r.slots.forEach(([, a, b, c], i) => regionU[i]?.value.set(a, b, c)); },
+    // v195: this frame's closing floor (render/closing.js)
+    setClosing(c) {
+      if (!close) return;
+      close.sink.value = CS.cut ? 0 : c.sink; close.mark.value = c.mark; close.k.value = c.k;
+      if (!close.next) return;
+      if (c.next) c.next.slots.forEach(([, a, b, d], i) => close.next[i].value.set(a, b, d));
+      else regionU.forEach((u, i) => close.next[i].value.copy(u.value));   // nowhere else to go: where it is
+    },
     // the light pool follows the hero (world x, z → floor uv)
     setPlayer(x, z) { player.value.set((x + hx) / (2 * hx), (hz - z) / (2 * hz)); },
     // the film's current textures (they swap every film step) and its size in texels

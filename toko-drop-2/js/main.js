@@ -7,44 +7,46 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=194';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=194';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=194';
-import { kindOf } from './sim/species/bosskit.js?v=194';
-import { buildFloor } from './render/floor.js?v=194';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=194';
-import * as worldsSim from './sim/worlds.js?v=194';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=194';
-import * as reshapeSim from './sim/reshape.js?v=194';
-import { Scenery } from './render/scenery.js?v=194';
-import { DRIFT, CALM } from './render/kit.js?v=194';
-import { Transit } from './render/transit.js?v=194';
-import { Splats } from './render/splats.js?v=194';
-import { Actors } from './render/actors.js?v=194';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=194';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=194';
-import { Specimen } from './render/specimen.js?v=194';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=194';
-import { heroState } from './sim/hero.js?v=194';
-import { stage as stagePk } from './sim/pickups.js?v=194';
-import { Input } from './input.js?v=194';
-import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=194';
-import { Announcer } from './announcer.js?v=194';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=194';
-import { levelShape, slots as regionSlots } from './sim/shape.js?v=194';
-import { Sound } from './audio.js?v=194';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=194';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=194';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=194';
-import { Readout } from './readout.js?v=194';
-import { Meter, device, Quality } from './meter.js?v=194';
-import { setClearSteps } from './render/clear.js?v=194';
-import * as record from './record.js?v=194';
-import { dailySeed } from './sim/rng.js?v=194';
-import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=194';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=194';
-import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=194';
-import { machine } from './fsm.js?v=194';
+import { TUNING } from './tuning.js?v=195';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=195';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=195';
+import { kindOf } from './sim/species/bosskit.js?v=195';
+import { buildFloor } from './render/floor.js?v=195';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=195';
+import * as worldsSim from './sim/worlds.js?v=195';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=195';
+import { closing, setUnder } from './render/closing.js?v=195';
+import * as reshapeSim from './sim/reshape.js?v=195';
+import { Scenery } from './render/scenery.js?v=195';
+import { DRIFT, CALM } from './render/kit.js?v=195';
+import { Transit } from './render/transit.js?v=195';
+import { Splats } from './render/splats.js?v=195';
+import { Actors } from './render/actors.js?v=195';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=195';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=195';
+import { Specimen } from './render/specimen.js?v=195';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=195';
+import { heroState } from './sim/hero.js?v=195';
+import { stage as stagePk } from './sim/pickups.js?v=195';
+import { Input } from './input.js?v=195';
+import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=195';
+import { Announcer } from './announcer.js?v=195';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=195';
+import { levelShape, levelMoves, slots as regionSlots } from './sim/shape.js?v=195';
+import { clearNews } from './cleared.js?v=195';
+import { Sound } from './audio.js?v=195';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=195';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=195';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=195';
+import { Readout } from './readout.js?v=195';
+import { Meter, device, Quality } from './meter.js?v=195';
+import { setClearSteps } from './render/clear.js?v=195';
+import * as record from './record.js?v=195';
+import { dailySeed } from './sim/rng.js?v=195';
+import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=195';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=195';
+import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=195';
+import { machine } from './fsm.js?v=195';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -287,9 +289,9 @@ function useWorld(n, hx, hz) {
   // floor until the shift is on (shiftOpen), so the floor never rebuilds mid-wave
   shiftOpen = WD?.shift ? { slots: [0, 1, 2, 3].map((i) => { const p = WD.shift.parts[i]; return !p ? [0, 0, 0, 0] : p.kind === 'rect' ? [1, hx, hz, 0] : [2, 0, 0, 1e4]; }), combine: WD.shift.combine === 'intersect' ? 1 : 0 } : null;
   floor = buildFloor(T, hx, hz, actors.light.texture, { style: FLOOR_STYLE[worldsLook()][n - 1] ?? 'grid', film: actors.gooKit.film, water: actors.water, bounds: !!WD?.squeeze,
-    region: WD?.shift ? regionSlots(shiftShape({ hx, hz }, WD.shift, 0)) : null, regionRail: WD?.rail });
+    region: WD?.shift ? regionSlots(shiftShape({ hx, hz }, WD.shift, 0)) : null, regionRail: WD?.rail, moves: WD?.shift ? 'floor' : null });
   if (shiftOpen) floor.setRegion(shiftOpen);
-  floorFull = { hx, hz };
+  floorFull.hx = hx; floorFull.hz = hz;
   if (WD?.rail != null) floor.setRail(WD.rail);
   scene.add(floor.group);
   scene.background.copy(floor.reveal.void.value);   // the void past the floor: the night, or world 2's summer haze (v66)
@@ -307,10 +309,11 @@ function useWorld(n, hx, hz) {
 // SURVIVAL's floor (sim/reshape.js): the grid built at its biggest, with
 // the walls wherever they are now (floor.js `bounds`), its light map as big
 let survivalMax = null;
-let floorFull = null;   // a world floor's own size, which its walls close in from (squeezeFrame)
+const floorFull = { hx: 0, hz: 0 };   // the floor's own size as it was built, which its walls close in from (squeezeFrame)
 function useSurvival() {
   survivalMax = reshapeSim.maxSize(arenaName);
   const { hx, hz } = survivalMax;
+  floorFull.hx = hx; floorFull.hz = hz;
   viewWorld = 1; boundsFloor = true; roomFloor = false; shiftOpen = null;
   applyLight('grid');
   if (floor) { scene.remove(floor.group); floor.dispose(); }
@@ -813,9 +816,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=194';
-import { Lens } from './render/lens.js?v=194';
-import { setSceneSun } from './render/sun.js?v=194';
+import { STYLES } from './render/style.js?v=195';
+import { Lens } from './render/lens.js?v=195';
+import { setSceneSun } from './render/sun.js?v=195';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -1028,10 +1031,10 @@ const CAMPAIGN_KEY = 'toko2.campaign', HARD_KEY = 'toko2.campaign.hard';
 const hardOn = () => store.str('toko2.hard') === 'on';
 const campaignProgress = (hard = false) => { try { return JSON.parse(store.str(hard ? HARD_KEY : CAMPAIGN_KEY) || '{}') || {}; } catch { return {}; } };
 let lastRoom = null;   // AGAIN replays it
-const levels = new Map();
+const levels = new Map(), levelsIn = new Map();   // asked for; and come in
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=194`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=195`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).then((L) => { levelsIn.set(id, L); return L; }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -1069,6 +1072,24 @@ async function endingPreview(hard = false) {
   for (const r of all) tally[p[r.id].grade]++;
   ui.campaignDone({ hard, tally, pts: all.reduce((n, r) => n + (p[r.id].pts || 0), 0), rooms: all.length, preview: true }, () => showCampaign());
 }
+// a room got through: its card over the room it was won in (ui.cleared), its grade stamped with a thump and a run of
+// notes. The next room's level is fetched as this one starts (startRoom), so its name is there to say; a card up before
+// it is drawn again when it comes
+function clearedCard(R, before, after, played) {
+  const room = world.room, all = campaignRooms(), i = all.findIndex((r) => r.id === R.id), W = T.campaign.worlds, C = T.cleared;
+  const news = clearNews({ id: R.id, grade: R.grade, value: R.score, rooms: all, before, after, normal: room.hard ? campaignProgress(false) : null, all: UNLOCK_ALL });
+  const X = news.next, asked = ++nav;
+  if (X) Object.assign(X, { goal: all[X.index].goal, kills: all[X.index].kills, worldName: W[X.world].name });
+  const d = { room: { ...room, name: room.level.name, grade: R.grade, value: R.score }, index: i, world: W[room.world].name, score: R.score, parts: R.parts ?? null, news,
+    onRooms: () => showCampaign({ ...played, seen: true }) };
+  const name = (L) => { X.level = L; X.name = L.name; };
+  if (X && levelsIn.has(X.id)) name(levelsIn.get(X.id));
+  else if (X) loadLevel(X.id).then((L) => { name(L); if (asked === nav && ui.screen === 'cleared') ui.cleared(d, true); }).catch(() => { X.name = ''; if (asked === nav && ui.screen === 'cleared') ui.cleared(d, true); });
+  ui.cleared(d);
+  const calm = reduceMotion(), up = () => asked === nav && ui.screen === 'cleared';
+  sound.event({ type: 'stamp', grade: R.grade, still: calm });
+  if (!calm) setTimeout(() => { if (up()) shake(C.shake[R.grade] ?? 0); }, C.drop * 1000);
+}
 async function showCampaign(played = null) {
   const asked = ++nav;
   if (world && state !== 'menu') setState('menu', 'rooms');
@@ -1085,7 +1106,8 @@ async function showCampaign(played = null) {
 async function startRoom(id) {
   const r = campaignRooms().find((x) => x.id === id);
   if (!r) return;
-  const level = await loadLevel(id);
+  const level = await loadLevel(id), after = campaignRooms()[r.index + 1];
+  if (after) loadLevel(after.id).catch(() => {});   // for this room's card, which names the next
   start('campaign', { room: { id, goal: r.goal, kills: r.kills, world: r.world, level, hard: hardOn() } });
 }
 // a room's floor: its box, and when it is not a rectangle its shape (render/floor.js `region`)
@@ -1104,12 +1126,13 @@ function useRoom(w) {
   shiftOpen = null;   // a room's floor moves by its own region (ch.moving), not a world's shift
   viewWorld = 1; boundsFloor = false; roomFloor = true;
   const hx = w.hx, hz = w.hz, sh = w.region?.shape;
+  floorFull.hx = hx; floorFull.hz = hz;
   if (floor) { scene.remove(floor.group); floor.dispose(); }
   const WD = T.campaign.worlds[w.room.world], L = roomLook(WD, w.room.id, w.room.level?.look), rail = L.rail;
   actors.placeLook = L.look;   // v191
   actors.water.use(T.water[L.style]);
   actors.setArena(hx, hz);
-  floor = buildFloor(T, hx, hz, actors.light.texture, { style: L.style, film: actors.gooKit.film, water: actors.water, region: sh ? regionSlots(sh) : null, regionRail: rail,
+  floor = buildFloor(T, hx, hz, actors.light.texture, { style: L.style, film: actors.gooKit.film, water: actors.water, region: sh ? regionSlots(sh) : null, regionRail: rail, moves: levelMoves(w.room.level) ? (w.room.level.arena.shapes.some((s) => s.orbit) ? 'none' : regionSlots(sh)) : null,
     colors: L.style === 'grid' && WD?.base ? { base: WD.base, gridHi: WD.gridHi } : null });
   if (rail != null) floor.setRail(rail);
   scene.add(floor.group);
@@ -1183,6 +1206,32 @@ addEventListener('gamepaddisconnected', () => { if (state === 'play' && input.so
 // record as a quit, as QUIT's does — it went nowhere before. Once a run: a page kept and shown again does not file it twice
 addEventListener('pagehide', () => recordQuit());
 
+// A ROOM WON LETS GO (tuning/cleared.js `release`): in the beat after a clear its shots go and what is still standing
+// bursts, the nearest first — it stood frozen in the air behind the card. Looks and sound only: the run is over and
+// recorded as it ended, no event of the sim's is made and nothing is paid
+let leaving = null, leavingT = 0;
+function letGo() {
+  const R = T.cleared.release; leaving = null;
+  if (!R.on || world.roomResult?.outcome !== 'clear') return;
+  const h = world.hero, far = (g) => (g.x - h.x) ** 2 + (g.z - h.z) ** 2;
+  world.gels = world.gels.filter((g) => g.alive && !(g.state === 'appear' && g.t < 0));   // one not there to be seen yet does not come
+  leaving = [...world.gels].sort((a, b) => far(a) - far(b)); leavingT = -R.after;
+  leaving.of = Math.min(R.most, leaving.length); leaving.n = 0;
+  world.bullets.length = world.lobs.length = world.seeds.length = 0;
+}
+function releaseStep(dt) {
+  if (!leaving) return;
+  const R = T.cleared.release;
+  leavingT += dt;
+  while (leaving.n < leaving.of && leavingT >= (R.over * leaving.n) / leaving.of) {
+    const g = leaving[leaving.n], e = { type: 'kill', id: g.id, x: g.x, z: g.z, kind: g.kind, r: g.r, color: T.species[g.kind].color, big: false, boss: false, src: 'pop', m: 1 + (R.pitch * leaving.n) / leaving.of };
+    actors.onEvent(e, world); sound.event(e); shake(R.shake);
+    leaving.n++;
+    world.gels = world.gels.filter((x) => x !== g);
+  }
+  if (leaving.n >= leaving.of) { if (leaving.length > leaving.of) world.gels = []; leaving = null; }
+}
+
 function finish() {
   setState('over', 'finish');
   if (!world.room && !daily) clearContinue();   // v80: a run that ended is not taken up again (v118: a DAILY never held it)
@@ -1230,7 +1279,7 @@ function finish() {
     return;
   }
   if (R) {
-    const hard = !!world.room.hard, p = campaignProgress(hard), was = p[R.id]?.grade;
+    const hard = !!world.room.hard, p = campaignProgress(hard), before = { ...p }, was = p[R.id]?.grade;
     // v54: the campaign's end — every room past F on this route, for the first time
     const cleared = (q) => campaignRooms().every((r) => q[r.id]?.grade && q[r.id].grade !== 'F'), doneBefore = cleared(p);
     // the best: a better grade, or a better score (v51: a room is graded on its
@@ -1241,7 +1290,7 @@ function finish() {
     if (R.outcome === 'clear' && R.grade !== 'F') {
       const played = { id: R.id, name: world.room.level.name, grade: R.grade, kills: R.kills, value: val, parts: R.parts ?? null };
       if (!doneBefore && cleared(p)) { campaignDone(p, hard, played); return; }
-      showCampaign(played); return;
+      clearedCard(R, before, p, played); return;
     }
   }
   // v85: a run started past world 1 keeps its best apart, per starting world
@@ -1285,7 +1334,16 @@ function squeezeFrame() {
   B.cur.value.set(world.hx, world.hz);
   if (Z && Z.phase !== 'hold') B.next.value.set(Z.to.hx, Z.to.hz); else B.next.value.set(world.hx, world.hz);
   B.warn.value = !Z ? 0 : Z.phase === 'warn' ? Math.min(1, Z.t / 0.25) : Z.phase === 'move' ? 1 - Z.t / S.move : 0;
-  if (floorFull) floor.border.scale.set(world.hx / floorFull.hx, 1, world.hz / floorFull.hz);
+  floor.border.scale.set(world.hx / floorFull.hx, 1, world.hz / floorFull.hz);
+}
+
+// v195: the floor that has closed off, however it did (render/closing.js): the floor draws its drop and the line on
+// the walls as they stand, and the set's own rail and the goo on the old walls step back
+function edgeFrame() {
+  const c = closing(world && runView && !boundsFloor ? world : null, floorFull, T);
+  floor.setClosing(c.next ? { ...c, next: regionSlots(c.next) } : c);
+  scenery.edgeK.value = c.old; if (actors.goo?.wOld) actors.goo.wOld.value = c.old;
+  actors.closed = c.sink; setUnder(world && runView ? world : null, floorFull, T);
 }
 
 // v182: A LINE SAID ONCE per browser (`toko2.hint…`): how heat works at the first ×2 (v181), and a world's rule the
@@ -1695,11 +1753,12 @@ function frame(now, dtFixed) {
       if (autoQ()) { const r = meter.recent(T.quality.window); if (r && quality.judge(r)) { applyQuality(); store.set('toko2.qstep', quality.step); } }
       // v181: a run WON holds for the last boss's whole death (TUNING.bossDeath.dur, 2 s) and a breath after it; the
       // 1.4 s of a death put the results over its last burst
-      if (world.over) { setState('dying', world.won ? 'won' : 'over'); dyingT = world.won || (world.hero.alive && actors.throes.length) ? Math.max(T.flow.deathBeat, T.flow.wonBeat) : T.flow.deathBeat; }   // v193: and a ROOM cleared by its boss, which had only the 1.4 s
+      if (world.over) { setState('dying', world.won ? 'won' : 'over'); dyingT = world.won || (world.hero.alive && actors.throes.length) ? Math.max(T.flow.deathBeat, T.flow.wonBeat) : T.flow.deathBeat; letGo(); }   // v193: and a ROOM cleared by its boss, which had only the 1.4 s
     }
   } else if (state === 'paused') {
     if (inp.pause) resume();
   } else if (state === 'dying') {
+    releaseStep(dt);
     if ((dyingT -= dt) <= 0) finish();
   }
 
@@ -1722,6 +1781,7 @@ function frame(now, dtFixed) {
   if (runView) transit.frame(world, floor);   // v125: the world change is the run's — never re-applied under the title
   if (world && runView && boundsFloor) survivalFrame();
   else if (world && runView && floor.bounds && !world.room) squeezeFrame();
+  edgeFrame();
   ruleFrame();
   musicFrame();
   trauma = Math.max(0, trauma - T.shake.decay * dt);

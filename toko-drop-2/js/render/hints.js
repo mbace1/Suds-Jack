@@ -2,10 +2,10 @@
 // CLEAR THE LANE! over a ram's lit lane, each a line of text as DASH THROUGH! is (render/pickups.js labelTexture),
 // beating as it does, and only while the game is playing (`playing`, set by main.js each frame as the pickups' is).
 // Reads the world, never writes it; the counts are this browser's (`load`, and `k.dirty` for main.js to store).
-import { TUNING } from '../tuning.js?v=194';
-import { create, update } from '../sim/teach.js?v=194';
-import { labelTexture, sprite, setPicture, onto } from './pickups.js?v=194';
-import { t as say } from '../ui.js?v=194';
+import { TUNING } from '../tuning.js?v=195';
+import { create, update } from '../sim/teach.js?v=195';
+import { labelTexture, sprite, setPicture, onto } from './pickups.js?v=195';
+import { t as say } from '../ui.js?v=195';
 
 const T = TUNING, MAX = 4;
 

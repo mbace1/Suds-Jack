@@ -9,6 +9,8 @@ export default {
   hp: 3,
   speed: 4.5,             // its first slide
   color: 0xcfeaff,
+  // v195: a dark heart in the pale ice, or it was lost on its own floor (render/gel.js markGel)
+  mark: { kind: 'core', color: 0x143080, r: 0.48, y: 0.85, soft: 0.13, solid: 0.9 },
   bulletColor: null,
   fireInterval: null,
   contact: true,

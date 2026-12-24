@@ -4,7 +4,7 @@
 // round a floor props stand on, and the few shapes more than one set makes
 import * as THREE from 'three/webgpu';
 import { Fn, float, vec2, vec3, fract, sin, cos, dot, floor as tfloor, mix, length, min, max, abs, atan, fwidth, smoothstep, step, uniform, attribute, instanceIndex, normalView, positionLocal, positionGeometry } from 'three/tsl';
-import { GEL_TIME } from './gel.js?v=194';
+import { GEL_TIME } from './gel.js?v=195';
 
 // a hash and value noise on the world plane, cheap enough for a picture
 export const hash = (p) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453));
@@ -203,7 +203,8 @@ export function ledgeMesh(sc, blocks, mat) {
 
 // the thin glowing line where the floor stops, all four sides
 export function edgeLine(sc, hx, hz, E) {
-  const mat = new THREE.MeshBasicNodeMaterial({ color: new THREE.Color(E.color).multiplyScalar(E.glow ?? 1) });
+  const mat = new THREE.MeshBasicNodeMaterial();
+  mat.colorNode = vec3(...new THREE.Color(E.color).multiplyScalar(E.glow ?? 1).toArray()).mul(sc.edgeK);   // v195: dimmed once the walls have left it
   return sc._add(new THREE.Mesh(frameGeometry(hx, hz, 0, E.width, E.height), mat));
 }
 

@@ -5,8 +5,8 @@
 // gates and, in a CUT room, through bodies, and gets out of the way of what is
 // coming by looking ahead (plan() below). Moved here from room-tiers.mjs in v42
 // so the passes play the same game.
-import { TUNING as T } from '../js/tuning.js?v=31';
-import { strands } from '../js/sim/formation.js?v=194';
+import { TUNING as T } from '../js/tuning.js?v=195';
+import { strands } from '../js/sim/formation.js?v=195';
 
 // v56 (owner, 2026-10-28: "Better line bots"): every skill looks AHEAD the way
 // v55's expert did, because a person reads a bullet's line and a hopper's tell,
@@ -150,8 +150,9 @@ export function think(w, mem, K) {
       if (style === 'kite') { const side = mem.orbit ??= mem.rnd() < 0.5 ? -1 : 1; mx += (-(target.z - h.z) / td) * 0.9 * side; mz += ((target.x - h.x) / td) * 0.9 * side; }
     }
     // v46: a BULWARK's plate faces you and turns slower than you can go round
-    // it, so a player who reads it circles for its side (the campaign only, as above)
-    if (target.kind === 'bulwark' && w.mode === 'campaign' && (K.reads ?? 0) > ((mem.rnd?.() ?? 0.5))) {
+    // it, so a player who reads it circles for its side (v195: in every mode; until then the campaign only, and
+    // ARCADE's bots stood shooting its plate)
+    if (target.kind === 'bulwark' && (K.reads ?? 0) > ((mem.rnd?.() ?? 0.5))) {
       const dx = target.x - h.x, dz = target.z - h.z, side = mem.circle ??= 1;
       if ((-dx / td) * target.faceX + (-dz / td) * target.faceZ > 0.5) { mx += (-dz / td) * (K.circle ?? 1.6) * side; mz += (dx / td) * (K.circle ?? 1.6) * side; }
     }
@@ -172,7 +173,7 @@ export function think(w, mem, K) {
   if (target) {
     const lead = off.has('aim') ? 0 : td / T.bullets.heroSpeed; ax = target.x + (target.velX || 0) * lead - h.x; az = target.z + (target.velZ || 0) * lead - h.z;
     // v46: at a BULWARK's plate a reader aims for its rim, where a grazing shot lands outside the plate's arc
-    if (target.kind === 'bulwark' && w.mode === 'campaign' && (K.reads ?? 0) >= 0.5 && (-ax * target.faceX - az * target.faceZ) / (Math.hypot(ax, az) || 1) > 0.5) {
+    if (target.kind === 'bulwark' && (K.reads ?? 0) >= 0.5 && (-ax * target.faceX - az * target.faceZ) / (Math.hypot(ax, az) || 1) > 0.5) {
       const l = Math.hypot(ax, az) || 1, off = (target.r + 0.15) * 0.95 * (mem.circle ?? 1);
       ax += (-az / l) * off; az += (ax / l) * off;
     }

@@ -32,6 +32,8 @@
 // pop. The core drives every gel's `mat.gel`, so this look hands it stand-in
 // uniforms and keeps the real ones at rest. A cube killed mid-flop snaps
 // upright as it pops (enemy.js:3015).
+import { under } from '../closing.js?v=195';
+
 const DEG = Math.PI / 180;
 let GEO = null;            // one rounded cube for every view
 let POOL = null;           // the slime on the floor, one per scene
@@ -154,6 +156,10 @@ function slimePool(ctx) {
   const sMat = new THREE.MeshBasicNodeMaterial({ color: K.slimeColor, transparent: true, depthWrite: false });
   const age = now.sub(TSL.attribute('aBorn', 'float'));
   sMat.opacityNode = TSL.float(K.slimeOpacity).mul(TSL.clamp(TSL.float(1).sub(age.div(K.slimeLife)), 0, 1)).mul(TSL.step(0, age));
+  // v195: a splat past the floor's edge as it stands went down with the floor (render/closing.js `under`)
+  const box = TSL.uniform(new THREE.Vector3(1e4, 1e4, 1)), disc = TSL.uniform(new THREE.Vector3(0, 0, 1e4)), at = TSL.positionWorld.xz;
+  const past = TSL.max(TSL.max(TSL.abs(at.x).sub(box.x), TSL.abs(at.y).sub(box.y)), TSL.length(at.sub(disc.xy)).sub(disc.z));
+  sMat.opacityNode = sMat.opacityNode.mul(TSL.mix(1, box.z, TSL.clamp(past.div(0.4), 0, 1)));
   const splats = new THREE.InstancedMesh(sGeo, sMat, K.slimeCap);
   splats.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   splats.frustumCulled = false; splats.renderOrder = -1;
@@ -186,6 +192,7 @@ function slimePool(ctx) {
     if (P.frame === wall) return;
     if (P.frame >= 0) P.now.value += clamp(wall - P.frame, 0, K.slimeLife);
     P.frame = wall;
+    box.value.set(under.hx, under.hz, under.lie); disc.value.set(under.x, under.z, under.r);
     if (P.world) P.simT = P.world.time;
   };
   return (POOL = P);
