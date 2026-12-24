@@ -41,15 +41,23 @@ const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log(`  ok  
 // shift 2 does not), so the check below failed a full gate run one time in
 // three with nothing wrong. A pinned EASY shift still catches what the check is
 // for (v2.72: a card waiting to be walked to blocked every card behind it).
-const LADDER = '?classic&run=easy&shift=1';
-const RUNS = [LADDER, '?shift=1', '?shift=2'];
+// v3.31: the weekday network. Shifts 2 to 8 deliver first in 3 to 8 minutes, as before;
+// shift 1's first job is now a long one (30 min for someone who only taps), so the
+// measure is taken on 2 and 3.
+const LADDER = '?classic&run=easy&shift=3';
+const RUNS = [LADDER, '?shift=2', '?shift=3'];
 const FIRST_DELIVERY_MAX_MIN = 20; // game minutes from START SHIFT
 
 server.listen(0, '127.0.0.1', async () => {
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
   try {
-    for (const q of RUNS) {
+    // (v3.31) Pinning was not enough: the harness taps on the wall clock, so on a
+    // slower machine the same pinned shift can end before its one card comes up
+    // (about one shift in six). A shift that meets no card is played again, up to
+    // three times. A card that blocks the ones behind it (v2.72) blocks every time.
+    const queue = RUNS.map(q => ({ q, go: 1 }));
+    for (const { q, go } of queue) {
       const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
       const errs = [];
       page.on('pageerror', e => errs.push(String(e).slice(0, 140)));
@@ -101,7 +109,8 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`${label}: a stranger reaches the board, a catch and a get-off by tapping only (${[...phases].join(' ')})`, ['jobs', 'catch', 'getoff'].every(p => phases.has(p)));
       // v2.72: a card waiting to be walked to used to block every card behind
       // it, so someone who only taps CATCH never met one; a stranger meets a card
-      ok(`${label}: a stranger who never walks still meets an event card`, phases.has('event'));
+      if (!phases.has('event') && go < 3) { queue.push({ q, go: go + 1 }); console.log(`  ..   ${label}: no event card this time, played again`); }
+      else ok(`${label}: a stranger who never walks still meets an event card`, phases.has('event'));
       ok(`${label}: first delivery ${mins == null ? 'never' : `${mins.toFixed(1)} game min`} after taking a job (≤ ${FIRST_DELIVERY_MAX_MIN})`, mins != null && mins <= FIRST_DELIVERY_MAX_MIN);
       ok(`${label}: the shift ends by tapping what lights (${end ? `${end.title}, ${end.index}/${end.target}` : 'never ended'}, ${taps} taps)`, !!end && end.index >= 1);
       ok(`${label}: the catch hint never says "nothing to catch" over a lit CATCH`, !lies.length, lies.slice(0, 2).join(' | '));

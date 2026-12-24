@@ -31,7 +31,7 @@
 // the same caveat toko/'s packs carry. test/lang.cjs plays real shifts in
 // Finnish and fails on any English left on screen, which is what keeps a new
 // English line from shipping silently untranslated.
-import { WHO, WANT, TWIST } from './modules.js?v=3';
+import { WHO, WANT, TWIST } from './modules.js?v=4';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 
@@ -447,6 +447,7 @@ export const FI = new Map(Object.entries({
   "earned": "ansaittu",
   "sold": "myyty",
   "delivered": "toimitettu",
+  "straight there": "suoraan perille", "too late": "liian myöhään", "the shift ends first": "vuoro päättyy ensin", "she gets there first": "hän ehtii ensin",
   "WHAT YOU CARRIED": "MITÄ KANNOIT",
   "A seagull lands on your parcel and looks at you like you owe it money.": "Lokki laskeutuu pakettisi päälle ja katsoo sinua kuin olisit sille velkaa.",
   "Shoo it": "Hätistä se",
@@ -719,7 +720,14 @@ export const FI = new Map(Object.entries({
   "Stand your ground": "Pidä pintasi",
   "They leave. Respect has been earned.": "Ne lähtevät. Kunnioitus on ansaittu.",
   "One of them takes your pulla. The other takes notes.": "Toinen vie pullasi. Toinen tekee muistiinpanoja.",
-  "Dispatch here. Three today. Don't shake the blue one.": "Täällä ajojärjestely. Kolme tänään. Älä ravista sinistä.",
+  // the missions, as their title tells them (v3.31)
+  "Flowers to the Opera, a reply across town, and a cake for the station. She will remember who helped.": "Kukkia Oopperalle, vastaus kaupungin toiselle laidalle ja kakku asemalle. Hän muistaa kyllä, kuka auttoi.",
+  "Programmes to Katajanokka, post for the ferries, and something on a bench that is not yours.": "Käsiohjelmia Katajanokalle, postia laivoille ja penkillä jotain, mikä ei ole sinun.",
+  "Tools for the towers, a parcel for the gallery, and the market before it shuts.": "Työkaluja tornitaloille, paketti galleriaan ja tori ennen kuin se sulkeutuu.",
+  "The ferries' post, a crate along the shore, and a delivery to the canal.": "Laivojen posti, laatikko rantaa pitkin ja toimitus kanavalle.",
+  "The other courier wants the first one. The second has no address, only a sticker. The third is yours to pick.": "Toinen lähetti haluaa ensimmäisen. Toisessa ei ole osoitetta, vain tarra. Kolmannen saat valita itse.",
+  "Kebabs for Kallio, a contract before midnight, and something that hums. Half the trams, and one with no number.": "Kebabia Kallioon, sopimus ennen keskiyötä ja jotain, mikä hyrisee. Puolet ratikoista, ja yksi ilman numeroa.",
+  "Dispatch here. The bag is full today. Don't shake the blue one.": "Täällä ajojärjestely. Laukku on tänään täynnä. Älä ravista sinistä.",
   "Noted": "Selvä",
   "Dispatch hangs up before you can ask which one is blue.": "Ajojärjestely sulkee puhelimen ennen kuin ehdit kysyä, mikä niistä on sininen.",
   "What's in it?": "Mitä siinä on?",
@@ -733,7 +741,7 @@ export const FI = new Map(Object.entries({
   "Aino was expecting you. There is coffee.": "Aino odotti sinua. Kahvi on keitetty.",
   "Send the other courier": "Lähetä se toinen lähetti",
   "Dispatch sighs. \"She will be disappointed.\"": "Ajojärjestely huokaa. \"Hän pettyy.\"",
-  "Dispatch here. Three today. And one for the east, if you ever find it.": "Täällä ajojärjestely. Kolme tänään. Ja yksi itään, jos joskus löydät sen.",
+  "Dispatch here. The bag is full today. And one for the east, if you ever find it.": "Täällä ajojärjestely. Laukku on tänään täynnä. Ja yksi itään, jos joskus löydät sen.",
   "The line goes quiet for a moment longer than it should.": "Linja on hiljaa hetken pidempään kuin pitäisi.",
   "East of where?": "Minkä itäpuolelle?",
   "\"No line goes there.\" Dispatch hangs up.": "\"Sinne ei mene mikään linja.\" Ajojärjestely sulkee puhelimen.",
@@ -788,7 +796,9 @@ const PATTERNS = [
   [/^A sealed parcel\. Ride the (\S+)\.$/, 'Sinetöity paketti. Aja linjalla $1.'],
   [/^Ride the (\S+) and watch$/, 'Aja linjalla $1 ja katso'],
   [/^The kiosk knows\. It is (.+)\.$/, 'Kioski tietää. Se on $1.'],
-  [/^beat (\d\d:\d\d)$/, 'ehdi ennen $1'], [/^beat her by (\d\d:\d\d)$/, 'ehdi ennen $1'],
+  [/^(.+[.]) (Three|Four|Five) jobs\. Two late drops and the errand is lost; between jobs, pick a perk\.$/, (m, a, n) => `${FI.get(a) || a} ${{ Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' }[n]} keikkaa. Kaksi myöhästynyttä toimitusta ja tehtävä on menetetty; keikkojen välissä valitse etu.`],
+  [/^The same errand for everyone today\. (.+) Two late drops and it is lost; every perk is in the pool\. Your first finish stands\.$/, (m, a) => `Sama tehtävä kaikille tänään. ${FI.get(a) || a} Kaksi myöhästynyttä toimitusta ja se on menetetty; kaikki edut ovat mukana. Ensimmäinen suorituksesi jää voimaan.`],
+  [/^beat (\d\d:\d\d)$/, 'ehdi ennen $1'], [/^beat her (\d+:\d\d)$/, 'ehdi ensin $1'], [/^FEES (×[\d.]+)$/, 'PALKKIOT $1'], [/^CLOCKS (×[\d.]+)$/, 'KELLOT $1'],
   [/^Aboard the (\S+), the label makes sense: (.+)\.$/, 'Linjalla $1 tarra alkaa tehdä järkeä: $2.'],
   [/^(Riikka|Seppo|Mirja|Tuomas|Anneli|Kaarlo) tips €(\d+)$/, '$1 antaa $2 € tippiä'],
   [/^SEALED · (\S+)$/, 'SINETÖITY · $1'],
@@ -809,11 +819,17 @@ const PATTERNS = [
   [/^A march on Mannerheimintie, by the Parliament House\. The (\S+) is halted\.$/, 'Mielenosoitus Mannerheimintiellä, eduskuntatalon kohdalla. Linja $1 on pysäytetty.'],
   [/^(\d+) min left$/, '$1 min jäljellä'],
   [/^late by (\d+) min$/, 'myöhässä $1 min'],
+  // the journey's clock, to the second, and where a route button leaves you
+  [/^(\d+:\d\d) left$/, '$1 jäljellä'],
+  [/^late by (\d+:\d\d)$/, 'myöhässä $1'],
+  [/^about (\d+) min to the drop$/, 'noin $1 min perille'],
+  [/^then (.+)$/, 'sitten $1'],
   [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\. (Two|Three) late drops and the shift is lost; between jobs, pick a perk\.$/, (m, n, h, mm, k) => `${({ Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' })[n]} toimitusta ennen kello ${Number(h)}.${mm}. ${({ Two: 'Kaksi', Three: 'Kolme' })[k]} myöhästymistä ja vuoro on menetetty; keikkojen välissä valitse etu.`],
   [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\. Between jobs, pick a perk\.$/, (m, n, h, mm) => `${({ Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' })[n]} toimitusta ennen kello ${Number(h)}.${mm}. Keikkojen välissä valitse etu.`],
   [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\.?$/, (m, n, h, mm) => `${({ Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' })[n]} toimitusta ennen kello ${Number(h)}.${mm}.`],
   // v2.73: the ladder — a run's name inside a line is translated with it
   [/^(\d+) jobs$/, '$1 keikkaa'],
+  [/^(MEDIUM|HARD|NIGHT) opens when (EASY|MEDIUM|HARD) is done$/, (m, a, b) => `${FI.get(a)} aukeaa, kun ${FI.get(b)} on suoritettu`],
   [/^finish (EASY|MEDIUM|HARD|NIGHT) to open$/, (m, a) => `aukeaa, kun ${FI.get(a)} on suoritettu`],
   // v3.14 — missions (missions.js): a locked one, its jobs, a strike, the draft
   [/^finish (AINO'S MORNING|LOST AND FOUND|EAST OF THE BRIDGE|THE HARBOUR ROUND|THE STICKER) to open$/, (m, a) => `aukeaa, kun ${FI.get(a)} on suoritettu`],
@@ -872,7 +888,7 @@ const PATTERNS = [
   [/^GET OFF lights at (.+)\.$/, 'JÄÄ POIS syttyy pysäkillä $1.'],
   [/^(\S+) is coming for it$/, '$1 tulee hakemaan sen'],
   [/^(\S+) took the (.+) job\.$/, '$1 vei keikan: $2.'],
-  [/^(\S+) delivered$/, '$1 toimitti'],
+  [/^([^\s·]\S*) delivered$/, '$1 toimitti'],   // a name; "· delivered" on the end card is the parcel
   [/^took (.+)$/, 'vei $1'],
   [/^(\d+) days running$/, '$1 päivää putkeen'],
   [/^practice — today's result stands at (.+)$/, 'harjoitus — päivän tulos on $1'],

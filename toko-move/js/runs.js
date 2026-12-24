@@ -18,28 +18,30 @@
 // long a deadline, which parcels, and whether the rival and the sealed parcel
 // are in it.
 //
-// MEASURED, not guessed. Since v3.0 the runs are played as the card journey
-// (journey.js), and `node test/journey.mjs` holds these bands: sixty fresh
-// shifts of each run, a bot that reads the board (the hop that leaves the
-// least to go) and one that taps the left button every time — completed,
-// reader / left-tapper (on time in brackets), since v3.16:
-//   EASY   3 jobs, short board, ×1.5          60/60 (60) · 60/60 (58)
-//   MEDIUM 4 jobs, reach 16, a march, 3 strikes 53/60 (39) · 46/60 (24)
-//   HARD   5 jobs, rush, a line halted, ×0.9   52/60 (21) · 44/60  (5)
-//   NIGHT  5 jobs from 23:00, ×2 waits, 2 strikes 43/60 (20) · 27/60 (12)
-// v3.16 (owner: "yes to all runs, modifiers, perks. Let's test all, plan to fit
-// the design") put the missions' levers on every run: a perk drafted between
-// jobs (`perks`), a job that comes in two at once (`forks`, the job index it
-// falls on) and strikes (`strikes`: late drops that end the shift). Perks alone
-// made every rung easier (HARD's reader 47 → 58 of 60 on another block, NIGHT's
-// tapper above HARD's), so HARD's clock is 0.9 and NIGHT strikes out on two:
-// the ladder keeps its shape, and a tapper is stopped higher up each rung.
-// so a player who reads the board clears the ladder, and one who taps the
-// first thing on it is stopped higher up each rung. `reach` is how far a job
-// may send you (minutes of the best route); EASY's short board is the nearest
-// third of the city. Par is the reader's 70th percentile of completed scores,
-// so three stars ask for a good shift. (v2.73 measured the same ladder in the
-// real-time game with test/shifts.cjs; ?classic still plays it, on these pars.)
+// MEASURED, not guessed. The runs are played as the card journey (journey.js),
+// and `node test/journey.mjs` holds these bands: four hundred fresh shifts of
+// each run by the test players (test/bots.mjs). Completed, since v3.31:
+//              careful  reader  beginner  left  greedy  nosy    before: left  greedy  nosy
+//   EASY          100     100      100     100     100   100            100     100   100
+//   MEDIUM        100     100       98      98      97    98             81      78    89
+//   HARD           99     100       89      91      72    72             62      18    37
+//   NIGHT          99      99       84      81      33    43             40      12    30
+// v3.31 made the numbers honest: a clock is set from the parcel's OWN best route
+// (a fragile one was timed on the metro it may not ride) and from the wait a card
+// really draws, rush and snow included; a route knows both, and the line that is
+// held. The same offer has 4 % more time on EASY and about a third more on the
+// others: a tenth for a letter, close to double for market goods. Nothing was
+// tightened back: the ruling (DESIGN.md §6) is that base pressure does not fail a
+// careful courier. The shiny options do, and a tapper is still stopped higher up
+// each rung. The other courier's pace came down with it (`race.pace`): a racer
+// who taps the first button beats her 66 times in 100 on MEDIUM and 56 on HARD.
+// The levers (v3.16): a perk drafted between jobs (`perks`), a job that comes in
+// two at once (`forks`, the job index it falls on) and strikes (`strikes`: late
+// drops that end the shift). `reach` is how far a job may send you (minutes of
+// the best route its parcel can take); EASY's short board is the nearest third
+// of the city. Par is the reader's 70th percentile of completed scores, so three
+// stars ask for a good shift. (v2.73 measured the same ladder in the real-time
+// game with test/shifts.cjs; ?classic still plays it, on these pars.)
 
 // Pure apart from the save: test/runs.mjs holds it in bare node.
 
@@ -48,25 +50,25 @@ export const RUNS = [
     blurb: 'Three plain parcels, a generous clock, a quiet city.',
     target: 3, deadline: 1.5, cargo: ['documents', 'parts'], board: 'short', encounters: 1, places: ['stop', 'aboard'],
     moods: { opportunity: 3, info: 2, warning: 0, notice: 0 }, disruptions: 0,
-    rush: 'off', weather: 'clear', cityDay: false, rival: false, sealed: false, par: 65,
+    rush: 'off', weather: 'clear', cityDay: false, rival: false, sealed: false, par: 70,
     tones: { fun: 1 }, skies: ['clear'], cards: 3, perks: true, forks: [1] },
   { id: 'medium', name: 'MEDIUM', title: 'A morning', glyph: '②',
     blurb: 'Four jobs, every kind of parcel, the morning rush, and the city happening to you.',
     target: 4, deadline: 1, cargo: null, encounters: 3, moods: null,
-    rush: null, weather: null, cityDay: true, rival: true, sealed: true, reach: 16, par: 120, race: { pace: 1.2 },
+    rush: null, weather: null, cityDay: true, rival: true, sealed: true, reach: 16, par: 130, race: { pace: 1.05 },
     march: { every: 2, atMin: 12, minutes: [20, 32], recoverJobs: 2 }, perks: true, forks: [3], strikes: 3,
     tones: { fun: 3, risky: 1 }, skies: ['clear', 'rain', 'snow'], cards: 4 },
   { id: 'hard', name: 'HARD', title: 'Rush hour, one line down', glyph: '③',
     blurb: 'Five jobs at the height of the rush, with one tram line halted.',
     target: 5, deadline: 0.9, cargo: null, encounters: 3, moods: { warning: 2, notice: 2 },
     headway: 0.6, rush: 'max', weather: null, cityDay: false,
-    halt: { atMin: 10, recoverJobs: 2, minutes: [28, 44] }, rival: true, sealed: true, reach: 14, par: 140, race: { pace: 1.1 },
+    halt: { atMin: 10, recoverJobs: 2, minutes: [28, 44] }, rival: true, sealed: true, reach: 14, par: 160, race: { pace: 0.95 },
     tones: { risky: 3, fun: 1 }, skies: ['snow', 'rain'], cards: 5, perks: true, forks: [3], strikes: 3 },
   { id: 'night', name: 'NIGHT', title: 'Last service', glyph: '☾',
     blurb: 'Five jobs from 23:00, half the trams, the lines lit like neon.',
     target: 5, deadline: 0.9, cargo: null, encounters: 3, moods: { info: 2, notice: 2, opportunity: 0.5 },
     skin: 'night', startHour: 23, headway: 2, rush: 'off', weather: 'clear', cityDay: false,
-    rival: true, sealed: true, reach: 16, par: 155,
+    rival: true, sealed: true, reach: 16, par: 170,
     tones: { scary: 3, risky: 1 }, skies: ['fog', 'rain', 'snow'], cards: 5, perks: true, forks: [3], strikes: 2 },
 ];
 // THE LONG SHIFT (v3.26; owner: "the game actually becomes like a roguelike,
@@ -79,8 +81,8 @@ export const RUNS = [
 export const LONG = { id: 'long', name: 'THE LONG SHIFT', short: '∞ LONG', title: 'Until you drop', glyph: '∞', endless: true,
   blurb: 'Jobs keep coming. Every clock a little shorter than the last. Three late drops and it is over.',
   target: 99, deadline: 1.1, ramp: 0.94, shiftMin: 180, cargo: null, encounters: 3, moods: null,
-  rush: null, weather: null, cityDay: true, rival: true, sealed: false, reach: 16, race: { pace: 1.2 },
-  perks: true, forks: [2, 5, 8, 11, 14, 17], strikes: 3, stars: [5, 10, 15], par: 0,
+  rush: null, weather: null, cityDay: true, rival: true, sealed: false, reach: 16, race: { pace: 1 },
+  perks: true, forks: [2, 5, 8, 11, 14, 17], strikes: 3, stars: [5, 11, 17], par: 0,
   tones: { fun: 2, risky: 2, scary: 1 }, skies: ['clear', 'clear', 'snow', 'rain'], cards: 24, opens: 'easy' };
 export const BY_ID = Object.fromEntries([...RUNS, LONG].map(r => [r.id, r]));
 export const ORDER = RUNS.map(r => r.id);

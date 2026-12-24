@@ -53,7 +53,7 @@ const play = (m, seed, pick = () => 0) => { const s = J.newRun(net, M.missionRun
   return { s, ...seen }; };
 // (v3.18: a dispatch is taken as it comes; a perk, the second; a taxi's euros weigh 25 s each)
 const reader = (s, c) => { if (c.kind === 'dispatch' && !c.fork) return 0; if (c.kind !== 'route') return Math.min(1, c.options.length - 1); let bi = 0, bv = Infinity;
-  c.options.forEach((o, i) => { const h = o.hop, v = h ? h.price + (s.best[h.to ?? s.at]?.[s.job.to] ?? 0) + Math.max(0, -(h.cash || 0)) * 25 : 1e9; if (v < bv) { bv = v; bi = i; } }); return bi; };
+  c.options.forEach((o, i) => { const h = o.hop, v = h ? h.total + Math.max(0, -(h.cash || 0)) * 25 : 1e9; if (v < bv) { bv = v; bi = i; } }); return bi; };
 
 const a = play(M.MISSIONS[1], 7), b = play(M.MISSIONS[1], 7);
 ok(JSON.stringify([a.cards, a.drops]) === JSON.stringify([b.cards, b.drops]), 'the same seed is the same version of the mission');

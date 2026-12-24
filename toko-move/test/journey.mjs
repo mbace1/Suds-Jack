@@ -2,14 +2,18 @@
 // network it is played on, the card grammar, the rules a hop keeps, the clock
 // that moves only by what you choose and what happens, the halt, Act 1's deck
 // (tones, stakes, odds as words, sales and contents), the weather, the euros,
-// the trams (look only), and the ladder's difficulty bands — measured by two
-// bots over sixty fresh shifts of every run, the numbers runs.js quotes.
+// the trams (look only), the honest numbers (v3.31: clocks, routes and the time
+// to the drop that know the parcel), and the ladder's difficulty bands —
+// measured by the test players (bots.mjs) over four hundred fresh shifts of
+// every run, the numbers runs.js quotes.
 //
 //   node toko-move/test/journey.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as J from '../js/journey.js';
-import { RUNS, BY_ID } from '../js/runs.js';
+import { RUNS, BY_ID, LONG } from '../js/runs.js';
+import { MISSIONS, missionRun } from '../js/missions.js';
+import { BOTS, play as shift, lossOf, tally as count } from './bots.mjs';
 import { buildRealHelsinki } from '../js/real-helsinki.js';
 import { MOODS } from '../js/events.js';
 import { CARGO } from '../js/deliveries.js';
@@ -28,18 +32,8 @@ ok(net.lines.every(l => l.sourceId), 'every line knows its HSL geometry (the boa
   ok(ids.every(a => ids.every(b => Number.isFinite(best[a][b]))), 'every place reaches every other');
   ok(ids.every(a => best[a][a] === 0) && J.bestTable(net, { headway: 2 }).lasipalatsi.kamppi >= best.lasipalatsi.kamppi, 'half the trams is never faster'); }
 
-// ── 2. a bot, two ways to play
-const POLICIES = {
-  // reads the board: the hop that leaves the least to go; the cheapest card
-  // (v3.18: a taxi's euros weigh 25 s each — the reader reads the price as well as the clock)
-  reader: c => c.kind === 'route' && c.options[0].hop ? c.options.map((o, k) => [o.hop.total + Math.max(0, -(o.hop.cash || 0)) * 25, k]).sort((a, b) => a[0] - b[0])[0][1]
-    : c.kind === 'story' || c.kind === 'halt' ? c.options.map((o, k) => [o.price + (/job gone/.test(`${o.stakes?.win} ${o.stakes?.sure}`) ? 1e6 : 0), k]).sort((a, b) => a[0] - b[0])[0][1] : 0,
-  left: () => 0,
-};
-const play = (run, seed, policy, watch = null) => { const s = J.newRun(net, run, seed); let steps = 0;
-  const outs = [];
-  while (s.phase !== 'end' && steps++ < 500) { const c = J.card(net, s); if (!c) break; watch?.(c, s); const r = J.choose(net, s, POLICIES[policy](c, s)); if (r.error) throw new Error(`${run.id} ${seed}: ${r.error}`); outs.push(r); }
-  return { s, steps, outs }; };
+// ── 2. the players (bots.mjs): one set, for every gate
+const play = (run, seed, who, watch = null) => shift(J, net, run, seed, who, { watch, max: 500 });
 
 // ── 3. the card grammar (art bible §4): one mood, one line, three priced buttons (v3.18:
 // two regular, the third sometimes special or very special)
@@ -50,6 +44,7 @@ const play = (run, seed, policy, watch = null) => { const s = J.newRun(net, run,
     for (const o of c.options) tiers[o.tier || 'regular'] = (tiers[o.tier || 'regular'] || 0) + 1;
     if (c.options.slice(0, 2).some(o => o.tier === 'very')) bad.push(`${c.kind}: a very special option that is not the third`);
     if (c.options.some(o => !o.label || !(o.price >= 0) || o.price % 10)) bad.push(`price ${c.kind}`);
+    if (new Set(c.options.map(o => o.label)).size !== c.options.length) bad.push(`the same button twice: ${c.options.map(o => o.label)}`);
     if (c.kind === 'route') { routes++; if (c.options.length === 3) twoRoute++;
       const reg = c.options.slice(0, 2).filter(o => ['ride', 'walk'].includes(o.hop?.kind)).map(o => o.price); if (reg.length === 2 && reg[0] > reg[1]) bad.push('the cheaper hop is not on the left');
       const rule = CARGO[s.job.cargo] || {};
@@ -97,7 +92,7 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
     while (s.phase !== 'end' && steps++ < 500) { const c = J.card(net, s);
       if (c.kind === 'halt') { met++; ok(c.text.includes(s.halt.family) && c.options[1].price === Math.round((s.halt.until - s.clock) / 10) * 10, 'the halt card names the family and prices the wait honestly');
         const i = k % 2; J.choose(net, s, i); if (i) { waited++; ok(s.halt.lifted && !J.halted(s, s.halt.family), 'waiting it out lifts it'); } else around++; continue; }
-      J.choose(net, s, POLICIES.reader(c, s)); } }
+      J.choose(net, s, BOTS.reader(c, s)); } }
   ok(met >= 15 && waited && around, `the halt is met (${met} of 60 shifts), both ways out are taken`);
   ok(['easy', 'night'].every(id => Array.from({ length: 20 }, (_, k) => J.newRun(net, BY_ID[id], 1 + k)).every(s => !s.halt)), 'EASY and NIGHT never halt a line'); }
 
@@ -206,13 +201,13 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
         ok(s.score === score + r.reveal.sold.cash && s.sold === 1 && s.trust === 0.85 && s.done === 0 + s.results.length, `the cash lands, the job is gone, fees after are ×0.85 (€${r.reveal.sold.cash})`);
         ok(s.phase === 'dispatch' && s.offer && s.offer.fee === Math.round(J.feeOf(s.offer) * 0.85 * (s.dayFee || 1)), `and dispatch offers the next job at the lower fee (€${s.offer.fee})`);
         break; }
-      J.choose(net, s, POLICIES.reader(c, s)); } }
+      J.choose(net, s, BOTS.reader(c, s)); } }
   ok(done === 1, 'a buyer is met and sold to'); }
 
 // ── 11. the money (ACT1.md §2): a fee in euros; the job's multiplier moves it
 { ok(J.feeOf({ best: 600, cargo: 'parts' }) === 19 && J.feeOf({ best: 600, cargo: 'equipment' }) === 28 && J.feeOf({ best: 600, cargo: 'documents' }) === 16, 'ten minutes pays €19 for parts, €28 for equipment (large), €16 for documents (small)');
   const s = J.newRun(net, BY_ID.easy, 31); ok(s.offer.fee === Math.round(J.feeOf(s.offer) * (s.dayFee || 1)) && J.card(net, s).options[0].stakes?.sure?.join() === `€${s.offer.fee}`, `Take it says the fee (€${s.offer.fee})`);
-  let out = null, st = 0, fee = 0, cargo = null; while (!out && st++ < 100) { const c = J.card(net, s); const r = J.choose(net, s, POLICIES.reader(c, s)); if (s.job) { fee = s.job.fee; cargo = s.job.cargo; } if (r.delivered) out = r.delivered; }
+  let out = null, st = 0, fee = 0, cargo = null; while (!out && st++ < 100) { const c = J.card(net, s); const r = J.choose(net, s, BOTS.reader(c, s)); if (s.job) { fee = s.job.fee; cargo = s.job.cargo; } if (r.delivered) out = r.delivered; }
   ok(out && !out.late && out.pay === Math.round(fee * out.mult), `the first drop on time pays its fee × the job's multiplier (€${fee} ×${out?.mult} = €${out?.pay})`);
   ok(out && CONTENTS[cargo].includes(out.contents), `and the drop names what was inside ("${out?.contents}")`); }
 { let named = 0, all = 0; for (const run of RUNS) for (let k = 1; k <= 30; k++) for (const r of play(run, 40000 + k, 'reader').outs) if (r.delivered) { all++; if (r.delivered.contents) named++; }
@@ -269,9 +264,11 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
   { const s = J.newRun(net, BY_ID.easy, 5, { memory: { runs: 3 } }); let met = null, steps = 0;
     while (s.phase !== 'end' && steps++ < 500) { const c = J.card(net, s); if (!c) break; if (c.id === 'dispatch1') met = c; J.choose(net, s, c.id === 'dispatch1' ? 1 : 0); }
     ok(!!met && s.keep.dispatch === 1, `Dispatch's first step is met on a second run, and kept (${JSON.stringify(s.keep)})`); }
-  { const s = J.newRun(net, { ...BY_ID.easy, days: false }, 5, { memory: { runs: 3, ticket: 1 } }); let met = false, steps = 0;
-    while (s.phase !== 'end' && steps++ < 500) { const c = J.card(net, s); if (!c) break; if (c.id === 'inspector1987') met = true; J.choose(net, s, 0); }
-    ok(met && s.keep.ticket === 2, 'the inspector asks about the ticket, once: the arc closes'); }
+  // (he is aboard, so a shift that walks to every drop never meets him: twenty shifts, not one pinned seed)
+  { let met = 0, closed = 0;
+    for (let k = 1; k <= 20; k++) { let seen = 0; const { s } = shift(J, net, BY_ID.easy, k, 'left', { memory: { runs: 3, ticket: 1 }, watch: c => { if (c.id === 'inspector1987') seen++; } });
+      if (seen) met++; if (seen <= 1 && (s.keep.ticket === 2) === (seen === 1)) closed++; }
+    ok(met >= 10 && closed === 20, `the inspector asks about the ticket, once: the arc closes (met on ${met} of 20 shifts)`); }
   // in a run: a callback is dealt only after its choice, and then it comes
   let after = 0, before = 0, granny = 0;
   for (const run of RUNS) for (let k = 1; k <= 120; k++) { const s = J.newRun(net, run, 3000 + k); const seen = []; let steps = 0;
@@ -291,7 +288,7 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
   ok([...Array(20)].every((_, k) => J.newRun(net, BY_ID.easy, k + 1).rivalJob === -1 && J.newRun(net, BY_ID.night, k + 1).rivalJob === -1), 'no race on EASY or NIGHT');
   ok([...Array(20)].every((_, k) => [1, 2].includes(J.newRun(net, BY_ID.medium, k + 1).rivalJob) && [1, 2].includes(J.newRun(net, BY_ID.hard, k + 1).rivalJob)), 'one race a run on MEDIUM and HARD, on a middle job');
   let card = null, won = 0, lost = 0, fair = true;
-  for (const run of [BY_ID.medium, BY_ID.hard]) for (let k = 1; k <= 40; k++) for (const o of runTo(J.newRun(net, run, 4000 + k), (c, s) => POLICIES[k % 2 ? 'reader' : 'left'](c, s))) {
+  for (const run of [BY_ID.medium, BY_ID.hard]) for (let k = 1; k <= 40; k++) for (const o of runTo(J.newRun(net, run, 4000 + k), (c, s) => BOTS[k % 2 ? 'reader' : 'left'](c, s))) {
     if (o.c.rival && !card) card = o.c;
     const d = o.r.delivered; if (d?.race) { if (d.race === 'won') won++; else lost++; if ((d.race === 'won') !== (d.took <= d.eta)) fair = false; } }
   ok(!!card && /The other courier wants it too\.$/.test(card.text) && card.options[0].label === 'Race her' && /^beat \d\d:\d\d$/.test(card.options[0].stakes.odds), `the race is a card with its clock on the button (${card?.options[0].stakes.odds})`);
@@ -319,20 +316,109 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
   ok(notes > 0, `a sealed drop writes the notebook (${notes} lines over the runs)`);
 }
 
-// ── 16. THE BANDS (runs.js quotes these): sixty fresh shifts of every run
-const SEEDS = Array.from({ length: 60 }, (_, k) => 1000 + (k + 1) * 37);
-const band = {};
-for (const run of RUNS) for (const pol of ['reader', 'left']) {
-  const got = SEEDS.map(seed => play(run, seed, pol).s), won = got.filter(J.complete);
-  band[`${run.id}.${pol}`] = { won: won.length, onTime: won.filter(s => !s.late).length, scores: won.map(s => s.score).sort((a, b) => a - b) };
-}
-const line = id => `${id.padEnd(6)} ${band[id + '.reader'].won}/60 (${band[id + '.reader'].onTime}) · ${band[id + '.left'].won}/60 (${band[id + '.left'].onTime})`;
-console.log(RUNS.map(r => '  ' + line(r.id)).join('\n'));
-ok(band['easy.reader'].won === 60 && band['easy.left'].won >= 57, 'EASY: anyone completes it');
-ok(band['medium.reader'].won >= 52 && band['hard.reader'].won >= 48 && band['night.reader'].won >= 34, 'a player who reads the board clears every rung most shifts — NIGHT is very risky');
-for (const r of RUNS) ok(band[`${r.id}.reader`].won >= band[`${r.id}.left`].won, `${r.id}: reading the board beats tapping left`);
-ok(band['easy.left'].won > band['medium.left'].won && band['medium.left'].won > band['hard.left'].won && band['hard.left'].won > band['night.left'].won, 'and the left-tapper is stopped higher up each rung');
+// ── 19. HONEST NUMBERS (v3.31): a clock, a route and a button that know the
+// parcel, the wait a card really draws, and the line that is held
+const EVERY = [...RUNS, LONG, ...MISSIONS.map(m => missionRun(BY_ID[m.base || 'medium'], m, 3))];
+const lineOf = s => ({ ...s.run, ...s.dealt });    // the city as it was dealt: what a clock is set from
+{ // the wait: what the cards draw comes to what the tables count on, over a line with nothing else beside it
+  const two = J.network({ nodes: [{ id: 'a', name: 'A', lat: 60.17, lon: 24.9 }, { id: 'b', name: 'B', lat: 60.2, lon: 24.9 }], lines: [{ id: 't', label: '9', mode: 'tram', nodes: ['a', 'b'], sourceId: 't' }] });
+  const off = [];
+  for (const run of [{}, { rush: 'max', headway: 0.6 }, { headway: 2 }, { headway: 0.2 }]) for (const weather of ['clear', 'snow']) {
+    const s = { run, weather, seed: 1, rng: 99, at: 'a', clock: 0, log: [], halt: null, job: { to: 'b', cargo: 'fragile', limit: 9e9, startedAt: 0 } }; let sum = 0; const N = 6000;
+    for (let k = 0; k < N; k++) sum += J.routeOptions(two, s).find(o => o.kind === 'ride').wait;
+    const said = J.expectedWait(two.lines[0], run, weather), best = J.bestTable(two, run, { cargo: 'fragile', weather }).a.b;
+    if (Math.abs(sum / N / said - 1) > 0.03 || Math.abs(best - said - J.rideSeconds(two, two.lines[0], 0, 1)) > 1e-6) off.push(`${JSON.stringify(run)} ${weather}: drawn ${Math.round(sum / N)}, counted ${Math.round(said)}`); }
+  ok(!off.length, `the wait a clock counts on is the wait a card draws, rush and snow included ${off.join(' | ')}`); }
+{ // the parcel's own table: slower or the same, never faster; and everywhere is somewhere it can go
+  const any = J.bestTable(net), ids = [...net.nodes.keys()], bad = [];
+  for (const cargo of Object.keys(CARGO)) { const own = J.bestTable(net, {}, { cargo }); for (const a of ids) for (const b of ids) if (!Number.isFinite(own[a][b]) || own[a][b] < any[a][b] - 1e-6) bad.push(`${cargo} ${a} ${b}`); }
+  ok(!bad.length && J.bestTable(net, {}, { cargo: 'market goods' }).hakaniemi.kalasatama > any.hakaniemi.kalasatama * 1.5, `a parcel's own best route is never better than any parcel's, and Hakaniemi to Kalasatama is long without the metro ${bad.slice(0, 2)}`); }
+{ // every offer: its parcel's own best, within reach, and a clock no shorter than it
+  let offers = 0, taken = 0, reached = 0; const bad = [];
+  for (const run of EVERY) for (let k = 1; k <= 60; k++) { let up = null;
+    shift(J, net, run, 11000 + k, 'careful', { memory: { runs: k % 5 }, watch: (c, s) => { up = null; if (c.kind !== 'dispatch') return;
+      for (const o of s.fork || [s.offer]) { offers++; const own = J.bestTable(net, lineOf(s), { cargo: o.cargo, weather: s.weather })[s.at][o.to];
+        if (!Number.isFinite(o.best) || o.best !== own || !(o.fee > 0 && o.fee < 80)) bad.push(`${run.id} ${k}: ${o.cargo} to ${o.to} best ${o.best} own ${own} €${o.fee}`);
+        if (run.reach && !run.mission && o.best > run.reach * 60) reached++; }
+      up = s.done; },
+      after: (r, s) => { if (up == null || !s.job || r.express || r.slow) return; taken++;
+        const room = J.GRACE * (run.deadline || 1) * s.mods.deadline * (run.ramp || 1) ** up; if (room >= 1 && s.job.limit < Math.floor(s.job.best)) bad.push(`${run.id} ${k}: limit ${s.job.limit} for ${s.job.best}`); } }); }
+  ok(!bad.length, `every offer is timed by its parcel's own best route, and its clock is never shorter than that (${offers} offers, ${taken} taken) ${bad.slice(0, 2).join(' | ')}`);
+  ok(reached / offers < 0.02, `and is within the run's reach, but from a stop with nothing in reach (${reached} of ${offers})`);
+  // a parcel that cannot is swapped without touching the dice: the same shift otherwise
+  const swap = { ...BY_ID.hard, cargo: ['market goods', 'documents'] }, same = { ...BY_ID.hard, cargo: ['documents', 'documents'] }; let kept = 0, market = 0, swapped = 0;
+  for (let k = 1; k <= 200; k++) { const a = J.newRun(net, swap, k), b = J.newRun(net, same, k); if (a.rng === b.rng && a.offer.to === b.offer.to) kept++; if (a.offer.cargo === 'market goods') market++; else swapped++; }
+  ok(kept === 200 && market > 20 && swapped > market, `a parcel that cannot reach its drop in time becomes one that can, and no dice are drawn for it (${market} market goods, ${swapped} documents)`);
+  const s = J.newRun(net, BY_ID.hard, 3); J.choose(net, s, 0); ok(!/tables|"best":\{/.test(JSON.stringify(s)) && !Object.keys(s).includes('tables') && !Object.keys(s).includes('best'), 'and the tables stay out of the run: it serialises as it did'); }
+{ // who is dealt what: a refused parcel spreads over the kinds that fit, and does not pile up on the letters
+  const mix = {}; let n = 0; for (const run of [BY_ID.medium, BY_ID.hard]) for (let k = 1; k <= 400; k++) { const c = J.newRun(net, run, 21000 + k).offer.cargo; mix[c] = (mix[c] || 0) + 1; n++; }
+  const share = Object.entries(mix).map(([c, x]) => [c, x / n]).sort((a, b) => b[1] - a[1]);
+  ok(share.length === Object.keys(CARGO).length && share[0][1] < 0.2 && share[share.length - 1][1] > 0.05, `every kind of parcel is dealt, and no one kind takes the place of the rest (${share.map(([c, x]) => `${c} ${Math.round(x * 100)}`).join(', ')} %)`); }
+{ // the race is a gamble: a tapper wins some and loses some, and so does a reader
+  for (const [run, lo, hi] of [[BY_ID.medium, 0.5, 0.8], [BY_ID.hard, 0.42, 0.72]]) { let won = 0, n = 0;
+    for (let k = 1; k <= 300; k++) for (const r of shift(J, net, run, 22000 + k, 'left').outs) if (r.delivered?.race) { n++; if (r.delivered.race === 'won') won++; }
+    ok(n > 150 && won / n > lo && won / n < hi, `${run.name}: tapping the first button beats her ${Math.round(100 * won / n)} times in 100 (${n} races)`); } }
+{ // the end of the shift counts: a way there in time never runs off the end of it
+  let last = 0; const bad = [];
+  for (const run of [BY_ID.medium, BY_ID.hard, BY_ID.night]) for (let k = 1; k <= 200; k++) shift(J, net, run, 23000 + k, 'left', { after: (r, s, c, i) => { const w = c.options[i].way;
+    if (!w || c.options[i].stakes?.odds) return; if (w.ends) last++; if (w.direct && !w.late && !r.delivered && !r.story && !r.reveal && s.phase === 'end') bad.push(`${run.id} ${k} "${c.options[i].label}"`); } });
+  ok(last > 0 && !bad.length, `a direct way that says it fits is a delivery, and one the shift cuts short says so (${last} said) ${bad.slice(0, 2).join(' | ')}`); }
+{ // she has it: a race given away does not come back
+  let gave = 0, back = 0, next = 0, raced = 0;
+  for (const run of [BY_ID.medium, BY_ID.hard, LONG]) for (let k = 1; k <= 60; k++) { let gone = false;
+    shift(J, net, run, 12000 + k, 'careful', { watch: c => { if (gone && c.rival) back++; if (gone === 'now') { if (c.kind === 'dispatch' && !c.fork && c.options[0].label === 'Take it' && c.options[1].label === 'Ask for another') next++; gone = true; } },
+      after: (r, s, c, i) => { if (c.rival && c.options[i].label === 'Let her have it' && s.phase !== 'end') { gave++; gone = 'now'; } } });
+    if (shift(J, net, run, 12000 + k, 'left').outs.some(r => r.delivered?.race)) raced++; }
+  ok(gave >= 150 && back === 0 && next === gave, `"Let her have it": the next offer is an ordinary one, and there is no more race that shift (${gave} given away, ${back} came back)`);
+  ok(raced > 120, `and racing her is still a race (${raced} shifts)`); }
+{ // the time to the drop, on every way: finite, late by the clock's own number, and exact when it goes there
+  let ways = 0, blind = 0, tight = 0, hers = 0, taxis = 0, kept = 0, broke = 0; const bad = [];
+  for (const who of ['careful', 'careful-lift', 'beginner', 'left', 'nosy', 'reader']) for (const run of EVERY) for (let k = 1; k <= 25; k++) { let picked = null;
+    shift(J, net, run, 13000 + k, who, { memory: { runs: k % 5 }, watch: (c, s) => { picked = null;
+      if (c.kind === 'halt' && c.options[2].hop) { taxis++; if (!(c.options[2].way?.direct && c.options[2].way.total === c.options[2].price)) bad.push('the halt taxi has no time to the drop'); }
+      if (c.kind !== 'route') return;
+      for (const o of c.options) { if (J.isSealed(s)) { blind++; const over = o.price > J.timeLeft(s) || s.clock + o.price >= J.shiftSecondsOf(s); if (over) tight++; if (over !== !!o.way || (o.way && (!o.way.late || 'total' in o.way || o.way.direct))) bad.push(`a sealed parcel's button says the wrong thing (${o.label} ${JSON.stringify(o.way)})`); continue; }
+        ways++; const w = o.way, left = J.timeLeft(s);
+        if (!w || !Number.isFinite(w.total) || w.total < o.price || w.late !== (w.total > left || s.clock + w.total >= J.shiftSecondsOf(s)) || w.her !== (!w.late && !!s.job.rival && s.clock <= s.job.rival.until && s.clock + w.total > s.job.rival.until) || w.direct !== (o.hop?.to === s.job.to)) bad.push(`${run.id} ${o.label} ${JSON.stringify(w)}`); if (w?.her) hers++; } picked = c.options; },
+      after: (r, s, c, i) => { const w = picked?.[i]?.way; if (!w?.direct) return; if (r.story || r.reveal || !r.delivered) return;   // a story or a slip on the way
+        if (r.delivered.late === w.late) kept++; else broke++; } }); }
+  ok(!bad.length && ways > 5000 && blind > 50 && taxis > 20, `every way says the time to the drop, a sealed parcel's only says when it cannot fit, a race says when she wins it, and the halt's taxi has its time (${ways} ways, ${blind} sealed, ${tight} of them too long, ${hers} lost to her) ${bad.slice(0, 2).join(' | ')}`);
+  ok(broke === 0 && kept > 2000, `a way straight to the drop arrives when it says: on time or late, ${kept} of ${kept + broke}`); }
+{ // ...and on average when it changes trams: cards and halts set aside, what it took against what the first button said
+  const off = []; const said = [];
+  for (const run of RUNS) { let took = 0, told = 0; for (let k = 1; k <= 150; k++) { let j = null, from = 0, w = 0;
+      shift(J, net, { ...run, cards: 0, halt: null, march: null }, 14000 + k, 'careful', { watch: (c, s) => { if (c.kind === 'route' && s.job !== j) { j = s.job; from = s.clock; w = c.options[BOTS.careful(c, s)].way.total; } }, after: (r, s) => { if (r.delivered && !r.reveal) { took += s.clock - from; told += w; } } }); }
+    said.push((took / told).toFixed(2)); if (Math.abs(took / told - 1) > 0.05) off.push(run.id); }
+  ok(!off.length, `and a way with changes takes what it said, on average (${said.join(', ')} of it on the four rungs)`); }
+{ // nobody is sent back and forth: every drop, every kind of parcel, every line held in turn
+  const ids = [...net.nodes.keys()], fams = [...new Set(net.lines.filter(l => l.mode === 'tram').map(l => l.family))], bad = []; let trips = 0, waits = 0;
+  for (const cargo of ['documents', 'fragile', 'equipment', 'market goods']) for (const family of [null, ...fams]) { const round = J.bestTable(net, { headway: 1 }, { cargo, without: family }); const base = { run: { headway: 1 }, weather: 'clear', seed: 5, rng: 5, log: [], halt: family && { family, from: 0, until: 1e6, lifted: false }, clock: 0 };
+    for (const a of ids) for (const b of ids) { if (a === b || (ids.indexOf(a) * 7 + ids.indexOf(b)) % 3) continue; const s = base; s.at = a; s.job = { to: b, cargo, startedAt: 0, limit: 9e9 }; const been = new Set([a]); trips++;
+      for (let k = 0; k < 12 && s.at !== b; k++) { const os = J.routeOptions(net, s); if (os.some(o => !Number.isFinite(o.total) || !Number.isFinite(o.price))) bad.push(`${cargo} ${a} ${b}: not a number`);
+        if (os[0].kind === 'wait') { waits++; if (Number.isFinite(round[s.at][b])) bad.push(`${cargo} ${a} to ${b}, ${family} held: told to wait at ${s.at}, with a way round`); break; }
+        const o = os.filter(x => x.kind === 'ride' || x.kind === 'walk').sort((x, y) => x.total - y.total)[0]; if (been.has(o.to)) { bad.push(`${cargo} ${a} to ${b}, ${family} held: back at ${o.to}`); break; } been.add(o.to); s.at = o.to; } if (s.at !== b && !bad.length && been.size > 11) bad.push('no end'); } }
+  ok(!bad.length && waits > 0, `no parcel is ever sent back to a stop it has been at, whatever line is held; where only the held line goes, the card is the wait (${trips} trips, ${waits} waits) ${bad.slice(0, 2).join(' | ')}`);
+  let most = 0, jobs = 0; for (const run of EVERY) for (let k = 1; k <= 100; k++) { let been = {}; shift(J, net, run, 15000 + k, 'careful', { memory: { runs: k % 5 }, after: (r, s) => { if (r.hop) { been[r.hop.to] = (been[r.hop.to] || 0) + 1; most = Math.max(most, been[r.hop.to]); } if (!s.job) { been = {}; jobs++; } } }); }
+  ok(most < 3, `and in whole shifts a careful courier never comes to one stop three times on a job (at most ${most}, over ${jobs} jobs)`); }
+{ // the machine's own check sees the two faults it was given (7d holds every step to it)
+  const s = J.newRun(net, BY_ID.easy, 2); J.choose(net, s, 0); s.pending = null; s.phase = 'stop'; s.options = J.routeOptions(net, s); ok(!J.check(net, s).length, 'a card of three different buttons is clean');
+  const [a, b, c] = s.options; s.options = [a, a, c]; const twice = J.check(net, s).join(); s.options = [a, { ...b, total: Infinity }, c]; const inf = J.check(net, s).join();
+  ok(/same button twice/.test(twice) && /not one/.test(inf), 'the same button twice is caught, and so is a number that is not one'); }
+
+// ── 16. THE BANDS (runs.js quotes these): four hundred fresh shifts of every run,
+// by each of the players
+const N = 400, SEEDS = Array.from({ length: N }, (_, k) => 1000 + (k + 1) * 37), band = {};
+for (const run of RUNS) for (const who of Object.keys(BOTS)) band[`${run.id}.${who}`] = count(SEEDS.map(seed => play(run, seed, who).s));
+const won = (id, who) => 100 * band[`${id}.${who}`].won / N, pc = x => `${x % 1 ? x.toFixed(1) : x}%`;
+for (const who of Object.keys(BOTS)) console.log(`  ${who.padEnd(13)}${RUNS.map(r => { const b = band[`${r.id}.${who}`]; return `${r.id} ${pc(won(r.id, who))} (on time ${Math.round(100 * b.clean / N)}; lost ${b.strikes} strikes, ${b.clock} clock)`; }).join(' · ')}`);
+ok(Object.keys(BOTS).every(who => won('easy', who) >= 99), 'EASY: anyone completes it');
+// the ruling (DESIGN.md §6): base pressure does not fail a careful courier; the side tracks do
+ok(RUNS.every(r => won(r.id, 'careful') >= 97 && won(r.id, 'reader') >= 97), `a careful courier clears every rung, and so does one who reads the board (${RUNS.map(r => pc(won(r.id, 'careful'))).join(', ')})`);
+ok(['hard', 'night'].every(id => ['greedy', 'nosy'].every(who => won(id, 'careful') - won(id, who) >= 15)), `and on HARD and NIGHT the greedy and the nosy do not (${['hard', 'night'].map(id => `${pc(won(id, 'greedy'))} and ${pc(won(id, 'nosy'))}`).join('; ')})`);
+for (const r of RUNS) ok(won(r.id, 'reader') >= won(r.id, 'left') && won(r.id, 'careful') >= won(r.id, 'beginner'), `${r.id}: reading the board beats tapping left, and the time to the drop beats the cheapest hop`);
+for (const who of ['left', 'beginner']) ok(RUNS.every((r, i) => !i || won(r.id, who) < won(RUNS[i - 1].id, who)), `${who === 'left' ? 'the left-tapper' : 'a beginner'} is stopped higher up each rung (${RUNS.map(r => pc(won(r.id, who))).join(', ')})`);
+ok(lossOf({ failed: true, done: 5, target: 5 }) === 'strikes' && lossOf({ done: 2, target: 5 }) === 'clock' && lossOf({ done: 5, target: 5 }) === null, 'a loss has a cause: the strikes, or the clock');
 for (const r of RUNS) { const sc = band[`${r.id}.reader`].scores, p70 = sc[Math.floor(0.7 * (sc.length - 1))];
-  console.log(`  p70 ${r.id} ${p70} par ${r.par}`); ok(Math.abs(p70 - r.par) <= r.par * 0.12, `${r.id}: par ${r.par} is about the reader's 70th percentile (${p70})`); }
+  console.log(`  p70 ${r.id} ${p70} par ${r.par}`); ok(Math.abs(p70 - r.par) <= r.par * 0.06, `${r.id}: par ${r.par} is about the reader's 70th percentile (${p70})`); }
 
 console.log(`  journey: ${n} checks`);

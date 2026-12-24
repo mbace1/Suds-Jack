@@ -1,0 +1,82 @@
+// THE TEST PLAYERS (v3.31): one set, used by every gate that plays a shift, so
+// "a careful courier clears HARD" means the same courier everywhere. Each is a
+// function of the card and the run — no state, no dice — and returns a button.
+//
+//   careful       says no to everything shiny: no risk, no special, no lift, no
+//                 express, no coffee, no race; rides the way with the least time
+//                 to the drop, as the button says it (`way.total`)
+//   careful-lift  the same, but a lift is a ride like any other
+//   beginner      as careful with people, and taps the first way on every stop
+//   greedy        express, and whatever story option is worth most euros
+//   nosy          the most special thing on every card
+//   left          the first button, always
+//   reader        reads the board, and the euros of a taxi (25 s each); takes the
+//                 cheapest story button; the one par is set from
+//
+// A bot reads what a person can: a sealed parcel has no time to its drop on the
+// buttons, so the careful ones look for the line the sticker names.
+import { ODDS } from '../js/cards.js';
+
+const least = (list, f) => list.map((x, i) => [f(x, i), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][1];
+const sells = o => /job gone/.test(`${o.stakes?.sure} ${o.stakes?.win} ${o.stakes?.lose}`);
+const isLift = o => o.hop?.kind === 'taxi' || o.hop?.kind === 'bike';
+
+// the plain sure option, the quickest of them; a card with none, the cheapest
+const plain = c => least(c.options, o => (sells(o) ? 1e7 : 0) + (o.tier ? 1e6 : 0) + (o.stakes?.odds ? 1e6 : 0) + o.price + (/−€/.test(`${o.stakes?.sure}`) ? 1 : 0));
+
+// the way with the least to go, by what the buttons say
+const quickest = (c, s, lifts) => {
+  const ways = c.options.map((o, i) => ({ o, i })).filter(({ o }) => lifts || !isLift(o));
+  if (ways.some(({ o }) => o.way?.total != null)) return ways[least(ways, ({ o }) => o.way?.total ?? 1e9)].i;
+  const named = ways.find(({ o }) => o.hop?.line && o.hop.line.family === s.job?.sealed?.family);
+  return (named || ways[0]).i;
+};
+
+// what a story option is worth in euros, on average (the deck's own numbers)
+const dealt = s => s.pending.card.options.filter(o => !o.needs || o.needs === s.job?.cargo).slice(0, 3);
+const euros = (e, s) => (e.sell || 0) + (e.cash || 0) + ((e.pay ?? 1) - 1) * (s.job?.fee || 0) * (s.job?.mult || 1);
+const worth = (o, s) => { const p = o.risk ? Math.min(0.95, (ODDS[o.risk.odds] ?? 0.5) + (s.mods?.luck || 0)) : 0;
+  return euros(o, s) + (o.risk ? p * euros(o.risk.win, s) + (1 - p) * euros(o.risk.lose, s) : 0); };
+
+// the draft: the perks that buy time first (careful), or the euros (greedy)
+const TIME = ['map', 'easy', 'thermos', 'pass', 'shoes', 'bike', 'umbrella', 'coin', 'number', 'charm'], CASH = ['number', 'hustle', 'charm', 'thermos'];
+const draft = order => c => least(c.options, o => { const k = order.indexOf(o.perk); return k >= 0 ? k : o.perk ? 50 : 40; });
+
+const careful = ({ lifts = false, route = null } = {}) => (c, s) =>
+  c.kind === 'route' ? (route ? route(c, s) : quickest(c, s, lifts))
+    : c.kind === 'perk' ? draft(TIME)(c)
+    : c.fork ? least(s.fork, o => o.best)          // the nearer of the two
+    : c.kind === 'halt' ? 0                         // find another way
+    : plain(c);
+
+export const BOTS = {
+  careful: careful(),
+  'careful-lift': careful({ lifts: true }),
+  beginner: careful({ route: () => 0 }),
+  greedy: (c, s) => c.kind === 'route' ? quickest(c, s, false)
+    : c.kind === 'perk' ? draft(CASH)(c)
+    : c.kind === 'story' ? least(dealt(s), o => -worth(o, s))
+    : c.fork ? least(s.fork, o => -o.fee)
+    : c.kind === 'halt' || c.rival ? 0 : 2,
+  nosy: (c, s) => { const shiny = ['very', 'special'].map(t => c.options.findIndex(o => o.tier === t)).find(i => i >= 0);
+    return shiny ?? (c.kind === 'route' ? quickest(c, s, false) : c.kind === 'halt' ? 0 : c.options.length - 1); },
+  left: () => 0,
+  reader: c => c.kind === 'route' && c.options[0].hop ? least(c.options, o => o.hop.total + Math.max(0, -(o.hop.cash || 0)) * 25)
+    : c.kind === 'story' || c.kind === 'halt' ? least(c.options, o => o.price + (sells(o) ? 1e6 : 0)) : 0,
+};
+
+// One shift, played to its end. `J` is journey.js (so a gate can hand in the tree
+// it measures); `watch` sees every card before the choice, `after` what it did.
+export function play(J, net, run, seed, bot, { watch = null, after = null, max = 3000, ...opts } = {}) {
+  const pick = typeof bot === 'function' ? bot : BOTS[bot], s = J.newRun(net, run, seed, opts), outs = []; let steps = 0;
+  while (s.phase !== 'end' && steps++ < max) { const c = J.card(net, s); if (!c) break; watch?.(c, s); const i = pick(c, s), r = J.choose(net, s, i);
+    if (r.error) throw new Error(`${run.id} ${seed}: ${r.error}`); outs.push(r); after?.(r, s, c, i); }
+  return { s, steps, outs };
+}
+// Why a shift was lost: `strikes` (late drops) or `clock` (the shift ran out);
+// null for one that was completed.
+export const lossOf = s => s.failed ? 'strikes' : s.done >= s.target ? null : 'clock';
+// a rung over many seeds: how many completed, how many lost to what
+export function tally(shifts) { const t = { n: shifts.length, won: 0, clean: 0, strikes: 0, clock: 0, late: 0, drops: 0, scores: [] };
+  for (const s of shifts) { const why = lossOf(s); if (why) t[why]++; else { t.won++; if (!s.late) t.clean++; t.scores.push(s.score); } t.late += s.late; t.drops += s.done; }
+  t.scores.sort((a, b) => a - b); return t; }

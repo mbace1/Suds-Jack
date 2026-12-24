@@ -1,5 +1,53 @@
 # Toko Move — versions
 
+## v3.31 — 2026-12-24
+
+**HONEST NUMBERS** — a shift is lost to a choice, not to a clock that could not
+be met. DESIGN.md §6 is the ruling: base pressure does not fail a careful courier.
+
+- **A clock is set from the parcel's own best route.** A fragile parcel was
+  timed on the metro it may not ride. The wait a clock counts on is now the
+  wait a card draws, rush and snow included, and a route goes round a line
+  that is held. The same offer has 4 % more time on EASY and about a third more
+  on the other rungs: a tenth for a letter, close to double for market goods.
+- **Every way says where it leaves you**: *about 14 min to the drop*, *straight
+  there*, and when it does not fit *too late*, *the shift ends first* or, on a
+  race, *she gets there first*. A sealed parcel keeps its address, but a hop
+  longer than its clock says so. The time left is told to the second.
+- **"Let her have it" ends the race.** It used to come back on the next offer,
+  for ever: a careful courier lost every MEDIUM and HARD shift to it.
+- **An ordinary weekday's network.** The HSL pack took each line's longest trip,
+  which was a depot run or a roadworks diversion. It takes the way most weekday
+  trips go now (`scripts/gtfs.mjs`), so line 4 is Meilahti, Ooppera,
+  Lasipalatsi, Senaatintori, Katajanokka. 34 lines, 325 stops; the works
+  variants 7B, 9B and 10B are gone.
+- **A parcel that cannot make its drop in time is swapped** for one that can,
+  any of them as likely as another.
+- **The title fits.** Goal and START are on the first screen at 320 px and
+  sideways. A new player sees EASY and one line about what comes next.
+- Finnish: the missions' titles, the day's fees and clocks, *sitten* and
+  *toimitettu*. Dispatch no longer says three jobs on a run of five.
+- At 320 px the strip keeps the address and the clock; the parcel's name gives way.
+
+Completed, 400 shifts a rung, before → after (MEDIUM / HARD / NIGHT):
+
+| player | before | after |
+|---|---|---|
+| careful | 0 / 0 / 73 | 100 / 99 / 99 |
+| first button on every stop | 0 / 0 / 50 | 98 / 89 / 84 |
+| first button always | 81 / 62 / 40 | 98 / 91 / 81 |
+| greedy | 78 / 18 / 12 | 97 / 72 / 33 |
+
+- Refitted to it: pars 70 / 130 / 160 / 170; her pace in a race (1.05 MEDIUM,
+  0.95 HARD, 1.0 long shift); the long shift's stars at 5, 11 and 17 jobs. Stars
+  already won are kept.
+- Not refitted: the week's rent, which nearly every week now pays (`week.js`).
+- Gates: the test players are one file (`test/bots.mjs`); `journey.mjs` holds
+  the clocks, the ways, the parcel mix and the race; `play.cjs` reads every
+  card's numbers off the screen; `gtfs-pattern.mjs` holds the packer. The shifts
+  `play.cjs` plays are found by what they need (`test/seeds.mjs`), not typed in,
+  so the next change of the map does not turn the gate red over a seed.
+
 ## v3.30 — 2026-11-12
 
 **SOMETHING TO CHASE** — the long shift had stars and nothing behind them.

@@ -1,5 +1,147 @@
 # Toko Move — roadmap after v2.36
 
+## THE BIG UPGRADES — proposed 2026-12-23, step 0 started the same day
+
+Owner: *"Look at all latest versions and make a plan for big upgrades."* Six
+audits of v3.30 (bots over hundreds of seeds, a stranger on a phone-sized
+browser, the art, the store build), then a check of their claims. Held against
+the design rulings of November (`DESIGN.md`, PR #646), which v3.24 to v3.30 were
+built without.
+
+**What is wrong today, in one line:** the ruling is that side tracks are the
+only way to fail, and the game does the opposite.
+
+| today (v3.30) | measured |
+|---|---|
+| Say no to everything and tap the cheapest tram | clears EASY / MEDIUM / HARD / NIGHT 100 / 81 / 63 / 45% |
+| Take every shiny story option, ride well | clears as often as refusing them, and earns more |
+| One button is at least as good as the others on time and euros | 42 to 67% of story cards on MEDIUM, HARD and NIGHT |
+| Story cards that repeat a situation | half by run 10, 80% by run 20 |
+| Owner's pictures in a shift | EASY 6.7, MEDIUM 5.3, HARD 3.0, NIGHT 0 |
+
+All of it comes from bots. None of it says whether the jokes land.
+
+### 0 · Honest numbers (v3.31, no decision needed)
+
+Faults that make a loss feel unfair, and the base for everything after:
+
+- "Let her have it" offers the same race again for ever.
+- The minutes left are rounded up, so a tram that fits can be late.
+- Clocks and routes ignore the parcel's own rules: a heavy parcel can bounce
+  between two stops until the shift ends.
+- The route button shows this hop only. It should show the time to the drop.
+- The title hides its own explanation, and the map credit with it, at every
+  screen size.
+- One set of test players in the gate: careful, beginner, greedy, nosy.
+
+### 1 · A side track is a place on the map (v4.0, the centre of the plan)
+
+*"My brother's sauna. Linnanmäki. Ten minutes."* Say yes and a second pin lights
+up. You ride there on the real network with the parcel in your bag and its clock
+running, and at every stop you can turn back. Whatever happens, happens there.
+Today no story card can move you.
+
+- The two halves of the game, people and trams, become one decision.
+- You fail because you were in the wrong part of Helsinki, and you could see it.
+- With it, the safe base: every card has a free no, and a shift of plain work
+  finishes, on every rung.
+- Rungs then differ by **how many temptations come and how good they look**, not
+  by a harsher clock.
+- A lost parcel is a strike, with the odds in words on the button.
+- Express becomes a gamble worth taking. Today it is a trap.
+
+Checked in the model, 300 shifts a rung: with the clocks fixed, 54 to 74% of jobs
+have at least one other place that still fits, about two or three each, and one
+or two more that would be a gamble. Losing the parcel by dice alone did not work:
+taking every shiny option still cleared HARD 98% of the time.
+
+Start with three detours on MEDIUM. **Then five to ten people on phones, before
+any more is built.**
+
+### 2 · They remember you (v4.1)
+
+Six to eight people who come back, and choices that last the shift: a favour
+owed, a wet parcel, a debt, a man on your tram whose wallet you kept. Talks of two
+or three beats in place of one card. One or two perk drafts a shift in place of
+one after every job, which is where the time comes from. Fifteen deep situations
+beat thirty more shallow ones.
+
+### 3 · The app, and a front door (v4.2)
+
+One slightly rude courier app gives the jobs, teaches each rule once, announces
+the day and rates you. The title becomes PLAY and a small menu, with no wall of
+locked rows. NEXT starts the next shift.
+
+### 4 · Seasons (v4.3)
+
+Summer, autumn or winter drawn at the start, summer at least half the time. The
+season picks the weather, the days and which pictures may show. Autumn and winter
+light looked good on the three approved pictures it was tried on. Darkening them for night
+did not: NIGHT waits for its own art.
+
+### 5 · The stop, from your own pictures (alongside, any release)
+
+About half of every shift plays at the stop, and it still looks like a prototype.
+The approved tram picture cuts cleanly into shelter, courier, passenger and tram;
+the same cutting gives the cards people to stand there.
+
+### 6 · Night (v5, the first big update after itch)
+
+A hint in the first three Nights, then the lid comes off, then worse. The same
+three buttons. Needs the producer brief first, and the dark night set in PR #633
+(§8, ordered 2026-12-23). The hint and the reveal can run on text.
+
+### 7 · Today, the record, the unlocks (after Night)
+
+One shift a day for everyone, a share line, a shelf of everything you carried,
+and scores that open mutators, seasons and perks in one pool.
+
+### The order
+
+0, then 1, then the phone test, then 2, 3 and 4, then **itch.io**, then 6 and 7.
+The stop (5) lands whenever it is ready.
+
+Before 1: the browser tests run on GitHub again (PR #643), and the network is
+settled. The packer keeps each line's longest trip, so diversions win: the
+shipped line 4 goes round by Hakaniemi and misses Lasipalatsi, which its own
+name promises. Every balance number moves when the map moves.
+
+### For the owner
+
+Answered 2026-12-23 (*"Yes to all, start the honest numbers release"*):
+
+1. A lost parcel is a strike, and so is selling one: **yes**.
+2. Approved pictures may be cut into layers and recombined: **yes**.
+3. Pin a normal weekday network, and do not follow HSL's diversions: **yes**.
+
+The rest was left to me (*"Choose and continue"*, 2026-12-23, after the
+pictures of the pitch). My choices, which the owner can still turn over:
+
+4. The app replaces Dispatch, and Aino's story stays: **yes**.
+5. HARD may be sunny, and spring counts as summer: **yes**.
+6. The Long Shift is the one run allowed past five minutes: **yes**.
+7. The itch page says "no mature content": still to decide, before 6 only.
+
+Answered 2026-12-24:
+
+8. A detour should feel like a tense gamble, a funny story and meeting someone:
+   **all of the above**.
+9. A detour that goes wrong costs **one strike**: the parcel is gone, the shift
+   goes on.
+10. Daytime Helsinki is **a bit absurd**: a gull with a grudge, a sauna on a
+    tram. The truly strange is still kept for the night.
+11. What brings a player back tomorrow is **new things to unlock**.
+
+The order: the detour (1) with **the shift as a line** (the run's own map on the
+end card, one piece of 7 brought forward), then the app (3), then seasons and
+what they open (4), then the people (2). Answer 11 moved seasons ahead of the
+people. Night (6) waits for its pictures.
+
+### Not doing
+
+More parts for the made cards (they swap names, not choices), harder clocks,
+more trade-off perks, a second city, Japanese, and the nightly HSL pack as it is.
+
 ## Owner direction, 2026-11-06 — more art, more scenarios, a polished board
 
 *"We need to add lots more art and scenarios in these styles and the tip

@@ -168,7 +168,7 @@ export const CALLBACKS = {
 // is next (`at`: the arc's count so far), never on a first run, one a run.
 // `job` is which job's card slot it takes; `runs` limits it to those runs.
 export const ARCS = [
-  { arc: 'dispatch', at: 0, job: 0, id: 'dispatch1', tone: ['fun', 'risky', 'scary'], where: 'stop', mood: 'info', keep: { dispatch: 1 }, text: "Dispatch here. Three today. Don't shake the blue one.",
+  { arc: 'dispatch', at: 0, job: 0, id: 'dispatch1', tone: ['fun', 'risky', 'scary'], where: 'stop', mood: 'info', keep: { dispatch: 1 }, text: "Dispatch here. The bag is full today. Don't shake the blue one.",
     options: [{ label: 'Noted', time: 0, say: 'Dispatch hangs up before you can ask which one is blue.' },
       { label: "What's in it?", time: 20, say: '"Doesn\'t matter." Dispatch hangs up.' }] },
   { arc: 'dispatch', at: 1, job: 0, id: 'dispatch2', tone: ['fun', 'risky', 'scary'], where: 'stop', mood: 'info', keep: { dispatch: 2 }, text: 'Dispatch here. Letters today. Same sender as Tuesday.',
@@ -177,7 +177,7 @@ export const ARCS = [
   { arc: 'dispatch', at: 2, job: 0, id: 'dispatch3', tone: ['fun', 'risky', 'scary'], where: 'stop', mood: 'opportunity', keep: { dispatch: 3 }, text: 'Dispatch here. Just one, by hand. She asked for you.',
     options: [{ label: 'Take it', time: 0, pay: 1.5, say: 'Aino was expecting you. There is coffee.' },
       { label: 'Send the other courier', time: 0, keep: { sentOther: true }, say: 'Dispatch sighs. "She will be disappointed."' }] },
-  { arc: 'dispatch', at: 3, job: 0, id: 'dispatch4', tone: ['fun', 'risky', 'scary'], where: 'stop', mood: 'info', keep: { dispatch: 4 }, text: 'Dispatch here. Three today. And one for the east, if you ever find it.',
+  { arc: 'dispatch', at: 3, job: 0, id: 'dispatch4', tone: ['fun', 'risky', 'scary'], where: 'stop', mood: 'info', keep: { dispatch: 4 }, text: 'Dispatch here. The bag is full today. And one for the east, if you ever find it.',
     options: [{ label: 'Noted', time: 0, say: 'The line goes quiet for a moment longer than it should.' },
       { label: 'East of where?', time: 20, say: '"No line goes there." Dispatch hangs up.' }] },
   { arc: 'ticket', at: 0, job: 1, runs: ['night'], id: 'ticket1987', tone: ['scary'], where: 'aboard', mood: 'notice', text: 'A tram ticket from 1987 on the seat. Still warm.',
