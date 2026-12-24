@@ -21,6 +21,10 @@
 
 **How a film is made now** (all from this folder): spec in `episodes/specs/` → `pipeline/guide_voice.py` → `pipeline/ep_prep.py` → `pipeline/ep_audio.py` → `tools/fetch_pictures.py ep06` → `scenes3d/scene.py` → `./stills.sh ep06-fi 2 5 8` (look first) → `./full.sh ep06-fi ep06_fi name` → `./qa.sh name`. A small change: `./seg.sh`, then `./splice.sh`.
 
+## 24 Dec 2026, afternoon (Claude)
+**The owner on the eight films:** "These are a good start. The Toni character needs to be better. Also visuals in general could be upgraded. Pitch higher quality new ideas."
+**Answer, waiting for the owner:** `pitch/2026-12-24/PITCH.md`. Toko as a puppet inside a miniature set (three to choose from), and three new films: *Herättäjä*, *Poika, joka piirsi läksyihin*, *30. helmikuuta*. The puppets and sets are code in `workshop/`. Nothing posted.
+
 ## 23 Dec 2026, night (Claude)
 **The owner has chosen:** "These are cool but keep resting look at the original narrated ones. All historical videos and pics and art are up for use." So the look of episodes 1 and 2 is the base: real pictures full screen, torn-paper wipes, two-word captions, Toko in a few short beats. The new looks (word, lamp, metal type) are accents of a few seconds.
 
