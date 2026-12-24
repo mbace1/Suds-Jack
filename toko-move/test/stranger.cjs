@@ -41,8 +41,11 @@ const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log(`  ok  
 // shift 2 does not), so the check below failed a full gate run one time in
 // three with nothing wrong. A pinned EASY shift still catches what the check is
 // for (v2.72: a card waiting to be walked to blocked every card behind it).
-const LADDER = '?classic&run=easy&shift=1';
-const RUNS = [LADDER, '?shift=1', '?shift=2'];
+// v3.31: the weekday network. Shifts 2 to 8 deliver first in 3 to 8 minutes, as before;
+// shift 1's first job is now a long one (30 min for someone who only taps), so the
+// measure is taken on 2 and 3.
+const LADDER = '?classic&run=easy&shift=3';
+const RUNS = [LADDER, '?shift=2', '?shift=3'];
 const FIRST_DELIVERY_MAX_MIN = 20; // game minutes from START SHIFT
 
 server.listen(0, '127.0.0.1', async () => {

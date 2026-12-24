@@ -4,7 +4,7 @@
 //   · it keeps going: jobs come until the strikes or the three-hour clock end
 //     it, and the deck never runs out (made cards fill what the written lack)
 //   · every job's clock is a little shorter than the last (`ramp`)
-//   · stars for how far it went (5, 10, 15 jobs), struck out or not; the best
+//   · stars for how far it went (5, 11, 17 jobs), struck out or not; the best
 //     is jobs, not euros
 //   · measured: the players the ladder is measured with (bots.mjs), and a band
 //
@@ -28,7 +28,7 @@ ok(ORDER.join() === 'easy,medium,hard,night' && !RUNS.includes(LONG) && BY_ID.lo
   const a = record('long', { delivered: 7, target: 99, late: 3, score: 90, failed: true }, s), b = record('long', { delivered: 4, target: 99, late: 1, score: 40 }, s);
   ok(a.stars === 1 && a.newBest && loadRuns(s).long.best === 7 && b.stars === 0 && !b.newBest && loadRuns(s).long.best === 7 && loadRuns(s).long.plays === 2,
     'stars for how far it went, struck out or not; the best is jobs (7), and a shorter shift does not lower it'); }
-ok(starsFor(LONG, { delivered: 4 }) === 0 && starsFor(LONG, { delivered: 5 }) === 1 && starsFor(LONG, { delivered: 12 }) === 2 && starsFor(LONG, { delivered: 15, failed: true }) === 3, 'one star at 5 jobs, two at 10, three at 15');
+ok(starsFor(LONG, { delivered: 4 }) === 0 && starsFor(LONG, { delivered: 5 }) === 1 && starsFor(LONG, { delivered: 12 }) === 2 && starsFor(LONG, { delivered: 17, failed: true }) === 3, 'one star at 5 jobs, two at 11, three at 17');
 
 // it keeps going
 const run = { ...LONG, perkPool: ['shoes', 'pass', 'map'] };

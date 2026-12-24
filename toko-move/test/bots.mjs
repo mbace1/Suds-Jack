@@ -27,7 +27,7 @@ const plain = c => least(c.options, o => (sells(o) ? 1e7 : 0) + (o.tier ? 1e6 : 
 // the way with the least to go, by what the buttons say
 const quickest = (c, s, lifts) => {
   const ways = c.options.map((o, i) => ({ o, i })).filter(({ o }) => lifts || !isLift(o));
-  if (ways.some(({ o }) => o.way)) return ways[least(ways, ({ o }) => o.way?.total ?? 1e9)].i;
+  if (ways.some(({ o }) => o.way?.total != null)) return ways[least(ways, ({ o }) => o.way?.total ?? 1e9)].i;
   const named = ways.find(({ o }) => o.hop?.line && o.hop.line.family === s.job?.sealed?.family);
   return (named || ways[0]).i;
 };

@@ -60,9 +60,11 @@ const numbers = page => page.evaluate(() => {
   const rgb = v => (v.match(/[\d.]+/g) || []).map(Number), lum = v => { const [r, g, b] = rgb(v).slice(0, 3).map(n => (n /= 255) <= 0.03928 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const contrast = (e, box) => { const cs = getComputedStyle(box), bg = rgb(cs.backgroundColor)[3] === 0 ? 'rgb(233,248,252)' : cs.backgroundColor, a = lum(getComputedStyle(e).color), b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
   const strip = document.getElementById('v3strip'), left = strip.querySelector('.left');
-  if (s.job && !strip.hidden && left && !left.classList.contains('race')) {
-    const l = s.job.limit - (s.clock - s.job.startedAt), want = mss(Math.abs(l));
-    if (!(l < 0 ? [`late by ${want}`, `myöhässä ${want}`] : [`${want} left`, `${want} jäljellä`]).includes(left.textContent)) bad.push(`the strip says "${left.textContent}" with ${l} s`);
+  if (s.job && !strip.hidden && left) {
+    const own = s.job.limit - (s.clock - s.job.startedAt), hers = s.job.rival && s.clock <= s.job.rival.until ? s.job.rival.until - s.clock : Infinity, race = hers < own, l = Math.min(own, hers), want = mss(Math.abs(l)), to = strip.querySelector('b');
+    if (race !== left.classList.contains('race')) bad.push(`the strip shows the wrong clock (${left.textContent})`);
+    if (to.clientWidth < Math.min(to.scrollWidth, 44)) bad.push(`the strip hides where it goes (${to.textContent}: ${to.clientWidth} px)`);
+    if (!(race ? [`beat her ${want}`, `ehdi ensin ${want}`] : l < 0 ? [`late by ${want}`, `myöhässä ${want}`] : [`${want} left`, `${want} jäljellä`]).includes(left.textContent)) bad.push(`the strip says "${left.textContent}" with ${l} s`);
     if (left.getBoundingClientRect().right > strip.getBoundingClientRect().right) bad.push('the strip cuts its clock off');
     if (contrast(left, strip) < 4.5) bad.push(`the strip's clock is hard to read (${contrast(left, strip).toFixed(1)})`); }
   let late = 0, way = 0;
@@ -71,9 +73,12 @@ const numbers = page => page.evaluate(() => {
     if (cost !== (o.price > 0 ? `+${mss(o.price)}` : null) || /\+0:00/.test(b.textContent)) bad.push(`"${o.label}" costs ${o.price} s and says ${cost}`);
     if (!!w !== !!o.way) bad.push(`"${o.label}": ${o.way ? 'no way to the drop' : `a way it should not say (${t})`}`);
     if (!w || !o.way) return; way++;
-    if (/too late|liian myöhään/.test(t) !== o.way.late) bad.push(`"${o.label}" late ${o.way.late}, says "${t}"`);
+    const left1 = s.job.limit - (s.clock - s.job.startedAt), word = o.way.ends ? /the shift ends first|vuoro päättyy ensin/ : o.way.late ? /too late|liian myöhään/ : o.way.her ? /she gets there first|hän ehtii ensin/ : null;
+    if (word ? !word.test(t) : /late|myöhään|first|ensin/.test(t)) bad.push(`"${o.label}" late ${o.way.late}, says "${t}"`);
     if (o.way.late) late++;
-    if (o.way.direct ? !/^(straight there|suoraan perille)/.test(t) : Number(t.match(/^(?:about|noin) (\d+) min/)?.[1]) !== Math.ceil(o.way.total / 60)) bad.push(`"${o.label}" is ${o.way.total} s, says "${t}"`);
+    if (o.way.total == null) return;
+    const said = Number(t.match(/^(?:about|noin) (\d+) min/)?.[1]), up = Math.ceil(o.way.total / 60);
+    if (o.way.direct ? !/^(straight there|suoraan perille)/.test(t) : o.way.late ? said !== up : !(said <= up && said >= up - 1 && (said * 60 <= left1 || said === 1))) bad.push(`"${o.label}" is ${o.way.total} s, says "${t}"`);
     for (const e of [w, w.querySelector('b')]) if (e && contrast(e, b) < 4.5) bad.push(`"${e.textContent}" on ${b.className} is ${contrast(e, b).toFixed(1)}:1`); });
   return { bad, late, way };
 });
@@ -132,6 +137,7 @@ async function playOut(page, { maxSteps = 600, pick = () => 0, onCard = null, on
 }
 
 server.listen(0, '127.0.0.1', async () => {
+  const { seedFor } = await import(require('url').pathToFileURL(path.join(__dirname, 'seeds.mjs')).href);
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
   const watch = page => { const errs = []; page.on('pageerror', e => errs.push(String(e).slice(0, 160))); page.on('response', r => { if (r.status() >= 400) errs.push(`HTTP ${r.status()} ${r.url().replace(base, '')}`); }); return errs; };
@@ -144,14 +150,14 @@ server.listen(0, '127.0.0.1', async () => {
         runs: [...document.querySelectorAll('#mutRow .run[data-run]')].map(r => ({ id: r.dataset.run, open: !r.classList.contains('locked'), lit: r.classList.contains('on') })),
         goal: document.getElementById('titleGoal').textContent, play: document.getElementById('play').textContent,
         links: ['dailyLink', 'weekLink', 'liveLink'].filter(id => { const e = document.getElementById(id); return e && !e.hidden && getComputedStyle(e).display !== 'none'; }) }));
-      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '3.30' && /v3\.30/.test(t.hero));
+      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '3.31' && /v3\.31/.test(t.hero));
       ok(`it is Act 1, in Helsinki (${await page.evaluate(() => document.getElementById('titleWhen').textContent)})`, await page.evaluate(() => /^Act 1 · Helsinki · 07:00/.test(document.getElementById('titleWhen').textContent)));
       const next = await page.evaluate(() => ({ lines: [...document.querySelectorAll('#mutRow .opensNext')].map(e => e.textContent), locks: document.querySelectorAll('#title .locked').length }));
       ok(`a new player's ladder is EASY, open and lit, and one line on what it opens (${next.lines.join(' | ')}; ${next.locks} locked rows)`, t.runs.map(r => r.id).join() === 'easy' && t.runs[0].open && t.runs[0].lit && t.run === 'easy' && next.lines.join() === 'MEDIUM opens when EASY is done' && next.locks === 0);
       ok(`the goal and the button (${t.goal} · ${t.play})`, /^Three deliveries before 08:15/.test(t.goal) && t.play === 'START SHIFT');
       ok(`no daily, week or LIVE before NIGHT (${t.links})`, !t.links.length);
       // the same address with a pinned shift, so the gate sees the same one
-      await page.goto(`${base}/toko-move/?run=easy&seed=1009`, { waitUntil: 'load' }); await ready(page);
+      await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('first')}`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForTimeout(250);
       const fc = await look(page);
       ok(`the shift opens on its weather (${fc.stamp})`, /CLEAR/.test(fc.stamp) && /quiet city/.test(fc.stamp));
@@ -224,7 +230,7 @@ server.listen(0, '127.0.0.1', async () => {
     {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true }, medium: { done: true } });
       const page = await ctx.newPage(), errs = watch(page);
-      await page.goto(`${base}/toko-move/?run=hard&seed=19`, { waitUntil: 'load' }); await ready(page);
+      await page.goto(`${base}/toko-move/?run=hard&seed=${seedFor('halt')}`, { waitUntil: 'load' }); await ready(page);
       ok('after MEDIUM, HARD is open', await page.evaluate(() => window.__tm3.run.id === 'hard'));
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       let halt = null;
@@ -242,7 +248,7 @@ server.listen(0, '127.0.0.1', async () => {
     {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true }, medium: { done: true }, hard: { done: true } });
       const page = await ctx.newPage(), errs = watch(page);
-      await page.goto(`${base}/toko-move/?run=night&seed=60`, { waitUntil: 'load' }); await ready(page);
+      await page.goto(`${base}/toko-move/?run=night&seed=${seedFor('ghost')}`, { waitUntil: 'load' }); await ready(page);
       const t = await page.evaluate(() => ({ when: document.getElementById('titleWhen').textContent, goal: document.getElementById('titleGoal').textContent }));
       ok(`NIGHT on the title: 23:00, five jobs before 00:15 (${t.when} · ${t.goal})`, /23:00/.test(t.when) && /^Five deliveries before 00:15/.test(t.goal));
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
@@ -260,11 +266,11 @@ server.listen(0, '127.0.0.1', async () => {
       ok('no page or network errors (NIGHT)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
-    // ── the old trams from inside (v3.3): seed 1197's EASY rides the museum tram, then an Nr II
+    // ── the old trams from inside (v3.3): an EASY that rides the museum tram and an old Nr (seeds.mjs finds it)
     // (&written: the shift as v3.21 dealt it, so the trams it rides are the ones named)
     {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
-      await page.goto(`${base}/toko-move/?run=easy&seed=1197&written`, { waitUntil: 'load' }); await ready(page);
+      await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('oldTrams')}&written`, { waitUntil: 'load' }); await ready(page);
       // every car the frame ever holds, written down as it is drawn: a hurried ride can come and go between two looks
       await page.evaluate(() => { window.__cars = new Set(); new MutationObserver(() => { for (const e of document.querySelectorAll('#v3frame .L')) { const m = getComputedStyle(e).backgroundImage.match(/(02-car(?:-[a-z]+)?)\.webp/); if (m) window.__cars.add(m[1]); } }).observe(document.getElementById('v3frame'), { childList: true, subtree: true, attributes: true }); });
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
@@ -296,14 +302,14 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`no page or network errors (${car} interiors)`, !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
-    // ── the moments (v3.12, the owner's approved art, PR #632): EASY 1003 (a clear day)
+    // ── the moments (v3.12, the owner's approved art, PR #632): a clear EASY day (seeds.mjs)
     // takes jobs, boards trams, delivers, and boards the metro at Kalasatama, each
     // beat with its picture (&written: the shift as v3.21 dealt it, so the route
     // these pictures are on is the one named)
     {
       const M = await import(require('url').pathToFileURL(require('path').join(__dirname, '../js/moments.js')).href);
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
-      await page.goto(`${base}/toko-move/?run=easy&seed=1003&written`, { waitUntil: 'load' }); await ready(page);
+      await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('moments')}&written`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       const seen = await playOut(page, { maxSteps: 400 }), ms = [...seen.scenes].filter(x => x.startsWith('m-')).map(x => x.slice(2));
       const among = pool => ms.some(m => pool.includes(m)), hand = [...Object.values(M.HANDOFF_AT).flat()];
@@ -376,11 +382,11 @@ server.listen(0, '127.0.0.1', async () => {
       ok('no page or network errors (fork, night)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
-    // v3.16: the march on Mannerheimintie: MEDIUM 15 (a clear day) holds the 4 by the Parliament House
+    // v3.16: the march on Mannerheimintie: a MEDIUM shift (seeds.mjs) where it holds the 4 by the Parliament House
     {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 2, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
-      await page.goto(`${base}/toko-move/?run=medium&seed=15`, { waitUntil: 'load' }); await ready(page);
+      await page.goto(`${base}/toko-move/?run=medium&seed=${seedFor('march')}`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       let march = null;
       const seen = await playOut(page, { maxSteps: 400, onCard: async c => { if (!march && c.kind === 'halt') march = { line: c.line, scene: c.scene }; } });
@@ -581,7 +587,7 @@ server.listen(0, '127.0.0.1', async () => {
     // pixels at real places across the whole frame of the first hop
     {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
-      await page.goto(`${base}/toko-move/?run=easy&seed=1002`, { waitUntil: 'load' }); await ready(page);
+      await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('shore')}`, { waitUntil: 'load' }); await ready(page);
       const info0 = await page.evaluate(() => window.__tm3.board());
       ok(`the board stands on the ground: a solved sea, ${info0.streets} streets, ${info0.marks} landmarks`, info0.ground && info0.sea >= 1 && info0.islands >= 40 && info0.streets > 1000 && info0.marks >= 6);
       await page.tap('#play');
@@ -609,7 +615,7 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`${lang}: the long shift is listed and open once EASY is done (${row?.text})`, row?.open && (lang === 'en' ? /THE LONG SHIFT.*no end/.test(row.text) : /PITKÄ VUORO.*ei loppua/.test(row.text)));
       await page.goto(`${base}/toko-move/?run=long&seed=7&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
       const goal = await page.evaluate(() => document.getElementById('titleGoal')?.textContent || '');
-      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Jobs keep coming until 10:00, .*Three late drops and it is over.*Stars at 5, 10, 15 jobs\.$/.test(goal) : /^Keikkoja tulee kello 10\.00 asti, .*Kolme myöhästymistä.*Tähdet 5, 10, 15 keikasta\.$/.test(goal));
+      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Jobs keep coming until 10:00, .*Three late drops and it is over.*Stars at 5, 11, 17 jobs\.$/.test(goal) : /^Keikkoja tulee kello 10\.00 asti, .*Kolme myöhästymistä.*Tähdet 5, 11, 17 keikasta\.$/.test(goal));
       if (lang === 'en') {
         await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
         let done = 0; for (let i = 0; i < 160 && done < 2; i++) { const t = await look(page); if (t.end) break;
@@ -620,13 +626,13 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`no page or network errors (the long shift, ${lang})`, !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
-    // ── the long shift's end (v3.30): LONG 67, tapped through, is five jobs and three late drops — one star.
+    // ── the long shift's end (v3.30): a LONG shift (seeds.mjs) that taps out at five jobs and three late drops — one star.
     // The end card names the two trade-offs that star opens and offers the result as a line to send; and the
     // next shift's draft pool has them
     {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 1, best: 40, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
-      await page.goto(`${base}/toko-move/?run=long&seed=67`, { waitUntil: 'load' }); await ready(page);
+      await page.goto(`${base}/toko-move/?run=long&seed=${seedFor('longOne')}`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       const seen = await playOut(page, { maxSteps: 400 });
       const end = await page.evaluate(() => ({ t: document.getElementById('endTitle').textContent, stars: document.querySelector('.runStars')?.textContent || '', opened: [...document.querySelectorAll('.runOpened')].map(e => e.textContent),

@@ -23,16 +23,18 @@
 // each run by the test players (test/bots.mjs). Completed, since v3.31:
 //              careful  reader  beginner  left  greedy  nosy    before: left  greedy  nosy
 //   EASY          100     100      100     100     100   100            100     100   100
-//   MEDIUM        100     100       98      97      98    98             81      78    89
-//   HARD           99     100       93      92      78    71             62      18    37
-//   NIGHT          99     100       86      81      35    40             40      12    30
+//   MEDIUM        100     100       98      98      97    98             81      78    89
+//   HARD           99     100       89      91      72    72             62      18    37
+//   NIGHT          99      99       84      81      33    43             40      12    30
 // v3.31 made the numbers honest: a clock is set from the parcel's OWN best route
 // (a fragile one was timed on the metro it may not ride) and from the wait a card
 // really draws, rush and snow included; a route knows both, and the line that is
-// held. Clocks grew by 2 to 12 %, by up to a quarter for a heavy parcel, and nothing
-// was tightened back: the ruling (DESIGN.md §6) is that base pressure does not
-// fail a careful courier. The shiny options do, and a tapper is still stopped
-// higher up each rung.
+// held. The same offer has 4 % more time on EASY and about a third more on the
+// others: a tenth for a letter, close to double for market goods. Nothing was
+// tightened back: the ruling (DESIGN.md §6) is that base pressure does not fail a
+// careful courier. The shiny options do, and a tapper is still stopped higher up
+// each rung. The other courier's pace came down with it (`race.pace`): a racer
+// who taps the first button beats her 66 times in 100 on MEDIUM and 56 on HARD.
 // The levers (v3.16): a perk drafted between jobs (`perks`), a job that comes in
 // two at once (`forks`, the job index it falls on) and strikes (`strikes`: late
 // drops that end the shift). `reach` is how far a job may send you (minutes of
@@ -53,14 +55,14 @@ export const RUNS = [
   { id: 'medium', name: 'MEDIUM', title: 'A morning', glyph: '②',
     blurb: 'Four jobs, every kind of parcel, the morning rush, and the city happening to you.',
     target: 4, deadline: 1, cargo: null, encounters: 3, moods: null,
-    rush: null, weather: null, cityDay: true, rival: true, sealed: true, reach: 16, par: 130, race: { pace: 1.2 },
+    rush: null, weather: null, cityDay: true, rival: true, sealed: true, reach: 16, par: 130, race: { pace: 1.05 },
     march: { every: 2, atMin: 12, minutes: [20, 32], recoverJobs: 2 }, perks: true, forks: [3], strikes: 3,
     tones: { fun: 3, risky: 1 }, skies: ['clear', 'rain', 'snow'], cards: 4 },
   { id: 'hard', name: 'HARD', title: 'Rush hour, one line down', glyph: '③',
     blurb: 'Five jobs at the height of the rush, with one tram line halted.',
     target: 5, deadline: 0.9, cargo: null, encounters: 3, moods: { warning: 2, notice: 2 },
     headway: 0.6, rush: 'max', weather: null, cityDay: false,
-    halt: { atMin: 10, recoverJobs: 2, minutes: [28, 44] }, rival: true, sealed: true, reach: 14, par: 160, race: { pace: 1.1 },
+    halt: { atMin: 10, recoverJobs: 2, minutes: [28, 44] }, rival: true, sealed: true, reach: 14, par: 160, race: { pace: 0.95 },
     tones: { risky: 3, fun: 1 }, skies: ['snow', 'rain'], cards: 5, perks: true, forks: [3], strikes: 3 },
   { id: 'night', name: 'NIGHT', title: 'Last service', glyph: '☾',
     blurb: 'Five jobs from 23:00, half the trams, the lines lit like neon.',
@@ -79,8 +81,8 @@ export const RUNS = [
 export const LONG = { id: 'long', name: 'THE LONG SHIFT', short: '∞ LONG', title: 'Until you drop', glyph: '∞', endless: true,
   blurb: 'Jobs keep coming. Every clock a little shorter than the last. Three late drops and it is over.',
   target: 99, deadline: 1.1, ramp: 0.94, shiftMin: 180, cargo: null, encounters: 3, moods: null,
-  rush: null, weather: null, cityDay: true, rival: true, sealed: false, reach: 16, race: { pace: 1.2 },
-  perks: true, forks: [2, 5, 8, 11, 14, 17], strikes: 3, stars: [5, 10, 15], par: 0,
+  rush: null, weather: null, cityDay: true, rival: true, sealed: false, reach: 16, race: { pace: 1 },
+  perks: true, forks: [2, 5, 8, 11, 14, 17], strikes: 3, stars: [5, 11, 17], par: 0,
   tones: { fun: 2, risky: 2, scary: 1 }, skies: ['clear', 'clear', 'snow', 'rain'], cards: 24, opens: 'easy' };
 export const BY_ID = Object.fromEntries([...RUNS, LONG].map(r => [r.id, r]));
 export const ORDER = RUNS.map(r => r.id);

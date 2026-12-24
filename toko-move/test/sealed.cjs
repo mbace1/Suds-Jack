@@ -89,7 +89,9 @@ server.listen(0, '127.0.0.1', async () => {
   const browser = await chromium.launch();
   try {
     // ── ride and watch
-    for (const q of ['?shift=1', '?shift=2']) {
+    // (v3.31: the weekday network; this tapper takes the first line that lights, and on
+    // shifts 3 and 5 that is the one the label names)
+    for (const q of ['?shift=3', '?shift=5']) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
       const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e).slice(0, 140)));
       await boot(page, `${base}/toko-move/${q}`);
