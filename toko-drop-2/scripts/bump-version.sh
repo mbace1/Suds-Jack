@@ -65,8 +65,10 @@ done
 #     test left on the old token loads a SECOND copy of each module it names (the game's own modules now import each
 #     other at the new one), so a switch it flips in its copy is not the one the game reads: at v156 five suites
 #     (director, pickups, floorshift, record, hero) failed for exactly that, against code with nothing wrong in it
-for f in $(grep -rlE "\?v=${OLD}([^0-9]|$)" test scripts --include='*.mjs' --include='*.js' --include='*.cjs' || true); do
-  perl -pi -e "s/\\?v=${OLD}(?![0-9])/?v=${NEW}/g" "$f"
+#     v195: whatever number a game module's import carries there, not only the last one's: scripts/bot.mjs sat on
+#     ?v=31 from v31 to v194, since a token missed once was never the old one again (check-tokens reads them now)
+for f in $(grep -rlE "js/[A-Za-z0-9_/.-]+\?v=[0-9]|\?v=${OLD}([^0-9]|$)" test scripts --include='*.mjs' --include='*.js' --include='*.cjs' || true); do
+  perl -pi -e "s/\\?v=${OLD}(?![0-9])/?v=${NEW}/g; s{(js/[A-Za-z0-9_/.-]+\\?v=)[0-9]+}{\${1}${NEW}}g" "$f"
   echo "  · $f"
 done
 

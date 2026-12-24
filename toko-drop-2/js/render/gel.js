@@ -14,9 +14,9 @@ import * as THREE from 'three/webgpu';
 import {
   uniform, positionLocal, normalLocal, normalView, positionViewDirection, cameraViewMatrix,
   materialEmissive, modelScale, vec3, vec4, float, sin, cos, exp, dot, normalize, clamp, max, abs, smoothstep, length, materialColor, materialOpacity,
-  materialReference, attribute, varying, mix } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=194';
-import { styleName, styledBody } from './style.js?v=194';
+  materialReference, attribute, varying, mix, materialTransmission, modelWorldMatrix, modelWorldMatrixInverse, cameraPosition, refract, normalWorld } from 'three/tsl';
+import { TUNING } from '../tuning.js?v=195';
+import { styleName, styledBody } from './style.js?v=195';
 
 const T = TUNING;
 
@@ -99,21 +99,15 @@ export function gelMaterial(hex, fam, radius, { wobble, jelly = T.material.jelly
     lean: uniform(new THREE.Vector2(0, 0)),         // v129: the top's lag (radii, local xz), render/actors.js wobble
   };
   // the graph: one a kind of gel, shared (see graphOf), reading this body's numbers off userData.u as it is drawn
-  const G = graphOf(fam, jelly, style, flesh);
-  if (G.attenuationDistanceNode) m.attenuationDistanceNode = G.attenuationDistanceNode;
-  if (G.colorNode) m.colorNode = G.colorNode;
-  m.positionNode = G.positionNode;
-  m.emissiveNode = G.emissiveNode;
-  m.thicknessNode = G.thicknessNode;
+  wear(m, graphOf(fam, jelly, style, flesh));
   // v92: a CEL-SHADED or WATERCOLOR body (render/style.js) paints itself with a fragment of its own, from the
   // same displaced body: the physical lighting and the transmission pass are skipped; the hit flash (emissive)
   // and the hero's blink (opacity) still read the material's own fields, and the colour is the lifted hue
   if (style !== 'physical') {
     m.transmission = 0;
     m.color.copy(col);
-    m.fragmentNode = G.fragmentNode;
   }
-  m.userData.style = style;
+  m.userData.style = style; m.userData.graph = [fam, jelly, style, flesh];
   m.gel = u;
   m.userData.jelly = jelly;
   // the real uniforms and the family, for the SDF bodies (sdf.js): a cube look
@@ -121,6 +115,33 @@ export function gelMaterial(hex, fam, radius, { wobble, jelly = T.material.jelly
   m.userData.u = u; m.userData.fam = fam;
   return m;
 }
+
+function wear(m, G) {
+  for (const k of ['attenuationDistanceNode', 'colorNode', 'transmissionNode', 'fragmentNode']) if (G[k]) m[k] = G[k];
+  m.positionNode = G.positionNode; m.emissiveNode = G.emissiveNode; m.thicknessNode = G.thicknessNode;
+}
+
+// ── a MARK: a second tone set inside the jelly (v195) ──
+// Some gels were the colour of their own floor (SKATA on the ice, GLOWA in the deep, SALMA in the river), and some were
+// each other's twins. A mark is a shape INSIDE the body, seen along the bent line of sight as a real one would be, so it
+// slides behind the skin as the body turns; never an outline. `mark` is the species' own (tuning/species/*.js):
+//   core    a ball of `r` radii at height `y`          belly   everything under height `y`, more of it in front (`tilt`), with a slow `wave` to its edge
+//   stripe  a band `w` half across, down the back from nose to tail
+// `color` its tone, `soft` how blurred its edge is, `deep` how far in it lies (radii), `solid` how much of the
+// see-through it stops. A look only
+export function markGel(m, mark) {
+  const g = m?.userData?.graph; if (!g || !mark) return m;
+  m.userData.mark = mark; wear(m, graphOf(...g, mark)); return m;
+}
+// how much of the mark is seen at each point of the skin, 0…1. `p` the point in the mesh's own space
+export function markAt(K, p, N = normalWorld) {
+  const V = normalize(modelWorldMatrix.mul(vec4(p, 1)).xyz.sub(cameraPosition)), d = normalize(modelWorldMatrixInverse.mul(vec4(refract(V, normalize(N), 1 / T.material.jelly.ior), 0)).xyz);
+  const s = K.soft, q = p.add(d.mul(K.deep ?? 0));
+  if (K.kind === 'core') { const c = vec3(0, K.y, 0), near = p.add(d.mul(max(dot(c.sub(p), d), 0))); return smoothstep(K.r - s, K.r + s, length(near.sub(c))).oneMinus(); }
+  if (K.kind === 'belly') return smoothstep(K.y - s, K.y + s, q.y.sub(q.z.mul(K.tilt ?? 0)).add(sin(q.x.mul(4).add(q.z.mul(3))).mul(K.wave ?? 0))).oneMinus();
+  return smoothstep(K.w - s, K.w + s, abs(q.x)).oneMinus();   // stripe
+}
+export const markTone = (K) => { const c = new THREE.Color(K.color); return vec3(c.r, c.g, c.b); };
 
 // v116: ONE GRAPH A KIND OF GEL, shared by every body's material. three keys a compiled graph by its nodes, so
 // fresh nodes a body were a fresh shader build a body: a purp splitting into minis built every mini in that frame,
@@ -133,8 +154,8 @@ const U_TYPES = { phase: 'float', wobble: 'float', radius: 'float', hit: 'float'
   stretchDir: 'vec2', contact: 'vec4', sss: 'float', sssColor: 'color', lightDir: 'vec3', thick: 'float', rim: 'float',
   rimPow: 'float', rimColor: 'color', core: 'float', corePow: 'float', coreColor: 'color', lean: 'vec2' };
 const GRAPHS = new Map();
-export function graphOf(fam, jelly, style, flesh = JELLY_FAMILIES.has(fam)) {
-  const key = `${fam}|${jelly ? 1 : 0}|${style}|${flesh}`;
+export function graphOf(fam, jelly, style, flesh = JELLY_FAMILIES.has(fam), mark = null) {
+  const key = `${fam}|${jelly ? 1 : 0}|${style}|${flesh}${mark ? '|' + JSON.stringify(mark) : ''}`;   // (a mark is a graph of its own: one a species, not one a body)
   let G = GRAPHS.get(key);
   if (G) return G;
   const r = {};
@@ -153,16 +174,19 @@ export function graphOf(fam, jelly, style, flesh = JELLY_FAMILIES.has(fam)) {
   p = p.add(vec3(r.lean.x, 0.0, r.lean.y).mul(clamp(p.y.mul(LEAN_H), 0.0, 1.0).pow(1.4)));
   // v190: where a shot has torn the skin off (render/flesh.js; `torn` is 0 all over a whole body): darker, wetter flesh, without the skin's glow: a hole reads as a hole from above
   const FL = T.death.flesh, torn = flesh ? varying(attribute('torn', 'float')) : null, pale = (c) => (torn ? c.max(1e-4).pow(vec3(float(1).add(torn.mul(FL.rich)))).mul(float(1).sub(torn.mul(FL.dark))) : c);   // (v192: `rich`, deeper in its own colour as well as darker: yellow goes to honey, not to mud)
+  // v195: the mark's tone in place of the body's, in what the skin lets through, in what it reflects and in its inner glow
+  const k = mark ? markAt(mark, positionLocal) : null, tone = mark ? markTone(mark) : null, skin = (c) => (mark ? mix(pale(c), tone, k) : pale(c)), glow = mark ? { ...r, coreColor: mix(r.coreColor, tone, k) } : r;
   G = {
-    colorNode: torn && style === 'physical' ? pale(materialColor) : null,
+    colorNode: (torn || mark) && style === 'physical' ? skin(materialColor) : null,
+    transmissionNode: mark && style === 'physical' ? materialTransmission.mul(float(1).sub(k.mul(mark.solid))) : null,
     positionNode: vec3(p.x, p.y.mul(float(1.0).sub(r.stretch.mul(0.4))), p.z),
     // ── the glow and the dome's refraction depth ──
-    emissiveNode: torn ? gelGlow(r, materialEmissive).mul(float(1).sub(torn.mul(FL.shade))) : gelGlow(r, materialEmissive),
+    emissiveNode: torn ? gelGlow(glow, materialEmissive).mul(float(1).sub(torn.mul(FL.shade))) : gelGlow(glow, materialEmissive),
     thicknessNode: gelThickness(r, positionLocal.y),
     // absorption scales with the body: the views are pooled at unit size and
     // scaled, so the distance is in radii of the mesh as it stands
     attenuationDistanceNode: jelly ? float(J.attenuation).mul(modelScale.x) : null,
-    fragmentNode: style !== 'physical' ? vec4(styledBody(style, pale(materialColor), positionLocal.xz.div(r.radius), r.lightDir).add(materialEmissive), materialOpacity) : null,
+    fragmentNode: style !== 'physical' ? vec4(styledBody(style, skin(materialColor), positionLocal.xz.div(r.radius), r.lightDir).add(materialEmissive), materialOpacity) : null,
   };
   GRAPHS.set(key, G);
   return G;

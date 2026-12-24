@@ -4,11 +4,11 @@
 //
 // Usage: node test/record.mjs           (exit 1 on any failure)
 import { readFileSync } from 'node:fs';
-import { createWorld, step } from '../js/sim/world.js?v=194';
-import { TUNING as T } from '../js/tuning.js?v=194';
-import { rooms } from '../js/sim/director/campaign.js?v=194';
-import * as record from '../js/record.js?v=194';
-import { Meter, device, Quality } from '../js/meter.js?v=194';
+import { createWorld, step, api } from '../js/sim/world.js?v=195';
+import { TUNING as T } from '../js/tuning.js?v=195';
+import { rooms } from '../js/sim/director/campaign.js?v=195';
+import * as record from '../js/record.js?v=195';
+import { Meter, device, Quality } from '../js/meter.js?v=195';
 
 let failed = 0, passed = 0;
 const check = (c, ok, d = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${c}${d ? ` — ${d}` : ''}`); };
@@ -69,6 +69,17 @@ const V = Number(readFileSync(new URL('../VERSIONS.md', import.meta.url), 'utf8'
   for (let i = 0; i < 3 / T.sim.dt; i++) step(a, IDLE);
   check('a run left from the pause menu says so', record.entryFor(a, 'arcade', [], how, true).q === 1);
   check('…and one played to its end does not', !('q' in record.entryFor(a, 'arcade', [], how)));
+}
+
+// v195: what was in hand, for how long, and the hits taken with it
+{
+  const w = createWorld({ seed: 4, mode: 'arcade' }), h = w.hero; w.director = { step() {} }; h.invinc = 0;
+  const run = (s) => { for (let i = 0; i < Math.round(s / T.sim.dt); i++) step(w, IDLE); };
+  run(3); h.weapon = { fam: 'laser', level: 2 }; run(5); api.hurt(w, 'globbo'); run(T.hero.mercy + 1); h.weapon = { fam: 'rapid', level: 1 }; run(0.4);
+  const e = record.entryFor(w, 'arcade', [], how, true);
+  check('an entry says how long each weapon was held, and the hits taken with it', JSON.stringify(e.wp) === JSON.stringify({ gun: [3, 0], laser: [Math.round(6 + T.hero.mercy), 1] }), JSON.stringify(e.wp));
+  check('…and an older world with nothing counted leaves it out', !('wp' in record.entryFor({ ...w, held: undefined }, 'arcade', [], how)));
+  h.weapon = null; h.invinc = 0; h.mercy = 0; api.hurt(w, 'globbo'); check('a hit on the bare gun is the gun\'s', w.held.gun[1] === 1);
 }
 
 // how the phone ran it (v63, js/meter.js)

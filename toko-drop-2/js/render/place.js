@@ -7,7 +7,7 @@
 // (the big ones'). A LOOK ONLY: it reads the world and never writes it.
 //
 // Pure JS: no three.js, no DOM, no clock.
-import { TUNING } from '../tuning.js?v=194';
+import { TUNING } from '../tuning.js?v=195';
 
 const ONE = { soft: 1, gravity: 1, drag: 0, friction: 1, life: 1, melt: 1, thread: 1, shatter: 1, chunk: 1, puddle: 1, pop: 1 };
 // what holds now: the numbers above, and where the floor carries what lies on it: `cx, cz` m/s, and `out` m/s away from the middle

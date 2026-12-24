@@ -36,6 +36,8 @@
 // view reused for a new cube leaves the last one's trail to finish its fade.
 // A new run clears every trail and fume of the last one the moment a cube of
 // the new run is drawn, as 1.x's clearFX did at startGame (main.js:7156-7171).
+import { onFloor } from '../closing.js?v=195';
+
 const DEG = Math.PI / 180;
 const shared = new WeakMap();        // per scene: the cube, the droplet geometry, the fume pool, the clock
 const ALL = new Set();               // v127: the same, for a clear that has no scene to ask by
@@ -180,7 +182,7 @@ function drawTrail(tr, B, k) {
     const age = alive ? tr.age[i] : R.deadAge;
     const r = tr.hw * (R.base + R.amp * Math.sin(i * R.perIndex + tr.t * R.rate)) * (1 - age * R.dry);
     B.m.makeScale(r, r * R.flat, r).setPosition(tr.x[i], 0, tr.z[i]);
-    B.mesh.setMatrixAt(k, B.m); B.alpha.setX(k, a);
+    B.mesh.setMatrixAt(k, B.m); B.alpha.setX(k, a * onFloor(tr.x[i], tr.z[i]));
   }
   tr.drawn = k - tr.at;
   // fumes off a live trail (1.x main.js:1665-1669)

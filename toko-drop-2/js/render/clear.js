@@ -18,8 +18,8 @@ import {
   attribute, varying, vec2, vec3, vec4, float, uniform, texture3D, Fn, Loop, exp, clamp, dot, min, max, abs, mix, normalize, refract, smoothstep, fract, sin,
   materialReference, positionWorld, normalWorld, cameraPosition, modelWorldMatrixInverse, modelWorldMatrix, cameraViewMatrix, screenUV, screenCoordinate, viewportSharedTexture, viewportSafeUV,
 } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=194';
-import { GEL_SUN } from './gel.js?v=194';
+import { TUNING } from '../tuning.js?v=195';
+import { GEL_SUN } from './gel.js?v=195';
 
 const _white = new THREE.Color(1, 1, 1), C = () => TUNING.death.flesh.clear, X0 = -1.16, L = 2.32, Y0 = 0.9 - 0.45 * L, NL = 21, FAR = 3;
 // how many steps a ray takes through a body: fewer on a device that has stepped its picture down (setClearSteps)
@@ -41,6 +41,9 @@ const MAKE = {
   layers: ({ n = 3 }, high, k) => (x, y, z) => { const t = (y / high + 0.03 * Math.sin(x * 4 + k) + 0.03 * Math.sin(z * 5 - k)) * n; return soft(Math.abs(((t % 1) + 1) % 1 - 0.5) - 0.25, 0.12); },
   swirl: ({ f = 2.6 }, high, k) => (x, y, z) => { const a = Math.sin(y * f + 1.4 * Math.sin(x * 2.1 + k)), b = Math.sin(x * f * 1.1 + 1.6 * a + Math.sin(z * 1.9 - k)), c = Math.sin(z * f + 1.7 * b + a); return soft(-(b * 0.5 + c * 0.6) + 0.25, 0.7); },
   slices: ({ n = 8 }, high, k) => (x, y, z) => { const a = (Math.atan2(z, x) / Math.PI / 2 * n + 9 + k * 0.1) % 1, r = Math.hypot(x, z); return Math.max(soft(0.5 - Math.abs(a - 0.5) - 0.06 / Math.max(r, 0.2), 0.12), soft(r - 0.1, 0.1)); },
+  // v195: what the small ones of these show (tuning/species/*.js `mark`): a pale belly, higher in front, a band down the back from nose to tail
+  belly: ({ y: h = 0.6, tilt = 0, wave = 0.06 }) => (x, y, z) => soft(y - h - tilt * z + wave * Math.sin(x * 4 + z * 3), 0.26),
+  stripe: ({ w = 0.3 }) => (x) => soft(Math.abs(x) - w, 0.16),
   cracks: ({ n = 5 }, high, k) => { const o = Array.from({ length: n }, (_, i) => { const a = hash(i, k) * 6.28, b = (hash(i, k + 1) - 0.5) * 1.6, c = Math.cos(b); return [Math.cos(a) * c, Math.sin(b), Math.sin(a) * c, (hash(i, k + 2) - 0.5) * 1.1]; }); return (x, y, z) => { let m = 0; o.forEach((p, i) => { const far = p[0] * x + p[1] * (y - high / 2) + p[2] * z - p[3]; if (far > 0.11 || far < -0.11) return; const d = Math.abs(far + 0.05 * Math.sin(x * 5 + i) * Math.sin(z * 6 - i)), q = Math.sin(x * 3 + i * 2) + Math.sin(z * 3.4 - i); m = Math.max(m, soft(d - 0.012, 0.07) * Math.min(1, Math.max(0, q + 0.6))); }); return m; }; },
 };
 const insides = new Map();

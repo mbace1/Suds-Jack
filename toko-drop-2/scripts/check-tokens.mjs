@@ -22,6 +22,11 @@
 // its token is literal. Module files and inline <script type="module"> bodies
 // are read the same way.
 //
+// v195: the tests and the scripts are read too. They run in node, where no CDN
+// can go stale, but a tool on another token loads a SECOND copy of the module:
+// until v195 scripts/bot.mjs read a tuning.js?v=31 of its own, so whatever a
+// trial changed in the game's tuning, the bots playing it never saw.
+//
 // Usage: node scripts/check-tokens.mjs        (exit 1 on any problem)
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, relative, dirname, extname } from 'node:path';
@@ -157,6 +162,23 @@ for (const f of files.filter((p) => /\.m?js$/.test(p))) {
     const spec = m[2];
     if (spec.startsWith('.') || spec.startsWith('/')) checkUrl(rel, spec, dirname(f), 'import');
     else if (spec.startsWith('three')) bareUsed.push([rel, spec]);
+  }
+}
+
+// --- the tests and the scripts: any import of a game module, at the game's token ---
+// (only literal URLs into js/: a templated root is a comparison with another tree)
+for (const dir of ['scripts', 'test']) {
+  if (!existsSync(join(ROOT, dir))) continue;
+  const all = [], gather = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) e.isDirectory() ? gather(join(d, e.name)) : all.push(join(d, e.name)); };
+  gather(join(ROOT, dir));
+  for (const f of all.filter((p) => /\.[cm]?js$/.test(p))) {
+    const src = stripCommentLines(readFileSync(f, 'utf8')), rel = relative(ROOT, f);
+    for (const m of src.matchAll(SPEC_RE)) {
+      if (!m[2].startsWith('.') || m[2].includes('${') || pathOf(m[2]) !== m[2]) continue;
+      if (relative(ROOT, join(dirname(f), m[2])).startsWith('js/')) fail(rel, `import '${m[2]}' has no ?v= token`);
+    }
+    // and wherever else one is written: a test's at('js/…?v=N')
+    for (const m of src.matchAll(/\bjs\/[\w./-]+\.m?js\?v=(\d+)/g)) if (m[1] !== N) fail(rel, `'${m[0]}' is ?v=${m[1]} but VERSIONS.md is at v${N}`);
   }
 }
 

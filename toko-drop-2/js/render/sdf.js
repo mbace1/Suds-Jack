@@ -35,10 +35,10 @@ import * as THREE from 'three/webgpu';
 import {
   Fn, Loop, Break, If, uniform, float, int, vec3, vec4, abs, max, min, length, normalize, clamp, select, sign,
   positionLocal, positionWorld, cameraPosition, modelWorldMatrixInverse, modelViewMatrix, cameraNear, cameraFar,
-  viewZToPerspectiveDepth, transformNormalToView,
+  viewZToPerspectiveDepth, transformNormalToView, mix,
 } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=194';
-import { gelDisplacement, gelReach, gelGlow, gelThickness, DISP, GEL_TIME } from './gel.js?v=194';
+import { TUNING } from '../tuning.js?v=195';
+import { gelDisplacement, gelReach, gelGlow, gelThickness, DISP, GEL_TIME, markAt, markTone } from './gel.js?v=195';
 
 const T = TUNING, B = T.blob;
 
@@ -210,8 +210,11 @@ function makeShared(name, classic, P) {
   m.maskNode = cov.greaterThan(0);
   m.depthNode = viewZToPerspectiveDepth(modelViewMatrix.mul(vec4(hp, 1)).z, cameraNear, cameraFar);
   if (classic.thicknessNode) m.thicknessNode = gelThickness({ thick: u0.thick, radius: R }, hp.y);
-  m.emissiveNode = gelGlow({ ...u0, tear: U.tear }, U.emissive);
-  m.colorNode = U.color;
+  // v195: the species' mark (gel.js), at the point the march came to
+  const mk = classic.userData.mark, seen = mk ? markAt(mk, hp) : null, tone = mk ? markTone(mk) : null;
+  m.emissiveNode = gelGlow({ ...u0, tear: U.tear, ...(mk ? { coreColor: mix(u0.coreColor, tone, seen) } : {}) }, U.emissive);
+  m.colorNode = mk ? mix(U.color, tone, seen) : U.color;
+  if (mk) m.transmissionNode = float(classic.transmission).mul(float(1).sub(seen.mul(mk.solid)));
   // a CLOAKER blends: its opacity is the look's, and its edge stays a discard
   if (S.aa && !transparent) { m.opacityNode = U.opacity.mul(cov); m.alphaToCoverage = true; }
   else m.opacityNode = U.opacity;
