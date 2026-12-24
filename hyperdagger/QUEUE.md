@@ -113,6 +113,32 @@ Plan sketch: change the truck mesh/visuals only — remove wheels, add a hover h
 
 Note, 18 Oct (HD-018, v58): there is no haul scoring any more, and the missiles no longer jackknife a truck. The fold itself stays, for the pile-up and HD-016. Read "do not change haul scoring" as "do not bring a cargo score back", and "jackknife" as the fold.
 
+### HD-025 — A pad on a touch screen: it shoots, the menus can be walked, the run says what it wants
+
+- status: In progress
+- size: M
+- blocked-by: —
+- design: Mikael, 11 Nov 2026 playtest (iPad + DualSense) — *"Dualsense with ipad doesn't work well. The menus are hard to navigate. Controller doesn't shoot. Lack of communication of clear objectives. In general hard to read."*
+
+Ahead of HD-024's remaining steps. The trigger was ignored in touch mode (0 daggers in 3 s held; 25 after). Pad hints in the pad's own shapes; the pause list cut to RESUME + five rows + MORE; a run progress strip, an objective line and a controls card; the HUD a size up on a tablet. Gate: `test/pad-tablet.cjs`.
+
+### HD-024 — The top visual: sky, lit bodies, the sea as a surface, the platforms, SDF as the hero
+
+- status: In progress
+- size: L
+- blocked-by: —
+- design: Mikael, 11 Nov 2026 — asked *"What's the top visual we can aim for"*, given five gaps in order of payoff, answered *"All in order"*
+
+In order, each looked at on a contact sheet before the next:
+
+1. **The sky.** The largest thing in every frame and the least drawn. A season declares what hangs in it (`sky.air`): EMBER smoke lit from below, INCA the sun's shafts and gilded cloud bars, HAUL dusk stratus across a low sun and heat off the road.
+2. **The world lights the bodies.** One shared shader term (`voxel.js`, `WORLD_LIGHT`): the season's key as a stepped modulation, a rim that follows the body's roundness, and the same four event lights the floor reads. `light` per season.
+3. **INCA's sea as a surface.** The crest is a block mesh; a shaded, foaming face.
+4. **HAUL's platforms.** Slabs with a cab. Built in code (no Blender or mesh generator in the cloud session), toward the landspeeder direction (HD-014).
+5. **SDF as the hero look.** As far as it can go without a real GPU: budgets and a fallback. It does not become the default without frame times from a real phone.
+
+All of it sits behind the switches the look already has: EFFECTS OFF and the lowest perf tier draw the sky and the bodies as they were. VOID stays the control.
+
 ### HD-023 — Three seasons, feature complete: a run can be finished, and finishing counts
 
 - status: In progress
