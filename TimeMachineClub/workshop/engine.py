@@ -25,6 +25,7 @@ class Shot:
                 for q in ([v] if ground is None else [v, Vector((v.x + ground[0], v.y + ground[1], ground[2]))]): u = w2c(sc, sc.camera, q); X.append(u.x); Y.append(u.y)
                 if lamp and v.y > lamp[1] + .08:      # where its shadow falls on the wall
                     t = (wall - lamp[1]) / (v.y - lamp[1]); q = Vector(lamp) + (v - Vector(lamp)) * t; q.z = max(0, q.z); u = w2c(sc, sc.camera, q); X.append(min(1, max(0, u.x))); Y.append(min(1, max(0, u.y)))
+        if not X: return 0., 0., 0., 0.
         f = lambda v, n, up: min(1., max(0., (math.ceil if up else math.floor)(v * n) / n)); return f(min(X) - pad, s.W, 0), f(max(X) + pad, s.W, 1), f(min(Y) - pad * .6, s.H, 0), f(max(Y) + pad * .6, s.H, 1)
     def clear(s, objs):
         for o in objs:

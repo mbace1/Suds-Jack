@@ -9,7 +9,7 @@ import {Label, Pic} from './kit';
 import {Bye, Shot, Word} from './puppet';
 const D = 'ep14assets/';
 /** the almanac page, from its heading down to its last row */
-const Page: React.FC<{T: number; t0: number; k: number; children?: React.ReactNode}> = ({T, t0, k, children}) => { const i = Math.min(64, Math.max(0, Math.floor((T - t0) * 12 + 1e-4))), e = inOutCubic(clamp01(k)), z = lerp(1.75, 2.15, e), cx = lerp(0.5, 0.33, e), cy = lerp(0.17, 0.60, e), W = 1080 * z, H = 1920 * z;
+const Page: React.FC<{T: number; t0: number; k: number; children?: React.ReactNode}> = ({T, t0, k, children}) => { const i = Math.min(64, Math.max(0, Math.floor((T - t0) * 12 + 1e-4))), e = inOutCubic(clamp01(k)), z = lerp(1.12, 2.1, e), cx = lerp(0.53, 0.2, e), cy = lerp(0.3, 0.69, e), W = 1080 * z, H = 1920 * z;
   return <AbsoluteFill style={{background: P.ink, overflow: 'hidden'}}><Img src={staticFile(`${D}sivu/${String(i).padStart(3, '0')}.jpg`)} style={{position: 'absolute', width: W, height: H, left: Math.min(0, Math.max(1080 - W, 540 - cx * W)), top: Math.min(0, Math.max(1920 - H, 880 - cy * H))}} />{children}</AbsoluteFill>; };
 export const Ep14: React.FC<{tl: ETL | null}> = ({tl}) => {
   const T = useCurrentFrame() / 60; if (!tl) return null; const S = tl.sentences.map((x) => x.s), w = (s: number, q: string) => wordT(tl, s, q), c = S.map((s) => s - 0.3), cE = tl.end, cap = (y = 1450) => <Cap tl={tl} T={T} y={y} />;
@@ -26,7 +26,7 @@ export const Ep14: React.FC<{tl: ETL | null}> = ({tl}) => {
     [c[7], <Shot key="7" dir={D + 'lisaa'} n={43} T={T} t0={c[7]} t1={c[8]} at={[0.55, 0.42]} b={1.06}>{cap(1600)}</Shot>],
     [c[8], <Shot key="8" dir={D + 'katoaa'} n={102} T={T} t0={c[8]} t1={c[9]} at={[0.5, 0.45]} b={1.06}>{cap(1600)}</Shot>],
     [c[9], <Shot key="9" dir={D + 'kakku'} n={70} T={T} t0={c[9]} t1={cE} at={[0.5, 0.6]} b={1.07}>{cap(1600)}</Shot>],
-    [cE, <Bye key="e" tl={tl} T={T} dir={D + 'loppu'} n={38} src="Lähteet: Wikipedia, timeanddate.com. Kuninkaan kuva: Kansallisgalleria" />],
+    [cE, <Bye key="e" tl={tl} T={T} dir={D + 'loppu'} n={38} top={230} card src="Lähteet: Wikipedia, timeanddate.com. Kuninkaan kuva: Kansallisgalleria" />],
   ];
   return <AbsoluteFill style={{background: P.ink}}><Seq T={T} scenes={scenes} /><Audio src={staticFile(`${tl.id}/mix.wav`)} /></AbsoluteFill>;
 };

@@ -2,6 +2,19 @@
 
 *Newest at the top. Say who wrote it and when.*
 
+## 24 Dec 2026, evening (Claude)
+**The owner on the pitch:** "All in order". So all three films were made, in the order of the pitch, each with its own Toko. Review cuts with the guide voice; nothing posted.
+
+| Ep | Film | Toko | Length |
+|---|---|---|---|
+| ep12 | Herättäjä | wool jumper | 44 s |
+| ep13 | Onfim, poika joka piirsi läksyihin | clay | 50 s |
+| ep14 | 30. helmikuuta | time diver | 54 s |
+
+**How they are made:** `workshop/README.md`. The set is photographed once, then only what moves, 12 pictures a second. About 40 to 75 minutes of rendering per film on four processor cores. The edit is `studio/src/episodes/{Herattaja,Onfim,Helmikuu}.tsx` on top of `puppet.tsx`; `patch.sh` puts a repaired part into a finished film.
+**No flat Toko in these three:** the time slit at the start is gone too, because it carries the old one.
+**Waiting for the owner:** which of the films to change; the owner's own voice; a yes to open museum and newspaper pages from the session, so that search-summary facts (all of ep12's) can be read at the source.
+
 ## 24 Dec 2026, afternoon (Claude)
 **The owner on the eight films:** "These are a good start. The Toni character needs to be better. Also visuals in general could be upgraded. Pitch higher quality new ideas."
 **Answer, waiting for the owner:** `pitch/2026-12-24/PITCH.md`. Toko as a puppet inside a miniature set (three to choose from), and three new films: *Herättäjä*, *Poika, joka piirsi läksyihin*, *30. helmikuuta*. The puppets and sets are code in `workshop/`. Nothing posted.

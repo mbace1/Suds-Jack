@@ -118,9 +118,9 @@ if S == 'kuningas':
         E.rotation_euler.y = rot
     for i in FR or range(42): u = i - 4; dz = {0: 1.6, 1: .7, 2: 0, 3: .06}.get(u, 0.); rot = 0. if u < 2 else round(.075 * math.exp(-(u - 2) / 7) * math.cos((u - 2) * 1.15), 3); rot = rot if u < 24 else 0.; X.frame(i, b_, dict(rot=rot, dz=dz), X.still(toko, dict(at=(-.62, -.55, 0), s=.86, arms='hiR' if i >= 16 else 'rest', blink=BL[{10: 1, 11: 2, 12: 1, 30: 1, 31: 2, 32: 1}.get(i, 0)]))) if u >= 0 else X.only(i, X.still(toko, dict(at=(-.62, -.55, 0), s=.86, arms='rest', blink=0.)))
 if S == 'lisaa':      # one more leaf
-    room(); tag('1712'); light(); camR(); FRONT('h29'); X = Shot(OUT, PCT, SAMP); A0 = Vector((-.40, -.62, 1.02)); A1 = Vector((CX, CY - .022, CZ + CH / 2))
+    room(); tag('1712'); light(); camR(); FRONT('h29'); X = Shot(OUT, PCT, SAMP); A0 = Vector((.06, -.80, 1.10)); A1 = Vector((CX, CY - .040, CZ + CH / 2))
     def b_(u, sq):
-        e = ease(u); p = A0.lerp(A1, e) + Vector((0, -.25 * math.sin(math.pi * e), .55 * math.sin(math.pi * e))); leaf('h30', tuple(round(c, 3) for c in p), .42 + (CW - .42) * e, (-.20 * (1 - e) + sq, .0, -.10 * (1 - e)), .30 * (1 - e) + sq)
+        e = ease(u); p = A0.lerp(A1, e) + Vector((0, -.25 * math.sin(math.pi * e), .55 * math.sin(math.pi * e))); leaf('h30', tuple(round(c, 3) for c in p), .42 + (CW - .42) * e, (-.12 * (1 - e), .0, -.10 * (1 - e)), .30 * (1 - e) + sq * 2)
     for i in FR or range(43): u = round(min(1, max(0, (i - 16) / 8)), 3); X.frame(i, b_, dict(u=u, sq={24: .10, 25: .05, 26: .02}.get(i, 0.)), X.still(toko, dict(at=TP, arms='both' if i >= 27 else 'upR' if i >= 15 else 'rest', blink=BL[{8: 1, 9: 2, 10: 1, 34: 1, 35: 2, 36: 1}.get(i, 0)])))
 if S == 'katoaa':      # eleven days in one night
     room(); tag('1753'); n0 = set(bpy.data.objects); light(); dayL = set(bpy.data.objects) - n0; n0 = set(bpy.data.objects); light(1., True); nitL = set(bpy.data.objects) - n0; wd_, wn_ = bpy.data.worlds[-2], bpy.data.worlds[-1]; camR(); X = Shot(OUT, PCT, SAMP)
