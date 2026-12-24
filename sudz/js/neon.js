@@ -25,7 +25,7 @@ const GRID = /* glsl */`
     float l = g.x/${LANE_W} + 4., off = max(abs(l-4.)-4., 0.), h = ht(l, g.z), z = (uRow.x + g.z*uRow.y - ${PLAYER_DEPTH})*${K.toFixed(4)};
     vec3 p = vec3(g.x, h*${RISE}*mix(1., .3, min(off*.4, 1.)), z); heat = smoothstep(.34, .62, h)*(1.-min(off,1.));
     float w = (z-uWall)/3.4; if (uWall < 0.) { float e = exp(-w*w)*smoothstep(-64.,-40.,uWall); p.y += e*5.2; heat = max(heat, e*1.2); }
-    for (int i = 0; i < ${SHOCKS}; i++) { vec4 s = uS[i]; if (s.w <= 0.) continue; vec2 d = p.xz - s.xy; float r = length(d)+.001, k = (r-s.z)/(1.1+s.z*.09), e = exp(-k*k)*s.w; p.y += e*.95; p.xz += d/r*e*1.05; heat += e*.62; }
+    for (int i = 0; i < ${SHOCKS}; i++) { vec4 s = uS[i]; if (s.w <= 0.) continue; vec2 d = p.xz - s.xy; float r = length(d)+.001, k = (r-s.z)/(1.1+s.z*.09), e = exp(-k*k)*s.w; p.y += min(e*.95, 1.7)*smoothstep(6., -1., p.z); p.xz += d/r*min(e*1.05, .62); heat += e*.62; }
     for (int i = 0; i < ${WELLS}; i++) { vec4 s = uW[i]; if (s.z == 0.) continue; vec2 d = p.xz - s.xy; float e = exp(-dot(d,d)/(s.w*s.w)); p.y -= e*s.z; p.xz -= d*e*.32*sign(s.z); heat += e*abs(s.z)*.42; }
     float b = max(0., -p.z-8.)/54.; p.xy += vec2(uBend.x*15., uBend.y*7.)*b*b; return p;
   }`;
@@ -87,14 +87,14 @@ export function createNeon({ canvas, quality = 'high' }) {
   // ---- sparks: every one is a line as long as it is fast
   const MAX = 1500, sp = Array.from({ length: MAX }, () => ({ life: 0 })); let si = 0;
   function spark(x, y, z, vx, vy, vz, c, life, g = 0, w = .9) { const p = sp[si = (si + 1) % (low ? 500 : MAX)]; p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.c = c; p.life = p.max = life; p.g = g; p.w = w; }
-  function boom(x, y, z, n, v, cs, life = .8, up = .35) { if (low) n *= .45; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, e = Math.acos(rnd(-.55, 1)), s = v * (.25 + Math.random() ** 1.6), c = cs[i % cs.length]; spark(x, y, z, Math.cos(a) * Math.sin(e) * s, Math.cos(e) * s * .8 + v * up * .3, Math.sin(a) * Math.sin(e) * s, c, life * rnd(.5, 1.25), 0, rnd(.6, 1.1)); } }
+  function boom(x, y, z, n, v, cs, life = .8, up = .35) { if (low) n *= .45; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, e = Math.acos(rnd(-.55, 1)), s = v * (.25 + Math.random() ** 1.6), c = cs[i % cs.length], X = Math.cos(a) * Math.sin(e), Y = Math.cos(e) * .8, Z = Math.sin(a) * Math.sin(e), o = rnd(.4, .8); spark(x + X * o, y + Y * o, z + Z * o, X * s, Y * s + v * up * .3, Z * s, c, life * rnd(.5, 1.25), 0, rnd(.6, 1.1)); } }
   const rings = []; const ring = (x, y, z, r, v, c, life, flat = true) => { rings.push({ x, y, z, r, v, c, life, max: life, flat }); if (rings.length > 14) rings.shift(); };
   let sh = 0; function shock(x, z, amp, speed = 17) { const s = U.uS.value[sh = (sh + 1) % SHOCKS]; s.set(x, z, .2, amp * (still ? .4 : 1)); s.v = speed; s.d = speed > 30 ? .7 : 1.7; }
   function drawSparks(dt, move) {
     for (const p of sp) {
       if (p.life <= 0) continue; p.life -= dt; if (p.life <= 0) continue;
       const d = Math.exp(-2.5 * dt); p.vx *= d; p.vy = p.vy * d - p.g * dt; p.vz *= d; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt + move * .8; if (p.y < .05 && p.vy < 0) { p.y = .05; p.vy *= -.7; }
-      const k = p.life / p.max, l = .075; if (p.z > 7) continue; ink.add(p.x, p.y, p.z, p.x - p.vx * l, p.y - p.vy * l, p.z - p.vz * l, p.c, Math.min(1, k * 1.8), p.w * clamp(.8 - (p.z + 3) * .09, .22, .8), 3.4);
+      const k = p.life / p.max, l = .075; if (p.z > 7) continue; ink.add(p.x, p.y, p.z, p.x - p.vx * l, p.y - p.vy * l, p.z - p.vz * l, p.c, Math.min(1, k * 1.8, .25 + (p.max - p.life) * 9), p.w * clamp(.8 - (p.z + 3) * .09, .22, .8), 3.4);
     }
     for (const r of rings) { if (r.life <= 0) continue; r.life -= dt; r.r += r.v * dt; r.v *= Math.exp(-2.2 * dt); r.z += move * .8; const k = Math.max(0, r.life / r.max), n = 30; let q; for (let i = 0; i <= n; i++) { const a = TAU * i / n, c = Math.cos(a) * r.r, s = Math.sin(a) * r.r, p = r.flat ? [r.x + c, r.y, r.z + s] : [r.x + c, r.y + s, r.z]; if (q) seg(q, p, r.c, k, 1.3, 8); q = p; } }
   }
@@ -127,7 +127,7 @@ export function createNeon({ canvas, quality = 'high' }) {
   const cyc = C('#fff');
   function coin(x, y, z, t) {                 // the P, going round
     const w0 = Math.cos(t * 3.4), w = w0 + (w0 < 0 ? -.14 : .14), r = .62, A = []; cyc.setHSL((t * .45) % 1, 1, .6); for (let i = 0; i < 22; i++) { const a = TAU * i / 22; A.push([x + Math.cos(a) * r * w, y + Math.sin(a) * r, z + Math.cos(a) * r * Math.sin(t * 3.4)]); }
-    fill.fan(A, cyc, .1, .85); path(A, cyc, 1.2, 1.8, 11, true); const g = (u, v) => [x + u * w * .8, y + v, z + .02]; path([g(-.16, -.34), g(-.16, .34), g(.12, .32), g(.22, .17), g(.12, .01), g(-.16, 0)], INK.white, 1.1 * w0 * w0, 1.2, 4);
+    fill.fan(A, cyc, .1, .85); path(A, cyc, 1.2, 1.8, 11, true); const g = (u, v) => [x + u * Math.abs(w) * .8, y + v, z + .02]; path([g(-.16, -.34), g(-.16, .34), g(.12, .32), g(.22, .17), g(.12, .01), g(-.16, 0)], INK.white, 1.1 * w0 * w0, 1.2, 4);
   }
 
   // ---- Jack
