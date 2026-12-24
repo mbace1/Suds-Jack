@@ -18,7 +18,7 @@ the beach and the cave. The rest of that list is still the right list.
 | 2020–21 idea | today |
 |---|---|
 | Beach, jungle, boulders | live (cove, v24) |
-| Cave | live, its own card (v24) |
+| Cave | live, its own card (v24); its neon is back (v26) |
 | Day and night | live, 14 minutes (v17) |
 | Teleport and walking, hands, spatial sound | live; hands only point so far |
 | Weather, stars | not built |
@@ -86,10 +86,11 @@ Every place is one nook, one chair, one element in the lead.
 |---|---|---|---|
 | 1 | **Cove** (live) | water, sand | drawing in the sand, and the tide taking it |
 | 2 | **The wood** — Helsinki, a low November sun; lantern night in snow as a second look | light, snow | sun through pine trunks; or coloured lights, falling snow, footprints filling in |
-| 3 | **Balloon ridge** (built, v25) | air | cloud below you, balloons drifting on the wind you feel |
+| 3 | **Balloon ridge** (live, v25) | air | cloud below you, balloons drifting on the wind you feel |
 | 4 | **Wetland in rain** | water, sound | rain walking towards you across the reeds |
 | 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
-| 6 | **Cave** (live, v24) | water, light | a shaft of noon on the moss; glow-worms in the pool |
+| 6 | **Cave** (live, v24; neon and halogens v26) | water, light | a neon arch and its reflection, one whole ring; glow-worms when you switch it off |
+| 7 | **The singing dunes** (planned, next) | sand, wind | sand smoking off a crest at last light, and the dune humming when it slides |
 | – | **A real walk** (to be tested) | your own footage | a place you have actually stood in |
 
 **Place 2 is the wood itself**, as the owner's November 2020 photographs show
@@ -120,6 +121,61 @@ By your hand: hold it out under the eaves; a paper boat. Second look: the same
 place at night, still, with a far storm lighting the clouds from inside and
 frogs starting up again. Hard part: rain that reads as rain at two metres and
 at two hundred, and sound that changes with where the shower is.
+
+**The next card: the singing dunes** (place 7, planned 2026-12-24, `toko-trip/dunes/`).
+Sand is one of the elements the owner named, and so far only the cove has any.
+
+*Where you are.* On a rug under a low cloth awning, on the shoulder of a dune.
+In front a trough with a small oasis in it: a dozen date palms and a pool that
+holds the sky. Behind that, dunes to the horizon, each paler than the last.
+
+*What leads.* The wind, and you see it in the sand. Three layers, all from the
+ridge's one gust formula (`gustAt`/`gustNode`):
+1. ripples on every dune, crawling slowly downwind;
+2. **streamers**: thin sheets of sand running low over the ground in a gust;
+3. **smoke off the crests**, lit from behind, which is the picture on the postcard.
+
+*The light.* It starts an hour before sunset, so every ripple has a shadow and
+the shadows of the dunes climb the ones behind. The sand goes from apricot to
+rose, and the shaded side is blue from the sky. Second look, night: moonless,
+the Milky Way whole, a small fire on the sand in front of you, sparks going up into the stars.
+
+*By your hand.*
+- **Pour sand.** Point at the rug's edge, hold, and it runs out of your hand in a
+  thread, builds a cone, and the cone slides when it gets too steep. The next
+  gusts wear it away.
+- **Set off a slide.** Point at the steep face across the trough. A tongue of
+  sand lets go, and the dune **hums**: a real thing some dunes do, a low note
+  near 100 Hz. Felt in the chest more than heard, and quiet here.
+- **Footprints** down to the pool, filling in behind you.
+
+*Signs of life.* Far off and asking nothing: a line of camels along a crest at
+sunset, one lamp at night, a small fox at the pool if you sit still.
+
+*Sound.* Sand hissing on cloth, only in the gusts. Palms down in the hollow. The
+awning's rope. At night almost nothing but the fire. No steady wind bed (owner:
+*"wind sound is annoying"*).
+
+*What is hard, and the answer.*
+- **Bare sand shows everything.** No plants to hide behind, so the ripples need
+  to hold at half a metre and at two hundred without shimmering: worked out in
+  the surface, and faded to their average tone with distance.
+- **Smoke and streamers are see-through, and a Quest pays for that twice over.**
+  Streamers are drawn in the sand's own colour, not as layers. Only the crest
+  smoke is transparent: one ribbon per crest, seen small and far away.
+- **Sand that slides.** A small height map (about 256 across, two metres wide)
+  near the seat, where any slope over 34 degrees passes sand down. The cove's
+  *Sand keeps* then gets the same code, so this is not work done twice.
+- **Heat haze needs post-processing, so there is none.** Last light does not want it.
+
+*Order of work.* (1) dunes, light and ripples, as still pictures until they are
+right; (2) the wind's three layers; (3) oasis, awning, rug, fire; (4) pouring
+and sliding sand; (5) sound, night, the card on the shelf, the gate. Limits as
+the ridge: 30 draw calls, 240k triangles an eye on a Quest.
+
+*Runner-up, for after:* a frozen lake under the northern lights. A hole in the
+ice, black ice you can see down into, steam from a sauna, and the ice's long
+descending calls at night. Light and sound lead.
 
 You travel by **postcard** (owner's call, 2026-12-23). Toko Trip is a set of
 cards, not one connected world: no map, no journey between places, no order.
@@ -208,6 +264,11 @@ that asks *more of this / not this*.
   Its wind (`ridge/js/field.js`: gusts that travel, one formula for the shader
   and the sound) is what the cove gets when *One wind* comes round.
 
+- **v26** the cave's neon arch, blue tube and halogen floods, with a switch
+  (owner, 2026-12-24: *"cave was supposed to have neon or halogen lights"*).
+- **v27** the singing dunes, a fifth card. Its sliding sand is made to be used
+  again in the cove.
+
 **Alongside: more cards**
 - **The wood** is built, on its own page (`toko-trip/wood/`, gate `test/wood.cjs`),
   live since v23, not yet tried on a headset. Its picture postcard lies on the
@@ -215,16 +276,16 @@ that asks *more of this / not this*.
   set of cards means the rack no longer has to wait.
 
 **Then: the four elements, in the cove**
-- **v26 Water answers.** The wave surface; hands, feet, skipping stones.
-- **v27 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
-- **v28 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
-- **v29 The sky.** Clouds, stars, moon and haze came early, in v23. Left:
+- **v28 Water answers.** The wave surface; hands, feet, skipping stones.
+- **v29 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
+- **v30 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
+- **v31 The sky.** Clouds, stars, moon and haze came early, in v23. Left:
   shafts, lying back.
-- **v30 Weather.** Rain on the water, a far storm, a fire to sit by.
-- **v31 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
+- **v32 Weather.** Rain on the water, a far storm, a fire to sit by.
+- **v33 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
 
 **Then: more than one place**
-- **v32** a proper rack, and a real walk if its test held. **v33–35** the other cards.
+- **v34** a proper rack, and a real walk if its test held. **v35–37** the other cards.
 - **Window** and **Eyes closed** go in when there are two places to choose from.
 
 **1.0** is five places, the first four forms, installable and offline.
@@ -245,7 +306,7 @@ After that: a place of the day, seasons, passthrough, the store.
 - **Nothing here proves comfort.** The emulator shows the island starts and
   draws. Only a head can say the rest.
 - **Biggest risk:** simulation passes during a VR session. Unproven here, so
-  it is the first thing v26 tests, before any art.
+  it is the first thing v28 tests, before any art.
 - **The store:** a web app there is reported to be free-only, with paid
   add-ons. That fits the 2020 model. It also needs a domain check that a
   sub-folder of the arcade probably cannot pass, so it waits for its own address.

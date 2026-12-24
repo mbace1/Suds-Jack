@@ -2772,8 +2772,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 25;
+    const TRIP_V = 26;
     const NEWS = [
+      { v: 26, key: 'neon', title: 'NEON BELOW',
+        lines: ['the cave has its lights:', 'an arch in the water, and', 'a yellow box to throw.'],
+        at: 0, spot: () => nook(0.55, -1.15), look: () => nook(0.79, -0.31) },
       { v: 25, key: 'ridge', title: 'OVER THE CLOUDS',
         lines: ['a third card on the shelf.', 'balloons, a wind you can', 'see, and paper to throw.'],
         at: 0, spot: () => nook(0.55, -1.15), look: () => nook(0.98, -0.385) },
@@ -2918,6 +2921,8 @@
       for (let i = 0; i < 34; i++) { const x = rnd() * W, w = 5 + rnd() * 17, l = 18 + rnd() * 92; if (x > 214 && x < 388) continue; g.fillStyle = `rgb(${22 + rnd() * 16 | 0},${19 + rnd() * 13 | 0},${17 + rnd() * 10 | 0})`; g.beginPath(); g.moveTo(x - w, 0); g.quadraticCurveTo(x - 1, l * 0.5, x, l); g.quadraticCurveTo(x + 1, l * 0.5, x + w, 0); g.fill(); }
       g.strokeStyle = '#3f5a2a'; g.lineWidth = 3; for (let i = 0; i < 15; i++) { const x = 226 + rnd() * 148, l = 40 + rnd() * 84; g.beginPath(); g.moveTo(x, 14); g.quadraticCurveTo(x + 5, l * 0.6, x - 2, l); g.stroke(); }
       g.strokeStyle = 'rgba(206,255,246,0.75)'; g.lineWidth = 2; for (const [x, y, r] of [[246, 268, 18], [246, 268, 36], [246, 268, 58], [128, 286, 14], [128, 286, 27]]) { g.beginPath(); g.ellipse(x, y, r, r * 0.27, 0, 0, 7); g.stroke(); }
+      // the neon arch, and the half of it that is only water
+      for (const [w, a] of [[26, 0.10], [15, 0.20], [7, 0.95], [2.5, 1]]) { g.lineWidth = w; g.strokeStyle = w < 3 ? '#ffd6ec' : `rgba(255,42,150,${a})`; g.beginPath(); g.arc(258, 236, 66, Math.PI, 0); g.stroke(); g.globalAlpha = 0.55; for (let i = 0; i < 11; i++) { g.beginPath(); g.arc(258 + Math.sin(i * 2.3) * 3, 236, 66, i / 11 * Math.PI, (i + 0.72) / 11 * Math.PI); g.stroke(); } g.globalAlpha = 1; }
       g.strokeStyle = '#efe4cc'; g.lineWidth = 22; g.strokeRect(0, 0, W, H);
       g.font = 'bold 30px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#efe4cc'; g.fillText('THE CAVE', 32, 58);
       g.font = 'bold 20px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#9ff5e4'; g.fillText('[ TAP: GO THERE ]', 32, 312);

@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const QUEST = 'Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/154.0 Chrome/154.0 VR Safari/537.36';
-const PARTS = ['rock', 'water', 'life', 'sound'], CALLS = 30, TRIS = 260000, QUEST_TRIS = 200000;
+const PARTS = ['rock', 'water', 'life', 'lamps', 'sound'], CALLS = 30, TRIS = 260000, QUEST_TRIS = 200000;
 let pass = 0, fail = 0; const report = {};
 const checker = name => { const out = report[name] = []; return (label, ok) => { out.push(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${label}`); ok ? pass++ : fail++; }; };
 (async () => {
@@ -40,6 +40,14 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     check(`the cave opens with all its parts${first(st.errs)}`, !st.errs.length && PARTS.every(p => st.parts.includes(p)));
     check('you start seated at noon, facing the pool', Math.hypot(st.s.x, st.s.z) < 0.01 && Math.abs(st.s.eye[1] - 1.2) < 0.03 && Math.abs(st.s.yaw) < 0.01 && st.v === 0);
 
+    // the electric lights: on when you arrive, worked by the box, and the pool closes the arch into a ring
+    const el = await page.evaluate(async () => { const W = __cave, L = W.parts.lamps, F = W.field, out = { on: L.on, card: W.cards.includes(L.box) }; L.set(true); L.box.userData.go(); W.step(0.05, 40); out.off = L.level; L.box.userData.go(); let was = 0, n = 0, most = 0; for (let i = 0; i < 500; i++) { W.move.update; L.update(0.01); const v = L.now.neon; if (v > 0.2 && was <= 0.2) n++; was = v; most = Math.max(most, L.level); } out.flashes = n; out.up = most;
+      const pink = async () => { await __shot(); const c = document.createElement('canvas'), w = c.width = 320, h = c.height = 180, g = c.getContext('2d'); W.step(1 / 60, 1); g.drawImage(W.renderer.domElement, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let a = 0, b = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i] > d[i + 1] * 1.7 && d[i + 2] > d[i + 1] * 1.2) (i / 4 / w < h / 2 ? a++ : b++); return [a, b]; };
+      W.look(1); W.view(F.ARCH.x, 1.2, -4, 0, -0.16, 60); L.set(true); out.lit = await pink(); L.set(false); out.unlit = await pink(); L.set(true); W.look(0); return out; });
+    check(`the neon is on when you arrive, and the yellow box puts it out and back (${el.off.toFixed(2)}, ${el.up.toFixed(2)})`, el.on && el.card && el.off < 0.05 && el.up > 0.95);
+    check(`it stutters awake without strobing (${el.flashes} times)`, el.flashes >= 2 && el.flashes <= 3);
+    check(`the arch burns over the water and in it (${el.lit} pink above and below, ${el.unlit} with it off)`, el.lit[0] > 60 && el.lit[1] > 60 && el.unlit[0] + el.unlit[1] < 10);
+
     const place = await page.evaluate(() => { const F = __cave.field, M = __cave.move, k = M.keys, out = {};
       out.floor = Math.abs(F.groundHeight(0, 0)); out.pool = F.groundHeight(-2.5, -6); out.roof = F.roofAt(0, 0);
       const lit = F.HOLE, d = Math.hypot(lit.x - F.SUN.x / F.SUN.y * lit.y - F.ISLE.x, lit.z - F.SUN.z / F.SUN.y * lit.y - F.ISLE.z); out.aim = d;
@@ -54,10 +62,11 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     check(`walking any way for nine seconds never ends in the water or the wall (${place.wet}, ${place.wall})`, !place.wet && !place.wall);
     check(`the stones take you across, dry (${place.across.toFixed(2)} m from the middle, lowest ${place.low.toFixed(2)} m)`, place.across < 1.6 && place.low > -0.3);
 
-    const pic = await page.evaluate(async () => { const W = __cave, out = {}; W.look(0); W.view(0, 1.2, 0, 0, 0.05, 80); out.noon = await __shot(); W.look(1); out.night = await __shot(); W.look(0.5); out.mid = await __shot();
+    const pic = await page.evaluate(async () => { const W = __cave, out = {}; W.parts.lamps.set(false); W.look(0);      // the two hours by their own light
+      W.view(0, 1.2, 0, 0, 0.05, 80); out.noon = await __shot(); W.look(1); out.night = await __shot(); W.look(0.5); out.mid = await __shot();
       // straight down into the pool, for what it mirrors; and the rock under the shaft against rock beside it
       const F = W.field, h = 1.0; W.look(0); W.view(F.ISLE.x - 0.3, 2.6, F.ISLE.z + 0.1, 0, -1.4, 20); out.lit = (await __shot()).mid; W.view(-0.5, 1.6, 0.9, 0, -1.4, 20); out.dark = (await __shot()).mid;
-      W.look(1); W.view(-2.2, 1.4, -5.0, 0, -0.8, 60); out.glass = await __shot(); W.parts.water.pool.visible = false; out.bare = await __shot(); W.parts.water.pool.visible = true; W.look(0); return out; });
+      W.look(1); W.view(-2.2, 1.4, -5.0, 0, -0.8, 60); out.glass = await __shot(); W.parts.water.pool.visible = false; out.bare = await __shot(); W.parts.water.pool.visible = true; W.look(0); W.parts.lamps.set(true); return out; });
     const sum = c => c[0] + c[1] + c[2];
     check(`noon is a picture (mean ${pic.noon.mean.toFixed(0)}, spread ${pic.noon.dev.toFixed(0)})`, pic.noon.mean > 25 && pic.noon.dev > 18);
     check(`the shaft lights what it falls on (${sum(pic.lit)} against ${sum(pic.dark)})`, sum(pic.lit) > sum(pic.dark) * 1.6);
@@ -104,6 +113,8 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     const frames = async n => page.waitForFunction(f => __cave.renderer.info.frame > f, await page.evaluate(n => __cave.renderer.info.frame + n, n), { timeout: 20000 }).catch(() => {});
     await point([-2.2, 0.6, -5.4]); await frames(2); await page.evaluate(() => { for (const r of __cave.field.RINGS) r.set(0, 0, -100, 0); }); await pull(); await page.evaluate(() => __xrd.controllers.right.updateButtonValue('trigger', 0));
     check('the trigger, pointed at the water, drops a pebble', await page.waitForFunction(() => __cave.field.RINGS.some(r => r.w > 1.5), null, { timeout: 15000 }).then(() => true, () => false));
+    await point([-1.52, 0.45, -1.30]); await frames(2); await pull(); await page.evaluate(() => __xrd.controllers.right.updateButtonValue('trigger', 0));
+    check('pointed at the yellow box, it puts the neon out', await page.waitForFunction(() => !__cave.parts.lamps.on && __cave.parts.lamps.now.neon < 0.05, null, { timeout: 15000 }).then(() => true, () => false));
     await point('card'); await frames(2); await pull();
     check('pointed at the postcard, it lights up', await page.evaluate(() => !!__cave.move.hit.card && __cave.cards[0].material.color.r > 0.9));
     await page.route('**/toko-trip/', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>cove</title>' })); await page.evaluate(() => { __cave.renderer.xr.getSession().addEventListener('end', () => sessionStorage.setItem('ended', '1')); __xrd.controllers.right.updateButtonValue('trigger', 0); });

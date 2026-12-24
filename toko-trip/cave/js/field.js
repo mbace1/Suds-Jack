@@ -66,7 +66,15 @@ export const dry = (x, z) => inside(x, 1.0, z) && inside(x * 1.04, 1.7, z * 1.03
 // Where the roof came all the way down. Two of them frame the pool from the seat.
 export const COLUMNS = [[-5.0, -5.4, 0.62], [6.6, -6.2, 0.70], [-6.9, 0.9, 0.50], [5.6, 2.6, 0.55], [-3.2, 5.4, 0.45], [-7.6, -10.6, 0.55], [7.8, -12.0, 0.5]].map(([x, z, r]) => ({ x, z, r }));
 export const LAMP = new THREE.Vector3(-0.92, 0.30, -0.62);              // beside your foot
-export const SOLIDS = [...COLUMNS.map(c => ({ x: c.x, z: c.z, r: c.r + 0.30 })), { x: LAMP.x, z: LAMP.z, r: 0.26 }];
+// ---- the lights somebody carried in ----------------------------------------------------------
+// A neon arch standing in the water behind the rock, so that its own reflection
+// closes it into a ring; a blue tube run along the left wall; and a halogen
+// flood at the foot of each of the two columns that frame the pool.
+export const ARCH = { x: 0.95, z: -14.5, r: 3.0 };
+export const TUBE = [-1.5, -5.6, -10.4].map((z, i) => { let x = -4; while (inside(x - 0.05, 0.55 + 0.35 * i, z) && x > -14) x -= 0.05; return new THREE.Vector3(x + 0.75, 0.55 + 0.35 * i, z); });
+export const HALOS = [[COLUMNS[0], 0.55, 1.05], [COLUMNS[1], -0.62, 1.12]].map(([c, dx, dz]) => ({ at: new THREE.Vector3(c.x + dx, WATER + 0.16, c.z + dz), to: new THREE.Vector3(c.x, 4.6, c.z - 0.1) }));
+export const SWITCH = new THREE.Vector3(-1.52, 0.42, -1.30);            // the yellow box they all run to
+export const SOLIDS = [{ x: SWITCH.x, z: SWITCH.z, r: 0.26 }, ...COLUMNS.map(c => ({ x: c.x, z: c.z, r: c.r + 0.30 })), { x: LAMP.x, z: LAMP.z, r: 0.26 }];
 
 // ---- what moves ------------------------------------------------------------------------------
 export const uTime = uniform(0), uWind = uniform(1);
