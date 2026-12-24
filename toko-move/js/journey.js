@@ -30,15 +30,15 @@
 // Pure: no DOM, no clock, deterministic from a seed (one integer of rng state),
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
 import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=6';
-import { DETOURS, FOUND } from './detours.js?v=1';
+import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
 import { payFor } from './parcels.js?v=1';
-import { makeCard } from './modules.js?v=4';
+import { makeCard } from './modules.js?v=5';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
 import { CARGO } from './deliveries.js?v=28';
-import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=7';
+import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=8';
 
 export const SHIFT_SECONDS = 75 * 60;            // 07:00–08:15, or 23:00–00:15
 // a run may name its own length (the long shift, v3.26: three hours)

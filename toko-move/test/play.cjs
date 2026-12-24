@@ -73,17 +73,19 @@ const numbers = page => page.evaluate(() => {
     if (contrast(left, strip) < 4.5) bad.push(`the strip's clock is hard to read (${contrast(left, strip).toFixed(1)})`); }
   let late = 0, way = 0;
   c.options.forEach((o, i) => { const b = btns[i]; if (!b) return;
-    const cost = b.querySelector('.evCost')?.textContent ?? null, w = b.querySelector('.evWay'), t = w?.textContent || '';
-    if (cost !== (o.price > 0 ? `+${mss(o.price)}` : null) || /\+0:00/.test(b.textContent)) bad.push(`"${o.label}" costs ${o.price} s and says ${cost}`);
-    if (!!w !== !!o.way) bad.push(`"${o.label}": ${o.way ? 'no way to the drop' : `a way it should not say (${t})`}`);
-    if (!w || !o.way) return; way++;
-    const left1 = s.job.limit - (s.clock - s.job.startedAt), word = o.way.ends ? /the shift ends first|vuoro päättyy ensin/ : o.way.late ? /too late|liian myöhään/ : o.way.her ? /she gets there first|hän ehtii ensin/ : null;
-    if (word ? !word.test(t) : /late|myöhään|first|ensin/.test(t)) bad.push(`"${o.label}" late ${o.way.late}, says "${t}"`);
+    // v4.1: one line and one number — a way there says its minutes to the drop, anything else that costs time says that
+    const num = b.querySelector('.evNum')?.textContent || '', sub = b.querySelector('.evSub')?.textContent || '', v = b.querySelector('.evSub b')?.textContent || '', cost = o.price < 60 ? `+${Math.ceil(o.price)} s` : `+${Math.ceil(o.price / 60)} min`;
+    if (!o.hop && o.price > 0 ? num !== cost && !sub.includes(cost) : /\+\d+ (s|min)/.test(num) && !o.stakes) bad.push(`"${o.label}" costs ${o.price} s and says "${num}" "${sub}"`);
+    if (/\d:\d\d/.test(num)) bad.push(`"${o.label}" says "${num}"`);
+    if (b.querySelectorAll('.evNum').length > 1) bad.push(`"${o.label}" has more than one number`);
+    for (const e of b.querySelectorAll('.evNum, .evSub, .evSub b, .evSub em')) if (contrast(e, b) < 4.5) bad.push(`"${e.textContent}" on ${b.className} is ${contrast(e, b).toFixed(1)}:1`);
+    if (!o.way) { if (v) bad.push(`"${o.label}": a verdict it should not say (${v})`); return; } way++;
+    const left1 = s.job ? s.job.limit - (s.clock - s.job.startedAt) : Infinity, word = o.way.ends ? /^(the shift ends first|vuoro päättyy ensin)$/ : o.way.late ? /^(too late|liian myöhään)$/ : o.way.her ? /^(she gets there first|hän ehtii ensin)$/ : null;
+    if (word ? !word.test(v) : v) bad.push(`"${o.label}" late ${o.way.late}, says "${v}"`);
     if (o.way.late) late++;
-    if (o.way.total == null) return;
-    const said = Number(t.match(/^(?:about|noin) (\d+) min/)?.[1]), up = Math.ceil(o.way.total / 60);
-    if (o.way.direct ? !/^(straight there|suoraan perille)/.test(t) : o.way.late ? said !== up : !(said <= up && said >= up - 1 && (said * 60 <= left1 || said === 1))) bad.push(`"${o.label}" is ${o.way.total} s, says "${t}"`);
-    for (const e of [w, w.querySelector('b')]) if (e && contrast(e, b) < 4.5) bad.push(`"${e.textContent}" on ${b.className} is ${contrast(e, b).toFixed(1)}:1`); });
+    if (o.way.total == null || !o.hop) return;
+    const said = Number(num.match(/^(\d+) min$/)?.[1]), up = Math.ceil(o.way.total / 60);
+    if (o.way.late ? said !== up : !(said <= up && said >= up - 1 && (said * 60 <= left1 || said === 1))) bad.push(`"${o.label}" is ${o.way.total} s, says "${num}"`); });
   return { bad, late, way };
 });
 const look = page => page.evaluate(() => {
@@ -101,12 +103,12 @@ const look = page => page.evaluate(() => {
     night: document.getElementById('v3').classList.contains('night'), dots: document.getElementById('v3dots').textContent,
     want: s ? (() => { const m = (window.__tm3.run.startHour ?? 7) * 60 + Math.floor(s.clock / 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; })() : null,
     overflow: document.documentElement.scrollWidth > vw + 1 || document.getElementById('v3').scrollTop !== 0,
-    eur: document.getElementById('v3eur').textContent, stakes: [...panel.querySelectorAll('.evStk')].map(e => e.textContent.replace(/\s+/g, ' ').trim()),
+    eur: document.getElementById('v3eur').textContent, stakes: btns.map(b => [b.querySelector('.evNum')?.textContent, ...[...b.querySelectorAll('.evSub .p')].map(e => e.textContent)].filter(Boolean).join(' · ').replace(/\s+/g, ' ')),
     rev: panel.querySelector('.v3rev')?.textContent || '', wx: document.getElementById('v3wx').className,
     tram: (() => { const t = document.getElementById('v3tram'); return t && !t.hidden ? { model: t.dataset.model, chip: document.getElementById('v3chip').textContent, glow: t.classList.contains('glow') } : null; })(),
-    land: document.querySelector('#v3frame .L.land')?.dataset.land || null, plate: document.querySelector('#v3frame .plate b')?.textContent || '',
+    land: document.querySelector('#v3frame .L.land')?.dataset.land || null, plate: document.querySelector('#v3here:not([hidden]) b')?.textContent || '',
     car: (() => { for (const e of document.querySelectorAll('#v3frame .L')) { const m = getComputedStyle(e).backgroundImage.match(/(02-car(?:-[a-z]+)?)\.webp/); if (m) return m[1]; } return null; })(),
-    layers: [...document.querySelectorAll('#v3frame .L')].map(e => (e.style.backgroundImage.match(/scenes\/([a-z]+)\/\d+\/([0-9a-z-]+)\.webp/) || []).slice(1).join('/')).filter(Boolean),
+    layers: [...document.querySelectorAll('#v3frame .L')].map(e => (e.style.backgroundImage.match(/scenes\/([a-z]+)\/(?:\d+\/)?([0-9a-z-]+)\.webp/) || []).slice(1).join('/')).filter(Boolean),
     card: window.__tm3.card()?.id || null,
   };
 });
@@ -122,8 +124,8 @@ async function playOut(page, { maxSteps = 600, pick = () => 0, onCard = null, on
     if (s.overflow) seen.bad.push('the page scrolled or overflowed');
     if (s.end) { seen.end = true; break; }
     if (!s.busy && s.buttons.length) {
-      // a card slides in (v3stamp, .26 s): measure where it SETTLES, not mid-entrance
-      if (s.buttons.some(b => !b.inside)) { await page.waitForTimeout(400); Object.assign(s, await look(page)); if (!s.buttons.length) continue; }
+      // the card comes in with the picture (.42 s): measure where it SETTLES, not mid-entrance
+      if (s.buttons.some(b => !b.inside)) { await page.waitForTimeout(700); Object.assign(s, await look(page)); if (!s.buttons.length) continue; }
       seen.kinds.add(s.kind); seen.cards.push(s); if (s.strip) seen.strips.push(s.strip);
       if (s.buttons.length !== 3 && s.kind !== 'route') seen.bad.push(`${s.kind} has ${s.buttons.length} buttons`);   // v3.18: three at every choice (a sealed dead end may have one)
       if (s.buttons.some(b => b.h < 44 || !b.inside)) seen.bad.push(`${s.kind}: a button under 44px or off screen ${JSON.stringify(s.buttons)}`);
@@ -154,9 +156,9 @@ server.listen(0, '127.0.0.1', async () => {
         runs: [...document.querySelectorAll('#mutRow .run[data-run]')].map(r => ({ id: r.dataset.run, open: !r.classList.contains('locked'), lit: r.classList.contains('on') })),
         goal: document.getElementById('titleGoal').textContent, play: document.getElementById('play').textContent,
         links: ['dailyLink', 'weekLink', 'liveLink'].filter(id => { const e = document.getElementById(id); return e && !e.hidden && getComputedStyle(e).display !== 'none'; }) }));
-      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '4.0' && /v4\.0/.test(t.hero));
+      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '4.1' && /v4\.1/.test(t.hero));
       ok(`it is Act 1, in Helsinki (${await page.evaluate(() => document.getElementById('titleWhen').textContent)})`, await page.evaluate(() => /^Act 1 · Helsinki · 07:00/.test(document.getElementById('titleWhen').textContent)));
-      const next = await page.evaluate(() => ({ lines: [...document.querySelectorAll('#mutRow .opensNext')].map(e => e.textContent), locks: document.querySelectorAll('#title .locked').length }));
+      const next = await page.evaluate(() => ({ lines: [...document.querySelectorAll('#title .opensNext')].map(e => e.textContent), locks: document.querySelectorAll('#title .locked').length }));
       ok(`a new player's ladder is EASY, open and lit, and one line on what it opens (${next.lines.join(' | ')}; ${next.locks} locked rows)`, t.runs.map(r => r.id).join() === 'easy' && t.runs[0].open && t.runs[0].lit && t.run === 'easy' && next.lines.join() === 'MEDIUM opens when EASY is done' && next.locks === 0);
       ok(`the goal and the button (${t.goal} · ${t.play})`, /^Three deliveries before 08:15/.test(t.goal) && t.play === 'START SHIFT');
       ok(`no daily, week or LIVE before NIGHT (${t.links})`, !t.links.length);
@@ -183,9 +185,9 @@ server.listen(0, '127.0.0.1', async () => {
       const back = await page.evaluate(() => ({ pressed: document.getElementById('v3sound').getAttribute('aria-pressed'), kept: localStorage.getItem('tokoMoveSound'), level: window.__tm3.audio.level() }));
       ok(`♪ mutes at once and the choice is kept, the same key as ?classic (${off.pressed}/${off.kept}/${off.level} → ${back.pressed}/${back.kept}/${back.level})`, off.pressed === 'false' && off.kept === 'off' && off.level === 0 && back.pressed === 'true' && back.kept === 'on' && back.level > 0);
       // the corner MAP opens the board, and a tap closes it
-      await page.tap('#v3mini'); await page.waitForTimeout(250);
+      await page.tap('#v3mini'); await page.waitForTimeout(700);   // v4.1: the card slides away and the map grows (.52 s)
       const open = await page.evaluate(() => ({ on: document.getElementById('v3board').classList.contains('on'), card: getComputedStyle(document.getElementById('v3panel')).visibility }));
-      await page.tap('#v3board'); await page.waitForTimeout(300);
+      await page.tap('#v3board'); await page.waitForTimeout(600);
       const shut = await page.evaluate(() => ({ on: document.getElementById('v3board').classList.contains('on'), card: getComputedStyle(document.getElementById('v3panel')).visibility }));
       ok(`MAP opens the whole board over the scene, and a tap closes it (${open.on}/${open.card} → ${shut.on}/${shut.card})`, open.on && open.card === 'hidden' && !shut.on && shut.card === 'visible');
       // EASY, played out by tapping
@@ -203,7 +205,7 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`a ride is played inside the car, the corner map following it (v3.19; ${rides} rides)`, rides > 0);
       ok(`the strip names the job and where it goes (${seen.strips[0]})`, seen.strips.length && seen.strips.every(s => /→/.test(s) && /\d+:\d\d left$|late by \d+:\d\d$/.test(s)));
       ok(`every drop is stamped, with what was inside and what it paid (${seen.stamps.find(s => /DELIVERED/.test(s))})`, seen.stamps.some(s => /DELIVERED/.test(s) && /Signed for: \S/.test(s) && /\+€\d+/.test(s)));
-      const risky = seen.stakes.find(x => /^(usually|maybe|long shot) .+ · or .+/.test(x));
+      const risky = seen.stakes.find(x => /(^| · )(usually|maybe|long shot) .+ · or .+/.test(x));
       ok(`a risky button shows its stakes, the odds in a word (${risky})`, !!risky);
       ok(`a choice is followed by its reveal (${[...seen.reveals][0]})`, seen.reveals.size >= 2);
       const tr = seen.trams.find(t => t.model && /^\d+$/.test(t.chip));
@@ -350,6 +352,7 @@ server.listen(0, '127.0.0.1', async () => {
       const list = await page.evaluate(() => [...document.querySelectorAll('[data-mission]')].map(e => `${e.dataset.mission}:${e.tagName === 'A' ? 'open' : 'locked'}`));
       ok(`the title lists the missions, the first open after EASY (${list.join(' ')})`, list[0] === 'aino:open' && list.slice(1).every(x => x.endsWith('locked')) && list.length >= 4);
       // v3.17: the missions on the map — a pin where each starts, and a tap on the open one plays it
+      await page.tap('#moreBtn');   // v4.1: the missions are behind MORE
       await page.waitForFunction(() => document.getElementById('missionMap')?.dataset.pins, null, { timeout: 15000 });
       const pins = (await page.evaluate(() => document.getElementById('missionMap').dataset.pins)).split(' ').map(x => { const [id, state, px, py] = x.split(':'); return { id, state, x: +px, y: +py }; });
       ok(`the map pins every mission where it starts, AINO'S MORNING open (${pins.map(p => p.id + ':' + p.state).join(' ')})`, pins.length === list.length && pins.find(p => p.id === 'aino')?.state === 'open' && pins.filter(p => p.state === 'locked').length === list.length - 1);
@@ -480,7 +483,7 @@ server.listen(0, '127.0.0.1', async () => {
       const seen = await playOut(page);
       const sealed = seen.cards.find(c => c.kind === 'dispatch' && /^A sealed parcel\./.test(c.line)), race = seen.cards.find(c => / The other courier wants it too\.$/.test(c.line));
       ok(`a fourth run deals a sealed parcel, and its stop is hidden on the strip (${sealed?.line} · ${seen.strips.find(x => /SEALED/.test(x)) || 'no SEALED strip'})`, !!sealed && seen.strips.some(x => /SEALED · \S+/.test(x)));
-      ok(`MEDIUM deals a race, its clock on the button (${race?.stakes?.[0]})`, !!race && /^beat \d\d:\d\d /.test(race.stakes[0] || ''));
+      ok(`MEDIUM deals a race, its clock on the button (${race?.stakes?.[0]})`, !!race && /beat \d\d:\d\d · or /.test(race.stakes[0] || ''));
       const note = await page.evaluate(() => JSON.parse(localStorage.getItem('tokoMoveNotebook') || '[]'));
       ok(`the race is settled on the stamp, and the sealed drop writes the notebook (${note[0]})`, seen.stamps.some(x => /You beat the other courier|She got there first/.test(x)) && note.length >= 1 && seen.stamps.some(x => x.includes(note[0].split(' · ').slice(1).join(' · '))));
       ok('no page or network errors (rival, sealed)', !errs.length, errs.slice(0, 3).join(' | '));
@@ -577,8 +580,8 @@ server.listen(0, '127.0.0.1', async () => {
       // (v3.27) and so does a returning player's title: the long shift open beside the four, the missions' map
       { const c2 = await browser.newContext(SIDEWAYS); await seedRuns(c2, { easy: { done: true, stars: 1, best: 40, plays: 1 } }); const p2 = await c2.newPage();
         await p2.goto(`${base}/toko-move/?run=medium&seed=1111`, { waitUntil: 'load' }); await ready(p2);
-        const s2 = await p2.evaluate(() => { const r = document.getElementById('play').getBoundingClientRect(), rows = new Set([...document.querySelectorAll('#mutRow .runList:not(.missionList) .run')].map(x => Math.round(x.getBoundingClientRect().top))); return { fits: r.bottom <= innerHeight && r.top >= 0, bottom: Math.round(r.bottom), h: innerHeight, card: Math.round(document.querySelector('#title .card').getBoundingClientRect().height), rows: rows.size, short: document.querySelector('[data-run="long"] .runNs')?.offsetParent !== null, extra: [...document.querySelectorAll('#title .card > *')].filter(e => e.getClientRects().length).map(e => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height)).join(' ') }; });
-        ok(`and so does a returning player's, with the long shift open (${JSON.stringify(s2)})`, s2.fits && s2.rows === 1 && s2.short);
+        const s2 = await p2.evaluate(() => { const r = document.getElementById('play').getBoundingClientRect(), rows = new Set([...document.querySelectorAll('#mutRow .runChips .run')].map(x => Math.round(x.getBoundingClientRect().top))); return { fits: r.bottom <= innerHeight && r.top >= 0, bottom: Math.round(r.bottom), h: innerHeight, card: Math.round(document.querySelector('#title .card').getBoundingClientRect().height), rows: rows.size, short: document.querySelector('[data-run="long"] .runNs')?.offsetParent !== null, extra: [...document.querySelectorAll('#title .card > *')].filter(e => e.getClientRects().length).map(e => (e.id || e.className || e.tagName) + ':' + Math.round(e.getBoundingClientRect().height)).join(' ') }; });
+        ok(`and so does a returning player's, with the long shift open (${JSON.stringify(s2)})`, s2.fits && s2.rows >= 1 && s2.rows <= 2 && s2.short);
         await c2.close(); }
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       const seen = await playOut(page, { maxSteps: 60 });
@@ -599,13 +602,12 @@ server.listen(0, '127.0.0.1', async () => {
       const onBoard = () => window.__tm3.busy() && !!window.__tm3.board().view && document.getElementById('v3board').classList.contains('on');
       for (let i = 0; i < 40; i++) { const s = await look(page); if (!s.busy && s.buttons.length) await page.tap('#v3panel .eventOpt[data-i="0"]').catch(() => {});
         if (await page.waitForFunction(onBoard, null, { timeout: 1500, polling: 'raf' }).then(() => true, () => false)) break; }
-      await page.waitForTimeout(150);
-      const { view, ms } = await page.evaluate(() => window.__tm3.board());
+      await page.waitForTimeout(700);   // the board has opened
       const { seaRings, isSea } = await import(require('url').pathToFileURL(path.join(ROOT, 'toko-move/js/sea.js')).href);
       const water = JSON.parse(fs.readFileSync(path.join(ROOT, 'toko-move/cities/ground/helsinki-water.json'), 'utf8')), sea = seaRings(water), bb = water.boundingBox;
-      const pts = []; if (view) for (let i = 1; i < 12; i++) for (let j = 2; j < 20; j++) { const lat = view.n + (view.s - view.n) * j / 22, lon = view.w + (view.e - view.w) * i / 12;
-        if (lat > bb.s + 0.003 && lat < bb.n - 0.003 && lon > bb.w + 0.004 && lon < bb.e - 0.004) pts.push([lat, lon]); }
-      const px = await page.evaluate(p => window.__tm3.probe(p), pts), blue = c => !!c && c[2] - c[0] > 12;
+      // (v4.1: the camera moves while it is read, so the view and its pixels are taken in one breath)
+      const { pts, px, ms } = await page.evaluate(bb => { const { view, ms } = window.__tm3.board(), pts = []; if (view) for (let i = 1; i < 12; i++) for (let j = 2; j < 20; j++) { const lat = view.n + (view.s - view.n) * j / 22, lon = view.w + (view.e - view.w) * i / 12;
+        if (lat > bb.s + 0.003 && lat < bb.n - 0.003 && lon > bb.w + 0.004 && lon < bb.e - 0.004) pts.push([lat, lon]); } return { pts, px: window.__tm3.probe(pts), ms }; }, bb), blue = c => !!c && c[2] - c[0] > 12;
       const wet = pts.map((p, k) => [isSea(sea, p[0], p[1], water.areas), blue(px[k])]), sw = wet.filter(w => w[0]), sl = wet.filter(w => !w[0]);
       const hitW = sw.filter(w => w[1]).length / Math.max(1, sw.length), hitL = sl.filter(w => !w[1]).length / Math.max(1, sl.length);
       ok(`where the sea is, the board paints water (${sw.length} sea points, ${(100 * hitW).toFixed(0)}% blue; ${sl.length} land points, ${(100 * hitL).toFixed(0)}% not) · base drawn in ${ms?.toFixed(0)} ms`, sw.length >= 8 && sl.length >= 30 && hitW >= 0.85 && hitL >= 0.9);
@@ -619,10 +621,10 @@ server.listen(0, '127.0.0.1', async () => {
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?lang=${lang}`, { waitUntil: 'load' }); await ready(page);
       const row = await page.evaluate(() => { const a = document.querySelector('#mutRow [data-run="long"]'); return a ? { open: a.tagName === 'A', text: a.textContent } : null; });
-      ok(`${lang}: the long shift is listed and open once EASY is done (${row?.text})`, row?.open && (lang === 'en' ? /THE LONG SHIFT.*no end/.test(row.text) : /PITKÄ VUORO.*ei loppua/.test(row.text)));
+      ok(`${lang}: the long shift is listed and open once EASY is done (${row?.text})`, row?.open && (lang === 'en' ? /LONG.*∞/.test(row.text) : /PITKÄ.*∞/.test(row.text)));
       await page.goto(`${base}/toko-move/?run=long&seed=7&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
       const goal = await page.evaluate(() => document.getElementById('titleGoal')?.textContent || '');
-      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Jobs keep coming until 10:00, .*Three late drops and it is over.*Stars at 5, 11, 17 jobs\.$/.test(goal) : /^Keikkoja tulee kello 10\.00 asti, .*Kolme myöhästymistä.*Tähdet 5, 11, 17 keikasta\.$/.test(goal));
+      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Jobs keep coming until 10:00\. Three late drops and it is over\. Stars at 5, 11, 17 jobs\.$/.test(goal) : /^Keikkoja tulee kello 10\.00 asti\. Kolme myöhästymistä.*Tähdet: 5, 11, 17 keikkaa\.$/.test(goal));
       if (lang === 'en') {
         await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
         let done = 0; for (let i = 0; i < 160 && done < 2; i++) { const t = await look(page); if (t.end) break;
@@ -715,7 +717,7 @@ server.listen(0, '127.0.0.1', async () => {
         if (met && card && card !== 'vappu' && !s.busy && s.buttons.length) { after = await actorNow(); break; }
         if (s.end) break;
         if (!s.busy && s.buttons.length) { await page.tap('#v3panel .eventOpt[data-i="0"]').catch(() => {}); await page.waitForTimeout(250); } else await page.waitForTimeout(40); }
-      ok(`the student in the white cap stands at the stop while the vappu card is played (${met?.id || 'nobody'})`, met?.id === 'vappu' && /07-actor-vappu\.webp/.test(met.bg));
+      ok(`the student in the white cap stands at the stop while the vappu card is played (${met?.id || 'nobody'})`, met?.id === 'vappu' && /actor-vappu\.webp/.test(met.bg));
       ok(`and is gone once the card is answered (next: ${card}, actor ${after?.id || 'none'})`, !!met && after?.id !== 'vappu');
       ok('no page or network errors (scenarios)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();

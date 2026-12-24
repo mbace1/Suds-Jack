@@ -1,5 +1,33 @@
 # Toko Move — versions
 
+## v4.1 — 2026-12-24
+
+**PICTURE FIRST** — the owner's notes on the v4.0 film: *"Beginning has too much
+text and not as good UI. Text area sometimes blocks images. We need more
+animations. Smooth movements from art to map and in map movement."*
+
+- **The stop is the owner's painting now**, cut into layers (`tools/cut_street.py`,
+  `js/street.js`): sky, clouds, the city's landmark at the end of the street, the
+  street, the tram, the corner, the courier. The houses change colour with the
+  place; rain and snow have their own light. Ten places that have a whole
+  painting of their own are shown in it.
+- **The card never covers the picture.** The panel is a sheet, and the picture is
+  fitted to what it leaves free, moving on the same clock as the sheet.
+- **A button is one line and one number**: minutes to the drop, euros, or what it
+  costs in time. A second small line only for a catch: too late, a risk, a price.
+- **Less text.** Cards from the modules and the errands are cut to fit two or three
+  lines: 562 of 1,066 were over 84 characters, now none is over 100. The title is a
+  pitch, a goal, the runs and START; the rest is behind MORE. The end card is the
+  stars, the euros, the line and NEXT; the rest folds out.
+- **The map has a camera** (`HopBoard.camera`). It opens out of the corner map and
+  goes back into it, follows the courier on a walk, pushes in on the stop, and the
+  stop's picture comes up through it. The corner map follows every ride.
+- **Pictures fade into each other**; the tram drives up the street in perspective,
+  and trams of the lines that run there come by while you think.
+- Asked for less motion, the game holds still, as before.
+- No rule changed: `test/journey.mjs`, `test/detours-off.mjs` and the balance are
+  v4.0's.
+
 ## v4.0 — 2026-12-24
 
 **THE DETOUR** — a side track is a place on the map. Somebody stops you with an

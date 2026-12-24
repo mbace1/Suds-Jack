@@ -8,8 +8,8 @@
 // the end card, and 1080 × 1350 (a phone's 4:5) as the picture to keep.
 //
 // Pure layout first (`placeTags`, tested in bare node), the canvas after it.
-import { tr } from './lang.js?v=25';
-import { HopBoard, SIDE_INK, LATE_INK } from './hopboard.js?v=5';
+import { tr } from './lang.js?v=26';
+import { HopBoard, SIDE_INK, LATE_INK } from './hopboard.js?v=6';
 export const PIC = { w: 1080, h: 1350 };
 const INK = { ok: '#2f6b3a', late: LATE_INK, lost: LATE_INK, sold: LATE_INK, there: SIDE_INK, back: SIDE_INK, missed: '#52636b' };
 
@@ -59,7 +59,7 @@ export function drawLine(canvas, { line, net, pack, ground, skin, errand = () =>
   const ctx = canvas.getContext('2d'), W = canvas.width, H = canvas.height, d = scale;
   const at = id => net.nodes.get(id), pts = [...new Set([...line.stops, ...line.marks.map(m => m.node)])].map(at).filter(Boolean); if (!pts.length) return null;
   const board = new HopBoard(canvas, { pack, water: ground?.water, skin, net, detail: false }); board.label = tr; board.d = d;
-  const fit = board.frame(pts, false, [1.45, 1.75]); board.renderBase(fit, { focus: new Set(), halted: null, named: new Map() });
+  const fit = board.frame(pts, false, [1.45, 1.75]); board.lay({ ...board.cam, W: canvas.width, H: canvas.height }, { focus: new Set(), halted: null, named: new Map() });
   ctx.drawImage(board.base, 0, 0); ctx.globalAlpha = 0.62; ctx.fillStyle = skin.paper; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;   // the city steps back
   const ink = skin.id === 'night' ? '#ffd166' : '#233d4d', lw = 7 * d;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
