@@ -27,7 +27,7 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
       // counted at full size, because shrinking the picture averages a pinprick away
       const e = document.createElement('canvas'), w = e.width = 640, h = e.height = 360, q = e.getContext('2d'); q.drawImage(W.renderer.domElement, 0, 0, w, h); const f = q.getImageData(0, 0, w, h).data; let points = 0;
       for (let y = 3; y < h - 3; y++) for (let x = 3; x < w - 3; x++) { const B = (i, j) => f[((y + j) * w + x + i) * 4 + 2]; let ring = 0; for (const [i, j] of [[3, 0], [-3, 0], [0, 3], [0, -3], [2, 2], [-2, 2], [2, -2], [-2, -2]]) ring += B(i, j) / 8; if (B(0, 0) > ring + 70) points++; }
-      return { points, mean: s / n, dev: Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)), blue, mid: at(48, 27) }; };
+      return { points, mean: s / n, dev: Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)), blue, mid: at(48, 27), low: at(48, 50) }; };
     window.__go = (secs, dt = 0.05) => { for (let i = 0; i < Math.round(secs / dt); i++) window.__lake.move.update(dt, null); };
   };
   const open = async (query, opts = {}, before) => { const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, ...opts }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error' || (m.type() === 'warning' && /shader|THREE|program/i.test(m.text()))) errors.push(m.text()); }); await page.addInitScript(helpers); if (before) await before(page); await page.goto(base + query, { waitUntil: 'commit' }); return { ctx, page, errors }; };
@@ -91,8 +91,9 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     const check = checker('looks'), { ctx, page, errors } = await open('');
     if (!await ready(page)) { check(`it opens${first(errors)}`, false); return ctx.close(); }
     await page.evaluate(() => __lake.pause());
-    const pic = await page.evaluate(async () => { const W = __lake, out = {}, F = W.field, R = F.RAIN; const sky = h => { R.live = h !== null; R.due = 1e9; R.head = h ?? -5000; R.damp = h > 0 ? 1 : 0; for (let i = 0; i < 20; i++) W.step(0.25, 1); if (h !== null) R.head = h; }; sky(null); W.look(0); W.view(0, 1.2, 0, 0, 0.04, 80); out.day = await __shot(); W.look(1); out.night = await __shot(); W.look(0.5); out.mid = await __shot(); W.look(0);
+    const pic = await page.evaluate(async () => { const W = __lake, out = {}, F = W.field, R = F.RAIN; const sky = h => { R.live = h !== null; R.due = 1e9; R.head = h ?? -5000; R.damp = h > 0 ? 1 : 0; for (let i = 0; i < 20; i++) W.step(0.25, 1); if (h !== null) R.head = h; }; sky(null); W.look(0); W.view(0, 1.2, 0, 0, 0, 80); out.level = await __shot(); W.view(0, 1.2, 0, 0, 0.04, 80); out.day = await __shot(); W.look(1); out.night = await __shot(); W.look(0.5); out.mid = await __shot(); W.look(0);
       W.view(0, 1.4, -2.4, 0.15, 0.30, 30); out.clear = await __shot(); W.view(0, 1.4, -2.4, 0.15, -0.20, 30); out.water = await __shot(); sky(240); out.wet = R.over; W.view(0, 1.4, -2.4, 0.15, 0.30, 30); out.rain = await __shot(); sky(null); return out; });
+    check(`looking exactly level, as you do when it opens, the boards are still there (${pic.level.low.map(Math.round)} like ${pic.day.low.map(Math.round)})`, pic.level.low.every((v, i) => Math.abs(v - pic.day.low[i]) < 40) && pic.level.low[0] > pic.level.low[2] + 15);
     check(`morning is a picture (mean ${pic.day.mean.toFixed(0)}, spread ${pic.day.dev.toFixed(0)})`, pic.day.mean > 60 && pic.day.dev > 30);
     check(`night is much darker (mean ${pic.night.mean.toFixed(0)})`, pic.night.mean < pic.day.mean * 0.5 && pic.night.mean > 5);
     check(`half way is not a hole (mean ${pic.mid.mean.toFixed(0)})`, pic.mid.mean > 15);

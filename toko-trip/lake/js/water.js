@@ -40,6 +40,8 @@ export async function create({ scene, renderer }) {
     const to = L0.sub(P), l2 = dot(to, to), lamp = C.lamp.mul(uFlame).mul(max(dot(R, to.div(l2.sqrt())), 0).pow(180).mul(1.8).add(float(0.10).div(l2.add(0.4)).mul(0.25)));
     return air(seen.mul(f).add(deep.mul(f.oneMinus())).add(glint.mul(f.mul(0.85).add(0.15))).add(lamp).add(lamps), P);
   })();
-  const g = new THREE.CircleGeometry(1900, 96); g.rotateX(-Math.PI / 2); g.translate(0, F.WATER, 0); const lake = new THREE.Mesh(g, mat); lake.name = 'lake'; lake.frustumCulled = false; lake.renderOrder = 1; mat.depthWrite = false; lake.matrixAutoUpdate = false; scene.add(lake);
+  // Rings, close together near you, and the middle of them NOT under your eye: one fan of
+  // great triangles meeting there fell apart whenever you looked exactly level.
+  const g = new THREE.BufferGeometry(), at = [], ix = [], R = [2, 5, 12, 30, 80, 220, 700, 1900], n = 64, cx = 0.37, cz = 0.91; at.push(cx, F.WATER, cz); R.forEach((r, j) => { for (let i = 0; i < n; i++) { const a = (i + j % 2 * 0.5) / n * Math.PI * 2, k = i, l = (i + 1) % n, o = 1 + j * n, u = o - n; at.push(cx + Math.cos(a) * r, F.WATER, cz + Math.sin(a) * r); if (!j) ix.push(0, o + l, o + k); else ix.push(u + k, o + l, o + k, u + k, u + l, o + l); } }); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setIndex(ix); mat.side = THREE.DoubleSide; const lake = new THREE.Mesh(g, mat); lake.name = 'lake'; lake.frustumCulled = false; lake.renderOrder = 1; mat.depthWrite = false; lake.matrixAutoUpdate = false; scene.add(lake);
   return { lake, shots, eye, look(i) { F.LOOK.u.value = i; const hid = []; scene.traverse(o => { if (o.visible && (o === lake || o.userData.noMirror)) { hid.push(o); o.visible = false; } }); const x = renderer.xr.enabled; renderer.xr.enabled = false; shots[i].cam.update(renderer, scene); renderer.xr.enabled = x; for (const o of hid) o.visible = true; F.LOOK.u.value = F.LOOK.v; } };
 }
