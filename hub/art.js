@@ -829,30 +829,37 @@ export const ART = {
     g.p(cx - 1, cy + 3, 4, 5, '#e06c8a');
   },
 
-  // Tiny 2D: the lit lip of the hill, and the fat bird riding it
+  // Tiny 2D v5: the bird has a face now, so the cover is the bird. Plum night,
+  // one lit line of hill, and it has just let go at the lip, big against the moon.
   lip(g, a) {
-    g.bands(['#03060c', '#071522', '#0a2030', '#0a2030']);
-    g.disc(102, 16, 7, '#9fd8e8');                      // moon
-    const hill = (x) => 42 + Math.sin(x / 26) * 13 + Math.sin(x / 9) * 3;
-    for (let x = 0; x < W; x++) {
-      const y = hill(x);
-      g.p(x, y, 1, H - y, '#061019');                   // the dark mass
-      g.p(x, y, 1, 2, a);                               // the glowing lip
-      g.p(x, y + 2, 1, 1, '#2b6d7a');
-    }
-    // The rider is a fat bird, and at nine pixels tall the only things that say
-    // so are the beak and the tail — so those get a pixel each and the body
-    // gets everything else.
-    const sx = 44, sy = hill(44) - 8;
-    g.p(sx - 5, sy + 8, 11, 2, '#dff6ff');              // board
-    g.p(sx - 2, sy + 6, 3, 2, '#f5d13f');               // feet
-    g.p(sx - 3, sy + 2, 7, 5, '#e0483f');               // the mass
-    g.p(sx + 1, sy + 3, 3, 4, '#ffcf9e');               // cream belly, in front
-    g.p(sx - 6, sy + 2, 3, 2, '#a8322c');               // tail, out the back
-    g.p(sx - 1, sy - 2, 5, 4, '#e0483f');               // head
-    g.p(sx + 4, sy - 1, 2, 2, '#f5d13f');               // beak
-    g.p(sx + 1, sy - 1, 1, 1, '#f7f3ea');               // eye
-    g.p(sx, sy - 4, 2, 2, '#a8322c');                   // tuft
+    ['#1c0a30', '#260d3c', '#321148', '#401552', '#50195a', '#611e60'].forEach((c, i) => g.p(0, i * 9, W, 9, c));
+    [[9, 8], [22, 19], [37, 5], [31, 31], [12, 36], [116, 9], [108, 24], [121, 33], [98, 5]].forEach(([x, y], i) => g.p(x, y, 1, 1, i % 3 ? '#a98bbd' : '#f3e6ff'));
+    g.disc(72, 27, 25, '#d9c79c'); g.disc(74, 27, 24, '#efe2bd');                  // the moon, and its shaded edge
+    g.disc(88, 17, 3, '#dccb9f'); g.disc(91, 36, 4, '#dccb9f'); g.disc(56, 39, 2, '#dccb9f');
+    const far = x => 50 + Math.sin(x / 19 + 2.4) * 5, near = x => x < 52 ? 45 + ((52 - x) / 52) ** 1.6 * 17 : 45 + ((x - 52) / 76) ** .8 * 30;
+    for (let x = 0; x < W; x++) { g.p(x, far(x), 1, H, '#7a2556'); }
+    for (let x = 0; x < W; x++) { const y = Math.round(near(x)); g.p(x, y, 1, H - y, '#2a0a26'); g.p(x, y, 1, 2, '#ffe3b8'); g.p(x, y + 2, 1, 2, '#f09a6c'); g.p(x, y + 4, 1, 3, '#9b3557'); }
+    // black first, one pixel fatter all round, then the colours: a sticker
+    const K = '#140610', bird = grow => {
+      const d = (x, y, r, c) => g.disc(x, y, r + grow, grow ? K : c), q = (x, y, w, h, c) => g.p(x - grow, y - grow, w + grow * 2, h + grow * 2, grow ? K : c);
+      [[60, 24], [54, 23], [48, 24], [42, 26], [36, 25], [30, 27], [25, 30]].forEach(([x, y], i) => q(x, y, 7, 4, i % 2 ? '#e0a92c' : '#ffd23e'));   // the scarf, streaming
+      q(51, 31, 5, 4, '#8f2420'); q(47, 34, 7, 4, '#8f2420');                       // tail
+      d(65, 31, 11, '#d63c32'); d(72, 19, 9, '#e64a3c');                            // body, head
+      q(68, 6, 3, 6, '#ffd23e'); q(72, 4, 3, 7, '#ffd23e'); q(76, 7, 2, 4, '#ffd23e'); // crest
+      q(80, 19, 7, 3, '#ffb02e'); q(80, 22, 4, 2, '#d8821c');                       // beak
+      q(60, 42, 5, 3, '#ffb02e'); q(70, 41, 5, 3, '#ffb02e');                       // feet
+    };
+    // the board, nose up
+    for (let i = 0; i < 36; i++) { const x = 50 + i, y = 49 - Math.round(i * .18) - (i < 3 ? 3 - i : i > 32 ? i - 32 : 0); g.p(x, y - 1, 1, 5, K); }
+    for (let i = 1; i < 35; i++) { const x = 50 + i, y = 49 - Math.round(i * .18) - (i < 3 ? 3 - i : i > 32 ? i - 32 : 0); g.p(x, y, 1, 2, '#f4f8ff'); g.p(x, y + 2, 1, 1, a); }
+    g.disc(57, 53, 2, K); g.disc(79, 49, 2, K); g.p(57, 53, 1, 1, '#c9c2d6'); g.p(79, 49, 1, 1, '#c9c2d6');
+    bird(1); bird(0);
+    g.p(63, 25, 16, 3, '#ffd23e'); g.p(63, 27, 16, 1, '#e0a92c');                     // the scarf round its neck
+    g.disc(70, 35, 6, '#ffd9a8'); g.disc(68, 34, 4, '#ffe7c4');                     // belly
+    g.p(54, 26, 10, 3, '#a82a26'); g.p(52, 29, 11, 3, '#a82a26'); g.p(54, 32, 8, 2, '#7d1c1c'); // wing, back
+    g.disc(76, 18, 4, '#fffdf4'); g.p(76, 16, 4, 5, K); g.p(78, 16, 2, 2, '#ffffff'); // the eye that sees you
+    g.p(66, 13, 4, 1, '#ff8a70'); g.p(65, 14, 2, 2, '#ff8a70');
+    [[46, 47], [42, 51], [38, 49], [44, 54]].forEach(([x, y], i) => g.p(x, y, 2, 1, i % 2 ? '#ffe3b8' : a));   // the way it came
   },
 
   // Kindling: a small thing keeping a fire, seen from behind it.
@@ -1624,46 +1631,30 @@ export const ART = {
   // hard lit/shadow faces, an arch (lighter than the sky behind it) framing
   // the far field, and the traveller cropped by the bottom edge, mid-carve,
   // the spray in the cabinet's own accent and the scarf the one red thing.
+  // Flowsnow v8: lanterns lit down the mountain. Seen from behind the rider, who
+  // is big and cut by the frame, so the lights lead away from you and are the way.
   flowsnow(g, a) {
-    // the sky: one colour per scanline band, dusk-blue to peach
-    const sky = ['#2c3160', '#3a4478', '#55628f', '#7d7ea0', '#a98fa2', '#d2a094', '#eeb48e', '#f6c59b'];
-    sky.forEach((c, i) => g.p(0, i * 4, W, 4, c));
-    g.disc(98, 27, 6, '#fff0d8');                          // the low sun
-    g.disc(98, 27, 9, mix('#fff0d8', '#f6c59b', 0.75));
-    g.disc(98, 27, 6, '#fff4e2');
-    // far dunes: a ridge line, lit face left, shadow face right
-    const ridge = x => 33 + Math.round(Math.sin(x * 0.045) * 3 + Math.sin(x * 0.11 + 1) * 1.5);
-    for (let x = 0; x < W; x++) {
-      const y = ridge(x);
-      const lit = Math.cos(x * 0.045) > 0;
-      g.p(x, y, 1, H - y, lit ? '#f1dccf' : '#a8a6cf');
-    }
-    // the near swell: a second, lower crest, warmer and sharper
-    const crest = x => 47 + Math.round(Math.sin(x * 0.03 + 2.2) * 5);
-    for (let x = 0; x < W; x++) {
-      const y = crest(x);
-      const lit = Math.cos(x * 0.03 + 2.2) > -0.2;
-      g.p(x, y, 1, H - y, lit ? '#f8e8dc' : '#b3b0d6');
-      g.p(x, y, 1, 1, lit ? '#fff7ee' : '#c9c4e2');       // the crest line
-    }
-    // a standing arch on the left, darker than the snow and lighter than the sky
-    g.p(10, 14, 4, 30, '#6b678a'); g.p(26, 12, 4, 32, '#6b678a'); g.p(8, 10, 24, 4, '#7a7698');
-    g.p(12, 16, 1, 27, '#8c88a8'); g.p(28, 14, 1, 29, '#8c88a8');
-    // the track: a cool line coming up out of the frame to the board
-    for (let y = H - 1; y > 54; y--) g.p(70 + Math.round((H - y) * 0.55), y, 3, 1, '#b9b6dc');
-    // the spray, in the accent: a fan thrown off the edge, biggest nearest
-    for (let i = 0; i < 9; i++) {
-      const t = i / 9;
-      g.disc(84 + i * 4, 58 - i * 3.2 + Math.sin(i) * 1.5, Math.max(1, 4 - i * 0.35), i % 3 === 2 ? '#fff6ee' : mix(a, '#fff6ee', t * 0.6));
-    }
-    // the traveller, cropped by the bottom edge: the board, the robe, the hood, the scarf
-    g.p(60, 63, 22, 2, '#2b2531'); g.p(58, 62, 3, 2, '#2b2531'); g.p(81, 61, 3, 2, '#2b2531');
-    g.p(66, 46, 9, 17, '#8a2c2a'); g.p(64, 55, 13, 8, '#8a2c2a'); g.p(65, 62, 11, 1, '#5c1c1e');
-    g.p(67, 40, 7, 7, '#6c2022'); g.p(69, 43, 3, 2, '#14101a');
-    g.p(75, 47, 4, 3, '#8a2c2a'); g.p(78, 45, 3, 3, '#8a2c2a');  // the arm out, for balance
-    // the scarf, streaming back and up to the left
-    const scarf = [[64, 44], [59, 42], [54, 41], [49, 41], [44, 42], [40, 44]];
-    scarf.forEach(([x, y], i) => g.p(x, y, 5, 2, i % 3 === 2 ? '#b9532f' : '#f2e0c2'));
+    ['#4c4a7c', '#6b5c88', '#8f6f90', '#b48391', '#d6978c', '#eeae88', '#f8c58f', '#fbd6a4', '#fbd6a4'].forEach((c, i) => g.p(0, i * 4, W, 4, c));
+    g.disc(56, 26, 8, '#fde3b4'); g.disc(56, 26, 6, '#fff6dc');
+    const far = x => 28 + Math.round(Math.sin(x * .05 + 1) * 4 + Math.sin(x * .13) * 2), hill = x => 39 - Math.round(Math.sin((x - 12) * .024) * 7);
+    for (let x = 0; x < W; x++) g.p(x, far(x), 1, H, x % 40 < 17 ? '#c79fa6' : '#a98ba6');
+    for (let x = 0; x < W; x++) { const y = hill(x); g.p(x, y, 1, H - y, '#d3c4da'); g.p(x, y, 1, 1, '#fbe9e4'); g.p(x, y + 13 + Math.sin(x * .07) * 3, 1, H, '#bfb1d1'); }
+    const pine = (x, y, s) => { g.p(x, y, 1, 3 * s + 3, '#2a2433'); for (let k = 0; k < 3; k++) for (let r = 0; r <= s + 1; r++) g.p(x - r * .8 - k, y + k * s + r, r * 1.6 + 1 + 2 * k, 1, r === 0 ? '#e9eef6' : '#24394a'); };
+    pine(5, 19, 5); pine(119, 15, 7); pine(107, 22, 4); pine(98, 25, 3);
+    g.p(80, 27, 13, 6, '#3a2430'); g.p(82, 29, 3, 3, '#ffd06a'); g.p(88, 29, 3, 3, '#ffd06a'); for (let i = 0; i < 5; i++) g.p(78 + i * 1.6, 27 - i, 17 - i * 3.2, 1, '#fff4ea');   // somebody's home
+    // the run between the lights: a lit ribbon, wide where you are
+    for (let y = 36; y < H; y++) { const k = (y - 36) / 36, cx = 86 - Math.sin(k * 3.6 + .2) * 17 * (.25 + k) + k * 2; g.p(cx - 1 - k * 17, y, 3 + k * 34, 1, '#ffe9cf'); g.p(cx - 1 - k * 9, y, 2 + k * 18, 1, '#fff6e6'); }
+    // lanterns, in pairs, each with its own light on the snow
+    const lamp = (x, y, s) => { g.p(x - s * 1.5, y + s * 2, s * 4, Math.max(1, s * .7), '#ffcf9a'); g.p(x - 1, y - 1, s + 2, s * 1.5 + 2, '#7a1c14'); g.p(x, y, s, s * 1.5, '#ff6a24'); if (s > 2) g.p(x + s * .25, y + s * .3, s * .5, s * .8, '#ffe28a'); };
+    [[79, 35, 1], [87, 35, 1], [73, 38, 2], [85, 39, 2], [62, 43, 3], [85, 45, 3], [60, 53, 4], [92, 54, 5], [114, 60, 6]].forEach(l => lamp(...l));
+    // the rider: robe, hood, arms out, leaning into the turn, the scarf blown back
+    const K = '#2a0d16', robe = grow => { for (let i = 0; i < 30; i++) { const w = 7 + i * .42, x = 36 - w / 2 - i * .16; g.p(x - grow, 41 + i - grow, w + grow * 2, 1 + grow * 2, grow ? K : i % 9 === 8 ? '#8d2325' : '#a52b2a'); } g.disc(37, 37, 5 + grow, grow ? K : '#b8342e');
+      for (let i = 0; i < 13; i++) { g.p(30 - i - grow, 46 + i * .7 - grow, 4 + grow * 2, 3 + grow * 2, grow ? K : '#8d2325'); g.p(40 + i - grow, 46 - i * .25 - grow, 4 + grow * 2, 3 + grow * 2, grow ? K : '#a52b2a'); } };
+    for (let i = 0; i < 44; i++) g.p(10 + i, 70 - i * .1, 1, 3, K);                 // the board, going out of the frame
+    robe(1); robe(0);
+    g.p(33, 34, 3, 3, '#d9564a'); for (let i = 0; i < 26; i++) g.p(38 - i * .16, 43 + i, 2, 1, '#c9443a');
+    for (let i = 0; i < 30; i++) { const y = 41 - i * .28 + Math.sin(i * .42) * 2.2; g.p(32 - i, y - 1, 1, 6, K); g.p(32 - i, y, 1, 4, i % 10 > 6 ? a : '#fbe6c4'); }
+    for (let i = 0; i < 11; i++) g.disc(12 - i * 2, 69 - i * 2.1 + (i % 3) * 2, Math.max(0, 3 - i * .3), i % 2 ? '#ffffff' : '#fff2e2');   // powder off the edge
   },
   // ── the flow twins ─────────────────────────────────────────────────────
   // One city drawn twice — Piritori by night, Toko Move by day — so the two

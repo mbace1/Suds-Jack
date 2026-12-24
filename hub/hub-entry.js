@@ -1,2 +1,2 @@
-import './hub.js?v=112';
+import './hub.js?v=113';
 import './toko-cabinet-dom.js?v=2';
