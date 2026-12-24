@@ -29,11 +29,11 @@
 //
 // Pure: no DOM, no clock, deterministic from a seed (one integer of rng state),
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
-import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=4';
+import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=5';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
 import { payFor } from './parcels.js?v=1';
-import { makeCard } from './modules.js?v=3';
+import { makeCard } from './modules.js?v=4';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
 import { CARGO } from './deliveries.js?v=28';
@@ -269,10 +269,13 @@ function weighted(s, list, w) {
   return list[list.length - 1];
 }
 // The parcel for a drop (v3.31): the one drawn, unless it cannot get there by its
-// own rules (or not within the run's reach) — then the next kind that can.
-function parcelTo(net, s, to, keys, i, reach = Infinity) {
-  const all = keys.map((_, k) => keys[(i + k) % keys.length]).map(cargo => ({ cargo, best: tableOf(net, s, cargo)[s.at][to] }));
-  return all.find(p => p.best <= reach) || all.find(p => Number.isFinite(p.best)) || all[0];
+// own rules (or not within the run's reach) — then one of the kinds that can, any
+// as likely as another. `r` is one draw in [0,1): what is left of it after the first
+// pick chooses the second, so no more dice are rolled.
+function parcelTo(net, s, to, keys, r, reach = Infinity) {
+  const all = keys.map(cargo => ({ cargo, best: tableOf(net, s, cargo)[s.at][to] })), x = r * keys.length, i = Math.min(keys.length - 1, Math.floor(x));
+  const from = list => list[Math.min(list.length - 1, Math.floor((x - i) * list.length))];
+  return all[i].best <= reach ? all[i] : from(all.filter(p => p.best <= reach)) || from(all.filter(p => Number.isFinite(p.best))) || all[i];
 }
 function dispatch(net, s, notTo = null) {
   if (s.run.mission) return missionDispatch(net, s);
@@ -284,7 +287,7 @@ function dispatch(net, s, notTo = null) {
   const near = s.run.board === 'short' ? cands.slice(0, Math.max(3, Math.ceil(cands.length / 3))) : cands.filter(id => best[id] <= reach);
   const pool = near.length ? near : cands.slice(0, 3);             // nothing within reach (a far stop, at night): the nearest few
   const pick = weighted(s, pool, id => pullOf(s.area, id));
-  const p = parcelTo(net, s, pick, keys, Math.floor(rand(s) * keys.length), Math.max(reach, best[pick])), cargo = p.cargo;
+  const p = parcelTo(net, s, pick, keys, rand(s), Math.max(reach, best[pick])), cargo = p.cargo;
   s.offer = { to: pick, cargo, best: p.best, contents: pickOf(s, CONTENTS[cargo] || ['something']) };
   s.offer.fee = Math.round(feeOf(s.offer) * s.trust * (s.dayFee || 1));   // a sold parcel costs every fee after it (dispatch hears)
   const idx = s.done + s.sold, reg = regularAt(pick);
@@ -294,7 +297,7 @@ function dispatch(net, s, notTo = null) {
   if (s.run.forks?.includes(idx) && idx !== s.rivalJob && idx !== s.sealedJob) {
     let rest = pool.filter(id => id !== pick); if (!rest.length) rest = cands.filter(id => id !== pick).slice(0, 3);   // only one in reach: the next nearest
     const other = rest.length ? weighted(s, rest, id => pullOf(s.area, id)) : null;
-    if (other) { const q = parcelTo(net, s, other, keys, Math.floor(rand(s) * keys.length), Math.max(reach, best[other])), cg = q.cargo, b = { to: other, cargo: cg, best: q.best, contents: pickOf(s, CONTENTS[cg] || ['something']) };
+    if (other) { const q = parcelTo(net, s, other, keys, rand(s), Math.max(reach, best[other])), cg = q.cargo, b = { to: other, cargo: cg, best: q.best, contents: pickOf(s, CONTENTS[cg] || ['something']) };
       b.fee = Math.round(feeOf(b) * s.trust * (s.dayFee || 1)); const rb = regularAt(other); if (rb) b.regular = { id: rb.id, name: rb.name };
       const ra = regularAt(pick); if (ra) s.offer.regular = { id: ra.id, name: ra.name };
       s.fork = [s.offer, b]; s.phase = 'dispatch'; return; } }
@@ -319,7 +322,7 @@ function missionOffer(net, s, st, to, from) {
   if (!to || to === from) to = st.to.find(t => t !== from) || [...net.nodes.keys()].find(t => t !== from);
   // its parcel must be able to get there: another of the step's drops, else another parcel
   if (!Number.isFinite(tableOf(net, s, st.cargo)[from][to])) to = st.to.find(t => t !== from && Number.isFinite(tableOf(net, s, st.cargo)[from][t])) || to;
-  const kinds = Object.keys(CARGO), { cargo, best } = parcelTo(net, s, to, kinds, kinds.indexOf(st.cargo));
+  const kinds = Object.keys(CARGO), { cargo, best } = parcelTo(net, s, to, kinds, (kinds.indexOf(st.cargo) + 0.5) / kinds.length);
   const o = { to, cargo, best, contents: pickOf(s, CONTENTS[cargo] || ['something']), brief: st.brief.replace('{stop}', net.name(to)), step: st };
   o.fee = Math.round(feeOf(o) * s.trust * (s.dayFee || 1));
   const reg = regularAt(to); if (reg) o.regular = { id: reg.id, name: reg.name };
@@ -413,10 +416,18 @@ function goingTo(net, s) {
 // THE TIME TO THE DROP by an option (v3.31), not only this hop's: what it should
 // take from now to the door, whether that is past the deadline, and whether it
 // goes there directly (then it is exact). A sticker has none: it would be the address.
+// `ends`: the shift is over before you get there, whatever the job's clock says.
+// `her`: on a race, she is there first. A sealed parcel keeps its address, but not
+// this: a hop longer than its clock is late wherever the label turns out to point.
 export function wayOf(s, o) {
-  if (!s.job || isSealed(s)) return null;
-  return { total: o.total, late: o.total > timeLeft(s), direct: o.to === s.job.to };
+  if (!s.job) return null;
+  const left = timeLeft(s), day = shiftSecondsOf(s) - s.clock, sealed = isSealed(s), t = sealed ? o.price : o.total;
+  const late = t > left, ends = t >= day;
+  if (sealed) return late || ends ? { late: true, ends: ends && !late, her: false, direct: false } : null;
+  return { total: t, late: late || ends, ends: ends && !late, her: !late && !ends && raceLeft(s) != null && t > raceLeft(s), direct: o.to === s.job.to };
 }
+// seconds until the other courier is there, while the race is still on
+export const raceLeft = s => s.job?.rival && s.clock <= s.job.rival.until ? s.job.rival.until - s.clock : null;
 
 // A lift straight to the drop (v3.18): a taxi, priced in time and euros (snow
 // slows it), or a cargo bike courier going your way, free and quick.
@@ -496,7 +507,7 @@ export function check(net, s) {
   if ((s.phase === 'end') !== (st === 'end')) bad.push('end is not the end');
   const c = st === 'end' ? null : card(net, s);
   if (c && !(c.options.length === 3 || (st === 'route' && (isSealed(s) || c.options.length === 1)))) bad.push(`${st}: ${c.options.length} buttons`);
-  if (c && c.options.some(o => !Number.isFinite(o.price) || (o.way && !Number.isFinite(o.way.total)) || /Infinity|NaN/.test(`${o.label} ${JSON.stringify(o.stakes)}`))) bad.push(`${st}: a number that is not one`);
+  if (c && c.options.some(o => !Number.isFinite(o.price) || (o.way && !isSealed(s) && !Number.isFinite(o.way.total)) || /Infinity|NaN/.test(`${o.label} ${JSON.stringify(o.stakes)}`))) bad.push(`${st}: a number that is not one`);
   if (c && new Set(c.options.map(o => o.label)).size !== c.options.length) bad.push(`${st}: the same button twice`);
   return bad;
 }

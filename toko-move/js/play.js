@@ -25,9 +25,9 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr } from './lang.js?v=23';
-import * as J from './journey.js?v=15';
-import * as Runs from './runs.js?v=8';
+import { tr } from './lang.js?v=24';
+import * as J from './journey.js?v=16';
+import * as Runs from './runs.js?v=9';
 import { HopBoard } from './hopboard.js?v=4';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
@@ -38,16 +38,16 @@ import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
 import { lineFamily } from './board.js?v=8';
-import { TRAMS } from './cards.js?v=4';
+import { TRAMS } from './cards.js?v=5';
 import { mountAudio } from './audio.js?v=2';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=6';
 import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=4';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=9';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=10';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '3.30';
+export const BUILD_VERSION = '3.31';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -170,7 +170,10 @@ const CSS = `
 .v3ring .pcl{position:relative;z-index:1}
 .v3strip{display:flex;align-items:center;gap:7px;max-width:min(94vw,470px);min-height:30px;padding:4px 13px;border-radius:999px;background:rgba(255,253,247,.95);box-shadow:0 0 0 1px rgba(21,38,43,.10);font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden}
 .v3strip[hidden]{display:none}
-.v3strip b{font-weight:800;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis}
+.v3strip b{font-weight:800;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* the parcel's name gives way first (its picture stays), then the address; the clock never */
+.v3strip>*{flex:none}.v3strip b{flex:0 1 auto}.v3strip .what{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:360px){.v3strip{gap:5px;padding:4px 10px;font-size:12px}.v3strip b{letter-spacing:.2px}.v3strip .what{display:none}}
 .v3strip .fee{color:#3f7a45;font-weight:800;font-variant-numeric:tabular-nums}
 .v3strip .mult{color:#3f7a45;font-weight:800}.v3strip .mult.down{color:#b34a36}
 .v3strip .left{color:#69777a;font-variant-numeric:tabular-nums}
@@ -240,8 +243,8 @@ const CSS = `
 /* v3.18: three at every choice; the third sometimes special (gold), now and then very special */
 .ev3 .evBtn{min-height:46px;padding:6px 14px}.ev3{gap:6px!important}
 .evTier{display:block;font-size:9.5px;font-weight:900;letter-spacing:1.6px;line-height:1;margin-bottom:2px}
-.evSpecial{background:#fff3cf;color:#15262b;border-color:#d39a14!important;box-shadow:inset 0 0 0 1px #f2c94c}.evSpecial .evTier{color:#a9750a}
-.evVery{background:linear-gradient(100deg,#e9f8fc 0%,#fff6d8 45%,#e9f8fc 90%);background-size:220% 100%;color:#15262b;border-color:#33b2d2!important;box-shadow:0 0 0 2px rgba(51,178,210,.25),0 0 14px rgba(242,201,76,.55);animation:evShine 2.6s linear infinite}.evVery .evTier{color:#1f8fae}
+.evSpecial{background:#fff3cf;color:#15262b;border-color:#d39a14!important;box-shadow:inset 0 0 0 1px #f2c94c}.evSpecial .evTier{color:#855a00}
+.evVery{background:linear-gradient(100deg,#e9f8fc 0%,#fff6d8 45%,#e9f8fc 90%);background-size:220% 100%;color:#15262b;border-color:#33b2d2!important;box-shadow:0 0 0 2px rgba(51,178,210,.25),0 0 14px rgba(242,201,76,.55);animation:evShine 2.6s linear infinite}.evVery .evTier{color:#12677f}
 @keyframes evShine{to{background-position:-220% 0}}
 @media (prefers-reduced-motion:reduce){.evVery{animation:none}}
 .v3sign{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:#101418;color:#ffb648;font:700 15px/1.2 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:1px;box-shadow:0 0 0 2px #2a2f34,0 4px 14px rgba(0,0,0,.35);animation:v3stamp .22s ease-out both;flex-wrap:wrap}
@@ -254,7 +257,7 @@ const CSS = `
 .v3stamp .pts{font-size:16px;font-weight:800;color:#3f7a45}
 .v3stamp .inside{font-size:13px;color:#4d5a5e;font-style:italic}
 .v3stamp .xtra{font-size:12px;font-weight:700;color:#233d4d}.v3stamp .xtra.strike{color:#b34a36;letter-spacing:1px;font-weight:900}.v3stamp .xtra.note{font-weight:400;font-style:italic;color:#6b5a2e}
-.v3strip .race{color:#b5532c;font-weight:700}#v3.night .v3strip .left{color:#a9b7bf}#v3.night .v3strip .left.late,#v3.night .v3strip .race{color:#ffb59a}.v3strip .race.late{text-decoration:line-through}
+.v3strip .race{color:#b5532c;font-weight:700}#v3.night .v3strip .left{color:#a9b7bf}#v3.night .v3strip .left.late,#v3.night .v3strip .race{color:#ffb59a}#v3.night .v3strip .mult{color:#7ad3b0}#v3.night .v3strip .mult.down{color:#ffb59a}
 .v3stamp.rare{border-color:#c9a24a;background:#fffaf0}.v3stamp.rare .big{color:#8a6802}
 .v3stamp.wxs{border-color:#33b2d2}.v3stamp.wxs .big{color:#176b73}
 .v3rev{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#fffdf7;border:2px solid #233d4d;box-shadow:0 6px 20px rgba(21,38,43,.22);animation:v3bump .4s cubic-bezier(.2,.9,.3,1.35) both}
@@ -574,8 +577,8 @@ function paintHud() {
   // the strip: the job, where it goes, what it pays, how long it has
   const strip = $('v3strip');
   if (job) { strip.hidden = false; const m = job.mult;
-    const sealed = !dropOf(job), race = job.rival ? `<span class="left race${S.clock > job.rival.until ? ' late' : ''}">beat her by ${J.clockAt(S, job.rival.until)}</span>` : '';
-    strip.innerHTML = `${parcelHtml(job.cargo, { max: 15 })}<span>${esc(job.regular ? job.regular.name : J.cargoWord(job.cargo))}</span><span aria-hidden="true">→</span><b>${sealed ? `SEALED · ${esc(job.sealed.family)}` : esc(net.name(job.to).toUpperCase())}</b><span class="fee">€${job.fee}</span>${m !== 1 ? `<span class="mult${m < 1 ? ' down' : ''}">×${+m.toFixed(2)}</span>` : ''}${race || `<span class="left${left < 0 ? ' late' : ''}">${left < 0 ? `late by ${watch(-left)}` : `${watch(left)} left`}</span>`}`; }
+    const sealed = !dropOf(job), hers = J.raceLeft(s), race = hers != null && hers < left ? `<span class="left race">beat her ${watch(hers)}</span>` : '';   // whichever clock runs out first
+    strip.innerHTML = `${parcelHtml(job.cargo, { max: 15 })}<span class="what">${esc(job.regular ? job.regular.name : J.cargoWord(job.cargo))}</span><span class="to" aria-hidden="true">→</span><b>${sealed ? `SEALED · ${esc(job.sealed.family)}` : esc(net.name(job.to).toUpperCase())}</b><span class="fee">€${job.fee}</span>${m !== 1 ? `<span class="mult${m < 1 ? ' down' : ''}">×${+m.toFixed(2)}</span>` : ''}${race || `<span class="left${left < 0 ? ' late' : ''}">${left < 0 ? `late by ${watch(-left)}` : `${watch(left)} left`}</span>`}`; }
   else strip.hidden = true;
   fitTop();
 }
@@ -610,8 +613,11 @@ const price = sec => sec > 0 ? `<span class="evCost">+${watch(sec)}</span>` : ''
 // "Late" is the model's word, never read off the rounded minutes.
 function wayHtml(w) {
   if (!w) return '';
-  const about = `about ${Math.ceil(w.total / 60)} min`, far = w.direct ? 'straight there' : w.late ? about : `${about} to the drop`;
-  return `<small class="evWay">${w.late ? `${far} · <b>too late</b>` : far}</small>`;
+  // what fits never reads as longer than the clock beside it
+  const word = w.ends ? 'the shift ends first' : w.late ? 'too late' : w.her ? 'she gets there first' : '', fit = w.late ? Infinity : Math.floor(J.timeLeft(S) / 60);
+  if (w.total == null) return `<small class="evWay"><b>${word}</b></small>`;
+  const about = `about ${Math.max(1, Math.min(fit, Math.ceil(w.total / 60)))} min`, far = w.direct ? 'straight there' : word ? about : `${about} to the drop`;
+  return `<small class="evWay">${word ? `${far} · <b>${word}</b>` : far}</small>`;
 }
 const face = (mood, px = 44) => { const url = moodFace(mood), disc = (MOODS[mood] || MOODS.info).disc; return url ? `<img class="evFace" src="${url}" alt="" width="${px}" height="${px}">` : `<i class="evFace" style="background:${disc}"></i>`; };
 const chipSpans = list => list.map(c => `<span>${esc(c)}</span>`).join(' ');

@@ -348,8 +348,21 @@ const lineOf = s => ({ ...s.run, ...s.dealt });    // the city as it was dealt: 
   // a parcel that cannot is swapped without touching the dice: the same shift otherwise
   const swap = { ...BY_ID.hard, cargo: ['market goods', 'documents'] }, same = { ...BY_ID.hard, cargo: ['documents', 'documents'] }; let kept = 0, market = 0, swapped = 0;
   for (let k = 1; k <= 200; k++) { const a = J.newRun(net, swap, k), b = J.newRun(net, same, k); if (a.rng === b.rng && a.offer.to === b.offer.to) kept++; if (a.offer.cargo === 'market goods') market++; else swapped++; }
-  ok(kept === 200 && market > 20 && swapped > market, `a parcel that cannot reach its drop in time becomes the next kind that can, and no dice are drawn for it (${market} market goods, ${swapped} documents)`);
+  ok(kept === 200 && market > 20 && swapped > market, `a parcel that cannot reach its drop in time becomes one that can, and no dice are drawn for it (${market} market goods, ${swapped} documents)`);
   const s = J.newRun(net, BY_ID.hard, 3); J.choose(net, s, 0); ok(!/tables|"best":\{/.test(JSON.stringify(s)) && !Object.keys(s).includes('tables') && !Object.keys(s).includes('best'), 'and the tables stay out of the run: it serialises as it did'); }
+{ // who is dealt what: a refused parcel spreads over the kinds that fit, and does not pile up on the letters
+  const mix = {}; let n = 0; for (const run of [BY_ID.medium, BY_ID.hard]) for (let k = 1; k <= 400; k++) { const c = J.newRun(net, run, 21000 + k).offer.cargo; mix[c] = (mix[c] || 0) + 1; n++; }
+  const share = Object.entries(mix).map(([c, x]) => [c, x / n]).sort((a, b) => b[1] - a[1]);
+  ok(share.length === Object.keys(CARGO).length && share[0][1] < 0.2 && share[share.length - 1][1] > 0.05, `every kind of parcel is dealt, and no one kind takes the place of the rest (${share.map(([c, x]) => `${c} ${Math.round(x * 100)}`).join(', ')} %)`); }
+{ // the race is a gamble: a tapper wins some and loses some, and so does a reader
+  for (const [run, lo, hi] of [[BY_ID.medium, 0.5, 0.8], [BY_ID.hard, 0.42, 0.72]]) { let won = 0, n = 0;
+    for (let k = 1; k <= 300; k++) for (const r of shift(J, net, run, 22000 + k, 'left').outs) if (r.delivered?.race) { n++; if (r.delivered.race === 'won') won++; }
+    ok(n > 150 && won / n > lo && won / n < hi, `${run.name}: tapping the first button beats her ${Math.round(100 * won / n)} times in 100 (${n} races)`); } }
+{ // the end of the shift counts: a way there in time never runs off the end of it
+  let last = 0; const bad = [];
+  for (const run of [BY_ID.medium, BY_ID.hard, BY_ID.night]) for (let k = 1; k <= 200; k++) shift(J, net, run, 23000 + k, 'left', { after: (r, s, c, i) => { const w = c.options[i].way;
+    if (!w || c.options[i].stakes?.odds) return; if (w.ends) last++; if (w.direct && !w.late && !r.delivered && !r.story && !r.reveal && s.phase === 'end') bad.push(`${run.id} ${k} "${c.options[i].label}"`); } });
+  ok(last > 0 && !bad.length, `a direct way that says it fits is a delivery, and one the shift cuts short says so (${last} said) ${bad.slice(0, 2).join(' | ')}`); }
 { // she has it: a race given away does not come back
   let gave = 0, back = 0, next = 0, raced = 0;
   for (const run of [BY_ID.medium, BY_ID.hard, LONG]) for (let k = 1; k <= 60; k++) { let gone = false;
@@ -359,17 +372,17 @@ const lineOf = s => ({ ...s.run, ...s.dealt });    // the city as it was dealt: 
   ok(gave >= 150 && back === 0 && next === gave, `"Let her have it": the next offer is an ordinary one, and there is no more race that shift (${gave} given away, ${back} came back)`);
   ok(raced > 120, `and racing her is still a race (${raced} shifts)`); }
 { // the time to the drop, on every way: finite, late by the clock's own number, and exact when it goes there
-  let ways = 0, blind = 0, taxis = 0, kept = 0, broke = 0; const bad = [];
+  let ways = 0, blind = 0, tight = 0, hers = 0, taxis = 0, kept = 0, broke = 0; const bad = [];
   for (const who of ['careful', 'careful-lift', 'beginner', 'left', 'nosy', 'reader']) for (const run of EVERY) for (let k = 1; k <= 25; k++) { let picked = null;
     shift(J, net, run, 13000 + k, who, { memory: { runs: k % 5 }, watch: (c, s) => { picked = null;
       if (c.kind === 'halt' && c.options[2].hop) { taxis++; if (!(c.options[2].way?.direct && c.options[2].way.total === c.options[2].price)) bad.push('the halt taxi has no time to the drop'); }
       if (c.kind !== 'route') return;
-      for (const o of c.options) { if (J.isSealed(s)) { blind++; if (o.way !== null) bad.push(`a sealed parcel's button gives a time to its drop (${o.label})`); continue; }
+      for (const o of c.options) { if (J.isSealed(s)) { blind++; const over = o.price > J.timeLeft(s) || s.clock + o.price >= J.shiftSecondsOf(s); if (over) tight++; if (over !== !!o.way || (o.way && (!o.way.late || 'total' in o.way || o.way.direct))) bad.push(`a sealed parcel's button says the wrong thing (${o.label} ${JSON.stringify(o.way)})`); continue; }
         ways++; const w = o.way, left = J.timeLeft(s);
-        if (!w || !Number.isFinite(w.total) || w.total < o.price || w.late !== (w.total > left) || w.direct !== (o.hop?.to === s.job.to)) bad.push(`${run.id} ${o.label} ${JSON.stringify(w)}`); } picked = c.options; },
+        if (!w || !Number.isFinite(w.total) || w.total < o.price || w.late !== (w.total > left || s.clock + w.total >= J.shiftSecondsOf(s)) || w.her !== (!w.late && !!s.job.rival && s.clock <= s.job.rival.until && s.clock + w.total > s.job.rival.until) || w.direct !== (o.hop?.to === s.job.to)) bad.push(`${run.id} ${o.label} ${JSON.stringify(w)}`); if (w?.her) hers++; } picked = c.options; },
       after: (r, s, c, i) => { const w = picked?.[i]?.way; if (!w?.direct) return; if (r.story || r.reveal || !r.delivered) return;   // a story or a slip on the way
         if (r.delivered.late === w.late) kept++; else broke++; } }); }
-  ok(!bad.length && ways > 5000 && blind > 50 && taxis > 20, `every way says the time to the drop, a sealed parcel's never does, and the halt's taxi does (${ways} ways, ${blind} sealed) ${bad.slice(0, 2).join(' | ')}`);
+  ok(!bad.length && ways > 5000 && blind > 50 && taxis > 20, `every way says the time to the drop, a sealed parcel's only says when it cannot fit, a race says when she wins it, and the halt's taxi has its time (${ways} ways, ${blind} sealed, ${tight} of them too long, ${hers} lost to her) ${bad.slice(0, 2).join(' | ')}`);
   ok(broke === 0 && kept > 2000, `a way straight to the drop arrives when it says: on time or late, ${kept} of ${kept + broke}`); }
 { // ...and on average when it changes trams: cards and halts set aside, what it took against what the first button said
   const off = []; const said = [];
