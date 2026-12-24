@@ -9,44 +9,46 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=67';
-import { Input } from './input.js?v=67';
-import { Level, ROOMS, LAB } from './level.js?v=67';
+import { PAL, LAYER_Z, LAYER_TINT } from './palette.js?v=68';
+import { Input } from './input.js?v=68';
+import { Level, ROOMS, LAB } from './level.js?v=68';
 import {
   buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=67';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=67';
-import { Camera } from './camera.js?v=67';
-import { buildKidModel, Kid, Player } from './kid.js?v=67';
-import { buildExcavatorModel, Excavator } from './excavator.js?v=67';
-import { buildCraneModel, Crane } from './crane.js?v=67';
-import { Cue } from './cue.js?v=67';
-import { Stage } from './stage.js?v=67';
-import { Magic } from './magic.js?v=67';
-import { Nap } from './sleep.js?v=67';
-import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=67';
-import { buildFlattenerModel } from './flattener.js?v=67';
-import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=67';
-import { Hoist } from './hoist.js?v=67';
-import { Plank } from './plank.js?v=67';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=67';
-import { WreckingBall } from './hazards.js?v=67';
-import { AudioKit } from './audio.js?v=67';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=67';
-import { craftMat, craftBox, setRim } from './craft.js?v=67';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=67';
-import { FXPool, attach as attachFX } from './fx.js?v=67';
-import { t as tr } from './lang.js?v=67';
-import { showIntro } from './intro.js?v=67';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=67';
-import { slugOf, labelOf, parseSlug } from './levelid.js?v=67';
-import { save } from './save.js?v=67';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=67';
-import { Doodles } from './doodles.js?v=67';
-import { ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=67';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=67';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=67';
+} from './pieces.js?v=68';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=68';
+import { Camera } from './camera.js?v=68';
+import { buildKidModel, Kid, Player } from './kid.js?v=68';
+import { buildExcavatorModel, Excavator } from './excavator.js?v=68';
+import { buildCraneModel, Crane } from './crane.js?v=68';
+import { Cue } from './cue.js?v=68';
+import { Stage } from './stage.js?v=68';
+import { Magic } from './magic.js?v=68';
+import { Nap } from './sleep.js?v=68';
+import { buildSkidderModel, buildLoaderModel, buildPumpModel } from './rigs.js?v=68';
+import { buildFlattenerModel } from './flattener.js?v=68';
+import { Robot, SteamVent, loadRobotAsset } from './robots.js?v=68';
+import { Hoist } from './hoist.js?v=68';
+import { Plank } from './plank.js?v=68';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=68';
+import { WreckingBall } from './hazards.js?v=68';
+import { AudioKit } from './audio.js?v=68';
+import { goldStar } from './gizmos.js?v=68';
+import { buildBoard } from './board.js?v=68';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData } from './assets.js?v=68';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=68';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=68';
+import { FXPool, attach as attachFX } from './fx.js?v=68';
+import { t as tr } from './lang.js?v=68';
+import { showIntro } from './intro.js?v=68';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=68';
+import { slugOf, labelOf, parseSlug } from './levelid.js?v=68';
+import { save } from './save.js?v=68';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=68';
+import { Doodles } from './doodles.js?v=68';
+import { ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=68';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=68';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=68';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -65,6 +67,9 @@ window.__tokoTable = {
   },
 };
 
+// A NEAR MISS IS A MISS. What can hurt him is his middle, not the brim of his hat
+// or a trailing boot; what he can stand on and pick up with is all of him.
+const HURT = { hw: 0.2, h: 1.2 };
 const FOV = 24;   // the dolly distance is the camera director's (js/camera.js)
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -304,7 +309,8 @@ async function boot() {
   // and the two must never be set from different places.
   const applyCastLight = (world) => {
     const r = CAST_RIM[world] || CAST_RIM.groundworks;
-    setRim(kid.group, r.color, r.strength);
+    setRim(kid.group, r.color, r.strength, r.lift);
+    setEdge(kid.group, r.edge || PAL.INK, r.wide);
     const l = CAST_LAMP[world] || { i: 0 };
     castLamp.visible = l.i > 0;
     castLamp.material.opacity = l.i;
@@ -414,7 +420,7 @@ async function boot() {
     // standing in, so its size comes from the room and not from an asset.
     const flooded = def.flooded ? new Flood(group, level, def.flooded) : null;
     const ball = def.ball
-      ? new WreckingBall(group, def.ball.px, def.ball.py, def.ball.len, def.ball.zoneW)
+      ? new WreckingBall(group, def.ball.px, def.ball.py, def.ball.len, level.groundTop(def.ball.px, def.ball.py - def.ball.len))
       : null;
 
     // the small stuff: robots patrol a span the kit guaranteed is floor,
@@ -486,6 +492,10 @@ async function boot() {
       group.add(nap.group);
     }
 
+    // a machine whose job is on another screen has a board with its picture on
+    const far = def.wall || def.flooded || def.bank;
+    const board = machine && far ? buildBoard(group, i, machine.x, (far.c0 + far.c1 + 1) / 2) : null;
+
     // the midway gate, and the level's own ending
     const checkpoint = def.checkpoint
       ? new Checkpoint(group, def.checkpoint, await getPiece('checkpoint', buildCheckpointModel))
@@ -546,20 +556,9 @@ async function boot() {
     // …and the three that are hidden. A golden bolt has to be UNMISTAKABLY
     // not a bolt at 32 px (DESIGN §6.3), so it is a different SILHOUETTE
     // rather than a bigger one: a ring around a star, not a fatter nut.
-    // Through the seam, exactly like `bolt` above and for the same reason: the
-    // model existed, was cut, was catalogued — and nothing ever asked for it,
-    // so it could not load under any circumstances. The placeholder builder
-    // returns `{root}` because that is the contract, and getting it wrong is
-    // what crashed the bolt path on whichever branch was not exercised.
-    const goldModel = (await getModel('token_bolt', () => {
-      const g = new THREE.Group();
-      const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0),
-        craftMat(PAL.MACHINE, 'balsa', { transparent: true }));
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 6, 16),
-        craftMat(PAL.MACHINE_DK, 'balsa', { transparent: true }));
-      g.add(core, ring);
-      return { root: g };
-    })).root;
+    // It is the counter's own ✦ now (gizmos.js). The model that stood here was
+    // a bolt in a brown box with its flaps up, and in a picture it was a bat.
+    const goldModel = goldStar();
     // THE BLUEPRINT — one per world, a pickup for now (owner, 2026-08-21:
     // "blueprints can just be collectables for now, we can add a secret art
     // and gallery later"). A rolled sheet, so it is unmistakably not a bolt
@@ -610,7 +609,7 @@ async function boot() {
     scene.add(group);
     return {
       def, level, group, bank, girder, wall, sheet, flooded, ball, bolts, golden, blueprint,
-      robots, vents, machine, nap, checkpoint, flag, hoists, planks,
+      robots, vents, machine, nap, board, checkpoint, flag, hoists, planks,
     };
   }
 
@@ -768,14 +767,17 @@ async function boot() {
     return null;
   };
 
+  // …AND IN THE AIR. It asked for both feet on the ground, so a kid hopping up
+  // and down beside a digger pressed B and got a whistle, and the sign over the
+  // cab blinked off with every hop. Beside it is beside it.
   const nearExc = () => !!exc
-    && Math.abs(player.x - exc.x) < 2.6 && player.y > exc.y - 1 && player.y < exc.y + 2.4 && player.grounded;
+    && Math.abs(player.x - exc.x) < 2.6 && player.y > exc.y - 1 && player.y < exc.y + 3.2;
 
   // the danger of an unmanned machine is its bucket, and only while it is
   // down in the sweep — that is the cycle you have to read to get aboard
   const buck = new THREE.Vector3();
   function unmannedStrike() {
-    if (!exc || exc.tamed || exc.asleep) return false;
+    if (!exc || exc.tamed || exc.asleep || exc.waits) return false;
     if (exc.kind === 'crane') {
       if (!exc.striking) return false;
       exc.ballWorld(buck);
@@ -1093,7 +1095,7 @@ async function boot() {
       // `playthrough.cjs`'s bot has called this since it was written; until
       // World 2's pump landed there was never a room in which it answered.
       flooded: () => site.flooded ? { remaining: site.flooded.remaining, cleared: site.flooded.cleared } : null,
-      machine: () => exc ? { kind: exc.kind, x: exc.x, track: exc.track, tamed: exc.tamed, asleep: exc.asleep } : null,
+      machine: () => exc ? { kind: exc.kind, x: exc.x, track: exc.track, tamed: exc.tamed, asleep: exc.asleep, waits: !!exc.waits, board: site.board ? { x: site.board.x, y: site.board.y } : null } : null,
       // is this world point in the picture? −1…1 on both axes means yes
       onScreen: (x, y) => { const v = new THREE.Vector3(x, y, 0).project(camera); return { x: v.x, y: v.y }; },
       job: () => jobAt(),
@@ -1352,7 +1354,8 @@ async function boot() {
       frame.scale.y = 1 + (REDUCED ? 0 : 0.05 * Math.max(0, 1 - (t - builtAt) * 3));
       cam.update(dt, { x: bayMid(bay) - 1.6, y: 4 }, 1, 'foot', site.level.w, camera.aspect, FOV);
       camera.updateMatrixWorld();
-      for (const b of [...site.bolts, ...site.golden]) b.rotation.y += dt * 1.8;
+      for (const b of site.bolts) b.rotation.y += dt * 1.8;
+      for (const g of site.golden) g.rotation.y = Math.sin(t * 1.9 + g.phase) * 0.7;   // never edge on: the star IS the message
       // it all moves, but nobody notices him
       if (exc) exc.work(dt);
       for (const r of site.robots) r.update(dt, { x: -99, y: 99, grounded: true }, REDUCED);
@@ -1410,7 +1413,10 @@ async function boot() {
       }
 
       // heavy and blind: stand under the working bucket and it puts you down
-      if (exc && unmannedStrike() && player.struck(exc.x)) { audio.splat(); cam.punch(1.1); }
+      if (exc && unmannedStrike() && player.struck(exc.x)) {
+        audio.splat(); cam.punch(1.1);
+        exc.waits = true;                 // once is a lesson. From here on it holds its arm up for him
+      }
 
       // the set feels him go by: whatever he runs past sways
       if (Math.abs(player.vx) > 4) magic.nudge(player.x, 0.8, 0.28);
@@ -1427,12 +1433,15 @@ async function boot() {
         && Math.abs(player.x - job.x) < 6 && player.x > exc.x;
       const overExc = () => over(exc.x, exc.y + exc.h + 0.7);
       if (cleared) cue.set(null);
+      // under the arm of one that is working: the picture must not say "climb
+      // in" about the very spot where it is about to land
+      else if (near && !exc.tamed && !exc.asleep && !exc.waits && (player.x - exc.x) * exc.face > 0.7) cue.set('wary', overExc());
       else if (near && (job || !exc.tamed)) cue.set('near', overExc());
       else if (pipeHere) cue.set('pipe', over(player.x, player.y + 2.1));
       else if (player.climbing) cue.set('ladder', over(player.x, player.y + 2.1));
       else if (site.flag && site.flag.phase >= 2 && !site.flag.raised
           && Math.abs(player.x - site.flag.x) < 12) cue.set('flag', over(site.flag.x, player.y + 2.6));
-      else if (exc && !exc.tamed && !exc.asleep && Math.abs(player.x - exc.x) < 6) cue.set('wary', overExc());
+      else if (exc && !exc.tamed && !exc.asleep && !exc.waits && Math.abs(player.x - exc.x) < 6) cue.set('wary', overExc());
       else if (shy) cue.set('whistle', over(shy.x, 6.1));
       else if (stuckAt) cue.set('fetchBack', overExc());
       else if (learned.run < 8 || !learned.jump || learned.still > 7) cue.set('foot');
@@ -1772,7 +1781,7 @@ async function boot() {
           startDismount(true); audio.splat(); cam.punch(1.4);
         }
       } else if (mode === 'foot') {
-        if (site.ball.hits(player.x, player.y, player.hw, player.h) && player.struck(site.ball.ballPos().x)) {
+        if (site.ball.hits(player.x, player.y + 0.1, HURT.hw, HURT.h) && player.struck(site.ball.ballPos().x)) {
           audio.splat(); cam.punch(1.2);
         }
       }
@@ -1800,7 +1809,7 @@ async function boot() {
           // the roller is too flat to stand on: it shoves you off instead of
           // dying, and it does not also get to hit you for it
           player.bounce(); r.shrug(); audio.land();
-        } else if (r.hits(player.x, player.y, player.hw, player.h)) {
+        } else if (r.hits(player.x, player.y + 0.1, HURT.hw, HURT.h)) {
           if (player.struck(r.x)) { audio.splat(); cam.punch(0.9); }
         }
       }
@@ -1811,7 +1820,7 @@ async function boot() {
         if (player.mercyT <= 0 && v.hits(exc.x, exc.y, exc.hw, exc.h)) {
           startDismount(true); audio.splat(); cam.punch(1.2);
         }
-      } else if (mode === 'foot' && v.hits(player.x, player.y, player.hw, player.h)) {
+      } else if (mode === 'foot' && v.hits(player.x, player.y + 0.1, HURT.hw, HURT.h)) {
         if (player.struck(v.x)) { audio.splat(); cam.punch(0.9); }
       }
     }
@@ -1873,7 +1882,7 @@ async function boot() {
     for (const g of site.golden) {
       if (g.state === 'gone') continue;
       if (g.state === 'up') {
-        g.rotation.y += dt * 1.4;
+        g.rotation.y = Math.sin(t * 1.9 + g.phase) * 0.7;   // never edge on: the star IS the message
         g.position.y = g.baseY + Math.sin(t * 1.6 + g.phase) * 0.14;
         if (Math.abs(g.position.x - cx) < cr + 0.2 && Math.abs(g.position.y - cy) < cr + 0.2) {
           g.state = 'pop'; g.popT = 0;
@@ -1950,6 +1959,9 @@ async function boot() {
     if (wasNapping === exc && exc && !naps) { magic.burst(exc.x + 0.5, exc.y + 3, 70, 0.8); }
     if (hadJob === site.def.name + 1 && jobs === site.def.name + 0) magic.burst((exc?.x ?? player.x) + 3.5, 6, 120, 1.2);
     wasNapping = naps ? exc : null; hadJob = jobs;
+    site.board?.done(!jobAt());
+    if (!REDUCED) site.flooded?.update(performance.now() / 1000);
+    if (!REDUCED) for (const f of site.level.live || []) f(performance.now() / 1000);
     magic.update(dt, camera, cam.aimX, stage.high);
     doodles.update(magic.lift || 0);
     cue.place(camera, renderer.domElement.getBoundingClientRect(), v3);
