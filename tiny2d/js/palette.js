@@ -36,6 +36,7 @@ export const COL = {
   board:     0xf2f0e6,
   wheels:    0x2a2833,
   ink:       0x03060c,
+  scarf:     0xffd23f,   // streams behind: it says which way, and how fast
 
   // Feedback
   perfect:   0x8fe6d8,
@@ -51,6 +52,20 @@ export const GLOW = {
   perfect: [0.7, 2.0, 1.9],
   fever:   [1.0, 1.7, 2.0],
 };
+
+// ── The hours ──────────────────────────────────────────────────────────────
+// The run travels dusk → night → aurora → dawn and round again, one every
+// HOUR_LEN metres. Every hour keeps the house rule: a near-black world whose
+// only bright thing is the lit edge of the hill. Only the light changes.
+//   sky top / middle / horizon, moon-or-sun, far / mid / near hills,
+//   the ground you ride, the light inside the hill, its glowing edge (HDR), stars
+export const HOUR_LEN = 420;
+export const HOURS = [
+  { sky: [0x140a2e, 0x6a2a63, 0xf0764f], sun: 0xffd9a0, hills: [0x6b2f5c, 0x3a1c46, 0x1c0f2a], top: 0x8a3f5c, in: 0x5a1f48, edge: [1.75, 0.62, 0.34], stars: 0.15 },
+  { sky: [0x03060c, 0x0b2440, 0x1c5670], sun: 0xc4ecf6, hills: [0x173f58, 0x0d2840, 0x071626], top: 0x1d4a5e, in: 0x0d3a52, edge: [0.55, 1.5, 1.85], stars: 1 },
+  { sky: [0x04081c, 0x0d3b46, 0x2f9c74], sun: 0xd8ffe4, hills: [0x1b5a54, 0x123a44, 0x0a1c2a], top: 0x246a58, in: 0x0f4a44, edge: [0.7, 1.9, 0.95], stars: 0.8 },
+  { sky: [0x1b2350, 0x8a5a94, 0xffb98a], sun: 0xfff0c4, hills: [0x8b5f90, 0x4d3a6c, 0x231d42], top: 0x9a6a8c, in: 0x55376e, edge: [1.7, 1.0, 0.7], stars: 0 },
+];
 
 // Zone tints for Run mode districts (design doc §7 — phase change re-tints the
 // same geometry). Endless uses the base scheme above.

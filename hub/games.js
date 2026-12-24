@@ -792,13 +792,13 @@ export const GAMES = [
       tagline: 'Yksi nappi. Paina rinteeseen, päästä irti harjalla ja laskeudu seuraavaa pitkin — älä siihen.',
       lineage: 'Tiny Wings, rullalaudalla',
       controls: 'pidä pohjassa · päästä harjalla · napsauta ylös temppuun',
-      note: 'v4: laudalla on nyt pullea lintu, eivätkä mäet enää muutu seiniksi.',
+      note: 'v5: kyydissä on pieni punainen lintu. Harjojen takana kohtaat muita, ja ne lähtevät mukaan.',
     },
     ja: {
       tagline: 'ボタンひとつ。斜面に押しつけ、頂で放し、次の斜面に沿って降りる — ぶつけるのではなく。',
       lineage: 'Tiny Wings、スケートボードで',
       controls: 'どこでも長押し · 頂で離す · 上に弾いてトリック',
-      note: 'v4：ボードに乗るのは丸い鳥になった。丘が壁になることはもうない。',
+      note: 'v5：乗り手は小さな赤い鳥。丘の向こうで出会った鳥たちが、あとをついてくる。',
     },
     // its own keys, not a synthetic tap: PRESS_KEYS is held to press into the
     // hill and released at the lip, and TRICK_KEYS flicks
@@ -807,7 +807,7 @@ export const GAMES = [
     touch: { label: 'Hold', sub: 'let go at the lip', key: 'Space' },
     score: { key: 'tiny2dHi', fmt: 'points' },
     status: 'active',
-    note: 'v4: a fat bird rides the board now, and hills no longer turn into walls.',
+    note: 'v5: a little red bird rides now. Meet others past the hilltops and they follow you.',
     title: 'Tiny 2D',
     tagline: 'One button. Press into the hill, let go at the lip, and land along the next one — not into it.',
     lineage: 'Tiny Wings, on a skateboard',
