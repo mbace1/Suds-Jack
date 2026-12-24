@@ -67,11 +67,17 @@ export const dry = (x, z) => inside(x, 1.0, z) && inside(x * 1.04, 1.7, z * 1.03
 export const COLUMNS = [[-5.0, -5.4, 0.62], [6.6, -6.2, 0.70], [-6.9, 0.9, 0.50], [5.6, 2.6, 0.55], [-3.2, 5.4, 0.45], [-7.6, -10.6, 0.55], [7.8, -12.0, 0.5]].map(([x, z, r]) => ({ x, z, r }));
 export const LAMP = new THREE.Vector3(-0.92, 0.30, -0.62);              // beside your foot
 // ---- the lights somebody carried in ----------------------------------------------------------
-// A neon arch standing in the water behind the rock, so that its own reflection
-// closes it into a ring; a blue tube run along the left wall; and a halogen
-// flood at the foot of each of the two columns that frame the pool.
-export const ARCH = { x: 0.95, z: -14.5, r: 3.0 };
-export const TUBE = [-1.5, -5.6, -10.4].map((z, i) => { let x = -4; while (inside(x - 0.05, 0.55 + 0.35 * i, z) && x > -14) x -= 0.05; return new THREE.Vector3(x + 0.75, 0.55 + 0.35 * i, z); });
+// One thin line of neon along the back of the pool, exactly where the rock comes
+// down to the water, so the cave gives it its shape; and a halogen flood at the
+// foot of each of the two columns that frame the view. LINE is asked by angle: u
+// is 0 straight behind the pool, minus to the left. It is in lengths, with a hand's
+// width of dark between, because glass is.
+export const LINE = { y: WATER + 0.11, u0: -1.72, u1: 1.42, n: 512 };      // walked in from outside, past nothing: the rock in the middle is not the shore
+{ const N = LINE.n, raw = []; for (let i = 0; i < N; i++) { const u = lerp(LINE.u0, LINE.u1, i / (N - 1)), dx = Math.sin(u), dz = -Math.cos(u); const wet = q => inside(MID.x + dx * q, LINE.y, MID.z + dz * q) && bedHeight(MID.x + dx * q, MID.z + dz * q) < WATER - 0.02; let r = 17; while (r > 5 && !(wet(r) && wet(r - 0.15) && wet(r - 0.3) && wet(r - 0.5) && wet(r - 0.75))) r -= 0.05; raw.push(r); }
+  const low = raw.map((_, i) => Math.min(...raw.slice(Math.max(0, i - 5), i + 6))), soft = low.map((_, i) => { const w = low.slice(Math.max(0, i - 5), i + 6); return w.reduce((a, b) => a + b) / w.length; });
+  LINE.at = i => { const k = Math.min(N - 1, Math.max(0, i)), a = Math.floor(k), r = lerp(soft[a], soft[Math.min(N - 1, a + 1)], k - a) - 0.09, u = lerp(LINE.u0, LINE.u1, k / (N - 1)); return new THREE.Vector3(MID.x + Math.sin(u) * r, LINE.y, MID.z - Math.cos(u) * r); };
+  const cuts = [0]; let run = 0; for (let i = 1; i < N; i++) { run += LINE.at(i).distanceTo(LINE.at(i - 1)); if (run > 3.4 + 1.3 * Math.sin(cuts.length * 2.1)) { cuts.push(i); run = 0; } } cuts.push(N - 1);
+  LINE.lengths = cuts.slice(1).map((b, k) => [cuts[k] + 2, b - 2]).filter(([a, b]) => b - a > 12); }
 export const HALOS = [[COLUMNS[0], 0.55, 1.05], [COLUMNS[1], -0.62, 1.12]].map(([c, dx, dz]) => ({ at: new THREE.Vector3(c.x + dx, WATER + 0.16, c.z + dz), to: new THREE.Vector3(c.x, 4.6, c.z - 0.1) }));
 export const SWITCH = new THREE.Vector3(-1.52, 0.42, -1.30);            // the yellow box they all run to
 export const SOLIDS = [{ x: SWITCH.x, z: SWITCH.z, r: 0.26 }, ...COLUMNS.map(c => ({ x: c.x, z: c.z, r: c.r + 0.30 })), { x: LAMP.x, z: LAMP.z, r: 0.26 }];

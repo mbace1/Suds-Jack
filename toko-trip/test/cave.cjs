@@ -40,13 +40,15 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     check(`the cave opens with all its parts${first(st.errs)}`, !st.errs.length && PARTS.every(p => st.parts.includes(p)));
     check('you start seated at noon, facing the pool', Math.hypot(st.s.x, st.s.z) < 0.01 && Math.abs(st.s.eye[1] - 1.2) < 0.03 && Math.abs(st.s.yaw) < 0.01 && st.v === 0);
 
-    // the electric lights: on when you arrive, worked by the box, and the pool closes the arch into a ring
+    // the electric lights: on when you arrive, worked by the box, and laid where the rock meets the water
     const el = await page.evaluate(async () => { const W = __cave, L = W.parts.lamps, F = W.field, out = { on: L.on, card: W.cards.includes(L.box) }; L.set(true); L.box.userData.go(); W.step(0.05, 40); out.off = L.level; L.box.userData.go(); let was = 0, n = 0, most = 0; for (let i = 0; i < 500; i++) { W.move.update; L.update(0.01); const v = L.now.neon; if (v > 0.2 && was <= 0.2) n++; was = v; most = Math.max(most, L.level); } out.flashes = n; out.up = most;
-      const pink = async () => { await __shot(); const c = document.createElement('canvas'), w = c.width = 320, h = c.height = 180, g = c.getContext('2d'); W.step(1 / 60, 1); g.drawImage(W.renderer.domElement, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let a = 0, b = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150 && d[i] > d[i + 1] * 1.7 && d[i + 2] > d[i + 1] * 1.2) (i / 4 / w < h / 2 ? a++ : b++); return [a, b]; };
-      W.look(1); W.view(F.ARCH.x, 1.2, -4, 0, -0.16, 60); L.set(true); out.lit = await pink(); L.set(false); out.unlit = await pink(); L.set(true); W.look(0); return out; });
+      const tint = async () => { await __shot(); const c = document.createElement('canvas'), w = c.width = 320, h = c.height = 180, g = c.getContext('2d'); W.step(1 / 60, 1); g.drawImage(W.renderer.domElement, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let a = 0, b = 0; for (let i = 0; i < d.length; i += 4) { const [R, G, B] = [d[i], d[i + 1], d[i + 2]]; if (B > 110 && B > R * 1.7 && (i / 4) % w < w / 3) a++; if (R > 110 && R > G * 1.7 && B > G * 1.15) b++; } return [a, b]; };
+      W.look(1); W.view(0, 1.2, -2.6, 0, 0, 90); L.set(true); out.lit = await tint(); L.set(false); out.unlit = await tint(); L.set(true); W.look(0);
+      out.worst = 0; out.dry = 0; for (const [a, b] of F.LINE.lengths) for (let i = a; i <= b; i++) { const p = F.LINE.at(i); if (!F.inside(p.x, p.y, p.z) || F.bedHeight(p.x, p.z) > F.WATER + 0.05) out.dry++; if (i > a) out.worst = Math.max(out.worst, p.distanceTo(F.LINE.at(i - 1))); } out.rock = Math.min(...F.LINE.lengths.flat().map(i => { const p = F.LINE.at(i); return Math.hypot(p.x - F.ISLE.x, p.z - F.ISLE.z); })); return out; });
     check(`the neon is on when you arrive, and the yellow box puts it out and back (${el.off.toFixed(2)}, ${el.up.toFixed(2)})`, el.on && el.card && el.off < 0.05 && el.up > 0.95);
     check(`it stutters awake without strobing (${el.flashes} times)`, el.flashes >= 2 && el.flashes <= 3);
-    check(`the arch burns over the water and in it (${el.lit} pink above and below, ${el.unlit} with it off)`, el.lit[0] > 60 && el.lit[1] > 60 && el.unlit[0] + el.unlit[1] < 10);
+    check(`it is blue on your left and pink on your right (${el.lit}; ${el.unlit} with it off)`, el.lit[0] > 80 && el.lit[1] > 80 && el.unlit[1] < 10 && el.lit[0] > el.unlit[0] * 3);
+    check(`the line keeps to the water's edge, all in one sweep (${el.dry} points buried, longest step ${el.worst.toFixed(2)} m, ${el.rock.toFixed(1)} m clear of the rock in the middle)`, !el.dry && el.worst < 0.3 && el.rock > 3);
 
     const place = await page.evaluate(() => { const F = __cave.field, M = __cave.move, k = M.keys, out = {};
       out.floor = Math.abs(F.groundHeight(0, 0)); out.pool = F.groundHeight(-2.5, -6); out.roof = F.roofAt(0, 0);

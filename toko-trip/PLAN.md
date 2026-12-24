@@ -89,7 +89,7 @@ Every place is one nook, one chair, one element in the lead.
 | 3 | **Balloon ridge** (live, v25) | air | cloud below you, balloons drifting on the wind you feel |
 | 4 | **Wetland in rain** | water, sound | rain walking towards you across the reeds |
 | 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
-| 6 | **Cave** (live, v24; neon and halogens v26) | water, light | a neon arch and its reflection, one whole ring; glow-worms when you switch it off |
+| 6 | **Cave** (live, v24; neon and halogens v26) | water, light | a line of neon where the rock meets the water; glow-worms when you switch it off |
 | 7 | **The singing dunes** (planned, next) | sand, wind | sand smoking off a crest at last light, and the dune humming when it slides |
 | – | **A real walk** (to be tested) | your own footage | a place you have actually stood in |
 
@@ -264,7 +264,7 @@ that asks *more of this / not this*.
   Its wind (`ridge/js/field.js`: gusts that travel, one formula for the shader
   and the sound) is what the cove gets when *One wind* comes round.
 
-- **v26** the cave's neon arch, blue tube and halogen floods, with a switch
+- **v26** the cave's line of neon and halogen floods, with a switch
   (owner, 2026-12-24: *"cave was supposed to have neon or halogen lights"*).
 - **v27** the singing dunes, a fifth card. Its sliding sand is made to be used
   again in the cove.
