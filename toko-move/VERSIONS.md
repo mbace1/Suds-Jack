@@ -19,6 +19,8 @@ in your bag and its clock running. On MEDIUM, HARD and NIGHT.
 - **The shift as a line.** The end card draws the way you went on the map, with a
   mark for every drop, errand, strike and sale. SAVE THE PICTURE keeps it.
 - PEOPLE MET n/10 on the end card. Some of them remember you.
+- These three shifts run two hours now (NIGHT ends at 01:00), and each clock has
+  a fifth more on it, so there is time to say yes.
 - EASY, the long shift, the missions, the daily and the week are v3.31's to the
   last euro (`test/detours-off.mjs`, 1,980 shifts).
 
