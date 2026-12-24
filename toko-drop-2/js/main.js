@@ -7,46 +7,46 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=195';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=195';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=195';
-import { kindOf } from './sim/species/bosskit.js?v=195';
-import { buildFloor } from './render/floor.js?v=195';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=195';
-import * as worldsSim from './sim/worlds.js?v=195';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=195';
-import { closing, setUnder } from './render/closing.js?v=195';
-import * as reshapeSim from './sim/reshape.js?v=195';
-import { Scenery } from './render/scenery.js?v=195';
-import { DRIFT, CALM } from './render/kit.js?v=195';
-import { Transit } from './render/transit.js?v=195';
-import { Splats } from './render/splats.js?v=195';
-import { Actors } from './render/actors.js?v=195';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=195';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=195';
-import { Specimen } from './render/specimen.js?v=195';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=195';
-import { heroState } from './sim/hero.js?v=195';
-import { stage as stagePk } from './sim/pickups.js?v=195';
-import { Input } from './input.js?v=195';
-import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=195';
-import { Announcer } from './announcer.js?v=195';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=195';
-import { levelShape, levelMoves, slots as regionSlots } from './sim/shape.js?v=195';
-import { clearNews } from './cleared.js?v=195';
-import { Sound } from './audio.js?v=195';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=195';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=195';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=195';
-import { Readout } from './readout.js?v=195';
-import { Meter, device, Quality } from './meter.js?v=195';
-import { setClearSteps } from './render/clear.js?v=195';
-import * as record from './record.js?v=195';
-import { dailySeed } from './sim/rng.js?v=195';
-import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=195';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=195';
-import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=195';
-import { machine } from './fsm.js?v=195';
+import { TUNING } from './tuning.js?v=196';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=196';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=196';
+import { kindOf } from './sim/species/bosskit.js?v=196';
+import { buildFloor } from './render/floor.js?v=196';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=196';
+import * as worldsSim from './sim/worlds.js?v=196';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=196';
+import { closing, setUnder } from './render/closing.js?v=196';
+import * as reshapeSim from './sim/reshape.js?v=196';
+import { Scenery } from './render/scenery.js?v=196';
+import { DRIFT, CALM } from './render/kit.js?v=196';
+import { Transit } from './render/transit.js?v=196';
+import { Splats } from './render/splats.js?v=196';
+import { Actors } from './render/actors.js?v=196';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=196';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=196';
+import { Specimen } from './render/specimen.js?v=196';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=196';
+import { heroState } from './sim/hero.js?v=196';
+import { stage as stagePk } from './sim/pickups.js?v=196';
+import { Input } from './input.js?v=196';
+import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=196';
+import { Announcer } from './announcer.js?v=196';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade } from './sim/director/campaign.js?v=196';
+import { levelShape, levelMoves, slots as regionSlots } from './sim/shape.js?v=196';
+import { clearNews } from './cleared.js?v=196';
+import { Sound } from './audio.js?v=196';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=196';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=196';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=196';
+import { Readout } from './readout.js?v=196';
+import { Meter, device, Quality } from './meter.js?v=196';
+import { setClearSteps } from './render/clear.js?v=196';
+import * as record from './record.js?v=196';
+import { dailySeed } from './sim/rng.js?v=196';
+import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=196';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=196';
+import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=196';
+import { machine } from './fsm.js?v=196';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -441,7 +441,9 @@ function follow(dt, a) {
 const MODES = ['arcade', 'hardcade', 'survival', 'campaign'];
 // v52: HEAT scores keep their own bests — 1.x's streak scores (`toko2.best.*`)
 // were another scale, and stay in storage untouched, but are no longer shown
-const bestKey = (m) => `toko2.heat.best.${m}`;
+// v196 (owner, 23 Dec): the weapons and the waves changed strength, so ARCADE's and HARDCADE's bests start again beside
+// the old ones, which RECORDS keeps, marked as from before
+const ERA = { arcade: '.v196', hardcade: '.v196' }, bestKey = (m) => `toko2.heat.best.${m}${ERA[m] ?? ''}`, oldKey = (m) => `toko2.heat.best.${m}`;
 const bests = () => Object.fromEntries(MODES.map((m) => [m, store.num(bestKey(m))]));
 // v85 (the owner's second QoL pick): START AT A REACHED WORLD. The furthest
 // world an ARCADE or HARDCADE run has reached on this phone is kept
@@ -451,7 +453,7 @@ const bests = () => Object.fromEntries(MODES.map((m) => [m, store.num(bestKey(m)
 // title is always a run from the start. The choice is kept (`toko2.startAt`)
 // and said on the ARCADE button, so nobody plays from world 4 by accident
 const reachedKey = (m) => `toko2.reached.${m}`, startAtKey = (m) => `toko2.startAt.${m}`;
-const bestFromKey = (m, n) => `toko2.heat.best.${m}.from${n}`;
+const bestFromKey = (m, n) => `${bestKey(m)}.from${n}`;
 const reachedOf = (m) => UNLOCK_ALL ? T.worlds.list.length : Math.max(1, Math.min(T.worlds.list.length, store.num(reachedKey(m)) || 1));   // v154: ?unlock=all, every world
 const startAtOf = (m) => Math.max(1, Math.min(reachedOf(m), store.num(startAtKey(m)) || 1));
 let startedAt = 1;   // the world this run started at
@@ -686,7 +688,8 @@ function recordsData() {
     const p = campaignProgress(hard), all = campaignRooms(), got = all.filter((r) => p[r.id]?.grade);
     return { played: got.length > 0, cleared: got.filter((r) => p[r.id].grade !== 'F').length, total: all.length, s: got.filter((r) => p[r.id].grade === 'S').length };
   };
-  return { best: bests(), reached: { arcade: reachedOf('arcade'), hardcade: reachedOf('hardcade') }, from, campaign: camp(false), hard: camp(true), recent: list.slice(-12).reverse(), phone: record.lastFrames(list),
+  const before = Object.fromEntries(['arcade', 'hardcade'].map((m) => [m, [0, ...Array.from({ length: 8 }, (_, i) => i + 2)].map((n) => [n, store.num(oldKey(m) + (n ? `.from${n}` : ''))]).filter(([, v]) => v)]));
+  return { best: bests(), before, reached: { arcade: reachedOf('arcade'), hardcade: reachedOf('hardcade') }, from, campaign: camp(false), hard: camp(true), recent: list.slice(-12).reverse(), phone: record.lastFrames(list),
     daily: { day: dayOf(), arcade: dailyGet('arcade'), hardcade: dailyGet('hardcade'), room: roomGet(), week: weekOf(dayOf()), weekBest: weekGet() } };   // v118; v166 TODAY'S ROOM; v167 THE WEEK'S GAUNTLET
 }
 // a room or a run left from the pause menu goes in the record as a quit (js/record.js)
@@ -816,9 +819,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=195';
-import { Lens } from './render/lens.js?v=195';
-import { setSceneSun } from './render/sun.js?v=195';
+import { STYLES } from './render/style.js?v=196';
+import { Lens } from './render/lens.js?v=196';
+import { setSceneSun } from './render/sun.js?v=196';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -1034,7 +1037,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map(), levelsIn = new Map();   // asked for; and come in
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=195`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).then((L) => { levelsIn.set(id, L); return L; }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=196`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).then((L) => { levelsIn.set(id, L); return L; }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades

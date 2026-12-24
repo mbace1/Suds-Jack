@@ -4,11 +4,11 @@
 //
 // Usage: node test/record.mjs           (exit 1 on any failure)
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../js/sim/world.js?v=195';
-import { TUNING as T } from '../js/tuning.js?v=195';
-import { rooms } from '../js/sim/director/campaign.js?v=195';
-import * as record from '../js/record.js?v=195';
-import { Meter, device, Quality } from '../js/meter.js?v=195';
+import { createWorld, step, api } from '../js/sim/world.js?v=196';
+import { TUNING as T } from '../js/tuning.js?v=196';
+import { rooms } from '../js/sim/director/campaign.js?v=196';
+import * as record from '../js/record.js?v=196';
+import { Meter, device, Quality } from '../js/meter.js?v=196';
 
 let failed = 0, passed = 0;
 const check = (c, ok, d = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${c}${d ? ` — ${d}` : ''}`); };

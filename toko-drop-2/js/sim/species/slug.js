@@ -81,7 +81,7 @@
 // split points a body (`_splitPts`, main.js:10626 reads one per body), so the
 // second overwrote the first and that first back half never came into being —
 // its segments were gone. A SPREAD or SHOTGUN volley across a slug does that.
-import { TUNING } from '../../tuning.js?v=195';
+import { TUNING } from '../../tuning.js?v=196';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -184,7 +184,7 @@ export default {
   // over the chain it leaves (or at one, for a chain of one).
   onHit(w, g, b, api) {
     if (g.shield) return;                                        // the aura blocks before 1.x's hit() (main.js:10700-10716)
-    const S = api.S(g), s = g.s, dmg = api.T.bullets.heroDamage;
+    const S = api.S(g), s = g.s, dmg = b.dmg ?? api.T.bullets.heroDamage;   // (what the core takes next, put back)
     let i = s.hitSeg; s.hitSeg = -1;
     if (!(i >= 0 && i < s.chain.length)) i = nearest(s.chain, b.x, b.z);
     if (rule(w, g, S, api, i) === 'die') g.hp = dmg;

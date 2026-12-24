@@ -10,7 +10,7 @@
 //
 // g.s.shell is the bubble's hits left (the look reads it, bubbla's look).
 // Numbers: js/tuning/species/blister.js. Seeded: w.rng only.
-import { rage, range, toHero } from './bosskit.js?v=195';
+import { rage, range, toHero } from './bosskit.js?v=196';
 
 export default {
   init(w, g, api) {
@@ -80,7 +80,7 @@ export default {
   onHit(w, g, b, api) {
     const s = g.s;
     if (s.shell <= 0) return undefined;           // bare: the gel takes it
-    s.shell--;
+    s.shell = Math.max(0, s.shell - (b.dmg ?? 1));   // v196: as BUBBLA's
     g.sqV += 0.25;
     if (s.shell === 0) {
       s.bareT = api.S(g).bare; s.panicT = 0.3;
