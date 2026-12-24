@@ -1,5 +1,29 @@
 # Toko Assistant — patch notes
 
+## 2026-12-24 — one face, and an overview page that shows it
+
+On this branch only; it becomes brand v6 the day it is put live, which is when
+`VERSION` in dialogue.js and its URL tokens move.
+
+- **The face measured by eye is deleted.** `face.js` places the traced master
+  now, so the sting, the masthead, the tab icon, the counter's gift sticker and
+  Toko Live's cabinet cover all draw the owner's artwork. Same function names;
+  `GEO`, `arcs()` and the `open` pupil are gone. (Owner, 2026-09-27: *"the toko
+  faces and logos should use the recent Toko".*)
+- **The logo is the owner's own arrangement** (`drawLogo`, `svgLogo`), with its
+  proportions read off `master/logo-original.png`. The page used to show only
+  the bare-face version.
+- **The head is an egg on a round neck**, as the owner's diagram has it. It was
+  a round head on a flared stand and looked like a flask.
+- **`toko/index.html` is an overview, not a test bench**: who Toko is, the face,
+  the ten colours (tap one and the page and the downloads wear it), the logo, clay
+  and enamel in 3D, the four personas, the one and the clusters, how Toko moves,
+  drawn yes-and-no rules, and the counter. Files as SVG and PNG.
+- The counter's buttons are 44px again; the layout guard had taken them to 34.
+- When this goes live, delete `js/approved-face-only.js` and `js/board-base.js`
+  there. They exist only on gh-pages, and they paint the old face over nine
+  sections of the live page a quarter of a second after it loads.
+
 ## 2026-11-09 — idle means silence, including host replies
 
 - Reset the counter’s 24-second idle wait on real text input and on transcript

@@ -73,7 +73,12 @@ function serve() {
   const newPage = async () => {
     const p = await browser.newPage({ viewport: { width: 1100, height: 900 } });
     p.__errs = [];
-    p.on('console', m => { if (m.type() === 'error') p.__errs.push('console: ' + m.text()); });
+    // the page asks public news feeds for headlines; one of THEM being down or
+    // blocked is not an error of ours. Our own files failing still is.
+    p.on('console', m => {
+      const from = (m.location() || {}).url || '';
+      if (m.type() === 'error' && !(/^Failed to load resource/.test(m.text()) && from && !from.startsWith(base))) p.__errs.push('console: ' + m.text());
+    });
     p.on('pageerror', e => p.__errs.push('pageerror: ' + e.message));
     return p;
   };
@@ -89,7 +94,7 @@ function serve() {
     marks: document.querySelectorAll('#marks canvas').length,
     lockups: document.querySelectorAll('#lockups canvas').length,
     masthead: document.querySelectorAll('#masthead canvas').length,
-    sheet: document.querySelectorAll('#sheet canvas').length,
+    sheet: document.querySelectorAll('canvas#sheet').length,
     duo: [...document.querySelectorAll('.duo > div')]
       .map(d => getComputedStyle(d).backgroundColor),
   }));
@@ -101,54 +106,76 @@ function serve() {
     counts.duo[0] === 'rgb(0, 0, 0)' && counts.duo[1] === 'rgb(240, 2, 127)',
     counts.duo.join(' / '));
 
-  // ── the geometry ────────────────────────────────────────────────────────
-  console.log('\nthe geometry');
-  const G_MIN = 12;                    // the eye must stay this far open
-  const geo = await page.evaluate(async () => {
-    const f = await import('/toko/js/face.js');
-    const G = f.GEO, b = f.bounds(), e = G.eye;
-    // The eye is an upside-down U with NOTHING inside it, so the number that
-    // matters is the clear opening between its two legs. Fatten the stroke far
-    // enough and that closes, and the arch renders as a solid blob.
-    const opening = (e.outer.r - G.stroke / 2) * 2;
-    return {
-      opening,
-      // CLOSED is the default and the logo: nothing between the legs.
-      closedIsDefault: f.arcs().length === 8,
-      // OPEN adds the pupil — one more stroke an eye, and no more than that
-      openAddsPupil: f.arcs({ open: 1 }).length === 10,
-      eyesClearMouth: (G.mouth.cy + G.mouth.outer.r * Math.sin(G.mouth.outer.a0 * Math.PI / 180)
-        - G.stroke / 2) - (e.legs.y + G.stroke / 2),
-      // a CROWN, not a ring: swept past 180° the arc curls under and closes the
-      // eye into a circle — an eyeball stuck on the face
-      sweep: e.outer.a1 - e.outer.a0,
-      // and the legs are straight and PARALLEL, dropped from the crown's ends.
-      // One arc cannot do both jobs: past 180° it curls, short of 180° the legs
-      // never come down at all.
-      legsDrop: e.legs.y - e.cy,
+  // ── the page is wearing one colour, and it is the one you picked ────────
+  const worn = await page.evaluate(async () => {
+    const { TEN } = await import('/toko/js/palette.js');
+    const tiles = [...document.querySelectorAll('#ten button')];
+    const hero = () => getComputedStyle(document.querySelector('#hero')).getPropertyValue('--worn').trim();
+    const first = [hero(), tiles[0].getAttribute('aria-pressed')];
+    tiles[3].click();
+    const after = [hero(), document.querySelector('#takes-in').textContent, tiles.filter(b => b.getAttribute('aria-pressed') === 'true').length];
+    return { n: tiles.length, ids: TEN.map(c => c.id), hex: TEN.map(c => c.hex), first, after };
+  });
+  ok('ten colours, and magenta is first', worn.n === 10 && worn.ids[0] === 'magenta' && new Set(worn.hex).size === 10);
+  ok('the page starts in magenta', worn.first[0] === '#f0027f' && worn.first[1] === 'true', worn.first.join(' '));
+  ok('tapping a colour puts it on the page', worn.after[0] === worn.hex[3] && worn.after[1].includes(worn.ids[3]) && worn.after[2] === 1,
+    worn.after.join(' '));
+  {
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#files .file:nth-child(1) button')]);
+    const body = fs.readFileSync(await dl.path(), 'utf8');
+    ok('and on the file you take', dl.suggestedFilename() === `toko-logo-${worn.ids[3]}.svg` && body.includes(worn.hex[3]), dl.suggestedFilename());
+  }
+  ok('no card spills out of its box', await page.evaluate(() => [...document.querySelectorAll('.shot canvas, .swatch canvas, figure canvas')]
+    .every(c => c.getBoundingClientRect().width <= c.parentElement.getBoundingClientRect().width + 1)));
+  ok('the rules are drawn, right and wrong', await page.evaluate(() =>
+    document.querySelectorAll('#dos canvas').length === 3 && document.querySelectorAll('#donts canvas').length === 6));
 
-      symmetric: G.mouth.cx === 50,
-      // The eyes and the mouth share an outer edge. In the master artwork the
-      // pair of eyes is exactly as wide as the smile under it — off by a few
-      // units either way and the face reads as a wobble rather than a decision.
-      eyeEdge: e.dx + e.outer.r + G.stroke / 2,
-      mouthEdge: G.mouth.outer.r + G.stroke / 2,
-      bounds: b,
-      arcCount: f.arcs().length,
+  // ── the geometry ────────────────────────────────────────────────────────
+  // One face: the owner's artwork, traced (master.js). face.js only places it.
+  console.log('\nthe geometry');
+  const geo = await page.evaluate(async () => {
+    const [f, m, { TOKO }] = await Promise.all([
+      import('/toko/js/face.js'), import('/toko/js/master.js'), import('/toko/js/palette.js')]);
+    const box = (key) => {
+      const p = m.MASTER[key]; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); }
+      return { x0, x1, y0, y1 };
+    };
+    const L = box('eyeL'), R = box('eyeR'), M = box('mouthOuter'), I = box('mouthInner');
+    const paint = (w, h, draw) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.fillStyle = '#000'; x.fillRect(0, 0, w, h); draw(x);
+      return x.getImageData(0, 0, w, h).data;
+    };
+    const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 40 || Math.abs(a[i + 1] - b[i + 1]) > 40) n++; return n / (a.length / 4); };
+    // the badge at the smallest size a mark may be: is there still ground
+    // showing between the two legs of an eye?
+    const b44 = paint(44, 44, (x) => f.drawBadge(x, 22, 22, 22, {}));
+    const k = 22 * m.BADGE_INK / m.masterBounds().w, at = (px, py) => {
+      const X = Math.round(22 + (px - 350) * k), Y = Math.round(22 + (py - 350) * k), i = (Y * 44 + X) * 4;
+      return b44[i + 1];                                    // green: 2 on magenta, 255 on ink
+    };
+    const svgDraw = (svg, w, h) => new Promise((done) => { const im = new Image(); im.onload = () => done(paint(w, h, (x) => x.drawImage(im, 0, 0, w, h))); im.src = 'data:image/svg+xml,' + encodeURIComponent(svg); });
+    const { drawLogo, svgLogo } = await import('/toko/js/lockup.js');
+    const near = { ground: TOKO.MAGENTA, ink: TOKO.PAPER };
+    return {
+      onlyOne: !('GEO' in f),
+      asBadge: diff(paint(300, 300, (x) => f.drawBadge(x, 150, 150, 150, near)), paint(300, 300, (x) => m.drawMasterBadge(x, 150, 150, 150, near))),
+      svgBadge: diff(paint(300, 300, (x) => f.drawBadge(x, 150, 150, 150, near)), await svgDraw(f.svgBadge(near), 300, 300)),
+      svgHead: diff(paint(300, 396, (x) => f.drawHead(x, 0, 0, 300, near)), await svgDraw(f.svgHead(near), 300, 396)),
+      svgLogo: diff(paint(1024, 503, (x) => drawLogo(x, 0, 0, 502.5, {})), await svgDraw(svgLogo({}), 1024, 503)),
+      slot44: [L, R].map(e => at((e.x0 + e.x1) / 2, e.y0 + (e.y1 - e.y0) * 0.8)),
+      mirror: Math.max(Math.abs((L.x0 + R.x1) / 2 - 350), Math.abs((M.x0 + M.x1) / 2 - 350), Math.abs((I.x0 + I.x1) / 2 - 350)),
+      clear: Math.min(M.y0, I.y0) - Math.max(...[L, R].map(e => e.y0 + (e.y1 - e.y0) * 0.6)),
+      bounds: f.bounds(),
     };
   });
-  ok('the eye stays open', geo.opening > G_MIN, 'opening = ' + geo.opening.toFixed(2));
-  ok('the logo eye is closed — nothing inside it', geo.closedIsDefault);
-  ok('opening the eyes adds a pupil and nothing else', geo.openAddsPupil);
-  ok('the mouth clears the eye legs', geo.eyesClearMouth > 1, geo.eyesClearMouth.toFixed(2));
-  ok('the eye crown is a clean semicircle', geo.sweep === 180, geo.sweep + '°');
-  ok('the legs actually drop', geo.legsDrop > 4, geo.legsDrop.toFixed(2));
-  ok('the mark is symmetric', geo.symmetric);
-  ok('the eyes are flush with the mouth', Math.abs(geo.eyeEdge - geo.mouthEdge) < 0.5,
-    geo.eyeEdge.toFixed(2) + ' vs ' + geo.mouthEdge.toFixed(2));
-  // 2 mouth arcs + per eye (1 crown + 2 legs) × 2
-  ok('eight strokes closed: two mouth arcs, two crowns, four legs',
-    geo.arcCount === 8, String(geo.arcCount));
+  ok('there is one face, and the measurement by eye is gone', geo.onlyOne);
+  ok('the badge is the traced master, pixel for pixel', geo.asBadge < 0.002, geo.asBadge.toFixed(4));
+  ok('the eyes are still open at 44 pixels', geo.slot44.every(g => g < 120), geo.slot44.join(' '));
+  ok('the mark is symmetric', geo.mirror < 3, geo.mirror.toFixed(2));
+  ok('the mouth sits under the eyes', geo.clear > 0, geo.clear.toFixed(1));
   ok('the ink is wider than it is tall', geo.bounds.w > geo.bounds.h);
 
   // ── the ink ─────────────────────────────────────────────────────────────
@@ -178,30 +205,17 @@ function serve() {
   ok('no colour outside the two', ink.stray === 0, String(ink.stray));
 
   // ── SVG export ──────────────────────────────────────────────────────────
+  // The file you hand a printer and the thing on screen, compared as pictures.
   console.log('\nthe svg exports');
+  ok('the badge file is the badge', geo.svgBadge < 0.01, geo.svgBadge.toFixed(4));
+  ok('the head file is the head', geo.svgHead < 0.01, geo.svgHead.toFixed(4));
+  ok('the logo file is the logo', geo.svgLogo < 0.01, geo.svgLogo.toFixed(4));
   const svg = await page.evaluate(async () => {
     const f = await import('/toko/js/face.js');
-    const parse = (str) => {
-      const doc = new DOMParser().parseFromString(str, 'image/svg+xml');
-      if (doc.querySelector('parsererror')) return -1;
-      return doc.querySelectorAll('path').length;
-    };
-    const face = f.svgFace({});
-    return {
-      face: parse(face),
-      badge: parse(f.svgBadge({})),
-      // the canvas and the SVG must be emitting the SAME six subpaths
-      matchesArcs: (face.match(/<path/g) || []).length === f.arcs().length,
-      hasRoundCaps: /stroke-linecap="round"/.test(face),
-      strokeMatches: face.includes(`stroke-width="${f.GEO.stroke}"`),
-      favicon: f.faviconHref().startsWith('data:image/svg+xml,'),
-    };
+    const doc = new DOMParser().parseFromString(f.svgFace({}), 'image/svg+xml');
+    return { face: doc.querySelector('parsererror') ? -1 : doc.querySelectorAll('path').length, favicon: f.faviconHref().startsWith('data:image/svg+xml,') };
   });
-  ok('face svg parses', svg.face > 0, String(svg.face));
-  ok('badge svg parses', svg.badge > 0, String(svg.badge));
-  ok('svg emits exactly the canvas arcs', svg.matchesArcs);
-  ok('svg keeps the round caps', svg.hasRoundCaps);
-  ok('svg keeps the shipping stroke weight', svg.strokeMatches);
+  ok('the face file is four shapes', svg.face === 4, String(svg.face));
   ok('favicon is a data uri', svg.favicon);
 
   // ── nothing frozen on its first screen ─────────────────────────────────
@@ -1142,6 +1156,9 @@ function serve() {
     // is no cursor, and the pause screen is #msg again. So the wiring is
     // proved by handing the badge the event it listens for, and the human
     // path — ASK TOKO on the pause screen — is proved with a real click.
+    // In a try, because this needs a real run of a WebGL game: on a machine too
+    // slow to start one it used to throw and take every check below with it.
+    try {
     const q = await newPage();
     await q.goto(`${base}/hyperdagger/index.html`, { waitUntil: 'domcontentloaded' });
     await q.waitForFunction(() => window.__hd && window.__hd.toko, null, { timeout: 20000 });
@@ -1184,6 +1201,7 @@ function serve() {
       .then(() => true, () => false);
     ok('ASK TOKO on the pause screen seats him by a real click', seatedAgain);
     await q.close();
+    } catch (e) { ok('Hyper Dagger starts a run under this test', false, e.message.split('\n')[0]); }
 
     // and under a thumb it is a picture again, because bottom-left is where
     // that game puts the left stick

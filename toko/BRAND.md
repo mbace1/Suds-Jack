@@ -12,18 +12,16 @@ the file you hand a printer and the thing on screen cannot drift apart. No build
 step, no dependencies, no CDN. Open [`index.html`](index.html) to see all of it
 running.
 
-> **Two things in here are reconstructions, not originals, and you should know
-> which:**
-> 1. **The face geometry** in `js/face.js` (`GEO`) was measured off the master
->    artwork by eye. The master itself arrived on 2026-09-24 (`master/`) and is
->    traced to exact outlines in `js/master.js` — see §2c, which is the canon.
->    **The trace draws** the signature in every game, the counter, the table,
->    the lockup, the sticker sheet and the 3D Toko (enamel and clay). **`GEO`
->    still draws** the sting, the arcade masthead, the favicon, the badge the
->    counter hands over as an SVG, and parts of the brand board. Moving those
->    onto the trace is open; nothing new should be built on `GEO`.
-> 2. **The logotype typeface** is the owner's licence and is *not* redistributed
->    here. See §4.
+> **There is one face.** The owner's master artwork (`master/`) is traced to
+> exact outlines in `js/master.js`, and everything draws from that: the
+> signature, the counter, the table, the logo, the stickers, the 3D Toko, and
+> since 2026-12-24 the sting, the masthead, the tab icon and the sticker the
+> counter hands over. An earlier set of arcs measured by eye (`GEO`) used to
+> draw the last four; it has been deleted. §2c is the canon.
+>
+> **The logotype typeface** is the owner's licence and is *not* redistributed
+> here. The letters in the logo are traced from the original. See §4.
+
 
 ---
 
@@ -56,58 +54,22 @@ colours, because it is as fixed as the colours are.
 
 ## 2. The face
 
-Round-capped strokes, one weight throughout, no fills and no corners.
+Four shapes, traced from the original: two eyes, and a mouth made of two.
 
-- **The mouth** is two arcs opening up, nested and concentric. Both stop
-  *short* of a semicircle, so the tips stand up straight instead of hooking
-  outward — that is what keeps a clear band of air between the mouth and the
-  eyes above it.
-- **Each eye** is a semicircle **crown** with two straight parallel **legs**
-  dropped from its ends.
+- **The eyes** are tall thick arches with a narrow slot, **shut and smiling**.
+  Nothing sits between the legs. There are no pupils and there never were.
+- **The mouth** is two deep U curves, one inside the other.
+- **Every stroke ends in a slanted, softened cut**, not a round cap.
+- **The eyes are as wide as the smile**, near enough: the outer edges of the
+  eyes and the tips of the mouth stand on the same two vertical lines.
 
-### The eye has two states, and the logo is the closed one
+It moves in two ways and no others: the eyes squash down for a **blink**, and
+the mouth **breathes** by less than a hundredth. `drawFace` in `face.js` takes
+`squash` and `grin`; `fat` adds weight for the jelly sting only, and a mark at
+rest is always `fat: 0`.
 
-> This section describes `GEO`, the measurement by eye. **The traced master has
-> no pupils** (§2c): a surface drawn from the trace — the signature, the
-> counter, the table, the 3D Toko — stays closed-eyed and acts by squashing the
-> eyes (a blink) and breathing the smile. The open state below survives only on
-> the `GEO` surfaces that have not moved across yet.
-
-| | | |
-|---|---|---|
-| **Closed** | `open: 0` | An upside-down U with **nothing between the legs**. The anime happy eye — smiling with the eyes shut. **This is the logo**, the default, and what every resting mark wears. |
-| **Open** | `open: 1` | The same U with a **pupil** line down the middle. He is looking at you. |
-
-Closed is the resting face. Open is an event: `glance()` in `util.js` lifts the
-lids every eleven seconds or so, holds a moment, and shuts them again. In the
-counter he opens them for as long as he is answering you, because that is the
-one moment he is actually looking at somebody.
-
-> **Four wrong answers got to this, and all of them were the same mistake:**
-> leaving something in the middle of a face that is meant to be smiling with
-> its eyes closed. A small arc nested inside (a dot floating in the arch). A
-> stem hanging permanently from the crown (the eye read as an "m"). One arc
-> swept 240° doing crown and legs together (it curls under and closes into a
-> ring — an eyeball stuck on the face). That arc stopped at 200° (no ring, but
-> the legs never come down and it is a shallow dome floating above the mouth).
->
-> The crown and the legs are separate strokes because a single arc can be a
-> ring or a dome but never an arch. The legs are parallel because everything
-> else in this face is flat-sided. And the middle is empty because he is
-> smiling.
-
-**The stroke weight is the most sensitive number in the brand.** Too heavy and
-the eye's slots close up and the arch renders as a blob with hairline cracks in
-it. In the master artwork a leg, a slot and a stem are roughly equal widths,
-which puts the stroke at about a fifth of the mouth's outer radius. It is
-`GEO.stroke` and it is not a taste question.
-
-**The eyes are exactly as wide as the smile.** In the master artwork the outer
-edge of the left eye, the outer edge of the right eye and the two tips of the
-mouth all sit on the same two vertical lines — `GEO.eye.dx + eye.r` equals
-`GEO.mouth.outer.r`, caps included. The face was shipped once with the eyes
-3.7 units proud of the mouth on each side and it read as a wobble rather than a
-decision. `test/brand.cjs` asserts the two edges to within half a unit.
+**The slots are the most sensitive part of the brand.** Close them and the eyes
+go solid. `test/brand.cjs` paints the badge at 44px and fails if they have.
 
 ### The carriers
 
@@ -121,15 +83,15 @@ decision. `test/brand.cjs` asserts the two edges to within half a unit.
 **Minimum size: 44px.** Below that the slots start to close and the eyes go
 solid. `sign()` clamps to it rather than letting a caller ship mud.
 
-**Clear space:** one eye-radius on every side. The face already hangs low in its
-own design box — align to `bounds()`, never to the box.
+**Clear space:** one eye's width on every side. Align to the ink
+(`masterBounds()`, or `bounds()` in `face.js`, which is the ink exactly).
 
 ---
 
 ## 2b. The one, and the clusters
 
-Beyond the mark there is the **character**: the face reversed out of a bust — a
-rounded head on a short, wide stand. `drawHead` / `svgHead`.
+Beyond the mark there is the **character**: a smooth egg of a head, taller than
+wide, on a round neck, with the face in its upper half. `drawHead` / `svgHead`.
 
 > **Toko Midori is the one, the person.**
 > **But also Toko Midori is clusters.**
@@ -141,10 +103,11 @@ with the same stamp. `drawCluster`.
 Two rules come out of that, and they are the reason the cluster exists at all:
 
 - **The crowd never wins the silhouette.** It is what the person is *made of*,
-  so the big face is drawn over it at a heavier weight and must still read at a
-  glance. If you cannot see the face, the cell is too coarse.
-- **The stand is short and wide.** Drawn narrow it reads as a lightbulb; drawn
-  like this it reads as shoulders, and the silhouette stays a person.
+  so the crowd is cleared for a breath round every stroke of the big face, and
+  that face must still read at a glance. If you cannot see it, the cell is too
+  coarse.
+- **The neck is short and wide.** Drawn narrow the head reads as a lightbulb,
+  and flared it reads as a flask; both have happened.
 
 ---
 
@@ -159,10 +122,10 @@ of Toko in the repository. **Read this before drawing Toko anywhere.**
 [`js/master.js`](js/master.js) (99.7% pixel overlap with the file it was traced
 from, 98.6% with the other). The trace is what the face IS: tall thick arches
 for eyes with a narrow slot, every stroke ending in a slanted cut, two deep U
-curves for the mouth. `GEO` in `face.js` is an earlier measurement by eye and
-differs from it on all three counts. The master has no pupils — it is the face
-at rest, smiling with its eyes shut — so a surface drawn from it acts only by
-squashing the eyes (a blink) and breathing the smile.
+curves for the mouth. The master has no pupils — it is the face at rest,
+smiling with its eyes shut — so every surface acts only by squashing the eyes
+(a blink) and breathing the smile. (The arcs measured by eye that came before
+the trace differed from it on all of this. They are gone.)
 
 **Colour** (owner: *"magenta is actually the original bit"* · *"original
 Toko can be any of the colors"* · *"you can use other colors in different
@@ -216,7 +179,7 @@ round mask the films use) is as right as the egg-and-neck head below.
 | | Status |
 |---|---|
 | **Toko Slomo** — grey hair, a mask, a knife behind his back; the owner's hand-made sheet in `turf/art-src/reference/toko-slomo-run.png` | **The Kallio Noir version of Toko.** Valid, owner-made — not the original. |
-| The magenta bust (`drawHead`), the clusters (`drawCluster`) | The *ideas* are the owner's — his diagram "What is Toko. Toko is like this." (2026-10-14 references) draws both. These drawings of them are assistant-made on `GEO`: versions, not the original. |
+| The magenta bust (`drawHead`), the clusters (`drawCluster`) | The *ideas* are the owner's — his diagram "What is Toko. Toko is like this." (2026-10-14 references) draws both. These drawings of them are assistant-made: the traced face on an egg-and-neck head after his description. Versions, not the original. |
 | Toko Live's figure — dark hood, magenta hands, ring head | Assistant-drawn. Not the original. |
 | The teal gel (`radiofree/js/toko.js`, before v67) | An assistant's invention. Retired. |
 | The noodle-shop keeper with a yellow smiley mask (`piritori/art/rooms/toko.webp`) | Generated art — misspelled sign ("HENSLONKI"), garbled kana. Not a reference. |
@@ -731,11 +694,9 @@ so a cross-directory import would break the offline promise either way.
 
 **Do**
 
-- Draw the face from the trace — `js/master.js`. It is the face (§2c). `GEO`
-  is the older measurement by eye and is only still used where nobody has
-  moved a surface across yet; build nothing new on it.
-- Align to the ink (`masterBounds()`, or `bounds()` on a `GEO` surface) — never
-  to the design box.
+- Draw the face from the trace: `js/master.js`, or `js/face.js`, which places
+  it. There is no other face (§2c).
+- Align to the ink (`masterBounds()`, or `bounds()` in `face.js`).
 - Magenta and black when there is no reason to choose; any one carrier when
   there is (§2c, §3). Let the paper be the paper.
 - Let it blink. That is the animation.
@@ -802,7 +763,8 @@ toko/
   BRAND.md        this
   VERSIONS.md     the release log — one number for mark, sting, badge, counter
   PATCH_NOTES.md  what changed for the counter between releases, and why
-  index.html      the brand board — every mark live, with SVG downloads
+  index.html      the brand overview — the face, the ten colours, the logo, the
+                  3D Toko, the rules, and the files as SVG and PNG
   toko.css        the palette as custom properties + the CSS-only glitch
   master/         THE ORIGINAL — the owner's face, 700 × 700, and his colour
                   references (README.md: the measured colours, what is missing)
@@ -812,10 +774,12 @@ toko/
   js/
     master.js     THE FACE — the traced outlines; fillMaster, drawMasterBadge
     toko3d.js     the 3D badge from the trace — enamel, or style: 'clay'
-    face.js       GEO, the older measurement by eye — canvas and SVG out of it
-    palette.js    the two colours, the sticker sheet, the type spec, the words
+    face.js       the traced face placed: mark, badge, icon, head, crowd, SVG
+    palette.js    the two colours, the owner's ten (TEN), the sticker sheet,
+                  the type spec, the words
     wordmark.js   the logotype, traced from the owner's original (LOGO)
-    lockup.js     the lockups, the sticker sheet, the credit line
+    lockup.js     THE LOGO as the owner set it (drawLogo, svgLogo), the other
+                  lockups, the sticker sheet, the credit line
     surface.js    a device-pixel-ratio canvas with a reduced-motion-safe loop
     glitch.js     tear / split / dropout / shuffle / scanlines / carrier / hit
     util.js       seeded RNG, the blink, the drift, the resting pulse
@@ -831,7 +795,7 @@ toko/
     table.js      Toko at the table — the counter over a paused game
     signature.js  sign() — the drop-in corner badge, and the seat at the table
     masthead.js   the animated lockup for the arcade hub
-    board.js      wires the board out of the shipping modules
+    board.js      wires the overview out of the shipping modules
   test/
     brand.cjs     the gate: geometry, SVG, sting, every signed game, the table
   _tokentest.html   fixtures, not pages: the first proves the ?v= token

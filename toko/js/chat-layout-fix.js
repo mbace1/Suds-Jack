@@ -18,7 +18,7 @@ const CSS=`
 .toko-chat .tc-note-row,.toko-chat .tc-say-row,.toko-chat .tc-foot{min-height:0;}
 .toko-chat .tc-menu{
   min-height:0;
-  max-height:126px;
+  max-height:148px;
   overflow-y:auto;
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr)) !important;
@@ -30,25 +30,25 @@ const CSS=`
 }
 .toko-chat .tc-menu button{
   min-width:0;
-  min-height:38px;
+  min-height:44px;
   padding:5px 7px;
   line-height:1.25;
   white-space:normal;
 }
-.toko-chat .tc-menu button:last-child:nth-child(odd){grid-column:1/-1;min-height:34px;}
-.toko-chat.tc-menu-compact .tc-menu{max-height:92px;}
-.toko-chat.tc-menu-compact .tc-menu button{min-height:34px;font-size:11px;}
+.toko-chat .tc-menu button:last-child:nth-child(odd){grid-column:1/-1;}
+.toko-chat.tc-menu-compact .tc-menu{max-height:104px;}
+.toko-chat.tc-menu-compact .tc-menu button{font-size:11px;}
 @media(max-width:560px){
   .toko-chat.is-open .tc-panel{max-height:min(620px,calc(100dvh - 20px));}
   .toko-chat .tc-panel{grid-template-rows:auto minmax(0,1fr);}
   .toko-chat .tc-body{grid-template-rows:minmax(160px,1fr) auto auto auto auto;}
   .toko-chat .tc-log{min-height:160px !important;padding:12px 14px;}
-  .toko-chat .tc-menu{max-height:118px;grid-template-columns:repeat(2,minmax(0,1fr)) !important;padding:6px 8px 8px;}
-  .toko-chat .tc-menu button{min-height:36px;font-size:11px;letter-spacing:.02em;padding:4px 6px;}
+  .toko-chat .tc-menu{max-height:148px;grid-template-columns:repeat(2,minmax(0,1fr)) !important;padding:6px 8px 8px;}
+  .toko-chat .tc-menu button{font-size:11px;letter-spacing:.02em;padding:4px 6px;}
   .toko-chat .tc-portrait{padding:6px 12px;gap:8px;}
   .toko-chat .tc-portrait canvas{width:54px !important;height:71px !important;}
   .toko-chat .tc-foot{padding:4px 8px;gap:6px;}
-  .toko-chat .tc-foot button{min-height:36px;padding:0 8px;}
+  .toko-chat .tc-foot button{padding:0 8px;}
 }
 `;
 function install(){

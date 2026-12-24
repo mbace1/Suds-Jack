@@ -115,8 +115,8 @@ while both played on arrival *at once* — a black veil sweeping open under a ma
 at z-index 99999 that hid it completely. Neither plays in front of a **deep link**.
 There are **two stings** (`STYLES` in `sting.js`), for the same reason the floor has three
 layouts: `draw` reveals the arcs along their own path; `goo` flops a Toko Drop gel cube in,
-which thins into the mark — the face is *drawn* at ~4× stroke weight, where the slots close
-and it is a blob, and thinning to `GEO.stroke` IS the transformation, so nothing crossfades
+which thins into the mark — the face is *drawn* with so much extra weight that the slots close
+and it is a blob, and thinning that to nothing IS the transformation, so nothing crossfades
 and no third colour is needed. `playStingOnce` picks one at random and **records which**
 (`tokoStingStyle`), which rides on every note as `intro` — an intro you saw once and cannot
 name is one you cannot give feedback about. The brand board plays both on demand. Find the
@@ -2404,22 +2404,14 @@ original colour, but any of the nine carriers is still the original Toko**,
 and a carrier may carry a context or a mood — which is how the **personas**
 work (Kallio magenta, Mökki sky, Kyoto green, Tokyo purple; Toko Slomo is the
 owner's Kallio Noir version). The rule that does not move: **one face, one
-ground** — no shadow, outline or second colour inside the mark. The paragraph
-below describes `GEO`, the OLDER measurement by eye, which still draws the
-sting, the masthead and the favicon and should not be built on.
-**The mark was first measured** (`js/face.js`): four fat round-capped arcs and two
-stems, all from ONE geometry table (`GEO`) that both the canvas painter and the
-SVG emitter read. The mouth is two nested arcs opening up, **both stopping short
-of a semicircle** so the tips stand up straight and leave air under the eyes;
-each eye is one arc opening down (legs ~30° past horizontal) with a **stem
-dropped from the inside of its crown** — the stem cuts the two slots, and the
-slots are what make an eye an eye. `GEO.stroke` is the most sensitive number in
-the brand: too heavy and the slots close and the eyes go solid (this actually
-happened — the first cut was ~38% over and rendered blobs), so `test/brand.cjs`
-computes the slot width and fails on it. Carriers: the bare face, reversed, the
+ground** — no shadow, outline or second colour inside the mark. `js/face.js`
+places that trace (mark, badge, icon, head, crowd, SVG); the arcs once measured
+by eye (`GEO`) were deleted on 2026-12-24, so there is no second face to draw by
+mistake. The slots in the eyes are the most sensitive part: `test/brand.cjs`
+paints the badge at 44px and fails if they have closed. Carriers: the bare face, reversed, the
 **badge** (face on a disc — stickers, favicon, the in-game signature) and the
 **icon** (full-bleed rounded square). **Minimum 44px**; `sign()` clamps to it.
-Align to `bounds()` (the ink), never the design box — the face hangs low in it.
+Align to `bounds()` (the ink).
 **The identity pair**: black `#000000` (CMYK 0/0/0/100) and magenta `#F0027F`
 (CMYK 0/100/0/0) — both process primaries, so it prints anywhere with nothing to
 match; white is the paper, not a colour. Magenta is 4.0:1 on black — a *mark*
@@ -2549,17 +2541,18 @@ never be the reason a game does not open. `masthead.js`
 is the animated lockup for the arcade hub — `stop()` it wherever the page
 re-renders or the loop leaks against a detached canvas. `surface.js` is the
 DPR-aware smooth canvas (the mark is curves, so antialiasing stays ON).
-`toko/index.html` is the **brand board**, built out of the shipping modules.
-`toko/test/brand.cjs` is the gate (Playwright, 184 checks): geometry invariants
+`toko/index.html` is the **brand overview**, built out of the shipping modules:
+the face, the owner's ten colours (tapping one recolours the page and the
+downloads), the logo, clay and enamel, the personas, and the rules drawn.
+`toko/test/brand.cjs` is the gate (Playwright): geometry invariants
 (slot width, stem/crown merge, mouth-clears-eyes, symmetry), **every rendered
 pixel checked against the two-colour system**, SVG well-formedness + that it
 emits exactly the canvas's arcs at the shipping stroke weight, the sting
 mounting/skipping, each signed game's badge (a link with a cursor, inert under a
 thumb), and a real walk **out of a cabinet and into the counter** — two fixtures,
 `toko/_tokentest.html` and `toko/_fromtest.html`, exist for that.
-Two honest caveats recorded in `BRAND.md`: the face geometry is **measured off
-the master artwork**, not lifted from the original vector file (replace `GEO` if
-that file surfaces), and the logotype face is substituted.
+One honest caveat recorded in `BRAND.md`: the logotype typeface is the owner's
+licence and not in this repo; the logo's own letters are traced.
 **Deployed:** `toko/` is live on `gh-pages` and the counter is mounted at the top
 of BOTH hub entry points (`index.html` and `AnotherHUB/index.html`) with one
 module import that must sit **after `hub/hub.js`** — hub.js assigns
@@ -2992,7 +2985,8 @@ toko/           # Toko Midori Games — the brand (face, lockups, sting, signatu
   toko.css      # palette as CSS custom properties + the CSS-only glitch text
   js/
     palette.js  # the two colours, the sticker sheet, the type spec, VOICE
-    face.js     # THE MARK — one GEO table; drawFace/Icon/Badge + svgFace/svgBadge
+    master.js   # THE FACE — the owner's artwork, traced
+    face.js     # places it: drawFace/Icon/Badge/Head/Cluster + the SVG files
     lockup.js   # logotype (1- and 3-line), the lockups, sticker sheet, credit line
     surface.js  # DPR-aware smooth canvas + reduced-motion-safe rAF loop
     glitch.js   # tear, split, dropout, shuffle, scanlines, carrier, noise, hit
