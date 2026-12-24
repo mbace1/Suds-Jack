@@ -16,7 +16,7 @@ The owner on the first cuts: "static and hands mostly weird … if you don't cha
 
 | File | What |
 |---|---|
-| `rig.py` | THE Toko: wool jumper, yellow vest, cord trousers, boots, watch, **mittens**. `T.pose(at=, s_=, **P)`; what can be moved is in `REST`. Elbows and knees are worked out from where the hand or foot has to be; the thumb is on the true side. The head never turns or tilts. `gripL/gripR` = a stick through the fist, `mitL/mitR` = the mitten given exactly |
+| `rig.py` | THE Toko: wool jumper, yellow vest, cord trousers, boots, watch, **mittens**. `T.pose(at=, s_=, **P)`; what can be moved is in `REST`. Elbows and knees are worked out from where the hand or foot has to be; the thumb is on the true side. The head turns (`yaw`, about 55° at most so the face stays readable) and never tilts, nods or squashes. `turn` turns the body, `lie` and `crouch` put him down. `gripL/gripR` = a stick through the fist, `mitL/mitR` = the mitten given exactly |
 | `anim.py`, `moves.py` | the flat Toko's motion helpers in Python (spring, knock, blink, wobble) and moves made of them: `idle` (standing is never still), `Walk` (steps that fit the ground), `wave`, `jump` (crouch, stretch, squash), `taps`, `key`, `bl` |
 | `pen.py` | handwriting. `Path`: the speed of a hand, slow in the bends, small lifts between strokes. `Hand`: the wrist follows lazily, so the pen tilts. `Scribe`: Toko writes with the whole body. `Crumbs`: what the point scrapes out |
 | `film30.py` | the engine: `Film` (plate + what moves), `Cue` (when a word is said, from the narration's `timeline.json`), `own_lamp` (a lamp in the hand must not burn him white or blacken the wall) |
@@ -38,3 +38,11 @@ The finished pictures go to `studio/public/ep12s/<shot>/000.jpg …`; `studio/sr
 Run everything with `uv run --with bpy --with numpy --with scikit-image --with pillow python …`. Look at 30 % and 8 samples first: 10 to 30 seconds.
 
 Lessons: `lump` is in metres, so 0.004 for a twig, not 0.1. Glass has to sit in front of the wall. Bright emission goes pale: use a deeper colour and less strength. A lamp somebody carries must not cast the shadow of its own tin, or the plate and the moving part will not match. Call `start()` in every new file, or Blender looks for a graphics card. Fast GI, no light tree and the fast denoiser give the same picture in under half the time. A pose is good when it can be read in a picture 140 pixels wide.
+
+## Toko's body (owner, 24 Dec 2026: sideways when he writes, and many body positions)
+
+- He faces what he does. Writing, tearing, knocking, listening: body turned 70–130°, head 40–58° so the face still shows.
+- `moves.py`: `SIT`, `KNEEL`, `BELLY`, `DANGLE` are positions to blend into with `bl(P, SIT, k)`; `face(P, t, [(time, body°, head°)…])` turns him on the spot with small steps; `Go` walks or runs and faces where it goes; `reach(P, 'R', point, u, k)` puts a hand on a point in the world also when he is turned.
+- Two or three different positions in every shot. No shot where he only stands and waves.
+- Arms under a blanket: keep a sleeve in sight, or the mitten looks cut off.
+- `swapf.py g14.py blocks.txt` replaces only what Toko does in a shot; `big.py` lays a preview out in rows.

@@ -1,5 +1,5 @@
 """pick.py <id> [takes]: several takes of every line, a small whisper listens, the clearest is kept. writes "seed" into specs/<id>.json"""
-import os,sys,json,re,difflib,numpy as np,librosa; sys.path[:0]=[os.path.join(os.path.dirname(os.path.abspath(__file__)),'voice')]; from say import speak,SR; from faster_whisper import WhisperModel
+import os,sys,json,re,difflib,numpy as np,librosa; sys.path[:0]=[os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','st')]; from say import speak,SR; from faster_whisper import WhisperModel
 m=WhisperModel(os.environ['WHISPER'],device='cpu',compute_type='int8',cpu_threads=2); f=f'specs/{sys.argv[1]}.json'; J=json.load(open(f)); N=int(sys.argv[2]) if len(sys.argv)>2 else 5; c=lambda t: re.sub(r'[^a-zåäö0-9 ]','',t.lower()).strip(); seeds=[]
 for i,s in enumerate(J['sentences']):
     t=s

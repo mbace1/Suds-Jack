@@ -44,16 +44,21 @@ class Crumbs:      # what the point scrapes out of the bark falls down
             a = t - b
             if 0 < a < 1.1: p = s.path.at(b)[0]; ball(r, (p[0] + vx * a, s.w(p[0], p[1]) - .01 - vy * a, p[1] + vz * a - 2.6 * a * a), s.m, (1, .6, 1.4), seg=8, rot=(a * 9, a * 7, 0))
 class Scribe:
-    """Toko himself at the wall: he looks at us, reaches back to the bark and writes with the whole body. The body follows the pen, the feet follow the body"""
-    def __init__(s, T, path, wall, k=.95, y=1.36, dx=.42, zmid=.85, lean=(-.40, .80, .35), tip=.15):
-        s.T, s.p, s.wall, s.k, s.y, s.dx, s.zm = T, path, wall, k, y, dx, zmid; Q, u = pen_axis(-1); s.tl = Q + u * tip; s.u = u; H = frame(A3(-.60, .50, .60), A3(-.20, .90, -.30)); s.H0 = rot_to(H @ u, A3(*lean)) @ H; s.pen, s.parts = bone(k * 1.25)
+    """Toko at the wall, sideways, his face to the pen: he writes with the whole body, on tiptoe for the top, on one knee for the bottom, and walks backwards as the word grows"""
+    def __init__(s, T, path, wall, k=.95, y=1.34, dx=.50, zmid=.86, lean=(-.45, .80, .30), tip=.15, turn=-76, yaw=-50, knee=(.80, .22), glance=()):
+        s.T, s.p, s.wall, s.k, s.y, s.dx, s.zm, s.turn, s.yaw, s.knee, s.glance = T, path, wall, k, y, dx, zmid, turn, yaw, knee, glance; Q, u = pen_axis(-1); s.tl = Q + u * tip; s.u = u; H = frame(A3(-.70, .35, .45), A3(-.10, .85, -.40)); s.H0 = rot_to(H @ u, A3(*lean)) @ H; s.pen, s.parts = bone(k * 1.25)
     def body(s, t): a = s.p.lazy(t, .45); return a[0] + s.dx * s.k
-    def pose(s, t, after=None):
-        """the pose while writing; after(t) may add to it"""
-        p = s.p; b, l, k = p.at(t); z1, z2, z3 = p.lazy(t, .07), p.lazy(t, .16), p.lazy(t, .45); v = (p.lazy(t, .07) - p.lazy(t - .05, .07)) / .05; tip = A3(b[0], s.wall(b[0], b[1]) - l + .004, b[1]); xb = s.body(t); hi = (z2[1] - s.zm) / .40
+    def pose(s, t):
+        p = s.p; b, l, k = p.at(t); z1, z2, z3 = p.lazy(t, .07), p.lazy(t, .16), p.lazy(t, .45); v = (p.lazy(t, .07) - p.lazy(t - .05, .07)) / .05; tip = A3(b[0], s.wall(b[0], b[1]) - l + .004, b[1]); xb = s.body(t); zz = .5 * z2[1] + .5 * z3[1]; hi = (zz - s.zm) / .36
         c0 = A3(.4 * b[0] + .6 * z2[0], s.wall(b[0], b[1]) - l * .5, .4 * b[1] + .6 * z2[1]) - s.H0 @ s.tl * s.k; H = rot_to(s.H0 @ n_(s.tl), n_(tip - c0)) @ s.H0; o = tip - H @ s.tl * s.k; s.pen.matrix_world = Matrix.Translation(Vector(tip)) @ Vector(H @ -s.u).to_track_quat('Z', 'Y').to_matrix().to_4x4()
-        up, dn = max(0, hi), max(0, -hi); reach = (z1[0] - (xb - s.dx * s.k)) / .25; P = dict(at=(xb, s.y, 0), crouch=min(1.15, 1.05 * dn), sq=1 + .05 * min(1.2, up) - .02 * dn, bend=clamp(-.05 + .13 * reach - .05 * dn, -.20, .16), hip=clamp(.030 * -reach, -.05, .05), twist=-.38 + .10 * reach, pitch=.02 - .05 * dn, z=.045 * clamp(up) * s.k, mitL=(o, H), cL=.80, eL=(-.65, .10, -.75), wat=(-.3, -.9, .2))
-        P['hR'] = (.165 + .05 * up - .02 * v[0] + .05 * dn, -.05 - .02 * v[0], -.235 + .10 * up - .035 * v[1] * .6 + .06 * dn); P['cR'] = .25; P['tip'] = .55 * clamp(up); return P
+        up, dn = max(0, hi), max(0, -hi); kn = io(clamp((s.knee[0] - zz) / s.knee[1])); reach = ((xb - s.dx * s.k) - z1[0]) / .25; P = dict(at=(xb, s.y, 0), turn=RD(s.turn), yaw=RD(s.yaw), crouch=.45 * dn, sq=1 + .055 * min(1.2, up), bend=.05 * math.sin(t * 5.1), hip=.015 * math.sin(t * 5.1), twist=.10, pitch=clamp(.05 + .16 * reach + .06 * dn - .06 * up, -.12, .30), z=.05 * clamp(up) * s.k, mitL=(o, H), cL=.80, eL=(-.35, .10, -.9), wat=(-.2, -.9, .3))
+        P['hR'] = mixp((.02, -.05, -.215), (.12, .15 + .03 * v[1], -.10 - .03 * v[1]), clamp(up)); P['dR'] = mixp((-.8, -.3, -.4), (.35, .6, -.4), clamp(up)); P['eR'] = (1, .15, 0); P['cR'] = lerp(.7, .15, clamp(up)); P['tip'] = .6 * clamp(up); P['kn'] = kn
+        for g in s.glance: q = io(seg(t, g, g + .14)) * (1 - io(seg(t, g + .50, g + .68))); P['yaw'] += RD(38) * q; P['turn'] += RD(10) * q; P['bend'] += .03 * q      # a look at us
+        return P
+    def settle(s, P, fe, bob):      # the feet, and the knee on the ground
+        kn, tp = P.pop('kn'), P.pop('tip'); fe = feetin(fe, P['turn']); P['z'] = P.get('z', 0) + .020 * bob; [fe.__setitem__(q, (*fe[q][:3], max(fe[q][3], tp))) for q in ('fL', 'fR')]; P.update(fe)
+        if kn > 0: P = bl(P, dict(crouch=max(P.get('crouch', 0), KNEEL['crouch']), fL=KNEEL['fL'], fR=KNEEL['fR'], hR=(.06, -.19, -.17), dR=(-.3, -.8, -.4), cR=.35), kn)
+        return P
 class Feet:
     """feet that stay where they are put until the body has gone too far; then one of them steps"""
     def __init__(s, bx, T_, k=.95, thr=.055, dur=.17, lift=.055, by=lambda t: 0., half=.0):

@@ -5,7 +5,7 @@ Body space: x to our right, z up, -y towards us. A hand target is measured from 
 from toko import *
 from anim import *
 EX = dict(happy=(0, 0, 1, 1, 0, 0, 1, 1, 0), curious=(-26, 4, 1.12, .85, -9, 3, .8, .75, -7), surprised=(-34, -34, 1.2, 1.2, 0, 0, .58, .9, 0), laughing=(8, 8, .55, .55, 6, -6, 1.14, 1.35, 0), thinking=(-24, 2, 1.18, .92, -6, 4, 1., 1., -9), proud=(-6, -6, .72, .72, 0, 0, 1.22, 1.3, 0))      # the approved faces, from Toko.tsx: ll lr sqL sqR tiltL tiltR gx gy gRot
-REST = dict(sq=1., crouch=0., hip=0., bend=0., twist=0., pitch=0., turn=0., hx=0., hz=0., hL=(-.10, -.03, -.29), hR=(.10, -.03, -.29), dL=None, dR=None, nL=None, nR=None, cL=.28, cR=.28, eL=None, eR=None, fL=(0, 0, 0, 0), fR=(0, 0, 0, 0), gL=None, gR=None, shr=1., wat=None, ex='happy', ex2=None, ek=0., blink=0.)
+REST = dict(sq=1., crouch=0., hip=0., bend=0., twist=0., pitch=0., turn=0., hx=0., hz=0., hL=(-.10, -.03, -.29), hR=(.10, -.03, -.29), dL=None, dR=None, nL=None, nR=None, cL=.28, cR=.28, eL=None, eR=None, fL=(0, 0, 0, 0), fR=(0, 0, 0, 0), gL=None, gR=None, shr=1., wat=None, yaw=0., hy=0., lie=0., roll=0., ex='happy', ex2=None, ek=0., blink=0.)
 L1, L2 = .185, .175; n_ = lambda v: v / max(1e-9, np.linalg.norm(v)); A3 = lambda *v: np.array(v, float)
 def rest_coords(o, C=None):      # the grain of the wool stays on the wool
     me = o.data; a = me.attributes.new('rest', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', (co(o) if C is None else C).astype('f4').ravel())
@@ -94,7 +94,7 @@ class Toko:
             else: X = 350 + (X - 350) * gx; Y = 350 + (Y - 350) * gy; X, Y = rot(X, Y, 350, 350, gr)
             x, z = (X - FCX) / g, -(Y - FCY) / g; put(o, np.stack([x, s.dep(x, z + s.fz) - V[:, 2] - .0045, z + s.fz], 1))
     def pose(s, at=(0, 0, 0), s_=.8, **k):
-        P = {**REST, **k}; at = A3(*at); sq, HZ = P['sq'], .42; dz = -.17 * P['crouch']; ct, st = math.cos(P['turn']), math.sin(P['turn']); Rz = np.array([[ct, -st, 0], [st, ct, 0], [0, 0, 1]]); W = lambda V: at + s_ * (V @ Rz.T)
+        P = {**REST, **k}; at = A3(*at); sq, HZ = P['sq'], .42; dz = -.17 * P['crouch']; ct, st = math.cos(P['turn']), math.sin(P['turn']); Rz = np.array([[ct, -st, 0], [st, ct, 0], [0, 0, 1]]); cl, sl, cr, sr = math.cos(P['lie']), math.sin(P['lie']), math.cos(P['roll']), math.sin(P['roll']); Rr = np.array([[1, 0, 0], [0, cl, -sl], [0, sl, cl]]) @ np.array([[cr, 0, sr], [0, 1, 0], [-sr, 0, cr]]); pv = A3(P['hip'], 0, HZ + dz); RA = Rz @ Rr; W = lambda V: at + s_ * (((V - pv) @ Rr.T + pv) @ Rz.T)      # lie: the whole body tips over about the hips (the head stays upright); turn: about the vertical
         def D(V, sq=sq):      # the spine
             V = np.atleast_2d(np.asarray(V, float)); t = np.clip((V[:, 2] - HZ) / .46, 0, 1.15); t = t * t * (3 - 2 * np.minimum(t, 1)) if False else t; w = 1 / math.sqrt(sq); x, y, z = V[:, 0] * w, V[:, 1] * w, (V[:, 2] - HZ) * sq; b, p, r = P['bend'] * t, P['pitch'] * t, P['twist'] * t
             x, y = x * np.cos(r) - y * np.sin(r), x * np.sin(r) + y * np.cos(r); x, z = x * np.cos(b) + z * np.sin(b), -x * np.sin(b) + z * np.cos(b); y, z = y * np.cos(p) - z * np.sin(p), y * np.sin(p) + z * np.cos(p); return np.stack([x + P['hip'], y, z + HZ + dz], 1)
@@ -102,13 +102,13 @@ class Toko:
         for o, V in s.vest: put(o, W(D(V, k.get('vsq', sq))))
         s.w = {}
         for q, sg in (('L', -1), ('R', 1)):
-            S0, S1 = D([(sg * .100, .002, .795)])[0], D([(sg * .168, .004, .775)])[0]; IW = lambda p: (A3(*p) - at) @ Rz / s_; IV = lambda v: n_(A3(*v) @ Rz); tg = P.get('t' + q); gp = P.get('grip' + q); mh = P.get('mit' + q); pole = A3(*P['e' + q]) if P['e' + q] else A3(sg * .75, .55, -.45); goal = IW(mh[0]) if mh is not None else IW(tg) if tg is not None else IW(gp[0]) if gp is not None else S1 + A3(*P['h' + q])
+            S0, S1 = D([(sg * .100, .002, .795)])[0], D([(sg * .168, .004, .775)])[0]; IW = lambda p: ((A3(*p) - at) @ Rz / s_ - pv) @ Rr + pv; IV = lambda v: n_(A3(*v) @ RA); tg = P.get('t' + q); gp = P.get('grip' + q); mh = P.get('mit' + q); pole = A3(*P['e' + q]) if P['e' + q] else A3(sg * .75, .55, -.45); goal = IW(mh[0]) if mh is not None else IW(tg) if tg is not None else IW(gp[0]) if gp is not None else S1 + A3(*P['h' + q])
             up_ = clamp((goal[2] - S1[2] + .06) / .34); S1 = S1 + A3(-sg * .012, 0, .038) * up_ * P['shr']; nrm = A3(*P['n' + q]) if P['n' + q] else None
             if gp is not None:      # a stick through the fist: gp = (point on the stick, the stick's direction), thumb towards that end
                 G, ax = IW(gp[0]), IV(gp[1]) * sg; fo = n_(G - S1)
                 for _ in range(4): dr = n_(fo - ax * fo.dot(ax)); H = np.stack([ax, np.cross(dr, ax), dr], 1); wr = G - H @ A3(0, .052, .062) - fo * .026; el, wr = ik(S1, wr, pole); fo = n_(wr - el)
             elif mh is not None:      # the mitten itself is given: (where, axes) in the world
-                H = Rz.T @ mh[1]; o_ = goal; fo = n_(o_ - S1)
+                H = RA.T @ mh[1]; o_ = goal; fo = n_(o_ - S1)
                 for _ in range(4): el, wr = ik(S1, o_ - fo * .026, pole); fo = n_(wr - el)
             else: el, wr = ik(S1, goal, pole); fo = n_(wr - el)
             l = (np.linalg.norm(el - S1) + np.linalg.norm(wr - el)) / (L1 + L2); g = 1 / math.sqrt(max(.8, l))
@@ -121,13 +121,14 @@ class Toko:
             if q == 'L': rigid(s.rigid['watch'], frame(fo, A3(*P['wat']) if P['wat'] else A3(0, -1, 0) if abs(fo[1]) < .93 else A3(0, 0, 1)) @ np.diag([1, -1, 1]), wr - fo * .062)
             c = clamp(.93 if gp is not None else P['c' + q]) * 4; i = min(3, int(c)); f = c - i; w0 = wr + fo * .026
             for o, B in s.mit[q]: put(o, W((B[i] * (1 - f) + B[i + 1] * f) @ H.T + w0))
-            s.w[q] = (W(w0[None])[0], Rz @ H)      # where the mitten is, for anything it holds
+            s.w[q] = (W(w0[None])[0], RA @ H)      # where the mitten is, for anything it holds
             fx, fy, lf, pt = P['f' + q]; an = A3(sg * .12 + fx, fy, lf); cp, sp_ = math.cos(pt), math.sin(pt); RB = np.array([[1, 0, 0], [0, cp, -sp_], [0, sp_, cp]]); toe = A3(0, -.11, 0) if pt > 0 else A3(0, .05, 0)
             for o, V in s.rigid['boot' + q]: put(o, W((V - toe) @ RB.T + toe + an))
             ak = (A3(0, 0, .17) - toe) @ RB.T + toe + an; hp = D([(sg * .078, 0, .46)])[0]; kn, _ = ik(hp, ak, A3(sg * .22, -1, .05), .165, .165); s.leg[q].set([hp, hp * .1 + kn * .9, ak * .75 + kn * .25, ak], [(.088, .092), (.078, .082), (.076, .080), (.078, .082)], (0, 1, 0), W)
-        top = D([(0, 0, .90)])[0]; hc = A3(top[0] * 1. + P['hx'], top[1] * .8, top[2] + .335 + P['hz']); hw = at + s_ * A3(*(Rz @ A3(hc[0], hc[1], 0))[:2], hc[2])
-        nb = D([(0, 0, .85)])[0]; tn = at + s_ * A3(*(Rz @ A3(hc[0], hc[1], 0))[:2], hc[2] - .24); s.neck.set([W(nb[None])[0], (W(nb[None])[0] + tn) / 2, tn], [.070 * s_, .064 * s_, .070 * s_], (0, 1, 0)); s._expr(P['ex'], P['ex2'], P['ek'], P['blink'])
-        for o in [s.head] + [o for o, _ in s.face.values()]: o.matrix_world = Matrix.LocRotScale(Vector(hw), None, Vector((s_, s_, s_)))
+        top = D([(0, 0, .90)])[0]; hw = W(A3(top[0], top[1] * .8, top[2])[None])[0] + s_ * (Rz @ A3(P['hx'], P['hy'], 0) + A3(0, 0, .335 + P['hz'])); yw = P['yaw']; fw_ = A3(math.sin(yw), -math.cos(yw), 0)
+        nb = W(D([(0, 0, .85)]))[0]; tn = hw - A3(0, 0, .24 * s_); s.neck.set([nb, (nb + tn) / 2, tn], [.070 * s_, .064 * s_, .070 * s_], (0, 1, 0)); s._expr(P['ex'], P['ex2'], P['ek'], P['blink'])      # yaw: the head turns like a head on a neck. it never tilts, nods or squashes
+        for o in [s.head] + [o for o, _ in s.face.values()]: o.matrix_world = Matrix.LocRotScale(Vector(hw), Matrix.Rotation(yw, 3, 'Z').to_quaternion(), Vector((s_, s_, s_)))
+        s.fwd = fw_
         s.at, s.s, s.hw = at, s_, hw
     def act(s, f, t, **k):      # f(t) -> pose. what hangs from the body arrives a little later than the body
         P, Q, R = f(t), f(t - .045), f(t - .095); g = lambda d, n: d.get(n, REST.get(n))
