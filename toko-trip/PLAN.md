@@ -110,10 +110,28 @@ footage. What every card shares is what makes it Toko Trip: the chair, how you
 move, one wind, the sound, and leaving by postcard. The four elements are
 shared as *behaviour*; each card draws them its own way.
 
+**A card changes between visits** (owner's call, 2026-12-24: *"changes are
+ok, I'm sure older designs mention these"*). They do. The 2020 deck promises
+"dawn, dusk, and more", a day and night cycle you can scroll, moving clouds to
+lie under, seasonal content, and weather and stars later. So a card follows the
+real hour and season where it is, and you can always turn the day yourself.
+
+**Signs of life, and friends** (owner's call, same day). Signs of life first: a
+far skier, a lit window, a train going by, always at a distance and never
+needing anything from you. Friends after that: one or two people in the next
+chairs, sharing the same sky, sand and weather. The older designs found so far
+do not mention friends, so how it works is new ground. It needs a small server
+or a direct link between headsets, which is the first online part of the game,
+so it is a release of its own and the solitary place must work without it.
+
 Open, and technical: whether a card can change without dropping you out of VR.
 If each card is its own page, that has to be proved on a Quest first.
 
 ## Real walks (idea, owner, 2026-12-23)
+
+This was in the first design too. The 2020 document asks for captured footage
+beside the built places: an hour of it, looped, standing for one part of the
+day in one location, and it names a Norwegian train as better filmed than built.
 
 Helsinki filmed while walking, extended into something you can be inside.
 Three ways, from cheapest to best:
@@ -162,7 +180,8 @@ that asks *more of this / not this*.
   already passes all 136 checks with no edits.
 
 **Alongside: the second card**
-- **The wood** is being built now, on its own page. It ships with the smallest
+- **The wood** is built, on its own page (`toko-trip/wood/`, gate `test/wood.cjs`),
+  not yet live or tried on a headset. It ships with the smallest
   rack that works, two cards, as soon as it is good enough to sit in. Being a
   set of cards means the rack no longer has to wait for v30.
 
