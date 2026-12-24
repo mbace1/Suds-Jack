@@ -30,6 +30,7 @@
     <a href="index.html">← back to the island</a>
   </div>
 
+  <script type="importmap">{"imports":{"./vendor/three.core.min.js":"./vendor/three.core.min.js?v=188"}}</script>
   <!-- Deliberately WebGLRenderer, not WebGPU: maximum AR hit-test/anchor
        compatibility. The calibration it saves is renderer-agnostic. -->
   <script type="module">
@@ -39,7 +40,7 @@
     //   tokoTrip.chairYaw            number, radians
     // The island builds its nook wherever this lands, so calibrate roughly
     // where you will start the island session (world origin = the chair).
-    import * as THREE from './vendor/three.module.min.js';
+    import * as THREE from './vendor/three.module.min.js?v=188';
 
     const statusEl = document.getElementById('status');
     const say = (t, ok = false) => { statusEl.textContent = t; statusEl.className = ok ? 'ok' : ''; };
@@ -187,6 +188,6 @@
     startAR();
     window.__ttlab = { clearSaved, showSaved };
   </script>
-  <script type="module" src="../hub/shell.js?v=261"></script>
+  <script type="module" src="../hub/shell.js?v=262"></script>
 </body>
 </html>

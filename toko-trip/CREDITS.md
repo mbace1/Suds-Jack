@@ -22,8 +22,8 @@ edge.
 
 Clearwater does it on the GPU every frame against a live FFT ocean. This bakes
 it once on the CPU, into a tiling texture, from the same kind of field the
-water's own normal map is built from, and lays it on the seabed as one
-additive decal that follows the tide.
+water's own normal map is built from, and the sand shader reads it wherever there is
+water over the sand.
 
 Clearwater in turn credits, and so should this:
 
@@ -39,5 +39,5 @@ it as it plays. See `audio/README.md`.
 
 ## three.js and three-mesh-bvh
 
-three.js r180 (MIT) and three-mesh-bvh (MIT, Copyright (c) 2018 Garrett
+three.js r188 (MIT) and three-mesh-bvh (MIT, Copyright (c) 2018 Garrett
 Johnson) are vendored under `vendor/`, each with its licence beside it.

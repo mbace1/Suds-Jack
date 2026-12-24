@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toko Trip — The Wood</title>
+<meta name="description" content="A place to sit: a Helsinki wood on a November afternoon, and the same wood on a lantern night. Nothing to win.">
+<meta name="theme-color" content="#1b1a18">
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #1b1a18; overflow: hidden; }
+  body { font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; color: #f2e9d8; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #stage, #stage canvas { position: fixed; inset: 0; display: block; }
+  #stage canvas { outline: none; }
+
+  /* the wait: the same low sun behind the same kind of trunks, already warm */
+  #load { position: fixed; inset: 0; z-index: 10; overflow: hidden; opacity: 1; transition: opacity 2.2s ease;
+    background: linear-gradient(#54657f 0%, #8d95a0 24%, #cdb48c 46%, #6f5c3c 56%, #2b2619 74%, #1b1a18 100%); }
+  .night #load { background: linear-gradient(#05070d 0%, #0c111c 40%, #1a1d28 56%, #0d0f15 74%, #08090c 100%); }
+  #load i { position: absolute; left: 53%; top: 47%; width: 70vmax; height: 70vmax; margin: -35vmax 0 0 -35vmax; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,240,205,.95) 0 3%, rgba(255,214,146,.55) 9%, rgba(255,190,110,.16) 38%, transparent 70%);
+    animation: low 6s ease-in-out infinite alternate; }
+  .night #load i { background: radial-gradient(closest-side, rgba(255,196,120,.34) 0 1%, rgba(255,170,90,.12) 14%, transparent 52%); }
+  @keyframes low { from { opacity: .62; } to { opacity: 1; } }
+  #load svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #1d1812; }
+  #load svg .f { fill: #4a4031; opacity: .72; } #load svg .m { fill: #322a1d; }
+  #load svg .w { fill: none; stroke: #1d1812; stroke-width: 2.4; stroke-linecap: round; }
+  .night #load svg { fill: #04050a; } .night #load svg .f { fill: #0b0d14; } .night #load svg .m { fill: #080a10; } .night #load svg .w { stroke: #04050a; }
+  #loadline { position: absolute; left: 0; right: 0; bottom: 15%; margin: 0; text-align: center; letter-spacing: .08em; color: #f2e9d8; }
+  .open #load { opacity: 0; pointer-events: none; }
+  .failed #load i { animation: none; }
+
+  #chrome { transition: opacity 1.6s ease; }
+  .quiet #chrome { opacity: .28; }
+  .quiet #chrome:focus-within { opacity: 1; }
+  #chrome a, #chrome button.t { position: fixed; z-index: 4; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+    font: inherit; letter-spacing: .06em; color: #f2e9d8; background: rgba(14,13,11,.72); border: 1px solid rgba(242,233,216,.22); border-radius: 9px;
+    text-decoration: none; cursor: pointer; }
+  #chrome a:hover, #chrome button.t:hover { border-color: rgba(242,233,216,.6); }
+  #chrome :focus-visible { outline: 2px solid #ffd59a; outline-offset: 3px; }
+  #cove { top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  #look { bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); gap: 12px; white-space: nowrap; }
+  #look span { opacity: .72; transition: opacity .6s; }
+  #look b { width: 7px; height: 7px; border-radius: 50%; background: #ffd59a; transition: background .6s, box-shadow .6s; }
+  #look .a, .night #look .n { opacity: 1; }
+  .night #look .a { opacity: .72; }
+  .night #look b { background: #ff9d5c; box-shadow: 0 0 10px 2px rgba(255,140,70,.7); }
+  #how { position: fixed; left: 16px; right: 16px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 56px); z-index: 3; margin: 0; text-align: center;
+    pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 14px rgba(0,0,0,.5); opacity: 0; }
+  .open #how { animation: say 14s ease 1.5s both; }
+  @keyframes say { 0% { opacity: 0; } 9% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+  #how span { display: none; }
+  #how .mouse { display: inline; }
+  @media (hover: none) and (pointer: coarse) { #how .mouse { display: none; } #how .thumb { display: inline; } }
+  .quest #how .mouse, .quest #how .thumb { display: none; } .quest #how .head { display: inline; }
+
+  html:not(.xr) #XRButton { display: none !important; }
+  .xr #XRButton { position: fixed !important; z-index: 4 !important; bottom: auto !important; top: max(10px, env(safe-area-inset-top)) !important;
+    min-height: 44px; padding: 0 18px !important; width: auto !important; left: 50% !important; transform: translateX(-50%);
+    font: inherit !important; letter-spacing: .06em; color: #f2e9d8 !important; background: rgba(14,13,11,.62) !important;
+    border: 1px solid rgba(242,233,216,.4) !important; border-radius: 9px !important; opacity: 1 !important; }
+  .quest.xr #XRButton { top: 50% !important; transform: translate(-50%,-50%); font-size: 26px !important; padding: 22px 40px !important; }
+  .quest #chrome { opacity: 1; }
+
+  #stick { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .35s; }
+  #stick.on { opacity: 1; }
+  #stick::before { content: ''; position: absolute; left: -62px; top: -62px; width: 124px; height: 124px; border-radius: 50%; border: 1.5px solid rgba(242,233,216,.28); }
+  #stick i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; background: rgba(242,233,216,.26); }
+
+  .window #chrome, .window .arcade-home, .window #how, .inside #how, .bare #chrome, .bare #how, .bare #stick, .bare .arcade-home, .bare #load { display: none !important; }
+  .window { cursor: none; }
+  @media (max-width: 560px) { #cove { padding: 0 11px; } #how { font-size: 12px; } }
+  @media (prefers-reduced-motion: reduce) { #load i { animation: none; } #load { transition-duration: .5s; } }
+</style>
+<script>
+  // known before the first paint, so nothing flashes up and away again
+  { const q = new URLSearchParams(location.search), c = document.documentElement.classList;
+    if (q.get('window') === '1') c.add('window');
+    if (q.get('look') === 'night') c.add('night');
+    if (/OculusBrowser|Quest/i.test(navigator.userAgent)) c.add('quest'); }
+</script>
+<!-- Every three.js file has ?v=188 on it, the ones it imports by itself
+       included: a new release under an old address is half a release for as
+       long as somebody's cache lasts. Bump them all together. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../vendor/three.webgpu.min.js?v=188",
+      "three/webgpu": "../vendor/three.webgpu.min.js?v=188",
+      "../vendor/three.core.min.js": "../vendor/three.core.min.js?v=188",
+      "../vendor/three.nodes.min.js": "../vendor/three.nodes.min.js?v=188",
+      "../vendor/three.module.min.js": "../vendor/three.module.min.js?v=188",
+      "../vendor/jsm/utils/BufferGeometryUtils.js": "../vendor/jsm/utils/BufferGeometryUtils.js?v=188",
+      "../vendor/jsm/utils/SkeletonUtils.js": "../vendor/jsm/utils/SkeletonUtils.js?v=188",
+      "three/addons/webxr/VRButton.js": "../vendor/jsm/webxr/VRButton.js?v=188",
+      "three/addons/utils/BufferGeometryUtils.js": "../vendor/jsm/utils/BufferGeometryUtils.js?v=188",
+      "three/addons/loaders/GLTFLoader.js": "../vendor/jsm/loaders/GLTFLoader.js?v=188",
+      "three/addons/": "../vendor/jsm/",
+      "three-mesh-bvh": "../vendor/three-mesh-bvh.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="load" role="status">
+  <i></i>
+  <svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path class="f" d="M35 392Q38 196 41 -10H45Q42 196 41 392ZM97 392Q97 196 93 -10H97Q102 196 105 392ZM136 392Q139 196 141 -10H143Q142 196 142 392ZM210 392Q213 196 216 -10H220Q218 196 218 392ZM260 392Q259 196 256 -10H258Q263 196 264 392ZM298 392Q302 196 308 -10H312Q307 196 304 392ZM367 392Q368 196 366 -10H370Q373 196 375 392ZM392 392Q395 196 398 -10H400Q399 196 398 392ZM445 392Q447 196 448 -10H452Q451 196 451 392ZM480 392Q480 196 476 -10H478Q483 196 486 392ZM570 392Q573 196 576 -10H580Q577 196 576 392ZM607 392Q607 196 605 -10H609Q613 196 615 392ZM666 392Q668 196 670 -10H672Q671 196 670 392ZM698 392Q702 196 707 -10H711Q707 196 704 392ZM742 392Q742 196 740 -10H742Q745 196 746 392ZM767 392Q770 196 773 -10H777Q776 196 775 392ZM809 392Q808 196 804 -10H808Q813 196 815 392ZM854 392Q857 196 859 -10H863Q862 196 862 392ZM886 392Q890 196 894 -10H896Q893 196 892 392ZM918 392Q918 196 915 -10H919Q923 196 924 392ZM970 392Q973 196 976 -10H980Q977 196 976 392Z"/>
+    <path class="m" d="M0 372Q180 350 330 360T640 354 1000 368V600H0Z"/>
+    <path d="M162 470Q171 235 180 -10H190Q182 235 180 470ZM414 470Q415 235 409 -10H421Q428 235 434 470ZM626 470Q635 235 640 -10H658Q654 235 656 470ZM825 470Q824 235 816 -10H826Q834 235 841 470ZM956 470Q963 235 968 -10H982Q979 235 980 470ZM332 470Q340 235 350 -10H354Q345 235 340 470ZM724 470Q722 235 712 -10H716Q726 235 732 470Z"/>
+    <path class="w" d="M420 150q-28 -3 -62 -34M418 96q21 -4 46 -40M640 190q-26 1 -58 8M646 120q29 -3 64 -28M177 120q26 -5 58 -46M830 170q22 -3 48 -34M340 210q14 -5 30 -50M724 240q-12 -5 -26 -52"/>
+    <path d="M0 420Q240 384 500 398T1000 412V600H0Z"/>
+  </svg>
+  <p id="loadline">the wood</p>
+</div>
+<p id="how">
+  <span class="mouse">drag to look · WASD to walk · C to sit · L for the light</span>
+  <span class="thumb">left thumb walks · right thumb looks</span>
+  <span class="head">left stick walks · right stick turns · hold the trigger to step there · A to sit · hold a grip for the light</span>
+</p>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="chrome">
+  <a id="cove" href="../">back to the cove</a>
+  <button id="look" class="t" type="button" role="switch" aria-checked="false" aria-label="lantern night"><span class="a">afternoon</span><b aria-hidden="true"></b><span class="n">lantern night</span></button>
+</div>
+<script type="module" src="./js/main.js?v=1"></script>
+<script type="module" src="../../hub/shell.js?v=262"></script>
+<script type="module">
+  // The shell goes one level up, which from here is the cove. Send its button
+  // to the arcade, two levels up. (Its hold on Start still goes to the cove.)
+  const home = window.__arcadeShell?.home;
+  if (home) {
+    home.href = new URL('../../', location.href).href;
+    const out = e => { if (e.type === 'pointerup' && e.button > 0) return; e.stopImmediatePropagation(); e.preventDefault(); location.href = home.href; };
+    for (const n of ['pointerup', 'touchend']) home.addEventListener(n, out, true);
+  }
+</script>
+</body>
+</html>
