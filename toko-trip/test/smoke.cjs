@@ -594,7 +594,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'lake' && news0.fresh.length === 7);
+    news0.card === 'travel' && news0.fresh.length === 8);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -602,6 +602,9 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
+  // the newest one points at the shelf too: tapped, answered, and out of the way
+  const going = await page.evaluate(async () => { const d = window.__tt.debug; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); }); const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { text: r && r.text, next: d.news().card }; });
+  check(`the travel card is answered, and moves on (${going.next})`, /travel/.test(going.text) && going.next === 'lake');
   // the lake's card turns you to its picture, at the far end of the shelf
   const lake = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.lakeCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card, gap: d.lakeCard.position.distanceTo(d.ridgeCard.position), ray: d.rayTargets.includes(d.lakeCard) }; });
