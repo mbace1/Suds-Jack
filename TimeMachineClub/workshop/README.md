@@ -11,19 +11,30 @@ Blender as a Python module, no Blender file and no downloaded models.
 | `testmix.py` | the sound of the moving test: log drum, harp, flute (VSCO 2 CE, CC0) |
 | `shots.py` | one picture: `python shots.py kolme|katu|tuohi|ovi out.png 40 12` (size in percent of 1080×1920, samples). Moving test: `python shots.py liike out_folder 50 10 0 52` |
 
+## Toko, since 24 Dec, late evening: one outfit, one skeleton
+The owner on the first cuts: "static and hands mostly weird … if you don't change the outfit every time you can do more animations … especially the hand writing was too stiff". So there is now **one Toko in every film**, built once and moved by numbers, 24 pictures a second.
+
+| File | What |
+|---|---|
+| `rig.py` | THE Toko: wool jumper, yellow vest, cord trousers, boots, watch, **mittens**. `T.pose(at=, s_=, **P)`; what can be moved is in `REST`. Elbows and knees are worked out from where the hand or foot has to be; the thumb is on the true side. The head never turns or tilts. `gripL/gripR` = a stick through the fist, `mitL/mitR` = the mitten given exactly |
+| `anim.py`, `moves.py` | the flat Toko's motion helpers in Python (spring, knock, blink, wobble) and moves made of them: `idle` (standing is never still), `Walk` (steps that fit the ground), `wave`, `jump` (crouch, stretch, squash), `taps`, `key`, `bl` |
+| `pen.py` | handwriting. `Path`: the speed of a hand, slow in the bends, small lifts between strokes. `Hand`: the wrist follows lazily, so the pen tilts. `Scribe`: Toko writes with the whole body. `Crumbs`: what the point scrapes out |
+| `film30.py` | the engine: `Film` (plate + what moves), `Cue` (when a word is said, from the narration's `timeline.json`), `own_lamp` (a lamp in the hand must not burn him white or blacken the wall) |
+
 ## The films
 | File | What |
 |---|---|
-| `engine.py` | how a shot is photographed: the set once (a plate), then only the part where something moves. `still` = what stands for a while and belongs to the plate. A pose used twice is rendered once. 12 pictures a second |
-| `f12.py` | *Herättäjä*: koputus, ammatti, kulku, ikkuna, kolikot, putki, herneikkuna, kuka, uni, tv, puhelin, loppu |
-| `f13.py`, `bark.py`, `lines.py` | *Onfim*: jatti, nimi, novgorod, kirjaimet, karkaa, hevonen, peto, kirje, maa, oma, loppu. His lines and letters, drawn again by us |
-| `f14.py`, `leaves.py` | *30. helmikuuta*: ovi, sivu, sekaisin, v1700, sota, kolme, kuningas, lisaa, katoaa, kakku, loppu |
-| `all.sh`, `queue13.sh`, `queue14.sh` | many shots one after another, from a frozen copy of the code (`snap*/`) |
+| `g12.py` | *Herättäjä*: koputus, ammatti, kulku, ikkuna, kolikot, putki, herneikkuna, putki2, kuka, uni, tv, puhelin, loppu |
+| `g13.py`, `bark.py`, `lines.py` | *Onfim*: jatti, nimi, novgorod, kirjaimet, puikko, karkaa, hevonen, peto, kirje, maa, oma, loppu. His lines and letters, drawn again by us |
+| `g14.py`, `leaves.py` | *30. helmikuuta*: ovi, sivu, sekaisin, v1700, sota, kolme, kuningas, lisaa, katoaa, kakku, loppu |
+| `f12.py`, `f13.py`, `f14.py`, `engine.py`, `toko.py` | the first cuts, 12 pictures a second, kept because the sets and helpers are used from there |
 
-One shot: `python f13.py peto out/peto 72 9` (size in percent, samples), and `… 34 5 50 51` for a quick look at picture 50. Pictures that exist are not made again.
+**The movement follows the narration.** Every shot asks `Cue` when a word is said, so after a new recording: `ep_prep.py`, then render again. Every shot writes `cues.json` (taps, steps, strokes), and `pipeline/ep_audio.py` puts the sounds there.
+
+One shot: `./go.sh g13.py peto $PWD/out/f13_v3/peto 72 6` (size in percent, samples; then first, last, step). Quick look at many: `./prev.sh 12 g13:peto g14:ovi` (every 12th picture, tiny). All of them: lines `g13.py peto f13_v3 0 999 1` in a file, then `./work.sh <file>`: two at a time, finished pictures are skipped. Then `./toedit.sh`. About 4.5 s a picture on four cores, 70 to 80 minutes a film.
 `tex/` is made by `texprep.py` and `leaves.py` from the old pictures; it also needs `penny.png`, `penny2.png` (the two coins, cropped to the edge, 900 px), `horse.png` (`onfim.jpg` cropped to 538,36,832,152), `kaarle.jpg` (cropped to 14,14,946,1230) and `libre-caslon-text.ttf` (npm `@fontsource/libre-caslon-text`).
-The finished pictures go to `studio/public/ep12assets/<shot>/000.jpg …`; `studio/src/episodes/puppet.tsx` shows them.
+The finished pictures go to `studio/public/ep12s/<shot>/000.jpg …`; `studio/src/episodes/puppet.tsx` shows them.
 
 Run everything with `uv run --with bpy --with numpy --with scikit-image --with pillow python …`. Look at 30 % and 8 samples first: 10 to 30 seconds.
 
-Lessons: `lump` is in metres, so 0.004 for a twig, not 0.1. Glass has to sit in front of the wall. Bright emission goes pale: use a deeper colour and less strength. A lamp somebody carries must not cast the shadow of its own tin, or the plate and the moving part will not match. Call `start()` in every new file, or Blender looks for a graphics card.
+Lessons: `lump` is in metres, so 0.004 for a twig, not 0.1. Glass has to sit in front of the wall. Bright emission goes pale: use a deeper colour and less strength. A lamp somebody carries must not cast the shadow of its own tin, or the plate and the moving part will not match. Call `start()` in every new file, or Blender looks for a graphics card. Fast GI, no light tree and the fast denoiser give the same picture in under half the time. A pose is good when it can be read in a picture 140 pixels wide.

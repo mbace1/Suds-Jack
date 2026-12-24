@@ -2,6 +2,8 @@
 
 Lue lämpimästi ja selkeästi 8–12-vuotiaille. Ajat ovat väliaikaisesta versiosta; oma tahtisi ratkaisee lopullisen ajoituksen (leikkaus seuraa äänitystä).
 
+Ettei ääni ole tasainen: vaihda tahtia joka repliikillä, nosta ja laske ääntä enemmän kuin tuntuu luontevalta, hymyile kun puhut, ja pidä tauko ennen yllätystä.
+
 Tallenna yksi tiedosto per repliikki: s0.wav, s1.wav, … (tai yksi pitkä otto; putki löytää repliikit).
 
 | # | Start | Length | Line |
@@ -16,7 +18,7 @@ Tallenna yksi tiedosto per repliikki: s0.wav, s1.wav, … (tai yksi pitkä otto;
 | 7 | 31.0 s | 4.1 s | Lanka tehtiin pajusta, ja verkko solmittiin solmu kerrallaan. |
 | 8 | 35.6 s | 2.7 s | Mutta miksi kalaverkko oli pellossa? |
 | 9 | 38.7 s | 6.4 s | Koska pelto oli silloin veden alla, syvällä pohjassa. Ehkä vene kaatui aallokossa. |
-| 10 | 45.5 s | 4.7 s | Verkko on yhä hyvä keksintö: solmuja, ja lankoja niiden välissä. |
+| 10 | 45.5 s | 4.7 s | Verkko on yhä hyvä keksintö: solmuja ja lankoja niiden välissä. |
 | 11 | 50.6 s | 2.3 s | Katsot tätä videota juuri nyt verkossa! |
 
 Narration ends at 53.7 s; end card to 56.7 s.

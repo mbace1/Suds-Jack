@@ -2,6 +2,8 @@
 
 Lue lämpimästi ja selkeästi 8–12-vuotiaille. Ajat ovat väliaikaisesta versiosta; oma tahtisi ratkaisee lopullisen ajoituksen (leikkaus seuraa äänitystä).
 
+Ettei ääni ole tasainen: vaihda tahtia joka repliikillä, nosta ja laske ääntä enemmän kuin tuntuu luontevalta, hymyile kun puhut, ja pidä tauko ennen yllätystä.
+
 Tallenna yksi tiedosto per repliikki: s0.wav, s1.wav, … (tai yksi pitkä otto; putki löytää repliikit).
 
 | # | Start | Length | Line |

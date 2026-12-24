@@ -1,9 +1,9 @@
 """bark.py: the world of birch bark. A wall of bark that lines can be scratched into, figures bent out of willow, a town of sticks and bark, wet soil"""
 from engine import *
 from lines import *
-R_, YB, W_ = 1.0, 1.75, 9.
+R_, YB, W_ = float(os.environ.get('RR', '1.0')), 1.75, 9.
 def _prof():
-    p = [(-6 + i * .25, 0) for i in range(int((YB - R_ + 6) / .25) + 1)]; p += [(YB - R_ + R_ * math.sin(t), R_ - R_ * math.cos(t)) for t in np.linspace(.0, math.pi / 2, 24)[1:]]; return p + [(YB + .02 * math.sin(z * 2), R_ + z) for z in np.linspace(.1, 5.5, 40)]
+    p = [(-6 + i * .25, 0) for i in range(int((YB - R_ + 6) / .25) + 1)]; p += [(YB - R_ + R_ * math.sin(t), R_ - R_ * math.cos(t)) for t in np.linspace(.0, math.pi / 2, 24)[1:]]; return p + [(YB + .02 * math.sin(z * 2), R_ + z) for z in np.linspace(.1, 6.5 - R_, 40)]
 PROF = _prof(); TOT = sum(math.dist(a, b) for a, b in zip(PROF, PROF[1:]))
 def wally(x, z): v = (TOT - (6.5 - z)) / TOT; return YB + .02 * math.sin((z - R_) * 2) + .10 * noise.noise(Vector((x * .5, v * 7, 3)))
 def barkmat(n='bark', size=(W_, TOT), base=(.74, .43, .205)): return printed(n, base, (0, 0, 0), [], size, .72, fibre=((.8, 26), .34), marks=(1.7, 17), bump=.55)

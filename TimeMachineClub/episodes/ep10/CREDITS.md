@@ -11,7 +11,7 @@
 - **Music:** our own, era "egypti2": the harp alone at night, 66 beats a minute, and drops of water. Played on VSCO 2 CE instruments (CC0).
 - **Sound:** our own, from filtered noise and VSCO 2 CE percussion. No downloaded effects.
 - **Fonts:** Lilita One, Atkinson Hyperlegible (SIL OFL 1.1).
-- **Guide voice:** Piper, `fi_FI-harri-medium`. **For review only. The owner records the real one.**
+- **Guide voice:** piper fi_FI-harri-medium. **For review only. The owner records the real one.**
 
 ## Facts
 | In the film | Source |

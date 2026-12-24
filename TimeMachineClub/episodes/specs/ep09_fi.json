@@ -6,7 +6,7 @@
  "gap": 0.4,
  "lead": 0.9,
  "sentences": [
-  "Roomassa on katto, joka on kestänyt melkein yhdeksäntoistasataa vuotta.",
+  "Roomassa on katto, joka on kestänyt melkein 1900 vuotta.",
   "Se on tehty betonista. Eikä siinä ole yhtään rautaa sisällä!",
   "Mikä oli roomalaisten salaisuus?",
   "Tulivuori!",
@@ -20,7 +20,7 @@
  ],
  "highlight": [
   "katto,",
-  "yhdeksäntoistasataa",
+  "1900",
   "betonista.",
   "rautaa",
   "salaisuus?",
@@ -40,5 +40,8 @@
   "betonilla!"
  ],
  "voice": "piper fi_FI-harri-medium (guide voice, never published)",
- "rate": "0%"
+ "rate": "0%",
+ "say": {
+  "1900 vuotta": "tuhatyhdeksänsataa vuotta"
+ }
 }

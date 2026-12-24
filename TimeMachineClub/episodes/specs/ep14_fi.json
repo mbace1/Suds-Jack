@@ -7,15 +7,15 @@
  "lead": 0.9,
  "sentences": [
   "Tämä päivä on ollut Suomessa vain kerran: 30. helmikuuta!",
-  "Se oli vuonna 1712. Tässä on oikea almanakan sivu.",
+  "Se oli vuonna 1712. Tämä on oikea sivu sen vuoden almanakasta.",
   "Miten se on mahdollista? Kalenteri meni sekaisin!",
-  "Suomi kuului Ruotsiin. Ruotsi alkoi vaihtaa uuteen kalenteriin, ja vuonna 1700 karkauspäivä jätettiin pois.",
+  "Suomi kuului silloin Ruotsiin. Ruotsi alkoi siirtyä uuteen kalenteriin vähitellen: vuonna 1700 karkauspäivä jätettiin pois.",
   "Sitten suunnitelma unohtui, ehkä sodan takia.",
   "Nyt Ruotsissa oli eri päivä kuin missään muualla!",
-  "Kuningas Kaarle kahdestoista päätti palata vanhaan.",
-  "Siksi helmikuu sai yhden päivän lisää.",
+  "Kuningas Kaarle kahdestoista päätti palata vanhaan kalenteriin.",
+  "Siksi helmikuuhun lisättiin vielä yksi päivä.",
   "Vuonna 1753 kalenteri vihdoin vaihtui. Yhdessä yössä katosi yksitoista päivää!",
-  "Jos olisit syntynyt 30. helmikuuta, milloin viettäisit synttäreitä?"
+  "Jos olisit syntynyt 30. helmikuuta, milloin juhlisit synttäreitäsi?"
  ],
  "highlight": [
   "kerran:",
@@ -30,17 +30,33 @@
   "eri",
   "muualla!",
   "Kaarle",
-  "vanhaan.",
-  "lisää.",
+  "vanhaan",
+  "yksi",
+  "päivä.",
   "1753",
   "yksitoista",
   "katosi",
   "helmikuuta,",
-  "synttäreitä?"
+  "synttäreitäsi?"
  ],
- "voice": "piper fi_FI-harri-medium (guide voice, never published)",
+ "voice": "supertonic-3 F1 (guide voice, never published)",
  "rate": "0%",
  "say": {
+  " 1700 ": " tuhatseitsemänsataa ",
+  "1712": "tuhatseitsemänsataakaksitoista",
+  "1753": "tuhatseitsemänsataaviisikymmentäkolme",
   "30. helmikuuta": "kolmaskymmenes helmikuuta"
- }
+ },
+ "pace": [
+  1.12,
+  1.2,
+  1.1,
+  1.18,
+  1.1,
+  1.1,
+  1.16,
+  1.1,
+  1.18,
+  1.12
+ ]
 }

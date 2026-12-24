@@ -19,12 +19,24 @@ for i, s in enumerate(S["sentences"]):
 NOW = os.environ.get("NOWHISPER") == "1"
 if not NOW:
     from faster_whisper import WhisperModel
-    m = WhisperModel(os.environ.get("WHISPER","small"), device="cpu", compute_type="int8")
+    from faster_whisper.tokenizer import Tokenizer
+    m = WhisperModel(os.environ.get("WHISPER","small"), device="cpu", compute_type="int8", cpu_threads=int(os.environ.get("CB_THREADS", "4"))); tk = Tokenizer(m.hf_tokenizer, True, task="transcribe", language=L)
+    def forced(y16, words):      # where each word of OUR text is in the sound: the text is given, only the times are looked for
+        for a, b in S.get("say", {}).items():      # a word that is read differently keeps its place: spoken words joined by a hard space
+            A, B = a.split(), b.split()
+            for k in range(len(words) - len(A) + 1):
+                if all(x in w for x, w in zip(A, words[k:k + len(A)])): words = words[:k] + [w.replace(x, z) for w, x, z in zip(words[k:k + len(A)], A, B if len(B) == len(A) else [b.strip()] + [""] * (len(A) - 1))] + words[k + len(A):]
+        f = m.feature_extractor(y16); n = min(f.shape[-1], 3000); from faster_whisper.audio import pad_or_trim; enc = m.encode(pad_or_trim(f)); txt = "".join(" " + w for w in words); al = m.find_alignment(tk, [tk.encode(txt)], enc, n)[0]; pos_, spans = 0, []
+        for x in al: spans.append((pos_, pos_ + len(x["word"]), float(x["start"]), float(x["end"]), any(c.isalnum() for c in x["word"]))); pos_ += len(x["word"])
+        out, p_ = [], 0
+        for w in words:
+            a, b = p_, p_ + len(w) + 1; p_ = b; hit = [x for x in spans if x[1] > a and x[0] < b and x[4]]; out.append((hit[0][2], hit[-1][3]) if hit else None)
+        return out
 GAP = float(S.get("gap", 0.42)); pos = float(S.get("lead", 0.9)); words = []; sent = []
 for i, (s, y) in enumerate(zip(S["sentences"], clips)):
     d = len(y) / SR; sw = S["chunks"][i] if "chunks" in S else s.split(); heard = []
     if not NOW:
-        segs, _ = m.transcribe(rd(f"{W}/s{i}.wav", 16000), language=L, word_timestamps=True, initial_prompt=s); heard = [(w.start, w.end) for sg in segs for w in sg.words]
+        heard = forced(rd(f"{W}/s{i}.wav", 16000), list(sw)); heard = heard if all(heard) and all(a[0] <= b[0] for a, b in zip(heard, heard[1:])) else []
     if len(heard) != len(sw):
         Ls = [len(w) + 1 for w in sw]; tot = sum(Ls); acc = 0.05; heard = []
         for l in Ls: dd = (d - 0.1) * l / tot; heard.append((acc, acc + dd)); acc += dd

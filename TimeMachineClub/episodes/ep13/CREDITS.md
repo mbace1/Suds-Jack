@@ -5,14 +5,14 @@
 | In the film | What | Made by | Rights |
 |---|---|---|---|
 | "Hän piirsi ihmisiä" | Birch bark no. 210, 13th century | Onfim | Public domain on Commons (seen 24 Dec) |
-| The giant and the horse, bent out of willow (`workshop/texprep.py`, `f13.py`) | Drawings on several barks | Onfim | Public domain on Commons (seen 24 Dec) |
+| The giant and the horse, bent out of willow (`workshop/texprep.py`, `g13.py`) | Drawings on several barks | Onfim | Public domain on Commons (seen 24 Dec) |
 | The beast, its words, all letters | Drawn again by us, by eye, after bark no. 199 and 200 | `workshop/lines.py` | Ours, after a 13th-century original |
-| The bark world, Novgorod, the soil, Toko | Our own puppets and sets | `workshop/bark.py`, `workshop/f13.py`, `studio/src/episodes/Onfim.tsx` | Ours |
+| The bark world, Novgorod, the soil, Toko | Our own puppets and sets | `workshop/bark.py`, `workshop/g13.py`, `studio/src/episodes/Onfim.tsx` | Ours |
 
 - **Music:** our own, era "tuohi": a five-string lyre practising its scale, wooden drums as if on a table, a pipe that wanders off. Played on VSCO 2 CE instruments (CC0).
 - **Sound:** our own, from filtered noise and VSCO 2 CE percussion. No downloaded effects.
 - **Fonts:** Lilita One, Atkinson Hyperlegible (SIL OFL 1.1).
-- **Guide voice:** Piper, `fi_FI-harri-medium`. **For review only. The owner records the real one.**
+- **Guide voice:** supertonic-3 F1. **For review only. The owner records the real one.**
 
 ## Facts
 | In the film | Source |

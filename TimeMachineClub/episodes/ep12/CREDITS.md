@@ -6,12 +6,12 @@
 |---|---|---|---|
 | The coins in the hand | Pattern penny, 1860, front | Joseph Moore; The Met | CC0 (seen 24 Dec) |
 | The coins in the hand | Pattern penny, 1860, back | Joseph Moore; The Met | CC0 (seen 24 Dec) |
-| The street, the mill, the window, the bed, Toko | Our own puppets and sets | `workshop/f12.py`, `studio/src/episodes/Herattaja.tsx` | Ours |
+| The street, the mill, the window, the bed, Toko | Our own puppets and sets | `workshop/g12.py`, `studio/src/episodes/Herattaja.tsx` | Ours |
 
 - **Music:** our own, era "kello": two wooden ticks to a beat, a harp in three that never quite wakes, a flute. When Toko sleeps the ticking stops. Played on VSCO 2 CE instruments (CC0).
 - **Sound:** our own, from filtered noise and VSCO 2 CE percussion. No downloaded effects.
 - **Fonts:** Lilita One, Atkinson Hyperlegible (SIL OFL 1.1).
-- **Guide voice:** Piper, `fi_FI-harri-medium`. **For review only. The owner records the real one.**
+- **Guide voice:** supertonic-3 F1. **For review only. The owner records the real one.**
 
 ## Facts
 | In the film | Source |

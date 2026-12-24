@@ -74,7 +74,7 @@ for ep in ("ep01", "ep02"):
           "| # | Start | Length | Line |", "|---|---|---|---|"]
         for s in t["sentences"]: lines.append(f"| {s['i']} | {s['s']:.1f} s | {s['e'] - s['s']:.1f} s | {s['text']} |")
         lines += ["", f"Narration ends at {t['voice_end']:.1f} s; end card to {t['total']:.1f} s."]
-        if ep == "ep02" and L == "fi": lines += ["", 'Ääntämisohje: rivi 9 "21–23 tuhannen" luetaan "kahdenkymmenenyhden–kahdenkymmenenkolmen tuhannen vuoden ikään" (tai "noin kahdenkymmenentuhannen vuoden"). Väliaikaisääni lukee numerot kömpelösti.']
+        if ep == "ep02" and L == "fi": lines += ["", 'Ääntämisohje: rivi 9 "21–23 tuhatta" luetaan "kaksikymmentäyksi, kaksikymmentäkolme tuhatta".']
         open(os.path.join(d, f"RECORDING_SCRIPT_{L.upper()}.md"), "w").write("\n".join(lines) + "\n")
     out = [f"# {ep.upper()} titles, captions and platform copy (review: nothing is posted)", "", f"Verified source: {C['src']} · also {C['src2']}", ""]
     for L in ("en", "fi"):

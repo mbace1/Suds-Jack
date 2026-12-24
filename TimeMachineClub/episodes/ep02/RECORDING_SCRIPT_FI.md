@@ -15,11 +15,11 @@ Tallenna yksi tiedosto per repliikki: s0.wav, s1.wav, … (tai yksi pitkä otto;
 | 6 | 28.0 s | 4.4 s | Toisella polulla aikuinen kantoi taaperoa lähes puolitoista kilometriä. |
 | 7 | 32.8 s | 3.0 s | Mutta mistä tiedetään, kuinka vanhoja jäljet ovat? |
 | 8 | 36.2 s | 5.4 s | Tutkijat ajoittivat pikkuruisia siemeniä, siitepölyä ja mutaa samoista kerroksista. |
-| 9 | 42.0 s | 5.4 s | Kaikki viittaavat noin 21–23 tuhannen vuoden ikään. |
+| 9 | 42.0 s | 5.4 s | Kaikki viittaavat siihen, että jäljet ovat 21–23 tuhatta vuotta vanhoja. |
 | 10 | 47.9 s | 4.2 s | Osa tutkijoista haluaa vielä lisää todisteita, ja niin tiede toimii. |
 | 11 | 52.5 s | 5.4 s | Jos ajoitus pitää, ihmisiä oli Pohjois-Amerikassa tuhansia vuosia luultua aiemmin. |
 | 12 | 58.4 s | 5.5 s | Kun seuraavan kerran hyppäät lätäkköön, muista: lapset ovat tehneet niin tosi kauan. |
 
 Narration ends at 63.9 s; end card to 67.7 s.
 
-Ääntämisohje: rivi 9 "21–23 tuhannen" luetaan "kahdenkymmenenyhden–kahdenkymmenenkolmen tuhannen vuoden ikään" (tai "noin kahdenkymmenentuhannen vuoden"). Väliaikaisääni lukee numerot kömpelösti.
+Ääntämisohje: rivi 9 "21–23 tuhatta" luetaan "kaksikymmentäyksi, kaksikymmentäkolme tuhatta".

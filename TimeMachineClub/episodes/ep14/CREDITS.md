@@ -5,15 +5,15 @@
 | In the film | What | Made by | Rights |
 |---|---|---|---|
 | The wall with the door; "oikea almanakan sivu" | Swedish almanac, February 1712 | Unknown | Public domain on Commons (seen 24 Dec) |
-| "Suomi kuului Ruotsiin" | *Svea ock Göta Riken med Finland ock Norland*, 1747 | Georg Biurman; scan BnF | Public domain on Commons (seen 24 Dec) |
+| "Suomi kuului silloin Ruotsiin" | *Svea ock Göta Riken med Finland ock Norland*, 1747 | Georg Biurman; scan BnF | Public domain on Commons (seen 24 Dec) |
 | "Kuningas Kaarle" | Charles XII, before 1698 | David Klöcker Ehrenstrahl; Finnish National Gallery | Public domain on Commons (seen 24 Dec) |
-| The red ring, the door, the blank paper under row 30, the calendar room, the snow, Toko | Our own puppets and sets | `workshop/f14.py`, `studio/src/episodes/Helmikuu.tsx` | Ours |
+| The red ring, the door, the blank paper under row 30, the calendar room, the snow, Toko | Our own puppets and sets | `workshop/g14.py`, `studio/src/episodes/Helmikuu.tsx` | Ours |
 | The numbers on the calendar | Libre Caslon Text (Impallari Type) | `workshop/leaves.py` | SIL OFL 1.1 |
 
 - **Music:** our own, era "almanakka": harp in four against wood in three while the calendar is wrong; they agree again when the thirtieth day has been added. Played on VSCO 2 CE instruments (CC0).
 - **Sound:** our own, from filtered noise and VSCO 2 CE percussion. No downloaded effects.
 - **Fonts:** Lilita One, Atkinson Hyperlegible (SIL OFL 1.1).
-- **Guide voice:** Piper, `fi_FI-harri-medium`. **For review only. The owner records the real one.**
+- **Guide voice:** supertonic-3 F1. **For review only. The owner records the real one.**
 
 ## Facts
 | In the film | Source |
