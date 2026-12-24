@@ -11,9 +11,9 @@
 // A part no flesh joins to the rest any more is a Flesh of its own, with the motion it had. Nothing is premade.
 //
 // Pure JS: no three.js, no DOM. A look only: what the gel IS (its circle, its hp) knows nothing of it.
-import { PLACE, carried } from './place.js?v=194';
-import { TUNING } from '../tuning.js?v=194';
-import { SOLIDS, mesh } from './fracture.js?v=194';
+import { PLACE, carried } from './place.js?v=195';
+import { TUNING } from '../tuning.js?v=195';
+import { SOLIDS, mesh } from './fracture.js?v=195';
 
 const C = () => TUNING.death.flesh, X0 = -1.16, L = 2.32, Y0 = 0.9 - 0.45 * L /* (a cube's middle is on a point of the grid, so a quarter turn of it is one of the grid: roll) */, whole = new Map();
 const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
@@ -97,26 +97,26 @@ export class Flesh {
   // how wide a hole takes `v` of the flesh, one 1.7 × as deep as it is wide across half
   wide(v) { return Math.cbrt(v / 4.6); }
   // a shot landed at `p`, flying along (dx, dz): the skin gives first (a dent), and after `give` s it tears and the shot digs
-  // a hole `r` wide and `len` long. `chunk`: what it dug comes out whole
-  hit(p, dx, dz, r, len, chunk = false, dy = 0) { const T = C(); this.dents.push({ p, dx, dy, dz, r, len, chunk, t: 0, cut: false }); if (this.dents.length > T.dent.max) this.dents.shift(); this.still = false; }
+  // a hole `r` wide and `len` long. `chunk`: what it dug comes out whole; `bore` (v195): as wide at its end as at its mouth
+  hit(p, dx, dz, r, len, chunk = false, dy = 0, bore = false) { const T = C(); this.dents.push({ p, dx, dy, dz, r, len, chunk, bore, t: 0, cut: false }); if (this.dents.length > T.dent.max) this.dents.shift(); this.still = false; }
   // the dents' own clock → what came off
   _give(dt) {
     const T = C().dent, out = [];
     for (let i = this.dents.length - 1; i >= 0; i--) {
       const D = this.dents[i]; D.t += dt;
-      if (!D.cut && D.t >= T.give) { D.cut = true; const o = this.cut(D.p, D.dx, D.dz, D.r, D.len, D.chunk, D.dy); out.push(...o.parts); }
+      if (!D.cut && D.t >= T.give) { D.cut = true; const o = this.cut(D.p, D.dx, D.dz, D.r, D.len, D.chunk, D.dy, D.bore); out.push(...o.parts); }
       if (D.t > T.give + T.ring) this.dents.splice(i, 1);
     }
     return out;
   }
   // how deep a dent is now: in, as it gives; then the torn lips spring back out, and ring
   _dent(D) { const T = C().dent, u = D.t - T.give; return u < 0 ? T.deep * Math.sin((D.t / T.give) * Math.PI / 2) : T.deep * Math.exp(-u * T.damp) * Math.cos(u * T.rate); }
-  cut(p, dx, dz, r, len, chunk = false, dy = 0) {
+  cut(p, dx, dz, r, len, chunk = false, dy = 0, bore = false) {
     // (a round, ragged hole in the face it hit, wide at the mouth and narrower in: the body around it, over it too, stays)
-    const A = [p[0] - dx * r * 0.4, p[1] - dy * r * 0.4, p[2] - dz * r * 0.4], L = len + r * 0.4 - r * 0.6, q = [A[0] + dx * L, A[1] + dy * L, A[2] + dz * L], s = Math.random() * 40;
+    const A = [p[0] - dx * r * 0.4, p[1] - dy * r * 0.4, p[2] - dz * r * 0.4], L = len + r * 0.4 - r * 0.6, q = [A[0] + dx * L, A[1] + dy * L, A[2] + dz * L], s = Math.random() * 40, wide = bore ? 1 : 1.12, thin = bore ? 0 : 0.42, rag = bore ? 0.1 : 0.2;
     const f = (x, y, z) => {
       const t = Math.max(0, Math.min(1, ((x - A[0]) * dx + (y - A[1]) * dy + (z - A[2]) * dz) / L)), a = x - A[0] - dx * t * L, b = y - A[1] - dy * t * L, c = z - A[2] - dz * t * L, far = Math.sqrt(a * a + b * b + c * c); if (far > r * 2) return r - far;
-      return r * (1.12 - 0.42 * t) * (1 + 0.2 * Math.sin(x * 9 + s) * Math.sin(y * 10 - s) * Math.sin(z * 9 + s * 2) + 0.07 * Math.sin(x * 23 - s) * Math.sin(y * 21 + z * 19)) - far;
+      return r * (wide - thin * t) * (1 + rag * Math.sin(x * 9 + s) * Math.sin(y * 10 - s) * Math.sin(z * 9 + s * 2) + 0.07 * Math.sin(x * 23 - s) * Math.sin(y * 21 + z * 19)) - far;
     };
     let lump = null;
     if (chunk) { const { M, d, F } = this, G = new Float32Array(F.length).fill(d * 0.5); let n = 0; for (let i = 0; i < M; i++) for (let j = 0; j < M; j++) for (let k = 0; k < M; k++) { const c = (i * M + j) * M + k; if (F[c] < d * 2) { const v = G[c] = Math.max(F[c], d * 0.4 - f(X0 + i * d, Y0 + j * d, X0 + k * d)); if (v < 0) n++; } } if (n * d ** 3 > C().small) lump = { vol: n * d ** 3, at: this.place(...p), flesh: this._own(G, n), chunk: true }; }
@@ -195,7 +195,7 @@ export class Flesh {
     this.n = n; return out;
   }
   // its last moment: from here on what is cut through is apart → the parts it was in
-  end() { this.ending = true; for (const D of this.dents) if (!D.cut) { D.cut = true; this.cut(D.p, D.dx, D.dz, D.r, D.len, false, D.dy); } return this._parts(); }
+  end() { this.ending = true; for (const D of this.dents) if (!D.cut) { D.cut = true; this.cut(D.p, D.dx, D.dz, D.r, D.len, false, D.dy, D.bore); } return this._parts(); }
 
   // where a point of the unit body is now
   place(x, y, z, o = [0, 0, 0]) {

@@ -10,6 +10,8 @@ export default {
   hp: 4,
   speed: 1.5,
   color: 0x22335a,        // near the dark
+  // v195: a pale jaw and belly, as a deep fish has, on the side it bites from, so the dark has a body in it and not only a light (render/gel.js markGel)
+  mark: { kind: 'belly', color: 0xbfe2ea, y: 0.55, tilt: 0.5, soft: 0.14, wave: 0.06, deep: 0.1, solid: 1 },
   bulletColor: null,
   fireInterval: null,
   contact: true,

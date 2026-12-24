@@ -6,7 +6,7 @@
 //
 // g.s.shell is the bubble's hits left (the look reads it); g.s.bolt the
 // seconds of running left. Seeded: w.rng only.
-import { steerTo } from './base.js?v=194';
+import { steerTo } from './base.js?v=195';
 
 export default {
   init(w, g, api) {

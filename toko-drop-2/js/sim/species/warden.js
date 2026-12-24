@@ -1,5 +1,5 @@
 // warden.js — WARDEN, 1.x's shield-bearer (v124; enemy.js:1755-1767,
-// main.js:10703-10720). A teal gel dome that never attacks: the threat is
+// main.js:10703-10720). A cyan gel dome that never attacks: the threat is
 // what it protects. It plods straight at you and stands still once it is
 // close, and every OTHER living body inside its aura shrugs off your shots
 // (the bullet is spent, no damage) — the boss too, never another WARDEN and
@@ -25,7 +25,7 @@
 // per-bullet `w.alive`.
 //
 // Numbers: js/tuning/species/warden.js. Contract: docs/SIM_CONTRACT.md.
-import { TUNING } from '../../tuning.js?v=194';
+import { TUNING } from '../../tuning.js?v=195';
 
 export default {
   init(w, g) {

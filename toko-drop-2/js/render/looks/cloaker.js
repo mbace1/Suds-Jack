@@ -1,6 +1,6 @@
 // cloaker.js — how CLOAKER looks: 1.x's plain satin gel dome (a 1.x
-// BLOB_TYPE with the default silhouette, enemy.js:644-648, 803-806), ice
-// blue 0x66ddee, shaped by the core as every plain blob is — the squash
+// BLOB_TYPE with the default silhouette, enemy.js:644-648, 803-806), lilac
+// (v195) 0xb8a0ff, shaped by the core as every plain blob is — the squash
 // spring, the breath, the smear it drags along the floor — and made
 // TRANSPARENT at birth, as 1.x made it (enemy.js:1206 "shimmer needs live
 // opacity"), so its opacity is the one thing this look drives:
@@ -8,7 +8,7 @@
 //   visible   full presence, opacity 1
 //   cloak     a faint shimmer, 0.14 + 0.05·sin(9·clock) (enemy.js:1860)
 //   decloak   fading back in linearly, 0.14 + 0.86·k over 0.6 s (enemy.js:1871),
-//             strobing a teal glow 0x226677 / black on sin(24·clock) — the
+//             strobing a dim violet 0x504088 / black on sin(24·clock) — the
 //             tell v143 meant and 1.x overwrote in the same frame
 //             (enemy.js:1872, 2689; tuning `look.strobe`, false = 1.x as it
 //             drew). The hit flash and a VOLATILE body's smoulder outrank it.

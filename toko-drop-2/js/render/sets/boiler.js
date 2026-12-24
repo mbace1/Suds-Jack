@@ -8,8 +8,8 @@
 // into the dark. Never along the near side. Every number TUNING.scenery.boiler
 import * as THREE from 'three/webgpu';
 import { Fn, float, vec2, vec3, fract, sin, cos, abs, min, max, mix, smoothstep, length, atan, uv, clamp, fwidth, floor as tfloor, positionWorld, positionLocal, positionGeometry, normalWorld } from 'three/tsl';
-import { GEL_TIME } from '../gel.js?v=194';
-import { noise, seeded, phase, put, merge, groundPlane, edgeLine, frameGeometry, risers, motes, ledgeBlocks, ledgeMesh } from '../kit.js?v=194';
+import { GEL_TIME } from '../gel.js?v=195';
+import { noise, seeded, phase, put, merge, groundPlane, edgeLine, frameGeometry, risers, motes, ledgeBlocks, ledgeMesh } from '../kit.js?v=195';
 
 const v3 = (a) => vec3(...a);
 
@@ -62,7 +62,7 @@ export function boiler(sc, hx, hz) {
     const p = positionWorld.xz, s = p.x.add(p.y).div(H.stripe), tri = abs(fract(s).sub(0.5)).mul(2), aa = fwidth(s).mul(2);
     const yel = smoothstep(float(0.5).sub(aa), float(0.5).add(aa), tri);
     const wear = smoothstep(0.55, 0.85, noise(p.mul(2.7))).mul(0.55);
-    return mix(mix(v3(H.black), v3(H.yellow), yel), v3(H.worn), wear);
+    return mix(mix(v3(H.black), v3(H.yellow), yel), v3(H.worn), wear).mul(sc.edgeK.mul(0.75).add(0.25));   // v195: with the rail, once the walls have left it
   })();
   const band = sc._add(new THREE.Mesh(frameGeometry(hx, hz, ew, bw, 0), bandMat));
   band.position.y = -0.006; band.renderOrder = 1;
@@ -81,7 +81,7 @@ export function boiler(sc, hx, hz) {
       const grime = noise(vec2(along.mul(1.7), y.mul(3))).mul(0.25).add(0.8).mul(mix(float(Wl.footDark), float(1), smoothstep(0, 0.4, y)));
       return mix(v3(Wl.steel).mul(grime).add(v3(Wl.rivet).mul(rivet)), v3(Wl.cap), top);
     })();
-    wm.emissiveNode = Fn(() => v3(Wl.glow).mul(float(1).sub(smoothstep(0, Wl.glowH, positionWorld.y)).mul(Wl.footGlow))
+    wm.emissiveNode = Fn(() => v3(Wl.glow).mul(float(1).sub(smoothstep(0, Wl.glowH, positionWorld.y)).mul(Wl.footGlow).mul(sc.edgeK))
       .mul(float(1).sub(smoothstep(0.55, 0.85, normalWorld.y))))();
     ledgeMesh(sc, ledgeBlocks(hx, hz, Wl, 101), wm);
   }

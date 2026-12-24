@@ -11,11 +11,11 @@
 // draws, so every step's position, every shot and every shot's path must
 // match 1.x's frame for frame.
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=194';
-import { makeRng } from '../../js/sim/rng.js?v=194';
-import { TUNING as T } from '../../js/tuning.js?v=194';
-import { waveScale } from '../../js/sim/director/arcade.js?v=194';
-import look, { pose } from '../../js/render/looks/botfly.js?v=194';
+import { createWorld, step, api } from '../../js/sim/world.js?v=195';
+import { makeRng } from '../../js/sim/rng.js?v=195';
+import { TUNING as T } from '../../js/tuning.js?v=195';
+import { waveScale } from '../../js/sim/director/arcade.js?v=195';
+import look, { pose } from '../../js/render/looks/botfly.js?v=195';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
@@ -108,8 +108,8 @@ function oracle(steps, { x, z, rng, heroAt, speedMult = 1, intervalMult = 1, hit
 
 // ── the CFG row and its own numbers ──────────────────────────────────
 {
-  check('CFG: radius 0.5, hp 2, speed 2.0, body 0xff55bb, bullets 0xff66ee, every 3.8 s (1.x enemy.js:594)',
-    S.radius === 0.5 && S.hp === 2 && S.speed === 2.0 && S.color === 0xff55bb && S.bulletColor === 0xff66ee && S.fireInterval === 3.8);
+  check('CFG: radius 0.5, hp 2, speed 2.0, body 0xff80cc, bullets 0xff66ee, every 3.8 s (1.x enemy.js:594)',
+    S.radius === 0.5 && S.hp === 2 && S.speed === 2.0 && S.color === 0xff80cc && S.bulletColor === 0xff66ee && S.fireInterval === 3.8);
   check('its own body, no contact damage, HOLDER, an AIMED biter, "pink Botfly" (1.x enemy.js:745, main.js:2408-2420, 5042, tuning.js:307, 510)',
     S.family === 'custom' && S.contact === false && S.role === 'HOLDER' && S.revenge === 'AIMED' && S.deathLabel === 'pink Botfly' && S.name === 'BOTFLY');
   check('the orbit: holds 8 ± 1.5, radial 1, the drift 0.8 in a sign drawn 50/50 (1.x enemy.js:2283-2287, 1235)',
@@ -459,7 +459,7 @@ function oracle(steps, { x, z, rng, heroAt, speedMult = 1, intervalMult = 1, hit
   v.squash.add(v.body); v.root.add(v.squash);
   look.reset(v);
   check('the look builds its own body: one gel of 1.x\'s omega family (uRadius 0.5, wobble 0.35, roughness 0.04, transmission 0.40)',
-    v.own === true && matArgs[0] === 0xff55bb && matArgs[1] === 'omega' && matArgs[2] === 0.5 && matArgs[3].wobble === 0.35
+    v.own === true && matArgs[0] === 0xff80cc && matArgs[1] === 'omega' && matArgs[2] === 0.5 && matArgs[3].wobble === 0.35
     && near(v.mat.roughness, 0.04) && near(v.mat.transmission, 0.40) && v.ball.material === v.mat);
   check('no hit ripple and no death thrash (1.x: blob bodies only) — the core sees no gel handle, the look keeps it', v.mat.gel === undefined && v.gel && v.gel.hit);
   const pos = v.ball.geometry.getAttribute('position');

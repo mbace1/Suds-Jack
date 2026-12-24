@@ -15,30 +15,32 @@
 // that springs in and fades (splats.js). Views are pooled per species, so a
 // gel's material is built once and reused, never compiled mid-fight.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=194';
+import { TUNING } from '../tuning.js?v=195';
 import * as TSL from 'three/tsl';
-import { gelMaterial, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=194';
-import { LOOKS } from './looks/index.js?v=194';
-import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=194';
-import { JellyBody } from './jelly.js?v=194';
-import { Juice } from './juice.js?v=194';
-import { ArenaLight } from './light.js?v=194';
-import { toSdf } from './sdf.js?v=194';
-import { PickupView } from './pickups.js?v=194';
-import { ChallengeView } from './challenge.js?v=194';
-import { PostView } from './posts.js?v=194';
-import { SlamView } from './slam.js?v=194';
-import { HintView } from './hints.js?v=194';
-import { Goo } from './goo.js?v=194';
-import { clearAt } from './goo-sim.js?v=194';
-import { Tear } from './tear.js?v=194';
-import { PLACE, setPlace } from './place.js?v=194';
-import { Flesh } from './flesh.js?v=194';
-import { Clear, CLEAR_SUN, CLEAR_SKY, warmInside } from './clear.js?v=194';
-import { Water } from './water.js?v=194';
-import { mult as heatMult } from '../sim/heat.js?v=194';
-import { CALM } from './kit.js?v=194';
-import { strands as liveStrands } from '../sim/formation.js?v=194';
+import { gelMaterial, markGel, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=195';
+import { LOOKS } from './looks/index.js?v=195';
+import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=195';
+import { JellyBody } from './jelly.js?v=195';
+import { Juice } from './juice.js?v=195';
+import { ArenaLight } from './light.js?v=195';
+import { toSdf } from './sdf.js?v=195';
+import { PickupView } from './pickups.js?v=195';
+import { ChallengeView } from './challenge.js?v=195';
+import { PostView } from './posts.js?v=195';
+import { SlamView } from './slam.js?v=195';
+import { HintView } from './hints.js?v=195';
+import { Goo } from './goo.js?v=195';
+import { closedBox, onFloor } from './closing.js?v=195';
+import { clearAt } from './goo-sim.js?v=195';
+import { Tear } from './tear.js?v=195';
+import { PLACE, setPlace } from './place.js?v=195';
+import { Flesh } from './flesh.js?v=195';
+import { Shots } from './shots.js?v=195';
+import { Clear, CLEAR_SUN, CLEAR_SKY, warmInside } from './clear.js?v=195';
+import { Water } from './water.js?v=195';
+import { mult as heatMult } from '../sim/heat.js?v=195';
+import { CALM } from './kit.js?v=195';
+import { strands as liveStrands } from '../sim/formation.js?v=195';
 
 const T = TUNING;
 const B = T.blob, D = T.death;
@@ -61,10 +63,11 @@ const BULLET_Y = 0.45;
 
 // v192: how far past the floor a point is (over 0: nothing under it), where the floor has an end that is no wall: the
 // edge of a shaped floor (sim/shape.js), the open wells of a plain one (sim/posts.js `pit`, whose rails still stand)
-const _edge = { region: null, pits: [], walls: true, sdf(x, z) { let d = this.region ? this.region.sdf(x, z) : -99; for (const p of this.pits) d = Math.max(d, p.r - Math.hypot(x - p.x, z - p.z)); return d; } };
-function edgeOf(w) {
-  _edge.region = w.region ?? null; _edge.walls = !w.region; _edge.pits.length = 0; for (const p of w.posts ?? []) if (p.pit) _edge.pits.push(p);
-  return _edge.region || _edge.pits.length ? _edge : null;
+const _edge = { region: null, pits: [], box: null, walls: true, sdf(x, z) { let d = this.region ? this.region.sdf(x, z) : -99; if (this.box) d = Math.max(d, this.box.sdf(x, z)); for (const p of this.pits) d = Math.max(d, p.r - Math.hypot(x - p.x, z - p.z)); return d; } };
+// v195: and the walls that have come in from where the floor was built (`hx`, `hz`): what lies past them has nothing under it
+function edgeOf(w, hx, hz) {
+  _edge.region = w.region ?? null; _edge.box = closedBox(w, hx, hz); _edge.walls = !w.region && !_edge.box; _edge.pits.length = 0; for (const p of w.posts ?? []) if (p.pit) _edge.pits.push(p);
+  return _edge.region || _edge.box || _edge.pits.length ? _edge : null;
 }
 
 export class Actors {
@@ -147,6 +150,7 @@ export class Actors {
     this.bullets.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.bullets.count = 0; this.bullets.frustumCulled = false;
     scene.add(this.bullets);
+    this.shots = new Shots(scene);   // v195: what the pods fire, a shape each, and their pops at the muzzle
     // v103: a corpse that bites warns first (sim/world.js plantSeed): a SEED on the corpse, swelling and
     // blinking toward the shot, and a bar on the floor along every line a bullet will take, growing out —
     // solid, in the corpse fire's own colour, no glow
@@ -306,6 +310,7 @@ export class Actors {
       v.mat = gelMaterial(S.color, fam, 1);
       v.body = new THREE.Mesh(this.geo[fam], v.mat);
     }
+    if (S.mark) markGel(v.mat, S.mark);   // v195: its second tone, inside (gel.js)
     v.shape = !v.own && S.family !== 'cube' ? (B.shapes[kind] || B.shape) : null;
     squash.add(v.body); root.add(squash);
     v.style = this.gels; v.look = this.look;
@@ -319,7 +324,7 @@ export class Actors {
   // the species first appears and drawn once out of sight so the pipeline is
   // compiled then, not at the first slice (a WebGPU compile mid-fight stalls)
   _jellyMat(kind) {
-    const mat = gelMaterial(T.species[kind].color, 'blob', 1, { wobble: 0 });
+    const mat = gelMaterial(T.species[kind].color, 'blob', 1, { wobble: 0 }); if (T.species[kind].mark) markGel(mat, T.species[kind].mark);
     this.jellyMats.set(kind, mat);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 0.01, 0, 0, 0, 0, 0.01]), 3));
@@ -455,7 +460,7 @@ export class Actors {
   }
   _warmFx(on) {
     const hv = this.hero;
-    this.light.warm(on);
+    this.light.warm(on); this.shots.warm(on);
     for (const m of [hv.halo, hv.muzzle, hv.ghosts[0].mesh]) m.visible = on;
     if (!on) return;
     hv.halo.material.opacity = 0; hv.muzzle.material.opacity = 0; hv.ghosts[0].fade.value = 0;
@@ -514,7 +519,7 @@ export class Actors {
     this.caustics.count = 0;
     // v127: and what sync fills afresh every frame from the world — on the title nothing syncs, so these held the
     // run's last frame (its bullets in the air, the corpse fire's seeds and lines, the lobs and the puddles)
-    this.bullets.count = 0; this.seeds.count = this.ticks.count = this.heads.count = 0; this.lobMesh.count = this.hazMesh.count = 0;
+    this.bullets.count = 0; this.shots.reset(); this.seeds.count = this.ticks.count = this.heads.count = 0; this.lobMesh.count = this.hazMesh.count = 0;
     this.pickups.reset();
     this.challenge.reset();
     this.posts.reset();
@@ -533,7 +538,7 @@ export class Actors {
     hv.root.position.set(0, 0, 0); hv.root.scale.set(1, 1, 1); hv.squash.scale.set(1, 1, 1); hv.root.visible = true;
     hv.mat.opacity = T.heroLook.opacity;
     for (const g of hv.ghosts) { g.life = 0; g.mesh.visible = false; }
-    hv.muzzleT = 0; hv.muzzle.visible = false; hv.halo.visible = false;
+    hv.muzzleT = 0; hv.muzzle.visible = false; hv.halo.visible = false; this.shots.reset();
   }
 
   // the sim's events that only the view cares about
@@ -581,6 +586,8 @@ export class Actors {
       slot.life = G.life; slot.mesh.position.set(e.x, 0, e.z); slot.mesh.visible = true;
       slot.sq.copy(this.hero.squash.scale);   // v76: the body's squash of the moment
       if (this.light.bursts.length < T.light.arena.burstCap) this.light.bursts.push({ x: e.x, z: e.z, r: G.streak.r, k: G.streak.k, life: G.streak.life, max: G.streak.life, hex: G.color });   // and light on the floor under it
+    } else if (e.type === 'shot' && !e.round && this.shots.has(e.fam)) {
+      this.shots.fire(e.fam, e.x, e.z, e.dx, e.dz);   // v195
     } else if (e.type === 'shot' && !e.round) {
       const M = T.heroLook.muzzle, hv = this.hero;
       hv.muzzle.position.set(e.x, M.y, e.z); hv.muzzleT = M.life; hv.muzzle.visible = true;
@@ -635,7 +642,7 @@ export class Actors {
   }
   // the flesh's code and its two solids, run once while the game loads: cold, the first shot at a big body cost ~5x a warm one
   static warmFlesh() { for (const fam of ['blob', 'cube']) { const f = new Flesh(fam); for (let i = 0; i < 12; i++) { const p = f.meet(0, 0.7, (i % 5 - 2) * 0.2, 1, 0); if (p) f.hit(p, 1, 0, 0.1, 0.25, i === 3); f.punch([0, 0.7, 0], 1, 0, 0, 0.5); for (let k = 0; k < 6; k++) f.step(1 / 60, 1); f.skin(); } f.split([0, 0, 0], 1, 0); f.end(); f.skin(); } }
-  _heal(v) { v.how = v.side = v.faced = null; if (v.flesh) { v.flesh = null; v.jelly.mesh.geometry = v.jelly.geo; } this._unclear(v); }
+  _heal(v) { v.how = v.side = v.faced = v.mark = null; if (v.flesh) { v.flesh = null; v.jelly.mesh.geometry = v.jelly.geo; } this._unclear(v); }
   // v194: a big body drawn as real gelatin (clear.js): its own material while it is one, out of a few kept for the next
   _clearOf() { return (this.clears ??= []).pop() ?? new Clear(); }
   _unclear(v) { if (v.clear) { v.jelly.mesh.material = v.skin; this.clears.push(v.clear); v.clear = v.skin = null; } }
@@ -666,14 +673,28 @@ export class Actors {
     const { back, d, unit } = this._line(v, wx, wz); v.unit = unit;
     // the shots pepper the face they hit: of a few heights on it, the one least dug already; now and then one takes a
     // chunk off the edge at the top. How wide a hole is goes by how much of it each of its shots takes
-    const B = C.breaks, how = v.how ??= this._how(), side = v.side ??= Math.random() < 0.5 ? 1 : -1, along = Math.random() < B.along ? B.line[how] : null, chunk = Math.random() < C.chunk * PLACE.chunk * (B.line[how] ? 0.4 : 1), aim = (h, o) => { const P = back(e.x - wz * o * unit, h * J.high * unit, e.z + wx * o * unit), q = F.meet(P[0], P[1], P[2], d[0], d[2], d[1]); return q && { q, far: q[0] * d[0] + q[1] * d[1] + q[2] * d[2] }; }; let best = null;
-    if (chunk) best = aim(C.edge, 0); else for (let i = 0; i < 4; i++) { const o = along ? rand(...along.o) * side : rand(-C.wander, C.wander), b = aim(along ? rand(...along.h) - (along.slope ?? 0) * o * side / J.high : rand(...C.high), o); if (b && (!best || b.far < best.far)) best = b; }
+    // v195: a pod's shot leaves its own hole (TUNING.shots.of[…].hole), × the bare gun's; where each goes is `_mark`'s
+    const H = T.shots.of[e.fam]?.hole, B = C.breaks, how = v.how ??= this._how(), side = v.side ??= Math.random() < 0.5 ? 1 : -1, along = Math.random() < B.along ? B.line[how] : null, chunk = Math.random() < C.chunk * PLACE.chunk * (B.line[how] ? 0.4 : 1) * (H?.chunk ?? 1), aim = (h, o) => { const P = back(e.x - wz * o * unit, h * J.high * unit, e.z + wx * o * unit), q = F.meet(P[0], P[1], P[2], d[0], d[2], d[1]); return q && { q, far: q[0] * d[0] + q[1] * d[1] + q[2] * d[2] }; };
+    const spot = () => { const o = along ? rand(...along.o) * side : rand(-C.wander, C.wander); return [along ? rand(...along.h) - (along.slope ?? 0) * o * side / J.high : rand(...C.high), o]; };
+    const r0 = Math.max(C.cut[0] / unit, Math.min(C.cut[1] / unit, F.wide(C.share * F.n0 * F.d ** 3 / Math.max(1, g.maxHp)))); let best = null;
+    if (chunk) best = aim(C.edge, 0); else if (H?.same || H?.row) best = this._mark(v, e.fam, H, spot, aim, r0); else for (let i = 0; i < 4; i++) { const b = aim(...spot()); if (b && (!best || b.far < best.far)) best = b; }
     best ??= aim(0.5, 0) ?? aim(0.25, 0);
-    const p = best?.q, r = Math.max(C.cut[0] / unit, Math.min(C.cut[1] / unit, F.wide(C.share * F.n0 * F.d ** 3 / Math.max(1, g.maxHp)))) * (chunk ? C.big : 1), to = this._toWorld(v), at = [e.x, 0.5, e.z];
-    if (p) { F.hit(p, d[0], d[2], r, r * C.deep, chunk, d[1]); F.punch(p, ...d.map((k) => k * C.punch / unit), C.reach / unit); to(...p, at); v.shot = [wx, wz]; }
+    const p = best?.q, r = r0 * (chunk ? C.big : H?.wide ?? 1), len = chunk || !H ? r * C.deep : H.through ? Math.min(H.through, g.r / unit * 2.4) : r0 * C.deep * H.deep, to = this._toWorld(v), at = [e.x, 0.5, e.z];
+    if (p) { F.hit(p, d[0], d[2], r, len, chunk, d[1], !chunk && !!H?.through); F.punch(p, ...d.map((k) => k * C.punch / unit), C.reach / unit); to(...p, at); v.shot = [wx, wz]; }
     // what the shot dug out sprays back out of the hole
     const G = C.goo; this.goo?.spray(at[0], at[1], at[2], G.n, C.clear.kinds[v.kind]?.goo ?? v.S.color, { dx: -vx / vl, dz: -vz / vl, cone: G.cone, speed: G.speed, up: G.up, size: G.size });
     return true;
+  }
+  // v195: where the next hole goes for a pod that leaves a mark of its own: `same` shots down one hole before it starts
+  // another (BURST), or a `row` of them stitched across the face, that many holes' widths apart, then the next row (RAPID)
+  _mark(v, fam, H, spot, aim, r) {
+    let M = v.mark; if (M?.fam !== fam) M = v.mark = { fam, n: 0, h: 0, o: 0, way: Math.random() < 0.5 ? 1 : -1 };
+    for (let k = 0; k < 6; k++) {
+      if (M.n <= 0) { const [h, o] = spot(); M.h = h; M.way = -M.way; M.o = H.row ? -M.way * H.half : o; M.n = H.same ?? Math.ceil(2 * H.half / (H.row * r)) + 1; }
+      const b = aim(M.h, M.o); M.n--; if (H.row) M.o += M.way * H.row * r; if (b) return b;
+      if (H.same) M.n = 0;   // (it is through: another hole)
+    }
+    return null;
   }
   // v193: a dying boss's flesh gives way on its own: one wide bite in from the rim at angle `a`, `cut` × its radius
   _biteAt(v, a, e, cut) {
@@ -693,7 +714,7 @@ export class Actors {
     const C = D.flesh, kind = v.kind, fam = v.fam ?? v.jelly.fam, as = v.skin ?? v.jelly?.mesh.material; let mat = v.mesh ? v.skin : null;
     if (!mat) {   // its own colour, as deep as its body's was (a bigger body is a deeper one)
       const key = `${kind}|${this.look}|${as.color.getHex()}`; mat = (this.gobMats ??= new Map()).get(key);
-      if (!mat) { mat = gelMaterial(T.species[kind].color, fam, 1, { wobble: 0 }); mat.color.copy(as.color); if (as.attenuationColor && mat.attenuationColor) { mat.attenuationColor.copy(as.attenuationColor); mat.attenuationDistance = as.attenuationDistance; } const U = as.userData.u, W = mat.userData.u; if (U && W) for (const k of ['core', 'coreColor']) if (U[k]) { if (U[k].value?.copy) W[k].value.copy(U[k].value); else W[k].value = U[k].value; } this.gobMats.set(key, mat); }
+      if (!mat) { mat = gelMaterial(T.species[kind].color, fam, 1, { wobble: 0 }); if (T.species[kind].mark) markGel(mat, T.species[kind].mark); mat.color.copy(as.color); if (as.attenuationColor && mat.attenuationColor) { mat.attenuationColor.copy(as.attenuationColor); mat.attenuationDistance = as.attenuationDistance; } const U = as.userData.u, W = mat.userData.u; if (U && W) for (const k of ['core', 'coreColor']) if (U[k]) { if (U[k].value?.copy) W[k].value.copy(U[k].value); else W[k].value = U[k].value; } this.gobMats.set(key, mat); }
     }
     // drawn at its body's own scale: how deep light goes into a gel is told by its mesh's scale (gel.js)
     const u = v.at?.s.x ?? 1 / _fp.setFromMatrixScale(v.jelly.mesh.matrixWorld).x, at = { s: new THREE.Vector3(u, u, u), o: new THREE.Vector3() };
@@ -924,7 +945,7 @@ export class Actors {
 
   sync(w, alpha, time) {
     this._frame = (this._frame ?? 0) + 1;
-    this.edge = edgeOf(w);   // v192: a floor that is a shape has an edge, and an open well a rim, torn jelly falls off (render/tear-sim.js)
+    this.edge = edgeOf(w, this.hx, this.hz);   // v192: a floor that is a shape has an edge, and an open well a rim, torn jelly falls off (render/tear-sim.js)
     // the hero
     const h = w.hero, hv = this.hero, L = T.heroLook;
     setPlace(w, this.placeLook);   // v191: how torn jelly behaves here
@@ -1013,10 +1034,11 @@ export class Actors {
 
     // bullets
     const bm = this.bullets;
-    let n = 0;
+    let n = 0; this.shots.begin();
     const BD = T.bullets.look.draw, CL = T.goo.clear.on && this.camera ? T.goo.clear : null, cam = this.camera?.position;
     for (const bl of w.bullets) {
       const x = bl.px + (bl.x - bl.px) * alpha, z = bl.pz + (bl.z - bl.pz) * alpha;
+      if (bl.hero && this.shots.has(bl.fam)) { this.shots.put(bl, x, BULLET_Y, z); continue; }   // v195: a pod's own shape
       const s = bl.r * (bl.hero ? BD.hero : BD.gel);   // drawn bigger than it hits: what you dodge is never smaller than what hurts
       // v189: a gel's shot is drawn nearer the camera along its own line to it, and smaller by as much: the same dot on
       // the screen, over whatever flies (TUNING.goo.clear.shots)
@@ -1028,7 +1050,7 @@ export class Actors {
       this._c.setHex(bl.color); this.bCol.setXYZ(n, this._c.r, this._c.g, this._c.b);
       n++;
     }
-    bm.count = n;
+    bm.count = n; this.shots.end();
     bm.instanceMatrix.needsUpdate = true;
     this.bCol.needsUpdate = true;
     // v103: the corpse fire waiting to bite: its seed, and a bar along each line it will fire down
@@ -1088,6 +1110,7 @@ export class Actors {
     this.pickups.sync(w, alpha, time);
     this.challenge.sync(w, alpha, time);
     this.posts.sync(w, alpha, time);
+    this.posts.sink(this.closed > 0 ? _edge.box : null, (this.closed ?? 0) * T.closing.depth, this.camera?.position);   // v195: what stands on the floor that closed off went down with it
     this.slams.sync(w, alpha, time);
     this.hints.sync(w, alpha, time, this.camera);
     this.goo?.setBodies(w, alpha);
@@ -1107,7 +1130,7 @@ export class Actors {
     for (const z of w.hazards) {
       if (z.kind === 'poison') continue;          // 1.x's poison is invisible; the poured trail is the read
       if (k >= 96) break;
-      const s = z.r * (0.94 + 0.06 * Math.sin(time * 5 + z.x)) * Math.min(1, z.life / 0.4, (z.max - z.life) / 0.15 + 0.2);
+      const s = z.r * (0.94 + 0.06 * Math.sin(time * 5 + z.x)) * Math.min(1, z.life / 0.4, (z.max - z.life) / 0.15 + 0.2) * (onFloor(z.x, z.z) > 0.5 ? 1 : 0);   // (v195: none lies where the floor has gone)
       this._m.makeScale(s, 1, s).setPosition(z.x, 0.015, z.z);
       this.hazMesh.setMatrixAt(k, this._m); this.hazMesh.setColorAt(k, this._c.setHex(z.color)); k++;
     }
@@ -1279,6 +1302,7 @@ export class Actors {
       g.mesh.scale.set(k * g.sq.x, k * g.sq.y, k * g.sq.z);
       g.mesh.visible = g.life > 0;
     }
+    this.shots.step(dt);
     if (hv.muzzleT > 0) {
       hv.muzzleT -= dt;
       const t = Math.max(0, hv.muzzleT / L.muzzle.life);
@@ -1317,7 +1341,9 @@ export class Actors {
       c.age += dt;
       c.vy -= D.gravity * dt;
       c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt;
-      if (c.y < c.s * 0.5) {
+      // v195: past the floor's edge there is nothing to land on (it lay on the void)
+      if (c.off ||= !!this.edge && c.y < c.s * 0.5 && this.edge.sdf(c.x, c.z) > c.s * 0.5) { c.rest = false; if (c.y < -c.s) { this.chunks.splice(i, 1); continue; } }
+      else if (c.y < c.s * 0.5) {
         c.y = c.s * 0.5;
         if (c.vy < 0) {
           const vin = -c.vy;
