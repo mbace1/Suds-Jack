@@ -18,8 +18,8 @@ import {
   attribute, varying, vec2, vec3, vec4, float, uniform, texture3D, Fn, Loop, exp, clamp, dot, min, max, abs, mix, normalize, refract, smoothstep, fract, sin,
   materialReference, positionWorld, normalWorld, cameraPosition, modelWorldMatrixInverse, modelWorldMatrix, cameraViewMatrix, screenUV, screenCoordinate, viewportSharedTexture, viewportSafeUV,
 } from 'three/tsl';
-import { TUNING } from '../tuning.js?v=196';
-import { GEL_SUN } from './gel.js?v=196';
+import { TUNING } from '../tuning.js?v=197';
+import { GEL_SUN } from './gel.js?v=197';
 
 const _white = new THREE.Color(1, 1, 1), C = () => TUNING.death.flesh.clear, X0 = -1.16, L = 2.32, Y0 = 0.9 - 0.45 * L, NL = 21, FAR = 3;
 // how many steps a ray takes through a body: fewer on a device that has stepped its picture down (setClearSteps)

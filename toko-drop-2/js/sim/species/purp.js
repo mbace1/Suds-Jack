@@ -68,7 +68,7 @@
 // shockwave rattles it while it waits, its own or another's: the core's shock
 // skips a body in the wait, as 1.x had nothing there yet to rattle
 // (main.js:4518-4529).
-import { cubeInit, cubeCarry, cubeFlop } from './redd.js?v=196';
+import { cubeInit, cubeCarry, cubeFlop } from './redd.js?v=197';
 
 const TAU = Math.PI * 2;
 
@@ -131,7 +131,7 @@ export default {
       const d = C.dist[0] + w.rng.next() * (C.dist[1] - C.dist[0]);
       pts.push([g.x + Math.cos(a) * d, g.z + Math.sin(a) * d]);
     }
-    const out = Math.min(n, api.childrenAllowed(w));
+    const out = Math.min(n, w.mode !== 'campaign' && w.world && api.T.waves.shapes.on ? C.cap : Infinity, api.childrenAllowed(w));   // v197 `cap`: up to 45 filled the floor for one body; the shapes do that now
     const speedMult = g.speedMult * (g.affix === 'swift' ? api.T.variants.swiftSpeed : 1);
     const wait = api.T.blob.death;
     for (let j = 0; j < out; j++) {

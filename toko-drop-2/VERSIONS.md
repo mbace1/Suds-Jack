@@ -19,6 +19,23 @@
     Never `--no-verify`.
 -->
 
+## v197 — 2026-12-24
+**Waves with a shape, from every side**
+- **FLOOD.** One small kind pours in along a whole wall, and then it is quiet.
+- **PINCER.** Two packs land on opposite walls at the same time.
+- **LINE.** Three or four shooters of one kind stand ranked along a wall, a few small ones in front.
+- **World 1 teaches them one at a time**, on waves 3, 4 and 6. Past it a world draws one on most of its waves, never the same one twice running, and a shaped wave holds three kinds at most, so you can read it. (Owner, 22 Dec: "Enemy waves and designs aren't all working"; 23 Dec: small bodies in clear shapes first, tougher giants tried after.)
+- **Waves come from every side.** Measured over 368 waves, 301 used to open on the right. Now each wall gets about a quarter.
+- **The floor is empty less often.** The time with two bodies or fewer up is down from 55% to 43% of a run. It is about as hard as before: an average bot is hit 0.49 times a wave, against 0.45 in v195.
+- **Four gels act sooner in ARCADE.** STEAMA vents within two seconds, SKATA lines up on you every second bounce, GLOWA bites from further out, and PURP's brood stops at eight. The campaign's rooms, and so their grades, are as they were.
+- **The river is ink blue down the middle and the deep is blue.** The gels, the shots and the hero stand out from them. The deep's fish are fewer and fainter; they were the size of its shots.
+- **TODAY and THIS WEEK are filled in to the end of 2027.** Every room was played by the bots first, as before.
+- ARCADE bests carry on from v196, which started them again earlier today.
+- `TUNING.waves.shapes.on: false` plays the old waves.
+- Cache tokens `?v=196` → `?v=197`; HUD label → `2.0 · v197`
+
+---
+
 ## v196 — 2026-12-24
 **Weapons that play differently, and floors that let you see**
 - **LASER goes through.** One shot hits every body in its line, once each, for 2. A plate, a bubble or a pillar still stops it. It used to be the bare gun in red.
