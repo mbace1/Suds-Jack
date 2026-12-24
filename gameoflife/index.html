@@ -19,7 +19,7 @@
     /* A quiet research terminal: cold, sparse, monospace, with the picture seen
        through a slightly curved screen (js/crt.js). One phosphor colour carries
        every live element — set from the status line, stored in --accent. */
-    :root { --accent: #35e8d8; --accent-dim: #7fd8d0; }
+    :root { --accent: #35e8d8; --accent-dim: #7fd8d0; --top: 40px; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { background: #06070a; min-height: 100%; }
     body {
@@ -29,7 +29,7 @@
                    'Yu Gothic', 'MS Gothic', monospace;
       color: #d6d9dd;
       display: flex; justify-content: center;
-      padding: 40px 16px 48px;
+      padding: var(--top) 16px 48px;
     }
     #app {
       width: 100%; max-width: 560px;
@@ -37,9 +37,12 @@
          the title floats to the middle instead of packing against the top
          (main's iteration-33 centring, re-hung on the terminal's own markup:
          the offering group floats, the status line holds the bottom) */
-      min-height: calc(100vh - 88px);
+      min-height: calc(100vh - 48px - var(--top));
       display: flex; flex-direction: column;
     }
+    /* the arcade's HUB button owns the top left corner of every page, 82px wide
+       and 54px deep. Wherever the column reaches that far left, start below it. */
+    @media (max-width: 760px) { :root { --top: 66px; } }
     .offer { margin-top: auto; }
     .hub-footer { margin-bottom: auto; }
     .exp { margin-top: 0; }
@@ -188,6 +191,14 @@
       .hub-header { margin-bottom: 10px; }
       .rule { margin: 8px 0; }
     }
+    /* sideways there is no height to spare under the HUB button, so step beside
+       it; an upright phone this short has the opposite problem and goes under */
+    @media (max-height: 560px) and (max-width: 760px) and (orientation: landscape) {
+      body { padding-left: 94px; }
+    }
+    @media (max-height: 560px) and (orientation: portrait) {
+      body { padding-top: var(--top); }
+    }
 
     /* the nature-note inside an experience keeps its living green: it is the
        one line that points away from the screen, so it should not look like
@@ -207,7 +218,7 @@
   <main id="app"></main>
   <!-- the arcade shell: a home button and a controller way back -->
   <script type="module" src="../hub/shell.js?v=43"></script>
-  <script type="module" src="js/main.js?v=42"></script>
+  <script type="module" src="js/main.js?v=43"></script>
   <script>
     // Offline matters more here than in most apps: this one sends you outdoors,
     // and outdoors is where the signal stops. Registered on https only (or with

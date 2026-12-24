@@ -41,6 +41,7 @@ Roadmap section of `README.md`. `EXPERIENCES.md` is still the bar for one piece.
 ## The work, in order
 
 ### Step 1. Repairs
+*Built 2026-12-24 as v41 on the development branch. Not live until it is deployed.*
 Move the HUB button clear of the title and the picture. Stop the bright scenes
 burning out. Run the three gates in CI. Correct `CLAUDE.md`, which describes the
 curved screen and the accent colour in two conflicting ways.
@@ -101,7 +102,7 @@ two taps away.
 - A quiet sound of its own for each place.
 - A fact check of every text. Known suspects: Freud leaving marine biology "for
   good" after the eels (`eel`), and how firmly Hooper's rule is stated (`hedge`).
-- A native read of the Finnish (owner) and the Japanese (reader needed).
+- A native read of the Finnish (owner) and the Japanese (reader found, for later).
 
 ### Step 7. People
 Five people play for a week without help. Fix what they trip over, then release 2.0.
@@ -118,4 +119,5 @@ toy, a mycelium maze.
 
 ## Open for the owner
 1. Is there a Sheet with notes from this game, and has anyone written one?
-2. Who can read the Japanese?
+   *Owner, 2026-12-24: not known. Worth opening the Sheet once to look.*
+2. Who can read the Japanese? *A reader exists; that read comes later (Step 6).*

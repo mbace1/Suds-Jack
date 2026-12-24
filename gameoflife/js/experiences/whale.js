@@ -11,14 +11,14 @@
 // luminescent cyan and breaking the frame — the only light down there is alive.
 // Revert: find something fallen and see what is eating it.
 
-import { PixelScreen, bayer, rampDither, shade } from '../pixel.js?v=42';
-import { PAL } from '../palette.js?v=42';
+import { PixelScreen, bayer, rampDither, shade } from '../pixel.js?v=43';
+import { PAL } from '../palette.js?v=43';
 
 // the water column, dark → darker; the surface is the only lit thing
 const SEA = ['#04070d', '#071019', '#0b1c2b', '#12303f', '#1d4a5c', '#2f6d80'];
 const BONE = ['#5a5f63', '#7d8288', '#a3a8ad', '#c8ccd0'];
 const FLESH = ['#2e2c30', '#43404a', '#57535f'];
-const LUX = PAL.CYAN_LUX, LUX_HI = '#c8fbf4';
+const LUX_HI = '#c8fbf4';   // the core; the lamp itself is PAL.CYAN_LUX, read live
 
 // each stage of the fall: how deep we are, and how long the body has been down
 const STAGES = [
@@ -199,7 +199,7 @@ export const whale = {
         const dim = '#0e4a4a';
         scr.px(x - 1, y, 1, 1, dim); scr.px(x + 1, y, 1, 1, dim);
         scr.px(x, y - 1, 1, 1, dim); scr.px(x, y + 1, 1, 1, dim);
-        scr.px(x, y, 1, 1, i % 3 ? LUX : LUX_HI);
+        scr.px(x, y, 1, 1, i % 3 ? PAL.CYAN_LUX : LUX_HI);
       }
       if (life > 2.4) {
         // the bone-eating worms: a red-plumed lawn along the ribs, and their
@@ -215,7 +215,7 @@ export const whale = {
           for (let i = 0; i < 9; i++) {
             const rise = ((now / 34 + i * 26) % 120);
             scr.px(96 - 34 + i * 9 + Math.sin(now / 420 + i) * 4, cy - 14 - rise, 1, 2,
-              i % 3 ? LUX : LUX_HI);
+              i % 3 ? PAL.CYAN_LUX : LUX_HI);
           }
         }
       }

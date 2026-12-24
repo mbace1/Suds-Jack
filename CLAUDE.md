@@ -2222,7 +2222,10 @@ canvas; what reaches the page is that canvas presented through a WebGL quad with
 **barrel distortion** (`CURVE` 0.075) **overscanned** by `1/(1+CURVE)` so the picture
 fills the bezel and only the corners round off (without it, black bands frame every
 scene), **one scanline per source row**, a **phosphor bleed** off bright pixels tinted
-toward the accent, and a corner vignette. No heavy bloom, no RGB separation. The bezel
+toward the accent (taken as a **max, never a sum** — added, a pale sky bled onto itself
+and burned to white), and a corner vignette. No heavy bloom, no RGB separation. It is
+**on by default** with an `old screen on/off` switch in the status line
+(`store.crtOn()`), for anyone who wants the 1px-dithered scenes flat. The bezel
 itself is CSS on `.screen-wrap`. `PixelScreen` owns this: `this.ctx` still draws flat,
 `this.canvas` is whatever is really on screen (the GL canvas, or the 2D one if WebGL is
 missing — the fallback is silent and everything still works), and **`toPixel` runs the
@@ -2250,10 +2253,11 @@ submission records nothing rather than thanking you for silence), and
 **"not yet" on a nature invitation holds for the visit** (`invitationPut` in
 `main.js`, reset by the next finish) so a redraw or a language switch cannot
 re-ask; Esc / a click on the backdrop is the same as *not yet*. Feedback
-**leaves the browser** via `js/feedback.js`: paste a Formspree-style JSON
-endpoint into its one `ENDPOINT` constant and notes POST there — unset, the app
-sends nothing and *shows no delivery promise* (`fb.dest` only renders when
-`outbound.configured()`); undeliverable notes go to a `store.outbox()` and
+**leaves the browser** via `js/feedback.js`, to the arcade's Apps Script Sheet
+(its own copy of the transport, because importing the hub's would break the
+offline promise). That endpoint is `no-cors`, so its answer cannot be read and a
+note reports `sent-blind`, never `sent`; with `ENDPOINT` unset the app sends
+nothing and *shows no delivery promise*; undeliverable notes go to a `store.outbox()` and
 `flush()` drains them on the next visit one at a time, and every note is kept
 locally either way. A fragment
 deep-links one experience (`/gameoflife/#tether` → `openFromHash()`; `setHash()`
@@ -2264,25 +2268,22 @@ touch floor: a `:focus-visible` ring, `focusPrimary()` moving focus after a view
 swap **only when the last input was a key** (so a tap never raises a ring), a
 **44px minimum on every control** and **WCAG AA on every text colour** — both
 measured in the smoke gate, because the muted-on-dark palette had drifted to
-1.92:1 on the seasons label and both regressed twice while being fixed (text
-greys are `#8d8165`, the primary button `#4e6839`; hierarchy comes from size,
-never from being unreadable) — per-leaf rating `aria-label`s, `#app` as a `<main>`, `.exp-text`
+1.92:1 on the seasons label and both regressed twice while being fixed
+(hierarchy comes from size, never from being unreadable) — per-leaf rating `aria-label`s, `#app` as a `<main>`, `.exp-text`
 marked `aria-live="polite"` centrally in `startExperience` (not in 22 modules)
 with the scene canvas `aria-hidden` in `PixelScreen` — the text is the followable
 channel — and `document.title` naming the current experience. The layout must
 **hold still**: `.exp-text` holds six lines open (`min-height: 10.2em`) because
 sizing it to short beats walked the Continue button ~190px between taps, and a
 `max-height: 560px` block caps the scene at `38vh` so a phone held sideways fits
-without scrolling. In portrait the title stays at the top and everything below it
-floats to the middle (paired `auto` margins), with the scene placed **just above
-the vertical midpoint** by a computed gap (`50vh − canvas height − 36px`, gated
-behind `min-height: 700px` because on a 667px phone it costs a scroll). The UI
-accent is **green** `#8faf6a` (headings, active toggles); gold stays inside scene
-art only. **Every experience must be animated on its first screen** — a still
+without scrolling. **The top left corner belongs to `hub/shell.js`'s HUB button**
+(82×54px): below 761px wide the column starts under it (`--top`), and a phone held
+sideways steps beside it; the smoke gate measures the overlap at seven sizes. Gold
+stays inside scene art only. The look is being redone for 2.0 — see
+`gameoflife/PLAN_2.0.md`. **Every experience must be animated on its first screen** — a still
 opening reads as a broken page — and for `cached()` scenes that motion is a live
 layer drawn *after* the blit; the smoke gate samples each first screen twice and
-names any that is frozen. `prefers-reduced-motion` freezes the decorative hub header
-(one frame of the hour) while experiences keep animating. `pixel.js` gives a 192×128
+names any that is frozen. `pixel.js` gives a 192×128
 `PixelScreen` upscaled with `image-rendering: pixelated`; `palette.js` is the single
 colour source; `audio.js` is a quiet WebAudio kit routing **every** voice through one
 master gain (nothing connects to `ctx.destination` directly) so the footer's
@@ -2297,12 +2298,6 @@ earns a voice; `gardenStop()` fires on entering an experience or the feedback
 panel, so it plays on the hub alone. Shown in `.hub-footer` as `♪` glyphs
 (plural-free across fi/en/ja) with a one-time "you went outside" acknowledgement. `window.__gol` exposes
 `{store, audio, debug: {start, showInterlude, setLang, feedback}}` for console testing.
-An opt-in **CRT look** (`crt on/off` in the footer, `store.crtOn()`, default OFF)
-adds scanlines + tube bloom via a `.crt` class on `<html>`. Its period is locked to
-the **source grid** (`background-size: 100% calc(100% / 64)` = one line per two of
-the 128 canvas rows) — a fixed 3px period like dropcabal's beats against the
-ordered dither and turns `whale`/`ice`/`seam`/`lichen`/`eel` to moiré. It is a
-preference, not the house style: it flatters flat scenes and fights dithered ones.
 The app is **offline-first**: `sw.js` precaches the shell cache-first and
 `manifest.webmanifest` makes it installable — it sends you outdoors, so it has to
 work where the signal stops. The worker registers on **https only** (or `?sw=1`)
@@ -2318,8 +2313,8 @@ and the two art traps (dithering is opt-in; sample `bayer()` at the cell index).
 Files under `js/experiences/` starting with `_` are skipped by the i18n scan.
 Pipeline: develop on `claude/*` beta branches → greenlight to `main` → copy to
 `gh-pages` to go live at `/Suds-Jack/gameoflife/` (same deploy caveat as paperboy);
-bump `?v=N` cache-busters together when shipping. See `gameoflife/README.md` for the
-roadmap of future experiences.
+bump `?v=N` cache-busters together when shipping. The gates run in CI (`gates.yml`,
+job `gameoflife`). `gameoflife/PLAN_2.0.md` is the plan and the owner's decisions.
 
 ### Kindling (`kindling/`) — built in ANOTHER REPO; this folder is the cabinet
 **A betterment game in Finch's shape, made small enough to be honest.** You tick off the

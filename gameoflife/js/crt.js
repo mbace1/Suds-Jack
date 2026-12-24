@@ -87,7 +87,9 @@ void main() {
   vec3 col = texture2D(u_tex, uv).rgb;
 
   // phosphor: bright things bleed a little light into their neighbours, tinted
-  // toward the accent so the glow reads as one screen rather than per-colour
+  // toward the accent so the glow reads as one screen rather than per-colour.
+  // Taken as a max, never a sum: light spills onto what is DARKER than it. Added
+  // on top, a pale sky bled onto itself and burned to white, seams and all.
   vec3 bleed = vec3(0.0);
   for (int i = 0; i < 8; i++) {
     float a = float(i) * 0.7853981;
@@ -97,7 +99,7 @@ void main() {
   bleed /= 8.0;
   float lum = max(max(bleed.r, bleed.g), bleed.b);
   bleed *= smoothstep(0.42, 0.96, lum);
-  col += bleed * mix(vec3(1.0), u_accent, 0.62) * u_glow;
+  col = max(col, bleed * mix(vec3(1.0), u_accent, 0.62) * u_glow);
 
   // one dark line per source row — the analog character, kept low
   float sl = 0.5 + 0.5 * cos(uv.y * u_src.y * 6.2831853);

@@ -737,6 +737,47 @@ async function tapPixel(page, x, y) {
   check('landscape keeps the choices on screen', land.btnVisible);
   await page.setViewportSize({ width: 1280, height: 720 });
 
+  // the arcade's HUB button is drawn over this page by hub/shell.js, in the
+  // corner where the title and the picture start. It covered both, live, for
+  // five months, because nothing here ever looked at the two together.
+  for (const [w, h] of [[320, 568], [360, 640], [390, 844], [768, 1024], [667, 375], [740, 360], [844, 390]]) {
+    await page.setViewportSize({ width: w, height: h });
+    const hit = [];
+    for (const [hash, sel] of [['', 'h1'], ['#hanami', '.screen-wrap']]) {
+      await page.goto('about:blank');
+      await page.goto(URL + hash, { waitUntil: 'networkidle' });
+      await page.waitForSelector('.arcade-home');
+      hit.push(await page.evaluate(s => {
+        const a = document.querySelector('.arcade-home').getBoundingClientRect();
+        const b = document.querySelector(s).getBoundingClientRect();
+        return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      }, sel));
+    }
+    check(`the HUB button covers neither title nor picture at ${w}x${h}`, !hit[0] && !hit[1]);
+  }
+
+  // the glow falls on what is darker than it and never on itself: a flat field
+  // of a scene's own pale sky must come out of the screen no brighter than it
+  // went in, or hanami's morning burns to white again
+  const sky = await page.evaluate(async (v) => {
+    const { makeCrt } = await import(`/gameoflife/js/crt.js?v=${v}`);
+    const src = document.createElement('canvas'); src.width = 192; src.height = 128;
+    const c = src.getContext('2d'); c.fillStyle = '#cfe3ea'; c.fillRect(0, 0, 192, 128);
+    const box = document.createElement('div'); box.style.width = '384px'; document.body.append(box);
+    const crt = makeCrt(src, box);
+    crt.present();
+    const out = document.createElement('canvas'); out.width = 40; out.height = 40;
+    const o = out.getContext('2d');
+    o.drawImage(crt.canvas, crt.canvas.width / 2 - 20, crt.canvas.height / 2 - 20, 40, 40, 0, 0, 40, 40);
+    const d = o.getImageData(0, 0, 40, 40).data, sum = [0, 0, 0];
+    for (let i = 0; i < d.length; i++) if (i % 4 < 3) sum[i % 4] += d[i] / 1600;
+    crt.destroy(); box.remove();
+    return sum;
+  }, (await page.locator('script[src*="main.js"]').getAttribute('src')).split('v=')[1]);
+  check(`a pale sky is not burned white (${sky.map(Math.round)})`,
+    sky[0] > 160 && sky[0] <= 0xcf + 1 && sky[1] <= 0xe3 + 1 && sky[2] <= 0xea + 1);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
   // the hub no longer has anything to still: it is text and rules, and the only
   // thing that ever moves is inside an experience, where the movement IS the
   // thing. What has to be proven instead is that the screen stops when it goes.

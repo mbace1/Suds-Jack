@@ -20,7 +20,7 @@
 // ids — and cannot confirm delivery, because Google Forms sends no CORS headers
 // and the browser can only fire the request blind. Formspree is the easier fit.
 
-import * as store from './storage.js?v=42';
+import * as store from './storage.js?v=43';
 
 let ENDPOINT = 'https://script.google.com/macros/s/AKfycbwFnbiZ-nPQOId06S2PHPvehLoTKyTu45eFnshpArEuvcxBfEeMXhxtOh6kH8Z9o3Fu/exec';
 

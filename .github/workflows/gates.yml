@@ -56,6 +56,7 @@ jobs:
       hub: ${{ steps.lanes.outputs.hub }}
       concrete: ${{ steps.lanes.outputs.concrete }}
       turf: ${{ steps.lanes.outputs.turf }}
+      gameoflife: ${{ steps.lanes.outputs.gameoflife }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,10 +106,45 @@ jobs:
           lane toko_move '^toko-move/'
           lane concrete  '^concrete/'
           lane turf      '^turf/'
+          # the HUB button is drawn by hub/shell.js, over this game's own page
+          lane gameoflife '^gameoflife/|^hub/shell\.js$'
           # The hub gate proves every cabinet's LINK resolves and every game
           # carries the home button, so a game's own entry page is in its lane —
           # but the rest of a game's folder is not, which is the whole point.
           lane hub       '^(hub|test|AnotherHUB|toko|scripts)/|^(index\.html|sw\.js)$|^[^/]+/index\.html$'
+
+  gameoflife:
+    name: the game of life
+    needs: changes
+    if: needs.changes.outputs.gameoflife == 'true'
+    runs-on: ubuntu-24.04   # pinned: ubuntu-latest became 26.04, which the pinned Playwright cannot install chromium on
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: every puzzle solvable, every string in three languages, every file precached
+        run: node gameoflife/test/check_levels.mjs
+
+      - name: no string key left dangling
+        run: node gameoflife/test/check_strings.mjs
+
+      - name: install chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+
+      - name: the roster, in a real browser
+        run: node gameoflife/test/smoke.cjs
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+
+      - name: and with the network gone
+        run: node gameoflife/test/offline.cjs
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
 
   piritori:
     name: flow-core · piritori
