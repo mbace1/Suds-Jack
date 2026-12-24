@@ -77,12 +77,12 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
 
     const cost = await page.evaluate(() => { const W = __lake; let calls = 0, tris = 0; for (const v of [0, 1, 2]) { const R = W.field.RAIN; R.live = v === 2; R.head = v === 2 ? 240 : -5000; R.due = 1e9; W.look(v % 2); for (const yaw of [0, 1.57, 3.14, -1.57]) { W.view(0, 1.2, 0, yaw, 0, 95); W.step(1 / 60, 2); const i = W.info(); calls = Math.max(calls, i.calls); tris = Math.max(tris, i.tris); } } let lights = 0; W.scene.traverse(o => { if (o.isLight) lights++; }); return { calls, tris, lights }; });
     check(`${cost.calls} draw calls (${CALLS} allowed), ${Math.round(cost.tris / 1000)}k triangles (${TRIS / 1000}k allowed), ${cost.lights} lights`, cost.calls <= CALLS && cost.tris <= TRIS && !cost.lights);
-    const door = await page.evaluate(() => { const c = __lake.cards[0], F = __lake.field; return { cove: document.getElementById('cove').href, hub: document.querySelector('.arcade-home')?.href, at: Math.hypot(c.position.x, c.position.z), up: c.position.y }; });
+    const door = await page.evaluate(() => { const c = __lake.cards[0], F = __lake.field; return { cove: document.getElementById('cove').href, hub: document.querySelector('.arcade-home')?.href, at: Math.hypot(c.getWorldPosition(new __lake.THREE.Vector3()).x, c.getWorldPosition(new __lake.THREE.Vector3()).z), up: c.getWorldPosition(new __lake.THREE.Vector3()).y }; });
     check('there is a way back to the cove, and one to the arcade', door.cove === base.replace('lake/', '') && door.hub === base.replace('toko-trip/lake/', ''));
-    check(`and a postcard of the cove by your foot (${door.at.toFixed(2)} m away)`, door.at < 1.3 && door.up > 0.03 && door.up < 0.3);
+    check(`and a postcard of the cove at hand height (${door.at.toFixed(2)} m away)`, door.at < 1.3 && door.up > 0.5 && door.up < 0.95);
     check(`no page errors${first(errors)}`, !errors.length);
     // the card is a door: point at it and go
-    await page.evaluate(() => { const W = __lake, c = W.cards[0].position; W.move.sit(); __go(2); const e = W.camera.position; W.move.face(Math.atan2(-(c.x - e.x), -(c.z - e.z)), Math.atan2(c.y - e.y, Math.hypot(c.x - e.x, c.z - e.z))); __go(3); });
+    await page.evaluate(() => { const W = __lake, c = W.cards[0].getWorldPosition(new W.THREE.Vector3()); W.move.sit(); __go(2); const e = W.camera.position; W.move.face(Math.atan2(-(c.x - e.x), -(c.z - e.z)), Math.atan2(c.y - e.y, Math.hypot(c.x - e.x, c.z - e.z))); __go(3); });
     await page.route('**/toko-trip/', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>cove</title>' }));
     await page.mouse.click(320, 180); check('a click on it takes you there', await page.waitForURL(base.replace('lake/', ''), { timeout: 8000 }).then(() => true, () => false));
     await ctx.close();
@@ -117,7 +117,7 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     check('ENTER VR presents', await page.waitForFunction(() => __lake.renderer.xr.isPresenting, null, { timeout: 30000 }).then(() => true, () => false));
     check('and puts you in the seat, facing the lake', await page.waitForFunction(() => { const s = __lake.move.state(); return s.sat && s.veil === 0 && Math.hypot(s.head[0], s.head[2]) < 0.05 && Math.abs(s.gaze) < 0.05; }, null, { timeout: 40000 }).then(() => true, () => false));
     // point the right hand at a thing in the world; the seat offset is undone by hand
-    const point = to => page.evaluate(to => { const W = __lake, R = __xrd.controllers.right, s = W.move.state().xr, T = W.THREE, real = p => new T.Vector3(p[0] - s.x, p[1] - s.y, p[2] - s.z).applyAxisAngle(new T.Vector3(0, 1, 0), -s.yaw), from = real([0.2, 0.95, -0.15]), at = real(to === 'card' ? W.cards[0].position.toArray() : to), m = new T.Matrix4().lookAt(from, at, new T.Vector3(0, 1, 0)), k = new T.Quaternion().setFromRotationMatrix(m); R.position.set(from.x, from.y, from.z); R.quaternion.set(k.x, k.y, k.z, k.w); }, to);
+    const point = to => page.evaluate(to => { const W = __lake, R = __xrd.controllers.right, s = W.move.state().xr, T = W.THREE, real = p => new T.Vector3(p[0] - s.x, p[1] - s.y, p[2] - s.z).applyAxisAngle(new T.Vector3(0, 1, 0), -s.yaw), from = real([0.2, 0.95, -0.15]), at = real(to === 'card' ? W.cards[0].getWorldPosition(new W.THREE.Vector3()).toArray() : to), m = new T.Matrix4().lookAt(from, at, new T.Vector3(0, 1, 0)), k = new T.Quaternion().setFromRotationMatrix(m); R.position.set(from.x, from.y, from.z); R.quaternion.set(k.x, k.y, k.z, k.w); }, to);
     const pull = async () => { await page.evaluate(() => __xrd.controllers.right.updateButtonValue('trigger', 1)); await page.waitForFunction(f => __lake.renderer.info.frame > f + 2, await page.evaluate(() => __lake.renderer.info.frame), { timeout: 20000 }).catch(() => {}); };
     const frames = async n => page.waitForFunction(f => __lake.renderer.info.frame > f, await page.evaluate(n => __lake.renderer.info.frame + n, n), { timeout: 20000 }).catch(() => {});
     await point([0.4, 0.75, -6]); await frames(2); await pull(); await page.evaluate(() => __xrd.controllers.right.updateButtonValue('trigger', 0));
@@ -125,7 +125,7 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     await point(await page.evaluate(() => { const c = __lake.field.CHIME; return [c.x, c.y - 0.16, c.z]; })); await frames(2); await pull(); await page.evaluate(() => __xrd.controllers.right.updateButtonValue('trigger', 0));
     check('and pointed at the chime, it rings and a shower starts out', await page.waitForFunction(() => __lake.field.RAIN.live, null, { timeout: 15000 }).then(() => true, () => false));
     await point('card'); await frames(2); await pull();
-    check('pointed at the postcard, it lights up', await page.evaluate(() => !!__lake.move.hit.card && __lake.cards[0].material.color.r > 0.9));
+    check('pointed at the postcard, it lights up', await page.evaluate(() => !!__lake.move.hit.card && __lake.cards[0].userData.tone.value > 0.9));
     await page.route('**/toko-trip/', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>cove</title>' })); await page.evaluate(() => { __lake.renderer.xr.getSession().addEventListener('end', () => sessionStorage.setItem('ended', '1')); __xrd.controllers.right.updateButtonValue('trigger', 0); });
     const gone = await page.waitForURL(base.replace('lake/', ''), { timeout: 25000 }).then(() => true, () => false);
     check('and letting go takes you back to the cove, out of the session first', gone && await page.evaluate(() => sessionStorage.getItem('ended') === '1')); check(`nothing thrown in there${first(errors)}`, !errors.length); await ctx.close();

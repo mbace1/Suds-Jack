@@ -5,7 +5,7 @@
 // hole can I see, how much comes up off the lit water, is the lantern near, and
 // what is left. That is also why it is cheap enough for a headset.
 import * as THREE from 'three';
-import { SUN, HOLE, ISLE, WATER, LAMP, LINE, MID, HALOS, LOOK, RINGS, uTime, rng, smooth } from './field.js?v=2';
+import { SUN, HOLE, ISLE, WATER, LAMP, LINE, MID, HALOS, LOOK, RINGS, uTime, rng, smooth } from './field.js?v=3';
 import { noise, NOISE } from '../../cove/js/shade.js?v=2';
 const { uniform, uniformArray, float, vec2, vec3, vec4, texture, positionWorld, cameraPosition, mix, smoothstep, max, min, abs, exp, sin, cos, atan, dot, normalize, length } = THREE.TSL;
 

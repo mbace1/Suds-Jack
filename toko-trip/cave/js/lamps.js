@@ -3,8 +3,8 @@
 // stone is in light.js; here is the glass, the tin, and how each one wakes up.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import * as F from './field.js?v=2';
-import { E3, lineHue, roundPool, electric, lightAt, air } from './light.js?v=2';
+import * as F from './field.js?v=3';
+import { E3, lineHue, roundPool, electric, lightAt, air } from './light.js?v=3';
 const { smooth, WATER, TIER, LINE, HALOS, SWITCH } = F;
 const { attribute, uniform, vertexColor, positionWorld, normalWorldGeometry, cameraPosition, vec3, float, mix, smoothstep, max, dot, normalize, pow } = THREE.TSL;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), still = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -30,7 +30,7 @@ export async function create({ camera }) {
   const P = F.POLE;
   return {
     async start() { if (!ac) { ac = new AudioContext({ latencyHint: 'playback' }); m = build(); } if (ac.state !== 'running') await ac.resume(); m.out.gain.setTargetAtTime(level * 0.9, ac.currentTime, 1.5); return ac; },
-    setLevel(v) { level = clamp(v); m?.out.gain.setTargetAtTime(level * 0.9, ac.currentTime, 0.15); }, pause(v) { if (ac) v ? ac.suspend() : ac.resume(); },
+    setLevel(v) { level = clamp(v); m?.out.gain.setTargetAtTime(level * 0.9, ac.currentTime, 0.15); }, pause(v) { if (ac) v ? ac.suspend() : ac.resume(); }, close() { ac?.close(); ac = m = null; },
     footstep(on) { if (m) play(m.kit[on][R() * 3 | 0], [pos.x, 0, pos.z], on === 'board' ? 0.13 : 0.07, { rate: rnd(0.88, 1.1) }); },
     // a burner is a long way off: it is late, it is dull, and it is unmistakable
     burner(at, secs) { if (!m) return; const d = pos.distanceTo(at); play(m.kit.fire[0], [at.x, at.y - 10, at.z], 0.42, { hold: secs, when: d / 343, ref: 42, low: 900 }); }, paper(at) { if (m) play(m.kit.flap[0], [at.x, at.y, at.z], 0.09, { rate: 1.7 }); },

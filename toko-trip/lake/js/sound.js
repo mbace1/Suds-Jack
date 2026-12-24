@@ -39,7 +39,7 @@ export async function create({ camera }) {
   const any = a => a[R() * a.length | 0], K = F.CHIME;
   return {
     async start() { if (!ac) { ac = new AudioContext({ latencyHint: 'playback' }); m = build(); } if (ac.state !== 'running') await ac.resume(); m.out.gain.setTargetAtTime(level * 0.9, ac.currentTime, 1.5); return ac; },
-    setLevel(v) { level = clamp(v); m?.out.gain.setTargetAtTime(level * 0.9, ac.currentTime, 0.15); }, pause(v) { if (ac) v ? ac.suspend() : ac.resume(); },
+    setLevel(v) { level = clamp(v); m?.out.gain.setTargetAtTime(level * 0.9, ac.currentTime, 0.15); }, pause(v) { if (ac) v ? ac.suspend() : ac.resume(); }, close() { ac?.close(); ac = m = null; },
     footstep() { if (m) play(any(m.kit.step), [pos.x, 0, pos.z], 0.13, { rate: rnd(0.86, 1.08) }); },
     chime() { if (m) for (let i = 0, s = 0; i < 9; i++) { play(any(m.kit.knock), [K.x, K.y, K.z], 0.16 * rnd(0.5, 1) * (1 - i * 0.07), { when: s, rate: rnd(0.99, 1.01) }); s += rnd(0.07, 0.34); } },
     plop(x, z) { if (m) play(m.kit.plop[0], [x, F.WATER, z], 0.12, { rate: rnd(0.9, 1.1) }); }, fish(x, z) { if (m) play(m.kit.plop[1], [x, F.WATER, z], 0.22, { rate: rnd(0.8, 1.1) }); }, wings(p) { if (m) for (let i = 0; i < 4; i++) play(m.kit.wing[0], [p.x, p.y, p.z], 0.10, { when: i * 0.48, ref: 26, rate: rnd(0.9, 1) }); }, hornbill() { },

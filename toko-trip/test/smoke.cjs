@@ -708,29 +708,27 @@ const check = (label, ok) => {
   await page.evaluate(() => { window.__tt.debug.resetNews(); window.__tt.debug.goChair(); window.__tt.setMood(0, true); });
 
   // ── the first sit (v21) ──
-  // The first headset session puts a board in front of the chair. It asks
-  // you to sit, offers the fix if the seat does not line up, then points at
-  // the postcard and goes — once per browser. Driven through its update with
+  // The first headset session puts a board in front of the chair. It says
+  // how to step and sit, then how to call the postcards, and goes — once per browser. Driven through its update with
   // the seated flag set by hand: there is no head in a flat browser.
   const sit1 = await page.evaluate(() => {
     const d = window.__tt.debug, c = window.__tt.chair;
     d.welcomeStart();
     const s0 = d.firstSit();
-    d.welcomeUpdate(26);
+    d.welcomeUpdate(8);
     const s1 = d.firstSit();
-    d.setSeated(true); d.welcomeUpdate(0.1);
+    d.welcomeUpdate(1);
     const s2 = d.firstSit();
     d.welcomeUpdate(10);
     const s3 = d.firstSit();
-    d.setSeated(false);
     const fx = Math.sin(c.yaw), fz = Math.cos(c.yaw);
     const ahead = (s0.at[0] - c.p[0]) * fx + (s0.at[2] - c.p[2]) * fz;
     return { s0, s1, s2, s3, ahead, target: d.rayTargets.includes(d.welcome) };
   });
   check(`the first sit stands a board in front of the chair (${sit1.ahead.toFixed(2)} m ahead, step ${sit1.s0.step})`,
     sit1.s0.up && sit1.s0.step === 0 && sit1.ahead > 0.8 && sit1.ahead < 2 && sit1.target);
-  check(`if nobody sits, it says how to line the seat up (step ${sit1.s1.step})`, sit1.s1.step === 1);
-  check(`a sit moves it on (step ${sit1.s2.step})`, sit1.s2.step === 2);
+  check(`then it says how to call the postcards (step ${sit1.s1.step})`, sit1.s1.step === 1);
+  check(`and stays long enough to read (step ${sit1.s2.step})`, sit1.s2.step === 1 && sit1.s2.up);
   check(`then it goes, and does not come back (done v${sit1.s3.done})`, sit1.s3.up === false && sit1.s3.done >= 21);
   const perfVerdict = await page.evaluate(async () => {
     const d = window.__tt.debug;

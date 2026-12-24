@@ -2,7 +2,7 @@
 // stump to the right holding a birch cup of something hot and an old lantern.
 // Six draw calls: wood, blanket, cup, lantern, glass + flame, steam.
 import * as THREE from 'three';
-import { LOOK, SUN, TIER, wind, windNode, uTime, groundHeight, rng } from './field.js?v=1';
+import { LOOK, SUN, TIER, wind, windNode, uTime, groundHeight, rng } from './field.js?v=2';
 const { texture, uv, attribute, vec2, vec3, vec4, float, normalMap, normalWorldGeometry, normalView, positionLocal,
   positionWorld, positionViewDirection, normalLocal, smoothstep, mix, sin, uniform, cameraPosition, normalize, pow, max, floor } = THREE.TSL;
 

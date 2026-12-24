@@ -2,7 +2,7 @@
 // your feet. Afternoon has a few leaves, dust in the sun and two knots of
 // gnats. The lantern night has snow, and strings of lights in the real trees.
 import * as THREE from 'three';
-import { rng, groundHeight, TREES, wind, windNode, WIND, uTime, LOOK, SUN, TIER } from './field.js?v=1';
+import { rng, groundHeight, TREES, wind, windNode, WIND, uTime, LOOK, SUN, TIER } from './field.js?v=2';
 const { Fn, If, attribute, uniform, varying, texture, texture3D, float, vec2, vec3, vec4, sin, cos, fract, abs, min, max, mix, smoothstep,
   length, normalize, cross, dot, pow, exp, clamp, uv, positionGeometry, normalGeometry, cameraPosition, positionWorld, normalWorld, fwidth } = THREE.TSL;
 
@@ -420,7 +420,7 @@ export async function create({ scene, camera }) {
   const fall = add(fallingGeo(), fallingMaterial(), 9, group);
   scene.add(group, new LanternField());
 
-  try { const { TRACKS } = await import('./ground.js?v=1'); if (TRACKS?.tex) { TRACKS.tex.value = trackTex; TRACKS.u.value = 1; } } catch { /* no ground yet: the prints wait here */ }
+  try { const { TRACKS } = await import('./ground.js?v=2'); if (TRACKS?.tex) { TRACKS.tex.value = trackTex; TRACKS.u.value = 1; } } catch { /* no ground yet: the prints wait here */ }
 
   // Whoever walks leaves prints: left, right, a stride apart.
   const last = new THREE.Vector3(NaN), here = new THREE.Vector3(); let foot = 1, owed = 0, since = 0, frames = 0;

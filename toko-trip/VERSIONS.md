@@ -1,5 +1,32 @@
 # Toko Trip — release log
 
+## v28 — 2026-12-24
+
+**The first notes from inside a real headset.** Owner: *"Anti aliasing looks
+weird in forest. Can't get back from post cards to cove. Needs much more
+polish."*
+
+- **You travel without leaving VR** (`place/travel.js`). A card used to end the
+  session and load a page that wanted ENTER VR again. Now the place is built
+  behind a dark room with its card in it, in the same session, and the cove
+  keeps everything it had to come back to.
+- **The way back is where your hand is.** The cove's card stands on a stake at
+  hand height, not on the ground by your foot. **B or Y** hangs all the cards in
+  front of you, anywhere, in every place and in the cove (P on a keyboard; bare
+  hands pinch and point at the sky).
+- **Something in your hand** (`place/wand.js`): a stub of driftwood with a short
+  light that reaches what you point at, and a tick when it does.
+- **The whole picture reaches the eyes** (`place/eye.js`). Every place asked for
+  the strongest foveation, and in this three that falls on the last copy to the
+  lens, where it turned twigs to dots. It is off there. If a headset cannot keep
+  up, pixels go first. Not yet confirmed on a real headset.
+- **The cove opens in the seat, facing the sea**, wherever in the room you are.
+  It used to open facing the jungle. Turning and stepping now go round your
+  head; before, one snap of the stick sent every later step the wrong way.
+- The welcome board is smaller, off to the side, and says two useful things.
+
+Gate: `test/travel.cjs` presses the real buttons, there and back, in one session.
+
 ## v27 — 2026-12-24
 
 **A fifth place: a raft house in Thailand** (`lake/`).

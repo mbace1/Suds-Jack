@@ -14,7 +14,8 @@
 // transparency, so a far crown sums to the right soft haze and does not
 // sparkle when your head moves. They also cost almost no fill.
 import * as THREE from 'three';
-import * as F from './field.js?v=1';
+import * as F from './field.js?v=2';
+import { uPx } from '../../place/eye.js?v=1';
 const T = THREE.TSL;
 const { attribute, texture, float, vec2, vec3, vec4, mix, smoothstep, normalize, cross, dot, max, min, abs, pow, sin,
   cameraPosition, cameraViewMatrix, positionWorld, uniform, vertexStage, uv, dFdx, dFdy, Fn, sqrt, clamp } = T;
@@ -394,7 +395,6 @@ function snag(t) {
 }
 
 // ---------------------------------------------------------------- materials
-const uPx = uniform(0.0012);                                  // radians per pixel
 const eyeRay = () => normalize(positionWorld.sub(cameraPosition));
 const sunDir = vec3(SUN.dir.x, SUN.dir.y, SUN.dir.z), day = LOOK.u.oneMinus();
 const wDir = vec3(WIND.dx, 0, WIND.dz), wSide = vec3(-WIND.dz, 0, WIND.dx);
@@ -524,7 +524,6 @@ export async function create(ctx) {
 
   const cam = ctx.camera, size = new THREE.Vector2(), tris = group.children.reduce((s, m) => s + m.geometry.index.count / 3, 0);
   return { group, debug: { tris, parts: () => group.children.map(m => [m.name, m.geometry.index.count / 3]) },
-    update() { // one pixel, as an angle. In a headset the camera's own fov is not the lens's.
-      if (ctx.renderer.xr?.isPresenting) { uPx.value = 0.0010; return; }
-      ctx.renderer.getDrawingBufferSize(size); uPx.value = 2 * Math.tan(cam.fov * Math.PI / 360) / size.y; } };
+    update() { // the size of a pixel is kept by place/eye.js
+} };
 }
