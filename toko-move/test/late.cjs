@@ -1,0 +1,32 @@
+// NIGHT's own cards (v4.3) in a real browser: a whole shift from the title to the end card, every word on the title,
+// under MORE and on the end card readable (WCAG AA, 4.5:1), and the street the night one all the way.
+//   NODE_PATH=$(npm root -g) node toko-move/test/late.cjs
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const root = path.resolve(__dirname, '../..'), T = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.webp': 'image/webp', '.css': 'text/css' };
+const faint = () => {
+  const L = c => { const a = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }, P = s => (s.match(/[\d.]+/g) || []).map(Number), bad = [];
+  for (const e of document.querySelectorAll('.veil:not([hidden]) .card *')) {
+    if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) || !e.getClientRects().length || e.closest('.locked')) continue;
+    let b = e, bg = null; while (b) { const c = P(getComputedStyle(b).backgroundColor); if (c.length === 3 || c[3] > .9) { bg = c; break; } b = b.parentElement; } if (!bg) continue;
+    const x = L(P(getComputedStyle(e).color).slice(0, 3)), y = L(bg.slice(0, 3)), r = (Math.max(x, y) + .05) / (Math.min(x, y) + .05); if (r < 4.5) bad.push(`${e.textContent.trim().slice(0, 30)} ${r.toFixed(1)}`); }
+  return bad; };
+(async () => {
+  const sv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f.endsWith('/') ? f + 'index.html' : f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'text/html' }); r.end(d || ''); }); }).listen(0);
+  const b = await chromium.launch(), out = [], ok = (c, m) => { out.push(!!c); console.log(`  ${c ? 'ok  ' : 'FAIL'} ${m}`); };
+  await Promise.all([['en', 390, 844], ['fi', 844, 390]].map(async ([lang, width, height]) => {
+    const c = await b.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }), p = await c.newPage(), errs = [], at = `${lang} ${width}×${height}`; p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(() => localStorage.setItem('tokoMoveRuns', JSON.stringify({ easy: { done: true, stars: 2, best: 90, plays: 2 }, medium: { done: true, stars: 2, best: 150, plays: 2 }, hard: { done: true, stars: 3, best: 200, plays: 2 } })));
+    await p.goto(`http://localhost:${sv.address().port}/toko-move/?run=night&seed=7&lang=${lang}`); await p.waitForFunction(() => document.querySelector('#play') && !document.querySelector('#play').disabled);
+    let bad = await p.evaluate(faint); ok(!bad.length, `${at}: the title can be read ${bad.join(' | ')}`);
+    ok(!await p.locator('[data-run="hardlife"]').count(), `${at}: the parked moped run is not on it`);
+    await p.click('#moreBtn'); bad = await p.evaluate(faint); ok(!bad.length, `${at}: and what is under MORE ${bad.join(' | ')}`); await p.click('#moreBtn');
+    await p.click('#play'); const seen = new Set();
+    for (let i = 0; i < 400 && await p.evaluate(() => document.querySelector('#end').hidden); i++) {
+      for (const u of await p.evaluate(() => { const o = [...document.querySelectorAll('#v3panel .eventOpt')]; o[0]?.click(); return [...document.querySelectorAll('#v3frame .L.street:not(.tram),#v3frame .L.courier')].map(e => e.style.backgroundImage); })) seen.add(u);
+      await p.waitForTimeout(120); }
+    ok(await p.isVisible('#end') && seen.size && [...seen].every(u => /-night/.test(u)), `${at}: a whole shift, and only ever the night street`);
+    await p.evaluate(() => document.querySelectorAll('#end details').forEach(d => { d.open = true; })); bad = await p.evaluate(faint); ok(!bad.length, `${at}: the end card can be read ${bad.join(' | ')}`);
+    ok(!errs.length, `${at}: no errors ${errs.join(' | ')}`);
+  }));
+  await b.close(); sv.close(); const n = out.filter(x => !x).length; console.log(`late: ${out.length - n} passed, ${n} failed`); process.exit(n ? 1 : 0);
+})();

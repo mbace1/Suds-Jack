@@ -1,5 +1,28 @@
 # Toko Move — versions
 
+## v4.3 — 2026-12-25
+
+**NIGHT** — the owner: *"Get back to main modes and especially night mode."* NIGHT was
+the one run without the painted street: an old drawn stop, dimmed.
+
+- **The street after eleven.** The owner's own street, lit again rather than darkened
+  (`tools/night_street.py`): a sodium lamp on the pavement, one window in four awake, a
+  bar on the corner throwing pink on the wet road, and the tram bringing its own light.
+  Rain, fog and snow each have it. The neon flickers, a television is on, and now and
+  then somebody stands at the lit window.
+- **All of it is night**: the title, the cards people hand you, the end card.
+- **Shady, and nobody explains it** (`js/late.js`). NIGHT carries its own parcels (*nine
+  identical wigs*), meets its own strangers (8 people, 8 stories, 4 lines of the hour)
+  and hears from its own customers (*“You were never here.”*). English and Finnish.
+  Every parcel and every review is the night's; one of its strangers turns up in about
+  every other shift, on top of the errands. No gore: what the night is about waits for
+  its own brief (DESIGN.md §14).
+- **Snow falls like snow** in every run, where it was a grid of dots.
+- **HARD LIFE, the moped run, is built and parked.** It is not on the title and nothing
+  leads there; it still plays at `?run=hardlife`, and `test/hardlife.mjs` keeps it alive.
+- **No other run changed**: day shifts end to the euro as v4.2's did. `detours-off.mjs`
+  keeps one number for the day and one for NIGHT now. `test/late.mjs` is NIGHT's gate.
+
 ## v4.2 — 2026-12-25
 
 **THE APP** — the owner's direction (DESIGN.md): the jobs come from an app, not a

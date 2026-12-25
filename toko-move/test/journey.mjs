@@ -18,6 +18,7 @@ import { buildRealHelsinki } from '../js/real-helsinki.js';
 import { MOODS } from '../js/events.js';
 import { CARGO } from '../js/deliveries.js';
 import { CARDS, CONTENTS, ODDS, TRAMS } from '../js/cards.js';
+import { LATE_CONTENTS } from '../js/late.js';
 
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const net = J.network(buildRealHelsinki(JSON.parse(fs.readFileSync(new URL('../cities/helsinki.json', import.meta.url), 'utf8'))));
@@ -209,7 +210,7 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
   const s = J.newRun(net, BY_ID.easy, 31); ok(s.offer.fee === Math.round(J.feeOf(s.offer) * (s.dayFee || 1)) && J.card(net, s).options[0].stakes?.sure?.join() === `€${s.offer.fee}`, `Take it says the fee (€${s.offer.fee})`);
   let out = null, st = 0, fee = 0, cargo = null; while (!out && st++ < 100) { const c = J.card(net, s); const r = J.choose(net, s, BOTS.reader(c, s)); if (s.job) { fee = s.job.fee; cargo = s.job.cargo; } if (r.delivered) out = r.delivered; }
   ok(out && !out.late && out.pay === Math.round(fee * out.mult), `the first drop on time pays its fee × the job's multiplier (€${fee} ×${out?.mult} = €${out?.pay})`);
-  ok(out && CONTENTS[cargo].includes(out.contents), `and the drop names what was inside ("${out?.contents}")`); }
+  ok(out && [...CONTENTS[cargo], ...LATE_CONTENTS[cargo].map(x => x[0])].includes(out.contents), `and the drop names what was inside ("${out?.contents}")`); }
 { let named = 0, all = 0; for (const run of RUNS) for (let k = 1; k <= 30; k++) for (const r of play(run, 40000 + k, 'reader').outs) if (r.delivered) { all++; if (r.delivered.contents) named++; }
   ok(all > 100 && named === all, `every delivery names its contents (${named}/${all})`); }
 

@@ -61,7 +61,7 @@ ok(M.makeCard('x', { places: ['nowhere'] }) === null, 'and when nothing fits, no
 ok(M.makeCard('y', {}, Object.keys(M.WANT)) === null, 'a want already dealt is not dealt again');
 const tiers = { 0: 0, 1: 0, 2: 0 }; for (let i = 0; i < 4000; i++) tiers[M.makeCard(`t:${i}`, {}).module.third]++;
 ok(Math.abs(tiers[1] / 40 - M.TIERS.special) < 4 && Math.abs(tiers[2] / 40 - M.TIERS.very) < 3, `the third: special ${(tiers[1] / 40).toFixed(0)}%, very special ${(tiers[2] / 40).toFixed(0)}%`);
-const CTX = [{}, { tones: { risky: 1 } }, { night: true, tones: { scary: 1, fun: 1 } }, { weather: 'snow' }], reached = new Set();
+const CTX = [{}, { tones: { risky: 1 } }, { night: true, tones: { scary: 1, fun: 1, risky: 1 } }, { weather: 'snow' }], reached = new Set();
 for (const ctx of CTX) for (let i = 0; i < 400; i++) reached.add(M.makeCard(`r:${i}`, ctx)?.module.want);
 ok(Object.keys(M.WANT).every(w => reached.has(w)), 'every want is reachable, on some run');
 

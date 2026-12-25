@@ -13,10 +13,13 @@ import { play } from './bots.mjs';
 const root = process.argv.slice(2).find(a => !a.startsWith('--')), here = f => root ? pathToFileURL(path.resolve(root, 'toko-move', f)).href : new URL(`../${f}`, import.meta.url).href;
 const J = await import(here('js/journey.js')), { RUNS, LONG, BY_ID } = await import(here('js/runs.js')), M = await import(here('js/missions.js')), { buildRealHelsinki } = await import(here('js/real-helsinki.js'));
 const net = J.network(buildRealHelsinki(JSON.parse(readFileSync(new URL(here('cities/helsinki.json')), 'utf8'))));
-const V331 = 'a97b3c2584f93f06';
-const h = createHash('sha256'); let n = 0;
+// NIGHT has its own number since v4.3: its people, parcels and stories are its own (late.js), so its shifts moved
+// on purpose. The day's is v3.31's still.
+const PIN = { day: '53add65d1f3459c8', night: 'f77ca47e8b71b16f' };
+const hs = { day: createHash('sha256'), night: createHash('sha256') }; let n = 0;
 for (const run of [...RUNS, LONG, ...M.MISSIONS.map(m => M.missionRun(BY_ID[m.base || 'medium'], m, 3))]) for (let k = 1; k <= 45; k++) for (const who of ['careful', 'greedy', 'nosy', 'left']) {
   const { s } = play(J, net, run, 500 + k * 29, who); n++;
-  h.update(JSON.stringify([run.id, s.log.map(e => [e.at, e.kind, e.label, e.price]), s.results, s.score, s.done, s.late, s.strikes, s.sold, s.perks, s.clock, !!s.failed])); }
-const got = h.digest('hex').slice(0, 16);
-if (process.argv.includes('--print')) console.log(got); else if (got !== V331) { console.log(`  FAIL a shift without side tracks is v3.31's shift (${got}, expected ${V331})`); process.exit(1); } else console.log(`  ok   a shift without side tracks is v3.31's shift, ${n} of them`);
+  hs[run.skin === 'night' ? 'night' : 'day'].update(JSON.stringify([run.id, s.log.map(e => [e.at, e.kind, e.label, e.price]), s.results, s.score, s.done, s.late, s.strikes, s.sold, s.perks, s.clock, !!s.failed])); }
+for (const k of ['day', 'night']) { const got = hs[k].digest('hex').slice(0, 16);
+  if (process.argv.includes('--print')) console.log(k, got); else if (got !== PIN[k]) { console.log(`  FAIL a ${k} shift without side tracks moved (${got}, expected ${PIN[k]})`); process.exitCode = 1; } else console.log(`  ok   a ${k} shift without side tracks is the one it was`); }
+if (!process.argv.includes('--print')) console.log(`  ${n} shifts`);

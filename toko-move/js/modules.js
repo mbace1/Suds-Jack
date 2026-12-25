@@ -23,6 +23,9 @@
 //
 // Pure: no DOM. test/modules.mjs holds it in bare node.
 
+// after eleven (v4.3, late.js): its own people, wants and lines of the hour; no other run ever draws them
+import { LATE_WHO, LATE_TWIST, lateWants } from './late.js?v=1';
+
 const W = (en, fi, tags = []) => ({ en, fi, tags });
 export const WHO = {
   scarf: W('A man in a Marimekko scarf', 'Marimekko-huivinen mies'),
@@ -67,6 +70,7 @@ export const WHO = {
   exchange: W('An exchange student from Osaka', 'Osakalainen vaihto-oppilas'),
   dachshunds: W('A man walking three dachshunds', 'Mies kolmen mäyräkoiran kanssa'),
   nightnurse: W('A nurse going home from the night shift', 'Yövuorosta kotiin menevä hoitaja', ['day']),
+  ...LATE_WHO,
 };
 
 // one option: label, effects and what it says (each with its Finnish)
@@ -267,6 +271,7 @@ export const WANT = {
     thirds: [O('Walk to the next stop', 'Kävele seuraavalle pysäkille', { time: 90 }, 'When you look back, the stop is empty.', 'Kun katsot taaksesi, pysäkki on tyhjä.'),
       O('Ask which tram they mean', 'Kysy, mitä ratikkaa he tarkoittavat', { time: 20, pay: 1.2, tier: 'special' }, 'A line number that has not run since 1953. They smile. So do you, nervously.', 'Linjanumero, jota ei ole ajettu vuoden 1953 jälkeen. He hymyilevät. Niin sinäkin, hermostuneesti.'),
       O('Wait until it comes, and get on', 'Odota, kunnes se tulee, ja nouse kyytiin', { time: 30, pay: 1.6, tier: 'very' }, 'An old wooden tram, warm inside. It stops right at your drop. You never see it again.', 'Vanha puinen ratikka, sisältä lämmin. Se pysähtyy aivan kohteesi kohdalle. Et näe sitä enää koskaan.')] },
+  ...lateWants(O, R),
 };
 
 export const TWIST = {
@@ -296,6 +301,7 @@ export const TWIST = {
   moon: W('The moon is very large tonight.', 'Kuu on tänä yönä hyvin suuri.', ['night']),
   organ: W('A street organ is playing a waltz.', 'Posetiivi soittaa valssia.', ['day']),
   snowman: W('Somebody has built a tiny snowman on the bench.', 'Joku on rakentanut penkille pienen lumiukon.', ['snow']),
+  ...LATE_TWIST,
 };
 
 // a small hash (FNV-1a with a final mix) and a generator from it
@@ -313,6 +319,7 @@ export function fits(want, { places = null, weather = 'clear', night = false, to
   if (w.night && !night) return false; if (w.tags?.includes('day') && night) return false;
   return (tones[w.tone] || 0) > 0;
 }
+const LATE = Object.keys(LATE_WHO), LATE_WANT = lateWants(O, R);
 const whoFits = (id, night) => !(night ? WHO[id].tags.includes('day') : WHO[id].tags.includes('night'));
 const twistFits = (id, weather, night) => { const t = TWIST[id].tags; return (!t.includes('day') || !night) && (!t.includes('night') || night) && (!t.some(x => ['clear', 'snow', 'rain', 'fog'].includes(x)) || t.includes(weather)); };
 
@@ -323,11 +330,11 @@ export function makeCard(key, ctx = {}, avoid = []) {
   const wants = Object.keys(WANT).filter(w => fits(w, ctx) && !avoid.includes(w)); if (!wants.length) return null;
   // a want is drawn as often as the run's tones ask for it (NIGHT is mostly scary),
   // and the day's boost (days.js: a festival brings out the accordion)
-  const tw = wants.map(x => (ctx.tones?.[WANT[x].tone] ?? 1) * (ctx.boost?.[x] ?? 1)), total = tw.reduce((a, b) => a + b, 0);
+  const tw = wants.map(x => (ctx.tones?.[WANT[x].tone] ?? 1) * (ctx.boost?.[x] ?? 1) * (LATE_WANT[x] ? 2 : 1)), total = tw.reduce((a, b) => a + b, 0);
   let r = (hash(`${key}|want`) / 4294967296) * total, want = wants[wants.length - 1];
   for (let i = 0; i < wants.length; i++) { r -= tw[i]; if (r < 0) { want = wants[i]; break; } }
   const w = WANT[want];
-  const who = pickOf(Object.keys(WHO).filter(id => whoFits(id, night)), `${key}|who`);
+  const whos = Object.keys(WHO).filter(id => whoFits(id, night)), who = pickOf(night ? [...whos, ...LATE, ...LATE] : whos, `${key}|who`);   // the night's own people three times as often
   // (v4.1; owner: "too much text") the day around it is said only where there is room for it: two lines on a phone
   const said = `${WHO[who].en} ${w.en}`, days = Object.keys(TWIST).filter(id => twistFits(id, weather, night)), short = days.filter(id => said.length + 1 + TWIST[id].en.length <= ROOM), room = short.length > 0;
   const twist = pickOf(room ? short : days, `${key}|twist`);
