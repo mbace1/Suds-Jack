@@ -24,7 +24,7 @@
 // Pure: no DOM. test/modules.mjs holds it in bare node.
 
 // after eleven (v4.3, late.js): its own people, wants and lines of the hour; no other run ever draws them
-import { LATE_WHO, LATE_TWIST, lateWants } from './late.js?v=1';
+import { LATE_WHO, LATE_TWIST, lateWants } from './late.js?v=2';
 
 const W = (en, fi, tags = []) => ({ en, fi, tags });
 export const WHO = {

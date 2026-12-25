@@ -31,13 +31,14 @@
 // the same caveat toko/'s packs carry. test/lang.cjs plays real shifts in
 // Finnish and fails on any English left on screen, which is what keeps a new
 // English line from shipping silently untranslated.
-import { WHO, WANT, TWIST } from './modules.js?v=7';
+import { WHO, WANT, TWIST } from './modules.js?v=8';
 import { LINES, IN } from './detours.js?v=2';
 import { HARD_LINES } from './hardlife.js?v=1';
-import { LATE_LINES } from './late.js?v=1';
-import { SECRET_LINES } from './secrets.js?v=2';
-import { ZOMBIE_LINES } from './zombies.js?v=1';
-import { APP_LINES } from './app.js?v=4';
+import { LATE_LINES } from './late.js?v=2';
+import { GOODS_LINES } from './goods.js?v=1';
+import { SECRET_LINES } from './secrets.js?v=3';
+import { ZOMBIE_LINES } from './zombies.js?v=2';
+import { APP_LINES } from './app.js?v=5';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 
@@ -55,6 +56,7 @@ export const LANG = typeof location === 'undefined' ? 'en' : pick();
 // Keys are the English exactly as the game writes it, after trimming.
 export const FI = new Map(Object.entries({
   // v4.1
+  'After eleven the app has other customers. Do not ask what you carry.': 'Yhdentoista jälkeen sovelluksella on toisia asiakkaita. Älä kysy, mitä kannat.',
   'A courier in Helsinki. One card at a time: which way, and what to risk?': 'Lähetti Helsingissä. Yksi kortti kerrallaan: mitä kautta, ja mitä uskallat?',
   'MORE': 'LISÄÄ', 'MISSIONS AND MORE': 'TEHTÄVÄT JA MUUT', 'THE WHOLE SHIFT': 'KOKO VUORO',
   'too late': 'liian myöhään', 'less time': 'vähemmän aikaa', 'more time': 'enemmän aikaa', 'not without a strike': 'ei ilman virhettä',
@@ -1040,7 +1042,7 @@ const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 for (const [en, fi] of CONTENT_LINES) PATTERNS.push([new RegExp('^' + reEsc(en).replace('\\{contents\\}', '(.+?)') + '$'), (m, c) => fi.replace('{contents}', FI.get(c) ?? c)]);
 
 // v4.2: the app's lines, both languages side by side (app.js)
-for (const [en, fi] of [...APP_LINES, ...HARD_LINES, ...LATE_LINES, ...SECRET_LINES, ...ZOMBIE_LINES, ['A SECRET', 'SALAISUUS']]) { FI.set(en, fi); }
+for (const [en, fi] of [...APP_LINES, ...HARD_LINES, ...LATE_LINES, ...SECRET_LINES, ...ZOMBIE_LINES, ...GOODS_LINES, ['A SECRET', 'SALAISUUS']]) { FI.set(en, fi); }
 for (const [en, fi] of Object.entries({ 'HARD LIFE': 'KOVAA ELÄMÄÄ', '❄ HARD LIFE': '❄ KOVAA ELÄMÄÄ', 'A moped, and weather': 'Mopo ja sää', 'Slush': 'Loska', 'SLUSH': 'LOSKA', 'Fat tyres. Thin gloves.': 'Leveät renkaat. Ohuet hanskat.', 'no colder': 'ei kylmempää', 'too cold: 6 min indoors': 'liian kylmä: 6 min sisällä',
   'HARD LIFE AGAIN': 'KOVAA ELÄMÄÄ UUDELLEEN', 'HARD LIFE AGAIN · A NEW SHIFT': 'KOVAA ELÄMÄÄ UUDELLEEN · UUSI VUORO', 'TRY HARD LIFE AGAIN': 'YRITÄ UUDELLEEN: KOVAA ELÄMÄÄ', 'HARD LIFE COMPLETE': 'KOVAA ELÄMÄÄ: SUORITETTU', 'HARD LIFE IS OPEN': 'KOVAA ELÄMÄÄ ON AUKI', 'HARD LIFE opens when MEDIUM is done': 'KOVAA ELÄMÄÄ aukeaa, kun KESKITASO on suoritettu',
   'every job delivered · and you still owe the moped': 'kaikki toimitettu · ja mopo on yhä maksamatta', 'the moped is paid': 'mopo on maksettu', 'moped rent': 'mopon vuokra', 'the moped is paid, and there is some left': 'mopo on maksettu, ja jotain jäi yli', 'A hired moped, small pay, slush. You start below zero. Put on another layer.': 'Vuokramopo, pieni palkka, loska. Aloitat miinukselta. Pue lisää päälle.' })) FI.set(en, fi);

@@ -1,5 +1,25 @@
 # Toko Move — versions
 
+## v4.7 — 2026-12-25
+
+**WHAT ELSE IS IN THE BAG** — the owner: *"night shift you discover you are moving organs,
+guns, drugs, etc / Overall darker."* `js/goods.js`.
+
+- **You find out, one kind a night**, from your second NIGHT on. A box marked CURTAIN RODS
+  splits: they are oiled, and there are eleven. The night after, your bag leaks flour and a
+  pigeon has tried some. Then the lid opens on the heart, as before, and it goes on from
+  there: wet money, nine passports, a suitcase that would like you to stop swinging it, and
+  a glove. The last one is why nobody hands in their notice.
+- **Once you know, you know.** That kind turns up in the parcels for good (about a third of
+  them when all six are out). The app has its own word for each on the job card, so you can
+  tell before you take it, and the customer's review agrees.
+- **Eighteen secrets** in the drawer now, six of them these, each with its picture.
+- **Darker.** Cards, title and end card are near black instead of blue, the buttons are
+  embers, and past the lamp over your head the street goes out. Harder remarks from the app
+  from the first night.
+- None of it costs the parcel, a strike or a dice roll. No drug is named or taken, nobody
+  bleeds. No other run has any of it. `test/goods.mjs`.
+
 ## v4.6 — 2026-12-25
 
 **HOLLOW CHEEKS** — the owner, on the zombies: *"Caved cheeks and slightly worse
