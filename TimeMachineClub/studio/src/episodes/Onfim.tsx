@@ -13,7 +13,7 @@ export const Ep13: React.FC<{tl: ETL | null}> = ({tl}) => {
   const abc = w(2, 'opetteli') - 0.35, horse = w(5, 'hevosia') - 0.45, age = w(1, 'kuusi') - 0.05, age2 = w(1, 'seitsemän') - 0.05, out = 1 - clamp01((T - (c[2] - 0.35)) / 0.2);
   const scenes: [number, React.ReactNode][] = [
     [0, <Shot key="0" dir={D + 'jatti'} T={T} t0={0} t1={c[1]} at={[0.5, 0.55]} b={1.08}>{cap(1560)}</Shot>],
-    [c[1], <Shot key="1" dir={D + 'nimi'} T={T} t0={c[1]} t1={c[2]} at={[0.5, 0.42]} b={1.10}><Word k={springT(T - age, 0.45, 12) * out} text={T < age2 ? '6' : '6 tai 7'} y={250} size={230} />{cap()}</Shot>],
+    [c[1], <Shot key="1" dir={D + 'nimi'} T={T} t0={c[1]} t1={c[2]} at={[0.5, 0.42]} b={1.10}><Word k={springT(T - age, 0.45, 12) * out} text={T < age2 ? '6' : '6 tai 7'} y={230} size={210} />{cap(T < age - 0.30 ? 330 : 1690)}</Shot>],
     [c[2], <Shot key="2" dir={D + 'novgorod'} T={T} t0={c[2]} t1={abc} at={[0.5, 0.5]} b={1.08}><Word k={springT(T - w(2, 'novgorodissa') + 0.05, 0.45, 12)} text="Novgorod" y={250} size={150} />{cap(1560)}</Shot>],
     [abc, <Shot key="3" dir={D + 'kirjaimet'} T={T} t0={abc} t1={c[3]} at={[0.5, 0.62]} b={1.05}>{cap(1590)}</Shot>],
     [c[3], <Shot key="3b" dir={D + 'puikko'} T={T} t0={c[3]} t1={c[4]} at={[0.5, 0.42]} a={1.0} b={1.05}>{cap()}</Shot>],

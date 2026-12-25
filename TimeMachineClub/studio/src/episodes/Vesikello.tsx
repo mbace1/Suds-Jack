@@ -5,9 +5,9 @@ import {AbsoluteFill, staticFile, useCurrentFrame} from 'remotion';
 import {Audio} from '@remotion/media';
 import {P} from '../lib';
 import {lerp, seg, springT, clamp01, inOutCubic, inOutSine} from '../reel/anim';
-import {Cap, EndCard, ETL, GizaSlit, Kid, Seq, dispFont, hold, rigReact, wordT} from './Episodes';
-import {Label, Pic} from './kit';
-const A = 'ep10assets/', NIGHT = '#0c1c46', LAPIS = '#1d3f9a';
+import {Cap, EndCard, ETL, GizaSlit, Seq, dispFont, wordT} from './Episodes';
+import {Stand, Label, Pic} from './kit';
+const D = 'ep10s/', A = 'ep10assets/', NIGHT = '#0c1c46', LAPIS = '#1d3f9a';
 const rnd = (i: number) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const starP = (x: number, y: number, r: number) => Array.from({length: 10}, (_, k) => { const a = (k * Math.PI) / 5 - Math.PI / 2, d = k % 2 ? r * 0.30 : r; return `${x + d * Math.cos(a)},${y + d * Math.sin(a)}`; }).join(' ');
 /** the painted ceiling of a tomb: yellow stars in rows on blue */
@@ -41,17 +41,17 @@ export const Ep10: React.FC<{tl: ETL | null}> = ({tl}) => {
   const dark = w(0, 'mutta') - 0.2, l0 = c[3], l1 = w(4, 'viivalta'), l2 = w(4, 'kulunut') + 0.35, lv = (t: number) => (t < l1 ? lerp(0.0, 1 / 11 * 0.8, seg(t, l0, l1)) : lerp(1 / 11 * 0.8, 2 / 11 * 0.8, inOutSine(seg(t, l1, l2)))), hour = T > l2 ? 2 : T > l1 ? 1 : -1, win = inOutCubic(seg(T, w(5, 'talvella'), w(5, 'joten')));
   const VK = (a: [number, number, number], b: [number, number, number], k: number, kids: React.ReactNode, key: string) => <Pic key={key} src={A + 'vesikello.jpg'} w={1080} h={1920} a={a} b={b} k={k}>{kids}</Pic>;
   const scenes: [number, React.ReactNode][] = [
-    [0, <Pic key="0" src={A + 'pyr.jpg'} w={PY[0]} h={PY[1]} a={[0.66, 0.5, 1.0]} b={[0.86, 0.5, 1.06]} k={seg(T, 0, c[1])}><AbsoluteFill style={{background: '#2a4aa0', mixBlendMode: 'multiply', opacity: 0.80 * inOutSine(seg(T, dark, dark + 1.4))}} /><AbsoluteFill style={{opacity: inOutSine(seg(T, dark + 0.5, dark + 1.9)), WebkitMaskImage: 'linear-gradient(#000 30%, #0000 55%)', mixBlendMode: 'screen'}}><Stars T={T} /></AbsoluteFill><GizaSlit T={T} /><Label T={T} t0={2.3} text="David Roberts, 1800-luku" dur={2} />{cap()}</Pic>],
+    [0, <Pic key="0" src={A + 'pyr.jpg'} w={PY[0]} h={PY[1]} a={[0.64, 0.5, 1.0]} b={[0.72, 0.5, 1.08]} k={seg(T, 0, c[1])} toko={{dir: D + 'rako', T, t0: 0.95, u: 0.64, v: 0.86, s: 0.62}}><AbsoluteFill style={{background: '#2a4aa0', mixBlendMode: 'multiply', opacity: 0.80 * inOutSine(seg(T, dark, dark + 1.4))}} /><AbsoluteFill style={{opacity: inOutSine(seg(T, dark + 0.5, dark + 1.9)), WebkitMaskImage: 'linear-gradient(#000 30%, #0000 55%)', mixBlendMode: 'screen'}}><Stars T={T} /></AbsoluteFill><GizaSlit T={T} empty /><Label T={T} t0={2.3} text="David Roberts, 1800-luku" dur={2} />{cap()}</Pic>],
     [c[1], VK([0.5, 0.40, 1.0], [0.5, 0.74, 1.5], inOutCubic(seg(T, c[1], w(1, 'tippua') - 0.5)), <><Drips T={T} t0={w(1, 'tippua') - 0.95} a={[0.5, 0.40, 1.0]} b={[0.5, 0.74, 1.5]} k={inOutCubic(seg(T, c[1], w(1, 'tippua') - 0.5))} />{cap(1130)}</>, '1')],
     [c[2], VK([0.5, 0.46, 1.45], [0.5, 0.44, 1.0], seg(T, c[2], c[3]), <><Label T={T} t0={c[2]} text="Karnakin vesikello, noin 1380 eaa., meidän mallimme" />{cap()}</>, '2')],
     [c[3], <AbsoluteFill key="3"><Stars T={T} dim={0.32} /><Cut T={T} lvl={lv(T)} marks={999} /><Drops T={T} t0={w(3, 'valuu') - 0.2} x={540} y={1236} y1={1700} />{cap(1450)}</AbsoluteFill>],
-    [c[4], <AbsoluteFill key="4"><Stars T={T} dim={0.32} /><Cut T={T} lvl={lv(T)} marks={w(4, 'viivoja') - 0.25} hot={hour} /><Drops T={T} t0={0} x={540} y={1236} y1={1700} />{cap(1450)}</AbsoluteFill>],
+    [c[4], <AbsoluteFill key="4"><Stars T={T} dim={0.32} /><Cut T={T} lvl={lv(T)} marks={w(4, 'viivoja') - 0.25} hot={hour} /><Stand dir={D + 'kylpy'} T={T} t0={c[4] - 0.2} x={400} y={lerp(466, 1116, lv(T)) + 4} s={0.52} /><Drops T={T} t0={0} x={540} y={1236} y1={1700} />{cap(1450)}</AbsoluteFill>],
     [c[5], <AbsoluteFill key="5"><Stars T={T} dim={lerp(0.32, 0.55, win)} /><Cut T={T} lvl={0.16} marks={0} long={win} /><Drops T={T} t0={0} x={540} y={1236} y1={1700} />{T > w(5, 'talvella') - 0.1 && <svg width="1080" height="1920" style={{position: 'absolute'}}>{Array.from({length: 40}, (_, i) => { const v = (T * (0.08 + 0.07 * rnd(i)) + rnd(i + 7)) % 1; return <circle key={i} cx={rnd(i + 20) * 1080 + 40 * Math.sin(T + i)} cy={v * 2000 - 40} r={5 + 8 * rnd(i + 2)} fill="#fff" opacity={0.7 * win} />; })}</svg>}{cap(1450)}</AbsoluteFill>],
     [c[6], <AbsoluteFill key="6"><Stars T={T} dim={0.45} /><Cut T={T} lvl={0.16} marks={0} long={1} months={w(6, 'jokaisella')} /><Drops T={T} t0={0} x={540} y={1236} y1={1700} />{cap(1450)}</AbsoluteFill>],
     [c[7], <Pic key="7" src={A + 'cat.jpg'} w={CT[0]} h={CT[1]} a={[0.42, 0.5, 1.05]} b={[0.56, 0.5, 1.2]} k={seg(T, c[7], c[8])}><AbsoluteFill style={{background: '#1a2c6a', mixBlendMode: 'multiply', opacity: 0.35}} /><Label T={T} t0={c[7]} text="J. R. Weguelin: Kissan hautajaiset, 1886" dur={2.3} />{cap()}</Pic>],
     [c[8], <AbsoluteFill key="8"><Thief T={T} t0={c[8]} steal={w(8, 'vesivaras') - 0.45} />{cap(1450)}</AbsoluteFill>],
-    [c[9], <AbsoluteFill key="9"><Stars T={T} dim={0.7} /><Clock T={T} t0={c[9]} twelve={w(9, 'kaksitoista') - 0.1} /><Kid f={hold((x) => rigReact(x, w(9, 'egyptissä') - 0.3, {x: 800, y: 1450, s: 0.9, from: 1, expr0: 'curious', expr1: 'laughing', jump: true}), w(9, 'egyptissä') + 0.45, 0.3)} T={T} />{cap(1500)}</AbsoluteFill>],
-    [cE, <EndCard key="e" tl={tl} src="Lähteet: Science Museum, AEA (McMaster), Wikipedia" />],
+    [c[9], <AbsoluteFill key="9"><Stars T={T} dim={0.7} /><Clock T={T} t0={c[9]} twelve={w(9, 'kaksitoista') - 0.1} /><Stand dir={D + 'viisari'} T={T} t0={c[9] - 0.2} x={540 + 262 * Math.sin(12 * (-1 + 0.13 * (T - c[9])))} y={800 - 262 * Math.cos(12 * (-1 + 0.13 * (T - c[9]))) - 14 + 264 * 0.60} s={0.60} />{cap(1500)}</AbsoluteFill>],
+    [cE, <EndCard key="e" tl={tl} T={T} src="Lähteet: Science Museum, AEA (McMaster), Wikipedia" />],
   ];
   return <AbsoluteFill style={{background: P.ink}}><Seq T={T} scenes={scenes} /><Audio src={staticFile(`${tl.id}/mix.wav`)} /></AbsoluteFill>;
 };

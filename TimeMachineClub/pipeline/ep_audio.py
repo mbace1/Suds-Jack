@@ -322,14 +322,18 @@ elif EP == "ep08":
         n_ = int(0.9 * SR); tt = np.arange(n_) / SR; f_ = 95 + 900 * np.exp(-tt / 0.05); put(fx, (np.sin(2 * np.pi * np.cumsum(f_) / SR) * np.exp(-tt / 0.22) * 0.5).astype(np.float32), t0, g, 0.4)
     crack(0.35, 0.5); crack(S[7] + 0.2, 0.35); u = wt(1, "luut") - 0.12
     for i in (0, 1): put(fx, step(), S[1] - 0.3 + 0.35 + 0.42 * i, 1.5, -0.3 + 0.6 * i); v_ = wt(1, "sidon") + 0.15 + 0.3 * i; slide(v_, 0.6, 1.0, 0.8); sig.add(cp.hit("LogDrumLo_MedM", i, 0.9, 1.2), v_ + 0.45, 0.7); sig.add(cp.hit("Tumba-HitN", i), v_ + 0.45, 0.4); put(fx, rustle(0.5), u + 0.15 * i, 1.0)
-    q = wt(3, "lipesi") - 0.05; put(fx, scrape(0.35) * 0.6, q - 0.62, 0.8); slide(q - 0.3, 1.3, 1.0, 0.7); sig.add(cp.play_pitched(cp.FLUTE, 74, 0.5, 0.6, scoop=-5, release=0.3), q - 0.1, 0.4)
+    crack_(); [slide(t, 0.35, 1.0, 0.7) for t in cue("rako", "slip")]; [(thump(t, 0.6), slide(t, 0.7, 1.0, 0.6)) for t in cue("rako", "land")]; [flute((69, 66), t, 0.24, 0.28, 0.3) for t in cue("rako", "shrug")]
+    for i, t in enumerate(cue("potku", "slip")): put(fx, scrape(0.22) * 0.6, t - 0.02, 0.7); slide(t, 0.5, 1.0, 0.75)
+    q = wt(3, "lipesi") - 0.05; sig.add(cp.play_pitched(cp.FLUTE, 74, 0.5, 0.6, scoop=-5, release=0.3), q - 0.1, 0.4); [(thump(t, 0.85), wood(t, 0.4, 0.8)) for t in cue("potku", "land")]
     p1 = wt(4, "työnnä") + 0.1
-    for t_, d in ((S[4] - 0.3, max(0.1, p1 - S[4] + 0.3)), (p1, 1.05), (p1 + 1.05, max(0.4, S[5] - 0.35 - p1 - 1.05))): slide(t_, d, 1.0 if t_ >= p1 else 0.6, 0.85); (pole(t_) if t_ >= p1 else None)
+    for t_, d in cue("sauva", "glide"): slide(t_, max(0.4, d - t_), 1.0, 0.85)
+    [pole(t) for t in cue("sauva", "push")]
     r0, r1 = wt(5, "tutkijat") - 0.2, S[6] - 0.1; rr = r0 + (r1 - r0) * 0.62
     for i, t in enumerate(np.arange(r0, r1, 0.21)): put(fx, step(), t, 0.42, -0.5)      # one walks
     for k in (0, 0.18, 0.36, 0.54, 0.72): slide(r0 + (rr - r0) * k, (rr - r0) * 0.18, 0.8, 0.5)      # one slides
     for i, m in enumerate([62, 65, 69, 74]): sig.add(cp.play_pitched(cp.HARP, m, 0.2, 0.8, release=1.0), rr + i * 0.08, 0.46)
-    react(S[7] - 0.3 + 1.1, jump=False); react(wt(9, "yli"))
+    steps_("tyhja"); [sig.add(cp.play_pitched(cp.FLUTE, 88, 0.12, 0.35, scoop=1.5, release=0.1), t, 0.16, 0.3) for t in cue("tyhja", "squeak")]; [flute((69, 66), t, 0.24, 0.30, 0.3) for t in cue("tyhja", "shrug")]
+    [slide(a_, b_ - a_, 1.0, 0.9) for a_, b_ in cue("yli", "glide")]; tada_("yli", (69, 74, 78, 81))
     b_ = wt(8, "metallinen") + 0.1; sig.add(cp.hit("Triangle6-Hit", 1, 0.8, 1.2), b_, 0.28)
     for i, t in enumerate(np.arange(wt(8, "silloin"), S[9] - 0.4, 0.42)): slide(t, 0.42, 1.0, 0.55)      # strokes with an edge
     i0 = wt(9, "suorinta") - 0.3; crack(i0 + 0.1, 0.5)
@@ -337,7 +341,8 @@ elif EP == "ep08":
 elif EP == "ep09":
     for i, m in enumerate([50, 57, 62, 69, 74, 78]): sig.add(cp.play_pitched(cp.HARP, m, 0.3, 0.6, release=1.8), 2.2 + i * 0.28, 0.34, -0.3 + 0.12 * i)      # up to the hole in the roof
     r_ = wt(1, "rautaa"); [sig.add(cp.hit("Triangle6-Hit", i, 0.7, 0.8 + 0.1 * i, 0.3), r_ - 0.4 + i * 0.06, 0.3) for i in range(3)]; sig.add(cp.hit("LogDrumLo_MedM", 0), r_ + 0.38, 0.8); sig.add(cp.hit("Tumba-HitN", 0), r_ + 0.38, 0.7)
-    react(S[2] - 0.3 + 0.75, jump=False); react(wt(8, "itsensä") - 0.05)
+    crack_(); steps_("rako", 0.3); [thump(t, 0.5) for t in cue("rako", "land")]; steps_("salaisuus"); [wood(t, 0.42, 1.0 + 0.12 * i, 0.2) for i, t in enumerate(cue("salaisuus", "knock"))]; [thump(t, 0.4) for t in cue("salaisuus", "hop")]; steps_("seina"); tada_("seina", (69, 74, 77))
+    [stroke_(t, 0.34, 0.2 * (-1) ** i) for i, t in enumerate(cue("sekoitus", "stir"))]; steps_("tomistus", 0.34); [thump(t, 0.8) for t in cue("tomistus", "stomp") + cue("tomistus", "hop")]
     rumble(S[3] - 0.35, S[4] - S[3] + 0.6, -0.2, 0.2, 1.5, 0.05); fire(S[3] - 0.3, S[4] - S[3] + 0.4, 0.6); sig.add(cp.hit("LogDrumLo_MedM", 0, 1.0, 0.45), S[3] - 0.25, 1.0); sig.add(cp.hit("Tumba-HitN", 0, 1.0, 0.6), S[3] - 0.25, 1.0)
     a, b, d, e_ = wt(4, "kalkkia") - 0.2, wt(4, "vettä") - 0.2, wt(4, "kiviä") - 0.2, wt(4, "tulivuoren") - 0.1
     put(fx, grains(0.9, 1200, 6000, 1500), a + 0.25, 1.2); hiss(b + 0.2, 0.9, 0.34, 400, 3800, a=0.08, r=0.3); boil(b + 0.2, 0.9, 0.6)
@@ -371,7 +376,7 @@ elif EP == "ep10":
     for i in range(9): sig.add(cp.hit("LogDrumLo_MedM", i, 0.6, 1.5, 0.06), st + 0.62 + i * 0.105, 0.34, min(1, -0.1 + 0.12 * i))      # and away
     tw = wt(9, "kaksitoista") - 0.1
     for i in range(12): sig.add(cp.play_pitched(cp.HARP, [62, 63, 66, 67, 69, 70, 72, 74, 75, 78, 79, 81][i], 0.1, 0.6, release=0.9), tw + i * 0.075, 0.34, -0.3 + 0.05 * i)
-    react(wt(9, "egyptissä") - 0.3)
+    crack_(); [sig.add(cp.hit("LogDrumHi_MedM", i, 0.5, 2.4, 0.06), t, 0.26) for i, t in enumerate(cue("rako", "tick"))]; tada_("kylpy", (69, 74, 77)); [wood(t, 0.15, 0.55, 0.4 * (-1) ** i) for i, t in enumerate(cue("viisari", "creak"))]; tada_("viisari", (69, 74, 77, 81))
 elif EP in ("ep12", "ep13", "ep14"):      # the puppet films: every shot says itself when something sounds (cues.json, written by workshop/g12..g14.py)
     if EP == "ep12":
         def glass(t0, g=0.6, pan=0.3): sig.add(cp.hit("LogDrumHi_MedM", int(t0 * 7), 0.8, 2.3, 0.05), t0, g, pan); sig.add(cp.hit("Triangle6-HitM", int(t0 * 5), 0.4, 1.9, 0.05), t0, g * 0.22, pan); n_ = int(0.03 * SR); put(fx, bp(rng.standard_normal(n_).astype(np.float32), 1500, 7000) * env(n_, 0.0005, 0.006), t0, g * 1.2, pan)      # a wooden knob on a pane
@@ -398,7 +403,7 @@ elif EP in ("ep12", "ep13", "ep14"):      # the puppet films: every shot says it
         def twig(t0, g=0.4, r=1.0, pan=0.0): sig.add(cp.hit("LogDrumLo_MedM" if int(t0 * 11) % 3 else "LogDrumHi_MedM", int(t0 * 7), 0.6, r * (1.2 + 0.25 * math.sin(t0 * 9)), 0.10), t0, g, pan); put(fx, grains(0.07, 900, 5200, 1500), t0, g * 1.1, pan)      # a willow twig knocks on wood
         for ab in cue("jatti", "grow")[:1] and [cue("jatti", "grow")]: [twig(t, 0.24 + 0.015 * i, 1.0 - 0.02 * i, 0.4 * (-1) ** i) for i, t in enumerate(np.arange(ab[0] + 0.1, ab[1], 0.24))]
         [harp((57, 64, 69, 72), t, 0.10, 0.42, 0.4, 1.6) for t in cue("jatti", "eyes")]
-        for sh, g_ in (("nimi", 0.40), ("kirjaimet", 0.52), ("puikko", 0.52), ("karkaa", 0.52), ("oma", 0.42), ("peto", 0.0)): scratch(cue(sh, "scratch"), g_) if g_ else [scratch([(a_ + 0.17 * i, a_ + 0.17 * i + 0.12) for i in range(int((b_ - a_) / 0.17))], 0.45) for a_, b_ in cue(sh, "scratch")]
+        for sh, g_ in (("nimi", 0.40), ("kirjaimet", 0.52), ("puikko", 0.52), ("karkaa", 0.30), ("oma", 0.42), ("peto", 0.0)): scratch(cue(sh, "scratch"), g_) if g_ else [scratch([(a_ + 0.17 * i, a_ + 0.17 * i + 0.12) for i in range(int((b_ - a_) / 0.17))], 0.45) for a_, b_ in cue(sh, "scratch")]
         for sh in ("jatti", "peto", "loppu"): [thump(t) for t in cue(sh, "hop")]
         [sig.add(cp.play_pitched(cp.HARP, m, 0.2, 0.75, release=0.8), t, 0.44) for m, t in ((74, wt(1, "kuusi")), (77, wt(1, "seitsemän")))]
         nv = wt(2, "novgorodissa"); sig.add(cp.play_pitched(cp.HARP, 50, 1.6, 0.8, release=2.0), nv, 0.42); sig.add(cp.play_pitched(cp.HARP, 62, 1.2, 0.6, release=1.8), nv + 0.12, 0.34); [(wood(t, 0.26, 1.25, 0.15 * (-1) ** i), put(fx, step(), t, 0.25)) for i, t in enumerate(cue("novgorod", "step"))]
@@ -438,7 +443,8 @@ elif EP == "ep11":
     for i in (0, 1): sig.add(cp.hit("Tumba-HitN", i, 0.7), wt(7, "kaksi") + i * 0.18, 0.5)
     for t_, m in ((wt(8, "puukehys"), 0), (wt(8, "lumikenkä"), 1)): sig.add(cp.hit("LogDrumLo_MedM", m, 0.8, 1.0 + 0.2 * m), t_, 0.7); put(fx, grains(0.25, 1500, 6000, 1400), t_ + 0.05, 1.0 * m)
     for i, w_ in enumerate(("kirves", "tuli", "lämpimät", "lääkkeet")): sig.add(cp.hit("LogDrumHi_MedM", i, 0.8, 1.1), wt(9, w_), 0.5); sig.add(cp.play_pitched(cp.HARP, [62, 67, 69, 74][i], 0.3, 0.8, release=0.9), wt(9, w_), 0.45)
-    react(wt(8, "jotkut") + 0.3, jump=False); react(wt(9, "tänään") - 0.2)
+    crack_(); [(thump(t, 0.4), put(fx, rustle(0.4), t, 1.0)) for t in cue("rako", "catch")]; [flute((69, 66), t, 0.24, 0.28, 0.3) for t in cue("rako", "shrug")]; [put(fx, grains(0.3, 1500, 6500, 1200), t, 0.5, 0.1 * (-1) ** i) for i, t in enumerate(cue("lumi", "brush"))]
+    [wood(t, 0.5, 1.2) for t in cue("kehys", "thud")]; [put(fx, grains(0.22, 1500, 6500, 1500), t, 0.6, 0.2 * (-1) ** i) for i, t in enumerate(cue("kehys", "step"))]; [(put(fx, rustle(0.5), t, 1.6), thump(t, 0.4)) for t in cue("reppu", "dive")]; [put(fx, rustle(0.2), t, 0.9, 0.2 * (-1) ** i) for i, t in enumerate(cue("reppu", "rummage"))]; [(put(fx, rustle(0.4), t, 1.4), harp((62, 66, 69, 74, 78), t + 0.05, 0.07, 0.44, 0.3, 1.3, -0.2)) for t in cue("reppu", "pop")]
 else:
     pud = wt(5, "lätäk" if FI else "水たまり" if JA else "puddles"); yrs = wt(9, "約2万1千" if JA else "21"); earl = wt(11, "aiemmin" if FI else "早く" if JA else "earlier"); jump = wt(12, "hyppäät" if FI else "ジャンプ" if JA else "jump")
     react(pud); put(fx, splash(), pud + 0.5, 0.9)
