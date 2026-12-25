@@ -37,9 +37,9 @@ import { HARD_LINES } from './hardlife.js?v=1';
 import { LATE_LINES } from './late.js?v=2';
 import { GOODS_LINES } from './goods.js?v=2';
 import { BAG_LINES, BAG_PATTERNS, BOSSES } from './bag.js?v=1';
-import { SECRET_LINES } from './secrets.js?v=4';
-import { ZOMBIE_LINES } from './zombies.js?v=3';
-import { APP_LINES } from './app.js?v=7';
+import { SECRET_LINES } from './secrets.js?v=5';
+import { ZOMBIE_LINES } from './zombies.js?v=4';
+import { APP_LINES } from './app.js?v=8';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 

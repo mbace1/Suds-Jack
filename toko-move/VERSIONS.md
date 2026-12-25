@@ -1,5 +1,17 @@
 # Toko Move — versions
 
+## v5.2 — 2026-12-25
+
+**SOME STRANGENESS** — the owner's answer on whether the street's small night secrets should
+become believable too: *"Some strangeness"*.
+
+- **Three of them could happen now.** The birdcage holds a parrot that has learned a man's PIN.
+  The third floor is rented to nobody, who pays in cash. The watch seller has every watch ever
+  left on a tram, and one of them is yours.
+- **Four stay impossible**: the coat that drives the last tram, the bar that died in 1998, the
+  gulls that own the harbour, and the television that is four minutes ahead.
+- Same buttons, same euros and minutes; what you already know stays known.
+
 ## v5.1 — 2026-12-25
 
 **WEIRD, BUT IT COULD HAPPEN** — the owner: *"The suit case having a person in it is a bit too

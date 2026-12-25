@@ -1,7 +1,7 @@
 // Toko Move v4.4 — the pictures NIGHT's secrets need (secrets.js): a small one for the card, in the place of the
 // face that is talking, and THE DRAWING, the sheet two people at a stop compared your bag to, ticked off night by
 // night. Drawn in code, flat, in the street's own ink. A part is odd, never gory: no blood, no wounds.
-import { PARTS, partsDone } from './secrets.js?v=4';
+import { PARTS, partsDone } from './secrets.js?v=5';
 const INK = '#1a1f33', PINK = '#f4a3a8', DEEP = '#d9737f', ICE = '#c9ebf4', W = `stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
 const HAND = `<path d="M8 40V27c-3-4-5-7-3-9 2-1 3 1 5 3V10c0-3 4-3 4 0v8-10c0-3 4-3 4 0v10-8c0-3 4-3 4 0v17c0 5-2 8-3 13Z" fill="${PINK}" ${W}/>`;
 // each in a 48 box, on nothing

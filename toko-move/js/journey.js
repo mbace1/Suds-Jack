@@ -32,9 +32,9 @@
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
 import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=7';
 import { LATE_CONTENTS } from './late.js?v=2';
-import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=4';
+import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=5';
 import { hotFor, kindOf, policeCard, policeDue } from './goods.js?v=2';
-import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=3';
+import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=4';
 import * as Bag from './bag.js?v=1';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
@@ -43,7 +43,7 @@ import { payFor } from './parcels.js?v=1';
 import { makeCard } from './modules.js?v=8';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
-import { starsOf } from './app.js?v=7';
+import { starsOf } from './app.js?v=8';
 import { CARGO } from './deliveries.js?v=28';
 import { HARD_CARDS, LAYER_IDS, COLD, INDOORS, roadSeconds, waysOf } from './hardlife.js?v=1';
 import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=9';

@@ -12,7 +12,7 @@
 // MET, they are a card, and then they lose the scent. Twice a night at the most.
 //
 // Pure: no DOM. [English, Finnish] everywhere.
-import { REVEALED, TOLD } from './secrets.js?v=4';
+import { REVEALED, TOLD } from './secrets.js?v=5';
 const P = (en, fi) => [en, fi];
 const o = (label, say, more = {}) => ({ label, say, time: 0, ...more }), sp = { tier: 'special' }, very = { tier: 'very' };
 const risk = (odds, win, wsay, lose, lsay) => ({ risk: { odds, win: { ...win, say: wsay }, lose: { ...lose, say: lsay } } });
