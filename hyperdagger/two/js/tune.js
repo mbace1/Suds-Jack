@@ -14,6 +14,7 @@ export const T = {
   gem: { reach: 3.4, take: 1.25, pull: 26, life: 16 },
   flow: { kill: 0.026, air: 0.05, rate: 0.15, speed: 0.08, script: 0.12 },         // what playing well gives, and what it costs: the next one comes sooner
   skull: { hp: 1, scale: 1.12, r: 0.86, speed: 8.1, aged: 0.02, hunt: 2, gemEvery: 6 },   // hunt: how much faster they come at somebody who stands still
+  dread: { slots: 3, hp: 9, scale: 1.0, r: 1.42, speed: 7.2, aged: 0.02, hunt: 2, soft: 0.95, gems: 3 },   // season 2: the horned one, too big to die at once
   // big bodies: dig until a shot passes clean through, then dash. A hole you do not use heals shut.
   // soft: how much of a full bite a shot takes out of this one
   brute: { slots: 3, scale: 0.96, soft: 0.62, hole: 1.02, chord: 1.1, crumble: 0.42, open: 7, close: 1.4, gems: 5, scrap: 2, speed: 2.7, charge: 11.2 },

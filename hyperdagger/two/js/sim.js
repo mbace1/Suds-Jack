@@ -1,4 +1,4 @@
-// two/sim.js — the rules of the disc. No DOM, no GPU, no clock of its own:
+// two/sim.js — the rules, for every season. No DOM, no GPU, no clock of its own:
 // step(dt, input) moves the world and pushes events; the page draws and sounds
 // them. That is what lets test/sim.mjs play it with bots in bare Node.
 import { Volume } from './volume.js';
@@ -6,7 +6,9 @@ import { V3, UP, sub, len, dot, norm, cross, mad, clamp, dist, turnTo, lookDir, 
 import { T, DISC } from './tune.js';
 import { S1, schedule } from './season1.js';
 import { FOES, arrive } from './foes.js';
-export { T, DISC, S1, lookDir, facing, toLocal, dirLocal, toWorld, dirWorld, rng };
+import { S2 } from './season2.js';
+import { Sea, SEA, LAND } from './sea.js';
+export { T, DISC, S1, S2, lookDir, facing, toLocal, dirLocal, toWorld, dirWorld, rng };
 
 /** Split a baked file (distance, value, distance, value...) into a Volume and its colours. */
 export function kindFrom(bytes, meta) {
@@ -17,29 +19,32 @@ export function kindFrom(bytes, meta) {
 }
 /** The sculpts travel as text: some hosts refuse to serve a bare binary file. */
 export const unpack = file => Uint8Array.from(atob(file.bytes), c => c.charCodeAt(0));
-export const KINDS = ['brute', 'skull', 'squid', 'spider', 'link', 'maw'];
+export const KINDS = ['brute', 'skull', 'squid', 'spider', 'link', 'maw', 'dread'], SEASONS = [S1, S2];
 /** Bodies that carry their own wounds: each needs its own copy of the sculpt. */
-export const CARVED = ['brute', 'squid', 'spider'];
+export const CARVED = ['brute', 'squid', 'spider', 'dread'];
+
+const p0 = s => s.sea.floor(s.p.feet.x, s.p.feet.z);
 
 export class Sim {
-  constructor(kinds, seed = 7) {
-    this.kinds = kinds; this.slots = [];
-    for (const k of CARVED) for (let i = 0; i < T[k].slots; i++) this.slots.push({ kind: k, V: kinds[k].V.clone(), dirty: null, busy: false });
+  constructor(kinds, seed = 7, season = S1) {
+    this.kinds = kinds; this.S = season; this.slots = []; this.sea = season.sea ? new Sea() : null;
+    for (const k of CARVED) if (season.sculpts.includes(k)) for (let i = 0; i < T[k].slots; i++) this.slots.push({ kind: k, V: kinds[k].V.clone(), dirty: null, busy: false });
     this.reset(seed);
   }
 
   /** from: seconds into the season's script, for practice. gems: what the hand would have by then. */
   reset(seed = 7, from = 0, gems = 0) {
     this.rnd = rng(seed); this.t = 0; this.clock = from; this.practice = from > 0; this.over = null; this.by = ''; this.events = [];
-    this.p = { feet: V3(0, 0, 6), v: V3(), vy: 0, yaw: 0, pitch: 0, jumps: T.jumps, coyote: 0, buf: 0, landed: 9, dashT: 0, dashCd: 0, dashBuf: 0, dashDir: V3(0, 0, -1), thread: null, slam: null, slamT: 9, duck: 0, mercy: 0, hits: T.hits, still: 0, air: 0 };
+    this.p = { feet: V3(0, 0, 6), v: V3(), vy: 0, yaw: 0, pitch: 0, jumps: T.jumps, coyote: 0, buf: 0, landed: 9, dashT: 0, dashCd: 0, dashBuf: 0, dashDir: V3(0, 0, -1), thread: null, slam: null, slamT: 9, duck: 0, mercy: 0, hits: T.hits, still: 0, air: 0, step: 0, on: true };
     this.bolts = []; this.skulls = []; this.bigs = []; this.spiders = []; this.worms = []; this.gems = []; this.pieces = []; this.omens = []; for (const s of this.slots) s.busy = false;
     this.fireT = 0; this.quiet = 9; this.flow = 0; this.peak = 0; this.gem = gems; this.level = 1; while (this.level < 4 && gems >= T.hand.gems[this.level + 1]) this.level++;
-    this.script = schedule(); this.next = 0; while (this.script(this.next)[0] < from) this.next++;
+    this.script = schedule(this.S); this.next = 0; while (this.script(this.next)[0] < from) this.next++;
     this.id = 0; this.skullN = 0; this.hitStop = 0; this.night = from > 50 ? 0.4 : 0; this.met = {}; this.wounds = [];
     this.stats = { holes: 0, opened: 0, rides: 0, skulls: 0, spiders: 0, squids: 0, brutes: 0, worms: 0, links: 0, cuts: 0, air: 0, slams: 0, thrown: 0, crumbled: 0, shots: 0, gems: 0, healed: 0 };
+    if (this.sea) this._ashore(from);
   }
 
-  get eye() { const p = this.p; return V3(p.feet.x, p.feet.y + T.eye - p.duck, p.feet.z); }
+  get eye() { const p = this.p; return V3(p.feet.x, p.feet.y + T.eye - p.duck + p.step, p.feet.z); }
   emit(type, o = {}) { this.events.push({ type, ...o }); }
   gain(k) { this.flow = clamp(this.flow + k, 0, 1); this.peak = Math.max(this.peak, this.flow); }
   /** Everything alive with a place and a size. */
@@ -51,13 +56,13 @@ export class Sim {
     this.t += dt;
     if (this.hitStop > 0) { this.hitStop -= dt; dt *= 0.25; }
     const p = this.p; p.yaw = inp.yaw; p.pitch = inp.pitch;
-    this._player(dt, inp); this._gun(dt, inp); this._bolts(dt); this._director(dt);
+    if (this.sea) this.sea.step(this, dt); this._player(dt, inp); this._gun(dt, inp); this._bolts(dt); this._director(dt);
     this._skulls(dt); FOES.bigs(this, dt); FOES.spiders(this, dt); FOES.worms(this, dt); this._gems(dt); this._pieces(dt); this._touch();
     const moving = Math.hypot(p.v.x, p.v.z) > 3 || p.dashT > 0 || p.thread; p.still = moving ? 0 : p.still + dt;
     this.flow = clamp(this.flow - dt * (p.still > 0.7 ? 0.2 : 0.034), 0, 1);
     // the sun goes black while a centipede lives, and the disc grows darker as the run grows long
-    const dark = this.worms.length ? 1 : clamp((this.clock - 30) / 200, 0, 0.6); this.night += clamp(dark - this.night, -dt * 0.5, dt * 0.55);
-    if (this.t >= S1.end && !this.over) { this.over = 'done'; this.emit('done'); }
+    const dark = this.sea ? clamp(this.clock / 300, 0, 1) : this.worms.length ? 1 : clamp((this.clock - 30) / 200, 0, 0.6); this.night += clamp(dark - this.night, -dt * 0.5, dt * 0.55);
+    if (this.t >= this.S.end && !this.over) { this.over = 'done'; this.emit('done'); }
   }
 
   // ------------------------------------------------------------ the body
@@ -66,6 +71,7 @@ export class Sim {
     p.mercy = Math.max(0, p.mercy - dt); p.dashCd -= dt; p.slamT += dt; p.landed += dt; p.duck = Math.max(0, p.duck - dt * 5);
     if (inp.jump) p.buf = T.buffer; else p.buf = Math.max(0, p.buf - dt);
     if (inp.dash || inp.flick) { p.dashBuf = T.dash.buffer; p.flick = inp.flick || null; } else p.dashBuf = Math.max(0, p.dashBuf - dt);
+    const sea = this.sea, g = sea ? sea.floor(f.x, f.z) : 0; p.step *= Math.exp(-dt * 13);
     if (p.thread) { this._threading(dt); return; }
 
     const fwd = V3(-Math.sin(p.yaw), 0, -Math.cos(p.yaw)), right = V3(Math.cos(p.yaw), 0, -Math.sin(p.yaw));
@@ -77,7 +83,7 @@ export class Sim {
       if (way) { p.dashBuf = 0; this._enter(way); return; }
       if (p.dashCd <= 0) {
         p.dashBuf = 0;
-        if (f.y > T.slam.minY && p.pitch < T.slam.pitch) { p.slam = { from: f.y }; p.dashT = 0; p.dashCd = 0.45; this.emit('dive'); }
+        if (f.y - g > T.slam.minY && p.pitch < T.slam.pitch) { p.slam = { from: f.y - g }; p.dashT = 0; p.dashCd = 0.45; this.emit('dive'); }
         else {
           const d = p.flick ? norm(mad(V3(right.x * p.flick.x, 0, right.z * p.flick.x), fwd, -p.flick.y)) : wish || fwd;
           p.dashDir = d; p.dashT = T.dash.time; p.dashCd = T.dash.cd; p.vy = Math.max(p.vy, 0); this.emit('dash', { d });
@@ -86,11 +92,11 @@ export class Sim {
     }
     if (p.slam) {
       f.y -= T.slam.speed * dt; f.x += p.v.x * dt * 0.4; f.z += p.v.z * dt * 0.4;
-      if (f.y <= 0) { f.y = 0; this._land(p.slam.from); p.slam = null; }
+      const h = sea ? sea.floor(f.x, f.z) : 0; if (f.y <= h) { f.y = h; const from = p.slam.from; p.slam = null; if (sea && sea.level - h > SEA.deep) this._splash(); else this._land(from); }
       this._rim(); return;
     }
 
-    const top = T.speed * (1 + T.flow.speed * this.flow); let ground = f.y <= 0.001 && p.vy <= 0;
+    const top = T.speed * (1 + T.flow.speed * this.flow); let ground = f.y <= g + 0.001 && p.vy <= 0; p.on = ground;
     if (ground) { p.coyote = T.coyote; p.jumps = T.jumps; p.air = 0; } else { p.air += dt; const had = p.coyote > 0; p.coyote -= dt; if (had && p.coyote <= 0 && p.jumps === T.jumps) p.jumps--; }
     if (p.buf > 0 && p.jumps > 0) {
       const sp = Math.hypot(p.v.x, p.v.z), hop = ground && p.landed < T.hopWindow && sp > T.speed * 0.8;
@@ -99,24 +105,49 @@ export class Sim {
       this.emit('jump', { hop, big: p.slamT < T.slam.window });
     }
     if (ground) { const k = Math.max(0, 1 - T.friction * dt); p.v.x *= k; p.v.z *= k; }
-    if (wish) { const w = top * ml, add = w - dot(p.v, wish); if (add > 0) p.v = mad(p.v, wish, Math.min(add, (ground ? T.accel : T.airAccel) * dt * w)); }
-    const sp = Math.hypot(p.v.x, p.v.z); if (sp > T.cap) { p.v.x *= T.cap / sp; p.v.z *= T.cap / sp; }
+    if (wish) { const w = top * ml * (sea && ground ? 1 - SEA.wade * clamp((sea.level - g) / SEA.deep, 0, 1) : 1), add = w - dot(p.v, wish); if (add > 0) p.v = mad(p.v, wish, Math.min(add, (ground ? T.accel : T.airAccel) * dt * w)); }
+    const sp = Math.hypot(p.v.x, p.v.z), x0 = f.x, z0 = f.z; if (sp > T.cap) { p.v.x *= T.cap / sp; p.v.z *= T.cap / sp; }
     if (p.dashT > 0) { p.dashT -= dt; f.x += p.dashDir.x * T.dash.speed * dt; f.z += p.dashDir.z * T.dash.speed * dt; }
     f.x += p.v.x * dt; f.z += p.v.z * dt;
-    p.vy += T.gravity * dt * (p.dashT > 0 ? 0.2 : 1); const was = f.y; f.y += p.vy * dt;
+    p.vy += T.gravity * dt * (p.dashT > 0 ? 0.2 : 1); const was = f.y; if (sea) { this._stand(dt, x0, z0, ground); return; } f.y += p.vy * dt;
     if (f.y < 0) { f.y = 0; if (was > 0.001) { p.landed = 0; this.emit('land', { v: -p.vy }); } p.vy = 0; }
     this._rim();
   }
 
-  _rim() { const f = this.p.feet, r = Math.hypot(f.x, f.z), max = DISC - 0.7; if (r > max) { const nx = f.x / r, nz = f.z / r, out = this.p.v.x * nx + this.p.v.z * nz; f.x = nx * max; f.z = nz * max; if (out > 0) { this.p.v.x -= nx * out; this.p.v.z -= nz * out; } } }
+  // ------------------------------------------------------------ season 2's ground: one height for every point
+  /** Put the season where the script says it is by now: how high the sea is, and what it has already eaten. */
+  _ashore(from) {
+    const sea = this.sea, S = this.S; Object.assign(this.stats, { waves: 0, doors: 0, parted: 0, dreads: 0 }); sea.reset(); this.night = clamp(from / 300, 0, 1);
+    for (let i = 0; i < this.next; i++) { const [, kind, , o] = this.script(i); if (kind === 'tide') sea.level = sea.goal = o.to; else if (o?.side !== undefined) sea.wear(kind, o.side); } while (sea.land.jobs.length) sea.land.work(256);
+    const [x, z] = S.start; this.p.feet = V3(x, sea.floor(x, z), z);
+  }
+  /** Where a step ends: on stone, up a stair, against a wall, held at the shore, or in the sea. */
+  _stand(dt, x0, z0, ground) {
+    const p = this.p, f = p.feet, sea = this.sea, L = sea.land; let g = sea.floor(f.x, f.z); const was = f.y, deep = h => sea.level - h > SEA.deep, wet = deep(sea.floor(x0, z0));
+    // on foot the shore holds you, as the rim of the disc does; from the top of a jump you can go out over the water
+    const slide = k => { const n = L.out(x0, z0, k), dx = f.x - x0, dz = f.z - z0, o = dx * n.x + dz * n.z, a = p.v.x * n.x + p.v.z * n.z; f.x = dx - n.x * o + x0; f.z = dz - n.z * o + z0; if (a * o > 0) { p.v.x -= n.x * a; p.v.z -= n.z * a; } g = sea.floor(f.x, f.z); };
+    if (deep(g) && !wet && was < Math.max(sea.level, sea.floor(x0, z0)) + 0.9) { slide(sea.shore()); if (deep(g)) { f.x = x0; f.z = z0; g = sea.floor(x0, z0); } }
+    if (g - was > SEA.stair && !deep(g)) { let k = 0; while (k < 2 && LAND.top[k] < g - 0.3) k++; slide(k); if (g - was > SEA.stair) { f.x = x0; f.z = z0; g = sea.floor(x0, z0); } }
+    const r = Math.hypot(f.x, f.z); if (r > SEA.edge) { f.x *= SEA.edge / r; f.z *= SEA.edge / r; }
+    if (ground && p.vy <= 0 && was - g < SEA.stair && !deep(g)) { p.step = clamp(p.step + was - g, -0.7, 0.7); f.y = g; p.vy = 0; return; }
+    f.y += p.vy * dt; if (deep(g) && f.y < sea.level - 0.25) { this._splash(); return; }
+    if (f.y < g && !deep(g)) { if (g - f.y > 0.15) p.step = clamp(f.y - g, -0.7, 0.7); f.y = g; if (-p.vy > 3) { p.landed = 0; this.emit('land', { v: -p.vy }); } p.vy = 0; }
+  }
+  /** In over your head: it costs a hit, and the sea throws you back onto the stone. */
+  _splash() {
+    const p = this.p, f = p.feet, n = norm(V3(-f.x, 0, -f.z)); this.emit('splash', { p: V3(f.x, this.sea.level, f.z), big: true }); if (p.mercy <= 0) this._hurt(V3(f.x - n.x, 0, f.z - n.z), 'sea'); if (this.over) return;
+    f.y = Math.max(f.y, this.sea.level); const far = Math.max(0, Math.hypot(f.x, f.z) - 3); p.v = V3(n.x * clamp(far * 1.5, 6, 16), 0, n.z * clamp(far * 1.5, 6, 16)); p.vy = 10.5; p.jumps = 1; p.dashT = 0; p.slam = null;
+  }
+
+  _rim() { if (this.sea) return; const f = this.p.feet, r = Math.hypot(f.x, f.z), max = DISC - 0.7; if (r > max) { const nx = f.x / r, nz = f.z / r, out = this.p.v.x * nx + this.p.v.z * nz; f.x = nx * max; f.z = nz * max; if (out > 0) { this.p.v.x -= nx * out; this.p.v.z -= nz * out; } } }
 
   _land(from) {
-    const p = this.p, power = clamp(from / 3, 0.45, 1.4), R = 3 + 2.7 * power; let n = 0;
-    for (const s of this.skulls) { const dx = s.p.x - p.feet.x, dz = s.p.z - p.feet.z, d = Math.hypot(dx, dz); if (d < R && s.p.y < 4.2 && s.stun <= 0) { s.stun = 1.9; s.v = V3(dx / (d || 1) * 3, 9 + 3 * power, dz / (d || 1) * 3); s.spin = norm(V3(this.rnd() - .5, this.rnd() - .5, this.rnd() - .5)); n++; } }
+    const g = this.sea ? p0(this) : 0, p = this.p, power = clamp(from / 3, 0.45, 1.4), R = 3 + 2.7 * power; let n = 0;
+    for (const s of this.skulls) { const dx = s.p.x - p.feet.x, dz = s.p.z - p.feet.z, d = Math.hypot(dx, dz); if (d < R && s.p.y - g < 4.2 && s.stun <= 0) { s.stun = 1.9; s.v = V3(dx / (d || 1) * 3, 9 + 3 * power, dz / (d || 1) * 3); s.spin = norm(V3(this.rnd() - .5, this.rnd() - .5, this.rnd() - .5)); n++; } }
     for (const b of this.spiders) if (Math.hypot(b.p.x - p.feet.x, b.p.z - p.feet.z) < R && b.p.y < 2.5) { b.state = 'down'; b.clock = 2.4; b.vy = 7; n++; }
     for (const b of this.bigs) { const d = Math.hypot(b.p.x - p.feet.x, b.p.z - p.feet.z); if (d < R + 1.5) { b.stun = Math.max(b.stun, 0.8); if (b.kind === 'brute') { b.state = 'stalk'; b.clock = 1.6; } else b.clock = Math.max(b.clock, 2); } }
     p.slamT = 0; p.vy = 0; p.mercy = Math.max(p.mercy, 0.25); this.stats.slams++; this.stats.thrown += n; if (n) this.gain(0.04 + 0.03 * n);
-    this.emit('slam', { p: V3(p.feet.x, 0, p.feet.z), R, power, n });
+    this.emit('slam', { p: V3(p.feet.x, g, p.feet.z), R, power, n }); if (this.sea) this.sea.part(this, p.feet, power);
   }
 
   // ------------------------------------------------------------ the hole, and the mouth
@@ -137,10 +168,10 @@ export class Sim {
       if (L > T.worm.reach || dot(z, norm(to)) > -0.25) continue; const ang = angle(to);
       if (ang < T.worm.cone && ang < score) { score = ang; best = { w, a }; }
     }
-    return best;
+    return this.sea ? this.sea.way(e, d, { score, way: best }).way : best;
   }
   _enter(h) {
-    const p = this.p, e = this.eye; p.slam = null; p.dashT = 0;
+    const p = this.p, e = this.eye; p.slam = null; p.dashT = 0; if (h.c?.K) { this.sea.enter(this, h); return; }
     if (h.w) {
       // down the throat: the path is the body itself, and it ends back over the disc
       const L = h.w.links, last = L[L.length - 1].p, prev = L[L.length - 2].p, d = norm(sub(last, prev)), out = mad(last, d, 2.4), r = Math.hypot(out.x, out.z), max = DISC - 2.5;
@@ -161,10 +192,10 @@ export class Sim {
       if (th.w && th.i <= th.last) this._burst(th.w, th.ax);
     }
     if (th.w) th.ax = norm(th.ax);
-    p.feet = V3(e.x, Math.max(0, e.y - T.eye), e.z); p.duck = Math.max(0, T.eye - e.y);   // the ride may dip under the rim: the eye goes where the path goes
+    const g = this.sea ? this.sea.floor(e.x, e.z) : 0; p.feet = V3(e.x, Math.max(g, e.y - T.eye), e.z); p.duck = Math.max(0, T.eye - (e.y - g)); p.step = 0;   // the ride may dip under the rim: the eye goes where the path goes
     for (const s of this.skulls.slice()) if (!s.dead && dist(s.p, e) < 2) this._kill(s, th.ax, true);
     if (th.i >= end) {
-      const h = norm(V3(th.ax.x, 0, th.ax.z)); p.v = V3(h.x * T.thread.out, 0, h.z * T.thread.out); p.vy = T.thread.lift; p.jumps = T.jumps; p.dashCd = 0; p.dashBuf = 0; p.thread = null; this._rim(); this.emit('through', { ride: !!th.w });
+      const h = norm(V3(th.ax.x, 0, th.ax.z)); const out = th.out || T.thread.out; p.v = V3(h.x * out, 0, h.z * out); p.vy = T.thread.lift; p.jumps = T.jumps; p.dashCd = 0; p.dashBuf = 0; p.thread = null; this._rim(); this.emit('through', { ride: !!th.w }); if (th.c) this.sea.paid(this, th.c, th.ax);
       if (th.w) { this.stats.rides++; this.gain(0.25); this._heal1(); this.emit('gutted', { p: { ...e } }); FOES.gone(this, th.w, e); }
     }
   }
@@ -199,7 +230,7 @@ export class Sim {
     if (assist && !big) { const to = this._prey(e, d, 0.11, 24); if (to) return { at: to.p, big }; }
     const near = (c, R) => { const x = c.x - e.x, y = c.y - e.y, z = c.z - e.z, b = x * d.x + y * d.y + z * d.z; if (b > 0 && x * x + y * y + z * z - b * b < R * R) t = Math.min(t, b); };
     for (const s of this.skulls) near(s.p, 1); for (const s of this.spiders) near(s.p, 1.2); for (const w of this.worms) for (const l of w.links) near(l.p, l.r);
-    if (d.y < -0.02) t = Math.min(t, -e.y / d.y); return { at: mad(e, d, Math.max(3, t)), big };
+    if (this.sea) t = this.sea.look(e, d, t); else if (d.y < -0.02) t = Math.min(t, -e.y / d.y); return { at: mad(e, d, Math.max(3, t)), big };
   }
   /** The small target nearest the crosshair, inside a narrow cone. */
   _prey(e, d, cone = 0.15, far = 26) {
@@ -214,18 +245,19 @@ export class Sim {
       o.life -= dt; o.q = { ...o.p }; if (o.to && !o.to.dead && bend) o.d = turnTo(o.d, norm(sub(o.to.p, o.p)), bend);
       const { x: px, y: py, z: pz } = o.p, { x: dx, y: dy, z: dz } = o.d; let hit = step, who = null, type = '';
       const ball = (c, R, w, k) => { const x = c.x - px, y = c.y - py, z = c.z - pz; let b = x * dx + y * dy + z * dz; b = b < 0 ? 0 : b > step ? step : b; if (b < hit && (x - dx * b) ** 2 + (y - dy * b) ** 2 + (z - dz * b) ** 2 < R * R) { hit = b; who = w; type = k; } };
-      for (const s of this.skulls) if (!s.dead) ball(s.p, T.skull.r + 0.12, s, 'skull');
+      for (const s of this.skulls) if (!s.dead) ball(s.p, T[s.kind].r + 0.12, s, 'skull');
       for (const w of this.worms) for (const l of w.links) if (!l.dead) ball(l.p, l.r, l, 'link');
       for (const s of this.spiders) ball(s.p, T.spider.r + 0.1, s, 'spider');
       for (const b of this.bigs) {
         const h = this._ray(b, o.p, o.d, step + 0.05); if (h >= 0 && h < hit) { hit = h; who = b; type = 'big'; }
         if (!b.hole && o.seen !== b.id && dist(b.p, o.p) < b.r + 1) { o.seen = b.id; this._through(b, o); }
       }
-      if (dy < 0 && py + dy * hit < 0) { const h = -py / dy, r = Math.hypot(px + dx * h, pz + dz * h); if (r < DISC) { hit = h; who = o; type = 'floor'; } }
+      if (this.sea) { const h = this.sea.hit(o.p, o.d, hit); if (h) { hit = h.t; who = h; type = h.type; } }
+      else if (dy < 0 && py + dy * hit < 0) { const h = -py / dy, r = Math.hypot(px + dx * h, pz + dz * h); if (r < DISC) { hit = h; who = o; type = 'floor'; } }
       o.p = mad(o.p, o.d, hit); if (!who) continue; o.life = 0;
-      if (type === 'floor') this.emit('chip', { p: { ...o.p }, d: o.d });
+      if (this.sea && type !== 'skull') this.sea.shot(this, who, o); else if (type === 'floor') this.emit('chip', { p: { ...o.p }, d: o.d });
       else if (type === 'big') this._carve(who, o);
-      else if (type === 'skull') { who.hp--; who.hot = 1; who.v = mad(who.v, o.d, 2.6); if (who.hp <= 0) this._kill(who, o.d); else this.emit('hit', { p: { ...o.p }, d: o.d }); }
+      else if (type === 'skull') { if (who.slot >= 0) this._chipSkull(who, o); who.hp--; who.hot = 1; who.v = mad(who.v, o.d, 2.6); if (who.hp <= 0) this._kill(who, o.d); else this.emit('hit', { p: { ...o.p }, d: o.d }); }
       else if (type === 'link') FOES.hitLink(this, who, o);
       else FOES.hitSpider(this, who, o);
     }
@@ -265,14 +297,19 @@ export class Sim {
     this.emit('open', { p: toWorld(b, a), q: toWorld(b, e), d: o.d, kind: b.kind });
   }
 
+  /** The horned one is too big for one shot: each takes a real bite out of its own copy of the sculpt. */
+  _chipSkull(s, o) { const h = this._ray(s, o.p, o.d, 3); if (h >= 0) o.p = mad(o.p, o.d, h); this.bite(s, o, T[s.kind].soft); }
+  /** Throw a skull up, helpless. A gem falls out of anything you hit while it flies. */
+  toss(s, v, stun) { s.ride = null; s.stun = stun; s.v = v; s.spin = norm(V3(this.rnd() - .5, this.rnd() - .5, this.rnd() - .5)); this.stats.thrown++; this.emit('toss', { p: { ...s.p } }); }
   _kill(s, d, swept) {
+    if (s.slot >= 0) { this.slots[s.slot].busy = false; this.stats.dreads++; this._drop(s.p, T.dread.gems, d, 5); this.gain(0.12); this.emit('crumble', { p: { ...s.p }, d, kind: 'dread' }); }
     s.dead = true; this.stats.skulls++; const air = s.stun > 0 || this.p.feet.y > 1.2; if (air) this.stats.air++;
     if (s.gem || (s.stun > 0 && !swept)) this._drop(s.p, 1, d, 3);
     this.gain(air ? T.flow.air : T.flow.kill); this.emit('kill', { p: { ...s.p }, d, air, swept }); this.skulls = this.skulls.filter(x => !x.dead);
   }
 
   // ------------------------------------------------------------ gems
-  _drop(p, n, d, force) { for (let i = 0; i < n; i++) { const a = this.rnd() * 6.283, k = force * (0.4 + this.rnd() * 0.6); this.gems.push({ id: ++this.id, p: V3(p.x, Math.max(0.5, p.y), p.z), v: V3(Math.cos(a) * k * 0.7 + d.x * k * 0.3, 4 + this.rnd() * 4, Math.sin(a) * k * 0.7 + d.z * k * 0.3), t: 0 }); } }
+  _drop(p, n, d, force) { for (let i = 0; i < n; i++) { const a = this.rnd() * 6.283, k = force * (0.4 + this.rnd() * 0.6); this.gems.push({ id: ++this.id, p: V3(p.x, this.sea ? p.y : Math.max(0.5, p.y), p.z), v: V3(Math.cos(a) * k * 0.7 + d.x * k * 0.3, 4 + this.rnd() * 4, Math.sin(a) * k * 0.7 + d.z * k * 0.3), t: 0 }); } }
   /** They lie where they fall, and come to you when you stop shooting. */
   _gems(dt) {
     const e = this.eye, c = V3(e.x, e.y - 0.6, e.z), calm = this.quiet > 0.16 || this.p.thread;
@@ -280,8 +317,8 @@ export class Sim {
       g.t += dt; const to = sub(c, g.p), L = len(to);
       if (g.t > 0.35 && (calm || L < T.gem.reach)) { const sp = Math.min(T.gem.pull, 7 + g.t * 2 + 26 / (1 + L * 0.3)); g.v = mad(g.v, sub(mad(V3(), to, sp / (L || 1)), g.v), Math.min(1, dt * 9)); g.p = mad(g.p, g.v, dt); g.fly = true; }
       else {
-        g.fly = false; g.v.y -= 20 * dt; g.p = mad(g.p, g.v, dt); if (g.p.y < 0.45) { g.p.y = 0.45; g.v.y = Math.abs(g.v.y) * 0.4; if (g.v.y < 1) g.v.y = 0; g.v.x *= 0.82; g.v.z *= 0.82; }
-        const r = Math.hypot(g.p.x, g.p.z), m = DISC - 0.8; if (r > m) { g.p.x *= m / r; g.p.z *= m / r; }
+        g.fly = false; g.v.y -= 20 * dt; g.p = mad(g.p, g.v, dt); const low = this.sea ? this.sea.top(g.p.x, g.p.z) + 0.45 : 0.45; if (g.p.y < low) { g.p.y = low; g.v.y = Math.abs(g.v.y) * 0.4; if (g.v.y < 1) g.v.y = 0; g.v.x *= 0.82; g.v.z *= 0.82; }
+        const r = Math.hypot(g.p.x, g.p.z), m = DISC - 0.8; if (this.sea) this.sea.drift(g, r, dt); else if (r > m) { g.p.x *= m / r; g.p.z *= m / r; }
       }
       if (g.t > 0.3 && L < T.gem.take) { g.gone = true; this.gem++; this.stats.gems++; this.gain(0.015); this.emit('gem', { p: { ...g.p }, n: this.gem }); if (this.level < 4 && this.gem >= T.hand.gems[this.level + 1]) { this.level++; this.gain(0.2); this.emit('level', { n: this.level }); } }
       else if (g.t > T.gem.life) { g.gone = true; this.emit('fade', { p: { ...g.p } }); }
@@ -292,22 +329,23 @@ export class Sim {
   // ------------------------------------------------------------ what comes at you
   _director(dt) {
     this.clock += dt * (1 + T.flow.script * this.flow);
-    while (this.script(this.next)[0] <= this.clock) { const [, kind, n] = this.script(this.next); this._call(kind, n, this.next++); }
+    while (this.script(this.next)[0] <= this.clock) { const [, kind, n, o] = this.script(this.next); if (this.sea && this.sea.call(this, kind, o)) this.next++; else this._call(kind, n, this.next++); }
     for (const o of this.omens) {
       o.t -= dt; if (o.t > 0) continue;
       // a crowd has a limit: small ones are let go, a big one waits for its place
-      const live = o.kind === 'skull' ? this.skulls.length : o.kind === 'spider' ? this.spiders.length : o.kind === 'worm' ? this.worms.reduce((n, w) => n + (w.whole ? 1 : 0), 0) : this.bigs.filter(b => b.kind === o.kind).length;
-      if (live >= S1.live[o.kind]) { if (o.kind === 'skull') o.done = true; else o.t = 0.5; continue; }
+      const live = this.sea ? this.skulls.reduce((n, s) => n + (s.kind === o.kind ? 1 : 0), 0) : o.kind === 'skull' ? this.skulls.length : o.kind === 'spider' ? this.spiders.length : o.kind === 'worm' ? this.worms.reduce((n, w) => n + (w.whole ? 1 : 0), 0) : this.bigs.filter(b => b.kind === o.kind).length;
+      if (live >= this.S.live[o.kind]) { if (o.kind === 'skull') o.done = true; else o.t = 0.5; continue; }
       if (arrive(this, o)) { o.done = true; if (!this.met[o.kind]) { this.met[o.kind] = true; this.emit('first', { kind: o.kind, p: o.p }); } } else o.t = 0.5;
     }
     this.omens = this.omens.filter(o => !o.done);
   }
   /** Say that something is coming, and from where. The place belongs to the script, not to chance. */
   _call(kind, n, index) {
-    const r = rng(977 + index * 131), e = this.eye, ahead = Math.atan2(-Math.sin(this.p.yaw), -Math.cos(this.p.yaw)), early = this.clock < S1.ahead, camp = this.clock > 9 && this.p.still > 1.5, base = r() * 6.283;   // stand still and they come from the back
+    const r = rng(977 + index * 131), e = this.eye, ahead = Math.atan2(-Math.sin(this.p.yaw), -Math.cos(this.p.yaw)), early = this.clock < this.S.ahead, camp = this.clock > 9 && this.p.still > 1.5, base = r() * 6.283;   // stand still and they come from the back
     for (let i = 0; i < n; i++) {
       const j = r() - 0.5, k = r(); let p;
-      if (kind === 'skull') { const a = camp ? ahead + Math.PI + (i - (n - 1) / 2) * 0.5 : early ? ahead + (i - (n - 1) / 2) * 0.32 + j * 0.2 : base + (i - (n - 1) / 2) * 0.3, R = early ? 13 : DISC + 5; p = V3((early ? e.x : 0) + Math.sin(a) * R, 1.8 + k * 2.4, (early ? e.z : 0) + Math.cos(a) * R); }
+      if (this.sea) p = this.sea.place(this, { ahead, early, camp, base, i, n, j, k });
+      else if (kind === 'skull') { const a = camp ? ahead + Math.PI + (i - (n - 1) / 2) * 0.5 : early ? ahead + (i - (n - 1) / 2) * 0.32 + j * 0.2 : base + (i - (n - 1) / 2) * 0.3, R = early ? 13 : DISC + 5; p = V3((early ? e.x : 0) + Math.sin(a) * R, 1.8 + k * 2.4, (early ? e.z : 0) + Math.cos(a) * R); }
       else {
         // a place on the ring: early the one you are looking at, later the script's own, or its far side if you stand there
         const ring = kind === 'worm' ? DISC + 13 : kind === 'brute' ? DISC + 4 : kind === 'squid' ? T.squid.ring : DISC - 1.5; let a = base + i * 2.6;
@@ -318,17 +356,18 @@ export class Sim {
       this.omens.push({ kind, p, t: 0.8 + i * 0.14, n: i }); this.emit('omen', { kind, p, n: i });
     }
   }
-  skullAt(p, v = V3(), gem = null) { if (this.skulls.length >= S1.live.skull) return null; const s = { id: ++this.id, kind: 'skull', p, v, m: facing(sub(this.eye, p)), s: T.skull.scale, hp: T.skull.hp, hot: 0, stun: 0, t: this.rnd() * 9, born: 0, jaw: 0, gem: gem ?? ++this.skullN % T.skull.gemEvery === 0 }; this.skulls.push(s); this.emit('spawn', { p }); return s; }
+  skullAt(p, v = V3(), gem = null, kind = 'skull') { if (this.skulls.length >= this.S.live.skull) return null; const s = { id: ++this.id, kind, p, v, m: facing(sub(this.eye, p)), s: T[kind].scale, hp: T[kind].hp, hot: 0, stun: 0, t: this.rnd() * 9, born: 0, jaw: 0, gem: gem ?? ++this.skullN % T.skull.gemEvery === 0 }; this.skulls.push(s); this.emit('spawn', { p }); return s; }
   _skulls(dt) {
     const e = this.eye, S = this.skulls, slow = 0.5 + 0.5 * Math.min(1, this.clock / 14);   // a slow first wave: time to find the trigger
     for (const s of S) {
-      s.t += dt; s.born += dt; s.hot = Math.max(0, s.hot - dt * 5);
-      if (s.stun > 0) { s.stun -= dt; s.v.y += -15 * dt; s.p = mad(s.p, s.v, dt); if (s.p.y < 0.8) { s.p.y = 0.8; s.v.y = Math.abs(s.v.y) * 0.4; } s.m = spin(s.m, s.spin, dt * 9); continue; }
-      const to = V3(e.x - s.p.x, e.y - 0.15 - s.p.y, e.z - s.p.z), L = len(to), sp = (T.skull.speed + this.clock * T.skull.aged) * slow * (this.p.still > 1.5 ? T.skull.hunt : 1);
+      s.t += dt; s.born += dt; s.hot = Math.max(0, s.hot - dt * 5); if (s.ride) { this.sea.carry(this, s); continue; }
+      const K = T[s.kind], low = this.sea ? this.sea.top(s.p.x, s.p.z) + K.r * 0.95 : 0;
+      if (s.stun > 0) { s.stun -= dt; s.v.y += -15 * dt; s.p = mad(s.p, s.v, dt); const h = this.sea ? low : 0.8; if (s.p.y < h) { s.p.y = h; s.v.y = Math.abs(s.v.y) * 0.4; } s.m = spin(s.m, s.spin, dt * 9); continue; }
+      const to = V3(e.x - s.p.x, e.y - 0.15 - s.p.y, e.z - s.p.z), L = len(to), sp = (K.speed + this.clock * (this.S.aged ?? K.aged)) * slow * (this.p.still > 1.5 ? K.hunt : 1);
       const side = norm(cross(to, UP)), w = Math.sin(s.t * 1.7 + s.id) * clamp(L / 9, 0, 1) * 0.75, d = norm(mad(mad(norm(to), side, w), UP, Math.sin(s.t * 2.3 + s.id * 2) * 0.25 * clamp(L / 8, 0, 1)));
       const k = Math.min(1, dt * (s.born < 0.8 ? 1.2 : 2.8)), v = s.v; v.x += (d.x * sp - v.x) * k; v.y += (d.y * sp - v.y) * k; v.z += (d.z * sp - v.z) * k;
-      for (const o of S) if (o !== s) { const x = s.p.x - o.p.x, y = s.p.y - o.p.y, z = s.p.z - o.p.z, q = x * x + y * y + z * z; if (q < 4 && q > 1e-4) { const l = Math.sqrt(q), g = (2 - l) / l * dt * 9; v.x += x * g; v.y += y * g; v.z += z * g; } }
-      s.p = mad(s.p, v, dt); if (s.p.y < 0.9 && Math.hypot(s.p.x, s.p.z) < DISC) s.p.y = 0.9; s.jaw += ((L < 5 ? 0.42 : 0.12) - s.jaw) * Math.min(1, dt * 6); s.m = facing(to, Math.sin(s.t * 1.3) * 0.18 + w * 0.3);
+      for (const o of S) if (o !== s) { const x = s.p.x - o.p.x, y = s.p.y - o.p.y, z = s.p.z - o.p.z, q = x * x + y * y + z * z, R = s.slot >= 0 || o.slot >= 0 ? 2.9 : 2; if (q < R * R && q > 1e-4) { const l = Math.sqrt(q), g = (R - l) / l * dt * 9; v.x += x * g; v.y += y * g; v.z += z * g; } }
+      s.p = mad(s.p, v, dt); if (this.sea) { if (s.p.y < low) s.p.y = low; } else if (s.p.y < 0.9 && Math.hypot(s.p.x, s.p.z) < DISC) s.p.y = 0.9; s.jaw += ((L < 5 ? 0.42 : 0.12) - s.jaw) * Math.min(1, dt * 6); s.m = facing(to, Math.sin(s.t * 1.3) * 0.18 + w * 0.3);
     }
   }
   _pieces(dt) {
@@ -339,21 +378,22 @@ export class Sim {
   // ------------------------------------------------------------ what touches you
   _touch() {
     const p = this.p; if (p.thread || p.mercy > 0) return; const e = this.eye, chest = V3(e.x, e.y - 0.7, e.z), near = q => Math.min(dist(q, e), dist(q, chest));
-    for (const s of this.skulls) if (s.stun <= 0 && near(s.p) < 0.98) { this._hurt(s.p, 'skull'); this._kill(s, norm(sub(s.p, e)), true); return; }
+    for (const s of this.skulls) if (s.stun <= 0 && near(s.p) < (s.slot >= 0 ? 1.4 : 0.98)) { this._hurt(s.p, s.kind); if (s.slot >= 0) return; this._kill(s, norm(sub(s.p, e)), true); return; }
     for (const s of this.spiders) if (s.state !== 'down' && near(s.p) < 1.3) { this._hurt(s.p, 'spider'); return; }
     for (const w of this.worms) for (const l of w.links) if (near(l.p) < l.r + 0.12) { this._hurt(l.p, 'centipede'); return; }
     for (const b of this.bigs) if (dist(b.p, e) < b.r + 0.6) { const V = this.slots[b.slot].V; for (const c of [e, chest]) { const q = toLocal(b, c); if (V.sample(q.x, q.y, q.z) * b.s < 0.34) { this._hurt(b.p, b.kind); return; } } }
   }
-  _hurt(from, by) {
+  _hurt(from, by, push) {
     // a hit throws the crowd off you: one mistake costs one hit, never two
     for (const s of this.skulls) { const d = sub(s.p, this.eye), L = len(d) || 1; if (L < T.shove) { const k = 5 + 7 * (1 - L / T.shove); s.stun = 0.9; s.v = V3(d.x / L * k, 4 + 3 * this.rnd(), d.z / L * k); s.spin = norm(V3(this.rnd() - .5, this.rnd() - .5, this.rnd() - .5)); } }
-    const p = this.p, d = V3(p.feet.x - from.x, 0, p.feet.z - from.z), n = norm(d); p.hits--; p.mercy = T.mercy; p.v = V3(n.x * 13, 0, n.z * 13); p.vy = 4.5; p.dashT = 0; p.slam = null; this.flow *= 0.35; this.wounds.push([+this.t.toFixed(1), by]);
+    const p = this.p, d = V3(p.feet.x - from.x, 0, p.feet.z - from.z), n = push || norm(d); p.hits--; p.mercy = T.mercy; p.v = V3(n.x * 13, 0, n.z * 13); p.vy = 4.5; p.dashT = 0; p.slam = null; this.flow *= 0.35; this.wounds.push([+this.t.toFixed(1), by]);
     this.emit('hurt', { d: V3(-n.x, 0, -n.z), by, left: p.hits }); if (p.hits <= 0) { this.over = 'dead'; this.by = by; this.emit('dead', { by }); }
   }
 
   /** What is close and outside your view, for the red at the edge: bearing from ahead, and how near. */
   behind(half = 0.8) {
     const e = this.eye, d = lookDir(this.p.yaw, 0), r = V3(Math.cos(this.p.yaw), 0, -Math.sin(this.p.yaw)), out = [];
+    if (this.sea) for (const c of this.sea.crests) { const s = e.x * c.d.x + e.z * c.d.z - c.front, k = 1 - s / c.K.speed / 1.8; if (s < 0 || k <= 0) continue; const a = Math.atan2(-c.d.x * r.x - c.d.z * r.z, -c.d.x * d.x - c.d.z * d.z); if (Math.abs(a) > half) out.push({ a, k, big: true, wave: true }); }
     for (const b of this.foes()) { if (b.stun > 0) continue; const x = b.p.x - e.x, z = b.p.z - e.z, L = Math.max(0.1, Math.hypot(x, b.p.y - e.y, z) - (b.r || 0.5)); if (L > 11) continue; const a = Math.atan2(x * r.x + z * r.z, x * d.x + z * d.z); if (Math.abs(a) > half) out.push({ a, k: clamp(1 - L / 11, 0, 1), big: b.kind !== 'skull' }); }
     // one mark for each side of you, not one for every link of a centipede
     out.sort((x, y) => y.k - x.k); const keep = []; for (const o of out) if (keep.length < 4 && !keep.some(q => Math.abs(q.a - o.a) < 0.4)) keep.push(o); return keep;

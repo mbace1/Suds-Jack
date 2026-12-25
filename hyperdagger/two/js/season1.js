@@ -3,7 +3,7 @@
 // `at` is read on the season's own clock, which runs a little ahead of time when you play well.
 
 export const S1 = {
-  id: 'ember', rules: 1, end: 300,
+  id: 'ember', rules: 1, end: 300, name: 'Season 1', sculpts: ['brute', 'skull', 'squid', 'spider', 'link', 'maw'],
   grades: [[300, 'Crown'], [180, 'S'], [90, 'A'], [49, 'B'], [25, 'C'], [0, 'D']],
   live: { skull: 36, spider: 2, squid: 3, brute: 2, worm: 2 },
   ahead: 25,                                   // until here everything opens in front of you
@@ -29,5 +29,5 @@ export function lap(n, S = S1) {
 }
 
 /** The whole season as one endless list; the simulation keeps a pointer into it. */
-export function schedule(S = S1) { const list = S.first.slice(); let n = 0; return i => { while (i >= list.length) list.push(...lap(n++, S)); return list[i]; }; }
+export function schedule(S = S1) { const list = S.first.slice(); let n = 0; return i => { while (i >= list.length) list.push(...(S.lap ? S.lap(n++) : lap(n++, S))); return list[i]; }; }
 export const grade = (t, S = S1) => S.grades.find(g => t >= g[0])[1];

@@ -7,7 +7,8 @@ const flat = v => norm(V3(v.x, 0, v.z)), radius = p => Math.hypot(p.x, p.z);
 
 /** An omen has run out: put the thing itself in the world. False when there is no room for it yet. */
 export function arrive(s, o) {
-  if (o.kind === 'skull') { s.skullAt({ ...o.p }); return true; }
+  if (o.kind === 'skull') { s.skullAt({ ...o.p }, o.v && { ...o.v }); return true; }
+  if (o.kind === 'dread') { const i = s.slot('dread'); if (i < 0) return false; const b = s.skullAt({ ...o.p }, o.v && { ...o.v }, false, 'dread'); if (!b) { s.slots[i].busy = false; return false; } Object.assign(b, { slot: i, r: T.dread.r, lost: 0, line: null }); return true; }
   if (o.kind === 'worm') { s.worms.push(worm(s, o.p)); return true; }
   const slot = s.slot(o.kind); if (slot < 0) return false;
   const K = T[o.kind], face = flat(sub(s.eye, o.p)), b = { id: ++s.id, kind: o.kind, slot, p: V3(o.p.x, 0, o.p.z), m: facing(face), s: K.scale, r: s.kinds[o.kind].r * K.scale, face, hot: 0, stun: 0, born: 0, lost: 0, line: null, hole: null, held: false, flare: 0 };

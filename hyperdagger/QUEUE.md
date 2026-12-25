@@ -118,6 +118,27 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 
 ## In progress
 
+### HD-029 — 2.0 Season 2, complete
+
+- status: In progress
+- size: XL
+- blocked-by: HD-028
+- design: Mikael, 25 Dec 2026, after Season 1 — *"Continue, build the full Season 2 in 2.0"*; decision D4 (an island in the sea) and his own words in `SEASONS.md`: *"season 2 just the wave that you need to jump over"*, *"only random skulls as enemies"*, *"a whiter background with some blue horizon"*, *"slightly Aztec themed"*
+
+Grows in `two/` beside Season 1, on the same rules file. Season 1 does not change: the same seed must still give the same run.
+
+1. **The place.** A stepped stone island, three terraces, in an aquamarine sea. One height for every point, so there is nothing to fall through. Steps are walked up. Wading is slow. Deep water is a hit and throws you back.
+2. **The wave.** It crosses the whole island. Only the moment its front reaches you counts; behind it the water is only wet. Low waves take one jump, tall ones two.
+3. **Water that opens.** Shoot a tall wave in one place until you see through it. Dash through the hole, or stand where it will pass. That pays gems and gives one hit back. A slam parts the water in front of you.
+4. **One carved surface.** Shots chip the stone and every wave bites the shore. The rules and the picture read the same bytes.
+5. **The sea climbs** one step, then another, runs out, sends the great wave, and comes back until one stone is left. At 300 seconds it lies flat.
+6. **Only skulls:** the small one, and a horned one you can chip. Some ride the foam. What floats low when a tall wave comes is thrown up.
+7. **The sky turns** from a white morning with a blue horizon to evening, so the picture tells you how far you are.
+
+The wave must be fair: at every dry spot, standing or moving, there are at least 300 ms in which the jump works. Aim for bots: median rises with skill at every step, near Season 1's, and no ordinary run reaches 300 s.
+
+Left out: the calm ebbs and the seven finale steps of v64, two skulls melting into one, gems on the sea floor. English only for now.
+
 ### HD-028 — 2.0 Season 1, complete
 
 - status: In progress

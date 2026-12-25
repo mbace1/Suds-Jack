@@ -17,14 +17,15 @@ vec2 lensUv(vec3 v,out float ok){float l=length(v),q=length(v.xy);float th=atan(
 export const FULL_VS = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 
-export const WORLD_FS = `#version 300 es
+/** What both seasons share: the bodies, the short lists, the march, the shadow. `disc` is half the width of the shadow map. */
+const HEAD = disc => `#version 300 es
 precision highp float;precision highp int;precision highp sampler3D;
 layout(location=0) out vec4 oCol;layout(location=1) out vec4 oDep;
 ${LENS}
 uniform vec2 uRes;uniform vec3 uEye;uniform mat3 uCam;uniform float uTime,uPix,uFlow;uniform int uQ;
 layout(std140) uniform Bodies{vec4 B[${MAXB * ROWB}];};uniform highp usampler2D tList;
 uniform sampler3D tSolid;uniform sampler2D tNoise,tCrack;uniform vec3 uAtlas;
-uniform vec4 uK0[6],uK1[6],uK2[6];uniform vec4 uJaw;uniform float uNight,uLevel,uGape;
+uniform vec4 uK0[7],uK1[7],uK2[7];uniform vec4 uJaw;uniform float uNight,uLevel,uGape;
 uniform vec4 uRing[4];uniform vec4 uGlow[4];uniform vec4 uHand;
 const vec3 L=normalize(vec3(.10,.27,-1.));const vec3 K=normalize(vec3(-.45,.85,.55));
 vec3 SUN=vec3(5.2,1.75,.52),KEY=vec3(.95,.93,1.06),AMB=vec3(.060,.030,.034);
@@ -34,6 +35,7 @@ vec3 SUN=vec3(5.2,1.75,.52),KEY=vec3(.95,.93,1.06),AMB=vec3(.060,.030,.034);
 #define SPIDER 3
 #define LINK 4
 #define MAW 5
+#define DREAD 6
 #define pos(i) B[i*7].xyz
 #define rad(i) B[i*7].w
 #define axes(i) mat3(B[i*7+1].xyz,B[i*7+2].xyz,B[i*7+3].xyz)
@@ -43,7 +45,7 @@ vec3 SUN=vec3(5.2,1.75,.52),KEY=vec3(.95,.93,1.06),AMB=vec3(.060,.030,.034);
 #define plane(i) B[i*7+4]
 #define ext(i) B[i*7+5]
 int ask(int row,int k){return int(texelFetch(tList,ivec2(k,row),0).r);}
-#define DISC 13.
+#define DISC ${disc}.
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
 
@@ -77,7 +79,30 @@ float sunVis(vec3 p,int row){
 #define ROW_BODY ${TILE.x * TILE.y * 2 + TILE.floor * TILE.floor}
 int rowFloor(vec2 p){ivec2 c=clamp(ivec2((p+DISC)/(2.*DISC)*${TILE.floor}.),ivec2(0),ivec2(${TILE.floor - 1}));return ROW_FLOOR+c.y*${TILE.floor}+c.x;}
 
-vec3 sky(vec3 d){
+`;
+const HAND = `float seg(vec3 p,vec3 a,vec3 b,float ra,float rb){vec3 e=b-a;float h=clamp(dot(p-a,e)/dot(e,e),0.,1.);return length(p-a-e*h)-mix(ra,rb,h)-.0035*smoothstep(.16,.0,min(h,1.-h));}
+float hand(vec3 p){ // your own bones: a palm, four fingers, a thumb, two bones of the arm
+ float d=seg(p,vec3(.02,-.02,.12),vec3(.10,-.13,.52),.021,.026);d=min(d,seg(p,vec3(-.02,-.035,.12),vec3(.045,-.16,.52),.016,.021));
+ float w=length((p-vec3(0,-.025,.085))/vec3(1.5,.8,1.))-.030;d=smin(d,w,.02);
+ for(int i=0;i<4;i++){float f=float(i),x=(f-1.4)*.036,b=abs(f-1.3)*.012,fl=.02*sin(uTime*2.+f*1.7)-uHand.x*.05;vec3 k=vec3(x*1.05,-.002-b*.5,-.075+b),m=vec3(x*1.35,.020-b+fl*.5,-.145+b*1.6),q=vec3(x*1.55,-.004-b+fl,-.205+b*2.2),e=vec3(x*1.6,-.034-b+fl,-.240+b*2.4);
+  d=min(d,seg(p,vec3(x*.55,-.022,.06),k,.0085,.0125));d=smin(d,seg(p,k,m,.0125,.0095),.006);d=smin(d,seg(p,m,q,.0100,.0080),.005);d=smin(d,seg(p,q,e,.0085,.0035),.004);}
+ d=smin(d,seg(p,vec3(-.035,-.030,.06),vec3(-.085,-.022,-.015),.012,.0125),.012);d=smin(d,seg(p,vec3(-.085,-.022,-.015),vec3(-.092,.0,-.085),.0115,.0095),.006);d=smin(d,seg(p,vec3(-.092,.0,-.085),vec3(-.076,.004,-.130),.0090,.0035),.005);
+ return d;}
+bool handHit(vec2 uv,out vec3 c){
+ vec3 d=normalize(vec3(uv*.62,-1.)),o=-vec3(.285+uHand.z,-.235+uHand.w,-.60+uHand.x*.07);float b=dot(o,d),h=b*b-dot(o,o)+.16;c=vec3(0);if(h<0.)return false;
+ mat3 R=mat3(1,0,0,0,1,0,0,0,1);R[1].yz=vec2(cos(.16),sin(.16));R[2].yz=vec2(-sin(.16),cos(.16));mat3 Y=mat3(cos(.22),0,-sin(.22),0,1,0,sin(.22),0,cos(.22));mat3 M=Y*R;o=o*M;vec3 e=d*M;
+ float t=max(0.,-b-sqrt(h)),end=-b+sqrt(h);for(int i=0;i<30;i++){vec3 p=o+e*t;float r=hand(p);if(r<.0009){vec2 k=vec2(1,-1)*.0016;vec3 n=normalize(k.xyy*hand(p+k.xyy)+k.yyx*hand(p+k.yyx)+k.yxy*hand(p+k.yxy)+k.xxx*hand(p+k.xxx));
+   float ao=clamp(.3+hand(p+n*.014)*52.,0.,1.);vec3 l=L*uCam*M,kk=K*uCam*M;vec3 tx=textureLod(tNoise,p.xz*7.,0.).rgb-.5;n=normalize(n+tx*.35);vec3 alb=vec3(.40,.32,.25)*(.6+1.2*tx.x+.8*tx.y);alb*=mix(.35,1.,ao);float fr=pow(1.-max(dot(n,-e),0.),3.);
+   c=alb*(AMB*3.+KEY*(max(dot(n,kk),0.)+.12)+SUN*max(dot(n,l),0.)*.75)*ao+SUN*fr*(.12+.3*max(dot(n,l)+.3,0.))*ao+mix(vec3(3.,1.4,.5),vec3(1.5,2.1,3.),clamp((uLevel-1.)*.4,0.,1.))*uHand.y*smoothstep(-.05,-.24,p.z)*(.3+.7*max(dot(n,vec3(0,.2,-1)),0.));
+   // each level lights the bones a little further down, in the one cold colour on the disc
+   {float w=clamp((uLevel-1.)/3.,0.,1.),z=smoothstep(.12*w-.20,-.24,p.z)*step(.01,w),v=smoothstep(.10,.0,abs(textureLod(tNoise,p.xz*2.6+p.y,0.).r-.5));c+=vec3(.35,.95,1.9)*z*(.10+v*1.2)*w*(1.+.3*sin(uTime*3.))+vec3(.5,1.2,2.2)*uHand.w*0.;}return true;}
+  t+=max(r*.9,.0008);if(t>end)break;}
+ return false;}
+
+`;
+export { HEAD, HAND };
+
+export const WORLD_FS = HEAD(13) + `vec3 sky(vec3 d){
  float s=max(dot(d,L),0.),y=d.y;vec2 u=d.xz/(abs(y)+.32);
  vec3 c=mix(vec3(.125,.008,.006),vec3(.0022,.0010,.0034),smoothstep(-.03,.34,y));
  float n=textureLod(tNoise,u*.10+uTime*.0016,0.).r,m=textureLod(tNoise,vec2(u.x*.05+.3,y*1.6)+n*.05,0.).g;
@@ -140,26 +165,7 @@ vec3 floorCol(vec3 p,vec3 rd,float t,out float mir){
  vec3 h=normalize(L-rd);c+=SUN*pow(max(h.y,0.),160.)*sh*.55*(.3+.9*n.b)*(1.-uNight)*(1.-uNight);c+=SUN*.020*sh*pow(max(dot(rd,L),0.),3.);
  mir=(.07+.62*pow(1.-max(-rd.y,0.),5.))*(1.-.75*ck)*(.25+1.1*n.b*grit*1.9);return c+em;}
 
-float seg(vec3 p,vec3 a,vec3 b,float ra,float rb){vec3 e=b-a;float h=clamp(dot(p-a,e)/dot(e,e),0.,1.);return length(p-a-e*h)-mix(ra,rb,h)-.0035*smoothstep(.16,.0,min(h,1.-h));}
-float hand(vec3 p){ // your own bones: a palm, four fingers, a thumb, two bones of the arm
- float d=seg(p,vec3(.02,-.02,.12),vec3(.10,-.13,.52),.021,.026);d=min(d,seg(p,vec3(-.02,-.035,.12),vec3(.045,-.16,.52),.016,.021));
- float w=length((p-vec3(0,-.025,.085))/vec3(1.5,.8,1.))-.030;d=smin(d,w,.02);
- for(int i=0;i<4;i++){float f=float(i),x=(f-1.4)*.036,b=abs(f-1.3)*.012,fl=.02*sin(uTime*2.+f*1.7)-uHand.x*.05;vec3 k=vec3(x*1.05,-.002-b*.5,-.075+b),m=vec3(x*1.35,.020-b+fl*.5,-.145+b*1.6),q=vec3(x*1.55,-.004-b+fl,-.205+b*2.2),e=vec3(x*1.6,-.034-b+fl,-.240+b*2.4);
-  d=min(d,seg(p,vec3(x*.55,-.022,.06),k,.0085,.0125));d=smin(d,seg(p,k,m,.0125,.0095),.006);d=smin(d,seg(p,m,q,.0100,.0080),.005);d=smin(d,seg(p,q,e,.0085,.0035),.004);}
- d=smin(d,seg(p,vec3(-.035,-.030,.06),vec3(-.085,-.022,-.015),.012,.0125),.012);d=smin(d,seg(p,vec3(-.085,-.022,-.015),vec3(-.092,.0,-.085),.0115,.0095),.006);d=smin(d,seg(p,vec3(-.092,.0,-.085),vec3(-.076,.004,-.130),.0090,.0035),.005);
- return d;}
-bool handHit(vec2 uv,out vec3 c){
- vec3 d=normalize(vec3(uv*.62,-1.)),o=-vec3(.285+uHand.z,-.235+uHand.w,-.60+uHand.x*.07);float b=dot(o,d),h=b*b-dot(o,o)+.16;c=vec3(0);if(h<0.)return false;
- mat3 R=mat3(1,0,0,0,1,0,0,0,1);R[1].yz=vec2(cos(.16),sin(.16));R[2].yz=vec2(-sin(.16),cos(.16));mat3 Y=mat3(cos(.22),0,-sin(.22),0,1,0,sin(.22),0,cos(.22));mat3 M=Y*R;o=o*M;vec3 e=d*M;
- float t=max(0.,-b-sqrt(h)),end=-b+sqrt(h);for(int i=0;i<30;i++){vec3 p=o+e*t;float r=hand(p);if(r<.0009){vec2 k=vec2(1,-1)*.0016;vec3 n=normalize(k.xyy*hand(p+k.xyy)+k.yyx*hand(p+k.yyx)+k.yxy*hand(p+k.yxy)+k.xxx*hand(p+k.xxx));
-   float ao=clamp(.3+hand(p+n*.014)*52.,0.,1.);vec3 l=L*uCam*M,kk=K*uCam*M;vec3 tx=textureLod(tNoise,p.xz*7.,0.).rgb-.5;n=normalize(n+tx*.35);vec3 alb=vec3(.40,.32,.25)*(.6+1.2*tx.x+.8*tx.y);alb*=mix(.35,1.,ao);float fr=pow(1.-max(dot(n,-e),0.),3.);
-   c=alb*(AMB*3.+KEY*(max(dot(n,kk),0.)+.12)+SUN*max(dot(n,l),0.)*.75)*ao+SUN*fr*(.12+.3*max(dot(n,l)+.3,0.))*ao+mix(vec3(3.,1.4,.5),vec3(1.5,2.1,3.),clamp((uLevel-1.)*.4,0.,1.))*uHand.y*smoothstep(-.05,-.24,p.z)*(.3+.7*max(dot(n,vec3(0,.2,-1)),0.));
-   // each level lights the bones a little further down, in the one cold colour on the disc
-   {float w=clamp((uLevel-1.)/3.,0.,1.),z=smoothstep(.12*w-.20,-.24,p.z)*step(.01,w),v=smoothstep(.10,.0,abs(textureLod(tNoise,p.xz*2.6+p.y,0.).r-.5));c+=vec3(.35,.95,1.9)*z*(.10+v*1.2)*w*(1.+.3*sin(uTime*3.))+vec3(.5,1.2,2.2)*uHand.w*0.;}return true;}
-  t+=max(r*.9,.0008);if(t>end)break;}
- return false;}
-
-void main(){
+` + HAND + `void main(){
  SUN*=mix(1.,.13,uNight);KEY*=mix(vec3(1.),vec3(.62,.50,.56),uNight);AMB*=1.+.5*uNight;ivec2 tc=ivec2(gl_FragCoord.xy/uRes*vec2(${TILE.x},${TILE.y}));int row=tc.y*${TILE.x}+tc.x;
  vec2 uv=(2.*gl_FragCoord.xy/uRes-1.)*vec2(uAspect,1.);vec3 c;oDep=vec4(0,0,0,1);float air=1.;
  if(uv.x>0.&&uv.y<.25&&handHit(uv,c)){oCol=vec4(c,.12);oDep=vec4(.05);return;}
