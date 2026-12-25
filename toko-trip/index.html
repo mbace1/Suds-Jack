@@ -201,7 +201,7 @@
     import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
     // how the cove LOOKS lives in cove/js; what it does lives here
     import { createEye } from './place/eye.js?v=1';
-    import { createTravel } from './place/travel.js?v=5';
+    import { createTravel } from './place/travel.js?v=6';
     import { GUESTS } from './place/guest.js?v=1';
     import { rack } from './place/deck.js?v=2';
     import { wand } from './place/wand.js?v=1';
@@ -2779,8 +2779,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 32;
+    const TRIP_V = 33;
     const NEWS = [
+      { v: 33, key: 'towers', title: 'THE LAKE, REGROWN',
+        lines: ['limestone the rain has cut,', 'and trees with branches.', 'does the forest shimmer?'],
+        at: 0, spot: () => nook(0.55, -1.15), look: () => nook(1.17, -0.46) },
       { v: 32, key: 'dustwake', title: 'DUSTWAKE',
         lines: ['a whole game on a card.', 'something is listening.', 'Y: pause, and the way home'],
         at: 0, spot: () => nook(0.55, -1.15), look: () => nook(1.36, -0.535) },
@@ -3988,6 +3991,6 @@ ripple: () => ({ ...shore.RIPPLE, time: shade.U.time.value }),
       },
     };
   </script>
-  <script type="module" src="../hub/shell.js?v=272"></script>
+  <script type="module" src="../hub/shell.js?v=273"></script>
 </body>
 </html>

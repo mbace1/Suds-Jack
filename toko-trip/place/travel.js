@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { picture } from './cards.js?v=2';
 import { GUESTS, createGuest } from './guest.js?v=1';
 // each place's main.js, by the version its own page asks for
-export const MAIN = { wood: 5, cave: 5, ridge: 4, lake: 2 };
+export const MAIN = { wood: 5, cave: 5, ridge: 4, lake: 3 };
 
 // a dark that closes round the eyes; it does not care what shape they are
 function veil(camera) {

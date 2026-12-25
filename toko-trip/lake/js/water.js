@@ -4,8 +4,8 @@
 // not an approximation of the reflection, it is the reflection. What stands
 // near enough for a step to matter is drawn again upside down (see near.js).
 import * as THREE from 'three';
-import * as F from './field.js?v=1';
-import { C, S, M, skyAt, air, noise, uFlame, L0 } from './light.js?v=1';
+import * as F from './field.js?v=2';
+import { C, S, M, skyAt, air, noise, uFlame, L0 } from './light.js?v=2';
 const { positionWorld, cameraPosition, cubeTexture, vec2, vec3, vec4, float, uniform, mix, smoothstep, normalize, reflect, dot, max, min, exp, length, abs, Fn, fract, sin, floor } = THREE.TSL;
 
 const hash = p => { const q = fract(p.mul(vec2(0.1031, 0.1130))).toVar(), d = dot(q, q.yx.add(33.33)); return fract(q.x.add(d).mul(q.y.add(d))); };

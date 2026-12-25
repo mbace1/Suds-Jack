@@ -1,5 +1,19 @@
 # Toko Trip — release log
 
+## v33 — 2026-12-25
+
+**The lake, regrown.** The same bay, with a second look at everything in it.
+
+- **Limestone the rain has cut.** Flutes, ledges that drip, pits and stains, in
+  place of a soft smear.
+- **Trees with branches.** Eight new ones, drawn leaf by leaf with boughs and
+  gaps you can see through. They were round, like cauliflower.
+- **Light off the water** moves under the thatch in slow wide bands. It was thin
+  bright lines, and they looked like cracks.
+- The deck's boards have grain, not blotches, and the shore has an edge.
+- It shimmers no more than it did, measured on a computer, and draws the same
+  number of triangles. Not yet seen in a headset.
+
 ## v32 — 2026-12-25
 
 **Dustwake, on a card.** At the far end of the shelf, and among the cards that
