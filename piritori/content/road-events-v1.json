@@ -72,12 +72,12 @@
       "id": "road-torn-pocket",
       "tier": 1,
       "phase": "transit",
-      "requires": ["stock:piri>=1"],
+      "requires": ["stock:any>=1"],
       "title": "A torn pocket",
       "text": "Somewhere between stops the lining of Aatami's jacket gave way. One pack is not where it was.",
       "choices": [
         { "id": "retrace", "label": "Retrace the route", "detail": "Walk it back, slowly. You find it in the gutter by the stop.", "minutes": 50, "effects": [] },
-        { "id": "let-go", "label": "Let it go", "detail": "Keep your time; lose the pack.", "minutes": 0, "effects": ["stock:piri:-1"] }
+        { "id": "let-go", "label": "Let it go", "detail": "Keep your time; lose the pack.", "minutes": 0, "effects": ["stock:any:-1"] }
       ]
     },
     {
@@ -394,6 +394,22 @@
       ]
     },
     {
+      "id": "road-bad-pack",
+      "by": "piritori_independents",
+      "tier": 1,
+      "phase": "arrival",
+      "trigger": "trade",
+      "repeatable": true,
+      "title": "It is not what you said it was",
+      "text": "He opens it under the lamp, and does not put it in his pocket. “Do I look like somebody you can do this to?” Two of his friends stop talking.",
+      "fight": { "win": ["flag:bad-pack-stood"], "lose": ["cash:-60"] },
+      "choices": [
+        { "id": "pay", "label": "Give him €30 for his trouble", "detail": "It ends here, and he tells nobody.", "minutes": 10, "requires": ["cash>=30"], "effects": ["cash:-30"] },
+        { "id": "stand", "label": "Stand with the crew", "detail": "A fight, here and now. Lose it and it costs you €60.", "minutes": 30, "requires": ["fighters>=2", "fights-today<2"], "effects": ["start-battle:battle-karhupuisto-2v2"] },
+        { "id": "go", "label": "Say you did not know, and go", "detail": "He tells everybody. This place pays you less for days, and somebody calls the police.", "minutes": 5, "effects": ["flag:bad-pack-talked-about"] }
+      ]
+    },
+    {
       "id": "road-retaliation-mccormick",
       "by": "mccormick_family",
       "tier": 1,
@@ -402,7 +418,7 @@
       "repeatable": true,
       "title": "The McCormicks come to collect",
       "text": "Two of them, between Aatami and his door. They want what they think is theirs, and they want to be seen taking it.",
-      "fight": { "win": ["relationship:mccormick_family:+1", "flag:won-a-retaliation"], "lose": ["stock:piri:-2", "debt:+60"] },
+      "fight": { "win": ["relationship:mccormick_family:+1", "flag:won-a-retaliation"], "lose": ["stock:any:-2", "debt:+60"] },
       "choices": [
         {
           "id": "pay",
@@ -436,7 +452,7 @@
           "detail": "They take your stock, and your debt goes up by what they say the rest is worth.",
           "minutes": 10,
           "effects": [
-            "stock:piri:-2",
+            "stock:any:-2",
             "debt:+60",
             "flag:took-the-hit"
           ]
@@ -452,7 +468,7 @@
       "repeatable": true,
       "title": "The Jade Lantern comes to collect",
       "text": "The delivery bike stops this time. Two more come round the corner behind it. Nobody says a word about the invoice; nobody has to.",
-      "fight": { "win": ["relationship:jade_lantern_network:+1", "flag:won-a-retaliation"], "lose": ["stock:piri:-2", "debt:+60"] },
+      "fight": { "win": ["relationship:jade_lantern_network:+1", "flag:won-a-retaliation"], "lose": ["stock:any:-2", "debt:+60"] },
       "choices": [
         {
           "id": "pay",
@@ -486,7 +502,7 @@
           "detail": "They take your stock, and your debt goes up by what they say the rest is worth.",
           "minutes": 10,
           "effects": [
-            "stock:piri:-2",
+            "stock:any:-2",
             "debt:+60",
             "flag:took-the-hit"
           ]

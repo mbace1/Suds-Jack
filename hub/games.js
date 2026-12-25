@@ -33,7 +33,7 @@
 export const GAMES = [
   {
     id: 'optionc-lab', hubHome: 'native', title: 'PIRITORI · NIGHT SHIFT C.19', status: 'active',
-    path: 'piritori-c17/web/crew-run/?campaign=1&release=19', inRepo: true, pad: 'native', accent: '#9aebc7', art: 'tacticsyard',
+    path: 'piritori-c17/web/crew-run/?release=19', inRepo: true, pad: 'native', accent: '#9aebc7', art: 'tacticsyard',
     tagline: 'Choose your crew. Bring someone home. Live with the aftermath.',
     lineage: 'Kallio 2003 · Dream Loop crew pilot', tags: ['3D', 'tactics', 'prototype'],
     controls: 'choose 2 or 3 people · move, then act · help and carry out · aim, then confirm · drag the camera',
@@ -705,16 +705,16 @@ export const GAMES = [
       tagline: 'Kallio, 2003: aloita yhdestä pienestä kaupasta ja rakenna ihmisten, vihjeiden ja reittien verkosto.',
       lineage: 'Dope Wars × Mini Metro × East of Eden',
       controls: 'valitse paikka kartalta · tee valintoja · hoida kirjanpitoa · taistele muodostelmissa',
-      note: 'v4.112: kartta on nyt sama kuin Toko Movessa. Napauta paikkaa, niin Aatami lähtee sinne ratikalla, metrolla tai kävellen, ja kaupat voivat mennä pieleen.',
+      note: 'v4.117: uusi ilme ja oikea kauppapeli. Osta siellä missä halpaa, myy siellä missä kysytään, ja kuuntele mitä kadulla puhutaan. Osa tavarasta on huonoa, ja ostaja voi huomata sen.',
     },
     ja: {
       tagline: '2003年、ヘルシンキのカッリオ。小さな取引ひとつから、人と情報と路線のネットワークを築く。',
       lineage: 'ドープウォーズ × ミニメトロ × エデンの東',
       controls: '地図で場所を選ぶ · 選択する · 帳簿を管理する · 陣形戦を指揮する',
-      note: 'v4.112：地図がToko Moveと同じになった。場所をタップすると、アータミがトラムや地下鉄、徒歩で向かう。取引はこじれることもある。',
+      note: 'v4.117：画面が新しくなり、売り買いが本物の駆け引きに。安い場所で買い、足りない場所で売る。街のうわさに耳を貸そう。中には偽物もあり、客に気づかれることもある。',
     },
     status: 'active',
-    note: 'v4.112: Kallio is on the Toko Move map now. Tap a place and Aatami goes there by tram, metro or on foot, and you see what he sees from his seat. Deals can go wrong.',
+    note: 'v4.117: a new look and a real trading game. Buy where it is cheap, sell where it is short, and listen to what the street says. Some of it is bad, and a buyer may notice.',
     title: 'Piritori → Eden',
     tagline: 'Kallio, Helsinki, 2003: start with one small deal and build a network of people, tips and routes.',
     lineage: 'Dope Wars × Mini Metro × East of Eden',

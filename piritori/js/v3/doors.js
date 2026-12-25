@@ -21,8 +21,8 @@
 //     and if not the door's `fight.lose` is paid. Never past two fights a day.
 //
 // Pure: no DOM, no clock. The browser and bare node share this file.
-import { deterministicRoll, requirementStatus, fightsToday, fighters } from './state.js?v=18';
-import { minutesThisBlock } from './road.js?v=15';
+import { deterministicRoll, requirementStatus, fightsToday, fighters } from './state.js?v=20';
+import { minutesThisBlock } from './road.js?v=16';
 import { doorAllowed, doorFavoured } from './standing.js?v=2';
 
 const DOORS_URL = '../../content/doors-v1.json';
@@ -38,9 +38,13 @@ export async function loadDoors() {
 // 2026-12-25: 3D as added visuals, "since we don't have reliable 2d"). A door
 // that has none keeps its painted plate.
 const PICTURES_URL = '../../art/v3/doors/doors.json';
-export async function loadDoorPictures() {
-  const base = new URL(PICTURES_URL, import.meta.url), response = await fetch(base);
-  if (!response.ok) throw new Error(`Could not load ${PICTURES_URL} (${response.status})`);
+const PLACES_URL = '../../art/v3/places/places.json';
+export const loadDoorPictures = () => loadFilms(PICTURES_URL);
+/** The places themselves, by night, with nobody in them (art/v3/places/). */
+export const loadPlaceFilms = () => loadFilms(PLACES_URL);
+async function loadFilms(url) {
+  const base = new URL(url, import.meta.url), response = await fetch(base);
+  if (!response.ok) throw new Error(`Could not load ${url} (${response.status})`);
   const address = (file, sha) => new URL(`${file}?v=${sha.slice(0, 8)}`, base).href;
   return Object.fromEntries(Object.entries((await response.json()).pictures).map(([id, p]) => [id, { loop: address(p.loop, p.sha256.loop), poster: address(p.poster, p.sha256.poster) }]));
 }

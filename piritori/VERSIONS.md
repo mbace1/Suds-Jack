@@ -1,3 +1,78 @@
+## v4.117 — 2026-12-26
+
+**The trade is a game** (owner, 2026-12-25: *"what about the Dope Warz aspect?"*, and then *"There should be a small stock market type game where you know how much things are costing … as you enter a spot you get tip of someone flooding the area with cheap drug. Sometimes they are laced, etc, but that's the roguelike aspect"*).
+
+- **Buy low, sell high, in every place.** All eleven places buy and sell pilvi, piri and koka at their own price, and the price moves with the day, the news and what you have just sold there. The price on the button is the price you pay.
+- **The map is the price board.** Press what you carry and the map shows what it costs and brings where you have been. A price gets old after two half-days: then you know about what it is, then only cheap or dear. Somebody you know rings you with it.
+- **Something is going on.** Walk in and there may be a cheap flood, a place that has run dry, somebody who wants five at once, a bag somebody dropped, or a coat with better pockets. People tell you about other places: somebody you know is right, a stranger three times in four, and it says who is talking.
+- **Some of it is not what he says it is.** The words give you a reason to doubt it. Asking around first takes one of your three trips and tells you for sure. Sell a bad one and six buyers in ten notice: they do not pay, and you pay them off, walk away with your name spoiled, or fight it out where you stand.
+- **It fills the €400.** A line shows how much of the chapter's money is made: a pack's price less what it cost you. Following the story alone still earns next to nothing; test players who trade reach it 92 to 100 times in a hundred, and the one who asks and thinks makes more than twice what the careful one does.
+- **Room is money.** You start with room for two packs. A coat and two bags give more, so the first profit has somewhere to go.
+
+**Fixed:** two parts of the game loaded their own copies of the rules and the prices, so one could forget what the other knew. A test now holds every file to one copy.
+
+### Port
+
+- **RULES:** `web/js/v3/trade.js` and `web/js/v3/street.js` are the source, with `market/model.mjs`. The draws are the campaign's own dice (`fnv1a` over the seed, the half-day and the place), so a Godot copy can be held to the same answers.
+- **DATA:** `content/street-events-v1.json` and `content/market-news-v1.json` are new; `road-bad-pack` in `content/road-events-v1.json` has `"trigger": "trade"` and never happens by itself. The effect `stock:any:-2` takes whatever is carried.
+- **PRESENTATION, not in Godot yet:** all of it. Godot still sells by the old fixed sums.
+
+## v4.116 — 2026-12-26
+
+**One picture** (owner, 2026-12-25: *"layered UI with a animated art should be the view. Map should be big with large info screens of locations. Characters only show up when you enter a location"*, *"Toko Moved Night mode is currently the clarity example"*).
+
+- **The map is the whole screen.** One bar at the top, one sheet over the map, and a round button for the book. Tap a place and its card comes up large, with what is there and the way to it.
+- **A place is the whole screen too,** by night, moving, with the people who are in it. You meet nobody on the map.
+- **The places are filmed in their own 3D sets.** Nine short loops from where somebody would stand: the bear, the bar door, the kebab window, the harbour under the moon. **The paintings of empty squares seen from above are gone** (owner: *"No need to show the empty squares concept art"*). The painted rooms, seen at eye level, stay: Toko's counter, the bank, the club.
+- **The book** holds money, people, gear and jobs on four pages in place of one long list.
+- **Cream paper is for what people say.** Everything you press is dark with light words.
+- **Smaller things:** a message lies on the picture and not on what you are reading; the sun or the moon stands beside the day; on a phone held sideways the button that takes you there is always in view; two pins close together open the one you meant.
+
+### Port
+
+- **RULES, DATA:** nothing.
+- **PRESENTATION, not in Godot yet:** the screens (`web/stage.css`, `web/js/v3/scenery.js`, `web/js/v3/icons.js`) and the loops in `art/v3/places/`.
+
+## v4.115 — 2026-12-25
+
+**Nobody loses a game** (TODO 5). BEGIN and Start over used to throw away the campaign you had, up to ten days of it, without a word.
+
+- **It is kept.** Begin again, and the title screen says BRING BACK DAY 9 · NIGHT. Bring it back, and the one you were playing takes its place on the shelf.
+- **The shelf holds one.** If a third campaign would push one off, the game says which day stays and which goes, and NO changes nothing.
+- **What you were doing comes first.** With a campaign under way the lit button is RESUME DAY 7 · DAY, not BEGIN.
+- **The playtest links** use the same shelf and can no longer push your own campaign off it.
+
+### Port
+
+- **RULES, DATA:** nothing.
+- **PRESENTATION, not in Godot yet:** `web/js/v3/shelf.js` and the title's buttons. Godot has no save to lose until TODO 14.
+
+## v4.114 — 2026-12-25
+
+**What he sees on foot** (owner, 2026-12-25, on 3D views of the ride and the walk: *"These can be tested as added visuals, since we don't have reliable 2d"*). **On trial.**
+
+- **On foot at night** the lower part of the map shows the street he is on: lit windows, signs, wet stone, at his own eye height and walking pace. It is the fight's own tram street with the bins taken away, filmed by the game itself.
+- **Not every time.** The first walk of a visit is long enough to look about. After that a short way is only the map, and by day it is always only the map.
+- **The view from the tram and the metro** is as it was.
+
+### Port
+
+- **RULES, DATA:** nothing.
+- **PRESENTATION, not in Godot yet:** which trips have a view (`trip.sees` in `web/js/v3/city-board.js`) and `art/v3/rides/walk-night.mp4`.
+
+## v4.113 — 2026-12-25
+
+**From the map into the place, as one movement** (owner, 2026-12-24: *"Smooth movements from art to map and in map movement."*).
+
+- **Going in,** the camera pushes in on Aatami and the place comes up out of him: round at first, then the picture at the top of the screen, and the words after it.
+- **Coming out,** the picture goes back into him while the map pulls out to its usual view.
+- **It holds nobody up.** Half a second, and the choices under it can be tapped from the first moment. The ledger, the news and the battle tab are not places, so they simply open. With less motion asked for, there is none of it.
+
+### Port
+
+- **RULES, DATA:** nothing.
+- **PRESENTATION, not in Godot yet:** `web/js/v3/passage.js`.
+
 ## v4.112 — 2026-12-25
 
 **What he sees from his seat** (owner, 2026-12-25, on 3D views of a tram ride: *"These can be tested as added visuals, since we don't have reliable 2d"*). **On trial.**
