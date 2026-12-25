@@ -395,6 +395,10 @@ is a first slice on the branch, unlinked and undeployed: CloverPit's run on the
 bare Pajatso in a closed bar. `pajatso/ROADMAP.md` §0 has its rules, bot numbers
 and what is open. `Valo` subclasses `Pajatso`; `BarView` subclasses `View` and
 SOLVES each wall's distance the way the machine does.
+**KOKO BAARI** (`kokobaari.html`, `js/koko/`; owner: *"Pitch 2.0"*, *"Yes"*) is
+the slice after it, also unlinked and undeployed: the Pajatso wakes into
+pachinko, pours into a coin pusher and ends in an avalanche. `ROADMAP.md` §00.
+Its trailer is `film.html` + `js/koko/film.js`, rendered by `test/film.cjs`.
 **The old pit run (v1's KUOPPA)** (`pit.html`) still loads at its address but
 is no longer linked from the base machine (v10); what follows is its record.
 

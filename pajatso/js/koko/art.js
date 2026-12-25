@@ -1,0 +1,140 @@
+// Everything in the room that is a picture, drawn in code.
+import { drawFace, GEO } from '../../../toko/js/face.js';
+const BLACK = '"Arial Black", Impact, "Roboto Condensed", sans-serif';
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const face = (g, cx, cy, w, color) => drawFace(g, cx - w / 2, cy - w / 2, w, { color, ink: color });
+
+// The bar after closing: plum wall, dark panelling, bottles on lit shelves.
+// `lit` is the same wall with only its lamps on, laid over it as light.
+export function roomCanvas(lit) {
+  const [c, g] = mk(2048, 1152), rnd = seeded(5);
+  if (!lit) {
+    const w = g.createLinearGradient(0, 0, 0, 1152); w.addColorStop(0, '#0d0618'); w.addColorStop(0.55, '#24103a'); w.addColorStop(1, '#0b0512');
+    g.fillStyle = w; g.fillRect(0, 0, 2048, 1152);
+    for (let x = 0; x < 2048; x += 32) { g.fillStyle = x % 64 ? 'rgba(255,120,220,.035)' : 'rgba(0,0,0,.16)'; g.fillRect(x, 0, 16, 760); }
+    g.fillStyle = '#160a14'; g.fillRect(0, 760, 2048, 392);
+    for (let x = 0; x < 2048; x += 128) { g.fillStyle = '#26121c'; g.fillRect(x + 10, 790, 108, 330); g.fillStyle = 'rgba(255,190,140,.09)'; g.fillRect(x + 10, 790, 108, 4); }
+    g.fillStyle = '#4a2634'; g.fillRect(0, 752, 2048, 12);
+  } else { g.fillStyle = '#000'; g.fillRect(0, 0, 2048, 1152); }
+  for (const [x0, x1] of [[60, 640], [1430, 1990]]) for (const y of [330, 510, 690]) {
+    if (lit) {
+      const a = g.createLinearGradient(0, y - 130, 0, y); a.addColorStop(0, 'rgba(0,0,0,0)'); a.addColorStop(1, x0 < 900 ? 'rgba(255,40,150,.6)' : 'rgba(30,170,255,.6)');
+      g.fillStyle = a; g.fillRect(x0, y - 130, x1 - x0, 130); g.fillStyle = x0 < 900 ? '#ff7cc4' : '#8fdcff'; g.fillRect(x0, y, x1 - x0, 5);
+    } else { g.fillStyle = '#3a1c26'; g.fillRect(x0 - 8, y, x1 - x0 + 16, 12); }
+    for (let x = x0 + 18; x < x1 - 20; x += 30 + rnd() * 14) {
+      const h = 66 + rnd() * 44, w = 17 + rnd() * 8, hue = [28, 340, 190, 95, 48, 280][Math.floor(rnd() * 6)];
+      g.fillStyle = lit ? `hsla(${hue},95%,60%,.5)` : `hsl(${hue},45%,13%)`;
+      g.beginPath(); g.roundRect(x - w / 2, y - h * 0.68, w, h * 0.68, 4); g.fill(); g.fillRect(x - w * 0.18, y - h, w * 0.36, h * 0.4);
+      g.fillStyle = lit ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,.07)'; g.fillRect(x - w * 0.32, y - h * 0.6, 2.5, h * 0.46);
+      if (!lit) { g.fillStyle = 'rgba(240,220,180,.2)'; g.fillRect(x - w / 2, y - h * 0.4, w, h * 0.18); }
+    }
+  }
+  return c;
+}
+function seeded(s) { return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+
+// a neon sign: white-hot core, coloured halo, on nothing (it is added light)
+export function neonCanvas(w, h, color, draw) {
+  const [c, g] = mk(w, h); g.lineCap = g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const [blur, lw, col, a] of [[46, 13, color, 0.55], [18, 10, color, 0.9], [4, 7, color, 1], [0, 3, '#fff', 0.95]]) { g.shadowColor = color; g.shadowBlur = blur; g.strokeStyle = col; g.lineWidth = lw; g.globalAlpha = a; draw(g, lw); }
+  return c;
+}
+export const SIGNS = {
+  auki: () => neonCanvas(512, 224, '#ff2f9a', g => { g.font = `900 150px ${BLACK}`; g.strokeText('AUKI', 256, 118); }),
+  kallio: () => neonCanvas(640, 192, '#22c8ff', g => { g.font = `italic 900 116px ${BLACK}`; g.strokeText('Kallio', 320, 98); }),
+  glass: () => neonCanvas(320, 448, '#ffb020', g => {
+    g.beginPath(); g.moveTo(60, 90); g.lineTo(260, 90); g.lineTo(160, 220); g.closePath(); g.moveTo(160, 220); g.lineTo(160, 370); g.moveTo(100, 376); g.lineTo(220, 376); g.moveTo(176, 170); g.lineTo(236, 44); g.stroke();
+    g.beginPath(); g.arc(128, 128, 16, 0, 7); g.stroke();
+  }),
+  // the brand's own geometry, drawn thinner for a tube
+  toko: () => neonCanvas(384, 384, '#ff2fa8', (g, lw) => drawFace(g, 72, 72, 240, { color: g.strokeStyle, stroke: GEO.stroke * lw / 16 })),
+};
+
+export function crownCanvas() {
+  const [c, g] = mk(1200, 340);
+  const v = g.createLinearGradient(0, 0, 0, 340); v.addColorStop(0, '#3a0440'); v.addColorStop(1, '#12021c'); g.fillStyle = v; g.fillRect(0, 0, 1200, 340);
+  for (let i = -20; i < 20; i++) { g.fillStyle = i % 2 ? 'rgba(255,60,190,.14)' : 'rgba(0,0,0,0)'; g.beginPath(); g.moveTo(600, 420); g.lineTo(600 + i * 74, -40); g.lineTo(600 + (i + 1) * 74, -40); g.fill(); }
+  g.strokeStyle = '#ffcf4a'; g.lineWidth = 12; g.strokeRect(10, 10, 1180, 320);
+  g.font = `900 158px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.shadowColor = '#ff2f9a'; g.shadowBlur = 46; g.strokeStyle = '#ff2f9a'; g.lineWidth = 26; g.strokeText('KOKO BAARI', 600, 180, 1060);
+  g.shadowBlur = 0; const y = g.createLinearGradient(0, 110, 0, 250); y.addColorStop(0, '#fffbe0'); y.addColorStop(0.5, '#ffd83a'); y.addColorStop(1, '#ff8a1a');
+  g.fillStyle = y; g.fillText('KOKO BAARI', 600, 180, 1060);
+  return c;
+}
+// a wing of the opened machine: chevrons climbing toward the crown
+export function wingCanvas(flip) {
+  const [c, g] = mk(192, 1024); g.fillStyle = '#12021c'; g.fillRect(0, 0, 192, 1024);
+  for (let i = 0; i < 12; i++) { const y = 80 + i * 78; g.strokeStyle = ['#ff2f9a', '#ff8a1a', '#ffd83a', '#22c8ff'][i % 4]; g.lineWidth = 20; g.lineJoin = 'round'; g.beginPath(); g.moveTo(26, y + 40); g.lineTo(96, y - 10); g.lineTo(166, y + 40); g.stroke(); }
+  g.strokeStyle = '#ffcf4a'; g.lineWidth = 10; g.strokeRect(6, 6, 180, 1012);
+  return c;
+}
+export function lipCanvas() {
+  const [c, g] = mk(1200, 360); const v = g.createLinearGradient(0, 0, 0, 360); v.addColorStop(0, '#5a0a3a'); v.addColorStop(1, '#14020e'); g.fillStyle = v; g.fillRect(0, 0, 1200, 360);
+  for (let i = 0; i < 13; i++) { g.fillStyle = i % 2 ? '#ff2f9a' : '#ffcf4a'; g.globalAlpha = 0.85; const x = 60 + i * 90; g.beginPath(); g.moveTo(x - 30, 34); g.lineTo(x + 30, 34); g.lineTo(x, 78); g.fill(); }
+  g.globalAlpha = 1; g.font = `900 170px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#2a0016'; g.lineWidth = 26; g.strokeText('LAVIINI', 600, 215); g.fillStyle = '#ffe27a'; g.fillText('LAVIINI', 600, 215);
+  return c;
+}
+// the coin's face: grey, so every metal is a tint of it; Toko is struck on it
+export function coinFace() {
+  const [c, g] = mk(256, 256); g.fillStyle = '#b8b8b8'; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = '#fff'; g.lineWidth = 14; g.beginPath(); g.arc(128, 128, 116, 0, 7); g.stroke(); g.strokeStyle = '#6a6a6a'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 104, 0, 7); g.stroke();
+  face(g, 131, 134, 128, '#5a5a5a'); face(g, 127, 129, 128, '#f6f6f6'); return c;
+}
+export function tokenFace() {
+  const [c, g] = mk(512, 512); g.fillStyle = '#f0027f'; g.fillRect(0, 0, 512, 512); g.strokeStyle = '#fff'; g.lineWidth = 16; g.beginPath(); g.arc(256, 256, 222, 0, 7); g.stroke(); g.lineWidth = 6; g.setLineDash([14, 14]); g.beginPath(); g.arc(256, 256, 198, 0, 7); g.stroke(); face(g, 256, 262, 280, '#fff'); return c;
+}
+// people, as the dark shapes a bar has: a silhouette with the neon catching
+// one side of it, so it is a body in a room and not an outline
+export function personCanvas(i) {
+  const [c, g] = mk(256, 640), rim = ['#ff2f9a', '#22c8ff', '#ffb020', '#b06aff'][i % 4], left = i < 3 ? 1 : -1;
+  const up = i % 3 !== 1, hat = i % 4 === 2, hair = i % 4 === 1, skirt = i % 3 === 0;
+  const body = () => {
+    g.lineCap = g.lineJoin = 'round';
+    g.beginPath(); g.ellipse(128, 186, 32, 39, 0, 0, 7); g.fill(); g.fillRect(114, 214, 28, 30);
+    if (hair) { g.beginPath(); g.ellipse(128, 178, 42, 48, 0, Math.PI, 0); g.lineTo(172, 236); g.lineTo(84, 236); g.fill(); }
+    if (hat) { g.beginPath(); g.ellipse(128, 160, 52, 9, 0, 0, 7); g.fill(); g.beginPath(); g.roundRect(98, 118, 60, 44, 14); g.fill(); }
+    g.beginPath(); g.moveTo(74, 262); g.quadraticCurveTo(100, 236, 128, 238); g.quadraticCurveTo(156, 236, 182, 262); g.lineTo(172, 400);
+    if (skirt) { g.lineTo(196, 500); g.lineTo(60, 500); } else { g.lineTo(178, 440); g.lineTo(78, 440); } g.lineTo(84, 400); g.closePath(); g.fill();
+    for (const s of [-1, 1]) { g.lineWidth = 32; g.beginPath(); g.moveTo(128 + s * 22, 430); g.lineTo(128 + s * 28, 640); g.stroke(); }
+    for (const s of [-1, 1]) { const x = 128 + s * 44, lift = up || s === (i % 2 ? 1 : -1); g.lineWidth = 25; g.beginPath(); g.moveTo(x, 266); if (lift) { g.lineTo(x + s * 38, 214); g.lineTo(x + s * 28, 122); } else { g.lineTo(x + s * 24, 340); g.lineTo(x + s * 4, 396); } g.stroke(); }
+  };
+  for (const [col, dx, blur] of [[rim, left * 6, 18], ['#ffffff', left * 3.4, 0], ['#0a0412', 0, 0]]) { g.save(); g.translate(dx, -Math.abs(dx) * 0.5); g.fillStyle = g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = blur; g.globalAlpha = col === '#ffffff' ? 0.75 : 1; body(); g.restore(); }
+  if (up) { g.save(); g.shadowColor = '#ffb020'; g.shadowBlur = 20; g.fillStyle = '#ffb42e'; g.beginPath(); g.roundRect(182, 70, 34, 54, 6); g.fill(); g.shadowBlur = 0; g.fillStyle = '#fff6e0'; g.beginPath(); g.roundRect(179, 60, 40, 17, 8); g.fill(); g.restore(); }
+  return c;
+}
+// the opened face: the same paint with every red turned violet, and stars
+export function nightFace(c) {
+  const g = c.getContext('2d'); g.save(); g.globalCompositeOperation = 'hue'; g.fillStyle = 'hsl(278,100%,50%)'; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'lighter'; const r = seeded(3), u = c.width / 62;
+  for (let i = 0; i < 90; i++) { const x = r() * c.width, y = r() * 25 * u, q = (0.1 + r() * 0.3) * u; g.fillStyle = `hsla(${200 + r() * 140},100%,75%,${0.3 + r() * 0.6})`; g.beginPath(); g.moveTo(x, y - q * 2); g.lineTo(x + q * 0.4, y - q * 0.4); g.lineTo(x + q * 2, y); g.lineTo(x + q * 0.4, y + q * 0.4); g.lineTo(x, y + q * 2); g.lineTo(x - q * 0.4, y + q * 0.4); g.lineTo(x - q * 2, y); g.lineTo(x - q * 0.4, y - q * 0.4); g.fill(); }
+  g.restore();
+}
+// where the pot stood: thirteen columns of light dancing to the band, and what
+// has been won so far, big enough to read across a room
+export function makeWall() { const [c, g] = mk(570, 290); return { c, g, v: new Array(13).fill(0) }; }
+export function drawWall({ g, v }, o) {
+  g.fillStyle = '#0a0314'; g.fillRect(0, 0, 570, 290);
+  for (let k = 0; k < 13; k++) {
+    const want = 0.25 + 0.55 * o.beat * (0.5 + 0.5 * Math.sin(k * 1.7 + Math.floor(o.time * 4.2) * 2.3)) + 0.2 * Math.sin(o.time * 5 + k); v[k] += (want - v[k]) * 0.4;
+    const x = k * 570 / 13; for (let r = 0; r < 12; r++) { const on = r / 12 < v[k]; g.fillStyle = `hsla(${(o.hue + k * 9 + r * 6) % 360},100%,${on ? 56 : 20}%,${on ? 0.8 : 0.35})`; g.fillRect(x + 4, 282 - r * 23.4, 570 / 13 - 8, 17); }
+  }
+  if (!o.text) return;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const s = 150 + 26 * o.kick; g.font = `900 ${s}px ${BLACK}`; g.lineWidth = 30; g.strokeStyle = '#0a0314'; g.strokeText(o.text, 285, 150, 540); g.fillStyle = o.kick > 0.5 ? '#fff' : '#ffe14a'; g.fillText(o.text, 285, 150, 540);
+}
+export function dotsCanvas() { const [c, g] = mk(1024, 512), r = seeded(9); g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 512); for (let i = 0; i < 90; i++) { g.fillStyle = ['#ff8ad0', '#8fe4ff', '#ffe08a', '#ffffff'][i % 4]; g.globalAlpha = 0.35 + r() * 0.5; g.beginPath(); g.ellipse(r() * 1024, r() * 512, 6 + r() * 6, 8 + r() * 8, r() * 3, 0, 7); g.fill(); } return c; }
+export function raysCanvas() { const [c, g] = mk(1024, 1024); g.translate(512, 512); for (let i = 0; i < 24; i++) { g.rotate(Math.PI / 12); const w = g.createRadialGradient(0, 0, 60, 0, 0, 512); w.addColorStop(0, 'rgba(255,255,255,.85)'); w.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = w; g.beginPath(); g.moveTo(0, 0); g.lineTo(512, -34); g.lineTo(512, 34); g.fill(); } return c; }
+export function softCanvas() { const [c, g] = mk(128, 128), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(0.4, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; }
+
+// the screen in the middle of the opened machine
+export const LADDER = ['#3a86ff', '#28e07a', '#ff3048', '#ffc52e', 'rainbow'];
+export const ladder = (n, time) => { const c = LADDER[Math.max(0, Math.min(4, n))]; return c === 'rainbow' ? `hsl(${Math.round(200 + 215 * (0.5 - 0.5 * Math.cos(time * 1.9))) % 360},100%,62%)` : c; };
+export function makeLcd() { const [c, g] = mk(480, 256); return { c, g }; }
+export function drawLcd({ g }, o) {
+  const W = 480, H = 256, lv = Math.floor((o.mult - 1) * 4 / 7 + 0.001), col = ladder(lv, o.time);
+  g.fillStyle = '#080212'; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(W / 2, H / 2 + 8); g.rotate(o.time * 0.5); for (let i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.fillStyle = i % 2 ? col : 'transparent'; g.globalAlpha = 0.22 + 0.3 * o.pulse; g.beginPath(); g.moveTo(0, 0); g.lineTo(340, -88); g.lineTo(340, 88); g.fill(); } g.restore();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  if (o.pulse > 0.45 || o.mult === 1) { const s = 150 + 50 * o.pulse; face(g, o.mult === 1 ? W / 2 : 92, H / 2, o.mult === 1 ? s : 120, '#fff'); }
+  if (o.mult > 1) { g.font = `900 ${Math.round(176 + 34 * o.pulse)}px ${BLACK}`; g.lineWidth = 24; g.strokeStyle = '#000'; const x = W / 2 + (o.pulse > 0.45 ? 56 : 0); g.strokeText(`×${o.mult}`, x, H / 2); g.fillStyle = o.pulse > 0.6 ? '#fff' : col; g.fillText(`×${o.mult}`, x, H / 2); }
+  if (o.left > 0) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(16, H - 24, W - 32, 12); g.fillStyle = o.left < 0.25 && Math.floor(o.time * 6) % 2 ? '#fff' : col; g.fillRect(16, H - 24, (W - 32) * o.left, 12); }
+}

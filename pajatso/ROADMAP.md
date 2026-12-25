@@ -24,6 +24,41 @@ Eight short questions, eight answers — this file is ordered by them:
    the list in §3, in that order, and never on the base machine.
 8. **Setting** — a Kallio bar (v3).
 
+## 00. KOKO BAARI: "2.0", a first slice, on the branch, NOT deployed
+
+Owner, 2026-12-24: *"Pitch 2.0 where pajatso transforms into ultra cool pachinko
+or a room like clover pit (not as sad) … multiple minigames … tons of interesting
+jackpot games and flair"*, then *"Yes"*, *"And trailer"*.
+
+**The idea under test: jackpots that set each other off.** `kokobaari.html`,
+`js/koko/`, about a minute end to end:
+
+1. **Charge**: the bare Pajatso in a dark bar. A coin charges it one, a coin
+   that pays charges it two, five wakes it.
+2. **It opens**: blackout, the painted dome parts, nails punch out, the crown,
+   wings and mirror ball arrive. The pot becomes the hopper.
+3. **Fever**, 22 s: the lever steers a stream of balls. START in the middle
+   raises the multiplier to x8; the flap on the right pays often.
+4. **Pour**: what was won drops into a coin pusher. You slide the chute, bang the
+   machine three times, and keep what goes over the edge.
+5. **Toko's token** over the edge is the **avalanche**: everything comes down at
+   the fever's multiplier, and tapping throws in more.
+
+Measured by a bot: 55-57 s, not counting a person's thinking; aiming for START pays about
+6,700 against 1,400 for leaning on the lever. The sweet spot is near 0.3 and is
+narrow on purpose (0.1 never finds it).
+
+`run.js` is pure rules; `KokoView` subclasses the classic `View`; `sound.js` is
+timed so the same kit plays live and renders offline; `show.js` is the one place
+events become light and noise. **The trailer is the game**: `film.js` is an edit
+list over one bot run, `test/film.cjs` renders it. Gates: `test/koko.mjs` and
+`test/koko.cjs`.
+
+Open: English only; a run of nights (each payment waking another machine), the
+fruit machine, the giant ball, Toko's wheel and the KOKO BAARI top jackpot are
+pitched and not built. Frame rate on a real phone is unmeasured: the page drops
+sharpness, then the glow, when frames run long (`?q=low` / `?q=high` pin it).
+
 ## 0. VALOMERKKI: the first slice, on the branch, NOT deployed
 
 Owner, 2026-12-24, asked how to make the best version of this: *"Clover pit"*,

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Koko Baari</title>
+  <meta name="theme-color" content="#07030c">
+  <style>
+    :root {
+      --ink: #120b07;
+      --panel: rgba(24, 14, 8, 0.88);
+      --line: rgba(255, 214, 110, 0.3);
+      --cream: #f6ecd2;
+      --dim: #cdb88f;
+      --gold: #ffd23f;
+      --red: #e0202e;
+      --green: #6fe08a;
+      --ui: 'Arial Narrow', 'Roboto Condensed', 'Avenir Next Condensed', system-ui, sans-serif;
+      --black: 'Arial Black', Impact, var(--ui);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { background: var(--ink); overflow: hidden; touch-action: none; color: var(--cream); font-family: var(--ui);
+      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+    button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+    /* the top: coins, always, starting where the arcade's corner buttons end */
+    #top { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: flex-start; gap: 14px;
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0 var(--corner, calc(max(10px, env(safe-area-inset-left)) + 104px));
+      pointer-events: none; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
+    .stat { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 12px; color: var(--dim); }
+    .stat b { display: block; font: 900 28px/1 var(--black); color: var(--cream); letter-spacing: .02em; }
+    #sys { position: fixed; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); z-index: 6; display: flex; gap: 6px; }
+    .sys { width: 44px; height: 44px; border-radius: 8px; background: rgba(0,0,0,.45); border: 1px solid var(--line); font-size: 18px; }
+
+    /* the lever: pull the knob DOWN and let go; a tap pulls the same again */
+    #panel { position: fixed; z-index: 6; display: flex; gap: 12px; align-items: stretch;
+      right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
+    #info { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: right; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .06em; font-size: 12px; color: var(--dim); text-shadow: 0 2px 0 #000; }
+    #info b { font: 900 22px/1 var(--black); color: var(--cream); }
+    #lever { position: relative; width: 92px; border-radius: 46px; background: linear-gradient(#2a180d, #140a05);
+      border: 2px solid rgba(255, 210, 110, .45); box-shadow: inset 0 6px 18px rgba(0,0,0,.7), 0 6px 18px rgba(0,0,0,.5); touch-action: none; cursor: grab; }
+    #lever .slot { position: absolute; left: 50%; top: 40px; bottom: 40px; width: 10px; margin-left: -5px; border-radius: 5px; background: #050302; box-shadow: inset 0 0 4px #000; }
+    #lever .fill { position: absolute; left: 50%; top: 40px; width: 10px; margin-left: -5px; border-radius: 5px; background: linear-gradient(var(--gold), var(--red)); height: 0; }
+    #lever .marks { position: absolute; inset: 0; pointer-events: none; }
+    #lever .m { position: absolute; left: 2px; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: #8f969e; box-shadow: 0 0 0 1px rgba(0,0,0,.6); }
+    #lever .m.win { background: var(--gold); }
+    #lever .m.back { background: #f4f4f4; }
+    #lever .m.potti { background: #ff3a4a; box-shadow: 0 0 0 1px #000, 0 0 6px #ff3a4a; }
+    #lever .m.wait { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dim); }
+    #lever .ghost { position: absolute; left: 14px; right: 14px; height: 3px; background: rgba(111, 224, 138, .8); border-radius: 2px; top: 40px; }
+    #lever .knob { position: absolute; left: 50%; top: 40px; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+      background: radial-gradient(circle at 36% 32%, #ff8a8a, #d4182c 45%, #7a0610 100%); box-shadow: 0 6px 12px rgba(0,0,0,.6); pointer-events: none; }
+    #lever .lbl { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 900 12px var(--black); letter-spacing: .08em; color: var(--dim); }
+    #lever.busy { opacity: .55; }
+    /* upright: the lever and its numbers along the bottom, clear of the Toko
+       badge in the bottom-left corner */
+    body.tall #panel { left: calc(max(10px, env(safe-area-inset-left)) + 58px); height: 158px; }
+    body.tall #tip { top: auto; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 170px); }
+    body.tall #info { flex: 1; text-align: left; }
+    body.tall #lever { height: 100%; }
+    body.wide #panel { top: 130px; flex-direction: column-reverse; width: 112px; }
+    body.wide #lever { flex: 1; width: 100%; }
+    body.wide #info { text-align: center; }
+
+    #tip { position: fixed; z-index: 7; left: 16px; right: 16px; margin: 0 auto; max-width: 460px;
+      background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--gold); border-radius: 8px; padding: 10px 14px;
+      font-size: 14px; line-height: 1.35; color: var(--cream); box-shadow: 0 8px 24px rgba(0,0,0,.5); top: 96px; }
+    body.wide #tip { left: auto; right: 140px; top: auto; bottom: 20px; max-width: 380px; }
+    #tip b { color: var(--gold); }
+    #tip .x { display: block; margin-top: 6px; font-size: 12px; color: var(--dim); letter-spacing: .06em; text-transform: uppercase; }
+    #toast { position: fixed; left: 0; right: 0; top: 30%; z-index: 7; pointer-events: none; text-align: center; padding: 0 16px;
+      font: 900 52px/1 var(--black); color: var(--gold); text-shadow: 0 4px 0 #000, 0 0 20px rgba(0,0,0,.8); opacity: 0; transition: opacity .2s; text-wrap: balance; }
+    #toast small { display: block; font: 700 17px/1.3 var(--ui); color: var(--cream); letter-spacing: .08em; margin: 6px auto 0; max-width: 30em; }
+    #toast.show { opacity: 1; }
+    #toast.star { color: #ffe06a; font-size: 64px; }
+    #pops { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+    .pop { position: absolute; transform: translate(-50%, -50%); font: 900 30px var(--black); color: var(--gold); text-shadow: 0 3px 0 #000;
+      animation: rise 1.2s ease-out forwards; }
+    @keyframes rise { to { transform: translate(-50%, -160%); opacity: 0; } }
+
+    .overlay { position: fixed; inset: 0; z-index: 12; display: grid; place-items: center; padding: 20px; overflow-y: auto;
+      background: radial-gradient(ellipse at 50% 35%, rgba(60, 20, 10, .78), rgba(0,0,0,.94)); }
+    .sheet { width: min(520px, 100%); text-align: center; }
+    .sheet h1 { font: 900 clamp(52px, 15vw, 96px)/0.9 var(--black); color: #ffe06a; letter-spacing: .02em;
+      text-shadow: 0 6px 0 #7d0c1c, 0 0 30px rgba(255, 180, 60, .3); }
+    .sheet .sub { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin: 12px 0 18px; font-size: 13px; }
+    .sheet p { line-height: 1.45; font-size: 16px; margin: 0 0 12px; }
+    .sheet .keys { font-size: 13px; color: var(--dim); line-height: 1.6; margin-top: 16px; }
+    .btns { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 18px auto 0; }
+    .big { min-height: 52px; padding: 0 20px; border-radius: 10px; font: 900 20px var(--black); letter-spacing: .05em;
+      background: linear-gradient(#e0202e, #8f0f1c); color: #fff4e0; box-shadow: 0 4px 0 #4a0610; text-decoration: none; display: grid; place-items: center; }
+    .big.alt { background: linear-gradient(#3a2a1a, #1c120a); color: var(--gold); box-shadow: 0 4px 0 #000; border: 1px solid var(--line); font-size: 16px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; text-align: left; margin: 14px auto; max-width: 360px; font-size: 15px; color: var(--dim); }
+    .stats b { color: var(--cream); float: right; }
+  
+
+    /* ── KOKO BAARI ── */
+    :root { --ink: #07030c; --panel: rgba(20, 6, 30, .92); --line: rgba(255, 90, 190, .4); --gold: #ffd83a; --dim: #d3b6dc; --mood: #ff2f9a; }
+    #won { color: var(--gold) !important; font-size: 34px !important; }
+    #panel { display: flex; align-items: flex-end; pointer-events: none; } #panel > * { pointer-events: auto; }
+    #side { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; }
+    body.tall #panel { left: max(10px, env(safe-area-inset-left)); height: 168px; } body.tall #lever { flex: 0 0 96px; height: 100%; }
+    body.wide #panel { top: 66px; width: 300px; flex-direction: row; align-items: stretch; } body.wide #lever { flex: 0 0 104px; width: auto; } body.wide #side { justify-content: center; }
+    #lever { border-color: var(--mood); box-shadow: 0 0 18px var(--mood), inset 0 6px 18px #000; background: linear-gradient(#2a0a34, #0d0414); }
+    #lever .fill { background: linear-gradient(var(--gold), var(--mood)); }
+    body[data-stage="fever"] #lever.busy { opacity: 1; } body[data-stage="fever"] #lever .ghost, body[data-stage="fever"] #lever .marks { display: none; }
+    body[data-stage="fever"] #lever .lbl { font-size: 0; } body[data-stage="fever"] #lever .lbl::after { content: 'AIM ▲▼'; font-size: 12px; }
+    body[data-stage="pour"] #lever, body[data-stage="avalanche"] #lever, body[data-stage="done"] #lever, body[data-stage="transform"] #lever { display: none; }
+    .lead { font: 900 20px/1.1 var(--black); color: #fff; text-shadow: 0 2px 0 #000, 0 0 12px var(--mood); } .lead b { color: var(--gold); font-size: 28px; }
+    .tapit { min-height: 74px; display: grid; place-items: center; border-radius: 14px; font: 900 32px/1 var(--black); color: var(--gold); background: linear-gradient(#ff3fa4, #a00a5c); box-shadow: 0 4px 0 #4c0430, 0 0 26px var(--mood); }
+    #top::before { content: ''; position: fixed; z-index: -1; inset: 0 0 auto; height: 74px; background: linear-gradient(rgba(7,2,14,.86), transparent); }
+    .say { font: 600 14px/1.35 var(--ui); color: #fff; background: rgba(12, 4, 20, .84); border-radius: 8px; padding: 8px 10px; } .say b { color: var(--gold); }
+    .pips { display: flex; gap: 5px; } .pips i { flex: 1; height: 15px; border-radius: 8px; background: #1c0c26; border: 1px solid rgba(255,255,255,.28); } .pips i.on { background: var(--c); box-shadow: 0 0 10px rgba(255,255,255,.5); border-color: #fff; }
+    .act { min-height: 58px; border-radius: 12px; background: linear-gradient(#ff3fa4, #a00a5c); color: #fff; font: 900 17px/1.15 var(--black); box-shadow: 0 4px 0 #4c0430, 0 0 20px rgba(255,60,160,.5); } .act small { display: block; font: 700 13px var(--ui); color: #ffe3f2; } .act:disabled { background: #33142c; color: #c4a4bd; box-shadow: none; } .act:disabled small { color: #c4a4bd; }
+    #toast { top: 34%; } #toast.neon { color: #fff; font-size: min(74px, 12.6vw); text-shadow: 0 0 6px #fff, 0 0 18px var(--mood), 0 0 44px var(--mood), 0 5px 0 rgba(0,0,0,.6); } #toast.neon small { font-size: 18px; text-shadow: 0 2px 4px #000, 0 0 8px #000; }
+    body.tall #tip { bottom: auto; top: 70px; } body.wide #tip { right: 326px; } body.wide #toast { right: 300px; } #tip { border-left-color: #ff2f9a; }
+    .overlay { background: radial-gradient(ellipse at 50% 35%, rgba(60, 6, 60, .62), rgba(5,1,10,.93)); }
+    .sheet h1.t { font-size: clamp(46px, 15vw, 92px); color: #ffd83a; text-shadow: 0 0 24px #ff2f9a, 0 6px 0 #7a0650; }
+    .big { background: linear-gradient(#ff3fa4, #a00a5c); box-shadow: 0 4px 0 #4c0430; } .big.alt { background: #1c0a26; color: var(--gold); }
+    #end { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; padding: 40px 20px max(18px, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(transparent, rgba(7,2,14,.94) 34%); }
+    #end b { display: block; font: 900 clamp(60px, 19vw, 110px)/1 var(--black); color: var(--gold); text-shadow: 0 0 26px #ff2f9a, 0 5px 0 #6a0440; } #end p { margin: 4px 0; font-size: 16px; } #end .big { width: min(320px, 100%); margin: 12px auto 0; }
+    #end p.r { color: #ff9ad4; font-weight: 800; }
+</style>
+</head>
+<body>
+  <canvas id="gl" aria-label="A Pajatso in a dark bar, over a coin pusher"></canvas>
+  <div id="top">
+    <div class="stat"><span id="wonL">Hopper</span> <b id="won">0</b></div>
+    <div class="stat">Best <b id="best" style="margin:0">0</b></div>
+  </div>
+  <div id="sys"><button class="sys" id="mute" aria-label="Sound">♪</button><button class="sys" id="pause" aria-label="Pause">❚❚</button></div>
+  <div id="panel">
+    <div id="side"></div>
+    <div id="lever" role="slider" tabindex="0" aria-label="Lever" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="slot"></div><div class="fill"></div><div class="marks"></div><div class="ghost" hidden></div><div class="knob"></div><div class="lbl">PULL ▼</div>
+    </div>
+  </div>
+  <div id="tip" role="status" hidden></div>
+  <div id="toast" role="status"></div>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="end" hidden><p class="r" id="endNote"></p><b id="endWon">0</b><p id="endMore"></p><button class="big" id="again">ONE MORE COIN</button></div>
+
+  <div class="overlay" id="title"><div class="sheet">
+    <h1 class="t">KOKO BAARI</h1>
+    <div class="sub">The whole bar · about a minute</div>
+    <p>The bar is closed. One old machine is still plugged in.</p>
+    <p><b>Wake it up.</b></p>
+    <div class="btns"><button class="big" id="start">PUT A COIN IN</button></div>
+    <div class="keys">Turn the sound on. Drag the lever and let go.<br>Keys: hold SPACE to pull · ← → aim · SPACE bangs the machine</div>
+  </div></div>
+  <div class="overlay" id="paused" hidden><div class="sheet">
+    <h1 style="font-size:56px">PAUSED</h1>
+    <div class="btns"><button class="big" id="resume">BACK TO THE BAR</button><button class="big alt" id="restart">START AGAIN</button></div>
+  </div></div>
+
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <script type="module" src="../hub/shell.js?v=42"></script>
+  <script type="module" src="js/koko/main.js?v=11"></script>
+</body>
+</html>
