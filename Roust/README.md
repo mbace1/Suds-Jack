@@ -21,6 +21,16 @@ boss, one treasure room, one shop, one hidden room, and a boss at a dead end.
 - Bosses get their body, name and four moves from the floor's seed. A finish takes a fifth of their health.
 - The map shows rooms you have seen and their neighbours, never the hidden one.
 
+## Lands and big moments
+`js/core/land.js` holds one height function per land: dunes, hills, crater, summit, canyon, terraces, sea,
+flat. Each floor uses four; room pills can bring any. To add one, add an entry to `LANDS` and `PLACES`.
+- **The rules are played flat.** `y` is height above the ground, and shaders lift everything by the land.
+  Only sight, unaimed shots, jumps and running speed ask about the slope.
+- **Meadow:** clear a fight unhurt and a seed may be left (the first time, always). Touch it, wake six flowers.
+- **Water slide:** `js/core/ride.js`. Always after the first boss, then a bit more than half the time.
+- `js/draw/nature.js` has the grass, motes, raymarched forms and slide. Touch devices get fewer blades and motes.
+- The two moments bring their own colours and daylight. Everywhere else colour is still earned.
+
 ## Pills
 Treasure rooms, bosses, shops and most fights offer generated pills, each about something different. Look at one to read it,
 walk into it to take it.

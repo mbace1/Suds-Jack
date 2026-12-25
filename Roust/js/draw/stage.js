@@ -1,29 +1,40 @@
 // The space around the drawing: sky, glossy floor with paint and ripples, and the light pass.
 // Everything here is quiet at amp 0 and driven by the colours the player has taken.
 import * as THREE from 'three';
-import { shared } from './pen.js?v=4';
+import { shared, LAND } from './pen.js?v=5';
+import { Land } from '../core/land.js?v=5';
+import { Nature, setLand } from './nature.js?v=5';
 const N = 6, PAINT_R = 34,  vecs = () => Array.from({ length: N }, () => new THREE.Vector3(1, 1, 1));
 export class Stage {
-  constructor(renderer, scene, calm) {
-    this.r = renderer; this.calm = calm; this.u = { ...shared, pal: { value: vecs() }, pn: { value: 0 }, hero: { value: new THREE.Vector3() }, rip: { value: Array.from({ length: N }, () => new THREE.Vector4(0, 0, 99, 0)) }, ripc: { value: vecs() }, R: { value: 25 }, sides: { value: 0 }, grid: { value: 0 } }; this.ri = 0;
+  constructor(renderer, scene, calm, few) {
+    this.r = renderer; this.calm = calm; this.u = { ...shared, pal: { value: vecs() }, pn: { value: 0 }, hero: { value: new THREE.Vector3() }, rip: { value: Array.from({ length: N }, () => new THREE.Vector4(0, 0, 99, 0)) }, ripc: { value: vecs() }, R: { value: 25 }, sides: { value: 0 }, grid: { value: 0 }, kind: { value: 0 }, cover: { value: 0 }, motes: { value: 0 }, form: { value: 0 }, grow: { value: 999 }, day: { value: 0 }, rs: { value: -99 } }; this.ri = 0;
     const PAL = `uniform vec3 pal[${N}]; uniform float pn,t,amp; vec3 pick(float x){ if(pn<.5)return vec3(1.); float q=mod(x,1.)*pn,i=floor(q),f=smoothstep(.2,.8,q-i); vec3 a=pal[0],b=pal[0]; for(int k=0;k<${N};k++){ if(float(k)==i)a=pal[k]; if(float(k)==mod(i+1.,pn))b=pal[k]; } return mix(a,b,f)*(1.-2.8*f*(1.-f)); }`; // dips dark between colours: a straight blend of red and purple would read as danger pink
     // sky: black, one hairline of light on the horizon, one ring. Pills set it moving.
     const sky = new THREE.Mesh(new THREE.SphereGeometry(140, 32, 20), new THREE.ShaderMaterial({ uniforms: this.u, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d; void main(){d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: PAL + `uniform float sides; varying vec3 d; void main(){ vec3 n=normalize(d); float h=n.y, a=atan(n.x,-n.z); vec3 c=vec3(.012,.013,.017)+vec3(.05,.053,.065)*exp(-abs(h)*9.);
+      fragmentShader: PAL + `uniform float sides,day; varying vec3 d; void main(){ vec3 n=normalize(d); float h=n.y, a=atan(n.x,-n.z); vec3 c=vec3(.012,.013,.017)+vec3(.05,.053,.065)*exp(-abs(h)*9.);
         vec3 m=normalize(vec3(.32,.34,-1.)); float r=acos(clamp(dot(n,m),-1.,1.)); if(sides>2.5){ vec3 rt=normalize(cross(vec3(0.,1.,0.),m)),up=cross(m,rt); float an=atan(dot(n,rt),dot(n,up))+t*.03*(1.+amp),sg=6.28318/sides; r*=cos(mod(an,sg)-sg*.5)*1.18; } float w=.0035+amp*.004; c+=mix(vec3(.75),pick(r*3.+t*.05),min(1.,pn))*smoothstep(w,0.,abs(r-.21));
         for(int i=1;i<5;i++){ float fi=float(i); c+=pick(fi*.21+t*.06)*smoothstep(.006,0.,abs(r-.21-fi*(.05+.02*sin(t*.7+fi))*amp*2.))*smoothstep(fi*.18-.1,fi*.18+.1,amp)*.8; }
-        float wave=sin(a*3.+t*.25+sin(h*7.-t*.3)*2.)*.5+.5, band=smoothstep(.55,.0,abs(h-.18-.12*sin(a*2.-t*.2)))*wave; c+=pick(a*.35+h*1.3+t*.04)*band*amp*amp*.38; gl_FragColor=vec4(c,1.); }` })); sky.renderOrder = -2; sky.frustumCulled = false; scene.add(sky); this.sky = sky;
+        float wave=sin(a*3.+t*.25+sin(h*7.-t*.3)*2.)*.5+.5, band=smoothstep(.55,.0,abs(h-.18-.12*sin(a*2.-t*.2)))*wave; c+=pick(a*.35+h*1.3+t*.04)*band*amp*amp*.38;
+        if(day>.01){ float up=max(0.,h); vec3 s=mix(vec3(.98,.55,.25),vec3(.16,.46,.62),smoothstep(0.,.32,up)); s=mix(s,vec3(.12,.10,.34),smoothstep(.22,.85,up)); float cl=sin(a*2.+t*.05+sin(h*9.+a*3.)*1.3)*.5+.5; s+=vec3(.9,.62,.42)*smoothstep(.55,1.,cl)*smoothstep(.42,.05,up)*smoothstep(.0,.06,up)*.3; s+=vec3(1.,.8,.5)*(smoothstep(.215,.205,r)*.75+exp(-r*4.5)*.55); c=mix(c,s*.82+c*.12,day); } gl_FragColor=vec4(c,1.); }` })); sky.renderOrder = -2; sky.frustumCulled = false; scene.add(sky); this.sky = sky;
     // paint that stays on the floor
     this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = 1024; this.cx = this.cv.getContext('2d'); this.tex = new THREE.CanvasTexture(this.cv); this.tex.flipY = false; this.u.paint = { value: this.tex }; this.wipe();
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(170, 170), new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec3 w; void main(){vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p;}',
-      fragmentShader: PAL + `uniform float R,grid; uniform sampler2D paint; uniform vec3 hero,ripc[${N}]; uniform vec4 rip[${N}]; varying vec3 w;
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(260, 260, 200, 200), new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: LAND + 'varying vec3 w; void main(){vec4 p=modelMatrix*vec4(position,1.); p.y+=ground(p.xz); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p;}',
+      fragmentShader: PAL + LAND + `uniform float R,grid,kind,grow,day; uniform sampler2D paint; uniform vec3 hero,ripc[${N}]; uniform vec4 rip[${N}]; varying vec3 w;
       void main(){ vec2 p=w.xz; float l=length(p), dist=length(w-cameraPosition), aa=fwidth(l)+.0001, in_=smoothstep(R,R-aa*1.5,l), hd=length(p-hero.xz); vec3 c=vec3(0.);
         vec2 g=abs(fract(p/2.)-.5)*2.; float fw=fwidth(p.x)+fwidth(p.y); float dot_=smoothstep(.035+fw*.8,.02,length(g)); if(grid>.5){ vec2 q=grid<1.5?p/2.:grid<2.5?vec2(l/2.,.5):grid<3.5?vec2((p.x+p.y)/2.8,(p.x-p.y)/2.8):vec2(p.x/1.6,.5); vec2 e=abs(fract(q)-.5)*2.; float w=.03+fw*.6; e=smoothstep(w,w*.3,1.-e); dot_=max(e.x,grid>1.5&&(grid<2.5||grid>3.5)?0.:e.y)*.42*smoothstep(1.2,.3,fw); } c+=vec3(.42)*dot_*in_*smoothstep(34.,6.,dist)*(1.-amp*.4);
         c+=vec3(.95)*smoothstep(.045+aa,.02,abs(l-R)); c+=vec3(.03)*in_*exp(-hd*.22);
         vec4 pt=texture2D(paint,p/68.+.5); float sheen=.75+.35*sin(p.x*2.1+p.y*1.7+t*1.4)*amp; c+=pt.rgb*in_*sheen*(.34+amp*.12);
         float q=hd*.55-t*.9, ring=smoothstep(.10,.0,abs(fract(q)-.5)-.02); c+=pick(hd*.09-t*.12)*ring*exp(-hd*.24)*amp*1.15*in_; float fl=sin(p.x*.35+t*.4)+sin(p.y*.31-t*.33+p.x*.12); c+=pick(fl*.2+t*.03)*smoothstep(.12,0.,abs(fract(fl*1.4)-.5))*amp*amp*.22*in_;
         for(int i=0;i<${N};i++){ vec4 r=rip[i]; float d=length(p-r.xy), k=r.z; if(k<1.2){ float s=r.w*(1.-pow(1.-min(1.,k*1.1),3.)); c+=ripc[i]*smoothstep(.12+k*.2,0.,abs(d-s))*(1.-k/1.2)*.9; } }
-        c/=max(1.,max(c.r,max(c.g,c.b))/.62); gl_FragColor=vec4(c*smoothstep(80.,26.,dist),1.); }` })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; floor.renderOrder = 2; scene.add(floor);
+        c/=max(1.,max(c.r,max(c.g,c.b))/.62); if(warp<.5){ gl_FragColor=vec4(c*smoothstep(80.,26.,dist),1.); return; }
+        // land: soft light, colour by height, and glowing contour lines, the way a distance field looks
+        float E=.5+smoothstep(20.,90.,dist)*1.2,h1=ground(p-vec2(E,0.)),h2=ground(p+vec2(E,0.)),h3=ground(p-vec2(0.,E)),h4=ground(p+vec2(0.,E)),hh=(h1+h2+h3+h4)*.25; vec3 n=normalize(vec3(h1-h2,2.*E,h3-h4)); float lit=max(0.,dot(n,normalize(vec3(-.5,.62,.4)))),on=min(1.,pn)*smoothstep(grow,grow-6.,l),slope=1.-n.y;
+        vec3 tone=mix(vec3(.72),pick(hh*.045+p.x*.004+slope*.35+kind*.17),on),alt=mix(vec3(.62),pick(hh*.045+.33+kind*.17),on); float A=.45+amp*.55; vec3 b=vec3(.016,.017,.021)+tone*(lit*lit*(.2+.36*A*on+day*.3)+.025+day*.1);
+        float cv=hh/.9,cw=fwidth(cv)+.001,iso=smoothstep(cw*1.5+.03,.0,abs(fract(cv-.5)-.5))*smoothstep(1.1,.25,cw); b+=alt*iso*(.10+.26*A*on)*(kind>6.5&&kind<7.5?.4:1.);
+        if(kind>6.5&&kind<7.5){ float low=smoothstep(.12,.0,hh); vec2 q=p*.7; float s1=sin(q.x*1.3+t*.9+sin(q.y*1.7-t*.6)*1.4)+sin(q.y*1.1-t*.7+sin(q.x*.9+t*.4)*1.7); float gl=smoothstep(.13+fwidth(s1),.0,abs(s1)); b=mix(b,tone*.07+alt*gl*(.16+.4*A)*smoothstep(60.,12.,dist)+c*.0,low); float sh=smoothstep(.1,.0,abs(hh-.14-.05*sin(t*1.3+l)))*.5; b+=vec3(.6,.7,.75)*sh; }
+        if(kind<1.5){ float rp=sin(dot(p,vec2(2.2,1.4))+sin(p.y*.7)*1.6+hh*5.); b+=tone*smoothstep(.75,1.,rp)*.10*smoothstep(26.,6.,dist); }
+        float edge=smoothstep(3.5,0.,abs(l-grow))*step(l,grow+2.); b+=mix(tone,vec3(1.),.5)*edge*.9; b/=max(1.,max(b.r,max(b.g,b.b))/.6);
+        vec3 fog=mix(vec3(.03,.032,.04)+tone*.05*A*on,vec3(.62,.38,.24),day); gl_FragColor=vec4(mix(b+c*(1.-.5*min(1.,max(b.r,max(b.g,b.b)))),fog,smoothstep(45.,128.,dist)),1.); }` })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; floor.renderOrder = 2; floor.frustumCulled = false; scene.add(floor); this.floor = floor; this.nature = new Nature(scene, this.u, PAL, few);
     // light pass
     const quad = new THREE.PlaneGeometry(2, 2), mk = (f, u) => new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: f });
     this.ps = new THREE.Scene(); this.pq = new THREE.Mesh(quad); this.pq.frustumCulled = false; this.ps.add(this.pq); this.pc = new THREE.Camera(); const tx = () => ({ value: null });
@@ -44,15 +55,20 @@ export class Stage {
   dry() { const c = this.cx; c.globalAlpha = 0.06; c.fillStyle = '#000'; c.fillRect(0, 0, 1024, 1024); c.globalAlpha = 1; this.tex.needsUpdate = true; }
   ripple(x, z, size, col) { const i = this.ri++ % N; this.u.rip.value[i].set(x, z, 0, size); this.u.ripc.value[i].fromArray(col); }
   palette(cols) { this.u.pn.value = cols.length; cols.forEach((c, i) => this.u.pal.value[i].fromArray(c)); }
+  // Puts the right land under the room, or the slide above endless hills.
+  setting(sim) {
+    const N = this.nature, u = this.u, ride = sim.ride, L = ride ? (this.under ||= new Land('meadow', 4242, 72)) : sim.land, big = ride || sim.here?.type === 'wonder'; this.land = L; setLand(L); u.kind.value = L.index; u.cover.value = L.cover; u.motes.value = ride ? 6 : L.motes; u.form.value = L.form; u.grow.value = sim.here?.type === 'wonder' ? 0 : 999; if (ride) u.R.value = 999; this.dawn = big ? 1 : 0;
+    const m = this.floor.material, solid = !L.flat; m.transparent = !solid; m.depthWrite = solid; m.blending = solid ? THREE.NormalBlending : THREE.AdditiveBlending; N.grass.visible = L.cover > 0; N.motes.visible = L.motes > 0; N.forms.visible = this.forms !== false && !ride && !!sim.here; N.ride(ride); if (sim.here) N.place(L, sim.here.seed || 1, big);
+  }
   // Each room pill leaves the sky a new shape and the floor a new pattern.
-  room(sim) { const q = sim.taken.filter(v => v.scopes.includes('room')).at(-1); this.u.R.value = sim.room.radius; const n = (q?.seed || 0) + (sim.floor ? sim.floor.n - 1 : 0), special = { treasure: 2, shop: 1, secret: 3, boss: 2 }[sim.here?.type]; this.u.sides.value = [0, 3, 4, 5, 6, 8][n % 6]; this.u.grid.value = special ?? n % 5; }
+  room(sim) { const q = sim.taken.filter(v => v.scopes.includes('room')).at(-1); this.u.R.value = sim.room.radius; const n = (q?.seed || 0) + (sim.floor ? sim.floor.n - 1 : 0), special = { treasure: 2, shop: 1, secret: 3, boss: 2 }[sim.here?.type]; this.u.sides.value = [0, 3, 4, 5, 6, 8][n % 6]; this.u.grid.value = special ?? n % 5; this.setting(sim); }
   size(w, h) {
     for (const k of ['rt', 'h1', 'h2', 'q1', 'q2', 'e1', 'e2']) this[k]?.dispose(); const rt = (s, o = {}) => new THREE.WebGLRenderTarget(Math.max(2, w / s | 0), Math.max(2, h / s | 0), { depthBuffer: false, ...o });
     this.rt = rt(1, { depthBuffer: true, samples: 4 }); this.h1 = rt(4); this.h2 = rt(4); this.q1 = rt(12); this.q2 = rt(12); this.e1 = rt(3); this.e2 = rt(3);
   }
   pass(m, to, set = {}) { for (const k in set) m.uniforms[k].value = set[k]; this.pq.material = m; this.r.setRenderTarget(to); this.r.render(this.ps, this.pc); }
   render(scene, camera, dt, { slow = 0, hit = 0, centre = null } = {}) {
-    for (const r of this.u.rip.value) r.z += dt; this.sky.position.copy(camera.position); const B = this.blur, d = B.uniforms.d.value, w = this.rt.width, h = this.rt.height;
+    for (const r of this.u.rip.value) r.z += dt; this.u.grow.value += dt * (6 + this.u.grow.value * 0.75); const H = this.u.hero.value; this.floor.position.set(Math.round(H.x / 2.6) * 2.6, 0.012, Math.round(H.z / 2.6) * 2.6); this.u.day.value += ((this.dawn || 0) - this.u.day.value) * Math.min(1, dt * 1.1); if (!this.dawn && this.u.day.value > 0.3) this.u.day.value = 0; if (this.quality < 0.6) this.nature.forms.visible = false; this.sky.position.copy(camera.position); const B = this.blur, d = B.uniforms.d.value, w = this.rt.width, h = this.rt.height;
     this.r.setRenderTarget(this.rt); this.r.render(scene, camera); this.pass(this.bright, this.h1, { a: this.rt.texture });
     const bl = (src, x, y, s) => { d.set(s / w, 0); this.pass(B, x, { a: src.texture }); d.set(0, s / h); this.pass(B, y, { a: x.texture }); }; bl(this.h1, this.h2, this.h1, 4); bl(this.h1, this.q2, this.q1, 12); bl(this.q1, this.q2, this.q1, 24);
     if (!this.calm && shared.amp.value > 0.01) { if (centre) this.echo.uniforms.c.value.copy(centre); this.pass(this.echo, this.e2, { a: this.h1.texture, b: this.e1.texture }); [this.e1, this.e2] = [this.e2, this.e1]; }

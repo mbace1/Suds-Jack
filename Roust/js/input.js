@@ -1,6 +1,6 @@
 // Keyboard + mouse, pad and touch all fill the same intent. Presses are latched so a
 // tap between two frames is never lost.
-import { emptyIntent } from './core/sim.js?v=4';
+import { emptyIntent } from './core/sim.js?v=5';
 const LOOK = 0.0023, PITCH = [-1.2, 1.1], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), STICK = 56;
 export class Input {
   constructor(canvas, buttons) {

@@ -1,0 +1,32 @@
+// The shape of the ground. The rules are played flat: y is always height above the ground, and
+// drawing bends the world over this. So every land is fair, and a new one is one function.
+const SIZE = 193, CELL = 1, HALF = 96, TAU = Math.PI * 2; // the grid repeats as a mirror, so land never ends
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, step = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const noise = s => { const h = (x, z) => { const v = Math.sin(x * 127.1 + z * 311.7 + s * 0.0173) * 43758.5453; return v - Math.floor(v); }; return (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = step(0, 1, x - i), v = step(0, 1, z - j); return mix(mix(h(i, j), h(i + 1, j), u), mix(h(i, j + 1), h(i + 1, j + 1), u), v); }; };
+// Smooth union: hills melt into each other instead of crossing.
+const smax = (a, b, k) => { const h = clamp(0.5 + 0.5 * (a - b) / k, 0, 1); return mix(b, a, h) + k * h * (1 - h); };
+// Each gets c = { x, z, r (distance), R (arena), n (noise), a (a random turn), q (a random 0..1) }.
+export const LANDS = {
+  flat: { style: 'box', cover: 0, motes: 0, form: 3 },
+  dunes: { style: 'rock', cover: 0, motes: 1, form: 0, h: c => { const u = c.x * Math.cos(c.a) + c.z * Math.sin(c.a), w = c.n(c.x / 17, c.z / 17) * 5, d = (1 - Math.abs(Math.sin(u * (0.11 + c.q * 0.05) + w * 0.5))) ** 1.6; return d * mix(2.8, 11, step(c.R, c.R + 40, c.r)); } },
+  hills: { style: 'stump', cover: 0.42, motes: 2, form: 4, h: c => (c.n(c.x / 13, c.z / 13) * 3 + c.n(c.x / 6, c.z / 6) * 0.5) + step(c.R, c.R + 45, c.r) * c.n(c.x / 24 + 9, c.z / 24) * 19 },
+  crater: { style: 'rock', cover: 0, motes: 3, form: 1, h: c => c.r < c.R + 9 ? 5.5 * (c.r / c.R) ** 2 + step(c.R, c.R + 9, c.r) * c.n(c.x / 7, c.z / 7) * 9 : mix(5.5 * ((c.R + 9) / c.R) ** 2 + c.n(c.x / 7, c.z / 7) * 9, c.n(c.x / 14, c.z / 14) * 5, step(c.R + 9, c.R + 34, c.r)) },
+  summit: { style: 'ruin', cover: 0.22, motes: 4, form: 3, h: c => { const own = -3 * (c.r / c.R) ** 2 - Math.max(0, c.r - c.R) * 1.7, far = step(c.R + 14, c.R + 40, c.r) * c.n(c.x / 11, c.z / 11) ** 3 * 62 - 44; return smax(own, far, 6); } },
+  canyon: { style: 'rock', cover: 0, motes: 1, form: 1, h: c => { const u = c.x * Math.cos(c.a) + c.z * Math.sin(c.a), v = c.z * Math.cos(c.a) - c.x * Math.sin(c.a) + Math.sin(u * 0.07 + c.q * 6) * 5, d = Math.abs(v) + c.n(c.x / 6, c.z / 6) * 3; return step(7, 13, d) * 3.2 + step(c.R, c.R + 6, c.r) * step(9, 17, d) * 15 + step(c.R + 8, c.R + 12, d) * 9 + c.n(c.x / 9, c.z / 9) * 0.7; } },
+  terraces: { style: 'crystal', cover: 0, motes: 5, form: 2, h: c => { const v = c.n(c.x / 15, c.z / 15) * 4.6 + step(c.R, c.R + 45, c.r) * c.n(c.x / 20 + 5, c.z / 20) * 17, k = Math.floor(v / 1.25); return (k + step(0.3, 0.7, v / 1.25 - k)) * 1.25; } },
+  sea: { style: 'crystal', cover: 0, motes: 5, form: 0, h: c => step(0.55, 0.9, c.n(c.x / 9, c.z / 9)) * 1.7 + step(c.R + 6, c.R + 30, c.r) * step(0.6, 0.85, c.n(c.x / 17 + 3, c.z / 17)) * 24 },
+  // The wide one, only ever reached through a seed.
+  meadow: { style: 'stump', cover: 1.1, motes: 2, form: 4, h: c => smax(smax(c.n(c.x / 26, c.z / 26) * 13, c.n(c.x / 15 + 7, c.z / 15) * 7, 5), c.n(c.x / 40, c.z / 40 + 4) * 16 - 2, 6) },
+};
+export const PLACES = ['dunes', 'hills', 'crater', 'summit', 'canyon', 'terraces', 'sea', 'flat'];
+export class Land {
+  constructor(kind, seed, R) {
+    this.kind = kind; this.seed = seed; this.R = R; Object.assign(this, LANDS[kind]); this.flat = !this.h; this.index = Object.keys(LANDS).indexOf(kind); this.grid = null; if (this.flat) return;
+    const g = this.grid = new Float32Array(SIZE * SIZE), n = noise(seed), a = seed * 0.37 % TAU, q = seed * 0.713 % 1; for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) { const x = i * CELL - HALF, z = j * CELL - HALF; g[j * SIZE + i] = this.h({ x, z, r: Math.hypot(x, z), R, n, a, q }); }
+  }
+  at(x, z) {
+    if (!this.grid) return 0; const f = v => { v = Math.abs((((v + HALF) % (4 * HALF)) + 4 * HALF) % (4 * HALF)); return (v > 2 * HALF ? 4 * HALF - v : v) / CELL; }, X = f(x), Z = f(z), i = Math.min(SIZE - 2, X | 0), j = Math.min(SIZE - 2, Z | 0), u = X - i, v = Z - j, g = this.grid, o = j * SIZE + i;
+    return mix(mix(g[o], g[o + 1], u), mix(g[o + SIZE], g[o + SIZE + 1], u), v);
+  }
+}
+export const FLAT = new Land('flat', 1, 25), GRID = { SIZE, CELL, HALF };

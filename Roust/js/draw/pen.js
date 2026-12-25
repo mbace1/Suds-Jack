@@ -3,6 +3,7 @@
 // With no pills the ink is plain white. `amp` (0..1, from pills) is the only thing that
 // lets colour, light and motion into the line.
 import * as THREE from 'three';
+import { GRID } from '../core/land.js?v=5';
 export const PAINT = { red: ['#ff5a2b', '#ff9a5c', '#d92a12'], yellow: ['#ffd21f', '#fff08a', '#ffa400'], blue: ['#2b8cff', '#7cc4ff', '#1b4dff'], silver: ['#cfd6e4', '#ffffff', '#8d97ab'], purple: ['#9a5bff', '#c9a2ff', '#6a2bf0'], green: ['#35e07a', '#b4ff5c', '#00b98a'] };
 const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 export const WHITE = [0.96, 0.96, 0.97], DANGER = [1, 0.18, 0.56], DIM = [0.3, 0.31, 0.34], BLACK = [0.035, 0.036, 0.042];
@@ -10,7 +11,9 @@ export const PAINTS = Object.fromEntries(Object.entries(PAINT).map(([k, v]) => [
 // Three tones of any hue, for pills and what they grow.
 const tones = new Map(); export function hueTones(h) { if (!tones.has(h)) { const f = (l, s = 0.95) => [0, 8, 4].map(n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }); tones.set(h, [f(0.58), f(0.76), f(0.42)]); } return tones.get(h); }
 export const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-export const shared = { res: { value: new THREE.Vector2(1, 1) }, t: { value: 0 }, amp: { value: 0 } };
+export const shared = { res: { value: new THREE.Vector2(1, 1) }, t: { value: 0 }, amp: { value: 0 }, land: { value: null }, warp: { value: 0 } };
+// The height of the land under a point, for any shader. Everything drawn is lifted by it.
+export const LAND = `uniform sampler2D land; uniform float warp; float ground(vec2 p){ return warp<.5?0.:texture2D(land,(p/${GRID.CELL.toFixed(1)}+${(GRID.HALF / GRID.CELL).toFixed(1)}+.5)/${GRID.SIZE.toFixed(1)}).r; }`;
 
 export class Pen {
   constructor(scene, maxStrokes, maxTris) {
@@ -22,9 +25,9 @@ export class Pen {
     this.fp = fd('position'); this.fc = fd('color'); this.meshes = [];
     for (const mirror of [-1, 1]) {
       const uni = { ...shared, mir: { value: mirror } };
-      const line = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, vertexShader: `
+      const line = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, vertexShader: LAND + `
         attribute vec3 pa,pb,col; attribute vec4 dat; uniform vec2 res; uniform float t,amp,mir; varying vec3 vc; varying vec3 vd; varying float vy;
-        void main(){ vec3 p=pa,q=pb; p.y*=mir; q.y*=mir; vec4 A=modelViewMatrix*vec4(p,1.),B=modelViewMatrix*vec4(q,1.); float near=-.12;
+        void main(){ vec3 p=pa,q=pb; p.y=p.y*mir+ground(p.xz); q.y=q.y*mir+ground(q.xz); vec4 A=modelViewMatrix*vec4(p,1.),B=modelViewMatrix*vec4(q,1.); float near=-.12;
           if(A.z>near&&B.z>near){gl_Position=vec4(2.,2.,2.,1.);return;}
           if(A.z>near)A=mix(B,A,(near-B.z)/(A.z-B.z)); if(B.z>near)B=mix(A,B,(near-A.z)/(B.z-A.z));
           vec4 ca=projectionMatrix*A,cb=projectionMatrix*B; vec2 sa=ca.xy/ca.w*res*.5,sb=cb.xy/cb.w*res*.5;
@@ -34,7 +37,7 @@ export class Pen {
           gl_Position=vec4(s/(res*.5)*cw,cz.z/cz.w*cw,cw); vc=col*smoothstep(90.,18.,-v.z); vd=vec3(e*(l+2.*w)/w-1.,position.y,l/w+1.); vy=mix(pa.y,pb.y,e); if(dat.w>0.)vd.z=-vd.z*1.; }`,
         fragmentShader: `uniform float mir,t; varying vec3 vc; varying vec3 vd; varying float vy;
         void main(){ float L=abs(vd.z); vec2 p=vec2(vd.x<0.?vd.x:max(0.,vd.x-L+1.),vd.y); if(dot(p,p)>1.)discard; if(vd.z<0.&&fract(vd.x*.12-t*1.5)>.55)discard; gl_FragColor=vec4(mir<0.?vc*.34*exp(-vy*.75):vc,1.); }` });
-      const solid = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, vertexColors: true, vertexShader: 'uniform float mir; varying vec3 vc,vp; varying float vy; void main(){vc=color; vec3 p=position; vy=p.y; p.y*=mir; vec4 v=modelViewMatrix*vec4(p,1.); vp=v.xyz; gl_Position=projectionMatrix*v;}',
+      const solid = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, vertexColors: true, vertexShader: LAND + 'uniform float mir; varying vec3 vc,vp; varying float vy; void main(){vc=color; vec3 p=position; vy=p.y; p.y=p.y*mir+ground(p.xz); vec4 v=modelViewMatrix*vec4(p,1.); vp=v.xyz; gl_Position=projectionMatrix*v;}',
         fragmentShader: `uniform float mir,amp,t; varying vec3 vc,vp; varying float vy;
         void main(){ vec3 n=normalize(cross(dFdx(vp),dFdy(vp))); if(dot(n,vp)>0.)n=-n; float key=max(0.,dot(n,normalize(vec3(-.35,.8,.45)))),rim=pow(1.-abs(dot(n,normalize(-vp))),2.5),sat=max(vc.r,max(vc.g,vc.b))-min(vc.r,min(vc.g,vc.b));
           vec3 c=vc*(.55+key*.75)+vec3(.05,.052,.062)*key+vec3(.1,.105,.125)*rim; if(sat>.1)c+=vc*.35*smoothstep(.6,1.,sin(vy*7.-t*3.))*amp; c*=smoothstep(95.,20.,-vp.z); gl_FragColor=vec4(mir<0.?c*.3*exp(-vy*.75):c,1.); }` });
@@ -47,6 +50,7 @@ export class Pen {
   scaled(x, y, z, k, ky = k) { this.xf = k === 1 && ky === 1 ? null : { x, y, z, k, ky }; }
   at(q) { const f = this.xf; return f ? [f.x + (q[0] - f.x) * f.k, f.y + (q[1] - f.y) * f.ky, f.z + (q[2] - f.z) * f.k] : q; }
   stroke(a, b, w, c, s1 = 0, s2 = 0, wear = 0) {
+    if (shared.warp.value && !this.xf) { const l = Math.hypot(b[0] - a[0], b[2] - a[2]); if (l > 2.2) { const n = Math.ceil(l / 1.6), m = u => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; for (let i = 0; i < n; i++) this.stroke(m(i / n), m((i + 1) / n), w, c, s1, s2, wear); return; } } // long lines drape
     if (this.n >= this.max) return; if (this.xf) { a = this.at(a); b = this.at(b); w *= Math.max(0.7, this.xf.k); } const i = this.n++; this.a.setXYZ(i, a[0], a[1], a[2]); this.b.setXYZ(i, b[0], b[1], b[2]);
     if (this.flow) { // white ink running with the colours Ronnie has taken
       const f = this.flow, q = (s1 * 0.13 + this.time * 0.9) % f.cols.length, k = Math.floor(q), u = q - k, m = f.cols[k], n = f.cols[(k + 1) % f.cols.length]; c = [0, 1, 2].map(j => c[j] + (m[j] + (n[j] - m[j]) * u - c[j]) * f.mix);

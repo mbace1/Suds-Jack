@@ -1,6 +1,7 @@
 // Ronnie, the enemies and the room, all drawn with the same pen.
-import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=4';
-import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=4';
+import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=5';
+import { PIPE } from '../core/ride.js?v=5';
+import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=5';
 const S = Math.sin, C = Math.cos, mix = (a, b, t) => a + (b - a) * t, mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], scale = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 // Local frame: x right, y up, z forward. lean tips forward, roll tips sideways.
 function frame(o, yaw, { lean = 0, roll = 0, sq = 1, y = 0 } = {}) { const fx = -S(yaw), fz = -C(yaw), rx = C(yaw), rz = -S(yaw); return (x, h, f) => { h *= sq; const F = f + h * lean, R = x / Math.sqrt(sq) + h * roll; return [o.x + rx * R + fx * F, o.y + y + h * C(Math.min(1.2, Math.abs(lean) * 0.6)), o.z + rz * R + fz * F]; }; }
@@ -77,7 +78,7 @@ const SIGNS = { fight: [[[-.45, .45], [.45, -.45]], [[.45, .45], [-.45, -.45]]],
 // The ways out. Shut ones are barred; open ones glow in the colour of what lies behind.
 const WAY = { fight: 210, boss: 18, treasure: 50, shop: 130, secret: 266, start: 210 };
 export function drawGates(pen, sim, t) {
-  if (!sim.map) return; const own = sim.taken.length > 0;
+  if (!sim.map || sim.ride) return; const own = sim.taken.length > 0;
   for (const g of sim.gates) { const a = Math.atan2(g.x, g.z), R = sim.room.radius, rt = [C(a), 0, -S(a)], inn = [-S(a), 0, -C(a)], at = (x, y, z = 0) => [S(a) * R + rt[0] * x + inn[0] * z, y, C(a) * R + rt[2] * x + inn[2] * z];
     if (g.hidden) { for (let i = 0; i < 5; i++) { const x = (hash(i + g.i * 9) - 0.5) * 2.2, y = hash(i * 3 + g.i) * 1.6; pen.stroke(at(x, y), at(x + 0.35, y + 0.4), 0.025, scale(WHITE, 0.3 + 0.35 * Math.max(0, S(t * 2 + i)))); } continue; } // a hairline crack: dash at it
     const c = hueTones(WAY[g.to.type]), W = 1.5, H = 3.1, ink = g.open ? (own || g.to.type !== 'fight' ? c[1] : WHITE) : DIM, done = g.to.cleared;
@@ -152,9 +153,31 @@ export function drawShots(pen, sim, cam, t) {
     else { const n = 8, r = s.r * 1.15, q = []; for (let j = 0; j < n; j++) { const a = j / n * 6.283, k = r; q.push([s.x + R[0] * C(a) * k, s.y + S(a) * k, s.z + R[2] * C(a) * k]); } pen.line(q, 0.075, DANGER, 0, true); pen.stroke([s.x, s.y, s.z], [s.x, s.y + 0.01, s.z], 0.09, WHITE); pen.stroke([s.x, 0.04 + sim.heightAt(s.x, s.z), s.z], [s.x - s.vx / v * 0.35, 0.04 + sim.heightAt(s.x, s.z), s.z - s.vz / v * 0.35], 0.05, scale(DANGER, 0.4), i, i + 1); } }
 }
 // The still part: the edge of the room, blocks and far solids.
+// The same solid footprint and flat top, in the shape the land calls for.
+function drawBlock(pen, b, style, edge, top, tint) {
+  const dark = [0.05, 0.052, 0.062], side = tint ? mixc(dark, scale(tint[2], 0.3), 0.6) : dark, lo0 = style === 'box' ? 0 : -1.2, ring = (n, kw, y, j = 0, tw = 0) => Array.from({ length: n }, (_, i) => { const a = (i + 0.5) / n * 6.283 + tw, k = kw * (1 - j * hash(i * 3.1 + b.ph * 9 + y)), c = C(a), s = S(a), m = n === 4 ? 1.414 : 1.12; return [b.x + clampTo(c * m) * b.w / 2 * k, y, b.z + clampTo(s * m) * b.d / 2 * k]; }), wall = (A, B, k) => A.forEach((p, i) => { const q = A[(i + 1) % A.length], r = B[(i + 1) % B.length]; pen.quad(p, q, r, B[i], k); }), cap = (A, k) => { for (let i = 1; i < A.length - 1; i++) pen.tri(A[0], A[i], A[i + 1], k); };
+  if (style === 'rock') { const n = 8, A = ring(n, 1.12, lo0, 0.1), B = ring(n, 1.0, b.h * 0.55, 0.16), D = ring(n, 0.92, b.h, 0.14); wall(A, B, side); wall(B, D, scale(side, 1.35)); cap(D, top); pen.line(D, 0.05, edge, 0, true); for (let i = 0; i < n; i++) { pen.stroke(B[i], D[i], 0.03, DIM); if (i % 2) pen.stroke(A[i], B[i], 0.03, DIM); } }
+  else if (style === 'stump') { const n = 10, A = ring(n, 1.05, lo0), D = ring(n, 0.94, b.h); wall(A, D, side); cap(D, top); for (const k of [0.94, 0.62, 0.3]) pen.line(ring(n, k, b.h + 0.02, 0.05), k > 0.9 ? 0.05 : 0.03, k > 0.9 ? edge : DIM, 0, true); for (let i = 0; i < n; i += 2) pen.stroke(A[i], D[i], 0.03, DIM); }
+  else if (style === 'crystal') { const n = 6, A = ring(n, 0.98, lo0), D = ring(n, 0.9, b.h); wall(A, D, side); cap(D, top); pen.line(D, 0.05, edge, 0, true); for (let i = 0; i < n; i++) pen.stroke(A[i], D[i], 0.04, edge); for (let i = 0; i < 5; i++) { const a = i * 1.257 + b.ph, h = b.h * (0.45 + hash(i + b.ph) * 1.1), X = b.x + C(a) * b.w * 0.5, Z = b.z + S(a) * b.d * 0.5, r = 0.16 + hash(i * 3 + b.ph) * 0.18, T = [X + C(a) * h * 0.35, h, Z + S(a) * h * 0.35], q = [0, 1, 2].map(j => [X + C(a + j * 2.09) * r, lo0 * 0.3, Z + S(a + j * 2.09) * r]); q.forEach((v, j) => { pen.tri(v, q[(j + 1) % 3], T, tint ? scale(tint[j], 0.5) : [0.1, 0.105, 0.12]); pen.stroke(v, T, 0.03, edge); }); } }
+  else { const A = ring(4, 1, lo0), D = ring(4, 1, b.h); wall(A, D, side); cap(D, top); pen.line(D, 0.045, edge, 0, true); for (let i = 0; i < 4; i++) pen.stroke(A[i], D[i], 0.03, DIM);
+    if (style === 'ruin') for (let i = 0; i < 4; i++) { const h = b.h + 0.7 + hash(i + b.ph * 5) * 2.4, o = D[i], k = 0.16, P = [[k, k], [-k, k], [-k, -k], [k, -k]].map(([u, v]) => [b.x + (o[0] - b.x) * 0.86 + u, 0, b.z + (o[2] - b.z) * 0.86 + v]); const L = P.map(q => [q[0], b.h, q[2]]), U = P.map((q, j) => [q[0], h + hash(j + i) * 0.35, q[2]]); wall(L, U, side); pen.line(U, 0.035, edge, 0, true); L.forEach((q, j) => pen.stroke(q, U[j], 0.03, j % 2 ? edge : DIM)); } }
+}
+const clampTo = v => Math.max(-1, Math.min(1, v));
+// A flower on a stem: shut, then open and glowing. Also the seed that opens the meadow, small and pulsing.
+function flower(pen, x, z, H, r, open, c, t) {
+  const sway = S(t * 1.3 + x) * 0.12 * H, hx = x + sway, hz = z + C(t * 1.1 + z) * 0.08 * H, n = 7; pen.line([[x, -0.3, z], [x + sway * 0.3, H * 0.5, z], [hx, H, hz]], 0.07, c[2]); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + t * 0.15, up = 1.15 - open * 0.95, R = r * (0.35 + open * 0.65), b = [hx, H, hz], w = 0.36, T = [hx + C(a) * R, H + up * r * 0.8, hz + S(a) * R], L = [hx + C(a - w) * R * 0.6, H + up * r * 0.3 + 0.06, hz + S(a - w) * R * 0.6], Q = [hx + C(a + w) * R * 0.6, H + up * r * 0.3 + 0.06, hz + S(a + w) * R * 0.6]; pen.tri(b, L, T, c[i % 2]); pen.tri(b, T, Q, c[2]); pen.stroke(L, T, 0.04, c[1]); pen.stroke(T, Q, 0.04, c[1]); } pen.stroke([hx, H + 0.1, hz], [hx, H + 0.14, hz], 0.2 + open * 0.15, WHITE);
+}
+export function drawMoments(pen, sim, t) {
+  const h = sim.here; if (h?.bloom && !sim.ride) { const b = h.bloom, k = 0.5 + 0.5 * S(t * 3); flower(pen, b.x, b.z, 0.9, 0.5, k * 0.4, hueTones(46), t); for (let i = 0; i < 9; i++) { const u = (t * 0.35 + i / 9) % 1, a = i * 2.4 + t; pen.stroke([b.x + C(a) * u * 0.9, u * 7, b.z + S(a) * u * 0.9], [b.x + C(a) * u * 0.9, u * 7 + 0.3, b.z + S(a) * u * 0.9], 0.06, scale(hueTones([46, 95, 190, 262][i % 4])[0], 1 - u)); } }
+  if (h?.type === 'wonder') { for (const b of h.blooms) { b.open = Math.min(1, (b.open || 0) + (b.on ? 0.03 : 0)); const c = hueTones(b.hue); flower(pen, b.x, b.z, 3.2 + b.open * 1.2, 1.3 + b.open * 1.1, b.open, b.on ? c : c.map(v => scale(v, 0.75)), t); if (!b.on) for (let i = 0; i < 10; i++) { const y = (i * 2.6 + t * 2.5) % 26; pen.stroke([b.x, 5 + y, b.z], [b.x, 5.9 + y, b.z], 0.09, scale(c[0], 1 - y / 26)); } }
+    if (h.door) for (let i = 0; i < 5; i++) { const n = 20, r = 1.5 + i * 0.28, c = hueTones([46, 95, 150, 200, 262][i]); for (let j = 0; j < n; j++) { const a = j / n * 6.283 + t * (i % 2 ? 1 : -1), b = a + 0.314; pen.stroke([h.door.x + C(a) * r, 0.1 + i * 0.35 + S(a * 3 + t * 2) * 0.12, h.door.z + S(a) * r], [h.door.x + C(b) * r, 0.1 + i * 0.35 + S(b * 3 + t * 2) * 0.12, h.door.z + S(b) * r], 0.07, c[0]); } } }
+  const R = sim.ride; if (R) for (const q of R.items) { const d = q.s - R.s; if (!q.on || d < -2 || d > 75) continue; if (q.ring) { const n = 20, P = Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, g = R.at(q.s), m = PIPE * 0.55, k = 2.3 + S(t * 6) * 0.1; return g.p.map((v, j) => v + g.u[j] * (m + S(a) * k) + g.r[j] * C(a) * k); }); pen.line(P, 0.16, hueTones(46)[0], 0, true); pen.line(P, 0.05, WHITE, 0, true); } else { const p = R.on(q.s, q.u, q.y), c = hueTones(170 + (q.s * 3) % 100); pen.stroke(p, [p[0], p[1] + 0.02, p[2]], 0.42, c[0]); pen.stroke([p[0], p[1] + 0.06, p[2]], [p[0], p[1] + 0.08, p[2]], 0.18, WHITE); } }
+}
 export function drawRoom(pen, sim) {
+  if (sim.ride) return;
   const P = (a, r, y) => [C(a) * r, y, S(a) * r], room = sim.room, looks = sim.taken.filter(q => q.scopes.includes('room')), last = looks.at(-1), seed = (last?.seed || 0) + (sim.floor ? sim.floor.n - 1 : 0), tint = last && last.hue != null ? hueTones(last.hue2) : null, edge = tint ? mixc(WHITE, tint[1], 0.75) : WHITE, top = tint ? scale(tint[2], 0.35) : [0.06, 0.062, 0.072];
-  for (const b of room.blocks) { const x0 = b.x - b.w / 2, x1 = b.x + b.w / 2, z0 = b.z - b.d / 2, z1 = b.z + b.d / 2, lo = [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], hi = lo.map(q => [q[0], b.h, q[2]]); pen.quad(...hi, top); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; pen.quad(lo[i], lo[j], hi[j], hi[i], BLACK); pen.stroke(hi[i], hi[j], 0.045, edge); pen.stroke(lo[i], hi[i], 0.03, DIM); } }
+  for (const b of room.blocks) drawBlock(pen, b, sim.land.flat ? 'box' : sim.land.style, edge, top, tint);
+  if (!sim.land.flat && sim.land.kind !== 'sea') return; // real land is its own horizon
   // The horizon: peaks, towers, needles, floating stones, arches or nothing much, by the last room pill.
   const kind = seed % 6, n = kind === 1 ? 34 : kind === 2 ? 40 : 26, H = [0.03, 0.031, 0.038], K = [0.055, 0.057, 0.068], ink = tint ? mixc([.62, .63, .67], tint[0], 0.55) : [.62, .63, .67], h_ = i => hash(i * 3.7 + seed);
   for (let i = 0; i < n; i++) { const a = i / n * 6.283, b = (i + 1) / n * 6.283, m = (a + b) / 2, r = 46 + hash(i + seed) * 10;
