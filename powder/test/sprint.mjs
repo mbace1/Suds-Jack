@@ -7,7 +7,7 @@ const [what = 'shots', q = 'low'] = process.argv.slice(2), arg = (k, d) => { con
 const [W, H] = arg('--size', what === 'race' ? '320x180' : '960x540').split('x').map(Number);
 const { page: p, base, errors, close } = await open({ width: W, height: H, settle: 10, log: true, mobile: H > W });
 p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/ReadPixels/.test(m.text())) console.log('[console]', m.text().slice(0, 1500)); });
-await p.goto(`${base}/powder/sprint.html?px=1&q=${q}${what === 'sums' || process.argv.includes('--solo') ? '&solo' : ''}`, { waitUntil: 'load' });
+await p.goto(`${base}/powder/${process.argv.includes('--lab') ? 'sprint' : 'canyon'}.html?px=1&q=${q}${what === 'sums' || process.argv.includes('--solo') ? '&solo' : ''}`, { waitUntil: 'load' });
 await p.waitForFunction(() => window.__ready, null, { timeout: 40000 });
 await p.evaluate(() => { __sprint.pause(true); });
 if (what === 'race') {
@@ -60,9 +60,8 @@ if (what === 'race') {
 } else {
   for (const s of arg('--at', '0:-20:tv,0:-330:chase').split(',')) {
     const [lap, z, view] = s.split(':');
-    const r = await p.evaluate(([lap, z, view]) => {
-      const S = __sprint; S.start(); S.mode = 'race'; const want = -lap * S.PERIOD + +z;
-      S.setSun([11, 8.5, 6.5, 4.6, 2.9][lap]);
+    const r = await p.evaluate(async ([lap, z, view]) => {
+      const S = __sprint; S.start(); await S.sunOf(lap); S.mode = 'race'; const want = -lap * S.PERIOD + +z;
       S.sleds.forEach((v, i) => { v.gx = v.gz = undefined; const k = i ? 6 - i : 0; S.place(v, want + 62 + (i ? -13 - (k * 9) + 9 : 0), 30); v.n1 = 0.9; v.lap = +lap; v.pos.x += i ? (i % 2 ? 2.2 : -2) : 0; });
       S.tv.on = view === 'tv'; S.tv.at = null; S.cam.snap = true;
       if (S.tv.on) { S.tv.v = S.sleds[3]; const zz = want - 8, x = S.lineX(zz) + 7; S.tv.at = { x, z: zz, y: S.base(x, zz) + 1.2 }; S.tv.t = 0; S.tv.l.copy(S.tv.v.pos); }

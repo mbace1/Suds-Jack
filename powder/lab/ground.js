@@ -8,7 +8,7 @@
 //   mid   + the live sand shadows itself (a groove's wall darkens its floor)
 //   high  + a short march per pixel, so a groove's near wall hides its floor
 import * as THREE from 'three';
-import { glsl, PERIOD } from './field.js?v=2';
+import { glsl, PERIOD, COURSE } from './field.js?v=2';
 import { LIVE_GLSL } from './live.js?v=2';
 import { LIGHT } from './builder.js?v=2';
 
@@ -18,7 +18,7 @@ export const TIERS = {
   mid:  { sim: 1024, N: 96,  cell: 0.375, shadow: 6, relief: 0,  glint: 1, short: 900 },
   high: { sim: 1024, N: 128, cell: 0.25,  shadow: 9, relief: 10, glint: 1, short: 1080 },
 };
-const LEVELS = 7;
+const CANYON = COURSE === 'canyon', LEVELS = CANYON ? 6 : 7;
 
 // ------------------------------------------------- the wind's fine pattern
 /** Tileable: RG the slope of the ripples, B grain, A ripple height. */
@@ -49,6 +49,48 @@ function rippleTexture() {
   return t;
 }
 
+/** Rock, tileable: RG the slope of its face, B how pale it is, A cracks and hollows. */
+function rockTexture() {
+  const N = 512, H = new Float32Array(N * N), T = 2 * Math.PI;
+  let s = 77; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  // value noise on lattices that all divide the tile, so it wraps
+  const oct = (nx, ny, amp, f) => {
+    const L = Float32Array.from({ length: nx * ny }, rnd), q = t => t * t * (3 - 2 * t);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const u = i / N * nx, v = j / N * ny, a = Math.floor(u), b = Math.floor(v), x = q(u - a), y = q(v - b), g = (p, r) => L[(r % ny) * nx + p % nx];
+      const n = (g(a, b) * (1 - x) + g(a + 1, b) * x) * (1 - y) + (g(a, b + 1) * (1 - x) + g(a + 1, b + 1) * x) * y;
+      H[j * N + i] += amp * f(n);
+    }
+  };
+  const ridge = n => 1 - Math.abs(2 * n - 1), plain = n => n - 0.5;
+  oct(6, 10, 1.0, plain); oct(5, 28, 0.6, plain); oct(14, 20, 0.6, plain); oct(9, 13, 0.35, ridge); oct(12, 90, 0.26, plain); oct(48, 60, 0.24, ridge); oct(128, 140, 0.13, plain);
+  const d = new Uint8Array(N * N * 4), at = (i, j) => H[(j & (N - 1)) * N + (i & (N - 1))];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const o = (j * N + i) * 4, c = at(i, j), wide = (at(i + 9, j) + at(i - 9, j) + at(i, j + 9) + at(i, j - 9)) / 4, k = v => Math.max(0, Math.min(255, v));
+    d[o] = k(127.5 + 420 * (at(i + 1, j) - at(i - 1, j))); d[o + 1] = k(127.5 + 420 * (at(i, j + 1) - at(i, j - 1)));
+    d[o + 2] = k(118 + 95 * (c - 0.35)); d[o + 3] = k(200 + 460 * (c - wide));
+  }
+  return tile(d, N);
+}
+function tile(d, N) {
+  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
+  return t;
+}
+/** The beds, bottom to top, as colour: ox-red, ochre, bone, plum and coal, each finely laminated. */
+function bedTexture() {
+  const N = 1024, d = new Uint8Array(N * 4), pal = [[104, 40, 30], [150, 66, 38], [186, 104, 60], [214, 168, 124], [84, 34, 44], [48, 28, 38], [168, 82, 48], [226, 196, 160]];
+  let s = 4242, y = 0; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, order = [5, 0, 1, 4, 2, 0, 3, 1, 5, 6, 7, 0, 2, 4, 1, 3, 0, 6, 2, 7];
+  for (let b = 0; y < N; b++) {
+    const h = Math.round(18 + rnd() * rnd() * 110), c = pal[order[b % order.length]];
+    for (let i = 0; i < h && y < N; i++, y++) { const l = 0.94 + 0.12 * rnd() * (rnd() > 0.8 ? 1 : 0.3) - (i < 4 ? 0.30 : 0); for (let k = 0; k < 3; k++) d[y * 4 + k] = Math.min(255, c[k] * l); d[y * 4 + 3] = 255; }
+  }
+  const t = new THREE.DataTexture(d, 1, N, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
+}
+
 const blank = () => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; };
 
 // ------------------------------------------------------------- the horizon
@@ -62,20 +104,35 @@ vec3 airAt(vec3 d) {
 export const airUniforms = () => ({ uFog: { value: new THREE.Color(0.66, 0.40, 0.62) }, uFogSun: { value: new THREE.Color(1.25, 0.82, 0.66) } });
 
 // ---------------------------------------------------------- shared shading
+const HELP = CANYON ? glsl('unused').split('float unused')[0] : '';
 const SHADE = `
 uniform vec3 uSun, uSunCol, uSkyCol, uBounce;
 ${AIR}
 uniform sampler2D tRip, tLight;
 uniform mat4 uShip[SHIPS];
 uniform sampler2D tCrowd;                    // the flying sand, seen from above (grains.js), or nothing
+uniform float uMix;                          // between this sun's shade and the next one's
 uniform vec4 uShipBox;                       // xz of the middle of the sleds, reach, on
 varying vec3 vP;
 ${LIVE_GLSL}
 
+vec3 gRock = vec3(0.3);                      // the colour of the stone here, when it is stone
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 
 // The sleds' shadows, worked out rather than rendered: each is two ellipsoids
 // and a ray to the sun. No shadow map, sharp at the runner and soft far off.
+
+#ifdef CANYON
+uniform float uDusk;
+${HELP}
+// the lamps along both sides, one every sixteen metres, on whatever is near them
+vec3 lamps(vec3 P, vec3 N) {
+  float zc = floor(P.z / 16.0 + 0.5) * 16.0 + 0.0, m = midX(zc), w = halfW(zc) * 0.98; vec3 sum = vec3(0.0);
+  for (int i = 0; i < 2; i++) { float s = i == 0 ? -1.0 : 1.0; vec3 d = vec3(m + s * w, 0.0, zc) - P; d.y = 5.6 - P.y; float r = dot(d, d);
+    sum += (i == 0 ? vec3(0.10, 0.85, 0.80) : vec3(1.0, 0.42, 0.10)) * (0.35 + 0.65 * max(dot(N, d) / sqrt(r), 0.0)) * 5.0 / (4.0 + r); }
+  return sum * uDusk * 3.4;
+}
+#endif
 float shipShade(vec3 P) {
   vec2 dd = P.xz - uShipBox.xy;
   if (uShipBox.w < 0.5 || dot(dd, dd) > uShipBox.z * uShipBox.z) return 1.0;
@@ -93,7 +150,19 @@ vec2 bakedLight(vec2 xz) {                   // sun, sky, round the set pieces
   vec2 w = vec2(xz.x - ${PERIOD.toFixed(1)} * floor(xz.x / ${PERIOD.toFixed(1)} + 0.5), xz.y - ${PERIOD.toFixed(1)} * floor(xz.y / ${PERIOD.toFixed(1)} + 0.5));
   vec2 uv = (w - vec2(${LIGHT.x0.toFixed(1)}, ${LIGHT.z0.toFixed(1)})) / vec2(${LIGHT.w.toFixed(1)}, ${LIGHT.d.toFixed(1)});
   if (uv.x <= 0.0 || uv.x >= 1.0 || uv.y <= 0.0 || uv.y >= 1.0) return vec2(1.0);
-  return textureLod(tLight, uv, 0.0).rg;
+  vec3 l = textureLod(tLight, uv, 0.0).rgb;
+  return vec2(mix(l.r, l.b, uMix), l.g);
+}
+
+vec3 hazed(vec3 c, vec3 P, vec3 V, float dist) {
+#ifdef CANYON
+  // dust hangs low in here: thick along the floor, clear up at the rim
+  float low = exp(-max(P.y, 0.0) / 34.0);
+  float f = 1.0 - exp(-pow(max(dist, 0.0) / mix(620.0, 270.0, low), 1.35));
+#else
+  float f = 1.0 - exp(-pow(max(dist, 0.0) / 520.0, 1.5));
+#endif
+  return mix(c, airAt(-V), clamp(f, 0.0, 1.0));
 }
 
 // sand: x across, y sun reaching it, z sky it sees; kind: packed, fresh, rock
@@ -101,17 +170,29 @@ vec3 shade(vec3 P, vec3 N, vec3 V, float dist, vec2 light, vec3 kind, vec4 rip) 
   float ndl = dot(N, uSun);
   float sun = light.x * shipShade(P);
   if (dist < 90.0) sun *= exp(-1.1 * textureLod(tCrowd, (P.xz + uSun.xz * 2.5) / 128.0, 0.0).w);
+#ifdef CANYON
+  vec3 sand = vec3(0.64, 0.615, 0.60);
+#else
   vec3 sand = vec3(0.79, 0.745, 0.725);
+#endif
   sand *= 0.93 + 0.14 * (rip.b - 0.4);
   sand = mix(sand, sand * vec3(0.90, 0.885, 0.90), kind.x);        // packed: a little darker, cooler
   sand = mix(sand, sand * 1.05, kind.y * 0.6);
+#ifndef CANYON
   float band = 0.5 + 0.5 * sin(P.y * 2.3 + sin(P.x * 0.7) * 0.8 + rip.b * 1.5);
-  vec3 alb = mix(sand, mix(vec3(0.17, 0.10, 0.115), vec3(0.36, 0.215, 0.19), band) * (0.7 + 0.5 * rip.b), kind.z);
+  gRock = mix(vec3(0.17, 0.10, 0.115), vec3(0.36, 0.215, 0.19), band) * (0.7 + 0.5 * rip.b);
+#endif
+  vec3 alb = mix(sand, gRock, kind.z);
   // sand is not a wall: light gets a little way round it
   float diff = max(mix(max((ndl + 0.16) / 1.16, 0.0), max(ndl, 0.0), kind.z), 0.0);
   vec3 amb = mix(uBounce, uSkyCol, clamp(N.y * 0.5 + 0.5, 0.0, 1.0)) * light.y;
   // the bright quarter of the sky round the sun
   amb += uFogSun * 0.16 * light.y * max(dot(N, normalize(vec3(uSun.x, 0.25, uSun.z))), 0.0);
+#ifdef CANYON
+  // light that came off the lit sand and the red walls before it got here
+  amb += uSunCol * vec3(0.17, 0.10, 0.07) * light.y * (1.0 - 0.6 * N.y) * (1.0 - 0.6 * uDusk);
+  amb += lamps(P, N);
+#endif
   vec3 c = alb * (uSunCol * diff * sun + amb);
   // looking toward the sun, grazing sand glows along its edges
   float ndv = clamp(dot(N, V), 0.0, 1.0), toward = clamp(-dot(V, uSun), 0.0, 1.0);
@@ -126,8 +207,7 @@ vec3 shade(vec3 P, vec3 N, vec3 V, float dist, vec2 light, vec3 kind, vec4 rip) 
     c += uSunCol * sp * 2.2 * sun * max(ndl, 0.0);
   }
 #endif
-  float f = 1.0 - exp(-pow(max(dist, 0.0) / 520.0, 1.5));
-  return mix(c, airAt(-V), clamp(f, 0.0, 1.0));
+  return hazed(c, P, V, dist);
 }
 `;
 const OUT = `
@@ -160,7 +240,7 @@ void main() {
   if (max(q.x, q.y) < uInHalf - uCell * 0.5) h -= 0.35 * uCell + 0.3;
   const float D = 0.6;
   vB = vec3((baseH(w.x + D, w.y) - baseH(w.x - D, w.y)) / (2.0 * D), (baseH(w.x, w.y + D) - baseH(w.x, w.y - D)) / (2.0 * D), b);
-  // the dunes' own long shadows
+  // the dunes' own long shadows (in the canyon the bake has them)
   float s = 1.0, t = 2.5;
   for (int i = 0; i < DUNE_STEPS; i++) {
     float c = b + 0.15 + uSun.y * t - baseH(w.x + uSun.x * t, w.y + uSun.z * t);
@@ -235,11 +315,12 @@ void main() {
 
 // ---------------------------------------------------------- the set pieces
 const PIECE_VERT = `
-attribute vec3 aInfo;
+attribute vec4 aInfo;
+uniform float uMix;
 varying vec3 vP, vN, vInfo;
 void main() {
   vec4 w = modelMatrix * vec4(position, 1.0);
-  vP = w.xyz; vN = normal; vInfo = aInfo;
+  vP = w.xyz; vN = normal; vInfo = vec3(mix(aInfo.x, aInfo.w, uMix), aInfo.yz);
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const PIECE_FRAG = `
@@ -260,6 +341,96 @@ void main() {
   ${OUT}
 }`;
 
+// ------------------------------------------------------- the canyon's rock
+const ROCK_FRAG = `
+varying vec3 vN, vInfo;
+uniform sampler2D tRock, tBeds;
+${SHADE}
+void main() {
+  vec3 toCam = cameraPosition - vP;
+  float dist = length(toCam);
+  vec3 V = toCam / max(dist, 1e-3), N = normalize(vN);
+  // the face, from its two upright sides, at the size of a house and of a door
+  vec2 w = abs(N.xz); w = w * w; w /= w.x + w.y + 1e-4;
+  vec2 A = vec2(vP.z, vInfo.z), B = vec2(vP.x, vInfo.z);
+  vec4 big = texture2D(tRock, A / 21.0) * w.x + texture2D(tRock, B / 21.0 + 0.3) * w.y;
+  vec4 fine = texture2D(tRock, A / 4.6 + 0.17) * w.x + texture2D(tRock, B / 4.6) * w.y;
+  float near = 1.0 - smoothstep(30.0, 190.0, dist);
+  vec2 r = (big.rg - 0.5) * 1.5 + (fine.rg - 0.5) * 1.35 * near;
+  vec3 side = normalize(vec3(-N.z, 0.0, N.x) + 1e-4);
+  N = normalize(N + (vec3(0.0, 0.0, 1.0) * w.x + vec3(1.0, 0.0, 0.0) * w.y) * -r.x - vec3(0.0, r.y, 0.0));
+  // the beds, wavering a little, with dark varnish run down over them
+  vec3 bed = texture2D(tBeds, vec2(0.5, (vInfo.z + 7.0 + 0.55 * sin(vP.z * 0.21 + vP.x * 0.17) + 0.2 * sin(vP.z * 0.71 - vP.x * 0.5)) / 92.0)).rgb;
+  float run = texture2D(tRock, vec2(A.x, vInfo.z * 0.09) / 13.0).b * w.x + texture2D(tRock, vec2(B.x, vInfo.z * 0.09) / 13.0).b * w.y;
+  bed = mix(vec3(dot(bed, vec3(0.3, 0.6, 0.1))), bed, 0.70);
+  gRock = bed * (0.50 + 1.0 * big.b) * (0.62 + 0.80 * fine.b);
+  gRock = mix(gRock, vec3(0.055, 0.032, 0.045), 0.72 * smoothstep(0.52, 0.72, run) * (1.0 - smoothstep(0.35, 0.6, vN.y)));
+  float ao = vInfo.y * mix(1.0, 0.35 + 0.65 * clamp(big.a * 0.6 + fine.a * 0.6, 0.0, 1.0), 0.9) * 0.85 + 0.10;
+  // sand lies on every ledge
+  float top = smoothstep(0.42, 0.70, vN.y + (fine.b - 0.45) * 0.5);
+  vec3 c = shade(vP, normalize(mix(N, vN, top)), V, dist, vec2(vInfo.x, ao), vec3(0.0, 0.0, 1.0 - top), vec4(0.5, 0.5, 0.5 + 0.3 * fine.b, 0.5));
+  gl_FragColor = vec4(c, 1.0);
+  ${OUT}
+}`;
+
+// --------------------------------------------------------- what they built
+const WORKS_VERT = `
+attribute vec4 aInfo; attribute vec3 aCol; attribute vec2 aUv;
+uniform float uMix;
+varying vec3 vP, vN, vInfo, vCol; varying vec2 vU;
+void main() {
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vP = w.xyz; vN = normal; vInfo = vec3(mix(aInfo.x, aInfo.w, uMix), aInfo.yz); vCol = aCol; vU = aUv;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+const WORKS_FRAG = `
+varying vec3 vN, vInfo, vCol; varying vec2 vU;
+uniform sampler2D tRock; uniform float uT;
+${SHADE}
+// plates: how far into a seam, and a number for the plate
+vec3 plate(vec2 u, vec2 size) {
+  // no two alike: some cut across, some cut down, some left whole
+  vec2 q = u / size, id = floor(q), f = fract(q); float h = hash(id + 3.1);
+  vec2 cut = h < 0.30 ? vec2(3.0, 1.0) : h < 0.52 ? vec2(1.0, 2.0) : h < 0.68 ? vec2(2.0, 4.0) : vec2(1.0);
+  f *= cut; id += floor(f) * 0.13; f = fract(f);
+  vec2 e = min(f, 1.0 - f) * size / cut;
+  return vec3(min(e.x, e.y), hash(id + 7.7), f.y);
+}
+void main() {
+  vec3 toCam = cameraPosition - vP;
+  float dist = length(toCam);
+  vec3 V = toCam / max(dist, 1e-3), N = normalize(vN), glow = vec3(0.0);
+  float px = max(length(fwidth(vU)), 1e-3), k = vInfo.z;
+  if (k > 1.5 && k < 2.5) { gl_FragColor = vec4(hazed(vCol * (2.6 + 3.4 * uDusk), vP, V, dist * 0.45), 1.0); ${OUT} return; }
+  vec4 rk = texture2D(tRock, vU / 11.0), fine = texture2D(tRock, vU / 2.7);
+  vec3 a = plate(vU, k > 2.5 ? vec2(1.9, 1.3) : vec2(6.4, 4.2)), b = plate(vU + 17.0, k > 2.5 ? vec2(0.6, 0.5) : vec2(1.8, 1.2));
+  float line = (1.0 - smoothstep(0.018, 0.018 + px * 1.2, a.x)) * clamp(0.09 / px, 0.0, 1.0);
+  float small = (1.0 - smoothstep(0.015, 0.015 + px * 1.3, b.x)) * step(0.55, a.y) * clamp(0.05 / px, 0.0, 1.0);
+  vec3 alb = vCol * mix(vec3(1.0), vec3(0.46, 0.48, 0.56), step(0.86, a.y)) * (0.84 + 0.26 * a.y) * (1.0 - 0.16 * step(0.8, b.y) * clamp(0.1 / px, 0.0, 1.0));
+  // paint gone at the edges, and streaks under everything that sheds water
+  float chip = smoothstep(0.66, 0.73, rk.b + 0.10 * (fine.b - 0.5) + 0.10 * (1.0 - smoothstep(0.0, 0.5, a.x)));
+  float streak = smoothstep(0.52, 0.80, texture2D(tRock, vec2(vU.x / 3.0, vU.y / 37.0)).b) * (1.0 - abs(N.y));
+  alb = mix(alb, vec3(0.17, 0.12, 0.11) * (0.6 + 0.8 * fine.b), chip * 0.8);
+  alb *= 1.0 - 0.45 * streak;
+  alb *= 1.0 - 0.58 * line - 0.3 * small;
+  float shine = mix(0.35, 0.05, chip) * (k > 2.5 ? 1.6 : 1.0);
+  if (k > 0.5 && k < 1.5 && abs(N.y) < 0.6) {
+    // floors of windows: some lit, some gone, and more of them as it gets dark
+    vec2 q = vU / vec2(1.15, 1.9), id = floor(q), f = fract(q); float h = hash(id + 11.0), room = hash(floor(id / vec2(5.0, 1.0)) + 5.0);
+    float win = smoothstep(0.12, 0.2, f.x) * smoothstep(0.88, 0.8, f.x) * smoothstep(0.30, 0.38, f.y) * smoothstep(0.82, 0.74, f.y) * step(0.24, room);
+    float far = clamp(px * 0.9, 0.0, 1.0); win = mix(win, 0.26, far);
+    float lit2 = step(0.62 - 0.30 * uDusk, h); lit2 = mix(lit2, 0.38 + 0.3 * uDusk, far);
+    alb = mix(alb, vec3(0.03, 0.035, 0.05), win); shine = mix(shine, 1.1, win);
+    glow += win * lit2 * mix(vec3(1.0, 0.56, 0.22), vec3(0.45, 0.95, 1.0), step(0.86, hash(id + 2.0))) * (0.55 + 2.1 * uDusk);
+  }
+  float ndl = max(dot(N, uSun), 0.0), sun = vInfo.x;
+  vec3 amb = mix(uBounce, uSkyCol, N.y * 0.5 + 0.5) * vInfo.y + uSunCol * vec3(0.17, 0.09, 0.06) * vInfo.y * (1.0 - 0.6 * N.y);
+  vec3 H = normalize(V + uSun); float fr = pow(clamp(1.0 - dot(N, V), 0.0, 1.0), 4.0);
+  vec3 c = alb * (uSunCol * ndl * sun + amb) + uSunCol * sun * shine * pow(max(dot(N, H), 0.0), 60.0) * 1.4 + airAt(reflect(-V, N)) * fr * shine * 0.6 * vInfo.y;
+  gl_FragColor = vec4(hazed(c + glow, vP, V, dist), 1.0);
+  ${OUT}
+}`;
+
 export class Ground {
   /** @param o ships: shadow ellipsoids to allow for (two a sled); air: shared horizon colours */
   constructor(scene, live, sunV, tier, o = {}) {
@@ -277,13 +448,14 @@ export class Ground {
       tLight: { value: null }, tCrowd: { value: Ground.none || (Ground.none = blank()) },
       uShip: { value: Array.from({ length: ships }, () => new THREE.Matrix4()) },
       uShipBox: { value: new THREE.Vector4(0, 0, 40, 0) },
-      uTexel: { value: live.dx },
+      uTexel: { value: live.dx }, uMix: { value: 0 }, uT: { value: 0 }, uDusk: { value: 0 },
+      ...(CANYON ? { tRock: { value: Ground.rock || (Ground.rock = rockTexture()) }, tBeds: { value: Ground.beds || (Ground.beds = bedTexture()) } } : {}),
     };
     const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
     this.u.tLight.value = Ground.light || white;
     this.defines = {
       SHIPS: ships, GLINT: T.glint, RELIEF: T.relief, SHADOW: T.shadow, SHADOW_GROW: T.shadow > 6 ? '1.48' : '1.8',
-      DUNE_STEPS: tier === 'low' ? 6 : 9,
+      DUNE_STEPS: CANYON ? 0 : tier === 'low' ? 6 : 9, ...(CANYON ? { CANYON: 1 } : {}),
     };
     const N = T.N;
     this.full = grid(N, 0);
@@ -306,33 +478,48 @@ export class Ground {
       scene.add(m);
       this.rings.push(m);
     }
-    this.pieceMat = new THREE.ShaderMaterial({ uniforms: this.u, defines: this.defines, vertexShader: PIECE_VERT, fragmentShader: PIECE_FRAG });
+    this.pieceMat = new THREE.ShaderMaterial({ uniforms: this.u, defines: this.defines, vertexShader: PIECE_VERT, fragmentShader: CANYON ? ROCK_FRAG : PIECE_FRAG });
+    if (CANYON) this.worksMat = new THREE.ShaderMaterial({ uniforms: this.u, defines: this.defines, vertexShader: WORKS_VERT, fragmentShader: WORKS_FRAG });
     this.pieces = [];
     if (Ground.piece) this._pieces();
   }
 
   /** The set pieces, once the builder has made them. */
   setPieces(b) {
-    Ground.piece?.dispose(); Ground.light?.dispose();
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(b.nor, 3));
-    g.setAttribute('aInfo', new THREE.BufferAttribute(b.info, 3));
-    g.setIndex(new THREE.BufferAttribute(b.idx, 1));
-    g.computeBoundingSphere();
-    const t = new THREE.DataTexture(b.light, b.W, b.D, THREE.RGBAFormat);
+    const geo = (o, info, extra = {}) => {
+      const g = new THREE.BufferGeometry(), at = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(a, k));
+      at('position', o.pos, 3); at('normal', o.nor, 3); at('aInfo', info.slice(), 4);
+      for (const n in extra) at(n, extra[n][0], extra[n][1]);
+      return g.setIndex(new THREE.BufferAttribute(o.idx, 1));
+    };
+    for (const g of Ground.piece || []) g.dispose(); Ground.light?.dispose();
+    const g = geo(b, b.info); g.computeBoundingSphere();
+    // the canyon is one long mesh: cut its index up by where the triangles are, so what is behind a bend is not drawn
+    Ground.piece = CANYON ? cutUp(g, 40) : [g]; Ground.pos = g.attributes.position;
+    if (b.w) for (const q of cutUp(geo(b.w, b.w.info, { aCol: [b.w.col, 3], aUv: [b.w.uv, 2] }), 80)) { q.works = true; Ground.piece.push(q); }
+    const t = new THREE.DataTexture(b.light.slice(), b.W, b.D, THREE.RGBAFormat);
     t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
-    Ground.piece = g; Ground.light = t;
-    this.u.tLight.value = t;
+    Ground.light = t; Ground.mix = 0;
     this._pieces();
   }
+  /** The next sun, to be mixed in with uMix. What was next becomes now, if it had arrived. */
+  setNext(b) {
+    const put = (a, n) => { for (let i = 0; i < a.array.length; i += 4) { if (Ground.mix > 0.5) a.array[i] = a.array[i + 3]; a.array[i + 3] = n[i]; } a.needsUpdate = true; };
+    const L = Ground.light.image.data; for (let i = 0; i < L.length; i += 4) { if (Ground.mix > 0.5) L[i] = L[i + 2]; L[i + 2] = b.light[i]; } Ground.light.needsUpdate = true;
+    put(Ground.piece[0].attributes.aInfo, b.info);
+    if (b.w) put(Ground.piece.find(g => g.works).attributes.aInfo, b.w.info);
+    this.mix(0);
+  }
+  mix(m) { Ground.mix = this.u.uMix.value = m; }
   _pieces() {
+    this.u.tLight.value = Ground.light; this.u.uMix.value = Ground.mix;
     for (const m of this.pieces) this.scene.remove(m);
     this.pieces = [];
-    for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(Ground.piece, this.pieceMat); this.scene.add(m); this.pieces.push(m); }
+    for (let i = 0; i < 2; i++) for (const g of Ground.piece) { const m = new THREE.Mesh(g, g.works ? this.worksMat : this.pieceMat); m.lap = i; this.scene.add(m); this.pieces.push(m); }
   }
 
-  update(eye) {
+  /** @param back true when the camera looks back down the canyon */
+  update(eye, back = false) {
     let prev = null;
     for (let l = 0; l < LEVELS; l++) {
       const U = this.rings[l].material.uniforms, s = U.uCell.value * 2;
@@ -341,15 +528,34 @@ export class Ground {
       prev = U.uC.value;
     }
     // the world repeats: the set you are at, and the next one along
-    const kx = Math.round(eye.x / PERIOD) * PERIOD, kz = Math.round((eye.z + 60) / PERIOD) * PERIOD;
-    this.pieces.forEach((m, i) => { m.position.set(kx, 0, kz - i * PERIOD); m.updateMatrixWorld(); });
+    const kx = CANYON ? 0 : Math.round(eye.x / PERIOD) * PERIOD, kz = Math.round((eye.z + 60) / PERIOD) * PERIOD;
+    for (const m of this.pieces) {
+      // in the canyon each piece goes to whichever lap puts it in front of you
+      let z = kz - m.lap * PERIOD;
+      if (CANYON) { const c = m.geometry.boundingSphere.center.z; z = -PERIOD * Math.round((c - eye.z + (back ? -240 : 240)) / PERIOD); m.visible = !m.lap; }
+      m.position.set(kx, 0, z); m.updateMatrixWorld();
+    }
   }
 
   dispose() {
     for (const m of [...this.rings, ...this.pieces]) this.scene.remove(m);
     for (const m of this.rings) m.material.dispose();
-    this.pieceMat.dispose(); this.full.dispose(); this.ring.dispose();
+    this.pieceMat.dispose(); this.worksMat?.dispose(); this.full.dispose(); this.ring.dispose();
   }
+}
+
+/** The same vertices, their triangles sorted into stretches of `len` metres along z. */
+function cutUp(g, len) {
+  const I = g.index.array, P = g.attributes.position, bins = new Map(), out = [];
+  for (let i = 0; i < I.length; i += 3) { const k = Math.floor(P.getZ(I[i]) / len); (bins.get(k) || bins.set(k, []).get(k)).push(I[i], I[i + 1], I[i + 2]); }
+  const v = new THREE.Vector3();
+  for (const idx of bins.values()) {
+    const q = new THREE.BufferGeometry(), B = new THREE.Box3(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]);
+    q.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
+    for (const i of idx) B.expandByPoint(v.fromBufferAttribute(P, i));
+    q.boundingSphere = B.getBoundingSphere(new THREE.Sphere()); out.push(q);
+  }
+  return out;
 }
 
 /** An N x N grid centred on zero, without the middle `hole` cells each way. */

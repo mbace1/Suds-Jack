@@ -6,7 +6,9 @@ import * as THREE from 'three';
 import { SURF, DUNE } from '../js/terrain.js?v=11';
 import { makeSky } from '../js/sky.js?v=12';
 import { PAL } from '../js/palette.js?v=11';
-import { base, under, normal, pieces, wrap, tunnelX, barrelX, PERIOD } from './field.js?v=2';
+import { base, under, normal, pieces, wrap, tunnelX, barrelX, canyon, COURSE, PERIOD } from './field.js?v=2';
+
+const CANYON = COURSE === 'canyon';
 import { AIR, airUniforms } from './ground.js?v=2';
 
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -27,9 +29,11 @@ export function makeAir(scene, SUN, air = airUniforms()) {
   range.visible = false;
   dome.material = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false,
-    uniforms: { uSun: { value: SUN }, ...air, uZen: { value: new THREE.Color(PAL.zenith) }, uHigh: { value: new THREE.Color(PAL.skyHigh) }, uMid: { value: new THREE.Color(PAL.skyMid) } },
+    uniforms: { uSun: { value: SUN }, ...air, uZen: { value: new THREE.Color(PAL.zenith) }, uHigh: { value: new THREE.Color(PAL.skyHigh) }, uMid: { value: new THREE.Color(PAL.skyMid) }, uDusk: { value: 0 }, uT: { value: 0 } },
+    defines: CANYON ? { CANYON: 1 } : {},
     vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec3 vD; uniform vec3 uSun, uZen, uHigh, uMid;
+    fragmentShader: `varying vec3 vD; uniform vec3 uSun, uZen, uHigh, uMid; uniform float uDusk, uT;
+      float h3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
       ${AIR}
       void main() {
         vec3 d = normalize(vD); float h = max(d.y, 0.0);
@@ -37,6 +41,18 @@ export function makeAir(scene, SUN, air = airUniforms()) {
         c = mix(c, uHigh, smoothstep(0.10, 0.42, h)); c = mix(c, uZen, smoothstep(0.36, 0.95, h));
         float t = clamp(dot(d, uSun), 0.0, 1.0); float t8 = t * t; t8 *= t8; t8 *= t8;
         c += uFogSun * (0.22 * t8 + 0.9 * pow(t, 220.0));
+#ifdef CANYON
+        // a hard white sun, as on the plates
+        c += uFogSun * 1.2 * pow(t, 1400.0) + vec3(15.0, 11.5, 7.5) * smoothstep(0.99955, 0.99970, t);
+        // stars, once it is dark enough up there
+        vec3 g = d * 190.0, id = floor(g); float s = h3(id); vec3 f = fract(g) - 0.5;
+        c += vec3(0.8, 0.9, 1.0) * step(0.9925, s) * smoothstep(0.30, 0.02, length(f)) * (s - 0.99) * 260.0 * uDusk * smoothstep(0.15, 0.6, h);
+        // the lift: a thread from the ground to the ring, with cars climbing it
+        float az = atan(d.x, -d.z) - 0.13, w = abs(az) * sqrt(max(1.0 - h * h, 0.0)), px = fwidth(az) + 1e-5;
+        float el = asin(clamp(d.y, -1.0, 1.0)), thread = smoothstep(px + 0.0011, 0.0011 * 0.3, w) * step(d.z, 0.0) * smoothstep(1.2, 0.5, el);
+        float car = smoothstep(0.93, 1.0, fract(el * 7.0 - uT * 0.05));
+        c = mix(c, uFogSun * 0.75 + vec3(0.25, 0.9, 0.85) * (0.4 + 5.0 * car), thread * 0.8);
+#endif
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -80,14 +96,32 @@ export const makeWorld = scene => ({
 
 /** The line the drivers follow: through the tunnel, inside the wave, and weaving between. */
 export function lineX(zw) {
+  if (CANYON) return canyon.lineX(zw);
   // weave only where it is open; between tunnel and wave, one long sweep
   const z = wrap(zw), open = z > -48 ? ss(-48, 40, z) : 1 - ss(-330, -240, z);
   const k = ss(-160, -120, z);
   const set = k * tunnelX(clamp(z, -120, -46)) + (1 - k) * (barrelX(clamp(z, -242, -158)) + 1.5);
   return set * (1 - open) + open * 6 * Math.sin(zw * 2 * Math.PI / 160);
 }
+/** Canyon: how fast you may be going here and still make every bend ahead, braking at `b`. Once per lap, kept. */
+const LIM = {};
+function limit(z, skill) {
+  const key = skill.toFixed(2);
+  if (!LIM[key]) { const n = PERIOD / 4, a = LIM[key] = Array.from({ length: n }, (_, i) => canyon.cornerSpeed(-i * 4) * skill); for (let k = 0; k < 2; k++) for (let i = n - 1; i >= 0; i--) a[i] = Math.min(a[i], Math.sqrt(a[(i + 1) % n] ** 2 + 2 * 8 * 4)); }
+  const a = LIM[key], i = Math.floor(-z / 4); return a[((i % a.length) + a.length) % a.length];
+}
+function driveCanyon(v, speed, out, side, skill) {
+  const ahead = 6 + v.speed * 0.62, z = v.pos.z, R = canyon.room, at = q => canyon.lineX(q) + clamp(side, -R(q), R(q));
+  const tx = at(z - ahead) - v.pos.x, off = at(z) - v.pos.x;
+  const want = Math.atan2(tx, ahead) + clamp(off * 0.02, -0.15, 0.15), trk = Math.atan2(v.vel.x, -v.vel.z);
+  out.steer = clamp(angle(v.yaw * 0.5 + (v.yaw + angle(v.yaw, trk)) * 0.5, want) * 3.6 - v.yawRate * 0.5, -1, 1);
+  speed = Math.min(speed, limit(z, skill)); const d = speed - v.speed;
+  out.throttle = clamp(0.6 + d * 0.14, 0, 1); out.brake = d < -6; out.overdrive = false; out.lean = 0; out.pan = 0;
+  return out;
+}
 /** @param side metres off the line, where there is room  @param corner speed between the walls */
 export function drive(v, speed, out, side = 0, corner = 25) {
+  if (CANYON) return driveCanyon(v, speed, out, side, corner / 27);
   // hold the line's own heading half a second on, corrected by how far off it
   // we are, and damped by how fast we are already turning
   const k = (Math.round(v.pos.x / PERIOD) || 0) * PERIOD, z = v.pos.z - v.speed * 0.55, zz = wrap(z);
@@ -246,7 +280,7 @@ export function placeCamera(cam, camera, v, dt, pan = 0) {
   }
   if (t < L) _e.lerpVectors(_p, _e, t / L);
   camera.position.copy(_e);
-  _look.set(v.pos.x + fx * 16, v.pos.y + 0.9, v.pos.z + fz * 16);
+  _look.set(v.pos.x + fx * 16, v.pos.y + (CANYON ? 2.7 : 0.9), v.pos.z + fz * 16);         // in the canyon, look up
   camera.lookAt(_look);
   cam.roll += (clamp(-v.roll * 0.55 - v.slip * 0.003, -0.2, 0.2) - cam.roll) * k(7);
   camera.rotateZ(cam.roll);

@@ -16,13 +16,20 @@
 // The whole world repeats every PERIOD metres both ways, so the lab is
 // endless to drive and still one small set of meshes.
 import { meshField } from './nets.js?v=1';
+import * as C from './canyon.js?v=1';
+
+// Two courses share this file's questions: the lab's open dunes, and the
+// canyon (canyon.js). The page says which before anything loads; the worker
+// is told in its own address.
+export const COURSE = globalThis.POWDER_COURSE || new URLSearchParams(globalThis.location?.search || '').get('course') || 'lab';
+const CANYON = COURSE === 'canyon';
 
 export const PERIOD = 640;
 
 // ------------------------------------------------------------- the dunes
 // Rules for this body, because glsl() translates it with a few regexes: only
 // `const`, Math.*, + - * /, and one return. No branches, no loops.
-export function base(x, z) {
+function labBase(x, z) {
   const k = 0.009817477042468103;                       // 2 pi / PERIOD
   const a = k * (x * 3 + z * 6) + 0.7 * Math.sin(k * (x * 5 - z * 2) + 1.3);
   const b = k * (x * 9 - z * 13) + 0.6 * Math.sin(k * (x * 4 + z * 7));
@@ -38,15 +45,22 @@ export function base(x, z) {
   return h * (0.16 + 0.84 * m);
 }
 
-/** base() as GLSL. The source above is the only copy there is. */
+/** The course's ground. Everything downstream calls this one. */
+export const base = CANYON ? C.floor : labBase;
+
+/** base() as GLSL, with the helpers it calls. The source above is the only copy there is. */
 export function glsl(name = 'baseH') {
-  let s = base.toString().replace(/\/\/.*$/gm, '');
-  s = s.slice(s.indexOf('{') + 1, s.lastIndexOf('}'));
-  s = s.replace(/Math\./g, '').replace(/\bPERIOD\b/g, String(PERIOD))
-    .replace(/\b(?:const|let|var)\b/g, 'float')
-    // every bare integer becomes a float: GLSL will not mix them
-    .replace(/(?<![\w.])(\d+)(?![\w.])/g, '$1.0');
-  return `float ${name}(float x, float z) {${s}}\n`;
+  const one = (fn, as) => {
+    let s = fn.toString().replace(/\/\/.*$/gm, '');
+    const args = s.slice(s.indexOf('(') + 1, s.indexOf(')')).split(',').map(a => `float ${a.trim()}`).join(', ');
+    s = s.slice(s.indexOf('{') + 1, s.lastIndexOf('}'));
+    s = s.replace(/Math\./g, '').replace(/\bPERIOD\b/g, String(PERIOD))
+      .replace(/\b(?:const|let|var)\b/g, 'float')
+      // every bare integer becomes a float: GLSL will not mix them
+      .replace(/(?<![\w.])(\d+)(?![\w.])/g, '$1.0');
+    return `float ${as}(${args}) {${s}}\n`;
+  };
+  return (CANYON ? C.HELPERS.map(f => one(f, f.name)).join('') : '') + one(base, name);
 }
 
 export function baseGrad(x, z, e = 0.5) {
@@ -64,8 +78,9 @@ const smax = (a, b, k) => -smin(-a, -b, k);
 export const BOX = { x0: -48, x1: 48, z0: -258, z1: -34, h: 13 };
 
 /** Middle line of the tunnel, and of the wave's barrel, at z. */
-export const tunnelX = z => 2.6 * Math.sin((z + 85) * 0.036);
-export const barrelX = z => -5 + 3 * Math.sin((z + 200) * 0.036);
+const labTunnelX = z => 2.6 * Math.sin((z + 85) * 0.036);
+const labBarrelX = z => -5 + 3 * Math.sin((z + 200) * 0.036);
+export const tunnelX = labTunnelX, barrelX = labBarrelX;
 export const TUNNEL = { z0: -118, z1: -52, r: 4.5, y: 2.1 };
 export const WAVE = { z0: -238, z1: -162, r: 4.4, y: 2.7 };
 
@@ -127,6 +142,7 @@ const inBox = (x, z) => x > BOX.x0 && x < BOX.x1 && z > BOX.z0 && z < BOX.z1;
 
 /** The set pieces alone, Y above the dunes: solid sand and rock, no ground. */
 export function pieces(xw, Y, zw) {
+  if (CANYON) return C.rock(xw, Y, zw);
   const x = wrap(xw), z = wrap(zw);
   if (!inBox(x, z)) return 30;
   return Math.min(hollow(x, Y, z), curl(x, Y, z), rocks(x, Y, z));
@@ -137,6 +153,7 @@ export function pieces(xw, Y, zw) {
  * big one, which is the sand banked up against the stone.
  */
 export function solid(xw, yw, zw) {
+  if (CANYON) return Math.min((yw - base(xw, zw)) * 0.9, C.rock(xw, yw - base(xw, zw), zw));
   const Y = yw - base(xw, zw), x = wrap(xw), z = wrap(zw);
   const g = Y * 0.92;
   if (!inBox(x, z)) return g;
@@ -168,6 +185,7 @@ export function normal(x, y, z, out, e = 0.25) {
 export function under(x, z, y, out) {
   const b = base(x, z);
   out.h = b; out.piece = false;
+  if (CANYON) return out;                    // walls stop you; only sand carries you
   if (!inBox(wrap(x), wrap(z))) return out;
   let hi = y + 0.9;
   // started inside it: climb out, but never through a roof
@@ -220,3 +238,6 @@ export function meshPieces(cell) {
     lift: base,
   });
 }
+
+/** What the canyon course adds for the page: its middle, its walls, its mesh. */
+export const canyon = C;

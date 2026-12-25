@@ -18,6 +18,8 @@
 // State is two float textures updated by one pass; a frame is that pass, the
 // two grids, and three draws of the same points (crowd, landing, picture).
 import * as THREE from 'three';
+import { PERIOD } from './field.js?v=2';
+import { LIGHT } from './builder.js?v=2';
 import { glsl } from './field.js?v=2';
 import { LIVE_GLSL, SPAN } from './live.js?v=2';
 import { AIR } from './ground.js?v=2';
@@ -163,9 +165,9 @@ void main() {
     const U = ground.u;
     U.tCrowd.value = this.crowd.texture;                    // and the cloud shades the ground
     this.drawM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
-      uniforms: { ...S, uSun: U.uSun, uSunCol: U.uSunCol, uSkyCol: U.uSkyCol, uFog: U.uFog, uFogSun: U.uFogSun, uPx: { value: 500 }, uR: { value: 0.017 * Math.cbrt(this.vol / 0.0003) } },
+      uniforms: { ...S, uSun: U.uSun, uSunCol: U.uSunCol, uSkyCol: U.uSkyCol, uBounce: U.uBounce, uFog: U.uFog, uFogSun: U.uFogSun, tLight: U.tLight, uMix: U.uMix, uPx: { value: 500 }, uR: { value: 0.017 * Math.cbrt(this.vol / 0.0003) } },
       vertexShader: `${GET}
-uniform highp sampler2D tCrowd; uniform vec3 uSun, uSunCol, uSkyCol; uniform float uPx, uR;
+uniform highp sampler2D tCrowd, tLight; uniform float uMix; uniform vec3 uSun, uSunCol, uSkyCol, uBounce; uniform float uPx, uR;
 ${AIR}
 ${HASH}
 varying vec4 vC; varying float vS;
@@ -182,10 +184,14 @@ void main() {
   float s = uPx * uR / d * mix(0.5 + 1.3 * h.x * h.x * h.x, (3.2 + 4.5 * h.x) * (1.0 + 2.2 * min(age, 1.6)), puff);
   gl_PointSize = clamp(s, 1.0, uPx * mix(0.007, 0.075, puff));
   float n = textureLod(tCrowd, (w.xz + uSun.xz * 1.5) / ${SPAN.toFixed(1)}, 0.0).w;
+  // in a wall's shade the dust is in the shade too
+  vec2 at = vec2(w.x - ${PERIOD.toFixed(1)} * floor(w.x / ${PERIOD.toFixed(1)} + 0.5), w.z - ${PERIOD.toFixed(1)} * floor(w.z / ${PERIOD.toFixed(1)} + 0.5));
+  at = (at - vec2(${LIGHT.x0.toFixed(1)}, ${LIGHT.z0.toFixed(1)})) / vec2(${LIGHT.w.toFixed(1)}, ${LIGHT.d.toFixed(1)});
+  vec3 lit = textureLod(tLight, clamp(at, 0.001, 0.999), 1.0).rgb; float sunny = at == clamp(at, 0.0, 1.0) ? 0.10 + 0.90 * mix(lit.r, lit.b, uMix) : 1.0;
   vec3 V3 = normalize(cameraPosition - w);
   float back = clamp(-dot(V3, uSun), 0.0, 1.0); back *= back;
   // a cloud lit from behind glows at its edge and is dark at its heart
-  vec3 c = vec3(0.80, 0.755, 0.73) * (0.75 + 0.35 * h.y) * (uSunCol * (0.42 + 0.95 * back) * exp(-n * 1.1) + uSkyCol * 0.95);
+  vec3 c = vec3(0.80, 0.755, 0.73) * (0.75 + 0.35 * h.y) * (uSunCol * (0.42 + 0.95 * back) * sunny * exp(-n * 1.1) + mix(uBounce, uSkyCol, 0.55) * 0.95 + uSunCol * vec3(0.07, 0.045, 0.035));
   float f = 1.0 - exp(-pow(d / 520.0, 1.5));
   // smaller than a pixel: draw the pixel, thinner. Close to the lens: gone.
   float al = min(1.0, s * s) * mix(0.9, 0.30 / (1.0 + 0.9 * age), puff);
