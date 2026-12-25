@@ -18,14 +18,14 @@ export const FULL_VS = `#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
 
 /** What both seasons share: the bodies, the short lists, the march, the shadow. `disc` is half the width of the shadow map. */
-const HEAD = disc => `#version 300 es
+const HEAD = (disc, kinds = 7) => `#version 300 es
 precision highp float;precision highp int;precision highp sampler3D;
 layout(location=0) out vec4 oCol;layout(location=1) out vec4 oDep;
 ${LENS}
 uniform vec2 uRes;uniform vec3 uEye;uniform mat3 uCam;uniform float uTime,uPix,uFlow;uniform int uQ;
 layout(std140) uniform Bodies{vec4 B[${MAXB * ROWB}];};uniform highp usampler2D tList;
 uniform sampler3D tSolid;uniform sampler2D tNoise,tCrack;uniform vec3 uAtlas;
-uniform vec4 uK0[7],uK1[7],uK2[7];uniform vec4 uJaw;uniform float uNight,uLevel,uGape;
+uniform vec4 uK0[${kinds}],uK1[${kinds}],uK2[${kinds}];uniform vec4 uJaw;uniform float uNight,uLevel,uGape;
 uniform vec4 uRing[4];uniform vec4 uGlow[4];uniform vec4 uHand;
 const vec3 L=normalize(vec3(.10,.27,-1.));const vec3 K=normalize(vec3(-.45,.85,.55));
 vec3 SUN=vec3(5.2,1.75,.52),KEY=vec3(.95,.93,1.06),AMB=vec3(.060,.030,.034);

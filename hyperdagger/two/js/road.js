@@ -9,6 +9,9 @@ import { STEEL } from './steel.js';
 
 export const ROAD = {
   half: 13, lanes: [-9.6, -4.8, 0, 4.8, 9.6], ahead: 58, behind: 36, late: 26,                      // late: a new truck comes out of the haze and drops back into its place
+  refill: .22, few: 3, see: 36,                           // how often the pack looks ahead of you, and how many trucks have to be left there, how far
+  burst: 11,                                              // coming out of a truck throws back the skulls this near
+  ease: 9,                                                // how fast the pack beyond a hole drops back, m/s
  
   stair: .5, grab: 1, body: .36, reach: 7.6, rise: 2.6,   // reach: the gap two jumps cross with room to spare
   tell: 1.75, cool: 70, fuse: 3.4, blast: 2.4,              // tell: how long red lasts before the pads die. fuse: how long a wreck burns
@@ -64,6 +67,18 @@ export class Road {
     }
   }
 
+  /** Trucks are lost ahead of you, and the pack closes up: everybody beyond the first hole eases off, and where nobody is left a new one drops back out of the haze. */
+  close(sim, dt) {
+    this.busy = (this.busy ?? 1) - dt; if (this.busy > 0 || sim.over) return; this.busy = ROAD.refill; const B = this.B, z = sim.p.feet.z, c = this.on || this.last; if (this.trucks.filter(o => !o.gone && !o.wreck && !o.fail && o !== c && o.kind !== 'sign' && (o.late ? o.z0 : o.p.z) < z - 3 && (o.late ? o.z0 : o.p.z) > z - ROAD.see).length >= ROAD.few) return; let edge = (c && !c.gone ? Math.min(z, c.p.z - c.half[2]) : z), prev = c, room = B.gap[1] + 6.6;
+    const row = this.trucks.filter(o => !o.gone && !o.wreck && !o.fail && !o.cut && !o.ram && o.kind !== 'sign' && o !== c && o.z0 - o.half[2] < edge).sort((a, b) => b.z0 + b.half[2] - a.z0 - a.half[2]); let hole = null; for (const o of row) { if (o.z0 + o.half[2] < edge - room) { hole = o; break; } if (o.z0 - o.half[2] < edge) { edge = o.z0 - o.half[2]; prev = o; } }
+    if (!hole && edge < this.front + room || edge < z - ROAD.ahead) return;
+    if (hole) { const by = Math.min(ROAD.ease * ROAD.refill, edge - hole.z0 - hole.half[2] - B.gap[1]); for (const o of this.trucks) if (o.z0 <= hole.z0 + 1 && o !== c && o.kind !== 'sign') o.z0 += by; this.front += by; return; }
+    const near = prev ? L.reduce((q, x, i) => Math.abs(x - prev.x0) < Math.abs(L[q] - prev.x0) ? i : q, 0) : 2, tail = z - ROAD.ahead - ROAD.late * .4, at = edge - B.gap[0] - (B.gap[1] - B.gap[0]) * this.r() - 3.2;
+    // it has to get there: a lane with nobody in the way, that still has its road
+    const clearTo = (i, half) => !this.gaps.some(g => { const q = this.run - at; return L[i] + 1.7 > g.x0 && L[i] - 1.7 < g.x1 && q < g.s1 && q > g.s0 - this.V * 5; }) && !this.trucks.some(o => o !== c && !o.gone && Math.abs(o.x0 - L[i]) < o.half[0] + half + .3 && o.p.z < at + 8 && o.p.z > tail - 8);
+    const lanes = [0, 1, 2, 3, 4].filter(i => clearTo(i, 1.7)).sort((a, b) => Math.abs(a - near) - Math.abs(b - near) + (this.r() - .5) * .8); let n = 0; for (const i of lanes) { if (n && this.r() > B.side) continue; const w = n ? B.other : B.path; let q = this.r(), kind = 'flat'; for (const k in w) if ((q -= w[k]) < 0) { kind = k; break; } if (kind === 'wide' || kind === 'box' && this.tall) kind = 'flat'; const b = this.truck(sim, kind, L[i], at - (n ? this.r() * 3 : 0), { path: !n, late: true }) || this.truck(sim, 'tug', L[i], at, { path: !n, late: true }); if (!b) return; if (!n) this.tall = b.kind === 'box'; b.p.z = Math.min(at - ROAD.late, tail); b.v.z = 14; if (++n > 2) break; }
+  }
+
   /** What each truck wants: its place in the pack, a gap to the one ahead, and sometimes neither. */
   think(sim, dt) {
     const B = this.B, t = sim.clock;
@@ -73,8 +88,8 @@ export class Road {
       if (b.wreck || b.kind === 'sign') for (const c of [this.on, this.guard]) { if (!c || c === b || b.hang) continue; const dx = b.p.x - c.p.x, dz = b.p.z - c.p.z, room = Math.abs(dx) - c.half[0] - Math.max(b.half[0], b.half[2] * .7) - .5; if (room < 0 && dz > -30 && dz < c.half[2] + b.half[2]) { const side = Math.sign(dx) || (b.hue < .5 ? -1 : 1), out = Math.abs(c.p.x + side * (c.half[0] + 4)) > 12.5 ? -side : side; b.v.x += out * 46 * dt; } }
       if (b.kind === 'sign') continue;
       if (b.come) { const c = b.come; if (c.gone || this.last !== c || c.wreck) b.come = null; else { b.x0 = c.p.x + b.dx; b.z0 = c.p.z + b.dz; } }
-      const sway = b === this.on ? .25 : 1, q = b.sway + t * .55; b.aim.x = b.x0 + Math.sin(q) * B.sway * sway + (b.cut ? 0 : Math.sin(t * .21 + b.id) * B.sway * .5 * sway); const to = b.z0 + Math.sin(q * 1.3 + 1) * B.surge * sway; const rush = b.come ? 16 : 7; b.aim.vz = clamp((to - b.p.z) * 1.3, -rush, rush); b.lean += (B.lean * Math.sin(t * .8 + b.sway) - b.lean) * Math.min(1, dt * 2);
-      b.thrust = b.ram || b.come ? 22 : 10; if (b.ram && !b.wreck) { b.aim.vz = -13; if (!b.ram.gone) b.aim.x = b.ram.p.x + .5; continue; }
+      const sway = b === this.on ? .25 : 1, q = b.sway + t * .55; b.aim.x = b.x0 + Math.sin(q) * B.sway * sway + (b.cut ? 0 : Math.sin(t * .21 + b.id) * B.sway * .5 * sway); const to = b.z0 + Math.sin(q * 1.3 + 1) * B.surge * sway; if (b.late && Math.abs(to - b.p.z) < 5) b.late = false; const rush = b.come || b.late ? 16 : 7; b.aim.vz = clamp((to - b.p.z) * 1.3, -rush, rush); b.lean += (B.lean * Math.sin(t * .8 + b.sway) - b.lean) * Math.min(1, dt * 2);
+      b.thrust = b.ram || b.come || b.late ? 22 : 10; if (b.ram && !b.wreck) { b.aim.vz = -13; if (!b.ram.gone) b.aim.x = b.ram.p.x + .5; continue; }
       // follow: hold off the one in front, and do not drift into the lane beside you
       const mine = b === this.on || b === this.guard, free = mine && this.gaps.some(g => { const s = this.run - b.p.z; return s < g.s1 && s > g.s0 - this.V * 4; });   // round a hole these two push through whatever is beside them
       for (const o of this.trucks) { if (o === b || o.hang || o.ram === b || free && o !== this.on && o !== this.guard) continue; const wide = b.half[0] + o.half[0] + .35, dx = o.p.x - b.p.x, dz = o.p.z - b.p.z, room = Math.abs(dz) - b.half[2] - o.half[2]; if (Math.abs(dx) < wide && room < 2.2 && room > -4 && !o.wreck) b.aim.vz = dz < 0 ? Math.max(b.aim.vz, o.v.z + (2.2 - room)) : Math.min(b.aim.vz, o.v.z - (2.2 - room) * .4); else if (room < .4 && Math.abs(dx) < wide + .9 && Math.sign(b.aim.x - b.p.x) === Math.sign(dx)) b.aim.x = b.p.x - Math.sign(dx) * .2; else if (o.wreck && (b.path || b === this.on) && dz < 0 && room < 24 && Math.abs(dx) < wide + .4) b.aim.x = clamp(b.p.x - Math.sign(dx || b.sway - 3) * 4, -10.4, 10.4); }
@@ -148,7 +163,7 @@ export class Road {
     }
     if (this.trucks.some(b => b.gone)) this.trucks = this.trucks.filter(b => !b.gone); if (this.last?.gone) this.last = null;
     if (hold && !on.gone) { const w = toWorld(on, hold); f.x = w.x; f.y = w.y; f.z = w.z; const v1 = speedAt(on, f), x = v1.x - v0.x, z = v1.z - v0.z, k = Math.min(1, 1.2 / (Math.hypot(x, z) || 1)); p.v.x += x * k; p.v.z += z * k; }   // you lean with the deck; only a hard knock slides you if (dv && !d.gone) for (const q of p.thread.path) { q.x += dv.x * dt; q.y += dv.y * dt; q.z += dv.z * dt; }
-    this.features(sim, dt); this.grow(sim);
+    this.features(sim, dt); this.grow(sim); this.close(sim, dt);
   }
   /** A new beat begins. */
   enter(sim, B) { if (B.tunnel) this.tunnel = { s0: this.run - sim.p.feet.z + 95, s1: this.run - sim.p.feet.z + 95 + B.tunnel }; }
@@ -238,8 +253,10 @@ export class Road {
     } return best;
   }
   into(sim, h) { const p = sim.p, ax = norm(sub(h.c, h.a)), out = mad(h.c, ax, 1.4); out.y += .5; p.thread = { path: [sim.eye, h.a, h.c, out], i: 0, truck: h.truck, ax, speed: T.thread.speed }; this.on = null; sim.emit('enter', { d: ax, kind: 'truck' }); }
-  /** Out of the far end: you keep what the truck gave you, and both jumps. */
-  out(sim, b) { sim.stats.holes++; sim.stats.tunnels++; sim.gain(.26); sim.p.v.x += b.v.x; sim.p.v.z += b.v.z; sim.p.vy = 6.2; sim.hitStop = .10; b.used || sim.stats.trucks++; b.used = true; this.last = b; sim.emit('blown', { p: { ...b.p } }); if (b !== this.guard) this.doom(sim, b, 'open'); }
+  /** Out of the far end: you keep what the truck gave you, and both jumps. The burst throws back whatever was waiting there. */
+  out(sim, b) { sim.stats.holes++; sim.stats.tunnels++; sim.gain(.26); sim.p.v.x += b.v.x; sim.p.v.z += b.v.z; sim.p.vy = 6.2; sim.hitStop = .10; b.used || sim.stats.trucks++; b.used = true; this.last = b; sim.emit('blown', { p: { ...b.p } });
+    for (const s of sim.skulls) { const d = sub(s.p, sim.eye), l = len(d) || 1; if (l > ROAD.burst || s.stun > 0) continue; sim.toss(s, V3(d.x / l * 9, 6 + this.r() * 3, d.z / l * 9), 1.5); }
+    if (b !== this.guard) this.doom(sim, b, 'open'); }
 
   // ------------------------------------------------------------ what the script asks for
   /** The road's own lines of the script. Anything it does not know is a skull. */

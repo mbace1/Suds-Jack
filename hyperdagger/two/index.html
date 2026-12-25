@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>Hyper Dagger 2.0</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="claude:search" content="Seasons 1 and 2 of Hyper Dagger 2.0, a first-person survival game where the clock is your score, up to 300 seconds. Season 1 is a small cracked lava disc: skulls, a gem-stealing spider, squids, horned brutes you dig a hole through and fly through, and a flying centipede. Season 2 is a stepped stone island in the sea: waves you jump, or shoot a door in and dash through, while the water climbs and eats the shore. Plays with mouse and keys, touch or a controller.">
+<meta name="claude:search" content="The three seasons of Hyper Dagger 2.0, a first-person survival game where the clock is your score, up to 300 seconds. Season 1 is a small cracked lava disc: skulls, a gem-stealing spider, squids, horned brutes you dig a hole through and fly through, and a flying centipede. Season 2 is a stepped stone island in the sea: waves you jump, or shoot a door in and dash through, while the water climbs and eats the shore. Season 3 is a convoy of hovering trucks at sunset: you jump from deck to deck, your look fires homing missiles at skulls, and no truck is safe for long. Plays with mouse and keys, touch or a controller.">
 <meta name="robots" content="noindex">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{--ink:10,3,4;--gem:#8fd4ff}body[data-season=sea]{--ink:2,24,30;--gem:#ffd070}
+:root{color-scheme:dark}*{box-sizing:border-box}body{--ink:10,3,4;--gem:#8fd4ff}body[data-season=sea]{--ink:2,24,30;--gem:#ffd070}body[data-season=road]{--ink:20,6,26;--gem:#43e6ff}
 html,body{margin:0;height:100%;overflow:hidden;background:#0a0304;color:#f6ede2;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #world,#touch{position:fixed;inset:0;width:100%;height:100%;display:block}#touch{pointer-events:none}
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
@@ -19,9 +19,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0a0304;color:#f6ede2;
 #fps{position:absolute;right:max(76px,calc(env(safe-area-inset-right) + 70px));top:max(18px,env(safe-area-inset-top));font-size:14px;opacity:.85;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
 #aim{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0008}#aim.go{width:46px;height:46px;margin:-23px;background:none;border:4px solid #fff;box-shadow:0 0 18px #fff8}
 #say{position:absolute;left:0;right:0;top:22%;text-align:center;opacity:0;transition:opacity .16s;text-shadow:0 2px 16px #000c,0 0 3px #000}#say.on{opacity:1}#big{font-size:clamp(27px,5.4vh,46px);font-weight:800;line-height:1.1}#small{font-size:clamp(17px,2.7vh,23px);font-weight:600}
-button{font:inherit;color:inherit;min-height:52px;padding:0 26px;border-radius:6px;border:2px solid #f6ede2;background:none;font-weight:700;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid #ffb347;outline-offset:3px}#go,#other.main{background:#f6ede2;color:#1a0806;min-width:150px;font-size:19px}button small{display:block;font-size:14px;font-weight:600;opacity:.85}#card[data-kind=menu] #go,#card[data-kind=menu] #other{text-align:left;padding:9px 20px;min-width:230px}
-/* the sea is bright: everything you read there stands on its own dark plate */
-[data-season=sea] :is(#time,#next,#fps,#pause,#hand,#hits){background:rgba(var(--ink),.62);border-radius:7px}[data-season=sea] #hits,[data-season=sea] #hand{width:fit-content;padding:3px 7px;margin-left:0}[data-season=sea] #fps{padding:1px 8px}[data-season=sea] #flow{background:rgba(var(--ink),.8)}[data-season=sea] :is(#big,#small){background:rgba(var(--ink),.72);border-radius:8px;width:fit-content;margin:0 auto 5px;padding:3px 14px;text-shadow:none}#fps:empty,#small:empty{display:none}
+button{font:inherit;color:inherit;min-height:52px;padding:0 26px;border-radius:6px;border:2px solid #f6ede2;background:none;font-weight:700;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid #ffb347;outline-offset:3px}#go,#other.main,#third.main{background:#f6ede2;color:#1a0806;min-width:150px;font-size:19px}button small{display:block;font-size:14px;font-weight:600;opacity:.85}#card[data-kind=menu] :is(#go,#other,#third){text-align:left;padding:9px 18px;min-width:214px}
+/* one touch ends a run on the road, and there are no gems */
+[data-season=road] :is(#hits,#hand){display:none}
+/* the sea and the road's sky are bright: everything you read there stands on its own dark plate */
+:is([data-season=sea],[data-season=road]) :is(#time,#next,#fps,#pause,#hand,#hits){background:rgba(var(--ink),.62);border-radius:7px}:is([data-season=sea],[data-season=road]) #hits,:is([data-season=sea],[data-season=road]) #hand{width:fit-content;padding:3px 7px;margin-left:0}:is([data-season=sea],[data-season=road]) #fps{padding:1px 8px}:is([data-season=sea],[data-season=road]) #flow{background:rgba(var(--ink),.8)}:is([data-season=sea],[data-season=road]) :is(#big,#small){background:rgba(var(--ink),.72);border-radius:8px;width:fit-content;margin:0 auto 5px;padding:3px 14px;text-shadow:none}#fps:empty,#small:empty{display:none}
 #pause{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));min-height:44px;width:52px;padding:0;border:0;pointer-events:auto;font-size:20px;text-shadow:0 1px 6px #000}
 #head{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}#grade{font-size:clamp(44px,8vw,84px);font-weight:900;line-height:.9;color:#ffb347}#parts{display:grid;gap:4px}#parts p{font-weight:700}#parts .row{margin:0 0 6px}#parts button,#view,#practice,#again{min-height:48px;padding:0 20px;font-size:17px}button[aria-expanded=true]{background:#f6ede233}
 #card{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:max(24px,env(safe-area-inset-top)) max(6vw,20px) max(6vh,24px,env(safe-area-inset-bottom));background:linear-gradient(90deg,rgba(var(--ink),.91) 0,rgba(var(--ink),.66) 38%,rgba(var(--ink),0) 66%);overflow:auto;touch-action:pan-y}#card[hidden]{display:none}#card>*{flex:none}
@@ -29,7 +31,7 @@ h1{font-size:clamp(30px,5.6vw,54px);line-height:1.05;font-weight:800;margin:0;ma
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px;margin:0}dt{font-weight:700}dd{margin:0}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}#result dl{grid-template-columns:repeat(4,auto);gap:2px 30px;justify-content:start}#result dt{grid-row:2;font-weight:500;opacity:.85}#result dd{font-size:38px;font-weight:800;line-height:1.1;grid-row:1}#result p{margin-top:10px;font-size:17px}[hidden]{display:none!important}
 #load{position:fixed;left:0;right:0;bottom:12vh;text-align:center;font-size:18px}@media(max-width:520px){#result dl{gap:2px 18px}#result dd{font-size:30px}#result dt{font-size:14px}}
 @media(orientation:landscape){#card>p{max-width:min(48ch,52vw)}#card[data-kind=over]>p{max-width:min(64ch,70vw)}h1{font-size:clamp(28px,4.4vw,54px)}}
-@media(max-width:520px){#flow{width:32vw;margin-left:-16vw}#hand{flex-wrap:wrap;gap:4px 8px;max-width:86px}#hits i{margin:3px}#hits{gap:5px}}
+@media(max-width:520px){#card[data-kind=menu] :is(#go,#other,#third){min-width:min(100%,272px)}#flow{width:32vw;margin-left:-16vw}#hand{flex-wrap:wrap;gap:4px 8px;max-width:86px}#hits i{margin:3px}#hits{gap:5px}}
 @media(orientation:portrait){#card{background:linear-gradient(0deg,rgba(var(--ink),.95) 0,rgba(var(--ink),.75) 45%,rgba(var(--ink),0) 80%)}}
 @media(max-height:430px){#card{gap:8px}h1{font-size:28px}p{font-size:16px}dl{font-size:15px}}
 </style>
@@ -51,7 +53,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px;margin:0}dt{font-wei
   <p id="by" hidden></p>
   <dl id="hands"></dl>
   <div id="result" hidden><dl><dd id="n0"></dd><dt id="d0"></dt><dd id="n1"></dd><dt id="d1"></dt><dd id="n2"></dd><dt id="d2"></dt><dd id="rFlow"></dd><dt>best flow</dt></dl><p id="rFps"></p></div>
-  <div class="row"><button id="go">Start</button><button id="other">Season 2</button><button id="again" hidden>Start over</button><button id="practice" aria-expanded="false" aria-controls="parts">Practice</button><button id="view">View: normal</button></div>
+  <div class="row"><button id="go">Start</button><button id="other">Season 2</button><button id="third">Season 3</button><button id="again" hidden>Start over</button><button id="practice" aria-expanded="false" aria-controls="parts">Practice</button><button id="view">View: normal</button></div>
   <div id="parts" hidden></div>
 </main>
 <script type="module" src="./js/main.js"></script>
