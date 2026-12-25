@@ -1,7 +1,7 @@
 // Toko Move v4.4 — the pictures NIGHT's secrets need (secrets.js): a small one for the card, in the place of the
 // face that is talking, and THE DRAWING, the sheet two people at a stop compared your bag to, ticked off night by
 // night. Drawn in code, flat, in the street's own ink. A part is odd, never gory: no blood, no wounds.
-import { PARTS, partsDone } from './secrets.js?v=3';
+import { PARTS, partsDone } from './secrets.js?v=4';
 const INK = '#1a1f33', PINK = '#f4a3a8', DEEP = '#d9737f', ICE = '#c9ebf4', W = `stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
 const HAND = `<path d="M8 40V27c-3-4-5-7-3-9 2-1 3 1 5 3V10c0-3 4-3 4 0v8-10c0-3 4-3 4 0v10-8c0-3 4-3 4 0v17c0 5-2 8-3 13Z" fill="${PINK}" ${W}/>`;
 // each in a 48 box, on nothing
@@ -20,12 +20,14 @@ Object.assign(PART, {
   flour: `<path d="M12 13c-5 10-7 20-4 29h32c3-9 1-19-4-29Z" fill="#f4efe2" ${W}/><path d="M11 5h26l-2 8H13Z" fill="#fffaf0" ${W}/><path d="M17 25h14M24 20v14" stroke="#c9bfa6" stroke-width="2.6" stroke-linecap="round"/><path d="M33 34l6 2-2 5 7 2" fill="none" ${W}/><g fill="#fffaf0" stroke="${INK}" stroke-width="1.4"><circle cx="42" cy="33" r="1.8"/><circle cx="45" cy="38" r="1.4"/><circle cx="43" cy="28" r="1.2"/></g>`,
   cash: `<g ${W}><path d="M6 21 30 13l13 8-24 9Z" fill="#e9a35c"/><path d="M6 21v13l13 9V30Z" fill="#c9803f"/><path d="M19 30v13l24-9V21Z" fill="#f0c491"/></g><path d="M19 34.500l24-9M19 38.800l24-9" stroke="#b06f36" stroke-width="1.4"/><path d="M16 17.600l13 8.600v4l-3 1-13-9Z" fill="#fff6e4" ${W}/><g fill="#7fb7e8" stroke="${INK}" stroke-width="1.4"><path d="M34 41c2 3 1 5-1 5s-3-2 1-5ZM12 41c2 3 1 5-1 5s-3-2 1-5Z"/></g>`,
   names: `<g ${W}><path d="M17 7 38 5l3 32-21 2Z" fill="#6d2230"/><path d="M12 9h21v33H12Z" fill="#8f2f3f"/><path d="M8 12h21v33H8Z" fill="#a83c4c"/></g><circle cx="18.5" cy="24" r="6" fill="none" stroke="#f2cd7a" stroke-width="2"/><path d="M13 35h11M14.5 39h8" stroke="#f2cd7a" stroke-width="2" stroke-linecap="round"/>`,
-  suitcase: `<path d="M17 13V7h14v6" fill="none" ${W}/><path d="M5 13h38v28H5Z" fill="#7d5636" ${W}/><path d="M12 13v28M36 13v28" stroke="#54361f" stroke-width="3"/><path d="M5 22h38" ${W}/><path d="M15 22h18c0 6-4 8-9 8s-9-2-9-8Z" fill="#10131f" ${W}/><g fill="#fff"><circle cx="20.5" cy="25.5" r="2.5"/><circle cx="27.5" cy="25.5" r="2.5"/></g><g fill="${INK}"><circle cx="21" cy="26" r="1.1"/><circle cx="28" cy="26" r="1.1"/></g><g fill="#2c1b0e"><circle cx="17" cy="36" r="1"/><circle cx="21" cy="36" r="1"/><circle cx="25" cy="36" r="1"/><circle cx="29" cy="36" r="1"/></g>`,
+  chain: `<path d="M8 6c0 17 6 25 16 25S40 23 40 6" fill="none" stroke="${INK}" stroke-width="8.400" stroke-linecap="round"/><path d="M8 6c0 17 6 25 16 25S40 23 40 6" fill="none" stroke="#f2b632" stroke-width="4.200" stroke-linecap="round" stroke-dasharray="3.600 4.600"/><circle cx="24" cy="35" r="8.500" fill="#f2b632" ${W}/><path d="M24 30.500v9M20.500 33h7M20.500 37h7" stroke="${INK}" stroke-width="1.800" stroke-linecap="round"/>`,
+  // the police (v5.1): the lamp on the roof
+  police: `<path d="M8 38h32v6H8Z" fill="#3b4256" ${W}/><path d="M12 38V24c0-7 5-11 12-11s12 4 12 11v14Z" fill="#2f6bff" ${W}/><path d="M18 33v-9c0-3 2-5 5-5" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><path d="M24 3v5M8 8l4 4M40 8l-4 4" stroke="#2f6bff" stroke-width="3" stroke-linecap="round"/>`,
   glove: `<path d="M8 5h32v38H8Z" fill="#dfeaf0" fill-opacity=".9" ${W}/><path d="M8 5h32v7H8Z" fill="#c2412d" ${W}/><g transform="translate(9 11) scale(.72)">${HAND.replaceAll(PINK, '#2a2f45').replace(/<\/?g[^>]*>/g, '')}</g><path d="M28 34h9M28 38h6" stroke="#7b8792" stroke-width="1.8" stroke-linecap="round"/>`,
 });
 const box = `<path d="M7 19h34v22H7Z" fill="#e9f4f7" ${W}/><path d="M5 12h38v7H5Z" fill="#7cc4dc" ${W}/><path d="M17 12V7h14v5" fill="none" ${W}/><path d="M24 24v12M18.8 27l10.4 6M29.2 27l-10.4 6" stroke="#4f9fbd" stroke-width="2.4" stroke-linecap="round"/>`;
 const key = `<circle cx="24" cy="20" r="6.5" fill="#fff3d6"/><path d="M21 23h6l3 13H18Z" fill="#fff3d6"/>`;
-const GOODS_ICONS = ['guns', 'flour', 'cash', 'names', 'suitcase', 'glove'];
+const GOODS_ICONS = ['guns', 'flour', 'cash', 'names', 'chain', 'glove'];
 export const secretIcon = (id, px = 44) => { const part = PART[id];
   return `<svg class="evFace secretIcon" data-icon="${part ? id : id === 'box' ? 'box' : 'key'}" width="${px}" height="${px}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="${GOODS_ICONS.includes(id) ? '#f0b98a' : part || id === 'box' ? ICE : '#6b4bb0'}"/><g transform="translate(24 24) scale(.7) translate(-24 -24)">${part || (id === 'box' ? box : '')}</g>${part || id === 'box' ? '' : key}</svg>`; };
 

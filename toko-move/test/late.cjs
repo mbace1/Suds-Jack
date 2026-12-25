@@ -51,6 +51,15 @@ const faint = () => {
     ok(warned && !dim.length, `${at}: a way that leads to the zombies says so, and can be read (${warned}) ${dim.join()}`);
     ok(crowd?.z === 6 && crowd.urls.every(u => /zombie-\w+-night/.test(u)) && !lost, `${at}: and there they stand, only while they are met ${JSON.stringify([crowd?.id, crowd?.z, lost])}`);
     const pics = await p.evaluate(us => Promise.all(us.map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = u.slice(5, -2); }))), crowd?.urls || []); ok(pics.length && pics.every(x => x === 150), `${at}: every one of them drawn`);
+    // the police (v5.1): a blue light, a card that says what it costs; open the bag and it is BUSTED, and the night goes on
+    await p.evaluate(() => { localStorage.setItem('tokoMoveMemory', JSON.stringify({ ticket: 2, dispatch: 4, secrets: { order: 5, goods: 2 } })); });
+    await p.goto(`http://localhost:${sv.address().port}/toko-move/?run=night&seed=1&lang=${lang}`); await p.waitForFunction(() => document.querySelector('#title.late') && /START|ALOITA/.test(document.querySelector('#play').textContent) && !document.querySelector('#play').disabled);
+    await p.click('#play'); let cops = null, bust = null, after = 0;
+    for (let i = 0; i < 1200 && !after && await p.evaluate(() => document.querySelector('#end').hidden); i++) {
+      const q = await p.evaluate(() => { const st = document.querySelector('#v3'), o = document.querySelector('#v3panel .eventOpt:not(:disabled)'), r = document.querySelector('#v3panel .v3rev'), x = { id: document.querySelector('#v3panel .eventCard')?.dataset.card || '', on: st.classList.contains('cops') && st.classList.contains('hush'), lamp: !!document.querySelector('#v3panel [data-icon="police"]'), first: o?.innerText || '', rev: r ? r.querySelector('.tag')?.textContent + ' ' + (r.querySelector('.strike')?.textContent || '') : '', opt: !!o }; o?.click(); return x; });
+      if (q.id === 'police' && q.opt) cops = q; else if (cops && !bust && q.rev) bust = q.rev; else if (cops && bust && q.opt) after = q.on ? -1 : 1; await p.waitForTimeout(40); }
+    ok(cops?.on && cops.lamp && /a strike|yksi virhe/.test(cops.first), `${at}: the police stop you in a blue light, and the button says what it costs ${JSON.stringify(cops)}`);
+    ok(/BUSTED|JÄIT KIINNI/.test(bust || '') && /1/.test(bust) && after === 1, `${at}: open the bag and that is a strike; then the light is off and the next job is up (${bust})`);
     ok(!errs.length, `${at}: no errors ${errs.join(' | ')}`);
   }));
   await b.close(); sv.close(); const n = out.filter(x => !x).length; console.log(`late: ${out.length - n} passed, ${n} failed`); process.exit(n ? 1 : 0);

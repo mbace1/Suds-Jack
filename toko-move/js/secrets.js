@@ -13,7 +13,7 @@
 // one's place, from the second night on.
 //
 // Pure: no DOM. [English, Finnish] everywhere.
-import { GOODS_ALL, goodsDue } from './goods.js?v=1';
+import { GOODS_ALL, goodsDue } from './goods.js?v=2';
 const P = (en, fi) => [en, fi];
 const o = (label, say, more = {}) => ({ label, say, time: 0, ...more }), sp = { tier: 'special' }, very = { tier: 'very' };
 
@@ -36,31 +36,32 @@ export const ORDER = [
     o(P('Close the lid', 'Sulje kansi'), P('It ticks on. The app: "Thank you for your discretion. And for the last three."', 'Se tikittää yhä. Sovellus: "Kiitos hienotunteisuudesta. Ja kolmesta edellisestä."')),
     o(P('Say you want out', 'Sano, että haluat lopettaa'), P('"Page nine," it writes. You look up page nine. You have signed page nine.', '"Sivu yhdeksän", se kirjoittaa. Katsot sivun yhdeksän. Olet allekirjoittanut sen.')),
     o(P('Ask who it is for', 'Kysy, kenelle se on'), P('"Nobody yet. That is why we need the rest."', '"Ei vielä kenellekään. Siksi tarvitsemme loputkin."'), { cash: 10, ...sp })] },
-  { icon: 'hands', truth: true, text: P('Tonight it is hands. A pair. They have been waving at people out of your bag.', 'Tänään ne ovat kädet. Pari. Ne ovat vilkuttaneet ihmisille laukustasi.'), opts: [
-    o(P('Zip it up', 'Vedä vetoketju kiinni'), P('They knock. Politely, twice.', 'Ne koputtavat. Kohteliaasti, kahdesti.')),
-    o(P('Wave back', 'Vilkuta takaisin'), P('You get a thumbs up. You get two.', 'Saat peukun. Saat kaksi.')),
-    o(P('Let them carry the bag', 'Anna niiden kantaa laukkua'), P('They are very good. They are inside it. You decide not to think about that.', 'Ne ovat siinä hyviä. Ne ovat laukun sisällä. Päätät olla ajattelematta asiaa.'), { pay: 1.2, ...sp })] },
+  // (v5.1) weird, but it could happen: nothing in the box moves, talks or walks any more
+  { icon: 'hands', truth: true, text: P('Tonight it is hands. A pair, on ice. One still has a watch on.', 'Tänään ne ovat kädet. Pari, jäillä. Toisessa on yhä rannekello.'), opts: [
+    o(P('Zip it up', 'Vedä vetoketju kiinni'), P('At midnight the watch beeps. People look at your bag.', 'Keskiyöllä kello piippaa. Ihmiset katsovat laukkuasi.')),
+    o(P('Read the back of the watch', 'Lue kellon takaa'), P('"To Pekka, for thirty years on time."', '"Pekalle, kolmestakymmenestä vuodesta ajallaan."')),
+    o(P('Ask about the watch', 'Kysy kellosta'), P('"What watch?" writes the app. Your fee goes up.', '"Mikä kello?" sovellus kirjoittaa. Palkkiosi nousee.'), { pay: 1.2, ...sp })] },
   { icon: 'ear', truth: true, text: P('An ear, on ice. The app asks you to mind what you say near it.', 'Korva, jäillä. Sovellus pyytää miettimään, mitä sanot sen lähellä.'), opts: [
-    o(P('Whisper sorry', 'Kuiskaa anteeksi'), P('The app answers. "Accepted."', 'Sovellus vastaa: "Hyväksytty."')),
+    o(P('Whisper sorry', 'Kuiskaa anteeksi'), P('The app answers. "Accepted." It was your phone that heard.', 'Sovellus vastaa: "Hyväksytty." Puhelimesi se kuuli.')),
     o(P('Say nothing', 'Ole hiljaa'), P('"We heard that," writes the app.', '"Kuulimme tuon", sovellus kirjoittaa.')),
-    o(P('Tell it a joke', 'Kerro sille vitsi'), P('Somewhere below the street, somebody laughs. Eight euros\' worth.', 'Jossain kadun alla joku nauraa. Kahdeksan euron edestä.'), { cash: 8, ...sp })] },
-  { icon: 'stomach', truth: true, text: P('A stomach. It has already started on somebody\'s dinner.', 'Vatsalaukku. Se on jo aloittanut jonkun illallisen.'), opts: [
-    o(P('Take the dinner back', 'Ota illallinen takaisin'), P('There is less of it now. You move the salad to cover the gap.', 'Sitä on nyt vähemmän. Siirrät salaatin aukon päälle.')),
-    o(P('Let it finish', 'Anna sen syödä loppuun'), P('It is the happiest parcel you have ever carried.', 'Se on onnellisin paketti, jota olet koskaan kantanut.')),
-    o(P('Give it your own lunch', 'Anna sille omat eväät'), P('It purrs. Your back is warm the rest of the way.', 'Se kehrää. Selkäsi on lämmin koko loppumatkan.'), { time: 10, pay: 1.25, ...sp })] },
-  { icon: 'legs', truth: true, text: P('Legs. They would rather walk.', 'Jalat. Ne kävelisivät mieluummin itse.'), opts: [
-    o(P('Let them', 'Anna niiden kävellä'), P('They know the way. You follow your own parcel.', 'Ne tietävät tien. Kuljet oman pakettisi perässä.')),
-    o(P('Carry them', 'Kanna ne'), P('They kick in their sleep.', 'Ne potkivat unissaan.')),
-    o(P('Race them', 'Juokse kilpaa'), P('They win by a head. They do not have one yet. They pay up anyway.', 'Ne voittavat päänmitalla. Päätä niillä ei vielä ole. Ne maksavat silti.'), { time: 20, cash: 15, ...very })] },
-  { icon: 'face', truth: true, text: P('The last parcel weighs nothing. It is addressed to you.', 'Viimeinen paketti ei paina mitään. Siinä on sinun osoitteesi.'), opts: [
-    o(P('Open it', 'Avaa se'), P('Empty, and exactly the size of your head. "No hurry," writes the app.', 'Tyhjä, ja täsmälleen pääsi kokoinen. "Ei kiirettä", sovellus kirjoittaa.')),
-    o(P('Do not open it', 'Älä avaa sitä'), P('"We took a photo on your first night," it writes. "You were smiling."', '"Otimme kuvan ensimmäisenä yönäsi", se kirjoittaa. "Hymyilit."')),
-    o(P('Ask what happens to you', 'Kysy, mitä sinulle käy'), P('"Nothing! There will be two of you. One does not need breaks."', '"Ei mitään! Teitä on pian kaksi. Toinen ei tarvitse taukoja."'), { cash: 20, ...very })] },
+    o(P('Praise the app, loudly', 'Kehu sovellusta ääneen'), P('Eight euros arrive at once. You try it again. Nothing.', 'Kahdeksan euroa tulee heti. Yrität uudestaan. Ei mitään.'), { cash: 8, ...sp })] },
+  { icon: 'stomach', truth: true, text: P('A stomach. The label says: for a food critic, urgent.', 'Vatsalaukku. Lapussa lukee: ruokakriitikolle, kiireellinen.'), opts: [
+    o(P('Read the small print', 'Lue pieni präntti'), P('"The old one is worn out. This one should like oysters."', '"Vanha on loppuun käytetty. Tämän pitäisi pitää ostereista."')),
+    o(P('Keep it upright', 'Pidä se pystyssä'), P('You take the corners slowly. Nobody will thank you for it.', 'Otat kulmat hitaasti. Kukaan ei kiitä siitä.')),
+    o(P('Wrap your scarf round the box', 'Kääri huivisi laatikon ympärille'), P('It is in better shape than the last one was. The app notices.', 'Se on paremmassa kunnossa kuin edellinen. Sovellus huomaa sen.'), { time: 10, pay: 1.25, ...sp })] },
+  { icon: 'legs', truth: true, text: P('A pair of legs, in a ski bag. They used to be a runner\'s.', 'Jalat, suksipussissa. Ne olivat ennen juoksijan.'), opts: [
+    o(P('Say they are skis', 'Sano, että ne ovat sukset'), P('"Short skis," says the woman beside you.', '"Lyhyet sukset", sanoo nainen vieressäsi.')),
+    o(P('Carry them flat', 'Kanna ne vaakasuorassa'), P('They do not fit through the door. You try the other way round.', 'Ne eivät mahdu ovesta. Kokeilet toisin päin.')),
+    o(P('Run a little', 'Juokse vähän'), P('It feels like the right thing to do. Somebody has bet on you. You get fifteen euros.', 'Se tuntuu oikealta. Joku on lyönyt sinusta vetoa. Saat viisitoista euroa.'), { time: 20, cash: 15, ...very })] },
+  { icon: 'face', truth: true, text: P('The last order is filled in already. Your height, your shoe size, your blood group.', 'Viimeinen tilaus on jo täytetty. Sinun pituutesi, kengänkokosi ja veriryhmäsi.'), opts: [
+    o(P('Look for the date', 'Etsi päivämäärä'), P('"When the courier starts to be late," it says.', '"Kun lähetti alkaa myöhästellä", siinä lukee.')),
+    o(P('Say it is a mistake', 'Sano, että tämä on virhe'), P('"We took a photo on your first night," it writes. "You were smiling."', '"Otimme kuvan ensimmäisenä yönäsi", se kirjoittaa. "Hymyilit."')),
+    o(P('Ask what happens to you', 'Kysy, mitä sinulle käy'), P('"Nothing! But your replacement has started. Same jacket."', '"Ei mitään! Mutta sijaisesi on jo aloittanut. Samanlainen takki."'), { cash: 20, ...very })] },
 ];
 export const REVEALED = 4, WHOLE = ORDER.length;   // nights worked when you know, and when it is done
 export const ORDER_NAME = P('The cold box', 'Kylmä laatikko');
 // what the drawer says of it, by how far it has gone
-export const orderLine = n => n >= WHOLE ? P('The app is building a courier who needs no breaks. It has your smile.', 'Sovellus rakentaa lähettiä, joka ei tarvitse taukoja. Sillä on sinun hymysi.')
+export const orderLine = n => n >= WHOLE ? P('The last name on the list is yours. Your replacement has already started.', 'Listan viimeinen nimi on sinun. Sijaisesi on jo aloittanut.')
   : n >= REVEALED ? P('You are delivering a person, one night at a time.', 'Toimitat ihmistä, yö kerrallaan.') : P('Something in the bag is keeping time.', 'Jokin laukussa pitää tahtia.');
 // the parts of the drawing, in the order they are ticked off (the end card)
 export const PARTS = ['heart', 'hands', 'ear', 'stomach', 'legs', 'face'];
@@ -167,19 +168,19 @@ export const farthest = id => (id === 'order' ? WHOLE : id === 'zombies' ? TOLD 
 
 // ── after the reveal ── some of what the night carries is not a secret any more (some, not all: DESIGN.md §12)
 export const ORGANS = {
-  documents: [P('a donor card, filled in by somebody else', 'elinluovutuskortti, jonka joku muu on täyttänyt'), P('a signature, with the hand still on it', 'allekirjoitus, käsi yhä kiinni')],
-  'hot food': [P('a liver, medium rare, not for eating', 'maksa, puolikypsä, ei syötäväksi'), P('a stew, and a letter of apology to the stew', 'pata ja anteeksipyyntökirje padalle')],
+  documents: [P('a donor card, filled in by somebody else', 'elinluovutuskortti, jonka joku muu on täyttänyt'), P('a donor form, signed with the wrong hand', 'elinluovutuslomake, allekirjoitettu väärällä kädellä')],
+  'hot food': [P('a liver, marked NOT FOOD', 'maksa, jossa lukee EI RUOKAA'), P('a stew, and a note: do not ask the butcher', 'pata ja lappu: älä kysy teurastajalta')],
   parts: [P('one kidney, in bubble wrap', 'yksi munuainen kuplamuovissa'), P('a knee, the good one', 'polvi, se parempi')],
-  fragile: [P('two eyes, both on you', 'kaksi silmää, molemmat sinussa'), P('a lung, holding its breath', 'keuhko, joka pidättää hengitystään')],
-  equipment: [P('a set of ribs, flat-packed', 'kylkiluut, koottava itse'), P('a spine, coiled like a hose', 'selkäranka, kerällä kuin puutarhaletku')],
-  express: [P('a heart, still in a hurry', 'sydän, jolla on yhä kiire'), P('a brain on ice, thinking', 'aivot jäillä, ajatuksissaan')],
-  'fresh food': [P('something fresh, still blinking', 'jotain tuoretta, joka yhä räpyttelee'), P('intestines, sold by the metre', 'suolia metritavarana')],
-  'market goods': [P('a bag of thumbs, assorted', 'pussillinen peukaloita, lajitelma'), P('a nose for business', 'liikemiehen nenä')],
+  fragile: [P('two corneas, in a contact lens case', 'kaksi sarveiskalvoa piilolinssikotelossa'), P('a lung, a non-smoker\'s, it says', 'keuhko, lapun mukaan savuttoman')],
+  equipment: [P('a set of ribs, flat-packed', 'kylkiluut, koottava itse'), P('a hip, nearly new', 'lonkka, lähes uusi')],
+  express: [P('a heart, still in a hurry', 'sydän, jolla on yhä kiire'), P('a kidney, forty minutes left', 'munuainen, neljäkymmentä minuuttia jäljellä')],
+  'fresh food': [P('something fresh, in a hospital lunch box', 'jotain tuoretta sairaalan eväsrasiassa'), P('intestines, sold by the metre', 'suolia metritavarana')],
+  'market goods': [P('a thumb, for a phone that asks for one', 'peukalo puhelimeen, joka vaatii sellaisen'), P('a nose, the new one', 'nenä, se uusi')],
 };
 // and what the app says with a job, now that you both know
 export const AFTER_NOTES = [
   P('You know. Good. That saves us both some time.', 'Tiedät siis. Hyvä. Säästämme molemmat aikaa.'),
-  P('If it blinks, it is fresh.', 'Jos se räpyttää, se on tuoretta.'),
+  P('If anybody asks, it is fish.', 'Jos joku kysyy, se on kalaa.'),
   P('Keep it cold. Keep it level. Do not name it.', 'Pidä kylmänä. Pidä suorassa. Älä anna nimeä.'),
   P('Donors are customers too. Were.', 'Luovuttajatkin ovat asiakkaita. Olivat.'),
   P('HR has renamed it. It is now “hardware”.', 'Henkilöstöosasto nimesi sen uudelleen: ”laitteisto”.'),

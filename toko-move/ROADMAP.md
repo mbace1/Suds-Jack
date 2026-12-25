@@ -90,7 +90,7 @@ the same cutting gives the cards people to stand there.
 The day's four runs are built, not only survived: `js/bag.js`, measured by `test/bag.mjs`. Next, if it is fun on a
 phone: the bag on the long shift and the daily (they are the old rules until then), then NIGHT.
 
-### 6 · Night (shipped early: the street in v4.3, the secrets in v4.4, the zombies in v4.5, the guns, the drugs and the rest in v4.7)
+### 6 · Night (shipped early: the street in v4.3, the secrets in v4.4, the zombies in v4.5, the guns, the drugs and the rest in v4.7, the gangster and the police in v5.1)
 
 A hint in the first three Nights, then the lid comes off, then worse. The same
 three buttons. The owner's brief came on 25 December: a mode about secrets, creepy but
