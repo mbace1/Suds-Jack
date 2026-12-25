@@ -34,7 +34,8 @@ almanac keeps the places you have met, and files the older stories beside them.
   wing, a lamp) and the whole picture answers at once. Aim new places there.
 - *"Couldn't catch a petal."* It asked for a still finger, and no finger is still.
   `test/thumbs.mjs` now plays every place with shaking, wandering and tapping hands.
-- *"Audio started to glitch."* Up to 30 live voices and a live echo. The sounds are
+- *"Audio started to glitch."* Cause not proven: neither engine clicks in a throttled
+  desktop browser. The suspect was live voices and a live echo on a phone. The sounds are
   now made once, ahead of time (`next/music.js`), and only played back.
 
 ## Next places

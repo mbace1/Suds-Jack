@@ -3,7 +3,7 @@
 //   draw(buf)           paints all 180x320 of it
 //   done                true once the thing has been done
 // Nothing here knows about the page, the clock or the trailer.
-import { W, H, TOP, ROWS, at, Buf, hex, mix, mul, clamp, ease, span, bay, hash, noise, ramp, pick, stops, blend } from './buf.js';
+import { W, H, TOP, ROWS, at, Buf, hex, mix, mul, clamp, ease, span, bay, hash, noise, ramp, pick, stops, blend, far } from './buf.js';
 const { sin, cos, PI, hypot, abs, min, max, round, floor } = Math;
 const INK = hex('#1b1620');
 
@@ -147,7 +147,7 @@ export class Whale {
     this.beast(b, cx, cy, tilt, k);
     // your light: everything outside it falls to the dark, in steps
     const L = this.lamp, amb = 1 - .7 * d;
-    for (let y = TOP; y < H; y++) for (let x = 0; x < W; x++) { const r = hypot(x - L.x, y - L.y), f = clamp(1.16 - r / 92) * ease(L.on) * 1.25, v = min(1.3, amb * .9 + f * (1.1 - amb * .5)), i = at(x, y); b.d[i] = mul(b.d[i], floor(v * 7 + bay(x, y)) / 7); if (f > .5) b.d[i] = mix(b.d[i], hex('#ffe9b8'), (f - .5) * .12); }
+    for (let y = TOP; y < H; y++) for (let x = 0; x < W; x++) { const r = far(x - L.x, y - L.y), f = clamp(1.16 - r / 92) * ease(L.on) * 1.25, v = min(1.3, amb * .9 + f * (1.1 - amb * .5)), i = at(x, y); b.d[i] = mul(b.d[i], floor(v * 7 + bay(x, y)) / 7); if (f > .5) b.d[i] = mix(b.d[i], hex('#ffe9b8'), (f - .5) * .12); }
     for (const s of this.silt) b.tint(s.x, s.y, SILT[4], min(1, s.a) * .8);
     for (let i = 0; i < 70; i++) { const sp = 5 + hash(i, 3) * 9 + (this.d < 1 && L.on ? 60 * (.4 + hash(i, 4)) : 0); this.off ??= []; this.off[i] = (this.off[i] ?? TOP + hash(i, 5) * ROWS) - sp / 30; if (this.off[i] < TOP) this.off[i] += ROWS; if (this.off[i] < floorY) b.tint(hash(i, 6) * W + 3 * sin(t + i), this.off[i], hex('#cfe5e0'), .25 + hash(i, 7) * .5); }
     this.town(b, cx, floorY, k);

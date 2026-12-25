@@ -1,7 +1,7 @@
 // Three more places, all from the north: a mist to leave alone, a forest to
 // stop picking in, and ice to drill and read. Same contract as scenes.js, plus
 //   note   a line the place wants read (a key into WORDS), or null
-import { W, H, TOP, ROWS, at, Buf, hex, mix, mul, clamp, ease, span, bay, hash, noise, ramp, pick, stops, blend } from './buf.js';
+import { W, H, TOP, ROWS, at, Buf, hex, mix, mul, clamp, ease, span, bay, hash, noise, ramp, pick, stops, blend, far } from './buf.js';
 const { sqrt, sin, cos, PI, hypot, abs, min, max, round, floor } = Math;
 const INK = hex('#1b1620');
 
@@ -114,6 +114,7 @@ function layer(w) {
   for (let x = 0; x < W; x++) { const wv = w + 3 * sin(x / 40 + w / 90) + 2.4 * noise(x / 13, w / 30), yr = (wv / thick) % 1; let q = base + (yr < .28 ? -.55 : 0) + (noise(x / 10, w / 7) - .5) * 1.1, c = ICE[clamp(floor(q + bay(x, w)), 0, 7)];
     const l = [.3 * DEPTHS, .62 * DEPTHS].map(z => wv - z - 12); if (abs(l[0]) < 4) c = mix(c, hex('#4a4048'), .85 - abs(l[0]) * .13); if (abs(l[1]) < 16) c = mix(c, hex('#c08a62'), (.4 - abs(l[1]) * .02) * (hash(x, w) > .4)); if (k > .7 && hash(x, w) > .985) c = hex('#bfe9ff'); STRIP[w * W + x] = c; }
 }
+const NIGHT = ramp(['#0a1030', '#122049', '#1d3a63', '#2f5d78', '#5f8f93']);
 export class Ice {
   cap = 'ice'; note = null; done = false; t = 0; d = 0; mark = 0; read = 0; spin = 0; air = 0; bub = [];
   step(dt, ptr, say) {
@@ -126,8 +127,9 @@ export class Ice {
   }
   draw(b) {
     const cam = round(this.d * DEPTHS), t = this.t, top = 196; // where the snow surface sits on screen before drilling
+    const curl = cam < top - TOP ? Array.from({ length: W }, (_, x) => noise(x / 26 + t * .16, 2) * .6 + noise(x / 9 - t * .1, 5) * .4) : null;
     for (let y = TOP; y < H; y++) { const w = y + cam - top; // metres below the snow, near enough
-      if (w < 0) { for (let x = 0; x < W; x++) { const v = y + cam; let c = pick(ramp(['#0a1030', '#122049', '#1d3a63', '#2f5d78', '#5f8f93']), clamp((v - TOP) / (top - TOP)) * 1.02, bay(x, y)); const a = noise(x / 26 + t * .16, 2) * .6 + noise(x / 9 - t * .1, 5) * .4, au = clamp(1 - abs(v - 62 - 46 * a) / (30 + 26 * a)); if (au > 0) c = mix(c, v < 62 + 46 * a ? hex('#7a5ec0') : hex('#5ef0a8'), floor(au * (.5 + a) * 5 + bay(x, y)) / 7); if (hash(x, round(v) + 3) > .9965) c = hex('#fff6e0'); b.d[at(x, y)] = c; } continue; }
+      if (w < 0) { for (let x = 0; x < W; x++) { const v = y + cam; let c = pick(NIGHT, clamp((v - TOP) / (top - TOP)) * 1.02, bay(x, y)); const a = curl[x], au = clamp(1 - abs(v - 62 - 46 * a) / (30 + 26 * a)); if (au > 0) c = mix(c, v < 62 + 46 * a ? hex('#7a5ec0') : hex('#5ef0a8'), floor(au * (.5 + a) * 5 + bay(x, y)) / 7); if (hash(x, round(v) + 3) > .9965) c = hex('#fff6e0'); b.d[at(x, y)] = c; } continue; }
       layer(w); b.d.set(STRIP.subarray(w * W, w * W + W), at(0, y)); }
     if (cam < 260) this.camp(b, top - cam);
     // the hole, and the bright core standing in it
@@ -135,7 +137,7 @@ export class Ice {
     for (let y = y0; y < bit; y++) for (let x = 78; x < 103; x++) { const u = (x - 90) / 12; if (abs(u) > .8) { b.d[at(x, y)] = mix(b.d[at(x, y)], hex('#04101f'), .72); continue; } b.d[at(x, y)] = mix(b.d[at(x, y)], hex('#ffffff'), floor(clamp(.62 - abs(u + .25) * .7) * 5 + bay(x, y)) / 6); }
     const M = ramp(['#20242e', '#4b5361', '#8b95a3', '#d6dde2']); if (this.d < 1 || this.read === 0) { for (let y = bit - 28; y < bit + 6; y++) for (let d = -13; d <= 13; d++) { const e = y > bit - 2 ? 13 - (y - bit + 2) * .6 : 13; if (abs(d) <= e) b.px(90 + d, y, (floor(y + d * .5 + this.spin * 3) % 9 < 3 && y > bit - 20) ? M[0] : pick(M, .62 - d / 26, bay(d + 40, y))); } for (let i = 0; i < 5; i++) b.rect(79 + i * 5 + sin(this.spin + i) * 1.2, bit + 5, 3, 4, hex('#ffd98a')); for (let y = y0; y < bit - 28; y++) b.px(90, y, M[1]); }
     if (this.note) b.glow(90, bit - 6, 60, hex('#fff2c4'), .5); b.glow(90, bit, 34, hex('#ffe9b0'), .3 + .1 * sin(t * 9) * (this.d < 1));
-    const dk = clamp((this.d - .3) * 1.1); if (dk > 0) for (let y = TOP; y < H; y++) for (let x = 0; x < W; x++) { const r = hypot(x - 90, (y - 205) * .8), f = clamp(1 - dk * floor(clamp((r - 40) / 90) * 6 + bay(x, y)) / 7, .16); if (f < 1) { const i = at(x, y); b.d[i] = mul(b.d[i], f); } }
+    const dk = clamp((this.d - .3) * 1.1); if (dk > 0) for (let y = TOP; y < H; y++) for (let x = 0; x < W; x++) { const r = far(x - 90, (y - 205) * .8), f = clamp(1 - dk * floor(clamp((r - 40) / 90) * 6 + bay(x, y)) / 7, .16); if (f < 1) { const i = at(x, y); b.d[i] = mul(b.d[i], f); } }
     for (const [x, y, s] of this.bub) if (y > TOP) { const X = x + 4 * sin(t * 2 + s * 9), r = 1.4 + s * 3.4; b.glow(X, y, r * 3, hex('#8ff5ee'), .4); b.ring(X, y, r, hex('#c9fffa')); b.px(X - r * .4, y - r * .4, hex('#ffffff')); }
     if (this.mark === 2 && this.d >= 1 && !this.read) for (let i = 0; i < 16; i++) b.ring(80 + hash(i, 1) * 20, 190 + hash(i, 2) * 20, 1.4, hex('#c9fffa'));
   }

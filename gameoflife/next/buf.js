@@ -8,7 +8,9 @@ export let TOP = 0, ROWS = H;
 export function setTall(extra) { extra = Math.max(0, Math.min(90, Math.round(extra))); const was = TOP; TOP = -extra || 0; ROWS = H + extra; return was !== TOP; }
 export const at = (x, y) => (y - TOP) * W + x;
 
-export const hex = h => { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; };
+const HEX = new Map(), parse = h => { const n = parseInt(h.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; };
+export const hex = s => { let c = HEX.get(s); if (c === undefined) HEX.set(s, c = parse(s)); return c; }; // asked for inside every loop, so worked out once
+export const far = (a, b) => Math.sqrt(a * a + b * b); // hypot, without its price
 export const mix = (a, b, t) => {
   if (t <= 0) return a; if (t >= 1) return b;
   const r = (a & 255) + ((b & 255) - (a & 255)) * t, g = (a >> 8 & 255) + ((b >> 8 & 255) - (a >> 8 & 255)) * t,
