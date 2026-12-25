@@ -45,12 +45,19 @@ when you choose. A tram ride plays out inside the car, stop by stop.
 The trams run on HSL's real network. Every line and every stop is real, so
 when you ride the 4 to Katajanokka, that's where the 4 goes.
 
-- **Act 1: Helsinki.** Four runs, each opened by the one before. **Easy** is
-  a first shift, three plain parcels and a quiet city. **Medium** is a real
-  morning. **Hard** is the rush with one tram line halted. **Night** starts
-  at 23:00, and something is off about the trams. Every attempt is a fresh
-  shift: between jobs you pick a perk, and too many late drops lose it.
-- **The Long Shift.** An endless run, open after Easy: jobs keep coming
+- **The hours of the day.** Five runs, each opened by the one before.
+  **Morning** is three plain parcels and a quiet city. **Day** is the whole
+  city. **Afternoon** is the rush with one tram line halted. In the
+  **Evening** everybody is out. **Night** starts at 23:00, and something is
+  off about the trams. Every attempt is a fresh shift.
+- **Pack a bag, make a plan.** Twenty-three things to find. Good shoes pay
+  for every walk, a monthly pass for every ride, a lucky coin when a risk
+  works. Things of one colour make each other pay more, so three green ones
+  turn the long way round into the good one.
+- **The last job is waiting.** You know what it is from the first card: a
+  piano that does not walk, a wedding cake that loses a layer at every
+  change, the mayor's lunch.
+- **The Long Shift.** An endless run, open after Morning: jobs keep coming
   until three late drops or ten o'clock end it, and every clock is a little
   shorter than the last. Stars at 5, 10 and 15 jobs.
 - **No two shifts the same.** Every shift draws its day (the Helsinki
@@ -120,7 +127,7 @@ closes the map, the arrow keys walk the title's and the end card's buttons
     the game draws it, with an old tram, the SkyWheel and the courier, and
     the name on paper.
   - Twelve 1080 × 1920 stills:
-    - `00-title` (the four runs as a new player meets them)
+    - `00-title` (the runs as a new player meets them)
     - `01-dispatch`
     - `02-risk` (a choice with its odds)
     - `03-museum-tram`

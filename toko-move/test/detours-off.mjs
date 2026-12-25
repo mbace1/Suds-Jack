@@ -1,4 +1,4 @@
-// WITHOUT SIDE TRACKS, NOTHING MOVED (v4.0). A run that has no `detours` (EASY, the long
+// WITHOUT SIDE TRACKS, NOTHING MOVED (v4.0). A run that has no `detours` (MORNING, the long
 // shift, the missions, the daily and the week) deals the same cards for the same money
 // as v3.31 did: two thousand shifts, down to one number.
 //
@@ -17,7 +17,7 @@ const net = J.network(buildRealHelsinki(JSON.parse(readFileSync(new URL(here('ci
 // on purpose. The day's is v3.31's still.
 const PIN = { day: '53add65d1f3459c8', night: 'f77ca47e8b71b16f' };
 const hs = { day: createHash('sha256'), night: createHash('sha256') }; let n = 0;
-for (const run of [...RUNS, LONG, ...M.MISSIONS.map(m => M.missionRun(BY_ID[m.base || 'medium'], m, 3))]) for (let k = 1; k <= 45; k++) for (const who of ['careful', 'greedy', 'nosy', 'left']) {
+for (const run of [...RUNS.filter(r => r.id !== 'evening'), LONG, ...M.MISSIONS.map(m => M.missionRun(BY_ID[m.base || 'medium'], m, 3))]) for (let k = 1; k <= 45; k++) for (const who of ['careful', 'greedy', 'nosy', 'left']) {
   const { s } = play(J, net, run, 500 + k * 29, who); n++;
   hs[run.skin === 'night' ? 'night' : 'day'].update(JSON.stringify([run.id, s.log.map(e => [e.at, e.kind, e.label, e.price]), s.results, s.score, s.done, s.late, s.strikes, s.sold, s.perks, s.clock, !!s.failed])); }
 for (const k of ['day', 'night']) { const got = hs[k].digest('hex').slice(0, 16);

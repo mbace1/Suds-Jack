@@ -47,24 +47,31 @@
 
 import { ALL_IDS, farthest } from './secrets.js?v=3';
 export const RUNS = [
-  { id: 'easy', name: 'EASY', title: 'First shift', glyph: '①',
+  { id: 'easy', name: 'MORNING', title: 'First shift', glyph: '①',
     blurb: 'Three plain parcels, a generous clock, a quiet city.',
     target: 3, deadline: 1.5, cargo: ['documents', 'parts'], board: 'short', encounters: 1, places: ['stop', 'aboard'],
     moods: { opportunity: 3, info: 2, warning: 0, notice: 0 }, disruptions: 0,
     rush: 'off', weather: 'clear', cityDay: false, rival: false, sealed: false, par: 70,
     tones: { fun: 1 }, skies: ['clear'], cards: 3, perks: true, forks: [1] },
-  { id: 'medium', name: 'MEDIUM', title: 'A morning', glyph: '②',
-    blurb: 'Four jobs, every kind of parcel, the morning rush, and the city happening to you.',
+  { id: 'medium', name: 'DAY', title: 'The whole city', glyph: '②',
+    blurb: 'Four jobs, every kind of parcel, and the city happening to you.',
     target: 4, deadline: 1, cargo: null, encounters: 3, moods: null,
     rush: null, weather: null, cityDay: true, rival: true, sealed: true, reach: 16, par: 130, race: { pace: 1.05 },
     march: { every: 2, atMin: 12, minutes: [20, 32], recoverJobs: 2 }, perks: true, forks: [3], strikes: 3,
     tones: { fun: 3, risky: 1 }, skies: ['clear', 'rain', 'snow'], cards: 4 },
-  { id: 'hard', name: 'HARD', title: 'Rush hour, one line down', glyph: '③',
+  { id: 'hard', name: 'AFTERNOON', title: 'Rush hour, one line down', glyph: '③',
     blurb: 'Five jobs at the height of the rush, with one tram line halted.',
     target: 5, deadline: 0.9, cargo: null, encounters: 3, moods: { warning: 2, notice: 2 },
     headway: 0.6, rush: 'max', weather: null, cityDay: false,
     halt: { atMin: 10, recoverJobs: 2, minutes: [28, 44] }, rival: true, sealed: true, reach: 14, par: 160, race: { pace: 0.95 },
     tones: { risky: 3, fun: 1 }, skies: ['snow', 'rain'], cards: 5, perks: true, forks: [3], strikes: 3 },
+  // (v5.0; owner: "morning, day, afternoon, evening") the fourth of the day's runs: people are out, trams are fewer
+  { id: 'evening', name: 'EVENING', title: 'Everybody is out', glyph: '④',
+    blurb: 'Five jobs from 19:00. Hot food, long queues, and people with ideas.',
+    target: 5, deadline: 0.95, cargo: null, encounters: 3, moods: null,
+    startHour: 19, headway: 1.3, rush: 'off', weather: null, cityDay: false, rival: true, sealed: true, reach: 16, par: 165, race: { pace: 1 },
+    march: { every: 3, atMin: 12, minutes: [20, 32], recoverJobs: 2 },
+    tones: { fun: 2, risky: 2, scary: 0.5 }, skies: ['clear', 'rain', 'fog'], cards: 5, perks: true, forks: [3], strikes: 3 },
   { id: 'night', name: 'NIGHT', title: 'Last service', glyph: '☾',
     blurb: 'Five jobs from 23:00, half the trams, the lines lit like neon.',
     target: 5, deadline: 0.9, cargo: null, encounters: 3, moods: { info: 2, notice: 2, opportunity: 0.5 },
@@ -109,9 +116,20 @@ const SIDE = { deadline: 1.2, shiftMin: 120, express: { fee: 2, clock: 0.55 } };
 export const DETOUR_RUNS = {
   medium: { ...SIDE, par: 160, detours: { n: 3, fit: 0.95, pay: 1 } },
   hard: { ...SIDE, par: 185, detours: { n: 3, fit: 0.6, pay: 1.15 } },
+  evening: { ...SIDE, par: 195, detours: { n: 3, fit: 0.6, pay: 1.2 } },
   night: { ...SIDE, par: 205, detours: { n: 3, fit: 0.5, pay: 1.3 } },
 };
 export const withDetours = run => (DETOUR_RUNS[run?.id] ? { ...run, ...DETOUR_RUNS[run.id] } : run);
+// THE DAY'S FOUR RUNS CARRY A BAG (v5.0, bag.js and journey.js `kit`): opted into with withKit(), as the side
+// tracks are, so the daily, the week, the missions and NIGHT are what they were. `last` is which last jobs a run
+// has; the hour it starts at is the run's name.
+export const KIT_RUNS = {
+  easy: { kit: { last: ['piano', 'cake'] }, startHour: 7, par: 165 },
+  medium: { kit: { last: ['piano', 'cake', 'race'] }, startHour: 11, par: 235 },
+  hard: { kit: { last: ['race', 'mayor', 'across', 'piano'] }, startHour: 15, par: 290 },
+  evening: { kit: { last: ['cake', 'mayor', 'race', 'across'] }, startHour: 19, par: 310 },
+};
+export const withKit = run => (KIT_RUNS[run?.id] ? { ...run, ...KIT_RUNS[run.id] } : run);
 export const BY_ID = Object.fromEntries([...RUNS, LONG, HARDLIFE].map(r => [r.id, r]));
 export const ORDER = RUNS.map(r => r.id);
 // the runs beside the ladder, in the order the title lists them
@@ -125,11 +143,14 @@ const SAVED = [...ORDER, ...BESIDE.map(r => r.id)];
 // the wrong shape reads as a new player, never as a crash or a free unlock.
 const KEY = 'tokoMoveRuns';
 const store = () => { try { return globalThis.localStorage; } catch { return null; } };
-const clean = r => (r && typeof r === 'object') ? { done: r.done === true, stars: Math.max(0, Math.min(3, r.stars | 0)), best: Math.max(0, Number(r.best) || 0), plays: Math.max(0, r.plays | 0), ...(r.rating >= 1 && r.rating <= 5 ? { rating: Number(r.rating) } : {}) } : { done: false, stars: 0, best: 0, plays: 0 };
+const clean = r => (r && typeof r === 'object') ? { done: r.done === true, stars: Math.max(0, Math.min(3, r.stars | 0)), best: Math.max(0, Number(r.best) || 0), plays: Math.max(0, r.plays | 0), ...(r.rating >= 1 && r.rating <= 5 ? { rating: Number(r.rating) } : {}), ...(r.open === true ? { open: true } : {}) } : { done: false, stars: 0, best: 0, plays: 0 };
 export function loadRuns(s = store()) {
   let raw = {}; try { raw = JSON.parse(s?.getItem(KEY) || '{}'); } catch { raw = {}; }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
-  return Object.fromEntries(SAVED.map(id => [id, clean(raw[id])]));
+  const all = Object.fromEntries(SAVED.map(id => [id, clean(raw[id])]));
+  // (v5.0) EVENING came in between: whoever had NIGHT open before it keeps it open
+  if (!raw.evening && (all.hard.done || all.night.plays > 0 || all.night.done)) all.night.open = true;
+  return all;
 }
 function saveRuns(all, s = store()) { try { s?.setItem(KEY, JSON.stringify(all)); } catch {} }
 
@@ -164,7 +185,7 @@ export function memoryFor(s = store()) { const all = loadRuns(s); return { ...lo
 export function unlocked(id, all = loadRuns()) {
   if (BY_ID[id]?.opens) return all[BY_ID[id].opens]?.done === true;
   const i = ORDER.indexOf(id); if (i < 0) return false; if (i === 0) return true;
-  return all[ORDER[i - 1]]?.done === true;
+  return all[ORDER[i - 1]]?.done === true || all[id]?.open === true;
 }
 // The daily and the week: once NIGHT is cleared.
 export function extrasOpen(all = loadRuns()) { return all.night?.done === true; }

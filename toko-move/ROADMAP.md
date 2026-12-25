@@ -85,6 +85,11 @@ About half of every shift plays at the stop, and it still looks like a prototype
 The approved tram picture cuts cleanly into shelter, courier, passenger and tram;
 the same cutting gives the cards people to stand there.
 
+### The bag — SHIPPED, v5.0 (owner: "a real fun roguelike")
+
+The day's four runs are built, not only survived: `js/bag.js`, measured by `test/bag.mjs`. Next, if it is fun on a
+phone: the bag on the long shift and the daily (they are the old rules until then), then NIGHT.
+
 ### 6 · Night (shipped early: the street in v4.3, the secrets in v4.4, the zombies in v4.5, the guns, the drugs and the rest in v4.7)
 
 A hint in the first three Nights, then the lid comes off, then worse. The same

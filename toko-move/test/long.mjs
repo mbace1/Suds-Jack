@@ -1,6 +1,6 @@
 // THE LONG SHIFT (v3.26, runs.js LONG) in bare node: the endless run.
 //   · it is not a rung: the ladder is the four it was, and the long shift opens
-//     with EASY done, beside MEDIUM
+//     with MORNING done, beside DAY
 //   · it keeps going: jobs come until the strikes or the three-hour clock end
 //     it, and the deck never runs out (made cards fill what the written lack)
 //   · every job's clock is a little shorter than the last (`ramp`)
@@ -21,10 +21,10 @@ const mem = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null
 const net = J.network(buildRealHelsinki(JSON.parse(fs.readFileSync(new URL('../cities/helsinki.json', import.meta.url), 'utf8'))));
 
 // not a rung
-ok(ORDER.join() === 'easy,medium,hard,night' && !RUNS.includes(LONG) && BY_ID.long === LONG, 'the ladder is the four it was; the long shift sits beside it');
+ok(ORDER.join() === 'easy,medium,hard,evening,night' && !RUNS.includes(LONG) && BY_ID.long === LONG, 'the ladder is the day, morning to night; the long shift sits beside it');
 { const s = mem(); ok(!unlocked('long', loadRuns(s)), 'closed on a first visit');
   const r = record('easy', { delivered: 3, target: 3, late: 0, score: 10 }, s);
-  ok(unlocked('long', loadRuns(s)) && r.opened.includes('long'), 'open once EASY is done, and the end card says so');
+  ok(unlocked('long', loadRuns(s)) && r.opened.includes('long'), 'open once MORNING is done, and the end card says so');
   const a = record('long', { delivered: 7, target: 99, late: 3, score: 90, failed: true }, s), b = record('long', { delivered: 4, target: 99, late: 1, score: 40 }, s);
   ok(a.stars === 1 && a.newBest && loadRuns(s).long.best === 7 && b.stars === 0 && !b.newBest && loadRuns(s).long.best === 7 && loadRuns(s).long.plays === 2,
     'stars for how far it went, struck out or not; the best is jobs (7), and a shorter shift does not lower it'); }
@@ -65,6 +65,6 @@ ok(longShare({ results: ['ok', 'ok', 'late', 'ok', 'ok'], score: 88, stars: 1, p
   ok(drafts > 100 && mixed > 20 && bad === 0, `with the trade-offs opened, one is never the first button beside a plain perk (${mixed} mixed drafts of ${drafts})`); }
 { const won = pool => { let n = 0; for (let seed = 1; seed <= 60; seed++) { const s = J.newRun(net, { ...BY_ID.medium, perkPool: pool }, 7000 + seed); let st = 0; while (s.phase !== 'end' && st++ < 600) { J.card(net, s); J.choose(net, s, 0); } if (J.complete(s)) n++; } return n; };
   const plain = won(perkPool(0, 0)), opened = won(perkPool(0, 3));
-  ok(Math.abs(opened - plain) <= 5, `and tapping the first button is no worse off for having opened them: MEDIUM ${plain}/60 before, ${opened}/60 with all six`); }
+  ok(Math.abs(opened - plain) <= 5, `and tapping the first button is no worse off for having opened them: DAY ${plain}/60 before, ${opened}/60 with all six`); }
 console.log(`  long: reader ${JSON.stringify(band.reader)} · tapper ${JSON.stringify(band.left)} · careful ${JSON.stringify(band.careful)} · greedy ${JSON.stringify(band.greedy)}`);
 console.log(`long: ${n} checks passed`);

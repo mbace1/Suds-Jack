@@ -36,9 +36,10 @@ import { LINES, IN } from './detours.js?v=2';
 import { HARD_LINES } from './hardlife.js?v=1';
 import { LATE_LINES } from './late.js?v=2';
 import { GOODS_LINES } from './goods.js?v=1';
+import { BAG_LINES, BAG_PATTERNS, BOSSES } from './bag.js?v=1';
 import { SECRET_LINES } from './secrets.js?v=3';
 import { ZOMBIE_LINES } from './zombies.js?v=2';
-import { APP_LINES } from './app.js?v=5';
+import { APP_LINES } from './app.js?v=6';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 
@@ -67,14 +68,14 @@ export const FI = new Map(Object.entries({
   'Three deliveries before 08:15. Drops on the way are extra.': 'Kolme toimitusta ennen kello 8.15. Matkan varrelta saa lisää.',
   'Three deliveries before 00:15. Drops on the way are extra.': 'Kolme toimitusta ennen kello 0.15. Matkan varrelta saa lisää.',
   // v2.73: the ladder (runs.js)
-  'RUNS': 'TASOT', 'EASY': 'HELPPO', 'MEDIUM': 'KESKITASO', 'HARD': 'VAIKEA',
+  'RUNS': 'TASOT', 'MORNING': 'AAMU', 'DAY': 'PÄIVÄ', 'AFTERNOON': 'ILTAPÄIVÄ', 'EVENING': 'ILTA',
   // the long shift (v3.26)
   'THE LONG SHIFT': 'PITKÄ VUORO', '∞ LONG': '∞ PITKÄ', 'Until you drop': 'Kunnes uuvut', 'no end': 'ei loppua', 'THE LONG SHIFT AGAIN': 'PITKÄ VUORO UUDELLEEN',
   'Jobs keep coming. Every clock a little shorter than the last. Three late drops and it is over.': 'Keikkoja tulee koko ajan. Jokainen kello hieman edellistä lyhyempi. Kolme myöhästymistä ja se on ohi.',
   'the clock ended it': 'kello päätti sen', 'three late drops ended it': 'kolme myöhästymistä päätti sen', "Ten o'clock. The shift is over.": 'Kello on kymmenen. Vuoro on ohi.',
-  'First shift': 'Ensimmäinen vuoro', 'A morning': 'Aamu', 'Rush hour, one line down': 'Ruuhka-aika, yksi linja poikki', 'Last service': 'Viimeinen vuoro',
+  'First shift': 'Ensimmäinen vuoro', 'A morning': 'Aamu', 'The whole city': 'Koko kaupunki', 'Everybody is out': 'Kaikki ovat ulkona', 'Rush hour, one line down': 'Ruuhka-aika, yksi linja poikki', 'Last service': 'Viimeinen vuoro',
   'Three plain parcels, a generous clock, a quiet city.': 'Kolme tavallista pakettia, väljä aikataulu, hiljainen kaupunki.',
-  'Four jobs, every kind of parcel, the morning rush, and the city happening to you.': 'Neljä keikkaa, kaikenlaisia paketteja, aamuruuhka ja kaupunki, joka tapahtuu sinulle.',
+  'Four jobs, every kind of parcel, and the city happening to you.': 'Neljä keikkaa, kaikenlaisia paketteja, ja kaupunki, joka tapahtuu sinulle.',
   'Five jobs at the height of the rush, with one tram line halted.': 'Viisi keikkaa pahimpaan ruuhka-aikaan, ja yksi ratikkalinja on pysähdyksissä.',
   'Five jobs from 23:00, half the trams, the lines lit like neon.': 'Viisi keikkaa kello 23 alkaen, puolet ratikoista, ja linjat hehkuvat kuin neon.',
   'Four deliveries before 08:15. Drops on the way are extra.': 'Neljä toimitusta ennen kello 8.15. Matkan varrelta saa lisää.',
@@ -866,8 +867,8 @@ const PATTERNS = [
   [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\.?$/, (m, n, h, mm) => `${({ Three: 'Kolme', Four: 'Neljä', Five: 'Viisi' })[n]} toimitusta ennen kello ${Number(h)}.${mm}.`],
   // v2.73: the ladder — a run's name inside a line is translated with it
   [/^(\d+) jobs$/, '$1 keikkaa'],
-  [/^(MEDIUM|HARD|NIGHT) opens when (EASY|MEDIUM|HARD) is done$/, (m, a, b) => `${FI.get(a)} aukeaa, kun ${FI.get(b)} on suoritettu`],
-  [/^finish (EASY|MEDIUM|HARD|NIGHT) to open$/, (m, a) => `aukeaa, kun ${FI.get(a)} on suoritettu`],
+  [/^(DAY|AFTERNOON|EVENING|NIGHT) opens when (MORNING|DAY|AFTERNOON|EVENING) is done$/, (m, a, b) => `${FI.get(a)} aukeaa, kun ${FI.get(b)} on suoritettu`],
+  [/^finish (MORNING|DAY|AFTERNOON|EVENING|NIGHT) to open$/, (m, a) => `aukeaa, kun ${FI.get(a)} on suoritettu`],
   // v3.14 — missions (missions.js): a locked one, its jobs, a strike, the draft
   [/^finish (AINO'S MORNING|LOST AND FOUND|EAST OF THE BRIDGE|THE HARBOUR ROUND|THE STICKER) to open$/, (m, a) => `aukeaa, kun ${FI.get(a)} on suoritettu`],
   [/^Moped rent −€(\d+)$/i, (m, n) => (m === m.toUpperCase() ? `MOPON VUOKRA −€${n}` : `Mopon vuokra −€${n}`)], [/^cold (\d) of (\d)$/, 'kylmyys $1/$2'],
@@ -895,19 +896,18 @@ const PATTERNS = [
   [/^(two|three) late drops: the shift is lost$/, (m, k) => `${({ two: 'kaksi', three: 'kolme' })[k]} myöhästymistä: vuoro on menetetty`],
   [/^your build: (.+)$/, (m, a) => `kokoonpanosi: ${a.split(' · ').map(x => FI.get(x) || x).join(' · ')}`],
   [/^Mission · (.+) · (\d\d:\d\d)$/, (m, a, t) => `Tehtävä · ${FI.get(a) || a} · ${t}`],
-  [/^(EASY|MEDIUM|HARD|NIGHT) COMPLETE$/, (m, a) => `${FI.get(a)} SUORITETTU`],
-  [/^(EASY|MEDIUM|HARD|NIGHT|THE LONG SHIFT) IS OPEN$/, (m, a) => `${FI.get(a)} ON AUKI`],
+  [/^(MORNING|DAY|AFTERNOON|EVENING|NIGHT) COMPLETE$/, (m, a) => `${FI.get(a)} SUORITETTU`],
+  [/^(MORNING|DAY|AFTERNOON|EVENING|NIGHT|THE LONG SHIFT) IS OPEN$/, (m, a) => `${FI.get(a)} ON AUKI`],
   [/^Job (\d+) done\. Pick one for the rest of the shift\.$/, 'Keikka $1 tehty. Valitse yksi loppuvuoron ajaksi.'],
   [/^Jobs keep coming until (\d\d):(\d\d), each clock a little shorter than the last\. (Two|Three) late drops and it is over; between jobs, pick a perk\. Stars at ([\d, ]+) jobs\.$/,
     (m, h, mm, k, st) => `Keikkoja tulee kello ${+h}.${mm} asti, jokainen kello hieman edellistä lyhyempi. ${({ Two: 'Kaksi', Three: 'Kolme' })[k]} myöhästymistä ja se on ohi; keikkojen välissä valitse etu. Tähdet ${st} keikasta.`],
   [/^(\d+) jobs$/, '$1 keikkaa'], [/^(\d+) JOBS$/, '$1 KEIKKAA'], [/^best (\d+) jobs$/, 'ennätys $1 keikkaa'], [/^best (\d+)$/, 'ennätys $1'], [/^(\d+) for the next star$/, '$1 seuraavaan tähteen'],
   [/^(AINO'S MORNING|LOST AND FOUND|EAST OF THE BRIDGE|THE HARBOUR ROUND|THE STICKER|THE LAST TRAM) IS OPEN$/, (m, a) => `${FI.get(a)} ON AUKI`],
   [/^NEXT · (AINO'S MORNING|LOST AND FOUND|EAST OF THE BRIDGE|THE HARBOUR ROUND|THE STICKER|THE LAST TRAM)$/, (m, a) => `SEURAAVA · ${FI.get(a)}`],
-  [/^A NEW PERK: (.+)$/, (m, a) => `UUSI ETU: ${a}`],
-  [/^NEW IN EVERY DRAFT: (.+)$/, (m, a) => { const k = shouted().get(a); return `UUSI JOKA VALINTAAN: ${k ? FI.get(k).toUpperCase() : a}`; }],
-  [/^(EASY|MEDIUM|HARD|NIGHT) AGAIN$/, (m, a) => `${FI.get(a)} UUDESTAAN`],
-  [/^TRY (EASY|MEDIUM|HARD|NIGHT) AGAIN$/, (m, a) => `YRITÄ UUDESTAAN · ${FI.get(a)}`],
-  [/^deliver all (\d+) to complete (EASY|MEDIUM|HARD|NIGHT)$/, (m, n, a) => `toimita kaikki ${n}, niin ${FI.get(a)} on suoritettu`],
+  [/^A NEW PERK: (.+)$/, (m, a) => { const k = shouted().get(a); return `UUSI ETU: ${k ? FI.get(k).toUpperCase() : a}`; }],
+  [/^(MORNING|DAY|AFTERNOON|EVENING|NIGHT) AGAIN$/, (m, a) => `${FI.get(a)} UUDESTAAN`],
+  [/^TRY (MORNING|DAY|AFTERNOON|EVENING|NIGHT) AGAIN$/, (m, a) => `YRITÄ UUDESTAAN · ${FI.get(a)}`],
+  [/^deliver all (\d+) to complete (MORNING|DAY|AFTERNOON|EVENING|NIGHT)$/, (m, n, a) => `toimita kaikki ${n}, niin ${FI.get(a)} on suoritettu`],
   [/^([\d,]+) for the third star$/, '$1 pistettä kolmanteen tähteen'],
   [/^(\d) of 3 stars$/, '$1/3 tähteä'],
   [/^(\d) stars$/, '$1 tähteä'],
@@ -1047,6 +1047,13 @@ for (const [en, fi] of Object.entries({ 'HARD LIFE': 'KOVAA ELÄMÄÄ', '❄ HAR
   'HARD LIFE AGAIN': 'KOVAA ELÄMÄÄ UUDELLEEN', 'HARD LIFE AGAIN · A NEW SHIFT': 'KOVAA ELÄMÄÄ UUDELLEEN · UUSI VUORO', 'TRY HARD LIFE AGAIN': 'YRITÄ UUDELLEEN: KOVAA ELÄMÄÄ', 'HARD LIFE COMPLETE': 'KOVAA ELÄMÄÄ: SUORITETTU', 'HARD LIFE IS OPEN': 'KOVAA ELÄMÄÄ ON AUKI', 'HARD LIFE opens when MEDIUM is done': 'KOVAA ELÄMÄÄ aukeaa, kun KESKITASO on suoritettu',
   'every job delivered · and you still owe the moped': 'kaikki toimitettu · ja mopo on yhä maksamatta', 'the moped is paid': 'mopo on maksettu', 'moped rent': 'mopon vuokra', 'the moped is paid, and there is some left': 'mopo on maksettu, ja jotain jäi yli', 'A hired moped, small pay, slush. You start below zero. Put on another layer.': 'Vuokramopo, pieni palkka, loska. Aloitat miinukselta. Pue lisää päälle.' })) FI.set(en, fi);
 for (const [en, fi] of HARD_LINES.filter(([en]) => /road|tracks|path|shore|park|yards|tunnel/i.test(en) && en.length < 32)) FI.set(en.toUpperCase(), fi.toUpperCase());
+
+// v5.0: the bag (bag.js), both languages side by side; a line with euros in it is a pattern
+for (const [en, fi] of BAG_LINES) { FI.set(en, fi); FI.set(en.toUpperCase(), fi.toUpperCase()); }
+for (const [en, fi] of BAG_PATTERNS) PATTERNS.unshift([new RegExp('^' + reEsc(en).replace('\\{n\\}', '(\\d+)') + '$'), (m, n) => fi.replace('{n}', n)]);
+for (const B of Object.values(BOSSES)) PATTERNS.unshift([new RegExp('^' + reEsc(B.name[0]) + ', for (.+)\\. ' + reEsc(B.rule[0]) + '$'), (m, p) => `${B.name[1]} → ${p}. ${B.rule[1]}`]);
+PATTERNS.unshift([/^LAST JOB: (.+)$/, (m, a) => `VIIMEINEN KEIKKA: ${FI.get(a) || a}`], [/^BAG (\d+)\/(\d+)$/, 'LAUKKU $1/$2'], [/^THE BAG (\d+)\/(\d+)$/, 'LAUKKU $1/$2'], [/^Race her: (.+)$/, (m, a) => `Kisa: ${tr(a)}`]);
+for (const [en, fi] of Object.entries({ 'THE LAST JOB': 'VIIMEINEN KEIKKA', 'The last job': 'Viimeinen keikka', 'The last job, done right': 'Viimeinen keikka, hienosti hoidettu', 'NEW IN THE BAG': 'UUTTA LAUKKUUN', 'the bag': 'laukku', 'A sealed parcel': 'Sinetöity paketti', 'You beat the other courier. ×1.6': 'Ehdit ennen toista lähettiä. ×1.6', 'She got there first. ×0.5': 'Hän ehti ensin. ×0.5' })) FI.set(en, fi);
 
 // v4.0: the detours are written in both languages side by side (detours.js). A
 // line with blanks is a pattern; {in} is the place with its ending ("Kalliossa").

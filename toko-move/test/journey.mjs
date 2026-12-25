@@ -11,7 +11,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as J from '../js/journey.js';
-import { RUNS, BY_ID, LONG, withDetours } from '../js/runs.js';
+import { RUNS as LADDER, BY_ID, LONG, withDetours, withKit } from '../js/runs.js';
+// (v5.0) the rules under the bag: the daily, the week, the long shift, the missions and NIGHT play these. EVENING was
+// born with the bag; what the day's four runs are made of now is test/bag.mjs
+const RUNS = LADDER.filter(r => r.id !== 'evening');
 import { MISSIONS, missionRun } from '../js/missions.js';
 import { BOTS, play as shift, lossOf, tally as count } from './bots.mjs';
 import { buildRealHelsinki } from '../js/real-helsinki.js';
@@ -80,32 +83,32 @@ const play = (run, seed, who, watch = null) => shift(J, net, run, seed, who, { w
   J.choose(net, s, 1); ok(s.clock === J.REROLL_S && s.offer.to !== first, 'another is never the same drop');
   J.choose(net, s, 0); ok(s.job && s.job.limit > 0 && s.phase !== 'dispatch', 'taken: a job with a deadline'); }
 { let far = 0, near = 0; for (let k = 1; k <= 200; k++) { const s = J.newRun(net, BY_ID.easy, k), m = J.newRun(net, BY_ID.medium, k); near = Math.max(near, s.offer.best); far = Math.max(far, m.offer.best); }
-  ok(near < far, `EASY's short board sends you less far than MEDIUM's (${Math.round(near / 60)} vs ${Math.round(far / 60)} min)`);
-  ok(far <= BY_ID.medium.reach * 60, `MEDIUM never sends you past its reach (${Math.round(far / 60)} min)`); }
+  ok(near < far, `MORNING's short board sends you less far than DAY's (${Math.round(near / 60)} vs ${Math.round(far / 60)} min)`);
+  ok(far <= BY_ID.medium.reach * 60, `DAY never sends you past its reach (${Math.round(far / 60)} min)`); }
 ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals real parcels');
 { const seen = new Set(); for (let k = 1; k <= 120; k++) seen.add(J.newRun(net, BY_ID.easy, k).offer.cargo);
-  ok([...seen].every(c => BY_ID.easy.cargo.includes(c)), `EASY deals only its own parcels (${[...seen]})`); }
+  ok([...seen].every(c => BY_ID.easy.cargo.includes(c)), `MORNING deals only its own parcels (${[...seen]})`); }
 
 // ── 7. the halt (HARD): a family stops; route round it or wait it out
 { let met = 0, waited = 0, around = 0;
   for (let k = 1; k <= 60; k++) { const s = J.newRun(net, BY_ID.hard, 3000 + k); let steps = 0;
-    ok(s.halt && s.halt.until > s.halt.from, `HARD ${3000 + k}: a family is halted for a while`);
+    ok(s.halt && s.halt.until > s.halt.from, `AFTERNOON ${3000 + k}: a family is halted for a while`);
     while (s.phase !== 'end' && steps++ < 500) { const c = J.card(net, s);
       if (c.kind === 'halt') { met++; ok(c.text.includes(s.halt.family) && c.options[1].price === Math.round((s.halt.until - s.clock) / 10) * 10, 'the halt card names the family and prices the wait honestly');
         const i = k % 2; J.choose(net, s, i); if (i) { waited++; ok(s.halt.lifted && !J.halted(s, s.halt.family), 'waiting it out lifts it'); } else around++; continue; }
       J.choose(net, s, BOTS.reader(c, s)); } }
   ok(met >= 15 && waited && around, `the halt is met (${met} of 60 shifts), both ways out are taken`);
-  ok(['easy', 'night'].every(id => Array.from({ length: 20 }, (_, k) => J.newRun(net, BY_ID[id], 1 + k)).every(s => !s.halt)), 'EASY and NIGHT never halt a line'); }
+  ok(['easy', 'night'].every(id => Array.from({ length: 20 }, (_, k) => J.newRun(net, BY_ID[id], 1 + k)).every(s => !s.halt)), 'MORNING and NIGHT never halt a line'); }
 
 // ── 7b. the march (v3.16): a march on Mannerheimintie holds the lines that run along it
 { const fams = J.marchFamilies(net);
   ok(fams.join() === '1,2,4,10', `the lines along Mannerheimintie, Lasipalatsi to the Opera, read off the network (${fams.join(', ')})`);
   const med = Array.from({ length: 60 }, (_, k) => J.newRun(net, BY_ID.medium, 6000 + k)), marched = med.filter(s => s.halt);
-  ok(marched.length >= 20 && marched.length <= 40 && marched.every(s => s.halt.cause === 'march' && fams.includes(s.halt.family)), `MEDIUM: every other shift or so a march holds one of them (${marched.length} of 60)`);
+  ok(marched.length >= 20 && marched.length <= 40 && marched.every(s => s.halt.cause === 'march' && fams.includes(s.halt.family)), `DAY: every other shift or so a march holds one of them (${marched.length} of 60)`);
   ok(new Set(marched.map(s => s.halt.family)).size >= 2, `and not always the same line (${[...new Set(marched.map(s => s.halt.family))].join(', ')})`);
   const hard = Array.from({ length: 60 }, (_, k) => J.newRun(net, BY_ID.hard, 6000 + k));
   ok(hard.every(s => (s.halt.cause === 'march') === fams.includes(s.halt.family)) && hard.some(s => s.halt.cause === 'march') && hard.some(s => !s.halt.cause),
-    `HARD: its held line is the march when it is a Mannerheimintie line (${hard.filter(s => s.halt.cause === 'march').length} of 60), a plain halt otherwise`);
+    `AFTERNOON: its held line is the march when it is a Mannerheimintie line (${hard.filter(s => s.halt.cause === 'march').length} of 60), a plain halt otherwise`);
   let met = 0, rode = 0; for (const s0 of marched.slice(0, 20)) { const s = s0; let st = 0;
     while (s.phase !== 'end' && st++ < 400) { const c = J.card(net, s);
       if (c.kind === 'halt') { met++; ok(c.cause === 'march' && /^A march on Mannerheimintie, by the Parliament House\. The \S+ is halted\.$/.test(c.text) && c.text.includes(s.halt.family), 'the march card says where and which line'); }
@@ -131,7 +134,7 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
 // the six missions, four ways of playing (the first button, the second, the third,
 // and a scatter), a hundred seeds each
 { const M = await import('../js/missions.js');
-  const sets = [...RUNS, ...RUNS.slice(1).map(withDetours), ...M.MISSIONS.map(m => M.missionRun(BY_ID[m.base || 'medium'], m, 3))];   // the ladder with side tracks too (v4.0)
+  const sets = [...RUNS, ...RUNS.slice(1).map(withDetours), ...LADDER.filter(r => withKit(r) !== r).map(r => withKit(withDetours(r))), ...M.MISSIONS.map(m => M.missionRun(BY_ID[m.base || 'medium'], m, 3))];   // the ladder with side tracks too (v4.0), and with the bag (v5.0)
   const seen = {}, broken = [], stray = []; let steps = 0;
   for (const run of sets) for (let k = 1; k <= 100; k++) for (const pol of [0, 1, 2, 'r']) {
     const s = J.newRun(net, run, 8000 + k * 7, { memory: { runs: k % 5 } }); let st = 0;
@@ -177,7 +180,7 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
   ok(!bad.length, `every deck is the run's own: its tones, its weather, one buyer at most ${bad.slice(0, 2)}`);
   const only = (id, t) => { let n = 0; for (let k = 1; k <= 60; k++) n += J.newRun(net, BY_ID[id], 7000 + k).deck.filter(d => d.card.tone.every(x => x === t)).length; return n; };
   const scary = id => { let n = 0; for (let k = 1; k <= 60; k++) n += J.newRun(net, BY_ID[id], 7000 + k).deck.filter(d => d.card.tone.includes('scary')).length; return n; };
-  ok(only('easy', 'scary') === 0 && only('medium', 'scary') === 0 && only('easy', 'risky') === 0 && scary('night') > 150, `EASY is only ever fun, MEDIUM never only scary; NIGHT mostly is (${scary('night')} of 300)`); }
+  ok(only('easy', 'scary') === 0 && only('medium', 'scary') === 0 && only('easy', 'risky') === 0 && scary('night') > 150, `MORNING is only ever fun, DAY never only scary; NIGHT mostly is (${scary('night')} of 300)`); }
 { let seen = 0; const ids = []; play(BY_ID.medium, 8181, 'reader', (c, s) => { if (c.kind === 'story') { seen++; ids.push(s.pending.card.id); } });
   ok(seen >= 1 && new Set(ids).size === ids.length, `a story card is met, and never twice (${ids})`); }
 
@@ -217,7 +220,7 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
 // ── 12. the weather (ACT1.md §4): drawn from the run's skies; snow is slow
 //       walking and fuller trams; a walk wears the weather's stakes
 { const w = id => { const c = {}; for (let k = 1; k <= 120; k++) { const x = J.newRun(net, BY_ID[id], k).weather; c[x] = (c[x] || 0) + 1; } return c; };
-  ok(Object.keys(w('easy')).join() === 'clear', 'EASY is always clear');
+  ok(Object.keys(w('easy')).join() === 'clear', 'MORNING is always clear');
   for (const id of ['medium', 'hard', 'night']) ok(Object.keys(w(id)).every(x => BY_ID[id].skies.includes(x)) && Object.keys(w(id)).length === BY_ID[id].skies.length, `${id}: ${JSON.stringify(w(id))}`);
   const find = (id, sky) => { for (let k = 1; k < 500; k++) { const s = J.newRun(net, BY_ID[id], k); if (s.weather === sky) return s; } };
   const snow = find('medium', 'snow'), clear = find('medium', 'clear');
@@ -285,9 +288,9 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
 
 // ── 18. THE RIVAL, THE REGULARS, THE SEALED PARCEL (v3.5, ACT1.md §11)
 { const runTo = (s, pick = c => 0, max = 500) => { const outs = []; let steps = 0; while (s.phase !== 'end' && steps++ < max) { const c = J.card(net, s); if (!c) break; outs.push({ c, r: J.choose(net, s, pick(c, s)) }); } return outs; };
-  // the race: MEDIUM and HARD only, on one of the middle jobs, both ways
-  ok([...Array(20)].every((_, k) => J.newRun(net, BY_ID.easy, k + 1).rivalJob === -1 && J.newRun(net, BY_ID.night, k + 1).rivalJob === -1), 'no race on EASY or NIGHT');
-  ok([...Array(20)].every((_, k) => [1, 2].includes(J.newRun(net, BY_ID.medium, k + 1).rivalJob) && [1, 2].includes(J.newRun(net, BY_ID.hard, k + 1).rivalJob)), 'one race a run on MEDIUM and HARD, on a middle job');
+  // the race: DAY and AFTERNOON only, on one of the middle jobs, both ways
+  ok([...Array(20)].every((_, k) => J.newRun(net, BY_ID.easy, k + 1).rivalJob === -1 && J.newRun(net, BY_ID.night, k + 1).rivalJob === -1), 'no race on MORNING or NIGHT');
+  ok([...Array(20)].every((_, k) => [1, 2].includes(J.newRun(net, BY_ID.medium, k + 1).rivalJob) && [1, 2].includes(J.newRun(net, BY_ID.hard, k + 1).rivalJob)), 'one race a run on DAY and AFTERNOON, on a middle job');
   let card = null, won = 0, lost = 0, fair = true;
   for (const run of [BY_ID.medium, BY_ID.hard]) for (let k = 1; k <= 40; k++) for (const o of runTo(J.newRun(net, run, 4000 + k), (c, s) => BOTS[k % 2 ? 'reader' : 'left'](c, s))) {
     if (o.c.rival && !card) card = o.c;
@@ -301,9 +304,9 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
       const d = o.r.delivered; if (d?.regular && !d.late && !tipped) tipped = { d, keep: { ...s.keep.regulars } }; } }
   ok(!!named, `a job to a regular names them (${named})`);
   ok(!!tipped && tipped.d.tip > 0 && Object.values(tipped.keep).some(v => v > 3), `on time, a regular tips from their standing and it rises (tip €${tipped?.d.tip}, ${JSON.stringify(tipped?.keep)})`);
-  // the sealed parcel: from a fourth run, never on EASY, named by the kiosk or the line
+  // the sealed parcel: from a fourth run, never on MORNING, named by the kiosk or the line
   ok(J.newRun(net, BY_ID.medium, 9, { memory: { runs: 2 } }).sealedJob === -1 && J.newRun(net, BY_ID.easy, 9, { memory: { runs: 9 } }).sealedJob === -1 && J.newRun(net, BY_ID.medium, 9, { memory: { runs: 3 } }).sealedJob === 1,
-    'a sealed parcel from a fourth run, never on EASY');
+    'a sealed parcel from a fourth run, never on MORNING');
   let sealedCard = null, routeText = null, kiosk = null, aboard = null, notes = 0;
   for (let k = 1; k <= 60; k++) { const s = J.newRun(net, BY_ID.medium, 6000 + k, { memory: { runs: 4 } });
     for (const o of runTo(s, (c, st) => c.id === 'sealed' ? k % 2 : 0)) {
@@ -412,10 +415,10 @@ const N = 400, SEEDS = Array.from({ length: N }, (_, k) => 1000 + (k + 1) * 37),
 for (const run of RUNS) for (const who of Object.keys(BOTS)) band[`${run.id}.${who}`] = count(SEEDS.map(seed => play(run, seed, who).s));
 const won = (id, who) => 100 * band[`${id}.${who}`].won / N, pc = x => `${x % 1 ? x.toFixed(1) : x}%`;
 for (const who of Object.keys(BOTS)) console.log(`  ${who.padEnd(13)}${RUNS.map(r => { const b = band[`${r.id}.${who}`]; return `${r.id} ${pc(won(r.id, who))} (on time ${Math.round(100 * b.clean / N)}; lost ${b.strikes} strikes, ${b.clock} clock)`; }).join(' · ')}`);
-ok(Object.keys(BOTS).every(who => won('easy', who) >= 99), 'EASY: anyone completes it');
+ok(Object.keys(BOTS).every(who => won('easy', who) >= 99), 'MORNING: anyone completes it');
 // the ruling (DESIGN.md §6): base pressure does not fail a careful courier; the side tracks do
 ok(RUNS.every(r => won(r.id, 'careful') >= 97 && won(r.id, 'reader') >= 97), `a careful courier clears every rung, and so does one who reads the board (${RUNS.map(r => pc(won(r.id, 'careful'))).join(', ')})`);
-ok(['hard', 'night'].every(id => ['greedy', 'nosy'].every(who => won(id, 'careful') - won(id, who) >= 15)), `and on HARD and NIGHT the greedy and the nosy do not (${['hard', 'night'].map(id => `${pc(won(id, 'greedy'))} and ${pc(won(id, 'nosy'))}`).join('; ')})`);
+ok(['hard', 'night'].every(id => ['greedy', 'nosy'].every(who => won(id, 'careful') - won(id, who) >= 15)), `and on AFTERNOON and NIGHT the greedy and the nosy do not (${['hard', 'night'].map(id => `${pc(won(id, 'greedy'))} and ${pc(won(id, 'nosy'))}`).join('; ')})`);
 for (const r of RUNS) ok(won(r.id, 'reader') >= won(r.id, 'left') && won(r.id, 'careful') >= won(r.id, 'beginner'), `${r.id}: reading the board beats tapping left, and the time to the drop beats the cheapest hop`);
 for (const who of ['left', 'beginner']) ok(RUNS.every((r, i) => !i || won(r.id, who) < won(RUNS[i - 1].id, who)), `${who === 'left' ? 'the left-tapper' : 'a beginner'} is stopped higher up each rung (${RUNS.map(r => pc(won(r.id, who))).join(', ')})`);
 ok(lossOf({ failed: true, done: 5, target: 5 }) === 'strikes' && lossOf({ done: 2, target: 5 }) === 'clock' && lossOf({ done: 5, target: 5 }) === null, 'a loss has a cause: the strikes, or the clock');

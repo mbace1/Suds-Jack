@@ -101,7 +101,7 @@ Across play, unlock into the pool:
 - **weather**
 - **perks**
 
-(Exact unlock schedule TBD; perks and weather/day draws already exist in partial form — see gaps.)
+(Perks: a finished day run opens one more thing for the bag, the last job on time a second, twenty-three in all — v5.0. The rest TBD.)
 
 ---
 
@@ -193,7 +193,7 @@ Keep building on ACT1 unless a new decision replaces them:
 
 ### Decision 25 Dec 2026 — Night darker, the day runs deeper
 - **Mikael:** "night shift you discover you are moving organs, guns, drugs, etc / Overall darker. / Otherwise make the first runs (morning, day, afternoon, evening) feel like a real fun roguelike, currently it's still not that deep"
-- **Locks:** what Night's parcels are is **discovered**, and it is organs **and guns, drugs and the like** (names the "general shady packages" of 10 Nov); Night is darker in every part, look and words. *Built in v4.7 (`js/goods.js`).* The day runs are to be a real roguelike, and the owner names them by the hour.
+- **Locks:** what Night's parcels are is **discovered**, and it is organs **and guns, drugs and the like** (names the "general shady packages" of 10 Nov); Night is darker in every part, look and words. *Built in v4.7 (`js/goods.js`).* The day runs are to be a real roguelike, and the owner names them by the hour. *Built in v5.0 (`js/bag.js`): MORNING, DAY, AFTERNOON, EVENING; a run is a bag you fill, things of one colour pay more together, the last job is known from the first card.*
 
 ---
 
