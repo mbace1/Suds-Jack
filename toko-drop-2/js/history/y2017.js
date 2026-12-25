@@ -3,7 +3,7 @@ import {
   TAU, R, rr, cv, tone, MINT, sfx, g, CAM, world, box, disc, oval, line, word, gel, white, jel,
   mk, add, bits, sweep, chunks, shot, spit, hurt, walk, dashing, aimOf, near, herd, carve, thumb, vn, blink, STOPS,
   rend, clamp, hyp, pick, C2, once, K, setG, touch,
-} from './core.js?v=198';
+} from './core.js?v=199';
 {
   const Y17 = (y, z = 0) => 62 + y * 0.84 - z,
     B17 = [90, 60, 870, 480],

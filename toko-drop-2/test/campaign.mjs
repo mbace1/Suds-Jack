@@ -6,12 +6,13 @@
 //
 //   node test/campaign.mjs
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../js/sim/world.js?v=198';
-import { TUNING as T } from '../js/tuning.js?v=198';
-import { grade, rooms, isOpen, roomBodies, tiersFor } from '../js/sim/director/campaign.js?v=198';
-import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=198';
-import * as heatMod from '../js/sim/heat.js?v=198';
-import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=198';
+import { createWorld, step, api } from '../js/sim/world.js?v=199';
+import { TUNING as T } from '../js/tuning.js?v=199';
+import { grade, rooms, isOpen, roomBodies, tiersFor, keep, crowned, doorOpen } from '../js/sim/director/campaign.js?v=199';
+import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=199';
+import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=199';
+import * as heatMod from '../js/sim/heat.js?v=199';
+import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=199';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };
@@ -53,7 +54,7 @@ for (const r of rooms()) {
     check(`${tag}: ends with a grade`, !!end && ['S', 'A', 'B', 'C', 'D', 'F'].includes(end.grade), JSON.stringify(end));
     if (!end) continue;
     // a room graded on a share or on hits lasts its clock (an invincible hero cannot die in it; a heart can)
-    const timed = metricOf(R).name === 'time', heart = ['protect', 'escort'].includes(goalOf(R).type);
+    const timed = metricOf(R).name === 'time' || goalOf(R).boss, heart = ['protect', 'escort'].includes(goalOf(R).type);
     if (!timed && !heart) check(`${tag}: a room on the clock runs its whole clock`, Math.abs(end.time - L.duration) < 0.11 && end.outcome === 'clear', `${end.time} / ${L.duration}`);
     if (!timed && !heart) check(`${tag}: its own bodies arrive (children may add more)`, spawned >= known, `${spawned} / ${known}`);
     if (w.region) check(`${tag}: nothing leaves the region`, outside === 0, `${outside} body-steps outside`);
@@ -150,7 +151,7 @@ for (const r of rooms()) {
   check('without it, the heat stops at ×levels', heatMod.mult(w) === H.levels && w.heat < H.levels, String(w.heat));
   // v60: every world of the campaign has a room with a mutator, and only the three there are
   const KINDS = ['bank', 'coldgun', 'white'], mutOf = (id) => level(id).score?.mutators ?? [];
-  check('every campaign world has a room with a mutator', T.campaign.worlds.every((W) => W.rooms.some((r) => mutOf(r.id).length > 0)),
+  check('every campaign world has a room with a mutator', T.campaign.worlds.every((W) => W.last || W.rooms.some((r) => mutOf(r.id).length > 0)),
     T.campaign.worlds.map((W) => `${W.name}: ${W.rooms.filter((r) => mutOf(r.id).length).map((r) => r.id).join(',') || '—'}`).join('; '));
   check('every mutator a room names is one sim/heat.js knows', T.campaign.worlds.every((W) => W.rooms.every((r) => mutOf(r.id).every((m) => KINDS.includes(m)))));
   // v153 (owner: "campaign can use any world"): a room may name a look of its own. The rule the list keeps: a floor
@@ -163,7 +164,7 @@ for (const r of rooms()) {
     const wrong = all.filter(({ W, r }) => (lookOf(W, r) === 'grid') !== shaped(r.id)).map(({ W, r }) => `${r.id} (${lookOf(W, r)})`);
     check('a floor that is a shape or moves wears the grid, and a plain rectangle a place', wrong.length === 0, wrong.join(', '));
     const nGrid = all.filter(({ W, r }) => lookOf(W, r) === 'grid').length;
-    check('…which leaves every world of the campaign rooms of both kinds', T.campaign.worlds.every((W) => { const g = W.rooms.filter((r) => lookOf(W, r) === 'grid').length; return g > 0 && g < W.rooms.length; }), `${nGrid} of ${all.length} on the grid`);
+    check('…which leaves every world of the campaign rooms of both kinds', T.campaign.worlds.every((W) => { if (W.last) return true; const g = W.rooms.filter((r) => lookOf(W, r) === 'grid').length; return g > 0 && g < W.rooms.length; }), `${nGrid} of ${all.length} on the grid`);
     const worn = new Set(all.map(({ W, r }) => lookOf(W, r)));
     check('every arcade world is worn somewhere in the campaign', WORLDS.every((id) => worn.has(id)), WORLDS.filter((id) => !worn.has(id)).join(', '));
     check('a room on the grid keeps its world\'s own colours and rail', T.campaign.worlds.every((W) => W.base?.length === 3 && W.gridHi?.length === 3 && W.rail != null)); }
@@ -206,10 +207,17 @@ for (const r of rooms()) {
 
 {
   const all = rooms();
-  check('thirty-six rooms in six worlds of six', all.length === 36 && C.worlds.length === 6 && C.worlds.every((wd) => wd.rooms.length === 6));
-  // v46: each world walks its rooms from the easiest to the hardest, as the bot measured them
-  check('in every world the difficulty never falls from one room to the next', C.worlds.every((wd) => wd.rooms.every((r, i) => !i || level(r.id).plan.d >= level(wd.rooms[i - 1].id).plan.d)),
-    C.worlds.map((wd) => wd.rooms.map((r) => level(r.id).plan.d).join(' ')).join(' | '));
+  // v199: six worlds that end on their boss, and THE CORE, one room, after them. (Six by six, and each world a climb with
+  // no dips, until then: the owner's campaign is a roller coaster, so only its ends are held)
+  const D = (r) => level(r.id).plan.d, W6 = C.worlds.filter((wd) => !wd.last), isBoss = (r) => { const g = level(r.id).goal; return g.type === 'boss' || !!g.boss; };
+  check('thirty-nine rooms: six worlds of six to eight, and THE CORE, one room, last', all.length === 39 && W6.length === 6 && W6.every((wd) => wd.rooms.length >= 5 && wd.rooms.length <= 8) && C.worlds.at(-1).last && C.worlds.at(-1).rooms.length === 1,
+    C.worlds.map((wd) => wd.rooms.length).join(' '));
+  check('every world\'s last room, and no other, is its finale: a boss the game has', C.worlds.every((wd) => wd.rooms.every((r, i) => !!r.finale === (i === wd.rooms.length - 1)) && T.species[wd.rooms.at(-1).finale]) && all.filter((r) => r.finale).every(isBoss));
+  check('…and that boss is the one that comes', all.filter((r) => r.finale).every((r) => level(r.id).spawns.some((x) => speciesOf(x.type) === r.finale)), all.filter((r) => r.finale && !level(r.id).spawns.some((x) => speciesOf(x.type) === r.finale)).map((r) => r.id).join(' '));
+  check('seven finales, seven bosses', new Set(all.filter((r) => r.finale).map((r) => r.finale)).size === 7);
+  check('a finale is as hard as anything in its world, and no world opens on its hardest', C.worlds.every((wd) => wd.last || (Math.max(...wd.rooms.map(D)) === D(wd.rooms.at(-1)) && D(wd.rooms[0]) < D(wd.rooms.at(-1)))),
+    C.worlds.map((wd) => wd.rooms.map(D).join(' ')).join(' | '));
+  check('no two boss rooms in a row before the end', all.slice(1, -1).every((r, i) => !(isBoss(r) && isBoss(all[i]))));
   const types = all.map((r) => { const L = level(r.id), g = L.goal, m = L.mods ?? {}; return [g.type, g.metric, m.noGun && 'nogun', m.dash, m.ammo && 'ammo', m.flawless && 'flawless', m.escalate && 'esc', L.gates?.length && 'gates', (L.arena.shapes ?? []).map((p) => p.orbit ? 'orbit' : p.pulse?.mode ?? '').join('')].filter(Boolean).join('+'); });
   check('the goals and mods: at least twenty kinds of room', new Set(types).size >= 20, `${new Set(types).size}: ${[...new Set(types)].join(' | ')}`);
   // the strategy curve (CAMPAIGN_PLAN.md): THE SURFACE teaches one skill a room, all five — but room 1, which teaches
@@ -225,6 +233,42 @@ for (const r of rooms()) {
   check('every room says what it teaches and how hard it is', all.every((r) => { const P = level(r.id).plan; return P && P.d >= 1 && P.d <= 10 && P.teaches; }));
   check('the first room is open, the second is not', isOpen(0, {}) && !isOpen(1, {}));
   check('an F does not open the next; a C does', !isOpen(1, { [all[0].id]: { grade: 'F' } }) && isOpen(1, { [all[0].id]: { grade: 'C' } }));
+  // ── v199: a world's boss does not hold the door for ever ──
+  const i7 = all.findIndex((r) => r.finale), fin = all[i7], F = (n, grade = 'F') => ({ [fin.id]: { grade, fails: n } }), N = C.door.fails;
+  check(`the door: a boss that has taken ${N} F's lets the next world open, and one fewer does not`, isOpen(i7 + 1, F(N)) && !isOpen(i7 + 1, F(N - 1)) && doorOpen(F(N), fin) && !doorOpen(F(N, 'D'), fin));
+  check('…only its first room, and only a finale has one', !isOpen(i7 + 2, F(N)) && !isOpen(1, { [all[0].id]: { grade: 'F', fails: 99 } }));
+  check('…and HARD PAIN\'s needs the room behind it cleared on the normal route', !isOpen(i7 + 1, F(N), {}) && isOpen(i7 + 1, F(N), { [all[i7 + 1].id]: { grade: 'D' } }));
+
+  // ── v199: a save from before the list changed keeps what it had (campaign.was: the 36 of v198) ──
+  const was = C.was.flat(), G = (ids, g) => Object.fromEntries(ids.map((id) => [id, { grade: g, pts: 1 }])), openOf = (p, n = null) => all.filter((_, i) => isOpen(i, p, n)).map((r) => r.id);
+  check('the 36 rooms of v198 are all still in the list', was.length === 36 && was.every((id) => all.some((r) => r.id === id)), was.filter((id) => !all.some((r) => r.id === id)).join(' '));
+  for (const [tag, ids, g] of [['empty', [], 'C'], ['halfway', was.slice(0, 17), 'B'], ['all 36', was, 'C'], ['all 36 at S', was, 'S']]) {
+    const old = G(ids, g), p = keep(old), had = was.filter((id, i) => ids.length && i <= ids.length);
+    check(`save, ${tag}: every room it had open is open`, had.every((id) => openOf(p).includes(id)), had.filter((id) => !openOf(p).includes(id)).join(' '));
+    check(`save, ${tag}: no grade moved`, ids.every((id) => p[id].grade === g && p[id].pts === 1) && Object.keys(old).length === ids.length);
+    check(`save, ${tag}: its crowns are kept`, C.was.every((w, k) => crowned(k, p) === (ids.length === 36 && g === 'S')));
+    check(`save, ${tag}: kept again, it is the same`, JSON.stringify(keep(p)) === JSON.stringify(p));
+    const h = keep(old, p);
+    check(`save, ${tag}, HARD PAIN: the same rooms are open there`, had.filter((id) => ids.includes(id)).every((id) => openOf(h, p).includes(id)));
+  }
+  check('an empty save opens the first room and nothing else', openOf(keep({})).join() === all[0].id && !Object.keys(keep({})).length);
+  const mid = keep(G(all.slice(0, 9).map((r) => r.id), 'C'));
+  check('a room stays open once it has been', openOf({ ...mid, [all[8].id]: { grade: 'F' } }).includes(all[9].id));
+
+  // ── v199: a hit costs in every boss room, and the numbers on the card add up ──
+  for (const id of ['kerb', 'the-core']) {
+    const cost = 1 - (1 - C.points.endure.hit) ** 3, ends = [0, 3].map((hits) => {
+      const w = createWorld({ seed: 9, mode: 'campaign', room: roomOf(id) }); let e = null, n = 0;
+      while (!w.over && n++ < 95 / dt) {
+        w.hero.invinc = 1e9;
+        if (w.gels.some((g) => g.alive && g.isBoss)) { w.score = 10000; w.hits = hits; for (const g of w.gels.slice()) if (g.alive && g.isBoss) api.kill(w, g); w.score = 10000; }
+        step(w, IDLE); for (const x of w.events) if (x.type === 'roomEnd') e = x;
+      }
+      return { w, e }; });
+    const [a, b] = ends.map((x) => x.w.endureParts);
+    check(`${id}: three hits take ${Math.round(100 * cost)}% of what the room paid`, ends.every((x) => x.e?.outcome === 'clear') && !!a && !!b && a.lost === 0 && a.play + a.time > 0 && Math.abs(b.lost / (b.play + b.time) - cost) < 1e-3, JSON.stringify([ends[0].e, a, b]));
+  }
+  check('a boss room\'s own numbers are for a room that is in the list', Object.keys(BOSS_KINDS.rooms).every((id) => all.some((r) => r.id === id)));
 }
 {
   const a = createWorld({ seed: 11, mode: 'campaign', room: roomOf('rink') }), b = createWorld({ seed: 11, mode: 'campaign', room: roomOf('rink') });
@@ -270,7 +314,7 @@ for (const r of rooms()) {
   const run = (id, s, inp = IDLE, w = createWorld({ seed: 5, mode: 'campaign', room: roomOf(id) })) => { w.hero.invinc = 1e9; const log = []; for (let i = 0; i < s / dt && !w.over; i++) { step(w, inp); log.push(...w.events); } return { w, log }; };
   check('THE SURFACE keeps no rule', !createWorld({ seed: 5, mode: 'campaign', room: roomOf('gate-run') }).rule);
   const kinds = T.campaign.worlds.map((wd) => wd.rule).join(',');
-  check('the worlds own current, sweep, dark, slip, updraft, in 1.x\'s order', kinds === ',current,sweep,dark,slip,updraft', kinds);
+  check('the worlds own current, sweep, dark, slip, updraft, in 1.x\'s order, and THE CORE none (its stages turn them all)', kinds === ',current,sweep,dark,slip,updraft,', kinds);
   {
     // THE WELL: an idle hero drifts with the current, a third of a body's speed
     const { w } = run('undertow', 3);

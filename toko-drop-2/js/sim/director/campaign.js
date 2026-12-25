@@ -12,13 +12,13 @@
 // and w.over, as a death does. What the room ASKS — its goal and its mods —
 // is sim/challenge.js (CAMPAIGN_PLAN.md); `fail` is a room whose clock ran
 // out on a goal it did not meet. Every number is TUNING.campaign.
-import { kindOf } from '../species/bosskit.js?v=198';
-import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=198';
-import { holdRoom } from '../bossfight.js?v=198';
-import { fairPoint } from '../fairspawn.js?v=198';
-import { TUNING } from '../../tuning.js?v=198';
-import * as challenge from '../challenge.js?v=198';
-import * as heat from '../heat.js?v=198';
+import { kindOf } from '../species/bosskit.js?v=199';
+import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=199';
+import { holdRoom } from '../bossfight.js?v=199';
+import { fairPoint } from '../fairspawn.js?v=199';
+import { TUNING } from '../../tuning.js?v=199';
+import * as challenge from '../challenge.js?v=199';
+import * as heat from '../heat.js?v=199';
 
 const T = TUNING, C = T.campaign, ORDER = ['F', 'D', 'C', 'B', 'A', 'S'];   // v157: D, a clear under C
 
@@ -68,11 +68,37 @@ export function rooms() {
 }
 // a room is open when the one before it has a grade above F. A HARD room
 // (v49) also needs its own room cleared on the normal route (`normal`, that
-// route's progress): you play a room before you play it hard
+// route's progress): you play a room before you play it hard.
+// v199: and it is open when it has ever been (`_open`, below) or a room past it has been cleared, so a list that
+// changes never shuts one; and a world's last room, its boss, opens the next world after `door.fails` F's
 const passed = (progress, id) => { const g = progress?.[id]?.grade; return !!g && g !== 'F'; };
+export const doorOpen = (progress, r) => !!r?.finale && !passed(progress, r.id) && (progress?.[r.id]?.fails ?? 0) >= C.door.fails;
 export function isOpen(i, progress, normal = null) {
-  if (normal && !passed(normal, rooms()[i]?.id)) return false;
-  return i === 0 || passed(progress, rooms()[i - 1]?.id);
+  const all = rooms(), r = all[i], was = all[i - 1];
+  if (!r || (normal && !passed(normal, r.id))) return false;
+  return i === 0 || passed(progress, was.id) || doorOpen(progress, was)
+    || !!progress?._open?.includes(r.id) || all.slice(i).some((x) => passed(progress, x.id));
+}
+// is a world all S (its crown), or was it ever (a crown is not lost when a world gets a new room)
+export const crowned = (world, progress) => !!progress?._crown?.includes(world)
+  || rooms().filter((r) => r.world === world).every((r) => progress?.[r.id]?.grade === 'S');
+
+// A save as it is kept (v199): beside its grades, every room it has open and every world it has crowned. `progress`
+// from before v199 has neither, so what the list of that day had open and crowned is worked out first. The same
+// object back when there is nothing to keep
+export function keep(progress, normal = null) {
+  if (!Object.keys(progress ?? {}).some((k) => k[0] !== '_')) return progress;
+  const p = { ...progress }, open = new Set(p._open ?? []), crown = new Set(p._crown ?? []);
+  if (!p._open) {
+    const flat = C.was.flat();
+    flat.forEach((id, i) => { if ((i === 0 || passed(p, flat[i - 1])) && (!normal || passed(normal, id))) open.add(id); });
+    C.was.forEach((ids, k) => { if (ids.every((id) => p[id]?.grade === 'S')) crown.add(k); });
+  }
+  p._open = [...open];
+  rooms().forEach((r, i) => { if (isOpen(i, p, normal)) open.add(r.id); });
+  C.worlds.forEach((_, k) => { if (crowned(k, p)) crown.add(k); });
+  p._open = [...open]; p._crown = [...crown].sort((a, b) => a - b);
+  return p;
 }
 
 export default {
@@ -129,6 +155,14 @@ function endure(w, H, P, hard) {
   w.score = Math.round((play + time) * keep);
   w.endureParts = { play, time, cut: Math.round(cut * 10) / 10, hits, lost: play + time - w.score };
 }
+// v199: the rooms whose boss is READ are graded the same way: the seconds left on the clock, and `endure.hit` of it all
+// for every hit taken. They paid the seconds alone, so a run that scraped through on its last life scored what a clean
+// one did, and an S said nothing
+function readRoom(w, left, P, hard) {
+  const play = w.score, hits = w.hits || 0, time = Math.round(left * P.timeLeft * hard);
+  w.score = Math.round((play + time) * Math.pow(1 - P.endure.hit, hits));
+  w.endureParts = { play, time, left, hits, lost: play + time - w.score };
+}
 
 export function end(w, outcome) {
   const d = w.dir, R = w.room;
@@ -140,6 +174,7 @@ export function end(w, outcome) {
     const P = C.points, hard = !!R.hard ? T.revenge.scoreMult : 1;
     const H = w.hold?.endure ? w.hold : null;
     if (H) endure(w, H, P, hard);
+    else if (w.ch?.goal?.type === 'boss') readRoom(w, Math.max(0, Math.floor(d.duration - d.t)), P, hard);
     else if (d.duration - d.t > 1e-6 && challenge.TIMED.has(w.ch?.goal?.type)) w.score += Math.round(Math.floor(d.duration - d.t) * P.timeLeft * hard);
     if (w.ch?.heart) w.score += Math.round(P.heart * Math.max(0, w.ch.heart.hp) / w.ch.heart.max * hard);
     heat.bank(w);

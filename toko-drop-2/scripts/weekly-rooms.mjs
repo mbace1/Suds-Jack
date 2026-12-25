@@ -19,9 +19,9 @@
 //   node scripts/weekly-rooms.mjs --from 2026-12-21 --relines orbit,breath  (v192) those rooms' spawns were edited: the weeks
 //     from then on that hold one keep their rooms and twists and have their lines measured again (daily-rooms.mjs the same)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { TUNING as T } from '../js/tuning.js?v=198';
-import { dailySeed } from '../js/sim/rng.js?v=198';
-import { weekLevel, weekOf, WEEK_ROOMS } from '../js/sim/weekly.js?v=198';
+import { TUNING as T } from '../js/tuning.js?v=199';
+import { dailySeed } from '../js/sim/rng.js?v=199';
+import { weekLevel, weekOf, WEEK_ROOMS } from '../js/sim/weekly.js?v=199';
 import { SKILLS, LINE_SKILLS, prng } from './bot.mjs';
 import { scoreLines } from './lines.mjs';
 import { play, BAND, BOSSES, twistsFor, lookFor, roomLines, strategyPays } from './room-play.mjs';
@@ -29,7 +29,8 @@ import { play, BAND, BOSSES, twistsFor, lookFor, roomLines, strategyPays } from 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
 const FROM = weekOf(opt('--from', new Date().toISOString().slice(0, 10))), WEEKS = +opt('--weeks', 2);
 const SEEDS = +opt('--seeds', 16), SSEEDS = +opt('--strategy-seeds', 12), DRY = args.includes('--dry');
-const OUT = new URL('../levels/weekly.json', import.meta.url);
+// (v199: --to and --out, so a long --relines can run as a few processes, each a stretch of weeks into a file of its own)
+const OUT = opt('--out', null) ?? new URL('../levels/weekly.json', import.meta.url), TO = opt('--to', '9999-12-31');
 const SLOTS = ['low', 'mid', 'high', 'show'];   // then the boss
 
 // one chain, played through by one skill one way round: the five rooms with the lives carried; where it broke
@@ -68,7 +69,7 @@ if (RE) {
   const seen = new Map(), at = (id) => Object.values(BAND).flat().concat(BOSSES).find((b) => b.id === id); let n = 0;
   const say = (p) => `sharp ${Math.round(p.sharp * 100)}% avg ${Math.round(p.average * 100)}% rough ${Math.round(p.rough * 100)}%`;
   for (const e of old?.weeks ?? []) {
-    if (e.week < FROM || !e.rooms.some((r) => RE.includes(r.base))) continue;
+    if (e.week < FROM || e.week > TO || !e.rooms.some((r) => RE.includes(r.base))) continue;
     e.rooms.forEach((r, i) => {
       if (!RE.includes(r.base)) return;
       const b = at(r.base), key = `${r.base}+${r.twist}`;

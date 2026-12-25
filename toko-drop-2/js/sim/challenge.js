@@ -25,7 +25,9 @@
 //                                                 each); out of it, it drains `drain` a second
 //           { "type": "boss" }                    put down the boss
 //           { "type": "gauntlet", "stages": [{ "at": 0, "rule": "current" }, …] }
-//                                                 last the clock while the rule changes
+//                                                 last the clock while the rule changes. v199: a stage may
+//                                                 `clear` the floor as it starts, and with `boss: true` the
+//                                                 room is won by the boss that lands after it, not the clock
 //   "mods": { "flawless": true }   one hit ends the room
 //           { "noGun": true }      no gun (the gates, the dash, nothing else)
 //           { "dash": "cut" }      the dash cuts, whatever the title says
@@ -40,11 +42,11 @@
 //   chStep   { what, n, of }   progress the HUD reads: a gate, a lit body, an orb
 //   heart    { hp, x, z }      the heart was hurt
 // Pure: no DOM, no clock, w.rng only.
-import { TUNING } from '../tuning.js?v=198';
-import { levelShape, KIND } from './shape.js?v=198';
-import * as pickups from './pickups.js?v=198';
-import * as rules from './rules.js?v=198';
-import * as heat from './heat.js?v=198';
+import { TUNING } from '../tuning.js?v=199';
+import { levelShape, KIND } from './shape.js?v=199';
+import * as pickups from './pickups.js?v=199';
+import * as rules from './rules.js?v=199';
+import * as heat from './heat.js?v=199';
 
 const T = TUNING, C = T.campaign, P = C.points, HG = T.heat.goal;
 // a room's goal taken pays its points × the heat, and heats you (v51)
@@ -135,7 +137,12 @@ export function step(w, dt, api) {
   if (ch.stages) {
     let s = ch.stage;
     while (s + 1 < ch.stages.length && ch.stages[s + 1].at <= ch.t + 1e-9) s++;
-    if (s !== ch.stage) { ch.stage = s; rules.setKind(w, ch.stages[s].rule ?? null); w.events.push({ type: 'chStep', what: 'stage', n: s + 1, of: ch.stages.length }); }
+    if (s !== ch.stage) {
+      ch.stage = s;
+      // (the floor cleared: popped, not killed: no score, no split, no corpse fire, as a boss's end does)
+      if (ch.stages[s].clear) { for (const g of w.gels.slice()) if (g.alive && !g.isBoss) api.pop(w, g); for (const b of w.bullets) if (!b.hero) b.dead = true; w.events.push({ type: 'floorClear' }); }
+      rules.setKind(w, ch.stages[s].rule ?? null); w.events.push({ type: 'chStep', what: 'stage', n: s + 1, of: ch.stages.length });
+    }
   }
 
   // ORDER: the lowest-numbered live body is lit; the rest cannot be hurt
@@ -224,7 +231,7 @@ export function onKill(w, g) {
   const G = ch.goal;
   if (G.type === 'order' && g.order != null) { ch.n++; w.events.push({ type: 'chStep', what: 'order', n: ch.n, of: ch.of }); }
   if (G.type === 'hunt' && g.kind === speciesOf(G.kind)) { ch.n++; take(w, P.hunt); w.events.push({ type: 'chStep', what: 'hunt', n: ch.n, of: ch.of }); }
-  if (G.type === 'boss' && g.isBoss) ch.bossDown = (ch.bossDown || 0) + 1;
+  if ((G.type === 'boss' || G.boss) && g.isBoss) ch.bossDown = (ch.bossDown || 0) + 1;
 }
 
 // a gate dashed through (pickups.js)
@@ -318,6 +325,7 @@ export function squeezeStep(w, dt) {
   }
 }
 
+const bossIsDown = (w, ch, d) => (ch.bossDown || 0) > 0 && !d.queue.some((q) => q.boss) && !w.gels.some((g) => g.alive && g.isBoss);
 // is the room won, lost or going on (null)
 function outcome(w) {
   const ch = w.ch, G = ch.goal, d = w.dir;
@@ -335,12 +343,13 @@ function outcome(w) {
     case 'hunt': won = ch.n >= ch.of; break;
     case 'combo': won = ch.best >= G.streak; break;
     case 'collect': won = ch.n >= ch.of; break;
-    case 'boss': won = (ch.bossDown || 0) > 0 && !d.queue.some((q) => q.boss) && !w.gels.some((g) => g.alive && g.isBoss); break;   // the boss, not its adds
+    case 'gauntlet': won = !!G.boss && bossIsDown(w, ch, d); break;
+    case 'boss': won = bossIsDown(w, ch, d); break;   // the boss, not its adds
   }
   if (won) return 'clear';
   // too many orbs gone out for the room's need to be met
   if (ch.orbs && ch.orbs.length - ch.lost < ch.of) { ch.why = 'orbs'; return 'fail'; }
-  if (d.t >= d.duration - 1e-9) { if (TIMED.has(G.type) || G.type === 'escort') { ch.why = 'clock'; return 'fail'; } return 'clear'; }
+  if (d.t >= d.duration - 1e-9) { if (TIMED.has(G.type) || G.type === 'escort' || G.boss) { ch.why = 'clock'; return 'fail'; } return 'clear'; }
   return null;
 }
 
