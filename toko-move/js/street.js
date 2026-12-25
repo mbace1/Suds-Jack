@@ -40,8 +40,8 @@ const boxed = b => css({ left: pct(b[0]), top: pct(b[1]), width: pct(b[2]), heig
 const layer = (file, cls = '', style = '', extra = '') => `<div class="L ${cls}" style="background-image:url(${DIR}/${file}.webp)${style ? ';' + style : ''}"${extra}></div>`;
 const wall = (name, colour) => (colour ? `<div class="L wall" style="background-color:${colour};-webkit-mask-image:url(${DIR}/wall-${name}.webp);mask-image:url(${DIR}/wall-${name}.webp)"></div>` : '');
 const light = w => (w === 'rain' || w === 'snow' ? `-${w}` : '');
-export function streetHtml({ at, weather = 'clear', boxes = null, night = false, moon = false, twin = false }) {
-  if (night) return nightHtml({ at, weather, boxes, moon, twin });
+export function streetHtml({ at, weather = 'clear', boxes = null, night = false, moon = false, twin = false, mob = false }) {
+  if (night) return nightHtml({ at, weather, boxes, moon, twin, mob });
   const k = light(weather), [far, red, near] = k === '-snow' ? [null, null, null] : wallsOf(at), land = boxes?.land?.[at];
   return `<div class="L sky ${esc(weather)}"></div>${k ? '' : layer('clouds', 'clouds')}`
     + (land ? layer(`land-${at}`, 'land', boxed(land), ` data-land="${at}"`) : '')
@@ -51,10 +51,14 @@ export function streetHtml({ at, weather = 'clear', boxes = null, night = false,
     + layer('courier', 'courier', boxed([392 / 1024, 660 / 1024, 128 / 1024, 220 / 1024]));
 }
 // ── after eleven ──
+// (v4.5) the zombies, round the courier: [who, the feet's x and y, how big, facing left], far ones first; the last two stand in front.
+// Their pictures are 150 × 200 with the feet at 62, 192 (tools/night_zombies.py), and a flip turns about the feet
+export const MOB = [['hood', 392, 716, .62, 1], ['coat', 206, 744, .7, 0], ['fold', 516, 772, .74, 1], ['hair', 350, 806, .86, 0], ['shoe', 566, 862, .95, 1], ['fold', 226, 852, .95, 0]];
+const mobHtml = front => MOB.filter(z => (z[2] > 850) === front).map(([who, x, y, k, left], i) => layer(`zombie-${who}-night`, `zombie z${(i + (front ? 4 : 0)) % 6}${left ? ' left' : ''}`, at4(x - 62 * k, y - 192 * k, 150 * k, 200 * k))).join('');
 const TWIN = [700, 640, 62];
 const SIGNS = ['BAARI', 'GRILLI', 'KEBAB', 'SAUNA', 'KIOSKI', 'KARAOKE'], signOf = at => SIGNS[[...String(at)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % SIGNS.length];
 const at4 = (x, y, w, h) => css({ left: pct(x / 1024), top: pct(y / 1024), width: pct(w / 1024), height: pct(h / 1024), right: 'auto', bottom: 'auto' });
-function nightHtml({ at, weather, boxes, moon, twin }) {
+function nightHtml({ at, weather, boxes, moon, twin, mob }) {
   const k = weather === 'snow' ? '-snow' : '', [far, red, near] = wallsOf(at), land = boxes?.land?.[at], word = signOf(at);
   return `<div class="L sky dark ${esc(weather)}"></div>${weather === 'clear' || moon ? `<div class="L stars"></div>` : ''}${moon ? `<div class="L moon" style="${at4(604, 78, 74, 74)}"></div>` : ''}`
     + (land ? layer(`land-${at}`, 'land', boxed(land), ` data-land="${at}"`) : '')
@@ -66,8 +70,8 @@ function nightHtml({ at, weather, boxes, moon, twin }) {
     // somebody in the lit window, now and then
     + `<svg class="L watcher" style="${at4(35, 34, 56, 84)}" viewBox="0 0 56 84" aria-hidden="true"><path d="M12 84 V62 q0 -14 12 -16 v-5 a12 13 0 1 1 9 0 v5 q12 2 12 16 V84Z"/></svg>`
     // (v4.4) once the last parcel is delivered there are two of you; the other one never sits down
-    + (twin ? layer('courier-night', 'courier twin', at4(TWIN[0], TWIN[1], TWIN[2], TWIN[2] * 220 / 128)) : '')
-    + layer('courier-night', 'courier', boxed([392 / 1024, 660 / 1024, 128 / 1024, 220 / 1024]));
+    + (mob ? mobHtml(false) : '') + (twin ? layer('courier-night', 'courier twin', at4(TWIN[0], TWIN[1], TWIN[2], TWIN[2] * 220 / 128)) : '')
+    + layer('courier-night', 'courier', boxed([392 / 1024, 660 / 1024, 128 / 1024, 220 / 1024])) + (mob ? mobHtml(true) : '');
 }
 const esc = s => String(s).replace(/[^a-z0-9-]/gi, '');
 export const actorHtml = (id, boxes) => (boxes?.actor?.[id] ? layer(`actor-${id}`, 'actor', boxed(boxes.actor[id]), ` data-actor="${esc(id)}"`) : '');
@@ -79,6 +83,6 @@ export function driveFrames(dir, n = 14) {
   return out;
 }
 // the pictures a street needs, to have them in hand before it is shown
-export const files = (at, weather, boxes, night = false) => { if (night) { const s = weather === 'snow' ? '-snow' : ''; return [`street-night${s}`, `front-night${s}`, 'tram-night', 'glow-night', 'courier-night', ...(boxes?.land?.[at] ? [`land-${at}`] : [])].map(f => `${DIR}/${f}.webp`); }
+export const files = (at, weather, boxes, night = false, mob = false) => { if (night) { const s = weather === 'snow' ? '-snow' : ''; return [`street-night${s}`, `front-night${s}`, 'tram-night', 'glow-night', 'courier-night', ...(mob ? [...new Set(MOB.map(z => `zombie-${z[0]}-night`))] : []), ...(boxes?.land?.[at] ? [`land-${at}`] : [])].map(f => `${DIR}/${f}.webp`); }
   const k = light(weather), [far, red, near] = wallsOf(at);
   return [...(k ? [] : ['clouds']), `street${k}`, `front${k}`, 'tram', 'courier', ...(boxes?.land?.[at] ? [`land-${at}`] : []), ...(far ? ['wall-far'] : []), ...(red ? ['wall-red'] : []), ...(near ? ['wall-near'] : [])].map(f => `${DIR}/${f}.webp`); };

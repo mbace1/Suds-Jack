@@ -125,7 +125,7 @@ export class HopBoard {
   // `previews` are hops on offer (the stop's card), drawn as their own paths so
   // a choice reads as WHERE it leaves you; `labels: false` is the corner inset.
   // `vignette` (v3.9) is the walking card's id: its picture rides beside the courier.
-  draw({ at, hop = null, t = 1, dest = null, destColour = '#233d4d', halted = null, previews = [], labels = true, lift = true, vignette = null, side = null, cam = null }) {
+  draw({ at, hop = null, t = 1, dest = null, destColour = '#233d4d', halted = null, previews = [], labels = true, lift = true, vignette = null, side = null, mob = null, cam = null }) {
     const { ctx, canvas, skin, net } = this, d = this.d || 1, W = canvas.width, H = canvas.height;
     const from = net.nodes.get(hop ? hop.from : at), to = hop ? net.nodes.get(hop.to) : null, dn = dest ? net.nodes.get(dest) : null, sn = side ? net.nodes.get(side.to) : null;
     const fit = cam ? this.use(cam) : this.frame(this.pointsOf({ at, hop, dest, previews, side }), lift);
@@ -156,6 +156,8 @@ export class HopBoard {
       }
       ctx.restore();
     }
+    if (mob && net.nodes.get(mob.at)) { const n = net.nodes.get(mob.at), p = fit(n.lat, n.lon), W = canvas.width, H = canvas.height, m = 20 * d, top = (labels ? 124 : 20) * d, foot = (labels ? 60 : 20) * d,   // off the picture: at its edge, with a point the way they are
+      x = Math.min(W - (labels ? 40 * d : m), Math.max(labels ? 40 * d : m, p.x)), y = Math.min(H - foot, Math.max(top, p.y)); drawMob(ctx, x, y, d, labels ? mob.name : null, skin, Math.hypot(p.x - x, p.y - y) > 14 * d ? Math.atan2(p.y - y, p.x - x) : null); }
     if (sn) drawSidePin(ctx, fit(sn.lat, sn.lon), d, hop ? (performance.now() % 1600) / 1600 : null);
     // the drop: a pin in the parcel's colour, breathing while a hop plays
     if (dn) { const p = fit(dn.lat, dn.lon);
@@ -376,6 +378,19 @@ function drawPill(ctx, x, y, ang, ink, label, d) {
 
 // The courier (art bible §3): Toko cyan, a white ring, a white parcel, an ink
 // edge and a soft shadow — the only cyan-filled thing on the board.
+// THE ZOMBIES (v4.5): three bent backs in a disc of their own, over the stop they stand at
+export function drawMob(ctx, x, y, d = 1, name = null, skin = null, way = null) {
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (way !== null) { ctx.save(); ctx.translate(x, y); ctx.rotate(way); ctx.beginPath(); ctx.moveTo(19.5 * d, 0); ctx.lineTo(12 * d, -7.5 * d); ctx.lineTo(12 * d, 7.5 * d); ctx.closePath(); ctx.fillStyle = '#c9e08a'; ctx.fill(); ctx.restore(); }
+  ctx.beginPath(); ctx.arc(x, y, 14 * d, 0, Math.PI * 2); ctx.fillStyle = '#2b1f3d'; ctx.fill(); ctx.lineWidth = 2.4 * d; ctx.strokeStyle = '#c9e08a'; ctx.stroke();
+  for (const [dx, k] of [[-6, .8], [6.5, .8], [0, 1]]) { const X = x + dx * d, Y = y + 7.5 * d, u = d * k; ctx.strokeStyle = '#2b1f3d'; ctx.lineWidth = 5.4 * u;
+    for (const pass of [0, 1]) { if (pass) { ctx.strokeStyle = '#c9e08a'; ctx.lineWidth = 2.5 * u; }
+      ctx.beginPath(); ctx.moveTo(X - 1.5 * u, Y); ctx.lineTo(X - 2 * u, Y - 6 * u); ctx.quadraticCurveTo(X - 1.5 * u, Y - 12 * u, X + 2.5 * u, Y - 11 * u); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X + 1 * u, Y - 10.6 * u); ctx.lineTo(X + 1.6 * u, Y - 5 * u); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(X + 4.2 * u, Y - 8.8 * u, 2.3 * u, 0, Math.PI * 2); ctx.fillStyle = '#c9e08a'; ctx.fill(); }
+  if (name) { ctx.font = `800 ${Math.round(11.5 * d)}px Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 5 * d; ctx.strokeStyle = skin?.halo || '#111'; ctx.strokeText(name, x, y + 24 * d); ctx.fillStyle = '#c9e08a'; ctx.fillText(name, x, y + 24 * d); }
+  ctx.restore();
+}
 export function drawCourier(ctx, x, y, d = 1) {
   const r = 10 * d; ctx.save();
   ctx.fillStyle = 'rgba(15,20,24,.22)'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.9, r * 0.95, r * 0.42, 0, 0, Math.PI * 2); ctx.fill();

@@ -25,7 +25,7 @@ real phone; the page must never sell a mode nobody has played.
 | Embed | **405 × 720** (portrait, the game's own 9:16), fullscreen button **on**, "Mobile friendly" **on**, orientation **portrait**, automatically start on page load **off** |
 | Genre | Card Game |
 | Tags | `roguelike`, `card-game`, `turn-based`, `trams`, `helsinki`, `narrative`, `funny`, `mobile`, `minimalist`, `transport` |
-| Content | no mature content (the spin-off *Toko Move: Piritori* is a separate project with its own rating) |
+| Content | comic horror and drug references on the NIGHT run: no blood, no violence, no drug named or taken (the spin-off *Toko Move: Piritori* is a separate project with its own rating) |
 | Languages | English, Finnish (a Finnish browser starts in Finnish; the title card switches) |
 | Inputs | mouse, touchscreen, keyboard (1, 2, 3 choose; sound is synthesised in the page; the ♪ top-right mutes it) |
 

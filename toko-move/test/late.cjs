@@ -29,15 +29,28 @@ const faint = () => {
     // a courier with three hints behind them (v4.4): the lid opens, the answer stays the box's, and the drawer keeps it
     await p.evaluate(() => { localStorage.setItem('tokoMoveMemory', JSON.stringify({ ticket: 2, dispatch: 4, secrets: { order: 3, nine: 1 } })); });
     await p.goto(`http://localhost:${sv.address().port}/toko-move/?run=night&seed=11&lang=${lang}`); await p.waitForFunction(() => document.querySelector('#title.late') && /START|ALOITA/.test(document.querySelector('#play').textContent) && !document.querySelector('#play').disabled);
-    const goal = await p.textContent("#titleGoal"); ok(/1\/11/.test(goal), `${at}: the title counts what you know (${goal.slice(-24)})`);
+    const goal = await p.textContent("#titleGoal"); ok(/1\/12/.test(goal), `${at}: the title counts what you know (${goal.slice(-24)})`);
     await p.click('#play'); let box = null, told = 0;
     for (let i = 0; i < 400 && await p.evaluate(() => document.querySelector('#end').hidden); i++) {
       const q = await p.evaluate(() => { const c = document.querySelector('#v3panel .eventCard'), b = document.querySelector('#v3hush .coldBox'), pan = document.querySelector('#v3panel').getBoundingClientRect(), hit = (a, z) => a.left < z.right - 1 && a.right > z.left + 1 && a.top < z.bottom - 1 && a.bottom > z.top + 1;
         const r = { id: c?.dataset.card, box: b && { icon: b.dataset.icon, clear: !hit(b.getBoundingClientRect(), pan), r: b.getBoundingClientRect().toJSON() }, known: !!document.querySelector('#v3panel .known') }; document.querySelector('#v3panel .eventOpt')?.click(); return r; });
       if (q.id === 'order4') box = q.box; if (q.known) told++; await p.waitForTimeout(120); }
     ok(box?.icon === 'heart' && box.clear && box.r.left >= 0 && box.r.top >= 0 && box.r.right <= width, `${at}: the lid is open, in full view above the card ${JSON.stringify(box)}`);
-    ok(told && await p.evaluate(() => { const m = JSON.parse(localStorage.tokoMoveMemory).secrets, d = document.querySelector('#end .secrets'); return m.order === 4 && /\d\/11/.test(d.textContent) && !!d.querySelector('.theDrawing'); }), `${at}: it is told, saved, and drawn on the end card`);
+    ok(told && await p.evaluate(() => { const m = JSON.parse(localStorage.tokoMoveMemory).secrets, d = document.querySelector('#end .secrets'); return m.order === 4 && /\d\/12/.test(d.textContent) && !!d.querySelector('.theDrawing'); }), `${at}: it is told, saved, and drawn on the end card`);
     bad = await p.evaluate(faint); ok(!bad.length, `${at}: and that can be read ${bad.join(' | ')}`);
+    // the zombies (v4.5): a button that leads to them says so, readably, and the map has them in it; met, they stand round you
+    await p.evaluate(() => { localStorage.setItem('tokoMoveMemory', JSON.stringify({ ticket: 2, dispatch: 4, secrets: { order: 5, zombies: 2 } })); });
+    await p.goto(`http://localhost:${sv.address().port}/toko-move/?run=night&seed=7002&lang=${lang}`); await p.waitForFunction(() => document.querySelector('#title.late') && /START|ALOITA/.test(document.querySelector('#play').textContent) && !document.querySelector('#play').disabled);
+    await p.click('#play'); let warned = 0, crowd = null, dim = [], lost = 0;
+    for (let i = 0; i < 400 && await p.evaluate(() => document.querySelector('#end').hidden); i++) {
+      const q = await p.evaluate(() => { const L = c => { const a = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * a[0] + .7152 * a[1] + .0722 * a[2]; }, P = s => (s.match(/[\d.]+/g) || []).map(Number);
+        const bad = [...document.querySelectorAll('#v3panel .evSub .mob')].map(e => { const x = L(P(getComputedStyle(e).color)), y = L(P(getComputedStyle(e.closest('.eventOpt')).backgroundColor)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }).filter(r => r < 4.5);
+        const card = document.querySelector('#v3panel .eventCard'), o = [...document.querySelectorAll('#v3panel .eventOpt')], z = [...document.querySelectorAll('#v3frame .L.zombie')], r = { n: document.querySelectorAll('#v3panel .evSub .mob').length, bad, id: card?.dataset.card || '', z: z.length, urls: z.map(e => e.style.backgroundImage) };
+        (o.find(e => e.querySelector('.mob')) || o[0])?.click(); return r; });
+      if (q.n) warned++; dim.push(...q.bad); if (/^z/.test(q.id)) { crowd = q; } else if (q.id && q.z) lost++; await p.waitForTimeout(120); }
+    ok(warned && !dim.length, `${at}: a way that leads to the zombies says so, and can be read (${warned}) ${dim.join()}`);
+    ok(crowd?.z === 6 && crowd.urls.every(u => /zombie-\w+-night/.test(u)) && !lost, `${at}: and there they stand, only while they are met ${JSON.stringify([crowd?.id, crowd?.z, lost])}`);
+    const pics = await p.evaluate(us => Promise.all(us.map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = u.slice(5, -2); }))), crowd?.urls || []); ok(pics.length && pics.every(x => x === 150), `${at}: every one of them drawn`);
     ok(!errs.length, `${at}: no errors ${errs.join(' | ')}`);
   }));
   await b.close(); sv.close(); const n = out.filter(x => !x).length; console.log(`late: ${out.length - n} passed, ${n} failed`); process.exit(n ? 1 : 0);

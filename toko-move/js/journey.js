@@ -32,7 +32,8 @@
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
 import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=7';
 import { LATE_CONTENTS } from './late.js?v=1';
-import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=1';
+import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=2';
+import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=1';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
@@ -40,7 +41,7 @@ import { payFor } from './parcels.js?v=1';
 import { makeCard } from './modules.js?v=7';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
-import { starsOf } from './app.js?v=3';
+import { starsOf } from './app.js?v=4';
 import { CARGO } from './deliveries.js?v=28';
 import { HARD_CARDS, LAYER_IDS, COLD, INDOORS, roadSeconds, waysOf } from './hardlife.js?v=1';
 import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=9';
@@ -268,6 +269,7 @@ export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory 
   if (night) { const free = [1, 0].find(j => s.deck.some(d => d.job === j && !d.card.arc && !d.card.sealed)), look = night.small && lookCard(night.small);
     if (look) { if (free != null) s.deck = s.deck.filter(d => !(d.job === free && !d.card.arc && !d.card.sealed)); s.deck.unshift({ card: look, job: free ?? 1 }); }
     if (night.order) s.deck.unshift({ card: night.order, job: 2 }); }
+  s.mob = mobFor(net, s);   // (v4.5, zombies.js) once the box has been opened, they are out
   // HARD LIFE: the cold, and the moped's rent, owed before the first job
   if (run.moped) { s.chill = 0; s.coldMax = COLD.max; s.score = -(run.rent || 0); s.run.perkPool = LAYER_IDS; }
   dispatch(net, s);
@@ -694,15 +696,15 @@ function cardFor(net, s, st) {
       options: [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Skip it', price: REROLL_S, skip: true, stakes: { sure: ['−0.1 ★'] } }, thirdDispatch(o, s, net)] }; }
   if (st === 'detour' || st === 'place') return detourCard(net, s, st);
   if (st === 'story') { const c = s.pending.card;
-    return { kind: 'story', id: c.id, mood: c.mood || 'info', text: fill(s, c.text), where: c.where, tram: c.tram || null, sale: !!c.sale, ...(c.secret ? { secret: c.secret, icon: c.icon } : {}),
+    return { kind: 'story', id: c.id, mood: c.mood || 'info', text: fill(s, c.text), where: c.where, tram: c.tram || null, sale: !!c.sale, ...(c.secret ? { secret: c.secret } : {}), ...(c.icon ? { icon: c.icon } : {}), ...(c.mob ? { mob: true } : {}),
       options: eligible(c, s).map(o => ({ label: fill(s, o.label), price: o.time || 0, tier: o.tier || null, stakes: stakesOf(o, !!s.run.detours) })) }; }
   if (st === 'halt') { const h = s.halt;
     return { kind: 'halt', mood: MOODS_FOR.halt, cause: h.cause || null, text: h.cause === 'march' ? `A march on Mannerheimintie, by the Parliament House. The ${h.family} is halted.` : `The ${h.family} is halted.`, options: [{ label: 'Find another way', price: 0, stakes: null }, { label: 'Wait it out', price: round10(Math.max(0, h.until - s.clock)), stakes: null },
-      ...(isSealed(s) ? [{ label: 'Walk to the next stop', price: 300, stakes: null }] : [(t => ({ label: optionLabel(net, t), price: t.price, hop: t, way: wayOf(s, t), tier: 'special', stakes: { sure: chips({ cash: t.cash }) } }))(lift(net, s, 'taxi'))])] }; }
+      ...(isSealed(s) ? [{ label: 'Walk to the next stop', price: 300, stakes: null }] : [(t => ({ label: optionLabel(net, t), price: t.price, hop: t, ...(waits(net, s, t) ? { mob: true } : {}), way: wayOf(s, t), tier: 'special', stakes: { sure: chips({ cash: t.cash }) } }))(lift(net, s, 'taxi'))])] }; }
   const opts = s.options || [];
   // nowhere this parcel may go from here (a dead end for its rules): the next
   // one is always a way on, so the card never strands the courier
-  const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, way: wayOf(s, o), tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'moped' ? null : o.kind === 'bike' ? { sure: ['free'] } : o.kind === 'back' ? { sure: [`${mins(o.total)} to the drop`, `no €${s.detour.cut}`] } : null }))
+  const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, ...(waits(net, s, o) ? { mob: true } : {}), way: wayOf(s, o), tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'moped' ? null : o.kind === 'bike' ? { sure: ['free'] } : o.kind === 'back' ? { sure: [`${mins(o.total)} to the drop`, `no €${s.detour.cut}`] } : null }))
     : [{ label: 'Wait for the next one', price: STUCK_S, way: wayOf(s, { to: null, total: STUCK_S + goingTo(net, s).after(s.at, STUCK_S) }), stakes: null }];
   const text = s.detour?.on && s.detour.fresh ? fill(s, detourOf(s).word) : s.detour?.on ? `${detourOf(s).short}: ${s.detour.toName}. Then ${s.job.toName}.` : s.job.sealed && !s.job.sealed.revealed ? `A sealed parcel. Ride the ${s.job.sealed.family}.` : `${cargoWord(s.job.cargo)} for ${net.name(s.job.to)}.`;
   return { kind: 'route', mood: MOODS_FOR.route, at: net.name(s.at), text, options };
@@ -811,6 +813,7 @@ function step(net, s, i) {
     if (o.looks) s.deck.unshift({ card: truthCard(o.looks), job: Math.min(Math.max(3, jobIndex(s) + 1), s.target - 1) });
     if (p.card.secret?.step) { const { id, step } = p.card.secret, was = knownOf(s.secrets); s.secrets[id] = Math.max(s.secrets[id] | 0, step); s.keep.secrets = { ...s.secrets };
       if (knownOf(s.secrets) > was) out.secret = { id, known: knownOf(s.secrets) }; }
+    if (p.card.mob && s.mob) lose(net, s);
     if (s.failed) { out.end = true; out.failed = true; }
     if (s.phase === 'end') return out;
     if (out.reveal.sold) return out;                       // the job went with the buyer: the next dispatch is up
@@ -822,9 +825,9 @@ function step(net, s, i) {
     if (i === 2 && !opt.hop) advance(s, opt.price);
     if (i !== 2 || !opt.hop) return nextMoment(net, s, out, 'stop', true); }
   // a hop (or, with nowhere to go, the wait for one)
-  const hop = opt.hop;
+  const hop = opt.hop, mob = !!s.mob && waits(net, s, hop || { price: opt.price });
   if (hop?.kind === 'back') { turnCold(s); out.reveal = { say: fill(s, detourOf(s).back), chips: [], how: 'sure', odds: null }; s.detour = null; out.detour = 'back'; return nextMoment(net, s, out, 'stop', true); }
-  if (!hop || hop.kind === 'wait') { advance(s, opt.price); return nextMoment(net, s, out, 'stop', true); }
+  if (!hop || hop.kind === 'wait') { advance(s, opt.price); if (s.phase !== 'end' && mob) return among(s, out, false); return nextMoment(net, s, out, 'stop', true); }
   // a tram ride is drawn a model — LOOK ONLY (signed off): it rides the same
   const model = hop.kind === 'ride' && hop.line.mode === 'tram' ? (() => { let r = rand(s) * 100; for (const t of TRAMS) { r -= t.w; if (r < 0) return t.id; } return TRAMS[0].id; })() : hop.kind === 'ride' ? 'metro' : null;
   s.hop = { kind: hop.kind, from: s.at, to: hop.to, model, line: hop.line ? { id: hop.line.id, label: hop.line.label, mode: hop.line.mode, family: hop.line.family, sourceId: hop.line.sourceId, nodes: hop.line.nodes, i: hop.i, k: hop.k } : null, price: hop.price, full: !!hop.full };
@@ -834,6 +837,7 @@ function step(net, s, i) {
   if (hop.kind === 'moped') { s.chill = hop.chill; Object.assign(s.hop, { way: hop.way, warm: hop.warm, indoors: hop.indoors }); if (hop.indoors) out.indoors = INDOORS.en; }
   if (hop.cash) s.score = Math.max(0, s.score + hop.cash);   // a taxi is paid for
   advance(s, hop.price); if (s.phase === 'end') return out;
+  if (s.mob) s.mob = { ...walked(net, s.mob, s.clock, aim(s)), here: mob };
   s.at = hop.to; if (s.detour?.on) s.detour.hops++;
   // the weather's stakes on a walk land on the way
   if (hop.risk && !s.mods?.dry) { const { e, how } = roll(s, hop); out.reveal = apply(net, s, e, how, hop.risk.odds); if (s.phase === 'end') return out; }
@@ -843,8 +847,15 @@ function step(net, s, i) {
   return arrive(net, s, out);
 }
 
+// The zombies (v4.5): they are met before anything else that waits at the stop, the drop too
+function among(s, out, thenArrive) {
+  const card = whoNow(s); s.mob = { ...s.mob, at: s.at, here: false }; s.pending = { card, thenArrive }; s.used.add(card.id); s.phase = 'stop'; out.mob = true;
+  const d = s.deck.find(x => x.job >= jobIndex(s) && !s.used.has(x.card.id) && !x.card.arc && !x.card.sealed && !Object.values(CALLBACKS).includes(x.card)); if (d) s.used.add(d.card.id);   // and they are the job's card: a night is as long as it was
+  return out;
+}
 function arrive(net, s, out) {
   if (s.phase === 'end') return out;
+  if (s.mob?.here) return among(s, out, true);
   if (s.detour?.on && s.at === s.detour.to) { s.phase = 'place'; return out; }
   if (s.at === s.job.to) { if (s.detour) s.detour = null;
     const took = s.clock - s.job.startedAt, late = took > s.job.limit;
@@ -885,6 +896,8 @@ function arrive(net, s, out) {
 function nextMoment(net, s, out, phase, skipStory = false) {
   if (s.phase === 'end') return out;
   s.phase = phase;
+  // they catch up with you where you stand, unless a secret is about to be told
+  if (s.mob && s.job) { const m = walked(net, s.mob, s.clock, aim(s)); if (m.at !== s.at) s.mob = m; else if (!skipStory && !dueCard(s, 'stop')?.card.secret) return among(s, out, false); }
   // a job taken: is there somebody with an errand? They take the card slot of the job.
   // (v4.4: not on the job where a secret is told; that comes first)
   if (s.run.detours && !s.detour && out.kind === 'dispatch' && !/^truth-/.test(dueCard(s, 'stop')?.card.id)) { s.detour = detourOffer(net, s);
