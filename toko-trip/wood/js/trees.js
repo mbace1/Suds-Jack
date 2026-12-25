@@ -5,7 +5,7 @@
 // Three materials carry it all:
 //   bark     tubes for trunks and thick limbs; a 5-layer texture array
 //   twig     camera-facing ribbons for everything thinner than about 3 cm
-//   needles  pine tufts on alpha-to-coverage cards, high up only
+//   needles  alpha-to-coverage cards: pine crowns, young spruces, lingonberry
 // plus one ring of far silhouettes in the haze.
 //
 // WHY RIBBONS FOR TWIGS. A birch twig is 2 mm thick and a headset pixel at
@@ -14,7 +14,7 @@
 // transparency, so a far crown sums to the right soft haze and does not
 // sparkle when your head moves. They also cost almost no fill.
 import * as THREE from 'three';
-import * as F from './field.js?v=2';
+import * as F from './field.js?v=3';
 import { uPx } from '../../place/eye.js?v=1';
 const T = THREE.TSL;
 const { attribute, texture, float, vec2, vec3, vec4, mix, smoothstep, normalize, cross, dot, max, min, abs, pow, sin,
@@ -118,30 +118,52 @@ function barkTextures(aniso) {
   return { col: mk(col, THREE.SRGBColorSpace), nor: mk(nor, THREE.NoColorSpace) };
 }
 
-// Four sprays of pine, each a forked twig that holds a handful of open tufts.
-// The stem of each enters at the bottom middle of its quarter. A tuft is a star
-// of long needles with sky between them: solid paint here reads as oak leaves.
+// What grows on cards, a quarter of the sheet each: two boughs of pine, one of
+// spruce, one lingonberry plant. All enter at the bottom middle of their quarter.
+// A pine tuft is SMALL, about as wide as a hand. Drawn larger it reads as a maple
+// leaf from the ground, which is what the first two versions of this wood did.
 function needleTexture(aniso) {
   const S = 1024, Q = S / 2, cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d', { willReadFrequently: true }), r = rng(4242); g.lineCap = 'round';
-  // Needles go in bundles, because from the ground a bundle is all that is left of them.
-  const tuft = (x, y, a, R) => { const n = 23; for (let i = 0; i < n; i++) {
-    const back = r() * r(), k = back * R * 0.9, px = x - Math.cos(a) * k, py = y - Math.sin(a) * k, sp = ((i + r()) / n - 0.5) * (3.9 - back * 1.6), RL = R * (0.62 + r() * 0.55) * (1 - 0.13 * Math.abs(sp)), l0 = r();
-    for (let j = 0; j < 3; j++) { const b = a + sp + (r() - 0.5) * 0.13, L = RL * (0.72 + r() * 0.36), l = l0 * 0.6 + r() * 0.4;
-      g.strokeStyle = `rgb(${50 + l * 50 | 0},${70 + l * 52 | 0},${42 + l * 32 | 0})`; g.lineWidth = 1.4 + r() * 1.1;
-      g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + Math.cos(b) * L * 0.55, py + Math.sin(b) * L * 0.55, px + Math.cos(b - sp * 0.14) * L, py + Math.sin(b - sp * 0.14) * L); g.stroke(); } } };
-  for (let q = 0; q < 4; q++) {
-    const ox = (q & 1) * Q, oy = (q >> 1) * Q; g.save(); g.beginPath(); g.rect(ox + 4, oy + 4, Q - 8, Q - 8); g.clip();
-    const tips = [], stem = (x, y, a, len, w, d) => { const n = 4, L = len / n;
-      for (let i = 0; i < n; i++) { g.strokeStyle = '#4a382a'; g.lineWidth = Math.max(2, w * (1 - i * 0.15)); g.beginPath(); g.moveTo(x, y); x += Math.cos(a) * L; y += Math.sin(a) * L; g.lineTo(x, y); g.stroke(); a += (r() - 0.5) * 0.4;
-        if (d && i < 3) { const s = (i + q) & 1 ? 1 : -1; stem(x, y, a + s * (0.6 + r() * 0.5), len * (0.52 - i * 0.07) * (0.8 + r() * 0.4), w * 0.6, d - 1); if (r() < 0.55) stem(x, y, a - s * (0.7 + r() * 0.5), len * 0.32, w * 0.5, 0); } }
+  const line = (x0, y0, x1, y1, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  const rgb = (a, b, k) => `rgb(${a.map((v, i) => lerp(v, b[i], k) | 0)})`;
+  const quarter = (q, f) => { g.save(); g.translate((q & 1) * Q + Q / 2, (1 - (q >> 1)) * Q + Q - 2); g.beginPath(); g.rect(-Q / 2 + 5, -Q + 7, Q - 10, Q - 6); g.clip(); f(); g.restore(); };
+  // k: how far out in the light the tuft is. Thin needles and air: the sky has to show between them.
+  const tuft = (x, y, a, R, k) => { const n = 34; for (let i = 0; i < n; i++) {
+    const sp = (r() + r() - 1) * 1.9, b = a + sp, back = r() * R * 0.75, L = R * (0.62 + r() * 0.5), px = x - Math.cos(a) * back, py = y - Math.sin(a) * back;
+    line(px, py, px + Math.cos(b) * L, py + Math.sin(b) * L, 1.1 + r() * 0.8, rgb([30, 47, 36], [104, 128, 84], sat(k * 0.6 + (r() - 0.4) * 0.6))); } };
+  for (const q of [0, 1]) quarter(q, () => {
+    const tips = [], stem = (x, y, a, len, w, d) => { const n = d > 1 ? 7 : 4, L = len / n;
+      for (let i = 0; i < n; i++) { const x0 = x, y0 = y; x += Math.cos(a) * L; y += Math.sin(a) * L; line(x0, y0, x, y, Math.max(1.8, w * (1 - i * 0.12)), '#46311f'); a += (r() - 0.5) * 0.36;
+        if (d && (i > 0 || d < 2)) { const sgn = (i + q) & 1 ? 1 : -1; stem(x, y, a + sgn * (0.6 + r() * 0.45), len * (0.52 - i * 0.045) * (0.8 + r() * 0.4), w * 0.55, d - 1); if (r() < 0.55) stem(x, y, a - sgn * (0.7 + r() * 0.4), len * 0.30, w * 0.5, 0); } }
       tips.push([x, y, a]); };
-    stem(ox + Q / 2, oy + Q - 2, -Math.PI / 2 + (r() - 0.5) * 0.25, Q * 0.72, 7, 1);
-    for (const [x, y, a] of tips) tuft(x, y, a, 78 + r() * 34); g.restore();
-  }
+    stem(0, 0, -Math.PI / 2 + (r() - 0.5) * 0.2, Q * 0.74, 6, 2);
+    for (const t of tips) { t[0] *= Math.min(1, 200 / Math.max(1, Math.abs(t[0]))); t[1] = Math.max(t[1], -Q + 62); }
+    tips.sort((m, n) => n[1] - m[1]);
+    for (const [x, y, a] of tips) tuft(x, y, lerp(a, -Math.PI / 2, 0.35), 40 + r() * 22, sat(0.15 + (-y - 100) / 430 + r() * 0.35));
+  });
+  quarter(2, () => {                                          // spruce: a flat fan of combed sprays with air between them
+    const spray = (x, y, a, len, w, d) => { const n = Math.max(4, Math.round(len / 7)), L = len / n; let next = d > 1 ? 4 : 3, sgn = r() < 0.5 ? -1 : 1;
+      for (let i = 0; i < n; i++) { const x0 = x, y0 = y, k = i / n; x += Math.cos(a) * L; y += Math.sin(a) * L; a += (r() - 0.5) * 0.07;
+        line(x0, y0, x, y, Math.max(1.4, w * (1 - k * 0.7)), '#33241a');
+        if (d && i >= next) { next = i + (d > 1 ? 2.4 + r() * 2 : 4 + r() * 3); sgn = -sgn; spray(x, y, a + sgn * (0.62 + r() * 0.3), (len * (d > 1 ? 0.50 : 0.36) * Math.pow(1 - k, 0.75) + 14) * (0.55 + r() * 0.75), w * 0.5, d - 1); }
+        if (d < 2 || k > 0.5) for (const e of [-1, 1, -0.6, 0.6]) { const b = a + e * (0.62 + r() * 0.3), l = 10 + r() * 7, h = r() * L; line(x - Math.cos(a) * h, y - Math.sin(a) * h, x + Math.cos(b) * l, y + Math.sin(b) * l, 2.2, rgb([19, 33, 28], [88, 110, 74], sat(0.12 + k * 0.5 + (r() - 0.4) * 0.45))); } } };
+    spray(0, 0, -Math.PI / 2, Q * 0.94, 7, 2);
+  });
+  quarter(3, () => {                                          // lingonberry: small glossy leaves that stay green all winter, some gone red, a few berries
+    const leaves = [];
+    for (let i = 0; i < 34; i++) { let x = (r() - 0.5) * 360, y = 0, a = -Math.PI / 2 + (r() - 0.5) * 0.7; const h = (170 + r() * 260) * (1 - 0.45 * Math.abs(x) / 195), n = 10, red = i % 13 === 5, z = r();
+      for (let k = 0; k < n; k++) { const x0 = x, y0 = y; x += Math.cos(a) * h / n; y += Math.sin(a) * h / n; a += (r() - 0.5) * 0.26; line(x0, y0, x, y, 2.6, '#3e261b');
+        if (k > 0) for (const s of [-1, 1]) if (r() < 0.85) leaves.push([z, x, y, a + s * (0.5 + r() * 0.7), 19 + r() * 11, k / n, red && k > 5]); } }
+    leaves.sort((m, n) => m[0] - n[0]);
+    for (const [z, x, y, a, l, k, red] of leaves) { g.save(); g.translate(x, y); g.rotate(a); const c = sat(z * 0.3 + k * 0.4 + (r() - 0.6) * 0.4);
+      g.fillStyle = red ? rgb([64, 24, 20], [128, 58, 40], c) : rgb([20, 32, 19], [84, 104, 54], c); g.beginPath(); g.ellipse(l * 0.55, 0, l * 0.55, l * 0.28, 0, 0, TAU); g.fill();
+      line(l * 0.1, -1, l * 0.95, -1, 1.2, red ? 'rgba(190,120,90,.4)' : 'rgba(170,190,136,.35)'); g.restore(); }
+    for (let i = 0; i < 3; i++) { const x = (r() - 0.5) * 300, y = -120 - r() * 150; for (let j = 0; j < 3; j++) { const bx = x + r() * 18, by = y + r() * 16; g.fillStyle = '#761512'; g.beginPath(); g.arc(bx, by, 7, 0, TAU); g.fill(); g.fillStyle = '#b8402f'; g.beginPath(); g.arc(bx - 2, by - 2, 2.6, 0, TAU); g.fill(); } }
+  });
   const im = g.getImageData(0, 0, S, S), d = im.data;         // no dark or white fringe in the mips
   const data = new Uint8Array(d.length);
-  for (let i = 0; i < d.length; i += 4) { const a = d[i + 3], k = sat(a / 90); data[i] = lerp(58, d[i], k); data[i + 1] = lerp(80, d[i + 1], k); data[i + 2] = lerp(42, d[i + 2], k); data[i + 3] = a; }
+  for (let i = 0; i < d.length; i += 4) { const a = d[i + 3], k = sat(a / 90); data[i] = lerp(52, d[i], k); data[i + 1] = lerp(70, d[i + 1], k); data[i + 2] = lerp(40, d[i + 2], k); data[i + 3] = a; }
   const flip = new Uint8Array(data.length); for (let y = 0; y < S; y++) flip.set(data.subarray(y * S * 4, (y + 1) * S * 4), (S - 1 - y) * S * 4);
   const t = new THREE.DataTexture(flip, S, S, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
   t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t;
@@ -153,13 +175,18 @@ function ringTexture() {
   const g = cv.getContext('2d'), r = rng(909); g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round';
   const wrap = f => { for (const o of [-W, 0, W]) { g.save(); g.translate(o, 0); f(); g.restore(); } };
   const line = (x0, y0, x1, y1, w, a) => wrap(() => { g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); });
-  for (let i = 0; i < 210; i++) { const c = Math.floor(r() * 26) * 79, x = c + (r() + r() - 1) * 60, h = 50 + r() * r() * 190, k = (r() - 0.5) * 50; line(x, H, x + k * 0.4, H - h * 0.55, 1.6, 0.35); line(x + k * 0.4, H - h * 0.55, x + k, H - h, 0.9, 0.25); line(x + k * 0.4, H - h * 0.55, x - k * 0.5, H - h * 0.9, 0.8, 0.2); }
-  for (let i = 0; i < 52; i++) {
-    const x = r() * W, h = 270 + r() * 190, w = 3 + r() * 5, lean = (r() - 0.5) * 24, pine = r() < 0.68;
-    line(x, H, x + lean, H - h, w * (pine ? 1 : 0.7), pine ? 0.8 : 0.55);
-    if (pine) for (let k = 0; k < 26; k++) { const t = 0.6 + 0.42 * Math.sqrt(r()), cy = H - h * t, cx = x + lean * t + (r() - 0.5) * 92 * (1.25 - t) * 1.7;
-      for (let j = 0; j < 14; j++) line(cx + (r() - 0.5) * 26, cy + (r() - 0.5) * 11, cx + (r() - 0.5) * 38, cy - r() * 14, 1.4, 0.3); }
-    else for (let k = 0; k < 70; k++) { const t = 0.35 + 0.62 * r(), s = r() < 0.5 ? -1 : 1, y = H - h * t, x0 = x + lean * t, l = (18 + r() * 46) * (1.25 - t); line(x0, y, x0 + s * l, y - l * 0.8, 0.8, 0.28); line(x0 + s * l, y - l * 0.8, x0 + s * l * 1.2, y - l * 0.8 + 30, 0.7, 0.18); }
+  const blob = (x, y, w, h, n) => { for (let i = 0; i < n; i++) { const a = r() * TAU, k = Math.sqrt(r()); line(x + Math.cos(a) * w * k, y + Math.sin(a) * h * k, x + Math.cos(a) * w * k * 1.12 + (r() - 0.5) * 7, y + Math.sin(a) * h * k - 2 - r() * 5, 2.4, 0.85); } };
+  for (let i = 0; i < 74; i++) {                              // trunks stay solid: a see-through trunk is a ghost
+    const x = r() * W, h = 290 + r() * 185, w = 3.2 + r() * 4.4, lean = (r() - 0.5) * 20, kind = r();
+    if (kind < 0.74) { line(x, H, x + lean, H - h, w, 1);
+      for (let k = 0, m = 9 + r() * 5; k < m; k++) { const t = lerp(0.60, 1.0, k / m), side = (k & 1 ? 1 : -1) * (0.3 + 0.7 * r()) * 46 * Math.sin(Math.PI * (0.18 + 0.78 * k / m)), cy = H - h * t, cx = x + lean * t; line(cx, cy + 9, cx + side, cy - 3, 1.6, 0.9); blob(cx + side, cy - 7, 13 + r() * 12, 7 + r() * 6, 60); }
+      blob(x + lean, H - h - 1, 13, 9, 60); }
+    else { line(x, H, x + lean, H - h * 0.9, w * 0.6, 0.95);
+      for (let k = 0; k < 60; k++) { const t = 0.35 + 0.58 * r(), s = r() < 0.5 ? -1 : 1, y = H - h * t, x0 = x + lean * t, l = (14 + r() * 34) * (1.2 - t); line(x0, y, x0 + s * l, y - l * 0.95, 1.0, 0.45); } }
+  }
+  for (let i = 0; i < 62; i++) {                              // and spruces of every age close it below
+    const x = r() * W, h = 60 + r() * r() * 250, w = h * (0.15 + r() * 0.07); line(x, H, x, H - h, 2, 1);
+    for (let y = 0; y < h * 0.97; y += 2.2) { const k = 1 - y / h, l = w * Math.pow(k, 0.85) * (0.45 + r() * 0.75); line(x, H - y - 2, x - l, H - y + l * (0.10 + r() * 0.35), 2.6, 1); line(x, H - y - 2, x + l * (0.6 + r() * 0.5), H - y + l * (0.10 + r() * 0.35), 2.6, 1); }
   }
   g.globalAlpha = 1; const gr = g.createLinearGradient(0, H - 120, 0, H); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.62, 'rgba(255,255,255,.75)'); gr.addColorStop(1, '#fff'); g.fillStyle = gr; g.fillRect(0, H - 120, W, 120);
   const t = new THREE.CanvasTexture(cv); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t;
@@ -242,7 +269,7 @@ function pine(t, hero) {
   const r = rng(t.seed), L = lod(t), G = buckets[groupOf(t)], sides = [20, 13, 8][L], ph = r(), y0 = footTop(t);
   const ys = [y0, 0, 0.12, 0.3, 0.6]; const rings = [15, 10, 6][L]; for (let i = 1; i <= rings; i++) ys.push(0.6 + (t.h - 0.6) * (i / rings));
   const pts = trunkLine(t, r, ys, 0.10 + r() * 0.22), lob = r() * TAU, nl = 3 + Math.floor(r() * 3);
-  const rad = ys.map(y => t.r * (y < 1.3 ? 1 + 0.34 * Math.exp(-Math.max(0, y) * 3.2) + 0.08 * (1.3 - y) : lerp(1, 0.17, Math.pow((y - 1.3) / (t.h - 1.3), 1.25))));
+  const rad = ys.map(y => t.r * (y < 1.3 ? 1 + 0.34 * Math.exp(-Math.max(0, y) * 3.2) + 0.08 * (1.3 - y) : lerp(1, 0.05, Math.pow((y - 1.3) / (t.h - 1.3), 1.6))));
   const sway = p => 0.34 * Math.pow(sat((p.y - t.y) / t.h), 2.1), turn = 3.4 + r() * 2.6, grey = r(), warm = 0.88 + r() * 0.22;
   tube(G.bark, pts, rad, sides, { la: PLATE, lb: FLAKE, tiles: Math.max(1, Math.round(TAU * t.r * 1.05 / TILE_U)), u0: r(), v0: r(), phase: ph,
     seamX: t.x, seamZ: t.z,
@@ -269,25 +296,28 @@ function pine(t, hero) {
   for (let i = 0; i < nl2; i++) {
     const k = (i + r() * 0.8) / nl2, y = lerp(cy, t.h * 0.985, Math.pow(k, 0.85)), p = at(pts, idx(ys, y)), a = i * 2.4 + r() * 0.9;
     const len = wide * (0.35 + 0.8 * Math.sin(Math.PI * (0.22 + 0.74 * k))) * (0.7 + r() * 0.55), rise = lerp(0.12, 1.0, k * k) + (r() - 0.4) * 0.3;
-    const limb = wander(r, p, _q.set(Math.cos(a), rise, Math.sin(a)).clone(), len, 5, 0.34, 0.075), rr = lerp(0.030, 0.012, k) * t.r / 0.15;
+    const limb = wander(r, p, _q.set(Math.cos(a), rise, Math.sin(a)).clone(), len, [5, 4, 3][L], 0.34, 0.075), rr = lerp(0.030, 0.012, k) * t.r / 0.15;
     ribbon(G.twig, limb, rr, rr * 0.35, [0.40, 0.21, 0.12], sway, 0, 0.09, ph + i * 0.21);
     const ns = Math.round([9, 8, 7][L] * (0.7 + r() * 0.5) * (0.6 + 0.4 * D));
     for (let j = 0; j < ns; j++) {
       const kk = j === 0 ? 1 : 0.34 + 0.64 * r(), q = at(limb, kk), d = tangent(limb, kk), s = j === 0 ? 0.2 : 1.5; d.x += (r() - 0.5) * s; d.y += 0.25 + r() * 0.4; d.z += (r() - 0.5) * s; d.normalize();
       const sl = j === 0 ? 0.12 : 0.2 + r() * 0.5, e = q.clone().addScaledVector(d, sl);
-      if (j && L < 2 && j < 6) ribbon(G.twig, [q, e], rr * 0.45, rr * 0.25, [0.32, 0.18, 0.11], sway, 0.08 * kk, 0.10, ph + i * 0.21);
-      tuft(G.leaf, r, e.addScaledVector(d, -0.16), d, (0.50 + r() * 0.30) * [1.05, 1.15, 1.45][L], [3, 3, 2][L], cen, sway(e), ph + i * 0.21);
+      if (j && L < 1 && j < 6) ribbon(G.twig, [q, e], rr * 0.45, rr * 0.25, [0.32, 0.18, 0.11], sway, 0.08 * kk, 0.10, ph + i * 0.21);
+      tuft(G.leaf, r, e.addScaledVector(d, -0.16), d, (0.58 + r() * 0.34) * [1.0, 1.15, 1.45][L], [3, 3, 2][L], cen, sway(e), ph + i * 0.21, wide, (t.h - cy) / 2);
     }
   }
+  // the crown closes over its own leader: a bare spike up there is a telegraph pole
+  for (let i = 0; i < 7; i++) { const a = i * 2.4, o = i ? 0.42 : 0; _q.set(Math.cos(a) * o, 1, Math.sin(a) * o).normalize(); const d = _q.clone(), p = at(pts, 1 - (i % 4) * 0.022).addScaledVector(d, -0.28);
+    tuft(G.leaf, r, p, d, (0.72 + r() * 0.3) * [1.05, 1.15, 1.4][L], [3, 3, 2][L], cen, sway(p), ph, wide, (t.h - cy) / 2); }
 }
 const idx = (ys, y) => { let i = 0; while (i < ys.length - 2 && ys[i + 1] < y) i++; return (i + sat((y - ys[i]) / (ys[i + 1] - ys[i]))) / (ys.length - 1); };
 
 const _u = new V3(), _w = new V3(), _c = new V3();
-function tuft(B, r, p, d, size, cards, cen, w1, phase) {
+function tuft(B, r, p, d, size, cards, cen, w1, phase, wide = 2, tall = 2) {
   const roll = r() * Math.PI; _u.set(-d.z, 0.01, d.x).normalize(); _w.crossVectors(d, _u);
-  const ao = r();
+  const ex = Math.hypot(p.x - cen.x, p.z - cen.z) / wide, ey = (p.y - cen.y) / tall, ao = sat(-0.05 + 0.42 * Math.hypot(ex, ey) + 0.24 * ey + 0.38 * r());
   for (let i = 0; i < cards; i++) {
-    const a = roll + i * Math.PI / cards + (r() - 0.5) * 0.4, q = Math.floor(r() * 4), ou = (q & 1) * 0.5, ov = (q >> 1) * 0.5, fl = r() < 0.5, base = B.p.length / 3, s = size * (0.85 + r() * 0.3);
+    const a = roll + i * Math.PI / cards + (r() - 0.5) * 0.4, ou = Math.floor(r() * 2) * 0.5, ov = 0, fl = r() < 0.5, base = B.p.length / 3, s = size * (0.85 + r() * 0.3);
     _c.copy(_u).multiplyScalar(Math.cos(a)).addScaledVector(_w, Math.sin(a));
     const tilt = (r() - 0.5) * 0.5;
     for (let k = 0; k < 4; k++) { const x = (k & 1) - 0.5, y = k >> 1;
@@ -317,11 +347,11 @@ function birch(t) {
     ribbon(G.twig, br, rr, 0.0028, bark, sway, 0, 0.10, pc);
     for (let j = 0, m = Math.round([6, 4, 3][L] * (0.7 + 0.3 * D)); j < m; j++) {
       const kk = 0.28 + 0.72 * (j + r() * 0.8) / m, d = tangent(br, kk); d.x += (r() - 0.5) * 1.5; d.y += (r() - 0.5) * 0.7; d.z += (r() - 0.5) * 1.5;
-      const sl = 0.35 + r() * 0.8, sb = wander(r, at(br, kk), d, sl, L ? 2 : 3, 0.3, L ? -0.3 : -0.2), wa = 0.10 * kk;
+      const sl = 0.35 + r() * 0.8, sb = wander(r, at(br, kk), d, sl, L > 1 ? 1 : L ? 2 : 3, 0.3, L ? -0.3 : -0.2), wa = 0.10 * kk;
       ribbon(G.twig, sb, 0.0034, 0.0016, fine, sway, wa, 0.14, pc);
       for (let h = 0, q = Math.round([5, 3.4, 2][L] * D * (0.7 + r() * 0.6)); h < q; h++) {      // the hanging ends
         const g = 0.25 + 0.75 * r(), e = tangent(sb, g); e.x = e.x * 0.6 + (r() - 0.5) * 0.8; e.y -= 0.35; e.z = e.z * 0.6 + (r() - 0.5) * 0.8;
-        ribbon(G.twig, wander(r, at(sb, g), e, 0.35 + r() * 0.75, L ? 2 : 3, 0.22, L ? -0.5 : -0.42), L ? 0.0022 : 0.0017, 0.0010, fine, sway, 0.12, 0.26, pc); }
+        ribbon(G.twig, wander(r, at(sb, g), e, 0.35 + r() * 0.75, L > 1 ? 1 : L ? 2 : 3, 0.22, L ? -0.5 : -0.42), L ? 0.0022 : 0.0017, 0.0010, fine, sway, 0.12, 0.26, pc); }
     }
   }
 }
@@ -347,6 +377,41 @@ function sapling(t) {
         ribbon(G.twig, wander(r, at(br, kk), d, len * (0.2 + r() * 0.35), 2, 0.4, 0.05), bw * 0.4, 0.0011, tw, sway, 0.05 * kk, 0.08, pc); }
     }
   }
+}
+
+// One card with its foot at p: `d` where it grows, `u` across, a bend at half way.
+const _m = new V3();
+function card(B, p, d, u, len, wid, q, drop, n, w1, w2, phase, ao0, ao1, flip) {
+  const base = B.p.length / 3, ou = (q & 1) * 0.5, ov = (q >> 1) * 0.5, rows = drop ? 3 : 2;
+  for (let k = 0; k < rows; k++) { const y = k / (rows - 1); _m.copy(p).addScaledVector(d, y * len); _m.y -= drop * y * y * len;
+    for (const s of [0, 1]) { B.p.push(_m.x + u.x * (s - 0.5) * wid, _m.y + u.y * (s - 0.5) * wid, _m.z + u.z * (s - 0.5) * wid); B.n.push(n.x, n.y, n.z); B.uv.push(ou + 0.006 + (flip ? 1 - s : s) * 0.488, ov + 0.006 + y * 0.488); B.f.push(w1 + 0, w2 * y, phase, lerp(ao0, ao1, y)); }
+    if (k) { const a = base + k * 2 - 2; B.i.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+}
+// A young spruce: whorls of flat boughs, long below and short above, each hanging a little.
+function spruce(t) {
+  const r = rng(t.seed), L = lod(t), G = buckets[groupOf(t)], ph = r(), top = new V3(t.x + (r() - 0.5) * 0.04 * t.h, t.y + t.h, t.z + (r() - 0.5) * 0.04 * t.h), foot = new V3(t.x, t.y - 0.1, t.z);
+  const sway = k => 0.05 * t.h * 0.3 * k * k, wide = t.h * (0.21 + r() * 0.05) + 0.18, d = new V3(), u = new V3(), n = new V3(), p = new V3();
+  ribbon(G.twig, [foot, foot.clone().lerp(top, 0.5), top], t.r * 0.42, 0.003, [0.075, 0.055, 0.045], q => sway(sat((q.y - t.y) / t.h)), 0, 0, ph);
+  const step = [0.115, 0.14, 0.24][L] * Math.max(1, t.h / 3.6); let turn = r() * TAU;
+  for (let y = 0.10 + r() * 0.08; y < t.h - 0.05; y += step * lerp(1, 0.62, y / t.h)) {
+    const k = y / t.h, reach = wide * Math.pow(1 - k, 0.82) + 0.09, m = Math.max(4, Math.round((L > 1 ? 7 : 9) * (1 - k * 0.45))); turn += 1.1;
+    for (let i = 0; i < m; i++) { const a = turn + i / m * TAU + (r() - 0.5) * 0.7, up = lerp(-0.02, 0.8, k * k) + (r() - 0.5) * 0.34, len = reach * (0.52 + r() * 0.62), tw = (r() < 0.5 ? -1 : 1) * (0.25 + r() * 1.0);
+      d.set(Math.cos(a), up, Math.sin(a)).normalize(); u.set(-Math.sin(a) * Math.cos(tw), Math.sin(tw), Math.cos(a) * Math.cos(tw)); n.set(Math.cos(a) * 0.75, 0.55 + k * 0.4, Math.sin(a) * 0.75).normalize();
+      p.copy(foot).lerp(top, k + 0.02 + (r() - 0.5) * 0.03); card(G.leaf, p, d, u, len, len * 0.86 + 0.06, 2, lerp(0.34, 0.05, k) * (0.5 + r()), n, sway(k), 0.035, ph + i * 0.13, -0.15, 0.30 + 0.70 * r(), r() < 0.5); } }
+  for (let i = 0; i < 2; i++) { const a = i * 1.57; p.copy(top); p.y -= 0.16; card(G.leaf, p, d.set(0, 1, 0), u.set(Math.cos(a), 0, Math.sin(a)), 0.27, 0.17, 2, 0, n.set(0, 1, 0), sway(1), 0.02, ph, 0.5, 1, false); }
+}
+// Lingonberry grows in mats with a clean edge, and climbs a little round a trunk.
+export const lingon = (x, z) => ss(0.50, 0.62, vnoise(x * 0.30 + 40, z * 0.30 + 11) * 0.72 + vnoise(x * 1.1 + 3, z * 1.1) * 0.28);
+function berries(count) {
+  const r = rng(8080), d = new V3(), u = new V3(), n = new V3(), p = new V3(), trunks = TREES.filter(t => t.r > 0.04 && Math.hypot(t.x, t.z) < 26); let put = 0;
+  for (let i = 0; put < count && i < count * 14; i++) {
+    let x, z; if (r() < 0.22) { const t = trunks[Math.floor(r() * trunks.length)], a = r() * TAU, q = 0.22 + r() * 0.5; x = t.x + Math.cos(a) * q; z = t.z + Math.sin(a) * q; }
+    else { const a = r() * TAU, q = 3.4 + Math.pow(r(), 0.72) * 22; x = Math.cos(a) * q; z = Math.sin(a) * q; if (r() > lingon(x, z)) continue; }
+    if (F.rockness(x, z) > 0.42 || F.pathDist(x, z) < 1.0 || F.meadow(x, z) > 0.45 || Math.hypot(x - F.STONE.x, (z - F.STONE.z) * 1.3) < 1.0 || Math.hypot(x, z) < 3) continue;
+    const far = Math.hypot(x, z), s = (0.24 + r() * 0.16) * (far > 14 ? 1.5 : 1), G = buckets[groupOf({ x, z })], a0 = r() * TAU, m = far > 14 ? 2 : 3, shade = r() * 0.5; p.set(x, groundHeight(x, z) - 0.02, z);
+    for (let k = 0; k < m; k++) { const a = a0 + k / m * Math.PI, lean = (r() - 0.5) * 0.5; u.set(Math.cos(a), 0, Math.sin(a)); d.set(-Math.sin(a) * lean, 1, Math.cos(a) * lean).normalize(); n.set((r() - 0.5) * 0.7, 1, (r() - 0.5) * 0.7).normalize();
+      card(G.leaf, p, d, u, s, s * 2.1, 3, 0, n, 0, 0.018, r(), 0, 0.45 + shade, r() < 0.5); }
+    put++; }
 }
 
 // THE SNAG, by hand. Coordinates are metres in the plane that faces the seat:
@@ -455,14 +520,15 @@ function needleMaterial(tex) {
   m.positionNode = swayed(attribute('position', 'vec3'), a.x, a.y, a.z);
   const t = texture(tex, uv()).toVar(), px = uv().mul(1024), lod = max(float(0), max(dot(dFdx(px), dFdx(px)), dot(dFdy(px), dFdy(px))).log2().mul(0.5));
   const face = normalize(cross(dFdx(positionWorld), dFdy(positionWorld))), ray = eyeRay(), edge = smoothstep(0.08, 0.34, abs(dot(face, ray)));
-  const al = t.a.mul(lod.mul(0.14).add(1)).mul(edge).toVar();
+  const al = t.a.mul(lod.mul(0.02).add(0.98)).mul(edge).toVar();
   // near: crisp needles. far: the mip's own grey goes out as coverage, which is the soft edge a real crown has
-  m.opacityNode = clamp(al.sub(0.5).mul(mix(float(3.0), float(1.15), smoothstep(0.0, 2.0, lod))).add(0.5), 0, 1);
+  m.opacityNode = clamp(al.sub(0.5).mul(mix(float(2.4), float(1.0), smoothstep(0.0, 1.5, lod))).add(0.5), 0, 1);
   const N = normalize(attribute('normal', 'vec3')), g = windNode(positionWorld.x, positionWorld.z);
   const snow = smoothstep(0.42, 0.86, N.y.mul(0.22).add(uv().y.mul(2).fract().mul(0.42)).add(a.w.mul(0.14)).add(t.g.mul(1.6))).mul(LOOK.u).mul(0.72);
-  m.normalNode = N.transformDirection(cameraViewMatrix);
+  // light goes through and around needles, so the dark side of a crown is never black
+  m.normalNode = normalize(N.add(sunDir.mul(day.mul(0.42)))).transformDirection(cameraViewMatrix);
   // a gust turns the needles over, and their backs are paler
-  m.colorNode = mix(t.rgb.mul(mix(float(0.62), float(1.10), a.w)).mul(vec3(1, 1, 0.95).add(vec3(0.24, 0.26, 0.24).mul(g))), SNOW, snow);
+  m.colorNode = mix(t.rgb.mul(mix(float(0.50), float(1.16), a.w)).mul(vec3(1, 1, 0.98).add(vec3(0.24, 0.26, 0.24).mul(g))), SNOW, snow);
   const into = clamp(dot(ray, sunDir), 0, 1);
   m.emissiveNode = SUN.color.mul(t.rgb).mul(pow(into, 5).mul(0.75).add(into.mul(0.08))).mul(day);
   return m;
@@ -471,10 +537,10 @@ function ringMaterial(tex) {
   const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, fog: false }), k = attribute('aFar', 'float'), ray = eyeRay();
   const sunward = smoothstep(0.90, 0.995, dot(normalize(vec3(ray.x, 0, ray.z)), normalize(vec3(sunDir.x, 0, sunDir.z))));
   const a = texture(tex, uv()).a, up = uv().y;
-  const dusk = mix(vec3(0.17, 0.135, 0.12), vec3(0.020, 0.026, 0.040), LOOK.u);
+  const dusk = mix(mix(vec3(0.12, 0.135, 0.125), vec3(0.085, 0.115, 0.095), smoothstep(0.35, 0.85, up)), vec3(0.020, 0.026, 0.040), LOOK.u);
   // away from the sun the far trunks are lit, not hazed
   const lit = SUN.color.mul(vec3(0.10, 0.058, 0.034)).mul(smoothstep(0.35, -0.8, dot(ray, sunDir))).mul(day);
-  m.colorNode = mix(dusk.add(lit), SUN.haze, mix(k, k.mul(0.6).add(0.1), LOOK.u).add(smoothstep(0.25, 0.0, up).mul(0.18)));
+  m.colorNode = mix(dusk.add(lit), SUN.haze, mix(k, k.mul(0.6).add(0.1), LOOK.u).add(smoothstep(0.45, 0.0, up).mul(0.30)));
   m.opacityNode = a.mul(mix(float(0.95), smoothstep(0.42, 0.05, up).mul(0.6).add(0.3), sunward));
   return m;
 }
@@ -506,12 +572,14 @@ export async function create(ctx) {
     if (z < -8 && x < 12 || F.pathDist(x, z) < 1.6 || F.meadow(x, z) > 0.1 || TREES.some(t => t.r > 0.04 && Math.hypot(t.x - x, t.z - z) < 1.7)) continue;
     pine({ kind: 'pine', x, z, y: groundHeight(x, z), h: 12 + rb() * 6, r: 0.10 + rb() * 0.10, lean: rb() * 0.05, dir: rb() * TAU, seed: (rb() * 1e9) | 0 }); n++;
   }
+  for (const t of F.SPRUCES) spruce(t);
+  berries(Math.round(3000 * (0.4 + 0.6 * D)));
   for (const t of TREES) t.kind === 'pine' ? pine(t, hero++ < 2) : t.kind === 'birch' ? birch(t) : t.kind === 'snag' ? snag(t) : sapling(t);
   buckets.forEach((b, i) => {
     if (b.bark.i.length) { const m = mesh({ position: f32(b.bark.p, 3), normal: f32(b.bark.n, 3), aAxis: f32(b.bark.ax, 3), uv: f32(b.bark.uv, 2), aTint: f32(b.bark.c, 3), aLay: f32(b.bark.l, 3), aSway: f32(b.bark.s, 3) }, b.bark.i, bark, 'bark' + i);
       m.castShadow = m.receiveShadow = true; group.add(m); }
     if (b.twig.i.length) { const m = mesh({ position: f32(b.twig.p, 3), aDir: f32(b.twig.d, 4), aRib: f32(b.twig.r, 4), aTint: f32(b.twig.c, 4) }, thickFirst(b.twig), twig, 'twig' + i); m.renderOrder = -2; m.receiveShadow = true; group.add(m); }
-    if (b.leaf.i.length) group.add(mesh({ position: f32(b.leaf.p, 3), normal: f32(b.leaf.n, 3), uv: f32(b.leaf.uv, 2), aFol: f32(b.leaf.f, 4) }, b.leaf.i, leaf, 'needles' + i));
+    if (b.leaf.i.length) { const m = mesh({ position: f32(b.leaf.p, 3), normal: f32(b.leaf.n, 3), uv: f32(b.leaf.uv, 2), aFol: f32(b.leaf.f, 4) }, b.leaf.i, leaf, 'needles' + i); m.receiveShadow = true; group.add(m); }
   });
   buckets.length = 0;                                         // the JS copies are done with
 

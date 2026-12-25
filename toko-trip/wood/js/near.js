@@ -2,7 +2,7 @@
 // stump to the right holding a birch cup of something hot and an old lantern.
 // Six draw calls: wood, blanket, cup, lantern, glass + flame, steam.
 import * as THREE from 'three';
-import { LOOK, SUN, TIER, wind, windNode, uTime, groundHeight, rng } from './field.js?v=2';
+import { LOOK, SUN, TIER, wind, windNode, uTime, groundHeight, rng } from './field.js?v=3';
 const { texture, uv, attribute, vec2, vec3, vec4, float, normalMap, normalWorldGeometry, normalView, positionLocal,
   positionWorld, positionViewDirection, normalLocal, smoothstep, mix, sin, uniform, cameraPosition, normalize, pow, max, floor } = THREE.TSL;
 
@@ -256,7 +256,7 @@ function cupShape() {
     d = sM(d, -ell(x, y - 0.0465, z, 0.0505, 0.0395, 0.0435), 0.0030);
     d = sM(d, -(hypot((x - 0.079) / 1.35, z) - 0.0105), 0.0045); d = sM(d, -(hypot(x - 0.112, z) - 0.0026), 0.0018);
     return d; };
-  skin(g, sdf, [-0.066, -0.004, -0.058], [0.132, 0.072, 0.058], 0.0028, (x, y, z, v) => { const inn = ss(0.0035, 0.0005, ell(x, y - 0.0465, z, 0.0505, 0.0395, 0.0435)); v.l = 0;
+  skin(g, sdf, [-0.066, -0.004, -0.058], [0.132, 0.072, 0.058], TIER.name === 'quest' ? 0.0036 : 0.0028, (x, y, z, v) => { const inn = ss(0.0035, 0.0005, ell(x, y - 0.0465, z, 0.0505, 0.0395, 0.0435)); v.l = 0;
     v.ao = lerp(lerp(0.45, 1, ss(0.0, 0.028, y)), lerp(0.45, 1, ss(0.02, 0.055, y)), inn); const wet = inn * ss(FILL + 0.007, FILL, y), burn = 1 - 0.1 * inn, dk = lerp(burn, 0.5, wet), rim = 1 + 0.08 * ss(0.05, 0.056, y); v.r = dk * rim; v.g = dk * 0.98 * rim; v.b = dk * 0.95 * rim; });
   g.grid(28, 5, (u, w, v) => { const a = u * 2 * PI, e = 1 / hypot(C(a) / 0.0500, S(a) / 0.0430) * Math.sqrt(M(0, 1 - Math.pow((FILL - 0.0465) / 0.0395, 2))) + 0.0008, r = e * w; v.x = C(a) * r; v.z = S(a) * r; v.y = FILL + 0.0012 * ss(0.86, 1, w); v.l = 1; v.r = 0.036; v.g = 0.015; v.b = 0.008; });
   // a leather thong through the end of the handle

@@ -5,8 +5,8 @@
 // Heights come from field.js. This file only adds relief of a few centimetres,
 // and says how much through surfaceHeight().
 import * as THREE from 'three';
-import { rng, vnoise, rockness, pathDist, PATH_W, meadow, groundHeight, groundNormal, STONE, TREES,
-  windNode, WIND, uTime, LOOK, SUN, TIER } from './field.js?v=2';
+import { rng, vnoise, rockness, pathDist, PATH_W, meadow, groundHeight, groundNormal, STONE, TREES, SPRUCES,
+  windNode, WIND, uTime, LOOK, SUN, TIER } from './field.js?v=3';
 const { attribute, cameraPosition, cameraViewMatrix, color, cross, diffuseColor, faceDirection, float, max, mix,
   normalView, positionLocal, positionViewDirection, positionWorld, sin, smoothstep, texture, uniform, varying, vec2, vec3, vec4 } = THREE.TSL;
 
@@ -207,6 +207,7 @@ export const surfaceHeight = (x, z) => groundHeight(x, z) + relief(x, z);
 const nearTrees = TREES.filter(t => t.r > 0.04);
 function contact(x, z) {                                  // the dark at the foot of a trunk and of the stone
   let a = 1; for (const t of nearTrees) { const d = Math.hypot(t.x - x, t.z - z); if (d < 1.1) a *= lerp(0.45, 1, smooth(t.r * 0.7, 0.35 + t.r * 3, d)); }
+  for (const t of SPRUCES) { const d = Math.hypot(t.x - x, t.z - z), R = 0.35 + t.h * 0.24; if (d < R) a *= lerp(0.38, 1, smooth(R * 0.35, R, d)); }
   return a * lerp(0.30, 1, smooth(0.55, 1.5, Math.hypot((STONE.x - x), (STONE.z - z) * 1.15)));
 }
 

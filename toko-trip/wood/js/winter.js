@@ -2,7 +2,7 @@
 // your feet. Afternoon has a few leaves, dust in the sun and two knots of
 // gnats. The lantern night has snow, and strings of lights in the real trees.
 import * as THREE from 'three';
-import { rng, groundHeight, TREES, wind, windNode, WIND, uTime, LOOK, SUN, TIER } from './field.js?v=2';
+import { rng, groundHeight, TREES, wind, windNode, WIND, uTime, LOOK, SUN, TIER } from './field.js?v=3';
 const { Fn, If, attribute, uniform, varying, texture, texture3D, float, vec2, vec3, vec4, sin, cos, fract, abs, min, max, mix, smoothstep,
   length, normalize, cross, dot, pow, exp, clamp, uv, positionGeometry, normalGeometry, cameraPosition, positionWorld, normalWorld, fwidth } = THREE.TSL;
 
@@ -182,6 +182,8 @@ function paperGeo() {
 }
 function bulbGeo() {                               // pear glass, radius 1, under a black socket
   const prof = [[0.42, -0.95], [0.5, -1.15], [0.78, -1.5], [0.97, -1.95], [1, -2.3], [0.9, -2.72], [0.62, -3.05], [0.3, -3.2], [0.001, -3.24]];
+  // on a headset there are a hundred of these, 3 cm wide and metres off
+  if (TIER.name === 'quest') return join([lathe([prof[0], prof[2], prof[4], prof[6], prof[8]], 6, 0), lathe([[0.12, 0.3], [0.5, 0.0], [0.5, -0.95], [0.40, -1.1]], 5, 1), lathe([[0.50, 0.06], [0.001, 0.40]].reverse(), 5, 2)]);
   return join([lathe(prof, 7, 0),
     lathe([[0.12, 0.3], [0.44, 0.1], [0.5, -0.1], [0.5, -0.95], [0.40, -1.1]], 5, 1),
     lathe([[0.50, 0.06], [0.42, 0.26], [0.2, 0.38], [0.001, 0.40]].reverse(), 5, 2)]);
@@ -420,7 +422,7 @@ export async function create({ scene, camera }) {
   const fall = add(fallingGeo(), fallingMaterial(), 9, group);
   scene.add(group, new LanternField());
 
-  try { const { TRACKS } = await import('./ground.js?v=2'); if (TRACKS?.tex) { TRACKS.tex.value = trackTex; TRACKS.u.value = 1; } } catch { /* no ground yet: the prints wait here */ }
+  try { const { TRACKS } = await import('./ground.js?v=3'); if (TRACKS?.tex) { TRACKS.tex.value = trackTex; TRACKS.u.value = 1; } } catch { /* no ground yet: the prints wait here */ }
 
   // Whoever walks leaves prints: left, right, a stride apart.
   const last = new THREE.Vector3(NaN), here = new THREE.Vector3(); let foot = 1, owed = 0, since = 0, frames = 0;

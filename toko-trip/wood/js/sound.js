@@ -4,7 +4,7 @@
 // Lantern night: snow closes in, the wind sinks, and now and then a phrase of
 // glass comes from the lights. One master gain; setLevel(0) silences it all.
 import * as THREE from 'three';
-import { LOOK, TREES, STONE, wind, groundHeight, rng } from './field.js?v=2';
+import { LOOK, TREES, STONE, wind, groundHeight, rng } from './field.js?v=3';
 
 const RATE = 24000, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 const ss = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
