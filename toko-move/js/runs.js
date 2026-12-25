@@ -110,7 +110,7 @@ const SAVED = [...ORDER, LONG.id];
 // the wrong shape reads as a new player, never as a crash or a free unlock.
 const KEY = 'tokoMoveRuns';
 const store = () => { try { return globalThis.localStorage; } catch { return null; } };
-const clean = r => (r && typeof r === 'object') ? { done: r.done === true, stars: Math.max(0, Math.min(3, r.stars | 0)), best: Math.max(0, Number(r.best) || 0), plays: Math.max(0, r.plays | 0) } : { done: false, stars: 0, best: 0, plays: 0 };
+const clean = r => (r && typeof r === 'object') ? { done: r.done === true, stars: Math.max(0, Math.min(3, r.stars | 0)), best: Math.max(0, Number(r.best) || 0), plays: Math.max(0, r.plays | 0), ...(r.rating >= 1 && r.rating <= 5 ? { rating: Number(r.rating) } : {}) } : { done: false, stars: 0, best: 0, plays: 0 };
 export function loadRuns(s = store()) {
   let raw = {}; try { raw = JSON.parse(s?.getItem(KEY) || '{}'); } catch { raw = {}; }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
@@ -170,6 +170,8 @@ export function record(id, result, s = store()) {
   // the long shift's best is jobs, not euros
   const best = run.endless ? Math.max(was.best, result.delivered | 0) : Math.max(was.best, done ? result.score : 0);
   all[id] = { done: was.done || done, stars: Math.max(was.stars, stars), best, plays: was.plays + 1 };
+  // (v4.2) the app's rating is the other half of the score (DESIGN.md): the best one of a finished run is kept
+  const rating = Math.max(was.rating || 0, done && result.rating >= 1 ? Math.min(5, result.rating) : 0); if (rating) all[id].rating = Math.round(rating * 10) / 10;
   saveRuns(all, s);
   const opened = SAVED.filter(x => unlocked(x, all) && !openedBefore.includes(x));
   const newBest = run.endless ? (result.delivered | 0) > was.best : done && result.score > was.best;

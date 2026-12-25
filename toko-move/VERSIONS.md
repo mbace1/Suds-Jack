@@ -1,5 +1,28 @@
 # Toko Move — versions
 
+## v4.2 — 2026-12-25
+
+**THE APP** — the owner's direction (DESIGN.md): the jobs come from an app, not a
+dispatcher, and it is *"a bit snarky, humor is central"*. `js/app.js` is all of it.
+
+- **What the app says is a dark card; what a person says is a light one.** Jobs, two
+  at once, perks, PICKED UP, DELIVERED. One short remark a job, 64 letters at most,
+  and nothing said twice in a shift.
+- **Customers give stars**, for something they could see: 5 on time, 4 on time but the
+  parcel knocked about, 3 a little late or beaten to the door, 2 later, 1 no parcel.
+  The review quotes what was inside: “A love letter, laminated. Finally.”
+- **Your rating starts at 5.0 and can only go down**: the mean of the stars, less a
+  tenth for each job you skip. *Ask for another* is *Skip it* now, and says so. The end
+  card shows it with the app's opinion; the best one is kept with each run. It moves no
+  money, no clock and no odds.
+- **Each rule is told once**, on the card where it first matters: the minutes and the
+  ring, a skip, a favour, a stopped line, the odds in words, a strike.
+- **Dispatch is gone.** Aino's story stays, and the app tells it.
+- **Fixes.** South of Helsinki is open sea now, where the map used to end in blank paper.
+  The matchstick tram that followed the big one is out. The day's line no longer
+  returns after a skip. Held sideways, the small map keeps off Toko's face on a tram.
+- No rule changed: 600 shifts end exactly as v4.1's did. `test/app.mjs` is the gate.
+
 ## v4.1 — 2026-12-24
 
 **PICTURE FIRST** — the owner's notes on the v4.0 film: *"Beginning has too much

@@ -156,7 +156,7 @@ server.listen(0, '127.0.0.1', async () => {
         runs: [...document.querySelectorAll('#mutRow .run[data-run]')].map(r => ({ id: r.dataset.run, open: !r.classList.contains('locked'), lit: r.classList.contains('on') })),
         goal: document.getElementById('titleGoal').textContent, play: document.getElementById('play').textContent,
         links: ['dailyLink', 'weekLink', 'liveLink'].filter(id => { const e = document.getElementById(id); return e && !e.hidden && getComputedStyle(e).display !== 'none'; }) }));
-      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '4.1' && /v4\.1/.test(t.hero));
+      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '4.2' && /v4\.2/.test(t.hero));
       ok(`it is Act 1, in Helsinki (${await page.evaluate(() => document.getElementById('titleWhen').textContent)})`, await page.evaluate(() => /^Act 1 · Helsinki · 07:00/.test(document.getElementById('titleWhen').textContent)));
       const next = await page.evaluate(() => ({ lines: [...document.querySelectorAll('#title .opensNext')].map(e => e.textContent), locks: document.querySelectorAll('#title .locked').length }));
       ok(`a new player's ladder is EASY, open and lit, and one line on what it opens (${next.lines.join(' | ')}; ${next.locks} locked rows)`, t.runs.map(r => r.id).join() === 'easy' && t.runs[0].open && t.runs[0].lit && t.run === 'easy' && next.lines.join() === 'MEDIUM opens when EASY is done' && next.locks === 0);
@@ -204,7 +204,7 @@ server.listen(0, '127.0.0.1', async () => {
       const rides = await page.evaluate(() => window.__tm3.rides || 0);
       ok(`a ride is played inside the car, the corner map following it (v3.19; ${rides} rides)`, rides > 0);
       ok(`the strip names the job and where it goes (${seen.strips[0]})`, seen.strips.length && seen.strips.every(s => /→/.test(s) && /\d+:\d\d left$|late by \d+:\d\d$/.test(s)));
-      ok(`every drop is stamped, with what was inside and what it paid (${seen.stamps.find(s => /DELIVERED/.test(s))})`, seen.stamps.some(s => /DELIVERED/.test(s) && /Signed for: \S/.test(s) && /\+€\d+/.test(s)));
+      ok(`every drop is stamped, with what was inside and what it paid (${seen.stamps.find(s => /DELIVERED/.test(s))})`, seen.stamps.some(s => /DELIVERED/.test(s) && /“\S.+ \S+.”/.test(s) && /\+€\d+/.test(s)));
       const risky = seen.stakes.find(x => /(^| · )(usually|maybe|long shot) .+ · or .+/.test(x));
       ok(`a risky button shows its stakes, the odds in a word (${risky})`, !!risky);
       ok(`a choice is followed by its reveal (${[...seen.reveals][0]})`, seen.reveals.size >= 2);
@@ -459,7 +459,7 @@ server.listen(0, '127.0.0.1', async () => {
       ok('no page or network errors (the play log)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
-    // ── story arcs (v3.4, ACT1.md §10): a second run meets Dispatch, and the city remembers
+    // ── story arcs (v3.4, ACT1.md §10): a second run meets the app's story, and the city remembers
     if (mine()) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 2, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
@@ -467,9 +467,9 @@ server.listen(0, '127.0.0.1', async () => {
       const before = await page.evaluate(() => localStorage.getItem('tokoMoveMemory'));
       await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       let met = null;
-      const seen = await playOut(page, { onCard: async c => { if (!met && /^Dispatch here\./.test(c.line)) met = c; } });
+      const seen = await playOut(page, { onCard: async c => { if (!met && /Don't shake the blue one\.|Letters today\.|by hand\. She asked|one for the east/.test(c.line)) met = c; } });
       const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('tokoMoveMemory') || '{}'));
-      ok(`a second run opens with Dispatch, a card like any other (${met?.line})`, !!met && met.kind === 'story' && met.buttons.length === 3);
+      ok(`a second run opens with the app’s own story, a card like any other (${met?.line})`, !!met && met.kind === 'story' && met.buttons.length === 3);
       ok(`and the city remembers it after the run (${before} → ${JSON.stringify(kept)})`, seen.end && !before && kept.dispatch === 1);
       ok('no page or network errors (arcs)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();

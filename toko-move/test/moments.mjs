@@ -79,7 +79,7 @@ ok([...anyway(i => M.deliveryMoment(D(`p${i}`, i), '916', 'clear'))].sort().join
   'anywhere else a delivery is a doorway, a cyclist or the bench, and a pickup a kiosk, the bench or the tram stop');
 const ride = (from, model, i) => ({ kind: 'ride', from, to: `t${i}`, model, line: { id: `l${i}` } });
 ok([...anyway(i => M.boardMoment(ride('kamppi', 'artic', i), '169', 'clear'))].sort().join() === [...M.BOARD_TRAM].sort().join() && !anyway(i => M.boardMoment(ride('kamppi', 'artic', i), '916', 'clear')).has('stop-handoff'),
-  'boarding a tram is a tram stop, six ways (five upright)');
+  'boarding a tram is a tram stop, five ways (four upright; the matchstick tram is out since v4.2)');
 ok([...anyway(i => M.boardMoment(ride('kalasatama', 'metro', i), '916', 'clear'))].sort().join() === [...M.BOARD_METRO_KALASATAMA].sort().join() && anyway(i => M.boardMoment(ride('hakaniemi', 'metro', i), '169', 'clear')).has('stairs') && M.boardMoment(ride('hakaniemi', 'metro', 1), '916', 'clear') === null,
   'a metro at Kalasatama boards at the open-air platform (four ways); elsewhere the stairs down, landscape only');
 ok(['museum', 'nr1', 'nr2'].every(m => M.boardMoment(ride('kamppi', m, 1), '169', 'clear') === null), 'the old trams keep their own pictures');
