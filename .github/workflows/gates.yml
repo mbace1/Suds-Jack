@@ -378,6 +378,12 @@ jobs:
       - name: the errands (v4.0) — never trapped, honest odds, the bands, the line, both languages
         run: node toko-move/test/detours.mjs && node toko-move/test/detours-fi.mjs && node toko-move/test/app.mjs
 
+      - name: NIGHT (v4.3) — its own parcels, people, customers and street, and nobody else sees them
+        run: node toko-move/test/late.mjs
+
+      - name: HARD LIFE (parked) — the moped run still plays, and stays off the title
+        run: node toko-move/test/hardlife.mjs
+
       - name: without errands, a shift is v3.31's to the last euro
         run: node toko-move/test/detours-off.mjs
 
