@@ -32,12 +32,33 @@ cools you.**
 | The redline | Boost pulls about a third harder past 72% heat, and blows at 100% | yes |
 | The sun | Sinks every lap, and the shade is baked from the real shape | five suns, 50 to 12 degrees |
 
-**Shape of a round (proposed, not built, not yet agreed):** launch from a hub, race
-laps round it while the line gets faster and the prize grows, and each time past
-the gate choose **stay out or go west**. Leaving starts the open dash to the
-next hub against the sun. The quarter, half and full circle, the pit stops, the
-changing grid, breakdowns and "options, not power" all stay as written below.
-Without the choice, laps are a normal race and the sun is only scenery.
+**The world (Mikael, 25 December):** *"It's a planet with a wide track around it's
+equator. There are hubs on it. The race has been going on for hundreds of years.
+Racers enter and exit at different points or leave a carcass."*
+
+One track, one race, and it never stops. This replaces the earlier proposal of
+laps round a hub with a "stay out or go west" choice. What follows from it (my
+reading, to be played):
+
+- **One lap is the planet.** Quarter, half and full circle are measured from the
+  hub where you joined. A full circle ends where you came in.
+- **No grid and no start line.** You leave a hub and merge into a race already at
+  full speed. Racers around you joined elsewhere and will leave elsewhere.
+- **The sun is why it never stops.** The race lives in the band of evening light
+  moving round the planet. Drop out of it and you freeze where you are.
+- **Carcasses are the history.** Old ones are buried hulks you ride through, recent
+  ones are obstacles and shade. A racer who dies in your run becomes one, and so
+  do you.
+- **Proposal: the race cut the canyon.** Centuries of sleds wore the line down into
+  the rock. So the track is wide: the deep old line in the middle, fast and hot,
+  and open powder on the shoulders, slow and cool.
+- **Proposal: night blows the track over.** Each morning there is fresh sand on the
+  old packed bed, so the racers ahead of you today decide where the line is.
+
+It overrides two older ideas: choosing a latitude (section 3) becomes choosing
+where to ride across the wide track, and the "Latitudes" ladder (section 5) needs
+another form, such as joining later, closer to dark. A twelve-sled launch from a
+grid (sections 5, 6 and 8) becomes the merge out of a hub.
 
 **The look.** Leaning red and cream strata, white sand, and things people built:
 start gate, ribbed tunnel, orbital ring, crashed freighter, dock city, bridge
@@ -57,8 +78,8 @@ hub. The rock, the buildings, collision and baked shade share one distance field
 A 5% line may be too subtle to feel; if it is, raise the drag of fresh sand before
 lowering the packed line's, because the sleds are already quick for the bends.
 
-**Order of work now:** (1) phone numbers from the canyon; (2) the canyon as the
-first hub, with laps, the choice and one dash; (3) the quarter, as v14 in section 8.
+**Order of work now:** (1) phone numbers from the canyon; (2) one stretch of
+the equator between two hubs: merge in, ride, pull in, with carcasses on the way; (3) the quarter, as v14 in section 8.
 
 ---
 
@@ -109,8 +130,7 @@ keyboard are all measured. The sleds match the plates.
 
 ## 3. The sun is the clock
 
-There is no timer on screen. The sun's height is the timer. On the laps round a
-hub (section 0) it drops a step each lap; everything below describes the open dash.
+There is no timer on screen. The sun's height is the timer.
 
 - Your lead over nightfall is a distance. The sun's height is that lead.
 - Westward speed above the planet's turning raises the sun. Below it, it sinks.
@@ -460,6 +480,7 @@ nor lost, and no route puts a hub out of reach. For the canyon: `test/sprint.mjs
 | What are the goals? | "Quarter round, half way across the planet, and then full circle around the globe" |
 | What carries over? | "New options, not power. Can be expanded on, look at Roguelike references" |
 | What is 2.0? (24 and 25 Dec) | Galactic Racer meets a sci-fi F1 simulator in a physics particle world; WebGL; "cool canyons and much better scifi visuals" |
+| What is the race? (25 Dec) | One wide track round the equator with hubs on it, running for hundreds of years. Racers enter and exit at different points "or leave a carcass" |
 
 **How "round ends" was read:** a dead machine is out, and if it is yours the run
 is over, but a single fault only slows you down.
