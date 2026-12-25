@@ -62,7 +62,7 @@ export class Lines {
   dispose() { this.geo.dispose(); }
 }
 
-// Flat dark shapes under the lines, so that the grid does not run through a bomb.
+// Flat dark shapes under the lines, so that the grid does not run through them.
 export class Fills {
   constructor(cap) {
     this.cap = cap * 3; this.n = 0; this.p = new Float32Array(this.cap * 3); this.c = new Float32Array(this.cap * 4);

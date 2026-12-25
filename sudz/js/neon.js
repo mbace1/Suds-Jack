@@ -1,20 +1,21 @@
-// The picture: a glowing grid on black that everything shakes, bombs with lit
-// fuses, a man in a cape, and a landmark on the horizon. All of it is lines.
+// The picture: a glowing grid on black that everything shakes, rings to take,
+// blades to miss, a spark in two arcs that is you, and a figure on the horizon.
+// All of it is lines, and none of it is a picture of anything.
 // Reads S (DESIGN.md) once a frame and never changes it.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { LANES, MID, LANE_W, K, RISE, PLAYER_DEPTH, WAVES, river, big, bendAt, heightAt, zOf } from './space.js?v=2';
+import { LANES, MID, LANE_W, K, RISE, PLAYER_DEPTH, WAVES, river, big, bendAt, heightAt, zOf } from './space.js?v=3';
 import { Lines, Fills, lineMaterial } from './lines.js?v=1';
-import { PLACES } from './places.js?v=1';
+import { PLACES } from './places.js?v=2';
 
 const TAU = Math.PI * 2, MAXROWS = 40, SHOCKS = 12, WELLS = 10;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, ease = (rate, dt) => 1 - Math.exp(-rate * dt), rnd = (a, b) => a + Math.random() * (b - a);
 const C = h => new THREE.Color(h);
-// These never change from wave to wave: round and cold or gold is yours, sharp and hot is not.
-const INK = { bomb: C('#25d6ff'), lit: C('#ffd21f'), fuse: C('#ff9a2e'), spin: C('#ff2fd0'), spike: C('#ff5a14'), dart: C('#5dff3a'), man: C('#cfe6ff'), glove: C('#ffd21f'), cape: C('#ff2038'), white: C('#ffffff') };
+// These never change from wave to wave: round and cold or gold is yours, sharp and hot is not. You are the only white.
+const INK = { bomb: C('#25d6ff'), lit: C('#ffd21f'), fuse: C('#ff9a2e'), spin: C('#ff2fd0'), spike: C('#ff5a14'), dart: C('#5dff3a'), you: C('#eaf4ff'), white: C('#ffffff') };
 
 const GRID = /* glsl */`
   uniform sampler2D uRows; uniform vec3 uRow, uGrid, uHot; uniform vec2 uBend; uniform float uWall, uLow; uniform vec4 uS[${SHOCKS}], uW[${WELLS}];
@@ -78,8 +79,8 @@ export function createNeon({ canvas, quality = 'high' }) {
   let placed = -1;
   function setPlace(n) { const i = (Math.max(1, n) - 1) % PLACES.length; if (i === placed) return; placed = i; place.clear(); const L = PLACES[i]; L.forEach(([ax, ay, bx, by, k, hot], j) => place.add(ax, ay, 0, bx, by, 0, { r: hot, g: j / L.length, b: 0 }, k * .62, 1.5, 6)); place.send(); U.uDrawn.value = 0; }
 
-  // things, then his body, then the cape over his back: each a layer of dark shapes with lines on it
-  const lay = [[1600, 5200], [260, 200], [60, 60], [80, 90], [120, 170]].map(([f, l], i) => { const o = { fill: new Fills(f), ink: new Lines(l, lineMaterial(U)) }; put(o.fill.mesh, 2 + i * 2); put(o.ink.mesh, 3 + i * 2); return o; });
+  // things, then the trail, then you over it: each a layer of dark shapes with lines on it
+  const lay = [[1600, 5200], [8, 260], [80, 260]].map(([f, l], i) => { const o = { fill: new Fills(f), ink: new Lines(l, lineMaterial(U)) }; put(o.fill.mesh, 2 + i * 2); put(o.ink.mesh, 3 + i * 2); return o; });
   let { fill, ink } = lay[0]; const onto = i => { ({ fill, ink } = lay[i]); };
   const seg = (a, b, c, k, w, s) => ink.add(a[0], a[1], a[2], b[0], b[1], b[2], c, k, w, s);
   const path = (P, c, k, w, s, shut) => { for (let i = 1; i < P.length; i++) seg(P[i - 1], P[i], c, k, w, s); if (shut) seg(P[P.length - 1], P[0], c, k, w, s); };
@@ -101,17 +102,15 @@ export function createNeon({ canvas, quality = 'high' }) {
 
   // ---- the things on the grid
   const seen = new Map(), P3 = (x, y, z) => [x, y, z];
-  function bomb(x, y, z, lit, t, ph, dt) {
-    const near = z > -34, n = near ? 20 : 11, c = lit ? INK.lit : INK.bomb, r = lit ? .56 + .05 * Math.sin(t * 13) : .45, tilt = .3 + .12 * Math.sin(t * 2 + ph), k = lit ? 1.15 : .95;
-    const P = []; for (let i = 0; i < n; i++) { const a = TAU * i / n; P.push([x + Math.cos(a) * r, y + Math.sin(a) * r, z]); }
+  function orb(x, y, z, lit, t, ph, dt) {     // a ring in a ring. The lit one burns: a light runs round its rim
+    const near = z > -34, n = near ? 24 : 12, c = lit ? INK.lit : INK.bomb, r = lit ? .58 + .05 * Math.sin(t * 13) : .45, k = lit ? 1.15 : .95, P = [];
+    for (let i = 0; i < n; i++) { const a = TAU * i / n; P.push([x + Math.cos(a) * r, y + Math.sin(a) * r, z]); }
     fill.fan(P, c, lit ? .16 : .06, .88); path(P, c, k, lit ? 1.7 : 1.25, lit ? 12 : 7, true); if (!near && !lit) return;
-    const ux = Math.sin(tilt), uy = Math.cos(tilt), o = (s, u) => [x + ux * u + uy * s, y + uy * u - ux * s, z];
-    path([o(-r * .3, r * .95), o(-r * .3, r * 1.25), o(r * .3, r * 1.25), o(r * .3, r * .95)], c, k, 1.2, 6);
-    const f = [o(0, r * 1.25), o(r * .12, r * 1.6), o(r * .5, r * 1.8), o(r * .85, r * 1.68)]; path(f, INK.fuse, lit ? 1 : .5, 1, 5);
-    path([[x - r * .62, y + r * .1, z], [x - r * .5, y + r * .42, z], [x - r * .22, y + r * .62, z]], INK.white, lit ? .8 : .45, 1, 4);
-    if (!lit) return;
-    const [fx, fy] = f[3]; for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + t * 7, l = (.2 + .2 * Math.abs(Math.sin(t * 31 + i * 2.4))); seg([fx, fy, z], [fx + Math.cos(a) * l, fy + Math.sin(a) * l, z], i & 1 ? INK.white : INK.lit, 1.2, 1.1, 6); }
-    if (Math.random() < dt * 34) spark(fx, fy, z, rnd(-3, 3), rnd(1, 5), rnd(-1, 2), INK.lit, .45, 9, .8);
+    const arc = (R, a0, a1, m, c_, k_, w, s) => { let q; for (let i = 0; i <= m; i++) { const a = a0 + (a1 - a0) * i / m, p = [x + Math.cos(a) * R, y + Math.sin(a) * R, z]; if (q) seg(q, p, c_, k_, w, s); q = p; } };
+    if (!lit) { const a = t * 1.3 + ph; arc(r * .62, a, a + 2.2, 7, c, .55, 1, 4); arc(r * .62, a + Math.PI, a + Math.PI + 2.2, 7, c, .55, 1, 4); arc(r * .8, 1.9, 2.7, 4, INK.white, .5, 1, 4); return; }
+    const a = -t * 7; arc(r * .56, 0, TAU, 14, c, .7, 1.1, 5); arc(r, a, a + 1.5, 8, INK.white, 1.2, 1.8, 8);
+    for (let i = 0; i < 8; i++) { const b = i * TAU / 8 + t * .9, l = 1.28 + .22 * Math.sin(t * 9 + i * 2.4), u = Math.cos(b) * r, v = Math.sin(b) * r; seg([x + u * 1.18, y + v * 1.18, z], [x + u * l * 1.12, y + v * l * 1.12, z], i & 1 ? INK.fuse : INK.lit, 1, 1.1, 5); }
+    if (Math.random() < dt * 34) spark(x + Math.cos(a) * r, y + Math.sin(a) * r, z, Math.sin(a) * 4 + rnd(-1, 1), -Math.cos(a) * 4 + rnd(-1, 1), rnd(-1, 2), INK.lit, .45, 2, .8);
   }
   function halo(x, y, z, r, c, k) { let q; for (let i = 0; i <= 22; i++) { const a = TAU * i / 22, p = [x + Math.cos(a) * r, y, z + Math.sin(a) * r]; if (q) seg(q, p, c, k, 1.1, 7); q = p; } }
   function spinner(x, y, z, t, ph) {          // four blades and a hub: land on it
@@ -121,59 +120,53 @@ export function createNeon({ canvas, quality = 'high' }) {
     const a0 = t * 2.4 + ph, c = INK.spike, top = [x, y + 1.35, z], B = []; for (let i = 0; i < 4; i++) { const a = a0 + i * TAU / 4; B.push([x + Math.cos(a) * .46, y + .34, z + Math.sin(a) * .46]); }
     const low_ = [x, y + .02, z]; for (let i = 0; i < 4; i++) { fill.tri(B[i], B[(i + 1) % 4], top, c, .12, .7); seg(B[i], top, c, 1.15, 1.4, 8); seg(B[i], low_, c, .8, 1.1, 6); seg(B[i], B[(i + 1) % 4], c, 1, 1.2, 7); }
   }
-  function dart(x, y, z, t, ph) {             // a bird of three strokes, at head height
-    const f = Math.sin(t * 13 + ph) * .42, c = INK.dart, n = [x, y - .1, z + .75], b = [x, y + .12, z - .35]; for (const s of [-1, 1]) { const w = [x + s * .52, y + .16 + f * .5, z - .05], e = [x + s * 1.02, y + f, z - .5]; fill.tri(n, w, b, c, .18, .7); fill.tri(w, e, b, c, .12, .7); path([n, w, e, b, n], c, 1.15, 1.4, 8); } seg(n, b, c, .8, 1.1, 5);
+  function dart(x, y, z, t, ph) {             // two arrowheads, one behind the other, at head height
+    const c = INK.dart, r = Math.sin(t * 3 + ph) * .3, cr = Math.cos(r), sr = Math.sin(r), at = (a, b, d) => [x + a * cr - b * sr, y + a * sr + b * cr, z + d];
+    const n = at(0, 0, .8), l = at(-.98, .06, -.4), e = at(.98, .06, -.4), b = at(0, .2, -.12); fill.tri(n, l, b, c, .18, .75); fill.tri(n, e, b, c, .12, .75); path([n, l, b, e, n], c, 1.15, 1.4, 8);
+    const d = -.55 - .18 * Math.sin(t * 9 + ph); path([at(-.7, .05, d - .36), at(0, .14, d + .16), at(.7, .05, d - .36)], c, .75, 1.1, 6);
   }
   const cyc = C('#fff');
-  function coin(x, y, z, t) {                 // the P, going round
-    const w0 = Math.cos(t * 3.4), w = w0 + (w0 < 0 ? -.14 : .14), r = .62, A = []; cyc.setHSL((t * .45) % 1, 1, .6); for (let i = 0; i < 22; i++) { const a = TAU * i / 22; A.push([x + Math.cos(a) * r * w, y + Math.sin(a) * r, z + Math.cos(a) * r * Math.sin(t * 3.4)]); }
-    fill.fan(A, cyc, .1, .85); path(A, cyc, 1.2, 1.8, 11, true); const g = (u, v) => [x + u * Math.abs(w) * .8, y + v, z + .02]; path([g(-.16, -.34), g(-.16, .34), g(.12, .32), g(.22, .17), g(.12, .01), g(-.16, 0)], INK.white, 1.1 * w0 * w0, 1.2, 4);
+  function coin(x, y, z, t) {                 // every colour at once, and it points up, which is where it throws you
+    const r = .62; let q; for (let i = 0; i <= 28; i++) { const a = TAU * i / 28, p = [x + Math.cos(a) * r, y + Math.sin(a) * r, z]; cyc.setHSL((i / 28 + t * .6) % 1, 1, .6); if (q) seg(q, p, cyc, 1.2, 1.8, 11); q = p; }
+    for (let i = 0; i < 3; i++) { const u = (t * 1.1 + i / 3) % 1, h = -.42 + u * .72, w = .26 * Math.sin(Math.PI * Math.min(1, u * 1.1 + .1)); path([[x - w, y + h - .13, z], [x, y + h + .1, z], [x + w, y + h - .13, z]], INK.white, Math.sin(Math.PI * u) * 1.1, 1.4, 6); }
   }
 
-  // ---- Jack
-  const J = { x: 0, y: 0, roll: 0, pitch: 0, run: 0, air: 0, fly: 0, spread: 0, turn: 0, vy: 0, cape: Array.from({ length: 7 }, (_, i) => new THREE.Vector3(0, 1 - i * .2, i * .1)), blink: 0, gone: 0 };
-  const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), q3 = new THREE.Vector3();
-  function limb(A, B, ra, rb, c, k = .8) {   // a rounded outline that faces the lens
-    e1.set(B[0] - A[0], B[1] - A[1], B[2] - A[2]); e2.set(camera.position.x - A[0], camera.position.y - A[1], camera.position.z - A[2]); q3.crossVectors(e1, e2).normalize(); e1.normalize(); const P = [];
-    for (let i = 0; i <= 4; i++) { const a = -Math.PI / 2 + Math.PI * i / 4, s = Math.sin(a) * rb, f = Math.cos(a) * rb; P.push([B[0] + q3.x * s + e1.x * f, B[1] + q3.y * s + e1.y * f, B[2] + q3.z * s + e1.z * f]); }
-    for (let i = 0; i <= 2; i++) { const a = Math.PI / 2 + Math.PI * i / 2, s = Math.sin(a) * ra, f = Math.cos(a) * ra; P.push([A[0] + q3.x * s + e1.x * f, A[1] + q3.y * s + e1.y * f, A[2] + q3.z * s + e1.z * f]); }
-    fill.fan(P, c, .07, .97); path(P, c, k, 1.05, 3.5, true);
-  }
-  function jack(S, dt, gy) {
-    const p = S.player, t = S.t, tall = camera.aspect < 1, F = big.fly, up = p.up * big.up, x = (p.lane - MID) * LANE_W, vx = (x - J.x) / Math.max(dt, .001); J.x = x; J.y = gy + up; J.vy = p.vz;
-    J.run += dt * (9 + S.speed * 26); const air = p.onGround ? 0 : 1; J.air += (air - J.air) * ease(16, dt); J.fly = F; J.spread += ((p.floating || (air && p.vz < 0) ? 1 : 0) - J.spread) * ease(9, dt);
-    J.roll += (-(p.input || 0) * (.24 + F * .3) - J.roll) * ease(10, dt); J.pitch += ((air ? .1 : .3) + F * .95 - J.pitch) * ease(8, dt);
-    const hide = S.mode === 'over' || (p.invuln > 0 && Math.floor(t * 14) % 2 === 0 && S.mode === 'play');
-    const s = 1.28, cr = Math.cos(J.roll), sr = Math.sin(J.roll), cp = Math.cos(J.pitch), sp_ = Math.sin(J.pitch), hop = p.onGround ? Math.abs(Math.sin(J.run)) * .09 : 0;
-    J.turn += ((S.mode === 'title' ? 1 : 0) - J.turn) * ease(S.mode === 'title' ? 30 : 7, dt); const ct = Math.cos(J.turn * 2.75), st = Math.sin(J.turn * 2.75); lay[4].fill.mesh.renderOrder = J.turn > .5 ? 3.4 : 10; lay[4].ink.mesh.renderOrder = J.turn > .5 ? 3.6 : 11;
-    const at = (a, b, c) => { const a0 = a; a = (a0 * ct + c * st) * s; c = (c * ct - a0 * st) * s; b *= s; const y1 = b * cp + c * sp_, z1 = c * cp - b * sp_; return [x + a * cr - y1 * sr, J.y + a * sr + y1 * cr + hop, z1]; };
-    // the cape: every row hangs off the one before it, in the wind he makes
-    const root = at(0, 1.04, .13), R = J.cape, wx = clamp(-vx * .07, -.8, .8) + J.turn * 1.5, wy = J.turn > .5 ? -.35 + Math.sin(t * 1.3) * .2 : air ? clamp(-p.vz * .06, -.55, .95) * (1 - F) + F * .06 : -.62, wz = (.55 + F * .7 + (air ? 0 : .12)) * (1 - J.turn * 1.6), wl = Math.hypot(wx, wy, wz), L = (.235 + F * .05) * s; R[0].set(root[0], root[1], root[2]);
-    for (let i = 1; i < 7; i++) { const fl = still ? 0 : Math.sin(t * 11 - i * 1.15) * .05 * i * s * .5; e1.set(R[i - 1].x + wx / wl * L, R[i - 1].y + wy / wl * L + fl * .8, R[i - 1].z + wz / wl * L); R[i].lerp(e1, ease(34 - i * 3, dt)); e2.subVectors(R[i], R[i - 1]).setLength(L); R[i].addVectors(R[i - 1], e2); if (R[i].y < gy + .06) R[i].y = gy + .06; }
-    if (hide) return;
-    onto(1);
-    const run = J.run, g = 1 - J.air, sw = Math.sin(run), m = INK.man, gl = INK.glove, a = J.air * (1 - F), sprd = J.spread * (1 - F);
-    // legs, then arms, then the body over them
+  // ---- you: a splinter of light held in two arcs, and the line you leave behind.
+  // The arcs say what you can do: shut on the grid, flung open when you glide,
+  // turning over in a jump, and they fill with gold as the charge does.
+  const q3 = new THREE.Vector3(), TRAIL = 34, J = { x: 0, y: 0, roll: 0, pitch: 0, spin: 0, air: 0, spread: 0, turn: 0, full: 0, was: true, trail: Array.from({ length: TRAIL }, () => ({ x: 0, y: 0, z: 99, k: 0 })), n: 0, step: 0 };
+  function you(S, dt, gy, move) {
+    const p = S.player, t = S.t, F = big.fly, up = p.up * big.up, x = (p.lane - MID) * LANE_W, title = S.mode === 'title' ? 1 : 0; J.x = x; J.y = gy + up;
+    const air = p.onGround ? 0 : 1; J.air += (air - J.air) * ease(14, dt); J.spread += ((p.floating || (air && p.vz < 0) ? 1 : 0) - J.spread) * ease(9, dt); J.full += ((S.suds || 0) - J.full) * ease(6, dt);
+    if (air && J.was) J.spin = TAU; J.was = !air; J.spin *= Math.exp(-(p.floating ? 9 : 4.2) * dt);
+    J.roll += (-(p.input || 0) * (.42 + F * .35) - J.roll) * ease(10, dt); J.pitch += ((air ? clamp(p.vz * .05, -.5, .5) : 0) + F * .25 - J.pitch) * ease(8, dt); J.turn += (title - J.turn) * ease(title ? 30 : 7, dt);
+    const s = 1.2 + J.turn * .15, cy = J.y + .62 + Math.sin(t * 3.1) * .05 + (camera.aspect < 1 ? J.turn * 1.5 : 0), roll = J.roll + J.turn * Math.sin(t * .7) * .35, pit = J.pitch + J.turn * .55, yaw_ = J.turn * t * .6, ct = Math.cos(yaw_), st = Math.sin(yaw_), cr = Math.cos(roll), sr = Math.sin(roll), cp = Math.cos(pit), sp_ = Math.sin(pit);
+    const at = (a, b, c) => { const a0 = a; a = (a0 * ct + c * st) * s; c = (c * ct - a0 * st) * s; b *= s; const y1 = b * cp - c * sp_, z1 = c * cp + b * sp_; return [x + a * cr - y1 * sr, cy + a * sr + y1 * cr, z1]; };
+
+    // the line behind you rides back with the grid, so a jump leaves its own arc standing in the air
+    for (const q of J.trail) q.z += move; J.step += move; if (J.step > .16) { J.step = 0; const q = J.trail[J.n = (J.n + 1) % TRAIL]; q.x = x; q.y = cy - .04; q.z = .5; q.k = S.mode === 'play' ? 1 : .5; }
+    if (S.mode === 'over') { for (const q of J.trail) q.k *= Math.exp(-6 * dt); return; }
+    onto(1); let a = [x, cy - .04, .42 * s]; for (let i = 0; i < TRAIL; i++) { const q = J.trail[(J.n - i + TRAIL) % TRAIL]; if (q.z > 5.6 || q.z < .3) break; const b = [q.x, q.y, q.z], k = q.k * (1 - i / TRAIL) ** 1.4; for (const d of [-1, 1]) { const w = d * (.05 + .2 * J.spread + .1 * F) * s; seg([a[0] + w, a[1], a[2]], [b[0] + w, b[1], b[2]], U.uHot.value, k * .7, 1, 6); } a = b; }
+    if (p.invuln > 0 && Math.floor(t * 14) % 2 === 0 && S.mode === 'play') { onto(0); return; }
+
+    // the splinter: six points, eight faces
+    onto(2); const c = INK.you, sp0 = J.spin * (J.roll > 0 ? 1 : -1) + t * .8 * (1 - F), g = (r, a, d) => at(Math.cos(a + sp0) * r, Math.sin(a + sp0) * r, d), long = 1 + F * .5 + (p.boosting ? .3 : 0);
+    const nose = at(0, 0, -.72 * long), tail = at(0, 0, .42 * long), M = [0, 1, 2, 3].map(i => g(i & 1 ? .16 : .3, i * TAU / 4, .02));
+    for (let i = 0; i < 4; i++) { const m = M[i], n = M[(i + 1) % 4]; fill.tri(nose, m, n, c, .18 + .14 * (i & 1), .95); fill.tri(tail, m, n, c, .1 + .1 * (i & 1), .95); }
+    for (const m of M) { seg(nose, m, c, .7, .9, 2.6); seg(tail, m, c, .5, .8, 2.2); } path(M, U.uHot.value, .8, .9, 3, true);
+    // the arcs, one a side
+    const R = .66 + .2 * J.spread + .05 * Math.sin(t * 5) * (J.full > .98 ? 1 : 0), half = 1.06 - .22 * J.spread, tip = J.spin * .5, n = 9;
     for (const d of [-1, 1]) {
-      const k = d * sw * g, hip = at(d * .11, .52, 0), knee = at(d * (.15 + .1 * sprd), .27 + .1 * a * (d > 0 ? 1 : .3) + Math.max(0, k) * .1, -.17 * k - .16 * a * (d > 0 ? 1 : .2)), foot = at(d * (.14 + .16 * sprd), .05 + Math.max(0, -k) * .26 + .06 * a - F * .06, -.24 * k + Math.max(0, -k) * .12 + .14 * a + F * .1);
-      limb(hip, knee, .1 * s, .085 * s, m, .55); limb(knee, foot, .085 * s, .1 * s, gl, .7);
-      const sho = at(d * .24, .95, 0), lead = d > 0 ? F : 0, el = at(d * (.4 + .12 * sprd), .74 + .28 * a + .42 * lead - .05 * F, .16 * k - .06 - .1 * lead), hand = at(d * (.4 + .4 * sprd + .08 * a - .22 * lead), .62 + .72 * a - .34 * sprd + .92 * lead - .1 * F, .3 * k - .2 * g - .1 * lead);
-      limb(sho, el, .085 * s, .075 * s, m, .6); limb(el, hand, .075 * s, .1 * s, gl, .8);
+      let q, q1; const sweep = d * (.34 * J.spread + .3 * F), lift = d * Math.sin(tip) * .9;
+      for (let i = 0; i <= n; i++) {
+        const u = i / n * 2 - 1, an = (d > 0 ? 0 : Math.PI) + u * half * -d + sweep, X = Math.cos(an) * R, Z = Math.sin(an) * R * 1.12 - .04, e = .19 * (1 - Math.abs(u) ** 1.8), y0 = lift * Math.abs(X) + .1 * J.spread * Math.abs(X), o = at(X, y0, Z), o1 = at(X * (1 - e * 1.9), y0, Z * (1 - e * 1.1));
+        if (q) { const gold = i / n <= J.full; const w = gold ? INK.lit : c; seg(q, o, w, gold ? 1.05 : .8, 1.05, 3.4); seg(q1, o1, w, .42, .75, 2); fill.tri(q, o, o1, w, .16, .95); fill.tri(q, o1, q1, w, .16, .95); }
+        q = o; q1 = o1;
+      }
     }
-    onto(2); limb(at(0, .52, 0), at(0, .92, 0), .17 * s, .235 * s, m, .7);
-    const cape = []; onto(4); for (let i = 0; i < 7; i++) { const w = (.23 + .052 * i + sprd * .045 * i + F * .03 * i) * s, row = []; for (let j = -2; j <= 2; j++) { const f = j / 2, wob = still ? 0 : Math.sin(t * 9 - i * 1.2 + j * 1.3) * .022 * i; row.push([R[i].x + f * w * cr, R[i].y + f * w * sr + wob - Math.abs(f) * .035 * i, R[i].z + Math.abs(f) * .03 * i]); } cape.push(row); }
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const A = cape[i][j], B = cape[i][j + 1], C_ = cape[i + 1][j + 1], D = cape[i + 1][j], k = .3 + .16 * ((i + j) & 1); fill.tri(A, B, C_, INK.cape, k, .94); fill.tri(A, C_, D, INK.cape, k, .94); }
-    for (let j = 0; j < 5; j++) path(cape.map(r => r[j]), INK.cape, j % 4 ? .3 : 1.05, j % 4 ? .8 : 1.4, j % 4 ? 3 : 6); path(cape[6], INK.cape, 1.05, 1.4, 6); path(cape[0], INK.cape, 1, 1.3, 6); for (let i = 2; i < 6; i += 2) path(cape[i], INK.cape, .28, .8, 3);
-    // the helmet: round, with two fins
-    onto(3);
-    const h = at(0, 1.25, -.02), hr = .2 * s, P = []; for (let i = 0; i < 16; i++) { const an = TAU * i / 16; P.push([h[0] + Math.cos(an) * hr, h[1] + Math.sin(an) * hr, h[2]]); }
-    for (const d of [-1, 1]) { const f = [at(d * .1, 1.4, 0), at(d * .2, 1.64, .03), at(d * .2, 1.3, 0)]; fill.tri(...f, gl, .35, .95); path(f, gl, .85, 1.05, 3.5, true); }
-    if (J.turn > .5) { fill.fan(P, m, .1, .95); path(P, m, .85, 1.2, 4, true); for (const d of [-1, 1]) { const e = at(d * .075, 1.27, -.21), E = []; for (let i = 0; i < 9; i++) { const a = TAU * i / 9; E.push([e[0] + Math.cos(a) * .034 * s, e[1] + Math.sin(a) * .06 * s * (t % 3.7 < .12 ? .1 : 1), e[2]]); } fill.fan(E, INK.white, 1, 1); }
-      onto(2); path([at(-.2, .5, -.12), at(.2, .5, -.12)], gl, 1, 1.2, 4); path([at(-.1, .87, -.2), at(.1, .87, -.2), at(0, .68, -.2)], INK.cape, 1.1, 1.2, 4, true); }
-    else { fill.fan(P, m, .1, .95); path(P, m, .85, 1.2, 4, true); seg([h[0] - hr * .94, h[1] + hr * .3, h[2]], [h[0] + hr * .94, h[1] + hr * .3, h[2]], gl, .7, 1, 3); }
     onto(0);
-    if (p.up > .3 && F < .3) halo(x, gy + .05, 0, .34 + .1 * Math.sin(t * 9), m, .4);
-    if (p.boosting && Math.random() < dt * 60) spark(x + rnd(-.4, .4), J.y + rnd(.2, 1), .3, rnd(-1, 1), rnd(-2, 0), rnd(4, 9), INK.lit, .5);
+    if (p.up > .3 && F < .3) halo(x, gy + .05, 0, .34 + .1 * Math.sin(t * 9), c, .4);
+    if (p.boosting && Math.random() < dt * 60) spark(x + rnd(-.4, .4), cy + rnd(-.3, .3), .3, rnd(-1, 1), rnd(-2, 0), rnd(4, 9), INK.lit, .5);
   }
 
   // ---------------------------------------------------------------- each frame
@@ -195,7 +188,7 @@ export function createNeon({ canvas, quality = 'high' }) {
       else if (e.type === 'land') shock(x, z, e.big ? 1.9 : .6); else if (e.type === 'jump') shock(x, z, .35);
       else if (e.type === 'peakjump') { shock(x, z, e.big ? 2 : .9); if (e.big) { boom(x, y + .3, z, 90, 16, [INK.white, U.uHot.value], .9, 2); } }
       else if (e.type === 'near') { const s = Math.sign(x - J.x) || 1; for (let i = 0; i < 9; i++) spark(J.x + s * .5, J.y + rnd(.3, 1.2), 0, s * rnd(0, 2), rnd(-1, 2), rnd(4, 9), INK.white, .35); }
-      else if (e.type === 'hurt' || e.type === 'over') { boom(J.x, J.y + .8, 0, e.type === 'over' ? 420 : 170, e.type === 'over' ? 24 : 18, [INK.man, INK.cape, INK.lit, INK.cape], e.type === 'over' ? 1.7 : 1.1); shock(J.x, 0, 2.4, 22); shock(J.x, 0, 1.4, 12); ring(J.x, J.y + .8, 0, .3, 17, INK.white, .7, false); }
+      else if (e.type === 'hurt' || e.type === 'over') { boom(J.x, J.y + .8, 0, e.type === 'over' ? 420 : 170, e.type === 'over' ? 24 : 18, [INK.you, INK.white, U.uHot.value, INK.lit], e.type === 'over' ? 1.7 : 1.1); shock(J.x, 0, 2.4, 22); shock(J.x, 0, 1.4, 12); ring(J.x, J.y + .8, 0, .3, 17, INK.white, .7, false); }
       else if (e.type === 'wash') { shock(x, z, 3, 62); shock(x, z, 2, 40); ring(x, .4, z, .4, 60, INK.white, 1); ring(x, .4, z, .4, 44, U.uHot.value, 1.1); for (const o of seen.values()) if (o.kind !== 'orb' && o.kind !== 'boost' && !o.now) boom(o.x, o.y, o.z, 46, 13, [byKind[o.kind], INK.white, byKind[o.kind]], 1.1); }
       else if (e.type === 'start') { shock(0, -4, 2, 46); U.uDrawn.value = 0; }
     }
@@ -205,7 +198,7 @@ export function createNeon({ canvas, quality = 'high' }) {
     const dt = Math.min(S.dt || 0, .05), p = S.player, t = S.t || 0, tall = camera.aspect < 1;
     if (!waveNow) { palette(S.wave, 1); waveNow = S.wave; } else if (waveNow !== S.wave) { waveNow = S.wave; warm = 1.6; }
     if (warm > 0) { warm -= dt; palette(waveNow, warm <= 0 ? 1 : ease(3.4, dt)); } setPlace(S.wave); U.uDrawn.value = Math.min(2, U.uDrawn.value + dt * (still ? 9 : .55));
-    // the great wave: where it stands, and whether it has thrown him
+    // the great wave: where it stands, and whether it has thrown you
     if (S.mode !== 'play' || p.onGround) air = 0; else if (S.wave !== waveWas) air = 1; waveWas = S.wave;
     big.fly += (air - big.fly) * ease(air ? 3.2 : 6, dt); big.up = 1 + 1.25 * big.fly; big.wall = 1;
     if (S.mode === 'play' && !air) for (const r of S.rows) { let m = 1; for (let l = 0; l < LANES; l++) m = Math.min(m, r.heights[l]); if (m > .5) { big.wall = (r.depth - PLAYER_DEPTH) * K; break; } } U.uWall.value = big.wall;
@@ -215,7 +208,7 @@ export function createNeon({ canvas, quality = 'high' }) {
     for (const s of U.uS.value) if (s.w > 0) { s.z += (s.v || 17) * dt; s.w *= Math.exp(-(s.d || 1.7) * dt); s.y += move * .8; if (s.w < .02) s.w = 0; }
 
     const gy = heightAt(S.rows, p.lane, PLAYER_DEPTH); ground += (gy - ground) * ease(7, dt);
-    // camera: on a tall screen it stands back until all nine lanes fit beside him
+    // camera: on a tall screen it stands back until all nine lanes fit beside you
     const k = still ? 0 : 1, F = big.fly, up_ = p.up * big.up, loom = big.wall < 0 ? clamp((big.wall + 46) / 40, 0, 1) : 0; shake = Math.max(0, shake - dt * 1.7); kick *= Math.exp(-7 * dt); dip *= Math.exp(-6 * dt);
     const show = S.mode === 'title' ? 1 : S.mode === 'over' ? .4 : 0; face = face < 0 ? show : face + (show - face) * ease(2.6, dt);
     const want = (tall ? 66 : 60) + (p.boosting ? 9 : 0) + kick * 1.6 * k + F * 7 * (still ? .3 : 1) - face * 6; fov += (want - fov) * ease(9, dt); camera.fov = fov;
@@ -235,7 +228,7 @@ export function createNeon({ canvas, quality = 'high' }) {
       const o = T[i]; if (!o.alive || o.depth < -.02) continue; const { x, y, z } = where(S, o.lane, o.depth, o.up), q = seen.get(o.id) || {}; q.kind = o.kind; q.x = x; q.y = y + .5; q.z = z; q.now = true; seen.set(o.id, q); if (z > 6) continue;
       const g = y - (o.up || 0) * ((o.up || 0) > .6 ? big.up : 1);
       if (o.up > .4 && !o.fly && z > -48) { for (let d = 0; d < 4; d++) { const a = g + (y + (o.kind === 'dart' ? 0 : .05) - g) * d / 4; ink.add(x, a, z, x, a + (y - g) * .12, z, byKind[o.kind], .35, .8, 3); } halo(x, g + .04, z, .26, byKind[o.kind], .35); }
-      if (o.kind === 'orb') { bomb(x, y + .55, z, o.lit, t, o.phase, dt); if (o.lit) { halo(x, g + .05, z, .75 + ((t * 1.7) % 1) * .7, INK.lit, 1 - (t * 1.7) % 1); if (w < WELLS) wells[w++].set(x, z, -.55, 1.9); } }
+      if (o.kind === 'orb') { orb(x, y + .55, z, o.lit, t, o.phase, dt); if (o.lit) { halo(x, g + .05, z, .75 + ((t * 1.7) % 1) * .7, INK.lit, 1 - (t * 1.7) % 1); if (w < WELLS) wells[w++].set(x, z, -.55, 1.9); } }
       else if (o.kind === 'boost') { coin(x, y + .75, z, t); if (w < WELLS) wells[w++].set(x, z, -.4, 1.6); }
       else if (o.kind === 'crawler') { spinner(x, y + .6, z, t, o.phase); if (w < WELLS && z > -40) wells[w++].set(x, z, .75, 1.4); }
       else if (o.kind === 'spike') { spike(x, y, z, t, o.phase); if (w < WELLS && z > -30) wells[w++].set(x, z, .6, 1.1); }
@@ -244,7 +237,7 @@ export function createNeon({ canvas, quality = 'high' }) {
     while (w < WELLS) wells[w++].z = 0;
     events(S); for (const [id, o] of seen) if (!o.now) seen.delete(id);
     if (F > .1 && !still) for (let i = 0; i < 3; i++) if (Math.random() < dt * 40 * F) spark(J.x + rnd(-9, 9), J.y + rnd(-4, 5), -26, 0, 0, 34, INK.white, .9, 0, .7);
-    jack(S, dt, gy); drawSparks(dt, move); for (const l of lay) { l.fill.send(); l.ink.send(); }
+    you(S, dt, gy, move); drawSparks(dt, move); for (const l of lay) { l.fill.send(); l.ink.send(); }
   }
 
   function resize(w, h) {

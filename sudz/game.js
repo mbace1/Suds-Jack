@@ -869,7 +869,7 @@
       if (mode === "over") return [
         `DOWN ON WAVE ${wave} WITH ${score | 0} POINTS.`,
         score >= best && score > 0 ? "A NEW BEST." : `YOUR BEST IS ${best | 0}.`,
-        "FOLLOW THE LIT BOMB. IT IS THE ONLY ONE THAT BUILDS THE CHAIN.",
+        "TAKE THE GOLD RING. IT IS THE ONLY ONE THAT BUILDS THE CHAIN.",
       ];
       return null;
     },

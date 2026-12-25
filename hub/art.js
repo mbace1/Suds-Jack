@@ -46,50 +46,24 @@ export const ART = {
     g.disc(67,27,5,'#dab08a');g.p(61,31,11,15,'#e0e8dc');g.line(62,43,53,54,'#202c3b');g.line(69,44,75,50,'#202c3b');g.line(54,54,76,51,a);g.line(62,34,51,38,'#e0e8dc');g.line(71,33,82,29,'#e0e8dc');
     for(const [x,y] of [[74,56],[80,57],[84,53],[79,61]])g.line(72,53,x,y,'#ffe78c');
   },
-  // Suds Jack: down the bar on a bar of soap, bottles for towers and a bubble for a moon
+  // Suds Jack: a splinter in two arcs, a gold ring just ahead, a triangle turning on the horizon
   tube(g, a) {
-    const sky = ['#1a0b45', '#2f0f58', '#4d1668', '#741f78', '#a02f7c', '#cc4a78', '#ee7168', '#ffa062'];
-    sky.forEach((c, i) => g.p(0, i * 4, W, 4, c));
-    // the bubble: a rim and two lights, never a fill
-    g.disc(91, 12, 13, '#ffb0d8'); g.disc(91, 12, 12, '#8a3a86'); g.disc(92, 13, 10, '#6d2a78');
-    g.p(83, 5, 5, 2, '#ffffff'); g.p(82, 7, 2, 4, '#ffffff'); g.p(96, 20, 4, 1, '#a8f2ff'); g.p(99, 17, 2, 3, '#a8f2ff');
-    // the bar top, plank by plank
-    for (let y = 31; y < H; y++) g.p(0, y, W, 1, y < 34 ? '#3a1148' : (y * y / 90 | 0) % 2 ? '#2c0f3e' : '#371450');
-    // the river, one flat colour a row, opening toward you
-    for (let y = 31; y < H; y++) {
-      const t = (y - 31) / 40, half = 5 + t * t * 26 + t * 20, mid = 64 + (1 - t) * (1 - t) * 6;
-      g.p(mid - half - 3 - t * 3, y, half * 2 + 6 + t * 6, 1, '#f4fbff');
-      g.p(mid - half, y, half * 2, 1, ['#0a4f86', '#0d6aa6', '#1186c0', '#19a3d4'][Math.min(3, t * 4 | 0)]);
-      for (const k of [-.6, -.2, .2, .6]) g.p(mid + k * half, y, 1, 1, a);
-    }
-    for (const [x, y, w] of [[50, 58, 7], [78, 50, 6], [72, 42, 4], [84, 64, 9], [36, 68, 8]]) g.p(x, y, w, 1, '#dff6ff');
-    // bottles, standing where buildings would
-    const bottle = (x, y, w, h, c, d) => {
-      g.p(x - 1, y + h * .34 - 1, w + 2, h * .66 + 2, '#12062e'); g.p(x + w * .32 - 1, y - 1, w * .36 + 2, h * .4, '#12062e');
-      g.p(x, y + h * .34, w, h * .66, c); g.p(x + w * .32, y, w * .36, h * .38, c); g.p(x + w * .28, y, w * .44, 3, '#ffd166');
-      g.p(x + w * .7, y + h * .34, w * .3, h * .66, d); g.p(x + w * .12, y + h * .4, 2, h * .5, '#ffffff');
-      g.p(x, y + h * .56, w, h * .22, '#fff0d8'); g.disc(x + w / 2, y + h * .67, Math.max(1, w * .16), '#ff4fa3');
-    };
-    bottle(45, 12, 9, 22, '#20b6a8', '#0f7f7a'); bottle(108, 10, 11, 30, '#8a4fe0', '#5d2fae');
-    bottle(27, 3, 15, 42, '#e8386e', '#a81f52'); bottle(4, -8, 21, 66, '#22a9d8', '#12709e');
-    // a pint, close on the right
-    g.p(109, 29, 21, 45, '#12062e'); g.p(111, 34, 19, 40, '#ffb02e'); g.p(125, 34, 5, 40, '#e07f14'); g.p(113, 38, 2, 26, '#ffe9a8');
-    for (const [x, y, r] of [[111, 31, 4], [118, 29, 5], [126, 31, 5]]) g.disc(x, y, r, '#ffffff');
-    // grime ahead, and the lit one over it
-    g.disc(80, 41, 3, '#3a2210'); g.p(77, 42, 7, 3, '#5b3416'); g.p(79, 40, 1, 1, '#ffe9a8'); g.p(82, 40, 1, 1, '#ffe9a8');
-    for (const [x0, y0, x1, y1] of [[80, 25, 80, 37], [74, 31, 86, 31], [76, 27, 84, 35], [84, 27, 76, 35]]) g.line(x0, y0, x1, y1, '#ffd166');
-    g.disc(80, 31, 3, '#fffbe0');
-    // Jack, from behind: foam for hair, a scarf twice as long as he is
-    g.p(46, 66, 26, 5, '#ffffff'); g.p(42, 69, 34, 2, '#dff6ff');
-    g.p(50, 61, 18, 7, '#12062e'); g.p(51, 62, 16, 5, '#ff9ccb'); g.p(51, 62, 16, 1, '#ffd6ea');
-    g.p(54, 57, 4, 5, '#ffcfa8'); g.p(61, 57, 4, 5, '#ffcfa8'); g.p(54, 54, 11, 4, '#e8203c');
-    for (let y = 46; y < 54; y++) g.p(55, y, 9, 1, (y >> 1) % 2 ? '#2456d8' : '#ffffff');
-    g.line(54, 48, 47, 51, '#ffcfa8'); g.line(54, 49, 47, 52, '#ffcfa8'); g.line(64, 48, 72, 45, '#ffcfa8'); g.line(64, 49, 72, 46, '#ffcfa8');
-    for (let i = 0; i < 26; i++) { const x = 55 - i, y = 44 + Math.sin(i * .38) * 2.4 - i * .14; g.p(x, y - 1, 1, 6, '#12062e'); g.p(x, y, 1, 4, i % 8 > 5 ? '#ffffff' : '#ff2f4f'); }
-    g.p(54, 43, 11, 4, '#ff2f4f');
-    for (const [x, y, r] of [[55, 38, 4], [64, 38, 4], [59, 34, 6], [54, 34, 3], [66, 33, 3], [60, 30, 4], [51, 37, 2]]) g.disc(x, y, r + 1, '#12062e');
-    for (const [x, y, r] of [[55, 38, 4], [64, 38, 4], [59, 34, 6], [54, 34, 3], [66, 33, 3], [60, 30, 4], [51, 37, 2], [60, 39, 4]]) g.disc(x, y, r, '#ffffff');
-    for (const [x, y, w] of [[63, 40, 5], [56, 42, 7], [57, 36, 3], [65, 35, 4], [52, 38, 2]]) g.p(x, y, w, 1, '#a9dcf5');
+    ['#06030f', '#0a0418', '#100624', '#180831', '#240b3f', '#33104d'].forEach((c, i) => g.p(0, i * 5, W, 5, c)); g.p(0, 30, W, H - 30, '#03040c');
+    for (const [x, y] of [[9, 6], [24, 15], [38, 4], [97, 5], [112, 13], [121, 4], [16, 24], [105, 22]]) g.p(x, y, 1, 1, '#b9c4ff');
+    let T = [[37, 30], [91, 30], [64, 1]]; for (let i = 0; i < 5; i++) { T.forEach((p, k) => { const q = T[(k + 1) % 3]; g.line(...p, ...q, i ? ['#c8502a', '#ff4f9a', '#ff9a3c'][i % 3] : '#ffc24a'); }); T = T.map((p, k) => { const q = T[(k + 1) % 3]; return [p[0] + (q[0] - p[0]) * .2, p[1] + (q[1] - p[1]) * .2]; }); }
+    // the grid, and the ring a landing sends through it
+    for (let i = -9; i <= 9; i++) g.line(64 + i * 5, 31, 64 + i * 26, H, mix('#2f55ff', '#101a70', Math.abs(i) / 9));
+    for (let i = 0; i < 9; i++) { const y = 31 + i * i * .62 + i * .4; for (let x = 0; x < W; x++) { const d = Math.abs(Math.hypot((x - 64) * .55, (y - 58) * 1.5) - 20), k = Math.max(0, 1 - d / 5); g.p(x, y - k * 3, 1, 1, k > .15 ? mix('#2f55ff', a, k) : mix('#101a70', '#2f55ff', Math.min(1, i / 5))); } }
+    // cyan ones further off, the gold one next, a blade beside it
+    const ring = (x, y, r, c, d) => { g.disc(x, y, r, c); g.disc(x, y, r - (r > 5 ? 2 : 1), d); };
+    ring(71, 26, 3, '#25d6ff', '#04131c'); ring(69, 32, 3, '#25d6ff', '#04131c');
+    for (let i = 0; i < 12; i++) { const b = i * Math.PI / 6; g.line(65 + Math.cos(b) * 9, 41 + Math.sin(b) * 9, 65 + Math.cos(b) * (i & 1 ? 11 : 13), 41 + Math.sin(b) * (i & 1 ? 11 : 13), i & 1 ? '#ff9a2e' : '#ffd21f'); }
+    ring(65, 41, 7, '#ffd21f', '#3a2600'); ring(65, 41, 3, '#fff3b0', '#3a2600');
+    for (const [x, y, u, v] of [[0, 0, 7, -3], [0, 0, 3, 7], [0, 0, -7, 3], [0, 0, -3, -7]]) { g.line(98 + x, 41 + y, 98 + u, 41 + v, '#ff2fd0'); g.line(98 + u, 41 + v, 98 + u * .5 - v * .6, 41 + v * .5 + u * .6, '#ff2fd0'); g.line(98, 41, 98 + u * .5 - v * .6, 41 + v * .5 + u * .6, '#a01a86'); }
+    // you: the line behind, the splinter, and an arc either side
+    for (let y = 64; y < H; y++) { g.p(60, y, 1, 1, a); g.p(67, y, 1, 1, a); }
+    for (const d of [-1, 1]) for (let y = -8; y <= 8; y++) { const o = 17 * Math.sqrt(1 - (y / 9) ** 2 * .8), n = 11 * Math.sqrt(Math.max(0, 1 - (y / 9) ** 2 * .25)); if (o > n) for (let x = n; x <= o; x++) g.p(64 + d * x - (d < 0 ? 1 : 0), 60 + y, 1, 1, x > o - 1.6 ? '#ffffff' : y > 2 ? '#c79b1e' : '#56607c'); }
+    for (let y = 0; y < 17; y++) { const w = y < 9 ? y * .8 : (16 - y) * 1; g.p(64 - w, 52 + y, w, 1, '#ffffff'); g.p(64, 52 + y, w, 1, '#8fb6ff'); }
   },
 
   // Toko Drop — Godot: the same swarm, a real rail and a converging floor

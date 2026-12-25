@@ -2,9 +2,9 @@
 // frame(S) once a frame and knows nothing else about any of it; if anything
 // here cannot start, game.js draws its own lines and the game is still a game.
 
-import { createNeon } from './neon.js?v=1';
+import { createNeon } from './neon.js?v=2';
 import { createSound } from './sound.js?v=2';
-import { place, heightAt, big } from './space.js?v=2';
+import { place, heightAt, big } from './space.js?v=3';
 
 const canvas = document.getElementById('gl'), pops = document.getElementById('pops');
 const asked = new URLSearchParams(location.search).get('q');
@@ -47,7 +47,7 @@ try {
     if (slow > .7) { quality = 'low'; world.setQuality('low'); resize(); }
   }
 
-  const names = (await import('./space.js?v=2')).waveOf;
+  const names = (await import('./space.js?v=3')).waveOf;
   window.__sudzView = {
     frame(S) {
       S.quality = quality; pace(S.dt);
@@ -57,7 +57,7 @@ try {
         if (e.type === 'over') { pops.textContent = ''; banner.classList.remove('go'); }
         if (e.type === 'teach' && !pops.querySelector('.teach')) pop(S, e, tell({ touch: 'FLICK UP!', pad: 'A!' }[e.via] || 'SPACE!'), 'teach');
         if (e.type === 'miss') pop(S, e, tell('chain lost'), 'bad');
-        if (e.type === 'start') shout(tell(names(1).name), tell(`${{ touch: 'drag', pad: 'steer' }[e.via] || '← →'} to the lit bomb`));
+        if (e.type === 'start') shout(tell(names(1).name), tell(`${{ touch: 'drag', pad: 'steer' }[e.via] || '← →'} to the gold ring`));
         if (e.type === 'wave') shout(tell(names(S.wave).name), tell('wave {n}', { n: S.wave }), true);
         if (e.type === 'surge') shout(tell('HOLD ON'));
         if (e.type === 'perfect') shout(tell('PERFECT FLIGHT'), '', true);
