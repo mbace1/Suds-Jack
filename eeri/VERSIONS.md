@@ -1,5 +1,82 @@
 # EERI — versions
 
+## v17.1 — Nothing stays up
+
+The other two levels of World 1, rebuilt the way 1-1 was.
+
+- **1-2: the decks drop.** Every board falls just behind whoever runs along it.
+  A runner makes the far end and the golden bolt off it; anybody who stops goes
+  down with the boards, unhurt, and they are hauled back up on strings for the
+  next try. Two of them, the second twice as long and over a crowd.
+- **1-2: one push.** Behind the sheet stand eleven big boards on their ends. The
+  flattener noses the first one, or he runs through it, and the row goes.
+- **1-3: the one that gets away.** A cable drum sits chocked on the end of the
+  first deck, in plain sight. Walk past and it comes after him, through the
+  boxes, to a hole he can jump and it cannot.
+- **The top of a ladder is a floor.** Stop to look, then step off, and he used
+  to slide all the way back down. In every level.
+- A painted lamp-and-flag post in World 1's backdrop looked like a checkpoint
+  that was already lit. Gone. And no sign is held up while he is being chased.
+- `test/events.cjs` plays all of it.
+
+## v17.0 — Things happen
+
+Playtest: "We played the world 1 and it was quite boring. Jump run, use machine,
+up down, up down. Finish level." Everything in the set stood still until he did
+something to it. Level 1-1 is rebuilt so that it starts things itself
+(`js/events.js`).
+
+- **Boxes to run through.** A stack of cardboard goes everywhere, and further if
+  it is a digger that hits it. Never in anybody's way.
+- **The floor goes.** Planks six wide creak for a third of a second and drop him
+  into a tunnel; a cable drum comes down the hole and rolls after him. It keeps
+  up with a runner and never catches one. It is cardboard: catch him standing
+  and it shoves him along and bursts. The trampoline at the end throws him out
+  without being asked, and the drum after him.
+- **The digger comes when he whistles**, through a stack of boxes, as far as its
+  track goes, in all three levels of World 1. Beside it, Ⓑ still climbs in.
+- **The tower.** It leans on the bank. Every bite makes it lurch, the last one
+  brings it down across a gap nobody can jump, and that is the way out.
+- Off the route: a golden bolt left of where he falls, one off the trampoline
+  the wrong way, the blueprint over the tunnel's roof.
+- Reduced motion: nothing shakes, everything still happens.
+- `test/events.cjs` plays the four on its own clock, both ways, in seconds.
+
+**And three things the trailer camera caught**, all older than this version: the
+brick wall in 1-3, 2-3, 3-3 and 4-3 came down in the map and stayed standing in
+the picture, so he walked through solid brick (it cracks, then falls, now);
+holding the button to swing also lowered the crane's jib, which put the ball
+under the ground; and the hanging load in 4-2 wound up, warned him, and swung
+four tiles over his head.
+
+## v16.4 — Eeri acts
+
+Playtest: "Can you use current mesh and just make more and more better
+animations?" Same boy, same model, all new movement (`js/acting.js`).
+
+- **Every pose is made for this game.** He used to play clips from a motion
+  library: grown-ups, filmed for something else. Now a pose is a short list of
+  numbers anyone can read, the game picks it from what is really happening, and
+  every number chases it on a spring. So arms arrive after the body, a stop
+  rocks, a landing sinks and comes back, and no move ever cuts to another.
+- **Running**: feet that hold the ground, a lean, and after a while his arms
+  stream out behind. Heels in when he stops, a scramble when he turns.
+- **In the air**: a leap at a run, first one foot and then the other, and the
+  third in a row goes over in a somersault. Straight up from standing. A flip
+  off a robot, a double one off the trampoline. A long fall: he runs on nothing.
+- **Leaning on a wall**, wading, a wobble at the edge of a drop and then a look
+  down, hands up when something is coming for him. Down is a duck.
+- **Standing about**: he stretches, kicks a pebble, hops, pokes the ground,
+  straightens his cap, waves at you, sits down, falls asleep.
+- **He looks at things**: the box with somebody in it, a star, the machine.
+- **Moments**: two fingers for the whistle, both arms up for a star, a fist at
+  the checkpoint and when a job is done, a cord to pull for the horn, a dance
+  when the building is up, a somersault out of the cab.
+- **In the cab** his hands work the levers, and the levers are what the machine
+  is really doing.
+- He is one size in every move by construction. `limbs.js` is gone; its ladder
+  hands live on in `acting.js`. Reduced motion: no somersaults, no streaming arms.
+
 ## v16.3 — His body, his feet, and what things are for
 
 Playtest: "Jumping animation the boy is smaller than running. Climbing

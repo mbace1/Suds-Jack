@@ -13,8 +13,8 @@
 // wind back, then strike — because that read is already learned.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=68';
-import { craftMat, craftBox } from './craft.js?v=68';
+import { PAL, mix } from './palette.js?v=71';
+import { craftMat, craftBox } from './craft.js?v=71';
 
 export function buildCraneModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -231,7 +231,9 @@ export class Crane {
 
     if (controls) {
       const dir = (controls.boomUp ? 1 : 0) - (controls.boomDown ? 1 : 0);
-      this.boomTarget = Math.max(0.12, Math.min(0.86, this.boomTarget + dir * 0.9 * dt));
+      // DOWN SWINGS; it does not lower the jib as well. It did both, and a held
+      // button put the ball a tile under the ground it was swinging over.
+      this.boomTarget = Math.max(0.4, Math.min(0.86, this.boomTarget + dir * 0.9 * dt));
       if (controls.swing) this.heave();
     }
     this.animate(dt, drive);

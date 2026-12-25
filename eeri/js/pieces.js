@@ -12,8 +12,8 @@
 // at its foot.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=68';
-import { craftMat, craftBox } from './craft.js?v=68';
+import { PAL, mix } from './palette.js?v=71';
+import { craftMat, craftBox } from './craft.js?v=71';
 
 export function buildBankModel(rows = 3, width = 5) {
   const root = new THREE.Group();
@@ -480,6 +480,10 @@ export class Wall {
         this.level.clearRow(this.rect.c0, this.rect.c1, this.rect.cy0 + r);
       }
     }
+    // …and the PICTURE says so too. Nothing asked for this until v17: the
+    // wall was gone from the map and still standing on the screen, and he
+    // walked through solid brick.
+    this.show();
     this.shake = 1;
     let n = 0;
     for (const p of this.spray) {

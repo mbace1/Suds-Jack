@@ -23,7 +23,7 @@ import {
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, shallow, GROUND,
-} from './parts.js?v=68';
+} from './parts.js?v=71';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -390,8 +390,10 @@ export const WORLD34_ROOMS = [
       // 3 · COMBINE — one hanging-load read, placed well before the ride.
       // The row runs straight under the load, so the bolts are taken on the
       // ball's clock rather than yours.
-      girderBeam(49, 55, 10),
-      swingBall(52, 11),
+      // LOW ENOUGH TO MEET HIM. It hung off row 10, four tiles over his head:
+      // it wound up, warned him, and swung through nothing.
+      girderBeam(49, 55, 7),
+      swingBall(52, 8),
       boltRun(5, 49, 55),
       roller(56, 60),
       boltRun(5, 56, 60),
