@@ -2,7 +2,7 @@
 // probe.mjs — scripts/probe.mjs (v195), in bare node: it measures what it says, and the same thing twice.
 //
 // Usage: node test/probe.mjs           (exit 1 on any failure)
-import { TUNING as T } from '../js/tuning.js?v=199';
+import { TUNING as T } from '../js/tuning.js?v=200';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { MOVES, run, report } from '../scripts/probe.mjs';

@@ -21,17 +21,17 @@
 // runs down in its enemy loop — the same sequence 1.x runs, with the seam in
 // a different place. test/director.mjs holds all of it in lockstep with 1.x's
 // own loop source.
-import { fairPoint } from '../fairspawn.js?v=199';
-import { TUNING } from '../../tuning.js?v=199';
-import * as worlds from '../worlds.js?v=199';
-import * as challenge from '../challenge.js?v=199';
-import { makeRng } from '../rng.js?v=199';
-import * as bossfight from '../bossfight.js?v=199';
-import * as floorshift from '../floorshift.js?v=199';
-import * as shapes from './shapes.js?v=199';
-import * as posts from '../posts.js?v=199';
-import { phaseSpec, kindOf } from '../species/bosskit.js?v=199';
-import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=199';
+import { fairPoint } from '../fairspawn.js?v=200';
+import { TUNING } from '../../tuning.js?v=200';
+import * as worlds from '../worlds.js?v=200';
+import * as challenge from '../challenge.js?v=200';
+import { makeRng } from '../rng.js?v=200';
+import * as bossfight from '../bossfight.js?v=200';
+import * as floorshift from '../floorshift.js?v=200';
+import * as shapes from './shapes.js?v=200';
+import * as posts from '../posts.js?v=200';
+import { phaseSpec, kindOf } from '../species/bosskit.js?v=200';
+import { BOSS_KINDS } from '../../tuning/bosskinds.js?v=200';
 
 const T = TUNING, W = T.waves, TAU = Math.PI * 2;
 

@@ -1,7 +1,7 @@
 // history/core.js — what every stop of HISTORY OF TWIN-STICK shares (v198): the dice, the drawing in an original's own
 // pixels, the gels redrawn in a year's own hand, bodies that are really carved, hits, rooms on tiles, and the bot's thumb.
 // Nothing here touches the game's own sim, scores or saves: the reel is a small game of its own, loaded when it is opened.
-import { GEL_KINDS } from './gels.js?v=199';
+import { GEL_KINDS } from './gels.js?v=200';
 
 const TAU = Math.PI * 2,
   clamp = (v, a, b) => (v < a ? a : v > b ? b : v),

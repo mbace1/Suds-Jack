@@ -9,24 +9,24 @@
 //
 // main.js loads this file when the title's row is pressed, never before. `open(o)` puts the reel over the game (which is
 // not drawn meanwhile) and gives { close, song, debug }; `o` is what it needs from the game, named where it is read.
-import { GEL_SRC } from './gels.js?v=199';
-import { TEXT } from './text.js?v=199';
+import { GEL_SRC } from './gels.js?v=200';
+import { TEXT } from './text.js?v=200';
 import {
   R, rng, setR, STOPS, CAM, CALM, setCalm, cache, cv, C2, clamp, hyp, tick, setG, g, world, box, word, soundOn, setSound, setWave, setAudio, setAtlas,
-} from './core.js?v=199';
-import './y1982.js?v=199';
-import './y1985.js?v=199';
-import './y1986.js?v=199';
-import './y1990.js?v=199';
-import './y1995.js?v=199';
-import './y1998.js?v=199';
-import './y2003.js?v=199';
-import './y2005.js?v=199';
-import './y2007.js?v=199';
-import './y2011.js?v=199';
-import './y2012.js?v=199';
-import './y2016.js?v=199';
-import './y2017.js?v=199';
+} from './core.js?v=200';
+import './y1982.js?v=200';
+import './y1985.js?v=200';
+import './y1986.js?v=200';
+import './y1990.js?v=200';
+import './y1995.js?v=200';
+import './y1998.js?v=200';
+import './y2003.js?v=200';
+import './y2005.js?v=200';
+import './y2007.js?v=200';
+import './y2011.js?v=200';
+import './y2012.js?v=200';
+import './y2016.js?v=200';
+import './y2017.js?v=200';
 
 const CLIP = 12;        // seconds a year is watched for
 const IDLE = 6;         // quiet seconds before it plays itself again
