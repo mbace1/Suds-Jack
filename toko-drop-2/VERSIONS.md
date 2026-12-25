@@ -19,6 +19,23 @@
     Never `--no-verify`.
 -->
 
+## v198 — 2026-12-25
+**HISTORY OF TWIN-STICK: fourteen years to watch, or take over**
+- **A new row on the title.** Thirteen real games, 1982 to 2017, each played by the drop in that game's own look: Robotron: 2084, Gauntlet, Ikari Warriors, Smash TV, Loaded, Tapan Kaikki 3, Crimsonland, Geometry Wars: Retro Evolved, Super Stardust HD, The Binding of Isaac, Hotline Miami, Enter the Gungeon, Nex Machina. (Owner, 24 Dec: "the games are real and this is an interactive homage reel"; 25 Dec: "a short mode and a demo for td2 0".)
+- **It plays itself**, twelve seconds a year, about three minutes in all. Touch it, move a stick or press WASD and you are playing, right there, to the end of that stop. Let go for six seconds and it plays on. The arrows, the d-pad or ‹ › pick the year.
+- **Every stop has something to pick up**, and one thing of 2.0's in it: bodies that are really cut. Eight stops are redrawn since the sketch (owner, 25 Dec: "Some games still need better visuals and upgrades").
+- **2007 is not the Earth.** A dark, cratered planet under a shield whose net lights up where a rock lands or breaks, against red space. (Owner, 25 Dec: not "as earth like, closer to orginal".)
+- **2026 is this game.** THE DRIVEWAY's boss wave plays itself for 24 seconds behind one line: press anything and your own ARCADE run starts. Leave it and the title comes back.
+- **It cannot touch your saves.** No grade, no best, nothing kept, and a hit ends nothing. The real games are named; none of their pictures, music, logos or characters are used.
+- On a phone held upright, each old game fills the width in its own screen's shape. English, Finnish and Japanese; keys, thumbs and pad; LEFT-HANDED and REDUCE MOTION hold in it. The songs under it are the game's own.
+- The title fits its window with every row it can have (START AT and CONTINUE both): its logo gives way. With both it used to scroll on a laptop.
+- It is its own small game in `js/history/`, loaded only when its row is pressed (0.5 MB, of which 0.2 MB is the gels' picture). ARCADE, the campaign and the days are untouched.
+- `test/history.cjs`: every stop played through by its bot, the whole flow, and three phones.
+- `TUNING.history` holds the last stop's world, gun and seconds.
+- Cache tokens `?v=197` → `?v=198`; HUD label → `2.0 · v198`
+
+---
+
 ## v197 — 2026-12-24
 **Waves with a shape, from every side**
 - **FLOOD.** One small kind pours in along a whole wall, and then it is quiet.
