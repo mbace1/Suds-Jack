@@ -2,8 +2,9 @@
 // by your feet and wide far off, so the edge where cloud meets rock is known
 // exactly at every knot of it and can be soft without asking the depth buffer.
 import * as THREE from 'three';
-import * as F from './field.js?v=2';
-import { C, S, M, lightAt, air, hazeAt, noise } from './light.js?v=2';
+import * as F from './field.js?v=3';
+import { C, S, M, lightAt, air, hazeAt, noise } from './light.js?v=3';
+import { CLIFF, TURF } from './stone.js?v=3';
 import { slopes, tile } from '../../cove/js/shade.js?v=2';
 const { smooth, lerp, rng, TIER, SEA } = F;
 const { attribute, varying, texture, vertexColor, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, exp, sin, Fn } = THREE.TSL;
@@ -24,21 +25,28 @@ function weave({ A, R }, from, keep) {
   return new THREE.BufferAttribute(new Uint32Array(I), 1);
 }
 
+// What stands in the grass keeps the low sun off what is behind it, for six
+// times its own height; and it is dark where it touches the ground.
+const STAND = [...F.ROCKS.map(q => [q.x, q.r * 0.30, q.z, q.r * 0.78]), ...F.BUSHES.map(q => [q.x, q.r * 0.25, q.z, q.r * 0.78])].map(([x, y, z, r]) => [x, F.land(x, z) + y, z, r]);
+function stood(x, y, z) { let s = 1, k = 1; for (const [X, Y, Z, R] of STAND) { const dx = X - x, dy = Y - y, dz = Z - z, d2 = dx * dx + dy * dy + dz * dz, a = dx * F.SUN.x + dy * F.SUN.y + dz * F.SUN.z; if (d2 < R * R * 5) k = Math.min(k, 0.45 + 0.55 * smooth(0.85, 1.7, Math.sqrt(d2) / R)); if (a < 0 || a > 24) continue; const off = Math.sqrt(Math.max(0, d2 - a * a)), soft = 0.05 + a * 0.014; s *= 0.16 + 0.84 * smooth(-soft, soft, off - R); } return [Math.max(0.10, s), k]; }
+
 // ---- rock and grass ------------------------------------------------------------------------------
 function mountains(net) {
   const { n, X, Z, H, at, seen } = net, P = new Float32Array(n * 3), K = new Float32Array(n * 3);
   const under = i => H[i] < SEA - 16 && F.cloudBase(X[i], Z[i], H[i])[0] > H[i] + 12;
   for (let i = 0; i < n; i++) { P.set([X[i], H[i], Z[i]], i * 3); if (under(i)) continue; const r = Math.hypot(X[i], Z[i]), e = 2 + r * 0.03, dip = (at(X[i] + e, Z[i]) + at(X[i] - e, Z[i]) + at(X[i], Z[i] + e) + at(X[i], Z[i] - e)) / 4 - H[i];
-    K.set([seen(X[i], H[i] + 0.4 + r * 0.004, Z[i], F.SUN, 0.05), Math.max(0.25, Math.min(1, 0.92 - dip / e * 0.9)), seen(X[i], H[i] + 0.4 + r * 0.004, Z[i], F.MOON, 0.08)], i * 3); }
+    const [sh, kiss] = r < 36 ? stood(X[i], H[i], Z[i]) : [1, 1]; K.set([seen(X[i], H[i] + 0.4 + r * 0.004, Z[i], F.SUN, 0.05) * sh, Math.max(0.25, Math.min(1, 0.92 - dip / e * 0.9)) * kiss, seen(X[i], H[i] + 0.4 + r * 0.004, Z[i], F.MOON, 0.08)], i * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(K, 3)); g.setIndex(weave(net, 0, i => !under(i))); g.computeVertexNormals();
   const m = new THREE.MeshBasicNodeMaterial({ fog: false }), Q = positionWorld, N0 = normalWorldGeometry, k = vertexColor(), far = length(Q.sub(cameraPosition)).toVar();
-  const w = abs(N0).pow(3), ws = w.x.add(w.y).add(w.z), look = s => noise(Q.zy.div(s)).mul(w.x).add(noise(Q.xz.div(s)).mul(w.y)).add(noise(Q.xy.div(s)).mul(w.z)).div(ws);
-  const a = look(46).toVar(), b = look(9.5).toVar(), c = look(1.7).toVar(), near = smoothstep(60, 12, far);
-  const T = normalize(vec3(0.0001).add(N0.yzx.cross(N0))), B = N0.cross(T), bump = a.ba.sub(0.5).mul(1.1).add(b.ba.sub(0.5).mul(0.9)).add(c.ba.sub(0.5).mul(0.8).mul(near)), up = smoothstep(0.60, 0.80, N0.y.add(b.r.sub(0.5).mul(0.35)).add(a.g.sub(0.5).mul(0.25))).toVar();
-  const N = normalize(N0.add(T.mul(bump.x).add(B.mul(bump.y)).mul(mix(float(1), float(0.45), up))));
-  const bed = noise(vec2(Q.x.add(Q.z).mul(0.004), Q.y.mul(0.085).add(a.r.mul(0.5)))).r;                           // the way it was laid down
-  const stone = mix(vec3(0.115, 0.098, 0.092), vec3(0.300, 0.262, 0.232), b.r.mul(0.6).add(bed.mul(0.55)).sub(0.08)).mul(c.g.mul(0.5).add(0.72));
-  const turf = mix(vec3(0.070, 0.082, 0.026), vec3(0.215, 0.170, 0.062), b.g.mul(0.8).add(c.r.mul(0.35)).sub(0.08)).mul(c.g.mul(0.45).add(0.75)), wood = mix(vec3(0.020, 0.036, 0.024), vec3(0.045, 0.062, 0.030), c.r);
+  const w = abs(N0).pow(4), ws = w.x.add(w.y).add(w.z), look = s => noise(Q.zy.div(s)).mul(w.x).add(noise(Q.xz.div(s)).mul(w.y)).add(noise(Q.xy.div(s)).mul(w.z)).div(ws), a = look(46).toVar(), b = noise(Q.xz.add(Q.y.mul(0.37)).div(9.5)).toVar();
+  // cliff, on its two upright sides, at the size of a face and the size of a ledge; turf on top, at the size of a hand and of a room
+  const wx = w.x.div(w.x.add(w.z).add(1e-5)).toVar(), K1 = CLIFF(), K2 = TURF(), wobble = a.ba.sub(0.5).mul(0.05), side = (s, soft) => { const p = texture(K1, Q.zy.div(s).add(wobble)).bias(soft), q = texture(K1, vec2(Q.x, Q.y).div(s).add(0.37).add(wobble)).bias(soft); return [p.x.mul(wx).add(q.x.mul(wx.oneMinus())), p.y.mul(wx).add(q.y.mul(wx.oneMinus())), vec3(q.z.mul(wx.oneMinus()).add(wx.mul(0.5)), p.w.mul(wx).add(q.w.mul(wx.oneMinus())), p.z.mul(wx).add(wx.oneMinus().mul(0.5))).sub(0.5)].map(v => v.toVar()); };
+  const [h1, g1, t1] = side(58, 0), [h2, g2, t2] = side(11.5, 0.6), fine = smoothstep(420, 90, far), t = texture(K2, Q.xz.div(1.7)).bias(0.7).toVar(), near = smoothstep(13, 2.5, far).toVar(), tw = texture(K2, Q.xz.div(9.1).add(0.31)).bias(0.6).toVar();
+  const up = smoothstep(0.58, 0.76, N0.y.add(b.r.sub(0.5).mul(0.30)).add(h1.sub(0.5).mul(0.42)).add(h2.sub(0.5).mul(0.20))).toVar();          // grass keeps to the ledges
+  const tilt = mix(t1.mul(3.0).add(t2.mul(fine).mul(2.2)), vec3(t.z.sub(0.5), 0, t.w.sub(0.5)).mul(near).mul(1.1).add(vec3(tw.z.sub(0.5), 0, tw.w.sub(0.5)).mul(0.35)).add(vec3(a.b.sub(0.5), 0, a.a.sub(0.5)).mul(0.5)), up).toVar(), N = normalize(N0.add(tilt.sub(N0.mul(dot(tilt, N0)))));
+  const run = noise(vec2(Q.x.add(Q.z).div(13), Q.y.div(74).add(a.r.mul(0.3)))).toVar(), cav = g1.mul(0.75).add(g2.mul(0.75)).sub(0.02).clamp(0.22, 1.15);                                                     // and the stains, the way water goes
+  let stone = mix(vec3(0.130, 0.112, 0.106), vec3(0.330, 0.288, 0.252), h1.mul(0.55).add(h2.mul(0.45)).add(a.r.mul(0.5)).sub(0.28).clamp()); stone = mix(stone, vec3(0.300, 0.180, 0.105), smoothstep(0.52, 0.80, run.r).mul(0.42)); stone = mix(stone, vec3(0.070, 0.066, 0.070), smoothstep(0.52, 0.82, run.g).mul(0.50)).mul(cav);
+  const straw = b.g.mul(0.9).add(a.g.mul(0.5)).add(t.x.sub(0.4).mul(near).mul(0.8)).sub(0.32).clamp(), turf = mix(vec3(0.088, 0.108, 0.030), vec3(0.330, 0.245, 0.098), straw).mul(mix(tw.x.mul(0.7).add(0.66), t.x.mul(1.2).add(0.68).mul(t.y.mul(0.6).add(0.60)).mul(tw.x.mul(0.6).add(0.70)), near)), wood = mix(vec3(0.020, 0.036, 0.024), vec3(0.045, 0.062, 0.030), h2);
   const trees = smoothstep(0.52, 0.66, a.g.add(b.r.mul(0.25)).sub(0.10)).mul(smoothstep(14, -12, Q.y)).mul(smoothstep(26, 60, far)).mul(smoothstep(0.42, 0.62, N0.y));         // pines on what is not cliff, further down
   const ground = mix(mix(stone, turf, up), wood.mul(b.a.mul(0.9).add(0.5)), trees);
   m.colorNode = air(ground.mul(lightAt(Q, N, { vis: k.r, moon: k.b, open: k.g, wrap: 0.10 })), Q);

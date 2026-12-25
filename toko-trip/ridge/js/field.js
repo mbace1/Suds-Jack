@@ -27,9 +27,11 @@ const fall = a => a < 5 ? 0.012 * a * a : 0.30 + 0.98 * (Math.sqrt((a - 5) ** 2 
 function own(x, z) {
   const d = z - crestZ(x), r = Math.hypot(x, z), rough = smooth(6, 34, r), n = f2(x * 0.045, z * 0.045, 3, 5) - 0.5, fine = (n3(x * 0.6, 0, z * 0.6, 9) - 0.5) * 0.16 * smooth(2.5, 5, r);
   const gully = Math.abs(f2(x * 0.030 + 4, z * 0.012, 41, 3) - 0.5) * 2;                                   // the slope is cut downhill, not across
-  let h = crestH(x) - fall(Math.abs(d)) + n * 17 * rough + fine - 0.22 + (crag(x * 0.055, z * 0.055, 47) - 0.42) * 15 * smooth(12, 40, Math.abs(d)) - (0.5 - gully) * 9 * smooth(9, 42, Math.abs(d));
+  let h = crestH(x) - fall(Math.abs(d)) + n * 17 * rough + fine - 0.22 + (crag(x * 0.055, z * 0.055, 47, 2) - 0.42) * 13 * smooth(12, 40, Math.abs(d)) - (0.5 - gully) * 9 * smooth(9, 42, Math.abs(d));
   // a crag up the ridge to your left, and one behind, to have something at your back
-  for (const [X, Z, top, R] of [[-32, 0, 17, 13], [-17, 25, 10, 9], [22, 20, 7, 8]]) { const q = Math.hypot(x - X, z - Z) + (f2(x * 0.16, z * 0.16, 17, 3) - 0.5) * 9; h = Math.max(h, top - (top + 24) * Math.pow(Math.max(0, q) / R, 1.25) * 0.42 + (crag(x * 0.13, z * 0.13, 23) - 0.45) * 9); }
+  for (const [X, Z, top, R] of [[-32, 0, 17, 13], [-17, 25, 10, 9], [22, 20, 7, 8]]) { const q = Math.hypot(x - X, z - Z) + (f2(x * 0.16, z * 0.16, 17, 3) - 0.5) * 9; if (q > R * 2.4) continue;
+    // broken into ledges: a step up, a sill you could sit on, and the next
+    const c = top - (top + 24) * Math.pow(Math.max(0, q) / R, 1.25) * 0.42 + (crag(x * 0.13, z * 0.13, 23, 4) - 0.45) * 10, s = c / 2.7 + (f2(x * 0.09, z * 0.09, 29, 2) - 0.5) * 3.4, b = Math.floor(s), t = s - b; h = Math.max(h, c + 2.7 * (smooth(0.30, 0.78, t) - t) * 0.60 * smooth(R * 1.7, R * 1.1, q)); }
   return h;
 }
 // The others: x, z, top, how wide. Placed by eye, for the seat.
@@ -39,7 +41,7 @@ function peak(x, z, [X, Z, top, R], i) {
   const dx = x - X, dz = z - Z; if (Math.abs(dx) > R * 1.5 || Math.abs(dz) > R * 1.5) return -200;
   const a = Math.atan2(dz, dx), w = f2(x * 0.018, z * 0.018, 60 + i, 3) - 0.5, d = Math.hypot(dx, dz) + w * R * 0.42, k = Math.max(0, d) / R;
   const arete = Math.pow(1 - Math.abs(Math.sin(a * (1 + i % 2 * 0.5) + i * 1.3 + w * 3.4)), 1.6), rib = 1 - Math.abs(Math.sin(a * 5 + i + w * 9));
-  return top - (top + 95) * Math.pow(k, 0.74) * (1 - 0.34 * arete - 0.08 * rib) + (crag(x * 0.026 + i, z * 0.026, 80, 6) - 0.40) * R * 0.44 * Math.min(1, k * 2.4 + 0.30);
+  return top - (top + 95) * Math.pow(k, 0.74) * (1 - 0.34 * arete - 0.08 * rib) + (crag(x * 0.026 + i, z * 0.026, 80, 4) - 0.40) * R * 0.46 * Math.min(1, k * 2.4 + 0.30);
 }
 // The wall the cloud pours over: a ridge with a low place in it, and a deeper
 // sea of cloud leaning on its far side.

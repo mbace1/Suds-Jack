@@ -201,7 +201,7 @@
     import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
     // how the cove LOOKS lives in cove/js; what it does lives here
     import { createEye } from './place/eye.js?v=1';
-    import { createTravel } from './place/travel.js?v=3';
+    import { createTravel } from './place/travel.js?v=4';
     import { rack } from './place/deck.js?v=1';
     import { wand } from './place/wand.js?v=1';
     import * as cards from './place/cards.js?v=1';
@@ -2778,8 +2778,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 30;
+    const TRIP_V = 31;
     const NEWS = [
+      { v: 31, key: 'heights', title: 'THE RIDGE, REGROWN',
+        lines: ['real bushes, turf, broken', 'cliffs. sit in the morning', 'shadows. is it too busy?'],
+        at: 0, spot: () => nook(0.55, -1.15), look: () => nook(0.98, -0.385) },
       { v: 30, key: 'cave', title: 'THE CAVE, CARVED',
         lines: ['stone you can read, thin', 'curtains, and turn round:', 'a waterfall gone to rock.'],
         at: 0, spot: () => nook(0.55, -1.15), look: () => nook(0.79, -0.31) },

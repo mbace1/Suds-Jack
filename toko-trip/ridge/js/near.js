@@ -2,11 +2,12 @@
 // with steam on it, a lantern, a pole, and two lines of flags that tell you what
 // the wind is doing before you feel it.
 import * as THREE from 'three';
-import * as F from './field.js?v=2';
-import { C, S, lightAt, railShade, air, noise, uFlame } from './light.js?v=2';
+import * as F from './field.js?v=3';
+import { C, S, lightAt, railShade, air, noise, uFlame } from './light.js?v=3';
+import { CLIFF } from './stone.js?v=3';
 import { board, boulder, kind } from '../../cove/js/solid.js?v=2';
 import { tint, tube, lathe, merge } from '../../place/make.js?v=1';
-const { attribute, varying, vertexColor, uv, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, sin, cos, exp, frontFacing, step } = THREE.TSL;
+const { texture, attribute, varying, vertexColor, uv, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, sin, cos, exp, frontFacing, step } = THREE.TSL;
 const { rng, DECK, RAIL, POLE, PINE, LAMP, TABLE } = F, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ---- the one material for all that is hard ----------------------------------------------------------
@@ -16,9 +17,9 @@ export function hard({ sway = null } = {}) {
   if (sway) m.positionNode = positionGeometry.add(sway);
   const g = uv(), f1 = noise(vec2(g.x.mul(0.42), g.y.mul(7.5))).toVar(), f2 = noise(vec2(g.x.mul(1.3).add(0.4), g.y.mul(26))).toVar(), crack = smoothstep(0.30, 0.16, f1.g.mul(0.65).add(f2.g.mul(0.35)));
   const silver = N0.y.clamp().mul(0.55), woodC = mix(base, vec3(base.r.add(base.g).add(base.b).div(3)).mul(vec3(1.10, 1.06, 1.02)), silver).mul(f1.r.mul(0.38).add(f2.r.mul(0.34)).add(0.74)).mul(crack.mul(-0.45).add(1));
-  const w = abs(N0).pow(4), ws = w.x.add(w.y).add(w.z), look = s => noise(P.zy.div(s)).mul(w.x).add(noise(P.xz.div(s)).mul(w.y)).add(noise(P.xy.div(s)).mul(w.z)).div(ws), a = look(1.9).toVar(), b = look(0.43).toVar();
-  const moss = smoothstep(0.52, 0.70, a.g.add(N0.y.mul(0.18))).mul(N0.y.clamp()), lichen = smoothstep(0.60, 0.68, b.g.mul(0.7).add(a.r.mul(0.3))), rockC = mix(mix(base.mul(a.r.mul(0.6).add(b.r.mul(0.6)).add(0.45)), vec3(0.40, 0.36, 0.17), lichen.mul(0.55)), vec3(0.075, 0.090, 0.022), moss.mul(0.85));
-  const T = normalize(vec3(0.0001).add(N0.yzx.cross(N0))), B = N0.cross(T), bump = a.ba.sub(0.5).mul(0.9).add(b.ba.sub(0.5).mul(0.6)).mul(rock).add(vec2(f1.a.sub(0.5).mul(0.30), f2.a.sub(0.5).mul(0.42)).mul(wood)), N = normalize(N0.add(T.mul(bump.x)).add(B.mul(bump.y)));
+  const w = abs(N0).pow(4), ws = w.x.add(w.y).add(w.z), look = s => noise(P.zy.div(s)).mul(w.x).add(noise(P.xz.div(s)).mul(w.y)).add(noise(P.xy.div(s)).mul(w.z)).div(ws), a = look(1.9).toVar(), cl = [texture(CLIFF(), P.zy.div(1.3)), texture(CLIFF(), P.xz.div(1.3)), texture(CLIFF(), P.xy.div(1.3))], b = cl[0].mul(w.x).add(cl[1].mul(w.y)).add(cl[2].mul(w.z)).div(ws).toVar();
+  const moss = smoothstep(0.52, 0.70, a.g.add(N0.y.mul(0.18))).mul(N0.y.clamp()), lichen = smoothstep(0.60, 0.68, a.b.mul(0.7).add(b.r.mul(0.42))), rockC = mix(mix(base.mul(a.r.mul(0.5).add(b.r.mul(0.7)).add(0.35)).mul(b.g.mul(1.1).add(0.28).clamp(0.3, 1.1)), vec3(0.40, 0.36, 0.17), lichen.mul(0.55)), vec3(0.075, 0.090, 0.022), moss.mul(0.85));
+  const T = normalize(vec3(0.0001).add(N0.yzx.cross(N0))), B = N0.cross(T), bump = a.ba.sub(0.5).mul(0.9).add(b.ba.sub(0.5).mul(1.5)).mul(rock).add(vec2(f1.a.sub(0.5).mul(0.30), f2.a.sub(0.5).mul(0.42)).mul(wood)), N = normalize(N0.add(T.mul(bump.x)).add(B.mul(bump.y)));
   // things that stand on the boards sit in a little dark of their own
   let kiss = float(1); for (const [x, z, r] of [[TABLE.x, TABLE.z, 0.22], [LAMP.x, LAMP.z, 0.085]]) kiss = kiss.mul(smoothstep(r * 0.7, r * 1.9, length(P.xz.sub(vec2(x, z)))).mul(0.55).add(0.45));
   const floor = smoothstep(0.03, 0.0, abs(P.y)).mul(N0.y.clamp()), shade = mix(float(1), railShade(P), step(float(RAIL.z + 0.06), P.z).mul(smoothstep(0.75, 0.6, P.y))), low = smoothstep(-0.35, 0.0, P.y).mul(0.6).add(0.4);
