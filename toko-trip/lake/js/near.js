@@ -2,9 +2,9 @@
 // the lake under them, a long-tail boat tied up on the left, the neighbours
 // along the shore, and the trunks of the forest that was here before the water.
 import * as THREE from 'three';
-import * as F from './field.js?v=1';
-import { C, S, SH, lightAt, air, noise, uFlame, L0 } from './light.js?v=1';
-import { body, slant, drops } from './water.js?v=1';
+import * as F from './field.js?v=2';
+import { C, S, SH, lightAt, air, noise, uFlame, L0 } from './light.js?v=2';
+import { body, slant, drops } from './water.js?v=2';
 import { board, kind } from '../../cove/js/solid.js?v=2';
 import { tint, tube, lathe, merge } from '../../place/make.js?v=1';
 const { attribute, varying, vertexColor, uv, uniform, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, sin, cos, exp, fract, floor, frontFacing, step } = THREE.TSL;
@@ -30,8 +30,8 @@ export function hard({ mirror = false, home = true } = {}) {
   const loose = smoothstep(0.5, 0.1, abs(attribute('aKind', 'float').sub(6))).add(smoothstep(0.5, 0.1, abs(attribute('aKind', 'float').sub(8)))), wave = sin(F.uTime.mul(2.3).add(positionGeometry.y.mul(5)).add(positionGeometry.x.mul(3))).mul(0.035).add(0.02).mul(F.uGust.add(0.12)).mul(uv().y).mul(loose);
   let move = vec3(wave, wave.mul(0.4), wave.mul(1.3)); if (mirror) { const d = max(positionGeometry.y.sub(WATER), 0); move = move.add(vec3(sin(d.mul(6.5).add(F.uTime.mul(1.9)).add(positionGeometry.z)).mul(0.016).add(sin(d.mul(15).sub(F.uTime.mul(3.1))).mul(0.008)).mul(d.mul(0.5).add(0.5)).mul(F.uGust.mul(2.6).add(0.6)), 0, 0)); } m.positionNode = positionGeometry.add(move);
 
-  const f1 = noise(vec2(g.x.mul(0.42), g.y.mul(7.5))).toVar(), f2 = noise(vec2(g.x.mul(1.3).add(0.4), g.y.mul(26))).toVar(), crack = smoothstep(0.30, 0.16, f1.g.mul(0.65).add(f2.g.mul(0.35))), grey = vec3(base.r.add(base.g).add(base.b).div(3));
-  let col = mix(base, mix(base, grey.mul(vec3(1.10, 1.06, 1.0)), N0.y.clamp().mul(0.45)).mul(f1.r.mul(0.38).add(f2.r.mul(0.34)).add(0.74)).mul(crack.mul(-0.45).add(1)), wood);
+  const f1 = noise(vec2(g.x.mul(0.42), g.y.mul(7.5))).toVar(), f2 = noise(vec2(g.x.mul(1.3).add(0.4), g.y.mul(26))).toVar(), crack = smoothstep(0.27, 0.12, f1.g.mul(0.40).add(f2.g.mul(0.60))), grey = vec3(base.r.add(base.g).add(base.b).div(3));
+  let col = mix(base, mix(base, grey.mul(vec3(1.10, 1.06, 1.0)), N0.y.clamp().mul(0.45)).mul(f1.r.mul(0.26).add(f2.r.mul(0.42)).add(0.74)).mul(crack.mul(-0.40).add(1)), wood);
   const node = fract(g.x.div(0.31)).sub(0.5).mul(0.31).toVar(), ring = smoothstep(0.011, 0.004, abs(node)), below = smoothstep(0.05, 0.0, node).mul(step(0, node)); col = mix(col, base.mul(f1.g.mul(0.5).add(0.75)).mul(ring.mul(-0.55).add(1)).mul(below.mul(0.30).add(1)).mul(noise(g.mul(vec2(0.7, 2))).r.mul(0.5).add(0.72)), cane);
   const row = fract(g.x.div(0.145).add(noise(vec2(g.y.mul(0.8), g.x.mul(0.3))).r.mul(0.35))).toVar(), straw = noise(vec2(g.x.mul(0.8), g.y.mul(11))).r.mul(0.5).add(noise(vec2(g.x.mul(1.7), g.y.mul(31))).g.mul(0.5)).toVar(); col = mix(col, base.mul(straw.mul(1.5).add(0.25)).mul(row.mul(0.55).add(0.55)), thatch);
   const q = g.div(0.034), id = floor(q), over = id.x.add(id.y).mod(2), w = fract(q).sub(0.5), strip = mix(w.x, w.y, over), weave = strip.mul(strip).mul(-2.3).add(1.05).mul(mix(float(1), float(0.80), over)); col = mix(col, base.mul(weave).mul(noise(id.mul(0.137)).r.mul(0.7).add(0.62)).mul(noise(g.mul(0.35)).g.mul(0.5).add(0.75)), mat);
@@ -45,8 +45,9 @@ export function hard({ mirror = false, home = true } = {}) {
   // Upside down in moving water nobody can count the straws: one plain colour a thing.
   if (mirror) { col = base.mul(wood.mul(-0.22).add(1)).mul(mat.mul(-0.38).add(1)).mul(thatch.mul(-0.30).add(1)).mul(cane.mul(-0.15).add(1)); N = N0; }
   let L = col.mul(lightAt(P, N, { vis, open: in_.mul(-0.62).add(1).mul(mix(float(1), kiss, floorAt)), lamp: home, thin: 0 }).add(C.sun.mul(max(dot(N, S).negate(), 0)).mul(vis).mul(skin.add(check).mul(0.6))));
-  // the lake throws the morning up under the thatch, and it will not keep still
-  if (home) { const c = P.xz.div(1.15), t = F.uTime, a = noise(c.add(vec2(t.mul(0.021), t.mul(0.013)))).r, b = noise(c.mul(1.31).sub(vec2(t.mul(0.017), t.mul(-0.023)))).g, web = float(1).sub(abs(a.sub(b)).mul(5.0)).max(0).pow(2); L = L.add(col.mul(C.sun).mul(web).mul(N0.y.negate().add(0.25).max(0)).mul(smoothstep(1.9, -1.2, P.z)).mul(roofed).mul(0.085)); }
+  // the lake throws the morning up under the thatch, and it will not keep still.
+  // It comes a long way up off slow water, so it is wide and soft: bands, not threads
+  if (home) { const c = P.xz.mul(vec2(0.62, 0.40)), t = F.uTime, a = noise(c.mul(0.55).add(vec2(t.mul(0.017), t.mul(0.011)))).r, b = noise(c.mul(0.72).sub(vec2(t.mul(0.014), t.mul(-0.019)))).g, web = smoothstep(0.26, 0.0, abs(a.sub(b))).toVar(); L = L.add(col.mul(C.sun).mul(web.mul(web).mul(0.85).add(0.10)).mul(N0.y.negate().add(0.25).max(0)).mul(smoothstep(1.9, -1.6, P.z)).mul(roofed).mul(0.060)); }
   const Vw = normalize(cameraPosition.sub(Pw)), f = float(1).sub(max(dot(N0, Vw), 0)).pow(4); if (!mirror) L = L.add(mix(C.cool, C.veil, F.uOver).mul(f.mul(0.9).add(0.05)).mul(pool).mul(0.8)).add(C.warm.mul(f).mul(wood.add(cane)).mul(in_.oneMinus()).mul(0.10));
   if (home && !mirror) { const r = drops(P.xz, 0.17, 2.1, 20).add(drops(P.xz.add(5), 0.11, 2.6, 60)); L = L.add(C.veil.mul(length(r)).mul(pool.add(0.25)).mul(F.rainNode(P.xz)).mul(roofed.oneMinus()).mul(floorAt).mul(0.9)); }
   const is_ = n => step(abs(g.x.sub(n)), 0.5), who = dot(uA, vec3(is_(0), is_(1), is_(2))).add(dot(uB, vec3(is_(3), is_(4), is_(5)))); L = mix(L, vec3(2.4, 1.05, 0.30).mul(who).mul(base).add(vec3(0.012, 0.010, 0.008).mul(C.sky.mul(3).add(0.1))), lamp);

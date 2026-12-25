@@ -4,7 +4,7 @@
 // only the eaves. Everything is computed here: no files, no licences. One master
 // gain; setLevel(0) silences it all.
 import * as THREE from 'three';
-import * as F from './field.js?v=1';
+import * as F from './field.js?v=2';
 const RATE = 24000, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), TAU = 6.2832;
 function make(ac, sec, fill) { const r = RATE, n = Math.ceil(sec * r), b = ac.createBuffer(1, n, r), d = b.getChannelData(0); fill(d, n, r); let p = 0; for (let i = 0; i < n; i++) p = Math.max(p, Math.abs(d[i])); if (p) for (let i = 0; i < n; i++) d[i] *= 0.9 / p; return b; }
 // a loop that joins its own end, from anything that can be written twice as long

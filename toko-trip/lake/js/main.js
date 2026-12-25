@@ -1,15 +1,15 @@
 // THE LAKE. A raft house among limestone towers: morning, night, and a shower
 // that comes over the water and goes. Its field, and the parts it is made of;
 // the frame is place/place.js.
-import * as F from './field.js?v=1';
-import { paint, uMist } from './light.js?v=1';
+import * as F from './field.js?v=2';
+import { paint, uMist } from './light.js?v=2';
 import { openPlace } from '../../place/place.js?v=3';
 let was = '';
 
 await openPlace({
   name: 'the lake', handle: '__lake', field: F, far: 2400, card: [-0.62, -0.98],
   parts: ['sky', 'land', 'water', 'near', 'rain', 'life', 'sound'],
-  load: p => import(`./${p}.js?v=1`),
+  load: p => import(`./${p}.js?v=2`),
   ready(parts) {
     // the lake's mirror: the whole bay once by day and once by night
     paint(0); uMist.value = 1; parts.water?.look(0); paint(1); parts.water?.look(1); paint(F.LOOK.v);

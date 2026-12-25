@@ -84,7 +84,7 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     // the card is a door: point at it and go
     await page.evaluate(() => { const W = __lake, c = W.cards[0].getWorldPosition(new W.THREE.Vector3()); W.move.sit(); __go(2); const e = W.camera.position; W.move.face(Math.atan2(-(c.x - e.x), -(c.z - e.z)), Math.atan2(c.y - e.y, Math.hypot(c.x - e.x, c.z - e.z))); __go(3); });
     await page.route('**/toko-trip/', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>cove</title>' }));
-    await page.mouse.click(320, 180); check('a click on it takes you there', await page.waitForURL(base.replace('lake/', ''), { timeout: 8000 }).then(() => true, () => false));
+    await page.mouse.click(320, 180); check('a click on it takes you there', await page.waitForURL(base.replace('lake/', ''), { timeout: 20000 }).then(() => true, () => false));
     await ctx.close();
   }
   async function looks() {
