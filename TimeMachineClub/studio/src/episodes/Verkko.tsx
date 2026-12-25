@@ -6,9 +6,10 @@ import {Audio} from '@remotion/media';
 import {P} from '../lib';
 import {Paper} from '../reel/Reel';
 import {lerp, seg, springT, clamp01, inOutCubic, inOutSine} from '../reel/anim';
-import {Cap, EndCard, ETL, GizaSlit, Kid, Seq, dispFont, hold, rigReact, wordT} from './Episodes';
+import {Cap, ETL, GizaSlit, Seq, dispFont, wordT} from './Episodes';
 import {Label, Pic} from './kit';
-const A = 'ep4assets/', DEEP = '#06302f';
+import {Goodbye, Shot} from './puppet';
+const D = 'ep04s/', A = 'ep4assets/', DEEP = '#06302f';
 const rnd = (i: number) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 /** a find lying on the paper: the photograph's own white goes into the paper */
 const Find: React.FC<{T: number; t0: number; src: string; w: number; h: number; y: number; width: number; rot?: number; z?: number}> = ({T, t0, src, w, h, y, width, rot = 0, z = 0.05}) => { const k = springT(T - t0, 0.6, 11), s = (0.86 + 0.14 * k) * (1 + z * clamp01((T - t0) / 4));
@@ -44,24 +45,25 @@ const Water: React.FC<{T: number; k: number}> = ({T, k}) => { const y = lerp(199
   return <svg width="1080" height="1920" style={{position: 'absolute'}}><path d={line(-26, 15)} fill="#5fb7b0" opacity=".45" /><path d={line(0, 17)} fill="#0d5b5a" opacity=".66" /><path d={line(230, 20)} fill="#073f42" opacity=".45" />{Array.from({length: 16}, (_, i) => { const v = (T * (0.10 + 0.1 * rnd(i)) + rnd(i + 4)) % 1, by = 1960 - v * 2000; return by > y + 60 ? <circle key={i} cx={rnd(i + 20) * 1080 + 16 * Math.sin(T * 2 + i)} cy={by} r={5 + 10 * rnd(i + 8)} fill="none" stroke="#c8fff4" strokeWidth="3" opacity=".5" /> : null; })}</svg>; };
 export const Ep4: React.FC<{tl: ETL | null}> = ({tl}) => {
   const T = useCurrentFrame() / 60; if (!tl) return null; const S = tl.sentences.map((x) => x.s), w = (s: number, q: string) => wordT(tl, s, q), c = S.map((s) => s - 0.3);
-  const n31 = w(3, 'kolmekym'), n18 = w(3, 'kahdeksan'), hole = w(3, 'reikä'), pyr = w(6, 'pyramidit'), whl = w(6, 'pyörä'), boat = w(9, 'ehkä') - 0.3, under = w(9, 'silloin') - 0.2, knots = w(10, 'solmuja') - 0.4, c7 = w(7, 'pajusta') - 0.1, cE = tl.end, cap = (y = 1430) => <Cap tl={tl} T={T} y={y} />;
+  const dug = w(2, 'tulivat') - 0.35, n31 = w(3, 'kolmekym'), n18 = w(3, 'kahdeksan'), hole = w(3, 'reikä'), pyr = w(6, 'pyramidit'), whl = w(6, 'pyörä'), boat = w(9, 'ehkä') - 0.3, under = w(9, 'silloin') - 0.2, knots = w(10, 'solmuja') - 0.4, c7 = w(7, 'pajusta') - 0.1, cE = tl.end, cap = (y = 1430) => <Cap tl={tl} T={T} y={y} />;
   const count = (t: number, t0: number, n: number) => Math.round(n * inOutSine(clamp01((t - t0) / 0.75)));
   const scenes: [number, React.ReactNode][] = [
-    [0, <Pic key="0" src={A + 'farm.jpg'} w={1280} h={806} a={[0.18, 0.5, 1.0]} b={[0.42, 0.5, 1.06]} k={seg(T, 0, c[1])}><GizaSlit T={T} /><Label T={T} t0={2.6} text="Eero Järnefelt: Isäntä ja rengit, 1893" />{cap()}</Pic>],
-    [c[1], <AbsoluteFill key="1"><Paper /><Find T={T} t0={c[1] + 0.1} src="bones_c.jpg" w={781} h={546} y={560} width={940} rot={-2} /><Label T={T} t0={c[1]} text="Luuta ja kiveä, Antrea 1913–14" />{cap()}</AbsoluteFill>],
-    [c[2], <Pic key="2" src={A + 'dig.jpg'} w={1623} h={1016} a={[0.3, 0.5, 1.0]} b={[0.6, 0.55, 1.12]} k={seg(T, c[2], c[3])}><Label T={T} t0={c[2]} text="Kaivaus 1914. Kuva: Sakari Pälsi" />{cap()}</Pic>],
+    [0, <Pic key="0" src={A + 'farm.jpg'} w={1280} h={806} a={[0.18, 0.5, 1.0]} b={[0.33, 0.52, 1.10]} k={seg(T, 0, c[1])} under={<GizaSlit T={T} empty />} toko={{dir: D + 'rako', T, t0: 0.95, u: 0.235, v: 0.80, s: 0.66}}><Label T={T} t0={2.6} text="Eero Järnefelt: Isäntä ja rengit, 1893" />{cap()}</Pic>],
+    [c[1], <Shot key="1" dir={D + 'lapio'} T={T} t0={c[1]} t1={c[2]} at={[0.55, 0.7]} b={1.06}>{cap(1560)}</Shot>],
+    [c[2], <AbsoluteFill key="2a"><Paper /><Find T={T} t0={c[2] + 0.05} src="bones_c.jpg" w={781} h={546} y={560} width={940} rot={-2} /><Label T={T} t0={c[2]} text="Oikeat löydöt: luuta ja kiveä, Antrea 1913–14" />{cap()}</AbsoluteFill>],
+    [dug, <Pic key="2" src={A + 'dig.jpg'} w={1623} h={1016} a={[0.3, 0.5, 1.0]} b={[0.6, 0.55, 1.12]} k={seg(T, dug, c[3])}><Label T={T} t0={dug} text="Kaivaus 1914. Kuva: Sakari Pälsi" />{cap()}</Pic>],
     [c[3], <Pic key="3" src={A + 'dig.jpg'} w={1623} h={1016} a={[0.46, 0.66, 1.2]} b={[0.445, 0.68, 1.6]} k={seg(T, c[3], n18)}><Count n={count(T, n31, 31)} word="kiveä" k={springT(T - n31, 0.5, 12)} x={330} light />{cap()}</Pic>],
     [n18 - 0.25, <AbsoluteFill key="3b"><Paper /><Count n={count(T, n18, 18)} word="kaarnanpalaa" k={springT(T - n18, 0.5, 12)} x={330} /><Find T={T} t0={n18 + 0.1} src="floats_c.jpg" w={1556} h={1161} y={690} width={930} />{T > hole && <svg width="1080" height="1920" style={{position: 'absolute'}}>{[[252, 806], [490, 818], [716, 820], [935, 836]].map(([x, y], i) => { const k = springT(T - hole - i * 0.09, 0.45, 13); return <circle key={i} cx={x} cy={y} r={46 * k} fill="none" stroke={P.terracotta} strokeWidth="11" />; })}</svg>}{cap()}</AbsoluteFill>],
-    [c[4], <Pic key="4" src={A + 'floats.jpg'} w={1556} h={1161} a={[0.12, 0.45, 1.12]} b={[0.16, 0.4, 1.2]} k={seg(T, c[4], c[5])}><AbsoluteFill style={{background: P.sand, mixBlendMode: 'multiply'}} /><Kid f={hold((x) => rigReact(x, c[4] + 1.15, {x: 780, y: 1360, from: 1, expr0: 'curious', expr1: 'thinking'}), c[4] + 1.9, 0)} T={T} />{cap(1500)}</Pic>],
+    [c[4], <Pic key="4" src={A + 'floats.jpg'} w={1556} h={1161} a={[0.12, 0.45, 1.12]} b={[0.16, 0.4, 1.2]} k={seg(T, c[4], c[5])} under={<AbsoluteFill style={{background: P.sand, mixBlendMode: 'multiply'}} />} toko={{dir: D + 'ihme', T, t0: c[4] - 0.2, u: 0.275, v: 0.80, s: 0.62}}>{cap(1500)}</Pic>],
     [c[5], <AbsoluteFill key="5"><Paper /><Find T={T} t0={c[5] + 0.12} src="antrea_c.jpg" w={1280} h={1991} y={260} width={760} z={0.09} /><Label T={T} t0={c[5]} text="Antrean verkko, solmut noin 8300 eaa." />{cap(1470)}</AbsoluteFill>],
     [c[6], <AbsoluteFill key="6"><Fall T={T} t0={c[6]} pyr={pyr} whl={whl} end={c7} />{cap(1500)}</AbsoluteFill>],
     [c7, <AbsoluteFill key="7" style={{background: `radial-gradient(circle at 50% 30%, #0f5753, ${DEEP} 75%)`}}><Net T={T} p={0.03 + 0.97 * inOutSine(seg(T, c7 + 0.2, c[8] - 0.3))} web={0} />{cap()}</AbsoluteFill>],
-    [c[8], <Pic key="8" src={A + 'farm.jpg'} w={1280} h={806} a={[0.62, 0.5, 1.12]} b={[0.56, 0.5, 1.04]} k={seg(T, c[8], boat)}><Kid f={hold((x) => rigReact(x, c[8] + 1.35, {x: 250, y: 1380, from: -1, expr0: 'curious', expr1: 'thinking'}), c[8] + 2.1, 0)} T={T} /><Water T={T} k={inOutSine(seg(T, under, boat - 0.35))} />{cap()}</Pic>],
+    [c[8], <Pic key="8" src={A + 'farm.jpg'} w={1280} h={806} a={[0.62, 0.5, 1.12]} b={[0.56, 0.5, 1.04]} k={seg(T, c[8], boat)} toko={{dir: D + 'uinti', T, t0: c[8] - 0.2, u: 0.50, v: 0.60, s: 0.66}}><Water T={T} k={inOutSine(seg(T, under, boat - 0.35))} />{cap()}</Pic>],
     [boat, <AbsoluteFill key="9" style={{overflow: 'hidden'}}><AbsoluteFill style={{transform: `rotate(${3.4 * Math.sin((T - boat) * 2.7) + 5 * inOutCubic(seg(T, boat + 1.3, c[10]))}deg) scale(1.2)`}}><Pic src={A + 'vene.jpg'} w={1280} h={1676} a={[0.6, 0.55, 1.02]} b={[0.62, 0.62, 1.2]} k={seg(T, boat, c[10])} /></AbsoluteFill><Label T={T} t0={boat} text="Eero Järnefelt: Savolaisvene, 1888" />{cap()}</AbsoluteFill>],
     [c[10], <Pic key="10" src={A + 'boys.jpg'} w={1280} h={973} a={[0.62, 0.5, 1.0]} b={[0.74, 0.62, 1.22]} k={seg(T, c[10], knots)}><Label T={T} t0={c[10]} text="Eero Järnefelt: Kalastavia poikia" dur={1.8} />{cap()}</Pic>],
     [knots, <Pic key="10b" src={A + 'float.jpg'} w={1080} h={1920} a={[0.5, 0.45, 1.02]} b={[0.5, 0.48, 1.13]} k={seg(T, knots, c[11])}>{cap(1500)}</Pic>],
-    [c[11], <AbsoluteFill key="11" style={{background: `radial-gradient(circle at 50% 42%, #0b4a55, #04161f 78%)`}}><Net T={T} p={1} web={inOutSine(seg(T, c[11] + 0.25, w(11, 'verkossa') + 0.2))} /><Kid f={hold((x) => rigReact(x, w(11, 'verkossa') + 0.1, {x: 540, y: 1330, from: 1, expr0: 'curious', expr1: 'laughing', jump: true, s: 1.1}), w(11, 'verkossa') + 0.9, 0.3)} T={T} />{cap(1470)}</AbsoluteFill>],
-    [cE, <EndCard key="e" tl={tl} src="Lähteet: Carpelan 2008, Miettinen ym. 2008 (Iskos 16)" />],
+    [c[11], <Shot key="11" dir={D + 'riippu'} T={T} t0={c[11]} t1={cE} at={[0.5, 0.5]} b={1.05}>{cap(1500)}</Shot>],
+    [cE, <Shot key="e" dir={D + 'riippu'} T={T} t0={c[11]} t1={cE} at={[0.5, 0.5]} b={1.05}><Goodbye tl={tl} T={T} src="Lähteet: Carpelan 2008, Miettinen ym. 2008 (Iskos 16)" /></Shot>],
   ];
   return <AbsoluteFill style={{background: P.ink}}><Seq T={T} scenes={scenes} /><Audio src={staticFile(`${tl.id}/mix.wav`)} /></AbsoluteFill>;
 };

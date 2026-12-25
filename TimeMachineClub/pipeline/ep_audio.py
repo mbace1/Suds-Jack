@@ -182,6 +182,26 @@ def hiss(t0, d, g=0.3, lo=1800, hi=9000, mod=None, a=0.2, r=0.4):      # steam: 
 def boil(t0, d, g=0.5):
     for t in np.arange(t0, t0 + d, 0.055): m = int(0.07 * SR); tt = np.arange(m) / SR; f0 = rng.uniform(170, 520); put(fx, (np.sin(2 * np.pi * (f0 * tt + 1500 * tt * tt)) * np.exp(-tt / 0.018)).astype(np.float32), t + rng.uniform(0, 0.05), g * rng.uniform(0.15, 0.6), rng.uniform(-0.4, 0.4))
 def fire(t0, d, g=0.5): put(fx, grains(d, 900, 6000, 60), t0, g * 1.6); n_ = int(d * SR); put(fx, bp(rng.standard_normal(n_).astype(np.float32), 60, 300) * np.sin(np.linspace(0, np.pi, n_)) ** 0.5, t0, g * 0.5)
+# what a rendered shot says about itself: cues.json, written by workshop/g*.py
+def cue(shot, key):
+    d = f"{ROOT}/studio/public/{EP}s/{shot}"; j = json.load(open(d + "/cues.json")) if os.path.exists(d + "/cues.json") else {}; t0 = json.load(open(d + "/shot.json"))["t0"] if j else 0; v_ = j.get(key, []); v_ = v_ if isinstance(v_, list) else [v_]
+    return [(t0 + x[0], t0 + x[1]) if isinstance(x, list) else t0 + x for x in v_]
+def harp(ms, t0, gap=0.09, g=0.44, d=0.25, rel=1.2, pan=0.0): [sig.add(cp.play_pitched(cp.HARP, m, d, 0.75, release=rel), t0 + i * gap, g, pan + 0.08 * i) for i, m in enumerate(ms)]
+def flute(ms, t0, gap=0.12, g=0.30, d=0.17, pan=0.2): [sig.add(cp.play_pitched(cp.FLUTE, m, d, 0.5, release=0.25), t0 + i * gap, g, pan) for i, m in enumerate(ms)]
+def wood(t0, g=0.5, r=1.0, pan=0.0): sig.add(cp.hit("LogDrumLo_MedM", int(t0 * 7), 0.8, r, 0.12), t0, g, pan)
+def thump(t0, g=0.42): sig.add(cp.hit("Tumba-HitN", int(t0 * 5), 0.5, 0.85), t0, g); put(fx, step(), t0, g * 0.9)      # rubber boots land
+def scratch(ab, g=0.5, pan=0.05):      # one stroke of bone on bark, as long as the stroke is
+    for a_, b_ in ab:
+        n_ = max(600, int((b_ - a_) * SR)); x = bp(rng.standard_normal(n_).astype(np.float32), 850 + 500 * rng.random(), 4200 + 1500 * rng.random()); u_ = np.linspace(0, 1, n_); m_ = 0.72 + 0.28 * np.interp(u_, np.linspace(0, 1, 9), rng.random(9)); put(fx, (x * m_ * np.minimum(1, np.minimum(u_, 1 - u_) * (b_ - a_) / 0.018)).astype(np.float32), a_, g * (0.55 + 0.45 * rng.random()) * min(1, 0.55 + (b_ - a_)), pan)
+def paper(t0, d=0.22, g=0.8, pan=0.2):      # a leaf is torn: a rip, then air
+    n_ = int(d * SR); x = bp(rng.standard_normal(n_).astype(np.float32), 1400, 8500) * (rng.random(n_) > 0.35) * np.linspace(0.5, 1, n_) ** 2 * np.minimum(1, (n_ - np.arange(n_)) / (0.02 * SR)); put(fx, x.astype(np.float32), t0, g, pan); hiss(t0 + d, 0.30, g * 0.35, 500, 3200, a=0.05, r=0.22)
+def crack_():      # every film with old pictures opens like this: a tear in time, and out he comes
+    for t in cue("rako", "whirl"): hiss(t - 0.25, 0.95, 0.42, 300, 2600, mod=lambda x: 0.6 + 0.4 * np.sin(x * 11), a=0.35, r=0.25); harp((86, 81, 78, 74, 69, 66), t - 0.1, 0.09, 0.34, 0.2, 0.9, 0.2)
+    for t in cue("rako", "thud"): thump(t, 0.6); wood(t, 0.6, 0.85)
+def steps_(shot, g=0.42, pan=0.3): [put(fx, step(), t, g, pan - 0.12 * i) for i, t in enumerate(cue(shot, "step"))]
+def tada_(shot, ms=(62, 66, 69, 74), key="tada"): [harp(ms, t, 0.08, 0.44, 0.3, 1.2, -0.1) for t in cue(shot, key)]
+def dig_(t0, g=0.9, pan=0.1): put(fx, grains(0.26, 500, 4200, 1500), t0 - 0.03, g * 1.6, pan); hiss(t0 - 0.02, 0.16, g * 0.5, 250, 2200, a=0.01, r=0.14)      # a spade goes into earth
+def stroke_(t0, g=0.4, pan=0.0): hiss(t0, 0.55, g, 160, 1300, a=0.2, r=0.3)      # an arm through water
 def react(t0, jump=True):  # the brief kid beats: land, (jump), leave
     put(fx, step(), t0 - 0.5, 0.6); put(fx, step(), t0 - 0.42, 0.5)
     if jump: sig.add(cp.hit("LogDrumLo_MedM", 1), t0 + 0.5, 0.45); put(fx, step(), t0 + 0.5, 0.7)
@@ -207,16 +227,23 @@ if EP == "ep01":
     cC = S[14] - 0.3; put(fx, scrape(0.5), cC + 0.4, 0.8); sig.add(cp.hit("Tumba-HitN", 0), cC + 0.78, 0.8); sig.add(cp.hit("LogDrumLo_MedM", 0), cC + 0.78, 0.6)
     sig.add(cp.hit("Quinto-HitN", 2), cC + 0.95, 0.4); put(fx, step(), cC + 1.25, 0.6); put(fx, step(), cC + 3.2, 0.3, -0.6)
 elif EP == "ep03":
-    dead, meas = wt(5, "kuollut"), wt(12, "mittaat"); react(dead + 0.1); react(meas + 0.1)
-    hot, swap = wt(8, "kuuma") - 0.35, wt(9, "kuume") - 0.12
-    for i, m in enumerate([62, 64, 66, 67, 69]): sig.add(cp.play_pitched(cp.HARP, m, 0.16, 0.7, release=0.7), hot + i * 0.07, 0.5, -0.2 + 0.1 * i)          # five letters land
-    sig.add(cp.hit("LogDrumLo_MedM", 1), swap + 0.05, 0.7); sig.add(cp.play_pitched(cp.HARP, 74, 0.5, 0.9, release=1.2), swap + 0.2, 0.7, 0.2)                 # the last one is swapped
-    for i, m in enumerate([62, 66, 69, 74, 78, 81]): sig.add(cp.play_pitched(cp.HARP, m, 0.12, 0.6, release=0.6), swap + 0.5 + i * 0.1, 0.34, 0.1)           # the thermometer climbs
+    crack_()
+    [harp((74, 78), t, 0.10, 0.36, 0.2, 0.9) for t in cue("rako", "hop")]
+    sig.add(cp.play_pitched(cp.HARP, 50, 0.9, 0.9, release=1.6), wt(5, "kuollut"), 0.6); [(thump(t, 0.55), put(fx, step(), t + 0.02, 0.5)) for t in cue("kivi", "hop")]
+    [put(fx, step(), t, 0.42, 0.5 - 0.15 * i) for i, t in enumerate(cue("sana", "step"))]; [wood(t, 0.34, 1.5, 0.35) for t in [cue("sana", "whoosh")[0] - 0.30] if cue("sana", "whoosh")]
+    for t in cue("sana", "whoosh"): hiss(t, 0.45, 0.45, 350, 3000, a=0.12, r=0.25)
+    for t in cue("sana", "crash"): [wood(t + d, g_, r_, 0.8) for d, g_, r_ in ((0, 0.55, 0.75), (0.16, 0.34, 0.9), (0.27, 0.2, 1.05))]      # it lands somewhere out of the picture
+    for t in cue("sana", "thud"): wood(t, 0.9, 0.7, 0.35); sig.add(cp.hit("Tumba-HitN", 0, 0.8, 0.7), t, 0.6, 0.3); sig.add(cp.play_pitched(cp.HARP, 74, 0.5, 0.9, release=1.2), t + 0.12, 0.6, 0.2)
+    for t in cue("sana", "sizzle"): hiss(t, TOTAL * 0 + 1.9, 0.26, 2600, 9000, mod=lambda x: 0.7 + 0.3 * np.sin(x * 23), a=0.8, r=0.6); harp((62, 66, 69, 74, 78, 81), wt(9, "kuume") - 0.05, 0.09, 0.40, 0.14, 0.7)      # hot iron, and the thermometer climbs
+    [thump(t, 0.5) for t in cue("sana", "hop")]; [hiss(t - 0.03, 0.10, 0.5, 900, 5000, a=0.03, r=0.06) for t in cue("mitta", "step")]      # the mercury is shaken down
     for i, k in enumerate(["laskimo", "valtimo", "muste"]): sig.add(cp.hit("LogDrumHi_MedM", i), wt(10, k) - 0.02, 0.5); sig.add(cp.play_pitched(cp.HARP, [69, 66, 50][i], 0.3, 0.8, release=0.9), wt(10, k), 0.45)
     c = wt(12, "sanatkin") - 0.45; put(fx, np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", os.environ["SWITCH"], "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"]), np.float32), c + 0.5, 0.9)   # the lamp: a real switch (CC0)
 elif EP == "ep04":
-    react(S[4] - 0.3 + 1.15, jump=False); react(S[8] - 0.3 + 1.35, jump=False); react(wt(11, "verkossa") + 0.1)
-    put(fx, step(), wt(1, "osui") - 0.02, 1.4); sig.add(cp.hit("LogDrumLo_MedM", 0), wt(1, "osui"), 0.8); sig.add(cp.hit("Tumba-HitN", 0), wt(1, "osui"), 0.6)          # the spade hits something
+    crack_(); steps_("rako"); [wood(t, 0.5, 1.6, 0.1) for t in cue("rako", "catch")]; [dig_(t, 0.5) for t in cue("rako", "dig")]
+    [dig_(t) for t in cue("lapio", "dig")]; [(hiss(t, 0.35, 0.35, 300, 2600, a=0.1, r=0.2), put(fx, grains(0.35, 600, 4500, 900), t + 0.45, 0.9, -0.4)) for t in cue("lapio", "throw")]
+    for t in cue("lapio", "clang"): dig_(t, 0.5); sig.add(cp.hit("Triangle6-HitM", 0, 0.9, 0.42), t, 0.34, 0.1); sig.add(cp.hit("LogDrumHi_MedM", 0, 1.0, 1.5), t, 0.8, 0.1); sig.add(cp.hit("Tumba-HitN", 0), t, 0.6)          # the spade hits something
+    put(fx, grains(0.5, 500, 4000, 900), wt(1, "osui") + 0.65, 1.2, 0.1); tada_("lapio"); steps_("ihme"); [wood(t, 0.42, 1.25 + 0.1 * i, -0.2) for i, t in enumerate(cue("ihme", "knock"))]
+    [put(fx, splash(), t, 0.5) for t in cue("uinti", "splash")]; [stroke_(t, 0.42) for t in cue("uinti", "stroke")]; [wood(t, 0.16, 0.55, 0.5 * (-1) ** i) for i, t in enumerate(cue("riippu", "creak"))]; tada_("riippu", (69, 74, 77, 81))
     for k, n in (("kolmekym", 6), ("kahdeksan", 4)):
         for i in range(n): sig.add(cp.hit("LogDrumHi_MedM", i, 0.7), wt(3, k) + i * 0.115, 0.34, -0.2 + 0.1 * i)                                                    # counting
     for i in range(4): sig.add(cp.play_pitched(cp.HARP, [74, 77, 81, 86][i], 0.1, 0.6, release=0.5), wt(3, "reikä") + i * 0.09, 0.32)                             # a hole in every one
@@ -229,17 +256,17 @@ elif EP == "ep04":
     for i in range(13): sig.add(cp.play_pitched(cp.HARP, pent[i], 0.14, 0.55, release=0.5), r0 + (r1 - r0) * i / 12, 0.26, -0.3 + 0.05 * i)                      # a row of knots, a string
     u = wt(9, "silloin") - 0.2; b_ = wt(9, "ehkä") - 0.3; n_ = int((b_ - u + 0.8) * SR); wv = bp(rng.standard_normal(n_).astype(np.float32), 180, 1500); put(fx, wv * np.sin(np.linspace(0, np.pi, n_)) ** 0.7 * (0.75 + 0.25 * np.sin(np.arange(n_) / SR * 5.1)) * 0.8, u, 0.55)      # water coming in
     put(fx, splash(), wt(9, "kaatui"), 0.9)
-    v = S[11] + 0.1
-    for i, m in enumerate([74, 77, 81, 84, 86, 89, 93, 96]): sig.add(cp.play_pitched(cp.HARP, m, 0.1, 0.5, release=0.8), v + i * 0.17, 0.26, 0.4 * (-1) ** i)       # the net lights up
 elif EP == "ep05":
     n_ = int((S[1] + 0.2) * SR); x = bp(rng.standard_normal(n_).astype(np.float32), 220, 2600); put(fx, x * (0.55 + 0.45 * np.sin(np.arange(n_) / SR * 1.9 - 1) ** 3) * np.minimum(1, (n_ - np.arange(n_)) / (0.8 * SR)), 0.0, 0.30)      # the storm outside
-    react(wt(2, "kukaan") + 0.5, jump=False); react(wt(10, "varmuus") + 0.25)
+    crack_(); [put(fx, splash(), t, 0.8) for t in cue("rako", "splash")]; [wood(t, 0.24, 1.0 + 0.12 * (i % 3), 0.1 * (-1) ** i) for i, t in enumerate(cue("rako", "step"))]; [hiss(t, 1.7, 0.6, 160, 1500, a=0.7, r=0.7) for t in cue("rako", "wave")]
+    steps_("moykky"); [flute((69, 66), t, 0.24, 0.30, 0.3) for t in cue("moykky", "shrug")]; [(wood(t, 0.3, 0.8, 0.4), wood(t + 0.36, 0.2, 1.1, 0.4)) for t in cue("kampi", "crank")]
+    [harp((74, 81), t, 0.16, 0.5, 0.4, 1.4, -0.3) for t in cue("kopio", "tada")]
     put(fx, splash(), wt(1, "hylyn") - 0.35, 0.7); deep(wt(1, "hylyn") - 0.2, S[2] - wt(1, "hylyn") + 0.3); deep(S[10] - 0.3, tl["end"] - S[10] + 0.3, 0.4)
     h = wt(3, "hammasratas"); sig.add(cp.hit("Triangle6-Hit", 1, 0.8), h, 0.3)
     for i, m in enumerate([62, 65, 69, 74]): sig.add(cp.play_pitched(cp.HARP, m, 0.2, 0.7, release=0.9), h + i * 0.1, 0.42)
     def tick_(t0, t1, step_, g=0.30):      # the gears: small wooden clicks, close together
         for i, t in enumerate(np.arange(t0, t1, step_)): sig.add(cp.hit("LogDrumHi_MedM", i, 0.5, 2.6 if i % 2 else 2.9, 0.06), t, g * (1.0 if i % 2 == 0 else 0.7), 0.25 * (-1) ** i)
-    tick_(S[4] - 0.3, S[6] - 0.4, 1 / 2.6 / 2); tick_(S[9] - 0.3, S[10] - 0.4, 1 / 2.6 / 2)
+    tick_(S[4] - 0.3, S[5] - 0.2, 1 / 2.6 / 2); tick_(S[5] + 0.1, S[6] - 0.4, 0.18, 0.24); tick_(S[9] - 0.3, S[10] - 0.4, 1 / 2.6 / 2)
     for k, m in (("auringon", 81), ("kuun", 74)): sig.add(cp.hit("Triangle6-Hit", 0, 0.6), wt(5, k) + 0.25, 0.22); sig.add(cp.play_pitched(cp.HARP, m, 0.4, 0.8, release=1.2), wt(5, k) + 0.25, 0.5)
     p_ = wt(6, "pimenee") + 0.25; sig.add(cp.play_pitched(cp.HARP, 38, 1.5, 1.0, release=2.0), p_, 0.9); sig.add(cp.hit("Tumba-HitN", 0), p_, 0.8); sig.add(cp.play_pitched(cp.FLUTE, 81, 1.4, 0.5, scoop=0.3, release=0.8), p_ + 0.1, 0.3, 0.3)      # it goes dark
 elif EP == "ep06":
@@ -247,12 +274,13 @@ elif EP == "ep06":
         sig.add(cp.hit("Triangle6-Hit", 0, 0.9, 0.36 * r), t0, 0.55 * g); sig.add(cp.hit("Triangle6-Hit", 1, 0.7, 0.23 * r), t0 + 0.005, 0.5 * g); sig.add(cp.hit("LogDrumLo_MedM", 0), t0, 0.7 * g); sig.add(cp.hit("Triangle6-Hit", 2, 0.4, 0.37 * r), t0 + 0.13, 0.16 * g)
     def croak(t0, g=0.5):
         for i in range(5): sig.add(cp.hit("LogDrumLo_MedM", i, 0.6, 0.62 + 0.03 * i, 0.05), t0 + i * 0.035, g * (0.5 + 0.12 * i), 0.2)
+    crack_(); tada_("rako", (74, 77, 81))
     o = wt(0, "kummallisen") - 0.25; put(fx, scrape(0.6), o, 0.7); sig.add(cp.hit("Triangle6-Hit", 0, 0.8, 0.2), o + 0.45, 0.4); sig.add(cp.hit("Tumba-HitN", 0), o + 0.45, 0.7)
     for i, m in enumerate([62, 64, 67, 69, 71, 74, 76, 79]): sig.add(cp.play_pitched(cp.HARP, m, 0.12, 0.65, release=0.6), wt(1, "kahdeksan") + i * 0.09, 0.36, -0.35 + 0.1 * i)
     croak(wt(2, "auki") - 0.1); croak(wt(2, "auki") + 0.35, 0.35)
     q0, q1 = wt(3, "järisi") - 0.1, wt(3, "pudotti") + 0.1; rumble(q0, q1 - q0 + 0.7, -0.8, 0.5, 0.8); clang(q1 + 0.40, 0.45, 1.5)
     g_ = wt(4, "suunnasta"); sig.add(cp.play_pitched(cp.HARP, 50, 0.6, 0.9, release=1.4), g_, 0.6, -0.5); sig.add(cp.play_pitched(cp.HARP, 62, 0.4, 0.8, release=1.2), g_ + 0.14, 0.5, -0.6)
-    clang(wt(5, "klonk") + 0.28, 1.25); react(wt(5, "kukaan") + 0.2, jump=False)
+    clang(wt(5, "klonk") + 0.28, 1.25); [thump(t, 0.45) for t in cue("klonk", "hop")]; [(put(fx, step(), t, 0.5), wood(t, 0.16, 0.7)) for t in cue("klonk", "pat")]; [flute((69, 66), t, 0.24, 0.30, 0.3) for t in cue("klonk", "shrug")]
     for i in range(5): sig.add(cp.hit("Tumba-HitN", i, 0.5), S[6] - 0.3 + 0.3 + i * math.pi / 5.2, 0.32, 0.3 * (-1) ** i)      # it rocks
     far = wt(7, "kaukana") - 0.3; h0, k_ = S[7] - 0.25, 0
     while h0 < far - 0.1:      # hooves: three beats and a breath
@@ -261,18 +289,19 @@ elif EP == "ep06":
     rumble(far + 0.1, S[8] - far - 0.5, -0.5, -0.3, 0.9, 0.15)
     i_ = wt(8, "sitä") - 0.25; sig.add(cp.play_pitched(cp.FLUTE, 71, 0.5, 0.5, scoop=0.6, release=0.3), i_, 0.34, 0.2); sig.add(cp.play_pitched(cp.FLUTE, 69, 1.0, 0.5, release=0.6), i_ + 0.5, 0.32, 0.2)
     j_ = wt(9, "järistyksen"); n_ = int((S[10] - 0.4 - j_) * SR); tt = np.arange(n_) / SR; put(fx, (np.sign(np.sin(2 * np.pi * 88 * tt)) * 0.05 + bp(rng.standard_normal(n_).astype(np.float32), 60, 400) * 0.5).astype(np.float32) * (0.5 + 0.5 * np.sin(tt * 31)) * (1 - np.exp(-tt * 6)) * np.exp(-np.maximum(0, tt - 0.9) * 0.62), j_, 0.5)      # the phone hums as the ground moves
-    l_ = wt(10, "sammakko") + 0.15; clang(l_ + 0.45, 0.8, 1.2); croak(l_ + 0.75, 0.6); react(l_ + 0.5)
+    l_ = wt(10, "sammakko") + 0.15; clang(l_ + 0.45, 0.8, 1.2); croak(l_ + 0.75, 0.6); [(croak(t - 0.42, 0.32), thump(t, 0.42)) for t in cue("sammakko", "hop")]
 elif EP == "ep07":
     go, jet = wt(2, "pyöriä") - 0.35, wt(1, "suihkusi") - 0.1
     def turn(t): u = np.maximum(0, t - go); return np.where(u < 1.6, 0.42 * u * u, 0.42 * 2.56 + (u - 1.6) * 1.344)
     sp = lambda t: 0.35 + 0.65 * (0.5 + 0.5 * np.cos(4 * np.pi * turn(t))) ** 2      # two jets: two puffs to a turn
     fire(S[1] - 0.3, jet - S[1] + 0.6, 0.6); boil(S[1] + 0.1, jet - S[1] + 0.5, 0.6); hiss(jet, S[2] - 0.2 - jet, 0.34, a=0.5); hiss(S[2] - 0.3, S[3] - S[2], 0.34, mod=sp); hiss(S[4] - 0.3, S[5] - S[4], 0.26, mod=sp); hiss(S[7] - 0.3, S[8] - S[7], 0.20, mod=sp); hiss(S[10] - 0.3, tl["end"] - S[10], 0.18, mod=sp)
-    react(wt(4, "mitään") + 0.1, jump=False); react(wt(10, "puhelimesi") + 0.05)
+    crack_(); [thump(t, 0.4) for t in cue("rako", "land")]; [flute((74, 69), t, 0.24, 0.30, 0.3) for t in cue("ihme", "shrug")]; steps_("lataus", 0.4, -0.4); [thump(t, 0.45) for t in cue("lataus", "hop")]; tada_("raha")
+    for t in cue("ihme", "clap"): n_ = int(0.09 * SR); put(fx, bp(rng.standard_normal(n_).astype(np.float32), 500, 2600) * env(n_, 0.002, 0.018), t, 0.7)      # mittens clap
     f_, o_ = wt(5, "temppelin") - 0.1, wt(5, "aukesivat") - 0.1; fire(f_, S[6] - 0.4 - f_, 0.55); put(fx, scrape(1.15), o_, 1.1); sig.add(cp.hit("Tumba-HitN", 0), o_ + 1.05, 0.8)
     for i, m in enumerate([62, 65, 69, 74, 77]): sig.add(cp.play_pitched(cp.HARP, m, 0.2, 0.7, release=1.0), o_ + 0.75 + i * 0.09, 0.42, -0.2 + 0.1 * i)
     c_ = wt(6, "kolikko") - 0.25 + 0.42
     for i, (d, g) in enumerate(((0, .5), (.11, .28), (.19, .16), (.24, .09))): sig.add(cp.hit("Triangle6-Hit", 3 + i % 2, 0.7, 1.35 + 0.04 * i, 0.22), c_ + d, g)      # a coin on a plate
-    sig.add(cp.hit("LogDrumHi_MedM", 1), c_ + 0.12, 0.5); w0, w1 = c_ + 0.12, wt(6, "kone") + 1.5; hiss(w0, w1 - w0, 0.20, 500, 4200, a=0.08, r=0.25); boil(w0, w1 - w0, 0.45); sig.add(cp.hit("LogDrumHi_MedM", 3), w1 + 0.05, 0.45); sig.add(cp.hit("LogDrumLo_MedM", 0), w1 + 0.42, 0.4)
+    sig.add(cp.hit("LogDrumHi_MedM", 1), c_ + 0.12, 0.5); w0, w1 = wt(6, "antoi"), wt(6, "antoi") + 1.5; hiss(w0, w1 - w0, 0.20, 500, 4200, a=0.08, r=0.25); boil(w0, w1 - w0, 0.45); sig.add(cp.hit("LogDrumHi_MedM", 3), w1 + 0.05, 0.45); sig.add(cp.hit("LogDrumLo_MedM", 0), w1 + 0.42, 0.4)
     y0, y1 = S[7] + 0.05, wt(7, "myöhemmin") + 0.2
     for i in range(26): sig.add(cp.hit("LogDrumHi_MedM", i, 0.5, 1.6, 0.06), y0 + (y1 - y0) * math.acos(1 - 2 * (i + 0.5) / 26) / math.pi, 0.22, 0.3 * (-1) ** i)      # years
     sig.add(cp.play_pitched(cp.HARP, 50, 1.0, 0.9, release=1.5), y1, 0.6); sig.add(cp.hit("Tumba-HitN", 1), y1, 0.7)
@@ -344,18 +373,6 @@ elif EP == "ep10":
     for i in range(12): sig.add(cp.play_pitched(cp.HARP, [62, 63, 66, 67, 69, 70, 72, 74, 75, 78, 79, 81][i], 0.1, 0.6, release=0.9), tw + i * 0.075, 0.34, -0.3 + 0.05 * i)
     react(wt(9, "egyptissä") - 0.3)
 elif EP in ("ep12", "ep13", "ep14"):      # the puppet films: every shot says itself when something sounds (cues.json, written by workshop/g12..g14.py)
-    def cue(shot, key):
-        d = f"{ROOT}/studio/public/{EP}s/{shot}"; j = json.load(open(d + "/cues.json")) if os.path.exists(d + "/cues.json") else {}; t0 = json.load(open(d + "/shot.json"))["t0"] if j else 0; v_ = j.get(key, []); v_ = v_ if isinstance(v_, list) else [v_]
-        return [(t0 + x[0], t0 + x[1]) if isinstance(x, list) else t0 + x for x in v_]
-    def harp(ms, t0, gap=0.09, g=0.44, d=0.25, rel=1.2, pan=0.0): [sig.add(cp.play_pitched(cp.HARP, m, d, 0.75, release=rel), t0 + i * gap, g, pan + 0.08 * i) for i, m in enumerate(ms)]
-    def flute(ms, t0, gap=0.12, g=0.30, d=0.17, pan=0.2): [sig.add(cp.play_pitched(cp.FLUTE, m, d, 0.5, release=0.25), t0 + i * gap, g, pan) for i, m in enumerate(ms)]
-    def wood(t0, g=0.5, r=1.0, pan=0.0): sig.add(cp.hit("LogDrumLo_MedM", int(t0 * 7), 0.8, r, 0.12), t0, g, pan)
-    def thump(t0, g=0.42): sig.add(cp.hit("Tumba-HitN", int(t0 * 5), 0.5, 0.85), t0, g); put(fx, step(), t0, g * 0.9)      # rubber boots land
-    def scratch(ab, g=0.5, pan=0.05):      # one stroke of bone on bark, as long as the stroke is
-        for a_, b_ in ab:
-            n_ = max(600, int((b_ - a_) * SR)); x = bp(rng.standard_normal(n_).astype(np.float32), 850 + 500 * rng.random(), 4200 + 1500 * rng.random()); u_ = np.linspace(0, 1, n_); m_ = 0.72 + 0.28 * np.interp(u_, np.linspace(0, 1, 9), rng.random(9)); put(fx, (x * m_ * np.minimum(1, np.minimum(u_, 1 - u_) * (b_ - a_) / 0.018)).astype(np.float32), a_, g * (0.55 + 0.45 * rng.random()) * min(1, 0.55 + (b_ - a_)), pan)
-    def paper(t0, d=0.22, g=0.8, pan=0.2):      # a leaf is torn: a rip, then air
-        n_ = int(d * SR); x = bp(rng.standard_normal(n_).astype(np.float32), 1400, 8500) * (rng.random(n_) > 0.35) * np.linspace(0.5, 1, n_) ** 2 * np.minimum(1, (n_ - np.arange(n_)) / (0.02 * SR)); put(fx, x.astype(np.float32), t0, g, pan); hiss(t0 + d, 0.30, g * 0.35, 500, 3200, a=0.05, r=0.22)
     if EP == "ep12":
         def glass(t0, g=0.6, pan=0.3): sig.add(cp.hit("LogDrumHi_MedM", int(t0 * 7), 0.8, 2.3, 0.05), t0, g, pan); sig.add(cp.hit("Triangle6-HitM", int(t0 * 5), 0.4, 1.9, 0.05), t0, g * 0.22, pan); n_ = int(0.03 * SR); put(fx, bp(rng.standard_normal(n_).astype(np.float32), 1500, 7000) * env(n_, 0.0005, 0.006), t0, g * 1.2, pan)      # a wooden knob on a pane
         lamp = lambda t0: harp((69, 74, 77), t0)
@@ -437,7 +454,7 @@ e = np.sqrt(np.convolve(vo[:, 0] ** 2, np.ones(SR // 50) / (SR // 50), "same"));
 dec = 48; levd = lev[::dec]; gd = np.zeros(len(levd)); cur = 0.0; a1, r1 = 1 - math.exp(-dec / (SR * 0.03)), 1 - math.exp(-dec / (SR * 0.45))
 for j, x in enumerate(levd): cur += (x - cur) * (a1 if x > cur else r1); gd[j] = cur
 g = np.interp(np.arange(N), np.arange(len(gd)) * dec, gd); mus *= db(-9 * g)[:, None]; sg *= db(-4 * g)[:, None]
-if EP in ("ep12", "ep13", "ep14"): mus *= db(-2 * g)[:, None]; sg *= db(-4 * g)[:, None]; fx *= db(-8 * g)[:, None]      # scratching and knocking go under the voice, not over it
+mus *= db(-2 * g)[:, None]; sg *= db(-4 * g)[:, None]; fx *= db(-8 * g)[:, None]      # scratching and knocking go under the voice, not over it
 mix = vo + mus + sg + fx; k = int(TOTAL * SR); fo = np.ones(N, np.float32); fo[k - int(0.6 * SR):k] = np.linspace(1, 0, int(0.6 * SR)); fo[k:] = 0; mix = (mix * fo[:, None])[:k]
 raw, lim, fin = f"{W}/mix_raw.wav", f"{W}/mix_lim.wav", f"{PUB}/mix.wav"
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", raw], input=np.clip(mix, -1, 1).astype(np.float32).tobytes(), check=True)

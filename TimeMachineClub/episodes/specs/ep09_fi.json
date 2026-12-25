@@ -39,9 +39,35 @@
   "tutkijat",
   "betonilla!"
  ],
- "voice": "piper fi_FI-harri-medium (guide voice, never published)",
+ "voice": "supertonic-3 F1 (guide voice, never published)",
  "rate": "0%",
  "say": {
   "1900 vuotta": "tuhatyhdeksänsataa vuotta"
- }
+ },
+ "pace": [
+  1.05,
+  1.08,
+  1.0,
+  0.94,
+  1.06,
+  1.08,
+  1.06,
+  1.05,
+  1.1,
+  1.0,
+  1.05
+ ],
+ "seed": [
+  0,
+  1,
+  2,
+  3,
+  204,
+  5,
+  306,
+  207,
+  108,
+  9,
+  110
+ ]
 }

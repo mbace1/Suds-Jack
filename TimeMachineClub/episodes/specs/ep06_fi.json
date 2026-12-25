@@ -46,6 +46,36 @@
   "sammakko",
   "puuttuu!"
  ],
- "voice": "piper fi_FI-harri-medium (guide voice, never published)",
- "rate": "0%"
+ "voice": "supertonic-3 F1 (guide voice, never published)",
+ "rate": "0%",
+ "pace": [
+  1.05,
+  1.08,
+  1.08,
+  1.08,
+  1.05,
+  1.04,
+  1.0,
+  1.1,
+  1.02,
+  1.06,
+  1.1
+ ],
+ "say": {
+  "132": "satakolmekymmentäkaksi",
+  "Zhang Heng": "Tšang Heng"
+ },
+ "seed": [
+  0,
+  1,
+  2,
+  203,
+  4,
+  205,
+  6,
+  7,
+  8,
+  9,
+  10
+ ]
 }

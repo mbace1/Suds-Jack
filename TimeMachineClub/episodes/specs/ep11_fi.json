@@ -39,6 +39,21 @@
   "repussasi",
   "tänään?"
  ],
- "voice": "piper fi_FI-harri-medium (guide voice, never published)",
- "rate": "0%"
+ "voice": "supertonic-3 F1 (guide voice, never published)",
+ "rate": "0%",
+ "pace": [
+  1.05,
+  1.08,
+  1.08,
+  1.05,
+  1.08,
+  1.08,
+  1.1,
+  1.02,
+  1.08,
+  1.05
+ ],
+ "say": {
+  "1991": "tuhatyhdeksänsataayhdeksänkymmentäyksi"
+ }
 }

@@ -41,6 +41,35 @@
   "mereen.",
   "varmuuskopio!"
  ],
- "voice": "piper fi_FI-harri-medium (guide voice, never published)",
- "rate": "0%"
+ "voice": "supertonic-3 F1 (guide voice, never published)",
+ "rate": "0%",
+ "pace": [
+  1.06,
+  1.1,
+  1.06,
+  1.12,
+  1.06,
+  1.06,
+  1.1,
+  1.05,
+  1.08,
+  1.02,
+  1.05
+ ],
+ "say": {
+  "1900": "tuhatyhdeksänsataa"
+ },
+ "seed": [
+  300,
+  1,
+  302,
+  3,
+  104,
+  105,
+  6,
+  7,
+  8,
+  9,
+  10
+ ]
 }

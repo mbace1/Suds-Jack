@@ -15,7 +15,9 @@ import {Expr} from '../Toko';
 import {KidOverlay, TempleScene, R3, ow, blink3} from '../reel/Reel3D';
 import {Cover, Paper, Wipe} from '../reel/Reel';
 import {rigArrive, rigPoint, rigCoffin, rigJar, hop3, base, lag, GROUND, COFFIN_UP} from '../reel/ReelV2';
+import puppetN from './puppetN.json';
 import {sk, imp, lerp, seg, springT, clamp01, inOutCubic} from '../reel/anim';
+const PN = puppetN as Record<string, number>;
 const {fontFamily: DISPLAY} = loadLilita(); const {fontFamily: BODY} = loadAtk();
 const JP_FONT = '"Noto Sans CJK JP", "Noto Sans JP", sans-serif';
 export const dispFont = (lang: string) => (lang === 'ja' ? JP_FONT : DISPLAY);
@@ -58,12 +60,14 @@ const Badge: React.FC<{text: string; sub: string; k: number; lang?: string}> = (
 const Grains: React.FC<{t: number; n?: number; color?: string}> = ({t, n = 70, color = '#fffaf0'}) => (
   <svg width="1080" height="1920" style={{position: 'absolute'}}>{Array.from({length: n}).map((_, i) => { const x = (i * 137.5) % 1000 + 40, sp = 380 + (i % 7) * 60, y = ((t * sp + i * 97) % 1300) + 300; return <circle key={i} cx={x + Math.sin(t * 2 + i) * 8} cy={y} r={3 + (i % 3)} fill={color} opacity={0.85} />; })}</svg>
 );
-export const EndCard: React.FC<{tl: ETL; src: string}> = ({tl, src}) => (
+/** T: the new Toko walks in and waves (one film for every episode with old pictures, workshop/g00.py) */
+export const EndCard: React.FC<{tl: ETL; src: string; T?: number}> = ({tl, src, T}) => (
   <AbsoluteFill>
     <Paper />
     <div style={{position: 'absolute', top: 700, left: SAFE.left, right: SAFE.right, textAlign: 'center', fontFamily: dispFont(tl.lang), fontWeight: tl.lang === 'ja' ? 700 : undefined, fontSize: tl.lang === 'ja' ? 80 : 104, color: P.terracotta, WebkitTextStroke: `8px ${P.ink}`, paintOrder: 'stroke fill', whiteSpace: 'nowrap'}}>{tl.lang === 'fi' ? 'Aikakoneklubi' : tl.lang === 'ja' ? 'タイムマシンクラブ' : 'Time Machine Club'}</div>
     <div style={{position: 'absolute', top: 860, left: SAFE.left + 40, right: SAFE.right + 40, textAlign: 'center', fontFamily: bodyFont(tl.lang), fontWeight: 700, fontSize: tl.lang === 'ja' ? 32 : 36, color: P.ink}}>{src}</div>
     <div style={{position: 'absolute', top: 1380, left: SAFE.left, right: SAFE.right, textAlign: 'center', fontFamily: bodyFont(tl.lang), fontSize: 28, color: P.ink, opacity: 0.7}}>{tl.lang === 'fi' ? 'tarkistusversio · väliaikainen ääni' : tl.lang === 'ja' ? 'レビュー版 · 仮ナレーション' : 'review cut · placeholder voice'}</div>
+    {T !== undefined && PN['ep00s/loppu'] && <Img src={staticFile(`ep00s/loppu/${String(Math.min(PN['ep00s/loppu'] - 1, Math.max(0, Math.floor((T - tl.end) * 24)))).padStart(3, '0')}.webp`)} style={{position: 'absolute', left: 1080 - 1080 * 0.66, top: 1330 - 1440 * 0.66, width: 1080 * 0.66, height: 1920 * 0.66}} />}
   </AbsoluteFill>
 );
 export const Seq: React.FC<{T: number; scenes: [number, React.ReactNode][]}> = ({T, scenes}) => {
@@ -101,7 +105,8 @@ const MuseumCard: React.FC<{T: number; t0: number; src: string; label: string; l
       <Img src={staticFile(src)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></div>
     <div style={{position: 'absolute', left: SAFE.left, right: SAFE.right, top: 1260, textAlign: 'center', opacity: k}}><span style={{fontFamily: bodyFont(lang), fontWeight: 700, fontSize: lang === 'ja' ? 34 : 40, color: P.ink, background: '#fffaf0cc', borderRadius: 14, padding: '6px 18px'}}>{label}</span></div>
   </AbsoluteFill>; };
-export const GizaSlit: React.FC<{T: number}> = ({T}) => {
+/** the crack in time that opens every film. empty: the new Toko comes out of it in the picture itself */
+export const GizaSlit: React.FC<{T: number; empty?: boolean}> = ({T, empty = false}) => {
   const t = T - 0.6; const open = sk(t, [[0, 0], [0.35, 1, 0.5, 10], [1.45, 0, 0.7, 12]]); const w = Math.max(0, open) * 300;
   const N = 16, jag = (i: number, k: number) => Math.sin(i * 2.3 + k) * 14 + ((i * 29 + k * 7) % 11) - 5;
   const left = Array.from({length: N + 1}, (_, i) => `${540 - (w / 2) * Math.sin((i / N) * Math.PI) + jag(i, 1) * open},${600 + i * 50}`).join(' ');
@@ -110,7 +115,7 @@ export const GizaSlit: React.FC<{T: number}> = ({T}) => {
   return (<>
     {open > 0.01 && <svg width="1080" height="1920" style={{position: 'absolute'}}><polygon points={poly} fill={P.night} stroke={P.ink} strokeWidth="6" />
       {[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={540 + Math.sin(i * 2.1 + t * 3) * w * 0.3} cy={700 + i * 120} r="5" fill={P.gold} opacity={open} />)}</svg>}
-    {t < 0.95 ? <AbsoluteFill style={{clipPath: `polygon(${poly.split(' ').map((q) => q.replace(',', 'px ') + 'px').join(', ')})`}}><Kid f={rigArrive} T={T} /></AbsoluteFill> : <Kid f={rigArrive} T={T} />}
+    {empty ? null : t < 0.95 ? <AbsoluteFill style={{clipPath: `polygon(${poly.split(' ').map((q) => q.replace(',', 'px ') + 'px').join(', ')})`}}><Kid f={rigArrive} T={T} /></AbsoluteFill> : <Kid f={rigArrive} T={T} />}
   </>);
 };
 const Glow: React.FC<{T: number; a: number}> = ({T, a}) => { const k = clamp01(springT(T - a, 0.6, 10)), R = 105; if (T < a - 0.05) return null;

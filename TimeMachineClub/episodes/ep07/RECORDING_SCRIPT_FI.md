@@ -8,18 +8,18 @@ Tallenna yksi tiedosto per repliikki: s0.wav, s1.wav, … (tai yksi pitkä otto;
 
 | # | Start | Length | Line |
 |---|---|---|---|
-| 0 | 0.9 s | 4.4 s | Lähes kaksituhatta vuotta sitten Aleksandriassa asui keksijä nimeltä Heron. |
-| 1 | 5.7 s | 5.7 s | Hän keitti vettä padassa. Höyry nousi palloon ja suihkusi ulos kahdesta putkesta. |
-| 2 | 11.8 s | 2.0 s | Ja pallo alkoi pyöriä! |
-| 3 | 14.2 s | 3.4 s | Se oli höyrykone, ehkä maailman ensimmäinen. |
-| 4 | 18.0 s | 5.3 s | Mitä sillä tehtiin? Ei mitään hyödyllistä. Sitä vain ihmeteltiin. |
-| 5 | 23.7 s | 6.2 s | Heron keksi muutakin: temppelin ovet, jotka aukesivat itsestään, kun tuli sytytettiin. |
-| 6 | 30.3 s | 4.2 s | Ja automaatin! Kolikko sisään, ja kone antoi vettä. |
-| 7 | 35.0 s | 4.7 s | Höyry pääsi oikeisiin töihin vasta yli tuhatkuusisataa vuotta myöhemmin. |
-| 8 | 40.1 s | 4.5 s | Ensin se pumppasi vettä kaivoksista, ja sitten se veti jo junia! |
-| 9 | 45.0 s | 5.1 s | Ja nyt höyry pyörittää voimaloissa isoja turbiineja, joista tulee sähköä. |
-| 10 | 50.5 s | 2.5 s | Ehkä juuri höyry latasi puhelimesi! |
+| 0 | 0.9 s | 5.0 s | Lähes kaksituhatta vuotta sitten Aleksandriassa asui keksijä nimeltä Heron. |
+| 1 | 6.3 s | 5.5 s | Hän keitti vettä padassa. Höyry nousi palloon ja suihkusi ulos kahdesta putkesta. |
+| 2 | 12.2 s | 1.3 s | Ja pallo alkoi pyöriä! |
+| 3 | 13.8 s | 2.4 s | Se oli höyrykone, ehkä maailman ensimmäinen. |
+| 4 | 16.6 s | 4.9 s | Mitä sillä tehtiin? Ei mitään hyödyllistä. Sitä vain ihmeteltiin. |
+| 5 | 21.9 s | 6.2 s | Heron keksi muutakin: temppelin ovet, jotka aukesivat itsestään, kun tuli sytytettiin. |
+| 6 | 28.6 s | 4.1 s | Ja automaatin! Kolikko sisään, ja kone antoi vettä. |
+| 7 | 33.1 s | 4.6 s | Höyry pääsi oikeisiin töihin vasta yli tuhatkuusisataa vuotta myöhemmin. |
+| 8 | 38.1 s | 3.9 s | Ensin se pumppasi vettä kaivoksista, ja sitten se veti jo junia! |
+| 9 | 42.4 s | 5.0 s | Ja nyt höyry pyörittää voimaloissa isoja turbiineja, joista tulee sähköä. |
+| 10 | 47.8 s | 1.9 s | Ehkä juuri höyry latasi puhelimesi! |
 
-Narration ends at 53.8 s; end card to 56.8 s.
+Narration ends at 50.4 s; end card to 53.4 s.
 
 Vinkki: Rivi 4: *Ei mitään hyödyllistä.* Kuiva huumori, pieni tauko.

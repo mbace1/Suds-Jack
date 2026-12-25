@@ -15,7 +15,7 @@
 - **Music:** our own, era "suomi" with the lower third, 96 beats a minute. Played on VSCO 2 CE instruments (CC0).
 - **Sound:** our own, from filtered noise and VSCO 2 CE percussion. No downloaded effects.
 - **Fonts:** Lilita One, Atkinson Hyperlegible (SIL OFL 1.1).
-- **Guide voice:** piper fi_FI-harri-medium. **For review only. The owner records the real one.**
+- **Guide voice:** supertonic-3 F1. **For review only. The owner records the real one.**
 
 ## Facts
 | In the film | Source |

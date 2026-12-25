@@ -37,6 +37,19 @@
   "kelloa.",
   "Egyptissä!"
  ],
- "voice": "piper fi_FI-harri-medium (guide voice, never published)",
- "rate": "0%"
+ "voice": "supertonic-3 F1 (guide voice, never published)",
+ "rate": "0%",
+ "pace": [
+  1.05,
+  1.06,
+  1.05,
+  1.05,
+  1.06,
+  1.08,
+  1.05,
+  1.05,
+  1.08,
+  1.04
+ ],
+ "say": {}
 }

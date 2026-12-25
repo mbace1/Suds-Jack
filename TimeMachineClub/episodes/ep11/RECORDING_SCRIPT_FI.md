@@ -19,6 +19,9 @@ Tallenna yksi tiedosto per repliikki: s0.wav, s1.wav, … (tai yksi pitkä otto;
 | 8 | 41.4 s | 6.6 s | Entä reppu? Siitä löytyi puukehys. Jotkut tutkijat sanovat, että se olikin lumikenkä! |
 | 9 | 48.4 s | 5.9 s | Kirves, tuli, lämpimät kengät ja lääkkeet. Mitä sinun repussasi on tänään? |
 
+**Numerot ääneen:**
+- 1991 luetaan *tuhatyhdeksänsataayhdeksänkymmentäyksi*
+
 Narration ends at 55.0 s; end card to 58.0 s.
 
 Vinkki: Kuin purkaisit reppua: joka esine on pieni yllätys. *Ötzi* äännetään "öttsi".

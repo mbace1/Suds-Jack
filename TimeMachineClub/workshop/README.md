@@ -46,3 +46,10 @@ Lessons: `lump` is in metres, so 0.004 for a twig, not 0.1. Glass has to sit in 
 - Two or three different positions in every shot. No shot where he only stands and waves.
 - Arms under a blanket: keep a sleeve in sight, or the mitten looks cut off.
 - `swapf.py g14.py blocks.txt` replaces only what Toko does in a shot; `big.py` lays a preview out in rows.
+
+## Toko inside an old picture (`cameo.py`, films with paintings: 03–11)
+
+- `Cameo` renders the same Toko on nothing, with his own shadow, as see-through webp pictures. The edit lays them over the painting: `Pic … toko={{dir, T, t0, u, v, s}}` (glued to the painting, moves with it) or `Stand` (glued to the screen). `place.py` shows where he lands before anything is edited.
+- `g03.py` … `g07.py`: one file per film. Every film opens the same way: a crack in time, Toko tumbles out and lands ON something in the picture (a bed, a dragon, a barrel). `g00.py` is the goodbye they all share.
+- One full 3D scene per film where he does the thing the film is about: he swaps the letter (Kuume), digs (Verkko), turns the crank (Tietokone).
+- `letter()` makes the round letters as tubes, `gear()` a toothed wheel.
