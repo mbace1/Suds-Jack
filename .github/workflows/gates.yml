@@ -545,6 +545,9 @@ jobs:
       - name: the card journey (v3) — EASY tapped through on a phone to NEXT · MEDIUM; the scenes, the board, HARD, NIGHT, Finnish, sideways
         run: NODE_PATH=$(npm root -g) node toko-move/test/play.cjs
 
+      - name: NIGHT (v4.3) — a whole shift on the night street, every card readable
+        run: NODE_PATH=$(npm root -g) node toko-move/test/late.cjs
+
       - name: the errands by touch (v4.0) — both ways on the map, Turn back, a strike that says so, the line and its picture
         run: NODE_PATH=$(npm root -g) node toko-move/test/detours.cjs
 

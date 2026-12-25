@@ -336,8 +336,8 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .veil.late .card :is(h1,h2,h3,p,li,b,summary,.big,.mutHead,.cardBody,#titleGoal,.runT):not(.app *,[data-app] *,.btn *){color:#fbf1dc}
 .veil.late .card :is(small,.hint,.fine,.versionHero,.credits,.runT small):not(.app *,[data-app] *,.btn *){color:#b4bfdc}
 .veil.late .card :is(.btn.ghost,.run:not(.on),#titleBtns .btn){background:#22305a;color:#fbf1dc;border-color:#4a5c93}.veil.late .card .run:not(.on) b{color:#fbf1dc}.veil.late .card .run.locked{border-color:#4a5c93;color:#b4bfdc}
-.veil.late .card :is(.run.on,.btn:not(.ghost)){background:#ffc873;color:#1a1f33;border-color:#ffc873}.veil.late .card .run.on :is(b,small,.runS):not(.app *){color:#1a1f33}.veil.late .card .runS{color:#ffd75e}
-.veil.late .card .runStars .st{color:#ffd75e!important}
+.veil.late .card :is(.run.on,.btn:not(.ghost)){background:#ffc873;color:#1a1f33;border-color:#ffc873}.veil.late .card .run.on :is(b,small,.runS,.runT){color:#1a1f33!important}.veil.late .card :is(.btn.ghost,.btnRow .btn),.veil.late .card :is(.btn.ghost,.btnRow .btn) *{color:#fbf1dc!important}.veil.late .card .runS{color:#ffd75e}
+.veil.late .card .versionHero{color:#b4bfdc!important}.veil.late .card .runStars .st{color:#ffd75e!important}
 .veil.late .card #play{box-shadow:0 0 0 6px #17213f,0 -6px 8px 2px #17213f}
 /* v3.18: three at every choice; the third sometimes special (gold), now and then very special */
 .evSpecial{background:#fff3cf;color:#15262b;border-color:#d39a14!important}
