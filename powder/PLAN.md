@@ -7,6 +7,58 @@ related problems. This file is the design authority for Powder from v13 on.
 
 **Status:** direction set by Mikael, including the four answers of 23 December
 recorded in section 9. The details are proposals until they are played.
+**Section 0 is the 2.0 direction of 24 and 25 December and wins wherever a later
+section disagrees.**
+
+---
+
+## 0. Powder 2.0
+
+Mikael, 24 and 25 December: *"Let's aim for a 2.0 pitch. Closer to Galactic Racer
+Meets Scifi F1 simulator in a physics particle world"*, then *"Webgl"*, then
+*"Pitch the 2.0 with cool canyons and much better scifi visuals"*.
+
+**The ground is grains at rest.** What a sled digs up flies as real grains and
+lands again. Nothing is created or lost.
+
+**The core loop: the line is fast and it cooks you. The powder is slow and it
+cools you.**
+
+| part | rule | in the canyon proof |
+|---|---|---|
+| The line | Every sled packs the sand across its whole width. Packed sand drags less and grips more | 255 m: fresh 8.02 s, packed once 7.78, packed four times 7.62 |
+| The powder | Fresh sand cools the turbine, and it is where you pass | yes |
+| The dust | Behind a rival: a tow, and their sand heats your turbine | tow alone 7.82 s |
+| The redline | Boost pulls about a third harder past 72% heat, and blows at 100% | yes |
+| The sun | Sinks every lap, and the shade is baked from the real shape | five suns, 50 to 12 degrees |
+
+**Shape of a round (proposed, not built, not yet agreed):** launch from a hub, race
+laps round it while the line gets faster and the prize grows, and each time past
+the gate choose **stay out or go west**. Leaving starts the open dash to the
+next hub against the sun. The quarter, half and full circle, the pit stops, the
+changing grid, breakdowns and "options, not power" all stay as written below.
+Without the choice, laps are a normal race and the sun is only scenery.
+
+**The look.** Leaning red and cream strata, white sand, and things people built:
+start gate, ribbed tunnel, orbital ring, crashed freighter, dock city, bridge
+with a train, towers on the rim, a ringed planet at the end. Early laps are
+daylight; the last is lamps, arrows and neon. HDR with bloom, sun shafts and a
+light blur at the edges. Section 7's rule on violet stands: it belongs to dusk.
+
+**Renderer: WebGL 2, decided.** No compute shaders. Grains are GPU points moved by
+drawing to textures: 16k on Low, 66k on High.
+
+**Where it is:** `canyon.html` is the proof, `sprint.html` the same rules on the
+open dunes, `sandlab.html` the sand alone. All live in `lab/` and none is on the
+hub. The rock, the buildings, collision and baked shade share one distance field
+(`lab/canyon.js`, `lab/parts.js`).
+
+**Not known:** the frame rate on a real phone, and whether the heat gamble is fun.
+A 5% line may be too subtle to feel; if it is, raise the drag of fresh sand before
+lowering the packed line's, because the sleds are already quick for the bends.
+
+**Order of work now:** (1) phone numbers from the canyon; (2) the canyon as the
+first hub, with laps, the choice and one dash; (3) the quarter, as v14 in section 8.
 
 ---
 
@@ -57,7 +109,8 @@ keyboard are all measured. The sleds match the plates.
 
 ## 3. The sun is the clock
 
-There is no timer on screen. The sun's height is the timer.
+There is no timer on screen. The sun's height is the timer. On the laps round a
+hub (section 0) it drops a step each lap; everything below describes the open dash.
 
 - Your lead over nightfall is a distance. The sun's height is that lead.
 - Westward speed above the planet's turning raises the sun. Below it, it sinks.
@@ -149,8 +202,8 @@ that still looks right.** No full-screen ray march.
   `trench.js` already does the stamping and scrolling.
 - **Physics never waits for the GPU.** The same stamps also go into a coarse
   grid on the CPU, which the pads read.
-- **Renderer:** stay on WebGL2, using only passes every phone can run. Move to
-  WebGPU only if the phone test says we must.
+- **Renderer:** stay on WebGL2, using only passes every phone can run. Decided on 24 December;
+  WebGPU is out.
 - **Full HD** replaces the 0.62x world, the dither and the separate ship pass
   with one full-resolution scene. That removes passes. Resolution then adapts
   to hold the frame rate.
@@ -380,7 +433,8 @@ cannot, so they come first.
 **Checks that stay on throughout:** handling ladder, thumb test, phone layout,
 the bad-pixel test, and the same photographs of every version. New ones: the
 driving field and the drawn field agree to within 2 cm, sand is neither created
-nor lost, and no route puts a hub out of reach.
+nor lost, and no route puts a hub out of reach. For the canyon: `test/sprint.mjs` and
+`test/canyontouch.mjs`.
 
 ### Risks
 
@@ -405,6 +459,7 @@ nor lost, and no route puts a hub out of reach.
 | Who else is racing? | "Full grid, but racers can enter and exit at safety spots. Sometimes machines break, loose power, etc, round ends" |
 | What are the goals? | "Quarter round, half way across the planet, and then full circle around the globe" |
 | What carries over? | "New options, not power. Can be expanded on, look at Roguelike references" |
+| What is 2.0? (24 and 25 Dec) | Galactic Racer meets a sci-fi F1 simulator in a physics particle world; WebGL; "cool canyons and much better scifi visuals" |
 
 **How "round ends" was read:** a dead machine is out, and if it is yours the run
 is over, but a single fault only slows you down.

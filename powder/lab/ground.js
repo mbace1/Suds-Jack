@@ -167,6 +167,7 @@ vec3 hazed(vec3 c, vec3 P, vec3 V, float dist) {
 
 // sand: x across, y sun reaching it, z sky it sees; kind: packed, fresh, rock
 vec3 shade(vec3 P, vec3 N, vec3 V, float dist, vec2 light, vec3 kind, vec4 rip) {
+  light = clamp(light, 0.0, 1.0);            // at a silhouette the baked light runs on past the triangle
   float ndl = dot(N, uSun);
   float sun = light.x * shipShade(P);
   if (dist < 90.0) sun *= exp(-1.1 * textureLod(tCrowd, (P.xz + uSun.xz * 2.5) / 128.0, 0.0).w);
@@ -423,10 +424,10 @@ void main() {
     alb = mix(alb, vec3(0.03, 0.035, 0.05), win); shine = mix(shine, 1.1, win);
     glow += win * lit2 * mix(vec3(1.0, 0.56, 0.22), vec3(0.45, 0.95, 1.0), step(0.86, hash(id + 2.0))) * (0.55 + 2.1 * uDusk);
   }
-  float ndl = max(dot(N, uSun), 0.0), sun = vInfo.x;
-  vec3 amb = mix(uBounce, uSkyCol, N.y * 0.5 + 0.5) * vInfo.y + uSunCol * vec3(0.17, 0.09, 0.06) * vInfo.y * (1.0 - 0.6 * N.y);
+  float ndl = max(dot(N, uSun), 0.0), sun = clamp(vInfo.x, 0.0, 1.0), sky = clamp(vInfo.y, 0.0, 1.0);
+  vec3 amb = mix(uBounce, uSkyCol, N.y * 0.5 + 0.5) * sky + uSunCol * vec3(0.17, 0.09, 0.06) * sky * (1.0 - 0.6 * N.y);
   vec3 H = normalize(V + uSun); float fr = pow(clamp(1.0 - dot(N, V), 0.0, 1.0), 4.0);
-  vec3 c = alb * (uSunCol * ndl * sun + amb) + uSunCol * sun * shine * pow(max(dot(N, H), 0.0), 60.0) * 1.4 + airAt(reflect(-V, N)) * fr * shine * 0.6 * vInfo.y;
+  vec3 c = alb * (uSunCol * ndl * sun + amb) + uSunCol * sun * shine * pow(max(dot(N, H), 0.0), 60.0) * 1.4 + airAt(reflect(-V, N)) * fr * shine * 0.6 * sky;
   gl_FragColor = vec4(hazed(c + glow, vP, V, dist), 1.0);
   ${OUT}
 }`;
