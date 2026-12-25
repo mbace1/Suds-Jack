@@ -89,7 +89,7 @@ server.listen(0, '127.0.0.1', async () => {
       await page.goto(`${base}/toko-move/index.html?run=easy&seed=1002`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play');
       await playFor(page, [['01-dispatch', s => s.btn && !s.busy && /for /.test(s.line) && s.scene === 'stop'], ['02-risk', s => s.btn && !s.busy && s.odds],
-        ['04-board', s => s.board && s.busy], ['05-delivered', s => /DELIVERED/.test(s.stamp) && /Signed for/.test(s.stamp)], ['09-easy-complete', s => s.end]]);
+        ['04-board', s => s.board && s.busy], ['05-delivered', s => /DELIVERED/.test(s.stamp) && /★/.test(s.stamp)], ['09-easy-complete', s => s.end]]);
       await ctx.close(); }
     // 03 the museum tram from inside (seed 1197 rides it first)
     { const ctx = await browser.newContext(PHONE), page = await ctx.newPage();

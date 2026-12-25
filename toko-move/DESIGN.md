@@ -109,7 +109,7 @@ Across play, unlock into the pool:
 
 Only the player courier gets the exact cyan Toko face overlay in art (existing art rule).
 
-**Job source (LOCKED 10 Nov 2026):** jobs come to the courier through an **app**, not a dispatcher character. The app is **a bit snarky — humor is central** to its voice (LOCKED 10 Nov 2026).
+**Job source (LOCKED 10 Nov 2026):** jobs come to the courier through an **app**, not a dispatcher character. The app is **a bit snarky — humor is central** to its voice (LOCKED 10 Nov 2026). *Built in v4.2 (`js/app.js`): it gives the jobs, says each rule once, and passes on the customers' stars. You start on 5.0 and it can only go down. Its name, VIE, is a stand-in.*
 
 ---
 

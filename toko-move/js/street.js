@@ -7,7 +7,7 @@
 //   · rain and snow are the same picture in that light (never painted rain: the owner's rule)
 //   · a place with a picture of its own (the station, the canal, a park, the harbour) stands in that instead
 // The night keeps the drawn stop until it has art of its own. Pure: strings and numbers, no DOM.
-import { HANDOFF_AT, pick } from './moments.js?v=4';
+import { HANDOFF_AT, pick } from './moments.js?v=5';
 
 export const DIR = 'scenes/street';
 export const SPEC = { ar: 1, face: [.43, .673], focus: { '916': [.6, .6], '169': [.6, .62] }, focusEmpty: { '916': [.4, .6], '169': [.44, .66] }, focusActor: { '916': [.52, .66], '169': [.52, .72] } };

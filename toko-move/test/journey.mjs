@@ -75,7 +75,7 @@ const play = (run, seed, who, watch = null) => shift(J, net, run, seed, who, { w
 
 // ── 6. dispatch: take it, or pay a minute for another
 { const s = J.newRun(net, BY_ID.medium, 77), first = s.offer.to; const c = J.card(net, s);
-  ok(c.kind === 'dispatch' && c.options[0].price === 0 && c.options[1].price === J.REROLL_S, 'Take it is free; Ask for another is a minute');
+  ok(c.kind === 'dispatch' && c.options[0].price === 0 && c.options[1].price === J.REROLL_S, 'Take it is free; Skip it is a minute');
   J.choose(net, s, 1); ok(s.clock === J.REROLL_S && s.offer.to !== first, 'another is never the same drop');
   J.choose(net, s, 0); ok(s.job && s.job.limit > 0 && s.phase !== 'dispatch', 'taken: a job with a deadline'); }
 { let far = 0, near = 0; for (let k = 1; k <= 200; k++) { const s = J.newRun(net, BY_ID.easy, k), m = J.newRun(net, BY_ID.medium, k); near = Math.max(near, s.offer.best); far = Math.max(far, m.offer.best); }
@@ -366,7 +366,7 @@ const lineOf = s => ({ ...s.run, ...s.dealt });    // the city as it was dealt: 
 { // she has it: a race given away does not come back
   let gave = 0, back = 0, next = 0, raced = 0;
   for (const run of [BY_ID.medium, BY_ID.hard, LONG]) for (let k = 1; k <= 60; k++) { let gone = false;
-    shift(J, net, run, 12000 + k, 'careful', { watch: c => { if (gone && c.rival) back++; if (gone === 'now') { if (c.kind === 'dispatch' && !c.fork && c.options[0].label === 'Take it' && c.options[1].label === 'Ask for another') next++; gone = true; } },
+    shift(J, net, run, 12000 + k, 'careful', { watch: c => { if (gone && c.rival) back++; if (gone === 'now') { if (c.kind === 'dispatch' && !c.fork && c.options[0].label === 'Take it' && c.options[1].label === 'Skip it') next++; gone = true; } },
       after: (r, s, c, i) => { if (c.rival && c.options[i].label === 'Let her have it' && s.phase !== 'end') { gave++; gone = 'now'; } } });
     if (shift(J, net, run, 12000 + k, 'left').outs.some(r => r.delivered?.race)) raced++; }
   ok(gave >= 150 && back === 0 && next === gave, `"Let her have it": the next offer is an ordinary one, and there is no more race that shift (${gave} given away, ${back} came back)`);

@@ -212,7 +212,7 @@ export const WANT = {
       O('Take the top two', 'Ota kaksi päällimmäistä', { time: 30, cash: 4 }, 'They give you a slice as a fee.', 'He antavat sinulle palan palkkioksi.')],
     thirds: [O('Open the doors ahead of them', 'Avaa ovet heidän edeltään', { time: 20, pay: 1.05 }, 'Five doors. Five small victories.', 'Viisi ovea. Viisi pientä voittoa.'),
       O('Deliver two of them yourself', 'Toimita kaksi itse', { time: 60, cash: 12, tier: 'special' }, 'Two pizzas, one stairwell, a twelve-euro tip.', 'Kaksi pizzaa, yksi rappu, kahdentoista euron tippi.'),
-      O('Notice they are for your dispatch office', 'Huomaa, että ne ovat lähettämöösi', { time: 0, pay: 1.4, cash: 10, tier: 'very' }, 'Dispatch eats well tonight. Dispatch will remember who carried them.', 'Lähettämössä syödään hyvin tänään. Lähettämö muistaa, kuka ne kantoi.')] },
+      O('Notice they are for the app’s office', 'Huomaa, että ne menevät sovelluksen toimistoon', { time: 0, pay: 1.4, cash: 10, tier: 'very' }, 'It has an office. It has people. They thank you, embarrassed.', 'Sillä on toimisto. Siellä on ihmisiä. He kiittävät nolona.')] },
   sauna: { where: 'walking', mood: 'info', tone: 'fun', en: 'asks where the public sauna is.', fi: 'kysyy, missä yleinen sauna on.',
     opts: [O('Point to the one by the sea', 'Osoita meren rannalla olevaa', { time: 10 }, 'Down by the sea. They nod seriously.', 'Alas meren rantaan. He nyökkäävät vakavina.'),
       O('Draw the way on their hand', 'Piirrä reitti heidän kämmeneensä', { time: 20, pay: 1.05 }, 'They will not wash that hand until after the sauna.', 'He eivät pese sitä kättä ennen saunaa.')],

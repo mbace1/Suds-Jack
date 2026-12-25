@@ -54,7 +54,6 @@ export const MOMENTS = {
   kalasatama: { src: ['sunny-city-arrivals', 'kalasatama'], fmts: BOTH, keep: { '916': [.42, .55] } },
   station:   { src: ['sunny-city-arrivals', 'station'], fmts: BOTH },
   canal:     { src: ['sunny-city-arrivals', 'canal'], fmts: BOTH },
-  platform:  { src: ['sunny-dual-crop-v2', 'platform'], fmts: BOTH },
   ferry:     { src: ['sunny-dual-crop-v2', 'harbour'], fmts: BOTH },
   // approved in landscape only
   'stop-handoff': { src: ['outdoor-weather-tests', 'tram'], fmts: WIDE },
@@ -77,7 +76,7 @@ export const MOMENTS = {
 };
 // approved, and NOT in the game yet — each waiting on a decision that is not the art's
 // (the demonstration was held here until the owner signed the march off, v3.16)
-export const HELD = {};
+export const HELD = { platform: [['sunny-dual-crop-v2', 'platform'], 'v4.2: its tram is the size of a matchstick, and it came right after the big tram drove up the street (v4.1).'] };
 const frac = (m, fmt, p) => { const [x0, y0, x1, y1] = m.crop[fmt]; return [+((p[0] - x0) / (x1 - x0)).toFixed(3), +((p[1] - y0) / (y1 - y0)).toFixed(3)]; };
 export const faceIn = (id, fmt) => { const m = MOMENTS[id]; return m.crop ? frac(m, fmt, m.at) : (m.face?.[fmt] || m.keep?.[fmt] || [.5, .5]); };
 // what a cropped screen keeps in view: the face, unless the scene says otherwise
@@ -97,7 +96,7 @@ export const HANDOFF_AT = { rautatientori: ['station'], ruoholahti: ['canal'],
   ...Object.fromEntries(HARBOUR.map(p => [p, ['harbour-handoff', 'quay', 'ferry']])), ...Object.fromEntries(PARKS.map(p => [p, ['park']])) };
 export const PICKUP = ['kiosk', 'bench', 'stop-handoff'];
 export const DELIVERY = ['doorway', 'cyclist', 'bench'];
-export const BOARD_TRAM = ['tram-stop', 'tram-quiet', 'tram-open', 'platform', 'stop-handoff', 'wind'];
+export const BOARD_TRAM = ['tram-stop', 'tram-quiet', 'tram-open', 'stop-handoff', 'wind'];
 export const BOARD_METRO_KALASATAMA = ['metro-open', 'metro-east', 'metro-quiet', 'kalasatama'];
 export const BOARD_METRO = ['metro-stairs', 'stairs'];
 // the old trams are their own pictures (the museum tram, the Nr I and II): the art draws today's
