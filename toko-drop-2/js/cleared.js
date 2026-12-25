@@ -1,7 +1,7 @@
 // cleared.js — what the card of a cleared campaign room says, and its stamp. The words are worked out here with no
 // page (test/cleared.mjs); js/ui.js cleared() lays them out, js/main.js finish() brings the card up.
-import { TUNING } from './tuning.js?v=197';
-import { tiersFor, isOpen, better } from './sim/director/campaign.js?v=197';
+import { TUNING } from './tuning.js?v=198';
+import { tiersFor, isOpen, better } from './sim/director/campaign.js?v=198';
 
 const T = TUNING, UP = { D: 'C', C: 'B', B: 'A', A: 'S' };
 const past = (g) => !!g && g !== 'F';

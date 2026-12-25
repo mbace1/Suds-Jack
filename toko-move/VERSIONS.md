@@ -1,5 +1,27 @@
 # Toko Move — versions
 
+## v4.4 — 2026-12-25
+
+**NIGHT IS A MODE ABOUT SECRETS** — the owner's brief: *"creepy but funny, sometimes too
+much"*, *"too late"*, *"it's a mode about secrets"*. `js/secrets.js` is all of it.
+
+- **The cold box**, a step a night. Something in the bag keeps time. On the fourth Night
+  the lid is open, and it is a heart, THIS WAY UP. Then hands, an ear, a stomach, legs,
+  and a last parcel addressed to you. There is no way out of it: *"Page nine,"* writes the
+  app, and you have signed page nine. When it is done there are two of you on the street.
+- **Ten small secrets**, one a shift: something to look into (20 seconds), and on the
+  fourth job, what it was. Look and it is yours for good; do not, and it stays shut and
+  comes round again. Nobody drives the last tram. The tooth fairy is four men in a van.
+- **SECRETS 3/11** on the title and the end card, a keyhole for each one still shut, and
+  the drawing two people compared your bag to, ticked off part by part.
+- **After the lid opens** about a third of Night's parcels are somebody's (*"a set of
+  ribs, flat-packed"*), and the app stops pretending. Odd, never bloody.
+- **Nothing else moved.** A shift on any other run, the daily, and a courier's very first
+  shift are dealt exactly as in v4.3. A secret never costs the parcel or a strike: a careful
+  courier clears NIGHT as before (300 of 300), a greedy one still mostly does not.
+- `test/secrets.mjs` plays 26 Nights in a row with one save; `test/late.cjs` sees the box
+  open in a browser. English and Finnish throughout.
+
 ## v4.3 — 2026-12-25
 
 **NIGHT** — the owner: *"Get back to main modes and especially night mode."* NIGHT was

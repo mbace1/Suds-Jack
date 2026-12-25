@@ -16,7 +16,7 @@ const faint = () => {
   await Promise.all([['en', 390, 844], ['fi', 844, 390]].map(async ([lang, width, height]) => {
     const c = await b.newContext({ viewport: { width, height }, reducedMotion: 'reduce' }), p = await c.newPage(), errs = [], at = `${lang} ${width}×${height}`; p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(() => localStorage.setItem('tokoMoveRuns', JSON.stringify({ easy: { done: true, stars: 2, best: 90, plays: 2 }, medium: { done: true, stars: 2, best: 150, plays: 2 }, hard: { done: true, stars: 3, best: 200, plays: 2 } })));
-    await p.goto(`http://localhost:${sv.address().port}/toko-move/?run=night&seed=7&lang=${lang}`); await p.waitForFunction(() => document.querySelector('#play') && !document.querySelector('#play').disabled);
+    await p.goto(`http://localhost:${sv.address().port}/toko-move/?run=night&seed=7&lang=${lang}`); await p.waitForFunction(() => document.querySelector('#title.late') && /START|ALOITA/.test(document.querySelector('#play').textContent) && !document.querySelector('#play').disabled);
     let bad = await p.evaluate(faint); ok(!bad.length, `${at}: the title can be read ${bad.join(' | ')}`);
     ok(!await p.locator('[data-run="hardlife"]').count(), `${at}: the parked moped run is not on it`);
     await p.click('#moreBtn'); bad = await p.evaluate(faint); ok(!bad.length, `${at}: and what is under MORE ${bad.join(' | ')}`); await p.click('#moreBtn');
@@ -26,6 +26,18 @@ const faint = () => {
       await p.waitForTimeout(120); }
     ok(await p.isVisible('#end') && seen.size && [...seen].every(u => /-night/.test(u)), `${at}: a whole shift, and only ever the night street`);
     await p.evaluate(() => document.querySelectorAll('#end details').forEach(d => { d.open = true; })); bad = await p.evaluate(faint); ok(!bad.length, `${at}: the end card can be read ${bad.join(' | ')}`);
+    // a courier with three hints behind them (v4.4): the lid opens, the answer stays the box's, and the drawer keeps it
+    await p.evaluate(() => { localStorage.setItem('tokoMoveMemory', JSON.stringify({ ticket: 2, dispatch: 4, secrets: { order: 3, nine: 1 } })); });
+    await p.goto(`http://localhost:${sv.address().port}/toko-move/?run=night&seed=11&lang=${lang}`); await p.waitForFunction(() => document.querySelector('#title.late') && /START|ALOITA/.test(document.querySelector('#play').textContent) && !document.querySelector('#play').disabled);
+    const goal = await p.textContent("#titleGoal"); ok(/1\/11/.test(goal), `${at}: the title counts what you know (${goal.slice(-24)})`);
+    await p.click('#play'); let box = null, told = 0;
+    for (let i = 0; i < 400 && await p.evaluate(() => document.querySelector('#end').hidden); i++) {
+      const q = await p.evaluate(() => { const c = document.querySelector('#v3panel .eventCard'), b = document.querySelector('#v3hush .coldBox'), pan = document.querySelector('#v3panel').getBoundingClientRect(), hit = (a, z) => a.left < z.right - 1 && a.right > z.left + 1 && a.top < z.bottom - 1 && a.bottom > z.top + 1;
+        const r = { id: c?.dataset.card, box: b && { icon: b.dataset.icon, clear: !hit(b.getBoundingClientRect(), pan), r: b.getBoundingClientRect().toJSON() }, known: !!document.querySelector('#v3panel .known') }; document.querySelector('#v3panel .eventOpt')?.click(); return r; });
+      if (q.id === 'order4') box = q.box; if (q.known) told++; await p.waitForTimeout(120); }
+    ok(box?.icon === 'heart' && box.clear && box.r.left >= 0 && box.r.top >= 0 && box.r.right <= width, `${at}: the lid is open, in full view above the card ${JSON.stringify(box)}`);
+    ok(told && await p.evaluate(() => { const m = JSON.parse(localStorage.tokoMoveMemory).secrets, d = document.querySelector('#end .secrets'); return m.order === 4 && /\d\/11/.test(d.textContent) && !!d.querySelector('.theDrawing'); }), `${at}: it is told, saved, and drawn on the end card`);
+    bad = await p.evaluate(faint); ok(!bad.length, `${at}: and that can be read ${bad.join(' | ')}`);
     ok(!errs.length, `${at}: no errors ${errs.join(' | ')}`);
   }));
   await b.close(); sv.close(); const n = out.filter(x => !x).length; console.log(`late: ${out.length - n} passed, ${n} failed`); process.exit(n ? 1 : 0);

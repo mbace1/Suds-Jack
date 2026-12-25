@@ -157,8 +157,9 @@
     /* v89: the title wears the logo the icon wears (1.x's brushed mark, scripts/itch-logo-1x.png, inlined below as
        --logo so no file travels with it); "no need for 2.0" (owner), so no numeral under it */
     /* v168: and it gives way to a short window — a 1366 x 768 laptop's is ~650 px tall, where the title (615 px
-       with the logo at 300, 630 in Finnish) scrolled by a line: 452 is the title without its logo */
-    #menu .logo { width: min(62vw, 300px, max(120px, calc((92vh / var(--big) - 452px) * 1.644))); aspect-ratio: 684 / 416; margin: 2px auto 12px; background: var(--logo) center / contain no-repeat;
+       with the logo at 300, 630 in Finnish) scrolled by a line. v198: --rows is the title without its logo, in px, as ui.js
+       counts its rows (START AT and CONTINUE are not always there) */
+    #menu .logo { width: min(62vw, 300px, max(76px, calc((92vh / var(--big) - var(--rows, 504px)) * 1.644))); aspect-ratio: 684 / 416; margin: 2px auto 12px; background: var(--logo) center / contain no-repeat;
       filter: drop-shadow(0 2px 10px rgba(0,0,0,.55)); }
     #menu h2 { font-size: 20px; letter-spacing: .25em; margin: 4px 0 10px; font-weight: 700; }
     #menu h2.win { color: var(--amber); }
@@ -266,6 +267,16 @@
       #menu .stack .item.big { min-height: 76px; padding: 12px 14px; }
       #menu .stack .item.big .sub { font-size: 10px; }
     }
+    /* v198: with every row there is (START AT and CONTINUE both), all of them a little lower */
+    #menu.many .stack .item.big, #menu.many .side .item.big { min-height: 66px; padding: 9px 16px; margin: 4px 0; }
+    #menu.many .side .item.mode { min-height: 54px; padding: 7px 16px; margin: 4px 0; }
+    #menu.many .item.cont { margin-top: 4px; }
+    #menu.many .item.setting { min-height: 44px; }
+    /* v198: and on a small one (360 x 640) tighter still: HISTORY OF TWIN-STICK's row is one more */
+    @media (orientation: portrait) and (max-height: 700px) {
+      #menu .stack .item.big, #menu .side .item.big { min-height: 64px; padding: 9px 14px; margin: 4px 0; }
+      #menu .side .item.mode { min-height: 54px; padding: 7px 14px; margin: 4px 0; }
+    }
     /* the HARD switch: a track and a knob, red when on (v49) */
     #menu .item .switch { position: relative; display: block; width: 42px; height: 22px; border-radius: 11px;
       background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.28); transition: background .18s, border-color .18s; }
@@ -365,7 +376,11 @@
     /* v168: a phone held sideways (440 px and under) — the CAMPAIGN's grid on the left, whole, its tiles 44 px (they
        were 42), and the route's chart, the room just played and BACK on the right. One column needed 438 px of the
        357 a phone gives, so the sixth world and BACK were under the fold */
+    @media (orientation: landscape) and (max-height: 370px) { #menu .logo { width: 130px; } }
     @media (orientation: landscape) and (max-height: 440px) {
+      #menu.more .logo { width: 106px; }   /* v198: the title with START AT, CONTINUE or both: the logo gives way here too */
+      #menu.more .side .item.mode, #menu.more .side .item.big { min-height: 46px; padding: 4px 14px; margin: 3px 0; }
+      #menu.more .stack .item.big { min-height: 56px; padding: 6px 14px; }
       #menu { padding: 12px 18px 10px; }
       #menu[data-screen="rooms"] { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 16px; }
       #menu[data-screen="rooms"] > .grid { grid-column: 1; grid-row: 2 / span 3; grid-template-columns: minmax(56px, auto) repeat(var(--cols, 6), 44px); margin: 0; }
@@ -465,6 +480,57 @@
        for as long as a phone's network took (the itch.io file is 2.3 MB). In the page itself, so it is there before
        any script; not shown in the first 0.4 s, so a game that comes up at once never flashes it; main.js takes it
        away with the first frame, and a fault hides it (the box says what went wrong) */
+    /* v198: HISTORY OF TWIN-STICK (js/history/reel.js). The picture is 16:9: a bar over it and a line under it; on a short
+       screen lying down (a phone) the bars stand at its sides instead, so it keeps the height; upright, the thumbs have
+       the room under it */
+    #reel { position: fixed; inset: 0; z-index: 20; background: #000; color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: crosshair;
+      display: grid; grid-template: "nav turn back" auto "view view view" minmax(0, 1fr) "say say say" auto / minmax(0, 1fr) auto auto;
+      gap: 6px 8px; padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+    #reel [hidden] { display: none; }
+    #reel .view { grid-area: view; display: grid; place-items: center; min-height: 0; overflow: hidden; }
+    #reel canvas { display: block; }
+    #reel .nav { grid-area: nav; display: flex; align-items: center; gap: 4px; }
+    #reel .year { min-width: 3.2em; text-align: center; font-size: 18px; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+    #reel button { min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 3px; background: rgba(255,255,255,.06); color: var(--ink); font: inherit; font-size: 13px; letter-spacing: .14em; cursor: pointer; }
+    #reel button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+    #reel button:disabled { opacity: .3; cursor: default; }
+    #reel .nav button { font-size: 22px; line-height: 1; padding: 0; }
+    #reel .turn { grid-area: turn; border-color: var(--gold); color: var(--gold); }
+    #reel .back { grid-area: back; }
+    #reel .say { grid-area: say; min-height: 40px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 18px; text-align: center; font-size: 13px; line-height: 1.35; letter-spacing: .02em; }
+    #reel .title { font-size: 15px; color: #fff; }
+    #reel .adds { color: #6ff5d0; }
+    #reel .how { opacity: .7; }
+    #reel.mine .how, #reel.mine .adds, #reel:not(.mine) .rule { display: none; }
+    #reel .act { position: absolute; left: 50%; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 4px); transform: translateX(-50%); min-width: 104px; min-height: 52px; background: #6ff5d0; color: #03231c; border: 0; font-weight: 800; }
+    #reel:not([data-source="touch"]) .act { display: none; }
+    #reel .nub { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; }
+    #reel .nub.on { opacity: 1; }
+    #reel .nub::before, #reel .nub::after { content: ""; position: absolute; border-radius: 50%; }
+    #reel .nub::before { width: 96px; height: 96px; left: -48px; top: -48px; border: 2px solid rgba(255,255,255,.35); }
+    #reel .nub::after { width: 44px; height: 44px; left: -22px; top: -22px; background: rgba(255,255,255,.4); transform: translate(var(--x, 0), var(--y, 0)); }
+    @media (orientation: portrait) {
+      #reel { grid-template: "nav back" auto "view view" auto "say say" auto "turn turn" auto "pads pads" minmax(0, 1fr) / minmax(0, 1fr) auto; }
+      #reel .say { flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; min-height: 92px; justify-content: flex-start; }
+      #reel .turn { justify-self: center; padding: 0 28px; }
+      #reel.mine .turn { opacity: .55; }
+    }
+    @media (orientation: landscape) and (max-height: 480px) {
+      #reel { grid-template: "nav view back" auto "nav view turn" auto "nav view pads" minmax(0, 1fr) / 84px minmax(0, 1fr) 84px; }
+      #reel .nav { flex-wrap: wrap; align-content: flex-start; justify-content: center; }
+      #reel .nav .year { order: -1; width: 100%; }
+      #reel .back, #reel .turn { padding: 0 4px; font-size: 11px; letter-spacing: .06em; }
+      #reel .say { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: max-content; max-width: 66vw; min-height: 0; padding: 5px 12px; background: rgba(0, 0, 0, .78); border-radius: 3px; animation: reel-say 7s forwards; }
+      #reel .how { display: none; }
+      #reel .act { left: auto; right: max(6px, env(safe-area-inset-right)); bottom: 12px; transform: none; min-width: 84px; padding: 0 4px; }
+      @keyframes reel-say { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+    }
+    /* and its last stop: the game itself under one line that says whose turn it is */
+    html.demo #pausebtn, html.demo #ver { visibility: hidden; }
+    #demobar { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 10px 14px max(12px, env(safe-area-inset-bottom)); background: rgba(8, 8, 16, .82); color: var(--ink); text-align: center; cursor: pointer; }
+    #demobar b { display: block; font-size: clamp(16px, 2.6vw, 22px); letter-spacing: .1em; color: var(--gold); }
+    #demobar span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.35; }
+    #demobar button { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 3px; background: none; color: var(--ink); font: inherit; font-size: 13px; letter-spacing: .14em; cursor: pointer; }
     #loading { position: fixed; left: 50%; top: 50%; display: flex; gap: 12px; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; animation: loadin .3s .4s both; }
     #loading[hidden] { display: none; }
     #loading i { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); animation: loaddot 1.2s ease-in-out infinite; }
@@ -499,7 +565,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v197<span id="backend"></span></div>
+  <div id="ver">2.0 · v198<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -618,10 +684,10 @@
     // checkout have no hub beside them, and a request for it there would only 404
     if (/\/toko-drop-2\//.test(location.pathname)) {
       const shell = document.createElement('script');
-      shell.type = 'module'; shell.src = new URL('../hub/shell.js?v=264', location.href).href;
+      shell.type = 'module'; shell.src = new URL('../hub/shell.js?v=269', location.href).href;
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=197"></script>
+  <script type="module" src="js/main.js?v=198"></script>
 </body>
 </html>
