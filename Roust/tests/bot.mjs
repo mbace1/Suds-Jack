@@ -1,4 +1,4 @@
-import { Sim, emptyIntent, yawOf } from '../js/core/sim.js?v=5';
+import { Sim, emptyIntent, yawOf } from '../js/core/sim.js?v=6';
 const DT = 1 / 120;
 // A plain bot plays each version from the first wave to the last.
 export function bot(version, seed, skill = 1, endless = false, limit = 400) { const s = new Sim(version, { seed, endless }); let k = 0, sharp = null; const it = emptyIntent();
@@ -8,15 +8,15 @@ export function bot(version, seed, skill = 1, endless = false, limit = 400) { co
     s.step(DT, it); s.events.length = 0; } return s; }
 
 // The same bot, finding its way: fights, takes what is free, explores everything, then the boss and down.
-import { neighbour } from '../js/core/floor.js?v=5';
+import { neighbour } from '../js/core/floor.js?v=6';
 export function mapBot(version, seed, skill = 1, limit = 240, floors = 99, immortal = false) {
   const s = new Sim(version, { seed, map: true }), it = emptyIntent(); let k = 0, sharp = null, stuck = 0, lx = 0, lz = 0, side = 1;
   while (s.state === 'playing' && s.time < limit && s.floor.n <= floors) { k++; const p = s.p; if (immortal) p.hp = p.maxHp; Object.assign(it, emptyIntent()); it.yaw = p.yaw; it.pitch = -0.12; it.assist = 0.9;
     let e = null, bd = 1e9; for (const q of s.enemies) { const d = Math.hypot(q.x - p.x, q.z - p.z) - (q.open ? 20 : 0); if (d < bd) { bd = d; e = q; } }
-    if (s.ride) { const q = s.ride.items.find(q => q.on && !q.ring && q.s > s.ride.s + 1); it.mx = q ? Math.max(-1, Math.min(1, (q.u - s.ride.u) * 5)) : 0; it.dash = k % 400 === 0; }
+    if (s.ride) { const q = s.ride.items.find(q => q.on && !q.ring && !q.storm && q.s > s.ride.s + 1); if (q && s.ride.fly) it.mz = Math.max(-1, Math.min(1, q.y - s.ride.y - 0.8)); it.mx = q ? Math.max(-1, Math.min(1, (q.u - s.ride.u) * 5)) : 0; it.dash = k % 400 === 0; }
     else if (s.here?.type === 'wonder') { const g = s.here.blooms.find(b => !b.on) || s.here.door || { x: 0, z: 0 }; it.yaw = yawOf(g.x - p.x, g.z - p.z); it.mz = 1; }
     else if (e) { const d = Math.hypot(e.x - p.x, e.z - p.z), w = s.weapon; it.yaw = yawOf(e.x - p.x, e.z - p.z); it.fire = true; it.mx = Math.floor(k / 150) % 2 ? 1 : -1; it.mz = w.melee === 'swing' ? (d > 2.5 ? 1 : 0) : d > 13 || (!p.target && d > 5) ? 0.8 : d < 7 ? -0.7 : 0; const th = s.threatNear(); if (!th) sharp = null; else if (sharp === null) sharp = Math.abs(Math.sin(k * 12.9898 + seed)) < skill; if (th && sharp) it.dash = true; if ((e.open || (e.type === 'warden' && s.shielded(e, p.x, p.z))) && d < 10 && w.melee === 'dash') it.melee = true; if (w.melee === 'swing' && d < 4) it.melee = k % 30 === 0; if (sharp !== false && s.shots.some(b => !b.mine && b.y < 0.7 && Math.hypot(b.x - p.x, b.z - p.z) < 2) && p.ground) it.jump = true; if (version === 'mixed' && k % 1500 === 0) it.swap = 1; }
-    else if (s.here.cleared) { let g = s.here.bloom || s.pills.find(q => !q.price || (s.ink >= q.price && (!q.heal || p.hp < 60)));
+    else if (s.here.cleared) { let g = s.here.bloom || (s.egg && s.egg.room === s.here && s.egg) || s.pills.find(q => !q.cold && !(q.gear && s.gear[q.gear]) && (!q.price || (s.ink >= q.price && (!q.heal || p.hp < 60))));
       if (!g) { const start = s.here, from = new Map([[start, null]]), todo = [start]; let goal = null, boss = null; while (todo.length && !goal) { const a = todo.shift(); if (!a.seen) { if (a.type === 'boss') { boss = a; continue; } goal = a; break; } for (let i = 0; i < 4; i++) { const b = neighbour(s.floor, a, i); if (b && (b.type !== 'secret' || b.found) && (a.cleared) && !from.has(b)) { from.set(b, [a, i]); todo.push(b); } } } goal ||= boss; if (goal) { let c = goal; while (from.get(c)[0] !== start) c = from.get(c)[0]; g = s.gate(from.get(c)[1]); } else if (s.exit) g = s.exit; else { const b = s.floor.rooms.find(q => q.type === 'boss'); let c = b; if (from.has(b) && b !== start) { while (from.get(c)[0] !== start) c = from.get(c)[0]; g = s.gate(from.get(c)[1]); } } }
       if (g) { it.yaw = yawOf(g.x - p.x, g.z - p.z); it.mz = 1; it.sprint = true; if (k % 40 === 0) { stuck = Math.hypot(p.x - lx, p.z - lz) < 1 ? stuck + 1 : 0; lx = p.x; lz = p.z; if (stuck === 1) side = -side; } if (stuck) { it.mx = side; it.jump = k % 40 < 2; } } }
     s.step(DT, it); s.events.length = 0; }

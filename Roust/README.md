@@ -31,6 +31,31 @@ flat. Each floor uses four; room pills can bring any. To add one, add an entry t
 - `js/draw/nature.js` has the grass, motes, raymarched forms and slide. Touch devices get fewer blades and motes.
 - The two moments bring their own colours and daylight. Everywhere else colour is still earned.
 
+## The bird
+
+An egg waits in the first room. Touch it and Ronnie has a mount (`stepBird` in `core/sim.js`, drawn in `draw/bird.js`):
+faster, two extra flaps in the air, and Joust's rule: land on an enemy from above and you win. It takes hits
+with you (half damage) until its feathers run out, then bolts, and comes back when the room is clear.
+
+Ronnie and the bird change together. `wild(sim)` runs from 0 to nearly 1 with the number of pills taken and drives
+every part of the bird's shape; Ronnie's growths start as buds and swell with each later pill (`swell`). Forms
+change the bird's body: beast four legs and horns, bug six legs, angel four wings, ghost none, machine jets.
+
+## Pills stay, gear comes off
+
+- **Pills** are permanent for the run.
+- **Gear** (`content/gear.js`) is worn: hat, saddle, claws. Always one plus and one minus, never on the same thing.
+  Taking a piece drops the old one at your feet so you can swap back.
+- `remod()` works every modifier out from scratch (pills in order, forms, then gear). Never change `sim.m` anywhere
+  else, or gear will leave traces when it comes off.
+- A round marker is swallowed; square brackets are worn.
+
+## Big moments
+
+Seeds alternate meadow and giant; exits alternate slide and clouds. The row of icons on the title screen starts each
+one directly, for testing. The giant is a land like any other with an oval edge (`arena.oval`); its head, legs and tail
+are the four-to-six `forms` in `draw/nature.js`. The flight (`core/flight.js`) is the slide with a free height.
+
 ## Pills
 Treasure rooms, bosses, shops and most fights offer generated pills, each about something different. Look at one to read it,
 walk into it to take it.

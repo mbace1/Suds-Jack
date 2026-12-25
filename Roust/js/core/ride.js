@@ -3,13 +3,13 @@
 export const PIPE = 4.2, RIDE = { speed: 25, push: 7, boost: 19, steer: 15, pull: 9, drag: 2.6, jump: 9.5, grav: 21, wall: 1.25 };
 const TAU = Math.PI * 2;
 export class Ride {
-  constructor(r, len = 420) {
+  constructor(r, len = 420, { pitch: tilt = 0.17, swing = 0.2, end = 16 } = {}) {
     const a = r() * TAU, b = r() * TAU, c = r() * TAU, w = 0.7 + r() * 0.5; this.len = len; this.pts = []; this.items = []; let x = 0, y = 0, z = 0, yaw = r() * TAU;
     for (let i = 0; i <= len + 60; i++) {
-      const calm = Math.min(1, i / 40), k = calm * w * (0.030 * Math.sin(i * 0.031 + a) + 0.026 * Math.sin(i * 0.073 + b)), pitch = 0.1 + calm * (0.17 + 0.2 * Math.sin(i * 0.045 + c)); yaw += k; const fx = -Math.sin(yaw) * Math.cos(pitch), fy = -Math.sin(pitch), fz = -Math.cos(yaw) * Math.cos(pitch);
+      const calm = Math.min(1, i / 40), k = calm * w * (0.030 * Math.sin(i * 0.031 + a) + 0.026 * Math.sin(i * 0.073 + b)), pitch = (tilt > 0.1 ? 0.1 : 0) + calm * (tilt + swing * Math.sin(i * 0.045 + c)); yaw += k; const fx = -Math.sin(yaw) * Math.cos(pitch), fy = -Math.sin(pitch), fz = -Math.cos(yaw) * Math.cos(pitch);
       this.pts.push({ x, y, z, yaw, k, fx, fy, fz, bank: -k * 9 }); x += fx; y += fy; z += fz;
     }
-    const drop = this.pts[len].y; for (const p of this.pts) p.y += 16 - drop; // ends just over the hills
+    const drop = this.pts[len].y; for (const p of this.pts) p.y += end - drop; // ends just over the hills
     for (let s = 34; s < len - 20;) { const n = 8 + Math.floor(r() * 9), u0 = (r() - 0.5) * 1.5, v = (r() - 0.5) * 0.26, up = r() < 0.25; for (let i = 0; i < n; i++) this.items.push({ s: s + i * 2, u: Math.max(-1, Math.min(1, u0 + v * i)), y: up ? 1.2 + Math.sin(i / n * Math.PI) * 1.6 : 0.5, on: true }); s += n * 2 + 7; if (r() < 0.45) { this.items.push({ s, u: 0, y: 0, ring: true, on: true }); s += 9; } }
     this.s = 4; this.u = 0; this.v = 0; this.y = 0; this.vy = 0; this.fast = 0; this.got = 0; this.streak = 0;
   }

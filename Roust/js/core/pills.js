@@ -1,12 +1,12 @@
 // Makes pills, rooms and waves from a random source. Pure: same numbers in, same things out.
-import { EFFECTS, LIMITS, SCOPES, FAMILIES } from '../content/effects.js?v=5';
-import { MAX_LEVEL } from '../content/parts.js?v=5';
+import { EFFECTS, LIMITS, SCOPES, FAMILIES } from '../content/effects.js?v=6';
+import { MAX_LEVEL } from '../content/parts.js?v=6';
 const ENDS = ['ol', 'ex', 'ine', 'azil', 'um', 'ozan', 'ifex', 'adril', 'opal', 'ix', 'andra', 'exin'];
 const int = (r, n) => Math.floor(r() * n) % n;
 export function applyEffect(m, k, a) { const f = EFFECTS[k]; if (f.do) f.do(m, a); return limit(m); }
 export function limit(m) { for (const q in LIMITS) m[q] = Math.max(LIMITS[q][0], Math.min(LIMITS[q][1], m[q])); return m; }
 // An effect that would change nothing any more is never offered.
-export function usable(k, m, parts) { if (EFFECTS[k].part) return (parts[k] || 0) < MAX_LEVEL; const a = JSON.stringify(m); return JSON.stringify(applyEffect({ ...m }, k, 0.5)) !== a; }
+export function usable(k, m, parts) { if (EFFECTS[k].bird && !m.bird) return false; if (EFFECTS[k].part) return (parts[k] || 0) < MAX_LEVEL; const a = JSON.stringify(m); return JSON.stringify(applyEffect({ ...m }, k, 0.5)) !== a; }
 export function makePill(r, m, parts, scope, depth = 0) {
   const got = [], groups = new Set(), left = (s, f = () => true) => Object.keys(EFFECTS).filter(k => { const e = EFFECTS[k]; return e.scope === s && !e.only && f(e) && !got.some(q => q.k === k) && !groups.has(e.vs || k) && usable(k, m, parts); });
   const add = list => { if (!list.length) return false; const k = list[int(r, list.length)]; got.push({ k, a: Math.round(r() * 100) / 100 }); groups.add(EFFECTS[k].vs || k); return true; };

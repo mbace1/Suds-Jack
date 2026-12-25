@@ -1,14 +1,16 @@
 // The rules of the room. No three.js, no DOM: tests drive this through the same
 // intent object the keyboard, pad and touch controls fill in.
-import { WEAPONS } from '../content/weapons.js?v=5';
-import { VERSIONS } from '../content/versions.js?v=5';
-import { ENEMIES, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=5';
-import { MAX_LEVEL } from '../content/parts.js?v=5';
-import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=5';
-import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=5';
-import { Land, FLAT, PLACES } from './land.js?v=5';
-import { Ride } from './ride.js?v=5';
-import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=5';
+import { WEAPONS } from '../content/weapons.js?v=6';
+import { VERSIONS } from '../content/versions.js?v=6';
+import { ENEMIES, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=6';
+import { MAX_LEVEL } from '../content/parts.js?v=6';
+import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=6';
+import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=6';
+import { Land, FLAT, PLACES } from './land.js?v=6';
+import { Ride } from './ride.js?v=6';
+import { Flight } from './flight.js?v=6';
+import { makeGear, wear } from '../content/gear.js?v=6';
+import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=6';
 
 // Movement carried over from SKLTR, where it was already tuned.
 export const MOVE = { speed: 8.8, sprint: 1.45, accel: 30, airAccel: 7, dashSpeed: 35, dashTime: 0.22, dashCD: 0.8,
@@ -35,7 +37,7 @@ export const emptyIntent = () => ({ mx: 0, mz: 0, yaw: 0, pitch: 0, sprint: fals
 export class Sim {
   constructor(versionId = 'simple', { seed = 7, waves = WAVES, endless = false, map = false } = {}) {
     endless ||= map;
-    this.seed = seed; this.endless = endless; this.m = baseMods(); this.taken = []; this.forms = []; this.pals = []; this.bombs = []; this.body = { ...BODY }; this.room = { radius: ROOM.radius, blocks: ROOM.blocks.map((b, i) => ({ ...b, h0: b.h, ph: i })), pads: [] }; this.roomKey = 0; this.beam = 0; this.beamOn = 0; this.offers = 0; this.spawned = 0; this.fxRand = rng(seed * 17 + 3);
+    this.seed = seed; this.endless = endless; this.m = baseMods(); this.taken = []; this.log = []; this.gear = {}; this.bird = null; this.egg = null; this.forms = []; this.pals = []; this.bombs = []; this.body = { ...BODY }; this.room = { radius: ROOM.radius, blocks: ROOM.blocks.map((b, i) => ({ ...b, h0: b.h, ph: i })), pads: [] }; this.roomKey = 0; this.beam = 0; this.beamOn = 0; this.offers = 0; this.spawned = 0; this.fxRand = rng(seed * 17 + 3);
     this.version = VERSIONS.find(v => v.id === versionId); this.waves = waves; this.rand = rng(seed);
     this.time = 0; this.state = 'playing'; this.events = []; this.enemies = []; this.shots = []; this.wave = -1; this.waveT = 0.8; this.slow = 0; this.nextId = 1; this.pills = []; this.pillT = 0; this.trail = []; this.offerRand = rng(seed * 31 + 5);
     this.p = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, face: 0, hp: 100, maxHp: 100, ground: true, coyote: 0, jumpBuf: 0, airJump: 1,
@@ -66,6 +68,7 @@ export class Sim {
       const px = b.w / 2 + r - Math.abs(o.x - b.x), pz = b.d / 2 + r - Math.abs(o.z - b.z);
       if (px < pz) o.x = b.x + Math.sign(o.x - b.x || 1) * (b.w / 2 + r); else o.z = b.z + Math.sign(o.z - b.z || 1) * (b.d / 2 + r);
     }
+    const v = this.room.oval; if (v) { const k = Math.hypot(o.x / (v.w - r), o.z / (v.d - r)); if (k > 1) { o.x /= k; o.z /= k; } return; }
     const l = Math.hypot(o.x, o.z), m = this.room.radius - r; if (l > m) { o.x *= m / l; o.z *= m / l; }
   }
   blocked(ax, ay, az, bx, by, bz) {
@@ -75,7 +78,7 @@ export class Sim {
   }
   cameraRay(yaw, pitch) {
     const p = this.p, c = Math.cos(pitch), f = { x: -Math.sin(yaw) * c, y: Math.sin(pitch), z: -Math.cos(yaw) * c }, r = { x: Math.cos(yaw), z: -Math.sin(yaw) };
-    const ox = p.x + r.x * CAM.side, oy = p.y + CAM.up * (0.45 + 0.55 * this.m.size), oz = p.z + r.z * CAM.side; const back = CAM.back * (0.6 + 0.4 * this.m.size); let d = back;
+    const ox = p.x + r.x * CAM.side, oy = p.y + CAM.up * (0.45 + 0.55 * this.m.size) + (this.riding ? 0.75 : 0), oz = p.z + r.z * CAM.side; const back = CAM.back * (0.6 + 0.4 * this.m.size) + (this.riding ? 0.9 : 0); let d = back;
     for (let t = 0.6; t <= back; t += 0.3) { const y = oy - f.y * t; if (y < this.heightAt(ox - f.x * t, oz - f.z * t, 0.25) + 0.25 || this.blocked(p.x, p.y + this.body.muzzle, p.z, ox - f.x * t, y, oz - f.z * t)) { d = Math.max(0.6, t - 0.3); break; } }
     const x = ox - f.x * d, z = oz - f.z * d, g = this.ground(p.x, p.z); return { x, y: Math.max(oy - f.y * d, this.ground(x, z) + 0.6 - g), z, f }; // y is from the player's ground; never under a hill
   }
@@ -106,7 +109,7 @@ export class Sim {
   // ---- the map ----
   gate(i) { const q = neighbour(this.floor, this.here, i); if (!q || (this.here.type === 'secret' && !this.here.found)) return null; const R = this.room.radius - 0.7, hidden = (q.type === 'secret' || this.here.type === 'secret') && !(this.floor.rooms.find(o => o.type === 'secret').found); return { i, to: q, x: DIRS[i][0] * R, z: DIRS[i][1] * R, hidden, open: this.here.cleared && !hidden }; }
   get gates() { return [0, 1, 2, 3].map(i => this.gate(i)).filter(Boolean); }
-  newFloor(n) { this.floor = makeFloor(rng(this.seed * 101 + n * 7), n); this.stats.floor = n; this.exit = null; const p = this.p; p.vx = p.vz = 0; this.enter(this.floor.rooms[0], null); const g = this.gates.find(q => !q.hidden), yaw = yawOf(g.x, g.z); p.yaw = p.face = yaw; this.emit('floor', { n, yaw }); }
+  newFloor(n) { this.floor = makeFloor(rng(this.seed * 101 + n * 7), n); this.stats.floor = n; this.exit = null; const p = this.p; p.vx = p.vz = 0; this.enter(this.floor.rooms[0], null); this.rest(true); const g = this.gates.find(q => !q.hidden), yaw = yawOf(g.x, g.z); p.yaw = p.face = yaw; if (n === 1 && !this.bird) { const f = dirOf(yaw); this.egg = { x: f.x * 5, z: f.z * 5, room: this.here }; } this.emit('floor', { n, yaw }); }
   enter(room, from) {
     if (this.here) this.here.items = this.pills; this.here = room; const first = !room.seen; room.seen = true; this.shots = []; this.trail = []; this.bombs = []; this.exit = room.exit || null; this.beamOn = 0;
     const m = this.m, p = this.p;
@@ -116,36 +119,38 @@ export class Sim {
     this.pushOut(p, this.body.r, 0); this.pills = room.items; this.pillWait = 0.7;
     this.hitsAt = this.stats.hits; if (first) { this.stats.rooms++; const r = rng(room.seed + 5), f = this.floor.n;
       if (room.type === 'fight' || room.type === 'boss') this.waveT = 0.5; else room.cleared = true;
-      if (room.type === 'treasure') this.pills = this.lay(['hero', 'gun', ['foe', 'room', 'all'][Math.floor(r() * 3)]], 0, 0);
+      if (room.type === 'treasure') this.pills = this.lay(['hero', 'gun', ['foe', 'room', 'all'][Math.floor(r() * 3)], 'gear'], 0, 0);
       if (room.type === 'secret') { this.pills = this.lay(['deal', 'all'], 0, 0); this.ink += 4; this.emit('ink'); }
-      if (room.type === 'shop') { this.pills = this.lay(['gun', 'hero', ['all', 'room', 'foe'][Math.floor(r() * 3)], 'heal'], 0, 0); this.pills.forEach(q => { q.price = q.heal ? 3 : (q.scope === 'all' ? 7 : 5) + Math.floor(f / 2); }); }
+      if (room.type === 'shop') { this.pills = this.lay(['gun', 'hero', ['all', 'room', 'foe'][Math.floor(r() * 3)], 'gear', 'heal'], 0, 0); this.pills.forEach(q => { q.price = q.heal ? 3 : q.gear ? 4 : (q.scope === 'all' ? 7 : 5) + Math.floor(f / 2); }); }
     }
     this.emit('room', { type: room.type, first });
   }
   // ---- the big moments ----
   // A clean fight can leave a seed. Touch it and the world opens into a meadow: no enemies, six flowers to wake.
-  enterWonder() {
-    const back = this.here, r = rng(back.seed + 9), R = 72, land = new Land('meadow', back.seed, R), blooms = [], from = { x: this.p.x, z: this.p.z }; back.bloom = null; back.items = this.pills; const a0 = r() * 6.283;
-    for (let i = 0; i < 6; i++) { const a = a0 + i * 1.05 + r() * 0.4, d = 20 + i * 6 + r() * 5; blooms.push({ x: Math.cos(a) * d, z: Math.sin(a) * d, on: false, hue: [46, 95, 150, 190, 262, 28][i] }); }
-    this.here = { type: 'wonder', cleared: true, seen: true, back, from, blooms, items: [], seed: back.seed, arena: { radius: R, blocks: [], pads: [], land } }; this.room = this.here.arena; this.roomKey++; this.pills = []; this.shots = []; this.exit = null; const p = this.p; p.x = p.z = p.y = 0; this.pals.forEach(q => { q.x = q.z = 0; }); this.stats.wonders = (this.stats.wonders || 0) + 1; this.emit('wonder', {});
+  enterWonder(kind = ['meadow', 'giant'][(this.stats.wonders || 0) % 2]) {
+    const big = kind === 'giant', back = this.here, r = rng(back.seed + 9), R = 72, land = new Land(kind, back.seed, R), blooms = [], from = { x: this.p.x, z: this.p.z }; back.bloom = null; back.items = this.pills; const a0 = r() * 6.283;
+    if (big) [21, 9, -4, -18, -33].forEach((z, i) => blooms.push({ x: (i % 2 ? 1 : -1) * (5 + r() * 2) * (i === 4 ? 0 : 1), z, on: false, hue: [150, 190, 215, 262, 46][i] }));
+    else for (let i = 0; i < 6; i++) { const a = a0 + i * 1.05 + r() * 0.4, d = 20 + i * 6 + r() * 5; blooms.push({ x: Math.cos(a) * d, z: Math.sin(a) * d, on: false, hue: [46, 95, 150, 190, 262, 28][i] }); }
+    this.here = { type: 'wonder', kind, cleared: true, seen: true, back, from, blooms, items: [], seed: back.seed, arena: { radius: R, blocks: big ? [[-8, 20], [8, 6], [-9, -8], [9, -22]].map(([x, z], i) => ({ x, z, w: 2.2, d: 2.2, h: 2.4, h0: 2.4, ph: i })) : [], pads: [], land, oval: big ? { w: 13.5, d: 39 } : null } }; this.room = this.here.arena; this.roomKey++; this.pills = []; this.shots = []; this.exit = null; const p = this.p; p.x = p.y = 0; p.z = big ? 31 : 0; this.pals.forEach(q => { q.x = 0; q.z = p.z; }); this.stats.wonders = (this.stats.wonders || 0) + 1; this.emit('wonder', { kind });
   }
   stepWonder() {
-    const w = this.here, p = this.p, left = w.blooms.filter(b => !b.on); for (const b of left) if (Math.hypot(b.x - p.x, b.z - p.z) < 2.6) { b.on = true; this.addColour(0.6); this.emit('bloom', { x: b.x, y: 0, z: b.z, hue: b.hue, n: 6 - left.length + 1 }); }
-    if (!w.door && w.blooms.every(b => b.on)) { const f = dirOf(p.yaw); w.door = { x: p.x * 0.85 + f.x * 7, z: p.z * 0.85 + f.z * 7, t: 1 }; }
+    const w = this.here, p = this.p, left = w.blooms.filter(b => !b.on); for (const b of left) if (Math.hypot(b.x - p.x, b.z - p.z) < 2.6) { b.on = true; this.addColour(0.6); w.woke = this.time; this.emit(w.kind === 'giant' ? 'lamp' : 'bloom', { x: b.x, y: 0, z: b.z, hue: b.hue, n: w.blooms.length - left.length + 1 }); }
+    if (!w.door && w.blooms.every(b => b.on)) { const f = dirOf(p.yaw); w.door = { x: p.x * 0.85 + f.x * 7, z: p.z * 0.85 + f.z * 7, t: 1 }; this.pushOut(w.door, 2.5, 0); }
     if (w.door) { w.door.t -= 1 / 120; if (w.door.t <= 0 && Math.hypot(w.door.x - p.x, w.door.z - p.z) < 1.5) { p.hp = Math.min(p.maxHp, p.hp + 30); this.ink += 5; this.enter(w.back, null); p.x = w.from.x; p.z = w.from.z; this.pushOut(p, this.body.r, 0); this.pills = this.lay(['all']); this.here.items = this.pills; this.emit('ink'); } }
   }
-  startRide() { this.ride = new Ride(rng(this.floor.seed + 31)); this.shots = []; this.pills = []; this.exit = null; this.bombs = []; this.trail = []; this.p.dash = 0; this.p.swing = null; this.p.guard = false; this.roomKey++; this.stats.rides = (this.stats.rides || 0) + 1; this.emit('ride', { yaw: this.ride.at(4).yaw }); }
+  startRide(kind = ['slide', 'clouds'][(this.stats.rides || 0) % 2]) { this.ride = new (kind === 'clouds' ? Flight : Ride)(rng(this.floor.seed + 31)); this.shots = []; this.pills = []; this.exit = null; this.bombs = []; this.trail = []; this.p.dash = 0; this.p.swing = null; this.p.guard = false; this.roomKey++; this.stats.rides = (this.stats.rides || 0) + 1; this.emit('ride', { yaw: this.ride.at(4).yaw }); }
   stepRide(dt, it) {
-    const R = this.ride, p = this.p, done = R.step(dt, it, (t, e) => this.emit(t === 'dash' ? 'swoosh' : t, e)), q = R.on(R.s, R.u, R.y), g = R.at(R.s); [p.x, p.y, p.z] = q; p.face = p.yaw = g.yaw - R.v * 0.35; p.vx = p.vz = 0; p.ground = R.y <= 0; p.stride = 0; p.target = null;
+    const R = this.ride, p = this.p, done = R.step(dt, it, (t, e) => this.emit(t === 'dash' ? 'swoosh' : t, e)), q = R.on(R.s, R.u, R.y), g = R.at(R.s); [p.x, p.y, p.z] = q; p.face = p.yaw = g.yaw - R.v * 0.35; p.vx = p.vz = 0; p.ground = !R.fly && R.y <= 0; p.stride = 0; p.target = null;
     if (done) { this.ink += Math.floor(R.got / 6); this.ride = null; this.newFloor(this.floor.n + 1); }
   }
   // Keeps the way in from every side open, and the middle clear where things are laid out.
   clearWays(a, middle) { const R = a.radius; a.blocks = a.blocks.filter(b => { const hit = (x, z, r) => Math.hypot(Math.max(0, Math.abs(x - b.x) - b.w / 2), Math.max(0, Math.abs(z - b.z) - b.d / 2)) < r; return !(middle && hit(0, 0, 8)) && !DIRS.some(([u, v]) => hit(u * (R - 2), v * (R - 2), 4.5)); }); a.pads = a.pads.filter(q => !DIRS.some(([u, v]) => Math.hypot(q.x - u * (R - 3), q.z - v * (R - 3)) < 4)); }
   // Lays pills in a row in front of the player, or around a point.
   lay(scopes, cx = null, cz = null) {
-    const r = this.offerRand, p = this.p, l = Math.hypot(p.x, p.z) || 1, k = Math.min(6, l) / l * 0.5, f = dirOf(p.yaw), rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw), spots = [], fixed = cx !== null;
+    const r = this.offerRand, p = this.p, l = Math.hypot(p.x, p.z) || 1, k = Math.min(6, l) / l * 0.5, f = dirOf(p.yaw), rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw), spots = [], fixed = cx !== null, laid = [];
     return scopes.map((scope, i) => { const side = (i - (scopes.length - 1) / 2 + (fixed ? 0 : 0.55)) * 2.8, o = fixed ? { x: cx + rx * side, z: cz + rz * side } : { x: p.x * (1 - k) + f.x * 5.5 + rx * side, z: p.z * (1 - k) + f.z * 5.5 + rz * side };
       for (let n = 0; n < 8; n++) { for (const q of spots) { const dx = o.x - q.x, dz = o.z - q.z, d = Math.hypot(dx, dz) || 1; if (d < 2.6) { o.x = q.x + (dx || 1) / d * 2.7; o.z = q.z + dz / d * 2.7; } } this.pushOut(o, 1.2, 0); } spots.push(o);
+      if (scope === 'gear') { const g = makeGear(r, !!this.bird, laid); laid.push(g.gear); return { ...g, ...o }; }
       return { ...(scope === 'heal' ? { name: 'Health', heal: 35, scope, scopes: [], effects: [], hue: 0, hue2: 0, seed: 1 } : makePill(r, this.m, p.parts, scope, this.taken.length)), ...o }; });
   }
   stepMap(dt) {
@@ -153,16 +158,17 @@ export class Sim {
     if (!R.cleared) { if (this.enemies.length) return; this.waveT -= dt; if (this.waveT > 0) return;
       if (R.waves > 0) { R.waves--; this.waveT = 0.7; if (R.type === 'boss') { this.wave++; const far = p.x * p.x + p.z * p.z < 9 ? -8 : 0; const e = this.spawn('boss', 0, far); e.name = bossName(this.floor.seed); this.emit('boss', { name: e.name }); } else this.spawnList(makeWave(this.fxRand, ++this.wave)); } else this.clearRoom(); return; }
     if (this.pills.length) this.stepPills(dt);
-    if (this.exit) { this.exit.t -= dt; if (this.exit.t <= 0 && Math.hypot(p.x - this.exit.x, p.z - this.exit.z) < 1.1 && p.y < 1) { p.hp = Math.min(p.maxHp, p.hp + 25); return this.floor.n === 1 || rng(this.floor.seed + 5)() < 0.6 ? this.startRide() : this.newFloor(this.floor.n + 1); } }
+    if (this.exit) { this.exit.t -= dt; if (this.exit.t <= 0 && Math.hypot(p.x - this.exit.x, p.z - this.exit.z) < 1.1 && p.y < 1) { p.hp = Math.min(p.maxHp, p.hp + 25); return this.floor.n <= 2 || rng(this.floor.seed + 5)() < 0.6 ? this.startRide() : this.newFloor(this.floor.n + 1); } }
     for (const g of this.gates) { const d = Math.hypot(p.x - g.x, p.z - g.z);
       if (g.hidden) { if (p.dash > 0 && d < 2.6) { this.floor.rooms.find(o => o.type === 'secret').found = true; this.emit('secret', { x: g.x, y: 0, z: g.z }); } }
       else if (d < 1.35 && p.y < 2.5) return this.enter(g.to, g.i); }
   }
   clearRoom() {
-    const R = this.here, boss = R.type === 'boss'; R.cleared = true; this.ink += boss ? 6 : 2; this.shots = this.shots.filter(s => s.mine); this.emit('clear', { boss });
+    const R = this.here, boss = R.type === 'boss'; R.cleared = true; this.rest(boss); this.ink += boss ? 6 : 2; this.shots = this.shots.filter(s => s.mine); this.emit('clear', { boss });
     if (!boss && this.stats.hits === this.hitsAt && (!this.stats.seeds || rng(R.seed + 21)() < 0.3)) { this.stats.seeds = (this.stats.seeds || 0) + 1; const f = dirOf(this.p.yaw), o = { x: this.p.x * 0.5 - f.x * 5, z: this.p.z * 0.5 - f.z * 5 }; this.pushOut(o, 1.5, 0); R.bloom = o; this.emit('seed', { ...o, y: 0 }); }
     if (boss) { this.stats.bosses++; this.pills = this.lay(['all', this.p.maxHp > 80 ? 'deal' : 'gun', 'hero']); this.pillWait = 0.7; const p = this.p, f = dirOf(p.yaw), o = { x: p.x - f.x * 6, z: p.z - f.z * 6 }; this.pushOut(o, 2, 0); this.exit = R.exit = { ...o, t: 1.2 }; }
     else if (R.reward === 'pill') { const bag = ['hero', 'gun', 'foe', 'room'], r = this.offerRand, a = bag.splice(Math.floor(r() * 2), 1)[0], b = r() < 0.2 ? 'all' : bag[Math.floor(r() * 3)]; this.pills = this.lay([a, b]); this.pillWait = 0.7; }
+    else if (R.reward === 'gear') { this.pills = this.lay(['gear']); this.pillWait = 0.4; }
     else if (R.reward === 'heal') { this.pills = this.lay(['heal']); this.pillWait = 0.4; } else { this.ink += 4; this.emit('ink'); }
   }
 
@@ -177,25 +183,47 @@ export class Sim {
     this.pillT = 20; this.pillWait = 0.7; this.emit('offer');
   }
   stepPills(dt) {
-    const p = this.p; this.pillT -= dt; this.pillWait -= dt; const got = this.pillWait <= 0 && this.pills.find(q => Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && p.y < 1.6);
+    const p = this.p; this.pillT -= dt; this.pillWait -= dt; const got = this.pillWait <= 0 && this.pills.find(q => Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && p.y < 1.6 && !q.cold); for (const q of this.pills) if (q.cold && Math.hypot(q.x - p.x, q.z - p.z) > 1.9) q.cold = false;
     if (this.map) { // a room keeps what you leave; a shop sells one thing at a time
       if (!got) { this.short = null; return; } if (got.price) { if (this.ink < got.price) { if (this.short !== got) { this.short = got; this.emit('short'); } return; } this.ink -= got.price; }
-      if (got.heal) { p.hp = Math.min(p.maxHp, p.hp + got.heal); this.emit('heal', { x: p.x, y: p.y, z: p.z }); } else this.take(got); this.pills = got.price ? this.pills.filter(q => q !== got) : []; this.here.items = this.pills; return; }
+      if (got.gear) { const old = this.equip(got); this.pills = this.pills.filter(q => q !== got); if (old) this.pills.push(old); this.here.items = this.pills; return; }
+      if (got.heal) { p.hp = Math.min(p.maxHp, p.hp + got.heal); this.emit('heal', { x: p.x, y: p.y, z: p.z }); } else this.take(got); this.pills = this.pills.filter(q => q !== got && (got.price || q.gear)); this.here.items = this.pills; return; }
     if (got) this.take(got); if (got || this.pillT <= 0) { this.pills = []; this.waveT = 1.6; }
   }
   // Takes a pill, or one effect by name.
   take(pill) {
     if (typeof pill === 'string') pill = { name: pill, scope: EFFECTS[pill].scope, scopes: [EFFECTS[pill].scope], effects: [{ k: pill, a: 0.5 }], hue: null, hue2: null, seed: 1 };
     const p = this.p, m = this.m, old = m.hp, room = m.layout, pads = m.pads;
-    for (const { k, a } of pill.effects) { applyEffect(m, k, a); if (EFFECTS[k].part) { p.parts[k] = Math.min(MAX_LEVEL, this.level(k) + 1); p.tints[k] = pill.hue; if (k === 'body') p.spare = p.parts.body; if (k === 'leftHand') p.ward = 1; } }
-    this.fit(old); p.hp = Math.min(p.maxHp, p.hp + 8);
-    if (pill.growth) { p.growths.push({ ...pill.growth, hue: pill.hue, seed: pill.seed }); if (p.growths.length > 9) p.growths.shift(); }
+    for (const { k, a } of pill.effects) { this.log.push({ k, a }); if (EFFECTS[k].part) { p.parts[k] = Math.min(MAX_LEVEL, this.level(k) + 1); p.tints[k] = pill.hue; if (k === 'body') p.spare = p.parts.body; if (k === 'leftHand') p.ward = 1; } }
+    this.remod(); this.fit(old); p.hp = Math.min(p.maxHp, p.hp + 8);
+    if (pill.growth) { p.growths.push({ ...pill.growth, hue: pill.hue, seed: pill.seed, born: this.taken.length }); if (p.growths.length > 9) p.growths.shift(); }
     if (m.layout !== room || m.pads !== pads) { const next = makeRoom(rng(pill.seed), m.radius, m.pads); if (m.layout === room) next.blocks = this.room.blocks, next.pads = next.pads.filter(q => !this.heightAt(q.x, q.z, 1.2)); if (this.map) { this.clearWays(next, this.here.type !== 'fight'); this.here.arena = next; if (m.layout === room) next.land = this.land; else this.dress(next, pill.seed, PLACES[pill.seed % PLACES.length]); } this.room = next; this.pushOut(p, this.body.r, p.y); }
     this.taken.push(pill); if (pill.scopes.includes('room')) this.roomKey++; this.stats.pills.push(pill.name); this.emit('pill', { pill, x: p.x, y: p.y, z: p.z });
-    const F = pill.family; if (F && !this.forms.includes(F) && this.taken.filter(q => q.family === F).length >= FAMILY_SIZE) { this.forms.push(F); FAMILIES[F].do(m); limit(m); this.fit(); this.emit('form', { form: F, hue: pill.hue, x: p.x, y: p.y, z: p.z }); }
+    const F = pill.family; if (F && !this.forms.includes(F) && this.taken.filter(q => q.family === F).length >= FAMILY_SIZE) { this.forms.push(F); this.log.push({ form: F }); this.remod(); this.fit(); this.emit('form', { form: F, hue: pill.hue, x: p.x, y: p.y, z: p.z }); }
     while (this.pals.length < m.pals) this.pals.push({ x: p.x, y: p.y + 2, z: p.z, t: this.pals.length * 0.3 });
   }
-  fit(old = this.p.maxHp - 100) { const p = this.p, m = this.m; this.body = { r: BODY.r * m.size, h: BODY.h * m.size, muzzle: BODY.muzzle * m.size }; p.maxHp = 100 + m.hp; p.hp = Math.min(p.maxHp, Math.max(1, p.hp + Math.max(0, m.hp - old))); }
+  // Modifiers are always worked out from scratch: pills in the order taken, then whatever is worn. That is what lets gear come off.
+  remod() { const m = Object.assign(this.m, baseMods()); if (this.bird) m.bird = 1; for (const q of this.log) if (q.form) { FAMILIES[q.form].do(m); limit(m); } else applyEffect(m, q.k, q.a); for (const k in this.gear) { wear(m, this.gear[k]); limit(m); } if (this.bird) this.bird.feathers = Math.min(this.bird.feathers, this.plumage); }
+  // Puts gear on; what was there drops at your feet, so you can always change your mind.
+  equip(q) {
+    const p = this.p, old = this.m.hp, was = this.gear[q.gear], had = this.plumage, { price, x, z, cold, ...g } = q; this.gear[q.gear] = g; this.remod(); this.fit(old); if (this.bird && !this.bird.off) this.bird.feathers = clamp(this.bird.feathers + this.plumage - had, 1, this.plumage);
+    this.emit('gear', { gear: g, x: p.x, y: p.y, z: p.z }); return was ? { ...was, x: q.x, z: q.z, cold: true } : null;
+  }
+  // ---- the bird ----
+  get riding() { return !!this.bird && !this.bird.off; }
+  get plumage() { return Math.max(1, 3 + this.m.feathers); }
+  get flaps() { return 1 + this.m.air + (this.riding ? Math.max(0, 2 + this.m.flaps) : 0); }
+  hatch() { this.egg = null; this.bird = { feathers: 3, off: false, t: 0, spitT: 0 }; this.remod(); this.fit(); this.emit('hatch', { x: this.p.x, y: this.p.y, z: this.p.z }); }
+  bolt() { this.bird.off = true; this.bird.t = 16; this.bird.x = this.p.x; this.bird.z = this.p.z; this.fit(); this.emit('bolt', { x: this.p.x, y: this.p.y, z: this.p.z }); }
+  rest(full) { const b = this.bird; if (!b) return; if (b.off) { b.off = false; b.feathers = Math.max(1, this.plumage - 1); this.fit(); this.emit('back', { x: this.p.x, y: this.p.y, z: this.p.z }); } b.feathers = full ? this.plumage : Math.min(this.plumage, b.feathers + 1); }
+  stepBird(dt) {
+    const p = this.p, b = this.bird; if (this.egg && this.here === this.egg.room && Math.hypot(this.egg.x - p.x, this.egg.z - p.z) < 1.4) this.hatch(); if (!b) return;
+    if (b.off) { b.t -= dt; if (b.t <= 0) { this.rest(); b.feathers = 1; } return; }
+    if (!p.ground && p.vy < -2.5) for (const e of this.enemies) { if (!e.alive || e.state === 'arrive' || Math.hypot(e.x - p.x, e.z - p.z) > e.d.r + this.body.r + 0.25 || p.y > e.y + e.d.h + 0.25 || p.y < e.y + e.d.h * 0.35) continue; // Joust's rule: whoever is higher wins
+      p.vy = 10.5; p.iframe = Math.max(p.iframe, 0.25); p.airJump = this.flaps; this.stats.stomps = (this.stats.stomps || 0) + 1; this.emit('stomp', { x: e.x, y: e.y + e.d.h, z: e.z }); this.addColour(0.2); if (this.m.quake) this.blast(p.x, p.y, p.z, 2.2 + this.m.quake, 10 * this.m.quake, 16 * this.m.quake, e); if (e.open > 0) this.meleeHit(e, 20, 20, 0, 0, 'stomp'); else this.hurtEnemy(e, 16 * this.m.stomp, 26 * this.m.stomp, 'pill'); break; }
+    if (this.m.spit) { b.spitT -= dt * (0.6 + this.m.spit * 0.4); if (b.spitT <= 0) { let g = null, d = 18; for (const e of this.enemies) { const l = Math.hypot(e.x - p.x, e.z - p.z); if (e.alive && e.state !== 'arrive' && l < d) { d = l; g = e; } } if (g) { b.spitT = 0.9; b.peck = 0.2; const y = p.y + 1.7, dx = g.x - p.x, dy = g.y + g.d.h * 0.5 - y, dz = g.z - p.z, l = Math.hypot(dx, dy, dz) || 1; this.shots.push({ mine: true, spark: true, x: p.x, y, z: p.z, vx: dx / l * 26, vy: dy / l * 26, vz: dz / l * 26, r: 0.2, damage: 7, poise: 6, home: true, pierce: false, bounce: 0, hit: new Set(), life: 1.4 }); } else b.spitT = 0.1; } }
+  }
+  fit(old = this.p.maxHp - 100) { const p = this.p, m = this.m, up = this.riding ? 0.95 * m.size : 0; this.body = { r: (BODY.r + (up ? 0.14 : 0)) * m.size, h: BODY.h * m.size + up, muzzle: BODY.muzzle * m.size + up * 0.8 }; p.maxHp = 100 + m.hp; p.hp = Math.min(p.maxHp, Math.max(1, p.hp + Math.max(0, m.hp - old))); }
   // Helpers trail behind and shoot whatever is nearest.
   stepPals(dt) {
     const p = this.p; this.pals.forEach((q, i) => { const a = this.time * 0.9 + i / this.pals.length * 6.283, tx = p.x + Math.cos(a) * 1.7, tz = p.z + Math.sin(a) * 1.7, ty = p.y + 1.7 + Math.sin(this.time * 3 + i) * 0.2, k = Math.min(1, dt * 6); q.x += (tx - q.x) * k; q.y += (ty - q.y) * k; q.z += (tz - q.z) * k; q.t -= dt; if (q.t > 0) return;
@@ -220,7 +248,7 @@ export class Sim {
     if (this.state !== 'playing') return;
     this.time += dt; this.stats.time = this.time; this.stats.weaponTime[this.weaponId] = (this.stats.weaponTime[this.weaponId] || 0) + dt; if (this.ride) return this.stepRide(dt, it);
     const wdt = (this.slow > 0 ? dt * FLURRY.slow : dt) * (this.m.still ? 0.3 + 0.7 * Math.min(1, Math.hypot(this.p.vx, this.p.vz) / 6) : 1); this.slow = Math.max(0, this.slow - dt);
-    this.stepPlayer(dt, it); this.stepRoom(wdt); if (this.state !== 'playing') return; this.stepTrail(dt); this.stepPals(dt); this.stepBombs(wdt); if (this.state !== 'playing') return; this.stepEnemies(wdt); this.stepShots(dt, wdt);
+    this.stepPlayer(dt, it); this.stepBird(dt); this.stepRoom(wdt); if (this.state !== 'playing') return; this.stepTrail(dt); this.stepPals(dt); this.stepBombs(wdt); if (this.state !== 'playing') return; this.stepEnemies(wdt); this.stepShots(dt, wdt);
     this.enemies = this.enemies.filter(e => e.alive);
     if (this.map) { if (this.state === 'playing') this.stepMap(dt); return; }
     if (this.state === 'playing' && !this.enemies.length) { if (this.wave >= 0 && this.waveT <= 0) { this.waveT = 1.3; this.stats.waves = this.wave + 1; if (this.endless || this.wave + 1 < this.waves.length) this.offer(); } if (this.pills.length) this.stepPills(dt); else this.waveT -= dt; if (this.waveT <= 0) this.nextWave(); }
@@ -237,8 +265,8 @@ export class Sim {
 
     // jump, with coyote time and buffering
     if (it.jump) p.jumpBuf = MOVE.buffer;
-    if (p.ground) { p.coyote = MOVE.coyote; p.airJump = 1 + this.m.air; }
-    if (p.jumpBuf > 0 && (p.coyote > 0 || p.airJump)) { if (p.coyote <= 0) p.airJump--; p.vy = MOVE.jump * this.m.jump; p.ground = false; p.coyote = 0; p.jumpBuf = 0; this.emit('jump'); }
+    if (p.ground) { p.coyote = MOVE.coyote; p.airJump = this.flaps; }
+    if (p.jumpBuf > 0 && (p.coyote > 0 || p.airJump)) { const air = p.coyote <= 0; if (air) p.airJump--; if (this.riding) { this.bird.flap = 1; } p.vy = MOVE.jump * this.m.jump * (air && this.riding ? 0.82 : 1); p.ground = false; p.coyote = 0; p.jumpBuf = 0; this.emit('jump'); }
 
     // dash, or the dash strike
     p.target = this.pickTarget(it);
@@ -254,7 +282,7 @@ export class Sim {
     if (p.dash > 0) { p.dash -= dt; p.vx = p.dashX * MOVE.dashSpeed; p.vz = p.dashZ * MOVE.dashSpeed; p.vy = 0;
       if (p.dash <= 0) { const cap = MOVE.speed * 1.15; p.vx = p.dashX * cap; p.vz = p.dashZ * cap; if (!p.refund) p.dashCD = MOVE.dashCD; p.refund = false; }
     } else {
-      const s = MOVE.speed * this.m.speed * (it.sprint && !p.guard ? MOVE.sprint : 1) * (p.guard ? 0.5 : p.swing ? 0.65 : 1) * this.slope(mx, mz) * (this.here?.type === 'wonder' ? 1.55 : 1), a = Math.min(1, dt * (p.ground ? MOVE.accel * this.m.grip : MOVE.airAccel));
+      const s = MOVE.speed * this.m.speed * (it.sprint && !p.guard ? MOVE.sprint : 1) * (p.guard ? 0.5 : p.swing ? 0.65 : 1) * this.slope(mx, mz) * (this.riding ? 1.18 * this.m.birdSpeed : 1) * (this.here?.type === 'wonder' ? 1.55 : 1), a = Math.min(1, dt * (p.ground ? MOVE.accel * this.m.grip : MOVE.airAccel));
       p.vx += (mx * s - p.vx) * a; p.vz += (mz * s - p.vz) * a;
     }
     this.stepSwing(dt, it, w, mx, mz);
@@ -262,7 +290,7 @@ export class Sim {
     // integrate, then resolve blocks at the real height
     const ox = p.x, oz = p.z, g0 = this.ground(ox, oz); p.x += p.vx * dt; p.z += p.vz * dt; this.pushOut(p, this.body.r, p.y);
     if (!p.ground && p.dash <= 0) p.y = Math.max(this.heightAt(p.x, p.z), p.y + g0 - this.ground(p.x, p.z)); // a jump is a true arc over the land
-    if (p.dash <= 0) { const g = (p.vy > 0 ? MOVE.gravUp : MOVE.gravDown) * (Math.abs(p.vy) < MOVE.apexBand ? MOVE.apexHang : 1); p.vy -= g * this.m.grav * dt; p.y += p.vy * dt; }
+    if (p.dash <= 0) { const g = (p.vy > 0 ? MOVE.gravUp : MOVE.gravDown) * (Math.abs(p.vy) < MOVE.apexBand ? MOVE.apexHang : 1); p.vy -= g * this.m.grav * (this.riding && p.vy < 0 ? 0.72 : 1) * dt; p.y += p.vy * dt; }
     const h = this.heightAt(p.x, p.z), was = p.ground; if (p.y <= h || (p.ground && p.y - h < MOVE.stepUp && p.vy <= 0)) { p.y = h; if (!was) { this.emit('land', { v: p.vy }); if (p.vy < -9 && this.level('leftFoot')) this.slamDown(); } p.vy = 0; p.ground = true; } else p.ground = false;
     if (p.strike) this.dashContact(ox, oz); if (p.dash <= 0) p.strike = false;
     const sp = Math.hypot(p.x - ox, p.z - oz) / dt; p.stride += sp * dt; if (sp > 2) this.stats.moving += dt;
@@ -365,6 +393,7 @@ export class Sim {
     const p = this.p; if (p.iframe > 0) return 'dodged';
     if (p.guard && Math.abs(angDiff(yawOf(fx - p.x, fz - p.z), p.yaw)) < GUARD_ARC) { if (p.guardT <= PARRY) { this.stats.parries++; this.addColour(0.5); p.iframe = 0.2; this.emit('parry', { x: p.x, y: p.y + 1.1, z: p.z }); return 'parried'; } damage *= 0.2; this.emit('block'); p.hp -= damage; if (p.hp <= 0) this.die(); return 'blocked'; }
     if (p.ward) { p.ward = 0; p.wardT = 11 - 3 * this.level('leftHand'); p.iframe = 0.5; this.emit('ward', { x: p.x, y: p.y + 1, z: p.z }); return 'blocked'; }
+    if (this.riding) { damage *= 0.5; if (--this.bird.feathers <= 0) this.bolt(); }
     p.hp -= damage; p.iframe = 0.55; p.hurtT = 0.35; this.stats.hits++; if (p.swing) this.stats.hitsWhileSwinging++; p.colour = Math.max(0, Math.ceil(p.colour) - 1); this.emit('hurt'); if (p.hp <= 0) this.die(); else if (this.m.thorns) this.blast(p.x, p.y, p.z, 3 + this.m.thorns, 12 * this.m.thorns, 18 * this.m.thorns); return 'hit';
   }
   die() { this.p.hp = 0; this.state = 'dead'; this.emit('dead'); }

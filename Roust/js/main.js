@@ -1,24 +1,26 @@
 // The combat lab: one room, one enemy script, three combat versions, and a report.
 import * as THREE from 'three';
-import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=5';
-import { VERSIONS } from './content/versions.js?v=5';
-import { WEAPONS } from './content/weapons.js?v=5';
-import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=5';
-import { makePill } from './core/pills.js?v=5';
-import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=5';
-import { Stage } from './draw/stage.js?v=5';
-import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=5';
-import { Input } from './input.js?v=5';
-import { PLAY, sound, unlock } from './audio.js?v=5';
+import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=6';
+import { VERSIONS } from './content/versions.js?v=6';
+import { WEAPONS } from './content/weapons.js?v=6';
+import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=6';
+import { makePill } from './core/pills.js?v=6';
+import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=6';
+import { drawBird, drawLoose } from './draw/bird.js?v=6';
+import { gearWords } from './content/gear.js?v=6';
+import { Stage } from './draw/stage.js?v=6';
+import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=6';
+import { Input } from './input.js?v=6';
+import { PLAY, sound, unlock } from './audio.js?v=6';
 
-export const BUILD = 'combat lab 5';
+export const BUILD = 'combat lab 6';
 const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, STEP = 1 / 120;
 const canvas = $('view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setClearColor(0x030303); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // paints are authored as screen colours
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 1, 0.1, 220);
 const room = new Pen(scene, 1400, 900), pen = new Pen(scene, 7000, 7000), stage = new Stage(renderer, scene, calm, matchMedia('(pointer: coarse)').matches); let roomOf = null, roomKey = -1;
 // Redrawn only when a pill changed the room, or while its blocks move.
-function syncRoom() { if (roomOf === sim && roomKey === sim.roomKey && !sim.m.piston) return; if (roomOf !== sim || roomKey !== sim.roomKey) stage.room(sim); roomOf = sim; roomKey = sim.roomKey; const flat = sim.land.flat && !sim.ride; for (const q of [room, pen]) q.meshes[0].visible = q.meshes[1].visible = flat; shared.warp.value = flat || sim.ride ? 0 : 1; room.begin(); drawRoom(room, sim); room.end(); }
+function syncRoom() { if (roomOf === sim && roomKey === sim.roomKey && !sim.m.piston) return; if (roomOf !== sim || roomKey !== sim.roomKey) stage.room(sim); roomOf = sim; roomKey = sim.roomKey; const flat = sim.land.flat && !sim.ride; for (const q of [room, pen]) q.meshes[0].visible = q.meshes[1].visible = flat; shared.bend.value = flat || sim.ride ? 0 : 1; room.begin(); drawRoom(room, sim); room.end(); }
 const input = new Input(canvas, document.querySelectorAll('#pads button'));
 
 // ---- reports, kept on this device ----
@@ -58,6 +60,7 @@ function keys() { // the controls for the device in hand, and only the ones this
   $('keys').innerHTML = rows.filter(Boolean).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 }
 function show(id) { for (const s of ['menu', 'pause', 'over']) $(s).hidden = s !== id; $('hud').hidden = !!id; $('pads').hidden = !!id || !input.touch; if (id) $(id).querySelector('.main')?.focus({ preventScroll: true }); }
+const wornMarks = () => (sim.riding ? '<i class="f"></i>'.repeat(sim.bird.feathers) : '') + Object.values(sim.gear).map(q => `<i class="g" style="--c:${css(hueTones(q.hue)[0])}"></i>`).join('');
 const css = c => `rgb(${c.map(v => Math.round(v * 255))})`, pillMarks = () => sim.taken.slice(-18).map(q => `<i class="${q.scope === 'all' ? 'two' : ''}" style="--c:${css(hueTones(q.hue ?? 48)[0])}"></i>`).join('');
 function menu() {
   $('versions').innerHTML = VERSIONS.map(v => `<button data-v="${v.id}" aria-label="${v.name}. ${v.line}"><svg aria-hidden="true"><use href="#i-${v.icon}"/></svg>${v.name}</button>`).join('');
@@ -65,6 +68,7 @@ function menu() {
   $('stats').hidden = !any; $('results').innerHTML = `<thead><tr><td></td>${VERSIONS.map(v => `<th scope="col">${v.name}</th>`).join('')}</tr></thead><tbody>${[['Fun', r => avg(r.filter(x => x.joy), x => x.joy, 1)], ['Runs', r => r.length], ['Again', r => r.filter(x => x.replay).length], ['Floor', r => avg(r, x => x.floor, 1)], ['Rooms', r => avg(r, x => x.rooms)], ['Melee %', r => avg(r, x => share(x) * 100)], ['Hits', r => avg(r, x => x.hits, 1)]].map(([n, f]) => `<tr><th scope="row">${n}</th>${VERSIONS.map(v => `<td>${f(mine(v.id))}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 $('versions').addEventListener('click', e => { const b = e.target.closest('button'); if (b) start(b.dataset.v); });
+$('tries').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.go; if (!k) return; start(current || 'simple'); sim.hatch(); if (k === 'slide' || k === 'clouds') sim.startRide(k); else sim.enterWonder(k); });
 $('resumeBtn').addEventListener('click', resume); $('restartBtn').addEventListener('click', () => start(current)); for (const b of document.querySelectorAll('.toMenu')) b.addEventListener('click', leave);
 $('againBtn').addEventListener('click', () => start(current, true)); $('nextBtn').addEventListener('click', e => start(e.currentTarget.dataset.v));
 $('pauseBtn').addEventListener('click', pause);
@@ -77,12 +81,12 @@ input.onKey = e => { if (mode === 'play') { if (e.code === 'Escape' || e.code ==
 // ---- hud ----
 // Look at a pill and it says what it does, in as few words as will do. Trouble is pink.
 const words = q => q.effects.map(e => EFFECTS[e.k].word).join('  ');
-let peeked = null; function peek() { let q = null, best = 0.93; if (mode === 'play') for (const o of sim.pills) { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz) || 1, near = Math.hypot(o.x - sim.p.x, o.z - sim.p.z), f = dirOf(input.yaw), look = near < 1.8 ? 2 : (dx * f.x + dz * f.z) / d; if (near < 14 && look > best) { best = look; q = o; } } if (q === peeked) return; peeked = q; $('peek').innerHTML = !q ? '' : q.heal ? '<span>+35 health</span>' : q.mystery ? '<b>?</b>' : q.effects.map(e => `<span class="${EFFECTS[e.k].bad ? 'bad' : ''}">${EFFECTS[e.k].word}</span>`).join(''); }
+let peeked = null; function peek() { let q = null, best = 0.93; if (mode === 'play') for (const o of sim.pills) { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz) || 1, near = Math.hypot(o.x - sim.p.x, o.z - sim.p.z), f = dirOf(input.yaw), look = near < 1.8 ? 2 : (dx * f.x + dz * f.z) / d; if (near < 14 && look > best) { best = look; q = o; } } if (q === peeked) return; peeked = q; $('peek').innerHTML = !q ? '' : q.heal ? '<span>+ 35 health</span>' : q.gear ? `<span>+ ${gearWords(q)[0]}</span><span class="bad">− ${gearWords(q)[1]}</span>` : q.mystery ? '<b>?</b>' : q.effects.map(e => `<span class="${EFFECTS[e.k].bad ? 'bad' : ''}">${EFFECTS[e.k].bad ? '− ' : '+ '}${EFFECTS[e.k].word.replace('−', '')}</span>`).join(''); }
 // One word at most, and only when something new is happening.
 let shown = ''; function say(text, s = 1.1, small = '') { $('say').textContent = text; $('say').dataset.small = small; $('say').classList.add('on'); message = s; }
 function hud(force) {
-  const p = sim.p, w = sim.weapon, k = [sim.ink, sim.floor?.n, Math.ceil(p.hp), p.maxHp, Math.floor(p.colour * 10), sim.wave, sim.weaponId, sim.mutation].join(); if (k === shown && !force) return; shown = k;
-  $('hp').style.width = `${p.hp / p.maxHp * 100}%`; $('hpWrap').style.width = `${Math.min(100, 45 + p.maxHp * 0.3)}%`; $('hpWrap').setAttribute('aria-label', `Health ${Math.ceil(p.hp)}`); $('hpWrap').classList.toggle('low', p.hp <= p.maxHp * 0.3); $('colour').style.width = `${p.colour / 5 * 100}%`; $('parts').innerHTML = pillMarks();
+  const p = sim.p, w = sim.weapon, k = [sim.ink, sim.riding && sim.bird.feathers, Object.values(sim.gear).map(q => q.seed), sim.floor?.n, Math.ceil(p.hp), p.maxHp, Math.floor(p.colour * 10), sim.wave, sim.weaponId, sim.mutation].join(); if (k === shown && !force) return; shown = k;
+  $('hp').style.width = `${p.hp / p.maxHp * 100}%`; $('hpWrap').style.width = `${Math.min(100, 45 + p.maxHp * 0.3)}%`; $('hpWrap').setAttribute('aria-label', `Health ${Math.ceil(p.hp)}`); $('hpWrap').classList.toggle('low', p.hp <= p.maxHp * 0.3); $('colour').style.width = `${p.colour / 5 * 100}%`; $('parts').innerHTML = wornMarks() + pillMarks();
   const own = ownedPaints(sim); document.body.style.setProperty('--run', own.length ? `linear-gradient(90deg,${[...own, own[0]].map(css).join()})` : '#fff');
   $('wave').textContent = sim.floor?.n ?? ''; $('wave').setAttribute('aria-label', `Floor ${sim.floor?.n}`); $('ink').textContent = sim.ink; $('ink').setAttribute('aria-label', `${sim.ink} ink`);
   $('meleeBtn').hidden = w.melee !== 'swing'; $('guardBtn').hidden = !w.guard; // the lance strikes with the dash itself, so it needs no button
@@ -95,7 +99,7 @@ function drawMap() {
 }
 // ---- things that only matter to the eye ----
 function burst(e, n, speed, cols, life = 0.5) { for (let i = 0; i < n && fx.length < 260; i++) { const a = Math.random() * 6.283, u = Math.random() * 1.4 - 0.2, s = speed * (0.4 + Math.random() * 0.8); fx.push({ x: e.x, y: (e.y ?? 0) + (e.h ? Math.random() * e.h : 0), z: e.z, vx: Math.cos(a) * s + (e.dx || 0) * speed, vy: u * s, vz: Math.sin(a) * s + (e.dz || 0) * speed, t: life * (0.6 + Math.random() * 0.6), c: cols[i % cols.length], l: 0.1 + Math.random() * 0.25, s: Math.random() * 999 }); } }
-function spray(n, cols) { const R = sim.ride, g = R.at(R.s), p = R.on(R.s, R.u, 0.1); for (let i = 0; i < n && fx.length < 260; i++) { const a = Math.random() * 6.283, s = 2 + Math.random() * 4; fx.push({ x: p[0], y: p[1], z: p[2], vx: g.f[0] * R.speed * 0.75 + Math.cos(a) * s, vy: g.f[1] * R.speed * 0.75 + 2 + Math.random() * 5, vz: g.f[2] * R.speed * 0.75 + Math.sin(a) * s, t: 0.35 + Math.random() * 0.4, c: cols[i % cols.length], l: 0.16, s: i, air: true }); } }
+function spray(n, cols) { const R = sim.ride; if (R.fly) return; const g = R.at(R.s), p = R.on(R.s, R.u, 0.1); for (let i = 0; i < n && fx.length < 260; i++) { const a = Math.random() * 6.283, s = 2 + Math.random() * 4; fx.push({ x: p[0], y: p[1], z: p[2], vx: g.f[0] * R.speed * 0.75 + Math.cos(a) * s, vy: g.f[1] * R.speed * 0.75 + 2 + Math.random() * 5, vz: g.f[2] * R.speed * 0.75 + Math.sin(a) * s, t: 0.35 + Math.random() * 0.4, c: cols[i % cols.length], l: 0.16, s: i, air: true }); } }
 function splat(e, paint, big) { const own = ownedPaints(sim), cols = own.length ? own.flatMap(c => [c, c.map(v => v * 0.7)]) : big ? PAINTS[paint] : [[0.3, 0.3, 0.33]]; stage.paint(e.x, e.z, cols, big ? e.dx || 0 : 0, big ? e.dz || 0 : 0, (big ? 1 : 0.55) * (1 + amp * 0.5)); }
 const hue = () => { const o = ownedPaints(sim); return o.length ? o[Math.floor(Math.random() * o.length)] : [0.55, 0.55, 0.6]; };
 function react() {
@@ -104,7 +108,10 @@ function react() {
     else if (e.t === 'kill') { burst(e, 12, 5, [WHITE], 0.5); if (e.by !== 'melee') splat(e, paint, false); } else if (e.t === 'cut') { freeze = calm ? 0 : 0.03; burst(e, 7, 6, [WHITE, ...PAINTS[paint]], 0.3); } else if (e.t === 'clang' || e.t === 'chip') burst(e, 3, 4, [e.mine === false ? DANGER : WHITE], 0.2); else if (e.t === 'hit') burst(e, 2, 3, [WHITE], 0.18);
     else if (e.t === 'open') { burst({ ...e, h: 1.5 }, 10, 4, PAINTS.yellow, 0.4); if (sim.stats.finishes === 0) say(sim.weapon.melee === 'dash' ? 'DASH' : sim.weapon.melee === 'swing' ? 'SWING' : 'SHOOT', 1.4); } else if (e.t === 'parry') { freeze = calm ? 0 : 0.08; burst(e, 14, 8, PAINTS.blue, 0.4); stage.ripple(p.x, p.z, 4, PAINTS.blue[0]); } else if (e.t === 'flurry') { say('SWING', 0.9); stage.ripple(p.x, p.z, 9, PAINTS.blue[1]); } else if (e.t === 'hurt') { shake = 1; hurt = 1; freeze = calm ? 0 : 0.05; $('hit').classList.remove('on'); void $('hit').offsetWidth; $('hit').classList.add('on'); }
     else if (e.t === 'dash') burst({ x: e.x, y: e.y + 0.1, z: e.z }, 6, 3, [WHITE], 0.3), sim.mutation && stage.ripple(e.x, e.z, 2 + amp * 3, hue()); else if (e.t === 'land' && e.v < -12) burst({ x: sim.p.x, y: sim.p.y, z: sim.p.z }, 5, 3, [WHITE], 0.25); else if (e.t === 'room') { stage.wipe(); fx = []; $('fade').classList.remove('on'); void $('fade').offsetWidth; $('fade').classList.add('on'); drawMap(); hud(true); if (e.first && { shop: 1, treasure: 1, secret: 1 }[e.type]) say(e.type.toUpperCase(), 1.1); }
-    else if (e.t === 'wonder') { stage.wipe(); fx = []; input.pitch = -0.08; say('', 0.1); shake = 0; burst({ x: 0, y: 0, z: 0, h: 2 }, 120, 11, [46, 95, 150, 200, 262].map(h => hueTones(h)[0]), 1.6); drawMap(); }
+    else if (e.t === 'wonder') { stage.wipe(); fx = []; input.pitch = e.kind === 'giant' ? -0.02 : -0.08; if (e.kind === 'giant') input.yaw = 0; say('', 0.1); shake = 0; burst({ x: sim.p.x, y: 0, z: sim.p.z, h: 2 }, 120, 11, [46, 95, 150, 200, 262].map(h => hueTones(h)[0]), 1.6); drawMap(); }
+    else if (e.t === 'hatch') { freeze = calm ? 0 : 0.15; shake = 0.7; burst({ ...e, h: 2 }, 60, 9, [WHITE, ...hueTones(46)], 1); stage.ripple(e.x, e.z, 12, hueTones(46)[0]); hud(true); } else if (e.t === 'bolt') { shake = 0.6; burst({ ...e, h: 2 }, 40, 7, [WHITE, ...ownedPaints(sim)], 1); } else if (e.t === 'back') { burst({ ...e, h: 2 }, 20, 5, [WHITE], 0.6); stage.ripple(e.x, e.z, 6, WHITE); }
+    else if (e.t === 'stomp') { freeze = calm ? 0 : 0.05; shake = 0.35; burst(e, 14, 8, [WHITE, hue()], 0.4); stage.ripple(e.x, e.z, 4, hue()); } else if (e.t === 'gear') { const c = hueTones(e.gear.hue); say(e.gear.name, 1.6); burst({ ...e, h: 2.4 }, 34, 8, [...c, WHITE], 0.8); stage.ripple(e.x, e.z, 8, c[0]); }
+    else if (e.t === 'zap') { shake = 1; hurt = 0.7; } else if (e.t === 'lamp') { shake = 1; for (let i = 0; i < 4; i++) stage.ripple(e.x, e.z, 7 + i * 8, hueTones(e.hue)[0]); burst({ ...e, y: 3, h: 2 }, 60, 11, [...hueTones(e.hue), WHITE], 1.4); }
     else if (e.t === 'seed') burst({ ...e, h: 2 }, 24, 5, [...hueTones(46), WHITE], 0.8); else if (e.t === 'bloom') { burst({ ...e, y: 3, h: 2 }, 70, 10, [...hueTones(e.hue), WHITE], 1.5); for (let i = 0; i < 3; i++) stage.ripple(e.x, e.z, 6 + i * 7, hueTones(e.hue)[0]); }
     else if (e.t === 'ride') { fx = []; input.yaw = e.yaw; $('fade').classList.remove('on'); void $('fade').offsetWidth; $('fade').classList.add('on'); drawMap(); } else if (e.t === 'ring') shake = 0.3; else if (e.t === 'drop' || e.t === 'splash') { const q = [...hueTones(190), WHITE]; if (sim.ride) spray(e.t === 'splash' ? 26 : 5, q); }
     else if (e.t === 'floor') { input.yaw = e.yaw; input.pitch = -0.12; say(String(e.n), 1.8); drawMap(); hud(true); } else if (e.t === 'boss') { say(e.name, 2.2); shake = 0.8; } else if (e.t === 'rage') { shake = 0.8; stage.ripple(e.x, e.z, 14, WHITE); }
@@ -116,15 +123,15 @@ function react() {
     else if (e.t === 'shock') { shake = 0.4; stage.ripple(e.x, e.z, e.R, PAINTS.green[0]); burst(e, 14, 8, PAINTS.green, 0.4); } else if (e.t === 'ward') { stage.ripple(e.x, e.z, 4, PAINTS.blue[0]); burst(e, 18, 8, PAINTS.blue, 0.5); } else if (e.t === 'won' || e.t === 'dead') { finish(); return; } }
 }
 function draw(dt) {
-  pen.begin(); pen.time = calm ? 0 : t; const p = sim.p, g = sim.ride ? p.y + 0.05 : sim.heightAt(p.x, p.z) + 0.05; syncRoom(); if (sim.ride && sim.ride.y <= 0 && dt) spray(3, [...hueTones(190), WHITE]); drawPills(pen, sim, t, input.yaw); drawLive(pen, sim, t); drawMoments(pen, sim, t); drawGates(pen, sim, t); drawTrail(pen, sim, t);
-  const sh = 0.42 * sim.m.size; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = (i + 1) / 8 * 6.283; pen.stroke([p.x + Math.cos(a) * sh, g, p.z + Math.sin(a) * sh], [p.x + Math.cos(b) * sh, g, p.z + Math.sin(b) * sh], 0.035, p.ground ? [0.25, 0.25, 0.28] : [0.6, 0.6, 0.56], 900 + i, 901 + i); } // where the feet will land
-  if (sim.state !== 'dead') drawRonnie(pen, sim, t, false); for (const e of sim.enemies) drawEnemy(pen, e, sim, t); drawShots(pen, sim, input, t);
+  pen.begin(); pen.time = calm ? 0 : t; const p = sim.p, g = sim.ride ? p.y + 0.05 : sim.heightAt(p.x, p.z) + 0.05; syncRoom(); if (sim.ride && !sim.ride.fly && sim.ride.y <= 0 && dt) spray(3, [...hueTones(190), WHITE]); drawPills(pen, sim, t, input.yaw); drawLive(pen, sim, t); drawMoments(pen, sim, t); drawGates(pen, sim, t); drawTrail(pen, sim, t);
+  const sh = 0.42 * sim.m.size; if (!sim.ride?.fly) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = (i + 1) / 8 * 6.283; pen.stroke([p.x + Math.cos(a) * sh, g, p.z + Math.sin(a) * sh], [p.x + Math.cos(b) * sh, g, p.z + Math.sin(b) * sh], 0.035, p.ground ? [0.25, 0.25, 0.28] : [0.6, 0.6, 0.56], 900 + i, 901 + i); } // where the feet will land
+  if (sim.state !== 'dead' && (sim.riding || sim.ride?.fly)) drawBird(pen, sim, t); else if (sim.bird?.off && !sim.ride) drawLoose(pen, sim, t); if (sim.state !== 'dead') drawRonnie(pen, sim, t, false); for (const e of sim.enemies) drawEnemy(pen, e, sim, t); drawShots(pen, sim, input, t);
   if (p.target && mode === 'play') { const e = p.target, y = e.y + e.d.h * 0.55, c = Math.cos(input.yaw), s = -Math.sin(input.yaw), r = e.d.r + 0.35; for (const m of [-1, 1]) pen.line([[e.x + c * r * m * .7, y + r, e.z + s * r * m * .7], [e.x + c * r * m, y + r * .7, e.z + s * r * m], [e.x + c * r * m, y - r * .7, e.z + s * r * m], [e.x + c * r * m * .7, y - r, e.z + s * r * m * .7]], 0.035, [0.6, 0.6, 0.57], 950 + m * 5); }
   for (let i = fx.length; i--;) { const f = fx[i]; f.t -= dt; if (f.t <= 0) { fx.splice(i, 1); continue; } f.vy -= 14 * dt; f.x += f.vx * dt; f.y = f.air ? f.y + f.vy * dt : Math.max(0.03, f.y + f.vy * dt); f.z += f.vz * dt; const v = Math.hypot(f.vx, f.vy, f.vz) || 1, l = f.l * Math.min(1, f.t * 5); pen.stroke([f.x, f.y, f.z], [f.x - f.vx / v * l, f.y - f.vy / v * l, f.z - f.vz / v * l], 0.07, f.c, f.s, f.s + 1); }
   pen.end();
 }
 // Pink arrows at the screen edge when something winds up out of view.
-const cols = h => h.map(v => hueTones(v)[0]), WONDER_COLS = cols([95, 46, 150, 190, 262, 28]), RIDE_COLS = cols([190, 215, 170, 262, 46]);
+const cols = h => h.map(v => hueTones(v)[0]), WONDER_COLS = cols([95, 46, 150, 190, 262, 28]), GIANT_COLS = cols([190, 262, 150, 215, 40]), RIDE_COLS = cols([190, 215, 170, 262, 46]);
 const v3 = new THREE.Vector3(), v2 = new THREE.Vector2(); function warnings() { let s = ''; if (mode === 'play') for (const e of sim.enemies) if (e.state === 'wind') { v3.set(e.x, e.y + 1 + sim.ground(e.x, e.z), e.z).project(camera); if (v3.z < 1 && Math.abs(v3.x) < 0.96 && Math.abs(v3.y) < 0.96) continue; const f = dirOf(input.yaw), dx = e.x - sim.p.x, dz = e.z - sim.p.z, a = Math.atan2(dx * Math.cos(input.yaw) - dz * Math.sin(input.yaw), dx * f.x + dz * f.z); s += `<b style="transform:translate(-50%,-50%) rotate(${a}rad) translateY(calc(-1 * min(38vw,34vh)))"></b>`; } if ($('warn').innerHTML !== s) $('warn').innerHTML = s; }
 
 function frame(now) {
@@ -141,16 +148,17 @@ function frame(now) {
   shake = Math.max(0, shake - dt * 4); hurt = Math.max(0, hurt - dt * 3); const p = sim.p, own = ownedPaints(sim);
   // Everything about the look hangs on this one number: 0 with no pills, near 1 with ten.
   amp += (Math.min(1, (1 - Math.exp(-sim.mutation * 0.3)) * 0.95 + p.colour / 5 * 0.08) - amp) * Math.min(1, dt * 2.5); shared.amp.value = amp; shared.t.value = calm ? 0 : t; { // the two big moments bring their own colours, whatever has been earned
-    const w = sim.ride ? RIDE_COLS : sim.here?.type === 'wonder' ? WONDER_COLS : null; if (w) shared.amp.value = Math.max(amp, 0.72); stage.palette(w || own); if (sim.ride) stage.u.rs.value = sim.ride.s; }
+    const w = sim.ride ? RIDE_COLS : sim.here?.kind === 'giant' ? GIANT_COLS : sim.here?.type === 'wonder' ? WONDER_COLS : null; if (sim.here?.kind === 'giant') { const back = sim.here.woke != null && sim.time - sim.here.woke < 4.5 ? 1 : 0; stage.u.look.value += (back - stage.u.look.value) * Math.min(1, dt * 1.5); } if (w) shared.amp.value = Math.max(amp, 0.72); stage.palette(w || own); if (sim.ride) stage.u.rs.value = sim.ride.s; }
   document.body.classList.toggle('day', !!(sim.ride || sim.here?.type === 'wonder') && mode !== 'menu');
   const lift = sim.ride ? 0 : sim.ground(p.x, p.z); stage.u.hero.value.set(p.x, p.y + lift, p.z); document.body.style.setProperty('--amp', amp.toFixed(2));
   const fov = (innerWidth < innerHeight ? 78 : 62) + (calm || mode !== 'play' ? 0 : sim.ride ? 8 + sim.ride.fast * 14 : p.dash <= 0 ? 0 : 4 + amp * 7); camera.fov += (fov - camera.fov) * Math.min(1, dt * 12); camera.updateProjectionMatrix();
   // Slow device: draw fewer pixels rather than fewer frames.
   if (mode === 'play' && !window.__roust.holdQuality) { slowFrames = Math.max(0, slowFrames + (dt > 0.024 ? 1 : -0.5)); if (slowFrames > 90 && quality > 0.5) { quality -= 0.17; slowFrames = 0; resize(); } }
   if (mode === 'menu') { const tall = innerWidth < innerHeight; camera.position.set(tall ? 0 : -1.5, tall ? 1.7 : 1.35, tall ? 7 : 5.2); camera.lookAt(tall ? 0 : -1.5, tall ? 1.15 : 1.45, 0); }
+  else if (sim.ride?.fly) { const R = sim.ride, c = R.on(R.s - 8.4 - R.fast * 2, R.u * 0.72, R.y * 0.72 + 3.1), l = R.on(R.s + 12, R.u * 0.55, R.y * 0.6 + 0.8), g = R.at(R.s), k = calm ? 0 : R.v * 0.016; camera.up.set(g.r[0] * k, 1, g.r[2] * k).normalize(); camera.position.set(...c); camera.lookAt(...l); camera.up.set(0, 1, 0); }
   else if (sim.ride) { // behind and above, looking down the slide
-    const R = sim.ride, c = R.on(R.s - 6.2 - R.fast * 1.5, R.u * 0.55, 3.0), l = R.on(R.s + 9, R.u * 0.25, 1.2), g = R.at(R.s); camera.up.set(g.u[0] * 0.5, 1, g.u[2] * 0.5).normalize(); camera.position.set(...c); camera.lookAt(...l); camera.up.set(0, 1, 0); }
-  else { const c = sim.cameraRay(input.yaw, input.pitch), k = calm ? 0 : shake * 0.09; camera.position.set(c.x + (hash(t * 91) - 0.5) * k, c.y + lift + (hash(t * 57) - 0.5) * k, c.z + (hash(t * 73) - 0.5) * k); camera.rotation.set(input.pitch, input.yaw, 0, 'YXZ'); }
+    const R = sim.ride, c = R.on(R.s - (sim.riding ? 7.6 : 6.2) - R.fast * 1.5, R.u * 0.55, sim.riding ? 3.3 : 3.0), l = R.on(R.s + 9, R.u * 0.25, sim.riding ? 1.9 : 1.2), g = R.at(R.s); camera.up.set(g.u[0] * 0.5, 1, g.u[2] * 0.5).normalize(); camera.position.set(...c); camera.lookAt(...l); camera.up.set(0, 1, 0); }
+  else { const c = sim.cameraRay(input.yaw, input.pitch), k = calm ? 0 : shake * 0.09; camera.position.set(c.x + (hash(t * 91) - 0.5) * k, c.y + lift + (hash(t * 57) - 0.5) * k, c.z + (hash(t * 73) - 0.5) * k); const heave = !calm && sim.here?.kind === 'giant' ? 1 : 0; camera.position.y += Math.sin(t * 1.8) * 0.16 * heave; camera.rotation.set(input.pitch, input.yaw, Math.sin(t * 0.9) * 0.022 * heave, 'YXZ'); }
   draw(mode === 'pause' ? 0 : dt); camera.updateMatrixWorld(); warnings(); peek(); v3.set(p.x, p.y + 1.2 + lift, p.z).project(camera); stage.render(scene, camera, mode === 'pause' ? 0 : dt, { slow: sim.slow > 0 && mode === 'play' ? 1 : 0, hit: calm ? 0 : hurt, centre: v2.set(v3.x / 2 + 0.5, v3.y / 2 + 0.5) });
 }
 // For tests: reading state and setting up a scene. Actions under test go through the real controls.

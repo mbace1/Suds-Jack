@@ -17,6 +17,9 @@ export const LANDS = {
   sea: { style: 'crystal', cover: 0, motes: 5, form: 0, h: c => step(0.55, 0.9, c.n(c.x / 9, c.z / 9)) * 1.7 + step(c.R + 6, c.R + 30, c.r) * step(0.6, 0.85, c.n(c.x / 17 + 3, c.z / 17)) * 24 },
   // The wide one, only ever reached through a seed.
   meadow: { style: 'stump', cover: 1.1, motes: 2, form: 4, h: c => smax(smax(c.n(c.x / 26, c.z / 26) * 13, c.n(c.x / 15 + 7, c.z / 15) * 7, 5), c.n(c.x / 40, c.z / 40 + 4) * 16 - 2, 6) },
+  clouds: { style: 'rock', cover: 0, motes: 0, form: 3, h: c => { const b = (x, z) => 1 - Math.abs(c.n(x, z) * 2 - 1); return b(c.x / 15, c.z / 15) ** 0.7 * 9 + b(c.x / 6 + 4, c.z / 6) * 2.6 + c.n(c.x / 34, c.z / 34) * 9; } },
+  // The back of something enormous: tail behind (+z), shoulders, then a neck ahead. The world is far below.
+  giant: { style: 'crystal', cover: 0.3, motes: 2, form: 5, h: c => { const z = c.z, e = Math.hypot(c.x / 16, z / 43), top = 13 * Math.exp(-(((z + 10) / 13) ** 2)) + 5.5 * Math.exp(-(((z - 17) / 9) ** 2)) - 5.5 * (c.x / 16) ** 2 + c.n(c.x / 5, z / 5) * 0.9 - 3 * step(24, 42, z); return mix(top, -46 + c.n(c.x / 20, z / 20) * 5, step(1, 1.5, e)); } },
 };
 export const PLACES = ['dunes', 'hills', 'crater', 'summit', 'canyon', 'terraces', 'sea', 'flat'];
 export class Land {
