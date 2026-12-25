@@ -1,4 +1,4 @@
-// KOKO BAARI ("the whole bar"): sixty seconds in which one coin sets off the
+// COIN SLAYER: sixty seconds in which one coin sets off the
 // room. Pure: no DOM, no three.js, no clock, seeded.
 //
 //   charge     the bare Pajatso. Every coin charges it, a paying one twice.
@@ -33,7 +33,7 @@ const CHARGE_FACE = { ...BASE_FACE, wobble: 1.5 };
 const FEVER_FACE = { parts: PARTS, wobble: 2.2, vMin: 103, vMax: 122, vFloor: 102.4 };
 const COINS = [50, 10, 5, 1], KIND = { 50: 'ruby', 10: 'gold', 5: 'silver', 1: 'copper' };
 
-export class Koko extends Pajatso {
+export class Slayer extends Pajatso {
   constructor({ seed = 1 } = {}) {
     super({ seed, coins: 0, mods: CHARGE_FACE });
     this.prng = makeRng((this.seed ^ 0x5bd1e995) >>> 0);
@@ -112,7 +112,7 @@ export class Koko extends Pajatso {
     return true;
   }
 
-  // hammering the glass while it all comes down: the bar throws in more
+  // hammering the glass while it all comes down: the machine throws in more
   tap() {
     if (this.stage !== 'avalanche' || this.t > T.avalanche * 0.8 || (this.taps ?? 0) >= 60) return false;
     this.taps = (this.taps ?? 0) + 1;
@@ -134,7 +134,7 @@ export class Koko extends Pajatso {
     if (this.stage !== 'transform') this.bed(dt);
     if (this.stage === 'pour') this.pour(dt);
     if (this.stage === 'avalanche') {
-      // it starts as a creep and ends as a slide, and the bar throws its own
+      // it starts as a creep and ends as a slide, and the machine throws its own
       // coins on top for most of it
       const u = this.t / T.avalanche;
       this.pusher.tilt = this.t < 0.7 ? 0 : 1.4 + 9 * u * u;
@@ -230,7 +230,7 @@ export class Koko extends Pajatso {
   }
   // the token went early: what is still in the hopper comes down at once
   dumpQueue() { for (const v of this.queue) this.pusher.drop(this.prng.range(-20, 20), 3 + this.prng.next() * 8, { value: v || 1, kind: v >= 50 ? 'ruby' : v >= 10 ? 'gold' : v >= 5 ? 'silver' : 'copper', fall: 0.5 }); this.queue.length = 0; }
-  // no avalanche: the bar buys back half of what is still lying on the bed
+  // no avalanche: the machine buys back half of what is still lying on the bed
   finishRun() { this.pusher.tilt = 0; if (!this.tokenOut) this.total += this.poured / 2; this.total = Math.round(this.total); this.go('done'); }
 
   // bumping the machine is only for the one coin of the first act

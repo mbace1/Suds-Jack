@@ -1,4 +1,4 @@
-// Renders the trailer (film.html, js/koko/film.js). Not a gate.
+// Renders the trailer (film.html, js/slayer/film.js). Not a gate.
 //   NODE_PATH=$(npm root -g) node pajatso/test/film.cjs sound out.wav
 //   ... film.cjs sheet outDir [every=15]            small stills, to look at
 //   ... film.cjs frames outDir from to [scale=2]    the real thing, one worker

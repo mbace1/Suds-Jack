@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Koko Baari</title>
+  <title>Coin Slayer</title>
   <meta name="theme-color" content="#07030c">
   <style>
     :root {
@@ -99,7 +99,7 @@
     .stats b { color: var(--cream); float: right; }
   
 
-    /* ── KOKO BAARI ── */
+    /* ── COIN SLAYER ── */
     :root { --ink: #07030c; --panel: rgba(20, 6, 30, .92); --line: rgba(255, 90, 190, .4); --gold: #ffd83a; --dim: #d3b6dc; --mood: #ff2f9a; }
     #won { color: var(--gold) !important; font-size: 34px !important; }
     #panel { display: flex; align-items: flex-end; pointer-events: none; } #panel > * { pointer-events: auto; }
@@ -128,7 +128,7 @@
 </style>
 </head>
 <body>
-  <canvas id="gl" aria-label="A Pajatso in a dark bar, over a coin pusher"></canvas>
+  <canvas id="gl" aria-label="An old coin machine in a dark vault, over a coin pusher"></canvas>
   <div id="top">
     <div class="stat"><span id="wonL">Hopper</span> <b id="won">0</b></div>
     <div class="stat">Best <b id="best" style="margin:0">0</b></div>
@@ -146,20 +146,20 @@
   <div id="end" hidden><p class="r" id="endNote"></p><b id="endWon">0</b><p id="endMore"></p><button class="big" id="again">ONE MORE COIN</button></div>
 
   <div class="overlay" id="title"><div class="sheet">
-    <h1 class="t">KOKO BAARI</h1>
-    <div class="sub">The whole bar · about a minute</div>
-    <p>The bar is closed. One old machine is still plugged in.</p>
-    <p><b>Wake it up.</b></p>
+    <h1 class="t">COIN SLAYER</h1>
+    <div class="sub">One coin at a time · about a minute</div>
+    <p>Down in the vault, one old machine still has power. It has been eating coins for years.</p>
+    <p><b>Wake it up and take them all back.</b></p>
     <div class="btns"><button class="big" id="start">PUT A COIN IN</button></div>
     <div class="keys">Turn the sound on. Drag the lever and let go.<br>Keys: hold SPACE to pull · ← → aim · SPACE bangs the machine</div>
   </div></div>
   <div class="overlay" id="paused" hidden><div class="sheet">
     <h1 style="font-size:56px">PAUSED</h1>
-    <div class="btns"><button class="big" id="resume">BACK TO THE BAR</button><button class="big alt" id="restart">START AGAIN</button></div>
+    <div class="btns"><button class="big" id="resume">BACK TO THE MACHINE</button><button class="big alt" id="restart">START AGAIN</button></div>
   </div></div>
 
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
   <script type="module" src="../hub/shell.js?v=42"></script>
-  <script type="module" src="js/koko/main.js?v=11"></script>
+  <script type="module" src="js/slayer/main.js?v=11"></script>
 </body>
 </html>

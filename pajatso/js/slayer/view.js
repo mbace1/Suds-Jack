@@ -1,5 +1,5 @@
 // The room. The machine itself is classic/view.js, untouched: this takes away
-// its bar, puts a darker one round it, bolts a coin pusher under it, and gives
+// its room, puts a vault round it, bolts a coin pusher under it, and gives
 // it doors, wings and a crown to open into.
 import * as THREE from 'three';
 import { View } from '../classic/view.js?v=11';
@@ -18,7 +18,7 @@ const smooth = u => { u = clamp(u); return u * u * (3 - 2 * u); };
 const back = u => { u = clamp(u); const c = 1.9; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; };
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-export class KokoView extends View {
+export class SlayerView extends View {
   constructor(canvas, L, { low = false } = {}) {
     super(canvas, L);
     this.post = new Post(this.renderer, !low);
@@ -27,10 +27,10 @@ export class KokoView extends View {
 
   build() {
     this.lcd = A.makeLcd(); this.lcdTexture = new THREE.CanvasTexture(this.lcd.c); this.lcdTexture.colorSpace = THREE.SRGBColorSpace;
-    super.build();
+    A.reworded(() => super.build());
     const s = this.scene, tex = this.tex;
     s.background = new THREE.Color(0x07030c);
-    // take the old bar down: its walls, its sign and price board, its table
+    // take the old room down: its walls, its sign and price board, its table
     for (const o of [...s.children]) if (o.isMesh && (o.position.z <= -8.4 || o.position.y === -17.5 || o.position.x === 40 && o.position.y === -39)) s.remove(o);
     this.lamps = s.children.filter(o => o.isLight);
     this.pane = s.children.find(o => o.isMesh && o.position.z === 2.6 && o.material.blending === THREE.AdditiveBlending);
@@ -51,7 +51,7 @@ export class KokoView extends View {
     const dots = tex(A.dotsCanvas()); dots.wrapS = dots.wrapT = THREE.RepeatWrapping; dots.repeat.set(2, 2); this.dots = dots;
     this.dotWall = add(plane(420, 236), glow(dots, 0xffffff, 0), 2, 44, -13.6);
     this.rays = add(plane(330, 330), glow(tex(A.raysCanvas()), 0xffffff, 0), 2, 48, -12);
-    this.signs = [['auki', 44, 19, -66, 86], ['kallio', 50, 15, 78, 92], ['glass', 20, 28, 72, 52], ['toko', 28, 28, -66, 52]].map(([id, w, h, x, y], i) => {
+    this.signs = [['slay', 44, 19, -66, 86], ['sword', 52, 15.6, 78, 92], ['coin', 30, 30, 73, 54], ['toko', 28, 28, -66, 52]].map(([id, w, h, x, y], i) => {
       const m = add(plane(w, h), glow(tex(A.SIGNS[id]()), 0xffffff, 0), x, y, -9 + i * 0.1); m.userData = { at: 0.25 + i * 0.2 }; return m;
     });
     const floor = add(plane(700, 420), new THREE.MeshStandardMaterial({ color: 0x2a1026, roughness: 0.5, metalness: 0.2, envMap: this.env, envMapIntensity: 0.12 }), 2, -76, 190); floor.rotation.x = -Math.PI / 2;
@@ -60,6 +60,14 @@ export class KokoView extends View {
     this.ball = add(new THREE.SphereGeometry(8, 18, 12), Object.assign(metal(0xffffff, 0.12), { flatShading: true }), 2, 190, 12);
     this.cord = add(cube(0.3, 80, 0.3), new THREE.MeshBasicMaterial({ color: 0x333333 }), 2, 230, 12);
     this.people = [-88, -72, -57, 66, 81, 97].map((x, i) => { const m = add(plane(26, 65), new THREE.MeshBasicMaterial({ map: tex(A.personCanvas(i)), transparent: true, alphaTest: 0.05 }), x, -130, 30 - (i % 2) * 8); m.userData = { x, i }; return m; });
+
+    // two horns where the old machine kept its bottles
+    const bone = new THREE.MeshStandardMaterial({ color: 0x9c8464, roughness: 0.5, metalness: 0, envMap: this.env, envMapIntensity: 0.28 });
+    this.bottles.forEach((b, i) => {
+      const k = i ? 1 : -1, path = new THREE.CatmullRomCurve3([[0, -1], [7, 1], [13, 7], [14.5, 16], [10.5, 25]].map(([x, y]) => new THREE.Vector3(x * k, y, 0))), geo = new THREE.TubeGeometry(path, 26, 3.4, 12), at = geo.attributes.position, p = new THREE.Vector3(), q = new THREE.Vector3();
+      for (let r = 0; r <= 26; r++) { path.getPointAt(r / 26, q); const w = (1 - (r / 26) ** 1.5) * (r % 3 === 1 && r < 15 ? 1.1 : 1) + 0.02; for (let j = 0; j <= 12; j++) { const n = r * 13 + j; p.fromBufferAttribute(at, n).sub(q).multiplyScalar(w).add(q); at.setXYZ(n, p.x, p.y, p.z); } }
+      geo.computeVertexNormals(); b.geometry = geo; b.material = bone; b.scale.setScalar(1); b.position.x = 2 + k * 19;
+    });
 
     // ── the machine's own additions ──
     const tube = (pts, r = 0.42) => { const curve = new THREE.CurvePath(); for (let i = 0; i < pts.length - 1; i++) curve.add(new THREE.LineCurve3(pts[i], pts[i + 1])); return new THREE.TubeGeometry(curve, pts.length * 2, r, 6); };
@@ -160,7 +168,7 @@ export class KokoView extends View {
   }
   opening() { this.nailT = 0; for (const d of this.doors) d.h.visible = true; }
   setLayout(L) {
-    super.setLayout(L);
+    A.reworded(() => super.setLayout(L));
     if (L.byId.start) {                       // the opened face
       A.nightFace(this.faceMat.map.image); this.faceMat.map.needsUpdate = true;
       this.pw ??= A.makeWall(); this.pwTex ??= Object.assign(new THREE.CanvasTexture(this.pw.c), { colorSpace: THREE.SRGBColorSpace });

@@ -2,8 +2,8 @@
 // and an edit list over it: which steps are on screen, how fast, from where,
 // and what is written over them. Nothing here is staged that the game cannot
 // do. `test/film.cjs` renders it to frames and a WAV.
-import { Koko } from './run.js?v=11';
-import { KokoView, BED } from './view.js?v=11';
+import { Slayer } from './run.js?v=11';
+import { SlayerView, BED } from './view.js?v=11';
 import { Kit, Conductor } from './sound.js?v=11';
 import { react } from './show.js?v=11';
 import { PUSHER } from '../pusher.js?v=11';
@@ -12,7 +12,7 @@ export const STEP = 1 / 60, FPS = 30;
 export const SEED = 2;
 
 export class Bot {
-  constructor(seed = SEED) { this.g = new Koko({ seed }); this.n = 0; this.idle = 0; }
+  constructor(seed = SEED) { this.g = new Slayer({ seed }); this.n = 0; this.idle = 0; }
   step() {
     const g = this.g; this.n++;
     if (g.canPull) { if (++this.idle > 40) { this.idle = 0; g.pull(0.5); } }
@@ -39,13 +39,13 @@ export function edit(S = scout()) {
   const ins = S.all('charge').map(e => e.n), launch = S.all('launch').map(e => e.n), T = S.stage('transform'), F = S.stage('fever'), P = S.stage('pour'), A = S.stage('avalanche'), D = S.stage('done');
   const hang = S.all('hang')[0]?.n ?? A - 60, ups = S.all('start').filter(e => e.up && e.n > F + 200).map(e => e.n);
   const cuts = [
-    { from: launch[0] - 78, secs: 2.5, speed: 1, cap: 'The bar is closed.', at: 'low', fadeIn: 1.4, cam: (v, u) => v.frame(mixBox(box(-46, 50, -20, 112), box(-40, 44, -10, 104), u), 0, 0.22 - u * 0.14) },
-    { from: null, secs: Math.max(1.2, (ins[0] - launch[0]) / 60 - 0.25), speed: 1, cap: 'One machine is still plugged in.', at: 'low', cam: (v, u) => v.frame(box(-31, 34, 32, 88), 0, 0.08 - u * 0.05) },
+    { from: launch[0] - 78, secs: 2.5, speed: 1, cap: 'Everyone else went home.', at: 'low', fadeIn: 1.4, cam: (v, u) => v.frame(mixBox(box(-46, 50, -20, 112), box(-40, 44, -10, 104), u), 0, 0.22 - u * 0.14) },
+    { from: null, secs: Math.max(1.2, (ins[0] - launch[0]) / 60 - 0.25), speed: 1, cap: 'One machine still has power.', at: 'low', cam: (v, u) => v.frame(box(-31, 34, 32, 88), 0, 0.08 - u * 0.05) },
   ];
   for (let i = 1; i < ins.length; i++) cuts.push({ from: ins[i] - 22, secs: i === ins.length - 1 ? 0.9 : 0.85, speed: 1, cap: i === 1 ? 'Feed it.' : null, at: 'low', cam: (v, u) => { const x = [0, -8, 7, 2, 0][i % 5]; return v.frame(box(x - 17 + u * 2, x + 19 - u * 2, 40, 66), 0.05, (i % 2 ? 1 : -1) * 0.16); } });
   cuts.push(
     { from: T + 12, secs: 4.95, speed: 1, cap: null, caps: [[0.15, 1.5, 'Wake it up.', 'low']] },
-    { from: F + 30, secs: 1.9, speed: 1, cap: 'It was never just a Pajatso.', at: 'low', cam: (v, u) => v.frame(mixBox(box(-33, 37, -50, 104), box(-31, 35, -42, 100), u), 0.02, -0.3 + u * 0.22) },
+    { from: F + 30, secs: 1.9, speed: 1, cap: 'It was never just a coin machine.', at: 'low', cam: (v, u) => v.frame(mixBox(box(-33, 37, -50, 104), box(-31, 35, -42, 100), u), 0.02, -0.3 + u * 0.22) },
     { from: (ups[0] ?? F + 400) - 40, secs: 1.6, speed: 1, cap: null, cam: (v, u) => v.frame(box(-14 + u * 3, 17 - u * 3, 56, 82), 0, 0.12) },
     { from: (ups[3] ?? F + 700) - 34, secs: 1.4, speed: 1, cap: 'Raise the multiplier.', at: 'low', cam: (v, u) => v.frame(box(-15, 18, 54, 83), 0.02, -0.16 + u * 0.1) },
     { from: P - 175, secs: 2.5, speed: 1, cap: null, cam: (v, u) => v.frame(mixBox(box(-27, 30, 0, 72), box(-31, 34, -8, 104), u), 0, 0.2 - u * 0.3) },
@@ -64,7 +64,7 @@ export function edit(S = scout()) {
 
 export class Film {
   constructor(canvas) {
-    this.cut = edit(); this.bot = new Bot(); this.view = new KokoView(canvas, this.bot.g.L); this.view.setInsets(0, 0, 0, 0);
+    this.cut = edit(); this.bot = new Bot(); this.view = new SlayerView(canvas, this.bot.g.L); this.view.setInsets(0, 0, 0, 0);
     this.time = 0; this.f = 0; this.sound = null; this.carry = 0; this.i = -1;
   }
   step(on, t) {

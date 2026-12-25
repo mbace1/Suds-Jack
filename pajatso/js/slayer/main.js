@@ -1,13 +1,14 @@
-// KOKO BAARI: the page. The lever, keys, pad, tips and loop are the table every
+// COIN SLAYER: the page. The lever, keys, pad, tips and loop are the table every
 // Pajatso page stands at (classic/table.js); this is what is only here: a lever
 // that aims a stream, a chute under a finger, and the band.
-// English only while it is a first slice.
-import { Koko, T } from './run.js?v=11';
-import { KokoView, BED } from './view.js?v=11';
+// English only while it is a first slice, whatever the browser speaks. (The
+// storage keys keep the working name they were first saved under.)
+import { Slayer, T } from './run.js?v=11';
+import { SlayerView, BED } from './view.js?v=11';
 import { Kit, Conductor } from './sound.js?v=11';
 import { react, ladder } from './show.js?v=11';
 import { mountTable, store, $, buzz, seedFrom, params } from '../classic/table.js?v=11';
-import { extend } from '../classic/lang.js?v=11';
+import { extend, _STR } from '../classic/lang.js?v=11';
 import { isMuted } from '../audio.js?v=11';
 import { PUSHER } from '../pusher.js?v=11';
 
@@ -16,9 +17,10 @@ extend({ en: {
   kFever: 'Now it is <b>pachinko</b>. Slide the lever to aim the stream. A soft pull finds <b>START</b> in the middle, which raises the multiplier. A hard one reaches the <b>flap</b> on the right, which pays most often.',
   kPour: 'Slide a finger to aim the <b>chute</b>. Drop the coins behind <b>Toko’s token</b> and push it over the edge.',
 } });
+extend({ fi: _STR.en, ja: _STR.en });
 
-let game = new Koko({ seed: seedFrom() });
-const view = new KokoView($('gl'), game.L, { low: params.get('q') === 'low' });
+let game = new Slayer({ seed: seedFrom() });
+const view = new SlayerView($('gl'), game.L, { low: params.get('q') === 'low' });
 view.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ── sound: made on the first touch, muted with the table's own switch ──
@@ -46,13 +48,13 @@ function onEvent(ev) {
     case 'win': buzz(ev.kind === 'potti' ? [30, 40, 90] : 20); table.pop(ev.x, ev.y + 5, `+${ev.pay}`); break;
     case 'open': buzz([60, 40, 60, 40, 240]); break;
     case 'start': if (ev.up) { buzz(25); table.toast(`×${ev.mult}`, '', 'neon', 650); } break;
-    case 'ball': if (ev.kind === 'potti') { buzz([20, 30, 60]); table.toast(`POTTI +${ev.pay}`, '', 'neon', 900); } break;
+    case 'ball': if (ev.kind === 'potti') { buzz([20, 30, 60]); table.toast(`JACKPOT +${ev.pay}`, '', 'neon', 900); } break;
     case 'shove': buzz(50); break;
     case 'hang': buzz([30, 200, 30, 500, 30, 200, 30]); break;
     case 'collect': if (ev.kind !== 'token' && game.stage === 'avalanche') buzz(5); break;
     case 'stage':
       if (ev.stage === 'fever') { game.aim = 0.2; table.toast('FEVER', 'slide the lever to aim', 'neon', 1500); table.tip('fever'); }
-      if (ev.stage === 'pour') { table.toast(`${game.poured} MK TO DROP`, 'you keep what goes over the edge', 'neon', 1900); table.tip('pour'); }
+      if (ev.stage === 'pour') { table.toast(`${game.poured} AT STAKE`, 'you keep what goes over the edge', 'neon', 1900); table.tip('pour'); }
       if (ev.stage === 'avalanche') { buzz([200, 60, 400]); table.toast('AVALANCHE', `every coin ×${game.payX} · tap for more`, 'neon', 2000); $('tip').hidden = true; }
       if (ev.stage === 'done') { const best = Math.max(game.total, store.get('pajatso.koko.best', 0)); game.record = game.total >= best && game.total > 0; store.set('pajatso.koko.best', best); }
       break;
@@ -127,7 +129,7 @@ function hud() {
     $('bang')?.addEventListener('pointerdown', ev => { ev.stopPropagation(); game.shove(); });
   }
   document.documentElement.style.setProperty('--mood', ladder(game.stage === 'charge' ? game.charge - 1 : game.stage === 'fever' ? Math.floor((game.mult - 1) * 4 / 7) : 4, st.time));
-  if (game.stage === 'done' && game.t > 3 && $('end').hidden) { $('endWon').textContent = game.total; $('endNote').textContent = game.record ? 'Your best night yet' : `Best ${store.get('pajatso.koko.best', 0)}`; $('endMore').textContent = game.tokenOut ? `×${Math.max(T.avalancheX, game.mult)} avalanche · ${game.poured} won in the fever` : 'The token stayed on the edge. So close.'; $('end').hidden = false; $('again').focus({ preventScroll: true }); }
+  if (game.stage === 'done' && game.t > 3 && $('end').hidden) { $('endWon').textContent = game.total; $('endNote').textContent = game.record ? 'Your best haul yet' : `Best ${store.get('pajatso.koko.best', 0)}`; $('endMore').textContent = game.tokenOut ? `×${Math.max(T.avalancheX, game.mult)} avalanche · ${game.poured} won in the fever` : 'The token stayed on the edge. So close.'; $('end').hidden = false; $('again').focus({ preventScroll: true }); }
   // a phone that cannot keep up gives away sharpness first, then the glow
   if (st.started && !st.paused && document.visibilityState === 'visible' && step < 2 && !params.has('q')) {
     frames++; if (dt > 0.03) slowFrames++;
@@ -135,13 +137,13 @@ function hud() {
   }
 }
 function fresh() {
-  game = new Koko({ seed: params.get('seed') ? Number(params.get('seed')) : Date.now() % 1e9 });
+  game = new Slayer({ seed: params.get('seed') ? Number(params.get('seed')) : Date.now() % 1e9 });
   view.restart(game.L); $('end').hidden = true; $('paused').hidden = true; table.st.paused = false; table.st.power = 0; lastHud = '';
 }
 $('again').addEventListener('click', fresh); $('restart').addEventListener('click', fresh);
 
 // the seam: `skip(stage)` plays the machine itself up to a stage
-window.__kk = {
+window.__cs = {
   get game() { return game; }, view, table, T, get kit() { return kit; },
   debug: {
     pull: p => game.pull(p),
