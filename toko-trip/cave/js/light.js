@@ -5,7 +5,7 @@
 // hole can I see, how much comes up off the lit water, is the lantern near, and
 // what is left. That is also why it is cheap enough for a headset.
 import * as THREE from 'three';
-import { SUN, HOLE, ISLE, WATER, LAMP, LINE, MID, HALOS, LOOK, RINGS, uTime, rng, smooth } from './field.js?v=3';
+import { SUN, HOLE, ISLE, WATER, LAMP, LINE, MID, HALOS, LOOK, RINGS, uTime, rng, smooth } from './field.js?v=4';
 import { noise, NOISE } from '../../cove/js/shade.js?v=2';
 const { uniform, uniformArray, float, vec2, vec3, vec4, texture, positionWorld, cameraPosition, mix, smoothstep, max, min, abs, exp, sin, cos, atan, dot, normalize, length } = THREE.TSL;
 
@@ -14,7 +14,7 @@ const KEYS = {
   beam:  [[7.6, 6.7, 5.0],       [0.230, 0.330, 0.520]],     // the shaft itself
   sky:   [[27.0, 28.5, 29.0],    [0.620, 0.950, 1.600]],     // the rest of the hole
   pool:  [[2.30, 5.20, 4.40],    [0.018, 0.125, 0.170]],     // up off the water
-  amb:   [[0.050, 0.052, 0.050], [0.0075, 0.0140, 0.0210]],
+  amb:   [[0.092, 0.090, 0.082], [0.0075, 0.0140, 0.0210]],
   lamp:  [[1.150, 0.560, 0.180], [0.820, 0.380, 0.115]],
   deep:  [[0.004, 0.062, 0.066], [0.0007, 0.0060, 0.0095]],  // the water's own colour, lit
   worms: [[0, 0, 0],             [0.020, 0.150, 0.185]],     // all of them together
