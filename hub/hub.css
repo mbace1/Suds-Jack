@@ -426,6 +426,13 @@ html[data-layout="list"] .cab.dark { opacity: .55; }
 
 #archive-block .count { margin-bottom: 4px; display: block; }
 
+/* Extras: a shelf, not a second floor. Three small covers across on a phone, six
+   on a desktop, a name and a way in. Notes still go in through #id/feedback. */
+html[data-layout="rack"] .rack.archived { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+@media (min-width: 860px) { html[data-layout="rack"] .rack.archived { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 18px; } }
+html[data-layout="rack"] .rack.archived :is(.tagline, .best, .controls, .caret, .btn.ghost) { display: none; }
+html[data-layout="rack"] .rack.archived .cab-link { min-width: 44px; font-size: 12px; letter-spacing: .04em; line-height: 1.25; }
+
 /* the controller's cursor. It has to be visible on its own — a pad user is
    not necessarily a keyboard user, so :focus-visible may never fire for them */
 .cab.sel, .sketch.sel {

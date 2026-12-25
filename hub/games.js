@@ -1,9 +1,10 @@
 // The arcade catalogue — one entry per playable thing on the site.
 //
-// `status` 'active' (being worked on) or 'archived' (finished or set down —
-//          still playable, listed further down, and not competing for
-//          attention with the live work). One word to move a game between
-//          the two; nothing else changes.
+// `status` 'active': on the floor. ONE cabinet a game (owner, 2026-12-25:
+//          "tidy suds hub, can add extras to the bottom").
+//          'extra': another version of a game that is on the floor, or one
+//          that nobody is working on now. 'archived': finished or set down.
+//          Both are in Extras at the foot of the page, small and playable.
 // `tagline` what the game is, 110 characters at most. The rack shows two
 //          lines of it, about 65 characters, so those have to say it alone.
 // `note`   what a player would notice in the newest version, or why a cabinet
@@ -32,7 +33,7 @@
 
 export const GAMES = [
   {
-    id: 'optionc-lab', hubHome: 'native', title: 'PIRITORI · NIGHT SHIFT C.19', status: 'active',
+    id: 'optionc-lab', hubHome: 'native', title: 'PIRITORI · NIGHT SHIFT C.19', status: 'extra',
     path: 'piritori-c17/web/crew-run/?release=19', inRepo: true, pad: 'native', accent: '#9aebc7', art: 'tacticsyard',
     tagline: 'Choose your crew. Bring someone home. Live with the aftermath.',
     lineage: 'Kallio 2003 · Dream Loop crew pilot', tags: ['3D', 'tactics', 'prototype'],
@@ -50,7 +51,7 @@ export const GAMES = [
     },
   },
   {
-    id: 'concrete', title: 'CONCRETE', status: 'active', path: 'concrete/',
+    id: 'concrete', title: 'CONCRETE', status: 'extra', path: 'concrete/',
     inRepo: true, pad: 'native', accent: '#dafa45', art: 'warehouse',
     score: { key: 'concrete-best', fmt: 'points' },
     tagline: 'Two minutes in an empty warehouse. Find a line, hit the rail, and land the combo.',
@@ -100,23 +101,23 @@ export const GAMES = [
     id: 'sudsjack',
     score: { key: 'sudsJack.horizon.best', fmt: 'points' },
     fi: {
-      tagline: 'Surffaa saippuapalalla pitkin baaritiskiä. Nappaa hohtava kupla ja väistä töhnä.',
-      controls: '← → ohjaa · Väli hyppää · kosketus: vedä ohjataksesi, pyyhkäise ylös hypätäksesi · ohjain toimii',
-      note: 'v7: kokonaan uusi. Saippuajoki baaritiskillä, musiikki ja lento jokaisen aallon lopussa.',
+      tagline: 'Pidä pohjassa ja leiju. Nappaa kultarengas. Ylitä toiselle puolelle.',
+      controls: '← → ohjaa · Väli hyppää, pohjassa leijut, ilmassa napautus pysäyttää · ↓ syöksy · N vaihtaa bändin · kosketus ja ohjain toimivat',
+      note: 'v10: leijuva hyppy. Suljetussa renkaassa korkea hyppy vie toiselle puolelle. Kolme bändiä kokeiltavana.',
     },
     ja: {
-      tagline: '石けんに乗ってバーカウンターの川をすべる。光る泡を追い、汚れをよけろ。',
-      controls: '← → 移動 · スペース ジャンプ · タッチ：ドラッグで操作、上フリックでジャンプ · パッド対応',
-      note: 'v7：全面リニューアル。カウンターを流れる石けんの川、音楽、ウェーブの最後の大ジャンプ。',
+      tagline: '長押しでふわりと浮き、金の輪を取り、輪の中を飛び抜けて反対側へ。',
+      controls: '← → 移動 · スペース ジャンプ、長押しで浮く、空中で押すと止まる · ↓ 急降下 · N バンド切替 · タッチ／パッド対応',
+      note: 'v10：浮くジャンプ。閉じた輪では高く跳ぶと反対側へ渡れる。曲は三種類から選べる。',
     },
     pad: 'native',
     status: 'active',
-    note: 'v7: all new. A river of soap along the bar, music, and a flight at the end of every wave.',
+    note: 'v10: the floaty jump. In a closed ring, jump high enough and you land on the far side. Three bands to try.',
     title: 'Suds Jack',
-    tagline: 'Surf a bar of soap down a river along the bar. Chase the lit bubble, and mind the grime.',
-    lineage: 'Bomb Jack × Tempest × Tiny Wings',
-    tags: ['arcade', 'surf', 'three.js'],
-    controls: '← → steer · Space jumps · touch: drag to steer, flick up to jump · pad works too',
+    tagline: 'Hold to float. Take the gold ring. Cross to the far side.',
+    lineage: 'Geometry Wars × Bomb Jack × Tempest',
+    tags: ['arcade', 'abstract', 'three.js'],
+    controls: '← → steer · Space jumps, hold to float, tap in the air to hang · ↓ dive · N changes the band · touch and pad work too',
     path: 'sudz/',
     inRepo: true,
     accent: '#22e0e8',
@@ -170,7 +171,7 @@ export const GAMES = [
       note: 'v268：プレイ履歴に「どう遊んでいるか」が出る。どこでやめたか、何を取り逃したか。',
     },
     pad: 'native',
-    status: 'active',
+    status: 'extra',
     note: 'v268: RUN HISTORY has a HOW YOU PLAY panel now: where you stop, and what you walk past.',
     title: 'Toko Drop',
     tagline: 'Twin-stick swarm survival. The gels dodge your lanes, school like fish, and burst into revenge rings.',
@@ -197,7 +198,7 @@ export const GAMES = [
       note: 'v3.9：LEVELSに18ステージ。Rushはアーケード筐体のひとつになり、ボスは真っ二つになって倒れる。',
     },
     pad: 'native',
-    status: 'active',
+    status: 'extra',
     note: 'v3.9: LEVELS holds 18 levels, Rush is one of the arcade cabinets, and a boss dies cut in two.',
     title: 'Toko Drop — Godot',
     tagline: 'The Toko Drop swarm rebuilt in Godot: jelly that light passes through, and 18 levels.',
@@ -550,7 +551,7 @@ export const GAMES = [
       note: 'v40：こちらに少し向いて走るので顔が見える。コントローラーでポーズもできる。',
     },
     pad: 'native',
-    status: 'active',
+    status: 'extra',
     note: 'v40: he runs turned toward you, so you can see his face, and pause works on a pad.',
     title: 'Eeri (Godot)',
     tagline: 'Eeri\'s worksite rebuilt in Godot, with real light and shadows. Twelve levels in four worlds.',
@@ -743,7 +744,7 @@ export const GAMES = [
       controls: 'コントローラーまたはキーボード · 横画面',
       note: 'v4、8月の版：ブラウザ版はその後も進んでいる。115MBあるので読み込みに少しかかる。',
     },
-    status: 'active',
+    status: 'extra',
     note: 'v4, from August: the browser game has moved on since. It is a 115 MB download, so give it a moment.',
     title: 'Piritori → Eden · Godot',
     tagline: 'An older, seven-day version of Piritori for a big screen and a gamepad.',

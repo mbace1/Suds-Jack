@@ -8,6 +8,65 @@
   release number shown by the arcade.
 -->
 
+## v10 — 2026-12-26
+
+**The jump is the game now, as it is in Bomb Jack.** You could always jump; now
+it is where the points are.
+
+- **Hold and it goes high, and floats down.** Let go early and it is a hop. Tap in
+  the air and you hang there; press down and you dive, and whatever stands next to
+  where you hit goes too. The ring under you shows where you will land, and the
+  light round it how much air you have left. Rings give some back.
+- **Across.** Where the web is shut, a high jump goes through the middle and lands
+  you on what was the ceiling, and the world rolls round to put it under you.
+  Three waves in seven are shut now, the first of them wave 2.
+- **New phrases**: a long float down a line of rings, one side to the other, straight
+  across, hopping from pinwheel to pinwheel, a cloud to pick a way through, and
+  traffic in the air. A gold ring caught in the air lifts you to the next.
+- **A miss costs half the chain, not all of it**, so the high one is worth going for.
+- **Three bands to try**: BLEND (a surf guitar over the machines), ELECTRO (v9's) and
+  SURF (the whole band). The button under the sound switch, N, or Y on a pad.
+- Doing nothing lasts about half a minute. Jumping well pays ten times what staying
+  on the floor does and twice what hammering the button does.
+
+## v9 — 2026-12-25
+
+**The web is alive, and the music is played by you.** Owner: "Suds Jack shouldn't just always have a flat
+floor, but rather a varied shape that lives. Look at Tempest for reference. Also look at Rez and Rez Infinite as a
+sort of quality goal and competition."
+
+- **The floor is a web that bends, rolls and shuts.** Bowls, pipes, vees, castles, a barrel you ride on top of. You see the
+  next shape coming down the road, and it breathes while you are on it.
+- **Two waves in seven are closed rings.** No ends: keep going right and you come round from the left.
+- **The great wave opens it all out** under your flight, and it has folded into its new shape before you land.
+- **A figure at the end of the road, made of 18,000 points of light,** one a wave. It gathers out of the dust, keeps the
+  beat, and flies apart past you when you are thrown.
+- **New music, and you are in it.** One electronic track with a movement for every wave. Every ring you take is a note, in key and on
+  the beat. The chain adds the layers: lose it and the track falls back to its kick drum. The flight is the break, the
+  landing is the drop.
+- **The light keeps the beat too:** a line runs up the web on every kick, and you gain a hoop for every other step of the chain.
+
+## v8 — 2026-12-25
+
+**Geometry Wars meets Bomb Jack, and nothing in it is a picture of anything.**
+The owner on v7: the gameplay is close, the visuals are made up. Then on the
+first v8, which still had a little man in a cape: it shouldn't have a character
+but should be abstract. The rules are the same rules to the last number.
+
+- **You are a splinter of light held in two arcs.** The arcs are shut on the grid,
+  fling open when you glide, turn over in a jump, and fill with gold as the
+  charge does. The line behind you keeps the shape of the jump you just made.
+- **The grid.** Glowing on black, and everything shakes it: a landing dents it, a
+  gold ring throws a wave through it, a full charge rolls one to the horizon.
+- **Rings.** Cyan ones pay; exactly one burns gold, and only it builds the chain.
+- **What hurts is sharp**: pinwheels to land on, spikes to go round, arrowheads at
+  head height. The ring in every colour throws you up to the high ones.
+- **Everything bursts** into sparks, hundreds of them, each a line as long as it
+  is fast.
+- **Seven figures on the horizon**, one a wave, drawn in as the wave begins: a
+  prism, a spiral, a lattice, a sun, an arc, a star, an orbit.
+- The river's rush is out of the sound. The music and the effects are v7's.
+
 ## v7 — 2026-12-23
 
 **The river along the bar.** The Horizon Mesh had good bones and no picture: a

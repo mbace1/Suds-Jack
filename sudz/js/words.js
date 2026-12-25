@@ -4,27 +4,28 @@
 // The language: ?lang=, then the one chosen on the arcade, then the browser's.
 (() => {
   const T = {
-    'Surf the bar. Mind the grime.': ['Surffaa baaritiskillä. Varo likaa.', 'バーをサーフィン。汚れに注意'],
+    'Take the gold ring. Dodge anything sharp.': ['Nappaa kultainen rengas. Väistä terävät.', '金の輪を取れ。とがったものはよけろ'],
     'steer': ['ohjaa', '左右'], 'jump': ['hyppää', 'ジャンプ'],
-    'Drag to steer. Flick up to jump.': ['Ohjaa vetämällä. Hyppää pyyhkäisemällä ylös.', 'なぞって左右、上にはじいてジャンプ'],
-    'The {lit} bubble builds your chain': ['{lit} kupla kasvattaa ketjua', '{lit}泡でチェインが伸びる'], 'lit': ['Hohtava', '光る'],
-    'Land on grime. Jump off the foam.': ['Hyppää lian päälle. Ponnista vaahdosta.', '汚れは踏む。泡の波で跳ぶ'],
+    'hold to float': ['pidä pohjassa ja leiju', '長押しで浮く'], 'dive': ['syöksy', '急降下'],
+    'Drag to steer. Flick up and hold to float. Tap to hang. Flick down to dive.': ['Ohjaa vetämällä. Pyyhkäise ylös ja pidä: leijut. Napauta: jäät ilmaan. Pyyhkäise alas: syöksyt.', 'なぞって左右、上にはじいて押さえると浮く。タップで空中停止、下にはじいて急降下'],
+    'The {lit} ring builds your chain': ['{lit} rengas kasvattaa ketjua', '{lit}輪でチェインが伸びる'], 'gold': ['Kultainen', '金の'],
+    'In a ring, jump right across to the other side.': ['Renkaassa voit hypätä suoraan vastapuolelle.', '輪の中では向こう側まで跳べる'],
     'PLAY': ['PELAA', 'プレイ'], 'PLAY AGAIN': ['UUDESTAAN', 'もう一度'],
     'BEST': ['PARAS', 'ベスト'], 'best {n}': ['paras {n}', 'ベスト {n}'],
     'WAVE {n}': ['AALTO {n}', 'ウェーブ{n}'], 'wave {n}': ['aalto {n}', 'ウェーブ{n}'],
     'A NEW BEST, WAVE {n}': ['UUSI ENNÄTYS, AALTO {n}', '新記録、ウェーブ{n}'],
-    'WASHED UP ON WAVE {n}': ['HUUHTOUDUIT RANTAAN, AALTO {n}', 'ウェーブ{n}で流された'],
+    'DOWN ON WAVE {n}': ['PELI PÄÄTTYI, AALTO {n}', 'ウェーブ{n}でダウン'],
     '♪ on': ['♪ päällä', '♪ オン'], '♪ off': ['♪ pois', '♪ オフ'], 'Sound': ['Ääni', 'サウンド'], 'Pause': ['Tauko', '一時停止'],
-    'close!': ['läheltä!', 'ギリギリ！'], 'chain lost': ['ketju katkesi', 'チェイン切れ'],
+    'close!': ['läheltä!', 'ギリギリ！'], 'half the chain': ['puolet ketjusta', 'チェイン半減'], 'ACROSS!': ['TOISELLE PUOLELLE!', '向こう側へ！'], 'Change the music': ['Vaihda musiikki', '音楽を変える'],
     'FLICK UP!': ['PYYHKÄISE YLÖS!', '上にはじけ！'], 'A!': ['A!', 'A！'], 'SPACE!': ['VÄLILYÖNTI!', 'スペース！'],
-    'drag to the lit bubble': ['vedä hohtavaan kuplaan', 'なぞって光る泡へ'],
-    'steer to the lit bubble': ['ohjaa hohtavaan kuplaan', '光る泡へ向かえ'],
-    '← → to the lit bubble': ['← → hohtavaan kuplaan', '← → で光る泡へ'],
+    'drag to the gold ring': ['vedä kultaiseen renkaaseen', 'なぞって金の輪へ'],
+    'steer to the gold ring': ['ohjaa kultaiseen renkaaseen', '金の輪へ'],
+    '← → to the gold ring': ['← → kultaiseen renkaaseen', '← → で金の輪へ'],
     'HOLD ON': ['PIDÄ KIINNI', 'つかまれ'], 'PERFECT FLIGHT': ['TÄYDELLINEN LENTO', '完璧な飛行'],
-    'FULL OF SUDS': ['TÄYNNÄ VAAHTOA', '泡が満タン'], 'jump: landing washes the river': ['hyppää: lasku pesee joen', 'ジャンプの着地で川を洗う'],
-    'WASH!': ['PESU!', '洗浄！'],
-    'HAPPY HOUR': ['ILOINEN TUNTI', 'ハッピーアワー'], 'PINK SOAP': ['PINKKI SAIPPUA', 'ピンクの石けん'], 'LAST ORDERS': ['VIIMEISET TILAUKSET', 'ラストオーダー'],
-    'GRAPEFRUIT': ['GREIPPI', 'グレープフルーツ'], 'BLUE MONDAY': ['SININEN MAANANTAI', 'ブルーマンデー'], 'ACID WASH': ['HAPPOPESU', 'アシッドウォッシュ'], 'LOCK-IN': ['OVET LUKKOON', '閉店後'],
+    'FULL CHARGE': ['TÄYSI LATAUS', 'チャージ満タン'], 'jump: landing clears the grid': ['hyppää: lasku tyhjentää ruudukon', 'ジャンプの着地で全部吹き飛ばす'],
+    'BOOM!': ['PAM!', 'ドカン！'],
+    'PRISM': ['PRISMA', 'プリズム'], 'SPIRAL': ['SPIRAALI', 'らせん'], 'LATTICE': ['HILA', '格子'], 'SUN': ['AURINKO', '太陽'],
+    'ARC': ['KAARI', '弧'], 'STAR': ['TÄHTI', '星'], 'ORBIT': ['KIERTORATA', '軌道'],
   };
   const pick = l => { l = String(l || '').slice(0, 2).toLowerCase(); return ['en', 'fi', 'ja'].includes(l) ? l : ''; };
   let saved = ''; try { saved = localStorage.getItem('sudsJackHubLang'); } catch { /* private mode */ }
@@ -37,5 +38,5 @@
   for (const n of document.querySelectorAll('[data-say]')) n.textContent = tell(n.dataset.say);
   for (const n of document.querySelectorAll('[data-label]')) n.setAttribute('aria-label', tell(n.dataset.label));
   const lit = document.getElementById('say-lit');
-  if (lit) { const [a, b] = tell('The {lit} bubble builds your chain').split('{lit}'), m = document.createElement('b'); m.textContent = tell('lit'); lit.replaceChildren(a, m, b); }
+  if (lit) { const [a, b] = tell('The {lit} ring builds your chain').split('{lit}'), m = document.createElement('b'); m.textContent = tell('gold'); lit.replaceChildren(a, m, b); }
 })();

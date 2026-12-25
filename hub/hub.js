@@ -23,11 +23,11 @@ function relink() {
 // art.js and a cabinet appears. Feedback is the same panel everywhere, tagged
 // with which game it came from, and goes out through hub/feedback.js.
 
-import { GAMES, SKETCHES } from './games.js?v=314';
-import { drawMarquee } from './art.js?v=31';
+import { GAMES, SKETCHES } from './games.js?v=315';
+import { drawMarquee } from './art.js?v=32';
 import * as feedback from './feedback.js?v=13';
 import * as topics from './topics.js?v=13';
-import { LANGS, t, gameText, setLang, getLang, preferred, remember } from './i18n.js?v=12';
+import { LANGS, t, gameText, setLang, getLang, preferred, remember } from './i18n.js?v=13';
 import { watchPad, padPresent } from './pad.js?v=10';
 import * as room from './arcade.js?v=6';
 import { createAttract } from './attract.js?v=1';
@@ -976,10 +976,12 @@ const newestFirst = list => !updated ? list : list
   .sort((a, b) => (a.d === b.d ? a.i - b.i : a.d < b.d ? 1 : -1))
   .map(x => x.g);
 const active = () => {
-  const a = newestFirst(onFloor().filter(g => g.status !== 'archived'));
+  const a = newestFirst(onFloor().filter(g => g.status === 'active'));
   return vrHere ? [...a.filter(g => g.vr), ...a.filter(g => !g.vr)] : a;
 };
-const archived = () => newestFirst(onFloor().filter(g => g.status === 'archived'));
+// everything else, small, at the foot of the page: other versions of a game
+// that is on the floor, and what is finished or set down
+const archived = () => newestFirst(onFloor().filter(g => g.status !== 'active'));
 
 const setText = (sel, key) => {
   const n = document.querySelector(sel);

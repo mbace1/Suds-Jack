@@ -1,9 +1,9 @@
 {
   "sudsjack": {
-    "v": "7",
-    "n": 7000,
+    "v": "10",
+    "n": 10000,
     "from": "VERSIONS.md",
-    "d": "2026-12-24T11:34"
+    "d": "2026-12-25T23:30"
   },
   "tokodrop": {
     "v": "268",
@@ -86,7 +86,8 @@
   "tokomove": {
     "v": "5.1",
     "n": 5001,
-    "from": "VERSIONS.md"
+    "from": "VERSIONS.md",
+    "d": "2026-12-25T22:36"
   },
   "tinyhawk": {
     "v": "6",
