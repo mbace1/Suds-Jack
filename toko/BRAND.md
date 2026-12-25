@@ -739,20 +739,12 @@ it goes live only once the owner has seen it at size and approved it.
 *"makes sense but isn't necessary since the mask already establishes that"*) —
 Toko anchors every Radio Free film, and the mask is the credit.
 
-**The social kit is not to this canon yet.** The Toko Midori profile, X header
-and banners (`branding/toko-midori/` on the `branding/toko-rfh-socials`
-branch, 2026-10-14) use the right face — it was made from the master file and
-matches the trace at 0.979 IoU — but break three rules around it:
-
-1. **A shadow inside the mark** — black under the face on the profile, a
-   magenta offset under a green face on the X header. That is two colours in
-   the mark (§7).
-2. **The green is not a carrier.** It measures `#44FF88`; the brand's green is
-   `#12783a`, and the owner's references are the colour guide.
-3. **The name is set in a stock sans**, not the drawn logotype (§4).
-
-The fix is small: the same pictures without the shadow, in a carrier colour,
-with the name drawn by `drawLockup`.
+**The social pictures** (`branding/toko-midori/`) are drawn by this folder's
+own modules since 2026-12-25: `branding/make-toko.cjs`. The profile is the white
+face on magenta and nothing else; every banner is the logo on black beside a
+wall of the ten colours, one face and one ground to a tile (the X header has the
+name alone, since the profile face lands right under it). The first set (green,
+a shadow under the face, the name in a stock sans) is only in the git history.
 
 ---
 

@@ -30,28 +30,8 @@ def text(d,xy,s,size,fill,anchor='mm',maxw=None):
     while maxw and f.getlength(s)>maxw: size-=2; f=ImageFont.truetype(BOLD,size)
     d.text(xy,s,font=f,fill=fill,anchor=anchor)
 
-# ===== TOKO MIDORI (green carrier: #1c4a38 / #44ff88 from repo CSS, magenta accent) =====
-TG,TL,TM,INK=hexc('#1c4a38'),hexc('#44ff88'),hexc('#f0027f'),hexc('#0c0c0e')
-T=O+'toko-midori/'
-c=Image.new('RGBA',(1080,1080),TG+(255,)); d=ImageDraw.Draw(c)
-d.ellipse((90,90,990,990),fill=hexc('#235c45'))
-put(c,face(640,TL),540,560,shadow=INK,off=14); c.save(T+'profile-1080.png'); circ(T+'profile-1080.png',T+'profile-circle-preview.png')
-games=['g_neonronin-samurai-cover.216c70d9.png','g_tokotrip-jetty.caa95d4c.png','g_piritori-interior-toko.552c6ff7.png','g_og.jpg']
-def toko_banner(W,H,sx,sy,sw,sh,name):
-    c=Image.new('RGBA',(W,H),INK+(255,))
-    n=len(games); tw=W//n
-    for i,g in enumerate(games):
-        t=cover(R+g,tw+2,H); t=Image.blend(t,Image.new('RGBA',t.size,TG+(255,)),0.55); c.paste(t,(i*tw,0))
-    ov=Image.new('RGBA',(W,H),(0,0,0,0)); od=ImageDraw.Draw(ov)
-    od.rectangle((sx,sy+int(sh*.08),sx+sw,sy+int(sh*.92)),fill=INK+(215,)); c.alpha_composite(ov)
-    fh=int(sh*.62); f=face(int(fh*m.width/m.height),TL); put(c,f,sx+int(sh*.12)+f.width//2,sy+sh//2,shadow=TM,off=max(4,fh//40))
-    d=ImageDraw.Draw(c); tx=sx+int(sh*.24)+f.width
-    text(d,(tx,sy+int(sh*.42)),'TOKO MIDORI GAMES',int(sh*.16),TL,'lm',maxw=sx+sw-tx-int(sh*.08))
-    text(d,(tx,sy+int(sh*.64)),'free arcade games in your browser · GO MAKE YOUR OWN',int(sh*.065),(235,235,235),'lm',maxw=sx+sw-tx-int(sh*.08))
-    c.convert('RGB').save(T+name)
-toko_banner(1500,500,40,0,1420,500,'x-header-1500x500.png')
-toko_banner(2560,1440,507,508,1546,423,'youtube-2560x1440.png')
-toko_banner(1920,1080,120,240,1680,600,'generic-1920x1080.png')
+# Toko Midori's own pictures are made by make-toko.cjs (from toko/js, 2026-12-25).
+TM=hexc('#f0027f')
 
 # ===== RADIO FREE HELSINKI =====
 OC,MG,NI=hexc('#e3a33a'),hexc('#f0027f'),hexc('#0d0f16')
@@ -101,7 +81,7 @@ rfh_banner(1500,500,520,60,900,300,'x-header-1500x500.png',align='r')
 rfh_banner(2560,1440,507,508,1546,423,'youtube-2560x1440.png')
 rfh_banner(1920,1080,140,260,1640,560,'generic-1920x1080.png')
 # safe-area overlays
-for dd in (T,F):
+for dd in (F,):
     y=Image.open(dd+'youtube-2560x1440.png').convert('RGBA'); o=ImageDraw.Draw(y)
     o.rectangle((507,508,2053,931),outline=(255,0,0),width=6); o.rectangle((0,0,2559,1439),outline=(0,160,255),width=6)
     text(o,(1280,960),'1546×423 safe area (all devices)',36,(255,60,60),'mt'); y.convert('RGB').save(dd+'youtube-safe-area-check.png')
