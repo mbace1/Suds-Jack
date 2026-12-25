@@ -42,10 +42,10 @@ Math.random = ((a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a
 
 const at = (p) => new URL(p, ROOT).href;
 const THREE = await import(MAP['three/webgpu']);
-const { Actors } = await import(at('js/render/actors.js?v=198'));
-const { LOOKS } = await import(at('js/render/looks/index.js?v=198'));
-const { createWorld, step, api } = await import(at('js/sim/world.js?v=198'));
-const { TUNING: T } = await import(at('js/tuning.js?v=198'));
+const { Actors } = await import(at('js/render/actors.js?v=199'));
+const { LOOKS } = await import(at('js/render/looks/index.js?v=199'));
+const { createWorld, step, api } = await import(at('js/sim/world.js?v=199'));
+const { TUNING: T } = await import(at('js/tuning.js?v=199'));
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };

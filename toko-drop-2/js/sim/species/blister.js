@@ -10,13 +10,13 @@
 //
 // g.s.shell is the bubble's hits left (the look reads it, bubbla's look).
 // Numbers: js/tuning/species/blister.js. Seeded: w.rng only.
-import { rage, range, toHero } from './bosskit.js?v=198';
+import { rage, range, toHero } from './bosskit.js?v=199';
 
 export default {
   init(w, g, api) {
     const S = api.S(g), s = g.s;
     s.shell = S.shell; s.bareT = 0; s.clock = w.rng.next() * Math.PI * 2;
-    s.blowT = range(w, S.blow.every) * 0.6; s.panicT = 0; s.bubbles = [];
+    s.blowT = range(w, S.blow.every) * 0.6; s.panicT = 0; s.bubbles = []; s.gate = 0;
     s.enraged = false;
   },
 
@@ -42,6 +42,10 @@ export default {
     if (s.shell <= 0) {
       // bare: it backs off slowly, wobbling side to side, firing fast
       s.bareT -= dt;
+      // v199 (`gates`, a campaign room's own: LANCE): shares of its health where the bubble closes at once, so a fight
+      // is that many bubbles to break however hard you hit. Its health holds on the line
+      const line = S.gates?.[s.gate] * g.maxHp;
+      if (g.isBoss && g.hp <= line) { g.hp = Math.ceil(line); s.gate++; s.bareT = 0; }
       const sp = S.panic.speed * g.speedMult, side = Math.sin(s.clock * 2.4);
       g.vx = (-ux * 0.5 - uz * side) * sp;
       g.vz = (-uz * 0.5 + ux * side) * sp;

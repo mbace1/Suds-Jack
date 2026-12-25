@@ -56,7 +56,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=198';
+import { TUNING } from '../js/tuning.js?v=199';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -1375,7 +1375,7 @@ async function drive(cdp, base) {
         // the first quota room on a shaped floor (a plain rectangle is the world's own floor: no region)
         const Q = ORDER.findIndex((id) => { const L = JSON.parse(readFileSync(join(ROOT, 'levels', `${id}.json`), 'utf8')), sh = L.arena.shapes; return L.goal.type === 'quota' && (sh.length > 1 || sh[0].kind !== 'rect'); });
         const QID = ORDER[Q], QLV = JSON.parse(readFileSync(join(ROOT, 'levels', `${QID}.json`), 'utf8'));
-        const qr = Math.floor(Q / COLS), qc = Q % COLS, QRIGHT = ROWS[qr][qc + 1], QDOWN = ROWS[qr + 1]?.[qc + 1];   // the grid's rows are staggered: down is one column on
+        const qr = ROWS.findIndex((r) => r.includes(QID)), QRIGHT = ORDER[Q + 1];   // v199: the rows are as long as their worlds, and two lines on a phone: DOWN is measured on the page, below
         const graded = Object.fromEntries(ORDER.slice(0, Q).map((id) => [id, { grade: 'C' }]));
         const camp = await evaluate(`(async () => { const t = __toko; localStorage.setItem('toko2.campaign', JSON.stringify(${JSON.stringify(graded)})); t.toMenu();
           [...document.querySelectorAll('#menu .item')].find((b) => b.querySelector('.label')?.textContent === 'CAMPAIGN').click();
@@ -1384,7 +1384,10 @@ async function drive(cdp, base) {
           const tiles = [...document.querySelectorAll('#menu .tile')], ui = t.ui;
           const r = { tiles: tiles.length, open: tiles.filter((x) => !x.classList.contains('off')).map((x) => x.dataset.id), route: !!document.querySelector('#menu canvas.route'),
             focus: ui.buttons[ui.focusIndex]?.dataset.id };
-          ui._dir(1, 0); r.right = ui.buttons[ui.focusIndex]?.dataset.id; ui._dir(0, 1); r.down = ui.buttons[ui.focusIndex]?.dataset.id; ui._dir(0, -1); ui._dir(-1, 0);
+          ui._dir(1, 0); r.right = ui.buttons[ui.focusIndex]?.dataset.id;
+          { const box = (x) => x.getBoundingClientRect(), A = box(ui.buttons[ui.focusIndex]), under = tiles.filter((x) => box(x).top > A.top + 4), top = Math.min(...under.map((x) => box(x).top)), mid = (x) => box(x).left + box(x).width / 2;
+            r.want = under.filter((x) => box(x).top < top + 4).sort((a, b) => Math.abs(mid(a) - A.left - A.width / 2) - Math.abs(mid(b) - A.left - A.width / 2))[0]?.dataset.id; }
+          ui._dir(0, 1); r.down = ui.buttons[ui.focusIndex]?.dataset.id; ui._dir(0, -1); ui._dir(-1, 0);
           // a tile opens the room's card; START is the way in
           tiles.find((x) => x.dataset.id === '${QID}').click();
           await new Promise((r) => setTimeout(r, 100));
@@ -1419,7 +1422,7 @@ async function drive(cdp, base) {
         await evaluate(`(async () => { [...document.querySelectorAll('#menu .item')].find((b) => b.querySelector('.label')?.textContent === 'ROOMS')?.click(); for (let i = 0; i < 60 && !document.querySelector('#menu .grid .tile'); i++) await new Promise((r) => setTimeout(r, 100)); })()`);
         const after = await evaluate(`({ state: __toko.state, fault: document.getElementById('fault')?.hidden ? null : document.getElementById('fault')?.textContent?.slice(0, 300), vis: document.visibilityState, frames: __toko.frames - ${fWait}, grade: document.querySelector('#menu .tile[data-id="${QID}"] .grade')?.textContent, focus: document.querySelector('#menu .tile.focus')?.dataset.id, saved: JSON.parse(localStorage.getItem('toko2.campaign') || '{}')['${QID}'] })`);
         if (camp.tiles !== ORDER.length || camp.open.join() !== ORDER.slice(0, Q + 1).join() || !camp.route) fail(`the grid is not ${ORDER.length} tiles with the rooms up to ${QID} open (${JSON.stringify(camp)})`);
-        if (camp.focus !== QID || camp.right !== QRIGHT || camp.down !== QDOWN) fail(`the grid does not start on the next room or the pad does not walk it in 2-D (${camp.focus} → ${camp.right} → ${camp.down}; want ${QID} → ${QRIGHT} → ${QDOWN})`);
+        if (camp.focus !== QID || camp.right !== QRIGHT || !camp.want || camp.down !== camp.want) fail(`the grid does not start on the next room or the pad does not walk it in 2-D (${camp.focus} → ${camp.right} → ${camp.down}; want ${QID} → ${QRIGHT} → ${camp.want})`);
         if (camp.card?.title !== QLV.name || camp.card.tiers !== 6 || !camp.card.chart || camp.card.state !== 'menu' || !camp.card.start) fail(`a tile does not open its card with its chart, six grade lines (S A B C, v157's D, F) and START in focus (${JSON.stringify(camp.card)})`);
         if (camp.state !== 'play' || camp.mode !== 'campaign' || !camp.region || !camp.rail) fail(`${QLV.name} did not start as a shaped room (${JSON.stringify(camp)})`);
         // v73: a room wears its world's look, the arcade world its rule comes from: that floor and the set round it.
@@ -1447,7 +1450,7 @@ async function drive(cdp, base) {
           r.tag = document.querySelector('#menu .hardtag')?.textContent ?? null;
           localStorage.setItem('toko2.hard', 'off'); return r; })()`);
         if (!hardCamp.btn || !hardCamp.red || hardCamp.title !== 'HARD PAIN' || hardCamp.open.join() !== ORDER[0] || hardCamp.tag !== 'HARD PAIN') fail(`the HARD switch does not give a red title and HARD PAIN with only the normally cleared room open, its card saying HARD PAIN (${JSON.stringify(hardCamp)})`);
-        // v54: the campaign's END — the room that makes all thirty-six through shows the end
+        // v54: the campaign's END — the room that makes them all through shows the end
         // screen (its title and the four grades' tally), and ROOMS goes on to the grid with its S tally
         await untilMenu();   // the room before has finished
         const allBut = Object.fromEntries(ORDER.filter((id) => id !== QID).map((id) => [id, { grade: 'S', pts: 1000 }]));
@@ -1466,7 +1469,7 @@ async function drive(cdp, base) {
           [...document.querySelectorAll('#menu .item')].find((b) => b.querySelector('.label')?.textContent === 'ROOMS')?.click();
           for (let i = 0; i < 40 && !document.querySelector('#menu .grid .tile'); i++) await new Promise((r) => setTimeout(r, 100));
           r.stally = document.querySelector('#menu h2 .stally')?.textContent ?? null; return r; })()`);
-        if (done.title !== 'CAMPAIGN CLEAR' || done.tally !== 5 || !/S \d+\/36/.test(done.stally ?? '')) fail(`clearing the last room does not show CAMPAIGN CLEAR with its tally, then the grid with its S count (${JSON.stringify(done)})`);
+        if (done.title !== 'CAMPAIGN CLEAR' || done.tally !== 5 || !new RegExp(`S \\d+/${ORDER.length}`).test(done.stally ?? '')) fail(`clearing the last room does not show CAMPAIGN CLEAR with its tally, then the grid with its S count (${JSON.stringify(done)})`);
         info.campaign = cend.res ? `${cend.res.grade} ${cend.res.kills}k` : '-';
         await evaluate(`localStorage.removeItem('toko2.campaign'); __toko.toMenu()`);
       }

@@ -7,12 +7,13 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=198';
-import WAVES from './tuning/waves.js?v=198';
-import PICKUPS from './tuning/pickups.js?v=198';
-import { SHOTS } from './tuning/shots.js?v=198';
-import MUSIC from './tuning/music.js?v=198';
-import CLEARED from './tuning/cleared.js?v=198';
+import { SPECIES } from './tuning/species/index.js?v=199';
+import WAVES from './tuning/waves.js?v=199';
+import PICKUPS from './tuning/pickups.js?v=199';
+import { SHOTS } from './tuning/shots.js?v=199';
+import MUSIC from './tuning/music.js?v=199';
+import { ENDING } from './tuning/ending.js?v=199';
+import CLEARED from './tuning/cleared.js?v=199';
 
 export const TUNING = {
   render: {
@@ -1434,13 +1435,25 @@ export const TUNING = {
       // round each other, and the grid has nothing to explain. And the two places no world of the
       // campaign wore: NEEDLE in the `sewer` (THE VEIN, with the stream down its middle) and the last
       // room, THE CORE, in the `core` — so every arcade world is somewhere in the campaign
-      { name: 'THE SURFACE', look: 'driveway', rail: 0x5555cc, base: [0.079, 0.079, 0.169], gridHi: [0.0, 0.55, 0.50], rule: null, rooms: [{ id: 'first-light' }, { id: 'high-ground' }, { id: 'three-rings', look: 'grid' }, { id: 'first-swarm' }, { id: 'hands-up' }, { id: 'gate-run' }] },
-      { name: 'THE WELL', look: 'river', rail: 0x33ccbb, base: [0.030, 0.105, 0.115], gridHi: [0.10, 0.70, 0.60], rule: 'current', rooms: [{ id: 'in-order' }, { id: 'eddy', look: 'grid' }, { id: 'the-sludge', look: 'grid' }, { id: 'flotsam', look: 'grid' }, { id: 'slug-run' }, { id: 'undertow' }] },
-      { name: 'THE VEIN', look: 'cistern', rail: 0xdd3344, base: [0.130, 0.030, 0.040], gridHi: [0.85, 0.16, 0.22], rule: 'sweep', rooms: [{ id: 'splitter' }, { id: 'clot', look: 'grid' }, { id: 'pulse', look: 'grid' }, { id: 'spike' }, { id: 'needle', look: 'sewer' }, { id: 'crossfire', look: 'grid' }] },
-      { name: 'THE VOID', look: 'deep', rail: 0x8866cc, base: [0.012, 0.012, 0.022], gridHi: [0.18, 0.10, 0.32], rule: 'dark', rooms: [{ id: 'the-pull', look: 'grid' }, { id: 'lights-out' }, { id: 'six-shots' }, { id: 'deep-end', look: 'grid' }, { id: 'orbit', look: 'grid' }, { id: 'siren', look: 'grid' }] },
-      { name: 'THE FOAM', look: 'ice', rail: 0x99ffee, base: [0.055, 0.105, 0.125], gridHi: [0.60, 1.00, 0.92], rule: 'slip', rooms: [{ id: 'rink', look: 'grid' }, { id: 'salmon' }, { id: 'pack-ice' }, { id: 'breath', look: 'grid' }, { id: 'skate' }, { id: 'bubble-bath', look: 'grid' }] },
-      { name: 'THE KILN', look: 'boiler', rail: 0xffaa33, base: [0.130, 0.060, 0.018], gridHi: [1.00, 0.62, 0.14], rule: 'updraft', rooms: [{ id: 'forge', look: 'grid' }, { id: 'anvil' }, { id: 'bellows' }, { id: 'crucible', look: 'grid' }, { id: 'boil-over', look: 'grid' }, { id: 'the-core', look: 'core' }] },
+      { name: 'THE SURFACE', look: 'driveway', rail: 0x5555cc, base: [0.079, 0.079, 0.169], gridHi: [0.0, 0.55, 0.50], rule: null, rooms: [{ id: 'first-light' }, { id: 'high-ground' }, { id: 'three-rings', look: 'grid' }, { id: 'first-swarm' }, { id: 'hands-up' }, { id: 'gate-run' }, { id: 'kerb', finale: 'curbking' }] },
+      { name: 'THE WELL', look: 'river', rail: 0x33ccbb, base: [0.030, 0.105, 0.115], gridHi: [0.10, 0.70, 0.60], rule: 'current', rooms: [{ id: 'in-order' }, { id: 'eddy', look: 'grid' }, { id: 'the-sludge', look: 'grid' }, { id: 'flotsam', look: 'grid' }, { id: 'slug-run' }, { id: 'undertow' }, { id: 'weir', finale: 'pike' }] },
+      { name: 'THE VEIN', look: 'cistern', rail: 0xdd3344, base: [0.130, 0.030, 0.040], gridHi: [0.85, 0.16, 0.22], rule: 'sweep', rooms: [{ id: 'splitter' }, { id: 'clot', look: 'grid' }, { id: 'pulse', look: 'grid' }, { id: 'needle', look: 'sewer' }, { id: 'crossfire', look: 'grid' }, { id: 'spike' }, { id: 'lance', finale: 'blister' }] },
+      { name: 'THE VOID', look: 'deep', rail: 0x8866cc, base: [0.012, 0.012, 0.022], gridHi: [0.18, 0.10, 0.32], rule: 'dark', rooms: [{ id: 'the-pull', look: 'grid' }, { id: 'lights-out' }, { id: 'six-shots' }, { id: 'siren', look: 'grid' }, { id: 'orbit', look: 'grid' }, { id: 'deep-end', look: 'grid', finale: 'angler' }] },
+      { name: 'THE FOAM', look: 'ice', rail: 0x99ffee, base: [0.055, 0.105, 0.125], gridHi: [0.60, 1.00, 0.92], rule: 'slip', rooms: [{ id: 'rink', look: 'grid' }, { id: 'salmon' }, { id: 'breath', look: 'grid' }, { id: 'bubble-bath', look: 'grid' }, { id: 'skate' }, { id: 'pack-ice', finale: 'berg' }] },
+      { name: 'THE KILN', look: 'boiler', rail: 0xffaa33, base: [0.130, 0.060, 0.018], gridHi: [1.00, 0.62, 0.14], rule: 'updraft', rooms: [{ id: 'forge', look: 'grid' }, { id: 'bellows' }, { id: 'crucible', look: 'grid' }, { id: 'anvil' }, { id: 'boil-over', look: 'grid', finale: 'kettle' }] },
+      // v199: THE LAST STAND: one room on a row of its own, with no rule: its own six stages, OMEGA, and the ending
+      { name: 'THE CORE', look: 'core', last: true, rail: 0xffcc55, base: [0.070, 0.060, 0.030], gridHi: [1.00, 0.80, 0.33], rule: null, rooms: [{ id: 'the-core', finale: 'omega' }] },
     ],
+    // v199 (owner, 24 Dec, "Go" to the 50-room plan): every world ends on its boss (`finale`: whose shape its tile
+    // wears), the one before the peak's a release. A finale is a DOOR, so nobody may be stuck at one for good (Sakurai
+    // §2): `fails` F's on it open the next world anyway. It stays ungraded, and nothing about it gets easier
+    door: { fails: 5 },
+    // v199: a room once open stays open, whatever the list does later (sim/director/campaign.js `keep`): a save writes
+    // down what it has opened, and every world it has crowned. A save from before v199 wrote neither: they are worked
+    // out from the list as it was then, world by world
+    was: [['first-light', 'high-ground', 'three-rings', 'first-swarm', 'hands-up', 'gate-run'], ['in-order', 'eddy', 'the-sludge', 'flotsam', 'slug-run', 'undertow'],
+      ['splitter', 'clot', 'pulse', 'spike', 'needle', 'crossfire'], ['the-pull', 'lights-out', 'six-shots', 'deep-end', 'orbit', 'siren'],
+      ['rink', 'salmon', 'pack-ice', 'breath', 'skate', 'bubble-bath'], ['forge', 'anvil', 'bellows', 'crucible', 'boil-over', 'the-core']],
     // A ROOM IS GRADED ON ITS SCORE (v51, owner 2026-10-27: "Campaign room
     // goals should be score based"; "F is a small but still challenging
     // score"). Its level's `tiers` are score lines S/A/B/C from bot play
@@ -2086,6 +2099,8 @@ export const TUNING = {
   flow: { deathBeat: 1.4, wonBeat: 2.8 },
   // a cleared campaign room's card: its stamp, its thump and its notes (tuning/cleared.js, js/cleared.js)
   cleared: CLEARED,
+  // the campaign's ending, over THE CORE's floor (tuning/ending.js, js/ending.js)
+  ending: ENDING,
 
   // HARDCADE's corpse fire, as 1.x had it (tuning.js:486-526, main.js:4390-4420):
   // only the biters (the species with a `revenge` dialect) and bosses bite,

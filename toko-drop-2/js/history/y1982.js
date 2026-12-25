@@ -3,7 +3,7 @@ import {
   TAU, R, rr, cv, sfx, g, box, dot, line, put, txt, art, gel, mk, add, bits, sweep, chunks,
   shot, spit, hurt, walk, aimOf, near, carve, thumb, blink, STOPS, big, rend, shatter, clamp, hyp, fl, ri, C2,
   once, touch,
-} from './core.js?v=198';
+} from './core.js?v=199';
 {
   const RED = [
       '....rrrr....',
