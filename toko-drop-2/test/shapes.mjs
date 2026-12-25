@@ -1,9 +1,9 @@
 // shapes.mjs — v197: a wave has a shape and a side (sim/director/shapes.js), and the worlds' own gels act sooner.
-import { TUNING as T } from '../js/tuning.js?v=198';
-import { createWorld, step, api } from '../js/sim/world.js?v=198';
-import { shapeFor, wallAt } from '../js/sim/director/shapes.js?v=198';
-import { trialFor } from '../js/sim/challenge.js?v=198';
-import { makeRng } from '../js/sim/rng.js?v=198';
+import { TUNING as T } from '../js/tuning.js?v=199';
+import { createWorld, step, api } from '../js/sim/world.js?v=199';
+import { shapeFor, wallAt } from '../js/sim/director/shapes.js?v=199';
+import { trialFor } from '../js/sim/challenge.js?v=199';
+import { makeRng } from '../js/sim/rng.js?v=199';
 
 let passed = 0, failed = 0;
 const check = (name, ok, got = '') => { if (ok) passed++; else { failed++; console.log(`✗ ${name}${got !== '' ? ` (${got})` : ''}`); } };

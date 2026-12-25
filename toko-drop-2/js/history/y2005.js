@@ -2,7 +2,7 @@
 import {
   TAU, rr, sfx, g, box, disc, word, mk, add, bits, sweep, shot, hurt, walk, aimOf, thumb, blink, STOPS,
   clamp, hyp, lerp, fl, pick, touch, turn,
-} from './core.js?v=198';
+} from './core.js?v=199';
 {
   const B5 = [22, 40, 938, 522],
     NX = 62,

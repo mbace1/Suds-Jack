@@ -273,21 +273,21 @@
      "base": "pack-ice",
      "twist": "escalate",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 18000,
-      "A": 16000,
-      "B": 12000,
-      "C": 10000
+      "S": 20000,
+      "A": 18000,
+      "B": 11500,
+      "C": 10500
      }
     }
    ],
    "tiers": {
     "S": 310000,
-    "A": 270000,
-    "B": 240000,
-    "C": 220000,
-    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 69% rough 0%"
+    "A": 280000,
+    "B": 250000,
+    "C": 230000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 81% rough 0%"
    }
   },
   {
@@ -417,17 +417,17 @@
      "base": "pack-ice",
      "twist": "bank",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 18000,
-      "A": 13000,
-      "B": 4900,
-      "C": 4400
+      "S": 22000,
+      "A": 18000,
+      "B": 10500,
+      "C": 4700
      }
     }
    ],
    "tiers": {
-    "S": 115000,
+    "S": 120000,
     "A": 96000,
     "B": 86000,
     "C": 77000,
@@ -494,7 +494,7 @@
       "S": 16500,
       "A": 15000,
       "B": 13500,
-      "C": 12000
+      "C": 11500
      }
     }
    ],
@@ -565,8 +565,8 @@
      "tiers": {
       "S": 18000,
       "A": 16000,
-      "B": 14000,
-      "C": 11000
+      "B": 14500,
+      "C": 10500
      }
     }
    ],
@@ -633,21 +633,21 @@
      "base": "pack-ice",
      "twist": "escalate",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 18000,
-      "A": 16000,
-      "B": 12000,
-      "C": 10000
+      "S": 20000,
+      "A": 18000,
+      "B": 11500,
+      "C": 10500
      }
     }
    ],
    "tiers": {
-    "S": 180000,
-    "A": 160000,
-    "B": 145000,
-    "C": 130000,
-    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 56% rough 0%"
+    "S": 190000,
+    "A": 170000,
+    "B": 155000,
+    "C": 140000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 75% rough 0%"
    }
   },
   {
@@ -707,10 +707,10 @@
      "look": "grid",
      "d": 8,
      "tiers": {
-      "S": 18000,
+      "S": 17500,
       "A": 16000,
-      "B": 14000,
-      "C": 10000
+      "B": 14500,
+      "C": 8700
      }
     }
    ],
@@ -851,15 +851,15 @@
      "look": "grid",
      "d": 8,
      "tiers": {
-      "S": 18000,
-      "A": 16000,
-      "B": 14000,
-      "C": 13000
+      "S": 17500,
+      "A": 14500,
+      "B": 13000,
+      "C": 11500
      }
     }
    ],
    "tiers": {
-    "S": 120000,
+    "S": 115000,
     "A": 100000,
     "B": 90000,
     "C": 81000,
@@ -923,19 +923,19 @@
      "look": "grid",
      "d": 10,
      "tiers": {
-      "S": 11000,
-      "A": 9100,
-      "B": 8200,
-      "C": 7400
+      "S": 7700,
+      "A": 6500,
+      "B": 5700,
+      "C": 5000
      }
     }
    ],
    "tiers": {
-    "S": 165000,
-    "A": 120000,
-    "B": 110000,
-    "C": 93000,
-    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 56% rough 0%"
+    "S": 160000,
+    "A": 110000,
+    "B": 95000,
+    "C": 86000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 63% rough 0%"
    }
   },
   {
@@ -995,10 +995,10 @@
      "look": "grid",
      "d": 8,
      "tiers": {
-      "S": 17000,
-      "A": 15000,
-      "B": 14000,
-      "C": 10000
+      "S": 17500,
+      "A": 16000,
+      "B": 14500,
+      "C": 7700
      }
     }
    ],
@@ -1137,21 +1137,21 @@
      "base": "pack-ice",
      "twist": "coldgun",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 14000,
-      "A": 11000,
-      "B": 9500,
-      "C": 7500
+      "S": 16500,
+      "A": 13500,
+      "B": 11000,
+      "C": 8400
      }
     }
    ],
    "tiers": {
-    "S": 99000,
-    "A": 73000,
-    "B": 66000,
-    "C": 59000,
-    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 63% rough 0%"
+    "S": 100000,
+    "A": 74000,
+    "B": 67000,
+    "C": 60000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 69% rough 0%"
    }
   },
   {
@@ -1211,9 +1211,9 @@
      "look": "grid",
      "d": 8,
      "tiers": {
-      "S": 18000,
+      "S": 17500,
       "A": 16000,
-      "B": 14000,
+      "B": 14500,
       "C": 13000
      }
     }
@@ -1358,7 +1358,7 @@
       "S": 17500,
       "A": 16000,
       "B": 14500,
-      "C": 10000
+      "C": 8700
      }
     }
    ],
@@ -1367,7 +1367,7 @@
     "A": 290000,
     "B": 260000,
     "C": 230000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 69% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 69% rough 0%"
    }
   },
   {
@@ -1439,7 +1439,7 @@
     "A": 125000,
     "B": 115000,
     "C": 105000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
    }
   },
   {
@@ -1502,7 +1502,7 @@
       "S": 17500,
       "A": 16000,
       "B": 14500,
-      "C": 10000
+      "C": 8700
      }
     }
    ],
@@ -1511,7 +1511,7 @@
     "A": 135000,
     "B": 120000,
     "C": 110000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 88% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 88% rough 0%"
    }
   },
   {
@@ -1569,21 +1569,21 @@
      "base": "pack-ice",
      "twist": "bank",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 18500,
-      "A": 13500,
-      "B": 8300,
-      "C": 5600
+      "S": 22000,
+      "A": 18000,
+      "B": 10500,
+      "C": 4700
      }
     }
    ],
    "tiers": {
-    "S": 98000,
-    "A": 86000,
-    "B": 77000,
-    "C": 69000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+    "S": 105000,
+    "A": 84000,
+    "B": 76000,
+    "C": 68000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
    }
   },
   {
@@ -1646,7 +1646,7 @@
       "S": 17500,
       "A": 16000,
       "B": 14500,
-      "C": 10000
+      "C": 8700
      }
     }
    ],
@@ -1655,7 +1655,7 @@
     "A": 43000,
     "B": 39000,
     "C": 35000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
    }
   },
   {
@@ -1727,7 +1727,7 @@
     "A": 160000,
     "B": 145000,
     "C": 130000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 81% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 81% rough 0%"
    }
   },
   {
@@ -1785,21 +1785,21 @@
      "base": "pack-ice",
      "twist": "bank",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 18500,
-      "A": 13500,
-      "B": 8300,
-      "C": 5600
+      "S": 22000,
+      "A": 18000,
+      "B": 10500,
+      "C": 4700
      }
     }
    ],
    "tiers": {
-    "S": 92000,
-    "A": 78000,
-    "B": 70000,
-    "C": 63000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 56% rough 0%"
+    "S": 96000,
+    "A": 76000,
+    "B": 68000,
+    "C": 61000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 56% rough 0%"
    }
   },
   {
@@ -1862,7 +1862,7 @@
       "S": 17000,
       "A": 15500,
       "B": 14000,
-      "C": 9700
+      "C": 7500
      }
     }
    ],
@@ -1871,7 +1871,7 @@
     "A": 56000,
     "B": 50000,
     "C": 45000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 88% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 88% rough 0%"
    }
   },
   {
@@ -1940,10 +1940,10 @@
    ],
    "tiers": {
     "S": 95000,
-    "A": 68000,
-    "B": 61000,
-    "C": 55000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 81% rough 0%"
+    "A": 67000,
+    "B": 60000,
+    "C": 54000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 81% rough 0%"
    }
   },
   {
@@ -2006,7 +2006,7 @@
       "S": 17500,
       "A": 16000,
       "B": 14500,
-      "C": 13000
+      "C": 10500
      }
     }
    ],
@@ -2015,7 +2015,7 @@
     "A": 73000,
     "B": 59000,
     "C": 53000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 75% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 75% rough 0%"
    }
   },
   {
@@ -2073,21 +2073,21 @@
      "base": "pack-ice",
      "twist": "coldgun",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 14000,
-      "A": 11000,
-      "B": 9500,
-      "C": 7500
+      "S": 16500,
+      "A": 13500,
+      "B": 11000,
+      "C": 8400
      }
     }
    ],
    "tiers": {
-    "S": 165000,
-    "A": 140000,
-    "B": 120000,
-    "C": 110000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 63% rough 0%"
+    "S": 160000,
+    "A": 120000,
+    "B": 110000,
+    "C": 99000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 63% rough 0%"
    }
   },
   {
@@ -2150,16 +2150,16 @@
       "S": 17000,
       "A": 15500,
       "B": 14000,
-      "C": 9700
+      "C": 7500
      }
     }
    ],
    "tiers": {
     "S": 175000,
-    "A": 130000,
+    "A": 125000,
     "B": 115000,
     "C": 105000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 69% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 69% rough 0%"
    }
   },
   {
@@ -2231,7 +2231,7 @@
     "A": 65000,
     "B": 59000,
     "C": 53000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 56% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 56% rough 0%"
    }
   },
   {
@@ -2294,7 +2294,7 @@
       "S": 17000,
       "A": 15500,
       "B": 14000,
-      "C": 9700
+      "C": 7500
      }
     }
    ],
@@ -2303,7 +2303,7 @@
     "A": 145000,
     "B": 130000,
     "C": 115000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
    }
   },
   {
@@ -2361,21 +2361,21 @@
      "base": "pack-ice",
      "twist": "bank",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 18500,
-      "A": 13500,
-      "B": 8300,
-      "C": 5600
+      "S": 22000,
+      "A": 18000,
+      "B": 10500,
+      "C": 4700
      }
     }
    ],
    "tiers": {
-    "S": 88000,
-    "A": 71000,
-    "B": 64000,
-    "C": 58000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 56% rough 0%"
+    "S": 89000,
+    "A": 76000,
+    "B": 68000,
+    "C": 61000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 63% rough 0%"
    }
   },
   {
@@ -2447,7 +2447,7 @@
     "A": 70000,
     "B": 63000,
     "C": 57000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
    }
   },
   {
@@ -2508,18 +2508,18 @@
      "d": 8,
      "tiers": {
       "S": 17500,
-      "A": 16000,
-      "B": 14500,
-      "C": 13000
+      "A": 14500,
+      "B": 13000,
+      "C": 11500
      }
     }
    ],
    "tiers": {
     "S": 260000,
-    "A": 210000,
-    "B": 190000,
-    "C": 170000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
+    "A": 200000,
+    "B": 180000,
+    "C": 160000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 63% rough 0%"
    }
   },
   {
@@ -2591,7 +2591,7 @@
     "A": 105000,
     "B": 86000,
     "C": 77000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 56% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 56% rough 0%"
    }
   },
   {
@@ -2651,19 +2651,19 @@
      "look": "grid",
      "d": 10,
      "tiers": {
-      "S": 14000,
-      "A": 8900,
-      "B": 7000,
-      "C": 5900
+      "S": 9100,
+      "A": 5700,
+      "B": 4300,
+      "C": 3300
      }
     }
    ],
    "tiers": {
-    "S": 81000,
-    "A": 66000,
-    "B": 59000,
-    "C": 53000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+    "S": 76000,
+    "A": 63000,
+    "B": 57000,
+    "C": 51000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
    }
   },
   {
@@ -2735,7 +2735,7 @@
     "A": 120000,
     "B": 110000,
     "C": 99000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 56% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 56% rough 0%"
    }
   },
   {
@@ -2791,23 +2791,23 @@
     },
     {
      "base": "pack-ice",
-     "twist": "dark",
-     "look": "deep",
-     "d": 7,
+     "twist": "sweep",
+     "look": "cistern",
+     "d": 8,
      "tiers": {
-      "S": 17000,
-      "A": 14500,
+      "S": 20000,
+      "A": 13000,
       "B": 10500,
-      "C": 8900
+      "C": 9500
      }
     }
    ],
    "tiers": {
-    "S": 86000,
-    "A": 72000,
-    "B": 65000,
-    "C": 59000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+    "S": 89000,
+    "A": 74000,
+    "B": 67000,
+    "C": 60000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 56% rough 0%"
    }
   },
   {
@@ -2870,16 +2870,16 @@
       "S": 17500,
       "A": 16000,
       "B": 14500,
-      "C": 10000
+      "C": 8700
      }
     }
    ],
    "tiers": {
-    "S": 125000,
-    "A": 98000,
-    "B": 88000,
-    "C": 79000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 100% rough 0%"
+    "S": 120000,
+    "A": 96000,
+    "B": 86000,
+    "C": 77000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 100% rough 0%"
    }
   },
   {
@@ -2951,7 +2951,7 @@
     "A": 105000,
     "B": 95000,
     "C": 86000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
    }
   },
   {
@@ -3011,19 +3011,19 @@
      "look": "grid",
      "d": 10,
      "tiers": {
-      "S": 14000,
-      "A": 9600,
-      "B": 8600,
-      "C": 7700
+      "S": 9100,
+      "A": 6800,
+      "B": 6100,
+      "C": 5300
      }
     }
    ],
    "tiers": {
-    "S": 83000,
-    "A": 61000,
-    "B": 55000,
-    "C": 50000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 63% rough 0%"
+    "S": 77000,
+    "A": 57000,
+    "B": 51000,
+    "C": 46000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 81% rough 0%"
    }
   },
   {
@@ -3055,14 +3055,14 @@
     },
     {
      "base": "skate",
-     "twist": "dark",
-     "look": "deep",
+     "twist": "escalate",
+     "look": "ice",
      "d": 8,
      "tiers": {
-      "S": 9900,
+      "S": 8500,
       "A": 7400,
       "B": 6700,
-      "C": 5900
+      "C": 6000
      }
     },
     {
@@ -3081,21 +3081,21 @@
      "base": "pack-ice",
      "twist": "coldgun",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 14000,
-      "A": 11000,
-      "B": 9500,
-      "C": 7500
+      "S": 16500,
+      "A": 13500,
+      "B": 11000,
+      "C": 8400
      }
     }
    ],
    "tiers": {
     "S": 230000,
-    "A": 175000,
-    "B": 160000,
-    "C": 145000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 50% rough 0%"
+    "A": 170000,
+    "B": 155000,
+    "C": 140000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 50% rough 0%"
    }
   },
   {
@@ -3158,7 +3158,7 @@
       "S": 16500,
       "A": 15000,
       "B": 13500,
-      "C": 12000
+      "C": 11500
      }
     }
    ],
@@ -3167,7 +3167,7 @@
     "A": 155000,
     "B": 140000,
     "C": 86000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 75% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 75% rough 0%"
    }
   },
   {
@@ -3230,7 +3230,7 @@
       "S": 17500,
       "A": 16000,
       "B": 14500,
-      "C": 10000
+      "C": 8700
      }
     }
    ],
@@ -3239,7 +3239,7 @@
     "A": 105000,
     "B": 95000,
     "C": 86000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 94% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 94% rough 0%"
    }
   },
   {
@@ -3297,12 +3297,12 @@
      "base": "pack-ice",
      "twist": "coldgun",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 14000,
-      "A": 11000,
-      "B": 9500,
-      "C": 7500
+      "S": 16500,
+      "A": 13500,
+      "B": 11000,
+      "C": 8400
      }
     }
    ],
@@ -3311,7 +3311,7 @@
     "A": 160000,
     "B": 145000,
     "C": 120000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 69% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 69% rough 0%"
    }
   },
   {
@@ -3374,7 +3374,7 @@
       "S": 17500,
       "A": 16000,
       "B": 14500,
-      "C": 10500
+      "C": 9200
      }
     }
    ],
@@ -3383,7 +3383,7 @@
     "A": 125000,
     "B": 115000,
     "C": 105000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
    }
   },
   {
@@ -3441,12 +3441,12 @@
      "base": "pack-ice",
      "twist": "bank",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 18500,
-      "A": 13500,
-      "B": 8300,
-      "C": 5600
+      "S": 22000,
+      "A": 18000,
+      "B": 10500,
+      "C": 4700
      }
     }
    ],
@@ -3455,7 +3455,7 @@
     "A": 160000,
     "B": 145000,
     "C": 130000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 75% avg 56% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 75% avg 63% rough 0%"
    }
   },
   {
@@ -3527,7 +3527,7 @@
     "A": 250000,
     "B": 230000,
     "C": 210000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 56% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 56% rough 0%"
    }
   },
   {
@@ -3590,7 +3590,7 @@
       "S": 17000,
       "A": 15500,
       "B": 14000,
-      "C": 9700
+      "C": 7500
      }
     }
    ],
@@ -3599,7 +3599,7 @@
     "A": 105000,
     "B": 95000,
     "C": 86000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 88% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 88% rough 0%"
    }
   },
   {
@@ -3671,7 +3671,7 @@
     "A": 120000,
     "B": 110000,
     "C": 99000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 75% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 75% rough 0%"
    }
   },
   {
@@ -3734,7 +3734,7 @@
       "S": 17500,
       "A": 16000,
       "B": 14500,
-      "C": 10000
+      "C": 7700
      }
     }
    ],
@@ -3743,7 +3743,7 @@
     "A": 75000,
     "B": 68000,
     "C": 61000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
    }
   },
   {
@@ -3801,21 +3801,21 @@
      "base": "pack-ice",
      "twist": "bank",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 18500,
-      "A": 13500,
-      "B": 8300,
-      "C": 5600
+      "S": 22000,
+      "A": 18000,
+      "B": 10500,
+      "C": 4700
      }
     }
    ],
    "tiers": {
-    "S": 300000,
-    "A": 270000,
-    "B": 240000,
-    "C": 220000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 50% rough 0%"
+    "S": 310000,
+    "A": 280000,
+    "B": 250000,
+    "C": 230000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 69% rough 0%"
    }
   },
   {
@@ -3878,16 +3878,16 @@
       "S": 18000,
       "A": 16000,
       "B": 14500,
-      "C": 11500
+      "C": 10500
      }
     }
    ],
    "tiers": {
     "S": 55000,
-    "A": 45000,
-    "B": 41000,
-    "C": 37000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 75% rough 0%"
+    "A": 44000,
+    "B": 40000,
+    "C": 36000,
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 94% avg 75% rough 0%"
    }
   },
   {
@@ -3945,12 +3945,12 @@
      "base": "pack-ice",
      "twist": "escalate",
      "look": "ice",
-     "d": 7,
+     "d": 8,
      "tiers": {
-      "S": 18000,
-      "A": 16000,
-      "B": 12500,
-      "C": 10000
+      "S": 20000,
+      "A": 18000,
+      "B": 11500,
+      "C": 10500
      }
     }
    ],
@@ -3959,7 +3959,7 @@
     "A": 115000,
     "B": 105000,
     "C": 95000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 63% rough 0%"
    }
   },
   {
@@ -4020,9 +4020,9 @@
      "d": 8,
      "tiers": {
       "S": 17500,
-      "A": 16000,
-      "B": 14500,
-      "C": 13000
+      "A": 14500,
+      "B": 13000,
+      "C": 11500
      }
     }
    ],
@@ -4031,7 +4031,7 @@
     "A": 250000,
     "B": 230000,
     "C": 210000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 75% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 88% avg 75% rough 0%"
    }
   },
   {
@@ -4094,7 +4094,7 @@
       "S": 16500,
       "A": 15000,
       "B": 13500,
-      "C": 12000
+      "C": 11500
      }
     }
    ],
@@ -4103,7 +4103,7 @@
     "A": 280000,
     "B": 250000,
     "C": 230000,
-    "source": "scripts/weekly-rooms.mjs: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
+    "source": "scripts/weekly-rooms.mjs --relines: the whole chain on three hits, 16 seeds a skill an orientation, each line the lower; got through sharp 100% avg 50% rough 0%"
    }
   }
  ]

@@ -3,7 +3,7 @@ import {
   TAU, rr, cv, sfx, g, CAM, world, box, dot, disc, oval, put, txt, gel, dig, mk, add, bits,
   sweep, chunks, shot, walk, aimOf, near, herd, carve, thumb, carveMap, cell, sees, field, down, follow, noise, vn, STOPS,
   big, rend, shatter, hyp, fl, C2, once, touch, walls,
-} from './core.js?v=198';
+} from './core.js?v=199';
 {
   const T = 16,
     MW = 34,

@@ -5,9 +5,9 @@
 // stages as seams, a quota's line, a floor's size as it moves, and the clock
 // speeding up. And the ROUTE: every room's difficulty as one line, each
 // room a dot in the colour of the grade you have paid on it.
-import { TUNING } from './tuning.js?v=198';
-import { speciesOf, goalOf, modsOf } from './sim/challenge.js?v=198';
-import { levelShape } from './sim/shape.js?v=198';
+import { TUNING } from './tuning.js?v=199';
+import { speciesOf, goalOf, modsOf } from './sim/challenge.js?v=199';
+import { levelShape } from './sim/shape.js?v=199';
 
 const T = TUNING;
 export const GRADE_COLORS = { S: '#ffdd44', A: '#66ffcc', B: '#88ccff', C: '#bbbbdd', D: '#c9a27a', F: '#ff6655' };   // v157: D, through under C
@@ -136,5 +136,25 @@ export function goalGlyph(type, { size = 30, color = '#e8e6f0', locked = false }
     default: circle(m, m, s * 0.3);
   }
   c.className = 'glyph';
+  return c;
+}
+
+// v199: a world's boss as its tile shows it: its own shape, flat, in one colour with its eyes cut out
+export function bossGlyph(kind, { size = 30, color = '#e8e6f0' } = {}) {
+  const { c, g } = canvas(size, size), s = size;
+  g.scale(s / 30, s / 30); g.fillStyle = g.strokeStyle = color; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 2;
+  const shape = (d) => g.fill(new Path2D(d)), line = (d, w = 2) => { g.lineWidth = w; g.stroke(new Path2D(d)); };
+  const cut = (...eyes) => { g.globalCompositeOperation = 'destination-out'; for (const [x, y, r] of eyes) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); } g.globalCompositeOperation = 'source-over'; };
+  switch (kind) {
+    case 'curbking': shape('M4 25C3 14 8 10 15 10S27 14 26 25Z'); shape('M8 10L8 3L12 7L15 2L18 7L22 3L22 10Z'); cut([11, 17, 1.8], [19, 17, 1.8]); break;
+    case 'pike': shape('M1 15C7 8 17 8 23 13L29 8L27 15L29 22L23 17C17 22 7 22 1 15Z'); cut([8, 13.5, 1.6]); break;
+    case 'blister': shape('M15 5A10 10 0 1 1 14.9 5Z'); cut([15, 15, 6.6]); shape('M15 11A4 4 0 1 1 14.9 11Z'); break;
+    case 'angler': shape('M4 18C5 11 13 9 20 12L28 8L26 18L28 27L20 23C13 27 5 25 4 18Z'); line('M12 11C11 4 5 3 3 7', 1.6); shape('M3 6A2.2 2.2 0 1 1 2.9 6Z'); cut([10, 16, 1.7]); break;
+    case 'berg': shape('M2 26L7 13L11 16L16 3L21 13L24 10L28 26Z'); cut([12, 20, 1.7], [18, 20, 1.7]); break;
+    case 'kettle': shape('M6 25C3 17 7 11 15 11S26 17 23 25Z'); shape('M22 17L29 11L27 20Z'); line('M9 11C9 4 21 4 21 11', 2); cut([12, 18, 1.7], [18, 18, 1.7]); break;
+    case 'omega': shape('M15 1L20 8L28 10L23 16L25 25L15 21L5 25L7 16L2 10L10 8Z'); cut([15, 13.5, 3.4]); break;
+    default: shape('M4 25C3 14 8 8 15 8S27 14 26 25Z'); cut([11, 17, 1.8], [19, 17, 1.8]);
+  }
+  c.className = 'glyph boss';
   return c;
 }

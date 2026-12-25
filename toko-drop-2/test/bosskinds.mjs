@@ -8,12 +8,12 @@
 //   ENDURE       left alone the fight lasts its hold and the boss breaks at the end of it; hit as hard as you like
 //                it still lasts (1 - shave) of the hold; its phases come on the clock; graded on the hits taken
 import { arena, checker, dt } from './lib/boss.mjs';
-import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=198';
-import { BOSS_PHASES } from '../js/tuning/bossphases.js?v=198';
-import { kindOf, armoured } from '../js/sim/species/bosskit.js?v=198';
-import { BEHAVIOUR } from '../js/sim/species/index.js?v=198';
-import * as bossfight from '../js/sim/bossfight.js?v=198';
-import { TUNING as T } from '../js/tuning.js?v=198';
+import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=199';
+import { BOSS_PHASES } from '../js/tuning/bossphases.js?v=199';
+import { kindOf, armoured } from '../js/sim/species/bosskit.js?v=199';
+import { BEHAVIOUR } from '../js/sim/species/index.js?v=199';
+import * as bossfight from '../js/sim/bossfight.js?v=199';
+import { TUNING as T } from '../js/tuning.js?v=199';
 
 const { check, done } = checker('bosskinds');
 BOSS_KINDS.on = true; BOSS_PHASES.on = true;   // (lib/boss.mjs turns both off for the species' own specs)
@@ -99,8 +99,8 @@ for (const [key, world] of [['maw', 3], ['kettle', 5], ['berg', 7]]) {
 // ── v159: the campaign's five boss rooms fight their boss as its kind ──
 {
   const { readFileSync } = await import('node:fs');
-  const { createWorld, step } = await import('../js/sim/world.js?v=198');
-  const { rooms } = await import('../js/sim/director/campaign.js?v=198');
+  const { createWorld, step } = await import('../js/sim/world.js?v=199');
+  const { rooms } = await import('../js/sim/director/campaign.js?v=199');
   const room = (id) => ({ ...rooms().find((r) => r.id === id), level: JSON.parse(readFileSync(new URL(`../levels/${id}.json`, import.meta.url), 'utf8')) });
   const IDLE = { mx: 0, mz: 0, ax: 1, az: 0, aim: false, fire: false, dash: false };
   // the endurance rooms: left alone (the hero untouchable, not shooting), the boss breaks when its room's clock is out
@@ -129,5 +129,16 @@ for (const [key, world] of [['maw', 3], ['kettle', 5], ['berg', 7]]) {
   let opened = false, shut = false;
   for (let i = 0; i < 14 / dt; i++) { step(w, IDLE); const b = w.gels.find((g) => g.isBoss); if (b?.s.armour === false) opened = true; if (b?.s.armour === true) shut = true; }
   check('siren: opens and shuts with its scream', opened && shut, JSON.stringify({ opened, shut }));
+
+  // v199: LANCE's BLISTER closes its bubble at each gate of its health, however hard it is hit while it is bare
+  const G = BOSS_KINDS.rooms.lance.set.gates, v = createWorld({ seed: 5, mode: 'campaign', room: room('lance') }); v.hero.invinc = 1e9;
+  let b = null; const stops = [];
+  for (let i = 0; i < 60 / dt && !v.over; i++) {
+    b ??= v.gels.find((g) => g.isBoss) ?? null;
+    if (b?.alive && stops.length < G.length) { if (b.s.shell > 0) { b.s.shell = 0; b.s.bareT = 4; } else b.hp -= 9; }   // the bubble broken, and a blow over anything a weapon does, every step
+    const n = b?.s.gate ?? 0; step(v, IDLE);
+    if (b && b.s.gate > n) stops.push([b.s.gate, +(b.hp / b.maxHp).toFixed(3), +v.time.toFixed(1), b.s.bareT]);
+  }
+  check(`lance: its BLISTER stops at ${G.join(' and ')} of its health, and is no longer bare`, stops.length === G.length && stops.every((x, i) => Math.abs(x[1] - G[i]) < 0.02 && x[3] <= 0), JSON.stringify(stops));
 }
 done();
