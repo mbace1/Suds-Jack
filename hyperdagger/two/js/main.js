@@ -1,5 +1,5 @@
 // two/main.js — the page round the slice: a clock, your hands, the sound, the words.
-import { Sim, kindFrom, lookDir, facing, RUN } from './sim.js';
+import { Sim, kindFrom, unpack, lookDir, facing, RUN } from './sim.js';
 import { Renderer } from './render.js';
 import { Fx } from './fx.js';
 import { InputManager } from '../../js/input.js?v=112';
@@ -11,7 +11,7 @@ const canvas = $('world'), hud = $('hud'), ui = $('touch'), manual = !!window.__
 const OPT = 'hyperDaggerTwo'; let opt = { wide: false }; try { opt = { ...opt, ...JSON.parse(localStorage.getItem(OPT) || '{}') }; } catch {} const save = () => { try { localStorage.setItem(OPT, JSON.stringify(opt)); } catch {} };
 
 const base = new URL('../matter/', import.meta.url), meta = await (await fetch(new URL('kinds.json', base))).json(), kinds = {};
-for (const k of ['brute', 'skull']) kinds[k] = kindFrom(new Uint8Array(await (await fetch(new URL(k + '.bin', base))).arrayBuffer()), meta[k]);
+for (const k of ['brute', 'skull']) kinds[k] = kindFrom(unpack(await (await fetch(new URL(k + '.json', base))).json()), meta[k]);
 const input = new InputManager(), kit = new AudioKit(), sim = new Sim(kinds), fx = new Fx(); let ren;
 try { ren = new Renderer(canvas, kinds); } catch (e) { $('card').innerHTML = '<h1>This device cannot draw it</h1><p></p>'; $('card').querySelector('p').textContent = e.message; $('card').hidden = false; throw e; }
 

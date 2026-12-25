@@ -55,6 +55,9 @@ export function kindFrom(bytes, meta) {
   return { V, val, meta, solid: V.solidCount(), r: Math.hypot(...meta.ext) / 2 };
 }
 
+/** The sculpts travel as text: some hosts refuse to serve a bare binary file. */
+export const unpack = file => Uint8Array.from(atob(file.bytes), c => c.charCodeAt(0));
+
 export const SLOTS = 3;
 
 export class Sim {
