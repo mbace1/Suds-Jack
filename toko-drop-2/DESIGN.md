@@ -337,6 +337,10 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
   - **Locks:** weapon and wave strength may change (his "yes"); old ARCADE bests stay in RECORDS, marked as from before the change, and new bests start beside them. Waves fill with more small bodies in clear shapes first; fewer, tougher giants are tried after that, on their own. Some campaign rooms hand everyone one fixed weapon; no random weapon drops in rooms. The campaign grows from 36 rooms to 50 (read from "go to 50"; the offer had been 39).
   - **The order (the agent's plan):** v195 weapons told apart, a result for a cleared room, a line on the closing wall · v196 LASER pierces, BURST thumps, SHOTGUN heavy and short, a darker ice · v197 waves with shapes, from every side; worlds' own gels act at once · v198 on: finales, the ending, the new rooms · then the CHEESE WIRE, met first in a room.
   - **He asked for this with:** "Weapons need more ideas and rebalancing. Enemy waves and designs aren't all working. Campaign is cool but incomplete. Level visuals and look still needs refinement", and "Original Toko Drop 1.x may still have lots of ideas and features to look at".
+- **Decision 25 Dec (Mikael, "Go", to the plan for v199 to v207 and its one new rule):**
+  - **Lock:** a world's last room is its boss's. After five F's on it the next world opens anyway; the boss stays ungraded and nothing gets easier. It holds on HARD PAIN too, for a room already cleared on the normal route.
+  - **The order:** v199 finales and the ending (39 rooms) · v200 rooms that hand everyone one weapon (42) · v201 DEMOLISH and LURE (46) · v202 six older rooms reworked · v203 CARRY, and TOROs that crash (49) · v204 the CHEESE WIRE's room (50), and the days and weeks redone · v205 to v207 polish, then the itch build.
+  - **Calls the agent made in v199 (not locks):** which boss ends which world; THE CORE as a seventh world of one room; 15% off for a hit in every boss room, so an S means a clean fight; BOIL OVER eased because it is now a door; the ending plays every time THE CORE is cleared, the end screen only the first; a world's crown, once won, is kept when the world gets a new room.
 - **Lock (Mikael, 23 Dec: "Only credits is Toko"):** the credits, in the game, on the itch page and in the trailer, are one word: Toko. No other name. The itch page exists already (hidden; v155 went up on 18 Nov), so the next build replaces its file.
 - *Built 24 Dec (v195, for the owner to judge after playing it):* step 1 of that plan, looks and sound only. Each pod has its own shot, sound and hole (`tuning/shots.js`); the walls' edge as they close (`tuning.closing`); a cleared campaign room's card (`tuning/cleared.js`); no two gels one colour (`test/colours.mjs`).
 - *Built 24 Dec (v196, for the owner to judge after playing it):* step 2. LASER pierces (each body once, 2 a hit; a plate, shell or post stops it), BURST 7 rounds then a gap, SHOTGUN 7 pellets of 2 to 10 m (`hero.weapons`, the old numbers in `weaponsWas`). A third pod of the same kind keeps level 2. Moths drop fewer pods. Measured over all nine worlds with the average bot (6 seeds): hits a wave 0.33 → 0.25, a little easier; v197's crowds are meant to take that back. The snow the owner asked for twice stays, but at the rail only: **he has not yet said which he prefers** (`calmFloors.on`). ANVIL's LASER waits for the 50 rooms.
@@ -441,7 +445,7 @@ No questions from 18 Nov are open.
 
 ### B. Content (SHIPPED)
 - [x] ARCADE, HARDCADE and DAILY (VERSIONS).
-- [x] A 36-room CAMPAIGN graded S to F, and HARD PAIN (VERSIONS).
+- [x] A 39-room CAMPAIGN graded S to F, a boss at the end of every world, an ending, and HARD PAIN (VERSIONS).
 - [x] Nine worlds, each ending on a named boss (v109).
 - [x] Multi-phase bosses in ARCADE and HARDCADE, with big-boss deaths and the WORLD CLEAR side card (v154).
 - [x] English, Finnish and Japanese (`ui.js`).

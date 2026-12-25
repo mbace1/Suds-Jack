@@ -8,13 +8,13 @@
 // also checked against an ORACLE: 1.x's own code for them, transcribed with
 // 1.x's literals and fed the same random stream.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=198';
-import { TUNING as T } from '../../js/tuning.js?v=198';
-import { waveScale } from '../../js/sim/director/arcade.js?v=198';
-import { makeRng } from '../../js/sim/rng.js?v=198';
-import behaviour, { broodSize, orbitHeading } from '../../js/sim/species/purp.js?v=198';
-import look from '../../js/render/looks/purp.js?v=198';
-import reddLook from '../../js/render/looks/redd.js?v=198';
+import { createWorld, step, api } from '../../js/sim/world.js?v=199';
+import { TUNING as T } from '../../js/tuning.js?v=199';
+import { waveScale } from '../../js/sim/director/arcade.js?v=199';
+import { makeRng } from '../../js/sim/rng.js?v=199';
+import behaviour, { broodSize, orbitHeading } from '../../js/sim/species/purp.js?v=199';
+import look from '../../js/render/looks/purp.js?v=199';
+import reddLook from '../../js/render/looks/redd.js?v=199';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
 T.waves.shapes.on = false;   // v197: 1.x's brood, uncapped (ARCADE's worlds stop it at 8: test/shapes.mjs)
 

@@ -36,7 +36,7 @@
 // view reused for a new cube leaves the last one's trail to finish its fade.
 // A new run clears every trail and fume of the last one the moment a cube of
 // the new run is drawn, as 1.x's clearFX did at startGame (main.js:7156-7171).
-import { onFloor } from '../closing.js?v=198';
+import { onFloor } from '../closing.js?v=199';
 
 const DEG = Math.PI / 180;
 const shared = new WeakMap();        // per scene: the cube, the droplet geometry, the fume pool, the clock

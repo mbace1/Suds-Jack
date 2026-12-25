@@ -19,6 +19,22 @@
     Never `--no-verify`.
 -->
 
+## v199 — 2026-12-25
+**A boss at the end of every world, and an ending: the campaign is 39 rooms**
+- **Every campaign world now ends on its boss**, and no two worlds share one: CURB KING, PIKE, BLISTER, ANGLER, BERG, KETTLE. Three rooms are new: KERB (move late, then hit), WEIR (let the pike hit the wall) and LANCE (three bubbles to break, each just after a line). THE DEEP END, PACK ICE and BOIL OVER moved to the end of their worlds.
+- **THE CORE stands alone, last.** Six stages, each under another world's rule; then the floor clears and OMEGA lands. You win by beating it, not by lasting the clock.
+- **The campaign has an ending.** OMEGA comes apart, and every world's jelly runs out of it across the floor in its own colour while the camera draws back. Then the tally, the credit, and the way on to HARD PAIN. About ten seconds, every time THE CORE is cleared; one press skips it. REDUCE MOTION gets a short one with the camera still.
+- **A boss does not hold the door for ever.** After five F's on a world's last room the next world opens anyway, with NEXT beside RETRY. The boss stays ungraded and nothing gets easier. (Owner, 25 Dec: "Go".)
+- **A hit costs in every boss room:** 15% of what the room paid, each. Until now only the rooms on a boss's clock did, so a run that scraped through scored the same as a clean one. The card says what the seconds left and the hits came to.
+- BOIL OVER's KETTLE vents shorter and rages with three jets, not four: no weak run had ever got through it, and it now holds a door. PACK ICE has two SKATA in it. New grade lines in the eight boss rooms, normal and HARD, played 24 times by each bot, both ways up.
+- **Nothing you had is lost.** Every grade, every open room and every crown is kept, on both routes; `test/campaign.mjs` checks it with four old saves.
+- **The grid** has seven worlds of different lengths. A boss's tile shows its shape. A phone held upright gets four large tiles a line and scrolls, opened at the room that is next; held sideways it still shows whole.
+- The weeks from 21 December that end on one of the changed rooms were played and measured again (`levels/weekly.json`).
+- `test/ending.mjs`; the door, the ending and the end screen in `test/itch.cjs`. `scripts/campaign-rooms.py` is retired: it would have written the old rooms back.
+- Cache tokens `?v=198` → `?v=199`; HUD label → `2.0 · v199`
+
+---
+
 ## v198 — 2026-12-25
 **HISTORY OF TWIN-STICK: fourteen years to watch, or take over**
 - **A new row on the title.** Thirteen real games, 1982 to 2017, each played by the drop in that game's own look: Robotron: 2084, Gauntlet, Ikari Warriors, Smash TV, Loaded, Tapan Kaikki 3, Crimsonland, Geometry Wars: Retro Evolved, Super Stardust HD, The Binding of Isaac, Hotline Miami, Enter the Gungeon, Nex Machina. (Owner, 24 Dec: "the games are real and this is an interactive homage reel"; 25 Dec: "a short mode and a demo for td2 0".)

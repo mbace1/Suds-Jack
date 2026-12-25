@@ -1,7 +1,7 @@
 // cleared.js — what the card of a cleared campaign room says, and its stamp. The words are worked out here with no
 // page (test/cleared.mjs); js/ui.js cleared() lays them out, js/main.js finish() brings the card up.
-import { TUNING } from './tuning.js?v=198';
-import { tiersFor, isOpen, better } from './sim/director/campaign.js?v=198';
+import { TUNING } from './tuning.js?v=199';
+import { tiersFor, isOpen, crowned, better } from './sim/director/campaign.js?v=199';
 
 const T = TUNING, UP = { D: 'C', C: 'B', B: 'A', A: 'S' };
 const past = (g) => !!g && g !== 'F';
@@ -26,14 +26,13 @@ export function nextGrade(room) {
 export function clearNews({ id, grade, value, rooms, before, after, normal = null, all = false }) {
   const i = rooms.findIndex((r) => r.id === id), old = before?.[id], world = rooms[i]?.world;
   const next = rooms[i + 1], open = next && (all || isOpen(i + 1, after, normal));
-  const allS = (p) => rooms.every((r) => r.world !== world || p?.[r.id]?.grade === 'S');
   const opened = !!open && !all && !isOpen(i + 1, before, normal);
   return {
     first: !past(old?.grade),
     from: past(old?.grade) && better(grade, old.grade) ? old.grade : null,
     newBest: past(old?.grade) && old.pts != null && value > old.pts,
     best: past(old?.grade) ? { grade: old.grade, pts: old.pts ?? null } : null,
-    crown: allS(after) && !allS(before),
+    crown: crowned(world, after) && !crowned(world, before),
     next: open ? { id: next.id, index: next.index, world: next.world, opened, newWorld: opened && next.world !== world } : null,
   };
 }
