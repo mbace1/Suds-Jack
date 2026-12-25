@@ -9,11 +9,11 @@
 // fans leave on and the angles they leave at must match 1.x's frame for frame.
 import { readFileSync } from 'node:fs';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=198';
-import { TUNING as T } from '../../js/tuning.js?v=198';
-import { waveScale } from '../../js/sim/director/arcade.js?v=198';
-import behaviour, { holeCount } from '../../js/sim/species/pyra.js?v=198';
-import look from '../../js/render/looks/pyra.js?v=198';
+import { createWorld, step, api } from '../../js/sim/world.js?v=199';
+import { TUNING as T } from '../../js/tuning.js?v=199';
+import { waveScale } from '../../js/sim/director/arcade.js?v=199';
+import behaviour, { holeCount } from '../../js/sim/species/pyra.js?v=199';
+import look from '../../js/render/looks/pyra.js?v=199';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

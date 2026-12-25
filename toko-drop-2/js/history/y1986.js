@@ -3,7 +3,7 @@ import {
   TAU, rng, R, setR, rr, sfx, g, CAM, world, box, dot, disc, oval, put, txt, gel, jel, mk,
   add, bits, sweep, chunks, shot, spit, hurt, walk, aimOf, herd, carve, thumb, noise, vn, blink, STOPS, shatter, clamp,
   hyp, lerp, fl, ri, C2, once, touch,
-} from './core.js?v=198';
+} from './core.js?v=199';
 {
   const LEN = 900,
     B86 = { lv: 4, di: 0.6, ol: '#04041c' };

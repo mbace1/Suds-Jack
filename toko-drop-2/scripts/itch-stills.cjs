@@ -4,7 +4,7 @@
 const path = require('path'), http = require('http'), fs = require('fs'); const { chromium } = require('playwright');
 const ROOT = path.resolve(process.argv[2]), OUT = process.argv[3], WANT = process.argv[4] === 'all' ? null : process.argv[4].split(','), CAP = Number(process.argv[5] || 99);
 const W = 960, H = 540, FPS = 30, BAR = 2.4;   // the title song: 100 bpm, a bar is 72 frames
-const V = '?v=198';
+const V = '?v=199';
 const BOT = (seed, skill = 'expert') => `const { think, SKILLS, prng } = await import('/scripts/bot.mjs'); const mem = { quarry: null, lineup: null, seen: new WeakMap(), rnd: prng(${seed} * 31 + 7) }; const bot = (w) => think(w, mem, SKILLS.${skill});`;
 const start = (world, seed, think = 'bot') => `localStorage.setItem('toko2.reached.arcade', '9'); localStorage.setItem('toko2.startAt.arcade', '${world}'); t.capPlay(${think}, ${seed}); t.capBegin('arcade'); for (let i = 0; i < 100 && t.state !== 'play'; i++) await nap(100); if (t.state !== 'play') return t.state;`;
 const ahead = (warm, busy = 6) => `t.world.hero.invinc = 1e9; t.advance(${warm}); { const n = () => t.world.gels.filter((g) => g.alive && g.state === 'active').length; for (let i = 0; i < 40 && n() < ${busy}; i++) t.advance(0.5); } t.world.hero.invinc = 0; t.world.hero.mercy = 0; clearBan();`;
