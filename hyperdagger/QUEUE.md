@@ -118,6 +118,32 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 
 ## In progress
 
+### HD-028 — 2.0 Season 1, complete
+
+- status: In progress
+- size: XL
+- blocked-by: HD-027
+- design: Mikael, 25 Dec 2026, after the slice — *"Continue, build the full Season 1 in 2.0. Season 1 should still feel a bit like Devil Daggers"*
+
+Grows in `two/` from the slice. v64 is not touched and nothing links to it.
+
+**What "a bit like Devil Daggers" means here.** The feel, with our own moves and Mikael's own sculpts: a bare disc in the dark, time is the only score, no pause in the pressure, gems that raise the hand, enemies you hear before you see, no words once you know the rules, and a restart in a moment.
+
+1. **The order, fixed and learnable:** skull, spider, squid, brute, centipede, then faster laps. Flow brings the next one sooner; the order never changes. The same run every time.
+2. **The hole works on every big body.** The squid is thin and opens fast, so it teaches the move before the brute. An open squid cannot breathe skulls. A brute flown through gives one hit back, never above three.
+3. **The centipede.** Shots kill a link and cut it in two; both ends hunt; a piece shorter than three dies. When it dives its mouth burns: dash into the mouth and fly out through the whole body.
+4. **Gems.** They come to you when you stop shooting. The hand rises at 8, 40 and 120. The spider eats loose gems and gives them all back when it dies.
+5. **The dark.** The sun goes black while a centipede lives.
+6. **Sound from the side it comes from.**
+7. **A crowd.** A skull dies in one hit and comes with many others. The first build had fewer than two alive on average through the first minute, and an empty disc is not this season. A hit throws the crowd off you, so one mistake costs one hit.
+8. **The end:** 300 seconds. Grades D, C 25, B 49, A 90, S 180. Any part can be practised alone; practice sets no record.
+
+Aim for bots: median rises with skill at every step, about 49 s for an average one, about 90 s for a good one, and no run of an ordinary player reaches 300 s. Standing still is worse than moving at every skill. A body that never fires is dead by 40 s.
+
+Measured with bots at four skills: median 37 / 51 / 94 / 156 s, and the best of 60 ordinary runs 141 s. Not measured: a person playing it, the frame rate on an iPad, a real DualSense. On the software renderer here the title scene costs 12% more than the slice did, and a full disc (44 bodies) about twice the slice; the picture size follows the frame rate.
+
+Rules kept: three hits, the timer counts up, the rim holds you, the trigger shoots at once, no tap shotgun, no firing by walking.
+
 ### HD-027 — The 2.0 slice: one minute of Season 1
 
 - status: In progress

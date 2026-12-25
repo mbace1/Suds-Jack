@@ -2,6 +2,8 @@
 import { MAX_SPARK, MAX_SHARD } from './render.js';
 import { DISC } from './sim.js';
 const R = Math.random, r1 = () => R() * 2 - 1;
+/** What you throw, by the level of the hand: bone first, colder and brighter as it learns. */
+const DART = [0, [5, 3.4, 2], [4.6, 4, 3.6], [3.2, 4.4, 5.8], [2.4, 4.8, 7.4]];
 
 export class Fx {
   constructor() { this.sparks = new Float32Array(MAX_SPARK * 12); this.shards = new Float32Array(MAX_SHARD * 12); this.rings = new Float32Array(16); this.glows = new Float32Array(16); this.S = []; this.H = []; this.G = []; this.L = []; this.embers = []; for (let i = 0; i < 90; i++) this.embers.push(this._ember(true)); this.ns = this.nh = 0; }
@@ -25,8 +27,14 @@ export class Fx {
     else if (e.type === 'crumble') { this.burst(e.p, { x: 0, y: 1, z: 0 }, 80, 7, 8, .9, .03, [7, 1.8, .35], 1); this.bones(e.p, e.d, 60, 5, 7, .28, 1.6, .9); this.ring(e.p.x, e.p.z, .7, 11); }
     else if (e.type === 'slam') { this.ring(e.p.x, e.p.z, 1.15 * e.power, 21); for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283, s = 7 + R() * 9; this.spark({ x: e.p.x + Math.cos(a) * .7, y: .1, z: e.p.z + Math.sin(a) * .7 }, { x: Math.cos(a) * s, y: 1 + R() * 6, z: Math.sin(a) * s }, .5 + R() * .4, .026, [7, 2.2, .5], 1); } this.bones(e.p, { x: 0, y: 1, z: 0 }, 14, 8, 5, .13, 1, .8); }
     else if (e.type === 'thud') { this.ring(e.p.x, e.p.z, .4, 9, .5); this.bones({ x: e.p.x, y: .4, z: e.p.z }, { x: 0, y: 1, z: 0 }, 8, 4, 4, .14, .9, .5); }
-    else if (e.type === 'land' && e.v > 9) this.ring(e.x || 0, e.z || 0, 0, 1);
     else if (e.type === 'charge') this.burst(e.p, { x: 0, y: .2, z: 0 }, 24, 4, 6, .6, .03, [7, .8, .12], 1);
+    else if (e.type === 'crack') this.burst(e.p, back, 6, 9, 3, .3, .02, e.maw ? [8, 3, .8] : [6, 1.6, .3], 1);
+    else if (e.type === 'link') { this.burst(e.p, e.d, 34, 11, 6, .7, .028, [8, 2.2, .4], 1); this.bones(e.p, e.d, 12, 9, 5, .17, 1.2, 1); if (!e.ride || R() < .4) this.glow({ ...e.p }, 1.6, .4); }
+    else if (e.type === 'squash') { this.burst(e.p, { x: 0, y: 1, z: 0 }, 40, 6, 6, .7, .026, [7, 1.6, .3], 1); this.bones(e.p, { x: 0, y: 1, z: 0 }, 22, 6, 6, .16, 1.3, .8); this.glow({ ...e.p }, 1.8, .5); }
+    else if (e.type === 'slain' || e.type === 'gutted') { for (let i = 0; i < 90; i++) { const a = R() * 6.283, s = 6 + R() * 12; this.spark(e.p, { x: Math.cos(a) * s, y: r1() * 8, z: Math.sin(a) * s }, .7 + R() * .7, .032, [9, 3, .7], 1, -6); } this.glow({ ...e.p }, 5, 1.1); this.ring(Math.max(-9, Math.min(9, e.p.x)), Math.max(-9, Math.min(9, e.p.z)), 1.3, 19, 1); }
+    else if (e.type === 'rise') { this.ring(e.p.x, e.p.z, .9, 9, .9); this.bones({ x: e.p.x, y: .3, z: e.p.z }, { x: 0, y: 1, z: 0 }, 16, 9, 4, .2, 1.3, .9); }
+    else if (e.type === 'thump') this.ring(e.p.x, e.p.z, .35, 8, .4);
+    else if (e.type === 'gem' || e.type === 'eat') { const mine = e.type === 'gem', n = mine ? 4 : 10; for (let i = 0; i < n; i++) this.spark(e.p, { x: r1() * 3, y: r1() * 3, z: r1() * 3 }, .25, .016, [.8, 2.4, 4.6], 1, 0); }
   }
 
   step(dt, sim) {
@@ -34,10 +42,14 @@ export class Fx {
     for (const h of this.H) { h.life -= dt; h.vy -= 19 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.z += h.vz * dt; h.a += h.w * dt; h.hot = Math.max(0, h.hot - dt * .9); if (h.y < h.sy && h.x * h.x + h.z * h.z < DISC * DISC) { h.y = h.sy; if (h.vy < 0) h.vy *= -.35; h.vx *= .75; h.vz *= .75; h.w *= .6; } } this.H = this.H.filter(h => h.life > 0);
     for (const g of this.G) { g.life -= dt; g.r += g.speed * dt; } this.G = this.G.filter(g => g.life > 0); for (const l of this.L) l.life -= dt; this.L = this.L.filter(l => l.life > 0);
     this.rings.fill(0); this.G.forEach((g, i) => this.rings.set([g.x, g.z, g.r, g.k * (g.life / g.t)], i * 4)); this.glows.fill(0); this.L.forEach((l, i) => this.glows.set([l.p.x, l.p.y, l.p.z, l.k * (l.life / l.t)], i * 4));
-    const o = this.sparks; let n = 0; const put = (ax, ay, az, w, bx, by, bz, r, g, b, core) => { if (n >= MAX_SPARK) return; o.set([ax, ay, az, w, bx, by, bz, 0, r, g, b, core], n++ * 12); };
-    for (const b of sim.bolts) { const near = Math.hypot(b.p.x - sim.eye.x, b.p.y - sim.eye.y, b.p.z - sim.eye.z), L = Math.min(1.1, near * .22); put(b.p.x - b.d.x * L, b.p.y - b.d.y * L, b.p.z - b.d.z * L, .017 * Math.min(1, near / 3), b.p.x, b.p.y, b.p.z, 5, 3.4, 2, 1.6); }
+    const o = this.sparks, far = p => Math.hypot(p.x - sim.eye.x, p.y - sim.eye.y, p.z - sim.eye.z); let n = 0, m = 0; const put = (ax, ay, az, w, bx, by, bz, r, g, b, core) => { if (n >= MAX_SPARK) return; o.set([ax, ay, az, w, bx, by, bz, 0, r, g, b, core], n++ * 12); };
+    for (const b of sim.bolts) { const near = Math.hypot(b.p.x - sim.eye.x, b.p.y - sim.eye.y, b.p.z - sim.eye.z), L = Math.min(1.1, near * .22); put(b.p.x - b.d.x * L, b.p.y - b.d.y * L, b.p.z - b.d.z * L, .017 * Math.min(1, near / 3), b.p.x, b.p.y, b.p.z, ...DART[sim.level], 1.6); }
+    // something is coming: a thread of light where the ground will open, a red breath where a skull will be
+    for (const q of sim.omens) { const k = Math.max(0, Math.min(1, 1 - q.t / .8)); if (q.t > .85) continue; if (q.kind === 'skull') put(q.p.x, q.p.y, q.p.z, .2 + .7 * k, q.p.x, q.p.y, q.p.z, 1.6 * k, .12 * k, .03 * k, .2); else put(q.p.x, -.2, q.p.z, .05 + .16 * k, q.p.x, 17, q.p.z, 3.4 * k, .42 * k, .08 * k, .5); }
+    // gems: cut stones with their own cold light
+    for (const g of sim.gems) { if (m >= MAX_SHARD - 60) break; const left = 16 - g.t; if (left < 3 && Math.sin(g.t * 26) > .2) continue; const k = Math.min(1, g.t * 6) * Math.min(1, far(g.p) / 1.6), bob = g.fly ? 0 : Math.sin(g.t * 3 + g.id) * .05, L = Math.hypot(.18, 1, .1); this.shards.set([g.p.x, g.p.y + bob, g.p.z, .6 + .4 * Math.sin(g.t * 5 + g.id), .18 / L, 1 / L, .1 / L, g.t * 2.6 + g.id, .13 * k, .24 * k, .13 * k, 1], m++ * 12); const t = g.fly ? .035 : 0; put(g.p.x - g.v.x * t, g.p.y + bob - g.v.y * t, g.p.z - g.v.z * t, .20 * k, g.p.x, g.p.y + bob, g.p.z, .16, .50, 1.05, 0); }
     for (const s of this.S) { const k = Math.min(1, s.life / s.t * 1.6), q = .022; put(s.x - s.vx * q, s.y - s.vy * q, s.z - s.vz * q, s.w, s.x, s.y, s.z, s.c[0] * k, s.c[1] * k * k, s.c[2] * k * k, s.core); }
     for (const e of this.embers) { e.p += dt; e.y += e.v * dt; e.x += Math.sin(e.p * .9) * dt * .4; e.z += Math.cos(e.p * .7) * dt * .4; if (e.y > 10) Object.assign(e, this._ember(false)); const f = (.55 + .45 * Math.sin(e.p * 5)) * e.k; put(e.x, e.y, e.z, e.w, e.x, e.y + .02, e.z, 3.4 * f, .72 * f, .12 * f, 1); }
-    this.ns = n; let m = 0; for (const h of this.H) { const k = Math.min(1, h.life * 3, Math.hypot(h.x - sim.eye.x, h.y - sim.eye.y, h.z - sim.eye.z) / 4); this.shards.set([h.x, h.y, h.z, h.hot, h.ax, h.ay, h.az, h.a, h.sx * k, h.sy * k, h.sz * k, 0], m++ * 12); } this.nh = m;
+    this.ns = n; for (const h of this.H) { if (m >= MAX_SHARD) break; const k = Math.min(1, h.life * 3, Math.hypot(h.x - sim.eye.x, h.y - sim.eye.y, h.z - sim.eye.z) / 4); this.shards.set([h.x, h.y, h.z, h.hot, h.ax, h.ay, h.az, h.a, h.sx * k, h.sy * k, h.sz * k, 0], m++ * 12); } this.nh = m;
   }
 }

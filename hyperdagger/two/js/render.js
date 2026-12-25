@@ -1,10 +1,10 @@
 // two/render.js — draws a Sim. Raw WebGL2: one pass that marches the world, one for
 // sparks and broken bone, then the lens. It reads the simulation and never changes it.
-import { MAXB, FULL_VS, WORLD_FS, SPARK_VS, SPARK_FS, SHARD_VS, SHARD_FS, DOWN_FS, UP_FS, RAYS_FS, SOFT_FS, FILM_FS } from './shaders.js';
-import { SLOTS } from './sim.js';
+import { MAXB, ROWB, TILE, FULL_VS, WORLD_FS, SPARK_VS, SPARK_FS, SHARD_VS, SHARD_FS, DOWN_FS, UP_FS, RAYS_FS, SOFT_FS, FILM_FS } from './shaders.js';
+import { KINDS, CARVED, DISC, T } from './sim.js';
 
 const SUN = (() => { const l = Math.hypot(0.10, 0.27, 1); return [0.10 / l, 0.27 / l, -1 / l]; })();
-export const MAX_SPARK = 1400, MAX_SHARD = 220;
+export const MAX_SPARK = 1400, MAX_SHARD = 300;
 
 /** Tileable value noise, four layers in one picture. */
 function noiseTex(n = 256) {
@@ -35,7 +35,10 @@ export class Renderer {
     mk('world', FULL_VS, WORLD_FS); mk('spark', SPARK_VS, SPARK_FS); mk('shard', SHARD_VS, SHARD_FS); mk('down', FULL_VS, DOWN_FS); mk('up', FULL_VS, UP_FS); mk('rays', FULL_VS, RAYS_FS); mk('soft', FULL_VS, SOFT_FS); mk('film', FULL_VS, FILM_FS);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     this.noise = this._tex2(noiseTex(), 256); this.crack = this._tex2(crackTex(), 512);
-    this._volumes(); this._meshes(); this.w = 0; this.data = { p: new Float32Array(MAXB * 4), m: new Float32Array(MAXB * 9), s: new Float32Array(MAXB * 4), c: new Float32Array(MAXB * 4), x: new Float32Array(MAXB * 4) };
+    this._volumes(); this._meshes(); this.w = 0; this.bodies = new Float32Array(MAXB * ROWB * 4); this.ubo = gl.createBuffer(); gl.bindBuffer(gl.UNIFORM_BUFFER, this.ubo); gl.bufferData(gl.UNIFORM_BUFFER, this.bodies.byteLength, gl.DYNAMIC_DRAW);
+    const W = this.P.world.p; gl.uniformBlockBinding(W, gl.getUniformBlockIndex(W, 'Bodies'), 0); gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, this.ubo);
+    this.rows = TILE.x * TILE.y * 2 + TILE.floor * TILE.floor + MAXB; this.list = new Uint8Array(TILE.keep * this.rows); this.tList = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tList); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8UI, TILE.keep, this.rows); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    this.cones = null; this.coneKey = ''; this.stats = { bodies: 0, longest: 0, dropped: 0 };
   }
   _prog(v, f, name) {
     const gl = this.gl, p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(name + ': ' + gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
@@ -43,22 +46,32 @@ export class Renderer {
     const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const k = gl.getActiveUniform(p, i).name; u[k.replace('[0]', '')] = gl.getUniformLocation(p, k); } return { p, u };
   }
   _tex2(data, n) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return t; }
+  /** Every sculpt in one 3D picture. The ones you can dig have a copy for each body that can be alive. */
   _volumes() {
-    const gl = this.gl, mk = (V, val, base, copies) => {
-      const n = V.data.length, o = new Uint8Array(n * 4 * copies); for (let c = 0; c < copies; c++) for (let i = 0; i < n; i++) { const q = (c * n + i) * 4; o[q] = V.data[i]; o[q + 1] = val[i]; o[q + 2] = base[i]; }
-      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, t); gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, V.nx, V.ny, V.nz * copies, 0, gl.RGBA, gl.UNSIGNED_BYTE, o);
-      for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t;
-    };
-    const { brute: b, skull: s } = this.kinds; this.tBrute = mk(b.V, b.val, b.V.data, SLOTS); this.tSkull = mk(s.V, s.val, s.V.data, 1);
-  }
-  /** Send the part of a brute the last shots changed. A bite is a few kilobytes. */
-  sync(sim) {
-    const gl = this.gl; sim.slots.forEach((slot, i) => {
-      if (this.seen?.[i] !== slot.V) { (this.seen ||= [])[i] = slot.V; slot.dirty = [0, 0, 0, slot.V.nx - 1, slot.V.ny - 1, slot.V.nz - 1]; }
-      if (!slot.dirty) return; const [x0, y0, z0, x1, y1, z1] = slot.dirty, V = slot.V, w = x1 - x0 + 1, h = y1 - y0 + 1, d = z1 - z0 + 1, base = this.kinds.brute.V.data, val = this.kinds.brute.val, o = new Uint8Array(w * h * d * 4); let q = 0;
-      for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) { let r = x0 + V.nx * (y + V.ny * z); for (let x = 0; x < w; x++, r++, q += 4) { o[q] = V.data[r]; o[q + 1] = val[r]; o[q + 2] = base[r]; } }
-      gl.bindTexture(gl.TEXTURE_3D, this.tBrute); gl.texSubImage3D(gl.TEXTURE_3D, 0, x0, y0, i * V.nz + z0, w, h, d, gl.RGBA, gl.UNSIGNED_BYTE, o); slot.dirty = null;
+    const gl = this.gl, K = this.kinds, W = 140, H = 88, D = 256, at = {}; this.atlas = [W, H, D];
+    // two columns: brutes with the skull behind them, and everything thin beside those
+    const n = k => T[k].slots, z = (k, i) => i * K[k].V.nz; at.brute = Array.from({ length: n('brute') }, (_, i) => [0, 0, z('brute', i)]); at.skull = [[0, 0, z('brute', n('brute'))]];
+    at.squid = Array.from({ length: n('squid') }, (_, i) => [71 + (i & 1) * 33, 0, (i >> 1) * K.squid.V.nz]); const a = K.squid.V.nz * Math.ceil(n('squid') / 2);
+    at.spider = Array.from({ length: n('spider') }, (_, i) => [71, (i & 1) * 40, a + (i >> 1) * K.spider.V.nz]); at.link = [[71, 40, a + K.spider.V.nz]]; const b = a + K.spider.V.nz * 2; at.maw = [[71, 0, b]];
+    this.at = at; this.tSolid = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, this.tSolid); gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA8, W, H, D);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    this.k0 = new Float32Array(24); this.k1 = new Float32Array(24); this.k2 = new Float32Array(24);
+    KINDS.forEach((k, i) => {
+      const { V, meta: m } = K[k]; for (const [x, y, z] of at[k]) { if (x + V.nx > W || y + V.ny > H || z + V.nz > D) throw new Error('No room for ' + k); this._send(k, V, [x, y, z], [0, 0, 0, V.nx - 1, V.ny - 1, V.nz - 1]); }
+      this.k0.set([V.hx, V.hy, V.hz, V.cell], i * 4); this.k1.set([m.ext[0] / 2 + .03, m.ext[1] / 2 + (k === 'skull' ? .30 : .03), m.ext[2] / 2 + .05, V.cell * V.band], i * 4); const e = m.eyes?.[1]; if (e) this.k2.set([Math.abs(e[0]), e[1], e[2], m.eyeR || .2], i * 4);
     });
+  }
+  /** Send a box of cells: distance now, value, and the distance the sculpt had when it was whole. */
+  _send(kind, V, org, [x0, y0, z0, x1, y1, z1]) {
+    const gl = this.gl, { V: base, val } = this.kinds[kind], w = x1 - x0 + 1, h = y1 - y0 + 1, d = z1 - z0 + 1, o = new Uint8Array(w * h * d * 4); let q = 0;
+    for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) { let r = x0 + V.nx * (y + V.ny * z); for (let x = 0; x < w; x++, r++, q += 4) { o[q] = V.data[r]; o[q + 1] = val[r]; o[q + 2] = base.data[r]; } }
+    gl.bindTexture(gl.TEXTURE_3D, this.tSolid); gl.texSubImage3D(gl.TEXTURE_3D, 0, org[0] + x0, org[1] + y0, org[2] + z0, w, h, d, gl.RGBA, gl.UNSIGNED_BYTE, o);
+  }
+  /** Send what the last shots changed. A bite is a few kilobytes. */
+  sync(sim) {
+    let n = 0; const nth = {}; sim.slots.forEach((slot, i) => { slot.n = nth[slot.kind] = (nth[slot.kind] ?? -1) + 1; if (!slot.busy) return;
+      if (this.seen?.[i] !== slot.V) { (this.seen ||= [])[i] = slot.V; slot.dirty = [0, 0, 0, slot.V.nx - 1, slot.V.ny - 1, slot.V.nz - 1]; }
+      if (slot.dirty) { this._send(slot.kind, slot.V, this.at[slot.kind][slot.n], slot.dirty); slot.dirty = null; n++; } }); return n;
   }
   _meshes() {
     const gl = this.gl; this.sv = gl.createVertexArray(); this.sb = gl.createBuffer(); gl.bindVertexArray(this.sv); gl.bindBuffer(gl.ARRAY_BUFFER, this.sb); gl.bufferData(gl.ARRAY_BUFFER, MAX_SPARK * 48, gl.DYNAMIC_DRAW);
@@ -84,29 +97,53 @@ export class Renderer {
   }
 
   _bodies(sim) {
-    const d = this.data, e = sim.eye, L = [], add = (p, r, m, s, slot, hot, cut, x) => L.push({ p, r, m, s, slot, hot, cut, x, d: Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z) - r });
-    for (const s of sim.skulls) add(s.p, this.kinds.skull.r * s.s * 1.05, s.m, s.s * Math.min(1, s.born * 4 + 0.1), 0, s.hot, null, [s.jaw + (s.stun > 0 ? 0.4 : 0), 0, 1, 0]);
-    for (const b of sim.brutes) add(b.p, b.r, b.m, b.s, b.slot + 1, b.hot, null, [b.flare, b.hole ? 1 - (b.hole.k || 0) : 0, 1, Math.min(1, b.lost / sim.kinds.brute.solid * 3)]);
-    for (const q of sim.pieces) add(q.p, this.kinds.brute.r * q.s, q.m, q.s, q.slot + 1, 0, q.cut, [0, 0.6, Math.max(0, Math.min(1, q.life / 1.6)), 0.6]);
-    L.sort((a, b) => a.d - b.d); const n = Math.min(L.length, MAXB);
-    for (let i = 0; i < n; i++) { const b = L[i]; d.p.set([b.p.x, b.p.y, b.p.z, b.r], i * 4); d.m.set(b.m, i * 9); d.s.set([b.s, b.slot, b.hot, 0], i * 4); d.c.set(b.cut || [0, 0, 0, 99], i * 4); d.x.set(b.x, i * 4); }
+    const e = sim.eye, L = this.L ||= [], K = this.kinds, d = this.bodies, still = this.at; L.length = 0;
+    const add = (p, kind, m, s, hot, cut, x, slot) => { const r = K[kind].r * s * (kind === 'skull' ? 1.05 : 1), at = still[kind][slot === undefined ? 0 : sim.slots[slot].n]; L.push({ p, r, m, s, k: KINDS.indexOf(kind), hot, cut, x, at, d: Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z) - r }); };
+    for (const s of sim.skulls) add(s.p, 'skull', s.m, s.s * Math.min(1, s.born * 4 + 0.1), s.hot, null, [s.jaw + (s.stun > 0 ? 0.4 : 0), 0, 1, 0]);
+    for (const b of sim.bigs) add(b.p, b.kind, b.m, b.s, b.hot, null, [b.flare, b.hole ? 1 - (b.hole.k || 0) : 0, 1, Math.min(1, b.lost / K[b.kind].solid * 3)], b.slot);
+    for (const b of sim.spiders) add(b.p, 'spider', b.m, b.s, b.hot, null, [0, 0, 1, Math.min(1, b.belly * 0.16 + (b.state === 'crouch' ? 0.6 : 0.1))], b.slot);
+    for (const w of sim.worms) w.links.forEach((l, i) => add(l.p, l.kind, l.m, l.s, l.hot, null, [w.gape, 0, i, 0]));
+    for (const q of sim.pieces) add(q.p, q.kind, q.m, q.s, 0, q.cut, [0, 0.6, Math.max(0, Math.min(1, q.life / 1.6)), 0.6], q.slot);
+    L.sort((a, b) => a.d - b.d); const n = Math.min(L.length, MAXB); this.stats.bodies = L.length;
+    for (let i = 0; i < n; i++) { const b = L[i], m = b.m, q = i * ROWB * 4, c = b.cut, x = b.x; d.set([b.p.x, b.p.y, b.p.z, b.r, m[0], m[1], m[2], b.s, m[3], m[4], m[5], b.k, m[6], m[7], m[8], b.hot, c ? c[0] : 0, c ? c[1] : 0, c ? c[2] : 0, c ? c[3] : 99, x[0], x[1], x[2], x[3], b.at[0], b.at[1], b.at[2], 0], q); }
     return n;
+  }
+  /** The cone each screen tile looks along. It only changes with the lens. */
+  _cones(lens) {
+    const key = [lens.aspect, lens.k, lens.lens].join(); if (key === this.coneKey) return; this.coneKey = key; const { x: X, y: Y } = TILE, o = this.cones = new Float32Array(X * Y * 5);
+    const dir = (u, v) => { u *= lens.aspect; const r = Math.hypot(u, v); if (r < 1e-5) return [0, 0, -1]; const th = Math.atan(r * lens.k * lens.lens) / lens.lens; return [u / r * Math.sin(th), v / r * Math.sin(th), -Math.cos(th)]; };
+    for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const c = dir((i + .5) / X * 2 - 1, (j + .5) / Y * 2 - 1); let a = 0; for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1], [.5, 0], [.5, 1], [0, .5], [1, .5]]) { const d = dir((i + p) / X * 2 - 1, (j + q) / Y * 2 - 1); a = Math.max(a, Math.acos(Math.min(1, c[0] * d[0] + c[1] * d[1] + c[2] * d[2]))); } o.set([c[0], c[1], c[2], a], (j * X + i) * 5); }
+  }
+  /** Which bodies each tile, floor square and body has to ask about. Sorted near to far, because the bodies are. */
+  _lists(n, view, lens) {
+    this._cones(lens); const { x: X, y: Y, floor: F, keep } = TILE, out = this.list, L = this.L, E = view.eye, c = view.cam, cone = this.cones, nT = X * Y; out.fill(255); let long = 0, drop = 0;
+    const fill = this.fill ||= new Uint8Array(this.rows); fill.fill(0); const put = (row, i) => { const k = fill[row]; if (k >= keep) { drop++; return; } out[row * keep + k] = i; fill[row] = k + 1; if (k >= long) long = k + 1; };
+    for (let i = 0; i < n; i++) {
+      const b = L[i], vx = b.p.x - E.x, vz = b.p.z - E.z;
+      for (let side = 0; side < 2; side++) {
+        // the mirror sees the same body upside down under the floor; its own ripples need a little room
+        const vy = (side ? -b.p.y : b.p.y) - E.y, D = Math.hypot(vx, vy, vz), open = D <= b.r, half = open ? 4 : Math.asin(Math.min(1, b.r / D)) + (side ? .10 : .004), x = (vx * c[0] + vy * c[1] + vz * c[2]) / D, y = (vx * c[3] + vy * c[4] + vz * c[5]) / D, z = (vx * c[6] + vy * c[7] + vz * c[8]) / D, base = side ? nT : 0;
+        for (let t = 0, q = 0; t < nT; t++, q += 5) { const lim = half + cone[q + 3]; if (open || lim > 3.1 || cone[q] * x + cone[q + 1] * y + cone[q + 2] * z > Math.cos(lim)) put(base + t, i); }
+      }
+      const cell = DISC * 2 / F, pad = cell * .75, S = SUN, reach = Math.max(b.r, b.r * .72 * 1.5);
+      for (let j = 0; j < F; j++) for (let k = 0; k < F; k++) { const px = -DISC + (k + .5) * cell - b.p.x, pz = -DISC + (j + .5) * cell - b.p.z, py = -b.p.y, along = px * S[0] + py * S[1] + pz * S[2], d2 = px * px + py * py + pz * pz - along * along; if ((along < pad && d2 < (b.r + pad) ** 2) || (b.p.y < 6 + b.r && px * px + pz * pz < (reach + pad) ** 2)) put(2 * nT + j * F + k, i); }
+      for (let j = 0; j < n; j++) if (j !== i) { const o = L[j], px = o.p.x - b.p.x, py = o.p.y - b.p.y, pz = o.p.z - b.p.z, along = px * S[0] + py * S[1] + pz * S[2]; if (along < o.r && px * px + py * py + pz * pz - along * along < (b.r + o.r) ** 2) put(2 * nT + F * F + j, i); }
+    }
+    this.stats.longest = long; this.stats.dropped = drop; const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.tList); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, keep, this.rows, gl.RED_INTEGER, gl.UNSIGNED_BYTE, out);
   }
   _use(P, tex) { const gl = this.gl; gl.useProgram(P.p); let i = 0; for (const k in tex) { gl.activeTexture(gl.TEXTURE0 + i); const v = tex[k]; gl.bindTexture(v.three ? gl.TEXTURE_3D : gl.TEXTURE_2D, v.three || v); gl.uniform1i(P.u[k], i++); } }
   _lens(P, L) { const gl = this.gl; gl.uniform1f(P.u.uAspect, L.aspect); gl.uniform1f(P.u.uK, L.k); gl.uniform1f(P.u.uLens, L.lens); }
 
   /** view: {cam: 9 numbers (right, up, back), eye, lens, k, ...}; fx: {sparks, ns, shards, nh, rings, glows, ...} */
   draw(sim, view, fx) {
-    const gl = this.gl, M = this.main, aspect = this.canvas.width / this.canvas.height, lens = { aspect, k: view.k, lens: view.lens }; this.sync(sim); const n = this._bodies(sim), d = this.data, K = this.kinds; gl.bindVertexArray(this.vao); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-    let P = this.P.world, u = P.u; gl.bindFramebuffer(gl.FRAMEBUFFER, M.f); gl.viewport(0, 0, M.w, M.h); this._use(P, { tSkull: { three: this.tSkull }, tBrute: { three: this.tBrute }, tNoise: this.noise, tCrack: this.crack }); this._lens(P, lens);
+    const gl = this.gl, M = this.main, aspect = this.canvas.width / this.canvas.height, lens = { aspect, k: view.k, lens: view.lens }; this.sync(sim); const n = this._bodies(sim); this._lists(n, view, lens); gl.bindBuffer(gl.UNIFORM_BUFFER, this.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, this.bodies, 0, n * ROWB * 4); gl.bindVertexArray(this.vao); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    let P = this.P.world, u = P.u; gl.bindFramebuffer(gl.FRAMEBUFFER, M.f); gl.viewport(0, 0, M.w, M.h); this._use(P, { tSolid: { three: this.tSolid }, tNoise: this.noise, tCrack: this.crack, tList: this.tList }); this._lens(P, lens);
     gl.uniform2f(u.uRes, M.w, M.h); gl.uniform3f(u.uEye, view.eye.x, view.eye.y, view.eye.z); gl.uniformMatrix3fv(u.uCam, false, view.cam); gl.uniform1f(u.uTime, view.time); gl.uniform1f(u.uPix, 0.9 * view.k / M.h); gl.uniform1f(u.uFlow, view.flow); gl.uniform1i(u.uQ, view.quality);
-    gl.uniform1i(u.uN, n); gl.uniform4fv(u.uBp, d.p); gl.uniformMatrix3fv(u.uBm, false, d.m); gl.uniform4fv(u.uBs, d.s); gl.uniform4fv(u.uBc, d.c); gl.uniform4fv(u.uBx, d.x);
-    const S = K.skull, B = K.brute, j = S.meta.jaw, es = S.meta.eyes[1], eb = B.meta.eyes[1]; gl.uniform3f(u.uHS, S.V.hx, S.V.hy, S.V.hz); gl.uniform3f(u.uHB, B.V.hx, B.V.hy, B.V.hz); gl.uniform3f(u.uES, S.meta.ext[0] / 2 + .03, S.meta.ext[1] / 2 + .30, S.meta.ext[2] / 2 + .05); gl.uniform3f(u.uEB, B.meta.ext[0] / 2 + .02, B.meta.ext[1] / 2 + .02, B.meta.ext[2] / 2 + .02);
-    gl.uniform2f(u.uCS, S.V.cell, S.V.cell * S.V.band); gl.uniform2f(u.uCB, B.V.cell, B.V.cell * B.V.band); gl.uniform4f(u.uJaw, j.y, j.z, 0, 0); gl.uniform4f(u.uEyeS, Math.abs(es[0]), es[1], es[2], S.meta.eyeR || .20); gl.uniform4f(u.uEyeB, Math.abs(eb[0]), eb[1], eb[2], B.meta.eyeR || .24);
+    const j = this.kinds.skull.meta.jaw; gl.uniform3f(u.uAtlas, ...this.atlas.map(x => 1 / x)); gl.uniform4fv(u.uK0, this.k0); gl.uniform4fv(u.uK1, this.k1); gl.uniform4fv(u.uK2, this.k2); gl.uniform4f(u.uJaw, j.y, j.z, 0, 0); gl.uniform1f(u.uNight, view.night); gl.uniform1f(u.uLevel, view.level);
     gl.uniform4fv(u.uRing, fx.rings); gl.uniform4fv(u.uGlow, fx.glows); gl.uniform4f(u.uHand, view.recoil, view.muzzle, view.handX, view.handY); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, M.g); const common = Q => { this._lens(Q, lens); gl.uniform2f(Q.u.uRes, M.w, M.h); gl.uniform3f(Q.u.uEye, view.eye.x, view.eye.y, view.eye.z); gl.uniformMatrix3fv(Q.u.uCam, false, view.cam); };
-    if (fx.nh) { gl.enable(gl.DEPTH_TEST); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); this._use(this.P.shard, { tDep: M.d }); common(this.P.shard); gl.bindVertexArray(this.hv); gl.bindBuffer(gl.ARRAY_BUFFER, this.hb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fx.shards, 0, fx.nh * 12); gl.drawArraysInstanced(gl.TRIANGLES, 0, this.hn, fx.nh); gl.disable(gl.DEPTH_TEST); }
+    if (fx.nh) { gl.enable(gl.DEPTH_TEST); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); this._use(this.P.shard, { tDep: M.d }); common(this.P.shard); gl.uniform1f(this.P.shard.u.uNight, view.night); gl.bindVertexArray(this.hv); gl.bindBuffer(gl.ARRAY_BUFFER, this.hb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fx.shards, 0, fx.nh * 12); gl.drawArraysInstanced(gl.TRIANGLES, 0, this.hn, fx.nh); gl.disable(gl.DEPTH_TEST); }
     if (fx.ns) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); this._use(this.P.spark, { tDep: M.d }); common(this.P.spark); gl.bindVertexArray(this.sv); gl.bindBuffer(gl.ARRAY_BUFFER, this.sb); gl.bufferSubData(gl.ARRAY_BUFFER, 0, fx.sparks, 0, fx.ns * 12); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, fx.ns); gl.disable(gl.BLEND); }
     gl.bindVertexArray(this.vao);
 
