@@ -1,8 +1,8 @@
 import {missionCue} from '../fight-module/readability.js?v=5';
 import {LOCATIONS,locationId} from './locations.js?v=13';
-import {wayOut,saveKey,OUTING_SAVE_KEY,policeOutcome,POLICE_AT,RULES,startHeat,carrierOf,newRun,available,rescueTarget,configure,toggleCrew,launch,launchConfig,waitNight,callReserve,makeMission,restoreMission,missionCheckpoint,settle,continueRun,loadRun} from './run.js?v=33';
+import {wayOut,saveKey,OUTING_SAVE_KEY,policeOutcome,POLICE_AT,RULES,startHeat,carrierOf,newRun,available,rescueTarget,configure,toggleCrew,launch,launchConfig,waitNight,callReserve,makeMission,restoreMission,missionCheckpoint,settle,continueRun,loadRun} from './run.js?v=34';
 import {icon} from './icons.js?v=3';
-import {coordinate} from '../fight-module/tactics.js?v=11';
+import {coordinate} from '../fight-module/tactics.js?v=12';
 import {pulloutCost} from '../js/v3/outing.js?v=12';
 const $=id=>document.getElementById(id),text=(tag,value,className)=>{const e=document.createElement(tag);e.textContent=value;if(className)e.className=className;return e;};
 const dist=(a,b)=>{const[x,y]=a.split(',').map(Number),[u,v]=b.split(',').map(Number);return Math.abs(x-u)+Math.abs(y-v);};
@@ -108,7 +108,7 @@ export function mountCrew({content,button,replaceSession,getSession,refresh,run,
   const commands=$('mission-actions');commands.replaceChildren();const asked=pol?.arrived&&!pol.resolved,can=!busy&&b.status==='active'&&!asked&&u?.alive&&!b.acted.includes(u.id);document.body.classList.toggle('police-asking',!!asked);
   function cmd(label,type,value,enabled=true){const el=button(label,()=>run(type,value),{'data-mission-action':type,'aria-label':label});el.prepend(icon(type==='sprint'?'boots':type==='aid'?'medical':type==='recover'?'kit':type));if(!state.outing)el.append(text('small','1 ACTION','command-cost'));el.disabled=!can||!enabled;el.hidden=!enabled||b.status!=='active';commands.append(el);}
   cmd('Extract · south edge','extract',undefined,u?.cell.endsWith(',0'));
-  if(u?.kit==='boots')cmd('Sprint · spend Action','sprint',undefined,b.moved.includes(u.id));
+  if(u?.kit==='boots')cmd('Sprint','sprint',undefined,b.moved.includes(u.id));
   if(!target&&!m.recovered&&m.targetCell)cmd('Recover kit','recover',undefined,u&&dist(u.cell,m.targetCell)<=1);
   for(const p of b.players.filter(p=>p.id!==u?.id&&!p.evacuated)){
    if(!p.alive&&!p.helped)cmd(`Help ${p.name}`,'help',p.id,u&&dist(u.cell,p.cell)<=1);
