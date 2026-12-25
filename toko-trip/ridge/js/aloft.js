@@ -1,8 +1,8 @@
 // WHAT THE AIR IS CARRYING: balloons coming up out of the cloud and going down
 // into it, a few birds round the crag, and the paper gliders you let go of.
 import * as THREE from 'three';
-import * as F from './field.js?v=2';
-import { C, S, lightAt, air, noise } from './light.js?v=2';
+import * as F from './field.js?v=3';
+import { C, S, lightAt, air, noise } from './light.js?v=3';
 const { rng, smooth, lerp, SEA, TABLE } = F, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const { attribute, varying, uniformArray, positionGeometry, positionWorld, normalGeometry, cameraPosition, uv, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, sin, cos, exp, fract, int } = THREE.TSL;
 

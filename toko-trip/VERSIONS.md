@@ -1,5 +1,22 @@
 # Toko Trip — release log
 
+## v31 — 2026-12-25
+
+**The ridge, regrown.** The same morning, with something to look at up close.
+
+- **Bushes are bushes.** They were dark eggs with paper leaves stuck on. Juniper,
+  alpine rose in flower and red bilberry are drawn sprig by sprig now, and so are
+  the pine's needles.
+- **Turf underfoot**, last year's straw over this year's green, with short grass
+  growing out of it. The same gusts run through all of it.
+- **Cliffs break.** Beds, ledges, fractures and stains where the water runs, in
+  place of one soft smear. The crags near you step up in ledges, with grass on
+  the sills.
+- **Morning shadows.** The sun is low, so every rock and bush throws a long one,
+  and is dark where it meets the ground.
+- A headset draws 182 thousand triangles an eye, from 238, and it shimmers
+  no more than it did, measured on a computer. Not yet seen in a headset.
+
 ## v30 — 2026-12-25
 
 **The cave, carved.** Same pool, same light, new stone.
