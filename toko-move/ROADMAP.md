@@ -85,7 +85,7 @@ About half of every shift plays at the stop, and it still looks like a prototype
 The approved tram picture cuts cleanly into shelter, courier, passenger and tram;
 the same cutting gives the cards people to stand there.
 
-### 6 · Night (shipped early: the street in v4.3, the secrets in v4.4)
+### 6 · Night (shipped early: the street in v4.3, the secrets in v4.4, the zombies in v4.5)
 
 A hint in the first three Nights, then the lid comes off, then worse. The same
 three buttons. The owner's brief came on 25 December: a mode about secrets, creepy but
@@ -121,7 +121,7 @@ pictures of the pitch). My choices, which the owner can still turn over:
 4. The app replaces Dispatch, and Aino's story stays: **yes**.
 5. HARD may be sunny, and spring counts as summer: **yes**.
 6. The Long Shift is the one run allowed past five minutes: **yes**.
-7. The itch page says "no mature content": to decide now: Night has organs in it since v4.4 (drawn, no blood).
+7. The itch page no longer says "no mature content" but "comic horror and drug references on the NIGHT run: no blood": **yes** (*"sure"*, 2026-12-25).
 
 Answered 2026-12-24:
 

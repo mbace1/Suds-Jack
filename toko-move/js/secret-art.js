@@ -1,11 +1,12 @@
 // Toko Move v4.4 — the pictures NIGHT's secrets need (secrets.js): a small one for the card, in the place of the
 // face that is talking, and THE DRAWING, the sheet two people at a stop compared your bag to, ticked off night by
 // night. Drawn in code, flat, in the street's own ink. A part is odd, never gory: no blood, no wounds.
-import { PARTS, partsDone } from './secrets.js?v=1';
+import { PARTS, partsDone } from './secrets.js?v=2';
 const INK = '#1a1f33', PINK = '#f4a3a8', DEEP = '#d9737f', ICE = '#c9ebf4', W = `stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"`;
 const HAND = `<path d="M8 40V27c-3-4-5-7-3-9 2-1 3 1 5 3V10c0-3 4-3 4 0v8-10c0-3 4-3 4 0v10-8c0-3 4-3 4 0v17c0 5-2 8-3 13Z" fill="${PINK}" ${W}/>`;
 // each in a 48 box, on nothing
 export const PART = {
+  zombie: `<path d="M13 44c-2-9-2-17 1-23 3-7 11-10 19-7l3 5-8 4c-4 4-4 12-2 21Z" fill="#5a4636" ${W}/><path d="M29 20c6-3 12-1 13 4 1 6-3 10-8 10-4 0-7-3-7-7Z" fill="#ced0b2" ${W}/><path d="M31 15c5-3 12 0 12 8-5 0-9-1-12-8Z" fill="#4a2e1c" ${W}/><path d="M35 25l4 1M34 30l3 1" ${W}/><path d="M24 24c0 6 1 10 3 15" fill="none" ${W}/>`,
   heart: `${[[INK, 8.6], [PINK, 4.4]].map(([c, w]) => `<path d="M20 17c-1-6 0-9 4-12M26 17c0-6 4-9 10-9M31 16c3-3 6-3 9-2" fill="none" stroke="${c}" stroke-width="${w}"/>`).join('')}<path d="M24 41C9 31 7 22 9 16c2-6 10-7 15 0 5-7 13-6 15 0 2 6 0 15-15 25Z" fill="${DEEP}" ${W}/><path d="M14 19c0-3 2-4 4-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`,
   hands: HAND + `<path d="M40 40V27c3-4 5-7 3-9-2-1-3 1-5 3V10c0-3-4-3-4 0v8-10c0-3-4-3-4 0v10-8c0-3-4-3-4 0v17c0 5 2 8 3 13Z" fill="${PINK}" ${W}/>`,
   ear: `<path d="M17 38c-6-5-9-15-6-23C14 7 25 4 32 9c7 6 5 15 0 20-3 3-3 6-5 10-2 4-7 3-10-1Z" fill="${PINK}" ${W}/><path d="M18 18c2-6 10-6 11 0 0 5-6 5-6 10M18 24c1 3 0 5 1 7" fill="none" ${W}/>`,

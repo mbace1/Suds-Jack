@@ -25,19 +25,19 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr, LANG } from './lang.js?v=29';
-import * as J from './journey.js?v=21';
-import * as App from './app.js?v=3';
-import * as Runs from './runs.js?v=13';
-import { HopBoard, lerpCam } from './hopboard.js?v=8';
-import * as Street from './street.js?v=4';
+import { tr, LANG } from './lang.js?v=30';
+import * as J from './journey.js?v=22';
+import * as App from './app.js?v=4';
+import * as Runs from './runs.js?v=14';
+import { HopBoard, lerpCam } from './hopboard.js?v=9';
+import * as Street from './street.js?v=5';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=5';
+import { drawLine, drawPicture } from './shiftline.js?v=6';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
@@ -47,15 +47,16 @@ import { mountAudio } from './audio.js?v=3';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=9';
-import * as Road from './road.js?v=2';
+import * as Road from './road.js?v=3';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
-import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=1';
-import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=1';
+import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=1';
+import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=2';
+import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=2';
 import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=5';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=15';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=16';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '4.4';
+export const BUILD_VERSION = '4.5';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -138,6 +139,9 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #v3 .L.neon{overflow:visible;animation:v3neon 9s steps(1) infinite}#v3 .L.neon text{font:800 31px Inter,system-ui,sans-serif;fill:none;stroke:#ffd9e6;stroke-width:1.7;filter:drop-shadow(0 0 1.5px #ff4f8b) drop-shadow(0 0 5px #ff2f77) drop-shadow(0 0 12px #ff2f77)}
 @keyframes v3neon{0%,61%,63.5%,66%{opacity:1}62%,64.5%{opacity:.25}65%{opacity:.8}}
 #v3 .L.tv{background:#a9ccff;mix-blend-mode:screen;opacity:0;animation:v3tv 5.2s steps(1) infinite}@keyframes v3tv{0%{opacity:.1}9%{opacity:.4}17%{opacity:.05}31%{opacity:.3}38%{opacity:.5}52%{opacity:.12}70%{opacity:.36}83%{opacity:0}}
+/* (v4.5) the zombies: they sway about their feet, each in its own time, and come in from the dark */
+#v3 .L.zombie{transform-origin:41% 96%;animation:v3zin .9s ease-out both,v3zsway 4.6s ease-in-out infinite alternate}#v3 .L.zombie.left{scale:-1 1;transform-origin:41% 96%}#v3 .L.zombie.z1{animation-duration:1.2s,5.4s}#v3 .L.zombie.z2{animation-duration:.8s,3.9s}#v3 .L.zombie.z3{animation-duration:1.4s,6.2s}#v3 .L.zombie.z4{animation-duration:1.1s,4.9s}#v3 .L.zombie.z5{animation-duration:1.5s,5.8s}
+@keyframes v3zin{from{opacity:0;translate:-30% 0}}@keyframes v3zsway{from{transform:rotate(-1.4deg)}to{transform:rotate(3.2deg) skewX(-2deg)}}
 #v3 .L.watcher{opacity:0;animation:v3watch 27s ease-in-out infinite}#v3 .L.watcher path{fill:#33230f}@keyframes v3watch{0%,46%{opacity:0;transform:translateX(26%)}50%,71%{opacity:.92;transform:none}75%,100%{opacity:0;transform:translateX(-22%)}}
 #v3 .L.clouds{height:25%;bottom:auto;left:0;right:0;animation:v3cloud 46s ease-in-out infinite alternate}
 @keyframes v3cloud{from{transform:translateX(-2.2%)}to{transform:translateX(3.4%)}}
@@ -474,7 +478,7 @@ const warm = urls => { for (const u of urls) hold(u); };
 const artOf = el => [...el.querySelectorAll('.L')].map(e => /url\("?([^")]+)/.exec(e.style.backgroundImage)?.[1]).filter(Boolean);
 function paintScene(name, v = {}, force = false) {
   if (name === 'stop') v = { ...v, in: Street.standsIn({ at: v.at, fmt, sky: sky(), model: v.model || v.tram?.model, busy: !!(v.street || v.tram?.halted || v.tram?.ghost) }) };
-  const key = name === 'stop' ? `stop|${v.at || ''}|${S?.weather || ''}|${v.in.kind}|${v.in.pic || ''}` : name === 'road' ? `road|${v.at}|${S?.weather || ''}` : `${name}|${v.car || ''}|${v.crowd || ''}|${S?.weather || ''}`;
+  const key = name === 'stop' ? `stop|${v.at || ''}|${S?.weather || ''}|${v.in.kind}|${v.in.pic || ''}|${v.mob ? 'mob' : ''}` : name === 'road' ? `road|${v.at}|${S?.weather || ''}` : `${name}|${v.car || ''}|${v.crowd || ''}|${S?.weather || ''}`;
   if (key === sceneKey && !force) { view = v; hereSign(); return 0; }
   view = v;
   const first = !scene, old = camEl, cut = first || force || CALM || performance.now() < covered || $('v3board').classList.contains('on'); scene = name; sceneKey = key;
@@ -496,7 +500,7 @@ function paintScene(name, v = {}, force = false) {
       // the weather lying ON the stop (v3.10): snow on the roof and the bench, puddles
       + ((ACT?.wx || []).includes(S?.weather) ? L('stop', `05b-wx-${S.weather}`, 'wxl') : '')
       + L('stop', '06-courier', 'idle');
-  } else if (name === 'stop' && v.in.kind === 'street') html = Street.streetHtml({ at: v.at, weather: S?.weather || 'clear', boxes: PLACES, night: NIGHT, moon: S?.day === 'fullmoon', twin: orderIs() >= WHOLE });
+  } else if (name === 'stop' && v.in.kind === 'street') html = Street.streetHtml({ at: v.at, weather: S?.weather || 'clear', boxes: PLACES, night: NIGHT, moon: S?.day === 'fullmoon', twin: orderIs() >= WHOLE, mob: !!v.mob });
   else if (name === 'road') html = Road.roadHtml({ at: v.at, weather: S?.weather || 'snow', layers: S?.perks || [] });
   else if (moment) html = L('moments', sc.moment, 'moment', ` data-moment="${sc.moment}"`);
   else html = sc.layers.map((l, i) => {
@@ -582,7 +586,7 @@ const ready = (async () => {
   const play = $('play'); if (play) { play.disabled = true; play.textContent = 'LOADING HELSINKI…'; }
   // the ground (v3.8): the water, the streets, the quarters and the landmarks
   // the real-time board already drew — the journey's board stands on it now
-  const [pack, ground, act, places] = await Promise.all([getJson('./cities/helsinki.json'), loadGround('./cities/ground/').catch(() => null), getJson('./scenes/stop/act1.json').catch(() => null), getJson('./scenes/street/street.json').catch(() => null)]); PLACES = places; warm(Street.files('lasipalatsi', NIGHT ? 'rain' : 'clear', places, NIGHT)); warm(Street.files('lasipalatsi', NIGHT ? 'snow' : 'rain', places, NIGHT));
+  const [pack, ground, act, places] = await Promise.all([getJson('./cities/helsinki.json'), loadGround('./cities/ground/').catch(() => null), getJson('./scenes/stop/act1.json').catch(() => null), getJson('./scenes/street/street.json').catch(() => null)]); PLACES = places; warm(Street.files('lasipalatsi', NIGHT ? 'rain' : 'clear', places, NIGHT, (Runs.loadMemory().secrets?.order | 0) >= REVEALED)); warm(Street.files('lasipalatsi', NIGHT ? 'snow' : 'rain', places, NIGHT));
   net = J.network(buildRealHelsinki(pack)); ACT = act; PACK = pack;
   board = new HopBoard($('v3board'), { pack, ground, skin: SKIN, net }); board.label = tr;
   mini = new HopBoard($('v3minic'), { pack, water: ground?.water, skin: SKIN, net, detail: false }); mini.label = tr;
@@ -807,6 +811,7 @@ function sayOption(c, o) {
   const take = re => { const i = win.findIndex(x => re.test(x)); return i < 0 ? null : win.splice(i, 1)[0]; };
   const drop = take(/^\d+ min to the drop$/), money = take(/^(\+?€\d+( or nothing| ×[\d.]+)?|×[\d.]+)$/);
   if (word) sub.push(`<b class="p">${word}</b>`);
+  if (o.mob) sub.push('<b class="p mob">zombies there</b>');
   if (o.hop?.kind === 'moped') sub.push(`<span class="p${o.hop.indoors ? ' frozen' : ''}">${o.hop.indoors ? 'too cold: 6 min indoors' : o.hop.step ? `❄ ${o.hop.step > 0 ? '+' : '−'}${Math.abs(o.hop.step)}` : 'no colder'}</span>`);
   if (o.way?.total != null && o.hop) num.t = `${wayMin(o.way)} min`;                               // a way there
   else if (money) { const [m, rest] = /^(€\d+) (or nothing)$/.exec(money)?.slice(1) || [money]; num.t = m; num.k = 'up'; if (rest) win.unshift(rest); if (/^×0/.test(m)) num.k = 'no'; }
@@ -844,7 +849,7 @@ function paintCard(c) {
   const app = App.isApp(c), says = app ? appSays.tip || appSays.note : null, tip = !app && appSays.tip ? `<p class="vieTip">${vie()}<span>${esc(appSays.tip)}</span></p>` : '';
   const cls = (o, i) => o.tier === 'very' ? 'evVery' : o.tier === 'special' ? 'evSpecial' : i === 0 ? 'evPrimary' : 'evGhost';
   const star = o => o.tier ? `<span class="evStar" title="${o.tier === 'very' ? 'very special' : 'special'}">${o.tier === 'very' ? '✦' : '★'}</span>` : '';
-  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : c.secret ? secretIcon(c.icon) : face(c.mood)}<div class="evText"><b class="evLine">${c.day || c.area ? `<span class="evAt evDay">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b>${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub } = sayOption(c, o);
+  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : c.icon ? secretIcon(c.icon) : face(c.mood)}<div class="evText"><b class="evLine">${c.day || c.area ? `<span class="evAt evDay">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b>${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub } = sayOption(c, o);
     return `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}><span class="evName">${star(o)}<span>${esc(o.label)}</span></span>${num.t ? `<span class="evNum ${num.k}">${esc(num.t)}</span>` : ''}${sub ? `<small class="evSub">${sub}</small>` : ''}</button>`; }).join('')}</div></section>`);
   const armed = performance.now() + 300;
   panel.querySelectorAll('.eventOpt').forEach(b => b.addEventListener('click', () => { if (performance.now() >= armed) pick(Number(b.dataset.i)); }));
@@ -865,7 +870,7 @@ function paintMini(c) {
   const job = S.job || (S.offer ? { to: S.offer.to, cargo: S.offer.cargo, sealed: S.offer.sealed } : null), show = !!job && c && (c.kind !== 'story' || !!c.detour);
   btn.hidden = !show; if (!show) { still = null; return; }
   clearFace(btn);
-  const opts = { at: S.at, dest: dropOf(job), destColour: colourOf(job.cargo), previews: hops, labels: false, lift: false, halted: haltedLayer, side: sideOf(c) }, was = mini.canvas.width > 1 ? mini.cam : null, w0 = mini.canvas.width;
+  const opts = { at: S.at, dest: dropOf(job), destColour: colourOf(job.cargo), previews: hops, labels: false, lift: false, halted: haltedLayer, side: sideOf(c), mob: mobOn() }, was = mini.canvas.width > 1 ? mini.cam : null, w0 = mini.canvas.width;
   still = () => { mini.resize(); glide(mini, opts, mini.camera(mini.pointsOf(opts), false), { from: null }); };
   mini.resize(); glide(mini, opts, mini.camera(mini.pointsOf(opts), false), { from: w0 === mini.canvas.width ? was : null });
 }
@@ -877,6 +882,8 @@ function clearFace(btn) {
   const x = fx + s0.left, y = fy + s0.top;
   if (x > r.left - pad && x < r.right + pad && y > r.top - pad && y < r.bottom + pad) btn.classList.add('left');
 }
+// the zombies (v4.5): on the map wherever they are, by name on the large one
+const mobOn = () => (S?.mob ? { at: S.mob.at, name: tr('ZOMBIES') } : null);
 const haltedLayer = layer => !!S?.halt && String(layer.mode || '').toUpperCase() !== 'SUBWAY' && J.halted(S, lineFamily(layer.name));
 
 // THE BOARD MOVES (v4.1; owner: "Smooth movements from art to map and in map movement"). It opens out of
@@ -910,7 +917,7 @@ function openBoard(at0 = false) {
   const c = J.card(net, S); if (!c || busy) return;
   const cv = $('v3board'); boardOpen = true; board.resize();
   const job = S.job || (S.offer ? { to: S.offer.to, cargo: S.offer.cargo, sealed: S.offer.sealed } : null);
-  boardOpts = { at: S.at, dest: dropOf(job), destColour: job ? colourOf(job.cargo) : undefined, previews: c.kind === 'route' ? c.options.map(o => o.hop).filter(h => h?.to) : [], lift: false, halted: haltedLayer, side: sideOf(c) };
+  boardOpts = { at: S.at, dest: dropOf(job), destColour: job ? colourOf(job.cargo) : undefined, previews: c.kind === 'route' ? c.options.map(o => o.hop).filter(h => h?.to) : [], lift: false, halted: haltedLayer, side: sideOf(c), mob: mobOn() };
   inset = at0 === true || $('v3mini').hidden ? null : boxOf($('v3mini'));
   panel.classList.add('away'); measurePanel(); $('v3mini').hidden = true;
   growBoard(boardOpts, board.camera(board.pointsOf(boardOpts), false));
@@ -989,7 +996,7 @@ function render() {
   } else {
     hideBoard();
     const t = tramFor(c), who = c.kind === 'story' && (ACT?.actors || []).includes(c.id) ? c.id : null;
-    const wait = paintScene('stop', { at: S.at, tram: t || arrived || null, street: !!who });
+    const wait = paintScene('stop', { at: S.at, tram: t || arrived || null, street: !!who, mob: !!c.mob });
     if (view.in.kind === 'place') arrived = null;             // no track in that picture: the tram has gone already
     const leaving = !t && arrived; setActor(who);
     if (!wait) setTram(t || arrived || null);
@@ -1004,7 +1011,7 @@ function render() {
 
 // The camera on a hop: close on the courier, wherever t is; `card` px of the screen's foot are the card's.
 const closeOn = (bd, hop, t, whole, by = 1.5, card = 0) => { const p = bd.spot(hop, t); return { cx: p.x, cy: p.y, sc: whole.sc * by, up: bd.canvas.height * 0.03 + card * bd.d / 2 }; };
-const hopOpts = (hop, extra = {}) => ({ at: S.at, hop, dest: dropOf(S.job), destColour: S.job ? colourOf(S.job.cargo) : undefined, halted: haltedLayer, ...extra });
+const hopOpts = (hop, extra = {}) => ({ at: S.at, hop, dest: dropOf(S.job), destColour: S.job ? colourOf(S.job.cargo) : undefined, halted: haltedLayer, mob: mobOn(), ...extra });
 // Where a walk stopped for a card: the courier in the free part of the board, what you met beside them.
 function showBoard(hop, t = 1, vignette = null) {
   const cv = $('v3board'), was = cv.classList.contains('on'); cv.classList.add('on'); if (!was) board.resize();
@@ -1229,7 +1236,7 @@ async function pick(i) {
       // the card on the way is answered: what it did, the rest of the hop, then the stop
       pendingHop = null;
       if (r.secret) { learned.push(r.secret.id); sfx('act'); }
-      if (r.reveal) await reveal(r.reveal, null, r.delivered ? null : r.review, false, r.secret, before?.secret ? before.icon : null);
+      if (r.reveal) await reveal(r.reveal, null, r.delivered ? null : r.review, false, r.secret, before?.icon);
       setPanel('');
       if (HARD) await rideRoad(wasHop, 0.5, 1);
       else if (wasHop.kind === 'ride') { paintScene(interior(wasHop), { car: carOf(wasHop), crowd: crowdOf(wasHop) }); await rideInside(wasHop, 0.4, 1); }
@@ -1247,7 +1254,7 @@ async function pick(i) {
       if (cm) { hideBoard(); setActor(null); paintScene(`m-${cm}`); arrived = null; }
       if (r.opened) openedNow.push(r.opened);
       if (r.secret) { learned.push(r.secret.id); sfx('act'); }
-      await reveal(r.reveal, r.opened, r.delivered ? null : r.review, App.isApp(before), r.secret, before.secret ? before.icon : null);
+      await reveal(r.reveal, r.opened, r.delivered ? null : r.review, App.isApp(before), r.secret, before.icon);
     }
     pendingHop = null;
     if (r.delivered) await stamp(r.delivered, r.review);
@@ -1311,7 +1318,7 @@ function finish() {
   // who you have met, and what that opened (v4.0): the drawer that fills up shift by shift
   const known = SIDES ? DETOURS.filter(d => S.met[d.id]) : [], met = SIDES ? `<p class="metBox"><b>PEOPLE MET ${known.length}/${DETOURS.length}</b>${known.length ? '<br>' : ''}${known.map(d => `<span>${esc(d.short)}</span>`).join(' · ')}</p>` : '';
   // (v4.4) NIGHT's drawer: what you know, and how many are still shut
-  const told = NIGHT ? learned.map(id => `<p class="runOpened known">${secretIcon(id === 'order' ? 'box' : 'key', 26)}<span>${esc(secretLine(id))}</span></p>`).join('') : '';
+  const told = NIGHT ? learned.map(id => `<p class="runOpened known">${secretIcon(id === 'order' ? 'box' : id === 'zombies' ? 'zombie' : 'key', 26)}<span>${esc(secretLine(id))}</span></p>`).join('') : '';
   const go = r.done && next && Runs.unlocked(next.id, r.all) ? `<a class="btn prime wide" id="nextRun" href="${Runs.runHref(next.id, location.search)}">NEXT · ${esc(next.name)}</a>` : '';
   $('endTitle').textContent = RUN.endless ? `${S.done} JOBS` : r.done ? `${RUN.name} COMPLETE` : 'NOT YET';
   const carried = S.seen.length ? `<div class="carried"><h3>WHAT YOU CARRIED</h3><ul>${S.seen.map(x => `<li>${esc(x.contents)} <small>· ${x.how}</small></li>`).join('')}</ul></div>` : '';
@@ -1328,11 +1335,11 @@ function finish() {
 
 // THE SECRETS (v4.4, secrets.js): one line each, the drawing once you have seen what it is of, and a keyhole for
 // every one still shut
-const orderIs = () => S?.secrets?.order | 0, secretLine = id => (id === 'order' ? orderLine(orderIs()) : SMALL[id].line)[0];
+const orderIs = () => S?.secrets?.order | 0, metIs = () => S?.secrets?.zombies | 0, secretLine = id => (id === 'order' ? orderLine(orderIs()) : id === 'zombies' ? zombieLine(metIs()) : SMALL[id].line)[0];
 function drawerHtml() {
   const m = S.secrets || {}, n = orderIs(), row = (name, line) => `<li><b>${esc(name)}</b><span>${esc(line)}</span></li>`, known = SMALL_IDS.filter(id => m[id]);
   if (!n && !known.length) return '';
-  return `<details class="endMore secrets"${S.keep.secrets ? ' open' : ''}><summary>SECRETS ${knownOf(m)}/${TOTAL}</summary><div class="secretBox">${n >= REVEALED ? drawingSvg(n, n >= WHOLE ? moodFace('info') : '') : ''}<ul>${n ? row(ORDER_NAME[0], orderLine(n)[0]) : ''}</ul></div><ul class="secretList">${known.map(id => row(SMALL[id].name[0], SMALL[id].line[0])).join('')}</ul>${knownOf(m) < TOTAL ? `<p class="shut" aria-label="${TOTAL - knownOf(m)} still shut">${secretIcon('key', 22).repeat(TOTAL - knownOf(m))}</p>` : ''}</details>`;
+  return `<details class="endMore secrets"${S.keep.secrets ? ' open' : ''}><summary>SECRETS ${knownOf(m)}/${TOTAL}</summary><div class="secretBox">${n >= REVEALED ? drawingSvg(n, n >= WHOLE ? moodFace('info') : '') : ''}<ul>${n ? row(ORDER_NAME[0], orderLine(n)[0]) : ''}${metIs() ? row(ZOMBIES[0], zombieLine(metIs())[0]) : ''}</ul></div><ul class="secretList">${known.map(id => row(SMALL[id].name[0], SMALL[id].line[0])).join('')}</ul>${knownOf(m) < TOTAL ? `<p class="shut" aria-label="${TOTAL - knownOf(m)} still shut">${secretIcon('key', 22).repeat(TOTAL - knownOf(m))}</p>` : ''}</details>`;
 }
 
 // THE SHIFT AS A LINE (v4.0, shiftline.js): the shift drawn over the city, on the end card; a tap opens

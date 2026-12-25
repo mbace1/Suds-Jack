@@ -3,7 +3,7 @@
 // (moped.js) in front of it all. Everything behind the moped scrolls, each layer at its own pace; standing
 // still is the same picture at speed 0, so a ride starts and stops instead of cutting.
 // Pure strings but for `pace()`, which runs the animations up and down.
-import { wallsOf } from './street.js?v=4';
+import { wallsOf } from './street.js?v=5';
 import { LAYER_IDS } from './hardlife.js?v=1';
 import { moped } from './moped.js?v=1';
 
