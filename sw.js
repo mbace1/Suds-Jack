@@ -19,7 +19,7 @@
 // caching their files from out here would be two answers to the same question.
 // A narrower scope wins the page, so those keep controlling themselves.
 
-const VERSION = 'v343';
+const VERSION = 'v344';
 const CACHE = `suds-hub-${VERSION}`;
 
 const SHELL = [
@@ -29,11 +29,11 @@ const SHELL = [
   './hub/art.js?v=31',
   './hub/attract.js?v=1',
   './hub/feedback.js?v=13',
-  './hub/games.js?v=308',
-  './hub/games.js?v=308',
-  './hub/hub-entry.js?v=236',
+  './hub/games.js?v=309',
+  './hub/games.js?v=309',
+  './hub/hub-entry.js?v=237',
   './hub/hub.css?v=25',
-  './hub/hub.js?v=316',
+  './hub/hub.js?v=317',
   './hub/i18n.js?v=12',
   './hub/pad.js?v=10',
   './hub/playlog-auto.js',
@@ -76,6 +76,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // The site next door (/Sharez/) shares our address, and its games run inside
+  // ours: they are not ours to answer for, least of all out of an old cache.
+  if (!url.href.startsWith(self.registration.scope)) return;
   // The films for the big screen are never kept: megabytes, asked for in
   // ranges (which a cache refuses), and with no signal there are the covers.
   if (url.pathname.includes('/hub/tapes/')) return;

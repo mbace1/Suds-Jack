@@ -1,5 +1,21 @@
 # Toko Trip — release log
 
+## v32 — 2026-12-25
+
+**Dustwake, on a card.** At the far end of the shelf, and among the cards that
+come when you press B or Y in the cove.
+
+- **A whole other game, without taking the headset off.** The cove lends it the
+  session you are in and takes it back when you leave. Y pauses Dustwake, and TO
+  THE COVE on its board is the way home. On a flat page the card is a link.
+- It is the game as it is published in Sharez, not a copy, so it is always the
+  newest one. If it cannot be fetched, or will not take the headset, you are
+  back in the cove with nothing lost.
+- **The shelf climbs.** The far cards stood in line behind the near ones; each
+  is on a block now, a little higher than the last.
+- A long title on the news card is set smaller. The ridge's was cut off.
+- Played on a pretend headset only. Not yet seen in a real one.
+
 ## v31 — 2026-12-25
 
 **The ridge, regrown.** The same morning, with something to look at up close.

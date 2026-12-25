@@ -2,7 +2,7 @@
 // place/place.js, which every postcard's place shares.
 import * as THREE from 'three';
 import * as F from './field.js?v=3';
-import { openPlace } from '../../place/place.js?v=2';
+import { openPlace } from '../../place/place.js?v=3';
 
 await openPlace({
   name: 'the wood', handle: '__wood', field: F,

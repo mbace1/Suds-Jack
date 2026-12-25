@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { createMove } from './move.js?v=3';
 import { createEye } from './eye.js?v=1';
-import { stake, rack } from './deck.js?v=1';
+import { stake, rack } from './deck.js?v=2';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 
 // name: for messages. field: the place's field.js. parts: names, in order.
