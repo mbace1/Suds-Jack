@@ -110,7 +110,7 @@ function start(fresh = state !== 'pause') {
 function hush() { audio.musicStop(); ears.stop(); }
 function pause() { if (state !== 'play') return; state = 'pause'; hush(); card('pause'); }
 $('go').onclick = () => (state === 'menu' ? begin(S1) : start()); $('other').onclick = () => begin(rest()[0]); $('third').onclick = () => begin(rest()[1]); $('again').onclick = () => start(true); $('view').onclick = () => { opt.wide = !opt.wide; save(); $('view').textContent = opt.wide ? 'View: wide' : 'View: normal'; }; $('pause').onclick = pause;
-$('practice').onclick = () => { const open = $('parts').hidden; $('parts').hidden = !open; $('practice').setAttribute('aria-expanded', String(open)); if (open) $('parts').querySelector('button').focus({ preventScroll: false }); };
+$('practice').onclick = () => { const open = $('parts').hidden; $('parts').hidden = !open; $('practice').setAttribute('aria-expanded', String(open)); if (open) $('parts').querySelector(`[data-of=${S.id}] button`).focus({ preventScroll: false }); };
 /** The stick or the arrows walk the buttons; the first press lands on the main one. */
 function walk(d) { const all = [...$('card').querySelectorAll('button')].filter(b => b.offsetParent), i = all.indexOf(document.activeElement); (all[i < 0 ? all.indexOf($('go')) : (i + d + all.length) % all.length] || $('go')).focus(); }
 addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'KeyV') $('view').click(); if (e.code === 'KeyR' && state !== 'menu' && state !== 'loading') start(true); if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'play') pause(); if (state !== 'play' && /^Arrow/.test(e.code)) { e.preventDefault(); walk(/Down|Right/.test(e.code) ? 1 : -1); } });

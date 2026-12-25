@@ -157,8 +157,8 @@ vec3 plate(int i,vec3 q,vec3 p,vec3 rd,float t,bool full){
  // torn steel: a bright lip that cools, dark inside; a wreck burns through its seams; an open container is the way on
  float w=.19;vec3 gg=body(i,q-n*w);float lip=smoothstep(.0,w,gg.x-gg.z)*(1.-in_),ht=max(hot(i),dead*.35),ed=exp(-max(-v.z-.02,0.)*9.);
  if(in_>0.){float z=textureLod(tNoise,q.xy*.8+q.z*.33,0.).r,y=textureLod(tNoise,q.zy*1.7-uTime*.03,0.).g;vec3 co=mix(vec3(.030,.022,.022),vec3(.075,.055,.050),y)*(AMB*4.+KEY*.8+lp),mo=mix(vec3(.9,.09,.01),vec3(7.,2.5,.45),smoothstep(.35,.68,z*.6+y*.45));vec3 ins=co+mo*(ed*(.30+.9*ht)+ht*.35*smoothstep(.4,.7,z));
-  if(open>.5){float f=q.z*.9+uTime*5.,ru=.5+.5*sin(f);ins=mix(vec3(1.5,.50,.08),vec3(8.,4.6,1.5),smoothstep(.35,.8,z*.5+ru*.45))*(.40+.6*ao)+vec3(5.,3.,1.1)*exp(-max(5.-abs(q.z),0.)*1.3);}c=mix(c,ins,in_);}
- c+=vec3(5.2,1.45,.20)*lip*(.50+1.1*ht+open*.8)+vec3(1.4,.55,.12)*inner*(ht*.35+open*1.3);
+  if(open>.5){float f=q.z*.9+uTime*5.,ru=.5+.5*sin(f);float rib=smoothstep(.30,.46,abs(fract(q.z*.62)-.5));ins=mix(vec3(.30,.055,.012),vec3(3.4,1.15,.22),smoothstep(.40,.95,z*.55+ru*.40))*(.25+.75*ao)*(1.-.72*rib)+vec3(4.6,2.3,.70)*exp(-max(5.-abs(q.z),0.)*2.6);}c=mix(c,ins,in_);}
+ c+=vec3(5.2,1.45,.20)*lip*(.50+1.1*ht+open*.8)+vec3(1.5,.50,.10)*inner*(.25+a.r)*(.35+.65*ao)*(ht*.22+open*(.80*exp(-max(h.z-abs(q.z),0.)*1.15)+.045));
  if(dead>.5){float cr=textureLod(tNoise,q.xz*.55+q.y*.4,0.).g-.5;c*=.26;c+=vec3(5.4,1.0,.10)*(smoothstep(.013,.0,abs(cr))+.16*smoothstep(.055,.0,abs(cr)))*smoothstep(.40,.62,a.r+.12*b.g)*(.65+.35*sin(uTime*11.+q.z*2.));}
  return c;}
 
@@ -181,7 +181,7 @@ void sides(inout vec3 c,vec3 o,vec3 d,float far){
   else{if(!paved(vec3(X>0.?12.6:-12.6,0.,p.z)))continue;float u=abs(fract(s/3.)-.5)*3.,q=abs(fract(s/28.)-.5)*28.;a=max(max(smoothstep(.17+px,.12,abs(p.y-.72)),smoothstep(.07+px,.03,u)*step(p.y,.86)),smoothstep(.10+px,.05,q)*step(p.y,6.6))*step(0.,p.y);l=length(vec2(max(q-.5,0.),p.y-6.6));k=vec3(6.,4.2,2.2)*(smoothstep(.13+px,.05,l)+exp(-l*2.6)*.16)*(.30+.9*uAir.z+.5*uAir.w);}
   vec3 m=(ZEN*.5+AMB*.55+KEY*.05)*(mast?1.:1.5)+(mast?vec3(0):SUN*.05*step(.6,p.y)*step(p.y,.84));c=mix(c,haze(m,d,mast?t*.45:t),clamp(a,0.,1.))+k*exp(-t*.006);}}
 /** The mouth of an open container, whatever is behind it. Bright means go. */
-vec3 mouths(vec3 o,vec3 d,float far){vec3 s=vec3(0);for(int i=0;i<${MAXD};i++){vec4 m=uDoor[i];if(m.w<=0.)continue;vec3 v=m.xyz-o;float t=dot(v,d);if(t<.4||t>far+2.5)continue;float q=length(v-d*t)/1.22;s+=(vec3(1.3,.70,.22)*exp(-q*q*1.5)+vec3(7.5,4.3,1.4)*exp(-(q-1.)*(q-1.)*60.)*(.75+.25*sin(uTime*9.+q*4.)))*m.w;}return s;}
+vec3 mouths(vec3 o,vec3 d,float far){vec3 s=vec3(0);for(int i=0;i<${MAXD};i++){vec4 m=uDoor[i];if(m.w<=0.)continue;vec3 v=m.xyz-o;float t=dot(v,d);if(t<.4||t>far+.6)continue;float q=length(v-d*t)/1.22;float away=smoothstep(7.,22.,t);s+=(vec3(1.3,.70,.22)*exp(-q*q*1.5)*(.05+.22*away)+vec3(7.5,4.3,1.4)*exp(-(q-1.)*(q-1.)*mix(420.,90.,away))*(.75+.25*sin(uTime*9.+q*4.))*(.10+.75*away))*m.w;}return s;}
 /** Lightning is about to choose this truck: a thread of light stands on it, and gets surer. */
 vec3 marks(vec3 o,vec3 d,float far){vec3 s=vec3(0);for(int i=0;i<3;i++){vec4 m=uMark[i];if(m.w<=0.)continue;vec2 v=m.xz-o.xz,e=normalize(d.xz);float a=dot(v,e),t=a/max(length(d.xz),.01);if(a<0.||t>far+3.)continue;float y=o.y+d.y*t-m.y;if(y<-.2)continue;float w=(textureLod(tNoise,vec2(y*.09,uTime*1.7+float(i)*.3),0.).r-.5)*1.6*min(y*.2,1.),l=abs(dot(v,vec2(-e.y,e.x))+w);s+=(vec3(3.2,3.8,8.)*exp(-l*l*mix(90.,18.,m.w))+vec3(.35,.45,1.3)*exp(-l*1.6))*m.w*m.w*(.7+.3*sin(uTime*47.))*exp(-y*.02);}return s;}
 

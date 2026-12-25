@@ -30,15 +30,15 @@ export const S3 = {
     // low bridges
     ...every(57, 86, 6.4, t => [t, 'gate', 1]), [60, 'skull', 4], [65, 'skull', 5], [69, 'ram', 1], [71, 'skull', 5], [75, 'dread', 1], [78, 'skull', 6], [83, 'skull', 5], [86, 'ram', 1],
     // headwind
-    ...every(91, 118, 5.6, t => [t, 'gust', 1]), [92, 'skull', 5], [96, 'burn', 1], [98, 'skull', 6], [102, 'skull', 6], [105, 'ram', 2], [107, 'dread', 1], [110, 'skull', 6], [115, 'skull', 7],
+    ...every(91, 118, 5.6, t => [t, 'gust', 1]), [92, 'skull', 5], [96, 'burn', 1], [98, 'skull', 6], [102, 'skull', 7], [105, 'ram', 2], [107, 'dread', 1], [110, 'skull', 7], [112, 'gate', 1], [115, 'skull', 8],   // what you have learned comes back
     // falling signs
-    ...every(120, 146, 4.4, t => [t, 'sign', 1]), [122, 'skull', 6], [126, 'skull', 6], [130, 'dread', 1], [132, 'skull', 7], [137, 'cut', 1], [139, 'skull', 7], [144, 'dread', 1], [146, 'skull', 6],
+    ...every(120, 146, 4.4, t => [t, 'sign', 1]), [122, 'skull', 7], [126, 'skull', 7], [130, 'dread', 1], [132, 'skull', 8], [137, 'cut', 1], [139, 'skull', 8], [144, 'dread', 1], [146, 'skull', 7],
     // the tunnel
     [152, 'skull', 5], [156, 'skull', 6], [159, 'ram', 1], [161, 'dread', 1], [164, 'skull', 7], [167, 'burn', 1], [169, 'skull', 7], [172, 'dread', 1], [175, 'skull', 7], [178, 'ram', 1],
     // the broken bridge
     ...every(177, 206, 6.6, (t, i) => [t, 'gap', 1, { lanes: [[0, 1], [3, 4], [1, 3], [0, 2], [2, 4]][i % 5], long: 30 + i * 3 }]), [181, 'skull', 6], [186, 'skull', 7], [190, 'dread', 1], [194, 'skull', 7], [199, 'cut', 1], [201, 'skull', 7], [206, 'dread', 2],
     // the storm
-    ...every(211, 238, 3.6, (t, i) => [t, 'strike', i % 3 === 2 ? 2 : 1, { mine: i % 3 === 1 }]), [212, 'skull', 7], [217, 'skull', 7], [221, 'gust', 1], [223, 'dread', 2], [227, 'skull', 8], [232, 'gust', 1], [234, 'skull', 7],
+    ...every(211, 238, 3.6, (t, i) => [t, 'strike', i % 3 === 2 ? 2 : 1, { mine: i % 3 === 1 }]), [212, 'skull', 7], [217, 'skull', 7], [221, 'gust', 1], [223, 'dread', 2], [227, 'skull', 8], [229, 'gate', 1], [232, 'gust', 1], [234, 'skull', 7],
     // the pile-up
     [240.5, 'ram', 3], [242, 'burn', 2], [244, 'skull', 6], [246, 'ram', 2], [249, 'dread', 2], [251, 'burn', 2], [253, 'skull', 7], [257, 'ram', 2], [260, 'skull', 7],
     // the fast lane

@@ -142,6 +142,18 @@ Fair means: in 200 failures of the truck under you, every one warns at least 1.5
 
 Left out: the hand-built road of the day (HD-017), cargo that counts, shooting trucks. English only for now.
 
+**What building it changed.** Each of these came out of a measurement, and each has a test that goes red without it.
+
+- *The pack closes up.* Late in a run the road was almost empty. When fewer than three good trucks are left in front of you, the ones further on ease back and new ones drop out of the haze.
+- *A truck you come through throws you at the next deck.* Do nothing and you land on it; you can steer out of it. Before this, riders who went through trucks lasted 65 s less than riders who never did, so the season's own move was a bad deal. Now it is an even one (149 against 119 s for a good rider, 190 against 213 s for a strong one). The burst also throws back the skulls that wait at the exit.
+- *The promise goes with you.* With a bridge coming, the throw never picks a container and never flies up into the bridge, and there is always a deck in reach of the one it picked.
+- *Bridges come back* once in the wind and once in the storm, after you have learned them.
+- *A blast throws you, it does not kill you,* and a wreck that tumbles towards your deck is pulled past it. Road, skull, bridge and lightning kill.
+
+**Where it lives.** `two/js/road.js` (the convoy), `bodies.js` (rigid bodies), `steel.js` (truck shapes and what tears), `season3.js` (the order of things), `sky3.js`, `shaders3.js`, `fx3.js`. `test/road.mjs` proves the rules, `test/driver.mjs` is the rider, `test/page.cjs` the page.
+
+Measured with riders at four skills: median 40 / 80 / 149 / 190 s; the best of 48 ordinary rides is 225 s. A rider who never moves lasts 12 s, one who never looks 15 s, one who never jumps 21 s. A full scene costs 370 ms to draw on the software renderer here, against 333 and 324 ms for Seasons 1 and 2. Those two are unchanged: the same seeds give the same runs, and compared pictures are identical to the pixel. Not measured: a person playing, a real iPad, a real controller, the sound by ear.
+
 ### HD-029 — 2.0 Season 2, complete
 
 - status: In progress

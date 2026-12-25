@@ -10,7 +10,7 @@ import { STEEL } from './steel.js';
 export const ROAD = {
   half: 13, lanes: [-9.6, -4.8, 0, 4.8, 9.6], ahead: 58, behind: 36, late: 26,                      // late: a new truck comes out of the haze and drops back into its place
   refill: .22, few: 3, see: 36,                           // how often the pack looks ahead of you, and how many trucks have to be left there, how far
-  burst: 11,                                              // coming out of a truck throws back the skulls this near
+  burst: 11, exit: 1.6, free: .9, lob: 21,                         // coming out of a truck: skulls this near are thrown back, you leave at least this high above the road, nothing bites for this long, and it throws you at a deck this near
   ease: 9,                                                // how fast the pack beyond a hole drops back, m/s
  
   stair: .5, grab: 1, body: .36, reach: 7.6, rise: 2.6,   // reach: the gap two jumps cross with room to spare
@@ -254,7 +254,16 @@ export class Road {
   }
   into(sim, h) { const p = sim.p, ax = norm(sub(h.c, h.a)), out = mad(h.c, ax, 1.4); out.y += .5; p.thread = { path: [sim.eye, h.a, h.c, out], i: 0, truck: h.truck, ax, speed: T.thread.speed }; this.on = null; sim.emit('enter', { d: ax, kind: 'truck' }); }
   /** Out of the far end: you keep what the truck gave you, and both jumps. The burst throws back whatever was waiting there. */
-  out(sim, b) { sim.stats.holes++; sim.stats.tunnels++; sim.gain(.26); sim.p.v.x += b.v.x; sim.p.v.z += b.v.z; sim.p.vy = 6.2; sim.hitStop = .10; b.used || sim.stats.trucks++; b.used = true; this.last = b; sim.emit('blown', { p: { ...b.p } });
+  /** The truck you came through throws you at the next deck: the flight ends there if you do nothing, and you can still steer out of it. */
+  lob(sim, b) {
+    const p = sim.p, f = p.feet; let best = null, low = 1e9; const gate = this.gates.find(g => !g.past), soon = gate ? (f.z - this.z(gate.s)) / (this.V + 17) : 99;   // the bridge comes at you while you fly at it
+    for (const o of this.trucks) {
+      if (o === b || !this.sound(o) || gate && o.kind === 'box') continue; const w = Math.max(0, o.half[0] - 1), x = clamp(f.x, o.p.x - w, o.p.x + w), z = o.p.z + o.half[2] - Math.min(3, o.half[2]), D = f.z - z; if (D < 5 || D > ROAD.lob || Math.abs(x - f.x) > 7) continue;
+      const cost = D + Math.abs(x - f.x) * 2 + (o.half[1] > 1 ? 4 : 0); if (cost < low) { low = cost; best = { o, x, D, y: o.p.y + o.half[1] - f.y }; }
+    }
+    if (!best) return null; const { o, x, D, y } = best, t = clamp(D / 17, .55, 1.15); if (soon < t + .35) return null; p.v.x = (x - f.x) / t + o.v.x; p.v.z = -D / t + o.v.z; p.vy = y / t - T.gravity * t / 2; sim.stats.lobs = (sim.stats.lobs || 0) + 1; return o;
+  }
+  out(sim, b) { sim.stats.holes++; sim.stats.tunnels++; sim.gain(.26); sim.p.v.x += b.v.x; sim.p.v.z += b.v.z; sim.p.vy = 6.2; sim.p.feet.y = Math.max(sim.p.feet.y, ROAD.exit); sim.p.mercy = Math.max(sim.p.mercy, ROAD.free); const to = this.lob(sim, b); sim.hitStop = .10; b.used || sim.stats.trucks++; b.used = true; this.last = to || b; if (to) this.guard = null; sim.emit('blown', { p: { ...b.p } });
     for (const s of sim.skulls) { const d = sub(s.p, sim.eye), l = len(d) || 1; if (l > ROAD.burst || s.stun > 0) continue; sim.toss(s, V3(d.x / l * 9, 6 + this.r() * 3, d.z / l * 9), 1.5); }
     if (b !== this.guard) this.doom(sim, b, 'open'); }
 
