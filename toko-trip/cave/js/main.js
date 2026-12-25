@@ -1,16 +1,16 @@
 // THE CAVE. A shelf to sit on at the edge of clear water, under a hole in the
 // roof. Its ground, and the parts it is made of; the frame is place/place.js.
-import * as F from './field.js?v=2';
-import { paint, dark, electric } from './light.js?v=2';
-import { openPlace } from '../../place/place.js?v=1';
+import * as F from './field.js?v=3';
+import { paint, dark, electric } from './light.js?v=3';
+import { openPlace } from '../../place/place.js?v=2';
 let tips = [], pool = null, lamps = null, last = -1, S = null;
-const snd = import('./sound.js?v=2').then(m => S = m);
+const snd = import('./sound.js?v=3').then(m => S = m);
 
 await openPlace({
-  name: 'the cave', handle: '__cave', field: F, far: 60, card: [0.80, -0.62],
+  name: 'the cave', handle: '__cave', field: F, far: 60, card: [0.62, -0.95],
   parts: ['rock', 'water', 'life', 'lamps', 'sound'],
   async load(p) {
-    const m = await import(`./${p}.js?v=2`); await snd;
+    const m = await import(`./${p}.js?v=3`); await snd;
     return { async create(ctx) {
       const part = await m.create({ ...ctx, tips: () => tips, heard: (x, z, i) => S.heard(x, z, i), said: on => S.relay(on) }) || {};
       if (p === 'rock') tips = part.tips; if (p === 'water') pool = part; if (p === 'lamps') lamps = part; return part;

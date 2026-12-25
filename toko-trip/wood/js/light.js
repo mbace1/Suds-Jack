@@ -5,7 +5,7 @@
 // Colours here are linear light, chosen so ACES at exposure 1 lands on the
 // tones of the afternoon photographs.
 import * as THREE from 'three';
-import { SUN, SUN_AZ, LOOK, TIER, TREES, STONE, WIND, uTime, rng, groundHeight } from './field.js?v=1';
+import { SUN, SUN_AZ, LOOK, TIER, TREES, STONE, WIND, uTime, rng, groundHeight } from './field.js?v=2';
 const { uniform, uv, vec2, vec3, vec4, float, texture, positionWorld, positionGeometry, cameraPosition, attribute, varying,
   mix, smoothstep, exp, sin, max, dot, cross, normalize, length, fract, screenCoordinate, fog, Fn, renderGroup } = THREE.TSL;
 

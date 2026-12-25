@@ -3,6 +3,7 @@
 // the solid things are, and nothing here has an opinion of its own.
 // F.dry(x, z), if a place has it, says where a foot may go.
 import * as THREE from 'three';
+import { wand } from './wand.js?v=1';
 let F = null;                              // the place we are in; createMove sets it
 const { uniform, uv, smoothstep, max, float } = THREE.TSL;
 
@@ -50,7 +51,7 @@ export function walk(x, z, dx, dz) {
 // cards: things to point at; each has userData.go(). onTap(ray, at): a click
 // or a trigger that was neither a card nor a place to stand; `at` is where the
 // thrown line came down, in a headset.
-export function createMove({ field, scene, camera, renderer, still = false, windowMode = false, onStep, onLook, onGesture, onTap, cards = [] }) {
+export function createMove({ field, scene, camera, renderer, still = false, windowMode = false, onStep, onLook, onGesture, onTap, onDeck, hands: lent, signal, cards = [] }) {
   F = field;
   let comfort = readComfort();
   camera.rotation.order = 'YXZ';
@@ -81,6 +82,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
   }
   let edge = 0, kick = 0, pending = null, pendFrames = 0;
   const blink = (fn, frames = 0) => { pending = fn; pendFrames = frames; };
+  let dimming = 0; const dim = dt => { dimming = Math.min(1, dimming + dt / 0.35); uVeil.value = Math.max(uVeil.value, dimming); return dimming === 1; };
   function comfortUpdate(dt, moving) {
     kick = Math.max(0, kick - dt);
     const want = comfort.vig && (moving || kick > 0) ? 1 : 0;
@@ -90,7 +92,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     if (pending) {
       uVeil.value = Math.min(1, v + dt * 11);
       if (uVeil.value >= 1 && --pendFrames <= 0) { const f = pending; pending = null; f(); }
-    } else if (v > 0) uVeil.value = Math.max(0, v - dt * 3.2);
+    } else if (v > 0 && !dimming) uVeil.value = Math.max(0, v - dt * 3.2);
     vignette.visible = edge > 0.01 || uVeil.value > 0.001;
     if (vignette.visible) fit();
   }
@@ -167,7 +169,9 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     stick.firstElementChild.style.transform = `translate(${dx * c}px,${dy * c}px)`;
   };
   const caster = new THREE.Raycaster(), _c = new THREE.Vector2();
-  const cardAt = () => caster.intersectObjects(cards, false)[0]?.object ?? null;
+  // a card put away cannot be pointed at; a chime's hit shape is never drawn, and can
+  const shown = m => { if (!m.userData.place) return true; for (let o = m; o; o = o.parent) if (!o.visible) return false; return true; };
+  let cardFar = 0; const cardAt = () => { const h = caster.intersectObjects(cards.filter(shown), false)[0]; cardFar = h?.distance ?? 0; return h?.object ?? null; };
   let press = null;
   const lift = e => {
     if (press && press.id === e.pointerId) {
@@ -180,7 +184,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     if (e.pointerId === touch.id) { touch.id = null; showStick(); }
     if (e.pointerId === look.id) look.id = null;
   };
-  if (!windowMode) {
+  if (!windowMode && !lent) {
     cv.addEventListener('pointerdown', e => {
       onGesture?.();
       if (renderer.xr.isPresenting || e.button > 0) return;
@@ -248,13 +252,16 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     putHead(0, 0, xrYaw - now);
     xrPos.y = xrFloor = 0; land(0, 0); applyXr(); sat = true;
   }
+  // the cards, in front of wherever you are looking
+  let callHeld = false;
+  function deck() { const xr = renderer.xr.isPresenting, d = xr ? gaze : camera.getWorldDirection(_d); onDeck?.(xr ? head : camera.position, Math.atan2(-d.x, -d.z)); }
   function sticks(dt, frame) {
     snapCool = Math.max(0, snapCool - dt);
     const session = renderer.xr.getSession();
     if (!session || !base) return false;
     readHead(frame);
     if (!sat) return false;
-    let mx = 0, my = 0, turn = 0, seat = false;
+    let mx = 0, my = 0, turn = 0, seat = false, called = false;
     for (const src of session.inputSources) {
       const gp = src.gamepad, ax = gp?.axes;
       if (!ax || ax.length < 2) continue;
@@ -263,7 +270,10 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
       const sy = Math.abs(ax[3] || 0) > 0.15 ? ax[3] : Math.abs(ax[1]) > 0.15 ? ax[1] : 0;
       if (src.handedness === 'right') turn += sx; else { mx += sx; my += sy; }
       if (gp.buttons[4]?.pressed) seat = true;
+      if (gp.buttons[5]?.pressed) called = true;
     }
+    if (called && !callHeld) deck();
+    callHeld = called;
     if (seat && !pending) sit();
     if (Math.abs(turn) < 0.5 && comfort.turn) snapCool = Math.min(snapCool, 0.08);
     if (turn) {
@@ -329,35 +339,46 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     });
     return true;
   }
-  let aiming = null; const grips = [0, 0];
+  let aiming = null, aimT = 0; const grips = [0, 0];
   const pulse = i => { try { const h = hands[i].userData.src?.gamepad?.hapticActuators?.[0]; h?.pulse?.(0.35, 60); } catch (e) { /* no motor */ } };
+  const wands = [], held_ = () => { const w = wand(); wands.push(w); return w; };
+  const heard = [], on = (c, n, g) => { const f = e => { if (!lent || base) g(e); }; c.addEventListener(n, f); heard.push([c, n, f]); };
   const hands = windowMode ? [] : [0, 1].map(i => {
-    const c = renderer.xr.getController(i);
-    c.addEventListener('connected', e => { c.userData.src = e.data; });
-    c.addEventListener('disconnected', () => { c.userData.src = null; grips[i] = 0; if (aiming === c) aiming = null; });
-    c.addEventListener('selectstart', () => { onGesture?.(); aiming = c; });
-    c.addEventListener('selectend', () => {
+    const c = lent?.[i] ?? renderer.xr.getController(i);
+    if (!lent) c.add(held_());
+    on(c, 'connected', e => { c.userData.src = e.data; });
+    on(c, 'disconnected', () => { if (!lent) c.userData.src = null; grips[i] = 0; if (aiming === c) aiming = null; });
+    on(c, 'selectstart', () => { onGesture?.(); aiming = c; aimT = 0; });
+    on(c, 'selectend', () => {
       if (aiming !== c) return;
       aiming = null; pointing(c);
       if (hit.card) hit.card.userData.go(); else if (hit.ok) go(hit.x, hit.z); else onTap?.(caster.ray, hit.landed ? { x: hit.x, z: hit.z } : null);
       arc.visible = marker.visible = false;
     });
-    c.addEventListener('squeezestart', () => { grips[i] = 1e-6; });
-    c.addEventListener('squeezeend', () => { grips[i] = 0; });
-    scene.add(c);
+    on(c, 'squeezestart', () => { grips[i] = 1e-6; });
+    on(c, 'squeezeend', () => { grips[i] = 0; });
+    if (!lent) scene.add(c);
     return c;
   });
   function pointing(c) {
     _o.setFromMatrixPosition(c.matrixWorld); _v.set(0, 0, -1).transformDirection(c.matrixWorld);
     caster.set(_o, _v); const card = cardAt();
     aim(_o, _v); hit.card = card;
-    for (const m of cards) m.userData.lit?.(m === card);
     if (card) marker.visible = arc.visible = false;
     return hit;
   }
-  const GRIP_S = 1.4;
+  const GRIP_S = 1.4, touched = [null, null];
   function handsUpdate(dt) {
-    if (aiming) pointing(aiming); else { arc.visible = marker.visible = false; if (hit.card) { hit.card.userData.lit?.(false); hit.card = null; } }
+    // Held up at the sky for a second: the cards. Bare hands have no B or Y.
+    if (aiming && (aimT += dt) > 0.9 && _v.set(0, 0, -1).transformDirection(aiming.matrixWorld).y > 0.5) { aiming = null; pulse(0); deck(); }
+    for (let i = 0; i < hands.length; i++) {
+      const w = hands[i].children.find(o => o.name === 'wand'); if (!w) continue;
+      _o.setFromMatrixPosition(hands[i].matrixWorld); caster.set(_o, _v.set(0, 0, -1).transformDirection(hands[i].matrixWorld)); const c = cardAt(), bare = !!hands[i].userData.src?.hand;
+      w.userData.point(dt, c ? cardFar : 0, bare);
+      if (c && c !== touched[i]) pulse(i); touched[i] = c;
+    }
+    for (const m of cards) m.userData.lit?.(m === touched[0] || m === touched[1]);
+    if (aiming) pointing(aiming); else { arc.visible = marker.visible = false; hit.card = null; }
     for (let i = 0; i < 2; i++) {
       if (!(grips[i] > 0)) continue;
       grips[i] += dt;
@@ -367,23 +388,32 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
 
   // The first poses of a session are not to be trusted, so it opens dark and
   // the seat is taken a few frames in.
-  renderer.xr.addEventListener('sessionstart', () => {
-    comfort = readComfort(); base = renderer.xr.getReferenceSpace(); sat = false;
+  const onReset = () => blink(recentre, 3);
+  function begin(space) {
+    comfort = readComfort(); base = space; sat = false; dimming = 0; callHeld = true;
     xrPos.set(0, 0, 0); xrYaw = 0; aiming = null; grips[0] = grips[1] = 0;
     touch.id = look.id = null; showStick();
-    base.addEventListener?.('reset', () => blink(recentre, 3));      // the headset's own recentre
+    base.addEventListener?.('reset', onReset);      // the headset's own recentre
     uVeil.value = 1; blink(recentre, 5);
+    if (lent) for (const c of hands) { scene.add(c); if (!c.children.some(o => o.name === 'wand')) c.add(held_()); }
     const s = renderer.xr.getSession();
     if (s.supportedFrameRates && Array.from(s.supportedFrameRates).includes(72)) s.updateTargetFrameRate?.(72).catch(() => {});
-  });
-  renderer.xr.addEventListener('sessionend', () => {
+  }
+  // a lent session goes back the way it came
+  function finish() {
+    base?.removeEventListener?.('reset', onReset); base = null; sat = false; pending = null; aiming = null; arc.visible = marker.visible = false;
+    for (const c of hands) for (const o of c.children.slice()) if (wands.includes(o)) c.remove(o);
+  }
+  if (!lent) renderer.xr.addEventListener('sessionstart', () => begin(renderer.xr.getReferenceSpace()));
+  signal?.addEventListener('abort', () => { finish(); for (const [c, n, f] of heard) c.removeEventListener(n, f); });
+  if (!lent) renderer.xr.addEventListener('sessionend', () => {
     renderer.xr.setReferenceSpace(null); base = null; sat = false; pending = null; uVeil.value = 0;
     aiming = null; arc.visible = marker.visible = false; held = false; place();
   });
 
   place();
   return {
-    foot, hit, keys, sit, go, aim, walk, canStand, vignette, arc, marker, hands,
+    foot, hit, keys, sit, go, begin, finish, dim, deck, aim, walk, canStand, vignette, arc, marker, hands,
     update(dt, frame) {
       let moving = false;
       if (renderer.xr.isPresenting) { moving = sticks(dt, frame); handsUpdate(dt); }

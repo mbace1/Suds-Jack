@@ -193,12 +193,14 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const rough = patch.mul(dry).mul(0.75).add(smoothstep(0.02, 0.25, under).mul(0.30)).mul(K.g.oneMinus()).mul(smoothstep(24, 6, dist).mul(0.7).add(0.3)).toVar();
     const dents = noise(p.div(0.95)).ba.sub(0.5).mul(dry).mul(0.42).add(n2.ba.sub(0.5).mul(0.22)).mul(damp.mul(-0.7).add(1));
 
-    const s = rp.rg.sub(0.5).mul(rough).mul(0.52).add(dents);
+    // what a foot does to it: seen from the chair, gone by the water
+    const near = smoothstep(6, 1.2, dist).mul(dry), pock = noise(p.div(0.19)).toVar();
+    const s = rp.rg.sub(0.5).mul(rough).mul(0.52).add(dents).add(pock.ba.sub(0.5).mul(near).mul(0.55));
     const N = normalize(normalWorldGeometry.add(vec3(s.x, 0, s.y).mul(smoothstep(40, 10, dist)))).toVar();
 
     const pale = mix(vec3(0.63, 0.495, 0.325), vec3(0.74, 0.625, 0.455), n1.g).mul(n2.r.mul(0.16).add(0.92));
     const dark = mix(vec3(0.205, 0.142, 0.082), vec3(0.262, 0.188, 0.116), n2.r);
-    const bed = mix(pale, dark, wet.mul(0.90)).mul(rp.b.sub(0.5).mul(rough).mul(0.34).add(1)).mul(grain.sub(0.5).mul(smoothstep(7, 1, dist)).mul(0.34).add(1));
+    const bed = mix(pale, dark, wet.mul(0.90)).mul(rp.b.sub(0.5).mul(rough).mul(0.34).add(1)).mul(grain.sub(0.5).mul(smoothstep(7, 1, dist)).mul(0.44).add(1)).mul(pock.r.sub(0.5).mul(near).mul(0.16).add(1));
     // the line of the last high water: weed, bark, crumbs of shell
     const mark = h.sub(U.damp).sub(n1.r.sub(0.5).mul(0.10)).sub(0.03).toVar(), wrack = exp(mark.mul(mark).mul(-1100)).mul(smoothstep(0.46, 0.60, noise(p.div(0.62)).g)).mul(n2.g.mul(0.9).add(0.25)).clamp();
     const lined = mix(bed, vec3(0.085, 0.060, 0.032), wrack.mul(0.78));

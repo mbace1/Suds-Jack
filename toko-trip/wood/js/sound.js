@@ -4,7 +4,7 @@
 // Lantern night: snow closes in, the wind sinks, and now and then a phrase of
 // glass comes from the lights. One master gain; setLevel(0) silences it all.
 import * as THREE from 'three';
-import { LOOK, TREES, STONE, wind, groundHeight, rng } from './field.js?v=1';
+import { LOOK, TREES, STONE, wind, groundHeight, rng } from './field.js?v=2';
 
 const RATE = 24000, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
 const ss = (a, b, v) => { const k = clamp((v - a) / (b - a)); return k * k * (3 - 2 * k); };
@@ -148,6 +148,7 @@ export async function create(ctx) {
         const o = output(ac); o.lim.connect(ac.destination); master = o.g; master.gain.value = 0; mix = build(ac, master, (Date.now() & 0xffff) + 1); mix.warm(); }
       if (ac.state !== 'running') await ac.resume();
       master.gain.setTargetAtTime(level * MASTER, ac.currentTime, 1.5); return ac; },
+    pause(v) { if (ac) v ? ac.suspend() : ac.resume(); }, close() { ac?.close(); ac = mix = master = null; },
     stop() { if (master) master.gain.setTargetAtTime(0, ac.currentTime, 0.3); },
     setLevel(v) { level = clamp(v); if (master) master.gain.setTargetAtTime(level * MASTER, ac.currentTime, 0.15); },
     footstep(kind) { if (!mix || ac.state !== 'running') return; side = -side; f.set(side * 0.12, 0, 0).applyQuaternion(q); foot[0] = pos.x + f.x; foot[1] = groundHeight(pos.x, pos.z); foot[2] = pos.z + f.z; mix.step(kind, foot, ac.currentTime); },

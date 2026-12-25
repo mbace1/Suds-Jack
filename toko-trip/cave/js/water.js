@@ -2,8 +2,8 @@
 // (light.js drowns it); what is drawn here is the skin: the cave mirrored in it,
 // the shaft striking it, and the rings.
 import * as THREE from 'three';
-import * as F from './field.js?v=2';
-import { C, web, lineAt, lineHue, roundPool, ringsAt, shaftAt, noise, air } from './light.js?v=2';
+import * as F from './field.js?v=3';
+import { C, web, lineAt, lineHue, roundPool, ringsAt, shaftAt, noise, air } from './light.js?v=3';
 const { positionWorld, cameraPosition, cubeTexture, vec2, vec3, vec4, float, uniform, mix, smoothstep, normalize, reflect, dot, max, exp, length, abs, Fn } = THREE.TSL;
 
 export async function create({ scene, renderer }) {

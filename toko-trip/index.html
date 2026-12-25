@@ -200,11 +200,17 @@
     // affordable without one. That is the whole reason it is here.
     import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
     // how the cove LOOKS lives in cove/js; what it does lives here
+    import { createEye } from './place/eye.js?v=1';
+    import { createTravel } from './place/travel.js?v=1';
+    import { rack } from './place/deck.js?v=1';
+    import { wand } from './place/wand.js?v=1';
+    import * as cards from './place/cards.js?v=1';
     import * as shade from './cove/js/shade.js?v=2';
     import { createSky } from './cove/js/sky.js?v=2';
-    import { createShore, SURF_HZ } from './cove/js/shore.js?v=2';
+    import { createShore, SURF_HZ } from './cove/js/shore.js?v=3';
     import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=2';
     import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=2';
+    import { dayPost, lampPaper, gull, radioSet } from './cove/js/props.js?v=1';
     import { createJungle } from './cove/js/jungle.js?v=1';
 
     // ── palette ──
@@ -536,8 +542,7 @@
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     renderer.xr.enabled = true;
-    if (renderer.xr.setFoveation) renderer.xr.setFoveation(1);
-    if (renderer.xr.setFramebufferScaleFactor) renderer.xr.setFramebufferScaleFactor(TIER.fb);
+    const eyeSharp = createEye(renderer);      // foveation and pixels: place/eye.js says why
     // Static sun shadows: the scene never moves and the sun only moves on a
     // mood change, so the map is rendered while the mood blends and then NOT
     // AT ALL — crisp palm shadows at zero steady-state cost. The one honest
@@ -644,22 +649,14 @@
     // one air for the sky and for everything standing in it
     scene.fogNode = shade.airFog();
 
-    // ═══ BIRDS ═══ Three of them, circling, never landing. The cheapest
-    // possible life: two triangles each, and a wingbeat that is one sine.
+    // ═══ BIRDS ═══ Three of them, circling, never landing. A few
+    // beats of the wing, then a long glide (cove/js/props.js).
     const birds = [];
     {
-      const bm = new THREE.MeshBasicMaterial({ color: 0x2b2b30, side: THREE.DoubleSide, fog: false });
+      const bm = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false });
       for (let i = 0; i < 3; i++) {
-        const b = new THREE.Group();
-        for (const s of [-1, 1]) {
-          const wing = new THREE.BufferGeometry();
-          wing.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
-            0, 0, 0, s * 0.62, 0.1, -0.16, s * 0.55, 0, 0.2,
-          ]), 3));
-          const w = new THREE.Mesh(wing, bm);
-          b.add(w);
-        }
-        b.userData = { r: 15 + i * 7, y: 7 + i * 3.5, sp: 0.05 + i * 0.012, ph: i * 2.1 };
+        const b = gull(bm), fly = b.userData.fly;
+        b.userData = { r: 15 + i * 7, y: 7 + i * 3.5, sp: 0.05 + i * 0.012, ph: i * 2.1, fly };
         scene.add(b);
         birds.push(b);
       }
@@ -1160,10 +1157,19 @@
       // the side table (the book is its own object — it opens)
       put(paint(box(0.07, 0.5, 0.07),
         (x, y) => _c.copy(cWood).multiplyScalar(0.75 + 0.28 * smooth(-0.25, 0.25, y))), 0.62, 0.31, -0.05);
-      put(paint(new THREE.CylinderGeometry(0.27, 0.262, 0.032, 36), cWood), 0.62, 0.585, -0.05);
+      { // three boards across, cut round, with a gap you could lose a coin in
+        for (const [a, b] of [[-0.27, -0.092], [-0.088, 0.088], [0.092, 0.27]]) {
+          const S = new THREE.Shape(), n = 12, e = z => Math.sqrt(Math.max(0, 0.27 * 0.27 - z * z));
+          for (let i = 0; i <= n; i++) { const z = a + (b - a) * i / n; S[i ? 'lineTo' : 'moveTo'](e(z), z); } for (let i = n; i >= 0; i--) { const z = a + (b - a) * i / n; S.lineTo(-e(z), z); }
+          const g = new THREE.ExtrudeGeometry(S, { depth: 0.022, bevelEnabled: true, bevelSize: 0.003, bevelThickness: 0.004, bevelSegments: 2 }); g.rotateX(Math.PI / 2);
+          const q = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < q.count; i++) u.setXY(i, q.getX(i) + a * 7, q.getZ(i) + q.getY(i));
+          put(paint(kind(g, 1), _c.copy(cWood).multiplyScalar(0.93 + 0.5 * Math.abs(a)).clone()), 0.62, 0.598, -0.05);
+        }
+        put(paint(box(0.05, 0.02, 0.46), cWood), 0.62, 0.562, -0.05);
+      }
       // and a shelf run out from it, on a leg of its own, for the picture postcards
-      put(paint(box(0.68, 0.020, 0.17), cWood).rotateY(0.374), 0.79, 0.598, -0.31);
-      put(paint(box(0.045, 0.588, 0.045), cWood).rotateY(0.374), 1.04, 0.294, -0.41);
+      put(paint(box(0.88, 0.020, 0.17), cWood).rotateY(0.374), 0.883, 0.598, -0.347);
+      put(paint(box(0.045, 0.588, 0.045), cWood).rotateY(0.374), 1.22, 0.294, -0.480);
     }
     // the stand-in, and the thing a live chair file replaces wholesale
     let chairProp = new THREE.Mesh(mergeFor(chairPile), satin);
@@ -1316,21 +1322,12 @@
     }
 
     // the radio — its own mesh: it is a ray target and the audio anchor
-    const radio = new THREE.Group();
+    const radio = radioSet(satin, cWood);
     {
-      const body = new THREE.Mesh(paint(box(0.3, 0.17, 0.1), col('#a9714a')), satin);
-      const grille = new THREE.Mesh(paint(box(0.16, 0.11, 0.012, 3), col(P.cream)), satin);
-      grille.position.set(-0.045, 0, 0.055);
-      const dial = new THREE.Mesh(paint(new THREE.CylinderGeometry(0.03, 0.03, 0.015, 8), col(P.sunset)), satin);
-      dial.rotation.x = Math.PI / 2; dial.position.set(0.09, 0.02, 0.055);
-      const ant = new THREE.Mesh(paint(new THREE.CylinderGeometry(0.004, 0.004, 0.3, 5), col('#555550')), satin);
-      ant.position.set(0.12, 0.22, -0.02); ant.rotation.z = -0.35;
-      radio.add(body, grille, dial, ant);
-      // on the side table, in world space
-      radio.traverse(o => { if (o.isMesh) o.castShadow = true; });
-      const [rx, rz] = nook(0.62, -0.05);
-      radio.position.set(rx, 0.7, rz);
-      radio.rotation.y = NOOK_YAW + 0.5;
+      const [rx, rz] = nook(0.67, -0.075); radio.scale.setScalar(0.88);
+      radio.position.set(rx, 0.694, rz);
+      // its face to the chair. It stood with its back to you until v28.
+      radio.rotation.y = Math.atan2(chairP[0] - rx, chairP[2] - rz) + 0.30;
       scene.add(radio);
     }
 
@@ -1574,7 +1571,7 @@
       const flat = roof.toNonIndexed(); flat.computeVertexNormals(); drop(flat, lx, ly + 0.125, l.z);
       const ring = paint(new THREE.TorusGeometry(0.018, 0.004, 5, 12), iron); drop(ring, lx, ly + 0.172, l.z);
       for (const [a, b] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) drop(paint(box(0.011, 0.2, 0.011, 0), iron), lx + a * 0.062, ly, l.z + b * 0.062);
-      const glass = paint(box(0.112, 0.185, 0.112, 0), (x, y) => _c.set('#ffdca8').multiplyScalar(1.15 - 0.5 * smooth(0, 0.1, Math.abs(y + 0.02))));
+      const glass = new THREE.BoxGeometry(0.112, 0.185, 0.112);
       glass.translate(lx, ly, l.z);
       lanternGlassGeos.push(glass);
       const pt = new THREE.PointLight(0xffbf7a, 0, 7, 1.8);
@@ -1583,30 +1580,15 @@
       lanternLights.push(pt);
     }
     const lanternGlassMat = new THREE.MeshStandardMaterial({
-      vertexColors: true, roughness: 0.6, emissive: col('#ffbf7a'), emissiveIntensity: 0,
+      ...lampPaper(), roughness: 0.7, emissive: col('#ffffff'), emissiveIntensity: 0,
     });
     const lanternGlass = new THREE.Mesh(
       BGU.mergeGeometries(lanternGlassGeos), lanternGlassMat);
     island.add(lanternGlass);
 
     // ═══ MOOD TOTEM ═══ point + trigger (or M) — the island's one control
-    const totem = new THREE.Group();
-    const totemCapMat = new THREE.MeshStandardMaterial({
-      color: col(P.sunset), emissive: col(P.sunset), emissiveIntensity: 0.7, roughness: 0.5 });
-    const totemCap = new THREE.Mesh(new THREE.OctahedronGeometry(0.09), totemCapMat);
+    const dayPole = dayPost(satin, cWood), totem = dayPole.group;
     {
-      const post = new THREE.Mesh(paint(box(0.16, 0.9, 0.16),
-        (x, y) => _c.copy(col('#b8a07c')).multiplyScalar(0.62 + 0.38 * smooth(-0.45, 0.1, y))), satin);
-      post.position.y = 0.45;
-      totem.add(post);
-      [P.sunset, P.teal, P.cream].forEach((c2, i) => {
-        const b = new THREE.Mesh(paint(box(0.2, 0.09, 0.2, 0), col(c2)), satin);
-        b.position.y = 0.34 + i * 0.18;
-        totem.add(b);
-      });
-      totemCap.position.y = 1.02;
-      totem.add(totemCap);
-      totem.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       totem.position.set(totemSpot.x, gy(totemSpot.x, totemSpot.z), totemSpot.z);
       scene.add(totem);
     }
@@ -1685,12 +1667,15 @@
       sign.rotation.y = Math.atan2(chairP[0] - signSpot.x, chairP[2] - signSpot.z);
       scene.add(sign);
     }
-    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/'), goCave = () => leaveFor('cave/'), goRidge = () => leaveFor('ridge/');
+    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/'), goCave = () => leaveFor('cave/'), goRidge = () => leaveFor('ridge/'), goLake = () => leaveFor('lake/');
     function leaveFor(where) {
       // end the session before navigating: a browser that changes page while
       // still presenting leaves the headset staring at a dead compositor
       const s = renderer.xr.getSession?.();
       const leave = () => { location.href = where; };
+      // in a headset a place is entered without taking it off: place/travel.js
+      const name = where.replace('/', '');
+      if (s && travel && where in { 'wood/': 1, 'cave/': 1, 'ridge/': 1, 'lake/': 1 }) { deck.close(); chime(587.33, 392); travel.go(name); return; }
       chime(587.33, 392);
       if (s) s.end().then(leave, leave); else leave();
     }
@@ -1721,7 +1706,7 @@
         return { x: chairP[0], y: groundHeight(chairP[0], chairP[2]), z: chairP[2], yaw: NOOK_YAW };
       }
       if (spec.id === 'radio') {
-        const [rx, rz] = nook(0.62, -0.05);
+        const [rx, rz] = nook(0.67, -0.075); radio.scale.setScalar(0.88);
         return { x: rx, y: PAD_H + 0.61, z: rz, yaw: NOOK_YAW + 0.5 };   // the table top
       }
       if (spec.id === 'cove') return { x: 0, y: 0, z: 0, yaw: 0 };       // island origin
@@ -2742,7 +2727,28 @@
       if (!store.get('firstSit', 0) || /[?&]firstsit/.test(location.search)) welcomeStart();
       audioStart();
       shadowDirty();
+      xrYaw = 0; xrPos.set(0, 0, 0); headAt.set(0, 0, 0); headSeen = false; callHeld = sitHeld = true;
+      baseRef.addEventListener?.('reset', () => { arriving = 3; });      // the headset's own recentre
+      arriving = 5; travel.dark.v = 1; travel.blink(() => {});
     });
+
+    // ── the cards, and the way there ──
+    // B or Y (P on a keyboard) hangs the postcards in front of you, wherever
+    // on the island you have got to; the shelf by the chair is still theirs.
+    const deck = rack('cove', name => leaveFor(name + '/'));
+    scene.add(deck.group);
+    const _deckHead = new THREE.Vector3(), _deckDir = new THREE.Vector3();
+    function callDeck() {
+      const c = renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
+      _deckHead.setFromMatrixPosition(c.matrixWorld); c.getWorldDirection(_deckDir);
+      deck.call(_deckHead, Math.atan2(-_deckDir.x, -_deckDir.z)); chime(659.25, 493.88);
+    }
+    const travel = createTravel({ renderer, eye: eyeSharp, home: { camera, base: () => baseRef,
+      away(gone) {
+        if (gone) { AC?.suspend(); return; }
+        AC?.resume(); clock.getDelta(); applyXrOffset(); shadowDirty();
+        for (const c of controllers) { c.userData.hit = null; scene.add(c); }
+      } } });
 
     const raycaster = new THREE.Raycaster();
     const marker = new THREE.Group();
@@ -2772,8 +2778,14 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 26;
+    const TRIP_V = 28;
     const NEWS = [
+      { v: 28, key: 'travel', title: 'THERE AND BACK',
+        lines: ['B or Y brings the cards,', 'anywhere. pick one and you', 'are there, still in here.'],
+        at: 0, spot: () => nook(0.55, -1.15), look: () => nook(0.98, -0.385) },
+      { v: 27, key: 'lake', title: 'A RAFT HOUSE',
+        lines: ['a lake in thailand. ring', 'the chime and a shower', 'comes over the water.'],
+        at: 0, spot: () => nook(0.55, -1.15), look: () => nook(1.17, -0.46) },
       { v: 26, key: 'neon', title: 'NEON BELOW',
         lines: ['the cave has its lights:', 'a line round the pool, and', 'a yellow box to throw.'],
         at: 0, spot: () => nook(0.55, -1.15), look: () => nook(0.79, -0.31) },
@@ -2822,7 +2834,7 @@
     });
     const postcard = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.13), postcardMat);
     {
-      const [px, pz] = nook(0.66, 0.16);
+      const [px, pz] = nook(0.60, 0.185);
       postcard.position.set(px, 0.66, pz);
       postcard.rotation.order = 'YXZ';
       postcard.rotation.y = NOOK_YAW - 1.65;               // turned to the sitter
@@ -2876,27 +2888,7 @@
     // headset leaves the session first and enters again on the other side.
     const woodCard = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.127), new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
     {
-      const W = 512, H = 342, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      const g = cv.getContext('2d'), rnd = shade.rng(7);
-      const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0d1526'); sky.addColorStop(0.62, '#2b3553'); sky.addColorStop(1, '#46506c');
-      g.fillStyle = sky; g.fillRect(0, 0, W, H);
-      for (let row = 0; row < 3; row++) for (let i = 0; i < 26 - row * 6; i++) {      // the wood, far to near
-        const x = rnd() * W, w = 2 + row * 3 + rnd() * 2, l = 58 - row * 17;
-        if (row === 2 && Math.abs(x - W / 2) < 95) continue;
-        g.fillStyle = `rgb(${l},${l + 6},${l + 22})`; g.fillRect(x, 0, w, H);
-        for (let y = 20 + rnd() * 30; y < H * 0.62; y += 24 + rnd() * 16) { g.beginPath(); g.moveTo(x + w / 2, y - 14); g.lineTo(x - 26 - row * 12, y + 14); g.lineTo(x + 26 + row * 12, y + 14); g.fill(); }
-      }
-      g.fillStyle = '#5a678c'; g.beginPath(); g.moveTo(0, H); g.lineTo(0, 250); g.quadraticCurveTo(W / 2, 214, W, 246); g.lineTo(W, H); g.fill();
-      g.fillStyle = '#74819f'; g.beginPath(); g.moveTo(170, H); g.quadraticCurveTo(300, 270, 262, 230); g.quadraticCurveTo(330, 275, 330, H); g.fill();
-      g.globalCompositeOperation = 'lighter';
-      for (const [x, y, r] of [[262, 176, 128], [262, 176, 38], [262, 262, 92]]) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(255,186,96,0.75)'); q.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H); }
-      g.globalCompositeOperation = 'source-over';
-      g.fillStyle = '#15161d'; g.fillRect(259, 186, 5, 62); g.fillStyle = '#ffe9bd'; g.fillRect(253, 164, 17, 22);
-      g.fillStyle = 'rgba(255,255,255,0.8)'; for (let i = 0; i < 90; i++) { const r = 0.8 + rnd() * 1.6; g.fillRect(rnd() * W, rnd() * H, r, r); }
-      g.strokeStyle = '#efe4cc'; g.lineWidth = 22; g.strokeRect(0, 0, W, H);
-      g.font = 'bold 30px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#efe4cc'; g.fillText('THE WOOD', 32, 58);
-      g.font = 'bold 20px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#ffcf8f'; g.fillText('[ TAP: GO THERE ]', 32, 308);
-      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+      const tx = cards.picture(THREE, 'wood', 'GO THERE');
       woodCard.material.map = woodCard.material.emissiveMap = tx;
       const [px, pz] = nook(0.60, -0.235);
       woodCard.position.set(px, 0.66, pz);
@@ -2907,28 +2899,7 @@
     // ═══ THE CARD FROM THE CAVE ═══ the same, for the other place there is.
     const caveCard = new THREE.Mesh(woodCard.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
     {
-      const W = 512, H = 342, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      const g = cv.getContext('2d'), rnd = shade.rng(19);
-      const rock = g.createLinearGradient(0, 0, 0, H); rock.addColorStop(0, '#1a1613'); rock.addColorStop(0.55, '#2b2824'); rock.addColorStop(1, '#0c1a1c');
-      g.fillStyle = rock; g.fillRect(0, 0, W, H);
-      g.fillStyle = '#d9ecd2'; g.beginPath(); g.ellipse(300, 20, 74, 34, 0.1, 0, 7); g.fill();          // the hole in the roof
-      g.globalCompositeOperation = 'lighter';
-      const beam = g.createLinearGradient(0, 20, 0, 262); beam.addColorStop(0, 'rgba(255,246,214,0.62)'); beam.addColorStop(1, 'rgba(120,230,214,0.16)');
-      g.fillStyle = beam; g.beginPath(); g.moveTo(236, 22); g.lineTo(364, 22); g.lineTo(330, 262); g.lineTo(158, 262); g.fill();
-      const pool = g.createRadialGradient(246, 262, 6, 246, 262, 190); pool.addColorStop(0, 'rgba(120,255,232,0.95)'); pool.addColorStop(0.45, 'rgba(26,170,164,0.65)'); pool.addColorStop(1, 'rgba(0,60,70,0)');
-      g.save(); g.translate(0, 180); g.scale(1, 0.32); g.fillStyle = pool; g.fillRect(0, 0, W, H * 2); g.restore();
-      g.globalCompositeOperation = 'source-over';
-      for (let i = 0; i < 34; i++) { const x = rnd() * W, w = 5 + rnd() * 17, l = 18 + rnd() * 92; if (x > 214 && x < 388) continue; g.fillStyle = `rgb(${22 + rnd() * 16 | 0},${19 + rnd() * 13 | 0},${17 + rnd() * 10 | 0})`; g.beginPath(); g.moveTo(x - w, 0); g.quadraticCurveTo(x - 1, l * 0.5, x, l); g.quadraticCurveTo(x + 1, l * 0.5, x + w, 0); g.fill(); }
-      g.strokeStyle = '#3f5a2a'; g.lineWidth = 3; for (let i = 0; i < 15; i++) { const x = 226 + rnd() * 148, l = 40 + rnd() * 84; g.beginPath(); g.moveTo(x, 14); g.quadraticCurveTo(x + 5, l * 0.6, x - 2, l); g.stroke(); }
-      g.strokeStyle = 'rgba(206,255,246,0.75)'; g.lineWidth = 2; for (const [x, y, r] of [[246, 268, 18], [246, 268, 36], [246, 268, 58], [128, 286, 14], [128, 286, 27]]) { g.beginPath(); g.ellipse(x, y, r, r * 0.27, 0, 0, 7); g.stroke(); }
-      // the line of neon where the rock meets the water, blue to pink, and its light on both
-      { const hue = g.createLinearGradient(20, 0, W - 20, 0); hue.addColorStop(0, '#2fc0ff'); hue.addColorStop(0.5, '#a98cff'); hue.addColorStop(1, '#ff3d9c'); g.strokeStyle = hue; g.globalCompositeOperation = 'lighter';
-        for (const [w, a] of [[52, 0.10], [28, 0.14], [12, 0.30], [3, 1]]) { g.lineWidth = w; g.globalAlpha = a; g.beginPath(); g.moveTo(0, 214); g.bezierCurveTo(90, 188, 180, 196, 262, 192); g.bezierCurveTo(350, 188, 430, 194, W, 216); g.stroke(); }
-        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-      g.strokeStyle = '#efe4cc'; g.lineWidth = 22; g.strokeRect(0, 0, W, H);
-      g.font = 'bold 30px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#efe4cc'; g.fillText('THE CAVE', 32, 58);
-      g.font = 'bold 20px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#9ff5e4'; g.fillText('[ TAP: GO THERE ]', 32, 312);
-      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+      const tx = cards.picture(THREE, 'cave', 'GO THERE');
       caveCard.material.map = caveCard.material.emissiveMap = tx;
       const [px, pz] = nook(0.79, -0.31);
       caveCard.position.set(px, 0.66, pz);
@@ -2939,22 +2910,7 @@
     // ═══ THE CARD FROM THE RIDGE ═══ and the third: above the clouds.
     const ridgeCard = new THREE.Mesh(woodCard.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
     {
-      const W = 512, H = 342, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      const g = cv.getContext('2d'), rnd = shade.rng(25);
-      const sky = g.createLinearGradient(0, 0, 0, 230); sky.addColorStop(0, '#4a5fa6'); sky.addColorStop(0.55, '#c9a0b4'); sky.addColorStop(1, '#ffd49a');
-      g.fillStyle = sky; g.fillRect(0, 0, W, H);
-      g.globalCompositeOperation = 'lighter'; const sun = g.createRadialGradient(178, 142, 4, 178, 142, 150); sun.addColorStop(0, 'rgba(255,246,214,1)'); sun.addColorStop(0.10, 'rgba(255,226,160,0.7)'); sun.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = sun; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
-      // three ranges, each nearer one darker and sharper
-      for (const [y, h, c, n] of [[206, 40, '#d8a596', 9], [220, 76, '#a87b86', 6], [238, 118, '#6b5468', 4]]) { g.fillStyle = c; g.beginPath(); g.moveTo(0, H); for (let i = 0; i <= n * 2; i++) g.lineTo(i / (n * 2) * W, i % 2 ? y - h * (0.45 + rnd() * 0.55) : y - rnd() * 14); g.lineTo(W, H); g.fill(); }
-      // the sea of cloud, in heaps
-      for (let row = 0; row < 5; row++) for (let i = 0; i < 26; i++) { const x = rnd() * W, y = 226 + row * 26 + rnd() * 10, q = 20 + rnd() * 22 + row * 4, m = g.createRadialGradient(x - q * 0.2, y - q * 0.5, 1, x, y, q); m.addColorStop(0, '#fff0e2'); m.addColorStop(0.6, '#e8cbd2'); m.addColorStop(1, '#b9a3c6'); g.fillStyle = m; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); }
-      // a balloon, and a string of flags across the top
-      g.fillStyle = '#c23a2a'; g.beginPath(); g.arc(352, 128, 26, 2.6, 6.83); g.quadraticCurveTo(370, 160, 357, 172); g.lineTo(347, 172); g.quadraticCurveTo(332, 158, 330, 141); g.fill(); g.fillStyle = '#f2c46a'; g.fillRect(345, 103, 14, 68); g.fillStyle = '#5a3a22'; g.fillRect(347, 178, 10, 8);
-      ['#2b4f9c', '#f1ead8', '#b93424', '#2f7a43', '#e2a02c', '#2b4f9c', '#f1ead8', '#b93424', '#2f7a43', '#e2a02c', '#2b4f9c'].forEach((c, i) => { const x = 236 + i * 24, y = 38 + 26 * Math.sin((i + 0.5) / 11 * Math.PI); g.fillStyle = c; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18, y + 1); g.lineTo(x + 21, y + 19); g.lineTo(x + 3, y + 18); g.fill(); });
-      g.strokeStyle = '#efe4cc'; g.lineWidth = 22; g.strokeRect(0, 0, W, H);
-      g.font = 'bold 30px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#fff6e4'; g.fillText('THE RIDGE', 32, 58);
-      g.font = 'bold 20px ui-monospace, Menlo, Consolas, monospace'; g.fillStyle = '#4a2a4a'; g.fillText('[ TAP: GO THERE ]', 32, 312);
-      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+      const tx = cards.picture(THREE, 'ridge', 'GO THERE');
       ridgeCard.material.map = ridgeCard.material.emissiveMap = tx;
       const [px, pz] = nook(0.98, -0.385);
       ridgeCard.position.set(px, 0.66, pz);
@@ -2962,12 +2918,23 @@
       scene.add(ridgeCard);
     }
 
+    // ═══ THE CARD FROM THE LAKE ═══ and the fourth: a raft house in Thailand.
+    const lakeCard = new THREE.Mesh(woodCard.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
+    {
+      const tx = cards.picture(THREE, 'lake', 'GO THERE');
+      lakeCard.material.map = lakeCard.material.emissiveMap = tx;
+      const [px, pz] = nook(1.17, -0.46);
+      lakeCard.position.set(px, 0.66, pz);
+      lakeCard.rotation.order = 'YXZ'; lakeCard.rotation.set(-0.72, NOOK_YAW - 0.95, 0);
+      scene.add(lakeCard);
+    }
+
     // Each card stands on the shelf: a strip under its foot, a stick at its back.
     {
       const lean = 0.72, up = [Math.cos(lean), Math.sin(lean)], leg = paint(box(0.012, 0.074, 0.006), cWood).rotateX(lean), foot = paint(box(0.13, 0.010, 0.022), cWood);
       leg.translate(0, 0.035 - up[0] * 0.037, -0.006 - up[1] * 0.037); foot.translate(0, -0.0685, 0.004);
       const easel = mergeFor([leg, foot]);
-      for (const c of [woodCard, caveCard, ridgeCard]) { const e = new THREE.Mesh(easel, satin); e.name = 'easel'; c.add(e); }
+      for (const c of [woodCard, caveCard, ridgeCard, lakeCard]) { const e = new THREE.Mesh(easel, satin); e.name = 'easel'; c.add(e); }
     }
 
     // The board that asks the question: two halves, read off the hit's uv.
@@ -3019,8 +2986,7 @@
         const xc = renderer.xr.getCamera();
         xc.getWorldDirection(_visitDir);
         const headYaw = Math.atan2(-_visitDir.x, -_visitDir.z);
-        xrYaw += face - headYaw;
-        xrPos.set(x, y, z);
+        putHead(x, z, xrYaw + face - headYaw); xrPos.y = y;
         applyXrOffset();
       } else {
         footY = y;
@@ -3091,9 +3057,8 @@
     scene.add(welcome);
     let welcomeStep = -1, welcomeT = 0;
     const WELCOME = [
-      ['WELCOME TO THE ISLAND', ['sit down in your real chair.', 'the deck chair here is that chair.']],
-      ['WELCOME TO THE ISLAND', ['not lining up? point at the deck chair', 'and HOLD the trigger for two seconds.']],
-      ['THIS IS YOUR SEAT', ['the postcard on the side table says', 'what is new. point + trigger to go.']],
+      ['THIS IS YOUR SEAT', ['point and pull the trigger to step.', 'A or X sits you down again.']],
+      ['SOMEWHERE ELSE', ['B or Y brings the postcards.', 'point at one, and you are there.']],
     ];
     function paintWelcome(i) {
       const cv = document.createElement('canvas');
@@ -3124,7 +3089,8 @@
       // half, which is as close as text can sit without crossing your eyes
       const fx = Math.sin(chairYaw), fz = Math.cos(chairYaw);
       const eyeY = chairP[1] + 0.72;
-      welcome.position.set(chairP[0] + fx * 1.25, eyeY - 0.05, chairP[2] + fz * 1.25);
+      // low and to the left: a thing beside the view, never across it
+      welcome.position.set(chairP[0] + fx * 1.25 + fz * 0.62, eyeY - 0.42, chairP[2] + fz * 1.25 - fx * 0.62);
       welcome.lookAt(chairP[0], eyeY, chairP[2]);
       welcomeStep = 0; welcomeT = 0;
       paintWelcome(0);
@@ -3137,9 +3103,9 @@
     function welcomeUpdate(dt) {
       if (welcomeStep < 0) return;
       welcomeT += dt;
-      if (welcomeStep < 2 && seated) { welcomeStep = 2; welcomeT = 0; paintWelcome(2); chime(523.25, 659.25); return; }
-      if (welcomeStep === 0 && welcomeT > 25) { welcomeStep = 1; paintWelcome(1); }
-      if (welcomeStep === 2 && welcomeT > 9) welcomeEnd();
+      if (deck.open) return welcomeEnd();
+      if (welcomeStep === 0 && welcomeT > 7) { welcomeStep = 1; welcomeT = 0; paintWelcome(1); chime(523.25, 659.25); return; }
+      if (welcomeStep === 1 && welcomeT > 9) welcomeEnd();
     }
 
     // ── sparks: the sea answering where you point ──
@@ -3204,7 +3170,7 @@
         // and the break near you, a few flecks a frame where the wave is
         const hs = foam.userData.hs, fp = foam.geometry.attributes.position.array;
         const reach = tide + surfLevel(t) + 0.045;
-        const vx = renderer.xr.isPresenting ? xrPos.x : eye.x, vz = renderer.xr.isPresenting ? xrPos.z : eye.z;
+        const vx = renderer.xr.isPresenting ? headAt.x : eye.x, vz = renderer.xr.isPresenting ? headAt.z : eye.z;
         for (let j = 0; j < 40; j++) {
           const i = (Math.random() * hs.length) | 0;
           if (Math.abs(hs[i] - reach) > 0.03) continue;
@@ -3229,16 +3195,14 @@
     // `statics` carries the jetty deck, so it has to be aimable — and
     // `ownerOf` calls it ground, which is only true where the face points up.
     // actOn asks that, so the side of a rock is not a destination.
-    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, ridgeCard, verdict, welcome];
+    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, ridgeCard, lakeCard, verdict, welcome];
     const controllers = [];
     for (let i = 0; i < 2; i++) {
       const c = renderer.xr.getController(i);
-      c.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -6)]),
-        new THREE.LineBasicMaterial({ color: col(P.teal), transparent: true, opacity: 0.4 })));
+      c.add(c.userData.wand = wand('the cove’s wand'));
       c.userData.hit = null;
       c.addEventListener('selectstart', () => { c.userData.downAt = performance.now(); });
-      c.addEventListener('selectend', () =>
+      c.addEventListener('selectend', () => travel.at === 'home' &&
         actOn(c.userData.hit, performance.now() - (c.userData.downAt ?? performance.now())));
       scene.add(c);
       controllers.push(c);
@@ -3249,14 +3213,20 @@
     // yaw is the single most reliable way to make somebody queasy in a chair.
     // The teleport ray stays — one is for crossing the island, the other for
     // shifting a step, and a zen island should not force a choice.
-    let snapCool = 0;
+    let snapCool = 0, callHeld = true, sitHeld = true;
     const _xrFwd = new THREE.Vector3();
-    function xrSticks(dt) {
+    function xrSticks(dt, frame) {
       snapCool = Math.max(0, snapCool - dt);
       const session = renderer.xr.getSession?.();
       if (!session || !baseRef) return false;
+      readHead(frame);
+      if (arriving && headSeen && --arriving === 0) arrive();
+      let sitting = false;
       let mx = 0, my = 0, turn = 0;
+      let call = false;
       for (const src of session.inputSources) {
+        if (src.gamepad?.buttons[5]?.pressed) call = true;
+        if (src.gamepad?.buttons[4]?.pressed) sitting = true;
         const ax = src.gamepad?.axes;
         if (!ax || ax.length < 4) continue;
         // xr-standard puts the thumbstick on axes 2/3; some runtimes use 0/1
@@ -3265,12 +3235,16 @@
         if (src.handedness === 'right') turn += sx;
         else { mx += sx; my += sy; }
       }
+      if (call && !callHeld) callDeck();
+      callHeld = call;
+      if (sitting && !sitHeld) travel.blink(sitHere);
+      sitHeld = sitting;
       const step = TURNS[comfort.turn][1];
       if (turn) {
         // smooth is opt-in on the slate; the snaps are the default, and a
         // snap kicks the vignette so the cut has an edge to happen behind
-        if (step === 0) xrYaw -= turn * 1.5 * dt;
-        else if (snapCool <= 0) { xrYaw -= Math.sign(turn) * step; snapCool = 0.32; vigKick = 0.18; }
+        if (step === 0) putHead(headAt.x, headAt.z, xrYaw - turn * 1.5 * dt);
+        else if (snapCool <= 0) { putHead(headAt.x, headAt.z, xrYaw - Math.sign(turn) * step); snapCool = 0.32; vigKick = 0.18; }
       }
       if (mx || my) {
         // move relative to where the head is actually looking
@@ -3280,10 +3254,10 @@
         _xrFwd.normalize();
         const rx = _xrFwd.z, rz = -_xrFwd.x;              // right = forward × up
         const v = moveSpeed() * dt;
-        const nx = xrPos.x + (_xrFwd.x * -my + rx * mx) * v;
-        const nz = xrPos.z + (_xrFwd.z * -my + rz * mx) * v;
-        const m = tryMove(xrPos.x, xrPos.z, nx, nz, xrPos.y);
-        xrPos.x = m.x; xrPos.z = m.z;
+        const nx = headAt.x + (_xrFwd.x * -my + rx * mx) * v;
+        const nz = headAt.z + (_xrFwd.z * -my + rz * mx) * v;
+        const m = tryMove(headAt.x, headAt.z, nx, nz, xrPos.y);
+        putHead(m.x, m.z, xrYaw);
         // and the floor comes WITH you. The sticks never touched xrPos.y, so
         // walking off the pad left your feet at pad height while the sand
         // dropped away underneath — only teleport ever set it. Standing on
@@ -3298,11 +3272,43 @@
     const xrPos = new THREE.Vector3();
     function applyXrOffset() {
       if (!baseRef) return;
-      const h = Math.sin(-xrYaw / 2), w = Math.cos(-xrYaw / 2);
+      const h = Math.sin(-xrYaw / 2), w = Math.cos(-xrYaw / 2), c = Math.cos(xrYaw), s = Math.sin(xrYaw);
       renderer.xr.setReferenceSpace(baseRef.getOffsetReferenceSpace(
         new XRRigidTransform(
-          { x: -xrPos.x, y: -xrPos.y, z: -xrPos.z },
+          { x: -(c * xrPos.x - s * xrPos.z), y: -xrPos.y, z: -(s * xrPos.x + c * xrPos.z) },
           { x: 0, y: h, z: 0, w })));
+    }
+    // Where the head is on the island, from this frame's own pose:
+    //   island = turn(xrYaw) · room + xrPos
+    // Until v27 a turn went round the middle of the ISLAND and a step put the
+    // middle of the ROOM on the spot, so after one snap of the stick, away
+    // from the pad, nothing went where it was pointed.
+    const headAt = new THREE.Vector3(), headIn = new THREE.Vector3(), headLook = new THREE.Vector3(), _hq = new THREE.Quaternion(), UP_ = new THREE.Vector3(0, 1, 0);
+    let headSeen = false, arriving = 0;
+    function readHead(frame) {
+      const p = frame?.getViewerPose?.(baseRef)?.transform;
+      if (p) { headIn.copy(p.position); headLook.set(0, 0, -1).applyQuaternion(_hq.copy(p.orientation)).applyAxisAngle(UP_, xrYaw); headSeen = true; }
+      const c = Math.cos(xrYaw), s = Math.sin(xrYaw);
+      headAt.set(c * headIn.x + s * headIn.z + xrPos.x, headIn.y + xrPos.y, -s * headIn.x + c * headIn.z + xrPos.z);
+    }
+    // turn about the head, and stand it at (x, z)
+    function putHead(x, z, yaw) {
+      const c = Math.cos(yaw), s = Math.sin(yaw);
+      xrPos.x = x - (c * headIn.x + s * headIn.z); xrPos.z = z - (-s * headIn.x + c * headIn.z);
+      headLook.applyAxisAngle(UP_, yaw - xrYaw); xrYaw = yaw; headAt.x = x; headAt.z = z;
+    }
+    // In the deck chair, facing down the cove, wherever and however you really sit.
+    function sitHere() {
+      const now = Math.hypot(headLook.x, headLook.z) > 0.25 ? Math.atan2(-headLook.x, -headLook.z) : xrYaw;
+      xrPos.y = 0; putHead(chairP[0] + Math.sin(chairYaw) * 0.08, chairP[2] + Math.cos(chairYaw) * 0.08, xrYaw + chairYaw + Math.PI - now);
+      applyXrOffset();
+    }
+    // A chair measured in this very room is already in the right place, if you
+    // are in it. Otherwise the island comes to you: it used to open on the
+    // back of the beach, with the sea behind you.
+    function arrive() {
+      let known = false; try { known = !!localStorage.getItem('tokoTrip.chairPoseFallback'); } catch (e) { /* no storage */ }
+      if (!(known && Math.hypot(headAt.x - chairP[0], headAt.z - chairP[2]) < 0.7)) sitHere();
     }
 
     const _m4 = new THREE.Matrix4();
@@ -3310,7 +3316,8 @@
       _m4.identity().extractRotation(c.matrixWorld);
       raycaster.ray.origin.setFromMatrixPosition(c.matrixWorld);
       raycaster.ray.direction.set(0, 0, -1).applyMatrix4(_m4);
-      return raycaster.intersectObjects(rayTargets, true)[0] || null;
+      // the cards hang in front of everything, so they are asked first
+      return (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects(rayTargets, true)[0] || null;
     }
     function ownerOf(obj) {
       for (let o = obj; o; o = o.parent) {
@@ -3325,6 +3332,7 @@
         if (o === woodCard) return 'woodCard';
         if (o === caveCard) return 'caveCard';
         if (o === ridgeCard) return 'ridgeCard';
+        if (o === lakeCard) return 'lakeCard';
         if (o === verdict) return 'verdict';
         if (o === welcome) return 'welcome';
         if (o === terrain) return 'ground';
@@ -3333,6 +3341,7 @@
     }
     function actOn(hit, heldMs = 0) {
       if (!hit) return;
+      if (hit.object.userData.place) return hit.object.userData.go();
       const kind = ownerOf(hit.object);
       if (kind === 'totem') return setMood(moodIdx + 1);
       if (kind === 'radio') return radioToggle();
@@ -3343,6 +3352,7 @@
       if (kind === 'woodCard') return goWood();
       if (kind === 'caveCard') return goCave();
       if (kind === 'ridgeCard') return goRidge();
+      if (kind === 'lakeCard') return goLake();
       if (kind === 'verdict') return verdictAct(hit);
       if (kind === 'welcome') return welcomeEnd();
       if (kind === 'chair') {
@@ -3352,8 +3362,7 @@
         // hang anything on. A short one sits you back down: the offset goes
         // to zero and the calibration is true again.
         if (heldMs > 1200) return calibrateFromHead();
-        xrPos.set(0, 0, 0); xrYaw = 0;
-        applyXrOffset();
+        if (baseRef) travel.blink(sitHere);
         return;
       }
       if (kind === 'ground' && baseRef) {
@@ -3364,8 +3373,8 @@
         if (!within(p.x, p.z)) return;
         // written through the same offset the sticks use, so the two ways of
         // moving cannot disagree about where you are standing
-        xrPos.set(p.x, p.y, p.z);
-        applyXrOffset();
+        const to = p.clone();
+        travel.blink(() => { putHead(to.x, to.z, xrYaw); xrPos.y = to.y; applyXrOffset(); });
       }
     }
 
@@ -3425,7 +3434,7 @@
         localStorage.setItem('tokoTrip.chairYaw', String(yaw));
       } catch (e) { /* no storage — nothing to save into */ }
       chairP = p; chairYaw = yaw;   // reported now; the nook rebuilds next visit
-      chime(523.25, 783.99);
+      chime(523.25, 783.99); arriving = 2;
       const tag = document.getElementById('mood-name');
       tag.textContent = 'CHAIR SAVED — THE NEXT VISIT BUILDS AROUND IT';
       tag.style.opacity = 0.8;
@@ -3488,7 +3497,7 @@
       if (performance.now() - s.t0 < TAP_MS && s.moved < TAP_PX && !renderer.xr.isPresenting) {
         raycaster.setFromCamera(new THREE.Vector2(
           (s.ox / innerWidth) * 2 - 1, -(s.oy / innerHeight) * 2 + 1), camera);
-        const hit = raycaster.intersectObjects([totem, radio, book, sign, postcard, verdict], true)[0];
+        const hit = (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects([totem, radio, book, sign, postcard, woodCard, caveCard, ridgeCard, lakeCard, verdict], true)[0];
         if (hit) actOn(hit);
       }
     };
@@ -3545,6 +3554,7 @@
     addEventListener('keydown', e => {
       keys[e.code] = true;
       if (e.code === 'KeyM') setMood(moodIdx + 1);
+      if (e.code === 'KeyP' && !e.repeat) callDeck();
       audioStart();
     });
     addEventListener('keyup', e => { keys[e.code] = false; });
@@ -3567,7 +3577,8 @@
     // two frames a second. A browser's own fake clock was tried first and
     // hangs its screenshots; stepping the game is the honest seam.
     let stepDt = 0, stepT = 0;
-    function animate() {
+    function animate(now, frame) {
+      if (travel.frame(now ?? performance.now(), frame)) return;      // somewhere else, in the same session
       const dt = stepDt || Math.min(0.05, clock.getDelta()), t = stepDt ? (stepT += stepDt) : clock.elapsedTime;
       tideT += dt * TIDE_RATES[comfort.time][1];
       tide = tideAt(tideT);
@@ -3607,7 +3618,7 @@
         camera.rotateX(pitch);
         vigUpdate(dt, !!(f || s2) || Math.abs(lx2) > 0.2);
       } else {
-        vigUpdate(dt, xrSticks(dt));
+        vigUpdate(dt, xrSticks(dt, frame));
         sitUpdate(dt);
         welcomeUpdate(dt);
         // controller rays + the teleport marker
@@ -3615,6 +3626,13 @@
         for (const c of controllers) {
           const hit = castFrom(c);
           c.userData.hit = hit;
+          if (hit?.object.userData.place) hit.object.userData.pointed = t;
+          { // the light reaches a thing you can use, and says so in your hand
+            const on = hit && ownerOf(hit.object), thing = hit?.object.userData.place || (on && on !== 'ground' ? on : null);
+            c.userData.wand.userData.point(dt, thing ? hit.distance : 0, !!c.userData.src?.hand);
+            if (thing && thing !== c.userData.thing) { try { c.userData.src?.gamepad?.hapticActuators?.[0]?.pulse?.(0.3, 40); } catch (e) { /* no motor */ } }
+            c.userData.thing = thing;
+          }
           if (hit && ownerOf(hit.object) === 'ground'
             && (!hit.face || hit.face.normal.y > 0.5)
             && standY(hit.point.x, hit.point.z, hit.point.y) !== null) {
@@ -3675,10 +3693,7 @@
         const d = b.userData, a = t * d.sp + d.ph;
         b.position.set(Math.cos(a) * d.r, d.y + Math.sin(t * 0.3 + d.ph) * 0.6, Math.sin(a) * d.r);
         b.rotation.y = -a + Math.PI / 2;
-        // one sine is a whole wingbeat, and it is the only thing that makes
-        // three triangles read as a bird rather than as a speck
-        b.children[0].rotation.z = Math.sin(t * 5 + d.ph) * 0.5;
-        b.children[1].rotation.z = -Math.sin(t * 5 + d.ph) * 0.5;
+        d.fly(t + d.ph * 5);
       }
       // the credit hangs over the radio and turns to face whoever is reading it
       if (plaque.visible) {
@@ -3702,8 +3717,8 @@
         book.position.set(bookRest.x, 0.075, bookRest.z);
         book.rotation.set(0, NOOK_YAW + 0.4, 0);
       }
-      totemCap.rotation.y = t * 0.6;
-      totemCapMat.emissiveIntensity = 0.55 + 0.3 * Math.sin(t * 2.1);
+      radio.userData.play(radioOn, dt);
+      dayPole.update(t, smooth(0.2, 1.6, cur.lantern));
       jungle.update(t, smooth(0.2, 1.6, cur.lantern));
       if (fireflies.material.opacity > 0.01) {
         const { base, ph, n } = fireflies.userData;
@@ -3717,6 +3732,9 @@
         pp.needsUpdate = true;
       }
 
+      deck.update(dt);
+      for (const c of deck.cards) c.userData.lit(c.userData.pointed === t);
+      eyeSharp.update(dt, camera);
       drawSticks();
       renderer.render(scene, camera);
 
@@ -3758,6 +3776,7 @@
 
     // the smoke test drives game state, not the wall clock
     window.__tt = {
+      travel, deck, callDeck, eyeSharp, xrAt: () => ({ head: headAt.toArray(), look: headLook.toArray(), pos: xrPos.toArray(), yaw: xrYaw }),
       scene, renderer, camera, groundHeight, setMood,
       get mood() { return moodIdx; },
       get chair() { return { p: chairP, yaw: chairYaw }; },
@@ -3827,7 +3846,7 @@
         setDay: (phase01) => { dayT = phase01 * DAY; dayHold = -1; blend = 1; daySky(0); return dayPhase(); },
         moodFog: i => shade.hazeAt(i),
         jungle: () => ({ tris: jungle.tris, trees: jungle.trees.length, plants: jungle.placed.length, placed: jungle.placed, boulders: boulderSpots.length }), jungleAt, inland, pathGap, boulderSpots: boulderSpots.map(b => [b.x, b.z, b.s]), surfAt, within,
-        goChair, goCave, caveCard, goRidge, ridgeCard,
+        goChair, goCave, caveCard, goRidge, ridgeCard, goLake, lakeCard,
         // let time pass, on both clocks at once, exactly as sitting would
         advance: (sec) => {
           // a JUMP, so the surf is re-seated now rather than on its two-second
@@ -3935,6 +3954,6 @@ ripple: () => ({ ...shore.RIPPLE, time: shade.U.time.value }),
       },
     };
   </script>
-  <script type="module" src="../hub/shell.js?v=267"></script>
+  <script type="module" src="../hub/shell.js?v=268"></script>
 </body>
 </html>

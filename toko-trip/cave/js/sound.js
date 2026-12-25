@@ -2,7 +2,7 @@
 // Everything is computed here, so there is no file and no licence. One master
 // gain; setLevel(0) silences it all. Nothing plays before a gesture.
 import * as THREE from 'three';
-import * as F from './field.js?v=2';
+import * as F from './field.js?v=3';
 const RATE = 24000, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 function make(ac, sec, fill, rate = RATE, ch = 1) { const n = Math.ceil(sec * rate), b = ac.createBuffer(ch, n, rate); for (let c = 0; c < ch; c++) { const d = b.getChannelData(c); fill(d, n, rate, c); let p = 0; for (let i = 0; i < n; i++) p = Math.max(p, Math.abs(d[i])); if (p) for (let i = 0; i < n; i++) d[i] *= 0.9 / p; } return b; }
 // A drop is a bubble: the note is the air it takes under, rising as it closes.
@@ -36,7 +36,7 @@ export async function create({ camera }) {
   function play(b, [x, y, z], gain, { rate = 1, send = 0.6, when = 0 } = {}) { if (!m || ac.state !== 'running') return; const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createPanner(), w = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; w.gain.value = send; p.panningModel = 'HRTF'; p.refDistance = 2.5; p.rolloffFactor = 0.8; p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; s.connect(g); g.connect(p); p.connect(m.out); g.connect(w); w.connect(m.conv); s.start(ac.currentTime + when); s.onended = () => { p.disconnect(); w.disconnect(); }; }
   const api = {
     async start() { if (!ac) { ac = new AudioContext({ latencyHint: 'playback' }); m = build(); } if (ac.state !== 'running') await ac.resume(); m.out.gain.setTargetAtTime(level * 0.9, ac.currentTime, 1.5); return ac; },
-    setLevel(v) { level = clamp(v); m?.out.gain.setTargetAtTime(level * 0.9, ac.currentTime, 0.15); }, pause(v) { if (ac) v ? ac.suspend() : ac.resume(); },
+    setLevel(v) { level = clamp(v); m?.out.gain.setTargetAtTime(level * 0.9, ac.currentTime, 0.15); }, pause(v) { if (ac) v ? ac.suspend() : ac.resume(); }, close() { ac?.close(); ac = m = null; },
     drop(x, z, i = 0) { if (m) play(m.kit.plip[i % 9], [x, F.WATER, z], rnd(0.10, 0.17), { rate: rnd(0.94, 1.06), send: 0.9 }); }, splash(x, z) { if (m) play(m.kit.plop[R() * 2 | 0], [x, F.WATER, z], 0.26, { rate: rnd(0.9, 1.15), send: 0.7 }); }, step() { if (m) play(m.kit.step[R() * 4 | 0], [pos.x, 0, pos.z], rnd(0.10, 0.15), { rate: rnd(0.9, 1.1), send: 0.35 }); },
     relay(on) { lit = on ? 1 : 0; if (!m) return; const { x, y, z } = F.SWITCH; play(m.kit.relay, [x, y, z], 0.30, { rate: on ? 1 : 0.86, send: 0.8 }); if (on) for (const [w, g] of [[0.22, 0.020], [0.62, 0.030], [1.05, 0.024]]) play(m.kit.tink, [FAR.x, FAR.y, FAR.z], g, { rate: rnd(0.92, 1.08), send: 1, when: w }); m.bg.gain.setTargetAtTime(lit * 0.10, ac.currentTime + 0.4 * lit, on ? 0.5 : 0.03); },
     update(dt, t) { if (!m || ac.state !== 'running') return; clock += dt; camera.getWorldPosition(pos); camera.getWorldQuaternion(q); const L = ac.listener; f.set(0, 0, -1).applyQuaternion(q); up.set(0, 1, 0).applyQuaternion(q); if (L.positionX) { L.positionX.value = pos.x; L.positionY.value = pos.y; L.positionZ.value = pos.z; L.forwardX.value = f.x; L.forwardY.value = f.y; L.forwardZ.value = f.z; L.upX.value = up.x; L.upY.value = up.y; L.upZ.value = up.z; } else { L.setPosition(pos.x, pos.y, pos.z); L.setOrientation(f.x, f.y, f.z, up.x, up.y, up.z); }
