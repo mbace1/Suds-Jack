@@ -259,7 +259,7 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
   ok(ARCS.every(a => a.options.length === 3 && a.options.every(o => typeof o.time === 'number')) && Object.values(CALLBACKS).every(c => c.options.length === 3), 'every arc and callback card keeps the grammar');
   // at most one arc step a run, in its own job's slot
   let one = true; for (const run of RUNS) for (let k = 1; k <= 20; k++) { const s = J.newRun(net, run, 700 + k, { memory: { runs: 3, ticket: run.id === 'night' ? 0 : 1 } });
-    const arcs = s.deck.filter(d => d.card.arc); if (arcs.length !== 1 || arcs[0].job !== arcs[0].card.job) one = false; }
+    const arcs = s.deck.filter(d => d.card.arc && !d.card.secret); if (arcs.length !== 1 || arcs[0].job !== arcs[0].card.job) one = false; }
   ok(one, 'with a memory, exactly one arc step, in its own job\'s slot');
   // played: the step is met, answered, and kept for the next run
   { const s = J.newRun(net, BY_ID.easy, 5, { memory: { runs: 3 } }); let met = null, steps = 0;

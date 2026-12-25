@@ -45,6 +45,7 @@
 
 // Pure apart from the save: test/runs.mjs holds it in bare node.
 
+import { ALL_IDS, WHOLE } from './secrets.js?v=1';
 export const RUNS = [
   { id: 'easy', name: 'EASY', title: 'First shift', glyph: '①',
     blurb: 'Three plain parcels, a generous clock, a quiet city.',
@@ -142,6 +143,8 @@ export function loadMemory(s = store()) {
   const m = Object.fromEntries(MEM.map(k => [k, Math.max(0, Math.min(9, Number(raw[k]) | 0))]));
   // who you have met on a side track (v4.0): { errand: times }, there once there is one
   if (raw.met && typeof raw.met === 'object' && !Array.isArray(raw.met)) m.met = Object.fromEntries(Object.entries(raw.met).filter(([k, n]) => /^d-[a-z]+$/.test(k) && n > 0).map(([k, n]) => [k, Math.min(99, n | 0)]));
+  // (v4.4) NIGHT's secrets: { id: how far }, there once there is one
+  if (raw.secrets && typeof raw.secrets === 'object' && !Array.isArray(raw.secrets)) { const k = Object.entries(raw.secrets).filter(([k, n]) => ALL_IDS.includes(k) && (n | 0) > 0).map(([k, n]) => [k, Math.min(k === 'order' ? WHOLE : 1, n | 0)]); if (k.length) m.secrets = Object.fromEntries(k); }
   if (Array.isArray(raw.cold)) m.cold = raw.cold.filter(k => /^d-[a-z]+$/.test(k)).slice(0, 40);   // who you last turned back on
   return m;
 }
@@ -149,6 +152,7 @@ export function loadMemory(s = store()) {
 export function remember(keep, s = store()) {
   const m = loadMemory(s); for (const k of MEM) if (keep?.[k] != null) m[k] = Math.max(m[k], Number(keep[k]) | 0);
   if (keep?.met) { m.met = { ...(m.met || {}) }; for (const [k, n] of Object.entries(keep.met)) m.met[k] = Math.max(m.met[k] || 0, n | 0); }
+  if (keep?.secrets) { m.secrets = { ...(m.secrets || {}) }; for (const [k, n] of Object.entries(keep.secrets)) m.secrets[k] = Math.max(m.secrets[k] || 0, n | 0); }
   if (Array.isArray(keep?.cold)) m.cold = [...keep.cold];   // the last time is the one they remember
   try { s?.setItem(MKEY, JSON.stringify(m)); } catch {}
   return m;

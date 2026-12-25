@@ -66,12 +66,13 @@ Stars stay cosmetic. Daily/week extras remain gated after Night unless a later d
 
 ---
 
-## 5. Night — organ arc (LOCKED direction · NOT fully built)
+## 5. Night — a mode about secrets (LOCKED · built in v4.4)
 
 Night is a **darker hardcore mode**, not a branching moral system.
 
 - **No refuse / sabotage branch.** You are a courier; you keep delivering. Tension comes from what the parcels are and what the city does, not from opting out of the premise.
 - **Hint → reveal → escalate:** organ deliveries (maybe for eating, or other reasons) are **hinted slightly across about three Night runs**, then **revealed**; after that content **keeps getting grosser and darker**, including **addict-type zombies** later.
+- **Brief (LOCKED 25 Dec 2026):** creepy but funny, sometimes too much; once you know, it is **too late** to stop; Night is **a mode about secrets**, the organs being the long one. *Built in v4.4 (`js/secrets.js`): the cold box over nine nights, ten small secrets, the drawer. What the parts are for (the app is building a courier who needs no breaks) was the builder's idea and can be changed. The addicts and other late threats are not built.*
 - Reuses the existing sealed-parcel / sell-hint / scary-card language in ACT1; does not require new verbs.
 
 ACT1 already calls Night "scary, very risky" and allows sells that hint at contents. This doc **names the endgame of that hint**.
@@ -136,7 +137,7 @@ Keep building on ACT1 unless a new decision replaces them:
 
 | Design (this draft) | Build today | Gap |
 |---|---|---|
-| Night organ hint over ~3 runs → reveal → grosser + addict zombies | Night scary deck + sealed/sell hints ("parcel moved", big cash offers); **no organ arc, no zombies** | **Largest content gap** |
+| Night organ hint over ~3 runs → reveal → grosser + addict zombies | Night scary deck + sealed/sell hints ("parcel moved", big cash offers); **the arc is in since v4.4; no zombies** | Late threats on the board |
 | ~50/50 talk vs move | Strong card journey exists, but movement/board still a large share of attention; ratio not measured or tuned as a pillar | **Pacing / content mix** |
 | Meta unlocks: modifiers, seasons, weather, perks into pool | Perks unlock into a pool; weather/day draws exist; old **mutators removed** when Night became a run; no unified "seasons/modifiers" unlock fantasy | **Meta framing incomplete** |
 | Failure mostly from side-track temptation; hard modes easy if you abstain | Strikes, rush, halts, marches create pressure even when declining sells; tapper bots fail high; temptation exists but is not the stated primary fail mode | **Balance philosophy** |
@@ -184,6 +185,10 @@ Keep building on ACT1 unless a new decision replaces them:
 - **Mikael:** "Both, it's all recorded in your scores and higher scores can unlock more mutators."
 - **Locks:** run score = euros + app star rating, kept in a score record; higher scores unlock more mutators (feeds §7 meta pool). Note: build removed old mutators when Night became a run — mutators return as score-gated unlocks.
 
+### Decision 25 Dec 2026 — Night's brief
+- **Mikael:** "1 creepy but funny, sometimes too much / 2 too late / 3 it's a mode about secrets" — asked how dark the reveal may be, whether you can stop once you know, and whether Night has one secret or many.
+- **Locks:** tone; no way out after the reveal (extends "no refuse branch"); Night's identity is secrets, plural.
+
 ---
 
 ## 13. Open questions (ask Mikael next — one at a time)
@@ -194,4 +199,4 @@ Keep building on ACT1 unless a new decision replaces them:
 
 ## 14. Agent note
 
-Treat **ACT1 + runs.js as SHIPPED systems** and **§5–§7 here as LOCKED-NOT-BUILT direction**. Do not implement zombies/organs without a producer brief. Tag new ideas **PROPOSAL**.
+Treat **ACT1 + runs.js as SHIPPED systems** and **§5–§7 here as LOCKED-NOT-BUILT direction**. The organs have their brief (25 Dec 2026, §5); do not implement the zombies without one. Tag new ideas **PROPOSAL**.

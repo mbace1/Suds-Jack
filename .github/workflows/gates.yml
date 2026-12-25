@@ -381,6 +381,9 @@ jobs:
       - name: NIGHT (v4.3) — its own parcels, people, customers and street, and nobody else sees them
         run: node toko-move/test/late.mjs
 
+      - name: NIGHT's secrets (v4.4) — a step a night, no way out, and no other run has any
+        run: node toko-move/test/secrets.mjs
+
       - name: HARD LIFE (parked) — the moped run still plays, and stays off the title
         run: node toko-move/test/hardlife.mjs
 

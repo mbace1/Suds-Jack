@@ -85,11 +85,12 @@ About half of every shift plays at the stop, and it still looks like a prototype
 The approved tram picture cuts cleanly into shelter, courier, passenger and tram;
 the same cutting gives the cards people to stand there.
 
-### 6 · Night (v5, the first big update after itch)
+### 6 · Night (shipped early: the street in v4.3, the secrets in v4.4)
 
 A hint in the first three Nights, then the lid comes off, then worse. The same
-three buttons. Needs the producer brief first, and the dark night set in PR #633
-(§8, ordered 2026-12-23). The hint and the reveal can run on text.
+three buttons. The owner's brief came on 25 December: a mode about secrets, creepy but
+funny, too late to stop. Left: more small secrets, the late threats (they want their own
+brief), and PR #633's dark pictures if they come.
 
 ### 7 · Today, the record, the unlocks (after Night)
 
@@ -120,7 +121,7 @@ pictures of the pitch). My choices, which the owner can still turn over:
 4. The app replaces Dispatch, and Aino's story stays: **yes**.
 5. HARD may be sunny, and spring counts as summer: **yes**.
 6. The Long Shift is the one run allowed past five minutes: **yes**.
-7. The itch page says "no mature content": still to decide, before 6 only.
+7. The itch page says "no mature content": to decide now: Night has organs in it since v4.4 (drawn, no blood).
 
 Answered 2026-12-24:
 
@@ -138,7 +139,7 @@ The week's rent is nearly always paid since v3.31 and wants refitting.
 The order: the detour (1) with **the shift as a line** (the run's own map on the
 end card, one piece of 7 brought forward), then the app (3), then seasons and
 what they open (4), then the people (2). Answer 11 moved seasons ahead of the
-people. Night (6) waits for its pictures.
+people. Night (6) came first after all.
 
 ### Not doing
 
