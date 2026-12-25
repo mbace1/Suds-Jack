@@ -68,6 +68,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // The site next door (/Sharez/) shares our address, and its games run inside
+  // ours: they are not ours to answer for, least of all out of an old cache.
+  if (!url.href.startsWith(self.registration.scope)) return;
 
   // versions.json is the one thing that is supposed to change under the page
   // without a deploy of the arcade, so it is never served from the cache while
