@@ -176,6 +176,16 @@ function check(name, cond) {
     await page.locator(`${HOST} .btn.ghost`).count() === 0);
   check('the host is not counted as one of the games',
     !games.some(g => g.id === 'tokolive'));
+  // His cover is the traced face, whole: white ink with magenta on every side
+  // of it. It was a second, older drawing of the face with its chin on the edge.
+  const hostFace = await page.$eval(`${HOST} .art`, c => {
+    const { width: w, height: h } = c, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+    let x0 = w, x1 = 0, y0 = h, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 1] > 120) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return { left: x0 / w, right: 1 - x1 / w, top: y0 / h, bottom: 1 - y1 / h, shape: (x1 - x0) / (y1 - y0) };
+  });
+  check('Toko Live\'s cover is the whole face, in the middle, with air round it',
+    hostFace.top > .1 && hostFace.bottom > .1 && Math.abs(hostFace.left - hostFace.right) < .02 && Math.abs(hostFace.shape - 1.123) < .06);
   const visible = catalogue.filter(g => !g.secret);
   check('the catalogue is not empty', games.length >= 8);
   check('every entry declares a status',
