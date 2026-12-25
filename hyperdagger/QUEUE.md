@@ -118,6 +118,30 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 
 ## In progress
 
+### HD-030 — 2.0 Season 3, complete
+
+- status: In progress
+- size: XL
+- blocked-by: HD-029
+- design: Mikael, 25 Dec 2026, after Season 2 — *"Continue development"*; step 3 of the 2.0 pitch (*"Trucks with real physics, ten beats, and no truck that is safe for long"*); his decisions D5 (one hit in Season 3), HD-014 (floating landspeeder platforms, no wheels), HD-016 (yes to the convoy crashing on its own), HD-018 (*"you don't shoot trucks.. or save crates"*) and his first words for this season: *"forward momentum. Also double jump and dash. No need for shoot, but if you look at enemies close enough it deploys homing missiles, with slightly longer look meaning faster, more targeted missiles"*
+
+Grows in `two/` beside the other two, on the same rules file. Seasons 1 and 2 must not change.
+
+**The idea.** No truck is safe for long. Your legs keep you alive and your eyes do the killing.
+
+1. **Trucks with real physics.** Every truck is a rigid body held up by four pads and driven by thrust. It leans, brakes, gets rammed, loses pads, digs its nose in and rolls. You keep the speed of the deck you leave.
+2. **Your weight burns the pads.** A deck's edge light runs from cyan to amber to red while you stand on it. Red gives at least 1.6 seconds, and the truck may not fail until another deck is in jump reach. So standing still never wins, and no crash is a trick.
+3. **Looking is shooting.** Hold a skull near the middle of the view and a ring closes round it. A short look sends a slow missile, a full one a fast one that turns hard. Skulls only. There is no trigger.
+4. **Steel that opens.** A skull that dies close to a container blows it open from end to end: dash straight through. Two trucks that hit each other bite holes in each other. The hole in the rules is the hole in the picture.
+5. **Slam a deck** and it tips; jump from it while it kicks back and you go higher.
+6. **One hit.** A skull, a low bridge, the lightning or the road ends the run.
+7. **Ten beats of about thirty seconds,** each one new idea: close convoy, cross traffic, low bridges, headwind, falling signs, the dark tunnel, the broken bridge, the storm, the pile-up, the fast lane. Any of them can be practised alone.
+8. **The sky goes from sunset to night to dawn,** so the picture tells you how far you are.
+
+Fair means: in 200 failures of the truck under you, every one warns at least 1.5 seconds and leaves a deck in reach the whole time. With skulls off, a body that never moves is dead by 45 s at the median and 90 s in every seed. A skull that comes head-on can be held at full lock for at least half a second. Aim for bots: median rises with skill at every step, near the other two seasons, and no ordinary run reaches 300 s.
+
+Left out: the hand-built road of the day (HD-017), cargo that counts, shooting trucks. English only for now.
+
 ### HD-029 — 2.0 Season 2, complete
 
 - status: In progress
