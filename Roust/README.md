@@ -1,7 +1,7 @@
 # Roust: combat lab
 
 Roust is the shipping name of the game that has been testing as SKLTR. This folder is its first
-build step: one room that answers how deep close combat should go. It is a test build, not the game.
+build step: floors of joined rooms, used to answer how deep close combat should go. It is a test build, not the game.
 
 **Fixed in every version:** movement, dash, enemies, pills, guns opening enemies.
 **What changes:** only the weapon list (`js/content/versions.js`). Runs are endless and random.
@@ -12,8 +12,17 @@ build step: one room that answers how deep close combat should go. It is a test 
 | Blade | Swing chains, a shield that throws attacks back, a late dodge that slows time |
 | All | Lance, blade and a plasma gun; each weapon sets its own mix |
 
+## Floors
+`js/core/floor.js` grows each floor on a grid, Isaac's way: winding paths with dead ends. Always one
+boss, one treasure room, one shop, one hidden room, and a boss at a dead end.
+- Gates shut during a fight. The sign over a gate shows what is behind it.
+- Rooms give two pills to choose from, health, or ink. Ink buys things in the shop; the price is counted in drops.
+- The hidden room is a flickering crack in the wall. Dash at it.
+- Bosses get their body, name and four moves from the floor's seed. A finish takes a fifth of their health.
+- The map shows rooms you have seen and their neighbours, never the hidden one.
+
 ## Pills
-After every wave three generated pills appear, each about something different. Look at one to read it,
+Treasure rooms, bosses, shops and most fights offer generated pills, each about something different. Look at one to read it,
 walk into it to take it.
 
 - **Scopes:** hero, gun, foe, room. Every third offer has one that touches all four. A "deal" gives

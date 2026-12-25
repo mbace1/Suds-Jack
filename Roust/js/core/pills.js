@@ -1,6 +1,6 @@
 // Makes pills, rooms and waves from a random source. Pure: same numbers in, same things out.
-import { EFFECTS, LIMITS, SCOPES, FAMILIES } from '../content/effects.js?v=3';
-import { MAX_LEVEL } from '../content/parts.js?v=3';
+import { EFFECTS, LIMITS, SCOPES, FAMILIES } from '../content/effects.js?v=4';
+import { MAX_LEVEL } from '../content/parts.js?v=4';
 const ENDS = ['ol', 'ex', 'ine', 'azil', 'um', 'ozan', 'ifex', 'adril', 'opal', 'ix', 'andra', 'exin'];
 const int = (r, n) => Math.floor(r() * n) % n;
 export function applyEffect(m, k, a) { const f = EFFECTS[k]; if (f.do) f.do(m, a); return limit(m); }

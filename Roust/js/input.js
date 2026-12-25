@@ -1,6 +1,6 @@
 // Keyboard + mouse, pad and touch all fill the same intent. Presses are latched so a
 // tap between two frames is never lost.
-import { emptyIntent } from './core/sim.js?v=3';
+import { emptyIntent } from './core/sim.js?v=4';
 const LOOK = 0.0023, PITCH = [-1.2, 1.1], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), STICK = 56;
 export class Input {
   constructor(canvas, buttons) {
@@ -10,7 +10,7 @@ export class Input {
     addEventListener('keyup', e => { this.k[e.code] = false; }); addEventListener('blur', () => { this.clear(); if (this.live) this.onPause(); });
     addEventListener('contextmenu', e => { if (this.live) e.preventDefault(); });
     addEventListener('mousemove', e => { if (!this.live || (this.touch && !this.locked) || performance.now() < (this.quiet || 0) || Math.abs(e.movementX) + Math.abs(e.movementY) > 400) return; this.turn(e.movementX * LOOK, e.movementY * LOOK); });
-    document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === canvas; this.quiet = performance.now() + 100; if (was && !this.locked && this.live && performance.now() > (this.settle || 0)) this.onPause(); }); // an old lock may still be letting go just after a start
+    document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === canvas; this.quiet = performance.now() + 100; if (this.locked) this.lockAt = performance.now(); else if (was && this.live && (this.lockAt > (this.since || 0) || performance.now() > this.since + 1500)) this.onPause(); }); // a lock from before this start may still be letting go: that is not the player leaving
     canvas.addEventListener('pointerdown', e => { if (!this.live) return; if (e.pointerType === 'mouse') { this.touch = false; this.lock(); if (e.button === 0) this.mouse = true; if (e.button === 2) this.press.add('melee'); return; } this.touch = true; const s = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY }; if (e.clientX < innerWidth * 0.45) { if (!this.move) this.move = s; } else if (!this.look) this.look = s; canvas.setPointerCapture?.(e.pointerId); });
     canvas.addEventListener('pointermove', e => { if (this.move?.id === e.pointerId) { this.move.x = e.clientX; this.move.y = e.clientY; } if (this.look?.id === e.pointerId) { this.turn((e.clientX - this.look.x) * 0.0062, (e.clientY - this.look.y) * 0.0045); this.look.x = e.clientX; this.look.y = e.clientY; } });
     const up = e => { if (e.pointerType === 'mouse' && e.button === 0) this.mouse = false; if (this.move?.id === e.pointerId) this.move = null; if (this.look?.id === e.pointerId) this.look = null; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -18,7 +18,7 @@ export class Input {
     for (const b of buttons) { const a = b.dataset.act; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); this.touch = true; b.classList.add('on'); this.press.add(a); this.held.add(a); }); const off = () => { b.classList.remove('on'); this.held.delete(a); }; b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); }
   }
   // The first mouse events after a start or a pointer lock can carry a huge jump: ignore them.
-  clear() { this.quiet = performance.now() + 100; this.settle = performance.now() + 400; this.k = {}; this.press.clear(); this.held.clear(); this.mouse = false; this.move = this.look = null; }
+  clear() { this.quiet = performance.now() + 100; this.since = performance.now(); this.k = {}; this.press.clear(); this.held.clear(); this.mouse = false; this.move = this.look = null; }
   lock() { if (this.locked || this.touch) return; try { this.canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* some frames refuse it; the mouse still turns the view */ } }
   turn(dx, dy) { const s = this.invert ? -1 : 1; this.yaw -= dx * s; this.pitch = clamp(this.pitch - dy, ...PITCH); }
   // Read once per frame.

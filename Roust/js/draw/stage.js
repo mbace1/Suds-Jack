@@ -1,7 +1,7 @@
 // The space around the drawing: sky, glossy floor with paint and ripples, and the light pass.
 // Everything here is quiet at amp 0 and driven by the colours the player has taken.
 import * as THREE from 'three';
-import { shared } from './pen.js?v=3';
+import { shared } from './pen.js?v=4';
 const N = 6, PAINT_R = 34,  vecs = () => Array.from({ length: N }, () => new THREE.Vector3(1, 1, 1));
 export class Stage {
   constructor(renderer, scene, calm) {
@@ -45,7 +45,7 @@ export class Stage {
   ripple(x, z, size, col) { const i = this.ri++ % N; this.u.rip.value[i].set(x, z, 0, size); this.u.ripc.value[i].fromArray(col); }
   palette(cols) { this.u.pn.value = cols.length; cols.forEach((c, i) => this.u.pal.value[i].fromArray(c)); }
   // Each room pill leaves the sky a new shape and the floor a new pattern.
-  room(sim) { const q = sim.taken.filter(v => v.scopes.includes('room')).at(-1); this.u.R.value = sim.room.radius; this.u.sides.value = q ? [0, 3, 4, 5, 6, 8][q.seed % 6] : 0; this.u.grid.value = q ? q.seed % 5 : 0; }
+  room(sim) { const q = sim.taken.filter(v => v.scopes.includes('room')).at(-1); this.u.R.value = sim.room.radius; const n = (q?.seed || 0) + (sim.floor ? sim.floor.n - 1 : 0), special = { treasure: 2, shop: 1, secret: 3, boss: 2 }[sim.here?.type]; this.u.sides.value = [0, 3, 4, 5, 6, 8][n % 6]; this.u.grid.value = special ?? n % 5; }
   size(w, h) {
     for (const k of ['rt', 'h1', 'h2', 'q1', 'q2', 'e1', 'e2']) this[k]?.dispose(); const rt = (s, o = {}) => new THREE.WebGLRenderTarget(Math.max(2, w / s | 0), Math.max(2, h / s | 0), { depthBuffer: false, ...o });
     this.rt = rt(1, { depthBuffer: true, samples: 4 }); this.h1 = rt(4); this.h2 = rt(4); this.q1 = rt(12); this.q2 = rt(12); this.e1 = rt(3); this.e2 = rt(3);

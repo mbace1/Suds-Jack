@@ -1,17 +1,17 @@
 // The combat lab: one room, one enemy script, three combat versions, and a report.
 import * as THREE from 'three';
-import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=3';
-import { VERSIONS } from './content/versions.js?v=3';
-import { WEAPONS } from './content/weapons.js?v=3';
-import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=3';
-import { makePill } from './core/pills.js?v=3';
-import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=3';
-import { Stage } from './draw/stage.js?v=3';
-import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, ownedPaints } from './draw/figures.js?v=3';
-import { Input } from './input.js?v=3';
-import { PLAY, sound, unlock } from './audio.js?v=3';
+import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=4';
+import { VERSIONS } from './content/versions.js?v=4';
+import { WEAPONS } from './content/weapons.js?v=4';
+import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=4';
+import { makePill } from './core/pills.js?v=4';
+import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=4';
+import { Stage } from './draw/stage.js?v=4';
+import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawGates, ownedPaints } from './draw/figures.js?v=4';
+import { Input } from './input.js?v=4';
+import { PLAY, sound, unlock } from './audio.js?v=4';
 
-export const BUILD = 'combat lab 3';
+export const BUILD = 'combat lab 4';
 const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, STEP = 1 / 120;
 const canvas = $('view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setClearColor(0x030303); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // paints are authored as screen colours
@@ -36,7 +36,7 @@ addEventListener('resize', resize); resize();
 
 // ---- running a version ----
 function start(id, replay = false) {
-  unlock(); current = id; again = replay; sim = new Sim(id, { seed: Math.floor(Math.random() * 1e6), endless: true }); fx = []; stage.wipe(); amp = 0; acc = 0; freeze = 0; input.clear(); input.yaw = 0; input.pitch = -0.12; mode = 'play'; input.live = true; input.lock(); show(null); $('say').classList.remove('on'); document.activeElement?.blur?.();
+  unlock(); current = id; again = replay; sim = new Sim(id, { seed: Math.floor(Math.random() * 1e6), map: true }); fx = []; stage.wipe(); amp = 0; acc = 0; freeze = 0; input.clear(); input.yaw = 0; input.pitch = -0.12; mode = 'play'; input.live = true; input.lock(); show(null); $('say').classList.remove('on'); document.activeElement?.blur?.();
   $('swapBtn').hidden = sim.version.weapons.length < 2; hud(true);
 }
 function pause() { if (mode !== 'play') return; mode = 'pause'; input.live = false; input.clear(); if (document.pointerLockElement) document.exitPointerLock(); keys(); show('pause'); }
@@ -44,9 +44,9 @@ function resume() { if (mode !== 'pause') return; mode = 'play'; input.live = tr
 function leave() { mode = 'menu'; input.live = false; input.clear(); if (document.pointerLockElement) document.exitPointerLock(); sim = new Sim('simple', { waves: [[]] }); sim.waveT = 1e9; demo = -1; amp = 0; stage.wipe(); menu(); show('menu'); }
 function finish() {
   mode = 'over'; input.live = false; input.clear(); if (document.pointerLockElement) document.exitPointerLock();
-  const s = sim.stats, r = { ...s, time: +s.time.toFixed(1), moving: +(s.moving / s.time).toFixed(2), wave: sim.wave + 1, seed: sim.seed, forms: sim.forms, replay: again, joy: 0, build: BUILD, at: Date.now(), control: input.touch ? 'touch' : input.padOn ? 'pad' : 'mouse' };
+  const s = sim.stats, r = { ...s, time: +s.time.toFixed(1), moving: +(s.moving / s.time).toFixed(2), wave: sim.wave + 1, floor: sim.floor.n, seed: sim.seed, forms: sim.forms, replay: again, joy: 0, build: BUILD, at: Date.now(), control: input.touch ? 'touch' : input.padOn ? 'pad' : 'mouse' };
   delete r.waves; store.runs.push(r); store.runs = store.runs.slice(-200); save();
-  $('overTitle').textContent = r.wave; $('overTitle').setAttribute('aria-label', `Wave ${r.wave}`); $('overLine').textContent = `${Math.floor(r.time / 60)}:${String(Math.floor(r.time) % 60).padStart(2, '0')}${sim.forms.length ? '   ' + sim.forms.map(f => FAMILIES[f].word).join(' ') : ''}`; $('overPills').innerHTML = pillMarks();
+  $('overTitle').textContent = r.floor; $('overTitle').setAttribute('aria-label', `Floor ${r.floor}`); $('overLine').textContent = `${Math.floor(r.time / 60)}:${String(Math.floor(r.time) % 60).padStart(2, '0')}${sim.forms.length ? '   ' + sim.forms.map(f => FAMILIES[f].word).join(' ') : ''}`; $('overPills').innerHTML = pillMarks();
   document.querySelectorAll('#joy button').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.classList.remove('lit'); });
   $('nextBtn').dataset.v = nextVersion(); setTimeout(() => { if (mode === 'over') show('over'); }, 900);
 }
@@ -62,7 +62,7 @@ const css = c => `rgb(${c.map(v => Math.round(v * 255))})`, pillMarks = () => si
 function menu() {
   $('versions').innerHTML = VERSIONS.map(v => `<button data-v="${v.id}" aria-label="${v.name}. ${v.line}"><svg aria-hidden="true"><use href="#i-${v.icon}"/></svg>${v.name}</button>`).join('');
   const avg = (r, f, d = 0) => r.length ? (r.reduce((a, x) => a + f(x), 0) / r.length).toFixed(d) : '–', any = VERSIONS.some(v => mine(v.id).length);
-  $('stats').hidden = !any; $('results').innerHTML = `<thead><tr><td></td>${VERSIONS.map(v => `<th scope="col">${v.name}</th>`).join('')}</tr></thead><tbody>${[['Fun', r => avg(r.filter(x => x.joy), x => x.joy, 1)], ['Runs', r => r.length], ['Again', r => r.filter(x => x.replay).length], ['Wave', r => avg(r, x => x.wave)], ['Melee %', r => avg(r, x => share(x) * 100)], ['Hits', r => avg(r, x => x.hits, 1)]].map(([n, f]) => `<tr><th scope="row">${n}</th>${VERSIONS.map(v => `<td>${f(mine(v.id))}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  $('stats').hidden = !any; $('results').innerHTML = `<thead><tr><td></td>${VERSIONS.map(v => `<th scope="col">${v.name}</th>`).join('')}</tr></thead><tbody>${[['Fun', r => avg(r.filter(x => x.joy), x => x.joy, 1)], ['Runs', r => r.length], ['Again', r => r.filter(x => x.replay).length], ['Floor', r => avg(r, x => x.floor, 1)], ['Rooms', r => avg(r, x => x.rooms)], ['Melee %', r => avg(r, x => share(x) * 100)], ['Hits', r => avg(r, x => x.hits, 1)]].map(([n, f]) => `<tr><th scope="row">${n}</th>${VERSIONS.map(v => `<td>${f(mine(v.id))}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 $('versions').addEventListener('click', e => { const b = e.target.closest('button'); if (b) start(b.dataset.v); });
 $('resumeBtn').addEventListener('click', resume); $('restartBtn').addEventListener('click', () => start(current)); for (const b of document.querySelectorAll('.toMenu')) b.addEventListener('click', leave);
@@ -77,17 +77,22 @@ input.onKey = e => { if (mode === 'play') { if (e.code === 'Escape' || e.code ==
 // ---- hud ----
 // Look at a pill and it says what it does, in as few words as will do. Trouble is pink.
 const words = q => q.effects.map(e => EFFECTS[e.k].word).join('  ');
-let peeked = null; function peek() { let q = null, best = 0.93; if (mode === 'play') for (const o of sim.pills) { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz) || 1, near = Math.hypot(o.x - sim.p.x, o.z - sim.p.z), f = dirOf(input.yaw), look = near < 1.8 ? 2 : (dx * f.x + dz * f.z) / d; if (near < 14 && look > best) { best = look; q = o; } } if (q === peeked) return; peeked = q; $('peek').innerHTML = !q ? '' : q.mystery ? '<b>?</b>' : q.effects.map(e => `<span class="${EFFECTS[e.k].bad ? 'bad' : ''}">${EFFECTS[e.k].word}</span>`).join(''); }
+let peeked = null; function peek() { let q = null, best = 0.93; if (mode === 'play') for (const o of sim.pills) { const dx = o.x - camera.position.x, dz = o.z - camera.position.z, d = Math.hypot(dx, dz) || 1, near = Math.hypot(o.x - sim.p.x, o.z - sim.p.z), f = dirOf(input.yaw), look = near < 1.8 ? 2 : (dx * f.x + dz * f.z) / d; if (near < 14 && look > best) { best = look; q = o; } } if (q === peeked) return; peeked = q; $('peek').innerHTML = !q ? '' : q.heal ? '<span>+35 health</span>' : q.mystery ? '<b>?</b>' : q.effects.map(e => `<span class="${EFFECTS[e.k].bad ? 'bad' : ''}">${EFFECTS[e.k].word}</span>`).join(''); }
 // One word at most, and only when something new is happening.
 let shown = ''; function say(text, s = 1.1, small = '') { $('say').textContent = text; $('say').dataset.small = small; $('say').classList.add('on'); message = s; }
 function hud(force) {
-  const p = sim.p, w = sim.weapon, k = [Math.ceil(p.hp), p.maxHp, Math.floor(p.colour * 10), sim.wave, sim.weaponId, sim.mutation].join(); if (k === shown && !force) return; shown = k;
+  const p = sim.p, w = sim.weapon, k = [sim.ink, sim.floor?.n, Math.ceil(p.hp), p.maxHp, Math.floor(p.colour * 10), sim.wave, sim.weaponId, sim.mutation].join(); if (k === shown && !force) return; shown = k;
   $('hp').style.width = `${p.hp / p.maxHp * 100}%`; $('hpWrap').style.width = `${Math.min(100, 45 + p.maxHp * 0.3)}%`; $('hpWrap').setAttribute('aria-label', `Health ${Math.ceil(p.hp)}`); $('hpWrap').classList.toggle('low', p.hp <= p.maxHp * 0.3); $('colour').style.width = `${p.colour / 5 * 100}%`; $('parts').innerHTML = pillMarks();
   const own = ownedPaints(sim); document.body.style.setProperty('--run', own.length ? `linear-gradient(90deg,${[...own, own[0]].map(css).join()})` : '#fff');
-  $('wave').textContent = sim.wave < 0 ? '' : sim.wave + 1; $('wave').setAttribute('aria-label', `Wave ${sim.wave + 1}`);
+  $('wave').textContent = sim.floor?.n ?? ''; $('wave').setAttribute('aria-label', `Floor ${sim.floor?.n}`); $('ink').textContent = sim.ink; $('ink').setAttribute('aria-label', `${sim.ink} ink`);
   $('meleeBtn').hidden = w.melee !== 'swing'; $('guardBtn').hidden = !w.guard; // the lance strikes with the dash itself, so it needs no button
 }
 
+// The map shows where you have been and what is next to it. Nothing further, and never the hidden room.
+function drawMap() {
+  const f = sim.floor; if (!f) return; const cell = 13, see = f.rooms.filter(q => (q.type !== 'secret' || q.found) && (q.seen || f.rooms.some(o => o.seen && Math.abs(o.x - q.x) + Math.abs(o.z - q.z) === 1 && (o.type !== 'secret')))), xs = see.map(q => q.x), zs = see.map(q => q.z), x0 = Math.min(...xs), z0 = Math.min(...zs), W = (Math.max(...xs) - x0 + 1) * cell, H = (Math.max(...zs) - z0 + 1) * cell, col = { boss: '#ff7a3d', treasure: '#ffd21f', shop: '#35e07a', secret: '#9a5bff' };
+  $('map').innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${see.map(q => { const c = col[q.type] || '#fff', here = q === sim.here; return `<rect x="${(q.x - x0) * cell + 1.5}" y="${(q.z - z0) * cell + 1.5}" width="10" height="10" fill="${here ? '#fff' : q.seen ? c : 'none'}" fill-opacity="${here ? 1 : q.seen ? 0.42 : 1}" stroke="${c}" stroke-opacity="${q.seen || q.type !== 'fight' ? 0.95 : 0.4}"/>`; }).join('')}</svg>`;
+}
 // ---- things that only matter to the eye ----
 function burst(e, n, speed, cols, life = 0.5) { for (let i = 0; i < n && fx.length < 260; i++) { const a = Math.random() * 6.283, u = Math.random() * 1.4 - 0.2, s = speed * (0.4 + Math.random() * 0.8); fx.push({ x: e.x, y: (e.y ?? 0) + (e.h ? Math.random() * e.h : 0), z: e.z, vx: Math.cos(a) * s + (e.dx || 0) * speed, vy: u * s, vz: Math.sin(a) * s + (e.dz || 0) * speed, t: life * (0.6 + Math.random() * 0.6), c: cols[i % cols.length], l: 0.1 + Math.random() * 0.25, s: Math.random() * 999 }); } }
 function splat(e, paint, big) { const own = ownedPaints(sim), cols = own.length ? own.flatMap(c => [c, c.map(v => v * 0.7)]) : big ? PAINTS[paint] : [[0.3, 0.3, 0.33]]; stage.paint(e.x, e.z, cols, big ? e.dx || 0 : 0, big ? e.dz || 0 : 0, (big ? 1 : 0.55) * (1 + amp * 0.5)); }
@@ -97,13 +102,17 @@ function react() {
     if (e.t === 'finish') { freeze = calm ? 0 : 0.075; shake = 0.5; burst(e, 16 + Math.round(amp * 30), 9 + amp * 5, sim.mutation ? [...ownedPaints(sim), WHITE] : [WHITE, PAINTS[paint][0]], 0.7); splat(e, paint, true); stage.ripple(e.x, e.z, 3 + amp * 7, hue()); }
     else if (e.t === 'kill') { burst(e, 12, 5, [WHITE], 0.5); if (e.by !== 'melee') splat(e, paint, false); } else if (e.t === 'cut') { freeze = calm ? 0 : 0.03; burst(e, 7, 6, [WHITE, ...PAINTS[paint]], 0.3); } else if (e.t === 'clang' || e.t === 'chip') burst(e, 3, 4, [e.mine === false ? DANGER : WHITE], 0.2); else if (e.t === 'hit') burst(e, 2, 3, [WHITE], 0.18);
     else if (e.t === 'open') { burst({ ...e, h: 1.5 }, 10, 4, PAINTS.yellow, 0.4); if (sim.stats.finishes === 0) say(sim.weapon.melee === 'dash' ? 'DASH' : sim.weapon.melee === 'swing' ? 'SWING' : 'SHOOT', 1.4); } else if (e.t === 'parry') { freeze = calm ? 0 : 0.08; burst(e, 14, 8, PAINTS.blue, 0.4); stage.ripple(p.x, p.z, 4, PAINTS.blue[0]); } else if (e.t === 'flurry') { say('SWING', 0.9); stage.ripple(p.x, p.z, 9, PAINTS.blue[1]); } else if (e.t === 'hurt') { shake = 1; hurt = 1; freeze = calm ? 0 : 0.05; $('hit').classList.remove('on'); void $('hit').offsetWidth; $('hit').classList.add('on'); }
-    else if (e.t === 'dash') burst({ x: e.x, y: e.y + 0.1, z: e.z }, 6, 3, [WHITE], 0.3), sim.mutation && stage.ripple(e.x, e.z, 2 + amp * 3, hue()); else if (e.t === 'land' && e.v < -12) burst({ x: sim.p.x, y: sim.p.y, z: sim.p.z }, 5, 3, [WHITE], 0.25); else if (e.t === 'wave') stage.dry(); else if (e.t === 'pill') { const q = e.pill, c = hueTones(q.hue ?? 48), all = q.scope === 'all'; stage.dry(); freeze = calm ? 0 : 0.12; shake = all ? 0.8 : 0.4; say(q.name, 1.8, q.mystery ? words(q) : ''); burst({ ...e, h: 2 }, all ? 70 : 34, 10, [...c, WHITE], 0.9); stage.paint(e.x, e.z, c, 0, 0, all ? 1.5 : 1); for (let i = 0; i < (all ? 4 : 2); i++) stage.ripple(e.x, e.z, 7 + i * 8, i % 2 ? hueTones(q.hue2 ?? 200)[0] : c[0]); }
+    else if (e.t === 'dash') burst({ x: e.x, y: e.y + 0.1, z: e.z }, 6, 3, [WHITE], 0.3), sim.mutation && stage.ripple(e.x, e.z, 2 + amp * 3, hue()); else if (e.t === 'land' && e.v < -12) burst({ x: sim.p.x, y: sim.p.y, z: sim.p.z }, 5, 3, [WHITE], 0.25); else if (e.t === 'room') { stage.wipe(); fx = []; $('fade').classList.remove('on'); void $('fade').offsetWidth; $('fade').classList.add('on'); drawMap(); hud(true); if (e.first && { shop: 1, treasure: 1, secret: 1 }[e.type]) say(e.type.toUpperCase(), 1.1); }
+    else if (e.t === 'floor') { input.yaw = e.yaw; input.pitch = -0.12; say(String(e.n), 1.8); drawMap(); hud(true); } else if (e.t === 'boss') { say(e.name, 2.2); shake = 0.8; } else if (e.t === 'rage') { shake = 0.8; stage.ripple(e.x, e.z, 14, WHITE); }
+    else if (e.t === 'clear') { for (const g of sim.gates) if (g.open) stage.ripple(g.x, g.z, 5, WHITE); if (e.boss) { shake = 1; freeze = calm ? 0 : 0.35; for (let i = 0; i < 4; i++) stage.ripple(p.x, p.z, 8 + i * 7, i % 2 ? hue() : WHITE); } drawMap(); }
+    else if (e.t === 'secret') { shake = 0.6; burst({ ...e, h: 3 }, 40, 9, [WHITE, ...PAINTS.purple], 0.8); drawMap(); } else if (e.t === 'heal') { stage.ripple(e.x, e.z, 5, WHITE); burst({ ...e, h: 2 }, 16, 5, [WHITE], 0.6); } else if (e.t === 'short') { $('ink').classList.remove('no'); void $('ink').offsetWidth; $('ink').classList.add('no'); }
+    else if (e.t === 'wave') stage.dry(); else if (e.t === 'pill') { const q = e.pill, c = hueTones(q.hue ?? 48), all = q.scope === 'all'; stage.dry(); freeze = calm ? 0 : 0.12; shake = all ? 0.8 : 0.4; say(q.name, 1.8, q.mystery ? words(q) : ''); burst({ ...e, h: 2 }, all ? 70 : 34, 10, [...c, WHITE], 0.9); stage.paint(e.x, e.z, c, 0, 0, all ? 1.5 : 1); for (let i = 0; i < (all ? 4 : 2); i++) stage.ripple(e.x, e.z, 7 + i * 8, i % 2 ? hueTones(q.hue2 ?? 200)[0] : c[0]); }
     else if (e.t === 'form') { const c = hueTones(e.hue ?? 48); freeze = calm ? 0 : 0.3; shake = 1; say(FAMILIES[e.form].word, 2.6); burst({ ...e, h: 2 }, 120, 14, [...c, WHITE], 1.2); for (let i = 0; i < 5; i++) stage.ripple(e.x, e.z, 6 + i * 6, c[i % 3]); }
     else if (e.t === 'blast') { if (fx.length < 180) burst(e, 5, 6, [hue(), WHITE], 0.25); if (e.R > 2.2) stage.ripple(e.x, e.z, e.R, hue()); } else if (e.t === 'pad') stage.ripple(e.x, e.z, 3, hueTones(150)[0]);
     else if (e.t === 'shock') { shake = 0.4; stage.ripple(e.x, e.z, e.R, PAINTS.green[0]); burst(e, 14, 8, PAINTS.green, 0.4); } else if (e.t === 'ward') { stage.ripple(e.x, e.z, 4, PAINTS.blue[0]); burst(e, 18, 8, PAINTS.blue, 0.5); } else if (e.t === 'won' || e.t === 'dead') { finish(); return; } }
 }
 function draw(dt) {
-  pen.begin(); pen.time = calm ? 0 : t; const p = sim.p, g = sim.heightAt(p.x, p.z) + 0.05; syncRoom(); drawPills(pen, sim, t, input.yaw); drawLive(pen, sim, t); drawTrail(pen, sim, t);
+  pen.begin(); pen.time = calm ? 0 : t; const p = sim.p, g = sim.heightAt(p.x, p.z) + 0.05; syncRoom(); drawPills(pen, sim, t, input.yaw); drawLive(pen, sim, t); drawGates(pen, sim, t); drawTrail(pen, sim, t);
   const sh = 0.42 * sim.m.size; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = (i + 1) / 8 * 6.283; pen.stroke([p.x + Math.cos(a) * sh, g, p.z + Math.sin(a) * sh], [p.x + Math.cos(b) * sh, g, p.z + Math.sin(b) * sh], 0.035, p.ground ? [0.25, 0.25, 0.28] : [0.6, 0.6, 0.56], 900 + i, 901 + i); } // where the feet will land
   if (sim.state !== 'dead') drawRonnie(pen, sim, t, false); for (const e of sim.enemies) drawEnemy(pen, e, sim, t); drawShots(pen, sim, input, t);
   if (p.target && mode === 'play') { const e = p.target, y = e.y + e.d.h * 0.55, c = Math.cos(input.yaw), s = -Math.sin(input.yaw), r = e.d.r + 0.35; for (const m of [-1, 1]) pen.line([[e.x + c * r * m * .7, y + r, e.z + s * r * m * .7], [e.x + c * r * m, y + r * .7, e.z + s * r * m], [e.x + c * r * m, y - r * .7, e.z + s * r * m], [e.x + c * r * m * .7, y - r, e.z + s * r * m * .7]], 0.035, [0.6, 0.6, 0.57], 950 + m * 5); }
@@ -122,6 +131,7 @@ function frame(now) {
     if (k !== demo) { demo = k; if (!k) { sim = new Sim('simple', { waves: [[]] }); sim.waveT = 1e9; } else { const q = makePill(Math.random, baseMods(), sim.p.parts, 'hero', 0), size = sim.m.size; q.effects = q.effects.filter(e => !['tiny', 'giant'].includes(e.k)); sim.take(q); sim.events.length = 0; sim.p.ward = 1; stage.ripple(0, 0, 10, hueTones(q.hue)[0]); } }
   }
   const st = mode === 'play' && input.move; $('stick').hidden = !st; if (st) { const dx = st.x - st.ox, dy = st.y - st.oy, l = Math.max(1, Math.hypot(dx, dy) / 44); $('stick').style.transform = `translate(${st.ox}px,${st.oy}px)`; $('stick').firstElementChild.style.transform = `translate(${dx / l}px,${dy / l}px)`; }
+  { const b = mode === 'play' && sim.enemies.find(e => e.moves); $('boss').hidden = !b; if (b) $('boss').firstElementChild.style.width = `${Math.max(0, b.hp / b.d.hp * 100)}%`; }
   if (message > 0 && mode === 'play') { message -= dt; if (message <= 0) $('say').classList.remove('on'); }
   shake = Math.max(0, shake - dt * 4); hurt = Math.max(0, hurt - dt * 3); const p = sim.p, own = ownedPaints(sim);
   // Everything about the look hangs on this one number: 0 with no pills, near 1 with ten.
