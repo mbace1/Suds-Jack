@@ -1,3 +1,71 @@
+## v4.109 — 2026-12-24
+
+**The way out** (owner, 2026-12-24: *"Go ahead, make it live and build the way out"*). In the middle of a fight you can offer them a chance to walk away. The fight plans have asked for it from the start (`FIGHT_BRIEF.md` §5, stand down).
+
+- **A button that is there every round.** Whoever is chosen can make the offer; it costs their action.
+- **Nothing is hidden and nothing is rolled.** Press it and it says whether they would, and if not, what is missing. Asking is free, and a refusal cannot happen by surprise.
+- **They take it when they have had enough.** Each of theirs on the ground counts one, a tough one two; being fewer than you counts one; hearing the police on the way counts one. Each of yours on the ground takes one away. Three is enough. Once the police are there, nobody bargains.
+- **You see it before you read it:** their hands come down, and the button starts to glow.
+- **Then it is a scene.** Yours says it, they stand down, whoever is on the ground gets up, and they walk out. Nobody runs.
+- **The job is done and pays as done.** In a getaway they let everybody through. What they carried goes with them, so there are no weapons to take: that is the price of not finishing it.
+
+**What it does to the fights** (every door, road and mission fight, 20 dice each, `web/tools/fight-balance.mjs`, the `+offer` columns): a careful player wins 76 of 100 fights instead of 67, a careless one 77 instead of 64, and fights with somebody of yours down fall from 42 to 32 and from 35 to 23. Three was chosen between two (too easy) and four (it does nothing for a getaway).
+
+**Small things on the way:** a health mark no longer lies over the goal at the top. The playtest notes know this ending, and name the version being played (they had said v4.106 since then); a test holds that.
+
+**v4.108 and this one reach players together.** One of v4.108's browser checks ran out of its 30 seconds on the build server; it has time now, and is three checks side by side.
+
+**Also:** `design/MAP_EXCHANGE.md`, what Piritori's walking map and Toko Move's map each have, and what is worth sharing.
+
+### Port
+
+- **RULES:** `wayOut` and the action `offer` (`crew-run/run.js`). In Godot: `way_out()` and `"offer"` in `night_fight.gd`, proved by 12 new fights and by a line in what is shown before every command (`port/vectors/night.json`, rev 2).
+- **DATA:** nothing.
+- **PRESENTATION, not in Godot yet:** the button, its words, the lowered hands and the scene (`night3d/scenes.js` `offer`).
+
+## v4.108 — 2026-12-24
+
+**The fight is a new picture** (owner, 2026-12-24: *"C19 was meant to be replaced with better 3d, upgrades all around"*). One large step instead of small ones. The rules, the places' layouts and every number are the same: a fight played with the same moves ends the same way.
+
+**What you see**
+
+- **A real lens.** The planning view looks across the ground from about head height and a half, with walls and lit windows above it, instead of straight down on a tray.
+- **Night, made of lights.** Lamps throw pools on the ground, a tram's headlamps lie along the street, a boat's cold lamp crosses the quay, the bar's sign colours the paving under it. What no light reaches is dark.
+- **Wet ground.** Cobbles, asphalt or slabs, each with its puddles; people, windows and lamps are mirrored in them. It rains through the light.
+- **All five places:** courtyard, tram street, quay, workshop yard, bear park.
+- **People move like people.** Swings, stabs, punches, falls, running and standing up are recorded human movement (Quaternius, CC0), one small file for all ten bodies (`art/v3/fight3d/moves.json`). They were written by hand before.
+- **A blow is a shot of its own:** the camera comes down beside the two of them, whoever stands in the way steps out of the picture, the swing leaves a trail, and whoever goes down falls to open ground.
+- **The controls lie over the picture** instead of taking a third of it. Health and guard are marks over heads. They drop when the blow lands, not when it is decided.
+
+**What happens**
+
+- **A fight opens on its moment.** The card players look up, stand, and turn. The choice's own words say it: *"The players stand up."* Nothing new was written.
+- **A side that breaks is seen leaving**, through the arch or round the corner, and your own crew walks back out the way it came.
+- **The police are lamps that go on**, then blue light across the ground when they are there.
+- **When the police end it, everybody runs, and whoever they take is the one left in the blue light:** lying where they fell, or standing there because they helped somebody else away. The answers and what they cost are the same as before.
+
+**How you touch it**
+
+- Squares and people are chosen on the board itself. Where people stand close together, a tap goes to the one it lands nearest. Over a square you can walk to, only a body takes the tap, never a health mark that hangs there.
+- For a keyboard or a screen reader the list of squares and rivals is still there; it shows when it is used.
+
+**The old look stays:** VIEW, *Old look*, and *New look* to come back. It also plays any fight whose new bodies will not load.
+
+**It is the fight everybody gets** (owner, 2026-12-24, after the preview: *"Go ahead, make it live"*). The people of v4.105 leave their trial with it.
+
+- **Speed on a real phone is not known yet.** It sharpens or softens itself to keep up; measured here only on a machine without a graphics card.
+- **Aatami has no 3D body**, so somebody else's stands in, as in v4.105.
+- **Found by the tests on the way:** a sound level with the camera or behind it was placed nowhere at all. It has a side now.
+- **The first card no longer stands on the people.** Under them on an upright phone, beside them on a phone held sideways, and everybody is a good deal bigger in a sideways fight.
+- **Also found:** on a phone held upright the police's question ran off the left edge of the new controls. It fits now, and a test holds it there.
+- **Gates:** the browser fights are played by touching the board (`on-the-board.cjs`), so a square or a person that cannot be reached is a failure.
+
+### Port
+
+- **RULES:** nothing.
+- **DATA:** an outing's `opening` is filled from the choice's own words (`openingLine` in `outing.js`).
+- **PRESENTATION, not in Godot yet:** all of the above. The planning camera's rules, the lamp lists and the recorded moves are data or small functions made to be carried over (`night3d/`, `layouts.js`, `moves.json`).
+
 ## v4.107 — 2026-12-23
 
 **The game says only true things** (owner, 2026-12-23: *"Go ahead with fixing the untrue texts"*; TODO.md item 3). Every sentence on every screen was read against the rule behind it. Where the words were wrong they are plain facts now, and in a few places the rule was made to do what the words had always promised. No new story was written.
