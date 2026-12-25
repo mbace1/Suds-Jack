@@ -42,7 +42,7 @@ const once = (k, n = 1) => (told[k] = (told[k] || 0) + 1) <= n;
 function title() {
   sim.reset(3); const k = kinds.brute, V = sim.slots[0].V = k.V.clone(); V.cutCapsule(.95, .75, 2.9, .75, .75, -2.9, .95, .2, 1);
   sim.brutes.push({ id: 1, slot: 0, p: { x: 1.3, y: 3.75, z: -3.6 }, m: facing({ x: -.12, y: -.16, z: 1 }), s: 1.05, r: k.r * 1.05, state: 'stalk', flare: .5, hot: 0, lost: k.solid * .2, hole: { a: { x: .95, y: .75, z: 2.9 }, b: { x: .75, y: .75, z: -2.9 }, r: 1, k: 0 }, at: { x: 0, y: 0, z: 0 } });
-  for (const [x, y, z, j] of [[-6.4, 6.3, -4, .3], [7.4, 4.5, -4, .1], [-3.0, 5.0, -8, .45]]) sim.skulls.push({ p: { x, y, z }, m: facing({ x: -x * .6, y: 1 - y * .6, z: 9 }), s: 1.15, hot: 0, stun: 0, jaw: j, born: 1 });
+  for (const [x, y, z, j] of [[7.4, 4.5, -4, .1], [-2.4, 7.4, -6, .4]]) sim.skulls.push({ p: { x, y, z }, m: facing({ x: -x * .6, y: 1 - y * .6, z: 9 }), s: 1.15, hot: 0, stun: 0, jaw: j, born: 1 });
 }
 function hands() { const pad = input.gamepad, touch = fingers(); const rows = pad ? [['Shoot', key.fire()], ['Dash', key.dash()], ['Jump, twice', key.jump()], ['Slam', `in the air, look down, ${key.dash()}`]] : touch ? [['Move', 'left thumb'], ['Look and shoot', 'hold the right thumb'], ['Dash', 'flick either thumb'], ['Jump, twice', 'tap']] : [['Shoot', 'hold the mouse button'], ['Dash', 'Shift'], ['Jump, twice', 'Space'], ['Slam', 'in the air, look down, Shift']]; const h = rows.map(r => r.join('|')).join(); if (hands.was === h) return; hands.was = h; $('hands').replaceChildren(...rows.flatMap(r => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = r[0]; b.textContent = r[1]; return [a, b]; })); }
 function card(kind) {

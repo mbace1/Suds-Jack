@@ -23,6 +23,7 @@ button{font:inherit;color:inherit;min-height:52px;padding:0 26px;border-radius:6
 h1{font-size:clamp(30px,5.6vw,54px);line-height:1.05;font-weight:800;margin:0;max-width:15ch;text-wrap:balance}#card[data-kind=over] h1{max-width:none}p{margin:0;max-width:52ch;font-size:18px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px;margin:0}dt{font-weight:700}dd{margin:0}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}#result dl{grid-template-columns:repeat(4,auto);gap:2px 30px;justify-content:start}#result dt{grid-row:2;font-weight:500;opacity:.85}#result dd{font-size:38px;font-weight:800;line-height:1.1;grid-row:1}#result p{margin-top:10px;font-size:17px}[hidden]{display:none!important}
 #load{position:fixed;left:0;right:0;bottom:12vh;text-align:center;font-size:18px}@media(max-width:520px){#result dl{gap:2px 18px}#result dd{font-size:30px}#result dt{font-size:14px}}
+@media(orientation:landscape){#card>h1,#card>p{max-width:min(48ch,52vw)}#card[data-kind=over]>h1{max-width:none}h1{font-size:clamp(28px,4.4vw,54px)}}
 @media(orientation:portrait){#card{background:linear-gradient(0deg,#0a0304f2 0,#0a0304c0 45%,#0a030400 80%)}}
 @media(max-height:430px){#card{gap:8px}h1{font-size:28px}p{font-size:16px}dl{font-size:15px}}
 </style>
