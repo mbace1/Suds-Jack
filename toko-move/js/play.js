@@ -51,12 +51,12 @@ import * as Road from './road.js?v=3';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=1';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=2';
-import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=2';
+import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=3';
 import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=5';
 import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=16';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '4.5';
+export const BUILD_VERSION = '4.6';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)

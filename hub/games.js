@@ -128,13 +128,13 @@ export const GAMES = [
       tagline: 'Lähetin vuoro Helsingissä kortti kerrallaan: mikä ratikka, mihin suuntaan, ketä autat.',
       lineage: '80 Days × Mini Metro × oikea Helsinki',
       controls: 'napauta korttia · valitse ratikka tai kävely · avaa kartta kulmasta',
-      note: 'v4.5: YÖSSÄ on nyt zombeja. He myivät osansa sovellukselle ja haluavat ne takaisin.',
+      note: 'v4.6: YÖSSÄ on nyt zombeja. He myivät osansa sovellukselle ja haluavat ne takaisin.',
     },
     ja: {
       tagline: 'ヘルシンキの配達シフトを一枚ずつ。どのトラム、どの道、誰を助けるか。',
       lineage: '80 Days × Mini Metro × 実在のヘルシンキ',
       controls: 'カードをタップ · トラムか徒歩を選ぶ · 角の地図を開く',
-      note: 'v4.5：NIGHTにゾンビが出る。アプリに体の一部を売った人たちで、返してほしいらしい。',
+      note: 'v4.6：NIGHTにゾンビが出る。アプリに体の一部を売った人たちで、返してほしいらしい。',
     },
     // v3.20: a pad answers the card — A, B, X are its three buttons, Y hurries what is playing;
     // v3.27: the d-pad walks the title's and the end card's buttons, and A presses the lit one;
@@ -143,7 +143,7 @@ export const GAMES = [
     pad: { keys: { b0: 'Digit1', b1: 'Digit2', b2: 'Digit3', b3: 'Space', b4: 'KeyM', b5: 'KeyM', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' } },
     status: 'active',
     live: true,
-    note: 'v4.5: NIGHT has zombies. They sold their parts to the app, and would like them back.',
+    note: 'v4.6: NIGHT has zombies. They sold their parts to the app, and would like them back.',
     title: 'Toko Move',
     tagline: 'A courier\'s shift in Helsinki, one card at a time: which tram, which way, who to help.',
     lineage: '80 Days × Mini Metro × real Helsinki',

@@ -1,5 +1,12 @@
 # Toko Move — versions
 
+## v4.6 — 2026-12-25
+
+**HOLLOW CHEEKS** — the owner, on the zombies: *"Caved cheeks and slightly worse
+clothing."* The face goes in under the cheekbone and the eye sits deeper; hems and cuffs
+end in threads, and each coat has a slit, a patch or a spill of its own
+(`tools/night_zombies.py`). The icon on their card too. Nothing else changed.
+
 ## v4.5 — 2026-12-25
 
 **THE ZOMBIES** — the owner: *"Zombies are the drug addicts."* `js/zombies.js`. They sold
