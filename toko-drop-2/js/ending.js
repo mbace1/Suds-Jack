@@ -1,7 +1,7 @@
 // ending.js — the campaign's ending (v199), over the room it was won in: what TUNING.ending says, on the frame's clock.
 // The sim has stopped. It draws nothing of its own: the jelly is the floor's (render/goo.js), or 1.x's puddles with the
 // goo off, and js/main.js hands in the sounds and the shake. `back` is how far the camera is drawn back, 0 to 1.
-import { TUNING } from './tuning.js?v=199';
+import { TUNING } from './tuning.js?v=200';
 
 const E = TUNING.ending, ease = (k) => k * k * (3 - 2 * k), mix = ([a, b], k) => a + (b - a) * k, hold = (v, h) => Math.max(-h, Math.min(h, v));
 

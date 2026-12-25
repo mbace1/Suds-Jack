@@ -296,10 +296,13 @@ server.listen(0, '127.0.0.1', async () => {
     await show('bossDoor'); await page.keyboard.press('ArrowDown');
     // THE CAMPAIGN'S ENDING: OMEGA beaten, it plays over the floor with the HUD off; a press ends it; left alone it ends itself
     for (const how of ['left alone', 'a key pressed']) {
-      await page.evaluate(`(async () => { ${PRE} localStorage.removeItem('toko2.campaign'); await t.room('the-core'); await until(() => t.state === 'play'); t.loop(false); t.world.hero.invinc = 1e9; t.advance(62.5); t.world.hero.invinc = 1e9; t.frameAt(performance.now(), 0.03); const n = t.world.events.length; t.killBosses(); for (const e of t.world.events.slice(n)) t.event(e); t.advance(0.1); })()`);
+      await page.evaluate(`(async () => { ${PRE} localStorage.removeItem('toko2.campaign'); await t.room('the-core'); await until(() => t.state === 'play'); t.loop(false); t.world.hero.invinc = 1e9; t.advance(35); t.frameAt(performance.now(), 0.03); const hudOf = () => document.getElementById('hud').textContent; window.__six = hudOf(); t.world.hero.invinc = 1e9; t.advance(27.5); t.frameAt(performance.now(), 0.03); window.__omega = hudOf(); t.world.hero.invinc = 1e9; t.frameAt(performance.now(), 0.03); const n = t.world.events.length; t.killBosses(); for (const e of t.world.events.slice(n)) t.event(e); t.advance(0.1); })()`);
       const E = await page.evaluate(`(() => { const t = __toko; let n = performance.now(), s = 0; const go = () => { n += 100; t.frameAt(n, 0.1); s += 0.1; }; go(); while (!t.ending && s < 6) go(); const from = s, r = { from, state: t.state, hud: document.getElementById('hud')?.hidden };
         if (${how === 'left alone'}) { while (t.ending && s < 30) go(); } else { go(); r.on = !!t.ending; const e = new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter' }); Object.defineProperty(e, 'timeStamp', { value: performance.now() + 5000 }); dispatchEvent(e); go(); }
         r.took = +(s - from).toFixed(1); r.screen = t.ui.screen; r.after = t.state; r.credit = document.querySelector('#menu .credit b')?.textContent; r.saved = JSON.parse(localStorage.getItem('toko2.campaign') || '{}')['the-core']?.grade; localStorage.removeItem('toko2.campaign'); t.loop(true); return r; })()`);
+      // v200: the HUD counted OMEGA as a seventh of six stages (v199 said GAUNTLET 7/6)
+      const [six, omega] = await page.evaluate(() => [window.__six, window.__omega]);
+      check(/ 4\/6/.test(six) && /OMEGA/.test(omega) && !/\d\/6/.test(omega), `THE CORE's HUD: the stage out of six, then OMEGA by name ("${six}" then "${omega}")`);
       check(E.from >= 2.5 && E.from < 4.5 && E.state === 'dying' && E.screen === 'ending' && E.after === 'over' && E.credit === 'Toko' && /[SABCD]/.test(E.saved ?? '') && (how === 'left alone' ? E.took > 4 && E.took < 9 : E.on && E.took < 0.5),
         `the campaign's ending, ${how}: OMEGA's death, then the ending, then the end screen (${JSON.stringify(E)})`);
     }
