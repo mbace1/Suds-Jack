@@ -20,8 +20,8 @@
 import { writeFileSync } from 'node:fs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
-import { createWorld, step } from '../js/sim/world.js?v=199';
-import { TUNING as T } from '../js/tuning.js?v=199';
+import { createWorld, step } from '../js/sim/world.js?v=200';
+import { TUNING as T } from '../js/tuning.js?v=200';
 import { SKILLS, prng, think } from './bot.mjs';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };

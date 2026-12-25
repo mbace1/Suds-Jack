@@ -2,15 +2,15 @@
 // crisp vector type on near-black (DIRECTION). Menus are pad-first — a d-pad
 // or arrow keys move a gold focus ring (1.x v134), A / Enter picks, B / Esc
 // backs out — and a tap or click works on every button just the same.
-import { TUNING } from './tuning.js?v=199';
-import { GEL_LINES, RUN_LINES, ROOM_LINES } from './gels-said.js?v=199';
-import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=199';
-import { TWISTS } from './sim/daily.js?v=199';
-import { mult as heatMult } from './sim/heat.js?v=199';
-import { tiersFor, onCourse } from './sim/director/campaign.js?v=199';
-import { onCourse as fightCourse } from './sim/bossfight.js?v=199';
-import { roomChart, routeChart, goalGlyph, bossGlyph, GRADE_COLORS } from './chart.js?v=199';
-import { nextGrade, stampEl } from './cleared.js?v=199';
+import { TUNING } from './tuning.js?v=200';
+import { GEL_LINES, RUN_LINES, ROOM_LINES } from './gels-said.js?v=200';
+import { goalOf, modsOf, speciesOf } from './sim/challenge.js?v=200';
+import { TWISTS } from './sim/daily.js?v=200';
+import { mult as heatMult } from './sim/heat.js?v=200';
+import { tiersFor, onCourse } from './sim/director/campaign.js?v=200';
+import { onCourse as fightCourse } from './sim/bossfight.js?v=200';
+import { roomChart, routeChart, goalGlyph, bossGlyph, GRADE_COLORS } from './chart.js?v=200';
+import { nextGrade, stampEl } from './cleared.js?v=200';
 
 const STR = {
   en: {
@@ -114,7 +114,7 @@ export function goalProgress(w) {
     quota: `${t('goalQuota')} ${Math.min(w.kills, g.kills)}/${g.kills}`, clear: t('gClear'), gates: `${t('gGates')} ${n}/${of}`,
     hold: `${t('gHold')} ${Math.round((100 * ch.n) / of)}%`, protect: `${t('gProtect')} ${Math.max(0, ch.heart?.hp ?? 0)}/${ch.heart?.max ?? 0}`,
     order: `${t('gOrder')} ${n}/${of}`, hunt: `${t('gHunt')} ${n}/${of}`, combo: `${t('gStreak')} ${ch.arcade ? n : Math.max(w.streak, 0)}/${of}`,
-    collect: `${t('gCollect')} ${n}/${of}`, boss: t('gBoss'), gauntlet: ch.stages?.[ch.stage]?.clear && w.room.finale ? TUNING.species[w.room.finale].name : `${t('gGauntlet')} ${Math.max(1, ch.stage + 1)}/${ch.stages?.filter((s) => !s.clear).length ?? 1}`,
+    collect: `${t('gCollect')} ${n}/${of}`, boss: t('gBoss'), gauntlet: ch.stages?.[ch.stage]?.clear && w.room.finale ? TUNING.species[w.room.finale].name : `${t('gGauntlet')} ${Math.min(Math.max(1, ch.stage + 1), ch.stages?.filter((s) => !s.clear).length ?? 1)}/${ch.stages?.filter((s) => !s.clear).length ?? 1}`,
     escort: `${t('gEscort')} ${Math.max(0, ch.heart?.hp ?? 0)}/${ch.heart?.max ?? 0}`,
     hills: `${t('gHills')} ${Math.min(of, (ch.zi ?? 0) + 1)}/${of} · ${Math.round(100 * Math.min(1, (ch.zone?.fill ?? 0) / (g.need || 1)))}%`,
   }[g.type] ?? t('goalSurvive');
