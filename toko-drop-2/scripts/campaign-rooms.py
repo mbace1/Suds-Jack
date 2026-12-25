@@ -7,6 +7,10 @@
 # composition (rings, lines, bursts from one side) rather than a scatter.
 import json, math, os, sys
 
+# RETIRED at v199: levels/*.json are the rooms now, edited by hand and measured since. This would write the first
+# thirty-six back over them.
+sys.exit('campaign-rooms.py is retired: levels/*.json are the source of the rooms')
+
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 
