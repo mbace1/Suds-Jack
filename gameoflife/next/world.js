@@ -51,6 +51,6 @@ export class World {
       else if (this.truths && this.read > 0) lines(o, this.place.true[this.lang], W / 2, 288, PALE, INK, Math.min(span(this.read, 0, 1.1), 1 - span(this.read, READ - .3, READ)));
       else { const show = Math.min(span(this.age - (this.wait || 0), .15, .85), 1 - span(this.after, .2, .7)); if (show > 0) write(o, WORDS[this.now.cap][this.lang], W / 2, 288, PALE, INK, show); }
     }
-    if (this.tap && this.tapped > 0 && this.now.cap !== 'hawk') { const { x, y } = this.tap, r = 13 - 4 * ease(this.tapped); o.ring(x, y, r + 1, INK); o.ring(x, y, r, PALE); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j < 17) o.tint(x + i, y + j, PALE, .55 * this.tapped); }
+    if (this.tap && this.tapped > 0 && !['hawk', 'pad', 'mitten', 'closer'].includes(this.now.cap)) { const { x, y } = this.tap, r = 13 - 4 * ease(this.tapped); o.ring(x, y, r + 1, INK); o.ring(x, y, r, PALE); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j < 17) o.tint(x + i, y + j, PALE, .55 * this.tapped); }
   }
 }

@@ -13,6 +13,9 @@ export const WORDS = {
   hawk: { en: 'Be the hawk.', fi: 'Ole haukka.', ja: '鷹になって。' },
   roost: { en: 'Now let them sleep.', fi: 'Anna niiden nukkua.', ja: 'もう、眠らせて。' },
   lights: { en: 'Turn off the lights.', fi: 'Sammuta valot.', ja: 'あかりを、消して。' },
+  pad: { en: 'Be a lily pad.', fi: 'Ole lumpeenlehti.', ja: '葉っぱになって。' },
+  mitten: { en: 'Hold out a mitten.', fi: 'Ojenna lapanen.', ja: '手袋を、さしだす。' },
+  closer: { en: 'Hold on. Look closer.', fi: 'Pidä. Katso läheltä.', ja: 'そのまま、近くで。' },
   begin: { en: 'Touch to begin.', fi: 'Kosketa ja aloita.', ja: 'ふれて、はじめる。' },
   // what the ice says, and what an empty bush says
   ice1: { en: '1815: ash falls from|a far volcano.', fi: '1815: tuhkaa|kaukaa tulivuoresta.', ja: '一八一五年、|遠い火山の灰。' },

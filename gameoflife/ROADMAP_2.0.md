@@ -9,7 +9,7 @@ A walk through three places, each filling the screen and each with one real thin
 to do with your thumb. Then one true line. Then an invitation outside. The
 almanac keeps the places you have met, and files the older stories beside them.
 
-**Built:** blossoms, wind, whale, stars, cairn, mist, blueberries, ice, starlings, city lights.
+**Built:** blossoms, wind, whale, stars, cairn, mist, blueberries, ice, starlings, city lights, frog pond, first snow. That is the first full set of twelve.
 
 ## What the old content taught
 **Keep**
@@ -44,8 +44,8 @@ Each needs a verb no other place has. *From* names the old piece it grows out of
 | place | what the thumb does | the true thing | fills |
 |---|---|---|---|
 | **City lights** (built 2026-12-25) | put out windows and street lamps one at a time; the Milky Way comes up over the roofs | the stars were there all along | the city |
-| **Frog pond** | move and the frogs fall silent; keep still and they start again, one voice at a time, until it is a choir | you hear more when you stop | the ear, night |
-| **First snow** | hold out a mitten; catch one flake and look closer, and closer | it grew on its way down | weather, the small |
+| **Frog pond** (built) | you are a lily pad: move and the frogs fall silent; keep still and they start again, one voice at a time, until it is a choir | you hear more when you stop | the ear, night |
+| **First snow** (built) | hold out a mitten; catch one flake and look closer, and closer | it grew on its way down | weather, the small |
 
 ### Then: old stories worth a full place
 | place | what the thumb does | from |
@@ -85,8 +85,8 @@ Each needs a verb no other place has. *From* names the old piece it grows out of
 - **Trailers from the same code.** Each new place gives a short vertical clip.
 
 ## Order of work
-1. **Now:** ten places, the walk, the almanac, live music. The owner plays it.
-2. **City lights, Frog pond, First snow.** Twelve places is a full first set.
+1. **Now:** twelve places, the walk, the almanac, live music. The owner plays it.
+2. ~~City lights, Frog pond, First snow.~~ Done 2026-12-25.
 3. **Finish 2.0:** the hour and season, offline, the app icon, a read of the
    Finnish and the Japanese, a check of every fact, five people playing for a week.
 4. **Release 2.0** as the front page. 1.0 stays whole behind the almanac.
@@ -98,5 +98,5 @@ a line); the ages at each depth; "a few others" for starlings (studies say about
 seven); how long a whale fall lasts; `eel` on Freud; `hedge` on Hooper's rule.
 
 ## For the owner
-1. Are Frog pond and First snow the right next two?
+1. Twelve places are built. Finish and release 2.0 now, or grow it first?
 2. Which of the others would you miss most if it never came?
