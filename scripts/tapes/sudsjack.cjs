@@ -1,11 +1,11 @@
-// SUDS JACK on the arcade's screen: down the bar, a launch off a wave of foam,
-// grime stomped, the tank filled and the river washed.
+// SUDS JACK on the arcade's screen: a float through a ring, then the closed web,
+// crossed through the middle, and a full charge spent on the landing.
 // A small bot plays with the game's own keys; between the cuts it plays on
 // unfilmed. Same seed, same clock: every take is the same run.
 //   SCOUT=1200 prints what happens when, for choosing the cuts.
 const until = (p, at) => p.eval((at) => { while (window.n < at) { bot(); __tape.step(1000 / 30); } }, at);
 const film = (from, frames) => ({ frames, setup: (p) => until(p, from), async frame(p) { await p.eval(() => { bot(); }); } });
-const CUTS = (process.env.CUTS || '114:44,520:146').split(',').map((c) => c.split(':').map(Number));
+const CUTS = (process.env.CUTS || '592:48,742:142').split(',').map((c) => c.split(':').map(Number));
 
 module.exports = {
   url: '?q=high',
@@ -49,5 +49,5 @@ module.exports = {
     }
   },
   shots: CUTS.map(([from, frames]) => film(from, frames)),
-  still: 126,
+  still: 168,
 };

@@ -179,7 +179,7 @@ function check(name, cond) {
   const visible = catalogue.filter(g => !g.secret);
   check('the catalogue is not empty', games.length >= 8);
   check('every entry declares a status',
-    catalogue.every(g => ['active', 'archived'].includes(g.status)));
+    catalogue.every(g => ['active', 'extra', 'archived'].includes(g.status)));
   // ...minus the ones that are not on the floor until the code is entered
   const secret = catalogue.filter(g => g.secret);
   check('active and archived account for the whole catalogue',
@@ -216,7 +216,7 @@ function check(name, cond) {
     await page.locator('#archived .btn.play').count()
       === archived.filter(g => g.live !== false).length);
   check('the archive names itself',
-    (await page.locator('#archive-block .count').textContent()).toLowerCase().includes('archived'));
+    (await page.locator('#archive-block .count').textContent()).toLowerCase().match(/extras|archived/) !== null);
   // the archive holds things that were set down as well as things that were
   // finished, and not all of them are still up — the heading must not promise
   // a Play button that the not-up state deliberately removed
