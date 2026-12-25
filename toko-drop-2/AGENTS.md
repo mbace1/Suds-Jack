@@ -30,6 +30,7 @@ Until v156 the gates lived only in the 2.0 source bundle; they are in `test/` an
     node test/<name>.mjs                                    # one bare-node suite: sim, hero, species, campaign, bossphases, follow…
     NODE_PATH=$(npm root -g) node test/smoke.mjs --quick --gl   # the browser smoke alone; --gl in a sandbox with no GPU
     NODE_PATH=$(npm root -g) node test/nographics.cjs           # a browser without WebGPU: falls back to WebGL 2, or (with neither) says so
+    NODE_PATH=$(npm root -g) node test/history.cjs              # v198: HISTORY OF TWIN-STICK: every stop played through, the flow, three phones
     NODE_PATH=$(npm root -g) node test/itch.cjs                 # v168: every menu whole at itch's frame, a laptop's window and a phone both ways, in three languages; v169: and the game framed in a longer page, as on itch (~8 min)
 
 - **`--gl`** runs every scenario on WebGL 2. Without a GPU, WebGPU fails and the browser smoke reports a black screen for every scenario. The browser smoke takes 20–40 minutes under SwiftShader; run it in the background.

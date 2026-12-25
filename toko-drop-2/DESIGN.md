@@ -57,6 +57,10 @@ HARD / HEAT / rooms / bosses already exist in 2.0 VERSIONS — treat as SHIPPED 
 
 Classic `toko-drop/` remains the historical / hub v221 lineage. Godot port follows JS gameplay; may push presentation. Not the same as Zero.
 
+### 3.4 History of Twin-Stick — SHIPPED v198
+
+Asked for by Mikael (24 Dec 2026), who then called it "a short mode and a demo for td2 0" (25 Dec). An interactive homage reel that names the real games: thirteen stops from 1982 to 2017 play by themselves and can be taken over at any moment, then the real 2.0 plays itself until something is pressed. No grades, bests or saves. How it works and what is still open: [`docs/HISTORY_OF_TWIN_STICK.md`](docs/HISTORY_OF_TWIN_STICK.md).
+
 ---
 
 ## 4. Gaps vs current build

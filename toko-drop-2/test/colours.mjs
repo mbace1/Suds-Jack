@@ -13,8 +13,8 @@ const imap = JSON.parse(readFileSync(new URL('index.html', ROOT), 'utf8').match(
 const MAP = Object.fromEntries(Object.entries(imap).map(([k, v]) => [k, new URL(v, ROOT).href]));
 register('data:text/javascript,' + encodeURIComponent(`const MAP = ${JSON.stringify(MAP)};
 export async function resolve(spec, ctx, next) { return MAP[spec] ? { url: MAP[spec], shortCircuit: true } : next(spec, ctx); }`));
-const { TUNING: T } = await import('../js/tuning.js?v=197');
-const { gelMaterial, markGel } = await import('../js/render/gel.js?v=197');
+const { TUNING: T } = await import('../js/tuning.js?v=198');
+const { gelMaterial, markGel } = await import('../js/render/gel.js?v=198');
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };

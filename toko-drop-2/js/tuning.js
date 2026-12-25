@@ -7,12 +7,12 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=197';
-import WAVES from './tuning/waves.js?v=197';
-import PICKUPS from './tuning/pickups.js?v=197';
-import { SHOTS } from './tuning/shots.js?v=197';
-import MUSIC from './tuning/music.js?v=197';
-import CLEARED from './tuning/cleared.js?v=197';
+import { SPECIES } from './tuning/species/index.js?v=198';
+import WAVES from './tuning/waves.js?v=198';
+import PICKUPS from './tuning/pickups.js?v=198';
+import { SHOTS } from './tuning/shots.js?v=198';
+import MUSIC from './tuning/music.js?v=198';
+import CLEARED from './tuning/cleared.js?v=198';
 
 export const TUNING = {
   render: {
@@ -2072,6 +2072,10 @@ export const TUNING = {
   // v122: the master 0.5 → 0.8 (+4 dB). A bot's runs rendered with every effect (scripts/music-render.mjs replay)
   // measured −27 to −29 LUFS, quiet for a phone's speaker, with 6–10 dB of headroom: now −23 to −25, the limiter
   // holding the loudest moment at −2.3 dBFS true peak (docs/SOUND.md)
+  // v198: HISTORY OF TWIN-STICK's last stop, this game playing itself (main.js showDemo): the world whose boss
+  // wave it is seen in (THE DRIVEWAY's: the CURB KING, cut to pieces in the open), the gun it holds, the seconds before
+  // the title comes back, and how near its bot goes to a body (units)
+  history: { world: 2, weapon: { fam: 'rapid', level: 2 }, demo: 24, keep: 5 },
   audio: { master: 0.8, ui: 1,   // v173 `ui`: the menus' own sounds, a scale on their level (0 turns them off)
     gate: { window: 0.04, land: 3, spawn: 3, kill: 4, hit: 4, lobLand: 3, mothShot: 3, revengeSeed: 2, revengeFizzle: 2, escortScatter: 1, strandCut: 2, ballBounce: 2, slamWarn: 2, slam: 2 },
     limit: { threshold: -3, ratio: 20, attack: 0.002, release: 0.12 } },
