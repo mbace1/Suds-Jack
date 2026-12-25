@@ -2,7 +2,7 @@
 // light on it and on the ground round it — how much sun reaches each point and
 // how much sky it can see, both asked of the same field. In the game this is
 // the streaming worker, and it runs again as the sun sinks.
-import { BOX, base, meshPieces, normal, sunlit, open, rockiness } from './field.js?v=1';
+import { BOX, base, meshPieces, normal, sunlit, open, rockiness } from './field.js?v=2';
 
 export const LIGHT = { x0: -78, z0: -262, w: 132, d: 262, cell: 0.8 };
 
@@ -44,7 +44,7 @@ export function buildAsync(cell, sun) {
   return new Promise(res => {
     const here = () => setTimeout(() => res({ ...build(cell, sun), worker: false }), 30);
     let w;
-    try { w = new Worker(new URL('./builder.js?v=1', import.meta.url), { type: 'module' }); } catch { return here(); }
+    try { w = new Worker(new URL('./builder.js?v=2', import.meta.url), { type: 'module' }); } catch { return here(); }
     w.onmessage = e => { res({ ...e.data, worker: true }); w.terminate(); };
     w.onerror = e => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage({ cell, sun });

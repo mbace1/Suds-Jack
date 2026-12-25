@@ -84,7 +84,7 @@ say('LEDGER (pads)', Math.abs(G.restM.net) < 0.02 * G.restM.moved, `${JSON.strin
 say('AGREE', G.agree.rms < 0.04, JSON.stringify(G.agree));
 
 const B = await p.evaluate(async () => {
-  const { glsl, base } = await import('./lab/field.js?v=1');
+  const { glsl, base } = await import('./lab/field.js?v=2');
   const { THREE, renderer: R } = __lab, N = 128;
   const t = new THREE.WebGLRenderTarget(N, N, { type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: false });
   const m = new THREE.ShaderMaterial({ depthTest: false, blending: THREE.NoBlending, toneMapped: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',

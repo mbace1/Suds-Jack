@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Powder 2.0 sprint</title>
+  <meta name="claude:search" content="A playable proof for the racing game Powder 2.0: six rocket sleds race five laps on sand made of flying and resting grains. The track packs down and gets faster every lap, dust from rivals heats the turbine, fresh sand cools it, and the sun sinks lap by lap.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; background: #20131f; overflow: hidden; touch-action: none; overscroll-behavior: none; }
+    body { font: 500 15px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #fff0d7; user-select: none; -webkit-user-select: none; }
+    #game, #sticks { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #sticks { pointer-events: none; z-index: 2; }
+    [hidden] { display: none !important; }
+    .hud { position: fixed; z-index: 3; pointer-events: none; text-shadow: 0 1px 8px rgba(32,12,28,.75); font-variant-numeric: tabular-nums; visibility: hidden; }
+    .driving .hud { visibility: visible; }
+    .hud b { display: block; font-size: 46px; line-height: .95; font-weight: 700; letter-spacing: -.02em; }
+    .hud b small { font-size: 18px; font-weight: 600; letter-spacing: 0; }
+    #tl { top: max(12px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); }
+    #tr { top: max(12px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); text-align: right; }
+    #heat { left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(44vw, 380px); }
+    #heat .bar { position: relative; height: 14px; background: rgba(32,12,28,.6); border-radius: 2px; overflow: hidden; }
+    #heat .bar::after { content: ''; position: absolute; inset: 0 0 0 72%; border-left: 2px solid #fff0d7; background: repeating-linear-gradient(115deg, transparent 0 5px, rgba(255,72,40,.5) 5px 9px); }
+    #hot { height: 100%; width: 0; background: #ffb066; }
+    #heat[data-s=red] #hot, #heat[data-s=blown] #hot { background: #ff4828; }
+    #heat[data-s=cool] #hot { background: #8fd9e8; }
+    #say { min-height: 1.45em; text-align: center; font-weight: 700; letter-spacing: .04em; margin-bottom: 3px; }
+    #note { left: 0; right: 0; top: 24%; text-align: center; font-size: clamp(24px, 5vw, 40px); font-weight: 700; }
+    #lights { left: 50%; top: 24%; transform: translateX(-50%); display: flex; gap: 12px; padding: 12px; background: rgba(20,8,18,.72); border-radius: 6px; }
+    #lights i { width: 30px; height: 30px; border-radius: 50%; background: #3a1a24; }
+    #lights i.on { background: #ff3820; box-shadow: 0 0 18px #ff3820; }
+    #bar { position: fixed; z-index: 6; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+    button { touch-action: none; min-height: 44px; padding: 0 16px; font: 600 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #fff0d7; background: rgba(32,12,28,.62); border: 1px solid rgba(255,240,215,.35); border-radius: 6px; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #ffb066; outline-offset: 2px; }
+    #again { display: none; } .driving #again { display: inline-block; }
+    .driving #bar button { padding: 0 10px; font-size: 13px; background: rgba(32,12,28,.4); }
+    #card { position: fixed; z-index: 7; left: max(20px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom)); width: min(calc(100vw - 40px), 430px); padding: 20px 22px; background: rgba(32,12,28,.84); border-radius: 8px; }
+    #card h1 { font-size: 23px; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
+    #card p { margin: 8px 0; } #card .row { margin-top: 14px; }
+    #go { background: #ffb066; color: #2a0f1c; border-color: #ffb066; min-width: 130px; font-size: 17px; }
+    #fps { position: fixed; z-index: 3; right: max(16px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); font-size: 13px; opacity: .8; pointer-events: none; text-shadow: 0 1px 4px #20131f; }
+    @media (max-height: 460px) { #card { padding: 14px 18px; } #card h1 { font-size: 19px; } #card p { margin: 5px 0; font-size: 14px; } .hud b { font-size: 36px; } }
+    @media (orientation: portrait) { #heat { width: min(74vw, 380px); bottom: 34%; } #fps { bottom: auto; top: 118px; } .driving #bar { top: 66px; } }
+  </style>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.167.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.167.0/examples/jsm/" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <canvas id="sticks"></canvas>
+  <div id="tl" class="hud"><b><span id="pos">6</span><small>/6</small></b><span id="lap"></span><br><span id="gap"></span></div>
+  <div id="tr" class="hud"><b id="kph">0</b>km/h</div>
+  <div id="heat" class="hud"><div id="say"></div><div class="bar"><div id="hot"></div></div></div>
+  <div id="note" class="hud" role="status"></div>
+  <div id="lights" class="hud" hidden><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="bar"><button type="button" id="q">Quality</button><button type="button" id="again">Restart</button></div>
+  <div id="fps"></div>
+  <div id="card"><h1>Powder 2.0 sprint</h1><p id="mt">Loading three.js and building the sand.</p></div>
+  <script type="module" src="lab/sprint.js?v=1" onerror="document.getElementById('mt').textContent='A file did not load. Check the connection and reload.'"></script>
+</body>
+</html>

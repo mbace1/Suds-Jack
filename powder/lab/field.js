@@ -77,7 +77,8 @@ const dive = H => H - 2.2 * (1 - ss(0, 1.6, H));
 /** The hollow dune: a long mound, a bore through it, and a hole in its roof. */
 function hollow(x, Y, z) {
   const dx = x - tunnelX(z);
-  const m = 9.4 * (1 - ss(4.5, 23, Math.abs(dx))) * (1 - ss(17, 35, Math.abs(z + 85)));
+  // slopes a sled can climb: miss the mouth and you go over the top instead
+  const m = 9.4 * (1 - ss(4.5, 31, Math.abs(dx))) * (1 - ss(6, 40, Math.abs(z + 85)));
   let f = (Y - dive(m)) * 0.7;
   const bore = Math.hypot(dx, Y - TUNNEL.y) - TUNNEL.r;
   f = smax(f, -bore, 2.0);

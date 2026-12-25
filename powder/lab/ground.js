@@ -8,9 +8,9 @@
 //   mid   + the live sand shadows itself (a groove's wall darkens its floor)
 //   high  + a short march per pixel, so a groove's near wall hides its floor
 import * as THREE from 'three';
-import { glsl, PERIOD } from './field.js?v=1';
-import { LIVE_GLSL } from './live.js?v=1';
-import { LIGHT } from './builder.js?v=1';
+import { glsl, PERIOD } from './field.js?v=2';
+import { LIVE_GLSL } from './live.js?v=2';
+import { LIGHT } from './builder.js?v=2';
 
 export const TIERS = {
   //       texels, ring cells, inner cell, live-shadow steps, relief steps, glints, pixels on the short side
@@ -49,6 +49,8 @@ function rippleTexture() {
   return t;
 }
 
+const blank = () => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t; };
+
 // ------------------------------------------------------------- the horizon
 /** The colour of the air along a direction. The sky and the fog both ask this. */
 export const AIR = `
@@ -64,7 +66,8 @@ const SHADE = `
 uniform vec3 uSun, uSunCol, uSkyCol, uBounce;
 ${AIR}
 uniform sampler2D tRip, tLight;
-uniform mat4 uShip[4];
+uniform mat4 uShip[SHIPS];
+uniform sampler2D tCrowd;                    // the flying sand, seen from above (grains.js), or nothing
 uniform vec4 uShipBox;                       // xz of the middle of the sleds, reach, on
 varying vec3 vP;
 ${LIVE_GLSL}
@@ -77,7 +80,7 @@ float shipShade(vec3 P) {
   vec2 dd = P.xz - uShipBox.xy;
   if (uShipBox.w < 0.5 || dot(dd, dd) > uShipBox.z * uShipBox.z) return 1.0;
   float s = 1.0;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < SHIPS; i++) {
     vec3 o = (uShip[i] * vec4(P, 1.0)).xyz, d = (uShip[i] * vec4(uSun, 0.0)).xyz;
     float a = dot(d, d), t = -dot(o, d) / max(a, 1e-5);
     if (t > 0.0) s = min(s, smoothstep(0.80, 1.22 + t * 0.03, length(o + d * t)));
@@ -97,6 +100,7 @@ vec2 bakedLight(vec2 xz) {                   // sun, sky, round the set pieces
 vec3 shade(vec3 P, vec3 N, vec3 V, float dist, vec2 light, vec3 kind, vec4 rip) {
   float ndl = dot(N, uSun);
   float sun = light.x * shipShade(P);
+  if (dist < 90.0) sun *= exp(-1.1 * textureLod(tCrowd, (P.xz + uSun.xz * 2.5) / 128.0, 0.0).w);
   vec3 sand = vec3(0.79, 0.745, 0.725);
   sand *= 0.93 + 0.14 * (rip.b - 0.4);
   sand = mix(sand, sand * vec3(0.90, 0.885, 0.90), kind.x);        // packed: a little darker, cooler
@@ -257,7 +261,9 @@ void main() {
 }`;
 
 export class Ground {
-  constructor(scene, live, sunV, tier) {
+  /** @param o ships: shadow ellipsoids to allow for (two a sled); air: shared horizon colours */
+  constructor(scene, live, sunV, tier, o = {}) {
+    const ships = o.ships || 4;
     const T = this.tier = TIERS[tier];
     this.scene = scene;
     this.u = {
@@ -266,17 +272,17 @@ export class Ground {
       uSunCol: { value: new THREE.Color(1.0, 0.80, 0.60).multiplyScalar(1.6) },
       uSkyCol: { value: new THREE.Color(0.36, 0.27, 0.56).multiplyScalar(0.92) },
       uBounce: { value: new THREE.Color(0.50, 0.34, 0.42).multiplyScalar(0.62) },
-      ...airUniforms(),
+      ...(o.air || airUniforms()),
       tRip: { value: Ground.rip || (Ground.rip = rippleTexture()) },
-      tLight: { value: null },
-      uShip: { value: [0, 1, 2, 3].map(() => new THREE.Matrix4()) },
+      tLight: { value: null }, tCrowd: { value: Ground.none || (Ground.none = blank()) },
+      uShip: { value: Array.from({ length: ships }, () => new THREE.Matrix4()) },
       uShipBox: { value: new THREE.Vector4(0, 0, 40, 0) },
       uTexel: { value: live.dx },
     };
     const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
     this.u.tLight.value = Ground.light || white;
     this.defines = {
-      GLINT: T.glint, RELIEF: T.relief, SHADOW: T.shadow, SHADOW_GROW: T.shadow > 6 ? '1.48' : '1.8',
+      SHIPS: ships, GLINT: T.glint, RELIEF: T.relief, SHADOW: T.shadow, SHADOW_GROW: T.shadow > 6 ? '1.48' : '1.8',
       DUNE_STEPS: tier === 'low' ? 6 : 9,
     };
     const N = T.N;
@@ -307,6 +313,7 @@ export class Ground {
 
   /** The set pieces, once the builder has made them. */
   setPieces(b) {
+    Ground.piece?.dispose(); Ground.light?.dispose();
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(b.nor, 3));
@@ -320,6 +327,8 @@ export class Ground {
     this._pieces();
   }
   _pieces() {
+    for (const m of this.pieces) this.scene.remove(m);
+    this.pieces = [];
     for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(Ground.piece, this.pieceMat); this.scene.add(m); this.pieces.push(m); }
   }
 
