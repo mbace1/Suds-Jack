@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Game of Life</title>
+<meta name="claude:search" content="The Game of Life 2.0, a quiet pixel-art nature game for a phone. A short walk through three places, such as catching a petal, waiting out a mist, being a hawk among starlings or drilling into old ice, that ends by sending you outside. Has an almanac of places met and the older stories. English, Finnish and Japanese.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0d14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Game of Life">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <h1 class="unseen">The Game of Life</h1>
+  <canvas id="c" tabindex="0" role="img" aria-label="The Game of Life"></canvas>
+  <p id="line" class="unseen" aria-live="polite"></p>
+  <button id="more" aria-haspopup="dialog"><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M1 5h1v1H1zM5 5h1v1H5zM9 5h1v1H9z"/></svg></button>
+  <section id="ask" hidden aria-labelledby="ask-t"><h2 id="ask-t"></h2><p id="ask-p"></p><blockquote id="ask-q" hidden></blockquote><div><button id="yes"></button><button id="no"></button></div></section>
+</main>
+<dialog id="book"><div id="page"></div></dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>
