@@ -23,8 +23,8 @@
 //     day already in the file from then on that is built on one of them keeps its room and twist and has its lines measured
 //     again; a day the average bot no longer gets through half the time is reported, and left as it was
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dailySeed } from '../js/sim/rng.js?v=199';
-import { dailyLevel } from '../js/sim/daily.js?v=199';
+import { dailySeed } from '../js/sim/rng.js?v=200';
+import { dailyLevel } from '../js/sim/daily.js?v=200';
 import { prng } from './bot.mjs';
 import { POOL, BAND, twistsFor, lookFor, roomLines, strategyPays } from './room-play.mjs';
 
