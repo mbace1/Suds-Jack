@@ -1164,7 +1164,7 @@ function serve() {
     await q.waitForFunction(() => window.__hd && window.__hd.toko, null, { timeout: 20000 });
     await q.waitForTimeout(1200);
     await q.evaluate(() => localStorage.setItem('hyperDaggerSeenTips', '1'));
-    await q.mouse.click(550, 360);
+    await q.click('#startBtn');          // the menu has a START button; a click beside it does nothing
     await q.waitForFunction(() => window.__hd.debug.getState().state === 'playing', null, { timeout: 10000 });
     await q.waitForTimeout(600);
     const before = q.url();
