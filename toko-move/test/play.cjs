@@ -156,7 +156,7 @@ server.listen(0, '127.0.0.1', async () => {
         runs: [...document.querySelectorAll('#mutRow .run[data-run]')].map(r => ({ id: r.dataset.run, open: !r.classList.contains('locked'), lit: r.classList.contains('on') })),
         goal: document.getElementById('titleGoal').textContent, play: document.getElementById('play').textContent,
         links: ['dailyLink', 'weekLink', 'liveLink'].filter(id => { const e = document.getElementById(id); return e && !e.hidden && getComputedStyle(e).display !== 'none'; }) }));
-      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '4.3' && /v4\.3/.test(t.hero));
+      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '4.4' && /v4\.4/.test(t.hero));
       ok(`it is Act 1, in Helsinki (${await page.evaluate(() => document.getElementById('titleWhen').textContent)})`, await page.evaluate(() => /^Act 1 · Helsinki · 07:00/.test(document.getElementById('titleWhen').textContent)));
       const next = await page.evaluate(() => ({ lines: [...document.querySelectorAll('#title .opensNext')].map(e => e.textContent), locks: document.querySelectorAll('#title .locked').length }));
       ok(`a new player's ladder is EASY, open and lit, and one line on what it opens (${next.lines.join(' | ')}; ${next.locks} locked rows)`, t.runs.map(r => r.id).join() === 'easy' && t.runs[0].open && t.runs[0].lit && t.run === 'easy' && next.lines.join() === 'MEDIUM opens when EASY is done' && next.locks === 0);
@@ -252,7 +252,7 @@ server.listen(0, '127.0.0.1', async () => {
     }
     // ── NIGHT: 23:00, the night car
     if (mine()) {
-      const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true }, medium: { done: true }, hard: { done: true } });
+      const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, plays: 1 }, medium: { done: true, plays: 1 }, hard: { done: true, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=night&seed=${seedFor('ghost')}`, { waitUntil: 'load' }); await ready(page);
       const t = await page.evaluate(() => ({ when: document.getElementById('titleWhen').textContent, goal: document.getElementById('titleGoal').textContent }));

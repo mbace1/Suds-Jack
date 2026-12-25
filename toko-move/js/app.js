@@ -11,6 +11,7 @@
 //
 // The name is a stand-in the owner may change: it is written here and nowhere else.
 import { LATE_NOTES, LATE_REVIEWS } from './late.js?v=1';
+import { AFTER_NOTES, REVEALED } from './secrets.js?v=1';
 import { HARD_NOTES } from './hardlife.js?v=1';
 export const APP = { name: 'VIE', letter: 'V', dark: '#101418', lime: '#c8ff3e' };
 export const NOTE_MAX = 64, SKIP_COST = 0.1, LATE_LITTLE = 180;
@@ -64,6 +65,8 @@ export const NOTES = {
     P('Same customer as last night. Different door.', 'Sama asiakas kuin viime yönä. Eri ovi.'),
     ...LATE_NOTES,
   ],
+  after: AFTER_NOTES,   // (v4.4) NIGHT, once you know
+
   hard: HARD_NOTES.map(x => [x.en, x.fi]),
   // what you just did, before anything about the next one
   late: [P('We told the last one it was the tram.', 'Sanoimme edelliselle, että syy oli ratikan.'), P('The last one was late. We are not angry. We log.', 'Edellinen myöhästyi. Emme suutu. Kirjaamme.')],
@@ -163,7 +166,7 @@ export function noteFor(s, card, heard = new Set()) {
   const o = s.offer, last = s.reviews.at(-1), own = NOTES[o?.cargo], i = n + s.skips, any = () => at('any', i) || drawn(NOTES.any, seed, 'any', i)[0];
   if (card.fork) return at('fork');
   const first = o?.sealed ? 'sealed' : o?.rival ? 'race' : s.log.at(-1)?.skip ? 'skipped' : last?.how ? 'gone' : last?.late ? 'late'
-    : !s.run.endless && n === s.target - 1 ? 'last' : s.streak === 3 ? 'streak' : s.run.id === 'night' ? 'night' : s.run.moped && hash(`hard:${seed}:${n}:${s.skips}`) % 4 ? 'hard' : own && hash(`own:${seed}:${n}:${s.skips}`) % 3 === 0 ? o.cargo : 'any';
+    : !s.run.endless && n === s.target - 1 ? 'last' : s.streak === 3 ? 'streak' : s.run.id === 'night' ? ((s.secrets?.order | 0) >= REVEALED && hash(`after:${seed}:${n}`) % 3 ? 'after' : 'night') : s.run.moped && hash(`hard:${seed}:${n}:${s.skips}`) % 4 ? 'hard' : own && hash(`own:${seed}:${n}:${s.skips}`) % 3 === 0 ? o.cargo : 'any';
   return at(first, i) || any();
 }
 export function reviewLine(s, r, n = s.reviews.length - 1) { const k = r.race === 'lost' && !r.late ? 'her' : r.stars; return drawn((s.run.skin === 'night' && LATE_REVIEWS[k]) || REVIEWS[k], s.seed, `r${k}`, n)[0]; }

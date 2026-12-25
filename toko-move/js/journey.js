@@ -32,6 +32,7 @@
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
 import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=7';
 import { LATE_CONTENTS } from './late.js?v=1';
+import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=1';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
@@ -39,7 +40,7 @@ import { payFor } from './parcels.js?v=1';
 import { makeCard } from './modules.js?v=7';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
-import { starsOf } from './app.js?v=2';
+import { starsOf } from './app.js?v=3';
 import { CARGO } from './deliveries.js?v=28';
 import { HARD_CARDS, LAYER_IDS, COLD, INDOORS, roadSeconds, waysOf } from './hardlife.js?v=1';
 import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=9';
@@ -152,7 +153,8 @@ const round10 = s => Math.max(0, Math.round(s / 10) * 10);
 const pickOf = (s, list) => list[Math.floor(rand(s) * list.length)];
 
 // what a parcel of a kind may hold: the night has its own (v4.3, late.js), one draw either way
-const inside = (s, cargo) => (s.run.skin === 'night' && LATE_CONTENTS[cargo]?.map(x => x[0])) || CONTENTS[cargo] || ['something'];
+// (v4.4) and once the courier knows what the cold box is for, some of it is that (secrets.js)
+const inside = (s, cargo) => (s.run.skin === 'night' && LATE_CONTENTS[cargo] && [...LATE_CONTENTS[cargo], ...((s.secrets?.order | 0) >= REVEALED ? ORGANS[cargo] || [] : [])].map(x => x[0])) || CONTENTS[cargo] || ['something'];
 // The deck a run deals (ACT1.md §5): one card a job, from the run's own tones,
 // places and weather — a card that needs a weather the shift has not got is
 // not in it, and one that has it is twice as likely; one buyer a shift.
@@ -259,6 +261,13 @@ export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory 
       s.halt = { family: fam, from, until: from + haltMinutes(seed, { halt: run.march }) * 60, recoverJobs: run.march.recoverJobs, startDone: null, lifted: false, cause: 'march' }; } }
   // the side tracks (v4.0): how many errands this shift has left to offer
   if (run.detours) { s.lost = 0; s.detour = null; s.errands = run.detours.n; s.met = { ...(s.memory.met || {}) }; s.cold = [...(s.memory.cold || [])]; }
+  // NIGHT'S SECRETS (v4.4, secrets.js): the next step of the long one on the third job, beside whatever that job
+  // was dealt; something to look into on the second (or the first, when the second's card is spoken for). They go to
+  // the front of the deck, so a job's own card waits for them
+  const night = tonight(s.memory, run, seed); s.secrets = { ...(s.memory.secrets || {}) };
+  if (night) { const free = [1, 0].find(j => s.deck.some(d => d.job === j && !d.card.arc && !d.card.sealed)), look = night.small && lookCard(night.small);
+    if (look) { if (free != null) s.deck = s.deck.filter(d => !(d.job === free && !d.card.arc && !d.card.sealed)); s.deck.unshift({ card: look, job: free ?? 1 }); }
+    if (night.order) s.deck.unshift({ card: night.order, job: 2 }); }
   // HARD LIFE: the cold, and the moped's rent, owed before the first job
   if (run.moped) { s.chill = 0; s.coldMax = COLD.max; s.score = -(run.rent || 0); s.run.perkPool = LAYER_IDS; }
   dispatch(net, s);
@@ -685,7 +694,7 @@ function cardFor(net, s, st) {
       options: [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Skip it', price: REROLL_S, skip: true, stakes: { sure: ['−0.1 ★'] } }, thirdDispatch(o, s, net)] }; }
   if (st === 'detour' || st === 'place') return detourCard(net, s, st);
   if (st === 'story') { const c = s.pending.card;
-    return { kind: 'story', id: c.id, mood: c.mood || 'info', text: fill(s, c.text), where: c.where, tram: c.tram || null, sale: !!c.sale,
+    return { kind: 'story', id: c.id, mood: c.mood || 'info', text: fill(s, c.text), where: c.where, tram: c.tram || null, sale: !!c.sale, ...(c.secret ? { secret: c.secret, icon: c.icon } : {}),
       options: eligible(c, s).map(o => ({ label: fill(s, o.label), price: o.time || 0, tier: o.tier || null, stakes: stakesOf(o, !!s.run.detours) })) }; }
   if (st === 'halt') { const h = s.halt;
     return { kind: 'halt', mood: MOODS_FOR.halt, cause: h.cause || null, text: h.cause === 'march' ? `A march on Mannerheimintie, by the Parliament House. The ${h.family} is halted.` : `The ${h.family} is halted.`, options: [{ label: 'Find another way', price: 0, stakes: null }, { label: 'Wait it out', price: round10(Math.max(0, h.until - s.clock)), stakes: null },
@@ -798,6 +807,10 @@ function step(net, s, i) {
     Object.assign(s.keep, p.card.keep || {}, o.keep || {});
     if (o.set && callbackOf(o.set) && !s.flags.has(o.set)) { s.flags.add(o.set); const j = jobIndex(s) + 1;
       if (j < s.target && !s.deck.some(d => d.job === j && d.card.arc && !s.used.has(d.card.id))) slot(s, callbackOf(o.set), j); }   // an arc step keeps its slot
+    // a secret (v4.4): looked into, it is told on the fourth job, clear of the long one; told, it is known for good
+    if (o.looks) s.deck.unshift({ card: truthCard(o.looks), job: Math.min(Math.max(3, jobIndex(s) + 1), s.target - 1) });
+    if (p.card.secret?.step) { const { id, step } = p.card.secret, was = knownOf(s.secrets); s.secrets[id] = Math.max(s.secrets[id] | 0, step); s.keep.secrets = { ...s.secrets };
+      if (knownOf(s.secrets) > was) out.secret = { id, known: knownOf(s.secrets) }; }
     if (s.failed) { out.end = true; out.failed = true; }
     if (s.phase === 'end') return out;
     if (out.reveal.sold) return out;                       // the job went with the buyer: the next dispatch is up
@@ -873,7 +886,8 @@ function nextMoment(net, s, out, phase, skipStory = false) {
   if (s.phase === 'end') return out;
   s.phase = phase;
   // a job taken: is there somebody with an errand? They take the card slot of the job.
-  if (s.run.detours && !s.detour && out.kind === 'dispatch') { s.detour = detourOffer(net, s);
+  // (v4.4: not on the job where a secret is told; that comes first)
+  if (s.run.detours && !s.detour && out.kind === 'dispatch' && !/^truth-/.test(dueCard(s, 'stop')?.card.id)) { s.detour = detourOffer(net, s);
     if (s.detour) { s.errands--; s.used.add(s.detour.id); const d = s.deck.find(x => x.job === jobIndex(s) && !s.used.has(x.card.id) && !x.card.arc && !Object.values(CALLBACKS).includes(x.card)); if (d) s.used.add(d.card.id);
       s.phase = 'detour'; return out; } }
   if (s.halt && !s.halt.lifted && s.halt.startDone == null && s.clock >= s.halt.from) s.halt.startDone = s.done;
