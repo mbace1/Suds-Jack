@@ -14,7 +14,7 @@ const cards = [...X.ORDER.map((_, i) => X.orderCard(i)), ...X.SMALL_IDS.flatMap(
 { const long = cards.flatMap(c => [[c.text, 112], ...c.options.flatMap(o => [[o.label, 34], [o.say, 104]])]).flatMap(([t, m]) => [[t, m], [FI.get(t), m + 8]]).filter(([t, m]) => t.length > m); ok(!long.length, `short enough for the card (${long.map(x => `${x[0].length} ${x[0]}`).join(' | ')})`); }
 ok(cards.every(c => c.options.length === 3 && !c.options[0].tier && !c.options[1].tier && c.options[2].tier), 'three buttons, the third the special one');
 ok(cards.every(c => c.options.every(o => !o.risk && !o.sell && !o.lost && !(o.pay < 1))), 'a secret never costs the parcel, a strike or the pay');
-ok(new Set(cards.map(c => c.id)).size === cards.length && X.TOTAL === 12 && X.ORDER.length === 9, 'nine nights of the cold box, and ten small ones');
+ok(new Set(cards.map(c => c.id)).size === cards.length && X.TOTAL === 18 && X.ORDER.length === 9, 'nine nights of the cold box, and ten small ones');
 ok(X.ORDER.slice(0, X.REVEALED - 1).every(d => d.icon === 'box' && !d.truth) && X.ORDER.slice(X.REVEALED - 1).map(d => d.icon).join() === X.PARTS.join(), 'three nights of hints, then a part a night');
 { const early = JSON.stringify(X.ORDER.slice(0, X.REVEALED - 1)); ok(!/\b(heart|organ|hands?|kidney|sydän|elin|kädet)\b/i.test(early.replace(/käsivar\w+/g, '')), 'and no hint gives it away'); }
 ok(Object.keys(CARGO).every(k => X.ORGANS[k]?.length >= 2) && X.AFTER_NOTES.flat().every(x => x.length <= 62), 'after it, every kind of parcel can be a part of somebody');
@@ -25,7 +25,7 @@ ok(!has(J.newRun(net, NIGHT, 5)).length && !has(J.newRun(net, NIGHT, 5, { memory
 ok([...Runs.RUNS, ...Runs.BESIDE].filter(r => r.skin !== 'night').every(r => !has(J.newRun(net, Runs.withDetours(r), 5, { memory: mem({ order: 5 }) })).length), 'and no other run has any');
 const seenSmall = new Set(); for (let k = 0; k < 120; k++) for (const d of has(J.newRun(net, NIGHT, 900 + k, { memory: mem() }))) if (d.card.secret.look) seenSmall.add(d.card.secret.id);
 ok(seenSmall.size === X.SMALL_IDS.length, 'every small one comes up');
-{ const all = Object.fromEntries(X.SMALL_IDS.map(id => [id, 1])); ok(!has(J.newRun(net, NIGHT, 7, { memory: mem({ ...all, order: X.WHOLE }) })).length && X.knownOf({ ...all, order: X.WHOLE, zombies: X.TOLD }) === X.TOTAL, 'and once all are known the night has none left'); }
+{ const all = Object.fromEntries(X.SMALL_IDS.map(id => [id, 1])); ok(!has(J.newRun(net, NIGHT, 7, { memory: mem({ ...all, order: X.WHOLE, goods: 6 }) })).length && X.knownOf({ ...all, order: X.WHOLE, zombies: X.TOLD, goods: 6 }) === X.TOTAL, 'and once all are known the night has none left'); }
 
 // ── nights played, in a row, by somebody who looks ──
 const play = (seed, memory, pick) => { const s = J.newRun(net, NIGHT, seed, { memory }); const met = []; let g = 0, told = [];
@@ -33,7 +33,7 @@ const play = (seed, memory, pick) => { const s = J.newRun(net, NIGHT, seed, { me
   return { s, met, told }; };
 const store = (() => { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; })();
 let first = 0; const steps = [], counts = [];
-for (let k = 1; k <= 26; k++) { const memory = { ...Runs.loadMemory(store), runs: 5 }, { s, met, told } = play(4000 + k * 7, memory, () => 0); Runs.remember(s.keep, store);
+for (let k = 1; k <= 32; k++) { const memory = { ...Runs.loadMemory(store), runs: 5 }, { s, met, told } = play(4000 + k * 7, memory, () => 0); Runs.remember(s.keep, store);
   const now = Runs.loadMemory(store).secrets || {}; steps.push(now.order | 0); counts.push(X.knownOf(now)); if (told.includes('order')) first = k; assert.ok(new Set(met.map(m => m.id)).size === met.length, 'no card twice'); }
 ok(steps.every((x, i) => x - (steps[i - 1] || 0) <= 1) && first >= X.REVEALED && first <= X.REVEALED + 2, `one step of it a night, and the lid opens on night ${first}`);
 ok(steps.at(-1) === X.WHOLE && counts.at(-1) === X.TOTAL, `everything is known after ${counts.indexOf(X.TOTAL) + 1} nights of looking`);

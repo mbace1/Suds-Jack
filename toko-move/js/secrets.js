@@ -9,7 +9,11 @@
 // deals exactly what it did. No dice: which secret is a hash of the shift. A secret never costs the parcel.
 // There is no way out of one: no button refuses the job, and asking to stop is only asking.
 //
-// Pure: no DOM, no imports. [English, Finnish] everywhere.
+// (v4.7) What else is in the bag, the guns and the drugs and the rest, is goods.js's: one a night, in the small
+// one's place, from the second night on.
+//
+// Pure: no DOM. [English, Finnish] everywhere.
+import { GOODS_ALL, goodsDue } from './goods.js?v=1';
 const P = (en, fi) => [en, fi];
 const o = (label, say, more = {}) => ({ label, say, time: 0, ...more }), sp = { tier: 'special' }, very = { tier: 'very' };
 
@@ -137,7 +141,7 @@ export const SMALL = {
       o(P('Leave at once', 'Lähde heti'), P('"Ah," says the window. "That explains it."', '"Ahaa", sanoo ikkuna. "Se selittää asian."')), o(P('Ask what is on later', 'Kysy, mitä sieltä tulee myöhemmin'), P('"Rain. Then you, with nine euros." It is right about the euros.', '"Sadetta. Sitten sinä ja yhdeksän euroa." Eurojen osalta se on oikeassa.'), { cash: 9 }),
       o(P('Stand there for four minutes', 'Seiso siinä neljä minuuttia'), P('You arrive on the screen. Everybody in the building claps.', 'Ilmestyt ruutuun. Koko talo taputtaa.'), { time: 240, pay: 1.8, ...very })) },
 };
-export const SMALL_IDS = Object.keys(SMALL), ALL_IDS = ['order', 'zombies', ...SMALL_IDS], TOTAL = ALL_IDS.length;
+export const SMALL_IDS = Object.keys(SMALL), ALL_IDS = ['order', 'zombies', 'goods', ...SMALL_IDS], TOTAL = SMALL_IDS.length + 2 + GOODS_ALL;
 
 // ── the cards ── in cards.js's own shape, so the journey deals them like any other
 const cardOf = (id, d, secret, extra = {}) => ({ id, arc: 'secret', tone: ['scary'], where: 'any', mood: 'notice', icon: d.icon || 'key', secret, text: d.text[0],
@@ -151,13 +155,15 @@ const hash = x => { let h = 2166136261; for (const c of String(x)) { h ^= c.char
 // what a night has to tell a courier with this memory: the next step of the long one, and a small one still shut
 export function tonight(memory = {}, run = {}, seed = 1) {
   if (run.skin !== 'night' || run.mission || !((memory.runs | 0) >= 1)) return null;
-  const known = memory.secrets || {}, shut = SMALL_IDS.filter(id => !known[id]);
-  return { order: orderCard(known.order | 0), small: shut.length ? shut[hash(`secret:${seed}`) % shut.length] : null };
+  const known = memory.secrets || {}, shut = SMALL_IDS.filter(id => !known[id]), goods = goodsDue(known);
+  return { order: orderCard(known.order | 0), goods, small: !goods && shut.length ? shut[hash(`secret:${seed}`) % shut.length] : null };
 }
 // how many are known: the long one counts when it is told, not when it is over
 // (and the zombies' own, v4.5, takes three meetings: zombies.js)
 export const TOLD = 3;
-export const knownOf = (m = {}) => SMALL_IDS.filter(id => m?.[id]).length + ((m?.order | 0) >= REVEALED ? 1 : 0) + ((m?.zombies | 0) >= TOLD ? 1 : 0);
+export const knownOf = (m = {}) => SMALL_IDS.filter(id => m?.[id]).length + ((m?.order | 0) >= REVEALED ? 1 : 0) + ((m?.zombies | 0) >= TOLD ? 1 : 0) + Math.min(GOODS_ALL, m?.goods | 0);
+// how far each one can go, for the save
+export const farthest = id => (id === 'order' ? WHOLE : id === 'zombies' ? TOLD : id === 'goods' ? GOODS_ALL : 1);
 
 // ── after the reveal ── some of what the night carries is not a secret any more (some, not all: DESIGN.md §12)
 export const ORGANS = {

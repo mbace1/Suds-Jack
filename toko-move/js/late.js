@@ -41,6 +41,10 @@ export const LATE_NOTES = [
   P('Leave it with whoever is standing there.', 'Jätä se sille, joka siellä seisoo.'),
   P('Weight: yes.', 'Paino: kyllä.'),
   P('The sender paid twice, to be forgotten.', 'Lähettäjä maksoi kahdesti, jotta unohdamme.'),
+  P('Do not ring. They will know.', 'Älä soita kelloa. He tietävät kyllä.'),
+  P('If the door is open, close it. Do not look in.', 'Jos ovi on auki, sulje se. Älä katso sisään.'),
+  P('Nobody has seen the last courier. Good shoes, though.', 'Edellistä lähettiä ei ole näkynyt. Hyvät kengät kyllä.'),
+  P('Extra if you do not ask. Less if you do.', 'Saat enemmän, jos et kysy. Vähemmän, jos kysyt.'),
 ];
 
 // ── the cards' parts (modules.js) ──

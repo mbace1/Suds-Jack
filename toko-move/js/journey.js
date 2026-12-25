@@ -31,17 +31,18 @@
 // Pure: no DOM, no clock, deterministic from a seed (one integer of rng state),
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
 import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=7';
-import { LATE_CONTENTS } from './late.js?v=1';
-import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=2';
-import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=1';
+import { LATE_CONTENTS } from './late.js?v=2';
+import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=3';
+import { hotFor } from './goods.js?v=1';
+import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=2';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
 import { payFor } from './parcels.js?v=1';
-import { makeCard } from './modules.js?v=7';
+import { makeCard } from './modules.js?v=8';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
-import { starsOf } from './app.js?v=4';
+import { starsOf } from './app.js?v=5';
 import { CARGO } from './deliveries.js?v=28';
 import { HARD_CARDS, LAYER_IDS, COLD, INDOORS, roadSeconds, waysOf } from './hardlife.js?v=1';
 import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=9';
@@ -155,7 +156,7 @@ const pickOf = (s, list) => list[Math.floor(rand(s) * list.length)];
 
 // what a parcel of a kind may hold: the night has its own (v4.3, late.js), one draw either way
 // (v4.4) and once the courier knows what the cold box is for, some of it is that (secrets.js)
-const inside = (s, cargo) => (s.run.skin === 'night' && LATE_CONTENTS[cargo] && [...LATE_CONTENTS[cargo], ...((s.secrets?.order | 0) >= REVEALED ? ORGANS[cargo] || [] : [])].map(x => x[0])) || CONTENTS[cargo] || ['something'];
+const inside = (s, cargo) => (s.run.skin === 'night' && LATE_CONTENTS[cargo] && [...LATE_CONTENTS[cargo], ...((s.secrets?.order | 0) >= REVEALED ? ORGANS[cargo] || [] : []), ...hotFor(s.secrets, cargo)].map(x => x[0])) || CONTENTS[cargo] || ['something'];
 // The deck a run deals (ACT1.md §5): one card a job, from the run's own tones,
 // places and weather — a card that needs a weather the shift has not got is
 // not in it, and one that has it is twice as likely; one buyer a shift.
@@ -266,7 +267,7 @@ export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory 
   // was dealt; something to look into on the second (or the first, when the second's card is spoken for). They go to
   // the front of the deck, so a job's own card waits for them
   const night = tonight(s.memory, run, seed); s.secrets = { ...(s.memory.secrets || {}) };
-  if (night) { const free = [1, 0].find(j => s.deck.some(d => d.job === j && !d.card.arc && !d.card.sealed)), look = night.small && lookCard(night.small);
+  if (night) { const free = [1, 0].find(j => s.deck.some(d => d.job === j && !d.card.arc && !d.card.sealed)), look = night.goods || (night.small && lookCard(night.small));   // (v4.7) or a parcel that gives itself away
     if (look) { if (free != null) s.deck = s.deck.filter(d => !(d.job === free && !d.card.arc && !d.card.sealed)); s.deck.unshift({ card: look, job: free ?? 1 }); }
     if (night.order) s.deck.unshift({ card: night.order, job: 2 }); }
   s.mob = mobFor(net, s);   // (v4.5, zombies.js) once the box has been opened, they are out
@@ -801,7 +802,7 @@ function step(net, s, i) {
     if (s.failed) { out.end = true; out.failed = true; }
     return s.job ? nextMoment(net, s, out, 'stop', true) : out; }
   if (c.kind === 'story') { const p = s.pending, o = eligible(p.card, s)[i];
-    s.pending = null; advance(s, opt.price);
+    s.pending = null; if (p.card.is && s.job) s.job.contents = p.card.is; advance(s, opt.price);
     const { e, how } = o.risk ? roll(s, o) : { e: { ...o, time: 0 }, how: 'sure' };
     out.reveal = apply(net, s, e, how, o.risk?.odds || null);
     // what the city remembers: across runs (`keep`), and for the rest of this

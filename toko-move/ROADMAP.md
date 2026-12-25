@@ -85,7 +85,7 @@ About half of every shift plays at the stop, and it still looks like a prototype
 The approved tram picture cuts cleanly into shelter, courier, passenger and tram;
 the same cutting gives the cards people to stand there.
 
-### 6 · Night (shipped early: the street in v4.3, the secrets in v4.4, the zombies in v4.5)
+### 6 · Night (shipped early: the street in v4.3, the secrets in v4.4, the zombies in v4.5, the guns, the drugs and the rest in v4.7)
 
 A hint in the first three Nights, then the lid comes off, then worse. The same
 three buttons. The owner's brief came on 25 December: a mode about secrets, creepy but

@@ -10,9 +10,10 @@
 //   · A TIP is a rule, said once on this device, at the moment it first matters.
 //
 // The name is a stand-in the owner may change: it is written here and nowhere else.
-import { ZOMBIE_NOTES, ZOMBIE_TIP } from './zombies.js?v=1';
-import { LATE_NOTES, LATE_REVIEWS } from './late.js?v=1';
-import { AFTER_NOTES, REVEALED } from './secrets.js?v=2';
+import { ZOMBIE_NOTES, ZOMBIE_TIP } from './zombies.js?v=2';
+import { LATE_NOTES, LATE_REVIEWS } from './late.js?v=2';
+import { HOT_NOTES, HOT_REVIEWS, kindOf } from './goods.js?v=1';
+import { AFTER_NOTES, REVEALED } from './secrets.js?v=3';
 import { HARD_NOTES } from './hardlife.js?v=1';
 export const APP = { name: 'VIE', letter: 'V', dark: '#101418', lime: '#c8ff3e' };
 export const NOTE_MAX = 64, SKIP_COST = 0.1, LATE_LITTLE = 180;
@@ -167,11 +168,14 @@ export function noteFor(s, card, heard = new Set()) {
   if (card.at) return null;                                    // the day is news enough
   const o = s.offer, last = s.reviews.at(-1), own = NOTES[o?.cargo], i = n + s.skips, any = () => at('any', i) || drawn(NOTES.any, seed, 'any', i)[0];
   if (card.fork) return at('fork');
+  // (v4.7) NIGHT, a parcel of a kind you have found out: the app's own word for it, before anything else it has to say
+  const kind = !o?.sealed && kindOf(o?.contents); if (kind) return drawn(HOT_NOTES[kind], seed, kind, n)[0];
   const first = o?.sealed ? 'sealed' : o?.rival ? 'race' : s.log.at(-1)?.skip ? 'skipped' : last?.how ? 'gone' : last?.late ? 'late'
     : !s.run.endless && n === s.target - 1 ? 'last' : s.streak === 3 ? 'streak' : s.run.id === 'night' ? (s.mob && hash(`mob:${seed}:${n}`) % 4 === 0 ? 'mob' : (s.secrets?.order | 0) >= REVEALED && hash(`after:${seed}:${n}`) % 3 ? 'after' : 'night') : s.run.moped && hash(`hard:${seed}:${n}:${s.skips}`) % 4 ? 'hard' : own && hash(`own:${seed}:${n}:${s.skips}`) % 3 === 0 ? o.cargo : 'any';
   return at(first, i) || any();
 }
-export function reviewLine(s, r, n = s.reviews.length - 1) { const k = r.race === 'lost' && !r.late ? 'her' : r.stars; return drawn((s.run.skin === 'night' && LATE_REVIEWS[k]) || REVIEWS[k], s.seed, `r${k}`, n)[0]; }
+export function reviewLine(s, r, n = s.reviews.length - 1) { const hot = r.stars >= 4 && !r.how && kindOf(s.seen[n]?.contents); if (hot) return drawn(HOT_REVIEWS[hot], s.seed, `hot${hot}`, n)[0];
+  const k = r.race === 'lost' && !r.late ? 'her' : r.stars; return drawn((s.run.skin === 'night' && LATE_REVIEWS[k]) || REVIEWS[k], s.seed, `r${k}`, n)[0]; }
 
 // Which rule this card is the moment for, of those not said yet: one at a time.
 export function tipFor(s, card, said = {}) {

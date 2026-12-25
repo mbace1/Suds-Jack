@@ -29,14 +29,14 @@ const faint = () => {
     // a courier with three hints behind them (v4.4): the lid opens, the answer stays the box's, and the drawer keeps it
     await p.evaluate(() => { localStorage.setItem('tokoMoveMemory', JSON.stringify({ ticket: 2, dispatch: 4, secrets: { order: 3, nine: 1 } })); });
     await p.goto(`http://localhost:${sv.address().port}/toko-move/?run=night&seed=11&lang=${lang}`); await p.waitForFunction(() => document.querySelector('#title.late') && /START|ALOITA/.test(document.querySelector('#play').textContent) && !document.querySelector('#play').disabled);
-    const goal = await p.textContent("#titleGoal"); ok(/1\/12/.test(goal), `${at}: the title counts what you know (${goal.slice(-24)})`);
+    const goal = await p.textContent("#titleGoal"); ok(/1\/18/.test(goal), `${at}: the title counts what you know (${goal.slice(-24)})`);
     await p.click('#play'); let box = null, told = 0;
     for (let i = 0; i < 400 && await p.evaluate(() => document.querySelector('#end').hidden); i++) {
       const q = await p.evaluate(() => { const c = document.querySelector('#v3panel .eventCard'), b = document.querySelector('#v3hush .coldBox'), pan = document.querySelector('#v3panel').getBoundingClientRect(), hit = (a, z) => a.left < z.right - 1 && a.right > z.left + 1 && a.top < z.bottom - 1 && a.bottom > z.top + 1;
         const r = { id: c?.dataset.card, box: b && { icon: b.dataset.icon, clear: !hit(b.getBoundingClientRect(), pan), r: b.getBoundingClientRect().toJSON() }, known: !!document.querySelector('#v3panel .known') }; document.querySelector('#v3panel .eventOpt')?.click(); return r; });
       if (q.id === 'order4') box = q.box; if (q.known) told++; await p.waitForTimeout(120); }
     ok(box?.icon === 'heart' && box.clear && box.r.left >= 0 && box.r.top >= 0 && box.r.right <= width, `${at}: the lid is open, in full view above the card ${JSON.stringify(box)}`);
-    ok(told && await p.evaluate(() => { const m = JSON.parse(localStorage.tokoMoveMemory).secrets, d = document.querySelector('#end .secrets'); return m.order === 4 && /\d\/12/.test(d.textContent) && !!d.querySelector('.theDrawing'); }), `${at}: it is told, saved, and drawn on the end card`);
+    ok(told && await p.evaluate(() => { const m = JSON.parse(localStorage.tokoMoveMemory).secrets, d = document.querySelector('#end .secrets'); return m.order === 4 && /\d\/18/.test(d.textContent) && !!d.querySelector('.theDrawing'); }), `${at}: it is told, saved, and drawn on the end card`);
     bad = await p.evaluate(faint); ok(!bad.length, `${at}: and that can be read ${bad.join(' | ')}`);
     // the zombies (v4.5): a button that leads to them says so, readably, and the map has them in it; met, they stand round you
     await p.evaluate(() => { localStorage.setItem('tokoMoveMemory', JSON.stringify({ ticket: 2, dispatch: 4, secrets: { order: 5, zombies: 2 } })); });

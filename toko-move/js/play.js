@@ -25,10 +25,10 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr, LANG } from './lang.js?v=30';
-import * as J from './journey.js?v=22';
-import * as App from './app.js?v=4';
-import * as Runs from './runs.js?v=14';
+import { tr, LANG } from './lang.js?v=31';
+import * as J from './journey.js?v=23';
+import * as App from './app.js?v=5';
+import * as Runs from './runs.js?v=15';
 import { HopBoard, lerpCam } from './hopboard.js?v=9';
 import * as Street from './street.js?v=5';
 import * as PL from './playlog.js?v=2';
@@ -37,7 +37,7 @@ import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=6';
+import { drawLine, drawPicture } from './shiftline.js?v=7';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
@@ -49,14 +49,15 @@ import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=9';
 import * as Road from './road.js?v=3';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
-import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=1';
-import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=2';
-import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=3';
+import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=2';
+import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=3';
+import { GOODS, GOODS_ALL } from './goods.js?v=1';
+import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=4';
 import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=5';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=16';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=17';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '4.6';
+export const BUILD_VERSION = '4.7';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -247,10 +248,12 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #v3panel .evHead>*{animation:v3opt .16s ease-out both}.sheetGone *{animation:none!important}
 /* THE APP (v4.2, app.js): what it says is dark, what a person says is light. Its card is the same card */
 #v3panel.app,.sheetGone.app{background:#101418}
-#v3.night :is(#v3panel,.sheetGone):not(.app):not(:has(.v3sign)){background:#1b2746;box-shadow:0 -1px 0 #33436d,0 -10px 34px rgba(4,8,24,.55)}
+#v3.night :is(#v3panel,.sheetGone):not(.app):not(:has(.v3sign)){background:#0d0f16;box-shadow:0 -1px 0 #3a2a2c,0 -14px 40px rgba(0,0,0,.72)}
+/* (v4.7; owner: "overall darker") the lamp over the courier is the only light there is, and past it the night goes to black */
+#v3dark{position:absolute;inset:0;z-index:1;pointer-events:none;display:none}#v3.night #v3dark{display:block;background:radial-gradient(70% 40% at 34% 46%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 74%,rgba(4,5,10,.84)),linear-gradient(rgba(4,5,10,.62),rgba(4,5,10,.12) 34%,rgba(4,5,10,.1) 60%,rgba(4,5,10,.72))}@media (orientation:landscape){#v3.night #v3dark{background:radial-gradient(46% 66% at 34% 58%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 78%,rgba(4,5,10,.82))}}
 #v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evLine,.v3stamp,.v3stamp .big){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .evAt{color:#ffc873}
-#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev :is(.say,.their){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .tag{color:#ffc873}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .open{color:#cdb3ff}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .strike{color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary{background:#ffc873;color:#1a1f33;border-color:#ffc873}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost{background:#263457;color:#fbf1dc;border-color:#43558a}
-#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evSub,.evNum.up,.evSub em.usually,.evSub em.maybe){color:#2c2a22}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evNum.no,.evSub b,.evSub em.long){color:#8a230b}
+#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev :is(.say,.their){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .tag{color:#ffc873}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .open{color:#cdb3ff}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .strike{color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary{background:#e39a45;color:#14100c;border-color:#e39a45}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost{background:#1a1d28;color:#f3e9d6;border-color:#3c4152}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery){background:#251b13;color:#ffdca4;border-color:#a3682a!important;box-shadow:none}#v3.night :is(#v3panel,.sheetGone):not(.app) .evVery{border-color:#3f97ad!important}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evSub,.evNum){color:#dcc6a2}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evNum.up,.evSub em.usually){color:#9fe0b4}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evNum.no,.evSub b,.evSub em.long){color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evVery .evStar{color:#6fd0e6}
+#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evSub,.evNum.up,.evSub em.usually,.evSub em.maybe){color:#2c2a22}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evNum.no,.evSub b,.evSub em.long){color:#6d1804}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost .evSub{color:#c3cce4}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost :is(.evNum.up,.evSub em.usually){color:#9fe0b4}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost :is(.evNum.no,.evSub b,.evSub em.long){color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost .evSub em.maybe{color:#ffd75e}
 .app .evLine{color:#fff}.app .evAt{color:#c8ff3e}.app .evAt.evDay{background:none;padding-bottom:1px}
 .vie{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#c8ff3e;color:#101418;font:900 25px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-style:normal}
@@ -310,9 +313,9 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .veil{align-items:flex-end;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(237,242,238,.28)}
 #title.veil{background:linear-gradient(rgba(237,242,238,0) 35%,rgba(237,242,238,.6)),url(scenes/moments/916/tram-stop.webp) center 28%/cover no-repeat,#edf2ee}
 @media (orientation:landscape){.veil{justify-content:flex-end}#title.veil{background-image:linear-gradient(90deg,rgba(237,242,238,0) 40%,rgba(237,242,238,.6)),url(scenes/moments/169/tram-stop.webp)}}
-#title.veil.late{background:linear-gradient(rgba(10,16,38,0) 35%,rgba(10,16,38,.55)),url(scenes/street/title-night.webp) 86% 0/auto 66% no-repeat,#0f1833}
-@media (orientation:landscape){#title.veil.late{background:url(scenes/street/title-night.webp) 0 70%/62vw auto no-repeat,linear-gradient(#070c20,#101b40 30%,#141f45)}}
-.veil.late{background:rgba(10,16,38,.42)}
+#title.veil.late{background:linear-gradient(rgba(5,6,12,.42),rgba(5,6,12,.18) 30%,rgba(5,6,12,.8)),url(scenes/street/title-night.webp) 86% 0/auto 66% no-repeat,#07090f}
+@media (orientation:landscape){#title.veil.late{background:linear-gradient(90deg,rgba(5,6,12,.3),rgba(5,6,12,.2) 40%,#07090f 62%),url(scenes/street/title-night.webp) 0 70%/62vw auto no-repeat,#07090f}}
+.veil.late{background:rgba(4,5,10,.62)}
 .veil .card{max-width:440px;border-radius:18px;padding:14px 14px 12px;border:1px solid #c5cec8;box-shadow:0 3px 0 #d3d8d1,0 10px 30px rgba(21,38,43,.2);max-height:min(76dvh,680px);overflow-y:auto;animation:v3stamp .3s cubic-bezier(.2,.8,.3,1.2) both}
 .veil .card h1{font-size:24px;display:flex;align-items:center;gap:10px}.veil .card h1 .evFace{width:40px;height:40px;flex:none}
 .veil .btn{border-radius:999px;min-height:48px;border:1.5px solid #233d4d;font-weight:800;letter-spacing:.5px}
@@ -338,13 +341,13 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .veil a.btn{display:block;text-align:center;text-decoration:none;line-height:1.25;padding:13px 12px}
 .veil #play{position:sticky;bottom:-12px;z-index:2;margin-top:16px;box-shadow:0 0 0 6px #fffdf7,0 -6px 8px 2px #fffdf7}
 /* after eleven the cards on the title and the end are the night's own */
-.veil.late .card{background:#17213f;border-color:#33436d;box-shadow:0 3px 0 #0c1329,0 12px 34px rgba(3,6,18,.6);color:#fbf1dc}
+.veil.late .card{background:#0f1118;border-color:#3a2a2c;box-shadow:0 3px 0 #05060a,0 12px 40px rgba(0,0,0,.7);color:#fbf1dc}
 .veil.late .card :is(h1,h2,h3,p,li,b,summary,.big,.mutHead,.cardBody,#titleGoal,.runT):not(.app *,[data-app] *,.btn *){color:#fbf1dc}
 .veil.late .card :is(small,.hint,.fine,.versionHero,.credits,.runT small):not(.app *,[data-app] *,.btn *){color:#b4bfdc}
-.veil.late .card :is(.btn.ghost,.run:not(.on),#titleBtns .btn){background:#22305a;color:#fbf1dc;border-color:#4a5c93}.veil.late .card .run:not(.on) b{color:#fbf1dc}.veil.late .card .run.locked{border-color:#4a5c93;color:#b4bfdc}
-.veil.late .card :is(.run.on,.btn:not(.ghost)){background:#ffc873;color:#1a1f33;border-color:#ffc873}.veil.late .card .run.on :is(b,small,.runS,.runT){color:#1a1f33!important}.veil.late .card :is(.btn.ghost,.btnRow .btn),.veil.late .card :is(.btn.ghost,.btnRow .btn) *{color:#fbf1dc!important}.veil.late .card .runS{color:#ffd75e}
+.veil.late .card :is(.btn.ghost,.run:not(.on),#titleBtns .btn){background:#1a1d28;color:#fbf1dc;border-color:#3c4152}.veil.late .card .run:not(.on) b{color:#fbf1dc}.veil.late .card .run.locked{border-color:#3c4152;color:#b4bfdc}
+.veil.late .card :is(.run.on,.btn:not(.ghost)){background:#e39a45;color:#14100c;border-color:#e39a45}.veil.late .card .run.on :is(b,small,.runS,.runT){color:#1a1f33!important}.veil.late .card :is(.btn.ghost,.btnRow .btn),.veil.late .card :is(.btn.ghost,.btnRow .btn) *{color:#fbf1dc!important}.veil.late .card .runS{color:#ffd75e}
 .veil.late .card .versionHero{color:#b4bfdc!important}.veil.late .card .runStars .st{color:#ffd75e!important}
-.veil.late .card #play{box-shadow:0 0 0 6px #17213f,0 -6px 8px 2px #17213f}
+.veil.late .card #play{box-shadow:0 0 0 6px #0f1118,0 -6px 8px 2px #0f1118}
 /* v3.18: three at every choice; the third sometimes special (gold), now and then very special */
 .evSpecial{background:#fff3cf;color:#15262b;border-color:#d39a14!important}
 .evVery{background:linear-gradient(100deg,#e9f8fc 0%,#fff6d8 45%,#e9f8fc 90%);background-size:220% 100%;color:#15262b;border-color:#33b2d2!important;box-shadow:0 0 0 2px rgba(51,178,210,.25);animation:evShine 2.6s linear infinite}
@@ -368,7 +371,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 /* (v4.4) a secret: the street holds its breath round the courier */
 #v3hush{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(58% 44% at 38% 46%,transparent 30%,rgba(5,7,20,.74))}#v3.hush #v3hush{opacity:1}
 .secretIcon{border-radius:50%;flex:none}.v3rev .open.known,.runOpened.known{color:#d9c8ff}.runOpened.known{display:flex;gap:8px;align-items:center;justify-content:center;text-align:left;font-size:14px;letter-spacing:0;text-transform:none}
-.secretBox{display:flex;gap:14px;align-items:flex-start;text-align:left}.theDrawing{width:112px;flex:none;transform:rotate(-1.5deg)}.secrets ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;flex:1;text-align:left}.secrets ul.secretList{margin-top:10px}.secrets li b,.secrets li span{display:block}.secrets li b{font-size:12.5px}.secrets li span{font-size:13.5px;line-height:1.35}
+.secretBox{display:flex;gap:14px;align-items:flex-start;text-align:left}.theDrawing{width:112px;flex:none;transform:rotate(-1.5deg)}.secrets ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;flex:1;text-align:left}.secrets ul.secretList{margin-top:10px}.secrets li b,.secrets li span{display:block}.secrets li.bagged{display:flex;gap:10px;align-items:center}.secrets li b{font-size:12.5px}.secrets li span{font-size:13.5px;line-height:1.35}
 #v3hush .coldBox{position:absolute;left:50%;top:calc((100% - var(--card,300px))*.54);width:min(62vw,250px);transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
 .coldBox{animation:v3box .32s cubic-bezier(.2,1.4,.4,1) both}@keyframes v3box{from{opacity:0;translate:0 24px}}.coldBox .part{transform-origin:100px 96px;animation:v3part .7s .25s cubic-bezier(.2,1.5,.4,1) both,v3beat 1s 1s ease-in-out infinite}@keyframes v3part{from{transform:translateY(64px) scale(.5)}}@keyframes v3beat{12%{transform:scale(1.07,.96)}24%{transform:none}}
 .coldBox .glow{transform-origin:100px 66px;animation:v3glow 2s ease-in-out infinite alternate}@keyframes v3glow{to{opacity:.6;transform:scale(.92)}}.coldBox .lid{transform-origin:28px 94px;animation:v3tick 1s steps(1) infinite}@keyframes v3tick{50%{transform:rotate(-1.6deg)}60%{transform:none}}
@@ -395,7 +398,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 // tester links (boot.js); none of it belongs on this stage.
 for (const id of ['hud', 'map', 'transitPanel', 'zoomRail', 'pop', 'feed', 'sheet', 'paused', 'upgrade']) $(id)?.remove();
 document.head.insertAdjacentHTML('beforeend', `<style id="v3css">${CSS}</style>`);
-document.body.insertAdjacentHTML('afterbegin', `<div id="v3" hidden class="${NIGHT ? 'night' : ''}"><div class="cam"><div class="frame" id="v3frame"></div></div><div id="v3wx"></div><div id="v3hush"></div><canvas id="v3board" aria-label="the board: where you are going"></canvas>
+document.body.insertAdjacentHTML('afterbegin', `<div id="v3" hidden class="${NIGHT ? 'night' : ''}"><div class="cam"><div class="frame" id="v3frame"></div></div><div id="v3dark"></div><div id="v3wx"></div><div id="v3hush"></div><canvas id="v3board" aria-label="the board: where you are going"></canvas>
 <div id="v3top"><span class="v3pill" id="v3pill"><span class="wxg" id="v3wxg" aria-hidden="true"></span><span class="clk" id="v3clock">07:00</span><span class="dots" id="v3dots" aria-label="jobs"></span><span class="eur" id="v3eur">€0</span><span class="v3ring" id="v3ring" title="time left on this job"></span></span><div class="v3strip" id="v3strip" hidden></div></div>
 <button id="v3sound" type="button" aria-pressed="true" aria-label="sound on" title="sound on">♪</button><button id="v3mini" type="button" hidden aria-label="the board"><canvas id="v3minic"></canvas><span class="tag">MAP</span></button><div id="v3left"><div id="v3here" class="plate" hidden></div><div id="v3side" hidden></div></div><div id="v3panel" aria-live="polite"></div></div>`);
 let frameEl = $('v3frame'), camEl = frameEl.parentElement;
@@ -602,7 +605,7 @@ function paintTitle() {
   const start = (RUN.startHour ?? 7) * 60, end = start + (RUN.shiftMin || J.SHIFT_SECONDS / 60);
   const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
   set('titleWhen', `Act 1 · Helsinki · ${hhmm(start)} · ${RUN.title}`);
-  const body = document.querySelector('#title .cardBody p'); if (body) body.textContent = 'A courier in Helsinki. One card at a time: which way, and what to risk?';
+  const body = document.querySelector('#title .cardBody p'); if (body) body.textContent = NIGHT && MODE.mode === 'run' ? 'After eleven the app has other customers. Do not ask what you carry.' : 'A courier in Helsinki. One card at a time: which way, and what to risk?';
   // v3.16: the run's roguelike rules, said once (strikes, the perk draft)
   const rules = J.strikesOf(RUN) ? ` ${COUNT[J.strikesOf(RUN)]}${SIDES ? ' strikes' : ' late drops'} and it is over.` : '';
   set('titleGoal', RUN.endless ? `Jobs keep coming until ${hhmm(end)}. ${COUNT[J.strikesOf(RUN)]} late drops and it is over. Stars at ${RUN.stars.join(', ')} jobs.`
@@ -1005,7 +1008,7 @@ function render() {
     if (leaving) { const go = arrived; arrived = null; setTimeout(() => { if (!busy && $('v3tram')?.dataset.model === go.model) drive('out'); }, wait + 650); }
     else if (t && !CALM) setTimeout(() => drive('in'), wait);
   }
-  stage.classList.toggle('halt', c.kind === 'halt'); stage.classList.toggle('hush', !!c.secret); $('v3hush').innerHTML = c.secret?.id === 'order' ? boxSvg(c.icon) : ''; stage.classList.toggle('beside', c.secret?.id === 'order' && scene !== 'stop' && pendingHop?.kind !== 'walk');   // aboard, Toko's face is large and on the left: the box stands clear of it
+  stage.classList.toggle('halt', c.kind === 'halt'); stage.classList.toggle('hush', !!c.secret); const inBag = c.secret?.id === 'order' || c.secret?.id === 'goods'; $('v3hush').innerHTML = inBag ? boxSvg(c.icon) : ''; stage.classList.toggle('beside', inBag && scene !== 'stop' && pendingHop?.kind !== 'walk');   // aboard, Toko's face is large and on the left: the box stands clear of it
   paintCard(c); paintMini(c); if (c.kind === 'story' && pendingHop?.kind === 'walk') showBoard(pendingHop, 0.5, c.id); setTimeout(markUi, 320); passBy();   // once its buttons are armed
 }
 
@@ -1318,7 +1321,7 @@ function finish() {
   // who you have met, and what that opened (v4.0): the drawer that fills up shift by shift
   const known = SIDES ? DETOURS.filter(d => S.met[d.id]) : [], met = SIDES ? `<p class="metBox"><b>PEOPLE MET ${known.length}/${DETOURS.length}</b>${known.length ? '<br>' : ''}${known.map(d => `<span>${esc(d.short)}</span>`).join(' · ')}</p>` : '';
   // (v4.4) NIGHT's drawer: what you know, and how many are still shut
-  const told = NIGHT ? learned.map(id => `<p class="runOpened known">${secretIcon(id === 'order' ? 'box' : id === 'zombies' ? 'zombie' : 'key', 26)}<span>${esc(secretLine(id))}</span></p>`).join('') : '';
+  const told = NIGHT ? learned.map(id => `<p class="runOpened known">${secretIcon(id === 'order' ? 'box' : id === 'zombies' ? 'zombie' : id === 'goods' ? GOODS[goodsIs() - 1].icon : 'key', 26)}<span>${esc(secretLine(id))}</span></p>`).join('') : '';
   const go = r.done && next && Runs.unlocked(next.id, r.all) ? `<a class="btn prime wide" id="nextRun" href="${Runs.runHref(next.id, location.search)}">NEXT · ${esc(next.name)}</a>` : '';
   $('endTitle').textContent = RUN.endless ? `${S.done} JOBS` : r.done ? `${RUN.name} COMPLETE` : 'NOT YET';
   const carried = S.seen.length ? `<div class="carried"><h3>WHAT YOU CARRIED</h3><ul>${S.seen.map(x => `<li>${esc(x.contents)} <small>· ${x.how}</small></li>`).join('')}</ul></div>` : '';
@@ -1335,11 +1338,11 @@ function finish() {
 
 // THE SECRETS (v4.4, secrets.js): one line each, the drawing once you have seen what it is of, and a keyhole for
 // every one still shut
-const orderIs = () => S?.secrets?.order | 0, metIs = () => S?.secrets?.zombies | 0, secretLine = id => (id === 'order' ? orderLine(orderIs()) : id === 'zombies' ? zombieLine(metIs()) : SMALL[id].line)[0];
+const orderIs = () => S?.secrets?.order | 0, metIs = () => S?.secrets?.zombies | 0, goodsIs = () => Math.min(GOODS_ALL, S?.secrets?.goods | 0), secretLine = id => (id === 'goods' ? GOODS[goodsIs() - 1].line : id === 'order' ? orderLine(orderIs()) : id === 'zombies' ? zombieLine(metIs()) : SMALL[id].line)[0];
 function drawerHtml() {
   const m = S.secrets || {}, n = orderIs(), row = (name, line) => `<li><b>${esc(name)}</b><span>${esc(line)}</span></li>`, known = SMALL_IDS.filter(id => m[id]);
-  if (!n && !known.length) return '';
-  return `<details class="endMore secrets"${S.keep.secrets ? ' open' : ''}><summary>SECRETS ${knownOf(m)}/${TOTAL}</summary><div class="secretBox">${n >= REVEALED ? drawingSvg(n, n >= WHOLE ? moodFace('info') : '') : ''}<ul>${n ? row(ORDER_NAME[0], orderLine(n)[0]) : ''}${metIs() ? row(ZOMBIES[0], zombieLine(metIs())[0]) : ''}</ul></div><ul class="secretList">${known.map(id => row(SMALL[id].name[0], SMALL[id].line[0])).join('')}</ul>${knownOf(m) < TOTAL ? `<p class="shut" aria-label="${TOTAL - knownOf(m)} still shut">${secretIcon('key', 22).repeat(TOTAL - knownOf(m))}</p>` : ''}</details>`;
+  const bag = GOODS.slice(0, goodsIs()); if (!n && !known.length && !bag.length) return '';
+  return `<details class="endMore secrets"${S.keep.secrets ? ' open' : ''}><summary>SECRETS ${knownOf(m)}/${TOTAL}</summary><div class="secretBox">${n >= REVEALED ? drawingSvg(n, n >= WHOLE ? moodFace('info') : '') : ''}<ul>${n ? row(ORDER_NAME[0], orderLine(n)[0]) : ''}${metIs() ? row(ZOMBIES[0], zombieLine(metIs())[0]) : ''}</ul></div><ul class="secretList">${bag.map(g => `<li class="bagged">${secretIcon(g.icon, 34)}<div><b>${esc(g.name[0])}</b><span>${esc(g.line[0])}</span></div></li>`).join('')}${known.map(id => row(SMALL[id].name[0], SMALL[id].line[0])).join('')}</ul>${knownOf(m) < TOTAL ? `<p class="shut" aria-label="${TOTAL - knownOf(m)} still shut">${secretIcon('key', 22).repeat(TOTAL - knownOf(m))}</p>` : ''}</details>`;
 }
 
 // THE SHIFT AS A LINE (v4.0, shiftline.js): the shift drawn over the city, on the end card; a tap opens
