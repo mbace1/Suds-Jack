@@ -2,7 +2,7 @@
 // buffer once, echo and all, off the main thread. After that the sound card only
 // plays back a few samples, however busy the picture is.
 // Nothing is a recording. Everything goes through one master, so off is off.
-const PLACE = { // chord, the notes that may be plucked, how busy, and the weather (loudness, brightness)
+export const PLACE = { // chord, the notes that may be plucked, how busy, and the weather (loudness, brightness)
   petal: [[38, 50, 57, 61, 66], [62, 66, 69, 73, 74, 78], .5, .02, 900], wind: [[43, 50, 59, 62, 69], [62, 67, 69, 71, 74, 78], .6, .06, 1300],
   whale: [[31, 43, 50, 57, 59], [55, 59, 62, 66, 69], .3, .09, 170], stars: [[40, 52, 59, 62, 67], [64, 66, 71, 74, 76, 79], .3, .012, 700],
   cairn: [[33, 45, 52, 57, 64], [57, 59, 64, 69, 71], .35, .035, 700], mist: [[41, 53, 60, 64, 67], [60, 65, 67, 72, 76], .22, .03, 500],

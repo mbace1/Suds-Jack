@@ -16,7 +16,7 @@ const FILES = {
   'index.html': 'sha256-Pgae5cYhoyFCFWXxf8DrpvlClxPKgItwhDPGdkzC82c=',
   'main.js': 'sha256-p0Y6Aq4y6MJ6qZ+BGP8+cgQkHEckTAc/Qr0aAY3p33M=',
   'manifest.webmanifest': 'sha256-tN4WoF1NysUmVIPFizl9tDaMaH7MriaqeIWDhmLZHuo=',
-  'music.js': 'sha256-l+R30IPebsbN+Prl00rSxaDF+Y4KVNEs+oLyL+QO1f8=',
+  'music.js': 'sha256-5YQH+66vmIx8ruluY2HwA+V9pr4zTH1ltfQrLWQbtuU=',
   'places.js': 'sha256-K9IrwwW8N1lz0Qbu8QpjYWwlvuBFYYTaaa6EAdtzMDY=',
   'pocket.js': 'sha256-MZh2KbUGWXjkCpit31dTmsXxQUSGybHRNhYRI6xEqbA=',
   'scenes-city.js': 'sha256-Zwum+6DAIXjhGcM9hhIg79pVEg/LhdaROW+g8ePnLrA=',
@@ -27,7 +27,7 @@ const FILES = {
   'words.js': 'sha256-9PnVhMOCxV8OBPfjMSyC3hxLixbqguM8qIGhQ/P/Qwc=',
   'world.js': 'sha256-D4sZwBiMf5V0D7JJJBcRjpqwuS8tRKj9G/byQWTjzQc=',
 };
-const CACHE = 'gol2-32a4bcd7f0';
+const CACHE = 'gol2-0af47b7f27';
 const full = f => new URL(f, location).href;
 const save = async (c, f) => { const r = await fetch(full(f), { cache: 'reload', integrity: FILES[f] }); if (!r.ok) throw new Error(f); await c.put(full(f), r); };
 async function fill() { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url)); await Promise.all(Object.keys(FILES).filter(f => !have.has(full(f))).map(f => save(c, f))); }

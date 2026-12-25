@@ -14,6 +14,26 @@ function pad(a, b, notes, v = .035, soft = 1.6) { notes.forEach((m, k) => { cons
 function air(a, b, v, cut, soft = 1.2) { let l = 0, r = 0, l2 = 0, r2 = 0; for (let i = Math.floor(a * R); i < Math.min(N, b * R); i++) { const x = i / R, e = Math.min(1, (x - a) / soft, (b - x) / soft), c = cut(x), k = 1 - Math.exp(-TAU * c / R); l += (rnd() * 2 - 1 - l) * k; r += (rnd() * 2 - 1 - r) * k; l2 += (l - l2) * k; r2 += (r - r2) * k; const g = v * e * Math.sqrt(3000 / c); L[i] += l2 * g; Q[i] += r2 * g; wL[i] += l2 * g * .2; wR[i] += r2 * g * .2; } }
 function thud(t, f, v, d = .4) { const s = Math.round(t * R); let p = 0; for (let i = 0; i < d * 4 * R; i++) { const x = i / R; p += TAU * f * (1 + 1.6 * Math.exp(-x * 30)) / R; add(s + i, v * Math.exp(-x / d * 2.4) * Math.sin(p), 0, .35); } }
 
+const cuts = events.filter(e => e[1].startsWith('cut:')).map(([t, n]) => [t, n.slice(4)]);
+if (cuts.length) await twelve(); else one();
+// twelve places on one pulse: each brings its own chord and scale, and what
+// happens in the picture is played in that scale
+async function twelve() {
+  const { PLACE } = await import('./music.js'), title = at('title'); let j = 3;
+  cuts.forEach(([a, id], n) => {
+    const b = cuts[n + 1]?.[0] ?? LEN, [ch, sc, busy, blow, cut] = PLACE[id], few = new Map(); pad(a, b, ch, .036, .7); air(Math.max(0, a - .3), b + .3, blow * 1.1, x => cut * (1 + .35 * Math.sin(x * 1.3)), .5);
+    for (let k = 0, t = a; t < b - .05; k++, t = a + k * .3) { if (k % 4 === 0) { pluck(t, ch[1] - (ch[1] > 45 ? 12 : 0), .15, 0, 1.4, .3); if (t < title) thud(t, 62, .16, .18); } j = Math.max(0, Math.min(sc.length - 1, j + Math.round((rnd() - .47) * 3.4))); if (t < title + 1.5 && (k % 2 === 0 || rnd() < .35 + busy * .6)) pluck(t + rnd() * .008, sc[j], k % 4 === 0 ? .11 : .075, (rnd() - .5) * .9, 1.3); }
+    if (n) thud(a, 92, .2, .3);
+    for (const [t, name] of events.filter(e => e[0] >= a && e[0] < b)) { const kind = name.replace(/\d+$/, ''), c = few.get(kind) ?? 0, m = sc[c % sc.length] + 12 * Math.floor(c / sc.length); few.set(kind, c + 1); const hi = Math.min(m + 12, 91);
+      if (/^(petal|wind|berry|clear)$/.test(kind)) pluck(t, hi, .15, .2, 2); else if (/^(star|life|ice|flake)$/.test(kind)) bell(t, hi, .1, rnd() - .5); else if (kind === 'click') { if (c % 2 === 0) pluck(t, sc[(c / 2) % sc.length], .06, rnd() - .5, .7); }
+      else if (kind === 'croak') for (let r = 0; r < 7; r++) thud(t + r * .036, [0, 180, 240, 300, 135, 360, 120, 600][+name.slice(5)] || 200, .09 * Math.sin((r + 1) / 8 * Math.PI), .025);
+      else if (/^(ride|town|north|dawn|air|sky|still|roost|hop)$/.test(kind)) [0, 2, 4].forEach((o, r) => bell(t + r * .12, sc[o % sc.length] + 12, .07, r * .5 - .5)); else if (kind === 'gust') air(t, t + 2.4, .2, x => 500 + 2400 * Math.sin(Math.min(1, (x - t) / 2.4) * Math.PI), .7);
+      else if (kind === 'land') thud(t, 40, .75, 1); else if (kind === 'stone') { thud(t, 170, .5, .09); thud(t, 74, .55, .22); } else if (kind === 'stop') thud(t, 120, .3, .12); else if (kind === 'drill') air(t, t + .2, .05, () => 1500, .05);
+      else if (kind === 'whale') { let p = 0; const s0 = Math.round(t * R); for (let i = 0; i < 1.7 * R; i++) { const x = i / R / 1.7; p += TAU * (150 + 85 * x * x) / R; add(s0 + i, .15 * Math.sin(Math.PI * x) * (Math.sin(p) + .3 * Math.sin(2 * p)), 0, .8); } } }
+  });
+  thud(title, 73.4, .32, 1.4); [72, 76, 79, 84].forEach((m, i) => bell(title + i * .1, m, .085, i * .4 - .6));
+}
+function one() {
 const open = at('open'), up = at('move0'), dive = at('move1'), deep = at('splash'), land = at('land'), rise = at('move2'), fell = at('move3'), dawn = at('dawn'), title = at('title');
 pad(.1, open - .4, [38, 45], .03, 1); air(0, open + .3, .012, () => 5200, .4);                        // a small screen's hiss
 pad(open, up, [38, 50, 57, 61, 64, 66], .032, 1.4); pad(up, dive, [43, 50, 59, 62, 66, 69], .034); pad(dive, land, [35, 47, 54, 57, 62], .036); pad(land, rise, [31, 43, 50, 57, 59, 66], .036); pad(rise + .5, fell, [40, 52, 59, 62, 66, 67], .03); pad(fell, dawn, [33, 45, 52, 57, 59, 64], .032); pad(dawn, title, [38, 50, 57, 62, 66, 69], .042, 1.4); pad(title, LEN - 1.6, [38, 45, 50, 57, 61, 64, 66, 73], .042, 1.5);
@@ -32,6 +52,7 @@ for (const [t, n] of events) {
   if (n.startsWith('star')) { bell(t, STAR[n[4] - 1], .12, -.6 + n[4] * .17); } if (n === 'north') [76, 83, 88, 95].forEach((m, i) => bell(t + .35 + i * .16, m, .085, .3));
   if (n === 'lift') pluck(t, 57, .1); if (n === 'stone') { thud(t, 170, .5, .09); thud(t, 74, .55, .22); thud(t + .14, 210, .12, .05); }
   if (n === 'dawn') { [62, 69, 74, 78].forEach((m, i) => bell(t + i * .2, m, .08, i * .4 - .6)); } if (n === 'title') { thud(t, 73.4, .3, 1.4); [74, 78, 81, 86].forEach((m, i) => bell(t + i * .09, m, .08, i * .4 - .6)); }
+}
 }
 // the room: six combs and two all-passes a side
 function room(inp, off) { const o = new Float32Array(N); for (const d of [1687, 1601, 1911, 2053, 2251, 2399]) { const D = Math.round((d + off) * 1.6), b = new Float32Array(D); let j = 0, lp = 0; for (let i = 0; i < N; i++) { const y = b[j]; lp = y * .66 + lp * .34; b[j] = inp[i] + lp * .84; o[i] += y; if (++j === D) j = 0; } } for (const D of [556 + off, 225 + off]) { const b = new Float32Array(D); let j = 0; for (let i = 0; i < N; i++) { const y = b[j], x = o[i]; b[j] = x + y * .5; o[i] = y - x * .5; if (++j === D) j = 0; } } return o; }

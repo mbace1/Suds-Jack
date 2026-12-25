@@ -43,6 +43,7 @@ almanac keeps the places you have met, and files the older stories beside them.
   28 older stories with it. **After any change run `node gameoflife/next/pack.mjs`**
   or nobody with a saved copy gets it; the gate fails if it was forgotten.
 - A new version is saved whole or not at all, and waits for the next visit.
+- Trailer of all twelve: `node next/render.cjs <dir> twelve`, then `next/sound.mjs`; add `fi` or `ja` for the others.
 - **Live, unlisted, since 2026-12-25** at `/Suds-Jack/gameoflife/next/`. The live 1.0
   is v42, this branch is v43. To update: copy `next/` onto `gh-pages` without
   `render.cjs`, `sound.mjs`, `review.*` and `trailer.*`, change `?v=43` in `main.js` to the token
