@@ -387,6 +387,8 @@ jobs:
         run: node toko-move/test/zombies.mjs
       - name: Toko Move, what else is in the bag
         run: node toko-move/test/goods.mjs
+      - name: Toko Move, the bag (v5.0) — same colour more pay, every colour a plan, and care never loses
+        run: node toko-move/test/bag.mjs
 
       - name: HARD LIFE (parked) — the moped run still plays, and stays off the title
         run: node toko-move/test/hardlife.mjs

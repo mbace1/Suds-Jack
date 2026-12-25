@@ -35,6 +35,7 @@ import { LATE_CONTENTS } from './late.js?v=2';
 import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=3';
 import { hotFor } from './goods.js?v=1';
 import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=2';
+import * as Bag from './bag.js?v=1';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
@@ -42,7 +43,7 @@ import { payFor } from './parcels.js?v=1';
 import { makeCard } from './modules.js?v=8';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
-import { starsOf } from './app.js?v=5';
+import { starsOf } from './app.js?v=6';
 import { CARGO } from './deliveries.js?v=28';
 import { HARD_CARDS, LAYER_IDS, COLD, INDOORS, roadSeconds, waysOf } from './hardlife.js?v=1';
 import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=9';
@@ -273,9 +274,63 @@ export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory 
   s.mob = mobFor(net, s);   // (v4.5, zombies.js) once the box has been opened, they are out
   // HARD LIFE: the cold, and the moped's rent, owed before the first job
   if (run.moped) { s.chill = 0; s.coldMax = COLD.max; s.score = -(run.rent || 0); s.run.perkPool = LAYER_IDS; }
+  // THE BAG (v5.0, bag.js): on a run with `kit`, a thing is packed before the first job, and the last job is known from the start
+  if (run.kit) { s.bag = []; s.bagEur = {}; s.walks = 0; s.bagOpen = [...(run.kit.open || Bag.openIds(s.memory.bag))]; s.run.forks = null; s.run.perks = false;
+    const last = run.kit.last || Object.keys(Bag.BOSSES); s.boss = { id: last[hashOf(`last:${seed}`) % last.length], gone: false };
+    if (s.rivalJob === s.target - 1) s.rivalJob = -1; if (s.sealedJob === s.target - 1) s.sealedJob = -1;
+    openBag(s, 'pack'); return s; }
   dispatch(net, s);
   return s;
 }
+
+// ── THE BAG'S CARDS (v5.0; only on a run with `kit`) ──
+// Four of them share one state, `bag`: what to pack, what to draft between jobs, what a big job pays, what the kiosk sells.
+// The other state is `plan`: where next, a plain job, a big one, or the kiosk and then the plain one.
+const dice = s => () => rand(s);
+const bagPool = s => [...s.bagOpen, ...openedPerks(s.met || {})];
+function openBag(s, why) {
+  const big = why === 'big', kiosk = why === 'kiosk';
+  const ids = Bag.offer(s.bag, bagPool(s), dice(s), { why, n: big ? 3 : 2, detours: !!s.run.detours, gold: big ? 0.45 : kiosk ? 0.4 : 0.12 });
+  if (ids.length < (why === 'pack' || big ? 3 : 2)) return false;
+  s.bagOffer = { why, ids, prices: kiosk ? ids.map(id => (Bag.ITEMS[id].c === 'gold' ? Bag.KIOSK.gold : Bag.KIOSK.thing)) : null }; s.phase = 'bag'; return true;
+}
+// after a job: the draft (or the big job's pick), then where next
+function afterJob(net, s, big) { if (!openBag(s, big ? 'big' : 'draft')) next(net, s); }
+function next(net, s) {
+  dispatch(net, s); if (s.phase === 'end' || s.offer?.boss || s.done === 0) return;
+  // the plain job, and beside it the big one: the race or the sealed parcel on their own jobs, else one in a hurry
+  const a = s.offer, idx = jobIndex(s); let b;
+  if (a.rival || a.sealed) { b = a; dispatch(net, s, a.to, true); s.plan = [s.offer, b]; }
+  else { dispatch(net, s, a.to, true); b = s.offer; s.plan = [a, { ...b, fee: Math.round(b.fee * Bag.BIG.fee), hurry: true }]; }
+  s.plan[1].big = true; s.offer = null; s.phase = 'plan';
+}
+const kioskOpen = s => s.score >= Bag.KIOSK.thing && bagPool(s).filter(id => !s.bag.includes(id)).length >= 3;
+function bagCard(s) {
+  const { why, ids, prices } = s.bagOffer, thing = (id, k) => ({ label: Bag.ITEMS[id].name[0], price: 0, thing: id, colour: Bag.ITEMS[id].c, ...(prices ? { cost: prices[k] } : {}), ...(Bag.ITEMS[id].c === 'gold' ? { tier: 'very' } : {}), stakes: { sure: [...(prices ? [`−€${prices[k]}`] : []), Bag.lineOf(id, s.bag)] } });
+  const own = why === 'kiosk' ? ids.filter((id, k) => prices[k] <= s.score) : ids, opts = why === 'kiosk' ? ids.map(thing).filter(o => own.includes(o.thing)) : ids.map(thing);
+  if (why === 'draft') opts.push({ label: 'Keep the cash', price: 0, cash: Bag.CASH, stakes: { sure: [`+€${Bag.CASH}`] } });
+  if (why === 'kiosk') { if (s.strikes > 0 && s.score >= Bag.KIOSK.coffee) opts.splice(1, opts.length - 1, { label: 'A coffee, and a deep breath', price: 0, coffee: true, cost: Bag.KIOSK.coffee, stakes: { sure: [`−€${Bag.KIOSK.coffee}`, 'a strike less'] } });
+    opts.push({ label: 'Nothing today', price: 0 }); }
+  return { kind: 'bag', why, mood: why === 'draft' || why === 'kiosk' ? 'info' : 'opportunity', text: Bag.WORDS[why][0], options: opts };
+}
+function planCard(net, s) {
+  const [a, b] = s.plan, job = o => `${o.sealed ? 'A sealed parcel' : cargoWord(o.cargo)}${o.sealed ? '' : ` → ${net.name(o.to)}`}`, limit = o => limitOf(s, o, o.hurry ? Bag.BIG.clock : 1);
+  const way = o => { if (o.sealed) return null; const total = goingTo(net, s, o.to, o.cargo).toGo(s.at); return { total, late: overBy(total, limit(o)), direct: false, limit: limit(o) }; };
+  return { kind: 'plan', mood: 'info', text: Bag.WORDS.plan[0], big: true, options: [
+    { label: job(a), price: 0, way: way(a), stakes: { sure: [`€${a.fee}`] } },
+    { label: b.rival ? `Race her: ${job(b).replace(/^./, c => c.toLowerCase())}` : job(b), price: 0, tier: 'special', way: way(b), stakes: b.rival ? { odds: `beat ${clockAt(s, s.clock + b.rival.eta)}`, win: [`€${b.fee} ×1.3`, 'and a thing'], lose: ['×0.6'] } : { sure: [`€${b.fee}`, 'and a thing', ...(b.hurry ? [`${Math.floor(limit(b) / 60)} min clock`] : [])] } },
+    kioskOpen(s) ? { label: 'The kiosk first', price: 0, kiosk: true, stakes: { sure: ['buy a thing'] } } : { label: 'Toss a coin', price: 0, stakes: { sure: [`+€${COIN_CASH}`] } }] };
+}
+// what the bag pays for a thing that was done: on the run's money, on the item's own count, and on what the screen shows
+function earn(s, out, ev) {
+  if (!s.bag?.length) return 0; const list = Bag.pays(s, ev); if (ev.on === 'walk') s.walks++;
+  for (const { id, eur } of list) { s.bagEur[id] = (s.bagEur[id] || 0) + eur; s.score += eur; }
+  if (list.length) (out.bag ||= []).push(...list); return Bag.total(list);
+}
+// a way there, as the bag sees it
+const wayEvent = (s, o) => o.kind === 'walk' ? { on: 'walk', door: !s.detour?.on && o.to === s.job?.to } : o.kind === 'ride' ? { on: 'ride', mode: o.line.mode, sec: o.ride ?? o.sec ?? 0, nth: s.job?.rides || 0 } : null;
+const layer = (s, o) => (s.job?.boss === 'cake' && (s.job.hops || 0) > 0 && (o.kind === 'walk' || o.kind === 'ride') ? Math.min(Bag.BOSSES.cake.change, s.job.fee) : 0);
+export const bagFor = (s, o) => { const e = s.bag && s.job && o ? wayEvent(s, o) : null; return e ? Bag.total(Bag.pays(s, e)) - layer(s, o) : 0; };
 
 // ── A SIDE TRACK IS A PLACE ON THE MAP (v4.0; only on a run with `detours`) ──
 // Take a job and, on some of them, somebody at the stop has an errand somewhere
@@ -398,7 +453,16 @@ function parcelTo(net, s, to, keys, r, reach = Infinity) {
   const from = list => list[Math.min(list.length - 1, Math.floor((x - i) * list.length))];
   return all[i].best <= reach ? all[i] : from(all.filter(p => p.best <= reach)) || from(all.filter(p => Number.isFinite(p.best))) || all[i];
 }
-function dispatch(net, s, notTo = null) {
+// THE LAST JOB (v5.0, bag.js BOSSES): its own parcel, its own drop, its own rule
+function lastJob(net, s) {
+  const B = Bag.BOSSES[s.boss.id], from = s.at, own = tableOf(net, s, B.cargo)[from], reach = (s.run.reach || 14) * 60 * (B.far ? 1.7 : 1);
+  const all = [...net.nodes.keys()].filter(id => id !== from && Number.isFinite(own[id])).sort((a, b) => own[a] - own[b]), near = all.filter(id => own[id] <= reach && own[id] >= 420), pool = near.length ? near : all.slice(0, 4);
+  const to = B.far ? pool.at(-1) : pickOf(s, pool), o = { to, cargo: B.cargo, best: own[to], contents: B.inside[0], boss: s.boss.id };
+  o.fee = Math.round(wageOf(s, o) * s.trust * (s.dayFee || 1) * B.x); if (B.race) o.rival = { eta: round10(o.best * (s.run.race?.pace || 1.1)) };
+  s.offer = o; s.phase = 'dispatch';
+}
+function dispatch(net, s, notTo = null, plain = false) {
+  if (s.boss && !s.boss.gone && s.done === s.target - 1) return lastJob(net, s);
   if (s.run.mission) return missionDispatch(net, s);
   const from = s.at, keys = s.run.cargo?.length ? s.run.cargo : Object.keys(CARGO), reach = s.run.board === 'short' ? Infinity : (s.run.reach || 20) * 60;
   // how far a drop is: the best any of the run's parcels can do
@@ -423,6 +487,7 @@ function dispatch(net, s, notTo = null) {
       const ra = regularAt(pick); if (ra) s.offer.regular = { id: ra.id, name: ra.name };
       s.fork = [s.offer, b]; s.phase = 'dispatch'; return; } }
   if (reg) s.offer.regular = { id: reg.id, name: reg.name };
+  if (plain) { s.phase = 'dispatch'; return; }
   if (idx === s.rivalJob && !s.yielded) s.offer.rival = { eta: round10(s.offer.best * (s.run.race?.pace || 1.2)) };
   if (idx === s.sealedJob) { const fams = [...new Set((net.at.get(pick) || []).filter(l => l.mode === 'tram').map(l => l.family))].sort();
     if (fams.length) { s.offer.sealed = { family: fams[hashOf(`sealed:${s.seed}`) % fams.length], revealed: false }; s.offer.fee = Math.round(s.offer.fee * 1.5); } }
@@ -490,8 +555,9 @@ export function routeOptions(net, s) {
   // price each: a ride waits for its line (drawn from the headway; HARD's rush
   // and the snow fill the first one now and then), a walk is its length
   for (const c of cands) {
-    if (c.kind === 'ride') { const w = waitOf(c.line, s.run, s.weather); let wait = w.min + rand(s) * w.spread;
-      if (w.full && rand(s) < w.full) { wait += w.next; c.full = true; }
+    if (c.kind === 'ride') { const w = waitOf(c.line, s.run, s.weather); let wait = w.min + rand(s) * w.spread; const here = c.line.mode === 'tram' && !s.job.rides && s.bag?.includes('driver');
+      if (w.full && rand(s) < w.full && !here) { wait += w.next; c.full = true; }
+      if (here) wait = 0;
       c.wait = wait; c.price = round10(wait + c.ride); }
     else c.price = round10(c.walk);
     c.rest = after(c.to, c.price); c.total = c.price + c.rest;
@@ -615,23 +681,28 @@ export const STATES = {
   errand:   { card: "a mission's job: take it, slow, or express (or race her)",
     holds: s => !s.job && !!s.offer?.brief, next: ['story', 'route', 'halt', 'end'] },
   story:    { card: 'a story card at the stop, aboard or on foot',
-    holds: s => !!s.job && !!s.pending?.card, next: ['route', 'halt', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'end'] },
+    holds: s => !!s.job && !!s.pending?.card, next: ['route', 'halt', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'end'] },
   halt:     { card: 'a line is halted here: find another way, wait it out, or a taxi',
-    holds: s => !!s.job && !!s.halt, next: ['route', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'end'] },
+    holds: s => !!s.job && !!s.halt, next: ['route', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'end'] },
   route:    { card: 'where to go from this stop: two ways and a third',
-    holds: s => !!s.job && Array.isArray(s.options), next: ['route', 'story', 'halt', 'place', 'perk', 'dispatch', 'fork', 'errand', 'end'] },
+    holds: s => !!s.job && Array.isArray(s.options), next: ['route', 'story', 'halt', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'end'] },
   detour:   { card: 'an errand somewhere else, for money: no, yes, or all of it',
     holds: s => !!s.job && !!s.run.detours && !!s.detour && !s.detour.on && s.detour.to !== s.at, next: ['route', 'halt'] },
   place:    { card: 'at the pin: take the money and go, stay for more, or risk the parcel',
-    holds: s => !!s.job && !!s.detour?.on && s.at === s.detour.to, next: ['route', 'halt', 'dispatch', 'fork', 'end'] },
+    holds: s => !!s.job && !!s.detour?.on && s.at === s.detour.to, next: ['route', 'halt', 'dispatch', 'fork', 'plan', 'end'] },
   perk:     { card: 'between jobs: one of two perks, or the cash',
     holds: s => !s.job && s.perkOffer?.length === 2, next: ['dispatch', 'fork', 'errand', 'end'] },
+  // (v5.0) a run with a bag: `perk`, `fork` and most of `dispatch` give way to these two
+  bag:      { card: 'a thing for the bag: packed, drafted, won or bought',
+    holds: s => !!s.bag && !s.job && s.bagOffer?.ids.length >= 2, next: ['bag', 'dispatch', 'plan', 'end'] },
+  plan:     { card: 'where next: a plain job, a big one, or the kiosk',
+    holds: s => !!s.bag && !s.job && s.plan?.length === 2, next: ['bag', 'detour', 'story', 'route', 'halt', 'end'] },
   end:      { card: null, holds: () => true, next: [] },
 };
 // Which state a run is in: the precedence card() always had, written once.
 export function stateOf(s) {
   if (s.phase === 'end') return 'end';
-  if (s.phase === 'perk' || s.phase === 'detour' || s.phase === 'place') return s.phase;
+  if (['perk', 'detour', 'place', 'bag', 'plan'].includes(s.phase)) return s.phase;
   if (s.phase === 'dispatch') return s.fork ? 'fork' : s.offer?.brief ? 'errand' : 'dispatch';
   if (s.pending) return 'story';
   return s.phase === 'halt' ? 'halt' : 'route';
@@ -645,7 +716,7 @@ export function check(net, s) {
   if (jobIndex(s) > s.target + (s.run.detours ? 2 : 1) || s.late > s.done || s.strikes > s.late + (s.run.detours ? s.sold + s.lost : 0)) bad.push('the counts disagree');
   if ((s.phase === 'end') !== (st === 'end')) bad.push('end is not the end');
   const c = st === 'end' ? null : card(net, s);
-  if (c && !(c.options.length === 3 || (st === 'route' && (isSealed(s) || c.options.length === 1)))) bad.push(`${st}: ${c.options.length} buttons`);
+  if (c && !(c.options.length === 3 || (st === 'route' && (isSealed(s) || c.options.length === 1)) || (c.why === 'kiosk' && c.options.length === 2))) bad.push(`${st}: ${c.options.length} buttons`);
   if (c && c.options.some(o => !Number.isFinite(o.price) || (o.way && !isSealed(s) && !Number.isFinite(o.way.total)) || /Infinity|NaN/.test(`${o.label} ${JSON.stringify(o.stakes)}`))) bad.push(`${st}: a number that is not one`);
   if (c && new Set(c.options.map(o => o.label)).size !== c.options.length) bad.push(`${st}: the same button twice`);
   return bad;
@@ -681,6 +752,8 @@ function perkThird(s) {
 }
 function cardFor(net, s, st) {
   if (st === 'end') return null;
+  if (st === 'bag') return bagCard(s);
+  if (st === 'plan') return planCard(net, s);
   if (st === 'perk') return { kind: 'perk', mood: 'opportunity', text: s.run.moped ? `Job ${s.done} of ${s.target} done. Put something on.` : s.run.endless ? `Job ${s.done} done. Pick one for the rest of the shift.` : `Job ${s.done} of ${s.target} done. Pick one for the rest of the ${s.run.mission ? 'errand' : 'shift'}.`,
     options: [...s.perkOffer.map(id => ({ label: PERKS[id].name, price: 0, perk: id, stakes: { sure: [PERKS[id].line] } })), perkThird(s)] };
   if (st === 'fork') return { kind: 'dispatch', mood: MOODS_FOR.dispatch, text: s.run.mission ? 'Two errands for the next job. Pick one.' : 'Two jobs come in at once. Pick one.', mission: !!s.run.mission, fork: true,
@@ -690,6 +763,10 @@ function cardFor(net, s, st) {
       options: [{ label: o.rival ? 'Race her' : 'Take it', price: 0, stakes: o.rival ? { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } : { sure: [`€${o.fee}`] } },
         { label: 'Take it slow', price: 0, stakes: { sure: [`€${Math.round(o.fee * SLOW.fee)}`, `clock ×${SLOW.clock}`] } }, thirdDispatch(o, s, net)] }; }
   if (st === 'dispatch') { const o = s.offer;
+    if (o.boss) { const B = Bag.BOSSES[o.boss], express = thirdDispatch(o, s, net);
+      return { kind: 'dispatch', mood: 'warning', boss: o.boss, at: 'The last job', text: `${B.name[0]}, for ${net.name(o.to)}. ${B.rule[0]}`, fee: o.fee, rival: !!o.rival, options: o.rival
+        ? [{ label: 'Race her', price: 0, stakes: { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×${Bag.RACE.won}`], lose: [`×${Bag.RACE.lost}`] } }, { label: 'Let her go first', price: 0, stakes: { sure: [`€${Math.round(o.fee * 0.6)}`] } }, express]
+        : [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Take it slow', price: 0, stakes: { sure: [`€${Math.round(o.fee * SLOW.fee)}`, `clock ×${SLOW.clock}`] } }, express] }; }
     const base = o.sealed ? 'A sealed parcel. No address, only a sticker.' : o.regular ? `${cargoWord(o.cargo)} for ${o.regular.name} at ${net.name(o.to)}.` : `${cargoWord(o.cargo)} for ${net.name(o.to)}.`;
     if (o.rival) return { kind: 'dispatch', mood: 'warning', text: `${base} The other courier wants it too.`, fee: o.fee, rival: true,
       options: [{ label: 'Race her', price: 0, stakes: { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } }, { label: 'Let her have it', price: REROLL_S, skip: true, stakes: { sure: ['−0.1 ★'] } }, thirdDispatch(o, s, net)] };
@@ -705,7 +782,7 @@ function cardFor(net, s, st) {
   const opts = s.options || [];
   // nowhere this parcel may go from here (a dead end for its rules): the next
   // one is always a way on, so the card never strands the courier
-  const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, ...(waits(net, s, o) ? { mob: true } : {}), way: wayOf(s, o), tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'moped' ? null : o.kind === 'bike' ? { sure: ['free'] } : o.kind === 'back' ? { sure: [`${mins(o.total)} to the drop`, `no €${s.detour.cut}`] } : null }))
+  const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, ...(waits(net, s, o) ? { mob: true } : {}), way: wayOf(s, o), ...(s.bag ? { bag: bagFor(s, o) } : {}), tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'moped' ? null : o.kind === 'bike' ? { sure: ['free'] } : o.kind === 'back' ? { sure: [`${mins(o.total)} to the drop`, `no €${s.detour.cut}`] } : null }))
     : [{ label: 'Wait for the next one', price: STUCK_S, way: wayOf(s, { to: null, total: STUCK_S + goingTo(net, s).after(s.at, STUCK_S) }), stakes: null }];
   const text = s.detour?.on && s.detour.fresh ? fill(s, detourOf(s).word) : s.detour?.on ? `${detourOf(s).short}: ${s.detour.toName}. Then ${s.job.toName}.` : s.job.sealed && !s.job.sealed.revealed ? `A sealed parcel. Ride the ${s.job.sealed.family}.` : `${cargoWord(s.job.cargo)} for ${net.name(s.job.to)}.`;
   return { kind: 'route', mood: MOODS_FOR.route, at: net.name(s.at), text, options };
@@ -737,12 +814,12 @@ function apply(net, s, e, how, odds = null) {
     // without it a sale was free money on any clock with room in it
     s.score += e.sell; s.sold++; s.streak = 0; if (s.run.detours) strike(s); else s.trust = Math.round(s.trust * SALE_TRUST * 1000) / 1000;   // on a run with side tracks a sold parcel is a strike instead
     s.seen.push({ contents: s.job.contents, how: 'sold' }); r.sold = { contents: s.job.contents, cash: e.sell, trust: s.trust };
-    s.job = null; s.options = null; if (s.run.detours) s.detour = null; if (s.phase !== 'end') dispatch(net, s);
+    s.job = null; s.options = null; if (s.run.detours) s.detour = null; if (s.phase !== 'end') (s.bag ? next : dispatch)(net, s);
   }
   if (e.lost && s.job && s.mods.found) { s.mods.found = 0; r.say = FOUND; r.chips = ['parcel back']; r.found = true; return r; }   // the dog's nose, once
   if (e.lost && s.job) {                                   // the parcel is gone, and the job with it
     s.lost++; s.streak = 0; s.seen.push({ contents: s.job.contents, how: 'lost' }); r.lost = { contents: s.job.contents };
-    s.job = null; s.detour = null; s.options = null; if (s.phase !== 'end') { strike(s); if (s.phase !== 'end') dispatch(net, s); }
+    s.job = null; s.detour = null; s.options = null; if (s.phase !== 'end') { strike(s); if (s.phase !== 'end') (s.bag ? next : dispatch)(net, s); }
   }
   return r;
 }
@@ -769,26 +846,43 @@ export function lineOf(s) {
     if (e.mark) marks.push({ ...e.mark, at: e.at, node: e.mark.how === 'missed' ? e.mark.place : e.to || e.node }); }
   return { stops, marks };
 }
+// a job taken: its fee, its clock, and the first moment of it
+function takeJob(net, s, out, { fee = 1, clock = 1, all = false } = {}) {
+  s.job = { ...s.offer, fee: Math.round(s.offer.fee * fee), startedAt: s.clock, limit: limitOf(s, s.offer, clock), mult: 1, known: false, toName: net.name(s.offer.to), ...(all ? { express: true } : {}) }; s.offer = null;
+  if (!s.job.rival) delete s.job.rival;
+  if (s.job.rival) s.job.rival.until = s.clock + s.job.rival.eta;
+  if (s.bag) { s.job.rides = 0; s.job.hops = 0; if (out.express) s.job.hot = true; if (s.job.boss) s.boss.gone = true; if (s.job.boss === 'mayor') s.job.limit = Math.round(s.job.limit * Bag.BOSSES.mayor.clock); }
+  return nextMoment(net, s, out, 'stop');
+}
 function step(net, s, i) {
   const c = card(net, s); if (!c) return { error: 'the run is over' };
   const opt = c.options[i]; if (!opt) return { error: 'no such option' };
   const out = { kind: c.kind, price: opt.price, label: opt.label };
   s.log.push({ at: s.clock, kind: c.kind, label: opt.label, price: opt.price });
+  if (c.kind === 'bag') { const why = s.bagOffer.why;
+    if (opt.cost) { s.score -= opt.cost; out.cost = opt.cost; }
+    if (opt.thing) { s.bag.push(opt.thing); Bag.ITEMS[opt.thing].apply?.(s); if (Bag.ITEMS[opt.thing].met) PERKS[opt.thing].apply(s); out.thing = opt.thing; }
+    else if (opt.coffee) { s.strikes--; out.coffee = true; } else if (opt.cash) { s.score += opt.cash; out.cash = opt.cash; }
+    out.why = why; s.bagOffer = null;
+    if (why === 'pack') dispatch(net, s); else if (why === 'kiosk') s.phase = 'dispatch'; else next(net, s);
+    return out; }
+  if (c.kind === 'plan') { let k = i; const [a, b] = s.plan;
+    if (i === 2 && opt.kiosk) { s.plan = null; s.offer = a; out.kiosk = true; if (!openBag(s, 'kiosk')) s.phase = 'dispatch'; return out; }
+    if (i === 2) { k = Math.floor(rand(s) * 2); s.score += COIN_CASH; out.coin = k; }
+    s.offer = k ? b : a; s.plan = null; out.kind = 'dispatch'; return takeJob(net, s, out, { clock: k && b.hurry ? Bag.BIG.clock : 1, all: !!(k && b.hurry) }); }
   if (c.kind === 'dispatch') {
     // a fork chosen: that errand is the job, and its event takes the job's card slot
     let fee = 1, clock = 1;
     if (c.fork) { const k = i === 2 ? Math.floor(rand(s) * 2) : i;   // a coin tossed: one of the two, and a coin's worth
       if (i === 2) { s.score += COIN_CASH; out.coin = k; }
       s.offer = s.fork[k]; s.fork = null; if (s.offer.step) { const ok = cardsOf(s.offer.step, s); if (ok.length) slot(s, pickOf(s, ok), s.done + s.sold); } i = 0; }
-    if (i === 1 && !c.mission) { s.skips++; s.log.at(-1).skip = true; if (s.offer.rival) s.yielded = true;   // (v3.31) she has it: no more race this shift
+    if (c.boss && i === 1) { if (s.offer.rival) { fee = 0.6; s.offer = { ...s.offer, rival: null }; } else { fee = SLOW.fee; clock = SLOW.clock; out.slow = true; } }   // the last job is not skipped
+    else if (i === 1 && !c.mission) { s.skips++; s.log.at(-1).skip = true; if (s.offer.rival) s.yielded = true;   // (v3.31) she has it: no more race this shift
       advance(s, REROLL_S); if (s.phase !== 'end') dispatch(net, s, s.offer.to); return out; }
-    if (i === 1) { fee = SLOW.fee; clock = SLOW.clock; out.slow = true; }   // a mission's errand, taken slow
+    if (i === 1 && !c.boss) { fee = SLOW.fee; clock = SLOW.clock; out.slow = true; }   // a mission's errand, taken slow
     if (i === 2 && s.offer.rival) { advance(s, opt.price); s.score = Math.max(0, s.score - COFFEE); s.offer = { ...s.offer, rival: null }; out.coffee = true; if (s.phase === 'end') return out; }
     else if (i === 2) { fee = expressOf(s).fee; clock = expressOf(s).clock; out.express = true; }
-    s.job = { ...s.offer, fee: Math.round(s.offer.fee * fee), startedAt: s.clock, limit: limitOf(s, s.offer, clock), mult: 1, known: false, toName: net.name(s.offer.to), ...(s.run.detours && out.express ? { express: true } : {}) }; s.offer = null;
-    if (!s.job.rival) delete s.job.rival;
-    if (s.job.rival) s.job.rival.until = s.clock + s.job.rival.eta;
-    return nextMoment(net, s, out, 'stop');
+    return takeJob(net, s, out, { fee, clock, all: !!(s.run.detours && out.express) });
   }
   if (c.state === 'detour') return answerOffer(net, s, out, i);
   if (c.state === 'place') { const o = placeOptions(s)[i];
@@ -797,14 +891,14 @@ function step(net, s, i) {
     // they know you now, however it goes; the first time, what they open is yours
     if (opensNew(s, d)) out.opened = d.opens.perk ? { perk: d.opens.perk, name: PERKS[d.opens.perk].name } : { detour: d.opens.detour, name: errandName(d.opens.detour) };
     s.met[d.id] = (s.met[d.id] || 0) + 1; s.keep.met = { ...s.met }; s.cold = s.cold.filter(x => x !== d.id); s.keep.cold = [...s.cold];
-    out.reveal = apply(net, s, e, how, o.risk?.odds || null); out.detour = 'there';
+    out.reveal = apply(net, s, e, how, o.risk?.odds || null); out.detour = 'there'; earn(s, out, { on: 'errand' }); if (o.risk && how === 'win') earn(s, out, { on: 'win' });
     s.detour = null;                                       // the pin goes out; the drop is next
     if (s.failed) { out.end = true; out.failed = true; }
     return s.job ? nextMoment(net, s, out, 'stop', true) : out; }
   if (c.kind === 'story') { const p = s.pending, o = eligible(p.card, s)[i];
     s.pending = null; if (p.card.is && s.job) s.job.contents = p.card.is; advance(s, opt.price);
     const { e, how } = o.risk ? roll(s, o) : { e: { ...o, time: 0 }, how: 'sure' };
-    out.reveal = apply(net, s, e, how, o.risk?.odds || null);
+    out.reveal = apply(net, s, e, how, o.risk?.odds || null); if (!s.failed) { earn(s, out, { on: 'people' }); if (o.risk && how === 'win') earn(s, out, { on: 'win' }); }
     // what the city remembers: across runs (`keep`), and for the rest of this
     // one (`set`: its callback takes the next job's card slot)
     Object.assign(s.keep, p.card.keep || {}, o.keep || {});
@@ -837,11 +931,12 @@ function step(net, s, i) {
   if (isSealed(s) && hop.line?.family === s.job.sealed.family) { s.job.sealed.revealed = true; out.unsealed = { family: hop.line.family, stop: s.job.toName }; }
   if (hop.kind === 'moped') { s.chill = hop.chill; Object.assign(s.hop, { way: hop.way, warm: hop.warm, indoors: hop.indoors }); if (hop.indoors) out.indoors = INDOORS.en; }
   if (hop.cash) s.score = Math.max(0, s.score + hop.cash);   // a taxi is paid for
+  if (s.bag) { const e = wayEvent(s, hop), cut = layer(s, hop); if (e) { earn(s, out, e); s.job.hops++; if (hop.kind === 'ride') s.job.rides++; } if (cut) { s.job.fee -= cut; out.layer = cut; } }
   advance(s, hop.price); if (s.phase === 'end') return out;
   if (s.mob) s.mob = { ...walked(net, s.mob, s.clock, aim(s)), here: mob };
   s.at = hop.to; if (s.detour?.on) s.detour.hops++;
   // the weather's stakes on a walk land on the way
-  if (hop.risk && !s.mods?.dry) { const { e, how } = roll(s, hop); out.reveal = apply(net, s, e, how, hop.risk.odds); if (s.phase === 'end') return out; }
+  if (hop.risk && !s.mods?.dry) { const { e, how } = roll(s, hop); out.reveal = apply(net, s, e, how, hop.risk.odds); if (how === 'win') earn(s, out, { on: 'win' }); if (s.phase === 'end') return out; }
   // a card that happens aboard (or on foot) plays out before the doors open
   const due = hop.kind === 'moped' ? dueCard(s, 'road') : hop.kind === 'walk' || hop.kind === 'ride' ? dueCard(s, hop.kind === 'walk' ? 'walking' : 'aboard') : null;   // a lift is too quick for a story
   if (due) { s.pending = { card: due.card, thenArrive: true }; s.used.add(due.card.id); out.story = true; return out; }
@@ -866,7 +961,7 @@ function arrive(net, s, out) {
     pay = pay * s.job.mult;
     // the race (the rival), the regular's tip and standing, the sealed note
     let race = null, tip = 0;
-    if (s.job.rival) { race = s.clock <= s.job.rival.until ? 'won' : 'lost'; pay *= race === 'won' ? 1.3 : 0.6; }
+    if (s.job.rival) { race = s.clock <= s.job.rival.until ? 'won' : 'lost'; pay *= s.job.boss ? Bag.RACE[race] : race === 'won' ? 1.3 : 0.6; }
     if (s.job.regular) { const id = s.job.regular.id, st = standingOf(s.standing, id); tip = late ? 0 : tipFor(s.job.fee, st);
       s.standing[id] = Math.max(0, Math.min(MAX_STANDING, st + (late ? -1 : 1))); s.keep.regulars = { ...(s.keep.regulars || {}), [id]: s.standing[id] }; }
     if (s.job.sealed) s.keep.notes = (s.keep.notes || 0) + 1;
@@ -875,6 +970,9 @@ function arrive(net, s, out) {
     if (s.run.moped) s.been = [...(s.been || []), s.at];
     s.score += pay; s.done++; s.results.push(late ? 'late' : 'ok'); s.seen.push({ contents: s.job.contents, how: 'delivered' });
     out.delivered = { to: s.job.to, late, over: Math.max(0, took - s.job.limit), took, pay, contents: s.job.contents, mult: s.job.mult, race, eta: s.job.rival?.eta ?? null, tip, regular: s.job.regular?.name || null, sealed: !!s.job.sealed };
+    const { big, boss } = s.job, won = !late && race !== 'lost';
+    if (s.bag) { const e = { on: 'drop', late, left: s.job.limit - took, hot: !!(s.job.hot || big || race), nth: s.done, strikes: s.strikes, stars: starsOf(out.delivered) }, at = out.bag?.length || 0, n = earn(s, out, e); if (n) { out.delivered.bag = n; out.delivered.pops = out.bag.splice(at); }
+      if (boss) { s.boss.beat = won; out.delivered.boss = boss; out.delivered.beat = won; } }
     if (s.halt && s.halt.startDone != null && s.done >= s.halt.startDone + s.halt.recoverJobs) s.halt.lifted = true;
     s.job = null;
     // strikes: an errand someone waits on is lost on the second late drop (a run
@@ -883,6 +981,7 @@ function arrive(net, s, out) {
     if (maxStrikes && late && ++s.strikes >= maxStrikes) { s.phase = 'end'; s.failed = true; out.end = true; out.failed = true; out.delivered.strike = s.strikes; return out; }
     if (maxStrikes && late) out.delivered.strike = s.strikes;
     if (s.done >= s.target) { s.phase = 'end'; out.end = true; return out; }
+    if (s.bag) { afterJob(net, s, big && won); return out; }
     // between a mission's jobs, the draft: two of the pool you do not have yet
     if (s.run.mission || s.run.perks) { const pool = [...new Set([...(s.run.perkPool || perkPool(0)), ...openedPerks(s.met)])].filter(p => !s.perks.includes(p));
       // (v3.30) a trade-off the long shift opened is never the first button beside a plain perk:

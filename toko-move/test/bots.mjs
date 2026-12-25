@@ -26,6 +26,7 @@
 // A bot reads what a person can: a sealed parcel has no time to its drop on the
 // buttons, so the careful ones look for the line the sticker names.
 import { ODDS } from '../js/cards.js';
+import { ITEMS } from '../js/bag.js';
 
 const least = (list, f) => list.map((x, i) => [f(x, i), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][1];
 const sells = o => /job gone/.test(`${o.stakes?.sure} ${o.stakes?.win} ${o.stakes?.lose}`);
@@ -63,7 +64,16 @@ const planned = (c, s) => side.offer(c) ? (c.options[1].way.late ? 0 : 1)
 const pinWorth = (c, s) => { const p = o => ODDS[o.stakes?.odds] ?? 1, eur = xs => (xs || []).reduce((a, x) => a + (/^\+€(\d+)/.test(x) ? +x.slice(2) : /parcel gone/.test(x) ? -(s.job?.fee || 0) : 0), 0);
   return least(c.options, o => -(o.stakes?.odds ? p(o) * eur(o.stakes.win) + (1 - p(o)) * eur(o.stakes.lose) : eur(o.stakes?.sure))); };
 
+// THE BAG (v5.0): the careful ones take the first thing, a plain job, and nothing from the kiosk but a coffee
+const bagPlain = c => { const k = c.options.findIndex(o => o.coffee); return c.why === 'kiosk' ? (k >= 0 ? k : c.options.length - 1) : 0; };
+// a BUILDER has a colour: it takes things of it, takes the way that pays the bag while the clock allows, and says yes to a big job it can make
+const wanted = colour => c => least(c.options, o => (o.thing ? (ITEMS[o.thing].c === colour ? 0 : ITEMS[o.thing].c === 'gold' ? 1 : 3) : o.coffee ? 0.5 : o.cash ? 2 : 4) + (o.cost || 0) / 100);
+const payingWay = (c, s) => { const ways = c.options.map((o, i) => ({ o, i })).filter(({ o }) => !isLift(o) && !isBack(o) && !o.way?.late && (o.way?.total == null || o.way.total < 0.85 * Math.max(1, s.job.limit - (s.clock - s.job.startedAt)))), best = quickest(c, s, false);
+  if (!ways.length || s.job?.sealed && !s.job.sealed.revealed) return best;
+  return ways[least(ways, ({ o, i }) => -(o.bag || 0) * 60 + (o.way?.total ?? 1e6) / 60 + (i === best ? -1 : 0))].i; };
+
 const careful = ({ lifts = false, route = null } = {}) => (c, s) =>
+  c.kind === 'bag' ? bagPlain(c) : c.kind === 'plan' ? 0 :
   side.offer(c) || side.there(c) ? 0
     : c.kind === 'route' ? (route ? route(c, s) : quickest(c, s, lifts))
     : c.kind === 'perk' ? draft(TIME)(c)
@@ -78,16 +88,18 @@ export const BOTS = {
   planner: (c, s) => planned(c, s) ?? careful()(c, s),
   // careful with everything but the errands: always yes, never back, whatever is worth most at the pin
   yes: (c, s) => side.offer(c) ? 1 : side.there(c) ? pinWorth(c, s) : c.kind === 'route' ? quickest(c, s, false) : careful()(c, s),
-  greedy: (c, s) => side.offer(c) ? 1 : side.there(c) ? pinWorth(c, s) : c.kind === 'route' ? quickest(c, s, false)
+  greedy: (c, s) => c.kind === 'bag' ? least(c.options, o => (o.tier ? 0 : o.thing ? 1 : 2)) : c.kind === 'plan' ? 1 : side.offer(c) ? 1 : side.there(c) ? pinWorth(c, s) : c.kind === 'route' ? quickest(c, s, false)
     : c.kind === 'perk' ? draft(CASH)(c)
     : c.kind === 'story' ? least(dealt(s), o => -worth(o, s))
     : c.fork ? least(s.fork, o => -o.fee)
     : c.kind === 'halt' || c.rival ? 0 : 2,
-  nosy: (c, s) => { if (side.offer(c)) return 1; if (side.there(c)) return 2; if (side.way(c) >= 0) return fitsNow(c, s) ? quickest(c, s, false) : side.way(c);
+  nosy: (c, s) => { if (c.kind === 'bag' && c.why === 'kiosk') return 0; if (side.offer(c)) return 1; if (side.there(c)) return 2; if (side.way(c) >= 0) return fitsNow(c, s) ? quickest(c, s, false) : side.way(c);
      const shiny = ['very', 'special'].map(t => c.options.findIndex(o => o.tier === t)).find(i => i >= 0);
     return shiny ?? (c.kind === 'route' ? quickest(c, s, false) : c.kind === 'halt' ? 0 : c.options.length - 1); },
   left: () => 0,
-  reader: c => side.offer(c) || side.there(c) ? 0 : c.kind === 'route' && c.options[0].hop ? least(c.options, o => o.hop.total + Math.max(0, -(o.hop.cash || 0)) * 25)
+  ...Object.fromEntries(['walk', 'ride', 'people', 'nerve'].map(k => [`build-${k}`, (c, s) => c.kind === 'bag' ? wanted(k)(c) : c.kind === 'plan' ? (c.options[1].way && !c.options[1].way.late && !c.options[1].stakes.odds ? 1 : c.options[2].kiosk && s.score > 25 ? 2 : 0)
+    : side.offer(c) || side.there(c) ? planned(c, s) : c.kind === 'route' ? (planned(c, s) ?? payingWay(c, s)) : k === 'nerve' && c.kind === 'story' ? least(dealt(s), o => -worth(o, s) - (o.risk ? 4 : 0)) : careful()(c, s)])),
+  reader: c => c.kind === 'bag' ? bagPlain(c) : c.kind === 'plan' ? 0 : side.offer(c) || side.there(c) ? 0 : c.kind === 'route' && c.options[0].hop ? least(c.options, o => o.hop.total + Math.max(0, -(o.hop.cash || 0)) * 25)
     : c.kind === 'story' || c.kind === 'halt' ? least(c.options, o => o.price + (sells(o) ? 1e6 : 0)) : 0,
 };
 

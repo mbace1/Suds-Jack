@@ -12,7 +12,7 @@
 //   · a reader finishes every mission; a left-tapper collects strikes
 //   · the wallet is a three-button choice card, handing it in brings its owner
 //     back on a later job
-//   · the save: the first mission opens with EASY, each after the one before,
+//   · the save: the first mission opens with MORNING, each after the one before,
 //     and a finished mission adds a perk to the pool
 //   · and the four runs deal exactly what they dealt before missions existed
 //
@@ -103,7 +103,7 @@ ok(wr.every(r => r.cards[0] === 'wallet') && wr.some(r => r.cards.includes('wall
 
 // the save
 const mem = new Map(), st = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
-ok(M.missionOpen('aino', M.loadMissions(st), true) && !M.missionOpen('aino', M.loadMissions(st), false) && !M.missionOpen('wallet', M.loadMissions(st), true), 'the first mission opens with EASY, the next is locked');
+ok(M.missionOpen('aino', M.loadMissions(st), true) && !M.missionOpen('aino', M.loadMissions(st), false) && !M.missionOpen('wallet', M.loadMissions(st), true), 'the first mission opens with MORNING, the next is locked');
 const rec = M.recordMission('aino', { done: true, score: 40 }, st);
 ok(rec.opened === 'wallet' && rec.perk === 'coin' && M.missionOpen('wallet', M.loadMissions(st), true) && M.perkPool(M.doneCount(M.loadMissions(st))).includes('coin'), 'finishing it opens the next and puts a new perk in the pool');
 ok(M.recordMission('aino', { done: true, score: 10 }, st).perk === null && M.loadMissions(st).aino.best === 40, 'a second finish opens nothing new and keeps the best');
@@ -114,6 +114,6 @@ const before = R.RUNS.map(r => { const s = J.newRun(net, r, 1234); return [s.at,
 ok(before.every(x => !x.includes('undefined')) && R.RUNS.every(r => r.perks && J.newRun(net, r, 1).perks.length === 0 && !J.newRun(net, r, 1).picks),
   'every run drafts perks, starts with none, and has no mission steps');
 ok(J.strikesOf(R.BY_ID.easy) === 0 && J.strikesOf(R.BY_ID.medium) === 3 && J.strikesOf(R.BY_ID.hard) === 3 && J.strikesOf(R.BY_ID.night) === 2 && J.strikesOf({ mission: M.MISSIONS[0] }) === M.STRIKES,
-  'strikes: none on EASY, three on MEDIUM and HARD, two at NIGHT, two on a mission');
+  'strikes: none on MORNING, three on DAY and AFTERNOON, two at NIGHT, two on a mission');
 ok(M.MISSIONS.every(m => { const r = M.missionRun(R.BY_ID[m.base || 'medium'], m); return !r.march && !r.forks && !r.halt; }), 'a mission takes none of its base run\'s march, forks or halt');
 console.log(`missions: ${n} checks passed`);

@@ -32,14 +32,14 @@ const server = http.createServer((req, res) => {
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log(`  ok   ${name}`); } else { fail++; console.log(`  FAIL ${name}${extra ? ' — ' + extra : ''}`); } };
 
-// The real-time ladder (EASY on a fresh shift — since v3.0 behind ?classic;
+// The real-time ladder (MORNING on a fresh shift — since v3.0 behind ?classic;
 // the bare address is the card journey, which test/play.cjs plays) and two
 // fixed classic shifts.
 // (v3.28) The ladder's shift is PINNED. It was a fresh random shift each run, and
-// EASY deals one event card a shift: on about one shift in four a stranger who
-// only taps finishes before it comes up (pinned EASY shifts 1, 3, 4 meet it,
+// MORNING deals one event card a shift: on about one shift in four a stranger who
+// only taps finishes before it comes up (pinned MORNING shifts 1, 3, 4 meet it,
 // shift 2 does not), so the check below failed a full gate run one time in
-// three with nothing wrong. A pinned EASY shift still catches what the check is
+// three with nothing wrong. A pinned MORNING shift still catches what the check is
 // for (v2.72: a card waiting to be walked to blocked every card behind it).
 // v3.31: the weekday network. Shifts 2 to 8 deliver first in 3 to 8 minutes, as before;
 // shift 1's first job is now a long one (30 min for someone who only taps), so the

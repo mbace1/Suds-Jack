@@ -12,8 +12,8 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log(`ok   ${m}`)
 const net = J.network(buildRealHelsinki(JSON.parse(fs.readFileSync(new URL('../cities/helsinki.json', import.meta.url), 'utf8'))));
 const mem = () => { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); } }; };
 
-// ── beside the ladder, open after MEDIUM
-ok(ORDER.join() === 'easy,medium,hard,night' && !RUNS.includes(HARDLIFE) && BESIDE.join() === String(LONG) && BY_ID.hardlife === HARDLIFE, 'the ladder is the four it was; HARD LIFE is parked: in the code, not on the title');
+// ── beside the ladder, open after DAY
+ok(ORDER.join() === 'easy,medium,hard,evening,night' && !RUNS.includes(HARDLIFE) && BESIDE.join() === String(LONG) && BY_ID.hardlife === HARDLIFE, 'the ladder is the day, morning to night; HARD LIFE is parked: in the code, not on the title');
 { const s = mem(); record('easy', { delivered: 3, target: 3, late: 0, score: 10 }, s); const r = record('medium', { delivered: 4, target: 4, late: 0, score: 10 }, s); ok(!r.opened.includes('hardlife'), 'and nothing announces it'); }
 const st = (score, delivered = 6) => starsFor(HARDLIFE, { delivered, target: 6, late: 1, score });
 ok(st(-3) === 1 && st(0) === 2 && st(HARDLIFE.par) === 3 && st(40, 5) === 0, 'its stars are about the money: delivered it all, paid the moped, and some left');

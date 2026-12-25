@@ -1,19 +1,19 @@
 // THE LADDER, PLAYED (v2.73, runs.js; owner: "Easy, medium, hard and night
 // runs. Each unlocked after the easier is completed").
 //
-// A new player arrives at the bare address and sees four runs with one open;
-// they play EASY the way test/stranger.cjs plays — tap the first job, CATCH
+// A new player arrives at the bare address and sees five runs with one open;
+// they play MORNING the way test/stranger.cjs plays — tap the first job, CATCH
 // when it lights, GET OFF when it lights, answer any card — and the end card
-// says COMPLETE, gives stars and opens MEDIUM, whose NEXT button is how they
+// says COMPLETE, gives stars and opens DAY, whose NEXT button is how they
 // get there. No debug hook moves the courier; the save is SEEDED only to stand
 // a player further up the ladder, never to play for them.
 //
 // It holds, on the screen:
-//   · a new player: EASY lit and open, three runs locked and inert, no daily,
+//   · a new player: MORNING lit and open, three runs locked and inert, no daily,
 //     week or LIVE (those are NIGHT's reward)
-//   · EASY played out completes and opens MEDIUM, and NEXT goes there
+//   · MORNING played out completes and opens DAY, and NEXT goes there
 //   · each attempt is a fresh shift (owner: a new shift each time)
-//   · HARD is the rush at its peak with a family held from ~10 min; NIGHT is the
+//   · AFTERNOON is the rush at its peak with a family held from ~10 min; NIGHT is the
 //     night board from 23:00 with five jobs at twice the headway
 //   · clearing NIGHT opens the daily and the week
 //   · the ladder and the end card in Finnish
@@ -82,10 +82,10 @@ server.listen(0, '127.0.0.1', async () => {
       const c = await ctx(), page = await c.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e).slice(0, 140)));
       await boot(page, `${base}/toko-move/?classic`);
       let t = await title(page);
-      ok(`the bare address is the ladder: four runs, EASY first (${t.runs.map(r => r.id + (r.open ? '' : '🔒')).join(' ')})`, t.runs.map(r => r.id).join() === 'easy,medium,hard,night');
-      ok('a new player has EASY open and lit, and three runs locked', t.runs[0].open && t.runs[0].lit && t.runs.slice(1).every(r => !r.open && !r.href) && t.run === 'easy');
+      ok(`the bare address is the ladder: five runs, MORNING first (${t.runs.map(r => r.id + (r.open ? '' : '🔒')).join(' ')})`, t.runs.map(r => r.id).join() === 'easy,medium,hard,evening,night');
+      ok('a new player has MORNING open and lit, and the rest locked', t.runs[0].open && t.runs[0].lit && t.runs.slice(1).every(r => !r.open && !r.href) && t.run === 'easy');
       ok('every run row is a 44px target', t.runs.every(r => r.h >= 44), JSON.stringify(t.runs.map(r => r.h)));
-      ok(`EASY asks for three jobs (${t.goal})`, t.target === 3 && /^Three deliveries/.test(t.goal));
+      ok(`MORNING asks for three jobs (${t.goal})`, t.target === 3 && /^Three deliveries/.test(t.goal));
       ok(`no daily, week or LIVE before NIGHT is cleared (${JSON.stringify(t.links)})`, !t.links.dailyLink && !t.links.weekLink && !t.links.liveLink);
       const before = page.url(); await page.tap('#mutRow .run[data-run="night"]').catch(() => {}); await page.waitForTimeout(300);
       ok('tapping a locked run does nothing', page.url() === before);
@@ -93,31 +93,31 @@ server.listen(0, '127.0.0.1', async () => {
       const seeds = new Set([t.seed]);
       for (let i = 0; i < 3; i++) { await boot(page, `${base}/toko-move/?classic`); seeds.add((await title(page)).seed); }
       ok(`each attempt is a fresh shift (${[...seeds].join(', ')})`, seeds.size >= 3 && (await title(page)).kind === 'run');
-      // EASY, played out by tapping
+      // MORNING, played out by tapping
       const end = await playOut(page);
       const card = await page.evaluate(() => ({ t: document.getElementById('endTitle').textContent, stars: document.querySelector('.runStars')?.textContent || '', opened: [...document.querySelectorAll('.runOpened')].map(e => e.textContent), next: document.getElementById('nextRun')?.textContent || null, again: document.getElementById('again').textContent }));
-      ok(`EASY played by tapping only ends complete (${end ? `${end.index}/${end.target}` : 'never'}, "${card.t}")`, !!end && end.index >= 3 && card.t === 'EASY COMPLETE');
+      ok(`MORNING played by tapping only ends complete (${end ? `${end.index}/${end.target}` : 'never'}, "${card.t}")`, !!end && end.index >= 3 && card.t === 'MORNING COMPLETE');
       ok(`stars on the end card (${card.stars})`, /^★+☆*$/.test(card.stars) && card.stars.length === 3 && card.stars.includes('★'));
-      ok(`MEDIUM opens, and the loud button goes there (${card.opened.join(' | ')} · ${card.next})`, card.opened.includes('MEDIUM IS OPEN') && card.next === 'NEXT · MEDIUM');
-      ok(`trying again is offered as a new shift (${card.again})`, /EASY AGAIN · A NEW SHIFT/.test(card.again));
+      ok(`DAY opens, and the loud button goes there (${card.opened.join(' | ')} · ${card.next})`, card.opened.includes('DAY IS OPEN') && card.next === 'NEXT · DAY');
+      ok(`trying again is offered as a new shift (${card.again})`, /MORNING AGAIN · A NEW SHIFT/.test(card.again));
       await Promise.all([page.waitForNavigation(), page.tap('#nextRun')]); await ready(page);
       t = await title(page);
-      ok(`NEXT opens MEDIUM: lit, four jobs (${t.run}, ${t.target})`, t.run === 'medium' && t.target === 4 && t.runs[1].lit && t.runs[1].open && !t.runs[2].open);
-      ok(`EASY wears its stars on the ladder`, await page.evaluate(() => /★/.test(document.querySelector('#mutRow .run[data-run="easy"] .runS')?.textContent || '')));
+      ok(`NEXT opens DAY: lit, four jobs (${t.run}, ${t.target})`, t.run === 'medium' && t.target === 4 && t.runs[1].lit && t.runs[1].open && !t.runs[2].open);
+      ok(`MORNING wears its stars on the ladder`, await page.evaluate(() => /★/.test(document.querySelector('#mutRow .run[data-run="easy"] .runS')?.textContent || '')));
       ok('no page errors (new player)', !errs.length, errs.slice(0, 2).join(' | '));
       await c.close();
     }
-    // ── HARD and NIGHT keep their promises
+    // ── AFTERNOON and NIGHT keep their promises
     {
       const c = await ctx(), page = await c.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e).slice(0, 140)));
       await page.goto(`${base}/toko-move/js/runs.js`);
       await seed(page, { easy: { done: true, stars: 2 }, medium: { done: true, stars: 1 } });
       await boot(page, `${base}/toko-move/?classic`);
       let t = await title(page);
-      ok(`after MEDIUM, the bare address plays HARD (${t.run}) and NIGHT is still locked`, t.run === 'hard' && t.runs[2].lit && !t.runs[3].open);
+      ok(`after DAY, the bare address plays AFTERNOON (${t.run}) and NIGHT is still locked`, t.run === 'hard' && t.runs[2].lit && !t.runs[4].open);
       const h = await page.evaluate(() => ({ rush: window.__tm.rushOn, load: window.__tm.rushLoad(), headway: window.__tm.liveNetwork.headwayMinutes?.TRAM, target: window.__tm.challenge.target, queue: (window.__tm.events.queue || []).filter(e => e.kind === 'disruption').map(e => [e.line, e.at, e.recoverJobs]) }));
-      ok(`HARD: the rush at its peak, 0.6× headway, five jobs (${h.load}, ${h.headway}, ${h.target})`, h.rush && h.load === 1 && Math.abs(h.headway - 4.5) < 1e-9 && h.target === 5);
-      ok(`HARD: one family halted from about ten minutes in (${JSON.stringify(h.queue)})`, h.queue.length === 1 && Math.abs(h.queue[0][1] - 400) < 5 && h.queue[0][2] === 2);
+      ok(`AFTERNOON: the rush at its peak, 0.6× headway, five jobs (${h.load}, ${h.headway}, ${h.target})`, h.rush && h.load === 1 && Math.abs(h.headway - 4.5) < 1e-9 && h.target === 5);
+      ok(`AFTERNOON: one family halted from about ten minutes in (${JSON.stringify(h.queue)})`, h.queue.length === 1 && Math.abs(h.queue[0][1] - 400) < 5 && h.queue[0][2] === 2);
       await seed(page, { easy: { done: true }, medium: { done: true }, hard: { done: true } });
       await boot(page, `${base}/toko-move/?classic&run=night`);
       t = await title(page);
@@ -142,12 +142,12 @@ server.listen(0, '127.0.0.1', async () => {
     {
       const c = await ctx(), page = await c.newPage();
       await boot(page, `${base}/toko-move/?classic&lang=fi`);
-      await page.evaluate(() => { for (const t of ['EASY COMPLETE', 'MEDIUM IS OPEN', 'NEXT · MEDIUM', 'TRY EASY AGAIN', 'EASY AGAIN · A NEW SHIFT', 'NOT YET', 'deliver all 3 to complete EASY', 'every job on time · 1,000 for the third star', 'every job delivered · some late', 'THE DAILY AND THE WEEK ARE OPEN']) { const p = document.createElement('p'); p.className = 'runProbe'; p.textContent = t; document.getElementById('feed').appendChild(p); } });
+      await page.evaluate(() => { for (const t of ['MORNING COMPLETE', 'DAY IS OPEN', 'NEXT · DAY', 'TRY MORNING AGAIN', 'MORNING AGAIN · A NEW SHIFT', 'NOT YET', 'deliver all 3 to complete MORNING', 'every job on time · 1,000 for the third star', 'every job delivered · some late', 'THE DAILY AND THE WEEK ARE OPEN']) { const p = document.createElement('p'); p.className = 'runProbe'; p.textContent = t; document.getElementById('feed').appendChild(p); } });
       await page.waitForTimeout(500);
       const r = await page.evaluate(() => ({ row: document.getElementById('mutRow').innerText.replace(/\s+/g, ' '), probes: [...document.querySelectorAll('.runProbe')].map(e => e.textContent), misses: [...(window.__tmLang?.misses || [])] }));
-      ok(`FI: the ladder (${r.row.slice(0, 90)})`, /TASOT/.test(r.row) && /HELPPO/.test(r.row) && /KESKITASO/.test(r.row) && /VAIKEA/.test(r.row) && /YÖ/.test(r.row) && /keikkaa/.test(r.row) && /aukeaa/.test(r.row));
+      ok(`FI: the ladder (${r.row.slice(0, 90)})`, /TASOT/.test(r.row) && /AAMU/.test(r.row) && /PÄIVÄ/.test(r.row) && /ILTAPÄIVÄ/.test(r.row) && /YÖ/.test(r.row) && /keikkaa/.test(r.row) && /aukeaa/.test(r.row));
       ok(`FI: the end card (${r.probes.slice(0, 4).join(' | ')})`, r.probes.every(p => !/[A-Z]{4,} (COMPLETE|IS OPEN|AGAIN)|deliver all|for the third star|some late|NOT YET|ARE OPEN/.test(p)) && /SUORITETTU/.test(r.probes[0]) && /ON AUKI/.test(r.probes[1]));
-      const mine = r.misses.filter(m => /EASY|MEDIUM|HARD|NIGHT|RUNS|jobs|to open|third star|COMPLETE/.test(m));
+      const mine = r.misses.filter(m => /MORNING|DAY|AFTERNOON|NIGHT|RUNS|jobs|to open|third star|COMPLETE/.test(m));
       ok('FI: nothing of the ladder left in English', !mine.length, mine.slice(0, 3).join(' | '));
       await c.close();
     }

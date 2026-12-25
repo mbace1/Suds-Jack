@@ -106,6 +106,8 @@ export const REVIEWS = {
 
 // ── the rules, each said once ──────────────────────────────────────────────
 export const TIPS = {
+  bag: P('Things of one colour make each other pay more.', 'Samanväriset saavat toisensa maksamaan enemmän.'),
+  big: P('A big one has less time, and brings a thing for the bag.', 'Isossa on vähemmän aikaa, ja siitä saa tavaran laukkuun.'),
   zombies: ZOMBIE_TIP,
   cold: P('The flakes are the cold. Full means six minutes indoors.', 'Hiutaleet ovat kylmyys. Täynnä: kuusi minuuttia sisällä.'),
   way: P('Minutes are to the door. The ring is how long you have.', 'Minuutit ovat perille asti. Rengas on aikasi.'),
@@ -181,6 +183,7 @@ export function reviewLine(s, r, n = s.reviews.length - 1) { const hot = r.stars
 export function tipFor(s, card, said = {}) {
   if (!card) return null;
   const strikes = s.run.strikes || 0, c = [
+    [card.kind === 'bag' && s.bag.length > 0, 'bag'], [card.kind === 'plan', 'big'],
     [s.strikes === 1 && strikes === 3 && card.kind === 'dispatch', 'strike'], [s.strikes === 1 && strikes === 2 && card.kind === 'dispatch', 'strike2'],
     [!!s.run.moped && card.kind === 'route' && said.way, 'cold'], [!!s.mob && card.kind === 'route' && said.way, 'zombies'], [card.kind === 'route' && !s.detour?.on, 'way'], [card.kind === 'dispatch' && !card.mission && !card.fork && s.reviews.length > 0, 'skip'],
     [card.state === 'detour', 'side'], [card.kind === 'halt', 'halt'], [card.kind === 'story' && card.options.some(o => o.stakes?.odds), 'odds']];
@@ -188,7 +191,7 @@ export function tipFor(s, card, said = {}) {
 }
 
 // Aino's story (cards.js `dispatch1`–`4`): the only thing the app has ever meant.
-export const isApp = card => !!card && (card.kind === 'dispatch' || card.kind === 'perk' || /^dispatch\d$/.test(card.id || ''));
+export const isApp = card => !!card && (card.kind === 'dispatch' || card.kind === 'plan' || card.kind === 'perk' || /^dispatch\d$/.test(card.id || ''));
 
 // ── what it keeps on this device ───────────────────────────────────────────
 const KEY = 'tokoMoveApp', store = () => { try { return globalThis.localStorage; } catch { return null; } };

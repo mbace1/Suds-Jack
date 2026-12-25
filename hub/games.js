@@ -109,13 +109,13 @@ export const GAMES = [
       tagline: 'Lähetin vuoro Helsingissä kortti kerrallaan: mikä ratikka, mihin suuntaan, ketä autat. Kello liikkuu vain, kun valitset.',
       lineage: '80 Days × Mini Metro × oikea Helsinki',
       controls: 'napauta korttia · valitse ratikka tai kävely · avaa kartta kulmasta',
-      note: 'v4.7: YÖ on nyt pimeämpi. Vähitellen selviää, mitä laukussa oikeasti on.',
+      note: 'v5.0: aamu, päivä, iltapäivä ja ilta täyttävät laukkua. Samanväriset tavarat maksavat enemmän yhdessä.',
     },
     ja: {
       tagline: 'ヘルシンキの配達シフトを一枚ずつ。どのトラム、どの道、誰を助けるか。時計は選んだときだけ進む。',
       lineage: '80 Days × Mini Metro × 実在のヘルシンキ',
       controls: 'カードをタップ · トラムか徒歩を選ぶ · 角の地図を開く',
-      note: 'v4.7：NIGHTがもっと暗くなった。運んでいる荷物の正体が、夜ごとに分かってくる。',
+      note: 'v5.0：朝・昼・午後・夕方は、かばんを育てるランに。同じ色の道具は、そろうほど稼ぐ。',
     },
     // v3.20: a pad answers the card — A, B, X are its three buttons, Y hurries what is playing;
     // v3.27: the d-pad walks the title's and the end card's buttons, and A presses the lit one;
@@ -124,7 +124,7 @@ export const GAMES = [
     pad: { keys: { b0: 'Digit1', b1: 'Digit2', b2: 'Digit3', b3: 'Space', b4: 'KeyM', b5: 'KeyM', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' } },
     status: 'active',
     live: true,
-    note: 'v4.7: NIGHT is darker now. Shift by shift, you find out what is really in the bag.',
+    note: 'v5.0: morning, day, afternoon and evening are runs you build now. Fill the bag: things of one colour pay more together.',
     title: 'Toko Move',
     tagline: 'A courier\'s shift in Helsinki, one card at a time: which tram, which way, who to help. The clock only moves when you choose.',
     lineage: '80 Days × Mini Metro × real Helsinki',

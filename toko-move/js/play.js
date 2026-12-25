@@ -25,10 +25,10 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr, LANG } from './lang.js?v=31';
-import * as J from './journey.js?v=23';
-import * as App from './app.js?v=5';
-import * as Runs from './runs.js?v=15';
+import { tr, LANG } from './lang.js?v=32';
+import * as J from './journey.js?v=24';
+import * as App from './app.js?v=6';
+import * as Runs from './runs.js?v=16';
 import { HopBoard, lerpCam } from './hopboard.js?v=9';
 import * as Street from './street.js?v=5';
 import * as PL from './playlog.js?v=2';
@@ -37,7 +37,7 @@ import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=7';
+import { drawLine, drawPicture } from './shiftline.js?v=8';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
@@ -51,20 +51,23 @@ import * as Road from './road.js?v=3';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=2';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=3';
+import * as Bag from './bag.js?v=1';
+import { thingIcon, bossIcon } from './bag-art.js?v=1';
 import { GOODS, GOODS_ALL } from './goods.js?v=1';
 import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=4';
 import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=5';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=17';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=18';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '4.7';
+export const BUILD_VERSION = '5.0';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
 const MODE = resolveMode(params);
 // (v4.0) MEDIUM, HARD and NIGHT have side tracks: an errand somewhere else on the map, for money.
 // ?written is the shift as v3.21 dealt it, so it has none.
-const RUN = MODE.mode === 'run' && !params.has('written') ? Runs.withDetours(MODE.run) : MODE.run, SIDES = !!RUN.detours;
+// (v5.0) and the day's four runs carry a bag (bag.js): what a run is made of now
+const RUN = MODE.mode === 'run' && !params.has('written') ? Runs.withKit(Runs.withDetours(MODE.run)) : MODE.run, SIDES = !!RUN.detours, KIT = !!RUN.kit;
 const HARD = !!RUN.moped;                                                 // (v4.3) HARD LIFE: the moped, the rent, the cold (hardlife.js)
 const euros = n => (n < 0 ? `−€${-n}` : `€${n}`);
 const SEED = MODE.seed || (1000 + Math.floor(Math.random() * 9000));
@@ -99,6 +102,23 @@ const SLUSH = { glyph: '❄', name: 'Slush' };
 const NIGHT_WX = { clear: 'The last trams are running. Mostly.' };
 
 const CSS = `${HARD ? Road.ROAD_CSS : ''}
+/* (v5.0) THE BAG: what is in it, over the card; a thing that pays jumps and says how much */
+#v3bag{position:absolute;right:10px;justify-content:flex-end;bottom:calc(var(--bagb,0px) + 10px);z-index:3;display:flex;flex-wrap:wrap-reverse;gap:5px;max-width:calc(100vw - 20px);pointer-events:none}.newThing>svg,.newThing>:first-child{flex:none}
+#v3bag[hidden],body:has(#end:not([hidden])) #v3bag{display:none}#v3bag .bt{position:relative;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 2px 7px rgba(21,38,43,.35)}#v3bag .bt svg{display:block;width:34px;height:34px}
+#v3bag .bt.in{animation:btIn .55s cubic-bezier(.2,.9,.3,1.4)}#v3bag .bt.pay{animation:btPay .7s cubic-bezier(.2,.9,.3,1.4)}
+#v3bag .bt b{position:absolute;left:50%;bottom:36px;transform:translateX(-50%);padding:1px 6px;border-radius:999px;background:#15262b;color:#ffd75e;font-size:13px;font-weight:850;white-space:nowrap;animation:btUp 1.7s ease-out both}
+@keyframes btIn{from{transform:scale(0) rotate(-40deg)}to{transform:none}}@keyframes btPay{0%{transform:none}35%{transform:translateY(-9px) scale(1.22)}100%{transform:none}}@keyframes btUp{0%{opacity:0;margin-bottom:-10px}18%{opacity:1;margin-bottom:0}75%{opacity:1}100%{opacity:0;margin-bottom:12px}}
+@media (orientation:landscape){#v3bag{left:10px;right:auto;justify-content:flex-start;bottom:14px;max-width:46vw}#v3bag .bt:last-child b{left:50%;right:auto;transform:translateX(-50%)}#v3bag .bt:first-child b{left:0;transform:none}#v3.kit #v3left,#v3.kit #v3mini.left~#v3left{bottom:72px}}
+.evBtn .evThing{grid-column:1;grid-row:1/span 2;width:36px;height:36px}.evBtn .evThing svg{display:block}.evBtn:has(.evThing) .evPad{grid-column:1;grid-row:1/span 2;align-self:end;justify-self:end;margin:0 -8px -6px 0;transform:scale(.72)}
+.evHead .thing{flex:none}.evText .bossRule{display:block;margin:0 0 6px;color:#33454c}#v3bag .bt:last-child b{left:auto;right:0;transform:none}.evBtn .evNum.x{font-size:14px;padding:2px 8px;border-radius:999px;background:var(--c);color:#fff}.evSub .pays{font-weight:800;color:#1d7a49}.evPrimary .evSub .pays{color:#ffd75e}.evSub .costs{font-weight:800;color:#b3402c}.evPrimary .evSub .costs{color:#ffb59a}
+.dots .bossDot{color:#cf4a34;font-size:.95em}.bagRow{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;margin:10px 0 2px}.bagRow>span{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;color:#15262b}
+.newThing{display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0 0;padding:8px 10px;border-radius:14px;background:#fff4d6}.newThing b{display:block;font-size:14px;color:#15262b}.newThing small{font-size:12.5px;color:#4b5a61}.newThing i{font-style:normal;display:block;font-size:10.5px;font-weight:850;letter-spacing:1.1px;color:#7a5200}
+.bagAll{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 2px}.bagAll .shut{width:34px;height:34px;border-radius:50%;border:2px dashed #b9b19c;box-sizing:border-box}
+/* the hour of the run, laid on the picture: early gold, a plain noon, long light, dusk */
+#v3.h-easy #v3dark,#v3.h-hard #v3dark,#v3.h-evening #v3dark{display:block;position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}
+#v3.h-easy #v3dark{background:linear-gradient(180deg,#ffe3b8,#fff6e6 45%,#fff)}
+#v3.h-hard #v3dark{background:linear-gradient(200deg,#ffd9a0,#ffeccf 50%,#ffe6cf)}
+#v3.h-evening #v3dark{background:linear-gradient(180deg,#ffd4b8,#ffdfd6 42%,#e6def5)}#v3.kit:has(#v3board.on) #v3dark{display:none!important}
 @property --p{syntax:'<number>';inherits:false;initial-value:0}
 #v3{position:fixed;inset:0;overflow:hidden;overflow:clip;background:#f4f1e8;color:#15262b;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #v3[hidden]{display:none}
@@ -398,9 +418,9 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 // tester links (boot.js); none of it belongs on this stage.
 for (const id of ['hud', 'map', 'transitPanel', 'zoomRail', 'pop', 'feed', 'sheet', 'paused', 'upgrade']) $(id)?.remove();
 document.head.insertAdjacentHTML('beforeend', `<style id="v3css">${CSS}</style>`);
-document.body.insertAdjacentHTML('afterbegin', `<div id="v3" hidden class="${NIGHT ? 'night' : ''}"><div class="cam"><div class="frame" id="v3frame"></div></div><div id="v3dark"></div><div id="v3wx"></div><div id="v3hush"></div><canvas id="v3board" aria-label="the board: where you are going"></canvas>
+document.body.insertAdjacentHTML('afterbegin', `<div id="v3" hidden class="${NIGHT ? 'night' : KIT ? `kit h-${RUN.id}` : ''}"><div class="cam"><div class="frame" id="v3frame"></div></div><div id="v3dark"></div><div id="v3wx"></div><div id="v3hush"></div><canvas id="v3board" aria-label="the board: where you are going"></canvas>
 <div id="v3top"><span class="v3pill" id="v3pill"><span class="wxg" id="v3wxg" aria-hidden="true"></span><span class="clk" id="v3clock">07:00</span><span class="dots" id="v3dots" aria-label="jobs"></span><span class="eur" id="v3eur">€0</span><span class="v3ring" id="v3ring" title="time left on this job"></span></span><div class="v3strip" id="v3strip" hidden></div></div>
-<button id="v3sound" type="button" aria-pressed="true" aria-label="sound on" title="sound on">♪</button><button id="v3mini" type="button" hidden aria-label="the board"><canvas id="v3minic"></canvas><span class="tag">MAP</span></button><div id="v3left"><div id="v3here" class="plate" hidden></div><div id="v3side" hidden></div></div><div id="v3panel" aria-live="polite"></div></div>`);
+<button id="v3sound" type="button" aria-pressed="true" aria-label="sound on" title="sound on">♪</button><button id="v3mini" type="button" hidden aria-label="the board"><canvas id="v3minic"></canvas><span class="tag">MAP</span></button><div id="v3left"><div id="v3here" class="plate" hidden></div><div id="v3side" hidden></div></div><div id="v3bag" hidden role="img"></div><div id="v3panel" aria-live="polite"></div></div>`);
 let frameEl = $('v3frame'), camEl = frameEl.parentElement;
 const stage = $('v3'), panel = $('v3panel'), wxEl = $('v3wx');
 // focusing a button that is still sliding in scrolled the stage under the HUD
@@ -452,6 +472,8 @@ function setPanel(html) {
   if (!had) panel.animate([{ transform: wide() ? 'translateX(100%)' : 'translateY(100%)' }, { transform: 'none' }], ease);
   else if (!wide() && Math.abs(panelBox - was) > 3) panel.animate([{ height: `${was}px` }, { height: `${panelBox}px` }], ease);
 }
+// the bag stands on the card's edge whatever moves it: a new card, a tip, a line that turns out longer in Finnish
+if (KIT && 'ResizeObserver' in window) new ResizeObserver(() => stage.style.setProperty('--bagb', `${wide() || !panel.innerHTML ? 0 : panel.offsetHeight}px`)).observe(panel);
 function measurePanel() { panelBox = !panel.innerHTML || panel.classList.contains('away') ? 0 : wide() ? panel.offsetWidth : panel.offsetHeight; if (panelBox && !panel.querySelector('.v3rev')) stage.style.setProperty('--card', `${panelBox}px`); if (!stage.hidden && scene) place(); }
 // THE CARD'S SUBJECT, IN THE SCENE (v3.9; owner, 2026-11-06: "lots more art and
 // scenarios in these styles"). A story card dealt at the stop lays its actor —
@@ -612,6 +634,7 @@ function paintTitle() {
     : `${COUNT[RUN.target] || RUN.target} deliveries before ${hhmm(end)}.${rules}`);
   // (v4.4) and what you know so far
   if (NIGHT && MODE.mode === 'run') { const k = knownOf(Runs.loadMemory().secrets), g = $('titleGoal'); if (k && g) g.insertAdjacentHTML('beforeend', ` <span class="knownN">SECRETS ${k}/${TOTAL}</span>`); }
+  if (KIT) { const b = Bag.loadBag(); $('titleGoal')?.insertAdjacentHTML('beforeend', ` <span class="knownN bagN">BAG ${Bag.START.length + b.open}/${Bag.TOTAL}</span>`); }
   const n = $('shiftNo'); if (n) n.hidden = true;
   if (NIGHT) for (const id of ['title', 'end']) $(id).classList.add('late');
   if (HARD) Road.titleRoad($('title'), 'lasipalatsi');
@@ -625,7 +648,7 @@ function paintTitle() {
   if (row) row.innerHTML = `<div class="runChips${fresh ? ' solo' : ''}">${ladder.filter(r => Runs.unlocked(r.id, all)).map(r => { const rec = all[r.id];
     return `<a class="run${r.id === RUN.id ? ' on' : ''}" href="${Runs.runHref(r.id, location.search)}" data-run="${r.id}"${r.id === RUN.id ? ' aria-current="true"' : ''}><b>${esc(r.short || r.name)}</b><span class="runS" title="${rec.stars} stars">${r.endless ? (rec.best ? rec.best : '∞') : star(rec.stars)}</span></a>`; }).join('')}</div>`;
   const shut = [...Runs.RUNS, ...Runs.BESIDE].find(r => !Runs.unlocked(r.id, all)), key = shut && (Runs.BY_ID[shut.opens] || Runs.RUNS[Runs.RUNS.indexOf(shut) - 1]);
-  $('titleMore').innerHTML = (shut ? `<p class="hint opensNext">${esc(shut.name)} opens when ${esc(key.name)} is done</p>` : '') + (fresh ? '' : missionList(all));
+  $('titleMore').innerHTML = (shut ? `<p class="hint opensNext">${esc(shut.name)} opens when ${esc(key.name)} is done</p>` : '') + (fresh ? '' : bagAll() + missionList(all));
   // the daily, the week and LIVE are still the real-time game, and still the
   // reward for clearing NIGHT (owner: ladder first)
   const extras = Runs.extrasOpen(all);
@@ -646,6 +669,9 @@ function mountMore(all) {
   const b = $('moreBtn'); box.hidden = true;
   b.onclick = () => { const open = box.hidden; box.hidden = !open; b.setAttribute('aria-expanded', String(open)); document.querySelector('#title .card').classList.toggle('open', open); if (open) { paintMissionMap(); b.scrollIntoView({ block: 'start', behavior: CALM ? 'auto' : 'smooth' }); } };
 }
+// every thing there is, and how many are still to come (v5.0)
+function bagAll() { const b = Bag.loadBag(), open = Bag.openIds(b.open);
+  return `<p class="mutHead">THE BAG ${open.length}/${Bag.TOTAL}</p><div class="bagAll">${open.map(id => `<span title="${esc(tr(Bag.ITEMS[id].name[0]))}">${thingIcon(id, 34)}</span>`).join('')}${'<span class="shut"></span>'.repeat(Bag.TOTAL - open.length)}</div>`; }
 function missionList(all = Runs.loadRuns()) {
   const ms = loadMissions(), easy = all.easy?.done, on = MODE.mode === 'mission' ? MODE.mission.id : null;
   // the map (v3.17) once there is somewhere to go: a pin per mission, the list below it says the same in words
@@ -654,7 +680,7 @@ function missionList(all = Runs.loadRuns()) {
   const errand = today ? `<a class="btn ghost wide" id="errandLink" href="?errand">TODAY'S ERRAND · ${esc(today.name)}${done ? ' · DONE' : ''}</a>` : '';
   return `<p class="mutHead">MISSIONS</p>${map}${errand}<div class="runList missionList">${MISSIONS.map((m, i) => missionOpen(m.id, ms, easy)
     ? `<a class="run${m.id === on ? ' on' : ''}" href="?mission=${m.id}" data-mission="${m.id}"><span class="runG" aria-hidden="true">${m.glyph}</span><span class="runT"><b>${esc(m.name)}</b><small>${esc(m.title)} · ${m.steps.length} jobs</small></span><span class="runS">${ms[m.id].done ? '✓' : ''}</span></a>`
-    : `<span class="run locked" data-mission="${m.id}" aria-disabled="true"><span class="runG" aria-hidden="true">🔒</span><span class="runT"><b>${esc(m.name)}</b><small>${i ? `finish ${esc(MISSIONS[i - 1].name)} to open` : 'finish EASY to open'}</small></span></span>`).join('')}</div>`;
+    : `<span class="run locked" data-mission="${m.id}" aria-disabled="true"><span class="runG" aria-hidden="true">🔒</span><span class="runT"><b>${esc(m.name)}</b><small>${i ? `finish ${esc(MISSIONS[i - 1].name)} to open` : 'finish MORNING to open'}</small></span></span>`).join('')}</div>`;
 }
 // The mission map: drawn once Helsinki is loaded, its open pin breathing while
 // the title is up; a tap on a pin that is open plays it.
@@ -754,7 +780,7 @@ function paintHud() {
   const fresh = s.results.length > shownDone; shownDone = s.results.length;
   // (v3.26) the long shift has no last dot: the jobs so far (the last nine, with the count before them) and the one under way
   const dots = s.run.endless ? s.results.length + 1 : s.target, from = s.run.endless ? Math.max(0, dots - 10) : 0;
-  $('v3dots').innerHTML = (from ? `<b class="dotN">${s.results.length}</b>` : '') + Array.from({ length: dots - from }, (_, k) => { const i = from + k, d = i < s.results.length ? (s.results[i] === 'late' ? '<i>●</i>' : '●') : '○'; return fresh && i === s.results.length - 1 ? `<span class="pop">${d}</span>` : d; }).join('') + '<i class="x">✕</i>'.repeat(SIDES ? s.sold + s.lost : 0);
+  $('v3dots').innerHTML = (from ? `<b class="dotN">${s.results.length}</b>` : '') + Array.from({ length: dots - from }, (_, k) => { const i = from + k, d = i < s.results.length ? (s.results[i] === 'late' ? '<i>●</i>' : '●') : s.boss && i === s.target - 1 ? '<span class="bossDot">◆</span>' : '○'; return fresh && i === s.results.length - 1 ? `<span class="pop">${d}</span>` : d; }).join('') + '<i class="x">✕</i>'.repeat(SIDES ? s.sold + s.lost : 0);
   const ring = $('v3ring'), job = s.job, left = J.timeLeft(s);
   if (job) { const p = Math.max(0, Math.min(1, left / job.limit)); ring.style.setProperty('--p', String(Math.round(p * 100))); ring.style.setProperty('--ring', p < 0.3 ? '#e2683c' : (NIGHT ? '#7ad3b0' : '#233d4d')); ring.innerHTML = parcelHtml(job.cargo, { max: 17 }); }
   else { ring.style.setProperty('--p', '0'); ring.innerHTML = ''; }
@@ -770,9 +796,15 @@ function paintHud() {
   // HARD LIFE: the cold, in the same place (no errands on that run)
   if (HARD) { const top = s.coldMax, n = s.chill; chip.hidden = false; chip.classList.add('cold'); chip.classList.toggle('near', n >= top - 1); chip.setAttribute('aria-label', `cold ${n} of ${top}`);
     chip.innerHTML = `<span aria-hidden="true">❄</span>${Array.from({ length: top }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}`; }
+  paintBag();
   fitTop();
 }
-
+// THE BAG ON SCREEN (v5.0): what is in it, in the order it was packed. A thing that pays jumps and says how much
+let bagShown = 0;
+function paintBag() { const el = $('v3bag'), bag = S.bag || []; el.hidden = !bag.length; if (el.childElementCount === bag.length) return;
+  el.innerHTML = bag.map((id, i) => `<span class="bt${i >= bagShown ? ' in' : ''}" data-thing="${id}">${thingIcon(id, 34)}</span>`).join(''); bagShown = bag.length; el.setAttribute('aria-label', bag.map(id => tr(Bag.ITEMS[id].name[0])).join(', ')); }
+function popBag(list) { if (!list?.length) return; sfx('coin');
+  list.forEach(({ id, eur }, i) => setTimeout(() => { const e = $('v3bag').querySelector(`[data-thing="${id}"]`); if (!e) return; e.querySelector('b')?.remove(); e.classList.remove('pay', 'in'); void e.offsetWidth; e.classList.add('pay'); e.insertAdjacentHTML('beforeend', `<b>+€${eur}</b>`); const b = e.lastElementChild; setTimeout(() => b.remove(), 1700); }, CALM ? 0 : i * 420)); }
 // The pill lives between two corners it does not own: the arcade's HUB button
 // top-left and ♪ top-right. A fixed margin fitted the day's pill and put the
 // night's — five jobs and the weather — under the HUB button, and nothing fits
@@ -810,11 +842,14 @@ const mins = sec => (sec < 60 ? `+${Math.ceil(sec)} s` : `+${Math.ceil(sec / 60)
 const deci = t => (LANG === 'fi' ? String(t).replace('.', ',') : String(t));
 const plain = c => { if (/★$/.test(c)) return deci(c); const m = /^\+(\d+):(\d\d)$/.exec(c), k = /^clock ×([\d.]+)$/.exec(c), f = /^×(0\.\d+)$/.exec(c); return m ? mins(Number(m[1]) * 60 + Number(m[2])) : k ? (Number(k[1]) < 1 ? 'less time' : 'more time') : f ? `${Math.round(Number(f[1]) * 100)}% of the pay` : c; };   // the model's +3:00, as it is said
 function sayOption(c, o) {
+  if (c.kind === 'bag') { const n = o.thing ? Bag.count([...S.bag, o.thing], o.colour) : 0;   // a thing: what it does, and how many of its colour that makes
+    return { num: o.cost ? { t: `−€${o.cost}`, k: 'no' } : o.cash ? { t: `+€${o.cash}`, k: 'up' } : n > 1 ? { t: `×${n}`, k: 'x' } : { t: '', k: '' }, sub: o.thing ? `<span class="p">${esc(Bag.lineOf(o.thing, S.bag))}</span>` : o.coffee ? '<span class="p">a strike less</span>' : '' }; }
   const st = o.stakes, word = verdict(o.way), win = (st?.sure || st?.win || []).map(plain).filter(x => x !== 'fine'), lose = (st?.lose || []).map(plain), sub = [], num = { t: '', k: '' };
   const take = re => { const i = win.findIndex(x => re.test(x)); return i < 0 ? null : win.splice(i, 1)[0]; };
   const drop = take(/^\d+ min to the drop$/), money = take(/^(\+?€\d+( or nothing| ×[\d.]+)?|×[\d.]+)$/);
   if (word) sub.push(`<b class="p">${word}</b>`);
   if (o.mob) sub.push('<b class="p mob">zombies there</b>');
+  if (o.bag) sub.push(`<span class="p ${o.bag > 0 ? 'pays' : 'costs'}">${o.bag > 0 ? '+' : '−'}€${Math.abs(o.bag)}</span>`);
   if (o.hop?.kind === 'moped') sub.push(`<span class="p${o.hop.indoors ? ' frozen' : ''}">${o.hop.indoors ? 'too cold: 6 min indoors' : o.hop.step ? `❄ ${o.hop.step > 0 ? '+' : '−'}${Math.abs(o.hop.step)}` : 'no colder'}</span>`);
   if (o.way?.total != null && o.hop) num.t = `${wayMin(o.way)} min`;                               // a way there
   else if (money) { const [m, rest] = /^(€\d+) (or nothing)$/.exec(money)?.slice(1) || [money]; num.t = m; num.k = 'up'; if (rest) win.unshift(rest); if (/^×0/.test(m)) num.k = 'no'; }
@@ -823,7 +858,7 @@ function sayOption(c, o) {
   if (money && !num.t.startsWith(money.split(' ')[0])) win.unshift(money);
   if (o.price > 0 && !o.hop && num.t !== mins(o.price)) win.push(mins(o.price));
   if (word && num.k !== 'up') num.k = 'no';
-  if (st?.odds) { sub.push(`<span class="p"><em class="${st.odds === 'long shot' ? 'long' : esc(st.odds)}">${esc(st.odds)}</em>${win.length || st.win?.includes('fine') ? ` <span>${esc(win.shift() || 'fine')}</span>` : ''}</span>`); for (const w of win.splice(0)) sub.push(`<span class="p">${esc(w)}</span>`);
+  if (st?.odds) { sub.push(`<span class="p"><em class="${st.odds === 'long shot' ? 'long' : esc(st.odds)}">${esc(st.odds)}</em>${!/^beat /.test(st.odds) && (win.length || st.win?.includes('fine')) ? ` <span>${esc(win.shift() || 'fine')}</span>` : ''}</span>`); for (const w of win.splice(0)) sub.push(`<span class="p">${esc(w)}</span>`);
     sub.push(`<span class="p or"><span>or</span> ${lose.map(x => `<span>${esc(x)}</span>`).join(', ')}</span>`); }
   else for (const w of win) sub.push(`<span class="p">${esc(w)}</span>`);
   return { num, sub: sub.join('') };
@@ -846,14 +881,16 @@ function ratingChip() {
   const r = App.showRating(App.ratingOf(S)), was = App.showRating(shownRating); shownRating = App.ratingOf(S);
   return `<span class="vieStar${Number(r) > Number(was) ? ' up' : Number(r) < Number(was) ? ' down' : ''}" aria-label="rating ${deci(r)}">${deci(r)} ★</span>`;
 }
+// what the run ends with, on the cards where you plan for it (v5.0)
+const lastJob = c => { if (c.boss) return '<span class="evAt">THE LAST JOB</span>'; if (!S.boss || S.boss.gone || !(c.why === 'pack' || c.kind === 'plan')) return ''; const B = Bag.BOSSES[S.boss.id]; return `<span class="evAt lastJob">LAST JOB: ${esc(tr(B.name[0]).toUpperCase())}</span>${c.why === 'pack' ? `<span class="evNote bossRule">${esc(B.rule[0])}</span>` : ''}`; };
 function paintCard(c) {
   const key = `${S.log.length}:${c.kind}:${c.id || ''}:${c.text}`;
   if (key !== dealt) { dealt = key; appSpeaks(c); sfx(c.kind === 'halt' || c.rival ? 'event' : 'deal'); }
   const app = App.isApp(c), says = app ? appSays.tip || appSays.note : null, tip = !app && appSays.tip ? `<p class="vieTip">${vie()}<span>${esc(appSays.tip)}</span></p>` : '';
   const cls = (o, i) => o.tier === 'very' ? 'evVery' : o.tier === 'special' ? 'evSpecial' : i === 0 ? 'evPrimary' : 'evGhost';
   const star = o => o.tier ? `<span class="evStar" title="${o.tier === 'very' ? 'very special' : 'special'}">${o.tier === 'very' ? '✦' : '★'}</span>` : '';
-  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : c.icon ? secretIcon(c.icon) : face(c.mood)}<div class="evText"><b class="evLine">${c.day || c.area ? `<span class="evAt evDay">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b>${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub } = sayOption(c, o);
-    return `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}><span class="evName">${star(o)}<span>${esc(o.label)}</span></span>${num.t ? `<span class="evNum ${num.k}">${esc(num.t)}</span>` : ''}${sub ? `<small class="evSub">${sub}</small>` : ''}</button>`; }).join('')}</div></section>`);
+  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${c.boss ? bossIcon(c.boss, 44) : app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : c.icon ? secretIcon(c.icon) : c.why === 'pack' ? bossIcon(S.boss.id, 44) : face(c.mood)}<div class="evText"><b class="evLine">${lastJob(c)}${c.day || c.area ? `<span class="evAt evDay">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b>${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub } = sayOption(c, o);
+    return `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}>${o.thing ? `<span class="evThing">${thingIcon(o.thing, 36)}</span>` : ''}<span class="evName">${o.thing ? '' : star(o)}<span>${esc(o.label)}</span></span>${num.t ? `<span class="evNum ${num.k}"${o.colour ? ` style="--c:${Bag.COLOURS[o.colour].deep}"` : ''}>${esc(num.t)}</span>` : ''}${sub ? `<small class="evSub">${sub}</small>` : ''}</button>`; }).join('')}</div></section>`);
   const armed = performance.now() + 300;
   panel.querySelectorAll('.eventOpt').forEach(b => b.addEventListener('click', () => { if (performance.now() >= armed) pick(Number(b.dataset.i)); }));
   padGlyphs();
@@ -1200,7 +1237,7 @@ async function pick(i) {
   if (play && before) PL.picked(play, { state: before.state, i, tier: before.options[i]?.tier, n: before.options.length });
   const r = J.choose(net, S, i);
   if (r.error) { busy = false; render(); return; }
-  paintHud();
+  paintHud(); popBag(r.bag);
   try {
     if (r.kind === 'dispatch' && !hadJob && S.job) {            // the job is taken: the parcel is handed over
       if (r.coin != null) await reveal({ say: `The coin says: ${J.cargoWord(S.job.cargo).toLowerCase()} for ${S.job.toName}.`, chips: [`+€${J.COIN_CASH}`], how: 'win' }, null, null, true);
@@ -1245,6 +1282,8 @@ async function pick(i) {
       else if (wasHop.kind === 'ride') { paintScene(interior(wasHop), { car: carOf(wasHop), crowd: crowdOf(wasHop) }); await rideInside(wasHop, 0.4, 1); }
       else await rideBoard(wasHop, wasHop.kind === 'walk' ? 0.5 : 0, 1);
       if (wasHop.kind === 'ride' && wasHop.model && wasHop.model !== 'metro') arrived = { model: wasHop.model, family: wasHop.line.family };
+    } else if (r.kind === 'bag') {
+      if (r.thing || r.cash) sfx('coin'); await beat(r.thing ? 650 : 200);
     } else if (r.kind === 'perk' && r.cash) {
       await reveal({ say: 'You keep the cash.', chips: [`+€${r.cash}`], how: 'win' }, null, null, true);
     } else if (r.perk) {
@@ -1276,7 +1315,9 @@ async function stamp(d, review) {
   sfx('stamp'); setTimeout(() => sfx(d.late ? 'late' : 'deliver'), 140);
   if (MODE.mode === 'week') { W.progress(MODE.week, { score: S.score * W.PER_EURO, results: S.results }); W.saveWeek(MODE.week, MODE.store); }
   const note = d.sealed ? addNote(net.name(d.to)).split(' · ').slice(1).join(' · ') : '';
-  const extra = (d.race ? `<span class="xtra">${d.race === 'won' ? 'You beat the other courier. ×1.3' : 'She got there first. ×0.6'}</span>` : '')
+  popBag(d.pops);
+  const extra = (d.boss ? `<span class="xtra boss">${bossIcon(d.boss, 26)} <span>${d.beat ? 'The last job, done right' : 'The last job'}</span></span>` : '')
+    + (d.race ? `<span class="xtra">${d.race === 'won' ? `You beat the other courier. ×${d.boss ? Bag.RACE.won : 1.3}` : `She got there first. ×${d.boss ? Bag.RACE.lost : 0.6}`}</span>` : '')
     + (d.strike ? `<span class="xtra strike">STRIKE ${d.strike} OF ${J.strikesOf(S.run)}${d.strike >= J.strikesOf(S.run) ? ` · THE ${MODE.mode === 'mission' ? 'ERRAND' : 'SHIFT'} IS LOST` : ''}</span>` : '')
     + (d.tip ? `<span class="xtra">${esc(d.regular || 'A regular')} tips €${d.tip}</span>` : '') + (note ? `<span class="xtra note">${esc(note)}</span>` : '');
   setPanel(`<div data-app class="v3stamp${d.late ? ' late' : ''}" role="status"><span class="big">${d.late ? 'DELIVERED LATE' : 'DELIVERED'}</span><span>${esc(net.name(d.to))}</span>${starsHtml(review.stars)}<span class="inside">${esc(quote(d.contents, App.reviewLine(S, review)))}</span>${extra}<span class="pts">+€${d.pay}${d.mult !== 1 ? ` <small>(×${+d.mult.toFixed(2)})</small>` : ''}</span></div>`);
@@ -1317,8 +1358,11 @@ function finish() {
   const gained = RUN.endless ? LONG_PERKS.slice(r.starsWas, r.stars).flat() : [];
   const longText = RUN.endless ? longShare({ results: S.results, score: S.score, stars: r.stars, perks: S.perks.map(p => PERKS[p].name) }, location.href.split('#')[0].replace(/[?&](lang|seed)=[^&]*/g, '')) : '';
   const share = RUN.endless && S.done ? `<p class="dailyGrid">${esc(longText.split('\n')[1].split(' · ')[0])}</p><button class="btn ghost wide" id="shareLong" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" translate="no" hidden>${esc(longText)}</pre>` : '';
-  const opened = gained.map(id => `<p class="runOpened">NEW IN EVERY DRAFT: ${esc(PERKS[id].name.toUpperCase())}</p>`).join('') + r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
+  const opened = gained.map(id => `<p class="runOpened">A NEW PERK: ${esc(PERKS[id].name.toUpperCase())}</p>`).join('') + r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
   // who you have met, and what that opened (v4.0): the drawer that fills up shift by shift
+  // (v5.0) the bag: what each thing brought in, and what is new in every bag after this
+  const kept = KIT ? Bag.keepRun({ done: r.done, boss: S.boss.id, beat: !!S.boss.beat }) : null, brought = KIT && S.bag.length ? `<div class="bagRow" role="group" aria-label="the bag">${S.bag.map(id => `<span data-thing="${id}">${thingIcon(id, 30)}€${S.bagEur[id] || 0}</span>`).join('')}</div>` : '';
+  const fresh = kept ? kept.opened.map(id => `<div class="newThing">${thingIcon(id, 40)}<span><i>NEW IN THE BAG</i><b>${esc(Bag.ITEMS[id].name[0])}</b><small>${esc(Bag.lineOf(id))}</small></span></div>`).join('') : '';
   const known = SIDES ? DETOURS.filter(d => S.met[d.id]) : [], met = SIDES ? `<p class="metBox"><b>PEOPLE MET ${known.length}/${DETOURS.length}</b>${known.length ? '<br>' : ''}${known.map(d => `<span>${esc(d.short)}</span>`).join(' · ')}</p>` : '';
   // (v4.4) NIGHT's drawer: what you know, and how many are still shut
   const told = NIGHT ? learned.map(id => `<p class="runOpened known">${secretIcon(id === 'order' ? 'box' : id === 'zombies' ? 'zombie' : id === 'goods' ? GOODS[goodsIs() - 1].icon : 'key', 26)}<span>${esc(secretLine(id))}</span></p>`).join('') : '';
@@ -1326,7 +1370,7 @@ function finish() {
   $('endTitle').textContent = RUN.endless ? `${S.done} JOBS` : r.done ? `${RUN.name} COMPLETE` : 'NOT YET';
   const carried = S.seen.length ? `<div class="carried"><h3>WHAT YOU CARRIED</h3><ul>${S.seen.map(x => `<li>${esc(x.contents)} <small>· ${x.how}</small></li>`).join('')}</ul></div>` : '';
   // (v4.1) the result first: stars, euros, the shift's line, NEXT; the rest is one tap away
-  $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="runStars" aria-label="${r.stars} of 3 stars">${[...star(r.stars)].map(ch => `<span class="st">${ch}</span>`).join('')}</p><p class="endEur">${euros(S.score)}</p><p class="hint">${esc(why)}${r.newBest && r.all[RUN.id].plays > 1 ? ' · a new best' : ''}</p>${opened}${openedNow.map(o => `<p class="runOpened">OPENED FOR GOOD: ${esc(o.name)}</p>`).join('')}${told}${lineHtml()}${share}${go}</div>${NIGHT ? drawerHtml() : ''}`
+  $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="runStars" aria-label="${r.stars} of 3 stars">${[...star(r.stars)].map(ch => `<span class="st">${ch}</span>`).join('')}</p><p class="endEur">${euros(S.score)}</p><p class="hint">${esc(why)}${r.newBest && r.all[RUN.id].plays > 1 ? ' · a new best' : ''}</p>${brought}${opened}${fresh}${openedNow.map(o => `<p class="runOpened">OPENED FOR GOOD: ${esc(o.name)}</p>`).join('')}${told}${lineHtml()}${share}${go}</div>${NIGHT ? drawerHtml() : ''}`
     + `<details class="endMore"><summary>THE WHOLE SHIFT</summary>${build}${met}${HARD ? `<p>moped rent <b>−€${RUN.rent}</b></p>` : ''}<p>earned <b>€${S.score + (RUN.rent || 0)}</b></p><p>deliveries <b>${RUN.endless ? `${S.done} · best ${r.all[RUN.id].best}` : `${S.done}/${S.target}`}</b></p><p>on time <b>${S.done - S.late}</b></p>${J.strikesOf(RUN) ? `<p>strikes <b>${S.strikes}/${J.strikesOf(RUN)}</b></p>` : ''}${S.sold ? `<p>sold <b>${S.sold}</b></p>` : ''}<p>best streak <b>${S.bestStreak}</b></p>${carried}</details>`;
   $('endNote').textContent = RUN.endless ? (struck ? 'Too many late drops.' : 'Ten o\'clock. The shift is over.') : r.done ? 'Every job delivered.' : struck ? (SIDES ? 'Too many strikes.' : 'Too many late drops.') : 'The shift ended.';
   const again = $('again'); if (again) { again.textContent = RUN.endless ? `${RUN.name} AGAIN` : r.done ? `${RUN.name} AGAIN · A NEW SHIFT` : `TRY ${RUN.name} AGAIN`; again.classList.toggle('prime', !go); again.classList.toggle('ghost', !!go); again.onclick = () => { location.href = Runs.runHref(RUN.id, location.search); }; }
@@ -1434,9 +1478,9 @@ async function start() {
   // ?written is the shift as v3.21 dealt it, for a seed a test or a trailer names: the written deck only,
   // none made from modules (v3.22), and an ordinary day (v3.23)
   if (params.has('written')) run = { ...run, modules: 0, days: false };
-  S = J.newRun(net, run, SEED, { memory: own ? Runs.memoryFor() : {}, standing: own ? loadStanding() : {} }); shownMin = null; shownRating = 5; heard = new Set(); appKeeps = App.loadApp();
+  S = J.newRun(net, run, SEED, { memory: own ? { ...Runs.memoryFor(), bag: Bag.loadBag().open } : {}, standing: own ? loadStanding() : {} }); shownMin = null; shownRating = 5; heard = new Set(); appKeeps = App.loadApp();
   play = PL.start({ version: BUILD_VERSION, mode: MODE.errand ? 'errand' : MODE.mode, run: MODE.mode === 'mission' ? MODE.mission.id : RUN.id, seed: SEED, day: S.day });
-  if (MODE.mode === 'week') { W.begin(MODE.week); W.saveWeek(MODE.week, MODE.store); } shownEur = 0; shownDone = 0; arrived = null;
+  if (MODE.mode === 'week') { W.begin(MODE.week); W.saveWeek(MODE.week, MODE.store); } shownEur = 0; shownDone = 0; bagShown = 0; arrived = null;
   sizeFrame(); paintHud();
   busy = true; try { await forecast(); } finally { busy = false; }
   render();

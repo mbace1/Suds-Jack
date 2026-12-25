@@ -177,9 +177,9 @@ server.listen(0, '127.0.0.1', async () => {
   const ON_SHIFT = process.env.ON_SHIFT ? Number(process.env.ON_SHIFT) : null;
   const run = async (policy, label) => { if (ON_SHIFT && policy.shift == null) policy = { ...policy, shift: ON_SHIFT, day: 'draw' }; await boot(policy); const r = await playShift(page, policy); results.push({ label, policy, ...r }); return r; };
   // THE RUNS (v2.73, runs.js). `--runs=N` plays N fresh shifts of each run —
-  // EASY, MEDIUM, HARD, NIGHT — with a sensible player and a naive one, on the
+  // MORNING, DAY, AFTERNOON, NIGHT — with a sensible player and a naive one, on the
   // run's own rules (its city day and weather drawn where the run draws them),
-  // every run opened in the save first so the bot is never sent back to EASY by
+  // every run opened in the save first so the bot is never sent back to MORNING by
   // a lock. Prints how often each run is COMPLETED (every job delivered), how
   // often on time, and the spread of completed scores the par is set from.
   const RUNS_N = Number((process.argv.find(a => a.startsWith('--runs=')) || '').split('=')[1] || 0);

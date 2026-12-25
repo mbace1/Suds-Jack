@@ -6,7 +6,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as J from '../js/journey.js';
-import { RUNS, withDetours, loadMemory, remember } from '../js/runs.js';
+import { RUNS as LADDER, withDetours, loadMemory, remember } from '../js/runs.js';
+// (v5.0) the rules under the bag: the daily, the week, the long shift, the missions and NIGHT play these. EVENING was
+// born with the bag; what the day's four runs are made of now is test/bag.mjs
+const RUNS = LADDER.filter(r => r.id !== 'evening');
 import { PERKS } from '../js/missions.js';
 import { ODDS } from '../js/cards.js';
 import { DETOURS, LINES, IN } from '../js/detours.js';
@@ -80,7 +83,7 @@ const RUNGS = RUNS.slice(1).map(withDetours);
 { const N = 400, at = {}, eur = {};
   for (const run of RUNGS) for (const who of ['careful', 'planner', 'greedy', 'yes']) { let won = 0, e = 0; for (let k = 1; k <= N; k++) { const { s } = play(J, net, run, 1000 + k * 37, who); if (!lossOf(s)) won++; e += s.score; } (at[who] ||= []).push(100 * won / N); (eur[who] ||= []).push(e / N); }
   const line = who => at[who].map(x => x.toFixed(0)).join('/');
-  ok(at.careful.every(x => x >= 99) && at.planner.every(x => x >= 98), `no to everything clears MEDIUM/HARD/NIGHT ${line('careful')}, a planner ${line('planner')}`);
+  ok(at.careful.every(x => x >= 99) && at.planner.every(x => x >= 98), `no to everything clears DAY/AFTERNOON/NIGHT ${line('careful')}, a planner ${line('planner')}`);
   ok(eur.planner.every((e, i) => e > eur.careful[i] * 1.12), `and a planner earns more (€${eur.planner.map(Math.round)} against €${eur.careful.map(Math.round)})`);
   ok([at.greedy, at.yes].every(a => a[0] - a[1] >= 10 && a[1] - a[2] >= 15), `greedy fails more on each rung up (${line('greedy')}), and so do the errands alone (${line('yes')})`); }
 // 5. express is double or nothing, and says so honestly; who is asked, how often, and when they write

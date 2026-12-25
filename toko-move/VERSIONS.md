@@ -1,5 +1,32 @@
 # Toko Move — versions
 
+## v5.0 — 2026-12-25
+
+**THE BAG** — the owner: *"make the first runs (morning, day, afternoon, evening) feel like a
+real fun roguelike, currently it's still not that deep."* `js/bag.js`.
+
+- **A run is a bag you fill.** Twenty-three things. Good shoes pay for every walk, the monthly
+  pass for every ride, a good smile for everybody you meet, the last minute for cutting it
+  close. The first one is packed before the first job.
+- **One rule makes a plan of it: things of one colour make each other pay more.** Each pays its
+  euros times how many of its colour are in the bag, so one green thing is €5 a walk and three
+  are €45. Green walks, blue rides, yellow is people, red is nerve, gold breaks a rule.
+- **It changes the way there.** What the bag would pay is on the route's button, in euros, so
+  the long way round is sometimes the good one.
+- **Where next?** Between jobs: a plain one, a big one with less time that brings a thing, or
+  the kiosk, where the things cost money.
+- **The last job is known from the first card** and has a rule of its own: a piano does not
+  walk, a wedding cake loses a layer at every change, the other courier wants it too, the
+  mayor is hungry now, and the far end of town is far.
+- **Every finished run opens another thing for good**; the last job on time opens one more. The
+  end card says what each thing earned.
+- **The runs are the hours of the day**: MORNING, DAY, AFTERNOON, EVENING, then NIGHT. EVENING is
+  new. NIGHT stays open for whoever had it.
+- NIGHT, the daily, the week, the long shift and the missions play as they did. Checked: the
+  shifts without side tracks are the same to the number.
+- Measured (100 seeds a cell): a careful courier finishes all four and gets two stars; the
+  third star asks for a plan, and all four colours are one. `test/bag.mjs`.
+
 ## v4.7 — 2026-12-25
 
 **WHAT ELSE IS IN THE BAG** — the owner: *"night shift you discover you are moving organs,
