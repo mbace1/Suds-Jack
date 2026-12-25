@@ -45,7 +45,7 @@
 
 // Pure apart from the save: test/runs.mjs holds it in bare node.
 
-import { ALL_IDS, WHOLE } from './secrets.js?v=1';
+import { ALL_IDS, WHOLE, TOLD } from './secrets.js?v=2';
 export const RUNS = [
   { id: 'easy', name: 'EASY', title: 'First shift', glyph: '①',
     blurb: 'Three plain parcels, a generous clock, a quiet city.',
@@ -144,7 +144,7 @@ export function loadMemory(s = store()) {
   // who you have met on a side track (v4.0): { errand: times }, there once there is one
   if (raw.met && typeof raw.met === 'object' && !Array.isArray(raw.met)) m.met = Object.fromEntries(Object.entries(raw.met).filter(([k, n]) => /^d-[a-z]+$/.test(k) && n > 0).map(([k, n]) => [k, Math.min(99, n | 0)]));
   // (v4.4) NIGHT's secrets: { id: how far }, there once there is one
-  if (raw.secrets && typeof raw.secrets === 'object' && !Array.isArray(raw.secrets)) { const k = Object.entries(raw.secrets).filter(([k, n]) => ALL_IDS.includes(k) && (n | 0) > 0).map(([k, n]) => [k, Math.min(k === 'order' ? WHOLE : 1, n | 0)]); if (k.length) m.secrets = Object.fromEntries(k); }
+  if (raw.secrets && typeof raw.secrets === 'object' && !Array.isArray(raw.secrets)) { const k = Object.entries(raw.secrets).filter(([k, n]) => ALL_IDS.includes(k) && (n | 0) > 0).map(([k, n]) => [k, Math.min(k === 'order' ? WHOLE : k === 'zombies' ? TOLD : 1, n | 0)]); if (k.length) m.secrets = Object.fromEntries(k); }
   if (Array.isArray(raw.cold)) m.cold = raw.cold.filter(k => /^d-[a-z]+$/.test(k)).slice(0, 40);   // who you last turned back on
   return m;
 }

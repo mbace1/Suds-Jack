@@ -14,7 +14,7 @@ const cards = [...X.ORDER.map((_, i) => X.orderCard(i)), ...X.SMALL_IDS.flatMap(
 { const long = cards.flatMap(c => [[c.text, 112], ...c.options.flatMap(o => [[o.label, 34], [o.say, 104]])]).flatMap(([t, m]) => [[t, m], [FI.get(t), m + 8]]).filter(([t, m]) => t.length > m); ok(!long.length, `short enough for the card (${long.map(x => `${x[0].length} ${x[0]}`).join(' | ')})`); }
 ok(cards.every(c => c.options.length === 3 && !c.options[0].tier && !c.options[1].tier && c.options[2].tier), 'three buttons, the third the special one');
 ok(cards.every(c => c.options.every(o => !o.risk && !o.sell && !o.lost && !(o.pay < 1))), 'a secret never costs the parcel, a strike or the pay');
-ok(new Set(cards.map(c => c.id)).size === cards.length && X.TOTAL === 11 && X.ORDER.length === 9, 'nine nights of the cold box, and ten small ones');
+ok(new Set(cards.map(c => c.id)).size === cards.length && X.TOTAL === 12 && X.ORDER.length === 9, 'nine nights of the cold box, and ten small ones');
 ok(X.ORDER.slice(0, X.REVEALED - 1).every(d => d.icon === 'box' && !d.truth) && X.ORDER.slice(X.REVEALED - 1).map(d => d.icon).join() === X.PARTS.join(), 'three nights of hints, then a part a night');
 { const early = JSON.stringify(X.ORDER.slice(0, X.REVEALED - 1)); ok(!/\b(heart|organ|hands?|kidney|sydän|elin|kädet)\b/i.test(early.replace(/käsivar\w+/g, '')), 'and no hint gives it away'); }
 ok(Object.keys(CARGO).every(k => X.ORGANS[k]?.length >= 2) && X.AFTER_NOTES.flat().every(x => x.length <= 62), 'after it, every kind of parcel can be a part of somebody');
@@ -25,7 +25,7 @@ ok(!has(J.newRun(net, NIGHT, 5)).length && !has(J.newRun(net, NIGHT, 5, { memory
 ok([...Runs.RUNS, ...Runs.BESIDE].filter(r => r.skin !== 'night').every(r => !has(J.newRun(net, Runs.withDetours(r), 5, { memory: mem({ order: 5 }) })).length), 'and no other run has any');
 const seenSmall = new Set(); for (let k = 0; k < 120; k++) for (const d of has(J.newRun(net, NIGHT, 900 + k, { memory: mem() }))) if (d.card.secret.look) seenSmall.add(d.card.secret.id);
 ok(seenSmall.size === X.SMALL_IDS.length, 'every small one comes up');
-{ const all = Object.fromEntries(X.SMALL_IDS.map(id => [id, 1])); ok(!has(J.newRun(net, NIGHT, 7, { memory: mem({ ...all, order: X.WHOLE }) })).length && X.knownOf({ ...all, order: X.WHOLE }) === X.TOTAL, 'and once all are known the night has none left'); }
+{ const all = Object.fromEntries(X.SMALL_IDS.map(id => [id, 1])); ok(!has(J.newRun(net, NIGHT, 7, { memory: mem({ ...all, order: X.WHOLE }) })).length && X.knownOf({ ...all, order: X.WHOLE, zombies: X.TOLD }) === X.TOTAL, 'and once all are known the night has none left'); }
 
 // ── nights played, in a row, by somebody who looks ──
 const play = (seed, memory, pick) => { const s = J.newRun(net, NIGHT, seed, { memory }); const met = []; let g = 0, told = [];
@@ -38,7 +38,7 @@ for (let k = 1; k <= 26; k++) { const memory = { ...Runs.loadMemory(store), runs
 ok(steps.every((x, i) => x - (steps[i - 1] || 0) <= 1) && first >= X.REVEALED && first <= X.REVEALED + 2, `one step of it a night, and the lid opens on night ${first}`);
 ok(steps.at(-1) === X.WHOLE && counts.at(-1) === X.TOTAL, `everything is known after ${counts.indexOf(X.TOTAL) + 1} nights of looking`);
 { const never = []; let m2 = {}; for (let k = 1; k <= 12; k++) { const { s, met } = play(9000 + k * 3, mem(m2), c => (c.secret ? 1 : 0)); never.push(...met.filter(m => /^truth/.test(m.id))); m2 = { ...m2, ...(s.keep.secrets || {}) }; }
-  ok(!never.length && X.knownOf(m2) === 1 && m2.order === X.WHOLE, 'look into nothing and the small ones stay shut; the cold box opens anyway: it is too late for that one'); }
+  ok(!never.length && !X.SMALL_IDS.some(id => m2[id]) && m2.order === X.WHOLE, 'look into nothing and the small ones stay shut; the cold box opens anyway: it is too late for that one'); }
 
 // ── the save ──
 { const s2 = { getItem: () => JSON.stringify({ secrets: { order: 99, nine: 7, nonsense: 1, bar: -2, cage: 'x' } }), setItem() {} }, m = Runs.loadMemory(s2).secrets; ok(m.order === X.WHOLE && m.nine === 1 && Object.keys(m).length === 2, 'a save in the wrong shape is a night that has forgotten, never a crash'); }

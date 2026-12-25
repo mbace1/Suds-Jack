@@ -1,5 +1,27 @@
 # Toko Move — versions
 
+## v4.5 — 2026-12-25
+
+**THE ZOMBIES** — the owner: *"Zombies are the drug addicts."* `js/zombies.js`. They sold
+their parts to the app, for one good night. They would like them back.
+
+- **On the map.** Once the box has been opened, a crowd is out on NIGHT. It walks to where
+  the parcel is going, a stop every nine minutes: be there first, take another way, or
+  meet them. A button that ends among them says **zombies there**, worked out by the same
+  clock that moves them. Off the picture, they are at its edge with a point the way they are.
+- **On the street.** Six of them round you, folded over in the coats of the owner's own
+  street (`tools/night_zombies.py`), lit by its lamp, swaying. No wounds: they are tired.
+- **Eleven meetings.** *"Two euros for the tram,"* says a man; the tram is behind him and
+  has been there since Thursday. The first three are their own secret, a step a night, so
+  there are **twelve secrets** now.
+- **Measured** (200 nights a courier): about one meeting a night, never more than two; a
+  warning on 3 choices in 10, with another way out of 86% of them. A careful courier still clears
+  NIGHT every time, and nobody's odds moved by more than a few in a hundred. They cost
+  minutes, never the parcel or a strike. No other run has them.
+- The store page says *comic horror and drug references, no blood* instead of *no mature
+  content*.
+- `test/zombies.mjs`, and `test/late.cjs` meets them in a browser.
+
 ## v4.4 — 2026-12-25
 
 **NIGHT IS A MODE ABOUT SECRETS** — the owner's brief: *"creepy but funny, sometimes too

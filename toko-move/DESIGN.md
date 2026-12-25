@@ -72,6 +72,7 @@ Night is a **darker hardcore mode**, not a branching moral system.
 
 - **No refuse / sabotage branch.** You are a courier; you keep delivering. Tension comes from what the parcels are and what the city does, not from opting out of the premise.
 - **Hint → reveal → escalate:** organ deliveries (maybe for eating, or other reasons) are **hinted slightly across about three Night runs**, then **revealed**; after that content **keeps getting grosser and darker**, including **addict-type zombies** later.
+- **The zombies (LOCKED 25 Dec 2026):** *"Zombies are the drug addicts."* *Built in v4.5 (`js/zombies.js`): a crowd on the map, walking to where the box is going, a card when you meet, their own secret in three steps (they sold their parts to the app for one good night). The joke is on the app and the night, never on them for being ill; no drug is named or taken. The wider shady cast is Night's other cards.*
 - **Brief (LOCKED 25 Dec 2026):** creepy but funny, sometimes too much; once you know, it is **too late** to stop; Night is **a mode about secrets**, the organs being the long one. *Built in v4.4 (`js/secrets.js`): the cold box over nine nights, ten small secrets, the drawer. What the parts are for (the app is building a courier who needs no breaks) was the builder's idea and can be changed. The addicts and other late threats are not built.*
 - Reuses the existing sealed-parcel / sell-hint / scary-card language in ACT1; does not require new verbs.
 
@@ -137,7 +138,7 @@ Keep building on ACT1 unless a new decision replaces them:
 
 | Design (this draft) | Build today | Gap |
 |---|---|---|
-| Night organ hint over ~3 runs → reveal → grosser + addict zombies | Night scary deck + sealed/sell hints ("parcel moved", big cash offers); **the arc is in since v4.4; no zombies** | Late threats on the board |
+| Night organ hint over ~3 runs → reveal → grosser + addict zombies | Night scary deck + sealed/sell hints ("parcel moved", big cash offers); **the arc is in since v4.4, the zombies since v4.5, on the board and as cards** | More of the wider cast |
 | ~50/50 talk vs move | Strong card journey exists, but movement/board still a large share of attention; ratio not measured or tuned as a pillar | **Pacing / content mix** |
 | Meta unlocks: modifiers, seasons, weather, perks into pool | Perks unlock into a pool; weather/day draws exist; old **mutators removed** when Night became a run; no unified "seasons/modifiers" unlock fantasy | **Meta framing incomplete** |
 | Failure mostly from side-track temptation; hard modes easy if you abstain | Strikes, rush, halts, marches create pressure even when declining sells; tapper bots fail high; temptation exists but is not the stated primary fail mode | **Balance philosophy** |
@@ -199,4 +200,4 @@ Keep building on ACT1 unless a new decision replaces them:
 
 ## 14. Agent note
 
-Treat **ACT1 + runs.js as SHIPPED systems** and **§5–§7 here as LOCKED-NOT-BUILT direction**. The organs have their brief (25 Dec 2026, §5); do not implement the zombies without one. Tag new ideas **PROPOSAL**.
+Treat **ACT1 + runs.js as SHIPPED systems** and **§5–§7 here as LOCKED-NOT-BUILT direction**. The organs have their brief (25 Dec 2026, §5) and so do the zombies (built, v4.5). Tag new ideas **PROPOSAL**.

@@ -383,6 +383,8 @@ jobs:
 
       - name: NIGHT's secrets (v4.4) — a step a night, no way out, and no other run has any
         run: node toko-move/test/secrets.mjs
+      - name: NIGHT's zombies (v4.5) — on the map first, twice a night at the most, and never on another run
+        run: node toko-move/test/zombies.mjs
 
       - name: HARD LIFE (parked) — the moped run still plays, and stays off the title
         run: node toko-move/test/hardlife.mjs

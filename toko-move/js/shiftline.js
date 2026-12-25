@@ -8,8 +8,8 @@
 // the end card, and 1080 × 1350 (a phone's 4:5) as the picture to keep.
 //
 // Pure layout first (`placeTags`, tested in bare node), the canvas after it.
-import { tr } from './lang.js?v=29';
-import { HopBoard, SIDE_INK, LATE_INK } from './hopboard.js?v=8';
+import { tr } from './lang.js?v=30';
+import { HopBoard, SIDE_INK, LATE_INK } from './hopboard.js?v=9';
 export const PIC = { w: 1080, h: 1350 };
 const INK = { ok: '#2f6b3a', late: LATE_INK, lost: LATE_INK, sold: LATE_INK, there: SIDE_INK, back: SIDE_INK, missed: '#52636b' };
 
