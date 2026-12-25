@@ -580,7 +580,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v199<span id="backend"></span></div>
+  <div id="ver">2.0 · v200<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -699,10 +699,10 @@
     // checkout have no hub beside them, and a request for it there would only 404
     if (/\/toko-drop-2\//.test(location.pathname)) {
       const shell = document.createElement('script');
-      shell.type = 'module'; shell.src = new URL('../hub/shell.js?v=272', location.href).href;
+      shell.type = 'module'; shell.src = new URL('../hub/shell.js?v=274', location.href).href;
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=199"></script>
+  <script type="module" src="js/main.js?v=200"></script>
 </body>
 </html>

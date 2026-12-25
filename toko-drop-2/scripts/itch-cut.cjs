@@ -16,8 +16,8 @@ server.listen(0, async () => {
   await page.route('**/blank.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' })); await page.goto(`http://127.0.0.1:${server.address().port}/blank.html`);
   const script = [{ at: 0, level: 3 }, { at: at.flood, level: 4 }, { at: at.stamp, level: 2 }, { at: at.cal, level: 3 }, { at: at.omega, level: 4 }, { at: at.end, level: 4 }];
   const enc = `const b64 = (b) => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };`;
-  fs.writeFileSync(path.join(work, 'song.wav'), Buffer.from(await page.evaluate(`(async () => { ${enc} const { renderMusicWav } = await import('/js/music.js?v=199'); return b64(await renderMusicWav('title', { seconds: ${D + 1}, script: ${JSON.stringify(script)} })); })()`), 'base64'));
-  fs.writeFileSync(path.join(work, 'sfx.f32'), Buffer.from(await page.evaluate(`(async () => { ${enc} const { Sound } = await import('/js/audio.js?v=199'); const ev = ${JSON.stringify(ev)}, rate = 44100, ctx = new OfflineAudioContext(1, Math.ceil(${D + 1} * rate), rate), s = new Sound(); s.attach(ctx);
+  fs.writeFileSync(path.join(work, 'song.wav'), Buffer.from(await page.evaluate(`(async () => { ${enc} const { renderMusicWav } = await import('/js/music.js?v=200'); return b64(await renderMusicWav('title', { seconds: ${D + 1}, script: ${JSON.stringify(script)} })); })()`), 'base64'));
+  fs.writeFileSync(path.join(work, 'sfx.f32'), Buffer.from(await page.evaluate(`(async () => { ${enc} const { Sound } = await import('/js/audio.js?v=200'); const ev = ${JSON.stringify(ev)}, rate = 44100, ctx = new OfflineAudioContext(1, Math.ceil(${D + 1} * rate), rate), s = new Sound(); s.attach(ctx);
     const by = new Map(); for (const x of ev) { const k = Math.round(x.t * 30); (by.get(k) ?? by.set(k, []).get(k)).push(x.e); }
     for (const [k, es] of by) ctx.suspend(k / 30 + 0.002).then(() => { for (const e of es) s.event(e); ctx.resume(); });
     const b = await ctx.startRendering(); return b64(new Uint8Array(b.getChannelData(0).buffer)); })()`), 'base64'));

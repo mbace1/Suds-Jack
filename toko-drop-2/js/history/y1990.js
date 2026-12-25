@@ -3,7 +3,7 @@ import {
   TAU, R, rr, cv, tone, sfx, g, box, dot, disc, oval, line, put, txt, gel, jel, solidAt, slit,
   mk, add, bits, lump, sweep, chunks, shot, spit, hurt, walk, aimOf, near, herd, carve, thumb, noise, vn, blink,
   STOPS, big, rend, shatter, clamp, hyp, fl, ri, C2, once, touch,
-} from './core.js?v=199';
+} from './core.js?v=200';
 {
   const G90 = { lv: 6, di: 0.6, ol: '#06120a' },
     D = [

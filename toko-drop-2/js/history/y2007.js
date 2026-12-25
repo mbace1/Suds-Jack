@@ -3,7 +3,7 @@ import {
   TAU, rng, R, setR, rr, cv, tone, sfx, g, box, disc, oval, line, put, word, gel, jel, mk,
   add, chunks, hurt, aimOf, near, carve, thumb, noise, vn, blink, STOPS, rend, shatter, clamp, hyp, lerp, fl, ri,
   C2, once,
-} from './core.js?v=199';
+} from './core.js?v=200';
 {
   // the planet: six faces of ground, lit once a frame through a table of the ball's own directions
   const PN = 176,
