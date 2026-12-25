@@ -45,7 +45,7 @@ almanac keeps the places you have met, and files the older stories beside them.
 - A new version is saved whole or not at all, and waits for the next visit.
 - **Live, unlisted, since 2026-12-25** at `/Suds-Jack/gameoflife/next/`. The live 1.0
   is v42, this branch is v43. To update: copy `next/` onto `gh-pages` without
-  `render.cjs`, `sound.mjs` and `trailer.*`, change `?v=43` in `main.js` to the token
+  `render.cjs`, `sound.mjs`, `review.*` and `trailer.*`, change `?v=43` in `main.js` to the token
   the live 1.0 uses, run `pack.mjs` *there*, then delete it. Fingerprints made here
   would not match there, and nothing would be saved.
 - Toko Drop, Hyper Dagger, Kindling and Radio Free delete *every* saved copy on the
@@ -107,10 +107,21 @@ Each needs a verb no other place has. *From* names the old piece it grows out of
 4. **Release 2.0** as the front page. 1.0 stays whole behind the almanac.
 5. **Then one place at a time**, alternating an old story and a new idea.
 
-## Facts to check before release
-Tambora's ash as a visible line in the ice (it is a chemical trace, drawn here as
-a line); the ages at each depth; "a few others" for starlings (studies say about
-seven); how long a whale fall lasts; `eel` on Freud; `hedge` on Hooper's rule.
+## Facts (checked 2026-12-25)
+| place | verdict |
+|---|---|
+| blossoms | Holds: full bloom to falling is about 3 to 7 days (japan-guide, Tokyo Cheapo). |
+| wind | Was "from pole to pole". Tracked terns go Greenland to the Antarctic and back (Egevang 2010, PMC2836663), so it says that. |
+| whale | Holds: decades. "Fifty years" is an estimate for a large whale; one carcass has been watched for 21. |
+| north | Was "enough to cross oceans". It never was alone: sun, quadrant and compass too. Now "guided ships for centuries". |
+| blueberries | Holds: redwings and fieldfares, both thrushes, eat them and spread the seed (Jyvaskyla thesis). |
+| ice, 1815 | Was "ash". Tambora is a strong *sulphate* trace; no visible ash found. Now "the trace of", and drawn fainter. |
+| ice, 20,000 and 100,000 | Holds: dust 10 to 100 times today's at the last glacial maximum (PMC6776541); NorthGRIP reaches 123,000 years. |
+| starlings | Six to seven neighbours (Ballerini 2008, PMC2234121). Finnish said "a couple". Now the number itself. |
+| pond | Holds: survey manuals wait 2 to 5 silent minutes for the frogs. |
+| snow | Was "all the way down". It grows inside the cloud and can wear away below it. Now "as it fell". |
+| `eel` | Holds: about 400 eels, nothing certain found (Bernfeld 1949). |
+| `hedge` | Not settled: no good source found on how rough Hooper's rule is. The story names it as a rule, not a fact. |
 
 ## For the owner
 1. Twelve places are built. Finish and release 2.0 now, or grow it first?

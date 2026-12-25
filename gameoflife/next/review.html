@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Game of Life: language check</title>
+<meta name="claude:search" content="A proofreading page for native readers of Finnish and Japanese. Shows every line of the pixel-art game The Game of Life 2.0 beside its picture and the English meaning, with a box for a better wording and a button that copies all notes. Dark, with large pixel pictures.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#141a33;--deep:#0c1023;--ink:#fffaf0;--dim:#b9bfd6;--pink:#f3a9c2}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Zen Kaku Gothic New',system-ui,sans-serif;overflow-x:clip}
+h1,h2,.now{font-family:DotGothic16,'Zen Kaku Gothic New',monospace;font-weight:400}
+header{background:var(--deep);padding:36px max(20px,calc(50vw - 520px)) 28px}h1{font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0 0 12px}header p{max-width:62ch;margin:0 0 10px}
+nav{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pink);color:#1b1226;padding:10px max(20px,calc(50vw - 520px))}
+button{font:inherit;font-weight:700;min-height:44px;padding:6px 16px;border:2px solid #1b1226;background:none;color:inherit;cursor:pointer}button[aria-pressed=true],#copy{background:#1b1226;color:#fffaf0}#copy{margin-left:auto}
+:is(button,textarea):focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:1080px;margin:0 auto;padding:12px 20px 60px}section{display:grid;grid-template-columns:270px minmax(0,1fr);gap:28px;padding:36px 0}section+section{border-top:2px solid #2c3560}
+section img{width:100%;image-rendering:pixelated;display:block;position:sticky;top:84px}section.wide{grid-template-columns:minmax(0,1fr)}
+h2{font-size:26px;line-height:1.2;margin:0 0 4px}.what{color:var(--dim);margin:0 0 18px;max-width:60ch}
+.row{padding:14px 0 18px}.where{font-size:14px;color:var(--dim)}.now{font-size:22px;line-height:1.45;margin:2px 0;white-space:pre-line}.wide .now{font-size:19px;max-width:44em}.en{color:var(--dim);margin:0 0 8px;white-space:pre-line}
+.q{color:var(--pink);margin:0 0 8px}textarea{width:100%;font:inherit;color:var(--ink);background:var(--deep);border:2px solid #3b467a;padding:10px 12px;min-height:48px;resize:vertical;display:block}textarea::placeholder{color:#8f97b8}
+#out{margin-top:24px;min-height:200px}
+@media(max-width:700px){section{grid-template-columns:minmax(0,1fr);gap:16px}section img{position:static;aspect-ratio:4/3;object-fit:cover}#copy{margin-left:0}}
+</style></head><body>
+<header><h1>Does it sound right?</h1>
+<p>These are all the words in The Game of Life, a quiet game that ends by sending you outside. The Finnish and Japanese were not written by a native speaker. Please read them as a player would.</p>
+<p>Write something only where a line is wrong, stiff or could be better. A pink line is a question for you. When you are done, press “Copy my notes” and send them back.</p>
+<p id="fit"></p></header>
+<nav><button id="fi" aria-pressed="true">Suomi</button><button id="ja" aria-pressed="false">日本語</button><button id="copy">Copy my notes</button></nav>
+<main id="list"></main>
+<script>{
+const D=/*DATA*/;
+const $=i=>document.getElementById(i),KEY='gol-review',FIT={fi:'In the pictures a line has room for about 21 letters, and there are at most two lines.',ja:'In the pictures a line has room for 11 characters, and there are at most two lines.'};
+let notes={},lang='fi';
+const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e};
+const plain=(s,l)=>s.replaceAll('|',l==='en'?' ':'\n');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(notes))}catch{}};
+function count(){const n=Object.keys(notes).filter(k=>k.startsWith(lang)&&notes[k].trim()).length;$('copy').textContent=n?`Copy my notes (${n})`:'Copy my notes'}
+function draw(){
+  for(const l of['fi','ja'])$(l).setAttribute('aria-pressed',l===lang);$('fit').textContent=FIT[lang];
+  $('list').replaceChildren(...D.groups.map(g=>{const s=el('section',g.pic?'':'wide'),d=el('div');s.id=g.id;if(g.pic){const i=el('img');i.src=g.pic;i.alt='';const p=el('div');p.append(i);s.append(p)}
+    d.append(el('h2','',g.head||g.rows[0][2].en));if(g.what)d.append(el('p','what',g.what));
+    for(const[k,where,v,src]of g.rows){const r=el('div','row'),id=lang+'.'+k,now=el('p','now',plain(v[lang],lang)),t=el('textarea');now.lang=lang;t.id=id;t.rows=1;t.value=notes[id]||'';t.placeholder='A better wording, or a note';t.setAttribute('aria-label','Note on: '+plain(v.en,'en'));t.oninput=()=>{notes[id]=t.value;save();count()};
+      r.append(el('div','where',where+(src===lang?' (the original)':'')),now,el('p','en',plain(v.en,'en')));if(D.ASK[lang][k])r.append(el('p','q',D.ASK[lang][k]));r.append(t);d.append(r)}
+    s.append(d);return s}));count()}
+const text=()=>{const o=[];for(const g of D.groups)for(const[k,,v]of g.rows){const n=(notes[lang+'.'+k]||'').trim();if(n)o.push(`[${lang}.${k}]\n${v[lang].replaceAll('|',' / ')}\n-> ${n}`)}return o.join('\n\n')||'No changes. It all reads well.'};
+$('copy').onclick=async()=>{const s=text();try{await navigator.clipboard.writeText(s);$('copy').textContent='Copied';setTimeout(count,1600)}catch{let o=$('out');if(!o){o=el('textarea');o.id='out';$('list').append(o)}o.value=s;o.focus();o.select()}};
+const pick=l=>{lang=l;draw()};$('fi').onclick=()=>pick('fi');$('ja').onclick=()=>pick('ja');
+const start=d=>{try{notes=JSON.parse(localStorage.getItem(KEY))||{}}catch{}if(d?.notes){notes=d.notes;lang=d.lang||lang}else if(location.hash==='#ja')lang='ja';draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>({notes,lang}));h?.ready?h.ready(start):start(h?.data);
+}</script></body></html>

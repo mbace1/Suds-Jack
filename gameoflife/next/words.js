@@ -18,7 +18,7 @@ export const WORDS = {
   closer: { en: 'Hold on. Look closer.', fi: 'Pidä. Katso läheltä.', ja: 'そのまま、近くで。' },
   begin: { en: 'Touch to begin.', fi: 'Kosketa ja aloita.', ja: 'ふれて、はじめる。' },
   // what the ice says, and what an empty bush says
-  ice1: { en: '1815: ash falls from|a far volcano.', fi: '1815: tuhkaa|kaukaa tulivuoresta.', ja: '一八一五年、|遠い火山の灰。' },
+  ice1: { en: '1815: the trace of|a far volcano.', fi: '1815: jälki|kaukaa tulivuoresta.', ja: '一八一五年、|遠い火山のなごり。' },
   ice2: { en: '20,000 years ago:|dust of an ice age.', fi: '20 000 vuotta sitten:|jääkauden pölyä.', ja: '二万年前、|氷河期のちり。' },
   ice3: { en: '100,000 years ago.|This was the air.', fi: '100 000 vuotta sitten|ilma oli tätä.', ja: '十万年前の、|空気。' },
   bare: { en: 'Nothing left|for the thrush.', fi: 'Rastaalle|ei jäänyt mitään.', ja: 'ツグミの分は、|もうない。' },

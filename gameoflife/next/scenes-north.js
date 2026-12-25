@@ -112,7 +112,7 @@ function layer(w) {
   if (DONE[w]) return; DONE[w] = 1;
   const k = w / (DEPTHS + 60), base = clamp(k) ** .7 * 6.6, thick = max(2.2, 13 - k * 13);
   for (let x = 0; x < W; x++) { const wv = w + 3 * sin(x / 40 + w / 90) + 2.4 * noise(x / 13, w / 30), yr = (wv / thick) % 1; let q = base + (yr < .28 ? -.55 : 0) + (noise(x / 10, w / 7) - .5) * 1.1, c = ICE[clamp(floor(q + bay(x, w)), 0, 7)];
-    const l = [.3 * DEPTHS, .62 * DEPTHS].map(z => wv - z - 12); if (abs(l[0]) < 4) c = mix(c, hex('#4a4048'), .85 - abs(l[0]) * .13); if (abs(l[1]) < 16) c = mix(c, hex('#c08a62'), (.4 - abs(l[1]) * .02) * (hash(x, w) > .4)); if (k > .7 && hash(x, w) > .985) c = hex('#bfe9ff'); STRIP[w * W + x] = c; }
+    const l = [.3 * DEPTHS, .62 * DEPTHS].map(z => wv - z - 12); if (abs(l[0]) < 4) c = mix(c, hex('#5a6478'), .55 - abs(l[0]) * .1); if (abs(l[1]) < 16) c = mix(c, hex('#c08a62'), (.4 - abs(l[1]) * .02) * (hash(x, w) > .4)); if (k > .7 && hash(x, w) > .985) c = hex('#bfe9ff'); STRIP[w * W + x] = c; }
 }
 const NIGHT = ramp(['#0a1030', '#122049', '#1d3a63', '#2f5d78', '#5f8f93']);
 export class Ice {
