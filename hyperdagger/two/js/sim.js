@@ -51,7 +51,7 @@ export class Sim {
   *foes() { yield* this.skulls; yield* this.bigs; yield* this.spiders; for (const w of this.worms) yield* w.links; }
 
   step(dt, inp) {
-    if (this.over) { this._pieces(dt); return; }
+    if (this.over) { this._pieces(dt); if (this.over === 'done') this.sea?.calm(dt); return; }
     // a breath of held time on the split, so the eye gets the picture; the clock still runs
     this.t += dt;
     if (this.hitStop > 0) { this.hitStop -= dt; dt *= 0.25; }

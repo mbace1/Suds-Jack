@@ -203,10 +203,13 @@ layout(location=0) in vec4 aP;layout(location=1) in vec4 aA;layout(location=2) i
 uniform vec3 uEye;uniform mat3 uCam;out vec3 vP;out vec3 vQ;out float vH;out float vG;
 void main(){vG=aS.w;float c=cos(aA.w),s=sin(aA.w);vec3 v=aV*aS.xyz,k=aA.xyz;v=v*c+cross(k,v)*s+k*dot(k,v)*(1.-c);vP=aP.xyz+v;vQ=aV;vH=aP.w;vec3 e=(vP-uEye)*uCam;float ok;vec2 p=lensUv(e,ok);float z=length(e);gl_Position=ok<.5?vec4(3,3,0,1):vec4(p/vec2(uAspect,1.),z/60.-1.,1);}`;
 export const SHARD_FS = `#version 300 es
-precision highp float;in vec3 vP;in vec3 vQ;in float vH;in float vG;out vec4 o;uniform float uNight;uniform sampler2D tDep;uniform vec2 uRes;uniform vec3 uEye;
+precision highp float;in vec3 vP;in vec3 vQ;in float vH;in float vG;out vec4 o;uniform float uNight,uSea;uniform sampler2D tDep;uniform vec2 uRes;uniform vec3 uEye;
 const vec3 L=normalize(vec3(.10,.27,-1.)),K=normalize(vec3(-.45,.85,.55));
 void main(){float z=textureLod(tDep,gl_FragCoord.xy/uRes,0.).r;float t=length(vP-uEye);if(t>z+.02)discard;vec3 n=normalize(cross(dFdx(vP),dFdy(vP)));if(dot(n,vP-uEye)>0.)n=-n;
  vec3 alb=vec3(.52,.42,.33);vec3 c=alb*(vec3(.10,.045,.045)+vec3(.95,.93,1.06)*max(dot(n,K),0.)*.9+vec3(5.2,1.75,.52)*max(dot(n,L),0.)*.35*(1.-.8*uNight));
+ // season 2: gold, jade, stone, and a gem that is a drop of sunlight
+ if(uSea>.5){vec3 r=normalize(vP-uEye),sk=mix(vec3(.12,.30,.55),vec3(.85,.72,.50),.5+.5*sin(uNight*3.1));float f=pow(1.-abs(dot(n,r)),2.);if(vG>4.5){o=vec4(vec3(1.9,.95,.20)*(.5+.5*abs(n.y))+vec3(4.6,3.2,1.3)*f+vec3(6.,5.,3.4)*pow(max(dot(reflect(r,n),K),0.),12.)+vec3(1.8,1.1,.3)*vH,.3);return;}
+  vec3 a=vG>3.5?vec3(.27,.27,.24):vG>2.5?vec3(.03,.34,.29):vec3(.92,.56,.13);c=a*(vec3(.22,.26,.30)+vec3(.75,.78,.85)*max(dot(n,K),0.)+vec3(4.2,3.,1.7)*max(dot(n,L),0.)*.5)+(vG>3.5?vec3(0):sk*a*1.2*f+vec3(1.2)*pow(max(dot(reflect(r,n),K),0.),16.));c=mix(c,vec3(4.2,2.7,.9),smoothstep(.2,.95,vH)*.7);o=vec4(c,.3);return;}
  // a gem: the one cold thing on the disc, and it is yours
  if(vG>.5){vec3 r=normalize(vP-uEye);float f=pow(1.-abs(dot(n,r)),2.);vec3 g=vec3(.10,.55,1.5)*(.5+.5*abs(n.y))+vec3(1.1,2.6,4.6)*f+vec3(3.4,4.4,5.4)*pow(max(dot(reflect(r,n),K),0.),12.)+vec3(.3,.9,1.8)*vH;o=vec4(g,.3);return;}
  float e=smoothstep(.05,.9,vH)*smoothstep(-.3,.9,dot(n,normalize(vec3(.3,-.6,.5)))+vQ.y*.5);c=mix(c,vec3(3.4,.62,.06),e);o=vec4(c,.3);}`;
@@ -225,18 +228,18 @@ float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 float j4(ivec2 p){int x=p.x&3,y=p.y&3,b=((x^y)&1)<<3|(y&1)<<2|((x^y)&2)|(y&2)>>1;return (float(b)+.5)/16.;}
 void main(){vec2 u=gl_FragCoord.xy/uOut;vec3 c=vec3(0);if(uOn>0.){vec2 st=(uSun-u)*.92/28.;vec2 p=u+st*j4(ivec2(gl_FragCoord.xy));float w=1.;for(int i=0;i<28;i++){if(p.x>0.&&p.y>0.&&p.x<1.&&p.y<1.){float z=textureLod(tDep,p,0.).r;float r=length((p-uSun)*vec2(uAspect,1.));if(z>300.)c+=min(textureLod(tA,p,0.).rgb,vec3(5.))*exp(-r*r*34.)*w;}p+=st;w*=.955;}c*=uOn/28.;}o=vec4(c,1);}`;
 export const FILM_FS = `#version 300 es
-precision highp float;out vec4 o;uniform sampler2D tA,tBloom,tRays;uniform vec2 uOut,uSrc,uSun;uniform float uAspect,uSpeed,uHurt,uTime,uFlash,uFlow,uDead;uniform vec4 uWarn[4];
+precision highp float;out vec4 o;uniform sampler2D tA,tBloom,tRays;uniform vec2 uOut,uSrc,uSun;uniform float uAspect,uSpeed,uHurt,uTime,uFlash,uFlow,uDead,uSea;uniform vec4 uWarn[4];
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 u=gl_FragCoord.xy/uOut,v=(u*2.-1.)*vec2(uAspect,1.);float r=length(v)/length(vec2(uAspect,1.));
  vec3 c=textureLod(tA,u,0.).rgb;vec2 px=1./uSrc;vec3 b=(textureLod(tA,u+vec2(px.x,0),0.).rgb+textureLod(tA,u-vec2(px.x,0),0.).rgb+textureLod(tA,u+vec2(0,px.y),0.).rgb+textureLod(tA,u-vec2(0,px.y),0.).rgb)*.25;c=max(c+(c-min(b,c*2.+.2))*.35,0.);
  float sp=uSpeed*smoothstep(.34,1.,r);if(sp>.01){vec3 s=vec3(0);float j=h(gl_FragCoord.xy);for(int i=0;i<9;i++)s+=textureLod(tA,.5+(u-.5)*(1.-(float(i)+j)/9.*.17*sp),0.).rgb;c=mix(c,s/9.,min(1.,sp*2.));}
- c+=textureLod(tBloom,u,0.).rgb*.30+textureLod(tRays,u,0.).rgb*.66*textureLod(tA,u,0.).a;c+=vec3(1.,.28,.08)*uFlash*r*r;
- float g=dot(c,vec3(.3,.55,.15));c=mix(vec3(g),c,.92+.12*uFlow);c*=1.-.42*r*r;c=mix(c,vec3(g*1.1,g*.16,g*.12),uDead*.8);
+ c+=textureLod(tBloom,u,0.).rgb*.30+textureLod(tRays,u,0.).rgb*.66*textureLod(tA,u,0.).a;c+=mix(vec3(1.,.28,.08),vec3(1.1,.95,.62),uSea)*uFlash*r*r;
+ float g=dot(c,vec3(.3,.55,.15));c=mix(vec3(g),c,.92+.12*uFlow);c*=1.-mix(.42,.24,uSea)*r*r;c=mix(c,vec3(g*1.1,g*.16,g*.12),uDead*.8);
  c+=vec3(.9,.02,.01)*uHurt*smoothstep(.35,1.05,r);
  float mx=max(c.r,max(c.g,max(c.b,1e-4)));vec3 hp=c/mx*(1.-exp(-mx*1.15));hp=mix(hp,vec3(1.,.93,.80),smoothstep(3.5,13.,mx)*.9);c=mix(aces(c*.86),hp,.50);c=pow(max(c-.004,0.),vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.45);
  // what is behind you: a red shape on the edge nearest to it, larger as it closes
- for(int i=0;i<4;i++){vec4 w=uWarn[i];if(w.y<=0.)continue;vec2 d=vec2(sin(w.x),cos(w.x));vec2 e=d/max(abs(d.x)/uAspect,abs(d.y));vec2 q=v-e;float a=dot(q,-normalize(e)),s=dot(q,vec2(-normalize(e).y,normalize(e).x));float R=(.035+.085*w.y)*(1.+.3*w.z),W=R*(3.2+1.8*w.z);float k=(1.-s*s/(W*W))-a/R;float m=smoothstep(0.,1.1,k)*(.30+.65*w.y);c=mix(c,vec3(1.,.045,.03),m);c+=vec3(.55,.012,.008)*smoothstep(-1.4,.6,k)*w.y*.4;}
+ for(int i=0;i<4;i++){vec4 w=uWarn[i];if(w.y<=0.)continue;vec2 d=vec2(sin(w.x),cos(w.x));vec2 e=d/max(abs(d.x)/uAspect,abs(d.y));vec2 q=v-e;float a=dot(q,-normalize(e)),s=dot(q,vec2(-normalize(e).y,normalize(e).x));float R=(.035+.085*w.y)*(1.+.3*w.z),W=R*(w.w>.5?9.:3.2+1.8*w.z);float k=(1.-s*s/(W*W))-a/R;float m=smoothstep(0.,1.1,k)*(.30+.65*w.y);c=mix(c,w.w>.5?vec3(.90,1.,1.):vec3(1.,.045,.03),m);c+=(w.w>.5?vec3(.02,.35,.36):vec3(.55,.012,.008))*smoothstep(-1.4,.6,k)*w.y*.4;}
  c+=(h(gl_FragCoord.xy+fract(uTime)*61.)-.5)*.022;o=vec4(c,1);}`;
 
 /** The rays are drawn with a 4x4 pattern of offsets; a 4x4 average takes the pattern away again. */

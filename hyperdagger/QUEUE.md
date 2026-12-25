@@ -139,6 +139,12 @@ The wave must be fair: at every dry spot, standing or moving, there are at least
 
 Left out: the calm ebbs and the seven finale steps of v64, two skulls melting into one, gems on the sea floor. English only for now.
 
+**The page.** The title offers the two seasons as two buttons; either one starts at once, and the last one played stands behind the title. Each season keeps its own best time under its own rules number, and practice lists the parts of both. The second season is only built when it is chosen.
+
+**Where it lives.** `two/js/sea.js` (island, waves, tide), `season2.js` (the order of things), `shaders2.js` (the world), `fx2.js` (spray and splinters). `test/sea.mjs` proves the rules, `test/page.cjs` the page.
+
+Measured with bots at four skills: median 44 / 67 / 84 / 133 s. Going through the water lasts 134 s against 119 s for going over it. The best of 60 ordinary runs is 233 s. A full scene costs the same to draw as Season 1's (318 against 321 ms on the software renderer here). Season 1 is unchanged: the same seeds give the same runs, and two compared pictures are identical to the pixel. Not measured: a person playing it, the frame rate on an iPad, a real DualSense, the sound by ear.
+
 ### HD-028 — 2.0 Season 1, complete
 
 - status: In progress

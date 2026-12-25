@@ -82,7 +82,7 @@ export class Island {
 // ------------------------------------------------------------ the sea
 export class Sea {
   constructor() { this.land = new Island(); this.whole = this.land.area(0); this.reset(); }
-  reset() { this.land.reset(); this.level = 0; this.goal = 0; this.rate = .3; this.crests = []; this.count = 0; this.quiet = 0; this.drained = false; this.kept = 100; this.base = 0; this.H = 0; this.s = 0; this.l = 0; }
+  reset() { this.land.reset(); this.level = 0; this.goal = 0; this.rate = .3; this.crests = []; this.count = 0; this.quiet = 0; this.drained = false; this.kept = 100; this.up = 1; this.base = 0; this.H = 0; this.s = 0; this.l = 0; }
 
   floor(x, z) { return this.land.floor(x, z); }
   /** The higher of stone and water. */
@@ -95,11 +95,13 @@ export class Sea {
     if (this.crests.length >= MAXC) return null; const K = WAVE[kind], a = side, d = { x: Math.sin(a), z: Math.cos(a) };   // side 0 comes out of the sun, at -z
     const c = { id: ++this.count, kind, K, d, front: -K.start - (o.late || 0) * K.speed, phase: (this.count * 2.399) % 6.283, holes: [], riders: o.riders || 0, side, ahead: true, met: false, done: false, foam: o.riders ? 1 : 0 }; this.crests.push(c); return c;
   }
+  /** Out at sea a great wave stands far taller than the island could bear; it breaks down to size in the shallows. */
+  tall(c) { const K = c.K, low = Math.min(K.sea, K.land * 1.9); return low + (K.sea - low) * step01(13, 42, -c.front); }
   /** Where a point is against a wave: s ahead of the front (negative: it has passed), l along it. Fills base and H. */
   read(c, x, z) {
-    const d = c.d, s = this.s = x * d.x + z * d.z - c.front, l = this.l = -x * d.z + z * d.x, o = this.land.at(x, z), e1 = 1 - step01(-.9, .9, o[1]), e2 = 1 - step01(-.9, .9, o[2]), near = 1 - step01(-1, 5, o[0]);
-    this.base = Math.max(this.level, this.land.slope(o)); let H = c.K.sea + (c.K.land * (1 - SEA.shed * (.4 * e1 + .6 * e2)) - c.K.sea) * near; const A = Math.abs(l);
-    H *= (1 - .55 * step01(24, 70, A)) * (1 + .05 * Math.sin(l * .45 + c.phase)); for (const h of c.holes) if (h.gap) H *= step01(h.r * .65, h.r * 1.15, Math.abs(l - h.l)); this.H = H; return s;
+    const d = c.d, s = this.s = x * d.x + z * d.z - c.front, l = this.l = -x * d.z + z * d.x, o = this.land.at(x, z), e1 = 1 - step01(-.9, .9, o[1]), e2 = 1 - step01(-.9, .9, o[2]), near = 1 - step01(-.2, 3, o[0]);
+    this.base = Math.max(this.level, this.land.slope(o)); const tall = this.tall(c); let H = tall + (c.K.land * (1 - SEA.shed * (.4 * e1 + .6 * e2)) - tall) * near; const A = Math.abs(l);
+    H *= this.up * (1 - .55 * step01(24, 70, A)) * (1 + .05 * Math.sin(l * .45 + c.phase)); for (const h of c.holes) if (h.gap) H *= step01(h.r * .65, h.r * 1.15, Math.abs(l - h.l)); this.H = H; return s;
   }
   /** Signed distance to the water of a wave, by the same sums as the shader. */
   body(c, x, y, z) {
@@ -192,9 +194,11 @@ export class Sea {
   paid(sim, c, d) { const K = c.K, p = sim.p; sim.stats.doors++; sim.stats.waves++; sim.stats.holes++; sim.gain(.3); sim.hitStop = .12; sim._drop(V3(p.feet.x + d.x, p.feet.y + 1.2, p.feet.z + d.z), K.gems, d, 4); sim._heal1(); sim.emit('clear', { how: 'door', kind: c.kind, p: { ...p.feet }, d: c.d }); }
   /** What a wave does to the shore when nobody was there to see it, for practice. */
   wear(kind, side) { const k = this.shore(); this.land.bite({ x: Math.sin(side), z: Math.cos(side) }, SEA.bite * WAVE[kind].bite * (k === 2 ? .5 : 1), k); }
+  /** The end of the season: every wave sinks where it stands. */
+  calm(dt) { this.up = Math.max(0, this.up - dt * 3.5); }
   /** What the shader needs: four numbers for each wave, three times, and its holes. */
   pack(crest, hole) {
-    crest.fill(0); hole.fill(0); this.crests.forEach((c, i) => { crest.set([c.d.x, c.d.z, c.front, c.K.sea, c.K.land, c.K.lean, c.K.back, c.phase, 1, c.foam, c.K.door ? 1 : 0, c.kind === 'great' ? 1 : 0], i * 12); c.holes.slice(0, MAXH).forEach((h, j) => hole.set([h.l, h.v, h.gap ? -h.r : h.r, h.gap ? 0 : h.open ? 10 + Math.min(1, h.t * 4) : this.dent(c, h)], (i * MAXH + j) * 4)); });
+    crest.fill(0); hole.fill(0); this.crests.forEach((c, i) => { crest.set([c.d.x, c.d.z, c.front, this.tall(c) * this.up, c.K.land * this.up, c.K.lean, c.K.back, c.phase, 1, c.foam, c.K.door ? 1 : 0, c.kind === 'great' ? 1 : 0], i * 12); c.holes.slice(0, MAXH).forEach((h, j) => hole.set([h.l, h.v, h.gap ? -h.r : h.r, h.gap ? 0 : h.open ? 10 + Math.min(1, h.t * 4) : this.dent(c, h)], (i * MAXH + j) * 4)); });
   }
 }
 
@@ -211,7 +215,7 @@ vec4 land(vec2 p){vec4 t=textureLod(tLand,p/${f(SPAN)}+.5,0.);return vec4((t.rgb
 float slope(vec4 o){vec3 e=1.-smoothstep(vec3(-.9),vec3(.9),o.xyz);return BED+(T0-BED)*e.x+(T1-T0)*e.y+(T2-T1)*e.z;}
 float floorAt(vec4 o){return o.z<0.?T2-o.w:o.y<0.?T1-o.w:o.x<0.?T0-o.w:BED;}
 /** x: ahead of the front, y: along it, z: what it stands on, w: how tall it is here. */
-vec4 crest(int i,vec2 p,vec4 o){vec4 A=uCrest[i*3],B=uCrest[i*3+1];float s=dot(p,A.xy)-A.z,l=dot(p,vec2(-A.y,A.x)),e1=1.-smoothstep(-.9,.9,o.y),e2=1.-smoothstep(-.9,.9,o.z),near=1.-smoothstep(-1.,5.,o.x);
+vec4 crest(int i,vec2 p,vec4 o){vec4 A=uCrest[i*3],B=uCrest[i*3+1];float s=dot(p,A.xy)-A.z,l=dot(p,vec2(-A.y,A.x)),e1=1.-smoothstep(-.9,.9,o.y),e2=1.-smoothstep(-.9,.9,o.z),near=1.-smoothstep(-.2,3.,o.x);
  float H=mix(A.w,B.x*(1.-${f(SEA.shed)}*(.4*e1+.6*e2)),near);H*=(1.-.55*smoothstep(24.,70.,abs(l)))*(1.+.05*sin(l*.45+B.w));
  for(int j=0;j<${MAXH};j++){float g=-uHole[i*${MAXH}+j].z;if(g>0.)H*=smoothstep(g*.65,g*1.15,abs(l-uHole[i*${MAXH}+j].x));}return vec4(s,l,max(LEVEL,slope(o)),H);}
 float water(int i,vec3 p,vec4 c){vec4 B=uCrest[i*3+1];float H=max(c.w,.02),v=(p.y-c.z)/H,w=clamp(v,0.,1.),lean=B.y*H,face=c.x-lean*w*w,cap=c.x<0.?exp(-c.x*c.x/(B.z*B.z)):1.-.22*(c.x/lean)*(c.x/lean);
