@@ -1,8 +1,17 @@
 {
+ "ep12s/loppu": 75,
  "ep12s/koputus": 84,
+ "ep12s/puhelin": 83,
+ "ep12s/uni": 96,
+ "ep12s/putki2": 25,
+ "ep12s/kulku": 109,
+ "ep12s/ammatti": 116,
  "ep12s/kolikot": 53,
  "ep12s/herneikkuna": 43,
+ "ep12s/tv": 114,
  "ep12s/ikkuna": 123,
+ "ep12s/kuka": 48,
+ "ep12s/putki": 67,
  "ep13s/jatti": 153,
  "ep13s/kirje": 124,
  "ep13s/novgorod": 43,
@@ -15,5 +24,7 @@
  "ep13s/karkaa": 65,
  "ep13s/maa": 131,
  "ep13s/puikko": 70,
- "ep14s/sivu": 148
+ "ep14s/ovi": 136,
+ "ep14s/sivu": 148,
+ "ep14s/sekaisin": 86
 }

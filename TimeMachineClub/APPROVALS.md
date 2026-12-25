@@ -8,8 +8,8 @@
 
 | Pair | Ep | Film | Remade | Sent | Approved | Owner's voice | OK to post | Posted | The owner said |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | 13 | Onfim, poika joka piirsi läksyihin | in work | | | | | | |
-| 1 | 12 | Herättäjä | in work | | | | | | |
+| 1 | 13 | Onfim, poika joka piirsi läksyihin | 25 Dec 2026 | 25 Dec 2026 | | | | | |
+| 1 | 12 | Herättäjä | 25 Dec 2026 | 25 Dec 2026 | | | | | |
 | 2 | 14 | 30. helmikuuta | in work | | | | | | |
 | 2 | 03 | Kuume | | | | | | | |
 | 3 | 04 | Verkko | | | | | | | |
