@@ -3,9 +3,10 @@
 // is built into it behind a dark room with the card in it, and the cove keeps
 // everything it had, to come back to. On a flat page a card is just a link.
 import * as THREE from 'three';
-import { picture } from './cards.js?v=1';
+import { picture } from './cards.js?v=2';
+import { GUESTS, createGuest } from './guest.js?v=1';
 // each place's main.js, by the version its own page asks for
-export const MAIN = { wood: 4, cave: 4, ridge: 3, lake: 1 };
+export const MAIN = { wood: 5, cave: 5, ridge: 4, lake: 2 };
 
 // a dark that closes round the eyes; it does not care what shape they are
 function veil(camera) {
@@ -44,6 +45,7 @@ export function createTravel({ renderer, eye, home, places = '' }) {
   async function build(name) {
     if (place?.name === name) return place;
     if (place) { place.dispose(); place = null; }
+    if (GUESTS[name]) { const g = await createGuest({ name, session: xr.getSession(), leave: () => go('cove'), progress: v => { load = v * 0.9; } }); g.name = name; g.kept = keep(); return place = g; }
     let made = null;
     window.__tripHost = { renderer, eye, hands, go, progress: v => { load = v; }, built: p => { made = p; } };
     try { await import(new URL(`${places}${name}/js/main.js?v=${MAIN[name]}${visit++ ? '&visit=' + visit : ''}`, document.baseURI).href); }
@@ -52,13 +54,13 @@ export function createTravel({ renderer, eye, home, places = '' }) {
     made.name = name; made.kept = keep(); return place = made;
   }
   function wake(name) {
-    if (name === 'cove') { put(coveKept); for (const o of hush.splice(0)) o.visible = true; at = 'home'; k = 1; slow = true; home.away(false); }
-    else { put(place.kept); at = 'place'; place.begin(home.base()); }
+    if (name === 'cove') { if (place?.guest) { const g = place; place = null; setTimeout(g.dispose, 1500); } put(coveKept); for (const o of hush.splice(0)) o.visible = true; at = 'home'; k = 1; slow = true; home.away(false); }
+    else { put(place.kept); at = 'place'; Promise.resolve(place.begin(home.base())).catch(e => { failed = String(e.stack || e); console.warn('travel', name, e); go('cove'); }); }
     eye?.settle();
   }
   async function go(name) {
     if (going || !xr.isPresenting) return false;
-    going = name; failed = null; return true;
+    going = name; if (name !== 'cove') failed = null; if (place?.guest && at === 'place') place.takeBack(); return true;
   }
   async function cross() {                         // dark now: swap what is behind it
     const name = going;
@@ -74,7 +76,7 @@ export function createTravel({ renderer, eye, home, places = '' }) {
   }
   // Taken off while away: the page behind the headset is the cove's, so go to
   // the page of the place you were in.
-  xr.addEventListener('sessionend', () => { if (at === 'place' && place) location.href = new URL(`${places}${place.name}/`, document.baseURI).href; else if (at === 'room') { at = 'home'; going = null; put(coveKept); for (const o of hush.splice(0)) o.visible = true; dark.v = 0; home.away(false); } });
+  xr.addEventListener('sessionend', () => { if (at === 'place' && place) location.href = place.page ?? new URL(`${places}${place.name}/`, document.baseURI).href; else if (at === 'room') { at = 'home'; going = null; put(coveKept); for (const o of hush.splice(0)) o.visible = true; dark.v = 0; home.away(false); } });
 
   return {
     // you are about to be somewhere else: close the eyes for it
@@ -95,7 +97,7 @@ export function createTravel({ renderer, eye, home, places = '' }) {
         shown += ((hung ? 0.28 + 0.62 * load : 0) - shown) * Math.min(1, dt * 3); uShow.value = shown;
         const was = xr.enabled; xr.enabled = true; renderer.render(room, cam); xr.enabled = was; return true;
       }
-      place.loop(now, frame, dt);
+      if (place.guest) { if (!place.lent) renderer.render(room, cam); } else place.loop(now, frame, dt);
       if (going && !cross.on && place.gone(dt)) { cross.on = true; cross().finally(() => { cross.on = false; }); }
       return true;
     },

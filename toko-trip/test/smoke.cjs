@@ -594,7 +594,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'heights' && news0.fresh.length === 11);
+    news0.card === 'dustwake' && news0.fresh.length === 12);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -602,6 +602,11 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
+  // the newest is another game: turned to its picture, and named whole
+  const dust = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = [d.postcard.userData.fits]; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.dustCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); fits.push(d.postcard.userData.fits); return { facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card, fits }; });
+  check(`Dustwake's card turns you to its picture (${dust.facing.toFixed(2)}), and moves on (${dust.next})`, dust.facing > 0.95 && /dustwake/.test(dust.text) && dust.next === 'heights');
+  check('a long title on the news card is set smaller, not cut off', dust.fits.every(Boolean));
   // the ridge's turns you to its picture on the shelf
   const heights = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.ridgeCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card }; });

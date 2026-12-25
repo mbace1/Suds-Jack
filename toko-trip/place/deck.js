@@ -2,7 +2,7 @@
 // the cove, always there; the rest come when you call (B or Y, or P on a
 // keyboard) and hang in front of you until you pick one or call again.
 import * as THREE from 'three';
-import { PLACES, picture } from './cards.js?v=1';
+import { PLACES, PLAYS, picture } from './cards.js?v=2';
 
 const plane = new THREE.PlaneGeometry(1, 0.668);
 export function card(name, call, w, go) {
@@ -26,7 +26,7 @@ export function stake(F, [x, z], go) {
 }
 
 export function rack(here, go) {
-  const g = new THREE.Group(), names = PLACES.filter(p => p !== here), cards = names.map(n => card(n, n === 'cove' ? 'GO BACK' : 'GO THERE', 0.25, () => go(n)));
+  const g = new THREE.Group(), names = [...PLACES.filter(p => p !== here), ...(here === 'cove' ? PLAYS : [])], cards = names.map(n => card(n, n === 'cove' ? 'GO BACK' : PLAYS.includes(n) ? 'PLAY IT' : 'GO THERE', 0.25, () => go(n)));
   g.name = 'the cards'; g.visible = false; g.add(...cards); let k = 0, open = false; const n = cards.length;
   return { group: g, cards, get open() { return open; },
     // head: where it is; yaw: the way it faces. They stay where they came.

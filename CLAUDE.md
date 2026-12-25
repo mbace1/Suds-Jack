@@ -834,6 +834,11 @@ renderer, so a place's `main.js` runs hosted (`window.__tripHost`) and must not 
 `setAnimationLoop` in a session; the cove's `animate` dispatches instead. Foveation stays off on the
 copy that reaches the lens (`place/eye.js`), or thin twigs turn to dots. B/Y (P on keys) calls the
 cards anywhere.
+**A guest is another whole game on a card** (v32, `toko-trip/place/guest.js`): Dustwake runs in a
+same-site frame from `../../Sharez/dustwake/`, never copied here, and the cove LENDS it the running XR
+session (its `requestSession` gets ours; our frame callbacks wait; its `end()` hands the session back).
+It depends on Dustwake's `#vrBtn`, `#boot.gone` and `LEAVE VR`; change `GUESTS` if those move.
+`test/guest.cjs` needs a Sharez checkout and says so when it has none.
 **No post-processing, ever.** A headset is fill-bound (~3.7K per eye on AVP), and the
 ladder that actually buys fidelity is static sun shadows (`shadowMap.autoUpdate = false`,
 rebuilt only while a mood blends) → a `TIER` object (framebuffer scale, shadow size,

@@ -1,8 +1,10 @@
 // THE POSTCARDS — the picture on each one. The cove's shelf, the card that
 // takes you home and the ones that come when you call all show these.
 export const PLACES = ['cove', 'wood', 'cave', 'ridge', 'lake'];
+// other games, kept in the cove only: place/guest.js
+export const PLAYS = ['dustwake'];
 function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const W = 512, H = 342, INK = { cove: ['#4a3524', '#fff6df'], wood: ['#efe4cc', '#ffcf8f'], cave: ['#efe4cc', '#9ff5e4'], ridge: ['#fff6e4', '#4a2a4a'], lake: ['#143c38', '#d9f2e2'] };
+const W = 512, H = 342, INK = { cove: ['#4a3524', '#fff6df'], wood: ['#efe4cc', '#ffcf8f'], cave: ['#efe4cc', '#9ff5e4'], ridge: ['#fff6e4', '#4a2a4a'], lake: ['#143c38', '#d9f2e2'], dustwake: ['#ffe9c4', '#ffd79a'] };
 const PAINT = {
   cove(g) {
     const sky = g.createLinearGradient(0, 0, 0, H); [[0, '#8f8fc4'], [0.32, '#e8bfae'], [0.52, '#ffe3ae'], [0.53, '#c99a72'], [0.75, '#6d8a92'], [1, '#3f6d78']].forEach(k => sky.addColorStop(...k));
@@ -79,13 +81,38 @@ const PAINT = {
     g.fillStyle = '#3a2817'; g.fillRect(300, 226, 132, 8); g.fillStyle = '#9b7443'; g.fillRect(330, 190, 78, 36); g.fillStyle = '#ffcf7a'; g.fillRect(348, 200, 16, 14); g.fillStyle = '#6d5230'; g.beginPath(); g.moveTo(292, 194); g.lineTo(368, 158); g.lineTo(442, 194); g.fill(); g.fillStyle = '#3a2817'; g.fillRect(304, 194, 4, 34); g.fillRect(426, 194, 4, 34);
     const glow = g.createRadialGradient(214, 262, 1, 214, 262, 34); glow.addColorStop(0, 'rgba(255,214,130,1)'); glow.addColorStop(0.15, 'rgba(255,190,90,0.6)'); glow.addColorStop(1, 'rgba(255,170,70,0)'); g.fillStyle = glow; g.fillRect(176, 226, 76, 72);
   },
+  // somebody else's desert: a road of quiet sand, and what is under it
+  dustwake(g) {
+    const rnd = rng(24);
+    const sky = g.createLinearGradient(0, 0, 0, 216); [[0, '#2f63a8'], [0.55, '#86a6c4'], [1, '#f3cf9c']].forEach(k => sky.addColorStop(...k)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 60; i++) { const x = 190 + rnd() * 330, y = 26 + (x - 190) * 0.12 + rnd() * 74, q = 10 + rnd() * 30, m = g.createRadialGradient(x, y, 1, x, y, q); m.addColorStop(0, 'rgba(255,238,214,0.34)'); m.addColorStop(1, 'rgba(255,238,214,0)'); g.fillStyle = m; g.fillRect(x - q, y - q, q * 2, q * 2); }
+    // mesas: beds of rock, the sun on their tops
+    for (const [x0, x1, top, c, d] of [[300, W, 158, '#d9ab8b', '#c08c6d'], [0, 210, 132, '#a65f41', '#7d4330']]) {
+      g.save(); g.beginPath(); g.moveTo(x0, 222); const n = 22; for (let i = 0; i <= n; i++) { const u = i / n, e = Math.min(1, (x0 ? u : 1 - u) * 3.2); g.lineTo(x0 + (x1 - x0) * u, 222 - (222 - top) * e * [1, 1, 0.97, 0.97, 0.84, 0.84, 0.95, 0.95, 0.95, 0.78, 0.78][i % 11]); } g.lineTo(x1, 222); g.closePath(); g.clip();
+      g.fillStyle = c; g.fillRect(x0, 0, x1 - x0, H); for (let y = top; y < 222; y += 5 + rnd() * 9) { g.fillStyle = rnd() < 0.6 ? d : '#e2a079'; g.globalAlpha = 0.35 + rnd() * 0.4; g.fillRect(x0, y, x1 - x0, 1 + rnd() * 4); } g.globalAlpha = 1; g.restore(); }
+    const sand = g.createLinearGradient(0, 206, 0, H); sand.addColorStop(0, '#dba56c'); sand.addColorStop(0.4, '#c5834a'); sand.addColorStop(1, '#6f3d22'); g.fillStyle = sand; g.beginPath(); g.moveTo(0, 220); g.quadraticCurveTo(130, 202, 270, 214); g.quadraticCurveTo(410, 224, W, 206); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    g.strokeStyle = 'rgba(90,44,20,0.30)'; g.lineWidth = 1.4; for (let i = 0; i < 26; i++) { const y = 226 + i * i * 0.17 + i * 1.2; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W; x += 24) g.lineTo(x, y + 3 * Math.sin(x * 0.02 + i * 1.3)); g.stroke(); }
+    // poles, and the wire gone slack
+    g.strokeStyle = '#33201a'; g.lineCap = 'round'; for (const [x, y, h] of [[470, 232, 62], [432, 224, 40], [408, 220, 26]]) { g.lineWidth = h / 16; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2, y - h); g.moveTo(x - h * 0.2, y - h * 0.88); g.lineTo(x + h * 0.24, y - h * 0.86); g.stroke(); } g.lineWidth = 1; g.beginPath(); g.moveTo(W, 190); g.quadraticCurveTo(496, 192, 471, 178); g.quadraticCurveTo(452, 198, 433, 189); g.quadraticCurveTo(420, 201, 409, 196); g.stroke();
+    // her: three jaws open round a throat, up out of the sand
+    const X = 292, Y = 196, jaw = a => { g.save(); g.translate(X, Y); g.rotate(a);
+      g.beginPath(); g.moveTo(-34, -14); g.bezierCurveTo(-46, -62, -22, -98, 0, -116); g.bezierCurveTo(22, -98, 46, -62, 34, -14); g.closePath(); g.fillStyle = '#d98a66'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#3a1512'; g.stroke();
+      g.beginPath(); g.moveTo(-26, -20); g.bezierCurveTo(-34, -60, -16, -88, 0, -102); g.bezierCurveTo(16, -88, 34, -60, 26, -20); g.closePath(); g.fillStyle = '#8c2a2c'; g.fill(); g.save(); g.clip(); g.strokeStyle = 'rgba(58,10,16,0.75)'; g.lineWidth = 3; for (let y = -24; y > -100; y -= 8) { g.beginPath(); g.moveTo(-36, y); g.quadraticCurveTo(0, y - 8, 36, y); g.stroke(); } g.restore();
+      g.fillStyle = '#f6e6bd'; for (const s of [-1, 1]) for (let i = 0; i < 7; i++) { const y = -28 - i * 10.5, x = s * (29 - Math.max(0, i - 2) * 4.6), l = 15 - i; g.beginPath(); g.moveTo(x, y - 3.4); g.lineTo(x - s * l, y + 3); g.lineTo(x, y + 3.4); g.fill(); } g.restore(); };
+    g.fillStyle = '#5c2622'; g.beginPath(); g.moveTo(X - 62, 262); g.quadraticCurveTo(X - 40, 214, X - 34, Y); g.lineTo(X + 34, Y); g.quadraticCurveTo(X + 42, 214, X + 66, 262); g.fill(); g.strokeStyle = 'rgba(30,8,8,0.6)'; g.lineWidth = 3; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(X - 40 - i * 5, 218 + i * 10); g.quadraticCurveTo(X, 230 + i * 10, X + 42 + i * 5, 218 + i * 10); g.stroke(); }
+    jaw(2.12); jaw(-2.12); jaw(0);
+    g.fillStyle = '#b8523f'; g.beginPath(); g.arc(X, Y, 35, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#3a1512'; g.stroke(); g.fillStyle = '#14060a'; g.beginPath(); g.arc(X, Y, 25, 0, 7); g.fill(); g.fillStyle = '#f6e6bd'; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; g.beginPath(); g.moveTo(X + Math.cos(a - 0.13) * 29, Y + Math.sin(a - 0.13) * 29); g.lineTo(X + Math.cos(a) * 13, Y + Math.sin(a) * 13); g.lineTo(X + Math.cos(a + 0.13) * 29, Y + Math.sin(a + 0.13) * 29); g.fill(); }
+    // what she threw up, and a small man with a long coat who should be quieter
+    for (let i = 0; i < 90; i++) { const a = rnd() * 6.283, q = 6 + rnd() * 24, x = X + Math.cos(a) * (40 + rnd() * 92), y = 268 + Math.sin(a) * 14 - rnd() * 22, m = g.createRadialGradient(x, y, 1, x, y, q); m.addColorStop(0, 'rgba(232,182,124,0.5)'); m.addColorStop(1, 'rgba(232,182,124,0)'); g.fillStyle = m; g.fillRect(x - q, y - q, q * 2, q * 2); }
+    g.save(); g.translate(276, -4); g.fillStyle = 'rgba(50,22,12,0.45)'; g.beginPath(); g.ellipse(166, 306, 30, 4, 0, 0, 7); g.fill(); g.fillStyle = '#2a1a16'; g.beginPath(); g.moveTo(140, 262); g.lineTo(152, 262); g.lineTo(162, 298); g.lineTo(148, 294); g.lineTo(134, 300); g.fill(); g.fillRect(138, 294, 4, 13); g.fillRect(149, 293, 4, 13); g.fillStyle = '#c0392b'; g.fillRect(140, 259, 12, 5); g.fillStyle = '#e0b08a'; g.fillRect(142, 251, 8, 8); g.fillStyle = '#4a2f20'; g.fillRect(135, 249, 22, 3); g.fillRect(141, 243, 10, 6); g.restore();
+  },
 };
 export function picture(THREE, name, call) {
   const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = W; cv.height = H;
   PAINT[name](g, cv);
   g.strokeStyle = '#efe4cc'; g.lineWidth = 22; g.strokeRect(0, 0, W, H);
   const font = px => `bold ${px}px ui-monospace, Menlo, Consolas, monospace`;
-  g.font = font(30); g.fillStyle = INK[name][0]; g.fillText('THE ' + name.toUpperCase(), 32, 58);
+  g.font = font(30); g.fillStyle = INK[name][0]; g.fillText((PLAYS.includes(name) ? '' : 'THE ') + name.toUpperCase(), 32, 58);
   g.font = font(20); g.fillStyle = INK[name][1]; g.fillText(`[ ${call} ]`, 32, 312);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }

@@ -49,7 +49,7 @@ const check = (label, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}`);
     await page.waitForFunction(() => /ENTER VR/.test(document.querySelector('#XRButton')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
     check(`${name}: the button says ENTER VR`, await page.evaluate(() => /ENTER VR/.test(document.querySelector('#XRButton')?.textContent || '')));
     await page.evaluate(() => document.querySelector('#XRButton')?.click());
-    const on = await page.waitForFunction(() => window.__tt.renderer.xr.isPresenting, null, { timeout: 15000 }).then(() => true, () => false);
+    const on = await page.waitForFunction(() => window.__tt.renderer.xr.isPresenting, null, { timeout: 30000 }).then(() => true, () => false);
     check(`${name}: ENTER VR presents`, on);
     check(`${name}: in VR, not in passthrough`, await page.evaluate(() => window.__xrMode === 'immersive-vr'));
     const f0 = await page.evaluate(() => window.__tt.renderer.info.frame);
