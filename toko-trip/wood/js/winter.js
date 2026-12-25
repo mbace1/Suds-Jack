@@ -422,7 +422,7 @@ export async function create({ scene, camera }) {
   const fall = add(fallingGeo(), fallingMaterial(), 9, group);
   scene.add(group, new LanternField());
 
-  try { const { TRACKS } = await import('./ground.js?v=2'); if (TRACKS?.tex) { TRACKS.tex.value = trackTex; TRACKS.u.value = 1; } } catch { /* no ground yet: the prints wait here */ }
+  try { const { TRACKS } = await import('./ground.js?v=3'); if (TRACKS?.tex) { TRACKS.tex.value = trackTex; TRACKS.u.value = 1; } } catch { /* no ground yet: the prints wait here */ }
 
   // Whoever walks leaves prints: left, right, a stride apart.
   const last = new THREE.Vector3(NaN), here = new THREE.Vector3(); let foot = 1, owed = 0, since = 0, frames = 0;

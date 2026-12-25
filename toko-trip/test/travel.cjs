@@ -12,6 +12,14 @@ let fail = 0; const check = (l, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  $
   const read = f => fs.readFileSync(path.join(ROOT, 'toko-trip', f), 'utf8');
   const main = Object.fromEntries([...read('place/travel.js').match(/MAIN = \{([^}]*)\}/)[1].matchAll(/(\w+): (\d+)/g)].map(m => [m[1], m[2]]));
   check(`a card opens the version its own page would (${JSON.stringify(main)})`, ALL.every(p => read(p + '/index.html').includes(`main.js?v=${main[p]}"`)));
+  // A module asked for by two tokens is two modules: the snow's tracks once went
+  // to a copy of the ground nobody could see.
+  const seen = {}, add = (f, v, by) => ((seen[f] = seen[f] || {})[v] = by), walk = d => fs.readdirSync(path.join(ROOT, 'toko-trip', d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? (/vendor|test|audio|models/.test(e.name) ? [] : walk(path.join(d, e.name))) : /\.(js|html)$/.test(e.name) ? [path.join(d, e.name)] : []);
+  for (const f of walk('.')) { const s = read(f), dir = path.dirname(f);
+    for (const m of s.matchAll(/(\.{1,2}\/[\w./-]+\.js)\?v=(\d+)/g)) if (!/vendor|hub\/|toko\//.test(m[1])) add(path.normalize(path.join(dir, m[1])), m[2], f);
+    for (const m of s.matchAll(/\.\/\$\{p\}\.js\?v=(\d+)/g)) for (const g of fs.readdirSync(path.join(ROOT, 'toko-trip', dir))) if (g !== 'main.js' && g.endsWith('.js')) add(path.join(dir, g), m[1], f); }
+  const twice = Object.entries(seen).filter(([, v]) => Object.keys(v).length > 1).map(([f, v]) => `${f} ${JSON.stringify(v)}`), gone = Object.keys(seen).filter(f => !fs.existsSync(path.join(ROOT, 'toko-trip', f)));
+  check(`every module is asked for by one version only (${Object.keys(seen).length} modules${twice.length || gone.length ? ': ' + [...twice, ...gone].join(', ') : ''})`, Object.keys(seen).length > 30 && !twice.length && !gone.length);
   const server = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
   const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: 480, height: 270 }, userAgent: QUEST }), errors = [];
