@@ -109,13 +109,13 @@ export const GAMES = [
       tagline: 'Lähetin vuoro Helsingissä kortti kerrallaan: mikä ratikka, mihin suuntaan, ketä autat. Kello liikkuu vain, kun valitset.',
       lineage: '80 Days × Mini Metro × oikea Helsinki',
       controls: 'napauta korttia · valitse ratikka tai kävely · avaa kartta kulmasta',
-      note: 'UUTTA v4.0: joku pyytää asialle kaupungin toiselle puolelle, ja sinä päätät, ehditkö. Lopuksi vuorosi piirtyy viivana kartalle. v3.31: jokainen nappi kertoo, ehditkö perille, ja kellot ovat reiluja. Kartta on tavallisen arkipäivän verkko. v3.30: Pitkän vuoron tähdet avaavat uusia etuja pysyvästi, ja tuloksen voi kopioida ja lähettää. v3.29: kartta aukeaa ohjaimen olkanapista (L1) tai M-näppäimestä. v3.28: enemmän liikettä.',
+      note: 'UUTTA v4.1: kuva ensin, vähemmän tekstiä, ja kartta liikkuu mukanasi. v4.0: joku pyytää asialle kaupungin toiselle puolelle, ja sinä päätät, ehditkö. Lopuksi vuorosi piirtyy viivana kartalle. v3.31: jokainen nappi kertoo, ehditkö perille, ja kellot ovat reiluja. Kartta on tavallisen arkipäivän verkko. v3.30: Pitkän vuoron tähdet avaavat uusia etuja pysyvästi, ja tuloksen voi kopioida ja lähettää. v3.29: kartta aukeaa ohjaimen olkanapista (L1) tai M-näppäimestä. v3.28: enemmän liikettä.',
     },
     ja: {
       tagline: 'ヘルシンキの配達シフトを一枚ずつ。どのトラム、どの道、誰を助けるか。時計は選んだときだけ進む。',
       lineage: '80 Days × Mini Metro × 実在のヘルシンキ',
       controls: 'カードをタップ · トラムか徒歩を選ぶ · 角の地図を開く',
-      note: 'v4.0の新着：街の反対側への頼まれごと。寄り道するか、引き返すかはあなた次第。最後にシフトが地図の上の一本の線になる。v3.31：どのボタンにも間に合うかどうかが出る。時計も公平に。路線図はふだんの平日のもの。v3.30：ロングシフトの星で新しい特典がずっと使えるように。結果はコピーして送れる。v3.29：コントローラーのL1（またはMキー）で地図を開閉。v3.28：もっと動きを。',
+      note: 'v4.1の新着：絵が主役に。文字は少なく、地図がなめらかに動く。v4.0：街の反対側への頼まれごと。寄り道するか、引き返すかはあなた次第。最後にシフトが地図の上の一本の線になる。v3.31：どのボタンにも間に合うかどうかが出る。時計も公平に。路線図はふだんの平日のもの。v3.30：ロングシフトの星で新しい特典がずっと使えるように。結果はコピーして送れる。v3.29：コントローラーのL1（またはMキー）で地図を開閉。v3.28：もっと動きを。',
     },
     // v3.20: a pad answers the card — A, B, X are its three buttons, Y hurries what is playing;
     // v3.27: the d-pad walks the title's and the end card's buttons, and A presses the lit one;
@@ -124,7 +124,7 @@ export const GAMES = [
     pad: { keys: { b0: 'Digit1', b1: 'Digit2', b2: 'Digit3', b3: 'Space', b4: 'KeyM', b5: 'KeyM', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' } },
     status: 'active',
     live: true,
-    note: 'NEW in v4.0: people ask you to go somewhere else first, and the map shows whether you have the time. At the end your shift is drawn as one line. v3.31: every way says whether you will make it, the clocks are fair, and the map is an ordinary weekday\'s. v3.30: The Long Shift\'s stars open new perks for good, and its result is a line you can copy and send. v3.29: the map opens from a pad\'s shoulder button (L1), or M. v3.28: more motion.',
+    note: 'NEW in v4.1: the picture first, less to read, and a map that moves with you. v4.0: people ask you to go somewhere else first, and the map shows whether you have the time. At the end your shift is drawn as one line. v3.31: every way says whether you will make it, the clocks are fair, and the map is an ordinary weekday\'s. v3.30: The Long Shift\'s stars open new perks for good, and its result is a line you can copy and send. v3.29: the map opens from a pad\'s shoulder button (L1), or M. v3.28: more motion.',
     title: 'Toko Move',
     tagline: 'A courier\'s shift in Helsinki, one card at a time: which tram, which way, who to help. The clock only moves when you choose.',
     lineage: '80 Days × Mini Metro × real Helsinki',

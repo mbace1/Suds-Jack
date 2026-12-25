@@ -328,10 +328,12 @@ export function makeCard(key, ctx = {}, avoid = []) {
   for (let i = 0; i < wants.length; i++) { r -= tw[i]; if (r < 0) { want = wants[i]; break; } }
   const w = WANT[want];
   const who = pickOf(Object.keys(WHO).filter(id => whoFits(id, night)), `${key}|who`);
-  const twist = pickOf(Object.keys(TWIST).filter(id => twistFits(id, weather, night)), `${key}|twist`);
+  // (v4.1; owner: "too much text") the day around it is said only where there is room for it: two lines on a phone
+  const said = `${WHO[who].en} ${w.en}`, days = Object.keys(TWIST).filter(id => twistFits(id, weather, night)), short = days.filter(id => said.length + 1 + TWIST[id].en.length <= ROOM), room = short.length > 0;
+  const twist = pickOf(room ? short : days, `${key}|twist`);
   const roll = hash(`${key}|tier`) % 100, k = roll < TIERS.very ? 2 : roll < TIERS.very + TIERS.special ? 1 : 0;
   const third = w.thirds[k];
-  const text = `${WHO[who].en} ${w.en} ${TWIST[twist].en}`, textFi = `${WHO[who].fi} ${w.fi} ${TWIST[twist].fi}`;
+  const text = room ? `${said} ${TWIST[twist].en}` : said, textFi = `${WHO[who].fi} ${w.fi}${room ? ` ${TWIST[twist].fi}` : ''}`;
   const fi = { [text]: textFi };
   const opt = o => { const { fi: lf, sayFi, winFi, loseFi, ...e } = o; fi[o.label] = lf; if (o.say) fi[o.say] = sayFi;
     if (o.risk) { fi[o.risk.win.say] = o.risk.winFi; fi[o.risk.lose.say] = o.risk.loseFi; e.risk = { odds: o.risk.odds, win: o.risk.win, lose: o.risk.lose }; }
@@ -340,4 +342,5 @@ export function makeCard(key, ctx = {}, avoid = []) {
     options: [...w.opts.map(opt), opt(third)], fi };
 }
 // How many different cards the modules can make (before the third is drawn).
+export const ROOM = 92;
 export const variety = () => Object.keys(WHO).length * Object.keys(WANT).length * Object.keys(TWIST).length;
