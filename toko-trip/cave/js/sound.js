@@ -2,7 +2,7 @@
 // Everything is computed here, so there is no file and no licence. One master
 // gain; setLevel(0) silences it all. Nothing plays before a gesture.
 import * as THREE from 'three';
-import * as F from './field.js?v=3';
+import * as F from './field.js?v=4';
 const RATE = 24000, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 function make(ac, sec, fill, rate = RATE, ch = 1) { const n = Math.ceil(sec * rate), b = ac.createBuffer(ch, n, rate); for (let c = 0; c < ch; c++) { const d = b.getChannelData(c); fill(d, n, rate, c); let p = 0; for (let i = 0; i < n; i++) p = Math.max(p, Math.abs(d[i])); if (p) for (let i = 0; i < n; i++) d[i] *= 0.9 / p; } return b; }
 // A drop is a bubble: the note is the air it takes under, rising as it closes.

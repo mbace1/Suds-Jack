@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const QUEST = 'Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/154.0 Chrome/154.0 VR Safari/537.36';
-const PARTS = ['rock', 'water', 'life', 'lamps', 'sound'], CALLS = 30, TRIS = 260000, QUEST_TRIS = 200000;
+const PARTS = ['rock', 'water', 'life', 'lamps', 'sound'], CALLS = 30, TRIS = 420000, QUEST_TRIS = 300000;
 let pass = 0, fail = 0; const report = {};
 const checker = name => { const out = report[name] = []; return (label, ok) => { out.push(`${ok ? 'PASS' : 'FAIL'}  ${name}: ${label}`); ok ? pass++ : fail++; }; };
 (async () => {

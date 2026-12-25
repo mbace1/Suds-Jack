@@ -594,7 +594,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'wood' && news0.fresh.length === 9);
+    news0.card === 'cave' && news0.fresh.length === 10);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -602,7 +602,11 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
-  // the wood's turns you to its picture, the first on the shelf
+  // the cave's turns you to its picture on the shelf
+  const carved = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.caveCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card }; });
+  check(`the cave's card turns you to its picture (${carved.facing.toFixed(2)}), and moves on (${carved.next})`, carved.facing > 0.95 && /cave/.test(carved.text) && carved.next === 'wood');
+  // and the wood's to its own, the first on the shelf
   const woods = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.woodCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card }; });
   check(`the wood's card turns you to its picture (${woods.facing.toFixed(2)}), and moves on (${woods.next})`, woods.facing > 0.95 && /wood/.test(woods.text) && woods.next === 'travel');

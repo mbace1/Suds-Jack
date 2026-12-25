@@ -2,8 +2,8 @@
 // down from the rim, the drips, the glow-worms, and one candle.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import * as F from './field.js?v=3';
-import { C, lightAt, shaftAt, web, noise, air, uFlame } from './light.js?v=3';
+import * as F from './field.js?v=4';
+import { C, lightAt, shaftAt, web, noise, air, uFlame } from './light.js?v=4';
 const { rng, smooth, lerp, WATER, TIER } = F;
 const { attribute, uniform, vertexColor, positionWorld, positionGeometry, cameraPosition, cameraViewMatrix, normalWorldGeometry, vec2, vec3, vec4, float, uv, sin, cos, fract, floor, mix, smoothstep, max, min, abs, dot, normalize, length, exp, varying, Fn, clamp, atan } = THREE.TSL;
 const S = vec3(F.SUN.x, F.SUN.y, F.SUN.z), O = vec3(F.HOLE.x, F.HOLE.y, F.HOLE.z);

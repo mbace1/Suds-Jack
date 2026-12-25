@@ -1,5 +1,23 @@
 # Toko Trip — release log
 
+## v30 — 2026-12-25
+
+**The cave, carved.** Same pool, same light, new stone.
+
+- **Limestone you can read**: flutes where water ran, small dams and pits where
+  it stood. It was one soft noise stretched over everything.
+- **Turn round.** A waterfall that turned to stone comes out of the wall behind
+  you, five metres of it, with its own flood lamp on the same yellow box. There
+  was only mud there.
+- **Things that grew.** Columns with lips and skirts, stalagmites in families,
+  slender stalactites, thin banded curtains, blocks the roof let go of. You walk
+  round them, not through them.
+- **The roof stopped glittering** (facing the pool, edges are 13 to 19 percent
+  cleaner on a headset's pixels, measured on a computer), and the throat of the hole is lit by the sky
+  instead of black.
+- 207 thousand triangles on a headset, from 121; the draw calls are the same.
+  Not yet seen in a headset.
+
 ## v29 — 2026-12-25
 
 **The wood, grown.** The forest was the place named from inside the headset, so

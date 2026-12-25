@@ -3,8 +3,8 @@
 // stone is in light.js; here is the glass, the tin, and how each one wakes up.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import * as F from './field.js?v=3';
-import { E3, lineHue, roundPool, electric, lightAt, air } from './light.js?v=3';
+import * as F from './field.js?v=4';
+import { E3, lineHue, roundPool, electric, lightAt, air } from './light.js?v=4';
 const { smooth, WATER, TIER, LINE, HALOS, SWITCH } = F;
 const { attribute, uniform, vertexColor, positionWorld, normalWorldGeometry, cameraPosition, vec3, float, mix, smoothstep, max, dot, normalize, pow } = THREE.TSL;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,7 +42,7 @@ function kit() {
   // a flood: tin body with fins, a yoke, and the hot glass
   for (const h of HALOS) { const from = pile.length; box(0.24, 0.17, 0.09, 0, 0, -0.05, '#c9a21c'); for (let i = 0; i < 6; i++) box(0.22, 0.010, 0.05, 0, -0.06 + i * 0.024, -0.115, '#1d1d1c'); box(0.26, 0.19, 0.018, 0, 0, 0.0, '#26241f'); box(0.21, 0.14, 0.006, 0, 0, 0.012, '#ffffff', 1); box(0.012, 0.03, 0.16, -0.137, 0, -0.05, '#26241f'); box(0.012, 0.03, 0.16, 0.137, 0, -0.05, '#26241f');
     const M = new THREE.Matrix4().lookAt(h.to, h.at, V(0, 1, 0)).setPosition(h.at); for (const g of pile.slice(from)) g.applyMatrix4(M);
-    const foot = h.at.clone().setY(WATER - 1.6); add(new THREE.CylinderGeometry(0.018, 0.018, 1.62, 7).translate(foot.x, WATER - 0.72, foot.z), '#33312b'); }
+    const foot = h.at.clone().setY(WATER - 1.6); add(new THREE.CylinderGeometry(0.018, 0.018, 1.62, 7).translate(foot.x, h.at.y - 0.88, foot.z), '#33312b'); }
   // a rubber cap on each end of the glass
   for (const k of LINE.lengths.flat()) { const p = LINE.at(k); add(new THREE.SphereGeometry(0.036, 8, 6).translate(p.x, p.y, p.z), '#161616'); }
   // the box
@@ -53,7 +53,7 @@ function kit() {
   const turn = Math.atan2(-SWITCH.x, -SWITCH.z), M = new THREE.Matrix4().makeRotationY(turn).setPosition(SWITCH.x, y0, SWITCH.z); for (const g of pile.slice(from)) g.applyMatrix4(M);
   // one cable over the shelf and in, one round to the wall
   const lay = pts => { const c = new THREE.CatmullRomCurve3(pts.map(([x, z]) => V(x, F.bedHeight(x, z) + 0.012, z))); add(new THREE.TubeGeometry(c, 40, 0.011, 6), '#121211'); };
-  lay([[-1.56, -1.36], [-1.72, -1.60], [-1.80, -1.95], [-2.02, -2.25], [-2.16, -2.6], [-2.4, -3.1], [-2.7, -3.9]]); lay([[-1.60, -1.34], [-2.1, -1.42], [-2.7, -1.15], [-3.4, -1.32], [-4.2, -1.75], [-5.1, -1.70], [-6.2, -1.6]]);
+  lay([[-1.56, -1.36], [-1.72, -1.60], [-1.80, -1.95], [-2.02, -2.25], [-2.16, -2.6], [-2.4, -3.1], [-2.7, -3.9]]); lay([[-1.60, -1.34], [-2.1, -1.42], [-2.7, -1.15], [-3.4, -1.32], [-4.2, -1.75], [-5.1, -1.70], [-6.2, -1.6]]); lay([[-1.62, -1.24], [-2.05, -0.75], [-2.35, 0.30], [-2.60, 1.35], [-2.20, 2.45], [-1.62, 2.95], [-1.32, 3.30]]);
   const m = new THREE.MeshBasicNodeMaterial({ fog: false, side: THREE.DoubleSide }), P = positionWorld, K = vertexColor(), lit = attribute('aLit', 'float'), uPilot = uniform(0);
   const N = normalize(normalWorldGeometry), Vd = normalize(cameraPosition.sub(P)), pilot = mix(vec3(2.4, 0.10, 0.03), vec3(0.12, 1.9, 0.25), uPilot);
   const tin = K.mul(lightAt(P, N, float(0.85))).add(vec3(0.02).mul(pow(float(1).sub(dot(N, Vd).abs()), 4)).mul(E3.neon.add(E3.tube)));

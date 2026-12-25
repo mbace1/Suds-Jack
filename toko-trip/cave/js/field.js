@@ -60,11 +60,25 @@ export function groundNormal(x, z, out = new THREE.Vector3(), e = 0.12) { return
 // Where a foot may go: out of the water (a step from stone to stone is a step),
 // and not into the wall.
 const nearStone = (x, z) => STONES.some((s, i) => { const n = STONES[i + 1] ?? { x: ISLE.x + 0.35, z: ISLE.z + 1.3 }, p = i ? s : { x: 1.0, z: -2.2 }, seg = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < 0.34; }; return seg(s, n) || (!i && seg(p, s)); });
-export const dry = (x, z) => inside(x, 1.0, z) && inside(x * 1.04, 1.7, z * 1.03) && groundHeight(x, z) > WATER + 0.06;
+// Behind you a waterfall that turned to stone: it comes out of the wall five
+// metres up and spreads over the floor. x is its middle, w half its width.
+export const FALL = { x: 1.0, w: 3.9, top: 6.6, foot: 4.7 };
+const underFall = (x, z) => Math.hypot((x - FALL.x) / (FALL.w * 0.92), (z - 7.6) / 3.1) < 1;
+export const dry = (x, z) => inside(x, 1.0, z) && inside(x * 1.04, 1.7, z * 1.03) && groundHeight(x, z) > WATER + 0.06 && !underFall(x, z);
 
 // ---- the columns --------------------------------------------------------------------------
 // Where the roof came all the way down. Two of them frame the pool from the seat.
 export const COLUMNS = [[-5.0, -5.4, 0.62], [6.6, -6.2, 0.70], [-6.9, 0.9, 0.50], [5.6, 2.6, 0.55], [-3.2, 5.4, 0.45], [-7.6, -10.6, 0.55], [7.8, -12.0, 0.5]].map(([x, z, r]) => ({ x, z, r }));
+// What grew up from the floor to meet the roof: x, z, how high, how thick. The
+// first ones were placed by eye; the rest came up in families, in the dark.
+export const MITES = (() => {
+  const L = [[-4.6, -1.5, 1.1, 0.24], [-4.1, -0.9, 0.55, 0.17], [-5.3, -0.6, 0.75, 0.20], [4.9, -1.2, 0.85, 0.22], [5.5, -0.5, 1.5, 0.27], [2.0, -11.6, 0.8, 0.20], [-3.0, -13.6, 2.6, 0.36], [4.4, -15.2, 3.1, 0.42], [-6.2, -8.4, 2.9, 0.34]], r = rng(4711);
+  const free = (x, z, w) => Math.hypot(x, z) > 3.1 + w && inside(x * 1.06, 1.2, z * 1.05) && !underFall(x, z) && bedHeight(x, z) > WATER + 0.12 && COLUMNS.every(c => Math.hypot(x - c.x, z - c.z) > c.r * 1.5 + w) && L.every(m => Math.hypot(x - m[0], z - m[1]) > (m[3] + w) * 1.15) && Math.hypot(x + 1.25, z - 3.35) > 0.8;
+  for (let f = 0, tries = 0; f < 9 && tries < 900; tries++) { const a = r() * 6.283, d = 3.6 + 4.6 * r(), x = Math.sin(a) * d, z = Math.cos(a) * d; if (!free(x, z, 0.3)) continue; f++;
+    for (let k = 0, m = 2 + Math.floor(r() * 4); k < m; k++) { const s = k ? 0.35 + 0.45 * r() : 1, e = k ? 0.35 + 0.55 * r() : 0, b = r() * 6.283, X = x + Math.sin(b) * e, Z = z + Math.cos(b) * e, h = (0.55 + 1.25 * r()) * s, w = 0.09 + 0.10 * h * (0.7 + 0.6 * r()); if (free(X, Z, w)) L.push([X, Z, h, w]); } }
+  return L.map(([x, z, h, w], i) => ({ x, z, h, w, i })); })();
+// Blocks the roof let go of, long ago, at the foot of the wall. x, z, size.
+export const BLOCKS = [[-7.4, -2.5, 0.95], [-8.0, -1.2, 0.60], [-6.3, 3.6, 0.80], [-5.4, 4.5, 0.46], [6.6, 4.4, 0.85], [7.4, 0.2, 0.78], [7.0, -1.5, 0.52], [-3.9, 7.0, 0.70], [5.4, 6.0, 0.50], [-9.6, -7.2, 1.2], [9.4, -8.6, 1.3], [-1.9, -17.6, 1.1]].map(([x, z, r], i) => ({ x, z, r, i }));
 export const LAMP = new THREE.Vector3(-0.92, 0.30, -0.62);              // beside your foot
 // ---- the lights somebody carried in ----------------------------------------------------------
 // One thin line of neon along the back of the pool, exactly where the rock comes
@@ -79,8 +93,10 @@ export const LINE = { y: WATER + 0.11, u0: -1.72, u1: 1.42, n: 512 };      // wa
   const cuts = [0]; let run = 0; for (let i = 1; i < N; i++) { run += LINE.at(i).distanceTo(LINE.at(i - 1)); if (run > 3.4 + 1.3 * Math.sin(cuts.length * 2.1)) { cuts.push(i); run = 0; } } cuts.push(N - 1);
   LINE.lengths = cuts.slice(1).map((b, k) => [cuts[k] + 2, b - 2]).filter(([a, b]) => b - a > 12); }
 export const HALOS = [[COLUMNS[0], 0.55, 1.05], [COLUMNS[1], -0.62, 1.12]].map(([c, dx, dz]) => ({ at: new THREE.Vector3(c.x + dx, WATER + 0.16, c.z + dz), to: new THREE.Vector3(c.x, 4.6, c.z - 0.1) }));
+HALOS.push({ at: new THREE.Vector3(-1.25, groundHeight(-1.25, 3.35) + 0.17, 3.35), to: new THREE.Vector3(1.0, 2.7, 6.3) });      // and one for what is behind you
 export const SWITCH = new THREE.Vector3(-1.52, 0.42, -1.30);            // the yellow box they all run to
-export const SOLIDS = [{ x: SWITCH.x, z: SWITCH.z, r: 0.26 }, ...COLUMNS.map(c => ({ x: c.x, z: c.z, r: c.r + 0.30 })), { x: LAMP.x, z: LAMP.z, r: 0.26 }];
+export const SOLIDS = [{ x: SWITCH.x, z: SWITCH.z, r: 0.26 }, ...COLUMNS.map(c => ({ x: c.x, z: c.z, r: c.r + 0.30 })), { x: LAMP.x, z: LAMP.z, r: 0.26 }, { x: HALOS[2].at.x, z: HALOS[2].at.z, r: 0.30 },
+  ...MITES.map(m => ({ x: m.x, z: m.z, r: m.w * 1.5 + 0.20 })), ...BLOCKS.map(b => ({ x: b.x, z: b.z, r: b.r + 0.24 }))];
 
 // ---- what moves ------------------------------------------------------------------------------
 export const uTime = uniform(0), uWind = uniform(1);
