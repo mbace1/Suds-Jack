@@ -5,6 +5,7 @@ import { World } from './world.js';
 import { PLACES, byId, walk } from './places.js';
 import { WORDS, write } from './words.js';
 import * as music from './music.js';
+import * as pocket from './pocket.js';
 import * as store from '../js/storage.js?v=43';
 import { t as old, setLang } from '../js/i18n.js?v=43';
 import { pickInterlude, season, guessHemisphere } from '../js/nature.js?v=43';
@@ -14,6 +15,7 @@ const UI = {
   book: { en: 'Almanac', fi: 'Almanakka', ja: 'こよみ' }, close: { en: 'Close', fi: 'Sulje', ja: '閉じる' }, none: { en: 'The places you meet are kept here.', fi: 'Kohtaamasi paikat säilyvät täällä.', ja: '出会った場所が、ここに残ります。' },
   longer: { en: 'Older stories', fi: 'Vanhoja tarinoita', ja: 'むかしの話' }, out: { en: 'Times you went outside', fi: 'Kertoja, kun lähdit ulos', ja: '外へ出た回数' }, lang: { en: 'Language', fi: 'Kieli', ja: '言語' }, sound: { en: 'Sound', fi: 'Ääni', ja: '音' }, on: { en: 'On', fi: 'Päällä', ja: 'あり' }, off: { en: 'Off', fi: 'Pois', ja: 'なし' },
   half: { en: 'Seasons', fi: 'Vuodenajat', ja: '季節' }, n: { en: 'Northern', fi: 'Pohjoinen', ja: '北半球' }, s: { en: 'Southern', fi: 'Eteläinen', ja: '南半球' }, front: { en: 'Back to the front page', fi: 'Takaisin alkuun', ja: '最初の画面へ' }, all: { en: 'All 28 older pieces', fi: 'Kaikki 28 vanhaa', ja: 'むかしの28編' },
+  kept: { en: 'Kept on this device. It opens without a signal.', fi: 'Tallessa tässä laitteessa. Aukeaa ilman verkkoa.', ja: 'この端末に保存済み。電波がなくても開けます。' }, home: { en: 'Add to home screen', fi: 'Lisää aloitusnäyttöön', ja: 'ホーム画面に追加' },
   bye: { en: 'This can wait.', fi: 'Tämä voi odottaa.', ja: 'ここは、待てます。' }, title: { en: ['The Game', 'of Life'], fi: ['The Game', 'of Life'], ja: ['The Game', 'of Life'] },
 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,6 +58,7 @@ function shelf() {
   const n = store.getState().accepted; if (n) kids.push(el('h3', `${u('out')}: ${n}`));
   const row = (title, list, cur, fn) => { const s = el('div', '', { className: 'set', role: 'group', ariaLabel: title }); for (const [v, name] of list) s.append(el('button', name, { ariaPressed: String(v === cur), lang: title === u('lang') ? v : '', onclick: () => { fn(v); shelf(); } })); kids.push(el('h3', title), s); };
   row(u('lang'), [['en', 'English'], ['fi', 'Suomi'], ['ja', '日本語']], lang, v => { store.setLangPref(v); speak(v); }); row(u('sound'), [[true, u('on')], [false, u('off')]], store.soundOn(), v => { store.setSoundOn(v); music.mute(!v); }); row(u('half'), [['n', u('n')], ['s', u('s')]], store.getHemi(), v => store.setHemi(v));
+  if (pocket.kept) kids.push(el('p', u('kept'), { id: 'kept' })); if (pocket.offer) kids.push(el('button', u('home'), { onclick: async () => { await pocket.add(); shelf(); } }));
   kids.push(el('h3', u('longer'))); const l = el('div', '', { className: 'links' }); l.append(el('a', u('all'), { href: OLD })); kids.push(l); if (mode !== 'front') kids.push(el('button', u('front'), { onclick: () => { $('book').close(); front(); } })); page.replaceChildren(...kids);
 }
 $('more').onclick = () => { ptr = null; shelf(); $('book').showModal(); $('book').scrollTop = 0; music.sleep(true); }; $('book').onclose = () => { music.sleep(false); last = 0; };
@@ -83,4 +86,4 @@ let cost = 4, half = false, skip = false;
 function frame(ms) { requestAnimationFrame(frame); if ($('book').open) return; if (half && (skip = !skip)) return; const dt = last ? Math.min(.05, (ms - last) / 1000) : 0; last = ms; if (ptr) for (const k in held) { ptr.x = Math.max(0, Math.min(W, ptr.x + KEYS[k][0] * dt * 95)); ptr.y = Math.max(TOP, Math.min(H, ptr.y + KEYS[k][1] * dt * 95)); } const t0 = performance.now(); step(dt); draw(); cost += (performance.now() - t0 - cost) * .06; half = half ? cost > 7 : cost > 11; }
 speak(lang); fit(); await Promise.race([document.fonts.load('16px Dot', 'Aあ外'), new Promise(r => setTimeout(r, 3000))]).catch(() => {}); front(byId(location.hash.slice(1)));
 window.__next = { get world() { return world; }, get mode() { return mode; }, get lang() { return lang; }, get cost() { return cost; }, ptr: () => ptr, front, begin, PLACES };
-requestAnimationFrame(frame);
+requestAnimationFrame(frame); pocket.start();

@@ -1,0 +1,43 @@
+// The Game of Life 2.0, with no network at all.
+// FILES is written by `node gameoflife/next/pack.mjs`, never by hand: every file
+// the page asks for, and its fingerprint. A new version is saved whole or not at
+// all, so nobody meets half of an old game and half of a new one.
+const FILES = {
+  '../js/i18n.js?v=43': 'sha256-jApZ4YRMujR2C6VQ/zQZfGONFKjJYEhgNcclouu8e/0=',
+  '../js/nature.js?v=43': 'sha256-WZ5vQqiWy2uiBGSqIzQ3lKoLxm2LL6qBn8AcTWArWxA=',
+  '../js/poems.js?v=43': 'sha256-ypUpWXoipMqJpj73AA+wAdLdd9K8WkuVsSVeyT79eRY=',
+  '../js/storage.js?v=43': 'sha256-EHeK6pB/vfW2wBNVb3FjysiZK2kL/448BMMiEsin6dg=',
+  'buf.js': 'sha256-LyYHQyQ13Z7JaIk8ePV/MkZDP4nk6UxLJoGAATokXzQ=',
+  'fonts/dotgothic16-japanese-400-normal.woff2': 'sha256-oELjfRo2eY9ane6auB0vxCBJUK4XKbhW5NIoM6YZl+4=',
+  'fonts/dotgothic16-latin-400-normal.woff2': 'sha256-0pq/gXRj/bp+nof8lUz6K2DqZTTop5xG6Fig3FqmpvY=',
+  'icon-180.png': 'sha256-uRapHBWNahSDO3nJg6eFBbPIZJeIksewicdB+uahVAk=',
+  'icon-192.png': 'sha256-hE7VspCEGGrMRjNA0GEnUcwGtEUqejhM79Y/aWuwFDQ=',
+  'icon-512.png': 'sha256-OKVERJ6z2BsH73ZVUIwLYN0ezxKpoNwnBR9JaBfN4OM=',
+  'index.html': 'sha256-Pgae5cYhoyFCFWXxf8DrpvlClxPKgItwhDPGdkzC82c=',
+  'main.js': 'sha256-p0Y6Aq4y6MJ6qZ+BGP8+cgQkHEckTAc/Qr0aAY3p33M=',
+  'manifest.webmanifest': 'sha256-tN4WoF1NysUmVIPFizl9tDaMaH7MriaqeIWDhmLZHuo=',
+  'music.js': 'sha256-l+R30IPebsbN+Prl00rSxaDF+Y4KVNEs+oLyL+QO1f8=',
+  'places.js': 'sha256-CIH7vKBwG0sjC/Dvo3hIB8vCTLCXFrKmpDkWJtV5eRg=',
+  'pocket.js': 'sha256-MZh2KbUGWXjkCpit31dTmsXxQUSGybHRNhYRI6xEqbA=',
+  'scenes-city.js': 'sha256-Zwum+6DAIXjhGcM9hhIg79pVEg/LhdaROW+g8ePnLrA=',
+  'scenes-north.js': 'sha256-gDJcQqiIBVa5czCLiGwT7ay/6gXLLbqXcBSPqYj1l/U=',
+  'scenes-quiet.js': 'sha256-5S5aGMvZH47D4172ZbX4cRxVFApjELaOMVERoj1iLLs=',
+  'scenes.js': 'sha256-ldKqDuVHqE7etW+FGWnNo1Dw0mWKdDoJR9ODl1rpOMs=',
+  'style.css': 'sha256-g8fE0EDA/rDWUPYp+klQknI56tPKQQLXs4B9/VSP1zk=',
+  'words.js': 'sha256-F7fmbs9XU5+EpSYeAR5voFT6bc8cxyC7fCaiwuh1ofQ=',
+  'world.js': 'sha256-D4sZwBiMf5V0D7JJJBcRjpqwuS8tRKj9G/byQWTjzQc=',
+};
+const CACHE = 'gol2-a016605b08';
+const full = f => new URL(f, location).href;
+const save = async (c, f) => { const r = await fetch(full(f), { cache: 'reload', integrity: FILES[f] }); if (!r.ok) throw new Error(f); await c.put(full(f), r); };
+async function fill() { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url)); await Promise.all(Object.keys(FILES).filter(f => !have.has(full(f))).map(f => save(c, f))); }
+
+addEventListener('install', e => e.waitUntil(fill()));
+// only our own old copies: this address is shared with other games
+addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('gol2-') && k !== CACHE) await caches.delete(k); await clients.claim(); })()));
+addEventListener('message', e => { if (e.data === 'go') skipWaiting(); if (e.data === 'check') e.waitUntil(fill().then(() => true, () => false).then(ok => e.ports[0].postMessage(ok))); });
+addEventListener('fetch', e => {
+  const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== location.origin) return;
+  const home = full('index.html'), page = q.mode === 'navigate', front = page && (u.pathname === new URL('./', location).pathname || u.pathname === new URL(home).pathname);
+  e.respondWith((async () => { const c = await caches.open(CACHE), hit = await c.match(front ? home : q); if (hit) return hit; try { return await fetch(q); } catch (err) { const h = page && await c.match(home); if (h) return h; throw err; } })());
+});

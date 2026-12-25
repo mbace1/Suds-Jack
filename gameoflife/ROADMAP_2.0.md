@@ -38,6 +38,15 @@ almanac keeps the places you have met, and files the older stories beside them.
   desktop browser. The suspect was live voices and a live echo on a phone. The sounds are
   now made once, ahead of time (`next/music.js`), and only played back.
 
+## Offline (built 2026-12-25)
+- The whole game is saved after one visit (`next/sw.js`, `next/pocket.js`), and the
+  28 older stories with it. **After any change run `node gameoflife/next/pack.mjs`**
+  or nobody with a saved copy gets it; the gate fails if it was forgotten.
+- A new version is saved whole or not at all, and waits for the next visit.
+- Toko Drop, Hyper Dagger, Kindling and Radio Free delete *every* saved copy on the
+  site when they update. 2.0 mends itself on its next visit with a signal, but until
+  then it will not open offline. Their fix is one line each: delete only your own.
+
 ## Next places
 Each needs a verb no other place has. *From* names the old piece it grows out of.
 

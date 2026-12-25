@@ -141,6 +141,14 @@ jobs:
         env:
           NODE_PATH: ${{ github.workspace }}/node_modules
 
+      - name: 2.0, everything it needs is packed
+        run: node gameoflife/next/pack.mjs --check
+
+      - name: 2.0, played with no signal
+        run: node gameoflife/test/next-offline.cjs
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+
       - name: 2.0, every place finished by a clumsy thumb
         run: node gameoflife/test/thumbs.mjs
 

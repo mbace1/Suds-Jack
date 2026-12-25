@@ -23,4 +23,5 @@ dialog { width: 100%; height: 100%; max-width: none; max-height: none; border: 0
 #page header { display: flex; justify-content: space-between; align-items: center; } #page h2 { font-size: 24px; font-weight: 400; margin: 0; } #page h3 { font-size: 16px; font-weight: 400; color: #ffd98a; margin: 36px 0 8px; }
 #page article { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 16px; padding: 14px 0; } #page article canvas { width: 90px; height: 112px; } #page article h4 { font-size: 18px; font-weight: 400; margin: 0; } #page article p { margin: 0 0 6px; color: #c9c7cc; }
 #page article a, #page .links a { display: inline-block; min-height: 44px; padding: 9px 14px 9px 0; }
+#kept { margin: 36px 0 12px; color: #c9c7cc; }
 #page .set { display: flex; flex-wrap: wrap; gap: 8px; } #page .set button { border-color: #55586a; } #page .set button[aria-pressed=true] { border-color: #ffd98a; color: #ffd98a; }
