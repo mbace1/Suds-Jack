@@ -170,7 +170,7 @@ export class HopBoard {
       const b = at.find(q => !put.some(o => hit(q, o))) || at[0]; put.push(b);
       ctx.lineWidth = 5 * d; ctx.strokeStyle = skin.halo; ctx.strokeText(txt, b.x, b.y + h / 2); ctx.fillStyle = skin.label; ctx.fillText(txt, b.x, b.y + h / 2); }
     // the courier: on its line's pill (the number riding with it), or on foot
-    if (hop && hop.kind !== 'walk') drawPill(ctx, pos.x, pos.y, ang, this.inkOf(hop), hop.line?.mode === 'metro' ? 'M' : (hop.line?.family || hop.line?.label || ''), d);
+    if (hop && hop.kind !== 'walk' && hop.kind !== 'moped') drawPill(ctx, pos.x, pos.y, ang, this.inkOf(hop), hop.line?.mode === 'metro' ? 'M' : (hop.line?.family || hop.line?.label || ''), d);
     drawCourier(ctx, pos.x, pos.y, d);
     if (vignette) drawVignette(ctx, vignette, pos.x, pos.y, d);
     if (sn && dn && side.ways) this.drawTotals(ctx, fit, from, sn, dn, side);

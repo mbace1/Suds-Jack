@@ -72,12 +72,12 @@ One slightly rude courier app gives the jobs, teaches each rule once, announces
 the day and rates you. The title becomes PLAY and a small menu, with no wall of
 locked rows. NEXT starts the next shift.
 
-### 4 · Seasons (v4.3)
+### 4 · Seasons (next)
 
 Summer, autumn or winter drawn at the start, summer at least half the time. The
 season picks the weather, the days and which pictures may show. Autumn and winter
 light looked good on the three approved pictures it was tried on. Darkening them for night
-did not: NIGHT waits for its own art.
+did not. Lighting them again did (v4.3): lamps, windows and the tram as sources, not a filter.
 
 ### 5 · The stop, from your own pictures (alongside, any release)
 

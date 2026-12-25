@@ -69,7 +69,8 @@ export const RUNS = [
     target: 5, deadline: 0.9, cargo: null, encounters: 3, moods: { info: 2, notice: 2, opportunity: 0.5 },
     skin: 'night', startHour: 23, headway: 2, rush: 'off', weather: 'clear', cityDay: false,
     rival: true, sealed: true, reach: 16, par: 170,
-    tones: { scary: 3, risky: 1 }, skies: ['fog', 'rain', 'snow'], cards: 5, perks: true, forks: [3], strikes: 2 },
+    tones: { scary: 3, risky: 1 }, skies: ['fog', 'rain', 'snow'], cards: 5, modules: .85,   // (v4.3) its strangers are most of its deck
+    perks: true, forks: [3], strikes: 2 },
 ];
 // THE LONG SHIFT (v3.26; owner: "the game actually becomes like a roguelike,
 // and no strict missions are needed"). Not a rung: a run beside the ladder,
@@ -84,6 +85,15 @@ export const LONG = { id: 'long', name: 'THE LONG SHIFT', short: '∞ LONG', tit
   rush: null, weather: null, cityDay: true, rival: true, sealed: false, reach: 16, race: { pace: 1 },
   perks: true, forks: [2, 5, 8, 11, 14, 17], strikes: 3, stars: [5, 11, 17], par: 0,
   tones: { fun: 2, risky: 2, scary: 1 }, skies: ['clear', 'clear', 'snow', 'rain'], cards: 24, opens: 'easy' };
+// HARD LIFE (v4.3; owner: "a 'hard life' run … low pay, scootering in rain or slush"). Beside the ladder, as
+// the long shift is: open once MEDIUM is done. The rules are hardlife.js's; these are its numbers.
+// Its stars: ★ every job delivered · ★★ above zero when the rent is paid · ★★★ at par.
+export const HARDLIFE = { id: 'hardlife', name: 'HARD LIFE', short: 'HARD LIFE', title: 'A moped, and weather', glyph: '❄', moped: true,
+  blurb: 'A hired moped, small pay, slush. You start below zero. Put on another layer.',
+  target: 6, deadline: 1.05, shiftMin: 150, cargo: ['hot food', 'fresh food', 'market goods', 'hot food', 'express'], encounters: 0, moods: null,
+  rush: 'off', weather: null, cityDay: false, days: false, modules: 0, rival: false, sealed: false, reach: 20, par: 12,
+  rent: 34, pay: { base: 2, perMin: 0.35 }, express: { fee: 1.4, clock: 0.7 },
+  perks: true, forks: [2, 4], strikes: 3, tones: { hard: 1 }, skies: ['snow', 'snow', 'rain'], cards: 6, opens: 'medium' };
 // THE SIDE TRACKS (v4.0, journey.js `detours`): a run opts in with withDetours(),
 // so the ladder, the daily, the missions and a saved run are untouched until it
 // does. A rung differs by how many errands come (`n`), how many of them fit the
@@ -101,9 +111,13 @@ export const DETOUR_RUNS = {
   night: { ...SIDE, par: 205, detours: { n: 3, fit: 0.5, pay: 1.3 } },
 };
 export const withDetours = run => (DETOUR_RUNS[run?.id] ? { ...run, ...DETOUR_RUNS[run.id] } : run);
-export const BY_ID = Object.fromEntries([...RUNS, LONG].map(r => [r.id, r]));
+export const BY_ID = Object.fromEntries([...RUNS, LONG, HARDLIFE].map(r => [r.id, r]));
 export const ORDER = RUNS.map(r => r.id);
-const SAVED = [...ORDER, LONG.id];
+// the runs beside the ladder, in the order the title lists them
+// HARD LIFE is parked (owner, 2026-12-25: the main modes first). It plays at ?run=hardlife and nothing in the
+// game leads there; it comes back by joining this list.
+export const BESIDE = [LONG];
+const SAVED = [...ORDER, ...BESIDE.map(r => r.id)];
 
 // ── the save ───────────────────────────────────────────────────────────────
 // { easy: { done, stars, best, plays }, ... } — kept on this device. A save in
@@ -158,6 +172,7 @@ export function nextRun(all = loadRuns()) { return ORDER.find(id => unlocked(id,
 export function starsFor(run, { delivered, target, late, score, failed = false }) {
   if (run?.endless) return run.stars.filter(n => delivered >= n).length;   // how far it went, struck out or not
   if (!(delivered >= target) || failed) return 0;   // struck out (v3.16) is not done
+  if (run?.rent) return score >= run.par ? 3 : score >= 0 ? 2 : 1;   // HARD LIFE asks about the money only
   if (late > 0) return 1;
   return score >= (run?.par ?? Infinity) ? 3 : 2;
 }

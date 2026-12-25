@@ -31,9 +31,11 @@
 // the same caveat toko/'s packs carry. test/lang.cjs plays real shifts in
 // Finnish and fails on any English left on screen, which is what keeps a new
 // English line from shipping silently untranslated.
-import { WHO, WANT, TWIST } from './modules.js?v=6';
+import { WHO, WANT, TWIST } from './modules.js?v=7';
 import { LINES, IN } from './detours.js?v=2';
-import { APP_LINES } from './app.js?v=1';
+import { HARD_LINES } from './hardlife.js?v=1';
+import { LATE_LINES } from './late.js?v=1';
+import { APP_LINES } from './app.js?v=2';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 
@@ -864,6 +866,10 @@ const PATTERNS = [
   [/^finish (EASY|MEDIUM|HARD|NIGHT) to open$/, (m, a) => `aukeaa, kun ${FI.get(a)} on suoritettu`],
   // v3.14 — missions (missions.js): a locked one, its jobs, a strike, the draft
   [/^finish (AINO'S MORNING|LOST AND FOUND|EAST OF THE BRIDGE|THE HARBOUR ROUND|THE STICKER) to open$/, (m, a) => `aukeaa, kun ${FI.get(a)} on suoritettu`],
+  [/^Moped rent −€(\d+)$/i, (m, n) => (m === m.toUpperCase() ? `MOPON VUOKRA −€${n}` : `Mopon vuokra −€${n}`)], [/^cold (\d) of (\d)$/, 'kylmyys $1/$2'],
+  [/^The moped costs €(\d+)\. Six deliveries to earn it back\. Three late drops and it is over\.$/, 'Mopo maksaa €$1. Kuusi toimitusta, niin se on ansaittu takaisin. Kolme myöhästymistä, ja se on siinä.'],
+  [/^Job (\d+) of (\d+) done\. Put something on\.$/, 'Keikka $1/$2 tehty. Pue jotain päälle.'], [/^(.+)\. On it goes\.$/, (m, a) => `${FI.get(a) || a}. Päälle vain.`], [/^the moped is paid · €(\d+) for the third star$/, 'mopo on maksettu · €$1 kolmanteen tähteen'], [/^wearing: (.+)$/, (m, a) => `päällä: ${a.split(' · ').map(x => FI.get(x) || x).join(' · ')}`],
+  [/^deliver all (\d+) to complete HARD LIFE$/, 'toimita kaikki $1, niin KOVAA ELÄMÄÄ on suoritettu'],
   [/^Job (\d+) of (\d+) done\. Pick one for the rest of the errand\.$/, 'Keikka $1/$2 tehty. Valitse yksi loppureissun ajaksi.'],
   [/^Job (\d+) of (\d+) done\. Pick one for the rest of the shift\.$/, 'Keikka $1/$2 tehty. Valitse yksi loppuvuoron ajaksi.'],
   [/^(Documents|Hot food|Parts|Something fragile|Equipment|An express parcel|Fresh food|Market goods|A parcel) → (.+)$/, (m, a, b) => `${FI.get(a)} → ${b}`],
@@ -1031,7 +1037,11 @@ const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 for (const [en, fi] of CONTENT_LINES) PATTERNS.push([new RegExp('^' + reEsc(en).replace('\\{contents\\}', '(.+?)') + '$'), (m, c) => fi.replace('{contents}', FI.get(c) ?? c)]);
 
 // v4.2: the app's lines, both languages side by side (app.js)
-for (const [en, fi] of APP_LINES) FI.set(en, fi);
+for (const [en, fi] of [...APP_LINES, ...HARD_LINES, ...LATE_LINES]) { FI.set(en, fi); }
+for (const [en, fi] of Object.entries({ 'HARD LIFE': 'KOVAA ELÄMÄÄ', '❄ HARD LIFE': '❄ KOVAA ELÄMÄÄ', 'A moped, and weather': 'Mopo ja sää', 'Slush': 'Loska', 'SLUSH': 'LOSKA', 'Fat tyres. Thin gloves.': 'Leveät renkaat. Ohuet hanskat.', 'no colder': 'ei kylmempää', 'too cold: 6 min indoors': 'liian kylmä: 6 min sisällä',
+  'HARD LIFE AGAIN': 'KOVAA ELÄMÄÄ UUDELLEEN', 'HARD LIFE AGAIN · A NEW SHIFT': 'KOVAA ELÄMÄÄ UUDELLEEN · UUSI VUORO', 'TRY HARD LIFE AGAIN': 'YRITÄ UUDELLEEN: KOVAA ELÄMÄÄ', 'HARD LIFE COMPLETE': 'KOVAA ELÄMÄÄ: SUORITETTU', 'HARD LIFE IS OPEN': 'KOVAA ELÄMÄÄ ON AUKI', 'HARD LIFE opens when MEDIUM is done': 'KOVAA ELÄMÄÄ aukeaa, kun KESKITASO on suoritettu',
+  'every job delivered · and you still owe the moped': 'kaikki toimitettu · ja mopo on yhä maksamatta', 'the moped is paid': 'mopo on maksettu', 'moped rent': 'mopon vuokra', 'the moped is paid, and there is some left': 'mopo on maksettu, ja jotain jäi yli', 'A hired moped, small pay, slush. You start below zero. Put on another layer.': 'Vuokramopo, pieni palkka, loska. Aloitat miinukselta. Pue lisää päälle.' })) FI.set(en, fi);
+for (const [en, fi] of HARD_LINES.filter(([en]) => /road|tracks|path|shore|park|yards|tunnel/i.test(en) && en.length < 32)) FI.set(en.toUpperCase(), fi.toUpperCase());
 
 // v4.0: the detours are written in both languages side by side (detours.js). A
 // line with blanks is a pattern; {in} is the place with its ending ("Kalliossa").

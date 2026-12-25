@@ -50,7 +50,8 @@ const worth = (o, s) => { const p = o.risk ? Math.min(0.95, (ODDS[o.risk.odds] ?
   return euros(o, s) + (o.risk ? p * euros(o.risk.win, s) + (1 - p) * euros(o.risk.lose, s) : 0); };
 
 // the draft: the perks that buy time first (careful), or the euros (greedy)
-const TIME = ['map', 'easy', 'thermos', 'pass', 'shoes', 'bike', 'umbrella', 'coin', 'number', 'charm'], CASH = ['number', 'hustle', 'charm', 'thermos'];
+const TIME = ['map', 'easy', 'thermos', 'pass', 'shoes', 'bike', 'umbrella', 'coin', 'number', 'charm',
+  'mittens', 'vest', 'puffer', 'bags', 'trousers', 'hat', 'scarf'], CASH = ['number', 'hustle', 'charm', 'thermos', 'scarf', 'hat', 'mittens'];   // (v4.3) and HARD LIFE's layers
 const draft = order => c => least(c.options, o => { const k = order.indexOf(o.perk); return k >= 0 ? k : o.perk ? 50 : 40; });
 
 // a side track: the offer (no, yes, all of it), the way there, and the place
