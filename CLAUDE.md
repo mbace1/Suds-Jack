@@ -870,7 +870,7 @@ is built with its backrest at local `+z`, so the nook rotates by `chairYaw + π`
 `NOOK_YAW` faces the *opposite* way from what the layout implies. Getting it wrong sat
 you with your back to the cove, and later turned the slate into a plank. The gate asserts
 it **behaviourally** — a few steps in front of the seat there must be water.
-`node toko-trip/test/smoke.cjs` = 132 checks (with `cave.cjs`, `wood.cjs`, `ridge.cjs`, `lake.cjs` and `xr.cjs` beside it; each takes a list of parts, and the cove's runs best as `shore`, `seat` and `cards` apart), every one driven off `window.__tt` state and
+`node toko-trip/test/smoke.cjs` = 139 checks (with `cave.cjs`, `wood.cjs`, `ridge.cjs`, `lake.cjs` and `xr.cjs` beside it; each takes a list of parts, and the cove's runs best as `shore`, `seat` and `cards` apart), every one driven off `window.__tt` state and
 never the wall clock, because a sandbox with no GPU renders this at 20 fps. It cannot
 drive XR and does not pretend to. Same `gh-pages` deploy caveat as paperboy; a hand copy
 must re-pin the `../hub/shell.js?v=N` tag to the site's current token, and

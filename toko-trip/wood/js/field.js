@@ -87,9 +87,23 @@ export const TREES = (() => {
   fill(90, 'sapling', ring(5.5, 26), 0.7, [2.5, 6], [0.012, 0.03]);
   return out;
 })();
+// The young spruces under the pines, in families: a tall one and its small ones.
+// Their own list, so nobody who asks for "the nearest tree" is handed a bush.
+export const SPRUCES = (() => {
+  const rnd = rng(61124), out = [];
+  const add = (x, z, h) => out.push({ kind: 'spruce', x, z, y: groundHeight(x, z), h, r: 0.045 + h * 0.008, seed: (rnd() * 1e9) | 0 });
+  const free = (x, z) => Math.hypot(x, z) > 7.5 && pathDist(x, z) > 1.7 && rockness(x, z) < 0.05 && Math.hypot(x - STONE.x, z - STONE.z) > 2.8
+    && !(z < 0 && Math.abs(x + z * Math.tan(SUN_AZ)) < 2.2) && TREES.every(t => t.r < 0.04 || Math.hypot(t.x - x, t.z - z) > 0.9) && out.every(t => Math.hypot(t.x - x, t.z - z) > 0.55 + 0.12 * (t.h));
+  for (const [x, z, h] of [[-9.4, -12.6, 4.6], [-10.6, -11.4, 1.7], [-8.3, -13.6, 2.3], [9.6, -9.4, 3.8], [10.6, -8.2, 1.5], [-10.4, -0.8, 3.1], [-11.3, 0.8, 1.3], [-9.6, 1.0, 0.9],
+    [-3.9, 10.2, 2.5], [-2.7, 11.0, 1.1], [2.6, 12.4, 4.4], [3.9, 11.4, 1.5], [11.6, 3.2, 3.3], [12.6, 1.9, 1.4], [-7.6, 8.4, 1.6]]) if (free(x, z)) add(x, z, h);
+  for (let i = 0, n = 0; n < 40 && i < 2000; i++) { const q = rnd() * 6.283, d = Math.sqrt(170 + rnd() * 980), x = Math.cos(q) * d, z = Math.sin(q) * d, h = 1.6 + rnd() * rnd() * 7;
+    if (free(x, z) && meadow(x, z) < 0.35) { add(x, z, h); n++; } }
+  return out;
+})();
 // What you cannot walk through: { x, z, r }
 export const SOLIDS = [{ x: STONE.x, z: STONE.z, r: STONE.r + 0.25 },
   ...TREES.filter(t => t.r > 0.04).map(t => ({ x: t.x, z: t.z, r: t.r + 0.2 })),
+  ...SPRUCES.map(t => ({ x: t.x, z: t.z, r: 0.2 + t.h * 0.09 })),
   { x: 0.80, z: -0.27, r: 0.40 }];                                       // the stump with the cup on it
 
 // ONE WIND. A gust is a travelling wave, so you see it cross the clearing

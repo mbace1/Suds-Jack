@@ -1,5 +1,24 @@
 # Toko Trip — release log
 
+## v29 — 2026-12-25
+
+**The wood, grown.** The forest was the place named from inside the headset, so
+it was the first to be done again.
+
+- **Pines have needles.** The tufts were drawn two and a half times too large and
+  read as maple leaves. They are hand-sized now, with sky between them, and the
+  crown closes over the top of its trunk.
+- **Young spruces** in families between the trunks, and **lingonberry** in mats
+  that climb the roots and stand up through the snow. The floor was bare.
+- **A far wood with trees in it**: solid trunks, crowns and spruces in the haze,
+  where there were see-through poles.
+- **Calmer edges.** On the headset's own pixels, against the same view drawn at
+  three times the sharpness, the error fell 15 to 25 percent in three views.
+  Measured on a computer, not yet looked at in a headset.
+- No new draw calls, and the heaviest view on a headset is about as heavy as it
+  was (390 thousand triangles, from 385): hidden twigs, the string bulbs and the
+  cup were trimmed to pay for the plants.
+
 ## v28 — 2026-12-24
 
 **The first notes from inside a real headset.** Owner: *"Anti aliasing looks

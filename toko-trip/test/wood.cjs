@@ -141,6 +141,11 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
       return out;
     });
     const c = cost.reduce((a, b) => b.calls > a.calls ? b : a), t = cost.reduce((a, b) => b.tris > a.tris ? b : a);
+    const grown = await page.evaluate(() => { const F = __wood.field, S = F.SPRUCES; return { n: S.length,
+      seat: Math.min(...S.map(t => Math.hypot(t.x, t.z))), path: Math.min(...S.map(t => F.pathDist(t.x, t.z))),
+      sun: S.filter(t => t.z < 0 && Math.abs(t.x + t.z * Math.tan(F.SUN_AZ)) < 2).length, off: Math.max(...S.map(t => Math.abs(t.y - F.groundHeight(t.x, t.z)))) }; });
+    check(`${grown.n} young spruces stand on the ground, clear of the seat (${grown.seat.toFixed(1)} m), the path (${grown.path.toFixed(1)} m) and the sun`,
+      grown.n > 40 && grown.seat > 7 && grown.path > 1.5 && grown.sun === 0 && grown.off < 1e-6);
     check(`at most ${c.calls} draw calls (${CALLS} allowed; look ${c.v}, yaw ${c.yaw})`, c.calls > 0 && c.calls <= CALLS);
     check(`at most ${Math.round(t.tris / 1000)}k triangles (${TRIS / 1000}k allowed; look ${t.v}, yaw ${t.yaw})`, t.tris > 0 && t.tris <= TRIS);
     const sh = await page.evaluate(() => { let n = 0; __wood.scene.traverse(o => { if (o.isLight && o.castShadow) n++; }); return { n, live: __wood.renderer.shadowMap.autoUpdate !== false && (() => { let a = false; __wood.scene.traverse(o => { if (o.isLight && o.castShadow && o.shadow.autoUpdate) a = true; }); return a; })() }; });
