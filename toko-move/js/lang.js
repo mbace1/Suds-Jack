@@ -35,11 +35,11 @@ import { WHO, WANT, TWIST } from './modules.js?v=8';
 import { LINES, IN } from './detours.js?v=2';
 import { HARD_LINES } from './hardlife.js?v=1';
 import { LATE_LINES } from './late.js?v=2';
-import { GOODS_LINES } from './goods.js?v=1';
+import { GOODS_LINES } from './goods.js?v=2';
 import { BAG_LINES, BAG_PATTERNS, BOSSES } from './bag.js?v=1';
-import { SECRET_LINES } from './secrets.js?v=3';
-import { ZOMBIE_LINES } from './zombies.js?v=2';
-import { APP_LINES } from './app.js?v=6';
+import { SECRET_LINES } from './secrets.js?v=4';
+import { ZOMBIE_LINES } from './zombies.js?v=3';
+import { APP_LINES } from './app.js?v=7';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 
@@ -273,7 +273,7 @@ export const FI = new Map(Object.entries({
   // v3.18: the third option at every choice
   "Take it, express": "Ota se, pikana",
   "Turn back": "Käänny takaisin",
-  "EXPRESS · double or nothing": "PIKA · tuplat tai ei mitään", "LOST": "KADONNUT", "LATE": "MYÖHÄSSÄ",
+  "EXPRESS · double or nothing": "PIKA · tuplat tai ei mitään", "LOST": "KADONNUT", "BUSTED": "JÄIT KIINNI", "LATE": "MYÖHÄSSÄ",
   "turned back": "käännyit takaisin", "would have fitted": "olisi ehtinyt", "STRUCK OUT": "VUORO PÄÄTTYI",
   "SAVE THE PICTURE": "TALLENNA KUVA", "SHARE": "JAA", "the shift as a line": "vuoro viivana",
   "Too many strikes.": "Liian monta virhettä.", "every job delivered · not without a strike": "kaikki keikat toimitettu · ei ilman virhettä",

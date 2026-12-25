@@ -25,10 +25,10 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr, LANG } from './lang.js?v=32';
-import * as J from './journey.js?v=24';
-import * as App from './app.js?v=6';
-import * as Runs from './runs.js?v=16';
+import { tr, LANG } from './lang.js?v=33';
+import * as J from './journey.js?v=25';
+import * as App from './app.js?v=7';
+import * as Runs from './runs.js?v=17';
 import { HopBoard, lerpCam } from './hopboard.js?v=9';
 import * as Street from './street.js?v=5';
 import * as PL from './playlog.js?v=2';
@@ -37,7 +37,7 @@ import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=8';
+import { drawLine, drawPicture } from './shiftline.js?v=9';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
@@ -49,17 +49,17 @@ import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=9';
 import * as Road from './road.js?v=3';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
-import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=2';
-import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=3';
+import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=3';
+import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=4';
 import * as Bag from './bag.js?v=1';
 import { thingIcon, bossIcon } from './bag-art.js?v=1';
-import { GOODS, GOODS_ALL } from './goods.js?v=1';
-import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=4';
+import { GOODS, GOODS_ALL } from './goods.js?v=2';
+import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=5';
 import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=5';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=18';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=19';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '5.0';
+export const BUILD_VERSION = '5.1';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -390,6 +390,9 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .v3rev .evFace{flex:none}
 /* (v4.4) a secret: the street holds its breath round the courier */
 #v3hush{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(58% 44% at 38% 46%,transparent 30%,rgba(5,7,20,.74))}#v3.hush #v3hush{opacity:1}
+/* the police (v5.1): the lamp of a car you do not see, blue from one side and then the other */
+#v3.cops #v3hush:before,#v3.cops #v3hush:after{content:'';position:absolute;inset:0;background:radial-gradient(70% 60% at 0 58%,rgba(52,120,255,.72),transparent 72%);animation:cops 1.500s infinite}#v3.cops #v3hush:after{background:radial-gradient(70% 60% at 100% 58%,rgba(52,120,255,.72),transparent 72%);animation-delay:-.75s}
+@keyframes cops{0%,46%{opacity:1}50%,96%{opacity:.12}100%{opacity:1}}@media (prefers-reduced-motion:reduce){#v3.cops #v3hush:before,#v3.cops #v3hush:after{animation:none;opacity:.6}}
 .secretIcon{border-radius:50%;flex:none}.v3rev .open.known,.runOpened.known{color:#d9c8ff}.runOpened.known{display:flex;gap:8px;align-items:center;justify-content:center;text-align:left;font-size:14px;letter-spacing:0;text-transform:none}
 .secretBox{display:flex;gap:14px;align-items:flex-start;text-align:left}.theDrawing{width:112px;flex:none;transform:rotate(-1.5deg)}.secrets ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;flex:1;text-align:left}.secrets ul.secretList{margin-top:10px}.secrets li b,.secrets li span{display:block}.secrets li.bagged{display:flex;gap:10px;align-items:center}.secrets li b{font-size:12.5px}.secrets li span{font-size:13.5px;line-height:1.35}
 #v3hush .coldBox{position:absolute;left:50%;top:calc((100% - var(--card,300px))*.54);width:min(62vw,250px);transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(0 14px 18px rgba(0,0,0,.5))}
@@ -1045,7 +1048,7 @@ function render() {
     if (leaving) { const go = arrived; arrived = null; setTimeout(() => { if (!busy && $('v3tram')?.dataset.model === go.model) drive('out'); }, wait + 650); }
     else if (t && !CALM) setTimeout(() => drive('in'), wait);
   }
-  stage.classList.toggle('halt', c.kind === 'halt'); stage.classList.toggle('hush', !!c.secret); const inBag = c.secret?.id === 'order' || c.secret?.id === 'goods'; $('v3hush').innerHTML = inBag ? boxSvg(c.icon) : ''; stage.classList.toggle('beside', inBag && scene !== 'stop' && pendingHop?.kind !== 'walk');   // aboard, Toko's face is large and on the left: the box stands clear of it
+  stage.classList.toggle('halt', c.kind === 'halt'); stage.classList.toggle('hush', !!c.secret || !!c.police); stage.classList.toggle('cops', !!c.police); const inBag = c.secret?.id === 'order' || c.secret?.id === 'goods'; $('v3hush').innerHTML = inBag ? boxSvg(c.icon) : ''; stage.classList.toggle('beside', inBag && scene !== 'stop' && pendingHop?.kind !== 'walk');   // aboard, Toko's face is large and on the left: the box stands clear of it
   paintCard(c); paintMini(c); if (c.kind === 'story' && pendingHop?.kind === 'walk') showBoard(pendingHop, 0.5, c.id); setTimeout(markUi, 320); passBy();   // once its buttons are armed
 }
 
@@ -1218,13 +1221,13 @@ async function reveal(rv, opened = null, review = null, app = false, secret = nu
   if (!rv || (!rv.say && !rv.chips.length)) return;
   const struck = SIDES && (rv.lost || rv.sold) ? `STRIKE ${S.strikes} OF ${J.strikesOf(RUN)}${S.failed ? ' · THE SHIFT IS LOST' : ''}` : '';
   const mood = rv.sold ? 'opportunity' : rv.how === 'win' ? 'opportunity' : rv.how === 'lose' ? 'warning' : 'info';
-  const tag = rv.lost ? 'LOST' : rv.sold ? (rv.sold.cash > 0 ? 'SOLD' : 'SWINDLED') : rv.how === 'win' ? 'IT WORKED' : rv.how === 'lose' ? 'IT DID NOT' : '';
+  const tag = rv.busted ? 'BUSTED' : rv.lost ? 'LOST' : rv.sold ? (rv.sold.cash > 0 ? 'SOLD' : 'SWINDLED') : rv.how === 'win' ? 'IT WORKED' : rv.how === 'lose' ? 'IT DID NOT' : '';
   const bad = c => /^(\+\d|−€|×0\.|€0|job gone|parcel gone|a strike|no errand|fees)/.test(c) && !/^\+€/.test(c);
   sfx(rv.sold ? (rv.sold.cash > 0 ? 'coin' : 'lose') : rv.how === 'win' ? 'win' : rv.how === 'lose' ? 'lose' : rv.chips.some(c => /^\+€/.test(c)) ? 'coin' : 'tap');
   setPanel(`<div${app ? ' data-app' : ''} class="v3rev ${rv.sold ? 'sold' : rv.how}" role="status" data-how="${rv.how}">${app ? vie() : icon ? secretIcon(icon) : face(mood)}<div>${tag ? `<div class="tag">${tag}</div>` : ''}<div class="say">${esc(rv.say)}</div>${rv.chips.length ? `<div class="chips">${rv.chips.map(c => `<i class="${bad(c) ? 'bad' : ''}">${esc(plain(c))}</i>`).join('')}</div>` : ''}${struck ? `<div class="strike">${struck}</div>` : ''}${review ? `${starsHtml(review.stars)}<div class="their">${esc(App.reviewLine(S, review))}</div>` : ''}${opened ? `<div class="open">OPENED FOR GOOD: ${esc(opened.name)}</div>` : ''}${secret ? `<div class="open known">A SECRET · ${secret.known}/${TOTAL}</div>` : ''}</div></div>`);
   paintHud();
   await beat((rv.say.length > 70 ? 3200 : 2500) + (struck || opened || secret ? 700 : 0) + (review ? 700 : 0));
-  stage.classList.remove('hush'); $('v3hush').innerHTML = '';
+  stage.classList.remove('hush', 'cops'); $('v3hush').innerHTML = '';
 }
 
 const learned = [];   // the secrets this shift told (v4.4)

@@ -1,5 +1,24 @@
 # Toko Move — versions
 
+## v5.1 — 2026-12-25
+
+**WEIRD, BUT IT COULD HAPPEN** — the owner: *"The suit case having a person in it is a bit too
+weird. These can be weird, but not too unbelievable. Sometimes it's just drugs or a weapon
+delivered to a gangster. Sometimes it could be the cops busting you."*
+
+- **The suitcase is gone**, and with it everything in a parcel that moved, talked or could not
+  be. The hands wear a watch instead of waving. The legs are in a ski bag. The ninth passport is
+  not yours: all nine are one man, with nine moustaches.
+- **The man in the tracksuit.** He stops in a black car and knows your first name. Most of it
+  is for him: a pistol in a shoe box, a taped brick of white powder, a baseball bat and no ball.
+- **The police.** On about one night in three, once you know about the guns, a car pulls up while
+  you carry something you should not. Open the bag and the parcel is gone, with a strike. Say
+  it is flour, and it may be. Or lose four minutes in the back yards and keep it. With a clean
+  parcel they are only two tired people.
+- The app's drawer ends another way: the last name on the list is yours, and your replacement
+  has already started.
+- Measured (150 nights a bot, everything known): a careful courier still finishes 98 of 100.
+
 ## v5.0 — 2026-12-25
 
 **THE BAG** — the owner: *"make the first runs (morning, day, afternoon, evening) feel like a
