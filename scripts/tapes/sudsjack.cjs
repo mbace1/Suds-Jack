@@ -13,24 +13,27 @@ module.exports = {
     await p.page.addInitScript(() => {
       window.__sudzSeed = 77; window.n = 0;
       const held = {}, key = (code, on) => { if (!!held[code] === on) return; held[code] = on; window.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, bubbles: true, cancelable: true })); };
-      window.bot = () => {
-        window.n++; const s = __sudz.state(), D = __sudz.debug, me = D.player, T = D.things(), v = 0.17 + (s.wave - 1) * 0.026;
-        if (window.n % 3 === 0) {
-          const lit = T.find((t) => t.lit && t.depth < 0.9); let best = -1e9, go = me.lane;
-          const wave = D.rows().find((r) => r.depth > 0.6 && r.depth < 0.8 && r.peak.includes(true));
-          for (let L = 0; L <= 8; L += 0.5) {
-            let w = -Math.abs(L - me.lane) * 0.25 - Math.abs(L - 4) * 0.04;
-            if (lit) w -= Math.abs(L - lit.lane) * (lit.depth > 0.35 ? 1.2 : 0.4);
-            if (wave && !(lit && lit.depth > 0.5)) w -= Math.abs(L - wave.peak.indexOf(true)) * 0.5;
-            for (const t of T) { const near = Math.abs(t.lane - L); if (t.kind === 'spike' && t.depth > 0.55 && t.depth < 0.9 && near < 0.8) w -= 20; if (t.kind === 'orb' && t.depth > 0.55 && t.depth < 0.88 && near < 0.6) w += 0.8; }
-            if (w > best) { best = w; go = L; }
+      window.bot = () => {          // goes for the gold ring wherever it hangs: holds, floats, taps, dives
+        window.n++; const s = __sudz.state(), D = __sudz.debug, me = D.player, v = 0.17 + Math.min(0.196, (s.wave - 1) * 0.028), shut = s.shut, up = me.z * 0.62;
+        const wrap = (d) => shut ? ((d + 13.5) % 9) - 4.5 : d, T = D.things().filter((t) => t.alive && t.depth < 0.92), tt = (t) => (0.88 - t.depth) / v;
+        if (window.n % 2 === 0) {
+          const lit = T.find((t) => t.lit); let best = -1e9, go = me.lane;
+          for (let l = 0; l < (shut ? 9 : 8.01); l += 0.5) {
+            let w = -Math.abs(wrap(l - me.lane)) * 0.25; if (lit) w -= Math.abs(wrap(l - lit.lane)) * (tt(lit) < 2 ? 1.5 : 0.5);
+            for (const t of T) { const near = Math.abs(wrap(t.lane - l)), k = tt(t); if (k < 0.05 || k > 1.3) continue; if ((t.kind === 'spike' || (t.kind === 'crawler' && me.onGround && k < 0.6)) && near < 0.95 && !(up > 1.8 && k < 0.3)) w -= 20 / (1 + k * 2); if (t.kind === 'orb' && near < 0.6) w += 0.7; }
+            if (w > best) { best = w; go = l; }
           }
-          window.go = go;
+          const d = wrap(go - me.lane); key('ArrowLeft', d < -0.2); key('ArrowRight', d > 0.2);
+          const mine = T.filter((t) => Math.abs(wrap(t.lane - me.lane)) < 0.9), danger = mine.some((t) => (t.kind === 'crawler' || t.kind === 'spike') && tt(t) < 0.26 && tt(t) > 0.02);
+          const hi = lit && lit.up > 1.5 && Math.abs(wrap(lit.lane - me.lane)) < 2.6 ? lit : mine.find((t) => t.kind === 'orb' && t.up > 1.5);
+          if (me.onGround) key('Space', !!(danger || (hi && tt(hi) < 0.42 && tt(hi) > 0.05)));
+          else {
+            const want = hi || mine.find((t) => t.kind === 'orb' && tt(t) < 1 && t.up > 0.8), under = mine.some((t) => t.kind === 'crawler' && tt(t) < 0.25 && tt(t) > -0.05), low = lit && lit.up < 1 && tt(lit) < 0.5 && up > 1.4, wall = mine.some((t) => t.kind === 'spike' && tt(t) < 0.5);
+            if (low && !wall) { key('Space', false); key('ArrowDown', true); key('ArrowDown', false); }
+            else if (want && me.vz < 0 && want.up > up + 0.7 && s.air > 0.2) { key('Space', false); key('Space', true); }
+            else key('Space', !!(want || under || wall));
+          }
         }
-        key('ArrowLeft', window.go < me.lane - 0.2); key('ArrowRight', window.go > me.lane + 0.2);
-        const here = Math.round(me.lane), dart = T.some((t) => t.kind === 'dart' && Math.abs(t.lane - me.lane) < 1 && t.depth > 0.68 && t.depth < 0.92);
-        const up = D.rows().some((r) => r.depth > 0.86 && r.depth < 0.9 && r.heights[here] > 0.5) || s.suds >= 1;
-        key('Space', me.onGround && !dart && (up || T.some((t) => Math.abs(t.lane - me.lane) < 0.7 && t.depth < 0.87 && ((t.kind === 'crawler' && t.depth > 0.79 - v * 0.12) || (t.kind === 'orb' && t.up > 1 && t.depth > 0.8)))));
         return [window.n, s.mode, s.wave, s.score, s.multiplier, s.lives, +me.lane.toFixed(1), +me.z.toFixed(1), +s.suds.toFixed(2)];
       };
     });

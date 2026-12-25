@@ -21,6 +21,16 @@ const MOVES = [
   { key: 44, chords: [0, 5, 3, 6], bass: 'gallop',  run: '0..7..0.4..2..0.', arp: [7, 4, 2, 0, 2, 4], voice: 'glass' },
   { key: 50, chords: [0, 2, 5, 6], bass: 'roll',    run: '0.0.0.7.0.0.5.4.', arp: [0, 7, 4, 9, 7, 11], voice: 'square' },
 ];
+// THE SURF BAND, on its own or sat in with the machines. One riff a wave, two bars long,
+// as steps of the scale up from the chord; its own chords when it plays alone, and the
+// raised seventh over the last one, which is what makes a surf tune a surf tune.
+const SURF = [
+  { chords: [0, 0, 3, 4], riff: '0.0.2.4.4.2.4.5.4.2.0.2.0.......' }, { chords: [0, 3, 0, 4], riff: '7777666655554444' + '5.4.2.4.0.......' },
+  { chords: [0, 5, 3, 4], riff: '0.4.7.4.0.4.7.9.' + '7.5.4.5.4.2.0...' }, { chords: [0, 0, 5, 4], riff: '0022442200224455' + '7.7.5.5.4.4.2.1.' },
+  { chords: [0, 3, 5, 4], riff: '4...2.4.5...4.2.' + '4.4.2.2.0.0.....' }, { chords: [0, 6, 5, 4], riff: '7.77.77.6.66.66.' + '5.55.55.4.4.2.0.' },
+  { chords: [0, 3, 4, 0], riff: '0246420224686420' + '4.5.4.2.0...0...' },
+];
+export const STYLES = ['blend', 'electro', 'surf'];
 const BASS = { offbeat: '..x...x...x...x.', roll: '.xxx.xxx.xxx.xxo', gallop: '..xx..xx..xx.oxx' };
 export const moveOf = wave => MOVES[(Math.max(1, wave | 0) - 1) % MOVES.length];
 export const bpmOf = wave => Math.min(142, 126 + (Math.max(1, wave | 0) - 1) * 2);
@@ -41,6 +51,8 @@ function makeKit(ctx) {
   later('clap', () => draw(ctx, .26, (d, sr, n) => { let a = 0, l = 0; for (let i = 0; i < n; i++) { const t = i / sr, x = rnd(); l += (x - l) * .5; const y = l - a; a += (l - a) * .12; d[i] = y * (t < .03 ? Math.exp(-(t % .01) / .004) : Math.exp(-(t - .03) / .065)); } }));
   later('snare', () => draw(ctx, .2, (d, sr, n) => { let a = 0; for (let i = 0; i < n; i++) { const t = i / sr, x = rnd(), h = x - a * .8; a = x; d[i] = h * Math.exp(-t / .05) + .8 * Math.sin(TAU * 205 * t) * Math.exp(-t / .04); } }));
   later('tom', () => draw(ctx, .34, (d, sr, n) => { let ph = 0; for (let i = 0; i < n; i++) { const t = i / sr; ph += TAU * (92 + 130 * Math.exp(-t / .03)) / sr; d[i] = Math.tanh(1.5 * Math.sin(ph) * Math.exp(-t / .1)); } }));
+  // a string: a burst of noise going round a loop as long as the note, losing its top as it goes, through a small amp
+  for (let g = 0; g < 8; g++) later('gtr' + g, () => draw(ctx, 1.1, (d, sr, n) => { const f = hz(40 + g * 6), L = sr / f - .38, N_ = Math.floor(L), fr = L - N_, M = N_ + 1, z = new Float32Array(M); let l = 0; for (let i = 0; i < M; i++) { l += (rnd() - l) * .75; z[i] = l; } let i0 = 0, last = 0; for (let i = 0; i < n; i++) { const y = z[i0] * fr + z[(i0 + 1) % M] * (1 - fr), w = (y * .62 + last * .38) * .9965; last = y; z[i0] = w; i0 = (i0 + 1) % M; d[i] = Math.tanh(2.4 * (y - .35 * z[(i0 + (N_ >> 3)) % M])); } }));
   later('noise', () => draw(ctx, 2, (d, sr, n) => { for (let i = 0; i < n; i++) d[i] = rnd(); for (let i = 0; i < 800; i++) d[n - 800 + i] = d[n - 800 + i] * (1 - i / 800) + d[0] * i / 800; }));
   return k;
 }
@@ -49,7 +61,7 @@ function hall(ctx) { const n = Math.floor(ctx.sampleRate * 2.1), b = ctx.createB
 // context, log and solo ('music' | 'you') are for measuring it, not for the game.
 export function createSound({ context = null, log = null, solo = '' } = {}) {
   const AC = typeof window !== 'undefined' ? (window.AudioContext || window.webkitAudioContext) : null;
-  let ctx = null, kit = null, muted = false, ducked = false, dead = false, master, duckG, tone, drums, pump, top, hall_, echo, echoTime, you, chores = [], hold = 0;
+  let ctx = null, kit = null, muted = false, ducked = false, dead = false, master, duckG, tone, drums, pump, top, spring, style = 'blend', hall_, echo, echoTime, you, chores = [], hold = 0;
   let mode = 'title', wave = 1, wantWave = 0, mv = MOVES[0], step = 0, next = 0, bars = 0, heat = 0, mult = 1, hot = 0, quiet = 0, flying = false, wind = 0, rung = 0, lastNear = 0, dur = 15 / 126, surging = 0;
   const beats = [];                                  // [when, how hard]: what the picture moves to
 
@@ -62,8 +74,9 @@ export function createSound({ context = null, log = null, solo = '' } = {}) {
     const band = G(1, tone); drums = G(1, band); pump = G(1, band); top = G(1.9, pump); you = G(1.3, duckG);
     const conv = ctx.createConvolver(); conv.connect(G(1.1, duckG)); hall_ = F('highpass', 260, .5, conv);
     echoTime = ctx.createDelay(1); echoTime.delayTime.value = dur * 3; const damp = F('lowpass', 3200, .5, echoTime), back = G(.46, damp); echoTime.connect(back); echoTime.connect(G(.8, duckG)); echoTime.connect(G(.25, hall_)); echo = damp;
+    spring = ctx.createDelay(1); spring.delayTime.value = .115; const boing = F('bandpass', 1900, .7, G(.55, spring)); spring.connect(boing); spring.connect(G(.5, duckG)); spring.connect(G(.4, hall_));
     if (solo === 'music') you.disconnect(); if (solo === 'you') band.disconnect();
-    chores = [() => kit.kick, () => kit.hat, () => kit.open, () => kit.clap, () => { conv.buffer = hall(ctx); }, () => kit.noise, () => kit.crash, () => kit.tom, () => kit.snare, () => kit.ride]; hold = 5; next = ctx.currentTime + .08;
+    chores = [() => kit.kick, () => kit.hat, () => kit.open, () => kit.clap, () => { conv.buffer = hall(ctx); }, () => kit.noise, () => kit.crash, () => kit.tom, () => kit.snare, () => kit.ride, ...[0, 1, 2, 3, 4, 5, 6, 7].map(g => () => kit['gtr' + g])]; hold = 5; next = ctx.currentTime + .08;
   }
   function pan(to, p) { if (!p || !ctx.createStereoPanner) return to; const n = ctx.createStereoPanner(); n.pan.value = clamp(p, -1, 1); n.connect(to); return n; }
   function hit(buf, t, vol, to = drums, rate = 1, p = 0) { const s = ctx.createBufferSource(), g = G(vol, pan(to, p)); s.buffer = buf; s.playbackRate.value = rate; s.connect(g); s.start(Math.max(t, ctx.currentTime)); return g; }
@@ -87,11 +100,11 @@ export function createSound({ context = null, log = null, solo = '' } = {}) {
   }
   // YOUR notes: the voice changes with the wave
   function mine(t, m, vol, p = 0, len = .16) {
-    if (mv.voice === 'glass') bell(t, m, vol, { p }); else if (mv.voice === 'pluck') synth(t, m, len, { vol: vol * .75, cut: 500, open: 9, q: 4, d: .06, det: 9, to: you, p, send: .4, wet: .25 }); else synth(t, m, len * .8, { type: 'square', vol: vol * .5, cut: 1800, open: 3, q: 2, d: .05, to: you, p, send: .4, wet: .2 });
+    if (style === 'surf') guitar(t, m, vol * 1.5, { to: you, p, len: Math.max(.2, len) }); else if (mv.voice === 'glass') bell(t, m, vol, { p }); else if (mv.voice === 'pluck') synth(t, m, len, { vol: vol * .75, cut: 500, open: 9, q: 4, d: .06, det: 9, to: you, p, send: .4, wet: .25 }); else synth(t, m, len * .8, { type: 'square', vol: vol * .5, cut: 1800, open: 3, q: 2, d: .05, to: you, p, send: .4, wet: .2 });
     if (log) log.push({ t, v: 'you', m });
   }
 
-  const chordNow = () => mv.chords[((bars % 4) + 4) % 4];
+  const chordNow = () => (style === 'surf' ? SURF[(wave - 1) % SURF.length].chords : mv.chords)[((bars % 4) + 4) % 4];
   const tones = (i, base = 0) => { const c = chordNow(); return note(mv, c + base + [0, 2, 4][((i % 3) + 3) % 3] + 7 * Math.floor(i / 3)); };      // i steps up the chord that is sounding
 
   function playStep(t) {
@@ -104,11 +117,13 @@ export function createSound({ context = null, log = null, solo = '' } = {}) {
       const i = s % 6; bell(t, note(mv, c + mv.arp[i]) + 24 + (s >= 8 ? 12 : 0), .1, { to: pump, ratio: 2, bite: 1.4, d: .4, send: .5, wet: .4, p: s % 2 ? .5 : -.5 });
       if (landing > 0 && landing < 1.9 && (landing < .95 || s % 2 === 0)) hit(kit.snare, t, .16 + .3 * (1 - landing / 1.9), drums, 1 + .25 * (1 - landing / 1.9)); return;
     }
+    if (style === 'surf') { if (!resting) surf(t, s, L, true); return; }
     if (q && !resting) {
       hit(kit.kick, t, .64); if (log) log.push({ t, v: 'kick', step });
       pump.gain.cancelScheduledValues(t); pump.gain.setValueAtTime(.28, t); pump.gain.linearRampToValueAtTime(1, t + dur * 2.6);
     }
     if (resting) return;
+    if (style !== 'electro') surf(t, s, L, false);
     if (L >= 1 && s % 4 === 2) hit(kit.open, t, .42, drums, 1, .15);
     if (L >= 2 && s % 8 === 4) { const g = hit(kit.clap, t, .6); g.connect(G(.25, hall_)); }
     if (L >= 2.6) hit(kit.hat, t, [.3, .13, .22, .16][s % 4], drums, 1, s % 2 ? -.3 : .3);
@@ -116,12 +131,32 @@ export function createSound({ context = null, log = null, solo = '' } = {}) {
     const b = BASS[mv.bass][s]; if (b !== '.') synth(t, note(mv, c) - 12 + (b === 'o' ? 12 : 0), dur * .8, { vol: .17, cut: 230 + 55 * Math.min(L, 7), open: 4, q: 5, d: .06, to: pump });
     if (b !== '.' && log) log.push({ t, v: 'bass', step });
     // the running line: the more you are worth, the wider its filter stands open
-    const r = mv.run[s]; if (L >= 3 && r !== '.') synth(t, note(mv, c + +r), dur * .75, { vol: .14, cut: 260 + 340 * clamp(L - 3, 0, 5) + 240 * Math.sin(bars * .8), open: 5, q: 13, d: .055, p: -.2, send: .18 });
+    const r = mv.run[s]; if (L >= (style === 'blend' ? 5 : 3) && r !== '.') synth(t, note(mv, c + +r), dur * .75, { vol: .14, cut: 260 + 340 * clamp(L - 3, 0, 5) + 240 * Math.sin(bars * .8), open: 5, q: 13, d: .055, p: -.2, send: .18 });
     if (L >= 4 && (s === 3 || s === 6 || s === 11)) for (let i = 0; i < 3; i++) synth(t, tones(i, 0) + 24, dur * .7, { vol: .06, cut: 1100, open: 4, q: 2, d: .05, det: 10, p: (i - 1) * .6, send: .25, wet: .2 });
-    if (L >= 5.2) { const i = step % 6; synth(t, note(mv, c + mv.arp[i]) + 24, dur * .55, { type: 'square', vol: .05, cut: 1500 + 350 * L, open: 2, q: 2, d: .04, p: step % 2 ? .55 : -.55, send: .3 }); }
+    if (L >= (style === 'blend' ? 7 : 5.2)) { const i = step % 6; synth(t, note(mv, c + mv.arp[i]) + 24, dur * .55, { type: 'square', vol: .05, cut: 1500 + 350 * L, open: 2, q: 2, d: .04, p: step % 2 ? .55 : -.55, send: .3 }); }
     if (L >= 6.4 && s % 8 === 0) synth(t, note(mv, c + (s ? 4 : [7, 6, 8, 7][((bars % 4) + 4) % 4])) + 24, dur * 7, { vol: .07, cut: 2400, open: 1.6, q: 1, a: .02, d: .4, det: 14, wet: .5, send: .3 });
   }
   let landing = 0;
+
+  // one picked note on the guitar, and into the spring it goes
+  function guitar(t, m, vol, { to = top, p = -.12, len = .5, wet = .5, slap = .3 } = {}) {
+    m = reach(m); const g = clamp(Math.round((m - 40) / 6), 0, 7), o = hit(kit['gtr' + g], t, vol, to, Math.pow(2, (m - 40 - g * 6) / 12), p); o.gain.setValueAtTime(vol, t); o.gain.setTargetAtTime(0, t + len, .05); o.connect(G(wet, hall_)); if (slap) o.connect(G(slap, spring)); if (log) log.push({ t, v: 'guitar', m });
+  }
+  const sharp = (m, c) => c === 4 && ((m - mv.key) % 12 + 12) % 12 === 10 ? m + 1 : m;
+  // lead 0..1: how much of the band is in
+  function surf(t, s, L, alone) {
+    const w = SURF[(wave - 1) % SURF.length], c = chordNow(), bar = ((bars % 2) + 2) % 2, r = w.riff[bar * 16 + s], from = alone ? 1 : 2.2;
+    if (r !== '.' && L >= from) { const again = s && w.riff[bar * 16 + s - 1] === r, m = sharp(note(mv, c + +r), c) + 12; guitar(t, m, (again ? .3 : .44) * (alone ? 1.1 : .85), { len: dur * (w.riff[(bar * 16 + s + 1) % 32] === '.' ? 3 : .9) }); if (L >= 6) guitar(t, m + 12, .16, { p: .4, len: dur }); }
+    if (!alone) return;
+    // boom, ba-ba, boom, ba
+    if (s === 0 || s === 8 || s === 10 && L >= 2) { hit(kit.kick, t, .6); if (log && s % 4 === 0) log.push({ t, v: 'kick', step }); }
+    if (L >= .8 && (s === 4 || s === 6 || s === 12)) hit(kit.snare, t, s === 6 ? .3 : .46).connect(G(.35, hall_));
+    if (bars % 4 === 3 && s >= 12) hit(kit.tom, t, .5, drums, 1.5 - (s - 12) * .16, (s - 14) * .2);
+    if (s % 2 === 0) hit(kit.ride, t, s % 4 ? .13 : .2, drums, 1.1, .3);
+    if (s % 2 === 0) { const m = sharp(note(mv, c + [0, 0, 4, 4, 7, 7, 4, 2][s >> 1]), c) - 12; synth(t, m, dur * 1.7, { type: 'triangle', vol: .3, cut: 520, open: 2.4, q: 1, d: .08, to: pump }); if (log) log.push({ t, v: 'bass', step }); }
+    if (L >= 3.4 && (s % 4 === 2)) for (let i = 0; i < 3; i++) guitar(t, sharp(tones(i), c) + 12, .13, { p: .45, len: dur * .5, slap: 0 });
+    if (L >= 5) for (let i = 0; i < 2; i++) if (s === 0) synth(t, tones(i * 2) + 24, dur * 15, { type: 'square', vol: .028, cut: 1500, open: 1, q: 1, a: .05, det: 14, p: i ? .5 : -.5, wet: .4 });
+  }
 
   function schedule(now, dt, S) {
     dur = 15 / (mode === 'play' ? bpmOf(wave) : 100); echoTime.delayTime.setTargetAtTime(dur * 3, now, .05);
@@ -144,7 +179,10 @@ export function createSound({ context = null, log = null, solo = '' } = {}) {
     miss(e, now) { rung = 0; heat = Math.min(heat, 1.2); synth(now, tones(3), .3, { type: 'triangle', vol: .25, cut: 1200, open: 1, q: 1, to: you }); synth(now + dur, tones(0), .5, { type: 'triangle', vol: .25, cut: 700, open: 1, q: 1, to: you, wet: .3 }); },
     jump(e, now) { const p = panOf(e); air(now, .2, 700, 3800, .2, { p }); hit(kit.tom, onBeat(now), .32, you, 1.7, p); },
     peakjump(e, now) { const p = panOf(e), t = onBeat(now); air(now, .5, 500, 7000, .3, { p, wet: .4 }); for (let i = 0; i < 4; i++) mine(t + i * dur, tones(i + 3) + 12, .15, i % 2 ? .4 : -.4); if (e.big) { hit(kit.crash, now, .5, you); hit(kit.kick, now, 1, you, .8); } },
-    land(e, now) { const p = panOf(e), t = e.big ? now : onBeat(now); hit(kit.tom, t, e.big ? .8 : .4, you, e.big ? .7 : 1, p); if (e.big) { flying = false; quiet = 0; heat = Math.max(heat, 3); bars = 3; hit(kit.crash, t, .6, you); hit(kit.kick, t, 1, you, .75); } },
+    land(e, now) { const p = panOf(e), t = e.big || e.slam ? now : onBeat(now); if (e.slam) { hit(kit.kick, now, .8, you, .8); hit(kit.clap, now, .3, you, .7, p); } hit(kit.tom, t, e.big ? .8 : .4, you, e.big ? .7 : 1, p); if (e.big) { flying = false; quiet = 0; heat = Math.max(heat, 3); bars = 3; hit(kit.crash, t, .6, you); hit(kit.kick, t, 1, you, .75); } },
+    hover(e, now) { const t = onBeat(now), p = panOf(e); air(now, .16, 1200, 5200, .16, { p, rise: .3 }); mine(t, tones(rung + 2) + 12, .1, p, .08); },
+    dive(e, now) { const p = panOf(e); air(now, .3, 6500, 260, .34, { p, rise: .1 }); if (style !== 'electro') for (let i = 0; i < 6; i++) guitar(now + i * .035, tones(5 - i) + 12, .2, { to: you, p, len: .04 }); },
+    cross(e, now) { const t = onBeat(now); air(now, .7, 300, 8000, .3, { q: 1.6, rise: .4, wet: .5 }); for (let i = 0; i < 4; i++) mine(t + i * dur, tones(rung + [0, 2, 3, 5][i]) + 12, .17, .6 - i * .4, .2); },
     stomp(e, now) { const t = onBeat(now), p = panOf(e); hit(kit.clap, now, .5, you, .8, p); hit(kit.tom, now, .6, you, .8, p); for (let i = 0; i < 3; i++) synth(t, tones(i + 3) + 12, .2, { vol: .13, cut: 900, open: 7, q: 3, d: .07, det: 14, to: you, p: (i - 1) * .5, send: .4, wet: .3 }); climb(); },
     boost(e, now) { const t = onBeat(now); air(now, .6, 400, 7000, .3, { wet: .3 }); for (let i = 0; i < 6; i++) mine(t + i * dur * .5, tones(i + 2) + 12, .14, i % 2 ? .5 : -.5, .08); },
     hurt(e, now) { rung = 0; heat = 0; hot = 0; bars = 0; quiet = now + dur * 8; hit(kit.kick, now, 1, you, .55); hit(kit.crash, now, .3, you, .6); synth(now, note(mv, 0) - 12, .5, { vol: .5, cut: 300, open: 8, q: 8, d: .12, det: 30, to: you }); const f = tone.frequency; f.cancelScheduledValues(now); f.setValueAtTime(260, now); f.setValueAtTime(260, now + dur * 6); f.exponentialRampToValueAtTime(18000, now + dur * 12); },
@@ -164,7 +202,7 @@ export function createSound({ context = null, log = null, solo = '' } = {}) {
       if (S.mode === 'play' && !has.has('start')) begin(now, S.wave); else if (S.mode === 'title') begin(now, 1); mode = S.mode; if (mode === 'over' && !has.has('over')) FX.over(null, now);
     } else if (mode === 'play' && S.wave !== wave && !has.has('wave')) { wave = S.wave; mv = moveOf(wave); }
     if (flying && !S.flight && !has.has('wave')) flying = false;
-    for (const e of ev) { if (e.type === 'collect' && has.has('lit')) continue; if (e.type === 'jump' && has.has('peakjump')) continue; FX[e.type]?.(e, now, S); }
+    for (const e of ev) { if (e.type === 'land' && has.has('stomp')) continue; if (e.type === 'collect' && has.has('lit')) continue; if (e.type === 'jump' && has.has('peakjump')) continue; FX[e.type]?.(e, now, S); }
     // drawing sounds takes a moment, so it is spread over frames instead of stalling the first tap
     for (const t0 = clock(); chores.length && clock() - t0 < 5;) { chores.shift()(); if (hold) hold--; }
     if (hold) next = Math.max(next, now + .05); else schedule(now, S.dt || .016, S);
@@ -184,5 +222,5 @@ export function createSound({ context = null, log = null, solo = '' } = {}) {
   function setMuted(b) { muted = !!b; if (!ctx || !master) return; const g = master.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(muted ? 0 : 1, t + .03); }
   function duck(b) { ducked = !!b; if (ctx && duckG) { duckG.gain.cancelScheduledValues(ctx.currentTime); duckG.gain.setTargetAtTime(ducked ? .22 : 1, ctx.currentTime, .08); } }
   function dispose() { dead = true; if (ctx && !context && ctx.close) ctx.close().catch(() => {}); }
-  return { unlock, update, setMuted, get muted() { return muted; }, duck, dispose, beat, debug: () => ({ heat, step, bars, flying, wave, dur, next, onBeat }) };
+  return { unlock, update, setMuted, get muted() { return muted; }, duck, dispose, beat, get style() { return style; }, setStyle(s) { if (STYLES.includes(s)) style = s; }, debug: () => ({ heat, step, bars, flying, wave, dur, next, onBeat }) };
 }

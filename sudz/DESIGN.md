@@ -89,3 +89,21 @@ S = {
   quality,              // 'low' | 'high'
 }
 ```
+
+## The jump (v10)
+
+Bomb Jack's, and it is where the points are. `game.js` keeps all of it.
+
+| you do | it does |
+|---|---|
+| hold | goes high (4.8, or 3 world units) and then floats down at 3 a second, while there is `air` |
+| let go early | a hop, half a second |
+| tap in the air | hangs: a small lift, costs `HANG_COST` of your air |
+| down | dives; spinners beside the landing go with it |
+| go past the middle of a shut web | you are over the opposite lane, coming down, once a jump |
+
+Landing, bouncing off a spinner and a gold ring caught in the air give air back.
+Phrases are laid out in seconds, not depth, so they fit the jump at every speed.
+Things in the air have to be avoided too, or hammering the button would be the best
+way to play. Three bots measured it (points a minute): floor 14k, hammering 69k,
+going for the gold 114k; doing nothing is over in 28 seconds.

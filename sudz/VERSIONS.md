@@ -8,6 +8,27 @@
   release number shown by the arcade.
 -->
 
+## v10 — 2026-12-26
+
+**The jump is the game now, as it is in Bomb Jack.** You could always jump; now
+it is where the points are.
+
+- **Hold and it goes high, and floats down.** Let go early and it is a hop. Tap in
+  the air and you hang there; press down and you dive, and whatever stands next to
+  where you hit goes too. The ring under you shows where you will land, and the
+  light round it how much air you have left. Rings give some back.
+- **Across.** Where the web is shut, a high jump goes through the middle and lands
+  you on what was the ceiling, and the world rolls round to put it under you.
+  Three waves in seven are shut now, the first of them wave 2.
+- **New phrases**: a long float down a line of rings, one side to the other, straight
+  across, hopping from pinwheel to pinwheel, a cloud to pick a way through, and
+  traffic in the air. A gold ring caught in the air lifts you to the next.
+- **A miss costs half the chain, not all of it**, so the high one is worth going for.
+- **Three bands to try**: BLEND (a surf guitar over the machines), ELECTRO (v9's) and
+  SURF (the whole band). The button under the sound switch, N, or Y on a pad.
+- Doing nothing lasts about half a minute. Jumping well pays ten times what staying
+  on the floor does and twice what hammering the button does.
+
 ## v9 — 2026-12-25
 
 **The web is alive, and the music is played by you.** Owner: "Suds Jack shouldn't just always have a flat

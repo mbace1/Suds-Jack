@@ -47,9 +47,9 @@ for (const s of Object.values(SHAPE)) { s.w ||= 1; s.shut ||= 0; s.th = Float32A
 // no ends: game.js (SHUT) lets you go all the way round it, and the test compares the two.
 export const ROADS = [
   { shapes: ['bowl', 'pipe', 'vee', 'pipe'], roll: 0 },
-  { shapes: ['pipe', 'bowl'], roll: 1 },
+  { shapes: ['ring', 'square', 'ring'], roll: 0, shut: true },
   { shapes: ['twin', 'castle', 'vee', 'castle'], roll: .15 },
-  { shapes: ['ring', 'square', 'ring', 'clover'], roll: 0, shut: true },
+  { shapes: ['clover', 'ring', 'square', 'ring'], roll: 0, shut: true },
   { shapes: ['barrel', 'ess', 'hill', 'twin'], roll: .3 },
   { shapes: ['tri', 'ring', 'clover', 'ring'], roll: 0, shut: true },
   { shapes: ['castle', 'pipe', 'ess', 'pipe'], roll: .5 },
@@ -71,7 +71,8 @@ function road(s, wave, from, first = TURN) { const r = roadOf(wave); for (let i 
 // ---- the web as it stands now: a table of points and the way each one faces.
 // neon.js hands the same table to the graphics card, so there is one truth.
 export const Z0 = -84, DZ = 1.6, ROWS = 60;
-export const table = new Float32Array(N * ROWS * 4), shutAt = new Float32Array(ROWS), wide = { half: 4, top: 0, low: 0 };
+export const table = new Float32Array(N * ROWS * 4), shutAt = new Float32Array(ROWS), cx = new Float32Array(ROWS), cy = new Float32Array(ROWS), wide = { half: 4, top: 0, low: 0, shut: 0 };
+export const ROUND_R = 2.86;                     // from a shut web to its middle: jump that high and you are across (game.js has the same number)
 export const river = { bend: 0, rise: 0 };       // neon.js eases these; both about -1..1
 export const web = { shut: false };              // the rules say you can go round
 // The road bends, and never where you ride: nothing within 8 units of you moves
@@ -91,16 +92,17 @@ export function shapeWeb(run, t, alive = 1) {
     for (let i = HALF + 1; i < N; i++) { const a = (th[i] + th[i - 1]) / 2; px[i] = px[i - 1] + Math.cos(a) * w; py[i] = py[i - 1] + Math.sin(a) * w; }
     for (let i = HALF - 1; i >= 0; i--) { const a = (th[i] + th[i + 1]) / 2; px[i] = px[i + 1] - Math.cos(a) * w; py[i] = py[i + 1] - Math.sin(a) * w; }
     const seal = shut ** 6, gx = (px[N - 1] - px[0]) * seal, gy = (py[N - 1] - py[0]) * seal, b = bendAt(z), cr = Math.cos(roll), sr = Math.sin(roll), Y = 2.6;
-    shutAt[j] = shut;
+    shutAt[j] = shut; let mx = 0, my = 0;
     for (let i = 0; i < N; i++) {
       const f = i / (N - 1) - .5, x = px[i] - gx * f, y = py[i] - gy * f - Y, a = th[i] + roll, o = (j * N + i) * 4;
-      table[o] = x * cr - y * sr + b.x; table[o + 1] = x * sr + y * cr + Y + b.y; table[o + 2] = -Math.sin(a); table[o + 3] = Math.cos(a);
+      table[o] = x * cr - y * sr + b.x; table[o + 1] = x * sr + y * cr + Y + b.y; table[o + 2] = -Math.sin(a); table[o + 3] = Math.cos(a); if (i) { mx += table[o]; my += table[o + 1]; }
     }
+    cx[j] = mx / (N - 1); cy[j] = my / (N - 1);
   }
   // how wide and how high it stands where you are, for the camera
   let half = 0, top = -99, low = 99; const j0 = Math.round((-1 - Z0) / DZ) * N * 4;
   for (let i = 0; i < N; i++) { half = Math.max(half, Math.abs(table[j0 + i * 4])); top = Math.max(top, table[j0 + i * 4 + 1]); low = Math.min(low, table[j0 + i * 4 + 1]); }
-  wide.half = half; wide.top = top; wide.low = low;
+  wide.shut = shutAt[j0 / N / 4]; wide.half = half; wide.top = top; wide.low = low;
 }
 
 // The big one, as far as the picture knows; neon.js keeps it. fly 0..1 while the
@@ -116,9 +118,13 @@ export function place(out, lane, depth, up = 0) {
   const c = (lane + .5) * 4, i = Math.min(N - 2, Math.floor(c)), f = c - i, r = clamp((z - Z0) / DZ, 0, ROWS - 1.001), j = Math.floor(r), g = r - j;
   const o = (j * N + i) * 4, q = o + N * 4, at = e => (table[o + e] * (1 - f) + table[o + 4 + e] * f) * (1 - g) + (table[q + e] * (1 - f) + table[q + 4 + e] * f) * g;
   let nx = at(2), ny = at(3); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+  // near: 1 at the web, 0 in the middle of a ring, where a thing's own height off the web has to vanish
   // straight off the web to begin with; higher than that it goes up, or everybody in a pipe would meet in the middle
-  const shut = shutAt[j] * (1 - g) + shutAt[j + 1] * g, cap = 4.2 - 1.8 * shut, d = up > 0 ? cap * (1 - Math.exp(-up / cap)) : up;
-  out.x = at(0) + nx * d; out.y = at(1) + ny * d + (up - d) * (1 - shut); out.z = z; out.nx = nx; out.ny = ny; out.turn = Math.atan2(-nx, ny);
+  const shut = shutAt[j] * (1 - g) + shutAt[j + 1] * g, cap = 4.2, d = up > 0 ? cap * (1 - Math.exp(-up / cap)) : up, bx = at(0), by = at(1);
+  out.x = bx + nx * d; out.y = by + ny * d + (up - d); out.near = 1;
+  // in a shut one, up is towards the middle, and every lane's way up meets every other's there
+  if (shut > 0 && up > 0) { const k = up / ROUND_R, m = smooth(k), sx = (bx + nx * up) * (1 - m) + (bx + (cx[j] * (1 - g) + cx[j + 1] * g - bx) * k) * m, sy = (by + ny * up) * (1 - m) + (by + (cy[j] * (1 - g) + cy[j + 1] * g - by) * k) * m; out.x += (sx - out.x) * shut; out.y += (sy - out.y) * shut; out.near = 1 - shut * m; }
+  out.z = z; out.nx = nx; out.ny = ny; out.turn = Math.atan2(-nx, ny);
   return out;
 }
 

@@ -85,11 +85,12 @@ sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(source, sandbox, { filename: 'game.js' });
 
+let rate = 60;
 const frame = () => {
   assert.equal(typeof raf, 'function', 'game keeps a requestAnimationFrame loop');
   const next = raf;
   raf = null;
-  now += 1000 / 60;
+  now += 1000 / rate;
   next(now);
 };
 const frames = count => { for (let i = 0; i < count; i++) frame(); };
@@ -121,13 +122,14 @@ frames(170);
 state = G().state();
 ok(state.score >= 200 && state.chain >= 1, 'standing still catches the first one, and the lit one starts the chain');
 
+const PLAYER_AT = 0.88, speedNow = () => 0.17 + Math.min(0.196, (G().state().wave - 1) * 0.028);
 // exactly one lit, ever; it is never lit too late to reach
 {
   let most = 0, late = 0, was = D().things().find(x => x.alive && x.lit);
   for (let i = 0; i < 2400; i++) {
     D().player.invuln = 9; frame();
     const L = D().things().filter(x => x.alive && x.lit); most = Math.max(most, L.length);
-    if (L[0] && L[0] !== was) { if (L[0].depth > 0.53 && !G().state().flight) late++; was = L[0]; }
+    if (L[0] && L[0] !== was) { if ((PLAYER_AT - L[0].depth) / speedNow() < 0.4 && !G().state().flight) late++; was = L[0]; }
   }
   ok(most === 1, `never two lit (${most})`); ok(!late, 'never lit when it is nearly past');
 }
@@ -155,9 +157,9 @@ let top = 0; for (let i = 0; i < 80; i++) { frame(); top = Math.max(top, D().pla
 
 // the chain
 fresh(); for (let i = 0; i < 4; i++) { set('orb', { lit: true }); until(() => !D().things().some(x => x.lit && x.lane === 4 && x.depth > 0.84), 40); }
-ok(G().state().chain >= 4 && G().state().multiplier >= 3, `lit bubbles build the multiplier (chain ${G().state().chain}, x${G().state().multiplier})`);
-fresh(); set('orb', { lit: true, lane: 0, depth: 0.9 }); frames(10);
-ok(G().state().chain === 0 && G().state().multiplier === 1, 'letting the lit one past loses it');
+ok(G().state().chain >= 4 && G().state().multiplier === 1 + Math.floor(G().state().chain / 3), `lit bubbles build the multiplier (chain ${G().state().chain}, x${G().state().multiplier})`);
+fresh(); { const had = G().state().chain; set('orb', { lit: true, lane: 0, depth: 0.9 }); frames(10);
+ok(had >= 4 && G().state().chain === Math.floor(had / 2), 'letting the lit one past costs half of it'); }
 
 // the wash
 fresh(); D().suds(1); const g1 = set('crawler', { lane: 1, depth: 0.3 }), g2 = set('spike', { lane: 7, depth: 0.5 }), keepOrb = set('orb', { lane: 1, depth: 0.4 });
@@ -176,12 +178,36 @@ ok(!farOff.lit, 'a bubble too far off to reach is never the lit one'); farOff.al
 fresh(); const tooHigh = set('orb', { up: 2.9, depth: 0.4 }); frames(2); ok(!tooHigh.lit, 'nor one over the top of a jump');
 fresh(); for (let i = 0; i < 4; i++) { set('orb', { lit: true }); frames(8); } { const had = G().state().chain; set('orb', { lit: true, fly: true, lane: 0, depth: 0.9 }); frames(8); ok(had >= 2 && G().state().chain === had, 'a bubble missed in the air does not cost the chain'); }
 
+// THE JUMP. Held it is high and long, tapped it is short, a tap up there holds you, down brings you down.
+const down = code => listeners.get('keydown')({ code, preventDefault() {} }), up_ = code => listeners.get('keyup')({ code });
+const jump = (held, during = () => {}, wave = 1) => { fresh(); D().wave(wave); let top = 0, n = 0; down('Space'); if (!held) up_('Space'); do { frame(); D().things().length = 0; during(n); top = Math.max(top, D().player.z); n++; } while (!D().player.onGround && n < 600); up_('Space'); return { top, sec: n / 60 }; };
+{
+  const hi = jump(true), lo = jump(false), hang = jump(true, n => { if (n > 40 && n % 18 === 0) { up_('Space'); down('Space'); } }), dv = jump(true, n => { if (n === 20) key('ArrowDown'); });
+  console.log(`  jump: held ${hi.top.toFixed(1)} high ${hi.sec.toFixed(2)}s, tapped ${lo.top.toFixed(1)} ${lo.sec.toFixed(2)}s, hanging ${hang.sec.toFixed(2)}s, dive after a third of a second ${dv.sec.toFixed(2)}s`);
+  ok(hi.top > lo.top * 1.9, 'holding goes much higher than a tap'); ok(hi.sec > 1.5 && hi.sec < 2.6, 'and floats'); ok(lo.sec < 0.75, 'a tap is over quickly');
+  // the same jump on a slow phone and on a fast screen
+  for (const r of [30, 45, 120]) { rate = r; const j = jump(true); rate = 60; ok(Math.abs(j.top - hi.top) < 0.12, `as high at ${r} frames a second (${j.top.toFixed(2)}, ${hi.top.toFixed(2)})`); }
+  { const ring = jump(true, n => { if (n > 40 && n % 18 === 0) { up_('Space'); down('Space'); } }, 4); ok(ring.sec < 4, `nor in a ring (${ring.sec.toFixed(1)}s)`); }
+  ok(hang.sec > hi.sec * 1.15 && hang.sec < 4.5, 'tapping in the air keeps you up, and not for ever'); ok(dv.sec < 0.62, 'down brings you down at once');
+}
+// across a ring: up through the middle and you stand on what was the ceiling
+{
+  for (const r of [30, 60, 120]) {
+    fresh(); D().wave(4); D().player.lane = 2; rate = r; down('Space'); let crossed = false; for (let i = 0; i < 400; i++) { D().things().length = 0; frame(); if (Math.abs(D().player.lane - 6.5) < 0.6) crossed = true; if (crossed && D().player.onGround) break; } up_('Space'); rate = 60;
+    ok(crossed && D().player.onGround, `a held jump crosses a ring and lands on the other side, at ${r} frames a second`);
+  }
+  fresh(); D().wave(4); D().player.lane = 2; key('Space'); for (let i = 0; i < 90; i++) { D().things().length = 0; frame(); } ok(Math.abs(D().player.lane - 2) < 0.1, 'a tap does not');
+  fresh(); D().wave(1); D().player.lane = 2; down('Space'); for (let i = 0; i < 140; i++) { D().things().length = 0; frame(); } up_('Space'); ok(Math.abs(D().player.lane - 2) < 0.1, 'and never where the web is open');
+}
+// ring to ring: the gold one gives a lift
+fresh(); D().player.z = 2.5; D().player.vz = -3; D().player.onGround = false; set('orb', { lit: true, up: 1.6, depth: 0.875 }); frames(4); ok(D().player.vz > 2, 'a gold ring in the air lifts you');
+
 // a press a touch early still jumps
 fresh(); key('Space'); until(() => D().player.vz < 0 && D().player.z < 0.35, 60); key('Space'); until(() => D().player.onGround === false && D().player.vz > 5, 12);
 ok(D().player.vz > 5, 'an early press is kept for the landing');
 
 // every phrase can be survived by somebody: no wall without a way through
-for (const name of ['trail', 'weave', 'arc', 'guard', 'duck', 'darts', 'gate', 'swarm']) {
+for (const name of ['trail', 'weave', 'arc', 'float', 'swing', 'across', 'hop', 'cloud', 'guard', 'duck', 'darts', 'flock', 'gate', 'swarm']) {
   fresh(); D().wave(6); for (let k = 0; k < 12; k++) {
     D().things().length = 0; D().phrase(name);
     const bad = D().things().filter(x => x.kind === 'spike'), lanes = [];
@@ -214,7 +240,7 @@ for (const name of ['trail', 'weave', 'arc', 'guard', 'duck', 'darts', 'gate', '
 // one thumb
 {
   const T = canvas.listeners, ev = (x, y, id, ms) => ({ timeStamp: ms, preventDefault() {}, changedTouches: [{ identifier: id, clientX: x, clientY: y }] });
-  fresh(); D().player.invuln = 99; T.get('touchstart')(ev(600, 500, 1, 0)); T.get('touchmove')(ev(728, 500, 1, 50)); frames(40);
+  fresh(); D().wave(1); D().player.invuln = 99; T.get('touchstart')(ev(600, 500, 1, 0)); T.get('touchmove')(ev(728, 500, 1, 50)); frames(40);
   ok(Math.abs(D().player.lane - 6) < 0.25, `dragging two lanes' worth goes two lanes (${D().player.lane.toFixed(2)})`);
   T.get('touchmove')(ev(728, 460, 1, 700)); ok(!D().player.onGround, 'a flick up jumps without letting go');
   frames(80); T.get('touchstart')(ev(200, 500, 2, 2000)); ok(!D().player.onGround, 'a second finger jumps at once');
@@ -222,6 +248,8 @@ for (const name of ['trail', 'weave', 'arc', 'guard', 'duck', 'darts', 'gate', '
   T.get('touchstart')(ev(300, 500, 3, 4000)); T.get('touchend')(ev(302, 501, 3, 4090)); ok(!D().player.onGround, 'and so does a tap');
   frames(80); T.get('touchstart')(ev(900, 500, 4, 6000)); T.get('touchmove')(ev(100, 500, 4, 6100)); frames(90); T.get('touchmove')(ev(228, 500, 4, 7000)); frames(50);
   ok(Math.abs(D().player.lane - 2) < 0.3, `past the bank and back: he turns when the thumb does (${D().player.lane.toFixed(2)})`); T.get('touchend')(ev(228, 500, 4, 9000)); frames(5);
+  // up and hold: high. Flick down: a dive. And a jump over the middle of a ring keeps the thumb's grip
+  T.get('touchstart')(ev(400, 500, 5, 9000)); T.get('touchmove')(ev(400, 460, 5, 9050)); let hiT = 0; for (let i = 0; i < 40; i++) { frame(); hiT = Math.max(hiT, D().player.z); } ok(hiT > 4, 'a flick held is a high jump'); T.get('touchmove')(ev(400, 500, 5, 9700)); T.get('touchmove')(ev(400, 545, 5, 9760)); frames(14); ok(D().player.onGround, 'a flick down comes straight down'); T.get('touchend')(ev(400, 545, 5, 9900)); frames(60);
   D().player.invuln = 0;
 }
 
@@ -229,7 +257,7 @@ for (const name of ['trail', 'weave', 'arc', 'guard', 'duck', 'darts', 'gate', '
 {
   const pad = { connected: true, axes: [0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }, press = b => { pad.buttons[b].pressed = true; frame(); pad.buttons[b].pressed = false; frame(); };
   sandbox.navigator.getGamepads = () => [pad]; fresh(); D().player.invuln = 99;
-  press(0); ok(!D().player.onGround, 'A jumps'); frames(60);
+  press(0); ok(!D().player.onGround, 'A jumps'); for (let i = 0; i < 300 && !D().player.onGround; i++) { D().things().length = 0; frame(); }
   press(9); const at = G().state().distance; frames(20); ok(G().state().distance === at, 'Start pauses'); press(0); frames(5); ok(G().state().distance > at && D().player.onGround, 'A goes on, without a jump');
   frames(50); pad.axes[0] = 1; frames(20); ok(D().player.lane > 5, 'the stick steers'); pad.axes[0] = 0; pad.buttons[14].pressed = true; const l = D().player.lane; frames(20); ok(D().player.lane < l, 'and so does the d-pad');
   sandbox.navigator.getGamepads = () => []; frame(); D().player.invuln = 0;

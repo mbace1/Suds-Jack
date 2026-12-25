@@ -7,7 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { LANES, MID, LANE_W, K, RISE, PLAYER_DEPTH, WAVES, river, big, web, wide, bendAt, heightAt, zOf, place, shapeWeb, table, N, ROWS, Z0, DZ, roadTitle, roadStart, roadNext } from './space.js?v=4';
+import { LANES, MID, LANE_W, K, RISE, PLAYER_DEPTH, WAVES, river, big, web, wide, bendAt, heightAt, zOf, place, shapeWeb, table, N, ROWS, Z0, DZ, roadTitle, roadStart, roadNext } from './space.js?v=5';
 import { Lines, Fills, lineMaterial } from './lines.js?v=1';
 import { createForms } from './forms.js?v=1';
 
@@ -156,12 +156,13 @@ export function createNeon({ canvas, quality = 'high' }) {
   // The arcs say what you can do: shut on the grid, flung open when you glide,
   // turning over in a jump, and they fill with gold as the charge does.
   const q3 = new THREE.Vector3(), Q = { x: 0, y: 0, z: 0 }, TRAIL = 34, J = { x: 0, y: 0, nx: 0, ny: 1, turned: 0, more: 0, roll: 0, pitch: 0, spin: 0, air: 0, spread: 0, turn: 0, full: 0, was: true, trail: Array.from({ length: TRAIL }, () => ({ x: 0, y: 0, z: 99, k: 0 })), n: 0, step: 0 };
+  const turnTo = (a, b) => { const d = (a - b) % TAU; return d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d; };      // the short way from b to a
   function you(S, dt, gy, move) {
-    const p = S.player, t = S.t, F = big.fly, title = S.mode === 'title' ? 1 : 0, o = place(Q, p.lane, PLAYER_DEPTH, gy + p.up * big.up), x = o.x + o.nx * .62, turn = o.turn; J.x = x; J.y = o.y; J.nx = o.nx; J.ny = o.ny; J.turned = turn;
-    const air = p.onGround ? 0 : 1; J.air += (air - J.air) * ease(14, dt); J.spread += ((p.floating || (air && p.vz < 0) ? 1 : 0) - J.spread) * ease(9, dt); J.full += ((S.suds || 0) - J.full) * ease(6, dt);
+    const p = S.player, t = S.t, F = big.fly, title = S.mode === 'title' ? 1 : 0, o = place(Q, p.lane, PLAYER_DEPTH, gy + p.up * big.up), off_ = .62 * o.near, x = o.x + o.nx * off_, turn = J.t = J.t === undefined || F > .5 ? o.turn : J.t + turnTo(o.turn, J.t) * ease(13, dt); J.x = x; J.y = o.y; J.nx = o.nx; J.ny = o.ny; J.turned = turn;
+    const air = p.onGround ? 0 : 1; J.air += (air - J.air) * ease(14, dt); J.spread += ((p.diving ? -.35 : p.floating ? .55 + .6 * (p.air ?? 1) : air && p.vz < 0 ? .5 : 0) - J.spread) * ease(9, dt); J.full += ((S.suds || 0) - J.full) * ease(6, dt);
     if (air && J.was) J.spin = TAU; J.was = !air; J.spin *= Math.exp(-(p.floating ? 9 : 4.2) * dt);
     J.roll += (-(p.input || 0) * (.42 + F * .35) - J.roll) * ease(10, dt); J.pitch += ((air ? clamp(p.vz * .05, -.5, .5) : 0) + F * .25 - J.pitch) * ease(8, dt); J.turn += (title - J.turn) * ease(title ? 30 : 7, dt);
-    const s = 1.2 + J.turn * .15, cy = J.y + o.ny * .62 + Math.sin(t * 3.1) * .05, roll = turn * (1 - F * .6) + J.roll + J.turn * Math.sin(t * .7) * .35, pit = J.pitch + J.turn * .55, yaw_ = J.turn * t * .6, ct = Math.cos(yaw_), st = Math.sin(yaw_), cr = Math.cos(roll), sr = Math.sin(roll), cp = Math.cos(pit), sp_ = Math.sin(pit);
+    const s = 1.2 + J.turn * .15, cy = J.y + o.ny * off_ + Math.sin(t * 3.1) * .05, roll = turn * (1 - F * .6) + J.roll + J.turn * Math.sin(t * .7) * .35, pit = J.pitch + J.turn * .55, yaw_ = J.turn * t * .6, ct = Math.cos(yaw_), st = Math.sin(yaw_), cr = Math.cos(roll), sr = Math.sin(roll), cp = Math.cos(pit), sp_ = Math.sin(pit);
     const at = (a, b, c) => { const a0 = a; a = (a0 * ct + c * st) * s; c = (c * ct - a0 * st) * s; b *= s; const y1 = b * cp - c * sp_, z1 = c * cp + b * sp_; return [x + a * cr - y1 * sr, cy + a * sr + y1 * cr, z1]; };
 
     // the line behind you rides back with the grid, so a jump leaves its own arc standing in the air
@@ -189,11 +190,18 @@ export function createNeon({ canvas, quality = 'high' }) {
     J.more += ((S.mode === 'play' ? (S.mult || 1) - 1 : 2) - J.more) * ease(5, dt);
     for (let h = 0; h < 4; h++) { const k = clamp(J.more / 1.75 - h, 0, 1); if (k < .02) continue; const R2 = (.98 + h * .17) * (.7 + .3 * k), a0 = t * (1.7 - h * .28) * (h & 1 ? -1 : 1) + h, tilt = .5 + h * .55 + t * .23, len = TAU * (.2 + .13 * h) * k, m = 7; for (let part = 0; part < 2; part++) { let q_; for (let i = 0; i <= m; i++) { const an = a0 + part * Math.PI + len * i / m, X = Math.cos(an) * R2, Z = Math.sin(an) * R2, o_ = at(X, Z * Math.sin(tilt) * .55, Z * Math.cos(tilt) * .8); if (q_) seg(q_, o_, h & 1 ? U.uHot.value : c, k * .55 * (.3 + .7 * i / m), .85, 3); q_ = o_; } } }
     onto(0);
-    if (p.up > .3 && F < .3) { const g_ = place(v, p.lane, PLAYER_DEPTH, gy + .05); halo(g_.x, g_.y, 0, .34 + .1 * Math.sin(t * 9), c, .4, turn); }
+    // where you will land, and round it how much air you have left
+    if (p.up > .3 && F < .3) {
+      const g_ = place(v, p.lane, PLAYER_DEPTH, gy + .05), A = p.air ?? 1, ct_ = Math.cos(g_.turn), st_ = Math.sin(g_.turn), n_ = Math.max(1, Math.round(20 * A)); halo(g_.x, g_.y, 0, .3 + .05 * Math.sin(t * 9), c, .75, g_.turn);
+      let q; for (let i = 0; i <= n_; i++) { const a_ = -Math.PI / 2 + TAU * i / 20, X = Math.cos(a_) * .72, o_ = [g_.x + X * ct_, g_.y + X * st_, Math.sin(a_) * .72]; if (q) seg(q, o_, A > .3 ? U.uHot.value : INK.spin, .9, 1, 3); q = o_; }
+      for (let d = 0; d < 5; d++) { const a_ = d / 5, b_ = a_ + .1; ink.add(mix(g_.x, x, a_), mix(g_.y, cy, a_), 0, mix(g_.x, x, b_), mix(g_.y, cy, b_), 0, c, .4, .8, 3); }
+    }
+    if (p.diving) for (let i = 0; i < 3; i++) spark(x + rnd(-.3, .3), cy, rnd(-.3, .3), J.nx * rnd(6, 13), J.ny * rnd(6, 13), 0, i ? INK.white : U.uHot.value, .3);
     if (p.boosting && Math.random() < dt * 60) spark(x + rnd(-.4, .4), cy + rnd(-.3, .3), .3, rnd(-1, 1), rnd(-2, 0), rnd(4, 9), INK.lit, .5);
   }
 
   // ---------------------------------------------------------------- each frame
+  const AXIS = new THREE.Vector3(0, 0, 1), q4 = new THREE.Quaternion(); let R = 0, Rv = 0;
   let road = '', camY = 0, fitW = 5, midY = 0, lowY = 0, tip = 0, open_ = 1, camX = 0, lean = 0, lift = 0, fov = 60, shake = 0, kick = 0, dip = 0, waveNow = 0, ground = 0, yaw = 0, warm = 0, lastTravel = null, face = -1, air = 0, waveWas = 0;
   function punch(kind) {
     if (kind === 'hurt' || kind === 'over') shake = 1; else if (kind === 'lit') { kick = Math.max(kick, .8); shake = Math.max(shake, .16); } else if (kind === 'collect') kick = Math.max(kick, .3);
@@ -209,7 +217,9 @@ export function createNeon({ canvas, quality = 'high' }) {
       else if (e.type === 'lit') { boom(x, y, z, 170, 16, GOLD, .95); shock(L, z, 1.25); ring(x, y, z, .3, 9, INK.lit, .5, false); }
       else if (e.type === 'stomp') { boom(x, y, z, 190, 16, PINK, .9, 1); shock(L, z, 1.7); ring(x, y, z, .3, 13, INK.spin, .6); }
       else if (e.type === 'boost') { for (let i = 0; i < 60; i++) { const c = C('#fff').setHSL(i / 60, 1, .6); spark(x, y, z, Math.cos(i) * rnd(3, 11), rnd(2, 12), Math.sin(i) * rnd(2, 8), c, rnd(.5, 1.1)); } shock(L, z, 1.4); }
-      else if (e.type === 'land') shock(L, z, e.big ? 1.9 : .6); else if (e.type === 'jump') shock(L, z, .35);
+      else if (e.type === 'land') { shock(L, z, e.big ? 1.9 : e.slam ? 1.8 : .6); if (e.slam) { boom(x, y, z, 70, 13, [INK.white, U.uHot.value], .5, 1); ring(x, y, z, .3, 11, INK.white, .4, false); } }
+      else if (e.type === 'hover') { ring(J.x, J.y, 0, .3, 4.5, INK.you, .3, false); for (let i = 0; i < 10; i++) spark(J.x + rnd(-.5, .5), J.y + rnd(-.2, .2), .1, -J.nx * rnd(3, 8) + rnd(-2, 2), -J.ny * rnd(3, 8) + rnd(-1, 1), rnd(0, 3), U.uHot.value, .3); }
+      else if (e.type === 'cross') { boom(J.x, J.y, 0, 80, 13, [U.uHot.value, INK.lit], .7, 0); ring(J.x, J.y, 0, .3, 16, INK.lit, .5, false); shock(L, z, 1.2); shock(L + 4.5, z, 1.2); } else if (e.type === 'jump') shock(L, z, .35);
       else if (e.type === 'peakjump') { shock(L, z, e.big ? 2 : .9); if (e.big) { boom(x, y, z, 90, 16, [INK.white, U.uHot.value], .9, 2); } }
       else if (e.type === 'near') { const s = Math.sign(x - J.x) || 1; for (let i = 0; i < 9; i++) spark(J.x + s * .5, J.y + rnd(.3, 1.2), 0, s * rnd(0, 2), rnd(-1, 2), rnd(4, 9), INK.white, .35); }
       else if (e.type === 'hurt' || e.type === 'over') { boom(J.x, J.y + J.ny * .8, 0, e.type === 'over' ? 420 : 170, e.type === 'over' ? 24 : 18, [INK.you, INK.white, U.uHot.value, INK.lit], e.type === 'over' ? 1.7 : 1.1); shock(L, 0, 2.4, 22); shock(L, 0, 1.4, 12); ring(J.x, J.y + J.ny * .8, 0, .3, 17, INK.white, .7, false); }
@@ -243,11 +253,14 @@ export function createNeon({ canvas, quality = 'high' }) {
     const want = (tall ? 66 : 60) + (p.boosting ? 9 : 0) + kick * 1.6 * k + F * 7 * (still ? .3 : 1) - face * 6; fov += (want - fov) * ease(9, dt); camera.fov = fov;
     // It stands in the middle of whatever the web is just now: over a floor, inside a pipe, behind a ring.
     const me = place(Q, p.lane, PLAYER_DEPTH, ground + up_ * F), title = S.mode === 'title' ? 1 : 0, high_ = clamp((wide.top - 1) / 4, 0, 1); open_ += (1 - high_ - open_) * ease(3, dt); fitW += (Math.max(3, wide.half) - fitW) * ease(2.5, dt); midY += ((wide.top + Math.min(0, wide.low)) / 2 - midY) * ease(3, dt); lowY += (wide.low - lowY) * ease(3, dt);
+    // on a ring the world turns with you, a little late: whatever you stand on comes round to be the floor
+    const rolls = k && S.mode === 'play' && wide.shut > .5 && !title, dR = turnTo(rolls ? me.turn : 0, R), pull = rolls ? Math.sign(dR) * Math.max(0, Math.abs(dR) - .5) : dR; Rv += (pull * 46 - Rv * 12.5) * dt; R += Rv * dt;
+    const cR = Math.cos(R), sR = Math.sin(R), mX = me.x * cR + (me.y - midY) * sR, mY = midY - me.x * sR + (me.y - midY) * cR, mUp = me.ny * cR - me.nx * sR;
     const half = Math.tan(33 * Math.PI / 180) * camera.aspect, back = tall ? clamp((fitW + .55) / half * .86, 7.4, 18) : 7.6 + .6 * (1 - open_), high = tall ? mix(midY + 1.6, back * .42 + .5, open_) : mix(midY + 1.1, 4.35 + clamp(wide.top, 0, 1), open_);
-    camX += (me.x * mix(mix(tall ? .4 : .42, tall ? .76 : .55, open_), .92, F) + title * (tall ? 0 : -1.7) - camX) * ease(7, dt); camY += (clamp(me.y - ground * me.ny, -4, 7) * mix(.28, .62, open_) - camY) * ease(5, dt); lean += ((p.input || 0) - lean) * ease(6, dt); lift += (Math.min(p.up, 6) * Math.max(0, me.ny) - lift) * ease(p.up > lift ? 7 : 5, dt); yaw += (river.bend * .075 - yaw) * ease(1.5, dt); tip += (Math.sin(me.turn) * .34 * k * (1 - F) - tip) * ease(4, dt);
+    camX += (mX * mix(mix(tall ? .4 : .42, tall ? .76 : .55, open_), .92, F) + title * (tall ? 0 : -1.7) - camX) * ease(7, dt); camY += (clamp(mY - ground * mUp, -4, 7) * mix(.28, .62, open_) - camY) * ease(5, dt); lean += ((p.input || 0) - lean) * ease(6, dt); lift += (Math.min(p.up, 6) * Math.max(0, mUp) - lift) * ease(p.up > lift ? 7 : 5, dt); yaw += (river.bend * .075 - yaw) * ease(1.5, dt); tip += (Math.sin(turnTo(me.turn, R)) * .34 * k * (1 - F) - tip) * ease(4, dt);
     const s2 = shake * shake * k, sx = (Math.sin(t * 71) + Math.sin(t * 43 + 1)) * .24 * s2, sy = (Math.sin(t * 59 + 2) + Math.sin(t * 37)) * .2 * s2;
-    camera.position.set(camX + sx, mix(high + camY * (1 - F) - loom * 1.1 + ground * .45 + lift * .42, me.y + (tall ? 2.1 : 1.7), F) - dip * .28 * k + sy, mix(back, tall ? back * .8 : 5.4, F) - kick * .22 * k + title * 1.4);
-    const pitch = mix(mix(.05, tall ? .165 : .19, open_), tall ? .25 : .17, F) - loom * (tall ? .07 : .05) - face * .03; camera.rotation.set(-pitch - lift * .012 * (1 - F) + dip * .008 * k, -yaw * (tall ? .3 : 1) - lean * .018, tip - lean * (.035 + F * .07) * k + sx * .05, 'YXZ'); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const cX = camX + sx, cY = mix(high + camY * (1 - F) - loom * 1.1 + ground * .45 + lift * .42, mY + (tall ? 2.1 : 1.7), F) - dip * .28 * k + sy - midY; camera.position.set(cX * cR - cY * sR, midY + cX * sR + cY * cR, mix(back, tall ? back * .8 : 5.4, F) - kick * .22 * k + title * 1.4);
+    const pitch = mix(mix(.05, tall ? .165 : .19, open_), tall ? .25 : .17, F) - loom * (tall ? .07 : .05) - face * .03; camera.rotation.set(-pitch - lift * .012 * (1 - F) + dip * .008 * k, -yaw * (tall ? .3 : 1) - lean * .018, tip - lean * (.035 + F * .07) * k + sx * .05, 'YXZ'); if (R) camera.quaternion.premultiply(q4.setFromAxisAngle(AXIS, R)); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     // the horizon, and the place standing on it
     const hb = bendAt(-84), halfW = 98 * Math.tan(fov * Math.PI / 360) * camera.aspect, sc = (tall ? clamp(halfW * .62, 9, 20) : clamp(halfW * .3, 14, 25)) * (.82 + .3 * Math.min(1, F4.x)); U.uPlace.value.set(camera.position.x * .9 + hb.x + title * (tall ? 0 : 14), hb.y * .8 + camera.position.y * .55 + mix(1, 11, open_), sc, -98); stars.mesh.position.set(camera.position.x, hb.y * .4, 0); U.uRim.value = 1 - clamp(open_ * 1.6 - .1, 0, 1); U.uHoop.value.z = fitW + 6.5; U.uHoop.value.w = mix(2.7, 1.5, open_);
     q3.set(camera.position.x, camera.position.y * .9 + hb.y, -92).project(camera); U.uUp.value = q3.y;
@@ -256,7 +269,7 @@ export function createNeon({ canvas, quality = 'high' }) {
     onto(0); for (const l of lay) { l.fill.clear(); l.ink.clear(); } const wells = U.uW.value; let w = 0; for (const o of seen.values()) o.now = false;
     wells[w++].set((p.lane - MID) * LANE_W, 0, S.mode === 'over' ? 0 : .5 * Math.max(0, 1 - p.up * .5), 1.5);
     const T = S.things; for (let i = 0; i < T.length; i++) {       // far to near is how they were laid, near enough
-      const o = T[i]; if (!o.alive || o.depth < -.02) continue; const { x, y, z, nx, ny, turn } = where(S, o.lane, o.depth, o.up), q = seen.get(o.id) || {}, on = m => [x + nx * m, y + ny * m, z], ax = (o.lane - MID) * LANE_W; q.kind = o.kind; q.x = x + nx * .5; q.y = y + ny * .5; q.z = z; q.now = true; seen.set(o.id, q); if (z > 6) continue;
+      const o = T[i]; if (!o.alive || o.depth < -.02) continue; const { x, y, z, nx, ny, near, turn } = where(S, o.lane, o.depth, o.up), q = seen.get(o.id) || {}, on = m => [x + nx * m * near, y + ny * m * near, z], ax = (o.lane - MID) * LANE_W; q.kind = o.kind; q.x = x + nx * .5; q.y = y + ny * .5; q.z = z; q.now = true; seen.set(o.id, q); if (z > 6) continue;
       const flat = o.up > .4 || o.lit ? place({}, o.lane, o.depth, heightAt(S.rows, o.lane, o.depth) + .05) : null;
       if (o.up > .4 && !o.fly && z > -48) { for (let d = 0; d < 4; d++) { const a = d / 4, b_ = a + .12; ink.add(mix(flat.x, x, a), mix(flat.y, y, a), z, mix(flat.x, x, b_), mix(flat.y, y, b_), z, byKind[o.kind], .35, .8, 3); } halo(flat.x, flat.y, z, .26, byKind[o.kind], .35, turn); }
       if (o.kind === 'orb') { orb(...on(.55), o.lit, t, o.phase, dt); if (o.lit) { halo(flat.x, flat.y, z, .75 + ((t * 1.7) % 1) * .7, INK.lit, 1 - (t * 1.7) % 1, turn); if (w < WELLS) wells[w++].set(ax, z, -.55, 1.9); } }

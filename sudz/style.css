@@ -46,6 +46,8 @@ kbd { display: inline-block; font: inherit; min-width: 28px; padding: 2px 8px; m
 #sound { position: fixed; right: max(14px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 54px); z-index: 12; font: inherit; font-size: 13px; min-height: 44px; min-width: 64px; padding: 0 12px; border: 0; border-radius: 22px; color: #fff; background: rgba(0, 12, 30, .6); cursor: pointer; }
 #hud { transition: opacity .3s; } body:has(#overlay.show) #hud { opacity: 0; }
 #sound { display: none; } .show ~ #sound, .held #sound { display: block; }
+/* which band plays, under it: a test, there whenever the sound switch is */
+#band { display: none; position: fixed; right: max(14px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 106px); z-index: 12; font: inherit; font-size: 13px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; color: #fff; background: rgba(0, 12, 30, .6); cursor: pointer; } .show ~ #band, .held #band { display: block; } #band:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 .touch { display: none !important; } @media (pointer: coarse) { .keys { display: none; } .touch { display: list-item !important; } }
 #build { position: fixed; right: 16px; bottom: 12px; z-index: 11; font-size: 11px; letter-spacing: .12em; opacity: 0; } .show ~ #build { opacity: .75; } @media (pointer: coarse) { #build { right: auto; left: 16px; } }
 #pause { display: none; position: fixed; right: max(14px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 54px); z-index: 7; font: inherit; font-size: 15px; width: 48px; height: 48px; border: 0; border-radius: 24px; color: #fff; background: rgba(0, 12, 30, .55); }
@@ -56,7 +58,7 @@ kbd { display: inline-block; font: inherit; min-width: 28px; padding: 2px 8px; m
 @media (max-width: 640px) {
   #hud { grid-template-columns: 1fr auto; padding-left: 16px; row-gap: 8px; } .hud-l { padding-top: 50px; } .hud-r { padding-top: 2px; }
   .hud-c { grid-column: 2; grid-row: 1; padding-top: 50px; align-items: flex-end; } .hud-r { grid-column: 2; grid-row: 1; height: 44px; } #tank { width: 40vw; }
-  #overlay { align-items: end; background: linear-gradient(0deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, 0) 58%); padding-bottom: 7vh; } #sound, #pause { top: calc(max(12px, env(safe-area-inset-top)) + 100px); } #banner { top: 20%; }
+  #overlay { align-items: end; background: linear-gradient(0deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, 0) 58%); padding-bottom: 7vh; } #sound, #pause { top: calc(max(12px, env(safe-area-inset-top)) + 100px); } #band { top: calc(max(12px, env(safe-area-inset-top)) + 152px); } #banner { top: 20%; }
 }
 @media (pointer: coarse) and (min-width: 641px) { .hud-l { padding-left: 84px; } }      /* TOKO sits beside HUB there */
 /* a phone on its side: the title in one line, or PLAY falls off the bottom */

@@ -20,6 +20,15 @@ Toko Drop → `TOKO_DROP_ROADMAP.md`; Toko's colours and video behaviour →
 carrier colour and "other colours for a context or a mood"). Each is a direction,
 not a spec: the lanes turn it into a design their owner signs off before building.
 
+**Owner direction, 2026-12-26, for every game in both repos (here and Sharez):**
+*"all games on both repos need better emphasis on tight and interesting gameplay"*,
+and of Suds Jack: *"The gameplay needs to be great here and visuals need to support
+that."* So before the look: can you say in one line what the player is deciding every
+second? Does playing well pay far more than doing nothing, and more than hammering one
+button? Measure it with bots that have different habits (`sudz/test/core.mjs` drives
+the real rules in bare Node), and does the best move work the same at 30 frames a
+second as at 120?
+
 
 ### The arcade — `index.html` + `hub/`
 The landing page: **every playable thing in the repo on one page**, each cabinet with a
@@ -344,6 +353,10 @@ a near-black fill plus its lines, and Jack is four layers (limbs, body, head,
 cape). **The grid is the reaction**: `shock()` sends a ring through it. What you
 want is round, what hurts is sharp, and those colours never change; the grid and
 the landmark on the horizon (`js/places.js`) change every wave.
+**The jump is the game (v10, Bomb Jack's)**: hold floats, a tap in the air hangs, down
+dives, `air` is what it costs; in a shut web a high jump goes through the middle to the
+far side, once a jump, and the camera rolls so what you land on is the floor. **Three
+bands** (BLEND, ELECTRO, SURF) are a test the owner is choosing from.
 **One bomb is lit** and only it builds the chain. **The river comes in phrases**
 (`PHRASES`), each with a way through that the test proves, half of them aimed at
 the lane you are in, because a hazard that comes down somewhere else asks nothing.
