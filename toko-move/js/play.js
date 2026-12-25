@@ -25,10 +25,10 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr, LANG } from './lang.js?v=33';
-import * as J from './journey.js?v=25';
-import * as App from './app.js?v=7';
-import * as Runs from './runs.js?v=17';
+import { tr, LANG } from './lang.js?v=34';
+import * as J from './journey.js?v=26';
+import * as App from './app.js?v=8';
+import * as Runs from './runs.js?v=18';
 import { HopBoard, lerpCam } from './hopboard.js?v=9';
 import * as Street from './street.js?v=5';
 import * as PL from './playlog.js?v=2';
@@ -37,7 +37,7 @@ import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=9';
+import { drawLine, drawPicture } from './shiftline.js?v=10';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
@@ -49,17 +49,17 @@ import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=9';
 import * as Road from './road.js?v=3';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
-import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=3';
-import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=4';
+import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
+import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
 import * as Bag from './bag.js?v=1';
 import { thingIcon, bossIcon } from './bag-art.js?v=1';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
-import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=5';
+import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=6';
 import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=5';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=19';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=20';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '5.1';
+export const BUILD_VERSION = '5.2';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)

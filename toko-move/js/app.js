@@ -10,10 +10,10 @@
 //   · A TIP is a rule, said once on this device, at the moment it first matters.
 //
 // The name is a stand-in the owner may change: it is written here and nowhere else.
-import { ZOMBIE_NOTES, ZOMBIE_TIP } from './zombies.js?v=3';
+import { ZOMBIE_NOTES, ZOMBIE_TIP } from './zombies.js?v=4';
 import { LATE_NOTES, LATE_REVIEWS } from './late.js?v=2';
 import { HOT_NOTES, HOT_REVIEWS, kindOf } from './goods.js?v=2';
-import { AFTER_NOTES, REVEALED } from './secrets.js?v=4';
+import { AFTER_NOTES, REVEALED } from './secrets.js?v=5';
 import { HARD_NOTES } from './hardlife.js?v=1';
 export const APP = { name: 'VIE', letter: 'V', dark: '#101418', lime: '#c8ff3e' };
 export const NOTE_MAX = 64, SKIP_COST = 0.1, LATE_LITTLE = 180;
