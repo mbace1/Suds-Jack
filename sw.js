@@ -19,7 +19,7 @@
 // caching their files from out here would be two answers to the same question.
 // A narrower scope wins the page, so those keep controlling themselves.
 
-const VERSION = 'v337';
+const VERSION = 'v338';
 const CACHE = `suds-hub-${VERSION}`;
 
 const SHELL = [
@@ -31,7 +31,7 @@ const SHELL = [
   './hub/feedback.js?v=13',
   './hub/games.js?v=305',
   './hub/games.js?v=305',
-  './hub/hub-entry.js?v=232',
+  './hub/hub-entry.js?v=233',
   './hub/hub.css?v=25',
   './hub/hub.js?v=313',
   './hub/i18n.js?v=12',
@@ -39,7 +39,7 @@ const SHELL = [
   './hub/playlog-auto.js',
   './hub/playlog.js',
   './hub/run.js?v=3',
-  './hub/toko-cabinet-dom.js?v=7',
+  './hub/toko-cabinet-dom.js?v=8',
   './hub/topics.js?v=13',
   './toko/js/chat.js?v=26',
   './toko/js/dialogue.fi.js?v=26',

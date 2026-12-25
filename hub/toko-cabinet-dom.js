@@ -11,7 +11,7 @@
 // The words come in the arcade's three languages. hub.js clears the floor on
 // a language switch and this card is built again behind it, so reading the
 // page's language as the card is built is enough.
-import { drawFace } from '../toko/js/face.js';
+import { fillMaster, masterBounds } from '../toko/js/master.js';
 
 const WORDS={
   en:{
@@ -40,11 +40,37 @@ const WORDS={
   },
 };
 
+// THE COVER is the face and nothing else: the owner's traced artwork (never a
+// second drawing of it), white on magenta, in the middle with air all round it.
+// It was a small bitmap scaled up, which made it soft, wide and cut at the chin.
+// Drawn large and seen through the same tube as every other cover on the floor:
+// art.js's curve, one dark line per 72nd of the height, and its corners.
+const FACE=.42;                        // the face's width, as a share of the cover's
+function drawCover(canvas){
+  const W=768,H=432,flat=document.createElement('canvas');
+  flat.width=canvas.width=W;flat.height=canvas.height=H;
+  // the floor's covers are pixel art and ask not to be smoothed; this is a curve
+  canvas.style.imageRendering='auto';
+  const g=flat.getContext('2d'),b=masterBounds(),w=W*FACE,h=w*b.h/b.w;
+  g.fillStyle='#f0027f';g.fillRect(0,0,W,H);
+  fillMaster(g,(W-w)/2,(H-h)/2,w,{color:'#fff'});
+  const from=g.getImageData(0,0,W,H).data,c=canvas.getContext('2d'),out=c.createImageData(W,H),o=out.data;
+  for(let y=0,d=0;y<H;y++)for(let x=0;x<W;x++,d+=4){
+    const cx=(x+.5)/W*2-1,cy=(y+.5)/H*2-1,r2=cx*cx+cy*cy,k=(1+.075*r2)/1.075;
+    const u=cx*k*.5+.5,v=cy*k*.5+.5;o[d+3]=255;
+    if(u<0||u>1||v<0||v>1)continue;    // past the glass: black
+    const i=(Math.min(H-1,v*H|0)*W+Math.min(W-1,u*W|0))*4;
+    const f=(1-.1*(.5+.5*Math.cos(v*72*Math.PI*2)))*(1-.24*r2*r2);
+    o[d]=from[i]*f;o[d+1]=from[i+1]*f;o[d+2]=from[i+2]*f;
+  }
+  c.putImageData(out,0,0);
+}
+
 function buildTokoCabinet(){
   const w=WORDS[(document.documentElement.lang||'en').slice(0,2)]||WORDS.en;
   const card=document.createElement('article');card.className='cab';card.id='cab-tokolive';card.style.setProperty('--cab','#f0027f');
   const frame=document.createElement('a');frame.className='marquee';frame.href='toko-live/';frame.setAttribute('aria-label',w.playLabel);frame.tabIndex=-1;
-  const canvas=document.createElement('canvas');canvas.className='art';canvas.width=128;canvas.height=72;canvas.setAttribute('aria-hidden','true');
+  const canvas=document.createElement('canvas');canvas.className='art';canvas.setAttribute('aria-hidden','true');
   frame.appendChild(canvas);card.appendChild(frame);
   const body=document.createElement('div');body.className='cab-body';
   const head=document.createElement('div');head.className='cab-head';const caret=document.createElement('span');caret.className='caret';caret.textContent='>';const h3=document.createElement('h3');const title=document.createElement('a');title.className='cab-link';title.href='#tokolive';title.textContent='Toko Live';title.onclick=e=>{e.preventDefault();card.scrollIntoView({block:'center',behavior:'smooth'});history.replaceState(null,'','#tokolive')};h3.appendChild(title);head.append(caret,h3);const ver=document.createElement('span');ver.className='ver';ver.dataset.game='tokolive';ver.textContent='';head.appendChild(ver);body.appendChild(head);
@@ -64,7 +90,7 @@ function buildTokoCabinet(){
   const known=globalThis.__hub&&globalThis.__hub.versions&&globalThis.__hub.versions.tokolive;
   if(known)ver.textContent='v'+known.v;
   body.append(lineage,tagline,tags,note,controls,actions);card.appendChild(body);
-  const c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.fillStyle='#f0027f';c.fillRect(0,0,128,72);drawFace(c,25,3,78,{color:'#fff',open:0});
+  drawCover(canvas);
   return card;
 }
 
