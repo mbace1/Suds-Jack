@@ -12,6 +12,7 @@ export const WORDS = {
   read: { en: 'Let go, and read.', fi: 'Päästä irti ja lue.', ja: 'はなして、読んで。' },
   hawk: { en: 'Be the hawk.', fi: 'Ole haukka.', ja: '鷹になって。' },
   roost: { en: 'Now let them sleep.', fi: 'Anna niiden nukkua.', ja: 'もう、眠らせて。' },
+  lights: { en: 'Turn off the lights.', fi: 'Sammuta valot.', ja: 'あかりを、消して。' },
   begin: { en: 'Touch to begin.', fi: 'Kosketa ja aloita.', ja: 'ふれて、はじめる。' },
   // what the ice says, and what an empty bush says
   ice1: { en: '1815: ash falls from|a far volcano.', fi: '1815: tuhkaa|kaukaa tulivuoresta.', ja: '一八一五年、|遠い火山の灰。' },

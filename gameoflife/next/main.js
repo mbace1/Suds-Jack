@@ -78,7 +78,9 @@ function draw() {
   const line = mode === 'front' ? WORDS.begin[lang] : mode === 'walk' ? world.line.replaceAll('|', ' ') : ''; if (line !== noted) { noted = line; if (line) $('line').textContent = line; }
   g.putImageData(img, 0, 0);
 }
-function frame(ms) { requestAnimationFrame(frame); if ($('book').open) return; const dt = last ? Math.min(.05, (ms - last) / 1000) : 0; last = ms; if (ptr) for (const k in held) { ptr.x = Math.max(0, Math.min(W, ptr.x + KEYS[k][0] * dt * 95)); ptr.y = Math.max(TOP, Math.min(H, ptr.y + KEYS[k][1] * dt * 95)); } step(dt); draw(); }
+// a phone that cannot draw sixty pictures a second draws thirty, evenly
+let cost = 4, half = false, skip = false;
+function frame(ms) { requestAnimationFrame(frame); if ($('book').open) return; if (half && (skip = !skip)) return; const dt = last ? Math.min(.05, (ms - last) / 1000) : 0; last = ms; if (ptr) for (const k in held) { ptr.x = Math.max(0, Math.min(W, ptr.x + KEYS[k][0] * dt * 95)); ptr.y = Math.max(TOP, Math.min(H, ptr.y + KEYS[k][1] * dt * 95)); } const t0 = performance.now(); step(dt); draw(); cost += (performance.now() - t0 - cost) * .06; half = half ? cost > 7 : cost > 11; }
 speak(lang); fit(); await Promise.race([document.fonts.load('16px Dot', 'Aあ外'), new Promise(r => setTimeout(r, 3000))]).catch(() => {}); front(byId(location.hash.slice(1)));
-window.__next = { get world() { return world; }, get mode() { return mode; }, get lang() { return lang; }, ptr: () => ptr, front, begin, PLACES };
+window.__next = { get world() { return world; }, get mode() { return mode; }, get lang() { return lang; }, get cost() { return cost; }, ptr: () => ptr, front, begin, PLACES };
 requestAnimationFrame(frame);

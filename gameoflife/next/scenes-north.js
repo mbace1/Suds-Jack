@@ -75,7 +75,7 @@ export class Berry {
   }
   step(dt, ptr, say) {
     this.t += dt;
-    if (ptr?.down && !this.leaving) { this.idle = 0; for (const q of this.b) if (q.on && hypot(ptr.x - q.x, ptr.y - q.y) < 11 && !(this.wait > 0)) { q.on = false; this.got++; this.wait = .16; this.cup.push({ x: q.x, y: q.y, k: 0 }); say('berry' + min(8, this.got)); } }
+    if (ptr?.down && !this.leaving) { this.idle = 0; for (const q of this.b) if (q.on && hypot(ptr.x - q.x, ptr.y - q.y) < 14 && !(this.wait > 0)) { q.on = false; this.got++; this.wait = .16; this.cup.push({ x: q.x, y: q.y, k: 0 }); say('berry' + min(8, this.got)); } }
     else if (this.got) this.idle += dt;
     this.wait -= dt; for (const c of this.cup) c.k = min(1, c.k + dt * 2.2);
     const left = this.b.filter(q => q.on).length;

@@ -46,25 +46,35 @@ export class Blossoms {
     tufts.sort((p, q) => p[3] - q[3]);
     for (const [x, y, r, l] of tufts) b.ball(x, y, r, PINKS, l + .04);
   }
+  // A thumb is never still, so stillness is measured against where the hand has
+  // lately been, not against the last frame. Tapping a petal takes it as well.
   step(dt, ptr, say) {
-    this.t += dt; this.gust = max(0, this.gust - dt * .4); this.wait -= dt;
-    if (ptr?.down) { const v = this.hand ? hypot(ptr.x - this.hand.x, ptr.y - this.hand.y) / max(dt, .001) : 0; this.still = v < 14 ? this.still + dt : 0; this.hand = { x: ptr.x, y: ptr.y, v }; } else { this.hand = null; this.still = 0; }
-    const g = 14 + 9 * sin(this.t * .7) + this.gust * 130;
+    this.t += dt; this.gust = max(0, this.gust - dt * .4); this.wait -= dt; let quick = 0, tap = false;
+    if (ptr?.down) {
+      const h = this.hand ??= { x: ptr.x, y: ptr.y }; if (!this.on) { tap = true; this.near = { x: ptr.x, y: ptr.y }; } this.on = true; h.x += (ptr.x - h.x) * min(1, dt * 14); h.y += (ptr.y - h.y) * min(1, dt * 14);
+      const n = this.near, away = hypot(h.x - n.x, h.y - n.y); n.x += (h.x - n.x) * min(1, dt * 3.5); n.y += (h.y - n.y) * min(1, dt * 3.5); quick = away > 22 ? 1 : 0; this.still = away < 11 ? this.still + dt : max(0, this.still - dt * 3);
+    } else { this.on = false; this.still = 0; }
+    const H0 = this.hand, calm = this.on && this.still > .25, g = 14 + 9 * sin(this.t * .7) + this.gust * 130; let close = 0;
+    const take = p => { p.held = 1 + this.caught++; this.wait = .85; say('petal'); if (this.caught === 5) { this.gust = 1; this.done = true; say('gust'); for (let i = 0; i < 190; i++) this.p.push({ x: hash(i, 21) * 200, y: 30 + hash(i, 22) * 120, vx: -hash(i, 23) * 60, vy: 0, s: hash(i, 24), a: hash(i, 25) * 6 }); } };
+    if (tap && !this.done) { const q = this.p.filter(p => !p.held).sort((a, b) => hypot(a.x - ptr.x, a.y - ptr.y) - hypot(b.x - ptr.x, b.y - ptr.y))[0]; if (hypot(q.x - ptr.x, q.y - ptr.y) < 18) take(q); }
     for (const p of this.p) {
-      if (p.held) { if (!this.hand) p.held = false; else { p.x = this.hand.x + sin(p.a) * 4; p.y = this.hand.y + cos(p.a) * 3; continue; } }
+      if (p.held && this.done && this.gust < .7) { p.held = 0; p.vy = -20; } // and then you let them go
+      if (p.held) { const a = p.held * 1.257 + this.t * .5, k = min(1, dt * 8); p.x += (H0.x + cos(a) * 17 - p.x) * k; p.y += (H0.y + sin(a) * 17 - p.y) * k; continue; }
       let ax = (-g * (.5 + p.s * .8) + sin(this.t * 2 + p.a) * 16 - p.vx) * 2, ay = (13 + p.s * 15 + cos(this.t * 2.4 + p.a) * 9 - this.gust * 40 - p.vy) * 2;
-      if (this.hand) { const dx = this.hand.x - p.x, dy = this.hand.y - p.y, d = hypot(dx, dy);
-        if (this.hand.v > 60 && d < 34) { ax -= dx * 14; ay -= dy * 14; }                          // grab at them and they go
-        else if (this.still > .45 && d < 40) { ax += dx * 9; ay += dy * 9; if (d < 6 && this.caught < 5 && !(this.wait > 0)) { p.held = true; this.caught++; this.wait = this.caught < 5 ? .62 : .3; say('petal'); if (this.caught == 5) { this.gust = 1; this.done = true; say('gust'); for (let i = 0; i < 190; i++) this.p.push({ x: hash(i, 21) * 200, y: 30 + hash(i, 22) * 120, vx: -hash(i, 23) * 60, vy: 0, s: hash(i, 24), a: hash(i, 25) * 6 }); } } } }
+      if (this.on && !this.done) { const dx = H0.x - p.x, dy = H0.y - p.y, d = hypot(dx, dy); if (d < 60) close++;
+        if (quick && d < 30) { ax -= dx * 7; ay -= dy * 7; } // snatch at them and they go
+        else if (calm && d < 60) { ax += dx * 7 - p.vx * 2; ay += dy * 7 - p.vy * 2; if (d < 12 && this.wait <= 0) take(p); } }
       p.vx += ax * dt; p.vy += ay * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      if (p.y > 292 || p.x < -14) { p.x = 20 + hash(round(this.t * 60), round(p.a * 99)) * 190; p.y = 60 + hash(round(p.a * 77), round(this.t * 31)) * 70; p.vy = 0; }
+      if (p.y > 292 || p.x < -14) { const seek = calm && close < 4 && !this.done; p.x = seek ? H0.x + 20 + 24 * p.s : 20 + hash(round(this.t * 60), round(p.a * 99)) * 190; p.y = seek ? max(TOP, H0.y - 46 - 10 * p.s) : 60 + hash(round(p.a * 77), round(this.t * 31)) * 70; p.vy = 0; if (seek) close++; }
     }
+    if (calm && close < 2 && !this.done) { const p = this.p.find(q => !q.held && hypot(q.x - H0.x, q.y - H0.y) > 80); if (p) { p.x = H0.x + 34; p.y = max(TOP, H0.y - 44); p.vx = p.vy = 0; } } // one always finds an open hand
   }
   draw(b) {
     b.copy(this.base);
     for (let i = 0; i < 26; i++) { const y = 215 + i * .65; b.px((hash(i) * 200 + this.t * 5) % W, y, hex('#fff6ea')); }
     b.over(this.crown, y => y > 190 ? 0 : (190 - y) / 190 * (1.6 * sin(this.t * 1.1 + y * .035) - this.gust * 3));
-    for (const p of this.p) { const f = sin(this.t * 5 + p.a * 9), big = p.s > .72 || p.held; const c = PINKS[f > .2 ? 5 : f > -.5 ? 4 : 3]; b.px(p.x, p.y, c); b.px(p.x + 1, p.y, c); if (f > -.2) b.px(p.x, p.y + 1, PINKS[3]); if (big) { b.px(p.x + 1, p.y + 1, PINKS[4]); b.px(p.x + 2, p.y + (f > 0 ? 0 : 1), PINKS[5]); } }
+    for (const p of this.p) if (p.held) { const f = sin(this.t * 2 + p.a), x = p.x, y = p.y; b.disc(x, y, 3.4, INK); b.disc(x, y, 2.6, PINKS[4]); b.px(x - 1, y - 1, PINKS[5]); b.px(x, y - 1, PINKS[5]); b.px(x + (f > 0 ? 1 : -1), y + 2, PINKS[2]); }
+    for (const p of this.p) if (!p.held) { const f = sin(this.t * 5 + p.a * 9), big = p.s > .72 || p.held; const c = PINKS[f > .2 ? 5 : f > -.5 ? 4 : 3]; b.px(p.x, p.y, c); b.px(p.x + 1, p.y, c); if (f > -.2) b.px(p.x, p.y + 1, PINKS[3]); if (big) { b.px(p.x + 1, p.y + 1, PINKS[4]); b.px(p.x + 2, p.y + (f > 0 ? 0 : 1), PINKS[5]); } }
     for (let i = 0; i < 34; i++) { const x = hash(i, 70) * 190 - 5, h = 14 + hash(i, 71) * 30; for (let k = 0; k < h; k++) b.px(x + (k / h) ** 2 * 7 * sin(this.t * 1.4 + i) - (k / h) ** 2 * this.gust * 9, H - k, mix(hex('#14241f'), hex('#2f4f3c'), k / h)); }
   }
 }

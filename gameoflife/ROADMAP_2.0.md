@@ -9,7 +9,7 @@ A walk through three places, each filling the screen and each with one real thin
 to do with your thumb. Then one true line. Then an invitation outside. The
 almanac keeps the places you have met, and files the older stories beside them.
 
-**Built:** blossoms, wind, whale, stars, cairn, mist, blueberries, ice, starlings.
+**Built:** blossoms, wind, whale, stars, cairn, mist, blueberries, ice, starlings, city lights.
 
 ## What the old content taught
 **Keep**
@@ -29,13 +29,21 @@ almanac keeps the places you have met, and files the older stories beside them.
 - **Company.** Everything is done alone.
 - **The rest of the world.** Mostly Europe, North America and Japan.
 
+## What the first play taught (owner, 2026-12-25)
+- *"Bird and whale part was awesome."* In both, the thumb **is** something (a
+  wing, a lamp) and the whole picture answers at once. Aim new places there.
+- *"Couldn't catch a petal."* It asked for a still finger, and no finger is still.
+  `test/thumbs.mjs` now plays every place with shaking, wandering and tapping hands.
+- *"Audio started to glitch."* Up to 30 live voices and a live echo. The sounds are
+  now made once, ahead of time (`next/music.js`), and only played back.
+
 ## Next places
 Each needs a verb no other place has. *From* names the old piece it grows out of.
 
 ### First: the three that add most
 | place | what the thumb does | the true thing | fills |
 |---|---|---|---|
-| **City lights** | put out windows and street lamps one at a time; the Milky Way comes up over the roofs | the stars were there all along | the city |
+| **City lights** (built 2026-12-25) | put out windows and street lamps one at a time; the Milky Way comes up over the roofs | the stars were there all along | the city |
 | **Frog pond** | move and the frogs fall silent; keep still and they start again, one voice at a time, until it is a choir | you hear more when you stop | the ear, night |
 | **First snow** | hold out a mitten; catch one flake and look closer, and closer | it grew on its way down | weather, the small |
 
@@ -77,7 +85,7 @@ Each needs a verb no other place has. *From* names the old piece it grows out of
 - **Trailers from the same code.** Each new place gives a short vertical clip.
 
 ## Order of work
-1. **Now:** nine places, the walk, the almanac, live music. The owner plays it.
+1. **Now:** ten places, the walk, the almanac, live music. The owner plays it.
 2. **City lights, Frog pond, First snow.** Twelve places is a full first set.
 3. **Finish 2.0:** the hour and season, offline, the app icon, a read of the
    Finnish and the Japanese, a check of every fact, five people playing for a week.
@@ -90,5 +98,5 @@ a line); the ages at each depth; "a few others" for starlings (studies say about
 seven); how long a whale fall lasts; `eel` on Freud; `hedge` on Hooper's rule.
 
 ## For the owner
-1. Are City lights, Frog pond and First snow the right next three?
+1. Are Frog pond and First snow the right next two?
 2. Which of the others would you miss most if it never came?
