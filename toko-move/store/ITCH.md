@@ -78,7 +78,7 @@ when you ride the 4 to Katajanokka, that's where the 4 goes.
 - **Six trams, from the newest to the museum tram.** They all ride the same,
   but they look different, inside and out. The museum tram is rare.
 - **The city remembers.** The granny you walked across Mannerheimintie
-  saves you a seat later. Dispatch has a story that runs from shift to
+  saves you a seat later. The courier app has a story that runs from shift to
   shift. The regulars tip. The other courier races you for a job, and from
   your fourth shift a parcel arrives with no address at all.
 - **A daily, and a week.** After Night: the same shift for everyone each

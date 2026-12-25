@@ -25,32 +25,33 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr } from './lang.js?v=26';
-import * as J from './journey.js?v=18';
-import * as Runs from './runs.js?v=10';
-import { HopBoard, lerpCam } from './hopboard.js?v=6';
-import * as Street from './street.js?v=1';
+import { tr, LANG } from './lang.js?v=27';
+import * as J from './journey.js?v=19';
+import * as App from './app.js?v=1';
+import * as Runs from './runs.js?v=11';
+import { HopBoard, lerpCam } from './hopboard.js?v=7';
+import * as Street from './street.js?v=2';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=2';
+import { drawLine, drawPicture } from './shiftline.js?v=3';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
 import { lineFamily } from './board.js?v=8';
-import { TRAMS } from './cards.js?v=6';
+import { TRAMS } from './cards.js?v=7';
 import { mountAudio } from './audio.js?v=2';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=8';
-import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=4';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=12';
+import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=5';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=13';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '4.1';
+export const BUILD_VERSION = '4.2';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -216,10 +217,36 @@ const CSS = `
 .sheetGone{pointer-events:none;animation:v3sheet .42s cubic-bezier(.3,.75,.25,1) both}@keyframes v3sheet{to{transform:translateY(103%)}}
 #v3panel:has(.v3sign),.sheetGone:has(.v3sign){background:#101418}
 @media (orientation:landscape){#v3{--side:min(400px,46vw)}#v3panel,.sheetGone{left:auto;top:0;width:var(--side);height:auto!important;padding:56px 16px 14px;border-radius:20px 0 0 20px;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;box-shadow:-4px 0 22px rgba(21,38,43,.2)}#v3panel:empty{display:none}#v3panel.away{transform:translateX(105%)}.sheetGone{animation-name:v3sheetX}@keyframes v3sheetX{to{transform:translateX(103%)}}
-#v3top{right:var(--side)}#v3mini{top:calc(env(safe-area-inset-top) + 80px);right:auto;left:12px;width:min(19vw,36vh,150px)}}
+#v3top{right:var(--side)}#v3mini{top:calc(env(safe-area-inset-top) + 80px);right:auto;left:12px;width:min(19vw,36vh,150px)}
+/* (v4.2) sideways it lives on the left already: out of the face's way is down, or across where the stop's name is */
+#v3mini.left{top:auto;bottom:14px}#v3:has(#v3here:not([hidden])) #v3mini.left{top:calc(env(safe-area-inset-top) + 80px);bottom:auto;left:auto;right:calc(var(--side) + 12px)}}
 :is(#v3panel,.sheetGone) .eventCard{margin:0;padding:0;border:0;background:none;box-shadow:none}
 :is(#v3panel,.sheetGone) .evHead{align-items:center}:is(#v3panel,.sheetGone) .evLine{font-size:16px;font-weight:700;line-height:1.28}:is(#v3panel,.sheetGone) .evOpts{gap:7px;margin-top:12px}
 #v3panel .evHead>*{animation:v3opt .16s ease-out both}.sheetGone *{animation:none!important}
+/* THE APP (v4.2, app.js): what it says is dark, what a person says is light. Its card is the same card */
+#v3panel.app,.sheetGone.app{background:#101418}
+.app .evLine{color:#fff}.app .evAt{color:#c8ff3e}.app .evAt.evDay{background:none;padding-bottom:1px}
+.vie{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#c8ff3e;color:#101418;font:900 25px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-style:normal}
+.vieBox{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:52px}
+.vieStar{padding:3px 0;width:52px;text-align:center;border-radius:999px;background:#1d242a;color:#c8ff3e;font-size:13px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vieStar.up{animation:vieUp .6s ease-out .25s both}.vieStar.down{animation:vieDown .6s ease-out .25s both}
+@keyframes vieUp{40%{transform:scale(1.22);background:#c8ff3e;color:#101418}}@keyframes vieDown{40%{transform:scale(1.22);background:#e2683c;color:#101418}}
+.evText{flex:1;min-width:0}.evText .evLine{display:block}.evNote{margin:3px 0 0;font-size:13.5px;font-weight:500;line-height:1.3;color:#b9c4cb}
+.app .evPrimary{background:#c8ff3e;color:#101418;border-color:#c8ff3e}.app .evGhost{background:#1d242a;color:#fff;border-color:#39434b}
+.app .evPrimary .evSub{color:#2c3a10}.app .evPrimary .evNum.up{color:#101418}.app .evPrimary .evNum.no,.app .evPrimary .evSub b,.app .evPrimary .evSub em.long{color:#8a230b}.app .evPrimary .evSub em.usually,.app .evPrimary .evSub em.maybe{color:#101418}
+.app .evGhost .evSub{color:#b9c4cb}.app .evGhost .evNum.up{color:#c8ff3e}.app .evGhost .evNum.no,.app .evGhost .evSub b,.app .evGhost .evSub em.long{color:#ffb59a}.app .evGhost .evSub em.usually{color:#c8ff3e}.app .evGhost .evSub em.maybe{color:#ffd75e}
+#v3panel.app .v3rev .say{color:#fff}#v3panel.app .v3rev .tag{color:#c8ff3e}
+/* a rule, said once: the app's strip over somebody else's card */
+.vieTip{display:flex;align-items:center;gap:9px;margin:0 0 11px;padding:8px 11px;border-radius:13px;background:#101418;color:#fff;font:600 13.5px/1.3 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;animation:v3opt .3s ease-out .35s both}
+.vieTip .vie{width:26px;height:26px;border-radius:8px;font-size:15px}
+/* its review of a drop: the stars land one at a time */
+.app .v3stamp{border-color:#39434b;color:#fff}.app .v3stamp .big{color:#fff}.app .v3stamp .pts{color:#c8ff3e;font-size:19px}.app .v3stamp .inside{color:#dfe6ea;font-size:14.5px}.app .v3stamp .xtra{color:#b9c4cb}.app .v3stamp .xtra.note{color:#e8d9a8}
+.app .v3stamp .xtra.strike,.app .v3stamp.late .big{color:#ffb59a}.app .v3stamp.pickup .big{color:#c8ff3e}
+.vieStars{display:inline-flex;gap:3px;font-size:25px;line-height:1;color:#ffd23f}.vieStars i{font-style:normal;animation:v3star .38s cubic-bezier(.2,.9,.3,1.5) both}.vieStars i:nth-child(2){animation-delay:.1s}.vieStars i:nth-child(3){animation-delay:.2s}.vieStars i:nth-child(4){animation-delay:.3s}.vieStars i:nth-child(5){animation-delay:.4s}.vieStars .off{color:#46525b}
+.v3rev .vieStars{font-size:18px;margin-top:9px;color:#b98308}.v3rev .vieStars .off{color:#d6d8d2}.v3rev .their{margin-top:3px;font-size:13.5px;font-style:italic;color:#4d5a5e}
+.vieEnd{display:flex;align-items:center;gap:11px;margin:10px 0;padding:10px 12px;border-radius:15px;background:#101418;color:#fff;text-align:left;font:600 13.5px/1.3 Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+.vieEnd .vie{width:38px;height:38px;border-radius:11px;font-size:21px}.vieEnd b{font-size:22px;font-weight:900;color:#c8ff3e;white-space:nowrap;font-variant-numeric:tabular-nums}.vieEnd span{flex:1}
+@media (prefers-reduced-motion:reduce){.vieStar,.vieTip,.vieStars i{animation:none!important}}
 #v3panel .leaving{animation:v3leave .18s ease-in both}
 @keyframes v3stamp{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
 /* (v3.28) a card's buttons come in one after another, from above (never past the screen's edge), and the
@@ -366,6 +393,7 @@ function setPanel(html) {
   const had = panel.innerHTML !== '', was = panelBox;
   if (!html) { if (had && !CALM && was) { const g = panel.cloneNode(true); g.removeAttribute('id'); g.className = 'sheetGone'; g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); g.querySelectorAll('button').forEach(e => { e.disabled = true; e.classList.remove('eventOpt'); }); g.style.height = `${panel.offsetHeight}px`; stage.append(g); setTimeout(() => g.remove(), 420); }
     panel.innerHTML = ''; measurePanel(); return; }
+  panel.classList.toggle('app', /^<\w+[^>]* data-app\b/.test(html));
   panel.innerHTML = html; panel.style.height = ''; measurePanel();
   if (CALM) return;
   const ease = { duration: 420, easing: 'cubic-bezier(.3,.75,.25,1)' };
@@ -717,7 +745,8 @@ const watch = sec => { const s = Math.floor(sec); return `${Math.floor(s / 60)}:
 const verdict = w => (!w ? '' : w.ends ? 'the shift ends first' : w.late ? 'too late' : w.her ? 'she gets there first' : '');
 const wayMin = w => Math.max(1, Math.min(w.late ? Infinity : Math.floor(J.timeLeft(S) / 60), Math.ceil(w.total / 60)));
 const mins = sec => (sec < 60 ? `+${Math.ceil(sec)} s` : `+${Math.ceil(sec / 60)} min`);
-const plain = c => { const m = /^\+(\d+):(\d\d)$/.exec(c), k = /^clock ×([\d.]+)$/.exec(c), f = /^×(0\.\d+)$/.exec(c); return m ? mins(Number(m[1]) * 60 + Number(m[2])) : k ? (Number(k[1]) < 1 ? 'less time' : 'more time') : f ? `${Math.round(Number(f[1]) * 100)}% of the pay` : c; };   // the model's +3:00, as it is said
+const deci = t => (LANG === 'fi' ? String(t).replace('.', ',') : String(t));
+const plain = c => { if (/★$/.test(c)) return deci(c); const m = /^\+(\d+):(\d\d)$/.exec(c), k = /^clock ×([\d.]+)$/.exec(c), f = /^×(0\.\d+)$/.exec(c); return m ? mins(Number(m[1]) * 60 + Number(m[2])) : k ? (Number(k[1]) < 1 ? 'less time' : 'more time') : f ? `${Math.round(Number(f[1]) * 100)}% of the pay` : c; };   // the model's +3:00, as it is said
 function sayOption(c, o) {
   const st = o.stakes, word = verdict(o.way), win = (st?.sure || st?.win || []).map(plain).filter(x => x !== 'fine'), lose = (st?.lose || []).map(plain), sub = [], num = { t: '', k: '' };
   const take = re => { const i = win.findIndex(x => re.test(x)); return i < 0 ? null : win.splice(i, 1)[0]; };
@@ -736,13 +765,30 @@ function sayOption(c, o) {
   return { num, sub: sub.join('') };
 }
 const face = (mood, px = 44) => { const url = moodFace(mood), disc = (MOODS[mood] || MOODS.info).disc; return url ? `<img class="evFace" src="${url}" alt="" width="${px}" height="${px}">` : `<i class="evFace" style="background:${disc}"></i>`; };
-let dealt = '';
+// THE APP (v4.2, app.js): its mark, its rating of you, and what it says on this card: a rule the first
+// time it matters (kept, so never again), else a remark. A card painted twice says the same thing twice.
+const vie = () => `<i class="vie" aria-hidden="true">${App.APP.letter}</i>`;
+const starsHtml = n => `<span class="vieStars" role="img" aria-label="${n} of 5 stars">${[1, 2, 3, 4, 5].map(i => `<i class="${i > n ? 'off' : ''}">★</i>`).join('')}</span>`;
+// a review quotes what was inside: “A love letter, laminated. Finally.”
+const quote = (inside, says) => { const c = tr(inside); return `“${c[0].toUpperCase()}${c.slice(1)}. ${tr(says)}”`; };
+let heard = new Set(), dealt = '', appSays = { tip: null, note: null }, appKeeps = App.loadApp(), shownRating = 5;
+function appSpeaks(c) {
+  const tip = App.tipFor(S, c, appKeeps.tips);
+  if (tip) appKeeps = App.keepApp({ tips: { [tip.id]: 1 } });
+  appSays = { tip: tip?.text || null, note: tip ? null : App.noteFor(S, c, heard) };
+  if (appSays.note) heard.add(appSays.note);
+}
+function ratingChip() {
+  const r = App.showRating(App.ratingOf(S)), was = App.showRating(shownRating); shownRating = App.ratingOf(S);
+  return `<span class="vieStar${Number(r) > Number(was) ? ' up' : Number(r) < Number(was) ? ' down' : ''}" aria-label="rating ${deci(r)}">${deci(r)} ★</span>`;
+}
 function paintCard(c) {
   const key = `${S.log.length}:${c.kind}:${c.id || ''}:${c.text}`;
-  if (key !== dealt) { dealt = key; sfx(c.kind === 'halt' || c.rival ? 'event' : 'deal'); }
+  if (key !== dealt) { dealt = key; appSpeaks(c); sfx(c.kind === 'halt' || c.rival ? 'event' : 'deal'); }
+  const app = App.isApp(c), says = app ? appSays.tip || appSays.note : null, tip = !app && appSays.tip ? `<p class="vieTip">${vie()}<span>${esc(appSays.tip)}</span></p>` : '';
   const cls = (o, i) => o.tier === 'very' ? 'evVery' : o.tier === 'special' ? 'evSpecial' : i === 0 ? 'evPrimary' : 'evGhost';
   const star = o => o.tier ? `<span class="evStar" title="${o.tier === 'very' ? 'very special' : 'special'}">${o.tier === 'very' ? '✦' : '★'}</span>` : '';
-  setPanel(`<section class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}><div class="evHead">${face(c.mood)}<b class="evLine">${c.day || c.area ? `<span class="evAt evDay">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub } = sayOption(c, o);
+  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : face(c.mood)}<div class="evText"><b class="evLine">${c.day || c.area ? `<span class="evAt evDay">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b>${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub } = sayOption(c, o);
     return `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}><span class="evName">${star(o)}<span>${esc(o.label)}</span></span>${num.t ? `<span class="evNum ${num.k}">${esc(num.t)}</span>` : ''}${sub ? `<small class="evSub">${sub}</small>` : ''}</button>`; }).join('')}</div></section>`);
   const armed = performance.now() + 300;
   panel.querySelectorAll('.eventOpt').forEach(b => b.addEventListener('click', () => { if (performance.now() >= armed) pick(Number(b.dataset.i)); }));
@@ -1050,16 +1096,16 @@ async function moment(id, html = '', ms = 1500) {
   await beat(ms + wait); return true;
 }
 // What a choice did (ACT1.md §3): the line, and its chips.
-async function reveal(rv, opened = null) {
+async function reveal(rv, opened = null, review = null, app = false) {
   if (!rv || (!rv.say && !rv.chips.length)) return;
   const struck = SIDES && (rv.lost || rv.sold) ? `STRIKE ${S.strikes} OF ${J.strikesOf(RUN)}${S.failed ? ' · THE SHIFT IS LOST' : ''}` : '';
   const mood = rv.sold ? 'opportunity' : rv.how === 'win' ? 'opportunity' : rv.how === 'lose' ? 'warning' : 'info';
   const tag = rv.lost ? 'LOST' : rv.sold ? (rv.sold.cash > 0 ? 'SOLD' : 'SWINDLED') : rv.how === 'win' ? 'IT WORKED' : rv.how === 'lose' ? 'IT DID NOT' : '';
   const bad = c => /^(\+\d|−€|×0\.|€0|job gone|parcel gone|a strike|no errand|fees)/.test(c) && !/^\+€/.test(c);
   sfx(rv.sold ? (rv.sold.cash > 0 ? 'coin' : 'lose') : rv.how === 'win' ? 'win' : rv.how === 'lose' ? 'lose' : rv.chips.some(c => /^\+€/.test(c)) ? 'coin' : 'tap');
-  setPanel(`<div class="v3rev ${rv.sold ? 'sold' : rv.how}" role="status" data-how="${rv.how}">${face(mood)}<div>${tag ? `<div class="tag">${tag}</div>` : ''}<div class="say">${esc(rv.say)}</div>${rv.chips.length ? `<div class="chips">${rv.chips.map(c => `<i class="${bad(c) ? 'bad' : ''}">${esc(plain(c))}</i>`).join('')}</div>` : ''}${struck ? `<div class="strike">${struck}</div>` : ''}${opened ? `<div class="open">OPENED FOR GOOD: ${esc(opened.name)}</div>` : ''}</div></div>`);
+  setPanel(`<div${app ? ' data-app' : ''} class="v3rev ${rv.sold ? 'sold' : rv.how}" role="status" data-how="${rv.how}">${app ? vie() : face(mood)}<div>${tag ? `<div class="tag">${tag}</div>` : ''}<div class="say">${esc(rv.say)}</div>${rv.chips.length ? `<div class="chips">${rv.chips.map(c => `<i class="${bad(c) ? 'bad' : ''}">${esc(plain(c))}</i>`).join('')}</div>` : ''}${struck ? `<div class="strike">${struck}</div>` : ''}${review ? `${starsHtml(review.stars)}<div class="their">${esc(App.reviewLine(S, review))}</div>` : ''}${opened ? `<div class="open">OPENED FOR GOOD: ${esc(opened.name)}</div>` : ''}</div></div>`);
   paintHud();
-  await beat((rv.say.length > 70 ? 3200 : 2500) + (struck || opened ? 700 : 0));
+  await beat((rv.say.length > 70 ? 3200 : 2500) + (struck || opened ? 700 : 0) + (review ? 700 : 0));
 }
 
 const openedNow = [];   // what this shift opened for good (v4.0), for the end card
@@ -1074,13 +1120,13 @@ async function pick(i) {
   paintHud();
   try {
     if (r.kind === 'dispatch' && !hadJob && S.job) {            // the job is taken: the parcel is handed over
-      if (r.coin != null) await reveal({ say: `The coin says: ${J.cargoWord(S.job.cargo).toLowerCase()} for ${S.job.toName}.`, chips: [`+€${J.COIN_CASH}`], how: 'win' });
+      if (r.coin != null) await reveal({ say: `The coin says: ${J.cargoWord(S.job.cargo).toLowerCase()} for ${S.job.toName}.`, chips: [`+€${J.COIN_CASH}`], how: 'win' }, null, null, true);
       if (r.coffee) await reveal({ say: 'She takes the coffee, and the job is yours. No race.', chips: [`−€${J.COFFEE}`], how: 'sure' });
       sfx('coin');
       // (a sealed parcel's address stays hidden: the line is the one its dispatch card said)
       const what = S.job.sealed ? 'A sealed parcel. No address, only a sticker.' : `${J.cargoWord(S.job.cargo)} for ${S.job.toName}.`;
       const how = S.job.express ? '<span class="xtra">EXPRESS · double or nothing</span>' : r.express ? '<span class="xtra">EXPRESS · the clock ×0.7</span>' : r.slow ? '<span class="xtra">SLOW · the clock ×1.3</span>' : '';
-      await moment(pickupMoment(S.at, S.job, fmt, sky()), `<div class="v3stamp pickup" role="status"><span class="big">PICKED UP</span><span>${esc(what)}</span>${how}<span class="pts">€${S.job.fee}</span></div>`, 1400);
+      await moment(pickupMoment(S.at, S.job, fmt, sky()), `<div data-app class="v3stamp pickup" role="status"><span class="big">PICKED UP</span><span>${esc(what)}</span>${how}<span class="pts">€${S.job.fee}</span></div>`, 1400);
     }
     if (r.hop) {
       inset = $('v3mini').hidden ? null : boxOf($('v3mini')); $('v3mini').hidden = true;
@@ -1103,31 +1149,31 @@ async function pick(i) {
     } else if (wasHop) {
       // the card on the way is answered: what it did, the rest of the hop, then the stop
       pendingHop = null;
-      if (r.reveal) await reveal(r.reveal);
+      if (r.reveal) await reveal(r.reveal, null, r.delivered ? null : r.review);
       setPanel('');
       if (wasHop.kind === 'ride') { paintScene(interior(wasHop), { car: carOf(wasHop), crowd: crowdOf(wasHop) }); await rideInside(wasHop, 0.4, 1); }
       else await rideBoard(wasHop, wasHop.kind === 'walk' ? 0.5 : 0, 1);
       if (wasHop.kind === 'ride' && wasHop.model && wasHop.model !== 'metro') arrived = { model: wasHop.model, family: wasHop.line.family };
     } else if (r.kind === 'perk' && r.cash) {
-      await reveal({ say: 'You keep the cash.', chips: [`+€${r.cash}`], how: 'win' });
+      await reveal({ say: 'You keep the cash.', chips: [`+€${r.cash}`], how: 'win' }, null, null, true);
     } else if (r.perk) {
       // a perk drafted (v3.14; on every run since v3.16): kept for the rest of it
-      await reveal({ say: `${PERKS[r.perk].name}, for the rest of the ${MODE.mode === 'mission' ? 'errand' : 'shift'}.`, chips: [PERKS[r.perk].line], how: 'win' });
+      await reveal({ say: `${PERKS[r.perk].name}, for the rest of the ${MODE.mode === 'mission' ? 'errand' : 'shift'}.`, chips: [PERKS[r.perk].line], how: 'win' }, null, null, true);
     } else if (r.reveal) {
       // a choice with its consequence drawn (v3.13): walking the lady across is the crossing
       const cm = before?.kind === 'story' ? choiceMoment(before.id, before.options[i]?.label, fmt, sky()) : null;
       if (cm) { hideBoard(); setActor(null); paintScene(`m-${cm}`); arrived = null; }
       if (r.opened) openedNow.push(r.opened);
-      await reveal(r.reveal, r.opened);
+      await reveal(r.reveal, r.opened, r.delivered ? null : r.review, App.isApp(before));
     }
     pendingHop = null;
-    if (r.delivered) await stamp(r.delivered);
+    if (r.delivered) await stamp(r.delivered, r.review);
   } finally { busy = false; }
   render();
 }
 
 // A delivery: the fee, and what was inside all along.
-async function stamp(d) {
+async function stamp(d, review) {
   // at the door (or at the steps) by day; the night shift stamps it at the stop
   const m = deliveryMoment(d, fmt, sky());
   hideBoard(); setActor(null); $('v3mini').hidden = true;
@@ -1139,9 +1185,9 @@ async function stamp(d) {
   const extra = (d.race ? `<span class="xtra">${d.race === 'won' ? 'You beat the other courier. ×1.3' : 'She got there first. ×0.6'}</span>` : '')
     + (d.strike ? `<span class="xtra strike">STRIKE ${d.strike} OF ${J.strikesOf(S.run)}${d.strike >= J.strikesOf(S.run) ? ` · THE ${MODE.mode === 'mission' ? 'ERRAND' : 'SHIFT'} IS LOST` : ''}</span>` : '')
     + (d.tip ? `<span class="xtra">${esc(d.regular || 'A regular')} tips €${d.tip}</span>` : '') + (note ? `<span class="xtra note">${esc(note)}</span>` : '');
-  setPanel(`<div class="v3stamp${d.late ? ' late' : ''}" role="status"><span class="big">${d.late ? 'DELIVERED LATE' : 'DELIVERED'}</span><span>${esc(net.name(d.to))}</span><span class="inside"><span>Signed for:</span> <span>${esc(d.contents)}</span></span>${extra}<span class="pts">+€${d.pay}${d.mult !== 1 ? ` <small>(×${+d.mult.toFixed(2)})</small>` : ''}</span></div>`);
+  setPanel(`<div data-app class="v3stamp${d.late ? ' late' : ''}" role="status"><span class="big">${d.late ? 'DELIVERED LATE' : 'DELIVERED'}</span><span>${esc(net.name(d.to))}</span>${starsHtml(review.stars)}<span class="inside">${esc(quote(d.contents, App.reviewLine(S, review)))}</span>${extra}<span class="pts">+€${d.pay}${d.mult !== 1 ? ` <small>(×${+d.mult.toFixed(2)})</small>` : ''}</span></div>`);
   paintHud();
-  await beat(2200);
+  await beat(2500);
 }
 // The museum tram: super rare (signed off), and worth a moment.
 async function rare() {
@@ -1151,8 +1197,11 @@ async function rare() {
 // The shift's weather, said once at the start (ACT1.md §4).
 async function forecast() {
   const w = WX[S.weather] || WX.clear, line = NIGHT && NIGHT_WX[S.weather] ? NIGHT_WX[S.weather] : w.line;
+  // on a clear morning there is no weather to warn of: the app greets who it knows (v4.2)
+  const hello = S.weather === 'clear' && !NIGHT && MODE.mode !== 'daily' && !MODE.errand ? App.helloOf(appKeeps.last) : null;
   paintScene('stop', { at: S.at }); sfx('forecast'); weather();
-  setPanel(`<div class="v3stamp wxs" role="status"><span class="big"><span aria-hidden="true">${esc(w.glyph)}</span> <span>${esc(w.name.toUpperCase())}</span></span><span>${esc(line)}</span></div>`);
+  if (hello) setPanel(`<div data-app class="evHead vieHello" role="status">${vie()}<b class="evLine">${esc(hello)}</b></div>`);
+  else setPanel(`<div class="v3stamp wxs" role="status"><span class="big"><span aria-hidden="true">${esc(w.glyph)}</span> <span>${esc(w.name.toUpperCase())}</span></span><span>${esc(line)}</span></div>`);
   await beat(1800);
 }
 
@@ -1160,10 +1209,11 @@ async function forecast() {
 function finish() {
   setTimeout(markUi, 0); endPlay(true);                                  // the end card is up by then, whichever mode it is
   hideBoard(); setActor(null); $('v3mini').hidden = true; setPanel(''); wxEl.className = ''; audio?.bed(null);
+  appKeeps = App.keepApp({ last: App.ratingOf(S) });
   if (MODE.mode !== 'run') return finishMode(); $('end').classList.add('run');
   Runs.remember(S.keep);                                  // what the city remembers (ACT1.md §10)
   if (S.keep.regulars) saveStanding({ ...loadStanding(), ...S.keep.regulars });   // the regulars' standing (§11)
-  const r = Runs.record(RUN.id, { delivered: S.done, target: S.target, late: SIDES ? S.strikes : S.late, score: S.score, failed: !!S.failed });
+  const r = Runs.record(RUN.id, { delivered: S.done, target: S.target, late: SIDES ? S.strikes : S.late, score: S.score, failed: !!S.failed, rating: App.ratingOf(S) });
   const i = Runs.ORDER.indexOf(RUN.id), next = i < 0 ? null : Runs.RUNS[i + 1], star = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   const struck = J.strikesOf(RUN) && S.strikes >= J.strikesOf(RUN);
   const why = RUN.endless ? `${S.done} jobs · ${struck ? `${COUNT[S.strikes].toLowerCase()} late drops ended it` : 'the clock ended it'}${r.stars < 3 ? ` · ${RUN.stars[r.stars]} for the next star` : ''}`
@@ -1192,7 +1242,8 @@ function finish() {
 
 // THE SHIFT AS A LINE (v4.0, shiftline.js): the shift drawn over the city, on the end card; a tap opens
 // the whole picture, to keep or to send. Every run has one, with side tracks or without.
-const lineHtml = () => `<button class="lineBox" id="lineBox" type="button" aria-label="the shift as a line"><canvas id="lineCv"></canvas></button><div class="lineBtns"><button class="btn ghost" id="lineSave" type="button">SAVE THE PICTURE</button><button class="btn ghost" id="lineShare" type="button" hidden>SHARE</button></div>`;
+const appHtml = () => { const r = App.ratingOf(S); return `<div class="vieEnd" role="group" aria-label="WHAT THE APP SAYS">${vie()}<span>${esc(App.verdictOf(r))}</span><b>${deci(App.showRating(r))} ★</b></div>`; };
+const lineHtml = () => `${appHtml()}<button class="lineBox" id="lineBox" type="button" aria-label="the shift as a line"><canvas id="lineCv"></canvas></button><div class="lineBtns"><button class="btn ghost" id="lineSave" type="button">SAVE THE PICTURE</button><button class="btn ghost" id="lineShare" type="button" hidden>SHARE</button></div>`;
 function mountLine(name) {
   const cv = $('lineCv'), line = J.lineOf(S); if (!cv) return; if (line.stops.length < 1) { $('lineBox').hidden = true; $('lineSave').hidden = true; return; }
   const opts = { line, net, pack: PACK, ground: { water: board.water }, skin: SKIN, errand: id => J.errandName(id) || '' }, d = Math.min(2, devicePixelRatio || 1), r = cv.getBoundingClientRect();
@@ -1278,7 +1329,7 @@ async function start() {
   // ?written is the shift as v3.21 dealt it, for a seed a test or a trailer names: the written deck only,
   // none made from modules (v3.22), and an ordinary day (v3.23)
   if (params.has('written')) run = { ...run, modules: 0, days: false };
-  S = J.newRun(net, run, SEED, { memory: own ? Runs.memoryFor() : {}, standing: own ? loadStanding() : {} }); shownMin = null;
+  S = J.newRun(net, run, SEED, { memory: own ? Runs.memoryFor() : {}, standing: own ? loadStanding() : {} }); shownMin = null; shownRating = 5; heard = new Set(); appKeeps = App.loadApp();
   play = PL.start({ version: BUILD_VERSION, mode: MODE.errand ? 'errand' : MODE.mode, run: MODE.mode === 'mission' ? MODE.mission.id : RUN.id, seed: SEED, day: S.day });
   if (MODE.mode === 'week') { W.begin(MODE.week); W.saveWeek(MODE.week, MODE.store); } shownEur = 0; shownDone = 0; arrived = null;
   sizeFrame(); paintHud();

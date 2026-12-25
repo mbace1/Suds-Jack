@@ -6,7 +6,8 @@
 //
 // A run is a shift of jobs and a clock. Every step is ONE card (the art bible's
 // grammar: a Toko face, one line, two buttons priced in seconds):
-//   · DISPATCH  "Documents for Kamppi." — take it, or ask for another
+//   · THE APP   "Documents for Kamppi." — take it, or skip it (v4.2, app.js; the
+//               state is still called `dispatch`)
 //   · THE STOP  where to go from here: "4 to Lasipalatsi · +360 s" or
 //               "Walk to Kamppi · +540 s". The price is THIS hop's, so the
 //               choice is where it leaves you, read off the board — the
@@ -29,14 +30,15 @@
 //
 // Pure: no DOM, no clock, deterministic from a seed (one integer of rng state),
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
-import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=6';
+import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=7';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
 import { payFor } from './parcels.js?v=1';
-import { makeCard } from './modules.js?v=5';
+import { makeCard } from './modules.js?v=6';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
+import { starsOf } from './app.js?v=1';
 import { CARGO } from './deliveries.js?v=28';
 import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=8';
 
@@ -49,7 +51,7 @@ export const ROUTE_FACTOR = 1.25;                // track is longer than the cro
 export const DWELL_S = 20;                       // a stop, door to door
 export const WALK_KM = 1.3;                      // the furthest walk a card offers
 export const GRACE = 1.35;                       // a deadline is the best route × this × the run's own
-export const REROLL_S = 60;                      // "Ask for another"
+export const REROLL_S = 60;                      // "Skip it"
 export const STUCK_S = 300;                      // "Wait for the next one"
 // The weather a shift is dealt (runs.js `skies`): walks and the wait for a tram.
 export const WEATHER = { clear: { walk: 1, wait: 1 }, rain: { walk: 1.1, wait: 1 }, snow: { walk: 1.4, wait: 1.3 }, fog: { walk: 1.2, wait: 1 } };
@@ -195,7 +197,7 @@ function slot(s, card, job) {
 export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory = null, standing = null } = {}) {
   const s = { v: 5, seed, rng: seed >>> 0, run, clock: 0, at: net.nodes.has(start) ? start : [...net.nodes.keys()][0],
     target: run.target || 3, done: 0, late: 0, sold: 0, trust: 1, score: 0, streak: 0, bestStreak: 0, job: null, offer: null, weather: 'clear',
-    phase: 'dispatch', deck: [], used: new Set(), halt: null, haltSeen: false, log: [], hop: null, pending: null, results: [], seen: [],
+    phase: 'dispatch', deck: [], used: new Set(), halt: null, haltSeen: false, log: [], hop: null, pending: null, results: [], seen: [], reviews: [], skips: 0,   // reviews, skips: the app's (app.js); nothing here reads them back
     memory: { ...(memory || {}) }, flags: new Set(), keep: {}, standing: { ...(standing || {}) }, sealedJob: -1, rivalJob: -1, yielded: false };
   // a mission (missions.js): where it starts, its perks and strikes
   if (run.mission) { s.at = net.nodes.has(run.mission.start) ? run.mission.start : s.at; s.picks = []; }
@@ -636,7 +638,7 @@ const eligible = (c, s) => c.options.filter(o => !o.needs || o.needs === s.job?.
 // line, and up to two buttons, each with its price in time and its stakes.
 export function card(net, s) { const st = stateOf(s), c = cardFor(net, s, st); if (!c) return c; c.state = st;
   // the shift's first job carries the kind of day it is (v3.23), above its line
-  if ((st === 'dispatch' || st === 'fork') && s.done + s.sold === 0 && !c.at) { const l = [dayLine(s.day), AREAS[s.area]?.line].filter(Boolean).join(' · ');
+  if ((st === 'dispatch' || st === 'fork') && s.done + s.sold + s.skips === 0 && !c.at) { const l = [dayLine(s.day), AREAS[s.area]?.line].filter(Boolean).join(' · ');
     if (l) { c.at = l; c.day = s.day; c.area = s.area; } }
   return c; }
 // The draft's third button (v3.24): a perk drawn for this shift, as a special,
@@ -658,9 +660,9 @@ function cardFor(net, s, st) {
   if (st === 'dispatch') { const o = s.offer;
     const base = o.sealed ? 'A sealed parcel. No address, only a sticker.' : o.regular ? `${cargoWord(o.cargo)} for ${o.regular.name} at ${net.name(o.to)}.` : `${cargoWord(o.cargo)} for ${net.name(o.to)}.`;
     if (o.rival) return { kind: 'dispatch', mood: 'warning', text: `${base} The other courier wants it too.`, fee: o.fee, rival: true,
-      options: [{ label: 'Race her', price: 0, stakes: { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } }, { label: 'Let her have it', price: REROLL_S, stakes: null }, thirdDispatch(o, s, net)] };
+      options: [{ label: 'Race her', price: 0, stakes: { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } }, { label: 'Let her have it', price: REROLL_S, skip: true, stakes: { sure: ['−0.1 ★'] } }, thirdDispatch(o, s, net)] };
     return { kind: 'dispatch', mood: MOODS_FOR.dispatch, text: base, fee: o.fee, sealed: !!o.sealed,
-      options: [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Ask for another', price: REROLL_S, stakes: null }, thirdDispatch(o, s, net)] }; }
+      options: [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Skip it', price: REROLL_S, skip: true, stakes: { sure: ['−0.1 ★'] } }, thirdDispatch(o, s, net)] }; }
   if (st === 'detour' || st === 'place') return detourCard(net, s, st);
   if (st === 'story') { const c = s.pending.card;
     return { kind: 'story', id: c.id, mood: c.mood || 'info', text: fill(s, c.text), where: c.where, tram: c.tram || null, sale: !!c.sale,
@@ -717,7 +719,9 @@ const roll = (s, o, more = 0) => { const win = rand(s) < Math.min(0.95, (ODDS[o.
 // steps where something happened a `mark`, which is what THE SHIFT AS A LINE draws
 // (lineOf). Nothing in the run reads them back.
 export function choose(net, s, i) {
-  const node = s.at, n = s.log.length, was = s.detour, had = s.score, out = step(net, s, i), e = s.log[n];
+  const node = s.at, n = s.log.length, was = s.detour, had = s.score, out = step(net, s, i), e = s.log[n], fell = out.delivered || (out.reveal?.lost && { how: 'lost' }) || (out.reveal?.sold && { how: 'sold' });
+  // (v4.2) a job over is a review: the stars are for what the customer could see
+  if (fell) { out.review = { ...fell, stars: starsOf(fell) }; s.reviews.push({ stars: out.review.stars, ...(fell.late ? { late: true } : {}), ...(fell.how ? { how: fell.how } : {}) }); }
   if (e) { e.node = node; if (s.at !== node) e.to = s.at;
     const d = out.delivered, r = out.reveal, side = was && out.detour, mark = d ? { how: d.late ? 'late' : 'ok', eur: d.pay } : r?.lost ? { how: 'lost' } : r?.sold ? { how: 'sold', eur: r.sold.cash }
       : side === 'there' ? { how: 'there', eur: s.score - had } : side === 'back' ? { how: 'back' } : side === 'no' && was.fits ? { how: 'missed' } : null;
@@ -743,7 +747,7 @@ function step(net, s, i) {
     if (c.fork) { const k = i === 2 ? Math.floor(rand(s) * 2) : i;   // a coin tossed: one of the two, and a coin's worth
       if (i === 2) { s.score += COIN_CASH; out.coin = k; }
       s.offer = s.fork[k]; s.fork = null; if (s.offer.step) { const ok = cardsOf(s.offer.step, s); if (ok.length) slot(s, pickOf(s, ok), s.done + s.sold); } i = 0; }
-    if (i === 1 && !c.mission) { if (s.offer.rival) s.yielded = true;   // (v3.31) she has it: no more race this shift
+    if (i === 1 && !c.mission) { s.skips++; s.log.at(-1).skip = true; if (s.offer.rival) s.yielded = true;   // (v3.31) she has it: no more race this shift
       advance(s, REROLL_S); if (s.phase !== 'end') dispatch(net, s, s.offer.to); return out; }
     if (i === 1) { fee = SLOW.fee; clock = SLOW.clock; out.slow = true; }   // a mission's errand, taken slow
     if (i === 2 && s.offer.rival) { advance(s, opt.price); s.score = Math.max(0, s.score - COFFEE); s.offer = { ...s.offer, rival: null }; out.coffee = true; if (s.phase === 'end') return out; }
@@ -822,7 +826,7 @@ function arrive(net, s, out) {
     if (s.mods?.tip) tip += s.mods.tip;
     pay = Math.max(0, Math.round(pay)) + tip;
     s.score += pay; s.done++; s.results.push(late ? 'late' : 'ok'); s.seen.push({ contents: s.job.contents, how: 'delivered' });
-    out.delivered = { to: s.job.to, late, took, pay, contents: s.job.contents, mult: s.job.mult, race, eta: s.job.rival?.eta ?? null, tip, regular: s.job.regular?.name || null, sealed: !!s.job.sealed };
+    out.delivered = { to: s.job.to, late, over: Math.max(0, took - s.job.limit), took, pay, contents: s.job.contents, mult: s.job.mult, race, eta: s.job.rival?.eta ?? null, tip, regular: s.job.regular?.name || null, sealed: !!s.job.sealed };
     if (s.halt && s.halt.startDone != null && s.done >= s.halt.startDone + s.halt.recoverJobs) s.halt.lifted = true;
     s.job = null;
     // strikes: an errand someone waits on is lost on the second late drop (a run

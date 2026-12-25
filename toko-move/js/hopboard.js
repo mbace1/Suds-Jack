@@ -243,6 +243,7 @@ export class HopBoard {
     this.drawWater(gx, fit);
     if (this.detail) this.drawStreets(gx, fit);
     this.fadeEdges(gx, fit, this.water?.boundingBox, 34 * d);
+    this.openSea(ctx, fit, this.water?.boundingBox);
     ctx.drawImage(g, 0, 0);
     if (this.detail) this.drawDistricts(ctx, fit, named);
     // the network at half strength while a hop has a line in focus; the focused
@@ -318,6 +319,14 @@ export class HopBoard {
   }
   // Where the data stops inside the frame, the ground fades rather than ending
   // on a ruled line (the water and corridor packs stop at 24.995 E).
+  // SOUTH OF THE DATA IS OPEN SEA (v4.2): the pack stops off Hernesaari, and a board that had to show
+  // Katajanokka and Kamppi together on a phone was blank paper for its lower third. It is water from there
+  // down, the whole width, coming in as the data goes out.
+  openSea(ctx, fit, box) {
+    if (!box || !this.sea?.sea.length) return; const { W, H } = this.baseCam, F = 34 * (this.d || 1), y = fit(box.s, box.w).y; if (y - F >= H) return;
+    const g = ctx.createLinearGradient(0, y - F, 0, y + F / 2); g.addColorStop(0, this.skin.waterFill + '00'); g.addColorStop(1, this.skin.waterFill);
+    ctx.fillStyle = g; ctx.fillRect(0, y - F, W, H - y + F);
+  }
   fadeEdges(ctx, fit, box, F) {
     if (!box) return; const W = this.baseCam.W, H = this.baseCam.H;
     const nw = fit(box.n, box.w), se = fit(box.s, box.e);

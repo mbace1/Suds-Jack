@@ -66,7 +66,7 @@ or three beats in place of one card. One or two perk drafts a shift in place of
 one after every job, which is where the time comes from. Fifteen deep situations
 beat thirty more shallow ones.
 
-### 3 · The app, and a front door (v4.2)
+### 3 · The app, and a front door — done (v4.1 the title, v4.2 the app)
 
 One slightly rude courier app gives the jobs, teaches each rule once, announces
 the day and rates you. The title becomes PLAY and a small menu, with no wall of

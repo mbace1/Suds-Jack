@@ -376,7 +376,7 @@ jobs:
         run: node toko-move/test/journey.mjs
 
       - name: the errands (v4.0) — never trapped, honest odds, the bands, the line, both languages
-        run: node toko-move/test/detours.mjs && node toko-move/test/detours-fi.mjs
+        run: node toko-move/test/detours.mjs && node toko-move/test/detours-fi.mjs && node toko-move/test/app.mjs
 
       - name: without errands, a shift is v3.31's to the last euro
         run: node toko-move/test/detours-off.mjs
