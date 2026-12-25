@@ -43,6 +43,8 @@ export class Renderer {
     this.rows = TILE.x * TILE.y * 2 + TILE.floor * TILE.floor + MAXB; this.list = new Uint8Array(TILE.keep * this.rows); this.tList = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tList); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R8UI, TILE.keep, this.rows); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     this.cones = null; this.coneKey = ''; this.stats = { bodies: 0, longest: 0, dropped: 0 }; this.worlds = {}; this.use(season);
   }
+  /** Wait until the picture is really there: the first one of a season is slow, and that belongs before the run. */
+  settle() { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }
   /** Start the other season's shader now; the driver works on it while you play. */
   warm(season) { if (!this.worlds[season.id]) (this.early ||= {})[season.id] ||= this._send2(FULL_VS, season.sea ? SEA_FS : WORLD_FS); }
   /** Each season has its own world shader and its own atlas, built the first time you choose it. */

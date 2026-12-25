@@ -87,7 +87,7 @@ $('parts').replaceChildren(...ALL.flatMap(s => { const h = document.createElemen
 /** Start a season. The first time you choose the other one it has to be built, and the page says so. */
 async function begin(s, from = 0) {
   audio.ensure(); lock(); part = from; if (s !== S) {
-    const was = state; state = 'loading'; $('card').hidden = true; $('load').textContent = `Building ${s.name}`; $('load').hidden = false; try { await sculpts(s); await new Promise(r => setTimeout(r, 60)); use(s); opt.season = s.id; save(); }
+    const was = state; state = 'loading'; $('card').hidden = true; $('load').textContent = `Building ${s.name}`; $('load').hidden = false; try { await sculpts(s); await new Promise(r => setTimeout(r, 60)); use(s); title(); paint(); ren.settle(); opt.season = s.id; save(); }
     catch (e) { state = was; $('load').hidden = true; card(was === 'loading' ? 'menu' : was); $('goal').hidden = false; $('goal').textContent = `${s.name} did not load. Check the connection and try again.`; if (was === 'pause') state = 'pause'; return; } $('load').hidden = true; last = performance.now(); }
   start(true);
 }
