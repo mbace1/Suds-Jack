@@ -24,6 +24,7 @@ def pad(ms, d, a=.6):
     return s * np.minimum(1, x / a) * np.minimum(1, (d - x) / .5)
 CH = [(50, [62, 65, 69, 74]), (46, [58, 65, 70, 74]), (53, [60, 65, 69, 77]), (48, [60, 64, 67, 76])]; chord = lambda s: CH[int(s // 2) % 4]
 def groove(a, b, full):  # drums, bass and arpeggio
+    global mus; keep = mus; mus = np.zeros_like(mus)
     n = int(round((b - a) * 8))
     for i in range(n):
         s = a + i / 8; beat = i % 4 == 0; root, ns = chord(s - a)
@@ -32,6 +33,7 @@ def groove(a, b, full):  # drums, bass and arpeggio
         if full: add(mus, s, noise(.05, 90), .07 if i % 2 else .04)
         if full and i % 2 == 0 and not beat or full and i % 16 == 0: add(mus, s, saw(hz(root - 12), .28, 7, 7), .42)
         add(mus, s, pluck(hz(ns[(i * 3) % 4] + (12 if i % 8 > 4 else 0))), .15)
+    mus = keep + mus * (1.5 if full else 1.2)
 # 1 white on black: a pulse. 2 every pill adds a voice. 3 everything. 4 air. 5 weight. 6 one chord.
 for i in range(3): add(mus, i + .0, kick(), .5)
 add(mus, 0, pad([38, 45], 3.4, .8), .22)
@@ -50,7 +52,7 @@ for i, m in enumerate([74, 77, 81, 86]): add(mus, at['title'] + .5 + i * .125, p
 ec = np.zeros_like(mus); d = int(.375 * SR)
 for i in range(1, 4): ec[d * i:] += mus[:-d * i] * .22 ** i
 mus = mus + ec
-sfx = np.zeros_like(mus); LOUD = dict(canyon=.8, boss=.8, giant=1.1)
+sfx = np.zeros_like(mus); LOUD = dict(grow=.8, wild=.42, canyon=1.5, stomp=1.6, boss=1.7, slide=2, clouds=1.6, giant=1.1)
 for n, d in CUT:
     a = np.fromfile(f'{D}/{n}.f32', np.float32).astype(float)[:int((d + .4) * SR)]; f = int(.4 * SR); a[-f:] *= np.linspace(1, 0, f); add(sfx, at[n], np.tanh(a * 1.2), LOUD.get(n, 1.0))
 mix = np.tanh((mus * .62 + sfx * .8) * .9)[:int(LEN * SR)]; f = int(.6 * SR); mix[-f:] *= np.linspace(1, 0, f); mix.astype(np.float32).tofile(f'{D}/mix.f32')
@@ -62,4 +64,4 @@ for q in os.listdir(f'{D}/all'): os.remove(f'{D}/all/{q}')
 for n, d in CUT:
     for k in range(int(round(d * FPS))): os.link(f'{D}/{n}/{k:04d}.jpg', f'{D}/all/{i:05d}.jpg'); i += 1
 ti = at['title']; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-framerate', str(FPS), '-i', f'{D}/all/%05d.jpg', '-loop', '1', '-framerate', str(FPS), '-i', f'{D}/word.png', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', f'{D}/mix.f32',
-  '-filter_complex', f"[1]format=rgba,fade=in:st={ti+.45}:d=.5:alpha=1[w];[0][w]overlay=enable='gte(t,{ti+.4})',fade=in:st=0:d=.35,fade=out:st={LEN-.5}:d=.5,format=yuv420p[v];[2]loudnorm=I=-15:TP=-1.5,aresample=48000,pan=stereo|c0=c0|c1=c0[a]", '-map', '[v]', '-map', '[a]', '-t', str(LEN), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT], check=True)
+  '-filter_complex', f"[1]format=rgba,fade=in:st={ti+.45}:d=0.5:alpha=1[w];[0][w]overlay=enable='gte(t,{ti+.4})',fade=in:st=0:d=0.35,fade=out:st={LEN-.5}:d=0.5,format=yuv420p[v];[2]loudnorm=I=-15:TP=-1.5,aresample=48000,pan=stereo|c0=c0|c1=c0[a]", '-map', '[v]', '-map', '[a]', '-t', str(LEN), '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', OUT], check=True)
