@@ -235,6 +235,26 @@ for (const name of ['trail', 'weave', 'arc', 'guard', 'duck', 'darts', 'gate', '
   sandbox.navigator.getGamepads = () => []; frame(); D().player.invuln = 0;
 }
 
+// the web: a shut one goes all the way round, an open one has ends, and the picture and the rules agree which is which
+{
+  const web = await import('../js/space.js');
+  for (let n = 1; n <= 14; n++) { D().wave(n); ok(G().state().shut === !!web.roadOf(n).shut, `wave ${n}: the rules and the picture agree on whether it is shut`); }
+  const walk = (code, n) => { listeners.get('keydown')({ code, preventDefault() {} }); const seen = []; for (let i = 0; i < n; i++) { D().player.invuln = 9; frame(); seen.push(D().player.lane); } listeners.get('keyup')({ code }); return seen; };
+  D().wave(4); clear(); const round = walk('ArrowRight', 100); ok(round.some((l, i) => i && l < round[i - 1] - 8) && round.every(l => l >= -0.5 && l < 8.5), 'on a ring, right goes round and comes back from the left');
+  D().wave(1); clear(); const edge = walk('ArrowRight', 100); ok(edge.at(-1) === 8, 'on an open one it stops at the edge');
+  D().wave(4); clear(); D().player.lane = 8.3; const o = set('orb', { lane: -0.4 }); ok(until(() => !o.alive, 40), 'and what is across the join is next to you');
+  D().wave(4); clear(); D().surge(); ok(until(() => { D().player.invuln = 9; return G().state().flight > 0; }, 900) && !G().state().shut, 'a great wave opens the ring'); ok(until(() => !G().state().flight, 300) && !G().state().shut, 'and you land on the next one');
+  D().wave(3); clear(); D().surge(); until(() => { D().player.invuln = 9; return G().state().flight > 0; }, 900); ok(until(() => !G().state().flight, 300) && G().state().shut, 'or on a ring, shut by then');
+
+  // no shape ever puts two lanes in one place, or a lane further than a lane from the next; and nothing is flat for long
+  const q = {}, w = {}; let near = 9, far = 0, bent = 0, looks = 0, join = 0;
+  for (let n = 1; n <= 7; n++) { web.web.shut = !!web.roadOf(n).shut; web.roadStart(0, n); for (let run = 0; run < 420; run += 7) { web.shapeWeb(run, run / 12); let turn = 0; for (let l = 0; l < 8; l++) { web.place(q, l, 0.88); web.place(w, l + 1, 0.88); const d = Math.hypot(q.x - w.x, q.y - w.y); near = Math.min(near, d); far = Math.max(far, d); turn = Math.max(turn, Math.abs(q.turn)); } looks++; if (turn > 0.35) bent++; if (web.web.shut) { web.place(q, -0.5, 0.88); web.place(w, 8.5, 0.88); join = Math.max(join, Math.hypot(q.x - w.x, q.y - w.y)); } } }
+  ok(near > 0.8 && far < 2.5, `a lane is always about a lane wide (${near.toFixed(2)} to ${far.toFixed(2)})`); ok(join < 0.01, `a shut one really is (${join.toFixed(3)})`); ok(bent > looks * 0.9, `it is hardly ever flat (${bent} of ${looks})`);
+  // the great wave: the web opens out under you and has its new shape before you land
+  web.web.shut = false; web.roadStart(0, 3); web.roadNext(200, 4, 60); web.shapeWeb(222, 0); web.place(q, 8, 0.88); ok(Math.abs(q.turn) < 0.9, 'it lies open under a flight'); web.shapeWeb(259, 0); web.web.shut = true; web.place(q, -0.5, 0.88); web.place(w, 8.5, 0.88); ok(Math.hypot(q.x - w.x, q.y - w.y) < 0.02, 'and is a ring again by the landing');
+  D().wave(1); fresh();
+}
+
 // a run is lost by somebody who does nothing, and not at once
 D().wave(1); key('Enter'); if (G().state().mode === 'play') { D().player.invuln = 0; }
 for (let i = 0; i < 14000 && G().state().mode === 'play'; i++) frame();

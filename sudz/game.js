@@ -1,4 +1,4 @@
-// Suds Jack v8 — the rules, the input and the HUD. The picture is js/ (WebGL),
+// Suds Jack v9 — the rules, the input and the HUD. The picture is js/ (WebGL),
 // handed the state below once a frame; without it this file draws the old
 // Horizon Mesh lines itself. See DESIGN.md. No imports: test/core.mjs runs it bare.
 // Bomb Jack × Tempest × Tiny Wings × Suda51
@@ -23,7 +23,7 @@
   const overlayHowto = overlay.querySelector(".howto");
   const overlayHint = overlay.querySelector(".hint");
 
-  const VERSION = "v8";
+  const VERSION = "v9";
   const LANES = 9, MID = 4;
   const SLICE_COUNT = 31;
   const SLICE_SPACING = 0.036;
@@ -60,6 +60,13 @@
   let warned = false, surge = null, surgeAt = WAVE_LEN, flight = 0, flown = 0;      // THE BIG ONE: see launch()
   let nearAt = 0, overAt = 0, thaw = 0, via = "key", taught = 0, padStartDown = false;
   let suds = 0, lit = null, thingId = 0, events = [], held = false, buffer = 0, vel = 0;
+  // Some waves are SHUT: the web closes into a ring and lane 8 has lane 0 for a
+  // neighbour, so there is no end to be cornered at, and none to rest against
+  // (js/space.js ROADS draws them; the test holds the two lists together).
+  const SHUT = [0, 0, 0, 1, 0, 1, 0], shutWave = n => !!SHUT[(Math.max(1, n) - 1) % SHUT.length];
+  let shut = false;            // and you are standing on it: it opens under every flight
+  const fit = (l, ring = shut) => ring ? ((l + 0.5) % LANES + LANES) % LANES - 0.5 : Math.max(0, Math.min(LANES - 1, l));
+  const away = (a, b) => { const d = a - b; return shut ? ((d % LANES) + LANES * 1.5) % LANES - LANES / 2 : d; };      // how far a is to the right of b, the short way
   const say = (type, more) => { events.push(Object.assign({ type, lane: player.lane, depth: PLAYER_DEPTH, up: player.z * JUMP_UNITS }, more)); };
 
   const keys = new Set();
@@ -207,9 +214,8 @@
     }
     behind ||= ahead;
     ahead ||= behind;
-    const lo = Math.max(0, Math.min(LANES - 1, Math.floor(lane)));
-    const hi = Math.min(LANES - 1, lo + 1);
-    const laneMix = Math.max(0, Math.min(1, lane - lo));
+    const base = Math.floor(lane), round = l => shut ? (l + LANES) % LANES : Math.max(0, Math.min(LANES - 1, l));
+    const lo = round(base), hi = round(base + 1), laneMix = lane - base;
     const sample = slice => slice.heights[lo] * (1 - laneMix) + slice.heights[hi] * laneMix;
     if (behind === ahead) return sample(behind);
     const depthMix = (depth - behind.depth) / (ahead.depth - behind.depth);
@@ -241,7 +247,7 @@
   function put(kind, lane, back = 0, up = 0, fly = false) {
     const thing = {
       id: ++thingId, kind, up, fly, lit: false,
-      lane: Math.max(0, Math.min(LANES - 1, lane)),
+      lane: fly ? Math.max(0, Math.min(LANES - 1, lane)) : fit(lane, mode === "play" && shutWave(wave)),
       depth: -0.01 - back,
       alive: true,
       phase: rand() * 12,
@@ -291,7 +297,7 @@
       if (flight) { if (!th.fly || th.depth > 0.8) continue; }
       else {
         if (th.depth > 0.52 || th.depth < 0.02 || th.up > 2.2) continue;                       // a jump reaches 2.2, and only a duck higher
-        if (Math.abs(th.lane - player.lane) - 0.6 > 6 * ((PLAYER_DEPTH - th.depth) / v - 0.3)) continue;
+        if (Math.abs(away(th.lane, player.lane)) - 0.6 > 6 * ((PLAYER_DEPTH - th.depth) / v - 0.3)) continue;
       }
       pick = th;
     }
@@ -306,6 +312,7 @@
   const arc = k => FLIGHT_Z * Math.pow(Math.sin(Math.PI * Math.max(0, Math.min(1, k))), 0.62);
   function launch() {
     surge = null; surgeAt = distance + currentSpeed() * FLIGHT * 12 + WAVE_LEN;
+    shut = false; player.lane = fit(player.lane); steer = null;
     wave++; intensity = 1 + Math.min(6, wave - 1) * 0.18; flash = 0.35;
     flight = FLIGHT; player.onGround = false; player.floating = true; player.boostUntil = t + FLIGHT; player.vz = BOOST_V;
     for (const th of things) if (th.kind !== "orb" && th.depth > 0.3) th.alive = false;
@@ -384,7 +391,7 @@
     ensureAudio();
     mode = "play";
     score = 0; lives = 3; mult = 1; combo = 0;
-    wave = 1; surge = null; surgeAt = 22; flight = 0;        // the first one comes early: everybody should see it
+    wave = 1; surge = null; surgeAt = 22; flight = 0; shut = false;        // the first one comes early: everybody should see it
     player.lane = (LANES - 1) / 2;
     player.z = 0; player.vz = 0;
     player.onGround = true; player.floating = false; player.invuln = 0;
@@ -497,8 +504,8 @@
       const dx = te.clientX - f.x, dy = te.clientY - f.y;
       f.moved = Math.max(f.moved, Math.hypot(dx, dy));
       const per = Math.min(64, W / 11), to = f.lane + dx / per;
-      if (Math.abs(dx) > 5) steer = Math.max(0, Math.min(LANES - 1, to));
-      if (to < 0 || to > LANES - 1) { f.x = te.clientX; f.lane = steer ?? f.lane; }      // at the bank: turning back answers at once
+      if (Math.abs(dx) > 5) steer = shut ? to : Math.max(0, Math.min(LANES - 1, to));
+      if (!shut && (to < 0 || to > LANES - 1)) { f.x = te.clientX; f.lane = steer ?? f.lane; }      // at the bank: turning back answers at once
       if (dy < -26 && !f.jumped) { f.jumped = true; tryJump(); }
       if (dy > -8 && f.jumped) f.jumped = false;           // thumb back down: ready to flick again
       if (dy > 20) f.y = te.clientY - 20;                   // and the flick is measured from wherever it rests
@@ -549,7 +556,7 @@
       th.phase += dt * (5 + intensity);
       if (th.kind === "crawler") {
         th.lane += Math.sin(th.phase * 0.35) * 0.32 * dt;
-        th.lane = Math.max(0, Math.min(LANES - 1, th.lane));
+        th.lane = fit(th.lane, shut || (mode === "play" && shutWave(wave)));
       }
       if (th.lit && th.depth > HIT_PAST) {
         th.lit = false; lit = null;
@@ -575,7 +582,7 @@
     if (keys.has("KeyA") || keys.has("ArrowLeft")) input -= 1;
     if (keys.has("KeyD") || keys.has("ArrowRight")) input += 1;
     let quick = 1;
-    if (steer !== null && !input) { input = Math.max(-1, Math.min(1, (steer - player.lane) * 1.6)); quick = 1.7; }   // he keeps up with the thumb
+    if (steer !== null && !input) { input = Math.max(-1, Math.min(1, away(steer, player.lane) * 1.6)); quick = 1.7; }   // he keeps up with the thumb
     input += padInput;
     input = Math.max(-1, Math.min(1, input));
     if (input) player.facing = input;
@@ -583,12 +590,13 @@
     const air = player.onGround || flight ? 1 : 0.72;
     vel += (input * MOVE_SPEED * quick * air - vel) * Math.min(1, dt * (input ? 18 : 24));
     player.lane += vel * dt;
-    if (player.lane < 0 || player.lane > LANES - 1) vel = 0;
-    player.lane = Math.max(0, Math.min(LANES - 1, player.lane));
+    if (!shut && (player.lane < 0 || player.lane > LANES - 1)) vel = 0;
+    player.lane = fit(player.lane);
 
     if (buffer > 0) { buffer -= dt; if (player.onGround) tryJump(); }
     const flew = flight > 0;
     if (fall(dt)) {
+      if (flew) shut = shutWave(wave);
       say("land", { big: flew });
       if (flew) for (const th of things) if (th.kind !== "orb" && th.kind !== "boost" && th.depth > PLAYER_DEPTH - currentSpeed() * 0.9) th.alive = false;      // his splash clears a second of water
       if (flew && flown >= 13) say("perfect", { points: pay(2000) }); if (suds >= 1) wash(); if (buffer > 0) tryJump(); }
@@ -600,14 +608,14 @@
     light();
     // the first time grime is coming at you, and only then: the word, in time to use it
     if (taught < 3 && player.onGround) {
-      const v = currentSpeed(), th = things.find(x => x.alive && x.kind === "crawler" && !x.told && Math.abs(x.lane - player.lane) < 0.7 && x.depth > PLAYER_DEPTH - v * 0.75 && x.depth < PLAYER_DEPTH - v * 0.3);
+      const v = currentSpeed(), th = things.find(x => x.alive && x.kind === "crawler" && !x.told && Math.abs(away(x.lane, player.lane)) < 0.7 && x.depth > PLAYER_DEPTH - v * 0.75 && x.depth < PLAYER_DEPTH - v * 0.3);
       if (th) { th.told = true; taught++; say("teach", { via }); }
     }
 
     const high = player.z * JUMP_UNITS;
     for (const th of things) {
       if (!th.alive || th.depth < HIT_NEAR || th.depth > HIT_PAST) continue;
-      const off = Math.abs(th.lane - player.lane), good = th.kind === "orb" || th.kind === "boost";
+      const off = Math.abs(away(th.lane, player.lane)), good = th.kind === "orb" || th.kind === "boost";
       if (!good) {
         if (flight) continue;                    // nothing touches him up there
         if (off < 0.95) th.close = true;
@@ -660,7 +668,7 @@
   const S = { rows: null, things: null, player: { lane: MID, up: 0, vz: 0, onGround: true, floating: false, input: 0, invuln: 0, boosting: false }, quality: "high" };
   function state(dt) {
     S.mode = mode; S.t = t; S.dt = dt; S.wave = wave; S.speed = currentSpeed(); S.travel = travelled;
-    S.rows = slices; S.things = things; S.mult = mult; S.chain = combo; S.suds = suds; S.events = events;
+    S.rows = slices; S.things = things; S.mult = mult; S.chain = combo; S.suds = suds; S.events = events; S.shut = shut; S.flight = flight / FLIGHT;
     const p = S.player;
     p.lane = player.lane; p.up = player.z * JUMP_UNITS; p.vz = player.vz; p.onGround = player.onGround; p.floating = player.floating;
     p.input = player.input || 0; p.invuln = player.invuln; p.boosting = t < player.boostUntil;
@@ -896,10 +904,10 @@
       player: { lane: player.lane, z: player.z, onGround: player.onGround },
       things: things.map(th => ({ lane: th.lane, depth: th.depth, kind: th.kind, alive: th.alive })),
       slices: slices.length, suds, flight, chain: combo,
-      lit: lit && lit.alive ? { lane: lit.lane, depth: lit.depth, up: lit.up } : null
+      shut, lit: lit && lit.alive ? { lane: lit.lane, depth: lit.depth, up: lit.up } : null
     }),
     // for the tests and the film rig
-    debug: { suds: v => { suds = v; updateHud(); }, wave: n => { wave = n; surgeAt = distance + WAVE_LEN; surge = null; }, surge: () => { surgeAt = 0; }, calm: () => { flight = 0; surge = null; surgeAt = distance + WAVE_LEN; }, phrase: n => nextPhrase(n), things: () => things, rows: () => slices, player, hold: v => { held = !!v; }, step: (dt, draw = true) => { update(dt); if (draw) render(dt); else events.length = 0; } }
+    debug: { suds: v => { suds = v; updateHud(); }, wave: n => { wave = n; shut = shutWave(n); surgeAt = distance + WAVE_LEN; surge = null; }, surge: () => { surgeAt = 0; }, calm: () => { flight = 0; surge = null; surgeAt = distance + WAVE_LEN; }, phrase: n => nextPhrase(n), things: () => things, rows: () => slices, player, hold: v => { held = !!v; }, step: (dt, draw = true) => { update(dt); if (draw) render(dt); else events.length = 0; } }
   };
   requestAnimationFrame(frame);
 })();

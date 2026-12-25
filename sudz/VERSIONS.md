@@ -8,6 +8,23 @@
   release number shown by the arcade.
 -->
 
+## v9 — 2026-12-25
+
+**The web is alive, and the music is played by you.** Owner: "Suds Jack shouldn't just always have a flat
+floor, but rather a varied shape that lives. Look at Tempest for reference. Also look at Rez and Rez Infinite as a
+sort of quality goal and competition."
+
+- **The floor is a web that bends, rolls and shuts.** Bowls, pipes, vees, castles, a barrel you ride on top of. You see the
+  next shape coming down the road, and it breathes while you are on it.
+- **Two waves in seven are closed rings.** No ends: keep going right and you come round from the left.
+- **The great wave opens it all out** under your flight, and it has folded into its new shape before you land.
+- **A figure at the end of the road, made of 18,000 points of light,** one a wave. It gathers out of the dust, keeps the
+  beat, and flies apart past you when you are thrown.
+- **New music, and you are in it.** One electronic track with a movement for every wave. Every ring you take is a note, in key and on
+  the beat. The chain adds the layers: lose it and the track falls back to its kick drum. The flight is the break, the
+  landing is the drop.
+- **The light keeps the beat too:** a line runs up the web on every kick, and you gain a hoop for every other step of the chain.
+
 ## v8 — 2026-12-25
 
 **Geometry Wars meets Bomb Jack, and nothing in it is a picture of anything.**

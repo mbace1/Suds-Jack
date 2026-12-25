@@ -2,9 +2,9 @@
 // frame(S) once a frame and knows nothing else about any of it; if anything
 // here cannot start, game.js draws its own lines and the game is still a game.
 
-import { createNeon } from './neon.js?v=2';
-import { createSound } from './sound.js?v=2';
-import { place, heightAt, big } from './space.js?v=3';
+import { createNeon } from './neon.js?v=3';
+import { createSound } from './sound.js?v=3';
+import { place, heightAt, big } from './space.js?v=4';
 
 const canvas = document.getElementById('gl'), pops = document.getElementById('pops');
 const asked = new URLSearchParams(location.search).get('q');
@@ -27,7 +27,7 @@ try {
   let P = null;
   function pop(S, e, text, cls) {
     if (!P) P = world.camera.position.clone();
-    place(v, e.lane, e.depth, heightAt(S.rows, e.lane, e.depth) + (e.up || 0) * (e.up > .6 ? big.up : 1) + 1.5 + big.fly * 2.4);
+    place(v, e.lane, e.depth, heightAt(S.rows, e.lane, e.depth) + (e.up || 0) * (e.up > .6 ? big.up : 1) + 1.3 + big.fly * 2.4);
     P.set(v.x, v.y, v.z).project(world.camera);
     const n = free.pop() || document.createElement('b');
     n.className = cls; n.textContent = text;
@@ -47,7 +47,7 @@ try {
     if (slow > .7) { quality = 'low'; world.setQuality('low'); resize(); }
   }
 
-  const names = (await import('./space.js?v=3')).waveOf;
+  const names = (await import('./space.js?v=4')).waveOf;
   window.__sudzView = {
     frame(S) {
       S.quality = quality; pace(S.dt);
@@ -64,6 +64,8 @@ try {
         if (e.type === 'full' && S.player.up < 3 && big.fly < .04) shout(tell('FULL CHARGE'), tell('jump: landing clears the grid'));
         if (e.type === 'wash') shout(tell('BOOM!'));
       }
+      // everything moves to the band; with the sound off, to where it would have been
+      S.beat = sound?.beat?.() || null; if (!S.beat) { const p = 60 / 126, k = S.t % p; S.beat = { kick: Math.exp(-k * 7), since: k }; }
       world.update(S); sound?.update(S); world.render();
     },
     unlock() { sound?.unlock(); },
