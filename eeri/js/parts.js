@@ -618,7 +618,7 @@ export function compile(room) {
     parts: room.parts.flat(),
     bolts: [], golden: [], blueprint: null, pits: [], shots: [], machines: [], robots: [], hazards: [],
     pieces: [], obstacles: [], ladders: [], belts: [], tarps: [], water: [], pipes: [], hoists: [], planks: [],
-    crates: [], tunnels: [], lids: [], loose: [], dominoes: [], runaways: [], tower: null,
+    crates: [], tunnels: [], lids: [], loose: [], dominoes: [], runaways: [], events: [], tower: null,
     ball: null, checkpoint: null, flag: null,
     spawn: { kid: { x: 4.5, y: GROUND }, machines: {} },
     exit: { x: W - 4, y: GROUND },
@@ -647,6 +647,7 @@ export function compile(room) {
     if (p.loose) out.loose.push(p.loose);
     if (p.dominoes) out.dominoes.push(p.dominoes);
     if (p.runaway) out.runaways.push(p.runaway);
+    if (p.event) out.events.push(p.event);
     if (p.tower) out.tower = p.tower;
     if (p.drained) (out.drained ||= []).push(p.drained);
     if (p.checkpoint) out.checkpoint = p.checkpoint;
@@ -727,6 +728,7 @@ function finishedGrid(r) {
       g[H - 1 - r.girder.gap.cy][c] = 'G';
     }
   }
+  for (const e of r.events) e.finished?.(g);
   return g;
 }
 
@@ -782,6 +784,8 @@ export function deadAir(room) {
   for (const l of r.loose) at.push(l.c0, l.c1);
   for (const d of r.dominoes) for (const k of [0, 0.5, 1]) at.push(d.x + k * (d.n - 1) * d.gap);
   for (const q of r.runaways) at.push(q.x + 2.3, q.pit);
+  // Worlds 2 to 4 say for themselves where they ask something (js/world?-parts.js)
+  for (const e of r.events) at.push(...(e.asks || []));
   at.sort((a, b) => a - b);
 
   // THE DRIVE IS NOT DEAD AIR, and getting this wrong put an enemy somewhere
@@ -957,7 +961,7 @@ export function check(room) {
     // across — that is DESIGN's whole point for it — so it is checked here,
     // not just against the bolts sitting near it.
     const plankHere = r.planks.some((p) => p.c0 <= o.at && p.c1 >= o.at + (o.size ?? 1) - 1);
-    if (!passable && !(o.clears && have.has(o.clears)) && !plankHere) {
+    if (!passable && !(o.clears && have.has(o.clears)) && !plankHere && !r.events.some((e) => e.crosses?.(o))) {
       note(`${r.name}: STUCK at x=${o.at} — a ${o.kind} of ${o.size} `
         + `(the kid clears ${o.kind === 'step' ? REACH.step : REACH.gap}${o.kind === 'step' ? ', or any height with a ladder on it' : ''})`
         + (o.clears ? `, and the machine that ${o.clears}s it has not been reached yet` : ' and no machine clears it'));
@@ -1141,6 +1145,7 @@ export function check(room) {
     if (!r.pits.some((p) => p.c0 === q.pit)) note(`${r.name}: the drum at x=${q.x} has no hole at ${q.pit} to end up in`);
     for (let c = Math.floor(q.x) + 1; c < q.pit; c++) if (solidAt(c, GROUND) || !solidAt(c, GROUND - 1)) { note(`${r.name}: the drum at x=${q.x} cannot roll past x=${c}`); break; }
   }
+  for (const e of r.events) e.check?.(r, solidAt, (m) => note(`${r.name}: ${m}`));
   // …and the tower stands on the lip, right behind the bank that holds it up
   if (r.tower && !(r.bank && r.tower.c0 - r.bank.c1 >= 2 && r.tower.c0 - r.bank.c1 <= 4)) {
     note(`${r.name}: the tower at x=${r.tower.c0} needs a bank ending two to four tiles before it`);
@@ -1256,6 +1261,7 @@ export function check(room) {
     // DESIGN gives instead of one, on purpose, for a gap this rule would
     // otherwise refuse outright.
     if (r.planks.some((p) => p.c0 <= o.at && p.c1 >= o.at + (o.size ?? 1) - 1)) continue;
+    if (r.events.some((e) => e.crosses?.(o))) continue;   // …nor is one an event bridges
     const slack = o.kind === 'step'
       ? REACH.jumpUp - o.size
       : REACH.jumpAcross - o.size;
@@ -1305,6 +1311,8 @@ export function check(room) {
     // get to must be in this model, or the check refuses correct rooms.
     if (r.hoists.some((h) => col >= h.c0 - BOLT_SPREAD && col <= h.c1 + BOLT_SPREAD
       && cy >= h.cy0 - 0.5 && cy <= h.cy1 + BOLT_REACH)) return true;
+    // …and whatever an event can throw him at (js/world?-parts.js)
+    if (r.events.some((e) => e.reaches?.(cy, col))) return true;
     // …and A PLANK TIPS, so its own deck reaches from cy0 - PLANK_DROP (the
     // low end, under someone's own weight) to cy0 + PLANK_DROP (the high
     // end) — same debt, paid the same way.

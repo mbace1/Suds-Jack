@@ -23,18 +23,18 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=71';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=72';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { paperLane, dropCatcher } from './stage.js?v=71';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=71';
-import { getLayerTexture } from './assets.js?v=71';
-import { buildGroundworksDressing } from './world1-dressing.js?v=71';
-import { buildPipeworksDressing } from './world2-dressing.js?v=71';
-import { craftMat, craftBox } from './craft.js?v=71';
-import { placeScenery } from './scenery.js?v=71';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=71';
-import { applyMood, buildLamp, flicker } from './light.js?v=71';
-import { stepBack } from './quiet.js?v=71';
+import { paperLane, dropCatcher } from './stage.js?v=72';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=72';
+import { getLayerTexture } from './assets.js?v=72';
+import { buildGroundworksDressing } from './world1-dressing.js?v=72';
+import { buildPipeworksDressing } from './world2-dressing.js?v=72';
+import { craftMat, craftBox } from './craft.js?v=72';
+import { placeScenery } from './scenery.js?v=72';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=72';
+import { applyMood, buildLamp, flicker } from './light.js?v=72';
+import { stepBack } from './quiet.js?v=72';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -898,8 +898,7 @@ function foregroundOccluders(scene, world) {
     g.add(fall);
     mover = { kind: 'fall', obj: fall, t: 0, x0: 18, x1: 82 };
   } else if (world === 'nightshift') {
-    // a gantry leg and its beam over the depot, and a work lamp swinging on
-    // a cable under it. The lamp is the one bright thing this close, which
+    // a work lamp swinging on a cable over the depot. The lamp is the one bright thing this close, which
     // is what a night shift looks like from inside it.
     // A FOREGROUND AT NIGHT IS NEARLY A SILHOUETTE, and this went the wrong
     // way twice before it went the right one. The daylight occluders were
@@ -910,10 +909,7 @@ function foregroundOccluders(scene, world) {
     // on the picture. The rule is not "light" or "dark", it is that the
     // nearest thing is the FURTHEST from its own backdrop in tone.
     const steel = D(PAL.STEEL[2], 0.66);
-    slab(1.2, 9, steel, 6.2, TOP - 4.5);
-    slab(9, 0.9, steel, 11, TOP - 7.2);
-    const knee = slab(2.6, 0.4, steel, 7.6, TOP - 6.3);
-    knee.rotation.z = -0.7;
+    // (the leg and its beam are gone: with the lamps out they were a black bar)
     mover = { kind: 'swing', obj: hang(58, 7.8, steel, 1.4, 0.9, D(PAL.MACHINE, 0.02)), t: 0 };
   }
 

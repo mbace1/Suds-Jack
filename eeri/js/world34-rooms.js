@@ -22,8 +22,10 @@ import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm,
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
-  boltRun, boltArc, boltCol, shallow, GROUND,
-} from './parts.js?v=71';
+  boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
+} from './parts.js?v=72';
+import { timber, topple, catapult } from './world3-parts.js?v=72';
+import { lights, button, bulbs, sign } from './world4-parts.js?v=72';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -53,431 +55,332 @@ import {
 
 export const WORLD34_ROOMS = [
   // ── LEVEL 7 / WORLD 3-1 — THE CUT BANK ──────────────────────────────
-  // One idea: THE TARP finally becomes a campaign verb. In the forest it
-  // reads naturally as a springy sheet/root crossing: safe first, then a
-  // higher reward, then paired with familiar enemies and a small pit.
+  // One idea: THE TREE IS THE BRIDGE. A yellow tree with a wedge cut out of it
+  // stands by a hole. First a small hole anybody could jump, then one nobody
+  // could, then the biggest of all, behind the bank the skidder digs: that one gets
+  // stuck half way, and comes down when he walks up to it.
   {
     name: 'LEVEL 7 — THE CUT BANK',
-    idea: 'the springy forest floor',
+    idea: 'the tree is the bridge',
     parts: [
       ground(), startAt(4.5),
-      boltRun(5, 6, 13), boltRun(6, 6, 13),
+      boltRun(5, 6, 13), boltRun(6, 8, 13),
 
-      // 1 · INTRODUCE — one low tarp on empty floor. The bolts stand UP over
-      // it: a column is the only shape that says the floor throws you.
-      tarp(14, 17, GROUND - 1),
-      boltCol(15, 6, 10),
-      golden(8, [16]),
+      // 1 · THE FIRST ONE ── small, and in plain sight from the start
+      timber(15, 17, 7),
+      boltRun(5, 14, 19),
 
-      boltRun(5, 19, 27), boltRun(6, 19, 27),
+      // the springy forest floor, and the shelf it throws him at
+      tarp(22, 25, GROUND - 1),
+      boltCol(23, 5, 9),
+      golden(10, [24]),
+      ledge(27, 32, 7),
+      boltRun(9, 27, 32),
+      robot(28, 31, 'skitter', 8),
+      hopper(28, 32),
+      boltRun(5, 27, 32),
 
-      // THE VENT. Worlds 1 and 2 carry one telegraphed hazard each and worlds
-      // 3 and 4 had none — so the back half of the game had no beat you have
-      // to WAIT for, only beats you run at. It stands in the fifteen quiet
-      // tiles between the first bounce and the second.
-      hazard(23, 'steam'),
+      // 2 · THE BIG ONE ── eight wide. No jump clears that.
+      timber(40, 47, 7.5),
+      boltRun(5, 36, 50), boltRun(6, 38, 48),
+      golden(7, [44]),
+      checkpoint(51),
+      hopper(53, 56),
 
-      // …and a SKITTER before it. World 1's first enemy has not been seen
-      // since level 1: the back half of the game was quieter than the front
-      // (0.8–1.0 asks per ten tiles against 1.3–1.9) and it was quiet by
-      // FORGETTING rather than by design. Bringing the skitter back is
-      // density and a returning face at once.
-      robot(19, 22, 'skitter'),
+      // 3 · THE BANK ── boxes to drive through, then dig
+      machine('skidder', 61, [58, 75]),
+      crates(65.5, 3),
+      boltRun(5, 55, 62), boltRun(6, 60, 66),
+      bank(70, 73, 3),
+      boltRun(5, 74, 77),
 
-      // 2 · VARY — a second bounce opens a clearly higher timber/root shelf,
-      // and the shelf is paid for at feet and head height once you are on it.
-      tarp(29, 32, GROUND - 1),
-      boltCol(31, 6, 10),
-      ledge(34, 40, 9),
-      boltRun(11, 34, 40), boltRun(12, 39, 40),
-      golden(12, [36]),
+      // 4 · THE GIANT ── nine wide, and the sun comes in where it stood
+      timber(81, 89, 9, true),
+      boltRun(5, 80, 90), boltRun(6, 82, 88),
+      golden(7, [85]),
+      flagAt(93.5),
 
-      // …and something ON the shelf, so the shelf is a place rather than a
-      // detour. A skitter up here is read from the tarp below, before you
-      // commit to the bounce.
-      robot(35, 39, 'skitter', 10),
-
-      // A THIRD BOUNCE, because the stretch between the shelf and the
-      // checkpoint asked nothing for 20 tiles. Tarps are this level's one
-      // idea, so the hole is filled with more of it rather than with a new
-      // verb — and a tarp is something to PLAY with, not something that
-      // hurts, which is the right kind of density at age six.
-      tarp(42, 45, GROUND - 1),
-
-      checkpoint(46),
-      boltRun(5, 42, 47), boltRun(6, 42, 47),
-
-      // 3 · COMBINE — old stomp timing, then one generous three-tile cut.
-      // Each arc IS the jump it wants.
-      hopper(48, 53),
-      boltArc(5, 48, 53, 2),
-      pit(56, 58),
-      boltArc(5, 55, 59, 2),
-      tarp(61, 64, GROUND - 1),
-      boltCol(63, 6, 9),
-      hazard(59, 'steam'),
-
-      // 4 · RIDE — excavator + earth bank is the greybox proxy for the
-      // forest-clearing/dig machine payoff.
-      machine('skidder', 68, [60, 92]),
-      boltRun(5, 66, 72), boltRun(6, 68, 72),
-      bank(84, 88, 3),
-      boltRun(5, 89, 92), boltRun(6, 89, 92),   // only once it is dug
-      golden(7, [90]),
-      flagAt(93),
-
-      shot(10, 34, { z: 39, y: 3.2 }),
-      shot(30, 62, { z: 42, y: 3.8, lead: 1.7 }),
-      shot(60, 96, { z: 43, y: 3.6, lead: 2.0 }),
+      shot(4, 21, { z: 38, y: 3.4, lead: 3 }),
+      shot(21, 34, { z: 38, y: 3.4 }),
+      shot(30, 52, { z: 44, y: 4.6, lead: 4.6, minW: 21 }),
+      shot(52, 74, { z: 40, y: 3.6, lead: 3 }),
+      shot(74, 96, { z: 45, y: 4.8, lead: 4.6, minW: 21 }),
     ],
   },
 
   // ── LEVEL 8 / WORLD 3-2 — THE TIMBER LIFT ───────────────────────────
-  // One idea: THE HOIST as the main route instead of an optional secret.
-  // The forest art can later turn these into timber-working lifts / braces;
-  // the collision contract stays the already-proved moving platform.
+  // One idea: THEY COME AFTER YOU. A row of thin yellow trees, and they fall at
+  // his heels, one after another, for as long as he runs. Up on the lift to
+  // see it from, then a short row, the log across the gap, and the long one.
   {
     name: 'LEVEL 8 — THE TIMBER LIFT',
-    idea: 'the hoist as a vertical route',
+    idea: 'the trees at your heels',
     parts: [
       ground(), startAt(4.5),
-      boltRun(5, 6, 12), boltRun(6, 6, 12),
+      boltRun(5, 6, 12),
 
-      // 1 · INTRODUCE — board on flat floor, step onto one obvious shelf.
-      // The column beside the shaft is the instruction: this one goes up.
+      // 1 · THE LIFT ── one obvious shelf, and the row standing past the end
       hoist(14, 15, GROUND, 9, 4),
-      boltCol(13, 5, 10),
+      boltCol(13, 6, 10),
       ledge(16, 22, 9),
-      boltRun(11, 16, 22), boltRun(12, 20, 22),
-      golden(12, [19]),
+      boltRun(11, 16, 22),
+      golden(12, [18]),
+      blueprint(12, 21),
+      hopper(17, 21),
 
-      boltRun(5, 24, 29), boltRun(6, 24, 29),
-
-      // A STREAM. World 2 taught water and worlds 3 and 4 never asked for it
-      // again — twelve levels of game using six of its own words in the back
-      // half. Shallow, so it is a wade and a slowdown rather than a death,
-      // which is what water is for at six.
-      shallow(24, 29),
-
-      // …and its twin here, in the sixteen tiles between the two lifts. Never
-      // in the shaft: a hazard you meet while committed to a machine is the
-      // rule this game does not break.
-      hazard(22, 'steam'),
-
-      // 2 · VARY — taller lift and longer shelf; still no hazard in the shaft.
-      hoist(30, 31, GROUND, 10, 4.4),
-      boltCol(29, 7, 11),
-      ledge(32, 38, 10),
-      boltRun(12, 32, 38), boltRun(13, 36, 38),
-      golden(13, [35]),
-      blueprint(12, 31),                  // world 3's, at the lip of the lift
-
-      // …and a bounce under the high shelf: the twelve tiles between the
-      // second lift and the walk to the checkpoint were the emptiest stretch
-      // in the world.
-      tarp(34, 37, GROUND - 1),
-
+      // 2 · A SHORT ROW ── run, and over the hole at the end of it
+      topple(25, 5, 2.2),
+      boltRun(5, 25, 38), boltRun(6, 27, 36),
+      pit(41, 43),
+      boltArc(5, 40, 44, 2),
+      golden(7, [42]),
       checkpoint(46),
-      boltRun(5, 41, 47), boltRun(6, 41, 47),
+      hopper(48, 51),
+      boltRun(6, 47, 51), boltRun(5, 45, 46),
 
-      // …and one on the way to it: the stretch from the second hoist to the
-      // pit ran twenty tiles with nothing in it.
-      hopper(40, 44),
+      // 3 · A LOG ACROSS ── the skidder carries this one itself
+      machine('skidder', 56, [52, 60]),
+      girderStack(58),
+      boltRun(5, 53, 57),
+      chasm(62, 69),
+      boltRun(5, 62, 69),
 
-      // 3 · COMBINE — known gap + hopper after coming back to ground.
-      pit(50, 52),
-      boltArc(5, 49, 53, 2),
-      hopper(55, 59),
-      boltArc(5, 55, 59, 2),
-      pit(60, 61),
+      // 4 · THE LONG ROW ── eight of them, all the way to the flag
+      topple(72, 8, 2.1),
+      boltRun(5, 72, 90), boltRun(6, 72, 84),
+      golden(7, [87]),
+      flagAt(94),
 
-      // 4 · RIDE — the existing span is an honest proxy for moving/placing
-      // a felled log across a clearing. The row over the chasm is the
-      // receipt: it is not collectable until the girder is seated.
-      // two clear tiles between the hole and the cab: it stood at 64, and the
-      // only place to climb in from was the lip (test/readable.cjs)
-      machine('skidder', 66, [62, 70]),
-      girderStack(68),
-      boltRun(5, 62, 66),
-      chasm(72, 79),
-      boltRun(5, 73, 79),
-      boltRun(5, 82, 88),
-      // …and one hopper on the walk home: 21 tiles of nothing stood between
-      // the span and the flag.
-      hopper(84, 88),
-      golden(7, [90]),
-      flagAt(93),
-
-      shot(10, 30, { z: 40, y: 3.5 }),
-      shot(28, 54, { z: 44, y: 4.2, lead: 1.7 }),
-      shot(54, 96, { z: 43, y: 3.7, lead: 2.0 }),
+      shot(10, 24, { z: 40, y: 3.5 }),
+      shot(23, 46, { z: 40, y: 3.6, lead: 1.2, minW: 16 }),
+      shot(46, 70, { z: 42, y: 3.7, lead: 2 }),
+      shot(70, 96, { z: 41, y: 3.6, lead: 1.2, minW: 16 }),
     ],
   },
 
   // ── LEVEL 9 / WORLD 3-3 — ROOT WORKS ─────────────────────────────────
-  // No new verb: tarp + hoist + old enemies, then a heavy clearing climax.
-  // The crane/wall is a proxy for the eventual second World-3 ride.
+  // THE BIG ONE. A tree lands on the other end of his board and he goes up to
+  // the treetops; twice, because once is not enough. Then the crane, and then
+  // everything at once: the row behind him, a hole in front that nobody can
+  // jump, and the giant beside it.
   {
     name: 'LEVEL 9 — ROOT WORKS',
-    idea: 'forest verticality together',
+    idea: 'up with the trees, and everything down',
     parts: [
       ground(), startAt(4.5),
-      boltRun(5, 6, 12), boltRun(6, 6, 12),
+      boltRun(5, 6, 12),
 
-      // 1 · PAIR — bounce through a low root pocket, and the shelf it opens
-      // is worth standing on rather than merely reachable.
-      tarp(14, 17, GROUND - 1),
-      boltCol(15, 6, 10),
-      ledge(19, 25, 9),
-      boltRun(11, 19, 25), boltRun(12, 22, 25),
-      golden(8, [16]),
+      // 1 · UP ── the red end of the board is the end to stand on
+      catapult(13, 21.5, 10, 3.7),
+      boltsAt(6, [14]), boltsAt(8, [15]), boltsAt(10, [16]), boltsAt(11, [17]), boltsAt(12, [18, 19]),
+      ledge(19, 30, 9),
+      boltRun(11, 20, 28),
+      robot(27, 30, 'skitter', 10),
+      golden(12, [30]),
+      hopper(25, 30),
+      boltRun(5, 23, 31), boltRun(6, 24, 30),
 
-      boltRun(5, 27, 29), boltRun(6, 27, 29),
+      // 2 · HIGHER ── the same again, to the top of the wood
+      catapult(34, 42.5, 12, 5.4),
+      boltsAt(8, [35]), boltsAt(11, [36]), boltsAt(13, [37]), boltsAt(14, [38, 39]),
+      ledge(40, 44, 11), ledge(47, 50, 11),
+      boltRun(13, 41, 47),
+      golden(14, [49]),
+      boltRun(5, 41, 46),
+      checkpoint(50),
 
-      // The world's quietest fourteen tiles, filled with the two things this
-      // level already owns: a vent to wait out and a skitter to read.
-      hazard(22, 'steam'),
-      robot(26, 29, 'skitter'),
+      // 3 · THE CRANE ── one wall in the way of the last of it
+      machine('crane', 56, [54, 66]),
+      brickWall(67, 70, 4),
+      boltRun(5, 51, 57), boltRun(6, 53, 56),
 
-      // 2 · VARY — hoist to the highest work shelf of the world.
-      hoist(30, 31, GROUND, 10, 4.2),
-      boltCol(29, 7, 11),
-      ledge(32, 39, 10),
-      boltRun(12, 32, 39), boltRun(13, 37, 39),
-      golden(13, [36]),
-      robot(33, 38, 'skitter', 11),
+      // 4 · EVERYTHING ── trees behind, a hole ahead, and the giant over it
+      topple(72, 4, 1.9, 3.6),
+      boltRun(5, 72, 88), boltRun(6, 72, 81),
+      timber(82, 88, 5.6),
+      boltRun(6, 82, 87),
+      golden(7, [85]),
+      flagAt(91, true),
+      exitAt(94),
 
-      // the same 20-tile hole this world kept leaving between its second
-      // beat and the checkpoint, filled with the verb the level opened on
-      tarp(35, 38, GROUND - 1),
-
-      tarp(42, 45, GROUND - 1),
-
-      checkpoint(46),
-      boltRun(5, 41, 47), boltRun(6, 41, 47),
-
-      // 3 · COMBINE — a generous cut and familiar spacing enemy. The run
-      // under the roller is deliberately flat: the bolts do not dodge for
-      // you, the spacing does.
-      pit(50, 52),
-      boltArc(5, 49, 53, 2),
-      roller(55, 60),
-      boltRun(5, 55, 60),
-
-      // 4 · WORLD PEAK — familiar crane smash, big flag, clock-out gate.
-      machine('crane', 68, [66, 79]),
-      boltRun(5, 62, 67), boltRun(6, 63, 67),
-      brickWall(80, 84, 4),
-      boltRun(5, 85, 90), boltRun(6, 85, 90),   // only once the wall is down
-      golden(7, [86]),
-      flagAt(88, true),
-      exitAt(92.5),
-
-      shot(10, 30, { z: 40, y: 3.5 }),
-      shot(28, 56, { z: 44, y: 4.1, lead: 1.8 }),
-      shot(54, 96, { z: 43, y: 3.7, lead: 2.0 }),
+      shot(4, 32, { z: 44, y: 5.2, lead: 3.4, minW: 20 }),
+      shot(30, 50, { z: 46, y: 6, lead: 3.4, minW: 20 }),
+      shot(50, 71, { z: 43, y: 3.9, lead: 2 }),
+      shot(71, 96, { z: 44, y: 4.4, lead: 3.4, minW: 16 }),
     ],
   },
 
   // ── LEVEL 10 / WORLD 4-1 — THE NIGHT SHIFT ───────────────────────────
-  // One idea: THE BELT. It has lived in the lab but not the campaign: first
-  // it helps, then resists, then sits under a familiar enemy rhythm.
+  // THE LIGHTS GO OUT (js/world4-events.js). A belt carries him into the boxes,
+  // all lit; then a clunk, and lamp after lamp goes off over his head. Belts
+  // stop. What looks at him in the dark is a traffic cone. And then there is a
+  // big red button in the way.
   {
     name: 'LEVEL 10 — THE NIGHT SHIFT',
-    idea: 'the conveyor belt',
+    idea: 'the lights go out',
     parts: [
       ground(), startAt(4.5),
-      boltRun(5, 6, 12), boltRun(6, 6, 12),
+      boltRun(5, 6, 11), boltRun(6, 6, 11),
 
-      // 1 · INTRODUCE — carried toward the level, no threat. Seven bolts
-      // laid along the belt cost you nothing: it is doing the walking.
-      belt(14, 20, GROUND - 1, 1),
-      boltRun(5, 14, 20), boltRun(6, 14, 16),
-      golden(7, [18]),
+      // 1 · LIT ── the belt throws him through the boxes
+      belt(12, 18, GROUND - 1, 1),
+      boltRun(5, 12, 18),
+      golden(7, [16]),
+      crates(21.2, 3),
+      boltRun(5, 23, 27), boltRun(6, 23, 27),
 
-      boltRun(5, 22, 26), boltRun(6, 22, 26),
+      // 2 · CLUNK ── the belt that would have pushed back is standing still
+      lights({ cut: 25.7, eyes: [39.5, 49] }),
+      belt(29, 34, GROUND - 1, -1),
+      boltRun(5, 29, 34), boltRun(6, 29, 34),
+      hopper(33, 37),
+      pit(42, 44),
+      boltArc(5, 41, 45, 2),
+      golden(7, [43]),
+      checkpoint(47),
+      boltRun(5, 46, 50), boltRun(6, 47, 50),
 
-      // A NIGHT SKITTER between the first belt and the second. World 4 had
-      // four words in this level and no enemy but one hopper: the level was
-      // a corridor with a floor that moved.
-      robot(21, 25, 'skitter'),
+      // 3 · THE BUTTON ── and the belt behind it starts with the lamps
+      button(51),
+      boltCol(52, 6, 7),
+      belt(55, 62, GROUND - 1, 1),
+      boltRun(5, 54, 62), boltRun(6, 55, 62),
+      crates(65.4, 4),
+      roller(67, 70),
 
-      // 2 · VARY — the same floor now pushes against the player, and it is
-      // the SAME seven bolts on the same row. Twice the work for the same
-      // pay is the whole lesson of a belt, said without a word.
-      belt(28, 34, GROUND - 1, -1),
-      boltRun(5, 28, 34),
-      golden(7, [33]),
-
-      // …and the belt's lesson said twice: a hopper standing ON the floor
-      // that pushes back is the same read as always, arriving slower.
-      robot(29, 33, 'hopper'),
-      hazard(35, 'steam'),
-
-      // A THIRD BELT, and it helps rather than resists: the level had 20
-      // tiles of plain floor here, and its whole idea is what the floor does.
-      belt(36, 42, GROUND - 1, 1),
-
-      checkpoint(46),
-      boltRun(5, 37, 45), boltRun(6, 37, 45),
-
-      // 3 · COMBINE — helpful belt into a known hopper spacing read.
-      belt(48, 54, GROUND - 1, 1),
-      boltRun(5, 48, 54), boltRun(6, 48, 54),
-      roller(49, 53),
-      hopper(56, 60),
-      boltArc(5, 56, 60, 2),
-
-      // 4 · RIDE — familiar dig in a new night-shift context. NOTHING stands
-      // between x=68 and the bank at 84: that is the machine's run to its own
-      // job, and a hopper placed there took the ride away on the way to the
-      // thing the ride exists for.
-      hazard(62, 'steam'),
-      machine('loader', 68, [64, 92]),
-      boltRun(5, 63, 69), boltRun(6, 63, 69),
+      // 4 · THE RIDE ── NOTHING stands between the machine and the bank
+      machine('loader', 74, [66, 92]),
+      boltRun(5, 66, 75), boltRun(6, 66, 73),
       bank(84, 88, 3),
       boltRun(5, 89, 92), boltRun(6, 89, 92),   // only once it is dug
       golden(7, [90]),
       flagAt(93),
 
-      shot(10, 34, { z: 39, y: 3.1 }),
-      shot(32, 62, { z: 41, y: 3.5, lead: 1.8 }),
-      shot(60, 96, { z: 43, y: 3.6, lead: 2.0 }),
+      shot(10, 26, { z: 36, y: 3.2, lead: 2.6 }),
+      shot(26, 50, { z: 34, y: 3.2, lead: 2.8 }),
+      shot(50, 66, { z: 38, y: 3.4, lead: 3 }),
+      shot(66, 96, { z: 42, y: 3.6, lead: 2.6 }),
     ],
   },
 
   // ── LEVEL 11 / WORLD 4-2 — THE LIT SCAFFOLD ──────────────────────────
-  // One idea: work-height rhythm under lights. Hoists are now familiar, so
-  // this level varies them with a scaffold and one swinging-load read.
+  // HE LIGHTS THEM HIMSELF. It starts dark. Bulbs on a string come on one by
+  // one as he goes under them, along the ground, up a deck that will not stay
+  // up, and down again; with the last one the big lamps follow. The far end is
+  // still dark: the loader has lamps of its own, and he drives into it.
   {
     name: 'LEVEL 11 — THE LIT SCAFFOLD',
-    idea: 'work decks under the lights',
+    idea: 'he paints the way with lamps',
     parts: [
       ground(), startAt(4.5),
-      boltRun(5, 6, 12), boltRun(6, 6, 12),
+      lights({ dark: true, eyes: [34.6, 86] }),
 
-      // 1 · INTRODUCE — short lift to a low service deck.
-      hoist(14, 15, GROUND, 8, 4),
-      boltCol(13, 5, 9),
-      ledge(16, 22, 8),
-      boltRun(10, 16, 22), boltRun(11, 20, 22),
-      golden(11, [19]),
+      // 1 · THE FIRST STRING
+      bulbs(7, 16.6, 7.8),
+      boltRun(5, 6, 16), boltRun(6, 6, 10),
+      hopper(11, 15),
 
-      boltRun(5, 24, 29), boltRun(6, 24, 29),
+      // 2 · UP ── a string over boards that drop behind him
+      // the block is in the way, and the only way off it is up
+      mound(17, 20, 2),
+      boltCol(20, 7, 10),
+      ledge(21, 21, 7),
+      loose(22, 30, 7),
+      bulbs(21.5, 31.1, 10.9, null, 7),
+      boltRun(9, 21, 30), boltRun(10, 22, 30),
+      golden(9, [32]),
+      crates(26, 3),
 
-      // A STEP BETWEEN THE TWO LIFTS. Sixteen tiles of flat floor separated
-      // them, which on a level about work heights is the one thing it should
-      // not have.
-      mound(20, 23, 2),
-      tarp(24, 27, GROUND - 1),
+      // 3 · ALONG ── and the big lamps come on. A lift, for whoever wants it.
+      bulbs(33.5, 43.1, 7.8, [0, 72]),
+      boltRun(5, 32, 44), boltRun(6, 33, 37),
+      roller(36, 41),
+      hoist(45, 46, GROUND, 9, 4.4),
+      ledge(39, 44, 9),
+      boltRun(11, 39, 43),
+      golden(12, [41]),
+      blueprint(11, 38),                  // world 4's, off the end of the high deck
 
-      // 2 · VARY — taller work deck, then a familiar ladder back into flow.
-      hoist(30, 31, GROUND, 10, 4.5),
-      boltCol(29, 7, 11),
-      ledge(32, 38, 10),
-      boltRun(12, 32, 38), boltRun(13, 36, 38),
-      golden(13, [35]),
-      robot(33, 37, 'skitter', 11),
-      ...scaffold(40, 44, 7),
-      boltRun(8, 40, 44),
-      blueprint(13, 37),                  // world 4's, over the high work deck
+      checkpoint(48),
 
-      hazard(45, 'steam'),
-
-      checkpoint(46),
-      boltRun(5, 46, 48),
-
-      // 3 · COMBINE — one hanging-load read, placed well before the ride.
-      // The row runs straight under the load, so the bolts are taken on the
-      // ball's clock rather than yours.
-      // LOW ENOUGH TO MEET HIM. It hung off row 10, four tiles over his head:
-      // it wound up, warned him, and swung through nothing.
+      // the one hanging load, where it is lit. The row runs straight under it.
       girderBeam(49, 55, 7),
       swingBall(52, 8),
       boltRun(5, 49, 55),
-      roller(56, 60),
-      boltRun(5, 56, 60),
+      roller(57, 60),
+      boltRun(5, 57, 60),
 
-      // 4 · RIDE — bridge a dark work gap. Later this can become a light-rig
-      // traversal without changing the level's first three beats.
+      // 4 · RIDE ── into the dark with the loader's own lamps
       machine('loader', 64, [61, 70]),
       girderStack(68),
       boltRun(5, 62, 67),
       chasm(72, 79),
       boltRun(5, 73, 79),
-      boltRun(5, 82, 88), boltRun(6, 85, 88),
-      // the walk home was 21 tiles of nothing; one roller at a spacing this
-      // world has already taught
-      roller(83, 87),
+      bulbs(81.5, 91.1, 7.8, [0, 96]),
+      boltRun(5, 82, 90), boltRun(6, 84, 88),
       golden(7, [90]),
       flagAt(93),
 
-      shot(10, 30, { z: 41, y: 3.6 }),
-      shot(28, 56, { z: 45, y: 4.3, lead: 1.7 }),
-      shot(54, 96, { z: 44, y: 3.8, lead: 2.0 }),
+      shot(6, 20, { z: 33, y: 3.0, lead: 2.4 }),
+      shot(20, 34, { z: 39, y: 4.2, lead: 2.6 }),
+      shot(34, 56, { z: 42, y: 4.0, lead: 2.2 }),
+      shot(56, 96, { z: 43, y: 3.8, lead: 2.4 }),
     ],
   },
 
   // ── LEVEL 12 / WORLD 4-3 — LAST LIGHTS ───────────────────────────────
-  // The final greybox exam. No new mechanic: belt → tarp, climb/stomp,
-  // hoist, then the known crane. It is deliberately broad rather than hard.
+  // ALL OF IT. The tarp throws him up and the power goes while he is in the
+  // air. One button gives him half the belt line; the next one sets the dark
+  // running after him, lamp by lamp, over a hole and past a roller, to the
+  // third. Then the crane, the wall, and the biggest light there is.
   {
     name: 'LEVEL 12 — LAST LIGHTS',
-    idea: 'the full worksite kit together',
+    idea: 'the dark runs after him',
     parts: [
       ground(), startAt(4.5),
-      boltRun(5, 6, 12), boltRun(6, 6, 12),
+      boltRun(5, 6, 9), boltRun(6, 6, 9),
+      belt(9, 14, GROUND - 1, 1),
+      boltRun(5, 10, 14), boltRun(6, 10, 14),
+      tarp(15, 17, GROUND - 1),
+      boltCol(16, 6, 9),
+      golden(8, [17]),
 
-      // 1 · PAIR — belt hands directly into the springy floor, and the trail
-      // does the same: a flat run that turns into a column at the tarp.
-      belt(14, 19, GROUND - 1, 1),
-      boltRun(5, 14, 19),
-      tarp(20, 22, GROUND - 1),
-      boltCol(22, 6, 10),
-      golden(8, [21]),
+      // 1 · THE BIG CLUNK
+      lights({ cut: 15.6, eyes: [27.3] }),
+      boltRun(5, 19, 28), boltRun(6, 19, 22),
+      hopper(23, 26),
+      button(29, [0, 40]),
+      belt(32, 37, GROUND - 1, 1),
+      boltRun(5, 32, 37), boltRun(6, 32, 37),
+      crates(40.4, 3),
 
-      boltRun(5, 24, 27), boltRun(6, 24, 27),
+      // 2 · RUN ── up on the block is the one that starts it
+      mound(44, 47, 2),
+      button(45, [40, 62], { cy: 6, chase: true }),
+      checkpoint(49.5),
+      boltCol(46, 8, 8),
+      boltRun(5, 48, 51), boltRun(6, 48, 51),
+      pit(53, 55),
+      boltArc(5, 52, 56, 2),
+      golden(7, [54]),
+      roller(57, 60),
+      boltRun(5, 57, 61), boltRun(6, 57, 61),
+      button(65),
 
-      // 2 · VARY — familiar climb with a hopper on the upper work deck.
-      ...scaffold(28, 34, 7),
-      boltRun(8, 28, 34), boltRun(9, 33, 34),
-      robot(30, 33, 'hopper', 8),
-      golden(10, [32]),
-
-      // …and the hanging load, back for the exam. The row runs straight
-      // under it, so the last bolts before the checkpoint are taken on the
-      // ball's clock rather than yours.
-      girderBeam(41, 47, 10),
-      swingBall(44, 11),
-
-      checkpoint(46),
-      boltRun(5, 37, 45), boltRun(6, 37, 45),
-
-      // 3 · COMBINE — last vertical lift, then a spacing enemy on the floor.
-      // The bounce before it fills the eighteen quiet tiles this level had
-      // before its checkpoint, which is the worst place for a final exam to
-      // go silent.
-      tarp(37, 40, GROUND - 1),
-      hoist(50, 51, GROUND, 10, 4.3),
-      boltCol(49, 5, 11),
-      ledge(52, 58, 10),
-      boltRun(12, 52, 58),
-      robot(54, 58, 'skitter'),
-      roller(60, 64),
-      boltRun(5, 60, 64), boltRun(6, 61, 64),
-
-      // 4 · FINAL RIDE — one readable smash, then the final big flag/gate.
-      machine('crane', 68, [66, 79]),
-      boltRun(5, 65, 69),
+      // 3 · THE CRANE ── and behind the wall, the last lamp of all
+      machine('crane', 69, [67, 79]),
+      boltRun(5, 66, 72), boltRun(6, 66, 72),
       brickWall(80, 84, 4),
-      boltRun(5, 85, 90), boltRun(6, 85, 90),   // only once the wall is down
+      boltRun(5, 85, 91), boltRun(6, 85, 91),   // only once the wall is down
       golden(7, [86]),
+      sign(80, 11.2, 2.6, 85.2),
       flagAt(88, true),
       exitAt(92.5),
 
-      shot(10, 30, { z: 40, y: 3.4 }),
-      shot(28, 56, { z: 45, y: 4.2, lead: 1.7 }),
-      shot(54, 96, { z: 44, y: 3.8, lead: 2.0 }),
+      shot(8, 28, { z: 38, y: 3.4, lead: 2.6 }),
+      shot(28, 46, { z: 38, y: 3.6, lead: 2.8 }),
+      shot(46, 64, { z: 38, y: 3.4, lead: 1.4 }),
+      shot(64, 96, { z: 45, y: 4.2, lead: 2.6 }),
     ],
   },
 ];

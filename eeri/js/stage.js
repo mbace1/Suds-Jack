@@ -60,7 +60,7 @@ export class Stage {
     // the shadows. Off in every other world, where they would cost for nothing.
     this.floods = [];
     this.spots = [0, 1].map((i) => {
-      const s = new THREE.SpotLight('#ffd592', 0, 28, 0.72, 0.85, 1.0);
+      const s = new THREE.SpotLight('#ffd592', 0, 28, 0.8, 1, 1.0);
       s.visible = false;
       if (i === 0) {
         s.shadow.mapSize.set(1024, 1024); s.shadow.camera.near = 1; s.shadow.camera.far = 26;
@@ -102,12 +102,12 @@ export class Stage {
     this.sun.target.position.set(cx, 5, 0);
     this.sun.position.copy(SUN).add(this.sun.target.position);
     if (this.spots[0].visible) {
-      const near = [...this.floods].sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+      const near = this.floods.filter((f) => f.on !== 0).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
       this.spots.forEach((s, i) => {
         const f = near[i];
         // the lamp is drawn behind the lane and lights from just in front of
         // it: lit from behind, he would be a black shape in a bright pool
-        s.intensity = f ? 125 * THREE.MathUtils.smoothstep(26 - Math.abs(f.x - x), 0, 8) : 0;
+        s.intensity = f ? 125 * (f.on ?? 1) * THREE.MathUtils.smoothstep(26 - Math.abs(f.x - x), 0, 8) : 0;
         if (!f) return;
         s.position.set(f.x, 11.5, 5.5);
         s.target.position.set(f.x + f.dir * 3.2, 4, -0.6);

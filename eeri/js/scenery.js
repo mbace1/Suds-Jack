@@ -1,5 +1,5 @@
-import { ART } from './artprops.js?v=71';
-import { KIT } from './setpieces.js?v=71';
+import { ART } from './artprops.js?v=72';
+import { KIT } from './setpieces.js?v=72';
 
 // EERI — SCENERY AS DATA, which is the thing standing between this game and
 // an editor.
@@ -132,14 +132,12 @@ export const SCENERY = {
 
     // TRENCH / SERVICE WALL — one built connector and one valve, then
     // negative space around the actual water reads.
-    { prop: 'serviceWall', x: 21.0, y: 0, w: 6.8, h: 2.5 },
-    { prop: 'pipeMouth', x: 24.4, y: 5.0, r: 0.82 },
     { prop: 'standpipe', x: 29.6, y: 0, h: 2.15 },
 
     // MIDPOINT — pump hardware sells the treatment plant while the
     // checkpoint stays unobscured in front of it.
     { prop: 'pumpPlatform', x: 42.0, y: 0 },
-    { prop: 'buriedPipe', x: 51.5, y: 2.2, s: 0.9, rot: 0.12 },
+    { prop: 'buriedPipe', x: 28.0, y: 2.2, s: 0.9, rot: 0.12 },
 
     // BACK HALF — elevated infrastructure frames the pipe/hoist sequences.
     { prop: 'walkway', x: 57.0, y: 9.6, w: 8.2 },
