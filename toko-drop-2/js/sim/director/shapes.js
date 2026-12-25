@@ -11,7 +11,7 @@
 // with a goal of its own (sim/challenge.js) or a floor that moves keeps its own idea. What a shape brings is paid for
 // with the end of the wave's ordinary mob (`keep` of it stays), and at most `kinds` kinds are on the floor.
 // On dice of its own, so the waves draw as they did. ARCADE, HARDCADE and TODAY alone: 1.x's oracle has no worlds.
-import { TUNING } from '../../tuning.js?v=197';
+import { TUNING } from '../../tuning.js?v=198';
 
 const W = TUNING.waves, TAU = Math.PI * 2;
 

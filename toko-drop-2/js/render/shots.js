@@ -6,7 +6,7 @@
 // its colour. A look only: where a shot is, how wide it hits and how fast it goes are the sim's.
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import { TUNING } from '../tuning.js?v=197';
+import { TUNING } from '../tuning.js?v=198';
 
 const S = () => TUNING.shots, FAMS = Object.keys(TUNING.shots.of);
 

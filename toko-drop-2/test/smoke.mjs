@@ -56,7 +56,7 @@ import { join, dirname, extname, normalize, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
-import { TUNING } from '../js/tuning.js?v=197';
+import { TUNING } from '../js/tuning.js?v=198';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREFIX = '/toko-drop/';
@@ -430,7 +430,7 @@ async function drive(cdp, base) {
         return { img: /data:image\\/png/.test(cs.backgroundImage), h: r.height, w: r.width, text: l.textContent }; })()`);
       if (!logo || !logo.img || logo.h < 40 || logo.text) fail(`the title's logo is not the inlined mark (${JSON.stringify(logo)})`);
       // (v80: a run kept at a world's door puts CONTINUE between them and MENU; v85: a world reached, FROM WORLD n)
-      if (!/^ARCADE\|HARD\|(START AT\|)?CAMPAIGN\|(CONTINUE\|)?TODAY\|SETTINGS/.test(rows.join('|'))) fail(`the title is not ARCADE, HARD, (START AT,) CAMPAIGN, (CONTINUE,) TODAY, SETTINGS in that order (menu: "${menuOk}")`);   // v156; v166 DAILY became TODAY
+      if (!/^ARCADE\|HARD\|(START AT\|)?(CAMPAIGN\|(CONTINUE\|)?TODAY\|HISTORY OF TWIN-STICK|HISTORY OF TWIN-STICK\|CAMPAIGN\|(CONTINUE\|)?TODAY)\|SETTINGS/.test(rows.join('|'))) fail(`the title is not ARCADE, HARD, (START AT,) CAMPAIGN, (CONTINUE,) TODAY, HISTORY (v198; on a short screen under HARD), SETTINGS in that order (menu: "${menuOk}")`);   // v156; v166 DAILY became TODAY
       // v156: a SETTINGS row is a name and a value ("VOLUME" "25%"); read together, as a player reads the row
       const labels = `[...document.querySelectorAll('#menu .item')].map((b) => [b.querySelector('.label')?.textContent, b.querySelector('.val')?.textContent].filter(Boolean).join(' '))`;
       const clickItem = (re) => evaluate(`[...document.querySelectorAll('#menu .item')].find((b) => ${re}.test(b.querySelector('.label')?.textContent))?.click()`);

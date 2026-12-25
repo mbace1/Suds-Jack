@@ -45,6 +45,8 @@ const DESK = ['itch', 'laptop', 'desk', 'full'];   // v171: these two are a desk
 const PRE = `const t = __toko, nap = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (f) => { for (let i = 0; i < 150 && !f(); i++) await nap(100); };`;
 const SCREENS = {
   title: `t.toMenu(); await nap(300);`,
+  // v198: and with every row it can have: START AT and CONTINUE both
+  titleAll: `const H = t.ui.h, c = H.continueInfo, s = H.startAtInfo; H.continueInfo = () => ({ world: 4, score: 123450, from: 2 }); H.startAtInfo = () => ({ at: 4, reached: 9, bestFrom: 48210 }); t.toMenu(); await nap(300); H.continueInfo = c; H.startAtInfo = s;`,
   settings: `t.toMenu(); await nap(150); t.ui.openOptions(() => {}, { records: true }); await nap(250);`,
   records: `t.toMenu(); await nap(150); t.ui.h.onRecords(); await nap(250);`,
   today: `await t.loadToday(); await t.loadWeek(); t.toMenu(); await nap(150); t.ui.h.onToday(); await nap(300);`,
@@ -187,8 +189,9 @@ server.listen(0, '127.0.0.1', async () => {
     await leads('the title in two columns', 'HARD', ['ArrowRight'], 'TODAY');
     await leads('the title in two columns', 'ARCADE', ['ArrowLeft'], 'ARCADE');
     await leads('the title in two columns', 'SETTINGS', ['ArrowRight'], 'SETTINGS');
-    await leads('the title in two columns', 'ARCADE', ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown'], 'SETTINGS');   // DOWN alone still walks it all
-    await leads('the title in two columns', 'SETTINGS', ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp'], 'ARCADE');
+    await leads('the title in two columns', 'ARCADE', ['ArrowDown', 'ArrowDown'], 'HISTORY OF TWIN-STICK');   // v198: its row, under HARD where the screen is short
+    await leads('the title in two columns', 'ARCADE', ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown'], 'SETTINGS');   // DOWN alone still walks it all
+    await leads('the title in two columns', 'SETTINGS', ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp'], 'ARCADE');
     await leads('the title in two columns', 'SETTINGS', ['ArrowDown'], 'CAMPAIGN');   // off the foot of the last column: round to its head
     await show('settings');
     await leads('SETTINGS in two columns', 'VOLUME', ['ArrowRight'], 'REDUCE MOTION');
