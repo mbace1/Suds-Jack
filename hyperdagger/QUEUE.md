@@ -118,6 +118,31 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 
 ## In progress
 
+### HD-027 — The 2.0 slice: one minute of Season 1
+
+- status: In progress
+- size: L
+- blocked-by: —
+- design: the 2.0 pitch, 24 Dec 2026 — *"Pitch me 2.0 that upgrades all visuals and gameplay. Target on parity to Hyper Demon and ClusterTruck"*, then *"Continue"* to building this minute first
+
+One playable minute in its own folder, `two/`. v64 is not touched and nothing links to it. It exists to answer one question: is this the game?
+
+What it holds:
+
+1. **The hole.** Shots dig into the big one, on Mikael's own horned sculpt. The first shot that passes clean through opens a tunnel. Dash through it: the head tears open around you, you keep the speed, the dash is ready again. A hole you leave alone heals in about seven seconds.
+2. **The slam.** Dash while looking down in the air. It throws small skulls up.
+3. **Flow.** Chaining raises it, a hit or standing still drops it. It brings the next threat sooner.
+4. **The look.** One lit SDF world: light through the hole, a floor that reflects, no cubes.
+5. **The wide view, as a switch,** with a red warning for what is behind you. It was removed in v25, so it is here to be compared, not decided.
+6. **The frame rate, measured on the device** and shown at the end.
+
+Rules kept: three hits, the timer counts up, the rim holds you. The trigger shoots at once.
+
+Gates: `node hyperdagger/two/test/sim.mjs` plays the rules with bots in bare Node (a hole opens and is flown through; a dash at a closed one is a hit; a body that never moves does not finish; the same seed gives the same run), and `--prove` breaks each feature to show its check can fail. `node hyperdagger/two/test/page.cjs` drives the real page with a mouse, two thumbs and a simulated DualSense after a tap on the glass, and checks that a hole cut in the rules shows the sun on the screen.
+
+Not known until it is played: the frame rate on a real iPad, and whether it is fun. English only for now.
+
+If it is not the game, the folder is deleted and HD-026 goes ahead as written. If it is, HD-026 becomes part of finishing Season 1.
 
 ### HD-014 — Season 3 trucks become floating landspeeders
 

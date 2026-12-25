@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hyper Dagger 2.0: one minute</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="claude:search" content="A one-minute first-person action game. You stand on a small cracked lava disc, shoot skulls, dig a hole through a giant horned skull and dash through the hole so it splits around you. Plays with mouse and keys, touch or a controller. Dark red sky, low sun, bone and molten orange. Shows its frame rate at the end.">
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0304;color:#f6ede2;font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#world,#touch{position:fixed;inset:0;width:100%;height:100%;display:block}#touch{pointer-events:none}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+#time{position:absolute;left:0;right:0;top:max(8px,env(safe-area-inset-top));text-align:center;font-size:clamp(34px,6vh,54px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 14px #000a}
+#flow{position:absolute;left:50%;top:calc(max(8px,env(safe-area-inset-top)) + clamp(40px,7vh,62px));width:min(300px,44vw);margin-left:calc(min(300px,44vw)/-2);height:7px;background:#0009;border-radius:4px;overflow:hidden}#bar{height:100%;background:#ffb347;transform-origin:0 50%;transform:scaleX(0)}
+#hits{display:flex;gap:7px}#hits i{width:15px;height:15px;transform:rotate(45deg);border:2px solid #f6ede2;border-radius:2px;margin:4px;opacity:.45}#hits i.on{background:#f6ede2;opacity:1}
+#fps{position:absolute;right:max(76px,calc(env(safe-area-inset-right) + 70px));top:max(18px,env(safe-area-inset-top));font-size:14px;opacity:.85;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+#aim{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #0008}#aim.go{width:46px;height:46px;margin:-23px;background:none;border:4px solid #fff;box-shadow:0 0 18px #fff8}
+#say{position:absolute;left:0;right:0;top:22%;text-align:center;opacity:0;transition:opacity .16s;text-shadow:0 2px 16px #000c,0 0 3px #000}#say.on{opacity:1}#big{font-size:clamp(27px,5.4vh,46px);font-weight:800;line-height:1.1}#small{font-size:clamp(17px,2.7vh,23px);font-weight:600}
+button{font:inherit;color:inherit;min-height:52px;padding:0 26px;border-radius:6px;border:2px solid #f6ede2;background:none;font-weight:700;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid #ffb347;outline-offset:3px}#go{background:#f6ede2;color:#1a0806;min-width:150px;font-size:19px}
+#pause{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));min-height:44px;width:52px;padding:0;border:0;pointer-events:auto;font-size:20px;text-shadow:0 1px 6px #000}
+#card{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:max(24px,env(safe-area-inset-top)) max(6vw,20px) max(6vh,24px,env(safe-area-inset-bottom));background:linear-gradient(90deg,#0a0304e8 0,#0a0304a8 38%,#0a030400 66%);overflow:auto;touch-action:pan-y}#card[hidden]{display:none}#card>*{flex:none}
+h1{font-size:clamp(30px,5.6vw,54px);line-height:1.05;font-weight:800;margin:0;max-width:15ch;text-wrap:balance}#card[data-kind=over] h1{max-width:none}p{margin:0;max-width:52ch;font-size:18px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 18px;margin:0}dt{font-weight:700}dd{margin:0}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}#result dl{grid-template-columns:repeat(4,auto);gap:2px 30px;justify-content:start}#result dt{grid-row:2;font-weight:500;opacity:.85}#result dd{font-size:38px;font-weight:800;line-height:1.1;grid-row:1}#result p{margin-top:10px;font-size:17px}[hidden]{display:none!important}
+#load{position:fixed;left:0;right:0;bottom:12vh;text-align:center;font-size:18px}@media(max-width:520px){#result dl{gap:2px 18px}#result dd{font-size:30px}#result dt{font-size:14px}}
+@media(orientation:portrait){#card{background:linear-gradient(0deg,#0a0304f2 0,#0a0304c0 45%,#0a030400 80%)}}
+@media(max-height:430px){#card{gap:8px}h1{font-size:28px}p{font-size:16px}dl{font-size:15px}}
+</style>
+</head>
+<body>
+<canvas id="world"></canvas><canvas id="touch"></canvas>
+<div id="load">Loading</div>
+<div id="hud" hidden>
+  <div id="hits" aria-label="hits left"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div id="time">0.0</div><div id="flow"><div id="bar"></div></div><div id="fps"></div>
+  <div id="aim"></div><div id="say"><div id="big"></div><div id="small"></div></div>
+  <button id="pause" aria-label="Pause">❚❚</button>
+</div>
+<main id="card" hidden>
+  <h1 id="title"></h1>
+  <p id="goal">Last 60 seconds. You can take three hits. Shots dig into the big ones: when you see light through one, dash at it.</p>
+  <dl id="hands"></dl>
+  <div id="result" hidden><dl><dd id="rHoles"></dd><dt>holes flown</dt><dd id="rSkulls"></dd><dt>skulls</dt><dd id="rAir"></dd><dt>in the air</dt><dd id="rFlow"></dd><dt>best flow</dt></dl><p><span id="rFps"></span><br><span id="rPic"></span></p></div>
+  <div class="row"><button id="go">Start</button><button id="view">View: normal</button></div>
+</main>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
