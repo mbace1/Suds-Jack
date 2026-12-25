@@ -1,7 +1,8 @@
 """THE ZOMBIES OF NIGHT (v4.5): people in the coats of the owner's own street (scenes/street/street.webp: the
 navy jacket, the long coat, the brown one, the cream one), who have been awake since Thursday. The same flat
 shapes and colours, bent: a spine that has given up, a head that hangs, arms that hang from it. Lit by the
-street's own lamp (night_street.py). No wounds, no blood: they are tired.
+street's own lamp (night_street.py). No wounds, no blood: they are tired,
+and (owner, v4.6) their cheeks have caved in and their clothes are coming apart.
 `python3 -I tools/night_zombies.py [outdir]` writes scenes/street/zombie-<name>-night.webp, all facing right."""
 import math
 import os
@@ -37,7 +38,32 @@ def lerp(table, t):
     return table[-1][1]
 
 
-def zombie(coat, legs, hair, skin, lean, head, hem, foot=(0, 9), long_hair=False, hood=False, reach=0, one_shoe=False, tall=1.0):
+def worn(im, box, spots, coat, skin, K=K):
+    """a hole shows the lining, a patch is from another coat, a stain is only darker; all of it stays on the cloth"""
+    cloth = np.asarray(im)[..., :3].astype(int)
+    d = ImageDraw.Draw(im)
+    for kind, x, y, s in spots:
+        X, Y = int(x * K), int(y * K)
+        if not (0 <= Y < cloth.shape[0] and 0 <= X < cloth.shape[1]):
+            continue
+        c = cloth[Y, X]
+        if kind == 'hole':                               # a slit that has opened: narrow, crooked, a thread still across it
+            tear = lambda k: [(X + u * s * K * k, Y + v * s * K * k) for u, v in ((-.15, -1.25), (.35, -.7), (.6, .1), (.3, .55), (.5, 1.2), (-.1, .9), (-.5, .35), (-.3, -.2), (-.55, -.6))]
+            d.polygon(tear(1.3), fill=(*[int(v * .66) for v in c], 255))
+            d.polygon(tear(1), fill=(*[int(v * .8) for v in skin], 255) if box else (*[int(v * .3) for v in c], 255))
+            d.line([X - s * K * .6, Y - s * K * .05, X + s * K * .7, Y + s * K * .2], fill=(*[int(v * .75) for v in c], 255), width=int(.7 * K))
+        elif kind == 'patch':
+            q = [(-1, -.9), (1, -1), (.9, 1), (-1.05, .85)]
+            d.polygon([(X + u * s * K, Y + v * s * K) for u, v in q], fill=(*[int(min(255, v * .5 + 62)) for v in c[::-1]], 255))
+            for u, v in q:
+                d.line([X + u * s * K * .8, Y + v * s * K * .8, X + u * s * K * 1.25, Y + v * s * K * 1.25], fill=(*[int(v * .5) for v in c], 255), width=int(.7 * K))
+        else:
+            for u, v, k in ((0, 0, 1), (.7, .5, .6), (-.5, .8, .55), (.15, 1.5, .4)):   # it ran
+                a, b = X + u * s * K, Y + v * s * K
+                d.ellipse([a - s * K * k, b - s * K * k * .8, a + s * K * k, b + s * K * k * .8], fill=(*[int(v * .86) for v in c], 255))
+
+
+def zombie(coat, legs, hair, skin, lean, head, hem, foot=(0, 9), long_hair=False, hood=False, reach=0, one_shoe=False, tall=1.0, wear=(), rags=6):
     im = Image.new('RGBA', (W * K, H * K))
     d = ImageDraw.Draw(im)
     shade = lambda c, k: tuple(int(max(0, min(255, v * k))) for v in c)
@@ -50,6 +76,7 @@ def zombie(coat, legs, hair, skin, lean, head, hem, foot=(0, 9), long_hair=False
         x0, x1, x2 = hx + 2 - k * 4, hx + knee + dx * .6, hx - 1 + dx - k * 2
         y1 = (hy + base) / 2 + 2
         P([(x0 - 8, hy), (x0 + 8, hy), (x1 + 6.5, y1), (x2 + 5, base - 6), (x2 - 5, base - 6), (x1 - 7, y1)], c)
+        P([(x2 - 5.4, base - 7), (x2 + 5.2, base - 7), (x2 + 5.6, base - 4.4), (x2 + 3, base - 6), (x2 + 1.4, base - 2.8), (x2 - 1, base - 5.6), (x2 - 3, base - 3), (x2 - 5.8, base - 5)], shade(c, .8))
         shoe = (38, 26, 20) if not (one_shoe and k) else skin
         P([(x2 - 6, base - 8), (x2 + 5, base - 8), (x2 + 9, base - 4), (x2 + 15, base - 1.5), (x2 + 15, base), (x2 - 6, base)], shoe)
     # the spine: from the hip up, turning forward all the way
@@ -63,6 +90,7 @@ def zombie(coat, legs, hair, skin, lean, head, hem, foot=(0, 9), long_hair=False
     back, front = strip(pts, w)
     sx, sy = pts[int(n * .8)]                            # the shoulder
     a1 = math.radians(lean * 1.2)
+    frayed = []
     # the far arm hangs behind the coat
     def arm(ox, c, out):
         ax, ay = sx + ox, sy + 1
@@ -70,14 +98,17 @@ def zombie(coat, legs, hair, skin, lean, head, hem, foot=(0, 9), long_hair=False
         wx, wy = ex + 1 + out, ey + 24 - abs(out) * .5
         P([(ax - 7, ay), (ax + 7, ay - 1), (ex + 6, ey), (wx + 5, wy), (wx - 5, wy + 1), (ex - 6.5, ey)], c)
         E(ax, ay, 7.2, 7, c)
+        frayed.append(([(wx - 5, wy - .5), (wx + 5, wy - 1.5), (wx + 5.4, wy + 2.5), (wx + 3, wy + .6), (wx + 1.4, wy + 4.4), (wx - .6, wy + .8), (wx - 2.6, wy + 3.6), (wx - 5.4, wy + 1.6)], c))
         P([(wx - 3.6, wy), (wx + 3.8, wy), (wx + 4.4, wy + 7), (wx + 1.5, wy + 13), (wx - .5, wy + 9), (wx - 2.4, wy + 12.5), (wx - 4, wy + 6)], skin)
+        P(*frayed.pop())
     arm(5, shade(coat, .62), reach + 3)
     # the coat's skirt, then the coat, the back of it in the dark
-    P([(hx - 15, hy - 6), (hx + 14, hy - 5), (hx + 16, hy + hem), (hx + 3, hy + hem + 3), (hx - 17, hy + hem)], coat)
+    hemline = [(hx + 16 - 33 * k / rags / 2, hy + hem + (0 if k % 2 else 5.5 - 2.6 * ((k // 2) % 3))) for k in range(rags * 2 + 1)]
+    P([(hx - 15, hy - 6), (hx + 14, hy - 5)] + hemline, coat)
     P(back + front[::-1], coat)
     P(back + [(p[0] - (p[0] - q[0]) * .35, p[1] - (p[1] - q[1]) * .35) for p, q in zip(pts, back)][::-1], shade(coat, .74))
     E(hx - 4, hy - 2, 12, 9, shade(coat, .74)) if lean > 60 else None
-    P([(hx - 15, hy - 6), (hx - 5, hy - 6), (hx - 5, hy + hem + 2), (hx - 17, hy + hem)], shade(coat, .74))
+    P([(hx - 15, hy - 6), (hx - 5, hy - 6), (hx - 5, hy + hem - 1), (hx - 8, hy + hem + 3), (hx - 11, hy + hem - 1), (hx - 17, hy + hem)], shade(coat, .74))
     # the head hangs from the neck, on its own angle
     nx, ny = pts[-1]
     h = math.radians(head)
@@ -85,10 +116,13 @@ def zombie(coat, legs, hair, skin, lean, head, hem, foot=(0, 9), long_hair=False
     def at(u, v):                                        # u: towards the face, v: towards the crown
         return cx + u * math.cos(h) + v * math.sin(h), cy + u * math.sin(h) - v * math.cos(h)
     P([at(-4, -16), at(5, -15), at(6, -4), at(-5, -4)], shade(skin, .8))
-    face = [at(-7, 9), at(5, 10), at(9, 5), at(9.4, 1.6), at(12.4, -1.8), at(9.2, -3), at(9.6, -6), at(6.4, -10.5), at(1, -9), at(-6, -5)]
+    face = [at(-7, 9), at(5, 10), at(9, 5), at(9.2, 1.8), at(12.6, -1.6), at(9, -2.8), at(7.4, -4.6), at(9.2, -6.2), at(8.2, -7.6), at(8.4, -10.4), at(5.6, -11.6), at(1.6, -9), at(-3.4, -4), at(-6, -2)]
     P(face, skin)
-    P([at(4.2, 2.6), at(9, 2), at(8.8, -.6), at(4.6, -.4)], shade(skin, .55))           # the eye, sunk
-    P([at(5.4, -6.4), at(9, -5.6), at(8.6, -8.4), at(5.6, -7.9)], (60, 34, 38))           # the mouth, open
+    P([at(-2.6, -1), at(1.6, -2), at(6, -2.4), at(7.2, -4.6), at(5.6, -7), at(4.4, -9.4), at(1.4, -8)], shade(skin, .58))      # the cheek, gone in
+    P([at(-.4, -2.6), at(4.8, -3.4), at(5.4, -5), at(3.4, -7.4)], shade(skin, .4))
+    P([at(-2, 0), at(2.4, .2), at(6.6, -1.2), at(6.2, -2.2), at(1.8, -1.6), at(-2.6, -1)], shade(skin, 1.12))                   # the bone over it
+    P([at(4.2, 3), at(8.9, 2.8), at(9, -.2), at(5.6, -.6)], shade(skin, .4))                                                  # the eye, sunk
+    P([at(5.8, -6.6), at(9.1, -6), at(8.6, -8.2), at(6, -7.9)], (48, 26, 32))                                                   # the mouth, open
     if hood:
         P([at(-13, 4), at(-9, 12), at(-1, 15), at(8, 12.5), at(9.5, 8), at(3, 7), at(1.5, -3), at(4, -13), at(-6, -16), at(-13, -8)], coat)
         P([at(-13, 4), at(-9, 12), at(-4, 13.6), at(-6, 3), at(-6, -16), at(-13, -8)], shade(coat, .74))
@@ -100,6 +134,8 @@ def zombie(coat, legs, hair, skin, lean, head, hem, foot=(0, 9), long_hair=False
             P([(ax - 1, ay - 3), (bx + 2, by - 4), (bx + 2.4, by + 17), (bx - 3, by + 26), ((ax + bx) / 2, max(ay, by) + 21), (ax + 2, ay + 22), (ax - 1.6, ay + 12)], hair)
     arm(0, shade(coat, 1.08), reach)
     d.line([((sx - 7) * K, (sy + 2) * K), ((sx - 4) * K, (sy + 27) * K)], fill=(*shade(coat, .6), 255), width=int(.9 * K))
+    for bare in (False, True):
+        worn(im, bare, [w[1:] for w in wear if w[0] == bare], coat, skin)
     im = im.resize((W, H), Image.LANCZOS)
     under = Image.new('RGBA', (W, H))                    # what they stand in: the lamp is behind them, to the right
     ImageDraw.Draw(under).ellipse([10, 186, 84, 197], fill=(8, 8, 22, 120))
@@ -112,11 +148,11 @@ DARK, JEANS, EARTH = (40, 42, 50), (36, 56, 88), (66, 54, 42)
 PALE, SALLOW, ASH = (206, 208, 178), (196, 184, 142), (142, 126, 104)
 CAST = {
     # the fold, the reach, the long hair, the hood, the one shoe
-    'fold':  dict(coat=BROWN, legs=JEANS, hair=(74, 46, 28), skin=SALLOW, lean=78, head=165, hem=8, foot=(0, 12)),
-    'coat':  dict(coat=LONG, legs=DARK, hair=(98, 60, 34), skin=PALE, lean=34, head=88, hem=34, foot=(-3, 10), reach=5),
-    'hair':  dict(coat=CREAM, legs=JEANS, hair=(58, 36, 28), skin=PALE, lean=52, head=128, hem=22, foot=(0, 9), long_hair=True),
-    'hood':  dict(coat=GREY, legs=DARK, hair=(40, 30, 28), skin=ASH, lean=24, head=60, hem=10, foot=(-4, 13), hood=True, reach=10),
-    'shoe':  dict(coat=WINE, legs=EARTH, hair=(150, 140, 126), skin=SALLOW, lean=44, head=112, hem=9, foot=(1, 11), one_shoe=True),
+    'fold':  dict(coat=BROWN, legs=JEANS, hair=(74, 46, 28), skin=SALLOW, lean=78, head=165, hem=8, foot=(0, 12), wear=[(0, 'hole', 76, 98, 3.2), (0, 'stain', 60, 104, 4), (1, 'hole', 66, 152, 3.6)]),
+    'coat':  dict(coat=LONG, legs=DARK, hair=(98, 60, 34), skin=PALE, lean=34, head=88, hem=34, foot=(-3, 10), reach=5, wear=[(0, 'patch', 66, 120, 4.4), (0, 'stain', 72, 92, 4)]),
+    'hair':  dict(coat=CREAM, legs=JEANS, hair=(58, 36, 28), skin=PALE, lean=52, head=128, hem=22, foot=(0, 9), long_hair=True, wear=[(0, 'stain', 68, 104, 5), (0, 'hole', 60, 126, 3.4)]),
+    'hood':  dict(coat=GREY, legs=DARK, hair=(40, 30, 28), skin=ASH, lean=24, head=60, hem=10, foot=(-4, 13), hood=True, reach=10, wear=[(0, 'hole', 64, 106, 3.4), (1, 'hole', 65, 150, 4)]),
+    'shoe':  dict(coat=WINE, legs=EARTH, hair=(150, 140, 126), skin=SALLOW, lean=44, head=112, hem=9, foot=(1, 11), one_shoe=True, wear=[(0, 'patch', 68, 100, 4.2), (0, 'stain', 74, 84, 3.6), (0, 'hole', 58, 116, 3)]),
 }
 
 
