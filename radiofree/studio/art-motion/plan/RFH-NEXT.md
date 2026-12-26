@@ -1971,3 +1971,8 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **WHO HAS THE KEY? (Finnish shelters):** the same care. The subject is now serious news. Only as plain public service, and only after a new look at the copy.
 - **Not affected:** All You Can Hear, Not Yet Listed (both on hold by the owner, 18 Dec), Count the Trees.
 - **To pitch now:** 1. "The Same Drawing" (Lahti): one drawing, blacked out at one desk, open at the next. Read at source, both replies known, quiet and harmless this week. **First choice.** 2. The four states against nine AI developers: wait for the answers due on 30 Dec, and read the filing first (riag.ri.gov is blocked from this session).
+
+## 26 Dec 2026, 17:16 check
+- **To pitch now, in this order:** 1. **"One Memory Stick" (Kela):** new, see HS-SCOUT.md, same date. Read at Yle. One object, no crowd, no war. 2. "The Same Drawing" (Lahti). 3. Marana, Arizona ("The rule cost $350 million"): new, see GLOBAL-SCOUT.md, not read at source yet. 4. The four states: after the answers of 30 Dec.
+- **Waiting for the owner (asked this morning, no answer yet):** hold Be Prepared? retire Field Trip? make stills for "The Same Drawing"? POSTED.md is unchanged, so **Be Prepared is still marked NOW and the bot may post it when it comes back tonight.**
+- **Nothing found that makes a posted film wrong.** All You Can Hear and Not Yet Listed: still on hold, nothing contradicts them.

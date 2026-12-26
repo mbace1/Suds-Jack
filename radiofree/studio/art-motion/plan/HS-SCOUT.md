@@ -2103,3 +2103,17 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **Lahti, "The Same Drawing":** no ruling and no new item found. The pitch stands.
 - **Herttoniemi:** permit still being processed (City page, undated). **Shelters:** nothing new found.
 - **Finnish sweep:** seventeen searches run with the standing terms and the Kela, Vero, police, Ombudsman, Muhos, Kajaani and Lahti terms. No new Trade Secret–type story dated 24–26 Dec. The holidays and the missile fill the news.
+
+## 26 Dec 2026, 17:16 check (Yle READ at source, the rest search summaries)
+- **NEW CANDIDATE, AND A GOOD ONE: Kela's one memory stick** (Yle, 1 June 2026, yle.fi/a/74-20229199, READ; Verkkouutiset has the same story, summary only). Missed in June.
+  - On 1 Feb 2025 a person asked Kela's Tampere office for records, on a memory stick. The legal limit for an answer is one month.
+  - Kela told the Ombudsman that the office had no encrypted stick to use, because the last person to borrow it had not brought it back. A new one was ordered in March 2025. It arrived in March 2026.
+  - The records were sent on 26 March 2026, after the Ombudsman had asked about it. That is almost 14 months.
+  - Deputy Ombudsman Mikko Sarja: a reprimand. The conduct was "erityisen moitittavana" (especially blameworthy). Kela could have offered another way, asked its other offices for a spare, or bought one elsewhere.
+  - **Kela's side:** supplier trouble and a change of supplier. Kela apologised (Verkkouutiset, summary only: confirm).
+  - **Why it fits:** true, documented, harmless this week, aimed at a procedure and not at a person, and it is one small object. **Before a script:** find the decision itself at oikeusasiamies.fi or Finlex (record number not found yet), confirm the apology, and check whether Kela has changed its rule since.
+- **The missile of 23 Dec, updated (yle.fi/a/74-20263911 and 74-20264051, READ):** shot down at **Pyhäjärvi**. The depot it was flying towards is at Haapajärvi. Finnish and Russian border authorities will meet early next week. Russia has answered Finland's contact, but the answer is not public. Minister Häkkänen: a wrong turn or a mistake is possible, nothing is ruled out. A member of parliament asks why no public warning was given.
+- **Porvoo, 25 Dec (yle.fi/a/74-20264043, READ):** the aircraft was a Russian Antonov An-124 transport plane, for about two minutes. The Border Guard has opened a pre-trial investigation.
+- **Still not a film.** Next official news: early next week.
+- **Lahti ("The Same Drawing"), Muhos, Kajaani, Herttoniemi, shelters:** nothing new found.
+- **Reactions:** no visible reader reaction in search. **Pattern:** the stories that suit us best this week are old, small and fully documented. Search "apulaisoikeusasiamies huomautus" at every check from now on.
