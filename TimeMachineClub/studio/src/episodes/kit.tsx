@@ -9,9 +9,9 @@ import N from './puppetN.json';
 export const GREEN = '#12783a', RED = '#ff4b3a';
 /** a real picture, full screen. (cx, cy) is the point of the picture that sits in the middle of the frame, 0..1; z = 1 fills the height */
 /** Toko in the picture: a see-through film from workshop/cameo.py. (u, v) is the point of the painting where his feet (or the edge he sits on, a little higher) are, s his size */
-export type InPic = {dir: string; T: number; t0: number; u: number; v: number; s: number; tone?: string; fade?: number};
+export type InPic = {dir: string; T: number; t0: number; u: number; v: number; s: number; tone?: string; fade?: number; soft?: boolean};
 const Inside: React.FC<{q: InPic; x: number; y: number; W: number; H: number}> = ({q, x, y, W, H}) => { const n = (N as Record<string, number>)[q.dir] ?? 0, i = Math.floor((q.T - q.t0) * 24 + 1e-4); if (i < 0 || !n) return null; const k = (q.s * H) / 1920;
-  return <Img src={staticFile(`${q.dir}/${String(Math.min(n - 1, i)).padStart(3, '0')}.webp`)} style={{position: 'absolute', left: x + q.u * W - 540 * k, top: y + q.v * H - 1440 * k, width: 1080 * k, height: 1920 * k, filter: q.tone}} />; };
+  return <Img src={staticFile(`${q.dir}/${String(Math.min(n - 1, i)).padStart(3, '0')}.webp`)} style={{position: 'absolute', left: x + q.u * W - 540 * k, top: y + q.v * H - 1440 * k, width: 1080 * k, height: 1920 * k, filter: q.tone, maskImage: q.soft ? 'linear-gradient(90deg, #000 70%, transparent 97%)' : undefined}} />; };
 /** the same Toko on the screen itself: (x, y) is where his feet are (or, when he sits, a point .36 of him under the seat), s his size */
 export const Stand: React.FC<{dir: string; T: number; t0: number; x: number; y: number; s: number; tone?: string}> = ({x, y, s, ...q}) => <Inside q={{...q, u: 0, v: 0, s}} x={x} y={y} W={1080} H={1920} />;
 export const Pic: React.FC<{src: string; w: number; h: number; a: [number, number, number]; b: [number, number, number]; k: number; dim?: number; toko?: InPic; under?: React.ReactNode; children?: React.ReactNode}> = ({src, w, h, a, b, k, dim = 0, toko, under, children}) => {

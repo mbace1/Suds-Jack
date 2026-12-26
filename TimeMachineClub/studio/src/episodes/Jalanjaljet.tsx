@@ -24,12 +24,12 @@ export const Jalanjaljet: React.FC<{tl: ETL | null}> = ({tl}) => {
     [c[6], <Pic key="6" src={D + 'polku/000.jpg'} {...PO} k={seg(T, c[6], c[7])}>{cap(1500)}</Pic>],
     [c[7], <Shot key="7" dir={D + 'siemen'} T={T} t0={c[7]} t1={seed} at={[0.55, 0.55]} b={1.14}>{cap(1620)}</Shot>],
     [seed, <Shot key="8" dir={D + 'itse'} T={T} t0={seed} t1={c[9]} at={[0.5, 0.55]} b={1.12}><Age k={springT(T - w(8, 'ikä'), 0.5, 12)} />{cap(1560)}</Shot>],
-    [c[9], <Pic key="9" src={D + 'lapset/000.jpg'} {...KA} k={seg(T, c[9], c[10])} toko={{dir: D + 'epaily', T, t0: c[9] - 0.2, ...KT}}>{cap(330)}</Pic>],
+    [c[9], <Pic key="9" src={A + 'dyynit.jpg'} {...KA} k={seg(T, c[9], c[10])} toko={{dir: D + 'epaily', T, t0: c[9] - 0.2, ...KT}}>{cap(330)}</Pic>],
     [c[10], <Shot key="10" dir={D + 'hyppy'} T={T} t0={c[10]} t1={cE} at={[0.5, 0.6]} b={1.05}>{cap(1640)}</Shot>],
     [cE, <Shot key="e" dir={D + 'hyppy'} T={T} t0={c[10]} t1={cE} at={[0.5, 0.6]} b={1.05}><Goodbye tl={tl} T={T} src="Lähteet: Bennett 2021, Pigati 2023, NPS" /></Shot>],
   ];
   return <AbsoluteFill style={{background: P.ink}}><Seq T={T} scenes={scenes} /><Audio src={staticFile(`${tl.id}/mix.wav`)} /></AbsoluteFill>;
 };
 type PV = {w: number; h: number; a: V3; b: V3};
-const J = {w: 3840, h: 2160}, DU: PV = {w: 1920, h: 2560, a: [0.5, 0.45, 1.0], b: [0.5, 0.52, 1.12]}, SH: PV = {...J, a: [0.60, 0.5, 1.0], b: [0.42, 0.62, 1.14]}, MA: PV = {w: 1920, h: 1272, a: [0.30, 0.5, 1.0], b: [0.46, 0.45, 1.12]}, SL: PV = {w: 1920, h: 963, a: [0.42, 0.5, 1.0], b: [0.62, 0.42, 1.14]}, PR: PV = {w: 1080, h: 1920, a: [0.5, 0.42, 1.02], b: [0.45, 0.62, 1.22]}, PO: PV = {w: 1080, h: 1920, a: [0.5, 0.35, 1.18], b: [0.5, 0.62, 1.10]}, KT = {u: 0.60, v: 0.86, s: 0.62};
-const KA: PV = {w: 1080, h: 1920, a: [0.5, 0.5, 1.0], b: [0.55, 0.55, 1.1]}, JL = 'Järvi jääkaudella. Kansallispuiston maalaus (NPS)';
+const J = {w: 3840, h: 2160}, DU: PV = {w: 1920, h: 2560, a: [0.5, 0.45, 1.0], b: [0.5, 0.52, 1.12]}, SH: PV = {...J, a: [0.60, 0.5, 1.0], b: [0.42, 0.62, 1.14]}, MA: PV = {w: 1920, h: 1272, a: [0.30, 0.5, 1.0], b: [0.46, 0.45, 1.12]}, SL: PV = {w: 1920, h: 963, a: [0.42, 0.5, 1.0], b: [0.62, 0.42, 1.14]}, PR: PV = {w: 1080, h: 1920, a: [0.5, 0.42, 1.02], b: [0.45, 0.62, 1.22]}, PO: PV = {w: 1080, h: 1920, a: [0.5, 0.35, 1.18], b: [0.5, 0.62, 1.10]}, KT = {u: 0.255, v: 0.745, s: 0.62, soft: true};
+const KA: PV = {w: 1920, h: 2560, a: [0.34, 0.5, 1.0], b: [0.30, 0.56, 1.12]}, JL = 'Järvi jääkaudella. Kansallispuiston maalaus (NPS)';

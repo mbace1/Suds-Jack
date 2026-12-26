@@ -49,6 +49,10 @@ vend = OLD["voice_end"] if OLD else pos - GAP; total = round(vend + 0.8 + 3.0, 2
 vo = np.zeros(int((total + 1) * SR), np.float32)
 for st, y in zip(sent, clips): k = int(st["s"] * SR); vo[k:k + len(y)] += y
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", f"{W}/voice.wav"], input=vo.tobytes(), check=True)
+i = 1      # "20 000" is one word on the screen
+while i < len(words):
+    if __import__("re").fullmatch(r"\d{3}\W?", words[i]["w"]) and __import__("re").fullmatch(r"[\d\u00a0]{1,7}", words[i - 1]["w"]) and words[i]["sent"] == words[i - 1]["sent"]: x = words.pop(i); words[i - 1].update(w=words[i - 1]["w"] + "\u00a0" + x["w"], e=x["e"], hl=words[i - 1]["hl"] or x["hl"])
+    else: i += 1
 tl = dict(id=ID, lang=L, sentences=sent, words=words, voice_end=round(vend, 3), end=round(vend + 0.8, 3), total=total, frames=int(total * 60))
 json.dump(tl, open(f"{OUT}/timeline.json", "w"), ensure_ascii=False, indent=1)
 print(ID, "total", total, "sentences", [round(x["s"], 2) for x in sent])

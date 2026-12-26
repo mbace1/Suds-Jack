@@ -31,7 +31,7 @@ The owner on the first cuts: "static and hands mostly weird … if you don't cha
 
 **The movement follows the narration.** Every shot asks `Cue` when a word is said, so after a new recording: `ep_prep.py`, then render again. Every shot writes `cues.json` (taps, steps, strokes), and `pipeline/ep_audio.py` puts the sounds there.
 
-One shot: `./go.sh g13.py peto $PWD/out/f13_v3/peto 72 6` (size in percent, samples; then first, last, step). Quick look at many: `./prev.sh 12 g13:peto g14:ovi` (every 12th picture, tiny). All of them: lines `g13.py peto f13_v3 0 999 1` in a file, then `./work.sh <file>`: two at a time, finished pictures are skipped. Then `./toedit.sh`. About 4.5 s a picture on four cores, 70 to 80 minutes a film.
+One shot: `./go.sh g13.py peto $PWD/out/f13_v3/peto 72 6` (size in percent, samples; then first, last, step). Quick look at many: `./prev.sh 12 g13:peto g14:ovi` (every 12th picture, tiny). All of them: lines `g13.py peto f13_v3 0 999 1` in a file, then `./work.sh <file>`: two at a time, finished pictures are skipped. Then `./toedit.sh`, and `softshadow.py <ep..>` (his shadow fades out inside a painting; ep02 also `retouch.py`). About 4.5 s a picture on four cores, 70 to 80 minutes a film.
 `tex/` is made by `texprep.py` and `leaves.py` from the old pictures; it also needs `penny.png`, `penny2.png` (the two coins, cropped to the edge, 900 px), `horse.png` (`onfim.jpg` cropped to 538,36,832,152), `kaarle.jpg` (cropped to 14,14,946,1230) and `libre-caslon-text.ttf` (npm `@fontsource/libre-caslon-text`).
 The finished pictures go to `studio/public/ep12s/<shot>/000.jpg …`; `studio/src/episodes/puppet.tsx` shows them.
 
