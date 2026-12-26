@@ -19,7 +19,7 @@
 | 5 | 08 | Luuluistimet | 26 Dec 2026 | | | | | | |
 | 5 | 09 | Tulivuoribetoni | 26 Dec 2026 | | | | | | |
 | 6 | 10 | Vesikello | 26 Dec 2026 | | | | | | |
-| 6 | 11 | Ötzin reppu | | | | | | | |
+| 6 | 11 | Ötzin reppu | 26 Dec 2026 | | | | | | |
 | 7 | 01 | Muumiot | | | | | | | |
 | 7 | 02 | Jääkauden jalanjäljet | | | | | | | |
 
