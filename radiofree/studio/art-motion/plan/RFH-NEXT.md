@@ -1964,3 +1964,10 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **Field Trip stays on hold.** The object has been found, but its origin is open, and the first reports now disagree with each other. See HS-SCOUT.md, same date.
 - **Count the Trees:** nothing in the film is known to be wrong, but the supervising agency has now answered the Ombudsman (14 Dec). Read it before any new copy about Muhos.
 - **For Saturday 26 Dec:** pitch "The Same Drawing" (Lahti) and the four-states suit. Answers in the suit are due by 30 Dec.
+
+## 26 Dec 2026, 07:16 check (RFH's pause ends this evening)
+- **FIELD TRIP (Lavansaari) SHOULD BE RETIRED, not just held.** Finland shot down a Russian cruise missile on 23 Dec, and a Russian military aircraft is suspected of crossing into Finnish airspace on 25 Dec (Yle, READ; see HS-SCOUT.md). A light film about a Russian island is wrong now and will stay wrong for a long time. It was never approved or posted. Owner to decide.
+- **BE PREPARED (approved 2 Dec, marked NOW, never logged as posted): ask the owner before the bot comes back tonight.** Its facts hold, and it is about American bunker sellers, not Finland. But a joke about people preparing for the worst, from a channel named after Helsinki, three days after a missile over Finland, may read as mocking people here. The owner approved it before this happened. POSTED.md is not changed until the owner says so.
+- **WHO HAS THE KEY? (Finnish shelters):** the same care. The subject is now serious news. Only as plain public service, and only after a new look at the copy.
+- **Not affected:** All You Can Hear, Not Yet Listed (both on hold by the owner, 18 Dec), Count the Trees.
+- **To pitch now:** 1. "The Same Drawing" (Lahti): one drawing, blacked out at one desk, open at the next. Read at source, both replies known, quiet and harmless this week. **First choice.** 2. The four states against nine AI developers: wait for the answers due on 30 Dec, and read the filing first (riag.ri.gov is blocked from this session).
