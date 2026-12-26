@@ -12,9 +12,9 @@
 | 1 | 12 | Herättäjä | 25 Dec 2026 | 25 Dec 2026 | | | | | |
 | 2 | 14 | 30. helmikuuta | 26 Dec 2026 | 26 Dec 2026 | | | | | |
 | 2 | 03 | Kuume | 26 Dec 2026 | 26 Dec 2026 | | | | | |
-| 3 | 04 | Verkko | in work | | | | | | |
-| 3 | 05 | Tietokone meren pohjassa | in work | | | | | | |
-| 4 | 06 | Lohikäärmehälytin | | | | | | | |
+| 3 | 04 | Verkko | 26 Dec 2026 | | | | | | |
+| 3 | 05 | Tietokone meren pohjassa | 26 Dec 2026 | | | | | | |
+| 4 | 06 | Lohikäärmehälytin | 26 Dec 2026 | | | | | | |
 | 4 | 07 | Turha höyrykone | | | | | | | |
 | 5 | 08 | Luuluistimet | | | | | | | |
 | 5 | 09 | Tulivuoribetoni | | | | | | | |

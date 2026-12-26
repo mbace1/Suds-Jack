@@ -5,6 +5,8 @@ import type {Data} from './lib';
 import {KidReel} from './reel/Reel';
 import {KidReelV2} from './reel/ReelV2';
 import {Ep1, Ep2} from './episodes/Episodes';
+import {Muumiot} from './episodes/Muumiot';
+import {Jalanjaljet} from './episodes/Jalanjaljet';
 import {Ep3} from './episodes/Kuume';
 import {Ep4} from './episodes/Verkko';
 import {Ep5} from './episodes/Antikythera';
@@ -34,9 +36,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="kid-reel" component={KidReel as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcReel as any} />
     <Composition id="kid-reel-v2" component={KidReelV2 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcReel2 as any} />
     <Composition id="ep01-en" component={Ep1 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep01_en') as any} />
-    <Composition id="ep01-fi" component={Ep1 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep01_fi') as any} />
+    <Composition id="ep01-fi" component={Muumiot as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep01_fi') as any} />
     <Composition id="ep02-en" component={Ep2 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep02_en') as any} />
-    <Composition id="ep02-fi" component={Ep2 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep02_fi') as any} />
+    <Composition id="ep02-fi" component={Jalanjaljet as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep02_fi') as any} />
     <Composition id="ep01-ja" component={Ep1 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep01_ja') as any} />
     <Composition id="ep02-ja" component={Ep2 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep02_ja') as any} />
     <Composition id="ep03-fi" component={Ep3 as any} width={1080} height={1920} fps={60} durationInFrames={600} defaultProps={{tl: null}} calculateMetadata={calcEp('ep03_fi') as any} />
