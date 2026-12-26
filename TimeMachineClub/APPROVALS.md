@@ -20,7 +20,7 @@
 | 5 | 09 | Tulivuoribetoni | 26 Dec 2026 | | | | | | |
 | 6 | 10 | Vesikello | 26 Dec 2026 | | | | | | |
 | 6 | 11 | Ötzin reppu | 26 Dec 2026 | | | | | | |
-| 7 | 01 | Muumiot | | | | | | | |
+| 7 | 01 | Muumiot | 26 Dec 2026 | | | | | | |
 | 7 | 02 | Jääkauden jalanjäljet | | | | | | | |
 
 Known to settle before posting: ep03 a licence check of each picture; ep04 a question to Museovirasto about Pälsi's 1914 photographs; ep05 and ep09 name the photographer in the post (CC BY 4.0); ep12 read one source page.

@@ -47,8 +47,10 @@ def play_pitched(bank, m, dur, vel=1.0, scoop=0.0, release=0.35, skip=0.0, rever
     z = rate_play(y, rt); z = z[:nout]
     return z * env_ar(len(z), 0.004 if not reverse else dur * 0.9, release) * vel
 _hits = {}
+ALIAS = {"Claves1_Hit": ("LogDrumHi_MedM", 1.55), "Quinto-Tap1": ("Tumba-HitN", 1.5), "Quinto-HitN": ("Tumba-HitN", 1.4), "Conga-Tap1": ("Tumba-HitN", 0.8)}      # these are not in our small set of samples: the log drum and the low skin, tuned, stand in for them
 def hit(prefix, idx=0, vel=1.0, ratio=1.0, dur=None):
     fs = _hits.setdefault(prefix, sorted(glob.glob(os.path.join(VS, prefix + "*.wav"))))
+    if not fs and prefix in ALIAS: return hit(ALIAS[prefix][0], idx, vel, ratio * ALIAS[prefix][1], dur)
     y = load(fs[idx % len(fs)])
     if ratio != 1.0: y = np.interp(np.arange(0, len(y) - 1, ratio), np.arange(len(y)), y).astype(np.float32)
     if dur: y = y[:int(dur * SR)] * env_ar(min(len(y), int(dur * SR)), 0, 0.1)

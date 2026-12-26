@@ -128,7 +128,7 @@ if S == 'hyppy':      # after the rain, in the yard at home
     def fn(i, t): T.act(f, t, s_=k); X.shot(i, 'a', lambda: (water(wt, t, hits, PX, PY, -.014, 1.05, .62), splash(t, hits, PX, PY, dr, -.008)), split=False, ground=(1.3, .75, 0), pad=.045)
     X.run(fn, AR)
 if S in ('lapset', 'polku'):      # one picture each: the children's prints all over; and the grown-up's, with the small ones beside them now and then, where the child was put down
-    X = Film('ep02', OUT, PCT, SAMP, 0, .03, toko=False, plate_samp=40, tail=0); world((.42, .56, .82), .55); sunl((.62, -.62, -.50), 5.2, (1, .84, .60)); PLA = ((.50, .36, .22), (.120, .068, .036)); r = random.Random(3 if S == 'lapset' else 4); P = []
+    X = Film('ep02', OUT, PCT, SAMP, 0, .03, toko=False, plate_samp=40, tail=0); world((.62, .66, .74), .80); sunl((.62, -.62, -.88), 4.5, (1, .85, .62), 8); PLA = ((.50, .36, .22), (.165, .098, .054)); r = random.Random(3 if S == 'lapset' else 4); P = []
     if S == 'lapset':
         for L, x, y, a, n in ((.30, -.62, 2.1, 10, 7), (.24, .50, 1.9, -12, 8), (.19, -.30, -.95, 168, 7)):
             for j in range(n): q = RD(a + r.uniform(-7, 7) + 9 * math.sin(j)); s_ = 1 if j % 2 else -1; x += .30 * math.sin(q) * L / .24; y -= .33 * math.cos(q) * L / .24; P.append((x + s_ * .075 * math.cos(q), y + s_ * .075 * math.sin(q), s_, q, L))
@@ -139,4 +139,4 @@ if S in ('lapset', 'polku'):      # one picture each: the children's prints all 
         for j in range(5): q = RD(-10 + r.uniform(-14, 14)); s_ = 1 if j % 2 else -1; x += .17 * math.sin(q); y -= .17 * math.cos(q); P.append((x + s_ * .045, y, s_, q, .155))
     md = two('muta', *PLA, bumps=(('noise', 5, .6, .014), ('noise', 30, .6, .006), ('noise', 130, .5, .002)), wet=.35)
     def D(X_, Y_): return np.clip(sum(child((X_ - a) * math.cos(t_) + (Y_ - b_) * math.sin(t_), -(X_ - a) * math.sin(t_) + (Y_ - b_) * math.cos(t_), L, -s_) for a, b_, s_, t_, L in P), 0, 1)
-    ground(md, lambda X_, Y_: .010 * nz(X_, Y_, 1, .5) + .016 * nz(X_, Y_, 2, .35) - .030 * D(X_, Y_) + .012 * np.maximum(0, gf(D(X_, Y_), 6) - D(X_, Y_)), lambda X_, Y_: np.clip(D(X_, Y_) ** .55 + .35 * np.clip(nz(X_, Y_, 2, .3), 0, 1), 0, 1), -2.2, 2.2, -2.2, 3.6, 760, 1000); cam((.0, -2.5, 3.1), (.0, .28, .0), 42, 11., (0, .2, 0)); p = X.plate('a'); Image.open(p).convert('RGB').save(OUT + '/000.jpg', quality=93)
+    ground(md, lambda X_, Y_: .010 * nz(X_, Y_, 1, .5) + .016 * nz(X_, Y_, 2, .35) - .026 * D(X_, Y_) + .016 * np.maximum(0, gf(D(X_, Y_), 6) - D(X_, Y_)), lambda X_, Y_: np.clip(D(X_, Y_) ** .55 + .35 * np.clip(nz(X_, Y_, 2, .3), 0, 1), 0, 1), -2.2, 2.2, -2.2, 3.6, 760, 1000); cam((.0, -2.5, 3.1), (.0, .28, .0), 42, 11., (0, .2, 0)); p = X.plate('a'); Image.open(p).convert('RGB').save(OUT + '/000.jpg', quality=93)

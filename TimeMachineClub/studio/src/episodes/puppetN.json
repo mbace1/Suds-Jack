@@ -47,7 +47,10 @@
  "ep11s/kehys": 138,
  "ep11s/reppu": 145,
  "ep01s/rako": 84,
+ "ep01s/kaare": 225,
  "ep01s/suola": 233,
+ "ep01s/arkku": 172,
+ "ep01s/sydan": 158,
  "ep01s/purkki": 119,
  "ep13s/jatti": 153,
  "ep13s/kirje": 124,
@@ -77,6 +80,9 @@
  "ep14s/v1700": 137,
  "ep14s/kolme": 88,
  "ep14s/kakku": 140,
+ "ep02s/siemen": 162,
+ "ep02s/jalki": 137,
  "ep02s/polku": 1,
+ "ep02s/latakko": 113,
  "ep02s/lapset": 1
 }
