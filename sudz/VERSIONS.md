@@ -8,6 +8,17 @@
   release number shown by the arcade.
 -->
 
+## v11 — 2026-12-26
+
+**The charge is yours to spend.** It used to go off by itself the next time you landed.
+
+- **Dive with the charge full and everything sharp turns to gold**, and what comes next
+  with it. Catch them: each pays more than the last, and one caught in the air keeps you
+  up there. Early, there is little on the web; late, you have to live through it first.
+- **The hunter**, from wave 3. A red barb that steers for you, along the web and up,
+  until it is close. Then it has chosen, and you should be somewhere else. Or dive through it.
+- **You can always see yourself.** Sparks and rings go dim round where you are.
+
 ## v10 — 2026-12-26
 
 **The jump is the game now, as it is in Bomb Jack.** You could always jump; now

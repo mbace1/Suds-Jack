@@ -161,11 +161,26 @@ ok(G().state().chain >= 4 && G().state().multiplier === 1 + Math.floor(G().state
 fresh(); { const had = G().state().chain; set('orb', { lit: true, lane: 0, depth: 0.9 }); frames(10);
 ok(had >= 4 && G().state().chain === Math.floor(had / 2), 'letting the lit one past costs half of it'); }
 
-// the wash
-fresh(); D().suds(1); const g1 = set('crawler', { lane: 1, depth: 0.3 }), g2 = set('spike', { lane: 7, depth: 0.5 }), keepOrb = set('orb', { lane: 1, depth: 0.4 });
-key('Space'); until(() => G().state().suds < 0.3, 140);
-ok(!g1.alive && !g2.alive && keepOrb.alive, 'full of suds, landing cleans the river and leaves the bubbles');
-ok(G().state().suds < 0.3, 'and empties the tank');
+// THE TURN: charged, a dive turns everything sharp to gold; a plain landing keeps the charge
+{
+  fresh(); D().suds(1); let g1 = set('crawler', { lane: 1, depth: 0.3 }); key('Space'); until(() => !D().player.onGround, 5); until(() => D().player.onGround, 140);
+  ok(G().state().suds === 1 && !g1.gold, 'landing alone does not spend the charge');
+  const kinds = [set('crawler', { lane: 1, depth: 0.3 }), set('spike', { lane: 7, depth: 0.4 }), set('dart', { lane: 2, depth: 0.3, up: 1.2 }), set('hunter', { lane: 6, depth: 0.2, up: 1.2 })], orb = set('orb', { lane: 1, depth: 0.35 });
+  key('Space'); frames(14); key('ArrowDown'); until(() => G().state().golden, 40);
+  ok(kinds.every(x => x.gold) && !orb.gold, 'a dive turns all four kinds, and leaves the rings'); ok(G().state().suds < 0.1, 'and empties the tank');
+  frames(3); ok(D().things().filter(x => x.depth < 0.05 && x.kind !== 'orb' && x.kind !== 'boost').every(x => x.gold), 'what comes next is gold too');
+  let pays = []; for (const k of ['spike', 'crawler', 'dart', 'hunter']) { D().things().forEach(x => { x.depth = Math.min(x.depth, 0.5); }); D().player.z = 0; D().player.onGround = true; D().player.vz = 0; const L = G().state().lives, sc = G().state().score, x = set(k, { gold: true, depth: 0.86, up: k === 'dart' || k === 'hunter' ? 0.8 : 0 }); until(() => !x.alive, 20); ok(!x.alive && G().state().lives === L, `a gold ${k} is caught, and does not hurt`); pays.push((G().state().score - sc) / G().state().multiplier); }
+  ok(pays[3] > pays[0], `and each is worth more than the last (${pays.map(Math.round)})`);
+  D().player.invuln = 99; ok(until(() => !G().state().golden, 900), 'it ends when the last of them has gone by'); fresh();
+}
+// THE HUNTER: comes to where you are, then has to live with it
+{
+  fresh(); D().wave(3); D().calm(); let h = set('hunter', { lane: 1, depth: 0.2, up: 1.3 }); D().player.lane = 6; let on = 0; until(() => { D().player.invuln = 9; on = Math.abs(h.lane - 6); return h.set || !h.alive; }, 300);
+  ok(on < 0.3, `it finds your lane (${on.toFixed(2)} off)`); const chosen = h.lane; D().player.lane = 2; frames(20); ok(Math.abs(h.lane - chosen) < 0.01, 'and once it has chosen it goes straight');
+  for (const r of [30, 120]) { rate = r; fresh(); D().wave(3); D().calm(); h = set('hunter', { lane: 1, depth: 0.2, up: 1.3 }); D().player.lane = 6; for (let i = 0; i < 900 && !h.set; i++) { D().player.invuln = 9; frame(); } ok(Math.abs(h.lane - 6) < 0.35, `the same at ${r} frames a second`); } rate = 60;
+  fresh(); let L = G().state().lives; set('hunter', { depth: 0.86, up: 0.6 }); frames(8); ok(G().state().lives === L - 1, 'it hurts');
+  fresh(); D().player.z = 2; D().player.onGround = false; D().player.vz = -4; key('ArrowDown'); const x = set('hunter', { depth: 0.872, up: 1 }); L = G().state().lives; frames(4); ok(!x.alive && G().state().lives === L, 'unless you dive through it'); fresh(); D().wave(1);
+}
 
 // only what touches him hurts him
 fresh(); lives0 = G().state().lives; set('crawler', { lane: 4.3, depth: 0.893 }); frames(12);
@@ -173,14 +188,14 @@ ok(G().state().lives === lives0, 'grime that has gone by cannot catch him from b
 fresh(); lives0 = G().state().lives; set('crawler', { depth: 0.845 }); key('Space'); frames(20);
 ok(G().state().lives === lives0, 'a jump in the last moment is still a jump');
 // the lit one can always be got to, and a flight costs nothing
-fresh(); D().player.lane = 8; const farOff = set('orb', { lane: 0, depth: 0.5 }); D().wave(9); frames(2);
+fresh(); D().player.lane = 8; const farOff = set('orb', { lane: 0, depth: 0.5 }); D().wave(8); frames(2);
 ok(!farOff.lit, 'a bubble too far off to reach is never the lit one'); farOff.alive = false;
-fresh(); const tooHigh = set('orb', { up: 2.9, depth: 0.4 }); frames(2); ok(!tooHigh.lit, 'nor one over the top of a jump');
+fresh(); const tooHigh = set('orb', { up: 4.6, depth: 0.4 }); frames(2); ok(!tooHigh.lit, 'nor one over the top of a jump');
 fresh(); for (let i = 0; i < 4; i++) { set('orb', { lit: true }); frames(8); } { const had = G().state().chain; set('orb', { lit: true, fly: true, lane: 0, depth: 0.9 }); frames(8); ok(had >= 2 && G().state().chain === had, 'a bubble missed in the air does not cost the chain'); }
 
 // THE JUMP. Held it is high and long, tapped it is short, a tap up there holds you, down brings you down.
 const down = code => listeners.get('keydown')({ code, preventDefault() {} }), up_ = code => listeners.get('keyup')({ code });
-const jump = (held, during = () => {}, wave = 1) => { fresh(); D().wave(wave); let top = 0, n = 0; down('Space'); if (!held) up_('Space'); do { frame(); D().things().length = 0; during(n); top = Math.max(top, D().player.z); n++; } while (!D().player.onGround && n < 600); up_('Space'); return { top, sec: n / 60 }; };
+const jump = (held, during = () => {}, wave = 1) => { fresh(); D().wave(wave); D().rows().forEach(r => r.heights.fill(0.1)); let top = 0, n = 0; down('Space'); if (!held) up_('Space'); do { frame(); D().things().length = 0; during(n); top = Math.max(top, D().player.z); n++; } while (!D().player.onGround && n < 600); up_('Space'); return { top, sec: n / 60 }; };
 {
   const hi = jump(true), lo = jump(false), hang = jump(true, n => { if (n > 40 && n % 18 === 0) { up_('Space'); down('Space'); } }), dv = jump(true, n => { if (n === 20) key('ArrowDown'); });
   console.log(`  jump: held ${hi.top.toFixed(1)} high ${hi.sec.toFixed(2)}s, tapped ${lo.top.toFixed(1)} ${lo.sec.toFixed(2)}s, hanging ${hang.sec.toFixed(2)}s, dive after a third of a second ${dv.sec.toFixed(2)}s`);
@@ -207,7 +222,7 @@ fresh(); key('Space'); until(() => D().player.vz < 0 && D().player.z < 0.35, 60)
 ok(D().player.vz > 5, 'an early press is kept for the landing');
 
 // every phrase can be survived by somebody: no wall without a way through
-for (const name of ['trail', 'weave', 'arc', 'float', 'swing', 'across', 'hop', 'cloud', 'guard', 'duck', 'darts', 'flock', 'gate', 'swarm']) {
+for (const name of ['trail', 'weave', 'arc', 'float', 'swing', 'across', 'hop', 'cloud', 'guard', 'duck', 'darts', 'flock', 'gate', 'hunt', 'swarm']) {
   fresh(); D().wave(6); for (let k = 0; k < 12; k++) {
     D().things().length = 0; D().phrase(name);
     const bad = D().things().filter(x => x.kind === 'spike'), lanes = [];

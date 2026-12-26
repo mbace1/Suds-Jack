@@ -22,8 +22,10 @@
     'steer to the gold ring': ['ohjaa kultaiseen renkaaseen', '金の輪へ'],
     '← → to the gold ring': ['← → kultaiseen renkaaseen', '← → で金の輪へ'],
     'HOLD ON': ['PIDÄ KIINNI', 'つかまれ'], 'PERFECT FLIGHT': ['TÄYDELLINEN LENTO', '完璧な飛行'],
-    'FULL CHARGE': ['TÄYSI LATAUS', 'チャージ満タン'], 'jump: landing clears the grid': ['hyppää: lasku tyhjentää ruudukon', 'ジャンプの着地で全部吹き飛ばす'],
-    'BOOM!': ['PAM!', 'ドカン！'],
+    'FULL CHARGE': ['TÄYSI LATAUS', 'チャージ満タン'], 'dive to turn them all to gold': ['syöksy muuttaa ne kaikki kullaksi', '急降下で敵が全部金に変わる'],
+    'GOLD!': ['KULTAA!', 'ゴールド！'], 'catch them': ['nappaa ne', 'つかまえろ'], '{n} GOLD': ['{n} KULTAA', 'ゴールド{n}個'],
+    'DOWN!': ['ALAS!', '下！'], 'FLICK DOWN!': ['PYYHKÄISE ALAS!', '下にはじけ！'], 'B!': ['B!', 'B！'],
+    'Charge full? Dive, and everything sharp turns to gold.': ['Lataus täynnä? Syöksy, ja terävät muuttuvat kullaksi.', 'チャージ満タンで急降下すると、とがったものが金に変わる'],
     'PRISM': ['PRISMA', 'プリズム'], 'SPIRAL': ['SPIRAALI', 'らせん'], 'LATTICE': ['HILA', '格子'], 'SUN': ['AURINKO', '太陽'],
     'ARC': ['KAARI', '弧'], 'STAR': ['TÄHTI', '星'], 'ORBIT': ['KIERTORATA', '軌道'],
   };

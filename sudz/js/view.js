@@ -2,8 +2,8 @@
 // frame(S) once a frame and knows nothing else about any of it; if anything
 // here cannot start, game.js draws its own lines and the game is still a game.
 
-import { createNeon } from './neon.js?v=4';
-import { createSound } from './sound.js?v=4';
+import { createNeon } from './neon.js?v=5';
+import { createSound } from './sound.js?v=5';
 import { place, heightAt, big } from './space.js?v=5';
 
 const canvas = document.getElementById('gl'), pops = document.getElementById('pops');
@@ -28,15 +28,16 @@ try {
   function pop(S, e, text, cls) {
     if (!P) P = world.camera.position.clone();
     place(v, e.lane, e.depth, heightAt(S.rows, e.lane, e.depth) + (e.up || 0) * (e.up > .6 ? big.up : 1) );
-    const off = (1.3 + big.fly * 2.4) * v.near; P.set(v.x + v.nx * off, v.y + v.ny * off, v.z).project(world.camera);
+    const off = (1.3 + big.fly * 2.4 + (cls === 'lit' ? .7 : 0)) * v.near; P.set(v.x + v.nx * off, v.y + v.ny * off, v.z).project(world.camera);
     const n = free.pop() || document.createElement('b');
-    n.className = cls; n.textContent = text;
+    if (e.type === 'gold') for (const o of [...pops.children]) if (o.gold) o.remove();       // the newest only: they come fast and in one place
+    n.gold = e.type === 'gold'; n.className = cls; n.textContent = text;
     n.style.left = `${Math.max(8, Math.min(92, (P.x * .5 + .5) * 100))}%`; n.style.top = `${Math.max(16, Math.min(80, (-P.y * .5 + .5) * 100 + (cls === 'teach' ? 34 : 0)))}%`;
     pops.append(n);
     n.onanimationend = () => { n.remove(); if (free.length < 12) free.push(n); };
   }
   const banner = document.getElementById('banner');
-  const shout = (text, small = '', low = false) => { banner.innerHTML = ''; const a = document.createElement('b'), b = document.createElement('span'); a.textContent = text; b.textContent = small; banner.append(a, b); banner.classList.remove('go'); banner.classList.toggle('low', low); void banner.offsetWidth; banner.classList.add('go'); };
+  const shout = (text, small = '', low = false) => { banner.innerHTML = ''; const a = document.createElement('b'), b = document.createElement('span'); a.textContent = text; b.textContent = small; banner.append(a, b); banner.classList.remove('go'); banner.classList.toggle('low', low === true); banner.classList.toggle('high', low === 'high'); void banner.offsetWidth; banner.classList.add('go'); };
 
   // a slow machine gets the light version, once, and keeps it
   let mode = '', crossed = false, slow = 0, seen = 0;
@@ -53,18 +54,19 @@ try {
       mode = S.mode;
       S.quality = quality; pace(S.dt);
       for (const e of S.events) {
-        if (e.points && e.type !== 'near') pop(S, e, `+${e.points}`, e.big ? 'lit' : e.type === 'wash' ? 'wash' : '');
+        if (e.points && e.type !== 'near' && e.type !== 'wash') pop(S, e, `+${e.points}`, e.type === 'gold' || e.big ? 'lit' : '');
         else if (e.type === 'near') pop(S, e, tell('close!'), 'near');
         if (e.type === 'over') { pops.textContent = ''; banner.classList.remove('go'); }
-        if (e.type === 'teach' && !pops.querySelector('.teach')) pop(S, e, tell({ touch: 'FLICK UP!', pad: 'A!' }[e.via] || 'SPACE!'), 'teach');
+        if (e.type === 'teach' && !pops.querySelector('.teach')) pop(S, e, tell(e.dive ? { touch: 'FLICK DOWN!', pad: 'B!' }[e.via] || 'DOWN!' : { touch: 'FLICK UP!', pad: 'A!' }[e.via] || 'SPACE!'), 'teach');
         if (e.type === 'miss') pop(S, e, tell('half the chain'), 'bad');
         if (e.type === 'start') shout(tell(names(1).name), tell(`${{ touch: 'drag', pad: 'steer' }[e.via] || '← →'} to the gold ring`));
         if (e.type === 'wave') shout(tell(names(S.wave).name), tell('wave {n}', { n: S.wave }), true);
         if (e.type === 'surge') shout(tell('HOLD ON'));
         if (e.type === 'perfect') shout(tell('PERFECT FLIGHT'), '', true);
-        if (e.type === 'full' && S.player.up < 3 && big.fly < .04) shout(tell('FULL CHARGE'), tell('jump: landing clears the grid'));
+        if (e.type === 'full' && S.player.up < 3 && big.fly < .04) shout(tell('FULL CHARGE'), tell('dive to turn them all to gold'));
         if (e.type === 'cross' && !crossed) { crossed = true; shout(tell('ACROSS!'), '', true); }
-        if (e.type === 'wash') shout(tell('BOOM!'));
+        if (e.type === 'wash') shout(tell('GOLD!'), tell('catch them'), 'high');
+        if (e.type === 'haul' && e.n > 2) shout(tell('{n} GOLD', { n: e.n }), '', true);
       }
       // everything moves to the band; with the sound off, to where it would have been
       S.beat = sound?.beat?.() || null; if (!S.beat) { const p = 60 / 126, k = S.t % p; S.beat = { kick: Math.exp(-k * 7), since: k }; }

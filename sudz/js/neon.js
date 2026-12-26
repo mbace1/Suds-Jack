@@ -15,7 +15,7 @@ const TAU = Math.PI * 2, MAXROWS = 40, SHOCKS = 12, WELLS = 10;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, k) => a + (b - a) * k, ease = (rate, dt) => 1 - Math.exp(-rate * dt), rnd = (a, b) => a + Math.random() * (b - a);
 const C = h => new THREE.Color(h);
 // These never change from wave to wave: round and cold or gold is yours, sharp and hot is not. You are the only white.
-const INK = { bomb: C('#25d6ff'), lit: C('#ffd21f'), fuse: C('#ff9a2e'), spin: C('#ff2fd0'), spike: C('#ff5a14'), dart: C('#5dff3a'), you: C('#eaf4ff'), white: C('#ffffff') };
+const INK = { bomb: C('#25d6ff'), lit: C('#ffd21f'), fuse: C('#ff9a2e'), spin: C('#ff2fd0'), spike: C('#ff5a14'), dart: C('#5dff3a'), hunt: C('#ff2a3c'), you: C('#eaf4ff'), white: C('#ffffff') };
 
 const RIM = '1.7';
 const GRID = /* glsl */`
@@ -110,14 +110,21 @@ export function createNeon({ canvas, quality = 'high' }) {
   function spark(x, y, z, vx, vy, vz, c, life, g = 0, w = .9) { const p = sp[si = (si + 1) % (low ? 500 : MAX)]; p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.c = c; p.life = p.max = life; p.g = g; p.w = w; }
   function boom(x, y, z, n, v, cs, life = .8, up = .35) { if (low) n *= .45; for (let i = 0; i < n; i++) { const a = Math.random() * TAU, e = Math.acos(rnd(-.55, 1)), s = v * (.25 + Math.random() ** 1.6), c = cs[i % cs.length], X = Math.cos(a) * Math.sin(e), Y = Math.cos(e) * .8, Z = Math.sin(a) * Math.sin(e), o = rnd(.4, .8); spark(x + X * o, y + Y * o, z + Z * o, X * s, Y * s + v * up * .3, Z * s, c, life * rnd(.5, 1.25), 0, rnd(.6, 1.1)); } }
   const rings = []; const ring = (x, y, z, r, v, c, life, flat = true) => { rings.push({ x, y, z, r, v, c, life, max: life, flat }); if (rings.length > 14) rings.shift(); };
-  let sh = 0; function shock(lane, z, amp, speed = 17) { const s = U.uS.value[sh = (sh + 1) % SHOCKS]; s.set((lane - MID) * LANE_W, z, .2, amp * (still ? .4 : 1)); s.v = speed; s.d = speed > 30 ? .7 : 1.7; }
+  let sh = 0; function shock(lane, z, amp, speed = 17) { const s = U.uS.value[sh = (sh + 1) % SHOCKS]; s.set((lane - MID) * LANE_W, z, .2, amp * (still ? .4 : 1) * (web.shut && amp > 1 ? .5 : 1));      // in a ring every line is near you, and a big one was a white screen
+    s.v = speed; s.d = speed > 30 ? .7 : 1.7; }
+  // YOU ARE NEVER LOST IN IT: whatever flies between you and the eye, or right behind you, goes dim
+  // round where you are. Measured as an angle from the camera, so it is the same on a phone.
+  const eye = { x: 0, y: 0, z: 9, u: 0, v: 0, r: .1 };
+  function pocket() { const c = camera.position, d = Math.max(1, c.z); eye.x = c.x; eye.y = c.y; eye.z = c.z; eye.u = (J.x - c.x) / d; eye.v = (J.y + J.ny * .7 - c.y) / d; eye.r = 1.5 / d; }
+  const clear = (x, y, z) => { const d = eye.z - z; if (d < .3) return 0; const q = Math.hypot((x - eye.x) / d - eye.u, (y - eye.y) / d - eye.v) / eye.r; return q > 1.5 ? 1 : q < .5 ? .1 : .1 + .9 * (q - .5); };
   function drawSparks(dt, move) {
+    pocket();
     for (const p of sp) {
       if (p.life <= 0) continue; p.life -= dt; if (p.life <= 0) continue;
       const d = Math.exp(-2.5 * dt); p.vx *= d; p.vy = p.vy * d - p.g * dt; p.vz *= d; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt + move * .8;
-      const k = p.life / p.max, l = .075; if (p.z > 7) continue; ink.add(p.x, p.y, p.z, p.x - p.vx * l, p.y - p.vy * l, p.z - p.vz * l, p.c, Math.min(1, k * 1.8, .25 + (p.max - p.life) * 9), p.w * clamp(.8 - (p.z + 3) * .09, .22, .8), 3.4);
+      const k = p.life / p.max, l = .075; if (p.z > 7) continue; const see = clear(p.x, p.y, p.z); ink.add(p.x, p.y, p.z, p.x - p.vx * l, p.y - p.vy * l, p.z - p.vz * l, p.c, Math.min(1, k * 1.8, .25 + (p.max - p.life) * 9) * see, p.w * clamp(.8 - (p.z + 3) * .09, .22, .8), 3.4);
     }
-    for (const r of rings) { if (r.life <= 0) continue; r.life -= dt; r.r += r.v * dt; r.v *= Math.exp(-2.2 * dt); r.z += move * .8; const k = Math.max(0, r.life / r.max), n = 30; let q; for (let i = 0; i <= n; i++) { const a = TAU * i / n, c = Math.cos(a) * r.r, s = Math.sin(a) * r.r, p = r.flat ? [r.x + c, r.y, r.z + s] : [r.x + c, r.y + s, r.z]; if (q) seg(q, p, r.c, k, 1.3, 8); q = p; } }
+    for (const r of rings) { if (r.life <= 0) continue; r.life -= dt; r.r += r.v * dt; r.v *= Math.exp(-2.2 * dt); r.z += move * .8; const k = Math.max(0, r.life / r.max), n = 30; let q; for (let i = 0; i <= n; i++) { const a = TAU * i / n, c = Math.cos(a) * r.r, s = Math.sin(a) * r.r, p = r.flat ? [r.x + c, r.y, r.z + s] : [r.x + c, r.y + s, r.z]; if (q) seg(q, p, r.c, k * clear(p[0], p[1], p[2]), 1.3, 8); q = p; } }
   }
 
   // ---- the things on the grid
@@ -145,6 +152,16 @@ export function createNeon({ canvas, quality = 'high' }) {
     const c = INK.dart, r = Math.sin(t * 3 + ph) * .3 + turn, cr = Math.cos(r), sr = Math.sin(r), at = (a, b, d) => [x + a * cr - b * sr, y + a * sr + b * cr, z + d];
     const n = at(0, 0, .8), l = at(-.98, .06, -.4), e = at(.98, .06, -.4), b = at(0, .2, -.12); fill.tri(n, l, b, c, .18, .75); fill.tri(n, e, b, c, .12, .75); path([n, l, b, e, n], c, 1.15, 1.4, 8);
     const d = -.55 - .18 * Math.sin(t * 9 + ph); path([at(-.7, .05, d - .36), at(0, .14, d + .16), at(.7, .05, d - .36)], c, .75, 1.1, 6);
+  }
+  function gold(x, y, z, t, ph, kind) {       // turned: a coin, tumbling, with what it used to be inside
+    const w = Math.cos(t * 4.4 + ph), r = .6, P = [], c = INK.lit; for (let i = 0; i < 18; i++) { const a = TAU * i / 18; P.push([x + Math.cos(a) * r * w, y + Math.sin(a) * r, z + Math.cos(a) * r * Math.sin(t * 4.4 + ph)]); }
+    fill.fan(P, c, .34, .9); path(P, c, 1.15, 1.7, 10, true);
+    const n = kind === 'crawler' ? 4 : 3, I = []; for (let i = 0; i < n; i++) { const a = TAU * i / n + 1.57; I.push([x + Math.cos(a) * r * .5 * w, y + Math.sin(a) * r * .5, z + .02]); } path(I, INK.white, .7, 1, 4, true);
+  }
+  function hunter(x, y, z, t, ph, turn, set) { // a barb that points at you. It shivers while it steers and goes still when it has chosen
+    const c = INK.hunt, r = turn + (set ? 0 : Math.sin(t * 17 + ph) * .16), cr = Math.cos(r), sr = Math.sin(r), at = (a, b, d) => [x + a * cr - b * sr, y + a * sr + b * cr, z + d], n = at(0, 0, set ? 1.25 : .8), R = [at(.62, 0, -.3), at(0, .62, -.3), at(-.62, 0, -.3), at(0, -.62, -.3)], b = at(0, 0, -.05);
+    for (let i = 0; i < 4; i++) { const p = R[i], q = R[(i + 1) % 4]; fill.tri(n, p, b, c, .24, .85); seg(n, p, c, set ? 1.5 : 1.1, 1.5, 8); seg(p, b, c, .8, 1.1, 5); seg(R[i], [(p[0] + q[0]) / 2 + (x - (p[0] + q[0]) / 2) * .45, (p[1] + q[1]) / 2 + (y - (p[1] + q[1]) / 2) * .45, z - .2], c, .7, 1, 5); }
+    if (set) seg(n, at(0, 0, 5), INK.white, .5, .9, 4);
   }
   const cyc = C('#fff');
   function coin(x, y, z, t, turn) {                 // every colour at once, and it points up, which is where it throws you
@@ -205,9 +222,9 @@ export function createNeon({ canvas, quality = 'high' }) {
   let road = '', camY = 0, fitW = 5, midY = 0, lowY = 0, tip = 0, open_ = 1, camX = 0, lean = 0, lift = 0, fov = 60, shake = 0, kick = 0, dip = 0, waveNow = 0, ground = 0, yaw = 0, warm = 0, lastTravel = null, face = -1, air = 0, waveWas = 0;
   function punch(kind) {
     if (kind === 'hurt' || kind === 'over') shake = 1; else if (kind === 'lit') { kick = Math.max(kick, .8); shake = Math.max(shake, .16); } else if (kind === 'collect') kick = Math.max(kick, .3);
-    else if (kind === 'boost' || kind === 'peakjump') kick = 1.3; else if (kind === 'land') dip = Math.max(dip, .45); else if (kind === 'stomp') { dip = 1; shake = Math.max(shake, .35); } else if (kind === 'wash') { dip = 1; shake = Math.max(shake, .75); }
+    else if (kind === 'boost' || kind === 'peakjump') kick = 1.3; else if (kind === 'land') dip = Math.max(dip, .45); else if (kind === 'gold') kick = Math.max(kick, .55); else if (kind === 'stomp') { dip = 1; shake = Math.max(shake, .35); } else if (kind === 'wash') { dip = 1; shake = Math.max(shake, .75); }
   }
-  const COLD = [INK.bomb, INK.white, INK.bomb], GOLD = [INK.lit, INK.fuse, INK.white, INK.lit], PINK = [INK.spin, INK.white, INK.spin], byKind = { crawler: INK.spin, spike: INK.spike, dart: INK.dart, boost: INK.lit, orb: INK.bomb };
+  const COLD = [INK.bomb, INK.white, INK.bomb], GOLD = [INK.lit, INK.fuse, INK.white, INK.lit], PINK = [INK.spin, INK.white, INK.spin], byKind = { crawler: INK.spin, spike: INK.spike, dart: INK.dart, hunter: INK.hunt, boost: INK.lit, orb: INK.bomb };
   const v = { x: 0, y: 0, z: 0 };
   const where = (S, lane, depth, up = 0, more = 0) => place(v, lane, depth, heightAt(S.rows, lane, depth) + (up || 0) * ((up || 0) > .6 ? big.up : 1) + more);
   function events(S) {
@@ -223,7 +240,9 @@ export function createNeon({ canvas, quality = 'high' }) {
       else if (e.type === 'peakjump') { shock(L, z, e.big ? 2 : .9); if (e.big) { boom(x, y, z, 90, 16, [INK.white, U.uHot.value], .9, 2); } }
       else if (e.type === 'near') { const s = Math.sign(x - J.x) || 1; for (let i = 0; i < 9; i++) spark(J.x + s * .5, J.y + rnd(.3, 1.2), 0, s * rnd(0, 2), rnd(-1, 2), rnd(4, 9), INK.white, .35); }
       else if (e.type === 'hurt' || e.type === 'over') { boom(J.x, J.y + J.ny * .8, 0, e.type === 'over' ? 420 : 170, e.type === 'over' ? 24 : 18, [INK.you, INK.white, U.uHot.value, INK.lit], e.type === 'over' ? 1.7 : 1.1); shock(L, 0, 2.4, 22); shock(L, 0, 1.4, 12); ring(J.x, J.y + J.ny * .8, 0, .3, 17, INK.white, .7, false); }
-      else if (e.type === 'wash') { shock(L, z, 3, 62); shock(L, z, 2, 40); ring(x, y, z, .4, 60, INK.white, 1); ring(x, y, z, .4, 44, U.uHot.value, 1.1); for (const o of seen.values()) if (o.kind !== 'orb' && o.kind !== 'boost' && !o.now) boom(o.x, o.y, o.z, 46, 13, [byKind[o.kind], INK.white, byKind[o.kind]], 1.1); }
+      else if (e.type === 'wash') { shock(L, z, 3, 62); shock(L, z, 2, 40); ring(x, y, z, .4, 60, INK.white, 1); ring(x, y, z, .4, 44, U.uHot.value, 1.1); for (const o of seen.values()) if (o.now && o.kind !== 'orb' && o.kind !== 'boost') boom(o.x, o.y, o.z, 26, 10, [byKind[o.kind], INK.lit, INK.lit], .8); }
+      else if (e.type === 'gold') { boom(x, y, z, 60 + Math.min(8, e.n) * 9, 12, GOLD, .7); shock(L, z, .9); ring(x, y, z, .3, 7 + Math.min(8, e.n), INK.lit, .4, false); }
+      else if (e.type === 'lock') ring(x, y, z, .4, 5, INK.hunt, .3, false);
       else if (e.type === 'start') { shock(MID, -4, 2, 46); }
     }
   }
@@ -271,11 +290,13 @@ export function createNeon({ canvas, quality = 'high' }) {
     const T = S.things; for (let i = 0; i < T.length; i++) {       // far to near is how they were laid, near enough
       const o = T[i]; if (!o.alive || o.depth < -.02) continue; const { x, y, z, nx, ny, near, turn } = where(S, o.lane, o.depth, o.up), q = seen.get(o.id) || {}, on = m => [x + nx * m * near, y + ny * m * near, z], ax = (o.lane - MID) * LANE_W; q.kind = o.kind; q.x = x + nx * .5; q.y = y + ny * .5; q.z = z; q.now = true; seen.set(o.id, q); if (z > 6) continue;
       const flat = o.up > .4 || o.lit ? place({}, o.lane, o.depth, heightAt(S.rows, o.lane, o.depth) + .05) : null;
-      if (o.up > .4 && !o.fly && z > -48) { for (let d = 0; d < 4; d++) { const a = d / 4, b_ = a + .12; ink.add(mix(flat.x, x, a), mix(flat.y, y, a), z, mix(flat.x, x, b_), mix(flat.y, y, b_), z, byKind[o.kind], .35, .8, 3); } halo(flat.x, flat.y, z, .26, byKind[o.kind], .35, turn); }
-      if (o.kind === 'orb') { orb(...on(.55), o.lit, t, o.phase, dt); if (o.lit) { halo(flat.x, flat.y, z, .75 + ((t * 1.7) % 1) * .7, INK.lit, 1 - (t * 1.7) % 1, turn); if (w < WELLS) wells[w++].set(ax, z, -.55, 1.9); } }
+      if (o.up > .4 && !o.fly && z > -48) { for (let d = 0; d < 4; d++) { const a = d / 4, b_ = a + .12; ink.add(mix(flat.x, x, a), mix(flat.y, y, a), z, mix(flat.x, x, b_), mix(flat.y, y, b_), z, o.gold ? INK.lit : byKind[o.kind], .35, .8, 3); } halo(flat.x, flat.y, z, .26, o.gold ? INK.lit : byKind[o.kind], .35, turn); }
+      if (o.gold) { gold(...on(o.up > .4 ? 0 : .7), t, o.phase, o.kind); if (w < WELLS && z > -40) wells[w++].set(ax, z, -.4, 1.3); }
+      else if (o.kind === 'orb') { orb(...on(.55), o.lit, t, o.phase, dt); if (o.lit) { halo(flat.x, flat.y, z, .75 + ((t * 1.7) % 1) * .7, INK.lit, 1 - (t * 1.7) % 1, turn); if (w < WELLS) wells[w++].set(ax, z, -.55, 1.9); } }
       else if (o.kind === 'boost') { coin(...on(.75), t, turn); if (w < WELLS) wells[w++].set(ax, z, -.4, 1.6); }
       else if (o.kind === 'crawler') { spinner(...on(.6), t, o.phase); if (w < WELLS && z > -40) wells[w++].set(ax, z, .75, 1.4); }
       else if (o.kind === 'spike') { spike(x, y, z, t, o.phase, turn); if (w < WELLS && z > -30) wells[w++].set(ax, z, .6, 1.1); }
+      else if (o.kind === 'hunter') { hunter(...on(.1), t, o.phase, turn, o.set); if (w < WELLS && z > -40) wells[w++].set(ax, z, .5, 1.2); }
       else dart(...on(.1), t, o.phase, turn);
     }
     while (w < WELLS) wells[w++].z = 0;

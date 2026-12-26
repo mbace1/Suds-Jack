@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <title>Suds Jack</title>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/jsm/" } }</script>
 </head>
 <body>
@@ -18,7 +18,7 @@
       <span id="mult" class="m1">×1</span>
     </div>
     <div class="hud-c">
-      <div id="tank" title="Charge: full, then land to clear the grid"><i id="suds"></i></div>
+      <div id="tank" title="Charge: full, then dive to turn everything sharp to gold"><i id="suds"></i></div>
       <span id="wave" class="label">WAVE 1</span>
     </div>
     <div class="hud-r">
@@ -38,6 +38,7 @@
         <li class="keys"><kbd>←</kbd><kbd>→</kbd> <span data-say="steer">steer</span> · <kbd>Space</kbd> <span data-say="hold to float">hold to float</span> · <kbd>↓</kbd> <span data-say="dive">dive</span></li>
         <li class="touch" data-say="Drag to steer. Flick up and hold to float. Tap to hang. Flick down to dive.">Drag to steer. Flick up and hold to float. Tap to hang. Flick down to dive.</li>
         <li id="say-lit">The <b>gold</b> ring builds your chain</li>
+        <li data-say="Charge full? Dive, and everything sharp turns to gold.">Charge full? Dive, and everything sharp turns to gold.</li>
         <li data-say="In a ring, jump right across to the other side.">In a ring, jump right across to the other side.</li>
       </ul>
       <button id="play" type="button" data-say="PLAY">PLAY</button>
@@ -47,12 +48,12 @@
   <button id="pause" type="button" data-label="Pause" aria-label="Pause">II</button>
   <button id="sound" type="button" data-label="Sound" aria-label="Sound" aria-pressed="true">♪ on</button>
   <button id="band" type="button" data-label="Change the music" aria-label="Change the music">♫ BLEND</button>
-  <div id="build" aria-label="Current build">BUILD v10</div>
+  <div id="build" aria-label="Current build">BUILD v11</div>
 
   <script>window.__sudzWait = true; setTimeout(() => { window.__sudzWait = false; }, 9000);</script>
-  <script src="js/words.js?v=4"></script>
-  <script src="game.js?v=59"></script>
-  <script type="module" src="js/view.js?v=6"></script>
+  <script src="js/words.js?v=5"></script>
+  <script src="game.js?v=60"></script>
+  <script type="module" src="js/view.js?v=9"></script>
   <script type="module" src="../hub/shell.js?v=262"></script>
   <!-- signed by Toko Midori Games. `table: true` seats him OVER the run
        rather than leaving for the arcade. A thumb steers from anywhere on a

@@ -360,8 +360,8 @@ bands** (BLEND, ELECTRO, SURF) are a test the owner is choosing from.
 **One bomb is lit** and only it builds the chain. **The river comes in phrases**
 (`PHRASES`), each with a way through that the test proves, half of them aimed at
 the lane you are in, because a hazard that comes down somewhere else asks nothing.
-**The charge** (`suds` in the code) fills with chained bombs and the next landing
-clears the grid. **Every wave ends in a great wave** that throws you up through a
+**The charge** (`suds` in the code) fills with chained bombs; full, a DIVE turns every
+enemy to gold to be caught, more each the more you turn at once (v11). **Every wave ends in a great wave** that throws you up through a
 trail of bombs; nobody can miss it or lose to it. Peaks are RARE on purpose (gated
 at 2 to 9% of the grid): at a fifth of it they meant nothing.
 Every game change: a top entry in `sudz/VERSIONS.md`, `VERSION` in `game.js` and

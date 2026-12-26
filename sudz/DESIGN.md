@@ -33,7 +33,7 @@ takes away. The great wave is the break, the landing the drop. The picture reads
 (`S.beat`). With the sound off it keeps the time it would have had.
 
 **The colour law.** What you want is ROUND: rings cyan, the lit one gold, the one that
-throws you up every colour. What hurts is SHARP: pinwheels magenta, spikes orange, arrowheads green.
+throws you up every colour. What hurts is SHARP: pinwheels magenta, spikes orange, arrowheads green, hunters red.
 You are the only white. These never change; the grid and the figure on the horizon change every wave.
 
 **Lines, and points for what is far away.** No textures, no lights, no fills except the
@@ -45,8 +45,19 @@ it; `uW` holds the few things that dent it (positive) or lift it (negative). If
 something matters, the floor says so.
 
 **One ring is lit.** Taking the lit one raises the chain; the others only pay.
-Miss it and the chain is gone. Chained rings fill the charge; full, the next
-landing clears the grid. (In the code it is still `suds` and `wash`.)
+Miss it and half the chain is gone. Chained rings fill the charge (`suds` in the code).
+
+**The turn (v11, Bomb Jack's power ball).** Charged, a DIVE turns everything sharp to gold,
+and the next two phrases with it (`turn()`, event `wash`). The player picks the moment: the
+more turned at once, the more each is worth. What has turned stays turned until it has gone
+by, so nothing goes sharp in your hands, and it drifts to your lane. Bots that spend at once
+and bots that wait for five score the same (177k a minute); hammering the button cannot use
+it at all (60k).
+
+**The hunter** steers for your lane and height until `HUNT_DEPTH`, then it is locked: be
+somewhere else, or dive through it.
+
+**You are never lost in the sparks**: `clear()` in `neon.js` dims them round you.
 
 ## Files
 
@@ -77,13 +88,13 @@ S = {
   things,               // [{ id, kind, lane, depth, up, phase, lit }]  alive ones only
                         // up = world units above the grid there: 0 standing on it, 1.5 to 3 for
                         // rings hung in the air over a jump (an arc of them), about 1.3 for a dart
-                        // kind: 'orb' | 'boost' | 'crawler' | 'spike' | 'dart'
+                        // kind: 'orb' | 'boost' | 'crawler' | 'spike' | 'dart' | 'hunter'; gold: turned; set: a hunter that has chosen
   player,               // { lane, up, vz, onGround, floating, input (-1..1), invuln, boosting }
                         // up = world units above the grid under you
   mult, chain, suds,    // 1..8, count, 0..1
   events,               // this frame's: [{ type, lane, depth, up, kind, points, big }]
                         // type: 'jump' 'peakjump' 'land' 'collect' 'lit' 'miss' 'boost' 'stomp'
-                        //       'hurt' 'over' 'wave' 'wash' 'start' 'near'
+                        //       'hurt' 'over' 'wave' 'wash' 'gold' 'haul' 'lock' 'start' 'near'
   shut, flight,         // the web is a ring just now; 1..0 through a great wave's flight
   beat,                 // { kick 0..1, since } from the music; view.js puts it in
   quality,              // 'low' | 'high'
