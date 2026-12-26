@@ -15,7 +15,7 @@
 | 3 | 04 | Verkko | 26 Dec 2026 | | | | | | |
 | 3 | 05 | Tietokone meren pohjassa | 26 Dec 2026 | | | | | | |
 | 4 | 06 | Lohikäärmehälytin | 26 Dec 2026 | | | | | | |
-| 4 | 07 | Turha höyrykone | | | | | | | |
+| 4 | 07 | Turha höyrykone | 26 Dec 2026 | | | | | | |
 | 5 | 08 | Luuluistimet | | | | | | | |
 | 5 | 09 | Tulivuoribetoni | | | | | | | |
 | 6 | 10 | Vesikello | | | | | | | |
