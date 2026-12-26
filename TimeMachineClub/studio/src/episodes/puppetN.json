@@ -1,7 +1,9 @@
 {
  "ep08s/rako": 103,
  "ep08s/potku": 126,
+ "ep08s/yli": 78,
  "ep08s/sauva": 87,
+ "ep08s/tyhja": 144,
  "ep04s/rako": 161,
  "ep04s/lapio": 69,
  "ep04s/ihme": 54,
@@ -49,6 +51,9 @@
  "ep13s/karkaa": 65,
  "ep13s/maa": 131,
  "ep13s/puikko": 70,
+ "ep09s/rako": 112,
+ "ep09s/salaisuus": 89,
+ "ep09s/sekoitus": 97,
  "ep14s/sota": 72,
  "ep14s/ovi": 136,
  "ep14s/lisaa": 73,
@@ -60,5 +65,6 @@
  "ep14s/v1700": 137,
  "ep14s/kolme": 88,
  "ep14s/kakku": 140,
+ "ep02s/polku": 1,
  "ep02s/lapset": 1
 }

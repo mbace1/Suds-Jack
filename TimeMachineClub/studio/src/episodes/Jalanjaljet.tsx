@@ -17,8 +17,8 @@ export const Jalanjaljet: React.FC<{tl: ETL | null}> = ({tl}) => {
     [0, <Shot key="0" dir={D + 'jalki'} T={T} t0={0} t1={c[1]} at={[0.45, 0.6]} b={1.07}>{cap(1650)}</Shot>],
     [c[1], <Pic key="1" src={A + 'dyynit.jpg'} {...DU} k={seg(T, c[1], ice)}><Label T={T} t0={c[1]} text="White Sands, New Mexico, Yhdysvallat" />{cap(1500)}</Pic>],
     [ice, <Pic key="2" src={A + 'jarvi.jpg'} {...SH} k={seg(T, ice, c[3])}><Label T={T} t0={ice} text={JL} />{cap(1500)}</Pic>],
-    [c[3], <Pic key="2b" src={A + 'jarvi.jpg'} {...MA} k={seg(T, c[3], sloth)}>{cap(1500)}</Pic>],
-    [sloth, <Pic key="3" src={A + 'jarvi.jpg'} {...SL} k={seg(T, sloth, c[4])}>{cap(1500)}</Pic>],
+    [c[3], <Pic key="2b" src={A + 'mammutti.jpg'} {...MA} k={seg(T, c[3], sloth)}><Label T={T} t0={c[3]} text="Charles R. Knight: Mammutti, 1909" dur={1.5} />{cap(1500)}</Pic>],
+    [sloth, <Pic key="3" src={A + 'laiskiaiset.jpg'} {...SL} k={seg(T, sloth, c[4])}><Label T={T} t0={sloth} text="B. Waterhouse Hawkins: Jättiläislaiskiaisia" dur={1.5} />{cap(1500)}</Pic>],
     [c[4], <Pic key="4" src={D + 'lapset/000.jpg'} {...PR} k={seg(T, c[4], c[5])}>{cap(1500)}</Pic>],
     [c[5], <Shot key="5" dir={D + 'latakko'} T={T} t0={c[5]} t1={c[6]} at={[0.5, 0.6]} b={1.08}>{cap(1650)}</Shot>],
     [c[6], <Pic key="6" src={D + 'polku/000.jpg'} {...PO} k={seg(T, c[6], c[7])}>{cap(1500)}</Pic>],
@@ -31,5 +31,5 @@ export const Jalanjaljet: React.FC<{tl: ETL | null}> = ({tl}) => {
   return <AbsoluteFill style={{background: P.ink}}><Seq T={T} scenes={scenes} /><Audio src={staticFile(`${tl.id}/mix.wav`)} /></AbsoluteFill>;
 };
 type PV = {w: number; h: number; a: V3; b: V3};
-const J = {w: 3840, h: 2160}, DU: PV = {w: 1920, h: 2560, a: [0.5, 0.45, 1.0], b: [0.5, 0.52, 1.12]}, SH: PV = {...J, a: [0.36, 0.62, 1.15], b: [0.375, 0.80, 1.75]}, MA: PV = {...J, a: [0.66, 0.5, 1.25], b: [0.62, 0.52, 1.6]}, SL: PV = {...J, a: [0.02, 0.56, 1.8], b: [0.02, 0.57, 2.5]}, PR: PV = {w: 1080, h: 1920, a: [0.5, 0.42, 1.02], b: [0.45, 0.62, 1.22]}, PO: PV = {w: 1080, h: 1920, a: [0.5, 0.35, 1.18], b: [0.5, 0.62, 1.10]}, KT = {u: 0.60, v: 0.86, s: 0.62};
+const J = {w: 3840, h: 2160}, DU: PV = {w: 1920, h: 2560, a: [0.5, 0.45, 1.0], b: [0.5, 0.52, 1.12]}, SH: PV = {...J, a: [0.60, 0.5, 1.0], b: [0.42, 0.62, 1.14]}, MA: PV = {w: 1920, h: 1272, a: [0.30, 0.5, 1.0], b: [0.46, 0.45, 1.12]}, SL: PV = {w: 1920, h: 963, a: [0.42, 0.5, 1.0], b: [0.62, 0.42, 1.14]}, PR: PV = {w: 1080, h: 1920, a: [0.5, 0.42, 1.02], b: [0.45, 0.62, 1.22]}, PO: PV = {w: 1080, h: 1920, a: [0.5, 0.35, 1.18], b: [0.5, 0.62, 1.10]}, KT = {u: 0.60, v: 0.86, s: 0.62};
 const KA: PV = {w: 1080, h: 1920, a: [0.5, 0.5, 1.0], b: [0.55, 0.55, 1.1]}, JL = 'Järvi jääkaudella. Kansallispuiston maalaus (NPS)';
