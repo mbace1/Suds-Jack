@@ -2102,4 +2102,4 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **Humppila, follow-up (search summary, UNREAD; finlex.fi is blocked here):** the Deputy Ombudsman's inspection of the municipality's use of AI, dated 27 Nov 2026, is described as mostly favourable: it liked the AI policy, and suggested training for council members and a look at environmental effects. If any Humppila film is made or reposted, this must be in it. finlex.fi/api/media/parliamentary-ombudsman-decision/1163318
 - **Lahti, "The Same Drawing":** no ruling and no new item found. The pitch stands.
 - **Herttoniemi:** permit still being processed (City page, undated). **Shelters:** nothing new found.
-- **Finnish sweep:** fourteen searches run with the standing terms and the Kela, Vero, police, Ombudsman, Muhos, Kajaani and Lahti terms. No new Trade Secret–type story dated 24–26 Dec. The holidays and the missile fill the news.
+- **Finnish sweep:** seventeen searches run with the standing terms and the Kela, Vero, police, Ombudsman, Muhos, Kajaani and Lahti terms. No new Trade Secret–type story dated 24–26 Dec. The holidays and the missile fill the news.
