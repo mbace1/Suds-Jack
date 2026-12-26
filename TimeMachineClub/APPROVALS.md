@@ -10,10 +10,10 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | 13 | Onfim, poika joka piirsi läksyihin | 25 Dec 2026 | 25 Dec 2026 | | | | | |
 | 1 | 12 | Herättäjä | 25 Dec 2026 | 25 Dec 2026 | | | | | |
-| 2 | 14 | 30. helmikuuta | in work | | | | | | |
-| 2 | 03 | Kuume | | | | | | | |
-| 3 | 04 | Verkko | | | | | | | |
-| 3 | 05 | Tietokone meren pohjassa | | | | | | | |
+| 2 | 14 | 30. helmikuuta | 26 Dec 2026 | 26 Dec 2026 | | | | | |
+| 2 | 03 | Kuume | 26 Dec 2026 | 26 Dec 2026 | | | | | |
+| 3 | 04 | Verkko | in work | | | | | | |
+| 3 | 05 | Tietokone meren pohjassa | in work | | | | | | |
 | 4 | 06 | Lohikäärmehälytin | | | | | | | |
 | 4 | 07 | Turha höyrykone | | | | | | | |
 | 5 | 08 | Luuluistimet | | | | | | | |

@@ -15,7 +15,7 @@ const A = 'ep3assets/', D = 'ep03s/';
 export const Ep3: React.FC<{tl: ETL | null}> = ({tl}) => {
   const T = useCurrentFrame() / 60; if (!tl) return null; const S = tl.sentences.map((x) => x.s), w = (s: number, q: string) => wordT(tl, s, q);
   const swap = w(9, 'kuume') - 0.12, vein = w(10, 'laskimo'), art = w(10, 'valtimo'), ink = w(10, 'muste'), made = w(12, 'sanatkin');
-  const c1 = S[1] - 0.3, c2 = S[2] - 0.3, c4 = S[4] - 0.3, c5 = S[5] - 0.3, c6 = S[6] - 0.3, c7 = S[7] - 0.3, c8 = S[8] - 0.3, c10 = S[10] - 0.3, c11 = S[11] - 0.3, c11b = w(11, 'keräsi') - 0.3, c11c = w(11, 'joista') - 0.25, c12 = S[12] - 0.3, c12b = made - 0.45, cE = tl.end, y0 = 1430;
+  const c1 = S[1] - 0.3, c2 = S[2] - 0.3, c4 = S[4] - 0.3, c5 = S[5] - 0.3, c6 = S[6] - 0.3, c7 = S[7] - 0.3, c8 = S[8] - 0.3, c10 = vein - 0.32, c11 = S[11] - 0.3, c11b = w(11, 'keräsi') - 0.3, c11c = w(11, 'joista') - 0.25, c12 = S[12] - 0.3, c12b = made - 0.45, cE = tl.end, y0 = 1430;
   const on = T < c12b + 0.5 ? 0.12 : T < c12b + 0.58 ? 0.75 : T < c12b + 0.68 ? 0.2 : 1, cap = (y = y0) => <Cap tl={tl} T={T} y={y} />;
   const scenes: [number, React.ReactNode][] = [
     [0, <Pic key="0" src={A + "haava.jpg"} w={1920} h={1784} a={[0.52, 0.47, 1.22]} b={[0.49, 0.45, 1.36]} k={seg(T, 0, c1)} under={<GizaSlit T={T} empty />} toko={{dir: D + 'rako', T, t0: 0.95, u: 0.53, v: 0.675, s: 0.52, tone: 'brightness(.92) sepia(.12)'}}>{cap(1500)}</Pic>],
@@ -25,7 +25,7 @@ export const Ep3: React.FC<{tl: ETL | null}> = ({tl}) => {
     [c5, <Pic key="5" src={A + "helsinki.jpg"} w={HEL[0]} h={HEL[1]} a={[0.50, 0.5, 1.0]} b={[0.53, 0.56, 1.14]} k={seg(T, c5, c6)} toko={{dir: D + 'kivi', T, t0: c5 - 0.2, u: 0.45, v: 0.79, s: 0.60, tone: 'saturate(.86)'}}><Label T={T} t0={c5} text={HELT} />{cap(1590)}</Pic>],
     [c6, <Pic key="6" src={A + "print.jpg"} w={1920} h={2681} a={[0.47, 0.36, 1.15]} b={[0.45, 0.27, 1.5]} k={seg(T, c6, c7)}>{cap()}</Pic>],
     [c7, <Pic key="7" src={A + "type.jpg"} w={1080} h={1920} a={[0.5, 0.42, 1.02]} b={[0.5, 0.4, 1.16]} k={seg(T, c7, c8)}>{cap()}</Pic>],
-    [c8, <Shot key="8" dir={D + 'sana'} T={T} t0={c8} t1={c10} at={[0.55, 0.6]} b={1.05}>{T < swap - 0.35 && cap(1530)}</Shot>],
+    [c8, <Shot key="8" dir={D + 'sana'} T={T} t0={c8} t1={c10} at={[0.55, 0.6]} b={1.05}>{(T < swap - 0.35 || T > S[10] - 0.1) && cap(1530)}</Shot>],
     [c10, <AbsoluteFill key="10"><Paper /><Plate T={T} t0={vein - 0.1} src={A + "veins.png"} label="laskimo" side={-1} /><Plate T={T} t0={art - 0.1} src={A + "arteries.png"} label="valtimo" side={1} />{T > ink - 0.1 && <svg width="1080" height="1920" style={{position: 'absolute'}}><path d={blot(500, 1500, 60 + 250 * springT(T - ink, 0.6, 9))} fill={P.ink} /></svg>}{cap(1450)}</AbsoluteFill>],
     ...((FILM ? [
       [c11, <AbsoluteFill key="11"><Video src={staticFile(A + 'koski.mp4')} muted style={{width: 1080, height: 1920, objectFit: 'cover'}} /><Label T={T} t0={c11} text="Elokuvasta Koskenlaskijan morsian, 1923" dur={1.3} />{cap()}</AbsoluteFill>],
