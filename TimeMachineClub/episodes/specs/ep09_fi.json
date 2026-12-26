@@ -1,0 +1,73 @@
+{
+ "id": "ep09_fi",
+ "ep": "ep09",
+ "lang": "fi",
+ "mode": "recording",
+ "gap": 0.4,
+ "lead": 0.9,
+ "sentences": [
+  "Roomassa on katto, joka on kestänyt melkein 1900 vuotta.",
+  "Se on tehty betonista. Eikä siinä ole yhtään rautaa sisällä!",
+  "Mikä oli roomalaisten salaisuus?",
+  "Tulivuori!",
+  "He sekoittivat kalkkia, vettä, kiviä ja tulivuoren tuhkaa.",
+  "Tuhka teki betonista niin lujaa, että se kovettui jopa meren alla.",
+  "Ja on toinenkin temppu. Betoniin jäi pieniä valkoisia kalkinpaloja.",
+  "Kun betoni halkeaa, sade liuottaa kalkkia, ja kalkki täyttää halkeaman.",
+  "Betoni korjaa itse itsensä!",
+  "Sitten resepti unohtui sadoiksi vuosiksi.",
+  "Nyt tutkijat ottavat siitä mallia. Millä sinä seisoit tänään? Ehkä betonilla!"
+ ],
+ "highlight": [
+  "katto,",
+  "1900",
+  "betonista.",
+  "rautaa",
+  "salaisuus?",
+  "Tulivuori!",
+  "kalkkia,",
+  "tuhkaa.",
+  "lujaa,",
+  "meren",
+  "temppu.",
+  "kalkinpaloja.",
+  "halkeaa,",
+  "sade",
+  "täyttää",
+  "itsensä!",
+  "unohtui",
+  "tutkijat",
+  "betonilla!"
+ ],
+ "voice": "supertonic-3 F1 (guide voice, never published)",
+ "rate": "0%",
+ "say": {
+  "1900 vuotta": "tuhatyhdeksänsataa vuotta"
+ },
+ "pace": [
+  1.05,
+  1.08,
+  1.0,
+  0.94,
+  1.06,
+  1.08,
+  1.06,
+  1.05,
+  1.1,
+  1.0,
+  1.05
+ ],
+ "seed": [
+  0,
+  1,
+  2,
+  3,
+  204,
+  5,
+  306,
+  207,
+  108,
+  9,
+  110
+ ]
+}

@@ -1,0 +1,4 @@
+# made by texprep.py from the old pictures on Commons: fetched, not committed
+tex/
+out/
+__pycache__/

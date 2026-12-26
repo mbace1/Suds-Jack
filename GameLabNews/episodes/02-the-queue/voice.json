@@ -1,0 +1,6 @@
+[ { "id": "four", "who": "host", "say": "Four years. That's how long it took to make Food Devils. On October twelfth, the studio sent it to Steam, for a routine check. Three to five days, it says.", "gap": 0.35 },
+  { "id": "days", "who": "host", "say": "Five days go by. Ten. Twenty. Launch day comes, and the game is still in the queue. The studio's guess? Steam is flooded with games made by AI.", "gap": 0.4 },
+  { "id": "out", "who": "host", "say": "Three weeks late, it's finally out. And hardly anyone sees it. By the studio's own count, almost ninety-nine percent of its front page views were gone.", "gap": 0.45 },
+  { "id": "debt", "who": "host", "say": "Now they owe more than eighty thousand dollars. And the director wrote this: I'm now selling my house. To pay the team.", "gap": 0.55 },
+  { "id": "valve", "who": "host", "say": "Has Valve answered? Not in public, as far as we can find. It did cancel its next demo festival. Too many games.", "gap": 0.4 },
+  { "id": "end", "who": "host", "say": "And the studio? Last Friday, they shipped the next update. And then, they took a little break.", "gap": 0.7 } ]
