@@ -369,12 +369,12 @@ elif EP == "ep09":
     for i, m in enumerate([50, 57, 62, 69, 74, 78]): sig.add(cp.play_pitched(cp.HARP, m, 0.3, 0.6, release=1.8), 2.2 + i * 0.28, 0.34, -0.3 + 0.12 * i)      # up to the hole in the roof
     r_ = wt(1, "rautaa"); [sig.add(cp.hit("Triangle6-Hit", i, 0.7, 0.8 + 0.1 * i, 0.3), r_ - 0.4 + i * 0.06, 0.3) for i in range(3)]; sig.add(cp.hit("LogDrumLo_MedM", 0), r_ + 0.38, 0.8); sig.add(cp.hit("Tumba-HitN", 0), r_ + 0.38, 0.7)
     crack_(); steps_("rako", 0.3); [thump(t, 0.5) for t in cue("rako", "land")]; steps_("salaisuus"); [wood(t, 0.42, 1.0 + 0.12 * i, 0.2) for i, t in enumerate(cue("salaisuus", "knock"))]; [thump(t, 0.4) for t in cue("salaisuus", "hop")]; steps_("seina"); tada_("seina", (69, 74, 77))
-    [stroke_(t, 0.34, 0.2 * (-1) ** i) for i, t in enumerate(cue("sekoitus", "stir"))]; steps_("tomistus", 0.34); [thump(t, 0.8) for t in cue("tomistus", "stomp") + cue("tomistus", "hop")]
+    [stroke_(t, 0.22, 0.2 * (-1) ** i) for i, t in enumerate(cue("sekoitus", "stir"))]; steps_("tomistus", 0.34); [thump(t, 0.8) for t in cue("tomistus", "stomp") + cue("tomistus", "hop")]
     rumble(S[3] - 0.35, S[4] - S[3] + 0.6, -0.2, 0.2, 1.5, 0.05); fire(S[3] - 0.3, S[4] - S[3] + 0.4, 0.6); sig.add(cp.hit("LogDrumLo_MedM", 0, 1.0, 0.45), S[3] - 0.25, 1.0); sig.add(cp.hit("Tumba-HitN", 0, 1.0, 0.6), S[3] - 0.25, 1.0)
     a, b, d, e_ = wt(4, "kalkkia") - 0.2, wt(4, "vettä") - 0.2, wt(4, "kiviä") - 0.2, wt(4, "tulivuoren") - 0.1
-    put(fx, grains(0.9, 1200, 6000, 1500), a + 0.25, 1.2); hiss(b + 0.2, 0.9, 0.34, 400, 3800, a=0.08, r=0.3); boil(b + 0.2, 0.9, 0.6)
+    put(fx, grains(0.9, 1200, 6000, 1500), a + 0.25, 0.75); hiss(b + 0.2, 0.9, 0.22, 400, 3800, a=0.08, r=0.3); boil(b + 0.2, 0.9, 0.4)
     for i in range(11): sig.add(cp.hit("LogDrumLo_MedM", i, 0.6, float(rng.uniform(1.0, 1.7)), 0.09), d + 0.3 + i * 0.06, 0.42, float(rng.uniform(-0.4, 0.4)))
-    put(fx, grains(1.0, 500, 3000, 2200), e_ + 0.25, 1.1); put(fx, scrape(0.8), wt(4, "tuhkaa") + 0.25, 0.9)
+    put(fx, grains(1.0, 500, 3000, 2200), e_ + 0.25, 0.65); put(fx, scrape(0.8), wt(4, "tuhkaa") + 0.25, 0.9)
     m_ = wt(5, "kovettui") - 0.1; put(fx, splash(), m_, 0.6); deep(m_, S[6] - 0.4 - m_, 0.5)
     for i in range(5): sig.add(cp.play_pitched(cp.HARP, [74, 78, 81, 86, 90][i], 0.1, 0.5, release=0.8), wt(6, "valkoisia") + i * 0.11, 0.26, 0.3 * (-1) ** i)
     cr, ra, li = wt(7, "halkeaa") - 0.3, wt(7, "sade") - 0.2, wt(7, "täyttää") - 0.6
@@ -388,7 +388,7 @@ elif EP == "ep10":
     def drop(t0, g=0.6, hi=1.0):      # one drop into a full bowl
         m = int(0.16 * SR); tt = np.arange(m) / SR; put(fx, (np.sin(2 * np.pi * (620 * hi * tt + 3800 * tt * tt)) * np.exp(-tt / 0.034) * np.minimum(1, tt / 0.002)).astype(np.float32), t0, g, 0.1); put(fx, bp(rng.standard_normal(m).astype(np.float32), 2500, 8000) * env(m, 0.001, 0.008), t0, g * 0.5)
     d0 = wt(3, "valuu") - 0.2; tf_ = 0.16 + math.sqrt(2 * (1700 - 1236) / 3400)
-    for i in range(3): drop(wt(1, "tippua") - 0.95 + 0.62 + i * 0.5, 0.8, 1 + 0.12 * i)
+    for i in range(3): drop(wt(1, "tippua") - 0.95 + 0.62 + i * 0.5, 0.5, 1 + 0.12 * i)
     for i, t in enumerate(np.arange(d0 + tf_, S[7] - 0.35, 0.42)): drop(t, 0.42, 1 + 0.10 * math.sin(i * 1.9))
     dk = wt(0, "mutta") - 0.2
     for i, m in enumerate([86, 81, 78, 74, 69, 66, 62]): sig.add(cp.play_pitched(cp.HARP, m, 0.3, 0.5, release=1.6), dk + i * 0.16, 0.30, 0.3 - 0.1 * i)      # night falls

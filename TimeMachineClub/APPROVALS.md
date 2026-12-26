@@ -17,7 +17,7 @@
 | 4 | 06 | Lohikäärmehälytin | 26 Dec 2026 | | | | | | |
 | 4 | 07 | Turha höyrykone | 26 Dec 2026 | | | | | | |
 | 5 | 08 | Luuluistimet | 26 Dec 2026 | | | | | | |
-| 5 | 09 | Tulivuoribetoni | | | | | | | |
+| 5 | 09 | Tulivuoribetoni | 26 Dec 2026 | | | | | | |
 | 6 | 10 | Vesikello | | | | | | | |
 | 6 | 11 | Ötzin reppu | | | | | | | |
 | 7 | 01 | Muumiot | | | | | | | |
