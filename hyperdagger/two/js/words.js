@@ -9,6 +9,8 @@ export const TALLY = { ember: [['flown through', s => s.holes + s.rides], ['skul
 
 export const PACKS = {
   fi: {
+    // the world board
+    'Three letters': 'Kolme kirjainta', 'Send to the world board': 'Lähetä maailman listalle', 'Sending': 'Lähetetään', 'It is number {0} in the world.': 'Sijoitus maailmassa: {0}.', 'This run is on the board already.': 'Tämä peli on jo listalla.', 'The board did not answer. Your run is safe here.': 'Lista ei vastannut. Pelisi on tallessa täällä.', 'Asking the world board': 'Haetaan maailman listaa', 'Nobody yet. The first place is free.': 'Ei vielä ketään. Ykköspaikka on vapaa.', 'That run could not be played.': 'Peliä ei voitu näyttää.', 'The world, {0}': 'Maailma, {0}',
     // the card
     'This device cannot draw it': 'Tämä laite ei pysty piirtämään peliä', 'Loading': 'Ladataan', 'Building {0}': 'Rakennetaan: {0}', '{0} did not load. Check the connection and try again.': '{0} ei latautunut. Tarkista yhteys ja yritä uudestaan.',
     'Stay alive. The clock is your score. Three hits end a run. In Season 3, one does.': 'Pysy hengissä. Kello on pisteesi. Kolme osumaa lopettaa pelin. Kaudella 3 riittää yksi.',
@@ -17,7 +19,7 @@ export const PACKS = {
     'View: wide': 'Näkymä: laaja', 'View: normal': 'Näkymä: tavallinen', 'Sound: {0}': 'Äänet: {0}', 'Music: {0}': 'Musiikki: {0}', 'off': 'pois', 'Language': 'Kieli', 'hits left': 'osumia jäljellä',
     'Paused': 'Tauko', '{0} so far.': '{0} tähän mennessä.', 'You lasted 300 seconds': 'Kestit 300 sekuntia', '{0} seconds': '{0} sekuntia', '{0} s': '{0} s', '{0}%': '{0} %', ', ': ', ',
     '{0} s more for the crown.': 'Kruunuun puuttuu {0} s.', '{0} s more for grade {1}.': 'Arvosanaan {1} puuttuu {0} s.', 'The same time with better flow. It was {0}.': 'Sama aika, parempi flow. Ennen se oli {0}.', 'Your best flow at 300 seconds is {0}.': 'Paras flow 300 sekunnissa on {0}.',
-    'New best. It was {0}.': 'Uusi ennätys. Vanha oli {0}.', 'Your first time on the board.': 'Ensimmäinen aikasi taululla.', 'Your best is {0}.': 'Ennätyksesi on {0}.', 'Practice: {0}. It sets no record.': 'Harjoittelu: {0}. Siitä ei synny ennätystä.',
+    'New best. It was {0}.': 'Uusi ennätys. Vanha oli {0}.', 'Your first time here.': 'Ensimmäinen aikasi täällä.', 'Your best is {0}.': 'Ennätyksesi on {0}.', 'Practice: {0}. It sets no record.': 'Harjoittelu: {0}. Siitä ei synny ennätystä.',
     'Nothing touched you.': 'Mikään ei osunut sinuun.', 'Ended by {0}.': 'Loppu: {0}.', 'Hit by {0}.': 'Osumat: {0}.', '{0} at {1} s': '{0} {1} s', 'Crown': 'Kruunu', 'Grade {0}': 'Arvosana {0}', 'New best': 'Uusi ennätys',
     '{0} frames a second, slowest {1}. Picture {2}.': '{0} kuvaa sekunnissa, hitain {1}. Kuva {2}.', 'The device is holding it at 30: check low-power mode.': 'Laite rajoittaa nopeuden 30:een: tarkista virransäästötila.', 'average flow': 'flow keskimäärin', 'flow {0}': 'flow {0}', 'No run yet.': 'Ei vielä pelejä.', 'Best {0} s, from before runs were kept.': 'Paras {0} s, ajalta ennen tallennettuja pelejä.',
     'flown through': 'lennetty läpi', 'skulls': 'pääkalloja', 'gems': 'jalokiviä', 'waves': 'aaltoja', 'doors': 'ovia', 'trucks': 'rekkoja',
@@ -39,6 +41,8 @@ export const PACKS = {
     'a skull': 'pääkallo', 'the spider': 'hämähäkki', 'a squid': 'kalmari', 'a brute': 'jättiläinen', 'the centipede': 'tuhatjalkainen', 'a horned skull': 'sarvipääkallo', 'a wave': 'aalto', 'the great wave': 'suuri aalto', 'deep water': 'syvä vesi', 'the road': 'tie', 'the drop': 'pudotus', 'a low bridge': 'matala silta', 'a falling sign': 'putoava kyltti', 'lightning': 'salama',
   },
   ja: {
+    // the world board
+    'Three letters': '3文字', 'Send to the world board': '世界ランキングに送る', 'Sending': '送信中', 'It is number {0} in the world.': '世界{0}位。', 'This run is on the board already.': 'この記録はもう載っている。', 'The board did not answer. Your run is safe here.': 'ランキングから返事がない。記録はここに残っている。', 'Asking the world board': '世界ランキングを確認中', 'Nobody yet. The first place is free.': 'まだ誰もいない。1位は空いている。', 'That run could not be played.': 'この記録は再生できない。', 'The world, {0}': '世界、{0}',
     'This device cannot draw it': 'この端末では描画できません', 'Loading': '読み込み中', 'Building {0}': '{0}を準備中', '{0} did not load. Check the connection and try again.': '{0}を読み込めませんでした。接続を確認して、もう一度。',
     'Stay alive. The clock is your score. Three hits end a run. In Season 3, one does.': '生き残れ。時間がスコアになる。3回当たると終わり。シーズン3は1回で終わり。',
     'Season 1': 'シーズン1', 'Season 2': 'シーズン2', 'Season 3': 'シーズン3', 'The lava disc and its beasts': '溶岩の円盤と怪物たち', 'An island and the waves': '島と波', 'Jump from truck to truck': 'トラックからトラックへ跳ぶ',
@@ -46,7 +50,7 @@ export const PACKS = {
     'View: wide': '視野:広い', 'View: normal': '視野:標準', 'Sound: {0}': '音:{0}', 'Music: {0}': '音楽:{0}', 'off': 'オフ', 'Language': '言語', 'hits left': '残りライフ',
     'Paused': '一時停止', '{0} so far.': 'ここまで{0}。', 'You lasted 300 seconds': '300秒、生き残った', '{0} seconds': '{0}秒', '{0} s': '{0}秒', '{0}%': '{0}%', ', ': '、',
     '{0} s more for the crown.': '王冠まであと{0}秒。', '{0} s more for grade {1}.': 'グレード{1}まであと{0}秒。', 'The same time with better flow. It was {0}.': '同じタイムでフローが上がった。前は{0}。', 'Your best flow at 300 seconds is {0}.': '300秒での最高フローは{0}。',
-    'New best. It was {0}.': '自己ベスト更新。前は{0}。', 'Your first time on the board.': '初めての記録。', 'Your best is {0}.': '自己ベストは{0}。', 'Practice: {0}. It sets no record.': '練習:{0}。記録には残らない。',
+    'New best. It was {0}.': '自己ベスト更新。前は{0}。', 'Your first time here.': '初めての記録。', 'Your best is {0}.': '自己ベストは{0}。', 'Practice: {0}. It sets no record.': '練習:{0}。記録には残らない。',
     'Nothing touched you.': '一度も当たらなかった。', 'Ended by {0}.': '最後は{0}。', 'Hit by {0}.': '当たったもの:{0}。', '{0} at {1} s': '{0} {1}秒', 'Crown': '王冠', 'Grade {0}': 'グレード {0}', 'New best': '自己ベスト更新',
     '{0} frames a second, slowest {1}. Picture {2}.': '毎秒{0}コマ、最低{1}。画面 {2}。', 'The device is holding it at 30: check low-power mode.': '端末が30コマに抑えている。省電力モードを確認。', 'average flow': '平均フロー', 'flow {0}': 'フロー {0}', 'No run yet.': 'まだ記録なし。', 'Best {0} s, from before runs were kept.': 'ベスト {0}秒(リプレイを残す前の記録)',
     'flown through': 'くぐり抜け', 'skulls': 'ドクロ', 'gems': '宝石', 'waves': '波', 'doors': '扉', 'trucks': 'トラック',
