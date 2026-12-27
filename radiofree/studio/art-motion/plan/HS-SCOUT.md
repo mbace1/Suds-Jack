@@ -2117,3 +2117,9 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **Still not a film.** Next official news: early next week.
 - **Lahti ("The Same Drawing"), Muhos, Kajaani, Herttoniemi, shelters:** nothing new found.
 - **Reactions:** no visible reader reaction in search. **Pattern:** the stories that suit us best this week are old, small and fully documented. Search "apulaisoikeusasiamies huomautus" at every check from now on.
+
+## 27 Dec 2026, 07:16 check (Yle READ at source, the rest search summaries)
+- **The missile of 23 Dec (yle.fi/a/74-20263911, last updated 26 Dec 21:46, READ):** no public answer from Russia. Border authorities meet early this week, no date given. Defence minister Häkkänen: signs that Russia bungled it. Foreign minister Valtonen: no final word on intent; if this was a test, Finland passed it very well. Yle's sources link the missile to an attack on Ukraine (74-20264051). Yle also asks readers whether Finland is safe and whether they have supplies at home (74-20264040, headline only). **That is the mood Be Prepared would land in.**
+- **Kela's one memory stick:** the decision itself was not found by search, and no record number is given anywhere. Search summaries of the second outlet agree with Yle on the dates, the one stick, the borrower who did not return it, and the reprimand. Next step: ask the Ombudsman's office or the owner for the decision; finlex.fi is blocked from this session.
+- **Care of older people (Yle/STT and others, search summary):** Deputy Ombudsman's decision EOAK/2820/2024 of 10 Dec 2026, on 19 wellbeing counties and Helsinki. Serious and sad. **Not for us.**
+- **Secrecy, trade-secret and Lahti terms:** nothing new dated 26-27 Dec. **Reactions:** nothing visible.

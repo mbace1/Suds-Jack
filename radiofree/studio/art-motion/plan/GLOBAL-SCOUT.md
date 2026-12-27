@@ -2440,3 +2440,9 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **AI errors in an Army contract award (Trax, White Sands, about $450 million):** first logged today; the case is from August. The company alleged that AI tainted the evaluation. **The Court of Federal Claims ruled against the company:** it had not tied the use of AI to any error. Not a candidate.
 - **New suits dated 24-26 Dec, data-centre NDAs, Pentagon AI contracts:** nothing dated this week found.
 - **Reactions, Vineland:** no ruling and no reply from the defendants found. The 2 Dec suit is pending. A separate state case against DataOne is said to have survived a motion to dismiss in November (summary).
+
+## 27 Dec 2026, 07:16 check (search summaries only for this file)
+- **Quiet night. Nothing dated 26-27 Dec found** on AI money, data-centre deals and NDAs, memory prices, new suits or whistleblowers.
+- **Four states v. nine AI developers (D.R.I., No. 1:26-cv-00944):** no ruling, no hearing date published, no answer from the companies filed as far as search shows. **The 30 Dec deadline is UNVERIFIED:** it comes from summaries of small sites. Check the docket before a film or a post says it.
+  - More on the replies, summaries only: an Anthropic spokesperson agrees that AI needs strong government oversight and that independent evaluation of the most advanced models should be required by law, but disagrees with the claims. OpenAI is said to have described its security measures to CBS News.
+- **Marana, Vineland:** nothing new.

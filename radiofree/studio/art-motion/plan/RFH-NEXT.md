@@ -1976,3 +1976,8 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **To pitch now, in this order:** 1. **"One Memory Stick" (Kela):** new, see HS-SCOUT.md, same date. Read at Yle. One object, no crowd, no war. 2. "The Same Drawing" (Lahti). 3. Marana, Arizona ("The rule cost $350 million"): new, see GLOBAL-SCOUT.md, not read at source yet. 4. The four states: after the answers of 30 Dec.
 - **Waiting for the owner (asked this morning, no answer yet):** hold Be Prepared? retire Field Trip? make stills for "The Same Drawing"? POSTED.md is unchanged, so **Be Prepared is still marked NOW and the bot may post it when it comes back tonight.**
 - **Nothing found that makes a posted film wrong.** All You Can Hear and Not Yet Listed: still on hold, nothing contradicts them.
+
+## 27 Dec 2026, 07:16 check
+- **Be Prepared: no link and no "posted" note from the bot in the repo.** Still marked NOW, still waiting for the owner's answer. No new reporting found that contradicts its facts.
+- **Pitch order unchanged:** One Memory Stick, The Same Drawing, Marana, the four states.
+- **Nothing found that makes a posted or waiting film wrong.** Field Trip still does not fit.
