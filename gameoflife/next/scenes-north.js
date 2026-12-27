@@ -61,7 +61,9 @@ export class Mist {
 const BERRIES = [[36, 226], [52, 222], [74, 243], [98, 226], [120, 240], [146, 228], [64, 264], [98, 262], [130, 262], [160, 254]];
 export class Berry {
   cap = 'berry'; wait = 0; note = null; done = false; t = 0; idle = 0; got = 0; bird = 0; gone = [];
-  constructor() { this.base = new Buf(); this.front = new Buf(); this.land(); this.b = BERRIES.map(([x, y]) => ({ x, y, on: true })); this.cup = []; }
+  // what you left last time was carried off and sown; what you took was not
+  constructor(mem) { this.base = new Buf(); this.front = new Buf(); this.land(); const B = !mem ? BERRIES : mem.left ? [...BERRIES, [70, 246], [118, 292]] : BERRIES.slice(0, 5); this.b = B.map(([x, y]) => ({ x, y, on: true })); this.cup = []; }
+  keep() { return { left: this.b.filter(q => q.on).length }; }
   land() {
     const b = this.base; b.sky(stops([[0, '#5c8a6a'], [70, '#8fb274'], [150, '#dcd992'], [205, '#fbeeb8']]));
     for (let k = 0; k < 4; k++) { const c = [hex('#b9c88a'), hex('#87a56f'), hex('#4f7a5a'), hex('#2b4a42')][k], hi = [hex('#e6e2a4'), hex('#c3c583'), hex('#a5804f'), hex('#b0613a')][k];

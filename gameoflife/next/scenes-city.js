@@ -6,7 +6,8 @@ const SHORE = 232, WARM = ['#ffcf7a', '#ffb454', '#ffe6b0', '#ffd98a', '#bfe0ff'
 
 export class City {
   cap = 'lights'; note = null; done = false; t = 0; dark = 0; click = 0; lamps = []; fall = 0;
-  constructor() { this.lit = new Buf(); this.night = new Buf(); this.town = new Buf(); this.air = new Buf(); this.sky(); this.build(); this.at = -1; }
+  constructor(mem) { this.lit = new Buf(); this.night = new Buf(); this.town = new Buf(); this.air = new Buf(); this.sky(); this.build(); this.at = -1; if (mem) for (const [i, q] of this.lamps.entries()) if (i % 4 === 0) { q.on = 0; q.off = -9; } } // some of them have stayed off since
+  keep() { return { off: 1 }; }
   sky() {
     this.lit.sky(stops([[-90, '#1d2140'], [0, '#2d2a4c'], [90, '#5a4058'], [160, '#94604f'], [SHORE, '#d08a55']])); const b = this.night; b.sky(stops([[-90, '#03050f'], [40, '#070b1e'], [140, '#0d1530'], [SHORE, '#182448']]));
     for (let y = TOP; y < SHORE; y++) for (let x = 0; x < W; x++) { const c = 128 - y * .42 + 14 * sin(y / 47), w = 34 + 10 * noise(y / 20, 3), d = clamp(1 - abs(x - c) / w) * clamp((SHORE - 22 - y) / 70), n = noise(x / 17, y / 17) * .6 + noise(x / 6, y / 6 + 30) * .4, rift = clamp(1 - abs(x - c - 5 * sin(y / 13)) / 7) * noise(x / 8, y / 11 + 9);

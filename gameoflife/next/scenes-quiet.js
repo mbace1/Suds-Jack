@@ -16,7 +16,8 @@ class Calm {
 const FROGS = [[30, 214, 1], [150, 206, .9], [62, 192, .75], [122, 238, 1.15], [46, 252, 1.2], [143, 264, 1.3]], LEAF = ramp(['#0f2a2c', '#1d4a3e', '#2f6b4c', '#5b9460', '#a3c47e']), SKINF = ramp(['#1c3a22', '#3a6a2c', '#6d9a3a', '#b4cc62', '#ecf0a8']);
 export class Pond {
   cap = 'pad'; note = null; done = false; t = 0; bold = 0; choir = 0; rings = []; hop = 0;
-  constructor() { this.calm = new Calm(); this.base = new Buf(); this.front = new Buf(); this.land(); this.f = FROGS.map(([x, y, s], i) => ({ x, y, s, up: 0, puff: 0, next: 1 + i * .3, i })); this.little = { x: 104, y: 200, s: .82, up: 0, puff: 0, next: 0, i: 6 }; }
+  constructor(mem) { this.known = !!mem; this.calm = new Calm(); this.base = new Buf(); this.front = new Buf(); this.land(); this.f = FROGS.map(([x, y, s], i) => ({ x, y, s, up: 0, puff: 0, next: 1 + i * .3, i })); this.little = { x: 104, y: 200, s: .82, up: 0, puff: 0, next: 0, i: 6 }; }
+  keep() { return { friend: 1 }; }
   land() {
     const b = this.base; b.sky(stops([[-90, '#070d22'], [0, '#0e1a38'], [90, '#1b3552'], [160, '#3a6070'], [180, '#5f8580']]));
     for (let i = 0; i < 90; i++) b.tint(hash(i, 1) * W, TOP + hash(i, 2) * (120 - TOP), hex('#fff4dc'), .3 + .7 * hash(i, 3)); b.glow(126, 66, 62, hex('#ffeebf'), .5); b.disc(126, 66, 15, hex('#fff3d2')); for (const [x, y, r] of [[121, 62, 3], [130, 70, 4], [127, 58, 2]]) b.disc(x, y, r, hex('#ecdcb4'));
@@ -33,6 +34,7 @@ export class Pond {
     this.hush = max(0, (this.hush || 0) - dt); if (on && !this.was) this.rings.push([ptr.x, ptr.y, 0]); this.was = !!on; for (const r of this.rings) r[2] += dt; this.rings = this.rings.filter(r => r[2] < 2.4);
     if (on && C.still > .3 && !this.hop) this.bold = min(6.4, this.bold + dt * .82); else if (!on && !this.hop) this.bold = max(0, this.bold - dt * .25);
     for (const q of this.f) { const up = this.bold > q.i + .2 && !this.hush; q.up = clamp(q.up + (up ? dt * 2.4 : -dt * 5)); this.sing(q, dt, say, this.hop > 1 ? .75 : 1); }
+    if (this.known && !this.hop) { this.little.up = 1; if (!this.hush) this.sing(this.little, dt, say, 2.4); } // it has met you
     if (this.bold >= 6.4 && on && !this.hop) { this.hop = .001; say('hop'); }
     if (this.hop) { this.hop += dt; const L = this.little, k = ease(span(this.hop, 0, .75)), h = on || this.last; if (h) this.last = { x: h.x, y: h.y }; L.x = 104 + (this.last.x - 104) * k; L.y = 196 + (this.last.y - 11 - 196) * k - 46 * sin(k * PI); L.up = 1; if (this.hop > 1) this.sing(L, dt, say, .8); if (this.hop > 4.2) this.done = true; }
   }
@@ -42,7 +44,7 @@ export class Pond {
     for (let i = 0; i < 30; i++) { const y = 188 + i * 4.3, x = (hash(i, 2) * 230 + t * (1.5 + i * .1)) % 230 - 20; for (let k = 0; k < 5 + i * .4; k++) b.tint(x + k, y, abs(x - 126) < 24 ? hex('#fff0c8') : hex('#8fb6b4'), .3); }
     for (const [x, y, a] of this.rings) for (let k = 0; k < 2; k++) { const r = a * 26 - k * 9; if (r > 2) for (let q = 0; q < 70; q++) { const g = q / 70 * 6.283; if (y + sin(g) * r * .42 > 184) b.tint(x + cos(g) * r, y + sin(g) * r * .42, hex('#cfe6dc'), .7 * (1 - a / 2.4)); } }
     const h = this.calm.h || (this.hop && this.last); if (h) { for (let k = 0; k < 3; k++) for (let q = 0; q < 60; q++) { const g = q / 60 * 6.283, r = 22 + k * 5 + (t * 6) % 5; b.tint(h.x + cos(g) * r, h.y + 2 + sin(g) * r * .42, hex('#bcd8d0'), .28 - k * .08); } this.pad(b, h.x, h.y, 21, 4, 0); }
-    for (const q of [...this.f, ...(this.hop ? [this.little] : [])].sort((a, c) => a.y - c.y)) if (q.up > 0) this.frog(b, q);
+    for (const q of [...this.f, ...(this.hop || this.known ? [this.little] : [])].sort((a, c) => a.y - c.y)) if (q.up > 0) this.frog(b, q);
     for (let i = 0; i < 16; i++) { const a = sin(t * (.7 + hash(i, 1)) + i * 3), x = (hash(i, 2) * W + 14 * sin(t * .3 + i)) % W, y = 130 + hash(i, 3) * 130 + 8 * sin(t * .5 + i * 2); if (a > .2) { b.glow(x, y, 6, hex('#d8f07a'), a * .5); b.px(x, y, hex('#f6ffc0')); } }
     b.over(this.front, y => sin(t * .9 + y * .02) * clamp((H - y) / 120) * 2);
   }

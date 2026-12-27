@@ -6,6 +6,7 @@ import { PLACES, byId, walk } from './places.js';
 import { WORDS, write } from './words.js';
 import * as music from './music.js';
 import * as pocket from './pocket.js';
+import { light, weather } from './living.js';
 import * as store from '../js/storage.js?v=43';
 import { t as old, setLang } from '../js/i18n.js?v=43';
 import { pickInterlude, season, guessHemisphere } from '../js/nature.js?v=43';
@@ -16,6 +17,7 @@ const UI = {
   longer: { en: 'Older stories', fi: 'Vanhoja tarinoita', ja: 'むかしの話' }, out: { en: 'Times you went outside', fi: 'Kertoja, kun lähdit ulos', ja: '外へ出た回数' }, lang: { en: 'Language', fi: 'Kieli', ja: '言語' }, sound: { en: 'Sound', fi: 'Ääni', ja: '音' }, on: { en: 'On', fi: 'Päällä', ja: 'あり' }, off: { en: 'Off', fi: 'Pois', ja: 'なし' },
   half: { en: 'Seasons', fi: 'Vuodenajat', ja: '季節' }, n: { en: 'Northern', fi: 'Pohjoinen', ja: '北半球' }, s: { en: 'Southern', fi: 'Eteläinen', ja: '南半球' }, front: { en: 'Back to the front page', fi: 'Takaisin alkuun', ja: '最初の画面へ' }, all: { en: 'All 28 older pieces', fi: 'Kaikki 28 vanhaa', ja: 'むかしの28編' },
   kept: { en: 'Kept on this device. It opens without a signal.', fi: 'Tallessa tässä laitteessa. Aukeaa ilman verkkoa.', ja: 'この端末に保存済み。電波がなくても開けます。' }, home: { en: 'Add to home screen', fi: 'Lisää aloitusnäyttöön', ja: 'ホーム画面に追加' },
+  voice: { en: 'The music gains a voice each time, up to five.', fi: 'Joka kerralla musiikki saa uuden äänen, viiteen asti.', ja: '出かけるたび、音がひとつ増えます。五つまで。' },
   bye: { en: 'This can wait.', fi: 'Tämä voi odottaa.', ja: 'ここは、待てます。' }, title: { en: ['The Game', 'of Life'], fi: ['The Game', 'of Life'], ja: ['The Game', 'of Life'] },
 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -31,13 +33,17 @@ function fit() {
   setTall(narrow ? Math.ceil(full * W / pw) - H : 0); c.width = W; c.height = ROWS; c.style.width = pw + 'px'; c.style.height = pw * ROWS / W + 'px'; document.documentElement.style.setProperty('--w', pw + 'px');
   out = new Buf(); img = new ImageData(new Uint8ClampedArray(out.d.buffer), W, ROWS); return true;
 }
-function set(first = null) { world = new World(lang, walk(met(), now(), Math.random, first), true); world.calm = calm; world.mute = true; }
+// what each place kept from last time; ?hour=22&air=rain is for looking at the others
+const KEPT = 'gol2Places', ask4 = new URLSearchParams(location.search), recall = () => { try { return JSON.parse(localStorage.getItem(KEPT)) || {}; } catch { return {}; } };
+const keep = (id, s) => { const k = s.keep?.(); if (k) try { localStorage.setItem(KEPT, JSON.stringify({ ...recall(), [id]: k })); } catch { /* private window */ } };
+const outside = () => { const d = new Date(), h = ask4.get('hour'); return { mem: recall(), light: light(h === null ? d.getHours() : +h, now()), air: p => ask4.has('air') ? (p.air?.includes(ask4.get('air')) ? ask4.get('air') : null) : weather(p, d, now()) }; };
+function set(first = null) { world = new World(lang, walk(met(), now(), Math.random, first), true, outside()); world.calm = calm; world.mute = true; }
 function front(first) { mode = 'front'; t = 0; $('ask').hidden = true; ptr = null; set(first); music.go(null); }
-function begin() { mode = 'walk'; t = 0; world.mute = false; world.age = 0; music.mute(!store.soundOn()); music.start(); music.go(world.place.id); }
+function begin() { mode = 'walk'; t = 0; world.mute = false; world.age = 0; music.mute(!store.soundOn()); music.grow(store.gardenVoices()); music.start(); music.go(world.place.id); music.wet(world.out.air(world.place) === 'rain'); }
 const heard = new WeakSet();
 function step(dt) {
-  t += dt; world.step(dt, mode === 'walk' ? ptr : null, mode === 'walk' ? music.say : undefined);
-  if (mode === 'walk' && world.now.done && !heard.has(world.now)) { heard.add(world.now); store.recordCompletion('2.' + world.place.id); }
+  t += dt; world.step(dt, mode === 'walk' ? ptr : null, mode === 'walk' ? (n, to) => { music.say(n, to); if (to) music.wet(world.out.air(byId(to)) === 'rain'); } : undefined);
+  if (mode === 'walk' && world.now.done && !heard.has(world.now)) { heard.add(world.now); store.recordCompletion('2.' + world.place.id); keep(world.place.id, world.now); }
   if (mode === 'walk' && world.over) { mode = 'ask'; t = 0; world.mute = true; ptr = null; ask(); }
 }
 // ── the way out ─────────────────────────────────────────────────────
@@ -53,9 +59,9 @@ const el = (tag, text, on = {}) => { const e = document.createElement(tag); if (
 function shelf() {
   const page = $('page'), M = met(), kids = [], head = el('header'), shut = el('button', u('close'), { onclick: () => $('book').close() }); head.append(el('h2', u('book')), shut); kids.push(head);
   const seen = PLACES.filter(p => M.some(m => m.id === p.id)); if (!seen.length) kids.push(el('p', u('none')));
-  for (const p of seen) { const a = el('article'), pic = el('canvas'), d = el('div'), s = new p.at(), b = new Buf(); for (let i = 0; i < 20; i++) s.step(.05, null, () => {}); if (s.clear !== undefined) s.clear = .7; s.draw(b); pic.width = 90; pic.height = 112; pic.setAttribute('aria-hidden', 'true'); const im = new ImageData(new Uint8ClampedArray(b.d.buffer), W, ROWS), tmp = el('canvas'); tmp.width = W; tmp.height = ROWS; tmp.getContext('2d').putImageData(im, 0, 0); const q = pic.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(tmp, 0, -TOP + 62, W, 224, 0, 0, 90, 112);
+  for (const p of seen) { const a = el('article'), pic = el('canvas'), d = el('div'), s = new p.at(recall()[p.id]), b = new Buf(); for (let i = 0; i < 20; i++) s.step(.05, null, () => {}); s.album?.(); if (s.clear !== undefined) s.clear = .7; s.draw(b); pic.width = 90; pic.height = 112; pic.setAttribute('aria-hidden', 'true'); const im = new ImageData(new Uint8ClampedArray(b.d.buffer), W, ROWS), tmp = el('canvas'); tmp.width = W; tmp.height = ROWS; tmp.getContext('2d').putImageData(im, 0, 0); const q = pic.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(tmp, 0, -TOP + 62, W, 224, 0, 0, 90, 112);
     d.append(el('h4', p.name[lang]), el('p', p.true[lang].replaceAll('|', lang === 'ja' ? '' : ' '))); const l = el('div', '', { className: 'links' }); for (const id of p.old) l.append(el('a', old(`exp.${id}.name`), { href: `${OLD}#${id}` }), ' '); d.append(l); a.append(pic, d); kids.push(a); }
-  const n = store.getState().accepted; if (n) kids.push(el('h3', `${u('out')}: ${n}`));
+  const n = store.getState().accepted; if (n) kids.push(el('h3', `${u('out')}: ${n}`), el('p', u('voice')));
   const row = (title, list, cur, fn) => { const s = el('div', '', { className: 'set', role: 'group', ariaLabel: title }); for (const [v, name] of list) s.append(el('button', name, { ariaPressed: String(v === cur), lang: title === u('lang') ? v : '', onclick: () => { fn(v); shelf(); } })); kids.push(el('h3', title), s); };
   row(u('lang'), [['en', 'English'], ['fi', 'Suomi'], ['ja', '日本語']], lang, v => { store.setLangPref(v); speak(v); }); row(u('sound'), [[true, u('on')], [false, u('off')]], store.soundOn(), v => { store.setSoundOn(v); music.mute(!v); }); row(u('half'), [['n', u('n')], ['s', u('s')]], store.getHemi(), v => store.setHemi(v));
   if (pocket.kept) kids.push(el('p', u('kept'), { id: 'kept' })); if (pocket.offer) kids.push(el('button', u('home'), { onclick: async () => { await pocket.add(); shelf(); } }));

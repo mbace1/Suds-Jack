@@ -16,11 +16,21 @@ export const WORDS = {
   pad: { en: 'Be a lily pad.', fi: 'Ole lumpeenlehti.', ja: '葉っぱになって。' },
   mitten: { en: 'Hold out a mitten.', fi: 'Ojenna lapanen.', ja: '手袋を、さしだす。' },
   closer: { en: 'Hold on. Look closer.', fi: 'Pidä. Katso läheltä.', ja: 'そのまま、近くで。' },
+  goose: { en: 'Bow to the goose.', fi: 'Kumarra hanhelle.', ja: 'ガチョウに、おじぎ。' },
+  root: { en: 'Follow the root.', fi: 'Seuraa juurta.', ja: '根を、たどって。' },
+  shutter: { en: 'Hold the shutter.', fi: 'Pidä suljin auki.', ja: 'シャッターを開けて。' },
+  eel: { en: 'Keep a hand on it.', fi: 'Pidä käsi sen päällä.', ja: '手を、はなさないで。' },
+  shard: { en: 'Bring it together.', fi: 'Kokoa palat.', ja: 'かけらを、あつめて。' },
+  gold: { en: 'Trace the break.', fi: 'Seuraa säröä.', ja: '割れ目を、なぞって。' },
+  moon: { en: 'You are the Moon.', fi: 'Olet Kuu.', ja: 'あなたは、月。' },
+  back: { en: 'Let the sea back in.', fi: 'Päästä meri takaisin.', ja: '海を、もどして。' },
   begin: { en: 'Touch to begin.', fi: 'Kosketa ja aloita.', ja: 'ふれて、はじめる。' },
   // what the ice says, and what an empty bush says
   ice1: { en: '1815: the trace of|a far volcano.', fi: '1815: jälki|kaukaa tulivuoresta.', ja: '一八一五年、|遠い火山のなごり。' },
   ice2: { en: '20,000 years ago:|dust of an ice age.', fi: '20 000 vuotta sitten:|jääkauden pölyä.', ja: '二万年前、|氷河期のちり。' },
   ice3: { en: '100,000 years ago.|This was the air.', fi: '100 000 vuotta sitten|ilma oli tätä.', ja: '十万年前の、|空気。' },
+  // seconds, from the flash to the thunder
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(n => ['n' + n, { en: `${n}`, fi: `${n}`, ja: `${n}` }])),
   bare: { en: 'Nothing left|for the thrush.', fi: 'Rastaalle|ei jäänyt mitään.', ja: 'ツグミの分は、|もうない。' },
   out: { en: 'Now go outside.', fi: 'Mene nyt ulos.', ja: 'さあ、外へ。' },
 };

@@ -1,37 +1,52 @@
 // Every place in 2.0: how high it stands, what it is true about, and which of
-// the 1.0 pieces tell the longer story. Adding a place is one entry here.
+// the 1.0 pieces tell the longer story. `sky` follows your own hour, and `air` is
+// the weather that may pass. Adding a place is one entry here.
 import { Blossoms, Tern, Whale, Stars, Cairn } from './scenes.js';
 import { Pond, Snow } from './scenes-quiet.js';
 import { City } from './scenes-city.js';
 import { Mist, Berry, Ice, Murmur } from './scenes-north.js';
+import { Goose, Tree, Storm } from './scenes-farm.js';
+import { Eel, Seam, Tide } from './scenes-slow.js';
 
 export const PLACES = [
-  { id: 'petal', at: Blossoms, high: 1, when: ['spring'], old: ['hanami', 'maple', 'seam', 'cup'],
+  { id: 'petal', at: Blossoms, high: 1, when: ['spring'], sky: 2, air: ['rain'], old: ['hanami', 'maple'],
     name: { en: 'Blossoms', fi: 'Kirsikankukat', ja: '花見' }, true: { en: 'Full bloom lasts|barely a week.', fi: 'Täysi kukinta kestää|vain noin viikon.', ja: '満開は、|一週間ほど。' } },
   { id: 'wind', at: Tern, high: 2, when: ['summer', 'autumn'], old: ['tern', 'tether'],
     name: { en: 'The wind', fi: 'Tuuli', ja: '風' }, true: { en: 'Arctic to Antarctic|and back, every year.', fi: 'Joka vuosi pohjoisen|jäiltä etelän jäille.', ja: '毎年、北の果てから|南の果てまで。' } },
-  { id: 'whale', at: Whale, high: 0, when: [], old: ['whale', 'eel'],
+  { id: 'whale', at: Whale, high: 0, when: [], old: ['whale'],
     name: { en: 'The whale', fi: 'Valas', ja: '鯨' }, true: { en: 'One whale feeds|the deep for decades.', fi: 'Yksi valas ruokkii|pohjaa vuosikymmeniä.', ja: '一頭が何十年も、|海の底を養う。' } },
   { id: 'stars', at: Stars, high: 2, when: ['winter'], old: ['stars', 'trace', 'gears'],
     name: { en: 'North', fi: 'Pohjoinen', ja: '北' }, true: { en: 'It guided ships|for centuries.', fi: 'Se ohjasi laivoja|vuosisatojen ajan.', ja: '何百年も、|船をみちびいた。' } },
-  { id: 'cairn', at: Cairn, high: 1, when: ['autumn'], old: ['cairn', 'aqueduct'],
+  { id: 'cairn', at: Cairn, high: 1, when: ['autumn'], air: ['snow', 'fog', 'rain'], old: ['cairn', 'aqueduct'],
     name: { en: 'The cairn', fi: 'Kivikasa', ja: '積み石' }, true: { en: 'Only balance|holds it up.', fi: 'Vain tasapaino|pitää sen pystyssä.', ja: '支えているのは、|つりあいだけ。' } },
-  { id: 'mist', at: Mist, high: 1, when: ['autumn', 'spring'], old: ['wait', 'seed', 'downhill'],
+  { id: 'mist', at: Mist, high: 1, when: ['autumn', 'spring'], old: ['wait', 'seed'],
     name: { en: 'The mist', fi: 'Sumu', ja: '霧' }, true: { en: 'You did nothing.|It was enough.', fi: 'Et tehnyt mitään.|Se riitti.', ja: '何もしなかった。|それでよかった。' } },
-  { id: 'berry', at: Berry, high: 1, when: ['summer'], old: ['berry', 'cloud', 'hedge', 'pando'],
+  { id: 'berry', at: Berry, high: 1, when: ['summer'], sky: 1, air: ['rain'], old: ['berry', 'cloud', 'hedge'],
     name: { en: 'Blueberries', fi: 'Mustikat', ja: 'ブルーベリー' }, true: { en: 'Some for you,|some for the thrush.', fi: 'Osa sinulle,|osa rastaalle.', ja: 'あなたの分と、|ツグミの分。' } },
-  { id: 'ice', at: Ice, high: 0, when: ['winter'], old: ['ice', 'lightning'],
+  { id: 'ice', at: Ice, high: 0, when: ['winter'], old: ['ice'],
     name: { en: 'The ice', fi: 'Jää', ja: '氷' }, true: { en: 'The ice kept|every winter.', fi: 'Jää säilytti|joka talven.', ja: '氷は、すべての|冬をおぼえている。' } },
-  { id: 'murmur', at: Murmur, high: 1, when: ['winter', 'autumn'], old: ['murmur', 'glass'],
+  { id: 'murmur', at: Murmur, high: 1, when: ['winter', 'autumn'], air: ['fog'], old: ['murmur', 'glass'],
     name: { en: 'Starlings', fi: 'Kottaraiset', ja: 'ムクドリ' }, true: { en: 'No one leads. Each|watches six or seven.', fi: 'Ei johtajaa. Kukin|seuraa 6–7 lähintä.', ja: '先頭はいない。|見るのは六、七羽。' } },
   { id: 'city', at: City, high: 1, when: ['winter', 'autumn'], old: ['plate', 'dots'],
     name: { en: 'City lights', fi: 'Kaupungin valot', ja: '街あかり' }, true: { en: 'They were there|all along.', fi: 'Ne olivat siellä|koko ajan.', ja: 'ずっと、|そこにあった。' } },
-  { id: 'pond', at: Pond, high: 1, when: ['spring', 'summer'], old: ['forest'],
+  { id: 'pond', at: Pond, high: 1, when: ['spring', 'summer'], air: ['rain'], old: ['forest'],
     name: { en: 'Frog pond', fi: 'Sammakkolampi', ja: '蛙の池' }, true: { en: 'It was only waiting|for you to stop.', fi: 'Se vain odotti,|että pysähdyt.', ja: '止まるのを、|待っていた。' } },
   { id: 'snow', at: Snow, high: 1, when: ['winter'], old: ['lichen'],
     name: { en: 'First snow', fi: 'Ensilumi', ja: '初雪' }, true: { en: 'It grew|as it fell.', fi: 'Se kasvoi|pudotessaan.', ja: '落ちながら、|育っていた。' } },
+  { id: 'goose', at: Goose, high: 1, when: ['spring', 'summer'], sky: 2, air: ['rain'], old: [],
+    name: { en: 'The goose', fi: 'Hanhi', ja: 'ガチョウ' }, true: { en: 'It was only|guarding them.', fi: 'Se vain|vartioi niitä.', ja: '守っていた|だけだった。' } },
+  { id: 'tree', at: Tree, high: 1, when: ['autumn'], air: ['snow', 'rain'], ground: 176, old: ['pando'],
+    name: { en: 'One tree', fi: 'Yksi puu', ja: '一本の木' }, true: { en: '47,000 trunks.|One tree.', fi: '47 000 runkoa.|Yksi puu.', ja: '幹は四万七千。|木は、一本。' } },
+  { id: 'storm', at: Storm, high: 1, when: ['summer'], old: ['lightning'],
+    name: { en: 'The storm', fi: 'Ukkonen', ja: '雷' }, true: { en: 'Three seconds|for each kilometre.', fi: 'Kolme sekuntia|kilometriä kohti.', ja: '三秒で、|一キロ。' } },
+  { id: 'eel', at: Eel, high: 0, when: ['autumn'], old: ['eel'],
+    name: { en: 'The eel', fi: 'Ankerias', ja: 'うなぎ' }, true: { en: 'No one has seen|them spawn at sea.', fi: 'Kukaan ei ole nähnyt|niiden kutevan.', ja: '海での産卵を、|だれも見ていない。' } },
+  { id: 'seam', at: Seam, high: 3, when: ['winter'], old: ['seam', 'cup'],
+    name: { en: 'The gold seam', fi: 'Kultasauma', ja: '金継ぎ' }, true: { en: 'The break is part|of the bowl now.', fi: 'Särö on nyt|osa kulhoa.', ja: '割れたことも、|器のうち。' } },
+  { id: 'tide', at: Tide, high: 1, when: [], air: ['rain', 'fog'], old: ['downhill'],
+    name: { en: 'The tide', fi: 'Vuorovesi', ja: '潮' }, true: { en: 'On most shores,|twice a day.', fi: 'Useimmilla rannoilla|kahdesti päivässä.', ja: 'たいていの岸で、|一日に二度。' } },
 ];
-const DARK = ['stars', 'city', 'pond', 'murmur']; // these belong to the evening, and lean towards it
+const DARK = ['stars', 'city', 'pond', 'murmur', 'tide', 'storm']; // these belong to the evening, and lean towards it
 export const byId = id => PLACES.find(p => p.id === id);
 export const TRAILER = ['petal', 'wind', 'whale', 'stars', 'cairn'].map(byId);
 
