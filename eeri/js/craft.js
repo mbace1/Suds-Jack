@@ -31,8 +31,8 @@
 // Adding a material is a manifest entry plus a name here. Nothing else.
 
 import * as THREE from 'three';
-import { getTexture } from './assets.js?v=82';
-import { PAL } from './palette.js?v=82';
+import { getTexture } from './assets.js?v=84';
+import { PAL } from './palette.js?v=84';
 
 // world units per texture repeat, per material — a felt nap is fine and a
 // card flute is coarse, so they do not share a scale
@@ -56,7 +56,7 @@ const DENSITY = {
   // at about the size a stone should be beside a 1.5-tile kid.
   topsoil: 1 / 4.2, strata: 1 / 6.0, flutecoarse: 1 / 5.5,
   packed: 1 / 5.5, gritty: 1 / 4.8,
-  bark: 1 / 6, siding: 1 / 3.4, ribs: 1 / 2.5, farmwall: 1 / 3.6, farmroof: 1 / 3.6, barnwall: 1 / 3.4, barnroof: 1 / 3.4, millwall: 1 / 7.6, millroof: 1 / 3.8,
+  bark: 1 / 6, siding: 1 / 3.4, ribs: 1 / 2.5, farmwall: 1 / 3.6, farmroof: 1 / 3.6, barnwall: 1 / 3.4, barnroof: 1 / 3.4, millwall: 1 / 7.6, millroof: 1 / 3.8, housewall: 1 / 3.4, houseroof: 1 / 3.8, stationwall: 1 / 3.6, stationroof: 1 / 3.0, depotwall: 1 / 3.0, depotroof: 1 / 3.6,
 };
 
 // THE EARTH SECTIONS MIRROR RATHER THAN REPEAT. A photographed section has
@@ -194,7 +194,7 @@ export function cutMat(name, opts = {}) {
   });
   getTexture(name).then((tex) => {
     if (!tex) { m.visible = false; return; }  // no file: draw nothing, not a white slab
-    for (const o of [m, ...(m.__copies || [])]) { o.map = tex; o.visible = true; o.needsUpdate = true; }
+    for (const o of [m, ...(m.__copies || [])]) { o.map = tex; if (opts.emissive) o.emissiveMap = tex; o.visible = true; o.needsUpdate = true; }
   });
   m.__copies = []; return m;
 }

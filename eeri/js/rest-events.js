@@ -2,12 +2,13 @@
 // Flowers that open as he passes, each with a note of its own, so that a run through
 // them is a tune; butterflies that go up and settle further on; and somebody at home.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=82';
-import { craftMat, craftBox } from './craft.js?v=82';
-import { piece } from './farm-cast.js?v=82';
-import { rise } from './land-parts.js?v=82';
-import { GROUND } from './parts.js?v=82';
-import { t as tr } from './lang.js?v=82';
+import { mix, PAL } from './palette.js?v=84';
+import { craftMat, craftBox } from './craft.js?v=84';
+import { piece } from './farm-cast.js?v=84';
+import { Person, isFamily } from './family.js?v=84';
+import { rise } from './land-parts.js?v=84';
+import { GROUND } from './parts.js?v=84';
+import { t as tr } from './lang.js?v=84';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o);
 const petals = (r, n, deep = 0.55) => {
@@ -28,7 +29,7 @@ const CAST = {
   mole: [1.75, 0], paint: [1.7, 0], mixer: [2, 0], frog: [1.4, 0], crab: [1.45, 0], drip: [1.55, 0], owl: [1.85, 0], beaver: [2, 0], hedgehog: [1.4, 0], moth: [1.8, 0.9], bat: [1.6, 1], forklift: [2.05, 0],
   grandma: [2.75, 0], grandpa: [2.8, 0], farmgirl: [2.15, 0],
 };
-const HOME = { family: ['grandpa', 'farmgirl'] };
+const HOME = { family: ['grandpa', 'farmgirl'], field: ['grandma', 'farmgirl'] };
 
 let bubbles = {};
 function bubble(word) {                                                  // a word on a card. He can almost read
@@ -74,10 +75,10 @@ export class Rest {
     // and whoever lives here
     const names = HOME[def.who] || [def.who], n = names.length;
     this.who = names.map((name, k) => {
-      const [h, up] = CAST[name], it = new THREE.Group(), p = piece('residents', name, 0, 0.5, 1, h), x = def.at + (k - (n - 1) / 2) * 1.75, y = this.floor(x);
+      const [h, up] = CAST[name], it = new THREE.Group(), one = isFamily(name) ? new Person(name, h) : null, p = one ? one.g : piece('residents', name, 0, 0.5, 1, h), x = def.at + (k - (n - 1) / 2) * 1.75, y = this.floor(x);
       it.add(p); it.position.set(x, y + up, -0.62 - (k % 2) * 0.1); g.add(it);
       const say = bubble(tr('hello')); say.position.set(x + 0.35, y + up + h + 0.12, 0.4); g.add(say);
-      return { it, p, say, x, y: y + up, up, h, dir: -1, face: -1, hop: 9 + k * 0.18, k };
+      return { it, p, one, say, x, y: y + up, up, h, dir: -1, face: -1, hop: 9 + k * 0.18, k };
     });
   }
 
@@ -103,7 +104,8 @@ export class Rest {
     for (const q of this.who) {
       q.hop += dt; const u = q.hop, on = u >= 0 && u < 1.1; q.dir = X < q.x ? -1 : 1; q.face += (q.dir - q.face) * Math.min(1, dt * 10);
       const jump = still || !on ? 0 : Math.abs(Math.sin(u / 0.55 * Math.PI)), breath = still ? 0 : Math.sin(T * 2.1 + q.k) * 0.018, squash = on && !still ? Math.cos(u / 0.55 * Math.PI * 2) * -0.07 : 0;
-      q.it.position.y = q.y + jump * 0.55 + (q.up && !still ? Math.sin(T * 2.4) * 0.16 : 0); q.it.scale.set((1 - breath - squash) * (Math.abs(q.face) < 0.12 ? 0.12 : q.face), 1 + breath + squash, 1); q.p.rotation.z = on && !still ? Math.sin(u * 11) * 0.09 : 0;
+      if (q.one) q.one.update(dt, { hello: u >= 0 && u < 2.6, air: jump * q.one.hop, still });
+      q.it.position.y = q.y + jump * 0.55 * (q.one ? q.one.hop : 1) + (q.up && !still ? Math.sin(T * 2.4) * 0.16 : 0); q.it.scale.set((1 - breath - squash) * (Math.abs(q.face) < 0.12 ? 0.12 : q.face), 1 + breath + squash, 1); q.p.rotation.z = on && !still && !q.one ? Math.sin(u * 11) * 0.09 : 0;
       const s = u < 0 || u > 2.6 ? 0 : Math.min(1, u * 6, (2.6 - u) * 6); q.say.visible = s > 0.02 && q.k === 0; q.say.scale.setScalar(Math.max(0.02, s));
     }
   }
