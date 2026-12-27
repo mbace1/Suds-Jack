@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { buildRealHelsinki } from '../js/real-helsinki.js';
 import { play } from './bots.mjs';
 globalThis.location = { search: '?lang=fi', pathname: '/' };
-const X = await import('../js/boxes.js'), J = await import('../js/journey.js'), R = await import('../js/runs.js'), M = await import('../js/missions.js'), S = await import('../js/street.js');
+const X = await import('../js/boxes.js'), J = await import('../js/journey.js'), R = await import('../js/runs.js'), M = await import('../js/missions.js');
 const { CONTENTS } = await import('../js/cards.js'), { CARGO } = await import('../js/deliveries.js'), { FI, tr } = await import('../js/lang.js');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log(`ok   ${m}`); };
 const net = J.network(buildRealHelsinki(JSON.parse(fs.readFileSync(new URL('../cities/helsinki.json', import.meta.url), 'utf8')))), stops = [...net.at.keys()];
@@ -19,12 +19,6 @@ ok(new Set(Object.values(X.CLUES).map(c => c[0])).size === Object.keys(X.CLUES).
 ok(Object.entries(X.DOORS).length === 12 && Object.values(X.DOORS).every(d => d.story.length === X.PARTS && d.name && d.who && d.at.every(a => stops.includes(a))), 'twelve people, each with a story in three parts, at real stops');
 ok(stops.every(a => X.doorAt(a)), 'somebody opens at every stop');
 ok(X.BOX_LINES.every(([en, fi]) => en && fi && en !== fi && FI.has(en) || en === fi), `every line is said in Finnish too (${X.BOX_LINES.length})`);
-
-// ── the location screen: every stop is its own place ──
-{ const boxes = JSON.parse(fs.readFileSync(new URL('../scenes/street/street.json', import.meta.url), 'utf8'));
-  const named = stops.filter(a => S.KNOWN_BY[a]), drawn = stops.filter(a => boxes.place?.[a] && fs.existsSync(new URL(`../scenes/street/place-${a}.webp`, import.meta.url)));
-  ok(named.length === stops.length && new Set(named.map(a => S.KNOWN_BY[a][0])).size === stops.length && named.every(a => FI.has(S.KNOWN_BY[a][0])), `every stop is known by something of its own (${named.length})`);
-  ok(drawn.length === stops.length, `and it stands in the picture (${drawn.length} of ${stops.length}${drawn.length < stops.length ? `: not ${stops.filter(a => !drawn.includes(a))}` : ''})`); }
 
 // ── played ──
 { let food = 0, broke = 0, boxes = 0, met = 0, doors = 0, late = 0, near = 0, plans = 0, order = 0, noStep = 0, badTime = 0; const parts = {}, said = new Set(), who = new Set(), steps = new Set();

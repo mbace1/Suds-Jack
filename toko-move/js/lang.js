@@ -38,7 +38,6 @@ import { LATE_LINES } from './late.js?v=2';
 import { GOODS_LINES } from './goods.js?v=2';
 import { BAG_LINES, BAG_PATTERNS, BOSSES } from './bag.js?v=2';
 import { BOX_LINES, SAID_PATTERNS, BOX, DOORS } from './boxes.js?v=1';
-import { KNOWN_BY } from './street.js?v=6';
 import { SECRET_LINES } from './secrets.js?v=5';
 import { ZOMBIE_LINES } from './zombies.js?v=4';
 import { APP_LINES } from './app.js?v=9';
@@ -1062,7 +1061,7 @@ PATTERNS.unshift([/^LAST JOB: (.+)$/, (m, a) => `VIIMEINEN KEIKKA: ${FI.get(a) |
 for (const [en, fi] of Object.entries({ 'THE LAST JOB': 'VIIMEINEN KEIKKA', 'The last job': 'Viimeinen keikka', 'The last job, done right': 'Viimeinen keikka, hienosti hoidettu', 'NEW IN THE BAG': 'UUTTA LAUKKUUN', 'the bag': 'laukku', 'A sealed parcel': 'Sinetöity paketti', 'You beat the other courier. ×1.6': 'Ehdit ennen toista lähettiä. ×1.6', 'She got there first. ×0.5': 'Hän ehti ensin. ×0.5' })) FI.set(en, fi);
 
 // THE BOX (v6.0, boxes.js): its lines, and the patterns a button is said with
-for (const [en, fi] of [...BOX_LINES, ...Object.values(KNOWN_BY), ['RIDE THE', 'KYYTIIN:'], ['THE LAST BOX', 'VIIMEINEN LAATIKKO'], ['The last box', 'Viimeinen laatikko'], ['The last box, done right', 'Viimeinen laatikko, hienosti hoidettu'], ['AT THE DOOR', 'OVELLA'],
+for (const [en, fi] of [...BOX_LINES, ['RIDE THE', 'KYYTIIN:'], ['THE LAST BOX', 'VIIMEINEN LAATIKKO'], ['The last box', 'Viimeinen laatikko'], ['The last box, done right', 'Viimeinen laatikko, hienosti hoidettu'], ['AT THE DOOR', 'OVELLA'],
   ['Ask for another', 'Pyydä toinen'], ['Ask for more time', 'Pyydä lisäaikaa'], ['Promise it faster', 'Lupaa nopeammin'], ['Nothing, thank you', 'Ei kiitos'], ['then change', 'sitten vaihto'], ['double or nothing', 'tuplat tai ei mitään'], ['or nothing', 'tai ei mitään'], ['A box with no address, only a sticker.', 'Laatikko ilman osoitetta, pelkkä tarra.'],
   ['A box with no address', 'Laatikko ilman osoitetta'], ['Wave the flat box', 'Heiluta litteää laatikkoa'], ['A flat box looks terribly official. You are waved through.', 'Litteä laatikko näyttää hirveän viralliselta. Pääset läpi.']]) { FI.set(en, fi); }
 for (const [en, fi] of SAID_PATTERNS) { const keys = [...en.matchAll(/\{(\w)\}/g)].map(m => m[1]);

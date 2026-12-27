@@ -86,7 +86,7 @@ ACT1 already calls Night "scary, very risky" and allows sells that hint at conte
 
 The owner, on v5.2: *"The art and screens look great, so does the UI."* Then:
 
-- **A location screen.** *"A generic tram stop with a visible landmark from that location to show that you're in a different spot."* *Built in v6.0.* Painted places are ordered in PR #769.
+- **A location screen.** *"A generic tram stop with a visible landmark from that location to show that you're in a different spot."* *v6.0 says the place's name in large letters on arrival. Flat landmarks set behind the painted street were tried and refused ("these make zero sense"): a place is one whole painting, from one angle. They are ordered in PR #769.*
 - **It must be clear.** *"The UI instructions aren't always that clear. It's hard to understand what I'm doing or choosing."* *Built in v6.0: four named steps, whole words on the buttons.*
 - **Mystery boxes with time limits, as a roguelike.** *"It's also a lot about what can happen while traveling the city, sometimes the recipients give things or tell you more."* *Built in v6.0 (`js/boxes.js`).*
 - **Food delivery is HARD LIFE's**, *"where we play Wolt drivers on scooters"*. No other run carries food. (The app in the game stays our own, VIE.)

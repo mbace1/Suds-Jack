@@ -183,7 +183,6 @@ server.listen(0, '127.0.0.1', async () => {
       ok('and the card says which step it is, and which box of how many', await page.evaluate(() => /PICK A BOX/.test(document.querySelector('#v3panel .evStep').textContent) && /BOX 1 OF 3/.test(document.querySelector('#v3panel .evStep').textContent)));
       ok(`the HUD pill: the run's clock, three empty jobs, no money yet (${first.clock} ${first.dots} ${first.eur})`, first.clock === '07:00' && first.dots === '○○◆' && first.eur === '€0');
       ok(`each box says what it pays (${first.stakes})`, first.stakes.every(x => /^€\d+/.test(x)));
-      ok('the corner map shows where the job on offer goes', first.mini);
       // ── sound (v3.2): the house kit's toggle on the journey, top-right, and a real mute
       const snd = await page.evaluate(() => { const r = e => e?.getBoundingClientRect(), b = r(document.getElementById('v3sound')), pill = r(document.getElementById('v3pill')), home = r(document.querySelector('.arcade-home'));
         const hit = (a, c) => !!a && !!c && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
@@ -194,6 +193,10 @@ server.listen(0, '127.0.0.1', async () => {
       await page.tap('#v3sound'); await page.waitForTimeout(100);
       const back = await page.evaluate(() => ({ pressed: document.getElementById('v3sound').getAttribute('aria-pressed'), kept: localStorage.getItem('tokoMoveSound'), level: window.__tm3.audio.level() }));
       ok(`♪ mutes at once and the choice is kept, the same key as ?classic (${off.pressed}/${off.kept}/${off.level} → ${back.pressed}/${back.kept}/${back.level})`, off.pressed === 'false' && off.kept === 'off' && off.level === 0 && back.pressed === 'true' && back.kept === 'on' && back.level > 0);
+      // a box taken: the corner map shows where it goes
+      await page.tap('#v3panel .eventOpt[data-i="0"]');
+      for (let i = 0; i < 60; i++) { const t = await look(page); if (t.mini && !t.busy && t.buttons.length) break; if (t.kind === 'story' && !t.busy && t.buttons.length) await page.tap('#v3panel .eventOpt[data-i="0"]').catch(() => {}); await page.waitForTimeout(250); }
+      ok('a box taken, the corner map shows where it goes', (await look(page)).mini);
       // the corner MAP opens the board, and a tap closes it
       await page.tap('#v3mini'); await page.waitForTimeout(700);   // v4.1: the card slides away and the map grows (.52 s)
       const open = await page.evaluate(() => ({ on: document.getElementById('v3board').classList.contains('on'), card: getComputedStyle(document.getElementById('v3panel')).visibility }));
@@ -680,7 +683,7 @@ server.listen(0, '127.0.0.1', async () => {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=7&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForTimeout(700);
-      const at = await page.evaluate(() => document.querySelector('#v3panel .wxDay')?.textContent || '');
+      const at = await page.evaluate(() => (document.querySelector('#v3panel .wxDay')?.innerText || '').toUpperCase());
       ok(`${lang}: the shift opens on what kind of day it is, with its weather (${at})`, at === want);
       await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 }); await page.waitForTimeout(450);
       await page.tap('#v3panel .eventOpt[data-i="0"]'); await page.waitForTimeout(400);

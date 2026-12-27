@@ -157,7 +157,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #v3 .L.sky.dark{background:linear-gradient(#070c20,#101b40 26%,#22346a 52%)}#v3 .L.sky.dark.fog{background:linear-gradient(#0d1428,#243252 45%,#3a4a6b 60%)}
 #v3 .L.stars{bottom:60%;background:radial-gradient(circle at 24% 30%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 62% 18%,#dfe8ff 0 1px,transparent 1.6px),radial-gradient(circle at 80% 62%,#fff 0 .7px,transparent 1.3px),radial-gradient(circle at 44% 70%,#fff 0 .6px,transparent 1.2px);background-size:19% 37%,31% 53%,23% 41%,13% 29%;opacity:.7}
 #v3 .L.moon{border-radius:50%;background:radial-gradient(circle at 38% 40%,#fffbe8 0 30%,#f3e6bd 62%,#dfcd98);box-shadow:0 0 34px 10px rgba(255,240,196,.35),0 0 110px 50px rgba(190,205,255,.16)}
-#v3.night .L.wall{opacity:.3}#v3.night .L.land{filter:brightness(.78) saturate(.7) contrast(1.1) hue-rotate(-8deg) drop-shadow(0 0 10px rgba(255,196,120,.28))}#v3.night .L.actor{filter:brightness(.74) saturate(.82) sepia(.18) drop-shadow(0 0 1px rgba(255,196,120,.55))}
+#v3.night .L.wall{opacity:.3}#v3.night .L.land{filter:brightness(.34) saturate(.7) contrast(1.05)}#v3.night .L.actor{filter:brightness(.74) saturate(.82) sepia(.18) drop-shadow(0 0 1px rgba(255,196,120,.55))}
 #v3 .L.neon{overflow:visible;animation:v3neon 9s steps(1) infinite}#v3 .L.neon text{font:800 31px Inter,system-ui,sans-serif;fill:none;stroke:#ffd9e6;stroke-width:1.7;filter:drop-shadow(0 0 1.5px #ff4f8b) drop-shadow(0 0 5px #ff2f77) drop-shadow(0 0 12px #ff2f77)}
 @keyframes v3neon{0%,61%,63.5%,66%{opacity:1}62%,64.5%{opacity:.25}65%{opacity:.8}}
 #v3 .L.tv{background:#a9ccff;mix-blend-mode:screen;opacity:0;animation:v3tv 5.2s steps(1) infinite}@keyframes v3tv{0%{opacity:.1}9%{opacity:.4}17%{opacity:.05}31%{opacity:.3}38%{opacity:.5}52%{opacity:.12}70%{opacity:.36}83%{opacity:0}}
@@ -271,7 +271,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #v3panel.app,.sheetGone.app{background:#101418}
 #v3.night :is(#v3panel,.sheetGone):not(.app):not(:has(.v3sign)){background:#0d0f16;box-shadow:0 -1px 0 #3a2a2c,0 -14px 40px rgba(0,0,0,.72)}
 /* (v4.7; owner: "overall darker") the lamp over the courier is the only light there is, and past it the night goes to black */
-#v3dark{position:absolute;inset:0;z-index:1;pointer-events:none;display:none}#v3.night #v3dark{display:block;background:radial-gradient(84% 58% at 42% 36%,rgba(4,5,10,0) 34%,rgba(4,5,10,.52) 82%,rgba(4,5,10,.84)),linear-gradient(rgba(4,5,10,.3),rgba(4,5,10,.06) 34%,rgba(4,5,10,.1) 60%,rgba(4,5,10,.72))}@media (orientation:landscape){#v3.night #v3dark{background:radial-gradient(46% 66% at 34% 58%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 78%,rgba(4,5,10,.82))}}
+#v3dark{position:absolute;inset:0;z-index:1;pointer-events:none;display:none}#v3.night #v3dark{display:block;background:radial-gradient(70% 40% at 34% 46%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 74%,rgba(4,5,10,.84)),linear-gradient(rgba(4,5,10,.62),rgba(4,5,10,.12) 34%,rgba(4,5,10,.1) 60%,rgba(4,5,10,.72))}@media (orientation:landscape){#v3.night #v3dark{background:radial-gradient(46% 66% at 34% 58%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 78%,rgba(4,5,10,.82))}}
 #v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evLine,.v3stamp,.v3stamp .big){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .evAt{color:#ffc873}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev :is(.say,.their){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .tag{color:#ffc873}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .open{color:#cdb3ff}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .strike{color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary{background:#e39a45;color:#14100c;border-color:#e39a45}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost{background:#1a1d28;color:#f3e9d6;border-color:#3c4152}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery){background:#251b13;color:#ffdca4;border-color:#a3682a!important;box-shadow:none}#v3.night :is(#v3panel,.sheetGone):not(.app) .evVery{border-color:#3f97ad!important}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evSub,.evNum){color:#dcc6a2}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evNum.up,.evSub em.usually){color:#9fe0b4}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evNum.no,.evSub b,.evSub em.long){color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evVery .evStar{color:#6fd0e6}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evSub,.evNum.up,.evSub em.usually,.evSub em.maybe){color:#2c2a22}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evNum.no,.evSub b,.evSub em.long){color:#6d1804}
@@ -328,8 +328,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .evPrimary .evSub em.usually{color:#a6e3b0}.evPrimary .evSub em.maybe{color:#ffd75e}.evPrimary .evSub em.long{color:#ffb59a}
 .evSub b{font-weight:800;color:#a13d1d}.evPrimary .evSub b{color:#ffb59a}
 #v3name{position:absolute;z-index:6;left:0;right:0;top:47%;text-align:center;pointer-events:none;color:#fff;animation:v3named .5s cubic-bezier(.2,.8,.3,1)}
-#v3name[hidden]{display:none}#v3name b,#v3name span{display:table;margin:0 auto;background:#15262b;padding:7px 18px;font:900 clamp(30px,9vw,54px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.5px;border-radius:12px}
-#v3name span{margin-top:6px;font-size:clamp(15px,4.2vw,20px);font-weight:700;letter-spacing:0;padding:6px 14px;background:#ffe06a;color:#15262b}
+#v3name[hidden]{display:none}#v3name b{display:table;margin:0 auto;background:#15262b;padding:7px 18px;font:900 clamp(30px,9vw,54px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.5px;border-radius:12px}
 #v3.landed #v3here{visibility:hidden}@keyframes v3named{from{opacity:0;transform:translateY(16px)}}
 /* the stop's plate stands on the card, at the left: the picture's top is the landmark's */
 #v3 #v3here{position:absolute;left:12px;align-self:auto;bottom:calc(var(--bagb,var(--card,0px)) + 14px);z-index:3}
@@ -462,7 +461,8 @@ function sizeFrame() {
 let tramIn = false, panelBox = 0, camNow = { x: 0, y: 0, k: 1, W: 0, H: 0 };
 const wide = () => fmt === '169', UNDER = 22;                             // the picture runs this far under the card's round corners
 const looksAt = () => { const sc = SCENES[scene]; if (scene !== 'stop' || !view.in || view.in.kind === 'legacy') return sc;
-  const sp = NIGHT ? Street.SPEC_NIGHT : Street.SPEC; return { ...sp, face: { '916': sp.face, '169': sp.face }, ratio: 1, focus: actorWant ? sp.focusActor : tramIn && !stage.classList.contains('landed') ? sp.focus : sp.focusEmpty }; };
+  if (view.in.kind === 'place') return SCENES[`m-${view.in.pic}`];
+  const sp = NIGHT ? Street.SPEC_NIGHT : Street.SPEC; return { ...sp, face: { '916': sp.face, '169': sp.face }, ratio: 1, focus: actorWant ? sp.focusActor : tramIn ? sp.focus : sp.focusEmpty }; };
 function place(still = false, box = panelBox) {
   const sc = looksAt(); if (!sc) return;
   const vw = stage.clientWidth || innerWidth, vh = stage.clientHeight || innerHeight, ar = sc.ratio || (wide() ? 16 / 9 : 9 / 16), [fx, fy] = sc.focus[fmt];
@@ -490,7 +490,7 @@ function setPanel(html) {
   else if (!wide() && Math.abs(panelBox - was) > 3) panel.animate([{ height: `${was}px` }, { height: `${panelBox}px` }], ease);
 }
 // the bag stands on the card's edge whatever moves it: a new card, a tip, a line that turns out longer in Finnish
-if (KIT && 'ResizeObserver' in window) new ResizeObserver(() => stage.style.setProperty('--bagb', `${wide() || !panel.innerHTML ? 0 : panel.offsetHeight}px`)).observe(panel);
+if ('ResizeObserver' in window) new ResizeObserver(() => stage.style.setProperty('--bagb', `${wide() || !panel.innerHTML ? 0 : panel.offsetHeight}px`)).observe(panel);
 function measurePanel() { panelBox = !panel.innerHTML || panel.classList.contains('away') ? 0 : wide() ? panel.offsetWidth : panel.offsetHeight; if (panelBox && !panel.querySelector('.v3rev')) stage.style.setProperty('--card', `${panelBox}px`); if (!stage.hidden && scene) place(); }
 // THE CARD'S SUBJECT, IN THE SCENE (v3.9; owner, 2026-11-06: "lots more art and
 // scenarios in these styles"). A story card dealt at the stop lays its actor —
@@ -519,12 +519,12 @@ const hold = url => new Promise(done => { if (have.has(url)) return done(); cons
 const warm = urls => { for (const u of urls) hold(u); };
 const artOf = el => [...el.querySelectorAll('.L')].map(e => /url\("?([^")]+)/.exec(e.style.backgroundImage)?.[1]).filter(Boolean);
 function paintScene(name, v = {}, force = false) {
-  if (name === 'stop') v = { ...v, in: Street.standsIn({ sky: sky(), model: v.model || v.tram?.model }) };
-  const key = name === 'stop' ? `stop|${v.at || ''}|${S?.weather || ''}|${v.in.kind}|${v.mob ? 'mob' : ''}` : name === 'road' ? `road|${v.at}|${S?.weather || ''}` : `${name}|${v.car || ''}|${v.crowd || ''}|${S?.weather || ''}`;
+  if (name === 'stop') v = { ...v, in: Street.standsIn({ at: v.at, fmt, sky: sky(), model: v.model || v.tram?.model, busy: !!(v.street || v.tram?.halted || v.tram?.ghost) }) };
+  const key = name === 'stop' ? `stop|${v.at || ''}|${S?.weather || ''}|${v.in.kind}|${v.in.pic || ''}|${v.mob ? 'mob' : ''}` : name === 'road' ? `road|${v.at}|${S?.weather || ''}` : `${name}|${v.car || ''}|${v.crowd || ''}|${S?.weather || ''}`;
   if (key === sceneKey && !force) { view = v; hereSign(); return 0; }
   view = v;
   const first = !scene, old = camEl, cut = first || force || CALM || performance.now() < covered || $('v3board').classList.contains('on'); scene = name; sceneKey = key;
-  const sc = looksAt(), legacy = name === 'stop' && v.in.kind === 'legacy', moment = !!SCENES[name].moment;
+  const sc = looksAt(), legacy = name === 'stop' && v.in.kind === 'legacy', moment = !!SCENES[name].moment || (name === 'stop' && v.in.kind === 'place');
   for (const [c, on] of [['night-stop', NIGHT && legacy], ['night-car', name === 'night'], ['moment', moment]]) stage.classList.toggle(c, on);
   old.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
   camEl = document.createElement('div'); camEl.className = `cam${NIGHT && legacy ? ' night-stop' : ''}${name === 'night' ? ' night-car' : ''}${moment ? ' moment' : ''}`;
@@ -1075,7 +1075,8 @@ function render() {
   } else {
     hideBoard();
     const t = tramFor(c), who = c.kind === 'story' && (ACT?.actors || []).includes(c.id) ? c.id : null;
-    const wait = paintScene('stop', { at: S.at, tram: t || arrived || null, mob: !!c.mob });
+    const wait = paintScene('stop', { at: S.at, tram: t || arrived || null, street: !!who, mob: !!c.mob });
+    if (view.in.kind === 'place') arrived = null;             // no track in that picture: the tram has gone already
     const leaving = !t && arrived; setActor(who);
     if (!wait) setTram(t || arrived || null);
     // the tram that brought you leaves, while the next card comes in; a ghost
@@ -1296,8 +1297,8 @@ async function pick(i) {
       inset = $('v3mini').hidden ? null : boxOf($('v3mini')); $('v3mini').hidden = true;
       const tram = r.hop.kind === 'ride' && r.hop.model && r.hop.model !== 'metro';
       // the tram you chose pulls in (look only: the model is drawn, the ride is the same)
-      if (tram) {
-        const wait = paintScene('stop', { at: r.hop.from, model: r.hop.model }); setPanel(''); if (wait) await beat(wait);
+      if (tram && !(Street.standsIn({ at: r.hop.from, fmt, sky: sky(), model: r.hop.model }).kind === 'place' && boardMoment(r.hop, fmt, sky()))) {   // a place with a picture of its own goes straight to the boarding one
+        const wait = paintScene('stop', { at: r.hop.from, street: true, model: r.hop.model }); setPanel(''); if (wait) await beat(wait);
         setTram({ model: r.hop.model, family: r.hop.line.family }); await drive('in'); }
       else setPanel('');
       if (r.hop.model === 'museum') await rare();
@@ -1364,12 +1365,12 @@ async function stamp(d, review) {
   paintHud();
   await beat(d.door ? 1900 : 2500);
 }
-// WHERE YOU ARE NOW (v6.0): the stop, what stands behind it, and its name in large letters, before anything asks you anything
+// WHERE YOU ARE NOW (v6.0): the place, and its name in large letters, before anything asks you anything
 async function landed(at = S.at) {
   if (HARD) return; hideBoard(); setActor(null); setPanel(''); $('v3mini').hidden = true;
   stage.classList.add('landed');
   const wait = paintScene('stop', { at, tram: arrived, mob: false }); if (!wait) setTram(arrived);
-  const el = $('v3name'), by = Street.KNOWN_BY[at]; el.innerHTML = `<b>${esc(net.name(at))}</b>${by ? `<span>${esc(by[0])}</span>` : ''}`; el.hidden = false; game.landed = at;
+  const el = $('v3name'); el.innerHTML = `<b>${esc(net.name(at))}</b>`; el.hidden = false; game.landed = at;
   await beat(1500 + wait); el.hidden = true; stage.classList.remove('landed');
 }
 // The museum tram: super rare (signed off), and worth a moment.

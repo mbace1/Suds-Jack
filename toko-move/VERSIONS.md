@@ -17,10 +17,11 @@ recipients give things or tell you more."* `js/boxes.js`.
   money, or ask. Twelve people live at the stops, each with a story in three parts; asking buys
   minutes for the next box, and the last part opens a thing for good. Somebody halfway through
   a story orders again. Late, and the door is shut.
-- **Every stop is its own place.** The same tram stop, with that place's landmark standing over
-  it: the cathedral, the market hall, the wooden chapel, the ferry. The name of the place comes
-  up as you arrive, and the stop's sign stays by the card. All 23, by day, in rain and snow, and
-  at night. (`tools/cut_places.py` cuts them from the approved pictures; new art drops in by name.)
+- **You are told where you are.** The name of the place comes up in large letters as you arrive,
+  over the painted street or, where there is one, the painted place (the station, the canal,
+  Kalasatama, the ferry, the park). The stop's sign stays by the card. A first try pasted flat
+  landmarks behind the street; the owner: *"these make zero sense"*. It is gone, and PR #769
+  orders one whole painting for each place instead.
 - **The buttons say it in words**: "3 min to spare", "2 min late", "then change", "3 in 4, if
   not: −€6". No more ×0.85, "usually" or "or".
 - **No food.** Food is HARD LIFE's, as the owner asked. The wedding cake is a glass swan now,

@@ -389,7 +389,7 @@ jobs:
         run: node toko-move/test/goods.mjs
       - name: Toko Move, the bag (v5.0) — same colour more pay, every colour a plan, and care never loses
         run: node toko-move/test/bag.mjs
-      - name: Toko Move, the box (v6.0) — a clue for everything, somebody at every door, a place at every stop, and no food by day
+      - name: Toko Move, the box (v6.0) — a clue for everything, somebody at every door, and no food by day
         run: node toko-move/test/boxes.mjs
 
       - name: HARD LIFE (parked) — the moped run still plays, and stays off the title
