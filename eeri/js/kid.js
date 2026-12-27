@@ -9,11 +9,11 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=75';
+import { PAL } from './palette.js?v=76';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=75';
-import { Actor } from './acting.js?v=75';
+import { outlineShell, rimLight } from './craft.js?v=76';
+import { Actor } from './acting.js?v=76';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -540,7 +540,10 @@ export class Player {
     if (my.hit) {
       // a tarp answers a landing with a bigger one, and it is checked BEFORE
       // the landing is zeroed, because the bounce IS the landing
-      if (my.grounded && this.level.tarpAt(this.x, my.y) && (this.vy < -1 || this.level.springs(this.x))) {
+      if (my.grounded && this.level.tarpAt(this.x, my.y) && (this.vy < -1 || this.level.springs(this.x)
+        // …and so does standing on it a moment, wondering what it is for
+        || (this.still = Math.abs(this.vx) < 0.5 ? (this.still || 0) + dt : 0) > 0.6)) {
+        this.still = 0;
         this.vy = TARP_V;
         this.cutJump = false;         // …and this one
         this.justBounced = true;
@@ -581,7 +584,7 @@ export class Player {
     for (const h of this.level.platforms) {
       if (!h.overlaps(this.x, this.hw)) continue;
       const top = h.top(this.x);
-      const landing = this.vy <= 0 && wasAt >= top - 0.02 && this.y <= top + 0.02;
+      const landing = h.hill ? this.y <= top + (this.vy <= 0 ? 0.02 : -0.05) : this.vy <= 0 && wasAt >= top - 0.02 && this.y <= top + 0.02;   // nobody is ever inside a hill
       const riding = this.carrier === h && this.vy <= 0.01 && Math.abs(this.y - top) < 0.7;
       if (landing || riding) { onDeck = h; break; }
     }
