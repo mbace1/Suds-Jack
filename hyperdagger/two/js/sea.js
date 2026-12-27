@@ -3,6 +3,7 @@
 // how far each point is from the edge of each terrace, and how deep it has been chipped.
 // The shader reads the SAME bytes, and its copy of the wave (SEA_GLSL, at the end) sits
 // next to the one the rules use, so a change to one is a change you can see in the other.
+import * as M from './exact.js';
 import { V3, sub, clamp, mad, facing } from './vec.js';
 import { T } from './tune.js';
 
@@ -23,7 +24,7 @@ const { n: N, span: SPAN, reach: REACH, top: TOP, bed: BED } = LAND, CELL = SPAN
 const step01 = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const hash = (i, j, k) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const noise = (x, y, k) => { const i = Math.floor(x), j = Math.floor(y); let a = x - i, b = y - j; a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); return (hash(i, j, k) * (1 - a) + hash(i + 1, j, k) * a) * (1 - b) + (hash(i, j + 1, k) * (1 - a) + hash(i + 1, j + 1, k) * a) * b; };
-const box = (x, z, h, r) => { const a = Math.abs(x) - h + r, b = Math.abs(z) - h + r; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - r; };
+const box = (x, z, h, r) => { const a = Math.abs(x) - h + r, b = Math.abs(z) - h + r; return M.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - r; };
 const enc = d => clamp(Math.round((d / REACH * 0.5 + 0.5) * 255), 0, 255);
 
 // ------------------------------------------------------------ the island
@@ -55,21 +56,21 @@ export class Island {
   slope(o = this.o) { const e = k => 1 - step01(-.9, .9, o[k]); return BED + (TOP[0] - BED) * e(0) + (TOP[1] - TOP[0]) * e(1) + (TOP[2] - TOP[1]) * e(2); }
 
   /** Which way the nearest edge of terrace k is, going outwards. */
-  out(x, z, k) { const h = .3, a = this.at(x + h, z)[k] - this.at(x - h, z)[k], b = this.at(x, z + h)[k] - this.at(x, z - h)[k], l = Math.hypot(a, b); if (l > .02) return { x: a / l, z: b / l }; const r = Math.hypot(x, z) || 1; return { x: x / r, z: z / r }; }
+  out(x, z, k) { const h = .3, a = this.at(x + h, z)[k] - this.at(x - h, z)[k], b = this.at(x, z + h)[k] - this.at(x, z - h)[k], l = M.hypot(a, b); if (l > .02) return { x: a / l, z: b / l }; const r = M.hypot(x, z) || 1; return { x: x / r, z: z / r }; }
 
-  _around(x, z, r, f) { const g = v => (v + SPAN / 2) / CELL - .5, i0 = Math.max(0, Math.floor(g(x - r))), i1 = Math.min(N - 1, Math.ceil(g(x + r))), j0 = Math.max(0, Math.floor(g(z - r))), j1 = Math.min(N - 1, Math.ceil(g(z + r))); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) f((j * N + i) * 4, Math.hypot((i + .5) * CELL - SPAN / 2 - x, (j + .5) * CELL - SPAN / 2 - z)); this._mark(j0, j1); }
+  _around(x, z, r, f) { const g = v => (v + SPAN / 2) / CELL - .5, i0 = Math.max(0, Math.floor(g(x - r))), i1 = Math.min(N - 1, Math.ceil(g(x + r))), j0 = Math.max(0, Math.floor(g(z - r))), j1 = Math.min(N - 1, Math.ceil(g(z + r))); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) f((j * N + i) * 4, M.hypot((i + .5) * CELL - SPAN / 2 - x, (j + .5) * CELL - SPAN / 2 - z)); this._mark(j0, j1); }
   /** A shot on stone: a bowl in a flat, a notch in the edge of a step. Never deeper than one step and a bowl. */
   carve(x, y, z) {
     const o = this.at(x, z), D = this.data, B = this.bare; let k = -1; for (let i = 0; i < 3; i++) if (Math.abs(o[i]) < .35 && y < TOP[i] - .1 && y > (i ? TOP[i - 1] : BED) - .1) k = i;
     if (k >= 0) { const lim = LAND.notch / U; this._around(x, z, .9, (q, d) => { const v = Math.min(B[q + k] + lim, enc(.34 - d)); if (v > D[q + k]) { D[q + k] = v; for (let i = k + 1; i < 3; i++) if (D[q + i] < v) D[q + i] = v; } }); return 'edge'; }
-    this._around(x, z, .55, (q, d) => { const w = 1 - (d / .55) ** 2; if (w > 0) D[q + 3] = Math.min(LAND.bowl / LAND.crumb * 255, D[q + 3] + 26 * w); }); return 'flat';
+    this._around(x, z, .55, (q, d) => { const w = 1 - M.sq(d / .55); if (w > 0) D[q + 3] = Math.min(LAND.bowl / LAND.crumb * 255, D[q + 3] + 26 * w); }); return 'flat';
   }
   /** The sea takes a bite out of terrace k, most on the side the wave came from. Spread over a few steps. */
   bite(dir, size, k) { this.jobs.push({ x: dir.x, z: dir.z, size, k, row: 0 }); }
   work(rows = 20) {
     const w = this.jobs[0]; if (!w) return; const D = this.data, B = this.bare, a = w.row, b = Math.min(N, a + rows), k = w.k;
     for (let j = a; j < b; j++) for (let i = 0, q = (j * N) * 4; i < N; i++, q += 4) {
-      if (B[q + k] < 1) continue; const x = (i + .5) * CELL - SPAN / 2, z = (j + .5) * CELL - SPAN / 2, r = Math.hypot(x, z) || 1, face = .45 + .75 * Math.max(0, -(x * w.x + z * w.z) / r); let add = w.size * SOFT[q >> 2] * face / U;
+      if (B[q + k] < 1) continue; const x = (i + .5) * CELL - SPAN / 2, z = (j + .5) * CELL - SPAN / 2, r = M.hypot(x, z) || 1, face = .45 + .75 * Math.max(0, -(x * w.x + z * w.z) / r); let add = w.size * SOFT[q >> 2] * face / U;
       const last = k === 2 ? enc(box(x, z, LAND.keep, 1.2)) : 255, was = B[q + k], now = Math.max(was, Math.min(last, 255, Math.floor(was + add + hash(i, j, w.size * 1000 | 0)))); if (now === was) continue;
       for (let c = k; c < 3; c++) { const top = c === 2 ? Math.max(B[q + 2], Math.min(now, enc(box(x, z, LAND.keep, 1.2)))) : Math.max(B[q + c], now); if (c > k && top <= B[q + c]) continue; D[q + c] = Math.max(D[q + c], top); B[q + c] = top; }
     }
@@ -92,7 +93,7 @@ export class Sea {
 
   // ---------------------------------------------------------- waves
   add(kind, side = 0, o = {}) {
-    if (this.crests.length >= MAXC) return null; const K = WAVE[kind], a = side, d = { x: Math.sin(a), z: Math.cos(a) };   // side 0 comes out of the sun, at -z
+    if (this.crests.length >= MAXC) return null; const K = WAVE[kind], a = side, d = { x: M.sin(a), z: M.cos(a) };   // side 0 comes out of the sun, at -z
     const c = { id: ++this.count, kind, K, d, front: -K.start - (o.late || 0) * K.speed, phase: (this.count * 2.399) % 6.283, holes: [], riders: o.riders || 0, side, ahead: true, met: false, done: false, foam: o.riders ? 1 : 0 }; this.crests.push(c); return c;
   }
   /** Out at sea a great wave stands far taller than the island could bear; it breaks down to size in the shallows. */
@@ -101,12 +102,12 @@ export class Sea {
   read(c, x, z) {
     const d = c.d, s = this.s = x * d.x + z * d.z - c.front, l = this.l = -x * d.z + z * d.x, o = this.land.at(x, z), e1 = 1 - step01(-.9, .9, o[1]), e2 = 1 - step01(-.9, .9, o[2]), near = 1 - step01(-.2, 3, o[0]);
     this.base = Math.max(this.level, this.land.slope(o)); const tall = this.tall(c); let H = tall + (c.K.land * (1 - SEA.shed * (.4 * e1 + .6 * e2)) - tall) * near; const A = Math.abs(l);
-    H *= this.up * (1 - .55 * step01(24, 70, A)) * (1 + .05 * Math.sin(l * .45 + c.phase)); for (const h of c.holes) if (h.gap) H *= step01(h.r * .65, h.r * 1.15, Math.abs(l - h.l)); this.H = H; return s;
+    H *= this.up * (1 - .55 * step01(24, 70, A)) * (1 + .05 * M.sin(l * .45 + c.phase)); for (const h of c.holes) if (h.gap) H *= step01(h.r * .65, h.r * 1.15, Math.abs(l - h.l)); this.H = H; return s;
   }
   /** Signed distance to the water of a wave, by the same sums as the shader. */
   body(c, x, y, z) {
-    const s = this.read(c, x, z), H = Math.max(this.H, .02), v = (y - this.base) / H, w = clamp(v, 0, 1), lean = c.K.lean * H, face = s - lean * w * w, cap = s < 0 ? Math.exp(-s * s / (c.K.back * c.K.back)) : 1 - .22 * (s / lean) * (s / lean); let d = Math.max(face * .75, (v - cap) * H * .7);
-    for (const h of c.holes) if (!h.gap) { const q = h.r - Math.hypot(this.l - h.l, y - (this.base + h.v * H)); d = Math.max(d, h.open ? q : Math.min(q, s + this.dent(c, h))); } return d;
+    const s = this.read(c, x, z), H = Math.max(this.H, .02), v = (y - this.base) / H, w = clamp(v, 0, 1), lean = c.K.lean * H, face = s - lean * w * w, cap = s < 0 ? M.exp(-s * s / (c.K.back * c.K.back)) : 1 - .22 * (s / lean) * (s / lean); let d = Math.max(face * .75, (v - cap) * H * .7);
+    for (const h of c.holes) if (!h.gap) { const q = h.r - M.hypot(this.l - h.l, y - (this.base + h.v * H)); d = Math.max(d, h.open ? q : Math.min(q, s + this.dent(c, h))); } return d;
   }
   /** Until it breaks through, a hole is a dent: this deep behind the front. */
   dent(c, h) { return h.n / c.K.hits * c.K.back * 0.75; }
@@ -124,7 +125,7 @@ export class Sea {
 
   /** A shot goes into a wave. Enough of them in one place and you can see through it. */
   pour(sim, c, l, v) {
-    const K = c.K; if (!K.hits) return; let h = c.holes.find(h => !h.gap && Math.hypot(l - h.l, (v - h.v) * K.land) < h.r + .8); if (h?.open) return;
+    const K = c.K; if (!K.hits) return; let h = c.holes.find(h => !h.gap && M.hypot(l - h.l, (v - h.v) * K.land) < h.r + .8); if (h?.open) return;
     if (!h) { const n = c.holes.filter(h => !h.gap); if (n.length >= MAXH - 1) c.holes.splice(c.holes.indexOf(n.find(h => !h.open) || n[0]), 1); h = { l, v, r: .16, n: 0, open: false, t: 0 }; c.holes.push(h); }
     h.n++; h.t = 0; const k = 1 / Math.min(h.n + 1, 10); h.l += (l - h.l) * k; h.v += (clamp(v, .42, .60) - h.v) * k; h.r = Math.sqrt(h.r * h.r + K.door * K.door / K.hits);
     if (h.r >= K.door) { h.open = true; h.r = K.door * 1.06; h.v = clamp(h.v, .47, .56); sim.stats.opened++; sim.gain(.1); sim.emit('open', { p: this.door(c, h), q: this.door(c, h, -K.back), d: V3(-c.d.x, 0, -c.d.z), kind: 'wave' }); }
@@ -133,7 +134,7 @@ export class Sea {
   door(c, h, s = .3) { const d = c.d, a = c.front + s, x = d.x * a - d.z * h.l, z = d.z * a + d.x * h.l; this.read(c, x, z); return V3(x, this.base + h.v * this.H, z); }
   /** An open door in front of you, near enough to dash at. */
   way(e, look, best) {
-    for (const c of this.crests) for (const h of c.holes) if (h.open) { const s = e.x * c.d.x + e.z * c.d.z - c.front; if (s < .2 || s > SEA.reach) continue; const a = this.door(c, h), x = a.x - e.x, y = a.y - e.y, z = a.z - e.z, L = Math.hypot(x, y, z) || .01, ang = L < 2 ? .1 : Math.acos(clamp((x * look.x + y * look.y + z * look.z) / L, -1, 1)); if (ang < SEA.cone && ang < best.score) { best.score = ang; best.way = { c, h, a }; } }
+    for (const c of this.crests) for (const h of c.holes) if (h.open) { const s = e.x * c.d.x + e.z * c.d.z - c.front; if (s < .2 || s > SEA.reach) continue; const a = this.door(c, h), x = a.x - e.x, y = a.y - e.y, z = a.z - e.z, L = M.hypot(x, y, z) || .01, ang = L < 2 ? .1 : M.acos(clamp((x * look.x + y * look.y + z * look.z) / L, -1, 1)); if (ang < SEA.cone && ang < best.score) { best.score = ang; best.way = { c, h, a }; } }
     return best;
   }
   /** A slam parts the water in front of you, down to the ground. */
@@ -169,11 +170,11 @@ export class Sea {
   }
   /** Where a skull rises: out of the sea, never out of the stone. */
   place(sim, { ahead, early, camp, base, i, n, j, k }) {
-    const a = camp ? ahead + Math.PI + (i - (n - 1) / 2) * .5 : early ? ahead + (i - (n - 1) / 2) * .24 + j * .16 : base + (i - (n - 1) / 2) * .3, R = sim.S.ring - (early ? 1.5 : 0) + k * 2.5; return V3(Math.sin(a) * R, Math.max(this.level, BED) + .2, Math.cos(a) * R);
+    const a = camp ? ahead + Math.PI + (i - (n - 1) / 2) * .5 : early ? ahead + (i - (n - 1) / 2) * .24 + j * .16 : base + (i - (n - 1) / 2) * .3, R = sim.S.ring - (early ? 1.5 : 0) + k * 2.5; return V3(M.sin(a) * R, Math.max(this.level, BED) + .2, M.cos(a) * R);
   }
   /** A skull on the foam. It lets go when the wave has brought it close. */
   carry(sim, s) {
-    const { c, l, off } = s.ride, d = c.d, a = c.front + .1, e = sim.eye, x = d.x * a - d.z * l, z = d.z * a + d.x * l; this.read(c, x, z); s.p = V3(x, this.base + this.H + .45 + .12 * Math.sin(s.t * 5), z); s.v = V3(d.x * 14, 5.5, d.z * 14); s.m = facing(sub(e, s.p), Math.sin(s.t * 3) * .25); s.jaw = .5;
+    const { c, l, off } = s.ride, d = c.d, a = c.front + .1, e = sim.eye, x = d.x * a - d.z * l, z = d.z * a + d.x * l; this.read(c, x, z); s.p = V3(x, this.base + this.H + .45 + .12 * M.sin(s.t * 5), z); s.v = V3(d.x * 14, 5.5, d.z * 14); s.m = facing(sub(e, s.p), M.sin(s.t * 3) * .25); s.jaw = .5;
     if (e.x * d.x + e.z * d.z - c.front < off || c.done) { s.ride = null; s.born = .4; sim.emit('leap', { p: { ...s.p } }); }
   }
   /** A gem on the water comes back to the shore by itself. */
@@ -187,13 +188,13 @@ export class Sea {
   /** Into an open door: a straight line that starts at the eye and ends behind the water. */
   enter(sim, { c, h }) {
     const p = sim.p, e = sim.eye, d = c.d, v = T.thread.speed, s = e.x * d.x + e.z * d.z - c.front, meet = Math.max(0, s) / (v + c.K.speed), at = q => { const a = this.door(c, h, q); return V3(a.x + d.x * c.K.speed * meet, Math.max(a.y, .3), a.z + d.z * c.K.speed * meet); };
-    const a = at(.2), b = at(-c.K.back * 1.2); let out = at(-c.K.back * 1.2 - 2.4); for (let i = 0; i < 24 && this.level - this.land.floor(out.x, out.z) > SEA.deep * .8; i++) { const r = Math.hypot(out.x, out.z); out.x -= out.x / r * .5; out.z -= out.z / r * .5; }
+    const a = at(.2), b = at(-c.K.back * 1.2); let out = at(-c.K.back * 1.2 - 2.4); for (let i = 0; i < 24 && this.level - this.land.floor(out.x, out.z) > SEA.deep * .8; i++) { const r = M.hypot(out.x, out.z); out.x -= out.x / r * .5; out.z -= out.z / r * .5; }
     c.ahead = false; p.thread = { path: [e, a, b, V3(out.x, Math.max(out.y, this.top(out.x, out.z) + 1.5), out.z)], i: 0, c, ax: V3(-d.x, 0, -d.z), speed: v, out: 7 }; sim.emit('enter', { d: p.thread.ax, kind: 'wave' });
   }
   /** Through the water: it pays more than going over, and gives one hit back. */
   paid(sim, c, d) { const K = c.K, p = sim.p; sim.stats.doors++; sim.stats.waves++; sim.stats.holes++; sim.gain(.3); sim.hitStop = .12; sim._drop(V3(p.feet.x + d.x, p.feet.y + 1.2, p.feet.z + d.z), K.gems, d, 4); sim._heal1(); sim.emit('clear', { how: 'door', kind: c.kind, p: { ...p.feet }, d: c.d }); }
   /** What a wave does to the shore when nobody was there to see it, for practice. */
-  wear(kind, side) { const k = this.shore(); this.land.bite({ x: Math.sin(side), z: Math.cos(side) }, SEA.bite * WAVE[kind].bite * (k === 2 ? .5 : 1), k); }
+  wear(kind, side) { const k = this.shore(); this.land.bite({ x: M.sin(side), z: M.cos(side) }, SEA.bite * WAVE[kind].bite * (k === 2 ? .5 : 1), k); }
   /** The end of the season: every wave sinks where it stands. */
   calm(dt) { this.up = Math.max(0, this.up - dt * 3.5); }
   /** What the shader needs: four numbers for each wave, three times, and its holes. */

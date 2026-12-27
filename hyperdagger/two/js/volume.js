@@ -2,6 +2,7 @@
 // One byte per cell. The SAME bytes are uploaded to the GPU, so both sides read one field.
 //   dist byte b -> signed distance in CELLS: (b/255*2-1)*band ; negative = solid
 //   all positions are in body units (world units with the body at the origin, scale 1)
+import * as M from './exact.js';
 export class Volume {
   constructor(nx, ny, nz, cell, band, data) {
     this.nx = nx; this.ny = ny; this.nz = nz; this.cell = cell; this.band = band;
@@ -71,7 +72,7 @@ export class Volume {
         if (vv > 0) { let h = (px * vx + py * vy + pz * vz) / vv; h = h < 0 ? 0 : h > 1 ? 1 : h; px -= vx * h; py -= vy * h; pz -= vz * h; }
         const was = data[q]; if (was === 255) continue;
         let c = Math.sqrt(px * px + py * py + pz * pz) - R; if ((127.5 - (c - R * lump) * S) <= was) continue;
-        if (lump > 0 && c < 3 && c > -3) c += R * lump * Math.sin(x * 0.9 + seed) * Math.sin(y * 1.1 + seed * 1.7) * Math.sin(z * 0.8 + seed * 2.3);
+        if (lump > 0 && c < 3 && c > -3) c += R * lump * M.sin(x * 0.9 + seed) * M.sin(y * 1.1 + seed * 1.7) * M.sin(z * 0.8 + seed * 2.3);
         const v = (0.5 * 255 - c * S) | 0;                   // byte of -c
         if (v > was) { data[q] = v > 255 ? 255 : v; if (was < 128 && v >= 128) removed++; }
       }

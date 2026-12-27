@@ -2,6 +2,7 @@
 // boxes, written into the same byte volume the skulls use. So a bite out of a deck is
 // a bite the picture, the shadow and your feet all read from one place.
 // Local axes: x right, y up, z BACK (a truck drives towards -z).
+import * as M from './exact.js';
 import { Volume } from './volume.js';
 
 /** half: the box physics sees. top: how high the deck is over its middle. slots: copies that can be on the road at once. */
@@ -32,7 +33,7 @@ export function steel(kind) {
   for (let k = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++, q++) {
     const parts = f((i + .5) * CELL - V.hx, (j + .5) * CELL - V.hy, (k + .5) * CELL - V.hz); let d = 9, what = 0; for (const [a, w] of parts) if (a < d) { d = a; what = w; } V.data[q] = V.enc(d / CELL); val[q] = what * 255;
   }
-  const ext = [V.nx * CELL - .06, V.ny * CELL - .06, V.nz * CELL - .10]; return { V, val, meta: { ext, nx: V.nx, ny: V.ny, nz: V.nz, cell: CELL, band: BAND }, solid: V.solidCount(), r: Math.hypot(...S.half) + .1, steel: true };
+  const ext = [V.nx * CELL - .06, V.ny * CELL - .06, V.nz * CELL - .10]; return { V, val, meta: { ext, nx: V.nx, ny: V.ny, nz: V.nz, cell: CELL, band: BAND }, solid: V.solidCount(), r: M.hypot(...S.half) + .1, steel: true };
 }
 /** Add the trucks to a set of loaded sculpts, once. */
 export function forge(kinds) { for (const k of PLATES) kinds[k] ||= steel(k); return kinds; }

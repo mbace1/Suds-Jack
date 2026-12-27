@@ -118,6 +118,46 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 
 ## In progress
 
+### HD-034 — 2.0 world board, off until it has an address
+
+- status: In progress
+- size: M
+- blocked-by: HD-031
+- design: step 5 of the 2.0 pitch (*"Replays, a world board, practice, a sound pass, and all three languages"*); the owner's *"Continue"*, 27 Dec 2026
+
+One board for each season and rules number. A time on it is not a claim: it carries its run, and anyone can watch it. Three initials, a time and the run are all that is ever sent, and only when the player presses Send. With no address set there is no request, no button and no empty table. The script that answers is for Mikael's own Google account, like the other boards in this repo; turning it on is his step.
+
+### HD-033 — 2.0 sound pass
+
+- status: In progress
+- size: M
+- blocked-by: HD-030
+- design: step 5 of the 2.0 pitch
+
+Nobody here can listen, so the pass is made of things that can be measured: nothing clips, the sound that can kill you is never buried under the ones that cannot, each season has its own music, and the player can turn sound and music down on their own.
+
+### HD-032 — 2.0 in English, Finnish and Japanese
+
+- status: In progress
+- size: M
+- blocked-by: HD-030
+- design: step 5 of the 2.0 pitch; line 14 of "Finished means" in the plan
+
+Every word the game can say, in three packs, English per word where one is missing. A gate fails if a pack is short, if a word is left in English, or if a line does not fit its place on a phone. The Finnish and the Japanese are drafts until someone who speaks them has read them.
+
+### HD-031 — 2.0 replays
+
+- status: In progress
+- size: L
+- blocked-by: HD-030
+- design: step 5 of the 2.0 pitch (*"a replay of any run"*)
+
+Every run starts from the same seed in the same order, so a replay is only what the player's hands did. It is kept as about three bytes a step and played by the same rules, not by a second player.
+
+1. **The same everywhere.** `sin`, `cos`, `atan2`, `exp`, `hypot` and `**` may differ in the last digit from one browser to the next, and a run grows such a digit into another run. The rules use `two/js/exact.js` instead, which is made of the five operations that are the same on every machine.
+2. **Watch the run** on the end card and from the title for your best one. Space or a tap stops it, left and right jump ten seconds, and *See the end* starts eight seconds before the hit.
+3. **A run that does not play back to its own time is not shown as that time.**
+
 ### HD-030 — 2.0 Season 3, complete
 
 - status: In progress
