@@ -320,10 +320,10 @@ function boxes(net, s) {
     const fams = size === 'big' && idx === s.sealedJob ? [...new Set((net.at.get(to) || []).filter(l => l.mode === 'tram').map(l => l.family))].sort() : [];
     if (fams.length) o.sealed = { family: fams[hashOf(`sealed:${s.seed}`) % fams.length], revealed: false };
     o.fee = Math.round(base * (o.rival || o.sealed ? 1.5 : Box.SIZES[size].fee)); return o; });
-  s.shop = kioskOpen(s); s.offer = null; s.phase = 'plan';
+  s.shop = !s.run.trips && kioskOpen(s); s.offer = null; s.trip = null; s.phase = 'plan';
 }
 // the kiosk stands in for the box in the middle: once in the middle of the shift, and any time there is a strike to talk off
-const kioskOpen = s => s.score >= Bag.KIOSK.thing && bagPool(s).filter(id => !s.bag.includes(id)).length >= 3 && (s.done === 2 || (s.done > 0 && s.strikes > 0));
+const kioskOpen = s => (!s.run.trips || !s.shops && s.done >= 1 || s.strikes > (s.shopStrikes || 0)) && !!s.bag && s.done < s.target - 1 && s.score >= Bag.KIOSK.thing && bagPool(s).filter(id => !s.bag.includes(id)).length >= 3 && (s.done === 2 || (s.done > 0 && s.strikes > 0));
 // a box's clock: its size's, unless it is a race or a sealed one, and whatever a story has bought
 // (`kit.press`: each box of the shift has that much less time than the one before)
 const pressOf = s => 1 - (s.run.kit.press || 0) * jobIndex(s);
@@ -346,6 +346,7 @@ function planCard(net, s) {
 }
 // ── AT THE DOOR ── on time, they open it. A near box: a thing, or money. A further one: two things. A big one: two, and gold more often. And always: ask
 function openDoor(net, s, { size, stop, contents }) {
+  if (s.done >= s.target) { const who = Box.doorAt(stop); s.doorstep = { who, stop, size: 'big', contents, told: s.known[who] | 0, ids: [], cash: Box.TIP.big }; s.phase = 'door'; return; }   // the last door: nothing more for the bag, but they still open it
   const who = Box.doorAt(stop), told = s.known[who] | 0, n = (size === 'near' ? 1 : 2) + (told >= Box.PARTS ? 1 : 0);
   const ids = Bag.offer(s.bag, bagPool(s), dice(s), { why: 'draft', n, detours: !!s.run.detours, gold: size === 'big' ? 0.45 : size === 'near' ? 0 : 0.12 });
   s.doorstep = { who, stop, size, contents, told, ids, cash: Box.TIP[size] }; s.phase = 'door';
@@ -353,7 +354,7 @@ function openDoor(net, s, { size, stop, contents }) {
 function doorCard(s) {
   const d = s.doorstep, W = Box.DOOR_WORDS, D = Box.DOORS[d.who], last = d.told === Box.PARTS - 1;
   const opts = d.ids.map(id => ({ label: Bag.ITEMS[id].name[0], price: 0, thing: id, colour: Bag.ITEMS[id].c, ...(Bag.ITEMS[id].c === 'gold' ? { tier: 'very' } : {}), stakes: { sure: [Bag.lineOf(id, s.bag)] } }));
-  const need = d.told >= Box.PARTS ? 3 : 2; if (opts.length < need) opts.push({ label: W.tip[0], price: 0, cash: d.cash, stakes: { sure: [`+€${d.cash}`] } });
+  const need = s.done >= s.target ? (d.told >= Box.PARTS ? 2 : 1) : d.told >= Box.PARTS ? 3 : 2; if (opts.length < need) opts.push({ label: W.tip[0], price: 0, cash: d.cash, stakes: { sure: [`+€${d.cash}`] } });
   if (opts.length < need) opts.push({ label: 'Nothing, thank you', price: 0, stakes: null });
   if (d.told < Box.PARTS) opts.push({ label: (d.told ? W.again : W.ask)[0], price: 0, ask: true, part: d.told + 1, tier: 'special', stakes: { sure: [last ? W.last[0] : W.minutes[0]] } });
   return { kind: 'door', step: 'door', who: d.who, mood: 'opportunity', at: null, text: `${d.told ? D.name : D.who[0]}. Inside: ${d.contents}.`, options: opts };
@@ -368,7 +369,7 @@ function atTheDoor(net, s, out, opt) {
     else { const id = Bag.LATER.find(x => !s.bagOpen.includes(x)); if (id) { s.bagOpen.push(id); out.opened = { thing: id, name: Bag.ITEMS[id].name[0] }; if (!s.bag.includes(id)) take(s, out, id); } else { s.score += Box.NOTHING_LEFT; chips.push(`+€${Box.NOTHING_LEFT}`); } }
     earn(s, out, { on: 'people' });
     out.reveal = { say: Box.DOORS[d.who].story[part - 1][0], chips, how: 'sure', odds: null }; }
-  s.doorstep = null; boxes(net, s); return out;
+  s.doorstep = null; if (s.done >= s.target) { s.phase = 'end'; out.end = true; return out; } boxes(net, s); return out;
 }
 const take = (s, out, id) => { s.bag.push(id); Bag.ITEMS[id].apply?.(s); if (Bag.ITEMS[id].met) PERKS[id].apply(s); out.thing = id; };
 // what the bag pays for a thing that was done: on the run's money, on the item's own count, and on what the screen shows
@@ -467,6 +468,7 @@ function answerOffer(net, s, out, i) {
   out.reveal = { say, chips: [], how: i < 2 ? 'sure' : won ? 'win' : 'lose', odds: i === 2 ? askOdds(s.detour) : null };
   out.detour = won ? 'yes' : 'no';
   if (won) s.detour.on = true; else s.detour = null;
+  if (s.run.trips) { s.phase = 'stop'; return won ? onward(net, s, out, s.detour.to) : travel(net, s, out); }
   return nextMoment(net, s, out, 'stop', true);
 }
 // a strike, whatever it was for; the last one ends the run
@@ -688,6 +690,7 @@ export function lift(net, s, kind) {
   return { kind: 'taxi', to: goal, price: t, rest: 0, total: t, cash, tier: 'special', ...side };
 }
 export function optionLabel(net, o) {
+  if (o.hops) return o.label;
   if (o.kind === 'moped') return o.name;
   if (o.kind === 'wait') return 'Wait for the next one';
   if (o.kind === 'back') return 'Turn back';
@@ -696,6 +699,133 @@ export function optionLabel(net, o) {
   if (o.kind === 'walk') return `Walk to ${net.name(o.to)}`;
   // the family ("4"), not the variant HSL runs under it ("4H", "4T")
   return `${o.line.mode === 'metro' ? 'Metro' : `Tram ${o.line.family || o.line.label}`} to ${net.name(o.to)}`;
+}
+
+// ── THE TRIP (v6.0; owner's plan: "pick a box, choose the way, something happens, the place and the door") ──
+// On a run with `trips` a way is the WHOLE way, changes and all, chosen once on the map; and on every trip exactly one
+// thing happens, never two and never none. So every box is the same four steps in the same order. A trip is its hops
+// (each a ride, a walk or a lift, as a hop always was); the bag, the glass swan and the zombies still see every one.
+// The first wait is drawn, as it was; the ones at the changes are what they come to on average, so the minutes on the
+// button are the minutes it takes.
+// `known`: the ways round a line that has stopped, once you have seen it stand.
+const stopped = s => (s.halt && s.haltSeen && halted(s, s.halt.family) ? s.halt.family : null);
+function edgesFrom(net, s, at, wait) {
+  const out = [], fam = stopped(s);
+  for (const line of net.at.get(at) || []) { if (!mayRide(s.job.cargo, line) || line.family === fam) continue; const w = wait(line);
+    line.nodes.forEach((id, i) => { if (id !== at) return; for (let k = 0; k < line.nodes.length; k++) if (line.nodes[k] !== at) { const ride = rideSeconds(net, line, i, k); out.push({ kind: 'ride', line, i, k, to: line.nodes[k], ride, wait: w, price: round10(w + ride) }); } }); }
+  if (mayWalk(s.job.cargo)) for (const w of net.walks) { const to = w.a === at ? w.b : w.b === at ? w.a : null; if (to) out.push({ kind: 'walk', to, walk: walkSeconds(w.km, s.run), km: w.km, price: round10(walkSeconds(w.km, s.run)) }); }
+  return out;
+}
+// the best hops from a place to another; null where this parcel cannot go
+function legsTo(net, s, from, to) {
+  const table = tableOf(net, s, s.job.cargo, { now: true, without: stopped(s) }), legs = []; let at = from;
+  while (at !== to) { if (!Number.isFinite(table[at][to])) return null;
+    const best = edgesFrom(net, s, at, l => expectedWait(l, s.run, s.weather)).filter(e => table[e.to][to] < table[at][to]).map(e => [e.price + table[e.to][to], e]).sort((a, b) => a[0] - b[0])[0];
+    if (!best) return null; legs.push(best[1]); at = best[1].to; }
+  return legs;
+}
+// on foot the whole way
+function footTo(net, s, from, to) {
+  if (!mayWalk(s.job.cargo)) return null; const d = new Map([[from, 0]]), by = new Map(), left = new Set(net.nodes.keys());
+  while (left.size) { let at = null; for (const id of left) if (d.has(id) && (at == null || d.get(id) < d.get(at))) at = id; if (at == null || at === to) break; left.delete(at);
+    for (const w of net.walks) { const o = w.a === at ? w.b : w.b === at ? w.a : null, x = o && d.get(at) + walkSeconds(w.km, s.run); if (o && !(d.get(o) <= x)) { d.set(o, x); by.set(o, [at, w.km]); } } }
+  if (!by.has(to)) return null; const legs = []; for (let at = to; at !== from; at = by.get(at)[0]) legs.unshift({ kind: 'walk', to: at, walk: walkSeconds(by.get(at)[1], s.run), km: by.get(at)[1], price: round10(walkSeconds(by.get(at)[1], s.run)) });
+  return legs;
+}
+const wordOf = h => h.kind === 'walk' ? 'walk' : h.kind === 'taxi' ? 'Taxi' : h.kind === 'bike' ? "A cargo bike's lift" : h.line.mode === 'metro' ? 'Metro' : `Tram ${h.line.family || h.line.label}`;
+// what the button says: "Tram 4 + Tram 6 + walk", each change once
+export const tripWords = hops => hops.map(wordOf).filter((w, i, a) => w !== a[i - 1]);
+const tripLabel = hops => tripWords(hops).join(' + ').replace(/^walk/, 'Walk');
+function tripOf(s, hops, more = {}) { const price = hops.reduce((a, h) => a + h.price, 0);
+  return { kind: 'trip', to: hops.at(-1).to, hops, price, total: price, rest: 0, label: tripLabel(hops), via: hops.slice(0, -1).map(h => h.to), foot: hops.every(h => h.kind === 'walk'), ...(hops[0].full ? { full: true } : {}), ...more }; }
+export function tripOptions(net, s) {
+  const here = s.at, to = s.job.to, table = tableOf(net, s, s.job.cargo, { now: true, without: stopped(s) }), blind = isSealed(s), waits_ = new Map();
+  const wait = l => { if (!waits_.has(l.id)) { const w = waitOf(l, s.run, s.weather), here_ = l.mode === 'tram' && !s.job.rides && s.bag?.includes('driver'); let x = w.min + rand(s) * w.spread, full = false; if (w.full && rand(s) < w.full) { x += w.next; full = true; } waits_.set(l.id, here_ ? { x: 0 } : { x, full }); } return waits_.get(l.id).x; };
+  // every line from here, each way, to the stop along it that leaves least to go; every walk; and then the best way on
+  const firsts = new Map(); for (const e of edgesFrom(net, s, here, wait)) { if (!Number.isFinite(table[e.to][to])) continue; if (waits_.get(e.line?.id)?.full) e.full = true;
+    const key = e.kind === 'ride' ? `${e.line.id}:${e.k > e.i}` : `w:${e.to}`, x = e.price + table[e.to][to], was = firsts.get(key); if (!was || x < was[0]) firsts.set(key, [x, e]); }
+  const all = []; for (const [, e] of firsts.values()) { const rest = legsTo(net, s, e.to, to); if (!rest) continue; const hops = [e, ...rest], seen = [here, ...hops.map(h => h.to)];
+    if (new Set(seen).size === seen.length && !hops.some((h, i) => h.line && hops.findIndex(x => x.line?.family === h.line.family) !== i)) all.push(tripOf(s, hops)); }
+  const foot = footTo(net, s, here, to); if (foot) all.push(tripOf(s, foot));
+  const seen = new Set(), uniq = all.sort((a, b) => a.total - b.total || a.hops.length - b.hops.length).filter(t => !seen.has(t.label) && seen.add(t.label)), left = timeLeft(s);
+  if (blind) { const fam = s.job.sealed.family, own = uniq.filter(t => t.hops.some(h => h.line?.family === fam)), last = lineTo(net, s, fam, to); return (own.length ? own.slice(0, 2) : last ? [last] : uniq.slice(0, 1)); }
+  const best = uniq[0], out = best ? [best] : [], sane = t => t.total <= Math.max(best.total * 1.7, Math.min(left, best.total * 2.4)) && t.hops.length <= best.hops.length + 2;
+  const other = best && (uniq.find(t => t.foot !== best.foot && sane(t)) || uniq.find(t => t !== best && t.hops[0].to !== best.hops[0].to && sane(t)) || uniq.find(t => t !== best && sane(t))); if (other) out.push(other);
+  // the third (v3.18): now and then a cargo bike's lift, free; else a taxi, for money you have; or one more way there
+  const r = hashOf(`way:${s.seed}:${s.log.length}:${here}`) % 100, taxi = lift(net, s, 'taxi'), third = best && uniq.find(t => !out.includes(t) && sane(t)), pay = s.score >= -taxi.cash;
+  const lifted = kind => { const h = kind === 'taxi' ? taxi : lift(net, s, kind); return tripOf(s, [h], { kind, tier: h.tier, ...(h.cash ? { cash: h.cash } : {}) }); };
+  if (r < WAY.bike) out.push(lifted('bike')); else if (pay && (r < 45 || !third)) out.push(lifted('taxi')); else if (third) out.push(third); else if (!out.length) out.push(lifted('taxi'));
+  if (!best && s.halt) { const w = round10(Math.max(60, s.halt.until - s.clock)); out.unshift({ kind: 'wait', to: null, label: 'Wait it out', price: w, total: w, hops: [] }); }
+  return out;
+}
+// a sticker names a line: the way to it, and along it to a door you do not know yet
+function lineTo(net, s, fam, to) { let best = null; for (const l of net.lines.filter(x => x.family === fam)) { const k = l.nodes.indexOf(to); if (k < 0) continue;
+  l.nodes.forEach((a, i) => { if (i === k) return; const legs = a === s.at ? [] : legsTo(net, s, s.at, a); if (!legs || legs.some(h => h.to === to)) return; const w = expectedWait(l, s.run, s.weather), ride = rideSeconds(net, l, i, k), t = tripOf(s, [...legs, { kind: 'ride', line: l, i, k, to, ride, wait: w, price: round10(w + ride) }]); if (!best || t.total < best.total) best = t; }); } return best; }
+// what the bag would pay for the whole of it: the same sums, hop by hop, on a copy
+export function bagForTrip(s, trip) { if (!s.bag || !s.job || !trip.hops?.length) return 0; const c = { ...s, job: { ...s.job } }; let eur = 0;
+  for (const h of trip.hops) { const e = wayEvent(c, h); if (!e) continue; const cut = layer(c, h); eur += Bag.total(Bag.pays(c, e)) - cut; c.job.fee -= cut; if (e.on === 'walk') c.walks++; c.job.hops++; if (h.kind === 'ride') c.job.rides++; } return eur; }
+
+// THE ONE THING. It is settled as you set off, and each kind has its turn: the zombies if you cross them, a line that
+// stops under you, a story of its own (an arc, a secret, the police), the kiosk, somebody with a favour to ask, the
+// job's own card, and else one made for the place. `k` is the hop, `at` where on it: at the stop, aboard or on foot.
+const mixed = k => { let x = hashOf(k); x = Math.imul(x ^ (x >>> 15), 0x2c1b3c6d); x = Math.imul(x ^ (x >>> 12), 0x297a2d39); return (x ^ (x >>> 15)) >>> 0; };   // a plain FNV's last bit follows the job's number
+const big = d => owns(d) || !!d.card.secret || !!d.card.police;
+function theThing(net, s, hops) {
+  const h = k => mixed(`thing:${k}:${s.seed}:${jobIndex(s)}`), places = hops.flatMap((x, k) => [{ k, at: 'stop' }, ...(x.kind === 'ride' ? [{ k, at: 'aboard' }] : x.kind === 'walk' ? [{ k, at: 'walking' }] : [])]);
+  const due = s.deck.filter(d => !s.used.has(d.card.id) && d.job <= jobIndex(s)), fits = (d, p) => (d.card.where === p.at || d.card.where === 'any') && (!d.card.sealed || isSealed(s))
+    && (!d.card.police || (!isSealed(s) && !s.job.rival && (shady(s.job) || jobIndex(s) >= s.target - 1))) && (!d.card.cargo || d.card.cargo.includes(s.job.cargo));
+  const first = list => { for (const d of list) { const ps = places.filter(p => fits(d, p)); if (ps.length) return { ...ps[h('where') % ps.length], card: d.card }; } return null; };
+  const own = first(due.filter(big)); if (own?.card.secret) return own;
+  if (s.mob) { let t = s.clock, m = s.mob; for (let k = 0; k <= hops.length; k++) { m = walked(net, m, t, aim(s)); if (m.at === (k ? hops[k - 1].to : s.at)) return { k, at: 'stop', mob: true }; if (hops[k]) t += hops[k].price; } }
+  if (s.halt && !s.haltSeen && !s.halt.lifted) { let t = s.clock; for (let k = 0; k < hops.length; k++) { if (hops[k].line?.family === s.halt.family && t >= s.halt.from && t < s.halt.until) return { k, at: 'stop', halt: true }; t += hops[k].price; } }
+  if (own) return own;
+  if (kioskOpen(s) && (s.strikes > (s.shopStrikes || 0) || h('kiosk') % Math.max(1, s.target - 1 - s.done) === 0)) return { k: 0, at: 'stop', kiosk: true };
+  if (s.run.detours && !s.detour && s.errands && h('favour') % 100 < 100 * s.errands / Math.max(1, s.target - jobIndex(s))) { const d = detourOffer(net, s); if (d) return { k: 0, at: 'stop', favour: d }; }
+  const card = first(due); if (card) return card;
+  const at = places.filter(p => p.at !== 'stop'), way = at.length ? at[h('way') % at.length] : null, c = way && somethingAt(s, way.at); if (c) return { ...way, card: c };
+  const here = places[0], m = somethingAt(s, 'stop'); return m ? { ...here, card: m } : null;
+}
+// one of the written ones for the place, else one made up on the spot
+function somethingAt(s, place) {
+  const tones = s.run.tones || { fun: 1 }, x = mixed(`way:${s.seed}:${jobIndex(s)}`), fits = c => c.where === place && !c.sale && !c.arc && !s.used.has(c.id) && !s.deck.some(d => d.card.id === c.id) && (!c.weather || c.weather.includes(s.weather)) && (!c.cargo || c.cargo.includes(s.job.cargo)) && c.tone.some(t => tones[t]);
+  const written = x % 2 ? CARDS.filter(fits) : []; if (written.length) return written[(x >>> 3) % written.length];
+  for (let k = 0; k < 6; k++) { const m = makeCard(`${s.seed}:${jobIndex(s)}:way${k || ''}`, { places: [place], weather: s.weather, night: s.run.skin === 'night', tones, boost: DAYS[s.day]?.boost }, k > 3 ? [] : [...s.used].map(id => /^m:[^.]+\.([^.]+)/.exec(id)?.[1]).filter(Boolean)); if (m && !s.used.has(m.id)) return m; }
+  return CARDS.filter(fits)[0] || null;
+}
+function depart(net, s, out, hops) { s.options = null; s.trip = { hops, i: 0, thing: s.job.met ? null : theThing(net, s, hops) }; return travel(net, s, out); }
+// On the way: hop after hop until the thing happens, or you are there. `out.legs` are the hops that were ridden to
+// their end, `out.part` the one the thing happens on; the screen plays them in that order.
+function travel(net, s, out) {
+  const T = s.trip; out.legs ||= []; out.path ||= [];
+  while (s.phase !== 'end') {
+    if (s.halt && !s.halt.lifted && s.halt.startDone == null && s.clock >= s.halt.from) s.halt.startDone = s.done;
+    const x = T.thing; if (x?.at === 'stop' && x.k === T.i) { T.thing = null; if (happens(net, s, out, x)) return out; }
+    if (T.i >= T.hops.length) { s.trip = null; return arrive(net, s, out); }
+    const hop = T.hops[T.i++]; goHop(net, s, out, hop); if (s.phase === 'end') { out.legs.push(hop); return out; } out.path.push(s.at);
+    if (x && x.at !== 'stop' && x.k === T.i - 1) { T.thing = null; s.job.met = true; s.used.add(x.card.id); s.pending = { card: x.card, thenArrive: true }; s.phase = 'stop'; out.part = hop; out.story = true; return out; }
+    out.legs.push(hop);
+  }
+  return out;
+}
+function happens(net, s, out, x) {
+  s.job.met = true;
+  if (x.mob) { among(s, out, false); return true; }
+  if (x.halt) { s.phase = 'halt'; return true; }
+  if (x.kiosk) { if (!openBag(s, 'kiosk')) return false; s.shops = (s.shops || 0) + 1; s.shopStrikes = s.strikes; return true; }
+  if (x.favour) { s.detour = x.favour; s.errands--; s.used.add(s.detour.id); s.phase = 'detour'; return true; }
+  s.used.add(x.card.id); s.pending = { card: x.card.police ? policeCard(shady(s.job)) : x.card }; s.phase = 'stop'; return true;
+}
+// one hop, ridden: the model of the tram, the sticker that makes sense aboard, the fare, the bag, the clock
+function goHop(net, s, out, hop) {
+  const model = hop.kind === 'ride' && hop.line.mode === 'tram' ? (() => { let r = rand(s) * 100; for (const t of TRAMS) { r -= t.w; if (r < 0) return t.id; } return TRAMS[0].id; })() : hop.kind === 'ride' ? 'metro' : null;
+  Object.assign(hop, { from: s.at, model });
+  s.hop = { kind: hop.kind, from: s.at, to: hop.to, model, line: hop.line ? { id: hop.line.id, label: hop.line.label, mode: hop.line.mode, family: hop.line.family, sourceId: hop.line.sourceId, nodes: hop.line.nodes, i: hop.i, k: hop.k } : null, price: hop.price, full: !!hop.full };
+  if (isSealed(s) && (hop.line?.family === s.job.sealed.family || hop.to === s.job.to)) { s.job.sealed.revealed = true; out.unsealed = { family: s.job.sealed.family, stop: s.job.toName, leg: out.legs.length }; }
+  if (hop.cash) s.score = Math.max(0, s.score + hop.cash);
+  if (s.bag) { const e = wayEvent(s, hop), cut = layer(s, hop); if (e) { earn(s, out, e); s.job.hops++; if (hop.kind === 'ride') s.job.rides++; } if (cut) { s.job.fee -= cut; out.layer = (out.layer || 0) + cut; } }
+  advance(s, hop.price); if (s.phase === 'end') return;
+  if (s.mob) s.mob = { ...walked(net, s.mob, s.clock, aim(s)), here: false };
+  s.at = hop.to; if (s.detour?.on) s.detour.hops++;
 }
 
 // ── the stakes, as the button shows them (ACT1.md §3) ─────────────────────
@@ -737,16 +867,16 @@ export const STATES = {
   halt:     { card: 'a line is halted here: find another way, wait it out, or a taxi',
     holds: s => !!s.job && !!s.halt, next: ['route', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'door', 'end'] },
   route:    { card: 'where to go from this stop: two ways and a third',
-    holds: s => !!s.job && Array.isArray(s.options), next: ['route', 'story', 'halt', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'door', 'end'] },
+    holds: s => !!s.job && Array.isArray(s.options), next: ['route', 'story', 'halt', 'detour', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'door', 'end'] },
   detour:   { card: 'an errand somewhere else, for money: no, yes, or all of it',
-    holds: s => !!s.job && !!s.run.detours && !!s.detour && !s.detour.on && s.detour.to !== s.at, next: ['route', 'halt'] },
+    holds: s => !!s.job && !!s.run.detours && !!s.detour && !s.detour.on && s.detour.to !== s.at, next: ['route', 'halt', 'story', 'place', 'plan', 'door', 'dispatch', 'perk', 'fork', 'errand', 'end'] },
   place:    { card: 'at the pin: take the money and go, stay for more, or risk the parcel',
-    holds: s => !!s.job && !!s.detour?.on && s.at === s.detour.to, next: ['route', 'halt', 'dispatch', 'fork', 'plan', 'door', 'end'] },
+    holds: s => !!s.job && !!s.detour?.on && s.at === s.detour.to, next: ['route', 'halt', 'dispatch', 'fork', 'plan', 'door', 'perk', 'errand', 'end'] },
   perk:     { card: 'between jobs: one of two perks, or the cash',
     holds: s => !s.job && s.perkOffer?.length === 2, next: ['dispatch', 'fork', 'errand', 'end'] },
   // (v5.0) a run with a bag: `perk`, `fork` and most of `dispatch` give way to these two
   bag:      { card: 'a thing for the bag: packed, drafted, won or bought',
-    holds: s => !!s.bag && !s.job && s.bagOffer?.ids.length >= 2, next: ['dispatch', 'plan', 'end'] },
+    holds: s => !!s.bag && (!s.job || !!s.trip) && s.bagOffer?.ids.length >= 2, next: ['dispatch', 'plan', 'door', 'end'] },
   plan:     { card: 'pick a box: one near, one ordinary (or the kiosk), one that pays most and has least time',
     holds: s => !!s.bag && !s.job && s.plan?.length === 3, next: ['bag', 'plan', 'detour', 'story', 'route', 'halt', 'end'] },
   door:     { card: 'they open it: a thing, the money, or their story',
@@ -770,7 +900,7 @@ export function check(net, s) {
   if (jobIndex(s) > s.target + (s.run.detours ? 2 : 1) || s.late > s.done || s.strikes > s.late + (s.run.detours ? s.sold + s.lost : 0)) bad.push('the counts disagree');
   if ((s.phase === 'end') !== (st === 'end')) bad.push('end is not the end');
   const c = st === 'end' ? null : card(net, s);
-  if (c && !(c.options.length === 3 || (st === 'route' && (isSealed(s) || c.options.length === 1)) || (c.why === 'kiosk' && c.options.length === 2))) bad.push(`${st}: ${c.options.length} buttons`);
+  if (c && !(c.options.length === 3 || (st === 'route' && (isSealed(s) || c.options.length === 1 || s.run.trips)) || (st === 'door' && s.done >= s.target && c.options.length === 2) || (c.why === 'kiosk' && c.options.length === 2))) bad.push(`${st}: ${c.options.length} buttons`);
   if (c && c.options.some(o => !Number.isFinite(o.price) || (o.way && !isSealed(s) && !Number.isFinite(o.way.total)) || /Infinity|NaN/.test(`${o.label} ${JSON.stringify(o.stakes)}`))) bad.push(`${st}: a number that is not one`);
   if (c && new Set(c.options.map(o => o.label)).size !== c.options.length) bad.push(`${st}: the same button twice`);
   return bad;
@@ -845,7 +975,7 @@ function cardFor(net, s, st) {
   const opts = s.options || [];
   // nowhere this parcel may go from here (a dead end for its rules): the next
   // one is always a way on, so the card never strands the courier
-  const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, ...(waits(net, s, o) ? { mob: true } : {}), way: wayOf(s, o), ...(s.bag ? { bag: bagFor(s, o) } : {}), tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'moped' ? null : o.kind === 'bike' ? { sure: ['free'] } : o.kind === 'back' ? { sure: [`${mins(o.total)} to the drop`, `no €${s.detour.cut}`] } : null }))
+  const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, ...(waits(net, s, o) ? { mob: true } : {}), way: wayOf(s, o), ...(s.bag ? { bag: o.hops ? bagForTrip(s, o) : bagFor(s, o) } : {}), tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'moped' ? null : o.kind === 'bike' ? { sure: ['free'] } : o.kind === 'back' ? { sure: [`${mins(o.total)} to the drop`, `no €${s.detour.cut}`] } : null }))
     : [{ label: 'Wait for the next one', price: STUCK_S, way: wayOf(s, { to: null, total: STUCK_S + goingTo(net, s).after(s.at, STUCK_S) }), stakes: null }];
   const text = s.detour?.on && s.detour.fresh ? fill(s, detourOf(s).word) : s.detour?.on ? `${detourOf(s).short}: ${s.detour.toName}. Then ${s.job.toName}.` : s.job.sealed && !s.job.sealed.revealed ? `No address, only a sticker. Ride the ${s.job.sealed.family}.` : `How do you get to ${net.name(s.job.to)}?`;
   return { kind: 'route', mood: MOODS_FOR.route, at: net.name(s.at), text, options };
@@ -897,7 +1027,7 @@ export function choose(net, s, i) {
   const node = s.at, n = s.log.length, was = s.detour, had = s.score, out = step(net, s, i), e = s.log[n], fell = out.delivered || (out.reveal?.lost && { how: 'lost' }) || (out.reveal?.sold && { how: 'sold' });
   // (v4.2) a job over is a review: the stars are for what the customer could see
   if (fell) { out.review = { ...fell, stars: starsOf(fell) }; s.reviews.push({ stars: out.review.stars, ...(fell.late ? { late: true } : {}), ...(fell.how ? { how: fell.how } : {}) }); }
-  if (e) { e.node = node; if (s.at !== node) e.to = s.at;
+  if (e) { e.node = node; if (s.at !== node) e.to = s.at; if (out.path?.length > 1) e.path = out.path;
     const d = out.delivered, r = out.reveal, side = was && out.detour, mark = d ? { how: d.late ? 'late' : 'ok', eur: d.pay } : r?.lost ? { how: 'lost' } : r?.sold ? { how: 'sold', eur: r.sold.cash }
       : side === 'there' ? { how: 'there', eur: s.score - had } : side === 'back' ? { how: 'back' } : side === 'no' && was.fits ? { how: 'missed' } : null;
     if (mark) e.mark = { ...mark, ...(side ? { id: was.id, place: was.to } : {}) }; }
@@ -907,7 +1037,7 @@ export function choose(net, s, i) {
 // `missed` mark is off the line, at the place that would have fitted the clock.
 export function lineOf(s) {
   const stops = [], marks = [];
-  for (const e of s.log) { if (!e.node) continue; if (stops.at(-1) !== e.node) stops.push(e.node); if (e.to) stops.push(e.to);
+  for (const e of s.log) { if (!e.node) continue; if (stops.at(-1) !== e.node) stops.push(e.node); if (e.path) stops.push(...e.path); else if (e.to) stops.push(e.to);
     if (e.mark) marks.push({ ...e.mark, at: e.at, node: e.mark.how === 'missed' ? e.mark.place : e.to || e.node }); }
   return { stops, marks };
 }
@@ -929,6 +1059,7 @@ function step(net, s, i) {
     if (opt.thing) take(s, out, opt.thing);
     else if (opt.coffee) { s.strikes--; out.coffee = true; }
     out.why = why; s.bagOffer = null;
+    if (s.trip) return travel(net, s, out);
     if (why === 'kiosk') { s.phase = 'plan'; s.shop = false; } else boxes(net, s);
     return out; }
   if (c.kind === 'plan') {
@@ -959,6 +1090,7 @@ function step(net, s, i) {
     out.reveal = apply(net, s, e, how, o.risk?.odds || null); out.detour = 'there'; earn(s, out, { on: 'errand' }); if (o.risk && how === 'win') earn(s, out, { on: 'win' });
     s.detour = null;                                       // the pin goes out; the drop is next
     if (s.failed) { out.end = true; out.failed = true; }
+    if (s.job && s.run.trips) { s.phase = 'stop'; return onward(net, s, out, s.job.to); }
     return s.job ? nextMoment(net, s, out, 'stop', true) : out; }
   if (c.kind === 'story') { const p = s.pending, o = eligible(p.card, s)[i];
     s.pending = null; if (p.card.is && s.job) s.job.contents = p.card.is; advance(s, opt.price);
@@ -978,13 +1110,19 @@ function step(net, s, i) {
     if (s.failed) { out.end = true; out.failed = true; }
     if (s.phase === 'end') return out;
     if (out.reveal.sold || out.reveal.lost) return out;    // the job went with the buyer, or with the police: the next dispatch is up
+    if (s.run.trips) return s.trip ? travel(net, s, out) : arrive(net, s, out);
     if (p.thenArrive) return arrive(net, s, out);
     return nextMoment(net, s, out, 'stop', true); }
   if (c.kind === 'perk') { const id = opt.perk; if (id) { s.perks.push(id); PERKS[id].apply(s); out.perk = id; } else { out.cash = PERK_CASH; s.score += out.cash; }
     s.perkOffer = null; dispatch(net, s); return out; }
+  if (c.kind === 'halt' && s.run.trips) { s.haltSeen = true; s.phase = 'stop';
+    if (i === 1) { advance(s, opt.price); s.halt.lifted = true; return travel(net, s, out); }
+    if (i === 2) { s.trip = { hops: opt.hop ? [opt.hop] : legsTo(net, s, s.at, s.job.to) || [lift(net, s, 'taxi')], i: 0, thing: null }; return travel(net, s, out); }
+    s.trip = null; return nextMoment(net, s, out, 'stop', true); }
   if (c.kind === 'halt') { s.haltSeen = true; if (i === 1) { advance(s, opt.price); s.halt.lifted = true; }
     if (i === 2 && !opt.hop) advance(s, opt.price);
     if (i !== 2 || !opt.hop) return nextMoment(net, s, out, 'stop', true); }
+  if (s.run.trips) { if (opt.hop?.hops?.length) return depart(net, s, out, opt.hop.hops); advance(s, opt.price); if (s.halt) s.halt.lifted = true; return nextMoment(net, s, out, 'stop', true); }
   // a hop (or, with nowhere to go, the wait for one)
   const hop = opt.hop, mob = !!s.mob && waits(net, s, hop || { price: opt.price });
   if (hop?.kind === 'back') { turnCold(s); out.reveal = { say: fill(s, detourOf(s).back), chips: [], how: 'sure', odds: null }; s.detour = null; out.detour = 'back'; return nextMoment(net, s, out, 'stop', true); }
@@ -1015,6 +1153,8 @@ function among(s, out, thenArrive) {
   const d = s.deck.find(x => x.job >= jobIndex(s) && !s.used.has(x.card.id) && !x.card.arc && !x.card.sealed && !Object.values(CALLBACKS).includes(x.card)); if (d) s.used.add(d.card.id);   // and they are the job's card: a night is as long as it was
   return out;
 }
+// from here to somewhere else by the best way, nothing asked: to the pin of a favour, and on from it
+function onward(net, s, out, to) { s.trip = { hops: legsTo(net, s, s.at, to) || [{ ...lift(net, s, 'taxi'), to, cash: 0 }], i: 0, thing: null }; return travel(net, s, out); }
 function arrive(net, s, out) {
   if (s.phase === 'end') return out;
   if (s.mob?.here) return among(s, out, true);
@@ -1046,8 +1186,8 @@ function arrive(net, s, out) {
     const maxStrikes = strikesOf(s.run);
     if (maxStrikes && late && ++s.strikes >= maxStrikes) { s.phase = 'end'; s.failed = true; out.end = true; out.failed = true; out.delivered.strike = s.strikes; return out; }
     if (maxStrikes && late) out.delivered.strike = s.strikes;
-    if (s.bag && s.done < s.target) out.delivered.door = !late;
-    if (s.done >= s.target) { s.phase = 'end'; out.end = true; return out; }
+    if (s.bag && (s.done < s.target || s.run.trips)) out.delivered.door = !late;
+    if (s.done >= s.target && !(s.bag && s.run.trips && !late)) { s.phase = 'end'; out.end = true; return out; }
     if (s.bag) { s.doors.push(s.at); if (late) boxes(net, s); else openDoor(net, s, { size: size || 'normal', stop: s.at, contents: out.delivered.contents }); return out; }
     // between a mission's jobs, the draft: two of the pool you do not have yet
     if (s.run.mission || s.run.perks) { const pool = [...new Set([...(s.run.perkPool || perkPool(0)), ...openedPerks(s.met)])].filter(p => !s.perks.includes(p));
@@ -1063,6 +1203,7 @@ function arrive(net, s, out) {
 function nextMoment(net, s, out, phase, skipStory = false) {
   if (s.phase === 'end') return out;
   s.phase = phase;
+  if (s.run.trips) { s.options = tripOptions(net, s); return out; }
   // they catch up with you where you stand, unless a secret is about to be told
   if (s.mob && s.job) { const m = walked(net, s.mob, s.clock, aim(s)); if (m.at !== s.at) s.mob = m; else if (!skipStory && !dueCard(s, 'stop')?.card.secret) return among(s, out, false); }
   // a job taken: is there somebody with an errand? They take the card slot of the job.

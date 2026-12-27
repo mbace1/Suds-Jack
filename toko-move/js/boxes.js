@@ -69,11 +69,11 @@ export const MORE_INSIDE = {
 
 // ── the twelve at the doors ── `at` is where you meet them; `story` is told one part a visit
 export const DOORS = {
-  shopkeeper: { name: 'Riikka', at: ['ooppera'], who: P('Riikka, who sells flowers', 'Riikka, joka myy kukkia'), story: [
+  shopkeeper: { name: 'Riikka', at: ['ruoholahti'], who: P('Riikka, who sells flowers', 'Riikka, joka myy kukkia'), story: [
     P('"A man comes in every day and looks at the tulips. He never buys one. I think he likes the bell on the door."', '"Yksi mies käy joka päivä katsomassa tulppaaneja. Koskaan hän ei osta. Taitaa pitää ovikellosta."'),
     P('"He bought one! One tulip. I gave him the wrong change, so that he has to come back."', '"Hän osti yhden! Yhden tulppaanin. Annoin väärin rahasta takaisin, jotta hänen on pakko palata."'),
     P('"We are closing early on Friday. Both of us. Take this from the shelf, before I change my mind."', '"Perjantaina suljetaan aikaisin. Me molemmat. Ota tämä hyllystä, ennen kuin muutan mieleni."')] },
-  docker: { name: 'Mirja', at: ['lansiterminaali', 'olympiaterminaali'], who: P('Mirja, from the quay', 'Mirja, satamasta'), story: [
+  docker: { name: 'Mirja', at: ['olympiaterminaali', 'lansiterminaali'], who: P('Mirja, from the quay', 'Mirja, satamasta'), story: [
     P('"Thirty years of boxes, and nobody ever sent one to ME. So I sent one."', '"Kolmekymmentä vuotta laatikoita, eikä kukaan lähettänyt yhtään MINULLE. Joten lähetin itse."'),
     P('"I put a letter in, too. It was a good letter. I wrote back."', '"Panin mukaan kirjeenkin. Hyvä kirje. Vastasin siihen."'),
     P('"Today there was a letter I did not write. Take this. I have some reading to do."', '"Tänään tuli kirje, jota minä en ole kirjoittanut. Ota tämä. Minulla on lukemista."')] },
@@ -81,19 +81,19 @@ export const DOORS = {
     P('"It is for my thesis. The thesis is about parcels. Please do not ask how it is going."', '"Tämä on gradua varten. Gradu kertoo paketeista. Älä kysy, miten se etenee."'),
     P('"You are in chapter two. It says: the courier sighs on the stairs. Is that all right?"', '"Sinä olet luvussa kaksi. Siinä lukee: lähetti huokaisee portaissa. Sopiiko?"'),
     P('"It passed! They said the courier was the best part. So this is half yours."', '"Se meni läpi! Lähetti oli kuulemma paras osa. Eli tämä on puoliksi sinun."')] },
-  'new-parent': { name: 'Jari', at: ['kapyla', 'eira'], who: P('Jari, with a baby', 'Jari ja vauva'), story: [
+  'new-parent': { name: 'Jari', at: ['eira', 'kapyla'], who: P('Jari, with a baby', 'Jari ja vauva'), story: [
     P('"Shh. She is asleep. Opening this is the first thing I have finished all week."', '"Hys. Hän nukkuu. Tämän avaaminen on ensimmäinen asia, jonka olen saanut valmiiksi koko viikolla."'),
     P('"She only sleeps on trams. We ride the 1, end to end, until one of us drops off."', '"Hän nukkuu vain ratikassa. Ajetaan ykköstä päästä päähän, kunnes jompikumpi nukahtaa."'),
     P('"Her first word was ding. I blame the trams, and you. This is from both of us."', '"Hänen ensimmäinen sanansa oli kling. Syytän ratikoita ja sinua. Tämä on meiltä molemmilta."')] },
-  pensioner: { name: 'Anneli', at: ['kauppatori', 'katajanokka', 'senaatintori'], who: P('Anneli, in a good cardigan', 'Anneli, hyvässä villatakissa'), story: [
+  pensioner: { name: 'Anneli', at: ['rautatientori', 'kauppatori', 'katajanokka'], who: P('Anneli, in a good cardigan', 'Anneli, hyvässä villatakissa'), story: [
     P('"It is for my sister. We have not spoken since 1994. Today I will ring her bell."', '"Tämä on siskolleni. Emme ole puhuneet sitten vuoden 1994. Tänään soitan hänen ovikelloaan."'),
     P('"She opened. We sat for an hour and said nothing. It was lovely."', '"Hän avasi. Istuimme tunnin emmekä sanoneet mitään. Se oli ihanaa."'),
     P('"She has moved in. She hates my curtains. You had better have this, before she sees it."', '"Hän muutti luokseni. Hän inhoaa verhojani. Ota sinä tämä, ennen kuin hän näkee sen."')] },
-  nurse: { name: 'Tuomas', at: ['meilahti', 'kallionkirkko'], who: P('Tuomas, after a night shift', 'Tuomas, yövuoron jälkeen'), story: [
+  nurse: { name: 'Tuomas', at: ['kallionkirkko', 'meilahti'], who: P('Tuomas, after a night shift', 'Tuomas, yövuoron jälkeen'), story: [
     P('"I live at the hospital, if you ask my plants. They have not seen me since June."', '"Asun sairaalassa, jos kasveiltani kysytään. Ne eivät ole nähneet minua kesäkuun jälkeen."'),
     P('"A man on ward six folds his tram tickets into swans. We have four hundred swans."', '"Kuutososaston mies taittelee ratikkalipuista joutsenia. Niitä on jo neljäsataa."'),
     P('"He went home today, on the tram. He left the swans, and this, for whoever carries things."', '"Hän pääsi tänään kotiin, ratikalla. Hän jätti joutsenet, ja tämän, sille joka kantaa tavaroita."')] },
-  musician: { name: 'Viljo', at: ['rautatientori', 'lasipalatsi'], who: P('Viljo, with an accordion', 'Viljo ja haitari'), story: [
+  musician: { name: 'Viljo', at: ['senaatintori', 'lasipalatsi'], who: P('Viljo, with an accordion', 'Viljo ja haitari'), story: [
     P('"A part for the accordion. Without it, it only plays sad songs. With it, too."', '"Varaosa haitariin. Ilman tätä se soittaa vain surullisia lauluja. Tämän kanssa myös."'),
     P('"I play at the same stop every day. The number 3 brakes a little flat. It hurts."', '"Soitan joka päivä samalla pysäkillä. Kolmonen jarruttaa vähän alavireisesti. Se sattuu."'),
     P('"The depot let me tune it! Listen for it: the 3 stops in G now. Here. You helped."', '"Varikko antoi minun virittää sen! Kuuntele: kolmonen pysähtyy nyt G-duurissa. Tässä. Sinä autoit."')] },
@@ -109,11 +109,11 @@ export const DOORS = {
     P('"Do not tell Mum. It is a present for her, so really, do not tell Mum."', '"Älä kerro äidille. Se on lahja äidille, eli oikeasti, älä kerro."'),
     P('"She knew. She always knows. She cried on the wrapping paper. The good kind."', '"Äiti tiesi. Äiti tietää aina. Hän itki paperin märäksi. Hyvällä tavalla."'),
     P('"Now she has ordered something for ME. So what is it? No? Fine. Have this. Now what is it?"', '"Nyt äiti on tilannut jotain MINULLE. Mitä se on? Etkö kerro? No, ota tämä. Entä nyt?"')] },
-  artist: { name: 'Kaarlo', at: ['arabia', 'hietalahti'], who: P('Kaarlo, with paint on both hands', 'Kaarlo, kädet maalissa'), story: [
+  artist: { name: 'Kaarlo', at: ['hietalahti', 'arabia'], who: P('Kaarlo, with paint on both hands', 'Kaarlo, kädet maalissa'), story: [
     P('"I always paint the box before I open it. What is inside is never as good."', '"Maalaan laatikon aina ennen kuin avaan sen. Sisältö ei ole koskaan yhtä hyvä."'),
     P('"One of them I never opened. It is in a gallery now. People stand very close to it."', '"Yhtä en avannut lainkaan. Se on nyt galleriassa. Ihmiset seisovat aivan sen vieressä."'),
     P('"It sold. Nobody knows what is in it. You carried it, so this is your share."', '"Se myytiin. Kukaan ei tiedä, mitä siinä on. Sinä kannoit sen, joten tämä on osuutesi."')] },
-  twins: { name: 'Aku & Ilmari', at: ['ruoholahti', 'kruunuvuori'], who: P('Aku and Ilmari, who are twins', 'Aku ja Ilmari, kaksoset'), story: [
+  twins: { name: 'Aku & Ilmari', at: ['ooppera', 'kruunuvuori'], who: P('Aku and Ilmari, who are twins', 'Aku ja Ilmari, kaksoset'), story: [
     P('"We ordered one each. One came. We will settle it like adults. Rock, paper, scissors."', '"Tilasimme kumpikin yhden. Yksi tuli. Ratkaisemme tämän kuin aikuiset. Kivi, paperi, sakset."'),
     P('"He won. Or I did. It is hard to say. We both had scissors."', '"Hän voitti. Tai minä. Vaikea sanoa. Meillä oli kummallakin sakset."'),
     P('"We share it now. A week each. This one we cannot share, so you have it."', '"Nyt se on yhteinen. Viikko kerrallaan. Tätä ei voi jakaa, joten ota sinä."')] },
@@ -125,7 +125,7 @@ export const PARTS = 3;
 export const farthestStory = known => PEOPLE.filter(id => (known?.[id] | 0) >= PARTS).length;
 
 // ── the numbers ── near pays less and leaves you room; big pays most, has less time, and they thank you better
-export const SIZES = { near: { fee: 1, clock: 1.15 }, normal: { fee: 1, clock: 1 }, big: { fee: 1.7, clock: 0.8 } };
+export const SIZES = { near: { fee: 1, clock: 0.95 }, normal: { fee: 1.1, clock: 0.9 }, big: { fee: 2, clock: 0.8 } };
 export const ASK_TIME = 180, TIP = { near: 5, normal: 8, big: 14 }, NOTHING_LEFT = 20;   // a story buys three minutes on the next box; the cash at a door; what a last part pays once every thing is open
 
 // ── the words ── what each step is called, and the few lines it needs

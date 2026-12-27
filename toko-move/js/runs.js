@@ -126,11 +126,14 @@ export const withDetours = run => (DETOUR_RUNS[run?.id] ? { ...run, ...DETOUR_RU
 // has; the hour it starts at is the run's name.
 export const KIT_RUNS = {
   easy: { kit: { last: ['piano', 'swan'] }, startHour: 7, cargo: ['documents', 'parts', 'fragile'], par: 225 },
-  medium: { kit: { last: ['piano', 'swan', 'race'], press: 0.04 }, startHour: 11, par: 310, detours: { n: 2, fit: 0.95, pay: 1 } },
-  hard: { kit: { last: ['race', 'mayor', 'across', 'piano'], press: 0.06 }, startHour: 15, par: 370, detours: { n: 2, fit: 0.6, pay: 1.15 } },
-  evening: { kit: { last: ['swan', 'mayor', 'race', 'across'], press: 0.07 }, startHour: 19, par: 390, detours: { n: 2, fit: 0.6, pay: 1.2 } },
+  medium: { kit: { last: ['piano', 'swan', 'race'], press: 0.07 }, startHour: 11, par: 310, detours: { n: 2, fit: 0.95, pay: 1 } },
+  hard: { kit: { last: ['race', 'mayor', 'across', 'piano'], press: 0.1 }, startHour: 15, par: 370, detours: { n: 2, fit: 0.6, pay: 1.15 } },
+  evening: { kit: { last: ['swan', 'mayor', 'race', 'across'], press: 0.1 }, startHour: 19, par: 390, detours: { n: 2, fit: 0.6, pay: 1.2 } },
+  night: { kit: { last: ['race', 'across', 'swan'], press: 0.09 }, startHour: 23, par: 390, detours: { n: 2, fit: 0.5, pay: 1.3 } },
 };
-export const withKit = run => (KIT_RUNS[run?.id] ? { ...run, ...KIT_RUNS[run.id] } : run);
+// (v6.0) NIGHT carries one too, and every box on all five is the same four steps (journey.js `trips`)
+export const withKit = run => (KIT_RUNS[run?.id] ? { ...run, ...KIT_RUNS[run.id], trips: true } : run);
+export const withTrips = run => (run?.moped ? run : { ...run, trips: true });   // every other shift: the same four steps without a bag
 export const BY_ID = Object.fromEntries([...RUNS, LONG, HARDLIFE].map(r => [r.id, r]));
 export const ORDER = RUNS.map(r => r.id);
 // the runs beside the ladder, in the order the title lists them
