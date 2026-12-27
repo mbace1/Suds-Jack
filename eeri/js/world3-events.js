@@ -7,12 +7,12 @@
 //
 // The trees that fall are the YELLOW ones. Everything green stays where it is.
 import * as THREE from 'three';
-import { LORRY } from './world3-parts.js?v=79';
-import { buildFriend } from './friends.js?v=79';
-import { PAL, mix } from './palette.js?v=79';
-import { craftMat, craftBox, cutMat } from './craft.js?v=79';
-import { piece, leafage } from './farm-cast.js?v=79';
-import { bareModel } from './assets.js?v=79';
+import { LORRY } from './world3-parts.js?v=80';
+import { buildFriend } from './friends.js?v=80';
+import { PAL, mix } from './palette.js?v=80';
+import { craftMat, craftBox, cutMat } from './craft.js?v=80';
+import { piece, leafage } from './farm-cast.js?v=80';
+import { bareModel } from './assets.js?v=80';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -29,7 +29,7 @@ const birch = () => (barkMat ??= craftMat('#ffffff', 'birchbark')), back = () =>
 function tree(h, r, crown, cut = 1) {
   const g = new THREE.Group(), bark = birch(), dark = M(PAL.EARTH[0]), pale = M(mix(PAL.EARTH[3], PAL.CLOUD, 0.45)), red = M(PAL.HAZARD, 'card');
   rod(g, r, r * 0.86, h, bark, 0, h / 2);
-  { const u = g.children[0].geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 2, u.getY(i) * h / (r * 13)); }
+  { const u = g.children[0].geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 2, u.getY(i) * h / (r * 9)); }
   // where the saw has been, and the ribbon that says this one is coming down
   rod(g, r * 1.03, r * 1.03, 0.34, pale, 0, 0.42);
   add(g, r * 1.1, 0.16, r * 2.2, M(PAL.INK), cut * r * 0.62, 0.42);
@@ -38,7 +38,7 @@ function tree(h, r, crown, cut = 1) {
   for (const [y, s] of [[0.45, 1], [0.58, -1], [0.7, 1]]) add(g, r * 1.5, 0.16, 0.16, dark, s * r * 1.3, h * y, 0.1, s * 0.5);
   const top = g.userData.top = new THREE.Group(); top.position.y = h + crown * 0.25; g.add(top);
   // two heads of leaves, one behind the other: gold, all of them
-  for (const [w, x, y, z, m] of [[2.9, -0.12, 0.1, -0.34, -1], [2.75, 0, -0.1, 0.02, 1]]) { const o = piece('trees', 'birch', w * crown, 0.5, 0.56); o.position.set(x * crown, y * crown, z); o.scale.x = m; o.rotation.z = m < 0 ? 0.16 : 0; if (m < 0) o.children[1].material = back(); top.add(o); }
+  for (const [w, x, y, z, m] of [[2.5, -0.16, 0.12, -0.34, -1], [2.7, 0, -0.06, 0.02, 1]]) { const o = piece('trees', 'birchTop', w * crown, 0.5, 0.56); o.position.set(x * crown, y * crown, z); o.scale.x = m; o.rotation.z = m < 0 ? 0.16 : 0; if (m < 0) o.children[1].material = back(); top.add(o); }
   return g;
 }
 
