@@ -46,10 +46,13 @@ const CACHE = 'hyperdagger-two-1', FILES = [
   '../js/input.js?v=112',
   '../js/tuning.js?v=85',
 ];
-self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+const get = (c, list) => c.addAll(list.map(f => new Request(f, { cache: 'reload' })));
+/** Two other games on this site throw away every cache but their own when they update. So each visit looks, and fetches what is gone. */
+const mend = async () => { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(k => k.url)); await get(c, FILES.filter(f => !have.has(new URL(f, location.href).href))); };
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => get(c, FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(k => k.startsWith('hyperdagger-two-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url); if (q.method !== 'GET' || u.origin !== location.origin) return;
   const page = q.mode === 'navigate', key = page ? new URL('./index.html', location.href).href : q.url;
-  e.respondWith(fetch(q).then(r => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); } return r; }).catch(() => caches.open(CACHE).then(c => c.match(key)).then(r => r || Response.error())));
+  e.respondWith(fetch(q, { cache: 'no-cache' }).then(r => { if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy)).then(() => page && mend()).catch(() => {})); } return r; }).catch(() => caches.open(CACHE).then(c => c.match(key)).then(r => r || Response.error())));
 });
