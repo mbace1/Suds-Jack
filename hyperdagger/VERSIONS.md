@@ -1,4 +1,4 @@
-## v64 — in progress
+## v64 — 2026-12-24
 **A pad on a touch screen: it shoots, the menus can be walked, and the run says what it wants (HD-025)**
 
 Mikael, 11 Nov 2026, playing on an iPad with a DualSense: *"Dualsense with ipad
@@ -38,7 +38,10 @@ mapping; if Safari reports the pad differently, the buttons could still be
 wrong, and only a playtest shows that. Audio after a pad-only start is still
 silent until the first tap (a browser rule).
 
-## v63 — in progress
+Shipped with v63: #644 merged as `08267675`, #645 as `29f27c30`; published to
+`gh-pages` as `8d9fc5d0`.
+
+## v63 — 2026-12-24
 **The top visual, steps 1 and 2: the air in the sky, and the world's light on the bodies (HD-024)**
 
 Mikael, 11 Nov 2026, asked what the top visual to aim for is, was given five
@@ -73,7 +76,7 @@ with it (the cascade is scripted; one token per module).
 Not done: steps 3 to 5 (the sea, HAUL's platforms, SDF). Not verified: any real
 GPU or phone; the rim in motion; the SDF bodies are not touched by this.
 
-## v62 — in progress
+## v62 — 2026-11-11
 **Three seasons that can be finished, and a finish that counts (HD-023)**
 
 Mikael, 11 Nov 2026: *"Plan and execute to ship 3 seasons feature complete.
@@ -129,11 +132,14 @@ crest is cleared with a real Space press and pays 2 s, a crest that hits pays
 nothing, LAST STAND, the count, the clear saved and shown, a second run opens
 in act one).
 
+Shipped with v61: #640 merged as `9e63e2c4`, #641 as `b765a555`; published to
+`gh-pages` as `ca06ec17`.
+
 Not done, and not claimed: nobody has played this at speed. The numbers say a
 season CAN be finished; whether it is the right difficulty is a playtest. The
 pause menu still has the v48 look. HAUL's skulls still roll `Math.random`.
 
-## v61 — in progress
+## v61 — 2026-11-11
 **The look: particles, a fluid floor and light, a different one per season (HD-022)**
 
 Mikael, 10 Nov 2026: *"Plan and execute the most visually impressive version
