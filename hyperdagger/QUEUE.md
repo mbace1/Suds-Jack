@@ -118,9 +118,42 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 
 ## In progress
 
+### HD-014 — Season 3 trucks become floating landspeeders
+
+- status: In progress (#598, #599, #600, #602, #603, #607, #613)
+- size: M
+- blocked-by: HD-006
+- design: NOTES.md (12 Oct 2026, Mikael design direction)
+- gate: after HD-006; plan before code; separate PR; Mikael's yes to merge
+
+From NOTES.md (12 Oct 2026), Mikael's design direction: highway trucks become floating landspeeder platforms — no wheels, they hover, and cargo still rides on them. Cargo and haul rules stay the same so existing haul checks still mean something.
+
+Plan sketch: change the truck mesh/visuals only — remove wheels, add a hover height or bob, and a glow or thruster under the hull. Do not change collision, cargo attachment, jackknife, haul scoring, or tests. Keep the existing haul and smoke checks green.
+
+Note, 18 Oct (HD-018, v58): there is no haul scoring any more, and the missiles no longer jackknife a truck. The fold itself stays, for the pile-up and HD-016. Read "do not change haul scoring" as "do not bring a cargo score back", and "jackknife" as the fold.
+
+### HD-024 — The top visual: sky, lit bodies, the sea as a surface, the platforms, SDF as the hero
+
+- status: In progress (steps 1 and 2 landed: #644, 08267675; live as gh-pages 8d9fc5d0)
+- size: L
+- blocked-by: —
+- design: Mikael, 11 Nov 2026 — asked *"What's the top visual we can aim for"*, given five gaps in order of payoff, answered *"All in order"*
+
+In order, each looked at on a contact sheet before the next:
+
+1. **The sky.** The largest thing in every frame and the least drawn. A season declares what hangs in it (`sky.air`): EMBER smoke lit from below, INCA the sun's shafts and gilded cloud bars, HAUL dusk stratus across a low sun and heat off the road.
+2. **The world lights the bodies.** One shared shader term (`voxel.js`, `WORLD_LIGHT`): the season's key as a stepped modulation, a rim that follows the body's roundness, and the same four event lights the floor reads. `light` per season.
+3. **INCA's sea as a surface.** The crest is a block mesh; a shaded, foaming face.
+4. **HAUL's platforms.** Slabs with a cab. Built in code (no Blender or mesh generator in the cloud session), toward the landspeeder direction (HD-014).
+5. **SDF as the hero look.** As far as it can go without a real GPU: budgets and a fallback. It does not become the default without frame times from a real phone.
+
+All of it sits behind the switches the look already has: EFFECTS OFF and the lowest perf tier draw the sky and the bodies as they were. VOID stays the control.
+
+## Landed
+
 ### HD-034 — 2.0 world board, off until it has an address
 
-- status: In progress
+- status: Landed (#770; on `main`, not on the live site, switched off until it has an address)
 - size: M
 - blocked-by: HD-031
 - design: step 5 of the 2.0 pitch (*"Replays, a world board, practice, a sound pass, and all three languages"*); the owner's *"Continue"*, 27 Dec 2026
@@ -135,7 +168,7 @@ One board for each season and rules number. A time on it is not a claim: it carr
 
 ### HD-033 — 2.0 sound pass
 
-- status: In progress
+- status: Landed (#770; on `main`, not on the live site)
 - size: M
 - blocked-by: HD-030
 - design: step 5 of the 2.0 pitch
@@ -157,7 +190,7 @@ Nobody here can listen, so the pass is made of things that can be measured: noth
 
 ### HD-032 — 2.0 in English, Finnish and Japanese
 
-- status: In progress
+- status: Landed (#770; on `main`, not on the live site)
 - size: M
 - blocked-by: HD-030
 - design: step 5 of the 2.0 pitch; line 14 of "Finished means" in the plan
@@ -168,7 +201,7 @@ Every word the game can say, in three packs, English per word where one is missi
 
 ### HD-031 — 2.0 replays
 
-- status: In progress
+- status: Landed (#770; on `main`, not on the live site)
 - size: L
 - blocked-by: HD-030
 - design: step 5 of the 2.0 pitch (*"a replay of any run"*)
@@ -185,7 +218,7 @@ Also here, from line 14 of "Finished means": 2.0 plays with no connection after 
 
 ### HD-030 — 2.0 Season 3, complete
 
-- status: In progress
+- status: Landed (#770; on `main`, not on the live site)
 - size: XL
 - blocked-by: HD-029
 - design: Mikael, 25 Dec 2026, after Season 2 — *"Continue development"*; step 3 of the 2.0 pitch (*"Trucks with real physics, ten beats, and no truck that is safe for long"*); his decisions D5 (one hit in Season 3), HD-014 (floating landspeeder platforms, no wheels), HD-016 (yes to the convoy crashing on its own), HD-018 (*"you don't shoot trucks.. or save crates"*) and his first words for this season: *"forward momentum. Also double jump and dash. No need for shoot, but if you look at enemies close enough it deploys homing missiles, with slightly longer look meaning faster, more targeted missiles"*
@@ -221,7 +254,7 @@ Measured with riders at four skills: median 40 / 80 / 149 / 190 s; the best of 4
 
 ### HD-029 — 2.0 Season 2, complete
 
-- status: In progress
+- status: Landed (#770; on `main`, not on the live site)
 - size: XL
 - blocked-by: HD-028
 - design: Mikael, 25 Dec 2026, after Season 1 — *"Continue, build the full Season 2 in 2.0"*; decision D4 (an island in the sea) and his own words in `SEASONS.md`: *"season 2 just the wave that you need to jump over"*, *"only random skulls as enemies"*, *"a whiter background with some blue horizon"*, *"slightly Aztec themed"*
@@ -248,7 +281,7 @@ Measured with bots at four skills: median 44 / 67 / 84 / 133 s. Going through th
 
 ### HD-028 — 2.0 Season 1, complete
 
-- status: In progress
+- status: Landed (#770; on `main`, not on the live site)
 - size: XL
 - blocked-by: HD-027
 - design: Mikael, 25 Dec 2026, after the slice — *"Continue, build the full Season 1 in 2.0. Season 1 should still feel a bit like Devil Daggers"*
@@ -274,7 +307,7 @@ Rules kept: three hits, the timer counts up, the rim holds you, the trigger shoo
 
 ### HD-027 — The 2.0 slice: one minute of Season 1
 
-- status: In progress
+- status: Landed (#770; on `main`, not on the live site)
 - size: L
 - blocked-by: —
 - design: the 2.0 pitch, 24 Dec 2026 — *"Pitch me 2.0 that upgrades all visuals and gameplay. Target on parity to Hyper Demon and ClusterTruck"*, then *"Continue"* to building this minute first
@@ -297,39 +330,6 @@ Gates: `node hyperdagger/two/test/sim.mjs` plays the rules with bots in bare Nod
 Not known until it is played: the frame rate on a real iPad, and whether it is fun. English only for now.
 
 If it is not the game, the folder is deleted and HD-026 goes ahead as written. If it is, HD-026 becomes part of finishing Season 1.
-
-### HD-014 — Season 3 trucks become floating landspeeders
-
-- status: In progress (#598, #599, #600, #602, #603, #607, #613)
-- size: M
-- blocked-by: HD-006
-- design: NOTES.md (12 Oct 2026, Mikael design direction)
-- gate: after HD-006; plan before code; separate PR; Mikael's yes to merge
-
-From NOTES.md (12 Oct 2026), Mikael's design direction: highway trucks become floating landspeeder platforms — no wheels, they hover, and cargo still rides on them. Cargo and haul rules stay the same so existing haul checks still mean something.
-
-Plan sketch: change the truck mesh/visuals only — remove wheels, add a hover height or bob, and a glow or thruster under the hull. Do not change collision, cargo attachment, jackknife, haul scoring, or tests. Keep the existing haul and smoke checks green.
-
-Note, 18 Oct (HD-018, v58): there is no haul scoring any more, and the missiles no longer jackknife a truck. The fold itself stays, for the pile-up and HD-016. Read "do not change haul scoring" as "do not bring a cargo score back", and "jackknife" as the fold.
-
-### HD-024 — The top visual: sky, lit bodies, the sea as a surface, the platforms, SDF as the hero
-
-- status: In progress (steps 1 and 2 landed: #644, 08267675; live as gh-pages 8d9fc5d0)
-- size: L
-- blocked-by: —
-- design: Mikael, 11 Nov 2026 — asked *"What's the top visual we can aim for"*, given five gaps in order of payoff, answered *"All in order"*
-
-In order, each looked at on a contact sheet before the next:
-
-1. **The sky.** The largest thing in every frame and the least drawn. A season declares what hangs in it (`sky.air`): EMBER smoke lit from below, INCA the sun's shafts and gilded cloud bars, HAUL dusk stratus across a low sun and heat off the road.
-2. **The world lights the bodies.** One shared shader term (`voxel.js`, `WORLD_LIGHT`): the season's key as a stepped modulation, a rim that follows the body's roundness, and the same four event lights the floor reads. `light` per season.
-3. **INCA's sea as a surface.** The crest is a block mesh; a shaded, foaming face.
-4. **HAUL's platforms.** Slabs with a cab. Built in code (no Blender or mesh generator in the cloud session), toward the landspeeder direction (HD-014).
-5. **SDF as the hero look.** As far as it can go without a real GPU: budgets and a fallback. It does not become the default without frame times from a real phone.
-
-All of it sits behind the switches the look already has: EFFECTS OFF and the lowest perf tier draw the sky and the bodies as they were. VOID stays the control.
-
-## Landed
 
 ### HD-025 — A pad on a touch screen: it shoots, the menus can be walked, the run says what it wants
 
