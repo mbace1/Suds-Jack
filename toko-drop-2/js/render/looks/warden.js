@@ -1,4 +1,4 @@
-// warden.js — how WARDEN looks: 1.x's plain teal satin gel dome (a 1.x
+// warden.js — how WARDEN looks: 1.x's plain satin gel dome (a 1.x
 // BLOB_TYPE with the default silhouette, so the core shapes the body: the
 // squash spring, the breath, the smear it drags along the floor) plus the two
 // things that make it the shield-bearer:

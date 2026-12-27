@@ -66,12 +66,16 @@ Stars stay cosmetic. Daily/week extras remain gated after Night unless a later d
 
 ---
 
-## 5. Night — organ arc (LOCKED direction · NOT fully built)
+## 5. Night — a mode about secrets (LOCKED · built in v4.4)
 
 Night is a **darker hardcore mode**, not a branching moral system.
 
 - **No refuse / sabotage branch.** You are a courier; you keep delivering. Tension comes from what the parcels are and what the city does, not from opting out of the premise.
 - **Hint → reveal → escalate:** organ deliveries (maybe for eating, or other reasons) are **hinted slightly across about three Night runs**, then **revealed**; after that content **keeps getting grosser and darker**, including **addict-type zombies** later.
+- **The zombies (LOCKED 25 Dec 2026):** *"Zombies are the drug addicts."* *Built in v4.5 (`js/zombies.js`): a crowd on the map, walking to where the box is going, a card when you meet, their own secret in three steps (they sold their parts to the app for one good night). The joke is on the app and the night, never on them for being ill; no drug is named or taken. Their look (v4.6): *"Caved cheeks and slightly worse clothing."* The wider shady cast is Night's other cards.*
+- **What else is in the bag (LOCKED 25 Dec 2026):** you discover organs, guns, drugs, etc. *Built in v4.7 (`js/goods.js`): six kinds, one a night from the second night; guns and drugs before the lid opens, then the wet money, the passports, the suitcase and the glove. Which four came under "etc." was the builder's pick.*
+- **Weird, but it could happen (LOCKED 25 Dec 2026):** the owner: *"The suit case having a person in it is a bit too weird. These can be weird, but not too unbelievable. Sometimes it's just drugs or a weapon delivered to a gangster. Sometimes it could be the cops busting you."* So nothing in a parcel is alive, talks or is impossible; some parcels are plainly a gun or drugs for a gangster; and the police can take one off you, for a strike. *Built in v5.1 (`js/goods.js`).* For the street's own small secrets the owner wants *"some strangeness"* (LOCKED 25 Dec 2026): most could happen; the last driver, the dead bar, the gulls' office and the blue window may not. *Built in v5.2.*
+- **Brief (LOCKED 25 Dec 2026):** creepy but funny, sometimes too much; once you know, it is **too late** to stop; Night is **a mode about secrets**, the organs being the long one. *Built in v4.4 (`js/secrets.js`): the cold box over nine nights, ten small secrets, the drawer. What the parts are for (the app is building a courier who needs no breaks) was the builder's idea and can be changed. The addicts and other late threats are not built.*
 - Reuses the existing sealed-parcel / sell-hint / scary-card language in ACT1; does not require new verbs.
 
 ACT1 already calls Night "scary, very risky" and allows sells that hint at contents. This doc **names the endgame of that hint**.
@@ -98,7 +102,7 @@ Across play, unlock into the pool:
 - **weather**
 - **perks**
 
-(Exact unlock schedule TBD; perks and weather/day draws already exist in partial form — see gaps.)
+(Perks: a finished day run opens one more thing for the bag, the last job on time a second, twenty-three in all — v5.0. The rest TBD.)
 
 ---
 
@@ -109,7 +113,7 @@ Across play, unlock into the pool:
 
 Only the player courier gets the exact cyan Toko face overlay in art (existing art rule).
 
-**Job source (LOCKED 10 Nov 2026):** jobs come to the courier through an **app**, not a dispatcher character. The app is **a bit snarky — humor is central** to its voice (LOCKED 10 Nov 2026).
+**Job source (LOCKED 10 Nov 2026):** jobs come to the courier through an **app**, not a dispatcher character. The app is **a bit snarky — humor is central** to its voice (LOCKED 10 Nov 2026). *Built in v4.2 (`js/app.js`): it gives the jobs, says each rule once, and passes on the customers' stars. You start on 5.0 and it can only go down. Its name, VIE, is a stand-in.*
 
 ---
 
@@ -136,7 +140,7 @@ Keep building on ACT1 unless a new decision replaces them:
 
 | Design (this draft) | Build today | Gap |
 |---|---|---|
-| Night organ hint over ~3 runs → reveal → grosser + addict zombies | Night scary deck + sealed/sell hints ("parcel moved", big cash offers); **no organ arc, no zombies** | **Largest content gap** |
+| Night organ hint over ~3 runs → reveal → grosser + addict zombies | Night scary deck + sealed/sell hints ("parcel moved", big cash offers); **the arc is in since v4.4, the zombies since v4.5, on the board and as cards** | More of the wider cast |
 | ~50/50 talk vs move | Strong card journey exists, but movement/board still a large share of attention; ratio not measured or tuned as a pillar | **Pacing / content mix** |
 | Meta unlocks: modifiers, seasons, weather, perks into pool | Perks unlock into a pool; weather/day draws exist; old **mutators removed** when Night became a run; no unified "seasons/modifiers" unlock fantasy | **Meta framing incomplete** |
 | Failure mostly from side-track temptation; hard modes easy if you abstain | Strikes, rush, halts, marches create pressure even when declining sells; tapper bots fail high; temptation exists but is not the stated primary fail mode | **Balance philosophy** |
@@ -184,6 +188,14 @@ Keep building on ACT1 unless a new decision replaces them:
 - **Mikael:** "Both, it's all recorded in your scores and higher scores can unlock more mutators."
 - **Locks:** run score = euros + app star rating, kept in a score record; higher scores unlock more mutators (feeds §7 meta pool). Note: build removed old mutators when Night became a run — mutators return as score-gated unlocks.
 
+### Decision 25 Dec 2026 — Night's brief
+- **Mikael:** "1 creepy but funny, sometimes too much / 2 too late / 3 it's a mode about secrets" — asked how dark the reveal may be, whether you can stop once you know, and whether Night has one secret or many.
+- **Locks:** tone; no way out after the reveal (extends "no refuse branch"); Night's identity is secrets, plural.
+
+### Decision 25 Dec 2026 — Night darker, the day runs deeper
+- **Mikael:** "night shift you discover you are moving organs, guns, drugs, etc / Overall darker. / Otherwise make the first runs (morning, day, afternoon, evening) feel like a real fun roguelike, currently it's still not that deep"
+- **Locks:** what Night's parcels are is **discovered**, and it is organs **and guns, drugs and the like** (names the "general shady packages" of 10 Nov); Night is darker in every part, look and words. *Built in v4.7 (`js/goods.js`).* The day runs are to be a real roguelike, and the owner names them by the hour. *Built in v5.0 (`js/bag.js`): MORNING, DAY, AFTERNOON, EVENING; a run is a bag you fill, things of one colour pay more together, the last job is known from the first card.*
+
 ---
 
 ## 13. Open questions (ask Mikael next — one at a time)
@@ -194,4 +206,4 @@ Keep building on ACT1 unless a new decision replaces them:
 
 ## 14. Agent note
 
-Treat **ACT1 + runs.js as SHIPPED systems** and **§5–§7 here as LOCKED-NOT-BUILT direction**. Do not implement zombies/organs without a producer brief. Tag new ideas **PROPOSAL**.
+Treat **ACT1 + runs.js as SHIPPED systems** and **§5–§7 here as LOCKED-NOT-BUILT direction**. The organs have their brief (25 Dec 2026, §5) and so do the zombies (built, v4.5) and the rest of the bag (built, v4.7). Tag new ideas **PROPOSAL**.

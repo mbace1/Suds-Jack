@@ -64,9 +64,20 @@ export const BOSS_KINDS = {
   // scripts/room-tiers.mjs --both
   rooms: {
     'the-sludge': { hold: 26, need: 2 },
-    'boil-over': { hold: 38, need: 1 },
+    // v199 (hold was 38): a door now, and no weak bot had ever got through it: shorter vents, no fourth jet in its rage.
+    // `set`: a room's own numbers for its boss, over its kind's (sim/species/bosskit.js baseOf)
+    'boil-over': { hold: 28, need: 1, set: { vent: { time: 1.9 }, rage: { jets: 3, fill: 2.6 } } },
     'pack-ice': { hold: 34, need: 2 },
     'deep-end': { hp: 55 },   // v192 (was 40): an 11 s fight became 15 s, long enough to watch it break; the reading bots 100%, the weakest 44%
+    // v199: the finales a world had not had, and OMEGA at the end of the campaign
+    kerb: { hp: 100 }, weir: { hp: 28 }, 
+    // the last fight: a longer hold, a fan of four and a ring of ten (five and twelve), and hitting OMEGA for all you are
+    // worth is what shortens it (`need`: its few hit points would give the whole cut away in two seconds)
+    'the-core': { hold: 30, need: 14, set: { fan: { period: 1.05, count: 4 }, ring: { period: 0.85, count: 10 } } },
+    // BLISTER at the end of THE VEIN: three bubbles to break, however hard you hit (`gates`), each a thick one; blown
+    // bubbles in twos; and bare it runs more than it fires, two shots either side of you: pop, slip the line, hit
+    lance: { hp: 84, set: { gates: [0.67, 0.34], shell: 30, bare: 4.5, blow: { every: [1.9, 2.5], count: 2, burst: { count: 6 } },
+      panic: { every: 1.7, count: 2, span: 0.7, shotSpeed: 0.7 }, rage: { every: [1.5, 1.9], burst: 8 } } },
     siren: { hp: 120 },   // measured: at 60 the weakest bot (which reads no window) got through 83%, its band says ≤ 60%
   },
 };

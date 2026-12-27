@@ -23,7 +23,7 @@ export default {
   radius: 0.6,             // 1.x enemy.js:624 ("fragile, slow, keeps its distance", enemy.js:622-623)
   hp: 3,                   // 1.x enemy.js:624
   speed: 1.6,              // u/s × the wave's speedMult, × a SIREN's surge (1.x enemy.js:624, 1699-1700)
-  color: 0x66ffcc,         // 1.x enemy.js:624
+  color: 0x5dff9e,         // v195: a greener mint; 1.x's 0x66ffcc (enemy.js:624) was SALMA's, and WARDEN's near enough
   bulletColor: null,
   fireInterval: null,      // it never attacks: no gun, no _tick branch (1.x enemy.js:557-559, 624, 2788-2790)
   contact: false,          // "Never touches you" (enemy.js:558): not in MELEE_TYPES, harmless to touch (main.js:2410-2421)
@@ -82,7 +82,7 @@ export default {
     ring: {
       width: 0.14,         // enemy.js:1139
       segments: 64,        // enemy.js:1139
-      color: 0x66ffcc,     // enemy.js:1141
+      color: 0x5dff9e,     // the body's (1.x enemy.js:1141, the same way)
       opacity0: 0.18,      // its opacity as built, before the first pulse (enemy.js:1141)
       y: 0.05,             // enemy.js:1145, 1787
       base: 0.16, amp: 0.10, hz: 4.0,   // enemy.js:1788

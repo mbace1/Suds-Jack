@@ -25,7 +25,7 @@ real phone; the page must never sell a mode nobody has played.
 | Embed | **405 × 720** (portrait, the game's own 9:16), fullscreen button **on**, "Mobile friendly" **on**, orientation **portrait**, automatically start on page load **off** |
 | Genre | Card Game |
 | Tags | `roguelike`, `card-game`, `turn-based`, `trams`, `helsinki`, `narrative`, `funny`, `mobile`, `minimalist`, `transport` |
-| Content | no mature content (the spin-off *Toko Move: Piritori* is a separate project with its own rating) |
+| Content | dark comedy and comic horror on the NIGHT run, with parcels that turn out to be organs, guns or drugs, and police who may take them: no blood, no violence, no drug named or taken (the spin-off *Toko Move: Piritori* is a separate project with its own rating) |
 | Languages | English, Finnish (a Finnish browser starts in Finnish; the title card switches) |
 | Inputs | mouse, touchscreen, keyboard (1, 2, 3 choose; sound is synthesised in the page; the ♪ top-right mutes it) |
 
@@ -45,12 +45,19 @@ when you choose. A tram ride plays out inside the car, stop by stop.
 The trams run on HSL's real network. Every line and every stop is real, so
 when you ride the 4 to Katajanokka, that's where the 4 goes.
 
-- **Act 1: Helsinki.** Four runs, each opened by the one before. **Easy** is
-  a first shift, three plain parcels and a quiet city. **Medium** is a real
-  morning. **Hard** is the rush with one tram line halted. **Night** starts
-  at 23:00, and something is off about the trams. Every attempt is a fresh
-  shift: between jobs you pick a perk, and too many late drops lose it.
-- **The Long Shift.** An endless run, open after Easy: jobs keep coming
+- **The hours of the day.** Five runs, each opened by the one before.
+  **Morning** is three plain parcels and a quiet city. **Day** is the whole
+  city. **Afternoon** is the rush with one tram line halted. In the
+  **Evening** everybody is out. **Night** starts at 23:00, and something is
+  off about the trams. Every attempt is a fresh shift.
+- **Pack a bag, make a plan.** Twenty-three things to find. Good shoes pay
+  for every walk, a monthly pass for every ride, a lucky coin when a risk
+  works. Things of one colour make each other pay more, so three green ones
+  turn the long way round into the good one.
+- **The last job is waiting.** You know what it is from the first card: a
+  piano that does not walk, a wedding cake that loses a layer at every
+  change, the mayor's lunch.
+- **The Long Shift.** An endless run, open after Morning: jobs keep coming
   until three late drops or ten o'clock end it, and every clock is a little
   shorter than the last. Stars at 5, 10 and 15 jobs.
 - **No two shifts the same.** Every shift draws its day (the Helsinki
@@ -78,7 +85,7 @@ when you ride the 4 to Katajanokka, that's where the 4 goes.
 - **Six trams, from the newest to the museum tram.** They all ride the same,
   but they look different, inside and out. The museum tram is rare.
 - **The city remembers.** The granny you walked across Mannerheimintie
-  saves you a seat later. Dispatch has a story that runs from shift to
+  saves you a seat later. The courier app has a story that runs from shift to
   shift. The regulars tip. The other courier races you for a job, and from
   your fourth shift a parcel arrives with no address at all.
 - **A daily, and a week.** After Night: the same shift for everyone each
@@ -120,7 +127,7 @@ closes the map, the arrow keys walk the title's and the end card's buttons
     the game draws it, with an old tram, the SkyWheel and the courier, and
     the name on paper.
   - Twelve 1080 × 1920 stills:
-    - `00-title` (the four runs as a new player meets them)
+    - `00-title` (the runs as a new player meets them)
     - `01-dispatch`
     - `02-risk` (a choice with its odds)
     - `03-museum-tram`

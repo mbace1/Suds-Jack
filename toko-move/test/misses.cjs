@@ -92,8 +92,9 @@ server.listen(0, '127.0.0.1', async () => {
         // v3.5: 1400 saw four here and TWO on a CI runner (gates run 41825136531,
         // "only 2 judged", both judged right): a banner lives 8 ticks and the
         // runner's frames came slower than that. Watching longer keeps the bar
-        // at three without lowering it.
-        if (out.ticks > 2100) { done(); return; }
+        // at three without lowering it. v3.31: 23 here, 2 on the runner again. So a
+        // slow run watches on until it has seen enough, up to four times as long.
+        if (out.ticks > 2100 && (new Set(out.banners.map(b => `${b.line}@${b.tick}`)).size >= 5 || out.ticks > 8400)) { done(); return; }
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);

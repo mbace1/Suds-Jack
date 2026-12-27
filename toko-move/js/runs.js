@@ -18,56 +18,67 @@
 // long a deadline, which parcels, and whether the rival and the sealed parcel
 // are in it.
 //
-// MEASURED, not guessed. Since v3.0 the runs are played as the card journey
-// (journey.js), and `node test/journey.mjs` holds these bands: sixty fresh
-// shifts of each run, a bot that reads the board (the hop that leaves the
-// least to go) and one that taps the left button every time — completed,
-// reader / left-tapper (on time in brackets), since v3.16:
-//   EASY   3 jobs, short board, ×1.5          60/60 (60) · 60/60 (58)
-//   MEDIUM 4 jobs, reach 16, a march, 3 strikes 53/60 (39) · 46/60 (24)
-//   HARD   5 jobs, rush, a line halted, ×0.9   52/60 (21) · 44/60  (5)
-//   NIGHT  5 jobs from 23:00, ×2 waits, 2 strikes 43/60 (20) · 27/60 (12)
-// v3.16 (owner: "yes to all runs, modifiers, perks. Let's test all, plan to fit
-// the design") put the missions' levers on every run: a perk drafted between
-// jobs (`perks`), a job that comes in two at once (`forks`, the job index it
-// falls on) and strikes (`strikes`: late drops that end the shift). Perks alone
-// made every rung easier (HARD's reader 47 → 58 of 60 on another block, NIGHT's
-// tapper above HARD's), so HARD's clock is 0.9 and NIGHT strikes out on two:
-// the ladder keeps its shape, and a tapper is stopped higher up each rung.
-// so a player who reads the board clears the ladder, and one who taps the
-// first thing on it is stopped higher up each rung. `reach` is how far a job
-// may send you (minutes of the best route); EASY's short board is the nearest
-// third of the city. Par is the reader's 70th percentile of completed scores,
-// so three stars ask for a good shift. (v2.73 measured the same ladder in the
-// real-time game with test/shifts.cjs; ?classic still plays it, on these pars.)
+// MEASURED, not guessed. The runs are played as the card journey (journey.js),
+// and `node test/journey.mjs` holds these bands: four hundred fresh shifts of
+// each run by the test players (test/bots.mjs). Completed, since v3.31:
+//              careful  reader  beginner  left  greedy  nosy    before: left  greedy  nosy
+//   EASY          100     100      100     100     100   100            100     100   100
+//   MEDIUM        100     100       98      98      97    98             81      78    89
+//   HARD           99     100       89      91      72    72             62      18    37
+//   NIGHT          99      99       84      81      33    43             40      12    30
+// v3.31 made the numbers honest: a clock is set from the parcel's OWN best route
+// (a fragile one was timed on the metro it may not ride) and from the wait a card
+// really draws, rush and snow included; a route knows both, and the line that is
+// held. The same offer has 4 % more time on EASY and about a third more on the
+// others: a tenth for a letter, close to double for market goods. Nothing was
+// tightened back: the ruling (DESIGN.md §6) is that base pressure does not fail a
+// careful courier. The shiny options do, and a tapper is still stopped higher up
+// each rung. The other courier's pace came down with it (`race.pace`): a racer
+// who taps the first button beats her 66 times in 100 on MEDIUM and 56 on HARD.
+// The levers (v3.16): a perk drafted between jobs (`perks`), a job that comes in
+// two at once (`forks`, the job index it falls on) and strikes (`strikes`: late
+// drops that end the shift). `reach` is how far a job may send you (minutes of
+// the best route its parcel can take); EASY's short board is the nearest third
+// of the city. Par is the reader's 70th percentile of completed scores, so three
+// stars ask for a good shift. (v2.73 measured the same ladder in the real-time
+// game with test/shifts.cjs; ?classic still plays it, on these pars.)
 
 // Pure apart from the save: test/runs.mjs holds it in bare node.
 
+import { ALL_IDS, farthest } from './secrets.js?v=5';
 export const RUNS = [
-  { id: 'easy', name: 'EASY', title: 'First shift', glyph: '①',
+  { id: 'easy', name: 'MORNING', title: 'First shift', glyph: '①',
     blurb: 'Three plain parcels, a generous clock, a quiet city.',
     target: 3, deadline: 1.5, cargo: ['documents', 'parts'], board: 'short', encounters: 1, places: ['stop', 'aboard'],
     moods: { opportunity: 3, info: 2, warning: 0, notice: 0 }, disruptions: 0,
-    rush: 'off', weather: 'clear', cityDay: false, rival: false, sealed: false, par: 65,
+    rush: 'off', weather: 'clear', cityDay: false, rival: false, sealed: false, par: 70,
     tones: { fun: 1 }, skies: ['clear'], cards: 3, perks: true, forks: [1] },
-  { id: 'medium', name: 'MEDIUM', title: 'A morning', glyph: '②',
-    blurb: 'Four jobs, every kind of parcel, the morning rush, and the city happening to you.',
+  { id: 'medium', name: 'DAY', title: 'The whole city', glyph: '②',
+    blurb: 'Four jobs, every kind of parcel, and the city happening to you.',
     target: 4, deadline: 1, cargo: null, encounters: 3, moods: null,
-    rush: null, weather: null, cityDay: true, rival: true, sealed: true, reach: 16, par: 120, race: { pace: 1.2 },
+    rush: null, weather: null, cityDay: true, rival: true, sealed: true, reach: 16, par: 130, race: { pace: 1.05 },
     march: { every: 2, atMin: 12, minutes: [20, 32], recoverJobs: 2 }, perks: true, forks: [3], strikes: 3,
     tones: { fun: 3, risky: 1 }, skies: ['clear', 'rain', 'snow'], cards: 4 },
-  { id: 'hard', name: 'HARD', title: 'Rush hour, one line down', glyph: '③',
+  { id: 'hard', name: 'AFTERNOON', title: 'Rush hour, one line down', glyph: '③',
     blurb: 'Five jobs at the height of the rush, with one tram line halted.',
     target: 5, deadline: 0.9, cargo: null, encounters: 3, moods: { warning: 2, notice: 2 },
     headway: 0.6, rush: 'max', weather: null, cityDay: false,
-    halt: { atMin: 10, recoverJobs: 2, minutes: [28, 44] }, rival: true, sealed: true, reach: 14, par: 140, race: { pace: 1.1 },
+    halt: { atMin: 10, recoverJobs: 2, minutes: [28, 44] }, rival: true, sealed: true, reach: 14, par: 160, race: { pace: 0.95 },
     tones: { risky: 3, fun: 1 }, skies: ['snow', 'rain'], cards: 5, perks: true, forks: [3], strikes: 3 },
+  // (v5.0; owner: "morning, day, afternoon, evening") the fourth of the day's runs: people are out, trams are fewer
+  { id: 'evening', name: 'EVENING', title: 'Everybody is out', glyph: '④',
+    blurb: 'Five jobs from 19:00. Hot food, long queues, and people with ideas.',
+    target: 5, deadline: 0.95, cargo: null, encounters: 3, moods: null,
+    startHour: 19, headway: 1.3, rush: 'off', weather: null, cityDay: false, rival: true, sealed: true, reach: 16, par: 165, race: { pace: 1 },
+    march: { every: 3, atMin: 12, minutes: [20, 32], recoverJobs: 2 },
+    tones: { fun: 2, risky: 2, scary: 0.5 }, skies: ['clear', 'rain', 'fog'], cards: 5, perks: true, forks: [3], strikes: 3 },
   { id: 'night', name: 'NIGHT', title: 'Last service', glyph: '☾',
     blurb: 'Five jobs from 23:00, half the trams, the lines lit like neon.',
     target: 5, deadline: 0.9, cargo: null, encounters: 3, moods: { info: 2, notice: 2, opportunity: 0.5 },
     skin: 'night', startHour: 23, headway: 2, rush: 'off', weather: 'clear', cityDay: false,
-    rival: true, sealed: true, reach: 16, par: 155,
-    tones: { scary: 3, risky: 1 }, skies: ['fog', 'rain', 'snow'], cards: 5, perks: true, forks: [3], strikes: 2 },
+    rival: true, sealed: true, reach: 16, par: 170,
+    tones: { scary: 3, risky: 1 }, skies: ['fog', 'rain', 'snow'], cards: 5, modules: .85,   // (v4.3) its strangers are most of its deck
+    perks: true, forks: [3], strikes: 2 },
 ];
 // THE LONG SHIFT (v3.26; owner: "the game actually becomes like a roguelike,
 // and no strict missions are needed"). Not a rung: a run beside the ladder,
@@ -79,23 +90,67 @@ export const RUNS = [
 export const LONG = { id: 'long', name: 'THE LONG SHIFT', short: '∞ LONG', title: 'Until you drop', glyph: '∞', endless: true,
   blurb: 'Jobs keep coming. Every clock a little shorter than the last. Three late drops and it is over.',
   target: 99, deadline: 1.1, ramp: 0.94, shiftMin: 180, cargo: null, encounters: 3, moods: null,
-  rush: null, weather: null, cityDay: true, rival: true, sealed: false, reach: 16, race: { pace: 1.2 },
-  perks: true, forks: [2, 5, 8, 11, 14, 17], strikes: 3, stars: [5, 10, 15], par: 0,
+  rush: null, weather: null, cityDay: true, rival: true, sealed: false, reach: 16, race: { pace: 1 },
+  perks: true, forks: [2, 5, 8, 11, 14, 17], strikes: 3, stars: [5, 11, 17], par: 0,
   tones: { fun: 2, risky: 2, scary: 1 }, skies: ['clear', 'clear', 'snow', 'rain'], cards: 24, opens: 'easy' };
-export const BY_ID = Object.fromEntries([...RUNS, LONG].map(r => [r.id, r]));
+// HARD LIFE (v4.3; owner: "a 'hard life' run … low pay, scootering in rain or slush"). Beside the ladder, as
+// the long shift is: open once MEDIUM is done. The rules are hardlife.js's; these are its numbers.
+// Its stars: ★ every job delivered · ★★ above zero when the rent is paid · ★★★ at par.
+export const HARDLIFE = { id: 'hardlife', name: 'HARD LIFE', short: 'HARD LIFE', title: 'A moped, and weather', glyph: '❄', moped: true,
+  blurb: 'A hired moped, small pay, slush. You start below zero. Put on another layer.',
+  target: 6, deadline: 1.05, shiftMin: 150, cargo: ['hot food', 'fresh food', 'market goods', 'hot food', 'express'], encounters: 0, moods: null,
+  rush: 'off', weather: null, cityDay: false, days: false, modules: 0, rival: false, sealed: false, reach: 20, par: 12,
+  rent: 34, pay: { base: 2, perMin: 0.35 }, express: { fee: 1.4, clock: 0.7 },
+  perks: true, forks: [2, 4], strikes: 3, tones: { hard: 1 }, skies: ['snow', 'snow', 'rain'], cards: 6, opens: 'medium' };
+// THE SIDE TRACKS (v4.0, journey.js `detours`): a run opts in with withDetours(),
+// so the ladder, the daily, the missions and a saved run are untouched until it
+// does. A rung differs by how many errands come (`n`), how many of them fit the
+// clock (`fit`, else a gamble) and how good they look (`pay`), never by a harsher
+// clock: with side tracks every rung has the same one (`deadline`), with room for
+// a short one, and a shift long enough that only the strikes can end it.
+// Express is double or nothing on it: its clock (0.55 of that one) is just
+// about the best route, and its button says both numbers before you press it.
+const SIDE = { deadline: 1.2, shiftMin: 120, express: { fee: 2, clock: 0.55 } };
+// `par` is set from the player who takes the errands that fit: about half of that
+// player's clean shifts reach it (164 / 183 / 205 is the middle one).
+export const DETOUR_RUNS = {
+  medium: { ...SIDE, par: 160, detours: { n: 3, fit: 0.95, pay: 1 } },
+  hard: { ...SIDE, par: 185, detours: { n: 3, fit: 0.6, pay: 1.15 } },
+  evening: { ...SIDE, par: 195, detours: { n: 3, fit: 0.6, pay: 1.2 } },
+  night: { ...SIDE, par: 205, detours: { n: 3, fit: 0.5, pay: 1.3 } },
+};
+export const withDetours = run => (DETOUR_RUNS[run?.id] ? { ...run, ...DETOUR_RUNS[run.id] } : run);
+// THE DAY'S FOUR RUNS CARRY A BAG (v5.0, bag.js and journey.js `kit`): opted into with withKit(), as the side
+// tracks are, so the daily, the week, the missions and NIGHT are what they were. `last` is which last jobs a run
+// has; the hour it starts at is the run's name.
+export const KIT_RUNS = {
+  easy: { kit: { last: ['piano', 'cake'] }, startHour: 7, par: 165 },
+  medium: { kit: { last: ['piano', 'cake', 'race'] }, startHour: 11, par: 235 },
+  hard: { kit: { last: ['race', 'mayor', 'across', 'piano'] }, startHour: 15, par: 290 },
+  evening: { kit: { last: ['cake', 'mayor', 'race', 'across'] }, startHour: 19, par: 310 },
+};
+export const withKit = run => (KIT_RUNS[run?.id] ? { ...run, ...KIT_RUNS[run.id] } : run);
+export const BY_ID = Object.fromEntries([...RUNS, LONG, HARDLIFE].map(r => [r.id, r]));
 export const ORDER = RUNS.map(r => r.id);
-const SAVED = [...ORDER, LONG.id];
+// the runs beside the ladder, in the order the title lists them
+// HARD LIFE is parked (owner, 2026-12-25: the main modes first). It plays at ?run=hardlife and nothing in the
+// game leads there; it comes back by joining this list.
+export const BESIDE = [LONG];
+const SAVED = [...ORDER, ...BESIDE.map(r => r.id)];
 
 // ── the save ───────────────────────────────────────────────────────────────
 // { easy: { done, stars, best, plays }, ... } — kept on this device. A save in
 // the wrong shape reads as a new player, never as a crash or a free unlock.
 const KEY = 'tokoMoveRuns';
 const store = () => { try { return globalThis.localStorage; } catch { return null; } };
-const clean = r => (r && typeof r === 'object') ? { done: r.done === true, stars: Math.max(0, Math.min(3, r.stars | 0)), best: Math.max(0, Number(r.best) || 0), plays: Math.max(0, r.plays | 0) } : { done: false, stars: 0, best: 0, plays: 0 };
+const clean = r => (r && typeof r === 'object') ? { done: r.done === true, stars: Math.max(0, Math.min(3, r.stars | 0)), best: Math.max(0, Number(r.best) || 0), plays: Math.max(0, r.plays | 0), ...(r.rating >= 1 && r.rating <= 5 ? { rating: Number(r.rating) } : {}), ...(r.open === true ? { open: true } : {}) } : { done: false, stars: 0, best: 0, plays: 0 };
 export function loadRuns(s = store()) {
   let raw = {}; try { raw = JSON.parse(s?.getItem(KEY) || '{}'); } catch { raw = {}; }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
-  return Object.fromEntries(SAVED.map(id => [id, clean(raw[id])]));
+  const all = Object.fromEntries(SAVED.map(id => [id, clean(raw[id])]));
+  // (v5.0) EVENING came in between: whoever had NIGHT open before it keeps it open
+  if (!raw.evening && (all.hard.done || all.night.plays > 0 || all.night.done)) all.night.open = true;
+  return all;
 }
 function saveRuns(all, s = store()) { try { s?.setItem(KEY, JSON.stringify(all)); } catch {} }
 
@@ -106,11 +161,20 @@ const MKEY = 'tokoMoveMemory', MEM = ['dispatch', 'ticket', 'sentOther'];
 export function loadMemory(s = store()) {
   let raw = {}; try { raw = JSON.parse(s?.getItem(MKEY) || '{}'); } catch { raw = {}; }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
-  return Object.fromEntries(MEM.map(k => [k, Math.max(0, Math.min(9, Number(raw[k]) | 0))]));
+  const m = Object.fromEntries(MEM.map(k => [k, Math.max(0, Math.min(9, Number(raw[k]) | 0))]));
+  // who you have met on a side track (v4.0): { errand: times }, there once there is one
+  if (raw.met && typeof raw.met === 'object' && !Array.isArray(raw.met)) m.met = Object.fromEntries(Object.entries(raw.met).filter(([k, n]) => /^d-[a-z]+$/.test(k) && n > 0).map(([k, n]) => [k, Math.min(99, n | 0)]));
+  // (v4.4) NIGHT's secrets: { id: how far }, there once there is one
+  if (raw.secrets && typeof raw.secrets === 'object' && !Array.isArray(raw.secrets)) { const k = Object.entries(raw.secrets).filter(([k, n]) => ALL_IDS.includes(k) && (n | 0) > 0).map(([k, n]) => [k, Math.min(farthest(k), n | 0)]); if (k.length) m.secrets = Object.fromEntries(k); }
+  if (Array.isArray(raw.cold)) m.cold = raw.cold.filter(k => /^d-[a-z]+$/.test(k)).slice(0, 40);   // who you last turned back on
+  return m;
 }
 // what a run kept, merged in; a counter only ever moves forward
 export function remember(keep, s = store()) {
   const m = loadMemory(s); for (const k of MEM) if (keep?.[k] != null) m[k] = Math.max(m[k], Number(keep[k]) | 0);
+  if (keep?.met) { m.met = { ...(m.met || {}) }; for (const [k, n] of Object.entries(keep.met)) m.met[k] = Math.max(m.met[k] || 0, n | 0); }
+  if (keep?.secrets) { m.secrets = { ...(m.secrets || {}) }; for (const [k, n] of Object.entries(keep.secrets)) m.secrets[k] = Math.max(m.secrets[k] || 0, n | 0); }
+  if (Array.isArray(keep?.cold)) m.cold = [...keep.cold];   // the last time is the one they remember
   try { s?.setItem(MKEY, JSON.stringify(m)); } catch {}
   return m;
 }
@@ -121,7 +185,7 @@ export function memoryFor(s = store()) { const all = loadRuns(s); return { ...lo
 export function unlocked(id, all = loadRuns()) {
   if (BY_ID[id]?.opens) return all[BY_ID[id].opens]?.done === true;
   const i = ORDER.indexOf(id); if (i < 0) return false; if (i === 0) return true;
-  return all[ORDER[i - 1]]?.done === true;
+  return all[ORDER[i - 1]]?.done === true || all[id]?.open === true;
 }
 // The daily and the week: once NIGHT is cleared.
 export function extrasOpen(all = loadRuns()) { return all.night?.done === true; }
@@ -133,6 +197,7 @@ export function nextRun(all = loadRuns()) { return ORDER.find(id => unlocked(id,
 export function starsFor(run, { delivered, target, late, score, failed = false }) {
   if (run?.endless) return run.stars.filter(n => delivered >= n).length;   // how far it went, struck out or not
   if (!(delivered >= target) || failed) return 0;   // struck out (v3.16) is not done
+  if (run?.rent) return score >= run.par ? 3 : score >= 0 ? 2 : 1;   // HARD LIFE asks about the money only
   if (late > 0) return 1;
   return score >= (run?.par ?? Infinity) ? 3 : 2;
 }
@@ -145,6 +210,8 @@ export function record(id, result, s = store()) {
   // the long shift's best is jobs, not euros
   const best = run.endless ? Math.max(was.best, result.delivered | 0) : Math.max(was.best, done ? result.score : 0);
   all[id] = { done: was.done || done, stars: Math.max(was.stars, stars), best, plays: was.plays + 1 };
+  // (v4.2) the app's rating is the other half of the score (DESIGN.md): the best one of a finished run is kept
+  const rating = Math.max(was.rating || 0, done && result.rating >= 1 ? Math.min(5, result.rating) : 0); if (rating) all[id].rating = Math.round(rating * 10) / 10;
   saveRuns(all, s);
   const opened = SAVED.filter(x => unlocked(x, all) && !openedBefore.includes(x));
   const newBest = run.endless ? (result.delivered | 0) > was.best : done && result.score > was.best;

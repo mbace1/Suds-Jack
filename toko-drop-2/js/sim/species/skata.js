@@ -23,7 +23,7 @@ export default {
     if (bounced) {
       s.bounces++;
       let sp = Math.min(S.max, Math.hypot(s.vx, s.vz) * S.gain);
-      if (s.bounces % S.reaim === 0) {
+      if (s.bounces % (w.mode !== 'campaign' && S.reaimArcade || S.reaim) === 0) {
         const dx = h.x - g.x, dz = h.z - g.z, d = Math.hypot(dx, dz) || 1;
         s.vx = (dx / d) * sp; s.vz = (dz / d) * sp;
       } else { const k = sp / (Math.hypot(s.vx, s.vz) || 1); s.vx *= k; s.vz *= k; }

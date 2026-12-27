@@ -9,7 +9,7 @@ export default {
   radius: 0.85,
   hp: 5,
   speed: 1.1,
-  color: 0x33ffdd,
+  color: 0x2fdcff,         // v195: the cyan of its shield; 1.x's 0x33ffdd was a big GLOBBO, and SHEPHERD and SALMA stood beside it
   bulletColor: null,
   fireInterval: null,      // it never attacks: no gun, no _tick branch (enemy.js:483-485, 595)
   contact: false,          // not in MELEE_TYPES, so harmless to touch in classic (main.js:2410-2421)
@@ -39,7 +39,7 @@ export default {
   ring: {
     width: 0.18,           // enemy.js:1124
     segments: 48,          // enemy.js:1124
-    color: 0x33ffdd,       // enemy.js:1126
+    color: 0x2fdcff,       // the body's (1.x enemy.js:1126 had 0x33ffdd, its body's then)
     y: 0.06,               // enemy.js:1130, 1763
     base: 0.30, amp: 0.13, hz: 3.1,   // enemy.js:1764
   },
@@ -50,7 +50,7 @@ export default {
   // "no damage" reads as SHIELDED, not a whiff.
   spark: {
     count: 3,              // main.js:10714
-    color: 0x33ffdd,       // main.js:10717
+    color: 0x2fdcff,       // the body's (1.x main.js:10717, the same way)
     size: 0.08,            // main.js:10717
     spread: 1.6,           // atan2(hit) + (rand − 0.5) × 1.6 (main.js:10715)
     speed: 4,              // cos/sin(a) × 4 (main.js:10717)

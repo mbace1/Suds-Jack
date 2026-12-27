@@ -10,8 +10,8 @@ export default {
   radius: 0.7,
   hp: 3,
   speed: 2.4,              // u/s × speedMult: the shimmer-run's pace, and only that (enemy.js:1699-1700, 1864-1866); it never walks otherwise
-  color: 0x66ddee,
-  bulletColor: 0x88eeff,
+  color: 0xb8a0ff,         // v195: a ghost's lilac; 1.x's 0x66ddee was RIBBON's to the last digit, and BUBBLA's near enough
+  bulletColor: 0xa07cff,   // and its shots with it (1.x 0x88eeff)
   fireInterval: null,      // no clock of its own: _tick returns at once (enemy.js:2790); its one burst ends the decloak (enemy.js:1876-1880)
   contact: false,          // not in MELEE_TYPES, so harmless to touch in classic (1.x main.js:2410-2421)
   role: 'HUNTER',          // swarm-force profile (1.x tuning.js:308): the forces move it in every state, standing or running
@@ -53,7 +53,7 @@ export default {
   burstSpeedMult: 1,                 // bullets.spawnDir(…) at its default speed: the plain 7 u/s gel shot (bullet.js:91, 94)
 
   // ── the look (render/looks/cloaker.js) ──
-  // 1.x's plain satin dome in ice blue, made transparent at birth so its
+  // 1.x's plain satin dome in its own colour, made transparent at birth so its
   // opacity can live (enemy.js:1206 `mat.transparent = true`), and nothing
   // else: no eyes, no ring ("blobs read by silhouette + motion tell", v98)
   look: {
@@ -72,7 +72,7 @@ export default {
     // VOLATILE body's smoulder outrank it, as they outranked every body's own
     // glow in 1.x's chain (enemy.js:2650-2656). false = 1.x as it drew.
     strobe: true,
-    strobeOn: 0x226677, strobeOff: 0x000000,   // (enemy.js:1872)
+    strobeOn: 0x504088, strobeOff: 0x000000,   // (enemy.js:1872)
     strobeRate: 24,          // rad/s on its own clock: a 0.26 s period (enemy.js:1872 `sin(_wobbleT·24)`)
     clockStart: [0, Math.PI * 2],   // its clock `_wobbleT` starts at U·2π (enemy.js:668) and runs with time (enemy.js:2725)
     // the death: 1.x's destroy() made every body transparent and its

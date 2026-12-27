@@ -57,6 +57,10 @@ HARD / HEAT / rooms / bosses already exist in 2.0 VERSIONS — treat as SHIPPED 
 
 Classic `toko-drop/` remains the historical / hub v221 lineage. Godot port follows JS gameplay; may push presentation. Not the same as Zero.
 
+### 3.4 History of Twin-Stick — SHIPPED v198
+
+Asked for by Mikael (24 Dec 2026), who then called it "a short mode and a demo for td2 0" (25 Dec). An interactive homage reel that names the real games: thirteen stops from 1982 to 2017 play by themselves and can be taken over at any moment, then the real 2.0 plays itself until something is pressed. No grades, bests or saves. How it works and what is still open: [`docs/HISTORY_OF_TWIN_STICK.md`](docs/HISTORY_OF_TWIN_STICK.md).
+
 ---
 
 ## 4. Gaps vs current build
@@ -329,9 +333,21 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
 - *Built 23 Dec (v193, for the owner to judge):* ARCADE carries it too. The second wave always has one big cube (`sizes.draw.show`), a world's giant is one of its own gels (`worlds.list[].giant`), and a boss of one gel dies by coming apart where it was carved (`bossDeath.flesh`), not by flashing. The river has no giant of its own: a SALMA giant would be the weakest big body in the game. The boiler only makes STEAMA its giant where the wave already holds one; forcing it made the world easier.
 - *Asked for, 23 Dec (owner):* "It could be actual physical rendering"; then "New is starting to look better but keep refining and more variations make it better"; then "try cutting along the waist of the cube. Scattering bullets are great but cubes should not always split in the middle". *Built in v194, for the owner to judge:* big bodies are lit by following the light through their flesh (`death.flesh.clear`), each kind has something set in it (`clear.kinds`), and a body comes apart one of five ways (`death.flesh.breaks`), one in seven down the middle.
 - **Calls the agent made in v194 (not locks):** what is set in each kind; that about two shots in three dig along the line the body will break on; that a dash always takes the lid off; that small bodies keep the older shading for now.
-- *Said 23 Dec (owner), being looked into:* "Weapons need more ideas and rebalancing. Enemy waves and designs aren't all working. Campaign is cool but incomplete. Level visuals and look still needs refinement", and "Original Toko Drop 1.x may still have lots of ideas and features to look at".
+- **Decision 23 Dec (Mikael, "Yes. A first, A, go to 50"), on the plan after the four-area audit:**
+  - **Locks:** weapon and wave strength may change (his "yes"); old ARCADE bests stay in RECORDS, marked as from before the change, and new bests start beside them. Waves fill with more small bodies in clear shapes first; fewer, tougher giants are tried after that, on their own. Some campaign rooms hand everyone one fixed weapon; no random weapon drops in rooms. The campaign grows from 36 rooms to 50 (read from "go to 50"; the offer had been 39).
+  - **The order (the agent's plan):** v195 weapons told apart, a result for a cleared room, a line on the closing wall · v196 LASER pierces, BURST thumps, SHOTGUN heavy and short, a darker ice · v197 waves with shapes, from every side; worlds' own gels act at once · v198 on: finales, the ending, the new rooms · then the CHEESE WIRE, met first in a room.
+  - **He asked for this with:** "Weapons need more ideas and rebalancing. Enemy waves and designs aren't all working. Campaign is cool but incomplete. Level visuals and look still needs refinement", and "Original Toko Drop 1.x may still have lots of ideas and features to look at".
+- **Decision 25 Dec (Mikael, "Go", to the plan for v199 to v207 and its one new rule):**
+  - **Lock:** a world's last room is its boss's. After five F's on it the next world opens anyway; the boss stays ungraded and nothing gets easier. It holds on HARD PAIN too, for a room already cleared on the normal route.
+  - **The order:** v199 finales and the ending (39 rooms) · then, a version each: rooms that hand everyone one weapon (42) · DEMOLISH and LURE (46) · six older rooms reworked · CARRY, and TOROs that crash (49) · the CHEESE WIRE's room (50), and the days and weeks redone · polish, then the itch build. (v200 was a fix, so each comes one number later than he was told.)
+  - **Calls the agent made in v199 (not locks):** which boss ends which world; THE CORE as a seventh world of one room; 15% off for a hit in every boss room, so an S means a clean fight; BOIL OVER eased because it is now a door; the ending plays every time THE CORE is cleared, the end screen only the first; a world's crown, once won, is kept when the world gets a new room.
+- **Lock (Mikael, 23 Dec: "Only credits is Toko"):** the credits, in the game, on the itch page and in the trailer, are one word: Toko. No other name. The itch page exists already (hidden; v155 went up on 18 Nov), so the next build replaces its file.
+- *Built 24 Dec (v195, for the owner to judge after playing it):* step 1 of that plan, looks and sound only. Each pod has its own shot, sound and hole (`tuning/shots.js`); the walls' edge as they close (`tuning.closing`); a cleared campaign room's card (`tuning/cleared.js`); no two gels one colour (`test/colours.mjs`).
+- *Built 24 Dec (v196, for the owner to judge after playing it):* step 2. LASER pierces (each body once, 2 a hit; a plate, shell or post stops it), BURST 7 rounds then a gap, SHOTGUN 7 pellets of 2 to 10 m (`hero.weapons`, the old numbers in `weaponsWas`). A third pod of the same kind keeps level 2. Moths drop fewer pods. Measured over all nine worlds with the average bot (6 seeds): hits a wave 0.33 → 0.25, a little easier; v197's crowds are meant to take that back. The snow the owner asked for twice stays, but at the rail only: **he has not yet said which he prefers** (`calmFloors.on`). ANVIL's LASER waits for the 50 rooms.
+- *Built 24 Dec (v197, for the owner to judge after playing it):* step 3. An ARCADE, HARDCADE or TODAY wave has a shape (FLOOD, PINCER, LINE; `TUNING.waves.shapes`, `js/sim/director/shapes.js`), and each opens on another side than the last. World 1 teaches one at a time on waves 3, 4 and 6. A shape's small bodies are paid for with the end of the wave's ordinary mob; giants stay. Average bot, 8 seeds, all worlds: hits a wave 0.45 (v195) → 0.49, two bodies or fewer up 55% → 43% of the time. STEAMA, SKATA, GLOWA and PURP act sooner, in ARCADE only. River and deep bluer. The campaign is untouched. *Not tried yet:* tougher giants, which the owner wanted after the shapes and on their own.
+- *Proposed 24 Dec, sent to the owner:* the 50 rooms, one line each: six worlds of eight and a last stand of two, a boss at the end of every world, six rooms with one weapon for everyone. None is built.
 - **Open, the agent's to build: ORBIT has a score ceiling.** Nearly every run that survives it lands between 95,000 and 102,000, so no line can tell good from great and an S is anybody's (90% of the average bot's runs, 23 Dec). The room needs something a better player can earn more from; moving the lines will not do it.
-- **Open, for the owner:** in ARCADE most big bodies are gone in 0.5 to 1.2 s, before their holes join up. Should they take about twice the shots, with fewer bodies in the wave to keep it as hard?
+- **Later (owner, 23 Dec: small bodies first, then this on the giants):** in ARCADE most big bodies are gone in 0.5 to 1.2 s, before their holes join up. Should they take about twice the shots, with fewer bodies in the wave to keep it as hard?
 - **Calls the agent made in v192 (not locks):** THE VOID plays THE DEEP END before ORBIT (its two bosses stood back to back, after a jump from the world's easiest room to a wall); THE KILN plays CRUCIBLE before BOIL OVER, the harder of the two; THE ANGLER has 55 health there, not 40 (an 11 s fight became 15 s); ONE BY ONE has a second beat ending on a big cube; an S has to be earned where every bot used to get one (`scripts/lines.mjs`, `flat`), and a room under BANK no longer gives a B to a run that lost its pot.
 
 ## 6. Sakurai principles (adopted 15 Nov 2026)
@@ -429,7 +445,7 @@ No questions from 18 Nov are open.
 
 ### B. Content (SHIPPED)
 - [x] ARCADE, HARDCADE and DAILY (VERSIONS).
-- [x] A 36-room CAMPAIGN graded S to F, and HARD PAIN (VERSIONS).
+- [x] A 39-room CAMPAIGN graded S to F, a boss at the end of every world, an ending, and HARD PAIN (VERSIONS).
 - [x] Nine worlds, each ending on a named boss (v109).
 - [x] Multi-phase bosses in ARCADE and HARDCADE, with big-boss deaths and the WORLD CLEAR side card (v154).
 - [x] English, Finnish and Japanese (`ui.js`).

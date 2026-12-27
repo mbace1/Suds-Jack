@@ -22,7 +22,7 @@
 //            until the clock ends (species-a.md §1.1-1.2).
 //   DECLOAK  0.6 s fading back in, k = 1 − max(t, 0)/0.6. When the clock runs
 //            out: fanStep(aim, 3, 0.18) at the hero from where it stood at the
-//            top of the step, plain 7 u/s gel shots in 0x88eeff, and a fresh
+//            top of the step, plain 7 u/s gel shots in its own violet, and a fresh
 //            visible beat of 0.9 + U·0.5 s.
 // The cloak is a LOOK, not a rule: 1.x's bullet test and hit() have no
 // cloak branch (main.js:10636-10720, enemy.js:1603-1667), so the plain circle

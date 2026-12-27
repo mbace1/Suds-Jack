@@ -17,7 +17,7 @@
  },
  "plan": {
   "world": 4,
-  "d": 7,
+  "d": 8,
   "teaches": "berg; between its lines",
   "strategy": [
    "movement",
@@ -111,6 +111,12 @@
    "type": "YELA_CUBE",
    "px": 15,
    "pz": -8
+  },
+  {
+   "t": 12,
+   "type": "skata",
+   "px": 15,
+   "pz": 8
   },
   {
    "t": 13,
@@ -207,6 +213,12 @@
    "type": "REDD_CUBE",
    "px": -15,
    "pz": -8
+  },
+  {
+   "t": 22,
+   "type": "skata",
+   "px": -15,
+   "pz": 8
   },
   {
    "t": 23,
@@ -429,17 +441,17 @@
   }
  ],
  "tiers": {
-  "S": 17500,
-  "A": 14500,
-  "B": 10500,
-  "C": 9500,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 88%, rough 54%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 18000,
+  "A": 15500,
+  "B": 13000,
+  "C": 10500,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 96%, rough 50%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 28000,
-  "A": 23000,
+  "S": 30000,
+  "A": 22000,
   "B": 18500,
-  "C": 13500,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 88%, rough 17%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "C": 16500,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 96%, rough 8%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }

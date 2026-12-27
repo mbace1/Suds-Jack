@@ -21,7 +21,7 @@ only way to fail, and the game does the opposite.
 
 All of it comes from bots. None of it says whether the jokes land.
 
-### 0 · Honest numbers (v3.31, no decision needed)
+### 0 · Honest numbers — SHIPPED, v3.31
 
 Faults that make a loss feel unfair, and the base for everything after:
 
@@ -34,7 +34,7 @@ Faults that make a loss feel unfair, and the base for everything after:
   screen size.
 - One set of test players in the gate: careful, beginner, greedy, nosy.
 
-### 1 · A side track is a place on the map (v4.0, the centre of the plan)
+### 1 · A side track is a place on the map — SHIPPED, v4.0, with ten errands on three rungs
 
 *"My brother's sauna. Linnanmäki. Ten minutes."* Say yes and a second pin lights
 up. You ride there on the real network with the parcel in your bag and its clock
@@ -66,18 +66,18 @@ or three beats in place of one card. One or two perk drafts a shift in place of
 one after every job, which is where the time comes from. Fifteen deep situations
 beat thirty more shallow ones.
 
-### 3 · The app, and a front door (v4.2)
+### 3 · The app, and a front door — done (v4.1 the title, v4.2 the app)
 
 One slightly rude courier app gives the jobs, teaches each rule once, announces
 the day and rates you. The title becomes PLAY and a small menu, with no wall of
 locked rows. NEXT starts the next shift.
 
-### 4 · Seasons (v4.3)
+### 4 · Seasons (next)
 
 Summer, autumn or winter drawn at the start, summer at least half the time. The
 season picks the weather, the days and which pictures may show. Autumn and winter
 light looked good on the three approved pictures it was tried on. Darkening them for night
-did not: NIGHT waits for its own art.
+did not. Lighting them again did (v4.3): lamps, windows and the tram as sources, not a filter.
 
 ### 5 · The stop, from your own pictures (alongside, any release)
 
@@ -85,11 +85,17 @@ About half of every shift plays at the stop, and it still looks like a prototype
 The approved tram picture cuts cleanly into shelter, courier, passenger and tram;
 the same cutting gives the cards people to stand there.
 
-### 6 · Night (v5, the first big update after itch)
+### The bag — SHIPPED, v5.0 (owner: "a real fun roguelike")
+
+The day's four runs are built, not only survived: `js/bag.js`, measured by `test/bag.mjs`. Next, if it is fun on a
+phone: the bag on the long shift and the daily (they are the old rules until then), then NIGHT.
+
+### 6 · Night (shipped early: the street in v4.3, the secrets in v4.4, the zombies in v4.5, the guns, the drugs and the rest in v4.7, the gangster and the police in v5.1)
 
 A hint in the first three Nights, then the lid comes off, then worse. The same
-three buttons. Needs the producer brief first, and the dark night set in PR #633
-(§8, ordered 2026-12-23). The hint and the reveal can run on text.
+three buttons. The owner's brief came on 25 December: a mode about secrets, creepy but
+funny, too late to stop. Left: more small secrets, the late threats (they want their own
+brief), and PR #633's dark pictures if they come.
 
 ### 7 · Today, the record, the unlocks (after Night)
 
@@ -120,11 +126,25 @@ pictures of the pitch). My choices, which the owner can still turn over:
 4. The app replaces Dispatch, and Aino's story stays: **yes**.
 5. HARD may be sunny, and spring counts as summer: **yes**.
 6. The Long Shift is the one run allowed past five minutes: **yes**.
-7. The itch page says "no mature content": still to decide, before 6 only.
+7. The itch page no longer says "no mature content" but "comic horror and drug references on the NIGHT run: no blood": **yes** (*"sure"*, 2026-12-25).
 
-The order picked from the pitch: the detour (1) with **the shift as a line** (the
-run's own map on the end card, one piece of 7 brought forward), then the app (3),
-then the people (2), then seasons (4). Night (6) waits for its pictures.
+Answered 2026-12-24:
+
+8. A detour should feel like a tense gamble, a funny story and meeting someone:
+   **all of the above**.
+9. A detour that goes wrong costs **one strike**: the parcel is gone, the shift
+   goes on.
+10. Daytime Helsinki is **a bit absurd**: a gull with a grudge, a sauna on a
+    tram. The truly strange is still kept for the night.
+11. What brings a player back tomorrow is **new things to unlock**.
+
+**Next: five to ten people on phones with v4.0, before more errands are written.**
+The week's rent is nearly always paid since v3.31 and wants refitting.
+
+The order: the detour (1) with **the shift as a line** (the run's own map on the
+end card, one piece of 7 brought forward), then the app (3), then seasons and
+what they open (4), then the people (2). Answer 11 moved seasons ahead of the
+people. Night (6) came first after all.
 
 ### Not doing
 

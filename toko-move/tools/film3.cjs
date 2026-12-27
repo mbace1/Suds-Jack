@@ -27,7 +27,14 @@
 // Headless Chromium has no H.264 encoder, so ffmpeg stitches it (a capture-only
 // dependency, never vendored):
 //
-//   FFMPEG=ffmpeg NODE_PATH=$(npm root -g) node toko-move/tools/film3.cjs [out.mp4] [--landscape] [--draft] [--url=…] [--progress]
+// --next is another film (v4.0): what the newest release does, played, and then what comes
+// after it, DRAWN (tools/next/concepts.js) under a band that says so. Its clips are shot four
+// at a time, each in a browser of its own: the clock is virtual, so none of them can tell.
+//
+// --short (v4.1; owner: "make a short trailer with the latest") is the picture-first cut: the tram drives
+// up the painted street, one ride, one walk, four places, one favour, the shift as a line. Four at a time too.
+//
+//   FFMPEG=ffmpeg NODE_PATH=$(npm root -g) node toko-move/tools/film3.cjs [out.mp4] [--landscape] [--draft] [--next] [--short] [--url=…] [--progress]
 //
 // Portrait is 1080×1920 (405×720 CSS), --landscape 1920×1080 (960×540 CSS);
 // both 30 fps, ~40 s, H.264 + AAC, faststart. --draft captures at 1× as JPEG
@@ -38,22 +45,22 @@ const { execFileSync } = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 
 const args = process.argv.slice(2), flag = f => args.includes(f), opt = (k, d) => (args.find(a => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
-const LAND = flag('--landscape'), DRAFT = flag('--draft');
-const OUT = path.resolve(args.find(a => !a.startsWith('--')) || (LAND ? 'toko-move-trailer-169.mp4' : 'toko-move-trailer.mp4'));
+const LAND = flag('--landscape'), NEXT = flag('--next'), SHORT = flag('--short'), DRAFT = flag('--draft');
+const OUT = path.resolve(args.find(a => !a.startsWith('--')) || (LAND ? 'toko-move-trailer-169.mp4' : NEXT ? 'toko-move-next.mp4' : SHORT ? 'toko-move-short.mp4' : 'toko-move-trailer.mp4'));
 const URL_TEXT = opt('url', 'mbace1.github.io/Suds-Jack/toko-move');
 // --progress: the cut that SHOWS PROGRESS (owner, 2026-11-06: "The trailer is
 // great way to communicate progress"). The title wears the build's number and
 // the end card says what is new in it — both read from VERSIONS.md's top
 // entry, its `## vX` heading and its bold headline, so the film cannot claim a
 // release the log does not.
-const PROGRESS = flag('--progress') ? (() => { const log = fs.readFileSync(path.join(__dirname, '..', 'VERSIONS.md'), 'utf8');
+const PROGRESS = flag('--progress') || NEXT ? (() => { const log = fs.readFileSync(path.join(__dirname, '..', 'VERSIONS.md'), 'utf8');
   const m = log.match(/^## v([0-9.]+)[^\n]*\n+\*\*([^*]+)\*\*/m); if (!m) throw new Error('--progress: no "## vX" + **HEADLINE** at the top of VERSIONS.md');
   const head = m[2].trim().toLowerCase().replace(/^\w/, c => c.toUpperCase()); return { v: m[1], what: head }; })() : null;
 const FFMPEG = process.env.FFMPEG || 'ffmpeg';
 const FPS = 30, FADE = 0.3, DT = 1000 / FPS;
 const W = LAND ? 960 : 405, H = LAND ? 540 : 720, DPR = DRAFT ? 1 : (LAND ? 2 : 1080 / 405);
 const even = v => 2 * Math.round(v / 2);                                   // yuv420p wants even sides (a 1× portrait is 405 wide)
-const VW = even(W * DPR), VH = even(H * DPR), EXT = DRAFT ? 'jpg' : 'png';
+const VW = even(W * DPR), VH = even(H * DPR), EXT = DRAFT || NEXT || SHORT ? 'jpg' : 'png';
 const ONLY = opt('only', '') ? opt('only', '').split(',') : null, wanted = name => !ONLY || ONLY.some(o => name.includes(o)), DEBUG = !!process.env.DEBUG;
 
 const REPO = path.resolve(__dirname, '..', '..');
@@ -112,7 +119,7 @@ const CARDS = () => `<!doctype html><html><head><meta charset="utf-8"><meta name
 html,body{margin:0;width:${W}px;height:${H}px;background:#f4f1e8;overflow:hidden}canvas{display:block;width:${W}px;height:${H}px}</style></head><body><canvas id="c"></canvas>
 <script type="module">
 import { drawLockup } from '/toko/js/lockup.js';
-const W = ${W}, H = ${H}, d = ${DPR}, LAND = ${LAND}, PROGRESS = ${JSON.stringify(PROGRESS)};
+const W = ${W}, H = ${H}, d = ${DPR}, LAND = ${LAND}, SHORT = ${SHORT}, PROGRESS = ${JSON.stringify(PROGRESS)};
 const c = document.getElementById('c'); c.width = Math.round(W * d); c.height = Math.round(H * d);
 const x = c.getContext('2d'), w = c.width, h = c.height;
 const INK = '#15262b', SOFT = '#3a474c', PAPER = '#f4f1e8', CYAN = '#33b2d2';
@@ -132,6 +139,16 @@ function stop(t, zoom = 1.08) {
   layers.forEach((L, i) => { const dx = -t * 7 * d * DEPTH[i]; const sw = L.width * s, sh = L.height * s;
     x.drawImage(L, (w - sw) / 2 + dx + 6 * d, (h - sh) / 2, sw, sh); });
 }
+// the painted street (js/street.js), as the title of --short: the tram comes up it and stops
+let ST = null; if (SHORT) { const at = n => load('/toko-move/scenes/street/' + n + '.webp'), boxes = await (await fetch('/toko-move/scenes/street/street.json')).json(), S = await import('/toko-move/js/street.js');
+  const [clouds, land, street, tram, front, courier] = await Promise.all(['clouds', 'land-kallionkirkko', 'street', 'tram', 'front', 'courier'].map(at)); ST = { clouds, land, street, tram, front, courier, box: boxes.land.kallionkirkko, vanish: S.VANISH }; }
+function street(t) {
+  const z = 1.0 + 0.018 * t, s = Math.max(w, h) * z, X0 = w / 2 - (LAND ? 0.5 : 0.56 + 0.012 * t) * s, Y0 = LAND ? h / 2 - 0.5 * s : h - s, put = (im, a, b, c, e) => x.drawImage(im, X0 + a * s, Y0 + b * s, c * s, e * s);
+  const g = x.createLinearGradient(0, 0, 0, h * .6); g.addColorStop(0, '#5b9ccd'); g.addColorStop(1, '#9cc6df'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  put(ST.clouds, 0.02 * t - 0.03, 0, 1, .25); put(ST.land, ...ST.box); put(ST.street, 0, 0, 1, 1);
+  const k = Math.min(1, t / 1.55), k2 = 1 / (1 + 6.5 * (1 - k) ** 2.2), [vx, vy] = ST.vanish; put(ST.tram, vx + (0 - vx) * k2, vy + (0 - vy) * k2, k2, k2);
+  put(ST.front, 0, 0, 1, 1); put(ST.courier, 392 / 1024, 660 / 1024, 128 / 1024, 220 / 1024);
+}
 function wordmark(X, Y, px, t, t0) {
   const k = clamp((t - t0) / 0.35), a = out3(k);
   const tw = text('TOKO MOVE', px, X, Y, INK, { ls: 2, alpha: a, rise: (1 - a) * 10 });
@@ -141,7 +158,11 @@ function wordmark(X, Y, px, t, t0) {
 }
 window.paint = (kind, t, line = '') => {
   x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = PAPER; x.fillRect(0, 0, w, h);
-  if (kind === 'title') {
+  if (kind === 'title' && SHORT) {
+    street(t); const px = LAND ? 72 : 48, Y = H * (LAND ? 0.17 : 0.115); x.font = '900 ' + px * d + 'px ' + MONO; x.letterSpacing = 2 * d + 'px'; const tw = x.measureText('TOKO MOVE').width / d; x.letterSpacing = '0px';
+    const k = out3((t - 0.1) / 0.3), bw = tw + px * 0.95, bh = px * 1.3; x.globalAlpha = k; x.fillStyle = 'rgba(253,252,246,.96)'; x.beginPath(); x.roundRect((W / 2 - bw / 2) * d, (Y - px * 0.99) * d, bw * d, bh * d, px * 0.34 * d); x.fill(); x.globalAlpha = 1;   // a plate, as the game's own signs have: no word reads over a roof
+    wordmark(W / 2 - tw / 2 - px * 0.12, Y, px, t, 0.15);
+  } else if (kind === 'title') {
     stop(t);
     const top = LAND ? 0.66 : 0.7, g = x.createLinearGradient(0, h * (top - 0.08), 0, h);
     g.addColorStop(0, 'rgba(244,241,232,0)'); g.addColorStop(0.35, 'rgba(244,241,232,.93)'); g.addColorStop(1, 'rgba(244,241,232,.99)');
@@ -156,6 +177,10 @@ window.paint = (kind, t, line = '') => {
       const cy = Y - px * 0.95 - (px2 + 14) - 10;   // above the wordmark's cap height, clear of it
       x.globalAlpha = a2; x.fillStyle = INK; x.beginPath(); x.roundRect(X * d, cy * d, (tw2 + 20) * d, (px2 + 14) * d, 8 * d); x.fill(); x.globalAlpha = 1;
       text(lbl, px2, X + 10, cy + px2 + 3, PAPER, { weight: 800, alpha: a2 }); }
+  } else if (kind === 'next') {
+    x.fillStyle = INK; x.fillRect(0, 0, w, h); const X = 30, px = LAND ? 72 : 60, a = out3(t / 0.35), y = H * 0.40;
+    text('NEXT', px, X, y, PAPER, { alpha: a, rise: (1 - a) * 12, ls: 2 }); const p = back((t - 0.3) / 0.3); if (p > 0) { x.fillStyle = CYAN; x.fillRect(X * d, (y + 16) * d, 64 * d * Math.min(1, p), 6 * d); }
+    ['First: ten people, ten phones.', 'Then, one release at a time:'].forEach((l, i) => { const b = out3((t - 0.5 - i * 0.45) / 0.35); text(l, LAND ? 26 : 20.5, X, y + 62 + i * 32, i ? '#b3c0c6' : PAPER, { weight: 800, font: FONT, alpha: b, rise: (1 - b) * 8 }); });
   } else if (kind === 'cap') {
     const a = out3(t / 0.32), px = LAND ? 40 : 27, words = line.split(' '), lines = [];
     x.font = '800 ' + px * d + 'px ' + FONT;
@@ -168,7 +193,7 @@ window.paint = (kind, t, line = '') => {
     x.font = '900 ' + px * d + 'px ' + MONO; x.letterSpacing = 2 * d + 'px'; const tw = x.measureText('TOKO MOVE').width / d; x.letterSpacing = '0px';
     wordmark(X - tw / 2 - px * 0.15, mid, px, t, 0.1);
     const a = out3((t - 0.55) / 0.4), b = out3((t - 0.85) / 0.4), e = out3((t - 1.15) / 0.4);
-    text('Act 1 · Helsinki', LAND ? 24 : 19, X, mid + (LAND ? 46 : 38), INK, { weight: 800, font: FONT, align: 'center', alpha: a });
+    text(SHORT ? 'A courier in Helsinki' : 'Act 1 · Helsinki', LAND ? 24 : 19, X, mid + (LAND ? 46 : 38), INK, { weight: 800, font: FONT, align: 'center', alpha: a });
     if (PROGRESS) { const p2 = out3((t - 0.7) / 0.4); text('NEW IN v' + PROGRESS.v, LAND ? 15 : 12.5, X, mid + (LAND ? 82 : 68), CYAN, { weight: 800, font: MONO, align: 'center', alpha: p2, ls: 1.5 });
       text(PROGRESS.what, LAND ? 22 : 17, X, mid + (LAND ? 110 : 92), INK, { weight: 800, font: FONT, align: 'center', alpha: p2 }); }
     const shift = PROGRESS ? (LAND ? 52 : 46) : 0;
@@ -221,6 +246,7 @@ window.__ready = true;
 const server = http.createServer((req, res) => {
   const u = req.url.split('?')[0];
   if (u === '/__cards') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end(CARDS()); }
+  if (u.startsWith('/__next/')) { const f = path.join(__dirname, 'next', path.basename(u)); if (!fs.existsSync(f)) { res.writeHead(404); return res.end('no'); } res.writeHead(200, { 'Content-Type': MIME[path.extname(f)] }); return fs.createReadStream(f).pipe(res); }
   if (u === '/__audio') { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end(AUDIO()); }
   // the store build has no brand folder; the lockup comes from the repo
   let p = u.startsWith('/toko/') ? path.join(REPO, decodeURIComponent(u)) : path.join(TMP, 'site', decodeURIComponent(u));
@@ -233,39 +259,43 @@ const server = http.createServer((req, res) => {
 const DEVICE = { viewport: { width: W, height: H }, deviceScaleFactor: DPR, hasTouch: true, isMobile: !LAND, locale: 'en-US' };
 const clips = [];
 let shots = 0;
-const snap = async (page, dir, i) => { await page.screenshot({ path: path.join(dir, `${String(i).padStart(5, '0')}.${EXT}`), ...(DRAFT ? { type: 'jpeg', quality: 88 } : {}) }); shots++; };
+// a clip keeps the place it was asked for in, however late it is shot; four are shot at once
+let busy = 0; const queue = [], JOBS = 4;
+const slot = () => { clips.push(null); return clips.length - 1; };
+const turn = async fn => { if (busy >= JOBS) await new Promise(r => queue.push(r)); busy++; try { return await fn(); } finally { busy--; queue.shift()?.(); } };
+const snap = async (page, dir, i) => { await page.screenshot({ path: path.join(dir, `${String(i).padStart(5, '0')}.${EXT}`), ...(EXT === 'jpg' ? { type: 'jpeg', quality: DRAFT ? 88 : 96 } : {}) }); shots++; };
 
 // a drawn card: `secs` of it, and the cues it rings
 async function card(browser, kind, secs, cues, line = '') {
   if (!wanted(kind === 'cap' ? line : kind)) return;
-  const page = await browser.newPage(DEVICE);
+  const k = slot(); return turn(async () => { const own = NEXT || SHORT ? await chromium.launch() : null, page = await (own || browser).newPage(DEVICE);
   await page.goto(`${BASE}/__cards`); await page.waitForFunction(() => window.__ready, null, { timeout: 60000 });
-  const dir = path.join(TMP, `clip${clips.length}`); fs.mkdirSync(dir);
+  const dir = path.join(TMP, `clip${k}`); fs.mkdirSync(dir);
   const n = Math.round(secs * FPS);
   for (let i = 0; i < n; i++) { await page.evaluate(([k, t, l]) => window.paint(k, t, l), [kind, i / FPS, line]); await snap(page, dir, i); }
   await page.close();
-  clips.push({ name: kind === 'cap' ? `“${line}”` : kind, dir, frames: n, cues, bed: null });
-  console.log(`  ${kind}${line ? ' · ' + line : ''} · ${(n / FPS).toFixed(1)} s`);
+  clips[k] = { name: kind === 'cap' ? `“${line}”` : kind, dir, frames: n, cues, bed: null };
+  console.log(`  ${kind}${line ? ' · ' + line : ''} · ${(n / FPS).toFixed(1)} s`); await own?.close(); });
 }
 
 // a take of the real game. `ff` plays (unfilmed) until the moment the take
 // starts; then it films, holding each card long enough to read before the
 // thumb comes down; `tail` seconds after `done` is true, the take ends.
 const look = () => { const g = window.__tm3, q = s => document.querySelector(s);
-  return { busy: g.busy(), scene: g.scene(), line: q('.evLine')?.textContent || '', card: q('#v3panel .eventCard')?.dataset.card || '',
+  return { busy: g.busy(), st: g.state() && !g.state().over ? g.machine().state : '', on: !!g.state()?.detour?.on, late: (g.card()?.options || []).map(o => !!o.way?.late), scene: g.scene(), at: g.state()?.at || '', line: q('.evLine')?.textContent || '', card: q('#v3panel .eventCard')?.dataset.card || '',
     btn: !!q('#v3panel .eventOpt:not([disabled])'), stamp: q('.v3stamp')?.textContent || '', end: !q('#end').hidden,
     car: [...document.querySelectorAll('#v3frame .L')].map(e => (getComputedStyle(e).backgroundImage.match(/02-car(-[a-z]+)?\.webp/) || [])[0]).find(Boolean) || '',
     sign: q('#v3panel .v3sign')?.textContent || '', tiers: [...document.querySelectorAll('#v3panel .eventOpt[data-tier]')].map(e => e.dataset.tier), glow: !!q('#v3tram.glow'), board: q('#v3board').classList.contains('on'), land: q('#v3frame .L.land')?.dataset.land || '', m: q('#v3frame .L.moment')?.dataset.moment || '', tram: q('#v3tram')?.hidden === false ? q('#v3tram').dataset.model || '' : '' }; };
-const choice = (pick = null) => { const bs = [...document.querySelectorAll('#v3panel .eventOpt:not([disabled])')]; const b = (pick != null && bs[pick]) || bs.find(e => e.querySelector('.evStk em')) || bs[0];
+const choice = (pick = null) => { const bs = [...document.querySelectorAll('#v3panel .eventOpt:not([disabled])')]; const b = (pick != null && bs[pick]) || bs.find(e => e.querySelector('.evSub em')) || bs[0];
   if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
 const ring = ([X, Y]) => { const el = document.createElement('div'); el.className = '__tap'; el.style.left = X + 'px'; el.style.top = Y + 'px';
   el.addEventListener('animationend', () => el.remove()); document.body.appendChild(el); };
 const TAPCSS = '.__tap{position:fixed;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 2.5px rgba(21,38,43,.45);pointer-events:none;z-index:2147483647;animation:__tap .45s ease-out forwards}@keyframes __tap{from{transform:scale(.45);opacity:.95}to{transform:scale(1.3);opacity:0}}';
 const holdFor = line => Math.min(2.8, Math.max(1.5, 0.9 + line.length * 0.028));
 
-async function take(browser, name, url, { save = null, ff = () => false, done, tail = 1.5, max = 24, pick = null }) {
+async function take(browser, name, url, { save = null, ff = () => false, done, tail = 1.5, max = 24, pick = null, begin = null, act = [], concept = null, settle = 0, read = 1 }) {
   if (!wanted(name)) return;
-  const ctx = await browser.newContext(DEVICE);
+  const slotNo = slot(); return turn(async () => { const own = NEXT || SHORT ? await chromium.launch() : null, ctx = await (own || browser).newContext(DEVICE);
   await ctx.addInitScript(SHIM);
   if (save) await ctx.addInitScript(kv => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, JSON.stringify(v)); }, save);
   const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e).slice(0, 160)));
@@ -279,7 +309,7 @@ async function take(browser, name, url, { save = null, ff = () => false, done, t
     a.play = n => { window.__cues.push({ n, t: performance.now() }); return P(n); };
     a.bed = n => { if ((n || null) !== window.__bed) { window.__bed = n || null; window.__cues.push({ n: 'bed:' + (n || ''), t: performance.now() }); } return B(n); }; });
   await page.tap('#play');
-  const tap = async () => { const at = await page.evaluate(choice, pick); if (!at) return false; await page.evaluate(ring, [at.x, at.y]); await page.touchscreen.tap(at.x, at.y); return true; };
+  const tap = async () => { const at = await page.evaluate(choice, typeof pick === 'function' ? pick(await page.evaluate(look)) : pick); if (!at) return false; await page.evaluate(ring, [at.x, at.y]); await page.touchscreen.tap(at.x, at.y); return true; };
   // unfilmed, until the take begins: cards answered as soon as they arm
   let since = null, guard = 0;
   for (; guard < 3000; guard++) {
@@ -289,12 +319,16 @@ async function take(browser, name, url, { save = null, ff = () => false, done, t
     await step(100);
   }
   if (guard >= 3000) throw new Error(`${name}: never reached its take`);
-  const dir = path.join(TMP, `clip${clips.length}`); fs.mkdirSync(dir);
+  const dir = path.join(TMP, `clip${slotNo}`); fs.mkdirSync(dir);
+  if (begin) { await page.evaluate(begin); await step(400); }
+  if (concept) return shootConcept(page, ctx, own, slotNo, dir, name, concept, step, errs);
+  if (settle) await step(settle * 1000);
   const t0 = await page.evaluate(() => performance.now()), bed0 = await page.evaluate(() => window.__bed);
   let n = 0, hold = 0, holdLine = '', endAt = null, taps = 0;
   while (n < max * FPS) {
     const s = await page.evaluate(look);
-    if (s.btn && !s.busy) { if (s.line !== holdLine) { holdLine = s.line; hold = 0; } if ((hold += 1 / FPS) >= holdFor(s.line)) { if (await tap()) taps++; holdLine = ''; hold = 0; } } else { holdLine = ''; hold = 0; }
+    if (s.btn && !s.busy) { if (s.line !== holdLine) { holdLine = s.line; hold = 0; } if ((hold += 1 / FPS) >= holdFor(s.line) * read) { if (await tap()) taps++; holdLine = ''; hold = 0; } } else { holdLine = ''; hold = 0; }
+    for (const a of act) if (!a.did && n / FPS >= a.t) { a.did = true; const b = await page.locator(a.tap).boundingBox(); const X = b.x + b.width / 2, Y = b.y + b.height / 2; await page.evaluate(ring, [X, Y]); await page.touchscreen.tap(X, Y); }
     if (endAt == null && done(s, taps)) endAt = n + Math.round(tail * FPS);
     if (DEBUG) console.log(n, JSON.stringify({ ...s, hold: +hold.toFixed(2), taps }));
     await step(DT); await snap(page, dir, n++);
@@ -304,18 +338,70 @@ async function take(browser, name, url, { save = null, ff = () => false, done, t
   // (the museum bell as it drives in): it is kept, at the take's first frame
   const cues = (await page.evaluate(() => window.__cues)).filter(c => c.t >= t0 || (c.t >= t0 - 250 && c.n !== 'tap')).map(c => ({ n: c.n, t: Math.max(0, (c.t - t0) / 1000) }));
   if (errs.length) throw new Error(`${name}: page errors: ${errs.join(' | ')}`);
-  await ctx.close();
-  clips.push({ name, dir, frames: n, cues, bed: bed0 });
-  console.log(`  ${name} · ${(n / FPS).toFixed(1)} s · ${taps} taps · ${cues.length} cues${bed0 ? ' · bed ' + bed0 : ''}${endAt == null ? ' · CAPPED' : ''}`);
+  await ctx.close(); await own?.close();
+  clips[slotNo] = { name, dir, frames: n, cues, bed: bed0 };
+  console.log(`  ${name} · ${(n / FPS).toFixed(1)} s · ${taps} taps · ${cues.length} cues${bed0 ? ' · bed ' + bed0 : ''}${endAt == null ? ' · CAPPED' : ''}`); });
+}
+
+// a scene that does not exist yet: the game's page, its card and HUD taken over by tools/next/concepts.js
+async function shootConcept(page, ctx, own, k, dir, name, id, step, errs) {
+  await page.addScriptTag({ url: `${BASE}/__next/concepts.js` }); await page.evaluate(async n => { window.CONCEPT.paint(n, 0); await window.CONCEPT.ready(); }, id);
+  const { secs, taps, cues, bed } = await page.evaluate(n => window.CONCEPT.info(n), id), n = Math.round(secs * FPS);
+  for (let i = 0; i < n; i++) { const t = i / FPS; await page.evaluate(([c, x]) => window.CONCEPT.paint(c, x), [id, t]);
+    for (const a of taps) if (!a.did && t >= a[0]) { a.did = true; const b = await page.locator(a[1]).first().boundingBox(); await page.evaluate(ring, [b.x + b.width / 2, b.y + b.height / 2]); }
+    await step(DT); await snap(page, dir, i); }
+  if (errs.length) throw new Error(`${name}: page errors: ${errs.join(' | ')}`);
+  await ctx.close(); await own?.close(); clips[k] = { name: `${name} (concept)`, dir, frames: n, cues, bed };
+  console.log(`  ${name} · concept · ${secs.toFixed(1)} s`);
 }
 
 let BASE = '';
+// --next: v4.0 as it plays, then the releases after it, in the order of ROADMAP.md. The two
+// shifts are the real thing: MEDIUM 453 (the sauna; three errands, four drops, €400) and HARD 4
+// (a parcel lost in the car park).
+async function nextFilm(browser) {
+  const S1 = { save: { tokoMoveRuns: { easy: { done: true, stars: 2, plays: 1 } } } }, S2 = { save: { tokoMoveRuns: { easy: { done: true, stars: 2, plays: 1 }, medium: { done: true, stars: 1, plays: 1 } } } };
+  const yes = s => (s.st === 'detour' ? (s.late[1] ? 0 : 1) : s.st === 'place' ? 2 : 0), always = s => (s.st === 'detour' ? 1 : s.st === 'place' ? 2 : 0), deal = [{ n: 'deal', t: 0 }], cap = l => card(browser, 'cap', 1.5, deal, l);
+  await Promise.all([
+    card(browser, 'title', 2.4, [{ n: 'bell', t: 0.15 }]),
+    cap('Now, on the way, somebody asks a favour.'),
+    take(browser, 'the brother', '?run=medium&seed=453', { ...S1, pick: yes, ff: s => s.st === 'detour' && s.btn, done: s => s.on && s.st === 'route' && s.btn && !s.busy, tail: 1.7, max: 11 }),
+    take(browser, 'the sauna', '?run=medium&seed=453', { ...S1, pick: yes, ff: s => s.st === 'place' && s.btn, done: (s, taps) => taps >= 1, tail: 2.6, max: 9 }),
+    cap('It does not always go well.'),
+    take(browser, 'the car park', '?run=hard&seed=4', { ...S2, pick: always, ff: s => s.st === 'place' && s.btn, done: (s, taps) => taps >= 1, tail: 2.8, max: 9 }),
+    cap('Your shift becomes a line.'),
+    take(browser, 'the line', '?run=medium&seed=453', { ...S1, pick: yes, ff: s => s.end, begin: () => document.getElementById('lineBox').scrollIntoView({ block: 'center' }), act: [{ t: 1.0, tap: '#lineBox' }], done: () => true, tail: 4.2, max: 6 }),
+    card(browser, 'next', 2.6, [{ n: 'forecast', t: 0.1 }]),
+    ...['app', 'seasons', 'people', 'night'].map(c => take(browser, c, '?run=easy&seed=1000&written', { ff: s => s.btn, done: () => true, concept: c })),
+    card(browser, 'end', 4, [{ n: 'act', t: 0.15 }]),
+  ]);
+}
+// --short: the seeds were read off the model (first button every time), so each is one real shift.
+async function shortFilm(browser) {
+  const easy = { tokoMoveRuns: { easy: { done: true, stars: 2, plays: 1 } } }, cap = l => card(browser, 'cap', 1.1, [{ n: 'deal', t: 0 }], l);
+  const yes = s => (s.st === 'detour' ? (s.late[1] ? 0 : 1) : s.st === 'place' ? 2 : 0);
+  const place = (id, at, seed, run = 'medium') => take(browser, id, `?run=${run}&seed=${seed}`, { save: easy, pick: 0, settle: 0.7, ff: s => s.at === at && s.st === 'route' && s.btn && !s.busy, done: () => true, tail: 1.0, max: 2 });
+  await Promise.all([
+    card(browser, 'title', 2.4, [{ n: 'bell', t: 0.9 }]),
+    take(browser, 'the tram', '?run=easy&seed=1', { pick: 0, read: 0.7, ff: s => s.st === 'route' && s.btn && !s.busy, done: (s, taps) => taps >= 1 && !!(s.m || s.scene === 'tram'), tail: 0, max: 9 }),
+    take(browser, 'aboard', '?run=easy&seed=25', { pick: 0, read: 0.75, settle: 0.7, ff: s => s.scene === 'tram', done: (s, taps) => taps >= 1, tail: 1.6, max: 6 }),
+    cap('Or walk it.'),
+    take(browser, 'the walk', '?run=easy&seed=25', { pick: s => (s.st === 'route' ? 1 : 0), read: 0.6, ff: s => s.st === 'route' && s.btn && !s.busy, done: s => /DELIVERED/.test(s.stamp), tail: 1.3, max: 12 }),
+    cap('Every stop is somewhere.'),
+    place('the station', 'rautatientori', 207), place('the canal', 'ruoholahti', 3, 'easy'), place('snow', 'senaatintori', 41), place('the park', 'meilahti', 52), place('Kalasatama', 'kalasatama', 63), place('Kallio', 'kallionkirkko', 8, 'easy'),
+    cap('Somebody always wants a favour.'),
+    take(browser, 'the brother', '?run=medium&seed=453', { save: easy, pick: yes, read: 0.85, ff: s => s.st === 'detour' && s.btn, done: (s, taps) => taps >= 1, tail: 1.6, max: 7 }),
+    take(browser, 'the line', '?run=medium&seed=453', { save: easy, pick: yes, settle: 0.6, ff: s => s.end, done: () => true, tail: 2.4, max: 4 }),
+    card(browser, 'end', 3.2, [{ n: 'act', t: 0.15 }]),
+  ]);
+}
 server.listen(0, '127.0.0.1', async () => {
   BASE = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
   const ladder = { easy: { done: true, stars: 2, plays: 2 }, medium: { done: true, plays: 1 }, hard: { done: true, plays: 1 } };
   try {
     console.log(`film3: ${VW}×${VH}${DRAFT ? ' (draft)' : ''}`);
+    if (NEXT) await nextFilm(browser); else if (SHORT) await shortFilm(browser); else {
     await card(browser, 'title', 2.6, [{ n: 'bell', t: 0.15 }]);
     // the loop, whole: Dispatch, a tram, a risk in words, the ride, the board, the stamp
     await take(browser, 'first job', '?run=easy&seed=1002&written', { ff: s => s.btn, done: s => /DELIVERED/.test(s.stamp), tail: 2.2, max: 30 });
@@ -364,9 +450,10 @@ server.listen(0, '127.0.0.1', async () => {
     await card(browser, 'cap', 1.6, [{ n: 'deal', t: 0 }], 'And the city remembers you.');
     await take(browser, 'the lady again', '?run=easy&seed=1152&written', { ff: s => s.card === 'granny2' && s.btn, done: (s, taps) => taps >= 1, tail: 2.0, max: 9 });
     await card(browser, 'end', 3.8, [{ n: 'act', t: 0.15 }]);
+    }
 
     // ── the cut: clips crossfaded, the cues laid on the same timeline ──
-    let at = 0; const cues = [];
+    if (clips.includes(null)) throw new Error('a clip was never shot'); let at = 0; const cues = [];
     clips.forEach((c, k) => {
       const dur = c.frames / FPS; c.start = at;
       if (c.bed) cues.push({ n: 'bed:' + c.bed, t: at });

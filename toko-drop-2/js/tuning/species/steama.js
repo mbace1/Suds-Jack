@@ -16,6 +16,7 @@ export default {
   revenge: 'RING',
 
   every: [3.0, 4.0],      // s between vents
+  first: [1.2, 2.0],      // v197: and its first after landing, in ARCADE (most died before they ever vented; the rooms are as they were)
   tell: 0.65,             // s of swelling before one
   cloud: { r: 2.3, life: 2.6 },   // the scalding cloud it leaves
   ring: 6,                // shots in its ring
