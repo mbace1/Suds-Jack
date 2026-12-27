@@ -141,11 +141,11 @@ function stop(t, zoom = 1.08) {
 }
 // the painted street (js/street.js), as the title of --short: the tram comes up it and stops
 let ST = null; if (SHORT) { const at = n => load('/toko-move/scenes/street/' + n + '.webp'), boxes = await (await fetch('/toko-move/scenes/street/street.json')).json(), S = await import('/toko-move/js/street.js');
-  const [clouds, land, street, tram, front, courier] = await Promise.all(['clouds', 'land-kallionkirkko', 'street', 'tram', 'front', 'courier'].map(at)); ST = { clouds, land, street, tram, front, courier, box: boxes.land.kallionkirkko, vanish: S.VANISH }; }
+  const [clouds, ground, land, street, tram, front, courier] = await Promise.all(['clouds', 'ground', 'place-kallionkirkko', 'open', 'tram', 'front', 'courier'].map(at)); ST = { clouds, ground, land, street, tram, front, courier, box: boxes.place.kallionkirkko, vanish: S.VANISH }; }
 function street(t) {
   const z = 1.0 + 0.018 * t, s = Math.max(w, h) * z, X0 = w / 2 - (LAND ? 0.5 : 0.56 + 0.012 * t) * s, Y0 = LAND ? h / 2 - 0.5 * s : h - s, put = (im, a, b, c, e) => x.drawImage(im, X0 + a * s, Y0 + b * s, c * s, e * s);
   const g = x.createLinearGradient(0, 0, 0, h * .6); g.addColorStop(0, '#5b9ccd'); g.addColorStop(1, '#9cc6df'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-  put(ST.clouds, 0.02 * t - 0.03, 0, 1, .25); put(ST.land, ...ST.box); put(ST.street, 0, 0, 1, 1);
+  put(ST.clouds, 0.02 * t - 0.03, 0, 1, .25); put(ST.ground, 0, 0, 1, 1); put(ST.land, ...ST.box); put(ST.street, 0, 0, 1, 1);
   const k = Math.min(1, t / 1.55), k2 = 1 / (1 + 6.5 * (1 - k) ** 2.2), [vx, vy] = ST.vanish; put(ST.tram, vx + (0 - vx) * k2, vy + (0 - vy) * k2, k2, k2);
   put(ST.front, 0, 0, 1, 1); put(ST.courier, 392 / 1024, 660 / 1024, 128 / 1024, 220 / 1024);
 }

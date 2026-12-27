@@ -77,13 +77,13 @@ export function lineOf(id, bag = [], lang = 0) { const I = ITEMS[id], with_ = ba
 // ── the last job ── known from the first card. `x`: what it does to the fee; `clock`: to the time
 export const BOSSES = {
   piano: { name: P('A piano', 'Piano'), rule: P('It does not walk.', 'Se ei kävele.'), cargo: 'equipment', x: 2, inside: P('a piano, two keys short', 'piano, kaksi kosketinta vajaa') },
-  cake: { name: P('A wedding cake', 'Hääkakku'), rule: P('Every change costs a layer: −€5.', 'Jokainen vaihto vie kerroksen: −5 €.'), cargo: 'fragile', x: 2, change: 5, inside: P('a wedding cake, leaning left', 'hääkakku, vasemmalle kallellaan') },
+  swan: { name: P('A glass swan', 'Lasijoutsen'), rule: P('Every change chips it: −€5.', 'Jokainen vaihto lohkaisee siitä palan: −5 €.'), cargo: 'fragile', x: 2, change: 5, inside: P('a glass swan, looking left', 'lasijoutsen, joka katsoo vasemmalle') },
   race: { name: P('The other courier', 'Toinen lähetti'), rule: P('She wants your last job. First one there takes the money.', 'Hän haluaa viimeisen keikkasi. Ensimmäinen perillä vie rahat.'), cargo: 'documents', x: 1.3, race: true, inside: P('a note: "next time"', 'lappu: "ensi kerralla"') },
-  mayor: { name: P("The mayor's lunch", 'Pormestarin lounas'), rule: P('A quarter less time.', 'Neljänneksen vähemmän aikaa.'), cargo: 'hot food', x: 2.2, clock: 0.75, inside: P('one fish finger, on silver', 'yksi kalapuikko hopealautasella') },
+  mayor: { name: P("The mayor's speech", 'Pormestarin puhe'), rule: P('It starts soon: a quarter less time.', 'Se alkaa pian: neljänneksen vähemmän aikaa.'), cargo: 'documents', x: 2.2, clock: 0.75, inside: P('one page, and it says hello', 'yksi sivu, ja siinä lukee hei') },
   across: { name: P('The far end of town', 'Kaupungin toinen laita'), rule: P('The longest way there is.', 'Pisin matka, mitä löytyy.'), cargo: 'parts', x: 1.6, far: true, inside: P('the last screw', 'viimeinen ruuvi') },
 };
 export const RACE = { won: 1.6, lost: 0.5 };
-export const BIG = { fee: 1.8, clock: 0.75 }, KIOSK = { thing: 9, gold: 15, coffee: 8 }, CASH = 8;
+export const KIOSK = { thing: 9, gold: 15, coffee: 8 };
 
 // ── what the draft shows ── `draw()` is the run's own dice, 0–1. A colour you hold comes up more, so a plan can come together
 export function offer(bag, open, draw, { n = 2, why = 'draft', detours = false, gold = 0.15 } = {}) {
@@ -99,12 +99,12 @@ export function offer(bag, open, draw, { n = 2, why = 'draft', detours = false, 
 
 // ── the words ──
 export const WORDS = {
-  pack: P('What goes in the bag first?', 'Mitä laukkuun pannaan ensin?'), draft: P('Something for the bag?', 'Jotain laukkuun?'), big: P('The big one pays. Take your pick.', 'Iso keikka maksaa. Ota mitä haluat.'),
-  kiosk: P('The kiosk. He has everything, and he knows it.', 'Kioski. Miehellä on kaikkea, ja mies tietää sen.'), plan: P('Where next?', 'Minne seuraavaksi?'),
+  pack: P('Take one thing. It pays every time you do what it says.', 'Ota yksi tavara. Se maksaa aina, kun teet mitä siinä lukee.'),
+  kiosk: P('He has everything, and he knows it.', 'Miehellä on kaikkea, ja mies tietää sen.'),
 };
 export const BAG_LINES = [...Object.values(COLOURS).map(c => c.name), ...Object.values(ITEMS).flatMap(i => [i.name, ...(i.each ? [] : [i.line])]), ...Object.values(BOSSES).flatMap(b => [b.name, b.rule, b.inside]), ...Object.values(WORDS),
-  P('The kiosk first', 'Ensin kioskille'), P('Nothing today', 'Ei tänään mitään'), P('A coffee, and a deep breath', 'Kahvi ja syvä hengitys'), P('a strike less', 'yksi virhe vähemmän'), P('and a thing', 'ja tavara laukkuun'), P('buy a thing', 'osta tavara'),
-  P('Let her go first', 'Päästä hänet edelle'), P('Take it slow', 'Ota rauhassa')];
+  P('The kiosk first', 'Ensin kioskille'), P('Nothing today', 'Ei tänään mitään'), P('A coffee, and a deep breath', 'Kahvi ja syvä hengitys'), P('a strike less', 'yksi virhe vähemmän'), P('buy a thing', 'osta tavara'),
+  P('Let her go first', 'Päästä hänet edelle')];
 // the lines with a number in them, for lang.js
 export const BAG_PATTERNS = Object.values(ITEMS).filter(i => i.each).map(i => i.line);
 
@@ -119,3 +119,5 @@ export function keepRun({ done, boss = null, beat = false }, s = store()) {
   try { s?.setItem(KEY, JSON.stringify(b)); } catch {}
   return { opened: LATER.slice(was, b.open), open: b.open, beaten: b.beaten };
 }
+// (v6.0) the end of somebody's story: one more, at once
+export function openOne(s = store()) { const b = loadBag(s); b.open = Math.min(LATER.length, b.open + 1); try { s?.setItem(KEY, JSON.stringify({ open: b.open, beaten: b.beaten })); } catch {} return b.open; }

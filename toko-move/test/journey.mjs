@@ -20,6 +20,7 @@ import { BOTS, play as shift, lossOf, tally as count } from './bots.mjs';
 import { buildRealHelsinki } from '../js/real-helsinki.js';
 import { MOODS } from '../js/events.js';
 import { CARGO } from '../js/deliveries.js';
+import { KINDS } from '../js/boxes.js';
 import { CARDS, CONTENTS, ODDS, TRAMS } from '../js/cards.js';
 import { LATE_CONTENTS } from '../js/late.js';
 
@@ -121,7 +122,7 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
   for (const run of RUNS) for (let k = 1; k <= 20; k++) { const s = J.newRun(net, run, 7000 + k); let st = 0;
     while (s.phase !== 'end' && st++ < 500) { const c = J.card(net, s);
       if (c.kind === 'perk') { perks++; if (c.options.length === 3 && c.options[0].label !== c.options[1].label && (c.options[2].label === 'Keep the cash' || (c.options[2].tier === 'special' && s.perksToday.includes(c.options[2].perk))) && /rest of the shift\.$/.test(c.text)) offered++; }
-      if (c.fork) { forks++; if (!(c.text === 'Two jobs come in at once. Pick one.' && c.options.length === 3 && c.options.slice(0, 2).every(o => /→/.test(o.label)) && c.options[2].label === 'Toss a coin')) forkOk = false; }
+      if (c.fork) { forks++; if (!(c.text === 'Two boxes come in at once. Pick one.' && c.options.length === 3 && c.options.slice(0, 2).every(o => /→/.test(o.label)) && c.options[2].label === 'Toss a coin')) forkOk = false; }
       J.choose(net, s, 0); }
     if (J.strikesOf(run) && s.strikes >= J.strikesOf(run)) { struck++; ok(!J.complete(s) && s.late >= J.strikesOf(run), `${run.id}: struck out is not complete`); }
     ok(s.perks.length <= Math.max(0, s.done - (J.complete(s) ? 1 : 0)) && new Set(s.perks).size === s.perks.length, `${run.id} ${7000 + k}: a perk per job done, never twice`); }
@@ -311,7 +312,7 @@ ok(RUNS.every(r => !r.cargo || r.cargo.every(c => CARGO[c])), 'every run deals r
   for (let k = 1; k <= 60; k++) { const s = J.newRun(net, BY_ID.medium, 6000 + k, { memory: { runs: 4 } });
     for (const o of runTo(s, (c, st) => c.id === 'sealed' ? k % 2 : 0)) {
       if (o.c.kind === 'dispatch' && o.c.sealed) sealedCard = sealedCard || o.c.text;
-      if (o.c.kind === 'route' && /^A sealed parcel\. Ride the \S+\.$/.test(o.c.text)) routeText = routeText || o.c.text;
+      if (o.c.kind === 'route' && /^No address, only a sticker\. Ride the \S+\.$/.test(o.c.text)) routeText = routeText || o.c.text;
       if (o.c.id === 'sealed' && o.r.reveal && /^The kiosk knows\. It is \S/.test(o.r.reveal.say)) kiosk = kiosk || o.r.reveal.say;
       if (o.r.unsealed) aboard = aboard || o.r.unsealed; }
     notes += s.keep.notes || 0; }
@@ -357,7 +358,7 @@ const lineOf = s => ({ ...s.run, ...s.dealt });    // the city as it was dealt: 
 { // who is dealt what: a refused parcel spreads over the kinds that fit, and does not pile up on the letters
   const mix = {}; let n = 0; for (const run of [BY_ID.medium, BY_ID.hard]) for (let k = 1; k <= 400; k++) { const c = J.newRun(net, run, 21000 + k).offer.cargo; mix[c] = (mix[c] || 0) + 1; n++; }
   const share = Object.entries(mix).map(([c, x]) => [c, x / n]).sort((a, b) => b[1] - a[1]);
-  ok(share.length === Object.keys(CARGO).length && share[0][1] < 0.2 && share[share.length - 1][1] > 0.05, `every kind of parcel is dealt, and no one kind takes the place of the rest (${share.map(([c, x]) => `${c} ${Math.round(x * 100)}`).join(', ')} %)`); }
+  ok(share.length === KINDS.length && share[0][1] < 0.3 && share[share.length - 1][1] > 0.05, `every kind of parcel is dealt, and no one kind takes the place of the rest (${share.map(([c, x]) => `${c} ${Math.round(x * 100)}`).join(', ')} %)`); }
 { // the race is a gamble: a tapper wins some and loses some, and so does a reader
   for (const [run, lo, hi] of [[BY_ID.medium, 0.5, 0.8], [BY_ID.hard, 0.42, 0.72]]) { let won = 0, n = 0;
     for (let k = 1; k <= 300; k++) for (const r of shift(J, net, run, 22000 + k, 'left').outs) if (r.delivered?.race) { n++; if (r.delivered.race === 'won') won++; }
@@ -370,7 +371,7 @@ const lineOf = s => ({ ...s.run, ...s.dealt });    // the city as it was dealt: 
 { // she has it: a race given away does not come back
   let gave = 0, back = 0, next = 0, raced = 0;
   for (const run of [BY_ID.medium, BY_ID.hard, LONG]) for (let k = 1; k <= 60; k++) { let gone = false;
-    shift(J, net, run, 12000 + k, 'careful', { watch: c => { if (gone && c.rival) back++; if (gone === 'now') { if (c.kind === 'dispatch' && !c.fork && c.options[0].label === 'Take it' && c.options[1].label === 'Skip it') next++; gone = true; } },
+    shift(J, net, run, 12000 + k, 'careful', { watch: c => { if (gone && c.rival) back++; if (gone === 'now') { if (c.kind === 'dispatch' && !c.fork && c.options[0].label === 'Take it' && c.options[1].label === 'Ask for another') next++; gone = true; } },
       after: (r, s, c, i) => { if (c.rival && c.options[i].label === 'Let her have it' && s.phase !== 'end') { gave++; gone = 'now'; } } });
     if (shift(J, net, run, 12000 + k, 'left').outs.some(r => r.delivered?.race)) raced++; }
   ok(gave >= 150 && back === 0 && next === gave, `"Let her have it": the next offer is an ordinary one, and there is no more race that shift (${gave} given away, ${back} came back)`);

@@ -1,0 +1,59 @@
+// THE BOX (v6.0, js/boxes.js) in bare node. Owner, 2026-12-26: a run is mystery boxes with time limits; food belongs to
+// HARD LIFE; something happens on the way; the people at the door give things or tell you more. This holds the promises.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { buildRealHelsinki } from '../js/real-helsinki.js';
+import { play } from './bots.mjs';
+globalThis.location = { search: '?lang=fi', pathname: '/' };
+const X = await import('../js/boxes.js'), J = await import('../js/journey.js'), R = await import('../js/runs.js'), M = await import('../js/missions.js'), S = await import('../js/street.js');
+const { CONTENTS } = await import('../js/cards.js'), { CARGO } = await import('../js/deliveries.js'), { FI, tr } = await import('../js/lang.js');
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log(`ok   ${m}`); };
+const net = J.network(buildRealHelsinki(JSON.parse(fs.readFileSync(new URL('../cities/helsinki.json', import.meta.url), 'utf8')))), stops = [...net.at.keys()];
+const DAY = ['easy', 'medium', 'hard', 'evening'].map(id => R.withKit(R.withDetours(R.BY_ID[id])));
+const FOOD = Object.keys(CARGO).filter(k => !X.KINDS.includes(k));
+
+// ── what is written ──
+const inside = X.KINDS.flatMap(k => CONTENTS[k].map(c => Array.isArray(c) ? c[0] : c));
+ok(inside.length >= 28 && inside.every(c => X.CLUES[c]?.length === 2), `everything that can be in a box has a clue on the outside (${inside.length})`);
+ok(new Set(Object.values(X.CLUES).map(c => c[0])).size === Object.keys(X.CLUES).length && Object.values(X.CLUES).every(([en, fi]) => en.length <= 40 && fi.length <= 48), 'no two clues are the same, and each fits one line of a phone');
+ok(Object.entries(X.DOORS).length === 12 && Object.values(X.DOORS).every(d => d.story.length === X.PARTS && d.name && d.who && d.at.every(a => stops.includes(a))), 'twelve people, each with a story in three parts, at real stops');
+ok(stops.every(a => X.doorAt(a)), 'somebody opens at every stop');
+ok(X.BOX_LINES.every(([en, fi]) => en && fi && en !== fi && FI.has(en) || en === fi), `every line is said in Finnish too (${X.BOX_LINES.length})`);
+
+// ── the location screen: every stop is its own place ──
+{ const boxes = JSON.parse(fs.readFileSync(new URL('../scenes/street/street.json', import.meta.url), 'utf8'));
+  const named = stops.filter(a => S.KNOWN_BY[a]), drawn = stops.filter(a => boxes.place?.[a] && fs.existsSync(new URL(`../scenes/street/place-${a}.webp`, import.meta.url)));
+  ok(named.length === stops.length && new Set(named.map(a => S.KNOWN_BY[a][0])).size === stops.length && named.every(a => FI.has(S.KNOWN_BY[a][0])), `every stop is known by something of its own (${named.length})`);
+  ok(drawn.length === stops.length, `and it stands in the picture (${drawn.length} of ${stops.length}${drawn.length < stops.length ? `: not ${stops.filter(a => !drawn.includes(a))}` : ''})`); }
+
+// ── played ──
+{ let food = 0, broke = 0, boxes = 0, met = 0, doors = 0, late = 0, near = 0, plans = 0, order = 0, noStep = 0, badTime = 0; const parts = {}, said = new Set(), who = new Set(), steps = new Set();
+  for (const run of DAY) for (const bot of ['careful', 'talker', 'greedy', 'left']) for (let k = 0; k < 25; k++) {
+    const { s, outs } = play(J, net, run, 5000 + k * 31, bot, { memory: { runs: k % 6, bag: 6 }, watch: (c, st) => {
+      if (J.check(net, st).length) broke++; if (!X.STEPS[c.step]) noStep++; steps.add(c.step);
+      if (st.job && FOOD.includes(st.job.cargo)) food++;
+      for (const t of [c.text, ...c.options.flatMap(o => [o.label, o.clue])]) if (t) said.add(t);
+      if (c.kind === 'plan') { plans++; const b = c.options.filter(o => !o.kiosk); if (b.some(o => !o.clue || !(o.limit > 0))) badTime++;
+        const [a, z] = [b[0], b.at(-1)], fee = o => Number(/€(\d+)/.exec((o.stakes.sure || o.stakes.win)[0])[1]); if (fee(z) > fee(a)) near++; if (new Set(b.map(o => o.label)).size === b.length) order++; }
+      if (c.kind === 'door') { doors++; who.add(st.doorstep.who); const l = st.doorstep.part | 0; parts[l] = (parts[l] || 0) + 1; if (st.results.at(-1) === 'late') late++; } } });
+    boxes += outs.filter(o => o.delivered).length; met += s.met ?? 0; }
+  ok(broke === 0 && noStep === 0, `every card says which step it is (${[...steps].join(', ')}), and no state is broken`);
+  ok(food === 0, 'and nobody carries food by day: that is HARD LIFE');
+  ok(badTime === 0 && order === plans, `each box on offer has its clue, its time and a name of its own (${plans} offers)`);
+  ok(near / plans > .97, `the third box pays the most (${Math.round(near / plans * 100)} in 100)`);
+  ok(doors > boxes * .55 && who.size === 12, `the door opens for most boxes, and all twelve are met (${doors} of ${boxes}; ${[...who].join(", ")})`);
+  ok(late === 0, 'but never when you are late');
+  const en = [...said].filter(x => tr(x) === x && /\b(the|for|every|and|you|your|with|box|how|do)\b/i.test(x)); ok(!en.length, `all of it reads in Finnish (${said.size} lines)${en.length ? `: ${en.slice(0, 5).join(' | ')}` : ''}`); }
+
+// ── one thing on the way, on every box ──
+{ let boxes = 0, events = 0, two = 0; for (const run of DAY) for (let k = 0; k < 40; k++) { let here = 0;
+    play(J, net, run, 9000 + k * 17, 'careful', { memory: { runs: 3 }, watch: c => { if (c.kind === 'story') here++; }, after: r => { if (r.delivered) { boxes++; events += here > 0; if (here > 2) two++; here = 0; } } }); }
+  ok(events / boxes > .93 && two / boxes < .06, `something happens on nearly every box, and rarely three things (${Math.round(events / boxes * 100)} in 100, ${two} of ${boxes} with more than two)`); }
+
+// ── a story told to the end stays told ──
+{ let opened = 0, keep = null, last = 0; for (let k = 0; k < 12; k++) { const { s, outs } = play(J, net, DAY[1], 700 + k, 'talker', { memory: { runs: 4 + k, ...(keep || {}) } }); keep = { doors: { ...(keep?.doors || {}), ...(s.keep?.doors || {}) } }; opened += outs.filter(o => o.told?.last || o.thing && o.told).length; last = Math.max(last, ...Object.values(keep.doors)); }
+  ok(last === X.PARTS && Object.values(keep.doors).every(v => v <= X.PARTS), `asking goes on where it was left, up to the third part (${JSON.stringify(keep.doors)})`); }
+
+// ── and the missions carry none either ──
+ok(M.MISSIONS.every(m => m.steps.every(st => !FOOD.includes(st.cargo))), 'no mission carries food');
+console.log(`boxes: ${n} checks passed`);

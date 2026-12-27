@@ -31,6 +31,6 @@ const boxes = JSON.parse(fs.readFileSync(new URL('../scenes/street/street.json',
 for (const fmt of ['916', '169']) for (const model of ['artic', 'museum', undefined]) assert.equal(Street.standsIn({ at: 'kamppi', fmt, sky: 'night', model }).kind, 'street');
 for (const at of [...net.at.keys()]) for (const weather of ['clear', 'rain', 'snow', 'fog']) for (const f of Street.files(at, weather, boxes, true)) assert.ok(fs.existsSync(new URL(`../${f}`, import.meta.url)), f);
 const html = Street.streetHtml({ at: 'kamppi', weather: 'snow', boxes, night: true, moon: true });
-ok(/street-night-snow/.test(html) && /tram-night/.test(html) && /courier-night/.test(html) && /moon/.test(html) && !/street-snow\.|\/tram\.webp|\/courier\.webp/.test(html), 'every stop is the night street, in every weather, and none of the day is left in it');
+ok(/open-night-snow/.test(html) && /place-kamppi/.test(html) && /tram-night/.test(html) && /courier-night/.test(html) && /moon/.test(html) && !/(open|ground)-snow\.|\/tram\.webp|\/courier\.webp/.test(html), 'every stop is the night street, in every weather, and none of the day is left in it');
 ok(!/-night/.test(Street.streetHtml({ at: 'kamppi', weather: 'snow', boxes })), 'and the day has none of the night');
 console.log(`late: ${n} checks passed`);

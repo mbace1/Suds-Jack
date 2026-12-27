@@ -1,5 +1,37 @@
 # Toko Move — versions
 
+## v6.0 — 2026-12-27
+
+**THE BOX** — the owner: *"It's hard to understand what I'm doing or choosing."* And: *"it's a
+mystery box delivery, parcels if you will. They have time limits and we need to make it a
+Roguelike. It's also a lot about what can happen while traveling the city, sometimes the
+recipients give things or tell you more."* `js/boxes.js`.
+
+- **One loop, four steps, and every card says which one it is.** PICK A BOX, GET THERE, ON THE
+  WAY, AT THE DOOR, with "box 2 of 4" beside it.
+- **Pick one of three boxes.** Each says where it goes, how far that is, how long you get, what
+  it pays, and one clue about the inside ("It ticks."). The third pays most and has least time.
+  On DAY, AFTERNOON and EVENING each box has less time than the one before.
+- **Something happens on the way with every box**, once.
+- **At the door**, on time, they open it in front of you. Take a thing for the bag, take the
+  money, or ask. Twelve people live at the stops, each with a story in three parts; asking buys
+  minutes for the next box, and the last part opens a thing for good. Somebody halfway through
+  a story orders again. Late, and the door is shut.
+- **Every stop is its own place.** The same tram stop, with that place's landmark standing over
+  it: the cathedral, the market hall, the wooden chapel, the ferry. The name of the place comes
+  up as you arrive, and the stop's sign stays by the card. All 23, by day, in rain and snow, and
+  at night. (`tools/cut_places.py` cuts them from the approved pictures; new art drops in by name.)
+- **The buttons say it in words**: "3 min to spare", "2 min late", "then change", "3 in 4, if
+  not: −€6". No more ×0.85, "usually" or "or".
+- **No food.** Food is HARD LIFE's, as the owner asked. The wedding cake is a glass swan now,
+  and the mayor's lunch is the mayor's speech.
+- The kind of day it is comes up with the weather, not on the first card.
+- Measured (100 shifts a bot): a careful courier finishes all four day runs every time; always
+  taking the big box finishes AFTERNOON about three times in four; every colour of bag still
+  beats no plan. The third star moved to €225 / 310 / 370 / 390.
+- The shifts without a bag moved too (`detours-off.mjs` has new numbers): their parcels are
+  boxes now, not market goods.
+
 ## v5.2 — 2026-12-25
 
 **SOME STRANGENESS** — the owner's answer on whether the street's small night secrets should

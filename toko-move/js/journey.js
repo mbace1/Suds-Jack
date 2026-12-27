@@ -30,12 +30,13 @@
 //
 // Pure: no DOM, no clock, deterministic from a seed (one integer of rng state),
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
-import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=7';
+import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=8';
 import { LATE_CONTENTS } from './late.js?v=2';
 import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=5';
 import { hotFor, kindOf, policeCard, policeDue } from './goods.js?v=2';
 import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=4';
-import * as Bag from './bag.js?v=1';
+import * as Bag from './bag.js?v=2';
+import * as Box from './boxes.js?v=1';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
@@ -43,10 +44,10 @@ import { payFor } from './parcels.js?v=1';
 import { makeCard } from './modules.js?v=8';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
-import { starsOf } from './app.js?v=8';
+import { starsOf } from './app.js?v=9';
 import { CARGO } from './deliveries.js?v=28';
 import { HARD_CARDS, LAYER_IDS, COLD, INDOORS, roadSeconds, waysOf } from './hardlife.js?v=1';
-import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=9';
+import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=10';
 
 export const SHIFT_SECONDS = 75 * 60;            // 07:00–08:15, or 23:00–00:15
 // a run may name its own length (the long shift, v3.26: three hours)
@@ -157,7 +158,10 @@ const pickOf = (s, list) => list[Math.floor(rand(s) * list.length)];
 
 // what a parcel of a kind may hold: the night has its own (v4.3, late.js), one draw either way
 // (v4.4) and once the courier knows what the cold box is for, some of it is that (secrets.js)
-const inside = (s, cargo) => (s.run.skin === 'night' && LATE_CONTENTS[cargo] && [...LATE_CONTENTS[cargo], ...((s.secrets?.order | 0) >= REVEALED ? ORGANS[cargo] || [] : []), ...hotFor(s.secrets, cargo)].map(x => x[0])) || CONTENTS[cargo] || ['something'];
+const MORE = { equipment: 'hot food', fragile: 'fresh food', parts: 'market goods' };   // (v6.0) no food after eleven either: what was hidden in it is hidden in the other boxes
+const all = (table, cargo) => [...(table[cargo] || []), ...(table[MORE[cargo]] || [])];
+const lateIn = cargo => [...(LATE_CONTENTS[cargo] || []), ...(cargo === 'parts' ? LATE_CONTENTS['market goods'] : [])];
+const inside = (s, cargo) => (s.run.skin === 'night' && LATE_CONTENTS[cargo] && [...lateIn(cargo), ...((s.secrets?.order | 0) >= REVEALED ? all(ORGANS, cargo) : []), ...hotFor(s.secrets, cargo), ...(MORE[cargo] ? hotFor(s.secrets, MORE[cargo]) : [])].map(x => x[0])) || CONTENTS[cargo] || ['something'];
 // The deck a run deals (ACT1.md §5): one card a job, from the run's own tones,
 // places and weather — a card that needs a weather the shift has not got is
 // not in it, and one that has it is twice as likely; one buyer a shift.
@@ -279,49 +283,94 @@ export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory 
   if (run.kit) { s.bag = []; s.bagEur = {}; s.walks = 0; s.bagOpen = [...(run.kit.open || Bag.openIds(s.memory.bag))]; s.run.forks = null; s.run.perks = false;
     const last = run.kit.last || Object.keys(Bag.BOSSES); s.boss = { id: last[hashOf(`last:${seed}`) % last.length], gone: false };
     if (s.rivalJob === s.target - 1) s.rivalJob = -1; if (s.sealedJob === s.target - 1) s.sealedJob = -1;
-    openBag(s, 'pack'); return s; }
+    // (v6.0) who you know at the doors; a thing to pack once you have finished a shift, and on the very first one straight to the boxes
+    s.known = { ...(s.memory.doors || {}) }; s.extra = 0; s.doors = [];
+    if (!((s.memory.runs | 0) >= 1 && openBag(s, 'pack'))) boxes(net, s); return s; }
   dispatch(net, s);
   return s;
 }
 
-// ── THE BAG'S CARDS (v5.0; only on a run with `kit`) ──
-// Four of them share one state, `bag`: what to pack, what to draft between jobs, what a big job pays, what the kiosk sells.
-// The other state is `plan`: where next, a plain job, a big one, or the kiosk and then the plain one.
+// ── THE BOXES (v6.0, boxes.js; only on a run with `kit`) ──
+// `plan` is PICK A BOX, `door` is AT THE DOOR, and `bag` is the two places a thing comes from besides: what you pack
+// before you go, and the kiosk.
 const dice = s => () => rand(s);
 const bagPool = s => [...s.bagOpen, ...openedPerks(s.met || {})];
 function openBag(s, why) {
-  const big = why === 'big', kiosk = why === 'kiosk';
-  const ids = Bag.offer(s.bag, bagPool(s), dice(s), { why, n: big ? 3 : 2, detours: !!s.run.detours, gold: big ? 0.45 : kiosk ? 0.4 : 0.12 });
-  if (ids.length < (why === 'pack' || big ? 3 : 2)) return false;
+  const kiosk = why === 'kiosk', ids = Bag.offer(s.bag, bagPool(s), dice(s), { why, n: 2, detours: !!s.run.detours, gold: kiosk ? 0.4 : 0.12 });
+  if (ids.length < (why === 'pack' ? 3 : 2)) return false;
   s.bagOffer = { why, ids, prices: kiosk ? ids.map(id => (Bag.ITEMS[id].c === 'gold' ? Bag.KIOSK.gold : Bag.KIOSK.thing)) : null }; s.phase = 'bag'; return true;
 }
-// after a job: the draft (or the big job's pick), then where next
-function afterJob(net, s, big) { if (!openBag(s, big ? 'big' : 'draft')) next(net, s); }
-function next(net, s) {
-  dispatch(net, s); if (s.phase === 'end' || s.offer?.boss || s.done === 0) return;
-  // the plain job, and beside it the big one: the race or the sealed parcel on their own jobs, else one in a hurry
-  const a = s.offer, idx = jobIndex(s); let b;
-  if (a.rival || a.sealed) { b = a; dispatch(net, s, a.to, true); s.plan = [s.offer, b]; }
-  else { dispatch(net, s, a.to, true); b = s.offer; s.plan = [a, { ...b, fee: Math.round(b.fee * Bag.BIG.fee), hurry: true }]; }
-  s.plan[1].big = true; s.offer = null; s.phase = 'plan';
+// Three boxes: one near, one further, and a big one a long way off. Three places and three kinds, so it is always a
+// choice; the race and the sealed box take the big one's place on their own job. The last job is one box, known from the start.
+// Somebody halfway through their story orders again, so it can be finished; and somebody with one stop of their own
+// orders a little more than the rest, or nobody would ever meet them.
+const callOf = (s, stop) => { const who = Box.doorAt(stop), known = s.known[who] | 0; return known > 0 && known < Box.PARTS ? 3 : Box.DOORS[who]?.at.length === 1 ? 1.8 : 1; };
+function boxes(net, s) {
+  if (s.phase === 'end') return;
+  if (s.done >= s.target - 1) return lastJob(net, s);
+  const from = s.at, keys = kindsOf(s), own = keys.map(c => tableOf(net, s, c)[from]), best = Object.fromEntries([...net.nodes.keys()].map(id => [id, Math.min(...own.map(o => o[id]))]));
+  const all = [...net.nodes.keys()].filter(id => id !== from && Number.isFinite(best[id])).sort((a, b) => best[a] - best[b]), fresh = all.filter(id => !s.doors.includes(id)), reach = (s.run.reach || 20) * 60;
+  const near = s.run.board === 'short' ? fresh.slice(0, Math.max(6, Math.ceil(fresh.length / 2))) : fresh.filter(id => best[id] <= reach), pool = near.length >= 6 ? near : fresh.slice(0, 6), n = Math.floor(pool.length / 3);
+  const idx = jobIndex(s), left = [...keys];
+  s.plan = [['near', pool.slice(0, n)], ['normal', pool.slice(n, pool.length - n)], ['big', pool.slice(-n)]].map(([size, list]) => {
+    const to = weighted(s, list, id => pullOf(s.area, id) * callOf(s, id)), p = parcelTo(net, s, to, left.length ? left : keys, rand(s), Math.max(reach, best[to]));
+    if (left.includes(p.cargo)) left.splice(left.indexOf(p.cargo), 1);
+    const o = { to, cargo: p.cargo, best: p.best, contents: pickOf(s, inside(s, p.cargo)), size }, reg = regularAt(to), base = wageOf(s, o) * s.trust * (s.dayFee || 1); if (reg) o.regular = { id: reg.id, name: reg.name };
+    if (size === 'big' && idx === s.rivalJob && !s.yielded) o.rival = { eta: round10(o.best * (s.run.race?.pace || 1.2)) };
+    const fams = size === 'big' && idx === s.sealedJob ? [...new Set((net.at.get(to) || []).filter(l => l.mode === 'tram').map(l => l.family))].sort() : [];
+    if (fams.length) o.sealed = { family: fams[hashOf(`sealed:${s.seed}`) % fams.length], revealed: false };
+    o.fee = Math.round(base * (o.rival || o.sealed ? 1.5 : Box.SIZES[size].fee)); return o; });
+  s.shop = kioskOpen(s); s.offer = null; s.phase = 'plan';
 }
-const kioskOpen = s => s.score >= Bag.KIOSK.thing && bagPool(s).filter(id => !s.bag.includes(id)).length >= 3;
+// the kiosk stands in for the box in the middle: once in the middle of the shift, and any time there is a strike to talk off
+const kioskOpen = s => s.score >= Bag.KIOSK.thing && bagPool(s).filter(id => !s.bag.includes(id)).length >= 3 && (s.done === 2 || (s.done > 0 && s.strikes > 0));
+// a box's clock: its size's, unless it is a race or a sealed one, and whatever a story has bought
+// (`kit.press`: each box of the shift has that much less time than the one before)
+const pressOf = s => 1 - (s.run.kit.press || 0) * jobIndex(s);
+const clockFor = (s, o) => limitOf(s, o, (o.rival || o.sealed ? 1 : Box.SIZES[o.size].clock) * pressOf(s)) + s.extra;
 function bagCard(s) {
   const { why, ids, prices } = s.bagOffer, thing = (id, k) => ({ label: Bag.ITEMS[id].name[0], price: 0, thing: id, colour: Bag.ITEMS[id].c, ...(prices ? { cost: prices[k] } : {}), ...(Bag.ITEMS[id].c === 'gold' ? { tier: 'very' } : {}), stakes: { sure: [...(prices ? [`−€${prices[k]}`] : []), Bag.lineOf(id, s.bag)] } });
   const own = why === 'kiosk' ? ids.filter((id, k) => prices[k] <= s.score) : ids, opts = why === 'kiosk' ? ids.map(thing).filter(o => own.includes(o.thing)) : ids.map(thing);
-  if (why === 'draft') opts.push({ label: 'Keep the cash', price: 0, cash: Bag.CASH, stakes: { sure: [`+€${Bag.CASH}`] } });
   if (why === 'kiosk') { if (s.strikes > 0 && s.score >= Bag.KIOSK.coffee) opts.splice(1, opts.length - 1, { label: 'A coffee, and a deep breath', price: 0, coffee: true, cost: Bag.KIOSK.coffee, stakes: { sure: [`−€${Bag.KIOSK.coffee}`, 'a strike less'] } });
     opts.push({ label: 'Nothing today', price: 0 }); }
-  return { kind: 'bag', why, mood: why === 'draft' || why === 'kiosk' ? 'info' : 'opportunity', text: Bag.WORDS[why][0], options: opts };
+  return { kind: 'bag', why, step: why, mood: why === 'kiosk' ? 'info' : 'opportunity', text: Bag.WORDS[why][0], options: opts };
 }
 function planCard(net, s) {
-  const [a, b] = s.plan, job = o => `${o.sealed ? 'A sealed parcel' : cargoWord(o.cargo)}${o.sealed ? '' : ` → ${net.name(o.to)}`}`, limit = o => limitOf(s, o, o.hurry ? Bag.BIG.clock : 1);
-  const way = o => { if (o.sealed) return null; const total = goingTo(net, s, o.to, o.cargo).toGo(s.at); return { total, late: overBy(total, limit(o)), direct: false, limit: limit(o) }; };
-  return { kind: 'plan', mood: 'info', text: Bag.WORDS.plan[0], big: true, options: [
-    { label: job(a), price: 0, way: way(a), stakes: { sure: [`€${a.fee}`] } },
-    { label: b.rival ? `Race her: ${job(b).replace(/^./, c => c.toLowerCase())}` : job(b), price: 0, tier: 'special', way: way(b), stakes: b.rival ? { odds: `beat ${clockAt(s, s.clock + b.rival.eta)}`, win: [`€${b.fee} ×1.3`, 'and a thing'], lose: ['×0.6'] } : { sure: [`€${b.fee}`, 'and a thing', ...(b.hurry ? [`${Math.floor(limit(b) / 60)} min clock`] : [])] } },
-    kioskOpen(s) ? { label: 'The kiosk first', price: 0, kiosk: true, stakes: { sure: ['buy a thing'] } } : { label: 'Toss a coin', price: 0, stakes: { sure: [`+€${COIN_CASH}`] } }] };
+  const box = o => { const limit = clockFor(s, o), total = o.sealed ? null : goingTo(net, s, o.to, o.cargo).toGo(s.at), who = o.sealed ? null : Box.doorAt(o.to), kind = Box.BOX[o.cargo], known = who ? s.known[who] | 0 : 0;
+    const name = o.sealed ? 'A box with no address' : `${kind.short[0]} → ${net.name(o.to)}`;
+    return { label: o.rival ? `Race her: ${name.replace(/^./, c => c.toLowerCase())}` : name, price: 0, size: o.size, cargo: o.cargo, way: o.sealed ? null : { total, late: overBy(total, limit), direct: false, limit }, limit,
+      clue: Box.CLUES[o.contents]?.[0] || null, rule: kind.rule?.[0] || null, who: known ? { id: who, name: Box.DOORS[who].name, more: known < Box.PARTS } : null, ...(o.size === 'big' ? { tier: 'special' } : {}),
+      stakes: o.rival ? { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } : { sure: [`€${o.fee}`] } }; };
+  const opts = s.plan.map(box); if (s.shop) opts[1] = { label: 'The kiosk first', price: 0, kiosk: true, stakes: { sure: ['buy a thing'] } };
+  return { kind: 'plan', step: 'pick', mood: 'info', text: (s.done ? Box.DOOR_WORDS.which : Box.DOOR_WORDS.start)[0], options: opts };
 }
+// ── AT THE DOOR ── on time, they open it. A near box: a thing, or money. A further one: two things. A big one: two, and gold more often. And always: ask
+function openDoor(net, s, { size, stop, contents }) {
+  const who = Box.doorAt(stop), told = s.known[who] | 0, n = (size === 'near' ? 1 : 2) + (told >= Box.PARTS ? 1 : 0);
+  const ids = Bag.offer(s.bag, bagPool(s), dice(s), { why: 'draft', n, detours: !!s.run.detours, gold: size === 'big' ? 0.45 : size === 'near' ? 0 : 0.12 });
+  s.doorstep = { who, stop, size, contents, told, ids, cash: Box.TIP[size] }; s.phase = 'door';
+}
+function doorCard(s) {
+  const d = s.doorstep, W = Box.DOOR_WORDS, D = Box.DOORS[d.who], last = d.told === Box.PARTS - 1;
+  const opts = d.ids.map(id => ({ label: Bag.ITEMS[id].name[0], price: 0, thing: id, colour: Bag.ITEMS[id].c, ...(Bag.ITEMS[id].c === 'gold' ? { tier: 'very' } : {}), stakes: { sure: [Bag.lineOf(id, s.bag)] } }));
+  const need = d.told >= Box.PARTS ? 3 : 2; if (opts.length < need) opts.push({ label: W.tip[0], price: 0, cash: d.cash, stakes: { sure: [`+€${d.cash}`] } });
+  if (opts.length < need) opts.push({ label: 'Nothing, thank you', price: 0, stakes: null });
+  if (d.told < Box.PARTS) opts.push({ label: (d.told ? W.again : W.ask)[0], price: 0, ask: true, part: d.told + 1, tier: 'special', stakes: { sure: [last ? W.last[0] : W.minutes[0]] } });
+  return { kind: 'door', step: 'door', who: d.who, mood: 'opportunity', at: null, text: `${d.told ? D.name : D.who[0]}. Inside: ${d.contents}.`, options: opts };
+}
+function atTheDoor(net, s, out, opt) {
+  const d = s.doorstep;
+  if (opt.thing) take(s, out, opt.thing);
+  else if (opt.cash) { s.score += opt.cash; out.cash = opt.cash; }
+  else if (opt.ask) { const part = d.told + 1, W = Box.DOOR_WORDS, chips = [];
+    s.known[d.who] = part; s.keep.doors = { ...(s.keep.doors || {}), [d.who]: part }; out.told = { who: d.who, part };
+    if (part < Box.PARTS) { s.extra = Box.ASK_TIME; chips.push(W.minutes[0]); }
+    else { const id = Bag.LATER.find(x => !s.bagOpen.includes(x)); if (id) { s.bagOpen.push(id); out.opened = { thing: id, name: Bag.ITEMS[id].name[0] }; if (!s.bag.includes(id)) take(s, out, id); } else { s.score += Box.NOTHING_LEFT; chips.push(`+€${Box.NOTHING_LEFT}`); } }
+    earn(s, out, { on: 'people' });
+    out.reveal = { say: Box.DOORS[d.who].story[part - 1][0], chips, how: 'sure', odds: null }; }
+  s.doorstep = null; boxes(net, s); return out;
+}
+const take = (s, out, id) => { s.bag.push(id); Bag.ITEMS[id].apply?.(s); if (Bag.ITEMS[id].met) PERKS[id].apply(s); out.thing = id; };
 // what the bag pays for a thing that was done: on the run's money, on the item's own count, and on what the screen shows
 function earn(s, out, ev) {
   if (!s.bag?.length) return 0; const list = Bag.pays(s, ev); if (ev.on === 'walk') s.walks++;
@@ -330,7 +379,7 @@ function earn(s, out, ev) {
 }
 // a way there, as the bag sees it
 const wayEvent = (s, o) => o.kind === 'walk' ? { on: 'walk', door: !s.detour?.on && o.to === s.job?.to } : o.kind === 'ride' ? { on: 'ride', mode: o.line.mode, sec: o.ride ?? o.sec ?? 0, nth: s.job?.rides || 0 } : null;
-const layer = (s, o) => (s.job?.boss === 'cake' && (s.job.hops || 0) > 0 && (o.kind === 'walk' || o.kind === 'ride') ? Math.min(Bag.BOSSES.cake.change, s.job.fee) : 0);
+const layer = (s, o) => (s.job?.boss === 'swan' && (s.job.hops || 0) > 0 && (o.kind === 'walk' || o.kind === 'ride') ? Math.min(Bag.BOSSES.swan.change, s.job.fee) : 0);
 export const bagFor = (s, o) => { const e = s.bag && s.job && o ? wayEvent(s, o) : null; return e ? Bag.total(Bag.pays(s, e)) - layer(s, o) : 0; };
 
 // ── A SIDE TRACK IS A PLACE ON THE MAP (v4.0; only on a run with `detours`) ──
@@ -436,6 +485,8 @@ export function marchFamilies(net) {
 export const strikesOf = run => run?.mission ? STRIKES : (run?.strikes || 0);
 export const halted = (s, fam) => !!s.halt && !s.halt.lifted && s.halt.family === fam && s.clock >= s.halt.from && s.clock < s.halt.until;
 
+// what a run carries: its own list (HARD LIFE's is food), else every kind of box
+const kindsOf = s => (s.run.cargo?.length ? s.run.cargo : Box.KINDS);
 // A job offer from where the courier stands: a destination a run can carry
 // (EASY: one of the nearer ones), a parcel from the run's pool, and what is
 // inside it, which nobody tells you.
@@ -465,7 +516,7 @@ function lastJob(net, s) {
 function dispatch(net, s, notTo = null, plain = false) {
   if (s.boss && !s.boss.gone && s.done === s.target - 1) return lastJob(net, s);
   if (s.run.mission) return missionDispatch(net, s);
-  const from = s.at, keys = s.run.cargo?.length ? s.run.cargo : Object.keys(CARGO), reach = s.run.board === 'short' ? Infinity : (s.run.reach || 20) * 60;
+  const from = s.at, keys = kindsOf(s), reach = s.run.board === 'short' ? Infinity : (s.run.reach || 20) * 60;
   // how far a drop is: the best any of the run's parcels can do
   const own = keys.map(c => tableOf(net, s, c)[from]), best = Object.fromEntries([...net.nodes.keys()].map(id => [id, Math.min(...own.map(o => o[id]))]));
   const cands = [...net.nodes.keys()].filter(id => id !== from && id !== notTo && Number.isFinite(best[id]) && !s.been?.includes(id));   // `been`: HARD LIFE never sends you to a door twice
@@ -509,7 +560,7 @@ function missionOffer(net, s, st, to, from) {
   if (!to || to === from) to = st.to.find(t => t !== from) || [...net.nodes.keys()].find(t => t !== from);
   // its parcel must be able to get there: another of the step's drops, else another parcel
   if (!Number.isFinite(tableOf(net, s, st.cargo)[from][to])) to = st.to.find(t => t !== from && Number.isFinite(tableOf(net, s, st.cargo)[from][t])) || to;
-  const kinds = Object.keys(CARGO), { cargo, best } = parcelTo(net, s, to, kinds, (kinds.indexOf(st.cargo) + 0.5) / kinds.length);
+  const kinds = Box.KINDS, { cargo, best } = parcelTo(net, s, to, kinds, (kinds.indexOf(st.cargo) + 0.5) / kinds.length);
   const o = { to, cargo, best, contents: pickOf(s, inside(s, cargo)), brief: st.brief.replace('{stop}', net.name(to)), step: st };
   o.fee = Math.round(feeOf(o) * s.trust * (s.dayFee || 1));
   const reg = regularAt(to); if (reg) o.regular = { id: reg.id, name: reg.name };
@@ -644,7 +695,7 @@ export function optionLabel(net, o) {
   if (o.kind === 'bike') return `A cargo bike's lift to ${net.name(o.to)}`;
   if (o.kind === 'walk') return `Walk to ${net.name(o.to)}`;
   // the family ("4"), not the variant HSL runs under it ("4H", "4T")
-  return `${o.line.mode === 'metro' ? 'Metro' : (o.line.family || o.line.label)} to ${net.name(o.to)}`;
+  return `${o.line.mode === 'metro' ? 'Metro' : `Tram ${o.line.family || o.line.label}`} to ${net.name(o.to)}`;
 }
 
 // ── the stakes, as the button shows them (ACT1.md §3) ─────────────────────
@@ -682,28 +733,30 @@ export const STATES = {
   errand:   { card: "a mission's job: take it, slow, or express (or race her)",
     holds: s => !s.job && !!s.offer?.brief, next: ['story', 'route', 'halt', 'end'] },
   story:    { card: 'a story card at the stop, aboard or on foot',
-    holds: s => !!s.job && !!s.pending?.card, next: ['route', 'halt', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'end'] },
+    holds: s => !!s.job && !!s.pending?.card, next: ['route', 'halt', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'door', 'end'] },
   halt:     { card: 'a line is halted here: find another way, wait it out, or a taxi',
-    holds: s => !!s.job && !!s.halt, next: ['route', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'end'] },
+    holds: s => !!s.job && !!s.halt, next: ['route', 'story', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'door', 'end'] },
   route:    { card: 'where to go from this stop: two ways and a third',
-    holds: s => !!s.job && Array.isArray(s.options), next: ['route', 'story', 'halt', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'end'] },
+    holds: s => !!s.job && Array.isArray(s.options), next: ['route', 'story', 'halt', 'place', 'perk', 'dispatch', 'fork', 'errand', 'bag', 'plan', 'door', 'end'] },
   detour:   { card: 'an errand somewhere else, for money: no, yes, or all of it',
     holds: s => !!s.job && !!s.run.detours && !!s.detour && !s.detour.on && s.detour.to !== s.at, next: ['route', 'halt'] },
   place:    { card: 'at the pin: take the money and go, stay for more, or risk the parcel',
-    holds: s => !!s.job && !!s.detour?.on && s.at === s.detour.to, next: ['route', 'halt', 'dispatch', 'fork', 'plan', 'end'] },
+    holds: s => !!s.job && !!s.detour?.on && s.at === s.detour.to, next: ['route', 'halt', 'dispatch', 'fork', 'plan', 'door', 'end'] },
   perk:     { card: 'between jobs: one of two perks, or the cash',
     holds: s => !s.job && s.perkOffer?.length === 2, next: ['dispatch', 'fork', 'errand', 'end'] },
   // (v5.0) a run with a bag: `perk`, `fork` and most of `dispatch` give way to these two
   bag:      { card: 'a thing for the bag: packed, drafted, won or bought',
-    holds: s => !!s.bag && !s.job && s.bagOffer?.ids.length >= 2, next: ['bag', 'dispatch', 'plan', 'end'] },
-  plan:     { card: 'where next: a plain job, a big one, or the kiosk',
-    holds: s => !!s.bag && !s.job && s.plan?.length === 2, next: ['bag', 'detour', 'story', 'route', 'halt', 'end'] },
+    holds: s => !!s.bag && !s.job && s.bagOffer?.ids.length >= 2, next: ['dispatch', 'plan', 'end'] },
+  plan:     { card: 'pick a box: one near, one ordinary (or the kiosk), one that pays most and has least time',
+    holds: s => !!s.bag && !s.job && s.plan?.length === 3, next: ['bag', 'plan', 'detour', 'story', 'route', 'halt', 'end'] },
+  door:     { card: 'they open it: a thing, the money, or their story',
+    holds: s => !!s.bag && !s.job && !!Box.DOORS[s.doorstep?.who], next: ['plan', 'dispatch', 'end'] },
   end:      { card: null, holds: () => true, next: [] },
 };
 // Which state a run is in: the precedence card() always had, written once.
 export function stateOf(s) {
   if (s.phase === 'end') return 'end';
-  if (['perk', 'detour', 'place', 'bag', 'plan'].includes(s.phase)) return s.phase;
+  if (['perk', 'detour', 'place', 'bag', 'plan', 'door'].includes(s.phase)) return s.phase;
   if (s.phase === 'dispatch') return s.fork ? 'fork' : s.offer?.brief ? 'errand' : 'dispatch';
   if (s.pending) return 'story';
   return s.phase === 'halt' ? 'halt' : 'route';
@@ -733,16 +786,24 @@ const limitOf = (s, o, clock = 1) => Math.round(o.best * GRACE * (s.run.deadline
 // would get, and the time to the drop as the city runs now
 const expressWay = (net, s, o) => { if (!s.run.detours || o.sealed) return null; const limit = limitOf(s, o, expressOf(s).clock), total = goingTo(net, s, o.to, o.cargo).toGo(s.at); return { total, late: overBy(total, limit), direct: false, limit }; };
 const thirdDispatch = (o, s, net) => o.rival ? { label: 'Buy her a coffee', price: 30, tier: 'special', stakes: { sure: [`−€${COFFEE}`, 'no race'] } }
-  : (w => ({ label: 'Take it, express', price: 0, tier: 'special', ...(w ? { way: w } : {}), stakes: { sure: [`€${Math.round(o.fee * expressOf(s).fee)}${s.run.detours ? ' or nothing' : ''}`, ...(w ? [`${Math.floor(w.limit / 60)} min clock`, `${mins(w.total)} to the drop`] : [`clock ×${expressOf(s).clock}`])] } }))(expressWay(net, s, o));
+  : (w => ({ label: 'Promise it faster', price: 0, tier: 'special', ...(w ? { way: w } : {}), stakes: { sure: [`€${Math.round(o.fee * expressOf(s).fee)}${s.run.detours ? ' or nothing' : ''}`, ...(w ? [`${Math.floor(w.limit / 60)} min clock`, `${mins(w.total)} to the drop`] : [`clock ×${expressOf(s).clock}`])] } }))(expressWay(net, s, o));
 const eligible = (c, s) => c.options.filter(o => !o.needs || o.needs === s.job?.cargo).slice(0, 3);
 // The card the run is showing now. Every card is the same shape: a mood, one
 // line, and up to two buttons, each with its price in time and its stakes.
 export function card(net, s) { const st = stateOf(s), c = cardFor(net, s, st); if (!c) return c; c.state = st;
+  // (v6.0) which step of the job this is, in words (boxes.js STEPS), and which box: every card says both
+  c.step ||= c.boss ? 'last' : ({ dispatch: 'pick', fork: 'pick', errand: 'pick', detour: 'favour', place: 'errand', halt: 'halt', perk: 'perk', story: s.pending?.thenArrive ? 'event' : 'stop', route: s.detour?.on ? 'errand' : 'way' })[st];
+  c.nth = Math.min(s.target, jobIndex(s) + (st === 'door' ? 0 : 1)); c.of = s.run.endless ? null : s.target;
+  if (c.kind === 'dispatch' && !c.fork) timed(net, s, c);
   // the shift's first job carries the kind of day it is (v3.23), above its line
-  if ((st === 'dispatch' || st === 'fork') && s.done + s.sold + s.skips === 0 && !c.at) { const l = [dayLine(s.day), AREAS[s.area]?.line].filter(Boolean).join(' · ');
+  if ((st === 'dispatch' || st === 'fork' || st === 'plan') && s.done + s.sold + s.skips === 0 && !c.at) { const l = [dayLine(s.day), AREAS[s.area]?.line].filter(Boolean).join(' · ');
     if (l) { c.at = l; c.day = s.day; c.area = s.area; }
     if (s.run.rent) { c.at = `Moped rent −€${s.run.rent}`; c.day = 'moped'; } }
   return c; }
+// an offer's buttons say how far it is and how long there is: the same two numbers whichever way you take it
+function timed(net, s, c) { const o = s.offer, total = o.sealed ? null : goingTo(net, s, o.to, o.cargo).toGo(s.at);
+  for (const x of c.options) { if (x.skip) continue; const k = /more time/.test(x.label) ? SLOW.clock : /faster/.test(x.label) ? expressOf(s).clock : 1, limit = Math.round(limitOf(s, o, k) * (o.boss === 'mayor' ? Bag.BOSSES.mayor.clock : 1));
+    x.limit = limit; if (total != null) x.way = { total, late: overBy(total, limit), direct: false, limit }; } }
 // The draft's third button (v3.24): a perk drawn for this shift, as a special,
 // while one is left to take; else the cash
 function perkThird(s) {
@@ -755,24 +816,25 @@ function cardFor(net, s, st) {
   if (st === 'end') return null;
   if (st === 'bag') return bagCard(s);
   if (st === 'plan') return planCard(net, s);
-  if (st === 'perk') return { kind: 'perk', mood: 'opportunity', text: s.run.moped ? `Job ${s.done} of ${s.target} done. Put something on.` : s.run.endless ? `Job ${s.done} done. Pick one for the rest of the shift.` : `Job ${s.done} of ${s.target} done. Pick one for the rest of the ${s.run.mission ? 'errand' : 'shift'}.`,
+  if (st === 'door') return doorCard(s);
+  if (st === 'perk') return { kind: 'perk', mood: 'opportunity', text: s.run.moped ? `Job ${s.done} of ${s.target} done. Put something on.` : s.run.endless ? `Box ${s.done} delivered. Pick one for the rest of the shift.` : `Box ${s.done} of ${s.target} delivered. Pick one for the rest of the ${s.run.mission ? 'errand' : 'shift'}.`,
     options: [...s.perkOffer.map(id => ({ label: PERKS[id].name, price: 0, perk: id, stakes: { sure: [PERKS[id].line] } })), perkThird(s)] };
-  if (st === 'fork') return { kind: 'dispatch', mood: MOODS_FOR.dispatch, text: s.run.mission ? 'Two errands for the next job. Pick one.' : 'Two jobs come in at once. Pick one.', mission: !!s.run.mission, fork: true,
+  if (st === 'fork') return { kind: 'dispatch', mood: MOODS_FOR.dispatch, text: s.run.mission ? 'Two errands for the next job. Pick one.' : 'Two boxes come in at once. Pick one.', mission: !!s.run.mission, fork: true,
     options: [...s.fork.map(o => ({ label: `${cargoWord(o.cargo)} → ${net.name(o.to)}`, price: 0, stakes: { sure: [`€${o.fee}`] } })), { label: 'Toss a coin', price: 0, tier: 'special', stakes: { sure: [`+€${COIN_CASH}`] } }] };
   if (st === 'errand') { const o = s.offer;
     return { kind: 'dispatch', mood: o.rival ? 'warning' : MOODS_FOR.dispatch, text: o.rival ? `${o.brief} The other courier wants it too.` : o.brief, fee: o.fee, mission: true, sealed: !!o.sealed, rival: !!o.rival,
       options: [{ label: o.rival ? 'Race her' : 'Take it', price: 0, stakes: o.rival ? { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } : { sure: [`€${o.fee}`] } },
-        { label: 'Take it slow', price: 0, stakes: { sure: [`€${Math.round(o.fee * SLOW.fee)}`, `clock ×${SLOW.clock}`] } }, thirdDispatch(o, s, net)] }; }
+        { label: 'Ask for more time', price: 0, stakes: { sure: [`€${Math.round(o.fee * SLOW.fee)}`, `clock ×${SLOW.clock}`] } }, thirdDispatch(o, s, net)] }; }
   if (st === 'dispatch') { const o = s.offer;
     if (o.boss) { const B = Bag.BOSSES[o.boss], express = thirdDispatch(o, s, net);
       return { kind: 'dispatch', mood: 'warning', boss: o.boss, at: 'The last job', text: `${B.name[0]}, for ${net.name(o.to)}. ${B.rule[0]}`, fee: o.fee, rival: !!o.rival, options: o.rival
         ? [{ label: 'Race her', price: 0, stakes: { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×${Bag.RACE.won}`], lose: [`×${Bag.RACE.lost}`] } }, { label: 'Let her go first', price: 0, stakes: { sure: [`€${Math.round(o.fee * 0.6)}`] } }, express]
-        : [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Take it slow', price: 0, stakes: { sure: [`€${Math.round(o.fee * SLOW.fee)}`, `clock ×${SLOW.clock}`] } }, express] }; }
-    const base = o.sealed ? 'A sealed parcel. No address, only a sticker.' : o.regular ? `${cargoWord(o.cargo)} for ${o.regular.name} at ${net.name(o.to)}.` : `${cargoWord(o.cargo)} for ${net.name(o.to)}.`;
+        : [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Ask for more time', price: 0, stakes: { sure: [`€${Math.round(o.fee * SLOW.fee)}`, `clock ×${SLOW.clock}`] } }, express] }; }
+    const base = o.sealed ? 'A box with no address, only a sticker.' : o.regular ? `${cargoWord(o.cargo)} for ${o.regular.name} at ${net.name(o.to)}.` : `${cargoWord(o.cargo)} for ${net.name(o.to)}.`;
     if (o.rival) return { kind: 'dispatch', mood: 'warning', text: `${base} The other courier wants it too.`, fee: o.fee, rival: true,
       options: [{ label: 'Race her', price: 0, stakes: { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } }, { label: 'Let her have it', price: REROLL_S, skip: true, stakes: { sure: ['−0.1 ★'] } }, thirdDispatch(o, s, net)] };
     return { kind: 'dispatch', mood: MOODS_FOR.dispatch, text: base, fee: o.fee, sealed: !!o.sealed,
-      options: [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Skip it', price: REROLL_S, skip: true, stakes: { sure: ['−0.1 ★'] } }, thirdDispatch(o, s, net)] }; }
+      options: [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Ask for another', price: REROLL_S, skip: true, stakes: { sure: ['−0.1 ★'] } }, thirdDispatch(o, s, net)] }; }
   if (st === 'detour' || st === 'place') return detourCard(net, s, st);
   if (st === 'story') { const c = s.pending.card;
     return { kind: 'story', id: c.id, mood: c.mood || 'info', text: fill(s, c.text), where: c.where, tram: c.tram || null, sale: !!c.sale, ...(c.secret ? { secret: c.secret } : {}), ...(c.icon ? { icon: c.icon } : {}), ...(c.mob ? { mob: true } : {}), ...(c.police ? { police: true } : {}),
@@ -785,12 +847,12 @@ function cardFor(net, s, st) {
   // one is always a way on, so the card never strands the courier
   const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, ...(waits(net, s, o) ? { mob: true } : {}), way: wayOf(s, o), ...(s.bag ? { bag: bagFor(s, o) } : {}), tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'moped' ? null : o.kind === 'bike' ? { sure: ['free'] } : o.kind === 'back' ? { sure: [`${mins(o.total)} to the drop`, `no €${s.detour.cut}`] } : null }))
     : [{ label: 'Wait for the next one', price: STUCK_S, way: wayOf(s, { to: null, total: STUCK_S + goingTo(net, s).after(s.at, STUCK_S) }), stakes: null }];
-  const text = s.detour?.on && s.detour.fresh ? fill(s, detourOf(s).word) : s.detour?.on ? `${detourOf(s).short}: ${s.detour.toName}. Then ${s.job.toName}.` : s.job.sealed && !s.job.sealed.revealed ? `A sealed parcel. Ride the ${s.job.sealed.family}.` : `${cargoWord(s.job.cargo)} for ${net.name(s.job.to)}.`;
+  const text = s.detour?.on && s.detour.fresh ? fill(s, detourOf(s).word) : s.detour?.on ? `${detourOf(s).short}: ${s.detour.toName}. Then ${s.job.toName}.` : s.job.sealed && !s.job.sealed.revealed ? `No address, only a sticker. Ride the ${s.job.sealed.family}.` : `How do you get to ${net.name(s.job.to)}?`;
   return { kind: 'route', mood: MOODS_FOR.route, at: net.name(s.at), text, options };
 }
 export const shady = job => !!job && (!!kindOf(job.contents) || ORGAN_SET.has(job.contents));   // what the police would keep
 const ORGAN_SET = new Set(Object.values(ORGANS).flat().map(x => x[0]));
-export const cargoWord = c => ({ documents: 'Documents', 'hot food': 'Hot food', parts: 'Parts', fragile: 'Something fragile', equipment: 'Equipment', express: 'An express parcel', 'fresh food': 'Fresh food', 'market goods': 'Market goods' })[c] || 'A parcel';
+export const cargoWord = c => Box.BOX[c]?.word[0] || ({ 'hot food': 'Hot food', 'fresh food': 'Fresh food', 'market goods': 'Market goods' })[c] || 'A parcel';
 
 // ── what a choice does ─────────────────────────────────────────────────────
 // Returns what happened, for the screen to act out: a hop to ride or walk, a
@@ -817,12 +879,12 @@ function apply(net, s, e, how, odds = null) {
     // without it a sale was free money on any clock with room in it
     s.score += e.sell; s.sold++; s.streak = 0; if (s.run.detours) strike(s); else s.trust = Math.round(s.trust * SALE_TRUST * 1000) / 1000;   // on a run with side tracks a sold parcel is a strike instead
     s.seen.push({ contents: s.job.contents, how: 'sold' }); r.sold = { contents: s.job.contents, cash: e.sell, trust: s.trust };
-    s.job = null; s.options = null; if (s.run.detours) s.detour = null; if (s.phase !== 'end') (s.bag ? next : dispatch)(net, s);
+    s.job = null; s.options = null; if (s.run.detours) s.detour = null; if (s.phase !== 'end') (s.bag ? boxes : dispatch)(net, s);
   }
   if (e.lost && s.job && s.mods.found) { s.mods.found = 0; r.say = FOUND; r.chips = ['parcel back']; r.found = true; return r; }   // the dog's nose, once
   if (e.lost && s.job) {                                   // the parcel is gone, and the job with it
     s.lost++; s.streak = 0; s.seen.push({ contents: s.job.contents, how: 'lost' }); r.lost = { contents: s.job.contents };
-    s.job = null; s.detour = null; s.options = null; if (s.phase !== 'end') { strike(s); if (s.phase !== 'end') (s.bag ? next : dispatch)(net, s); }
+    s.job = null; s.detour = null; s.options = null; if (s.phase !== 'end') { strike(s); if (s.phase !== 'end') (s.bag ? boxes : dispatch)(net, s); }
   }
   return r;
 }
@@ -850,8 +912,8 @@ export function lineOf(s) {
   return { stops, marks };
 }
 // a job taken: its fee, its clock, and the first moment of it
-function takeJob(net, s, out, { fee = 1, clock = 1, all = false } = {}) {
-  s.job = { ...s.offer, fee: Math.round(s.offer.fee * fee), startedAt: s.clock, limit: limitOf(s, s.offer, clock), mult: 1, known: false, toName: net.name(s.offer.to), ...(all ? { express: true } : {}) }; s.offer = null;
+function takeJob(net, s, out, { fee = 1, clock = 1, all = false, limit = null } = {}) {
+  s.job = { ...s.offer, fee: Math.round(s.offer.fee * fee), startedAt: s.clock, limit: limit ?? limitOf(s, s.offer, clock), mult: 1, known: false, toName: net.name(s.offer.to), ...(all ? { express: true } : {}) }; s.offer = null;
   if (!s.job.rival) delete s.job.rival;
   if (s.job.rival) s.job.rival.until = s.clock + s.job.rival.eta;
   if (s.bag) { s.job.rides = 0; s.job.hops = 0; if (out.express) s.job.hot = true; if (s.job.boss) s.boss.gone = true; if (s.job.boss === 'mayor') s.job.limit = Math.round(s.job.limit * Bag.BOSSES.mayor.clock); }
@@ -864,15 +926,15 @@ function step(net, s, i) {
   s.log.push({ at: s.clock, kind: c.kind, label: opt.label, price: opt.price });
   if (c.kind === 'bag') { const why = s.bagOffer.why;
     if (opt.cost) { s.score -= opt.cost; out.cost = opt.cost; }
-    if (opt.thing) { s.bag.push(opt.thing); Bag.ITEMS[opt.thing].apply?.(s); if (Bag.ITEMS[opt.thing].met) PERKS[opt.thing].apply(s); out.thing = opt.thing; }
-    else if (opt.coffee) { s.strikes--; out.coffee = true; } else if (opt.cash) { s.score += opt.cash; out.cash = opt.cash; }
+    if (opt.thing) take(s, out, opt.thing);
+    else if (opt.coffee) { s.strikes--; out.coffee = true; }
     out.why = why; s.bagOffer = null;
-    if (why === 'pack') dispatch(net, s); else if (why === 'kiosk') s.phase = 'dispatch'; else next(net, s);
+    if (why === 'kiosk') { s.phase = 'plan'; s.shop = false; } else boxes(net, s);
     return out; }
-  if (c.kind === 'plan') { let k = i; const [a, b] = s.plan;
-    if (i === 2 && opt.kiosk) { s.plan = null; s.offer = a; out.kiosk = true; if (!openBag(s, 'kiosk')) s.phase = 'dispatch'; return out; }
-    if (i === 2) { k = Math.floor(rand(s) * 2); s.score += COIN_CASH; out.coin = k; }
-    s.offer = k ? b : a; s.plan = null; out.kind = 'dispatch'; return takeJob(net, s, out, { clock: k && b.hurry ? Bag.BIG.clock : 1, all: !!(k && b.hurry) }); }
+  if (c.kind === 'plan') {
+    if (opt.kiosk) { out.kiosk = true; if (!openBag(s, 'kiosk')) s.shop = false; return out; }
+    const o = s.plan[i], limit = clockFor(s, o); s.offer = o; s.plan = null; s.extra = 0; out.kind = 'dispatch'; out.box = o.size; return takeJob(net, s, out, { limit }); }
+  if (c.kind === 'door') return atTheDoor(net, s, out, opt);
   if (c.kind === 'dispatch') {
     // a fork chosen: that errand is the job, and its event takes the job's card slot
     let fee = 1, clock = 1;
@@ -942,8 +1004,8 @@ function step(net, s, i) {
   // the weather's stakes on a walk land on the way
   if (hop.risk && !s.mods?.dry) { const { e, how } = roll(s, hop); out.reveal = apply(net, s, e, how, hop.risk.odds); if (how === 'win') earn(s, out, { on: 'win' }); if (s.phase === 'end') return out; }
   // a card that happens aboard (or on foot) plays out before the doors open
-  const due = hop.kind === 'moped' ? dueCard(s, 'road') : hop.kind === 'walk' || hop.kind === 'ride' ? dueCard(s, hop.kind === 'walk' ? 'walking' : 'aboard') : null;   // a lift is too quick for a story
-  if (due) { s.pending = { card: due.card, thenArrive: true }; s.used.add(due.card.id); out.story = true; return out; }
+  const where = hop.kind === 'walk' ? 'walking' : 'aboard', due = hop.kind === 'moped' ? dueCard(s, 'road') : hop.kind === 'walk' || hop.kind === 'ride' ? dueCard(s, where) || onTheWay(s, where) : null;   // a lift is too quick for a story
+  if (due) { s.pending = { card: due.card, thenArrive: true }; s.used.add(due.card.id); s.job.met = true; out.story = true; return out; }
   return arrive(net, s, out);
 }
 
@@ -962,7 +1024,7 @@ function arrive(net, s, out) {
     let pay = s.job.fee;
     if (late) { s.late++; s.streak = 0; pay *= s.job.express ? 0 : 0.5; }   // express on a run with detours is all or nothing
     else { s.streak++; s.bestStreak = Math.max(s.bestStreak, s.streak); if (!s.run.pay) pay *= 1 + 0.25 * Math.min(4, s.streak - 1); }
-    pay = pay * s.job.mult;
+    pay = pay * s.job.mult; const row = !late && !s.run.pay && s.streak > 1 ? { n: s.streak, eur: Math.round(pay - s.job.fee * s.job.mult) } : null;
     // the race (the rival), the regular's tip and standing, the sealed note
     let race = null, tip = 0;
     if (s.job.rival) { race = s.clock <= s.job.rival.until ? 'won' : 'lost'; pay *= s.job.boss ? Bag.RACE[race] : race === 'won' ? 1.3 : 0.6; }
@@ -973,8 +1035,8 @@ function arrive(net, s, out) {
     pay = Math.max(0, Math.round(pay)) + tip;
     if (s.run.moped) s.been = [...(s.been || []), s.at];
     s.score += pay; s.done++; s.results.push(late ? 'late' : 'ok'); s.seen.push({ contents: s.job.contents, how: 'delivered' });
-    out.delivered = { to: s.job.to, late, over: Math.max(0, took - s.job.limit), took, pay, contents: s.job.contents, mult: s.job.mult, race, eta: s.job.rival?.eta ?? null, tip, regular: s.job.regular?.name || null, sealed: !!s.job.sealed };
-    const { big, boss } = s.job, won = !late && race !== 'lost';
+    out.delivered = { to: s.job.to, late, over: Math.max(0, took - s.job.limit), took, pay, contents: s.job.contents, mult: s.job.mult, race, eta: s.job.rival?.eta ?? null, tip, regular: s.job.regular?.name || null, sealed: !!s.job.sealed, row };
+    const { size, boss } = s.job, big = size === 'big', won = !late && race !== 'lost';
     if (s.bag) { const e = { on: 'drop', late, left: s.job.limit - took, hot: !!(s.job.hot || big || race), nth: s.done, strikes: s.strikes, stars: starsOf(out.delivered) }, at = out.bag?.length || 0, n = earn(s, out, e); if (n) { out.delivered.bag = n; out.delivered.pops = out.bag.splice(at); }
       if (boss) { s.boss.beat = won; out.delivered.boss = boss; out.delivered.beat = won; } }
     if (s.halt && s.halt.startDone != null && s.done >= s.halt.startDone + s.halt.recoverJobs) s.halt.lifted = true;
@@ -984,8 +1046,9 @@ function arrive(net, s, out) {
     const maxStrikes = strikesOf(s.run);
     if (maxStrikes && late && ++s.strikes >= maxStrikes) { s.phase = 'end'; s.failed = true; out.end = true; out.failed = true; out.delivered.strike = s.strikes; return out; }
     if (maxStrikes && late) out.delivered.strike = s.strikes;
+    if (s.bag && s.done < s.target) out.delivered.door = !late;
     if (s.done >= s.target) { s.phase = 'end'; out.end = true; return out; }
-    if (s.bag) { afterJob(net, s, big && won); return out; }
+    if (s.bag) { s.doors.push(s.at); if (late) boxes(net, s); else openDoor(net, s, { size: size || 'normal', stop: s.at, contents: out.delivered.contents }); return out; }
     // between a mission's jobs, the draft: two of the pool you do not have yet
     if (s.run.mission || s.run.perks) { const pool = [...new Set([...(s.run.perkPool || perkPool(0)), ...openedPerks(s.met)])].filter(p => !s.perks.includes(p));
       // (v3.30) a trade-off the long shift opened is never the first button beside a plain perk:
@@ -1009,7 +1072,7 @@ function nextMoment(net, s, out, phase, skipStory = false) {
       s.phase = 'detour'; return out; } }
   if (s.halt && !s.halt.lifted && s.halt.startDone == null && s.clock >= s.halt.from) s.halt.startDone = s.done;
   if (s.halt && !s.haltSeen && halted(s, s.halt.family) && (net.at.get(s.at) || []).some(l => l.family === s.halt.family)) { s.phase = 'halt'; return out; }
-  if (!skipStory) { const due = dueCard(s, 'stop'); if (due) { s.pending = { card: due.card.police ? policeCard(shady(s.job)) : due.card }; s.used.add(due.card.id); return out; } }
+  if (!skipStory && !(s.bag && out.kind === 'dispatch' && !owns(dueCard(s, 'stop')))) { const due = dueCard(s, 'stop'); if (due) { if (s.bag) s.job.met = true; s.pending = { card: due.card.police ? policeCard(shady(s.job)) : due.card }; s.used.add(due.card.id); return out; } }
   s.options = routeOptions(net, s); lastWord(s);
   return out;
 }
@@ -1017,7 +1080,20 @@ function nextMoment(net, s, out, phase, skipStory = false) {
 // The n-th story card belongs to the n-th job and happens at the first moment
 // of that job whose place is its own (a stop, aboard, on foot) and whose
 // parcel it wants; a card that needs a job waits until there is one.
+// (v6.0; owner: "it's also a lot about what can happen while traveling the city") on a run of boxes something happens on
+// the way of every one of them, and once: the job's own card if this is its place, or if it waits at the change ahead,
+// else one of the written ones for a ride or a walk, else one made up on the spot. Only what is a story of its own
+// (a step of an arc, a sealed box, somebody you helped) still stops you before you have left.
+const owns = d => !!d && !!(d.card.arc || d.card.sealed || CALLBACK_CARDS.has(d.card));
+const CALLBACK_CARDS = new Set([...Object.values(CALLBACKS), ...Object.values(MISSION_CALLBACKS)]);
+function onTheWay(s, place) {
+  if (!s.bag || !s.job || s.job.met || (s.at !== s.job.to && dueCard(s, 'stop'))) return null;
+  const tones = s.run.tones || { fun: 1 }, h = hashOf(`way:${s.seed}:${jobIndex(s)}`), fits = c => c.where === place && !c.sale && !c.arc && !s.used.has(c.id) && !s.deck.some(d => d.card.id === c.id) && (!c.weather || c.weather.includes(s.weather)) && (!c.cargo || c.cargo.includes(s.job.cargo)) && c.tone.some(t => tones[t]);
+  const written = h % 2 ? CARDS.filter(fits) : [], made = () => makeCard(`${s.seed}:${jobIndex(s)}:way`, { places: [place], weather: s.weather, tones, boost: DAYS[s.day]?.boost }, [...s.used].map(id => /^m:[^.]+\.([^.]+)/.exec(id)?.[1]).filter(Boolean));
+  const card = written.length ? written[(h >>> 3) % written.length] : made(); return card && !s.used.has(card.id) ? { card } : null;
+}
 function dueCard(s, place) {
+  if (s.bag && s.job?.met) return s.deck.find(d => !s.used.has(d.card.id) && d.job <= jobIndex(s) && owns(d) && (d.card.where === place || d.card.where === 'any') && (!d.card.sealed || isSealed(s))) || null;
   return s.deck.find(d => !s.used.has(d.card.id) && d.job <= jobIndex(s) && s.job && (d.card.where === place || d.card.where === 'any') && (!d.card.sealed || isSealed(s))
     && (!d.card.police || (!isSealed(s) && !s.job.rival && (shady(s.job) || jobIndex(s) >= s.target - 1)))
     && (!d.card.cargo || d.card.cargo.includes(s.job.cargo))) || null;

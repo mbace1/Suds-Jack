@@ -58,7 +58,7 @@ ok(MISSIONS.every(m => missionRun(BY_ID.easy, m, 2).perkPool.every(p => PERK_ORD
 { const st = mem(); record('easy', { delivered: 3, target: 3, late: 0, score: 10 }, st);
   const a = record('long', { delivered: 6, target: 99 }, st), b = record('long', { delivered: 11, target: 99 }, st), c = record('long', { delivered: 7, target: 99 }, st);
   ok(a.starsWas === 0 && a.stars === 1 && b.starsWas === 1 && b.stars === 2 && c.starsWas === 2 && c.stars === 1 && loadRuns(st).long.stars === 2, 'a finish says what it had before, so the end card names only what is new; stars are kept, never lost'); }
-ok(longShare({ results: ['ok', 'ok', 'late', 'ok', 'ok'], score: 88, stars: 1, perks: ['Nerve'] }, 'https://x') === 'Toko Move · The Long Shift · 5 jobs ★☆☆\n🟩🟩🟨🟩🟩 · €88 · Nerve\nhttps://x', 'the line to send: how far, a square a job, the euros, the build');
+ok(longShare({ results: ['ok', 'ok', 'late', 'ok', 'ok'], score: 88, stars: 1, perks: ['Nerve'] }, 'https://x') === 'Toko Move · The Long Shift · 5 boxes ★☆☆\n🟩🟩🟨🟩🟩 · €88 · Nerve\nhttps://x', 'the line to send: how far, a square a job, the euros, the build');
 { let drafts = 0, bad = 0, mixed = 0;
   for (let seed = 1; seed <= 80; seed++) { const s = J.newRun(net, { ...BY_ID.hard, perkPool: perkPool(0, 3) }, seed); let st = 0;
     while (s.phase !== 'end' && st++ < 600) { const c = J.card(net, s); if (c.kind === 'perk') { drafts++; const [x, y] = c.options.slice(0, 2).map(o => !!PERKS[o.perk].drawn); if (x !== y) mixed++; if (x && !y) bad++; } J.choose(net, s, 0); } }

@@ -46,37 +46,38 @@
 // Pure apart from the save: test/runs.mjs holds it in bare node.
 
 import { ALL_IDS, farthest } from './secrets.js?v=5';
+import { DOORS, PARTS } from './boxes.js?v=1';
 export const RUNS = [
   { id: 'easy', name: 'MORNING', title: 'First shift', glyph: '①',
-    blurb: 'Three plain parcels, a generous clock, a quiet city.',
+    blurb: 'Three boxes, plenty of time, a quiet city.',
     target: 3, deadline: 1.5, cargo: ['documents', 'parts'], board: 'short', encounters: 1, places: ['stop', 'aboard'],
     moods: { opportunity: 3, info: 2, warning: 0, notice: 0 }, disruptions: 0,
     rush: 'off', weather: 'clear', cityDay: false, rival: false, sealed: false, par: 70,
     tones: { fun: 1 }, skies: ['clear'], cards: 3, perks: true, forks: [1] },
   { id: 'medium', name: 'DAY', title: 'The whole city', glyph: '②',
-    blurb: 'Four jobs, every kind of parcel, and the city happening to you.',
+    blurb: 'Four boxes, of every kind, and the city happening to you.',
     target: 4, deadline: 1, cargo: null, encounters: 3, moods: null,
-    rush: null, weather: null, cityDay: true, rival: true, sealed: true, reach: 16, par: 130, race: { pace: 1.05 },
+    rush: null, weather: null, cityDay: true, rival: true, sealed: true, reach: 16, par: 140, race: { pace: 1.05 },
     march: { every: 2, atMin: 12, minutes: [20, 32], recoverJobs: 2 }, perks: true, forks: [3], strikes: 3,
     tones: { fun: 3, risky: 1 }, skies: ['clear', 'rain', 'snow'], cards: 4 },
   { id: 'hard', name: 'AFTERNOON', title: 'Rush hour, one line down', glyph: '③',
-    blurb: 'Five jobs at the height of the rush, with one tram line halted.',
+    blurb: 'Five boxes at the height of the rush, with one tram line halted.',
     target: 5, deadline: 0.9, cargo: null, encounters: 3, moods: { warning: 2, notice: 2 },
     headway: 0.6, rush: 'max', weather: null, cityDay: false,
-    halt: { atMin: 10, recoverJobs: 2, minutes: [28, 44] }, rival: true, sealed: true, reach: 14, par: 160, race: { pace: 0.95 },
+    halt: { atMin: 10, recoverJobs: 2, minutes: [28, 44] }, rival: true, sealed: true, reach: 14, par: 170, race: { pace: 0.95 },
     tones: { risky: 3, fun: 1 }, skies: ['snow', 'rain'], cards: 5, perks: true, forks: [3], strikes: 3 },
   // (v5.0; owner: "morning, day, afternoon, evening") the fourth of the day's runs: people are out, trams are fewer
   { id: 'evening', name: 'EVENING', title: 'Everybody is out', glyph: '④',
-    blurb: 'Five jobs from 19:00. Hot food, long queues, and people with ideas.',
+    blurb: 'Five boxes from 19:00. Fewer trams, and people with ideas.',
     target: 5, deadline: 0.95, cargo: null, encounters: 3, moods: null,
-    startHour: 19, headway: 1.3, rush: 'off', weather: null, cityDay: false, rival: true, sealed: true, reach: 16, par: 165, race: { pace: 1 },
+    startHour: 19, headway: 1.3, rush: 'off', weather: null, cityDay: false, rival: true, sealed: true, reach: 16, par: 180, race: { pace: 1 },
     march: { every: 3, atMin: 12, minutes: [20, 32], recoverJobs: 2 },
     tones: { fun: 2, risky: 2, scary: 0.5 }, skies: ['clear', 'rain', 'fog'], cards: 5, perks: true, forks: [3], strikes: 3 },
   { id: 'night', name: 'NIGHT', title: 'Last service', glyph: '☾',
-    blurb: 'Five jobs from 23:00, half the trams, the lines lit like neon.',
+    blurb: 'Five boxes from 23:00, half the trams, the lines lit like neon.',
     target: 5, deadline: 0.9, cargo: null, encounters: 3, moods: { info: 2, notice: 2, opportunity: 0.5 },
     skin: 'night', startHour: 23, headway: 2, rush: 'off', weather: 'clear', cityDay: false,
-    rival: true, sealed: true, reach: 16, par: 170,
+    rival: true, sealed: true, reach: 16, par: 180,
     tones: { scary: 3, risky: 1 }, skies: ['fog', 'rain', 'snow'], cards: 5, modules: .85,   // (v4.3) its strangers are most of its deck
     perks: true, forks: [3], strikes: 2 },
 ];
@@ -124,10 +125,10 @@ export const withDetours = run => (DETOUR_RUNS[run?.id] ? { ...run, ...DETOUR_RU
 // tracks are, so the daily, the week, the missions and NIGHT are what they were. `last` is which last jobs a run
 // has; the hour it starts at is the run's name.
 export const KIT_RUNS = {
-  easy: { kit: { last: ['piano', 'cake'] }, startHour: 7, par: 165 },
-  medium: { kit: { last: ['piano', 'cake', 'race'] }, startHour: 11, par: 235 },
-  hard: { kit: { last: ['race', 'mayor', 'across', 'piano'] }, startHour: 15, par: 290 },
-  evening: { kit: { last: ['cake', 'mayor', 'race', 'across'] }, startHour: 19, par: 310 },
+  easy: { kit: { last: ['piano', 'swan'] }, startHour: 7, cargo: ['documents', 'parts', 'fragile'], par: 225 },
+  medium: { kit: { last: ['piano', 'swan', 'race'], press: 0.04 }, startHour: 11, par: 310, detours: { n: 2, fit: 0.95, pay: 1 } },
+  hard: { kit: { last: ['race', 'mayor', 'across', 'piano'], press: 0.06 }, startHour: 15, par: 370, detours: { n: 2, fit: 0.6, pay: 1.15 } },
+  evening: { kit: { last: ['swan', 'mayor', 'race', 'across'], press: 0.07 }, startHour: 19, par: 390, detours: { n: 2, fit: 0.6, pay: 1.2 } },
 };
 export const withKit = run => (KIT_RUNS[run?.id] ? { ...run, ...KIT_RUNS[run.id] } : run);
 export const BY_ID = Object.fromEntries([...RUNS, LONG, HARDLIFE].map(r => [r.id, r]));
@@ -166,6 +167,8 @@ export function loadMemory(s = store()) {
   if (raw.met && typeof raw.met === 'object' && !Array.isArray(raw.met)) m.met = Object.fromEntries(Object.entries(raw.met).filter(([k, n]) => /^d-[a-z]+$/.test(k) && n > 0).map(([k, n]) => [k, Math.min(99, n | 0)]));
   // (v4.4) NIGHT's secrets: { id: how far }, there once there is one
   if (raw.secrets && typeof raw.secrets === 'object' && !Array.isArray(raw.secrets)) { const k = Object.entries(raw.secrets).filter(([k, n]) => ALL_IDS.includes(k) && (n | 0) > 0).map(([k, n]) => [k, Math.min(farthest(k), n | 0)]); if (k.length) m.secrets = Object.fromEntries(k); }
+  // (v6.0) whose story you have heard, and how far: { person: parts }
+  if (raw.doors && typeof raw.doors === 'object' && !Array.isArray(raw.doors)) { const k = Object.entries(raw.doors).filter(([k, n]) => DOORS[k] && (n | 0) > 0).map(([k, n]) => [k, Math.min(PARTS, n | 0)]); if (k.length) m.doors = Object.fromEntries(k); }
   if (Array.isArray(raw.cold)) m.cold = raw.cold.filter(k => /^d-[a-z]+$/.test(k)).slice(0, 40);   // who you last turned back on
   return m;
 }
@@ -174,6 +177,7 @@ export function remember(keep, s = store()) {
   const m = loadMemory(s); for (const k of MEM) if (keep?.[k] != null) m[k] = Math.max(m[k], Number(keep[k]) | 0);
   if (keep?.met) { m.met = { ...(m.met || {}) }; for (const [k, n] of Object.entries(keep.met)) m.met[k] = Math.max(m.met[k] || 0, n | 0); }
   if (keep?.secrets) { m.secrets = { ...(m.secrets || {}) }; for (const [k, n] of Object.entries(keep.secrets)) m.secrets[k] = Math.max(m.secrets[k] || 0, n | 0); }
+  if (keep?.doors) { m.doors = { ...(m.doors || {}) }; for (const [k, n] of Object.entries(keep.doors)) m.doors[k] = Math.max(m.doors[k] || 0, n | 0); }
   if (Array.isArray(keep?.cold)) m.cold = [...keep.cold];   // the last time is the one they remember
   try { s?.setItem(MKEY, JSON.stringify(m)); } catch {}
   return m;

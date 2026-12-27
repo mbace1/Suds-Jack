@@ -107,14 +107,14 @@ export const REVIEWS = {
 // ── the rules, each said once ──────────────────────────────────────────────
 export const TIPS = {
   bag: P('Things of one colour make each other pay more.', 'Samanväriset saavat toisensa maksamaan enemmän.'),
-  big: P('A big one has less time, and brings a thing for the bag.', 'Isossa on vähemmän aikaa, ja siitä saa tavaran laukkuun.'),
+  big: P('Pick one. The third pays most, and has the least time.', 'Valitse yksi. Kolmas maksaa eniten, ja siinä on vähiten aikaa.'),
+  door: P('On time, so you get to choose. A story has three parts.', 'Ajoissa, joten saat valita. Tarinassa on kolme osaa.'),
   zombies: ZOMBIE_TIP,
   cold: P('The flakes are the cold. Full means six minutes indoors.', 'Hiutaleet ovat kylmyys. Täynnä: kuusi minuuttia sisällä.'),
-  way: P('Minutes are to the door. The ring is how long you have.', 'Minuutit ovat perille asti. Rengas on aikasi.'),
-  skip: P('Skipping costs a minute and a tenth of a star.', 'Ohitus maksaa minuutin ja kymmenyksen tähteä.'),
-  side: P('A favour comes first. The parcel’s ring keeps running.', 'Palvelus hoidetaan ensin. Paketin rengas juoksee silti.'),
+  way: P('The minutes go all the way to the door.', 'Minuutit ovat ovelle asti.'),
+  skip: P('Asking for another costs a minute and a tenth of a star.', 'Toisen pyytäminen maksaa minuutin ja kymmenyksen tähteä.'),
+  side: P('A favour is money on the side. Your box is still on the clock.', 'Palveluksesta saa lisärahaa. Laatikon aika juoksee silti.'),
   halt: P('One line has stopped. The others have not.', 'Yksi linja seisoo. Muut kulkevat.'),
-  odds: P('Usually is 3 in 4. Maybe is half. Long shot is 1 in 4.', 'Yleensä on 3/4. Ehkä on puolet. Tuskin on 1/4.'),
   strike: P('That was a strike. The third one ends the shift.', 'Se oli virhe. Kolmas lopettaa vuoron.'),
   strike2: P('That was a strike. The second one ends the shift.', 'Se oli virhe. Toinen lopettaa vuoron.'),
 };
@@ -183,10 +183,10 @@ export function reviewLine(s, r, n = s.reviews.length - 1) { const hot = r.stars
 export function tipFor(s, card, said = {}) {
   if (!card) return null;
   const strikes = s.run.strikes || 0, c = [
-    [card.kind === 'bag' && s.bag.length > 0, 'bag'], [card.kind === 'plan', 'big'],
-    [s.strikes === 1 && strikes === 3 && card.kind === 'dispatch', 'strike'], [s.strikes === 1 && strikes === 2 && card.kind === 'dispatch', 'strike2'],
-    [!!s.run.moped && card.kind === 'route' && said.way, 'cold'], [!!s.mob && card.kind === 'route' && said.way, 'zombies'], [card.kind === 'route' && !s.detour?.on, 'way'], [card.kind === 'dispatch' && !card.mission && !card.fork && s.reviews.length > 0, 'skip'],
-    [card.state === 'detour', 'side'], [card.kind === 'halt', 'halt'], [card.kind === 'story' && card.options.some(o => o.stakes?.odds), 'odds']];
+    [card.kind === 'plan', 'big'], [card.kind === 'door', 'door'], [(card.kind === 'bag' || card.kind === 'door') && s.bag.length > 0, 'bag'],
+    [s.strikes === 1 && strikes === 3 && (card.kind === 'dispatch' || card.kind === 'plan'), 'strike'], [s.strikes === 1 && strikes === 2 && (card.kind === 'dispatch' || card.kind === 'plan'), 'strike2'],
+    [!!s.run.moped && card.kind === 'route' && said.way, 'cold'], [!!s.mob && card.kind === 'route' && said.way, 'zombies'], [card.kind === 'route' && !s.detour?.on, 'way'], [card.kind === 'dispatch' && !card.boss && !card.mission && !card.fork && s.reviews.length > 0, 'skip'],
+    [card.state === 'detour', 'side'], [card.kind === 'halt', 'halt']];
   const hit = c.find(([on, id]) => on && !said[id]); return hit ? { id: hit[1], text: TIPS[hit[1]][0] } : null;
 }
 

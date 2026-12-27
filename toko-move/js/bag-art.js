@@ -1,6 +1,6 @@
 // Toko Move v5.0 — the bag's pictures (bag.js): one flat white shape on a disc of its colour, read at 22 px and at 44.
 // Drawn in code. `thingIcon(id)` is a thing, `bossIcon(id)` the last job's, square, so the two are never mixed up.
-import { ITEMS, COLOURS } from './bag.js?v=1';
+import { ITEMS, COLOURS } from './bag.js?v=2';
 const L = (d, w = 3.4) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, F = (d, f = '#fff') => `<path d="${d}" fill="${f}"/>`, C = (x, y, r, f = '#fff') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
 // k: the disc's own colour, for what is cut out of the white
 const ART = {
@@ -34,9 +34,9 @@ const ART = {
 };
 const BOSS = {
   piano: k => F('M9 12h30v13H9Z') + F('M9 27h30v6H9ZM11 33h4v5h-4ZM33 33h4v5h-4Z') + `<path d="M15 27v4M21 27v4M27 27v4M33 27v4" stroke="${k}" stroke-width="2.400"/>`,
-  cake: k => F('M19 13h10v8H19ZM14 22h20v7H14ZM9 30h30v8H9Z') + L('M24 13V8', 2.600) + `<path d="M14 25q3 3 6 0t6 0 6 0M9 34q4 3 7 0t8 0 8 0 7 0" fill="none" stroke="${k}" stroke-width="1.800"/>`,
+  swan: k => F('M10 30c2 7 25 8 29-4-5 2-8-2-13-2-4 0-6 3-9 3-2 0-3-1-3-3 0-4 5-6 5-10 0-3-2-5-5-5-3 0-5 2-5 4l-4 2 6 1c1 3-3 6-3 10 0 2 1 3 2 4Z') + C(14.500, 13.500, 1.300, k) + `<path d="M21 30c5 2 10 1 14-3" fill="none" stroke="${k}" stroke-width="2" stroke-linecap="round"/>`,
   race: k => C(24, 16, 6) + F('M11 38c0-9 6-14 13-14s13 5 13 14Z') + F('M30 27h9v9h-9Z') + `<path d="M30 30.500h9M34.500 27v9" stroke="${k}" stroke-width="1.600"/>` + F('M17 14c1-7 13-7 14 0l4 1H17Z'),
-  mayor: k => F('M10 31c0-9 6-14 14-14s14 5 14 14Z') + F('M7 32h34v4H7Z') + C(24, 14, 2.800) + `<path d="M16 27c1-3 3-5 6-6" fill="none" stroke="${k}" stroke-width="2.200" stroke-linecap="round"/>`,
+  mayor: k => F('M13 9h22v24H13Z') + `<path d="M17 15h14M17 20h14M17 25h8" stroke="${k}" stroke-width="2.200" stroke-linecap="round"/>` + F('M20 35h8v5h-8Z') + C(24, 34, 3.600),
   across: k => C(12, 34, 4.500) + `<path d="M34 9c5 0 8 3 8 8 0 5-8 12-8 12s-8-7-8-12c0-5 3-8 8-8Z" fill="#fff"/>` + C(34, 17, 2.800, k) + `<path d="M17 34h8c6 0 9-1 9-4" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 5.500" stroke-linecap="round"/>`,
 };
 export const colourOfThing = id => COLOURS[ITEMS[id]?.c]?.hex || '#59627c';

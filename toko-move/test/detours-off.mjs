@@ -14,8 +14,8 @@ const root = process.argv.slice(2).find(a => !a.startsWith('--')), here = f => r
 const J = await import(here('js/journey.js')), { RUNS, LONG, BY_ID } = await import(here('js/runs.js')), M = await import(here('js/missions.js')), { buildRealHelsinki } = await import(here('js/real-helsinki.js'));
 const net = J.network(buildRealHelsinki(JSON.parse(readFileSync(new URL(here('cities/helsinki.json')), 'utf8'))));
 // NIGHT has its own number since v4.3: its people, parcels and stories are its own (late.js), so its shifts moved
-// on purpose. The day's is v3.31's still.
-const PIN = { day: '53add65d1f3459c8', night: 'f77ca47e8b71b16f' };
+// on purpose. Both moved again in v6.0: a parcel is a mystery box, and food is HARD LIFE's.
+const PIN = { day: '37b391ed874bdc3a', night: '006bc2df89dc904e' };
 const hs = { day: createHash('sha256'), night: createHash('sha256') }; let n = 0;
 for (const run of [...RUNS.filter(r => r.id !== 'evening'), LONG, ...M.MISSIONS.map(m => M.missionRun(BY_ID[m.base || 'medium'], m, 3))]) for (let k = 1; k <= 45; k++) for (const who of ['careful', 'greedy', 'nosy', 'left']) {
   const { s } = play(J, net, run, 500 + k * 29, who); n++;

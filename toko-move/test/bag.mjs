@@ -38,7 +38,7 @@ ok(B.total(B.pays(s0(['shoes', 'twin']), walk)) === 10 && B.lineOf('dog', ['shoe
     last.add(s.boss.id); if (s.boss.beat) done.add(s.boss.id); big += s.results.length; }
   ok(broke === 0 && thin === 0 && same === 0, `${runs} runs, no broken state, never fewer than three things to choose from`);
   ok(off === 0, 'the euros on a way there are the euros it pays');
-  ok([...whys].sort().join() === 'big,draft,kiosk,pack', 'packed first, drafted between jobs, won with a big one, bought at the kiosk');
+  ok([...whys].sort().join() === 'kiosk,pack', 'packed first, bought at the kiosk; the rest is what people give you at the door');
   ok(kiosk > 0 && coffee > 0 && cash > 0, `the kiosk (${kiosk}), a coffee for a strike (${coffee}) and the cash (${cash}) all get used`);
   ok(last.size === 5 && done.size === 5, `all five last jobs come, and all five can be done (${[...last].join(', ')})`);
   const quiet = [...B.START, ...B.LATER].filter(id => !paid.has(id) && !['ticket', 'set', 'twin'].includes(id)); ok(!quiet.length, `every thing has paid somebody${quiet.length ? `: not ${quiet}` : ''}`);
@@ -58,8 +58,8 @@ ok(B.total(B.pays(s0(['shoes', 'twin']), walk)) === 10 && B.lineOf('dog', ['shoe
 ok([R.withDetours(R.BY_ID.night), R.LONG, { ...R.BY_ID.medium, id: 'daily' }].every(r => { const s = J.newRun(net, R.withKit(r), 5, { memory: { runs: 5 } }); return !s.boss && J.card(net, s).kind !== 'bag'; }), 'NIGHT, the long shift and the daily play as they did');
 
 // ── the save ──
-{ const st = mem(); let k = B.keepRun({ done: false, boss: 'cake', beat: false }, st); ok(!k.opened.length && k.open === 0, 'a lost run opens nothing');
-  k = B.keepRun({ done: true, boss: 'cake', beat: true }, st); ok(k.opened.join() === B.LATER.slice(0, 2).join() && k.beaten.cake === 1, 'a finished run opens one, the last job on time one more');
+{ const st = mem(); let k = B.keepRun({ done: false, boss: 'swan', beat: false }, st); ok(!k.opened.length && k.open === 0, 'a lost run opens nothing');
+  k = B.keepRun({ done: true, boss: 'swan', beat: true }, st); ok(k.opened.join() === B.LATER.slice(0, 2).join() && k.beaten.swan === 1, 'a finished run opens one, the last job on time one more');
   for (let i = 0; i < 20; i++) k = B.keepRun({ done: true }, st); ok(k.open === B.LATER.length && !k.opened.length && B.openIds(99).length === B.TOTAL, 'and then there are no more');
   ok(B.loadBag({ getItem: () => '{"open":"lots","beaten":[1]}' }).open === 0 && B.loadBag({ getItem: () => '{oops' }).open === 0 && B.loadBag({ getItem() { throw 1; } }).open === 0, 'a broken save is a small bag, never a crash'); }
 console.log(`bag: ${n} checks passed`);

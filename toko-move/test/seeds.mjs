@@ -33,8 +33,8 @@ export const NEEDS = {
   oldTrams: { run: 'easy', from: 1000, plays: 0, written: true, is: t => t.some(x => x.hop?.model === 'museum') && t.some(x => ['nr1', 'nr2'].includes(x.hop?.model)) },
   // a clear day that boards trams, and the metro at Kalasatama's open platform
   moments: { run: 'easy', from: 1000, plays: 0, written: true, is: (t, s) => s.weather === 'clear' && s.done === 3 && t.some(x => riding(x.hop, 'tram')) && t.some(x => riding(x.hop, 'metro') && x.hop.from === 'kalasatama') },
-  // the first hop is along the south shore, with the sea in the picture
-  shore: { run: 'easy', from: 1000, plays: 0, is: t => ['eira', 'kauppatori'].includes(t.find(x => x.hop)?.hop.to) },
+  // the first walk (a ride stays inside the car) is along the south shore, with the sea in the picture
+  shore: { run: 'easy', from: 1000, plays: 0, is: t => ['eira', 'kauppatori', 'olympiaterminaali', 'katajanokka'].includes(t.find(x => x.hop?.kind === 'walk')?.hop.to) },
   // the long shift, struck out at five jobs: one star
   longOne: { run: 'long', from: 1, plays: 1, is: (t, s) => s.failed && s.done === 5 },
   // (v4.0) an errand asked for early, with somewhere to turn back from

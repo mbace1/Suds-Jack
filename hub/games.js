@@ -109,13 +109,13 @@ export const GAMES = [
       tagline: 'Lähetin vuoro Helsingissä kortti kerrallaan: mikä ratikka, mihin suuntaan, ketä autat. Kello liikkuu vain, kun valitset.',
       lineage: '80 Days × Mini Metro × oikea Helsinki',
       controls: 'napauta korttia · valitse ratikka tai kävely · avaa kartta kulmasta',
-      note: 'v5.2: yössä poliisi voi pysäyttää. Päivän vuorot täyttävät laukkua: samanväriset tavarat maksavat enemmän yhdessä.',
+      note: 'v6.0: yllätyslaatikoita. Valitse yksi kolmesta, ole ajoissa, ja ovella saat tavaran tai tarinan. Jokainen pysäkki on nyt oma paikkansa.',
     },
     ja: {
       tagline: 'ヘルシンキの配達シフトを一枚ずつ。どのトラム、どの道、誰を助けるか。時計は選んだときだけ進む。',
       lineage: '80 Days × Mini Metro × 実在のヘルシンキ',
       controls: 'カードをタップ · トラムか徒歩を選ぶ · 角の地図を開く',
-      note: 'v5.2：夜は警察に止められることも。昼間のランはかばん作り。同じ色の道具は、そろうほど稼ぐ。',
+      note: 'v6.0：謎の箱を届けよう。三つから一つ選び、時間内に着けば、ドアの人が物か話をくれる。停留所ごとに景色も変わる。',
     },
     // v3.20: a pad answers the card — A, B, X are its three buttons, Y hurries what is playing;
     // v3.27: the d-pad walks the title's and the end card's buttons, and A presses the lit one;
@@ -124,7 +124,7 @@ export const GAMES = [
     pad: { keys: { b0: 'Digit1', b1: 'Digit2', b2: 'Digit3', b3: 'Space', b4: 'KeyM', b5: 'KeyM', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' } },
     status: 'active',
     live: true,
-    note: 'v5.2: at night the police can stop you now. By day, fill the bag: things of one colour pay more together.',
+    note: 'v6.0: mystery boxes. Pick one of three, be on time, and whoever opens the door gives you a thing or a story. Every stop is its own place now.',
     title: 'Toko Move',
     tagline: 'A courier\'s shift in Helsinki, one card at a time: which tram, which way, who to help. The clock only moves when you choose.',
     lineage: '80 Days × Mini Metro × real Helsinki',

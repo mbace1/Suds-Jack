@@ -25,41 +25,42 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr, LANG } from './lang.js?v=34';
-import * as J from './journey.js?v=26';
-import * as App from './app.js?v=8';
-import * as Runs from './runs.js?v=18';
+import { tr, LANG } from './lang.js?v=35';
+import * as J from './journey.js?v=27';
+import * as App from './app.js?v=9';
+import * as Runs from './runs.js?v=19';
 import { HopBoard, lerpCam } from './hopboard.js?v=9';
-import * as Street from './street.js?v=5';
+import * as Street from './street.js?v=6';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=10';
+import { drawLine, drawPicture } from './shiftline.js?v=11';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
 import { lineFamily } from './board.js?v=8';
-import { TRAMS } from './cards.js?v=7';
+import { TRAMS } from './cards.js?v=8';
 import { mountAudio } from './audio.js?v=3';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
-import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=9';
-import * as Road from './road.js?v=3';
+import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
+import * as Road from './road.js?v=4';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
-import * as Bag from './bag.js?v=1';
-import { thingIcon, bossIcon } from './bag-art.js?v=1';
+import * as Box from './boxes.js?v=1';
+import * as Bag from './bag.js?v=2';
+import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
 import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=6';
 import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=5';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=20';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=21';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '5.2';
+export const BUILD_VERSION = '6.0';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -156,7 +157,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #v3 .L.sky.dark{background:linear-gradient(#070c20,#101b40 26%,#22346a 52%)}#v3 .L.sky.dark.fog{background:linear-gradient(#0d1428,#243252 45%,#3a4a6b 60%)}
 #v3 .L.stars{bottom:60%;background:radial-gradient(circle at 24% 30%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 62% 18%,#dfe8ff 0 1px,transparent 1.6px),radial-gradient(circle at 80% 62%,#fff 0 .7px,transparent 1.3px),radial-gradient(circle at 44% 70%,#fff 0 .6px,transparent 1.2px);background-size:19% 37%,31% 53%,23% 41%,13% 29%;opacity:.7}
 #v3 .L.moon{border-radius:50%;background:radial-gradient(circle at 38% 40%,#fffbe8 0 30%,#f3e6bd 62%,#dfcd98);box-shadow:0 0 34px 10px rgba(255,240,196,.35),0 0 110px 50px rgba(190,205,255,.16)}
-#v3.night .L.wall{opacity:.3}#v3.night .L.land{filter:brightness(.34) saturate(.7) contrast(1.05)}#v3.night .L.actor{filter:brightness(.74) saturate(.82) sepia(.18) drop-shadow(0 0 1px rgba(255,196,120,.55))}
+#v3.night .L.wall{opacity:.3}#v3.night .L.land{filter:brightness(.78) saturate(.7) contrast(1.1) hue-rotate(-8deg) drop-shadow(0 0 10px rgba(255,196,120,.28))}#v3.night .L.actor{filter:brightness(.74) saturate(.82) sepia(.18) drop-shadow(0 0 1px rgba(255,196,120,.55))}
 #v3 .L.neon{overflow:visible;animation:v3neon 9s steps(1) infinite}#v3 .L.neon text{font:800 31px Inter,system-ui,sans-serif;fill:none;stroke:#ffd9e6;stroke-width:1.7;filter:drop-shadow(0 0 1.5px #ff4f8b) drop-shadow(0 0 5px #ff2f77) drop-shadow(0 0 12px #ff2f77)}
 @keyframes v3neon{0%,61%,63.5%,66%{opacity:1}62%,64.5%{opacity:.25}65%{opacity:.8}}
 #v3 .L.tv{background:#a9ccff;mix-blend-mode:screen;opacity:0;animation:v3tv 5.2s steps(1) infinite}@keyframes v3tv{0%{opacity:.1}9%{opacity:.4}17%{opacity:.05}31%{opacity:.3}38%{opacity:.5}52%{opacity:.12}70%{opacity:.36}83%{opacity:0}}
@@ -270,12 +271,12 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #v3panel.app,.sheetGone.app{background:#101418}
 #v3.night :is(#v3panel,.sheetGone):not(.app):not(:has(.v3sign)){background:#0d0f16;box-shadow:0 -1px 0 #3a2a2c,0 -14px 40px rgba(0,0,0,.72)}
 /* (v4.7; owner: "overall darker") the lamp over the courier is the only light there is, and past it the night goes to black */
-#v3dark{position:absolute;inset:0;z-index:1;pointer-events:none;display:none}#v3.night #v3dark{display:block;background:radial-gradient(70% 40% at 34% 46%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 74%,rgba(4,5,10,.84)),linear-gradient(rgba(4,5,10,.62),rgba(4,5,10,.12) 34%,rgba(4,5,10,.1) 60%,rgba(4,5,10,.72))}@media (orientation:landscape){#v3.night #v3dark{background:radial-gradient(46% 66% at 34% 58%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 78%,rgba(4,5,10,.82))}}
+#v3dark{position:absolute;inset:0;z-index:1;pointer-events:none;display:none}#v3.night #v3dark{display:block;background:radial-gradient(84% 58% at 42% 36%,rgba(4,5,10,0) 34%,rgba(4,5,10,.52) 82%,rgba(4,5,10,.84)),linear-gradient(rgba(4,5,10,.3),rgba(4,5,10,.06) 34%,rgba(4,5,10,.1) 60%,rgba(4,5,10,.72))}@media (orientation:landscape){#v3.night #v3dark{background:radial-gradient(46% 66% at 34% 58%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 78%,rgba(4,5,10,.82))}}
 #v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evLine,.v3stamp,.v3stamp .big){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .evAt{color:#ffc873}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev :is(.say,.their){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .tag{color:#ffc873}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .open{color:#cdb3ff}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .strike{color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary{background:#e39a45;color:#14100c;border-color:#e39a45}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost{background:#1a1d28;color:#f3e9d6;border-color:#3c4152}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery){background:#251b13;color:#ffdca4;border-color:#a3682a!important;box-shadow:none}#v3.night :is(#v3panel,.sheetGone):not(.app) .evVery{border-color:#3f97ad!important}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evSub,.evNum){color:#dcc6a2}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evNum.up,.evSub em.usually){color:#9fe0b4}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evNum.no,.evSub b,.evSub em.long){color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evVery .evStar{color:#6fd0e6}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evSub,.evNum.up,.evSub em.usually,.evSub em.maybe){color:#2c2a22}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evNum.no,.evSub b,.evSub em.long){color:#6d1804}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost .evSub{color:#c3cce4}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost :is(.evNum.up,.evSub em.usually){color:#9fe0b4}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost :is(.evNum.no,.evSub b,.evSub em.long){color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost .evSub em.maybe{color:#ffd75e}
-.app .evLine{color:#fff}.app .evAt{color:#c8ff3e}.app .evAt.evDay{background:none;padding-bottom:1px}
+.app .evLine{color:#fff}.app .evAt{color:#c8ff3e}.wxDay{display:block;font-size:12.5px;font-weight:750;line-height:1.35;margin-top:3px;animation:v3day .5s ease-out .3s both}.vieHello{flex-wrap:wrap}.vieHello .wxDay{flex-basis:100%;color:#c8ff3e}
 .vie{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#c8ff3e;color:#101418;font:900 25px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;font-style:normal}
 .vieBox{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:52px}
 .vieStar{padding:3px 0;width:52px;text-align:center;border-radius:999px;background:#1d242a;color:#c8ff3e;font-size:13px;font-weight:850;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -304,7 +305,6 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 :is(#v3panel,.sheetGone) .eventOpt{animation:v3opt .3s cubic-bezier(.2,.8,.3,1.15) both}
 :is(#v3panel,.sheetGone) .eventOpt:nth-child(1){animation-delay:.1s}:is(#v3panel,.sheetGone) .eventOpt:nth-child(2){animation-delay:.17s}:is(#v3panel,.sheetGone) .eventOpt:nth-child(3){animation-delay:.24s}
 @keyframes v3opt{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
-.evAt.evDay{width:fit-content;max-width:100%;padding-bottom:3px;background:linear-gradient(#ffcc00,#ffcc00) left bottom/100% 2px no-repeat;animation:v3day .7s ease-out .3s both}
 @keyframes v3day{from{opacity:0;background-size:0 2px}to{opacity:1;background-size:100% 2px}}
 /* the end card's stars land one at a time */
 .runStars .st{display:inline-block;animation:v3star .42s cubic-bezier(.2,.9,.3,1.5) both}
@@ -313,7 +313,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 /* the title's picture drifts behind the card */
 #title.veil{animation:v3title 30s ease-in-out infinite alternate}
 @keyframes v3title{from{background-position:0 0,47% 26%,0 0}to{background-position:0 0,53% 33%,0 0}}
-@media (prefers-reduced-motion:reduce){:is(#v3panel,.sheetGone) .eventOpt,.evAt.evDay,.runStars .st,#title.veil{animation:none!important}}
+@media (prefers-reduced-motion:reduce){:is(#v3panel,.sheetGone) .eventOpt,.wxDay,.runStars .st,#title.veil{animation:none!important}}
 @keyframes v3leave{to{opacity:0;transform:translateY(16px)}}
 .evAt{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;color:#69777a;margin-bottom:4px}
 /* (v4.1; owner: "too much text") a button is one line: what you do, and the one number it comes down to. A
@@ -327,6 +327,20 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .evSub em{font-style:normal;font-weight:800}.evSub em.usually{color:#2f6b3a}.evSub em.maybe{color:#7a5a00}.evSub em.long{color:#a13d1d}
 .evPrimary .evSub em.usually{color:#a6e3b0}.evPrimary .evSub em.maybe{color:#ffd75e}.evPrimary .evSub em.long{color:#ffb59a}
 .evSub b{font-weight:800;color:#a13d1d}.evPrimary .evSub b{color:#ffb59a}
+#v3name{position:absolute;z-index:6;left:0;right:0;top:47%;text-align:center;pointer-events:none;color:#fff;animation:v3named .5s cubic-bezier(.2,.8,.3,1)}
+#v3name[hidden]{display:none}#v3name b,#v3name span{display:table;margin:0 auto;background:#15262b;padding:7px 18px;font:900 clamp(30px,9vw,54px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.5px;border-radius:12px}
+#v3name span{margin-top:6px;font-size:clamp(15px,4.2vw,20px);font-weight:700;letter-spacing:0;padding:6px 14px;background:#ffe06a;color:#15262b}
+#v3.landed #v3here{visibility:hidden}@keyframes v3named{from{opacity:0;transform:translateY(16px)}}
+/* the stop's plate stands on the card, at the left: the picture's top is the landmark's */
+#v3 #v3here{position:absolute;left:12px;align-self:auto;bottom:calc(var(--bagb,var(--card,0px)) + 14px);z-index:3}
+.app .evSub :is(.ok,.pays),.app .evGhost .evSub :is(.ok,.pays){color:#a6e3b0}.app .evPrimary .evSub :is(.ok,.pays){color:#1d4a08}.app .evSpecial .evSub :is(.ok,.pays){color:#2f6b3a}.app .evSub .no{color:#ffb59a}.app :is(.evPrimary,.evSpecial) .evSub .no{color:#8a230b}.app .bossRule b{color:#c8ff3e}
+#v3.night :is(#v3panel,.sheetGone):not(.app) .evSub :is(.ok,.pays){color:#9fe0b4}#v3.night :is(#v3panel,.sheetGone):not(.app) .evSub .no{color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary .evSub :is(.ok,.pays){color:#173d1c}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary .evSub .no{color:#6d1804}
+.evBtn .evNum.part{color:#7a5a00;font-size:15px}.evBtn:has(.evClue) .evNum{grid-row:1;align-self:start}
+@media (orientation:landscape){#v3:has(#v3bag:not([hidden])) #v3here{bottom:62px}}
+@media (orientation:landscape) and (max-height:480px){.evBtn:has(.evClue){min-height:44px!important;padding-block:4px!important}.evClue{font-size:12.5px}.evCard .evNote,.eventCard[data-kind=plan] .evNote{display:none}}
+.evStep{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}.evStep b{background:#15262b;color:#fff;border-radius:6px;padding:3px 8px;font-size:11.5px;font-weight:850;letter-spacing:.9px}.evStep i{font-style:normal}
+.evClue{grid-column:2/span 2;font-size:14px;font-weight:600;font-style:italic;line-height:1.25}.evSub .ok,.evSub .pays{color:#2f6b3a;font-weight:750}.evPrimary .evSub :is(.ok,.pays){color:#a6e3b0}.evSub .no{color:#a13d1d;font-weight:750}.evPrimary .evSub .no{color:#ffb59a}
+.evSub .time{font-weight:750}.evNote.bossRule{display:flex;gap:7px;align-items:center}.bossRule svg{flex:none}
 .evStar{color:#b98308;margin-right:5px}.evVery .evStar{color:#12677f}
 /* v3.18: the menus wear the game's own lower third (owner: "This same lower third look, should be used in
    menus and the intro screen"): the card sits at the foot of an approved picture, with the same pill buttons */
@@ -423,7 +437,7 @@ for (const id of ['hud', 'map', 'transitPanel', 'zoomRail', 'pop', 'feed', 'shee
 document.head.insertAdjacentHTML('beforeend', `<style id="v3css">${CSS}</style>`);
 document.body.insertAdjacentHTML('afterbegin', `<div id="v3" hidden class="${NIGHT ? 'night' : KIT ? `kit h-${RUN.id}` : ''}"><div class="cam"><div class="frame" id="v3frame"></div></div><div id="v3dark"></div><div id="v3wx"></div><div id="v3hush"></div><canvas id="v3board" aria-label="the board: where you are going"></canvas>
 <div id="v3top"><span class="v3pill" id="v3pill"><span class="wxg" id="v3wxg" aria-hidden="true"></span><span class="clk" id="v3clock">07:00</span><span class="dots" id="v3dots" aria-label="jobs"></span><span class="eur" id="v3eur">€0</span><span class="v3ring" id="v3ring" title="time left on this job"></span></span><div class="v3strip" id="v3strip" hidden></div></div>
-<button id="v3sound" type="button" aria-pressed="true" aria-label="sound on" title="sound on">♪</button><button id="v3mini" type="button" hidden aria-label="the board"><canvas id="v3minic"></canvas><span class="tag">MAP</span></button><div id="v3left"><div id="v3here" class="plate" hidden></div><div id="v3side" hidden></div></div><div id="v3bag" hidden role="img"></div><div id="v3panel" aria-live="polite"></div></div>`);
+<div id="v3name" role="status" hidden></div><button id="v3sound" type="button" aria-pressed="true" aria-label="sound on" title="sound on">♪</button><button id="v3mini" type="button" hidden aria-label="the board"><canvas id="v3minic"></canvas><span class="tag">MAP</span></button><div id="v3here" class="plate" hidden></div><div id="v3left"><div id="v3side" hidden></div></div><div id="v3bag" hidden role="img"></div><div id="v3panel" aria-live="polite"></div></div>`);
 let frameEl = $('v3frame'), camEl = frameEl.parentElement;
 const stage = $('v3'), panel = $('v3panel'), wxEl = $('v3wx');
 // focusing a button that is still sliding in scrolled the stage under the HUD
@@ -448,7 +462,7 @@ function sizeFrame() {
 let tramIn = false, panelBox = 0, camNow = { x: 0, y: 0, k: 1, W: 0, H: 0 };
 const wide = () => fmt === '169', UNDER = 22;                             // the picture runs this far under the card's round corners
 const looksAt = () => { const sc = SCENES[scene]; if (scene !== 'stop' || !view.in || view.in.kind === 'legacy') return sc;
-  if (view.in.kind === 'place') return SCENES[`m-${view.in.pic}`]; const sp = NIGHT ? Street.SPEC_NIGHT : Street.SPEC; return { ...sp, face: { '916': sp.face, '169': sp.face }, ratio: 1, focus: actorWant ? sp.focusActor : tramIn ? sp.focus : sp.focusEmpty }; };
+  const sp = NIGHT ? Street.SPEC_NIGHT : Street.SPEC; return { ...sp, face: { '916': sp.face, '169': sp.face }, ratio: 1, focus: actorWant ? sp.focusActor : tramIn && !stage.classList.contains('landed') ? sp.focus : sp.focusEmpty }; };
 function place(still = false, box = panelBox) {
   const sc = looksAt(); if (!sc) return;
   const vw = stage.clientWidth || innerWidth, vh = stage.clientHeight || innerHeight, ar = sc.ratio || (wide() ? 16 / 9 : 9 / 16), [fx, fy] = sc.focus[fmt];
@@ -505,12 +519,12 @@ const hold = url => new Promise(done => { if (have.has(url)) return done(); cons
 const warm = urls => { for (const u of urls) hold(u); };
 const artOf = el => [...el.querySelectorAll('.L')].map(e => /url\("?([^")]+)/.exec(e.style.backgroundImage)?.[1]).filter(Boolean);
 function paintScene(name, v = {}, force = false) {
-  if (name === 'stop') v = { ...v, in: Street.standsIn({ at: v.at, fmt, sky: sky(), model: v.model || v.tram?.model, busy: !!(v.street || v.tram?.halted || v.tram?.ghost) }) };
-  const key = name === 'stop' ? `stop|${v.at || ''}|${S?.weather || ''}|${v.in.kind}|${v.in.pic || ''}|${v.mob ? 'mob' : ''}` : name === 'road' ? `road|${v.at}|${S?.weather || ''}` : `${name}|${v.car || ''}|${v.crowd || ''}|${S?.weather || ''}`;
+  if (name === 'stop') v = { ...v, in: Street.standsIn({ sky: sky(), model: v.model || v.tram?.model }) };
+  const key = name === 'stop' ? `stop|${v.at || ''}|${S?.weather || ''}|${v.in.kind}|${v.mob ? 'mob' : ''}` : name === 'road' ? `road|${v.at}|${S?.weather || ''}` : `${name}|${v.car || ''}|${v.crowd || ''}|${S?.weather || ''}`;
   if (key === sceneKey && !force) { view = v; hereSign(); return 0; }
   view = v;
   const first = !scene, old = camEl, cut = first || force || CALM || performance.now() < covered || $('v3board').classList.contains('on'); scene = name; sceneKey = key;
-  const sc = looksAt(), legacy = name === 'stop' && v.in.kind === 'legacy', moment = !!SCENES[name].moment || (name === 'stop' && v.in.kind === 'place');
+  const sc = looksAt(), legacy = name === 'stop' && v.in.kind === 'legacy', moment = !!SCENES[name].moment;
   for (const [c, on] of [['night-stop', NIGHT && legacy], ['night-car', name === 'night'], ['moment', moment]]) stage.classList.toggle(c, on);
   old.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
   camEl = document.createElement('div'); camEl.className = `cam${NIGHT && legacy ? ' night-stop' : ''}${name === 'night' ? ' night-car' : ''}${moment ? ' moment' : ''}`;
@@ -630,11 +644,11 @@ function paintTitle() {
   const start = (RUN.startHour ?? 7) * 60, end = start + (RUN.shiftMin || J.SHIFT_SECONDS / 60);
   const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
   set('titleWhen', `Act 1 · Helsinki · ${hhmm(start)} · ${RUN.title}`);
-  const body = document.querySelector('#title .cardBody p'); if (body) body.textContent = NIGHT && MODE.mode === 'run' ? 'After eleven the app has other customers. Do not ask what you carry.' : 'A courier in Helsinki. One card at a time: which way, and what to risk?';
+  const body = document.querySelector('#title .cardBody p'); if (body) body.textContent = NIGHT && MODE.mode === 'run' ? 'After eleven the app has other customers. Do not ask what you carry.' : Box.SAID.brief[0];
   // v3.16: the run's roguelike rules, said once (strikes, the perk draft)
   const rules = J.strikesOf(RUN) ? ` ${COUNT[J.strikesOf(RUN)]}${SIDES ? ' strikes' : ' late drops'} and it is over.` : '';
-  set('titleGoal', RUN.endless ? `Jobs keep coming until ${hhmm(end)}. ${COUNT[J.strikesOf(RUN)]} late drops and it is over. Stars at ${RUN.stars.join(', ')} jobs.`
-    : `${COUNT[RUN.target] || RUN.target} deliveries before ${hhmm(end)}.${rules}`);
+  set('titleGoal', RUN.endless ? `Boxes keep coming until ${hhmm(end)}. ${COUNT[J.strikesOf(RUN)]} late ones and it is over. Stars at ${RUN.stars.join(', ')} boxes.`
+    : `${COUNT[RUN.target] || RUN.target} boxes before ${hhmm(end)}.${rules}${RUN.kit?.press ? ` ${Box.SAID.room[0]}` : ''}`);
   // (v4.4) and what you know so far
   if (NIGHT && MODE.mode === 'run') { const k = knownOf(Runs.loadMemory().secrets), g = $('titleGoal'); if (k && g) g.insertAdjacentHTML('beforeend', ` <span class="knownN">SECRETS ${k}/${TOTAL}</span>`); }
   if (KIT) { const b = Bag.loadBag(); $('titleGoal')?.insertAdjacentHTML('beforeend', ` <span class="knownN bagN">BAG ${Bag.START.length + b.open}/${Bag.TOTAL}</span>`); }
@@ -789,9 +803,9 @@ function paintHud() {
   else { ring.style.setProperty('--p', '0'); ring.innerHTML = ''; }
   // the strip: the job, where it goes, what it pays, how long it has
   const strip = $('v3strip');
-  if (job) { strip.hidden = false; const m = job.mult;
+  if (job) { strip.hidden = false; const pays = Math.round(job.fee * job.mult);
     const sealed = !dropOf(job), hers = J.raceLeft(s), race = hers != null && hers < left ? `<span class="left race">beat her ${watch(hers)}</span>` : '';   // whichever clock runs out first
-    strip.innerHTML = `${parcelHtml(job.cargo, { max: 15 })}${job.regular ? `<span class="what">${esc(job.regular.name)}</span>` : ''}<span class="to" aria-hidden="true">→</span><b>${sealed ? `SEALED · ${esc(job.sealed.family)}` : esc(net.name(job.to).toUpperCase())}</b><span class="fee">€${job.fee}</span>${m !== 1 ? `<span class="mult${m < 1 ? ' down' : ''}">×${+m.toFixed(2)}</span>` : ''}${race || `<span class="left${left < 0 ? ' late' : ''}">${left < 0 ? `late by ${watch(-left)}` : `${watch(left)} left`}</span>`}`; }
+    strip.innerHTML = `${parcelHtml(job.cargo, { max: 15 })}${job.regular ? `<span class="what">${esc(job.regular.name)}</span>` : ''}<span class="to" aria-hidden="true">→</span><b>${sealed ? `${tr('RIDE THE')} ${esc(job.sealed.family)}` : esc(net.name(job.to).toUpperCase())}</b><span class="fee">€${pays}</span>${race || `<span class="left${left < 0 ? ' late' : ''}">${left < 0 ? `late by ${watch(-left)}` : `${watch(left)} left`}</span>`}`; }
   else strip.hidden = true;
   // the errand under way: where, and what is waiting there (it goes on arrival, or when you turn back)
   const chip = $('v3side'), t = s.detour?.on && s.at !== s.detour.to ? s.detour : null; chip.hidden = !t;
@@ -841,34 +855,53 @@ const watch = sec => { const s = Math.floor(sec); return `${Math.floor(s / 60)}:
 // than the clock beside it.
 const verdict = w => (!w ? '' : w.ends ? 'the shift ends first' : w.late ? 'too late' : w.her ? 'she gets there first' : '');
 const wayMin = w => Math.max(1, Math.min(w.late ? Infinity : Math.floor(J.timeLeft(S) / 60), Math.ceil(w.total / 60)));
-const mins = sec => (sec < 60 ? `+${Math.ceil(sec)} s` : `+${Math.ceil(sec / 60)} min`);
+const mins = sec => (sec < 60 ? `−${Math.ceil(sec)} s` : `−${Math.ceil(sec / 60)} min`);   // (v6.0) off the time you have left
 const deci = t => (LANG === 'fi' ? String(t).replace('.', ',') : String(t));
-const plain = c => { if (/★$/.test(c)) return deci(c); const m = /^\+(\d+):(\d\d)$/.exec(c), k = /^clock ×([\d.]+)$/.exec(c), f = /^×(0\.\d+)$/.exec(c); return m ? mins(Number(m[1]) * 60 + Number(m[2])) : k ? (Number(k[1]) < 1 ? 'less time' : 'more time') : f ? `${Math.round(Number(f[1]) * 100)}% of the pay` : c; };   // the model's +3:00, as it is said
+let feeNow = 0;                                                        // what the box in hand pays, as the card was dealt
+// the model's own shorthand, as it is said: +3:00 is minutes off your clock, ×1.2 is euros on this box
+const plain = c => { if (/★$/.test(c)) return deci(c); const m = /^\+(\d+):(\d\d)$/.exec(c), k = /^clock ×([\d.]+)$/.exec(c), f = /^×([\d.]+)$/.exec(c), both = /^€(\d+) ×([\d.]+)$/.exec(c);
+  if (m) return mins(Number(m[1]) * 60 + Number(m[2])); if (k) return Number(k[1]) < 1 ? 'less time' : 'more time'; if (both) return `€${Math.round(both[1] * both[2])}`;
+  if (f && feeNow) { const d = Math.round(feeNow * (Number(f[1]) - 1)); return d < 0 ? `−€${-d}` : `+€${Math.max(1, d)}`; } if (f) return `${Math.round(Number(f[1]) * 100)}% of the pay`;
+  return c === 'opens something' ? Box.SAID.forgood[0] : c; };
+// how a way stands against the clock: the one thing a button about time has to say
+const room = w => { if (!w || w.total == null) return null; if (w.ends) return ['no', 'the shift ends first']; const left = (w.limit ?? J.timeLeft(S)) - w.total;
+  if (w.late || left < 0) return ['no', `${Math.max(1, Math.ceil(-left / 60))} min late`]; if (w.her) return ['no', 'she gets there first']; const n = Math.floor(left / 60); return ['ok', n ? `${n} min to spare` : 'just in time']; };
 function sayOption(c, o) {
-  if (c.kind === 'bag') { const n = o.thing ? Bag.count([...S.bag, o.thing], o.colour) : 0;   // a thing: what it does, and how many of its colour that makes
-    return { num: o.cost ? { t: `−€${o.cost}`, k: 'no' } : o.cash ? { t: `+€${o.cash}`, k: 'up' } : n > 1 ? { t: `×${n}`, k: 'x' } : { t: '', k: '' }, sub: o.thing ? `<span class="p">${esc(Bag.lineOf(o.thing, S.bag))}</span>` : o.coffee ? '<span class="p">a strike less</span>' : '' }; }
-  const st = o.stakes, word = verdict(o.way), win = (st?.sure || st?.win || []).map(plain).filter(x => x !== 'fine'), lose = (st?.lose || []).map(plain), sub = [], num = { t: '', k: '' };
+  const sub = [], num = { t: '', k: '' }, P = (t, k = '') => sub.push(`<span class="p ${k}">${esc(t)}</span>`), st = o.stakes;
+  if (c.kind === 'bag' || c.kind === 'door') {                                                  // a thing: what it does, and whether it goes with the ones you have
+    if (o.cost) Object.assign(num, { t: `−€${o.cost}`, k: 'no' }); else if (o.cash) Object.assign(num, { t: `+€${o.cash}`, k: 'up' }); else if (o.ask) Object.assign(num, { t: `${o.part}/${Box.PARTS}`, k: 'part' });
+    if (o.thing) { P(Bag.lineOf(o.thing, S.bag)); if (o.colour !== 'gold' && Bag.count(S.bag, o.colour) > 0) P(Box.SAID.match[0], 'pays'); } else if (o.coffee) P('a strike less'); else if (o.ask) P(st.sure[0], 'pays');
+    return { num, sub: sub.join('') }; }
+  if (c.kind === 'plan' && !o.kiosk) {                                                          // a box: the clue, how far it is and how long you get, and who is at the door
+    Object.assign(num, { t: /^€\d+/.exec((st.sure || st.win)[0])[0], k: 'up' }); if (st.odds) num.t = plain(st.win[0]);
+    return { num, clue: o.clue, sub: (o.way ? `<span class="p">${Math.max(1, Math.ceil(o.way.total / 60))} min away</span><span class="p time${o.way.late ? ' no' : ''}">${Math.floor(o.limit / 60)} min to get there</span>` : `<span class="p">${Box.SAID.ride[0]}</span><span class="p time">${Math.floor(o.limit / 60)} min to get there</span>`)
+      + (o.rule ? `<span class="p rule">${esc(o.rule)}</span>` : '') + (st.odds ? `<span class="p">${esc(st.odds)}</span>` : '') + (o.who?.more ? `<span class="p pays">${esc(o.who.name)} again</span>` : '') }; }
+  const win = (st?.sure || st?.win || []).filter(x => x !== 'fine' && !/min (that way|clock)$/.test(x)).map(plain), lose = (st?.lose || []).map(plain);
   const take = re => { const i = win.findIndex(x => re.test(x)); return i < 0 ? null : win.splice(i, 1)[0]; };
-  const drop = take(/^\d+ min to the drop$/), money = take(/^(\+?€\d+( or nothing| ×[\d.]+)?|×[\d.]+)$/);
-  if (word) sub.push(`<b class="p">${word}</b>`);
+  const drop = take(/^\d+ min to the drop$/), money = take(/^[+−]?€\d+( or nothing)?$/), offer = c.kind === 'dispatch' && o.way;
+  if (offer && !sub.length) { P(`${Math.max(1, Math.ceil(o.way.total / 60))} min away`); P(`${Math.floor(o.limit / 60)} min to get there`, `time${o.way.late ? ' no' : ''}`); take(/^(less|more) time$/); }
+  else { const r = room(o.way); if (r) P(r[1], r[0]); }
+  if (o.hop?.to && S.job && !o.hop.moped && o.hop.kind !== 'back' && o.hop.to !== (S.detour?.on ? S.detour.to : dropOf(S.job)) && (S.detour?.on || dropOf(S.job))) P('then change');
   if (o.mob) sub.push('<b class="p mob">zombies there</b>');
-  if (o.bag) sub.push(`<span class="p ${o.bag > 0 ? 'pays' : 'costs'}">${o.bag > 0 ? '+' : '−'}€${Math.abs(o.bag)}</span>`);
-  if (o.hop?.kind === 'moped') sub.push(`<span class="p${o.hop.indoors ? ' frozen' : ''}">${o.hop.indoors ? 'too cold: 6 min indoors' : o.hop.step ? `❄ ${o.hop.step > 0 ? '+' : '−'}${Math.abs(o.hop.step)}` : 'no colder'}</span>`);
-  if (o.way?.total != null && o.hop) num.t = `${wayMin(o.way)} min`;                               // a way there
-  else if (money) { const [m, rest] = /^(€\d+) (or nothing)$/.exec(money)?.slice(1) || [money]; num.t = m; num.k = 'up'; if (rest) win.unshift(rest); if (/^×0/.test(m)) num.k = 'no'; }
+  if (o.bag) P(`${o.bag > 0 ? '+' : '−'}€${Math.abs(o.bag)}`, o.bag > 0 ? 'pays' : 'costs');
+  if (o.hop?.kind === 'moped') P(o.hop.indoors ? 'too cold: 6 min indoors' : o.hop.step ? `❄ ${o.hop.step > 0 ? '+' : '−'}${Math.abs(o.hop.step)}` : 'no colder', o.hop.indoors ? 'frozen' : '');
+  if (o.hop && (o.way?.total != null || !dropOf(S.job))) num.t = `${o.way?.total != null ? wayMin(o.way) : Math.max(1, Math.ceil(o.price / 60))} min`;                               // a way there
+  else if (money && (!st?.odds || c.rival)) { const [m, rest] = /^(€\d+) (or nothing)$/.exec(money)?.slice(1) || [money]; num.t = m; num.k = /^−/.test(m) ? 'no' : 'up'; if (rest) win.unshift(rest); }
   else if (drop) num.t = drop.replace(' to the drop', '');
-  else if (o.price > 0) num.t = mins(o.price);
+  else if (o.price > 0) Object.assign(num, { t: mins(o.price), k: 'no' });
   if (money && !num.t.startsWith(money.split(' ')[0])) win.unshift(money);
   if (o.price > 0 && !o.hop && num.t !== mins(o.price)) win.push(mins(o.price));
-  if (word && num.k !== 'up') num.k = 'no';
-  if (st?.odds) { sub.push(`<span class="p"><em class="${st.odds === 'long shot' ? 'long' : esc(st.odds)}">${esc(st.odds)}</em>${!/^beat /.test(st.odds) && (win.length || st.win?.includes('fine')) ? ` <span>${esc(win.shift() || 'fine')}</span>` : ''}</span>`); for (const w of win.splice(0)) sub.push(`<span class="p">${esc(w)}</span>`);
-    sub.push(`<span class="p or"><span>or</span> ${lose.map(x => `<span>${esc(x)}</span>`).join(', ')}</span>`); }
-  else for (const w of win) sub.push(`<span class="p">${esc(w)}</span>`);
+  if (st?.odds) { const odd = Box.SAID[st.odds]?.[0];                                             // a risk: how often it works and what you get, then what if it does not
+    sub.push(`<span class="p"><em class="${st.odds === 'long shot' ? 'long' : esc(st.odds)}">${esc(odd || st.odds)}</em>${win.length ? `<span>: </span>${win.map(x => `<span>${esc(x)}</span>`).join(', ')}` : ''}</span>`);
+    if (lose.length) sub.push(`<span class="p or"><span>${Box.SAID.ifnot[0]}</span>: ${lose.map(x => `<span>${esc(x)}</span>`).join(', ')}</span>`); }
+  else for (const w of win) P(w);
   return { num, sub: sub.join('') };
 }
 const face = (mood, px = 44) => { const url = moodFace(mood), disc = (MOODS[mood] || MOODS.info).disc; return url ? `<img class="evFace" src="${url}" alt="" width="${px}" height="${px}">` : `<i class="evFace" style="background:${disc}"></i>`; };
 // THE APP (v4.2, app.js): its mark, its rating of you, and what it says on this card: a rule the first
 // time it matters (kept, so never again), else a remark. A card painted twice says the same thing twice.
+// the box, open, at the door
+const boxIcon = () => '<svg class="boxOpen" width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#15262b"/><path d="M12 24h24v14H12Z" fill="#e0b070"/><path d="M12 24 6 17l12-1 6 8 6-8 12 1-6 7Z" fill="#f3cd92"/><path d="M24 15V8M17 14l-3-5M31 14l3-5" stroke="#ffe06a" stroke-width="2.6" stroke-linecap="round"/></svg>';
 const vie = () => `<i class="vie" aria-hidden="true">${App.APP.letter}</i>`;
 const starsHtml = n => `<span class="vieStars" role="img" aria-label="${n} of 5 stars">${[1, 2, 3, 4, 5].map(i => `<i class="${i > n ? 'off' : ''}">★</i>`).join('')}</span>`;
 // a review quotes what was inside: “A love letter, laminated. Finally.”
@@ -884,16 +917,19 @@ function ratingChip() {
   const r = App.showRating(App.ratingOf(S)), was = App.showRating(shownRating); shownRating = App.ratingOf(S);
   return `<span class="vieStar${Number(r) > Number(was) ? ' up' : Number(r) < Number(was) ? ' down' : ''}" aria-label="rating ${deci(r)}">${deci(r)} ★</span>`;
 }
-// what the run ends with, on the cards where you plan for it (v5.0)
-const lastJob = c => { if (c.boss) return '<span class="evAt">THE LAST JOB</span>'; if (!S.boss || S.boss.gone || !(c.why === 'pack' || c.kind === 'plan')) return ''; const B = Bag.BOSSES[S.boss.id]; return `<span class="evAt lastJob">LAST JOB: ${esc(tr(B.name[0]).toUpperCase())}</span>${c.why === 'pack' ? `<span class="evNote bossRule">${esc(B.rule[0])}</span>` : ''}`; };
+// THE HEADING (v6.0; owner: "It's hard to understand what I'm doing or choosing"): which of the four steps this is, and
+// which box; and once, at the start, what the last box will be
+const heading = c => `<span class="evAt evStep"><b>${Box.STEPS[c.step][0]}</b>${c.step === 'pack' || c.nth == null ? '' : `<i>BOX ${c.nth}${c.of ? ` OF ${c.of}` : ''}</i>`}</span>`;
+const ahead = c => { if (!S.boss || S.boss.gone || !(c.why === 'pack' || (c.kind === 'plan' && !S.log.length))) return ''; const B = Bag.BOSSES[S.boss.id]; return `<p class="evNote bossRule">${bossIcon(S.boss.id, 22)}<span><b>THE LAST BOX</b> <span>${esc(B.name[0])}.</span> <span>${esc(B.rule[0])}</span></span></p>`; };
 function paintCard(c) {
   const key = `${S.log.length}:${c.kind}:${c.id || ''}:${c.text}`;
+  feeNow = S.job ? S.job.fee * S.job.mult : 0;
   if (key !== dealt) { dealt = key; appSpeaks(c); sfx(c.kind === 'halt' || c.rival ? 'event' : 'deal'); }
   const app = App.isApp(c), says = app ? appSays.tip || appSays.note : null, tip = !app && appSays.tip ? `<p class="vieTip">${vie()}<span>${esc(appSays.tip)}</span></p>` : '';
   const cls = (o, i) => o.tier === 'very' ? 'evVery' : o.tier === 'special' ? 'evSpecial' : i === 0 ? 'evPrimary' : 'evGhost';
   const star = o => o.tier ? `<span class="evStar" title="${o.tier === 'very' ? 'very special' : 'special'}">${o.tier === 'very' ? '✦' : '★'}</span>` : '';
-  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${c.boss ? bossIcon(c.boss, 44) : app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : c.icon ? secretIcon(c.icon) : c.why === 'pack' ? bossIcon(S.boss.id, 44) : face(c.mood)}<div class="evText"><b class="evLine">${lastJob(c)}${c.day || c.area ? `<span class="evAt evDay">${esc(c.at.toUpperCase())}</span>` : ''}${esc(c.text)}</b>${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub } = sayOption(c, o);
-    return `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}>${o.thing ? `<span class="evThing">${thingIcon(o.thing, 36)}</span>` : ''}<span class="evName">${o.thing ? '' : star(o)}<span>${esc(o.label)}</span></span>${num.t ? `<span class="evNum ${num.k}"${o.colour ? ` style="--c:${Bag.COLOURS[o.colour].deep}"` : ''}>${esc(num.t)}</span>` : ''}${sub ? `<small class="evSub">${sub}</small>` : ''}</button>`; }).join('')}</div></section>`);
+  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${c.boss ? bossIcon(c.boss, 44) : app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : c.icon ? secretIcon(c.icon) : c.kind === 'door' ? boxIcon() : face(c.mood)}<div class="evText">${heading(c)}<b class="evLine">${esc(c.text)}</b>${app && appSays.tip ? '' : ahead(c)}${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub, clue } = sayOption(c, o);
+    return `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}>${o.thing ? `<span class="evThing">${thingIcon(o.thing, 36)}</span>` : ''}<span class="evName">${o.thing ? '' : star(o)}<span>${esc(o.label)}</span></span>${clue ? `<span class="evClue">${esc(clue)}</span>` : ''}${num.t ? `<span class="evNum ${num.k}"${o.colour ? ` style="--c:${Bag.COLOURS[o.colour].deep}"` : ''}>${esc(num.t)}</span>` : ''}${sub ? `<small class="evSub">${sub}</small>` : ''}</button>`; }).join('')}</div></section>`);
   const armed = performance.now() + 300;
   panel.querySelectorAll('.eventOpt').forEach(b => b.addEventListener('click', () => { if (performance.now() >= armed) pick(Number(b.dataset.i)); }));
   padGlyphs();
@@ -1039,8 +1075,7 @@ function render() {
   } else {
     hideBoard();
     const t = tramFor(c), who = c.kind === 'story' && (ACT?.actors || []).includes(c.id) ? c.id : null;
-    const wait = paintScene('stop', { at: S.at, tram: t || arrived || null, street: !!who, mob: !!c.mob });
-    if (view.in.kind === 'place') arrived = null;             // no track in that picture: the tram has gone already
+    const wait = paintScene('stop', { at: S.at, tram: t || arrived || null, mob: !!c.mob });
     const leaving = !t && arrived; setActor(who);
     if (!wait) setTram(t || arrived || null);
     // the tram that brought you leaves, while the next card comes in; a ghost
@@ -1222,7 +1257,7 @@ async function reveal(rv, opened = null, review = null, app = false, secret = nu
   const struck = SIDES && (rv.lost || rv.sold) ? `STRIKE ${S.strikes} OF ${J.strikesOf(RUN)}${S.failed ? ' · THE SHIFT IS LOST' : ''}` : '';
   const mood = rv.sold ? 'opportunity' : rv.how === 'win' ? 'opportunity' : rv.how === 'lose' ? 'warning' : 'info';
   const tag = rv.busted ? 'BUSTED' : rv.lost ? 'LOST' : rv.sold ? (rv.sold.cash > 0 ? 'SOLD' : 'SWINDLED') : rv.how === 'win' ? 'IT WORKED' : rv.how === 'lose' ? 'IT DID NOT' : '';
-  const bad = c => /^(\+\d|−€|×0\.|€0|job gone|parcel gone|a strike|no errand|fees)/.test(c) && !/^\+€/.test(c);
+  const bad = c => /^(\+\d|−€|×0\.|€0|job gone|parcel gone|a strike|no errand|fees)/.test(c) && !/^\+€|next box/.test(c);
   sfx(rv.sold ? (rv.sold.cash > 0 ? 'coin' : 'lose') : rv.how === 'win' ? 'win' : rv.how === 'lose' ? 'lose' : rv.chips.some(c => /^\+€/.test(c)) ? 'coin' : 'tap');
   setPanel(`<div${app ? ' data-app' : ''} class="v3rev ${rv.sold ? 'sold' : rv.how}" role="status" data-how="${rv.how}">${app ? vie() : icon ? secretIcon(icon) : face(mood)}<div>${tag ? `<div class="tag">${tag}</div>` : ''}<div class="say">${esc(rv.say)}</div>${rv.chips.length ? `<div class="chips">${rv.chips.map(c => `<i class="${bad(c) ? 'bad' : ''}">${esc(plain(c))}</i>`).join('')}</div>` : ''}${struck ? `<div class="strike">${struck}</div>` : ''}${review ? `${starsHtml(review.stars)}<div class="their">${esc(App.reviewLine(S, review))}</div>` : ''}${opened ? `<div class="open">OPENED FOR GOOD: ${esc(opened.name)}</div>` : ''}${secret ? `<div class="open known">A SECRET · ${secret.known}/${TOTAL}</div>` : ''}</div></div>`);
   paintHud();
@@ -1247,9 +1282,9 @@ async function pick(i) {
       if (r.coffee) await reveal({ say: 'She takes the coffee, and the job is yours. No race.', chips: [`−€${J.COFFEE}`], how: 'sure' });
       sfx('coin');
       // (a sealed parcel's address stays hidden: the line is the one its dispatch card said)
-      const what = S.job.sealed ? 'A sealed parcel. No address, only a sticker.' : `${J.cargoWord(S.job.cargo)} for ${S.job.toName}.`;
-      const how = S.job.express ? '<span class="xtra">EXPRESS · double or nothing</span>' : r.express ? '<span class="xtra">EXPRESS · the clock ×0.7</span>' : r.slow ? '<span class="xtra">SLOW · the clock ×1.3</span>' : '';
-      const got = `<div data-app class="v3stamp pickup" role="status"><span class="big">PICKED UP</span><span>${esc(what)}</span>${how}<span class="pts">€${S.job.fee}</span></div>`;
+      const what = S.job.sealed ? 'A box with no address, only a sticker.' : `${J.cargoWord(S.job.cargo)} for ${S.job.toName}.`;
+      const how = S.job.express ? '<span class="xtra">double or nothing</span>' : '';
+      const got = `<div data-app class="v3stamp pickup" role="status"><span class="big">PICKED UP</span><span>${esc(what)}</span>${how}<span class="pts">€${S.job.fee}</span><span class="xtra">${Math.floor(S.job.limit / 60)} min to get there</span></div>`;
       if (HARD) { setPanel(got); await beat(1100); } else await moment(pickupMoment(S.at, S.job, fmt, sky()), got, 1400);
     }
     if (r.hop && HARD) {
@@ -1261,8 +1296,8 @@ async function pick(i) {
       inset = $('v3mini').hidden ? null : boxOf($('v3mini')); $('v3mini').hidden = true;
       const tram = r.hop.kind === 'ride' && r.hop.model && r.hop.model !== 'metro';
       // the tram you chose pulls in (look only: the model is drawn, the ride is the same)
-      if (tram && !(Street.standsIn({ at: r.hop.from, fmt, sky: sky(), model: r.hop.model }).kind === 'place' && boardMoment(r.hop, fmt, sky()))) {   // a place with a picture of its own goes straight to the boarding one
-        const wait = paintScene('stop', { at: r.hop.from, street: true, model: r.hop.model }); setPanel(''); if (wait) await beat(wait);
+      if (tram) {
+        const wait = paintScene('stop', { at: r.hop.from, model: r.hop.model }); setPanel(''); if (wait) await beat(wait);
         setTram({ model: r.hop.model, family: r.hop.line.family }); await drive('in'); }
       else setPanel('');
       if (r.hop.model === 'museum') await rare();
@@ -1285,7 +1320,7 @@ async function pick(i) {
       else if (wasHop.kind === 'ride') { paintScene(interior(wasHop), { car: carOf(wasHop), crowd: crowdOf(wasHop) }); await rideInside(wasHop, 0.4, 1); }
       else await rideBoard(wasHop, wasHop.kind === 'walk' ? 0.5 : 0, 1);
       if (wasHop.kind === 'ride' && wasHop.model && wasHop.model !== 'metro') arrived = { model: wasHop.model, family: wasHop.line.family };
-    } else if (r.kind === 'bag') {
+    } else if ((r.kind === 'bag' || r.kind === 'door') && !r.reveal) {
       if (r.thing || r.cash) sfx('coin'); await beat(r.thing ? 650 : 200);
     } else if (r.kind === 'perk' && r.cash) {
       await reveal({ say: 'You keep the cash.', chips: [`+€${r.cash}`], how: 'win' }, null, null, true);
@@ -1302,6 +1337,7 @@ async function pick(i) {
       await reveal(r.reveal, r.opened, r.delivered ? null : r.review, App.isApp(before), r.secret, before.icon);
     }
     pendingHop = null;
+    if ((r.hop || wasHop) && !r.end) await landed();
     if (r.delivered) await stamp(r.delivered, r.review);
   } finally { busy = false; }
   render();
@@ -1319,13 +1355,22 @@ async function stamp(d, review) {
   if (MODE.mode === 'week') { W.progress(MODE.week, { score: S.score * W.PER_EURO, results: S.results }); W.saveWeek(MODE.week, MODE.store); }
   const note = d.sealed ? addNote(net.name(d.to)).split(' · ').slice(1).join(' · ') : '';
   popBag(d.pops);
-  const extra = (d.boss ? `<span class="xtra boss">${bossIcon(d.boss, 26)} <span>${d.beat ? 'The last job, done right' : 'The last job'}</span></span>` : '')
-    + (d.race ? `<span class="xtra">${d.race === 'won' ? `You beat the other courier. ×${d.boss ? Bag.RACE.won : 1.3}` : `She got there first. ×${d.boss ? Bag.RACE.lost : 0.6}`}</span>` : '')
+  const extra = (d.boss ? `<span class="xtra boss">${bossIcon(d.boss, 26)} <span>${d.beat ? 'The last box, done right' : 'The last box'}</span></span>` : '')
+    + (d.race ? `<span class="xtra">${d.race === 'won' ? Box.SAID.won[0] : Box.SAID.lost[0]}</span>` : '')
     + (d.strike ? `<span class="xtra strike">STRIKE ${d.strike} OF ${J.strikesOf(S.run)}${d.strike >= J.strikesOf(S.run) ? ` · THE ${MODE.mode === 'mission' ? 'ERRAND' : 'SHIFT'} IS LOST` : ''}</span>` : '')
+    + (d.row ? `<span class="xtra">${d.row.n} on time in a row: +€${d.row.eur}</span>` : '')
     + (d.tip ? `<span class="xtra">${esc(d.regular || 'A regular')} tips €${d.tip}</span>` : '') + (note ? `<span class="xtra note">${esc(note)}</span>` : '');
-  setPanel(`<div data-app class="v3stamp${d.late ? ' late' : ''}" role="status"><span class="big">${d.late ? 'DELIVERED LATE' : 'DELIVERED'}</span><span>${esc(net.name(d.to))}</span>${starsHtml(review.stars)}<span class="inside">${esc(quote(d.contents, App.reviewLine(S, review)))}</span>${extra}<span class="pts">+€${d.pay}${d.mult !== 1 ? ` <small>(×${+d.mult.toFixed(2)})</small>` : ''}</span></div>`);
+  setPanel(`<div data-app class="v3stamp${d.late ? ' late' : ''}" role="status"><span class="big">${d.late ? 'DELIVERED LATE' : 'DELIVERED'}</span><span>${esc(net.name(d.to))}</span>${starsHtml(review.stars)}<span class="inside">${esc(d.door ? '' : d.door === false && !S.failed ? Box.DOOR_WORDS.shut[0] : quote(d.contents, App.reviewLine(S, review)))}</span>${extra}<span class="pts">+€${d.pay}</span></div>`);
   paintHud();
-  await beat(2500);
+  await beat(d.door ? 1900 : 2500);
+}
+// WHERE YOU ARE NOW (v6.0): the stop, what stands behind it, and its name in large letters, before anything asks you anything
+async function landed(at = S.at) {
+  if (HARD) return; hideBoard(); setActor(null); setPanel(''); $('v3mini').hidden = true;
+  stage.classList.add('landed');
+  const wait = paintScene('stop', { at, tram: arrived, mob: false }); if (!wait) setTram(arrived);
+  const el = $('v3name'), by = Street.KNOWN_BY[at]; el.innerHTML = `<b>${esc(net.name(at))}</b>${by ? `<span>${esc(by[0])}</span>` : ''}`; el.hidden = false; game.landed = at;
+  await beat(1500 + wait); el.hidden = true; stage.classList.remove('landed');
 }
 // The museum tram: super rare (signed off), and worth a moment.
 async function rare() {
@@ -1337,10 +1382,12 @@ async function forecast() {
   const w = HARD && S.weather === 'snow' ? SLUSH : WX[S.weather] || WX.clear, line = HARD ? 'Fat tyres. Thin gloves.' : NIGHT && NIGHT_WX[S.weather] ? NIGHT_WX[S.weather] : w.line;
   // on a clear morning there is no weather to warn of: the app greets who it knows (v4.2)
   const hello = S.weather === 'clear' && !NIGHT && MODE.mode !== 'daily' && !MODE.errand ? App.helloOf(appKeeps.last) : null;
+  // (v6.0) and the kind of day it is, here and not on the first card: that one has enough to say
+  const first = J.card(net, S), day = !first?.day && !first?.area ? '' : `<span class="wxDay">${first.at.split(' · ').map(x => `<span>${esc(x)}</span>`).join(' · ')}</span>`;
   if (HARD) standRoad(S.at); else paintScene('stop', { at: S.at }); sfx('forecast'); weather();
-  if (hello) setPanel(`<div data-app class="evHead vieHello" role="status">${vie()}<b class="evLine">${esc(hello)}</b></div>`);
-  else setPanel(`<div class="v3stamp wxs" role="status"><span class="big"><span aria-hidden="true">${esc(w.glyph)}</span> <span>${esc(w.name.toUpperCase())}</span></span><span>${esc(line)}</span></div>`);
-  await beat(1800);
+  if (hello) setPanel(`<div data-app class="evHead vieHello" role="status">${vie()}<b class="evLine">${esc(hello)}</b>${day}</div>`);
+  else setPanel(`<div class="v3stamp wxs" role="status"><span class="big"><span aria-hidden="true">${esc(w.glyph)}</span> <span>${esc(w.name.toUpperCase())}</span></span><span>${esc(line)}</span>${day}</div>`);
+  await beat(day ? 2600 : 1800);
 }
 
 // ── the end: the run's result (runs.js), and what you carried ─────────────
@@ -1354,8 +1401,8 @@ function finish() {
   const r = Runs.record(RUN.id, { delivered: S.done, target: S.target, late: SIDES ? S.strikes : S.late, score: S.score, failed: !!S.failed, rating: App.ratingOf(S) });
   const i = Runs.ORDER.indexOf(RUN.id), next = i < 0 ? null : Runs.RUNS[i + 1], star = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   const struck = J.strikesOf(RUN) && S.strikes >= J.strikesOf(RUN);
-  const why = HARD ? (struck ? 'three late drops: the shift is lost' : !r.done ? `deliver all ${S.target} to complete ${RUN.name}` : r.stars === 1 ? 'every job delivered · and you still owe the moped' : r.stars === 2 ? `the moped is paid · €${RUN.par} for the third star` : 'the moped is paid, and there is some left') : RUN.endless ? `${S.done} jobs · ${struck ? `${COUNT[S.strikes].toLowerCase()} late drops ended it` : 'the clock ended it'}${r.stars < 3 ? ` · ${RUN.stars[r.stars]} for the next star` : ''}`
-    : r.done ? (r.stars === 1 ? (SIDES ? 'every job delivered · not without a strike' : 'every job delivered · some late') : r.stars === 2 ? `every job on time · €${RUN.par} for the third star` : 'every job on time, at par') : struck ? `${COUNT[S.strikes].toLowerCase()} ${SIDES ? 'strikes' : 'late drops'}: the shift is lost` : `deliver all ${S.target} to complete ${RUN.name}`;
+  const why = HARD ? (struck ? 'three late drops: the shift is lost' : !r.done ? `deliver all ${S.target} to complete ${RUN.name}` : r.stars === 1 ? 'every box delivered · and you still owe the moped' : r.stars === 2 ? `the moped is paid · €${RUN.par} for the third star` : 'the moped is paid, and there is some left') : RUN.endless ? `${S.done} jobs · ${struck ? `${COUNT[S.strikes].toLowerCase()} late drops ended it` : 'the clock ended it'}${r.stars < 3 ? ` · ${RUN.stars[r.stars]} for the next star` : ''}`
+    : r.done ? (r.stars === 1 ? (SIDES ? 'every box delivered · not without a strike' : 'every box delivered · some late') : r.stars === 2 ? `every box on time · €${RUN.par} for the third star` : 'every box on time, and good money') : struck ? `${COUNT[S.strikes].toLowerCase()} ${SIDES ? 'strikes' : 'late drops'}: the shift is lost` : `deliver all ${S.target} to complete ${RUN.name}`;
   const build = S.perks.length ? `<p class="hint">${HARD ? 'wearing' : 'your build'}: ${S.perks.map(p => esc(PERKS[p].name)).join(' · ')}</p>` : '';
   // (v3.30) the long shift: each new star opens two trade-offs for every shift after it, and the result is a line to send
   const gained = RUN.endless ? LONG_PERKS.slice(r.starsWas, r.stars).flat() : [];
@@ -1364,18 +1411,19 @@ function finish() {
   const opened = gained.map(id => `<p class="runOpened">A NEW PERK: ${esc(PERKS[id].name.toUpperCase())}</p>`).join('') + r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
   // who you have met, and what that opened (v4.0): the drawer that fills up shift by shift
   // (v5.0) the bag: what each thing brought in, and what is new in every bag after this
-  const kept = KIT ? Bag.keepRun({ done: r.done, boss: S.boss.id, beat: !!S.boss.beat }) : null, brought = KIT && S.bag.length ? `<div class="bagRow" role="group" aria-label="the bag">${S.bag.map(id => `<span data-thing="${id}">${thingIcon(id, 30)}€${S.bagEur[id] || 0}</span>`).join('')}</div>` : '';
+  const kept = KIT ? (openedNow.filter(o => o.thing).forEach(() => Bag.openOne()), Bag.keepRun)({ done: r.done, boss: S.boss.id, beat: !!S.boss.beat }) : null, brought = KIT && S.bag.length ? `<div class="bagRow" role="group" aria-label="the bag">${S.bag.map(id => `<span data-thing="${id}">${thingIcon(id, 30)}€${S.bagEur[id] || 0}</span>`).join('')}</div>` : '';
   const fresh = kept ? kept.opened.map(id => `<div class="newThing">${thingIcon(id, 40)}<span><i>NEW IN THE BAG</i><b>${esc(Bag.ITEMS[id].name[0])}</b><small>${esc(Bag.lineOf(id))}</small></span></div>`).join('') : '';
+  const heardOf = KIT ? Object.entries(S.keep.doors || {}) : [], stories = heardOf.length ? `<p class="metBox"><b>AT THE DOOR</b><br>${heardOf.map(([id, k]) => `<span>${esc(Box.DOORS[id].name)} ${k}/${Box.PARTS}</span>`).join(' · ')}</p>` : '';
   const known = SIDES ? DETOURS.filter(d => S.met[d.id]) : [], met = SIDES ? `<p class="metBox"><b>PEOPLE MET ${known.length}/${DETOURS.length}</b>${known.length ? '<br>' : ''}${known.map(d => `<span>${esc(d.short)}</span>`).join(' · ')}</p>` : '';
   // (v4.4) NIGHT's drawer: what you know, and how many are still shut
   const told = NIGHT ? learned.map(id => `<p class="runOpened known">${secretIcon(id === 'order' ? 'box' : id === 'zombies' ? 'zombie' : id === 'goods' ? GOODS[goodsIs() - 1].icon : 'key', 26)}<span>${esc(secretLine(id))}</span></p>`).join('') : '';
   const go = r.done && next && Runs.unlocked(next.id, r.all) ? `<a class="btn prime wide" id="nextRun" href="${Runs.runHref(next.id, location.search)}">NEXT · ${esc(next.name)}</a>` : '';
-  $('endTitle').textContent = RUN.endless ? `${S.done} JOBS` : r.done ? `${RUN.name} COMPLETE` : 'NOT YET';
+  $('endTitle').textContent = RUN.endless ? `${S.done} BOXES` : r.done ? `${RUN.name} COMPLETE` : 'NOT YET';
   const carried = S.seen.length ? `<div class="carried"><h3>WHAT YOU CARRIED</h3><ul>${S.seen.map(x => `<li>${esc(x.contents)} <small>· ${x.how}</small></li>`).join('')}</ul></div>` : '';
   // (v4.1) the result first: stars, euros, the shift's line, NEXT; the rest is one tap away
-  $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="runStars" aria-label="${r.stars} of 3 stars">${[...star(r.stars)].map(ch => `<span class="st">${ch}</span>`).join('')}</p><p class="endEur">${euros(S.score)}</p><p class="hint">${esc(why)}${r.newBest && r.all[RUN.id].plays > 1 ? ' · a new best' : ''}</p>${brought}${opened}${fresh}${openedNow.map(o => `<p class="runOpened">OPENED FOR GOOD: ${esc(o.name)}</p>`).join('')}${told}${lineHtml()}${share}${go}</div>${NIGHT ? drawerHtml() : ''}`
+  $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="runStars" aria-label="${r.stars} of 3 stars">${[...star(r.stars)].map(ch => `<span class="st">${ch}</span>`).join('')}</p><p class="endEur">${euros(S.score)}</p><p class="hint">${esc(why)}${r.newBest && r.all[RUN.id].plays > 1 ? ' · a new best' : ''}</p>${brought}${stories}${opened}${fresh}${openedNow.map(o => `<p class="runOpened">OPENED FOR GOOD: ${esc(o.name)}</p>`).join('')}${told}${lineHtml()}${share}${go}</div>${NIGHT ? drawerHtml() : ''}`
     + `<details class="endMore"><summary>THE WHOLE SHIFT</summary>${build}${met}${HARD ? `<p>moped rent <b>−€${RUN.rent}</b></p>` : ''}<p>earned <b>€${S.score + (RUN.rent || 0)}</b></p><p>deliveries <b>${RUN.endless ? `${S.done} · best ${r.all[RUN.id].best}` : `${S.done}/${S.target}`}</b></p><p>on time <b>${S.done - S.late}</b></p>${J.strikesOf(RUN) ? `<p>strikes <b>${S.strikes}/${J.strikesOf(RUN)}</b></p>` : ''}${S.sold ? `<p>sold <b>${S.sold}</b></p>` : ''}<p>best streak <b>${S.bestStreak}</b></p>${carried}</details>`;
-  $('endNote').textContent = RUN.endless ? (struck ? 'Too many late drops.' : 'Ten o\'clock. The shift is over.') : r.done ? 'Every job delivered.' : struck ? (SIDES ? 'Too many strikes.' : 'Too many late drops.') : 'The shift ended.';
+  $('endNote').textContent = RUN.endless ? (struck ? 'Too many late drops.' : 'Ten o\'clock. The shift is over.') : r.done ? 'Every box delivered.' : struck ? (SIDES ? 'Too many strikes.' : 'Too many late drops.') : 'The shift ended.';
   const again = $('again'); if (again) { again.textContent = RUN.endless ? `${RUN.name} AGAIN` : r.done ? `${RUN.name} AGAIN · A NEW SHIFT` : `TRY ${RUN.name} AGAIN`; again.classList.toggle('prime', !go); again.classList.toggle('ghost', !!go); again.onclick = () => { location.href = Runs.runHref(RUN.id, location.search); }; }
   if ($('shareLong')) $('shareLong').onclick = async () => { const pre = $('shareText'); pre.hidden = false; try { await navigator.clipboard.writeText(longText); $('shareLong').textContent = 'COPIED'; } catch { $('shareLong').textContent = 'SELECT AND COPY'; } };
   $('end').hidden = false; mountLine(RUN.name);

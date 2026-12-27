@@ -5,15 +5,16 @@
 // stop's colours, and its landmark stands at the end of the street.
 //   · clouds drift, the courier breathes, the tram is scaled about the point its rails meet at
 //   · rain and snow are the same picture in that light (never painted rain: the owner's rule)
-//   · a place with a picture of its own (the station, the canal, a park, the harbour) stands in that instead
+// (v6.0; owner: "There was meant to be a location screen that shows a generic tramstop with a visible landmark from that
+// location to show that you're in a different spot") Every place is this one stop, and across the square, where the far
+// house stood, is the thing you know the place by, as large as the picture lets it be (tools/cut_places.py). Painted ones
+// drop in by name (art/ART-REQUEST-LOCATIONS.md): scenes/street/place-<stop>.webp and its box in street.json.
 // The night (v4.3) is the same corner after eleven, lit by itself (tools/night_street.py): the lamp, the bar's
 // sign, whoever is still up, and the tram's own light, which comes and goes with the tram. Pure: strings and numbers, no DOM.
-import { HANDOFF_AT, pick } from './moments.js?v=5';
-
 export const DIR = 'scenes/street';
-export const SPEC = { ar: 1, face: [.43, .673], focus: { '916': [.6, .6], '169': [.6, .62] }, focusEmpty: { '916': [.4, .6], '169': [.44, .66] }, focusActor: { '916': [.52, .66], '169': [.52, .72] } };
+export const SPEC = { ar: 1, face: [.43, .673], focus: { '916': [.52, .5], '169': [.52, .5] }, focusEmpty: { '916': [.4, .5], '169': [.42, .4] }, focusActor: { '916': [.52, .66], '169': [.52, .72] } };
 // at night the frame leans to the bar on the corner: it is what there is to look at
-export const SPEC_NIGHT = { ...SPEC, focus: { '916': [.62, .6], '169': SPEC.focus['169'] }, focusEmpty: { '916': [.575, .58], '169': [.5, .6] } };
+export const SPEC_NIGHT = { ...SPEC, focus: { '916': [.6, .5], '169': SPEC.focus['169'] }, focusEmpty: { '916': [.5, .5], '169': [.44, .41] } };
 // where the rails meet, as fractions of the picture: the tram is scaled about it (transform-origin)
 export const VANISH = [-298 / 1024, 196 / 1024];
 // the line's number, on the tram's own sign over the windscreen
@@ -26,26 +27,33 @@ const WALLS = {
   lasipalatsi: ['#ece6d2', '#4f8390', null], ruoholahti: ['#e9d9a4', '#a8674e', '#dbe2cf'], kruunuvuori: ['#d6e0e0', '#4f7d86', null], laajasalo: ['#dfe6cf', '#74906a', '#ecdcc0'], arabia: ['#e6c9ba', '#8c4b3d', '#efe0bd'], eira: ['#efcdbd', '#6f8f6d', '#e8dcb4'],
   meilahti: ['#dfe5d8', '#7a8ea6', null], messukeskus: ['#d8dfe4', '#99805f', '#e6e0d0'], hietalahti: ['#e9d4ac', '#516f86', '#ecd6cc'], katajanokka: ['#ead0b4', '#a4553f', '#dfe0c4'] };
 export const wallsOf = at => WALLS[at] || [null, null, null];
+// what you know the place by, said once when you get there: [English, Finnish]
+export const KNOWN_BY = {
+  arabia: ['the old china factory', 'vanha posliinitehdas'], eira: ['the pink villa', 'vaaleanpunainen huvila'], hakaniemi: ['the red market hall', 'punainen kauppahalli'], hietalahti: ['the shipyard cranes', 'telakan nosturit'],
+  kalasatama: ['the tall towers', 'korkeat tornit'], kallionkirkko: ['the granite church', 'graniittikirkko'], kamppi: ['the wooden chapel', 'puinen kappeli'], kapyla: ['the wooden houses', 'puutalot'],
+  katajanokka: ['the red cathedral', 'punainen katedraali'], kauppatori: ['the big wheel and the market', 'maailmanpyörä ja tori'], kruunuvuori: ['the tram bridge', 'ratikkasilta'], laajasalo: ['the rocks and the firs', 'kalliot ja kuuset'],
+  lansiterminaali: ['the Tallinn ferry', 'Tallinnan lautta'], lasipalatsi: ['the white tower', 'valkoinen torni'], meilahti: ['the hospital', 'sairaala'], messukeskus: ['the fair hall and its flags', 'messuhalli ja sen liput'],
+  olympiaterminaali: ['the Stockholm ferry', 'Tukholman laiva'], ooppera: ['the white opera house', 'valkoinen oopperatalo'], pasila: ['the dark towers', 'tummat tornit'], rautatientori: ['the station clock', 'aseman kello'],
+  ruoholahti: ['the old cable factory', 'vanha kaapelitehdas'], senaatintori: ['the white cathedral', 'valkoinen tuomiokirkko'], sornainen: ['the old gasworks', 'vanha kaasutehdas'] };
 export const walled = () => Object.keys(WALLS);
 
-// which picture a stop stands in: 'legacy' (the drawn iso stop), 'place' (a picture of its own) or 'street'
-export function standsIn({ at, fmt, sky, model = null, busy = false }) {
+// which picture a stop stands in: 'legacy' (the drawn iso stop, for the museum tram) or 'street'
+export function standsIn({ sky, model = null }) {
   if (sky === 'night') return { kind: 'street' };
   if (model === 'museum') return { kind: 'legacy' };
-  const pic = !busy && sky === 'clear' && (at === 'kalasatama' ? pick(['kalasatama'], fmt, at) : pick(HANDOFF_AT[at], fmt, at));
-  return pic ? { kind: 'place', pic } : { kind: 'street' };
+  return { kind: 'street' };
 }
 const css = o => Object.entries(o).map(([k, v]) => `${k}:${v}`).join(';'), pct = v => `${+(v * 100).toFixed(3)}%`;
 const boxed = b => css({ left: pct(b[0]), top: pct(b[1]), width: pct(b[2]), height: pct(b[3]), right: 'auto', bottom: 'auto' });
 const layer = (file, cls = '', style = '', extra = '') => `<div class="L ${cls}" style="background-image:url(${DIR}/${file}.webp)${style ? ';' + style : ''}"${extra}></div>`;
 const wall = (name, colour) => (colour ? `<div class="L wall" style="background-color:${colour};-webkit-mask-image:url(${DIR}/wall-${name}.webp);mask-image:url(${DIR}/wall-${name}.webp)"></div>` : '');
 const light = w => (w === 'rain' || w === 'snow' ? `-${w}` : '');
+const placeHtml = (at, boxes) => (boxes?.place?.[at] ? layer(`place-${at}`, 'land', boxed(boxes.place[at]), ` data-land="${at}"`) : '');
 export function streetHtml({ at, weather = 'clear', boxes = null, night = false, moon = false, twin = false, mob = false }) {
   if (night) return nightHtml({ at, weather, boxes, moon, twin, mob });
-  const k = light(weather), [far, red, near] = k === '-snow' ? [null, null, null] : wallsOf(at), land = boxes?.land?.[at];
+  const k = light(weather), [, red, near] = k === '-snow' ? [null, null, null] : wallsOf(at);
   return `<div class="L sky ${esc(weather)}"></div>${k ? '' : layer('clouds', 'clouds')}`
-    + (land ? layer(`land-${at}`, 'land', boxed(land), ` data-land="${at}"`) : '')
-    + layer(`street${k}`, 'street') + wall('far', far) + wall('red', red)
+    + layer(`ground${k}`, 'ground') + placeHtml(at, boxes) + layer(`open${k}`, 'street') + wall('red', red)
     + `<div class="L tram street" id="v3tram" hidden style="background-image:url(${DIR}/tram.webp);transform-origin:${pct(VANISH[0])} ${pct(VANISH[1])}"><span class="chip" id="v3chip"></span></div>`
     + layer(`front${k}`, 'front') + wall('near', near)
     + layer('courier', 'courier', boxed([392 / 1024, 660 / 1024, 128 / 1024, 220 / 1024]));
@@ -59,10 +67,9 @@ const TWIN = [700, 640, 62];
 const SIGNS = ['BAARI', 'GRILLI', 'KEBAB', 'SAUNA', 'KIOSKI', 'KARAOKE'], signOf = at => SIGNS[[...String(at)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % SIGNS.length];
 const at4 = (x, y, w, h) => css({ left: pct(x / 1024), top: pct(y / 1024), width: pct(w / 1024), height: pct(h / 1024), right: 'auto', bottom: 'auto' });
 function nightHtml({ at, weather, boxes, moon, twin, mob }) {
-  const k = weather === 'snow' ? '-snow' : '', [far, red, near] = wallsOf(at), land = boxes?.land?.[at], word = signOf(at);
+  const k = weather === 'snow' ? '-snow' : '', [, red, near] = wallsOf(at), word = signOf(at);
   return `<div class="L sky dark ${esc(weather)}"></div>${weather === 'clear' || moon ? `<div class="L stars"></div>` : ''}${moon ? `<div class="L moon" style="${at4(604, 78, 74, 74)}"></div>` : ''}`
-    + (land ? layer(`land-${at}`, 'land', boxed(land), ` data-land="${at}"`) : '')
-    + layer(`street-night${k}`, 'street') + wall('far', far) + wall('red', red)
+    + layer(`ground-night${k}`, 'ground') + placeHtml(at, boxes) + layer(`open-night${k}`, 'street') + wall('red', red)
     + `<div class="L tv" style="${at4(897, 268, 36, 46)}"></div>`
     + `<svg class="L neon" style="${at4(874, 440, 150, 42)}" viewBox="0 0 150 42" aria-hidden="true"><text x="52" y="31" text-anchor="middle" textLength="${Math.min(98, word.length * 20)}" lengthAdjust="spacingAndGlyphs">${word}</text></svg>`
     + `<div class="L tram street" id="v3tram" hidden style="background-image:url(${DIR}/tram-night.webp),url(${DIR}/glow-night.webp);transform-origin:${pct(VANISH[0])} ${pct(VANISH[1])}"><span class="chip" id="v3chip"></span></div>`
@@ -83,6 +90,6 @@ export function driveFrames(dir, n = 14) {
   return out;
 }
 // the pictures a street needs, to have them in hand before it is shown
-export const files = (at, weather, boxes, night = false, mob = false) => { if (night) { const s = weather === 'snow' ? '-snow' : ''; return [`street-night${s}`, `front-night${s}`, 'tram-night', 'glow-night', 'courier-night', ...(mob ? [...new Set(MOB.map(z => `zombie-${z[0]}-night`))] : []), ...(boxes?.land?.[at] ? [`land-${at}`] : [])].map(f => `${DIR}/${f}.webp`); }
-  const k = light(weather), [far, red, near] = wallsOf(at);
-  return [...(k ? [] : ['clouds']), `street${k}`, `front${k}`, 'tram', 'courier', ...(boxes?.land?.[at] ? [`land-${at}`] : []), ...(far ? ['wall-far'] : []), ...(red ? ['wall-red'] : []), ...(near ? ['wall-near'] : [])].map(f => `${DIR}/${f}.webp`); };
+export const files = (at, weather, boxes, night = false, mob = false) => { if (night) { const s = weather === 'snow' ? '-snow' : ''; return [`ground-night${s}`, `open-night${s}`, `front-night${s}`, 'tram-night', 'glow-night', 'courier-night', ...(mob ? [...new Set(MOB.map(z => `zombie-${z[0]}-night`))] : []), ...(boxes?.place?.[at] ? [`place-${at}`] : [])].map(f => `${DIR}/${f}.webp`); }
+  const k = light(weather), [, red, near] = wallsOf(at);
+  return [...(k ? [] : ['clouds']), `ground${k}`, `open${k}`, `front${k}`, 'tram', 'courier', ...(boxes?.place?.[at] ? [`place-${at}`] : []), ...(red ? ['wall-red'] : []), ...(near ? ['wall-near'] : [])].map(f => `${DIR}/${f}.webp`); };
