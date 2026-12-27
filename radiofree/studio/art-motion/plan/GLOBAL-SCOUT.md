@@ -2446,3 +2446,16 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **Four states v. nine AI developers (D.R.I., No. 1:26-cv-00944):** no ruling, no hearing date published, no answer from the companies filed as far as search shows. **The 30 Dec deadline is UNVERIFIED:** it comes from summaries of small sites. Check the docket before a film or a post says it.
   - More on the replies, summaries only: an Anthropic spokesperson agrees that AI needs strong government oversight and that independent evaluation of the most advanced models should be required by law, but disagrees with the claims. OpenAI is said to have described its security measures to CBS News.
 - **Marana, Vineland:** nothing new.
+
+## 27 Dec 2026, 17:16 check (search summaries only; six source pages tried, all blocked from this session)
+- **MISSED ON 7 DEC, NOW LOGGED, AND IT CHANGES THE TOWN-NDA STORY: the big companies say they have stopped asking towns to sign.** All UNREAD at source.
+  - On 7 Dec Meta said it will no longer ask government officials to sign non-disclosure agreements about its data centres, and that it has spent weeks ending the ones in force. (Amazon, Google and OpenAI were logged here in October and November. Oracle is new in the summaries.)
+  - The same day Rep. Jamie Raskin wrote to Elon Musk's SpaceXSI and to QTS. He asked for a list of projects, power and water use, and copies of every such agreement, by 21 Dec, 17:00.
+  - QTS is quoted as saying it "no longer uses NDAs with state and local governments" (read the original before quoting). **No public answer from SpaceXSI found, and no report of any handover after the deadline.**
+  - These are requests, not subpoenas. Summaries say Raskin becomes committee chair in January and could then use subpoenas: UNVERIFIED.
+  - **Angle:** everyone who signed was told not to say so. Now they can say it. What did they sign? Fair to the companies: they did stop, and most said so in public.
+  - **Before a pitch:** read Meta's own statement and Raskin's two letters. **Hosts needed:** about.fb.com, democrats-judiciary.house.gov, datacenterdynamics.com.
+  - **Our posted NDA films:** they were right on the day. Any repost or sequel must say that the companies have since changed their policy.
+- **Four states v. nine AI developers:** nothing new. One more reply in a summary: OpenAI points to its own proposals for a federal AI regulator. Florida's request to bar OpenAI from building new models without outside oversight is said to be still pending.
+- **Antitrust suit of September (Buist):** a summary says the FTC chair has suggested the complaint may have problems. UNREAD.
+- **AI money, memory prices, Pentagon AI, whistleblowers:** nothing dated 27 Dec found. **Marana, Vineland:** nothing new.

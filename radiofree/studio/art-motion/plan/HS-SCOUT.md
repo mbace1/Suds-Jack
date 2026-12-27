@@ -2123,3 +2123,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **Kela's one memory stick:** the decision itself was not found by search, and no record number is given anywhere. Search summaries of the second outlet agree with Yle on the dates, the one stick, the borrower who did not return it, and the reprimand. Next step: ask the Ombudsman's office or the owner for the decision; finlex.fi is blocked from this session.
 - **Care of older people (Yle/STT and others, search summary):** Deputy Ombudsman's decision EOAK/2820/2024 of 10 Dec 2026, on 19 wellbeing counties and Helsinki. Serious and sad. **Not for us.**
 - **Secrecy, trade-secret and Lahti terms:** nothing new dated 26-27 Dec. **Reactions:** nothing visible.
+
+## 27 Dec 2026, 17:16 check (Yle READ at source, the rest search summaries)
+- **The missile (yle.fi/a/74-20263911, READ):** the closed area at Pyhäjärvi was opened today. The National Bureau of Investigation is studying the parts, and electronics were probably recovered. Still no public answer from Russia and no date for the border meeting. The town's manager hopes for more information, sooner (74-20264089, headline only).
+- **Small one, Pori:** the Honkaluoto data centre project (60 MW) was sold in the summer, but the buyer was named only on 22 Dec: the British Polar Data Centers, owned by the American H.I.G. Capital (yle.fi/a/74-20263743, search summary). A footnote for Not Yet Listed, not a film.
+- **Secrecy, trade-secret, Lahti, Muhos, Kajaani and Ombudsman terms:** nothing new dated 26-27 Dec. **Reactions:** nothing visible.

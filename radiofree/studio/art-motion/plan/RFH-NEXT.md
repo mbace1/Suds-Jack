@@ -1981,3 +1981,8 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **Be Prepared: no link and no "posted" note from the bot in the repo.** Still marked NOW, still waiting for the owner's answer. No new reporting found that contradicts its facts.
 - **Pitch order unchanged:** One Memory Stick, The Same Drawing, Marana, the four states.
 - **Nothing found that makes a posted or waiting film wrong.** Field Trip still does not fit.
+
+## 27 Dec 2026, 17:16 check
+- **New for the pitch list:** the end of the town NDAs (GLOBAL-SCOUT.md, same date). It needs the sources read first, so it goes after One Memory Stick and The Same Drawing.
+- **Be Prepared:** still marked NOW, still no "posted" note in the repo, still waiting for the owner. **Field Trip:** still does not fit.
+- **Nothing found that makes a waiting film wrong.**
