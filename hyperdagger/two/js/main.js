@@ -6,7 +6,7 @@ import { arrive } from './foes.js';
 import { Renderer } from './render.js';
 import { w, num, names, tally, lang, LANGS, speak, pick, unsaid } from './words.js';
 import { Tape, unpackRun, mean } from './reel.js';
-import { Shelf } from './shelf.js';
+import { Shelf, disk } from './shelf.js';
 import { Board, fits, letters } from './board.js';
 import { Watch } from './watch.js';
 import { Sound } from './sound.js';
@@ -18,7 +18,7 @@ import { TUNING } from '../../js/tuning.js?v=85';
 
 const $ = id => document.getElementById(id), clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const canvas = $('world'), hud = $('hud'), ui = $('touch'), manual = !!window.__TWO_MANUAL;
-const OPT = 'hyperDaggerTwo'; let opt = { wide: false, best: {}, runs: [], met: {}, flow: {}, sound: 1, music: 1, season: S1.id }; try { opt = { ...opt, ...JSON.parse(localStorage.getItem(OPT) || '{}') }; } catch {} speak(pick(new URLSearchParams(location.search).get('lang') || opt.lang, globalThis.localStorage, navigator.language)); const save = () => { try { localStorage.setItem(OPT, JSON.stringify(opt)); } catch {} };
+const OPT = 'hyperDaggerTwo'; let opt = { wide: false, best: {}, runs: [], met: {}, flow: {}, sound: 1, music: 1, season: S1.id }; try { opt = { ...opt, ...JSON.parse(localStorage.getItem(OPT) || '{}') }; } catch {} speak(pick(new URLSearchParams(location.search).get('lang') || opt.lang, disk(), navigator.language)); const save = () => { try { localStorage.setItem(OPT, JSON.stringify(opt)); } catch {} };
 
 const base = new URL('../matter/', import.meta.url), meta = await (await fetch(new URL('kinds.json', base))).json(), kinds = {}, ALL = [S1, S2, S3], asked = new URLSearchParams(location.search).get('season');
 /** Only the sculpts of the season you play are fetched before the title; the others follow while you read it. */

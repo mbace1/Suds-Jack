@@ -2,6 +2,7 @@
 // What is sent, and only when you press Send: three letters, and the run itself. A time on the board is not a claim,
 // it carries its run, so anyone can watch it; and one that does not come out as it says is taken off on the device that saw it.
 import { pack, sound } from './reel.js';
+import { disk } from './shelf.js';
 /** The /exec address of hyperdagger/scripts/world-board.gs, once it runs in the owner's own account. */
 export const ADDRESS = '';
 const LIES = 'hyperDaggerTwo:lies', SEED = 7, num = (x, a, b) => typeof x === 'number' && x >= a && x <= b;
@@ -9,7 +10,7 @@ export const letters = s => String(s || '').toUpperCase().replace(/[^A-Z]/g, '')
 /** Only a whole run of the season, from its start, can stand on the board. */
 export const fits = r => !!r && r.seed === SEED && r.at === 0 && r.gems === 0 && r.t > 0;
 export class Board {
-  constructor(seasons, address = ADDRESS, disk = globalThis.localStorage) { this.seasons = seasons; this.address = address; this.disk = disk; this.lies = new Set(); try { this.lies = new Set(JSON.parse(disk.getItem(LIES) || '[]')); } catch {} }
+  constructor(seasons, address = ADDRESS, d = disk()) { this.seasons = seasons; this.address = address; this.disk = d; this.lies = new Set(); try { this.lies = new Set(JSON.parse(d.getItem(LIES) || '[]')); } catch {} }
   get on() { return /^https:\/\//.test(this.address); }
   async _ask(q, body) {
     if (!this.on) throw Error('off'); const stop = new AbortController(), wait = setTimeout(() => stop.abort(), 15000);

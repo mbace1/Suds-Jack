@@ -125,7 +125,13 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 - blocked-by: HD-031
 - design: step 5 of the 2.0 pitch (*"Replays, a world board, practice, a sound pass, and all three languages"*); the owner's *"Continue"*, 27 Dec 2026
 
-One board for each season and rules number. A time on it is not a claim: it carries its run, and anyone can watch it. Three initials, a time and the run are all that is ever sent, and only when the player presses Send. With no address set there is no request, no button and no empty table. The script that answers is for Mikael's own Google account, like the other boards in this repo; turning it on is his step.
+One board for each season and rules number. A time on it is not a claim: it carries its run, and anyone can watch it. Three letters and the run are all that is ever sent, and only when the player presses Send. With no address set there is no request, no button and no empty table. The script that answers is for Mikael's own Google account, like the other boards in this repo; turning it on is his step.
+
+**Built, 27 Dec 2026** (`two/js/board.js`, `scripts/world-board.gs`). `ADDRESS` is empty: the gate plays a run, opens the lists and counts zero requests. With an address your best run gets three letters and a Send button, and the best runs get ten rows from the world, each with Watch.
+
+- The gate runs the real script against a paper sheet with a real sheet's limits: order, the same run twice, a five-minute run (cut over four cells, longest 45,000 characters), nine kinds of nonsense turned away, a hundred rows kept to a season.
+- The first version let a run lie about its time, because only its last position was compared. Its time, its flow and its end are compared now, and a row that lies is taken off by the device that watched it.
+- **Mikael's step:** where it lives. The script is for a Google Sheet he owns. It has never run on Google; only on paper.
 
 ### HD-033 — 2.0 sound pass
 
@@ -136,6 +142,19 @@ One board for each season and rules number. A time on it is not a claim: it carr
 
 Nobody here can listen, so the pass is made of things that can be measured: nothing clips, the sound that can kill you is never buried under the ones that cannot, each season has its own music, and the player can turn sound and music down on their own.
 
+**Built, 27 Dec 2026** (`two/js/sound.js`), and measured by rendering forty seconds of a real run in the real page (`two/test/sound.cjs`):
+
+| | before | now |
+|---|---|---|
+| loudness, seasons 1 / 2 / 3 | -29 / -24 / -27 dB | -21 / -20 / -20.5 dB |
+| highest peak | 0.65 | 0.81 (nothing clips) |
+| a warning over the crowd, at the middle | as low as 19 dB under it | 11 to 16 dB over it, the least 4.6 |
+
+- Warnings are measured above 200 Hz, because a tablet's speaker plays little below it. The big omen and the waves had nothing up there and got a voice.
+- Three songs: 132 beats in A, six to the bar in D, 150 beats in E. The music is still earned with flow, except that Season 3's bass and drum never stop: riding gives little flow, so its music was heard a quarter of the time.
+- Tried and taken out again: letting flow drain slower on a truck. It lifted the music and made the season easier for average players; the difficulty gate caught it. The rules are as they were.
+- Nobody has *listened* to it.
+
 ### HD-032 — 2.0 in English, Finnish and Japanese
 
 - status: In progress
@@ -144,6 +163,8 @@ Nobody here can listen, so the pass is made of things that can be measured: noth
 - design: step 5 of the 2.0 pitch; line 14 of "Finished means" in the plan
 
 Every word the game can say, in three packs, English per word where one is missing. A gate fails if a pack is short, if a word is left in English, or if a line does not fit its place on a phone. The Finnish and the Japanese are drafts until someone who speaks them has read them.
+
+**Built, 27 Dec 2026** (`two/js/words.js`): about 200 lines in each pack. Your own choice wins, then the arcade's, then the browser's. `two/test/words.mjs` looks for every line in the code and the seasons and asks for it in both packs; the `tongues` part of the page gate opens every card in three languages on three phones. Still wanted: a native read of both.
 
 ### HD-031 — 2.0 replays
 
@@ -155,8 +176,12 @@ Every word the game can say, in three packs, English per word where one is missi
 Every run starts from the same seed in the same order, so a replay is only what the player's hands did. It is kept as about three bytes a step and played by the same rules, not by a second player.
 
 1. **The same everywhere.** `sin`, `cos`, `atan2`, `exp`, `hypot` and `**` may differ in the last digit from one browser to the next, and a run grows such a digit into another run. The rules use `two/js/exact.js` instead, which is made of the five operations that are the same on every machine.
-2. **Watch the run** on the end card and from the title for your best one. Space or a tap stops it, left and right jump ten seconds, and *See the end* starts eight seconds before the hit.
+2. **Watch the run** on the end card and from the title for your best one. Space or a tap stops it, left and right jump ten seconds, and *The end* starts eight seconds before the hit.
 3. **A run that does not play back to its own time is not shown as that time.**
+
+**Built, 27 Dec 2026** (`two/js/reel.js`, `watch.js`, `shelf.js`). A minute is about 11.5 KB. The three best of each season are kept with their runs. `two/test/reel.mjs` plays runs at 60, 120 and uneven frames on a machine that has been used, and again on a browser whose sine is wrong in the last digit: the same end, to the digit. It found a real bug: two of Season 3's clocks survived a restart.
+
+Also here, from line 14 of "Finished means": 2.0 plays with no connection after one visit (`two/sw.js`; `two/test/offline.cjs` stops the server and plays all three seasons). It switches itself on only on the published site.
 
 ### HD-030 — 2.0 Season 3, complete
 
