@@ -9,11 +9,11 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=77';
+import { PAL } from './palette.js?v=78';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=77';
-import { Actor } from './acting.js?v=77';
+import { outlineShell, rimLight } from './craft.js?v=78';
+import { Actor } from './acting.js?v=78';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -586,7 +586,11 @@ export class Player {
       const top = h.top(this.x);
       const landing = h.hill ? this.y <= top + (this.vy <= 0 ? 0.02 : -0.05) : this.vy <= 0 && wasAt >= top - 0.02 && this.y <= top + 0.02;   // nobody is ever inside a hill
       const riding = this.carrier === h && this.vy <= 0.01 && Math.abs(this.y - top) < 0.7;
-      if (landing || riding) { onDeck = h; break; }
+      // SCOOPED UP — he is standing on the floor and the lift comes out of it.
+      // It is only level with his feet for an instant, and a frame can miss
+      // that; then it used to go up straight through him.
+      const scoop = h.scoops && h.vy > 0 && this.grounded && top > this.y && top - this.y < 0.4;
+      if (landing || riding || scoop) { onDeck = h; break; }
     }
     if (onDeck) {
       this.y = onDeck.top(this.x);

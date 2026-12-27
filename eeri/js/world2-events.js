@@ -8,8 +8,8 @@
 //
 // Nothing here hurts, and nothing here has a bottom he can stay at: water lifts.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=77';
-import { craftMat, craftBox } from './craft.js?v=77';
+import { PAL } from './palette.js?v=78';
+import { craftMat, craftBox } from './craft.js?v=78';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -34,7 +34,7 @@ const sheet = (x0, x1, foot, step, high, top) => {
 const rush = (w, k = 1) => w.audio._noise(0.5, 0.13 * k, 620, 0.5);
 
 // ---- drops: round bits of card, thrown up and gone ----------------------------
-class Drops {
+export class Drops {
   constructor(scene, floor, n, wood = false) {
     this.floor = floor;
     const geo = wood ? new THREE.PlaneGeometry(0.3, 0.17) : new THREE.CircleGeometry(0.13, 10), mats = (wood ? WOOD : [FOAM, BLUE[0], BLUE[1]]).map(wet);
