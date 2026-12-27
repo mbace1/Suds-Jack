@@ -76,11 +76,17 @@ export const MACHINE_SPEED = {
   // thing on site — the puzzle is entirely "go somewhere", so nothing about
   // it should feel like waiting.
   flattener: 3.6,
+  cherrypicker: 3.3,
+  floodlight: 3.3,
 };
+// THE CHERRY PICKER's basket (js/picker.js): how far ahead of the truck it
+// hangs, how low and how high its floor goes, and how fast. Here because the
+// prover has to know what it can lift him to.
+export const PICK = { ahead: 2.6, low: 0.5, high: 7.6, speed: 2.9, top: 3.3 };
 // what a ride's own job costs, in seconds: the mount and dismount moves, and
 // then the work itself — a dug row, a slung span, a swing of the ball, a
 // flattened pass of the drum
-export const RIDE = { mount: 0.55, dismount: 0.5, dig: 0.7, sling: 0.55, seat: 0.5, swing: 2.4, drain: 0.8, flatten: 0.9 };
+export const RIDE = { mount: 0.55, dismount: 0.5, dig: 0.7, sling: 0.55, seat: 0.5, swing: 2.4, drain: 0.8, flatten: 0.9, rise: 1 / PICK.speed, shine: 1.3 };
 
 // THE TELEGRAPH FLOOR (DESIGN §4.1, the owner's, and it is about a
 // six-year-old): "telegraph ≥ 1.0 s before anything can touch you". A rule
@@ -137,6 +143,10 @@ export const MACHINE_REACH = {
   // drum sits fixed and close to the chassis, so `arm` is short on purpose:
   // the flattener has to actually be THERE, not reach in from a distance.
   flattener: { verbs: ['flatten'], arm: 1.4 },
+  // World 3's: it moves nothing and breaks nothing. It takes HIM up.
+  cherrypicker: { verbs: ['rise'], arm: PICK.ahead },
+  // World 4's: it works from where it stands. What its light falls on wakes up.
+  floodlight: { verbs: ['shine'], arm: 12 },
 };
 
 // ---- the palette ---------------------------------------------------------
@@ -657,6 +667,7 @@ export function compile(room) {
     if (p.exit) out.exit = p.exit;
     if (p.obstacle) out.obstacles.push({ ...p.obstacle, part: p });
     if (p.girderStack) out.stack = p.girderStack;
+    if (p.lift) out.lift = p.lift;
   }
   out.grid = grid;
 
@@ -866,6 +877,8 @@ function rideTime(r) {
   else if (job.clears === 'smash') work = 2 * RIDE.swing;
   else if (job.clears === 'drain') work = (job.size || 1) * RIDE.drain;
   else if (job.clears === 'flatten') work = (job.size || 1) * RIDE.flatten;
+  else if (job.clears === 'shine') work = (job.heads || 1) * RIDE.shine;
+  else if (job.clears === 'rise') work = (job.size || 1) * RIDE.rise;
   // A VERB WITH NO BRANCH LEAVES work AT 0 and the estimate quietly
   // under-counts — the failure this chain is most likely to have, because
   // nothing errors. Say so instead.
@@ -906,6 +919,15 @@ export function check(room) {
       if (p.c0 > t0 && p.c1 < t1) {
         note(`${r.name}: the ${m.type}'s track ${t0}…${t1} is cut by a hole at ${p.c0}…${p.c1} — it refuses cliffs, so it would be penned on one side`);
       }
+    }
+  }
+
+  // a cliff he is lifted onto must be one the basket gets above, with nothing
+  // over the edge of it to step out into
+  if (r.lift) {
+    if (r.lift.top - GROUND > PICK.high - 0.5) note(`${r.name}: the cliff at x=${r.lift.c0} is ${r.lift.top - GROUND} tall and the basket only goes to ${PICK.high}`);
+    for (let c = r.lift.c0 - 1; c < r.lift.c0 + 3; c++) for (let cy = r.lift.top; cy < r.lift.top + 3; cy++) {
+      if (solidAt(c, cy)) { note(`${r.name}: something solid at (cy ${cy}, x ${c}) is in the way of stepping out onto the cliff at x=${r.lift.c0}`); break; }
     }
   }
 
@@ -1227,7 +1249,7 @@ export function check(room) {
   // obviously wrong; two stretches of water read as one pond and are not.
   for (const w of r.water) {
     if (!w.respawns) continue;
-    const back = w.c0 - 3;
+    const back = r.pits.find((p) => p.c0 === w.c0)?.backX ?? w.c0 - 3;       // where the hole itself hands him back
     if (back < 0 || !solidAt(back, GROUND - 1)) {
       note(`${r.name}: the deep water at ${w.c0}…${w.c1} has no dry lip to hand you back to `
         + `(x=${back} is not standable) — deep water returns you like a hole, and a return `
@@ -1311,6 +1333,9 @@ export function check(room) {
     // get to must be in this model, or the check refuses correct rooms.
     if (r.hoists.some((h) => col >= h.c0 - BOLT_SPREAD && col <= h.c1 + BOLT_SPREAD
       && cy >= h.cy0 - 0.5 && cy <= h.cy1 + BOLT_REACH)) return true;
+    // …and A BASKET takes him to anything over the truck's own run
+    if (r.machines.some((m) => m.verbs.includes('rise') && col >= m.track[0] + PICK.ahead - 1.5 && col <= m.track[1] + PICK.ahead + 1.5
+      && cy >= GROUND && cy <= GROUND + PICK.high + 2)) return true;
     // …and whatever an event can throw him at (js/world?-parts.js)
     if (r.events.some((e) => e.reaches?.(cy, col))) return true;
     // …and A PLANK TIPS, so its own deck reaches from cy0 - PLANK_DROP (the

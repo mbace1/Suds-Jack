@@ -1,5 +1,63 @@
 # EERI — versions
 
+## v18.1 — The ball
+
+He has a ball in his pocket, and it does what the whistle used to do, only you
+can see it.
+
+- **Ⓑ throws the ball.** It aims for him: at the sleeping machine, at a box with
+  a friend in it, at a lid, at a robot. Then it bounces back into his hand. The
+  whistle is gone.
+- **Digging is one press, one big bite.** Ⓐ takes a whole row out of the bank,
+  and there is something stuck in every row: a duck, a boot, a crown.
+- **The friends he finds come along,** in a row behind him, all the way to the
+  flag.
+- **Better machines.** The digger, crane, roller, pump truck, log machine and
+  dump truck are the new detailed models, cut at the joints and moved by the
+  game, so buckets touch the dirt and the ball hits the wall.
+- **His building table has 36 cards** on three shelves, twelve of them new: a
+  bullseye with a net of bolts over it, skittles, a trapdoor drum, a tower to
+  climb, a conveyor belt and more. Three rules for a whole site: moon, snow and
+  tiny Eeri. A dice makes one for him.
+- **Eight extra sites** in the menu, to play and to take apart.
+- **The end of a level is one clear card,** and so is the end of a world. Words
+  used to land on top of each other.
+- **PlayStation controllers** get their own button pictures, and a card that
+  shows what each button does.
+- **Clearer and brighter.** More colour in every world, no white line round
+  Eeri, no coloured patches on him in the night levels, conveyor belts that look
+  like conveyor belts, a little red steamroller instead of the robot vacuum,
+  calmer scenery, and the blurry things that hung in front of the picture are
+  gone. An iPad sees him 7% bigger.
+- **The flickering underground is fixed,** and stones no longer hang half out
+  over a hole.
+- `js/ball.js`, `js/buried.js`, `js/rules.js`, `js/suits.js`, `js/paper.js`,
+  `js/padcard.js`. The iPad version does not have any of this yet.
+
+## v18.0 — New machines
+
+Worlds 3 and 4 each get a ride of their own. Both do something no other machine
+in the game does, and the jobs they replace were World 1's over again.
+
+- **World 3: the cherry picker.** He stands in the basket and goes up through
+  the treetops. The leaves rustle and part, a bird flies out, and he steps out
+  on a cliff nothing else gets him to. In 3-3 there is a deck in the way, so he
+  goes round it. He can jump out anywhere; an empty basket comes down again.
+- **World 4: the floodlight truck.** He stands on the roof and tips the big
+  lamp. What it shines on wakes up: flowers asleep in their pots lift their
+  heads, open, and hold him. In 4-2 they fill a hole, in 4-3 they are a stair up
+  to the last lamp of all. Roughly right is right: near a flower the lamp leans
+  toward it by itself.
+- **Everything that flies has its colours back.** Confetti, dust, chips and
+  leaves had been drawn black, in every level, for a long time.
+- **You can see why.** On an upright phone the cliffs of World 3 are off the
+  screen, so their picture hangs beside the machine, as in World 2. In 1-3 the
+  wall is back in the same picture as the crane.
+- Three flat green circles behind 3-3 are gone.
+- `js/picker.js`, `js/floodtruck.js`, `js/world3-*.js`, `js/world4-*.js`;
+  `test/things3.cjs`, `test/things4.cjs`.
+- The iPad version does not have any of this yet.
+
 ## v17.3 — His own surprises
 
 - **The surprises are on his building table.** Nine new cards: boxes, a floor

@@ -23,9 +23,9 @@ import {
   machine, robot, hopper, roller, swingBall, hazard, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, hoist,
   boltRun, boltArc, boltCol, boltsAt, shallow, crates, ladder, loose, GROUND,
-} from './parts.js?v=73';
-import { timber, topple, catapult } from './world3-parts.js?v=73';
-import { lights, button, bulbs, sign } from './world4-parts.js?v=73';
+} from './parts.js?v=75';
+import { timber, topple, catapult, cliff, crown } from './world3-parts.js?v=75';
+import { lights, button, bulbs, sign, garden } from './world4-parts.js?v=75';
 
 // THE TRAIL IS THE LEVEL TALKING, so it cannot be the same trail in six
 // levels. What was here was four quiet 25-bolt blocks — 100 exactly, laid at
@@ -130,7 +130,7 @@ export const WORLD34_ROOMS = [
 
       // 2 · A SHORT ROW ── run, and over the hole at the end of it
       topple(25, 5, 2.2),
-      boltRun(5, 25, 38), boltRun(6, 27, 36),
+      boltRun(5, 25, 38), boltRun(6, 29, 34),
       pit(41, 43),
       boltArc(5, 40, 44, 2),
       golden(7, [42]),
@@ -138,16 +138,18 @@ export const WORLD34_ROOMS = [
       hopper(48, 51),
       boltRun(6, 47, 51), boltRun(5, 45, 46),
 
-      // 3 · A LOG ACROSS ── the skidder carries this one itself
-      machine('skidder', 56, [52, 60]),
-      girderStack(58),
-      boltRun(5, 53, 57),
-      chasm(62, 69),
-      boltRun(5, 62, 69),
+      // 3 · UP THROUGH THE TREES ── he stands in the basket, and it goes up
+      machine('cherrypicker', 53.5, [51, 60]),
+      crown(56.5, 9, 2),
+      boltCol(56, 7, 11), boltCol(57, 8, 10),
+      crown(60, 12, 2),
+      boltCol(59, 11, 13), boltCol(60, 11, 13),
+      cliff(62, 69, 6),
+      boltRun(11, 63, 69),
 
       // 4 · THE LONG ROW ── eight of them, all the way to the flag
       topple(72, 8, 2.1),
-      boltRun(5, 72, 90), boltRun(6, 72, 84),
+      boltRun(5, 72, 90), boltRun(6, 76, 84),
       golden(7, [87]),
       flagAt(94),
 
@@ -160,7 +162,7 @@ export const WORLD34_ROOMS = [
 
   // ── LEVEL 9 / WORLD 3-3 — ROOT WORKS ─────────────────────────────────
   // THE BIG ONE. A tree lands on the other end of his board and he goes up to
-  // the treetops; twice, because once is not enough. Then the crane, and then
+  // the treetops; twice, because once is not enough. Then up in a basket, and then
   // everything at once: the row behind him, a hole in front that nobody can
   // jump, and the giant beside it.
   {
@@ -189,10 +191,14 @@ export const WORLD34_ROOMS = [
       boltRun(5, 41, 46),
       checkpoint(50),
 
-      // 3 · THE CRANE ── one wall in the way of the last of it
-      machine('crane', 56, [54, 66]),
-      brickWall(67, 70, 4),
-      boltRun(5, 51, 57), boltRun(6, 53, 56),
+      // 3 · MIND YOUR HEAD ── a deck over him, so along first and then up. And
+      // whoever drives back again up there finds what is lying on top of it
+      machine('cherrypicker', 53.5, [51, 64]),
+      ledge(55, 59, 9),
+      boltRun(11, 55, 58),
+      crown(62.5, 10.5, 2),
+      boltCol(62, 8, 11), boltCol(63, 9, 11),
+      cliff(66, 70, 7),
 
       // 4 · EVERYTHING ── trees behind, a hole ahead, and the giant over it
       topple(72, 4, 1.9, 3.6),
@@ -267,7 +273,7 @@ export const WORLD34_ROOMS = [
   // HE LIGHTS THEM HIMSELF. It starts dark. Bulbs on a string come on one by
   // one as he goes under them, along the ground, up a deck that will not stay
   // up, and down again; with the last one the big lamps follow. The far end is
-  // still dark: the loader has lamps of its own, and he drives into it.
+  // still dark, and there is somebody asleep in it: he gets the big lamp.
   {
     name: 'LEVEL 11 — THE LIT SCAFFOLD',
     idea: 'he paints the way with lamps',
@@ -310,11 +316,10 @@ export const WORLD34_ROOMS = [
       roller(57, 60),
       boltRun(5, 57, 60),
 
-      // 4 · RIDE ── into the dark with the loader's own lamps
-      machine('loader', 64, [61, 70]),
-      girderStack(68),
+      // 4 · SHINE ── what is asleep in the hole wakes up, and is the way over it
+      machine('floodlight', 65, [61, 71]),
       boltRun(5, 62, 67),
-      chasm(72, 79),
+      garden(72, 79, [[73, 4], [77, 4]]),
       boltRun(5, 73, 79),
       bulbs(81.5, 91.1, 7.8, [0, 96]),
       boltRun(5, 82, 90), boltRun(6, 84, 88),
@@ -324,7 +329,9 @@ export const WORLD34_ROOMS = [
       shot(6, 20, { z: 33, y: 3.0, lead: 2.4 }),
       shot(20, 34, { z: 39, y: 4.2, lead: 2.6 }),
       shot(34, 56, { z: 42, y: 4.0, lead: 2.2 }),
-      shot(56, 96, { z: 43, y: 3.8, lead: 2.4 }),
+      shot(56, 63, { z: 43, y: 3.8, lead: 2.4 }),
+      shot(63, 80, { z: 41, y: 3.4, lead: 3.4, minW: 14 }),
+      shot(80, 96, { z: 43, y: 3.8, lead: 2.4 }),
     ],
   },
 
@@ -332,7 +339,7 @@ export const WORLD34_ROOMS = [
   // ALL OF IT. The tarp throws him up and the power goes while he is in the
   // air. One button gives him half the belt line; the next one sets the dark
   // running after him, lamp by lamp, over a hole and past a roller, to the
-  // third. Then the crane, the wall, and the biggest light there is.
+  // third. Then the floodlight, a stair of flowers, and the biggest light there is.
   {
     name: 'LEVEL 12 — LAST LIGHTS',
     idea: 'the dark runs after him',
@@ -365,22 +372,25 @@ export const WORLD34_ROOMS = [
       golden(7, [54]),
       crates(58.6, 3),                          // a roller stood here and stopped him, with the dark at his heels
       boltRun(5, 57, 61), boltRun(6, 57, 61),
-      button(65),
+      button(65, [0, 74]),
 
-      // 3 · THE CRANE ── and behind the wall, the last lamp of all
-      machine('crane', 69, [67, 79]),
+      // 3 · THE CLIMB ── three of them asleep, each higher than the last, and at
+      // the top the last lamp of all, which brings back every other
+      machine('floodlight', 70, [67, 72]),
       boltRun(5, 66, 72), boltRun(6, 66, 72),
-      brickWall(80, 84, 4),
-      boltRun(5, 85, 91), boltRun(6, 85, 91),   // only once the wall is down
-      golden(7, [86]),
-      sign(80, 11.2, 2.6, 85.2),
-      flagAt(88, true),
-      exitAt(92.5),
+      garden(80, 82, [[74, 6], [76, 8], [78, 10]], 8),
+      boltsAt(7, [74, 75]), boltsAt(9, [76, 77]), boltsAt(11, [78, 79]), boltRun(13, 80, 82),
+      boltRun(5, 86, 90),
+      golden(15, [81]),
+      sign(87.5, 11.6, 2.4, 79.6, [0, 96]),
+      flagAt(91.5, true),
+      exitAt(94),
 
       shot(8, 28, { z: 38, y: 3.4, lead: 2.6 }),
       shot(28, 46, { z: 38, y: 3.6, lead: 2.8 }),
       shot(46, 64, { z: 38, y: 3.4, lead: 1.4 }),
-      shot(64, 96, { z: 45, y: 4.2, lead: 2.6 }),
+      shot(64, 80, { z: 45, y: 4.2, lead: 4, minW: 14 }),
+      shot(80, 96, { z: 45, y: 4.2, lead: 2.6 }),
     ],
   },
 ];
