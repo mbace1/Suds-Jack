@@ -46,7 +46,7 @@ the storm, the eel, the gold seam and the tide. Eighteen.
 - A new version is saved whole or not at all, and waits for the next visit.
 - Trailers: `node next/render.cjs <dir> twelve`, `six` (the newest), or one place's id for a short clip.
   Then `next/sound.mjs`. Add `fi` or `ja` for the others.
-- **Live, unlisted, since 2026-12-25** at `/Suds-Jack/gameoflife/next/`. The live 1.0
+- **Live, unlisted, since 2026-12-25** at `/Suds-Jack/gameoflife/next/` (eighteen places since 2026-12-28). The live 1.0
   is v42, this branch is v43. To update: copy `next/` onto `gh-pages` without
   `render.cjs`, `sound.mjs`, `review.*` and `trailer.*`, change `?v=43` in `main.js` to the token
   the live 1.0 uses, run `pack.mjs` *there*, then delete it. Fingerprints made here
