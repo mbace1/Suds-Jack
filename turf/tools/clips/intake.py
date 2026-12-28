@@ -137,8 +137,8 @@ def save(id, clip, row, cuts):
     for n, c in zip(FRAMES[clip], cuts):
         ys, xs = np.nonzero(c['m']); x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
         px = np.dstack([c['a'], c['m'] * 255]).astype('uint8'); px[~c['m']] = 0; f = f'{ROW[row]}-{n}.png'
-        Image.fromarray(px[y0:y1, x0:x1]).save(f'{DRAWN}/{id}/{f}', optimize=True)
-        J[f'{ROW[row]}/{n}'] = dict(src=f'drawn/{id}/{f}', h=round(c['h'], 1), at=[round(float(c['x'] - x0), 1), round(float(c['y'] - y0), 1)])
+        Image.fromarray(np.pad(px[y0:y1, x0:x1], ((4, 4), (4, 4), (0, 0)))).save(f'{DRAWN}/{id}/{f}', optimize=True)
+        J[f'{ROW[row]}/{n}'] = dict(src=f'drawn/{id}/{f}', h=round(c['h'], 1), at=[round(float(c['x'] - x0) + 4, 1), round(float(c['y'] - y0) + 4, 1)])
     json.dump(dict(sorted(J.items())), open(book, 'w'), indent=1); open(book, 'a').write('\n')
 
 def report(name, bad, warn):

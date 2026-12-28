@@ -109,8 +109,8 @@ def main():
                 D.sheet(clip, 'rear' if row == 'back' else 'front', arm).quantize(64, dither=0).save(f'{OUT}/guides/{arm}-{clip}-{row}.png', optimize=True)
     for id, p in PEOPLE.items():
         W = Image.new('RGB', (1152, 912), D.KEY)
-        for x, sub in ((0, ''), (576, 'rear/')):
-            i = Image.open(f'{ROSTER}/{sub}{p["sheet"]}.png').convert('RGBA'); i = i.resize((i.width * 3, i.height * 3), 0); W.paste(i, (x, 24), i)
+        for x, sub in ((288, ''), (864, 'rear/')):
+            i = Image.open(f'{ROSTER}/{sub}{p["sheet"]}.png').convert('RGBA'); i = i.resize((i.width * 3, i.height * 3), 0); W.paste(i, (x - i.width // 2, 888 - i.height + (12 if sub else 0)), i)
         W.quantize(200, dither=0).save(f'{OUT}/people/{id}.png', optimize=True)
         t = [f"# {p['name']}", '', f"Batch {p['batch']} of 4. {len(p['want'])} pictures. [Back to the request](../README.md)", '',
              f"Start a new chat for {p['name']}. For each picture below, attach **both** images, paste the words, and save the result under the name shown.", '', f'<img src="{id}.png" width="380">', '']
