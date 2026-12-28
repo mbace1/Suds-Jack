@@ -30,7 +30,7 @@ import * as J from './journey.js?v=31';
 import * as App from './app.js?v=11';
 import * as Runs from './runs.js?v=22';
 import { HopBoard, lerpCam } from './hopboard.js?v=10';
-import * as Street from './street.js?v=12';
+import * as Street from './street.js?v=13';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
@@ -47,14 +47,14 @@ import { mountAudio } from './audio.js?v=3';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
-import * as Road from './road.js?v=10';
+import * as Road from './road.js?v=11';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ANSWER, BEFORE_NAME, beforeLine, toldBefore } from './before.js?v=1';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
 import * as Box from './boxes.js?v=3';
-import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=7';
-import { boxPicture, BOX_OF } from './box-art.js?v=5';
+import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=8';
+import { boxPicture, BOX_OF } from './box-art.js?v=6';
 import * as Bag from './bag.js?v=2';
 import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
@@ -63,7 +63,7 @@ import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boar
 import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=24';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.10';
+export const BUILD_VERSION = '6.11';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -200,6 +200,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #v3wx.fog{background:linear-gradient(180deg,rgba(236,240,242,.0),rgba(236,240,242,.55) 45%,rgba(236,240,242,.15)),radial-gradient(60% 30% at 30% 55%,rgba(255,255,255,.45),transparent),radial-gradient(50% 25% at 70% 40%,rgba(255,255,255,.35),transparent);background-size:100% 100%,200% 100%,200% 100%;animation:v3fog 14s ease-in-out infinite alternate}
 @keyframes v3fog{from{background-position:0 0,0 0,0 0}to{background-position:0 0,-60% 0,40% 0}}
 #v3.night #v3wx.fog{background:linear-gradient(180deg,rgba(60,76,112,.1),rgba(84,100,138,.42) 30%,rgba(84,100,138,.08) 62%,transparent),radial-gradient(60% 24% at 30% 44%,rgba(130,146,182,.34),transparent);background-size:100% 100%,200% 100%}
+#v3.night:has([data-moment^="at-night-"]) #v3wx.fog{background:linear-gradient(180deg,rgba(96,114,156,.05),rgba(96,114,156,.2) 26%,rgba(96,114,156,.06) 52%,transparent),radial-gradient(56% 13% at 28% 50%,rgba(150,166,204,.3),transparent),radial-gradient(48% 10% at 74% 36%,rgba(150,166,204,.24),transparent);background-size:100% 100%,200% 100%,200% 100%}
 #v3board{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 #v3board.on{opacity:1;pointer-events:auto;animation:v3in .24s ease-out}#v3board.grown.on{animation:none}#v3board.closing{opacity:1}
 #v3board.dive{animation:v3dive .42s cubic-bezier(.45,0,.7,.6) both}
@@ -1106,7 +1107,7 @@ function rideRoad(hop, t0 = 0, t1 = 1) {
       mini.draw({ ...opts, t: t0 + (t1 - t0) * k, cam: CALM ? all : look(t0 + (t1 - t0) * k) }); if (k >= 1) end(); else requestAnimationFrame(tick); };
     requestAnimationFrame(tick); });
 }
-const onFoot = () => (!HARD && pendingHop?.kind === 'walk' ? walkPlace(sky()) : null);
+const onFoot = () => (!HARD && pendingHop?.kind === 'walk' && !snowyNight() ? walkPlace(sky()) : null);
 function render() {
   paintHud();
   const c = J.card(net, S);

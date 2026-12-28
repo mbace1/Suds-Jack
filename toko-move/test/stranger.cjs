@@ -55,7 +55,9 @@ server.listen(0, '127.0.0.1', async () => {
     // (v3.31) Pinning was not enough: the harness taps on the wall clock, so on a
     // slower machine the same pinned shift can end before its one card comes up
     // (about one shift in six). A shift that meets no card is played again, up to
-    // three times. A card that blocks the ones behind it (v2.72) blocks every time.
+    // three times. (v6.10) Each time another shift, the next one: the same one ends the same way on the same slow
+    // machine. A card that blocks the ones behind it (v2.72) blocks in every one of them.
+    const next = q => q.replace(/shift=(\d+)/, (_, n) => `shift=${+n + 1}`);
     const queue = RUNS.map(q => ({ q, go: 1 }));
     for (const { q, go } of queue) {
       const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
@@ -64,7 +66,7 @@ server.listen(0, '127.0.0.1', async () => {
       await page.goto(`${base}/toko-move/${q}`, { waitUntil: 'load' });
       await page.waitForFunction(() => window.__tm?.flow && !document.getElementById('play').disabled, null, { timeout: 30000 });
       await page.evaluate(() => window.__tm.flow.clock.setPaused(true));
-      const label = q === LADDER ? '(the ladder)' : q;
+      const label = q.startsWith('?classic&run=easy') ? '(the ladder)' : q;
       let start = null, firstDelivery = null, taps = 0, lies = [], selfExits = [], phases = new Set(), end = null;
       let held = 0;  // see below: waiting for the panel to show what the game says is there
       for (let i = 0; i < 6000; i++) {
@@ -109,7 +111,7 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`${label}: a stranger reaches the board, a catch and a get-off by tapping only (${[...phases].join(' ')})`, ['jobs', 'catch', 'getoff'].every(p => phases.has(p)));
       // v2.72: a card waiting to be walked to used to block every card behind
       // it, so someone who only taps CATCH never met one; a stranger meets a card
-      if (!phases.has('event') && go < 3) { queue.push({ q, go: go + 1 }); console.log(`  ..   ${label}: no event card this time, played again`); }
+      if (!phases.has('event') && go < 3) { queue.push({ q: next(q), go: go + 1 }); console.log(`  ..   ${label}: no event card this time, played again`); }
       else ok(`${label}: a stranger who never walks still meets an event card`, phases.has('event'));
       ok(`${label}: first delivery ${mins == null ? 'never' : `${mins.toFixed(1)} game min`} after taking a job (≤ ${FIRST_DELIVERY_MAX_MIN})`, mins != null && mins <= FIRST_DELIVERY_MAX_MIN);
       ok(`${label}: the shift ends by tapping what lights (${end ? `${end.title}, ${end.index}/${end.target}` : 'never ended'}, ${taps} taps)`, !!end && end.index >= 1);

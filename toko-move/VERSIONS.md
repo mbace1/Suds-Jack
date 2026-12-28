@@ -1,5 +1,12 @@
 # Toko Move — versions
 
+## v6.11 — 2026-12-28
+
+- **Every place has its night.** All 23 places, and the street you walk along, are painted after eleven (PR #773),
+  each with one small thing that is not as it should be.
+- Fog at night is thinner over the paintings, so the lamps still light.
+- Zombies and snow still come in the night street.
+
 ## v6.10 — 2026-12-28
 
 - **NIGHT has places of its own.** Rautatientori, Ruoholahti and Senaatintori are the same paintings after eleven,

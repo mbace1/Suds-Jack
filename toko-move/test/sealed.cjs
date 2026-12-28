@@ -60,7 +60,7 @@ const look = () => {
   if (!ch.active && sealedOffer) return { ...out, phase: 'sealedOffer', offerText: sealedOffer.innerText.replace(/\s+/g, ' '), sel: `#jobBoard .jobOffer[data-id="${sealedOffer.dataset.id}"]` };
   if (!ch.active && q('#jobBoard .jobOffer:not([disabled])').length) return { ...out, phase: 'jobs', sel: '#jobBoard .jobOffer:not([disabled])' };
   const due = (tm.catchables?.().length || st?.kind === 'getoff' || tm.events?.pending || (!ch.active && (ch.offers || []).length));
-  return { ...out, phase: 'wait', due: !!due };
+  return { ...out, phase: 'wait', due: !!due, off: st?.kind === 'getoff' };
 };
 
 async function play(page, { kiosk = false } = {}) {
@@ -85,7 +85,8 @@ async function play(page, { kiosk = false } = {}) {
     }
     if (s.pend && kiosk && seen++ < 40) { await page.waitForTimeout(80); continue; }   // the card is dealt and not drawn yet: wait for it, as a person would
     if (s.sel) { await page.tap(s.sel, { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(60); continue; }
-    if (s.due && held++ < 8) { await page.waitForTimeout(80); continue; }
+    // (v6.10) GET OFF is waited for longer: a machine that draws slowly rode past its stop, all day long
+    if (s.due && held++ < (s.off ? 60 : 8)) { await page.waitForTimeout(80); continue; }
     held = 0;
     await page.evaluate(() => window.__tm.flow.runTicks(3));
   }
