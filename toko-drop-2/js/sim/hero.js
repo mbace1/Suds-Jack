@@ -21,12 +21,12 @@
 // (dashPlan). 1.x fires only
 // while the aim is valid AND the trigger is held: a touch or pad aim stick is
 // both at once, a mouse aims all the time and fires only while held.
-import { TUNING } from '../tuning.js?v=200';
-import * as heat from './heat.js?v=200';
-import { BEHAVIOUR } from './species/index.js?v=200';   // read at run time only (a species' hitTest)
-import { armoured } from './species/bosskit.js?v=200';   // v157: a STRATEGIC boss outside its window
-import { slip } from './rules.js?v=200';   // THE FOAM's slick floor
-import * as posts from './posts.js?v=200';
+import { TUNING } from '../tuning.js?v=201';
+import * as heat from './heat.js?v=201';
+import { BEHAVIOUR } from './species/index.js?v=201';   // read at run time only (a species' hitTest)
+import { armoured } from './species/bosskit.js?v=201';   // v157: a STRATEGIC boss outside its window
+import { slip } from './rules.js?v=201';   // THE FOAM's slick floor
+import * as posts from './posts.js?v=201';
 
 const T = TUNING, H = T.hero, L = T.heroLook;
 
@@ -343,6 +343,7 @@ export function held(w) { return (w.held ??= {})[w.gun?.off ? 'none' : w.hero.we
 export function equipWeapon(w, fam) {
   const h = w.hero;
   if (!H.weapons[fam]) return 0;
+  if (h.weapon?.fixed) return h.weapon.level;   // v201: a room's own weapon stays in hand (sim/challenge.js `mods.weapon`)
   const level = h.weapon && h.weapon.fam === fam ? 2 : 1;
   h.weapon = { fam, level };
   w.events.push({ type: 'weapon', fam, level, up: level === 2 });
@@ -406,7 +407,7 @@ export function hurtHero(w, by) {
   w.events.push({ type: 'hurt', x: h.x, z: h.z, by, lives: h.lives });
   // a hit knocks a level-2 pod down to level 1, never off (weaponTakeHit,
   // main.js:2083-2091, called from tryHitPlayer at main.js:4801)
-  if (H.weapons.hitCostsLevel && h.weapon?.level >= 2) {
+  if (H.weapons.hitCostsLevel && h.weapon?.level >= 2 && !h.weapon.fixed) {
     h.weapon = { fam: h.weapon.fam, level: 1 };
     w.events.push({ type: 'weapon', fam: h.weapon.fam, level: 1, down: true });
   }

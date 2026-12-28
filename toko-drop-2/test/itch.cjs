@@ -76,14 +76,16 @@ SCREENS.calendarFull = `t.toMenu(); await nap(150); t.ui.openOptions(() => {}, {
 // last room (its three parts, the world crowned, a new world opened), and a replay that bettered the grade; the least
 // it says (a D under the best there was); and a room died in, whose F now says what getting through was worth. The
 // saves are put in by hand and taken out again
+const ROOM_IDS = [...fs.readFileSync(path.join(__dirname, '../js/tuning.js'), 'utf8').matchAll(/rooms: \[(\{ id: '[^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/id: '([^']+)'/g)].map((x) => x[1]));   // v201: a room by its name, so a new one in front of it moves nothing
+const AT = (id) => { const i = ROOM_IDS.indexOf(id); if (i < 0) throw new Error(`no room ${id}`); return i; };
 const CAMP = (i, g, before, more = '', end = '') => `const all = t.tuning.campaign.worlds.flatMap((w) => w.rooms.map((r) => r.id)), id = all[${i}]; { const p = Object.fromEntries(all.map((x, k) => [x, { grade: 'S', pts: 1000 }]).filter((x, k) => k < ${i})); ${before} localStorage.setItem('toko2.campaign', JSON.stringify(p)); }
   await t.room(id); await until(() => t.state === 'play'); await nap(200); t.world.over = true; ${end} t.world.score = 23800; t.world.roomResult = { id, grade: '${g}', outcome: '${g === 'F' ? 'dead' : 'clear'}', score: 23800, kills: 21, why: ${g === 'F' ? "'died'" : 'null'} ${more} }; t.finish(); localStorage.removeItem('toko2.campaign'); await nap(700);`;
 const PARTS = ', parts: { play: 21900, time: 3100, cut: 12.4, hits: 2, lost: 1200 }', LEFT = PARTS.replace('cut: 12.4', 'left: 31');
-SCREENS.cleared = CAMP(6, 'S', '', LEFT);
-SCREENS.clearedUp = CAMP(13, 'S', "p[id] = { grade: 'C', pts: 900 }; p[all[14]] = { grade: 'C', pts: 900 };", PARTS);
+SCREENS.cleared = CAMP(AT('kerb'), 'S', '', LEFT);
+SCREENS.clearedUp = CAMP(AT('weir'), 'S', "p[id] = { grade: 'C', pts: 900 }; p[all[all.indexOf(id) + 1]] = { grade: 'C', pts: 900 };", PARTS);
 SCREENS.clearedLow = CAMP(3, 'D', "p[id] = { grade: 'S', pts: 412000 };");
 // v199: a world's boss that has just taken its fifth F: NEXT, into the next world, beside RETRY; and the campaign's end
-SCREENS.bossDoor = CAMP(6, 'F', "p[id] = { grade: 'F', fails: 4 };", '', "t.world.hero.alive = false; t.world.killedBy = 'curbking';");
+SCREENS.bossDoor = CAMP(AT('kerb'), 'F', "p[id] = { grade: 'F', fails: 4 };", '', "t.world.hero.alive = false; t.world.killedBy = 'curbking';");
 SCREENS.ending = `t.toMenu(); await t.endingPreview(false); await nap(400);`;
 SCREENS.roomFail = CAMP(3, 'F', '', '', "t.world.hero.alive = false; t.world.killedBy = 'hoppa';");
 const PROBE = `(() => { const m = document.getElementById('menu'), r = m.getBoundingClientRect();
@@ -148,7 +150,7 @@ server.listen(0, '127.0.0.1', async () => {
         let s; try { await page.evaluate(`(async () => { ${PRE} ${code} })()`); s = await page.evaluate(PROBE); } catch (e) { check(false, `${at}: ${String(e).slice(0, 160)}`); continue; }
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${size}-${lang}-${name}.png`) });
         check(!s.hidden, `${at}: the panel is up`);
-        if (name === 'bossDoor') check(['RETRY', 'YRITÄ UUDESTAAN', 'リトライ'].includes(s.first) && /^8/.test(s.next ?? ''), `${at}: a boss's fifth F: RETRY in focus, and NEXT opens the next world ("${s.first}", "${s.next}")`);
+        if (name === 'bossDoor') check(['RETRY', 'YRITÄ UUDESTAAN', 'リトライ'].includes(s.first) && (s.next ?? '').startsWith(String(AT('kerb') + 2)), `${at}: a boss's fifth F: RETRY in focus, and NEXT opens the next world ("${s.first}", "${s.next}")`);
         if (name.startsWith('cleared')) check(s.screen === 'cleared' && s.first === 'NEXT', `${at}: the cleared room's card, NEXT in focus (${s.screen}, "${s.first}")`);
         check(!s.off, `${at}: the panel is inside the screen`);
         // RECORDS is a log (the last dozen rooms and runs): it may be longer than the screen, and scrolls
@@ -290,7 +292,8 @@ server.listen(0, '127.0.0.1', async () => {
     check(grid.screen === 'rooms' && grid.state === 'menu' && grid.tile && !grid.line, `a cleared room: Escape goes to the rooms, a tile in focus and the result not said twice (${JSON.stringify(grid)})`);
     await show('clearedUp'); await page.keyboard.press('Enter');
     await page.waitForFunction(() => __toko.state === 'play', null, { timeout: 20000 }).catch(() => {});
-    const went = await page.evaluate(() => ({ state: __toko.state, room: __toko.world.room?.id, want: __toko.tuning.campaign.worlds.flatMap((w) => w.rooms.map((r) => r.id))[14] }));
+    const went = await page.evaluate(() => ({ state: __toko.state, room: __toko.world.room?.id, want: __toko.tuning.campaign.worlds.flatMap((w) => w.rooms.map((r) => r.id)) }));
+    went.want = went.want[AT('weir') + 1];
     check(went.state === 'play' && went.room === went.want, `a cleared room: Enter on NEXT plays the next room (${JSON.stringify(went)})`);
     // v199: a boss's fifth F, and the way on: Enter on NEXT is the next world's first room
     await show('bossDoor'); await page.keyboard.press('ArrowDown');

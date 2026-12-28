@@ -23,8 +23,8 @@
 //     day already in the file from then on that is built on one of them keeps its room and twist and has its lines measured
 //     again; a day the average bot no longer gets through half the time is reported, and left as it was
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dailySeed } from '../js/sim/rng.js?v=200';
-import { dailyLevel } from '../js/sim/daily.js?v=200';
+import { dailySeed } from '../js/sim/rng.js?v=201';
+import { dailyLevel } from '../js/sim/daily.js?v=201';
 import { prng } from './bot.mjs';
 import { POOL, BAND, twistsFor, lookFor, roomLines, strategyPays } from './room-play.mjs';
 
@@ -46,7 +46,8 @@ if (RE) {
     const b = POOL.find((x) => x.id === e.base), key = `${e.base}+${e.twist}`;
     if (!seen.has(key)) seen.set(key, roomLines(dailyLevel(b.L, { day: e.day, base: e.base, twist: e.twist, look: e.look }), b.world, SEEDS));
     const { tiers, pass } = seen.get(key), pc = `sharp ${Math.round(pass.sharp * 100)}% avg ${Math.round(pass.average * 100)}% rough ${Math.round(pass.rough * 100)}%`;
-    if (!tiers) {   // too hard now with its twist: the same room, with the next twist of its own that both checks keep
+    const fits = twistsFor(b).includes(e.twist);   // v201: the room took on a mod of its own since the day was drawn
+    if (!tiers || !fits) {   // too hard now with its twist: the same room, with the next twist of its own that both checks keep
       const at = old.days.indexOf(e), near = [old.days[at - 1]?.twist, old.days[at + 1]?.twist, e.twist], was = e.twist; let got = null;
       for (const twist of twistsFor(b).filter((k) => !near.includes(k))) {
         const d = { day: e.day, base: e.base, twist, look: lookFor(b, twist) }, m = roomLines(dailyLevel(b.L, d), b.world, SEEDS);

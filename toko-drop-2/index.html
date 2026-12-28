@@ -181,11 +181,11 @@
     #menu .tile.off { opacity: .35; cursor: default; }
     /* v199: a world's boss room, and the last world's one room, across the foot of the grid */
     #menu .tile.finale { background: rgba(255,255,255,.09); border-width: 2px; }
-    #menu .tile.last { grid-column: span var(--cols, 6); aspect-ratio: auto; height: 48px; }
+    #menu .tile.last { grid-column: 3 / -1; aspect-ratio: auto; height: 48px; }
     #menu .credit { margin: 12px 0 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 12px; color: var(--dim); }
     #menu .credit b { font-size: 26px; letter-spacing: .08em; color: var(--gold); }
     #menu .tile.focus { outline: 2px solid var(--gold); outline-offset: 2px; border-color: var(--gold); }
-    @media (max-width: 480px) { #menu .grid { grid-template-columns: repeat(4, 1fr); } #menu .tile { aspect-ratio: auto; height: 48px; } #menu .tile.last { grid-column: 1 / -1; } #menu .grid .wname { grid-column: 1 / -1; text-align: left; margin-top: 2px; max-width: none; } }
+    @media (max-width: 480px) { #menu .grid { grid-template-columns: repeat(4, 1fr); } #menu .tile { aspect-ratio: auto; height: 48px; } #menu .tile.last { grid-column: 2 / -1; } #menu .grid .wname { grid-column: 1 / -1; text-align: left; margin-top: 2px; max-width: none; } }
     /* a room's card: what it asks, its chart, its lines, START */
     #menu h2.card { color: var(--amber); }
     #menu h2.hard { color: #ff6a5a; }   /* the HARD CAMPAIGN's grid (v49) */
@@ -384,6 +384,8 @@
        were 42), and the route's chart, the room just played and BACK on the right. One column needed 438 px of the
        357 a phone gives, so the sixth world and BACK were under the fold */
     @media (orientation: landscape) and (max-height: 370px) { #menu .logo { width: 130px; } }
+    /* v201: a room's card on a phone held sideways: its six lines in two rows, so its name stays in view over START */
+    @media (orientation: landscape) and (max-height: 440px) { #menu > .tiers { grid-template-columns: repeat(3, auto auto); margin: 2px 0 4px; } }
     @media (orientation: landscape) and (max-height: 440px) {
       #menu.more .logo { width: 106px; }   /* v198: the title with START AT, CONTINUE or both: the logo gives way here too */
       #menu.more .side .item.mode, #menu.more .side .item.big { min-height: 46px; padding: 4px 14px; margin: 3px 0; }
@@ -580,7 +582,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v200<span id="backend"></span></div>
+  <div id="ver">2.0 · v201<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -699,10 +701,10 @@
     // checkout have no hub beside them, and a request for it there would only 404
     if (/\/toko-drop-2\//.test(location.pathname)) {
       const shell = document.createElement('script');
-      shell.type = 'module'; shell.src = new URL('../hub/shell.js?v=274', location.href).href;
+      shell.type = 'module'; shell.src = new URL('../hub/shell.js?v=280', location.href).href;
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=200"></script>
+  <script type="module" src="js/main.js?v=201"></script>
 </body>
 </html>

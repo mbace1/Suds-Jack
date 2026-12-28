@@ -3,11 +3,12 @@
 // every goal ends its room the way it says, every mod takes away what it says,
 // a moving floor moves and holds what stands on it, and the grade reads the
 // room's own number against its tiers.
-import { createWorld, step, api } from '../js/sim/world.js?v=200';
-import { TUNING as T } from '../js/tuning.js?v=200';
-import { grade, onCourse } from '../js/sim/director/campaign.js?v=200';
-import { levelShape, levelEnvelope } from '../js/sim/shape.js?v=200';
-import * as fire from '../js/sim/fire.js?v=200';
+import { createWorld, step, api } from '../js/sim/world.js?v=201';
+import { TUNING as T } from '../js/tuning.js?v=201';
+import { grade, onCourse } from '../js/sim/director/campaign.js?v=201';
+import { levelShape, levelEnvelope } from '../js/sim/shape.js?v=201';
+import { equipWeapon } from '../js/sim/hero.js?v=201';
+import * as fire from '../js/sim/fire.js?v=201';
 
 let failed = 0, passed = 0;
 const check = (c, ok, d = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${c}${d ? ` — ${d}` : ''}`); };
@@ -253,6 +254,35 @@ const killAll = (w, pred = () => true) => { for (const g of w.gels.slice()) if (
   w2.hero.x = 0; w2.hero.z = 0;
   const e2 = run(w2, (w) => ({ ...IDLE, mx: 1 }), 20);
   check('collect: `need` of them taken is the clear, the rest may go out', e2?.outcome === 'clear' && w2.ch.n === 2, JSON.stringify({ n: w2.ch.n, e2 }));
+}
+
+// ── v201: a WEAPON of the room's own: from the first step, through a hit, whatever is picked up ──
+{
+  const w = room({ duration: 5, mortal: true, goal: { type: 'survive' }, mods: { weapon: { fam: 'spread', level: 2 } } });
+  check('weapon: in hand from the start', w.hero.weapon?.fam === 'spread' && w.hero.weapon.level === 2);
+  step(w, { ...IDLE, aim: true, fire: true });
+  check('weapon: and it is what fires', w.events.some((e) => e.type === 'shot' && e.fam === 'spread'));
+  api.hurt(w, 'test');
+  check('weapon: a hit does not take it, nor its level', w.hits === 1 && w.hero.weapon.fam === 'spread' && w.hero.weapon.level === 2, JSON.stringify(w.hero.weapon));
+  equipWeapon(w, 'laser');
+  check('weapon: and a pod does not change it', w.hero.weapon.fam === 'spread' && w.hero.weapon.level === 2);
+  const v = room({ duration: 5, goal: { type: 'survive' } });
+  check('weapon: a room that names none starts with the bare gun', v.hero.weapon == null);
+}
+
+// ── v201 THE TIDE: the walls creep in, a kill pushes them back, and they stop at `min` ──
+for (const turn of [false, true]) {
+  const L = { format: 2, id: 't', name: 'T', arena: { shapes: [{ kind: 'rect', hx: 16, hz: 9 }], tide: { in: 0.1, back: 0.05, min: 0.5 } }, duration: 20, goal: { type: 'survive' }, spawns: [] };
+  const w = createWorld({ seed: 3, mode: 'campaign', room: { id: 't', world: 0, level: L, turn } }); w.hero.invinc = 1e9;
+  const wide = () => w.region.shape.halfX, full = turn ? 9 : 16, tag = turn ? ' (upright)' : '';
+  check(`tide${tag}: it starts whole`, Math.abs(wide() - full) < 1e-6);
+  w.hero.x = turn ? 8 : 15; for (let i = 0; i < 2 / dt; i++) step(w, IDLE);
+  check(`tide${tag}: two seconds in, a fifth of it is gone, and the hero with the wall`, Math.abs(wide() - full * 0.8) < 0.1 && w.hero.x < full * 0.8, `${wide()} ${w.hero.x}`);
+  const small = (size) => { const g = api.spawn(w, 'yela', 0, 0, { hp: 1, size }); g.state = 'active'; const k = w.ch.tide.k; api.kill(w, g, 'hero'); for (let i = 0; i < 0.6 / dt; i++) step(w, IDLE); return w.ch.tide.k - k; };
+  const one = small(), big = small(4);
+  check(`tide${tag}: a kill pushes the walls back, and a big body further`, one > -0.06 && big > one + 0.1, `${one.toFixed(3)} then ${big.toFixed(3)}`);
+  for (let i = 0; i < 12 / dt; i++) step(w, IDLE);
+  check(`tide${tag}: it never closes past its least`, Math.abs(w.ch.tide.k - 0.5) < 1e-9 && Math.abs(wide() - full / 2) < 1e-6, String(w.ch.tide.k));
 }
 
 console.log(failed ? `\n✗ challenge: ${failed} failed, ${passed} passed` : `✔ challenge: ${passed} checks`);
