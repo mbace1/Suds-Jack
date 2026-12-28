@@ -1,5 +1,11 @@
 # Toko Move — versions
 
+## v6.13 — 2026-12-28
+
+- **Every place has its winter.** The last ten places, and the street you walk along, are painted in the snow too (PR #773).
+  By day, a snowy shift no longer shows the shared street in place of where you are.
+- A snowy night still keeps the night street.
+
 ## v6.12 — 2026-12-28
 
 - **Thirteen places in the snow.** By day, a snowy shift now shows its own painting of Kamppi, Rautatientori, Hakaniemi,
