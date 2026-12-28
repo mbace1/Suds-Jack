@@ -52,12 +52,13 @@ import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
 import * as Box from './boxes.js?v=1';
+import { PLACE_SCENES, placeAt, showPlaces, wantPlaces } from './places.js?v=1';
 import { boxPicture, BOX_OF } from './box-art.js?v=1';
 import * as Bag from './bag.js?v=2';
 import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
 import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=6';
-import { MOMENTS, faceIn, keepIn, pickupMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=5';
+import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=6';
 import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=21';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
@@ -69,6 +70,7 @@ const MODE = resolveMode(params);
 // (v4.0) MEDIUM, HARD and NIGHT have side tracks: an errand somewhere else on the map, for money.
 // ?written is the shift as v3.21 dealt it, so it has none.
 // (v5.0) and the day's four runs carry a bag (bag.js): what a run is made of now
+showPlaces(wantPlaces(params.get('places'), localStorage));
 const RUN = MODE.mode === 'run' && !params.has('written') ? Runs.withTrips(Runs.withKit(Runs.withDetours(MODE.run))) : params.has('written') ? MODE.run : Runs.withTrips(MODE.run), SIDES = !!RUN.detours, KIT = !!RUN.kit;
 const TRIPS = !!RUN.trips;                                                // (v6.0) the way is chosen whole, on the map; one thing happens on it
 const HARD = !!RUN.moped;                                                 // (v4.3) HARD LIFE: the moped, the rent, the cold (hardlife.js)
@@ -96,6 +98,7 @@ SCENES.road = { layers: [], ...Road.SPEC };
 // picture per beat of the job, cut for each format; the push-in starts at the
 // courier's face.
 for (const id of Object.keys(MOMENTS)) SCENES[`m-${id}`] = { moment: id, layers: [], face: { '916': faceIn(id, '916'), '169': faceIn(id, '169') }, focus: { '916': keepIn(id, '916'), '169': keepIn(id, '169') } };
+Object.assign(SCENES, PLACE_SCENES);
 // The key stations (ACT1.md §7): their plate is the bold one. Since v3.10 every
 // place has a landmark behind the stop (act1.json's `land`), not only these.
 const LANDMARKS = new Set(['rautatientori', 'senaatintori', 'kauppatori', 'kamppi', 'kallionkirkko', 'hakaniemi', 'ooppera', 'lasipalatsi', 'olympiaterminaali', 'hietalahti', 'kalasatama', 'pasila']);
@@ -329,7 +332,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .evSub em{font-style:normal;font-weight:800}.evSub em.usually{color:#2f6b3a}.evSub em.maybe{color:#7a5a00}.evSub em.long{color:#a13d1d}
 .evPrimary .evSub em.usually{color:#a6e3b0}.evPrimary .evSub em.maybe{color:#ffd75e}.evPrimary .evSub em.long{color:#ffb59a}
 .evSub b{font-weight:800;color:#a13d1d}.evPrimary .evSub b{color:#ffb59a}
-#v3name{position:absolute;z-index:6;left:0;right:0;top:47%;text-align:center;pointer-events:none;color:#fff;animation:v3named .5s cubic-bezier(.2,.8,.3,1)}
+#v3name{position:absolute;z-index:6;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 5.5vh);text-align:center;pointer-events:none;color:#fff;animation:v3named .5s cubic-bezier(.2,.8,.3,1)}
 #v3name[hidden]{display:none}#v3name b{display:table;margin:0 auto;background:#15262b;padding:7px 18px;font:900 clamp(30px,9vw,54px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.5px;border-radius:12px}
 #v3.landed #v3here{visibility:hidden}@keyframes v3named{from{opacity:0;transform:translateY(16px)}}
 /* the stop's plate stands on the card, at the left: the picture's top is the landmark's */
@@ -344,7 +347,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .evSub .time{font-weight:750}.evNote.bossRule{display:flex;gap:7px;align-items:center}.bossRule svg{flex:none}
 /* PICK A BOX (v6.0) is the app, the whole screen of it: a picture, where to, what it sounds like, how long, how much */
 #v3.picking #v3panel{top:0;height:auto!important;border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;padding-top:calc(env(safe-area-inset-top) + 74px)}
-#v3.picking #v3panel .evLine{font-size:23px;font-weight:850;line-height:1.15;letter-spacing:-.3px}#v3.picking #v3panel .evNote{font-size:14.5px}#v3.picking #v3panel .vieBox{display:none}#v3.picking #v3top{z-index:6}#v3.picking #v3strip{display:none}#v3.picking :is(#v3sound,#v3mini,#v3here,#v3left){visibility:hidden}
+#v3.picking #v3panel .evLine{font-size:23px;font-weight:850;line-height:1.15;letter-spacing:-.3px}#v3.picking #v3panel .evNote{font-size:14.5px}#v3.picking #v3panel .vieBox{display:none}#v3.picking #v3top{z-index:6}#v3.picking #v3strip{display:none}#v3.picking #v3sound{z-index:6}#v3.picking :is(#v3mini,#v3here,#v3left){visibility:hidden}
 #v3.picking .evBtn{padding:12px 14px}#v3.picking .evBtn:has(.evBox){grid-template-columns:84px minmax(0,1fr) auto;column-gap:14px;row-gap:2px;padding:12px 14px 12px 12px;border-radius:18px;align-content:center;min-height:112px}
 .evBox{grid-column:1;grid-row:1/span 3;width:84px;height:84px;align-self:center}.evBox .boxPic{display:block}#v3.picking .evBtn:has(.evBox) .evName{font-size:18px;font-weight:850}#v3.picking .evBtn:has(.evBox) .evNum{font-size:20px}
 #v3.picking .evBtn:has(.evBox) :is(.evClue,.evSub){grid-column:2/span 2}#v3.picking .evBtn:has(.evBox) .evSub{font-size:14px;line-height:1.35}#v3.picking .evBtn:has(.evBox) .evPad{grid-column:1;grid-row:1/span 3;align-self:start;justify-self:start;z-index:1;margin:-4px 0 0 -4px}
@@ -502,6 +505,7 @@ function setPanel(html) {
   if (!html) { if (had && !CALM && was) { const g = panel.cloneNode(true); g.removeAttribute('id'); g.className = 'sheetGone'; g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); g.querySelectorAll('button').forEach(e => { e.disabled = true; e.classList.remove('eventOpt'); }); g.style.height = `${panel.offsetHeight}px`; stage.append(g); setTimeout(() => g.remove(), 420); }
     panel.innerHTML = ''; measurePanel(); return; }
   panel.classList.toggle('app', /^<\w+[^>]* data-app\b/.test(html));
+  for (const m of panel.getAnimations?.() || []) m.cancel();               // a card still growing would be measured half way
   panel.innerHTML = html; panel.style.height = ''; measurePanel();
   if (CALM) return;
   const ease = { duration: 420, easing: 'cubic-bezier(.3,.75,.25,1)' };
@@ -538,7 +542,7 @@ const hold = url => new Promise(done => { if (have.has(url)) return done(); cons
 const warm = urls => { for (const u of urls) hold(u); };
 const artOf = el => [...el.querySelectorAll('.L')].map(e => /url\("?([^")]+)/.exec(e.style.backgroundImage)?.[1]).filter(Boolean);
 function paintScene(name, v = {}, force = false) {
-  if (name === 'stop') v = { ...v, in: Street.standsIn({ at: v.at, fmt, sky: sky(), model: v.model || v.tram?.model, busy: !!(v.street || v.tram?.halted || v.tram?.ghost) }) };
+  if (name === 'stop') v = { ...v, in: Street.standsIn({ own: TRIPS, at: v.at, fmt, sky: sky(), model: v.model || v.tram?.model, busy: !!(v.street || v.tram?.halted || v.tram?.ghost) }) };
   const key = name === 'stop' ? `stop|${v.at || ''}|${S?.weather || ''}|${v.in.kind}|${v.in.pic || ''}|${v.mob ? 'mob' : ''}` : name === 'road' ? `road|${v.at}|${S?.weather || ''}` : `${name}|${v.car || ''}|${v.crowd || ''}|${S?.weather || ''}`;
   if (key === sceneKey && !force) { view = v; hereSign(); return 0; }
   view = v;
@@ -563,7 +567,7 @@ function paintScene(name, v = {}, force = false) {
       + L('stop', '06-courier', 'idle');
   } else if (name === 'stop' && v.in.kind === 'street') html = Street.streetHtml({ at: v.at, weather: S?.weather || 'clear', boxes: PLACES, night: NIGHT, moon: S?.day === 'fullmoon', twin: orderIs() >= WHOLE, mob: !!v.mob });
   else if (name === 'road') html = Road.roadHtml({ at: v.at, weather: S?.weather || 'snow', layers: S?.perks || [] });
-  else if (moment) html = L('moments', sc.moment, 'moment', ` data-moment="${sc.moment}"`);
+  else if (moment) html = L(sc.place ? 'places' : 'moments', sc.place || sc.moment, 'moment', ` data-moment="${sc.moment}"`);
   else html = sc.layers.map((l, i) => {
     const cls = i === 0 ? (sc.tile ? 'tile' : sc.drift ? 'drift' : '') : (i === 1 ? 'sway' : i === 2 ? 'sway lag' : 'bob');
     return (l = carLayer(name, l, v)) && L(name, l, cls);
@@ -893,7 +897,7 @@ function sayOption(c, o) {
     return { num, sub: sub.join('') }; }
   if (c.kind === 'plan' && !o.kiosk) {                                                          // a box: the clue, how far it is and how long you get, and who is at the door
     Object.assign(num, { t: /^€\d+/.exec((st.sure || st.win)[0])[0], k: 'up' }); if (st.odds) num.t = plain(st.win[0]); const away = o.way ? Math.max(1, Math.ceil(o.way.total / 60)) : 0, have = Math.floor(o.limit / 60);
-    if (TRIPS) return { num, clue: o.clue, sub: (o.way ? `<span class="p">${away} min away</span>, <span class="time${o.way.late ? ' no' : ''}">you have ${have}</span>` : `<span class="p">${Box.SAID.ride[0]}</span>, <span class="time">you have ${have} min</span>`)
+    if (TRIPS) return { num, clue: o.clue, sub: (o.way ? `<span class="p">${away} min away</span>, ${o.rival ? `<span class="time">she takes ${Math.max(1, Math.floor(o.rival.eta / 60))}</span>` : `<span class="time${o.way.late ? ' no' : ''}">you have ${have}</span>`}` : `<span class="p">${Box.SAID.ride[0]}</span>, <span class="time">you have ${have} min</span>`)
       + (o.rule ? ` <span class="tagN rule">${esc(o.rule)}</span>` : '') + (st.odds ? ` <span class="tagN no">${esc(st.odds)}</span>` : '') + (o.who?.more ? ` <span class="tagN pays">${esc(o.who.name)} again</span>` : '') };
     return { num, clue: o.clue, sub: (o.way ? `<span class="p">${Math.max(1, Math.ceil(o.way.total / 60))} min away</span><span class="p time${o.way.late ? ' no' : ''}">${Math.floor(o.limit / 60)} min to get there</span>` : `<span class="p">${Box.SAID.ride[0]}</span><span class="p time">${Math.floor(o.limit / 60)} min to get there</span>`)
       + (o.rule ? `<span class="p rule">${esc(o.rule)}</span>` : '') + (st.odds ? `<span class="p">${esc(st.odds)}</span>` : '') + (o.who?.more ? `<span class="p pays">${esc(o.who.name)} again</span>` : '') }; }
@@ -1103,7 +1107,7 @@ function render() {
   } else {
     hideBoard();
     const t = tramFor(c), who = c.kind === 'story' && (ACT?.actors || []).includes(c.id) ? c.id : null;
-    const wait = paintScene('stop', { at: S.at, tram: t || arrived || null, street: !!who, mob: !!c.mob });
+    const wait = paintScene('stop', { at: S.at, tram: t || arrived || null, street: !!who || TRIPS && ['event', 'stop', 'favour', 'halt', 'kiosk'].includes(c.step), mob: !!c.mob });
     if (view.in.kind === 'place') arrived = null;             // no track in that picture: the tram has gone already
     const leaving = !t && arrived; setActor(who);
     if (!wait) setTram(t || arrived || null);
@@ -1131,7 +1135,7 @@ let waysOn = false;
 function waysView(c) { const ways = c.options.map(o => o.hop).filter(h => h?.hops?.length), blind = !dropOf(S.job), shown = blind ? ways.map(w => ({ ...w, hops: w.hops.slice(0, 1) })) : ways;
   const opts = { at: S.at, dest: dropOf(S.job), destColour: colourOf(S.job.cargo), previews: shown, halted: haltedLayer, mob: mobOn() }, box = wide() ? { top: 98, bottom: 34, left: 46, right: panel.offsetWidth + 60 } : { top: 112, bottom: panelBox + 34, left: 44, right: 72 };
   return { opts, cam: board.cameraIn([...board.waysPoints(S.at, shown), ...board.pointsOf(opts)], box) }; }
-function showWays(c) { const cv = $('v3board'), was = cv.classList.contains('on'); setActor(null); inset = null; cv.classList.remove('dive'); cv.classList.add('on'); board.resize(); measurePanel(); waysOn = true;
+function showWays(c) { const cv = $('v3board'), was = cv.classList.contains('on'); setActor(null); inset = null; cv.classList.remove('dive'); cv.classList.add('on'); board.resize(); waysOn = true;
   const go = () => { const { opts, cam } = waysView(c), far = { ...cam, sc: cam.sc * .8 }; glide(board, opts, cam, { from: was ? board.cam : far, ms: 520 }); }; if (CALM) go(); else setTimeout(go, was ? 0 : 60); weather(); }
 function hideBoard() {
   const cv = $('v3board'); if (cv.classList.contains('on')) { cv.classList.remove('on', 'grown'); board.token = (board.token || 0) + 1;
@@ -1307,7 +1311,7 @@ const openedNow = [];   // what this shift opened for good (v4.0), for the end c
 async function playLeg(hop, { first = false, from = 0, to = 1, open = null } = {}) {
   const tram = hop.kind === 'ride' && hop.model && hop.model !== 'metro';
   if (from === 0) { inset = null; $('v3mini').hidden = true; setPanel('');
-    if (first && tram && !(Street.standsIn({ at: hop.from, fmt, sky: sky(), model: hop.model }).kind === 'place' && boardMoment(hop, fmt, sky()))) {
+    if (first && tram && !(Street.standsIn({ own: TRIPS, at: hop.from, fmt, sky: sky(), model: hop.model }).kind === 'place' && boardMoment(hop, fmt, sky()))) {
       hideBoard(); const wait = paintScene('stop', { at: hop.from, street: true, model: hop.model }); if (wait) await beat(wait); setTram({ model: hop.model, family: hop.line.family }); await drive('in'); }
     if (hop.model === 'museum') await rare();
     if (first) { await moment(boardMoment(hop, fmt, sky()), '', 1100); await moment(walkMoment(hop, fmt, sky()), '', 1100); } }
@@ -1362,7 +1366,7 @@ async function pick(i) {
       inset = $('v3mini').hidden ? null : boxOf($('v3mini')); $('v3mini').hidden = true;
       const tram = r.hop.kind === 'ride' && r.hop.model && r.hop.model !== 'metro';
       // the tram you chose pulls in (look only: the model is drawn, the ride is the same)
-      if (tram && !(Street.standsIn({ at: r.hop.from, fmt, sky: sky(), model: r.hop.model }).kind === 'place' && boardMoment(r.hop, fmt, sky()))) {   // a place with a picture of its own goes straight to the boarding one
+      if (tram && !(Street.standsIn({ own: TRIPS, at: r.hop.from, fmt, sky: sky(), model: r.hop.model }).kind === 'place' && boardMoment(r.hop, fmt, sky()))) {   // a place with a picture of its own goes straight to the boarding one
         const wait = paintScene('stop', { at: r.hop.from, street: true, model: r.hop.model }); setPanel(''); if (wait) await beat(wait);
         setTram({ model: r.hop.model, family: r.hop.line.family }); await drive('in'); }
       else setPanel('');
@@ -1412,7 +1416,7 @@ async function pick(i) {
 // A delivery: the fee, and what was inside all along.
 async function stamp(d, review) {
   // at the door (or at the steps) by day; the night shift stamps it at the stop
-  const m = HARD ? null : deliveryMoment(d, fmt, sky());
+  const m = HARD ? null : placeAt(d.to, sky()) || (TRIPS ? doorMoment(d.to, fmt, sky()) : deliveryMoment(d, fmt, sky()));
   hideBoard(); setActor(null); $('v3mini').hidden = true;
   if (m) { paintScene(`m-${m}`); arrived = null; }               // the tram has gone while you were at the door
   else if (HARD) standRoad(S.at);
@@ -1621,6 +1625,7 @@ const game = { version: BUILD_VERSION, mode: MODE.mode, run: RUN, seed: SEED, re
   machine: () => { const st = S ? J.stateOf(S) : null, c = S && st !== 'end' ? J.card(net, S) : null;
     return { state: st, ui: uiState(), next: st ? J.STATES[st].next : [], about: st ? J.STATES[st].card : UI[uiState()],
       options: c ? c.options.map(o => ({ label: o.label, price: o.price, tier: o.tier || null })) : [], problems: S ? J.check(net, S) : [] }; }, net: () => net, card: () => (S ? J.card(net, S) : null), busy: () => busy, scene: () => scene, result: null, boards: 0,
+  xy: id => { const p = board.xy(id), d = board.d; return { x: p.x / d, y: p.y / d }; },            // where a stop is on the screen's map, css px
   sideTags: () => (still && !$('v3mini').hidden && J.stateOf(S) === 'detour' ? mini.tags?.length || 0 : 0),
   board: () => ({ ground: !!board?.ground, sea: board?.sea?.sea.length || 0, islands: board?.sea?.islands.length || 0, streets: board?.streets.length || 0, marks: board?.marks.length || 0, ms: board?.baseMs ?? null, view: board?.view || null }),
   probe: (lat, lon) => { if (Array.isArray(lat)) return lat.map(([a, o]) => game.probe(a, o)); if (!board?.fit || !$('v3board').classList.contains('on')) return null; const p = board.fit(lat, lon), c = $('v3board'); if (p.x < 0 || p.y < 0 || p.x >= c.width || p.y >= c.height) return null; return [...c.getContext('2d').getImageData(Math.round(p.x), Math.round(p.y), 1, 1).data].slice(0, 3); } };

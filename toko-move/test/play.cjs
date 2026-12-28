@@ -127,7 +127,7 @@ async function playOut(page, { maxSteps = 600, pick = () => 0, onCard = null, on
       // the card comes in with the picture (.42 s): measure where it SETTLES, not mid-entrance
       if (s.buttons.some(b => !b.inside)) { await page.waitForTimeout(700); Object.assign(s, await look(page)); if (!s.buttons.length) continue; }
       seen.kinds.add(s.kind); seen.cards.push(s); if (s.strip) seen.strips.push(s.strip);
-      if (s.buttons.length !== 3 && s.kind !== 'route') seen.bad.push(`${s.kind} has ${s.buttons.length} buttons`);   // v3.18: three at every choice (a sealed dead end may have one)
+      if (s.buttons.length !== 3 && s.kind !== 'route' && !(s.buttons.length === 2 && (s.kind === 'door' || /KIOSK|KIOSKI/.test(s.text || '')))) seen.bad.push(`${s.kind} has ${s.buttons.length} buttons`);   // v3.18: three at every choice (a sealed dead end may have one)
       if (s.buttons.some(b => b.h < 44 || !b.inside)) seen.bad.push(`${s.kind}: a button under 44px or off screen ${JSON.stringify(s.buttons)}`);
       const n = await numbers(page); seen.bad.push(...n.bad.map(x => `${s.kind}: ${x}`)); seen.ways += n.way; seen.lates += n.late;
       seen.clocks.push([s.clock, s.want]);
@@ -174,12 +174,12 @@ server.listen(0, '127.0.0.1', async () => {
       await page.tap('#play'); await page.waitForTimeout(250);
       const fc = await look(page);
       ok(`the shift opens on its weather (${fc.stamp})`, /CLEAR/.test(fc.stamp) && /quiet city/.test(fc.stamp));
-      ok(`the first stop is a key station: its landmark stands behind it and its plate names it (${fc.land}, ${fc.plate})`, fc.land === 'lasipalatsi' && fc.plate === 'LASIPALATSI');
+      ok(`the first stop is named on its plate, with nothing pasted behind the street (${fc.plate})`, !fc.land && fc.plate === 'LASIPALATSI');
       await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       // (v6.0) a first shift has nothing to pack yet: the first card is the boxes themselves
       const first = await look(page);
       const clues = await page.evaluate(() => [...document.querySelectorAll('#v3panel .evClue')].map(e => e.textContent));
-      ok(`then asks which box: three, each with where it goes, what it does from the outside, its time and its money (${first.line} · ${clues.join(' / ')})`, first.kind === 'plan' && first.buttons.length === 3 && first.buttons.every(b => / → .+min away.+min to get there/.test(b.t.replace(/\s+/g, ' '))) && clues.length === 3);
+      ok(`then asks which box: three, each with where it goes, what it does from the outside, its time and its money (${first.line} · ${clues.join(' / ')})`, first.kind === 'plan' && first.buttons.length === 3 && first.buttons.every(b => /^To .+min away.+you have \d+/.test(b.t.replace(/\s+/g, ' ')) && b.h >= 90) && clues.length === 3);
       ok('and the card says which step it is, and which box of how many', await page.evaluate(() => /PICK A BOX/.test(document.querySelector('#v3panel .evStep').textContent) && /BOX 1 OF 3/.test(document.querySelector('#v3panel .evStep').textContent)));
       ok(`the HUD pill: the run's clock, three empty jobs, no money yet (${first.clock} ${first.dots} ${first.eur})`, first.clock === '07:00' && first.dots === '○○◆' && first.eur === '€0');
       ok(`each box says what it pays (${first.stakes})`, first.stakes.every(x => /^€\d+/.test(x)));
@@ -193,16 +193,16 @@ server.listen(0, '127.0.0.1', async () => {
       await page.tap('#v3sound'); await page.waitForTimeout(100);
       const back = await page.evaluate(() => ({ pressed: document.getElementById('v3sound').getAttribute('aria-pressed'), kept: localStorage.getItem('tokoMoveSound'), level: window.__tm3.audio.level() }));
       ok(`♪ mutes at once and the choice is kept, the same key as ?classic (${off.pressed}/${off.kept}/${off.level} → ${back.pressed}/${back.kept}/${back.level})`, off.pressed === 'false' && off.kept === 'off' && off.level === 0 && back.pressed === 'true' && back.kept === 'on' && back.level > 0);
-      // a box taken: the corner map shows where it goes
+      // (v6.0) the app is the whole screen: the box drawn beside each, no strip, no corner map
+      ok('it is the whole screen, each box with its picture', await page.evaluate(() => document.getElementById('v3').classList.contains('picking') && document.querySelectorAll('#v3panel .evBox .boxPic').length === 3 && document.getElementById('v3panel').getBoundingClientRect().top <= 1));
+      // a box taken: the way is chosen on the map, and the map is the screen
       await page.tap('#v3panel .eventOpt[data-i="0"]');
-      for (let i = 0; i < 60; i++) { const t = await look(page); if (t.mini && !t.busy && t.buttons.length) break; if (t.kind === 'story' && !t.busy && t.buttons.length) await page.tap('#v3panel .eventOpt[data-i="0"]').catch(() => {}); await page.waitForTimeout(250); }
-      ok('a box taken, the corner map shows where it goes', (await look(page)).mini);
-      // the corner MAP opens the board, and a tap closes it
-      await page.tap('#v3mini'); await page.waitForTimeout(700);   // v4.1: the card slides away and the map grows (.52 s)
-      const open = await page.evaluate(() => ({ on: document.getElementById('v3board').classList.contains('on'), card: getComputedStyle(document.getElementById('v3panel')).visibility }));
-      await page.tap('#v3board'); await page.waitForTimeout(600);
-      const shut = await page.evaluate(() => ({ on: document.getElementById('v3board').classList.contains('on'), card: getComputedStyle(document.getElementById('v3panel')).visibility }));
-      ok(`MAP opens the whole board over the scene, and a tap closes it (${open.on}/${open.card} → ${shut.on}/${shut.card})`, open.on && open.card === 'hidden' && !shut.on && shut.card === 'visible');
+      for (let i = 0; i < 80; i++) { const t = await look(page); if (t.kind === 'route' && !t.busy && t.buttons.length) break; await page.waitForTimeout(250); }
+      await page.waitForTimeout(900); const way = await look(page);
+      const map = await page.evaluate(() => { const S = window.__tm3.state(), c = window.__tm3.card(), P = document.getElementById('v3panel').getBoundingClientRect().top, at = window.__tm3.xy;
+        return { on: document.getElementById('v3board').classList.contains('on'), mini: !document.getElementById('v3mini').hidden, ends: [at(S.at), at(S.job.to)], card: P, ways: c.options.map(o => o.hop.hops.at(-1).to), to: S.job.to }; });
+      ok(`the way is chosen on the map: it is the screen, both ends above the card, no corner map (${way.buttons.map(b => b.t).join(' | ')})`, way.kind === 'route' && map.on && !map.mini && map.ends.every(p => p.x > 8 && p.x < 382 && p.y > 84 && p.y < map.card - 6), JSON.stringify(map));
+      ok('and every way goes all the way to the door', map.ways.length > 0 && map.ways.every(id => id === map.to));
       // MORNING, played out by tapping
       const seen = await playOut(page);
       ok(`MORNING played by tapping only reaches the end (${seen.cards.length} cards)`, seen.end);
@@ -219,7 +219,7 @@ server.listen(0, '127.0.0.1', async () => {
       const rides = await page.evaluate(() => window.__tm3.rides || 0);
       ok(`a ride is played inside the car, the corner map following it (v3.19; ${rides} rides)`, rides > 0);
       ok(`the strip names the job and where it goes (${seen.strips[0]})`, seen.strips.length && seen.strips.every(s => /→/.test(s) && /\d+:\d\d left$|late by \d+:\d\d$/.test(s)));
-      ok(`every drop is stamped, with what was inside and what it paid (${seen.stamps.find(s => /DELIVERED/.test(s))})`, seen.stamps.some(s => /DELIVERED/.test(s) && /“\S.+ \S+.”/.test(s) && /\+€\d+/.test(s)));
+      ok(`every drop is stamped with what it paid, and the door says what was inside (${seen.stamps.find(s => /DELIVERED/.test(s))})`, seen.stamps.some(s => /DELIVERED/.test(s) && /\+€\d+/.test(s)) && seen.cards.some(c => c.kind === 'door' && /Inside: \S/.test(c.line)));
       const risky = seen.stakes.find(x => /(^| · )[1-9] in \d+.* · if not: .+/.test(x));
       ok(`a risky button shows its odds, and what happens if not (${risky})`, !!risky);
       ok(`a choice is followed by its reveal (${[...seen.reveals][0]})`, seen.reveals.size >= 2);
@@ -249,13 +249,13 @@ server.listen(0, '127.0.0.1', async () => {
     }
     // ── AFTERNOON halts a line
     if (mine()) {
-      const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true }, medium: { done: true } });
+      const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, plays: 1 }, medium: { done: true, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=hard&seed=${seedFor('halt')}`, { waitUntil: 'load' }); await ready(page);
       ok('after DAY, AFTERNOON is open', await page.evaluate(() => window.__tm3.run.id === 'hard'));
       await begin(page);
       let halt = null;
-      await playOut(page, { maxSteps: 120, onCard: async s => { if (s.kind === 'halt' && !halt) { await page.waitForTimeout(1100); halt = await look(page); } }, pick: s => 0 }).catch(() => {});
+      await playOut(page, { maxSteps: 600, onCard: async s => { if (s.kind === 'halt' && !halt) { await page.waitForTimeout(1100); halt = await look(page); } }, pick: s => 0 }).catch(() => {});
       ok(`the halt is a card that names the line, and the stop's tram pulses (${halt?.line})`, !!halt && /is halted/.test(halt.line) && halt.halt && halt.scene === 'stop' && halt.tram && /^\d+$/.test(halt.tram.chip));
       const hw = await page.evaluate(() => window.__tm3.state().weather);
       ok(`AFTERNOON's shift is snow or rain, and it falls on the stop (${hw})`, ['snow', 'rain'].includes(hw) && (halt?.wx || '').includes(`${hw} on`));
@@ -274,11 +274,11 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`NIGHT on the title: 23:00, five boxes before 01:00 (${t.when} · ${t.goal})`, /23:00/.test(t.when) && /^Five boxes before 01:00/.test(t.goal));
       await begin(page);
       let ghost = null;
-      const seen = await playOut(page, { maxSteps: 90, onCard: async s => { if (/no number/.test(s.line) && !ghost) { await page.waitForTimeout(1200); ghost = await look(page); } },
+      const seen = await playOut(page, { maxSteps: 300, onCard: async s => { if (/no number/.test(s.line) && !ghost) { await page.waitForTimeout(1200); ghost = await look(page); } },
         pick: s => { if (s.kind !== 'route') return 0; const i = s.buttons.findIndex(b => !/^Walk/.test(b.t)); return i < 0 ? 0 : i; } });
       ok(`the tram with no number pulls in: the museum tram, no number on it, glowing (${JSON.stringify(ghost?.tram)})`, ghost?.tram?.model === 'museum' && ghost.tram.chip === '' && ghost.tram.glow);
       const c = seen.cards[0];
-      ok(`the night stage: the pill reads after eleven, five jobs (${c?.clock} ${c?.dots})`, !!c && /^23:/.test(c.clock) && c.dots === '○○○○○' && c.night);
+      ok(`the night stage: the pill reads after eleven, five jobs (${c?.clock} ${c?.dots})`, !!c && /^23:/.test(c.clock) && c.dots === '○○○○◆' && c.night);
       const nt = await topRow(page);
       ok(`the night's wider pill clears the HUB button and ♪ (${nt.left}–${nt.right}px ${nt.t || 'centred'})`, nt.hasHome && !nt.home && !nt.snd);
       ok(`a ride at night is the night car (${[...seen.scenes]})`, seen.scenes.has('night') && !seen.scenes.has('tram') && !seen.scenes.has('metro'));
@@ -502,9 +502,9 @@ server.listen(0, '127.0.0.1', async () => {
       await page.goto(`${base}/toko-move/?run=medium&seed=1002`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
       const seen = await playOut(page, { pick: s => s.kind === 'plan' ? 2 : 0 });   // (v6.0) they are the third box
-      const plan = re => { for (const c of seen.cards) if (c.kind === 'plan') { const i = c.buttons.findIndex(b => re.test(b.t)); if (i >= 0) return { line: c.buttons[i].t, stakes: c.stakes[i] }; } return null; }, sealed = plan(/A box with no address/), race = plan(/Race her: /);
+      const plan = re => { for (const c of seen.cards) if (c.kind === 'plan') { const i = c.buttons.findIndex(b => re.test(b.t)); if (i >= 0) return { line: c.buttons[i].t, stakes: c.stakes[i] }; } return null; }, sealed = plan(/A box with no address/), race = plan(/Race her to /);
       ok(`a fourth run deals a sealed parcel, and its stop is hidden on the strip (${sealed?.line} · ${seen.strips.find(x => /RIDE THE/.test(x)) || 'no RIDE THE strip'})`, !!sealed && seen.strips.some(x => /RIDE THE \S+/.test(x)));
-      ok(`DAY deals a race, its clock on the button (${race?.stakes})`, !!race && /beat \d\d:\d\d/.test(race.stakes || ''));
+      ok(`DAY deals a race, her minutes on the button (${race?.line})`, !!race && /she takes \d+/.test(race.line || ''));
       const note = await page.evaluate(() => JSON.parse(localStorage.getItem('tokoMoveNotebook') || '[]'));
       ok(`the race is settled on the stamp, and the sealed drop writes the notebook (${note[0]})`, seen.stamps.some(x => /You beat the other courier|The other courier got there first/.test(x)) && note.length >= 1 && seen.stamps.some(x => x.includes(note[0].split(' · ').slice(1).join(' · '))));
       ok('no page or network errors (rival, sealed)', !errs.length, errs.slice(0, 3).join(' | '));
@@ -562,13 +562,13 @@ server.listen(0, '127.0.0.1', async () => {
         return { ...out, credits: seen(cr) && /HSL/.test(cr.textContent) && /© OpenStreetMap contributors, ODbL 1\.0/.test(cr.textContent) && /City of Helsinki/.test(cr.textContent), size: parseFloat(cs.fontSize), solid: cs.opacity === '1' }; });
       ok(`${w}×${h}, ${who === 'new' ? 'a new player' : 'after MORNING'}: the pitch, the goal and START on the first screen, the credits at the foot`, t.pitch && t.goal && t.start && t.credits && t.size >= 11 && t.solid && (who === 'new' ? !t.locks : t.locks >= 2), JSON.stringify(t));
       await ctx.close(); })));
-    // ── a route card with a drop you cannot make (v3.31): MORNING 8, answered second, first, second… on a small
+    // ── a route card with a drop you cannot make (v3.31): a MORNING with one (seeds.mjs), answered last every time, on a small
     // phone and sideways; every card's numbers are held by playOut, and here the late words must turn up
     if (mine()) for (const [name, view] of [['320px', { ...PHONE, viewport: { width: 320, height: 568 } }], ['sideways', SIDEWAYS]]) {
-      const ctx = await browser.newContext(view), page = await ctx.newPage(), errs = watch(page); let k = 0;
-      await page.goto(`${base}/toko-move/?run=easy&seed=8`, { waitUntil: 'load' }); await ready(page);
+      const ctx = await browser.newContext(view), page = await ctx.newPage(), errs = watch(page);
+      await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('lateWay')}`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
-      const seen = await playOut(page, { maxSteps: 400, pick: s => ++k % 2 && s.buttons.length > 1 ? 1 : 0 });
+      const seen = await playOut(page, { maxSteps: 400, pick: s => s.buttons.length - 1 });
       ok(`${name}: ${seen.ways} route buttons say the way to the drop, ${seen.lates} of them late, and the card still fits ${seen.bad.slice(0, 2).join(' | ')}`, seen.ways >= 6 && seen.lates >= 1 && !seen.bad.length);
       ok(`no page or network errors (honest numbers, ${name})`, !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
@@ -645,7 +645,7 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`${lang}: the long shift is listed and open once MORNING is done (${row?.text})`, row?.open && (lang === 'en' ? /LONG.*∞/.test(row.text) : /PITKÄ.*∞/.test(row.text)));
       await page.goto(`${base}/toko-move/?run=long&seed=7&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
       const goal = await page.evaluate(() => document.getElementById('titleGoal')?.textContent || '');
-      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Boxes keep coming until 10:00\. Three late ones and it is over\. Stars at 5, 11, 17 boxes\.$/.test(goal) : /^Laatikoita tulee kello 10\.00 asti\. .*Tähdet: 5, 11, 17 laatikkoa\.$/.test(goal));
+      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Boxes keep coming until 10:00\. Three late ones and it is over\. Stars at 5, 11, 17 boxes\.$/.test(goal) : /^Laatikoita tulee kello 10\.00 asti\. .*Tähdet: 5, 11 ja 17 laatikkoa\.$/.test(goal));
       if (lang === 'en') {
         await begin(page);
         let done = 0; for (let i = 0; i < 160 && done < 2; i++) { const t = await look(page); if (t.end) break;
@@ -664,7 +664,7 @@ server.listen(0, '127.0.0.1', async () => {
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=long&seed=${seedFor('longOne')}`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
-      const seen = await playOut(page, { maxSteps: 400 });
+      const seen = await playOut(page, { maxSteps: 600, pick: s => ['plan', 'fork', 'route'].includes(s.kind) ? s.buttons.length - 1 : 0 });
       const end = await page.evaluate(() => ({ t: document.getElementById('endTitle').textContent, stars: document.querySelector('.runStars')?.textContent || '', opened: [...document.querySelectorAll('.runOpened')].map(e => e.textContent),
         grid: document.querySelector('#endStats .dailyGrid')?.textContent || '', btn: document.getElementById('shareLong')?.textContent || '', text: window.__tm3.result?.text || '', gained: window.__tm3.result?.gained || [] }));
       ok(`the long shift ends on its jobs and its stars (${end.t} ${end.stars})`, seen.end && end.t === '5 BOXES' && end.stars === '★☆☆');

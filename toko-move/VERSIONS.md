@@ -26,11 +26,21 @@ recipients give things or tell you more."* `js/boxes.js`.
   money, or ask. Twelve people live at the stops, each with a story in three parts; asking buys
   minutes for the next box, and the last part opens a thing for good. Somebody halfway through
   a story orders again. Late, and the door is shut.
-- **You are told where you are.** The name of the place comes up in large letters as you arrive,
-  over the painted street or, where there is one, the painted place (the station, the canal,
-  Kalasatama, the ferry, the park). The stop's sign stays by the card. A first try pasted flat
-  landmarks behind the street; the owner: *"these make zero sense"*. It is gone, and PR #769
-  orders one whole painting for each place instead.
+- **4 · The place, and the door.** The name of the place comes up in large letters as you arrive.
+  A first try pasted flat landmarks behind the street; the owner: *"these make zero sense"*. It
+  is gone. PR #769 orders one whole painting for each place, with the person who lives there in
+  it, and **twelve have come** (`js/places.js`, `tools/cut_places.py`): Senate Square, Kallio,
+  Hakaniemi, Kamppi, Lasipalatsi, the Opera, Market Square, Katajanokka, both harbours, Eira and
+  Hietalahti. **They wait for the owner's yes**: `?places` shows them, `?places=off` takes them
+  down. Until then a place is the painted street, the station, the canal, Kalasatama or the ferry.
+- **Whoever opens the door is who the card says.** The kiosk, the bench and the steps are for
+  picking a box up now, never for a named person's door.
+- **Walking things pay more** (shoes 8, the dog 11, socks 7, the key 6, the counter 16 for every
+  second walk): a trip is one choice now, so a run has about two walks in it, not six. The four
+  colours earn within a tenth of each other again. EVENING's third star is at €345.
+- **Trams that share a street are drawn side by side** on the map, so each way can be seen.
+- Found on the way: a card still growing was measured half way, so the map was fitted to a
+  shorter card than the one that came.
 - **The buttons say it in words**: "3 min to spare", "2 min late", "then change", "3 in 4, if
   not: −€6". No more ×0.85, "usually" or "or".
 - **No food.** Food is HARD LIFE's, as the owner asked. The wedding cake is a glass swan now,

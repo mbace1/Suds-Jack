@@ -25,11 +25,11 @@ const PLAIN = ['walk', 'ride', 'people', 'nerve'];
 // `each` is the number its line says (times the colour). Events: walk { door } · ride { mode, sec, nth } · people ·
 // win (a risk that worked) · errand (at the pin) · drop { late, left, hot, stars, done, strikes }
 export const ITEMS = {
-  shoes: { c: 'walk', each: 5, name: P('Good shoes', 'Hyvät kengät'), line: P('€{n} for every walk', '{n} € jokaisesta kävelystä'), eur: e => e.on === 'walk' && 5 },
-  dog: { c: 'walk', each: 7, name: P('A borrowed dog', 'Lainakoira'), line: P('€{n} when you walk to the door', '{n} €, kun kävelet ovelle asti'), eur: e => e.on === 'walk' && e.door && 7 },
-  socks: { c: 'walk', each: 4, name: P('Wool socks', 'Villasukat'), line: P('€{n} for every walk, whatever the weather', '{n} € jokaisesta kävelystä, säällä kuin säällä'), eur: e => e.on === 'walk' && 4, apply: s => { s.mods.dry = true; } },
-  yard: { c: 'walk', each: 3, name: P('The courtyard key', 'Sisäpihan avain'), line: P('€{n} for every walk, and walks are a third shorter', '{n} € jokaisesta kävelystä, ja kävelyt lyhenevät kolmanneksen'), eur: e => e.on === 'walk' && 3, apply: s => { s.run.walkFactor *= 0.67; } },
-  steps: { c: 'walk', each: 14, name: P('The step counter', 'Askelmittari'), line: P('€{n} for every third walk', '{n} € joka kolmannesta kävelystä'), eur: (e, s) => e.on === 'walk' && (s.walks + 1) % 3 === 0 && 14 },
+  shoes: { c: 'walk', each: 8, name: P('Good shoes', 'Hyvät kengät'), line: P('€{n} for every walk', '{n} € jokaisesta kävelystä'), eur: e => e.on === 'walk' && 8 },
+  dog: { c: 'walk', each: 11, name: P('A borrowed dog', 'Lainakoira'), line: P('€{n} when you walk to the door', '{n} €, kun kävelet ovelle asti'), eur: e => e.on === 'walk' && e.door && 11 },
+  socks: { c: 'walk', each: 7, name: P('Wool socks', 'Villasukat'), line: P('€{n} for every walk, whatever the weather', '{n} € jokaisesta kävelystä, säällä kuin säällä'), eur: e => e.on === 'walk' && 7, apply: s => { s.mods.dry = true; } },
+  yard: { c: 'walk', each: 6, name: P('The courtyard key', 'Sisäpihan avain'), line: P('€{n} for every walk, and walks are a third shorter', '{n} € jokaisesta kävelystä, ja kävelyt lyhenevät kolmanneksen'), eur: e => e.on === 'walk' && 6, apply: s => { s.run.walkFactor *= 0.67; } },
+  steps: { c: 'walk', each: 16, name: P('The step counter', 'Askelmittari'), line: P('€{n} for every second walk', '{n} € joka toisesta kävelystä'), eur: (e, s) => e.on === 'walk' && (s.walks + 1) % 2 === 0 && 16 },
   pass: { c: 'ride', each: 4, name: P('The monthly pass', 'Kuukausilippu'), line: P('€{n} for every ride', '{n} € jokaisesta kyydistä'), eur: e => e.on === 'ride' && 4 },
   window: { c: 'ride', each: 6, name: P('The window seat', 'Ikkunapaikka'), line: P('€{n} for a ride of five minutes or more', '{n} € vähintään viiden minuutin kyydistä'), eur: e => e.on === 'ride' && e.sec >= 300 && 6 },
   change: { c: 'ride', each: 9, name: P('The transfer', 'Vaihtolippu'), line: P('€{n} for every change', '{n} € jokaisesta vaihdosta'), eur: e => e.on === 'ride' && e.nth > 0 && 9 },

@@ -56,6 +56,9 @@ const M_PER_DEG = 111320;
 const nearestIndex = (path, p) => { let bi = 0, bd = Infinity; for (let i = 0; i < path.length; i++) { const dy = path[i][0] - p.lat, dx = (path[i][1] - p.lon) * kxAt(p.lat), d = dy * dy + dx * dx; if (d < bd) { bd = d; bi = i; } } return bi; };
 const mix = (a, b, k) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = h(a), B = h(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
 
+// a path moved sideways by `o` px, corners kept
+function beside(pts, o) { if (!o || pts.length < 2) return pts; const seg = pts.slice(1).map((q, i) => { const x = q.x - pts[i].x, y = q.y - pts[i].y, l = Math.hypot(x, y) || 1; return { x: -y / l, y: x / l }; });
+  return pts.map((q, i) => { const a = seg[Math.max(0, i - 1)], b = seg[Math.min(seg.length - 1, i)], x = a.x + b.x, y = a.y + b.y, l = Math.hypot(x, y) || 1; return { ...q, x: q.x + x / l * o, y: q.y + y / l * o }; }); }
 export class HopBoard {
   constructor(canvas, { pack, water = null, skin, net, ground = null, detail = true }) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.skin = skin; this.net = net; this.ground = ground; this.detail = detail;
@@ -68,6 +71,8 @@ export class HopBoard {
     this.streets = detail && ground ? [...ground.streetsFor('stop'), ...ground.corridorsFor('stop')] : [];
     this.base = null; this.baseCam = null; this.baseWhat = ''; this.hold = false;
   }
+  // where a stop is on the canvas now, px
+  xy(id) { const p = this.net.nodes.get(id); return this.fit(p.lat, p.lon); }
   // a way on offer is one hop or a whole trip of them (v6.0): its hops, each with the place it starts from
   hopsOf(p, from) { if (!p.hops) return [{ ...p, from }]; let at = from; return p.hops.map(h => { const x = { ...h, from: at }; at = h.to; return x; }); }
   // the camera that fits these points into the part of the canvas a card leaves free (CSS px off each side)
@@ -145,7 +150,9 @@ export class HopBoard {
     ctx.save(); ctx.clearRect(0, 0, W, H); this.ground_(parts);
     if (sn && dn) this.drawWays(ctx, fit, from, sn, dn, side);
     // the offers: each hop's own path, heavy, in its line's ink (a walk dashed)
-    for (const p of [...previews].reverse().flatMap(p => this.hopsOf(p, from.id))) { const pts = this.hopPath(p).map(([lat, lon]) => fit(lat, lon)), ink = p.kind === 'ride' ? this.inkOf(p) : skin.label;
+    // ways that share a street run side by side on it, as lines do on a transit map
+    const rides = previews.filter(p => p.hops?.some(h => h.kind === 'ride')), lane = p => (rides.length > 1 && rides.includes(p) ? (rides.indexOf(p) - (rides.length - 1) / 2) * 7.5 * d : 0);
+    for (const [p, off] of [...previews].reverse().flatMap(p => this.hopsOf(p, from.id).map(h => [h, h.kind === 'ride' ? lane(p) : 0]))) { const pts = beside(this.hopPath(p).map(([lat, lon]) => fit(lat, lon)), off), ink = p.kind === 'ride' ? this.inkOf(p) : skin.label;
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; trace(ctx, pts);
       ctx.strokeStyle = skin.paper; ctx.lineWidth = 11 * d; ctx.stroke(); ctx.strokeStyle = ink; ctx.lineWidth = 7 * d; if (p.kind !== 'ride') ctx.setLineDash(p.kind === 'walk' ? [1 * d, 9 * d] : [9 * d, 9 * d]); ctx.stroke(); ctx.setLineDash([]);
       const e = pts[pts.length - 1]; ctx.beginPath(); ctx.arc(e.x, e.y, 7 * d, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 3.5 * d; ctx.strokeStyle = ink; ctx.stroke(); ctx.restore(); }

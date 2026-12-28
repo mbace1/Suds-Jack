@@ -8,7 +8,7 @@ globalThis.location = { search: '?lang=fi', pathname: '/' };   // the game in Fi
 const B = await import('../js/bag.js'), J = await import('../js/journey.js'), R = await import('../js/runs.js'), Art = await import('../js/bag-art.js'), { FI, tr } = await import('../js/lang.js');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log(`ok   ${m}`); };
 const net = J.network(buildRealHelsinki(JSON.parse(fs.readFileSync(new URL('../cities/helsinki.json', import.meta.url), 'utf8'))));
-const DAY = ['easy', 'medium', 'hard', 'evening'].map(id => R.withKit(R.withDetours(R.BY_ID[id]))), mem = () => { const m = {}; return { getItem: k => m[k] ?? null, setItem(k, v) { m[k] = v; } }; };
+const DAY = ['easy', 'medium', 'hard', 'evening'].map(id => R.withTrips(R.withKit(R.withDetours(R.BY_ID[id])))), mem = () => { const m = {}; return { getItem: k => m[k] ?? null, setItem(k, v) { m[k] = v; } }; };
 
 // ── the things, and the words ──
 const PLAIN = ['walk', 'ride', 'people', 'nerve'];
@@ -20,10 +20,10 @@ ok(B.ALL.every(id => { const i = B.ITEMS[id]; return i.name[0].length <= 26 && i
 
 // ── the one rule ──
 const s0 = bag => ({ bag, walks: 0, score: 0, strikes: 0 }), walk = { on: 'walk', door: true };
-ok(B.total(B.pays(s0(['shoes']), walk)) === 5 && B.total(B.pays(s0(['shoes', 'dog']), walk)) === 24 && B.total(B.pays(s0(['shoes', 'dog', 'yard']), walk)) === 45, 'same colour, more pay: one green thing pays 5, two 24, three 45');
-ok(B.total(B.pays(s0(['shoes', 'pass']), walk)) === 5 && B.total(B.pays(s0(['shoes', 'ticket']), walk)) === 10, 'two colours do not help each other; the golden ticket helps them all');
-ok(B.total(B.pays(s0(['shoes', 'pass', 'buns', 'coin', 'set']), walk)) === 10 && B.total(B.pays(s0(['shoes', 'set']), walk)) === 5, 'the full set pays twice, and only when it is full');
-ok(B.total(B.pays(s0(['shoes', 'twin']), walk)) === 10 && B.lineOf('dog', ['shoes']).includes('€14'), 'the second one pays the first thing twice; and a line says its euros as they would be in YOUR bag');
+ok(B.total(B.pays(s0(['shoes']), walk)) === 8 && B.total(B.pays(s0(['shoes', 'dog']), walk)) === 38 && B.total(B.pays(s0(['shoes', 'dog', 'yard']), walk)) === 75, 'same colour, more pay: one green thing pays 8, two 38, three 75');
+ok(B.total(B.pays(s0(['shoes', 'pass']), walk)) === 8 && B.total(B.pays(s0(['shoes', 'ticket']), walk)) === 16, 'two colours do not help each other; the golden ticket helps them all');
+ok(B.total(B.pays(s0(['shoes', 'pass', 'buns', 'coin', 'set']), walk)) === 16 && B.total(B.pays(s0(['shoes', 'set']), walk)) === 8, 'the full set pays twice, and only when it is full');
+ok(B.total(B.pays(s0(['shoes', 'twin']), walk)) === 16 && B.lineOf('dog', ['shoes']).includes('€22'), 'the second one pays the first thing twice; and a line says its euros as they would be in YOUR bag');
 
 // ── played ── the button is the money, everything is reachable, and it ends well
 { const paid = new Set(), whys = new Set(), last = new Set(), done = new Set(), said = new Set(); let off = 0, broke = 0, thin = 0, runs = 0, kiosk = 0, coffee = 0, cash = 0, big = 0, same = 0;

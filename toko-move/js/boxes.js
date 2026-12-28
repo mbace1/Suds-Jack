@@ -58,7 +58,7 @@ export const CLUES = {
   'a watch that runs backwards': P('It ticks.', 'Se tikittää.'),
   "the spare key to somebody's flat": P('They are waiting on the stairs.', 'Joku odottaa jo rappusissa.'),
   // and after eleven (late.js)
-  'a will, the ink still wet': P('Something black has come through a corner.', 'Yhdestä kulmasta on tihkunut jotain mustaa.'),
+  'a will, the ink still wet': P('Something black is leaking out.', 'Yhdestä kulmasta on tihkunut jotain mustaa.'),
   'a map of a cellar with no door': P('It smells of an old cellar.', 'Se haisee vanhalle kellarille.'),
   'somebody else\'s alibi, typed': P('It says: you did not see this.', 'Siinä lukee: et nähnyt tätä.'),
   'a guest list, one name crossed out': P('A name on the lid, crossed out.', 'Kannessa on nimi, vedetty yli.'),
@@ -77,6 +77,10 @@ export const CLUES = {
   'a fog machine, still warm': P('It breathes out when you lift it.', 'Se huokaisee, kun sen nostaa.'),
   'a phone that will not stop ringing': P('It buzzes. Then it buzzes again.', 'Se värisee. Sitten se värisee taas.'),
   'an envelope marked NOT TONIGHT': P('Someone paid double for tonight.', 'Joku maksoi tuplat, että tänä yönä.'),
+  'a painting, rolled up in a hurry': P('It smells of fresh paint.', 'Se haisee tuoreelta maalilta.'),
+  'a silver spoon with a museum number': P('It has a number, half rubbed off.', 'Siinä on numero, puoliksi hangattu pois.'),
+  'a fur coat that was here last night too': P('It is soft, and it was here yesterday.', 'Se on pehmeä, ja se oli täällä eilenkin.'),
+  'candles for a whole stairwell': P('It smells of wax and matches.', 'Se tuoksuu vahalta ja tulitikuilta.'),
   'sunglasses, urgently': P('It says: before he wakes up.', 'Siinä lukee: ennen kuin hän herää.'),
 };
 // what cards.js did not have yet, said in Finnish here
@@ -173,6 +177,6 @@ export const SAID = {
   full: P('the first one is full', 'ensimmäinen on täynnä'),
   won: P('You beat the other courier.', 'Ehdit ennen toista lähettiä.'), lost: P('The other courier got there first.', 'Toinen lähetti ehti ensin.'),
 };
-export const SAID_PATTERNS = [P('To {x}', 'Kohde: {x}'), P('Race her to {x}', 'Kilpaile: {x}'), P('you have {n}', 'aikaa {n} min'), P('you have {n} min', 'aikaa {n} min'), P('you pass {x}', 'ohitat paikan {x}'), P('{n} min away', '{n} min päässä'), P('{n} min to get there', '{n} min aikaa'), P('{n} min to spare', '{n} min pelivaraa'), P('just in time', 'juuri ajoissa'), P('{n} min late', '{n} min myöhässä'), P('{n} on time in a row: +€{m}', '{n} ajoissa peräkkäin: +{m} €'),
+export const SAID_PATTERNS = [P('To {x}', 'Kohde: {x}'), P('Race her to {x}', 'Kilpaile: {x}'), P('you have {n}', 'aikaa {n} min'), P('she takes {n}', 'hän vie sen {n} minuutissa'), P('you have {n} min', 'aikaa {n} min'), P('you pass {x}', 'ohitat paikan {x}'), P('{n} min away', '{n} min päässä'), P('{n} min to get there', '{n} min aikaa'), P('{n} min to spare', '{n} min pelivaraa'), P('just in time', 'juuri ajoissa'), P('{n} min late', '{n} min myöhässä'), P('{n} on time in a row: +€{m}', '{n} ajoissa peräkkäin: +{m} €'),
   P('BOX {n} OF {m}', 'LAATIKKO {n}/{m}'), P('BOX {n}', 'LAATIKKO {n}'), P('How do you get to {x}?', 'Miten pääset perille: {x}?'), P('{x} again', 'Taas {x}'), P('Race her: {x}', 'Kilpaile: {x}')];
 export const BOX_LINES = [...Object.values(SAID), ...Object.values(BOX).flatMap(b => [b.word, b.short, ...(b.rule ? [b.rule] : [])]), ...Object.values(CLUES), ...Object.values(MORE_INSIDE).flat(), ...Object.values(DOORS).flatMap(d => [d.who, ...d.story]), ...Object.values(STEPS), ...Object.values(DOOR_WORDS)];

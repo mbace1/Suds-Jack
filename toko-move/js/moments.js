@@ -94,6 +94,10 @@ const PARKS = ['ooppera', 'meilahti', 'arabia', 'kapyla'];
 // Vanhankaupunginlahti)
 export const HANDOFF_AT = { rautatientori: ['station'], ruoholahti: ['canal'],
   ...Object.fromEntries(HARBOUR.map(p => [p, ['harbour-handoff', 'quay', 'ferry']])), ...Object.fromEntries(PARKS.map(p => [p, ['park']])) };
+// (v6.0) at the door somebody with a name opens (boxes.js), so there a place shows its own person or nobody: Anneli at
+// the station, Riikka by the canal, the ferry from above. The rest wait for places.js
+export const OWN_AT = { rautatientori: ['station'], ruoholahti: ['canal'], ...Object.fromEntries(HARBOUR.map(p => [p, ['ferry']])) };
+export const doorMoment = (at, fmt, sky) => (sky === 'clear' ? pick(OWN_AT[at], fmt, at) : null);
 export const PICKUP = ['kiosk', 'bench', 'stop-handoff'];
 export const DELIVERY = ['doorway', 'cyclist', 'bench'];
 export const BOARD_TRAM = ['tram-stop', 'tram-quiet', 'tram-open', 'stop-handoff', 'wind'];
