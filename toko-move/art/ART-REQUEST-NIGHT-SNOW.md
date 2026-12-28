@@ -97,12 +97,29 @@ yes.** Then `walk`, `senaatintori`, `sornainen`, `kalasatama`, `kallionkirkko`, 
 
 ---
 
+# Any time: TWO HEADS
+
+The game now shows a small round face beside the words when somebody speaks (`js/play.js`). Ten of the twelve
+are cut from `location-request/PEOPLE.png`. Two have none, and show a letter instead:
+
+- `location-request/heads/shopkeeper.png`: **Riikka**, who sells flowers. The same woman as in the canal
+  doorway: brown hair tied back, blue shirt, green apron. Pleased with herself.
+- `location-request/heads/teenager.png`: **Nella**, sixteen, headphones round her neck, looking at your phone
+  over your shoulder. Not impressed yet.
+
+Each 1024 × 1024, one person, head and shoulders, the same drawing, light and flat cream background as
+`PEOPLE.png`, looking a little to the side. The whole head sits inside a circle in the middle, and it still
+reads at 56 px. No words, no logo.
+
+---
+
 ## Check each picture before you hand it in
 
 1. Lay it over the day picture. The courier's face, the box and the person have not moved.
 2. Shrink it to 200 px wide. You can still see the courier, the box, the person and which place it is.
 3. Cut out the middle 576 px, as a phone does, and cover the bottom third, as the card does. It still
-   works.
+   works. Two are cut further right, so that the person is in it: `rautatientori` from x 340 and
+   `ruoholahti` from x 400.
 
 ## Handing in
 
