@@ -1,7 +1,7 @@
 // audio.js — synthesised, never sampled. Every voice goes through one master
 // gain, so mute really mutes and a sound added later inherits it. Browsers
 // keep audio asleep until a gesture; unlock() is called from the first one.
-import { TUNING } from './tuning.js?v=203';
+import { TUNING } from './tuning.js?v=204';
 
 const A = TUNING.audio;
 
@@ -139,12 +139,18 @@ export class Sound {
       // a campaign room's goal moving on (v46): a step made chimes, an orb gone out falls, the heart hurt thumps
       case 'chStep':
         if (e.what === 'orbLost') this._tone('triangle', 520, 180, 0.22, 0.12);
-        else if (['gate', 'orb', 'hill', 'leg', 'order', 'hunt', 'nest', 'lure'].includes(e.what)) { this._tone('sine', 660, 990, 0.12, 0.12); if (e.n >= e.of) this._tone('sine', 990, 1320, 0.18, 0.12, 0.1); }
+        else if (['gate', 'orb', 'hill', 'leg', 'order', 'hunt', 'nest', 'lure', 'stray', 'pad'].includes(e.what)) { this._tone('sine', 660, 990, 0.12, 0.12); if (e.n >= e.of) this._tone('sine', 990, 1320, 0.18, 0.12, 0.1); }
         break;
       case 'heart': this._tone('sine', 140, 70, 0.18, 0.2); break;
       // v202: a nest pours (a wet cough), its shutter (iron, up or down); a grate about to blow (a rising hiss), and steam
       case 'nestPour': this._tone('sine', 170, 70, 0.16, 0.14); this._hiss(0.14, 0.1, 900, 300); break;
       case 'nestDoor': this._tone('square', e.shut ? 210 : 320, e.shut ? 120 : 420, 0.07, 0.07); this._hiss(0.08, 0.08, 2600, 1200); break;
+      // v204 a CARRY room and a TORO crash
+      case 'strayTaken': this._tone('sine', 520 + 70 * Math.min(6, e.n), 780 + 90 * Math.min(6, e.n), 0.09, 0.1); break;
+      case 'strayLost': this._tone('triangle', 620, 260, 0.2, 0.12); break;
+      case 'blockPush': this._hiss(0.18, 0.06, 1200, 500); break;
+      case 'blockHit': this._tone('sine', 130, 60, 0.18, Math.min(0.24, 0.05 * e.v)); this._hiss(0.08, 0.07, 1800, 600); break;
+      case 'toroCrash': this._tone('sine', 95, 34, 0.45, 0.34); this._hiss(0.3, 0.2, 2400, 300); this._tone('square', 240, 90, 0.12, 0.08); break;
       case 'ventWarn': this._hiss(0.7, 0.05, 900, 2600); break;
       case 'ventBlow': this._hiss(0.5, 0.2, 2600, 700); this._tone('sine', 110, 50, 0.3, 0.16); break;
       // the worlds' own bosses (v45): their big moments have a voice; the

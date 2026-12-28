@@ -7,13 +7,13 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=203';
-import WAVES from './tuning/waves.js?v=203';
-import PICKUPS from './tuning/pickups.js?v=203';
-import { SHOTS } from './tuning/shots.js?v=203';
-import MUSIC from './tuning/music.js?v=203';
-import { ENDING } from './tuning/ending.js?v=203';
-import CLEARED from './tuning/cleared.js?v=203';
+import { SPECIES } from './tuning/species/index.js?v=204';
+import WAVES from './tuning/waves.js?v=204';
+import PICKUPS from './tuning/pickups.js?v=204';
+import { SHOTS } from './tuning/shots.js?v=204';
+import MUSIC from './tuning/music.js?v=204';
+import { ENDING } from './tuning/ending.js?v=204';
+import CLEARED from './tuning/cleared.js?v=204';
 
 export const TUNING = {
   render: {
@@ -1438,9 +1438,9 @@ export const TUNING = {
       { name: 'THE SURFACE', look: 'driveway', rail: 0x5555cc, base: [0.079, 0.079, 0.169], gridHi: [0.0, 0.55, 0.50], rule: null, rooms: [{ id: 'first-light' }, { id: 'high-ground' }, { id: 'three-rings', look: 'grid' }, { id: 'first-swarm' }, { id: 'hands-up' }, { id: 'gate-run' }, { id: 'sprinkler' }, { id: 'kerb', finale: 'curbking' }] },
       { name: 'THE WELL', look: 'river', rail: 0x33ccbb, base: [0.030, 0.105, 0.115], gridHi: [0.10, 0.70, 0.60], rule: 'current', rooms: [{ id: 'in-order' }, { id: 'eddy', look: 'grid' }, { id: 'the-sludge', look: 'grid' }, { id: 'flotsam', look: 'grid' }, { id: 'slug-run' }, { id: 'undertow' }, { id: 'plughole' }, { id: 'weir', finale: 'pike' }] },
       { name: 'THE VEIN', look: 'cistern', rail: 0xdd3344, base: [0.130, 0.030, 0.040], gridHi: [0.85, 0.16, 0.22], rule: 'sweep', rooms: [{ id: 'splitter' }, { id: 'clot', look: 'grid' }, { id: 'pulse', look: 'grid' }, { id: 'hive' }, { id: 'needle', look: 'sewer' }, { id: 'crossfire', look: 'grid' }, { id: 'spike' }, { id: 'lance', finale: 'blister' }] },
-      { name: 'THE VOID', look: 'deep', rail: 0x8866cc, base: [0.012, 0.012, 0.022], gridHi: [0.18, 0.10, 0.32], rule: 'dark', rooms: [{ id: 'the-pull', look: 'grid' }, { id: 'lights-out' }, { id: 'six-shots' }, { id: 'siren', look: 'grid' }, { id: 'orbit', look: 'grid' }, { id: 'point-blank' }, { id: 'deep-end', look: 'grid', finale: 'angler' }] },
-      { name: 'THE FOAM', look: 'ice', rail: 0x99ffee, base: [0.055, 0.105, 0.125], gridHi: [0.60, 1.00, 0.92], rule: 'slip', rooms: [{ id: 'rink', look: 'grid' }, { id: 'salmon' }, { id: 'breath', look: 'grid' }, { id: 'bubble-bath', look: 'grid' }, { id: 'skate' }, { id: 'pack-ice', finale: 'berg' }] },
-      { name: 'THE KILN', look: 'boiler', rail: 0xffaa33, base: [0.130, 0.060, 0.018], gridHi: [1.00, 0.62, 0.14], rule: 'updraft', rooms: [{ id: 'forge', look: 'grid' }, { id: 'pressure' }, { id: 'bellows' }, { id: 'stokers' }, { id: 'crucible', look: 'grid' }, { id: 'anvil' }, { id: 'boil-over', look: 'grid', finale: 'kettle' }] },
+      { name: 'THE VOID', look: 'deep', rail: 0x8866cc, base: [0.012, 0.012, 0.022], gridHi: [0.18, 0.10, 0.32], rule: 'dark', rooms: [{ id: 'the-pull', look: 'grid' }, { id: 'lights-out' }, { id: 'six-shots' }, { id: 'siren', look: 'grid' }, { id: 'orbit', look: 'grid' }, { id: 'strays' }, { id: 'point-blank' }, { id: 'deep-end', look: 'grid', finale: 'angler' }] },
+      { name: 'THE FOAM', look: 'ice', rail: 0x99ffee, base: [0.055, 0.105, 0.125], gridHi: [0.60, 1.00, 0.92], rule: 'slip', rooms: [{ id: 'rink', look: 'grid' }, { id: 'salmon' }, { id: 'breath', look: 'grid' }, { id: 'sledge' }, { id: 'bubble-bath', look: 'grid' }, { id: 'skate' }, { id: 'pack-ice', finale: 'berg' }] },
+      { name: 'THE KILN', look: 'boiler', rail: 0xffaa33, base: [0.130, 0.060, 0.018], gridHi: [1.00, 0.62, 0.14], rule: 'updraft', rooms: [{ id: 'forge', look: 'grid' }, { id: 'pressure' }, { id: 'bellows' }, { id: 'stokers' }, { id: 'crucible', look: 'grid' }, { id: 'bullring' }, { id: 'anvil' }, { id: 'boil-over', look: 'grid', finale: 'kettle' }] },
       // v199: THE LAST STAND: a row of its own, with no rule. v201: HIGH TIDE, then THE CORE: six stages, OMEGA, and the ending
       { name: 'THE CORE', look: 'core', last: true, rail: 0xffcc55, base: [0.070, 0.060, 0.030], gridHi: [1.00, 0.80, 0.33], rule: null, rooms: [{ id: 'high-tide', look: 'grid' }, { id: 'the-core', finale: 'omega' }] },
     ],
@@ -1463,7 +1463,7 @@ export const TUNING = {
     // ring (hold), a leg the heart walks, a hunted body on top of its kill.
     // When a room is won early, every second left on its clock pays `timeLeft`
     // (flat), and a heart pays `heart` × the share of it kept.
-    points: { gate: 500, orb: 300, hill: 1000, holdPerS: 60, leg: 300, hunt: 300, nest: 2000, lure: 300, timeLeft: 250, heart: 4000,
+    points: { gate: 500, orb: 300, hill: 1000, holdPerS: 60, leg: 300, hunt: 300, nest: 2000, lure: 300, stray: 500, load: 2500, timeLeft: 250, heart: 4000,
       // v160: an ENDURANCE room's score: `cut` a second the fight came in under its hold, less `hit` of it for each hit
       // taken in the room (sim/director/campaign.js `endure`)
       endure: { cut: 600, hit: 0.15 } },
@@ -1479,6 +1479,16 @@ export const TUNING = {
     // v202 A LURE room's floor (sim/traps.js). drain: it draws from `reach` × its radius at up to `pull` u/s (the hero at
     // `hero` of that), going round as it goes in (`swirl`), and swallows inside `mouth` of its radius; the hero is thrown back out of that at `out` u/s
     floorTraps: { drain: { reach: 2.4, pull: 3.2, hero: 0.45, swirl: 0.7, mouth: 0.62, out: 16 }, vent: { warn: 1.2, blow: 0.5 } },
+    // v204 A CARRY room (sim/carry.js). stray: touched within `reach`, it follows `gap` apart; a body on the tail or a hit
+    // on you drops the last, which cannot be taken again for `grace` s, nor the next one dropped for `shield` s; home they
+    // go in one every `every` s, each worth `more` of a stray's points above the one before. block: it takes `push` u/s²
+    // up to `max` u/s from you, loses speed at `glide` on ice and `rough` off it (a second, exponential), comes back off a
+    // wall at `bounce` (within `off` of one it is pressed back at `back` u/s²), and flattens a small body it meets above `crush` u/s
+    carry: { pad: 2.4, stray: { r: 0.42, reach: 0.75, gap: 0.95, follow: 14, grace: 0.8, shield: 0.9, every: 0.14, more: 0.5 },
+      block: { r: 1.7, push: 34, max: 8.5, glide: 0.42, rough: 1.6, bounce: 0.55, crush: 3.2, off: 1.5, back: 9 } },
+    // v204 a room whose TOROs CRASH (`mods.crash`, sim/species/toro.js): shut till a charge meets another TORO; then both
+    // lie open `open` s, thrown apart at `throw` u/s
+    crash: { open: 6, throw: 7, meet: 1.4, shake: 0.35 },
     heart: { bite: 0.6 },   // PROTECT: a body on the heart takes one of its hp a this many s
     orb: { reach: 0.9 },    // COLLECT: the hero takes an orb within this + its radius
     // how a room's asks are drawn (render/challenge.js)
@@ -1487,7 +1497,10 @@ export const TUNING = {
       drain: { hole: 0x04121a, deep: 0x0d3440, foam: 0xd8f4ee, turn: 2.6, far: 0.4 },
       vent: { iron: 0x3a3d44, edge: 0x70747e, slot: 0x0c0d10, rim: [0x17181c, 0xd9a62a], amber: 0xffa21f, steam: 0xf2f4f6, puffs: 14, spread: 0.45, last: 0.95, rise: 3.2, alpha: 0.75 },
       nest: { wake: 0xff5a3c, sleep: 0x8a8f9c, pad: 0.9, tall: 1.35, iron: 0x4a4e57, ironHi: 0x5c616c, ironLo: 0x3b3f47, band: 0x7b808c, rivet: 0xa9aeb8 },
+      carry: { pad: 0xffd36b, later: 0x9aa4b8, stray: 0xffd257, lit: 0.6, ice: 0x8fdcf0, crack: 0x2f86ad },
+      crash: { tilt: 1.25, wobble: 0.12, open: 0x6b3300, shut: 0x98a0ae },
     },
+    // (v204: what a CARRY room moves, and a crashed TORO's tilt and colour)
     view: { zone: 0x44ffcc, heart: 0xff3355, lit: 0xffee66, orb: { r: 0.35, y: 0.7, color: 0xffcc44 } },
     // 1.x's level type names → 2.0's species keys (a level may also name a 2.0 key itself)
     kinds: { GLOBBO: 'globbo', YELA_CUBE: 'yela', SPITTOR: 'spittor', FANNER: 'fanner', ORANGE_CUBE: 'orange', WEEVA: 'weeva',

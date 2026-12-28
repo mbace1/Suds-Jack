@@ -5,9 +5,9 @@
 // gates and, in a CUT room, through bodies, and gets out of the way of what is
 // coming by looking ahead (plan() below). Moved here from room-tiers.mjs in v42
 // so the passes play the same game.
-import { TUNING as T } from '../js/tuning.js?v=203';
-import { weaponRow } from '../js/sim/hero.js?v=203';
-import { strands } from '../js/sim/formation.js?v=203';
+import { TUNING as T } from '../js/tuning.js?v=204';
+import { weaponRow } from '../js/sim/hero.js?v=204';
+import { strands } from '../js/sim/formation.js?v=204';
 
 // v56 (owner, 2026-10-28: "Better line bots"): every skill looks AHEAD the way
 // v55's expert did, because a person reads a bullet's line and a hopper's tell,
@@ -143,6 +143,34 @@ export function think(w, mem, K) {
     const q = V ?? D, dx = q.x - cx, dz = q.z - cz, l = Math.hypot(dx, dz) || 1, leave = !V || V.left < 0.8, far = V ? (leave ? q.r + 1.8 : 0) : q.r + 3;
     goalPoint = { x: Math.max(-w.hx + 1.2, Math.min(w.hx - 1.2, q.x + (dx / l) * far)), z: Math.max(-w.hz + 1.2, Math.min(w.hz - 1.2, q.z + (dz / l) * far)), k: 1.8 };
     baiting = (K.reads ?? 0) >= 0.5 ? 3.4 : 4.4;   // the card says who counts: they hold their fire but for what is on top of them, a rough one less well
+  }
+  // v204 CARRY (sim/carry.js): strays — the nearest, until the tail is as long as this player dares, then home; a block —
+  // get behind it for the way it still has to turn, lean, and let it glide once it will get there by itself
+  if (ch?.carry && h.alive) {
+    const Y = ch.carry, P = Y.pads[Y.pad];
+    if (Y.what === 'stray') {
+      const lost = Y.loads.filter((q) => q.state === 'lost' && q.seen && q.grace <= 0), dare = K.dare ?? ((K.reads ?? 0) >= 1 ? 4 : (K.reads ?? 0) >= 0.5 ? 3 : 2);
+      const near = lost.reduce((a, q) => { const d = Math.hypot(q.x - h.x, q.z - h.z); return !a || d < a.d ? { q, d } : a; }, null);
+      const go = Y.tail.length && (Y.tail.length >= (off.has('risk') ? 1 : dare) || !near || Y.trip > 0 || Y.tail.length >= ch.of - ch.n);
+      if (go) goalPoint = { x: P.x, z: P.z, k: 2.4 }; else if (near) goalPoint = { x: near.q.x, z: near.q.z, k: 2.2 };
+    } else if (P && Y.loads[0]) {
+      const q = Y.loads[0], B = T.campaign.carry.block, dx = P.x - q.x, dz = P.z - q.z, d = Math.hypot(dx, dz) || 1, g = w.rule?.kind === 'slip' ? B.glide : B.rough;
+      const want = Math.min(B.max, d * g * 1.15 + 1.2), ux = (dx / d) * want - q.vx, uz = (dz / d) * want - q.vz, u = Math.hypot(ux, uz) || 1, nx = ux / u, nz = uz / u, R = q.r + T.hero.radius;
+      const bx = q.x - h.x, bz = q.z - h.z, bd = Math.hypot(bx, bz) || 1, line = (bx * nx + bz * nz) / bd;
+      if (u < 1.1) goalPoint = { x: q.x - nx * (R + 1.6), z: q.z - nz * (R + 1.6), k: 1.2 };        // it will get there
+      else if (line > 0.93) goalPoint = { x: q.x, z: q.z, k: 3 };                                   // behind it: lean
+      else if (line > 0.2) goalPoint = { x: q.x - nx * (R + 0.4), z: q.z - nz * (R + 0.4), k: 2.6 };
+      else { const side = Math.sign(bx * nz - bz * nx) || 1; goalPoint = { x: q.x - nz * side * (R + 1.4) - nx * 1.2, z: q.z + nx * side * (R + 1.4) - nz * 1.2, k: 2.6 }; }   // round it
+    }
+  }
+  // v204: TOROs that must crash: stand on the far side of one from the other, so the charge meant for you meets it
+  if (ch?.mods?.crash && !goalPoint) {
+    const shut = live.filter((g) => g.closed), open = live.some((g) => g.kind === 'toro' && !g.closed);
+    if (shut.length >= 2 && !open) {
+      let A = null, B = null, best = Infinity;
+      for (const a of shut) for (const b of shut) if (a !== b) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1, x = b.x + (dx / d) * 4, z = b.z + (dz / d) * 4, c = Math.hypot(x - h.x, z - h.z) + (Math.abs(x) > w.hx - 1 || Math.abs(z) > w.hz - 1 ? 8 : 0) + (a.s.state === 'revving' ? -4 : 0); if (c < best) { best = c; A = a; B = { x, z }; } }
+      if (A) goalPoint = { x: Math.max(1 - w.hx, Math.min(w.hx - 1, B.x)), z: Math.max(1 - w.hz, Math.min(w.hz - 1, B.z)), k: 1.4 };
+    }
   }
   if (off.has('position')) goalPoint = null;
   if (goalPoint) pull(goalPoint.x, goalPoint.z, goalPoint.k);

@@ -97,6 +97,8 @@ function concat(THREE, parts) {
   return out;
 }
 
+import { TUNING } from '../../tuning.js?v=204';
+
 export default {
   build(ctx) {
     const { THREE, S } = ctx, L = S.look, I = L.indicator, G = geometries(THREE, S);
@@ -152,6 +154,14 @@ export default {
       const k = Math.floor(g.tell * L.revGlow);
       v.mat.emissive.setHex((k << 8) | (k * L.revGlowBlue));
     }
+
+    // v204: in a room whose TOROs crash (sim/species/toro.js), a shut one is iron; a crashed one lies on its side, warm and
+    // rocking, and rights itself as its time runs out
+    if (w.ch?.mods?.crash) {
+      const K = TUNING.campaign.setView.crash, up = s.open > 0 ? Math.min(1, s.open / 0.4, (TUNING.campaign.crash.open - s.open) / 0.15) : 0;
+      v.axle.rotation.x = K.tilt * up + (up ? Math.sin(time * 9) * K.wobble * up : 0); v.mat.color.setHex(up > 0.5 ? S.color : K.shut); v.tinted = true;
+      if (g.flash <= 0 && up > 0.5) v.mat.emissive.setHex(K.open);
+    } else if (v.tinted) { v.axle.rotation.x = 0; v.mat.color.setHex(S.color); v.tinted = false; }
 
     // the arrow, from where it was laid to where the dash will stop
     const tele = s.state === 'telegraphing';
