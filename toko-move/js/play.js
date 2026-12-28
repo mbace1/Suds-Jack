@@ -25,10 +25,10 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr, LANG } from './lang.js?v=36';
-import * as J from './journey.js?v=28';
-import * as App from './app.js?v=9';
-import * as Runs from './runs.js?v=20';
+import { tr, LANG } from './lang.js?v=37';
+import * as J from './journey.js?v=29';
+import * as App from './app.js?v=10';
+import * as Runs from './runs.js?v=21';
 import { HopBoard, lerpCam } from './hopboard.js?v=10';
 import * as Street from './street.js?v=10';
 import * as PL from './playlog.js?v=2';
@@ -37,12 +37,12 @@ import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=12';
+import { drawLine, drawPicture } from './shiftline.js?v=13';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
 import { lineFamily } from './board.js?v=8';
-import { TRAMS } from './cards.js?v=9';
+import { TRAMS } from './cards.js?v=10';
 import { mountAudio } from './audio.js?v=3';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
@@ -51,7 +51,7 @@ import * as Road from './road.js?v=8';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
-import * as Box from './boxes.js?v=2';
+import * as Box from './boxes.js?v=3';
 import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=5';
 import { boxPicture, BOX_OF } from './box-art.js?v=3';
 import * as Bag from './bag.js?v=2';
@@ -59,10 +59,10 @@ import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
 import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=6';
 import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=6';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=22';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=23';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.6';
+export const BUILD_VERSION = '6.7';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -913,7 +913,7 @@ function sayOption(c, o) {
   if (c.kind === 'plan' && !o.kiosk) {                                                          // a box: the clue, how far it is and how long you get, and who is at the door
     Object.assign(num, { t: /^€\d+/.exec((st.sure || st.win)[0])[0], k: 'up' }); if (st.odds) num.t = plain(st.win[0]); const away = o.way ? Math.max(1, Math.ceil(o.way.total / 60)) : 0, have = Math.floor(o.limit / 60);
     if (TRIPS) return { num, clue: o.clue, sub: (o.way ? `<span class="p">${away} min away</span>, <span class="time${o.way.late ? ' no' : ''}">you have ${have}</span>` : `<span class="p">${Box.SAID.ride[0]}</span>, <span class="time">you have ${have} min</span>`)
-      + (o.rule ? ` <span class="tagN rule">${esc(o.rule)}</span>` : '') + (st.odds ? ` <span class="tagN no">${esc(st.odds)}</span>` : '') + (o.who?.more ? ` <span class="tagN pays">${esc(o.who.name)} again</span>` : '') };
+      + (o.far ? ` <span class="tagN rule">${esc(o.far)}</span>` : '') + (o.rule ? ` <span class="tagN rule">${esc(o.rule)}</span>` : '') + (st.odds ? ` <span class="tagN no">${esc(st.odds)}</span>` : '') + (o.who?.more ? ` <span class="tagN pays">${esc(o.who.name)} again</span>` : '') };
     return { num, clue: o.clue, sub: (o.way ? `<span class="p">${Math.max(1, Math.ceil(o.way.total / 60))} min away</span><span class="p time${o.way.late ? ' no' : ''}">${Math.floor(o.limit / 60)} min to get there</span>` : `<span class="p">${Box.SAID.ride[0]}</span><span class="p time">${Math.floor(o.limit / 60)} min to get there</span>`)
       + (o.rule ? `<span class="p rule">${esc(o.rule)}</span>` : '') + (st.odds ? `<span class="p">${esc(st.odds)}</span>` : '') + (o.who?.more ? `<span class="p pays">${esc(o.who.name)} again</span>` : '') }; }
   const win = (st?.sure || st?.win || []).filter(x => x !== 'fine' && !/min (that way|clock)$/.test(x)).map(plain), lose = (st?.lose || []).map(plain);

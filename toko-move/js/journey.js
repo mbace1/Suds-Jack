@@ -30,13 +30,13 @@
 //
 // Pure: no DOM, no clock, deterministic from a seed (one integer of rng state),
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
-import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=9';
+import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=10';
 import { LATE_CONTENTS } from './late.js?v=2';
 import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=5';
 import { hotFor, kindOf, policeCard, policeDue } from './goods.js?v=2';
 import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=4';
 import * as Bag from './bag.js?v=2';
-import * as Box from './boxes.js?v=2';
+import * as Box from './boxes.js?v=3';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
@@ -44,14 +44,14 @@ import { payFor } from './parcels.js?v=1';
 import { makeCard } from './modules.js?v=8';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
-import { starsOf } from './app.js?v=9';
+import { starsOf } from './app.js?v=10';
 import { CARGO } from './deliveries.js?v=28';
 import { HARD_CARDS, LAYER_IDS, COLD, INDOORS, roadSeconds, waysOf } from './hardlife.js?v=1';
 import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=10';
 
 export const SHIFT_SECONDS = 75 * 60;            // 07:00–08:15, or 23:00–00:15
 // a run may name its own length (the long shift, v3.26: three hours)
-export const shiftSecondsOf = s => (s?.run?.shiftMin ? s.run.shiftMin * 60 : SHIFT_SECONDS);
+export const shiftSecondsOf = s => (s?.run?.shiftMin ? s.run.shiftMin * 60 : SHIFT_SECONDS) + (s?.longer || 0);
 export const SPEED_KMH = { tram: 14, metro: 34, walk: 4.8 };
 export const HEADWAY_MIN = { tram: 7.5, metro: 4 };
 export const ROUTE_FACTOR = 1.25;                // track is longer than the crow flies
@@ -305,6 +305,8 @@ function openBag(s, why) {
 // Somebody halfway through their story orders again, so it can be finished; and somebody with one stop of their own
 // orders a little more than the rest, or nobody would ever meet them.
 const callOf = (s, stop) => { const who = Box.doorAt(stop), known = s.known[who] | 0; return known > 0 && known < Box.PARTS ? 3 : Box.DOORS[who]?.at.length === 1 ? 1.8 : 1; };
+// which job it is: one that is neither the race nor the sealed box, and never in somebody's first shift
+const edgeJob = s => { const js = Array.from({ length: Math.max(0, Math.min(s.target, 6) - 1) }, (_, j) => j).filter(j => j !== s.rivalJob && j !== s.sealedJob); return (s.memory.runs | 0) && js.length ? js[hashOf(`edge:${s.seed}`) % js.length] : -1; };
 function boxes(net, s) {
   if (s.phase === 'end') return;
   if (s.done >= s.target - 1) return lastJob(net, s);
@@ -312,14 +314,15 @@ function boxes(net, s) {
   const all = [...net.nodes.keys()].filter(id => id !== from && Number.isFinite(best[id])).sort((a, b) => best[a] - best[b]), fresh = all.filter(id => !s.doors.includes(id)), reach = (s.run.reach || 20) * 60;
   const near = s.run.board === 'short' ? fresh.slice(0, Math.max(6, Math.ceil(fresh.length / 2))) : fresh.filter(id => best[id] <= reach), pool = near.length >= 6 ? near : fresh.slice(0, 6), n = Math.floor(pool.length / 3);
   const idx = jobIndex(s), left = [...keys];
-  s.plan = [['near', pool.slice(0, n)], ['normal', pool.slice(n, pool.length - n)], ['big', pool.slice(-n)]].map(([size, list]) => {
+  const edge = s.run.trips && s.run.board !== 'short' && idx === edgeJob(s) ? fresh.filter(id => Box.EDGE.stops.includes(id) && best[id] <= Box.EDGE.most) : [];
+  s.plan = [['near', pool.slice(0, n)], ['normal', pool.slice(n, pool.length - n)], ['big', edge.length ? edge : pool.slice(-n)]].map(([size, list]) => {
     const to = weighted(s, list, id => pullOf(s.area, id) * callOf(s, id)), p = parcelTo(net, s, to, left.length ? left : keys, rand(s), Math.max(reach, best[to]));
     if (left.includes(p.cargo)) left.splice(left.indexOf(p.cargo), 1);
-    const o = { to, cargo: p.cargo, best: p.best, contents: pickOf(s, inside(s, p.cargo)), size }, reg = regularAt(to), base = wageOf(s, o) * s.trust * (s.dayFee || 1); if (reg) o.regular = { id: reg.id, name: reg.name };
+    const o = { to, cargo: p.cargo, best: p.best, contents: pickOf(s, inside(s, p.cargo)), size, ...(size === 'big' && edge.length ? { edge: true } : {}) }, reg = regularAt(to), base = wageOf(s, o) * s.trust * (s.dayFee || 1); if (reg) o.regular = { id: reg.id, name: reg.name };
     if (size === 'big' && idx === s.rivalJob && !s.yielded) o.rival = { eta: round10(o.best * (s.run.race?.pace || 1.2)) };
     const fams = size === 'big' && idx === s.sealedJob ? [...new Set((net.at.get(to) || []).filter(l => l.mode === 'tram').map(l => l.family))].sort() : [];
     if (fams.length) o.sealed = { family: fams[hashOf(`sealed:${s.seed}`) % fams.length], revealed: false };
-    o.fee = Math.round(base * (o.rival || o.sealed ? 1.5 : Box.SIZES[size].fee)); return o; });
+    o.fee = Math.round(base * (o.rival || o.sealed ? 1.5 : o.edge ? Box.EDGE.fee : Box.SIZES[size].fee)); return o; });
   s.shop = !s.run.trips && kioskOpen(s); s.offer = null; s.trip = null; s.phase = 'plan';
 }
 // the kiosk stands in for the box in the middle: once in the middle of the shift, and any time there is a strike to talk off
@@ -327,7 +330,7 @@ const kioskOpen = s => (!s.run.trips || !s.shops && s.done >= 1 || s.strikes > (
 // a box's clock: its size's, unless it is a race or a sealed one, and whatever a story has bought
 // (`kit.press`: each box of the shift has that much less time than the one before)
 const pressOf = s => 1 - (s.run.kit.press || 0) * jobIndex(s);
-const clockFor = (s, o) => limitOf(s, o, (o.rival || o.sealed ? 1 : Box.SIZES[o.size].clock) * pressOf(s)) + s.extra;
+const clockFor = (s, o) => Math.max(limitOf(s, o, (o.rival || o.sealed ? 1 : o.edge ? Box.EDGE.clock : Box.SIZES[o.size].clock) * pressOf(s)), o.edge ? Math.round(o.best * Box.EDGE.room) : 0) + s.extra;
 function bagCard(s) {
   const { why, ids, prices } = s.bagOffer, thing = (id, k) => ({ label: Bag.ITEMS[id].name[0], price: 0, thing: id, colour: Bag.ITEMS[id].c, ...(prices ? { cost: prices[k] } : {}), ...(Bag.ITEMS[id].c === 'gold' ? { tier: 'very' } : {}), stakes: { sure: [...(prices ? [`−€${prices[k]}`] : []), Bag.lineOf(id, s.bag)] } });
   const own = why === 'kiosk' ? ids.filter((id, k) => prices[k] <= s.score) : ids, opts = why === 'kiosk' ? ids.map(thing).filter(o => own.includes(o.thing)) : ids.map(thing);
@@ -339,7 +342,7 @@ function planCard(net, s) {
   const box = o => { const limit = clockFor(s, o), total = o.sealed ? null : goingTo(net, s, o.to, o.cargo).toGo(s.at), who = o.sealed ? null : Box.doorAt(o.to), kind = Box.BOX[o.cargo], known = who ? s.known[who] | 0 : 0;
     const name = o.sealed ? 'A box with no address' : s.run.trips ? `To ${net.name(o.to)}` : `${kind.short[0]} → ${net.name(o.to)}`;
     return { label: o.rival && s.run.trips ? `Race her to ${net.name(o.to)}` : o.rival ? `Race her: ${name.replace(/^./, c => c.toLowerCase())}` : name, price: 0, size: o.size, cargo: o.cargo, way: o.sealed ? null : { total, late: overBy(total, limit), direct: false, limit }, limit,
-      clue: Box.CLUES[o.contents]?.[0] || null, rule: kind.rule?.[0] || null, who: known ? { id: who, name: Box.DOORS[who].name, more: known < Box.PARTS } : null, ...(o.size === 'big' ? { tier: 'special' } : {}),
+      clue: Box.CLUES[o.contents]?.[0] || null, rule: kind.rule?.[0] || null, ...(o.edge ? { far: Box.EDGE.tag[0] } : {}), who: known ? { id: who, name: Box.DOORS[who].name, more: known < Box.PARTS } : null, ...(o.size === 'big' ? { tier: 'special' } : {}),
       stakes: o.rival ? { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } : { sure: [`€${o.fee}`] } }; };
   const opts = s.plan.map(box); if (s.shop) opts[1] = { label: 'The kiosk first', price: 0, kiosk: true, stakes: { sure: ['buy a thing'] } };
   return { kind: 'plan', step: 'pick', mood: 'info', text: (s.done ? Box.DOOR_WORDS.which : Box.DOOR_WORDS.start)[0], options: opts };
@@ -1064,7 +1067,7 @@ function step(net, s, i) {
     return out; }
   if (c.kind === 'plan') {
     if (opt.kiosk) { out.kiosk = true; if (!openBag(s, 'kiosk')) s.shop = false; return out; }
-    const o = s.plan[i], limit = clockFor(s, o); s.offer = o; s.plan = null; s.extra = 0; out.kind = 'dispatch'; out.box = o.size; return takeJob(net, s, out, { limit }); }
+    const o = s.plan[i], limit = clockFor(s, o); s.offer = o; s.plan = null; s.extra = 0; if (o.edge) s.longer = (s.longer || 0) + Box.EDGE.more; out.kind = 'dispatch'; out.box = o.size; return takeJob(net, s, out, { limit }); }
   if (c.kind === 'door') return atTheDoor(net, s, out, opt);
   if (c.kind === 'dispatch') {
     // a fork chosen: that errand is the job, and its event takes the job's card slot
