@@ -151,6 +151,9 @@ export const farthestStory = known => PEOPLE.filter(id => (known?.[id] | 0) >= P
 
 // ── the numbers ── near pays less and leaves you room; big pays most, has less time, and they thank you better
 export const SIZES = { near: { fee: 1, clock: 0.95 }, normal: { fee: 1.1, clock: 0.9 }, big: { fee: 2, clock: 0.8 } };
+// the edge of the city is further than a box may go; once in a shift the big one goes there, on a fairer clock. The way
+// there and back is the shift's, not yours: taking it, the shift closes `more` seconds later
+export const EDGE = { stops: ['arabia', 'kapyla', 'kruunuvuori', 'laajasalo'], most: 3300, clock: 0.86, fee: 1, more: 2700, room: 1.12, tag: P('end of the line', 'linjan päähän') };
 export const ASK_TIME = 180, TIP = { near: 5, normal: 8, big: 14 }, NOTHING_LEFT = 20;   // a story buys three minutes on the next box; the cash at a door; what a last part pays once every thing is open
 
 // ── the words ── what each step is called, and the few lines it needs
@@ -179,4 +182,4 @@ export const SAID = {
 };
 export const SAID_PATTERNS = [P('To {x}', 'Kohde: {x}'), P('Race her to {x}', 'Kilpaile: {x}'), P('you have {n}', 'aikaa {n} min'), P('you have {n} min', 'aikaa {n} min'), P('you pass {x}', 'ohitat paikan {x}'), P('{n} min away', '{n} min päässä'), P('{n} min to get there', '{n} min aikaa'), P('{n} min to spare', '{n} min pelivaraa'), P('just in time', 'juuri ajoissa'), P('{n} min late', '{n} min myöhässä'), P('{n} on time in a row: +€{m}', '{n} ajoissa peräkkäin: +{m} €'),
   P('BOX {n} OF {m}', 'LAATIKKO {n}/{m}'), P('BOX {n}', 'LAATIKKO {n}'), P('How do you get to {x}?', 'Miten pääset perille: {x}?'), P('{x} again', 'Taas {x}'), P('Race her: {x}', 'Kilpaile: {x}')];
-export const BOX_LINES = [...Object.values(SAID), ...Object.values(BOX).flatMap(b => [b.word, b.short, ...(b.rule ? [b.rule] : [])]), ...Object.values(CLUES), ...Object.values(MORE_INSIDE).flat(), ...Object.values(DOORS).flatMap(d => [d.who, ...d.story]), ...Object.values(STEPS), ...Object.values(DOOR_WORDS)];
+export const BOX_LINES = [...Object.values(SAID), ...Object.values(BOX).flatMap(b => [b.word, b.short, ...(b.rule ? [b.rule] : [])]), ...Object.values(CLUES), ...Object.values(MORE_INSIDE).flat(), EDGE.tag, ...Object.values(DOORS).flatMap(d => [d.who, ...d.story]), ...Object.values(STEPS), ...Object.values(DOOR_WORDS)];

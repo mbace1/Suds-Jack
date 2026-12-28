@@ -107,7 +107,7 @@ export const REVIEWS = {
 // ── the rules, each said once ──────────────────────────────────────────────
 export const TIPS = {
   bag: P('Things of one colour make each other pay more.', 'Samanväriset saavat toisensa maksamaan enemmän.'),
-  big: P('Pick one. The third pays most, and has the least time.', 'Valitse yksi. Kolmas maksaa eniten, ja siinä on vähiten aikaa.'),
+  big: P('Pick one. The third pays most, and is the hardest.', 'Valitse yksi. Kolmas maksaa eniten, ja on niistä vaikein.'),
   door: P('On time, so you get to choose. A story has three parts.', 'Ajoissa, joten saat valita. Tarinassa on kolme osaa.'),
   zombies: ZOMBIE_TIP,
   cold: P('The flakes are the cold. Full means six minutes indoors.', 'Hiutaleet ovat kylmyys. Täynnä: kuusi minuuttia sisällä.'),
