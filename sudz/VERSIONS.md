@@ -8,6 +8,28 @@
   release number shown by the arcade.
 -->
 
+## v12 — sharper, faster, and more of it
+
+*"Is it fully running in code and utilizing all the best ways to run fast and with best effects?"* It is all code: no pictures, no sound files. It was not yet the best way, so:
+
+- **It finds its own speed.** The game used to have two settings, full or no glow. Now it watches how smoothly it runs and gives away a little sharpness at a time, in five steps, and takes it back when it can. Only the slowest machines lose the glow (`js/pace.js`).
+- **The glow is new** (`js/glow.js`): the picture is shrunk and grown back in one small chain, and joined in a single last step. A whole frame is about 15% cheaper at the same sharpness (measured without a graphics chip). Bright colours stay their own colour instead of washing out to white, and the black is black.
+- **The sparks are flown by the graphics chip**: up to 14,000 where there were 1,500, and the processor does no more than before. What you catch now streams into you.
+- **A big hit bends the picture**, in a ring from where it was: a dive, a slam, the turn to gold, a hit on you. Off with reduced motion.
+- **The grid is worked out once a frame** for each crossing, not once for every end of every line.
+- Eleven files of a library left the game, and everything loads at once instead of in a chain.
+
+## v11 — 2026-12-26
+
+**The charge is yours to spend.** It used to go off by itself the next time you landed.
+
+- **Dive with the charge full and everything sharp turns to gold**, and what comes next
+  with it. Catch them: each pays more than the last, and one caught in the air keeps you
+  up there. Early, there is little on the web; late, you have to live through it first.
+- **The hunter**, from wave 3. A red barb that steers for you, along the web and up,
+  until it is close. Then it has chosen, and you should be somewhere else. Or dive through it.
+- **You can always see yourself.** Sparks and rings go dim round where you are.
+
 ## v10 — 2026-12-26
 
 **The jump is the game now, as it is in Bomb Jack.** You could always jump; now
