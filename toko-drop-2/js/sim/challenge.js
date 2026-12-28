@@ -42,6 +42,8 @@
 //           { "type": "hunt", "kinds": ["spittor", "fanner"] }   v203: every one of several kinds
 //           { "type": "lure", "need", "by": "gates" }   v203: only what a gate's beam takes counts
 //           { "type": "demolish" } + "nests", { "type": "lure", "need" } + "floor"   v202: sim/nests.js, sim/traps.js
+//           { "type": "carry", "what" } + "loads" and "pads"   v204: sim/carry.js
+//   "mods": { "crash": true }   v204: a TORO is shut until two of them crash (sim/species/toro.js)
 //   arena shapes may MOVE ("orbit", "pulse": sim/shape.js levelShape at a time)
 //   "tiers": { "S", "A", "B", "source" }   the graded number's bounds (from bot play)
 //
@@ -49,20 +51,21 @@
 //   chStep   { what, n, of }   progress the HUD reads: a gate, a lit body, an orb
 //   heart    { hp, x, z }      the heart was hurt
 // Pure: no DOM, no clock, w.rng only.
-import { TUNING } from '../tuning.js?v=203';
-import * as nests from './nests.js?v=203';
-import * as traps from './traps.js?v=203';
-import { levelShape, levelMoves, KIND } from './shape.js?v=203';
-import * as pickups from './pickups.js?v=203';
-import * as rules from './rules.js?v=203';
-import * as heat from './heat.js?v=203';
+import { TUNING } from '../tuning.js?v=204';
+import * as nests from './nests.js?v=204';
+import * as traps from './traps.js?v=204';
+import * as carry from './carry.js?v=204';
+import { levelShape, levelMoves, KIND } from './shape.js?v=204';
+import * as pickups from './pickups.js?v=204';
+import * as rules from './rules.js?v=204';
+import * as heat from './heat.js?v=204';
 
 const T = TUNING, C = T.campaign, P = C.points, HG = T.heat.goal;
 // a room's goal taken pays its points × the heat, and heats you (v51)
 const take = (w, pts, h = 0) => { if (h) heat.gain(w, h); return heat.pay(w, pts, !!w.room?.hard); };
 
 // the goals graded on time (lower is better); the rest on a share (higher)
-export const TIMED = new Set(['quota', 'clear', 'gates', 'hold', 'hills', 'order', 'hunt', 'combo', 'collect', 'boss', 'demolish', 'lure']);
+export const TIMED = new Set(['quota', 'clear', 'gates', 'hold', 'hills', 'order', 'hunt', 'combo', 'collect', 'boss', 'demolish', 'lure', 'carry']);
 
 // v203: the kinds a hunt is after (`kind`, or `kinds` for more than one)
 export const huntOf = (G) => (G.kinds ?? [G.kind]).map((k) => speciesOf(k));
@@ -109,6 +112,7 @@ export function create(w) {
   if (L.nests) { ch.nests = nests.create(L, turn); if (goal.type === 'demolish') ch.of = ch.nests.length; }   // v202
   if (L.floor) ch.traps = traps.create(L, turn);
   if (goal.type === 'lure') ch.of = goal.need;
+  if (goal.type === 'carry') { ch.carry = carry.create(L, turn); ch.of = carry.need(L); }   // v204
   if (goal.type === 'quota') ch.of = goal.kills;
   if (goal.type === 'combo') ch.of = goal.streak;
   if (goal.type === 'order') ch.of = L.spawns.filter((s) => s.kind !== 'pickup').length;
@@ -141,6 +145,10 @@ export function step(w, dt, api) {
 
   if (ch.nests) nests.step(w, ch.nests, dt, api);
   if (ch.traps) traps.step(w, ch.traps, ch.t, dt, api);
+  if (ch.carry) carry.step(w, ch.carry, ch.t, dt, api, (q, nth) => {   // v204: the k-th of one trip pays more; a block's pad pays flat
+    ch.n++; const one = ch.carry.what === 'stray'; take(w, one ? P.stray * (1 + C.carry.stray.more * (nth - 1)) : P.load, one ? HG.orb : HG.hill);
+    w.events.push({ type: 'chStep', what: one ? 'stray' : 'pad', x: q.x, z: q.z, n: ch.n, of: ch.of });
+  });
 
   // the gates the room places, on its clock
   while (ch.gates.length && ch.gates[0].t <= ch.t + 1e-9) {
@@ -371,7 +379,7 @@ function outcome(w) {
     case 'escort': won = !!ch.heart?.arrived; break;
     case 'hunt': won = ch.n >= ch.of; break;
     case 'combo': won = ch.best >= G.streak; break;
-    case 'collect': case 'demolish': case 'lure': won = ch.of > 0 && ch.n >= ch.of; break;
+    case 'collect': case 'demolish': case 'lure': case 'carry': won = ch.of > 0 && ch.n >= ch.of; break;
     case 'gauntlet': won = !!G.boss && bossIsDown(w, ch, d); break;
     case 'boss': won = bossIsDown(w, ch, d); break;   // the boss, not its adds
   }

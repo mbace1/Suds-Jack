@@ -21,12 +21,12 @@
 // (dashPlan). 1.x fires only
 // while the aim is valid AND the trigger is held: a touch or pad aim stick is
 // both at once, a mouse aims all the time and fires only while held.
-import { TUNING } from '../tuning.js?v=203';
-import * as heat from './heat.js?v=203';
-import { BEHAVIOUR } from './species/index.js?v=203';   // read at run time only (a species' hitTest)
-import { armoured } from './species/bosskit.js?v=203';   // v157: a STRATEGIC boss outside its window
-import { slip } from './rules.js?v=203';   // THE FOAM's slick floor
-import * as posts from './posts.js?v=203';
+import { TUNING } from '../tuning.js?v=204';
+import * as heat from './heat.js?v=204';
+import { BEHAVIOUR } from './species/index.js?v=204';   // read at run time only (a species' hitTest)
+import { armoured } from './species/bosskit.js?v=204';   // v157: a STRATEGIC boss outside its window
+import { slip } from './rules.js?v=204';   // THE FOAM's slick floor
+import * as posts from './posts.js?v=204';
 
 const T = TUNING, H = T.hero, L = T.heroLook;
 
@@ -199,7 +199,7 @@ export function heroStep(w, input, dt, api) {
       const tank = T.sizes.classes[g.size]?.dashHits;
       if (!g.isBoss && !tank && h.dashLevel >= 1) { api.kill(w, g, 'dash'); continue; }
       // v157: a STRATEGIC boss outside its window takes nothing from the pass (tuning/bosskinds.js)
-      if (g.nest?.shut || armoured(w, g, B)) { w.events.push({ type: 'block', x: g.x, z: g.z, id: g.id, by: 'armour' }); continue; }
+      if (g.nest?.shut || g.closed || armoured(w, g, B)) { w.events.push({ type: 'block', x: g.x, z: g.z, id: g.id, by: 'armour' }); continue; }
       // a boss takes it as one of the hero's hits (a CUT, as its hits): the
       // flash, the squash, and the hit event (the ripple from the side the
       // hero came through, the sound) that world.js heroBulletsHit sends for a bullet
