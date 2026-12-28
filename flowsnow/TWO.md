@@ -1,8 +1,8 @@
 # Flowsnow 2.0 — "Bring the light down"
 
 The design, written 2026-12-28 for the owner to approve, change or drop. The
-600 m slice at `two/` exists to test the first four ideas below. Nothing here
-is live.
+slice at `two/`, 1,170 m and about a minute, now plays the whole story below once.
+Nothing here is live.
 
 ## In one sentence
 
@@ -25,8 +25,7 @@ reading a number:
 Gold (learn the rhythm), the split (choose your snow), the leap (take off at
 sunset, land at night), **the slide (your landing sets the avalanche off)**, the
 dark (ride by what you saved), home (the windows light). The slide and the dark
-are designed, not built. They come first on a go, because they are what turn a
-pretty ride into a story.
+were built on 2026-12-28, after the owner said go.
 
 ## What was wrong with 1.0
 
@@ -95,10 +94,11 @@ Combo meters, currencies, unlock shops, online boards, a trick list to learn.
 ## The order
 
 1. One Flowsnow (v10, done, on the branch).
-2. The 600 m slice (`two/`): pumping, one split with two of the three lines, one
+2. The slice (`two/`, done): pumping, one split with two of the three lines, one
    big jump, the village, the new snow and light.
 3. The owner plays it on a phone and says go, change or stop.
-4. The slide and the dark.
+4. The slide and the dark (done, in the slice). Ridden well you keep about 28 of
+   40 lanterns, ridden badly about 13, and nobody is left with none.
 5. The whole mountain: all three lines, three jumps, the weather.
 6. The ghost, the link and the daily mountain.
 

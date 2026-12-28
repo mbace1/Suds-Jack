@@ -1,28 +1,22 @@
 // Flowsnow 2.0's slice, in bare node:  node flowsnow/two/test/core.mjs
 import { readFileSync, readdirSync } from 'node:fs';
-import { terrain, height, normal, bend, lineOf, hollows, ridgeHollows, deepHollows, ROLL, LIP, trees, houses, RUN } from '../js/mountain.js?v=1';
+import { terrain, height, normal, bend, lineOf, hollows, ridgeHollows, deepHollows, rushHollows, ROLL, LIP, SLIDE, SLIDE_TO, DARK, trees, houses, RUN } from '../js/mountain.js?v=1';
 import { createRide, stepRide } from '../js/ride.js?v=1';
+import { Run } from '../js/run.js?v=1';
 import { Lanterns, CARRY, pane } from '../js/lanterns.js?v=1';
 import { Deform, N, CELL } from '../js/deform.js?v=1';
-import { Pilot } from './pilot.mjs';
+import { ride } from './pilot.mjs';
 
 let pass = 0, fail = 0;
 const ok = (n, c, d = '') => { c ? pass++ : fail++; console.log(`  ${c ? 'ok  ' : 'FAIL'} ${n}${c && !d ? '' : ' → ' + d}`); };
-function ride(way, opt = {}, dt = 1 / 120) {
-  terrain.way = way; const s = createRide(terrain, lineOf(0), 0), L = new Lanterns(), p = new Pilot(way, opt); s.vz = -8; s.vy = -2.5; let big = 0;
-  for (let n = 0; n < 90 / dt && !s.home; n++) {
-    const c = p.read(s, L, dt); if (opt.steer === false) c.lean = Math.max(-0.2, Math.min(0.2, (Math.atan2(lineOf(-s.z + 24, way) - s.x, 24) - s.yaw) * 0.6));
-    stepRide(s, c, dt, terrain); L.step(s); if (!s.grounded && -s.z > LIP) big = Math.max(big, s.air);
-  }
-  return { t: s.time, home: s.home, falls: s.tumbles, big, taken: L.taken, pumped: s.pumped, L, s };
-}
 
 // ---- the ground ----
 {
-  let worst = 0; for (let k = 0; k < 400; k++) { const x = lineOf(k * 1.5) + (k % 9 - 4) * 6, z = -k * 1.5, e = 0.01, n = normal(x, z), gx = (height(x + e, z) - height(x - e, z)) / (2 * e), gz = (height(x, z + e) - height(x, z - e)) / (2 * e); worst = Math.max(worst, Math.abs(-n[0] / n[1] - gx), Math.abs(-n[2] / n[1] - gz)); }
+  let worst = 0; for (let k = 0; k < 780; k++) { const x = lineOf(k * 1.5) + (k % 9 - 4) * 6, z = -k * 1.5, e = 0.01, n = normal(x, z), gx = (height(x + e, z) - height(x - e, z)) / (2 * e), gz = (height(x, z + e) - height(x, z - e)) / (2 * e); worst = Math.max(worst, Math.abs(-n[0] / n[1] - gx), Math.abs(-n[2] / n[1] - gz)); }
   ok('the slope it reports is the slope it has', worst < 1e-3, worst.toExponential(1));
   ok('a hollow bends up and a crest bends down', hollows.every(d => bend(lineOf(d), -d, 0, -1) > 0.03 && bend(lineOf(d + ROLL / 2), -(d + ROLL / 2), 0, -1) < -0.02));
   ok('both sides of the fork have a rhythm of their own', ridgeHollows.every(d => bend(lineOf(d, 'right'), -d, 0, -1) > 0.02) && deepHollows.every(d => bend(lineOf(d, 'left'), -d, 0, -1) > 0.012));
+  ok('and so does the chase', rushHollows.every(d => bend(lineOf(d), -d, 0, -1) > 0.02));
   ok('nothing stands on a line you ride', trees.every(t => ['left', 'right'].every(w => Math.abs(t.x - lineOf(-t.z, w)) > 7)));
 }
 
@@ -41,7 +35,7 @@ for (const way of ['right', 'left']) {
 ok('neither way down is the right answer', Math.abs(good.left.t - good.right.t) < 5, `${good.left.t.toFixed(1)} s deep, ${good.right.t.toFixed(1)} on the ridge`);
 ok('the jump is a real one', none.right.big > 2 && good.right.big > none.right.big + 0.2, `${none.right.big.toFixed(2)} s hands off, ${good.right.big.toFixed(2)} pressed through the lip`);
 {
-  const stuck = []; for (let d = 6; d < 590; d += 13) for (const off of [-24, -12, 0, 12, 24]) { const x = lineOf(d) + off, s = createRide(terrain, x, -d); s.vz = 0; s.yaw = off > 0 ? 1.4 : -1.4; for (let n = 0; n < 360; n++) stepRide(s, { lean: 0 }, 1 / 30, terrain); if (-s.z - d < 8) stuck.push(`${d}/${off}`); }
+  const stuck = []; for (let d = 6; d < RUN - 20; d += 19) for (const off of [-24, -12, 0, 12, 24]) { const x = lineOf(d) + off, s = createRide(terrain, x, -d); s.vz = 0; s.yaw = off > 0 ? 1.4 : -1.4; for (let n = 0; n < 360; n++) stepRide(s, { lean: 0 }, 1 / 30, terrain); if (-s.z - d < 8) stuck.push(`${d}/${off}`); }
   ok('stood still anywhere, a rider gets going again', !stuck.length, stuck.slice(0, 6).join(' '));
 }
 
@@ -49,13 +43,36 @@ ok('the jump is a real one', none.right.big > 2 && good.right.big > none.right.b
 {
   const L = new Lanterns();
   ok('one way down can bring exactly one lantern for every window', ['left', 'right'].every(w => L.all.filter(l => !l.way || l.way === w).length === CARRY) && houses.length * 4 === CARRY);
-  ok('a rider who looks ahead brings most of them', good.right.taken >= 26 && good.left.taken >= 26, `${good.right.taken} and ${good.left.taken}`);
+  ok('a rider who looks ahead brings most of them', good.right.taken >= 32 && good.left.taken >= 32, `${good.right.taken} and ${good.left.taken}`);
   // the ridge asks for timing and the deep line for steering, so it is the deep line that notices
   ok('and the deep line keeps its lanterns from a rider who does nothing', none.right.taken < good.right.taken && none.left.taken < good.left.taken - 4, `${none.right.taken} and ${none.left.taken}`);
   const G = good.right.L, n = G.tail.length; let rung = 0; for (let k = 0; k < 2000 && G.bringHome(1 / 60, { window: () => rung++ }); k++);
-  ok('every lantern carried lights one window', rung === n && G.lit.reduce((a, b) => a + b) === n && n === good.right.taken, `${n} carried, ${rung} lit`);
+  ok('every lantern carried lights one window', rung === n && G.lit.reduce((a, b) => a + b) === n && n === good.right.taken - good.right.eaten, `${n} carried, ${rung} lit`);
   const F = ride('left').L, m = F.tail.length; F.drop(2); ok('a fall costs two, not the run', F.tail.length === m - 2 && F.lost === 2);
   ok('no window hangs in the ground', Array.from({ length: CARRY }, (_, i) => pane(i)).every(w => w.y - 0.45 > height(w.x, w.z)));
+}
+
+// ---- the slide, and the dark ----
+{
+  const all = [], R = (way, o) => { const r = ride(way, o); all.push(r); return r; };
+  for (const way of ['right', 'left']) {
+    const calm = R(way, { greedy: false }), idle = R(way, { greedy: false, hands: 'none' }), out = R(way, {}), slack = R(way, { hands: 'none' });
+    ok(`${way}: pumping keeps the snow off your lanterns`, calm.eaten < idle.eaten, `${calm.eaten} lost against ${idle.eaten}`);
+    ok(`${way}: what hangs at the side costs you, and costs you more if you are slow`, out.eaten > calm.eaten && slack.eaten > out.eaten, `${out.eaten} and ${slack.eaten}`);
+const bad = R(way, { greedy: false, hands: 'wrong' });
+    ok(`${way}: how you ride decides what you ride home by`, Math.min(calm.tail, out.tail) >= bad.tail + 8, `${calm.tail} on the line, ${out.tail} reaching for more, ${bad.tail} badly`);
+    ok(`${way}: but nobody is left with nothing, or with everything`, [calm, idle, out, slack, bad].every(r => r.tail >= 6 && r.tail < CARRY), [calm, idle, out, slack, bad].map(r => r.tail).join(' '));
+  }
+  ok('it never ends a ride', all.every(r => r.home && !r.falls));
+  // the worst anybody can do: stop dead in front of it
+  const run = new Run(); run.reset(440, 24); let cracks = 0, quiet = 0, under = 0, held = 0; const ev = { crack() { cracks++; }, quiet() { quiet++; } };
+  for (let n = 0; n < 120 * 120 && !run.s.home; n++) { const d = -run.s.z; if (d > SLIDE + 60) held += 1 / 120; run.step({ lean: 0, press: false, brake: held > 0 && held < 8 ? 1 : 0 }, 1 / 120, ev); run.lamps.follow(run.s, 1 / 120, run.s.time, run.dark); if (run.slide.on && !run.slide.over && run.slide.gap < 0) under++; }
+  ok('it goes off once, and stops once', cracks === 1 && quiet === 1); ok('and it takes your light, never you', run.s.home && under === 0 && run.lamps.eaten >= 8, `${run.lamps.eaten} lanterns`);
+  // a run that never leaves the ground still sets it off, further down
+  const low = new Run(); low.reset(LIP + 30, 0); let set = 0; for (let n = 0; n < 1200; n++) low.step({ lean: 0 }, 1 / 120, { crack() { set = -low.s.z; } }); ok('and nobody gets past without it', set > 0 && set < SLIDE + 20, `at ${set.toFixed(0)} m`);
+  // in the dark the string goes ahead: how far it reaches is how many there are
+  const reach = n => { const q = new Run(); q.reset(DARK + 20, n); for (let k = 0; k < 360; k++) { q.step({ lean: 0 }, 1 / 120); q.lamps.follow(q.s, 1 / 120, q.s.time, q.dark); } return Math.max(0, ...q.lamps.tail.map(p => q.s.z - p.z)); };
+  const few = reach(4), many = reach(30); ok('in the dark you see as far as you saved', few > 3 && many > few * 3, `${few.toFixed(0)} m by four lanterns, ${many.toFixed(0)} by thirty`);
 }
 
 // ---- the snow ----

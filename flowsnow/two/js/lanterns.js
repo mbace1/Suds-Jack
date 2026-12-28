@@ -1,6 +1,6 @@
 // The lanterns: hung on the way down, carried behind you, and taken home. The
 // string is pure (no three.js, no clock) so the tests can count it.
-import { lineOf, hollows, ridgeHollows, deepHollows, height, LIP, FORK, JOIN, VILLAGE, houses, terrain } from './mountain.js?v=1';
+import { lineOf, hollows, ridgeHollows, deepHollows, height, LIP, FORK, JOIN, SLIDE, DARK, RUN, houses, terrain } from './mountain.js?v=1';
 import { createRide, stepRide } from './ride.js?v=1';
 
 const REACH = 3;
@@ -21,15 +21,18 @@ export function hang() {
   }
   put(LIP - 36, null, -1.4); put(LIP - 27, null, -0.7); put(LIP - 18); put(LIP - 9);
   for (const p of flight()) out.push({ ...p, way: null, set: 'one', air: true });
-  for (let k = 0; k < 8; k++) put(LIP + 97 + k * 7.4, null, Math.sin(k * 0.6) * 4.4);           // past where the longest flight lands
+  // the chase: five pairs, every one of them off the fast line and in deep snow.
+  // Nobody has to. That is what makes it a question
+  for (let k = 0; k < 5; k++) for (const e of [0, 9]) { put(SLIDE + 34 + k * 60 + e, null, k % 2 ? 7.6 : -7.6); out.at(-1).side = true; }
+  for (let k = 0; k < 6; k++) put(DARK + 26 + k * 30);                       // and six that somebody left burning in the wood
   return out.sort((a, b) => b.z - a.z);
 }
 const ROLLS_END = 189;
-export const CARRY = 32;                                                   // what one way down can bring: one for every window
+export const CARRY = 40;                                                   // what one way down can bring: one for every window
 
 export class Lanterns {
   constructor() { this.all = hang(); this.reset(); }
-  reset() { this.got = new Set(); this.tail = []; this.loose = []; this.taken = 0; this.lost = 0; this.hist = []; this.lit = new Float32Array(CARRY); this.home = 0; this.wait = 0; }
+  reset() { this.got = new Set(); this.tail = []; this.loose = []; this.taken = 0; this.lost = 0; this.hist = []; this.lit = new Float32Array(CARRY); this.home = 0; this.wait = 0; this.eaten = 0; this.lead = 0; }
   step(s, ev = {}) {
     for (let i = 0; i < this.all.length; i++) {
       const L = this.all[i]; if (this.got.has(i) || Math.abs(L.z - s.z) > 4) continue;
@@ -38,13 +41,25 @@ export class Lanterns {
     }
   }
   drop(n) { for (let k = 0; k < n && this.tail.length; k++) { const p = this.tail.pop(); this.lost++; this.loose.push({ ...p, vy: 1.4 + k * 0.5, vx: k - 1, t: 0 }); } }
-  // the carried ones follow the way you came, in two loose strands
-  follow(s, dt, time) {
+  // the slide has reached the end of the string
+  eat() { const p = this.tail.pop(); if (p) this.eaten++; return p; }
+  // The carried ones follow the way you came, in two loose strands. In the dark
+  // they go ahead instead, two by two down the way, a pair every couple of metres:
+  // so how far you can see is how many you have, and nothing has to say so
+  follow(s, dt, time, dark = 0) {
+    this.lead += Math.max(-dt, Math.min(dt * 0.7, dark - this.lead));
     const H = this.hist, h0 = H[0];
     if (!h0 || Math.hypot(s.x - h0[0], s.y - h0[1], s.z - h0[2]) > 0.3) { H.unshift([s.x, s.y + (s.sink || 0), s.z]); if (H.length > 90) H.pop(); }
     const k = 1 - Math.exp(-dt * 9), c = Math.cos(s.yaw), n = Math.sin(s.yaw);
     this.tail.forEach((p, j) => {
-      const h = H[Math.min(H.length - 1, 4 + Math.round(j * 1.35))] ?? [s.x, s.y, s.z], a = (j % 2 ? 1 : -1) * (0.95 + (j % 5) * 0.2);
+      let h = H[Math.min(H.length - 1, 4 + Math.round(j * 1.35))] ?? [s.x, s.y, s.z], a = (j % 2 ? 1 : -1) * (0.95 + (j % 5) * 0.2);
+      const go = Math.max(0, Math.min(1, this.lead * 2.2 - j * 0.03));
+      if (go > 0) {
+        const d = Math.min(RUN + 14, -s.z + 3.5 + (j >> 1) * 2.3), side = j % 2 ? 1 : -1, x = lineOf(d) + side * (2.9 + (j % 3) * 0.3), e = go * go * (3 - 2 * go), q = 1 - Math.exp(-dt * 7);
+        const y = height(x, -d) + 1.25 + Math.sin(time * 2.2 + j) * 0.1;
+        if (go >= 1) { p.t += dt; p.x += (x - p.x) * q; p.y += s.vy * dt; p.y += (y - p.y) * q; p.z += s.vz * dt; p.z += (-d - p.z) * q; return; }
+        h = [h[0] + (x - h[0] - c * a) * e, h[1] + (y - 0.5 - h[1]) * e + Math.sin(e * Math.PI) * 1.4, h[2] + (-d - h[2] - n * a) * e];
+      }
       p.t += dt; p.x += s.vx * dt; p.y += s.vy * dt; p.z += s.vz * dt;
       p.x += (h[0] + c * a - p.x) * k; p.y += (h[1] + 0.5 + (j % 3) * 0.24 + Math.sin(time * 2.6 + j) * 0.12 - p.y) * k; p.z += (h[2] + n * a - p.z) * k;
     });

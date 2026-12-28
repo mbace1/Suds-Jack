@@ -2131,7 +2131,7 @@ nobody has ever played the branch's v9. `VERSIONS.md` keeps both histories.
 - **A flake asks for the ground only when it could have reached it** (`clear` in
   `particles.js`): `height()` is 3 us and there are two thousand of them.
 **v10 is authored and NOT deployed.** `flowsnow/TWO.md` is the 2.0 design and
-`flowsnow/two/` its 600 m slice, unlinked, for the owner to play and judge.
+`flowsnow/two/` its slice (1,170 m), unlinked, for the owner to play and judge.
 **The slice, `two/`** (2026-12-28) borrows `../js` for the board model, the sky
 and the spray, so a deploy of it needs those files at v10 beside it, not v8's.
 - **One height grid, two readers.** The mountain is baked to a 1 m grid and
@@ -2147,6 +2147,20 @@ and the spray, so a deploy of it needs those files at v10 beside it, not v8's.
 - **`test/pilot.mjs` is the one rider** the gates and the capture scripts share. A
   pilot that looks too near ahead weaves, misses lanterns and reads as a
   level-design fault.
+- **The slide and the dark** (built 2026-12-28, owner's go). `run.js` is one whole
+  run, pure, and the game and its tests step the same one.
+  - **The slide stumbles over every lantern it takes** (`STUMBLE`). Without that its
+    front sticks to a slow rider and every slow ride loses the same number. What it
+    costs has to follow how you rode, or the dark has nothing to say.
+  - **The wall is cut out, not blended** (`wall.js`): placed in the vertex shader,
+    never sorted, with a faint blended powder round it. Its arms reach ahead of you
+    down the valley sides, because nothing directly behind a chase camera exists;
+    on an upright phone they have to reach further.
+  - **In the dark the string goes ahead of you**, two by two, so how far you see IS
+    how many you have. The camera rises, or the light falls over the next crest.
+  - A bot that never lets go of the stick weaves on a straight and loses 4 m/s. The
+    first tuning was against that, and was wrong.
+  - `?from=440&carry=24` starts part way down with lanterns in hand.
 - Never measured: a real phone's frame rate, a real thumb, and the sound.
 **The deploy is a button** (see the arcade section: `scripts/deploy-game.mjs`,
 `flowsnow-deploy.yml`), which GitHub only shows once the workflow is on `main`.
@@ -3426,7 +3440,7 @@ flowsnow/       # Flowsnow — snowboarding: Journey's look, Shredders' hands, s
     smoke.cjs   # a browser: the INTERFACE — a tap starts a ride, the HUD, the recap
     playthrough.cjs # a browser: the MOUNTAIN — all 2,400 m of it, ridden and timed
   TWO.md        # the 2.0 design, for the owner to approve, change or drop
-  two/          # its 600 m slice: unlinked, own index.html, js/ and test/
+  two/          # its slice, 1,170 m: unlinked, own index.html, js/ and test/
 sudz/           # Suds Jack — active Horizon Mesh canvas score attack
   game.js       #   lanes, terrain, director, collisions, score and render
   test/core.mjs #   bare-Node core-loop gate

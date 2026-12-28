@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
   <meta name="robots" content="noindex">
-  <title>Flowsnow 2.0 — the first 600 metres</title>
+  <title>Flowsnow 2.0 — one evening</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { background: #1c2450; overflow: hidden; touch-action: none; height: 100%; }
@@ -18,6 +18,7 @@
     .how { margin-top: 14px; font-size: 15px; line-height: 1.7; max-width: 520px; padding: 8px 20px; border-radius: 14px; background: rgba(20, 18, 52, .5); }
     #carry { position: fixed; z-index: 10; top: calc(16px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-size: 30px; pointer-events: none; }
     #carry i { display: inline-block; width: 13px; height: 18px; margin-right: 10px; border-radius: 4px; background: #ff9a3c; box-shadow: 0 0 14px #ff8a2a; vertical-align: -1px; }
+    #carry.hit { animation: hit .5s; } @keyframes hit { 0% { color: #ff9a3c; transform: scale(1.35); } }
     #say { position: fixed; z-index: 11; left: 0; right: 0; top: 21%; text-align: center; pointer-events: none; font-size: clamp(20px, 4.6vw, 30px); letter-spacing: .06em; padding: 0 20px; opacity: 0; transition: opacity .25s; }
     #done { padding-top: 9vh; }
     #done .big { font-size: clamp(26px, 5vw, 42px); }

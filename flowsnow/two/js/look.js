@@ -1,29 +1,35 @@
-// One evening in 600 metres. The sun does not move - it goes: red and low at the
-// top, gone by the jump, and from there the only warm light is the one you carry.
+// One evening, by how far down you are. The sun does not move - it goes: red and
+// low at the top, setting as you leave the jump, a moon for the chase, and then not
+// even that: in the wood the only light is the one you carry.
 import * as THREE from 'three';
+import { LIP, SLIDE, SLIDE_TO, DARK, RUN } from './mountain.js?v=1';
 import { makeUniforms, FOG, HASH, SKY, SHOULDER } from '../../js/snowmat.js?v=5';
 
 const hex = h => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
 export const SUN = (() => { const e = 0.235, a = 0.62, c = Math.cos(e); return [Math.sin(a) * c, Math.sin(e), -Math.cos(a) * c]; })();
 const KEYS = [
-  { p: 0.00, zenith: 0x35508f, horizon: 0xffb27a, sun: 0xffcf9a, lit: 0xffe3c9, shade: 0x7583c4, day: 1.0, fog: 0.0050 },
-  { p: 0.34, zenith: 0x33447f, horizon: 0xff8f63, sun: 0xffb27c, lit: 0xffcfae, shade: 0x6670b6, day: 1.0, fog: 0.0050 },
-  { p: 0.70, zenith: 0x232c63, horizon: 0xd9607a, sun: 0xff8a6a, lit: 0xdca6b4, shade: 0x474f96, day: 0.62, fog: 0.0054 },
-  { p: 0.88, zenith: 0x111a46, horizon: 0x5a4a88, sun: 0x9a5a86, lit: 0x7480bc, shade: 0x333f80, day: 0.08, fog: 0.0060 },
-  { p: 1.00, zenith: 0x0a1130, horizon: 0x2b3468, sun: 0x3a3f78, lit: 0x6878b8, shade: 0x2b3775, day: 0.0, fog: 0.0062 },
+  { p: 0, moon: 1, zenith: 0x35508f, horizon: 0xffb27a, sun: 0xffcf9a, lit: 0xffe3c9, shade: 0x7583c4, day: 1.0, fog: 0.0050 },
+  { p: 207, moon: 1, zenith: 0x33447f, horizon: 0xff8f63, sun: 0xffb27c, lit: 0xffcfae, shade: 0x6670b6, day: 1.0, fog: 0.0050 },
+  { p: LIP - 24, moon: 1, zenith: 0x232c63, horizon: 0xd9607a, sun: 0xff8a6a, lit: 0xdca6b4, shade: 0x474f96, day: 0.62, fog: 0.0054 },
+  { p: SLIDE - 14, moon: 1, zenith: 0x111a46, horizon: 0x5a4a88, sun: 0x9a5a86, lit: 0x7480bc, shade: 0x333f80, day: 0.08, fog: 0.0060 },
+  { p: SLIDE + 70, moon: 1, zenith: 0x0d1638, horizon: 0x39437c, sun: 0x3a3f78, lit: 0x7d8dcb, shade: 0x2f3b7a, day: 0.0, fog: 0.0060 },
+  { p: SLIDE_TO, moon: 1, zenith: 0x0a1130, horizon: 0x2b3468, sun: 0x3a3f78, lit: 0x6878b8, shade: 0x2b3775, day: 0.0, fog: 0.0062 },
+  { p: DARK + 25, moon: 0.10, zenith: 0x03050f, horizon: 0x0a0f24, sun: 0x101428, lit: 0x39457a, shade: 0x0b1028, day: 0.0, fog: 0.0085 },
+  { p: RUN - 40, moon: 0.10, zenith: 0x03050f, horizon: 0x0a0f24, sun: 0x101428, lit: 0x39457a, shade: 0x0b1028, day: 0.0, fog: 0.0085 },
+  { p: RUN + 6, moon: 0.45, zenith: 0x060a20, horizon: 0x161d42, sun: 0x101428, lit: 0x56659f, shade: 0x1a2350, day: 0.0, fog: 0.0062 },
 ];
 export function eveningAt(p) {
-  p = Math.max(0, Math.min(1, p)); let i = 0; while (i < KEYS.length - 2 && p > KEYS[i + 1].p) i++;
+  p = Math.max(0, Math.min(KEYS.at(-1).p, p)); let i = 0; while (i < KEYS.length - 2 && p > KEYS[i + 1].p) i++;
   const a = KEYS[i], b = KEYS[i + 1], t = (p - a.p) / (b.p - a.p), k = t * t * (3 - 2 * t), o = {};
   for (const f of ['zenith', 'horizon', 'sun', 'lit', 'shade']) { const A = hex(a[f]), B = hex(b[f]); o[f] = A.map((v, n) => v + (B[n] - v) * k); }
-  o.day = a.day + (b.day - a.day) * k; o.fog = a.fog + (b.fog - a.fog) * k; return o;
+  o.day = a.day + (b.day - a.day) * k; o.fog = a.fog + (b.fog - a.fog) * k; o.moon = a.moon + (b.moon - a.moon) * k; return o;
 }
 
 export const LAMPS = 8;
 export function uniforms() {
   const u = makeUniforms();
   u.uSun.value.set(...SUN);
-  u.uDay = { value: 1 };
+  u.uDay = { value: 1 }; u.uMoon = { value: 1 }; u.uQuake = { value: new THREE.Vector2() };      // how far down the shaking is, how hard
   u.uLamp = { value: Array.from({ length: LAMPS }, () => new THREE.Vector4(0, -999, 0, 0)) };   // where, how strong
   u.uBodyA = { value: new THREE.Vector3() }; u.uBodyB = { value: new THREE.Vector3() };         // the rider, feet and head
   u.uNose = { value: new THREE.Vector3() }; u.uTail = { value: new THREE.Vector3() };
@@ -33,13 +39,14 @@ export function setEvening(u, p, scene, renderer) {
   const h = eveningAt(p);
   u.uSunCol.value.setRGB(...h.sun.map(v => v * (0.25 + 0.75 * h.day))); u.uLit.value.setRGB(...h.lit); u.uShade.value.setRGB(...h.shade);
   u.uZenith.value.setRGB(...h.zenith); u.uHorizon.value.setRGB(...h.horizon); u.uFog.value.setRGB(...h.horizon);
-  u.uFogDensity.value = h.fog; u.uDay.value = h.day;
+  u.uFogDensity.value = h.fog; u.uDay.value = h.day; u.uMoon.value = h.moon;
   renderer.setClearColor(u.uFog.value);
 }
 
 // ...and a moon, high on the other side, so that night still has a shape
 export const LAMPLIGHT = /* glsl */`
-  float moonOn(vec3 n) { return smoothstep(0.30, 0.98, dot(n, vec3(-0.62, 0.70, 0.36))); }
+  uniform float uMoon;
+  float moonOn(vec3 n) { return uMoon * smoothstep(0.30, 0.98, dot(n, vec3(-0.62, 0.70, 0.36))); }
   uniform vec4 uLamp[${LAMPS}];
   uniform float uDay;
   // paper lanterns: a short warm reach, and wrapped, because snow passes it on
@@ -49,6 +56,7 @@ export const LAMPLIGHT = /* glsl */`
       vec3 l = uLamp[i].xyz - p; float d2 = dot(l, l);
       sum += uLamp[i].w * clamp(dot(n, l) / sqrt(d2 + 0.01) * 0.75 + 0.25, 0.0, 1.0) / (1.0 + d2 * 0.42);
     }
+    sum = sum / (1.0 + sum * 0.22);                             // many together are wider, not white
     return vec3(1.0, 0.50, 0.17) * sum * mix(0.95, 0.42, uDay);
   }`;
 
@@ -76,14 +84,15 @@ export function domeMaterial(u) {
 // snow, and dissolving into the same sky. `aGlow` is 0..1 of its own light.
 export function solidMaterial(u, { instanced = false, side = THREE.FrontSide, rim = 0.5 } = {}) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...u, uRim: { value: rim } }, side,
+    uniforms: { ...u, uClock: u.uTime, uRim: { value: rim } }, side,
     vertexShader: /* glsl */`
-      attribute vec3 aPaint;
+      attribute vec3 aPaint; uniform vec2 uQuake; uniform float uClock;
       ${instanced ? 'attribute vec2 aInst;' : ''}
       varying vec3 vN, vW, vC; varying float vGlow, vFlip;
       void main() {
         mat4 m = modelMatrix ${instanced ? '* instanceMatrix' : ''};
-        vec4 w = m * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(m) * normal);
+        vec4 w = m * vec4(position, 1.0);
+        ${instanced ? 'float q = uQuake.y * position.y * smoothstep(110.0, 25.0, abs(-w.z - uQuake.x)); w.x += sin(uClock * 31.0 + aInst.x * 60.0) * q; w.z += cos(uClock * 27.0 + aInst.x * 90.0) * q;' : ''} vW = w.xyz; vN = normalize(mat3(m) * normal);
         vC = aPaint ${instanced ? '* (0.82 + 0.36 * aInst.x)' : ''}; vGlow = ${instanced ? 'aInst.y' : '0.0'};
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,

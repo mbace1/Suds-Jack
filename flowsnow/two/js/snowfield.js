@@ -151,7 +151,7 @@ export class Snowfield {
   constructor(scene, u, renderer, deform, low = false) {
     this.r = renderer; this.deform = deform;
     const tex = (data, w, h, format, type, filter) => { const t = new THREE.DataTexture(data, w, h, format, type); t.magFilter = filter; t.minFilter = filter; t.needsUpdate = true; return t; };
-    const hmap = tex(H, W, D, THREE.RedFormat, THREE.FloatType, THREE.NearestFilter);
+    const hmap = this.hmap = tex(H, W, D, THREE.RedFormat, THREE.FloatType, THREE.NearestFilter);
     // half floats, because every WebGL2 phone can filter those and not all can filter full ones
     this.tex = tex(deform.d, N, N, THREE.RedFormat, THREE.FloatType, THREE.LinearFilter); this.tex.internalFormat = 'R16F';
     this.tex.wrapS = this.tex.wrapT = THREE.RepeatWrapping;
