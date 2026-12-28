@@ -51,3 +51,29 @@ Latest brief (commit 2f6ea4a) uses the matching resident in each place and reuse
 - Senaatintori: recessed left façade on the far sidewalk; rails, carriageway, curbs and near sidewalk run without interruption from left edge to right edge. No track terminates at the building, no tram added. Cathedral, statue, Viljo and courier retained.
 - Kallionkirkko: recessed Lyyra façades behind far sidewalk; continuous transverse street, with zebra crossing aligned to clear pedestrian pavement at both ends. Retained terraced pedestrian street, nurse and courier. City street plan: https://paatokset.hel.fi/fi/asia/hel-2020-012839.
 - Full-frame plus exact 576×1024 middle and 1024×576 wide crop inspected. All remaining location art must pass a continuous-road / unobstructed crossing check (no rail or street dead-ending into a façade or crossing terminating at a wall/bollard), in addition to the prior photo and crop QA.
+
+## 28 Dec batch 2 — four additional day locations
+
+### Kamppi / Oona
+- [City of Helsinki Kamppi Chapel description](https://tpr.hel.fi/TPRalusta/en/notification/info/2162/) and [City service map](https://palvelukartta.hel.fi/fi/unit/43116): Chapel of Silence, corner of Narinkkatori and Kamppi shopping center, Simonkatu 7.
+- [City building award reference with approach](https://www.hel.fi/static/rakvv/julkaisut/Rakentamisen_Ruusu_2012-2016.pdf#page=30): Simonkatu stairs and Narinkka entrance level.
+- [Ground-level Narinkka photo](https://mindtrip.ai/attraction/helsinki-finland/narinkka-square/at-A3nrDvBt): curved windowless golden wood, paved pedestrian plaza with flower baskets, flagpoles and modern façades.
+- HSL GTFS Dec 23: Kampin metroasema 1000102 (60.168842, 24.931199), underground. Scene on the pedestrian square, not on the metro platform or a fictional tram corridor. No tracks/road/crossing on Narinkka.
+
+### Lasipalatsi / Viljo
+- [Amos Rex official description](https://amosrex.fi/en/about-us/about-amos-rex/): 1930s Lasipalatsi, courtyard gallery roofs.
+- [Amos Rex official access](https://amosrex.fi/en/visit-us/): Mannerheimintie address, tram stop on street in front of museum; courtyard is on the other side.
+- [Visit Finland photograph](https://www.visitfinland.com/en/product/d655a9e7-5f6f-4706-9341-28339027d231/amos-rex/): actual tilted blue circular skylights, pale tiled mounds, tower and historic surrounding façades.
+- HSL GTFS Dec 23: 1020443 (60.170231,24.937846) and 1020444 (60.170461,24.937728). After disembarking, approach enters the courtyard; no tram lane or crossing invented among roof domes. Walkable paved aisle continues between domes. 
+
+### Ooppera / Aku and Ilmari
+- [Opera's official arrival map and entrances](https://oopperabaletti.fi/en/arriving-at-the-opera-house/): Helsinginkatu stop area, Töölönlahti Bay entrances and walk route; renovation in 2026 affects stop and park routes.
+- [Opera House photograph, official Ballet website](https://oopperabaletti.fi/en/international-summer-intensive/): white rectilinear volumes and broad curved glass facade across bay, trees and reeds. [Official accessibility](https://oopperabaletti.fi/en/accessibility/): bay entrance on Oopperankuja.
+- HSL GTFS Dec 23: 1140437, 1140436, 1140450 and 1140451 near Helsinginkatu/Mannerheimintie; scene is a stylized arrival on a public bay-side park footpath, not a surveyed stop-platform view. No tram or roadway on park path; lawn/reeds separate walking surface from lake. Both twins retain their roster clothes with separate silhouettes, no handover. This is a sunny normal-day art plate, not a claim about exact current construction barriers.
+
+### Kauppatori / Anneli
+- [City Market Square profile](https://tpr.hel.fi/TPRalusta/en/notification/info/132/): South Harbour at end of Esplanade, stalls, ferry quay, pale historic façades.
+- [City market waterfront image and street context](https://www.hel.fi/en/news/us-nordic-leaders-summit-to-disrupt-city-centre-traffic), [street-level quay, tents and boat photograph](https://crew-center.com/helsinki-cruise-ship-port-map): granite quay, cobbles, orange canopies, white boat and pale City Hall frontage.
+- HSL GTFS Dec 23: Kauppatori 1030425 (60.167643, 24.952292), tram street at boundary; scene is pedestrian market aisle, not tram platform, open walkable route and clear stone quay edge. Anneli follows approved original station character (silver ponytail, sage coat, navy pants, brown bag), no gift handoff.
+
+All four are original stylized illustration plates, not exact photographic tracings. The road/rail and crossing continuity gate was independently checked with full-frame and actual phone/wide crops; no invented roads or crossings in these pedestrian scenes. Characters stand on genuine plausible pedestrian surfaces.
