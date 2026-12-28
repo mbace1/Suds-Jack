@@ -7,10 +7,11 @@ const s = http.createServer((req, res) => { let p = path.join(ROOT, decodeURICom
 let pass=0,fail=0; const ok=(n,c,d)=>{c?(pass++,console.log('  ok   '+n)):(fail++,console.log('  FAIL '+n+(d?' → '+d:'')));};
 const PHONE={width:390,height:780};
 s.listen(0,'127.0.0.1',async()=>{const base='http://127.0.0.1:'+s.address().port,b=await chromium.launch(),p=await b.newPage({viewport:PHONE}),errs=[];p.on('pageerror',e=>errs.push('pageerror: '+e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
- await p.goto(base+'/toko-move/'); await p.waitForTimeout(1000);
+ // since Toko Move v3.0 the bare address is the card journey; the real-time flow game is ?classic
+ await p.goto(base+'/toko-move/?classic'); await p.waitForTimeout(1000);
  ok('boots with no errors',errs.length===0,errs.slice(0,2).join(' | '));
  ok('delivery handle is exposed',await p.evaluate(()=>!!window.__tm?.challenge));
- ok('real Helsinki graph is active',await p.evaluate(()=>{const ids=new Set([...window.__tm.flow.graph.nodes.keys()]),city=window.__tm.city;return ['pasila','toolontori','hakaniemi','kamppi','rautatientori','sornainen','kalasatama','kauppatori'].every(x=>ids.has(x))&&city?.source?.exactGeometry===true&&city.nodes.every(n=>Number.isFinite(n.lat)&&Number.isFinite(n.lon)&&n.hslStopId);}));
+ ok('real Helsinki graph is active',await p.evaluate(()=>{const ids=new Set([...window.__tm.flow.graph.nodes.keys()]),city=window.__tm.city;return ['pasila','ooppera','hakaniemi','kamppi','rautatientori','sornainen','kalasatama','kauppatori'].every(x=>ids.has(x))&&city?.source?.exactGeometry===true&&city.nodes.every(n=>Number.isFinite(n.lat)&&Number.isFinite(n.lon)&&n.hslStopId);}));
  ok('the shift opens on the dispatch board with no job forced on the player',await p.evaluate(()=>{const ch=window.__tm.challenge;return !ch.active&&ch.activeTrip===null&&(ch.offers?.length||0)>=2;}));
  ok('all source transit layers remain visible',await p.evaluate(()=>window.__tm.transit.layers.length>20&&window.__tm.transit.layers.every(l=>l.visible)));
  await p.click('#play'); await p.waitForTimeout(450);
@@ -64,7 +65,7 @@ s.listen(0,'127.0.0.1',async()=>{const base='http://127.0.0.1:'+s.address().port
  ok('no horizontal phone overflow',await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
  const small=await p.$$eval('button',bs=>bs.filter(x=>{const r=x.getBoundingClientRect();return r.width>0&&(r.width<44||r.height<44);}).map(x=>x.id||x.textContent.trim().slice(0,16)));ok('controls clear 44px',small.length===0,small.join(', '));
  ok('no encounter layer in daylight product',await p.evaluate(()=>!document.getElementById('fight')));
- ok('the board crops to the played city, not the whole pack',await p.evaluate(()=>{const b=window.__tm.board;if(!b)return false;return (b.n-b.s)<0.09&&(b.e-b.w)<0.11;}));
+ ok('the board crops to the played city, not the whole pack',await p.evaluate(()=>{const b=window.__tm.board;if(!b)return false;return (b.n-b.s)<0.09&&(b.e-b.w)<0.2;})); // Toko Move v2.62-63: Kruunuvuori and Laajasalo took the played city east to 0.177° wide; the pack is 0.506°
  ok('every delivery anchor sits inside the board',await p.evaluate(()=>{const b=window.__tm.board,r=window.__tm.city.resolved;return Object.values(r).every(st=>!st||(st.lat>b.s&&st.lat<b.n&&st.lon>b.w&&st.lon<b.e));}));
  ok('tram services no longer share one colour',await p.evaluate(()=>{const t=window.__tm.transit.layers.filter(l=>l.mode==='TRAM');return new Set(t.map(l=>l.colour)).size>=10;}));
  ok('still no errors after catch',errs.length===0,errs.slice(0,2).join(' | '));

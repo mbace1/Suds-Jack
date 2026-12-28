@@ -13,6 +13,8 @@ export class SnowSim {
     this.life = new Float32Array(max);
     this.size = new Float32Array(max);
     this.kind = new Float32Array(max);     // 0 spray, 1 powder cloud, 2 ambient flake
+    // metres each flake can still travel before it could possibly touch the hill
+    this.clear = new Float32Array(max);
     this.count = 0;
     this.wind = [0, 0, 0];
     this.seed = 1;
@@ -29,6 +31,7 @@ export class SnowSim {
     this.pos[p] = x; this.pos[p + 1] = y; this.pos[p + 2] = z;
     this.vel[p] = vx; this.vel[p + 1] = vy; this.vel[p + 2] = vz;
     this.age[i] = 0; this.life[i] = life; this.size[i] = size; this.kind[i] = kind;
+    this.clear[i] = 0;
     return i;
   }
   // a cone of spray from a point: `dir` is the throw direction, `spread` its cone
@@ -54,17 +57,18 @@ export class SnowSim {
       this.pos[p] = this.pos[q]; this.pos[p + 1] = this.pos[q + 1]; this.pos[p + 2] = this.pos[q + 2];
       this.vel[p] = this.vel[q]; this.vel[p + 1] = this.vel[q + 1]; this.vel[p + 2] = this.vel[q + 2];
       this.age[i] = this.age[last]; this.life[i] = this.life[last];
-      this.size[i] = this.size[last]; this.kind[i] = this.kind[last];
+      this.size[i] = this.size[last]; this.kind[i] = this.kind[last]; this.clear[i] = this.clear[last];
     }
   }
   step(dt, terrain) {
-    const { pos, vel, age, life, kind } = this;
+    const { pos, vel, age, life, kind, clear } = this;
     const [wx, wy, wz] = this.wind;
     for (let i = this.count - 1; i >= 0; i--) {
       age[i] += dt;
       if (age[i] >= life[i]) { this.kill(i); continue; }
       const p = i * 3;
       const k = kind[i];
+      if (clear[i] === Infinity) continue;          // landed: it only fades now
       // fine snow falls slowly: drag wins over gravity quickly
       const g = k === 2 ? 1.2 : k === 1 ? 3.0 : 7.5;
       const drag = k === 2 ? 0.8 : k === 1 ? 2.6 : 1.7;
@@ -73,10 +77,23 @@ export class SnowSim {
       vel[p + 1] = (vel[p + 1] - g * dt - wy) * dk + wy;
       vel[p + 2] = (vel[p + 2] - wz) * dk + wz;
       pos[p] += vel[p] * dt; pos[p + 1] += vel[p + 1] * dt; pos[p + 2] += vel[p + 2] * dt;
-      if (k !== 2 && vel[p + 1] < 0 && pos[p + 1] < terrain.height(pos[p], pos[p + 2]) + 0.02) {
+      // A flake is never inside the hill. Falling into it, it has landed; rising
+      // through it - born on the uphill side of a burst, or thrown along a slope
+      // that climbs faster than it does - it is only lifted to the surface.
+      //
+      // The hill costs 3 us to ask and there are two thousand flakes, so each one
+      // asks only when it has flown far enough to have reached it (slopes here
+      // stay under 45 degrees, hence the 1.42).
+      if (k === 2) continue;
+      clear[i] -= Math.hypot(vel[p], vel[p + 1], vel[p + 2]) * dt * 1.42;
+      if (clear[i] > 0) continue;
+      const h = terrain.height(pos[p], pos[p + 2]);
+      if (vel[p + 1] >= 0) { if (pos[p + 1] < h) pos[p + 1] = h + 0.02; clear[i] = pos[p + 1] - h; }
+      else if (pos[p + 1] >= h + 0.02) clear[i] = pos[p + 1] - h - 0.02;
+      else {
         // back into the snow: the last of the life is a fade on the surface
-        pos[p + 1] = terrain.height(pos[p], pos[p + 2]) + 0.04;
-        vel[p] *= 0.2; vel[p + 1] = 0; vel[p + 2] *= 0.2;
+        pos[p + 1] = h + 0.04;
+        vel[p] = vel[p + 1] = vel[p + 2] = 0; clear[i] = Infinity;
         if (life[i] - age[i] > 0.35) age[i] = life[i] - 0.35;
       }
     }

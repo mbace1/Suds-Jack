@@ -1,17 +1,45 @@
-import {layerFor,nearestPathIndex,pathDirection,planEstimate} from './timetable.js?v=1';
-import {inMinutes,about,minutes} from './ui.js?v=1';
+import {layerFor,nearestPathIndex,pathDirection,planEstimate} from './timetable.js?v=2';
+import {inMinutes,about,minutes} from './ui.js?v=2';
 // Toko Move v2.12.2 — catch exact existing HSL gameplay vehicles at transfer hubs.
 const uniq=a=>[...new Set(a)];
 const serviceKey=l=>`${l.mode}:${l.label}`;
 function orderedLeg(line,from,to){const a=line.nodes.indexOf(from),b=line.nodes.indexOf(to);if(a<0||b<0||a===b)return null;return{line,from,to,stops:Math.abs(b-a),direction:b>a?1:-1};}
-function routeChoices(city,from,to,max=3){if(!city||!from||!to)return[];const direct=[];for(const line of city.lines||[]){const leg=orderedLeg(line,from,to);if(leg)direct.push({kind:'direct',legs:[leg],transfers:0,cost:leg.stops+(line.mode==='metro'?-0.25:0)});}const transfers=[];for(const a of city.lines||[]){if(!a.nodes.includes(from))continue;for(const b of city.lines||[]){if(serviceKey(a)===serviceKey(b)||!b.nodes.includes(to))continue;const shared=uniq(a.nodes.filter(n=>b.nodes.includes(n)&&n!==from&&n!==to));for(const at of shared){const l1=orderedLeg(a,from,at),l2=orderedLeg(b,at,to);if(!l1||!l2)continue;transfers.push({kind:'transfer',legs:[l1,l2],transfer:at,transfers:1,cost:l1.stops+l2.stops+2});}}}const seen=new Set(),all=[...direct,...transfers].sort((x,y)=>x.cost-y.cost||x.transfers-y.transfers).filter(c=>{const k=c.legs.map(x=>serviceKey(x.line)).join('>')+':'+(c.transfer||'');if(seen.has(k))return false;seen.add(k);return true;});return all.slice(0,max);}
+// WHAT THE PARCEL MAY RIDE, applied BEFORE the top three are taken (v2.45).
+// The panel took the three best plans and let the cargo rule refuse the tap:
+// with a fragile parcel (tram only) at Kamppi, the three best were M1, M2 and a
+// metro transfer, so every CATCH that lit was one the game would turn down and
+// no tram was on offer at all. Found by playing the upcoming DAILIES: a
+// sensible player stood at Kamppi for 2,800 of the shift's 3,000 ticks. One
+// predicate, shared by the panel, the dispatcher's pricing, the drops and the
+// shift bot, so none of them can offer what another refuses.
+function allowFor(rule){const m=rule?.modes;return m?(c=>c.legs.every(l=>m.includes(l.line.mode))):null;}
+// A transfer's two legs may share ONE stop: the one you change at (v2.62).
+// Anything else they share is ground covered twice — a loop, not a plan. The
+// Crown Bridges put 11 and 11H on one track in opposite orders and the panel
+// offered Kalasatama → Kruunuvuori as "11 back to Pasila, then 11H out through
+// Kalasatama again"; a bot took it and shuttled for the rest of the shift.
+// Looking for why, the same fault was already all over the old board in a
+// quieter form — Pasila → Kallio on 9 past Kallio to Hakaniemi and 3 back;
+// Pasila → Meilahti on 2 through Ooppera to Lasipalatsi and 4 back through
+// Ooppera. And a line that already goes from here to there is never the FIRST
+// leg of a transfer: "11 to Kalasatama, change to 11H" when 11 itself runs on
+// to Kruunuvuori is a change of tram for nothing.
+function span(leg){const n=leg.line.nodes,a=n.indexOf(leg.from),b=n.indexOf(leg.to);return new Set(n.slice(Math.min(a,b),Math.max(a,b)+1));}
+function retraces(l1,l2,at){const s=span(l1);for(const n of span(l2))if(n!==at&&s.has(n))return true;return false;}
+// AVOID (v2.62): stops this delivery has already stood at. A plan back through
+// one of them is the same loop one scale up — ridden Ooppera → Sörnäinen, then
+// offered Sörnäinen → Ooppera → Meilahti — and it is how a courier ends a shift
+// shuttling between two stops. Filtered before the top three are taken; if it
+// would leave nothing, the full list stands, because going back is sometimes
+// the only way on.
+function routeChoices(city,from,to,max=3,allow=null,avoid=null){if(!city||!from||!to)return[];const direct=[];for(const line of city.lines||[]){const leg=orderedLeg(line,from,to);if(leg)direct.push({kind:'direct',legs:[leg],transfers:0,cost:leg.stops+(line.mode==='metro'?-0.25:0)});}const transfers=[];for(const a of city.lines||[]){if(!a.nodes.includes(from)||orderedLeg(a,from,to))continue;for(const b of city.lines||[]){if(serviceKey(a)===serviceKey(b)||!b.nodes.includes(to))continue;const shared=uniq(a.nodes.filter(n=>b.nodes.includes(n)&&n!==from&&n!==to));for(const at of shared){const l1=orderedLeg(a,from,at),l2=orderedLeg(b,at,to);if(!l1||!l2||retraces(l1,l2,at))continue;transfers.push({kind:'transfer',legs:[l1,l2],transfer:at,transfers:1,cost:l1.stops+l2.stops+2});}}}const seen=new Set(),all=[...direct,...transfers].sort((x,y)=>x.cost-y.cost||x.transfers-y.transfers).filter(c=>{const k=c.legs.map(x=>serviceKey(x.line)).join('>')+':'+(c.transfer||'');if(seen.has(k))return false;seen.add(k);return true;});const ok=allow?all.filter(allow):all,fresh=avoid?.size?ok.filter(c=>!c.legs.some(l=>[...span(l)].some(n=>n!==from&&avoid.has(n)))):ok;return (fresh.length?fresh:ok).slice(0,max);}
 function servicesAt(city,node){return(city?.lines||[]).filter(l=>l.nodes.includes(node));}
-globalThis.__tmRouteChoiceCore={routeChoices,servicesAt};
+globalThis.__tmRouteChoiceCore={routeChoices,servicesAt,allowFor};
 function esc(s){return String(s??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]||c));}
-function nodeName(city,id){return city?.nodes?.find(n=>n.id===id)?.name||id;}
+function nodeName(city,id){return city?.nameOverride?.(id)||city?.nodes?.find(n=>n.id===id)?.name||id;}   // v2.71: a sealed stop reads SEALED
 function directionName(city,leg){const i=leg.line.nodes.indexOf(leg.to),next=leg.line.nodes[i+leg.direction];return next?nodeName(city,next):nodeName(city,leg.to);}
 function chip(tm,leg){const layer=layerFor(tm,leg.line),colour=layer?.colour||'#52676d',metro=String(leg.line.mode||'').toUpperCase()==='SUBWAY'||/^M/.test(String(leg.line.label));return `<span class="lb${metro?' lbm':''}" style="background:${colour}"><b class="lineLabel">${esc(leg.line.label)}</b></span>`;}
-function arrivalState(tm,choice){const leg=choice?.legs?.[0],layer=leg&&layerFor(tm,leg.line);if(!layer||!tm.liveNetwork)return{ready:true,label:'READY',vehicle:null};const idx=nearestPathIndex(tm,layer,leg.from),dir=pathDirection(tm,layer,leg.from,leg.to),near=tm.liveNetwork.nearestTo(layer,idx,tm.flow.clock.tick,2.2,dir);if(near)return{ready:true,label:'now',eta:0,vehicle:near.vehicle};const eta=tm.liveNetwork.nextArrival(layer,idx,tm.flow.clock.tick,dir);return{ready:false,label:eta==null?'no service':inMinutes(eta,tm),eta,vehicle:null};}
+function arrivalState(tm,choice){const leg=choice?.legs?.[0],layer=leg&&layerFor(tm,leg.line);if(!layer||!tm.liveNetwork)return{ready:true,label:'READY',vehicle:null};const idx=nearestPathIndex(tm,layer,leg.from),dir=pathDirection(tm,layer,leg.from,leg.to),near=tm.liveNetwork.nearestTo(layer,idx,tm.flow.clock.tick,2.2,dir);if(near&&tm.isFull?.(near.vehicle))return{ready:false,label:'full · wait for the next',eta:null,vehicle:null,full:true};if(near)return{ready:true,label:'now',eta:0,vehicle:near.vehicle};const eta=tm.liveNetwork.nextArrival(layer,idx,tm.flow.clock.tick,dir);return{ready:false,label:eta==null?'no service':tm.inFog?.(layer,eta)?'in the fog':inMinutes(eta,tm),eta,vehicle:null,fog:!!tm.inFog?.(layer,eta)};}
 // WHAT A TRANSFER COSTS, priced at the moment you choose it.
 //
 // The report card measured this and it is the largest single number in the
@@ -86,6 +114,9 @@ function structuralKey(tm){const ch=tm.challenge,st=tm.mobility?.status?.();
 function refreshArrivals(tm){const box=document.getElementById('routeChoices');
   {const eta=box?.querySelector?.('#rideEta');if(eta){eta.textContent=rideEtaText(tm);const strip=box.querySelector('.rideStrip'),r=tm.mobility?.rideProgress?.();if(strip&&r&&strip.dataset.cur!==`${r.current}:${(tm.challenge?.along||[]).length}`){strip.outerHTML=rideStrip(tm);}}}
   const choices=box?._choices;if(!box||!choices)return;
+  // The first-delivery hint is about the rows under it, so it moves with them
+  // (v2.65): a stranger read "Nothing to catch yet" over a lit CATCH.
+  {const hint=box.querySelector('.catchHint');if(hint){const t=catchHintText(tm,choices);if(hint.dataset.en!==t){hint.dataset.en=t;hint.textContent=t;}}}
   for(const btn of box.querySelectorAll('.catchChoice')){
     const c=choices[Number(btn.dataset.choice)];if(!c)continue;
     const a=arrivalState(tm,c),head=btn.querySelector('.catchHead'),verb=btn.querySelector('.catchVerb');
@@ -98,16 +129,26 @@ function refreshArrivals(tm){const box=document.getElementById('routeChoices');
     btn.disabled=!a.ready;
     btn.classList.toggle('lit',a.ready);btn.classList.toggle('dim',!a.ready);if(verb)verb.style.color=a.ready?'#233d4d':'#69777a';}}
 
-function render(tm,force=false){const sheet=document.getElementById('sheet'),ch=tm.challenge;if(!sheet||!ch?.active||!tm.city)return;const st=tm.mobility?.status?.(),key=structuralKey(tm);let box=tm.sheetSlot?.('routeChoices')||document.getElementById('routeChoices');if(!force&&box?.dataset.key===key)return;if(!box){box=document.createElement('section');box.id='routeChoices';sheet.append(box);}box.style.cssText='margin-top:10px;padding-top:9px;border-top:1px dashed #c5cec8';box.dataset.key=key;const mobile=mobilityHtml(tm);if(st?.kind==='getoff'||st?.kind==='walking'||st?.kind==='riding'){box.innerHTML=mobile;wireMobility(tm,box);return;}const raw=routeChoices(tm.city,ch.currentFrom(),ch.currentTo(),3),from=nodeName(tm.city,ch.currentFrom()),to=nodeName(tm.city,ch.currentTo());
+function catchHintText(tm,choices){if(choices.some(c=>arrivalState(tm,c).ready))return'Tap the ringed tram on the map, or here.';const seen=choices.map(c=>arrivalState(tm,c)).filter(a=>!a.fog),e=Math.min(...seen.map(a=>a.eta??Infinity));return `Nothing to catch yet${Number.isFinite(e)?' · first '+inMinutes(e,tm):seen.length<choices.length?' · the rest is in the fog':''}.`;}
+
+function render(tm,force=false){const sheet=document.getElementById('sheet'),ch=tm.challenge;if(sheet&&ch&&!ch.active){const old=document.getElementById('routeChoices');if(old&&old.innerHTML){old.innerHTML='';old.dataset.key='';old.style.cssText='';}}if(!sheet||!ch?.active||!tm.city)return;const st=tm.mobility?.status?.(),key=structuralKey(tm);let box=tm.sheetSlot?.('routeChoices')||document.getElementById('routeChoices');if(!force&&box?.dataset.key===key)return;if(!box){box=document.createElement('section');box.id='routeChoices';sheet.append(box);}box.style.cssText='margin-top:10px;padding-top:9px;border-top:1px dashed #c5cec8';box.dataset.key=key;const mobile=mobilityHtml(tm);if(st?.kind==='getoff'||st?.kind==='walking'||st?.kind==='riding'){box.innerHTML=mobile;wireMobility(tm,box);return;}const raw=routeChoices(tm.city,ch.currentFrom(),ch.currentTo(),6,allowFor(ch.cargoRule?.()),tm.mobility?.passed?.()),from=nodeName(tm.city,ch.currentFrom()),to=nodeName(tm.city,ch.currentTo());
   // THE ONE YOU CAN PRESS COMES FIRST. Three cards at 130px each put the lit
   // CATCH second or third, below the fold on a phone, under two greyed WAITs —
   // the screenshot had the player reading two things they could not do before
   // the one they could. Lit first, then by door-to-door, and each option is
   // one row: verb, service, where it goes, what it costs.
+  //
+  // And the three on the board are the three QUICKEST door to door (v2.65), out
+  // of the same six the dispatch board ranks a job by. Taking the first three
+  // the router found meant a job quoted "2 · change · ~10 min" could open onto
+  // a board without the 2 on it, and the one lit row was an 18-minute loop via
+  // Eira — the stranger probe took it, as anyone would, and the first delivery
+  // of shift 1 took 29 minutes.
   const choices=raw.map(c=>{const a=arrivalState(tm,c),est=planEstimate(tm,c,a.ready?0:(a.eta??null));return{c,a,est};})
+    .sort((x,y)=>((x.est?.total??1e9)-(y.est?.total??1e9))||((x.a.eta??1e9)-(y.a.eta??1e9))).slice(0,3)
     .sort((x,y)=>(y.a.ready-x.a.ready)||((x.est?.total??1e9)-(y.est?.total??1e9))||((x.a.eta??1e9)-(y.a.eta??1e9))).map(x=>x.c);
-  if(!choices.length){box.innerHTML=`<b style="font-size:11px">WAIT AT HUB</b><p style="font-size:11px;color:#69777a;margin-top:4px">No fixed HSL chain connects ${esc(from)} → ${esc(to)}.</p>${mobile}`;wireMobility(tm,box);return;}
-  box.innerHTML=`<b style="font-size:11px">BOARD ONE OF ${choices.length} · to ${esc(to)}</b>${ch.index?'':(choices.some(c=>arrivalState(tm,c).ready)?'<p class="hint">Tap the lit one.</p>':`<p class="hint">Nothing to catch yet${(()=>{const e=Math.min(...choices.map(c=>arrivalState(tm,c).eta??Infinity));return Number.isFinite(e)?' · first '+inMinutes(e,tm):'';})()}.</p>`)}`+choices.map((c,i)=>{const a=arrivalState(tm,c);const est=planEstimate(tm,c,a.ready?0:(a.eta??null));const last=c.legs[c.legs.length-1];return `<button class="catchChoice row ${a.ready?'lit':'dim'}" data-choice="${i}" data-total="${est?.total??''}" data-wait2="${est?.wait2??''}" ${a.ready?'':'disabled'}><b class="catchVerb" style="font-size:11px;min-width:44px;color:${a.ready?'#233d4d':'#69777a'}">${a.ready?'CATCH':'WAIT'}</b><span class="to">${c.legs.map(l=>chip(tm,l)).join(' <span style="color:#69777a">→</span> ')} <span style="font-weight:400">${esc(directionName(tm.city,last))}</span><small class="catchHead">${a.label}${c.transfers?` · change at ${esc(nodeName(tm.city,c.transfer))}`:''}</small></span><span class="catchCost rt">${esc(costLine(tm,c,a))}</span></button>`;}).join('')+mobile;box._choices=choices;box.querySelectorAll('.catchChoice').forEach(btn=>btn.onclick=()=>{const choice=choices[Number(btn.dataset.choice)],a=arrivalState(tm,choice);if(!a.ready){render(tm,true);return;}const res=ch.catchChoice(choice,a.vehicle);if(res?.error){box.insertAdjacentHTML('beforeend',`<p style="font-size:11px;color:#b34a36">${esc(res.error)}</p>`);}else render(tm,true);});wireMobility(tm,box);}
+  if(!choices.length){const ruled=routeChoices(tm.city,ch.currentFrom(),ch.currentTo(),1).length>0;box.innerHTML=`<b style="font-size:11px">WAIT AT HUB</b><p style="font-size:11px;color:#69777a;margin-top:4px">${ruled?`Nothing a ${esc(ch.active?.cargo||'')} parcel may ride goes from ${esc(from)} to ${esc(to)}.`:`No fixed HSL chain connects ${esc(from)} → ${esc(to)}.`}</p>${mobile}`;wireMobility(tm,box);return;}
+  box.innerHTML=`<b style="font-size:11px">BOARD ONE OF ${choices.length} · to ${esc(to)}</b>${ch.index?'':`<p class="hint catchHint">${esc(catchHintText(tm,choices))}</p>`}`+choices.map((c,i)=>{const a=arrivalState(tm,c);const est=planEstimate(tm,c,a.ready?0:(a.eta??null));const last=c.legs[c.legs.length-1];return `<button class="catchChoice row ${a.ready?'lit':'dim'}" data-choice="${i}" data-total="${est?.total??''}" data-wait2="${est?.wait2??''}" ${a.ready?'':'disabled'}><b class="catchVerb" style="font-size:11px;min-width:44px;color:${a.ready?'#233d4d':'#69777a'}">${a.ready?'CATCH':'WAIT'}</b><span class="to">${c.legs.map(l=>chip(tm,l)).join(' <span style="color:#69777a">→</span> ')} <span style="font-weight:400">${esc(directionName(tm.city,last))}</span><small class="catchHead">${a.label}${c.transfers?` · change at ${esc(nodeName(tm.city,c.transfer))}`:''}</small></span><span class="catchCost rt">${esc(costLine(tm,c,a))}</span></button>`;}).join('')+mobile;box._choices=choices;box.querySelectorAll('.catchChoice').forEach(btn=>btn.onclick=()=>{const choice=choices[Number(btn.dataset.choice)],a=arrivalState(tm,choice);if(!a.ready){render(tm,true);return;}const res=ch.catchChoice(choice,a.vehicle);if(res?.error){box.insertAdjacentHTML('beforeend',`<p style="font-size:11px;color:#b34a36">${esc(res.error)}</p>`);}else render(tm,true);});wireMobility(tm,box);}
 // A MISS IS ONLY A MISS IF IT WAS A CATCH YOU COULD HAVE PRESSED.
 //
 // hub-tactics used to work this out for itself, and it asked a different
@@ -148,6 +189,18 @@ function trackMisses(tm, choices) {
   while (misses.length && now - misses[0].tick > MISS_TICKS) misses.shift();
 }
 
-function mount(){if(typeof window==='undefined')return;let last='';setInterval(()=>{const tm=window.__tm;if(!tm?.challenge)return;if(!document.body.classList.contains('transit-view'))tm.transit?.showAll?.();const k=structuralKey(tm);if(k!==last||!document.getElementById('routeChoices')){last=k;render(tm);}else refreshArrivals(tm);
+// THE MAP IS THE CONTROLLER (v2.50). The panel's buttons stay, but the same
+// two decisions can be made where the trams are: a lit tram on the map is
+// tapped to board it, and your stop is tapped to get off. Both go through the
+// very calls the buttons make, so nothing about a catch depends on where the
+// finger was.
+export function catchables(tm){const st=tm.mobility?.status?.();if(st?.kind!=='waiting')return[];
+ const cs=document.getElementById('routeChoices')?._choices||[];const out=[];
+ for(const c of cs){const a=arrivalState(tm,c);if(a.ready&&a.vehicle&&!out.some(o=>o.vehicle.id===a.vehicle.id))out.push({choice:c,vehicle:a.vehicle});}return out;}
+function wireMap(tm){if(tm._mapWired)return;tm._mapWired=true;
+ tm.catchables=()=>catchables(tm);
+ tm.catchVehicle=id=>{const hit=catchables(tm).find(x=>x.vehicle.id===id);if(!hit)return{error:'that one is not catchable'};const r=tm.challenge.catchChoice(hit.choice,hit.vehicle);if(!r?.error)render(tm,true);return r;};
+ tm.getOffNow=()=>{const st=tm.mobility?.status?.();if(st?.kind!=='getoff')return{error:'not at your stop'};const r=tm.mobility.getOff();render(tm,true);return r;};}
+function mount(){if(typeof window==='undefined')return;let last='';setInterval(()=>{const tm=window.__tm;if(!tm?.challenge)return;wireMap(tm);if(!document.body.classList.contains('transit-view'))tm.transit?.showAll?.();const k=structuralKey(tm);if(k!==last||!document.getElementById('routeChoices')){last=k;render(tm);}else refreshArrivals(tm);
   trackMisses(tm,document.getElementById('routeChoices')?._choices);},250);}
 mount();

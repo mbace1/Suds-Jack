@@ -10,8 +10,8 @@
 // logotype works anyway and keeps the kit's no-external-assets promise.
 
 import { TOKO, TYPE, VOICE, SHEET } from './palette.js';
-import { drawFace, drawBadge, bounds, GEO } from './face.js';
-import { drawWord, widthOf, M as WM } from './wordmark.js';
+import { fillMaster, masterBounds, drawMasterBadge } from './master.js';
+import { drawWord, widthOf, drawBlock, LOGO, M as WM } from './wordmark.js';
 
 // Nothing is substituted any more — the letterforms are ours and are drawn.
 // Kept as an export because the board still asks.
@@ -23,9 +23,23 @@ function font(size) {
 
 // ── the logotype ─────────────────────────────────────────────────────────
 
-// Three lines, flush left, stacked tight. Returns the block's measured size.
+// Three lines, stacked tight. Returns the block's measured size.
+//
+// The three lines are the OWNER'S BLOCK (wordmark.js LOGO, traced from their
+// original): Toko set larger, Midori and Games under it, all three flush on
+// both sides. It stands as tall as three lines of `size` at the old leading,
+// so every caller keeps its layout. The original carries no ™, so neither does
+// the block unless asked (`tm: true`).
 export function drawLogotype(ctx, x, y, size, opts = {}) {
-  const { color = TOKO.INK, lines = VOICE.lines, tm = true, align = 'left' } = opts;
+  const { color = TOKO.INK, lines = VOICE.lines, align = 'left' } = opts;
+  if (lines.length === VOICE.lines.length && lines.every((l, i) => l === VOICE.lines[i])) {
+    const h = size * (1 + 2 * 1.06), w = LOGO.w * h / LOGO.h;
+    const bx = align === 'center' ? x - w / 2 : x;
+    drawBlock(ctx, bx, y, h, color);
+    if (opts.tm) drawWord(ctx, 'TM', bx + w + size * 0.07, y + h - size * 0.62, size * 0.30, color);
+    return { w, h };
+  }
+  const tm = opts.tm ?? false;   // the original has no ™
   // The drawn glyphs fill 0..cap exactly, so `size` IS the cap height and the
   // leading has to clear 1.0. TYPE.lineHeight is 0.92 because it was written
   // for a font, whose em box is taller than its caps — used here it laps the
@@ -62,11 +76,16 @@ export function drawLogotypeLine(ctx, x, y, size, opts = {}) {
 // Face, gap, three lines. `h` is the height of the FACE, and the logotype is
 // sized to stand the same height beside it — which is the relationship in the
 // master artwork and the only one that looks right.
+//
+// THE FACE IS THE MASTER (owner, 2026-09-27: "the toko faces and logos should
+// use the recent Toko" — as Helsinki Free Radio, Toko Live, the sticker and the
+// counter already do). It was face.js's GEO face, measured off the artwork by
+// eye before the original was supplied and traced (master.js); the lockup and
+// the sticker sheet were the last two things still drawing it.
 export function drawLockup(ctx, x, y, h, opts = {}) {
   const { color = TOKO.INK, ground = null } = opts;
-  const b = bounds();
+  const b = masterBounds();
   const faceW = h * (b.w / b.h);
-  const boxW = faceW * (GEO.box / b.w);
 
   if (ground) {
     ctx.save();
@@ -75,7 +94,7 @@ export function drawLockup(ctx, x, y, h, opts = {}) {
     ctx.restore();
   }
 
-  drawFace(ctx, x - (b.x / GEO.box) * boxW, y - (b.y / GEO.box) * boxW, boxW, { color });
+  fillMaster(ctx, x, y, faceW, { color });
 
   const gap = h * 0.14;
   const size = h / 3.2;                        // three lines ≈ the face's height
@@ -99,7 +118,7 @@ export function drawSheet(ctx, x, y, cols, r, gap, opts = {}) {
   sheet.forEach((s, i) => {
     const cx = x + (i % cols) * pitch + r;
     const cy = y + Math.floor(i / cols) * pitch + r;
-    drawBadge(ctx, cx, cy, r, { ground: s.bg, ink: s.ink });
+    drawMasterBadge(ctx, cx, cy, r, { ground: s.bg, ink: s.ink });
   });
   return {
     w: cols * pitch - gap,

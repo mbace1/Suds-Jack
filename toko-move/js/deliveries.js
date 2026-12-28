@@ -23,19 +23,19 @@ export const JOBS=[
  {stops:['lasipalatsi','rautatientori'],label:'Press proofs to Central',cargo:'documents',limit:125,value:100},
  {stops:['rautatientori','hietalahti'],label:'Hot lunch to Hietalahti',cargo:'hot food',limit:155,value:140},
  {stops:['hietalahti','lansiterminaali'],label:'Dock parts to West Harbour',cargo:'parts',limit:155,value:130},
- {stops:['lansiterminaali','toolontori'],label:'Fragile parcel to Töölö',cargo:'fragile',limit:250,value:190},
- {stops:['toolontori','meilahti'],label:'Medical equipment to Meilahti',cargo:'equipment',limit:220,value:210},
+ {stops:['lansiterminaali','ooppera'],label:'Fragile parcel to Töölö',cargo:'fragile',limit:250,value:190},
+ {stops:['ooppera','meilahti'],label:'Medical equipment to Meilahti',cargo:'equipment',limit:220,value:210},
  {stops:['meilahti','messukeskus'],label:'Expo courier to Messukeskus',cargo:'express',limit:225,value:230},
  {stops:['messukeskus','arabia'],label:'Fresh food to Arabia',cargo:'fresh food',limit:260,value:220},
  {stops:['arabia','kalasatama'],label:'Express run to Kalasatama',cargo:'express',limit:205,value:200},
  {stops:['kalasatama','olympiaterminaali'],label:'Harbour manifest south',cargo:'documents',limit:320,value:270},
  {stops:['olympiaterminaali','rautatientori'],label:'Final market run to Central',cargo:'market goods',limit:360,value:320}
 ];
-import {regularAt,standingOf,bumpStanding,loadStanding,saveStanding,tipFor} from './regulars.js?v=3';
+import {regularAt,standingOf,bumpStanding,loadStanding,saveStanding,tipFor} from './regulars.js?v=4';
 import {CAPACITY,unitsOf,payFor} from './parcels.js?v=1';
 const sameNodes=(a,b)=>a.length===b.length&&a.every((n,i)=>n===b[i]);
 const CARGO_KEYS=Object.keys(CARGO);
-const DESTINATIONS=['rautatientori','hakaniemi','sornainen','kalasatama','pasila','toolontori','kamppi','kauppatori','katajanokka','lansiterminaali','hietalahti','meilahti','arabia','olympiaterminaali','eira','kapyla','messukeskus','lasipalatsi','ooppera','senaatintori'];
+const DESTINATIONS=['rautatientori','hakaniemi','sornainen','kalasatama','pasila','kamppi','kauppatori','katajanokka','lansiterminaali','hietalahti','meilahti','arabia','kruunuvuori','laajasalo','olympiaterminaali','eira','kapyla','messukeskus','lasipalatsi','ooppera','senaatintori'];
 // The hash is UNSIGNED (`>>> 0`), so every shift off it must be `>>>` too:
 // `>>` is signed, half of all seeds have the top bit set, and `array[-1234]`
 // is undefined — which is silent. It cost a hand-off that was never built and,
@@ -43,11 +43,20 @@ const DESTINATIONS=['rautatientori','hakaniemi','sornainen','kalasatama','pasila
 // falling back to `documents` since v2.36.
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 export class DeliveryChallenge{
- constructor(flow,say){this.flow=flow;this.say=say;this.index=0;this.leg=0;this.active=null;this.queued=null;this.activeTrip=null;this.selectedPlan=null;this.waitingForCatch=false;this.seen=new Set;this.startedAt=0;this.score=0;this.late=0;this.bonuses=0;this.location='lasipalatsi';this.offers=[];this.along=[];this.drops=0;this.streak=0;this.bestStreak=0;this.goodwill=0;this.tips=0;this.standing=loadStanding();this.pendingHandoff=null;this.offerCycle=0;this.physicalSeq=0;}
+ // THE JOBS FOLLOW THE SHIFT (v2.45). The offers were hashed from where you
+ // stand and how far into the shift you are — nothing else — so every shift
+ // ever played dealt the same work, and a DAILY shift would have dealt the
+ // same work every day. The shift number now joins the hash. Unset (every
+ // bare-node gate that builds a challenge by hand), the tag is empty and the
+ // offers are byte-identical to what they always were, so no fixed test moved.
+ shiftTag(){return this.shiftSeed!=null?`${this.shiftSeed}:`:'';}
+ constructor(flow,say){this.flow=flow;this.say=say;this.results=[];this.index=0;this.leg=0;this.active=null;this.queued=null;this.activeTrip=null;this.selectedPlan=null;this.waitingForCatch=false;this.seen=new Set;this.startedAt=0;this.score=0;this.late=0;this.bonuses=0;this.location='lasipalatsi';this.offers=[];this.along=[];this.drops=0;this.streak=0;this.bestStreak=0;this.goodwill=0;this.tips=0;this.standing=loadStanding();this.pendingHandoff=null;this.offerCycle=0;this.physicalSeq=0;}
  // The shift's ask. this.target is the default; a shift may carry its own
  // (a campaign city, or the survey bot asking how many a day really holds).
  get target(){return this.targetOverride??DELIVERY_TARGET;}
  cargoRule(){return CARGO[this.active?.cargo]||CARGO.documents;}
+ // v2.73: a run may deal from fewer parcels (EASY: no rules to learn yet). Unset, the pool is every cargo, so a challenge built by hand deals exactly what it did.
+ cargoKeys(){return this.cargoPool?.length?this.cargoPool:CARGO_KEYS;}
  start(){this.refreshOffers();}
  // WHAT A DEADLINE IS.
  //
@@ -69,11 +78,16 @@ export class DeliveryChallenge{
  // written against.
  deadlineFor({from,to,cargo,dist}){
   const scale=this.flow.clock.ticksPerDay/600;
-  const est=this.estimate?.({stops:[from,to],cargo});
-  if(Number.isFinite(est)&&est>0)return Math.round(est*DEADLINE_GRACE+30*scale);
-  return Math.round((110+dist*16+(cargo==='hot food'||cargo==='express'?0:25))*scale);}
- refreshOffers(){if(this.index>=this.target){this.offers=[];return;}const from=this.location||'lasipalatsi',seed=hash(`${from}:${this.index}:${this.offerCycle++}`),pool=DESTINATIONS.filter(x=>x!==from&&this.flow.graph.node(x));const cands=[];
-  for(let i=0;i<6&&pool.length;i++){const pick=(seed+i*7)%pool.length,to=pool.splice(pick,1)[0],cargo=CARGO_KEYS[(seed+i*3+this.index)%CARGO_KEYS.length],dist=Math.max(1,Math.round(Math.hypot((this.flow.graph.node(to)?.x||0)-(this.flow.graph.node(from)?.x||0),(this.flow.graph.node(to)?.y||0)-(this.flow.graph.node(from)?.y||0))/5)),limit=this.deadlineFor({from,to,cargo,dist}),value=Math.round((90+dist*9)*payFor(cargo));cands.push({id:`offer:${this.index}:${i}:${to}`,stops:[from,to],label:`${this.name(from)} → ${this.name(to)}`,cargo,limit,value});}
+  // WEATHER (weather.js): the dispatcher quotes a CLEAR day's deadline. The
+  // estimate already rides the slower fleet, and a deadline built on it paid
+  // weather back as slack — measured, rain was worth +€52 a week. Scaling by the
+  // speed takes the ride back to a dry day's; the waits stay as they are.
+  const est=this.estimate?.({stops:[from,to],cargo})*(this.weatherSpeed||1);
+  const k=this.kit?.limit||1;   // kit.js: the easy dispatcher
+  if(Number.isFinite(est)&&est>0)return Math.round((est*DEADLINE_GRACE+30*scale)*k);
+  return Math.round((110+dist*16+(cargo==='hot food'||cargo==='express'?0:25))*scale*k);}
+ refreshOffers(){if(this.index>=this.target){this.offers=[];return;}const from=this.location||'lasipalatsi',seed=hash(`${this.shiftTag()}${from}:${this.index}:${this.offerCycle++}`),pool=DESTINATIONS.filter(x=>x!==from&&this.flow.graph.node(x));const cands=[];
+  for(let i=0;i<6&&pool.length;i++){const pick=(seed+i*7)%pool.length,to=pool.splice(pick,1)[0],cargo=this.cargoKeys()[(seed+i*3+this.index)%this.cargoKeys().length],dist=Math.max(1,Math.round(Math.hypot((this.flow.graph.node(to)?.x||0)-(this.flow.graph.node(from)?.x||0),(this.flow.graph.node(to)?.y||0)-(this.flow.graph.node(from)?.y||0))/5)),limit=this.deadlineFor({from,to,cargo,dist}),value=this.jobPay((90+dist*9)*payFor(cargo));cands.push({id:`offer:${this.index}:${i}:${to}`,stops:[from,to],label:`${this.name(from)} → ${this.name(to)}`,cargo,limit,value});}
   // Loop 47: a procedural job is constrained by a network relationship, never
   // rolled blind. Measured before this: the first offer taken had no compatible
   // vehicle for 1204 ticks — two minutes of wall time on the tutorial job —
@@ -100,11 +114,14 @@ export class DeliveryChallenge{
   const priced=cands.filter(o=>o.est!=null).sort((a,b)=>a.est-b.est),unpriced=cands.filter(o=>o.est==null);
   let fits=priced.filter(o=>o.est<=remaining*0.9);
   if(!fits.length)fits=priced.slice(0,3);
-  let kept=fits.length>=3?[fits[0],fits[fits.length>>1],fits[fits.length-1]]:fits.slice();
+  // v2.73: a SHORT board (EASY) keeps the three cheapest that fit and no
+  // hand-off — measured, the first thing listed was a hand-off of unknown
+  // length, and a player who takes what is listed first lost EASY to it
+  let kept=this.shortBoard?fits.slice(0,3):fits.length>=3?[fits[0],fits[fits.length>>1],fits[fits.length-1]]:fits.slice();
   for(const o of [...priced,...unpriced]){if(kept.length>=3)break;if(!kept.includes(o))kept.push(o);}
   kept=kept.filter((o,i)=>kept.indexOf(o)===i);
   if(typeof judge==='function'&&this.index===0){const soon=kept.filter(o=>judge(o));if(soon.length)kept=[soon[0],...kept.filter(o=>o!==soon[0])];}
-  if(this.pendingHandoff&&this.pendingHandoff.stops[0]===from)kept=[this.pendingHandoff,...kept.filter(o=>!o.handoff)].slice(0,3);
+  if(!this.shortBoard&&this.pendingHandoff&&this.pendingHandoff.stops[0]===from)kept=[this.pendingHandoff,...kept.filter(o=>!o.handoff)].slice(0,3);
   this.offers=kept;this.say(`DISPATCH · ${this.offers.length} jobs available at ${this.name(from)}.`);}
  // THE BAG IS SPACE, NOT A COUNT (v2.43, owner: "can carry many smaller but
  // only few or one larger"). Everything you are carrying takes room in one
@@ -112,7 +129,8 @@ export class DeliveryChallenge{
  // separate caps (one queued job, two drops) with one rule a player can see.
  carrying(){const out=[];if(this.active)out.push(this.active.cargo);if(this.queued)out.push(this.queued.cargo);for(const j of this.along)out.push(j.cargo);return out;}
  spaceUsed(){return this.carrying().reduce((a,c)=>a+unitsOf(c),0);}
- spaceLeft(){return Math.max(0,CAPACITY-this.spaceUsed());}
+ capacity(){return this.kit?.capacity||CAPACITY;}
+ spaceLeft(){return Math.max(0,this.capacity()-this.spaceUsed());}
  fits(cargo){return unitsOf(cargo)<=this.spaceLeft();}
  canTakeSecond(cargo){return Boolean(this.active&&!this.queued&&this.waitingForCatch&&!this.activeTrip&&this.leg===0&&this.currentFrom()===this.location&&(cargo==null||this.fits(cargo)));}
  canReorder(){return Boolean(this.active&&this.queued&&this.waitingForCatch&&!this.activeTrip&&this.leg===0&&this.currentFrom()===this.location);}
@@ -129,7 +147,12 @@ export class DeliveryChallenge{
  // all. That asymmetry is the point: a streak is a thing you protect, and the
  // decision it creates is whether to take the fast job or the paying one when
  // the chain is at four.
- streakMult(){return 1+0.25*Math.max(0,Math.min(4,this.streak-1));}
+ streakStep(){return this.kit?.streak||0.25;}   // kit.js: a good name
+ streakMult(){return 1+this.streakStep()*Math.max(0,Math.min(4,this.streak-1));}
+ // kit.js: business cards — a regular you have never met knows you anyway.
+ jobPay(v){return Math.round(v*(this.kit?.pay||1)*(this.surge?.()||1));}   // kit.js: a better contract; rush.js: rush pay
+ dropPay(v){return Math.round(v*(this.kit?.drops||1));}   // kit.js: a courier app
+ standingFor(id){return Math.max(standingOf(this.standing,id),this.kit?.known||0);}
  earn(job,elapsed,legs=1){const c=CARGO[job.cargo]||CARGO.documents,late=elapsed>job.limit;let earned=late?Math.round(job.value*.5):job.value,note=late?'LATE':'ON TIME';if(c.freshness){const freshLimit=Math.round(job.limit*c.freshness);if(elapsed<=freshLimit){const bonus=Math.round(job.value*.25);earned+=bonus;this.bonuses+=bonus;note='FRESH BONUS';}else if(!late){earned=Math.round(earned*.8);note='COOLED';}}if(c.fragile&&legs===1&&!late){earned+=35;this.bonuses+=35;note='FRAGILE SAFE';}if(c.express&&elapsed<=Math.round(job.limit*.7)){earned+=40;this.bonuses+=40;note='EXPRESS BONUS';}
   if(late)this.streak=0;else{this.streak++;this.bestStreak=Math.max(this.bestStreak,this.streak);}
   {const m=this.streakMult();if(m>1){const before=earned;earned=Math.round(earned*m);this.bonuses+=earned-before;note=`${note} ×${m}`;}}
@@ -137,7 +160,7 @@ export class DeliveryChallenge{
   // with — today's delivery is what moves it for next time — and goodwill
   // from the event deck counts as standing with everyone.
   let regular=null,tip=0;
-  {const reg=regularAt(job.stops[1]);if(reg){const st=standingOf(this.standing,reg.id);tip=late?0:tipFor(job.value,st,this.goodwill);if(tip){earned+=tip;this.tips+=tip;}bumpStanding(this.standing,reg.id,late);saveStanding(this.standing);regular=reg;}}
+  {const reg=regularAt(job.stops[1]);if(reg){const st=this.standingFor(reg.id);tip=late?0:tipFor(job.value,st,this.goodwill);if(tip){earned+=tip;this.tips+=tip;}bumpStanding(this.standing,reg.id,late);saveStanding(this.standing,this.standingStore);regular=reg;}}
   this.score+=earned;if(late)this.late++;return{earned,note,late,tip,regular};}
  // ON YOUR WAY — Paperboy's loop on a tram. The main job says where you are
  // going; these say what you could drop at the REAL stops you will pass
@@ -176,9 +199,9 @@ export class DeliveryChallenge{
    for(const pick of picks){
    seen.add(pick.id);seenNames.add(pick.name);
    const isMk=pick===mk;
-   const cargo=CARGO_KEYS[(seed>>>3)%CARGO_KEYS.length],passed=Math.max(1,between.indexOf(pick)+1);
+   const cargo=this.cargoKeys()[(seed>>>3)%this.cargoKeys().length],passed=Math.max(1,between.indexOf(pick)+1);
    const marketPay=isMk?1+(this.market.bonus||0):1;
-   out.push({id:`along:${this.index}:${c.line?.label}:${pick.id}`,stops:[c.from,pick.id],name:pick.name,lat:pick.lat,lon:pick.lon,label:`${this.name(c.from)} → ${pick.name}`,cargo,limit:this.active.limit,value:Math.round((45+passed*12)*marketPay*payFor(cargo)),market:isMk,line:c.line?.label,along:true});}}
+   out.push({id:`along:${this.index}:${c.line?.label}:${pick.id}`,stops:[c.from,pick.id],name:pick.name,lat:pick.lat,lon:pick.lon,label:`${this.name(c.from)} → ${pick.name}`,cargo,limit:this.active.limit,value:this.dropPay((45+passed*12)*marketPay*payFor(cargo)),market:isMk,line:c.line?.label,along:true});}}
   return out.slice(0,this.market?.offers||2);}
  // Inside the market quarter: the named stop, or anything within its radius of
  // the platforms that carry the name. Coordinates come from the pack (resolved
@@ -197,7 +220,7 @@ export class DeliveryChallenge{
  deliverAlong(stopId){if(!stopId||!this.along.length)return false;const drops=this.along.filter(j=>j.stops[1]===stopId);if(!drops.length)return false;this.along=this.along.filter(j=>j.stops[1]!==stopId);let any=false;
   for(const job of drops){const r=this.earn(job,this.flow.clock.tick-job.acceptedAt,1);this.drops++;any=true;this.say(`DROPPED · ${r.note} · +${r.earned} · ${job.name||this.name(stopId)}`);}
   return any;}
- completePhysical(meta={}){if(!this.active)return false;const elapsed=this.elapsed(),r=this.earn(this.active,elapsed,meta.legs?.length||1),earned=r.earned,note=r.note;this.location=this.currentTo();this.deliverAlong(this.location);this.say(`${note} · +${earned}${r.tip?` (+${r.tip} tip)`:''} · ${this.active.label}`);this.index++;this.buildHandoff(this.location,r.regular,r.late);this.leg=0;this.activeTrip=null;this.selectedPlan=null;this.waitingForCatch=false;if(this.queued&&this.index<this.target){const next=this.queued;this.queued=null;this.active={...next,stops:[this.location,next.originalStops?.[1]||next.stops[1]],label:`${this.name(this.location)} → ${this.name(next.originalStops?.[1]||next.stops[1])}`};this.startedAt=this.active.acceptedAt;this.launchLeg();this.say(`SECOND JOB · still carrying ${this.active.cargo}. Deliver to ${this.name(this.currentTo())}.`);return true;}this.active=null;if(this.index<this.target)this.refreshOffers();return true;}
+ completePhysical(meta={}){if(!this.active)return false;const elapsed=this.elapsed(),r=this.earn(this.active,elapsed,meta.legs?.length||1),earned=r.earned,note=r.note;this.results.push(r.late?'late':'ok');this.location=this.currentTo();this.deliverAlong(this.location);this.say(`${note} · +${earned}${r.tip?` (+${r.tip} tip)`:''} · ${this.active.label}`);this.index++;this.buildHandoff(this.location,r.regular,r.late);this.leg=0;this.activeTrip=null;this.selectedPlan=null;this.waitingForCatch=false;if(this.queued&&this.index<this.target){const next=this.queued;this.queued=null;this.active={...next,stops:[this.location,next.originalStops?.[1]||next.stops[1]],label:`${this.name(this.location)} → ${this.name(next.originalStops?.[1]||next.stops[1])}`};this.startedAt=this.active.acceptedAt;this.launchLeg();this.say(`SECOND JOB · still carrying ${this.active.cargo}. Deliver to ${this.name(this.currentTo())}.`);return true;}this.active=null;if(this.index<this.target)this.refreshOffers();return true;}
  // THE HAND-OFF. The person you just delivered to has another one going out,
  // and it is in your hand before the dispatcher has heard about it. It is not
  // a new kind of job — it is an ordinary offer from where you already stand,
@@ -211,8 +234,8 @@ export class DeliveryChallenge{
  // only after an ON-TIME delivery, and then at about half the doors — except
  // a REGULAR, who always has one for you, because that is what standing buys.
  buildHandoff(at,regular,late){if(this.index>=this.target||late){this.pendingHandoff=null;return;}
-  if(!regular&&(hash(`door:${at}:${this.index}`)&1)===0){this.pendingHandoff=null;return;}
-  const pool=DESTINATIONS.filter(x=>x!==at&&this.flow.graph.node(x)),seed=hash(`handoff:${at}:${this.index}`);
+  if(!regular&&(hash(`${this.shiftTag()}door:${at}:${this.index}`)&1)===0){this.pendingHandoff=null;return;}
+  const pool=DESTINATIONS.filter(x=>x!==at&&this.flow.graph.node(x)),seed=hash(`${this.shiftTag()}handoff:${at}:${this.index}`);
   const cands=[];for(let i=0;i<4&&pool.length;i++){const to=pool.splice((seed+i*11)%pool.length,1)[0];const est=this.estimate?.({stops:[at,to]});if(Number.isFinite(est)&&est>0)cands.push({to,est});}
   const remaining=this.flow.clock.ticksPerDay-this.flow.clock.tick,fits=cands.filter(c=>c.est<=remaining*0.9);
   // NOT the cheapest — whatever that person actually needs sent. Picking the
@@ -222,15 +245,22 @@ export class DeliveryChallenge{
   // that convenience is the offer, and it should still sometimes be the wrong
   // job to take.
   const pick=fits.length?fits[(seed>>>7)%fits.length]:cands.sort((a,b)=>a.est-b.est)[0];if(!pick){this.pendingHandoff=null;return;}
-  const cargo=CARGO_KEYS[(seed>>>5)%CARGO_KEYS.length],dist=Math.max(1,Math.round(pick.est/40));
+  // v2.55: the fee is priced off a DRY day's trip. `pick.est` rides the live
+  // fleet, so in snow every estimate is a fifth longer — and this line turned
+  // that into distance, so a snowy hand-off paid more for the same two stops.
+  // It was the whole of the "+€57 snow week" (v2.49's open finding).
+  const cargo=this.cargoKeys()[(seed>>>5)%this.cargoKeys().length],dist=Math.max(1,Math.round(pick.est*(this.weatherSpeed||1)/40));
   this.pendingHandoff={id:`handoff:${this.index}:${pick.to}`,stops:[at,pick.to],label:`${this.name(at)} → ${this.name(pick.to)}`,cargo,
-   limit:this.deadlineFor({from:at,to:pick.to,cargo,dist}),value:Math.round((90+dist*9)*payFor(cargo)),handoff:true,
+   limit:this.deadlineFor({from:at,to:pick.to,cargo,dist}),value:this.jobPay((90+dist*9)*payFor(cargo)),handoff:true,
    // No name on the door (v2.43, owner: "recipients names aren't needed"). A
    // hand-off is a parcel put in your hand where you stand, and who put it
    // there was never a decision — the window and the bonus are.
    from:regular?'a regular':'the door',
    bonus:HANDOFF_BONUS,bonusUntil:this.flow.clock.tick+HANDOFF_WINDOW};}
  handoffLive(){const h=this.pendingHandoff;return h&&this.flow.clock.tick<=h.bonusUntil?h:null;}
+ // The week (v2.47) keeps regulars' standing in its own save; unset, it is
+ // the browser's, as it has been since v2.36.
+ useStanding(store){this.standingStore=store;this.standing=loadStanding(store);}
  step(){return false;}
  elapsed(){return this.active?this.flow.clock.tick-this.startedAt:0;}
  remaining(){return this.active?Math.max(0,this.active.limit-this.elapsed()):0;}

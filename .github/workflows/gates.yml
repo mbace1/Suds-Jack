@@ -49,7 +49,7 @@ jobs:
   # every lane runs, so the worst case is exactly the behaviour this replaces.
   changes:
     name: what changed
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: ubuntu-latest became 26.04, which the pinned Playwright cannot install chromium on
     outputs:
       piritori: ${{ steps.lanes.outputs.piritori }}
       toko_move: ${{ steps.lanes.outputs.toko_move }}
@@ -114,7 +114,7 @@ jobs:
     name: flow-core · piritori
     needs: changes
     if: needs.changes.outputs.piritori == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: ubuntu-latest became 26.04, which the pinned Playwright cannot install chromium on
     steps:
       - uses: actions/checkout@v4
 
@@ -176,7 +176,7 @@ jobs:
     name: piritori · the Godot port
     needs: changes
     if: needs.changes.outputs.piritori == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: ubuntu-latest became 26.04, which the pinned Playwright cannot install chromium on
     steps:
       - uses: actions/checkout@v4
 
@@ -269,7 +269,7 @@ jobs:
     name: toko-move
     needs: changes
     if: needs.changes.outputs.toko_move == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: ubuntu-latest became 26.04, which the pinned Playwright cannot install chromium on
     steps:
       - uses: actions/checkout@v4
 
@@ -315,6 +315,36 @@ jobs:
       - name: the four city days are well formed
         run: node toko-move/test/city-day.mjs
 
+      # One shift for everyone today. The date is the seed, the first finish is
+      # the result, and the jobs follow the shift — without that last one a
+      # daily deals the same work every morning.
+      - name: the daily shift — same board for everyone, first finish stands
+        run: node toko-move/test/daily.mjs
+
+      - name: the week — a seed, a weekday deck, money, clocking out, the rent
+        run: node toko-move/test/week.mjs
+
+      - name: the kit — three offers a night, one lever an item, in the engine's arithmetic
+        run: node toko-move/test/kit.mjs
+
+      - name: the weather — a drawn mix, fog's reach, slower on the same timetable
+        run: node toko-move/test/weather.mjs
+
+      - name: the rush — the curve, full trams, rush pay
+        run: node toko-move/test/rush.mjs
+
+      - name: the poster — the trail is kept, the frame fits the week
+        run: node toko-move/test/poster.mjs
+
+      - name: the walk follows the street — real OSM streets where the extract has them
+        run: node toko-move/test/walkpath.mjs
+
+      - name: LIVE, framing and fleet — synthetic HFP on the real HSL paths
+        run: node toko-move/test/live.mjs
+
+      - name: the test card — missions tick once, a build's list is its own
+        run: node toko-move/test/testcard.mjs
+
       - name: the committed full HSL pack
         run: node toko-move/test/full-hsl-pack.mjs
 
@@ -336,6 +366,67 @@ jobs:
       - name: the board's own geometry — box, line ink, night palette
         run: node toko-move/test/board.mjs
 
+      - name: the skins — day inks on paper, cyan kept for the courier, every key on every skin
+        run: node toko-move/test/skin.mjs
+
+      - name: the runs — the ladder, what opens what, the stars, the save, the levers
+        run: node toko-move/test/runs.mjs
+
+      - name: the journey (v3) — the network, the card grammar, the clock, the halt, the ladder's bands
+        run: node toko-move/test/journey.mjs
+
+      - name: the errands (v4.0) — never trapped, honest odds, the bands, the line, both languages
+        run: node toko-move/test/detours.mjs && node toko-move/test/detours-fi.mjs && node toko-move/test/app.mjs
+
+      - name: NIGHT (v4.3) — its own parcels, people, customers and street, and nobody else sees them
+        run: node toko-move/test/late.mjs
+
+      - name: NIGHT's secrets (v4.4) — a step a night, no way out, and no other run has any
+        run: node toko-move/test/secrets.mjs
+      - name: NIGHT's zombies (v4.5) — on the map first, twice a night at the most, and never on another run
+        run: node toko-move/test/zombies.mjs
+      - name: Toko Move, what else is in the bag
+        run: node toko-move/test/goods.mjs
+      - name: Toko Move, the bag (v5.0) — same colour more pay, every colour a plan, and care never loses
+        run: node toko-move/test/bag.mjs
+      - name: Toko Move, the box (v6.0) — a clue for everything, somebody at every door, and no food by day
+        run: node toko-move/test/boxes.mjs
+      - name: Toko Move — the painted places
+        run: node toko-move/test/places.mjs
+
+      - name: HARD LIFE (parked) — the moped run still plays, and stays off the title
+        run: node toko-move/test/hardlife.mjs
+
+      - name: without errands, a shift is v3.31's to the last euro
+        run: node toko-move/test/detours-off.mjs
+
+      - name: the sea (v3.8) — solved from the coastline, the harbours water, the squares land, no stop in the sea
+        run: node toko-move/test/sea.mjs
+
+      - name: the scenarios (v3.9) — every stop actor cast from a stop card, both formats, clear of the card; every walk has its picture
+        run: node toko-move/test/scenarios.mjs
+
+      - name: the moments (v3.12) — the owner's approved art pack untouched, the game's copies are its crops, each at its beat of the job
+        run: node toko-move/test/moments.mjs
+
+      - name: the missions (v3.14) — real places and cards with art, a version per seed, the perk draft, strikes, unlocks, the runs untouched
+        run: node toko-move/test/missions.mjs
+
+      - name: the play log (v3.21) — what a person did, read off the run's machine, kept on the device
+        run: node toko-move/test/playlog.mjs
+
+      - name: the cards made from modules (v3.22) — thousands of cards from parts, both languages, fitted to the run
+        run: node toko-move/test/modules.mjs
+
+      - name: the day, drawn (v3.23) — what kind of day a shift is, from the run's own levers
+        run: node toko-move/test/days.mjs
+
+      - name: the long shift (v3.26) — the endless run, its save, its ramp and its band
+        run: node toko-move/test/long.mjs
+
+      - name: the sealed parcel — which offer, the notebook, its store, the Finnish
+        run: node toko-move/test/sealed.mjs
+
       - name: the camera — three scales, the 2 km circle, zoom about a point
         run: node toko-move/test/camera.mjs
 
@@ -350,6 +441,10 @@ jobs:
       # through the real parser.
       - name: the street importer, offline
         run: node toko-move/test/streets-import.mjs
+
+      # (v3.31) the packer's choice of which trip stands for a line, offline
+      - name: a line goes the way it goes on most weekdays
+        run: node toko-move/test/gtfs-pattern.mjs
 
       # The shift log owns no DOM and no clock — it only watches — so a stub is
       # enough to drive every branch of it.
@@ -415,6 +510,78 @@ jobs:
       - name: a city day actually does something
         run: NODE_PATH=$(npm root -g) node toko-move/test/days.cjs
 
+      - name: the daily, played in the page — shared, recorded, never overwritten
+        run: NODE_PATH=$(npm root -g) node toko-move/test/daily.cjs
+
+      - name: the week, played in the page — five shifts once each, and Friday
+        run: NODE_PATH=$(npm root -g) node toko-move/test/week.cjs
+
+      - name: the weather, in the page — fog hides what is far, rain slows the fleet
+        run: NODE_PATH=$(npm root -g) node toko-move/test/weather.cjs
+
+      - name: the map is the controller — tap the tram to board, tap the stop to get off
+        run: NODE_PATH=$(npm root -g) node toko-move/test/mapcontrol.cjs
+
+      - name: juice — a delivery is a moment, drawn from the numbers
+        run: NODE_PATH=$(npm root -g) node toko-move/test/juice.cjs
+
+      - name: the rush, in the page — full trams refused at every door
+        run: NODE_PATH=$(npm root -g) node toko-move/test/rush.cjs
+
+      - name: the rival races you — a claim is a journey, and beating him pays
+        run: NODE_PATH=$(npm root -g) node toko-move/test/rival.cjs
+
+      - name: the walk in the page — the courier is on the street path, not the chord
+        run: NODE_PATH=$(npm root -g) node toko-move/test/walk.cjs
+
+      - name: picture first — the card never covers the courier, and the map moves without a jump
+        run: NODE_PATH=$(npm root -g) node toko-move/test/motion.cjs
+
+      - name: LIVE in the page — a mocked HSL broker, real-time clock, timetable fallback
+        run: NODE_PATH=$(npm root -g) node toko-move/test/live.cjs
+
+      - name: the quiet map — your lines at full strength, the rest step back
+        run: NODE_PATH=$(npm root -g) node toko-move/test/quiet.cjs
+
+      - name: the test card in the page — each mission ticks when it is done, not tapped
+        run: NODE_PATH=$(npm root -g) node toko-move/test/testcard.cjs
+
+      - name: the map names its hubs — a passing tram no longer hides the main station
+        run: NODE_PATH=$(npm root -g) node toko-move/test/labels.cjs
+
+      - name: the itch.io upload, unzipped and played alone — no arcade, nothing outside the zip
+        run: NODE_PATH=$(npm root -g) node toko-move/test/itch.cjs
+
+      - name: a stranger who only taps what lights finishes a shift — and is never told two things at once
+        run: NODE_PATH=$(npm root -g) node toko-move/test/stranger.cjs
+
+      - name: the card journey (v3) — EASY tapped through on a phone to NEXT · MEDIUM; the scenes, the board, HARD, NIGHT, Finnish, sideways
+        run: NODE_PATH=$(npm root -g) node toko-move/test/play.cjs
+
+      - name: NIGHT (v4.3) — a whole shift on the night street, every card readable
+        run: NODE_PATH=$(npm root -g) node toko-move/test/late.cjs
+
+      - name: the errands by touch (v4.0) — both ways on the map, Turn back, a strike that says so, the line and its picture
+        run: NODE_PATH=$(npm root -g) node toko-move/test/detours.cjs
+
+      - name: a pad and nothing else (v3.27) — a stubbed DualSense plays a whole shift through the hub's bridge
+        run: NODE_PATH=$(npm root -g) node toko-move/test/pad.cjs
+
+      - name: the ladder in the real-time game (?classic) — EASY played out by tapping opens MEDIUM; HARD, NIGHT and what clearing NIGHT opens
+        run: NODE_PATH=$(npm root -g) node toko-move/test/runs.cjs
+
+      - name: the sealed parcel taken, ridden to and written in the notebook, by tapping
+        run: NODE_PATH=$(npm root -g) node toko-move/test/sealed.cjs
+
+      - name: the game in Finnish — played, and nothing left in English
+        run: NODE_PATH=$(npm root -g) node toko-move/test/lang.cjs
+
+      - name: the ship bar — the week to the rent, leaving mid-shift, hostile storage, sideways phones, sound, credits
+        run: NODE_PATH=$(npm root -g) node toko-move/test/ship.cjs
+
+      - name: the ship bar on the journey (v3) — the week by tapping, leaving mid-shift, hostile storage, a 320px phone, no sound before a touch, credits
+        run: NODE_PATH=$(npm root -g) node toko-move/test/ship3.cjs
+
       # Nothing had ever finished a shift. Forty random-but-sane bots through
       # the real timetable and the real challenge; the fleet or the dispatcher
       # is broken if fewer than 40% of them get three deliveries home.
@@ -425,7 +592,7 @@ jobs:
     name: the arcade floor
     needs: changes
     if: needs.changes.outputs.hub == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: ubuntu-latest became 26.04, which the pinned Playwright cannot install chromium on
     steps:
       - uses: actions/checkout@v4
 
@@ -452,7 +619,7 @@ jobs:
     name: concrete skating slice
     needs: changes
     if: needs.changes.outputs.concrete == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: ubuntu-latest became 26.04, which the pinned Playwright cannot install chromium on
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -511,7 +678,7 @@ jobs:
     name: turf
     needs: changes
     if: needs.changes.outputs.turf == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: ubuntu-latest became 26.04, which the pinned Playwright cannot install chromium on
     steps:
       - uses: actions/checkout@v4
 
@@ -526,6 +693,12 @@ jobs:
       # telegraph, and a full bot-vs-bot playthrough) is provable here.
       - name: the grid-tactics engine's core loop
         run: node turf/test/smoke.mjs
+
+      # Rule profiles (js/rules.js): Piritori's C.11 rules on this engine, for
+      # piritori-eden's Option A. TURF's own boards must carry no trace of a
+      # profile; balance.mjs reading bit-identical is the other half of that.
+      - name: rule profiles (Piritori C.11 on the TURF engine)
+        run: node turf/test/rules.mjs
 
       # Pure data + a pure function, no engine dependency — the crew-name
       # generator (js/names.js) checked on its own.

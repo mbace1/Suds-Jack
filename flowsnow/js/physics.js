@@ -29,7 +29,7 @@ export const MAX_EDGE = 0.86;          // radians of board tilt at full lean (~4
 export const SIDECUT = 10;             // metres; the carve radius at full edge is ~SIDECUT/sin(edge)
 export const GRIP_BASE = 5;            // m/s² of lateral hold on a flat board
 export const GRIP_EDGE = 21;           // ...plus this much at full edge
-export const DRAG = 0.0046;            // v² air drag; terminal ≈ 25 m/s on the mean grade
+export const DRAG = 0.0040;            // v² air drag; terminal ≈ 25 m/s on the mean grade
 export const DRAG_TUCK = 0.0028;
 export const MU = 0.028;               // snow friction
 export const SCRUB = 3.2;              // speed lost per second, fully sideways
@@ -90,12 +90,20 @@ export const LEVEL_GRABBED = 0.25;
 // turn off is on your side.
 export const LAND_TILT = 0.78;
 export const TUMBLE_TIME = 1.5;
+// NOBODY GETS PARKED. Below PUSH_UNDER a rider with their feet under them skates,
+// the way a real one does on a flat: a push down the valley, whatever the ground
+// is doing. Found live in v8: at 1,494 m the shoulder of a kicker leaves 1.8
+// degrees of slope, friction holds a stopped board on 1.6, and turning on the
+// spot costs the rest - a run could simply end there with the clock running. It
+// is strong enough to climb out of a hollow and gone before it is a way to ride.
+export const PUSH = 3.4;               // m/s^2
+export const PUSH_UNDER = 4;           // m/s
 // --- powder ---
 export const PLANE_MIN = 3;            // m/s below which the board simply wades
 export const PLANE_FULL = 15;          // m/s at which speed alone lifts it clear
 export const PLANE_LIFT = 0.85;        // how much of the pack a full plane clears
 export const SINK_RATE = 7;            // 1/s — snow takes a moment to give and to let go
-export const POWDER_DRAG = 0.31;       // per metre submerged, per m/s: plowing
+export const POWDER_DRAG = 0.24;       // per metre submerged, per m/s: plowing
 export const TRIM_BACK = 0.5;          // float bought by weighting the tail
 export const TRIM_FWD = 0.35;          // float lost by weighting the nose
 export const BURIED = 0.6;             // metres of sink that counts as properly in it
@@ -199,6 +207,19 @@ export function stepRider(s, input, dt, t, ev = {}) {
     s.vx -= vn * n[0]; s.vy -= vn * n[1]; s.vz -= vn * n[2];
 
     let speed = Math.hypot(s.vx, s.vy, s.vz);
+    if (speed < PUSH_UNDER && control && brake < 0.5) {
+      // toward the valley floor a little way down, laid into the slope
+      let px = t.lineX ? clamp((t.lineX(s.z - 14) - s.x) / 14, -0.8, 0.8) : 0, pz = -1;
+      const pl = Math.hypot(px, pz); px /= pl; pz /= pl;
+      const pd = px * n[0] + pz * n[2], k = (PUSH + G * Math.max(0, -pd)) * (1 - speed / PUSH_UNDER) * dt;
+      s.vx += (px - pd * n[0]) * k; s.vy += -pd * n[1] * k; s.vz += (pz - pd * n[2]) * k;
+      speed = Math.hypot(s.vx, s.vy, s.vz);
+      // and they point it: a board across the hill only creeps along the hill.
+      // Whichever end is nearer, and not while the player is steering.
+      let d = wrap(Math.atan2(px, -pz) - s.yaw);
+      if (Math.abs(d) > Math.PI / 2) d = wrap(d + Math.PI);
+      s.yaw = wrap(s.yaw + clamp(d, -1, 1) * 2.6 * (1 - Math.abs(lean)) * (1 - speed / PUSH_UNDER) * dt);
+    }
 
     // ---- the float ----
     // Speed lifts the board out of the pack; trim decides where the nose is

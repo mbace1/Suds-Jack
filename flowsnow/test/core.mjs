@@ -217,9 +217,11 @@ ok('the gully walls climb away from the line', height(lineX(-300) + 90, -300) > 
   // ends 7 m down the bowl at 0.3 m/s — so the pair has to get going first and
   // then brake, or `throws spray` is really measuring `has no speed`.
   const a = ride(PACKED, {}, 24);
-  const b = ride(PACKED, {}, 8); rideOn(b, PACKED, { brake: 1 }, 6);
+  const b = ride(PACKED, {}, 8); rideOn(b, PACKED, { brake: 1 }, 1);
+  const thrown = b.spray;                       // while it bites: a stopped board throws nothing
+  rideOn(b, PACKED, { brake: 1 }, 5);
   ok('the brake scrubs speed on the packed line', b.speed < a.speed - 4, `${b.speed} vs ${a.speed}`);
-  ok('and throws spray', b.spray > 0.3, b.spray);
+  ok('and throws spray', thrown > 0.3, thrown);
   // Measured as a CHANGE under the brake, not as one run against another: two
   // runs end in different snow, and the one that scrubs covers less ground, so
   // comparing their final flow compares where they stopped, not what they did.
@@ -425,7 +427,12 @@ ok('the gully walls climb away from the line', height(lineX(-300) + 90, -300) > 
   let dives = 0;
   const nose = ride(POWDER, { tuck: 1 }, 45, { dive: () => dives++ });
   ok('nose-heavy in deep snow eventually goes over the front', dives > 0 && nose.dives === dives, dives);
-  ok('and a tuck buries the board rather than freeing it', nose.plane < 0.75, nose.plane);
+  // over a stretch, on the snow: one instant can be mid-air, where plane is 1
+  const mean = inp => { const r = ride(POWDER, inp, 6, {}, 1 / 120, DEEP_Z); let sum = 0, n = 0;
+    for (let i = 0; i < 20; i++) { rideOn(r, POWDER, inp, 0.25); if (r.grounded && r.tumble <= 0) { sum += r.sink / Math.max(0.2, r.depth); n++; } }
+    return sum / Math.max(1, n); };
+  const tucked = mean({ tuck: 1 }), flatly = mean({});
+  ok('and a tuck buries the board rather than freeing it', tucked > flatly * 1.15, `${tucked.toFixed(2)} vs ${flatly.toFixed(2)} of the pack`);
   let backDives = 0;
   ride(POWDER, { brake: 1 }, 45, { dive: () => backDives++ });
   ok('getting the weight back is the answer to it', backDives === 0, backDives);
@@ -633,6 +640,24 @@ ok('the gully walls climb away from the line', height(lineX(-300) + 90, -300) > 
   terrain.pack.clear();
 }
 
+// ---- nobody gets parked --------------------------------------------------------
+// v8 shipped a place you could stop and never leave: 1.8 degrees of slope at the
+// shoulder of a kicker against 1.6 of friction, found by a bot that sat there for
+// an hour. One spot is an anecdote, so every spot is asked: stood still on a grid
+// down the whole run, hands off, does the rider leave?
+{
+  let stuck = [], asked = 0;
+  for (let z = -40; z > -2360; z -= 23) for (const off of [-34, -21, -9, 0, 9, 21, 34]) {
+    const s = createRider(terrain, lineX(z) + off, z);
+    s.vz = 0; s.yaw = off % 2 ? 1.4 : -1.4;          // and pointed the wrong way
+    for (let t = 0; t < 9; t += 1 / 30) stepRider(s, { lean: 0 }, 1 / 30, terrain);
+    asked++;
+    if (z - s.z < 8 && !s.done) stuck.push(`${Math.round(-z)}/${off}: ${(z - s.z).toFixed(1)} m`);
+  }
+  ok('stood still anywhere on the mountain, a rider gets going again', stuck.length === 0,
+    `${stuck.length} of ${asked}: ${stuck.slice(0, 5).join(', ')}`);
+}
+
 // ---- the seat ---------------------------------------------------------------
 // Two leaps in a row were built, gated green and turned out to be invisible for
 // a reason that was the CAMERA rather than the thing itself. So the camera is
@@ -651,17 +676,17 @@ ok('the gully walls climb away from the line', height(lineX(-300) + 90, -300) > 
     }
     return { s, rig };
   };
-  // the ordinary case must be EXACTLY where v7 put it: every term this module
-  // adds is zero at rest, so a camera pass cannot quietly re-frame the whole
-  // game while claiming to be about crevasses
+  // v8's promise, as a number: the rider is the same size at any speed. v7 fell
+  // four metres further back at 25 m/s, which is how a playtester lost them.
   {
-    const { s, rig } = ride(HARD_Z, 0, { back: false });
+    const slow = ride(HARD_Z, 0, { back: false }, 0.6), fast = ride(HARD_Z, 0, { back: false }, 9);
+    const far = q => Math.hypot(q.rig.px - q.s.x, q.rig.py - q.s.y, q.rig.pz - q.s.z);
+    const { s, rig } = fast;
     const behind = (rig.px - s.x) * rig.hx + (rig.pz - s.z) * rig.hz;
     ok('the seat sits behind the rider', behind < -4, behind.toFixed(2));
-    ok('and above them', rig.py > s.y + 1.2, (rig.py - s.y).toFixed(2));
-    ok('on hardpack it adds nothing to v7\'s numbers',
-      Math.abs(-behind - (SEAT.dist + s.speed * SEAT.distSpeed)) < 0.6,
-      `${(-behind).toFixed(2)} vs ${(SEAT.dist + s.speed * SEAT.distSpeed).toFixed(2)}`);
+    ok('and above them', rig.py > s.y + 1, (rig.py - s.y).toFixed(2));
+    ok('and stays as close at speed as it was at a walk', s.speed > slow.s.speed + 8 && far(fast) < far(slow) + 0.9,
+      `${far(slow).toFixed(2)} m at ${slow.s.speed.toFixed(1)}, ${far(fast).toFixed(2)} m at ${s.speed.toFixed(1)} m/s`);
     ok('and it looks where the rider is going',
       (rig.lx - s.x) * rig.hx + (rig.lz - s.z) * rig.hz > 3);
   }

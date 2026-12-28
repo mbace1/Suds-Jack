@@ -31,8 +31,18 @@
 
 import { Surface } from './surface.js';
 import { TOKO, VOICE } from './palette.js';
-import { drawBadge } from './face.js';
+// THE FACE IS THE OWNER'S MASTER (toko/master/, traced in master.js), not the
+// GEO measurement face.js still carries for the brand board. BRAND.md §2c: the
+// master has no pupils — it is the face at rest, eyes shut, smiling — so the
+// badge acts only the way the mark does: a BLINK (the eyes squash to their
+// foot) every few seconds. The old "glance up" has nothing to open.
+import { drawMasterBadge } from './master.js';
 import { glance, pulse } from './util.js';
+// a blink: glance()'s smooth in-hold-out, at the speed of an eyelid (0.08s
+// down, 0.05s shut, 0.12s up); 0.15 of the arch is left, so the eye is a
+// line and not gone
+const blink = (t, every, offset) =>
+  1 - 0.85 * glance(t, { every, open: 0.08, hold: 0.05, shut: 0.12, offset });
 import { hit } from './glitch.js';
 
 let _current = null;
@@ -50,6 +60,14 @@ export function sign(opts = {}) {
     // picture, and a game that wants him on a phone puts a line on its own
     // pause screen, where a tap cannot collide with the stick.
     open = null,
+    // `table: true` is `open` without the game writing any of it: the badge
+    // seats Toko at the table over this game, and toko/js/table.js works out
+    // which game that is from the path. Pass an object to hand it the game's
+    // own seams — `{ pause, resume, cue }` — where it has them. The module is
+    // imported on the FIRST PRESS, never on boot, so a game that is never
+    // asked pays nothing; a failure to load leaves the badge as a picture
+    // rather than as a button that does nothing.
+    table = null,
     ground = TOKO.MAGENTA,
     ink = TOKO.PAPER,
     opacity = 0.9,
@@ -67,12 +85,33 @@ export function sign(opts = {}) {
   // A cursor, not a thumb. See the note at the top: on a touchscreen the
   // badge stays a picture, because the corner it sits in belongs to the game.
   const cursor = typeof matchMedia !== 'function' || matchMedia('(pointer: fine)').matches;
-  const live = !!href && cursor;
+
+  // The table is opened rather than navigated to, so it does not need the href
+  // — but it DOES still need a cursor. Bottom-left is where half these games
+  // put the left stick, and a 44px control sitting on it would eat the touch
+  // that starts a run; touch reaches him through the game's own screens.
+  let seat = open;
+  if (!seat && table) {
+    const cfg = table === true ? {} : table;
+    seat = () => import('./table.js?v=6')
+      .then(m => m.openTable(cfg))
+      .catch(err => console.warn('[toko] the table is unavailable:', err && err.message));
+  }
+  // Published, because the badge is inert under a thumb by design and a
+  // touchscreen still deserves a way to him: hub/shell.js reads this and puts a
+  // TOKO button beside HOME on coarse pointers. A global rather than an export
+  // for the same reason __tokoTable is one — the page that signs and the shell
+  // that offers are different files loaded in no particular order.
+  if (seat) {
+    globalThis.__tokoSeat = seat;
+    try { dispatchEvent(new CustomEvent('toko:seat')); } catch { /* old browser */ }
+  }
+  const live = (!!href || !!seat) && cursor;
 
   const host = document.createElement(live ? 'a' : 'div');
   host.className = 'toko-signature';
   if (live) {
-    host.href = href;
+    if (href) host.href = href;
     host.title = label;
     host.setAttribute('aria-label', label);
     // Navigate on pointerup, not click — the same trap hub/shell.js hit.
@@ -83,7 +122,7 @@ export function sign(opts = {}) {
     const go = (e) => {
       if (leaving || (e.type === 'pointerup' && e.button > 0)) return;
       e.preventDefault();
-      if (typeof open === 'function') { open(e); return; }   // stays; can open again
+      if (typeof seat === 'function') { seat(e); return; }   // stays; can open again
       leaving = true;
       location.href = href;
     };
@@ -115,9 +154,9 @@ export function sign(opts = {}) {
     // He rests with his eyes shut — that IS the logo — and every so often
     // looks up. It is the whole animation, because a mark in the corner of
     // somebody else's game should be alive without asking for anything.
-    drawBadge(scr.ctx, px / 2, px / 2, px / 2, {
+    drawMasterBadge(scr.ctx, px / 2, px / 2, px / 2, {
       ground, ink,
-      face: { open: glance(t, { every: blinkEvery + 3.5, offset: 2.1 }) },
+      squash: blink(t, blinkEvery, 2.1),
     });
     if (glitch) {
       const k = pulse(t, { every: blinkEvery * 2, len: 0.28, offset: 5 });
@@ -138,7 +177,7 @@ export function unsign() { if (_current) _current.destroy(); }
 // that draw their own UI layer and would rather not carry a second element.
 export function paintSignature(ctx, cx, cy, r, opts = {}) {
   const { t = 0, blinkEvery = 7.5, ground = TOKO.MAGENTA, ink = TOKO.PAPER } = opts;
-  drawBadge(ctx, cx, cy, r, {
-    ground, ink, face: { open: glance(t, { every: blinkEvery + 3.5, offset: 2.1 }) },
+  drawMasterBadge(ctx, cx, cy, r, {
+    ground, ink, squash: blink(t, blinkEvery, 2.1),
   });
 }

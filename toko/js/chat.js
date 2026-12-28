@@ -22,8 +22,24 @@
 
 import { Surface } from './surface.js';
 import { TOKO, VOICE } from './palette.js';
-import { drawHead, drawBadge, svgBadge } from './face.js';
-import { glance, drift } from './util.js';
+import { svgBadge } from './face.js';
+// THE FACE IS THE OWNER'S MASTER — BRAND.md §2c. The magenta bust that used to
+// sit in the portrait (drawHead) was an assistant's carrier built on the GEO
+// measurement, and the canon retires it: Toko is his face, on a disc. The
+// master has no pupils, so he acts the way the mark does — a blink, and the
+// smile breathing while he talks.
+import { drawMasterBadge } from './master.js';
+import { drift, glance } from './util.js';
+// The shared play log (hub/playlog.js): where a game's own recap lands when you
+// leave it. Imported here rather than read off the global it also sets, because
+// the counter can open before the page's shell has run. Allowed to be absent.
+let playlog = null;
+try { playlog = await import('../../hub/playlog.js'); } catch { playlog = null; }
+// a blink: glance()'s smooth in-hold-out, at the speed of an eyelid (0.08s
+// down, 0.05s shut, 0.12s up); 0.15 of the arch is left, so the eye is a
+// line and not gone
+const blink = (t, every, offset) =>
+  1 - 0.85 * glance(t, { every, open: 0.08, hold: 0.05, shut: 0.12, offset });
 import { hit } from './glitch.js';
 // Dynamic, so the ?v= this module was loaded with reaches the dialogue tree
 // and the language packs. A static import cannot carry it, which meant the
@@ -311,10 +327,22 @@ export function mountChat(anchor, opts = {}) {
     // he has to come back from wherever he was before he answers you.
     speed = 34,                // ms per character
     openOnLoad = false,
+    // WHERE HIS KEYS LIVE. On the arcade the window is right: the page is his.
+    // Inside a GAME it is not — the game is listening on the window too, and
+    // "3" would pick his third topic and also do whatever 3 does in that game.
+    // Passing the table's own element binds him inside it, so his keys stop at
+    // the table on the way out and the game never sees them. See table.js.
+    keysOn = null,
     // The cabinet this counter stands in, when the HOST knows — a game that
     // opens him at its own table passes itself. The referrer stays the
     // fallback for the arcade, where he has to guess where you walked in from.
     from: fromHost = null,
+    // WHAT HE SAYS FIRST, when the host knows more than the referrer does. A
+    // game at the table can tell him what just happened — the death line,
+    // how many times that enemy has had you, what to do about it — and those
+    // lines replace the generic "straight off X, then". The TELL button still
+    // follows, because the point of knowing is to make it easier to answer.
+    opening = null,
   } = opts;
 
   injectStyle();
@@ -323,6 +351,7 @@ export function mountChat(anchor, opts = {}) {
     && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const root = el('div', 'toko-chat');
+  const keyHost = keysOn || globalThis;
   root.setAttribute('aria-label', u('TALK_TO', { x: VOICE.artistRomaji }));
 
   // ── the closed bar ─────────────────────────────────────────────────────
@@ -418,25 +447,21 @@ export function mountChat(anchor, opts = {}) {
 
   const startBadge = () => badge.loop((t) => {
     badge.clear();
-    const k = glance(t, { every: 11, offset: 1.3 });
-    drawBadge(badge.ctx, 20, 20, 20, {
-      ground: TOKO.MAGENTA, ink: TOKO.PAPER, face: { open: k },
+    drawMasterBadge(badge.ctx, 20, 20, 20, {
+      ground: TOKO.MAGENTA, ink: TOKO.PAPER, squash: blink(t, 11, 1.3),
     });
   });
   startBadge();
 
   const startHead = () => head.loop((t) => {
     head.clear();
-    // Eyes shut and smiling at rest; OPEN while he is answering you, because
-    // that is the one moment he is actually looking at somebody. The mouth is
-    // a stroked arc, so "talking" is just its radius breathing — slowly. At
-    // 22 rad/s it chattered like a puppet.
-    drawHead(head.ctx, 6, 4, 108, {
+    // The face on its disc, in the portrait's upper square. Talking is the
+    // smile breathing — slowly; at 22 rad/s it chattered like a puppet — and
+    // he does not blink mid-sentence.
+    drawMasterBadge(head.ctx, 60, 64, 54, {
       ground: TOKO.MAGENTA, ink: TOKO.PAPER,
-      faceOpts: {
-        open: speaking ? 1 : glance(t, { every: 11, offset: 0.7 }),
-        grin: 1 + (speaking ? Math.sin(t * 11) * 0.05 : drift(t) * 0.012),
-      },
+      squash: speaking ? 1 : blink(t, 11, 0.7),
+      grin: 1 + (speaking ? Math.sin(t * 11) * 0.05 : drift(t) * 0.012),
     });
     // A glitch is an EVENT, not a state: it runs while he answers the topics
     // that are ABOUT the seam, and it fades out over its own window rather
@@ -594,6 +619,12 @@ export function mountChat(anchor, opts = {}) {
   // A Sierra front desk was never silent. He gets a few of these a visit and
   // then he lets it be quiet, because a counter that keeps talking at you is
   // a shop.
+  // An aside answers silence. Typed input and lines appended by a host
+  // (Toko Live owns its own replies) both restart that silence interval.
+  const idleActivity = new MutationObserver(() => { if (open) armIdle(); });
+  idleActivity.observe(log, { childList: true });
+  parse.addEventListener('input', () => { if (open) armIdle(); });
+
   function armIdle() {
     clearTimeout(idle);
     if (still || asides >= 3 || !open) return;
@@ -1056,6 +1087,17 @@ export function mountChat(anchor, opts = {}) {
     type(say(t).a, after);
   }
 
+  // The last recap a game wrote as you left it (hub/playlog-auto.js), if it is
+  // from the last twelve hours and he has not already opened on it.
+  function lastRecap(st) {
+    let r = null;
+    try { r = playlog && playlog.readPlayLog({ type: 'recap', limit: 1 })[0]; } catch { r = null; }
+    if (!r || !Array.isArray(r.lines) || !r.lines.length) return null;
+    const at = Date.parse(r.at);
+    if (!(at > Date.now() - 12 * 3600e3) || st.recapSeen === r.at) return null;
+    return r;
+  }
+
   // ── open / close ───────────────────────────────────────────────────────
   function openChat() {
     if (open) return;
@@ -1075,15 +1117,24 @@ export function mountChat(anchor, opts = {}) {
       // it — two lines is the ceiling here (see LATE in dialogue.js), and
       // somebody who has just played something already has a subject. The one
       // thing that outranks it is an unacknowledged note: he owes you that.
-      if (from && !st.noted) {
-        type(L('BACK_FROM').map(l => l.replaceAll('{x}', gameName(from))),
+      const recap = !from && !st.noted ? lastRecap(st) : null;
+      if (recap) {
+        // HE SAW YOU PLAY. The last run you left, in that game's own words,
+        // once — then the TELL button, filed under that game.
+        store.write({ ...store.read(), recapSeen: recap.at });
+        const g = cabinets().find(c => c.id === recap.game) || { id: recap.game, title: recap.title || recap.game };
+        type([`LAST TIME, ${String(g.title || recap.game).toUpperCase()}:`, ...recap.lines.slice(0, 3)],
+          () => offerTell(g));
+      } else if (from && !st.noted) {
+        const first = Array.isArray(opening) && opening.length ? opening.filter(Boolean).map(String) : null;
+        type(first || L('BACK_FROM').map(l => l.replaceAll('{x}', gameName(from))),
           () => offerTell(from));
       } else {
         type(greeting({ visits, hour: hour(), last: st.last, noted: !!st.noted }));
       }
     }
     else renderMenu();
-    addEventListener('keydown', onKey);
+    keyHost.addEventListener('keydown', onKey);
     // move focus into the room, but only for keyboard users — a tap should
     // not raise a focus ring on a button the thumb is already over
     const first = list.querySelector('button') || leave;
@@ -1099,7 +1150,7 @@ export function mountChat(anchor, opts = {}) {
     clearTimeout(idle);
     head.stop();
     startBadge();
-    removeEventListener('keydown', onKey);
+    keyHost.removeEventListener('keydown', onKey);
     if (lastInputWasKey) bar.focus();
   }
 
@@ -1205,7 +1256,8 @@ export function mountChat(anchor, opts = {}) {
     destroy() {
       if (typing) { typing.after = null; finishTyping(); }
       clearTimeout(idle);
-      removeEventListener('keydown', onKey);
+      idleActivity.disconnect();
+      keyHost.removeEventListener('keydown', onKey);
       removeEventListener('hashchange', fromHash);
       removeEventListener('keydown', sawKey, true);
       removeEventListener('pointerdown', sawTap, true);

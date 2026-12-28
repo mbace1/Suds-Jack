@@ -1,17 +1,22 @@
 {
+  "optionc-lab": {
+    "v": "19",
+    "n": 19000,
+    "from": "VERSIONS.md"
+  },
   "concrete": {
     "v": "5",
     "n": 5000,
     "from": "VERSIONS.md"
   },
   "sudsjack": {
-    "v": "5",
-    "n": 5000,
+    "v": "6",
+    "n": 6000,
     "from": "VERSIONS.md"
   },
   "tokomove": {
-    "v": "2.43",
-    "n": 2043,
+    "v": "6.7",
+    "n": 6007,
     "from": "VERSIONS.md"
   },
   "tokodrop": {
@@ -20,23 +25,23 @@
     "from": "VERSIONS.md"
   },
   "hyperdagger": {
-    "v": "48",
-    "n": 48000,
+    "v": "64",
+    "n": 64000,
     "from": "VERSIONS.md"
   },
   "dropcabal": {
-    "v": "3",
-    "n": 3000,
+    "v": "5",
+    "n": 5000,
     "from": "VERSIONS.md"
   },
   "powder": {
-    "v": "9",
-    "n": 9000,
+    "v": "12",
+    "n": 12000,
     "from": "VERSIONS.md"
   },
   "paperboy": {
-    "v": "4",
-    "n": 4000,
+    "v": "6",
+    "n": 6000,
     "from": "cache token"
   },
   "skltr": {
@@ -50,23 +55,23 @@
     "from": "VERSIONS.md"
   },
   "flashprince": {
-    "v": "7",
-    "n": 7000,
+    "v": "9",
+    "n": 9000,
     "from": "VERSIONS.md"
   },
   "eeri": {
-    "v": "15.49",
-    "n": 15049,
+    "v": "15.51",
+    "n": 15051,
     "from": "VERSIONS.md"
   },
   "slaykallio": {
-    "v": "39",
-    "n": 39000,
+    "v": "41",
+    "n": 41000,
     "from": "VERSIONS.md"
   },
   "turf": {
-    "v": "42",
-    "n": 42000,
+    "v": "45",
+    "n": 45000,
     "from": "VERSIONS.md"
   },
   "gameoflife": {
@@ -80,8 +85,8 @@
     "from": "VERSIONS.md"
   },
   "radiofree": {
-    "v": "37",
-    "n": 37000,
+    "v": "38",
+    "n": 38000,
     "from": "cache token"
   },
   "tinyhawk": {
@@ -110,8 +115,8 @@
     "from": "VERSIONS.md"
   },
   "flowsnow": {
-    "v": "9",
-    "n": 9000,
+    "v": "10",
+    "n": 10000,
     "from": "VERSIONS.md"
   },
   "toko": {
@@ -120,18 +125,8 @@
     "from": "VERSIONS.md"
   },
   "tokolive": {
-    "v": "18",
-    "n": 18000,
-    "from": "VERSIONS.md"
-  },
-  "piritori": {
-    "v": "4.47",
-    "n": 4047,
-    "from": "VERSIONS.md"
-  },
-  "optionc-lab": {
-    "v": "19",
-    "n": 19000,
+    "v": "48",
+    "n": 48000,
     "from": "VERSIONS.md"
   }
 }

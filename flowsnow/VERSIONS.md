@@ -7,7 +7,89 @@
   js/main.js carries an independent integer ?v= cache token in index.html.
 -->
 
-## v9 — 2026-09-21
+## v10 — 2026-12-28
+**One Flowsnow.** There were three: v8 on the site, a v9 on a branch that nobody
+had ever played, and September's game on `main`. This is v8 with the branch's
+work laid on top and `main` under both.
+- **From v8, unchanged:** the lanterns, the pines and cabins, the drop in, the
+  close seat, the wind you can see, the short words on the title, Toko at the table.
+- **From the branch:** tricks with names (a grab depends on what you hold, ↑ ↓
+  flips), a board that really moves the snow it rides through, streaked spray, the
+  glance over the shoulder (hold `C`), and the tests. The spray keeps v8's rule
+  that snow between the lens and the rider clears round them.
+- **You can no longer get stuck.** On v8 a bot stopped at 1,494 m and stayed for an
+  hour of game time: 1.8 degrees of slope against 1.6 of friction. Under 4 m/s the
+  rider now skates and points the board downhill by itself. `core.mjs` stands a
+  rider still on 707 spots down the run, facing the wrong way, and asks each one to
+  leave.
+- **The snow keeps its shape in full sun.** The snow shader writes straight to the
+  screen, so everything over full white clipped and the couloir was a blank sheet.
+  The top of the range leans over now instead of stopping.
+- **The seat is v8's, held to a number:** the rider is as close at 25 m/s as at a
+  walk. The branch's seat fell back with speed and is gone.
+- **Not checked:** a real thumb, a real phone's frame rate, the sound by ear. Not
+  deployed.
+
+## v8 — 2026-12-23
+**Follow the lanterns.** Two people played it and said the same thing: lovely,
+and slow, and empty, and where did my rider go.
+- **A string of paper lanterns hangs down the best line of the mountain.** The
+  first is sixteen metres in. Carve through one and it plays the next note of a
+  rising scale, nudges you along and falls in behind you. Gather eight and they
+  let go and climb into the sky ahead of you. Miss one and nothing happens. The
+  string bends toward the kickers near the line and lifts past the lip, where you
+  will be. `lights.js`; `lightAt(i)` is the one place that knows where they are.
+- **The top is the steepest part now.** `dropIn` in `terrain.js` adds 17 metres of
+  fall, most of it at the start, and you arrive moving. Measured with the same
+  kind of simple rider: 75 km/h at three seconds where it was 35, and 95 at eight
+  where it was 58. Snow holds you back a little less everywhere (`DRAG`,
+  `POWDER_DRAG`).
+- **Something to go past.** Pines beside the line all the way down, which drop
+  their snow when you brush by, and five cabins with a lamp in the window. None of
+  them can knock you down: they slide you round. The old black stones still can.
+- **The rider is two to three times bigger and stays that size.** The camera
+  followed his position with a lag, so the faster he went the smaller he got. Now
+  it is carried with him and only the turn lags. It sits lower with speed.
+- **The spray is grain, not balls**, and any snow between the lens and the rider
+  clears round him. Thin wind streaks come in with speed.
+- **Hands off, the board keeps to the valley floor** instead of drifting into the
+  deep and stopping. It does not take the lights for you.
+- **Far stones and trees dissolve into the haze.** They were painted one flat fog
+  colour while the snow faded into the real sky, so they hung up there as chips.
+- Less to read: one short line of controls, the snow depth number is now your
+  lights, and on a phone the numbers sit below the HUB button, not under it.
+- The last screen lost two rows of numbers from behind it and shows your lights.
+- The number in the corner says 8. It had said 5 since v5.
+- **Not checked:** the sound by ear, a real thumb, and the frame rate on a real
+  phone. This folder has no tests of its own on this branch.
+
+## v7 — 2026-09-26
+
+**Toko saw you play.** The recap this game gives Toko at the table — the run so far, or on the finish its score, top speed, air time, falls and your best —
+is now also written to the shared play log (`hub/playlog.js`) as you leave,
+by `hub/playlog-auto.js`, in the game's own words. The next time you open Toko
+Live or the arcade's counter, he opens on it once: *"LAST TIME, FLOWSNOW: …"*,
+then the TELL button filed under this game. `toko-live/LEVELS.md` level 1.
+
+## v6 — 2026-09-23
+
+**Toko at the table.** The signature in the corner opens the counter over this
+game instead of navigating away to the arcade, so the run you want to say
+something about is still there when you get back. Esc or BACK returns you to
+it, and a note filed here lands under this cabinet through the arcade's own
+transport. The clock is reset on the way back, or the first frame carries the whole conversation. Measured on main: the rider froze at exactly the same z for three seconds with him open.
+
+Everything but the two lines below lives in `toko/js/table.js`, which works out
+which game it is standing in from the path and keeps its own input off the
+window — the game never sees a tap, a touch or a key that happened at the
+table. `window.__tokoTable` is this game's half: how to stop the clock, and
+what he should already know when he opens.
+
+## The branch versions
+Written on a branch between v5 and v10 and never live under these numbers, which
+is why the log above has its own v6, v7 and v8. All of it arrived in v10.
+
+### branch v9 — 2026-09-21
 **The hands: an air stops being a timer and becomes a trick with a name**
 - **The grab button paid nothing.** Until this version an air was a stopwatch —
   seconds aloft, yaw rounded to the nearest 180, and a `grab` flag that set a
@@ -91,7 +173,7 @@
 - Tokens: `physics.js` 2→3, `figure.js` 1→2, `lang.js` 1→2, new `tricks.js` at
   v1, entry `main.js` 8→9.
 
-## v8 — 2026-09-21
+### branch v8 — 2026-09-21
 **The camera is the thing under test: a glance over the shoulder, and a crevasse
 answer that is a cut**
 - **Two leaps in a row were built, gated green and turned out to be invisible
@@ -156,7 +238,7 @@ answer that is a cut**
   `playthrough.cjs` 9 — the descent is byte-identical to v7 (2,400 m, 168.9 s,
   6187), which is what a camera-only change should be.
 
-## v7 — 2026-09-20
+### branch v7 — 2026-09-20
 **The snow remembers you: a conserving snowpack the board writes into**
 - **The displacement is a term in `depth`, not in `height`, and that is the whole
   design.** `terrain.depth(x, z)` was already what the board sinks into, what
@@ -228,7 +310,7 @@ answer that is a cut**
   is faster ground, which is the feel change arriving in the one number that
   measures it.
 
-## v6 — 2026-09-18
+### branch v6 — 2026-09-18
 **The spray becomes snow: instanced streaks instead of a bag of marbles**
 - **A `THREE.Points` sprite can only ever be a round disc**, and a round disc at
   the old 90 px cap is a bokeh ball — the rooster tail was a string of beads with

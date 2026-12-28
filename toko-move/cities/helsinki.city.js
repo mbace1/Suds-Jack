@@ -47,17 +47,6 @@ export const HELSINKI = /* generated from the v2.11 builder, then owned here */
    ],
    "capacity": 30
   },
-  "toolontori": {
-   "aliases": [
-    "Töölöntori"
-   ],
-   "name": "Töölöntori",
-   "tags": [
-    "home",
-    "shop"
-   ],
-   "capacity": 20
-  },
   "kallionkirkko": {
    "aliases": [
     "Karhupuisto",
@@ -312,13 +301,30 @@ export const HELSINKI = /* generated from the v2.11 builder, then owned here */
     "shop"
    ],
    "capacity": 22
+  },
+  "kruunuvuori": {
+   "aliases": [
+    "Kruunuvuori"
+   ],
+   "name": "Kruunuvuori",
+   "tags": [
+    "home"
+   ],
+   "capacity": 18
+  },
+  "laajasalo": {
+   "aliases": [
+    "Yliskylän keskusta"
+   ],
+   "name": "Laajasalo",
+   "tags": [
+    "home",
+    "shop"
+   ],
+   "capacity": 20
   }
  },
  "walk": [
-  [
-   "pasila",
-   "toolontori"
-  ],
   [
    "pasila",
    "sornainen"
@@ -330,22 +336,6 @@ export const HELSINKI = /* generated from the v2.11 builder, then owned here */
   [
    "pasila",
    "kapyla"
-  ],
-  [
-   "toolontori",
-   "kamppi"
-  ],
-  [
-   "toolontori",
-   "rautatientori"
-  ],
-  [
-   "toolontori",
-   "ooppera"
-  ],
-  [
-   "toolontori",
-   "meilahti"
   ],
   [
    "ooppera",

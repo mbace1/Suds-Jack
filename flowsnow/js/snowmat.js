@@ -17,6 +17,8 @@ export function makeUniforms() {
     uFogDensity: { value: 0.0062 },
     uCam: { value: new THREE.Vector3() },
     uTime: { value: 0 },
+    uScale: { value: 400 },               // pixels per metre at one metre
+    uRider: { value: new THREE.Vector3() },
     // how much of the shading is the SUN'S terminator against the wrapped
     // scatter term — 0 is v3's luminous-but-formless snow, 1 is a hard dune face
     uForm: { value: 0.72 },
@@ -63,6 +65,15 @@ const SKY = /* glsl */`
     return mix(uFog, col, smoothstep(-0.12, 0.03, d.y));
   }
 `;
+// These shaders write straight to the screen: no tone mapping reaches them, so
+// anything over 1 simply clips, and at noon most of the couloir did - a white
+// sheet with no snow in it. Straight below 0.72, and above that it leans over.
+const SHOULDER = /* glsl */`
+  vec3 shoulder(vec3 c) {
+    vec3 hi = 0.72 + 0.26 * (1.0 - exp(-(c - 0.72) / 0.26));
+    return mix(c, hi, step(0.72, c));
+  }
+`;
 const HASH = /* glsl */`
   float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 `;
@@ -85,7 +96,7 @@ export function snowMaterial(u) {
       uniform float uFogDensity, uTime, uForm;
       uniform vec2 uWind;
       varying vec3 vN; varying vec3 vW; varying float vSh;
-      ${FOG} ${HASH} ${SKY}
+      ${FOG} ${HASH} ${SKY} ${SHOULDER}
       float vnoise(vec2 p) {
         vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash21(i), hash21(i + vec2(1, 0)), f.x), mix(hash21(i + vec2(0, 1)), hash21(i + vec2(1, 1)), f.x), f.y);
@@ -162,6 +173,7 @@ export function snowMaterial(u) {
         // rim toward the sky
         float fres = pow(1.0 - max(dot(n, V), 0.0), 3.0);
         col = mix(col, mix(uHorizon, uZenith, 0.5), fres * 0.28);
+        col = shoulder(col);
         col = mix(col, skyAt(normalize(vW - uCam)), fogAt(vW));
         gl_FragColor = vec4(col, 1.0);
       }`,
@@ -188,47 +200,6 @@ export function skyMaterial(u) {
         float s = max(dot(d, uSun), 0.0);
         col += uSunCol * pow(s, 900.0) * 1.4 * smoothstep(-0.12, 0.03, d.y);   // the disc itself
         gl_FragColor = vec4(col, 1.0);
-      }`,
-  });
-}
-
-// aData = (age/life, size, kind)
-export function snowPointsMaterial(u) {
-  return new THREE.ShaderMaterial({
-    uniforms: { ...u, uScale: { value: 400 } },
-    transparent: true, depthWrite: false,
-    vertexShader: /* glsl */`
-      attribute vec3 aData;
-      uniform vec3 uCam; uniform float uFogDensity, uScale;
-      varying float vA; varying float vKind; varying float vFog; varying float vSeed;
-      ${FOG}
-      void main() {
-        float t = aData.x;
-        vA = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.45, 1.0, t));
-        vKind = aData.z;
-        vSeed = fract(position.x * 12.9898 + position.z * 78.233);
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        vFog = fogAt(w.xyz);
-        vec4 mv = viewMatrix * w;
-        float grow = aData.z > 0.5 ? (1.0 + t * 1.6) : (1.0 + t * 0.6);
-        gl_PointSize = clamp(aData.y * grow * uScale / max(1.0, -mv.z), 1.0, aData.z > 0.5 ? 90.0 : 26.0);
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: /* glsl */`
-      uniform vec3 uLit, uShade, uFog, uSunCol;
-      varying float vA; varying float vKind; varying float vFog; varying float vSeed;
-      void main() {
-        vec2 q = gl_PointCoord - 0.5;
-        float d = length(q) * 2.0;
-        float soft = vKind > 0.5 ? smoothstep(1.0, 0.15, d) : smoothstep(1.0, 0.6, d);
-        if (soft < 0.01) discard;
-        vec3 bright = mix(uLit, vec3(1.0), 0.55);
-        vec3 col = vKind > 1.5 ? mix(uLit, vec3(1.0), 0.8)
-                 : vKind > 0.5 ? mix(uShade, uLit, 0.75 + 0.25 * vSeed)
-                 : mix(bright, uSunCol, vSeed * 0.35);
-        col = mix(col, uFog, vFog);
-        float a = soft * vA * (vKind > 0.5 ? (vKind > 1.5 ? 0.6 : 0.42) : 0.9);
-        gl_FragColor = vec4(col, a);
       }`,
   });
 }
@@ -267,7 +238,7 @@ export function snowSprayMaterial(u) {
       attribute vec3 iPos;
       attribute vec3 iVel;
       attribute vec3 iData;              // age/life, size, kind
-      uniform vec3 uCam, uSun; uniform float uFogDensity;
+      uniform vec3 uCam, uSun, uRider; uniform float uFogDensity;
       varying float vA, vKind, vFog, vSeed, vBack;
       varying vec2 vUv;
       ${FOG}
@@ -305,7 +276,7 @@ export function snowSprayMaterial(u) {
         // as a dot at all, and it is overlapping STREAKS, not overlapping discs,
         // that make a mass.
         float k = kind > 1.5 ? 0.35 : kind > 0.5 ? 0.22 : 1.0;
-        float stretch = 1.0 + min(sp * 0.95 * k, 7.0);
+        float stretch = 1.0 + min(sp * 0.42 * k, 3.0);
 
         // THE CLAMP. Half-size as a fraction of half the frame height.
         float depth = max(0.1, -mv.z);
@@ -315,6 +286,14 @@ export function snowSprayMaterial(u) {
         if (ndc < 0.0018) r *= 0.0018 / ndc;     // and a far flake stays a pixel
 
         mv.xy += perp * (position.x * r) + dir * (position.y * r * stretch);
+
+        // NEVER OVER THE RIDER (v8). Snow between the lens and them clears round them,
+        // and nothing at all is drawn right against the glass.
+        vec4 rv = viewMatrix * vec4(uRider, 1.0);
+        vec2 off = mv.xy / depth - rv.xy / max(0.1, -rv.z);
+        float front = smoothstep(0.6, -0.4, rv.z - mv.z + 0.4);
+        float own = smoothstep(0.06, 0.24, length(off * vec2(1.0, 0.8)));
+        vA *= mix(own, 1.0, front) * smoothstep(1.2, 3.6, depth);
 
         // forward scatter: how much this particle sits between the eye and the sun
         vec3 V = normalize(iPos - uCam);
@@ -333,13 +312,9 @@ export function snowSprayMaterial(u) {
         float soft;
         if (vKind > 1.5)      soft = smoothstep(1.0, 0.25, d);
         else if (vKind > 0.5) {
-          // the boundary wobbles with ANGLE. Keyed to floor(vUv.x) instead it is
-          // five vertical bands down a circle, which reads as a striped disc —
-          // still a disc, which is the whole thing this is trying not to be.
-          float ang = atan(vUv.y, vUv.x);
-          float lobe = 0.74 + 0.26 * sin(ang * 3.0 + vSeed * 37.0)
-                                   * sin(ang * 5.0 - vSeed * 19.0);
-          soft = smoothstep(1.0, 0.0, d / lobe);
+          // a puff has no outline at all. Biting its edge into lobes made each one
+          // a starfish lying on the snow; the mass is the overlap, not the shape.
+          soft = exp(-d * d * 3.2) - 0.04;
         } else                soft = smoothstep(1.0, 0.30, d);   // a streak with a soft body
         if (soft < 0.01) discard;
 
@@ -357,7 +332,7 @@ export function snowSprayMaterial(u) {
         // plume is a string of them; the density has to come from overlap.
         // the CLOUD is a veil, and a veil is built from many faint layers. At 0.38
         // each puff is a thing you can point at; the mass has to be the sum.
-        float a = soft * vA * (vKind > 0.5 ? (vKind > 1.5 ? 0.6 : 0.22) : 0.42);
+        float a = soft * vA * (vKind > 0.5 ? (vKind > 1.5 ? 0.6 : 0.22) : 0.34);
         gl_FragColor = vec4(col, a);
       }`,
   });

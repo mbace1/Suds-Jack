@@ -87,13 +87,13 @@ export class LiveNetwork{
  // is a consequence of the line and the number a player feels is the one that
  // was chosen. `vehiclesPerLine` stays as the fixed-count path for tests and
  // for the measurement that decided this.
- constructor(transit,{vehiclesPerLine=2,headwayMinutes=null,dwellTicks=3,ticksPerDay=SHIFT.ticksPerDay,shiftHours=SHIFT.hours}={}){this.transit=transit;this.vehiclesPerLine=vehiclesPerLine;this.headwayMinutes=headwayMinutes;this.ticksPerDay=ticksPerDay;this.shiftHours=shiftHours;this.dwellTicks=dwellTicks;this.vehicles=[];this.selectedVehicleId=null;for(const layer of transit?.layers||[]){if(layer.mode!=='TRAM'&&layer.mode!=='SUBWAY')continue;const count=this.countFor(layer);// Phases are spaced EVENLY around the out-and-back cycle, offset per line by
+ constructor(transit,{vehiclesPerLine=2,headwayMinutes=null,dwellTicks=3,ticksPerDay=SHIFT.ticksPerDay,shiftHours=SHIFT.hours,speedFactor=1}={}){this.transit=transit;this.speedFactor=speedFactor;this.vehiclesPerLine=vehiclesPerLine;this.headwayMinutes=headwayMinutes;this.ticksPerDay=ticksPerDay;this.shiftHours=shiftHours;this.dwellTicks=dwellTicks;this.vehicles=[];this.selectedVehicleId=null;for(const layer of transit?.layers||[]){if(layer.mode!=='TRAM'&&layer.mode!=='SUBWAY')continue;const count=this.countFor(layer);// Phases are spaced EVENLY around the out-and-back cycle, offset per line by
   // its hash so lines do not move in lockstep. They used to be hash-scattered,
   // and scattered phases bunch: measured at Lasipalatsi from tick 0, the gap to
   // the next same-direction vehicle reached 1453 ticks on a line whose even
   // headway is 556. Evenly spaced, the worst wait on a line is one headway and
   // the average is half of one — which is what a timetable is.
-  const base=(hash(layer.id)%10000)/10000;for(let i=0;i<count;i++)this.vehicles.push({id:`${layer.id}:${i}`,layer,phase:(base+i*(2/count))%2,speed:speedForLayer(layer,ticksPerDay)});}}
+  const base=(hash(layer.id)%10000)/10000;for(let i=0;i<count;i++)this.vehicles.push({id:`${layer.id}:${i}`,layer,phase:(base+i*(2/count))%2,speed:speedForLayer(layer,ticksPerDay)*this.speedFactor});}}
  // A HOLD is a disruption: every vehicle on a layer stands where it is from
  // `from` to `until`. Positions are a closed form in the tick, so a hold is
  // just ticks the layer does not experience — `effectiveTick` subtracts the
@@ -104,17 +104,27 @@ export class LiveNetwork{
  heldNow(layer,tick){return (this.holds||[]).find(h=>h.layerId===layer.id&&tick>=h.from&&tick<h.until)||null;}
  effectiveTick(layer,tick){let t=tick;for(const h of this.holds||[]){if(h.layerId!==layer.id)continue;const a=Math.min(tick,h.until),b=h.from;if(a>b)t-=(a-b);}return t;}
  position(v,tick){const path=v.layer.path||[];if(path.length<2)return null;tick=this.effectiveTick(v.layer,tick);const cycle=(v.phase+tick*v.speed)%2,q=cycle<=1?cycle:2-cycle,at=q*(path.length-1),i=Math.min(path.length-2,Math.floor(at)),f=at-i,a=path[i],b=path[i+1];return{lat:a[0]+(b[0]-a[0])*f,lon:a[1]+(b[1]-a[1])*f,pathIndex:at,direction:cycle<=1?1:-1};}
- vehicle(id){return this.vehicles.find(v=>v.id===id)||null;}
+ // THE FLEET BY LINE (v2.67). Every catch, every interception forecast and the
+ // board's wait times ask "the vehicles on this one line", and each asked it by
+ // walking every vehicle in the city — inside a search that steps forward tick
+ // by tick. On a phone-speed CPU that walk was the largest piece of JavaScript
+ // in a frame. The index is rebuilt whenever the array is replaced or grows or
+ // shrinks (LIVE does both), so no caller can see a stale one.
+ index(){const vs=this.vehicles;if(this._ix&&this._ix.of===vs&&this._ix.n===vs.length)return this._ix;const byLayer=new Map(),byId=new Map();for(const v of vs){byId.set(v.id,v);const k=v.layer.id;let a=byLayer.get(k);if(!a)byLayer.set(k,a=[]);a.push(v);}return this._ix={of:vs,n:vs.length,byLayer,byId};}
+ onLayer(layer){return this.index().byLayer.get(layer.id)||[];}
+ vehicle(id){return this.index().byId.get(id)||null;}
  // Unit screen-space direction of travel at a vehicle, from the path tangent
  // around its index and the sign of the leg it is on; null on a degenerate path.
  heading(v,p,project){const path=v.layer.path||[];if(!p||path.length<2)return null;const i=Math.max(0,Math.min(path.length-2,Math.floor(p.pathIndex)));const a=project(path[i][0],path[i][1]),b=project(path[i+1][0],path[i+1][1]);let dx=(b.x-a.x)*(p.direction>=0?1:-1),dy=(b.y-a.y)*(p.direction>=0?1:-1);const L=Math.hypot(dx,dy);if(L<1e-6)return null;return{x:dx/L,y:dy/L};}
  countFor(layer){const perMin=this.ticksPerDay/(this.shiftHours*60),want=this.headwayMinutes?.[layer.mode];
   if(!want)return layer.mode==='SUBWAY'?Math.max(2,this.vehiclesPerLine):this.vehiclesPerLine;
-  const cycle=2/speedForLayer(layer,this.ticksPerDay,this.shiftHours);
+  // weather.js: a slower service keeps its timetable, so the longer cycle
+  // carries more vehicles and weather costs ride time, not waiting time.
+  const cycle=2/(speedForLayer(layer,this.ticksPerDay,this.shiftHours)*this.speedFactor);
   return Math.max(2,Math.round(cycle/(want*perMin)));}
  // The timetable's own headway on a line, in ticks — what "every N minutes"
  // means here, for anything that wants to say it out loud.
- headwayTicks(layer){const vs=this.vehicles.filter(v=>v.layer.id===layer.id);if(!vs.length)return null;return (2/vs[0].speed)/vs.length;}
+ headwayTicks(layer){const vs=this.onLayer(layer);if(!vs.length)return null;return (2/vs[0].speed)/vs.length;}
  select(id){this.selectedVehicleId=this.vehicle(id)?.id||null;return this.vehicle(this.selectedVehicleId);}
  clearSelection(){this.selectedVehicleId=null;}
   // How near counts as AT THE STOP. The window was a raw path-index distance,
@@ -130,7 +140,7 @@ export class LiveNetwork{
  // The window is SECONDS of wall time: callers still pass 2.2, and 2.2 seconds
  // is inside Loop 18's 2-8 second catch window. Ten ticks a second is flow-core's
  // TICK_MS, and it is the one rate that does not change with the day length.
- nearestTo(layer,nodePathIndex,tick,maxSeconds=2.2,direction=null){const maxTicks=maxSeconds*10;let best=null;for(const v of this.vehicles){if(v.layer.id!==layer.id)continue;const p=this.position(v,tick);if(!p||(direction&&p.direction!==direction))continue;const d=Math.abs(p.pathIndex-nodePathIndex)*this.ticksPerIndex(v);if(d<=maxTicks&&(!best||d<best.distance))best={vehicle:v,position:p,distance:d};}return best;}
+ nearestTo(layer,nodePathIndex,tick,maxSeconds=2.2,direction=null){const maxTicks=maxSeconds*10;let best=null;for(const v of this.onLayer(layer)){const p=this.position(v,tick);if(!p||(direction&&p.direction!==direction))continue;const d=Math.abs(p.pathIndex-nodePathIndex)*this.ticksPerIndex(v);if(d<=maxTicks&&(!best||d<best.distance))best={vehicle:v,position:p,distance:d};}return best;}
  // WHAT GETS A BADGE. `filter` is the camera's near-rule (camera.js's fleetRule,
  // applied in core's fleetFilter) and it decides visibility, not existence: the
  // route each hidden vehicle runs on is still drawn under it at full length, so
@@ -164,7 +174,7 @@ export class LiveNetwork{
   const n=Math.max(1,(layer.path?.length||2)-1),q=Math.max(0,Math.min(1,nodePathIndex/n));
   const targets=direction===1?[q]:direction===-1?[2-q]:[q,2-q];
   let best=null;
-  for(const v of this.vehicles){if(v.layer.id!==layer.id)continue;
+  for(const v of this.onLayer(layer)){
    const cur=(v.phase+tick*v.speed)%2;
    for(const t of targets){let d=(t-cur)%2;if(d<0)d+=2;const dt=d/v.speed;if(best===null||dt<best)best=dt;}}
   return best===null?null:Math.round(best);}
@@ -178,7 +188,7 @@ export class LiveNetwork{
  // crowd rule could make that a map; the lines your job can use fill the
  // budget first, so what is labelled is what you can catch. No budget by
  // default: the declutter gate drives draw() directly and asserts the pure rule.
- draw(ctx,tick,project,dpr=1,{filter=null,priority=null,budget=Infinity}={}){const boxes=[],dots=[];let shown=0,total=0;const items=[];
+ draw(ctx,tick,project,dpr=1,opts={}){const{filter=null,priority=null,budget=Infinity}=opts;const boxes=[],dots=[];let shown=0,total=0;const items=[];
   for(const v of this.vehicles){if(!v.layer.visible)continue;const p=this.position(v,tick);if(!p)continue;total++;if(filter&&!filter(p.lat,p.lon,v.layer,v))continue;shown++;const selected=v.id===this.selectedVehicleId;items.push({v,p,q:project(p.lat,p.lon),selected,rank:selected?3:(priority?priority(v.layer,v)||0:0)});}
   items.sort((a,b)=>b.rank-a.rank||(a.v.id<b.v.id?-1:a.v.id>b.v.id?1:0));
   const gap=1*dpr,hits=(b)=>boxes.some(o=>b.x<o.x+o.w+gap&&o.x<b.x+b.w+gap&&b.y<o.y+o.h+gap&&o.y<b.y+b.h+gap);
@@ -188,16 +198,36 @@ export class LiveNetwork{
   // nearly the same spot — painted in rank order the dot landed on top of the
   // label it had just yielded to (a 2 at Töölö with a hole in it, live on
   // v2.34). Two passes keep every dot visible at its edge and every label whole.
+  // VEHICLES, NOT LABELS (v2.50). A badge was a label with a nose; the board
+  // read as text before it read as trams. Each is now a body along its own
+  // heading — two cars for a tram, three for the metro — with the line number
+  // upright on it, and the box the declutter pass keeps apart is the TURNED
+  // body's bounds, so a tram going north takes the room a tram going north
+  // takes. `lit` rings the ones you could board this second (route-choice.js
+  // says which), because a tap on one of them is how you catch it now.
+  const lit=opts?.lit||null,now=opts?.now??0;
   const badges=[];
-  for(const it of items){const{v,q,selected}=it,w=(selected?29:24)*dpr,h=(selected?18:14)*dpr,box={x:q.x-w/2,y:q.y-h/2,w,h};
-   if(boxes.length>=budget||hits(box)){const r=4*dpr;dots.push({x:q.x-r,y:q.y-r,w:r*2,h:r*2,line:v.layer.name,id:v.id,rank:it.rank,colour:v.layer.colour,cx:q.x,cy:q.y,r});continue;}
-   box.line=v.layer.name;box.id=v.id;box.rank=it.rank;boxes.push(box);badges.push({it,box});}
-  for(const d of dots){ctx.fillStyle=d.colour;ctx.strokeStyle='#fffdf7';ctx.lineWidth=1.5*dpr;ctx.beginPath();ctx.arc(d.cx,d.cy,d.r,0,Math.PI*2);ctx.fill();ctx.stroke();}
-  // A NOSE on every badge, pointing the way the vehicle is going. A CATCH only
-  // lights for a vehicle heading your way, and a rectangle cannot say which way
-  // that is; a player watching the right line go the wrong way could not tell
-  // it from the one they wanted. The nose is the badge's own colour inside the
-  // same hard line, on the leading edge, from the path's tangent at the vehicle.
-  for(const {it,box} of badges){const{v,q,selected}=it;const nose=this.heading(v,it.p,project);ctx.fillStyle=v.layer.colour;ctx.strokeStyle=selected?'#17242b':'#fffdf7';ctx.lineWidth=(selected?4:2)*dpr;ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,3*dpr);if(nose){const nx=nose.x,ny=nose.y,px=-ny,py=nx,L=5*dpr,cx=q.x+nx*(Math.abs(nx)>Math.abs(ny)?box.w/2:box.h/2),cy=q.y+ny*(Math.abs(nx)>Math.abs(ny)?box.w/2:box.h/2);ctx.moveTo(cx+px*4*dpr,cy+py*4*dpr);ctx.lineTo(cx+nx*L,cy+ny*L);ctx.lineTo(cx-px*4*dpr,cy-py*4*dpr);}ctx.fill();ctx.stroke();if(selected){ctx.strokeStyle='#fffdf7';ctx.lineWidth=1*dpr;ctx.stroke();}ctx.fillStyle='#fff';ctx.fillText(v.layer.name,q.x,q.y+.5*dpr);}
+  for(const it of items){const{v,q,selected}=it,metro=String(v.layer.mode||'').toUpperCase()==='SUBWAY',nose=this.heading(v,it.p,project)||{x:1,y:0};
+   const L=(metro?30:24)*(selected?1.3:1)*dpr,W=(selected?14:11)*dpr,ang=Math.atan2(nose.y,nose.x),c=Math.abs(Math.cos(ang)),sn=Math.abs(Math.sin(ang));
+   const w=c*L+sn*W,h=sn*L+c*W,box={x:q.x-w/2,y:q.y-h/2,w,h};
+   // v2.60, THE QUIET MAP: a vehicle on a line that is not yours right now
+   // (`dim`) never takes a badge — it is a small faint dot, so the board reads
+   // as YOUR lines first. The lit one and the one you are on are never dimmed.
+   const faint=!!(opts?.dim?.(v.layer)&&!selected&&!lit?.has(v.id));
+   if(faint||boxes.length>=budget||hits(box)){const r=(faint?2.6:4)*dpr;dots.push({x:q.x-r,y:q.y-r,w:r*2,h:r*2,line:v.layer.name,id:v.id,rank:it.rank,colour:v.layer.colour,cx:q.x,cy:q.y,r,wanted:box,faint});continue;}
+   box.line=v.layer.name;box.id=v.id;box.rank=it.rank;box.cx=q.x;box.cy=q.y;boxes.push(box);badges.push({it,box,metro,L,W,ang});}
+  for(const d of dots){ctx.globalAlpha=d.faint?0.45:1;ctx.fillStyle=d.colour;ctx.strokeStyle='#fffdf7';ctx.lineWidth=(d.faint?1:1.5)*dpr;ctx.beginPath();ctx.arc(d.cx,d.cy,d.r,0,Math.PI*2);ctx.fill();ctx.stroke();}ctx.globalAlpha=1;
+  for(const {it,box,metro,L,W,ang} of badges){const{v,q,selected}=it,on=lit?.has(v.id);
+   if(on){const pulse=0.5+0.5*Math.sin(now/180);ctx.strokeStyle=`rgba(226,104,60,${(0.55+0.45*pulse).toFixed(2)})`;ctx.lineWidth=(2+2*pulse)*dpr;ctx.beginPath();ctx.arc(q.x,q.y,(L/2+6*dpr)+pulse*3*dpr,0,Math.PI*2);ctx.stroke();}
+   ctx.save();ctx.translate(q.x,q.y);ctx.rotate(ang);
+   const cars=metro?3:2,gap=1.4*dpr,cl=(L-gap*(cars-1))/cars;ctx.fillStyle=opts?.halted?.(v.layer)?'#b8c2c6':v.layer.colour;/* v2.69: a held line's vehicles go grey with it (art bible) */ctx.strokeStyle=selected?'#17242b':'#fffdf7';ctx.lineWidth=(selected?3:1.6)*dpr;
+   for(let k=0;k<cars;k++){const x0=-L/2+k*(cl+gap),front=k===cars-1;ctx.beginPath();
+    // the leading car has the round nose; the rest are boxes on the same rail
+    if(front)ctx.roundRect(x0,-W/2,cl,W,[2*dpr,W/2,W/2,2*dpr]);else ctx.roundRect(x0,-W/2,cl,W,2*dpr);ctx.fill();ctx.stroke();}
+   if(selected){ctx.fillStyle='#ffe28a';for(let k=0;k<cars;k++){const x0=-L/2+k*(cl+gap);ctx.fillRect(x0+cl*0.2,-W*0.18,cl*0.6,W*0.36);}}
+   // rush.js: a FULL vehicle carries its crowd — heads pressed to every window
+   else if(opts?.full?.(v)){ctx.fillStyle='rgba(15,20,24,0.8)';for(let k=0;k<cars;k++){const x0=-L/2+k*(cl+gap);for(let j=0;j<3;j++){ctx.beginPath();ctx.arc(x0+cl*(0.22+0.28*j),((j%2)?-1:1)*W*0.14,1.6*dpr,0,Math.PI*2);ctx.fill();}}}
+   ctx.restore();
+   ctx.lineJoin='round';ctx.lineWidth=3*dpr;ctx.strokeStyle='rgba(15,20,24,0.85)';ctx.strokeText(v.layer.name,q.x,q.y+0.5*dpr);ctx.fillStyle='#fffdf7';ctx.fillText(v.layer.name,q.x,q.y+0.5*dpr);}
   ctx.restore();this.lastShown=shown;this.lastTotal=total;this.lastBadges=boxes.slice();this.lastDots=dots.slice();return boxes.concat(dots);}
 }

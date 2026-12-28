@@ -9,7 +9,7 @@ import {LiveNetwork} from '../js/live-network.js';
 import {TransitLayers} from '../js/transit-layers.js';
 const pack=JSON.parse(fs.readFileSync(new URL('../cities/helsinki.json',import.meta.url),'utf8')),city=buildRealHelsinki(pack);
 const centre=routeChoices(city,'rautatientori','hakaniemi',3);assert.ok(centre.length>=1,'centre leg exposes a fixed HSL choice');assert.ok(centre.some(x=>x.kind==='direct'),'Rautatientori → Hakaniemi has a direct service choice');
-const harbour=routeChoices(city,'lansiterminaali','toolontori',3);assert.ok(harbour.length>=1,'harbour leg exposes route guidance');
+const harbour=routeChoices(city,'lansiterminaali','ooppera',3);assert.ok(harbour.length>=1,'harbour leg exposes route guidance');
 for(const c of [...centre,...harbour]){assert.ok(c.legs.length>=1&&c.legs.length<=2,'choice is direct or one transfer');for(const l of c.legs)assert.ok(['tram','metro'].includes(l.line.mode),'choice uses real fixed transit');}
 assert.ok(servicesAt(city,'rautatientori').length>=3,'central station exposes multiple services');
 const flow=createFlow({city,seed:7,days:1,demand:null}),challenge=new DeliveryChallenge(flow,()=>{});challenge.start();
@@ -99,3 +99,67 @@ console.log(`route choices: centre ${centre.length}, harbour ${harbour.length}; 
   }
   console.log(`deadlines: ${DEADLINE_GRACE}x the real trip plus a grace; a bad estimate falls back`);
 }
+
+// ---- the plans a parcel may ride, chosen BEFORE the top three (v2.45) -----
+//
+// The panel took the network's three best plans and let the cargo rule refuse
+// the tap. Playing the upcoming dailies found a fragile job at Kamppi whose
+// three best plans were all metro: every lit CATCH was refused and no tram was
+// ever offered, so a sensible player stood still for 2,800 ticks. The CONTROL
+// is what keeps this honest — the unfiltered plans there must still contain
+// the metro, or the check below would pass on a network that had simply
+// stopped offering it.
+{const {allowFor}=globalThis.__tmRouteChoiceCore;const {CARGO}=await import('../js/deliveries.js');
+ const raw=routeChoices(city,'kamppi','sornainen',3);
+ assert.ok(raw.some(c=>c.legs.some(l=>l.line.mode==='metro')),'control: Kamppi → Sörnäinen offers the metro to a parcel that may take it');
+ const fragile=routeChoices(city,'kamppi','sornainen',3,allowFor(CARGO.fragile));
+ assert.ok(fragile.length>=1,`a fragile parcel at Kamppi is offered a way to Sörnäinen (${fragile.length})`);
+ assert.ok(fragile.every(c=>c.legs.every(l=>l.line.mode==='tram')),'and every plan it is offered is one it may ride');
+ assert.equal(allowFor(CARGO.documents),null,'a parcel with no rule is not filtered at all');
+ // Every pair of anchors, every restricted cargo: the panel may never list a
+ // plan the catch would refuse, and filtering must happen before the cut so a
+ // restricted parcel still gets up to three plans when three exist.
+ let pairs=0,refusable=0,starved=0;const ids=city.nodes.map(n=>n.id);
+ for(const [kind,rule] of Object.entries(CARGO)){if(!rule.modes)continue;const allow=allowFor(rule);
+  for(const a of ids)for(const b of ids){if(a===b)continue;pairs++;
+   const got=routeChoices(city,a,b,3,allow);
+   if(got.some(c=>c.legs.some(l=>!rule.modes.includes(l.line.mode))))refusable++;
+   const possible=routeChoices(city,a,b,999).filter(allow).length;
+   if(got.length<Math.min(3,possible))starved++;}}
+ assert.equal(refusable,0,`no plan the cargo rule would refuse is ever offered (${pairs} pairs × restricted cargoes)`);
+ assert.equal(starved,0,'and a restricted parcel is never starved of plans the network has for it');
+ console.log(`cargo plans: ${pairs} restricted pairs checked, none refusable, none starved`);}
+// v2.62: no plan passes back through where you stand or rides past where you
+// are going. The Crown Bridges put 11 and 11H on one track in opposite orders
+// and the panel offered Kalasatama → Kruunuvuori via Pasila.
+{const ids=city.nodes.map(n=>n.id),span=(leg,node)=>{const n=leg.line.nodes,a=n.indexOf(leg.from),b=n.indexOf(leg.to),i=n.indexOf(node);return i>=0&&i>Math.min(a,b)&&i<Math.max(a,b);};
+ let loops=0,pairs=0,example='';
+ for(const a of ids)for(const b of ids){if(a===b)continue;pairs++;
+  for(const c of routeChoices(city,a,b,999)){const on=l=>{const n=l.line.nodes,i=n.indexOf(l.from),j=n.indexOf(l.to);return n.slice(Math.min(i,j),Math.max(i,j)+1);};
+   const bad=c.legs.some(l=>span(l,a)||span(l,b))||(c.legs.length===2&&on(c.legs[0]).some(n=>n!==c.transfer&&on(c.legs[1]).includes(n)));if(bad){loops++;example||=(`${a}→${b}: ${c.legs.map(l=>`${l.line.label} ${l.from}→${l.to}`).join(', ')}`);}}}
+ assert.equal(loops,0,`a plan covers ground twice (${loops}; e.g. ${example})`);
+ let pointless=0;for(const a of ids)for(const b of ids){if(a===b)continue;for(const c of routeChoices(city,a,b,999))if(c.kind==='transfer'){const n=c.legs[0].line.nodes,i=n.indexOf(a),j=n.indexOf(b);if(i>=0&&j>=0)pointless++;}}
+ assert.equal(pointless,0,`a transfer starts on a line that already goes there (${pointless})`);
+ const k=routeChoices(city,'kalasatama','kruunuvuori',3);
+ assert.ok(k.length&&k[0].kind==='direct','Kalasatama → Kruunuvuori leads with the direct Crown Bridge tram');
+ console.log(`loops: ${pairs} anchor pairs, no plan passes its own ends`);}
+// v2.62: mid-delivery, the panel does not offer a plan back through a stop this
+// delivery has already stood at — and never goes empty because of it.
+{const through=(c,n)=>c.legs.some(l=>{const s=l.line.nodes,i=s.indexOf(l.from),j=s.indexOf(l.to),k=s.indexOf(n);return k>=0&&k>=Math.min(i,j)&&k<=Math.max(i,j);});
+ // Over EVERY pair and every stop a free plan passes through (v2.64: the named
+ // Sörnäinen → Ooppera → Meilahti case went when HSL rerouted tram 4, so the
+ // check no longer depends on which routes the feed has this month): avoiding
+ // that stop takes it out of the plans whenever the network has another way.
+ let cases=0,leaks=0,leak='';
+ for(const a of city.nodes)for(const b of city.nodes){if(a===b)continue;const free=routeChoices(city,a.id,b.id,3);
+  for(const z of new Set(free.flatMap(c=>c.legs.flatMap(l=>{const s=l.line.nodes,i=s.indexOf(l.from),j=s.indexOf(l.to);return s.slice(Math.min(i,j),Math.max(i,j)+1);}))))
+   {if(z===a.id||z===b.id)continue;const back=routeChoices(city,a.id,b.id,3,null,new Set([z]));const alt=routeChoices(city,a.id,b.id,999).some(c=>!through(c,z));
+    if(!alt)continue;cases++;if(back.some(c=>through(c,z))){leaks++;leak||=`${a.id}→${b.id} avoiding ${z}`;}}}
+ assert.ok(cases>50,`control: plenty of plans pass a stop that has a way round (${cases})`);
+ assert.equal(leaks,0,`having come through a stop, no plan goes back through it when another way exists (${leak})`);
+ const k=routeChoices(city,'hakaniemi','kruunuvuori',3,null,new Set(['kalasatama']));
+ assert.ok(k.length&&!k.some(c=>through(c,'kalasatama')),'having come from Kalasatama, Hakaniemi → Kruunuvuori takes 12, not the metro back');
+ let emptied=0;for(const a of city.nodes)for(const b of city.nodes){if(a===b)continue;const all=routeChoices(city,a.id,b.id,3);if(!all.length)continue;
+  for(const x of city.nodes)if(x!==a&&x!==b&&!routeChoices(city,a.id,b.id,3,null,new Set([x.id])).length)emptied++;}
+ assert.equal(emptied,0,'avoiding a stop never leaves a leg with no plan at all');
+ console.log('avoid: a delivery does not go back through where it has been');}

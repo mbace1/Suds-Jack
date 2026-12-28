@@ -4,6 +4,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Projects
 
+**Owner direction, 2026-09-26 — the workshop as one evolving game.** In their words:
+
+> *"We are the game that feels evolving.*
+> *Toko Move turns into Piritori stories or a kids game depending on the user.*
+> *Toko Drop explores all of gaming through the twin sticks and is more like a
+> curated history lesson that takes us through multiple games.*
+> *The proportions of Toko are right but we should explore many colors and
+> alternative ways of video behavior."*
+
+Read with the goal set the same day — *"export cool MP4s that work as marketing
+for Toko and the games"*. Where each part lives: Toko Move → `toko-move/ROADMAP.md`;
+Toko Drop → `TOKO_DROP_ROADMAP.md`; Toko's colours and video behaviour →
+`toko-live/LEVELS.md` (and `toko/BRAND.md` §2c, which already allows every
+carrier colour and "other colours for a context or a mood"). Each is a direction,
+not a spec: the lanes turn it into a design their owner signs off before building.
+
+
+### Toko Drop 2.0 (`toko-drop-2/`) — the release candidate, ACTIVE
+**Read `toko-drop-2/CLAUDE.md`, `AGENTS.md` and `DESIGN.md` first.** 2.0 ships from `gh-pages` (live at `/Suds-Jack/toko-drop-2/`). This folder on `main` is its reconciled copy, from v155 on: ship by PR into `gh-pages`, then bring the folder back here in the same session. It is designed through the Sakurai skill (`.claude/skills/sakurai`). Classic `toko-drop/` is not the ship target.
+
 ### The arcade — `index.html` + `hub/`
 The landing page: **every playable thing in the repo on one page**, each cabinet with a
 **Play** link and a **Feedback** button. Vanilla ES modules, no build step, no image
@@ -1162,6 +1182,17 @@ so rivals are previewed from the top of the phase. The rewrite is **proven faith
 seam in the old order and the brain's scoring is untouched. Two owner directives are
 recorded in `MST_PARITY.md` §4: Blender iso facings before the Piritori move (no Blender
 here, not acted on), and rot.js FOV only / skip PathFinding.js — **taken in v40**.
+**RULE PROFILES — TURF is also Piritori's Option A** (v43). `js/rules.js`
+holds profiles an encounter opts into with `rules: 'piritori-c11'`: armour,
+brace and bandage verbs, edge cover (`[x, y, 'north']`), supercover sight with
+bodies blocking, no momentum or drops, Piritori's LCG dice, and frozen plans
+(a broken plan holds whole). piritori-eden vendors this engine pinned
+(`web/vendor/turf`, `web/tools/vendor-turf.mjs`) and holds it to the same
+battle request as its C line. **The promise is that TURF's own game cannot
+see any of it**: no `rules` means no profile field in the state and every old
+path — `balance.mjs` must read bit-identical and `test/rules.mjs` asserts the
+rest. A rule a profile needs is a switch read where that rule forks, never a
+second engine; the rival brain is deliberately NOT a switch.
 **Line of sight is recursive shadowcasting** (rot.js's algorithm ported into `grid.js`,
 no dependency; BFS movement untouched), shipped as the **MUTUAL** rule: A sees B iff B sees
 A. Raw shadowcasting is asymmetric (4,887 of 81,810 tile pairs across the boards) and so,
@@ -1203,6 +1234,84 @@ runs (whose command it is comes from the actor in the entry, since `state.turn` 
 flipped). `summarise()` is pure, its `headline` ranks quitting above losing on purpose, and
 `__turf.play.report()` prints it. No upload, no dashboard, no consent prompt — there is
 nothing to consent to.
+**NO CARDBOARD, AND METAL SLUG TACTICS' TECHNIQUE ON THE WHOLE BOARD** (v45,
+owner: *"get rid of the cardboard part of the player characters ... a huge leap
+into the visuals, more Metal Slug Tactics look that was in the art bible"*). The
+bible is ART_REQUEST §2: a hard outline carrying the silhouette, flat fills with
+no soft edges, a real pixel grid. **The cardboard** was v38's kraft extrusion and
+its resting 0.42 rad turn; yaw is zero everywhere now and the edge is never
+drawn (the standee keeps the mechanism behind a `thickness` of 0) — hop, lean,
+lunge and the death fall stay, because those are motion. **`js/mstcut.js`** is
+pure and re-cuts every plate at load onto a **58px figure grid** (`MST_H`),
+chosen off a contact sheet (`tools/mst-sheet.html`) rather than guessed: 29px is
+the board's own grid and collapses a face (§2.4's rejection, again), 87px is
+just the plate with an outline. Median sampling (a mean smears the plates' own
+line art into every fill), MAXIMIN-seeded k-means to 18 bands (quantile seeds
+ate every white trainer), hard alpha, a closed 1px outline. **Props are cut at
+the figures' density** (`MST_DENSITY`, 2 cut px per board px) so a bin and the
+man beside it share one grid, with a lower coverage threshold because a
+bicycle's spokes never reach half a pixel. **The board**: the plate had a 55-85%
+black scrim over the whole photograph and every tile a near-black outline —
+most of why the yard read as murk — so the scrim is 18-42% and the grid a light
+hairline; the plate is **cut too** (`flattenImage`: median denoise, 28 bands
+fitted to itself, a value lift, two 3x3 majority passes, because the first cut
+was a speckle no majority filter could touch) **in a module Worker**
+(`platecut.js`, ~1.2s desktop, seconds on a phone — never on the main thread),
+the photograph staying up until the cut arrives. The role glyph moved off every
+figure's chest onto a **nameplate** (dark frame, faction cap, HP ticked per
+point). It is a switch — `Look` on the title, `?figures=painted`, stored as
+`turf.figures` — because a style toggle is a comparison. **The ceiling is
+named**: an algorithm cannot decide an eye is one dark pixel, so `js/mstart.js`
+maps a plate to a **hand-authored** sprite the board then draws instead of the
+cut, `tools/mst-export.mjs` writes native scaffolds and `--check`s a delivery
+with `mstProblems` (the one definition the gate also uses), and
+**`CODEX_BRIEF.md`** is the work order. `test/png.mjs` reads PNGs in bare node so
+the gate holds all 32 real plates to the bible and asserts the highlights
+survive against the draft that lost them.
+**THE READING IS ON THE SCREEN, AND A RELEASE PIN LIVES IN ONE FILE** (v44).
+v41 built the instrument that answers GDD §9's exit criterion and then put the
+answer behind `__turf.play.report()` in a **console** — and this game is played
+on a phone. A reading nobody can reach is a reading that does not exist, and it
+went unnoticed for two versions because a console works perfectly on the machine
+the code is written on. `reportLines`/`reportText` are PURE, so `smoke.mjs`
+asserts the **wording** in bare node the way it already asserted the numbers:
+two lines are written so they cannot be read as a score (closing under fire is
+usually correct; a declined skill may be a weak skill), and a report that blames
+the player for the board is a worse instrument than none. The card is **closed
+by default and one line tall** — the result screen already gates Continue behind
+the skill pick, and a report about legibility that pushes that button below the
+fold would be its own joke — and it is on the **title screen too**, which is the
+only place a QUIT can ever be read, since a closed tab files its record on
+`pagehide` and by the next visit there is no result screen left. One folding
+(`sessionSummary`) serves the card and the console, so they cannot give two
+answers about one session. **`summarise()` was left alone**: its "too few plays"
+headline is right for an instrument with a sample and reads as a shrug at the
+block you just finished, so the card substitutes *"one block in — the numbers
+below are real, the pattern is not yet"* and the gate asserts the instrument's
+own wording is unchanged. **Copy, then paste** is the whole point — one session
+on a sofa becoming readable by somebody who was not holding the phone — with a
+selected `<textarea>` fallback where the clipboard is gated.
+**Four faults, and only one of them a gate could have found.** The pad's default
+A press is `buttons[0]`, so a toggle above Continue silently made A *open the
+report* instead of starting the next block, and the Copy button — enabled, in a
+**collapsed** body — was in the list too: `menuButtons()` now drops anything with
+no client rects (`offsetParent` is always null on a `position: fixed` overlay,
+kindling's trap) and sorts `data-secondary` last. The other three came off
+**screenshots**: the headline read `1 time(s)`; the card counted ITSELF as an
+affordance, so `report` appeared in its own *offered and never used* list — the
+card telling you, in the card, that you had not opened the card, which is
+anim.js's stay-outside-what-you-watch rule applied to the instrument; and the
+two-column grid on a 390px phone wrapped every reading to three lines beside a
+one-word label, so under 430px the label sits above its value. A fifth was the
+fold itself: de-duplicating on `at|type|encounter` **drops a real play** when two
+blocks file in the same millisecond, and the key carries the record's own numbers
+now. **And the title screen said `v42` while VERSIONS.md said `v43`** — a release
+pin is a number, so it lives in ONE file (slaykallio paid for this twice).
+`VERSION` is one constant in `main.js`, written into the title at boot, with a
+gate failing when it disagrees with the log's top entry and a second failing if a
+literal version reappears in the markup. Nothing caught the drift before, because
+nothing was looking. Balance reads bit-identical, which is the only claim worth
+making about a change that adds a panel.
 **IMPACT — A BLOW SAYS HOW HARD IT WAS** (v42, `MST_PARITY` §2.7 closed). Through v41 a
 hit was a white flash and a number; both say a hit HAPPENED and neither says how hard.
 `js/impact.js` is the spec, and it is **pure** — no DOM, no clock — so every tier, curve
@@ -1775,8 +1884,8 @@ a "never stops climbing" check counted frame-to-frame jitter at equilibrium.
 `window.__fs` is the seam the browser gate drives (`debug.step(seconds, input)` advances
 the game off the wall clock, since a sandbox with no GPU renders this at a handful of
 frames a second — the same discipline `sudsjack/` and `slaykallio/` use).
-Gates: `node flowsnow/test/core.mjs` (90 checks),
-`NODE_PATH=$(npm root -g) node flowsnow/test/smoke.cjs` (41) and
+Gates: `node flowsnow/test/core.mjs` (144 checks),
+`NODE_PATH=$(npm root -g) node flowsnow/test/smoke.cjs` (46) and
 `NODE_PATH=$(npm root -g) node flowsnow/test/playthrough.cjs` (9), plus the
 cabinet in `node test/hub-smoke.cjs`. **`smoke.cjs` proves the INTERFACE and
 `playthrough.cjs` proves the MOUNTAIN** — the same split eeri has, and for the
@@ -2001,17 +2110,31 @@ the grab off the toast, not off the rider.** The figure is ~90 px tall with a
 scarf across half of it; four angles at 3.4 m tell the grabs apart cleanly and a
 chase camera is not one of them — v5's crevasse and v7's trench for the third
 time, so it is recorded rather than tuned.
-**v6 through v9 are authored and NOT deployed** (2026-09-18 / 09-20 / 09-21):
-the branch carries all four and `gh-pages` still serves v5.
-**And the card had not moved for any of them**: the cabinet's note still read
-v5 and its controls had neither the glance nor the air, so the first deploy
-of v9 would have put the new game under the old card. Found by building the
-deploy script, which now refuses exactly that, and `core.mjs` asserts it on
-every edit. **The next deploy is a button** (see the arcade section:
-`scripts/deploy-game.mjs`, `flowsnow-deploy.yml`), rehearsed locally against
-the live site: v5 → v9, games.js 106 → 107, worker 106 → 107, twenty files of
-which seven are outside `flowsnow/` — the same seven every hand deploy
-touched — and the page's diff is one line instead of v5's 129.
+**THERE WERE THREE FLOWSNOWS AND v10 IS THE ONE** (2026-12-28). Another session
+built v6-v8 straight on `gh-pages` (paper lanterns, pines and cabins, a drop in, a
+close seat, Toko at the table) while this branch wrote its own v6-v9, and `main`
+still carried September's game: Eeri's and Slay Kallio's disease in a third
+project, with 6, 7 and 8 each meaning two different games. Merged by kind against
+the content ancestor (live v5, `753b3d4c3`) with `git merge-file`, live first.
+**v8 is the base wherever the two disagreed on what a player sees**: its two
+playtesters said "lovely, and slow, and empty, and where did my rider go", and
+nobody has ever played the branch's v9. `VERSIONS.md` keeps both histories.
+- **The seat is v8's and CARRIED WITH the rider**: an exp-lerp chasing a thing
+  that does 25 m/s settles four metres further back, which is where the rider
+  went. Only the turn may lag. It lives in the pure `Rig`, so bare node holds it.
+- **Nobody gets parked.** A bot stopped dead at 1,494 m on live v8 and stayed for
+  an hour: 1.8 degrees of slope against 1.6 of friction. Under 4 m/s the rider
+  skates AND points the board downhill; pushing alone left 589 of 707 standing
+  starts creeping along the hill, because a board across the slope only creeps.
+- **The snow shader writes straight to the screen**, so no tone mapping reaches it
+  and anything over 1 clips: the couloir at noon was a white sheet. `shoulder()`.
+- **A flake asks for the ground only when it could have reached it** (`clear` in
+  `particles.js`): `height()` is 3 us and there are two thousand of them.
+**v10 is authored and NOT deployed.** `flowsnow/TWO.md` is the 2.0 design and
+`flowsnow/two/` its 600 m slice, unlinked, for the owner to play and judge.
+**The deploy is a button** (see the arcade section: `scripts/deploy-game.mjs`,
+`flowsnow-deploy.yml`), which GitHub only shows once the workflow is on `main`.
+It has not been rehearsed against v8's site.
 **Never verified live from a session.** The agent proxy refuses `github.io`, so the
 Pages run concluding `success` is the only evidence the deploy has — the cabinet and a
 run from the title into gameplay still want a human's eyes on the real URL.
@@ -2124,6 +2247,59 @@ crabbed sideways down the flats at 60 km/h with the driver doing nothing — `ya
 increases to the right while a rotation about +y turns the nose left, so the torque picks
 up a minus on the way into this convention. And `yaw = Math.PI` faces +z, not -z, so the
 whole field spawned backwards. All four are commented at the site.
+**And two more that survived to v11, found by LOOKING at a carve shot**, not by any
+number: the mesh took `+yaw` (so it turned opposite to the physics and the camera — at a
+heading of 20 degrees the car sat 40 off its own path, nose swinging OUT of every
+corner), and the pads' feet were placed `pos + forward*z` while the kit and every moment
+put the nose at -z (front pads reading the ground behind the car; self-consistent, so
+nothing diverged, but every crest unloaded the wrong end first and the car rode nose-up
+down the grade). `pose()` takes `-yaw` and the pads `- forward*z` now. A third: the pad
+damper used ABSOLUTE vertical velocity, so on the 4.5% grade — where the ground falls
+away at ~2 m/s — it pulled every pad off the sand and the v10 car was airborne half the
+time on the dune flats. It damps `vel.y - gRate` (the ground's own rate under that pad).
+
+**The carve (v11, owner: "the feel is comparable to carving in powder").** The sled
+BANKS into a turn — each pad's rest height offset by the bank (`bank`/`bankSteer`,
+lagged `bankLag`) — and bank INTO the steer is the EDGE: up to
+`edge` 38% more grip, with the lowered pads digging in (`edgeDig`). The runners PLANE
+(`plane`: sink falls as the square root of speed from `planeMin` to `planeFull`), each
+pad PLOUGHS by its own sink x speed (`plow`) plus a load-scaled `wallow`, and the lateral
+forces roll the body out about `rollArm`. `rest` is 0.75 m (2.6 floated the old kit two
+metres up). The synchronous ladder (3 s of sim a phase, NOSE on dune): quarter lock
+0.37 g at 0.7 m/s slip, half 0.71 g at 1.4, full 1.07 g sliding at 10.6. The camera is a
+formula chase seat (`SEATS[0]`: 8.6 m back, 2.35 up, FOV 60 opening with speed, rolled
+into the bank); `SEATS[1]` is the old high seat, swapped by C / RB / the CAM chip and
+remembered (`powderCam`). The CAM chip answers `touchend`/`pointerup`, since `input.js`
+cancels every touchstart for the sticks.
+**v12, the owner's correction: "more like the reference concept art than actual formula
+cars ... the formula reference was only to high octane racing with miniscule movements
+at high speed and more snowboarding like at lower speeds. It's a rocket sled."** So the
+kit (`craft.js`) is the `ref/` plates' ROCKET SLED: a lofted cream fuselage from a chrome
+nose cone, a bubble canopy, the hull pinched open behind the cockpit on a machinery bay
+(the livery paints that stretch dark, so the pinch reads as a hole), the accent on the
+lower half with a flaked edge, rust, flank roundels, and chrome cans the size of the
+cockpit — NOSE: two either side of the nose with open fans plus two burning-only
+sustainers at the tail; AFT: two off the rear hub, bores to the camera. No pods: the
+cushion is invisible as on every plate, and `posePods` only lays its glow on the sand.
+The livery canvas is painted nose-at-top with `flipY = false` — flipped, the bay's dark
+band landed a metre forward. Under the 9,000-triangle ship budget (8.9k / 7.8k). **The
+feel** is measured by `test/ladder.mjs` (speed x lock in SIM time, rocks cleared, on
+the flats — on the rift floor half the mid-speed runs hit the wall and read as a
+washout): the lock shrinks as **1/v** past 20 m/s (`lockRef`/`lockMin`, because the
+yaw rate a given g needs is 1/v), the **bank depends on speed** (`bankMaxSlow` 27 deg
+to 12 m/s, blending to `bankMax` 11 by 40, the lean reading the STICK), and
+`rearCircle` 0.14 — at 0.28 the AFT sled slid 8-10 m/s at a QUARTER lock from 30 m/s
+up. A quarter lock at 180 km/h is now 5 degrees in 2 s on either chassis; full lock
+at 36 km/h is a 12 m carve at 26 degrees of lean.
+**A NaN is the whole frame, not a pixel** (v12, the owner's phone showed the race
+running under a blank WHITE view): the world renders into a half-float target that
+holds NaN, and bloom blurs every pixel into every other, so one NaN — here `pow()` of
+a hair-negative base in the planet's limb, which only a phone GPU produced — becomes
+the picture (white on mobile, black on desktop). A SANITISE pass after the scene
+render replaces NaN/Infinity before bloom, written as comparisons rather than
+`isnan()` (fast-math drivers fold it away); `test/nan.mjs` plants a NaN and fails
+without it. Any new shader: clamp a `pow()` base, and never trust a dot of unit
+vectors to stay inside [-1, 1].
 
 **The world** (`js/terrain.js`). Open, not a ribbon: `height(x, z)` is a pure function,
 and the tile meshes, the hover pads, the props and the dust all read it, so they cannot
@@ -2178,8 +2354,8 @@ what this look is made of.
 any real speed — the sticks and the pad are analog, the keyboard was not, and it was the
 keyboard the "nightmare" report came from. `input.js` **ramps the digital steer** (0.22 s
 to full lock, 0.09 s back) so a tap is a quarter turn and a hold a committed one; the
-vehicle **shrinks the lock with speed** (`speedLock`: all of it below 20 m/s, 55% at 45)
-because the sustainable yaw rate falls as 1/v; the spool is 0.75 s (idle to half thrust
+vehicle **shrinks the lock with speed** (since v12 as 1/v: all of it below 20 m/s, 40%
+at 50) because the sustainable yaw rate falls as 1/v; the spool is 0.75 s (idle to half thrust
 0.8 s, not 1.4); the camera in a slide looks **half way to the travel heading** so the
 sled slides across the frame instead of the world swinging round it; `brakeDrag` 7.
 `powder/test/keys.mjs` drives real key events: one second of A at 140 km/h is 17° of
@@ -2192,7 +2368,13 @@ exactly as CI does): `NODE_PATH=$(npm root -g) node powder/test/keys.mjs`. `driv
 `corner` are the lock ladders, `pad` and `touch` the two other input paths (stubbed pad,
 real CDP touch), `hazecheck` the with/without pixel diff, `perf2` the per-pass counts,
 `refexport` regenerates `models/reference/`, `roundtrip` loads it back. None is a gate
-yet: they print numbers for a person to read.
+yet: they print numbers for a person to read. v11 added `look` (the race through the
+game's own camera: menu, start, cruise, carve, rift, boost) and `car` (the kit on a
+turntable), both built on `__pw.debug.advance(n)`, which runs the whole race step n times
+at the sim's rate — under SwiftShader the loop gets a fraction of real time, so without it
+a shot is of a car still landing after its teleport. The wall-clock harnesses (`keys`,
+`thumbs`, `drive2`) read SLOWER in v11 because a SwiftShader frame costs ~1.8x v10's at
+low: compare their deltas within one version, never across.
 
 **The Blender pipeline (v9).** `powder/pipeline/README.md` is the contract and
 `js/models.js` **enforces** it at load: envelope (which way the ship faces is read off
@@ -2275,6 +2457,21 @@ front load digs the runners in and ploughs, which is why leaning forward through
 ground is slow. Carving *into* the roll earns extra grip (`edge`), so committing to a
 turn is rewarded.
 
+**Grooves, shadows and the ship light (v11).** A groove is a TRAIL MAP (`trench.js`): a
+render target round the player (128 m, 12.5 cm a texel on high) that every pod stamps,
+depth in R and berm in G, max-blended, scrolled by a ping-pong copy of whole texels; the
+ground shader reads it (floor darker, walls embossed toward the sun, berm lighter,
+ripples wiped). A ribbon laid over `height()` was tried first and never showed: the
+ground is drawn on a 6.25 m grid and the rendered sand sits decimetres off the height
+function between vertices. The ships never cast on the sand, because three draws a
+shadow map with the layers of the CAMERA it is rendering for and the world pass never
+sees layer 1: each ship carries shadow stand-ins (a few boxes) on `L_CAST` (layer 4),
+which `MASK_PS2` includes and the depth prepass must NOT (their boxes would punch holes
+in the HD ship); the stand-in material has no colour or depth writes. Calling
+`renderer.shadowMap.render()` directly was tried and crashes: it needs the render state
+that only exists inside `render()`. `shipLight` is an HD-only key over the camera's
+shoulder, because the route runs toward a low sun and every car you chase is backlit.
+
 **The render stack (v5, made honest in v7).** The world is PS2; the ships are not.
 Layers are `0` opaque world, `1` HD, `2` the world's transparencies (plume, scars), `3`
 sky. **The canvas is full-resolution; only the composer is 0.62x** — until v7 the canvas
@@ -2325,12 +2522,19 @@ plates, named for what they show: `sun-one`, `aft-five`, `intake-green`, `nose-g
 scheme, the gamepad second, the keyboard third.** Every controls pass measures touch
 first — the v8/v9 passes went keyboard-first because that was where the report came
 from, and the touch path had only the hidden auto-throttle fixed until `touch.mjs`
-(real CDP touch events) existed.
+(real CDP touch events) existed. **`drive2`/`corner` override `input.read`, so they
+measure the physics and cannot see ANY scheme's mapping** — `thumbs.mjs` is the
+touch pass, and it found (v10) that the stick's gate was a **circle**: x is steer and
+y is throttle on the left stick, so full lock was only reachable at y = 0, zero
+throttle. It did not cause extra oversteer (the first guess, refuted by slip 5.4 vs
+the keyboard's 5.8); it cost the **turbine**, N1 0.62 → 0.27 through a hard turn
+against the keyboard's 0.90. The gate is **square** now — axes clamp independently,
+as W and D always were — and the drawn stick follows it.
 
 **Controls.** Left stick steers and works the throttle; right stick pans the camera
 (x) and is your weight (y). Keyboard (v8): the arrow cluster **mirrors WASD** — W/Up
 throttle, S/Down brake, A/Left and D/Right steer — **Space** boost (lean back),
-**Shift** spoiler (lean forward), **Q/E** pan, F swaps the chassis on the menu, Esc
+**Shift** spoiler (lean forward), **Q/E** pan, **C** the camera seat (v11), F swaps the chassis on the menu, Esc
 pause. It used to split the arrows three ways (up/down were the weight axis, left/right
 panned the camera) and nothing did what an arrow key does in any other game.
 **Gamepad (v6)** is the scheme's natural home,
@@ -2339,7 +2543,7 @@ choice, and weight is a lean, not a button; keyboard flattens both to on and off
 `input.pollGamepad()` runs once per frame from `animate()` and feeds the SAME control
 struct as keys and glass, **merged rather than exclusive**, so a stick in one hand and
 a keyboard under the other still works: left stick steer + throttle/brake, right stick
-pan + weight, RT/LT additionally throttle/brake, A drop in, Start pause, Y swap chassis
+pan + weight, RT/LT additionally throttle/brake, A drop in, Start pause, Y swap chassis, RB the camera seat
 (buttons edge-detected in the poll, as the keyboard path does). Deadzone 0.16 with the
 remainder rescaled, so half-stick really is part power. `drawSticks()` early-returns
 while a pad is driving, so the touch overlay does not sit on top of a controller. The HUD is a telemetry cluster: N1, TGT, lateral g,
@@ -2666,10 +2870,25 @@ the ruler was wrong. That is the general shape: **a gate that certifies *works* 
 The identity of the workshop, created by **美鳥十湖** (*Toko Midori*, "The Game
 Creator") — the masked artist behind the look of every cabinet here: anarchist,
 retro, pure-gameplay, art-first, using AI out loud while shouting **GO MAKE YOUR
-OWN**. Zero dependencies, no build step, and **no image assets** — everything is
-drawn in code and the SVG logo files are *generated* from the same arcs the
-canvas strokes, so a handed-over file can never drift from what's on screen.
-**The mark is the face** (`js/face.js`): four fat round-capped arcs and two
+OWN**. Zero dependencies, no build step, and everything on screen is **drawn
+in code** — the SVG logo files are *generated* from the same outlines the canvas
+fills, so a handed-over file can never drift from what's on screen.
+**Read `toko/BRAND.md` §2c before drawing Toko anywhere** — it is the canon,
+and it moved a lot in September–October. **The face is the owner's master
+artwork** (`toko/master/`, the only images in the folder, plus his 2026-10-14
+colour references) **traced to exact outlines in `js/master.js`**; that trace
+draws the signature, the counter, the table, the lockup, the sticker sheet and
+the 3D Toko (`js/toko3d.js`: enamel by default, `style: 'clay'` for Radio
+Free's films — **clay is the house style for Toko on film**). The trace has no
+pupils, so it acts by blinking and breathing the smile. **Magenta is the
+original colour, but any of the nine carriers is still the original Toko**,
+and a carrier may carry a context or a mood — which is how the **personas**
+work (Kallio magenta, Mökki sky, Kyoto green, Tokyo purple; Toko Slomo is the
+owner's Kallio Noir version). The rule that does not move: **one face, one
+ground** — no shadow, outline or second colour inside the mark. The paragraph
+below describes `GEO`, the OLDER measurement by eye, which still draws the
+sting, the masthead and the favicon and should not be built on.
+**The mark was first measured** (`js/face.js`): four fat round-capped arcs and two
 stems, all from ONE geometry table (`GEO`) that both the canvas painter and the
 SVG emitter read. The mouth is two nested arcs opening up, **both stopping short
 of a semicircle** so the tips stand up straight and leave air under the eyes;
@@ -2682,12 +2901,13 @@ computes the slot width and fails on it. Carriers: the bare face, reversed, the
 **badge** (face on a disc — stickers, favicon, the in-game signature) and the
 **icon** (full-bleed rounded square). **Minimum 44px**; `sign()` clamps to it.
 Align to `bounds()` (the ink), never the design box — the face hangs low in it.
-**Two colours only**: black `#000000` (CMYK 0/0/0/100) and magenta `#F0027F`
+**The identity pair**: black `#000000` (CMYK 0/0/0/100) and magenta `#F0027F`
 (CMYK 0/100/0/0) — both process primaries, so it prints anywhere with nothing to
 match; white is the paper, not a colour. Magenta is 4.0:1 on black — a *mark*
-colour, never body copy. The nine-flat **sticker sheet** (`SHEET`) is the single
-documented exception and is a **print run** (badges, pins, vinyl), not a palette;
-nothing digital reaches for it.
+colour, never body copy. The nine carrier flats (`STICKER`) carry the mark on
+screens too, one at a time (§2c); what stays print-only is the nine-up
+**sticker sheet** (`SHEET`). `STICKER` is due to be reconciled against the
+owner's references (`master/README.md`), whose files win.
 The **logotype** is a condensed squarish grotesque set in three lines, tight,
 with ™ at the foot of *Games*; the lockup is face + gap + three lines with the
 logotype standing the face's height. **The real typeface is the owner's licence
@@ -2713,7 +2933,13 @@ has `hub/shell.js`'s HOME button in the opposite corner; and it navigates on
 **`pointerup` and `touchend`, never `click`**, the same trap shell.js paid for.
 Signed on `main` AND on `gh-pages`: `toko-drop/`, `paperboy/` (black-on-white
 there — magenta fights the sunny-day palette), `dropcabal/`, `hyperdagger/`,
-`flashprince/`. **`gameoflife/` is
+`flashprince/`, `slaykallio/`, `flowsnow/`, `eeri/`, `radiofree/`, `sudz/`.
+**Toko at the table** (`js/table.js`, BRAND.md §6): every signed game except
+Toko Drop seats him over the paused game instead of leaving for the arcade
+(`sign({ table: true })`, or `open:` for Hyper Dagger), a TOKO button beside
+HOME does the same under a thumb, and a game's `window.__tokoTable` gives the
+table `pause`/`resume`/`cue`/`recap` — the recap is logged locally as you leave
+(`hub/playlog-auto.js`) and is what he opens on next time. **`gameoflife/` is
 deliberately unsigned** — the room where Toko takes the mask off (a magenta
 badge would undo a zen app built to send you outdoors), and its service worker
 precaches a list scoped to `/gameoflife/` with `test/offline.cjs` asserting
@@ -3219,6 +3445,9 @@ turf/           # TURF — grid tactics, past Milestone 1. Read GDD.md first
     anim.js     # the feel layer: log-driven tweens, hit flash, damage numbers, the only rAF
     audio.js    # synthesised kit, every voice through one master gain so mute really mutes
     playlog.js  # what a PERSON did: hesitation, what went unused, lethal misreads, where they STOPPED
+    mstcut.js   # the MST cut: pixel grid, hard outline, flat bands; flattenImage + mstProblems — pure
+    mstart.js   # plate -> hand-authored pixel sprite; listed ones replace the cut (CODEX_BRIEF.md)
+    platecut.js # the plate cut, in a module Worker so a phone never freezes on it
     impact.js   # what a blow FEELS like: tier by SHARE of maxHp, trauma, punch, hitstop, SFX layers — pure
     main.js     # boot, HUD, the enemy-phase pacing loop — the only DOM-touching file
     palette.js  # Nordic rain-and-sodium, deliberately desaturated next to the arcade's neon

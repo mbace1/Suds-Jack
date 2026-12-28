@@ -58,7 +58,7 @@ server.listen(0, '127.0.0.1', async () => {
   // is the exact regression this file exists for — the first cut of this gate
   // did that and all three mutations walked past it.
   const seen = await page.evaluate(async () => {
-    const out = { banners: [], lit: [], offered: new Set(), ticks: 0 };
+    const out = { banners: [], lit: [], offered: new Set(), ticks: 0, raw: new Map() };
     const start = window.__tm.flow.clock.tick;
     await new Promise(done => {
       // At x4 the clock runs ~40 ticks a second, so a 200ms sampler sees one
@@ -69,10 +69,16 @@ server.listen(0, '127.0.0.1', async () => {
       const step = () => {
         const tm = window.__tm, tick = tm.flow.clock.tick;
         out.ticks = tick - start;
+        // v2.55: the banner reads in MINUTES now ("about 1 min ago"), so the
+        // tick a banner accuses is the game's own record of that miss — the
+        // latest one on the named line — rather than a number read off the text.
         const m = (document.getElementById('hubTactics')?.innerText || '')
-          .match(/MISSED\s+(\S+)\s*·\s*about\s+(\d+)t/);
-        if (m) { const at = tick - Number(m[2]), last = out.banners.filter(x => x.line === m[1]).pop();
+          .match(/MISSED\s+(\S+)\s*·\s*(?:~|about\s)?\s*\d+\s*min ago/);
+        const rec = m && [...(tm.catchMisses || [])].filter(r => r.line === m[1]).pop();
+        if (m && rec) { const at = rec.tick, last = out.banners.filter(x => x.line === m[1]).pop();
           if (!last || at - last.tick > 8) out.banners.push({ line: m[1], tick: at, seenAt: tick }); }
+        // the panel keeps a miss for 8 ticks only, so it is collected as it goes
+        for (const r of tm.catchMisses || []) out.raw.set(`${r.line}@${r.tick}`, { line: r.line, tick: r.tick });
         const now = [];
         for (const btn of document.querySelectorAll('#routeChoices .catchChoice')) {
           const lab = (btn.querySelector('.lineLabel')?.textContent || '').trim();
@@ -81,13 +87,19 @@ server.listen(0, '127.0.0.1', async () => {
           if (!btn.disabled) now.push(lab);
         }
         out.lit.push({ tick, lines: now });
-        if (out.ticks > 700) { done(); return; }
+        // v2.65: the board shows the three QUICKEST plans now, so fewer lines
+        // light and misses come slower — 700 ticks saw two, and the check wants three.
+        // v3.5: 1400 saw four here and TWO on a CI runner (gates run 41825136531,
+        // "only 2 judged", both judged right): a banner lives 8 ticks and the
+        // runner's frames came slower than that. Watching longer keeps the bar
+        // at three without lowering it. v3.31: 23 here, 2 on the runner again. So a
+        // slow run watches on until it has seen enough, up to four times as long.
+        if (out.ticks > 2100 && (new Set(out.banners.map(b => `${b.line}@${b.tick}`)).size >= 5 || out.ticks > 8400)) { done(); return; }
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     });
-    out.rawMisses = (window.__tm.catchMisses || []).map(m => `${m.line}@${m.tick}`);
-    return { ...out, offered: [...out.offered] };
+    return { ...out, offered: [...out.offered], rawMisses: [...out.raw.values()].sort((a, b) => a.tick - b.tick), raw: undefined };
   });
 
   const offered = new Set(seen.offered);
@@ -102,10 +114,34 @@ server.listen(0, '127.0.0.1', async () => {
   // point in the whole run" is not that test — a direction-blind tracker fires
   // for trams going the wrong way, which are never lit at all.
   const LOOKBACK = 15;
-  const unlit = seen.banners.filter(m =>
+  // A banner can only be judged if the gate was WATCHING when its catch would
+  // have been lit. v2.45 made the jobs follow the shift, and shift 1's first
+  // tram now leaves the moment the job is taken — a real miss at tick 14, with
+  // the observer's first sample at tick 16. The page was right and the ruler
+  // was blind; a miss from before the first sample is set aside and COUNTED,
+  // and enough others must still be judged that this check cannot go vacuous.
+  // And the banner's age is read against the GATE's clock, while the banner
+  // itself redraws every 250ms — ten ticks at x4, more on a slow runner — so
+  // `tick - age` dates a miss LATE by however stale the banner was. On CI that
+  // moved a pre-watch miss past the first sample (4T@22, really earlier) and
+  // failed a correct page. A banner is re-dated to the panel's own record of
+  // the same line just before it; a banner with no such record (hub-tactics
+  // inventing its own) keeps the late date and is judged on it.
+  // One stale banner sampled on three frames also dates three "misses" nine
+  // ticks apart, so banners that land on the same record are one miss.
+  const STALE = 60;
+  const anchored = new Map();
+  for (const m of seen.banners) {
+    const rec = seen.rawMisses.filter(r => r.line === m.line && r.tick <= m.tick && m.tick - r.tick <= STALE).pop();
+    if (rec) { m.tick = rec.tick; anchored.set(`${rec.line}@${rec.tick}`, m); } else anchored.set(`?${m.line}@${m.tick}`, m);
+  }
+  seen.banners = [...anchored.values()];
+  const firstSample = seen.lit.length ? seen.lit[0].tick : Infinity;
+  const judged = seen.banners.filter(m => m.tick >= firstSample);
+  const unlit = judged.filter(m =>
     !seen.lit.some(s => s.tick <= m.tick && m.tick - s.tick <= LOOKBACK && s.lines.includes(m.line)));
-  ok(`every MISSED follows a catch that was lit within ${LOOKBACK} ticks (${seen.banners.length - unlit.length}/${seen.banners.length})`,
-    unlit.length === 0, unlit.map(m => `${m.line}@${m.tick}`).join(', '));
+  ok(`every MISSED follows a catch that was lit within ${LOOKBACK} ticks (${judged.length - unlit.length}/${judged.length}${seen.banners.length > judged.length ? `, ${seen.banners.length - judged.length} from before the gate was watching set aside` : ''})`,
+    unlit.length === 0 && judged.length >= 3, unlit.map(m => `${m.line}@${m.tick}`).join(', ') || `only ${judged.length} judged`);
   if (process.env.DUMP && unlit.length) for (const m of unlit) {
     const win = seen.lit.filter(s2 => Math.abs(s2.tick - m.tick) <= 40);
     console.log(`    around ${m.line}@${m.tick}: ticks ${win[0]?.tick}..${win[win.length-1]?.tick}, ${win.length} samples`);

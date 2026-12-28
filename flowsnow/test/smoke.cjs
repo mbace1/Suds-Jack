@@ -70,7 +70,7 @@ s.listen(0, '127.0.0.1', async () => {
   await p.screenshot({ path: path.join(SHOTS, 'carve.png') });
   ok('no flake sits under the snow', await p.evaluate(() => {
     const sim = __fs.sim, t = __fs.terrain; let bad = 0;
-    for (let i = 0; i < sim.count; i++) if (sim.kind[i] !== 2 && sim.pos[i * 3 + 1] < t.height(sim.pos[i * 3], sim.pos[i * 3 + 2]) - 0.05) bad++;
+    for (let i = 0; i < sim.count; i++) if (sim.kind[i] !== 2 && sim.clear[i] !== Infinity && sim.pos[i * 3 + 1] < t.height(sim.pos[i * 3], sim.pos[i * 3 + 2]) - 0.05) bad++;
     return bad === 0;
   }));
   ok('the HUD is up while riding', await p.locator('#hud').isVisible());
@@ -107,14 +107,14 @@ s.listen(0, '127.0.0.1', async () => {
     __fs.debug.hud();
     return { depth: st.depth, sink: st.sink, plane: st.plane, speed: st.speed,
       buried: t.height(st.x, st.z) - st.y, spray: st.spray,
-      hudSnow: parseFloat(document.getElementById('depth').textContent),
+      hudLights: parseInt(document.getElementById('depth').textContent, 10), lights: __fs.lights.taken,
       hudFloat: parseFloat(document.getElementById('floatFill').style.width) };
   }`;
   const pow = await p.evaluate(`(${hold})(42, 10, ${DEEP_Z})`);
   ok('off the packed line the snow is deep', pow.depth > 0.7, pow.depth);
   ok('and the board rides down inside it', pow.buried > 0.08, pow.buried);
   ok('while still planing rather than wallowing', pow.plane > 0.6 && pow.speed > 8, JSON.stringify(pow));
-  ok('the HUD reports the snow under the board', Math.abs(pow.hudSnow - pow.depth) < 0.06, `${pow.hudSnow} vs ${pow.depth}`);
+  ok('the HUD counts the lanterns taken', pow.hudLights === pow.lights, `${pow.hudLights} vs ${pow.lights}`);
   ok('and how much float is under it', pow.hudFloat > 40, pow.hudFloat);
   // A WALL is a relative claim, and that is the honest way to put it: spray comes
   // mostly from how buried the board is, and v5 deliberately made the deepest
@@ -164,6 +164,21 @@ s.listen(0, '127.0.0.1', async () => {
   ok('the snow in the air is actually drawn', paint.found && paint.live > 100 && paint.share > 0.004,
     JSON.stringify(paint));
   ok('and the plume is not the whole frame', paint.share < 0.12, `${(paint.share * 100).toFixed(1)}% of it`);
+
+  // ---- the lanterns ----
+  const lit = await p.evaluate(() => { __fs.debug.start(); const L = __fs.lights, t0 = L.taken;
+    for (let i = 0; i < 160 && L.taken < 8; i++) { const s = __fs.state, a = L.aim(s) ?? { x: __fs.terrain.lineX(s.z - 18), z: s.z - 18 };
+      let d = Math.atan2(a.x - s.x, s.z - a.z) - s.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+      __fs.debug.step(0.1, { lean: Math.max(-1, Math.min(1, d * 2.2)) }); }
+    return { t0, taken: L.taken, rising: L.risers.length, score: __fs.state.score }; });
+  ok('riding through the lanterns takes them', lit.t0 === 0 && lit.taken >= 8, JSON.stringify(lit));
+  ok('and eight of them climb away', lit.rising >= 8, lit.rising);
+  await p.screenshot({ path: path.join(SHOTS, 'lanterns.png') });
+
+  // the glance: held, the seat is downhill of the rider and looks back up
+  const gl = await p.evaluate(() => { __fs.debug.step(1.5, { back: true }); const a = __fs.debug.camera.position.z - __fs.state.z;
+    __fs.debug.step(2, {}); return [a, __fs.debug.camera.position.z - __fs.state.z]; });
+  ok('the glance looks back at your line, and lets go', gl[0] < -3 && gl[1] > 2, JSON.stringify(gl));
 
   // a pop, and a landing
   const before = await p.evaluate(() => __fs.state.airBest);

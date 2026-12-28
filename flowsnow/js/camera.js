@@ -18,19 +18,19 @@
 // `Rig.update` is the whole decision; main.js copies the answer onto a real
 // PerspectiveCamera and does nothing else.
 
-// v7's numbers, kept exactly. Everything this module adds is a term ON TOP that
-// is zero at rest, so a rider on the packed line with no drop ahead and no
-// glance over the shoulder sits precisely where v7 put them — which `core.mjs`
-// asserts, because a camera pass that quietly re-frames the ordinary case is a
-// camera pass nobody can review.
+// v8's seat, which is the one two playtesters asked for by asking where the rider
+// had gone: close, lower the faster you go, and CARRIED WITH the rider so that
+// only the turn is allowed to lag. v7 chased the rider's position instead, and
+// an exp-lerp behind a thing doing 25 m/s settles four metres further back.
 export const SEAT = {
-  dist: 6.2, distSpeed: 0.11,
-  height: 2.3, heightSpeed: 0.035,
-  ahead: 5.0, aheadSpeed: 0.12,
-  fov: 60, fovGain: 16, fovSpan: 28,
-  clear: 1.4,                 // never closer than this to the ground
-  headLag: 2.6, seatLag: 5.5, // the exp-lerp rates v7 used
-  roll: 0.05,
+  dist: 4.7, distSpeed: 0.5,       // the second of each pair is reached at full speed
+  height: 2.15, heightSpeed: -0.55,
+  tall: 1.25,                      // a phone held upright backs off a quarter
+  ahead: 5.0, aheadSpeed: 0.12, aimHeight: 1.25,
+  fov: 58, fovGain: 22, fovSpan: 28, kickFov: 9,
+  clear: 1.15, floor: 0.7,         // the seat wanted, and the seat allowed
+  headLag: 2.6, seatLag: 5.5,
+  roll: 0.09,
 
   // --- the glance over the shoulder -----------------------------------------
   // Held, not toggled, and it costs you the view ahead for as long as you hold
@@ -50,19 +50,9 @@ export const SEAT = {
   backHeight: 12,             // and well above, because a groove is read from above
   backAim: 17,                // and the aim reaches back up the hill to find it
 
-  // --- the medium ------------------------------------------------------------
-  // Deep snow throws a plume, and v6 aimed that plume UP so it would stop being
-  // thrown at the lens. Up is still in frame from a seat that sits above and
-  // behind, so the seat backs off as the board buries itself.
-  //
-  // Swept against the plume's share of the frame, same S-turn in the run-out at
-  // sink 0.58: 0/0 reads 2.58%, 1.1/0.45 reads 1.84%, 2.2/0.9 reads 1.41% and
-  // 3.5/1.6 reads 1.00%. Monotone, and 2.2/0.9 is the knee — past it the seat
-  // keeps retreating for very little. The honest reading of that number is only
-  // that the plume is pulled back rather than removed; backing a camera off
-  // shrinks everything in the frame, the plume included, and whether the run is
-  // more READABLE for it is not something a pixel count can say.
-  powderDist: 2.2, powderHeight: 0.9, powderRef: 0.45,
+  // Deep snow used to push the seat back 2.2 m so the plume would clear the lens.
+  // v8 clears the snow around the RIDER in the shader instead, which answers the
+  // same complaint without making the rider small again, so the term is gone.
 
   // --- the ground falling away: BUILT, MEASURED FOUR WAYS AND CUT -----------
   // v5 tried to make a crevasse visible with geometry (a windward ridge) and cut
@@ -105,6 +95,8 @@ export class Rig {
     this.roll = 0;
     this.back = 0;                                // 0 riding, 1 looking back
     this.first = true;
+    this.kick = 0; this.aspect = 1.6;              // a phrase of lanterns, and the frame's shape
+    this.sx = 0; this.sy = 0; this.sz = 0;        // where the rider was, to be carried by
   }
 
   update(s, t, inp, dt) {
@@ -125,16 +117,17 @@ export class Rig {
     const bk = this.first ? 1 : 1 - Math.exp(-dt * SEAT.backLag);
     this.back += ((inp && inp.back ? 1 : 0) - this.back) * bk;
 
-    const powK = clamp((s.sink || 0) / SEAT.powderRef, 0, 1);
     const sp = s.speed;
+    const fast = Math.min(1, sp / SEAT.fovSpan);
+    const tall = this.aspect < 0.8 ? SEAT.tall : 1;
 
     // the seat, riding
-    let dist = SEAT.dist + sp * SEAT.distSpeed + powK * SEAT.powderDist;
-    let height = SEAT.height + sp * SEAT.heightSpeed + powK * SEAT.powderHeight;
+    let dist = (SEAT.dist + fast * SEAT.distSpeed) * tall;
+    let height = SEAT.height + fast * SEAT.heightSpeed;
     // and the seat, glancing back: AHEAD of the rider, looking up the hill
     const b = this.back;
-    dist = dist * (1 - b) + (SEAT.backDist + sp * SEAT.distSpeed) * b;
-    height = height * (1 - b) + (SEAT.backHeight + sp * SEAT.heightSpeed) * b;
+    dist = dist * (1 - b) + (SEAT.backDist + sp * 0.11) * b;
+    height = height * (1 - b) + (SEAT.backHeight + sp * 0.035) * b;
     // `sign` is the whole glance: the seat crosses to the other side of the
     // rider and the aim crosses with it, so nothing else in here needs to know.
     const sign = 1 - 2 * b;
@@ -147,9 +140,14 @@ export class Rig {
 
     if (this.first) { this.px = px; this.py = py; this.pz = pz; }
     else {
+      // carried with the rider first; what is left to chase is only the turn
+      this.px += s.x - this.sx; this.py += (s.y - this.sy) * 0.9; this.pz += s.z - this.sz;
       const k = 1 - Math.exp(-dt * SEAT.seatLag);
       this.px += (px - this.px) * k; this.py += (py - this.py) * k; this.pz += (pz - this.pz) * k;
     }
+
+    this.sx = s.x; this.sy = s.y; this.sz = s.z;
+    this.py = Math.max(this.py, t.height(this.px, this.pz) + SEAT.floor);
 
     const fwdAim = SEAT.ahead + sp * SEAT.aheadSpeed;
     // riding, the aim runs ahead; glancing, it runs back up the hill to where
@@ -157,10 +155,11 @@ export class Rig {
     const aim = fwdAim * (1 - b) + SEAT.backAim * b;
     this.lx = s.x + this.hx * aim * sign;
     this.lz = s.z + this.hz * aim * sign;
-    this.ly = (s.y + 1.0) * (1 - b) + t.height(s.x - this.hx * SEAT.backAim, s.z - this.hz * SEAT.backAim) * b
+    this.ly = (s.y + SEAT.aimHeight) * (1 - b) + t.height(s.x - this.hx * SEAT.backAim, s.z - this.hz * SEAT.backAim) * b
       + this.hy * fwdAim * (1 - b);
 
-    this.fov += ((SEAT.fov + Math.min(1, sp / SEAT.fovSpan) * SEAT.fovGain) - this.fov)
+    this.kick = Math.max(0, this.kick - dt * 1.4);
+    this.fov += ((SEAT.fov + fast * fast * SEAT.fovGain + this.kick * SEAT.kickFov) - this.fov)
       * (this.first ? 1 : Math.min(1, dt * 4));
     this.roll = -(s.edge || 0) * SEAT.roll * (1 - b);
     this.first = false;

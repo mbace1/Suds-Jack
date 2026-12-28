@@ -143,6 +143,10 @@ export class Figure {
 
     // ---- the scarf ----
     const neck = this._neck.set(0, 1.12 - this.crouch * 0.28, 0).applyQuaternion(this.rig.quaternion).applyQuaternion(this.root.quaternion).add(this.root.position);
+    // a new run starts somewhere else, and a scarf left behind arrives as a pole
+    if (this.pts[0].distanceTo(neck) > 4) for (let i = 0; i < SCARF_N; i++) {
+      this.pts[i].set(neck.x, neck.y - i * 0.02, neck.z + i * SCARF_SEG); this.prev[i].copy(this.pts[i]);
+    }
     const wind = this._wind.set(-s.vx, -s.vy * 0.4, -s.vz).multiplyScalar(0.55);
     wind.x += Math.sin(time * 2.3) * 0.8; wind.y += Math.sin(time * 3.1) * 0.6 + 0.6;
     const sub = 2, h = dt / sub;
