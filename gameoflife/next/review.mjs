@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'fs';
 import { deflateSync } from 'zlib';
 import { setTall, Buf, W, TOP, at } from './buf.js';
 import { PLACES } from './places.js';
+import { THINGS } from './own.js';
 import { WORDS } from './words.js';
 import { POEMS } from '../js/poems.js';
 import { t, setLang } from '../js/i18n.js';
@@ -25,6 +26,7 @@ const ASK = {
 const groups = PLACES.map(p => { const s = new p.at(), b = new Buf(); for (let i = 0; i < 60; i++) s.step(1 / 30, null, () => {}); if (s.clear !== undefined) s.clear = .8; s.album?.(); s.draw(b); return { id: p.id, what: WHAT[p.id], pic: png(b, 90, 200), rows: [['name.' + p.id, 'Its name', p.name], ...SAYS[p.id].map(k => ['say.' + k, /^ice\d|bare/.test(k) ? 'What it says' : 'What to do', WORDS[k]]), ['true.' + p.id, 'The closing line', p.true]] }; });
 const used = new Set(Object.values(SAYS).flat()), missed = Object.keys(WORDS).filter(k => !used.has(k) && !['begin', 'out'].includes(k) && !/^n\d$/.test(k)); if (missed.length) throw new Error('not on the page: ' + missed);
 groups.push({ id: 'buttons', head: 'Buttons and settings', rows: [['say.begin', 'Front page', WORDS.begin], ...Object.entries(UI).filter(([k]) => k !== 'title').map(([k, v]) => ['ui.' + k, 'Almanac', v]), ...['title', 'accept', 'later'].map(k => ['nat.' + k, 'Invitation', old('nat.' + k)]), ['say.out', 'Invitation', WORDS.out]] });
+groups.push({ id: 'things', head: 'Things you saw outside', rows: Object.entries(THINGS).map(([k, v]) => ['thing.' + k, 'To choose from', v]) });
 groups.push({ id: 'invitations', head: 'Invitations outside', rows: ['day.1', 'day.2', 'day.3', 'win.1', 'win.2', 'spr.1', 'spr.2', 'sum.1', 'sum.2', 'aut.1', 'aut.2', 'eve.1', 'eve.2', 'eve.art'].map(k => ['nat.' + k, { day: 'Any time', win: 'Winter', spr: 'Spring', sum: 'Summer', aut: 'Autumn', eve: 'Evening' }[k.split('.')[0]], old('nat.' + k)]) });
 groups.push({ id: 'poems', head: 'Evening poems', rows: POEMS.map(p => ['poem.' + p.id, `${p.author}, ${p.year}`, p.body, p.source]) });
 const data = JSON.stringify({ groups, ASK }).replaceAll('<', '\\u003c');

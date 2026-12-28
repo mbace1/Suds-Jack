@@ -13,11 +13,12 @@ const FILES = {
   'icon-180.png': 'sha256-uRapHBWNahSDO3nJg6eFBbPIZJeIksewicdB+uahVAk=',
   'icon-192.png': 'sha256-hE7VspCEGGrMRjNA0GEnUcwGtEUqejhM79Y/aWuwFDQ=',
   'icon-512.png': 'sha256-OKVERJ6z2BsH73ZVUIwLYN0ezxKpoNwnBR9JaBfN4OM=',
-  'index.html': 'sha256-Pgae5cYhoyFCFWXxf8DrpvlClxPKgItwhDPGdkzC82c=',
+  'index.html': 'sha256-y5wD2fysALscuOXKuyKeRQHYjAlUL0V50pULOI4RE98=',
   'living.js': 'sha256-TcOi/vXcvA+9iLoTTAaFlcLE8DYI1ruYQgmBPj19ejo=',
-  'main.js': 'sha256-GN2vsJ7RXdilRhSyMRxviPbdBvw+BM/1weUqW0PnRzA=',
+  'main.js': 'sha256-VDzeDXn3GPk7a7EgM1H0xgAh/xQDo5ofTwA+/wIZUA0=',
   'manifest.webmanifest': 'sha256-tN4WoF1NysUmVIPFizl9tDaMaH7MriaqeIWDhmLZHuo=',
-  'music.js': 'sha256-gHMlmOEIC+eltyT/ee57xSlqv+2QdoctzjcER8RMHUw=',
+  'music.js': 'sha256-clmxjTUBefsBD/cyv+S5eKw5uTeOIAUAuY+/fqRuRKA=',
+  'own.js': 'sha256-4RTfFPOPgy2NDDcN+ZYjQnDlU4jTGtSmiEqCEpMO2dk=',
   'places.js': 'sha256-EXxSHLl8J8ZZ6rlSjZIDTxQHem9FrAhpeOXthEsJ5MI=',
   'pocket.js': 'sha256-MZh2KbUGWXjkCpit31dTmsXxQUSGybHRNhYRI6xEqbA=',
   'scenes-city.js': 'sha256-tu9s1xDirZY+B5eUWDXYQ6JKsRsDJ+OVXmWPjhur9+U=',
@@ -26,11 +27,11 @@ const FILES = {
   'scenes-quiet.js': 'sha256-hZXMCw+6c98YoEx7w1JyrbKfXTxdaIkpsm6PHk9ZmxU=',
   'scenes-slow.js': 'sha256-l6Y4YZcV2AxEBCmJcsWvklB2iKNZR5zWSHfne9mbv9Q=',
   'scenes.js': 'sha256-C6mK1lGHHAjxSnQyLerfQy3VKoQZR9IwYo7j7e52SlU=',
-  'style.css': 'sha256-g8fE0EDA/rDWUPYp+klQknI56tPKQQLXs4B9/VSP1zk=',
+  'style.css': 'sha256-xdpnmsnGDcU2mKYwi0w2EakFRpvn9rV+kdndrISAwe0=',
   'words.js': 'sha256-LoWCB0cNXEbxsxznXomCzamBMYyL1JzOK0vf6mAr1FU=',
   'world.js': 'sha256-sKqvBz7S+g/8gNeo/hezBwFkbTm06fN/AcTvszxjlwk=',
 };
-const CACHE = 'gol2-04f29f23f8';
+const CACHE = 'gol2-720c0ee85f';
 const full = f => new URL(f, location).href;
 const save = async (c, f) => { const r = await fetch(full(f), { cache: 'reload', integrity: FILES[f] }); if (!r.ok) throw new Error(f); await c.put(full(f), r); };
 async function fill() { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url)); await Promise.all(Object.keys(FILES).filter(f => !have.has(full(f))).map(f => save(c, f))); }

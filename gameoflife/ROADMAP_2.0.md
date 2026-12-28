@@ -99,9 +99,13 @@ Each needs a verb no other place has. *From* names the old piece it grows out of
 | **The swell** | steer at night by the rock of the boat alone, as Pacific navigators do. Only with someone who knows the tradition | the world, touch |
 
 ## Ideas that change the whole
-Built: the hour, the weather, memory, growing music, clips from the same code. Left:
-- **A place of your own.** After going out, choose three things you saw and the
-  game draws them as the last page of the almanac.
+Built: the hour, the weather, memory, growing music, clips from the same code, and
+- **A place of your own** (built 2026-12-28, `next/own.js`). Say yes to an outdoor
+  invitation, stay away ten minutes, and it asks once what you saw. Pick up to three
+  of eighteen things; they become a living place in your season and hour, with a line
+  of your own if you like. Each is a page at the end of the almanac (`gol2Own`, on the
+  device only). Also opened by hand from there. Adding a thing: a name in `THINGS`,
+  a spot, and a drawing.
 
 ## Order of work
 1. **Now:** twelve places, the walk, the almanac, live music. The owner plays it.
