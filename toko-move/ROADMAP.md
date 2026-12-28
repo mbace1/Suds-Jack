@@ -4,7 +4,7 @@
 
 Pick a box, choose the way, something happens, the place and the door (DESIGN.md §3). Next, in order:
 
-1. The last 10 places and the walk in the snow (13 are in since v6.12), when the pictures come (`art/ART-REQUEST-NIGHT-SNOW.md`, PR #773).
+1. ~~The places at night and in the snow.~~ Shipped: all 23 and the walk, at night in v6.11 and in the snow in v6.13 (PR #773).
 2. The bag on the long shift and the daily.
 
 ## THE BIG UPGRADES — proposed 2026-12-23, step 0 started the same day

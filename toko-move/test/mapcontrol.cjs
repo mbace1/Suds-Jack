@@ -23,6 +23,7 @@ server.listen(0, '127.0.0.1', async () => {
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 })).newPage();
+  if (process.env.SLOW) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: +process.env.SLOW });
   const errs = []; page.on('pageerror', e => errs.push(String(e).slice(0, 140)));
   const screenOf = (fn) => page.evaluate(fn);
   try {
@@ -33,7 +34,8 @@ server.listen(0, '127.0.0.1', async () => {
     const lit = () => screenOf(() => { const tm = window.__tm, k = (tm.catchables?.() || [])[0]; if (!k) return null;
       const p = tm.liveNetwork.position(k.vehicle, tm.flow.clock.tick), q = tm.project(p.lat, p.lon), c = document.getElementById('map'), r = c.getBoundingClientRect();
       return { x: r.left + q.x * r.width / c.width, y: r.top + q.y * r.height / c.height, id: k.vehicle.id, inView: q.x > 0 && q.y > 0 && q.x < c.width && q.y < c.height }; });
-    let w = null; for (let i = 0; i < 120 && !(w = await lit()); i++) { await page.evaluate(() => window.__tm.flow.runTicks(3)); await page.waitForTimeout(60); }
+    const waitLit = async () => { let k = null; for (let i = 0; i < 120 && !(k = await lit()); i++) { await page.evaluate(() => window.__tm.flow.runTicks(3)); await page.waitForTimeout(60); } return k; };
+    let w = await waitLit();
     ok('a tram lights for the job, and it is on screen', !!w && w.inView, JSON.stringify(w));
     const ringed = await page.evaluate(() => (window.__tm.liveNetwork.lastBadges || []).some(b => (window.__tm.catchables() || []).some(k => k.vehicle.id === b.id)));
     ok('the catchable tram is drawn as a vehicle, not folded into a dot', ringed);
@@ -41,9 +43,11 @@ server.listen(0, '127.0.0.1', async () => {
     const miss = await page.evaluate(() => { const c = document.getElementById('map').getBoundingClientRect(); return { x: c.left + 12, y: c.bottom - 12 }; });
     await page.touchscreen.tap(miss.x, miss.y); await page.waitForTimeout(500);
     ok('a tap on empty map boards nothing', (await page.evaluate(() => window.__tm.mobility.status().kind)) === 'waiting');
-    w = await lit();
-    await page.touchscreen.tap(w.x, w.y); await page.waitForTimeout(500);
-    const rode = await page.evaluate(() => ({ kind: window.__tm.mobility.status().kind, on: window.__tm.mobility.ride?.vehicleId }));
+    w = await waitLit();   // on a slow machine the first one can have left while the empty tap was watched
+    // the tram is moving: on a busy machine it can be gone from under the finger, so look and tap again, as a person does
+    let rode; for (let i = 0; i < 4 && w && rode?.kind !== 'riding'; i++) { if (i) w = await waitLit() || w;
+      await page.touchscreen.tap(w.x, w.y); await page.waitForTimeout(500);
+      rode = await page.evaluate(() => ({ kind: window.__tm.mobility.status().kind, on: window.__tm.mobility.ride?.vehicleId })); }
     ok(`a tap ON THE MAP boards the lit tram (${w.id})`, rode.kind === 'riding' && rode.on === w.id, JSON.stringify(rode));
     for (let i = 0; i < 500; i++) { if ((await page.evaluate(() => window.__tm.mobility.status().kind)) === 'getoff') break; await page.evaluate(() => window.__tm.flow.runTicks(4)); }
     const stopAt = () => screenOf(() => { const tm = window.__tm, st = tm.mobility.status(); if (st.kind !== 'getoff') return null; const n = tm.city.nodes.find(o => o.id === st.at), q = tm.project(n.lat, n.lon), c = document.getElementById('map'), r = c.getBoundingClientRect(); return { x: r.left + q.x * r.width / c.width, y: r.top + q.y * r.height / c.height }; });
