@@ -30,7 +30,7 @@ import * as J from './journey.js?v=28';
 import * as App from './app.js?v=9';
 import * as Runs from './runs.js?v=20';
 import { HopBoard, lerpCam } from './hopboard.js?v=10';
-import * as Street from './street.js?v=8';
+import * as Street from './street.js?v=9';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
@@ -47,13 +47,13 @@ import { mountAudio } from './audio.js?v=3';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
-import * as Road from './road.js?v=6';
+import * as Road from './road.js?v=7';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
 import * as Box from './boxes.js?v=2';
-import { PLACE_SCENES, placeAt, showPlaces, wantPlaces } from './places.js?v=3';
-import { boxPicture, BOX_OF } from './box-art.js?v=1';
+import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=4';
+import { boxPicture, BOX_OF } from './box-art.js?v=2';
 import * as Bag from './bag.js?v=2';
 import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
@@ -62,7 +62,7 @@ import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boar
 import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=22';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.4';
+export const BUILD_VERSION = '6.5';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -1100,6 +1100,7 @@ function rideRoad(hop, t0 = 0, t1 = 1) {
       mini.draw({ ...opts, t: t0 + (t1 - t0) * k, cam: CALM ? all : look(t0 + (t1 - t0) * k) }); if (k >= 1) end(); else requestAnimationFrame(tick); };
     requestAnimationFrame(tick); });
 }
+const onFoot = () => (!HARD && pendingHop?.kind === 'walk' ? walkPlace(sky()) : null);
 function render() {
   paintHud();
   const c = J.card(net, S);
@@ -1110,7 +1111,8 @@ function render() {
     // a card dealt on the way: aboard is the car, on foot is the board mid-walk
     setActor(null);
     const cm = cardMoment(c.id, fmt, sky());                               // the card's own scene (v3.13): the saved seat
-    if (pendingHop.kind === 'walk') { showBoard(pendingHop, 0.5, c.id); }   // what you walk past rides beside you (v3.9)
+    if (onFoot()) { hideBoard(); paintScene(`m-${onFoot()}`); }            // the painted street (v6.5)
+    else if (pendingHop.kind === 'walk') { showBoard(pendingHop, 0.5, c.id); }   // what you walk past rides beside you (v3.9)
     else if (cm) { hideBoard(); paintScene(`m-${cm}`); }
     else { hideBoard(); paintScene(interior(pendingHop), { car: carOf(pendingHop), crowd: crowdOf(pendingHop, c.id) }); }
   } else if (c.kind === 'halt' && haltMoment(c.cause, fmt, sky())) {
@@ -1132,7 +1134,7 @@ function render() {
     else if (t && !CALM) setTimeout(() => drive('in'), wait);
   }
   stage.classList.toggle('halt', c.kind === 'halt'); stage.classList.toggle('hush', !!c.secret || !!c.police); stage.classList.toggle('cops', !!c.police); const inBag = c.secret?.id === 'order' || c.secret?.id === 'goods'; $('v3hush').innerHTML = inBag ? boxSvg(c.icon) : ''; stage.classList.toggle('beside', inBag && scene !== 'stop' && pendingHop?.kind !== 'walk');   // aboard, Toko's face is large and on the left: the box stands clear of it
-  paintCard(c); paintMini(c); if (c.kind === 'story' && pendingHop?.kind === 'walk') showBoard(pendingHop, 0.5, c.id); setTimeout(markUi, 320); passBy();   // once its buttons are armed
+  paintCard(c); paintMini(c); if (c.kind === 'story' && pendingHop?.kind === 'walk' && !onFoot()) showBoard(pendingHop, 0.5, c.id); setTimeout(markUi, 320); passBy();   // once its buttons are armed
 }
 
 // The camera on a hop: close on the courier, wherever t is; `card` px of the screen's foot are the card's.

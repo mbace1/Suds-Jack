@@ -1,7 +1,8 @@
-// THE SIX BOXES (v6.0): the picture beside each one on PICK A BOX. Until the painted ones come (art/ART-REQUEST-
-// LOCATIONS.md asks for them by these names) they are drawn here, in the app's own flat colours. When a picture
-// arrives, its name goes in PAINTED and nothing else changes. Pure: no DOM.
-export const PAINTED = new Set([]);                       // e.g. 'flat' → art/boxes/flat.webp
+// THE SIX BOXES (v6.0): the picture beside each one on PICK A BOX. The painted ones (PR #769, tools/cut_places.py) wait
+// on the same yes as the places and are switched on with them (places.js); until then they are drawn here, in the app's
+// own flat colours. Pure: no DOM.
+import { showing } from './places.js?v=4';
+export const PAINTED = new Set(['flat', 'rattling', 'fragile', 'heavy', 'urgent', 'noaddress']);   // scenes/boxes/<id>.webp
 export const BOX_IDS = ['flat', 'rattling', 'fragile', 'heavy', 'urgent', 'noaddress'];
 export const BOX_OF = { documents: 'flat', parts: 'rattling', fragile: 'fragile', equipment: 'heavy', express: 'urgent' };
 const C = { top: '#f1cf98', left: '#dcae6d', right: '#c1904f', tape: '#fff3d6', ink: '#5d3d1c' };
@@ -22,6 +23,6 @@ const DRAWN = {
   noaddress: () => crate(48, 86, 34, 34, 34, { top: '#d9d4c6', left: '#bdb7a6', right: '#9a9483', tape: '#f4f0e4' }) + on(24, 44, 1.1, '<rect width="18" height="19" rx="2" fill="#15262b"/><path d="M5.500 7a3.600 3.600 0 1 1 5 3.200q-1.500.700-1.500 2.300" stroke="#c8ff3e" stroke-width="2.400" fill="none" stroke-linecap="round"/><circle cx="9" cy="15.700" r="1.500" fill="#c8ff3e"/>'),
 };
 export function boxPicture(id, px = 84, base = '') {
-  if (PAINTED.has(id)) return `<img class="boxPic" src="${base}art/boxes/${id}.webp" alt="" width="${px}" height="${px}">`;
+  if (showing() && PAINTED.has(id)) return `<img class="boxPic" src="${base}scenes/boxes/${id}.webp" alt="" width="${px}" height="${px}">`;
   return `<svg class="boxPic" width="${px}" height="${px}" viewBox="0 0 96 96" style="overflow:visible" aria-hidden="true">${(DRAWN[id] || DRAWN.flat)()}</svg>`;
 }
