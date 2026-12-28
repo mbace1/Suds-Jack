@@ -64,7 +64,9 @@ def seat(g):
     ys, xs = np.nonzero(g)
     if not len(ys): return g
     o = np.zeros_like(g); y = ys - ys.max() + G - 8; x = xs - round(xs.mean()) + G // 2; k = (y >= 0) & (x >= 0) & (x < G); o[y[k], x[k]] = True; return o
-iou = lambda a, b: (a & b).sum() / max(1, (a | b).sum())
+def iou(a, b):
+    """How alike two silhouettes are, 0..1, at the best sideways fit: a copy is still a copy one pixel over."""
+    return max((a & c).sum() / max(1, (a | c).sum()) for c in (np.roll(b, d, 1) for d in range(-3, 4)))
 
 @lru_cache(None)
 def guide(clip, row, arm):
