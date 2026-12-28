@@ -44,7 +44,8 @@ server.listen(0, '127.0.0.1', async () => {
       // is given room — a job that changes trams can overrun a tight deadline.
       await page.evaluate(l => { window.__tm.challenge.active.limit = l ? 1 : 1e6; }, late);
       const r = await page.evaluate(() => { const before = document.getElementById('mult').className; const x = window.__tm.getOffNow(); return { ok: !x?.error, before }; });
-      await page.waitForTimeout(120);
+      // the effect is drawn on the next frame, and on a slow machine that is not within 120 ms
+      await page.waitForFunction(() => window.__tm.juice.seen().filter(k => k === 'deliver' || k === 'late').length >= window.__tm.challenge.results.length, null, { timeout: 5000 }).catch(() => {});
       return page.evaluate(() => ({ seen: window.__tm.juice.seen(), live: window.__tm.juice.live(), score: document.getElementById('score').className, mult: document.getElementById('mult').className, results: window.__tm.challenge.results.slice() }));
     };
     const a = await deliver(false);
