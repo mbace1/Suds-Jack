@@ -203,9 +203,9 @@
     import { createEye } from './place/eye.js?v=1';
     import { createTravel } from './place/travel.js?v=7';
     import { GUESTS } from './place/guest.js?v=1';
-    import { rack } from './place/deck.js?v=2';
+    import { rack } from './place/deck.js?v=3';
     import { wand } from './place/wand.js?v=1';
-    import * as cards from './place/cards.js?v=2';
+    import * as cards from './place/cards.js?v=3';
     import * as shade from './cove/js/shade.js?v=2';
     import { createSky } from './cove/js/sky.js?v=2';
     import { createShore, SURF_HZ } from './cove/js/shore.js?v=4';
@@ -1174,8 +1174,8 @@
         put(paint(box(0.05, 0.02, 0.46), cWood), 0.62, 0.562, -0.05);
       }
       // and a shelf run out from it, on a leg of its own, for the picture postcards
-      put(paint(box(1.08, 0.020, 0.17), cWood).rotateY(0.374), 0.976, 0.598, -0.3835);
-      put(paint(box(0.045, 0.588, 0.045), cWood).rotateY(0.374), 1.40, 0.294, -0.550);
+      put(paint(box(1.28, 0.020, 0.17), cWood).rotateY(0.374), 1.069, 0.598, -0.420);
+      put(paint(box(0.045, 0.588, 0.045), cWood).rotateY(0.374), 1.585, 0.294, -0.622);
     }
     // the stand-in, and the thing a live chair file replaces wholesale
     let chairProp = new THREE.Mesh(mergeFor(chairPile), satin);
@@ -1668,7 +1668,7 @@
       sign.rotation.y = Math.atan2(chairP[0] - signSpot.x, chairP[2] - signSpot.z);
       scene.add(sign);
     }
-    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/'), goCave = () => leaveFor('cave/'), goRidge = () => leaveFor('ridge/'), goLake = () => leaveFor('lake/'), goDust = () => leaveFor(GUESTS.dustwake.page);
+    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/'), goCave = () => leaveFor('cave/'), goRidge = () => leaveFor('ridge/'), goLake = () => leaveFor('lake/'), goDunes = () => leaveFor('dunes/'), goDust = () => leaveFor(GUESTS.dustwake.page);
     function leaveFor(where) {
       // end the session before navigating: a browser that changes page while
       // still presenting leaves the headset staring at a dead compositor
@@ -1676,7 +1676,7 @@
       const leave = () => { location.href = where; };
       // in a headset a place is entered without taking it off: place/travel.js
       const name = Object.keys(GUESTS).find(k => GUESTS[k].page === where) ?? where.replace('/', '');
-      if (s && travel && (GUESTS[name] || where in { 'wood/': 1, 'cave/': 1, 'ridge/': 1, 'lake/': 1 })) { deck.close(); chime(587.33, 392); travel.go(name); return; }
+      if (s && travel && (GUESTS[name] || where in { 'wood/': 1, 'cave/': 1, 'ridge/': 1, 'lake/': 1, 'dunes/': 1 })) { deck.close(); chime(587.33, 392); travel.go(name); return; }
       chime(587.33, 392);
       if (s) s.end().then(leave, leave); else leave();
     }
@@ -2786,8 +2786,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 36;
+    const TRIP_V = 37;
     const NEWS = [
+      { v: 37, key: 'dunes', title: 'THE SINGING DUNES',
+        lines: ['a rug, tea, the last sun.', 'point at a steep face', 'and hear it sing.'],
+        at: 0, spot: () => nook(0.4, -0.2), look: () => nook(1.36, -0.535) },
       { v: 36, key: 'breeze', title: 'HERE COMES THE WIND',
         lines: ['watch the bay go dark.', 'count to ten.', 'does it feel like air?'],
         at: 0, spot: () => nook(0.4, -0.2), look: () => nook(0.1, -9), then: () => gustStart() },
@@ -2962,13 +2965,24 @@
       scene.add(lakeCard);
     }
 
+    // ═══ THE CARD FROM THE DUNES ═══ and the fifth: last light, and sand that hums.
+    const dunesCard = new THREE.Mesh(woodCard.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
+    {
+      const tx = cards.picture(THREE, 'dunes', 'GO THERE');
+      dunesCard.material.map = dunesCard.material.emissiveMap = tx;
+      const [px, pz] = nook(1.36, -0.535);
+      dunesCard.position.set(px, 0.66, pz);
+      dunesCard.rotation.order = 'YXZ'; dunesCard.rotation.set(-0.72, NOOK_YAW - 0.95, 0);
+      scene.add(dunesCard);
+    }
+
     // ═══ THE CARD FROM DUSTWAKE ═══ at the far end, and not a place to rest:
     // another game, whole, played in the same headset. See place/guest.js.
     const dustCard = new THREE.Mesh(woodCard.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
     {
       const tx = cards.picture(THREE, 'dustwake', 'PLAY IT');
       dustCard.material.map = dustCard.material.emissiveMap = tx;
-      const [px, pz] = nook(1.36, -0.535);
+      const [px, pz] = nook(1.55, -0.61);
       dustCard.position.set(px, 0.66, pz);
       dustCard.rotation.order = 'YXZ'; dustCard.rotation.set(-0.72, NOOK_YAW - 0.95, 0);
       scene.add(dustCard);
@@ -2981,9 +2995,9 @@
       const easel = mergeFor([leg, foot]);
       // the further a card, the higher it stands, on a block: from the seat they
       // are nearly in line, and the last ones had only their hats showing
-      [woodCard, caveCard, ridgeCard, lakeCard, dustCard].forEach((c, i) => {
+      [woodCard, caveCard, ridgeCard, lakeCard, dunesCard, dustCard].forEach((c, i) => {
         const e = new THREE.Mesh(easel, satin); e.name = 'easel'; c.add(e);
-        const h = [0, 0.006, 0.020, 0.042, 0.072][i]; if (!h) return;
+        const h = [0, 0.006, 0.020, 0.042, 0.072, 0.108][i]; if (!h) return;
         c.position.y += h; const b = new THREE.Mesh(paint(box(0.105, h, 0.145), cWood), satin); b.position.set(c.position.x, 0.608 + h / 2, c.position.z); b.rotation.y = c.rotation.y; b.castShadow = b.receiveShadow = true; b.name = 'step'; scene.add(b);
       });
     }
@@ -3304,7 +3318,7 @@
     // `statics` carries the jetty deck, so it has to be aimable — and
     // `ownerOf` calls it ground, which is only true where the face points up.
     // actOn asks that, so the side of a rock is not a destination.
-    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, ridgeCard, lakeCard, dustCard, verdict, welcome];
+    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, ridgeCard, lakeCard, dunesCard, dustCard, verdict, welcome];
     const controllers = [];
     for (let i = 0; i < 2; i++) {
       const c = renderer.xr.getController(i);
@@ -3444,6 +3458,7 @@
         if (o === caveCard) return 'caveCard';
         if (o === ridgeCard) return 'ridgeCard';
         if (o === lakeCard) return 'lakeCard';
+        if (o === dunesCard) return 'dunesCard';
         if (o === dustCard) return 'dustCard';
         if (o === verdict) return 'verdict';
         if (o === welcome) return 'welcome';
@@ -3465,6 +3480,7 @@
       if (kind === 'caveCard') return goCave();
       if (kind === 'ridgeCard') return goRidge();
       if (kind === 'lakeCard') return goLake();
+      if (kind === 'dunesCard') return goDunes();
       if (kind === 'dustCard') return goDust();
       if (kind === 'verdict') return verdictAct(hit);
       if (kind === 'welcome') return welcomeEnd();
@@ -3610,7 +3626,7 @@
       if (performance.now() - s.t0 < TAP_MS && s.moved < TAP_PX && !renderer.xr.isPresenting) {
         raycaster.setFromCamera(new THREE.Vector2(
           (s.ox / innerWidth) * 2 - 1, -(s.oy / innerHeight) * 2 + 1), camera);
-        const hit = (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects([totem, radio, book, sign, postcard, woodCard, caveCard, ridgeCard, lakeCard, dustCard, verdict], true)[0];
+        const hit = (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects([totem, radio, book, sign, postcard, woodCard, caveCard, ridgeCard, lakeCard, dunesCard, dustCard, verdict], true)[0];
         if (hit) actOn(hit); else touchPress(screenRay(s.ox, s.oy));
       }
     };
@@ -3961,7 +3977,7 @@
         setDay: (phase01) => { dayT = phase01 * DAY; dayHold = -1; blend = 1; daySky(0); return dayPhase(); },
         moodFog: i => shade.hazeAt(i),
         jungle: () => ({ tris: jungle.tris, trees: jungle.trees.length, plants: jungle.placed.length, placed: jungle.placed, boulders: boulderSpots.length }), jungleAt, inland, pathGap, boulderSpots: boulderSpots.map(b => [b.x, b.z, b.s]), surfAt, within,
-        goChair, goCave, caveCard, goRidge, ridgeCard, goLake, lakeCard, goDust, dustCard,
+        goChair, goCave, caveCard, goRidge, ridgeCard, goLake, lakeCard, goDunes, dunesCard, goDust, dustCard,
         // let time pass, on both clocks at once, exactly as sitting would
         advance: (sec) => {
           // a JUMP, so the surf is re-seated now rather than on its two-second

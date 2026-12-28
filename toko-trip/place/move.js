@@ -313,8 +313,17 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
   const hit = { x: 0, y: 0, z: 0, ok: false, landed: false, card: null };
   const _o = new THREE.Vector3(), _v = new THREE.Vector3(), _n = new THREE.Vector3();
   // A thrown line against the ground function, so there is no mesh to ask.
+  // A place can say that some things are looked at, not stepped to (a far dune
+  // face): then the line runs straight to it, with a ring there big enough to see.
   function aim(origin, dir) {
     hit.ok = hit.landed = false;
+    const far = F.sight?.({ origin, direction: dir });
+    if (far) {
+      for (let i = 0; i < ARC; i++) { const k = i / (ARC - 1) * 3; arcPos[i * 3] = origin.x + dir.x * k; arcPos[i * 3 + 1] = origin.y + dir.y * k; arcPos[i * 3 + 2] = origin.z + dir.z * k; }
+      arcGeo.attributes.position.needsUpdate = true; arc.visible = marker.visible = true;
+      F.groundNormal(far.x, far.z, _n); marker.scale.setScalar(Math.max(1, Math.hypot(far.x - origin.x, far.z - origin.z) * 0.075)); marker.position.set(far.x, far.y, far.z).addScaledVector(_n, 0.3); marker.quaternion.setFromUnitVectors(UP, _n);
+      return hit;
+    }
     let x = origin.x, y = origin.y, z = origin.z, vy = dir.y * 8, end = -1;
     const dt = 0.05;
     for (let i = 0; i < ARC; i++) {
@@ -327,7 +336,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     }
     arcGeo.attributes.position.needsUpdate = true;
     marker.visible = hit.ok; arc.visible = true;
-    if (hit.ok) { marker.position.set(hit.x, hit.y + 0.03, hit.z); marker.quaternion.setFromUnitVectors(UP, F.groundNormal(hit.x, hit.z, _n)); }
+    if (hit.ok) { marker.scale.setScalar(1); marker.position.set(hit.x, hit.y + 0.03, hit.z); marker.quaternion.setFromUnitVectors(UP, F.groundNormal(hit.x, hit.z, _n)); }
     return hit;
   }
   function go(x, z) {

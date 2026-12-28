@@ -32,7 +32,7 @@ const UP = V(0, 1, 0);
 
 // One frond: a stalk that arches out and falls, and forty pairs of leaflets that
 // leave it at an angle, hang from their own weight, and are never all there.
-function frond(s, r, { a, pitch, len, fall, dead, pairs }) {
+function frond(s, r, { a, pitch, len, fall, dead, pairs, wide = 1 }) {
   const dir = V(Math.sin(a), 0, Math.cos(a)), side = V(dir.z, 0, -dir.x), ph = r() * 6.28, twist = (r() - 0.5) * 0.5;
   const green = dead ? rgb(0.30, 0.195, 0.095) : rgb(lerp(0.075, 0.125, r()), lerp(0.150, 0.195, r()), 0.032), tipC = dead ? rgb(0.36, 0.25, 0.13) : rgb(0.21, 0.225, 0.060), stalk = dead ? rgb(0.30, 0.2, 0.11) : rgb(0.27, 0.25, 0.085);
   const n = 14, pts = []; let p = V(), e = pitch; for (let i = 0; i <= n; i++) { pts.push(p.clone()); const st = len / n; p.addScaledVector(dir, Math.cos(e) * st); p.y += Math.sin(e) * st; e -= fall / n * (0.55 + 1.1 * i / n); }
@@ -48,7 +48,7 @@ function frond(s, r, { a, pitch, len, fall, dead, pairs }) {
     const T = tan(t), up = V().crossVectors(T, side).normalize(); if (up.y < 0) up.negate();
     const L = len * 0.265 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + 0.80 * t)), 0.75) * (0.85 + 0.3 * r()), hang = (dead ? 1.5 : 0.62) + 0.35 * r() + 0.3 * t;
     D.copy(side).multiplyScalar(sg * 0.86).addScaledVector(T, 0.42 + 0.5 * t + (r() - 0.5) * 0.12).addScaledVector(up, 0.30 - 0.12 * t + twist * sg).normalize();
-    const root = at(t), w = 0.021 + 0.007 * r(), b0 = t * t * len * 0.8, q = ph + t * 3 + sg;
+    const root = at(t), w = (0.021 + 0.007 * r()) * wide, b0 = t * t * len * 0.8, q = ph + t * 3 + sg;
     K.copy(root).addScaledVector(D, L * 0.5); K.y -= hang * L * 0.13; M.copy(D); M.y -= hang * 0.85; M.normalize(); E.copy(K).addScaledVector(M, L * 0.52);
     W.copy(T).addScaledVector(D, -T.dot(D)).normalize(); nn.crossVectors(W, D).normalize(); if (nn.y < 0) nn.negate(); nn.lerp(UP, 0.25).normalize();
     c0.copy(green).lerp(tipC, 0.25 * t).multiplyScalar(0.75 + 0.35 * r()); c1.copy(c0).lerp(tipC, dead ? 0.6 : 0.35 + 0.4 * r());
@@ -57,11 +57,12 @@ function frond(s, r, { a, pitch, len, fall, dead, pairs }) {
   }
 }
 // A palm on the page's own plan: `spot.seg0…5` say where the trunk goes, `spot.crown` where it ends.
-export function palm(spot, foot, seed, quest) {
-  const r = rng(seed), s = strip(), live = 15 + Math.floor(r() * 4), pairs = quest ? 34 : 44;
+// far: seen only from a long way off, so fewer and broader leaflets that do not flicker.
+export function palm(spot, foot, seed, quest, far = null) {
+  const r = rng(seed), s = strip(), live = 15 + Math.floor(r() * 4), pairs = far?.pairs ?? (quest ? 34 : 44), wide = far?.wide ?? 1;
   for (let i = 0; i < live; i++) { const k = i / (live - 1); // from the spear in the middle to the old ones that hang
-    frond(s, r, { a: i * 2.39996 + r() * 0.3, pitch: lerp(1.28, -0.22, Math.pow(k, 0.8)) + (r() - 0.5) * 0.16, len: lerp(1.9, 2.9, Math.sin(Math.min(1, k * 1.5) * Math.PI / 2)) * (0.92 + 0.16 * r()), fall: lerp(1.0, 1.75, k) + r() * 0.3, pairs }); }
-  for (let i = 0; i < 4; i++) frond(s, r, { a: r() * 6.28, pitch: -0.75 - r() * 0.4, len: 1.5 + r() * 0.5, fall: 0.75, dead: true, pairs: Math.round(pairs * 0.5) });
+    frond(s, r, { a: i * 2.39996 + r() * 0.3, pitch: lerp(1.28, -0.22, Math.pow(k, 0.8)) + (r() - 0.5) * 0.16, len: lerp(1.9, 2.9, Math.sin(Math.min(1, k * 1.5) * Math.PI / 2)) * (0.92 + 0.16 * r()), fall: lerp(1.0, 1.75, k) + r() * 0.3, pairs, wide }); }
+  for (let i = 0; i < 4; i++) frond(s, r, { a: r() * 6.28, pitch: -0.75 - r() * 0.4, len: 1.5 + r() * 0.5, fall: 0.75, dead: true, pairs: Math.round(pairs * 0.5), wide });
   const crown = [s.geo()];
   // coconuts, and the brown sheath they hang from
   const lump = (rad, x, y, z, sy, c, d = 1) => { const g = BGU.mergeVertices(new THREE.IcosahedronGeometry(rad, d).deleteAttribute('uv').deleteAttribute('normal')); g.scale(1, sy, 1); g.translate(x, y, z); g.computeVertexNormals();

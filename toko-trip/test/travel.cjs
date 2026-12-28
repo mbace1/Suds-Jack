@@ -1,10 +1,10 @@
 // Toko Trip — there and back without taking the headset off.
-//   node toko-trip/test/travel.cjs [root] [wood|cave|ridge|lake,...]
+//   node toko-trip/test/travel.cjs [root] [wood|cave|ridge|lake|dunes,...]
 // Presses B for the postcards, points at one, pulls the trigger, and does the
 // same to come home, on an emulated Quest 3. One session throughout.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
-const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), ALL = ['wood', 'cave', 'ridge', 'lake'], WANT = (process.argv[3] || ALL.join()).split(',');
+const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')), ALL = ['wood', 'cave', 'ridge', 'lake', 'dunes'], WANT = (process.argv[3] || ALL.join()).split(',');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const QUEST = 'Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/154.0 Chrome/154.0 VR Safari/537.36';
 let fail = 0; const check = (l, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${l}`); if (!ok) fail++; };

@@ -1,5 +1,23 @@
 # Toko Trip — release log
 
+## v37 — the singing dunes
+
+A sixth card on the shelf. You sit on a rug on the shoulder of a dune, under a
+strip of awning, with tea and a small fire, at the last of the light.
+
+- **The sand is one sheet cut along the crests**, so a crest is an edge and not
+  a hump: a long slope up from the wind, then a face at the angle sand rests at.
+  Every crest, ripple and streamer follows one wind.
+- **It smokes.** When a gust comes the sand lifts off the crests with the sun
+  behind it and runs over the ground in long streaks. Between gusts it is still,
+  and so is the sound: there is no steady wind.
+- **Point at a steep face and it lets go**: a tongue of sand runs down it and the
+  dune hums, low, as some real ones do. In a headset the trigger's line runs
+  straight to a far face instead of arcing down and stepping you off the rug.
+- An oasis in the trough with palms and reeds, a string of camels walking the
+  crest past the sun, footprints where you walk. By night the fire, a lantern,
+  camp lights far off, and the whole of the Milky Way.
+
 ## v36 — 2026-12-28
 
 **One wind.** Everything used to stir at once. Now a breeze comes in off the bay

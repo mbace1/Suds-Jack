@@ -1,10 +1,10 @@
 // THE POSTCARDS — the picture on each one. The cove's shelf, the card that
 // takes you home and the ones that come when you call all show these.
-export const PLACES = ['cove', 'wood', 'cave', 'ridge', 'lake'];
+export const PLACES = ['cove', 'wood', 'cave', 'ridge', 'lake', 'dunes'];
 // other games, kept in the cove only: place/guest.js
 export const PLAYS = ['dustwake'];
 function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const W = 512, H = 342, INK = { cove: ['#4a3524', '#fff6df'], wood: ['#efe4cc', '#ffcf8f'], cave: ['#efe4cc', '#9ff5e4'], ridge: ['#fff6e4', '#4a2a4a'], lake: ['#143c38', '#d9f2e2'], dustwake: ['#ffe9c4', '#ffd79a'] };
+const W = 512, H = 342, INK = { cove: ['#4a3524', '#fff6df'], wood: ['#efe4cc', '#ffcf8f'], cave: ['#efe4cc', '#9ff5e4'], ridge: ['#fff6e4', '#4a2a4a'], lake: ['#143c38', '#d9f2e2'], dunes: ['#fff1dc', '#5a2c30'], dustwake: ['#ffe9c4', '#ffd79a'] };
 const PAINT = {
   cove(g) {
     const sky = g.createLinearGradient(0, 0, 0, H); [[0, '#8f8fc4'], [0.32, '#e8bfae'], [0.52, '#ffe3ae'], [0.53, '#c99a72'], [0.75, '#6d8a92'], [1, '#3f6d78']].forEach(k => sky.addColorStop(...k));
@@ -80,6 +80,23 @@ const PAINT = {
     // the raft house, and a light put out on the water
     g.fillStyle = '#3a2817'; g.fillRect(300, 226, 132, 8); g.fillStyle = '#9b7443'; g.fillRect(330, 190, 78, 36); g.fillStyle = '#ffcf7a'; g.fillRect(348, 200, 16, 14); g.fillStyle = '#6d5230'; g.beginPath(); g.moveTo(292, 194); g.lineTo(368, 158); g.lineTo(442, 194); g.fill(); g.fillStyle = '#3a2817'; g.fillRect(304, 194, 4, 34); g.fillRect(426, 194, 4, 34);
     const glow = g.createRadialGradient(214, 262, 1, 214, 262, 34); glow.addColorStop(0, 'rgba(255,214,130,1)'); glow.addColorStop(0.15, 'rgba(255,190,90,0.6)'); glow.addColorStop(1, 'rgba(255,170,70,0)'); g.fillStyle = glow; g.fillRect(176, 226, 76, 72);
+  },
+  // last light: a knife of a crest with the sand smoking off it, and a string of camels
+  dunes(g) {
+    const rnd = rng(37);
+    const sky = g.createLinearGradient(0, 0, 0, 236); [[0, '#3f4a92'], [0.45, '#a9789a'], [0.78, '#f0a878'], [1, '#ffd9a0']].forEach(k => sky.addColorStop(...k)); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter'; const sun = g.createRadialGradient(118, 178, 6, 118, 178, 170); sun.addColorStop(0, 'rgba(255,246,214,1)'); sun.addColorStop(0.09, 'rgba(255,190,110,0.42)'); sun.addColorStop(1, 'rgba(255,150,80,0)'); g.fillStyle = sun; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#c98a72'; g.beginPath(); g.moveTo(0, 222); g.quadraticCurveTo(90, 196, 190, 214); g.quadraticCurveTo(260, 226, 330, 210); g.lineTo(W, 226); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+    // the big one: a lit back, a shaded face, and the line between them
+    const crest = () => { g.moveTo(0, 262); g.bezierCurveTo(96, 236, 196, 212, 292, 128); };
+    const lit = g.createLinearGradient(60, 0, 420, 0); lit.addColorStop(0, '#ffc98a'); lit.addColorStop(1, '#e88f4e'); g.fillStyle = lit; g.beginPath(); crest(); g.quadraticCurveTo(330, 170, 230, 250); g.quadraticCurveTo(160, 300, 180, H); g.lineTo(0, H); g.fill();
+    const dim = g.createLinearGradient(0, 130, 0, H); dim.addColorStop(0, '#9c5a58'); dim.addColorStop(1, '#5e3f63'); g.fillStyle = dim; g.beginPath(); g.moveTo(292, 128); g.bezierCurveTo(360, 150, 440, 200, W, 222); g.lineTo(W, H); g.lineTo(180, H); g.quadraticCurveTo(160, 300, 230, 250); g.quadraticCurveTo(330, 170, 292, 128); g.fill();
+    // smoke off the crest, the light behind it
+    g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 70; i++) { const k = rnd(), x = 226 + k * 190, y = (x < 292 ? 128 + (292 - x) * 0.72 : 128 + (x - 292) * 0.40) - 2 - rnd() * 9, q = 7 + rnd() * 18, m = g.createRadialGradient(x, y, 1, x, y, q); m.addColorStop(0, 'rgba(255,170,100,0.055)'); m.addColorStop(1, 'rgba(255,196,130,0)'); g.fillStyle = m; g.fillRect(x - q, y - q, q * 2, q * 2); } g.globalCompositeOperation = 'source-over';
+    // camels, going home along the edge
+    g.fillStyle = '#3a1f2a'; g.strokeStyle = '#3a1f2a'; g.lineCap = 'round'; for (const [x, y] of [[352, 151], [386, 167], [420, 183]]) { g.beginPath(); g.ellipse(x, y - 17, 11, 6, 0.1, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + 1, y - 23, 5, 5, 0, 0, 7); g.fill(); g.lineWidth = 2; for (const d of [-8, -5, 6, 9]) { g.beginPath(); g.moveTo(x + d, y - 14); g.lineTo(x + d + (d % 2 ? 2 : -1), y + 2); g.stroke(); } g.lineWidth = 3.4; g.beginPath(); g.moveTo(x - 10, y - 18); g.quadraticCurveTo(x - 18, y - 16, x - 18, y - 28); g.lineTo(x - 23, y - 28); g.stroke(); }
+    // ripples at your feet
+    const rip = g.createLinearGradient(20, 0, 176, 0); rip.addColorStop(0, 'rgba(120,58,52,0.42)'); rip.addColorStop(1, 'rgba(120,58,52,0)'); g.strokeStyle = rip; g.lineWidth = 2; for (let i = 0; i < 13; i++) { const y = 262 + i * 7; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 172 - i * 1.5; x += 12) g.lineTo(x, y - x * 0.07 + 2.6 * Math.sin(x * 0.07 + i * 1.7)); g.stroke(); }
   },
   // somebody else's desert: a road of quiet sand, and what is under it
   dustwake(g) {

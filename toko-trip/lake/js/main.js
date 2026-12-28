@@ -3,7 +3,7 @@
 // the frame is place/place.js.
 import * as F from './field.js?v=3';
 import { paint, uMist } from './light.js?v=3';
-import { openPlace } from '../../place/place.js?v=3';
+import { openPlace } from '../../place/place.js?v=4';
 let was = '';
 
 await openPlace({

@@ -635,7 +635,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'breeze' && news0.fresh.length === 16);
+    news0.card === 'dunes' && news0.fresh.length === 17);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -643,7 +643,11 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
-  // the newest turns you out to sea and sends the wind
+  // the newest turns you to the dunes' picture on the shelf
+  const dunes = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.dunesCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { fits, facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card, gap: Math.min(d.dunesCard.position.distanceTo(d.lakeCard.position), d.dunesCard.position.distanceTo(d.dustCard.position)), ray: d.rayTargets.includes(d.dunesCard) }; });
+  check(`the dunes' card turns you to its picture (${dunes.facing.toFixed(2)}, ${dunes.gap.toFixed(2)} m from the next), and moves on (${dunes.next})`, dunes.fits && dunes.ray && dunes.facing > 0.95 && dunes.gap > 0.17 && /dunes/.test(dunes.text) && dunes.next === 'breeze');
+  // the wind's turns you out to sea and sends it
   const air = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const v = tt.camera.getWorldDirection(tt.camera.position.clone()), far = d.gustAt(0, 45); d.gustUpdate(5.5); const sea = d.gustAt(0, 45), here = d.gustAt(0, 0); const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { fits, out: v.z, far, sea, here, text: r && r.text, next: d.news().card }; });
   check(`the wind's card turns you out to sea (${air.out.toFixed(2)}), where it is blowing first (${air.sea.toFixed(2)} there, ${air.here.toFixed(2)} here), and moves on (${air.next})`, air.fits && air.out > 0.8 && air.sea > 0.3 && air.here === 0 && /breeze/.test(air.text) && air.next === 'touch');
@@ -724,6 +728,8 @@ const check = (label, ok) => {
   check(`and the ridge (${above.status()})`, above.status() === 200);
   const raft = await page.request.get(new URL('lake/index.html', page.url()).href);
   check(`and the lake (${raft.status()})`, raft.status() === 200);
+  const rug = await page.request.get(new URL('dunes/index.html', page.url()).href);
+  check(`and the dunes (${rug.status()})`, rug.status() === 200);
   await page.evaluate(() => window.__tt.debug.postcardAct());
   await frames(5);
   const visit = await page.evaluate(() => {
