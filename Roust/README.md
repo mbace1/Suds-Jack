@@ -104,12 +104,30 @@ still and white. Add new effects by multiplying by `amp`, never as an always-on 
 Look speed, sound, flip look, less motion, softer hits (about half damage). Kept on the device. A controller works in
 every menu; arrow keys do too. Slow devices lose resolution first, then the horizon shapes, then grass.
 
+## Music
+`js/core/score.js` decides the notes, `js/music.js` plays them. No files and no library.
+- A run starts as one thin line. Every pill colour is an instrument: orange bass, yellow bells, green mallets, blue chords,
+  purple lead. More pills of a colour make it louder, forms detune it. Drums follow the number of enemies.
+- Each path has its own key and scale. Meadow and slide have theirs too.
+- EINNOR plays Ronnie's tune (`THEME`) backwards, and in its last shape takes the band away.
+- Big hits push the music down for a moment (`DUCK` in `main.js`).
+
+## Meadow trial
+`meadow.html` with `js/trial/meadow.js`: one scene on three.js 0.188 and WebGPU, apart from the game, to decide whether
+the renderer is worth changing. Rules, controls and figures are the game's own. The grass and petals are simulated on the graphics
+card and remember being stepped on. The buttons set the amount, switch engine, and time it.
+
 ## Run and check
 No build step. Serve the folder and open `index.html`.
 
     node Roust/tests/lab.mjs            # the rules, and a bot through every version
     node Roust/tests/pace.mjs [version] [skills] [runs] [seconds] # bots of several skills play whole runs
     node Roust/tests/lab-browser.cjs    # real keys, mouse and touch (needs Playwright); run its three parts one or two at a time
+
+GitHub runs the first and the last on every push (`.github/workflows/roust.yml`), plus 16 bot runs for each version and
+skill; every night, once the file is on the default branch, 96. The table is on the run's summary page.
+
+    node Roust/tests/balance.mjs run <version> <skill> <runs> <out.json>   # the same on this machine
 
 Results stay on the tester's device. "Copy" under Results puts them on the clipboard.
 The bot numbers show that the versions are fair to each other, not that they are fun.
