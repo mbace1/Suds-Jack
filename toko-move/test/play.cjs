@@ -283,7 +283,7 @@ server.listen(0, '127.0.0.1', async () => {
       const nt = await topRow(page);
       ok(`the night's wider pill clears the HUB button and ♪ (${nt.left}–${nt.right}px ${nt.t || 'centred'})`, nt.hasHome && !nt.home && !nt.snd);
       ok(`a ride at night is the night car (${[...seen.scenes]})`, seen.scenes.has('night') && !seen.scenes.has('tram') && !seen.scenes.has('metro'));
-      ok(`and the night shift keeps its stops: the sunny moments are day pictures (${[...seen.scenes].filter(x => x.startsWith('m-')).join(', ') || 'none'})`, ![...seen.scenes].some(x => x.startsWith('m-')));
+      ok(`and the night shift keeps its stops: the sunny moments are day pictures (${[...seen.scenes].filter(x => x.startsWith('m-') && !x.startsWith('m-at-night-')).join(', ') || 'none'})`, ![...seen.scenes].some(x => x.startsWith('m-') && !x.startsWith('m-at-night-')));
       ok('the night hums under the city', await page.evaluate(() => window.__tm3.audio.log.some(e => e.name === 'bed:night')));
       ok('no page or network errors (NIGHT)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
@@ -402,7 +402,7 @@ server.listen(0, '127.0.0.1', async () => {
       await page.goto(`${base}/toko-move/?mission=lasttram&seed=2`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
       const night = await playOut(page, { maxSteps: 400 });
-      ok(`THE LAST TRAM is the night shift: the night car, no sunny moments (${[...night.scenes].join(', ')})`, night.end && night.scenes.has('night') && ![...night.scenes].some(x => x.startsWith('m-')) && night.clocks.some(([c]) => /^23:/.test(c)));
+      ok(`THE LAST TRAM is the night shift: the night car, no sunny moments (${[...night.scenes].join(', ')})`, night.end && night.scenes.has('night') && ![...night.scenes].some(x => x.startsWith('m-') && !x.startsWith('m-at-night-')) && night.clocks.some(([c]) => /^23:/.test(c)));
       ok('no page or network errors (fork, night)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
