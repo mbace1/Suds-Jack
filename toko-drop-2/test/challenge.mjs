@@ -3,12 +3,12 @@
 // every goal ends its room the way it says, every mod takes away what it says,
 // a moving floor moves and holds what stands on it, and the grade reads the
 // room's own number against its tiers.
-import { createWorld, step, api } from '../js/sim/world.js?v=202';
-import { TUNING as T } from '../js/tuning.js?v=202';
-import { grade, onCourse } from '../js/sim/director/campaign.js?v=202';
-import { levelShape, levelEnvelope } from '../js/sim/shape.js?v=202';
-import { equipWeapon } from '../js/sim/hero.js?v=202';
-import * as fire from '../js/sim/fire.js?v=202';
+import { createWorld, step, api } from '../js/sim/world.js?v=203';
+import { TUNING as T } from '../js/tuning.js?v=203';
+import { grade, onCourse } from '../js/sim/director/campaign.js?v=203';
+import { levelShape, levelEnvelope } from '../js/sim/shape.js?v=203';
+import { equipWeapon } from '../js/sim/hero.js?v=203';
+import * as fire from '../js/sim/fire.js?v=203';
 
 let failed = 0, passed = 0;
 const check = (c, ok, d = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${c}${d ? ` — ${d}` : ''}`); };
@@ -321,6 +321,20 @@ const killAll = (w, pred = () => true) => { for (const g of w.gels.slice()) if (
   check('lure: a grate warns before it blows', Math.abs(warned - (V.warn - 0.05)) < 0.05 && v.ch.n === 0, warned.toFixed(2));
   v.hero.mercy = 0; v.hero.invinc = 0; for (let i = 0; i < 0.3 / dt; i++) step(v, IDLE);
   check('lure: then it takes what stands on it, and hurts you', v.ch.n === 1 && v.hits === 1, `${v.ch.n} ${v.hits}`);
+}
+
+// ── v203: a hunt for several kinds, and a LURE only a gate's beam counts for ──
+{
+  const w = room({ duration: 20, goal: { type: 'hunt', kinds: ['SPITTOR', 'fanner'] }, spawns: [{ t: 0, type: 'SPITTOR', px: 8, pz: 0 }, { t: 0, type: 'FANNER', px: -8, pz: 0 }, { t: 0, type: 'YELA_CUBE', px: 0, pz: 6 }] });
+  check('hunt: several kinds, all of them asked for', w.ch.of === 2, String(w.ch.of));
+  const y = api.spawn(w, 'yela', 0, 6, {}); api.kill(w, y, 'hero'); step(w, IDLE); check('hunt: a kind it did not name does not count', w.ch.n === 0);
+  for (const k of ['spittor', 'fanner']) { const g = api.spawn(w, k, 5, 5, {}); api.kill(w, g, 'hero'); }
+  check('hunt: each kind it named does', w.ch.n === 2, String(w.ch.n));
+  const v = room({ duration: 20, goal: { type: 'lure', by: 'gates', need: 2 }, mods: { noGun: true }, gates: [{ t: 0, x: 5, z: 0, angle: 0 }] });
+  v.hero.x = -9; step(v, IDLE); step(v, IDLE);
+  const s = api.spawn(v, 'globbo', 0, 6, {}); api.kill(v, s, 'hero'); check('lure by gates: any other kill does not count', v.ch.n === 0);
+  const b = api.spawn(v, 'globbo', 5, 0, {}); b.hp = 0.01; for (let i = 0; i < 1.5 / dt && v.ch.n < 1; i++) { if (b.alive) { b.x = 5; b.z = 0; } step(v, IDLE); }
+  check('lure by gates: a body in the beam does', v.ch.n === 1, `${v.ch.n} ${b.alive}`);
 }
 
 // ── v201 THE TIDE: the walls creep in, a kill pushes them back, and they stop at `min` ──

@@ -3,8 +3,8 @@
 // when it lands, the ring jumps out and fades, and the giant's own goo is thrown round it (actors.spray).
 // Reads the world, never writes it.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=202';
-import { reach } from '../sim/slam.js?v=202';
+import { TUNING } from '../tuning.js?v=203';
+import { reach } from '../sim/slam.js?v=203';
 
 const T = TUNING, MAX = 6;
 

@@ -10,7 +10,7 @@
 //
 //   g.slam  { t, phase: 'idle' | 'warn', x, z }
 //   events  slamWarn { id, x, z, r, t } · slam { id, x, z, r, color }
-import { TUNING } from '../tuning.js?v=202';
+import { TUNING } from '../tuning.js?v=203';
 
 const T = TUNING;
 

@@ -7,13 +7,13 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=202';
-import WAVES from './tuning/waves.js?v=202';
-import PICKUPS from './tuning/pickups.js?v=202';
-import { SHOTS } from './tuning/shots.js?v=202';
-import MUSIC from './tuning/music.js?v=202';
-import { ENDING } from './tuning/ending.js?v=202';
-import CLEARED from './tuning/cleared.js?v=202';
+import { SPECIES } from './tuning/species/index.js?v=203';
+import WAVES from './tuning/waves.js?v=203';
+import PICKUPS from './tuning/pickups.js?v=203';
+import { SHOTS } from './tuning/shots.js?v=203';
+import MUSIC from './tuning/music.js?v=203';
+import { ENDING } from './tuning/ending.js?v=203';
+import CLEARED from './tuning/cleared.js?v=203';
 
 export const TUNING = {
   render: {

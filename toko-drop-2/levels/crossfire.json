@@ -68,13 +68,6 @@
    "intervalMult": 0.77
   },
   {
-   "t": 4,
-   "type": "PYRA",
-   "px": 0,
-   "pz": 9,
-   "intervalMult": 0.77
-  },
-  {
    "t": 5,
    "type": "GLOBBO",
    "px": 3.84,
@@ -162,13 +155,6 @@
   },
   {
    "t": 21,
-   "type": "PYRA",
-   "px": 16,
-   "pz": 3,
-   "intervalMult": 0.77
-  },
-  {
-   "t": 21,
    "type": "GLOBBO",
    "px": 8.54,
    "pz": -9.4,
@@ -236,14 +222,6 @@
    "speedMult": 1
   },
   {
-   "t": 34,
-   "type": "PYRA",
-   "px": 0,
-   "pz": 9,
-   "intervalMult": 0.77,
-   "speedMult": 1
-  },
-  {
    "t": 35,
    "type": "GLOBBO",
    "px": 3.84,
@@ -285,17 +263,17 @@
   }
  ],
  "tiers": {
-  "S": 12500,
-  "A": 7500,
-  "B": 6800,
-  "C": 5800,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 88%, rough 4%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 14000,
+  "A": 7800,
+  "B": 7000,
+  "C": 5600,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 92%, rough 8%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 16000,
-  "A": 10000,
-  "B": 8200,
-  "C": 7400,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 92%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 16500,
+  "A": 11000,
+  "B": 9100,
+  "C": 8000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 88%, rough 0%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }

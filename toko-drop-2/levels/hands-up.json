@@ -11,9 +11,11 @@
    }
   ]
  },
- "duration": 25,
+ "duration": 40,
  "goal": {
-  "type": "survive"
+  "type": "lure",
+  "by": "gates",
+  "need": 16
  },
  "plan": {
   "world": 0,
@@ -60,13 +62,6 @@
    "speedMult": 1.152
   },
   {
-   "t": 6.88,
-   "type": "GLOBBO",
-   "px": 13.4,
-   "pz": -5.14,
-   "speedMult": 1.152
-  },
-  {
    "t": 8.08,
    "type": "GLOBBO",
    "px": -3.69,
@@ -102,6 +97,12 @@
    "speedMult": 1.152
   },
   {
+   "t": 14,
+   "type": "hoppa",
+   "px": 12,
+   "pz": -7
+  },
+  {
    "t": 14.12,
    "type": "GLOBBO",
    "px": 0.77,
@@ -113,13 +114,6 @@
    "type": "GLOBBO",
    "px": -8.35,
    "pz": -7.4,
-   "speedMult": 1.152
-  },
-  {
-   "t": 16.54,
-   "type": "GLOBBO",
-   "px": 13.4,
-   "pz": -0.22,
    "speedMult": 1.152
   },
   {
@@ -163,6 +157,125 @@
    "px": -1.86,
    "pz": 7.4,
    "speedMult": 1.152
+  },
+  {
+   "t": 24.46,
+   "type": "GLOBBO",
+   "px": -3.61,
+   "pz": 7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 26.88,
+   "type": "GLOBBO",
+   "px": -13.4,
+   "pz": -5.14,
+   "speedMult": 1.152
+  },
+  {
+   "t": 28,
+   "type": "GLOBBO",
+   "px": -13.4,
+   "pz": 2.72,
+   "speedMult": 1.152
+  },
+  {
+   "t": 28.08,
+   "type": "GLOBBO",
+   "px": 3.69,
+   "pz": 7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 29.2,
+   "type": "GLOBBO",
+   "px": 12.3,
+   "pz": 7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 29.29,
+   "type": "GLOBBO",
+   "px": 2.12,
+   "pz": -7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 30.4,
+   "type": "GLOBBO",
+   "px": 2.19,
+   "pz": -7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 30.5,
+   "type": "GLOBBO",
+   "px": -12.07,
+   "pz": 7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 31.6,
+   "type": "GLOBBO",
+   "px": -3.61,
+   "pz": 7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 31.71,
+   "type": "GLOBBO",
+   "px": 13.4,
+   "pz": 2.6,
+   "speedMult": 1.152
+  },
+  {
+   "t": 32.8,
+   "type": "GLOBBO",
+   "px": -13.4,
+   "pz": -5.28,
+   "speedMult": 1.152
+  },
+  {
+   "t": 32.92,
+   "type": "GLOBBO",
+   "px": -5.48,
+   "pz": -7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 34,
+   "type": "GLOBBO",
+   "px": 13.4,
+   "pz": -5.14,
+   "speedMult": 1.152
+  },
+  {
+   "t": 34.12,
+   "type": "GLOBBO",
+   "px": -0.77,
+   "pz": 7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 35.2,
+   "type": "GLOBBO",
+   "px": 3.69,
+   "pz": 7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 36.4,
+   "type": "GLOBBO",
+   "px": -2.12,
+   "pz": -7.4,
+   "speedMult": 1.152
+  },
+  {
+   "t": 37.6,
+   "type": "GLOBBO",
+   "px": -12.07,
+   "pz": 7.4,
+   "speedMult": 1.152
   }
  ],
  "mods": {
@@ -195,17 +308,17 @@
   }
  ],
  "tiers": {
-  "S": 2300,
-  "A": 1800,
-  "B": 1600,
-  "C": 1450,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 58%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 12000,
+  "A": 10500,
+  "B": 9500,
+  "C": 8600,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 75%, average 75%, rough 46%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 3300,
-  "A": 3000,
-  "B": 2600,
-  "C": 2300,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 58%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 17500,
+  "A": 16000,
+  "B": 14500,
+  "C": 13000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 75%, average 75%, rough 46%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  }
 }
