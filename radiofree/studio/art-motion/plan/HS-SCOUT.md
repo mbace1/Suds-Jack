@@ -2140,3 +2140,9 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **The missile (Yle, READ):** the parliament's Defence Committee takes it up today. NATO will fly a radar plane over the Nordic countries in January. No Russian answer and no word on the border meeting. Police warn people not to pick up fragments.
 - **Secrecy terms, Lahti, Muhos, Kajaani, Herttoniemi:** nothing new. **Reactions:** nothing visible.
 - **Standing terms from now on:** "KHO ennakkopäätös asiakirjajulkisuus", every check. The court's releases on sttinfo.fi can be read from this session.
+
+## 28 Dec 2026, 17:16 check (Yle READ at source, the rest search summaries)
+- **BIG NEWS, NOT A FILM: Russia admits the missile.** President Putin phoned President Stubb today and said that it was a Russian missile and that it entered Finland because of a technical fault, "teknisen vian vuoksi" (yle.fi/a/74-20264241, 17:03, READ). Stubb asked for a full explanation and said it must not happen again. The Foreign Ministry has also summoned the Russian ambassador about the aircraft off Porvoo (74-20263911, READ).
+- **The ministers' minutes (KHO 2026:108):** no word yet from the Ministry of the Environment, and no sign that the minutes have been released. One detail, summary only: a lower court had already told the ministry to decide again, and the ministry appealed.
+- **Another ruling to read when kho.fi opens:** KHO 2026:101, 10 Dec 2026, listed under "refusal of a request for documents".
+- **Kela's memory stick, Lahti, Muhos, Kajaani, Herttoniemi:** nothing new. **Reactions:** nothing visible.

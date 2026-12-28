@@ -1992,3 +1992,10 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **What slows us down:** the best documents are on sites this session cannot open. Ask the owner to allow: kho.fi, finlex.fi, oikeusasiamies.fi, sec.gov, riag.ri.gov, about.fb.com, democrats-judiciary.house.gov, metmuseum.org (the last one for Muumiot).
 - **Be Prepared:** still NOW, no "posted" note, no answer yet. **Field Trip:** does not fit.
 - **Nothing found that makes a waiting film wrong.**
+
+## 28 Dec 2026, 17:16 check
+- **Pitch list unchanged.** First: One Memory Stick.
+- **Field Trip:** Russia has now admitted the missile. A light film about a Russian island does not fit. Retire it when the owner says so.
+- **Be Prepared:** still NOW, no "posted" note, no answer yet.
+- **POSTED.md, one repair:** the row for Release Notes v1.1 still said NOW although it was posted on 22 Nov. It now says POSTED, so the bot does not post it twice.
+- **Nothing found that makes a waiting film wrong.**

@@ -2469,3 +2469,8 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **CoreWeave:** new loans announced on 7 Dec, the largest $4.3 billion; debts of more than $46 billion (summary). Background only.
 - **SpaceXSI and the town NDAs:** still no public answer found after the 21 Dec deadline.
 - **Four states v. nine AI developers, Marana, Vineland, Pentagon AI, memory prices, whistleblowers:** nothing dated 27-28 Dec found.
+
+## 28 Dec 2026, 17:16 check (search summaries only)
+- **Oracle's unnamed lender:** no confirmation or denial since 16 Dec. New detail: Oracle's finance chief said on the 15 Dec results call that the company does not have to use the loan and had borrowed nothing under it by 30 Nov. **So a film must say "can borrow", never "borrowed"** (this corrects this morning's heading). The quarterly filing is said to call the lender only "a supplier".
+- **Four states v. nine AI developers:** no ruling. The 30 Dec date for answers comes from a site that read the public docket, and is still not confirmed.
+- **Everything else on the watch list:** nothing dated 28 Dec found. **Marana, town NDAs, Vineland:** nothing new.
