@@ -1,5 +1,10 @@
 # TURF — the art request
 
+> **Making drawings now? Go to [`art-request/README.md`](art-request/README.md).**
+> It is the live order: who, which pictures, the words and the pose guides. This
+> document is the longer record of how the look was decided (§2) and what was
+> tried.
+
 One document to hand to whoever makes the art — a person, Codex, or the Nano
 Banana pipeline. `turf/GDD.md` and `turf/PRODUCTION_PIPELINE.md` are the design
 canon; this is the *what, the look, and the steps* for the six Milestone 1
