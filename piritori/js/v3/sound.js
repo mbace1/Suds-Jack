@@ -8,7 +8,7 @@
 // sound is never the reason the city does not open.
 const KEY = 'piritori-to-eden:sound';
 
-let ctx = null, master = null, bed = null, bellTimer = 0;
+let ctx = null, master = null, street = null, bed = null, bellTimer = 0, hushed = false;
 let on = (() => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } })();
 
 function noiseBuffer(seconds = 2) {
@@ -60,22 +60,29 @@ globalThis.document?.addEventListener?.('visibilitychange', () => {
 /** The street: rain on a roof, the city's low hum, a far tram bell now and then. */
 function startBed() {
   const t = ctx.currentTime;
+  street = ctx.createGain(); street.gain.value = hushed ? 0 : 1; street.connect(master);
   const rain = ctx.createBufferSource(); rain.buffer = noiseBuffer(4); rain.loop = true;
   const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
   const rg = ctx.createGain(); rg.gain.setValueAtTime(0.0001, t); rg.gain.exponentialRampToValueAtTime(0.05, t + 3);
-  rain.connect(hp).connect(lp).connect(rg).connect(master); rain.start();
+  rain.connect(hp).connect(lp).connect(rg).connect(street); rain.start();
   const hum = ctx.createBufferSource(); hum.buffer = noiseBuffer(4); hum.loop = true;
   const hl = ctx.createBiquadFilter(); hl.type = 'lowpass'; hl.frequency.value = 160;
   const hg = ctx.createGain(); hg.gain.setValueAtTime(0.0001, t); hg.gain.exponentialRampToValueAtTime(0.09, t + 4);
-  hum.connect(hl).connect(hg).connect(master); hum.start();
+  hum.connect(hl).connect(hg).connect(street); hum.start();
   bed = { rain, hum };
   const far = () => {
     if (!ctx) return;
-    bell(0.25);
+    if (!hushed) bell(0.25);
     bellTimer = setTimeout(far, 22000 + Math.random() * 26000);
   };
   bellTimer = setTimeout(far, 9000);
+}
+
+/** A scene brings its own weather: the city's rain, hum and far bell step back for it. */
+export function hush(yes) {
+  hushed = Boolean(yes); if (!ctx || !street) return;
+  const t = ctx.currentTime; street.gain.cancelScheduledValues(t); street.gain.setValueAtTime(street.gain.value, t); street.gain.linearRampToValueAtTime(hushed ? 0 : 1, t + (hushed ? 0.15 : 1.2));
 }
 
 /** A tram bell: two struck tones, the second a little lower. */
@@ -86,6 +93,22 @@ export function bell(level = 1) {
     tone(f, t + dt, 1.1, 0.12 * level, 'sine');
     tone(f * 2.76, t + dt, 0.35, 0.03 * level, 'sine');
   }
+}
+
+/** A tram close by, for as long as it is: wheels and motor, by how near it is (0..1), how fast (m/s) and on which side. */
+let near = null;
+export function tram(level = 0, speed = 0, side = 0) {
+  if (near && (near.ctx !== ctx || !ctx)) near = null;
+  if (!ctx || !on || (!near && level < 0.01)) return;
+  const t = ctx.currentTime;
+  if (!near) {
+    const gain = ctx.createGain(), pan = ctx.createStereoPanner?.() ?? ctx.createGain(), motor = ctx.createGain(), wheels = ctx.createBufferSource(), low = ctx.createBiquadFilter(), soft = ctx.createBiquadFilter(), hum = [1, 2.01, 3].map((k, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = [1, 0.5, 0.3][i]; o.connect(g).connect(motor); o.start(); return [o, k]; });
+    wheels.buffer = noiseBuffer(4); wheels.loop = true; low.type = 'lowpass'; low.frequency.value = 190; soft.type = 'lowpass'; soft.frequency.value = 900; motor.gain.value = 0.045;
+    const body = ctx.createGain(); body.gain.value = 0.42; wheels.connect(low).connect(body).connect(gain); motor.connect(soft).connect(gain); gain.gain.value = 0.0001; gain.connect(pan).connect(master); wheels.start(); near = { ctx, gain, pan, hum, motor, wheels };
+  }
+  near.gain.gain.setTargetAtTime(Math.max(0.0001, level), t, 0.25); near.pan.pan?.setTargetAtTime(Math.max(-0.8, Math.min(0.8, side)), t, 0.2); near.motor.gain.setTargetAtTime(speed > 0.05 ? 0.045 : 0.004, t, 0.2);
+  for (const [o, k] of near.hum) o.frequency.setTargetAtTime((34 + speed * 30) * k, t, 0.12);
+  if (level <= 0) { const old = near; near = null; old.gain.gain.setTargetAtTime(0.0001, t, 0.3); old.wheels.stop(t + 2); for (const [o] of old.hum) o.stop(t + 2); }
 }
 
 /** The till: a drawer, then a bright double ring. Up for money in, down for money out. */
@@ -114,18 +137,6 @@ export function sting() {
   burst(t, 0.3, 0.12, 300, 1200);
 }
 
-/** The tram pulling in: brakes, then the bell. */
-export function arrival() {
-  if (!ctx || !on) return;
-  const t = ctx.currentTime + 0.05;
-  const s = ctx.createBufferSource(); s.buffer = noiseBuffer(3);
-  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 9;
-  f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(900, t + 2.2);
-  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.10, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
-  s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 2.6);
-  setTimeout(() => bell(1), 2300);
-}
-
 /** A syllable of somebody talking: no words, only how low the voice is. */
 export function murmur(hz, vowel = 'a') {
   if (!ctx || !on || !hz) return;
@@ -144,7 +155,7 @@ export function setSound(next) {
   if (!on && ctx) {
     clearTimeout(bellTimer);
     try { bed?.rain.stop(); bed?.hum.stop(); } catch { /* already stopped */ }
-    ctx.close(); ctx = null; master = null; bed = null;
+    ctx.close(); ctx = null; master = null; street = null; bed = null;
   } else if (on) wake();
   return on;
 }

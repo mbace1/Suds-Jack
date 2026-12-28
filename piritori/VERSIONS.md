@@ -1,3 +1,88 @@
+## v4.125 — 2026-12-28
+
+**One cast, one hand**, and Toko's bar is a live place. On trial, not approved final art.
+
+- **Everybody you meet is drawn in one style** (owner, 2026-12-28: *"Have a unified style as much as possible"*). Fourteen people, whole, with hands that work: Aatami, Esa, Kello, the buyer, the watcher, the dog owner, the runner, Jaska, Leena, the man by the door and Sean McCormick, who is himself at last. **Anne, the clerk and Mei Lan have faces** for the first time. They all talk and blink the same way. The drawings were made to our order in PR 140.
+- **Toko is Toko again, and his bar is a room** (owner, 2026-12-28: *"Redraw Toko, but as close to original as possible"*). He is made from his first drawing: the same mask, hair, shirt and apron, with his arms folded round a bowl and a cloth. Tokon Ramen is built after the painting of it: the red counter, the lantern, the noren, the bowls, the till, the radio, and Vaasankatu at night through the window. Soup steams on the stove. A felt mask cannot open its mouth, so his brows do the talking, and he nods when you pay. His own screen, with the bowl and the gear, is the same room.
+- **What you can do comes first.** Ways that are not open to you fold into one line under the ones that are; tap it to see them and why.
+- **People stay sharp on a slow phone.** When a telephone cannot keep up, only the place behind them is drawn softer.
+- **Smaller things:** the metro sign at Piritori stands on a foot; the snow on the start screen is snow and not white paper; the year is readable in any weather and the line under it says when the story is; the watcher in Karhupuisto is no longer said to sit on a bench.
+
+### Port
+
+- **RULES:** nothing.
+- **DATA:** `content/talks-v1.json`: Toko's two talks name the stage `toko-bar`; the watcher's name; faces for Anne, the clerk and Mei Lan.
+- **PRESENTATION:** `art/v3/stages/people/` and `art/v3/talk/` are new pictures of everybody, same files, same pieces; a face may have a `hat`, the box that counts as its head (the watcher's hood). A stage may have `steam` (where, how high), a `near` layer (a counter in front of the person) and no `tram`; a person with `brows` speaks with them. The cut-card Toko (`scene-toko-rig-v01`) is no longer used on the web. Two or more closed choices fold under the open ones.
+
+## v4.124 — 2026-12-28
+
+**Meetings happen in a place** (owner, 2026-12-26: *"2D faces in the 3D place, places and conversations first"*). Five meetings now play in a live drawing of the real place: the rain falls, trams go by with people in them, and the camera moves to whoever speaks. They are **on trial**, not approved final art.
+
+- **Piritori by day and by night, Kello's bench on it, and Karhupuisto with the bear.** Built in 3D from the street map and from photographs, then drawn in the same ink as the people. The shops' names are invented.
+- **Held upright, you see one person at a time** and the camera swings to the other. On a wide screen both stand there, and the one who listens is darker.
+- **People talk, blink and turn their heads.** They come close when it matters and stand back in the place when it does not.
+- **The start screen is Piritori through the decades** (owner, 2026-12-28: *"Things changing and getting built. Turning into a cesspool, trying to be made nice again"*). Eight times from 1968 to 2025: the petrol station, the metro works, the new station, the bad years, the renovation, the planted square. Night falls and in the dark the square changes; a tram goes by now and then. The year stands under the name of the game. It runs live in the game: there is no film in it.
+- **The game has its logo.** PIRITORI in tall blocks, TO and EDEN beside it.
+- With *reduce motion* on, the places and the start screen stand still. Where a phone cannot draw a live place you get the scene as it was.
+
+### Port
+
+- **RULES:** nothing.
+- **DATA:** `content/talks-v1.json`: a meeting may name its `stage`.
+- **PRESENTATION:** `art/v3/stages/<place>/` has a picture, how near everything in it is, and `stage.json` with the cameras, where people stand and the tram; `web/js/v3/stage.js` draws it (WebGL2, no library). `art/v3/stages/people/<who>/` are people in pieces. `web/js/v3/title.js` is the start screen: `art/v3/story/decades-<year>.webp` and `decades-tram.webp`, which rolls along the points in `RAILS`. How they are made: `web/tools/stage/README.md`.
+
+## v4.123 — 2026-12-26
+
+**The arrival is a film** (owner, 2026-12-26: *"I want this to be at the level of quality where someone who does this for a living would be impressed"*). Twenty-five seconds in five shots, made for this and nothing else: a street in Kallio, the tram, the rain and the people, modelled, lit and filmed. It takes the place of v4.122's pictures. It is **on trial**, not approved final art.
+
+- **The five shots:** Aatami at the tram window as the bar and the pharmacy go by behind the drops; the 3 comes in; he walks off with his bag, and somebody is already standing by the phone box; his foot breaks the sign in the puddle, the sign goes out, and comes back whole; the man in the fur hat, who sees you.
+- **It rains in all of it.** The street is wet the way a street is: puddles that hold the sign and the windows, rings where he steps, drops that run on the glass. The people are the game's own drawn bodies with their recorded walk.
+- **It has its own sound,** played live and in time with the picture: rain on the roof, the tram, his steps, the sign's hum when it gives up, a few notes. If your sound is off, it is off.
+- **The lines run with the film.** Any tap or key skips all of it, as before.
+- **Made both ways up,** for a phone held upright and for everything else. With *reduce motion* or *save data* on, or where the film cannot play, you get stills with the same lines.
+
+### Port
+
+- **PRESENTATION:** `art/v3/story/arrival-wide.mp4` and `arrival-tall.mp4` (H.264, silent, 24 frames a second) and six stills; `story.json` names them. The lines and their times are `playArrival` in `web/js/v3/app.js`. The sound is `web/js/v3/arrival-sound.js`; its `CUTS`, `HEELS` and `FLICKER` say when things happen. Godot can play the same film, but not H.264 as it is: it needs an Ogg Theora copy.
+- **RULES, DATA:** nothing.
+
+## v4.122 — 2026-12-26
+
+**The arrival is in 3D** (owner, 2026-12-26, of the flat drawing it opened on: *"No more these. Can be done with 3d"*). Begin used to play a street made of rectangles. Now it is seven pictures taken in the game's own 3D places, with a slow camera, the sounds and the lines you know. It is **on trial**, not approved final art. There is no video in it.
+
+- **The arrival:** rain on the tram window; the 3 comes in with its lamps on; Aatami walks off with his bag; the Tokon Ramen sign; the man in the fur hat looks up the street, and then at you. Then it closes on Aatami's own mark on the map, and you are there.
+- **It never holds you up.** Any tap or key skips it, from the first moment. It never touches your save. It plays once, for a new campaign.
+- **See it again** from the book: *What has happened* → *Watch the arrival again*.
+- **Made both ways up,** for a phone held upright and for everything else, under a megabyte each. With *reduce motion* on, the pictures stand still.
+- **The other flat drawing is gone too.** Where something happened that had no picture of its own, a moon, blocks and a paper tram stood in. Now you see the nearest of our 3D places.
+- **The bag is a bag.** The sports bag in the deal scenes was a capsule with rings. It has canvas, webbing, a zip and two handles now, and it is the bag Aatami arrives with.
+
+### Port
+
+- **PRESENTATION:** `web/js/v3/cinema.js` shows a list of shots (`picture`, `seconds`, `line`, `keep`, `push`, `at`, `sound`). The arrival's list is `playArrival` in `web/js/v3/app.js`; the money and the interest in its second line are read from the campaign. The pictures are in `art/v3/story/` (`story.json`); Godot can show the same ones. `NEAR` in `app.js` says which 3D place stands in for a site without a picture.
+- **RULES, DATA:** nothing.
+
+## v4.121 — 2026-12-26
+
+**Every fight place is a place** (owner, 2026-12-25: *"the characters could use an upgrade pass. Maybe environments too"*, *"2d needs to be reference for 3d you make"*). The people became drawings in v4.120; now what they stand in is drawn too. The places are **on trial**, not approved final art.
+
+- **Everything has an ink line round it.** Walls, windows, bikes and bins are outlined like the people. The ground is quieter: worn, with stones only in patches, so people stand out from it.
+- **You hide behind what would be there.** It used to be the same green bin and the same low wall everywhere. Now: beer kegs, wooden crates and pallets in the service yard; a cable drum, crates and railway sleepers on the quay; brick blocks and benches in the park; a switch box full of posters, a sack of road sand and red-and-white barriers on the street; a dumped fridge with a television and a stack of firewood in the courtyard. They come from the project's own drawings of these places (`art/v3/scenes/`).
+- **Every place has something to know it by.** On the street a kiosk that is open when nothing else is, a phone box, and a tram that has come close. In the yard the repair shop has its shutter up and a car on the lift. On the quay the tug ONNI lies with its lights on and somebody in the wheelhouse, the water comes round the corner behind you, and the power station blinks on the far shore. The bear keeps the park.
+- **The things hold up close, in the wet.** The first set was cut too coarse for lamps and puddles (owner, 2026-12-26: *"Please don't make too low poly assets that down grade the style"*, *"They are almost there"*). The things and their places stayed; each one is finished now. Edges are worn, kegs and tyres are round, crates are planks and rubbish sacks are tied and folded. The posters can be read. Old wood stays dull, a wet sack and a car shine, and dirt has run down everything.
+- **The 3 is a tram.** It was a two-metre-high box. Now it is the size of one, green and cream, with its lamps on, its number and KALLIO over the glass and people in the windows. One waits on the street, one stands behind the bear in the park.
+- **Most of the films are filmed again:** all nine places, the walk home at night and five of the nine doors. The other four still show the places as they were; filming is on hold (owner, 2026-12-26).
+
+**What it costs:** a picture of a fight takes about 7% longer to draw than in v4.120 (measured without a graphics card, both versions side by side). Most of the time still goes to the people and the wet ground, as before. One test gave a move 30 seconds on CI's machines, which draw without a graphics card; the slower ones already needed 27. It gives 60 now, and still fails if a move never ends.
+
+**Changed words:** the fight says *cover* where it said *wall*, because it seldom is one.
+
+### Port
+
+- **RULES:** words only. A shove goes *against something hard*, not *into the wall* (`tactics.js`, `night_fight.gd`; rules revision 4). Where cover stands is as it was.
+- **DATA:** `web/crew-run/layouts.js` says what stands where: `COVER` (what cover is made of in each place), `things`, and for the quay `back`, `side` and `floorMore`. Godot's `night-places.json` is made from it, so Godot's quay has the same corner of water and a plain version of the tug.
+- **PRESENTATION, not in Godot yet:** `web/crew-run/things.js` (22 things made of the parts in `shapes.js`; every corner carries its paint and its `feel`: how rough, how much like metal, how much weather. They can be written to a `.glb`), `things-material.js` (how that takes the light), `web/crew-run/painted.js` (the workshop, the far shore, the posters), and the ink line and the quiet ground in `web/night3d/grade.js` and `floor.js`. Godot still has the bin and the low wall.
+
 ## v4.120 — 2026-12-26
 
 **The people you talk to are the people you fight** (owner, 2026-12-25: *"the characters could use an upgrade pass"*, *"2d needs to be reference for 3d you make"*). The bodies are **on trial**, not approved final art.

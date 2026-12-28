@@ -2,8 +2,9 @@ import { availableVisits, openVisit, activeVisit, chooseVisit, leaveVisit } from
 import { settleScreen, enterScreen } from './screens.js?v=6';
 import { mountSceneSpeaker, disposeSceneSpeaker } from './scene-speaker.js?v=2';
 import { renderChapterPeople } from './chapter-narrative.js?v=2';
-import { loadGameData, loadMarketNews, loadStreet, loadTalks, loadFaces, shortestPath, assetUrl } from './content.js?v=5';
+import { loadGameData, loadMarketNews, loadStreet, loadTalks, loadFaces, loadStage, shortestPath, assetUrl } from './content.js?v=6';
 import { leave as leaveScreen, arrive as arriveAt, passage } from './passage.js?v=3';
+import { mountTitle } from './title.js?v=1';
 import { pictureHtml, fitPicture, sceneClock, SQUARES } from './scenery.js?v=2';
 import { icon, markOf, hasMark } from './icons.js?v=1';
 import { mountCityBoard, travel, finish as finishTrip, travelling, toggleWide, isWide, waysOf, cityBoard, linesAt, rideFilm, drawChip } from './city-board.js?v=4';
@@ -21,17 +22,19 @@ import {
   forecastEnding, recordFight, fightsToday, fighters, stepBackIfReady, forOneJob,
 } from './state.js?v=21';
 import { wouldLose, makeRoom, setAside, onShelf, bringBack, started, dayOf } from './shelf.js?v=2';
-import { createPauseMenu } from './pause.js?v=7';
+import { createPauseMenu } from './pause.js?v=8';
 import { createPlaylog, summarise, report as playReport } from './playlog.js?v=4';
-import { TESTS } from './testlist.js?v=4';
-import { wake as wakeSound, bell, till, steps, sting, arrival, murmur, soundOn, setSound, soundState } from './sound.js?v=3';
-import { createFaces, beatsOf, onPicture } from './talk.js?v=1';
+import { TESTS } from './testlist.js?v=5';
+import { playScene, scene } from './cinema.js?v=2';
+import * as arrivalSound from './arrival-sound.js?v=1';
+import { wake as wakeSound, till, steps, sting, murmur, bell, tram as tramSound, soundOn, setSound, soundState } from './sound.js?v=5';
+import { createFaces, beatsOf, onPicture } from './talk.js?v=2';
+import { createStage } from './stage.js?v=1';
 import { whyLocked } from './locks.js?v=1';
 import { board, known, markSeen, INFO } from './board.js?v=7';
 import { goodsOf, nameOfGood, held, carried, room, priceAt, isMarket, contactAt, newsNow, buyPack, sellPack, buyBlocker, sellBlocker, sendPack, nextCarry, buyCarry, streetAt, streetSays, hear, heardNow, tipSays, askAround, ASK_EUR, takeFind, bulkOffer, sellBulk, badOf, knowsBad, throwAway, talkedAbout } from './trade.js?v=3';
-import { previewJourney, commitJourney } from './journey.js?v=10';
+import { previewJourney, commitJourney } from './journey.js?v=11';
 import { buyBowl, bowlBlocker, BOWL_EUR, TOKO_ANCHOR, tokoWeapons, buyFromToko, tokoSaid, tokoTip } from './toko.js?v=16';
-import { loadTokoStage } from './toko-stage.js?v=1';
 import { loadCutin, CUTINS, W as CUTIN_W, H as CUTIN_H } from './cutin-stage.js?v=5';
 import { loadStory, caseBoard, keyCluesFound, caseBlocker, caseKnown, resolveCase, briefing, settleCut } from './story.js?v=15';
 import { turnPlan, nextChapter } from './chapter.js?v=2';
@@ -50,7 +53,7 @@ import {
 import { LANES, ROWS, totalRows, depthOf, parseSlotKey, slotKey, describeSlot } from './grid.js?v=2';
 import { boot as bootChrome } from './chrome.js?v=2';
 import { STANCE, STANCES } from './stance.js?v=2';
-import { mountBattleStage3D, disposeBattleStage3D, setBattleLights } from './render3d.js?v=15';
+import { mountBattleStage3D, disposeBattleStage3D, setBattleLights } from './render3d.js?v=16';
 import { positionBattleDOM } from './stage-camera.js?v=5';
 
 const $ = id => document.getElementById(id);
@@ -139,34 +142,9 @@ let state;
 // until they press SEND in the pause menu's PLAYTEST NOTES.
 let playlog = null, playlogEnded = false;
 // The build's label, said in the pause menu and on every playtest note.
-const APP_VERSION = 'v4.120';
+const APP_VERSION = 'v4.125';
 // The road (road.js): events in transit and on arrival. Empty until loaded,
 // and a failed load leaves the city exactly as it was, with no events.
-// Toko in cut card behind his counter (owner, 2026-10-21: "Approved, put it in the game"; placed in the empty bar in
-// place of the 3D speaker). One stage outlives every re-render; each render hands it the new canvas.
-let tokoStage = null, tokoStageLoad = null;
-const TOKO_CANVAS = '<canvas class="scene-image toko-stage" data-toko-stage width="1536" height="864" role="img" aria-label="Toko Slomo behind the counter"></canvas>';
-// What he does when you answer him. Anything unlisted gets a nod.
-const TOKO_CLIP = { 'buy-info': 'buy_info', 'risk-sabotage': 'sabotage', 'eat-and-listen': 'lean', leave: 'leave', 'toko-ordinary-evening': 'lean', 'toko-quiet-company': 'nod' };
-function tokoActs(clip, options) { tokoStage?.play(clip, options); }
-function mountTokoStage(root) {
-  const canvas = root.querySelector('[data-toko-stage]');
-  if (!canvas) return;
-  canvas.dataset.status = 'loading';
-  let context;
-  if (state.mode === 'ramen') context = { noteGone: state.tokoBowlAt === state.scheduleIndex };
-  else {
-    const encounter = state.mode === 'visit' ? activeVisit(state, data) : currentEncounter(state, data);
-    const resolved = encounter ? state.choices[encounter.id] : null;
-    context = { noteGone: resolved === 'buy-info', leanAfter: resolved ? null : 2.5 };   // he lowers his voice as you arrive
-  }
-  (tokoStageLoad ??= loadTokoStage(data, { reducedMotion })).then(stage => {
-    tokoStage = stage;
-    if (!canvas.isConnected) return;
-    if (!stage) { canvas.dataset.status = 'unavailable'; canvas.hidden = true; return; }   // the empty bar stays, as before the rig
-    stage.attach(canvas, context);
-  });
-}
 // Waist-up cut-ins (cutin-stage.js; owner, 2026-10-23: NPCs "zoomed from waist up layered over with a text bubble and
 // talk options", the level behind). For now a PREVIEW reached by ?cutin=<who> (CLAUDE.md rule 6, the phone debug rule):
 // the words come from the authored slice, a choice makes the speaker react and says what it would do, and nothing is
@@ -239,7 +217,7 @@ const behind = id => (SQUARES[id] ? { plateUrl: placeFilms[SQUARES[id]]?.poster 
 // his answer and theirs, and only then what it came to. The choice itself is the very same button as ever, so it is
 // paid, saved and refused the way it was. `?skip` (the phone debug door) goes straight to the choices; add `talk=on`
 // to hear it anyway.
-let talks = { people: {}, talks: {} }, faces = null, talk = null, line = null;
+let talks = { people: {}, talks: {} }, faces = null, talk = null, line = null, stage = null;
 const quickTalk = (query => query.has('skip') && query.get('talk') !== 'on')(new URLSearchParams(location.search));
 const WIDE = '(min-width: 560px) and (min-aspect-ratio: 1/1)';   // room for the two of them side by side
 const talkOf = encounter => (encounter && !quickTalk && talks.talks[encounter.id]) || null;
@@ -255,7 +233,7 @@ function talkNow(encounter) {
   const step = talk.phase === 'answer' ? { who: 'aatami', say: answer.say }
     : talk.phase === 'reply' ? (answer.reply ? { who: answer.who, say: answer.reply } : { tell: answer.tell })
       : beats[Math.min(talk.i, beats.length - 1)];
-  return { words, step, key: `${talk.phase}:${talk.phase === 'lines' ? talk.i : ''}` };
+  return { words, beats, step, key: `${talk.phase}:${talk.phase === 'lines' ? talk.i : ''}` };
 }
 function talkSheet(encounter, now, choice, pendingBattle) {
   const { step } = now, who = step.who ? sayer(step.who).name : '', visit = state.mode === 'visit';
@@ -280,25 +258,52 @@ function talkOn(skip = false) {
   inner.scrollTop = 0; layPicture($('modeRoot')); mountTalk();
   if (held) inner.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
 }
-function closeTalk() { faces?.clear(); talk = line = null; delete $('game').dataset.talk; }
+function closeTalk() { faces?.clear(); stage?.live?.clear(); stage = null; talk = line = null; delete $('game').dataset.talk; $('game').removeAttribute('data-stage'); }
+/** The place of this meeting, alive (stage.js), for a meeting that has one. Until it is here, and wherever it cannot be
+ *  drawn, its picture stands still with the faces in front of it. */
+const STILL = { piritori: 'esa', 'piritori-night': 'esa', 'piritori-bench': 'bench', karhupuisto: 'bear', 'toko-bar': 'bar', 'enc-karhupuisto-watch': 'pink' };   // the place before it comes alive, or where it cannot
+const stagePicture = (place, label, meeting) => pictureHtml(`stage-${place}`, `<img class="scene-image" src="${esc(new URL(`../../art/v3/stages/${place}/${STILL[meeting] ?? STILL[place]}.webp?v=1`, import.meta.url).href)}" alt="${esc(label)}">`, { ratio: 460 / 820 });
+function openStage(words, encounter) {
+  if (stage?.id === encounter.id) return; stage?.live?.clear(); const mine = stage = { id: encounter.id, live: null };
+  const who = [...new Set(['aatami', ...words.beats.map(b => b.who), ...Object.values(words.answers).map(a => a.who)])].map(id => talks.people[id]?.face).filter(Boolean);
+  loadStage(who).then(({ people, url }) => createStage({ place: words.stage, url, people, reducedMotion, murmur, sound: { bell, tram: tramSound } })).then(live => {
+    if (stage !== mine) { live?.clear(); return; } mine.live = live; if (!live) return; faces?.clear(); mountTalk(true);
+  }).catch(() => {});
+}
 /** Put the people on the picture and let the one whose turn it is speak. */
-function mountTalk() {
+function mountTalk(changed = false) {
+  if (state?.mode === 'ramen' && $('splash').hidden) { mountBar(changed); return; }
   const root = $('modeRoot'), screen = root.querySelector('.encounter-layout'), encounter = screen && (state.mode === 'visit' ? activeVisit(state, data) : currentEncounter(state, data));
   const now = screen && $('splash').hidden && root.querySelector('.talk-paper') ? talkNow(encounter) : null;
   if (!now) { closeTalk(); return; }
-  const { step, key, words } = now, face = id => talks.people[id]?.face, wide = matchMedia(WIDE).matches, first = talk.phase === 'lines' && talk.i === 0;
-  const other = onPicture(talks, words, step.who === 'aatami' ? null : step), speaks = step.who ?? null, here = [];
+  const { step, key, words, beats } = now, face = id => talks.people[id]?.face, wide = matchMedia(WIDE).matches, first = talk.phase === 'lines' && talk.i === 0;
+  const other = onPicture(talks, { beats }, step.who === 'aatami' ? null : step), speaks = step.who ?? null, here = [];
   $('game').dataset.talk = first && !speaks ? 'place' : talk.phase;
   // The place first, then who is in it. After that: on a phone whoever speaks, or whoever is spoken to; on a wide screen both.
   if (step.who !== 'aatami' || wide) if (other && !(first && !speaks)) here.push([face(other), 'left']);
-  // Toko is on his own stage in the middle: only a large screen has room for anybody else in front of his counter.
-  const room = !words.beats.some(b => b.who === 'toko') || (wide && innerHeight >= 560);
-  if (room && (speaks === 'aatami' || (wide && !first))) here.push([face('aatami'), 'right']);
-  faces?.mount(screen); faces?.show(here.filter(([f]) => faces.has(f)), talk.phase === 'ask' ? null : face(speaks) ?? null);
-  tokoActs(speaks === 'toko' && talk.phase !== 'reply' ? 'lean' : 'idle', { then: speaks === 'toko' ? 'lean' : 'idle' });
+  if (words.stage) openStage(words, encounter);
+  const cast = stage?.live ?? faces; $('game').toggleAttribute('data-stage', Boolean(words.stage));
+  // On a live place he is there from the first line on: that is what the line is about.
+  if (stage?.live && first && !speaks && other) here.push([face(other), 'left']);
+  if (speaks === 'aatami' || (wide && !first)) here.push([face('aatami'), 'right']);
+  if (changed && line) { line.finish(); }
+  cast?.mount(screen); cast?.show(here.filter(([f]) => cast.has(f)), talk.phase === 'ask' ? null : face(speaks) ?? null, talk.phase === 'ask' ? 'listen' : undefined);
+  if (speaks === 'toko' && talk.phase === 'reply') stage?.live?.nod('toko');
   const p = root.querySelector('.talk-line');
-  if (talk.phase === 'ask' || talk.told === key || !faces) { faces?.hush(); line = null; return; }
-  talk.told = key; line = faces.say(p, sayer(step.who).voice ?? 0, () => { line = null; });
+  if (talk.phase === 'ask' || talk.told === key || !cast) { cast?.hush(); line = null; return; }
+  talk.told = key; line = cast.say(p, sayer(step.who).voice ?? 0, () => { line = null; });
+}
+
+/** Toko's own screen is his bar as well: he says the evening's line, and nods at whoever pays. */
+const BAR = { id: 'tokon-ramen', words: { stage: 'toko-bar', beats: [{ who: 'toko' }], answers: {} } };
+let barSaid = '';
+function mountBar(changed) {
+  const screen = $('modeRoot').querySelector('.ramen-layout'), lines = [...(screen?.querySelectorAll('.toko-line') ?? [])], p = lines.at(-1); if (!p) { closeTalk(); return; }
+  if (stage?.id !== BAR.id) { faces?.clear(); barSaid = ''; } openStage(BAR.words, BAR); $('game').toggleAttribute('data-stage', true); delete $('game').dataset.talk;
+  const cast = stage.live ?? faces; if (changed && line) line.finish(); cast?.mount(screen);
+  if (!cast?.has('toko')) return; const now = p.textContent, new_ = barSaid !== now; cast.show([['toko', 'left']], 'toko');
+  if (!new_) { cast.hush(); return; } barSaid = now; if (lines.length > 1) stage.live?.nod('toko');
+  line = cast.say(p, talks.people.toko?.voice ?? 0, () => { line = null; });
 }
 
 // ── The playtest links (ROADMAP.md G0) ────────────────────────────────────────────
@@ -392,58 +397,31 @@ function presentAtLead() { const lead = storyLeadId(); return Boolean(lead) && s
  *  fixture are for looking at (training keeps its own button). */
 function canTravelTo(anchor) { return anchor?.sliceState === 'active'; }
 /**
- * The arrival (v4.59, owner answer 8: "sure, setting up"). A new run opens on
- * the number 3 pulling into Piritori in the rain and Aatami stepping off,
- * before the first tap on the map. Skippable from frame one by any tap or
- * key, and it goes when it is done either way. Under reduced motion it is
- * one still frame with the same lines. It never touches state.
+ * The arrival (v4.123; the first one was v4.59, owner answer 8: "sure, setting
+ * up"). A new campaign opens on Aatami's ride in, what he has on him and who
+ * sees him come. It is told in design/STORY_PLAN.md §5 and played by cinema.js.
+ * The money and the interest are read, never typed here: from the campaign that
+ * begins, or, watched again from the book, from the one that began.
  */
-function playOpening() {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function playArrival(from = state) {
   // Owner, answer 12: "Kallio Noir mystery and need to make some profits.
-  // Dirty and dingy setting with some weird NPCs." The money and the first
-  // interest are read from the save and the content, never typed here.
+  // Dirty and dingy setting with some weird NPCs."
   const interest = data.content.campaign.settlement?.nightly_interest_eur;
-  const lines = [
-    'Kallio, 2003. It has rained for a week and the gutters have given up.',
-    `Aatami steps off the 3 at Piritori with €${Math.round(state.cash)}, ${Math.round(state.markka)} mk and a debt of €${Math.round(state.debt)}${interest ? ` that grows by €${interest} every night` : ''}.`,
-    'Up Vaasankatu the Tokon Ramen sign flickers. The man in the fur hat is at the tram stop again. He was there yesterday. Nobody gets on with him.',
-  ];
-  const veil = document.createElement('div');
-  veil.className = `opening${reduce ? ' still' : ''}`;
-  veil.id = 'opening';
-  veil.setAttribute('role', 'dialog');
-  veil.setAttribute('aria-label', 'Arrival');
-  veil.innerHTML = `<div class="opening-scene" aria-hidden="true">
-      <i class="op-sky"></i><i class="op-block a"></i><i class="op-block b"></i><i class="op-block c"></i>
-      <i class="op-rain"></i><i class="op-wire"></i>
-      <div class="op-sign"><b>TOKON</b><b>RAMEN</b></div>
-      <div class="op-stop"><b>PIRITORI</b><span>3</span></div>
-      <i class="op-npc"></i><i class="op-bag"></i><i class="op-puddle"></i>
-      <div class="op-tram"><i class="op-window"></i><i class="op-window"></i><i class="op-window"></i><i class="op-door"></i><b>3</b></div>
-      <i class="op-figure"></i><i class="op-street"></i>
-    </div>
-    <div class="opening-lines" aria-live="polite">${lines.map((l, i) => `<p style="--i:${i}">${esc(l)}</p>`).join('')}</div>
-    <button class="paper-button opening-skip" type="button">SKIP ›</button>`;
-  document.body.append(veil);
-  // Focus leaves the Begin button, or the Space that skips (keydown) would
-  // press Begin again on its keyup and start a second arrival.
-  veil.querySelector('.opening-skip').focus();
-  arrival();
-  return new Promise(resolve => {
-    let done = false;
-    const finish = event => {
-      if (done) return; done = true;
-      event?.preventDefault?.();
-      clearTimeout(timer);
-      window.removeEventListener('keydown', finish, true);
-      veil.classList.add('leaving');
-      setTimeout(() => { veil.remove(); resolve(); }, reduce ? 0 : 450);
-    };
-    const timer = setTimeout(finish, reduce ? 6000 : 9500);
-    veil.addEventListener('pointerup', finish);
-    window.addEventListener('keydown', finish, true);
-  });
+  const debt = `Aatami steps off the 3 at Piritori with €${Math.round(from.cash)}, ${Math.round(from.markka)} mk and a debt of €${Math.round(from.debt)}${interest ? ` that grows by €${interest} every night` : ''}.`;
+  return playScene([
+    // The film's own cuts (web/tools/arrival-film/film.py, and arrival-sound.js hears them too).
+    { picture: 'arrival-window', seconds: 104 / 24, at: '65% 50%' },
+    { picture: 'arrival-comes', seconds: 108 / 24, push: [1, 1.08], at: '60% 45%' },
+    { picture: 'arrival-steps', seconds: 140 / 24, at: '50% 40%' },
+    { picture: 'arrival-sign', seconds: 96 / 24, push: [1, 1.05], at: '50% 60%' },
+    { picture: 'arrival-watched', seconds: 60 / 24, push: [1, 1.03], at: '40% 40%' },
+    { picture: 'arrival-sees', seconds: 96 / 24, push: [1.03, 1.08], at: '40% 40%' },
+  ], { inside: $('game'), label: 'Arrival', film: 'arrival', sound: arrivalSound, lines: [
+    { from: .5, to: 5.4, text: 'Kallio, 2003. It has rained for a week and the gutters have given up.' },
+    { from: 7.4, to: 14.4, text: debt },
+    { from: 15.1, to: 18.3, text: 'Up Vaasankatu the Tokon Ramen sign flickers.' },
+    { from: 18.8, to: 25.1, text: 'The man in the fur hat is at the tram stop again. He was there yesterday. Nobody gets on with him.' },
+  ], home: () => { const him = document.querySelector('.map-aatami circle')?.getBoundingClientRect(); return him?.width ? { x: him.left + him.width / 2, y: him.top + him.height / 2 } : null; } });
 }
 
 function logToast(message) {
@@ -582,7 +560,6 @@ function render() {
   if (root.dataset.shown !== mode) { root.scrollTop = 0; root.dataset.shown = mode; }
   const speakerHost = root.querySelector('[data-speaker]');
   if (speakerHost) mountSceneSpeaker(speakerHost, assetUrl(data, speakerHost.dataset.asset), speakerHost.dataset.speaker);
-  mountTokoStage(root);
   mountTalk();
 
   // DESIGN_AUTHORITY.md addendum 2026-08-28: real 3D, not just registered
@@ -1129,12 +1106,11 @@ function renderRoutePlanner(path) {
     <button class="option quiet" data-action="cancel-route"><strong>${tr('clear')}</strong></button>`;
 }
 
-function genericScene(siteId) {
-  return `<div class="generic-scene" data-site="${esc(siteId)}" aria-hidden="true">
-    <i class="moon"></i><i class="block b1"></i><i class="block b2"></i><i class="block b3"></i>
-    <i class="street"></i><i class="tram"></i><i class="figure"></i>
-  </div>`;
-}
+// Where something happens that has no picture of its own: the nearest of the
+// places we have in 3D. (Owner, 2026-12-26, of the flat drawing that stood here:
+// "No more these. Can be done with 3d".)
+const NEAR = { piritori_first_buy: 'piritori', jaska_studio: 'torkkelinmaki', staffed_bank: 'hakaniemi', harju_pitch: 'harju', karhupuisto_bench: 'karhupuisto', mccormick_yard: 'linjat_yard', jade_lantern_front: 'hakaniemi', sornainen_quay: 'sornainen_harbour', makelansilta: 'suvilahti', siltasaari: 'hakaniemi' };
+const nearby = (siteId, label = 'Kallio at night') => filmed(NEAR[siteId] ?? 'vaasankatu', label);
 
 /** The painting of a place, or nothing: some places have none. */
 const placeArt = id => doors.rules.scenes?.[id] ?? places.places?.find?.(p => p.id === id || p.anchor === id)?.plate ?? null;
@@ -1145,7 +1121,7 @@ function painted(sceneId, label, more = '') {
 }
 /** The place in 3D, filmed at night, or nothing. */
 const filmed = (id, label) => (placeFilms[id] ? movingPicture(placeFilms[id].loop, placeFilms[id].poster, label, 960 / 576, `place-${id}`) : '');
-const placePicture = id => filmed(id, place(id)) || painted(placeArt(id), place(id)) || genericScene(id);
+const placePicture = id => filmed(id, place(id)) || painted(placeArt(id), place(id)) || nearby(id);
 /** A film instead of a painting: a door's own loop, or the view from the tram. Still for whoever asked for less motion. */
 function movingPicture(src, poster, label, ratio, scene = '') {
   return pictureHtml(scene, reducedMotion && poster ? `<img class="scene-image" src="${esc(poster)}" alt="${esc(label)}">`
@@ -1155,7 +1131,7 @@ const sceneCard = (picture, film = '') => `<section class="scene-card"${film ? `
 // The people you are about to deal with, moving, in the 3D place itself.
 function scenePicture(encounter, label, more = '') {
   const moving = doorPictures[encounter.door];
-  return moving ? movingPicture(moving.loop, moving.poster, label, 960 / 576) : painted(encounter.scene_asset_id, label, more) || genericScene(encounter.site_id);
+  return moving ? movingPicture(moving.loop, moving.poster, label, 960 / 576) : painted(encounter.scene_asset_id, label, more) || nearby(encounter.site_id);
 }
 
 // Who is talking. A name where the story gives one; the people without a name are what they are.
@@ -1170,17 +1146,16 @@ function renderEncounter() {
   const site = data.sites.get(encounter.site_id);
   const anchorId = encounter.anchor_override_id ?? site?.anchorId ?? slot.anchor_id;
   const anchor = data.anchors.get(anchorId);
-  const isToko = encounter.participants?.includes('toko');
   const isJaska = encounter.participants?.includes('jaska');
   const resolved = state.choices[encounter.id];
   const choice = encounter.choices.find(item => item.id === resolved);
   const pendingBattle = state.battle?.status === 'active';
   if (state.mode === 'encounter' && !pendingBattle && !presentAtLead()) return renderAwayFromLead(slot);
   const who = (encounter.participants ?? []).map(nameOf).find(Boolean) ?? '';
-  const now = talkNow(encounter), standing = isToko ? TOKO_CANVAS : isJaska && !now ? '<i class="jaska-contact" aria-hidden="true"></i><div class="scene-speaker jaska-standing" data-speaker="jaska" data-asset="cast3d-jaska-v01" aria-label="Jaska"></div>' : '';
+  const now = talkNow(encounter), standing = isJaska && !now ? '<i class="jaska-contact" aria-hidden="true"></i><div class="scene-speaker jaska-standing" data-speaker="jaska" data-asset="cast3d-jaska-v01" aria-label="Jaska"></div>' : '';
   return `
     <div class="picture-screen encounter-layout">
-      ${sceneCard(scenePicture(encounter, site?.label ?? anchor?.label, standing))}
+      ${sceneCard(talks.talks[encounter.id]?.stage ? stagePicture(talks.talks[encounter.id].stage, site?.label ?? anchor?.label, encounter.id) : scenePicture(encounter, site?.label ?? anchor?.label, standing))}
       ${sign(anchor?.label, { under: encounterTitle(encounter) })}
       ${sheet('encounter-copy', `
         ${encounter.source_status === 'fiction' || !encounter.source_status ? '' : '<p class="section-label">Mixed source</p>'}
@@ -1238,13 +1213,18 @@ function choiceMoney(choice) {
   return cash ? `${cash > 0 ? '+' : '−'}${money(Math.abs(cash))}` : '';
 }
 function renderChoices(encounter) {
-  return `<div class="choice-list">${encounter.choices.map(choice => {
-    const status = choiceStatus(choice, state, data), cash = choiceMoney(choice), bad = choice.escalates || (choice.effects ?? []).some(fx => /^(battle|crew-outcome):/.test(fx));
+  const fights = choice => Boolean(choice.escalates || (choice.effects ?? []).some(fx => /^(battle|crew-outcome):/.test(fx)));
+  const cards = encounter.choices.map(choice => {
+    const status = choiceStatus(choice, state, data), cash = choiceMoney(choice), bad = fights(choice);
     // The UI diet: a choice you cannot take yet is one line, its label and why, so it does not push the open ones off the screen.
     return option({ action: 'choose', attrs: `data-choice="${esc(choice.id)}"`, cls: `choice-card${status.ok ? '' : ' locked'}${bad ? ' risk' : cash ? ' money' : ''}`,
       title: esc(cash ? choice.label.replace(/\s+[—–-]\s+€\d+$/, '') : choice.label), right: cash, sub: status.ok ? esc(choice.forecast) : '',
       more: choice.escalates ? `<small class="road-time">${esc(goesBad(encounter, choice))}</small>` : '', off: !status.ok, why: status.ok ? '' : esc(status.reasons.map(readableReason).join(' · ')) });
-  }).join('')}</div>`;
+  }), shut = cards.filter((_, i) => !fights(encounter.choices[i]) && !choiceStatus(encounter.choices[i], state, data).ok);
+  // Two or more doors that are closed fold into one line below the open ones: the picture and what you can do come first.
+  // A closed fight stays in sight: its reason ("needs 2 who can fight") is something to go and do.
+  const fold = shut.length > 1 && shut.length < cards.length;
+  return `<div class="choice-list">${(fold ? cards.filter(c => !shut.includes(c)) : cards).join('')}${fold ? `<details class="shut-choices"><summary>${shut.length} ways that are not open to you</summary>${shut.join('')}</details>` : ''}</div>`;
 }
 
 /** How likely a deal is to go bad now, and what that is (doors.js
@@ -1478,6 +1458,7 @@ function renderJobs() {
     <section class="paper-panel">
       <h2 class="section-title">What has happened</h2>
       <ul class="log-list">${state.logs.slice(0, 5).map(item => `<li>${esc(item.replace(/^enc-[a-z0-9-]+:\s*/, ''))}</li>`).join('')}</ul>
+      <button class="paper-button" data-action="watch-arrival">Watch the arrival again</button>
     </section>`;
 }
 
@@ -1614,7 +1595,7 @@ function renderRamen() {
   const said = tokoSaid(state);
   const told = said.anchorId ? data.anchors.get(said.anchorId) : null;
   return `<div class="picture-screen ramen-layout">
-    ${sceneCard(painted('scene-toko-noodles-empty-v01', 'Tokon Ramen, the counter', TOKO_CANVAS) || genericScene('toko_slomo_noodles'))}
+    ${sceneCard(stagePicture('toko-bar', 'Tokon Ramen, the counter'))}
     ${sign('Tokon Ramen', { under: 'Toko Slomo' })}
     ${sheet('encounter-copy ramen-copy', `
       <div class="paper"><b class="who">Toko</b><blockquote class="toko-line">“${esc(line)}”</blockquote>
@@ -1752,7 +1733,7 @@ function renderCase() {
   if (!resolved && caseBlocker(state, story)) { state.mode = 'route'; return renderRoute(); }
   const choice = resolved ? c.choices.find(ch => ch.id === resolved) : null;
   return `<div class="picture-screen case-layout">
-    ${sceneCard(painted(c.scene_asset_id, 'Piritori on a Thursday night') || genericScene('piritori_first_buy'))}
+    ${sceneCard(painted(c.scene_asset_id, 'Piritori on a Thursday night') || nearby('piritori_first_buy'))}
     ${sign(place(c.anchor_id), { under: c.title })}
     ${sheet('encounter-copy', choice
       ? `<div class="outcome-card"><h3>${esc(choice.label)}</h3><div class="paper"><p>${esc(choice.detail)}</p></div>
@@ -2462,10 +2443,6 @@ function handleRootClick(event) {
     }
     // v4.75: a choice that became a fight goes straight to it.
     if (openOuting(state) && openOuting(state).id !== outingBefore) { persist(); location.assign(outingUrl(state.outing)); return; }
-    if (result.ok && encounter.participants?.includes('toko')) {
-      const clip = TOKO_CLIP[choice?.id] ?? 'nod';
-      tokoActs(clip, { then: clip === 'lean' ? 'lean' : 'idle', till: 120 });
-    }
     persist(); render();
   } else if (action === 'take-door') {
     const result = takeDoor(state, data, doors, target.dataset.door);
@@ -2517,6 +2494,9 @@ function handleRootClick(event) {
   } else if (action === 'open-shop') {
     if (!canShopHere(state)) { render(); return; }
     state.mode = 'shop'; persist(); render();
+  } else if (action === 'watch-arrival') {
+    playArrival(createState(data.content)).then(() => document.querySelector('[data-action="watch-arrival"]')?.focus({ preventScroll: true }));
+    return;
   } else if (action === 'leave-shop') {
     state.mode = 'route'; persist(); render();
   } else if (action === 'open-case') {
@@ -2534,13 +2514,12 @@ function handleRootClick(event) {
   } else if (action === 'buy-toko-weapon') {
     const result = buyFromToko(state, data, target.dataset.equipment);
     logToast(result.ok ? `Bought from Toko for ${money(result.paid)}.` : ({ cash: 'Not enough cash.', 'not-here': 'Toko is on Vaasankatu.' }[result.reason] ?? 'He does not sell that.'));
-    if (result.ok) tokoActs('sell', { till: result.paid });
+    if (result.ok) stage?.live?.nod('toko');
     persist(); render();
   } else if (action === 'buy-bowl') {
     const result = buyBowl(state, data);
     if (!result.ok) logToast({ 'already-this-block': 'One bowl a block. He has other customers.', cash: `A bowl is ${money(BOWL_EUR)}.`, 'not-here': 'Toko is on Vaasankatu.' }[result.reason] ?? result.reason);
     else logToast(result.anchorId ? `Toko on ${data.anchors.get(result.anchorId)?.label}: a buyer, in the paper book.` : 'Toko has nothing new tonight. The broth is good.');
-    if (result.ok) tokoActs('buy_info', { till: BOWL_EUR, then: 'lean' });   // what he heard, passed across the counter
     persist(); render();
   } else if (action === 'buy-equipment') {
     const result = buyEquipment(state, data, target.dataset.equipment);
@@ -2694,8 +2673,7 @@ async function boot() {
       render();
     });
     // Behind the title: the square he is about to step out on.
-    const title = $('splashPicture'), layTitle = () => fitPicture(title);
-    title.innerHTML = painted('scene-piritori-square-v01', ''); layTitle(); globalThis.addEventListener('resize', layTitle);
+    mountTitle($('splashPicture'), name => new URL(`../../art/v3/story/${name}?v=1`, import.meta.url).href);
     // What you were in the middle of comes first, and says where you are.
     const day = save => dayOf(save, data.content.schedule), shelved = onShelf(localStorage), mid = hasSave && started(state);
     $('resumeButton').hidden = !hasSave;
@@ -2716,7 +2694,7 @@ async function boot() {
       // The arrival (owner, answer 8): a new run opens on the tram pulling in.
       // A deep link or a gate asks for `?skip`, the house convention.
       if (new URLSearchParams(location.search).has('skip')) $('modeRoot').focus();
-      else playOpening().then(() => $('modeRoot').focus());
+      else playArrival().then(() => $('modeRoot').focus());
     });
     $('resumeButton').addEventListener('click', () => {
       wakeSound();
@@ -2960,6 +2938,7 @@ async function boot() {
       get road() { return roadEvents; },
       get map() { return cityBoard(); },
       get passage() { return passage(); },
+      get story_scene() { return scene(); },
       get story() { return story; },
       get sound() { return soundState(); },
       get playlog() { return playlog; },
