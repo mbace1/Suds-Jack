@@ -1236,8 +1236,14 @@ point). It is a switch — `Look` on the title, `?figures=painted`, stored as
 named**: an algorithm cannot decide an eye is one dark pixel, so `js/mstart.js`
 maps a plate to a **hand-authored** sprite the board then draws instead of the
 cut, `tools/mst-export.mjs` writes native scaffolds and `--check`s a delivery
-with `mstProblems` (the one definition the gate also uses), and
-**`CODEX_BRIEF.md`** is the work order. `test/png.mjs` reads PNGs in bare node so
+with `mstProblems` (the one definition the gate also uses).
+That lane is set down: **`turf/art-request/`** is the work order now (131
+pictures for GPT: person + pose guide + words, one page each, all written by
+`tools/clips/request.py`; `intake.py` checks and cuts what comes back,
+`pack.py` puts it in the game). **Never copy a pose from a finished walk**:
+all seven have repeated or swapped legs, which is why the guides come from a
+posed dummy (`tools/clips/dummy.py`). A deploy leaves `art-request/` behind.
+`test/png.mjs` reads PNGs in bare node so
 the gate holds all 32 real plates to the bible and asserts the highlights
 survive against the draft that lost them.
 **THE READING IS ON THE SCREEN, AND A RELEASE PIN LIVES IN ONE FILE** (v44).
@@ -2946,7 +2952,7 @@ turf/           # TURF — grid tactics, past Milestone 1. Read GDD.md first
     audio.js    # synthesised kit, every voice through one master gain so mute really mutes
     playlog.js  # what a PERSON did: hesitation, what went unused, lethal misreads, where they STOPPED
     mstcut.js   # the MST cut: pixel grid, hard outline, flat bands; flattenImage + mstProblems — pure
-    mstart.js   # plate -> hand-authored pixel sprite; listed ones replace the cut (CODEX_BRIEF.md)
+    mstart.js   # plate -> hand-authored pixel sprite; listed ones replace the cut
     platecut.js # the plate cut, in a module Worker so a phone never freezes on it
     impact.js   # what a blow FEELS like: tier by SHARE of maxHp, trauma, punch, hitstop, SFX layers — pure
     main.js     # boot, HUD, the enemy-phase pacing loop — the only DOM-touching file

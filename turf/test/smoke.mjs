@@ -27,7 +27,7 @@ import { magOf, needsReload, roundsLeft } from '../js/ammo.js';
 import { SPRITE_H, TILE_W, FULL_PROPS, PARTIAL_PROPS, PROP_H, RARE_PROPS } from '../js/render.js';
 import { incomingThreats } from '../js/combat.js';
 import { PLATES } from '../js/plates.js';
-import { postureFor } from '../js/anim.js';
+import { postureFor, nearestFoe, facingFor, createAnimator } from '../js/anim.js';
 import { createPlaylog, summarise, reportLines, reportText } from '../js/playlog.js';
 import { tierFor, addTrauma, decayTrauma, shakeAt, punchAt, layersFor,
          TIERS, MISS, TRAUMA_MS, PUNCH_MS, SHAKE_PX } from '../js/impact.js';
@@ -2619,5 +2619,37 @@ check('every voice the spec names actually exists in the kit', () => {
 
 
 for (const enc of ENCOUNTERS) playthrough(enc, 42);
+
+check('a fight opens with everybody facing the person nearest to fight', () => {
+  const units = [
+    { uid: 'p0', defId: 'reed', faction: 'player', x: 6, y: 8, hp: 9 }, { uid: 'e0', defId: 'grunt_milo', faction: 'enemy', x: 6, y: 1, hp: 6 },
+    { uid: 'o0', faction: 'objective', x: 6, y: 7, hp: 4 }, { uid: 'e1', defId: 'grunt_chain', faction: 'enemy', x: 6, y: 3, hp: 0 }];
+  assert.equal(nearestFoe(units, units[0]).uid, 'e0', 'not the cache, and not the dead');
+  const anim = createAnimator({ onFrame() {}, bodyOf: u => u.defId });
+  anim.sync({ units, log: [] });
+  for (const [me, foe] of [[units[0], units[1]], [units[1], units[0]]]) {
+    const f = anim.spriteFor(me), want = facingFor(foe.x - me.x, foe.y - me.y);
+    assert.deepEqual({ mirror: f.mirror, back: f.row === 1 }, want, me.uid);
+  }
+  assert.equal(anim.spriteFor(units[0]).row, 1, 'the crew looks up the board, so we see their backs');
+});
+
+// Owner, on the first drawn walks: "No bounce". The crown of the head may not
+// travel while somebody walks; tools/clips/pack.py holds it when it cuts them.
+check('nobody bounces: every walking head stays level', () => {
+  const dir = new URL('../art-src/sprites/bodies/', import.meta.url), CW = 128, CH = 104;
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.png'));
+  assert.ok(files.length >= 26);
+  for (const f of files) {
+    const { data, w } = readPng(fileURLToPath(new URL(f, dir)));
+    for (const row of [0, 1]) {
+      const tops = [1, 2, 3, 4].map(c => {
+        for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (data[((row * CH + y) * w + c * CW + x) * 4 + 3] > 40) return y;
+        return CH;
+      });
+      assert.ok(Math.max(...tops) - Math.min(...tops) <= 1, `${f} ${row ? 'back' : 'front'}: head at rows ${tops}`);
+    }
+  }
+});
 
 console.log(`\n${pass} checks passed`);

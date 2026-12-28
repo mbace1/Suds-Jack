@@ -9,16 +9,17 @@ import {
   awardXp, xpToNext, applyTrinkets,
 } from './combat.js?v=23';
 import { computeLayout, render, toScreen, SUPERSAMPLE, TILE_W, TILE_H, SPRITE_H,
-  setFigureLook, getFigureLook, FIGURE_LOOKS } from './render.js?v=31';
-import { createCamera, MIN_TILE_W } from './camera.js?v=4';
-import { createInputHandler } from './input.js?v=23';
-import { createAnimator } from './anim.js?v=10';
+  setFigureLook, getFigureLook, FIGURE_LOOKS } from './render.js?v=32';
+import { createCamera, MIN_TILE_W } from './camera.js?v=5';
+import { createInputHandler } from './input.js?v=24';
+import { createAnimator } from './anim.js?v=13';
+import { BODY_SHEETS } from './bodies.js?v=1';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
 import { abilitiesFor, canAfford, whyNot, weaponSuits } from './abilities.js?v=5';
 import { autoTurn } from './autoplay.js?v=10';
 import { PLATES } from './plates.js?v=1';
-import { layersFor, tierFor } from './impact.js?v=1';
+import { layersFor, tierFor } from './impact.js?v=2';
 // What a PERSON did, as opposed to what a bot did — a reader like anim.js, and
 // local-only. See the header in playlog.js for the four questions it answers.
 import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
@@ -42,7 +43,7 @@ const levelUpsEl = $('levelUps');
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v45';
+const VERSION = 'v46';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 // The figures' look (render.js FIGURE_LOOKS). `?figures=painted` overrides for
@@ -52,7 +53,7 @@ const reportEls = { result: $('resultReport'), title: $('titleReport') };
 {
   let pick = null;
   try { pick = new URLSearchParams(location.search).get('figures'); } catch {}
-  if (!FIGURE_LOOKS.includes(pick)) { try { pick = localStorage.getItem('turf.figures'); } catch {} }
+  if (!FIGURE_LOOKS.includes(pick)) { try { pick = localStorage.getItem('turf.figures.v46'); } catch {} }
   if (FIGURE_LOOKS.includes(pick)) setFigureLook(pick);
 }
 
@@ -75,39 +76,40 @@ const REDUCED = typeof matchMedia === 'function'
   && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const anim = createAnimator({
+  bodyOf: u => (getFigureLook() === 'moving' && BODY_SHEETS.has(u.defId) ? u.defId : null),
   reduced: REDUCED,
   onFrame: () => {
     if (state && layout) render(canvas, state, layout, anim);
     // The board's offset is handed to the camera rather than written here:
     // camera.js composes it with the pan so --cam keeps one writer.
-    if (camera) camera.setImpact(anim.impact());
+    if (camera) {
+      const i = anim.impact();
+      if (i.at && layout) { const p = toScreen(layout, i.at.x, i.at.y); i.at = { x: p.x, y: p.y - SPRITE_H / 2 }; }
+      camera.setImpact(i);
+    }
   },
   // TWO readers, ONE cursor. anim.js's header says why a second walk over
   // state.log is a bug, so the play log takes this one rather than opening
   // its own; the order is fixed and neither reader can skip what the other saw.
-  onEvent: e => { soundFor(e); play.onEvent(e); },
+  onEvent: e => play.onEvent(e),
+  // Sounds are told WHEN, not just that something happened (stage.js).
+  onSound: soundFor,
 });
 
-// One log entry -> one sound. A weapon's own archetype picks the attack
-// voice, so a knife and a pistol are told apart by ear before the damage
-// number lands; a miss gets its own sound because silence there is
-// indistinguishable from an input that never registered.
-function soundFor(e, s) {
-  if (e.type === 'move') { audio.move(); return; }
-  if (e.type === 'pickup') { audio.pickup(); return; }
-  if (e.type === 'hazard') { if (e.killed) audio.down(); else audio.hit(); return; }
-  if (e.type !== 'attack') return;
-  const a = s.units.find(u => u.uid === e.attackerUid);
-  const ranged = a && a.weapon && a.weapon.archetype === 'ranged';
-  const t = s.units.find(u => u.uid === e.targetUid);
-  // THE MIX IS TIERED BY THE SAME NUMBER THE SHAKE IS (impact.js), so what you
-  // feel and what you hear cannot disagree about how hard a blow was. The
-  // stagger is still the point: cause, then effect, rather than one noise.
-  const tier = tierFor({ hit: e.hit, killed: e.killed, damage: e.damage, maxHp: t ? t.maxHp : 0 });
-  const knocked = !!(e.knockback && e.knockback.moved);
-  for (const l of layersFor(tier, { ranged, knocked })) {
-    if (l.at === 0) audio[l.voice] && audio[l.voice]();
-    else setTimeout(() => { audio[l.voice] && audio[l.voice](); }, l.at);
+// One log entry -> its sounds, called at the moment they are due. `what` is a
+// voice, or for a blow the reading anim.js already took of it: the mix is
+// tiered by the same number the shake is (impact.js), so what you feel and
+// what you hear cannot disagree. The layers are written as delays from the
+// swing; the contact is where the `hit` layer belongs, so that one is now.
+//
+// Through v45 attacks made NO sound: this took the state as a second argument,
+// its caller never passed one, and the animator swallows a sound that throws.
+function soundFor(e, what) {
+  if (typeof what === 'string') { audio[what] && audio[what](); return; }
+  for (const l of layersFor(what.tier, { ranged: what.ranged, knocked: what.shoved })) {
+    const wait = Math.max(0, l.at - 70);
+    if (!wait) audio[l.voice] && audio[l.voice]();
+    else setTimeout(() => { audio[l.voice] && audio[l.voice](); }, wait);
   }
 }
 
@@ -181,7 +183,7 @@ let plateWanted = null;
 // picture into the stage colour so a seated plate never ends in a seam.
 function setPlateImage(url) {
   plateWanted = plateWanted && url.startsWith('data:') ? plateWanted : url;
-  const scrim = getFigureLook() === 'mst'
+  const scrim = getFigureLook() !== 'painted'
     ? 'linear-gradient(rgba(7,8,11,0.18), rgba(7,8,11,0.42))'
     : 'linear-gradient(rgba(7,8,11,0.55), rgba(7,8,11,0.85))';
   plate.style.backgroundImage =
@@ -279,20 +281,48 @@ const ZOOM_MIN = 0.7, ZOOM_MAX = 2.6;
 // deliver legibly, and when those two disagree the owner has now said twice
 // which way to go. Zoom out is one tap away and it remembers.
 const ZOOM_DEFAULT = 1.35;
-let userZoom = ZOOM_DEFAULT;
+// How far the opening shot may back out to get everybody in. Below this a
+// phone would be showing everyone and nobody could read them.
+const ZOOM_OPENING = 0.8;
+let userZoom = ZOOM_DEFAULT, zoomChosen = false;
 try {
   const saved = parseFloat(localStorage.getItem(ZOOM_KEY));
-  if (Number.isFinite(saved)) userZoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, saved));
+  if (Number.isFinite(saved)) zoomChosen = true, userZoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, saved));
 } catch { /* private mode: the default is fine */ }
 
 function setZoom(z, animate = false) {
   const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
   if (Math.abs(next - userZoom) < 0.001) return;
-  userZoom = next;
+  userZoom = next; zoomChosen = true;
   try { localStorage.setItem(ZOOM_KEY, String(userZoom)); } catch { /* ignore */ }
   fitCanvas();
   focusCamera(animate);
   updateZoomUi();
+}
+// The box around everybody standing, plus whatever the mission is about, in
+// board pixels: heads and name plates above, feet and tile below.
+function castBox() {
+  const pts = state.units.filter(u => u.hp > 0).map(u => toScreen(layout, u.x, u.y));
+  for (const k of state.extract) { const [x, y] = k.split(',').map(Number); pts.push(toScreen(layout, x, y)); }
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const x0 = Math.min(...xs) - TILE_W * 0.6, x1 = Math.max(...xs) + TILE_W * 0.6;
+  const y0 = Math.min(...ys) - SPRITE_H - 10, y1 = Math.max(...ys) + TILE_H * 0.7;
+  return { w: x1 - x0, h: y1 - y0, x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+}
+// A fight opens with every rival on screen, as far as the figures stay
+// readable. Not for a player who has set a zoom: that number is theirs.
+// Answers whether everybody made it in.
+function frameOpening() {
+  const box = castBox();
+  const fits = Math.min((stage.clientWidth - 12) / box.w, (stage.clientHeight - 12) / box.h);
+  if (!zoomChosen) {
+    const floored = Math.max(Math.min((stage.clientWidth - 8) / layout.width, (stage.clientHeight - 8) / layout.height), MIN_TILE_W / TILE_W);
+    userZoom = Math.min(ZOOM_DEFAULT, Math.max(ZOOM_OPENING, fits / floored));
+    fitCanvas(); updateZoomUi();
+  }
+  if (cssScale > fits + 0.05) return false;
+  camera.centerOn(box.x, box.y, false);
+  return true;
 }
 function updateZoomUi() {
   if (zoomOut) zoomOut.disabled = userZoom <= ZOOM_MIN + 0.001;
@@ -456,7 +486,7 @@ function boot(seed) {
     setPlateImage(encounter.background);
     // The cut plate (v45) replaces the photograph once it is ready. The
     // photograph goes up first so the yard is never missing for a frame.
-    if (getFigureLook() === 'mst') {
+    if (getFigureLook() !== 'painted') {
       const want = encounter.background;
       cutPlate(want).then(url => { if (url && plateWanted === want) setPlateImage(url); });
     }
@@ -512,7 +542,7 @@ function boot(seed) {
   // showed the pads sitting off the edge of the screen on the very frame the
   // player is told to go and stand on them.
   const crew = state.units.filter(u => u.faction === 'player');
-  if (crew.length) {
+  if (!frameOpening() && crew.length) {
     const pts = crew.map(u => ({ x: u.x, y: u.y }));
     for (const k of state.extract) {
       const [x, y] = k.split(',').map(Number);
@@ -668,7 +698,16 @@ function onChange() {
 // site in a single enemy phase's worth of ticks, so the reward has to be
 // idempotent per encounter rather than tied to "the first time we noticed" —
 // state.rewarded (set false in boot()) is the guard.
+let resultTimer = null;
 function finishEncounter(result) {
+  // The last body is still falling. Let it land before the card covers it.
+  const wait = anim.busyFor();
+  if (wait > 0) {
+    clearTimeout(resultTimer);
+    const was = state;
+    resultTimer = setTimeout(() => { if (state === was) finishEncounter(result); }, wait + 450);
+    return;
+  }
   play.finish(result);
   if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
   let xpEvents = [];
@@ -736,9 +775,9 @@ function runEnemyPhase() {
       if (autoOn) autoStep();
       return;
     }
-    setTimeout(look, ACT_MS);
+    setTimeout(look, Math.max(ACT_MS, anim.busyFor() + 160));
   };
-  setTimeout(look, 350);
+  setTimeout(look, Math.max(350, anim.busyFor() + 120));
 }
 
 
@@ -840,7 +879,7 @@ function autoStep() {
     state.actingUid = null;
     input.refreshSelectionOverlay(state);
     onChange();
-    autoTimer = setTimeout(autoStep, AUTO_MS);
+    autoTimer = setTimeout(autoStep, Math.max(AUTO_MS, anim.busyFor() + 120));
   }, AUTO_MS);
 }
 
@@ -1319,7 +1358,7 @@ window.__turf = {
   figures: v => {
     if (v !== undefined) {
       setFigureLook(v);
-      try { localStorage.setItem('turf.figures', getFigureLook()); } catch {}
+      try { localStorage.setItem('turf.figures.v46', getFigureLook()); } catch {}
       if (state && layout) render(canvas, state, layout, anim);
     }
     return getFigureLook();
@@ -1391,14 +1430,14 @@ if (verEl) verEl.textContent = VERSION;
 const lookToggle = $('lookToggle');
 function labelLook() {
   if (!lookToggle) return;
-  const mst = getFigureLook() === 'mst';
-  lookToggle.innerHTML = `Look: <b>${mst ? 'pixel (MST)' : 'painted'}</b> · tap to compare`;
+  const name = { moving: 'animated', mst: 'still', painted: 'painted' }[getFigureLook()];
+  lookToggle.innerHTML = `Look: <b>${name}</b> · tap to compare`;
 }
 if (lookToggle) {
   labelLook();
   bindActivation(lookToggle, e => {
     e.preventDefault();
-    window.__turf.figures(getFigureLook() === 'mst' ? 'painted' : 'mst');
+    window.__turf.figures(FIGURE_LOOKS[(FIGURE_LOOKS.indexOf(getFigureLook()) + 1) % FIGURE_LOOKS.length]);
     labelLook();
   });
 }

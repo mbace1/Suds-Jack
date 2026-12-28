@@ -18,6 +18,7 @@
 // Run: NODE_PATH=$(npm root -g) node turf/test/impact.cjs
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const path = require('node:path');
 
 const BASE = process.env.TURF_BASE_URL || 'http://127.0.0.1:8767';
 let pass = 0;
@@ -113,19 +114,23 @@ async function boot(browser, { reduced = false } = {}) {
     await page.waitForTimeout(400);
     await page.locator(`[data-control="unit-${ATTACKER}"]`).click();
     await page.waitForTimeout(300);
+    // Long enough for the step in and the wind-up before the blow (v46), then the fade.
     const run = await page.evaluate(async () => {
       const out = []; const t0 = performance.now();
       document.querySelector('#targets button').click();
       return await new Promise(res => {
         const tick = () => {
           out.push({ t: performance.now() - t0, ...__turf.anim.impact() });
-          if (performance.now() - t0 < 900) requestAnimationFrame(tick); else res(out);
+          if (performance.now() - t0 < 2400) requestAnimationFrame(tick); else res(out);
         };
         requestAnimationFrame(tick);
       });
     });
     const peakShake = Math.max(...run.map(r => Math.hypot(r.x, r.y)));
     const peakScale = Math.max(...run.map(r => r.scale));
+    // The size of a kill's push is a decision and lives in one table. This gate
+    // used to carry its own copy of the number.
+    const { KILL } = await import(require('node:url').pathToFileURL(path.join(__dirname, '../js/impact.js')).href);
     const frozen = run.filter(r => r.frozen).length;
     const last = run[run.length - 1];
     check('a kill actually shakes the board', () => {
@@ -133,7 +138,7 @@ async function boot(browser, { reduced = false } = {}) {
       assert.ok(peakShake < 30, `peak shake ${peakShake.toFixed(2)}px is the camera falling over`);
     });
     check('a kill punches the zoom, within its tier', () => {
-      assert.ok(peakScale > 1.005 && peakScale <= 1.031, `peak scale ${peakScale}`);
+      assert.ok(peakScale > 1 + KILL.punch / 6 && peakScale <= 1 + KILL.punch + .001, `peak scale ${peakScale}, the table says ${1 + KILL.punch}`);
     });
     check('a kill stops the clock for a beat, and starts it again', () => {
       assert.ok(frozen >= 2, `only ${frozen} frozen frames — the hitstop is not landing`);
@@ -152,6 +157,33 @@ async function boot(browser, { reduced = false } = {}) {
       assert.ok(alive > 0, 'the encounter is still running');
     });
     await page.close();
+
+    // 2b. Shoved into a stairwell: the shove is a graze, the FALL is the kill.
+    // Splitting the two had dropped the kill's push and hitstop between them.
+    const { page: pit } = await boot(browser);
+    await pit.evaluate(STAGE);
+    await pit.evaluate(() => {
+      const s = __turf.state(), me = s.units.find(u => u.uid === 'p0'), e0 = s.units.find(u => u.uid === 'e0');
+      me.weapon = { ...me.weapon, knockback: 2 }; me.actedMove = true;   // or they step round to a safer side
+      Object.assign(e0, { hp: 60, maxHp: 60 });
+      s.hazards.set('6,4', { id: 'stairwell', name: 'Open stairwell', onEnter: 0, lingers: 0, lethal: true });
+    });
+    await pit.waitForTimeout(400);
+    await pit.locator(`[data-control="unit-${ATTACKER}"]`).click();
+    await pit.waitForTimeout(300);
+    const fell = await pit.evaluate(async () => {
+      let scale = 1, frozen = false; const t0 = performance.now();
+      document.querySelector('#targets button').click();
+      await new Promise(res => { const tick = () => { const i = __turf.anim.impact(); scale = Math.max(scale, i.scale); frozen = frozen || i.frozen;
+        if (performance.now() - t0 < 2400) requestAnimationFrame(tick); else res(); }; requestAnimationFrame(tick); });
+      return { scale, frozen, dead: __turf.state().units.find(u => u.uid === 'e0').hp <= 0 };
+    });
+    check('a body shoved down a stairwell is felt as a kill', () => {
+      assert.ok(fell.dead, 'the staging must kill');
+      assert.ok(fell.scale > 1 + KILL.punch / 6, `peak scale ${fell.scale}`);
+      assert.ok(fell.frozen, 'the hitstop must land');
+    });
+    await pit.close();
 
     // 3. Reduced motion takes all three to zero.
     const { page: quiet, errors: qErr } = await boot(browser, { reduced: true });

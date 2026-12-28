@@ -18,6 +18,51 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v46 — everybody in The Yard moves
+
+Walking, striking, flinching and falling are drawings now, on the board's own
+diagonals, and a fight opens with all of it in view.
+
+- **Every rival is on screen when a fight opens**, on a phone either way up, a
+  tablet and a desktop. A phone used to open on the crew with up to five rivals
+  off the edge. A zoom the player has set is still theirs.
+- **People open facing whoever they are there to fight**, not the camera.
+- **A phone held sideways has its controls beside the board.** Under it they left
+  the board a third of the screen.
+
+**The drawings.** Twenty-six people have a
+sheet of fifteen drawings, front and back (`js/bodies.js`,
+`art-src/sprites/bodies/`). Vex has every drawing made. Reed, Knuckle, Smoke,
+Milo, Duffy, Spike and Chain have their walk, strike and fall from
+`art-request/`, so everybody in The Yard moves on drawings of their own. Six
+more have some. The other twelve stand well and are tipped about their
+feet for everything else. The request is 131 pictures, Reed's six among them.
+
+- "Thrown backwards" is one drawing used twice: the flinch and the second beat
+  of a death. `pack.py` had been tipping the first drawing for the second use.
+- A body shoved to its death gets the kill's push and stop when it falls. The
+  shove had given them up and the fall never took them.
+- Knuckle, Smoke and Duffy look left on the casting sheet and were packed as if
+  they looked right, so they stood with their backs to the fight.
+- **No bounce** (owner). A drawn stride crouches and a passing step stands tall,
+  so heads travelled up to fifteen pixels on a body of fifty-eight. `pack.py`
+  holds every walking head level: the head keeps its shape and the body under it
+  takes up the difference. `smoke.mjs` fails on a head that moves two rows.
+- A step follows its path at a walking pace, a blow gathers before it lands, and
+  the number, the sound and the shove wait for the contact (`js/stage.js`).
+- Only a kill moves the camera in now, and toward the body that fell. The gate
+  reads the size of that push off `js/impact.js`; it used to carry a copy.
+- **The seven finished walks are not good enough to copy.** Each has two steps
+  that are nearly one drawing or legs that swap sides. So the pose guides come
+  from a jointed dummy posed in code (`tools/clips/dummy.py`), right limbs orange
+  and left limbs blue, on the board's own diagonals.
+- `tools/clips/intake.py` checks a picture that comes back and cuts it. Where the
+  feet belong comes from the guide, not the drawing: measured off the ink, a walk
+  bobs and an attack slides.
+
+Still to do before this is a release: the crew stand facing away from the rivals
+when a fight opens, and the phone's opening view should hold every rival.
+
 ## v45 — 2026-09-29
 
 **THE CARDBOARD IS GONE, AND THE BOARD IS DRAWN IN METAL SLUG TACTICS'
