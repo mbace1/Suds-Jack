@@ -2,7 +2,7 @@
 // "We need more animations"). The stop is the owner's own tram picture now, cut into layers
 // (tools/cut_street.py), so the tram can drive: it comes out from behind the corner house along its
 // track and leaves past you. One picture, and a street of its own for every stop: the houses wear that
-// stop's colours, and its landmark stands at the end of the street.
+// stop's colours. (v6.0) No landmark is pasted behind it: a place has a whole picture of its own.
 //   · clouds drift, the courier breathes, the tram is scaled about the point its rails meet at
 //   · rain and snow are the same picture in that light (never painted rain: the owner's rule)
 //   · a place with a picture of its own (the station, the canal, a park, the harbour) stands in that instead
@@ -42,9 +42,8 @@ const wall = (name, colour) => (colour ? `<div class="L wall" style="background-
 const light = w => (w === 'rain' || w === 'snow' ? `-${w}` : '');
 export function streetHtml({ at, weather = 'clear', boxes = null, night = false, moon = false, twin = false, mob = false }) {
   if (night) return nightHtml({ at, weather, boxes, moon, twin, mob });
-  const k = light(weather), [far, red, near] = k === '-snow' ? [null, null, null] : wallsOf(at), land = boxes?.land?.[at];
+  const k = light(weather), [far, red, near] = k === '-snow' ? [null, null, null] : wallsOf(at);
   return `<div class="L sky ${esc(weather)}"></div>${k ? '' : layer('clouds', 'clouds')}`
-    + (land ? layer(`land-${at}`, 'land', boxed(land), ` data-land="${at}"`) : '')
     + layer(`street${k}`, 'street') + wall('far', far) + wall('red', red)
     + `<div class="L tram street" id="v3tram" hidden style="background-image:url(${DIR}/tram.webp);transform-origin:${pct(VANISH[0])} ${pct(VANISH[1])}"><span class="chip" id="v3chip"></span></div>`
     + layer(`front${k}`, 'front') + wall('near', near)
@@ -59,9 +58,8 @@ const TWIN = [700, 640, 62];
 const SIGNS = ['BAARI', 'GRILLI', 'KEBAB', 'SAUNA', 'KIOSKI', 'KARAOKE'], signOf = at => SIGNS[[...String(at)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % SIGNS.length];
 const at4 = (x, y, w, h) => css({ left: pct(x / 1024), top: pct(y / 1024), width: pct(w / 1024), height: pct(h / 1024), right: 'auto', bottom: 'auto' });
 function nightHtml({ at, weather, boxes, moon, twin, mob }) {
-  const k = weather === 'snow' ? '-snow' : '', [far, red, near] = wallsOf(at), land = boxes?.land?.[at], word = signOf(at);
+  const k = weather === 'snow' ? '-snow' : '', [far, red, near] = wallsOf(at), word = signOf(at);
   return `<div class="L sky dark ${esc(weather)}"></div>${weather === 'clear' || moon ? `<div class="L stars"></div>` : ''}${moon ? `<div class="L moon" style="${at4(604, 78, 74, 74)}"></div>` : ''}`
-    + (land ? layer(`land-${at}`, 'land', boxed(land), ` data-land="${at}"`) : '')
     + layer(`street-night${k}`, 'street') + wall('far', far) + wall('red', red)
     + `<div class="L tv" style="${at4(897, 268, 36, 46)}"></div>`
     + `<svg class="L neon" style="${at4(874, 440, 150, 42)}" viewBox="0 0 150 42" aria-hidden="true"><text x="52" y="31" text-anchor="middle" textLength="${Math.min(98, word.length * 20)}" lengthAdjust="spacingAndGlyphs">${word}</text></svg>`
@@ -83,6 +81,6 @@ export function driveFrames(dir, n = 14) {
   return out;
 }
 // the pictures a street needs, to have them in hand before it is shown
-export const files = (at, weather, boxes, night = false, mob = false) => { if (night) { const s = weather === 'snow' ? '-snow' : ''; return [`street-night${s}`, `front-night${s}`, 'tram-night', 'glow-night', 'courier-night', ...(mob ? [...new Set(MOB.map(z => `zombie-${z[0]}-night`))] : []), ...(boxes?.land?.[at] ? [`land-${at}`] : [])].map(f => `${DIR}/${f}.webp`); }
+export const files = (at, weather, boxes, night = false, mob = false) => { if (night) { const s = weather === 'snow' ? '-snow' : ''; return [`street-night${s}`, `front-night${s}`, 'tram-night', 'glow-night', 'courier-night', ...(mob ? [...new Set(MOB.map(z => `zombie-${z[0]}-night`))] : [])].map(f => `${DIR}/${f}.webp`); }
   const k = light(weather), [far, red, near] = wallsOf(at);
-  return [...(k ? [] : ['clouds']), `street${k}`, `front${k}`, 'tram', 'courier', ...(boxes?.land?.[at] ? [`land-${at}`] : []), ...(far ? ['wall-far'] : []), ...(red ? ['wall-red'] : []), ...(near ? ['wall-near'] : [])].map(f => `${DIR}/${f}.webp`); };
+  return [...(k ? [] : ['clouds']), `street${k}`, `front${k}`, 'tram', 'courier', ...(far ? ['wall-far'] : []), ...(red ? ['wall-red'] : []), ...(near ? ['wall-near'] : [])].map(f => `${DIR}/${f}.webp`); };

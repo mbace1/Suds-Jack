@@ -127,7 +127,7 @@ export const withDetours = run => (DETOUR_RUNS[run?.id] ? { ...run, ...DETOUR_RU
 export const KIT_RUNS = {
   easy: { kit: { last: ['piano', 'swan'] }, startHour: 7, cargo: ['documents', 'parts', 'fragile'], par: 225 },
   medium: { kit: { last: ['piano', 'swan', 'race'], press: 0.07 }, startHour: 11, par: 310, detours: { n: 2, fit: 0.95, pay: 1 } },
-  hard: { kit: { last: ['race', 'mayor', 'across', 'piano'], press: 0.1 }, startHour: 15, par: 370, detours: { n: 2, fit: 0.6, pay: 1.15 } },
+  hard: { kit: { last: ['race', 'mayor', 'across', 'piano'], press: 0.1 }, startHour: 15, par: 335, detours: { n: 2, fit: 0.6, pay: 1.15 } },
   evening: { kit: { last: ['swan', 'mayor', 'race', 'across'], press: 0.1 }, startHour: 19, par: 390, detours: { n: 2, fit: 0.6, pay: 1.2 } },
   night: { kit: { last: ['race', 'across', 'swan'], press: 0.09 }, startHour: 23, par: 390, detours: { n: 2, fit: 0.5, pay: 1.3 } },
 };

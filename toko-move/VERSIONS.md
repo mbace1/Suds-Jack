@@ -7,12 +7,21 @@ mystery box delivery, parcels if you will. They have time limits and we need to 
 Roguelike. It's also a lot about what can happen while traveling the city, sometimes the
 recipients give things or tell you more."* `js/boxes.js`.
 
-- **One loop, four steps, and every card says which one it is.** PICK A BOX, GET THERE, ON THE
-  WAY, AT THE DOOR, with "box 2 of 4" beside it.
-- **Pick one of three boxes.** Each says where it goes, how far that is, how long you get, what
-  it pays, and one clue about the inside ("It ticks."). The third pays most and has least time.
-  On DAY, AFTERNOON and EVENING each box has less time than the one before.
-- **Something happens on the way with every box**, once.
+- **One loop, four steps, each with a picture of its own kind**, and every card says which one
+  it is, with "box 2 of 4" beside it. The owner: *"Plan the game structure and flow better"*,
+  and then *"Yes, build the four steps now"*.
+- **1 · Pick a box: the app, the whole screen.** Three boxes, each with its picture
+  (`js/box-art.js`, drawn in code until the painted ones in PR #769 arrive), where it goes, one
+  clue about the inside ("It ticks."), how far it is, how long you have, and what it pays. The
+  third pays most and has least time. Each box has less time than the one before.
+- **2 · Choose the way: the map, the whole screen.** Up to three ways are drawn on it in their
+  lines' own colours, with the minutes to spare on the card. **One choice goes all the way to
+  the door**, changes and all. It used to be one choice for each tram, three or four a box.
+- **3 · Something happens on the way**: exactly one thing on every trip, in the tram, in the
+  metro, on foot or at the stop. A stopped line, a favour, the police, the kiosk and the night's
+  secrets are all that one thing now. Only a stopped line asks for the way again.
+- **NIGHT has the same four steps**, the bag, a last box, and clues of its own on the lid.
+- The daily, the week, the long shift and the missions choose their way on the map too.
 - **At the door**, on time, they open it in front of you. Take a thing for the bag, take the
   money, or ask. Twelve people live at the stops, each with a story in three parts; asking buys
   minutes for the next box, and the last part opens a thing for good. Somebody halfway through
@@ -28,8 +37,8 @@ recipients give things or tell you more."* `js/boxes.js`.
   and the mayor's lunch is the mayor's speech.
 - The kind of day it is comes up with the weather, not on the first card.
 - Measured (100 shifts a bot): a careful courier finishes all four day runs every time; always
-  taking the big box finishes AFTERNOON about three times in four; every colour of bag still
-  beats no plan. The third star moved to €225 / 310 / 370 / 390.
+  taking the big box finishes AFTERNOON about three times in five; every colour of bag still
+  beats no plan. The third star moved to €225 / 310 / 335 / 390, and NIGHT's to €390.
 - The shifts without a bag moved too (`detours-off.mjs` has new numbers): their parcels are
   boxes now, not market goods.
 

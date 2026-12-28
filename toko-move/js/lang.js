@@ -287,6 +287,8 @@ export const FI = new Map(Object.entries({
   "Buy her a coffee": "Tarjoa hänelle kahvi",
   "Toss a coin": "Heitä kolikkoa",
   "Keep the cash": "Pidä rahat",
+  "Taxi": "Taksi",
+  "A cargo bike's lift": "Tavarapyörän kyyti",
   "Walk to the next stop": "Kävele seuraavalle pysäkille",
   "no race": "ei kisaa",
   "free": "ilmainen",
@@ -1068,6 +1070,7 @@ for (const [en, fi] of SAID_PATTERNS) { const keys = [...en.matchAll(/\{(\w)\}/g
   PATTERNS.unshift([new RegExp('^' + reEsc(en).replace(/\\\{(\w)\\\}/g, (_, k) => (k === 'x' ? '(.+?)' : '(\\d+)')) + '$'), (m, ...v) => fi.replace(/\{(\w)\}/g, (_, k) => { const x = v[keys.indexOf(k)]; return k === 'x' ? tr(x) : x; })]); }
 { const kinds = Object.values(BOX).flatMap(b => [b.word, b.short]), low = x => x[0].toLowerCase() + x.slice(1);
   for (const [en, fi] of kinds) PATTERNS.unshift([new RegExp(`^${reEsc(en)} (?:→|for) (.+?)\\.?$`), (m, to) => `${fi} → ${to}`], [new RegExp(`^${reEsc(low(en))} → (.+)$`), (m, to) => `${low(fi)} → ${to}`]);
+  PATTERNS.unshift([/^(?:Tram \S+|Metro|Walk|walk)(?: \+ (?:Tram \S+|Metro|walk))*$/, m => m.split(' + ').map((w, i) => w.replace(/^Tram /, i ? 'ratikka ' : 'Ratikka ').replace(/^Metro$/, i ? 'metro' : 'Metro').replace(/^Walk$/, 'Kävele').replace(/^walk$/, 'kävele')).join(' + ')]);
   PATTERNS.unshift([/^(.+)\. Inside: (.+)\.$/, (m, who, what) => `${tr(who)}. Sisällä: ${tr(what)}.`], [/^No address, only a sticker\. Ride the (.+)\.$/, 'Ei osoitetta, pelkkä tarra. Nouse linjalle $1.'], [/^−(\d+) min$/, '−$1 min'], [/^−(\d+) s$/, '−$1 s']);
   for (const d of Object.values(DOORS)) FI.set(d.name, d.name.replace('&', 'ja')); }
 

@@ -40,16 +40,15 @@ server.listen(0, '127.0.0.1', async () => {
       await page.waitForTimeout(50); } return look(page); };
   try {
     await Promise.all([(async () => {
-      // ── asked, yes, and turned back (the English one)
+      // ── asked, yes, and there (the English one)
       const { ctx, page, errs } = await open('medium', seedFor('errand'), { width: 390, height: 844 }, 'en', { easy: saved.easy });
-      let offer = null, way = null, back = null;
-      await drive(page, s => s.state === 'detour' ? 1 : s.on ? 2 : 0, async s => { if (s.busy || !s.b.length) return false;
-        if (s.state === 'detour' && !offer) { await page.waitForTimeout(400); offer = await look(page); } if (s.on && s.state === 'route' && !way) { await page.waitForTimeout(400); way = await look(page); } if (way && !s.on && s.state !== 'detour') back = s; return !!back; }, () => false);
+      let offer = null, there = null, after = null;
+      await drive(page, s => s.state === 'detour' ? 1 : 0, async s => { if (s.busy || !s.b.length) return false;
+        if (s.state === 'detour' && !offer) { await page.waitForTimeout(400); offer = await look(page); } if (s.state === 'place' && !there) there = s; if (there && s.state !== 'place') after = s; return !!after; }, () => false);
       ok(`an errand is asked for, with both ways in minutes (${offer?.b.map(b => b.t).join(' | ')})`, !!offer && /\d+ min$/.test(offer.b[0].t) && /\+€\d+.*\d+ min that way/.test(offer.b[1].t) && offer.b.length === 3);
       ok('the corner map is up while it is asked, with both times on it, clear of the card', !!offer?.mini && offer.tags === 2 && offer.mini.y + offer.mini.h <= Math.min(...offer.b.map(b => b.y)));
-      ok(`yes puts the errand's chip up (${way?.chip})`, /^◆ .+ €\d+$/.test(way?.chip || ''));
-      ok('the third button on the way is Turn back, a thumb high', /^Turn back/.test(way?.b[2]?.t || '') && way.b[2].h >= 44 && way.b[2].in);
-      ok('and turning back takes the chip down, free', !!back && back.chip === '' && back.strikes === 0);
+      ok(`yes goes there, and somebody is waiting (${there?.b.map(b => b.t).join(' | ')})`, there?.b.length === 3);
+      ok('and then on to the door by itself, no strike for it', !!after && after.chip === '' && after.strikes === 0);
       ok(`no page errors ${errs.join(' | ')}`, !errs.length); await ctx.close();
     })(), (async () => {
       // ── the whole of a shift that goes wrong, on the smallest phone, in Finnish

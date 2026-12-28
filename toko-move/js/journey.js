@@ -337,8 +337,8 @@ function bagCard(s) {
 }
 function planCard(net, s) {
   const box = o => { const limit = clockFor(s, o), total = o.sealed ? null : goingTo(net, s, o.to, o.cargo).toGo(s.at), who = o.sealed ? null : Box.doorAt(o.to), kind = Box.BOX[o.cargo], known = who ? s.known[who] | 0 : 0;
-    const name = o.sealed ? 'A box with no address' : `${kind.short[0]} → ${net.name(o.to)}`;
-    return { label: o.rival ? `Race her: ${name.replace(/^./, c => c.toLowerCase())}` : name, price: 0, size: o.size, cargo: o.cargo, way: o.sealed ? null : { total, late: overBy(total, limit), direct: false, limit }, limit,
+    const name = o.sealed ? 'A box with no address' : s.run.trips ? `To ${net.name(o.to)}` : `${kind.short[0]} → ${net.name(o.to)}`;
+    return { label: o.rival && s.run.trips ? `Race her to ${net.name(o.to)}` : o.rival ? `Race her: ${name.replace(/^./, c => c.toLowerCase())}` : name, price: 0, size: o.size, cargo: o.cargo, way: o.sealed ? null : { total, late: overBy(total, limit), direct: false, limit }, limit,
       clue: Box.CLUES[o.contents]?.[0] || null, rule: kind.rule?.[0] || null, who: known ? { id: who, name: Box.DOORS[who].name, more: known < Box.PARTS } : null, ...(o.size === 'big' ? { tier: 'special' } : {}),
       stakes: o.rival ? { odds: `beat ${clockAt(s, s.clock + o.rival.eta)}`, win: [`€${o.fee} ×1.3`], lose: ['×0.6'] } : { sure: [`€${o.fee}`] } }; };
   const opts = s.plan.map(box); if (s.shop) opts[1] = { label: 'The kiosk first', price: 0, kiosk: true, stakes: { sure: ['buy a thing'] } };
@@ -732,7 +732,7 @@ function footTo(net, s, from, to) {
   if (!by.has(to)) return null; const legs = []; for (let at = to; at !== from; at = by.get(at)[0]) legs.unshift({ kind: 'walk', to: at, walk: walkSeconds(by.get(at)[1], s.run), km: by.get(at)[1], price: round10(walkSeconds(by.get(at)[1], s.run)) });
   return legs;
 }
-const wordOf = h => h.kind === 'walk' ? 'walk' : h.kind === 'taxi' ? 'Taxi' : h.kind === 'bike' ? "A cargo bike's lift" : h.line.mode === 'metro' ? 'Metro' : `Tram ${h.line.family || h.line.label}`;
+export const wordOf = h => h.kind === 'walk' ? 'walk' : h.kind === 'taxi' ? 'Taxi' : h.kind === 'bike' ? "A cargo bike's lift" : h.line.mode === 'metro' ? 'Metro' : `Tram ${h.line.family || h.line.label}`;
 // what the button says: "Tram 4 + Tram 6 + walk", each change once
 export const tripWords = hops => hops.map(wordOf).filter((w, i, a) => w !== a[i - 1]);
 const tripLabel = hops => tripWords(hops).join(' + ').replace(/^walk/, 'Walk');
@@ -818,7 +818,7 @@ function happens(net, s, out, x) {
 // one hop, ridden: the model of the tram, the sticker that makes sense aboard, the fare, the bag, the clock
 function goHop(net, s, out, hop) {
   const model = hop.kind === 'ride' && hop.line.mode === 'tram' ? (() => { let r = rand(s) * 100; for (const t of TRAMS) { r -= t.w; if (r < 0) return t.id; } return TRAMS[0].id; })() : hop.kind === 'ride' ? 'metro' : null;
-  Object.assign(hop, { from: s.at, model });
+  Object.assign(hop, { from: s.at, model, ...(hop.line ? { line: { ...hop.line, i: hop.i, k: hop.k } } : {}) });
   s.hop = { kind: hop.kind, from: s.at, to: hop.to, model, line: hop.line ? { id: hop.line.id, label: hop.line.label, mode: hop.line.mode, family: hop.line.family, sourceId: hop.line.sourceId, nodes: hop.line.nodes, i: hop.i, k: hop.k } : null, price: hop.price, full: !!hop.full };
   if (isSealed(s) && (hop.line?.family === s.job.sealed.family || hop.to === s.job.to)) { s.job.sealed.revealed = true; out.unsealed = { family: s.job.sealed.family, stop: s.job.toName, leg: out.legs.length }; }
   if (hop.cash) s.score = Math.max(0, s.score + hop.cash);

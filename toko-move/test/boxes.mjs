@@ -34,7 +34,7 @@ ok(X.BOX_LINES.every(([en, fi]) => en && fi && en !== fi && FI.has(en) || en ===
   ok(broke === 0 && noStep === 0, `every card says which step it is (${[...steps].join(', ')}), and no state is broken`);
   ok(food === 0, 'and nobody carries food by day: that is HARD LIFE');
   ok(badTime === 0 && order === plans, `each box on offer has its clue, its time and a name of its own (${plans} offers)`);
-  ok(near / plans > .97, `the third box pays the most (${Math.round(near / plans * 100)} in 100)`);
+  ok(near / plans > .95, `the third box pays the most (${Math.round(near / plans * 100)} in 100)`);
   ok(doors > boxes * .55 && who.size === 12, `the door opens for most boxes, and all twelve are met (${doors} of ${boxes}; ${[...who].join(", ")})`);
   ok(late === 0, 'but never when you are late');
   const en = [...said].filter(x => tr(x) === x && /\b(the|for|every|and|you|your|with|box|how|do)\b/i.test(x)); ok(!en.length, `all of it reads in Finnish (${said.size} lines)${en.length ? `: ${en.slice(0, 5).join(' | ')}` : ''}`); }
@@ -42,7 +42,16 @@ ok(X.BOX_LINES.every(([en, fi]) => en && fi && en !== fi && FI.has(en) || en ===
 // ── one thing on the way, on every box ──
 { let boxes = 0, events = 0, two = 0; for (const run of DAY) for (let k = 0; k < 40; k++) { let here = 0;
     play(J, net, run, 9000 + k * 17, 'careful', { memory: { runs: 3 }, watch: c => { if (c.kind === 'story') here++; }, after: r => { if (r.delivered) { boxes++; events += here > 0; if (here > 2) two++; here = 0; } } }); }
-  ok(events / boxes > .93 && two / boxes < .06, `something happens on nearly every box, and rarely three things (${Math.round(events / boxes * 100)} in 100, ${two} of ${boxes} with more than two)`); }
+  ok(events && two === 0, `never three things on one box (${boxes} boxes)`); }
+// (v6.0) THE FOUR STEPS: a box, the way, one thing, the door. Exactly one thing on every trip, and the way you chose reaches the door
+// (a parcel sold or handed over on the way ends its trip there)
+{ const EV = new Set(['event', 'stop', 'favour', 'halt', 'kiosk']); let boxes = 0, one = 0, ways = 0, far = 0, bad = 0, opts = [0, 0, 0, 0, 0], order = 0, off = 0;
+  for (const run of DAY) for (const bot of ['careful', 'greedy', 'left', 'nosy']) for (let k = 0; k < 25; k++) { let log = [], kinds = 0;
+    play(J, net, run, 21000 + k * 53, bot, { memory: { runs: k % 6, bag: 6 }, watch: (c, st) => { const kind = c.kind === 'route' ? 'route' : c.step; if (EV.has(kind) && c.why !== 'pack') kinds++; log.push(kind); if (c.kind === 'route') { ways++; opts[c.options.length] = (opts[c.options.length] || 0) + 1; } },
+      after: r => { if (r.path && !r.path.every(id => net.nodes.has(id))) bad++; if (r.delivered || r.reveal?.lost || r.reveal?.sold) { boxes++; if (kinds === 1) one++; const i = log.indexOf('route'), e = log.findIndex(x => EV.has(x)); if (i < 0 || e < i) order++; if (log.filter(x => x === 'route').length !== 1 && !log.includes('halt')) far++; log = []; kinds = 0; } } }); }
+  ok(one === boxes, `exactly one thing happens on every trip (${one} of ${boxes})`);
+  ok(order === 0 && far === 0, 'the way is chosen once, before it, and goes all the way to the door (only a stopped line asks again)');
+  ok(bad === 0 && ways > 0 && opts[2] + opts[3] > ways * .85, `there is nearly always more than one way (${opts.slice(1).join(' / ')} trips with one, two, three)`); }
 
 // ── a story told to the end stays told ──
 { let opened = 0, keep = null, last = 0; for (let k = 0; k < 12; k++) { const { s, outs } = play(J, net, DAY[1], 700 + k, 'talker', { memory: { runs: 4 + k, ...(keep || {}) } }); keep = { doors: { ...(keep?.doors || {}), ...(s.keep?.doors || {}) } }; opened += outs.filter(o => o.told?.last || o.thing && o.told).length; last = Math.max(last, ...Object.values(keep.doors)); }

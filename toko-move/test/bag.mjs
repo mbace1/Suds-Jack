@@ -31,9 +31,9 @@ ok(B.total(B.pays(s0(['shoes', 'twin']), walk)) === 10 && B.lineOf('dog', ['shoe
     const { s } = play(J, net, run, 3000 + k * 41, who, { memory: { runs: 4, bag: 15 }, watch: (c, st) => { was = { c, st, score: st.score };
       if (J.card(net, st).options.length !== c.options.length) same++;
       for (const x of [c.at, c.text, ...c.options.flatMap(o => [o.label, ...(o.thing ? [B.lineOf(o.thing, st.bag)] : [])])]) if (x) said.add(x);
-      if (c.kind === 'bag') { whys.add(c.why); if (c.options.length < 3) thin++; } },
+      if (c.kind === 'bag') { whys.add(c.why); if (c.why === 'kiosk') kiosk++; if (c.options.length < 3 && c.why !== 'kiosk') thin++; } },
       after: (x, st) => { if (J.check(net, st).length) broke++;
-        if (x.kiosk) kiosk++; if (x.coffee) coffee++; if (x.cash) cash++; for (const b of [...(x.bag || []), ...(x.delivered?.pops || [])]) paid.add(b.id);
+        if (x.coffee) coffee++; if (x.cash) cash++; for (const b of [...(x.bag || []), ...(x.delivered?.pops || [])]) paid.add(b.id);
         if (x.hop) { const btn = was.c.options.find(q => q.hop === x.hop) || was.c.options.find(q => q.hop && q.hop.to === x.hop.to && q.hop.kind === x.hop.kind && q.hop.total === x.hop.total); if (btn && btn.bag > 0 && !x.late) { const got = B.total((x.bag || []).filter(b => { const i = B.ITEMS[b.id]; return ['walk', 'ride'].includes(i.c); })); if (got !== btn.bag) off++; } } } });
     last.add(s.boss.id); if (s.boss.beat) done.add(s.boss.id); big += s.results.length; }
   ok(broke === 0 && thin === 0 && same === 0, `${runs} runs, no broken state, never fewer than three things to choose from`);
@@ -55,7 +55,7 @@ ok(B.total(B.pays(s0(['shoes', 'twin']), walk)) === 10 && B.lineOf('dog', ['shoe
   ok(Math.max(...open.map(p => p.mid)) <= Math.min(...open.map(p => p.mid)) * 1.45, `and the colours are still near each other (${open.map(p => `€${p.mid}`).join(', ')})`); }
 
 // ── what does not carry one ──
-ok([R.withDetours(R.BY_ID.night), R.LONG, { ...R.BY_ID.medium, id: 'daily' }].every(r => { const s = J.newRun(net, R.withKit(r), 5, { memory: { runs: 5 } }); return !s.boss && J.card(net, s).kind !== 'bag'; }), 'NIGHT, the long shift and the daily play as they did');
+ok([R.LONG, { ...R.BY_ID.medium, id: 'daily' }].every(r => { const s = J.newRun(net, R.withKit(r), 5, { memory: { runs: 5 } }); return !s.boss && J.card(net, s).kind !== 'bag'; }), 'the long shift and the daily carry no bag');
 
 // ── the save ──
 { const st = mem(); let k = B.keepRun({ done: false, boss: 'swan', beat: false }, st); ok(!k.opened.length && k.open === 0, 'a lost run opens nothing');

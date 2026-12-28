@@ -108,13 +108,13 @@ export const GAMES = [
     fi: {
       tagline: 'Lähetin vuoro Helsingissä kortti kerrallaan: mikä ratikka, mihin suuntaan, ketä autat. Kello liikkuu vain, kun valitset.',
       lineage: '80 Days × Mini Metro × oikea Helsinki',
-      controls: 'napauta korttia · valitse ratikka tai kävely · avaa kartta kulmasta',
+      controls: 'napauta korttia · valitse laatikko · valitse reitti kartalta',
       note: 'v6.0: yllätyslaatikoita. Valitse yksi kolmesta, ole ajoissa, ja ovella saat tavaran tai tarinan.',
     },
     ja: {
       tagline: 'ヘルシンキの配達シフトを一枚ずつ。どのトラム、どの道、誰を助けるか。時計は選んだときだけ進む。',
       lineage: '80 Days × Mini Metro × 実在のヘルシンキ',
-      controls: 'カードをタップ · トラムか徒歩を選ぶ · 角の地図を開く',
+      controls: 'カードをタップ · 箱を選ぶ · 地図で道を選ぶ',
       note: 'v6.0：謎の箱を届けよう。三つから一つ選び、時間内に着けば、ドアの人が物か話をくれる。',
     },
     // v3.20: a pad answers the card — A, B, X are its three buttons, Y hurries what is playing;
@@ -129,7 +129,7 @@ export const GAMES = [
     tagline: 'A courier\'s shift in Helsinki, one card at a time: which tram, which way, who to help. The clock only moves when you choose.',
     lineage: '80 Days × Mini Metro × real Helsinki',
     tags: ['courier', 'transit', 'helsinki'],
-    controls: 'tap a card · pick a tram or a walk · open the map from the corner',
+    controls: 'tap a card · pick a box · choose your way on the map',
     path: 'toko-move/',
     inRepo: true,
     accent: '#2f9fb8',

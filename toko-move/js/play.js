@@ -29,7 +29,7 @@ import { tr, LANG } from './lang.js?v=35';
 import * as J from './journey.js?v=27';
 import * as App from './app.js?v=9';
 import * as Runs from './runs.js?v=19';
-import { HopBoard, lerpCam } from './hopboard.js?v=9';
+import { HopBoard, lerpCam } from './hopboard.js?v=10';
 import * as Street from './street.js?v=6';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
@@ -52,6 +52,7 @@ import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
 import * as Box from './boxes.js?v=1';
+import { boxPicture, BOX_OF } from './box-art.js?v=1';
 import * as Bag from './bag.js?v=2';
 import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
@@ -68,7 +69,8 @@ const MODE = resolveMode(params);
 // (v4.0) MEDIUM, HARD and NIGHT have side tracks: an errand somewhere else on the map, for money.
 // ?written is the shift as v3.21 dealt it, so it has none.
 // (v5.0) and the day's four runs carry a bag (bag.js): what a run is made of now
-const RUN = MODE.mode === 'run' && !params.has('written') ? Runs.withKit(Runs.withDetours(MODE.run)) : MODE.run, SIDES = !!RUN.detours, KIT = !!RUN.kit;
+const RUN = MODE.mode === 'run' && !params.has('written') ? Runs.withTrips(Runs.withKit(Runs.withDetours(MODE.run))) : params.has('written') ? MODE.run : Runs.withTrips(MODE.run), SIDES = !!RUN.detours, KIT = !!RUN.kit;
+const TRIPS = !!RUN.trips;                                                // (v6.0) the way is chosen whole, on the map; one thing happens on it
 const HARD = !!RUN.moped;                                                 // (v4.3) HARD LIFE: the moped, the rent, the cold (hardlife.js)
 const euros = n => (n < 0 ? `−€${-n}` : `€${n}`);
 const SEED = MODE.seed || (1000 + Math.floor(Math.random() * 9000));
@@ -157,7 +159,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #v3 .L.sky.dark{background:linear-gradient(#070c20,#101b40 26%,#22346a 52%)}#v3 .L.sky.dark.fog{background:linear-gradient(#0d1428,#243252 45%,#3a4a6b 60%)}
 #v3 .L.stars{bottom:60%;background:radial-gradient(circle at 24% 30%,#fff 0 .8px,transparent 1.4px),radial-gradient(circle at 62% 18%,#dfe8ff 0 1px,transparent 1.6px),radial-gradient(circle at 80% 62%,#fff 0 .7px,transparent 1.3px),radial-gradient(circle at 44% 70%,#fff 0 .6px,transparent 1.2px);background-size:19% 37%,31% 53%,23% 41%,13% 29%;opacity:.7}
 #v3 .L.moon{border-radius:50%;background:radial-gradient(circle at 38% 40%,#fffbe8 0 30%,#f3e6bd 62%,#dfcd98);box-shadow:0 0 34px 10px rgba(255,240,196,.35),0 0 110px 50px rgba(190,205,255,.16)}
-#v3.night .L.wall{opacity:.3}#v3.night .L.land{filter:brightness(.34) saturate(.7) contrast(1.05)}#v3.night .L.actor{filter:brightness(.74) saturate(.82) sepia(.18) drop-shadow(0 0 1px rgba(255,196,120,.55))}
+#v3.night .L.wall{opacity:.3}#v3.night .L.actor{filter:brightness(.74) saturate(.82) sepia(.18) drop-shadow(0 0 1px rgba(255,196,120,.55))}
 #v3 .L.neon{overflow:visible;animation:v3neon 9s steps(1) infinite}#v3 .L.neon text{font:800 31px Inter,system-ui,sans-serif;fill:none;stroke:#ffd9e6;stroke-width:1.7;filter:drop-shadow(0 0 1.5px #ff4f8b) drop-shadow(0 0 5px #ff2f77) drop-shadow(0 0 12px #ff2f77)}
 @keyframes v3neon{0%,61%,63.5%,66%{opacity:1}62%,64.5%{opacity:.25}65%{opacity:.8}}
 #v3 .L.tv{background:#a9ccff;mix-blend-mode:screen;opacity:0;animation:v3tv 5.2s steps(1) infinite}@keyframes v3tv{0%{opacity:.1}9%{opacity:.4}17%{opacity:.05}31%{opacity:.3}38%{opacity:.5}52%{opacity:.12}70%{opacity:.36}83%{opacity:0}}
@@ -340,6 +342,23 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .evStep{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}.evStep b{background:#15262b;color:#fff;border-radius:6px;padding:3px 8px;font-size:11.5px;font-weight:850;letter-spacing:.9px}.evStep i{font-style:normal}
 .evClue{grid-column:2/span 2;font-size:14px;font-weight:600;font-style:italic;line-height:1.25}.evSub .ok,.evSub .pays{color:#2f6b3a;font-weight:750}.evPrimary .evSub :is(.ok,.pays){color:#a6e3b0}.evSub .no{color:#a13d1d;font-weight:750}.evPrimary .evSub .no{color:#ffb59a}
 .evSub .time{font-weight:750}.evNote.bossRule{display:flex;gap:7px;align-items:center}.bossRule svg{flex:none}
+/* PICK A BOX (v6.0) is the app, the whole screen of it: a picture, where to, what it sounds like, how long, how much */
+#v3.picking #v3panel{top:0;height:auto!important;border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;overflow-y:auto;padding-top:calc(env(safe-area-inset-top) + 74px)}
+#v3.picking #v3panel .evLine{font-size:23px;font-weight:850;line-height:1.15;letter-spacing:-.3px}#v3.picking #v3panel .evNote{font-size:14.5px}#v3.picking #v3panel .vieBox{display:none}#v3.picking #v3top{z-index:6}#v3.picking #v3strip{display:none}#v3.picking :is(#v3sound,#v3mini,#v3here,#v3left){visibility:hidden}
+#v3.picking .evBtn{padding:12px 14px}#v3.picking .evBtn:has(.evBox){grid-template-columns:84px minmax(0,1fr) auto;column-gap:14px;row-gap:2px;padding:12px 14px 12px 12px;border-radius:18px;align-content:center;min-height:112px}
+.evBox{grid-column:1;grid-row:1/span 3;width:84px;height:84px;align-self:center}.evBox .boxPic{display:block}#v3.picking .evBtn:has(.evBox) .evName{font-size:18px;font-weight:850}#v3.picking .evBtn:has(.evBox) .evNum{font-size:20px}
+#v3.picking .evBtn:has(.evBox) :is(.evClue,.evSub){grid-column:2/span 2}#v3.picking .evBtn:has(.evBox) .evSub{font-size:14px;line-height:1.35}#v3.picking .evBtn:has(.evBox) .evPad{grid-column:1;grid-row:1/span 3;align-self:start;justify-self:start;z-index:1;margin:-4px 0 0 -4px}
+.evSub .tagN{display:inline-block;padding:0 7px;margin-left:3px;border-radius:999px;border:1px solid currentColor;font-size:12px;font-weight:750;line-height:1.5;white-space:nowrap}
+#v3.picking .evBtn.eventOpt{background:#1d242a;color:#fff;border-color:#39434b}#v3.picking .evBtn .evNum.up{color:#c8ff3e}#v3.picking .evBtn .evSub{color:#b9c4cb}#v3.picking .evBtn .evClue{color:#e6ecef}#v3.picking .evBtn .evSub .time{color:#fff}#v3.picking .evBtn .evSub .no{color:#ffb59a}#v3.picking .evBtn .evSub .pays{color:#c8ff3e}#v3.picking .evBtn .evSub .rule{color:#ffd75e}
+#v3.picking .evBtn.eventOpt:is(:hover,:focus-visible,:active){border-color:#c8ff3e}
+@media (orientation:portrait) and (min-height:760px){#v3.picking .evOpts{gap:12px!important;margin-top:18px!important}#v3.picking .evBtn:has(.evBox){grid-template-columns:104px minmax(0,1fr) auto;min-height:min(20vh,176px)}.evBox,.evBox .boxPic{width:104px;height:104px}#v3.picking .evBtn:has(.evBox) .evName{font-size:19px}#v3.picking .evClue{font-size:15px}}
+@media (orientation:landscape){#v3.picking #v3panel{left:0;width:auto;padding:66px max(24px,calc(50vw - 480px)) 14px;justify-content:safe center}#v3.picking #v3top{right:0}#v3.picking .evOpts:has(.evBox){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#v3.picking .evBtn:has(.evBox){grid-template-columns:minmax(0,1fr) auto;align-content:start}#v3.picking .evBox{grid-column:1/span 2;grid-row:1;justify-self:center}#v3.picking .evBtn:has(.evBox) .evName{grid-column:1;grid-row:2}#v3.picking .evBtn:has(.evBox) .evNum{grid-column:2;grid-row:2}#v3.picking .evBtn:has(.evBox) :is(.evClue,.evSub){grid-column:1/span 2}#v3.picking .evBtn:has(.evBox) .evPad{grid-row:1}}
+@media (orientation:landscape) and (max-height:480px){#v3.picking #v3panel{padding-top:54px}#v3.picking .evBox,#v3.picking .evBox .boxPic{width:60px;height:60px}#v3.picking #v3panel .evLine{font-size:19px}#v3.picking .evBtn:has(.evBox) :is(.evSub){font-size:12.5px}}
+@media (orientation:portrait) and (max-height:700px){#v3.picking #v3panel{padding-top:calc(env(safe-area-inset-top) + 62px)}#v3.picking .evBtn:has(.evBox){grid-template-columns:64px minmax(0,1fr) auto;min-height:92px;padding-block:8px}.evBox,.evBox .boxPic{width:64px;height:64px}}
+#v3.night :is(#v3panel,.sheetGone):not(.app) .evNote{color:#c3cce4}
+#v3.ways :is(#v3dark,#v3wx){display:none!important}
+/* CHOOSE THE WAY: each part of a way wears its line's colour, as it does on the map */
+.wy{white-space:nowrap}.wy i{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:4px;background:var(--ink);box-shadow:0 0 0 2px #fff}.wy i.ft{background:none;box-shadow:none;border-radius:0;border-bottom:3px dotted currentColor;height:4px;vertical-align:3px}.plus{opacity:.6}
 .evStar{color:#b98308;margin-right:5px}.evVery .evStar{color:#12677f}
 /* v3.18: the menus wear the game's own lower third (owner: "This same lower third look, should be used in
    menus and the intro screen"): the card sits at the foot of an approved picture, with the same pill buttons */
@@ -873,7 +892,9 @@ function sayOption(c, o) {
     if (o.thing) { P(Bag.lineOf(o.thing, S.bag)); if (o.colour !== 'gold' && Bag.count(S.bag, o.colour) > 0) P(Box.SAID.match[0], 'pays'); } else if (o.coffee) P('a strike less'); else if (o.ask) P(st.sure[0], 'pays');
     return { num, sub: sub.join('') }; }
   if (c.kind === 'plan' && !o.kiosk) {                                                          // a box: the clue, how far it is and how long you get, and who is at the door
-    Object.assign(num, { t: /^€\d+/.exec((st.sure || st.win)[0])[0], k: 'up' }); if (st.odds) num.t = plain(st.win[0]);
+    Object.assign(num, { t: /^€\d+/.exec((st.sure || st.win)[0])[0], k: 'up' }); if (st.odds) num.t = plain(st.win[0]); const away = o.way ? Math.max(1, Math.ceil(o.way.total / 60)) : 0, have = Math.floor(o.limit / 60);
+    if (TRIPS) return { num, clue: o.clue, sub: (o.way ? `<span class="p">${away} min away</span>, <span class="time${o.way.late ? ' no' : ''}">you have ${have}</span>` : `<span class="p">${Box.SAID.ride[0]}</span>, <span class="time">you have ${have} min</span>`)
+      + (o.rule ? ` <span class="tagN rule">${esc(o.rule)}</span>` : '') + (st.odds ? ` <span class="tagN no">${esc(st.odds)}</span>` : '') + (o.who?.more ? ` <span class="tagN pays">${esc(o.who.name)} again</span>` : '') };
     return { num, clue: o.clue, sub: (o.way ? `<span class="p">${Math.max(1, Math.ceil(o.way.total / 60))} min away</span><span class="p time${o.way.late ? ' no' : ''}">${Math.floor(o.limit / 60)} min to get there</span>` : `<span class="p">${Box.SAID.ride[0]}</span><span class="p time">${Math.floor(o.limit / 60)} min to get there</span>`)
       + (o.rule ? `<span class="p rule">${esc(o.rule)}</span>` : '') + (st.odds ? `<span class="p">${esc(st.odds)}</span>` : '') + (o.who?.more ? `<span class="p pays">${esc(o.who.name)} again</span>` : '') }; }
   const win = (st?.sure || st?.win || []).filter(x => x !== 'fine' && !/min (that way|clock)$/.test(x)).map(plain), lose = (st?.lose || []).map(plain);
@@ -881,7 +902,9 @@ function sayOption(c, o) {
   const drop = take(/^\d+ min to the drop$/), money = take(/^[+−]?€\d+( or nothing)?$/), offer = c.kind === 'dispatch' && o.way;
   if (offer && !sub.length) { P(`${Math.max(1, Math.ceil(o.way.total / 60))} min away`); P(`${Math.floor(o.limit / 60)} min to get there`, `time${o.way.late ? ' no' : ''}`); take(/^(less|more) time$/); }
   else { const r = room(o.way); if (r) P(r[1], r[0]); }
-  if (o.hop?.to && S.job && !o.hop.moped && o.hop.kind !== 'back' && o.hop.to !== (S.detour?.on ? S.detour.to : dropOf(S.job)) && (S.detour?.on || dropOf(S.job))) P('then change');
+  if (o.hop?.to && S.job && !o.hop.moped && o.hop.kind !== 'back' && !o.hop.hops && o.hop.to !== (S.detour?.on ? S.detour.to : dropOf(S.job)) && (S.detour?.on || dropOf(S.job))) P('then change');
+  if (o.hop?.foot && o.hop.via.length) P(`you pass ${net.name(o.hop.via[Math.floor(o.hop.via.length / 2)])}`);
+  if (o.hop?.full) P('the first one is full');
   if (o.mob) sub.push('<b class="p mob">zombies there</b>');
   if (o.bag) P(`${o.bag > 0 ? '+' : '−'}€${Math.abs(o.bag)}`, o.bag > 0 ? 'pays' : 'costs');
   if (o.hop?.kind === 'moped') P(o.hop.indoors ? 'too cold: 6 min indoors' : o.hop.step ? `❄ ${o.hop.step > 0 ? '+' : '−'}${Math.abs(o.hop.step)}` : 'no colder', o.hop.indoors ? 'frozen' : '');
@@ -921,6 +944,9 @@ function ratingChip() {
 // which box; and once, at the start, what the last box will be
 const heading = c => `<span class="evAt evStep"><b>${Box.STEPS[c.step][0]}</b>${c.step === 'pack' || c.nth == null ? '' : `<i>BOX ${c.nth}${c.of ? ` OF ${c.of}` : ''}</i>`}</span>`;
 const ahead = c => { if (!S.boss || S.boss.gone || !(c.why === 'pack' || (c.kind === 'plan' && !S.log.length))) return ''; const B = Bag.BOSSES[S.boss.id]; return `<p class="evNote bossRule">${bossIcon(S.boss.id, 22)}<span><b>THE LAST BOX</b> <span>${esc(B.name[0])}.</span> <span>${esc(B.rule[0])}</span></span></p>`; };
+// a way's name, each part of it in the colour it has on the map
+const wayName = o => { const hs = o.hop?.hops; if (!hs?.length) return `<span>${esc(o.label)}</span>`; const words = o.label.split(' + '), firsts = hs.filter((h, j) => !j || J.wordOf(h) !== J.wordOf(hs[j - 1]));
+  return words.map((w, i) => `<span class="wy"><i class="${firsts[i]?.kind === 'ride' ? '' : 'ft'}" style="--ink:${firsts[i]?.kind === 'ride' ? board.inkOf(firsts[i]) : 'currentColor'}"></i><span>${esc(w)}</span></span>`).join('<span class="plus"> + </span>'); };
 function paintCard(c) {
   const key = `${S.log.length}:${c.kind}:${c.id || ''}:${c.text}`;
   feeNow = S.job ? S.job.fee * S.job.mult : 0;
@@ -928,11 +954,11 @@ function paintCard(c) {
   const app = App.isApp(c), says = app ? appSays.tip || appSays.note : null, tip = !app && appSays.tip ? `<p class="vieTip">${vie()}<span>${esc(appSays.tip)}</span></p>` : '';
   const cls = (o, i) => o.tier === 'very' ? 'evVery' : o.tier === 'special' ? 'evSpecial' : i === 0 ? 'evPrimary' : 'evGhost';
   const star = o => o.tier ? `<span class="evStar" title="${o.tier === 'very' ? 'very special' : 'special'}">${o.tier === 'very' ? '✦' : '★'}</span>` : '';
-  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${c.boss ? bossIcon(c.boss, 44) : app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : c.icon ? secretIcon(c.icon) : c.kind === 'door' ? boxIcon() : face(c.mood)}<div class="evText">${heading(c)}<b class="evLine">${esc(c.text)}</b>${app && appSays.tip ? '' : ahead(c)}${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub, clue } = sayOption(c, o);
-    return `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}>${o.thing ? `<span class="evThing">${thingIcon(o.thing, 36)}</span>` : ''}<span class="evName">${o.thing ? '' : star(o)}<span>${esc(o.label)}</span></span>${clue ? `<span class="evClue">${esc(clue)}</span>` : ''}${num.t ? `<span class="evNum ${num.k}"${o.colour ? ` style="--c:${Bag.COLOURS[o.colour].deep}"` : ''}>${esc(num.t)}</span>` : ''}${sub ? `<small class="evSub">${sub}</small>` : ''}</button>`; }).join('')}</div></section>`);
+  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${TRIPS && c.kind === 'plan' ? '' : c.boss ? bossIcon(c.boss, TRIPS ? 96 : 44) : app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : c.icon ? secretIcon(c.icon) : c.kind === 'door' ? boxIcon() : face(c.mood)}<div class="evText">${heading(c)}<b class="evLine">${esc(c.text)}</b>${app && appSays.tip ? '' : ahead(c)}${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub, clue } = sayOption(c, o);
+    return `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}>${o.thing ? `<span class="evThing">${thingIcon(o.thing, 36)}</span>` : o.size && TRIPS ? `<span class="evBox">${boxPicture(o.way ? BOX_OF[o.cargo] : 'noaddress', 84)}</span>` : ''}<span class="evName">${o.thing || o.size || o.hop?.hops ? '' : star(o)}${wayName(o)}</span>${clue ? `<span class="evClue">${esc(clue)}</span>` : ''}${num.t ? `<span class="evNum ${num.k}"${o.colour ? ` style="--c:${Bag.COLOURS[o.colour].deep}"` : ''}>${esc(num.t)}</span>` : ''}${sub ? `<small class="evSub">${sub}</small>` : ''}</button>`; }).join('')}</div></section>`);
   const armed = performance.now() + 300;
   panel.querySelectorAll('.eventOpt').forEach(b => b.addEventListener('click', () => { if (performance.now() >= armed) pick(Number(b.dataset.i)); }));
-  padGlyphs();
+  stage.classList.toggle('picking', TRIPS && (c.kind === 'plan' || c.kind === 'dispatch')); stage.classList.toggle('ways', TRIPS && c.kind === 'route'); padGlyphs();
 }
 
 // Where the drop is — unless the parcel is sealed and its label has not made
@@ -944,6 +970,7 @@ const sideOf = c => { const t = S?.detour; if (!t || S.at === t.to) return null;
   return { to: t.to, on: !!t.on, ways: no && yes ? { straight: m(no), via: m(yes), late: no.late, lateVia: yes.late } : null }; };
 // the corner inset: here, the drop, and the hops on offer as their own paths
 function paintMini(c) {
+  if (TRIPS && (c?.kind === 'route' || c?.kind === 'plan' || c?.kind === 'bag')) { $('v3mini').hidden = true; still = null; return; }
   const btn = $('v3mini'), hops = c?.kind === 'route' ? c.options.map(o => o.hop).filter(h => h?.to) : [];
   // at dispatch the drop on offer is the job's; it shows where it is before you take it
   const job = S.job || (S.offer ? { to: S.offer.to, cargo: S.offer.cargo, sealed: S.offer.sealed } : null), show = !!job && c && (c.kind !== 'story' || !!c.detour);
@@ -1058,6 +1085,7 @@ function render() {
   paintHud();
   const c = J.card(net, S);
   if (!c) return finish();
+  if (TRIPS && c.kind === 'route') { paintCard(c); paintMini(c); showWays(c); setTimeout(markUi, 320); return; }
   if (HARD) { standRoad(); }
   else if (c.kind === 'story' && pendingHop) {
     // a card dealt on the way: aboard is the car, on foot is the board mid-walk
@@ -1090,7 +1118,7 @@ function render() {
 
 // The camera on a hop: close on the courier, wherever t is; `card` px of the screen's foot are the card's.
 const closeOn = (bd, hop, t, whole, by = 1.5, card = 0) => { const p = bd.spot(hop, t); return { cx: p.x, cy: p.y, sc: whole.sc * by, up: bd.canvas.height * 0.03 + card * bd.d / 2 }; };
-const hopOpts = (hop, extra = {}) => ({ at: S.at, hop, dest: dropOf(S.job), destColour: S.job ? colourOf(S.job.cargo) : undefined, halted: haltedLayer, mob: mobOn(), ...extra });
+const hopOpts = (hop, extra = {}) => ({ at: S.at, hop, dest: dropOf(S.job || (TRIPS ? tripJob : null)), destColour: S.job || (TRIPS && tripJob) ? colourOf((S.job || tripJob).cargo) : undefined, halted: haltedLayer, mob: mobOn(), ...extra });
 // Where a walk stopped for a card: the courier in the free part of the board, what you met beside them.
 function showBoard(hop, t = 1, vignette = null) {
   const cv = $('v3board'), was = cv.classList.contains('on'); cv.classList.add('on'); if (!was) board.resize();
@@ -1098,6 +1126,13 @@ function showBoard(hop, t = 1, vignette = null) {
   glide(board, opts, to, { from: was ? board.cam : null, ms: 420 }); weather();
 }
 // Away from the board: the camera keeps going, into the stop, while the picture there comes up through it.
+// CHOOSE THE WAY (v6.0): the map is the screen, every way on offer drawn on it in its line's colour, and the card at its foot
+let waysOn = false;
+function waysView(c) { const ways = c.options.map(o => o.hop).filter(h => h?.hops?.length), blind = !dropOf(S.job), shown = blind ? ways.map(w => ({ ...w, hops: w.hops.slice(0, 1) })) : ways;
+  const opts = { at: S.at, dest: dropOf(S.job), destColour: colourOf(S.job.cargo), previews: shown, halted: haltedLayer, mob: mobOn() }, box = wide() ? { top: 98, bottom: 34, left: 46, right: panel.offsetWidth + 60 } : { top: 112, bottom: panelBox + 34, left: 44, right: 72 };
+  return { opts, cam: board.cameraIn([...board.waysPoints(S.at, shown), ...board.pointsOf(opts)], box) }; }
+function showWays(c) { const cv = $('v3board'), was = cv.classList.contains('on'); setActor(null); inset = null; cv.classList.remove('dive'); cv.classList.add('on'); board.resize(); measurePanel(); waysOn = true;
+  const go = () => { const { opts, cam } = waysView(c), far = { ...cam, sc: cam.sc * .8 }; glide(board, opts, cam, { from: was ? board.cam : far, ms: 520 }); }; if (CALM) go(); else setTimeout(go, was ? 0 : 60); weather(); }
 function hideBoard() {
   const cv = $('v3board'); if (cv.classList.contains('on')) { cv.classList.remove('on', 'grown'); board.token = (board.token || 0) + 1;
     if (!CALM) { covered = performance.now() + 60; cv.classList.add('dive'); setTimeout(() => cv.classList.remove('dive'), 460); } }
@@ -1268,11 +1303,29 @@ async function reveal(rv, opened = null, review = null, app = false, secret = nu
 
 const learned = [];   // the secrets this shift told (v4.4)
 const openedNow = [];   // what this shift opened for good (v4.0), for the end card
+// THE TRIP, PLAYED (v6.0): one hop to its end, or to where the thing happens (`to` .4 or .5); a change goes straight into the next car
+async function playLeg(hop, { first = false, from = 0, to = 1, open = null } = {}) {
+  const tram = hop.kind === 'ride' && hop.model && hop.model !== 'metro';
+  if (from === 0) { inset = null; $('v3mini').hidden = true; setPanel('');
+    if (first && tram && !(Street.standsIn({ at: hop.from, fmt, sky: sky(), model: hop.model }).kind === 'place' && boardMoment(hop, fmt, sky()))) {
+      hideBoard(); const wait = paintScene('stop', { at: hop.from, street: true, model: hop.model }); if (wait) await beat(wait); setTram({ model: hop.model, family: hop.line.family }); await drive('in'); }
+    if (hop.model === 'museum') await rare();
+    if (first) { await moment(boardMoment(hop, fmt, sky()), '', 1100); await moment(walkMoment(hop, fmt, sky()), '', 1100); } }
+  if (hop.kind === 'ride') { hideBoard(); paintScene(interior(hop), { car: carOf(hop), crowd: crowdOf(hop) }); sign(hop); if (open) { await beat(900); await reveal({ say: `Aboard the ${open.family}, the label makes sense: ${open.stop}.`, chips: [], how: 'win' }); sign(hop); } await rideInside(hop, from, to); }
+  else { setPanel(''); await rideBoard(hop, from, to); }
+  if (to === 1) arrived = tram ? { model: hop.model, family: hop.line.family } : null;
+}
+let tripJob = null;                                                      // the job the trip is for: over by the time its last hop is drawn
+async function playTrip(r, wasHop) {
+  if (wasHop) { await playLeg(wasHop, { from: wasHop.kind === 'ride' ? .5 : .5 }); }
+  const legs = r.legs || []; for (const [k, hop] of legs.entries()) await playLeg(hop, { first: k === 0 && !wasHop, open: r.unsealed?.leg === k ? r.unsealed : null });
+  if (r.part) { await playLeg(r.part, { first: !legs.length && !wasHop, to: .5, open: r.unsealed && r.unsealed.leg === legs.length ? r.unsealed : null }); pendingHop = r.part; }
+}
 async function pick(i) {
   if (busy || !S || S.phase === 'end') return;
   busy = true; panel.querySelectorAll('button').forEach(b => { b.disabled = true; }); markUi();
   sfx('tap');
-  const wasHop = pendingHop, before = J.card(net, S), hadJob = !!S.job;
+  const wasHop = pendingHop, before = J.card(net, S), hadJob = !!S.job; if (S.job) tripJob = S.job; stage.classList.remove('picking', 'ways'); waysOn = false;
   if (play && before) PL.picked(play, { state: before.state, i, tier: before.options[i]?.tier, n: before.options.length });
   const r = J.choose(net, S, i);
   if (r.error) { busy = false; render(); return; }
@@ -1288,7 +1341,19 @@ async function pick(i) {
       const got = `<div data-app class="v3stamp pickup" role="status"><span class="big">PICKED UP</span><span>${esc(what)}</span>${how}<span class="pts">€${S.job.fee}</span><span class="xtra">${Math.floor(S.job.limit / 60)} min to get there</span></div>`;
       if (HARD) { setPanel(got); await beat(1100); } else await moment(pickupMoment(S.at, S.job, fmt, sky()), got, 1400);
     }
-    if (r.hop && HARD) {
+    if (TRIPS) {
+      const said = r.kind === 'dispatch' && !hadJob;
+      pendingHop = null;
+      if (r.reveal && !said) { const cm = before?.kind === 'story' ? choiceMoment(before.id, before.options[i]?.label, fmt, sky()) : null; if (cm) { hideBoard(); setActor(null); paintScene(`m-${cm}`); arrived = null; }
+        if (r.opened) openedNow.push(r.opened); if (r.secret) { learned.push(r.secret.id); sfx('act'); }
+        await reveal(r.reveal, r.opened, r.delivered ? null : r.review, App.isApp(before), r.secret, before?.icon); }
+      else if (r.kind === 'bag' || r.kind === 'door') { if (r.thing || r.cash) sfx('coin'); await beat(r.thing ? 650 : 200); }
+      else if (r.kind === 'perk' && r.cash) await reveal({ say: 'You keep the cash.', chips: [`+€${r.cash}`], how: 'win' }, null, null, true);
+      else if (r.perk) await reveal({ say: `${PERKS[r.perk].name}, for the rest of the ${MODE.mode === 'mission' ? 'errand' : 'shift'}.`, chips: [PERKS[r.perk].line], how: 'win' }, null, null, true);
+      if (wasHop || r.legs?.length || r.part) await playTrip(r, wasHop);
+      if (pendingHop) { busy = false; return render(); }
+      if (r.delivered || J.stateOf(S) === 'place') await landed(r.delivered?.to);
+    } else if (r.hop && HARD) {
       $('v3mini').hidden = true; await rideRoad(r.hop, 0, r.story ? 0.5 : 1);
       if (r.indoors) await reveal({ say: r.indoors, chips: ['+6:00'], how: 'lose' });
       if (r.reveal) { if (r.reveal.how === 'lose') Road.fall(frameEl); await reveal(r.reveal); }
@@ -1338,7 +1403,7 @@ async function pick(i) {
       await reveal(r.reveal, r.opened, r.delivered ? null : r.review, App.isApp(before), r.secret, before.icon);
     }
     pendingHop = null;
-    if ((r.hop || wasHop) && !r.end) await landed();
+    if (!TRIPS && (r.hop || wasHop) && !r.end) await landed();
     if (r.delivered) await stamp(r.delivered, r.review);
   } finally { busy = false; }
   render();
@@ -1539,7 +1604,7 @@ async function start() {
 }
 paintTitle();
 $('play')?.addEventListener('click', start);
-addEventListener('resize', () => { if (!stage.hidden) { sizeFrame(); fitTop(); if (boardOpen) openBoard(true); } });
+addEventListener('resize', () => { if (!stage.hidden) { sizeFrame(); fitTop(); if (boardOpen) openBoard(true); else if (waysOn && !busy) { const c = J.card(net, S); if (c?.kind === 'route') { board.resize(); measurePanel(); const { opts, cam } = waysView(c); board.draw({ ...opts, cam }); } } } });
 sizeFrame();
 
 // For the gates: what the screen is showing, read-only. Every action a gate
