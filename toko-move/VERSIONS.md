@@ -1,5 +1,13 @@
 # Toko Move — versions
 
+## v6.8 — 2026-12-28
+
+- **NIGHT's own doors.** After eleven the same twelve people have another story, in three parts: the
+  courier who had this job before you. It is kept apart from the story they tell by day.
+- Five of them told to the end give the answer, on the end card and in the secrets drawer. That takes
+  about five nights of asking. After that the app talks to you differently.
+- Nothing else about NIGHT moved: what an answer pays is the same as by day.
+
 ## v6.7 — 2026-12-28
 
 - **The far box.** Once a shift, from DAY on, the big box goes to the end of the line: Arabia, Käpylä, the

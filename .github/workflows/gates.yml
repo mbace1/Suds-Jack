@@ -391,6 +391,8 @@ jobs:
         run: node toko-move/test/bag.mjs
       - name: Toko Move, the box (v6.0) — a clue for everything, somebody at every door, and no food by day
         run: node toko-move/test/boxes.mjs
+      - name: Toko Move, the one before you (v6.8) — another story at every door after eleven
+        run: node toko-move/test/before.mjs
       - name: Toko Move — the painted places
         run: node toko-move/test/places.mjs
 
