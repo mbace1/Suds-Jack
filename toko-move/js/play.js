@@ -25,19 +25,19 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr, LANG } from './lang.js?v=38';
-import * as J from './journey.js?v=30';
+import { tr, LANG } from './lang.js?v=39';
+import * as J from './journey.js?v=31';
 import * as App from './app.js?v=11';
 import * as Runs from './runs.js?v=22';
 import { HopBoard, lerpCam } from './hopboard.js?v=10';
-import * as Street from './street.js?v=10';
+import * as Street from './street.js?v=11';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=14';
+import { drawLine, drawPicture } from './shiftline.js?v=15';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
@@ -47,14 +47,14 @@ import { mountAudio } from './audio.js?v=3';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
-import * as Road from './road.js?v=8';
+import * as Road from './road.js?v=9';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ANSWER, BEFORE_NAME, beforeLine, toldBefore } from './before.js?v=1';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
 import * as Box from './boxes.js?v=3';
-import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=5';
-import { boxPicture, BOX_OF } from './box-art.js?v=3';
+import { PLACE_SCENES, placeAt, showNight, showPlaces, walkPlace, wantPlaces } from './places.js?v=6';
+import { boxPicture, BOX_OF } from './box-art.js?v=4';
 import * as Bag from './bag.js?v=2';
 import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
@@ -63,7 +63,7 @@ import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boar
 import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=24';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.8';
+export const BUILD_VERSION = '6.9';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -71,7 +71,7 @@ const MODE = resolveMode(params);
 // (v4.0) MEDIUM, HARD and NIGHT have side tracks: an errand somewhere else on the map, for money.
 // ?written is the shift as v3.21 dealt it, so it has none.
 // (v5.0) and the day's four runs carry a bag (bag.js): what a run is made of now
-showPlaces(wantPlaces(params.get('places')));
+showPlaces(wantPlaces(params.get('places'))); showNight(params.get('places') === 'night');
 const RUN = MODE.mode === 'run' && !params.has('written') ? Runs.withTrips(Runs.withKit(Runs.withDetours(MODE.run))) : params.has('written') ? MODE.run : Runs.withTrips(MODE.run), SIDES = !!RUN.detours, KIT = !!RUN.kit;
 const TRIPS = !!RUN.trips;                                                // (v6.0) the way is chosen whole, on the map; one thing happens on it
 const HARD = !!RUN.moped;                                                 // (v4.3) HARD LIFE: the moped, the rent, the cold (hardlife.js)
@@ -278,6 +278,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #v3.night :is(#v3panel,.sheetGone):not(.app):not(:has(.v3sign)){background:#0d0f16;box-shadow:0 -1px 0 #3a2a2c,0 -14px 40px rgba(0,0,0,.72)}
 /* (v4.7; owner: "overall darker") the lamp over the courier is the only light there is, and past it the night goes to black */
 #v3dark{position:absolute;inset:0;z-index:1;pointer-events:none;display:none}#v3.night #v3dark{display:block;background:radial-gradient(70% 40% at 34% 46%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 74%,rgba(4,5,10,.84)),linear-gradient(rgba(4,5,10,.62),rgba(4,5,10,.12) 34%,rgba(4,5,10,.1) 60%,rgba(4,5,10,.72))}@media (orientation:landscape){#v3.night #v3dark{background:radial-gradient(46% 66% at 34% 58%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 78%,rgba(4,5,10,.82))}}
+#v3.night:has([data-moment^="at-night-"]) #v3dark{background:linear-gradient(rgba(4,5,10,.42),rgba(4,5,10,0) 16%)}
 #v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evLine,.v3stamp,.v3stamp .big){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .evAt{color:#ffc873}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev :is(.say,.their){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .tag{color:#ffc873}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .open{color:#cdb3ff}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .strike{color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary{background:#e39a45;color:#14100c;border-color:#e39a45}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost{background:#1a1d28;color:#f3e9d6;border-color:#3c4152}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery){background:#251b13;color:#ffdca4;border-color:#a3682a!important;box-shadow:none}#v3.night :is(#v3panel,.sheetGone):not(.app) .evVery{border-color:#3f97ad!important}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evSub,.evNum){color:#dcc6a2}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evNum.up,.evSub em.usually){color:#9fe0b4}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evNum.no,.evSub b,.evSub em.long){color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evVery .evStar{color:#6fd0e6}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evSub,.evNum.up,.evSub em.usually,.evSub em.maybe){color:#2c2a22}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evNum.no,.evSub b,.evSub em.long){color:#6d1804}
@@ -430,7 +431,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .v3stamp.rare{border-color:#c9a24a}.v3stamp.rare .big{color:#8a6802}
 .v3stamp.wxs{border-color:#33b2d2}.v3stamp.wxs .big{color:#176b73}
 .v3rev{display:flex;gap:12px;align-items:center;padding:2px;animation:v3bump .4s cubic-bezier(.2,.9,.3,1.35) both}
-.v3rev .evFace{flex:none}
+.v3rev .evFace{flex:none}.evHead .evWho,.v3rev .evWho{width:56px;height:56px;flex:none;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #1d2b3a}i.evWho{display:grid;place-items:center;background:#e8a13c;color:#1d2b3a;font-weight:800;font-size:26px;line-height:1;font-style:normal}.evCrate,.evCrate .boxPic{display:block;width:56px;height:56px;flex:none;background:none}
 /* (v4.4) a secret: the street holds its breath round the courier */
 #v3hush{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(58% 44% at 38% 46%,transparent 30%,rgba(5,7,20,.74))}#v3.hush #v3hush{opacity:1}
 /* the police (v5.1): the lamp of a car you do not see, blue from one side and then the other */
@@ -940,6 +941,10 @@ function sayOption(c, o) {
   else for (const w of win) P(w);
   return { num, sub: sub.join('') };
 }
+// (v6.9) whose words they are: the face of whoever is talking (tools/cut_people.py), or the box that did it. Two of the twelve have no painted face yet, and get their letter
+const FACES = new Set(['docker', 'student', 'new-parent', 'pensioner', 'nurse', 'musician', 'office', 'grandfather', 'artist', 'twins']);
+const headOf = ({ who, box }, px = 56) => box ? `<span class="evFace evCrate">${boxPicture(BOX_OF[box], px)}</span>` : FACES.has(who) ? `<img class="evFace evWho" src="scenes/people/${who}.webp" alt="" width="${px}" height="${px}">` : `<i class="evFace evWho">${esc(Box.DOORS[who]?.name[0] || '')}</i>`;
+const whoSays = (c, r) => (c?.kind === 'story' && (c.who || c.box)) || (c?.kind === 'door' && r?.told) ? c : c?.icon;
 const face = (mood, px = 44) => { const url = moodFace(mood), disc = (MOODS[mood] || MOODS.info).disc; return url ? `<img class="evFace" src="${url}" alt="" width="${px}" height="${px}">` : `<i class="evFace" style="background:${disc}"></i>`; };
 // THE APP (v4.2, app.js): its mark, its rating of you, and what it says on this card: a rule the first
 // time it matters (kept, so never again), else a remark. A card painted twice says the same thing twice.
@@ -974,7 +979,7 @@ function paintCard(c) {
   const app = App.isApp(c), says = app ? appSays.tip || appSays.note : null, tip = !app && appSays.tip ? `<p class="vieTip">${vie()}<span>${esc(appSays.tip)}</span></p>` : '';
   const cls = (o, i) => o.tier === 'very' ? 'evVery' : o.tier === 'special' ? 'evSpecial' : i === 0 ? 'evPrimary' : 'evGhost';
   const star = o => o.tier ? `<span class="evStar" title="${o.tier === 'very' ? 'very special' : 'special'}">${o.tier === 'very' ? '✦' : '★'}</span>` : '';
-  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${TRIPS && c.kind === 'plan' ? '' : c.boss ? bossIcon(c.boss, TRIPS ? 96 : 44) : app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : c.icon ? secretIcon(c.icon) : c.kind === 'door' ? boxIcon() : face(c.mood)}<div class="evText">${heading(c)}<b class="evLine">${esc(c.text)}</b>${app && appSays.tip ? '' : ahead(c)}${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub, clue } = sayOption(c, o);
+  setPanel(`<section${app ? ' data-app' : ''} class="eventCard mood-${esc(c.mood)}" data-kind="${c.kind}"${c.kind === 'route' && S.detour?.fresh ? ' data-word="1"' : ''}${c.id ? ` data-card="${c.id}"` : ''}>${tip}<div class="evHead">${TRIPS && c.kind === 'plan' ? '' : c.boss ? bossIcon(c.boss, TRIPS ? 96 : 44) : app ? `<span class="vieBox">${vie()}${ratingChip()}</span>` : c.icon ? secretIcon(c.icon) : c.kind === 'story' && (c.who || c.box) ? headOf(c) : c.kind === 'door' ? boxIcon() : face(c.mood)}<div class="evText">${heading(c)}<b class="evLine">${esc(c.text)}</b>${app && appSays.tip ? '' : ahead(c)}${says ? `<p class="evNote">${esc(says)}</p>` : ''}</div></div><div class="evOpts evStack">${c.options.map((o, i) => { const { num, sub, clue } = sayOption(c, o);
     return `<button class="evBtn ${cls(o, i)} eventOpt" type="button" data-i="${i}"${o.tier ? ` data-tier="${o.tier}"` : ''}>${o.thing ? `<span class="evThing">${thingIcon(o.thing, 36)}</span>` : o.size && TRIPS ? `<span class="evBox">${boxPicture(o.way ? BOX_OF[o.cargo] : 'noaddress', 84)}</span>` : ''}<span class="evName">${o.thing || o.size || o.hop?.hops ? '' : star(o)}${wayName(o)}</span>${clue ? `<span class="evClue">${esc(clue)}</span>` : ''}${num.t ? `<span class="evNum ${num.k}"${o.colour ? ` style="--c:${Bag.COLOURS[o.colour].deep}"` : ''}>${esc(num.t)}</span>` : ''}${sub ? `<small class="evSub">${sub}</small>` : ''}</button>`; }).join('')}</div></section>`);
   const armed = performance.now() + 300;
   panel.querySelectorAll('.eventOpt').forEach(b => b.addEventListener('click', () => { if (performance.now() >= armed) pick(Number(b.dataset.i)); }));
@@ -1317,7 +1322,7 @@ async function reveal(rv, opened = null, review = null, app = false, secret = nu
   const tag = rv.busted ? 'BUSTED' : rv.lost ? 'LOST' : rv.sold ? (rv.sold.cash > 0 ? 'SOLD' : 'SWINDLED') : rv.how === 'win' ? 'IT WORKED' : rv.how === 'lose' ? 'IT DID NOT' : '';
   const bad = c => /^(\+\d|−€|×0\.|€0|job gone|parcel gone|a strike|no errand|fees)/.test(c) && !/^\+€|next box/.test(c);
   sfx(rv.sold ? (rv.sold.cash > 0 ? 'coin' : 'lose') : rv.how === 'win' ? 'win' : rv.how === 'lose' ? 'lose' : rv.chips.some(c => /^\+€/.test(c)) ? 'coin' : 'tap');
-  setPanel(`<div${app ? ' data-app' : ''} class="v3rev ${rv.sold ? 'sold' : rv.how}" role="status" data-how="${rv.how}">${app ? vie() : icon ? secretIcon(icon) : face(mood)}<div>${tag ? `<div class="tag">${tag}</div>` : ''}<div class="say">${esc(rv.say)}</div>${rv.chips.length ? `<div class="chips">${rv.chips.map(c => `<i class="${bad(c) ? 'bad' : ''}">${esc(plain(c))}</i>`).join('')}</div>` : ''}${struck ? `<div class="strike">${struck}</div>` : ''}${review ? `${starsHtml(review.stars)}<div class="their">${esc(App.reviewLine(S, review))}</div>` : ''}${opened ? `<div class="open">OPENED FOR GOOD: ${esc(opened.name)}</div>` : ''}${secret ? `<div class="open known">A SECRET · ${secret.known}/${TOTAL}</div>` : ''}</div></div>`);
+  setPanel(`<div${app ? ' data-app' : ''} class="v3rev ${rv.sold ? 'sold' : rv.how}" role="status" data-how="${rv.how}">${app ? vie() : icon?.who || icon?.box ? headOf(icon) : icon ? secretIcon(icon) : face(mood)}<div>${tag ? `<div class="tag">${tag}</div>` : ''}<div class="say">${esc(rv.say)}</div>${rv.chips.length ? `<div class="chips">${rv.chips.map(c => `<i class="${bad(c) ? 'bad' : ''}">${esc(plain(c))}</i>`).join('')}</div>` : ''}${struck ? `<div class="strike">${struck}</div>` : ''}${review ? `${starsHtml(review.stars)}<div class="their">${esc(App.reviewLine(S, review))}</div>` : ''}${opened ? `<div class="open">OPENED FOR GOOD: ${esc(opened.name)}</div>` : ''}${secret ? `<div class="open known">A SECRET · ${secret.known}/${TOTAL}</div>` : ''}</div></div>`);
   paintHud();
   await beat((rv.say.length > 70 ? 3200 : 2500) + (struck || opened || secret ? 700 : 0) + (review ? 700 : 0));
   stage.classList.remove('hush', 'cops'); $('v3hush').innerHTML = '';
@@ -1368,7 +1373,7 @@ async function pick(i) {
       pendingHop = null;
       if (r.reveal && !said) { const cm = before?.kind === 'story' ? choiceMoment(before.id, before.options[i]?.label, fmt, sky()) : null; if (cm) { hideBoard(); setActor(null); paintScene(`m-${cm}`); arrived = null; }
         if (r.opened) openedNow.push(r.opened); if (r.secret) { learned.push(r.secret.id); sfx('act'); }
-        await reveal(r.reveal, r.opened, r.delivered ? null : r.review, App.isApp(before), r.secret, before?.icon); }
+        await reveal(r.reveal, r.opened, r.delivered ? null : r.review, App.isApp(before), r.secret, whoSays(before, r)); }
       else if (r.kind === 'bag' || r.kind === 'door') { if (r.thing || r.cash) sfx('coin'); await beat(r.thing ? 650 : 200); }
       else if (r.kind === 'perk' && r.cash) await reveal({ say: 'You keep the cash.', chips: [`+€${r.cash}`], how: 'win' }, null, null, true);
       else if (r.perk) await reveal({ say: `${PERKS[r.perk].name}, for the rest of the ${MODE.mode === 'mission' ? 'errand' : 'shift'}.`, chips: [PERKS[r.perk].line], how: 'win' }, null, null, true);
@@ -1402,7 +1407,7 @@ async function pick(i) {
       // the card on the way is answered: what it did, the rest of the hop, then the stop
       pendingHop = null;
       if (r.secret) { learned.push(r.secret.id); sfx('act'); }
-      if (r.reveal) await reveal(r.reveal, null, r.delivered ? null : r.review, false, r.secret, before?.icon);
+      if (r.reveal) await reveal(r.reveal, null, r.delivered ? null : r.review, false, r.secret, whoSays(before, r));
       setPanel('');
       if (HARD) await rideRoad(wasHop, 0.5, 1);
       else if (wasHop.kind === 'ride') { paintScene(interior(wasHop), { car: carOf(wasHop), crowd: crowdOf(wasHop) }); await rideInside(wasHop, 0.4, 1); }
@@ -1422,7 +1427,7 @@ async function pick(i) {
       if (cm) { hideBoard(); setActor(null); paintScene(`m-${cm}`); arrived = null; }
       if (r.opened) openedNow.push(r.opened);
       if (r.secret) { learned.push(r.secret.id); sfx('act'); }
-      await reveal(r.reveal, r.opened, r.delivered ? null : r.review, App.isApp(before), r.secret, before.icon);
+      await reveal(r.reveal, r.opened, r.delivered ? null : r.review, App.isApp(before), r.secret, whoSays(before, r));
     }
     pendingHop = null;
     if (!TRIPS && (r.hop || wasHop) && !r.end) await landed();

@@ -9,7 +9,7 @@
 // The night (v4.3) is the same corner after eleven, lit by itself (tools/night_street.py): the lamp, the bar's
 // sign, whoever is still up, and the tram's own light, which comes and goes with the tram. Pure: strings and numbers, no DOM.
 import { HANDOFF_AT, OWN_AT, pick } from './moments.js?v=6';
-import { placeAt } from './places.js?v=5';
+import { placeAt } from './places.js?v=6';
 
 export const DIR = 'scenes/street';
 export const SPEC = { ar: 1, face: [.43, .673], focus: { '916': [.6, .6], '169': [.6, .62] }, focusEmpty: { '916': [.4, .6], '169': [.44, .66] }, focusActor: { '916': [.52, .66], '169': [.52, .72] } };
@@ -31,7 +31,7 @@ export const walled = () => Object.keys(WALLS);
 
 // which picture a stop stands in: 'legacy' (the drawn iso stop), 'place' (a picture of its own) or 'street'
 export function standsIn({ at, fmt, sky, model = null, busy = false, own = false }) {
-  if (sky === 'night') return { kind: 'street' };
+  if (sky === 'night') { const pic = !busy && placeAt(at, sky); return pic ? { kind: 'place', pic } : { kind: 'street' }; }
   if (model === 'museum') return { kind: 'legacy' };
   const pic = !busy && (placeAt(at, sky) || sky === 'clear' && (at === 'kalasatama' ? pick(['kalasatama'], fmt, at) : pick((own ? OWN_AT : HANDOFF_AT)[at], fmt, at)));
   return pic ? { kind: 'place', pic } : { kind: 'street' };

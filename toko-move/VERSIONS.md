@@ -1,5 +1,17 @@
 # Toko Move — versions
 
+## v6.9 — 2026-12-28
+
+- **More on the way.** The box does something now and then: three moments for each of the five kinds, from a
+  flat box that becomes a kite to a rattling one that joins the music. By day, on foot or aboard.
+- **People you have met turn up.** Once somebody has told you a part of their story, you can meet them on
+  the way, at most one a shift. All twelve have a moment of their own.
+- Whoever is talking has their own face beside the words. Riikka and Nella have a letter until theirs are painted.
+- Rautatientori, Ruoholahti and Kalasatama keep their own painting in rain and fog, as the other twenty do.
+- On a phone, Riikka's doorway at the canal and the passenger at the station are in the picture: those two are cut further in.
+- `?places=night` shows the first three places painted after eleven (PR #773), for the owner to say yes to. Nothing at night changes without it.
+- About one moment in four on the way is a new one. What a shift pays did not move (150 shifts a run, three ways of playing).
+
 ## v6.8 — 2026-12-28
 
 - **NIGHT's own doors.** After eleven the same twelve people have another story, in three parts: the
