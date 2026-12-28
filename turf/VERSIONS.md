@@ -22,9 +22,9 @@
 
 **The code is here and the drawings are on order.** Twenty-six people have a
 sheet of fifteen drawings, front and back (`js/bodies.js`,
-`art-src/sprites/bodies/`). Vex has every drawing made. Reed and Knuckle
+`art-src/sprites/bodies/`). Vex has every drawing made. Reed, Knuckle and Smoke
 have their walk, strike and fall from `art-request/` and wait for the owner's
-look. Six have some. The other seventeen stand well and are tipped about their
+look. Six have some. The other sixteen stand well and are tipped about their
 feet for everything else. The request is 131 pictures, Reed's six among them.
 
 - "Thrown backwards" is one drawing used twice: the flinch and the second beat
