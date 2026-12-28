@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import { C, U, smooth, lerp, rng, slopes, tile, noise, CoveMaterial, toView } from './shade.js?v=2';
 import { skyColour } from './sky.js?v=2';
+import { createTouch } from './touch.js?v=1';
+import { gustNode, paws, veils } from './wind.js?v=1';
 const { attribute, uniform, texture, float, vec2, vec3, positionLocal, positionWorld, cameraPosition, normalWorldGeometry, vertexColor,
   mix, smoothstep, step, exp, sin, cos, max, min, dot, normalize, reflect, fract, Fn } = THREE.TSL;
 
@@ -29,7 +31,9 @@ function shoreMap(groundHeight, vnoise) {
   for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) { d[k * 4] = f(h[k]); d[k * 4 + 1] = f(D[k]); d[k * 4 + 2] = f(late(at(i), at(j))); d[k * 4 + 3] = f(1); }
   const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
   const sample = (x, z) => { const i = Math.min(N - 1, Math.max(0, Math.round((x + SPAN / 2) / SPAN * N - 0.5))), j = Math.min(N - 1, Math.max(0, Math.round((z + SPAN / 2) / SPAN * N - 0.5))), k = j * N + i; return [h[k], D[k], late(x, z)]; };
-  return { t, sample };
+  // the ground alone, between the points of the map
+  const height = (x, z) => { const u = Math.min(N - 1.001, Math.max(0, (x + SPAN / 2) / SPAN * N - 0.5)), v = Math.min(N - 1.001, Math.max(0, (z + SPAN / 2) / SPAN * N - 0.5)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * N + i; return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + N] * (1 - a) + h[k + N + 1] * a) * b; };
+  return { t, sample, height, late };
 }
 
 // ---- the one clock -------------------------------------------------------------------
@@ -39,20 +43,16 @@ const UP = 0.20, BACK = 0.52;
 const swash = q => { const r = q.sub(UP).div(BACK).clamp(); return mix(sin(q.div(UP).min(1).mul(Math.PI / 2)), r.mul(r).oneMinus(), step(UP, q)); };
 
 // ---- textures -------------------------------------------------------------------------
-// Foam: R the lace, thin walls between round holes; G the froth, tiny bubbles.
+// Foam: R the lace, what is left between round holes of every size, highest
+// where three of them meet, so it thins to beads as it goes; G the froth.
 function foamTile() {
-  const S = 512, d = new Uint8Array(S * S * 4), r = rng(9);
-  const cells = (n, seed) => { const q = rng(seed), P = Array.from({ length: n * n }, () => [q(), q()]);
-    return (x, y) => { const u = x / S * n, v = y / S * n, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9;
-      for (let dj = -1; dj < 2; dj++) for (let di = -1; di < 2; di++) { const p = P[((j + dj + n) % n) * n + (i + di + n) % n], dx = i + di + 0.1 + 0.8 * p[0] - u, dy = j + dj + 0.1 + 0.8 * p[1] - v, e = dx * dx + dy * dy; if (e < a) { b = a; a = e; } else if (e < b) b = e; }
-      return Math.sqrt(b) - Math.sqrt(a); }; };
-  const big = cells(9, 3), mid = cells(21, 4), small = cells(58, 5), W = Float32Array.from({ length: 64 }, r);
-  const wob = (x, y) => { const u = x / S * 8, v = y / S * 8, i = Math.floor(u), j = Math.floor(v), f = smooth(0, 1, u - i), g = smooth(0, 1, v - j), q = (a, b) => W[(b % 8) * 8 + a % 8]; return lerp(lerp(q(i, j), q(i + 1, j), f), lerp(q(i, j + 1), q(i + 1, j + 1), f), g); };
-  for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i++) {
-    const a = wob(x, y), b = wob(y, x), X = x + (a - 0.5) * 60, Y = y + (b - 0.5) * 60;
-    const lace = Math.max(1 - smooth(0.0, 0.30, big(X + S, Y + S)), 0.80 * (1 - smooth(0, 0.34, mid(X + S, Y + S)))) * (0.70 + 0.5 * a);
-    d[i * 4] = Math.min(255, lace * 255); d[i * 4 + 1] = 255 * (1 - smooth(0.0, 0.5, small(X + S, Y + S)) * 0.8) * (0.7 + 0.3 * b); d[i * 4 + 3] = 255;
-  }
+  const S = 512, d = new Uint8Array(S * S * 4), r = rng(9), F = new Float32Array(S * S).fill(1), holes = [], wrap = v => Math.abs(v) > S / 2 ? S - Math.abs(v) : Math.abs(v);
+  for (const [n, lo, hi, slack] of [[30, 34, 60, 1.14], [150, 13, 28, 1.14], [600, 5, 11, 1.2]]) for (let i = 0, t = 0; i < n && t < 9000; t++) { const x = r() * S, y = r() * S, R = lo + (hi - lo) * r() * r(); if (holes.some(h => Math.hypot(wrap(h[0] - x), wrap(h[1] - y)) < (h[2] + R) * slack)) continue; holes.push([x, y, R, r() * 6.283, 0.04 + 0.08 * r()]); i++; }
+  for (const [x, y, R, a, k] of holes) { const m = Math.ceil(R * 1.3 + 16); for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const px = (Math.round(x) + i + S) % S, py = (Math.round(y) + j + S) % S, g = Math.atan2(j, i), q = (Math.hypot(i, j) - R * (1 + k * Math.sin(g * 2 + a) + k * 0.4 * Math.sin(g * 3 - a))) / (5 + R * 0.12), o = py * S + px; if (q < F[o]) F[o] = Math.max(0, q); } }
+  const N = 46, P = Array.from({ length: N * N }, () => [r(), r(), 0.3 + 0.4 * r()]);
+  for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i++) { const u = x / S * N, v = y / S * N, a = Math.floor(u), b = Math.floor(v); let e = 0;
+    for (let dj = -1; dj < 2; dj++) for (let di = -1; di < 2; di++) { const p = P[((b + dj + N) % N) * N + (a + di + N) % N], q = Math.hypot(a + di + p[0] - u, b + dj + p[1] - v) / p[2]; if (q < 1) e = Math.max(e, 0.55 + 0.45 * smooth(0.45, 0.95, q) - 0.2 * smooth(0.95, 1, q)); }
+    d[i * 4] = 255 * (0.10 + 0.90 * smooth(0, 1, F[i])) * smooth(0, 0.12, F[i]); d[i * 4 + 1] = 255 * Math.max(0.35, e); d[i * 4 + 3] = 255; }
   return tile(d, S);
 }
 // Sand: R, G slopes of the wind ripples, B their height, A the grain.
@@ -68,6 +68,16 @@ function sandTile() {
   slopes(h, S, 420, (i, x, y) => { d[i * 4] = x; d[i * 4 + 1] = y; });
   return tile(d, S);
 }
+// What falls in a jungle and stays there: leaves of every brown, twigs, and the dark between.
+function litterTile() {
+  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }), r = rng(14); g.fillStyle = '#241a10'; g.fillRect(0, 0, S, S); g.lineCap = 'round';
+  const all = (x, y, m, f) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) if (x + ox > -m && x + ox < S + m && y + oy > -m && y + oy < S + m) { g.save(); g.translate(x + ox, y + oy); f(); g.restore(); } };
+  const inks = [[96, 66, 36], [122, 86, 46], [78, 50, 28], [146, 112, 62], [104, 84, 40], [66, 46, 30], [92, 92, 44]];
+  for (let i = 0; i < 520; i++) { const k = i / 520, x = r() * S, y = r() * S, a = r() * 6.283, L = 22 + 34 * r() * r() + 8 * k, w = L * (0.18 + 0.12 * r()), c = inks[Math.floor(r() * inks.length)], l = 0.42 + 0.62 * k, bow = (r() - 0.5) * w, ink = q => `rgb(${c.map(v => v * l * q | 0)})`;
+    all(x, y, L, () => { g.rotate(a); g.fillStyle = 'rgba(12,8,4,0.40)'; g.beginPath(); g.ellipse(L * 0.5 + 2, 3, L * 0.5, w, 0, 0, 7); g.fill(); for (const sg of [-1, 1]) { g.fillStyle = ink(sg < 0 ? 1.12 : 0.80); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * 0.2, sg * w * 1.2, L * 0.65, sg * w + bow, L, bow); g.quadraticCurveTo(L * 0.5, bow * 0.4, 0, 0); g.fill(); } g.strokeStyle = ink(1.35); g.lineWidth = 1; g.beginPath(); g.moveTo(-3, 0); g.quadraticCurveTo(L * 0.5, bow * 0.4, L * 0.92, bow * 0.9); g.stroke(); });
+    if (i % 26 === 0) all(x, y, 90, () => { g.rotate(a * 3); g.strokeStyle = 'rgba(12,8,4,0.5)'; g.lineWidth = 5; g.beginPath(); g.moveTo(2, 3); g.quadraticCurveTo(40, 12, 82, 4); g.stroke(); g.strokeStyle = '#7a634a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(40, 9, 80, 0); g.stroke(); }); }
+  const t = tile(new Uint8Array(g.getImageData(0, 0, S, S).data), S, 4); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 // The sea's own ripple: slopes in R, G and height in B.
 function rippleTile() {
   const S = 512, h = new Float32Array(S * S), d = new Uint8Array(S * S * 4), r = rng(4), W = [];
@@ -81,10 +91,10 @@ function rippleTile() {
   return tile(d, S, 16);
 }
 
-export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, quest }) {
-  const map = shoreMap(groundHeight, vnoise), foamT = foamTile(), sandT = sandTile(), ripT = rippleTile();
+export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, quest, middle }) {
+  const map = shoreMap(groundHeight, vnoise), foamT = foamTile(), sandT = sandTile(), litterT = litterTile(), ripT = rippleTile();
   const place = p => texture(map.t, p.div(SPAN).add(0.5));
-  const fire = uniform(0);
+  const fire = uniform(0), touch = createTouch({ height: map.height, late: map.late, middle });
 
   // ---- waves, as height and slope, the same sums in both shaders ----------------------
   // the swell that comes in from the open sea, along the sunlight
@@ -114,22 +124,23 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const back = exp(q.div(-0.17)), front = exp(q.oneMinus().div(-0.055)), tall = swellTall(D).mul(uneven).mul(smoothstep(0.45, 0.85, out.length())).toVar();
     const roller = mix(back.mul(-1 / 0.17), front.mul(1 / 0.055), step(back, front)).mul(tall).div(LAMBDA).clamp(-0.5, 0.5);
     const t = U.time, r1 = texture(ripT, p.div(RIPPLE.a).add(vec2(...RIPPLE.va).mul(t))), r2 = texture(ripT, p.yx.div(RIPPLE.b).add(vec2(...RIPPLE.vb).mul(t))), r3 = texture(ripT, p.div(13).add(vec2(0.012, -0.019).mul(t)));
-    const calm = smoothstep(0.0, 0.35, depth).mul(0.85).add(0.15), breeze = U.gust.mul(0.5).add(1);
+    const calm = smoothstep(0.0, 0.35, depth).mul(0.85).add(0.15), ruffle = paws(p, t).toVar(), breeze = ruffle.mul(1.15).add(1);
     const rip = r1.rg.sub(0.5).mul(0.42).add(r2.gr.sub(0.5).mul(0.24)).add(r3.rg.sub(0.5).mul(0.46)).mul(calm).mul(breeze).toVar();
-    const slope = rip.sub(swellS(p).mul(smoothstep(0.2, 1.4, depth))).sub(out.mul(roller)).toVar();
+    const rung = touch.water(p).toVar();                    // what you did to it
+    const slope = rip.mul(rung.xy.length().mul(3).clamp().mul(0.45).oneMinus()).add(rung.xy.mul(2.6).clamp(-0.55, 0.55)).sub(swellS(p).mul(smoothstep(0.2, 1.4, depth))).sub(out.mul(roller)).toVar();
     const N = normalize(vec3(slope.x, 1, slope.y)).toVar(), nv = max(dot(N, V), 0.03).toVar();
 
     // what it reflects. Far off, only the faces turned to you show, so it reflects a higher sky.
     const F = nv.oneMinus().pow(5).mul(0.98).add(0.02).mul(mix(1, 0.72, smoothstep(10, 120, dist))).toVar();
-    const R0 = reflect(V.negate(), N), R = normalize(vec3(R0.x, R0.y.abs().add(mix(0.02, 0.10, smoothstep(5, 80, dist))), R0.z)).toVar();
-    const mirror = skyColour(R, 2.5).toVar();
+    const R0 = reflect(V.negate(), N), R = normalize(vec3(R0.x, R0.y.abs().add(mix(0.02, 0.10, smoothstep(5, 80, dist))).add(ruffle.mul(0.24)), R0.z)).toVar();
+    const mirror = skyColour(R, 2.5).mul(ruffle.mul(0.42).oneMinus()).toVar();      // and gives less of it back where it is rough
     // the sun on it: a hard spark near, a wide glitter far
     const sd = max(dot(R0, U.air), 0), sharp = mix(420, 110, smoothstep(3, 70, dist)), low = max(dot(R0, U.sun), 0);
-    const spark = C.sun.mul(sd.pow(sharp).mul(mix(1.6, 0.8, smoothstep(3, 70, dist)))).add(C.glow.mul(low.pow(22).mul(0.10)));
+    const spark = C.sun.mul(sd.pow(sharp).mul(mix(1.6, 0.8, smoothstep(3, 70, dist))).mul(ruffle.mul(0.45).oneMinus())).add(C.glow.mul(low.pow(22).mul(0.10)));
 
     // what is under it
     const through = exp(depth.div(max(nv, 0.32)).mul(-0.62)).toVar();
-    const crest = r1.b.mul(0.5).add(roll(q).mul(smoothstep(0, 0.05, tall)).mul(0.8));
+    const crest = r1.b.mul(0.5).add(rung.z.mul(1.6)).add(roll(q).mul(smoothstep(0, 0.05, tall)).mul(0.8));
     const lean = max(dot(V.negate(), U.air), 0).pow(3);
     const body = mix(C.deep, C.shoal, exp(depth.mul(-0.75))).add(C.shoal.mul(crest).mul(lean.mul(1.1).add(0.12))).toVar();
 
@@ -147,15 +158,16 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const wake = exp(qf.mul(-3.4)).mul(smoothstep(1.0, 0.95, qf)).mul(shoal).mul(uneven).mul(n.r.mul(0.7).add(0.55));
     const rim = smoothstep(0.050, 0.004, depth).mul(mix(1, 0.45, smoothstep(UP, UP + BACK, q)));
     const cover = max(lip.mul(shoal.mul(0.9).add(0.1)), max(wake.mul(0.86), rim)).clamp().toVar();
-    const f = smoothstep(cover.mul(0.92).oneMinus(), cover.mul(0.92).oneMinus().add(0.34), max(lace, lace2.r.mul(0.85)).mul(0.62).add(fr.mul(0.40))).mul(smoothstep(0.02, 0.2, cover)).toVar();
+    const f = smoothstep(cover.mul(0.92).oneMinus(), cover.mul(0.92).oneMinus().add(0.34), max(lace, lace2.r.mul(0.85)).mul(0.80).add(fr.mul(0.20))).mul(smoothstep(0.02, 0.2, cover)).toVar();
     const lit = C.sun.mul(max(U.air.y, 0.10).mul(0.9)).add(C.up.mul(0.85)).add(C.front.mul(0.35)).mul(0.86 / Math.PI);
     const bright = lit.mul(fr.mul(0.35).add(0.75)).add(vec3(0.02, 0.26, 0.62).mul(fire).mul(sin(t.mul(3.1).add(lace.mul(30))).mul(0.3).add(0.8)));
+    const woken = vec3(0.02, 0.26, 0.62).mul(fire).mul(smoothstep(0.03, 0.34, rung.z).mul(fr.mul(fr).mul(1.5).add(0.12)).add(smoothstep(0.80, 0.98, lace).mul(rung.xy.length()).mul(1.6))).mul(0.9);   // and it lights where it is woken
 
     const alpha = max(a0, f.mul(0.94)).toVar();
     const shown = mix(col, bright, f.mul(0.94).div(alpha).clamp());
     // sparks add light, and light does not wait for the water to be opaque
     const edge = smoothstep(0.0, 0.012, depth);
-    return THREE.TSL.vec4(shown.add(spark.mul(f.oneMinus()).div(max(alpha, 0.25))), alpha.mul(edge));
+    return THREE.TSL.vec4(shown.add(spark.mul(f.oneMinus()).add(woken).div(max(alpha, 0.25))), alpha.mul(edge));
   })();
   seaMat.colorNode = seaShade;
 
@@ -188,28 +200,32 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const wet = max(wetNow, damp.mul(0.78)).toVar();
 
     // ripples lie in patches, high and dry, and fainter on the bed
-    const patch = smoothstep(0.42, 0.70, n1.r.mul(0.7).add(n2.g.mul(0.3))).toVar(), dry = wet.oneMinus();
+    const patch = smoothstep(0.30, 0.62, n1.r.mul(0.7).add(n2.g.mul(0.3))).toVar(), dry = wet.oneMinus();
     const rp = texture(sandT, vec2(p.x.mul(0.94).add(p.y.mul(0.34)), p.y.mul(0.94).sub(p.x.mul(0.34))).div(1.55)).toVar(), grain = texture(sandT, p.div(0.37)).a;
     const rough = patch.mul(dry).mul(0.75).add(smoothstep(0.02, 0.25, under).mul(0.30)).mul(K.g.oneMinus()).mul(smoothstep(24, 6, dist).mul(0.7).add(0.3)).toVar();
-    const dents = noise(p.div(0.95)).ba.sub(0.5).mul(dry).mul(0.42).add(n2.ba.sub(0.5).mul(0.22)).mul(damp.mul(-0.7).add(1));
+    const dents = noise(p.div(0.95)).ba.sub(0.5).mul(dry).mul(0.20).add(n2.ba.sub(0.5).mul(0.22)).mul(damp.mul(-0.7).add(1));
 
     // what a foot does to it: seen from the chair, gone by the water
     const near = smoothstep(6, 1.2, dist).mul(dry), pock = noise(p.div(0.19)).toVar();
-    const s = rp.rg.sub(0.5).mul(rough).mul(0.52).add(dents).add(pock.ba.sub(0.5).mul(near).mul(0.55));
+    const mark = touch.sand(p).mul(K.g.oneMinus()).toVar(), dug = mark.z.negate().clamp().toVar(), kept = mark.z.abs().mul(3).clamp().oneMinus();
+    const s = mark.xy.mul(1.5).add(rp.rg.sub(0.5).mul(rough).mul(0.52).mul(kept)).add(dents).add(pock.ba.sub(0.5).mul(near).mul(0.13));
     const N = normalize(normalWorldGeometry.add(vec3(s.x, 0, s.y).mul(smoothstep(40, 10, dist)))).toVar();
 
     const pale = mix(vec3(0.63, 0.495, 0.325), vec3(0.74, 0.625, 0.455), n1.g).mul(n2.r.mul(0.16).add(0.92));
+    // what a hand turns up is cooler and damp
     const dark = mix(vec3(0.205, 0.142, 0.082), vec3(0.262, 0.188, 0.116), n2.r);
-    const bed = mix(pale, dark, wet.mul(0.90)).mul(rp.b.sub(0.5).mul(rough).mul(0.34).add(1)).mul(grain.sub(0.5).mul(smoothstep(7, 1, dist)).mul(0.44).add(1)).mul(pock.r.sub(0.5).mul(near).mul(0.16).add(1));
+    const bed = mix(pale, dark, max(wet.mul(0.90), dug.mul(0.62))).mul(rp.b.sub(0.5).mul(rough).mul(0.34).add(1)).mul(grain.sub(0.5).mul(smoothstep(7, 1, dist)).mul(0.40).add(1)).mul(pock.r.sub(0.5).mul(near).mul(0.07).add(1));
     // the line of the last high water: weed, bark, crumbs of shell
-    const mark = h.sub(U.damp).sub(n1.r.sub(0.5).mul(0.10)).sub(0.03).toVar(), wrack = exp(mark.mul(mark).mul(-1100)).mul(smoothstep(0.46, 0.60, noise(p.div(0.62)).g)).mul(n2.g.mul(0.9).add(0.25)).clamp();
+    const line = h.sub(U.damp).sub(n1.r.sub(0.5).mul(0.10)).sub(0.03).toVar(), wrack = exp(line.mul(line).mul(-1100)).mul(smoothstep(0.46, 0.60, noise(p.div(0.62)).g)).mul(n2.g.mul(0.9).add(0.25)).clamp();
     const lined = mix(bed, vec3(0.085, 0.060, 0.032), wrack.mul(0.78));
     // foam the last wave left lying there
     const left = reached.mul(exp(since.mul(-0.55))).mul(smoothstep(0.55, 0.95, texture(foamT, p.div(1.1)).r)).mul(smoothstep(0.25, 0.9, k));
     const foamed = mix(lined, vec3(0.80, 0.78, 0.74), left.mul(0.55));
     // litter and roots under the grass
     const turf = K.g.mul(n2.g.mul(0.7).add(0.55)).clamp().toVar();
-    const col = mix(foamed, mix(vec3(0.200, 0.150, 0.080), vec3(0.125, 0.145, 0.052), n1.g).mul(grain.mul(0.5).add(0.7)), turf.mul(0.86));
+    const deepIn = smoothstep(0.62, 0.95, K.g.add(n2.r.sub(0.5).mul(0.30))).toVar(), litter = texture(litterT, vec2(p.x.mul(0.8).add(p.y.mul(0.6)), p.y.mul(0.8).sub(p.x.mul(0.6))).div(1.35)).rgb.mul(n1.g.mul(0.6).add(0.95));
+    const ran = veils(p, U.time).mul(dry).mul(smoothstep(0.02, 0.12, above)).mul(K.g.oneMinus()).toVar(), dusted = mix(foamed.mul(gustNode(p).mul(dry).mul(0.20).oneMinus()), vec3(0.90, 0.80, 0.63), ran.mul(0.62));
+    const col = mix(dusted, mix(mix(vec3(0.200, 0.150, 0.080), vec3(0.125, 0.145, 0.052), n1.g).mul(grain.mul(0.5).add(0.7)), litter, deepIn), turf.mul(0.86).add(deepIn.mul(0.12)));
 
     // under water: red goes first, and the light is thrown about
     const sink = exp(vec3(0.95, 0.20, 0.13).mul(under).negate());
@@ -220,11 +236,11 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const V = normalize(cameraPosition.sub(P)), Nw = normalize(mix(N, normalWorldGeometry, 0.75)), f = max(dot(Nw, V), 0.04).oneMinus().pow(5).mul(0.9).add(0.03), R = reflect(V.negate(), Nw);
     const shine = film.mul(smoothstep(0.006, 0.0, under)).mul(0.95).add(wet.mul(0.10)).mul(f);
 
-    sandMat.normalNode = toView(N); sandMat.colorNode = albedo; sandMat.model.ao = K.r;
+    sandMat.normalNode = toView(N); sandMat.colorNode = albedo; sandMat.model.ao = K.r.mul(dug.mul(0.40).oneMinus());
     sandMat.emissiveNode = Fn(() => skyColour(normalize(vec3(R.x, R.y.abs().add(0.02), R.z)), 3).mul(shine))();
   }
 
-  return { sea, seaMat, sandMat, fire, RIPPLE, map, REACH,
+  return { sea, seaMat, sandMat, fire, touch, runUp: (t, late) => { const q = ((t * SURF_HZ + late) % 1 + 1) % 1, r = Math.min(1, Math.max(0, (q - UP) / BACK)); return REACH * (q < UP ? Math.sin(q / UP * Math.PI / 2) : 1 - r * r); }, RIPPLE, map, REACH,
     // the same run-up, for anything on the page that needs a number
     reachAt(t, x, z) { const late = map.sample(x, z)[2], q = ((t * SURF_HZ + late) % 1 + 1) % 1, r = Math.min(1, Math.max(0, (q - UP) / BACK)); return REACH * (q < UP ? Math.sin(q / UP * Math.PI / 2) : 1 - r * r); },
     causticAt: under => smooth(0.02, 0.28, under) * Math.exp(-under * 0.75) };

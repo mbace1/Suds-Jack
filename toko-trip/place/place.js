@@ -5,9 +5,9 @@
 // Opened from a card inside a headset there is no page of its own: travel.js
 // lends the cove's renderer and its session, and calls the loop itself.
 import * as THREE from 'three';
-import { createMove } from './move.js?v=3';
+import { createMove } from './move.js?v=4';
 import { createEye } from './eye.js?v=1';
-import { stake, rack } from './deck.js?v=2';
+import { stake, rack } from './deck.js?v=3';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 
 // name: for messages. field: the place's field.js. parts: names, in order.

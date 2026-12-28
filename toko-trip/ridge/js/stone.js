@@ -2,7 +2,7 @@
 // sheet of sprigs for everything that has leaves. R how high, G how deep in a
 // hollow, BA the lean, the same as the cave's stone.
 import * as THREE from 'three';
-import { rng, smooth, lerp } from './field.js?v=3';
+import { rng, smooth, lerp } from './field.js?v=4';
 import { slopes, tile } from '../../cove/js/shade.js?v=2';
 const sat = v => v < 0 ? 0 : v > 1 ? 1 : v;
 

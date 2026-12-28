@@ -201,18 +201,19 @@
     import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
     // how the cove LOOKS lives in cove/js; what it does lives here
     import { createEye } from './place/eye.js?v=1';
-    import { createTravel } from './place/travel.js?v=6';
+    import { createTravel } from './place/travel.js?v=7';
     import { GUESTS } from './place/guest.js?v=1';
-    import { rack } from './place/deck.js?v=2';
+    import { rack } from './place/deck.js?v=3';
     import { wand } from './place/wand.js?v=1';
-    import * as cards from './place/cards.js?v=2';
+    import * as cards from './place/cards.js?v=3';
     import * as shade from './cove/js/shade.js?v=2';
     import { createSky } from './cove/js/sky.js?v=2';
-    import { createShore, SURF_HZ } from './cove/js/shore.js?v=3';
-    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=2';
-    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=2';
-    import { dayPost, lampPaper, gull, radioSet } from './cove/js/props.js?v=1';
-    import { createJungle } from './cove/js/jungle.js?v=1';
+    import { createShore, SURF_HZ } from './cove/js/shore.js?v=4';
+    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=3';
+    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=3';
+    import { dayPost, lampPaper, gull, radioSet, shutBook } from './cove/js/props.js?v=2';
+    import { WIND, blow, gustAt, LEAD, LONG, createLeaves } from './cove/js/wind.js?v=1';
+    import { createJungle } from './cove/js/jungle.js?v=2';
 
     // ── palette ──
     const P = {
@@ -638,7 +639,7 @@
     sun.shadow.mapSize.set(TIER.shadow, TIER.shadow);
     Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 20, far: 110 });
     sun.shadow.bias = -0.0004;
-    sun.shadow.normalBias = 0.02;
+    sun.shadow.normalBias = TIER.name === 'quest' ? 0.055 : 0.03;   // a texel is 3.5 cm, and the sun lies along the boards
     scene.add(sun, sun.target);
     const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 0.5);
     scene.add(hemi);
@@ -791,7 +792,7 @@
     const JETTY = (() => {
       const dx = INLET_B.x - INLET_A.x, dz = INLET_B.z - INLET_A.z;
       const L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
-      const OFF = -3.0, deck = 0.42, w = 1.35;
+      const OFF = -3.0, deck = 0.54, w = 1.35;      // over the highest breaker on the highest tide
       const at = s => [INLET_A.x + ux * s - uz * OFF, INLET_A.z + uz * s + ux * OFF];
       // Bisect for the sand at deck height. The window is wide because the
       // shore's distance along s changes with the offset — a narrow one
@@ -985,7 +986,7 @@
     const [causA, causB] = causticsPair();
 
     const shore = createShore({ groundHeight, vnoise, floorY: -PAD_H, caustics: [causA, causB],
-      tideAmp: TIDE_AMP, quest: TIER.name === 'quest' });
+      tideAmp: TIDE_AMP, quest: TIER.name === 'quest', middle: [0, -1] });
     terrain.material = shore.sandMat;
     const water = shore.sea;
     water.position.y = -PAD_H;
@@ -1107,6 +1108,10 @@
         paint(plank, (x, y, z) =>
           _c.copy(cWood).multiplyScalar(tone * (1 - 0.28 * smooth(1.1, 1.45, Math.abs(z)))));
         put(plank, (i - 4) * 0.31, 0.03, 0.5);
+        for (const z of [-0.62, 0.52, 1.60]) for (const s of [-1, 1]) {     // two nails to a joist, and none of them quite in line
+          const nail = new THREE.CircleGeometry(0.0052, 7); nail.rotateX(-Math.PI / 2);
+          put(kind(paint(nail, new THREE.Color(0.030, 0.024, 0.021)), 0), (i - 4) * 0.31 + s * 0.095 + (hash(i, z * 9) - 0.5) * 0.02, 0.0556, z + (hash(i + s, 3) - 0.5) * 0.03);
+        }
       }
       for (const sx of [-1.46, 1.46]) {
         const beam = paint(box(0.1, 0.09, 3.0),
@@ -1169,8 +1174,8 @@
         put(paint(box(0.05, 0.02, 0.46), cWood), 0.62, 0.562, -0.05);
       }
       // and a shelf run out from it, on a leg of its own, for the picture postcards
-      put(paint(box(1.08, 0.020, 0.17), cWood).rotateY(0.374), 0.976, 0.598, -0.3835);
-      put(paint(box(0.045, 0.588, 0.045), cWood).rotateY(0.374), 1.40, 0.294, -0.550);
+      put(paint(box(1.28, 0.020, 0.17), cWood).rotateY(0.374), 1.069, 0.598, -0.420);
+      put(paint(box(0.045, 0.588, 0.045), cWood).rotateY(0.374), 1.585, 0.294, -0.622);
     }
     // the stand-in, and the thing a live chair file replaces wholesale
     let chairProp = new THREE.Mesh(mergeFor(chairPile), satin);
@@ -1265,12 +1270,7 @@
     const bookRest = { x: bookRestX, z: bookRestZ };
     const bookRead = { x: bookReadX, z: bookReadZ };
     {
-      const cover = new THREE.Mesh(paint(box(0.19, 0.032, 0.26, 0), col('#8a3a2e')), satin);
-      const leaves = new THREE.Mesh(paint(box(0.175, 0.028, 0.245, 0), col('#e4d9bd')), satin);
-      leaves.position.y = 0.004;
-      const band = new THREE.Mesh(paint(box(0.02, 0.033, 0.26, 3), col(P.sunset)), satin);
-      band.position.set(-0.07, 0.001, 0);
-      book.add(cover, leaves, band);
+      const shut = shutBook(satin); shut.position.y = -0.016; book.add(shut);
       // the open spread, hidden until the book is opened
       const pageGeo = new THREE.PlaneGeometry(0.22, 0.28);
       for (const side of ['L', 'R']) {
@@ -1668,7 +1668,7 @@
       sign.rotation.y = Math.atan2(chairP[0] - signSpot.x, chairP[2] - signSpot.z);
       scene.add(sign);
     }
-    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/'), goCave = () => leaveFor('cave/'), goRidge = () => leaveFor('ridge/'), goLake = () => leaveFor('lake/'), goDust = () => leaveFor(GUESTS.dustwake.page);
+    const goHome = () => leaveFor('../'), goWood = () => leaveFor('wood/'), goCave = () => leaveFor('cave/'), goRidge = () => leaveFor('ridge/'), goLake = () => leaveFor('lake/'), goDunes = () => leaveFor('dunes/'), goDust = () => leaveFor(GUESTS.dustwake.page);
     function leaveFor(where) {
       // end the session before navigating: a browser that changes page while
       // still presenting leaves the headset staring at a dead compositor
@@ -1676,7 +1676,7 @@
       const leave = () => { location.href = where; };
       // in a headset a place is entered without taking it off: place/travel.js
       const name = Object.keys(GUESTS).find(k => GUESTS[k].page === where) ?? where.replace('/', '');
-      if (s && travel && (GUESTS[name] || where in { 'wood/': 1, 'cave/': 1, 'ridge/': 1, 'lake/': 1 })) { deck.close(); chime(587.33, 392); travel.go(name); return; }
+      if (s && travel && (GUESTS[name] || where in { 'wood/': 1, 'cave/': 1, 'ridge/': 1, 'lake/': 1, 'dunes/': 1 })) { deck.close(); chime(587.33, 392); travel.go(name); return; }
       chime(587.33, 392);
       if (s) s.end().then(leave, leave); else leave();
     }
@@ -2032,7 +2032,7 @@
     // ═══ INSTANCED — grass on the high dry ground, pebbles in the wet band:
     // two draw calls, so density is ~free ═══
     const GRASS_N = Math.round(900 * TIER.density), PEBBLE_N = Math.round(260 * TIER.density);
-    const grass = new THREE.InstancedMesh(tuft(12, TIER.name === 'quest' ? 12 : 18), plants.grass, GRASS_N);
+    const grass = new THREE.InstancedMesh(tuft(12, TIER.name === 'quest' ? 12 : 18, TIER.name === 'quest' ? 3 : 4), plants.grass, GRASS_N);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0),
         s = new THREE.Vector3(), p = new THREE.Vector3();
@@ -2299,27 +2299,20 @@
     // "annoying". Air on a calm cove is silence with a gust in it now and
     // then: it rises over a couple of seconds, the crowns lean into it, and
     // it goes. The quiet between is most of the sound.
-    const GUST = { every: [22, 55], rise: 2.2, hold: 1.6, fall: 4.5 };
-    let gust = 0, gustAge = -1, nextGustIn = 9;
+    // It crosses the island: cove/js/wind.js says where it has got to, for the
+    // ear and the eye alike. `gust` is what the chair feels.
+    const GUST = { every: [40, 74] };
+    let gust = 0, blowing = false, nextGustIn = 7;
     // the next one is counted from the START of this one, so the gap after a
     // gust ends is never less than every[0] minus its own length (~14 s)
-    function gustStart() {
-      gustAge = 0;
+    function gustStart(at = -LEAD) {
+      blowing = true; blow.age = at; blow.force = at < 0 ? 0.72 + Math.random() * 0.28 : 1;
       nextGustIn = GUST.every[0] + Math.random() * (GUST.every[1] - GUST.every[0]);
     }
     function gustUpdate(dt) {
-      if (gustAge < 0) {
-        nextGustIn -= dt;
-        if (nextGustIn <= 0) gustStart();
-        gust = 0; return;
-      }
-      gustAge += dt;
-      const { rise, hold, fall } = GUST;
-      const e = gustAge < rise ? gustAge / rise
-        : gustAge < rise + hold ? 1
-        : 1 - (gustAge - rise - hold) / fall;
-      if (e <= 0) { gustAge = -1; gust = 0; return; }
-      gust = e * e * (3 - 2 * e);
+      if (!blowing) { nextGustIn -= dt; if (nextGustIn <= 0) gustStart(); }
+      else if ((blow.age += dt) > LONG) { blowing = false; blow.age = -1e3; }
+      gust = gustAt(chairP[0], chairP[2]);
     }
     let nextGull = 0, swell = 0, tideEdgeT = 0, wildBus = null, wildHost = null, nextWild = 0;
     // the mix the mood asks for, eased rather than switched
@@ -2403,7 +2396,7 @@
         src.connect(bp); bp.connect(lp); lp.connect(g);
         pa.setNodeSource(g);
         src.start(0, Math.random() * 6);
-        windVoices.push({ gain: g, phase: c.userData.phase });
+        windVoices.push({ gain: g, phase: c.userData.phase, at: c.position });
       }
 
       // ── the jungle: a bird now and then by day, small frogs after dark ──
@@ -2520,7 +2513,7 @@
       // the sway you can see it doing
       for (const v of windVoices) {
         const sway = 0.5 + 0.5 * Math.sin(t * 0.6 + v.phase);
-        v.gain.gain.value = 0.05 * gust * (0.55 + 0.45 * sway) * mixWind;
+        v.gain.gain.value = 0.05 * gustAt(v.at.x, v.at.z) * (0.55 + 0.45 * sway) * mixWind;
       }
       // The surf is emitted FROM the waterline, so when the waterline walks
       // up the beach the sound walks with it — from the chair the sea gets
@@ -2558,6 +2551,20 @@
     }
 
     // two soft notes, for moments that deserve a sound and no text
+    // a drop into water: a short note that climbs as the hole closes. And sand
+    // under a hand, only while it moves.
+    let dropHost = null, dropBus = null, sandHost = null, sandGain = null;
+    function touchVoices() {
+      if (!AC || dropHost) return !!AC;
+      const make = near => { const h = new THREE.Object3D(), p = new THREE.PositionalAudio(listener), g = AC.createGain(); p.setRefDistance(near); p.setRolloffFactor(0.8); h.add(p); p.setNodeSource(g); scene.add(h); return [h, g]; };
+      [dropHost, dropBus] = make(3); [sandHost, sandGain] = make(1.6); sandGain.gain.value = 0;
+      const s = AC.createBufferSource(), bp = AC.createBiquadFilter(); s.buffer = noiseBuf; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.6; s.connect(bp); bp.connect(sandGain); s.start(); return true;
+    }
+    function plip(x, z, k = 1) {
+      if (!touchVoices()) return; dropHost.position.set(x, water.position.y, z); const t0 = AC.currentTime;
+      for (const [at, f, a] of [[0, 420 + Math.random() * 160, 0.10], [0.09 + Math.random() * 0.05, 700 + Math.random() * 260, 0.05]]) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(f, t0 + at); o.frequency.exponentialRampToValueAtTime(f * 1.9, t0 + at + 0.07); g.gain.setValueAtTime(0.0001, t0 + at); g.gain.linearRampToValueAtTime(a * k, t0 + at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.16); o.connect(g); g.connect(dropBus); o.start(t0 + at); o.stop(t0 + at + 0.2); }
+    }
+    function scratchUpdate() { if (scratch > 0.01 && touchVoices()) sandHost.position.copy(scratchAt); sandGain?.gain.setTargetAtTime(scratch < 0.01 ? 0 : Math.min(1, scratch) * 1.1, AC.currentTime, 0.05); }
     function chime(f1 = 523.25, f2 = 659.25) {
       audioStart();
       if (!AC) return;
@@ -2779,8 +2786,20 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 33;
+    const TRIP_V = 37;
     const NEWS = [
+      { v: 37, key: 'dunes', title: 'THE SINGING DUNES',
+        lines: ['a rug, tea, the last sun.', 'point at a steep face', 'and hear it sing.'],
+        at: 0, spot: () => nook(0.4, -0.2), look: () => nook(1.36, -0.535) },
+      { v: 36, key: 'breeze', title: 'HERE COMES THE WIND',
+        lines: ['watch the bay go dark.', 'count to ten.', 'does it feel like air?'],
+        at: 0, spot: () => nook(0.4, -0.2), look: () => nook(0.1, -9), then: () => gustStart() },
+      { v: 35, key: 'touch', title: 'IT KNOWS YOU ARE HERE',
+        lines: ['hold the trigger on the sand', 'and draw. touch the sea.', 'does it answer you?'],
+        at: 0, spot: () => nook(0.4, -0.2), look: () => nook(-3.1, -1.2) },
+      { v: 34, key: 'closeup', title: 'THE COVE, UP CLOSE',
+        lines: ['real leaves behind you,', 'lace on the waves, a book', 'with a cover. what is still plain?'],
+        at: 0, spot: () => nook(0.4, -0.2), look: () => nook(0.2, 5) },
       { v: 33, key: 'towers', title: 'THE LAKE, REGROWN',
         lines: ['limestone the rain has cut,', 'and trees with branches.', 'does the forest shimmer?'],
         at: 0, spot: () => nook(0.55, -1.15), look: () => nook(1.17, -0.46) },
@@ -2946,13 +2965,24 @@
       scene.add(lakeCard);
     }
 
+    // ═══ THE CARD FROM THE DUNES ═══ and the fifth: last light, and sand that hums.
+    const dunesCard = new THREE.Mesh(woodCard.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
+    {
+      const tx = cards.picture(THREE, 'dunes', 'GO THERE');
+      dunesCard.material.map = dunesCard.material.emissiveMap = tx;
+      const [px, pz] = nook(1.36, -0.535);
+      dunesCard.position.set(px, 0.66, pz);
+      dunesCard.rotation.order = 'YXZ'; dunesCard.rotation.set(-0.72, NOOK_YAW - 0.95, 0);
+      scene.add(dunesCard);
+    }
+
     // ═══ THE CARD FROM DUSTWAKE ═══ at the far end, and not a place to rest:
     // another game, whole, played in the same headset. See place/guest.js.
     const dustCard = new THREE.Mesh(woodCard.geometry, new THREE.MeshStandardMaterial({ roughness: 0.7, emissive: 0xffffff, emissiveIntensity: 0.30 }));
     {
       const tx = cards.picture(THREE, 'dustwake', 'PLAY IT');
       dustCard.material.map = dustCard.material.emissiveMap = tx;
-      const [px, pz] = nook(1.36, -0.535);
+      const [px, pz] = nook(1.55, -0.61);
       dustCard.position.set(px, 0.66, pz);
       dustCard.rotation.order = 'YXZ'; dustCard.rotation.set(-0.72, NOOK_YAW - 0.95, 0);
       scene.add(dustCard);
@@ -2965,9 +2995,9 @@
       const easel = mergeFor([leg, foot]);
       // the further a card, the higher it stands, on a block: from the seat they
       // are nearly in line, and the last ones had only their hats showing
-      [woodCard, caveCard, ridgeCard, lakeCard, dustCard].forEach((c, i) => {
+      [woodCard, caveCard, ridgeCard, lakeCard, dunesCard, dustCard].forEach((c, i) => {
         const e = new THREE.Mesh(easel, satin); e.name = 'easel'; c.add(e);
-        const h = [0, 0.006, 0.020, 0.042, 0.072][i]; if (!h) return;
+        const h = [0, 0.006, 0.020, 0.042, 0.072, 0.108][i]; if (!h) return;
         c.position.y += h; const b = new THREE.Mesh(paint(box(0.105, h, 0.145), cWood), satin); b.position.set(c.position.x, 0.608 + h / 2, c.position.z); b.rotation.y = c.rotation.y; b.castShadow = b.receiveShadow = true; b.name = 'step'; scene.add(b);
       });
     }
@@ -3009,6 +3039,7 @@
       tideT += sec; tide = tideAt(tideT); retuneSurf();
       dayHold = -1; blend = 1;
       visiting = item; visitFrames = 2;      // placed after the tide settles
+      item.then?.();
       return true;
     }
     // Put you somewhere, facing something. Both paths write through what
@@ -3174,6 +3205,63 @@
       sparkMax[i] = sparkLife[i] = 0.9 + Math.random() * 0.8;
       sparkCount++;
     }
+    // ── what you do to it ──
+    // One rule everywhere: PRESS goes there, HOLD draws. A held trigger, a held
+    // pinch, a finger or a mouse held still on the sand all begin a line, and it
+    // follows you until you let go. Or lean out of the chair and do it with the
+    // end of your hand. Water answers in rings. cove/js/touch.js keeps both.
+    const touch = shore.touch, HOLD_MS = 320, _tv = new THREE.Vector3(), _tn = new THREE.Vector3();
+    const onSand = (x, z) => { const g = gy(x, z), s = standY(x, z, g + 0.3); return s !== null && s - g < 0.03; };
+    // where a ray meets the beach or the sea: {x, z, far, wet}
+    function shoreHit(ray) {
+      const wy = water.position.y, k = ray.direction.y < -0.01 ? (wy - ray.origin.y) / ray.direction.y : -1;
+      const hit = groundUnder(ray); if (k > 0 && (!hit || k < hit.distance)) { const x = ray.origin.x + ray.direction.x * k, z = ray.origin.z + ray.direction.z * k; return k < 24 && gy(x, z) < wy ? { x, z, far: k, wet: true } : null; }
+      return hit && hit.distance < 11 && onSand(hit.point.x, hit.point.z) ? { x: hit.point.x, z: hit.point.z, far: hit.distance, wet: false } : null;
+    }
+    const _gr = new THREE.Raycaster(); _gr.firstHitOnly = true;
+    const groundUnder = ray => { _gr.ray.copy(ray); _gr.far = 24; const h = _gr.intersectObjects([terrain, statics], false)[0]; return h && h.object === terrain ? h : null; };
+    let scratch = 0;                                    // how fast the sand is being moved: the sound follows it
+    function touchAt(id, at, dt) {
+      if (!at) { touch.lift(id); touch.rest(id); return 0; }
+      if (at.wet) { touch.lift(id); const d = touch.stir(id, at.x, at.z); if (!d && !touchAt.wet?.[id]) plip(at.x, at.z, 0.6); (touchAt.wet ??= {})[id] = true; if (d > 0 && seaFire > 0.25) spark(at.x, water.position.y + 0.01, at.z); return d; }
+      if (touchAt.wet) touchAt.wet[id] = false;
+      touch.rest(id); const d = touch.draw(id, at.x, at.z, Math.min(0.085, 0.043 + 0.005 * (at.far ?? 0))); if (d > 0) { scratch = Math.min(1, scratch + d * 1.6); scratchAt.set(at.x, gy(at.x, at.z), at.z); } return d;
+    }
+    const leaves = createLeaves({ ground: groundHeight, sea: () => tide, jungleAt, onSand }); leaves.mesh.position.y = -PAD_H; scene.add(leaves.mesh);
+    const scratchAt = new THREE.Vector3();
+    function touchPress(ray) { const at = shoreHit(ray); if (!at?.wet) return false; touch.drop(at.x, at.z); plip(at.x, at.z); if (seaFire > 0.25) for (let i = 0; i < 7; i++) spark(at.x + (Math.random() - 0.5) * 0.3, water.position.y + 0.01, at.z + (Math.random() - 0.5) * 0.3); return true; }
+    // your feet, wherever you walk on sand; two together where you land
+    const walkAt = { x: null, z: 0, side: 1 };
+    function feetUpdate(x, z, yaw) {
+      if (walkAt.x === null) { walkAt.x = x; walkAt.z = z; return; }
+      const dx = x - walkAt.x, dz = z - walkAt.z, d = Math.hypot(dx, dz); if (d < 0.36) return;
+      const far = d > 1.2, a = far ? yaw : Math.atan2(dx, dz), px = Math.cos(a) * 0.085, pz = -Math.sin(a) * 0.085;
+      for (const s of far ? [1, -1] : [walkAt.side = -walkAt.side]) if (onSand(x + px * s, z + pz * s) && gy(x, z) > water.position.y) touch.step(x + px * s, z + pz * s, a, s);
+      walkAt.x = x; walkAt.z = z;
+    }
+    let nextFish = 9;
+    function touchUpdate(dt, t) {
+      if (renderer.xr.isPresenting) {
+        for (const c of controllers) {
+          const u = c.userData, id = 'xr' + controllers.indexOf(c); _tv.setFromMatrixPosition(c.matrixWorld); let at = null, near = false;
+          if (u.src && _tv.lengthSq() > 1e-6) { // the end of your hand, in it
+            _tn.set(0, 0, -1).applyQuaternion(_hq.setFromRotationMatrix(c.matrixWorld)); const ex = _tv.x + _tn.x * 0.06, ey = _tv.y + _tn.y * 0.06, ez = _tv.z + _tn.z * 0.06, g = gy(ex, ez), wy = water.position.y;
+            if (g < wy ? ey < wy + 0.03 : ey < g + 0.09 && onSand(ex, ez)) { at = { x: ex, z: ez, far: 0, wet: g < wy }; near = true; } }
+          if (!at && u.onShore && performance.now() - u.downAt > HOLD_MS) { _m4.identity().extractRotation(c.matrixWorld); _gr.ray.origin.copy(_tv); _sparkRay.origin.copy(_tv); _sparkRay.direction.set(0, 0, -1).applyMatrix4(_m4); at = shoreHit(_sparkRay); u.drew = true; }
+          const d = touchAt(id, at, dt); if (u.drew && !near) marker.visible = false;
+          if (d > 0 && (u.felt = (u.felt ?? 0) + d) > 0.07) { u.felt = 0; try { u.src?.gamepad?.hapticActuators?.[0]?.pulse?.(0.14, 14); } catch (e) { /* no motor */ } }
+        }
+        feetUpdate(headAt.x, headAt.z, Math.atan2(headLook.x, headLook.z));
+      } else {
+        for (const [id, s] of sticks) { if (s.side !== 'draw' && s.moved < TAP_PX && performance.now() - s.t0 > HOLD_MS + 60 && !s.no) { const at = shoreHit(screenRay(s.x, s.y)); if (at) s.side = 'draw'; else s.no = true; }
+          if (s.side === 'draw') touchAt('p' + id, shoreHit(screenRay(s.x, s.y)), dt); }
+        feetUpdate(eye.x, eye.z, yaw + Math.PI);
+      }
+      // now and then a fish takes something off the top, when you are not at it yourself
+      if ((nextFish -= dt) < 0) { nextFish = 14 + Math.random() * 26; if (!touch.state.awake) { const a = chairYaw + (Math.random() - 0.5) * 1.3, r = 9 + Math.random() * 6, x = Math.sin(a) * r, z = Math.cos(a) * r; if (gy(x, z) < water.position.y - 0.35) { touch.drop(x, z, 0.9); plip(x, z, 0.35); } } }
+      touch.update(dt, renderer, tide + surfLevel(t), late => shore.runUp(t, late)); scratch *= Math.exp(-dt * 9); scratchUpdate();
+    }
+    const screenRay = (x, y) => { raycaster.setFromCamera(_sv.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), camera); return _sparkRay.copy(raycaster.ray); }, _sv = new THREE.Vector2();
     // Where a ray meets the water, if it does and there is water there.
     function sparkAt(ray) {
       if (seaFire < 0.25 || ray.direction.y > -0.02) return 0;
@@ -3230,15 +3318,17 @@
     // `statics` carries the jetty deck, so it has to be aimable — and
     // `ownerOf` calls it ground, which is only true where the face points up.
     // actOn asks that, so the side of a rock is not a destination.
-    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, ridgeCard, lakeCard, dustCard, verdict, welcome];
+    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, ridgeCard, lakeCard, dunesCard, dustCard, verdict, welcome];
     const controllers = [];
     for (let i = 0; i < 2; i++) {
       const c = renderer.xr.getController(i);
       c.add(c.userData.wand = wand('the cove’s wand'));
       c.userData.hit = null;
-      c.addEventListener('selectstart', () => { c.userData.downAt = performance.now(); });
-      c.addEventListener('selectend', () => travel.at === 'home' &&
-        actOn(c.userData.hit, performance.now() - (c.userData.downAt ?? performance.now())));
+      c.addEventListener('selectstart', () => { const u = c.userData, on = u.hit && ownerOf(u.hit.object); u.downAt = performance.now(); u.drew = false; u.onShore = !u.hit || (on === 'ground' && u.hit.object === terrain); });
+      c.addEventListener('selectend', () => {
+        const u = c.userData, drew = u.drew; u.onShore = u.drew = false; if (travel.at !== 'home' || drew) return;
+        if (!u.hit || u.hit.object === terrain) { _m4.identity().extractRotation(c.matrixWorld); _sparkRay.origin.setFromMatrixPosition(c.matrixWorld); _sparkRay.direction.set(0, 0, -1).applyMatrix4(_m4); if (touchPress(_sparkRay)) return; }
+        actOn(c.userData.hit, performance.now() - (c.userData.downAt ?? performance.now())); });
       scene.add(c);
       controllers.push(c);
     }
@@ -3368,6 +3458,7 @@
         if (o === caveCard) return 'caveCard';
         if (o === ridgeCard) return 'ridgeCard';
         if (o === lakeCard) return 'lakeCard';
+        if (o === dunesCard) return 'dunesCard';
         if (o === dustCard) return 'dustCard';
         if (o === verdict) return 'verdict';
         if (o === welcome) return 'welcome';
@@ -3389,6 +3480,7 @@
       if (kind === 'caveCard') return goCave();
       if (kind === 'ridgeCard') return goRidge();
       if (kind === 'lakeCard') return goLake();
+      if (kind === 'dunesCard') return goDunes();
       if (kind === 'dustCard') return goDust();
       if (kind === 'verdict') return verdictAct(hit);
       if (kind === 'welcome') return welcomeEnd();
@@ -3529,13 +3621,13 @@
     const liftPointer = e => {
       const s = sticks.get(e.pointerId);
       if (!s) return;
-      sticks.delete(e.pointerId);
+      sticks.delete(e.pointerId); touch.lift('p' + e.pointerId); touch.rest('p' + e.pointerId); if (s.side === 'draw') return;
       // a short press that barely moved is a tap on the world, not a stick
       if (performance.now() - s.t0 < TAP_MS && s.moved < TAP_PX && !renderer.xr.isPresenting) {
         raycaster.setFromCamera(new THREE.Vector2(
           (s.ox / innerWidth) * 2 - 1, -(s.oy / innerHeight) * 2 + 1), camera);
-        const hit = (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects([totem, radio, book, sign, postcard, woodCard, caveCard, ridgeCard, lakeCard, dustCard, verdict], true)[0];
-        if (hit) actOn(hit);
+        const hit = (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects([totem, radio, book, sign, postcard, woodCard, caveCard, ridgeCard, lakeCard, dunesCard, dustCard, verdict], true)[0];
+        if (hit) actOn(hit); else touchPress(screenRay(s.ox, s.oy));
       }
     };
     addEventListener('pointerup', liftPointer);
@@ -3698,17 +3790,19 @@
       shore.fire.value = seaFire;
       foamUpdate(t);
       sparksUpdate(dt, t);
+      touchUpdate(dt, t);
       visitUpdate();
       // the card breathes while it has something you have not tried
       postcardMat.emissiveIntensity = postcard.userData.item ? 0.32 + 0.22 * Math.sin(t * 2.2) : 0.12;
       gustUpdate(dt);
       // a gust is SEEN as well as heard: the crowns lean into it
-      const lean = 1 + 1.8 * gust;
       for (const c of crowns) {
-        c.rotation.z = Math.sin(t * 0.6 + c.userData.phase) * 0.035 * lean + 0.03 * gust;
-        c.rotation.x = Math.cos(t * 0.47 + c.userData.phase) * 0.028 * lean;
+        const w = gustAt(c.position.x, c.position.z), lean = 1 + 1.2 * w;
+        c.rotation.z = Math.sin(t * 0.6 + c.userData.phase) * 0.035 * lean - WIND.x * 0.07 * w;
+        c.rotation.x = Math.cos(t * 0.47 + c.userData.phase) * 0.028 * lean + WIND.z * 0.07 * w;
       }
-      for (const r of reedClumps) r.rotation.z = Math.sin(t * 0.9 + r.userData.phase) * 0.05;
+      leaves.update(dt);
+      for (const r of reedClumps) { const w = gustAt(r.position.x, r.position.z); r.rotation.z = Math.sin(t * (0.9 + w) + r.userData.phase) * 0.05 * (1 + w) - WIND.x * 0.16 * w; r.rotation.x = WIND.z * 0.16 * w; }
       // a failed prop TURNS, and its label follows your head. Nothing else on
       // this island does either, which is the point: a cage that could be
       // mistaken for scenery has failed at the only job it has.
@@ -3883,7 +3977,7 @@
         setDay: (phase01) => { dayT = phase01 * DAY; dayHold = -1; blend = 1; daySky(0); return dayPhase(); },
         moodFog: i => shade.hazeAt(i),
         jungle: () => ({ tris: jungle.tris, trees: jungle.trees.length, plants: jungle.placed.length, placed: jungle.placed, boulders: boulderSpots.length }), jungleAt, inland, pathGap, boulderSpots: boulderSpots.map(b => [b.x, b.z, b.s]), surfAt, within,
-        goChair, goCave, caveCard, goRidge, ridgeCard, goLake, lakeCard, goDust, dustCard,
+        goChair, goCave, caveCard, goRidge, ridgeCard, goLake, lakeCard, goDunes, dunesCard, goDust, dustCard,
         // let time pass, on both clocks at once, exactly as sitting would
         advance: (sec) => {
           // a JUMP, so the surf is re-seated now rather than on its two-second
@@ -3953,8 +4047,8 @@
         vignette: () => ({ on: vignette.visible, opacity: +vignette.material.opacity.toFixed(3) }),
         perf: () => ({ ...perfSample, on: perfOn, backend: backendName(), tier: TIER.name }),
         // the soundscape: where it comes from, and whether it is really off
-        audioStart, gullCry, waterEdge,
-        gustNow: gustStart, gustUpdate,
+        audioStart, gullCry, waterEdge, touch, touchAt, touchPress, controllers, shoreHit, feetUpdate, onSand, walkTo(x, z, a, b) { eye.x = x; eye.z = z; footY = standY(x, z, gy(x, z) + 1) ?? gy(x, z); eye.y = footY + eyeH; yaw = a; pitch = b; }, gyAt: gy, seaTop: () => water.position.y,
+        gustNow: (at = 0) => gustStart(at), gustUpdate, gustAt, leaves,
         capture: (on) => {
           if (on) { stepT = clock.elapsedTime; renderer.setAnimationLoop(null); }
           else { stepDt = 0; clock.getDelta(); renderer.setAnimationLoop(animate); }
@@ -3991,6 +4085,6 @@ ripple: () => ({ ...shore.RIPPLE, time: shade.U.time.value }),
       },
     };
   </script>
-  <script type="module" src="../hub/shell.js?v=280"></script>
+  <script type="module" src="../hub/shell.js?v=281"></script>
 </body>
 </html>

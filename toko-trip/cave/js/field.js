@@ -9,7 +9,7 @@
 // here as in the wood.
 import * as THREE from 'three';
 import { rng, smooth, lerp } from '../../cove/js/shade.js?v=2';
-import { n3 } from '../../cove/js/solid.js?v=2';
+import { n3 } from '../../cove/js/solid.js?v=3';
 const { uniform } = THREE.TSL;
 export { rng, smooth, lerp, n3 };
 

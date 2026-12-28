@@ -2,7 +2,7 @@
 // the cove, always there; the rest come when you call (B or Y, or P on a
 // keyboard) and hang in front of you until you pick one or call again.
 import * as THREE from 'three';
-import { PLACES, PLAYS, picture } from './cards.js?v=2';
+import { PLACES, PLAYS, picture } from './cards.js?v=3';
 
 const plane = new THREE.PlaneGeometry(1, 0.668);
 export function card(name, call, w, go) {
@@ -33,7 +33,7 @@ export function rack(here, go) {
     call(head, yaw) {
       open = !open; if (!open) return;
       k = 0; g.visible = true; g.position.set(head.x, head.y - 0.13, head.z); g.rotation.y = yaw;
-      cards.forEach((c, i) => { const a = (i - (n - 1) / 2) * 0.375; c.position.set(Math.sin(a) * 0.78, 0, -Math.cos(a) * 0.78); c.rotation.set(-0.10, -a, 0, 'YXZ'); });
+      cards.forEach((c, i) => { const a = (i - (n - 1) / 2) * Math.min(0.375, 1.72 / (n - 1)); c.position.set(Math.sin(a) * 0.78, 0, -Math.cos(a) * 0.78); c.rotation.set(-0.10, -a, 0, 'YXZ'); });
     },
     close() { open = false; },
     update(dt) { if (!g.visible) return; k = Math.min(1, Math.max(0, k + (open ? dt : -dt) * 4)); const e = k * k * (3 - 2 * k); g.scale.setScalar(0.82 + 0.18 * e); for (const c of cards) c.userData.tone.value = c.userData.dim * e * (c.userData.on() ? 1.22 : 1); if (!open && k === 0) g.visible = false; } };

@@ -1,5 +1,71 @@
 # Toko Trip — release log
 
+## v37 — the singing dunes
+
+A sixth card on the shelf. You sit on a rug on the shoulder of a dune, under a
+strip of awning, with tea and a small fire, at the last of the light.
+
+- **The sand is one sheet cut along the crests**, so a crest is an edge and not
+  a hump: a long slope up from the wind, then a face at the angle sand rests at.
+  Every crest, ripple and streamer follows one wind.
+- **It smokes.** When a gust comes the sand lifts off the crests with the sun
+  behind it and runs over the ground in long streaks. Between gusts it is still,
+  and so is the sound: there is no steady wind.
+- **Point at a steep face and it lets go**: a tongue of sand runs down it and the
+  dune hums, low, as some real ones do. In a headset the trigger's line runs
+  straight to a far face instead of arcing down and stepping you off the rug.
+- An oasis in the trough with palms and reeds, a string of camels walking the
+  crest past the sun, footprints where you walk. By night the fire, a lantern,
+  camp lights far off, and the whole of the Milky Way.
+
+## v36 — 2026-12-28
+
+**One wind.** Everything used to stir at once. Now a breeze comes in off the bay
+and you can watch it arrive.
+
+- **On the water first**, a dark ruffled patch, about ten seconds out. Then it is
+  on the beach, and last in the trees behind you.
+- **The palms lean away from it** and their leaves stream. The grass lies over.
+- **Dry sand runs** in long low streaks, and dead leaves tumble up the beach.
+- Between breezes it is still and silent, as it was. Each comes a little less
+  often than before, 40 to 74 seconds apart.
+- What you hear in a palm is the wind that has reached that palm.
+- **Drawing in the sand works properly.** The sand kept every line, but after the
+  first moment only a scrap of a long drawing was ever shown.
+
+## v35 — 2026-12-28
+
+**It knows you are here.** The sand keeps what you do to it, and the sea answers.
+
+- **Draw in the sand.** Hold the trigger, a pinch, a finger or the mouse still on
+  it, and then move. A quick press still takes you there. Or lean out of the
+  chair and use the end of your hand.
+- **Footprints**, one side and then the other, and two together where you land.
+- **The waves take it.** Each one that runs over a mark leaves less of it. High on
+  the beach it stays, and the wind softens it over many minutes.
+- **Touch the water** and rings run out, bend back off the shore and cross each
+  other. After sunset they glow. Now and then a fish does it without you.
+- A soft plip, and a scratch of sand only while your hand is moving.
+- Works on an emulated headset. Not yet felt in a real one.
+
+## v34 — 2026-12-28
+
+**The cove, up close.** Everything within reach of the chair, looked at again.
+
+- **Trees made of leaves.** Four ragged sprays in place of one round one, so the
+  jungle behind you is branches and gaps, not a heap of balls. Heart-shaped
+  leaves have ribs, and the red flowers are the flowers.
+- **Fallen leaves** on the jungle floor. It was a brown blur.
+- **Boards sawn from a tree**, with rings, knots and nails, no two alike, and no
+  faint squares on them: those were the sun's shadow catching on itself.
+- **Foam is lace.** Round holes of every size that thin to beads. It was cracks.
+- **Sand is soft** to look at, and its ripples come up to the deck.
+- **The book has a cover.** And the jetty stands clear of the highest wave, which
+  used to come up through its boards.
+- Measured on a computer: 2 to 6 parts in a hundred slower to draw, and the
+  jungle flickers about 5 parts in a hundred more when you turn. Not yet seen in
+  a headset.
+
 ## v33 — 2026-12-25
 
 **The lake, regrown.** The same bay, with a second look at everything in it.

@@ -2,11 +2,11 @@
 // the lake under them, a long-tail boat tied up on the left, the neighbours
 // along the shore, and the trunks of the forest that was here before the water.
 import * as THREE from 'three';
-import * as F from './field.js?v=2';
-import { C, S, SH, lightAt, air, noise, uFlame, L0 } from './light.js?v=2';
-import { body, slant, drops } from './water.js?v=2';
-import { board, kind } from '../../cove/js/solid.js?v=2';
-import { tint, tube, lathe, merge } from '../../place/make.js?v=1';
+import * as F from './field.js?v=3';
+import { C, S, SH, lightAt, air, noise, uFlame, L0 } from './light.js?v=3';
+import { body, slant, drops } from './water.js?v=3';
+import { board, kind } from '../../cove/js/solid.js?v=3';
+import { tint, tube, lathe, merge } from '../../place/make.js?v=2';
 const { attribute, varying, vertexColor, uv, uniform, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, sin, cos, exp, fract, floor, frontFacing, step } = THREE.TSL;
 const { rng, lerp, smooth, DECK, WALK, PIER, EAVE, WALL, TABLE, LAMP, CHIME, POSTS, WATER } = F, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
