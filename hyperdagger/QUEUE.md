@@ -96,8 +96,27 @@ Plan sketch:
 - Later: generated days could draw from the same segments, so the hand-built pieces turn up in ordinary runs too.
 - Schedule, as read from "just one for now": one road, and it is the daily one day a week, the same road every week, so a player races their own last time. Correct this line if that is not what was meant.
 
-## In progress
+### HD-026 — v65: Season 1 is the small disc, and three hits
 
+- status: Queued
+- size: L
+- blocked-by: —
+- design: `COMPLETE_GAME.md`, "Season 1: the small disc"; Mikael, 23 Dec 2026 — the small open disc; three hits in Seasons 1 and 2, one in Season 3, and the timer always counts up
+
+Season 1 moves to a bare disc of radius 13 with one fixed script (skull, spider, squid, brute, centipede, then laps), on today's bodies. The clock you buy with kills goes: time counts up, a body takes three hits, and new rules get a new record so old bests are not compared with new ones.
+
+In order:
+
+1. Move the spawn director out of `main.js` with no change in play. The existing gates prove it.
+2. The hits and timer rule, for all three seasons, with its own record key.
+3. The disc, its rim and the script, with one pace dial.
+4. TEST THIS DEVICE: a short check that reports frame time and what the controller sends, because no real iPad, phone or DualSense has been measured.
+
+Gate: a body that never fires is dead by 40 s at the median; standing still is never better than moving; the script is the same on every run; three real hits end a run in Seasons 1 and 2 and one ends it in Season 3; the timer never goes down.
+
+Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island, Season 3's roads.
+
+## In progress
 
 ### HD-014 — Season 3 trucks become floating landspeeders
 
@@ -113,18 +132,9 @@ Plan sketch: change the truck mesh/visuals only — remove wheels, add a hover h
 
 Note, 18 Oct (HD-018, v58): there is no haul scoring any more, and the missiles no longer jackknife a truck. The fold itself stays, for the pile-up and HD-016. Read "do not change haul scoring" as "do not bring a cargo score back", and "jackknife" as the fold.
 
-### HD-025 — A pad on a touch screen: it shoots, the menus can be walked, the run says what it wants
-
-- status: In progress
-- size: M
-- blocked-by: —
-- design: Mikael, 11 Nov 2026 playtest (iPad + DualSense) — *"Dualsense with ipad doesn't work well. The menus are hard to navigate. Controller doesn't shoot. Lack of communication of clear objectives. In general hard to read."*
-
-Ahead of HD-024's remaining steps. The trigger was ignored in touch mode (0 daggers in 3 s held; 25 after). Pad hints in the pad's own shapes; the pause list cut to RESUME + five rows + MORE; a run progress strip, an objective line and a controls card; the HUD a size up on a tablet. Gate: `test/pad-tablet.cjs`.
-
 ### HD-024 — The top visual: sky, lit bodies, the sea as a surface, the platforms, SDF as the hero
 
-- status: In progress
+- status: In progress (steps 1 and 2 landed: #644, 08267675; live as gh-pages 8d9fc5d0)
 - size: L
 - blocked-by: —
 - design: Mikael, 11 Nov 2026 — asked *"What's the top visual we can aim for"*, given five gaps in order of payoff, answered *"All in order"*
@@ -139,9 +149,200 @@ In order, each looked at on a contact sheet before the next:
 
 All of it sits behind the switches the look already has: EFFECTS OFF and the lowest perf tier draw the sky and the bodies as they were. VOID stays the control.
 
+## Landed
+
+### HD-034 — 2.0 world board, off until it has an address
+
+- status: Landed (#770; on `main`, not on the live site, switched off until it has an address)
+- size: M
+- blocked-by: HD-031
+- design: step 5 of the 2.0 pitch (*"Replays, a world board, practice, a sound pass, and all three languages"*); the owner's *"Continue"*, 27 Dec 2026
+
+One board for each season and rules number. A time on it is not a claim: it carries its run, and anyone can watch it. Three letters and the run are all that is ever sent, and only when the player presses Send. With no address set there is no request, no button and no empty table. The script that answers is for Mikael's own Google account, like the other boards in this repo; turning it on is his step.
+
+**Built, 27 Dec 2026** (`two/js/board.js`, `scripts/world-board.gs`). `ADDRESS` is empty: the gate plays a run, opens the lists and counts zero requests. With an address your best run gets three letters and a Send button, and the best runs get ten rows from the world, each with Watch.
+
+- The gate runs the real script against a paper sheet with a real sheet's limits: order, the same run twice, a five-minute run (cut over four cells, longest 45,000 characters), nine kinds of nonsense turned away, a hundred rows kept to a season.
+- The first version let a run lie about its time, because only its last position was compared. Its time, its flow and its end are compared now, and a row that lies is taken off by the device that watched it.
+- **Mikael's step:** where it lives. The script is for a Google Sheet he owns. It has never run on Google; only on paper.
+
+### HD-033 — 2.0 sound pass
+
+- status: Landed (#770; on `main`, not on the live site)
+- size: M
+- blocked-by: HD-030
+- design: step 5 of the 2.0 pitch
+
+Nobody here can listen, so the pass is made of things that can be measured: nothing clips, the sound that can kill you is never buried under the ones that cannot, each season has its own music, and the player can turn sound and music down on their own.
+
+**Built, 27 Dec 2026** (`two/js/sound.js`), and measured by rendering forty seconds of a real run in the real page (`two/test/sound.cjs`):
+
+| | before | now |
+|---|---|---|
+| loudness, seasons 1 / 2 / 3 | -29 / -24 / -27 dB | -21 / -20 / -20.5 dB |
+| highest peak | 0.65 | 0.81 (nothing clips) |
+| a warning over the crowd, at the middle | as low as 19 dB under it | 11 to 16 dB over it, the least 4.6 |
+
+- Warnings are measured above 200 Hz, because a tablet's speaker plays little below it. The big omen and the waves had nothing up there and got a voice.
+- Three songs: 132 beats in A, six to the bar in D, 150 beats in E. The music is still earned with flow, except that Season 3's bass and drum never stop: riding gives little flow, so its music was heard a quarter of the time.
+- Tried and taken out again: letting flow drain slower on a truck. It lifted the music and made the season easier for average players; the difficulty gate caught it. The rules are as they were.
+- Nobody has *listened* to it.
+
+### HD-032 — 2.0 in English, Finnish and Japanese
+
+- status: Landed (#770; on `main`, not on the live site)
+- size: M
+- blocked-by: HD-030
+- design: step 5 of the 2.0 pitch; line 14 of "Finished means" in the plan
+
+Every word the game can say, in three packs, English per word where one is missing. A gate fails if a pack is short, if a word is left in English, or if a line does not fit its place on a phone. The Finnish and the Japanese are drafts until someone who speaks them has read them.
+
+**Built, 27 Dec 2026** (`two/js/words.js`): about 200 lines in each pack. Your own choice wins, then the arcade's, then the browser's. `two/test/words.mjs` looks for every line in the code and the seasons and asks for it in both packs; the `tongues` part of the page gate opens every card in three languages on three phones. Still wanted: a native read of both.
+
+### HD-031 — 2.0 replays
+
+- status: Landed (#770; on `main`, not on the live site)
+- size: L
+- blocked-by: HD-030
+- design: step 5 of the 2.0 pitch (*"a replay of any run"*)
+
+Every run starts from the same seed in the same order, so a replay is only what the player's hands did. It is kept as about three bytes a step and played by the same rules, not by a second player.
+
+1. **The same everywhere.** `sin`, `cos`, `atan2`, `exp`, `hypot` and `**` may differ in the last digit from one browser to the next, and a run grows such a digit into another run. The rules use `two/js/exact.js` instead, which is made of the five operations that are the same on every machine.
+2. **Watch the run** on the end card and from the title for your best one. Space or a tap stops it, left and right jump ten seconds, and *The end* starts eight seconds before the hit.
+3. **A run that does not play back to its own time is not shown as that time.**
+
+**Built, 27 Dec 2026** (`two/js/reel.js`, `watch.js`, `shelf.js`). A minute is about 11.5 KB. The three best of each season are kept with their runs. `two/test/reel.mjs` plays runs at 60, 120 and uneven frames on a machine that has been used, and again on a browser whose sine is wrong in the last digit: the same end, to the digit. It found a real bug: two of Season 3's clocks survived a restart.
+
+Also here, from line 14 of "Finished means": 2.0 plays with no connection after one visit (`two/sw.js`; `two/test/offline.cjs` stops the server and plays all three seasons). It switches itself on only on the published site.
+
+### HD-030 — 2.0 Season 3, complete
+
+- status: Landed (#770; on `main`, not on the live site)
+- size: XL
+- blocked-by: HD-029
+- design: Mikael, 25 Dec 2026, after Season 2 — *"Continue development"*; step 3 of the 2.0 pitch (*"Trucks with real physics, ten beats, and no truck that is safe for long"*); his decisions D5 (one hit in Season 3), HD-014 (floating landspeeder platforms, no wheels), HD-016 (yes to the convoy crashing on its own), HD-018 (*"you don't shoot trucks.. or save crates"*) and his first words for this season: *"forward momentum. Also double jump and dash. No need for shoot, but if you look at enemies close enough it deploys homing missiles, with slightly longer look meaning faster, more targeted missiles"*
+
+Grows in `two/` beside the other two, on the same rules file. Seasons 1 and 2 must not change.
+
+**The idea.** No truck is safe for long. Your legs keep you alive and your eyes do the killing.
+
+1. **Trucks with real physics.** Every truck is a rigid body held up by four pads and driven by thrust. It leans, brakes, gets rammed, loses pads, digs its nose in and rolls. You keep the speed of the deck you leave.
+2. **Your weight burns the pads.** A deck's edge light runs from cyan to amber to red while you stand on it. Red gives at least 1.6 seconds, and the truck may not fail until another deck is in jump reach. So standing still never wins, and no crash is a trick.
+3. **Looking is shooting.** Hold a skull near the middle of the view and a ring closes round it. A short look sends a slow missile, a full one a fast one that turns hard. Skulls only. There is no trigger.
+4. **Steel that opens.** A skull that dies close to a container blows it open from end to end: dash straight through. Two trucks that hit each other bite holes in each other. The hole in the rules is the hole in the picture.
+5. **Slam a deck** and it tips; jump from it while it kicks back and you go higher.
+6. **One hit.** A skull, a low bridge, the lightning or the road ends the run.
+7. **Ten beats of about thirty seconds,** each one new idea: close convoy, cross traffic, low bridges, headwind, falling signs, the dark tunnel, the broken bridge, the storm, the pile-up, the fast lane. Any of them can be practised alone.
+8. **The sky goes from sunset to night to dawn,** so the picture tells you how far you are.
+
+Fair means: in 200 failures of the truck under you, every one warns at least 1.5 seconds and leaves a deck in reach the whole time. With skulls off, a body that never moves is dead by 45 s at the median and 90 s in every seed. A skull that comes head-on can be held at full lock for at least half a second. Aim for bots: median rises with skill at every step, near the other two seasons, and no ordinary run reaches 300 s.
+
+Left out: the hand-built road of the day (HD-017), cargo that counts, shooting trucks. English only for now.
+
+**What building it changed.** Each of these came out of a measurement, and each has a test that goes red without it.
+
+- *The pack closes up.* Late in a run the road was almost empty. When fewer than three good trucks are left in front of you, the ones further on ease back and new ones drop out of the haze.
+- *A truck you come through throws you at the next deck.* Do nothing and you land on it; you can steer out of it. Before this, riders who went through trucks lasted 65 s less than riders who never did, so the season's own move was a bad deal. Now it is an even one (149 against 119 s for a good rider, 190 against 213 s for a strong one). The burst also throws back the skulls that wait at the exit.
+- *The promise goes with you.* With a bridge coming, the throw never picks a container and never flies up into the bridge, and there is always a deck in reach of the one it picked.
+- *Bridges come back* once in the wind and once in the storm, after you have learned them.
+- *A blast throws you, it does not kill you,* and a wreck that tumbles towards your deck is pulled past it. Road, skull, bridge and lightning kill.
+
+**Where it lives.** `two/js/road.js` (the convoy), `bodies.js` (rigid bodies), `steel.js` (truck shapes and what tears), `season3.js` (the order of things), `sky3.js`, `shaders3.js`, `fx3.js`. `test/road.mjs` proves the rules, `test/driver.mjs` is the rider, `test/page.cjs` the page.
+
+Measured with riders at four skills: median 40 / 80 / 149 / 190 s; the best of 48 ordinary rides is 225 s. A rider who never moves lasts 12 s, one who never looks 15 s, one who never jumps 21 s. A full scene costs 370 ms to draw on the software renderer here, against 333 and 324 ms for Seasons 1 and 2. Those two are unchanged: the same seeds give the same runs, and compared pictures are identical to the pixel. Not measured: a person playing, a real iPad, a real controller, the sound by ear.
+
+### HD-029 — 2.0 Season 2, complete
+
+- status: Landed (#770; on `main`, not on the live site)
+- size: XL
+- blocked-by: HD-028
+- design: Mikael, 25 Dec 2026, after Season 1 — *"Continue, build the full Season 2 in 2.0"*; decision D4 (an island in the sea) and his own words in `SEASONS.md`: *"season 2 just the wave that you need to jump over"*, *"only random skulls as enemies"*, *"a whiter background with some blue horizon"*, *"slightly Aztec themed"*
+
+Grows in `two/` beside Season 1, on the same rules file. Season 1 does not change: the same seed must still give the same run.
+
+1. **The place.** A stepped stone island, three terraces, in an aquamarine sea. One height for every point, so there is nothing to fall through. Steps are walked up. Wading is slow. Deep water is a hit and throws you back.
+2. **The wave.** It crosses the whole island. Only the moment its front reaches you counts; behind it the water is only wet. Low waves take one jump, tall ones two.
+3. **Water that opens.** Shoot a tall wave in one place until you see through it. Dash through the hole, or stand where it will pass. That pays gems and gives one hit back. A slam parts the water in front of you.
+4. **One carved surface.** Shots chip the stone and every wave bites the shore. The rules and the picture read the same bytes.
+5. **The sea climbs** one step, then another, runs out, sends the great wave, and comes back until one stone is left. At 300 seconds it lies flat.
+6. **Only skulls:** the small one, and a horned one you can chip. Some ride the foam. What floats low when a tall wave comes is thrown up.
+7. **The sky turns** from a white morning with a blue horizon to evening, so the picture tells you how far you are.
+
+The wave must be fair: at every dry spot, standing or moving, there are at least 300 ms in which the jump works. Aim for bots: median rises with skill at every step, near Season 1's, and no ordinary run reaches 300 s.
+
+Left out: the calm ebbs and the seven finale steps of v64, two skulls melting into one, gems on the sea floor. English only for now.
+
+**The page.** The title offers the two seasons as two buttons; either one starts at once, and the last one played stands behind the title. Each season keeps its own best time under its own rules number, and practice lists the parts of both. The second season is only built when it is chosen.
+
+**Where it lives.** `two/js/sea.js` (island, waves, tide), `season2.js` (the order of things), `shaders2.js` (the world), `fx2.js` (spray and splinters). `test/sea.mjs` proves the rules, `test/page.cjs` the page.
+
+Measured with bots at four skills: median 44 / 67 / 84 / 133 s. Going through the water lasts 134 s against 119 s for going over it. The best of 60 ordinary runs is 233 s. A full scene costs the same to draw as Season 1's (318 against 321 ms on the software renderer here). Season 1 is unchanged: the same seeds give the same runs, and two compared pictures are identical to the pixel. Not measured: a person playing it, the frame rate on an iPad, a real DualSense, the sound by ear.
+
+### HD-028 — 2.0 Season 1, complete
+
+- status: Landed (#770; on `main`, not on the live site)
+- size: XL
+- blocked-by: HD-027
+- design: Mikael, 25 Dec 2026, after the slice — *"Continue, build the full Season 1 in 2.0. Season 1 should still feel a bit like Devil Daggers"*
+
+Grows in `two/` from the slice. v64 is not touched and nothing links to it.
+
+**What "a bit like Devil Daggers" means here.** The feel, with our own moves and Mikael's own sculpts: a bare disc in the dark, time is the only score, no pause in the pressure, gems that raise the hand, enemies you hear before you see, no words once you know the rules, and a restart in a moment.
+
+1. **The order, fixed and learnable:** skull, spider, squid, brute, centipede, then faster laps. Flow brings the next one sooner; the order never changes. The same run every time.
+2. **The hole works on every big body.** The squid is thin and opens fast, so it teaches the move before the brute. An open squid cannot breathe skulls. A brute flown through gives one hit back, never above three.
+3. **The centipede.** Shots kill a link and cut it in two; both ends hunt; a piece shorter than three dies. When it dives its mouth burns: dash into the mouth and fly out through the whole body.
+4. **Gems.** They come to you when you stop shooting. The hand rises at 8, 40 and 120. The spider eats loose gems and gives them all back when it dies.
+5. **The dark.** The sun goes black while a centipede lives.
+6. **Sound from the side it comes from.**
+7. **A crowd.** A skull dies in one hit and comes with many others. The first build had fewer than two alive on average through the first minute, and an empty disc is not this season. A hit throws the crowd off you, so one mistake costs one hit.
+8. **The end:** 300 seconds. Grades D, C 25, B 49, A 90, S 180. Any part can be practised alone; practice sets no record.
+
+Aim for bots: median rises with skill at every step, about 49 s for an average one, about 90 s for a good one, and no run of an ordinary player reaches 300 s. Standing still is worse than moving at every skill. A body that never fires is dead by 40 s.
+
+Measured with bots at four skills: median 37 / 51 / 94 / 156 s, and the best of 60 ordinary runs 141 s. Not measured: a person playing it, the frame rate on an iPad, a real DualSense. On the software renderer here the title scene costs 12% more than the slice did, and a full disc (44 bodies) about twice the slice; the picture size follows the frame rate.
+
+Rules kept: three hits, the timer counts up, the rim holds you, the trigger shoots at once, no tap shotgun, no firing by walking.
+
+### HD-027 — The 2.0 slice: one minute of Season 1
+
+- status: Landed (#770; on `main`, not on the live site)
+- size: L
+- blocked-by: —
+- design: the 2.0 pitch, 24 Dec 2026 — *"Pitch me 2.0 that upgrades all visuals and gameplay. Target on parity to Hyper Demon and ClusterTruck"*, then *"Continue"* to building this minute first
+
+One playable minute in its own folder, `two/`. v64 is not touched and nothing links to it. It exists to answer one question: is this the game?
+
+What it holds:
+
+1. **The hole.** Shots dig into the big one, on Mikael's own horned sculpt. The first shot that passes clean through opens a tunnel. Dash through it: the head tears open around you, you keep the speed, the dash is ready again. A hole you leave alone heals in about seven seconds.
+2. **The slam.** Dash while looking down in the air. It throws small skulls up.
+3. **Flow.** Chaining raises it, a hit or standing still drops it. It brings the next threat sooner.
+4. **The look.** One lit SDF world: light through the hole, a floor that reflects, no cubes.
+5. **The wide view, as a switch,** with a red warning for what is behind you. It was removed in v25, so it is here to be compared, not decided.
+6. **The frame rate, measured on the device** and shown at the end.
+
+Rules kept: three hits, the timer counts up, the rim holds you. The trigger shoots at once.
+
+Gates: `node hyperdagger/two/test/sim.mjs` plays the rules with bots in bare Node (a hole opens and is flown through; a dash at a closed one is a hit; a body that never moves does not finish; the same seed gives the same run), and `--prove` breaks each feature to show its check can fail. `node hyperdagger/two/test/page.cjs` drives the real page with a mouse, two thumbs and a simulated DualSense after a tap on the glass, and checks that a hole cut in the rules shows the sun on the screen.
+
+Not known until it is played: the frame rate on a real iPad, and whether it is fun. English only for now.
+
+If it is not the game, the folder is deleted and HD-026 goes ahead as written. If it is, HD-026 becomes part of finishing Season 1.
+
+### HD-025 — A pad on a touch screen: it shoots, the menus can be walked, the run says what it wants
+
+- status: Landed (#645, 29f27c30; live as gh-pages 8d9fc5d0)
+- size: M
+- blocked-by: —
+- design: Mikael, 11 Nov 2026 playtest (iPad + DualSense) — *"Dualsense with ipad doesn't work well. The menus are hard to navigate. Controller doesn't shoot. Lack of communication of clear objectives. In general hard to read."*
+
+Ahead of HD-024's remaining steps. The trigger was ignored in touch mode (0 daggers in 3 s held; 25 after). Pad hints in the pad's own shapes; the pause list cut to RESUME + five rows + MORE; a run progress strip, an objective line and a controls card; the HUD a size up on a tablet. Gate: `test/pad-tablet.cjs`.
+
 ### HD-023 — Three seasons, feature complete: a run can be finished, and finishing counts
 
-- status: In progress
+- status: Landed (#641, b765a555; live as gh-pages ca06ec17)
 - size: L
 - blocked-by: HD-022 (#640) — built on its branch
 - design: Mikael, 11 Nov 2026 — *"Plan and execute to ship 3 seasons feature complete. Act as Game design and art direction"*; ROADMAP "Feature Complete Ship"
@@ -169,7 +370,7 @@ Gate: `test/seasons.cjs` (acts open and are named, the roster arrives, a second 
 
 ### HD-022 — The look: particles, fluids and light, a different one per season
 
-- status: In progress
+- status: Landed (#640, 9e63e2c4; live as gh-pages ca06ec17)
 - size: L
 - blocked-by: —
 - design: Mikael, 10 Nov 2026 — *"Plan and execute the most visually impressive version of the game. Utilizing SDF and other systems that aren't that demanding but can be tweaked for impressive visuals. Including expert particle effects and fluids. Remember, seasons have slightly different styles and looks"*; `SEASONS.md` (a season is the arena's art); `ROADMAP.md` (the SDF track stays opt-in)
@@ -197,9 +398,6 @@ Not in this item: SDF as the default, new enemies or arenas (ROADMAP builds 4–
 
 Exit: before/after screenshots of each season, a new gate (`test/fx-look.cjs`) that proves the effects fire, differ by season and switch off, `perf.cjs` and the whole existing suite green, and Mikael's look at it. Frame times on real hardware stay unmeasured here and are named as such.
 
-
-## Landed
-
 ### HD-021 — One arena navigation per touch gesture
 
 - status: Landed (#638, f8353e757)
@@ -212,7 +410,6 @@ On the deployed site both handlers assign location.href and abort the first
 navigation. Guard the shared handler once per menu render; retain native
 keyboard activation and the original exit/record assertions. Add a delayed
 navigation regression and prove the old implementation fails it.
-
 
 
 ### HD-020 — SDF on the live menu: RENDER · CLASSIC | SDF
