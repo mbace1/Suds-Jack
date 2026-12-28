@@ -84,6 +84,13 @@ for id in PEOPLE:
         # "Thrown backwards" is one drawing with two uses: the flinch, and the second beat of a death.
         for row in ('front', 'rear'):
             if f'{row}/recoil' in json.load(open(book)): PEOPLE[id][row]['stagger'] = PEOPLE[id][row]['recoil']
+# These three look LEFT on the casting sheet; everything here looks right. With
+# their own strike drawn they stand as it ends, weapon in the right hand. Until
+# then the sheet is mirrored, which puts it in the other one.
+for id in ('knuckle', 'grunt_smoke', 'grunt_duffy'):
+    if 'recover' in PEOPLE[id]['front'] and 'recover' in PEOPLE[id]['rear']:
+        for row in ('front', 'rear'): PEOPLE[id][row]['idle'] = PEOPLE[id][row]['ready'] = PEOPLE[id][row]['recover']
+    else: PEOPLE[id]['front']['idle']['flip'] = True
 # drawing <- (nearest drawing they have, degrees tipped about the feet; + is forward)
 LEAN = {'run1': ('idle', 9), 'run2': ('idle', 0), 'run3': ('run1', 0), 'run4': ('idle', 0), 'ready': ('idle', 0), 'windup': ('idle', -14), 'contact': ('run1', 16), 'follow': ('contact', 0), 'recover': ('idle', 0),
         'impact': ('idle', -10), 'recoil': ('impact', -8), 'stagger': ('impact', -16), 'buckle': ('stagger', -26), 'down': ('idle', -100)}
