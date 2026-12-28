@@ -1,5 +1,28 @@
 # EERI — versions
 
+## v19.9 — The windmill
+
+- **A windmill to ride.** Step into a basket and it carries him up, over the top and down the
+  other side. There is a golden bolt at the very top. Nobody has to: the hill goes past it.
+- **The farm's car is a hay wagon** with red wheels.
+- **The farm's boxes are crates of apples**, and the apples go everywhere.
+- **The picture signs are back on the farm.** They never showed in the harvest or the new barn;
+  now they say when to climb in, and point back at the loader from the foot of the wall.
+- The horse clears the last fence and the hole behind it in one leap. The dog no longer gets
+  stuck down a hole.
+
+## v19.8 — The new barn
+
+- **The farm has a third level.** A rooster wakes everybody up, and it ends at a big new barn.
+- **A dog** that comes along the whole way, and fetches the ball.
+- **A horse to ride**, over the hills and over the fences.
+- **A blue bale loader.** Pick up three bales, stack them, and they are steps up a high wall.
+- **A cow, a goat and a duck** walk behind him, and go in when the barn doors swing open.
+- **Everything has its own place.** Falling trees miss the flags, hidden friends stand clear of
+  lamps, moles and fences, the signs in the pump house can be read, and the flag no longer
+  touches the gate. Some grey things nobody could name are gone.
+- The hedgehog on the farm turns round before the big bale. Flowers stand behind him, not in front.
+
 ## v19.7 — Things to ride
 
 - **Soapbox cars.** Three cardboard cars roll down the hills. Hop in, jump the gaps, and send

@@ -23,20 +23,20 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=86';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=88';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { paperLane, dropCatcher } from './stage.js?v=86';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=86';
-import { getLayerTexture } from './assets.js?v=86';
-import { buildGroundworksDressing } from './world1-dressing.js?v=86';
-import { buildPipeworksDressing } from './world2-dressing.js?v=86';
-import { craftMat, craftBox } from './craft.js?v=86';
-import { placeScenery } from './scenery.js?v=86';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=86';
-import { applyMood, buildLamp, flicker } from './light.js?v=86';
-import { hangings } from './paper.js?v=86';
-import { frontRow, overhead } from './front.js?v=86';
-import { stepBack } from './quiet.js?v=86';
+import { paperLane, dropCatcher } from './stage.js?v=88';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=88';
+import { getLayerTexture } from './assets.js?v=88';
+import { buildGroundworksDressing } from './world1-dressing.js?v=88';
+import { buildPipeworksDressing } from './world2-dressing.js?v=88';
+import { craftMat, craftBox } from './craft.js?v=88';
+import { placeScenery } from './scenery.js?v=88';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=88';
+import { applyMood, buildLamp, flicker } from './light.js?v=88';
+import { hangings } from './paper.js?v=88';
+import { frontRow, overhead } from './front.js?v=88';
+import { stepBack } from './quiet.js?v=88';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -591,7 +591,7 @@ function backgroundEvents(scene, world) {
     line.position.y = -4.5; g.add(line);
     const load = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.8), M(c));
     load.position.y = -9.4; g.add(load);
-    g.position.set(74, 23.4, LAYER_Z.SKYLINE + 0.2);
+    g.position.set(74, 23.4, LAYER_Z.SKYLINE + 0.2); g.visible = false;      // (two flat cards on a string: nobody could tell what it was)
     scene.add(g);
     events.push({ kind: 'traverse', obj: g, x0: 66, x1: 86, speed: 0.55, dir: 1 });
     moment = { x: 76, radius: 12 };
@@ -611,7 +611,7 @@ function backgroundEvents(scene, world) {
     wheel.position.set(0, 3.6, 0.01); g.add(wheel);
     const puff = new THREE.Mesh(new THREE.CircleGeometry(1, 32),
       M(T(PAL.CLOUD, LAYER_TINT.FAR), { transparent: true, opacity: 0 }));
-    puff.position.set(0, 4.3, 0.02); puff.scale.setScalar(0.2); g.add(puff);
+    puff.position.set(0, 4.3, 0.02); puff.scale.setScalar(0.2); puff.renderOrder = LAYER_Z.FAR + 0.25; g.add(puff);
     g.position.set(46, 3.2, LAYER_Z.FAR + 0.25);
     scene.add(g);
     events.push({ kind: 'puff', obj: g, puff, phase: 0, period: 4.5, hold: 0.35 });

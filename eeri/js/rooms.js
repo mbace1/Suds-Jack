@@ -27,18 +27,18 @@
 //   5 / WORLD 2-2 — THE PIPES BURST. Up, and up again, on what comes out.
 //   6 / WORLD 2-3 — THE RIVER. All of it, and then the wall goes.
 
-import { hill, boltHill, indoors } from './land-parts.js?v=86';
-import { cart } from './cart-parts.js?v=86';
-import { zip, boltZip } from './zip-parts.js?v=86';
-import { rest } from './rest-parts.js?v=86';
+import { hill, boltHill, indoors } from './land-parts.js?v=88';
+import { cart } from './cart-parts.js?v=88';
+import { zip, boltZip } from './zip-parts.js?v=88';
+import { rest } from './rest-parts.js?v=88';
 import {
   ground, mound, ledge, girderBeam, pit, bank, brickWall, chasm, sheet, flooded,
   machine, robot, hopper, roller, hazard, swingBall, startAt, exitAt, shot,
   girderStack, scaffold, checkpoint, flagAt, golden, blueprint, belt, tarp, shallow, deep, pipe,
   bucketBot, hoist, plank, crates, tunnel, lid, tower, ladder, loose, dominoes, runaway,
   boltRun, boltArc, boltCol, GROUND,
-} from './parts.js?v=86';
-import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=86';
+} from './parts.js?v=88';
+import { fills, spout, wave, pond, ducks } from './world2-parts.js?v=88';
 
 // THE LIE OF THE LAND, for the last stretch of each level (js/land-parts.js):
 // [x, height] over the ground, joined up with soft curves.
@@ -284,7 +284,7 @@ export const ROOMS = [
       zip(152.4, 12, 176, GROUND), boltZip(152.4, 12, 176, GROUND, 158, 173, 5),
       hopper(165, 169), crates(171.6, 3),            // under it, for whoever runs down instead (and his boots reach the top one)
       flagAt(180, true),
-      exitAt(183.5),
+      exitAt(184.6),
 
       shot(20, 40, { z: 36, y: 2.8, lead: 2.4 }),
       shot(46, 60, { z: 37, y: 3.2, lead: 2.2 }),
@@ -519,7 +519,7 @@ export const ROOMS = [
       bucketBot(148, 151), crates(146.2, 4),
       golden(11, [151]),
       hill(...SAND_B), boltHill(SAND_B, 156, 158),
-      flagAt(166, true),
+      flagAt(165, true),
       exitAt(169.5),
 
       shot(10, 28, { z: 39, y: 3.4 }),

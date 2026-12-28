@@ -10,14 +10,14 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=86';
-import { EARTH_FOR } from './ground.js?v=86';
-import { grass, grassTop } from './paper.js?v=86';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=86';
+import { PAL, mix } from './palette.js?v=88';
+import { EARTH_FOR } from './ground.js?v=88';
+import { grass, grassTop } from './paper.js?v=88';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=88';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=86';
-import { ROOMS, LAB } from './rooms.js?v=86';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=86';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=88';
+import { ROOMS, LAB } from './rooms.js?v=88';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=88';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -52,7 +52,7 @@ export class Level {
     this.def = compile(room);        // fresh grid every time — see above
     this.w = this.def.w; this.h = H;
     this.map = this.def.grid;
-    this.boltCells = this.def.bolts.map(([r, c]) => ({ x: c + 0.5, y: (H - 1 - r) + 0.5 }));
+    this.boltCells = this.def.bolts.map(([r, c]) => ({ x: c + 0.5, y: (H - 1 - r) + 0.5 - (H - 1 - r < 3 && this.solidCell(c, H - r) ? 0.3 : 0) }));       // (under a roof of earth it hangs a little lower: the edge is torn)
     // THE NON-TILE FLOORS. Empty in every room that has none, which is all
     // of them until world 2 — but it must EXIST, because the player's
     // platform pass walks it every frame and a room without the field would

@@ -2,13 +2,13 @@
 // Flowers that open as he passes, each with a note of its own, so that a run through
 // them is a tune; butterflies that go up and settle further on; and somebody at home.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=86';
-import { craftMat, craftBox } from './craft.js?v=86';
-import { piece } from './farm-cast.js?v=86';
-import { Person, isFamily } from './family.js?v=86';
-import { rise } from './land-parts.js?v=86';
-import { GROUND } from './parts.js?v=86';
-import { t as tr } from './lang.js?v=86';
+import { mix, PAL } from './palette.js?v=88';
+import { craftMat, craftBox } from './craft.js?v=88';
+import { piece } from './farm-cast.js?v=88';
+import { Person, isFamily } from './family.js?v=88';
+import { rise } from './land-parts.js?v=88';
+import { GROUND } from './parts.js?v=88';
+import { t as tr } from './lang.js?v=88';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o);
 const petals = (r, n, deep = 0.55) => {
@@ -55,8 +55,8 @@ export class Rest {
     const green = M(night ? '#2f6a62' : '#3f8a3c'), leaf = petals(0.2, 2, 0.05), bud = new THREE.SphereGeometry(0.13, 10, 8);
     this.flowers = [];
     for (let x = def.x0 + 1, k = 0; x < def.x1; x += 1.55 + ((k * 7) % 5) * 0.16, k++) {
-      if (Math.abs(x - def.at) < 1.5 || Math.abs(x - def.at + 2.7) < 0.8) continue;       // not on anybody's toes, nor on the flag
-      const q = kinds[(k * 2 + (k >> 2)) % 3], f = new THREE.Group(), back = k % 3 !== 1, head = new THREE.Group();
+      if ((x > def.at - 1.5 && x < def.at + 3.6) || Math.abs(x - def.at + 2.7) < 0.8) continue;       // not on anybody's toes, nor on the flag
+      const q = kinds[(k * 2 + (k >> 2)) % 3], f = new THREE.Group(), back = true, head = new THREE.Group();
       const s = craftBox(0.055, q.h, 0.04, green); s.position.y = q.h / 2; f.add(s);
       for (const m of [-1, 1]) { const l = new THREE.Mesh(leaf, green); l.position.set(m * 0.13, q.h * 0.36 + m * 0.05, 0.01); l.rotation.z = m * 0.5; f.add(l); }
       const add = ([geo, m], z, turn = 0) => { const o = new THREE.Mesh(geo, m); o.position.z = z; o.rotation.z = turn; head.add(o); return o; };
