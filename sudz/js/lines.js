@@ -17,7 +17,7 @@ export function lineMaterial(U, { head = '', where = 'vec3 a = iA.xyz, b = iB.xy
       varying vec2 vP; varying vec4 vC; varying vec3 vL;   // place along and across in pixels; length, half width, reach
       ${head}
       void main(){
-        vec3 col = iC.rgb * iC.a; ${where}
+        vec3 col = iC.rgb * iC.a; float wd = iA.w, sf = iB.w; ${where}
         vec4 va = viewMatrix * vec4(a, 1.), vb = viewMatrix * vec4(b, 1.);
         const float N = -.35;                 // cut it where it passes the lens
         if (va.z > N && vb.z > N) { gl_Position = vec4(2., 2., 2., 1.); return; }
@@ -26,7 +26,7 @@ export function lineMaterial(U, { head = '', where = 'vec3 a = iA.xyz, b = iB.xy
         vec2 pa = ca.xy / ca.w * uRes * .5, pb = cb.xy / cb.w * uRes * .5, d = pb - pa; float len = length(d);
         d = len > .01 ? d / len : vec2(1., 0.); vec2 n = vec2(-d.y, d.x);
         bool end = position.x > 0.; float z = end ? -vb.z : -va.z;
-        float near = clamp(9. / z, .34, 2.2), w = max(iA.w * uPx * near, .55), r = w + iB.w * uPx * near + 1.;
+        float near = clamp(9. / z, .34, 2.2), w = max(wd * uPx * near, .55), r = w + sf * uPx * near + 1.;
         vec2 p = (end ? pb : pa) + d * position.x * r + n * position.y * r;
         vP = vec2(end ? len + r : -r, position.y * r); vL = vec3(len, w, r); vC = vec4(col, 1.);
         gl_Position = vec4(p / uRes * 2., 0., 1.);
@@ -60,6 +60,37 @@ export class Lines {
   }
   send() { this.geo.instanceCount = this.n; for (const x of this.at) { x.clearUpdateRanges(); x.addUpdateRange(0, this.n * 4); x.needsUpdate = true; } }
   dispose() { this.geo.dispose(); }
+}
+
+// SPARKS. The graphics chip flies them: each is written down once, when it is born, and its
+// whole life is worked out from that and the clock. Nothing is moved here, so there can be
+// ten times as many as when each one was a small sum for the processor every frame.
+// pull: how much of its life it spends coming to you (0: it only flies off)
+export class Sparks {
+  constructor(cap, U) {
+    this.cap = cap; this.i = 0; this.high = 0; this.now = 0; this.ends = 0; this.from = -1; this.wrapped = false; this.U = U; U.uNow = { value: 0 }; U.uDrift = { value: 0 }; U.uEye = { value: new THREE.Vector3() }; U.uEyeAt = { value: new THREE.Vector3(0, 0, .1) }; U.uMe = { value: new THREE.Vector3() };
+    const g = this.geo = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(QUAD, 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    this.arr = [0, 1, 2, 3].map(() => new Float32Array(cap * 4)); this.at = ['iA', 'iB', 'iC', 'iD'].map((k, j) => { const x = new THREE.InstancedBufferAttribute(this.arr[j], 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, x); return x; });
+    this.mesh = new THREE.Mesh(g, lineMaterial(U, { head: `attribute vec4 iD; uniform float uNow, uDrift; uniform vec3 uEye, uEyeAt, uMe;      // iA from + born, iB speed + life, iC colour + drift, iD width, fall, pull, spin
+      vec3 fly(float t){ float e = 1. - exp(-2.5*t); vec3 p = iA.xyz + iB.xyz*(e/2.5); p.y -= iD.y/2.5*(t - e/2.5); p.z += (uDrift - iC.a)*.8;
+        float q = t/iB.w, a = iD.w*q*6.; p.xy += vec2(cos(a), sin(a))*abs(iD.w)*.22*q; float k = smoothstep(.22, 1., q)*iD.z; return mix(p, uMe, k*k); }`,
+      where: `float t = uNow - iA.w, q = t/iB.w; vec3 a = vec3(0., 0., 99.), b = a; sf = 3.4;
+        if (t >= 0. && q < 1.) { a = fly(t); b = fly(max(0., t - mix(.075, .05, iD.z))); wd = iD.x*clamp(.8 - (a.z + 3.)*.09, .22, .8); float d = uEye.z - a.z, see = d < .3 ? 0. : clamp(length((a.xy - uEye.xy)/d - uEyeAt.xy)/uEyeAt.z - .4, .1, 1.);
+          col = iC.rgb*min(min(1., (1. - q)*1.8), .25 + t*9.)*mix(see, max(see, .35), iD.z); if (a.z > 7.) a = b = vec3(0., 0., 99.); }` })); this.mesh.frustumCulled = false; g.instanceCount = 0;
+  }
+  add(x, y, z, vx, vy, vz, c, life, g = 0, w = .9, pull = 0, spin = 0) {
+    const i = this.i, o = i * 4, [A, B, C, D] = this.arr; if (this.from < 0) this.from = i;
+    A[o] = x; A[o + 1] = y; A[o + 2] = z; A[o + 3] = this.now; B[o] = vx; B[o + 1] = vy; B[o + 2] = vz; B[o + 3] = life; C[o] = c.r; C[o + 1] = c.g; C[o + 2] = c.b; C[o + 3] = this.U.uDrift.value; D[o] = w; D[o + 1] = g; D[o + 2] = pull; D[o + 3] = spin;
+    this.ends = Math.max(this.ends, this.now + life); this.high = Math.max(this.high, i + 1); this.i = i + 1; if (this.i >= this.cap) { this.i = 0; this.wrapped = true; }
+  }
+  // only what was born this frame goes to the graphics chip; when all have died it starts again from the front
+  send(dt, move) {
+    const U = this.U;
+    if (this.from >= 0) { for (const x of this.at) { x.clearUpdateRanges(); if (this.wrapped) { x.addUpdateRange(this.from * 4, (this.cap - this.from) * 4); if (this.i) x.addUpdateRange(0, this.i * 4); } else x.addUpdateRange(this.from * 4, (this.i - this.from) * 4); x.needsUpdate = true; } this.from = -1; this.wrapped = false; }
+    this.now += dt; U.uNow.value = this.now; U.uDrift.value += move; this.geo.instanceCount = this.high;
+    if (this.now > this.ends) { this.i = this.high = 0; this.now = this.ends = U.uDrift.value = 0; this.geo.instanceCount = 0; }
+  }
+  dispose() { this.geo.dispose(); this.mesh.material.dispose(); }
 }
 
 // Flat dark shapes under the lines, so that the grid does not run through them.

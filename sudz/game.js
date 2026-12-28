@@ -23,7 +23,7 @@
   const overlayHowto = overlay.querySelector(".howto");
   const overlayHint = overlay.querySelector(".hint");
 
-  const VERSION = "v11";
+  const VERSION = "v12";
   const LANES = 9, MID = 4;
   const SLICE_COUNT = 31;
   const SLICE_SPACING = 0.036;

@@ -5,7 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <title>Suds Jack</title>
   <link rel="stylesheet" href="style.css?v=5" />
-  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/jsm/" } }</script>
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <link rel="modulepreload" href="vendor/three.module.min.js" />
+  <link rel="modulepreload" href="js/view.js?v=10" />
+  <link rel="modulepreload" href="js/neon.js?v=6" />
+  <link rel="modulepreload" href="js/lines.js?v=2" />
+  <link rel="modulepreload" href="js/glow.js?v=1" />
+  <link rel="modulepreload" href="js/forms.js?v=1" />
+  <link rel="modulepreload" href="js/space.js?v=5" />
+  <link rel="modulepreload" href="js/pace.js?v=1" />
+  <link rel="modulepreload" href="js/sound.js?v=5" />
 </head>
 <body>
   <!-- the picture (js/view.js); #c above it carries touch, and the old lines if there is no WebGL -->
@@ -48,12 +57,12 @@
   <button id="pause" type="button" data-label="Pause" aria-label="Pause">II</button>
   <button id="sound" type="button" data-label="Sound" aria-label="Sound" aria-pressed="true">♪ on</button>
   <button id="band" type="button" data-label="Change the music" aria-label="Change the music">♫ BLEND</button>
-  <div id="build" aria-label="Current build">BUILD v11</div>
+  <div id="build" aria-label="Current build">BUILD v12</div>
 
   <script>window.__sudzWait = true; setTimeout(() => { window.__sudzWait = false; }, 9000);</script>
   <script src="js/words.js?v=5"></script>
-  <script src="game.js?v=60"></script>
-  <script type="module" src="js/view.js?v=9"></script>
+  <script src="game.js?v=61"></script>
+  <script type="module" src="js/view.js?v=10"></script>
   <script type="module" src="../hub/shell.js?v=262"></script>
   <!-- signed by Toko Midori Games. `table: true` seats him OVER the run
        rather than leaving for the arcade. A thumb steers from anywhere on a

@@ -2,7 +2,8 @@
 // frame(S) once a frame and knows nothing else about any of it; if anything
 // here cannot start, game.js draws its own lines and the game is still a game.
 
-import { createNeon } from './neon.js?v=5';
+import { createNeon } from './neon.js?v=6';
+import { createPace } from './pace.js?v=1';
 import { createSound } from './sound.js?v=5';
 import { place, heightAt, big } from './space.js?v=5';
 
@@ -39,20 +40,21 @@ try {
   const banner = document.getElementById('banner');
   const shout = (text, small = '', low = false) => { banner.innerHTML = ''; const a = document.createElement('b'), b = document.createElement('span'); a.textContent = text; b.textContent = small; banner.append(a, b); banner.classList.remove('go'); banner.classList.toggle('low', low === true); banner.classList.toggle('high', low === 'high'); void banner.offsetWidth; banner.classList.add('go'); };
 
-  // a slow machine gets the light version, once, and keeps it
-  let mode = '', crossed = false, slow = 0, seen = 0;
-  function pace(dt) {
+  // a slow machine gets a little less sharpness at a time, and only the slowest loses the glow (pace.js)
+  let mode = '', crossed = false, last = 0;
+  const pacer = createPace();
+  function pace() {
+    const t = performance.now(), dt = (t - last) / 1000; last = t;
     if (asked || quality === 'low' || document.hidden) return;
-    if (++seen < 30) return;
-    slow = slow * .96 + (dt > .024 ? .04 : 0);
-    if (slow > .7) { quality = 'low'; world.setQuality('low'); resize(); }
+    const say = pacer.frame(dt); if (!say) return;
+    if (say === 'light') { quality = 'low'; world.setQuality('low'); } else world.resize(innerWidth, innerHeight, pacer.scale);
   }
 
   const names = (await import('./space.js?v=5')).waveOf;
   window.__sudzView = {
     frame(S) {
       mode = S.mode;
-      S.quality = quality; pace(S.dt);
+      S.quality = quality; pace();
       for (const e of S.events) {
         if (e.points && e.type !== 'near' && e.type !== 'wash') pop(S, e, `+${e.points}`, e.type === 'gold' || e.big ? 'lit' : '');
         else if (e.type === 'near') pop(S, e, tell('close!'), 'near');
@@ -75,7 +77,7 @@ try {
     unlock() { sound?.unlock(); },
     mute() { setMuted(!sound?.muted); },
     duck(on) { sound?.duck(on); },
-    world, sound, get quality() { return quality; },
+    world, sound, get quality() { return quality; }, pacer,
   };
   // which band is playing: a test, so it can be changed while you play (the button, N, or Y on a pad)
   const BAND = 'sudsJack.band', bandBtn = document.getElementById('band'), LABEL = { blend: 'BLEND', electro: 'ELECTRO', surf: 'SURF' };

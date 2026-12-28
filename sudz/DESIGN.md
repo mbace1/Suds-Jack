@@ -118,3 +118,17 @@ Phrases are laid out in seconds, not depth, so they fit the jump at every speed.
 Things in the air have to be avoided too, or hammering the button would be the best
 way to play. Three bots measured it (points a minute): floor 14k, hammering 69k,
 going for the gold 114k; doing nothing is over in 28 seconds.
+
+## How it runs fast (v12)
+
+- The rules and the drawing lists take about half a millisecond a frame. The cost is in the
+  picture, so that is where the care goes: `glow.js` (few passes, no depth, one last step) and
+  `pace.js` (sharpness follows the machine; the page's size never changes).
+- `bake` in `neon.js`: each crossing of the grid is worked out once a frame into a table of
+  37 by 80, and lines look themselves up. Change `GRID` and both ways change with it.
+- `Sparks` in `lines.js`: written once at birth, flown by the shader. Never move one from here.
+- Tried and cut: an afterglow (copies of the web hid the way through) and the smaller float
+  format (slower here, and nobody could measure it on a real chip). Looked at and not used:
+  pmndrs/postprocessing whole (330 KB for one filter), three.quarks, WebGPU (25 draw calls do
+  not need it).
+- `node sudz/test/pace.mjs` plays slow machines to it.
