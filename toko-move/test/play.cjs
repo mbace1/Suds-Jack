@@ -330,12 +330,13 @@ server.listen(0, '127.0.0.1', async () => {
     // these pictures are on is the one named)
     if (mine()) {
       const M = await import(require('url').pathToFileURL(require('path').join(__dirname, '../js/moments.js')).href);
+      const PL = await import(require('url').pathToFileURL(require('path').join(__dirname, '../js/places.js')).href);   // (v6.6) and the places
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('moments')}&written`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
       const seen = await playOut(page, { maxSteps: 400 }), ms = [...seen.scenes].filter(x => x.startsWith('m-')).map(x => x.slice(2));
       const among = pool => ms.some(m => pool.includes(m)), hand = [...Object.values(M.HANDOFF_AT).flat()];
-      ok(`a run on a clear day is told in the new pictures: ${ms.length} of them (${ms.join(', ')})`, ms.length >= 4 && ms.every(m => M.MOMENTS[m]?.fmts.includes('916')));
+      ok(`a run on a clear day is told in the new pictures: ${ms.length} of them (${ms.join(', ')})`, ms.length >= 4 && ms.every(m => PL.PLACE_SCENES[`m-${m}`] || M.MOMENTS[m]?.fmts.includes('916')));
       ok('a job taken is handed over (a kiosk, a bench, or a place of its own)', among([...M.PICKUP, ...hand]));
       ok('a delivery is at a door, with a cyclist, at the bench or at a place of its own', among([...M.DELIVERY, ...hand]));
       ok('a tram boarded is a tram stop', among(M.BOARD_TRAM));

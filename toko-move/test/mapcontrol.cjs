@@ -46,10 +46,13 @@ server.listen(0, '127.0.0.1', async () => {
     const rode = await page.evaluate(() => ({ kind: window.__tm.mobility.status().kind, on: window.__tm.mobility.ride?.vehicleId }));
     ok(`a tap ON THE MAP boards the lit tram (${w.id})`, rode.kind === 'riding' && rode.on === w.id, JSON.stringify(rode));
     for (let i = 0; i < 500; i++) { if ((await page.evaluate(() => window.__tm.mobility.status().kind)) === 'getoff') break; await page.evaluate(() => window.__tm.flow.runTicks(4)); }
-    const stop = await screenOf(() => { const tm = window.__tm, st = tm.mobility.status(); if (st.kind !== 'getoff') return null; const n = tm.city.nodes.find(o => o.id === st.at), q = tm.project(n.lat, n.lon), c = document.getElementById('map'), r = c.getBoundingClientRect(); return { x: r.left + q.x * r.width / c.width, y: r.top + q.y * r.height / c.height }; });
+    const stopAt = () => screenOf(() => { const tm = window.__tm, st = tm.mobility.status(); if (st.kind !== 'getoff') return null; const n = tm.city.nodes.find(o => o.id === st.at), q = tm.project(n.lat, n.lon), c = document.getElementById('map'), r = c.getBoundingClientRect(); return { x: r.left + q.x * r.width / c.width, y: r.top + q.y * r.height / c.height }; });
+    // the map is still gliding when the tram pulls in, and on a slow machine a tap went where the stop had been
+    let stop = await stopAt(); for (let i = 0, still = 0; stop && i < 60 && still < 3; i++) { await page.waitForTimeout(120); const q = await stopAt(); still = q && Math.hypot(q.x - stop.x, q.y - stop.y) < .5 ? still + 1 : 0; stop = q || stop; }
     ok('the ride reaches the stop', !!stop);
     const before = await page.evaluate(() => { const st = window.__tm.mobility.status(); return { index: window.__tm.challenge.index, at: st.at, transfer: !!st.transfer }; });
     await page.touchscreen.tap(stop.x, stop.y); await page.waitForTimeout(500);
+    for (let i = 0; i < 30 && (await page.evaluate(() => window.__tm.mobility.status().kind)) === 'getoff'; i++) await page.waitForTimeout(100);
     const after = await page.evaluate(() => ({ index: window.__tm.challenge.index, kind: window.__tm.mobility.status().kind, from: window.__tm.challenge.currentFrom?.() }));
     // v2.57: shift 3's first job now changes trams, so the first stop can be a
     // TRANSFER — the tap still gets you off, and you are left waiting there.
