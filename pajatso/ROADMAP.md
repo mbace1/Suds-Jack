@@ -65,21 +65,45 @@ list over one bot run, `test/film.cjs` renders it. Gates: `test/slayer.mjs` and
 
 **The run (2026-12-28, "Continue")**: five vaults, one machine in each
 (`js/slayer/vault.js`, pure, saved as five numbers whenever a door is passed).
-What a machine pays goes in the bank; the bank pays the door (2,000 / 5,000 /
-10,000 / 20,000 / 50,000); what is left carries over; short means the run is
-over. Vaults 2-5 bend one number each and dye the machine (bone, teal, black,
-gold). Behind a door you take **one relic of three**, from twelve, and a relic
+What a machine pays goes in the bank; the bank pays the door (2,000 / 8,000 /
+18,000 / 36,000 / 90,000); what is left carries over; short means the run is
+over. Each vault dyes the machine and opens into **its own pachinko board**
+(below). Behind a door you take **one relic of three**, from twelve, and a relic
 only ever changes a number the machine already had. After an avalanche
 **Toko's wheel** comes down: a tap brakes it, the brake wanders by about a slice,
 it multiplies the haul by 1 (a skull), 1.5, 2, 3 or 5 and never takes any away.
 The HUD counts down what the door still wants while you win.
 
-Prices are measured (`node pajatso/test/vaults.mjs sharp|casual|heavy [runs]
-[free]`, 20 runs each at these prices): a perfect aim opens all five 17 times in
-20, a wandering one 3 in 20 and mostly falls at doors 3-4; leaning on the lever
-(24 runs, slightly cheaper late doors) never did and mostly falls at 1-3. The hoard was first "one
-bang only", which made it a coin flip: a fifth of runs missed the token there and
-got almost nothing. `new Slayer({ seed })` with no rules is the machine as it
+**The boards** (`js/slayer/boards.js`; owner, 2026-12-28: *"Yes, start on the
+pachinko boards, not sure about keeping the wheel yet"*). The lever is the same,
+the question is not, and the aim that opened the last door is wrong for the next:
+
+| vault | board | the question |
+|---|---|---|
+| 1 | `old` | a soft pull finds START in the middle |
+| 2 | `ribs` | START far right, the flap far left |
+| 3 | `well` | START at the bottom of a well, the 20 on its far rim |
+| 4 | `cart` | START rides a track: aim where it will be in two seconds |
+| 5 | `hoard` | two STARTs (the left one rare), the 20 in the middle, coins double |
+
+They keep the machine's rail, lane and thirteen columns and are otherwise their
+own layouts, built without touching `js/classic`. `node pajatso/test/boards.mjs
+[board]` sweeps the lever and names where coins stand still. Lessons: a slide
+that stops short of the wall traps a coin behind it, so slides run THROUGH the
+wall; a cup and a START closer than a coin is a jam; a stream held on the roof of
+the cart's screen ran straight into the flap and out-earned following the cart,
+until a post stood in the way; the cart rides at an even speed because a sine
+dwells at its ends, where a parked stream could wait for it.
+
+**The wheel is undecided**, so the pause menu has a switch (from the next new
+run, kept in `pajatso.koko.wheel`). Without it doors ask 0.55 and its two relics
+are not offered.
+
+Prices are measured (`node pajatso/test/vaults.mjs sharp|casual|heavy|still
+[runs] [free] [nowheel] [from=N]`): reading each board well opens all five 19
+times in 20; a wandering aim 2 in 24 and mostly falls at door 4; holding vault
+one's aim all the way 0 in 12. Without the wheel: 16 in 16, and 0 in 24.
+`new Slayer({ seed })` with no rules is the machine as it
 was, coin for coin, and the trailer depends on that.
 
 **Three games and no others** (owner, 2026-12-28: *"No fruit machines mentioned
@@ -87,8 +111,8 @@ in the plans.. it was pachinko, pajatso, and coin game"*): Pajatso, pachinko, th
 coin pusher. Variety between vaults comes from those three, never from a fourth
 kind of machine.
 
-Open: English only; the later vaults play the same three games on the same
-boards. Frame rate on a real phone is unmeasured: the page drops
+Open: English only; whether the wheel stays; the Pajatso opening and the coin
+pusher are still the same in every vault. Frame rate on a real phone is unmeasured: the page drops
 sharpness, then the glow, when frames run long (`?q=low` / `?q=high` pin it).
 
 ## 0. VALOMERKKI: the first slice, on the branch, NOT deployed

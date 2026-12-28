@@ -1,6 +1,8 @@
 // COIN SLAYER's rules, in bare node: the chain always reaches its end, aiming
 // matters, and coins are not made up on the way.
 import { Slayer, T, SPIN, WHEEL } from '../js/slayer/run.js?v=11';
+import { BOARDS, buildBoard, rideAt } from '../js/slayer/boards.js?v=11';
+import { FACE } from '../js/classic/layout.js?v=11';
 import { Vaults, VAULTS, RELICS } from '../js/slayer/vault.js?v=11';
 let pass = 0, fail = 0; const check = (n, ok, x = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${n}${x !== '' ? ` (${x})` : ''}`); };
 function run(seed, aim, on = () => {}) {
@@ -46,5 +48,24 @@ const spin = (g, tapAt = 2, on = () => {}) => { let n = 0; while (g.stage === 'w
   check('a save with a relic nobody makes any more still opens', new Vaults({ seed: 1, depth: 2, relics: ['gone', 'fuse'] }).relics.join() === 'fuse');
   const hot = new Slayer({ seed: 1, rules: new Vaults({ seed: 1, depth: 1, relics: ['hot', 'vein'] }).rules() }); hot.stage = 'avalanche'; check('HOT START and GOLD VEIN reach the machine', hot.mult === 3 && hot.payX === 6);
   check('the doors only get dearer', VAULTS.every((v, i) => !i || v.price > VAULTS[i - 1].price));
+}
+// ── the pachinko boards ──
+{
+  const used = VAULTS.map((v, i) => new Vaults({ seed: 1, depth: i }).rules().board);
+  check('five vaults, five different boards', new Set(used).size === 5 && used[0] === 'old', used.join(' '));
+  // a gap a coin can enter and not leave is a jam: every pair of loose nails
+  // is a pass apart, and no nail but a fence's own crowds a wall
+  const jams = []; for (const id of Object.keys(BOARDS)) { const L = buildBoard(id, {}), f = L.pins.filter(p => p.tag === 'field'); f.forEach(a => { for (const b of L.pins) if (a !== b && Math.hypot(a.x - b.x, a.y - b.y) - a.r - b.r < FACE.CLEAR) jams.push(`${id} ${a.x},${a.y}`); }); }
+  check('every loose nail leaves a coin room to pass', !jams.length, jams.slice(0, 3).join(' | '));
+  check('every board has a START, a flap, a jackpot and all thirteen columns', Object.keys(BOARDS).every(id => { const L = buildBoard(id, {}); return L.byId.start && L.byId.attacker && L.pockets.some(p => p.pay === 'potti') && L.pockets.filter(p => p.pot != null).length === 13; }));
+  // a whole fever on each, with that board's aim and then with the last vault's
+  const fever = (board, aim) => { let won = 0, stuck = 0; for (let s = 1; s <= 3; s++) { const g = new Slayer({ seed: s, rules: { ...T, board } }); g.stage = 'transform'; let n = 0; while (g.stage !== 'pour' && n++ < 2000) { g.aim = aim(g); g.update(1 / 30); for (const e of g.drain()) if (e.t === 'rattle') stuck++; } won += g.stage === 'pour' ? g.poured / 3 : NaN; } return { won, stuck }; };
+  const cart = g => !g.L.ride ? 0.4 : g.mult >= T.maxMult ? 0.8 : Math.max(0, Math.min(0.6, 0.31 + rideAt(g.L.ride, g.board.t + 2) * 0.0165));
+  for (const [id, aim] of [['ribs', () => 0.6], ['well', () => 0.6], ['cart', cart], ['hoard', () => 0.6]]) { const good = fever(id, aim), old = fever(id, () => 0.3); check(`${id}: the first vault’s aim is the wrong one here`, good.won > old.won * 1.3, `${good.won.toFixed(0)} against ${old.won.toFixed(0)}`); check(`${id}: nothing jams`, good.stuck + old.stuck < 12, good.stuck + old.stuck); }
+}
+{
+  const on = new Vaults({ seed: 5, depth: 1 }), off = new Vaults({ seed: 5, depth: 1, wheel: false });
+  check('without the wheel there is none, doors ask less, and no relic is about it', off.rules().wheel === null && off.price < on.price && Array.from({ length: 40 }, (_, s) => new Vaults({ seed: s, wheel: false }).offer()).flat().every(r => !RELICS[r].wheel));
+  check('and a saved run remembers which it was', new Vaults(JSON.parse(JSON.stringify(off.save()))).wheel === false && new Vaults({ seed: 1, depth: 2 }).wheel === true);
 }
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

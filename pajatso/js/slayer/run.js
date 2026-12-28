@@ -16,6 +16,7 @@ import { BOARD } from '../board.js?v=11';
 import { Pusher, PUSHER } from '../pusher.js?v=11';
 import { makeRng } from '../rng.js?v=11';
 import { Pajatso, BASE_FACE } from '../classic/game.js?v=11';
+import { buildBoard, RideBoard } from './boards.js?v=11';
 import { buildPajatso, FACE, JACKPOT, PAYS } from '../classic/layout.js?v=11';
 
 export const T = {
@@ -29,6 +30,7 @@ export const T = {
   rainGap: 0.07,
   token: { r: 2.7, z: 23.4 },
   startMult: 1, payPlus: 0, coinX: 1,
+  board: 'old',                  // which pachinko board it opens into (boards.js)
   wheel: null,                   // Toko's wheel, for a machine that has one
 };
 export const PARTS = ['chucker', 'tulips', 'windmills', 'fever', 'multiplier'];
@@ -88,7 +90,7 @@ export class Slayer extends Pajatso {
     }
     if (p.pay === 'start') {
       this.starts++;
-      const m = Math.min(this.R.maxMult, this.R.startMult + Math.floor(this.starts / this.R.perLevel));
+      const m = Math.min(this.R.maxMult, this.R.startMult + Math.floor(this.starts / (this.L.perLevel ?? this.R.perLevel)));
       const up = m > this.mult; this.mult = m;
       this.events.push({ t: 'start', x: p.x, y: p.y, mult: m, up, cup: p.id });
       return;
@@ -165,7 +167,8 @@ export class Slayer extends Pajatso {
       this.opened = true;
       const poured = this.pot.reduce((a, b) => a + b, 0);
       this.hopper += poured; this.pot.fill(0);
-      this.L = buildPajatso(FEVER_FACE); this.board.setLayout(this.L); this.board.coins.length = 0;
+      if (this.R.board === 'old') { this.L = buildPajatso(FEVER_FACE); this.board.setLayout(this.L); this.board.coins.length = 0; }
+      else { this.L = buildBoard(this.R.board, { ...FEVER_FACE }); this.board = new RideBoard(this.L, this.board.rng); }
       this.events.push({ t: 'open', poured });
     }
     if (this.t >= this.R.transform) { this.board.setAttacker(true); this.board.drain(); this.go('fever'); }

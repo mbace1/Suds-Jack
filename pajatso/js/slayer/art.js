@@ -175,6 +175,40 @@ export function reworded(paint) {
   try { return paint(); } finally { [p.fillText, p.strokeText] = was; }
 }
 
+// ── the pachinko boards (boards.js) ── each one's paint: a night of its own
+// hue, a picture that says what the board is, and every pocket labelled
+const BOARD_ART = {
+  ribs: [18, (g, u, X, Y) => { g.lineWidth = 2.1 * u; for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const y = 58 - i * 4.6, w = 20 - i * 1.6; g.beginPath(); g.moveTo(X(1.5), Y(y)); g.bezierCurveTo(X(1.5 + s * w * 0.7), Y(y + 6), X(1.5 + s * w * 1.25), Y(y + 1), X(1.5 + s * w * 0.95), Y(y - 7)); g.stroke(); } g.lineWidth = 3 * u; g.beginPath(); g.moveTo(X(1.5), Y(62)); g.lineTo(X(1.5), Y(31)); g.stroke(); }],
+  well: [196, (g, u, X, Y) => { for (let i = 0; i < 8; i++) { g.lineWidth = (0.5 + i * 0.16) * u; g.beginPath(); g.ellipse(X(6), Y(40 + i * 1.7), (4 + i * 4) * u, (1.8 + i * 1.7) * u, 0, 0, 7); g.stroke(); } }],
+  cart: [350, (g, u, X, Y) => { g.lineWidth = 1.1 * u; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(X(-24), Y(38), (14 + i * 6) * u, -Math.PI / 2, 0); g.stroke(); } }],
+  hoard: [300, (g, u, X, Y) => { const r = seeded(21); g.lineWidth = 0.3 * u; for (let i = 0; i < 150; i++) { const x = -26 + r() * 55, d = Math.abs(x - 1.5) / 28, y = 31 + r() * 22 * (0.35 + d); g.beginPath(); g.ellipse(X(x), Y(y), 1.9 * u, 0.75 * u, (r() - 0.5) * 0.7, 0, 7); g.fill(); g.stroke(); } }],
+};
+const WORTH = { one: '1', half: '2', x3: '3', potti: '20' };
+export function paintBoard(c, L, u) {
+  const g = c.getContext('2d'), X = x => (x + 31) * u, Y = y => (82 - y) * u, [hue, picture] = BOARD_ART[L.board]; g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  const v = g.createLinearGradient(0, 0, 0, Y(30)); v.addColorStop(0, `hsl(${hue},75%,13%)`); v.addColorStop(0.55, `hsl(${hue + 14},80%,30%)`); v.addColorStop(1, `hsl(${hue},80%,17%)`); g.fillStyle = v; g.fillRect(0, 0, c.width, c.height);
+  const cx = X(1.5), cy = Y(50); for (let i = 0; i < 24; i++) { g.fillStyle = i % 2 ? `hsla(${hue + 30},100%,65%,.07)` : 'rgba(0,0,0,.09)'; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 60 * u, i * P / 12, (i + 1) * P / 12); g.fill(); }
+  const r = seeded(3); for (let i = 0; i < 70; i++) { g.fillStyle = `hsla(${hue + r() * 90},100%,80%,${0.2 + r() * 0.5})`; g.beginPath(); g.arc(r() * c.width, r() * 34 * u, (0.06 + r() * 0.16) * u, 0, 7); g.fill(); }
+  g.lineCap = 'round'; g.strokeStyle = `hsla(${hue + 25},90%,72%,.2)`; g.fillStyle = `hsla(${hue + 25},80%,30%,.55)`; picture(g, u, X, Y);
+  // the lane, and the gold line that follows the rail
+  g.lineCap = 'butt'; g.strokeStyle = `hsl(${hue},70%,7%)`; g.lineWidth = 3 * u; g.beginPath(); g.arc(X(0), Y(50), 28.5 * u, P, 2 * P); g.stroke(); g.fillStyle = `hsl(${hue},70%,7%)`; g.fillRect(X(-30), Y(50), 3 * u, 46 * u);
+  g.strokeStyle = 'rgba(255,214,90,.85)'; g.lineWidth = 0.22 * u; g.beginPath(); g.arc(X(0), Y(50), 26.3 * u, P * 1.03, P * 1.97); g.stroke();
+  // the housing of the screen
+  const [hx, hy] = L.screen; g.fillStyle = '#0d0418'; g.beginPath(); for (const s of L.segs) if (s.kind === 'frame') g.lineTo(X(s.ax), Y(s.ay)); g.closePath(); g.fill(); g.strokeStyle = '#ffcf4a'; g.lineWidth = 0.4 * u; g.stroke();
+  const sign = (x, y, text, w, bg, ink, size) => { g.fillStyle = bg; g.beginPath(); g.roundRect(X(x) - w * u / 2, Y(y) - size * 0.72 * u, w * u, size * 1.44 * u, 0.4 * u); g.fill(); g.strokeStyle = ink; g.lineWidth = 0.14 * u; g.stroke(); g.fillStyle = ink; g.font = `900 ${size * u}px ${BLACK}`; g.fillText(text, X(x), Y(y) + 0.05 * u, w * u * 0.88); };
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (L.ride) { const y = L.byId.start.y - 3.5; g.strokeStyle = '#0a0410'; g.lineWidth = 1.3 * u; g.beginPath(); g.moveTo(X(L.ride.x0 - 3), Y(y)); g.lineTo(X(L.ride.x1 + 3), Y(y)); g.stroke(); g.strokeStyle = '#ffcf4a'; g.lineWidth = 0.22 * u; for (const d of [-0.6, 0.6]) { g.beginPath(); g.moveTo(X(L.ride.x0 - 3), Y(y + d)); g.lineTo(X(L.ride.x1 + 3), Y(y + d)); g.stroke(); } }
+  for (const p of L.pockets) {
+    if (p.pot != null || p.pay === 'attacker' || p.ride) continue; const gold = p.pay === 'potti', st = p.pay === 'start';
+    g.fillStyle = gold ? '#7a0030' : st ? '#04301c' : '#0b0412'; g.fillRect(X(p.x - p.w / 2), Y(p.y), p.w * u, p.depth * u);
+    if (gold) { const q = g.createRadialGradient(X(p.x), Y(p.y - 1), 0, X(p.x), Y(p.y - 1), 5 * u); q.addColorStop(0, 'rgba(255,214,60,.75)'); q.addColorStop(1, 'rgba(255,180,40,0)'); g.fillStyle = q; g.fillRect(X(p.x - 5), Y(p.y + 4), 10 * u, 10 * u); }
+    if (st) sign(p.x, p.y - p.depth - 1.2, 'START', 5.6, '#063a22', '#7dffb4', 1.3); else sign(p.x, p.y - p.depth - 1.2, WORTH[p.pay], gold ? 3.8 : 2.7, gold ? '#ffd23f' : '#1a0826', gold ? '#7a0030' : '#ffe08a', gold ? 1.7 : 1.4);
+  }
+  const a = L.byId.attacker; if (a) { const x0 = X(a.x - a.w / 2), w = a.w * u, y0 = Y(a.y - 2.3), h = 1.7 * u; g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); g.fillStyle = '#2a0014'; g.fillRect(x0, y0, w, h); g.fillStyle = '#ffcf4a'; for (let x = x0 - h; x < x0 + w; x += 1.8 * u) { g.beginPath(); g.moveTo(x, y0 + h); g.lineTo(x + 0.9 * u, y0 + h); g.lineTo(x + 0.9 * u + h, y0); g.lineTo(x + h, y0); g.fill(); } g.restore(); sign(a.x, a.y - 3.15, 'FLAP  3', Math.min(7.4, a.w - 0.6), '#7a0030', '#ffe9a0', 1.2); }
+  g.restore();
+}
+export function cartCanvas() { const [c, g] = mk(384, 128); g.fillStyle = '#063a22'; g.beginPath(); g.roundRect(6, 6, 372, 116, 26); g.fill(); g.strokeStyle = '#7dffb4'; g.lineWidth = 9; g.stroke(); g.fillStyle = '#c8ffdf'; g.font = `900 84px ${BLACK}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('START', 192, 70, 330); return c; }
+
 // ── the run of vaults ──
 // a painted thing dyed another colour, in place: every stroke of it stays.
 // Each step is a blend and what to lay over it

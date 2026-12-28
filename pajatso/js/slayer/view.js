@@ -8,6 +8,7 @@ import { PUSHER } from '../pusher.js?v=11';
 import { T } from './run.js?v=11';
 import { Post } from './post.js?v=11';
 import * as A from './art.js?v=11';
+import { PPU } from '../classic/art.js?v=11';
 import { buildWheel, buildDoor, buildHeap, WHEEL_AT, DOOR_AT } from './props.js?v=11';
 
 export const BED = { S: 1.25, X: 2, Y: -38, Z: 9 };            // the pusher, in the machine's units
@@ -203,11 +204,25 @@ export class SlayerView extends View {
   setLayout(L) {
     A.reworded(() => super.setLayout(L));
     if (L.byId.start) {                       // the opened face
-      A.nightFace(this.faceMat.map.image, this.theme?.night); this.faceMat.map.needsUpdate = true;
+      if (L.board) this.setBoard(L); else A.nightFace(this.faceMat.map.image, this.theme?.night); this.faceMat.map.needsUpdate = true;
       this.pw ??= A.makeWall(); this.pwTex ??= Object.assign(new THREE.CanvasTexture(this.pw.c), { colorSpace: THREE.SRGBColorSpace });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(57, 29), new THREE.MeshBasicMaterial({ map: this.pwTex })); m.position.set(1.5, 15.2, 0.08); this.faceGroup.add(m); this.wallScreen = m;
     } else { this.wallScreen = null; if (this.theme?.face) { A.dye(this.faceMat.map.image, this.theme.face); this.faceMat.map.needsUpdate = true; } }
     this.nails = this.faceGroup.children.find(o => o.isInstancedMesh);
+  }
+  // one of the run's own boards: its paint, where its screen hangs, and the
+  // START that rides, which the classic view knows nothing about
+  setBoard(L) {
+    A.paintBoard(this.faceMat.map.image, L, PPU);
+    this.lcdMesh.position.set(L.screen[0], L.screen[1] - 0.3, 0.06);
+    for (const m of Object.values(this.lights)) { m.map = this.bang.material.map; m.needsUpdate = true; }   // a glow, not a lit square
+    if (!L.ride) return;
+    const p = L.byId.start, G = new THREE.Group(), put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); G.add(m); return m; }, w = p.w, gold = this.mats.gold;
+    this.cartMat ??= new THREE.MeshBasicMaterial({ map: this.tex(A.cartCanvas()), transparent: true });
+    for (const s of [-1, 1]) { put(new THREE.BoxGeometry(0.35, p.depth, 2.6), gold, s * w / 2, -p.depth / 2, 1.3); const q = put(new THREE.CylinderGeometry(0.85, 0.85, 0.7, 16), gold, s * w * 0.32, -p.depth - 0.9, 1.6); q.rotation.x = Math.PI / 2; }
+    put(new THREE.BoxGeometry(w + 0.4, 0.4, 2.6), gold, 0, -p.depth, 1.3); put(new THREE.PlaneGeometry(w + 1.6, 2), this.cartMat, 0, -p.depth / 2 - 0.2, 2.9);
+    const h = put(new THREE.PlaneGeometry(w + 7, 9), new THREE.MeshBasicMaterial({ map: this.bang.material.map, color: 0x50ffa0, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 0, 0.1);
+    this.faceGroup.add(G); this.faceGroup.traverse(o => { if (o.isMesh && o.material === this.lights.start) this.cart = { G, h, p, lit: o }; });
   }
   restart(L) {
     for (const d of this.doors ?? []) this.scene.remove(d.h); this.doors = null; this.nailT = null; this.setLayout(L); this.shown = null;
@@ -338,6 +353,7 @@ export class SlayerView extends View {
     this.chute.position.x += (bx(g.chute * 20) - this.chute.position.x) * Math.min(1, real * 16); this.chute.visible = st === 'pour'; this.arrow.position.y = -4.4 - beat * 1.4;
     this.arrowMat.color.setHex(0xffd23f).multiplyScalar(1.3 + beat);
 
+    if (this.cart && g.L.ride) { this.cart.G.position.set(this.cart.p.x, this.cart.p.y, 0); this.cart.lit.position.x = this.cart.p.x; this.cart.h.material.opacity = 0.35 + 0.25 * beat + 0.6 * this.pulse; }
     // ── the wheel, the door ──
     this.wheel.update(g, dt, time, this.calm);
     if (this.paidT != null) this.paidT += real;

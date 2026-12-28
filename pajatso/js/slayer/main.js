@@ -16,7 +16,7 @@ import { PUSHER } from '../pusher.js?v=11';
 
 extend({ en: {
   kPull: 'Pull the <b>lever</b> down and let go. Every coin charges the machine, and one that pays charges it <b>twice</b>.',
-  kFever: 'Now it is <b>pachinko</b>. Slide the lever to aim the stream. A soft pull finds <b>START</b> in the middle, which raises the multiplier. A hard one reaches the <b>flap</b> on the right, which pays most often.',
+  kFever: 'Now it is <b>pachinko</b>. Slide the lever to aim the stream. <b>START</b> raises the multiplier. When it is high, go for the <b>flap</b> or the gold <b>20</b>. Every vault has a different board.',
   kPour: 'Slide a finger to aim the <b>chute</b>. Drop the coins behind <b>Toko’s token</b> and push it over the edge.',
 } });
 extend({ fi: _STR.en, ja: _STR.en });
@@ -24,7 +24,8 @@ extend({ fi: _STR.en, ja: _STR.en });
 // the run is five numbers, kept whenever a door has been gone through: a phone
 // that closes the page comes back to the same vault
 const saved = params.has('seed') ? null : store.get('pajatso.koko.run', null);
-let run = new Vaults(saved?.depth ? saved : { seed: seedFrom() }), game = run.machine(), at = 'machine';
+const wheelOn = () => store.get('pajatso.koko.wheel', true);
+let run = new Vaults(saved?.depth ? saved : { seed: seedFrom(), wheel: wheelOn() }), game = run.machine(), at = 'machine';
 const fmt = n => Math.round(n).toLocaleString('en-US'), HEAP = 110000;
 const view = new SlayerView($('gl'), game.L, { low: params.get('q') === 'low' });
 view.enter(run.depth, fmt(run.price), run.won / HEAP); if (run.depth) view.restart(game.L);
@@ -117,12 +118,14 @@ let lastHud = '', lastT = performance.now(), slowFrames = 0, frames = 0, step = 
 const pips = () => `<div class="pips" role="img" aria-label="Charge ${game.charge} of ${T.full}">${[0, 1, 2, 3, 4].map(i => `<i class="${i < game.charge ? 'on' : ''}" style="--c:${['#3a86ff', '#28e07a', '#ff3048', '#ffc52e', 'linear-gradient(90deg,#ff3a90,#ffc52e,#28e07a,#3a86ff)'][i]}"></i>`).join('')}</div>`;
 const icons = {}, icon = id => icons[id] ??= relicIcon(id).toDataURL();
 const kept = () => run.relics.length ? `<div class="kept">${run.relics.map(r => `<img src="${icon(r)}" alt="${RELICS[r].name}" title="${RELICS[r].name}: ${RELICS[r].text}">`).join('')}</div>` : '';
+// where to aim on this board; at the top of the ladder START is worth nothing
+const aims = () => { const [up, cash] = game.L.hint ?? ['<b>Soft</b> for START', '<b>Hard</b> for the flap']; return `<div class="say">${game.mult >= game.R.maxMult ? `<b>×${game.mult}, the top.</b> Now cash it:` : `${up} (now ×${game.mult})`}<br>${cash}</div>`; };
 const PAID = ['pour', 'avalanche', 'wheel', 'done'];
 function side() {
   switch (game.stage) {
     case 'charge': return `<div class="lead">CHARGE</div>${pips()}${kept()}<div class="say">${run.depth ? `<b>${run.vault.name}</b><br>${run.vault.rule}` : 'Every coin charges it. A win charges it twice.'}</div>`;
     case 'transform': return '';
-    case 'fever': return `<div class="lead">FEVER <b>${Math.ceil(game.feverLeft)}</b></div><div class="say"><b>Soft</b> for START: raises ×${game.mult}<br><b>Hard</b> for the flap: pays often</div>`;
+    case 'fever': return `<div class="lead">FEVER <b>${Math.ceil(game.feverLeft)}</b></div>${aims()}`;
     case 'pour': return `<div class="lead">${game.queue.length ? `${game.queue.length} coins to drop` : 'Push it over'}</div><div class="say">Aim behind the pink token. Get it over the edge.</div><button class="act" id="bang" ${game.shoves ? '' : 'disabled'}>BANG THE MACHINE<small>${game.shoves ? `${game.shoves} left` : 'none left'}</small></button>`;
     case 'wheel': return game.prize ? '' : game.braking ? '<div class="lead">Come on…</div>' : '<div class="tapit">STOP IT!</div>';
     case 'avalanche': return '<div class="tapit">TAP! TAP! TAP!</div>';
@@ -194,11 +197,13 @@ function showSlain() {
   play('final'); show('slain', true); $('more').focus({ preventScroll: true });
 }
 function seat() {
-  at = 'machine'; game = run.machine(); view.enter(run.depth, fmt(run.price), run.won / HEAP); view.restart(game.L);
+  at = 'machine'; wheelWords(); game = run.machine(); view.enter(run.depth, fmt(run.price), run.won / HEAP); view.restart(game.L);
   for (const id of ['end', 'paused', 'pick', 'slain']) show(id, false); table.st.paused = false; table.st.power = 0; lastHud = '';
 }
 function announce() { table.toast(`VAULT ${run.depth + 1}`, `${run.vault.name}<br>the door wants ${fmt(run.price)}`, 'neon', 2300); }
-function fresh() { store.set('pajatso.koko.run', null); run = new Vaults({ seed: params.has('seed') ? Number(params.get('seed')) : Date.now() % 1e9 }); seat(); announce(); }
+function fresh() { store.set('pajatso.koko.run', null); run = new Vaults({ seed: params.has('seed') ? Number(params.get('seed')) : Date.now() % 1e9, wheel: wheelOn() }); seat(); announce(); }
+const wheelWords = () => { $('wheelSw').textContent = `TOKO’S WHEEL: ${wheelOn() ? 'ON' : 'OFF'}`; $('wheelSw').setAttribute('aria-pressed', String(wheelOn())); $('wheelNote').hidden = wheelOn() === run.wheel; };
+$('wheelSw').addEventListener('click', () => { store.set('pajatso.koko.wheel', !wheelOn()); wheelWords(); }); wheelWords();
 $('again').addEventListener('click', onward); $('more').addEventListener('click', fresh); $('restart').addEventListener('click', fresh);
 if (run.depth) { $('start').textContent = `GO ON · VAULT ${run.depth + 1}`; show('anew', true); $('anew').addEventListener('click', () => { fresh(); $('start').click(); }); }
 
@@ -209,6 +214,6 @@ window.__cs = {
     pull: p => game.pull(p),
     advance(s) { for (let x = 0; x < s; x += 1 / 30) table.advance(1 / 30); },
     skip(stage) { let n = 0; while (game.stage !== stage && n++ < 9000) { if (game.canPull) game.pull(0.3); if (game.stage === 'pour') { game.steer(game.token.x / 20); if (game.waitT > 1.5) game.shove(); } if (game.stage === 'wheel') game.tap(); table.advance(1 / 30); } return game.stage; },
-    vault(depth, relics = [], bank = 0) { run = new Vaults({ seed: run.seed, depth, relics, bank }); seat(); return run.rules(); },
+    vault(depth, relics = [], bank = 0) { run = new Vaults({ seed: run.seed, depth, relics, bank, wheel: run.wheel }); seat(); return run.rules(); },
   },
 };

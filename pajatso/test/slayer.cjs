@@ -59,6 +59,14 @@ const check = (n, ok, x = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'ok
   await p.click('#again'); await p.waitForTimeout(300); check('and a new run starts at the first vault', await p.evaluate(() => __cs.at === 'machine' && __cs.run.depth === 0 && __cs.run.bank === 0));
   await p.evaluate(() => { __cs.debug.vault(4, ['fuse'], 90000); __cs.game.stage = 'pour'; __cs.game.total = 10; __cs.game.finishRun(); __cs.debug.advance(3); }); await p.waitForSelector('#end:not([hidden])', { timeout: 20000 }); await p.click('#again'); await p.evaluate(() => __cs.debug.advance(5));
   await p.waitForSelector('#slain:not([hidden])', { timeout: 20000 }); check('the fifth door is the end of it', await p.evaluate(() => __cs.at === 'slain')); await shot('10slain');
+  await p.click('#slain .big'); await p.waitForTimeout(300);
+  for (const [d, name] of [[1, 'ribs'], [2, 'well'], [3, 'cart'], [4, 'hoard']]) {
+    await p.evaluate(d => { __cs.debug.vault(d, [], 0); __cs.debug.skip('fever'); __cs.debug.advance(1); }, d);
+    check(`vault ${d + 1} opens on its own board, the screen in its place`, await p.evaluate(n => __cs.game.L.board === n && Math.abs(__cs.view.lcdMesh.position.x - __cs.game.L.screen[0]) < 0.01, name)); await shot(`11${name}`);
+    if (d === 3) check('and its START rides, with its light', await p.evaluate(() => { const c = __cs.view.cart, x = c.G.position.x; __cs.debug.advance(1); return new Promise(r => setTimeout(() => r(Math.abs(c.G.position.x - x) > 2 && c.lit.position.x === c.G.position.x), 600)); }));
+  }
+  await p.click('#pause'); await p.locator('#wheelSw').tap(); check('Toko’s wheel can be switched off, from the next run', await p.evaluate(() => /OFF/.test(document.querySelector('#wheelSw').textContent) && !document.querySelector('#wheelNote').hidden && __cs.run.wheel)); await shot('12menu');
+  await p.locator('#restart').tap(); await p.waitForTimeout(400); check('and then there is none', await p.evaluate(() => __cs.run.wheel === false && __cs.game.R.wheel === null && document.querySelector('#wheelNote').hidden));
   check('nothing overflows sideways', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); check('no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close(); server.close(); console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(String(e).slice(0, 700)); process.exit(1); });
