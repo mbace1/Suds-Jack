@@ -65,6 +65,9 @@ async function boot(browser, { reduced = false } = {}) {
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(BASE + '/turf/');
   await page.locator('#titleStart:not([disabled])').waitFor();
+  // The Backlot, by name: its plate's centre sits far from the board's, which is
+  // the slip the control has to show. On The Yard the two nearly coincide.
+  await page.evaluate(() => __turf.setSequenceIndex(__turf.sequence().ids.indexOf('backlot')));
   await page.locator('#titleStart').click();
   await page.waitForFunction(() => window.__turf && __turf.state && __turf.state());
   await page.waitForTimeout(700);

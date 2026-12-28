@@ -6,7 +6,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   async function activate(selector){const el=page.locator(selector).first();if(mode==='keyboard'){await el.focus();await page.keyboard.press('Enter');}else await el.tap();}
   await page.goto((process.env.TURF_BASE_URL||'http://127.0.0.1:8767')+'/turf/');
-  await page.locator('#titleStart:not([disabled])').waitFor();await activate('#titleStart');
+  await page.locator('#titleStart:not([disabled])').waitFor();
+  // The Backlot, by name: this walks reload and overwatch, and p1 there carries
+  // a pistol. The Yard, which opens the run since v47, has no gun on its crew.
+  const start=await page.evaluate(()=>{const i=__turf.sequence().ids.indexOf('backlot');__turf.setSequenceIndex(i);return i;});
+  await activate('#titleStart');
   await page.waitForFunction(()=>window.__turf.state());
   if(mode==='touch') await page.evaluate(()=>document.addEventListener('touchstart',e=>e.preventDefault(),{capture:true,passive:false}));
   // Debug state is SETUP only. Every action below uses a production control.
@@ -63,7 +67,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   assert.match(text,/^TURF v\d+ — session reading/);
   assert(await page.locator('.offerBtn').count(),'victory must expose actual skill choices');
   for(let guard=0;await page.locator('.offerBtn').count();guard++){assert(guard<12);await activate('.offerBtn');}
-  await activate('#resultAgain');assert.equal(await page.evaluate(()=>__turf.sequence().index),1);
+  await activate('#resultAgain');assert.equal(await page.evaluate(()=>__turf.sequence().index),start+1);
   // A loss must allow a fresh run, without retaining the prior encounter.
   await page.evaluate(()=>{__turf.state().units.filter(u=>u.faction==='player').forEach(u=>u.hp=0);});
   await activate('#endTurnBtn');await page.locator('#result:not([hidden])').waitFor();

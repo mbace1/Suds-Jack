@@ -2620,6 +2620,20 @@ check('every voice the spec names actually exists in the kit', () => {
 
 for (const enc of ENCOUNTERS) playthrough(enc, 42);
 
+// v47: the first fight is the one everybody sees, so it is the one where
+// everybody has their own drawings.
+check('the run opens on The Yard, and everybody in it is drawn', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'js/main.js'), 'utf8');
+  const order = [...src.match(/const SEQUENCE = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  assert.deepEqual([...order].sort(), ENCOUNTERS.map(e => e.id).sort(), 'every fight is in the run, once');
+  assert.equal(order[0], 'the-yard');
+  const yard = ENCOUNTERS.find(e => e.id === 'the-yard');
+  const people = [...yard.playerSpawns.map(p => p.unit), ...yard.enemySpawns.map(p => p.enemy)];
+  for (const id of new Set(people)) {
+    assert.ok(id === 'vex' || fs.existsSync(path.join(ROOT, `art-src/sprites/cast/drawn/${id}/drawn.json`)), `${id} has no drawings`);
+  }
+});
+
 check('a fight opens with everybody facing the person nearest to fight', () => {
   const units = [
     { uid: 'p0', defId: 'reed', faction: 'player', x: 6, y: 8, hp: 9 }, { uid: 'e0', defId: 'grunt_milo', faction: 'enemy', x: 6, y: 1, hp: 6 },
