@@ -40,15 +40,15 @@ game's own night title picture.
 believable. It is small and in the background, so you might only see it the second time. Never blood,
 weapons, drugs, police or a body. If one doesn't work in the picture, leave it out and say so.
 
-Paint in this order: it is how often each one comes up at night. **Do the first three, then stop for the
-owner's yes.**
+Paint in this order: it is how often each one comes up at night. The first three are done and
+approved (2026-12-28), and they are in the game. **Go on with the other 21, all of them.**
 
 | | id | where the light comes from | the odd thing |
 |---|---|---|---|
 | 1 | `rautatientori` | the round lamps the stone men hold, and the doors | one of the lamps is out |
 | 2 | `ruoholahti` | Riikka's open shop door, mirrored in the black canal | the water mirrors one lit window more than the house has |
 | 3 | `senaatintori` | the lamps round the statue, and the cathedral lit softly from below | a gull stands on the statue's head, looking straight at you |
-| | *stop here for the owner's yes* | | |
+| | ***approved by the owner, 2026-12-28.** Go on with 4 to 24* | | |
 | 4 | `walk` | two street lamps, with the courier between them | the courier has two shadows, and one is a bit too long |
 | 5 | `lasipalatsi` | the round skylights glow from underneath, like eyes | somebody's shadow inside one of them |
 | 6 | `kamppi` | one lamp, and a thin line of light round the chapel's door | the door is open by a hand's width |
