@@ -232,6 +232,16 @@ export function facingFor(dgx, dgy) {
   return { mirror: (dgx - dgy) < 0, back: (dgx + dgy) < 0 };
 }
 
+export function nearestFoe(units, u) {
+  let best = null, far = Infinity;
+  for (const o of units) {
+    if (o.hp <= 0 || o.faction === u.faction || o.faction === 'objective') continue;
+    const d = Math.abs(o.x - u.x) + Math.abs(o.y - u.y);
+    if (d < far) { far = d; best = o; }
+  }
+  return best;
+}
+
 // onEvent fires once per log entry, in order, as sync() reads it. Audio hangs
 // off this rather than walking state.log itself: two independent cursors over
 // the same list is two chances to double-fire or skip, and they would drift
@@ -274,6 +284,9 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
   let punch = 0, punchAt_ = 0;
   // uid → { prefix, body, clip, i, startedAt, mirror, back }
   const live = new Map();
+  // uid -> which way somebody stands before they have done anything: toward
+  // the nearest person they are here to fight, not toward the camera.
+  const stance = new Map();
   // Where each unit stood last time we looked, and with how much health. The
   // move log records the DESTINATION and combat.js has already moved the unit
   // by the time we read it, so neither is recoverable from state.
@@ -311,11 +324,12 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
       clip: clipName,
       i: 0,
       startedAt: at,
-      mirror: facing ? facing.mirror : (prev ? prev.mirror : unit.faction !== 'player'),
-      back: facing ? facing.back : (prev ? prev.back : false),
+      ...(facing || prev ? { mirror: (facing || prev).mirror, back: (facing || prev).back } : stanceOf(unit)),
     });
     start();
   }
+
+  const stanceOf = unit => stance.get(unit.uid) || { mirror: unit.faction !== 'player', back: false };
 
   function cue(at, fn) { cues.push({ at, fn }); start(); }
   const free = uid => Math.max(now(), busy.get(uid) || 0);
@@ -339,6 +353,11 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
     // A fresh encounter resets the log — rewind rather than reading garbage
     // off the end of a shorter array.
     if (log.length < cursor) { reset(); }
+    for (const u of state.units) {
+      if (stance.has(u.uid) || u.faction === 'objective') continue;
+      const foe = nearestFoe(state.units, u);
+      if (foe) stance.set(u.uid, facingFor(foe.x - u.x, foe.y - u.y));
+    }
     let swing = null;   // the last blow, so a Cleave is one swing and not three
     for (; cursor < log.length; cursor++) {
       const e = log[cursor];
@@ -551,7 +570,7 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
 
   function reset() {
     cursor = 0;
-    for (const m of [live, lastPos, lastHp, tweens, flashes, hurts, busy]) m.clear();
+    for (const m of [live, stance, lastPos, lastHp, tweens, flashes, hurts, busy]) m.clear();
     floats.length = cues.length = fx.length = 0;
   }
 
@@ -583,7 +602,7 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
         // Off step with one another, or a row of six breathes like a choir.
         const ms = clip === 'idle' ? now() + hashUid(unit.uid) % 960 : now() - a.startedAt;
         const f = frameAt(clip, ms) || frameAt('idle', 0);
-        return { body, col: f.col, low: f.low, row: a && a.back ? 1 : 0, mirror: a ? a.mirror : unit.faction !== 'player' };
+        return { body, col: f.col, low: f.low, row: (a || stanceOf(unit)).back ? 1 : 0, mirror: (a || stanceOf(unit)).mirror };
       }
       const prefix = prefixFor(unit);
       if (!prefix) return null;

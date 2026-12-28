@@ -304,6 +304,14 @@
   #result h1.win { color: #5ad1a8; }
   #result h1.lose { color: #e0453a; }
 
+  /* A phone held sideways: the board is wide and short, so the controls go
+     beside it. Under it they left the board a third of the screen. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) min(300px, 38vw); }
+    #topbar { grid-column: 1 / -1; }
+    #bottombar { grid-column: 2; grid-row: 2; overflow-y: auto; max-height: none; }
+    #stage { grid-column: 1; grid-row: 2; }
+  }
   @media (max-width: 640px) {
     #topbar { font-size: 12px; }
     .unitBtn { min-width: 74px; font-size: 12px; }
@@ -371,7 +379,7 @@
     <button id="resultAgain" class="bigBtn">Run It Back</button>
   </div>
 
-  <script type="module" src="js/main.js?v=49"></script>
+  <script type="module" src="js/main.js?v=50"></script>
   <script type="module" src="../hub/shell.js?v=43"></script>
 </body>
 </html>

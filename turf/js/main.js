@@ -12,7 +12,7 @@ import { computeLayout, render, toScreen, SUPERSAMPLE, TILE_W, TILE_H, SPRITE_H,
   setFigureLook, getFigureLook, FIGURE_LOOKS } from './render.js?v=32';
 import { createCamera, MIN_TILE_W } from './camera.js?v=5';
 import { createInputHandler } from './input.js?v=24';
-import { createAnimator } from './anim.js?v=12';
+import { createAnimator } from './anim.js?v=13';
 import { BODY_SHEETS } from './bodies.js?v=1';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
@@ -281,20 +281,48 @@ const ZOOM_MIN = 0.7, ZOOM_MAX = 2.6;
 // deliver legibly, and when those two disagree the owner has now said twice
 // which way to go. Zoom out is one tap away and it remembers.
 const ZOOM_DEFAULT = 1.35;
-let userZoom = ZOOM_DEFAULT;
+// How far the opening shot may back out to get everybody in. Below this a
+// phone would be showing everyone and nobody could read them.
+const ZOOM_OPENING = 0.8;
+let userZoom = ZOOM_DEFAULT, zoomChosen = false;
 try {
   const saved = parseFloat(localStorage.getItem(ZOOM_KEY));
-  if (Number.isFinite(saved)) userZoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, saved));
+  if (Number.isFinite(saved)) zoomChosen = true, userZoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, saved));
 } catch { /* private mode: the default is fine */ }
 
 function setZoom(z, animate = false) {
   const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
   if (Math.abs(next - userZoom) < 0.001) return;
-  userZoom = next;
+  userZoom = next; zoomChosen = true;
   try { localStorage.setItem(ZOOM_KEY, String(userZoom)); } catch { /* ignore */ }
   fitCanvas();
   focusCamera(animate);
   updateZoomUi();
+}
+// The box around everybody standing, plus whatever the mission is about, in
+// board pixels: heads and name plates above, feet and tile below.
+function castBox() {
+  const pts = state.units.filter(u => u.hp > 0).map(u => toScreen(layout, u.x, u.y));
+  for (const k of state.extract) { const [x, y] = k.split(',').map(Number); pts.push(toScreen(layout, x, y)); }
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const x0 = Math.min(...xs) - TILE_W * 0.6, x1 = Math.max(...xs) + TILE_W * 0.6;
+  const y0 = Math.min(...ys) - SPRITE_H - 10, y1 = Math.max(...ys) + TILE_H * 0.7;
+  return { w: x1 - x0, h: y1 - y0, x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+}
+// A fight opens with every rival on screen, as far as the figures stay
+// readable. Not for a player who has set a zoom: that number is theirs.
+// Answers whether everybody made it in.
+function frameOpening() {
+  const box = castBox();
+  const fits = Math.min((stage.clientWidth - 12) / box.w, (stage.clientHeight - 12) / box.h);
+  if (!zoomChosen) {
+    const floored = Math.max(Math.min((stage.clientWidth - 8) / layout.width, (stage.clientHeight - 8) / layout.height), MIN_TILE_W / TILE_W);
+    userZoom = Math.min(ZOOM_DEFAULT, Math.max(ZOOM_OPENING, fits / floored));
+    fitCanvas(); updateZoomUi();
+  }
+  if (cssScale > fits + 0.05) return false;
+  camera.centerOn(box.x, box.y, false);
+  return true;
 }
 function updateZoomUi() {
   if (zoomOut) zoomOut.disabled = userZoom <= ZOOM_MIN + 0.001;
@@ -514,7 +542,7 @@ function boot(seed) {
   // showed the pads sitting off the edge of the screen on the very frame the
   // player is told to go and stand on them.
   const crew = state.units.filter(u => u.faction === 'player');
-  if (crew.length) {
+  if (!frameOpening() && crew.length) {
     const pts = crew.map(u => ({ x: u.x, y: u.y }));
     for (const k of state.extract) {
       const [x, y] = k.split(',').map(Number);
