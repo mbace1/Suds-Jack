@@ -77,3 +77,32 @@ Latest brief (commit 2f6ea4a) uses the matching resident in each place and reuse
 - HSL GTFS Dec 23: Kauppatori 1030425 (60.167643, 24.952292), tram street at boundary; scene is pedestrian market aisle, not tram platform, open walkable route and clear stone quay edge. Anneli follows approved original station character (silver ponytail, sage coat, navy pants, brown bag), no gift handoff.
 
 All four are original stylized illustration plates, not exact photographic tracings. The road/rail and crossing continuity gate was independently checked with full-frame and actual phone/wide crops; no invented roads or crossings in these pedestrian scenes. Characters stand on genuine plausible pedestrian surfaces.
+
+## 28 Dec batch 3 — harbour and south Helsinki
+
+### Katajanokka / Anneli
+- [City service map, Uspenski Cathedral](https://palvelukartta.hel.fi/en/unit/20470), [City Museum district photographs and history](https://www.hel.fi/hel2/kaumuseo/kuvapolut/Katajanokka/index.html): red brick cathedral, gold cupolas, park/canal context.
+- [Street-level canal photograph](https://commons.wikimedia.org/wiki/Category:Katajanokka_canal) and [rock and cathedral reference](https://commons.wikimedia.org/wiki/File:Cathedral_in_Helsinki.jpg): rough granite hill, water, quay path and old brick warehouse. Reference photos not copied or distributed.
+- [Helsinki tram-stop historical photo guide, Katajanokan puisto](https://www.hel.fi/hel2/hkl/pysakkikirja/HKL_Pysakkiopas_digi_150dpi.pdf#page=52): tram route changed away from park; track corridor not inside the pedestrian quay scene.
+- HSL GTFS Dec 23: nearby Tove Janssonin p. 1080401 and 1080403 (60.16744/60.16740,24.96298/24.96286). Illustrative post-stop arrival on the quay pedestrian approach, not the stop platform itself. Pavement follows canal edge and brick frontage, no invented crossing/road.
+
+### Olympiaterminaali / Mirja
+- [Port of Helsinki, terminal and exterior](https://www.portofhelsinki.fi/en/passengers/passenger-terminals/olympia-terminal/), [70th anniversary and architectural history](https://www.portofhelsinki.fi/en/kaija/topical/refurbished-olympia-terminal-turns-70/): 1952 listed terminal, low rectangular brick façade.
+- [MyHelsinki terminal photo](https://www.myhelsinki.fi/places/olympic-terminal/): ground-level terminal frontage, passengers, ferry behind building; [port shipping company](https://www.portofhelsinki.fi/en/passengers/passenger-terminals/olympia-terminal/shipping-company-olympia-terminal/): Stockholm vessels Serenade and Symphony.
+- [Official transport connections](https://www.portofhelsinki.fi/en/passengers/passenger-terminals/olympia-terminal/connections-olympia-terminal/); HSL GTFS Dec 23: 1090415 and 1090416 (60.161506/60.161601,24.956318/24.956455).
+- Arrival scene on terminal pedestrian walk, water and railing on right, ferry behind low 1952 terminal. No vehicle lane invented in the walkway, no legible branding. Recent port works mean this is a stylized normal-day view, not a survey of temporary routing.
+
+### Länsiterminaali / Mirja
+- [Port of Helsinki, West Terminal 2](https://www.portofhelsinki.fi/en/passengers/passenger-terminals/west-terminal-2/) and [official connections](https://www.portofhelsinki.fi/en/passengers/passenger-terminals/west-terminal-2/connections-west-terminal-2/): glass terminal, Tallink/Eckerö vessels, adjacent Atlantinkatu public transport and escort areas.
+- [Contemporary photo of entrance before ferry boarding](https://saoriinistanbul.hatenablog.com/entry/2025/07/25/060000) and [stop/terminal perspective](https://mindtrip.ai/attraction/helsinki-finland/west-terminal-2/at-84S9Ehm3): angular aluminum eaves, sloping roof and glass curtain wall, paved public access and docked ferry beside terminal. HSL GTFS Dec 23: 1203416/1203418 (60.150964/60.151137,24.915803/24.916254).
+- Corrected forecourt to pedestrian paving rather than an invented vehicle road that visually terminated at doors. Street/rail corridor remains out of shot; ferry in port beyond passenger barrier. No fake platform or crossing.
+
+### Eira / Jari
+- [Eira Hospital official history](https://www.eiransairaala.fi/en/about-eira/history-of-eira): Lars Sonck historic Jugend building. [Official access and location](https://www.eiransairaala.fi/fi/asiointi/ajan-varaaminen-ja-asiointi): corner of Laivurinkatu and Tehtaankatu, tram stop Eiran sairaala.
+- [Simo Räsänen June 2021 street photograph](https://commons.wikimedia.org/wiki/File:Eira_Hospital_at_Tehtaankatu_and_Laivurinkatu_in_Ullanlinna,_Helsinki,_Finland,_2021_June.jpg) and [hospital's own exterior photo](https://www.eiransairaala.fi/fi/asiointi): ochre facade, steep tiled roofs, granite street-level base, actual curving rail corridor. [City street accessibility report](https://www.hel.fi/static/hkr/helsinkikaikille/alueelliset/etelaiset.htm): actual mosaic paving by hospital, Tehtaankatu/Laivurinkatu junction.
+- HSL GTFS Dec 23: 1060404 (60.158670,24.941540). Historic corner building and distinct sidewalk with real street context, no rails ending in a building; Jari retains baby sling.
+
+### Hietalahti / Kaarlo
+- [City Market Square profile](https://tpr.hel.fi/TPRalusta/en/notification/info/734/), [City street market site plan](https://www.hel.fi/static/kymp/luvat-ja-tilat/liikkuva-myynti/liikkuva-myynti-kartta-eng.pdf#page=13), [Hall profile](https://tpr.hel.fi/TPRalusta/notification/info/2203/): flea market, Bulevardi end, defined square boundaries and outdoor terrace.
+- [Modern hall facade photo](https://toimitilat.kauppalehti.fi/Description/258033048) and [market square photographs](https://commons.wikimedia.org/wiki/Category:Hietalahdentori): pale green pitched roof, brick-and-cream tall pointed windows, tables and clothes racks. HSL GTFS Dec 23: 1040441/1050432 (60.162583/60.162237,24.931835/24.931177).
+- Interior of open flea market, aisle leads to market hall doors; road/rail around square not invented between stalls. Kaarlo has paint-stained hands and apron. Hall distinct from Hakaniemi.
