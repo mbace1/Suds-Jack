@@ -14,10 +14,10 @@
 // Nothing here can hurt him, and nothing stays shut if he misses it. The lamps
 // change half a second apart, eased, so it never flashes.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=91';
-import { craftMat, craftBox } from './craft.js?v=91';
-import { buildLamp } from './light.js?v=91';
-import { arrowCard } from './gizmos.js?v=91';
+import { PAL, mix } from './palette.js?v=92';
+import { craftMat, craftBox } from './craft.js?v=92';
+import { buildLamp } from './light.js?v=92';
+import { arrowCard } from './gizmos.js?v=92';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -282,7 +282,7 @@ export class Button {
       this.arrow.position.set(0, 2.15 + beat * 0.35, 0.1); this.glow.material.opacity = 0.26 + beat * 0.14;
       const on = !w.riding && Math.abs(w.x - this.x) < 1 + w.hw && w.grounded && Math.abs(w.y - top) < 0.12;
       // sailed clean over it? Then it goes down by itself: nothing here is a lock
-      if (!on && w.x < this.x + 3.2) return;
+      if (!on && Math.max(w.x, w.other ? w.other.x : -1e9) < this.x + 3.2) return;
       this.down = true; this.t = 0; this.level.clearRow(this.def.c, this.def.c + 1, this.def.cy);
       if (on) w.player.bounce();
       w.audio.stomp(); w.audio.thunk(); w.shake(1.1); w.magic.nudge(this.x, 9, 1); w.paper(this.x, top + 0.6, 60, 0.9);
