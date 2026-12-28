@@ -8,8 +8,8 @@
 // It never turns round. It backs up. A basket on the end of an arm that swung
 // through the picture every time he changed his mind would be a hazard.
 import * as THREE from 'three';
-import { Excavator } from './excavator.js?v=88';
-import { PICK } from './parts.js?v=88';
+import { Excavator } from './excavator.js?v=89';
+import { PICK } from './parts.js?v=89';
 
 const HW = 1.75, BW = 0.62, KID = 1.75;
 
@@ -26,7 +26,7 @@ export class Truck extends Excavator {
   // drive, as far as the first thing in the way of any of these boxes
   roll(dt, drive, boxes = [this.body()]) {
     const L = this.level;
-    this.vx += (drive * PICK.top - this.vx) * Math.min(1, 5 * dt);
+    this.vx += (drive * (this.pace || PICK.top) - this.vx) * Math.min(1, 5 * dt);
     if (Math.abs(this.vx) < 0.02 && !drive) this.vx = 0;
     const want = this.vx * dt; let dx = want; this.blocked = 0;
     for (const b of boxes) {
