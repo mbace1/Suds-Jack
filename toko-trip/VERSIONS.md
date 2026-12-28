@@ -12,6 +12,8 @@ and you can watch it arrive.
 - Between breezes it is still and silent, as it was. Each comes a little less
   often than before, 40 to 74 seconds apart.
 - What you hear in a palm is the wind that has reached that palm.
+- **Drawing in the sand works properly.** The sand kept every line, but after the
+  first moment only a scrap of a long drawing was ever shown.
 
 ## v35 — 2026-12-28
 

@@ -12,6 +12,7 @@ const { uniform, texture } = THREE.TSL;
 
 const SN = 512, SW = 17.92, SD = SW / SN, STALL = 0.045;     // 3.5 cm to a cell; height at full scale
 const WN = 128, WW = 10.88, WD = WW / WN, WTALL = 0.05, SPEED = 0.75, SPONGE = 9;
+const TILE = 64;           // the picture is sent in squares, a few a frame, and only the ones that changed
 const byte = v => v <= 0 ? 0 : v >= 1 ? 255 : (v * 255 + 0.5) | 0;
 const flat = N => { const d = new Uint8Array(N * N * 4).fill(128); for (let i = 3; i < d.length; i += 4) d[i] = 255; return d; };
 const picture = (d, N) => { const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
@@ -19,12 +20,12 @@ const picture = (d, N) => { const t = new THREE.DataTexture(d, N, N, THREE.RGBAF
 /** height(x, z) the ground; late(x, z) how late the wave is there; reachAt(t, x, z) how far it runs up. */
 export function createTouch({ height, late, middle }) {
   // ---- sand ----------------------------------------------------------------------------
-  const X0 = middle[0] - SW / 2, Z0 = middle[1] - SW / 2, S = new Float32Array(SN * SN), live = new Uint8Array(SN), sd = flat(SN), src = picture(sd, SN), sandT = picture(sd, SN);
+  const X0 = middle[0] - SW / 2, Z0 = middle[1] - SW / 2, S = new Float32Array(SN * SN), live = new Uint8Array(SN), sandT = picture(flat(SN), SN), td = flat(TILE), tileT = picture(td, TILE), NT = SN / TILE, due = new Set();
   const G = new Float32Array(SN * SN), L = new Float32Array(64 * 64);
   for (let j = 0, k = 0; j < SN; j++) for (let i = 0; i < SN; i++, k++) G[k] = height(X0 + (i + 0.5) * SD, Z0 + (j + 0.5) * SD);
   for (let j = 0, k = 0; j < 64; j++) for (let i = 0; i < 64; i++, k++) L[k] = late(X0 + (i + 0.5) * SW / 64, Z0 + (j + 0.5) * SW / 64);
-  let ax = SN, ay = SN, bx = -1, by = -1, row = 0, clock = 0, blown = 0, cycle = 0, marks = 0;
-  const soil = (a, b, c, d) => { ax = Math.min(ax, a); ay = Math.min(ay, b); bx = Math.max(bx, c); by = Math.max(by, d); };
+  let row = 0, clock = 0, blown = 0, cycle = 0, marks = 0;
+  const soil = (a, b, c, d) => { for (let j = Math.max(0, b) / TILE | 0; j <= Math.min(SN - 1, d) / TILE; j++) for (let i = Math.max(0, a) / TILE | 0; i <= Math.min(SN - 1, c) / TILE; i++) due.add(j * NT + i); };
   // shape(u, v): -1 … 0 in the hollow, above 0 in the rim. Deeper wins in the hollow, so going over a line twice does not dig a well.
   function stamp(x, z, half, depth, shape) {
     const ci = (x - X0) / SD - 0.5, cj = (z - Z0) / SD - 0.5, m = half / SD, a = Math.max(1, Math.ceil(ci - m)), b = Math.min(SN - 2, Math.floor(ci + m)), c = Math.max(1, Math.ceil(cj - m)), d = Math.min(SN - 2, Math.floor(cj + m));
@@ -37,11 +38,12 @@ export function createTouch({ height, late, middle }) {
   const foot = (yaw, side) => { const s = Math.sin(yaw), c = Math.cos(yaw); return (u, v) => { const f = u * s + v * c, w = (u * c - v * s) * side;
     const e = (a, b, ra, rb, k) => { const q = Math.hypot((f - a) / ra, (w - b) / rb); return q < 1 ? (q * q - 1) * k : q < 1.5 ? 0.22 * k * Math.sin((q - 1) / 0.5 * Math.PI) : 0; };
     const A = e(-0.095, 0, 0.066, 0.052, 1), B = e(0.062, 0.004, 0.098, 0.066, 0.92), C = e(-0.015, -0.012, 0.08, 0.040, 0.55), lo = Math.min(A, B, C); return lo < 0 ? lo : Math.max(A, B, C); }; };
-  function bake(a, b, c, d) {
-    for (let j = b; j <= d; j++) for (let i = a; i <= c; i++) { const k = j * SN + i, l = S[k - (i > 0)], r = S[k + (i < SN - 1)], u = S[k - (j > 0 ? SN : 0)], w = S[k + (j < SN - 1 ? SN : 0)];
-      sd[k * 4] = byte((l - r) / (2 * SD) * 0.5 + 0.502); sd[k * 4 + 1] = byte((u - w) / (2 * SD) * 0.5 + 0.502); sd[k * 4 + 2] = byte(S[k] / STALL * 0.5 + 0.502); }
+  function bake(tx, ty) {
+    for (let j = 0, o = 0; j < TILE; j++) for (let i = 0; i < TILE; i++, o += 4) { const x = tx + i, y = ty + j, k = y * SN + x, l = S[k - (x > 0)], r = S[k + (x < SN - 1)], u = S[k - (y > 0 ? SN : 0)], w = S[k + (y < SN - 1 ? SN : 0)];
+      td[o] = byte((l - r) / (2 * SD) * 0.5 + 0.502); td[o + 1] = byte((u - w) / (2 * SD) * 0.5 + 0.502); td[o + 2] = byte(S[k] / STALL * 0.5 + 0.502); }
+    tileT.needsUpdate = true;
   }
-  const box = new THREE.Box2(), at = new THREE.Vector2();
+  const at = new THREE.Vector2();
   function wash(dt, sea, runUp) {
     clock += dt; blown += dt; const n = 40;
     for (let r = 0; r < n; r++) {
@@ -86,7 +88,7 @@ export function createTouch({ height, late, middle }) {
     // for the shaders: xy slope against you, z height, -1 … 1
     sand: p => texture(sandT, p.sub(THREE.TSL.vec2(X0, Z0)).div(SW)).rgb.sub(128 / 255).mul(2),
     water: p => texture(waterT, p.sub(at0).div(WW)).rgb.sub(128 / 255).mul(THREE.TSL.vec3(0.8, 0.8, 2)),
-    get state() { return { awake, marks, live: live.reduce((a, b) => a + b, 0), lines: lines.size }; },
+    sandT, get state() { return { awake, due: due.size, marks, live: live.reduce((a, b) => a + b, 0), lines: lines.size }; },
     heightAt(x, z) { const i = Math.floor((x - X0) / SD), j = Math.floor((z - Z0) / SD); return i < 0 || j < 0 || i >= SN || j >= SN ? 0 : S[j * SN + i]; },
     waveAt(x, z) { const i = Math.floor((x - wx) / WD), j = Math.floor((z - wz) / WD); return !awake || i < 0 || j < 0 || i >= WN || j >= WN ? 0 : H[j * WN + i]; },
     /** one more point of the line `id` is drawing; returns how far it went */
@@ -104,8 +106,9 @@ export function createTouch({ height, late, middle }) {
     rest: id => lines.delete('w' + id),
     update(dt, renderer, sea, runUp) {
       level = sea; wash(dt, sea, runUp);
-      if (bx >= 0) { ax = Math.max(0, ax); ay = Math.max(0, ay); bx = Math.min(SN - 1, bx); by = Math.min(SN - 1, by); bake(ax, ay, bx, by);
-        box.min.set(ax, ay); box.max.set(bx + 1, by + 1); renderer.copyTextureToTexture(src, sandT, box, at.set(ax, ay)); ax = ay = SN; bx = by = -1; }
+      // three.js copies what the card has, not what is in the array: so the
+      // little picture is sent first, whole, and laid into the big one.
+      let n = 0; for (const k of due) { if (n++ === 5) break; due.delete(k); const tx = k % NT * TILE, ty = (k / NT | 0) * TILE; bake(tx, ty); renderer.copyTextureToTexture(tileT, sandT, null, at.set(tx, ty)); }
       if (awake) { if ((aged += dt) > 2) { aged = 0; bed(); } ripple(dt); }
     },
   };
