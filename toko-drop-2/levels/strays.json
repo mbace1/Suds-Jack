@@ -1,0 +1,444 @@
+{
+ "format": 2,
+ "id": "strays",
+ "name": "STRAYS",
+ "arena": {
+  "shapes": [
+   {
+    "kind": "rect",
+    "hx": 19,
+    "hz": 11
+   }
+  ]
+ },
+ "duration": 60,
+ "goal": {
+  "type": "carry",
+  "what": "stray",
+  "need": 10
+ },
+ "loads": [
+  {
+   "x": 5,
+   "z": 3
+  },
+  {
+   "x": -13,
+   "z": -7,
+   "t": 3
+  },
+  {
+   "x": -15,
+   "z": 5,
+   "t": 5
+  },
+  {
+   "x": -10,
+   "z": 8.5,
+   "t": 7
+  },
+  {
+   "x": 14,
+   "z": -7,
+   "t": 14
+  },
+  {
+   "x": 16.5,
+   "z": 2,
+   "t": 14
+  },
+  {
+   "x": 10,
+   "z": 8.5,
+   "t": 16
+  },
+  {
+   "x": -15,
+   "z": -8,
+   "t": 25
+  },
+  {
+   "x": -4,
+   "z": -9,
+   "t": 25
+  },
+  {
+   "x": 15,
+   "z": 8.5,
+   "t": 28
+  },
+  {
+   "x": 4.5,
+   "z": -5,
+   "t": 36
+  },
+  {
+   "x": -5,
+   "z": 4.5,
+   "t": 36
+  }
+ ],
+ "pads": [
+  {
+   "x": 0,
+   "z": 0,
+   "r": 2.4
+  }
+ ],
+ "plan": {
+  "world": 3,
+  "d": 6,
+  "teaches": "three on one trip; keep your tail clear",
+  "strategy": [
+   "movement",
+   "risk",
+   "position"
+  ]
+ },
+ "spawns": [
+  {
+   "t": 1,
+   "type": "GLOBBO",
+   "px": -17,
+   "pz": -9
+  },
+  {
+   "t": 1.4,
+   "type": "globbo",
+   "px": -17,
+   "pz": -4.5
+  },
+  {
+   "t": 1.8,
+   "type": "GLOBBO",
+   "px": -17,
+   "pz": 0
+  },
+  {
+   "t": 2.2,
+   "type": "globbo",
+   "px": -17,
+   "pz": 4.5
+  },
+  {
+   "t": 2.6,
+   "type": "GLOBBO",
+   "px": -17,
+   "pz": 9
+  },
+  {
+   "t": 7,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": -8
+  },
+  {
+   "t": 7.4,
+   "type": "glowa",
+   "px": 17,
+   "pz": -4.8
+  },
+  {
+   "t": 7.8,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": -1.6
+  },
+  {
+   "t": 8.2,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": 1.6
+  },
+  {
+   "t": 8.6,
+   "type": "glowa",
+   "px": 17,
+   "pz": 4.8
+  },
+  {
+   "t": 9,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": 8
+  },
+  {
+   "t": 13,
+   "type": "CLOAKER",
+   "px": -12,
+   "pz": 9.4
+  },
+  {
+   "t": 13.4,
+   "type": "GLOBBO",
+   "px": -6,
+   "pz": 9.4
+  },
+  {
+   "t": 13.8,
+   "type": "REDD_CUBE",
+   "px": 0,
+   "pz": 9.4
+  },
+  {
+   "t": 14.2,
+   "type": "CLOAKER",
+   "px": 6,
+   "pz": 9.4
+  },
+  {
+   "t": 14.6,
+   "type": "GLOBBO",
+   "px": 12,
+   "pz": 9.4
+  },
+  {
+   "t": 19,
+   "type": "REDD_CUBE",
+   "px": -17,
+   "pz": -8
+  },
+  {
+   "t": 19.3,
+   "type": "GLOBBO",
+   "px": -17,
+   "pz": -4
+  },
+  {
+   "t": 19.6,
+   "type": "glowa",
+   "px": -17,
+   "pz": 0
+  },
+  {
+   "t": 19.9,
+   "type": "REDD_CUBE",
+   "px": -17,
+   "pz": 4
+  },
+  {
+   "t": 20.2,
+   "type": "GLOBBO",
+   "px": -17,
+   "pz": 8
+  },
+  {
+   "t": 25,
+   "type": "CLOAKER",
+   "px": -12,
+   "pz": -9.4
+  },
+  {
+   "t": 25.4,
+   "type": "GLOBBO",
+   "px": -7.2,
+   "pz": -9.4
+  },
+  {
+   "t": 25.8,
+   "type": "GLOBBO",
+   "px": -2.4,
+   "pz": -9.4
+  },
+  {
+   "t": 26.2,
+   "type": "CLOAKER",
+   "px": 2.4,
+   "pz": -9.4
+  },
+  {
+   "t": 26.6,
+   "type": "GLOBBO",
+   "px": 7.2,
+   "pz": -9.4
+  },
+  {
+   "t": 27,
+   "type": "GLOBBO",
+   "px": 12,
+   "pz": -9.4
+  },
+  {
+   "t": 31,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": -8
+  },
+  {
+   "t": 31.3,
+   "type": "glowa",
+   "px": 17,
+   "pz": -4.8
+  },
+  {
+   "t": 31.6,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": -1.6
+  },
+  {
+   "t": 31.9,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": 1.6
+  },
+  {
+   "t": 32.2,
+   "type": "glowa",
+   "px": 17,
+   "pz": 4.8
+  },
+  {
+   "t": 32.5,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": 8
+  },
+  {
+   "t": 38,
+   "type": "GLOBBO",
+   "px": -12,
+   "pz": 9.4
+  },
+  {
+   "t": 38.3,
+   "type": "GLOBBO",
+   "px": -7.2,
+   "pz": 9.4
+  },
+  {
+   "t": 38.6,
+   "type": "CLOAKER",
+   "px": -2.4,
+   "pz": 9.4
+  },
+  {
+   "t": 38.9,
+   "type": "GLOBBO",
+   "px": 2.4,
+   "pz": 9.4
+  },
+  {
+   "t": 39.2,
+   "type": "GLOBBO",
+   "px": 7.2,
+   "pz": 9.4
+  },
+  {
+   "t": 39.5,
+   "type": "CLOAKER",
+   "px": 12,
+   "pz": 9.4
+  },
+  {
+   "t": 45,
+   "type": "GLOBBO",
+   "px": -17,
+   "pz": -8
+  },
+  {
+   "t": 45.3,
+   "type": "REDD_CUBE",
+   "px": -17,
+   "pz": -5.71
+  },
+  {
+   "t": 45.6,
+   "type": "GLOBBO",
+   "px": -17,
+   "pz": -3.43
+  },
+  {
+   "t": 45.9,
+   "type": "REDD_CUBE",
+   "px": -17,
+   "pz": -1.14
+  },
+  {
+   "t": 46.2,
+   "type": "GLOBBO",
+   "px": -17,
+   "pz": 1.14
+  },
+  {
+   "t": 46.5,
+   "type": "REDD_CUBE",
+   "px": -17,
+   "pz": 3.43
+  },
+  {
+   "t": 46.8,
+   "type": "GLOBBO",
+   "px": -17,
+   "pz": 5.71
+  },
+  {
+   "t": 47.1,
+   "type": "REDD_CUBE",
+   "px": -17,
+   "pz": 8
+  },
+  {
+   "t": 52,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": -8
+  },
+  {
+   "t": 52.2,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": -5.71
+  },
+  {
+   "t": 52.4,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": -3.43
+  },
+  {
+   "t": 52.6,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": -1.14
+  },
+  {
+   "t": 52.8,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": 1.14
+  },
+  {
+   "t": 53,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": 3.43
+  },
+  {
+   "t": 53.2,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": 5.71
+  },
+  {
+   "t": 53.4,
+   "type": "GLOBBO",
+   "px": 17,
+   "pz": 8
+  }
+ ],
+ "tiers": {
+  "S": 52000,
+  "A": 47000,
+  "B": 42000,
+  "C": 36000,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 79%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ },
+ "tiersHard": {
+  "S": 78000,
+  "A": 67000,
+  "B": 60000,
+  "C": 54000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 96%, rough 17%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ }
+}

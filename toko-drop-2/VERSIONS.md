@@ -19,6 +19,18 @@
     Never `--no-verify`.
 -->
 
+## v204 — 2026-12-28
+**Carry and crash: three new campaign rooms, 49 in all**
+- **CARRY**, a new goal (`sim/carry.js`):
+  - **STRAYS** (THE VOID, after ORBIT): lost beads hop about in the dark. Touch one and it follows; lead ten home. A body on the tail, or a hit on you, knocks the last one loose where it is. Each one of a trip pays half as much again as the one before.
+  - **SLEDGE** (THE FOAM, after BREATH): lean on a block of ice, let go, and it glides. Six pads in order. It stops bullets, yours too, and flattens small bodies at speed. Near a wall it is pressed back in, so there is always room to get behind it.
+- **BULLRING** (THE KILN, after CRUCIBLE): TOROs of iron that nothing hurts until one charges into another. Both lie on their sides for 6 s, and are soft. Only in this room (`"mods": { "crash": true }`): ARCADE's TORO is unchanged.
+- The bots learned to carry, push and bait. ARCADE, saved grades and controls are unchanged.
+- Tests: `test/challenge.mjs` 113 checks (tail, pads, block, walls, crash, both ways up).
+- Cache tokens `?v=203` → `?v=204`; HUD label → `2.0 · v204`
+
+---
+
 ## v203 — 2026-12-28
 **Six older rooms get a point of their own**
 - **THREE RINGS** ends when its 14 shooters are down (it was: last 30 s). A hunt can name several kinds now (`"kinds"`).

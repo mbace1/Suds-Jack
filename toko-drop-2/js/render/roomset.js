@@ -1,9 +1,10 @@
 // roomset.js — v202: the pieces a campaign room stands on its floor, drawn (render/challenge.js calls it): a DEMOLISH
 // room's nests (the floor under one fills toward its next pour; an iron shutter round one that has a door) and a LURE
-// room's drain and steam grates (sim/nests.js, sim/traps.js). Painted, not glowing: a grate about to blow goes amber from
+// room's drain and steam grates (sim/nests.js, sim/traps.js), and what a CARRY room moves: lost beads, a block of ice, the
+// pads they go to (sim/carry.js). Painted, not glowing: a grate about to blow goes amber from
 // its middle out, and blows when the amber reaches its rim. Reads w.ch and nothing else.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=203';
+import { TUNING } from '../tuning.js?v=204';
 
 const V = TUNING.campaign.setView;
 const css = (c, a = 1) => `rgba(${(c >> 16) & 255},${(c >> 8) & 255},${c & 255},${a})`;
@@ -43,8 +44,17 @@ function make() {
     for (let i = 0; i < 16; i++) { g.fillStyle = css(i % 2 ? N.ironLo : N.ironHi, 0.55); g.fillRect(i * 32, 0, 32, 128); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(i * 32, 0, 3, 128); }
     for (const y of [14, 92]) { g.fillStyle = css(N.band); g.fillRect(0, y, 512, 20); for (let i = 0; i < 32; i++) { g.fillStyle = css(N.rivet); g.beginPath(); g.arc(i * 16 + 8, y + 10, 3.4, 0, 7); g.fill(); } }
     const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; return x; })();
+  // v204 a pad: a painted disc with arrows pointing in, and a number for a block's
+  const K = V.carry, pads = new Map(), padMap = (n) => pads.get(n) ?? pads.set(n, paint(256, (g) => {
+    g.fillStyle = 'rgba(255,255,255,0.28)'; disc(g, 0.98); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 0.09; disc(g, 0.92); g.stroke();
+    g.fillStyle = '#fff'; for (let i = 0; i < 4; i++) { g.save(); g.rotate((i * Math.PI) / 2); g.beginPath(); g.moveTo(0, 0.46); g.lineTo(0.17, 0.74); g.lineTo(-0.17, 0.74); g.fill(); g.restore(); }
+    if (n) { g.font = '900 0.62px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 0, 0.03); }
+  })).get(n);
+  const frost = paint(256, (g) => { g.fillStyle = css(K.ice); g.fillRect(-1, -1, 2, 2); g.strokeStyle = css(K.crack, 0.8); g.lineWidth = 0.018;
+    for (let i = 0; i < 7; i++) { let a = i * 2.4, x = Math.cos(a) * 0.12, y = Math.sin(a) * 0.12; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { a += Math.sin(i * 7.1 + k * 3.3) * 0.7; x += Math.cos(a) * 0.17; y += Math.sin(a) * 0.17; g.lineTo(x, y); } g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 0.05; disc(g, 0.86); g.stroke(); });
   const plane = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
-  art = { hole, armsA: arms(5, 0.55, 0.05, 0.85), armsB: arms(3, 0.8, 0.035, 0.6), grate, lit, flat, ring, puff, iron, plane, face: new THREE.PlaneGeometry(2, 2).rotateX(-0.85),
+  art = { padMap, frost, bead: new THREE.SphereGeometry(1, 20, 14), eye: new THREE.SphereGeometry(0.2, 8, 6), slab: new THREE.CylinderGeometry(0.93, 1, 1, 8).translate(0, 0.5, 0), hole, armsA: arms(5, 0.55, 0.05, 0.85), armsB: arms(3, 0.8, 0.035, 0.6), grate, lit, flat, ring, puff, iron, plane, face: new THREE.PlaneGeometry(2, 2).rotateX(-0.85),
     drum: new THREE.CylinderGeometry(1, 1.04, 1, 40, 1, true).translate(0, 0.5, 0), lip: new THREE.TorusGeometry(1, 0.045, 8, 40).rotateX(Math.PI / 2) };
   return art;
 }
@@ -104,15 +114,49 @@ class Nest extends Piece {
   }
 }
 
+class Pad extends Piece {
+  constructor(p, n) { super(p); this.o = this.add(make().plane, mat(make().padMap(n), { color: V.carry.pad }), 0.028); this.k = 1; }
+  sync(q, time, ch) {
+    const Y = ch?.carry, K = V.carry, on = !Y || Y.pads[Y.pad] === q, gone = Y && Y.what === 'block' && Y.pads.indexOf(q) < Y.pad;
+    this.root.position.set(q.x, 0, q.z); this.root.visible = !gone; this.o.material.color.setHex(on ? K.pad : K.later);
+    this.o.material.opacity = on ? 0.95 : 0.4; this.o.scale.setScalar(q.r * (on ? 1 + 0.03 * Math.sin(time * 5) : 0.9));
+  }
+}
+
+// a lost bead: it hops on the spot, and blinks a ring on the floor so it can be found; in the tail it trots
+class Stray extends Piece {
+  constructor(p) {
+    super(p); const A = make(), K = V.carry;
+    this.ring = this.add(A.plane, mat(A.ring, { color: K.stray }), 0.03);
+    this.body = new THREE.Group(); this.root.add(this.body);
+    const m = new THREE.MeshStandardNodeMaterial({ color: K.stray, roughness: 0.35, emissive: K.stray, emissiveIntensity: K.lit }), e = new THREE.MeshStandardNodeMaterial({ color: 0x1a1420, roughness: 0.3 }); this.mats.push(m, e);
+    this.bead = new THREE.Mesh(A.bead, m); this.bead.castShadow = true; this.body.add(this.bead);
+    for (const s of [-1, 1]) { const o = new THREE.Mesh(A.eye, e); o.position.set(0.36 * s, 0.3, 0.84); this.body.add(o); }
+  }
+  sync(q, time, ch) {
+    const lost = q.state === 'lost'; this.root.visible = !!q.seen && q.state !== 'home'; if (!this.root.visible && ch) return;
+    const k = q.i * 1.7, hop = Math.abs(Math.sin(time * (lost ? 4 : 9) + k)) * (lost ? 0.35 : 0.22);
+    const dx = q.x - (this.lx ?? q.x), dz = q.z - (this.lz ?? q.z); this.lx = q.x; this.lz = q.z; if (Math.hypot(dx, dz) > 0.004) this.yaw = Math.atan2(dx, dz); else if (lost) this.yaw = Math.sin(time * 0.9 + k) * 0.9;
+    this.root.position.set(q.x, 0, q.z); this.body.rotation.y = this.yaw ?? 0; this.body.position.y = q.r + hop; this.body.scale.set(q.r * (1.06 - hop * 0.3), q.r * (0.92 + hop * 0.5), q.r * (1.06 - hop * 0.3));
+    const u = (time * 0.8 + q.i * 0.3) % 1; this.ring.visible = lost; this.ring.scale.setScalar(q.r * (1 + 3 * u)); this.ring.material.opacity = 0.8 * (1 - u) * (q.grace > 0 ? 0.3 : 1);
+  }
+}
+
+class Block extends Piece {
+  constructor(p) { super(p); const A = make(), m = new THREE.MeshStandardNodeMaterial({ map: A.frost, roughness: 0.18, metalness: 0.05, flatShading: true }); this.o = this.add(A.slab, m, 0, 0); this.o.castShadow = this.o.receiveShadow = true; this.a = 0;
+    this.ring = this.add(A.plane, mat(A.ring, { color: V.carry.pad }), 0.03); }   // (amber, as the pads: this goes there)
+  sync(q) { this.a += ((q.vx || 0) - (q.vz || 0)) * 0.0016; this.root.position.set(q.x, 0, q.z); this.root.rotation.y = this.a; this.o.scale.set(q.r, q.r * 0.85, q.r); this.ring.scale.setScalar(q.r * 1.45); }
+}
+
 export class RoomSet {
   constructor(group) { this.group = new THREE.Group(); group.add(this.group); this.pieces = []; this.for = null; }
   clear() { for (const p of this.pieces) p.dispose(); this.pieces = []; this.for = null; }
   // drawn once on the title with the rest (challenge.js warm), so no shader of its own is compiled in a room
-  warm(on) { if (on && !this.pieces.length) { this.pieces = [new Drain(this.group), new Vent(this.group), new Nest(this.group)]; for (const p of this.pieces) p.root.traverse((o) => { o.visible = true; }); } else if (!on && this.for === null) this.clear(); }
+  warm(on) { if (on && !this.pieces.length) { this.pieces = [new Drain(this.group), new Vent(this.group), new Nest(this.group), new Pad(this.group, 0), new Stray(this.group), new Block(this.group)]; for (const p of this.pieces) p.root.traverse((o) => { o.visible = true; }); } else if (!on && this.for === null) this.clear(); }
   sync(ch, time) {
-    const has = ch && (ch.nests || ch.traps); this.group.visible = !!has;
+    const has = ch && (ch.nests || ch.traps || ch.carry); this.group.visible = !!has;
     if (!has) { if (this.for) this.clear(); return; }
-    if (this.for !== ch) { this.clear(); this.for = ch; for (const q of ch.traps ?? []) this.pieces.push(Object.assign(new (q.kind === 'drain' ? Drain : Vent)(this.group), { q })); for (const q of ch.nests ?? []) this.pieces.push(Object.assign(new Nest(this.group), { q })); }
-    for (const p of this.pieces) p.sync(p.q, time);
+    if (this.for !== ch) { this.clear(); this.for = ch; for (const q of ch.traps ?? []) this.pieces.push(Object.assign(new (q.kind === 'drain' ? Drain : Vent)(this.group), { q })); for (const q of ch.nests ?? []) this.pieces.push(Object.assign(new Nest(this.group), { q })); if (ch.carry) { ch.carry.pads.forEach((q, i) => this.pieces.push(Object.assign(new Pad(this.group, ch.carry.what === 'block' ? i + 1 : 0), { q }))); for (const q of ch.carry.loads) this.pieces.push(Object.assign(new (ch.carry.what === 'block' ? Block : Stray)(this.group), { q })); } }
+    for (const p of this.pieces) p.sync(p.q, time, ch);
   }
 }

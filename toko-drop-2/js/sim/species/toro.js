@@ -48,7 +48,7 @@
 // Not ported: the CLOSE COMBAT boss's enrage (≤ 33% hp: creep 1.5, rev
 // ×0.625, idle ×0.45, 1.x enemy.js:1688-1696, 2571, 2580, 2642) — in classic
 // a TORO is never a boss (1.x main.js:239-262).
-import { TUNING } from '../../tuning.js?v=203';
+import { TUNING } from '../../tuning.js?v=204';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -70,6 +70,8 @@ export default {
 
   step(w, g, dt, api) {
     const S = api.S(g), s = g.s, h = w.hero;
+    const crash = w.ch?.mods?.crash;
+    if (crash) { s.open = Math.max(0, (s.open || 0) - dt); g.closed = g.shield = s.open <= 0; }   // v204: shut until it crashes
     const sqV = takeBackCoreSpring(w, g, S, api);
 
     // the movement switch (1.x enemy.js:2562-2647), from where this step began
@@ -129,6 +131,7 @@ export default {
           s.stateT = S.recoverTime;
           kick += S.wallSquash;
         }
+        if (crash && s.state === 'dashing') kick += meet(w, g, S);
         break;
       case 'recovering':
         s.stateT -= dt;
@@ -162,6 +165,24 @@ export default {
     return hit;
   },
 };
+
+// v204: a charge that meets another TORO, charging or not: both are thrown apart and lie open (TUNING.campaign.crash)
+function meet(w, g, S) {
+  const K = TUNING.campaign.crash;
+  for (const o of w.gels) {
+    if (o === g || !o.alive || o.kind !== g.kind || o.state !== 'active' || o.s.open > 0) continue;
+    const dx = o.x - g.x, dz = o.z - g.z, d = Math.hypot(dx, dz) || 1e-6;
+    if (d > g.r + o.r + K.meet) continue;
+    for (const [b, k] of [[g, -1], [o, 1]]) {
+      b.s.state = 'recovering'; b.s.stateT = b.s.open = K.open; b.closed = b.shield = false;
+      b.kx += (dx / d) * K.throw * k; b.kz += (dz / d) * K.throw * k;
+    }
+    w.events.push({ type: 'shake', amount: K.shake });
+    w.events.push({ type: 'toroCrash', x: (g.x + o.x) / 2, z: (g.z + o.z) / 2, a: g.id, b: o.id });
+    return S.wallSquash;
+  }
+  return 0;
+}
 
 // The velocity the squash spring was handed this step, before the core's own
 // spring ran on it: the core did sqV' = (sqV − (sq − 1)·k)·c on what this

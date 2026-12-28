@@ -15,32 +15,32 @@
 // that springs in and fades (splats.js). Views are pooled per species, so a
 // gel's material is built once and reused, never compiled mid-fight.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=203';
+import { TUNING } from '../tuning.js?v=204';
 import * as TSL from 'three/tsl';
-import { gelMaterial, markGel, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=203';
-import { LOOKS } from './looks/index.js?v=203';
-import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=203';
-import { JellyBody } from './jelly.js?v=203';
-import { Juice } from './juice.js?v=203';
-import { ArenaLight } from './light.js?v=203';
-import { toSdf } from './sdf.js?v=203';
-import { PickupView } from './pickups.js?v=203';
-import { ChallengeView } from './challenge.js?v=203';
-import { PostView } from './posts.js?v=203';
-import { SlamView } from './slam.js?v=203';
-import { HintView } from './hints.js?v=203';
-import { Goo } from './goo.js?v=203';
-import { closedBox, onFloor } from './closing.js?v=203';
-import { clearAt } from './goo-sim.js?v=203';
-import { Tear } from './tear.js?v=203';
-import { PLACE, setPlace } from './place.js?v=203';
-import { Flesh } from './flesh.js?v=203';
-import { Shots } from './shots.js?v=203';
-import { Clear, CLEAR_SUN, CLEAR_SKY, warmInside } from './clear.js?v=203';
-import { Water } from './water.js?v=203';
-import { mult as heatMult } from '../sim/heat.js?v=203';
-import { CALM } from './kit.js?v=203';
-import { strands as liveStrands } from '../sim/formation.js?v=203';
+import { gelMaterial, markGel, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=204';
+import { LOOKS } from './looks/index.js?v=204';
+import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=204';
+import { JellyBody } from './jelly.js?v=204';
+import { Juice } from './juice.js?v=204';
+import { ArenaLight } from './light.js?v=204';
+import { toSdf } from './sdf.js?v=204';
+import { PickupView } from './pickups.js?v=204';
+import { ChallengeView } from './challenge.js?v=204';
+import { PostView } from './posts.js?v=204';
+import { SlamView } from './slam.js?v=204';
+import { HintView } from './hints.js?v=204';
+import { Goo } from './goo.js?v=204';
+import { closedBox, onFloor } from './closing.js?v=204';
+import { clearAt } from './goo-sim.js?v=204';
+import { Tear } from './tear.js?v=204';
+import { PLACE, setPlace } from './place.js?v=204';
+import { Flesh } from './flesh.js?v=204';
+import { Shots } from './shots.js?v=204';
+import { Clear, CLEAR_SUN, CLEAR_SKY, warmInside } from './clear.js?v=204';
+import { Water } from './water.js?v=204';
+import { mult as heatMult } from '../sim/heat.js?v=204';
+import { CALM } from './kit.js?v=204';
+import { strands as liveStrands } from '../sim/formation.js?v=204';
 
 const T = TUNING;
 const B = T.blob, D = T.death;
@@ -610,6 +610,8 @@ export class Actors {
       this.slams.onEvent(e);   // v112
     } else if (e.type === 'nestPour') {
       this.goo?.spray(e.x, 0.6, e.z, 8, T.species[e.kind].color, { dx: e.dx, dz: e.dz, cone: 0.7, speed: [2, 5], up: [1.5, 4], size: [0.1, 0.2] });   // v202: what it pours comes out wet
+    } else if (e.type === 'toroCrash') {
+      for (const s of [-1, 1]) this.goo?.spray(e.x, 0.9, e.z, 14, T.species.toro.color, { dx: s, dz: 0, cone: 1.4, speed: [3, 9], up: [2, 6], size: [0.1, 0.24] });   // v204
     } else if (e.type === 'postHit') {
       // v108: a bullet that dies on a post spits a little of its colour there
       if ((this._postHitN = (this._postHitN ?? 0) + 1) % 2 === 0) this.spray(e.x, e.z, 2, e.color ?? 0xffffff, [0.05, 0.09]);
