@@ -31,8 +31,8 @@
 // Adding a material is a manifest entry plus a name here. Nothing else.
 
 import * as THREE from 'three';
-import { getTexture } from './assets.js?v=95';
-import { PAL } from './palette.js?v=95';
+import { getTexture } from './assets.js?v=96';
+import { PAL } from './palette.js?v=96';
 
 // world units per texture repeat, per material — a felt nap is fine and a
 // card flute is coarse, so they do not share a scale
@@ -193,7 +193,7 @@ export function cutMat(name, opts = {}) {
     side: THREE.DoubleSide, ...opts,
   });
   getTexture(name).then((tex) => {
-    if (!tex) { m.visible = false; return; }  // no file: draw nothing, not a white slab
+    if (!tex) { for (const o of [m, ...(m.__copies || [])]) o.visible = false; return; }  // no file: draw nothing, not a white slab
     for (const o of [m, ...(m.__copies || [])]) { o.map = tex; if (opts.emissive) o.emissiveMap = tex; o.visible = true; o.needsUpdate = true; }
   });
   m.__copies = []; return m;

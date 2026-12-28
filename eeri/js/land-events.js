@@ -1,15 +1,15 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=95';
-import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=95';
-import { carpenter } from './carpenter.js?v=95';
-import { grassOver, grassTop } from './paper.js?v=95';
-import { groundPalette } from './ground.js?v=95';
-import { sheet, printOn, hang } from './crust.js?v=95';
-import { piece, leafage } from './farm-cast.js?v=95';
-import { arrowCard } from './gizmos.js?v=95';
-import { rise, DOOR } from './land-parts.js?v=95';
-import { GROUND, H } from './parts.js?v=95';
+import { PAL, mix } from './palette.js?v=96';
+import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=96';
+import { carpenter } from './carpenter.js?v=96';
+import { grassOver, grassTop } from './paper.js?v=96';
+import { groundPalette } from './ground.js?v=96';
+import { sheet, printOn, hang } from './crust.js?v=96';
+import { piece, leafage, hinged, wideOf } from './farm-cast.js?v=96';
+import { arrowCard } from './gizmos.js?v=96';
+import { rise, DOOR } from './land-parts.js?v=96';
+import { GROUND, H } from './parts.js?v=96';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -110,16 +110,29 @@ const outside = (C, f, s, K, at) => {
   }
   return { mid, X, keep };
 };
-// …and THE INSIDE: the same frame seen from behind, and lamps
-const within = (C, s, K, { c, tex = 'siding', turn = false, step = 5 } = {}) => {
-  C.sheet(s.a, GROUND, s.b, s.top, { tex, c: K.back, z: -1, d: 0.06, turn });
-  C.beam(s.a, GROUND + 0.22, s.b, GROUND + 0.22, { t: 0.44, d: 0.14, z: -0.9, c });
-  const n = Math.max(1, Math.round((s.b - s.a - 2) / step)), X = []; for (let k = 0; k <= n; k++) X.push(s.a + 1.2 + (s.b - s.a - 2.4) * k / n);
-  return X;
+// …and THE INSIDE: a painted wall, the whole height of the room, and what stands and hangs there (art PR
+// #39). [what, how tall, how far along the room, how far up the wall, what it does]: `sway`
+// hangs from its top and swings when he goes by, `hop` jumps. `up` is for the floor upstairs,
+// and is only put where there is one.
+const papered = (g, name, y0, y1, s, whole) => { const h = y1 - y0, w = s.b - s.a, geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv; for (let k = 0; k < 4; k++) if (!whole) uv.setX(k, uv.getX(k) * w / h); const o = new THREE.Mesh(geo, cutMat(name, { transparent: false, alphaTest: 0 })); o.position.set((s.a + s.b) / 2, (y0 + y1) / 2, -0.98); o.receiveShadow = true; g.add(o); };
+const floorOf = (g, x0, x1, c) => {
+  add(g, x1 - x0, 0.44, 1.98, M(c, 'balsa'), (x0 + x1) / 2, GROUND - 0.2, 0.03);
+  for (let x = x0 + 1; x < x1 - 0.2; x += 2) { add(g, 0.045, 0.3, 0.02, M(mix(c, '#3a2414', 0.55)), x, GROUND - 0.2, 1.02); for (const q of [-0.2, 0.2]) disc(g, 0.05, M('#e0b14a'), x + q, GROUND - 0.19, 1.026, 10); }
 };
-const post = (C, x, s, c) => {
-  C.beam(x, GROUND, x, s.top, { t: 0.4, d: 0.16, z: -0.88, c }); C.pin(x, GROUND + 0.6, -0.8, 0.1); C.pin(x, s.top - 0.9, -0.8, 0.1);
-  for (const q of [-1, 1]) C.beam(x + q * 0.1, s.top - 1.3, x + q * 1, s.top - 0.2, { t: 0.24, d: 0.14, z: -0.89, c });
+const furnish = (g, s, K, wall, list, up = []) => {
+  papered(g, wall, GROUND, s.top, s, K.bark); K.loose = K.loose || [];
+  // nothing stands in anything else, in an upper floor, on a belt or on the springs: it moves along
+  // a little, and where there is no room for it, it is left out (a house from the table is 7 wide)
+  const taken = K.taken = s.taken || [], over = (p, q) => Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > 0.15 && Math.min(p[3], q[3]) - Math.max(p[2], q[2]) > 0.05;
+  const fits = (b, low) => { if (b[0] < s.a + 0.9 || b[1] > s.b - 0.8 || taken.some((q) => over(b, q))) return false; for (let c = Math.floor(b[0] + 0.1); c <= b[1] - 0.1; c++) { if (low && s.moves(c)) return false; for (let y = Math.floor(b[2] + 0.1); y <= b[3] - 0.1; y++) if (s.solid(c, y)) return false; } return true; };
+  const at = (u) => s.a + 1.4 + (s.b - s.a - 2.8) * u, put = ([n, h, u, dy = 0, how = '', sheet = 'rooms'], y, k) => {
+    const sway = how === 'sway', [o, part] = sway ? hinged(sheet, n, h) : [piece(sheet, n, 0, 0.5, 1, h)], w = wideOf(sheet, n, h), y0 = y + dy - (sway ? h : 0); if (y0 + h > s.top + 0.05) return;
+    const move = [0, -0.5, 0.5, -1, 1, -1.5, 1.5, -2, 2].find((d) => fits([at(u) + d - w / 2, at(u) + d + w / 2, y0, y0 + h], y0 <= GROUND + 0.1)); if (move === undefined) return;
+    const x = at(u) + move; taken.push([x - w / 2, x + w / 2, y0, y0 + h]);
+    o.position.set(x, y + dy, -0.8 + (k % 5) * 0.012); g.add(o); if (how) K.loose.push({ g: part || o, x, y: y + dy, a: 0, s: k % 2 ? 1 : -1, t: -1, how, floor: y });
+  };
+  list.forEach((q, k) => put(q, q[4] === 'sway' && q[3] < 0 ? s.top : GROUND, k));
+  up.forEach((q, k) => { const x = at(q[2]), y = [x - 0.6, x, x + 0.6].map((v) => s.floor(v)); if (y.every((v) => v === y[0]) && y[0] > GROUND + 2) put(q, y[0], k + 2); });
 };
 
 const KIND = {
@@ -133,18 +146,8 @@ const KIND = {
       C.roof(s.a, s.b, s.top + 0.9, { tex: 'houseroof', c: '#ffffff', rise: 3.1, rows: 1, trim: this.trim }); if (s.b - s.a > 9) C.piece('houseGable', 4.4, m, s.top + 2.4, 1.42, 0, 'houses');
     },
     inside(C, g, s) {
-      const X = within(C, s, this, { c: '#fffaf0', tex: 'bare' }), h = s.top - GROUND;
-      for (let x = s.a + 0.6; x < s.b; x += 1.2) C.flat(0.5, h, '#a9d8e8', x, GROUND + h / 2, -0.985, 0, 0, 'felt');
-      if (h > 6) C.beam(s.a, GROUND + 4.1, s.b, GROUND + 4.1, { t: 0.36, d: 0.14, z: -0.9, c: '#fffaf0' });
-      const art = ['#ffd23c', '#ff7f5f', '#7cc63e', '#b58be0'];
-      for (let x = s.a + 3, k = 0; x < s.b - 2; x += 4.4, k++) for (let y = GROUND + 2.2, q = 0; y < s.top - 0.8; y += 4, q++) {
-        if ((k + q) % 2) C.window(x, y, 1.5, 1.3, { z: -0.88, glass: '#c8ecff', curtain: '#f2a33c' });
-        else {
-          C.flat(1.4, 1.1, '#fffaf0', x, y, -0.92, 0, 0, 'felt'); C.dot(0.27, art[(k + q) % 4], x - 0.18, y + 0.1, -0.88); C.flat(1.1, 0.16, '#6fb84a', x, y - 0.32, -0.88, 0.04); C.dot(0.13, '#e2574c', x + 0.34, y - 0.1, -0.87);
-          for (const [a, b, c, d] of [[-0.75, -0.6, 0.75, -0.6], [-0.75, 0.6, 0.75, 0.6], [-0.75, -0.6, -0.75, 0.6], [0.75, -0.6, 0.75, 0.6]]) C.beam(x + a, y + b, x + c, y + d, { t: 0.16, d: 0.12, z: -0.88, c: '#b98350' });
-        }
-        lampOn(g, x + 2.1, y + 0.5, -0.5, '#ffe9a8', 0.9);
-      }
+      furnish(g, s, this, 'wall_house', [['houseSofa', 1.7, 0.36], ['housePaint', 1.25, 0.56, 0, 'hop'], ['houseRobot', 1.7, 0.7, 1.7], ['houseToolbox', 0.95, 0.72, 0, 'hop'], ['houseRug', 0.95, 0.86], ['houseLamp', 1.5, 0.5, -0.05, 'sway'], ['houseLamp', 1.5, 0.86, -0.05, 'sway']],
+        [['housePlant', 1.5, 0.4, 0, 'hop'], ['houseRobot', 1.5, 0.66, 1.3], ['houseToolbox', 0.9, 0.74, 0, 'hop']]);
     },
   },
   // World 5: the farmhouse. Somebody lives here
@@ -155,7 +158,7 @@ const KIND = {
     roof(C, g, s) { C.piece('chimney', 2, s.b - (s.b - s.a) * 0.27, s.top + 4.6, -0.9); C.roof(s.a, s.b, s.top + 0.9, { tex: 'farmroof', c: '#ffffff', rise: 3.3, rows: 1, trim: this.trim }); },
     inside(C, g, s) {
       // two rooms, papered: the living room, and the bedroom over it
-      const up = GROUND + 5, tall = s.top - GROUND > 7, paper = (name, y0, y1) => { const h = y1 - y0, w = s.b - s.a, geo = new THREE.PlaneGeometry(w, h), uv = geo.attributes.uv; for (let k = 0; k < 4; k++) uv.setX(k, uv.getX(k) * w / h); const o = new THREE.Mesh(geo, cutMat(name, { transparent: false, alphaTest: 0 })); o.position.set((s.a + s.b) / 2, (y0 + y1) / 2, -0.98); o.receiveShadow = true; g.add(o); };
+      const up = GROUND + 5, tall = s.top - GROUND > 7, paper = (name, y0, y1) => papered(g, name, y0, y1, s);
       paper('livingroom', GROUND, tall ? GROUND + 4.6 : s.top); if (tall) { paper('bedroom', GROUND + 4.6, s.top); C.beam(s.a, GROUND + 4.35, s.b, GROUND + 4.35, { t: 0.4, d: 0.14, z: -0.9, c: '#fffaf0' }); }
       // [what, how tall, how far along the room, how far up the wall]
       const put = (list, y) => { for (const [n, h, u, dy = 0, z = -0.8] of list) { const o = piece('farm_home', n, 0, 0.5, 1, h), x = s.a + 1.4 + (s.b - s.a - 2.8) * u; if (x < s.b - 1) { o.position.set(x, y + dy, z); g.add(o); } } };
@@ -177,9 +180,8 @@ const KIND = {
       C.piece('gable', 7.4, m, s.top + 2.9, 1.42);
     },
     inside(C, g, s) {
-      const c = '#f0d3a0', X = within(C, s, this, { c, turn: true, tex: 'siding' }); for (const x of X) post(C, x, s, c);
+      furnish(g, s, this, 'wall_barn', [['trough', 1.5, 0.16, 0, '', 'farm_cast3'], ['collar', 1.6, 0.3, 4.2, 'sway', 'farm_cast3'], ['bales', 2.1, 0.46, 0, '', 'farm_cast3'], ['swallow', 1.4, 0.36, 5.4, '', 'farm_cast3'], ['fork', 2.1, 0.66, 0, '', 'farm_cast3'], ['rope', 1.5, 0.74, 4.1, 'sway', 'farm_cast3'], ['bales', 1.9, 0.88, 0, '', 'farm_cast3'], ['lantern', 1.7, 0.22, 7.2, 'sway', 'farm_cast3'], ['lantern', 1.7, 0.64, 7.8, 'sway', 'farm_cast3']]);
       const straw = ['#f1c75c', '#dba63a', '#e8b64a'];
-      for (let k = 0; k + 1 < X.length; k++) { const x = (X[k] + X[k + 1]) / 2; C.piece('hay', 1.7, x, s.top - 2.6, -0.86); lampOn(g, x + 1.3, s.top - 1.5, -0.4, '#ffe08a', 1.1, '#d9503f'); C.piece('bale', 1.9, x + 0.6, GROUND + 0.95, -0.8); if (k % 2) C.piece('bale', 1.5, x - 1, GROUND + 0.75, -0.75); }
       for (let x = s.a + 1.2, k = 0; x < s.b - 1; x += 0.34, k++) C.beam(x, GROUND + 0.06, x + 0.7, GROUND + 0.1 + (k * 7 % 5) * 0.05, { t: 0.09, d: 0.05, z: -0.4 + (k % 4) * 0.12, c: straw[k % 3] });
     },
   },
@@ -212,20 +214,14 @@ const KIND = {
       for (const [n, x, yy, r] of [['oakTop', -0.47, -0.9, 0.44], ['oakTop', 0.47, -0.95, 0.4]]) { const o = piece('trees', n, w * r, 0.5, 0.5); o.position.set(m + x * w, y + yy + 1, 1.2 + r * 0.1); g.add(o); }
     },
     inside(g, s) {
-      const w = s.b - s.a, m = (s.a + s.b) / 2;
-      // the rings of it, going up
-      for (let k = 0; k < 7; k++) { const x = s.a + 1.4 + k * (w - 2.8) / 6; add(g, 0.16, s.top - GROUND, 0.04, M(k % 2 ? '#94684a' : '#6a4530'), x, (s.top + GROUND) / 2, -0.97, (k - 3) * 0.008); }
-      for (let y = GROUND + 1.6, k = 0; y < s.top - 0.5; y += 2.7, k++) {
-        const x = m + (k % 2 ? 1 : -1) * w * (0.2 + (k % 3) * 0.06);
-        disc(g, 0.62, M('#7a5038'), x, y, -0.93); disc(g, 0.44, glow('#ffe7a0', 0.85), x, y, -0.92);
-        // a toadstool with a light in it, growing out of the wall
-        const X = x + (k % 2 ? -1 : 1) * 3.1, cap = new THREE.Mesh(new THREE.SphereGeometry(0.46, 22, 10, 0, 6.3, 0, 1.5), glow('#f0702a', 0.35)); cap.scale.y = 0.7; cap.position.set(X, y + 0.55, -0.55); g.add(cap);
-        for (const [dx, dy] of [[-0.2, 0.17], [0.14, 0.22], [0.02, 0.08], [0.3, 0.06]]) disc(g, 0.055, M(PAL.CLOUD), X + dx, y + 0.55 + dy, -0.14);
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 0.5, 14), glow('#ffe7a0', 0.8)); stem.position.set(X, y + 0.32, -0.55); g.add(stem);
-      }
-      for (let k = 0; k < 9; k++) {                                     // what grows in there
-        const x = s.a + 1.3 + (k * 2.37) % (w - 2.6), y = GROUND + 0.8 + (k * 1.83) % (s.top - GROUND - 2), o = piece('bigtree', ['shelf', 'pair', 'leaves'][k % 3], [1.1, 0.8, 1.3][k % 3], 0.5, 0.5); o.position.set(x, y, -0.85); if (k % 2) o.scale.x = -1; g.add(o);
-      }
+      s.taken = [[s.a + 1.4 + (s.b - s.a - 2.8) * 0.74 - 0.6, s.a + 1.4 + (s.b - s.a - 2.8) * 0.74 + 0.6, GROUND, GROUND + 2]];                          // the owl's own spot
+      furnish(g, s, this, 'wall_tree', [['treeClock', 2.5, 0.33], ['treeStove', 2.6, 0.46], ['treeTable', 1.9, 0.62], ['treeBooks', 2.4, 0.86], ['treeLantern', 1.7, 0.29, 5.2, 'sway'], ['treeLantern', 1.7, 0.66, 8.4, 'sway']],
+        [['treeBed', 1.6, 0.5], ['treeBooks', 2, 0.64]]);
+      // an owl at home, in its reading glasses. It looks at whoever is there
+      const o = new THREE.Group(), put = (n, w, x, y, z, px = 0.5, py = 0.5, to = o) => { const q = piece('rooms', n, w, px, py); q.position.set(x, y, z); to.add(q); return q; };
+      put('owlFeet', 0.62, 0, 0.12, 0.06); put('owlWingL', 0.62, -0.42, 1.02, -0.04, 0.8, 0.1); put('owlWingR', 0.62, 0.42, 1.02, -0.04, 0.2, 0.1); put('owlBody', 1.02, 0, 0.65, 0);
+      const head = new THREE.Group(); head.position.set(0, 1.12, 0.05); o.add(head); const open = put('owlHead', 1.12, 0, 0.36, 0, 0.5, 0.5, head), shut = put('owlWink', 1.12, 0, 0.36, 0, 0.5, 0.5, head); put('owlSpecs', 0.9, 0, 0.36, 0.04, 0.5, 0.5, head);
+      const x = s.a + 1.4 + (s.b - s.a - 2.8) * 0.74; o.position.set(x, GROUND, -0.72); g.add(o); this.owl = { x, head, open, shut, t: 0 }; shut.visible = false;
     },
   },
   // World 3: the sawmill
@@ -249,19 +245,13 @@ const KIND = {
       C.roof(s.a, s.b, s.top + 0.9, { tex: 'millroof', c: '#ffffff', rise: 3, rows: 1, trim: this.trim });
     },
     inside(C, g, s) {
-      const c = '#5f3f2a', X = within(C, s, this, { c, turn: true }); for (const x of X) post(C, x, s, c);
-      if (s.top - GROUND > 6) C.beam(s.a, GROUND + 4.3, s.b, GROUND + 4.3, { t: 0.34, d: 0.14, z: -0.9, c });
-      for (let k = 0; k + 1 < X.length; k++) {
-        const x = (X[k] + X[k + 1]) / 2; C.window(x, GROUND + 5.9, 1.6, 1.3, { z: -0.88, frame: '#e8c48c', glass: '#bfe88f' }); lampOn(g, x + 0.1, s.top - 1.7, -0.5, '#ffe08a', 1.4, '#3f9a48');
-        // tools on their hooks, and planks waiting
-        if (k % 2 === 0) for (let j = 0; j < 5; j++) C.beam(x - 1 + j * 0.42, GROUND + 0.45, x - 0.86 + j * 0.42, GROUND + 2.5 + (j % 3) * 0.35, { t: 0.32, d: 0.1, z: -0.84 + j * 0.01, c: ['#e8b878', '#d99a5b', '#f0cf98'][j % 3] });
-        else { C.beam(x - 1.2, GROUND + 2.9, x + 1.2, GROUND + 2.9, { t: 0.2, d: 0.3, z: -0.8, c: '#e8c48c', pins: 2 }); C.beam(x - 0.7, GROUND + 2.7, x - 0.7, GROUND + 1.6, { t: 0.14, d: 0.1, z: -0.8, c: '#e8b878' }); C.flat(0.62, 0.34, '#9aa6b2', x - 0.6, GROUND + 1.5, -0.8, 0, 0, 'balsa'); C.beam(x + 0.5, GROUND + 2.7, x + 0.5, GROUND + 1.5, { t: 0.3, d: 0.06, z: -0.8, c: '#b9c4cf' }); C.dot(0.2, '#e2574c', x + 0.5, GROUND + 2.6, -0.76); }
-      }
+      furnish(g, s, this, 'wall_mill', [['millRollers', 1.35, 0.1], ['millPlanks', 1.1, 0.572], ['millDust', 1.05, 0.475, 0, 'hop'], ['millBench', 1.55, 0.82], ['millPencil', 1.7, 0.94, 1.9], ['millBroom', 1.9, 0.68], ['millLamp', 1.7, 0.2, -0.05, 'sway'], ['millLamp', 1.7, 0.5, -0.05, 'sway'], ['millLamp', 1.7, 0.86, -0.05, 'sway']],
+        [['millPlanks', 1, 0.78], ['millPencil', 1.6, 0.93, 0.8]]);
     },
   },
   // World 4: the depot
   shed: {
-    tex: 'depotwall', wall: '#ffffff', side: '#34509a', back: '#3a5482', post: '#f3b93a', trim: '#f3b93a', door: '#f3b93a',
+    floor: '#8790c4', tex: 'depotwall', wall: '#ffffff', side: '#34509a', back: '#3a5482', post: '#f3b93a', trim: '#f3b93a', door: '#f3b93a',
     window: (C, x, y, k) => (k % 3 === 2 ? C.piece('depotPort', 1.7, x, y, 0.2, 0, 'houses*') : C.piece('depotWindow', 2.2, x, y, 0.2, 0, 'houses*')),
     front(C, f, s) {
       const q = outside(C, f, s, this);
@@ -273,28 +263,13 @@ const KIND = {
       const sign = disc(g, 0.86, glow('#ffd76a', 0.8), m, s.top + 2.1, 1.34); sign.name = 'sign'; C.dot(1.05, '#2f4468', m, s.top + 2.1, 1.28, 0, 36); C.ring(1.02, 0.12, '#f3b93a', m, s.top + 2.1, 1.32);
     },
     inside(C, g, s) {
-      const c = '#f3b93a', X = within(C, s, this, { c: '#2f4468', tex: 'ribs' }), box = ['#e3b77c', '#d98a4a', '#5aa0d0', '#e0604c', '#7cc063'];
-      // the ones along the floor are real, and jump when somebody runs by
-      this.parcels = [];
-      for (let x = s.a + 5.4, k = 0; x < s.b - 2.4; x += 1.75, k++) {
-        const q = new THREE.Group(), w = 0.86 + (k % 2) * 0.16, hh = 0.62 + (k % 3) * 0.14; g.add(q);
-        const b0 = craftBox(w, hh, 0.5, M(box[(k * 2) % 5], 'card')); b0.position.y = hh / 2; const t0 = craftBox(0.17, hh + 0.02, 0.52, M('#fffaf0', 'card')); t0.position.y = hh / 2; q.add(b0, t0);
-        const y = GROUND + 0.04, a = (k % 2 ? 1 : -1) * 0.03; q.position.set(x, y, -0.52); q.rotation.z = a; this.parcels.push({ g: q, x, y, a, s: k % 2 ? 1 : -1, t: -1 });
-      }
-      for (let y = GROUND + 0.3, q = 0; y < s.top - 1.6; y += 2.1, q++) {
-        if (q) C.beam(s.a, y - 0.08, s.b, y - 0.08, { t: 0.2, d: 0.5, z: -0.72, c: '#7f8fb0' });
-        for (let x = s.a + 0.9, k = 0; x < s.b - 0.7; x += 1.25, k++) if ((k * 7 + q * 3) % 5) {
-          const hh = 0.75 + ((k * 3 + q) % 3) * 0.26, b = mix(box[(k + q * 2) % 5], '#3a5482', 0.22), Y = y + 0.03 + hh / 2;
-          C.flat(1.02, hh, b, x, Y, -0.66, 0, 0, 'balsa'); C.flat(0.2, hh, mix(b, '#ffffff', 0.4), x, Y, -0.65); C.edge(x - 0.5, x + 0.5, Y + hh / 2 - 0.02, { z: -0.65, t: 0.09, d: 0.06 }); if (k % 3 === 1) C.dot(0.17, '#fffaf0', x + 0.3, Y, -0.63);
-        }
-      }
-      for (const x of X) { C.beam(x, GROUND, x, s.top, { t: 0.24, d: 0.3, z: -0.62, c }); for (let y = GROUND + 1; y < s.top; y += 2.1) C.pin(x, y, -0.46, 0.08); }
-      for (let x = s.a + 3; x < s.b - 1; x += 4.4) lampOn(g, x, s.top - 1.3, -0.4, '#ffe9a8', 1, PAL.MACHINE);
+      furnish(g, s, this, 'wall_depot', [['depotLamp', 1.9, 0.16, 4.3, 'sway'], ['depotCart', 1.2, 0.36], ['depotGifts', 1.7, 0.5, 0, 'hop'], ['depotNap', 1.55, 0.66], ['depotTrolley', 2, 0.8], ['depotTape', 0.8, 0.89, 0, 'hop'], ['depotBucket', 1.2, 0.97, 0, 'hop']],
+        [['depotGifts', 1.5, 0.9, 0, 'hop'], ['depotBucket', 1.1, 0.34, 0, 'hop']]);
     },
   },
   // World 2: the pumping station
   pump: {
-    tex: 'stationwall', wall: '#ffffff', side: '#2f8f8c', back: '#34707e', post: '#f0ead8', trim: '#f08a4c', door: '#8fa3b5',
+    floor: '#d9a066', tex: 'stationwall', wall: '#ffffff', side: '#2f8f8c', back: '#34707e', post: '#f0ead8', trim: '#f08a4c', door: '#8fa3b5',
     window: (C, x, y, k) => (k % 2 ? C.piece('stationWindow', 1.75, x, y, 0.2, 0, 'houses') : C.piece('stationPort', 1.95, x, y, 0.2, 0, 'houses')),
     front(C, f, s) {
       const q = outside(C, f, s, this);
@@ -307,12 +282,8 @@ const KIND = {
       for (const [q, h] of [[-0.3, 3.2], [-0.12, 2.4], [0.3, 3.8]]) { C.put(new THREE.CylinderGeometry(0.55, 0.55, h, 22), 'balsa', '#f0ead8', m + q * w, s.top + 1.3 + h / 2, -0.4); for (const y of [0.25, 0.8]) C.put(new THREE.CylinderGeometry(0.64, 0.64, 0.22, 22), 'balsa', '#e2574c', m + q * w, s.top + 1.3 + h * y + 0.4, -0.4); }
     },
     inside(C, g, s) {
-      const w = s.b - s.a, col = ['#f08a4c', '#f3b93a', '#6fd0e2'], X = within(C, s, this, { c: '#f0ead8', tex: 'ribs' });
-      const across = (y, r, c, z, x0 = s.a, x1 = s.b) => C.put(new THREE.CylinderGeometry(r, r, x1 - x0, 18), 'balsa', c, (x0 + x1) / 2, y, z, Math.PI / 2);
-      for (let k = 0; k < 3; k++) { const y = GROUND + 1.6 + k * 2.9; if (y > s.top - 1) break; across(y, 0.27, col[k], -0.72); for (let x = s.a + 1.4 + k * 0.7; x < s.b; x += 2.9) { across(y, 0.35, '#f0ead8', -0.72, x, x + 0.34); C.pin(x + 0.17, y, -0.37, 0.07); } }
-      for (const x of X) C.beam(x, GROUND, x, s.top, { t: 0.32, d: 0.12, z: -0.92, c: '#f0ead8' });
-      for (const [x, y] of [[s.a + 5.4, GROUND + 5.6], [s.b - 3.4, GROUND + 3]]) { if (y > s.top - 1) continue; C.dot(0.55, '#fffaf0', x, y, -0.5); C.ring(0.55, 0.1, '#e2574c', x, y, -0.48); for (let j = 0; j < 7; j++) { const a = -0.5 + j * 0.69; C.dot(0.045, '#33414f', x + Math.cos(a) * 0.4, y + Math.sin(a) * 0.4, -0.46, 0, 8); } C.beam(x, y, x + 0.3, y + 0.24, { t: 0.08, d: 0.04, z: -0.45, c: '#e2574c', r: 0.01 }); C.pin(x, y, -0.44, 0.07); }
-      for (let x = s.a + 3; x < s.b - 1; x += 4.4) lampOn(g, x, s.top - 1.4, -0.35, '#dff6ff', 1.1, PAL.MACHINE);
+      furnish(g, s, this, 'wall_station', [['stationPump', 2, 0.36], ['stationGauge', 1.6, 0.5, 2.3], ['stationWheel', 1.4, 0.6, 2.2], ['stationFish', 1.7, 0.73], ['stationPipe', 0.95, 0.9], ['stationGauge', 1.3, 0.92, 2.6], ['stationLamp', 1.8, 0.34, -0.05, 'sway'], ['stationLamp', 1.8, 0.8, -0.05, 'sway']],
+        [['stationFish', 1.5, 0.94], ['stationWheel', 1.2, 0.7, 1.3]]);
     },
   },
 };
@@ -328,7 +299,7 @@ export function blade(g, r, teeth = 18) {
 
 export class Indoors {
   constructor(scene, level, def) {
-    this.def = def; this.k = 0; const K = this.kind = { ...KIND[def.kind] }, { c0, c1, top, way } = def, s = { a: c0, b: c1 + 1, top, way }, C = carpenter(), tex = K.tex;
+    this.def = def; this.k = 0; const K = this.kind = { ...KIND[def.kind] }, { c0, c1, top, way } = def, s = { a: c0, b: c1 + 1, top, way, floor: (x) => level.groundTop(x, top - 0.4), solid: (c, cy) => level.solidCell(c, cy), moves: (c) => /[CcT]/.test(level.map[H - GROUND]?.[c] || '') }, C = carpenter(), tex = K.tex;
     const g = this.group = new THREE.Group(); g.name = 'indoors'; scene.add(g);
     const w = s.b - s.a, h = top - GROUND, m = (s.a + s.b) / 2;
     add(g, w, h + 0.9, 0.12, M(K.back, K.bark ? 'felt' : 'card'), m, GROUND + (h + 0.9) / 2, -1.06);
@@ -339,6 +310,8 @@ export class Indoors {
       if (door === null) part(GROUND, top); else { part(GROUND, door); part(door + DOOR, top); }
     });
     if (tex) { K.inside(C, g, s); K.roof(C, g, s); C.done(g); } else { K.inside(g, s); K.roof(g, s); }
+    // a floor to it, wherever there is ground under the grass
+    if (!K.bark) { let from = null; for (let c = c0; c <= c1 + 1; c++) { const on = c <= c1 && level.solidCell(c, GROUND - 1) && !/[CcT]/.test(level.map[H - GROUND][c]); if (on && from === null) from = c; if (!on && from !== null) { floorOf(g, from, c, K.floor || '#c98f56'); from = null; } } }
     // the front: all of it but the doorways, which are holes in it
     const f = this.front = new THREE.Group(); f.position.z = 1.02; g.add(f);
     const cut = new THREE.Shape(), D = 1.05;
@@ -371,10 +344,17 @@ export class Indoors {
     const d = this.def, p = w.player, inn = p.x > d.c0 + 0.1 && p.x < d.c1 + 0.9 && p.y < d.top - 0.2;
     if (inn && !this.was) w.audio._noise?.(0.25, 0.05, 900, 0.4);
     this.was = inn; this.k += ((inn ? 1 : 0) - this.k) * Math.min(1, dt * (w.reduced ? 60 : 9));
-    if (inn && this.kind.parcels) for (const b of this.kind.parcels) {
-      if (b.t < 0 && p.y < GROUND + 2 && Math.abs(p.x - b.x) < 0.9 && Math.abs(p.vx) > 1) { b.t = 0; if (!w.reduced) w.audio._blip?.(170 + (b.x % 3) * 40, 0.09, 'triangle', 0.12, 1.5); }
-      if (b.t < 0) continue; b.t += dt; const u = Math.min(1, b.t / 0.42), up = w.reduced ? 0 : Math.sin(u * Math.PI);
-      b.g.position.y = b.y + up * 0.62; b.g.rotation.z = b.a + up * 0.3 * b.s; b.g.scale.y = 1 + (u > 0.85 ? -Math.sin((u - 0.85) / 0.15 * Math.PI) * 0.14 : 0); if (b.t > 1.1) b.t = -1;
+    if ((inn || this.k > 0.02) && this.kind.loose) for (const b of this.kind.loose) {
+      const near = Math.abs(p.x - b.x) < 0.9 && Math.abs(p.vx) > 1 && (b.how === 'sway' ? p.y < b.y : p.y > b.floor - 1 && p.y < b.floor + 2);
+      if (b.t < 0 && inn && near) { b.t = 0; b.s = Math.sign(p.vx); if (!w.reduced && b.how === 'hop') w.audio._blip?.(170 + (b.x % 3) * 40, 0.09, 'triangle', 0.12, 1.5); }
+      if (b.t < 0) continue; b.t += dt; if (w.reduced) { b.t = -1; continue; }
+      if (b.how === 'sway') { b.g.rotation.z = b.s * Math.sin(b.t * 5) * 0.2 * Math.exp(-b.t * 1.1); if (b.t > 4) { b.t = -1; b.g.rotation.z = 0; } continue; }
+      const u = Math.min(1, b.t / 0.42), up = Math.sin(u * Math.PI);
+      b.g.position.y = b.y + up * 0.62; b.g.rotation.z = b.a + up * 0.2 * b.s; b.g.scale.y = 1 + (u > 0.85 ? -Math.sin((u - 0.85) / 0.15 * Math.PI) * 0.14 : 0); if (b.t > 1.1) b.t = -1;
+    }
+    if (inn && this.kind.owl) {
+      const q = this.kind.owl, dx = p.x - q.x; q.t += dt; const blink = q.t % 3.7 > 3.52; q.open.visible = !blink; q.shut.visible = blink;
+      const to = w.reduced ? 0 : Math.max(-0.22, Math.min(0.22, -dx * 0.05)); q.head.rotation.z += (to - q.head.rotation.z) * Math.min(1, dt * 4); q.head.position.x = -q.head.rotation.z * 0.3;
     }
     if (this.kind.saw && !w.reduced) this.kind.saw.rotation.z -= dt * 1.4;
     if (inn && !w.reduced) { this.t = (this.t || 0) + dt; this.signs.forEach((q, k) => { const u = Math.max(0, Math.sin(this.t * 4 - k * 0.8)) * 0.16, { a, r } = q.userData; a.position.x = -Math.sin(r) * u; a.position.y = Math.cos(r) * u; }); }

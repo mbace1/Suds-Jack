@@ -1,9 +1,9 @@
 // EERI: what lives on the farm (World 5). The data is js/farm-parts.js.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=95';
-import { craftMat, craftBox } from './craft.js?v=95';
-import { Puppet, piece, pieceGeo } from './farm-cast.js?v=95';
-import { GROUND } from './parts.js?v=95';
+import { mix, PAL } from './palette.js?v=96';
+import { craftMat, craftBox } from './craft.js?v=96';
+import { Puppet, piece, pieceGeo } from './farm-cast.js?v=96';
+import { GROUND } from './parts.js?v=96';
 
 const M = (c, k = 'felt') => craftMat(c, k), rnd = (a, b) => a + Math.random() * (b - a);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -146,7 +146,7 @@ export class Bales {
   update(dt, w) {
     const p = w.player, [a, b] = this.list; this.straw.update(dt);
     // he leans on it, and it goes. It is twice as tall as he is: nobody walks through it
-    if (a.state === 'on' && w.mode === 'foot' && p.x > a.x - R - 0.35 && p.x < a.x + 0.4 && p.y < a.y + R - 0.2) {
+    if (a.state === 'on' && w.mode === 'foot' && p.x > a.x - R - 0.35 && p.x < a.x + 0.4) {
       if (!this.pushed && p.vx > 0.4) { this.pushed = true; a.v = 2.4; w.audio._noise?.(0.4, 0.16, 500, 0.7); this.straw.puff(a.x - R, GROUND + 0.6, 8); }
       p.x = a.x - R - 0.35;
     }

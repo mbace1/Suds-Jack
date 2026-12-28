@@ -10,15 +10,15 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=95';
-import { EARTH_FOR, DEEP_FOR } from './ground.js?v=95';
-import { printOn, sheet, hang, stuffOf } from './crust.js?v=95';
-import { grass, grassTop } from './paper.js?v=95';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=95';
+import { PAL, mix } from './palette.js?v=96';
+import { EARTH_FOR, DEEP_FOR } from './ground.js?v=96';
+import { printOn, sheet, hang, stuffOf } from './crust.js?v=96';
+import { grass, grassTop } from './paper.js?v=96';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=96';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=95';
-import { ROOMS, LAB } from './rooms.js?v=95';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=95';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=96';
+import { ROOMS, LAB } from './rooms.js?v=96';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=96';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -532,7 +532,9 @@ export class Level {
             // straight top is the last machine-perfect thing in the lane, and
             // it is the line the player's feet are on.
             // (it was a photo of felt, and its join showed every two tiles)
-            group.add(grass(this.world, gl, gr, cy + 1, 0.852));
+            // (and none of it grows indoors: js/land-events.js lays a floor there)
+            let from = gl; for (const h of cy === 3 ? this.def.events.filter((e) => e.type === 'Indoors' && e.kind !== 'tree') : []) { if (h.c1 < from || h.c0 >= gr) continue; if (h.c0 > from) group.add(grass(this.world, from, h.c0, cy + 1, 0.852)); from = h.c1 + 1; }
+            if (from < gr) group.add(grass(this.world, from, gr, cy + 1, 0.852));
           }
           // THE CUT EDGE IS THE MATERIAL. Where a run of earth meets air on
           // its side, what you see is a section through card, and a section

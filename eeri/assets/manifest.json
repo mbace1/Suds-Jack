@@ -1,5 +1,5 @@
 {
-  "v": 55,
+  "v": 57,
   "_readme": "The asset seam. Every entry is either 'placeholder' (the game builds it in code) or 'live' (the game loads the file). Dropping an asset in = put the file at its path, flip status to live, bump the file's v token. The smoke gate reads this file: live entries must resolve and models must expose their contracted nodes. See assets/README.md for the full contract.",
   "models": {
     "eeri": {
@@ -831,6 +831,51 @@
       "status": "live",
       "_note": "the barn: corrugated card in rows"
     },
+    "rooms": {
+      "file": "2d/rooms_v1.webp",
+      "status": "live",
+      "_note": "what stands in the houses of Worlds 1, 2 and 4, the sawmill and the depot (js/land-events.js), art PR #39"
+    },
+    "wall_house": {
+      "file": "2d/wall_house_v1.webp",
+      "status": "live",
+      "_note": "the finished house: striped paper, seen from inside"
+    },
+    "wall_station": {
+      "file": "2d/wall_station_v1.webp",
+      "status": "live",
+      "_note": "the pumping station: tiles, seen from inside"
+    },
+    "wall_mill": {
+      "file": "2d/wall_mill_v1.webp",
+      "status": "live",
+      "_note": "the sawmill: planks, seen from inside"
+    },
+    "wall_depot": {
+      "file": "2d/wall_depot_v1.webp",
+      "status": "live",
+      "_note": "the depot: blue card and shelves, seen from inside"
+    },
+    "wall_barn": {
+      "file": "2d/wall_barn_v1.webp",
+      "status": "live",
+      "_note": "the barn: red and brown card, seen from inside"
+    },
+    "wall_tree": {
+      "file": "2d/wall_tree_v1.webp",
+      "status": "live",
+      "_note": "the giant tree: the hollow of it, seen from inside"
+    },
+    "train2": {
+      "file": "2d/train2_v1.webp",
+      "status": "live",
+      "_note": "the wagons and what is on them (js/journey.js), art PR #39"
+    },
+    "map": {
+      "file": "2d/map_v1.webp",
+      "status": "live",
+      "_note": "a landmark for each world, the station and two signals (js/journey.js), art PR #39"
+    },
     "farm_home": {
       "file": "2d/farm_home_v1.webp",
       "status": "live",
@@ -905,6 +950,41 @@
       "file": "2d/front_yard_v1.webp",
       "status": "live",
       "_note": "close to the lens: the foot of the frame and what hangs (js/front.js). art-src/tools/build-yard2.py"
+    },
+    "folk2": {
+      "file": "2d/folk2_v1.webp",
+      "status": "live",
+      "_note": "the farm's own five workers, in parts (js/folk-cast.js), from art PR #39"
+    },
+    "life": {
+      "file": "2d/life_v1.webp",
+      "status": "live",
+      "_note": "small animals and what hangs from the sky (js/life.js, js/front.js), from art PR #39"
+    },
+    "gate_groundworks": {
+      "file": "2d/gate_groundworks_v1.webp",
+      "status": "live",
+      "_note": "the gate at the end of that world (js/gate.js), from art PR #39"
+    },
+    "gate_pipeworks": {
+      "file": "2d/gate_pipeworks_v1.webp",
+      "status": "live",
+      "_note": "the gate at the end of that world (js/gate.js), from art PR #39"
+    },
+    "gate_grove": {
+      "file": "2d/gate_grove_v1.webp",
+      "status": "live",
+      "_note": "the gate at the end of that world (js/gate.js), from art PR #39"
+    },
+    "gate_nightshift": {
+      "file": "2d/gate_nightshift_v1.webp",
+      "status": "live",
+      "_note": "the gate at the end of that world (js/gate.js), from art PR #39"
+    },
+    "gate_farm": {
+      "file": "2d/gate_farm_v1.webp",
+      "status": "live",
+      "_note": "the gate at the end of that world (js/gate.js), from art PR #39"
     },
     "gate_yard": {
       "file": "2d/gate_yard_v1.webp",

@@ -9,11 +9,11 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=95';
+import { PAL } from './palette.js?v=96';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=95';
-import { Actor } from './acting.js?v=95';
+import { outlineShell, rimLight } from './craft.js?v=96';
+import { Actor } from './acting.js?v=96';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -700,7 +700,7 @@ export class Player {
     const z = this.size || 1;
     k.group.scale.set((1 - q * 0.5) * z, (1 + q) * z, (1 - q * 0.5) * z);
     const gy = this.level.groundTop(this.x, this.y + 0.1);
-    k.shadow.position.set(this.x, gy + 0.02, this.z0 || 0);
+    k.shadow.position.set(this.x, gy + 0.04, this.z0 || 0);
     const drop = Math.max(0, this.y - gy);
     k.shadow.scale.setScalar(Math.max(0.35, 1 - drop * 0.12) * z);
     k.shadow.material.opacity = Math.max(0.08, 0.28 - drop * 0.03);
