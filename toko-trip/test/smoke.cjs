@@ -586,6 +586,10 @@ const check = (label, ok) => {
   // was the owner's "annoying": between gusts the air must be SILENT, and a
   // gust must come and go on its own. Driven through gustUpdate with a big
   // step rather than waited for — the sandbox runs at two frames a second.
+  // ONE WIND (v36): it crosses. The bay has it before the chair, the chair before the trees.
+  const cross = await page.evaluate(() => { const d = window.__tt.debug, out = []; d.gustNow(-11); for (let k = 0; k < 150; k++) { d.gustUpdate(0.15); out.push([d.gustAt(0, 50), d.gustAt(0, 0), d.gustAt(0, -20)]); } const first = i => out.findIndex(o => o[i] > 0.4) * 0.15, L = d.leaves.list; const at = L.map(l => [l.x, l.z]); d.gustNow(1); for (let k = 0; k < 120; k++) { d.gustUpdate(0.02); d.leaves.update(0.02); } let moved = 0; L.forEach((l, i) => { if (Math.hypot(l.x - at[i][0], l.z - at[i][1]) > 0.2) moved++; }); d.gustUpdate(40); d.gustUpdate(0.01); for (let k = 0; k < 400; k++) d.leaves.update(0.02); return { first: [first(0), first(1), first(2)], moved, still: L.every(l => Math.hypot(l.vx, l.vz) < 0.05 && l.y === 0) }; });
+  check(`a breeze crosses the bay, the beach and the trees in turn (${cross.first.map(v => v.toFixed(1)).join(', ')} s)`, cross.first[0] > 0 && cross.first[1] > cross.first[0] + 4 && cross.first[2] > cross.first[1] + 2);
+  check(`and takes the dry leaves with it (${cross.moved} of 34), which come to rest`, cross.moved > 8 && cross.still);
   const wind = await page.evaluate(async () => {
     const d = window.__tt.debug, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     d.gustNow(); d.gustUpdate(2.6);
@@ -625,7 +629,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'touch' && news0.fresh.length === 15);
+    news0.card === 'breeze' && news0.fresh.length === 16);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -633,6 +637,10 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
+  // the newest turns you out to sea and sends the wind
+  const air = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const v = tt.camera.getWorldDirection(tt.camera.position.clone()), far = d.gustAt(0, 45); d.gustUpdate(5.5); const sea = d.gustAt(0, 45), here = d.gustAt(0, 0); const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { fits, out: v.z, far, sea, here, text: r && r.text, next: d.news().card }; });
+  check(`the wind's card turns you out to sea (${air.out.toFixed(2)}), where it is blowing first (${air.sea.toFixed(2)} there, ${air.here.toFixed(2)} here), and moves on (${air.next})`, air.fits && air.out > 0.8 && air.sea > 0.3 && air.here === 0 && /breeze/.test(air.text) && air.next === 'touch');
   // the newest turns you to the sand beside the deck
   const drawn = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const c = tt.camera, v = c.getWorldDirection(c.position.clone()); let sand = 0; for (let k = 1.5; k < 6; k += 0.25) if (d.onSand(c.position.x + v.x * k, c.position.z + v.z * k)) sand++;

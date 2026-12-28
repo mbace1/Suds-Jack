@@ -1,5 +1,18 @@
 # Toko Trip — release log
 
+## v36 — 2026-12-28
+
+**One wind.** Everything used to stir at once. Now a breeze comes in off the bay
+and you can watch it arrive.
+
+- **On the water first**, a dark ruffled patch, about ten seconds out. Then it is
+  on the beach, and last in the trees behind you.
+- **The palms lean away from it** and their leaves stream. The grass lies over.
+- **Dry sand runs** in long low streaks, and dead leaves tumble up the beach.
+- Between breezes it is still and silent, as it was. Each comes a little less
+  often than before, 40 to 74 seconds apart.
+- What you hear in a palm is the wind that has reached that palm.
+
 ## v35 — 2026-12-28
 
 **It knows you are here.** The sand keeps what you do to it, and the sea answers.

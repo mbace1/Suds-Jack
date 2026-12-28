@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { C, U, smooth, lerp, rng, slopes, tile, noise, CoveMaterial, toView } from './shade.js?v=2';
 import { skyColour } from './sky.js?v=2';
 import { createTouch } from './touch.js?v=1';
+import { gustNode, paws, veils } from './wind.js?v=1';
 const { attribute, uniform, texture, float, vec2, vec3, positionLocal, positionWorld, cameraPosition, normalWorldGeometry, vertexColor,
   mix, smoothstep, step, exp, sin, cos, max, min, dot, normalize, reflect, fract, Fn } = THREE.TSL;
 
@@ -123,7 +124,7 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const back = exp(q.div(-0.17)), front = exp(q.oneMinus().div(-0.055)), tall = swellTall(D).mul(uneven).mul(smoothstep(0.45, 0.85, out.length())).toVar();
     const roller = mix(back.mul(-1 / 0.17), front.mul(1 / 0.055), step(back, front)).mul(tall).div(LAMBDA).clamp(-0.5, 0.5);
     const t = U.time, r1 = texture(ripT, p.div(RIPPLE.a).add(vec2(...RIPPLE.va).mul(t))), r2 = texture(ripT, p.yx.div(RIPPLE.b).add(vec2(...RIPPLE.vb).mul(t))), r3 = texture(ripT, p.div(13).add(vec2(0.012, -0.019).mul(t)));
-    const calm = smoothstep(0.0, 0.35, depth).mul(0.85).add(0.15), breeze = U.gust.mul(0.5).add(1);
+    const calm = smoothstep(0.0, 0.35, depth).mul(0.85).add(0.15), ruffle = paws(p, t).toVar(), breeze = ruffle.mul(1.15).add(1);
     const rip = r1.rg.sub(0.5).mul(0.42).add(r2.gr.sub(0.5).mul(0.24)).add(r3.rg.sub(0.5).mul(0.46)).mul(calm).mul(breeze).toVar();
     const rung = touch.water(p).toVar();                    // what you did to it
     const slope = rip.mul(rung.xy.length().mul(3).clamp().mul(0.45).oneMinus()).add(rung.xy.mul(2.6).clamp(-0.55, 0.55)).sub(swellS(p).mul(smoothstep(0.2, 1.4, depth))).sub(out.mul(roller)).toVar();
@@ -131,11 +132,11 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
 
     // what it reflects. Far off, only the faces turned to you show, so it reflects a higher sky.
     const F = nv.oneMinus().pow(5).mul(0.98).add(0.02).mul(mix(1, 0.72, smoothstep(10, 120, dist))).toVar();
-    const R0 = reflect(V.negate(), N), R = normalize(vec3(R0.x, R0.y.abs().add(mix(0.02, 0.10, smoothstep(5, 80, dist))), R0.z)).toVar();
-    const mirror = skyColour(R, 2.5).toVar();
+    const R0 = reflect(V.negate(), N), R = normalize(vec3(R0.x, R0.y.abs().add(mix(0.02, 0.10, smoothstep(5, 80, dist))).add(ruffle.mul(0.24)), R0.z)).toVar();
+    const mirror = skyColour(R, 2.5).mul(ruffle.mul(0.42).oneMinus()).toVar();      // and gives less of it back where it is rough
     // the sun on it: a hard spark near, a wide glitter far
     const sd = max(dot(R0, U.air), 0), sharp = mix(420, 110, smoothstep(3, 70, dist)), low = max(dot(R0, U.sun), 0);
-    const spark = C.sun.mul(sd.pow(sharp).mul(mix(1.6, 0.8, smoothstep(3, 70, dist)))).add(C.glow.mul(low.pow(22).mul(0.10)));
+    const spark = C.sun.mul(sd.pow(sharp).mul(mix(1.6, 0.8, smoothstep(3, 70, dist))).mul(ruffle.mul(0.45).oneMinus())).add(C.glow.mul(low.pow(22).mul(0.10)));
 
     // what is under it
     const through = exp(depth.div(max(nv, 0.32)).mul(-0.62)).toVar();
@@ -223,7 +224,8 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     // litter and roots under the grass
     const turf = K.g.mul(n2.g.mul(0.7).add(0.55)).clamp().toVar();
     const deepIn = smoothstep(0.62, 0.95, K.g.add(n2.r.sub(0.5).mul(0.30))).toVar(), litter = texture(litterT, vec2(p.x.mul(0.8).add(p.y.mul(0.6)), p.y.mul(0.8).sub(p.x.mul(0.6))).div(1.35)).rgb.mul(n1.g.mul(0.6).add(0.95));
-    const col = mix(foamed, mix(mix(vec3(0.200, 0.150, 0.080), vec3(0.125, 0.145, 0.052), n1.g).mul(grain.mul(0.5).add(0.7)), litter, deepIn), turf.mul(0.86).add(deepIn.mul(0.12)));
+    const ran = veils(p, U.time).mul(dry).mul(smoothstep(0.02, 0.12, above)).mul(K.g.oneMinus()).toVar(), dusted = mix(foamed.mul(gustNode(p).mul(dry).mul(0.20).oneMinus()), vec3(0.90, 0.80, 0.63), ran.mul(0.62));
+    const col = mix(dusted, mix(mix(vec3(0.200, 0.150, 0.080), vec3(0.125, 0.145, 0.052), n1.g).mul(grain.mul(0.5).add(0.7)), litter, deepIn), turf.mul(0.86).add(deepIn.mul(0.12)));
 
     // under water: red goes first, and the light is thrown about
     const sink = exp(vec3(0.95, 0.20, 0.13).mul(under).negate());

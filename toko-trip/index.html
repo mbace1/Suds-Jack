@@ -212,6 +212,7 @@
     import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=3';
     import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=3';
     import { dayPost, lampPaper, gull, radioSet, shutBook } from './cove/js/props.js?v=2';
+    import { WIND, blow, gustAt, LEAD, LONG, createLeaves } from './cove/js/wind.js?v=1';
     import { createJungle } from './cove/js/jungle.js?v=2';
 
     // ── palette ──
@@ -2298,27 +2299,20 @@
     // "annoying". Air on a calm cove is silence with a gust in it now and
     // then: it rises over a couple of seconds, the crowns lean into it, and
     // it goes. The quiet between is most of the sound.
-    const GUST = { every: [22, 55], rise: 2.2, hold: 1.6, fall: 4.5 };
-    let gust = 0, gustAge = -1, nextGustIn = 9;
+    // It crosses the island: cove/js/wind.js says where it has got to, for the
+    // ear and the eye alike. `gust` is what the chair feels.
+    const GUST = { every: [40, 74] };
+    let gust = 0, blowing = false, nextGustIn = 7;
     // the next one is counted from the START of this one, so the gap after a
     // gust ends is never less than every[0] minus its own length (~14 s)
-    function gustStart() {
-      gustAge = 0;
+    function gustStart(at = -LEAD) {
+      blowing = true; blow.age = at; blow.force = at < 0 ? 0.72 + Math.random() * 0.28 : 1;
       nextGustIn = GUST.every[0] + Math.random() * (GUST.every[1] - GUST.every[0]);
     }
     function gustUpdate(dt) {
-      if (gustAge < 0) {
-        nextGustIn -= dt;
-        if (nextGustIn <= 0) gustStart();
-        gust = 0; return;
-      }
-      gustAge += dt;
-      const { rise, hold, fall } = GUST;
-      const e = gustAge < rise ? gustAge / rise
-        : gustAge < rise + hold ? 1
-        : 1 - (gustAge - rise - hold) / fall;
-      if (e <= 0) { gustAge = -1; gust = 0; return; }
-      gust = e * e * (3 - 2 * e);
+      if (!blowing) { nextGustIn -= dt; if (nextGustIn <= 0) gustStart(); }
+      else if ((blow.age += dt) > LONG) { blowing = false; blow.age = -1e3; }
+      gust = gustAt(chairP[0], chairP[2]);
     }
     let nextGull = 0, swell = 0, tideEdgeT = 0, wildBus = null, wildHost = null, nextWild = 0;
     // the mix the mood asks for, eased rather than switched
@@ -2402,7 +2396,7 @@
         src.connect(bp); bp.connect(lp); lp.connect(g);
         pa.setNodeSource(g);
         src.start(0, Math.random() * 6);
-        windVoices.push({ gain: g, phase: c.userData.phase });
+        windVoices.push({ gain: g, phase: c.userData.phase, at: c.position });
       }
 
       // ── the jungle: a bird now and then by day, small frogs after dark ──
@@ -2519,7 +2513,7 @@
       // the sway you can see it doing
       for (const v of windVoices) {
         const sway = 0.5 + 0.5 * Math.sin(t * 0.6 + v.phase);
-        v.gain.gain.value = 0.05 * gust * (0.55 + 0.45 * sway) * mixWind;
+        v.gain.gain.value = 0.05 * gustAt(v.at.x, v.at.z) * (0.55 + 0.45 * sway) * mixWind;
       }
       // The surf is emitted FROM the waterline, so when the waterline walks
       // up the beach the sound walks with it — from the chair the sea gets
@@ -2792,8 +2786,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 35;
+    const TRIP_V = 36;
     const NEWS = [
+      { v: 36, key: 'breeze', title: 'HERE COMES THE WIND',
+        lines: ['watch the bay go dark.', 'count to ten.', 'does it feel like air?'],
+        at: 0, spot: () => nook(0.4, -0.2), look: () => nook(0.1, -9), then: () => gustStart() },
       { v: 35, key: 'touch', title: 'IT KNOWS YOU ARE HERE',
         lines: ['hold the trigger on the sand', 'and draw. touch the sea.', 'does it answer you?'],
         at: 0, spot: () => nook(0.4, -0.2), look: () => nook(-3.1, -1.2) },
@@ -3028,6 +3025,7 @@
       tideT += sec; tide = tideAt(tideT); retuneSurf();
       dayHold = -1; blend = 1;
       visiting = item; visitFrames = 2;      // placed after the tide settles
+      item.then?.();
       return true;
     }
     // Put you somewhere, facing something. Both paths write through what
@@ -3215,6 +3213,7 @@
       if (touchAt.wet) touchAt.wet[id] = false;
       touch.rest(id); const d = touch.draw(id, at.x, at.z, Math.min(0.085, 0.043 + 0.005 * (at.far ?? 0))); if (d > 0) { scratch = Math.min(1, scratch + d * 1.6); scratchAt.set(at.x, gy(at.x, at.z), at.z); } return d;
     }
+    const leaves = createLeaves({ ground: groundHeight, sea: () => tide, jungleAt, onSand }); leaves.mesh.position.y = -PAD_H; scene.add(leaves.mesh);
     const scratchAt = new THREE.Vector3();
     function touchPress(ray) { const at = shoreHit(ray); if (!at?.wet) return false; touch.drop(at.x, at.z); plip(at.x, at.z); if (seaFire > 0.25) for (let i = 0; i < 7; i++) spark(at.x + (Math.random() - 0.5) * 0.3, water.position.y + 0.01, at.z + (Math.random() - 0.5) * 0.3); return true; }
     // your feet, wherever you walk on sand; two together where you land
@@ -3781,12 +3780,13 @@
       postcardMat.emissiveIntensity = postcard.userData.item ? 0.32 + 0.22 * Math.sin(t * 2.2) : 0.12;
       gustUpdate(dt);
       // a gust is SEEN as well as heard: the crowns lean into it
-      const lean = 1 + 1.8 * gust;
       for (const c of crowns) {
-        c.rotation.z = Math.sin(t * 0.6 + c.userData.phase) * 0.035 * lean + 0.03 * gust;
-        c.rotation.x = Math.cos(t * 0.47 + c.userData.phase) * 0.028 * lean;
+        const w = gustAt(c.position.x, c.position.z), lean = 1 + 1.2 * w;
+        c.rotation.z = Math.sin(t * 0.6 + c.userData.phase) * 0.035 * lean - WIND.x * 0.07 * w;
+        c.rotation.x = Math.cos(t * 0.47 + c.userData.phase) * 0.028 * lean + WIND.z * 0.07 * w;
       }
-      for (const r of reedClumps) r.rotation.z = Math.sin(t * 0.9 + r.userData.phase) * 0.05;
+      leaves.update(dt);
+      for (const r of reedClumps) { const w = gustAt(r.position.x, r.position.z); r.rotation.z = Math.sin(t * (0.9 + w) + r.userData.phase) * 0.05 * (1 + w) - WIND.x * 0.16 * w; r.rotation.x = WIND.z * 0.16 * w; }
       // a failed prop TURNS, and its label follows your head. Nothing else on
       // this island does either, which is the point: a cage that could be
       // mistaken for scenery has failed at the only job it has.
@@ -4032,7 +4032,7 @@
         perf: () => ({ ...perfSample, on: perfOn, backend: backendName(), tier: TIER.name }),
         // the soundscape: where it comes from, and whether it is really off
         audioStart, gullCry, waterEdge, touch, touchAt, touchPress, controllers, shoreHit, feetUpdate, onSand, walkTo(x, z, a, b) { eye.x = x; eye.z = z; footY = standY(x, z, gy(x, z) + 1) ?? gy(x, z); eye.y = footY + eyeH; yaw = a; pitch = b; }, gyAt: gy, seaTop: () => water.position.y,
-        gustNow: gustStart, gustUpdate,
+        gustNow: (at = 0) => gustStart(at), gustUpdate, gustAt, leaves,
         capture: (on) => {
           if (on) { stepT = clock.elapsedTime; renderer.setAnimationLoop(null); }
           else { stepDt = 0; clock.getDelta(); renderer.setAnimationLoop(animate); }

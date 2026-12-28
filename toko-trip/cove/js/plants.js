@@ -3,11 +3,12 @@
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
 import { U, rng, lerp, smooth, noise, CoveMaterial } from './shade.js?v=2';
-const { attribute, vertexColor, positionLocal, positionWorld, vec3, sin, mix } = THREE.TSL;
+import { gustNode, WIND } from './wind.js?v=1';
+const { attribute, modelWorldMatrix, vec4, vertexColor, positionLocal, positionWorld, vec3, sin, mix } = THREE.TSL;
 
 // aBend: x how far it gives (0 at the root), y where in the gust it is
-export const breeze = (bend, ph, amt) => { const g = U.gust.mul(2.2).add(1);
-  return vec3(sin(U.time.mul(1.15).add(ph)).mul(0.6).add(sin(U.time.mul(2.7).add(ph.mul(2.3))).mul(0.32)).add(U.gust.mul(0.9)), sin(U.time.mul(1.9).add(ph.mul(1.7))).mul(-0.42), sin(U.time.mul(1.4).add(ph.mul(1.3))).mul(0.5)).mul(bend.mul(bend)).mul(g).mul(amt); };
+export const breeze = (bend, ph, amt) => { const w = gustNode(modelWorldMatrix.mul(vec4(positionLocal, 1)).xz).toVar(), g = w.mul(1.5).add(1);
+  return vec3(sin(U.time.mul(1.15).add(ph)).mul(0.6).add(sin(U.time.mul(2.7).add(ph.mul(2.3))).mul(0.32)), sin(U.time.mul(1.9).add(ph.mul(1.7))).mul(-0.42), sin(U.time.mul(1.4).add(ph.mul(1.3))).mul(0.5)).mul(g).add(vec3(WIND.x, -0.30, WIND.z).mul(w.mul(2.7))).mul(bend.mul(bend)).mul(amt); };
 export function createPlantMaterials() {
   const bend = attribute('aBend', 'vec2');
   const frond = new CoveMaterial({ wrap: 0.30, thin: vertexColor().mul(vec3(2.5, 2.25, 0.85)), spec: 0.10, shine: 18 }, { side: THREE.DoubleSide });
