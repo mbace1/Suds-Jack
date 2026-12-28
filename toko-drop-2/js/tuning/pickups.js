@@ -117,7 +117,7 @@ export default {
     sway: { amp: [3, 5], freq: [0.7, 1.0] },   // sin((0.7–1.7) t + φ) × (3–8) sideways (main.js:2331-2333)
     escape: 5,                              // more than 5 outside the arena: escaped (main.js:2379)
     r: 0.32,                                // the moth, and its hit: 0.32 + the bullet's radius (main.js:2341, 10766)
-    drop: { pod: 0.55, score: 0.25, life: 7, drift: [0.8, 0.6] },   // shot: 55% pod, 25% nugget, 20% ×2, drifting 0.8-1.4 u/s, 7 s (main.js:10796-10808)
+    drop: { pod: 0.35, score: 0.45, life: 7, drift: [0.8, 0.6] },   // shot: 35% pod, 45% nugget, 20% ×2 (v196: 1.x's 55/25/20 swapped the weapon in your hands every few seconds), drifting 0.8-1.4 u/s, 7 s (main.js:10796-10808)
     sweepLife: 12,                          // the clean sweep's pod, 12 s (main.js:10783-10787)
     shake: 0.08,                            // main.js:10770
     // the look (main.js:2336-2349, 2357-2364)

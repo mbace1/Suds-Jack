@@ -15,7 +15,7 @@ export default {
   radius: 0.65,
   hp: 2,
   speed: 0.75,             // u/s: the flop's AVERAGE ground speed (one stride a cycle)
-  color: 0xaaee00,
+  color: 0x7fd020,         // v195: a darker slime than 1.x's 0xaaee00, which a colour-blind eye had as YELA's yellow
   bulletColor: null,       // it never shoots
   fireInterval: null,
   contact: true,           // touching it hurts in classic: |hero − body| < r + 0.5 (1.x MELEE_TYPES main.js:2413, 10886-10905)

@@ -375,6 +375,31 @@ jobs:
       - name: the journey (v3) — the network, the card grammar, the clock, the halt, the ladder's bands
         run: node toko-move/test/journey.mjs
 
+      - name: the errands (v4.0) — never trapped, honest odds, the bands, the line, both languages
+        run: node toko-move/test/detours.mjs && node toko-move/test/detours-fi.mjs && node toko-move/test/app.mjs
+
+      - name: NIGHT (v4.3) — its own parcels, people, customers and street, and nobody else sees them
+        run: node toko-move/test/late.mjs
+
+      - name: NIGHT's secrets (v4.4) — a step a night, no way out, and no other run has any
+        run: node toko-move/test/secrets.mjs
+      - name: NIGHT's zombies (v4.5) — on the map first, twice a night at the most, and never on another run
+        run: node toko-move/test/zombies.mjs
+      - name: Toko Move, what else is in the bag
+        run: node toko-move/test/goods.mjs
+      - name: Toko Move, the bag (v5.0) — same colour more pay, every colour a plan, and care never loses
+        run: node toko-move/test/bag.mjs
+      - name: Toko Move, the box (v6.0) — a clue for everything, somebody at every door, and no food by day
+        run: node toko-move/test/boxes.mjs
+      - name: Toko Move — the painted places
+        run: node toko-move/test/places.mjs
+
+      - name: HARD LIFE (parked) — the moped run still plays, and stays off the title
+        run: node toko-move/test/hardlife.mjs
+
+      - name: without errands, a shift is v3.31's to the last euro
+        run: node toko-move/test/detours-off.mjs
+
       - name: the sea (v3.8) — solved from the coastline, the harbours water, the squares land, no stop in the sea
         run: node toko-move/test/sea.mjs
 
@@ -416,6 +441,10 @@ jobs:
       # through the real parser.
       - name: the street importer, offline
         run: node toko-move/test/streets-import.mjs
+
+      # (v3.31) the packer's choice of which trip stands for a line, offline
+      - name: a line goes the way it goes on most weekdays
+        run: node toko-move/test/gtfs-pattern.mjs
 
       # The shift log owns no DOM and no clock — it only watches — so a stub is
       # enough to drive every branch of it.
@@ -505,6 +534,9 @@ jobs:
       - name: the walk in the page — the courier is on the street path, not the chord
         run: NODE_PATH=$(npm root -g) node toko-move/test/walk.cjs
 
+      - name: picture first — the card never covers the courier, and the map moves without a jump
+        run: NODE_PATH=$(npm root -g) node toko-move/test/motion.cjs
+
       - name: LIVE in the page — a mocked HSL broker, real-time clock, timetable fallback
         run: NODE_PATH=$(npm root -g) node toko-move/test/live.cjs
 
@@ -525,6 +557,12 @@ jobs:
 
       - name: the card journey (v3) — EASY tapped through on a phone to NEXT · MEDIUM; the scenes, the board, HARD, NIGHT, Finnish, sideways
         run: NODE_PATH=$(npm root -g) node toko-move/test/play.cjs
+
+      - name: NIGHT (v4.3) — a whole shift on the night street, every card readable
+        run: NODE_PATH=$(npm root -g) node toko-move/test/late.cjs
+
+      - name: the errands by touch (v4.0) — both ways on the map, Turn back, a strike that says so, the line and its picture
+        run: NODE_PATH=$(npm root -g) node toko-move/test/detours.cjs
 
       - name: a pad and nothing else (v3.27) — a stubbed DualSense plays a whole shift through the hub's bridge
         run: NODE_PATH=$(npm root -g) node toko-move/test/pad.cjs

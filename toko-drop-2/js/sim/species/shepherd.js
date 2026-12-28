@@ -1,5 +1,5 @@
 // shepherd.js — SHEPHERD, 1.x's conductor (v203): "the first enemy DESIGNED
-// for the swarm game. One mechanic: it HERDS." A slim teal spire that never
+// for the swarm game. One mechanic: it HERDS." A slim green spire that never
 // attacks and never closes: it holds a pocket nine units off you and circles
 // there, while every other body inside its 7.5 ring is dragged toward you, so
 // the school knots up round you until you kill it. Kill it and the knot

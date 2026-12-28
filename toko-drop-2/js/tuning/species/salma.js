@@ -9,6 +9,8 @@ export default {
   hp: 1,
   speed: 3.0,
   color: 0x77ffcc,
+  // v195: a salmon's coral band down its back: in the river it was the water's own colour (render/gel.js markGel)
+  mark: { kind: 'stripe', color: 0xff5b3d, w: 0.3, soft: 0.1, deep: 0.15, solid: 1 },
   bulletColor: null,
   fireInterval: null,
   contact: true,

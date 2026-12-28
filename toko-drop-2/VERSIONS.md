@@ -19,67 +19,27 @@
     Never `--no-verify`.
 -->
 
-## v193 — 2026-12-23
-**Bosses come apart as you carved them**
-- **A boss's death is its own flesh breaking** (owner, 22 Dec: "real breaks rather than random confetti"). For two seconds wide bites give way all round it, then the rest rips in two. The white flashing, the cracks of dark goo and the big flash of light are gone for it, and so is its danger ring. CURB KING, BLISTER, KETTLE, PIKE, BERG and THE ANGLER; MAW, OMEGA and the TWIN PRISMS have no single gel and die as they did. Switch: `TUNING.bossDeath.flesh.on`.
-- **The results wait for it in a room as well.** A campaign, daily or weekly room cleared by its boss had 1.4 s before the results, and the death takes 2 s: they covered the end of it. (v181 mended this for ARCADE only.)
-- **Your first minute has a big cube.** ARCADE's second wave always brings one big YELA, 18 shots deep. World 1 had a big body in one wave of four. It takes an ordinary body's place, and the bill for it is paid as for any big one.
-- **A world's giant is one of its own**: HOPPA, SLUDGE, SPLITTA or BUBBLA, STEAMA, SKATA, GLOWA, MIRRA or MAGNA, where the wave holds one; on THE DRIVEWAY, the ice and the deep always. The river keeps a mix (a SALMA is too small to make a giant of).
-- SALMA is a long drop, nose upstream, and MIRRA a wide pane. Both were a GLOBBO in another colour.
-- Measured by bots: the first seven waves are no harder with the cube (0.42 → 0.45 hits a run, ±0.11), nor are the driveway (−0.12 ±0.12 hits), the ice (−0.31 ±0.32), the boiler (−0.08 ±0.17). The deep and the core rest on an earlier, smaller run (−0.03, +0.22).
-- Tests: `worlds.mjs` (own giants; the cube in 60 runs of 60), `flesh.mjs` (a boss is in pieces, with a body left for the last rip).
-- STEAMA still has no outline of its own. Not yet played by a person, on a phone or on WebGPU. No new strings.
-- Cache tokens `?v=192` → `?v=193`; HUD label → `2.0 · v193`
+## v200 — 2026-12-25
+**OMEGA by name on the score line**
+- With OMEGA down in THE CORE, the line under the menu button said GAUNTLET 7/6. It counts the six stages out of six and then says OMEGA. The room's card and its result name it too (GAUNTLET → OMEGA). Seen in the clip of v199; `test/itch.cjs` now reads that line.
+- Cache tokens `?v=199` → `?v=200`; HUD label → `2.0 · v200`
 
 ---
 
-## v192 — 2026-12-23
-**The campaign is made of jelly, and its walls come down**
-- Asked for (owner, 22 Dec: "Look into the enemies and the arenas. How can we tie all these features and feels in? … Make sure campaign mode reflects it and is balanced"). Room files, score lines and looks. ARCADE's waves, the scoring rules, modes and unlocks are unchanged.
-- **Big jellies to carve, from room 1 on.** Twenty of the 36 rooms hold one (eight of the first twelve); before, the first big body stood in room 13 of 36. A room file can name a `size`, as ARCADE's waves do.
-- **Every campaign world has its own gels**: HOPPA on THE SURFACE, SALMA in THE WELL, BUBBLA in THE VEIN, GLOWA in THE VOID, SKATA in THE FOAM, STEAMA in THE KILN. Four of the six had none. THE CORE's stages each bring back the gel of the world their rule is from.
-- **Balance.** Rooms 18, 22 and 28-31 lose spare shooters: the weakest test player got through them in 0 to 5% of runs, four in a row. ONE BY ONE has a second beat (it was over in 4 s). THE DEEP END comes before ORBIT, and CRUCIBLE before BOIL OVER, so the climb has no cliff. THE ANGLER has 55 health there, not 40. Rooms 2-6 stay as gentle as they were.
-- **S has to be earned where everybody got one**: HIGH GROUND, ORBIT and THE DEEP END gave an S to almost any run. All 36 rooms' lines are measured again, normal and HARD, both ways up. Grades you already have stay. The days and weeks built on the edited rooms are measured again too; a few take another twist.
-- **Jelly falls off the edge.** Where a floor is a shape, or has an open well, a piece or a half knocked past the edge tips over and drops out of sight. It used to lie on nothing.
-- SKATA bounces off a round floor's rim (it slid along it), in the campaign and on ARCADE's ice floe.
-- Big jellies keep their colour over the neon grid and in THE CORE, and a hole's inside is honey, not mud. A carved body that has come to rest costs nothing, and at most three are worked out a frame.
-- Tests: `campaign.mjs` (big bodies arrive, and before the room ends; each world's own gel), `daily.mjs` (no day measured on a room as it used to be), `tear.mjs`, `flesh.mjs`, `skata.mjs`.
-- Measured by bots only. Not yet played by a person, on a phone or on WebGPU. No new strings.
-- Cache tokens `?v=191` → `?v=192`; HUD label → `2.0 · v192`
-
----
-
-## v191 — 2026-12-22
-**Torn jelly obeys the world it lies in**
-- Asked for (owner, 22 Dec: "look into the enemies and the arenas. How can we tie all these features and feels in? It's an arcade game with modern heart"). A look only: no score, damage, health, wave, mode or unlock changes.
-- **The floor's rule now moves the pieces too.** The hero and the living gels always felt it; what was cut out of them lay still. Pieces and halves drift with the river's current, are shoved out by the boiler's updraft, and slide on the ice.
-- **Each world's jelly is its own**: on the **ice** it is frozen stiff, holds no threads, breaks in more pieces and skates; on the **boiler's** hot plates it goes limp and runs to a puddle at once; in the **deep** it hangs in the water and sinks slowly; in the **sewer** the threads are long and the puddles wide; the **cistern** and the **river** splash where a piece lands. THE CORE takes the jelly of whichever rule is on. A campaign room on the neon grid takes its rule's, so its world is felt there too.
-- **The big ones keep their colour**: over the blue ice, in the boiler and in the deep a big gel went brown; more of its own colour shows from inside (no glow added).
-- THE SLUDGE, the campaign's first boss, is cut by your shots like the other big cubes (it was 7 cm too small).
-- A dead half gives way to the hero, so none lies over him.
-- New: `render/place.js`, `TUNING.death.place` (`on: false` is v190's), `test/place.mjs` (28 checks).
-- Not yet played by a person, on a phone or on WebGPU. No new strings.
-- Cache tokens `?v=190` → `?v=191`; HUD label → `2.0 · v191`
-
----
-
-## v190 — 2026-12-22
-**Every shot punches a hole in the big jellies**
-- Asked for (owner, 22 Dec: "test a bigger [jelly enemy] where smaller bullets really tear into the jelly flesh"; "think of a machine gun cutting into a block of butter, just making it a gelatin cube … actually physical deformation"). His word on the first try, whose shots ploughed the top open and whose dead slid, toppled or split: "none work. If I had to choose, 1 is ok"; "it should be a 3d cube with holes and chunks. Imagine what it would look like from a 3rd person cam. Then we need to simplify that to an isometric view"; the death about one second. A look only: no score, damage, health, wave, mode or unlock changes.
-- **Every shot at a big body leaves a round, ragged hole in the face it hit** (the brutes, tanks and giants, and any gel over a metre round). The skin dents, tears, and the shot digs in; the body around and over the hole stays, so a cube stays a cube. Holes land all over the face and join where they meet. The insides are darker and wet, so a hole reads as a hole from the game's own camera. One shot in five takes a chunk off the top edge, which flies.
-- **It moves as jelly**: a lattice of springs as strong as the flesh still between them, so it wobbles at each hit and is weaker where it is cut. It hangs together while it lives.
-- **The last shot rips it in two through where it went in.** The halves flop over on their sides, bend, slap down and melt, in about a second.
-- Not cut: the bamboo lobber (its segments pop off, as before), bodies made of several parts, and every small gel, which tears as in v189.
-- New: `render/flesh.js` and `test/flesh.mjs` (44 checks: dent before cut, holes apart then joined, closed skins, nothing lost, parts at rest on the floor). `TUNING.death.flesh`; `on: false` is v189.
-- Cost, on this machine: about 2 ms for a shot that cuts, 1.5 ms a frame while it wobbles, up to 20-30 ms once when a giant dies. Not measured on a phone.
-- Not yet played by a person, on a phone or on WebGPU. No new strings.
-- Cache tokens `?v=189` → `?v=190`; HUD label → `2.0 · v190`
-
----
 ## Archive
 
 One line per version; the full entries are in git history (`git log -p VERSIONS.md`).
 
+- **v199** (2026-12-25) — A boss at the end of every world, and an ending: the campaign is 39 rooms
+- **v198** (2026-12-25) — HISTORY OF TWIN-STICK: fourteen years to watch, or take over
+- **v197** (2026-12-24) — Waves with a shape, from every side
+- **v196** (2026-12-24) — Weapons that play differently, and floors that let you see
+- **v195** (2026-12-24) — Everything tells itself apart: your weapon, the wall, the clear and the gels
+- **v194** (2026-12-23) — Every big jelly is its own kind, and comes apart its own way
+- **v193** (2026-12-23) — Bosses come apart as you carved them
+- **v192** (2026-12-23) — The campaign is made of jelly, and its walls come down
+- **v191** (2026-12-22) — Torn jelly obeys the world it lies in
+- **v190** (2026-12-22) — Every shot punches a hole in the big jellies
 - **v189** (2026-12-22) — Kills that tear
 - **v188** (2026-12-22) — A world's big swarms hold its own species
 - **v187** (2026-12-22) — No dark rim on the ice, and no gel left standing white as a run ends

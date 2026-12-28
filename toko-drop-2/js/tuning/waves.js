@@ -104,6 +104,16 @@ export default {
   signature: { on: true, share: 0.5, cost: 3, most: 8, takes: 3, pack: { base: 2, rand: 2 },
                worlds: { 2: { cost: 4, pack: { base: 2, rand: 1 } }, 3: { on: false }, 9: { takes: 4 } } },
 
+  // v197: a wave's SHAPE and the side it comes from (sim/director/shapes.js). `turn` how far round the ring the next wave
+  // opens from the last (shares of a turn), `first` world 1's own waves, `waves` those that draw one past it, `keep` the
+  // share of the ordinary mob that stays, `kinds` the most kinds at once, `ease` a young world's share of the numbers. Each shape: `n` its small bodies (base + per ×
+  // the pressure, to max), of one of `kinds`, from `at` s in, `over` s. on: false is v196
+  shapes: { on: true, turn: [0.3, 0.7], first: { 3: 'flood', 4: 'pincer', 6: 'line' }, waves: [2, 3, 4, 6, 7], keep: 0.45, kinds: 3, ease: { 2: 0.7 },
+            of: { flood: { n: { base: 16, per: 0.8, max: 26 }, kinds: ['yela', 'globbo', 'sludge'], at: 0.6, over: 4 },
+                  pincer: { n: { base: 14, per: 0.8, max: 26 }, kinds: ['yela', 'sludge'], at: 0.6, over: 2.2, wide: 0.7 },
+                  line: { n: { base: 8, per: 0.5, max: 16 }, kinds: ['globbo', 'yela'], at: 0.6, over: 2.4, after: 1.2,
+                          guns: { kinds: ['spittor', 'fanner', 'orange', 'weeva'], base: 3, per: 12, max: 4, gap: 0.22, inset: 1.6 } } } },
+
   // a classic round is a clock, by kind (1.x tuning.js:460; the breather and
   // prize rows are never read, main.js:7248 — a breather runs 14 s)
   round: { normal: 14, swarm: 12, spike: 15, boss: 16, curtain: 15 },

@@ -6,32 +6,32 @@ import { AfterimagePass } from 'three/addons/postprocessing/AfterimagePass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { InputManager } from './input.js?v=111';
+import { InputManager } from './input.js?v=112';
 import { Player } from './player.js?v=85';
 import { DaggerPool } from './daggers.js?v=85';
 import { GemPool } from './gems.js?v=85';
-import { DebrisPool, LitterField, VoxelSprite, MODELS, setVoxelDetail, getVoxelDetail, setStyleHue, styleTint, setHullMode, getHullMode, voxelOverrides, modelFor, getVoxelStyle, setVoxelStyle, setRosterPalette } from './voxel.js?v=85';
-import { Skull, Wraith, Splitter, MiniSkull, DreadSkull, Husk, Revenant, Brute, Totem, Serpent, Spider, Leviathan, Watcher, Blinker, Egg } from './enemy.js?v=113';
+import { DebrisPool, LitterField, VoxelSprite, MODELS, setVoxelDetail, getVoxelDetail, setStyleHue, styleTint, setHullMode, getHullMode, voxelOverrides, modelFor, getVoxelStyle, setVoxelStyle, setRosterPalette, WORLD_LIGHT } from './voxel.js?v=86';
+import { Skull, Wraith, Splitter, MiniSkull, DreadSkull, Husk, Revenant, Brute, Totem, Serpent, Spider, Leviathan, Watcher, Blinker, Egg } from './enemy.js?v=114';
 import { OrbPool } from './bullets.js?v=85';
 import { AudioKit } from './audio.js?v=85';
 import { mulberry32, fnv1a, utcDateStr, mixSeed } from './rng.js?v=85';
 import { TUNING as T } from './tuning.js?v=85';
 import { HyperEnvironment } from './environment.js?v=85';
-import { Backdrop } from './backdrop.js?v=107';
-import { Walls } from './walls.js?v=85';
+import { Backdrop } from './backdrop.js?v=108';
+import { Walls } from './walls.js?v=86';
 import { MODES, modeById, nextModeId, applyAbilities, abilitiesOf } from './modes.js?v=109';
-import { TruckTrack } from './truck.js?v=113';
+import { TruckTrack } from './truck.js?v=114';
 import { GazeLock } from './gaze.js?v=85';
-import { PhysGibs } from './gibs.js?v=85';
-import { SEASONS, seasonById, nextSeasonId, GEL_MOUND_SAMPLE } from './seasons.js?v=121';
+import { PhysGibs } from './gibs.js?v=86';
+import { SEASONS, seasonById, nextSeasonId, GEL_MOUND_SAMPLE } from './seasons.js?v=122';
 import { Platforms } from './platforms.js?v=85';
 import { shaleGeometry, shaleMaterial } from './shale.js?v=85';
 import { GooWave } from './goo.js?v=85';
 import { gelMaterial } from './gel.js?v=85';
 import { mosaicPalette, mosaicSkin } from './roster.js?v=85';
-import { Skullscape } from './inca.js?v=85';
-import { ARENA_ASSETS, buildFloorPanels } from './meshassets.js?v=107';
-import { preloadMeshEnemies, meshSkinState, setMeshSkins, meshSkinsOn, setRosterSkin } from './mesh-enemies.js?v=107';
+import { Skullscape } from './inca.js?v=86';
+import { ARENA_ASSETS, buildFloorPanels } from './meshassets.js?v=108';
+import { preloadMeshEnemies, meshSkinState, setMeshSkins, meshSkinsOn, setRosterSkin } from './mesh-enemies.js?v=108';
 import { Look } from './fx.js?v=1';   // v61 (HD-022): what a fight looks like, per season
 import { FLUID_GLSL_PARS, FLUID_GLSL_MAIN } from './fx-fluid.js?v=1';   // …and the floor's half of the liquid
 import { openTable } from '../../toko/js/table.js?v=6';   // v48 (theirs): Toko opens over the paused run
@@ -674,6 +674,14 @@ const skyMat = new THREE.ShaderMaterial({
     uSunCol: { value: new THREE.Color(1.0, 0.98, 0.9) },
     uSunSize: { value: 0 },
     uSunRings: { value: 0 },
+    // v63 (HD-024) THE AIR: the sky is the largest thing in every frame and
+    // was the least drawn. A season declares what hangs in it — smoke lit
+    // from below (1), the sun's rays and gilded cloud bars (2), dusk stratus
+    // crossing a low sun, with heat shimmer (3). uAir 0 is the sky as it was.
+    uAir: { value: 0 },
+    uAirKind: { value: 0 },
+    uAirA: { value: new THREE.Color(1, 1, 1) },
+    uAirB: { value: new THREE.Color(0, 0, 0) },
   },
   vertexShader: /* glsl */`
     varying vec3 vPos;
@@ -698,7 +706,17 @@ const skyMat = new THREE.ShaderMaterial({
     uniform vec3 uSunCol;
     uniform float uSunSize;
     uniform float uSunRings;
+    uniform float uAir;
+    uniform float uAirKind;
+    uniform vec3 uAirA;
+    uniform vec3 uAirB;
     float hash3(vec3 p) { p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+    float vn(vec3 p) {
+      vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
+                 mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+    }
+    float fbm(vec3 p) { return vn(p) * 0.55 + vn(p * 2.1 + 3.1) * 0.3 + vn(p * 4.3 + 7.7) * 0.15; }
     void main() {
       vec3 d = normalize(vPos);
       float h = d.y;
@@ -745,6 +763,40 @@ const skyMat = new THREE.ShaderMaterial({
         // handful, so the threshold is a quarter of the cells it was
         float star = step(0.99915, s) * (0.45 + 0.55 * hash3(g + 1.7));
         col += vec3(star * uStars * smoothstep(0.02, 0.25, h));
+      }
+      if (uAir > 0.0) {
+        float sd = max(dot(d, uSunDir), 0.0);
+        if (uAirKind < 1.5) {
+          // SMOKE: masses stretched along the horizon, climbing; what reads
+          // is the underside, lit by the fire below. Whole steps, no blur.
+          float k = 1.0 / (abs(h) + 0.22);
+          float n = fbm(vec3(d.x * k * 1.3 + uTime * 0.012, h * 5.0 - uTime * 0.02, d.z * k * 1.3));
+          float band = smoothstep(0.0, 0.06, h) * (1.0 - smoothstep(0.3, 0.8, h));
+          float s = floor(smoothstep(0.4, 0.74, n) * band * 4.0 + 0.5) / 4.0;
+          col = mix(col, uAirB, s * 0.9 * uAir);
+          col += uAirA * s * (1.0 - smoothstep(0.0, 0.34, h)) * (0.5 + uEmber * 0.7) * uAir;
+        } else if (uAirKind < 2.5) {
+          // RAYS: shafts round the sun (seamless: the angle goes in as a
+          // circle), and low cloud bars gilded on the sun's side
+          vec3 up = normalize(cross(uSunDir, vec3(0.0, 1.0, 0.001))), rt = cross(uSunDir, up);
+          vec2 c = normalize(vec2(dot(d, rt), dot(d, up)) + 1e-5);
+          float ang = acos(clamp(dot(d, uSunDir), -1.0, 1.0));
+          float ray = vn(vec3(c * 3.2, uTime * 0.03)) * 0.6 + vn(vec3(c * 8.5 + 4.0, uTime * 0.05)) * 0.4;
+          ray = floor(smoothstep(0.46, 0.78, ray) * 3.0 + 0.5) / 3.0;
+          col += uAirA * ray * smoothstep(1.25, 0.12, ang) * smoothstep(-0.04, 0.08, h) * 0.34 * uAir;
+          float k = 1.0 / (h + 0.3);
+          float cb = fbm(vec3(d.x * k * 2.0 + uTime * 0.006, h * 15.0, d.z * k * 2.0));
+          float bars = step(0.6, cb) * smoothstep(0.02, 0.08, h) * (1.0 - smoothstep(0.16, 0.42, h));
+          col = mix(col, mix(uAirB, uAirA, pow(sd, 3.0)), bars * 0.72 * uAir);
+        } else {
+          // DUSK: stratus in bars across a low sun, and the road's heat
+          // bending the bottom of the sky
+          float hh = h + sin(d.x * 46.0 + uTime * 3.0) * 0.004 * smoothstep(0.14, 0.0, abs(h));
+          float n = fbm(vec3(d.x * 1.1 + uTime * 0.005, hh * 24.0, d.z * 1.1));
+          float b = step(0.55, n) * smoothstep(0.0, 0.04, hh) * (1.0 - smoothstep(0.2, 0.5, hh));
+          col = mix(col, mix(uAirB, uAirA, pow(sd, 4.0)), b * 0.8 * uAir);
+          col += uAirA * pow(sd, 6.0) * smoothstep(0.3, 0.0, abs(h)) * 0.22 * uAir;
+        }
       }
       gl_FragColor = vec4(col, 1.0);
     }`,
@@ -897,6 +949,8 @@ function updateShadows() {
 // v61 (HD-022): THE LOOK — particles (and, from fx-fluid.js, the floor) fed
 // by the events below. The season declares it (`fx` in seasons.js); VOID has
 // none and stays the control. opts.fx is the pause menu's switch.
+// v63: the bodies read the same four event lights the floor does
+WORLD_LIGHT.uWLit.value = floorMat.uniforms.uLit.value; WORLD_LIGHT.uWLitCol.value = floorMat.uniforms.uLitCol.value;
 const look = new Look(scene, ARENA_R);
 look.bindFloor(floorMat.uniforms);   // the walls are a clone made earlier: no liquid on them
 
@@ -1068,7 +1122,7 @@ const elKills = document.getElementById('kills');
 // only when the run is actually playing that season's mode.
 const elClockLabel = document.getElementById('clockLabel');
 const elGoal = document.getElementById('goalCard');
-const GOAL_MS = 1600;   // + the 0.3 s fade: gone by ~1.9 s
+const GOAL_MS = 4200;   // v64: was 1600 — gone before it was read (playtest: "lack of clear objectives")
 let goalTimer = 0;
 function seasonRules() { return !!S().mode && M().id === S().mode && !_urlMode; }
 function goalLine() { return (seasonRules() && S().goal) || M().goal || ''; }
@@ -1077,9 +1131,44 @@ function showGoalCard() {
   clearTimeout(goalTimer);
   elGoal.textContent = goalLine();
   elGoal.classList.toggle('show', !!elGoal.textContent);
+  showKeysCard();
   goalTimer = setTimeout(() => elGoal.classList.remove('show'), GOAL_MS);
 }
-function hideGoalCard() { clearTimeout(goalTimer); elGoal.classList.remove('show'); }
+function hideGoalCard() { clearTimeout(goalTimer); elGoal.classList.remove('show'); clearTimeout(keysTimer); elKeys.classList.remove('show'); }
+// v64 (playtest, iPad + DualSense: "lack of communication of clear
+// objectives", "hard to read"). Two things the run never said out loud:
+// WHAT THE HANDS DO on the device in hand (a card at the foot of the frame for
+// the first seconds), and HOW FAR THROUGH you are (a strip along the top edge
+// with a tick per act, and one line at the foot: the objective, the time, the act).
+const elKeys = document.getElementById('keysCard');
+const elObjective = document.getElementById('objective');
+const elRunBar = document.getElementById('runBar');
+const KEYS_MS = 7000;
+let keysTimer = 0, runBarFor = '';
+function showKeysCard() {
+  clearTimeout(keysTimer);
+  elKeys.innerHTML = controlsLine();
+  elKeys.classList.add('show');
+  keysTimer = setTimeout(() => elKeys.classList.remove('show'), KEYS_MS);
+}
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function updateObjective() {
+  const end = S().end, on = state === 'playing' && !!end && M().lethality !== 'none';
+  elRunBar.style.display = elObjective.style.display = on ? '' : 'none';
+  if (!on) return;
+  const key = S().id + ':' + end;
+  if (runBarFor !== key) {   // the ticks: one per act, the finale's a little taller
+    runBarFor = key;
+    elRunBar.style.setProperty('--acc', S().card?.accent ?? '#e8dcc8');
+    elRunBar.innerHTML = '<i></i>' + (S().waves ?? []).filter(w => w.t > 0).map(w =>
+      `<b class="${w.kind === 'finale' ? 'fin' : ''}" style="left:${(w.t / end * 100).toFixed(2)}%"></b>`).join('');
+  }
+  elRunBar.firstChild.style.width = Math.min(100, gameTime / end * 100).toFixed(2) + '%';
+  const w = currentWave();
+  const act = finale ? (S().finale?.name ?? '') : (w?.name ?? '');
+  const txt = `SURVIVE TO ${mmss(end)} &middot; <b>${mmss(gameTime)}</b>${act ? ` &middot; ${act}` : ''}`;
+  if (elObjective._t !== txt) { elObjective._t = txt; elObjective.innerHTML = txt; }
+}
 const elGems = document.getElementById('gems');
 const elStyle = document.getElementById('style');
 const elStyleRank = document.getElementById('styleRank');
@@ -1331,6 +1420,31 @@ function S() { return seasonById(season); }
  *  and the hand. Called at boot, when the menu cycles it, and by
  *  debug.setSeason. The ROCK and the SLABS are built per run by
  *  buildSeasonArena, off the run's own rng. */
+/** v63: the air is drawn when the season has one, EFFECTS are on and the
+ *  machine is not on its lowest tier — the same switches as the rest of the look. */
+function applyAir() {
+  const a = S().sky.air;
+  const on = opts.fx !== false && perfTier < PERF_TIERS.length - 1;
+  skyMat.uniforms.uAir.value = a && on ? (a.amt ?? 1) : 0;
+  // and the same switches for the world's light on the bodies
+  const wl = S().light;
+  WORLD_LIGHT.uWK.value = wl && on ? (wl.k ?? 1) : 0;
+  if (wl) { WORLD_LIGHT.uWKey.value.set(...wl.key).normalize(); WORLD_LIGHT.uWRim.value.setRGB(...wl.rim); }
+  // the sculpted bodies are lit by the rig: aim its key where the season's
+  // light comes from and colour it, and let the three low lights take the
+  // horizon's colour (they were ember red in every season)
+  if (wl && on) {
+    _rim.position.copy(WORLD_LIGHT.uWKey.value).multiplyScalar(10);
+    const m = Math.max(...wl.rim, 1e-3);
+    _rim.color.setRGB(wl.rim[0] / m, wl.rim[1] / m, wl.rim[2] / m);
+    _rim.intensity = wl.sun ?? 1.5;
+    const h = S().sky.horizon, hm = Math.max(...h, 1e-3);
+    for (const l of emberLights) styleTint(l.color.setRGB(h[0] / hm, h[1] / hm, h[2] / hm));
+  } else {
+    _rim.position.set(-3, 9, -2); _rim.color.setHex(0xdfe4ff); _rim.intensity = 0.35;
+    for (const l of emberLights) styleTint(l.color.setHex(0xff1e1e));
+  }
+}
 function applySeason() {
   const sn = S();
   setSdfLighting(sn.sky.sunDir || [-.5,.8,1], sn.sky.horizon || [.8,.08,.02]);
@@ -1359,6 +1473,11 @@ function applySeason() {
   skyMat.uniforms.uSunCol.value.setRGB(...(sk.sunCol ?? [1.0, 0.98, 0.9]));
   skyMat.uniforms.uSunSize.value = sk.sunSize ?? 0;
   skyMat.uniforms.uSunRings.value = sk.rings ?? 0;
+  // v63: what hangs in the season's sky
+  skyMat.uniforms.uAirKind.value = ({ smoke: 1, rays: 2, dusk: 3 })[sk.air?.kind] ?? 0;
+  skyMat.uniforms.uAirA.value.setRGB(...(sk.air?.a ?? [1, 1, 1]));
+  skyMat.uniforms.uAirB.value.setRGB(...(sk.air?.b ?? [0, 0, 0]));
+  applyAir();
   floorMat.uniforms.uGlint.value = sn.floor.glint ?? 0;
   floorMat.uniforms.uGlintCol.value.setRGB(...(sk.sunCol ?? [1, 0.8, 0.4]));
   if (sk.sunDir) floorMat.uniforms.uSunDirF.value.set(...sk.sunDir).normalize();
@@ -1637,21 +1756,39 @@ function menuCamera(dt) {
  *  from the body this season gives you, so a season without a gun or a dash
  *  never advertises one. (TRUCK mode's own line still says "run the walls",
  *  which the convoy has none of.) */
-function menuKeysLine() {
+/** v64: the names on the pad in hand. A DualSense prints its shapes. */
+function padGlyphs() {
+  return input.padKind === 'ps'
+    ? { a: '&#10005;', b: '&#9675;', x: '&#9633;', y: '&#9651;', fire: 'R2', alt: 'L2', start: 'OPTIONS' }
+    : { a: 'A', b: 'B', x: 'X', y: 'Y', fire: 'RT', alt: 'LT', start: 'START' };
+}
+/** What the hands do in this season, on the device in hand. A connected pad
+ *  wins: on an iPad the screen is always "touch", and the pad's line never
+ *  showed, so nobody was told the trigger fires. */
+function controlsLine() {
   const gun = !S().gaze, ab = player.abilities ?? {};
   const jumps = (ab.jumps ?? 1) > 1 ? ` &times;${ab.jumps}` : '';
+  if (input.gamepad) {
+    const g = padGlyphs();
+    return [gun ? `<b>hold ${g.fire}</b> fire` : 'look at a skull to fire', `<b>${g.a}</b> jump${jumps}`, ab.dash ? `<b>${g.b}</b> dash` : '',
+      ab.reap ? `<b>${g.x}</b> reap` : ''].filter(Boolean).join(' &middot; ');
+  }
   const touch = input.touchMode || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
   if (touch) {
     return [gun ? 'right stick <b>hold</b> = fire' : 'look at a skull to fire',
       `<b>tap</b> = jump${jumps}`, ab.dash ? '<b>flick</b> = dash' : ''].filter(Boolean).join(' &middot; ');
   }
-  if (input.gamepad) {
-    return [`<b>A</b> jump${jumps}`, gun ? '<b>hold RT</b> fire' : 'look at a skull to fire', ab.dash ? '<b>B</b> dash' : '',
-      ab.reap ? '<b>X</b> reap' : ''].filter(Boolean).join(' &middot; ') + '<br><b>&#9664; &#9654;</b> season &middot; <b>&#9650; &#9660;</b> render &middot; <b>A</b> start';
-  }
   return ['WASD move', gun ? '<b>hold click</b> fire' : 'look at a skull to fire', `<b>Space</b> jump${jumps}`,
-    ab.dash ? '<b>Shift</b> dash' : '', ab.reap ? '<b>R</b> reap' : ''].filter(Boolean).join(' &middot; ')
-    + '<br><b>&larr; &rarr;</b> season &middot; <b>R</b> render &middot; <b>ENTER</b> start &middot; <b>ESC</b> options';
+    ab.dash ? '<b>Shift</b> dash' : '', ab.reap ? '<b>R</b> reap' : ''].filter(Boolean).join(' &middot; ');
+}
+function menuKeysLine() {
+  if (input.gamepad) {
+    const g = padGlyphs();
+    return controlsLine() + `<br><b>&#9664; &#9654;</b> season &middot; <b>${g.y}</b> render &middot; <b>${g.a}</b> start`;
+  }
+  const touch = input.touchMode || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
+  if (touch) return controlsLine();
+  return controlsLine() + '<br><b>&larr; &rarr;</b> season &middot; <b>R</b> render &middot; <b>ENTER</b> start &middot; <b>ESC</b> options';
 }
 
 /** The best to beat, labelled with the MODE it is filed under: seasons 1
@@ -2312,6 +2449,7 @@ function applyOpts() {
   // the floor tier) and the pause menu can switch it off whole
   look.setTier(perfTier);
   look.setOn(opts.fx !== false);
+  applyAir();   // v63
   look.setCalm(!opts.motion);   // MOTION REDUCED: no flashes, no floor lights
   dust.visible = !(look.active && S().fx?.ambient);
   debris.softCap = tier.debrisCap;
@@ -2365,6 +2503,7 @@ function optRow(label, key, values, fmt) {
   return `<div class="optrow"><span>${label}</span>${btns}</div>`;
 }
 
+let pauseMore = false;   // v64: the long tail of switches is one press away, not fifty rows in the way
 function showPause() {
   paused = true;
   setRunFrame(false);
@@ -2377,34 +2516,38 @@ function showPause() {
   elMsg.innerHTML =
     `<h1>PAUSED</h1>
      <p class="sub">${S().menu ?? S().name} · ${M().name} · ~${Math.min(999, Math.round(1000 / Math.max(1, frameEMA)))} fps</p>
+     <button id="resumeBtn" class="opt">RESUME</button>
      <button id="tokoBtn">ASK TOKO</button>
      <div class="optrow"><span>SEASON</span>${SEASONS.filter(sn => !sn.hidden).map(sn =>
        `<button class="opt season${sn.id === season ? ' on' : ''}" data-season="${sn.id}">${sn.menu ?? sn.name}</button>`).join('')}</div>
      <div class="optrow"><span>RUN</span>${['free', 'daily'].map(k =>
        `<button class="opt runkind${k === runKind ? ' on' : ''}" data-run="${k}">${k === 'daily' ? 'DAILY SEED' : 'FREE'}</button>`).join('')}${
        runKind !== runKindLive ? ' <span class="optnote">from the next run</span>' : ''}</div>
-     ${optRow('SPEED', 'speed', [1, 1.25, 1.5], v => v + '\u00d7')}
-     ${optRow('FOV', 'fov', [70, 80, 90], v => v)}
-     ${optRow('VIEW', 'projection', [true, false], v => v ? 'SPHERE' : 'NORMAL')}
      ${optRow('SENS', 'sens', [0.7, 1, 1.3, 1.6], v => ({ 0.7: 'LOW', 1: 'MED', 1.3: 'HIGH', 1.6: 'MAX' })[v])}
      ${optRow('AIM', 'aim', [true, false], v => v ? 'ASSIST ON' : 'ASSIST OFF')}
      ${optRow('FX', 'fx', [true, false], v => v ? 'EFFECTS ON' : 'EFFECTS OFF')}
+     ${optRow('', 'music', [true, false], v => v ? 'MUSIC ON' : 'MUSIC OFF')}
+     ${optRow('PERF', 'perf', ['auto', 'high', 'low'], v => v.toUpperCase())}
+     ${pauseMore ? `     ${optRow('SPEED', 'speed', [1, 1.25, 1.5], v => v + '\u00d7')}
+     ${optRow('FOV', 'fov', [70, 80, 90], v => v)}
+     ${optRow('VIEW', 'projection', [true, false], v => v ? 'SPHERE' : 'NORMAL')}
      ${optRow('', 'smear', [true, false], v => v ? 'SMEAR ON' : 'SMEAR OFF')}
      ${optRow('', 'shake', [true, false], v => v ? 'SHAKE ON' : 'SHAKE OFF')}
      ${optRow('', 'chroma', [true, false], v => v ? 'CHROMA ON' : 'CHROMA OFF')}
      ${optRow('', 'edge', [true, false], v => v ? 'EDGE ON' : 'EDGE OFF')}
      ${optRow('', 'gibs', [true, false], v => v ? 'GIBS STACK' : 'GIBS CLASSIC')}
-     ${optRow('', 'music', [true, false], v => v ? 'MUSIC ON' : 'MUSIC OFF')}
      ${optRow('A11Y', 'motion', [true, false], v => v ? 'MOTION FULL' : 'MOTION REDUCED')}
      ${optRow('', 'contrast', [false, true], v => v ? 'CONTRAST HIGH' : 'CONTRAST NORMAL')}
-     ${optRow('PERF', 'perf', ['auto', 'high', 'low'], v => v.toUpperCase())}
      ${optRow('', 'haptics', [true, false], v => v ? 'HAPTICS ON' : 'HAPTICS OFF')}
      ${optRow('VOXEL', 'detail', ['auto', 1, 2, 3, 4], v => v === 'auto' ? 'AUTO' : ({ 1: '1X', 2: '8X', 3: '27X', 4: '64X' })[v])}
      ${optRow('LOOK', 'look', ['smooth', 'cubes'], v => v.toUpperCase())}
-     ${optRow('STYLE', 'style', ['crimson', 'cyan', 'gold', 'violet'], v => v.toUpperCase())}
+     ${optRow('STYLE', 'style', ['crimson', 'cyan', 'gold', 'violet'], v => v.toUpperCase())}` : ''}
+     <button id="moreBtn" class="opt">${pauseMore ? 'FEWER OPTIONS' : 'MORE OPTIONS'}</button>
      <button id="endBtn" class="opt">END RUN &mdash; back to the season menu</button>
-     <p class="go">click / tap anywhere else to resume</p>`;
+     <p class="go">click / tap anywhere else to resume</p>
+     ${input.gamepad ? `<p class="padbar"><b>${padGlyphs().a}</b> select &middot; <b>${padGlyphs().b}</b> / <b>${padGlyphs().start}</b> resume &middot; d-pad or stick to move</p>` : ''}`;
   wireToko();
+  document.getElementById('moreBtn').addEventListener('pointerdown', e => { e.stopPropagation(); pauseMore = !pauseMore; showPause(); });
   document.getElementById('endBtn').addEventListener('pointerdown', e => {
     e.stopPropagation();
     endRun();
@@ -4143,11 +4286,13 @@ function step(dt) {
     elTimer.textContent = lifeT.toFixed(1);
     elTimer.style.color = lifeT < 10 ? '#c81e1e' : '';
     elKills.textContent = `${kills} kills · run ${gameTime.toFixed(1)}s`;
+    updateObjective();
     elClockLabel.textContent = clockLine();
   } else {
     elTimer.textContent = gameTime.toFixed(1);
     elTimer.style.color = '';
     elKills.textContent = `${kills} kills`;
+    updateObjective();
     elClockLabel.textContent = clockLine();
   }
   elGems.textContent = `◆ ${gemCount} · LV ${weaponLv}${weaponLv >= 3 ? ` · HOMING ${homingAmmo}` : ''}`;
@@ -4252,7 +4397,7 @@ function gamepadMenu() {
     // HD-019: the main menu is one choice and one button — left/right is the
     // season, A or START plays it; up, down and B have nothing to move
     gfocus = -1;
-    if (ui.up || ui.down) { setSdfSkullsEnabled(!sdfSkullsEnabled); showMenu(); }
+    if (ui.up || ui.down || ui.y) { setSdfSkullsEnabled(!sdfSkullsEnabled); showMenu(); }
     if (ui.left) stepSeason(-1);
     else if (ui.right) stepSeason(1);
     if (ui.a || ui.start) menuStart(null);
@@ -4260,9 +4405,12 @@ function gamepadMenu() {
   }
   const btns = menuButtons();
   if (gfocus >= btns.length) gfocus = btns.length - 1;
-  if (ui.down && btns.length) gfocus = (gfocus + 1) % btns.length;
-  if (ui.up && btns.length) gfocus = gfocus <= 0 ? btns.length - 1 : gfocus - 1;
+  const was = gfocus;
+  if ((ui.down || ui.right) && btns.length) gfocus = (gfocus + 1) % btns.length;
+  if ((ui.up || ui.left) && btns.length) gfocus = gfocus <= 0 ? btns.length - 1 : gfocus - 1;
   btns.forEach((b, i) => b.classList.toggle('gfocus', i === gfocus));
+  // v64: the list is taller than the screen — bring the focus with you
+  if (gfocus !== was && btns[gfocus]) btns[gfocus].scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   const resume = state === 'playing' && paused && (ui.b || ui.start);
   if (ui.a && gfocus >= 0 && btns[gfocus]) {
     btns[gfocus].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
@@ -4300,6 +4448,7 @@ function updateSphereProjection() {
   }
 }
 
+let _padWas = false;
 function animate() {
   requestAnimationFrame(animate);
   const rawDt = clock.getDelta(); // unclamped — the governor needs real frame cost
@@ -4307,6 +4456,11 @@ function animate() {
   perfGovern(performance.now(), rawDt * 1000);
   timeMonitor(performance.now(), rawDt);
   input.pollGamepad();
+  if (input.gamepad !== _padWas) {   // v64: a pad arrived or left — say so in the hints
+    _padWas = input.gamepad;
+    document.body.classList.toggle('has-pad', input.gamepad);
+    if (state === 'menu' && elMsg.classList.contains('menu')) showMenu();
+  }
   if (state !== 'playing' || paused) {
     gamepadMenu();
   } else if (input.consumeUi().start) {
@@ -4351,7 +4505,8 @@ function animate() {
   skyMesh.position.copy(camera.position);   // v51: a sky you can drive out of is not a sky
   composer.render();
   uiCtx.clearRect(0, 0, ui.width, ui.height);
-  if (state === 'playing' && !paused) input.drawTouchUI(uiCtx);
+  // v64: with a pad in hand the on-screen sticks' resting ghosts are clutter (a finger that goes down still draws its own)
+  if (state === 'playing' && !paused && !(input.gamepad && !input.left.active && !input.right.active)) input.drawTouchUI(uiCtx);
   if (state === 'playing' && !paused && S().gaze) drawGaze(uiCtx);   // v51
 }
 
@@ -4450,7 +4605,8 @@ window.__hd = {
     },
     truckObj() { return truck.active ?? truck; },   // v51: the convoy (or the classic road), for the gate
     triggerFinale() { startFinale(); return !!finale; },   // v53
-    getGoal() { return { goal: goalLine(), clock: clockLine(), shown: elGoal.classList.contains('show'), ms: GOAL_MS }; },   // HD-010
+    getGoal() { return { goal: goalLine(), clock: clockLine(), shown: elGoal.classList.contains('show'), ms: GOAL_MS, keys: elKeys.textContent, keysShown: elKeys.classList.contains('show'), objective: elObjective.textContent, objectiveShown: elObjective.style.display !== 'none', bar: elRunBar.firstChild?.style?.width ?? null, ticks: elRunBar.querySelectorAll('b').length, padKind: input.padKind, pad: input.gamepad, touchMode: input.touchMode }; },   // HD-010
+    getSky() { const u = skyMat.uniforms; return { rig: { key: _rim.position.toArray().map(v => +v.toFixed(2)), keyK: _rim.intensity, keyCol: _rim.color.getHex(), low: emberLights[0].color.getHex() }, bodyLight: WORLD_LIGHT.uWK.value, bodyRim: WORLD_LIGHT.uWRim.value.toArray(), air: u.uAir.value, kind: u.uAirKind.value, a: u.uAirA.value.toArray(), b: u.uAirB.value.toArray(), declared: S().sky.air ?? null }; },   // v63
     getActs() { const w = currentWave(); return { idx: waveIdx, name: w?.name ?? null, kind: w?.kind ?? null, density: actDensity(), opened: actsOpened, crests: crestsCleared, armed: crestArmed, clears: readClears(), hiKey: hiKey(), lastStand: lastStandSaid, mixed: runMixed, struck: crestStruck, crest: goo.cfg ? { h: +goo.heightAt(player.feet.x, player.feet.z).toFixed(3), s: +goo._s(player.feet.x, player.feet.z).toFixed(2), speed: goo.speed, width: goo.cfg.width, hurtFrom: goo.cfg.hurtFrom ?? 0.35 } : null, skullMul: truck.active?.cfg?.skullMul ?? null, nextPulseAt, nextSkullAt }; },   // v62
     getRun() { return { ebbN, ebbSteps, rubbleStands: +rubbleStands.toFixed(2), complete: runComplete, end: S().end ?? null, state, recap: recapParts() }; },   // v54
     completeRun() { completeRun(); return runComplete; },

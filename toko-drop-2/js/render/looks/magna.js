@@ -1,7 +1,7 @@
 // magna.js — how MAGNA looks: 1.x's plain satin gel dome (uWobble 1, no
 // contrast rim at its luminance, L 0.445, no eyes — "blobs read by
-// silhouette + motion tell", v98) in the default squat silhouette, amber
-// 0xff9944, shaped every frame the way 1.x's blob scale block shaped it
+// silhouette + motion tell", v98) in the default squat silhouette, gold
+// 0xffb030 (v195), shaped every frame the way 1.x's blob scale block shaped it
 // (enemy.js:2731-2769): the squash spring, the breath, the smear it drags
 // along the floor (nose lifting, rear dragging), turned to its heading. It
 // has no body tell; the tether carries it (species-a.md §7.4).

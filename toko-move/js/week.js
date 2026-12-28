@@ -43,6 +43,8 @@ export const euros=score=>Math.max(0,Math.round((Number(score)||0)/PER_EURO));
 // one who takes the first job and never walks 28%. v2.48 (kit taken nightly,
 // `--kitweeks=20`): €400 holds the first two where they were — 80% and 55% —
 // and the first-job player falls to 10%, because kit pays whoever uses it.
+// (v3.31) those shares are the classic game's. The card journey pays this rent in
+// nearly every week, so it wants refitting there.
 export const RENT=400;
 export const DECK=['none','none','match','market','helsinki'];
 

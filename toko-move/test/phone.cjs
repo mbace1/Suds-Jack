@@ -54,6 +54,10 @@ server.listen(0, '127.0.0.1', async () => {
   ok('the title card is capped and scrolls its own text', cardShape.col && cardShape.capped && cardShape.bodyScrolls,
     JSON.stringify(cardShape));
 
+  // (v3.31) the body scrolling is not the body gone: the run list once squeezed it to 0 px
+  const pitch = await page.evaluate(() => Math.round(document.querySelector('#title .cardBody').getBoundingClientRect().height));
+  ok(`and its text is on it (${pitch}px)`, pitch >= 60);
+
   await page.tap('#play');
   await page.waitForTimeout(2200);
   ok('and tapping it starts the shift', await page.evaluate(() => window.__tm.flow.clock.tick > 0));

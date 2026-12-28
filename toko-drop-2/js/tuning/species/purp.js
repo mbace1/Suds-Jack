@@ -89,6 +89,7 @@ export default {
   children: {
     kind: 'purpmini',      // always PURP MINIs (1.x enemy.js:3068 `_childType = PURP_MINI`)
     base: 5,               // 5 … (1.x enemy.js:3070 `5 + pTier · 2`)
+    cap: 8,                // v197, ARCADE's worlds: never more than this (the wave's shape fills the floor now)
     perTier: 2,            // … + 2 a tier, with NO cap of its own (REDD's stops at 8): the child valve
                            // (the live cap × 2) is all that holds it (1.x enemy.js:3070; main.js:10608-10620)
     // pTier = ⌊(1 / max(intervalMult, 0.1) − 1) / 0.09⌋, from the parent's

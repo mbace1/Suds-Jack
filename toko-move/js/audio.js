@@ -80,6 +80,8 @@ export function mountAudio(tm, { button = 'sound', clock = null } = {}) {
     bell:    () => { strike(1480, 0, 0.6); strike(1480, 0.2, 0.8); },                       // ding-ding: the tram is here
     museum:  () => { strike(880, 0, 1.1, 0.17); strike(880, 0.26, 1.1, 0.17); strike(880, 0.52, 1.5, 0.17); },
     ride:    () => { for (let i = 0; i < 4; i++) { noise(i * 0.26, 0.07, { type: 'lowpass', freq: 260, gain: 0.16 }); noise(i * 0.26 + 0.08, 0.06, { type: 'lowpass', freq: 220, gain: 0.11 }); } },
+    // (v4.3) the moped: a small motor pulling away, and slush under two fat tyres
+    moped:   () => { tone(70, 0, 0.9, { type: 'sawtooth', gain: 0.05, to: 150 }); tone(150, 0.85, 1.3, { type: 'sawtooth', gain: 0.045, to: 138 }); for (let i = 0; i < 6; i++) noise(0.2 + i * 0.3, 0.2, { type: 'bandpass', freq: 900 + (i % 2) * 500, q: 0.5, gain: 0.05 }); },
     walk:    () => { for (let i = 0; i < 4; i++) noise(i * 0.24, 0.06, { type: 'lowpass', freq: 420, gain: 0.09 }); },
     stamp:   () => { tone(120, 0, 0.14, { type: 'sine', gain: 0.3, to: 55 }); noise(0, 0.08, { type: 'lowpass', freq: 900, gain: 0.12 }); },
     coin:    () => { tone(1319, 0, 0.08, { type: 'square', gain: 0.05 }); tone(1976, 0.07, 0.22, { type: 'square', gain: 0.05 }); noise(0.07, 0.18, { type: 'highpass', freq: 6000, gain: 0.03 }); },

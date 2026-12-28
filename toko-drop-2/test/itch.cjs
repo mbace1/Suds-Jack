@@ -45,6 +45,8 @@ const DESK = ['itch', 'laptop', 'desk', 'full'];   // v171: these two are a desk
 const PRE = `const t = __toko, nap = (ms) => new Promise((r) => setTimeout(r, ms)), until = async (f) => { for (let i = 0; i < 150 && !f(); i++) await nap(100); };`;
 const SCREENS = {
   title: `t.toMenu(); await nap(300);`,
+  // v198: and with every row it can have: START AT and CONTINUE both
+  titleAll: `const H = t.ui.h, c = H.continueInfo, s = H.startAtInfo; H.continueInfo = () => ({ world: 4, score: 123450, from: 2 }); H.startAtInfo = () => ({ at: 4, reached: 9, bestFrom: 48210 }); t.toMenu(); await nap(300); H.continueInfo = c; H.startAtInfo = s;`,
   settings: `t.toMenu(); await nap(150); t.ui.openOptions(() => {}, { records: true }); await nap(250);`,
   records: `t.toMenu(); await nap(150); t.ui.h.onRecords(); await nap(250);`,
   today: `await t.loadToday(); await t.loadWeek(); t.toMenu(); await nap(150); t.ui.h.onToday(); await nap(300);`,
@@ -70,9 +72,26 @@ const CAL_SAVES = `const put = (k, v) => localStorage.setItem(k, JSON.stringify(
 const CAL_CLEAR = `for (const k of ['toko2.stamps', 'toko2.week.2026-07-27', 'toko2.week.2026-08-03', 'toko2.week.2026-08-10', 'toko2.week.2026-08-17']) localStorage.removeItem(k);`;
 SCREENS.calendar = `t.toMenu(); await nap(150); t.ui.openOptions(() => {}, { records: true }); t.ui.h.onRecords(); t.ui.h.onCalendar(); await nap(250);`;
 SCREENS.calendarFull = `t.toMenu(); await nap(150); t.ui.openOptions(() => {}, { records: true }); t.ui.h.onRecords(); ${CAL_SAVES} t.calendar('2026-08', '2026-09-20'); ${CAL_CLEAR} await nap(250);`;
+// v195: A CAMPAIGN ROOM GOT THROUGH — its card at its fullest, both ways it can be full: the first clear of a world's
+// last room (its three parts, the world crowned, a new world opened), and a replay that bettered the grade; the least
+// it says (a D under the best there was); and a room died in, whose F now says what getting through was worth. The
+// saves are put in by hand and taken out again
+const CAMP = (i, g, before, more = '', end = '') => `const all = t.tuning.campaign.worlds.flatMap((w) => w.rooms.map((r) => r.id)), id = all[${i}]; { const p = Object.fromEntries(all.map((x, k) => [x, { grade: 'S', pts: 1000 }]).filter((x, k) => k < ${i})); ${before} localStorage.setItem('toko2.campaign', JSON.stringify(p)); }
+  await t.room(id); await until(() => t.state === 'play'); await nap(200); t.world.over = true; ${end} t.world.score = 23800; t.world.roomResult = { id, grade: '${g}', outcome: '${g === 'F' ? 'dead' : 'clear'}', score: 23800, kills: 21, why: ${g === 'F' ? "'died'" : 'null'} ${more} }; t.finish(); localStorage.removeItem('toko2.campaign'); await nap(700);`;
+const PARTS = ', parts: { play: 21900, time: 3100, cut: 12.4, hits: 2, lost: 1200 }', LEFT = PARTS.replace('cut: 12.4', 'left: 31');
+SCREENS.cleared = CAMP(6, 'S', '', LEFT);
+SCREENS.clearedUp = CAMP(13, 'S', "p[id] = { grade: 'C', pts: 900 }; p[all[14]] = { grade: 'C', pts: 900 };", PARTS);
+SCREENS.clearedLow = CAMP(3, 'D', "p[id] = { grade: 'S', pts: 412000 };");
+// v199: a world's boss that has just taken its fifth F: NEXT, into the next world, beside RETRY; and the campaign's end
+SCREENS.bossDoor = CAMP(6, 'F', "p[id] = { grade: 'F', fails: 4 };", '', "t.world.hero.alive = false; t.world.killedBy = 'curbking';");
+SCREENS.ending = `t.toMenu(); await t.endingPreview(false); await nap(400);`;
+SCREENS.roomFail = CAMP(3, 'F', '', '', "t.world.hero.alive = false; t.world.killedBy = 'hoppa';");
 const PROBE = `(() => { const m = document.getElementById('menu'), r = m.getBoundingClientRect();
-  return { hidden: m.hidden, screen: m.dataset.screen, scroll: m.scrollHeight - m.clientHeight, off: r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1,
-    cut: [...m.querySelectorAll('.label, .sub, h2, .mode, dd')].filter((e) => e.getBoundingClientRect().width > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map((e) => e.textContent.slice(0, 40)),
+  const fb = m.querySelector('.focus')?.getBoundingClientRect();
+  return { hidden: m.hidden, seen: !!fb && fb.top >= r.top && fb.bottom <= r.bottom, next: m.querySelector('.item.next .sub')?.textContent, screen: m.dataset.screen, first: { SEURAAVA: 'NEXT', 次へ: 'NEXT' }[m.querySelector('.focus .label')?.textContent] ?? m.querySelector('.focus .label')?.textContent, scroll: m.scrollHeight - m.clientHeight, off: r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1,
+    cut: [...m.querySelectorAll('.label, .sub, h2, .mode, dd, dt, .to, .news span, .tag')].filter((e) => e.getBoundingClientRect().width > 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible').map((e) => e.textContent.slice(0, 40)),
+    // v195: a tag on a button (NEW WORLD) never lies over the button's own words
+    over: [...m.querySelectorAll('.item .tag')].flatMap((g) => { const box = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; }, G = box(g); return [...g.parentElement.querySelectorAll('.label, .sub')].filter((e) => box(e).some((a) => G.some((b) => a.left < b.right + 2 && b.left < a.right + 2 && a.top < b.bottom && b.top < a.bottom))).map((e) => g.textContent + ' / ' + e.textContent); }),
     broke: [...m.querySelectorAll('.item .label')].filter((e) => e.getBoundingClientRect().height > (parseFloat(getComputedStyle(e).fontSize) || 17) * 1.9).map((e) => e.textContent.slice(0, 40)),
     small: [...m.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().height > 0 && b.getBoundingClientRect().height < 43.5).map((b) => Math.round(b.getBoundingClientRect().height) + 'px ' + (b.textContent || '').slice(0, 16)) }; })()`;
 const HOST = `<!doctype html><body style="margin:0;background:#222;color:#999"><div style="height:80px">a page around the game</div><iframe src="/index.html?webgl&nointro" width="960" height="540" style="border:0;display:block;margin:0 auto" allowfullscreen></iframe><div style="height:2400px">and under it</div></body>`;
@@ -129,11 +148,16 @@ server.listen(0, '127.0.0.1', async () => {
         let s; try { await page.evaluate(`(async () => { ${PRE} ${code} })()`); s = await page.evaluate(PROBE); } catch (e) { check(false, `${at}: ${String(e).slice(0, 160)}`); continue; }
         if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${size}-${lang}-${name}.png`) });
         check(!s.hidden, `${at}: the panel is up`);
+        if (name === 'bossDoor') check(['RETRY', 'YRITÄ UUDESTAAN', 'リトライ'].includes(s.first) && /^8/.test(s.next ?? ''), `${at}: a boss's fifth F: RETRY in focus, and NEXT opens the next world ("${s.first}", "${s.next}")`);
+        if (name.startsWith('cleared')) check(s.screen === 'cleared' && s.first === 'NEXT', `${at}: the cleared room's card, NEXT in focus (${s.screen}, "${s.first}")`);
         check(!s.off, `${at}: the panel is inside the screen`);
         // RECORDS is a log (the last dozen rooms and runs): it may be longer than the screen, and scrolls
-        if (name !== 'records') check(s.scroll <= 1, `${at}: the panel shows whole (it scrolls by ${s.scroll}px)`);
+        // v199: nor do seven worlds of rooms fit a phone held upright: that grid scrolls, opened at the room that is next
+        if (name === 'campaign' && size === 'upright') check(s.seen, `${at}: the grid opens on a tile that is in sight`);
+        else if (name !== 'records') check(s.scroll <= 1, `${at}: the panel shows whole (it scrolls by ${s.scroll}px)`);
         // v170: no line cut off with "…", and no button's name broken over two lines
         check(!s.cut.length, `${at}: no line is cut off ("${s.cut.slice(0, 2).join('", "')}")`);
+        check(!s.over.length, `${at}: no tag lies over its button's words ("${s.over.join('", "')}")`);
         check(!s.broke.length, `${at}: no button's name breaks over two lines ("${s.broke.slice(0, 2).join('", "')}")`);
         // a thumb's 44 px on the sizes a thumb plays at
         if (size !== 'itch' && size !== 'laptop') check(!s.small.length, `${at}: every button is 44px tall or more (${s.small.slice(0, 3).join(', ')}${s.small.length > 3 ? ` and ${s.small.length - 3} more` : ''})`);
@@ -172,8 +196,9 @@ server.listen(0, '127.0.0.1', async () => {
     await leads('the title in two columns', 'HARD', ['ArrowRight'], 'TODAY');
     await leads('the title in two columns', 'ARCADE', ['ArrowLeft'], 'ARCADE');
     await leads('the title in two columns', 'SETTINGS', ['ArrowRight'], 'SETTINGS');
-    await leads('the title in two columns', 'ARCADE', ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown'], 'SETTINGS');   // DOWN alone still walks it all
-    await leads('the title in two columns', 'SETTINGS', ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp'], 'ARCADE');
+    await leads('the title in two columns', 'ARCADE', ['ArrowDown', 'ArrowDown'], 'HISTORY OF TWIN-STICK');   // v198: its row, under HARD where the screen is short
+    await leads('the title in two columns', 'ARCADE', ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown'], 'SETTINGS');   // DOWN alone still walks it all
+    await leads('the title in two columns', 'SETTINGS', ['ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp'], 'ARCADE');
     await leads('the title in two columns', 'SETTINGS', ['ArrowDown'], 'CAMPAIGN');   // off the foot of the last column: round to its head
     await show('settings');
     await leads('SETTINGS in two columns', 'VOLUME', ['ArrowRight'], 'REDUCE MOTION');
@@ -247,6 +272,40 @@ server.listen(0, '127.0.0.1', async () => {
     const tap = await press(150), held = await press(1200);
     check(tap === 1, `a pad: DOWN tapped is one step in a menu (${tap})`);
     check(held >= 3 && held <= 9, `a pad: DOWN held for 1.2 s is a step, a wait, then more (${held} steps)`);
+    // v195: a cleared room's card by the keys and a pad: NEXT has the focus though a key or a stick is still held from the
+    // fight, RETRY and ROOMS lie under it, Escape goes to the rooms with the next room's tile in focus, NEXT plays it
+    await page.evaluate(() => { window.__padOn = true; __pad.axes[1] = 1; });
+    await show('clearedLow');
+    const kept = await at(), up = await page.evaluate(() => __toko.ui.screen);
+    await page.evaluate(() => { __pad.axes[1] = 0; window.__padOn = false; });
+    check(up === 'cleared' && kept === 'NEXT', `a cleared room: a stick held since the fight leaves the ring on NEXT (${up}, "${kept}")`);
+    const hold = await page.evaluate(() => { for (const code of ['KeyS', 'Space']) dispatchEvent(new KeyboardEvent('keydown', { code, repeat: true, cancelable: true })); return [__toko.ui.screen, __toko.state]; });
+    check(hold.join() === 'cleared,over' && await at() === 'NEXT', `a cleared room: S and Space held since the fight press nothing (${hold.join()}, "${await at()}")`);
+    await leads('a cleared room', 'NEXT', ['ArrowDown'], 'RETRY');
+    await leads('a cleared room', 'RETRY', ['ArrowRight'], 'ROOMS');
+    await leads('a cleared room', 'ROOMS', ['ArrowUp'], 'NEXT');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => __toko.ui.screen === 'rooms', null, { timeout: 20000 }).catch(() => {});
+    const grid = await page.evaluate(() => ({ screen: __toko.ui.screen, state: __toko.state, tile: document.querySelector('#menu .tile.focus')?.dataset.id, line: !!document.querySelector('#menu .played') }));
+    check(grid.screen === 'rooms' && grid.state === 'menu' && grid.tile && !grid.line, `a cleared room: Escape goes to the rooms, a tile in focus and the result not said twice (${JSON.stringify(grid)})`);
+    await show('clearedUp'); await page.keyboard.press('Enter');
+    await page.waitForFunction(() => __toko.state === 'play', null, { timeout: 20000 }).catch(() => {});
+    const went = await page.evaluate(() => ({ state: __toko.state, room: __toko.world.room?.id, want: __toko.tuning.campaign.worlds.flatMap((w) => w.rooms.map((r) => r.id))[14] }));
+    check(went.state === 'play' && went.room === went.want, `a cleared room: Enter on NEXT plays the next room (${JSON.stringify(went)})`);
+    // v199: a boss's fifth F, and the way on: Enter on NEXT is the next world's first room
+    await show('bossDoor'); await page.keyboard.press('ArrowDown');
+    // THE CAMPAIGN'S ENDING: OMEGA beaten, it plays over the floor with the HUD off; a press ends it; left alone it ends itself
+    for (const how of ['left alone', 'a key pressed']) {
+      await page.evaluate(`(async () => { ${PRE} localStorage.removeItem('toko2.campaign'); await t.room('the-core'); await until(() => t.state === 'play'); t.loop(false); t.world.hero.invinc = 1e9; t.advance(35); t.frameAt(performance.now(), 0.03); const hudOf = () => document.getElementById('hud').textContent; window.__six = hudOf(); t.world.hero.invinc = 1e9; t.advance(27.5); t.frameAt(performance.now(), 0.03); window.__omega = hudOf(); t.world.hero.invinc = 1e9; t.frameAt(performance.now(), 0.03); const n = t.world.events.length; t.killBosses(); for (const e of t.world.events.slice(n)) t.event(e); t.advance(0.1); })()`);
+      const E = await page.evaluate(`(() => { const t = __toko; let n = performance.now(), s = 0; const go = () => { n += 100; t.frameAt(n, 0.1); s += 0.1; }; go(); while (!t.ending && s < 6) go(); const from = s, r = { from, state: t.state, hud: document.getElementById('hud')?.hidden };
+        if (${how === 'left alone'}) { while (t.ending && s < 30) go(); } else { go(); r.on = !!t.ending; const e = new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter' }); Object.defineProperty(e, 'timeStamp', { value: performance.now() + 5000 }); dispatchEvent(e); go(); }
+        r.took = +(s - from).toFixed(1); r.screen = t.ui.screen; r.after = t.state; r.credit = document.querySelector('#menu .credit b')?.textContent; r.saved = JSON.parse(localStorage.getItem('toko2.campaign') || '{}')['the-core']?.grade; localStorage.removeItem('toko2.campaign'); t.loop(true); return r; })()`);
+      // v200: the HUD counted OMEGA as a seventh of six stages (v199 said GAUNTLET 7/6)
+      const [six, omega] = await page.evaluate(() => [window.__six, window.__omega]);
+      check(/ 4\/6/.test(six) && /OMEGA/.test(omega) && !/\d\/6/.test(omega), `THE CORE's HUD: the stage out of six, then OMEGA by name ("${six}" then "${omega}")`);
+      check(E.from >= 2.5 && E.from < 4.5 && E.state === 'dying' && E.screen === 'ending' && E.after === 'over' && E.credit === 'Toko' && /[SABCD]/.test(E.saved ?? '') && (how === 'left alone' ? E.took > 4 && E.took < 9 : E.on && E.took < 0.5),
+        `the campaign's ending, ${how}: OMEGA's death, then the ending, then the end screen (${JSON.stringify(E)})`);
+    }
     check(!errs.length, `the keys: no page error (${errs.slice(0, 2).join(' | ')})`);
     await ctx.close();
   }

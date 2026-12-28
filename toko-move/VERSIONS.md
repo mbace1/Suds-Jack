@@ -1,5 +1,384 @@
 # Toko Move — versions
 
+## v6.5 — 2026-12-28
+
+- The six painted boxes and the walking street are in the preview (`?places`), so the whole order of
+  PR #769 is there. One switch turns all of it on. Nothing changes without `?places`.
+
+## v6.4 — 2026-12-28
+
+- The last four painted places are in the preview (`?places`): Käpylä, Arabia, the Kruunuvuori bridge
+  and Laajasalo. That is all twenty. Nothing changes without `?places`. These four are further
+  than a box may go today, so they are hardly ever seen: ROADMAP, the far box.
+
+## v6.3 — 2026-12-28
+
+- With a phone held sideways the last button of a card could end below the screen. A card now measures
+  itself (`fitPanel` in `play.js`) and is set smaller, in two steps, when it is too tall for its place.
+- Why it was missed: the game asks for Inter and does not ship it. The machine it was written on has
+  Inter, a phone and GitHub's runner do not, and their letters are wider. Run the screen gates with a
+  font setup that leaves Inter out.
+
+## v6.2 — 2026-12-28
+
+- On the smallest phones (320 and 360 px wide) the third box could end below the screen. All three
+  fit now, with room for a wider font than the one it was drawn with.
+- Two words went that belong to the other game (`flow-core/test/contract.mjs` holds the line).
+- `test/runs.cjs` plays one known MORNING, not a random one it could lose.
+
+## v6.1 — 2026-12-28
+
+Four more painted places from PR #769, in the same preview (`?places`, off until the owner's yes):
+the gasholders at Suvilahti with Urho in his towel (Sörnäinen), Tripla with Oona (Pasila), the
+Fair Centre with Seppo, and the tower hospital with Tuomas (Meilahti). Sixteen of twenty are here;
+Käpylä, Arabia, Kruunuvuori and Laajasalo are still to come. Nothing changes without `?places`.
+
+## v6.0 — 2026-12-27
+
+**THE BOX** — the owner: *"It's hard to understand what I'm doing or choosing."* And: *"it's a
+mystery box delivery, parcels if you will. They have time limits and we need to make it a
+Roguelike. It's also a lot about what can happen while traveling the city, sometimes the
+recipients give things or tell you more."* `js/boxes.js`.
+
+- **One loop, four steps, each with a picture of its own kind**, and every card says which one
+  it is, with "box 2 of 4" beside it. The owner: *"Plan the game structure and flow better"*,
+  and then *"Yes, build the four steps now"*.
+- **1 · Pick a box: the app, the whole screen.** Three boxes, each with its picture
+  (`js/box-art.js`, drawn in code until the painted ones in PR #769 arrive), where it goes, one
+  clue about the inside ("It ticks."), how far it is, how long you have, and what it pays. The
+  third pays most and has least time. Each box has less time than the one before.
+- **2 · Choose the way: the map, the whole screen.** Up to three ways are drawn on it in their
+  lines' own colours, with the minutes to spare on the card. **One choice goes all the way to
+  the door**, changes and all. It used to be one choice for each tram, three or four a box.
+- **3 · Something happens on the way**: exactly one thing on every trip, in the tram, in the
+  metro, on foot or at the stop. A stopped line, a favour, the police, the kiosk and the night's
+  secrets are all that one thing now. Only a stopped line asks for the way again.
+- **NIGHT has the same four steps**, the bag, a last box, and clues of its own on the lid.
+- The daily, the week, the long shift and the missions choose their way on the map too.
+- **At the door**, on time, they open it in front of you. Take a thing for the bag, take the
+  money, or ask. Twelve people live at the stops, each with a story in three parts; asking buys
+  minutes for the next box, and the last part opens a thing for good. Somebody halfway through
+  a story orders again. Late, and the door is shut.
+- **4 · The place, and the door.** The name of the place comes up in large letters as you arrive.
+  A first try pasted flat landmarks behind the street; the owner: *"these make zero sense"*. It
+  is gone. PR #769 orders one whole painting for each place, with the person who lives there in
+  it, and **twelve have come** (`js/places.js`, `tools/cut_places.py`): Senate Square, Kallio,
+  Hakaniemi, Kamppi, Lasipalatsi, the Opera, Market Square, Katajanokka, both harbours, Eira and
+  Hietalahti. **They wait for the owner's yes**: `?places` shows them, `?places=off` takes them
+  down. Until then a place is the painted street, the station, the canal, Kalasatama or the ferry.
+- **Whoever opens the door is who the card says.** The kiosk, the bench and the steps are for
+  picking a box up now, never for a named person's door.
+- **Walking things pay more** (shoes 8, the dog 11, socks 7, the key 6, the counter 16 for every
+  second walk): a trip is one choice now, so a run has about two walks in it, not six. The four
+  colours earn within a tenth of each other again. EVENING's third star is at €345.
+- **Trams that share a street are drawn side by side** on the map, so each way can be seen.
+- Found on the way: a card still growing was measured half way, so the map was fitted to a
+  shorter card than the one that came.
+- NIGHT has a bag now, and its end card could not be read in the dark. It can.
+- **The buttons say it in words**: "3 min to spare", "2 min late", "then change", "3 in 4, if
+  not: −€6". No more ×0.85, "usually" or "or".
+- **No food.** Food is HARD LIFE's, as the owner asked. The wedding cake is a glass swan now,
+  and the mayor's lunch is the mayor's speech.
+- The kind of day it is comes up with the weather, not on the first card.
+- Measured (100 shifts a bot): a careful courier finishes all four day runs every time; always
+  taking the big box finishes AFTERNOON about three times in five; every colour of bag still
+  beats no plan. The third star moved to €225 / 310 / 335 / 390, and NIGHT's to €390.
+- The shifts without a bag moved too (`detours-off.mjs` has new numbers): their parcels are
+  boxes now, not market goods.
+
+## v5.2 — 2026-12-25
+
+**SOME STRANGENESS** — the owner's answer on whether the street's small night secrets should
+become believable too: *"Some strangeness"*.
+
+- **Three of them could happen now.** The birdcage holds a parrot that has learned a man's PIN.
+  The third floor is rented to nobody, who pays in cash. The watch seller has every watch ever
+  left on a tram, and one of them is yours.
+- **Four stay impossible**: the coat that drives the last tram, the bar that died in 1998, the
+  gulls that own the harbour, and the television that is four minutes ahead.
+- Same buttons, same euros and minutes; what you already know stays known.
+
+## v5.1 — 2026-12-25
+
+**WEIRD, BUT IT COULD HAPPEN** — the owner: *"The suit case having a person in it is a bit too
+weird. These can be weird, but not too unbelievable. Sometimes it's just drugs or a weapon
+delivered to a gangster. Sometimes it could be the cops busting you."*
+
+- **The suitcase is gone**, and with it everything in a parcel that moved, talked or could not
+  be. The hands wear a watch instead of waving. The legs are in a ski bag. The ninth passport is
+  not yours: all nine are one man, with nine moustaches.
+- **The man in the tracksuit.** He stops in a black car and knows your first name. Most of it
+  is for him: a pistol in a shoe box, a taped brick of white powder, a baseball bat and no ball.
+- **The police.** On about one night in three, once you know about the guns, a car pulls up while
+  you carry something you should not. Open the bag and the parcel is gone, with a strike. Say
+  it is flour, and it may be. Or lose four minutes in the back yards and keep it. With a clean
+  parcel they are only two tired people.
+- The app's drawer ends another way: the last name on the list is yours, and your replacement
+  has already started.
+- Measured (150 nights a bot, everything known): a careful courier still finishes 98 of 100.
+
+## v5.0 — 2026-12-25
+
+**THE BAG** — the owner: *"make the first runs (morning, day, afternoon, evening) feel like a
+real fun roguelike, currently it's still not that deep."* `js/bag.js`.
+
+- **A run is a bag you fill.** Twenty-three things. Good shoes pay for every walk, the monthly
+  pass for every ride, a good smile for everybody you meet, the last minute for cutting it
+  close. The first one is packed before the first job.
+- **One rule makes a plan of it: things of one colour make each other pay more.** Each pays its
+  euros times how many of its colour are in the bag, so one green thing is €5 a walk and three
+  are €45. Green walks, blue rides, yellow is people, red is nerve, gold breaks a rule.
+- **It changes the way there.** What the bag would pay is on the route's button, in euros, so
+  the long way round is sometimes the good one.
+- **Where next?** Between jobs: a plain one, a big one with less time that brings a thing, or
+  the kiosk, where the things cost money.
+- **The last job is known from the first card** and has a rule of its own: a piano does not
+  walk, a wedding cake loses a layer at every change, the other courier wants it too, the
+  mayor is hungry now, and the far end of town is far.
+- **Every finished run opens another thing for good**; the last job on time opens one more. The
+  end card says what each thing earned.
+- **The runs are the hours of the day**: MORNING, DAY, AFTERNOON, EVENING, then NIGHT. EVENING is
+  new. NIGHT stays open for whoever had it.
+- NIGHT, the daily, the week, the long shift and the missions play as they did. Checked: the
+  shifts without side tracks are the same to the number.
+- Measured (100 seeds a cell): a careful courier finishes all four and gets two stars; the
+  third star asks for a plan, and all four colours are one. `test/bag.mjs`.
+
+## v4.7 — 2026-12-25
+
+**WHAT ELSE IS IN THE BAG** — the owner: *"night shift you discover you are moving organs,
+guns, drugs, etc / Overall darker."* `js/goods.js`.
+
+- **You find out, one kind a night**, from your second NIGHT on. A box marked CURTAIN RODS
+  splits: they are oiled, and there are eleven. The night after, your bag leaks flour and a
+  pigeon has tried some. Then the lid opens on the heart, as before, and it goes on from
+  there: wet money, nine passports, a suitcase that would like you to stop swinging it, and
+  a glove. The last one is why nobody hands in their notice.
+- **Once you know, you know.** That kind turns up in the parcels for good (about a third of
+  them when all six are out). The app has its own word for each on the job card, so you can
+  tell before you take it, and the customer's review agrees.
+- **Eighteen secrets** in the drawer now, six of them these, each with its picture.
+- **Darker.** Cards, title and end card are near black instead of blue, the buttons are
+  embers, and past the lamp over your head the street goes out. Harder remarks from the app
+  from the first night.
+- None of it costs the parcel, a strike or a dice roll. No drug is named or taken, nobody
+  bleeds. No other run has any of it. `test/goods.mjs`.
+
+## v4.6 — 2026-12-25
+
+**HOLLOW CHEEKS** — the owner, on the zombies: *"Caved cheeks and slightly worse
+clothing."* The face goes in under the cheekbone and the eye sits deeper; hems and cuffs
+end in threads, and each coat has a slit, a patch or a spill of its own
+(`tools/night_zombies.py`). The icon on their card too. Nothing else changed.
+
+## v4.5 — 2026-12-25
+
+**THE ZOMBIES** — the owner: *"Zombies are the drug addicts."* `js/zombies.js`. They sold
+their parts to the app, for one good night. They would like them back.
+
+- **On the map.** Once the box has been opened, a crowd is out on NIGHT. It walks to where
+  the parcel is going, a stop every nine minutes: be there first, take another way, or
+  meet them. A button that ends among them says **zombies there**, worked out by the same
+  clock that moves them. Off the picture, they are at its edge with a point the way they are.
+- **On the street.** Six of them round you, folded over in the coats of the owner's own
+  street (`tools/night_zombies.py`), lit by its lamp, swaying. No wounds: they are tired.
+- **Eleven meetings.** *"Two euros for the tram,"* says a man; the tram is behind him and
+  has been there since Thursday. The first three are their own secret, a step a night, so
+  there are **twelve secrets** now.
+- **Measured** (200 nights a courier): about one meeting a night, never more than two; a
+  warning on 3 choices in 10, with another way out of 86% of them. A careful courier still clears
+  NIGHT every time, and nobody's odds moved by more than a few in a hundred. They cost
+  minutes, never the parcel or a strike. No other run has them.
+- The store page says *comic horror and drug references, no blood* instead of *no mature
+  content*.
+- `test/zombies.mjs`, and `test/late.cjs` meets them in a browser.
+
+## v4.4 — 2026-12-25
+
+**NIGHT IS A MODE ABOUT SECRETS** — the owner's brief: *"creepy but funny, sometimes too
+much"*, *"too late"*, *"it's a mode about secrets"*. `js/secrets.js` is all of it.
+
+- **The cold box**, a step a night. Something in the bag keeps time. On the fourth Night
+  the lid is open, and it is a heart, THIS WAY UP. Then hands, an ear, a stomach, legs,
+  and a last parcel addressed to you. There is no way out of it: *"Page nine,"* writes the
+  app, and you have signed page nine. When it is done there are two of you on the street.
+- **Ten small secrets**, one a shift: something to look into (20 seconds), and on the
+  fourth job, what it was. Look and it is yours for good; do not, and it stays shut and
+  comes round again. Nobody drives the last tram. The tooth fairy is four men in a van.
+- **SECRETS 3/11** on the title and the end card, a keyhole for each one still shut, and
+  the drawing two people compared your bag to, ticked off part by part.
+- **After the lid opens** about a third of Night's parcels are somebody's (*"a set of
+  ribs, flat-packed"*), and the app stops pretending. Odd, never bloody.
+- **Nothing else moved.** A shift on any other run, the daily, and a courier's very first
+  shift are dealt exactly as in v4.3. A secret never costs the parcel or a strike: a careful
+  courier clears NIGHT as before (300 of 300), a greedy one still mostly does not.
+- `test/secrets.mjs` plays 26 Nights in a row with one save; `test/late.cjs` sees the box
+  open in a browser. English and Finnish throughout.
+
+## v4.3 — 2026-12-25
+
+**NIGHT** — the owner: *"Get back to main modes and especially night mode."* NIGHT was
+the one run without the painted street: an old drawn stop, dimmed.
+
+- **The street after eleven.** The owner's own street, lit again rather than darkened
+  (`tools/night_street.py`): a sodium lamp on the pavement, one window in four awake, a
+  bar on the corner throwing pink on the wet road, and the tram bringing its own light.
+  Rain, fog and snow each have it. The neon flickers, a television is on, and now and
+  then somebody stands at the lit window.
+- **All of it is night**: the title, the cards people hand you, the end card.
+- **Shady, and nobody explains it** (`js/late.js`). NIGHT carries its own parcels (*nine
+  identical wigs*), meets its own strangers (8 people, 8 stories, 4 lines of the hour)
+  and hears from its own customers (*“You were never here.”*). English and Finnish.
+  Every parcel and every review is the night's; one of its strangers turns up in about
+  every other shift, on top of the errands. No gore: what the night is about waits for
+  its own brief (DESIGN.md §14).
+- **Snow falls like snow** in every run, where it was a grid of dots.
+- **HARD LIFE, the moped run, is built and parked.** It is not on the title and nothing
+  leads there; it still plays at `?run=hardlife`, and `test/hardlife.mjs` keeps it alive.
+- **No other run changed**: day shifts end to the euro as v4.2's did. `detours-off.mjs`
+  keeps one number for the day and one for NIGHT now. `test/late.mjs` is NIGHT's gate.
+
+## v4.2 — 2026-12-25
+
+**THE APP** — the owner's direction (DESIGN.md): the jobs come from an app, not a
+dispatcher, and it is *"a bit snarky, humor is central"*. `js/app.js` is all of it.
+
+- **What the app says is a dark card; what a person says is a light one.** Jobs, two
+  at once, perks, PICKED UP, DELIVERED. One short remark a job, 64 letters at most,
+  and nothing said twice in a shift.
+- **Customers give stars**, for something they could see: 5 on time, 4 on time but the
+  parcel knocked about, 3 a little late or beaten to the door, 2 later, 1 no parcel.
+  The review quotes what was inside: “A love letter, laminated. Finally.”
+- **Your rating starts at 5.0 and can only go down**: the mean of the stars, less a
+  tenth for each job you skip. *Ask for another* is *Skip it* now, and says so. The end
+  card shows it with the app's opinion; the best one is kept with each run. It moves no
+  money, no clock and no odds.
+- **Each rule is told once**, on the card where it first matters: the minutes and the
+  ring, a skip, a favour, a stopped line, the odds in words, a strike.
+- **Dispatch is gone.** Aino's story stays, and the app tells it.
+- **Fixes.** South of Helsinki is open sea now, where the map used to end in blank paper.
+  The matchstick tram that followed the big one is out. The day's line no longer
+  returns after a skip. Held sideways, the small map keeps off Toko's face on a tram.
+- No rule changed: 600 shifts end exactly as v4.1's did. `test/app.mjs` is the gate.
+
+## v4.1 — 2026-12-24
+
+**PICTURE FIRST** — the owner's notes on the v4.0 film: *"Beginning has too much
+text and not as good UI. Text area sometimes blocks images. We need more
+animations. Smooth movements from art to map and in map movement."*
+
+- **The stop is the owner's painting now**, cut into layers (`tools/cut_street.py`,
+  `js/street.js`): sky, clouds, the city's landmark at the end of the street, the
+  street, the tram, the corner, the courier. The houses change colour with the
+  place; rain and snow have their own light. Ten places that have a whole
+  painting of their own are shown in it.
+- **The card never covers the picture.** The panel is a sheet, and the picture is
+  fitted to what it leaves free, moving on the same clock as the sheet.
+- **A button is one line and one number**: minutes to the drop, euros, or what it
+  costs in time. A second small line only for a catch: too late, a risk, a price.
+- **Less text.** Cards from the modules and the errands are cut to fit two or three
+  lines: 562 of 1,066 were over 84 characters, now none is over 100. The title is a
+  pitch, a goal, the runs and START; the rest is behind MORE. The end card is the
+  stars, the euros, the line and NEXT; the rest folds out.
+- **The map has a camera** (`HopBoard.camera`). It opens out of the corner map and
+  goes back into it, follows the courier on a walk, pushes in on the stop, and the
+  stop's picture comes up through it. The corner map follows every ride.
+- **Pictures fade into each other**; the tram drives up the street in perspective,
+  and trams of the lines that run there come by while you think.
+- Asked for less motion, the game holds still, as before.
+- No rule changed: `test/journey.mjs`, `test/detours-off.mjs` and the balance are
+  v4.0's.
+
+## v4.0 — 2026-12-24
+
+**THE DETOUR** — a side track is a place on the map. Somebody stops you with an
+errand on the other side of town: you ride there on the real network, the parcel
+in your bag and its clock running. On MEDIUM, HARD and NIGHT.
+
+- **Ten errands**, in English and Finnish: a sauna, a man under a clock, a dog who
+  knows the way home, a gull with a grudge. Two or three a shift.
+- **You can see what it costs before you say yes.** The corner map draws both
+  ways with the minutes on each; the button says *too late* when it is.
+- **Turn back** is the third button at every stop on the way, and it is free. When
+  a yes can no longer make it, they ring once with more money: the last chance.
+- **Going wrong is one strike.** The parcel is gone, the shift goes on, and the
+  card says *STRIKE 1 OF 3*. Going there can open something for good.
+- **Express is double or nothing**: twice the fee on time, no fee late. Never on a
+  race, a sealed parcel or an errand.
+- **The shift as a line.** The end card draws the way you went on the map, with a
+  mark for every drop, errand, strike and sale. SAVE THE PICTURE keeps it.
+- PEOPLE MET n/10 on the end card. Some of them remember you.
+- These three shifts run two hours now (NIGHT ends at 01:00), and each clock has
+  a fifth more on it, so there is time to say yes.
+- EASY, the long shift, the missions, the daily and the week are v3.31's to the
+  last euro (`test/detours-off.mjs`, 1,980 shifts).
+
+Completed, MEDIUM / HARD / NIGHT:
+
+| player | completed | earns |
+|---|---|---|
+| no to everything | 100 / 100 / 100 | €113 / 145 / 153 |
+| yes when the map says it fits | 100 / 100 / 100 | €163 / 182 / 205 |
+| yes to every errand | 93 / 62 / 29 | |
+| greedy | 77 / 55 / 17 | |
+
+- Refitted: pars 160 / 185 / 205 on those three rungs. Stars already won are kept.
+- Express, taken blind, is on time 67 to 70%; when its button does not say late, 88 to 91%.
+- All numbers are from the test players. Nothing yet says whether the jokes land.
+- Gates: `detours.mjs`, `detours-fi.mjs`, `detours-off.mjs`, and `detours.cjs`,
+  which plays it by touch on a phone. `seeds.mjs` finds the shifts they need.
+- `?written` plays the three rungs without errands.
+- After the release: *parcel gone* and *a strike* are red on the card, not green.
+  `tools/film3.cjs --next` films v4.0 and then draws what comes after it.
+
+## v3.31 — 2026-12-24
+
+**HONEST NUMBERS** — a shift is lost to a choice, not to a clock that could not
+be met. DESIGN.md §6 is the ruling: base pressure does not fail a careful courier.
+
+- **A clock is set from the parcel's own best route.** A fragile parcel was
+  timed on the metro it may not ride. The wait a clock counts on is now the
+  wait a card draws, rush and snow included, and a route goes round a line
+  that is held. The same offer has 4 % more time on EASY and about a third more
+  on the other rungs: a tenth for a letter, close to double for market goods.
+- **Every way says where it leaves you**: *about 14 min to the drop*, *straight
+  there*, and when it does not fit *too late*, *the shift ends first* or, on a
+  race, *she gets there first*. A sealed parcel keeps its address, but a hop
+  longer than its clock says so. The time left is told to the second.
+- **"Let her have it" ends the race.** It used to come back on the next offer,
+  for ever: a careful courier lost every MEDIUM and HARD shift to it.
+- **An ordinary weekday's network.** The HSL pack took each line's longest trip,
+  which was a depot run or a roadworks diversion. It takes the way most weekday
+  trips go now (`scripts/gtfs.mjs`), so line 4 is Meilahti, Ooppera,
+  Lasipalatsi, Senaatintori, Katajanokka. 34 lines, 325 stops; the works
+  variants 7B, 9B and 10B are gone.
+- **A parcel that cannot make its drop in time is swapped** for one that can,
+  any of them as likely as another.
+- **The title fits.** Goal and START are on the first screen at 320 px and
+  sideways. A new player sees EASY and one line about what comes next.
+- Finnish: the missions' titles, the day's fees and clocks, *sitten* and
+  *toimitettu*. Dispatch no longer says three jobs on a run of five.
+- At 320 px the strip keeps the address and the clock; the parcel's name gives way.
+
+Completed, 400 shifts a rung, before → after (MEDIUM / HARD / NIGHT):
+
+| player | before | after |
+|---|---|---|
+| careful | 0 / 0 / 73 | 100 / 99 / 99 |
+| first button on every stop | 0 / 0 / 50 | 98 / 89 / 84 |
+| first button always | 81 / 62 / 40 | 98 / 91 / 81 |
+| greedy | 78 / 18 / 12 | 97 / 72 / 33 |
+
+- Refitted to it: pars 70 / 130 / 160 / 170; her pace in a race (1.05 MEDIUM,
+  0.95 HARD, 1.0 long shift); the long shift's stars at 5, 11 and 17 jobs. Stars
+  already won are kept.
+- Not refitted: the week's rent, which nearly every week now pays (`week.js`).
+- Gates: the test players are one file (`test/bots.mjs`); `journey.mjs` holds
+  the clocks, the ways, the parcel mix and the race; `play.cjs` reads every
+  card's numbers off the screen; `gtfs-pattern.mjs` holds the packer. The shifts
+  `play.cjs` plays are found by what they need (`test/seeds.mjs`), not typed in,
+  so the next change of the map does not turn the gate red over a seed.
+
 ## v3.30 — 2026-11-12
 
 **SOMETHING TO CHASE** — the long shift had stars and nothing behind them.

@@ -8,8 +8,8 @@ export default {
   radius: 0.6,
   hp: 3,
   speed: 5.5,              // u/s under the floor
-  color: 0xff6fae,         // pink, against the sewer's teal water
-  bulletColor: 0xff9fca,
+  color: 0xff9aa4,         // an earthworm's flesh, against the sewer's teal water (v195: it was 0xff6fae, one pink among FANNER, BOTFLY and MIRRA)
+  bulletColor: 0xff8088,
   fireInterval: null,      // its fans are on its own clock
   contact: true,           // only while up (touches)
   role: 'FIXED',           // it steers itself: no swarm forces
