@@ -425,7 +425,7 @@ export class Sim {
 
   // Everything that hits Ronnie goes through here: 'hit' | 'dodged' | 'blocked' | 'parried'
   hitPlayer(damage, fx, fz, by = null) {
-    const p = this.p; if (p.iframe > 0) return 'dodged'; damage *= this.soft;
+    const p = this.p; if (p.iframe > 0) return 'dodged'; damage *= this.soft * (this.weapon.take || 1);
     if (p.guard && Math.abs(angDiff(yawOf(fx - p.x, fz - p.z), p.yaw)) < GUARD_ARC) { if (p.guardT <= PARRY) { this.stats.parries++; this.addColour(0.5); p.iframe = 0.2; this.emit('parry', { x: p.x, y: p.y + 1.1, z: p.z }); return 'parried'; } damage *= 0.2; this.emit('block'); p.hp -= damage; if (p.hp <= 0) this.die(); return 'blocked'; }
     if (p.ward) { p.ward = 0; p.wardT = 11 - 3 * this.level('leftHand'); p.iframe = 0.5; this.emit('ward', { x: p.x, y: p.y + 1, z: p.z }); return 'blocked'; }
     if (this.riding) { damage *= 0.65; if (--this.bird.feathers <= 0) this.bolt(); }

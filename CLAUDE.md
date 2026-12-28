@@ -57,7 +57,7 @@ Arrow-key camera fallback) or touch (left-stick move, right-stick free-look + fi
 > `gh-pages` as `Skltr/` to update it.
 
 ### Roust (`Roust/`)
-The shipping name of the game that tests as SKLTR, built clean beside it. Currently a **combat lab**:
+The shipping name of the game that tests as SKLTR, built clean beside it. Currently a **combat lab** with a whole run (three acts, six floors, an ending):
 generated floors of joined rooms (treasure, shop, hidden room, boss), generated pills, three versions of close combat, a tester report. White line on black that pills colour and mutate; hero is Ronnie, colour
 is earned. Read `Roust/README.md` for the rules that hold; run `node Roust/tests/lab.mjs` after any change.
 

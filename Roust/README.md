@@ -1,10 +1,10 @@
 # Roust: combat lab
 
 Roust is the shipping name of the game that has been testing as SKLTR. This folder is its first
-build step: floors of joined rooms, used to answer how deep close combat should go. It is a test build, not the game.
+build step: a whole run in three acts, used to answer how deep close combat should go. It is a test build, not the game.
 
 **Fixed in every version:** movement, dash, enemies, pills, guns opening enemies.
-**What changes:** only the weapon list (`js/content/versions.js`). Runs are endless and random.
+**What changes:** only the weapon list (`js/content/versions.js`). Every run is random.
 
 | Version | Close combat |
 |---|---|
@@ -21,9 +21,23 @@ boss, one treasure room, one shop, one hidden room, and a boss at a dead end.
 - Bosses get their body, name and four moves from the floor's seed. A finish takes a fifth of their health.
 - The map shows rooms you have seen and their neighbours, never the hidden one.
 
+## A run
+`js/content/acts.js`: six floors, two per act. After each boss there are two ways on, three if you found the hidden room.
+- Every way has its own lands, colour and enemies, one plus and one minus. Look at an exit to read them. Arrows above it mean a slide or a flight.
+- Floor 6 ends with EINNOR, Ronnie mirrored: on foot, on a bird, then wearing everything you have grown while the
+  world loses its colour. Beat it and the way leads home. The run can go on after that, without an end.
+- **Difficulty** is the `GROW` object in `core/sim.js` and nothing else. Enemy health looks huge late on because pills multiply.
+- Bosses are hard to stagger while attacking and cannot be opened again at once, so no build can lock them in place.
+- The shop has a die that swaps the wares and costs more each time.
+
+## Enemies that use the land
+`js/core/foes.js`, one entry per behaviour. Diver: hovers, drops on you, follows a rider into the air. Lobber: shells over
+cover at where you are heading. Sniper: one long shot that needs to see you; blocks and hills stop it. Roller: bounces off
+walls, can be jumped. `sees()` answers every question about cover.
+
 ## Lands and big moments
 `js/core/land.js` holds one height function per land: dunes, hills, crater, summit, canyon, terraces, sea,
-flat. Each floor uses four; room pills can bring any. To add one, add an entry to `LANDS` and `PLACES`.
+columns, swell, spires, ribs, flat. Each path names four; room pills can bring any. To add one, add an entry to the END of `LANDS` (the shader knows them by order), to `PLACES`, and to a path.
 - **The rules are played flat.** `y` is height above the ground, and shaders lift everything by the land.
   Only sight, unaimed shots, jumps and running speed ask about the slope.
 - **Meadow:** clear a fight unhurt and a seed may be left (the first time, always). Touch it, wake six flowers.
@@ -86,12 +100,16 @@ still and white. Add new effects by multiplying by `amp`, never as an always-on 
 - On screen: no labels while playing, one word at most when something is new, icons for touch.
 - One `?v=` token per module; bump it everywhere that module is imported when its bytes change.
 
+## Settings
+Look speed, sound, flip look, less motion, softer hits (about half damage). Kept on the device. A controller works in
+every menu; arrow keys do too. Slow devices lose resolution first, then the horizon shapes, then grass.
+
 ## Run and check
 No build step. Serve the folder and open `index.html`.
 
     node Roust/tests/lab.mjs            # the rules, and a bot through every version
-    node Roust/tests/pace.mjs [version] # how long endless runs last
-    node Roust/tests/lab-browser.cjs    # real keys, mouse and touch (needs Playwright)
+    node Roust/tests/pace.mjs [version] [skills] [runs] [seconds] # bots of several skills play whole runs
+    node Roust/tests/lab-browser.cjs    # real keys, mouse and touch (needs Playwright); run its three parts one or two at a time
 
 Results stay on the tester's device. "Copy" under Results puts them on the clipboard.
 The bot numbers show that the versions are fair to each other, not that they are fun.

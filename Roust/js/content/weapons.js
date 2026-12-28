@@ -9,7 +9,7 @@ export const WEAPONS = {
     strike: { damage: 18, poise: 24 },
   },
   blade: {
-    name: 'Blade', paint: 'blue', melee: 'swing', guard: true, flurry: true,
+    name: 'Blade', paint: 'blue', melee: 'swing', guard: true, flurry: true, take: 0.55, // it has to stand close, so hits cost less while it is held
     gun: { damage: 5, poise: 5, interval: 0.2, speed: 58, r: 0.12 },
     swings: [
       { damage: 13, poise: 11, time: 0.32, hitAt: 0.10, reach: 2.7, arc: 1.15, lunge: 9 },
