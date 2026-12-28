@@ -38,6 +38,7 @@ import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=4';
 import * as Bag from './bag.js?v=2';
 import * as Box from './boxes.js?v=3';
 import { ASKS, NIGHT_DOORS, nightKey } from './before.js?v=1';
+import { SHARE, boxCards, friendCard } from './onway.js?v=1';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
@@ -787,9 +788,18 @@ function theThing(net, s, hops) {
   if (own) return own;
   if (kioskOpen(s) && (s.strikes > (s.shopStrikes || 0) || h('kiosk') % Math.max(1, s.target - 1 - s.done) === 0)) return { k: 0, at: 'stop', kiosk: true };
   if (s.run.detours && !s.detour && s.errands && h('favour') % 100 < 100 * s.errands / Math.max(1, s.target - jobIndex(s))) { const d = detourOffer(net, s); if (d) return { k: 0, at: 'stop', favour: d }; }
+  const at = places.filter(p => p.at !== 'stop'), way = at.length ? at[h('way') % at.length] : null, met = way && boxOrFriend(s, way.at, hops[way.k].line?.mode === 'metro'); if (met) return { ...way, card: met };
   const card = first(due); if (card) return card;
-  const at = places.filter(p => p.at !== 'stop'), way = at.length ? at[h('way') % at.length] : null, c = way && somethingAt(s, way.at); if (c) return { ...way, card: c };
+  const c = way && somethingAt(s, way.at); if (c) return { ...way, card: c };
   const here = places[0], m = somethingAt(s, 'stop'); return m ? { ...here, card: m } : null;
+}
+// (v6.9, onway.js) by day: somebody you have met, once a shift, or the box itself, each once
+function boxOrFriend(s, place, metro) {
+  if (!s.bag || s.run.moped || s.run.skin === 'night' || isSealed(s)) return null;
+  const h = k => mixed(`onway:${k}:${s.seed}:${jobIndex(s)}`), fits = c => (c.where === place || c.where === 'any') && !(metro && c.tramOnly) && !s.used.has(c.id), x = h('what') % 100;
+  const near = [Box.doorAt(s.at), Box.doorAt(s.job.to)], met = [...s.used].some(id => /^friend-/.test(id)) ? [] : Box.PEOPLE.filter(id => s.known[id] > 0 && !near.includes(id)).map(friendCard).filter(c => c && fits(c));
+  if (met.length && x < SHARE.friend) return met[h('who') % met.length];
+  const acts = boxCards(s.job.cargo).filter(fits); return acts.length && x < SHARE.friend + SHARE.box ? acts[h('box') % acts.length] : null;
 }
 // one of the written ones for the place, else one made up on the spot
 function somethingAt(s, place) {
@@ -973,7 +983,7 @@ function cardFor(net, s, st) {
       options: [{ label: 'Take it', price: 0, stakes: { sure: [`€${o.fee}`] } }, { label: 'Ask for another', price: REROLL_S, skip: true, stakes: { sure: ['−0.1 ★'] } }, thirdDispatch(o, s, net)] }; }
   if (st === 'detour' || st === 'place') return detourCard(net, s, st);
   if (st === 'story') { const c = s.pending.card;
-    return { kind: 'story', id: c.id, mood: c.mood || 'info', text: fill(s, c.text), where: c.where, tram: c.tram || null, sale: !!c.sale, ...(c.secret ? { secret: c.secret } : {}), ...(c.icon ? { icon: c.icon } : {}), ...(c.mob ? { mob: true } : {}), ...(c.police ? { police: true } : {}),
+    return { kind: 'story', id: c.id, mood: c.mood || 'info', text: fill(s, c.text), where: c.where, tram: c.tram || null, sale: !!c.sale, ...(c.secret ? { secret: c.secret } : {}), ...(c.icon ? { icon: c.icon } : {}), ...(c.who ? { who: c.who } : {}), ...(c.box ? { box: c.box } : {}), ...(c.mob ? { mob: true } : {}), ...(c.police ? { police: true } : {}),
       options: eligible(c, s).map(o => ({ label: fill(s, o.label), price: o.time || 0, tier: o.tier || null, stakes: stakesOf(o, !!s.run.detours) })) }; }
   if (st === 'halt') { const h = s.halt;
     return { kind: 'halt', mood: MOODS_FOR.halt, cause: h.cause || null, text: h.cause === 'march' ? `A march on Mannerheimintie, by the Parliament House. The ${h.family} is halted.` : `The ${h.family} is halted.`, options: [{ label: 'Find another way', price: 0, stakes: null }, { label: 'Wait it out', price: round10(Math.max(0, h.until - s.clock)), stakes: null },

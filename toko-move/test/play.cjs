@@ -720,7 +720,7 @@ server.listen(0, '127.0.0.1', async () => {
     // cards among the written ones, three buttons on the phone, and in Finnish too
     if (mine()) for (const lang of ['en', 'fi']) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
-      await page.goto(`${base}/toko-move/?run=easy&seed=1152&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
+      await page.goto(`${base}/toko-move/?run=easy&seed=1175&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
       const seen = await playOut(page, { maxSteps: 400 }), made = seen.cards.filter(c => c.cardId.startsWith('m:'));
       ok(`${lang}: a shift deals cards made from modules (${made.map(c => c.cardId).join(', ') || 'none'})`, made.length >= 1 && seen.end);

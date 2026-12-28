@@ -393,6 +393,8 @@ jobs:
         run: node toko-move/test/boxes.mjs
       - name: Toko Move, the one before you (v6.8) — another story at every door after eleven
         run: node toko-move/test/before.mjs
+      - name: Toko Move, more on the way (v6.9) — what the box does, and somebody you have met
+        run: node toko-move/test/onway.mjs
       - name: Toko Move — the painted places
         run: node toko-move/test/places.mjs
 
