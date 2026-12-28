@@ -16,7 +16,7 @@ ok('each has a person at its door', ids.every(id => DOORS[doorAt(id)]), ids.filt
 showPlaces(true); ok('on: by day, in the sun, light rain and fog', ids.every(id => ['clear', 'rain'].every(w => placeAt(id, w))));
 ok('and never in the snow: that keeps the street', ids.every(id => !placeAt(id, 'snow')));
 ok('the night ones: both shapes, and the others keep the street', NIGHT.every(id => placeAt(id, 'night') === `at-night-${id}` && PLACE_SCENES[`m-at-night-${id}`] && ['916', '169'].every(f => existsSync(new URL(`../scenes/places/${f}/night/${id}.webp`, import.meta.url)))) && ids.filter(id => placeAt(id, 'night')).length === NIGHT.length && ids.every(id => !placeAt(id, 'snow')));
-ok('the walk, in both shapes, by day', ['916', '169'].every(f => existsSync(new URL(`../scenes/places/${f}/walk.webp`, import.meta.url))) && walkPlace('rain') && !walkPlace('night') && !walkPlace('snow') && PLACE_SCENES['m-at-walk']);
+ok('the walk, in both shapes, by day and at night', ['walk', 'night/walk'].every(w => ['916', '169'].every(f => existsSync(new URL(`../scenes/places/${f}/${w}.webp`, import.meta.url)))) && walkPlace('rain') === 'at-walk' && PLACE_SCENES[`m-${walkPlace('night')}`] && !walkPlace('snow') && PLACE_SCENES['m-at-walk']);
 // the boxes ask the copy of places.js they import, token and all
 const same = await import(`../js/${readFileSync(new URL('../js/box-art.js', import.meta.url), 'utf8').match(/places\.js\?v=\d+/)[0]}`); same.showPlaces(true);
 ok('the six painted boxes', BOX_IDS.every(id => PAINTED.has(id) && existsSync(new URL(`../scenes/boxes/${id}.webp`, import.meta.url)) && /<img/.test(boxPicture(id))));
