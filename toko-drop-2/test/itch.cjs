@@ -110,7 +110,7 @@ server.listen(0, '127.0.0.1', async () => {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const ONLY = process.argv.includes('--frame') ? 'frame' : process.argv.includes('--fit') ? 'fit' : process.argv.includes('--keys') ? 'keys' : process.argv.includes('--boot') ? 'boot' : process.argv.includes('--cal') ? 'cal' : process.argv.includes('--says') ? 'says' : process.argv.includes('--pad') ? 'pad' : process.argv.includes('--lost') ? 'lost' : '';   // one part alone
-  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' || ONLY === 'cal' || ONLY === 'says' || ONLY === 'pad' || ONLY === 'lost' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of [true, false]) {
+  for (const lang of ONLY === 'frame' || ONLY === 'keys' || ONLY === 'boot' || ONLY === 'cal' || ONLY === 'says' || ONLY === 'pad' || ONLY === 'lost' ? [] : process.argv.includes('--lang') ? [process.argv[process.argv.indexOf('--lang') + 1]] : ['en', 'fi', 'ja']) for (const desk of process.argv.includes('--mouse') ? [true] : process.argv.includes('--touch') ? [false] : [true, false]) {
     const ctx = await browser.newContext({ viewport: { width: 960, height: 540 }, hasTouch: !desk, deviceScaleFactor: 1 });
     await ctx.addInitScript((l) => { try { localStorage.setItem('toko2.lang', l); } catch {} }, lang);
     // v177: every mouse event the page is handed, to tell one nobody sent (see the hint check below)

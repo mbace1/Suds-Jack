@@ -19,6 +19,21 @@
     Never `--no-verify`.
 -->
 
+## v202 — 2026-12-28
+**The floor and the nests: four new campaign rooms, 46 in all, and two new goals**
+- **DEMOLISH** (`sim/nests.js`): bodies that never move and pour out others until they are broken. They are carved like any big jelly. The ring under one fills toward its next pour; a grey ring is one still asleep, and it can be shot already.
+  - **HIVE** (THE VEIN, after PULSE): four nests that wake one after another across the cistern, under the sweeping lines.
+  - **STOKERS** (THE KILN, after BELLOWS): three furnaces in iron shutters, and BURST for everyone. Shut, nothing gets in, a dash neither. Nearly broken, one beats quicker; the last sticks open at half its health.
+- **LURE** (`sim/traps.js`): only what the floor takes counts.
+  - **PLUGHOLE** (THE WELL, before WEIR): a drain in the river swallows bodies and every bullet over it, yours too. It draws you to its lip and never hurts. Lead 28 across it.
+  - **PRESSURE** (THE KILN, after FORGE): five steam grates. One goes amber from its middle out for 1.2 s, then blows, and it hurts you too. Lead 10 onto them.
+- **FORGE** is a hunt for its six DRAPER now, with most of its shooters gone (surviving it was 8% for a rough player, now 38%). **BELLOWS** has fewer shooters (4% → 17%).
+- The bots learned both goals; days and weeks to come that hold FORGE or BELLOWS were measured again. ARCADE, saved grades and controls are unchanged.
+- Tests: `test/challenge.mjs` 84 checks (nests, shutters, the drain and the grate, both ways up).
+- Cache tokens `?v=201` → `?v=202`; HUD label → `2.0 · v202`
+
+---
+
 ## v201 — 2026-12-28
 **One weapon each: three new campaign rooms, 42 in all**
 - Some rooms now hand everyone the same weapon (`mods.weapon`). It is in hand from the first step; a hit cannot take it and a pod cannot change it, so a room's lines compare like with like. The card says which one.

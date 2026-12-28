@@ -3,12 +3,12 @@
 // every goal ends its room the way it says, every mod takes away what it says,
 // a moving floor moves and holds what stands on it, and the grade reads the
 // room's own number against its tiers.
-import { createWorld, step, api } from '../js/sim/world.js?v=201';
-import { TUNING as T } from '../js/tuning.js?v=201';
-import { grade, onCourse } from '../js/sim/director/campaign.js?v=201';
-import { levelShape, levelEnvelope } from '../js/sim/shape.js?v=201';
-import { equipWeapon } from '../js/sim/hero.js?v=201';
-import * as fire from '../js/sim/fire.js?v=201';
+import { createWorld, step, api } from '../js/sim/world.js?v=202';
+import { TUNING as T } from '../js/tuning.js?v=202';
+import { grade, onCourse } from '../js/sim/director/campaign.js?v=202';
+import { levelShape, levelEnvelope } from '../js/sim/shape.js?v=202';
+import { equipWeapon } from '../js/sim/hero.js?v=202';
+import * as fire from '../js/sim/fire.js?v=202';
 
 let failed = 0, passed = 0;
 const check = (c, ok, d = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${c}${d ? ` — ${d}` : ''}`); };
@@ -268,6 +268,59 @@ const killAll = (w, pred = () => true) => { for (const g of w.gels.slice()) if (
   check('weapon: and a pod does not change it', w.hero.weapon.fam === 'spread' && w.hero.weapon.level === 2);
   const v = room({ duration: 5, goal: { type: 'survive' } });
   check('weapon: a room that names none starts with the bare gun', v.hero.weapon == null);
+}
+
+// ── v202 DEMOLISH: a nest stands still, pours on its beat, stops when broken, and the last one ends the room ──
+{
+  const nests = [{ x: -8, z: 0, hp: 6, wake: 0, pours: ['yela', 'globbo'], every: 2, n: 2, lot: 5 }, { x: 8, z: 0, hp: 4, wake: 5, pours: ['yela'], every: 2 }];
+  for (const turn of [false, true]) {
+    const L = { format: 2, id: 't', name: 'T', arena: BOX, duration: 30, goal: { type: 'demolish' }, nests, spawns: [] }, tag = turn ? ' (upright)' : '';
+    const w = createWorld({ seed: 3, mode: 'campaign', room: { id: 't', world: 0, level: L, turn } }); w.hero.invinc = 1e9;
+    const poured = [];
+    for (let i = 0; i < 4.8 / dt; i++) { step(w, IDLE); if (w.events.some((e) => e.type === 'nestPour')) poured.push(w.ch.t); }
+    const [a, b] = w.ch.nests;
+    check(`demolish${tag}: it stands where the room put it, and never moves`, a.body.x === (turn ? 0 : -8) && a.body.z === (turn ? -8 : 0));
+    check(`demolish${tag}: awake it pours on its beat, first after its swell`, poured.length === 3 && Math.abs(poured[0] - 0.5) < 0.06 && Math.abs(poured[1] - 2.5) < 0.06, poured.map((x) => x.toFixed(2)).join());
+    check(`demolish${tag}: it is empty after its lot`, a.out === 5, String(a.out));
+    check(`demolish${tag}: asleep it pours nothing, and can be hurt`, b.out === 0 && !b.awake && !b.body.shield);
+    api.kill(w, b.body, 'hero'); step(w, IDLE);
+    check(`demolish${tag}: one broken counts, and the room goes on`, w.ch.n === 1 && !w.over);
+    api.kill(w, a.body, 'hero'); step(w, IDLE);
+    check(`demolish${tag}: the last one is the clear, whatever still walks`, w.roomResult?.outcome === 'clear' || w.events.some((e) => e.type === 'roomEnd' && e.outcome === 'clear'), JSON.stringify(w.roomResult ?? null));
+  }
+  // a shutter: shut, neither a shot nor a dash gets in; open, they do
+  const w = room({ duration: 30, goal: { type: 'demolish' }, nests: [{ x: 4, z: 0, hp: 30, wake: 0, pours: ['yela'], every: 50, door: { open: 1, shut: 1, first: 1, jam: true } }] });
+  const g = () => w.ch.nests[0].body, shoot = { ...IDLE, aim: true, fire: true };
+  for (let i = 0; i < 0.9 / dt; i++) step(w, shoot);
+  check('demolish: shut, shots clink off', g().hp === 30 && g().shield === true, String(g().hp));
+  for (let i = 0; i < 1 / dt; i++) step(w, shoot);
+  const open = g().hp; check('demolish: open, they go in', open < 30, String(open));
+  g().hp = 14; for (let i = 0; i < 3 / dt; i++) { step(w, IDLE); if (g().shield) break; }
+  check('demolish: at half its health the shutter sticks open', !g().shield);
+  const w2 = room({ duration: 2, goal: { type: 'demolish' }, nests: [{ x: 8, z: 0, hp: 99, wake: 0, pours: ['yela'], every: 50 }] });
+  check('demolish: the clock running out is the fail', run(w2, IDLE, 4)?.outcome === 'fail');
+}
+
+// ── v202 LURE: only what the floor takes counts ──
+{
+  const w = room({ duration: 20, goal: { type: 'lure', need: 2 }, floor: [{ kind: 'drain', x: 6, z: 0, r: 2 }] });
+  w.hero.x = -8; w.hero.z = 0;
+  const shot = api.spawn(w, 'yela', -2, 6, {}); api.kill(w, shot, 'hero'); step(w, IDLE);
+  check('lure: a body you shot does not count', w.ch.n === 0);
+  api.spawn(w, 'yela', 6.4, 0, {}); step(w, IDLE); step(w, IDLE);
+  check('lure: one in the drain does', w.ch.n === 1);
+  fire.emit(w, 6, 0, 0, {}); step(w, IDLE); check('lure: and it swallows bullets', !w.bullets.some((b) => !b.dead));
+  w.hero.x = 6; w.hero.z = 0; for (let i = 0; i < 0.5 / dt; i++) step(w, IDLE);
+  const d = Math.hypot(w.hero.x - 6, w.hero.z); check('lure: you cannot stand in it, and it never hurts you', d > 1.2 && w.hits === 0, `${d.toFixed(2)} ${w.hits}`);
+  api.spawn(w, 'yela', 6, 0.3, {}); let e = null; for (let i = 0; i < 1 / dt && !e; i++) { step(w, IDLE); e = w.events.find((x) => x.type === 'roomEnd'); }
+  check('lure: enough of them is the clear', e?.outcome === 'clear', JSON.stringify(e));
+  // the grate: a warning, then steam that takes them and hurts you
+  const v = room({ duration: 20, mortal: true, goal: { type: 'lure', need: 9 }, floor: [{ kind: 'vent', x: 0, z: 0, r: 2.5, beats: [2, 6] }] }), V = T.campaign.floorTraps.vent;
+  v.hero.x = 0; v.hero.z = 0; let warned = 0; const b = api.spawn(v, 'yela', 2, 0, {}); b.anchored = true;
+  for (let i = 0; i < 1.95 / dt; i++) { step(v, IDLE); b.x = 2; b.z = 0; v.hero.mercy = 0.5; if (v.ch.traps[0].phase === 'warn') warned += dt; }
+  check('lure: a grate warns before it blows', Math.abs(warned - (V.warn - 0.05)) < 0.05 && v.ch.n === 0, warned.toFixed(2));
+  v.hero.mercy = 0; v.hero.invinc = 0; for (let i = 0; i < 0.3 / dt; i++) step(v, IDLE);
+  check('lure: then it takes what stands on it, and hurts you', v.ch.n === 1 && v.hits === 1, `${v.ch.n} ${v.hits}`);
 }
 
 // ── v201 THE TIDE: the walls creep in, a kill pushes them back, and they stop at `min` ──
