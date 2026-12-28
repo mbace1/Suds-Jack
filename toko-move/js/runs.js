@@ -46,7 +46,7 @@
 // Pure apart from the save: test/runs.mjs holds it in bare node.
 
 import { ALL_IDS, farthest } from './secrets.js?v=5';
-import { DOORS, PARTS } from './boxes.js?v=1';
+import { DOORS, PARTS } from './boxes.js?v=2';
 export const RUNS = [
   { id: 'easy', name: 'MORNING', title: 'First shift', glyph: '①',
     blurb: 'Three boxes, plenty of time, a quiet city.',
