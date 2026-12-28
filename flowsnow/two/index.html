@@ -18,6 +18,7 @@
     .how { margin-top: 14px; font-size: 15px; line-height: 1.7; max-width: 520px; padding: 8px 20px; border-radius: 14px; background: rgba(20, 18, 52, .5); }
     #carry { position: fixed; z-index: 10; top: calc(16px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-size: 30px; pointer-events: none; }
     #carry i { display: inline-block; width: 13px; height: 18px; margin-right: 10px; border-radius: 4px; background: #ff9a3c; box-shadow: 0 0 14px #ff8a2a; vertical-align: -1px; }
+    html[data-look=ink] #carry { color: #141a3a; text-shadow: none; } html[data-look=ink] #carry i { background: #ffbb33; border: 2px solid #141a3a; border-width: 3px 2px; box-shadow: none; }
     #carry.hit { animation: hit .5s; } @keyframes hit { 0% { color: #ff9a3c; transform: scale(1.35); } }
     #say { position: fixed; z-index: 11; left: 0; right: 0; top: 21%; text-align: center; pointer-events: none; font-size: clamp(20px, 4.6vw, 30px); letter-spacing: .06em; padding: 0 20px; opacity: 0; transition: opacity .25s; }
     #done { padding-top: 9vh; }

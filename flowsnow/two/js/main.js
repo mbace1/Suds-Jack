@@ -26,11 +26,11 @@ const Q = new URLSearchParams(`${location.search}&${location.hash.slice(1)}`);  
 const lang = ['fi', 'ja'].find(l => (Q.get('lang') ?? navigator.language ?? '').startsWith(l)) ?? 'en', T = WORDS[lang];
 document.documentElement.lang = lang;
 const $ = id => document.getElementById(id), BEST = 'flowsnow.two.best';
-const low = Q.get('q') === 'low';
+const low = Q.get('q') === 'low', LOOK = ['ink', 'vast', 'close'].find(l => l === Q.get('look'));       // three other ways the same evening could look, to choose between
 
 const canvas = $('game'), renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance' });
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.1, 900), u = uniforms();
-const deform = new Deform(), ground = new Snowfield(scene, u, renderer, deform, low);
+const deform = new Deform(), ground = new Snowfield(scene, u, renderer, deform, low, LOOK === 'vast');
 const dome = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 20), domeMaterial(u)); dome.renderOrder = -2; dome.frustumCulled = false; scene.add(dome);
 const rider = new Rider(scene, u), run = new Run(), lamps = run.lamps, slide = run.slide, wall = new Wall(scene, u, ground.hmap, low), sim = new SnowSim(low ? 1500 : 3200), rig = new Rig(), input = new Input(canvas), audio = new Audio(), wind = new Wind(scene);
 
@@ -57,18 +57,23 @@ const panes = stand(paint([[new THREE.PlaneGeometry(0.86, 0.95), 0x1b1c38]]), Ar
 function woods(d) {
   if (stood !== null && Math.abs(d - stood) < 12) return; stood = d;
   const at = forest.instanceMatrix, one = forest.geometry.attributes.aInst; wood ??= { m: at.array.slice(), i: one.array.slice() };
-  let a = 0, b = trees.length; while (a < b && -trees[a].z < d - 75) a++; while (b > a && -trees[b - 1].z > d + (low ? 210 : 270)) b--;
+  let a = 0, b = trees.length; while (a < b && -trees[a].z < d - 75) a++; while (b > a && -trees[b - 1].z > d + (LOOK === 'vast' ? 1300 : low ? 210 : 270)) b--;
   at.array.set(wood.m.subarray(a * 16, b * 16)); one.array.set(wood.i.subarray(a * 2, b * 2)); forest.count = b - a; at.needsUpdate = one.needsUpdate = true;
 }
 
 // ---- lanterns and snow on screen ----
 const LN = lamps.all.length + CARRY * 2, lp = new Float32Array(LN * 3), la = new Float32Array(LN * 2), lg = new THREE.BufferGeometry();
 lg.setAttribute('position', new THREE.BufferAttribute(lp, 3)); lg.setAttribute('aLamp', new THREE.BufferAttribute(la, 2));
-{ const m = new THREE.Points(lg, new THREE.ShaderMaterial({ uniforms: u, vertexShader: lampVert, fragmentShader: lampFrag, transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 3; scene.add(m); }
+const glow = (() => { const m = new THREE.Points(lg, new THREE.ShaderMaterial({ uniforms: u, vertexShader: lampVert, fragmentShader: lampFrag, transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 3; scene.add(m); return m; })();
 const sg = new THREE.InstancedBufferGeometry(); { const q = new THREE.PlaneGeometry(1, 1); sg.index = q.index; sg.setAttribute('position', q.attributes.position); }
 const sd = new Float32Array(sim.max * 3);
 sg.setAttribute('iPos', new THREE.InstancedBufferAttribute(sim.pos, 3)); sg.setAttribute('iVel', new THREE.InstancedBufferAttribute(sim.vel, 3)); sg.setAttribute('iData', new THREE.InstancedBufferAttribute(sd, 3));
 const plume = new THREE.Mesh(sg, snowSprayMaterial(u)); plume.frustumCulled = false; plume.renderOrder = 4; scene.add(plume);
+
+// ---- another way of drawing all of it, if one was asked for ----
+const art = LOOK ? (await import(`./looks/${LOOK}.js?v=1`)).dress({ scene, camera, renderer, u, ground, dome, rider, lamps, glow, plume, forest, deform, sim, wall, wind, rig, low }) : null;
+const show = () => (art ? art.draw() : renderer.render(scene, camera));
+if (LOOK) document.documentElement.dataset.look = LOOK;
 
 // ---- the run ----
 let s, mode = 'title', time = 0, last = performance.now(), acc = 0, held = 0, grain = 0, veil = 0, air = 0, prev = null, said = new Set(), ends = 0, facts = null, shake = 0, slow = 0, glance = 0, hush = 0, roar = null;
@@ -226,7 +231,7 @@ function world(dt) {
   near.sort((a, b) => a[0] - b[0]).forEach(([d, L, w]) => lampAt(L.x, L.y, L.z, w * (1 - d / 60))); while (k < LAMPS) u.uLamp.value[k++].set(0, -999, 0, 0);
   if (mode === 'play') wind.update(s, camera.position); else wind.mesh.visible = false;
   audio.update(s.speed * (1 - 0.8 * Math.min(1, hush * 1.6)), s.spray, Math.min(1, t.length / CARRY), !s.grounded, dt);
-  $('count').textContent = t.length;
+  $('count').textContent = t.length; art?.update(s, dt, time, mode);
 }
 
 // ---- keeping up: the picture gets softer before it gets slower ----
@@ -253,7 +258,7 @@ function advance(dt, raw) {
 let halted = false;
 function frame(now) {
   requestAnimationFrame(frame); const ms = now - last; last = now; if (halted || document.hidden) return;
-  pace(ms); advance(Math.min(0.05, ms / 1000), drive ?? input.read()); renderer.render(scene, camera);
+  pace(ms); advance(Math.min(0.05, ms / 1000), drive ?? input.read()); show();
 }
 $('sub').textContent = T.sub; $('press').textContent = T.press; $('how').textContent = matchMedia('(pointer: coarse)').matches ? T.touch : T.keys; $('again').textContent = T.again; $('again').addEventListener('click', start);
 addEventListener('keydown', e => { if (e.code === 'KeyR' && mode !== 'title') start(); if (e.code === 'KeyM') { audio.start(); audio.setMuted(!audio.muted); } });
@@ -263,7 +268,7 @@ requestAnimationFrame(frame);
 const idle = { lean: 0, tuck: 0, brake: 0, jump: false, back: false, any: false, start: false };
 window.__f2 = {
   get s() { return s; }, get mode() { return mode; }, get fps() { return fps; }, lamps, slide, run, wall, deform, sim, terrain, rig, camera, renderer, u, ground, plume, lineOf,
-  start, halt(on = true) { halted = on; }, draw() { renderer.render(scene, camera); },
+  start, halt(on = true) { halted = on; }, draw() { show(); },
   // `seconds` of the game with nobody's clock but this one
   step(seconds, inp = {}, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) advance(dt, { ...idle, ...inp }); },
   best: () => best,

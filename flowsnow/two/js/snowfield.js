@@ -90,7 +90,8 @@ const vert = /* glsl */`
     vW = vec3(p.x, y, p.y);
     gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0);
   }`;
-const frag = /* glsl */`
+// what every way of drawing the ground starts from: the inputs, and who stands in the sun
+export const HEAD = /* glsl */`
   uniform highp sampler2D uDeform; uniform sampler2D uShadow, uSkin;
   uniform vec3 uSun, uSunCol, uLit, uShade, uZenith, uHorizon, uFog, uCam, uBodyA, uBodyB, uNose, uTail; uniform float uFogDensity, uTime;
   varying vec3 vW, vN; varying float vNear;
@@ -103,6 +104,15 @@ const frag = /* glsl */`
     float d = length(q - uSun * t), soft = 0.05 + t * 0.045;
     return 1.0 - smoothstep(r - soft, r + soft, d);
   }
+  float shadowMap(vec3 w) { return texture2D(uShadow, vec2((w.x - (${X0}.0)) / ${W}.0, (${Z0}.0 - w.z) / ${D}.0)).r; }`;
+export const DIG = /* glsl */`
+  float digAt(vec3 w, float near, out vec2 g) {
+    g = vec2(0.0); if (near <= 0.0) return 0.0;
+    vec2 q = w.xz / ${(N * CELL).toFixed(1)}; const float e = 1.0 / ${N}.0;
+    g = vec2(texture2D(uDeform, q + vec2(e, 0.0)).r - texture2D(uDeform, q - vec2(e, 0.0)).r, texture2D(uDeform, q + vec2(0.0, e)).r - texture2D(uDeform, q - vec2(0.0, e)).r) * near / ${(2 * CELL).toFixed(1)};
+    return texture2D(uDeform, q).r * near;
+  }`;
+const frag = HEAD + /* glsl */`
   void main() {
     vec3 n = normalize(vN), V = normalize(uCam - vW); float dist = length(uCam - vW);
     vec4 s1 = texture2D(uSkin, vec2(vW.x * 0.86 + vW.z * 0.5, vW.z * 0.86 - vW.x * 0.5) / 5.3);
@@ -116,7 +126,7 @@ const frag = /* glsl */`
       bump = bump * (1.0 - clamp(abs(dig) * 6.0, 0.0, 0.7)) - g / ${(2 * CELL).toFixed(1)} * 0.85;
     }
     vec3 nd = normalize(n + vec3(bump.x, 0.0, bump.y));
-    float sh = texture2D(uShadow, vec2((vW.x - (${X0}.0)) / ${W}.0, (${Z0}.0 - vW.z) / ${D}.0)).r;
+    float sh = shadowMap(vW);
     if (dist < 40.0) sh *= 1.0 - 0.9 * max(stands(vW, uBodyA, uBodyB, 0.27), stands(vW, uTail, uNose, 0.13));
     sh *= smoothstep(0.35, 0.0, -dig - 0.05) * 0.75 + 0.25;       // the floor of a groove is out of the sun
     float ndl = dot(nd, uSun);
@@ -148,7 +158,7 @@ function grid(n, hole) {
 }
 
 export class Snowfield {
-  constructor(scene, u, renderer, deform, low = false) {
+  constructor(scene, u, renderer, deform, low = false, far = false) {
     this.r = renderer; this.deform = deform;
     const tex = (data, w, h, format, type, filter) => { const t = new THREE.DataTexture(data, w, h, format, type); t.magFilter = filter; t.minFilter = filter; t.needsUpdate = true; return t; };
     const hmap = this.hmap = tex(H, W, D, THREE.RedFormat, THREE.FloatType, THREE.NearestFilter);
@@ -158,7 +168,7 @@ export class Snowfield {
     const shade = tex(shadows(), SW, SD, THREE.RedFormat, THREE.UnsignedByteType, THREE.LinearFilter); shade.unpackAlignment = 1;
     const sk = tex(skin(), 256, 256, THREE.RGBAFormat, THREE.UnsignedByteType, THREE.LinearFilter);
     sk.wrapS = sk.wrapT = THREE.RepeatWrapping; sk.minFilter = THREE.LinearMipmapLinearFilter; sk.generateMipmaps = true; sk.anisotropy = 4;
-    const plan = low ? [[0.24, 112], [0.96, 80], [3.84, 104]] : [[0.16, 176], [0.64, 112], [2.56, 160]];
+    const plan = low ? [[0.24, 112], [0.96, 80], [3.84, 104]] : [[0.16, 176], [0.64, 112], [2.56, 160]]; if (far) plan.push([10.24, 128]);          // a camera that stands a long way off sees a long way too
     this.levels = plan.map(([step, n], k) => {
       const inner = k ? plan[k - 1][0] * plan[k - 1][1] / 2 : 0;
       const m = new THREE.Mesh(grid(n, k ? Math.floor(inner / step) - 3 : 0), new THREE.ShaderMaterial({

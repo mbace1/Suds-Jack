@@ -89,7 +89,7 @@ const bad = R(way, { greedy: false, hands: 'wrong' });
 // ---- it ships as one thing ----
 {
   const dir = new URL('../js/', import.meta.url), asked = {};
-  for (const f of readdirSync(dir)) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/from '(\.[^']+?)(\?v=(\d+))?'/g)) (asked[m[1].split('/').pop()] ??= new Set()).add(m[3] ?? 'none');
+  for (const f of readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.js'))) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/from '(\.[^']+?)(\?v=(\d+))?'/g)) (asked[m[1].split('/').pop()] ??= new Set()).add(m[3] ?? 'none');
   // what it borrows from the game above must be asked for by the number the game uses
   for (const f of readdirSync(new URL('../../js/', import.meta.url))) for (const m of readFileSync(new URL('../../js/' + f, import.meta.url), 'utf8').matchAll(/from '\.\/([^']+?)\?v=(\d+)'/g)) if (asked[m[1]]) asked[m[1]].add(m[2]);
   const bad = Object.entries(asked).filter(([, v]) => v.size !== 1 || v.has('none')); ok('one cache token per module', !bad.length, bad.map(([k, v]) => `${k}: ${[...v]}`).join(', '));

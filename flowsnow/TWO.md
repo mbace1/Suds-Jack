@@ -109,3 +109,22 @@ Combo meters, currencies, unlock shops, online boards, a trick list to learn.
   phone. This is the first thing the slice is for.
 - **Whether pumping can be felt without being taught.** The tests can prove that
   timing pays. They cannot prove that a thumb finds it.
+
+## Three ways it could look (2026-12-28), for the owner to choose between
+
+The owner on the finished slice: *"Still looks like 1.0."* It did: same seat, same small
+red coat, same cones, same orange-to-purple sky. So the look is up for a decision before
+the whole mountain is built. Each candidate is the real game, ridden, behind a parameter;
+without it not one pixel changes. `node flowsnow/two/test/looks.cjs` checks that they run.
+
+- `?look=ink` - **paper and ink.** Five inks, no shading: the hill's shape is drawn with
+  level lines, which gather where it steepens, so a hollow can be read before you reach it.
+- `?look=vast` - **huge and lonely.** The seat is 37 m back. Stone lanterns 140 to 760 m
+  tall stand in the valley, all out but one: a thing to light with what you carry.
+- `?look=close` - **close and physical.** 1.75 m behind the board, on the clean side of the
+  turn. Woven coat, pack, paper lanterns, lumps of snow, wet glass.
+
+Known and not done, because these are for choosing: the slide's wall keeps its old paint
+in all three; in `vast` a tree can stand between you and the seat, and the far end of the
+valley is bare at night; `vast` and `close` draw more than twice the triangles of the
+slice, and nobody has measured any of it on a phone.
