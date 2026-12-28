@@ -3,12 +3,12 @@
 // every goal ends its room the way it says, every mod takes away what it says,
 // a moving floor moves and holds what stands on it, and the grade reads the
 // room's own number against its tiers.
-import { createWorld, step, api } from '../js/sim/world.js?v=203';
-import { TUNING as T } from '../js/tuning.js?v=203';
-import { grade, onCourse } from '../js/sim/director/campaign.js?v=203';
-import { levelShape, levelEnvelope } from '../js/sim/shape.js?v=203';
-import { equipWeapon } from '../js/sim/hero.js?v=203';
-import * as fire from '../js/sim/fire.js?v=203';
+import { createWorld, step, api } from '../js/sim/world.js?v=204';
+import { TUNING as T } from '../js/tuning.js?v=204';
+import { grade, onCourse } from '../js/sim/director/campaign.js?v=204';
+import { levelShape, levelEnvelope } from '../js/sim/shape.js?v=204';
+import { equipWeapon } from '../js/sim/hero.js?v=204';
+import * as fire from '../js/sim/fire.js?v=204';
 
 let failed = 0, passed = 0;
 const check = (c, ok, d = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${c}${d ? ` — ${d}` : ''}`); };
@@ -321,6 +321,49 @@ const killAll = (w, pred = () => true) => { for (const g of w.gels.slice()) if (
   check('lure: a grate warns before it blows', Math.abs(warned - (V.warn - 0.05)) < 0.05 && v.ch.n === 0, warned.toFixed(2));
   v.hero.mercy = 0; v.hero.invinc = 0; for (let i = 0; i < 0.3 / dt; i++) step(v, IDLE);
   check('lure: then it takes what stands on it, and hurts you', v.ch.n === 1 && v.hits === 1, `${v.ch.n} ${v.hits}`);
+}
+
+// ── v204 CARRY: strays follow, fall off and come home; a block goes where it is leaned ──
+{
+  const K = T.campaign.carry, far = { x: 12, z: 8 };
+  for (const turn of [false, true]) {
+    const tag = turn ? ' (upright)' : '', L = { format: 2, id: 't', name: 'T', arena: BOX, duration: 60, goal: { type: 'carry', what: 'stray', need: 2 }, loads: [{ x: 4, z: 0 }, { x: 6, z: 0 }, { x: -9, z: 0, t: 30 }], pads: [{ x: -4, z: 0, r: 2 }], spawns: [] };
+    const w = createWorld({ seed: 3, mode: 'campaign', room: { id: 't', world: 0, level: L, turn } }), Y = w.ch.carry, at = (x, z) => { w.hero.x = turn ? z : x; w.hero.z = turn ? x : z; };
+    w.hero.invinc = 1e9; at(0, 0); step(w, IDLE); check(`carry${tag}: lying where the room put it`, Y.loads[0].x === (turn ? 0 : 4) && Y.loads[0].z === (turn ? 4 : 0) && w.ch.of === 2);
+    at(4, 0); step(w, IDLE); at(6, 0); step(w, IDLE); check(`carry${tag}: touched, it follows`, Y.tail.length === 2);
+    at(-9, 0); step(w, IDLE); check(`carry${tag}: one not out yet cannot be taken`, Y.loads[2].state === 'lost' && !Y.loads[2].seen);
+    for (let i = 0; i < 1 / dt; i++) { at(0, 5); step(w, IDLE); }
+    check(`carry${tag}: the tail keeps its distance and stays close`, Y.tail.every((q) => Math.hypot(q.x - w.hero.x, q.z - w.hero.z) < 2 * K.stray.gap + 1), Y.tail.map((q) => Math.hypot(q.x - w.hero.x, q.z - w.hero.z).toFixed(2)).join());
+    const last = Y.tail[1]; const b = api.spawn(w, 'yela', last.x, last.z, {}); step(w, IDLE); step(w, IDLE);
+    check(`carry${tag}: a body on the tail knocks the last one off, and only that one`, Y.tail.length === 1 && last.state === 'lost');
+    api.kill(w, b, 'hero'); let e = null;
+    for (let i = 0; i < 0.5 / dt; i++) { at(-4, 0); step(w, IDLE); }
+    check(`carry${tag}: home, it counts once`, w.ch.n === 1 && Y.tail.length === 0);
+    for (let i = 0; i < 1 / dt; i++) { at(0, 6); step(w, IDLE); }
+    at(turn ? last.z : last.x, turn ? last.x : last.z); step(w, IDLE); check(`carry${tag}: one dropped can be taken again`, last.state === 'tail');
+    for (let i = 0; i < 1 / dt && !e; i++) { at(-4, 0); step(w, IDLE); e = w.events.find((x) => x.type === 'roomEnd'); }
+    check(`carry${tag}: enough home is the clear`, e?.outcome === 'clear', JSON.stringify(e));
+  }
+  const w = room({ duration: 60, goal: { type: 'carry', what: 'block' }, loads: [{ x: 0, z: 0 }], pads: [{ x: 6, z: 0, r: 2 }, { x: -20, z: 0, r: 0.1 }] }), Y = w.ch.carry, q = Y.loads[0];
+  w.hero.x = -K.block.r - 0.3; w.hero.z = 0; const push = { ...IDLE, mx: 1 };
+  for (let i = 0; i < 0.6 / dt; i++) step(w, push);
+  check('carry: leaned on, the block goes, and you never walk into it', q.x > 0.5 && Math.hypot(q.x - w.hero.x, q.z - w.hero.z) > K.block.r + T.hero.radius - 0.2, `${q.x.toFixed(2)} ${w.hero.x.toFixed(2)}`);
+  const g = api.spawn(w, 'yela', q.x + q.r + 0.6, 0, {}); for (let i = 0; i < 0.5 / dt; i++) step(w, push); check('carry: what it meets at speed is flattened', !g.alive);
+  for (let i = 0; i < 6 / dt && w.ch.n < 1; i++) step(w, push); check('carry: through the lit pad, the next one lights', w.ch.n === 1 && Y.pad === 1);
+  for (let i = 0; i < 5 / dt; i++) step(w, push); w.hero.x = 0; w.hero.z = 9; for (let i = 0; i < 3 / dt; i++) { w.hero.x = 0; w.hero.z = 9; step(w, IDLE); }
+  check('carry: pushed to a wall, it comes back off it far enough to get behind', Math.abs(q.x) < w.hx - q.r - 2 * T.hero.radius, `${q.x.toFixed(2)} of ${w.hx}`);
+}
+
+// ── v204: TOROs shut until they crash; without the room's switch they are the arcade's ──
+{
+  const w = room({ duration: 60, goal: { type: 'hunt', kind: 'TORO', kills: 2 }, mods: { crash: true } }); w.hero.invinc = 1e9; w.hero.x = 0; w.hero.z = 9;
+  const a = api.spawn(w, 'toro', -6, 0, {}), b = api.spawn(w, 'toro', 4, 0, {}); for (let i = 0; i < 40; i++) step(w, IDLE);
+  check('crash: a TORO is shut', a.closed && a.shield && b.closed);
+  Object.assign(a.s, { state: 'dashing', dirX: 1, dirZ: 0, speed: 22 }); a.z = b.z = 0; let hit = null; for (let i = 0; i < 1 / dt && !hit; i++) { step(w, IDLE); hit = w.events.find((e) => e.type === 'toroCrash'); }
+  check('crash: a charge that meets another opens both', !!hit && !a.closed && !b.closed && !a.shield);
+  for (let i = 0; i < (T.campaign.crash.open + 0.2) / dt; i++) { step(w, IDLE); w.hero.x = 0; w.hero.z = 9; } check('crash: they shut again', a.closed && b.closed);
+  const v = room({ duration: 60, goal: { type: 'hunt', kind: 'TORO', kills: 2 } }), c = api.spawn(v, 'toro', -6, 0, {}); for (let i = 0; i < 40; i++) step(v, IDLE);
+  check('crash: without the switch a TORO is as it always was', !c.closed && !c.shield);
 }
 
 // ── v203: a hunt for several kinds, and a LURE only a gate's beam counts for ──
