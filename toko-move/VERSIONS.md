@@ -1,5 +1,11 @@
 # Toko Move — versions
 
+## v6.4 — 2026-12-28
+
+- The last four painted places are in the preview (`?places`): Käpylä, Arabia, the Kruunuvuori bridge
+  and Laajasalo. That is all twenty. Nothing changes without `?places`. These four are further
+  than a box may go today, so they are hardly ever seen: ROADMAP, the far box.
+
 ## v6.3 — 2026-12-28
 
 - With a phone held sideways the last button of a card could end below the screen. A card now measures

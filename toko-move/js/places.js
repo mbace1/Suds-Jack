@@ -10,6 +10,7 @@ export const PLACES = {
   eira: at(338, 508), hakaniemi: at(390, 526), hietalahti: at(327, 460), kallionkirkko: at(465, 620), kamppi: at(334, 533), katajanokka: at(347, 486),
   kauppatori: at(313, 452), lansiterminaali: at(297, 468), lasipalatsi: at(377, 498), olympiaterminaali: at(321, 472), ooppera: at(307, 476), senaatintori: at(440, 599),
   meilahti: at(342, 467), messukeskus: at(324, 476), pasila: at(346, 556), sornainen: at(326, 459),
+  arabia: at(334, 498), kapyla: at(370, 491), kruunuvuori: at(296, 482), laajasalo: at(322, 434),
 };
 const CROP = { '916': [224, 0, 576, 1024], '169': [0, 200, 1024, 576] };
 const part = (p, fmt, dx = 0, dy = 0) => { const [x, y, w, h] = CROP[fmt]; return [+((p.x + dx - x) / w).toFixed(3), +((p.y + dy - y) / h).toFixed(3)]; };
