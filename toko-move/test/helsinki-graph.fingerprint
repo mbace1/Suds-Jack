@@ -1,0 +1,121 @@
+N arabia Arabia [home|shop] c22 @40.16,5.61
+N eira Eira [home|service] c18 @19.97,60.54
+N hakaniemi Hakaniemi [transfer|shop|work] c30 @24.79,37.68
+N hietalahti Hietalahti [shop|service] c20 @14.60,56.18
+N kalasatama Kalasatama [transfer|home|shop] c28 @39.57,28.47
+N kallionkirkko Kallio [home|service] c20 @25.94,32.59
+N kamppi Kamppi [transfer|shop|work] c30 @14.25,49.21
+N kapyla Käpylä [home|service] c20 @21.05,0.00
+N katajanokka Katajanokka [home|service] c20 @35.25,52.28
+N kauppatori Kauppatori [shop|service] c22 @25.93,50.55
+N kruunuvuori Kruunuvuori [home] c18 @60.78,48.80
+N laajasalo Laajasalo [home|shop] c20 @80.17,37.78
+N lansiterminaali Länsiterminaali [transfer|service] c26 @5.73,69.12
+N lasipalatsi Lasipalatsi [transfer|shop] c24 @17.93,47.67
+N meilahti Meilahti [service|work] c24 @0.00,24.29
+N messukeskus Messukeskus [work|service] c24 @17.30,12.95
+N olympiaterminaali Olympiaterminaali [transfer|service] c22 @28.15,57.38
+N ooppera Ooppera [transfer|service] c22 @11.88,34.57
+N pasila Pasila [transfer|work] c30 @15.69,16.68
+N rautatientori Rautatientori [transfer|work|shop] c34 @21.89,46.09
+N ruoholahti Ruoholahti [transfer|work|home] c24 @5.60,55.49
+N senaatintori Senaatintori [service|shop] c22 @24.89,49.07
+N sornainen Sörnäinen [transfer|work] c28 @30.89,29.47
+E arabia-kallionkirkko walk t55 c2
+E arabia-sornainen tram t17 c5
+E arabia-sornainen walk t46 c2
+E eira-hietalahti walk t13 c2
+E eira-kauppatori walk t21 c2
+E eira-lansiterminaali walk t30 c2
+E eira-lasipalatsi tram t9 c5
+E eira-olympiaterminaali tram t6 c5
+E eira-olympiaterminaali walk t16 c2
+E eira-rautatientori tram t9 c5
+E hakaniemi-kallionkirkko tram t3 c5
+E hakaniemi-kallionkirkko walk t9 c2
+E hakaniemi-kauppatori walk t23 c2
+E hakaniemi-kruunuvuori tram t25 c5
+E hakaniemi-rautatientori metro t4 c8
+E hakaniemi-rautatientori tram t5 c5
+E hakaniemi-rautatientori walk t16 c2
+E hakaniemi-senaatintori tram t7 c5
+E hakaniemi-senaatintori walk t21 c2
+E hakaniemi-sornainen metro t3 c8
+E hakaniemi-sornainen tram t7 c5
+E hakaniemi-sornainen walk t19 c2
+E hietalahti-kamppi walk t13 c2
+E hietalahti-lansiterminaali tram t10 c5
+E hietalahti-lansiterminaali walk t28 c2
+E hietalahti-lasipalatsi tram t6 c5
+E hietalahti-rautatientori tram t7 c5
+E kalasatama-kruunuvuori tram t18 c5
+E kalasatama-pasila tram t19 c5
+E kalasatama-sornainen metro t3 c8
+E kalasatama-sornainen walk t16 c2
+E kallionkirkko-pasila tram t10 c5
+E kallionkirkko-sornainen walk t11 c2
+E kamppi-lansiterminaali tram t14 c5
+E kamppi-lasipalatsi walk t7 c2
+E kamppi-rautatientori metro t3 c8
+E kamppi-rautatientori tram t4 c5
+E kamppi-rautatientori walk t15 c2
+E kamppi-ruoholahti metro t4 c8
+E kamppi-ruoholahti tram t7 c5
+E kamppi-ruoholahti walk t19 c2
+E kapyla-pasila walk t32 c2
+E kapyla-sornainen tram t20 c5
+E katajanokka-kauppatori walk t17 c2
+E katajanokka-senaatintori tram t7 c5
+E kauppatori-olympiaterminaali tram t5 c5
+E kauppatori-olympiaterminaali walk t13 c2
+E kauppatori-rautatientori walk t11 c2
+E kauppatori-senaatintori tram t3 c5
+E kauppatori-senaatintori walk t6 c2
+E kruunuvuori-laajasalo tram t15 c5
+E lansiterminaali-ruoholahti tram t9 c5
+E lansiterminaali-ruoholahti walk t25 c2
+E lasipalatsi-ooppera tram t10 c5
+E lasipalatsi-ooppera walk t26 c2
+E lasipalatsi-rautatientori walk t8 c2
+E lasipalatsi-senaatintori tram t5 c5
+E meilahti-ooppera tram t10 c5
+E meilahti-ooppera walk t29 c2
+E meilahti-pasila tram t11 c5
+E messukeskus-pasila tram t3 c5
+E messukeskus-pasila walk t7 c2
+E ooppera-pasila tram t12 c5
+E ooppera-pasila walk t33 c2
+E ooppera-sornainen tram t13 c5
+E pasila-sornainen tram t13 c5
+E pasila-sornainen walk t36 c2
+E rautatientori-senaatintori tram t4 c5
+E rautatientori-senaatintori walk t8 c2
+L 1 tram eira>lasipalatsi>ooppera>sornainen>kapyla
+L 10 tram ooppera>lasipalatsi
+L 10H tram lasipalatsi>ooppera
+L 11 tram pasila>kalasatama>kruunuvuori
+L 11H tram kruunuvuori>kalasatama>pasila
+L 12 tram laajasalo>kruunuvuori>hakaniemi>rautatientori
+L 13 tram kalasatama>pasila
+L 13H tram kalasatama>pasila
+L 1H tram kapyla>sornainen
+L 1T tram kapyla>sornainen>ooppera>lasipalatsi>hietalahti>lansiterminaali
+L 2 tram olympiaterminaali>kauppatori>senaatintori>lasipalatsi>ooppera>pasila>messukeskus
+L 2H tram olympiaterminaali>kauppatori>senaatintori>lasipalatsi>ooppera
+L 3 tram olympiaterminaali>eira>rautatientori>hakaniemi>kallionkirkko
+L 3H tram olympiaterminaali>eira
+L 4 tram meilahti>ooppera>lasipalatsi>senaatintori>katajanokka
+L 4H tram katajanokka>senaatintori>lasipalatsi>ooppera
+L 5 tram katajanokka>senaatintori>rautatientori>kamppi>ruoholahti
+L 5H tram ruoholahti>kamppi>rautatientori
+L 5T tram katajanokka>senaatintori>rautatientori>kamppi>ruoholahti>lansiterminaali
+L 6 tram arabia>sornainen>hakaniemi>rautatientori>hietalahti
+L 7 tram meilahti>pasila>sornainen>hakaniemi>senaatintori>rautatientori>kamppi>lansiterminaali
+L 7H tram lansiterminaali>kamppi>rautatientori>senaatintori>hakaniemi>sornainen>pasila
+L 8 tram ooppera>sornainen>arabia
+L 8H tram arabia>sornainen
+L 9 tram lansiterminaali>kamppi>rautatientori>hakaniemi>kallionkirkko>pasila
+L 9H tram lansiterminaali>kamppi>rautatientori>hakaniemi>kallionkirkko>pasila
+L 9N tram pasila>kallionkirkko>hakaniemi>rautatientori>kamppi
+L M1 metro ruoholahti>kamppi>rautatientori>hakaniemi>sornainen>kalasatama
+L M2 metro ruoholahti>kamppi>rautatientori>hakaniemi>sornainen>kalasatama

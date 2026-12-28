@@ -20,7 +20,7 @@ concurrency:
 jobs:
   rules:
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
@@ -29,7 +29,7 @@ jobs:
       - run: node Roust/tests/lab.mjs
   browser:
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -50,7 +50,7 @@ jobs:
         if: always()
         with: { name: 'pictures-${{ matrix.part }}', path: '${{ runner.temp }}/kit/shots', retention-days: 14, if-no-files-found: ignore }
   bots:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -66,7 +66,7 @@ jobs:
         with: { name: 'bots-${{ matrix.version }}-${{ matrix.skill }}', path: out.json, retention-days: 90 }
   balance:
     needs: bots
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7

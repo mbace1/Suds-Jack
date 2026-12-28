@@ -1,0 +1,129 @@
+{
+ "format": 2,
+ "id": "in-order",
+ "name": "ONE BY ONE",
+ "arena": {
+  "shapes": [
+   {
+    "kind": "rect",
+    "hx": 15,
+    "hz": 10
+   }
+  ]
+ },
+ "duration": 30,
+ "goal": {
+  "type": "order"
+ },
+ "plan": {
+  "world": 1,
+  "d": 2,
+  "teaches": "weeva",
+  "strategy": [
+   "priority",
+   "position"
+  ]
+ },
+ "spawns": [
+  {
+   "t": 0,
+   "type": "GLOBBO",
+   "px": -10,
+   "pz": -6,
+   "order": 1
+  },
+  {
+   "t": 0.22,
+   "type": "GLOBBO",
+   "px": 10,
+   "pz": 6,
+   "order": 2
+  },
+  {
+   "t": 0.45,
+   "type": "WEEVA",
+   "px": -10,
+   "pz": 6,
+   "order": 3
+  },
+  {
+   "t": 0.68,
+   "type": "GLOBBO",
+   "px": 10,
+   "pz": -6,
+   "order": 4
+  },
+  {
+   "t": 0.9,
+   "type": "GLOBBO",
+   "px": 0,
+   "pz": -7,
+   "order": 5
+  },
+  {
+   "t": 1.12,
+   "type": "WEEVA",
+   "px": 0,
+   "pz": 7,
+   "order": 6
+  },
+  {
+   "t": 1.35,
+   "type": "GLOBBO",
+   "px": -12,
+   "pz": 0,
+   "order": 7
+  },
+  {
+   "t": 1.58,
+   "type": "GLOBBO",
+   "px": 12,
+   "pz": 0,
+   "order": 8
+  },
+  {
+   "t": 7,
+   "type": "salma",
+   "px": -13.4,
+   "pz": -5,
+   "order": 9
+  },
+  {
+   "t": 7.25,
+   "type": "salma",
+   "px": 13.4,
+   "pz": 5,
+   "order": 10
+  },
+  {
+   "t": 7.5,
+   "type": "salma",
+   "px": -10,
+   "pz": 8,
+   "order": 11
+  },
+  {
+   "t": 8,
+   "type": "YELA_CUBE",
+   "px": 13,
+   "pz": 0,
+   "size": 4,
+   "hp": 18,
+   "order": 12
+  }
+ ],
+ "tiers": {
+  "S": 12500,
+  "A": 11500,
+  "B": 10000,
+  "C": 8200,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 92%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ },
+ "tiersHard": {
+  "S": 19000,
+  "A": 17000,
+  "B": 14000,
+  "C": 12500,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 83%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ }
+}

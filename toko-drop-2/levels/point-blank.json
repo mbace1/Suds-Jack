@@ -1,0 +1,507 @@
+{
+ "format": 2,
+ "id": "point-blank",
+ "name": "POINT BLANK",
+ "arena": {
+  "shapes": [
+   {
+    "kind": "rect",
+    "hx": 15,
+    "hz": 9
+   }
+  ]
+ },
+ "duration": 45,
+ "goal": {
+  "type": "quota",
+  "kills": 120
+ },
+ "mods": {
+  "weapon": {
+   "fam": "shotgun",
+   "level": 1
+  }
+ },
+ "score": {
+  "mutators": [
+   "coldgun"
+  ]
+ },
+ "plan": {
+  "world": 3,
+  "d": 6,
+  "teaches": "shotgun; what you can see you can hit",
+  "strategy": [
+   "risk",
+   "aim",
+   "position"
+  ]
+ },
+ "spawns": [
+  {
+   "t": 0,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": 0
+  },
+  {
+   "t": 1.1,
+   "type": "REDD_CUBE",
+   "px": -8.08,
+   "pz": 7.4
+  },
+  {
+   "t": 2.2,
+   "type": "REDD_CUBE",
+   "px": 0.65,
+   "pz": -7.4
+  },
+  {
+   "t": 3.3,
+   "type": "REDD_CUBE",
+   "px": 5.67,
+   "pz": 7.4
+  },
+  {
+   "t": 4,
+   "type": "REDD_CUBE",
+   "px": 4.75,
+   "pz": 7.4
+  },
+  {
+   "t": 4.7,
+   "type": "CLOAKER",
+   "px": -13.4,
+   "pz": -3.54
+  },
+  {
+   "t": 5.4,
+   "type": "GLOBBO",
+   "px": 13.4,
+   "pz": -7.03
+  },
+  {
+   "t": 6.1,
+   "type": "REDD_CUBE",
+   "px": -2.67,
+   "pz": 7.4
+  },
+  {
+   "t": 6.8,
+   "type": "glowa",
+   "px": -3.09,
+   "pz": -7.4
+  },
+  {
+   "t": 7.5,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": 6.2
+  },
+  {
+   "t": 8.2,
+   "type": "CLOAKER",
+   "px": -13.4,
+   "pz": 4.27
+  },
+  {
+   "t": 8.9,
+   "type": "GLOBBO",
+   "px": 4.25,
+   "pz": -7.4
+  },
+  {
+   "t": 9.6,
+   "type": "REDD_CUBE",
+   "px": 1.66,
+   "pz": 7.4
+  },
+  {
+   "t": 10.3,
+   "type": "glowa",
+   "px": -10.62,
+   "pz": -7.4
+  },
+  {
+   "t": 11,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": -1.79
+  },
+  {
+   "t": 11.7,
+   "type": "CLOAKER",
+   "px": -6.18,
+   "pz": 7.4
+  },
+  {
+   "t": 12,
+   "type": "YELA_CUBE",
+   "px": 13,
+   "pz": 0,
+   "size": 3
+  },
+  {
+   "t": 12.4,
+   "type": "GLOBBO",
+   "px": -0.34,
+   "pz": -7.4
+  },
+  {
+   "t": 13.1,
+   "type": "REDD_CUBE",
+   "px": 7.43,
+   "pz": 7.4
+  },
+  {
+   "t": 13.8,
+   "type": "glowa",
+   "px": -13.4,
+   "pz": -0.56
+  },
+  {
+   "t": 14.5,
+   "type": "REDD_CUBE",
+   "px": 8.79,
+   "pz": -7.4
+  },
+  {
+   "t": 15.2,
+   "type": "CLOAKER",
+   "px": -0.96,
+   "pz": 7.4
+  },
+  {
+   "t": 15.9,
+   "type": "GLOBBO",
+   "px": -5.2,
+   "pz": -7.4
+  },
+  {
+   "t": 16.6,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": 2.95
+  },
+  {
+   "t": 17.3,
+   "type": "glowa",
+   "px": -12.79,
+   "pz": 7.4
+  },
+  {
+   "t": 18,
+   "type": "REDD_CUBE",
+   "px": 2.33,
+   "pz": -7.4
+  },
+  {
+   "t": 18.7,
+   "type": "CLOAKER",
+   "px": 3.46,
+   "pz": 7.4
+  },
+  {
+   "t": 19.4,
+   "type": "GLOBBO",
+   "px": -13.4,
+   "pz": -5.54
+  },
+  {
+   "t": 20.1,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": -4.89
+  },
+  {
+   "t": 20.8,
+   "type": "glowa",
+   "px": -3.85,
+   "pz": 7.4
+  },
+  {
+   "t": 21.5,
+   "type": "REDD_CUBE",
+   "px": -1.98,
+   "pz": -7.4
+  },
+  {
+   "t": 22.2,
+   "type": "CLOAKER",
+   "px": 11.62,
+   "pz": 7.4
+  },
+  {
+   "t": 22.9,
+   "type": "GLOBBO",
+   "px": -13.4,
+   "pz": 2.36
+  },
+  {
+   "t": 23.6,
+   "type": "REDD_CUBE",
+   "px": 5.68,
+   "pz": -7.4
+  },
+  {
+   "t": 24.3,
+   "type": "glowa",
+   "px": 0.65,
+   "pz": 7.4
+  },
+  {
+   "t": 25,
+   "type": "REDD_CUBE",
+   "px": -8.07,
+   "pz": -7.4
+  },
+  {
+   "t": 25.7,
+   "type": "CLOAKER",
+   "px": 13.4,
+   "pz": 0.01
+  },
+  {
+   "t": 26.4,
+   "type": "GLOBBO",
+   "px": -8.09,
+   "pz": 7.4
+  },
+  {
+   "t": 27.1,
+   "type": "REDD_CUBE",
+   "px": 0.65,
+   "pz": -7.4
+  },
+  {
+   "t": 27.8,
+   "type": "glowa",
+   "px": 5.67,
+   "pz": 7.4
+  },
+  {
+   "t": 28,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": -6.13
+  },
+  {
+   "t": 28.25,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": -4.38
+  },
+  {
+   "t": 28.5,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": -2.38
+  },
+  {
+   "t": 28.5,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": -2.63
+  },
+  {
+   "t": 28.75,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": -0.88
+  },
+  {
+   "t": 29,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": 0.88
+  },
+  {
+   "t": 29.2,
+   "type": "CLOAKER",
+   "px": 11.65,
+   "pz": -7.4
+  },
+  {
+   "t": 29.25,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": 2.63
+  },
+  {
+   "t": 29.5,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": 4.38
+  },
+  {
+   "t": 29.75,
+   "type": "REDD_CUBE",
+   "px": 13.4,
+   "pz": 6.13
+  },
+  {
+   "t": 29.9,
+   "type": "GLOBBO",
+   "px": -1.99,
+   "pz": 7.4
+  },
+  {
+   "t": 30.6,
+   "type": "REDD_CUBE",
+   "px": -3.84,
+   "pz": -7.4
+  },
+  {
+   "t": 31.3,
+   "type": "glowa",
+   "px": 13.4,
+   "pz": 4.9
+  },
+  {
+   "t": 32,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": 5.52
+  },
+  {
+   "t": 32.7,
+   "type": "CLOAKER",
+   "px": 3.47,
+   "pz": -7.4
+  },
+  {
+   "t": 33.4,
+   "type": "GLOBBO",
+   "px": 2.32,
+   "pz": 7.4
+  },
+  {
+   "t": 34,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": -6.13
+  },
+  {
+   "t": 34.1,
+   "type": "REDD_CUBE",
+   "px": -12.75,
+   "pz": -7.4
+  },
+  {
+   "t": 34.25,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": -4.38
+  },
+  {
+   "t": 34.5,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": -2.63
+  },
+  {
+   "t": 34.75,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": -0.88
+  },
+  {
+   "t": 34.8,
+   "type": "glowa",
+   "px": 13.4,
+   "pz": -2.94
+  },
+  {
+   "t": 35,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": 0.88
+  },
+  {
+   "t": 35.25,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": 2.63
+  },
+  {
+   "t": 35.5,
+   "type": "REDD_CUBE",
+   "px": -5.21,
+   "pz": 7.4
+  },
+  {
+   "t": 35.5,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": 4.38
+  },
+  {
+   "t": 35.75,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": 6.13
+  },
+  {
+   "t": 36.2,
+   "type": "CLOAKER",
+   "px": -0.96,
+   "pz": -7.4
+  },
+  {
+   "t": 36.9,
+   "type": "GLOBBO",
+   "px": 8.77,
+   "pz": 7.4
+  },
+  {
+   "t": 37.6,
+   "type": "REDD_CUBE",
+   "px": -13.4,
+   "pz": 0.55
+  },
+  {
+   "t": 38.3,
+   "type": "glowa",
+   "px": 7.44,
+   "pz": -7.4
+  },
+  {
+   "t": 39,
+   "type": "REDD_CUBE",
+   "px": -0.35,
+   "pz": 7.4
+  },
+  {
+   "t": 39.7,
+   "type": "CLOAKER",
+   "px": -6.17,
+   "pz": -7.4
+  },
+  {
+   "t": 40.4,
+   "type": "GLOBBO",
+   "px": 13.4,
+   "pz": 1.81
+  },
+  {
+   "t": 41.1,
+   "type": "REDD_CUBE",
+   "px": -10.65,
+   "pz": 7.4
+  }
+ ],
+ "tiers": {
+  "S": 84000,
+  "A": 76000,
+  "B": 68000,
+  "C": 58000,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 83%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ },
+ "tiersHard": {
+  "S": 125000,
+  "A": 115000,
+  "B": 96000,
+  "C": 84000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 25%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ }
+}

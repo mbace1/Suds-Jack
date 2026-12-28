@@ -1,0 +1,132 @@
+{
+  "optionc-lab": {
+    "v": "19",
+    "n": 19000,
+    "from": "VERSIONS.md"
+  },
+  "concrete": {
+    "v": "5",
+    "n": 5000,
+    "from": "VERSIONS.md"
+  },
+  "sudsjack": {
+    "v": "6",
+    "n": 6000,
+    "from": "VERSIONS.md"
+  },
+  "tokomove": {
+    "v": "6.9",
+    "n": 6009,
+    "from": "VERSIONS.md"
+  },
+  "tokodrop": {
+    "v": "221",
+    "n": 221000,
+    "from": "VERSIONS.md"
+  },
+  "hyperdagger": {
+    "v": "64",
+    "n": 64000,
+    "from": "VERSIONS.md"
+  },
+  "dropcabal": {
+    "v": "5",
+    "n": 5000,
+    "from": "VERSIONS.md"
+  },
+  "powder": {
+    "v": "12",
+    "n": 12000,
+    "from": "VERSIONS.md"
+  },
+  "paperboy": {
+    "v": "6",
+    "n": 6000,
+    "from": "cache token"
+  },
+  "skltr": {
+    "v": "156",
+    "n": 156000,
+    "from": "cache token"
+  },
+  "neonronin": {
+    "v": "1",
+    "n": 1000,
+    "from": "VERSIONS.md"
+  },
+  "flashprince": {
+    "v": "9",
+    "n": 9000,
+    "from": "VERSIONS.md"
+  },
+  "eeri": {
+    "v": "15.51",
+    "n": 15051,
+    "from": "VERSIONS.md"
+  },
+  "slaykallio": {
+    "v": "41",
+    "n": 41000,
+    "from": "VERSIONS.md"
+  },
+  "turf": {
+    "v": "45",
+    "n": 45000,
+    "from": "VERSIONS.md"
+  },
+  "gameoflife": {
+    "v": "40",
+    "n": 40000,
+    "from": "VERSIONS.md"
+  },
+  "kindling": {
+    "v": "11",
+    "n": 11000,
+    "from": "VERSIONS.md"
+  },
+  "radiofree": {
+    "v": "38",
+    "n": 38000,
+    "from": "cache token"
+  },
+  "tinyhawk": {
+    "v": "6",
+    "n": 6000,
+    "from": "VERSIONS.md"
+  },
+  "tiny2d": {
+    "v": "3",
+    "n": 3000,
+    "from": "VERSIONS.md"
+  },
+  "eyetest": {
+    "v": "1",
+    "n": 1000,
+    "from": "VERSIONS.md"
+  },
+  "brand": {
+    "v": "5",
+    "n": 5000,
+    "from": "VERSIONS.md"
+  },
+  "tokotrip": {
+    "v": "11",
+    "n": 11000,
+    "from": "VERSIONS.md"
+  },
+  "flowsnow": {
+    "v": "4",
+    "n": 4000,
+    "from": "VERSIONS.md"
+  },
+  "toko": {
+    "v": "5",
+    "n": 5000,
+    "from": "VERSIONS.md"
+  },
+  "tokolive": {
+    "v": "48",
+    "n": 48000,
+    "from": "VERSIONS.md"
+  }
+}
