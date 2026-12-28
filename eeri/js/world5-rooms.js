@@ -3,15 +3,16 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { catapult } from './world3-parts.js?v=85';
-import { hill, boltHill, indoors } from './land-parts.js?v=85';
-import { rest, athome } from './rest-parts.js?v=85';
-import { ground, ledge, machine, bank, robot, roller, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates } from './parts.js?v=85';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=85';
+import { catapult } from './world3-parts.js?v=86';
+import { hill, boltHill, indoors } from './land-parts.js?v=86';
+import { cart } from './cart-parts.js?v=86';
+import { rest, athome } from './rest-parts.js?v=86';
+import { ground, ledge, machine, bank, robot, roller, hopper, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates } from './parts.js?v=86';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=86';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
-const MEADOW = [[157, 0], [162, 3.2], [164, 3.2], [167.5, 1.6], [171.5, 4], [173, 4], [179, 0]];
+const MEADOW = [[157, 0], [162, 3.2], [164, 3.2], [168.5, 0]];
 
 export const WORLD5_ROOMS = [
   {
@@ -36,7 +37,7 @@ export const WORLD5_ROOMS = [
 
       // ── 4 · THE FARMHOUSE ── in at the door, up the ladder, out of the window
       checkpoint(62),
-      indoors('farmhouse', 64, 80, 13, { way: [GROUND, 9] }), athome(75.6, 'grandma'),
+      indoors('farmhouse', 64, 80, 13, { way: [GROUND, 9], up: 66.4 }), athome(75.6, 'grandma'),
       boltRun(5, 65, 67), boltRun(5, 70, 73), boltRun(6, 70, 73), boltRun(7, 70, 73), boltRun(5, 77, 78), boltRun(6, 77, 78),
       ladder(68, 4, 8), ledge(69, 79, 8),
       robot(72, 78, 'skitter', 9), boltRun(10, 70, 77), golden(11, [66]), blueprint(12, 74),
@@ -55,7 +56,7 @@ export const WORLD5_ROOMS = [
 
       // ── 7 · THE MEADOW ── one more bounce, and home over the hills
       sheep(154, 153, 155.5), boltCol(154, 7, 9), golden(11, [154]),
-      hill(...MEADOW), boltHill(MEADOW, 158, 178),
+      hill(...MEADOW), boltHill(MEADOW, 158, 168), hens(170, 172), crates(175, 4), boltRun(5, 170, 177), boltRun(6, 174, 175),
       flagAt(181.5),
 
       shot(4, 20, { z: 39, y: 3.6, lead: 3 }),
@@ -86,15 +87,15 @@ export const WORLD5_ROOMS = [
       // ── 3 · THE HARVEST ── the reel eats the field, and the field is the road
       checkpoint(60),
       machine('combine', 63.5, [60.5, 97]),
-      harvest(68, 92, 99, 105),
+      harvest(68, 92, 99, 105), hens(73, 79, 87),
       boltRun(5, 70, 77), golden(6, [84]), boltRun(5, 86, 92),
       boltRun(5, 99, 105), boltRun(6, 100, 104),
 
       // ── A BREATH ──
-      ...rest(110, 'field', 1),
+      ...rest(110, 'grandma', 1),
 
       // ── 4 · THE FENCE ── one push, all the way home
-      dominoes(149, 9), boltRun(5, 149, 162), boltRun(6, 152, 160),
+      cart(130.6, 162), dominoes(149, 9), boltRun(5, 149, 162), boltRun(6, 152, 160),
       sheep(167, 166, 168.5), boltCol(167, 7, 9), golden(11, [167]),
       crates(173, 4), boltRun(5, 170, 176), boltRun(6, 171, 176),
       flagAt(179, true),

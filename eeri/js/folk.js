@@ -7,8 +7,8 @@
 // nobody is ever flattened: land on one and he bounces you, goes off for a while with
 // his eyes shut, and is back when you have gone on.
 import * as THREE from 'three';
-import { Robot } from './robots.js?v=85';
-import { FolkPuppet } from './folk-cast.js?v=85';
+import { Robot } from './robots.js?v=86';
+import { FolkPuppet } from './folk-cast.js?v=86';
 
 const WHO = {
   groundworks: { skitter: 'paint', hopper: 'mole', roller: 'mixer', bucket: 'paint' },
@@ -34,7 +34,7 @@ export class Folk extends Robot {
       const me = this; this.carries = true; this.high = (who === 'mixer' ? 1.3 : 1.36) * BIG; this.stompable = false;
       this.deckTop = { vy: 0, get y() { return me.y + me.high; }, overlaps: (x, hw) => !me.dead && abs(x - me.x) < 0.9 + hw, top: () => me.y + me.high };
     }
-    if (this.deck === null) this.y = this.baseY = level.groundTop(this.x, 6.9);        // on the ground, not on the shelf over it
+    if (this.deck === null) this.y = this.baseY = level.groundTop(this.x, 5.9);        // on the ground, not on the shelf over it
     if (who === 'mole') {                                                           // the earth he comes up out of
       this.group.add(this.hole = new THREE.Group()); this.hole.add(pup.earth()); this.hole.position.z = 0.2;
     }

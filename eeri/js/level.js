@@ -10,14 +10,14 @@
 // a machine-shaped lock, and an exit only the pair of them opens.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=85';
-import { EARTH_FOR } from './ground.js?v=85';
-import { grass, grassTop } from './paper.js?v=85';
-import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=85';
+import { PAL, mix } from './palette.js?v=86';
+import { EARTH_FOR } from './ground.js?v=86';
+import { grass, grassTop } from './paper.js?v=86';
+import { craftMat, craftBox, craft, cutQuad } from './craft.js?v=86';
 
-import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=85';
-import { ROOMS, LAB } from './rooms.js?v=85';
-import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=85';
+import { shallow, bouncer, conveyor, LADDER, LADDER_RUNG } from './gizmos.js?v=86';
+import { ROOMS, LAB } from './rooms.js?v=86';
+import { compile, H, SOLID_CHARS, CLIMB_CHAR, BELT_CHARS, TARP_CHAR, WATER_CHAR, GROUND } from './parts.js?v=86';
 
 export { ROOMS, LAB };
 const EPS = 0.001;
@@ -278,7 +278,7 @@ export class Level {
     // the read of that is that no two adjacent layers are quite the same
     // tone. Alternate rows step a little toward ink; the tongues between
     // rows, which were invisible between two identical bands, now show.
-    const tone = (cy) => (soft0 && cy >= STRATA.length ? mix(strata(3), PAL.CLOUD, 0.12) : cy >= STRATA.length && cy % 2 ? mix(strata(cy), PAL.INK, 0.08) : strata(cy));
+    const tone = (cy) => (this.world === 'grove' && cy >= STRATA.length ? mix(strata(3), '#d9a765', 0.4 + 0.15 * (cy % 3)) : soft0 && cy >= STRATA.length ? mix(strata(3), PAL.CLOUD, 0.12) : cy >= STRATA.length && cy % 2 ? mix(strata(cy), PAL.INK, 0.08) : strata(cy));
     const mat = {
       lip:   new THREE.MeshLambertMaterial({ color: grassTop(this.world) }),
       shade: new THREE.MeshLambertMaterial({ color: mix(STRATA[0], PAL.INK, 0.45) }),
@@ -587,7 +587,9 @@ export class Level {
           // nothing grows at the bottom of a tunnel
           if (cut && cy === 0 && open(c)) box(w, 0.12, 1.68, mat.top, cx, cy + 0.95, 0);
           else if (r === 0 || this.map[r - 1][c] === ' ') {
-            box(w, 0.14, 1.66, mat.lip, cx, cy + 0.94, 0);
+            // …and past both ends of the level, as far as the earth goes
+            const gl = cy === 3 && c === 0 ? -20 : c, gr = cy === 3 && e === this.w - 1 ? this.w + 20 : e + 1, gw = gr - gl, gx = (gl + gr) / 2;
+            box(gw, 0.14, 1.66, mat.lip, gx, cy + 0.94, 0);
             // THE TOP OF THE GROUND, TESTED AS THE OWNER ASKED (v15.59, the
             // red arrow): under the grass there used to be a 0.22 band of
             // shadow, and at gameplay size it read as a flat shelf — a plane
@@ -598,13 +600,13 @@ export class Level {
             // hand's width behind the lip — over a shadow line reduced to a
             // hairline. If it reads as a ledge rather than a shelf it stays;
             // it was made to be judged by a picture.
-            box(w, 0.16, 1.7, mat.top, cx, cy + 0.79, 0);
-            box(w, 0.06, 1.72, mat.shade, cx, cy + 0.68, 0);
+            box(gw, 0.16, 1.7, mat.top, gx, cy + 0.79, 0);
+            box(gw, 0.06, 1.72, mat.shade, gx, cy + 0.68, 0);
             // …and the felt's own cut edge. A flat green bar with a hard
             // straight top is the last machine-perfect thing in the lane, and
             // it is the line the player's feet are on.
             // (it was a photo of felt, and its join showed every two tiles)
-            group.add(grass(this.world, c, e + 1, cy + 1, 0.852));
+            group.add(grass(this.world, gl, gr, cy + 1, 0.852));
           }
           // THE CUT EDGE IS THE MATERIAL. Where a run of earth meets air on
           // its side, what you see is a section through card, and a section
@@ -699,8 +701,9 @@ export class Level {
           // ends, an honest raw CUT EDGE where the paint stops, a bracket
           // under each end holding it up, and a little imperfection — no
           // two panels sit at quite the same height.
-          // on a farm it is a shelf of planks: the same build, in balsa
-          const wood = this.world === 'farm' || this.world === 'grove', of = (hex, was) => (wood ? craftMat(hex, 'timber') : was);
+          // on a farm it is a shelf of planks: the same build, in balsa. So is a single
+          // step, anywhere: in steel, its two bolts and two brackets were a robot's face
+          const one = w === 1, wood = one || this.world === 'farm' || this.world === 'grove', of = (hex, was) => (wood ? craftMat(hex, 'timber') : was);
           const nP = Math.max(1, Math.round(w / 2)), pw = w / nP, frame = of('#b98350', mat.girder);
           for (let i = 0; i < nP; i++) {
             const x0 = c + pw * i - (i > 0 ? 0.1 : 0), x1 = c + pw * (i + 1);
@@ -723,13 +726,13 @@ export class Level {
           for (const ex of [c + 0.06, e + 0.94]) {        // the raw edge
             box(0.12, 0.5, 1.46, of('#a5713f', mat.steelEdge), ex, cy + 0.74, 0);
           }
-          for (const bx of [c + 0.35, e + 0.65]) {        // angle brackets
+          for (const bx of one ? [cx] : [c + 0.35, e + 0.65]) {        // angle brackets
             box(0.34, 0.12, 0.9, frame, bx, cy + 0.42, 0);
             box(0.12, 0.3, 0.9, frame, bx, cy + 0.32, 0);
           }
           // bolt heads — the shared detail motif (§3.6) — at the ends AND
           // at every lap, so the panels read as bolted down, not laid on
-          const bolts = [c + 0.3, e + 0.7];
+          const bolts = one ? [cx] : [c + 0.3, e + 0.7];
           for (let i = 1; i < nP; i++) bolts.push(c + pw * i - 0.02);
           for (const bx of bolts) {
             const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 6), mat.bolt);
@@ -767,7 +770,8 @@ export class Level {
             box(0.66, 0.1, 0.1, mat.rung, cx, cy + ry, 0.45);
           }
         } else if (ch === 'G') {
-          const log = this.world === 'grove' || this.world === 'farm', beam = log ? craftMat('#c98f52', 'timber') : mat.girder, brace = log ? craftMat('#8a5a34', 'timber') : mat.steel;
+          const log = this.world === 'grove' || this.world === 'farm', day = this.world === 'pipeworks' || this.world === 'groundworks', beam = log ? craftMat('#c98f52', 'timber') : day ? craftMat(PAL.MACHINE, 'balsa') : mat.girder, brace = log ? craftMat('#8a5a34', 'timber') : day ? craftMat(PAL.STEEL[3], 'balsa') : mat.steel;
+          if (day) box(w, 0.06, 1.24, craftMat('#fff0c0', 'card'), cx, cy + 1.0, 0);       // a floor says so: dark steel on a dark wall did not
           box(w, 0.3, 1.2, beam, cx, cy + 0.85, 0);      // top chord
           box(w, 0.3, 1.2, beam, cx, cy + 0.15, 0);      // bottom chord
           for (let i = c; i <= e; i += 2) {                    // web posts

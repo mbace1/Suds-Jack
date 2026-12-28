@@ -1,13 +1,14 @@
 // EERI: hills to run over, and rooms to go into. The data is js/land-parts.js.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=85';
-import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=85';
-import { carpenter } from './carpenter.js?v=85';
-import { grassOver, grassTop } from './paper.js?v=85';
-import { groundPalette } from './ground.js?v=85';
-import { piece, leafage } from './farm-cast.js?v=85';
-import { rise, DOOR } from './land-parts.js?v=85';
-import { GROUND, H } from './parts.js?v=85';
+import { PAL, mix } from './palette.js?v=86';
+import { craftMat, cutMat, cutCopy, craftBox } from './craft.js?v=86';
+import { carpenter } from './carpenter.js?v=86';
+import { grassOver, grassTop } from './paper.js?v=86';
+import { groundPalette } from './ground.js?v=86';
+import { piece, leafage } from './farm-cast.js?v=86';
+import { arrowCard } from './gizmos.js?v=86';
+import { rise, DOOR } from './land-parts.js?v=86';
+import { GROUND, H } from './parts.js?v=86';
 
 const M = (c, k = 'card', o) => craftMat(c, k, o);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -35,9 +36,9 @@ export class Hill {
       return slab(g, s, depth, M(colour, kind), z);
     };
     const face = mix(earth[3], PAL.CLOUD, level.world === 'nightshift' ? 0.05 : 0.14);
-    sheet(0.02, 0, face, 'topsoil', 1.6, -0.8);
-    if (Math.max(...def.pts.map((p) => p[1])) > 1.4) sheet(1.15, 0.1, mix(earth[2], face, 0.35), level.world === 'farm' ? 'felt' : 'strata', 0.05, 0.805);
-    if (Math.max(...def.pts.map((p) => p[1])) > 2.6) sheet(2.35, 0.2, mix(earth[1], face, 0.25), 'gritty', 0.05, 0.86);
+    sheet(0.02, 0, face, 'packed', 1.6, -0.8);                            // (it wore the striped section: dark, busy, and mirrored into faces)
+    if (Math.max(...def.pts.map((p) => p[1])) > 1.4) sheet(1.15, 0.1, mix(earth[2], face, 0.45), 'felt', 0.05, 0.805);
+    if (Math.max(...def.pts.map((p) => p[1])) > 2.6) sheet(2.35, 0.2, mix(earth[1], face, 0.45), 'felt', 0.05, 0.86);
     const lip = new THREE.Shape(), n = Math.round((x1 - x0) * 3), X = (k) => x0 + (x1 - x0) * k / n;
     for (let k = 0; k <= n; k++) lip[k ? 'lineTo' : 'moveTo'](X(k), at(X(k)));
     for (let k = n; k >= 0; k--) lip.lineTo(X(k), at(X(k)) - 0.14);
@@ -61,6 +62,14 @@ const leaf = (r, n, wob = 0.05) => {
   return s;
 };
 const round = (x, y, w, h, r) => { const s = new THREE.Shape(); s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+let LIGHT = null;                                 // the light in a doorway, one picture for all of them
+const light = () => {
+  if (LIGHT) return LIGHT;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 128; const q = c.getContext('2d'), d = q.createLinearGradient(0, 0, 0, 128);
+  d.addColorStop(0, '#d98a3c'); d.addColorStop(0.35, '#ffc56b'); d.addColorStop(1, '#fff0b8'); q.fillStyle = d; q.fillRect(0, 0, 64, 128);
+  for (const [x0, x1] of [[0, 20], [64, 44]]) { const e = q.createLinearGradient(x0, 0, x1, 0); e.addColorStop(0, 'rgba(120,62,24,0.75)'); e.addColorStop(1, 'rgba(120,62,24,0)'); q.fillStyle = e; q.fillRect(0, 0, 64, 128); }
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; LIGHT = new THREE.MeshBasicMaterial({ map }); LIGHT.__shared = true; return LIGHT;
+};
 const glow = (c, k = 0.9) => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: k });
 const lampOn = (g, x, y, z, colour = '#ffe08a', cord = 1.2, shade = PAL.HAZARD) => {
   add(g, 0.05, cord, 0.05, M(PAL.INK), x, y + cord / 2 + 0.3, z);
@@ -259,6 +268,13 @@ const KIND = {
     },
     inside(C, g, s) {
       const c = '#f3b93a', X = within(C, s, this, { c: '#2f4468', tex: 'ribs' }), box = ['#e3b77c', '#d98a4a', '#5aa0d0', '#e0604c', '#7cc063'];
+      // the ones along the floor are real, and jump when somebody runs by
+      this.parcels = [];
+      for (let x = s.a + 5.4, k = 0; x < s.b - 2.4; x += 1.75, k++) {
+        const q = new THREE.Group(), w = 0.86 + (k % 2) * 0.16, hh = 0.62 + (k % 3) * 0.14; g.add(q);
+        const b0 = craftBox(w, hh, 0.5, M(box[(k * 2) % 5], 'card')); b0.position.y = hh / 2; const t0 = craftBox(0.17, hh + 0.02, 0.52, M('#fffaf0', 'card')); t0.position.y = hh / 2; q.add(b0, t0);
+        const y = GROUND + 0.04, a = (k % 2 ? 1 : -1) * 0.03; q.position.set(x, y, -0.52); q.rotation.z = a; this.parcels.push({ g: q, x, y, a, s: k % 2 ? 1 : -1, t: -1 });
+      }
       for (let y = GROUND + 0.3, q = 0; y < s.top - 1.6; y += 2.1, q++) {
         if (q) C.beam(s.a, y - 0.08, s.b, y - 0.08, { t: 0.2, d: 0.5, z: -0.72, c: '#7f8fb0' });
         for (let x = s.a + 0.9, k = 0; x < s.b - 0.7; x += 1.25, k++) if ((k * 7 + q * 3) % 5) {
@@ -329,15 +345,33 @@ export class Indoors {
     if (tex) { K.front(C, f, s); C.done(f); } else { slab(f, cut, 0.06, M(K.wall, K.bark ? 'felt' : 'card'), 0); K.front(f, s); }
      let n = 0; f.traverse((o) => { o.renderOrder = 1.5 + n++ * 1e-4; });
     this.mats = new Set(); const own = new Map(); f.traverse((o) => { if (o.isMesh) { if (o.material.__copies) { if (!own.has(o.material)) own.set(o.material, cutCopy(o.material)); o.material = own.get(o.material); } o.userData.noShadow = true; this.mats.add(o.material); o.material.transparent = true; } });     // from the start: a material that turns see-through later has to be made again, and that is a stutter in the doorway
-    // the doorways, lit, so that it is somewhere to go and not a hole
-    for (const [x, y] of [[s.a + 0.5, way[0]], [s.b - 0.5, way[1]]]) if (y !== null) { add(g, 0.98, 0.2, 1.95, M(PAL.MACHINE, 'balsa'), x, y + DOOR - 0.06, 0.02); add(g, 0.96, DOOR, 0.05, glow('#ffd98a', 0.4), x, y + DOOR / 2, -0.96); }
+    // the doorways, lit, so that it is somewhere to go and not a hole: light that
+    // falls off toward the jambs, between two posts (it was a flat yellow panel)
+    for (const [x, y] of [[s.a + 0.5, way[0]], [s.b - 0.5, way[1]]]) if (y !== null) {
+      const post = M(PAL.MACHINE, 'balsa'); add(g, 0.98, 0.2, 1.95, post, x, y + DOOR - 0.06, 0.02);
+      const l = new THREE.Mesh(new THREE.PlaneGeometry(1, DOOR), light()); l.position.set(x, y + DOOR / 2, -0.95); g.add(l);
+    }
+    // THE WAY OUT IS UPSTAIRS (he ran to the blank wall at the far end and stood
+    // there, in five houses out of six). So: a sign at the wall that sends him back,
+    // one where the stairs are, and one at the door. They wave while he is inside.
+    this.signs = [];
+    if (way[1] > GROUND) for (const [x, y, r] of [[c1 - 0.8, GROUND + 1.9, Math.PI / 2], ...(def.up ? [[def.up, GROUND + 2.7, 0]] : []), [c1 - 0.9, way[1] + 1.9, -Math.PI / 2]]) {
+      const q = new THREE.Group(), a = arrowCard(0.8, '#ffffff', '#1f6b3c'); disc(q, 0.66, glow('#f6ecd2', 0.25), 0, 0, 0, 24); disc(q, 0.57, glow('#35a05a', 0.3), 0, 0, 0.02, 24);
+      a.rotation.z = r; a.position.z = 0.06; q.add(a); q.position.set(x, y, -0.45); q.userData = { a, r }; g.add(q); this.signs.push(q);
+    }
   }
 
   update(dt, w) {
     const d = this.def, p = w.player, inn = p.x > d.c0 + 0.1 && p.x < d.c1 + 0.9 && p.y < d.top - 0.2;
     if (inn && !this.was) w.audio._noise?.(0.25, 0.05, 900, 0.4);
     this.was = inn; this.k += ((inn ? 1 : 0) - this.k) * Math.min(1, dt * (w.reduced ? 60 : 9));
+    if (inn && this.kind.parcels) for (const b of this.kind.parcels) {
+      if (b.t < 0 && p.y < GROUND + 2 && Math.abs(p.x - b.x) < 0.9 && Math.abs(p.vx) > 1) { b.t = 0; if (!w.reduced) w.audio._blip?.(170 + (b.x % 3) * 40, 0.09, 'triangle', 0.12, 1.5); }
+      if (b.t < 0) continue; b.t += dt; const u = Math.min(1, b.t / 0.42), up = w.reduced ? 0 : Math.sin(u * Math.PI);
+      b.g.position.y = b.y + up * 0.62; b.g.rotation.z = b.a + up * 0.3 * b.s; b.g.scale.y = 1 + (u > 0.85 ? -Math.sin((u - 0.85) / 0.15 * Math.PI) * 0.14 : 0); if (b.t > 1.1) b.t = -1;
+    }
     if (this.kind.saw && !w.reduced) this.kind.saw.rotation.z -= dt * 1.4;
+    if (inn && !w.reduced) { this.t = (this.t || 0) + dt; this.signs.forEach((q, k) => { const u = Math.max(0, Math.sin(this.t * 4 - k * 0.8)) * 0.16, { a, r } = q.userData; a.position.x = -Math.sin(r) * u; a.position.y = Math.cos(r) * u; }); }
     const a = 1 - this.k; this.front.visible = a > 0.02;
     if (a === this.shown) return; this.shown = a;
     for (const m of this.mats) { m.opacity = a; m.depthWrite = a > 0.4; }

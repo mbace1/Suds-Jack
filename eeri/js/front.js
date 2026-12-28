@@ -7,9 +7,9 @@
 //
 // Cut, and blurred a touch, by art-src/tools/build-front2.py.
 import * as THREE from 'three';
-import { cutMat, craftMat } from './craft.js?v=85';
-import { grassOver, grassTop } from './paper.js?v=85';
-import { mix } from './palette.js?v=85';
+import { cutMat, craftMat } from './craft.js?v=86';
+import { grassOver, grassTop } from './paper.js?v=86';
+import { mix } from './palette.js?v=86';
 
 // [sheet, its size, the scenes at the foot, and what hangs: where the cords go (shares of its width)]
 const PARTS = {
@@ -24,7 +24,7 @@ const PARTS = {
   farm: ['front_farm', [2048, 1536], { pumpkins: [932, 8, 916, 587], wheel: [8, 8, 916, 596], trough: [8, 612, 916, 503] },
     { apples: [1157, 612, 465, 320, 2.2, [0.2, 0.86]], flags: [461, 1123, 491, 270, 1.9, [0.03, 0.97]], onions: [932, 612, 217, 338, 2.1, [0.5]], lantern: [8, 1123, 445, 275, 2.1, [0.04, 0.96]] }],
 };
-const FOOT = 0.4, WIDE = 6;                                           // low enough that the bottom of the picture cuts them
+const FOOT = 0.4, WIDE = 5;                                           // low enough that the bottom of the picture cuts them
 const some = (world) => (k) => { const s = Math.sin(k * 91.7 + world.length * 13.1) * 43758.5; return s - Math.floor(s); };
 const plane = ([bx, by, bw, bh], [W, H], w, mat, py = 0) => {
   const h = w * bh / bw, geo = new THREE.PlaneGeometry(w, h).translate(0, h * (0.5 - py), 0), u = geo.attributes.uv;
@@ -34,10 +34,11 @@ const plane = ([bx, by, bw, bh], [W, H], w, mat, py = 0) => {
 // a step out of the light, like anything that close to a lens
 const paint = (world, part) => cutMat(part[0], { color: world === 'nightshift' ? '#a3acd0' : '#e6e0da', alphaTest: 0.04, depthWrite: false });
 
-export function frontRow(scene, world, z, w = 205) {
-  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, night = world === 'nightshift', q = some(world), mat = paint(world, part), low = Object.values(part[2]);
+/** `n` is which level of the world it is: the same pieces, begun somewhere else, each time. */
+export function frontRow(scene, world, z, n0 = 0, w = 205) {
+  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, night = world === 'nightshift', q = some(world + 'level'.slice(0, n0)), mat = paint(world, part), low = Object.values(part[2]), lean = [];
   const soils = [0, 0.16, 0.3].map((k) => craftMat(mix(grassTop(world), night ? '#0b1224' : '#1f4a2a', k + (night ? 0.45 : 0.2)), 'felt'));
-  for (let x = 13, i = 0; x < w + 6; x += 15 + q(i) * 8, i++) {
+  for (let x = [24, 20, 28][n0 % 3], i = n0; x < w + 6; x += 17 + q(i) * 9, i++) {
     const one = new THREE.Group(), half = WIDE / 2 + 2.4, rise = (t) => { const a = Math.min(1, Math.abs(t / half)); return FOOT + 0.25 - a * a * (3 - 2 * a) * 2.4; };
     // the hill they stand on, for a screen tall enough to see it: three sheets of felt
     soils.forEach((m, n) => {
@@ -45,25 +46,37 @@ export function frontRow(scene, world, z, w = 205) {
       s.moveTo(-e, -4); for (let k = 0; k <= 40; k++) s.lineTo(X(k), y(X(k))); s.lineTo(e, -4); s.closePath();
       const o = new THREE.Mesh(new THREE.ShapeGeometry(s), m); o.position.z = 0.04 + n * 0.012; one.add(o);
     });
-    const f = plane(low[i % low.length], part[1], WIDE, mat); f.position.set(0, FOOT - 0.12, 0.01); f.scale.x = i % 2 ? -1 : 1; f.renderOrder = 6; f.userData.k = 1; one.add(f);
+    const f = plane(low[i % low.length], part[1], WIDE, mat); f.position.set(0, FOOT - 0.12, 0.01); f.scale.x = i % 2 ? -1 : 1; f.renderOrder = 6; f.userData.k = 1; one.add(f); lean.push({ f, x, s: { a: 0, v: 0 } });
     const grass = grassOver(world, 0.15 - half, half - 0.15, rise, 0.08); if (night) { grass.material = grass.material.clone(); grass.material.color.set('#6d7896'); } grass.renderOrder = 7; grass.userData.k = 1; one.add(grass);
     one.traverse((o) => { if (o.isMesh) { o.userData.noShadow = true; if (!o.userData.k) o.renderOrder = 5.9; } });
     one.position.set(x, 0, z + (i % 2) * 0.12); one.name = 'front'; one.userData.x = x; one.userData.half = WIDE / 2 + 0.4; g.add(one);
   }
-  scene.add(g); return g;
+  scene.add(g); let t = 0;
+  // he runs past, and they feel it
+  return { group: g, update(dt, p) {
+    t += dt;
+    for (const { f, x, s } of lean) { if (p && Math.abs(p.x - x) < 2.2 && Math.abs(p.vx || 0) > 2) s.v += Math.sign(p.vx) * dt * 2.4; s.v += (-s.a * 60 - s.v * 5) * dt; s.a += s.v * dt; f.rotation.z = -s.a; }
+  } };
 }
 
 /** What hangs from the top of the set, on its cords. Each swings a little, about the rail. */
-export function overhead(scene, world, z, taken = [], w = 205) {
-  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, q = some(world + '..'), mat = paint(world, part), all = Object.values(part[3]), hung = [], top = 24;
+export function overhead(scene, world, z, taken = [], n0 = 0, w = 205) {
+  const g = new THREE.Group(), part = PARTS[world] || PARTS.groundworks, q = some(world + '..level'.slice(0, 2 + n0)), mat = paint(world, part), all = Object.values(part[3]), hung = [], top = 24;
   const cord = new THREE.MeshBasicMaterial({ color: world === 'nightshift' ? '#5a6388' : '#e9dcc0', transparent: true });
-  for (let x = 5 + q(9) * 4, i = 0; x < w + 8; x += 12 + q(i) * 9, i++) {
+  for (let x = 5 + q(9) * 4 + n0 * 4, i = n0; x < w + 8; x += 12 + q(i) * 9, i++) {
     if (taken.some((t) => Math.abs(t - x) < 3.6)) x += 5;                // the sun hangs there already
     const [, , bw, bh, h, at] = all[i % all.length], wide = h * bw / bh, y = 13.3 + q(i * 5) * 0.8, one = new THREE.Group(), drop = top - y;
     const f = plane(all[i % all.length], part[1], wide, mat, 0); f.geometry.translate(0, -h, 0); f.position.y = -drop; f.renderOrder = z + 0.02; one.add(f);
     for (const a of at) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.05, drop + 0.12), cord); s.position.set((a - 0.5) * wide, -drop / 2 - 0.05, -0.01); s.renderOrder = z + 0.01; s.userData.noShadow = true; one.add(s); }
-    one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; one.userData.x = x; g.add(one); hung.push([one, q(i * 7) * 6, 0.35 + q(i * 11) * 0.3]);
+    one.position.set(x, top, z + (i % 3) * 0.02); one.name = 'hanging'; one.userData.x = x; g.add(one); hung.push([one, q(i * 7) * 6, 0.35 + q(i * 11) * 0.3, x, y - h, wide / 2 + 1.1, 0]);
   }
   scene.add(g); let t = 0;
-  return { group: g, update(dt) { t += dt; for (const [one, a, k] of hung) one.rotation.z = Math.sin(t * k + a) * 0.02; } };
+  return { group: g, update(dt, p, still) {
+    t += dt;
+    for (const H of hung) {
+      const [one, a, k, x, low, half] = H, up = p && Math.abs(p.x - x) < half + Math.abs(p.vx || 0) * 0.25 && p.y + 4 > low ? 1 : 0;
+      if (!still) one.rotation.z = Math.sin(t * k + a) * 0.02;
+      if (H[6] !== up) { H[6] += Math.sign(up - H[6]) * Math.min(Math.abs(up - H[6]), dt * (up ? 3.4 : 0.8)); one.position.y = top + 6 * H[6] * H[6] * (3 - 2 * H[6]); }     // somebody pulls it up when he is as high as that
+    }
+  } };
 }

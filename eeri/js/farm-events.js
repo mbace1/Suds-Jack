@@ -1,9 +1,9 @@
 // EERI: what lives on the farm (World 5). The data is js/farm-parts.js.
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=85';
-import { craftMat, craftBox } from './craft.js?v=85';
-import { Puppet, piece, pieceGeo } from './farm-cast.js?v=85';
-import { GROUND } from './parts.js?v=85';
+import { mix, PAL } from './palette.js?v=86';
+import { craftMat, craftBox } from './craft.js?v=86';
+import { Puppet, piece, pieceGeo } from './farm-cast.js?v=86';
+import { GROUND } from './parts.js?v=86';
 
 const M = (c, k = 'felt') => craftMat(c, k), rnd = (a, b) => a + Math.random() * (b - a);
 const box = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -57,10 +57,10 @@ export class Hens {
     this.egg = piece('farm_cast', 'egg', 0.34); this.egg.visible = false; scene.add(this.egg); this.et = 9;
   }
   update(dt, w) {
-    const X = w.mode === 'riding' && w.exc ? w.exc.x : w.x;
+    const ride = w.mode === 'riding' && w.exc, X = ride ? w.exc.x : w.x;
     for (const h of this.list) {
       h.calm -= dt; h.peck += dt;
-      if (Math.abs(h.x - X) < 2.1 && w.y < GROUND + 2.6 && h.calm < 0 && h.y === 0) {
+      if (Math.abs(h.x - X) < (ride ? 5.5 : 2.1) && (ride || w.y < GROUND + 2.6) && h.calm < 0 && h.y === 0) {
         // off she goes, away from him, and as far as there is grass
         const s = h.x >= X ? 1 : -1; h.vx = s * rnd(6.5, 8); h.vy = rnd(5.5, 7); h.dir = s; h.calm = 0.75; h.p.talk = 0.9; h.t = 0.9;
         w.audio.cluck(); this.fluff.puff(h.x, GROUND + 0.7, 5, 0.8);
@@ -104,7 +104,7 @@ export class Piglets {
         if (Math.abs(X - q.x) < 1.5 && Math.abs(Y - GROUND) < 2.6) { q.state = 'with'; q.p.talk = 1; q.p.squash(4); w.audio.oink(); w.paper(q.x, GROUND + 1.2, 16, 0.5); }
       } else if (q.state === 'with') {
         const k = P[Math.max(0, P.length - 1 - 9 * ++n)], s = Math.min(1, dt * 9); q.x += (k.x - q.x) * s; q.y += (Math.max(k.y, 1) - q.y) * s;
-        if (Math.abs(q.x - this.def.sty) < 3.4) { q.state = 'in'; q.t = 0; q.slot = this.home; }
+        if (Math.abs(q.x - this.def.sty) < 3.4) { q.state = 'in'; q.t = 0; q.slot = this.list.filter((o) => o.slot !== undefined).length; }
       } else if (q.state === 'in') {
         const goal = this.def.sty + (q.slot - 1) * 1.25 - 0.4, d = goal - q.x; q.x += Math.sign(d) * Math.min(Math.abs(d), 6 * dt); q.y += (GROUND - q.y) * Math.min(1, dt * 12); q.p.g.position.z += (-0.35 - q.p.g.position.z) * Math.min(1, dt * 5);
         if (Math.abs(d) < 0.05) { q.state = 'home'; q.dir = 1; this.home++; q.p.talk = 1.2; q.p.squash(5); w.audio.oink(this.home); if (this.home === this.list.length) this.party(w); }
@@ -115,7 +115,7 @@ export class Piglets {
     if (this.pt > 0) { this.pt -= dt; this.sign.rotation.z = w.reduced ? 0 : Math.sin(this.pt * 14) * 0.2 * Math.min(1, this.pt); }
   }
   party(w) { this.pt = 3; w.audio.friend(); for (const q of [-2, 0, 2]) w.paper(this.def.sty + q, GROUND + 3.4, 50, 1.1); for (const q of this.list) q.p.talk = 2; w.shake(0.4); }
-  debug() { return { type: 'Piglets', home: this.home, states: this.list.map((q) => q.state) }; }
+  debug() { return { type: 'Piglets', home: this.home, xs: this.list.map((q) => +q.x.toFixed(1)), states: this.list.map((q) => q.state) }; }
 }
 
 // ---- two bales and a hole ----------------------------------------------------------------

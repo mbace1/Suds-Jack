@@ -14,10 +14,10 @@
 // Nothing here can hurt him, and nothing stays shut if he misses it. The lamps
 // change half a second apart, eased, so it never flashes.
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=85';
-import { craftMat, craftBox } from './craft.js?v=85';
-import { buildLamp } from './light.js?v=85';
-import { arrowCard } from './gizmos.js?v=85';
+import { PAL, mix } from './palette.js?v=86';
+import { craftMat, craftBox } from './craft.js?v=86';
+import { buildLamp } from './light.js?v=86';
+import { arrowCard } from './gizmos.js?v=86';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -91,9 +91,10 @@ export class Lights {
       add(g, 0.08, 1, 0.08, dk, 0, 0.62); add(g, 1.1, 0.16, 0.5, shade, 0, 0.12); add(g, 0.66, 0.24, 0.42, shade, 0, 0.28);
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), glass); bulb.position.y = -0.04; g.add(bulb);
       const glow = buildLamp(THREE, { x: 0, y: -0.2, r: 2.6, colour: WARM, i: 0.34, z: 0.3 }); g.add(glow);
-      g.position.set(lamp(k), 10.6, -0.62); scene.add(g);
+      g.position.set(lamp(k), 12.2, -0.62); scene.add(g);
+      g.visible = !(level.def.events || []).some((e) => e.type === 'Indoors' && lamp(k) > e.c0 - 1 && lamp(k) < e.c1 + 2);       // a house has its own
       this.lamps.push({ g, glass, glow, b: def.dark ? 0 : 1 });
-      for (const s of [-1, 1]) add(scene, LAMP / 2 + 0.05, 0.05, 0.05, wire, lamp(k) + s * LAMP / 4, 11.55, -0.62, s * 0.11);
+      for (const s of [-1, 1]) add(scene, LAMP / 2 + 0.05, 0.05, 0.05, wire, lamp(k) + s * LAMP / 4, 13.15, -0.62, s * 0.11);
     }
 
     // his own light, and the eyes
