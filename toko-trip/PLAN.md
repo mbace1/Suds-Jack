@@ -1,6 +1,6 @@
 # Toko Trip — the plan for the whole thing
 
-Written 2026-12-23. `VERSIONS.md` says what shipped; this says where it goes.
+Written 2026-12-23, order brought up to date 2026-12-28. `VERSIONS.md` says what shipped; this says where it goes.
 Lines marked **OPEN** are the owner's to answer.
 
 ## What it is
@@ -29,7 +29,10 @@ the beach and the cave. The rest of that list is still the right list.
 | Lying back and looking up; sound with no picture | not built |
 | Free, with one place a day; more places paid | not built |
 
-## Where v21 really is
+## Where v21 was
+
+Kept for the record. By v37 the sky, the props at arm's reach, the wind and the
+touch (points 1 to 4) are all done; point 5 is only partly answered.
 
 Good: the sunset, the sun's path on the water, the tide as the island's clock,
 glowing surf, sound that comes from where things are, a chair that is yours.
@@ -90,7 +93,7 @@ Every place is one nook, one chair, one element in the lead.
 | 4 | **The lake** (built, v27; was *Wetland in rain*) | water, sound | rain walking towards you across a green lake in Thailand, and then on your roof |
 | 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
 | 6 | **Cave** (live, v24; neon and halogens v26) | water, light | a line of neon where the rock meets the water; glow-worms when you switch it off |
-| 7 | **The singing dunes** (planned, next) | sand, wind | sand smoking off a crest at last light, and the dune humming when it slides |
+| 7 | **The singing dunes** (built, v37) | sand, wind | sand smoking off a crest at last light, and the dune humming when it slides |
 | – | **A real walk** (to be tested) | your own footage | a place you have actually stood in |
 
 **Place 2 is the wood itself**, as the owner's November 2020 photographs show
@@ -122,58 +125,16 @@ place at night, still, with a far storm lighting the clouds from inside and
 frogs starting up again. Hard part: rain that reads as rain at two metres and
 at two hundred, and sound that changes with where the shower is.
 
-**The next card: the singing dunes** (place 7, planned 2026-12-24, `toko-trip/dunes/`).
-Sand is one of the elements the owner named, and so far only the cove has any.
+**The singing dunes** (place 7, built in v37, `toko-trip/dunes/`, gate `test/dunes.cjs`).
+A rug on the shoulder of a dune, an oasis below, last light and then every star.
+The wind shows in three layers (ripples, streamers over the ground, smoke off the
+crests), a steep face slides and hums when you point at it, and camels walk the
+skyline. How it was done is in the files' own notes. Left out, for later:
+- **Pouring sand** from your hand at the rug's edge. The cove's drawing surface
+  (`cove/js/touch.js`) is under your feet there already, so it has somewhere to land.
+- A small fox at the pool, if you sit still.
 
-*Where you are.* On a rug under a low cloth awning, on the shoulder of a dune.
-In front a trough with a small oasis in it: a dozen date palms and a pool that
-holds the sky. Behind that, dunes to the horizon, each paler than the last.
-
-*What leads.* The wind, and you see it in the sand. Three layers, all from the
-ridge's one gust formula (`gustAt`/`gustNode`):
-1. ripples on every dune, crawling slowly downwind;
-2. **streamers**: thin sheets of sand running low over the ground in a gust;
-3. **smoke off the crests**, lit from behind, which is the picture on the postcard.
-
-*The light.* It starts an hour before sunset, so every ripple has a shadow and
-the shadows of the dunes climb the ones behind. The sand goes from apricot to
-rose, and the shaded side is blue from the sky. Second look, night: moonless,
-the Milky Way whole, a small fire on the sand in front of you, sparks going up into the stars.
-
-*By your hand.*
-- **Pour sand.** Point at the rug's edge, hold, and it runs out of your hand in a
-  thread, builds a cone, and the cone slides when it gets too steep. The next
-  gusts wear it away.
-- **Set off a slide.** Point at the steep face across the trough. A tongue of
-  sand lets go, and the dune **hums**: a real thing some dunes do, a low note
-  near 100 Hz. Felt in the chest more than heard, and quiet here.
-- **Footprints** down to the pool, filling in behind you.
-
-*Signs of life.* Far off and asking nothing: a line of camels along a crest at
-sunset, one lamp at night, a small fox at the pool if you sit still.
-
-*Sound.* Sand hissing on cloth, only in the gusts. Palms down in the hollow. The
-awning's rope. At night almost nothing but the fire. No steady wind bed (owner:
-*"wind sound is annoying"*).
-
-*What is hard, and the answer.*
-- **Bare sand shows everything.** No plants to hide behind, so the ripples need
-  to hold at half a metre and at two hundred without shimmering: worked out in
-  the surface, and faded to their average tone with distance.
-- **Smoke and streamers are see-through, and a Quest pays for that twice over.**
-  Streamers are drawn in the sand's own colour, not as layers. Only the crest
-  smoke is transparent: one ribbon per crest, seen small and far away.
-- **Sand that slides.** A small height map (about 256 across, two metres wide)
-  near the seat, where any slope over 34 degrees passes sand down. The cove's
-  *Sand keeps* then gets the same code, so this is not work done twice.
-- **Heat haze needs post-processing, so there is none.** Last light does not want it.
-
-*Order of work.* (1) dunes, light and ripples, as still pictures until they are
-right; (2) the wind's three layers; (3) oasis, awning, rug, fire; (4) pouring
-and sliding sand; (5) sound, night, the card on the shelf, the gate. Limits as
-the ridge: 30 draw calls, 240k triangles an eye on a Quest.
-
-*Runner-up, for after:* a frozen lake under the northern lights. A hole in the
+*The next card, a proposal:* a frozen lake under the northern lights. A hole in the
 ice, black ice you can see down into, steam from a sauna, and the ice's long
 descending calls at night. Light and sound lead.
 
@@ -203,8 +164,8 @@ or a direct link between headsets, which is the first online part of the game,
 so it is a release of its own and the solitary place must work without it.
 The skier in the wood is off (owner, 2026-12-24: *"no need"*).
 
-Open, and technical: whether a card can change without dropping you out of VR.
-If each card is its own page, that has to be proved on a Quest first.
+A card changes without dropping you out of VR (v28): the cove lends its session
+to the place. Shown on an emulated Quest; the owner's own headset is the real answer.
 
 ## Real walks (idea, owner, 2026-12-23)
 
@@ -269,27 +230,29 @@ that asks *more of this / not this*.
 - **v27** a raft house on Cheow Lan Lake, Thailand, a fifth card (owner,
   2026-12-24). Its shower (`lake/js/field.js`: one moving band that the shader,
   the boards and the sound all ask) is what the cove gets when *Weather* comes round.
-- **v28** the singing dunes, a sixth card. Its sliding sand is made to be used
-  again in the cove.
-
-**Alongside: more cards**
-- **The wood** is built, on its own page (`toko-trip/wood/`, gate `test/wood.cjs`),
-  live since v23, not yet tried on a headset. Its picture postcard lies on the
-  cove's table (v23); that and the way back are the smallest rack that works. Being a
-  set of cards means the rack no longer has to wait.
+- **v28** travel between cards inside one VR session, and clean edges in the
+  forest (owner, from the headset: *"anti aliasing looks weird in forest"*,
+  *"can't get back from post cards to cove"*).
+- **v29 to v31, v33** polish: the places looked at the way a headset sees them,
+  and the lake regrown.
+- **v32** Dustwake, another whole game, as a card.
 
 **Then: the four elements, in the cove**
-- **v29 Water answers.** The wave surface; hands, feet, skipping stones.
-- **v30 Sand keeps.** Footprints, drawing, the rake, the tide's erase.
-- **v31 One wind.** Travelling gusts, cat's-paws, blowing sand, grass.
-- **v32 The sky.** Clouds, stars, moon and haze came early, in v23. Left:
-  shafts, lying back.
-- **v33 Weather.** Rain on the water, a far storm, a fire to sit by.
-- **v34 Arm's reach.** Chair, radio, table and hands to a near-Blender standard.
+- **v34** the cove up close: leaves, foam, a book with a cover.
+- **v35 Sand keeps, water answers.** Drawing, footprints, the waves' erase; rings
+  that bend back off the shore. Not built: a rake, skipping stones.
+- **v36 One wind.** Breezes that cross the bay before they reach you.
+- **v37** the singing dunes, a seventh place.
 
-**Then: more than one place**
-- **v35** a proper rack, and a real walk if its test held. **v36–38** the other cards.
-- **Window** and **Eyes closed** go in when there are two places to choose from.
+**Next, in this order unless the owner says otherwise**
+1. **You sit in it.** Nothing since v28 has been confirmed on a real headset, and
+   nobody has read the frame time there. This decides everything below.
+2. **Weather** in the cove: the lake's shower, a far storm, a fire to sit by.
+3. **The real hour and season**, with the day still yours to turn.
+4. **The frozen lake**, or a second spot in Thailand.
+5. **Lie back**, **Window** and **Eyes closed**: the first three other forms.
+6. Installable and offline; the three hero props as real models; a real walk, if
+   its test holds; friends, as a release of its own.
 
 **1.0** is five places, the first four forms, installable and offline.
 After that: a place of the day, seasons, passthrough, the store.
@@ -308,8 +271,8 @@ After that: a place of the day, seasons, passthrough, the store.
 - **No post-processing** still stands. Light comes from the scene.
 - **Nothing here proves comfort.** The emulator shows the island starts and
   draws. Only a head can say the rest.
-- **Biggest risk:** simulation passes during a VR session. Unproven here, so
-  it is the first thing v29 tests, before any art.
+- **Biggest risk:** simulation passes during a VR session. The cove's sand and
+  rings (v35) run on the processor and send small squares to the card instead.
 - **The store:** a web app there is reported to be free-only, with paid
   add-ons. That fits the 2020 model. It also needs a domain check that a
   sub-folder of the arcade probably cannot pass, so it waits for its own address.
@@ -317,4 +280,5 @@ After that: a place of the day, seasons, passthrough, the store.
 ## Housekeeping
 
 - `main` carries v11. The current source is on `claude/toko-trip-vr-zen-0gdqei`.
-- Gates: `test/smoke.cjs` (136 checks) and `test/xr.cjs` (14, emulated Quest 3).
+- Gates, all in `test/`: `smoke.cjs` (the cove, in parts), `xr.cjs`, `travel.cjs`, `guest.cjs`,
+  and one per place. Each takes a list of parts, so they can run side by side.

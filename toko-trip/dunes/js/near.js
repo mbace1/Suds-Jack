@@ -36,7 +36,7 @@ function rug() {
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), e = Math.min(x - RUG.x0, RUG.x1 - x, z - RUG.z0, RUG.z1 - z); p.setY(i, 0.010 + 0.007 * Math.sin(x * 3.1 + z * 2) * Math.sin(z * 4.3) * F.smooth(0.1, 0.5, e) + (F.n3(x * 4, 0, z * 4, 7) - 0.4) * 0.022 * F.smooth(0.35, 0, e)); } g.computeVertexNormals();
   const m = new THREE.MeshBasicNodeMaterial({ fog: false, side: THREE.DoubleSide }), P = positionWorld, q = vec2(P.x, P.z.sub((RUG.z0 + RUG.z1) / 2));
   m.colorNode = Fn(() => {
-    const T = 0.0075, px = fwidth(q).toVar(), near = smoothstep(T * 1.2, T * 0.4, max(px.x, px.y)).toVar(), c = q.div(T).floor().add(0.5).mul(T).toVar(), at = mix(q, c, near).toVar(), wob = noise(at.div(1.7)).r.sub(0.5).mul(0.02);
+    const T = 0.0075, px = fwidth(q).toVar(), near = smoothstep(T * 0.62, T * 0.18, max(px.x, px.y)).toVar(), c = q.div(T).floor().add(0.5).mul(T).toVar(), at = mix(q, c, near).toVar(), wob = noise(at.div(1.7)).r.sub(0.5).mul(0.02);
     const e = min(float(w / 2).sub(abs(at.x)), float(d / 2).sub(abs(at.y))).add(wob).toVar(), aa = max(px.x, px.y).mul(0.7).add(0.0006).toVar(), over = (x, edge) => smoothstep(edge.sub(aa), edge.add(aa), x);
     const RED = vec3(0.185, 0.030, 0.022), INK = vec3(0.030, 0.036, 0.090), CREAM = vec3(0.430, 0.330, 0.215), RUST = vec3(0.290, 0.105, 0.040);
     // the lattice
@@ -45,7 +45,7 @@ function rug() {
     // the border: teeth, a line, a running row of triangles
     const run = select(float(w / 2).sub(abs(at.x)).lessThan(float(d / 2).sub(abs(at.y))), at.y, at.x).toVar(), tri = abs(fract(run.div(0.115)).sub(0.5)).mul(2);
     const inB = over(e, float(0.235)).oneMinus(), bd = mix(INK, RUST, over(tri, e.sub(0.075).div(0.13)).mul(over(e, float(0.075))).mul(over(e, float(0.205)).oneMinus())).toVar(); bd.assign(mix(bd, CREAM, over(e, float(0.215)).add(over(e, float(0.066)).mul(over(e, float(0.078)).oneMinus())).min(1))); f.assign(mix(f, bd, inB)); f.assign(mix(f, RED.mul(0.8), over(e, float(0.036)).oneMinus()));
-    const worn = noise(P.xz.div(1.3).add(0.3)).toVar(), thread = sin(q.x.div(T).mul(6.2832)).mul(0.5).add(0.5).mul(sin(q.y.div(T).mul(6.2832)).mul(0.25).add(0.75)); f.mulAssign(worn.r.mul(0.5).add(0.76)); f.assign(mix(f, vec3(dot(f, vec3(0.33))).mul(vec3(1.2, 0.95, 0.75)), worn.g.mul(0.30))); f.mulAssign(mix(float(0.84), thread.mul(0.42).add(0.63), near));
+    const worn = noise(P.xz.div(1.3).add(0.3)).toVar(), thread = sin(q.x.div(T).mul(6.2832)).mul(0.5).add(0.5).mul(sin(q.y.div(T).mul(6.2832)).mul(0.25).add(0.75)); f.mulAssign(worn.r.mul(0.5).add(0.76)); f.assign(mix(f, vec3(dot(f, vec3(0.33))).mul(vec3(1.2, 0.95, 0.75)), worn.g.mul(0.30))); f.mulAssign(mix(float(0.84), thread.mul(0.26).add(0.72), near));
     // sand blown in over the edge, and trodden in
     const dust = noise(P.xz.div(0.62)).toVar(), sandy = smoothstep(0.075, -0.01, e.sub(dust.r.mul(0.35).add(noise(P.xz.div(2.3).add(0.6)).r.mul(0.65)).sub(0.40).mul(0.22))).add(smoothstep(0.58, 0.90, dust.g.mul(0.6).add(worn.g.mul(0.4))).mul(0.30)).min(1); f.assign(mix(f, vec3(0.640, 0.375, 0.205).mul(dust.r.mul(0.2).add(0.88)), sandy));
     let kiss = float(1); for (const [x, z, r0] of [[TRAY.x, TRAY.z, 0.27], [LAMP.x, LAMP.z, 0.085]]) kiss = kiss.mul(smoothstep(r0 * 0.6, r0 * 1.8, length(P.xz.sub(vec2(x, z)))).mul(0.42).add(0.58));
@@ -65,11 +65,11 @@ function awning() {
   const m = new THREE.MeshBasicNodeMaterial({ fog: false, side: THREE.DoubleSide }), give = attribute('aGive', 'float'), G = positionGeometry, t = F.uTime, w = F.gustNode(G.xz).toVar(), ph = G.x.mul(F.WIND.x).add(G.z.mul(F.WIND.z)).mul(3.4).sub(t.mul(7.5));
   m.positionNode = G.add(vec3(F.WIND.x * 0.05, 1, F.WIND.z * 0.05).mul(sin(ph).mul(0.045).add(sin(ph.mul(2.1).add(G.z.mul(4))).mul(0.018)).add(0.075)).mul(w.sub(0.10).max(0)).mul(give).mul(1.5));
   m.colorNode = Fn(() => {
-    const P = positionWorld, q = uv(), N0 = normalize(varying(attribute('normal', 'vec3'))), VV = normalize(cameraPosition.sub(P)), N = select(dot(N0, VV).lessThan(0), N0.negate(), N0), px = max(fwidth(q.x), 0.0005), n = noise(q.div(2.3)).toVar(), wv = noise(q.mul(5.5)).r;
+    const P = positionWorld, q = uv(), N0 = normalize(varying(attribute('normal', 'vec3'))), VV = normalize(cameraPosition.sub(P)), N = select(dot(N0, VV).lessThan(0), N0.negate(), N0), px = max(fwidth(q.x), 0.0005), n = noise(q.div(2.3)).toVar(), wv = noise(vec2(q.x.mul(11), q.y.mul(1.4))).r.toVar(), rib = sin(q.x.mul(6.2832 / 0.009)).mul(0.5).add(0.5).mul(smoothstep(0.0045, 0.0015, px)).toVar();
     const s = abs(fract(q.x.div(0.62)).sub(0.5)).mul(0.62).toVar(), band = (a, b) => smoothstep(float(a).sub(px), float(a).add(px), s).mul(smoothstep(float(b).sub(px), float(b).add(px), s).oneMinus());
-    const col = mix(vec3(0.400, 0.315, 0.215), vec3(0.052, 0.038, 0.036), band(-1, 0.105)).toVar(); col.assign(mix(col, vec3(0.33, 0.066, 0.030), band(0.135, 0.158).add(band(0.175, 0.182)).min(1))); col.mulAssign(n.r.mul(0.35).add(0.80).mul(wv.mul(0.30).add(0.85)));
+    const col = mix(vec3(0.400, 0.315, 0.215), vec3(0.052, 0.038, 0.036), band(-1, 0.105)).toVar(); col.assign(mix(col, vec3(0.33, 0.066, 0.030), band(0.135, 0.158).add(band(0.175, 0.182)).min(1))); col.mulAssign(n.r.mul(0.26).add(0.85).mul(wv.mul(0.16).add(0.92)).mul(rib.mul(0.16).add(0.92)));
     // folds, and the light that comes through
-    const fold = noise(vec2(q.x.div(0.9), q.y.div(3.1))).ba.sub(0.5).mul(0.5), Nn = normalize(N.add(vec3(fold.x, 0, fold.y)));
+    const fold = noise(vec2(q.x.div(0.9), q.y.div(3.1))).ba.sub(0.5).mul(0.24), Nn = normalize(N.add(vec3(fold.x, 0, fold.y)));
     return air(col.mul(lightAt(P, Nn, { thin: 0.26, wrap: 0.25, open: float(0.9) }).add(C.warm.mul(0.10))), P);
   })();
   const mesh = new THREE.Mesh(g, m); mesh.name = 'the awning'; return mesh;
@@ -87,7 +87,7 @@ function things() {
   cushion(-1.28, 0.56, 0.115, 0.29, 0.125, 0.3, [0.34, 0.085, 0.028], [0.52, 0.36, 0.19]); cushion(-1.17, 0.93, 0.115, 0.25, 0.12, -0.2, [0.045, 0.058, 0.130], [0.50, 0.40, 0.25]); cushion(1.24, 0.72, 0.115, 0.28, 0.125, 0.9, [0.42, 0.24, 0.075], [0.20, 0.036, 0.022]);
   // the tray on its folding legs
   const T = TRAY, B = [0.92, 0.60, 0.24], hy = T.y; put(lathe([[0, hy], [0.232, hy + 0.001], [0.246, hy + 0.016], [0.252, hy + 0.017], [0.254, hy + 0.012], [0.236, hy - 0.006], [0, hy - 0.007]], 48, B, 4), T.x, 0, T.z); put(lathe([[0.150, hy + 0.0025], [0.152, hy + 0.005], [0.158, hy + 0.0025]], 48, B, 4), T.x, 0, T.z);
-  for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4, b = a + 2.4; L.push(tube([V(T.x + Math.cos(a) * 0.20, hy - 0.01, T.z + Math.sin(a) * 0.20), V(T.x + Math.cos(b) * 0.17, 0.012, T.z + Math.sin(b) * 0.17)], () => 0.0115, 8, [0.150, 0.078, 0.040])); }
+  for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4, b = a + 2.7; L.push(tube([V(T.x + Math.cos(a) * 0.19, hy - 0.01, T.z + Math.sin(a) * 0.19), V(T.x + Math.cos(b) * 0.262, 0.012, T.z + Math.sin(b) * 0.262)], () => 0.0115, 8, [0.150, 0.078, 0.040])); }
   // the pot: a high lid, a long spout, tea poured from up here
   { const x = T.x + 0.06, z = T.z + 0.03, y = hy + 0.002; put(lathe([[0, 0], [0.044, 0], [0.047, 0.008], [0.040, 0.014], [0.060, 0.040], [0.066, 0.066], [0.058, 0.094], [0.036, 0.116], [0.033, 0.126], [0.038, 0.130], [0.034, 0.140], [0.018, 0.166], [0.006, 0.182], [0.009, 0.190], [0.008, 0.198], [0, 0.203]], 30, B, 4), x, y, z);
     L.push(tube([V(x - 0.052, y + 0.050, z + 0.01), V(x - 0.092, y + 0.066, z + 0.016), V(x - 0.108, y + 0.110, z + 0.02), V(x - 0.138, y + 0.140, z + 0.024)], t => 0.0135 - 0.0075 * t, 10, B, 4)); L.push(tube(Array.from({ length: 9 }, (_, i) => { const a = -1.15 + i / 8 * 2.5; return V(x + 0.040 + 0.062 * Math.cos(a), y + 0.082 + 0.048 * Math.sin(a), z - 0.008); }), () => 0.0052, 7, B, 4)); }
@@ -102,7 +102,7 @@ function things() {
     // more wood for later
     for (let i = 0; i < 6; i++) L.push(tube([V(x + 0.80 + 0.075 * (i % 3) - (i > 2 ? 0.035 : 0), F.groundHeight(x + 0.9, z) + 0.032 + (i > 2 ? 0.06 : 0), z + 0.02 - 0.24 + r() * 0.05), V(x + 0.84 + 0.075 * (i % 3) + r() * 0.03, F.groundHeight(x + 0.9, z) + 0.034 + (i > 2 ? 0.06 : 0), z + 0.26 + r() * 0.06)], t => 0.030 + 0.006 * Math.sin(t * 9 + i), 8, [0.16 + 0.05 * r(), 0.105, 0.066])); }
   // fringe, and a blanket folded over
-  for (const z of [RUG.z0, RUG.z1]) for (let x = RUG.x0 + 0.02; x < RUG.x1; x += 0.034) { const s = Math.sign(z - 0.04), l = 0.055 + 0.03 * r(), k = (r() - 0.5) * 0.03, y = F.groundHeight(x, z) + 0.012; L.push(tube([V(x, y + 0.004, z), V(x + k * 0.5, y + 0.004, z + s * l * 0.5), V(x + k, F.groundHeight(x, z + s * l) + 0.006, z + s * l)], t => 0.0038 * (1 - 0.6 * t), 4, [0.50, 0.38, 0.24], 3)); }
+  for (const z of [RUG.z0, RUG.z1]) for (let x = RUG.x0 + 0.02; x < RUG.x1; x += 0.034) { const s = Math.sign(z - 0.04), l = 0.060 + 0.03 * r(), k = (r() - 0.5) * 0.05, y = F.groundHeight(x, z) + 0.018; L.push(tube([V(x, y + 0.004, z - s * 0.012), V(x + k * 0.3, y + 0.006, z + s * l * 0.5), V(x + k, F.groundHeight(x, z + s * l) + 0.013, z + s * l)], t => 0.0052 + 0.0016 * t, 4, [0.66, 0.50, 0.33], 3)); }
   return merge(L);
 }
 
