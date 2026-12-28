@@ -74,13 +74,13 @@ const numbers = page => page.evaluate(() => {
   let late = 0, way = 0;
   c.options.forEach((o, i) => { const b = btns[i]; if (!b) return;
     // v4.1: one line and one number — a way there says its minutes to the drop, anything else that costs time says that
-    const num = b.querySelector('.evNum')?.textContent || '', sub = b.querySelector('.evSub')?.textContent || '', v = b.querySelector('.evSub b')?.textContent || '', cost = o.price < 60 ? `+${Math.ceil(o.price)} s` : `+${Math.ceil(o.price / 60)} min`;
-    if (!o.hop && o.price > 0 ? num !== cost && !sub.includes(cost) : /\+\d+ (s|min)/.test(num) && !o.stakes) bad.push(`"${o.label}" costs ${o.price} s and says "${num}" "${sub}"`);
+    const num = b.querySelector('.evNum')?.textContent || '', sub = b.querySelector('.evSub')?.textContent || '', v = b.querySelector('.evSub :is(.ok,.no):not(.time)')?.textContent || '', cost = o.price < 60 ? `−${Math.ceil(o.price)} s` : `−${Math.ceil(o.price / 60)} min`;
+    if (!o.hop && o.price > 0 ? num !== cost && !sub.includes(cost) : /−\d+ (s|min)/.test(num) && !o.stakes) bad.push(`"${o.label}" costs ${o.price} s and says "${num}" "${sub}"`);
     if (/\d:\d\d/.test(num)) bad.push(`"${o.label}" says "${num}"`);
     if (b.querySelectorAll('.evNum').length > 1) bad.push(`"${o.label}" has more than one number`);
-    for (const e of b.querySelectorAll('.evNum, .evSub, .evSub b, .evSub em')) { const on = rgb(getComputedStyle(e).backgroundColor)[3] === 0 ? b : e; if (contrast(e, on) < 4.5) bad.push(`"${e.textContent}" on ${on.className} is ${contrast(e, on).toFixed(1)}:1`); }   // (v5.0) a chip stands on its own ground
-    if (!o.way) { if (v) bad.push(`"${o.label}": a verdict it should not say (${v})`); return; } way++;
-    const left1 = s.job ? s.job.limit - (s.clock - s.job.startedAt) : Infinity, word = o.way.ends ? /^(the shift ends first|vuoro päättyy ensin)$/ : o.way.late ? /^(too late|liian myöhään)$/ : o.way.her ? /^(she gets there first|hän ehtii ensin)$/ : null;
+    for (const e of b.querySelectorAll('.evNum, .evSub, .evClue, .evSub b, .evSub em, .evSub .p')) { const on = rgb(getComputedStyle(e).backgroundColor)[3] === 0 ? b : e; if (contrast(e, on) < 4.5) bad.push(`"${e.textContent}" on ${on.className} is ${contrast(e, on).toFixed(1)}:1`); }   // (v5.0) a chip stands on its own ground
+    if (!o.way || !o.hop && c.kind !== 'halt') { if (v && !o.way) bad.push(`"${o.label}": a verdict it should not say (${v})`); return; } way++;
+    const left1 = s.job ? s.job.limit - (s.clock - s.job.startedAt) : Infinity, word = o.way.total == null ? null : o.way.ends ? /^(the shift ends first|vuoro päättyy ensin)$/ : o.way.late ? /^\d+ min (late|myöhässä)$/ : o.way.her ? /^(she gets there first|hän ehtii ensin)$/ : /^(\d+ min to spare|just in time|\d+ min pelivaraa|juuri ajoissa)$/;
     if (word ? !word.test(v) : v) bad.push(`"${o.label}" late ${o.way.late}, says "${v}"`);
     if (o.way.late) late++;
     if (o.way.total == null || !o.hop) return;
@@ -127,7 +127,7 @@ async function playOut(page, { maxSteps = 600, pick = () => 0, onCard = null, on
       // the card comes in with the picture (.42 s): measure where it SETTLES, not mid-entrance
       if (s.buttons.some(b => !b.inside)) { await page.waitForTimeout(700); Object.assign(s, await look(page)); if (!s.buttons.length) continue; }
       seen.kinds.add(s.kind); seen.cards.push(s); if (s.strip) seen.strips.push(s.strip);
-      if (s.buttons.length !== 3 && s.kind !== 'route') seen.bad.push(`${s.kind} has ${s.buttons.length} buttons`);   // v3.18: three at every choice (a sealed dead end may have one)
+      if (s.buttons.length !== 3 && s.kind !== 'route' && !(s.buttons.length === 2 && (s.kind === 'door' || /KIOSK|KIOSKI/.test(s.text || '')))) seen.bad.push(`${s.kind} has ${s.buttons.length} buttons`);   // v3.18: three at every choice (a sealed dead end may have one)
       if (s.buttons.some(b => b.h < 44 || !b.inside)) seen.bad.push(`${s.kind}: a button under 44px or off screen ${JSON.stringify(s.buttons)}`);
       const n = await numbers(page); seen.bad.push(...n.bad.map(x => `${s.kind}: ${x}`)); seen.ways += n.way; seen.lates += n.late;
       seen.clocks.push([s.clock, s.want]);
@@ -163,30 +163,26 @@ server.listen(0, '127.0.0.1', async () => {
         runs: [...document.querySelectorAll('#mutRow .run[data-run]')].map(r => ({ id: r.dataset.run, open: !r.classList.contains('locked'), lit: r.classList.contains('on') })),
         goal: document.getElementById('titleGoal').textContent, play: document.getElementById('play').textContent,
         links: ['dailyLink', 'weekLink', 'liveLink'].filter(id => { const e = document.getElementById(id); return e && !e.hidden && getComputedStyle(e).display !== 'none'; }) }));
-      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '5.2' && /v5\.2/.test(t.hero));
+      ok(`the bare address is the card journey, not the real-time game (v${t.v})`, !t.classic && t.v === '6.0' && /v6\.0/.test(t.hero));
       ok(`it is Act 1, in Helsinki (${await page.evaluate(() => document.getElementById('titleWhen').textContent)})`, await page.evaluate(() => /^Act 1 · Helsinki · 07:00/.test(document.getElementById('titleWhen').textContent)));
       const next = await page.evaluate(() => ({ lines: [...document.querySelectorAll('#title .opensNext')].map(e => e.textContent), locks: document.querySelectorAll('#title .locked').length }));
       ok(`a new player's ladder is MORNING, open and lit, and one line on what it opens (${next.lines.join(' | ')}; ${next.locks} locked rows)`, t.runs.map(r => r.id).join() === 'easy' && t.runs[0].open && t.runs[0].lit && t.run === 'easy' && next.lines.join() === 'DAY opens when MORNING is done' && next.locks === 0);
-      ok(`the goal and the button (${t.goal} · ${t.play})`, /^Three deliveries before 08:15/.test(t.goal) && t.play === 'START SHIFT');
+      ok(`the goal and the button (${t.goal} · ${t.play})`, /^Three boxes before 08:15/.test(t.goal) && t.play === 'START SHIFT');
       ok(`no daily, week or LIVE before NIGHT (${t.links})`, !t.links.length);
       // the same address with a pinned shift, so the gate sees the same one
       await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('first')}`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForTimeout(250);
       const fc = await look(page);
       ok(`the shift opens on its weather (${fc.stamp})`, /CLEAR/.test(fc.stamp) && /quiet city/.test(fc.stamp));
-      ok(`the first stop is a key station: its landmark stands behind it and its plate names it (${fc.land}, ${fc.plate})`, fc.land === 'lasipalatsi' && fc.plate === 'LASIPALATSI');
+      ok(`the first stop is named on its plate, with nothing pasted behind the street (${fc.plate})`, !fc.land && fc.plate === 'LASIPALATSI');
       await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
-      // v5.0: the bag is packed first, with the last job over it; then the job
-      const pack = await page.evaluate(() => ({ why: window.__tm3.card().why, last: document.querySelector('#v3panel .lastJob')?.textContent || '', rule: document.querySelector('#v3panel .bossRule')?.textContent || '', things: document.querySelectorAll('#v3panel .evThing svg').length, chosen: window.__tm3.card().options[0].thing, dots: document.getElementById('v3dots').textContent }));
-      ok(`the shift opens on what goes in the bag: three things, and the last job with its rule (${pack.last} · ${pack.rule} · ${pack.dots})`, pack.why === 'pack' && pack.things === 3 && /^LAST JOB: /.test(pack.last) && pack.rule.length > 8 && pack.dots === '○○◆');
-      await page.tap('#v3panel .eventOpt[data-i="0"]'); await page.waitForFunction(() => window.__tm3.card()?.kind === 'dispatch' && !window.__tm3.busy() && document.querySelector('#v3panel .eventOpt:not([disabled])'), null, { timeout: 15000 });
-      const held = await page.evaluate(() => { const b = document.getElementById('v3bag').getBoundingClientRect(), p = document.getElementById('v3panel').getBoundingClientRect(); return { ids: [...document.querySelectorAll('#v3bag .bt')].map(e => e.dataset.thing), gap: p.top - b.bottom, seen: b.width > 30 }; });
-      ok(`and the thing stands on the card's edge, in sight (${held.ids}, ${Math.round(held.gap)} px)`, held.ids.join() === pack.chosen && held.seen && held.gap >= 0 && held.gap < 30);
+      // (v6.0) a first shift has nothing to pack yet: the first card is the boxes themselves
       const first = await look(page);
-      ok(`then deals a job: take it, ask for another, or (special) express ( a job, take it, ask for another, or (special) express (${first.line})`, first.kind === 'dispatch' && first.buttons.length === 3 && /Take it, express/.test(first.buttons[2].t) && /for /.test(first.line));
+      const clues = await page.evaluate(() => [...document.querySelectorAll('#v3panel .evClue')].map(e => e.textContent));
+      ok(`then asks which box: three, each with where it goes, what it does from the outside, its time and its money (${first.line} · ${clues.join(' / ')})`, first.kind === 'plan' && first.buttons.length === 3 && first.buttons.every(b => /^To .+min away.+you have \d+/.test(b.t.replace(/\s+/g, ' ')) && b.h >= 90) && clues.length === 3);
+      ok('and the card says which step it is, and which box of how many', await page.evaluate(() => /PICK A BOX/.test(document.querySelector('#v3panel .evStep').textContent) && /BOX 1 OF 3/.test(document.querySelector('#v3panel .evStep').textContent)));
       ok(`the HUD pill: the run's clock, three empty jobs, no money yet (${first.clock} ${first.dots} ${first.eur})`, first.clock === '07:00' && first.dots === '○○◆' && first.eur === '€0');
-      ok(`Take it says what the job pays (${first.stakes})`, /^€\d+$/.test(first.stakes[0] || ''));
-      ok('the corner map shows where the job on offer goes', first.mini);
+      ok(`each box says what it pays (${first.stakes})`, first.stakes.every(x => /^€\d+/.test(x)));
       // ── sound (v3.2): the house kit's toggle on the journey, top-right, and a real mute
       const snd = await page.evaluate(() => { const r = e => e?.getBoundingClientRect(), b = r(document.getElementById('v3sound')), pill = r(document.getElementById('v3pill')), home = r(document.querySelector('.arcade-home'));
         const hit = (a, c) => !!a && !!c && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom;
@@ -197,17 +193,21 @@ server.listen(0, '127.0.0.1', async () => {
       await page.tap('#v3sound'); await page.waitForTimeout(100);
       const back = await page.evaluate(() => ({ pressed: document.getElementById('v3sound').getAttribute('aria-pressed'), kept: localStorage.getItem('tokoMoveSound'), level: window.__tm3.audio.level() }));
       ok(`♪ mutes at once and the choice is kept, the same key as ?classic (${off.pressed}/${off.kept}/${off.level} → ${back.pressed}/${back.kept}/${back.level})`, off.pressed === 'false' && off.kept === 'off' && off.level === 0 && back.pressed === 'true' && back.kept === 'on' && back.level > 0);
-      // the corner MAP opens the board, and a tap closes it
-      await page.tap('#v3mini'); await page.waitForTimeout(700);   // v4.1: the card slides away and the map grows (.52 s)
-      const open = await page.evaluate(() => ({ on: document.getElementById('v3board').classList.contains('on'), card: getComputedStyle(document.getElementById('v3panel')).visibility }));
-      await page.tap('#v3board'); await page.waitForTimeout(600);
-      const shut = await page.evaluate(() => ({ on: document.getElementById('v3board').classList.contains('on'), card: getComputedStyle(document.getElementById('v3panel')).visibility }));
-      ok(`MAP opens the whole board over the scene, and a tap closes it (${open.on}/${open.card} → ${shut.on}/${shut.card})`, open.on && open.card === 'hidden' && !shut.on && shut.card === 'visible');
+      // (v6.0) the app is the whole screen: the box drawn beside each, no strip, no corner map
+      ok('it is the whole screen, each box with its picture', await page.evaluate(() => document.getElementById('v3').classList.contains('picking') && document.querySelectorAll('#v3panel .evBox .boxPic').length === 3 && document.getElementById('v3panel').getBoundingClientRect().top <= 1));
+      // a box taken: the way is chosen on the map, and the map is the screen
+      await page.tap('#v3panel .eventOpt[data-i="0"]');
+      for (let i = 0; i < 80; i++) { const t = await look(page); if (t.kind === 'route' && !t.busy && t.buttons.length) break; await page.waitForTimeout(250); }
+      await page.waitForTimeout(900); const way = await look(page);
+      const map = await page.evaluate(() => { const S = window.__tm3.state(), c = window.__tm3.card(), P = document.getElementById('v3panel').getBoundingClientRect().top, at = window.__tm3.xy;
+        return { on: document.getElementById('v3board').classList.contains('on'), mini: !document.getElementById('v3mini').hidden, ends: [at(S.at), at(S.job.to)], card: P, ways: c.options.map(o => o.hop.hops.at(-1).to), to: S.job.to }; });
+      ok(`the way is chosen on the map: it is the screen, both ends above the card, no corner map (${way.buttons.map(b => b.t).join(' | ')})`, way.kind === 'route' && map.on && !map.mini && map.ends.every(p => p.x > 8 && p.x < 382 && p.y > 84 && p.y < map.card - 6), JSON.stringify(map));
+      ok('and every way goes all the way to the door', map.ways.length > 0 && map.ways.every(id => id === map.to));
       // MORNING, played out by tapping
       const seen = await playOut(page);
       ok(`MORNING played by tapping only reaches the end (${seen.cards.length} cards)`, seen.end);
       ok(`every card keeps the grammar: three priced 44px buttons on screen, no scroll ${seen.bad.slice(0, 2).join(' | ')}`, !seen.bad.length);
-      ok(`dispatch, route and story cards were dealt (${[...seen.kinds]})`, ['dispatch', 'route', 'story'].every(k => seen.kinds.has(k)));
+      ok(`boxes, ways, people on the way and somebody at the door (${[...seen.kinds]})`, ['plan', 'route', 'story', 'door'].every(k => seen.kinds.has(k)));
       const offClock = seen.clocks.filter(([a, b]) => a !== b);
       ok(`the pill's clock is the run's clock at every card (${seen.clocks.length} read)`, !offClock.length, JSON.stringify(offClock.slice(0, 3)));
       ok(`the stop and the tram interior were both on screen (${[...seen.scenes]})`, seen.scenes.has('stop') && seen.scenes.has('tram'));
@@ -219,9 +219,9 @@ server.listen(0, '127.0.0.1', async () => {
       const rides = await page.evaluate(() => window.__tm3.rides || 0);
       ok(`a ride is played inside the car, the corner map following it (v3.19; ${rides} rides)`, rides > 0);
       ok(`the strip names the job and where it goes (${seen.strips[0]})`, seen.strips.length && seen.strips.every(s => /→/.test(s) && /\d+:\d\d left$|late by \d+:\d\d$/.test(s)));
-      ok(`every drop is stamped, with what was inside and what it paid (${seen.stamps.find(s => /DELIVERED/.test(s))})`, seen.stamps.some(s => /DELIVERED/.test(s) && /“\S.+ \S+.”/.test(s) && /\+€\d+/.test(s)));
-      const risky = seen.stakes.find(x => /(^| · )(usually|maybe|long shot) .+ · or .+/.test(x));
-      ok(`a risky button shows its stakes, the odds in a word (${risky})`, !!risky);
+      ok(`every drop is stamped with what it paid, and the door says what was inside (${seen.stamps.find(s => /DELIVERED/.test(s))})`, seen.stamps.some(s => /DELIVERED/.test(s) && /\+€\d+/.test(s)) && seen.cards.some(c => c.kind === 'door' && /Inside: \S/.test(c.line)));
+      const risky = seen.stakes.find(x => /(^| · )[1-9] in \d+.* · if not: .+/.test(x));
+      ok(`a risky button shows its odds, and what happens if not (${risky})`, !!risky);
       ok(`a choice is followed by its reveal (${[...seen.reveals][0]})`, seen.reveals.size >= 2);
       const tr = seen.trams.find(t => t.model && /^\d+$/.test(t.chip));
       ok(`a tram ride pulls in at the stop as a model, with the line's number on its chip (${JSON.stringify(tr)})`, !!tr && ['artic', 'nr2plus', 'vario', 'nr2', 'nr1', 'museum'].includes(tr.model));
@@ -249,13 +249,13 @@ server.listen(0, '127.0.0.1', async () => {
     }
     // ── AFTERNOON halts a line
     if (mine()) {
-      const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true }, medium: { done: true } });
+      const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, plays: 1 }, medium: { done: true, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=hard&seed=${seedFor('halt')}`, { waitUntil: 'load' }); await ready(page);
       ok('after DAY, AFTERNOON is open', await page.evaluate(() => window.__tm3.run.id === 'hard'));
       await begin(page);
       let halt = null;
-      await playOut(page, { maxSteps: 120, onCard: async s => { if (s.kind === 'halt' && !halt) { await page.waitForTimeout(1100); halt = await look(page); } }, pick: s => 0 }).catch(() => {});
+      await playOut(page, { maxSteps: 600, onCard: async s => { if (s.kind === 'halt' && !halt) { await page.waitForTimeout(1100); halt = await look(page); } }, pick: s => 0 }).catch(() => {});
       ok(`the halt is a card that names the line, and the stop's tram pulses (${halt?.line})`, !!halt && /is halted/.test(halt.line) && halt.halt && halt.scene === 'stop' && halt.tram && /^\d+$/.test(halt.tram.chip));
       const hw = await page.evaluate(() => window.__tm3.state().weather);
       ok(`AFTERNOON's shift is snow or rain, and it falls on the stop (${hw})`, ['snow', 'rain'].includes(hw) && (halt?.wx || '').includes(`${hw} on`));
@@ -271,14 +271,14 @@ server.listen(0, '127.0.0.1', async () => {
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=night&seed=${seedFor('ghost')}`, { waitUntil: 'load' }); await ready(page);
       const t = await page.evaluate(() => ({ when: document.getElementById('titleWhen').textContent, goal: document.getElementById('titleGoal').textContent }));
-      ok(`NIGHT on the title: 23:00, five jobs before 01:00 (${t.when} · ${t.goal})`, /23:00/.test(t.when) && /^Five deliveries before 01:00/.test(t.goal));
+      ok(`NIGHT on the title: 23:00, five boxes before 01:00 (${t.when} · ${t.goal})`, /23:00/.test(t.when) && /^Five boxes before 01:00/.test(t.goal));
       await begin(page);
       let ghost = null;
-      const seen = await playOut(page, { maxSteps: 90, onCard: async s => { if (/no number/.test(s.line) && !ghost) { await page.waitForTimeout(1200); ghost = await look(page); } },
+      const seen = await playOut(page, { maxSteps: 300, onCard: async s => { if (/no number/.test(s.line) && !ghost) { await page.waitForTimeout(1200); ghost = await look(page); } },
         pick: s => { if (s.kind !== 'route') return 0; const i = s.buttons.findIndex(b => !/^Walk/.test(b.t)); return i < 0 ? 0 : i; } });
       ok(`the tram with no number pulls in: the museum tram, no number on it, glowing (${JSON.stringify(ghost?.tram)})`, ghost?.tram?.model === 'museum' && ghost.tram.chip === '' && ghost.tram.glow);
       const c = seen.cards[0];
-      ok(`the night stage: the pill reads after eleven, five jobs (${c?.clock} ${c?.dots})`, !!c && /^23:/.test(c.clock) && c.dots === '○○○○○' && c.night);
+      ok(`the night stage: the pill reads after eleven, five jobs (${c?.clock} ${c?.dots})`, !!c && /^23:/.test(c.clock) && c.dots === '○○○○◆' && c.night);
       const nt = await topRow(page);
       ok(`the night's wider pill clears the HUB button and ♪ (${nt.left}–${nt.right}px ${nt.t || 'centred'})`, nt.hasHome && !nt.home && !nt.snd);
       ok(`a ride at night is the night car (${[...seen.scenes]})`, seen.scenes.has('night') && !seen.scenes.has('tram') && !seen.scenes.has('metro'));
@@ -444,7 +444,7 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`the title is a state of the screen (${t})`, t[0] === 'title' && t[1] === 'title');
       await begin(page); await page.waitForTimeout(500);
       const m0 = await page.evaluate(() => ({ ...window.__tm3.machine(), body: [document.body.dataset.ui, document.body.dataset.state] }));
-      ok(`the first card is the run's dispatch state, waiting, with where it may go (${m0.state} · ${m0.ui} → ${m0.next.join(' ')})`, m0.state === 'dispatch' && m0.ui === 'card' && m0.body.join() === 'card,dispatch' && m0.next.includes('route') && m0.options.length === 3 && !m0.problems.length);
+      ok(`the first card is the run's plan state, waiting, with where it may go (${m0.state} · ${m0.ui} → ${m0.next.join(' ')})`, m0.state === 'plan' && m0.ui === 'card' && m0.body.join() === 'card,plan' && m0.next.includes('route') && m0.options.length === 3 && !m0.problems.length);
       const seen = new Set(), problems = [];
       for (let i = 0; i < 400; i++) { const m = await page.evaluate(() => window.__tm3.machine()); seen.add(`${m.ui}:${m.state}`); problems.push(...m.problems); if (m.ui === 'end') break;
         if (m.ui === 'card') { await page.keyboard.press(String(1 + (i % 3))); await page.waitForTimeout(140); } else await page.waitForTimeout(220); }
@@ -468,7 +468,7 @@ server.listen(0, '127.0.0.1', async () => {
       await begin(page); await page.waitForTimeout(500);
       await page.goto(`${base}/toko-move/?run=easy&seed=1009`, { waitUntil: 'load' }); await ready(page);
       const two = await page.evaluate(() => window.__tm3.plays());
-      ok(`a shift left mid-way is a QUIT, with the state it was left in (${JSON.stringify(two.quitAt)})`, two.ended === 2 && two.quits === 1 && two.quitAt.dispatch === 1);
+      ok(`a shift left mid-way is a QUIT, with the state it was left in (${JSON.stringify(two.quitAt)})`, two.ended === 2 && two.quits === 1 && two.quitAt.plan === 1);
       const t = await page.evaluate(() => { document.getElementById('playsBtn').click(); return { b: document.getElementById('playsBtn').textContent, box: !document.getElementById('playsBox').hidden, txt: document.querySelector('.playsText').textContent }; });
       ok(`the title offers the readout to copy back (${t.b}: ${t.txt.split('\n')[0]})`, t.b === 'YOUR PLAY LOG · 2' && t.box && /^Toko Move play log · v[\d.]+ · 2 shifts \(1 left early\)/.test(t.txt) && /Third option taken/.test(t.txt));
       ok('no page or network errors (the play log)', !errs.length, errs.slice(0, 3).join(' | '));
@@ -480,7 +480,13 @@ server.listen(0, '127.0.0.1', async () => {
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=1002`, { waitUntil: 'load' }); await ready(page);
       const before = await page.evaluate(() => localStorage.getItem('tokoMoveMemory'));
-      await begin(page);
+      await page.tap('#play'); await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 }); await page.waitForTimeout(450);
+      // v5.0: the bag is packed first, with the last job over it; then the job
+      const pack = await page.evaluate(() => ({ why: window.__tm3.card().why, last: document.querySelector('#v3panel .lastJob')?.textContent || '', rule: document.querySelector('#v3panel .bossRule')?.textContent || '', things: document.querySelectorAll('#v3panel .evThing svg').length, chosen: window.__tm3.card().options[0].thing, dots: document.getElementById('v3dots').textContent }));
+      ok(`the shift opens on what goes in the bag: three things, and the last job with its rule (${pack.last} · ${pack.rule} · ${pack.dots})`, pack.why === 'pack' && pack.things === 3 && /^THE LAST BOX/.test(pack.rule) && pack.rule.length > 8 && pack.dots === '○○◆');
+      await page.tap('#v3panel .eventOpt[data-i="0"]'); await page.waitForFunction(() => window.__tm3.card()?.kind === 'plan' && !window.__tm3.busy() && document.querySelector('#v3panel .eventOpt:not([disabled])'), null, { timeout: 15000 });
+      const held = await page.evaluate(() => { const b = document.getElementById('v3bag').getBoundingClientRect(), p = document.getElementById('v3panel').getBoundingClientRect(); return { ids: [...document.querySelectorAll('#v3bag .bt')].map(e => e.dataset.thing), gap: p.top - b.bottom, seen: b.width > 30 }; });
+      ok(`and the thing stands on the card's edge, in sight (${held.ids}, ${Math.round(held.gap)} px)`, held.ids.join() === pack.chosen && held.seen && held.gap >= 0 && held.gap < 30);
       let met = null;
       const seen = await playOut(page, { onCard: async c => { if (!met && /Don't shake the blue one\.|Letters today\.|by hand\. She asked|one for the east/.test(c.line)) met = c; } });
       const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('tokoMoveMemory') || '{}'));
@@ -495,12 +501,12 @@ server.listen(0, '127.0.0.1', async () => {
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=medium&seed=1002`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
-      const seen = await playOut(page, { pick: s => s.kind === 'plan' ? 1 : 0 });   // (v5.0) they are the big job beside the plain one
-      const plan = re => { for (const c of seen.cards) if (c.kind === 'plan') { const i = c.buttons.findIndex(b => re.test(b.t)); if (i >= 0) return { line: c.buttons[i].t, stakes: c.stakes[i] }; } return null; }, sealed = plan(/A sealed parcel/), race = plan(/Race her: /);
-      ok(`a fourth run deals a sealed parcel, and its stop is hidden on the strip (${sealed?.line} · ${seen.strips.find(x => /SEALED/.test(x)) || 'no SEALED strip'})`, !!sealed && seen.strips.some(x => /SEALED · \S+/.test(x)));
-      ok(`DAY deals a race, its clock on the button (${race?.stakes})`, !!race && /beat \d\d:\d\d · and a thing · or /.test(race.stakes || ''));
+      const seen = await playOut(page, { pick: s => s.kind === 'plan' ? 2 : 0 });   // (v6.0) they are the third box
+      const plan = re => { for (const c of seen.cards) if (c.kind === 'plan') { const i = c.buttons.findIndex(b => re.test(b.t)); if (i >= 0) return { line: c.buttons[i].t, stakes: c.stakes[i] }; } return null; }, sealed = plan(/A box with no address/), race = plan(/Race her to /);
+      ok(`a fourth run deals a sealed parcel, and its stop is hidden on the strip (${sealed?.line} · ${seen.strips.find(x => /RIDE THE/.test(x)) || 'no RIDE THE strip'})`, !!sealed && seen.strips.some(x => /RIDE THE \S+/.test(x)));
+      ok(`DAY deals a race, her time on the button (${race?.line})`, !!race && /beat \d\d:\d\d/.test(race.line || ''));
       const note = await page.evaluate(() => JSON.parse(localStorage.getItem('tokoMoveNotebook') || '[]'));
-      ok(`the race is settled on the stamp, and the sealed drop writes the notebook (${note[0]})`, seen.stamps.some(x => /You beat the other courier|She got there first/.test(x)) && note.length >= 1 && seen.stamps.some(x => x.includes(note[0].split(' · ').slice(1).join(' · '))));
+      ok(`the race is settled on the stamp, and the sealed drop writes the notebook (${note[0]})`, seen.stamps.some(x => /You beat the other courier|The other courier got there first/.test(x)) && note.length >= 1 && seen.stamps.some(x => x.includes(note[0].split(' · ').slice(1).join(' · '))));
       ok('no page or network errors (rival, sealed)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -551,19 +557,19 @@ server.listen(0, '127.0.0.1', async () => {
       const t = await page.evaluate(() => {
         const card = document.querySelector('#title .card'), r = e => e.getBoundingClientRect(), c = r(card), seen = e => { const q = r(e), x = q.left + 6; return q.height > 0 && q.top >= c.top && q.bottom <= Math.min(c.bottom, innerHeight) && [q.top + 2, q.bottom - 2].every(y => e.contains(document.elementFromPoint(x, y))); };
         const pitch = document.querySelector('#title .cardBody p'), goal = document.getElementById('titleGoal'), p = r(document.getElementById('play')), cr = document.getElementById('credits');
-        const out = { pitch: seen(pitch) && /^A courier in Helsinki/.test(pitch.textContent), goal: seen(goal), start: p.top >= 0 && p.bottom <= Math.min(c.bottom, innerHeight), locks: document.querySelectorAll('#title .locked').length };
+        const out = { pitch: seen(pitch) && /^Mystery boxes, all over Helsinki/.test(pitch.textContent), goal: seen(goal), start: p.top >= 0 && p.bottom <= Math.min(c.bottom, innerHeight), locks: document.querySelectorAll('#title .locked').length };
         card.scrollTop = 1e6; const cs = getComputedStyle(cr);
         return { ...out, credits: seen(cr) && /HSL/.test(cr.textContent) && /© OpenStreetMap contributors, ODbL 1\.0/.test(cr.textContent) && /City of Helsinki/.test(cr.textContent), size: parseFloat(cs.fontSize), solid: cs.opacity === '1' }; });
       ok(`${w}×${h}, ${who === 'new' ? 'a new player' : 'after MORNING'}: the pitch, the goal and START on the first screen, the credits at the foot`, t.pitch && t.goal && t.start && t.credits && t.size >= 11 && t.solid && (who === 'new' ? !t.locks : t.locks >= 2), JSON.stringify(t));
       await ctx.close(); })));
-    // ── a route card with a drop you cannot make (v3.31): MORNING 8, answered second, first, second… on a small
+    // ── a route card with a drop you cannot make (v3.31): a MORNING with one (seeds.mjs), answered last every time, on a small
     // phone and sideways; every card's numbers are held by playOut, and here the late words must turn up
     if (mine()) for (const [name, view] of [['320px', { ...PHONE, viewport: { width: 320, height: 568 } }], ['sideways', SIDEWAYS]]) {
-      const ctx = await browser.newContext(view), page = await ctx.newPage(), errs = watch(page); let k = 0;
-      await page.goto(`${base}/toko-move/?run=easy&seed=8`, { waitUntil: 'load' }); await ready(page);
+      const ctx = await browser.newContext(view), page = await ctx.newPage(), errs = watch(page);
+      await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('lateWay')}`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
-      const seen = await playOut(page, { maxSteps: 400, pick: s => ++k % 2 && s.buttons.length > 1 ? 1 : 0 });
-      ok(`${name}: ${seen.ways} route buttons say the way to the drop, ${seen.lates} of them "too late", and the card still fits ${seen.bad.slice(0, 2).join(' | ')}`, seen.ways >= 6 && seen.lates >= 1 && !seen.bad.length);
+      const seen = await playOut(page, { maxSteps: 400, pick: s => s.buttons.length - 1 });
+      ok(`${name}: ${seen.ways} route buttons say the way to the drop, ${seen.lates} of them late, and the card still fits ${seen.bad.slice(0, 2).join(' | ')}`, seen.ways >= 6 && seen.lates >= 1 && !seen.bad.length);
       ok(`no page or network errors (honest numbers, ${name})`, !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -572,7 +578,7 @@ server.listen(0, '127.0.0.1', async () => {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=1185&lang=fi`, { waitUntil: 'load' }); await ready(page);
       const t = await page.evaluate(() => ({ play: document.getElementById('play').textContent, body: document.querySelector('#title .cardBody p').textContent, goal: document.getElementById('titleGoal').textContent }));
-      ok(`the title in Finnish (${t.play} · ${t.goal})`, t.play === 'ALOITA VUORO' && /^Lähetti Helsingissä/.test(t.body) && /^Kolme toimitusta ennen kello 8\.15/.test(t.goal));
+      ok(`the title in Finnish (${t.play} · ${t.goal})`, t.play === 'ALOITA VUORO' && /^Yllätyslaatikoita ympäri Helsinkiä/.test(t.body) && /^Kolme laatikkoa ennen kello 8\.15/.test(t.goal));
       await begin(page);
       const seen = await playOut(page, { maxSteps: 400 });
       const words = seen.cards.map(c => c.line + ' ' + c.buttons.map(b => b.t).join(' ')).join(' | ');
@@ -581,7 +587,7 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`the sign in the car says what comes after the next stop in Finnish (${seen.signs.find(x => /sitten/.test(x)) || 'none'})`, !seen.signs.some(x => /then /.test(x)));
       const how = await page.evaluate(() => document.getElementById('endStats').textContent);
       ok('the end card says its parcels were delivered, not that they delivered', /toimitettu/.test(how) && !/toimitti/.test(how));
-      ok(`the cards speak Finnish (${seen.cards.slice(0, 3).map(c => c.line).join(' | ')})`, /Ota se/.test(words) && /→/.test(words) && !/\b(Take it|Walk to|for [A-Z])/.test(words));
+      ok(`the cards speak Finnish (${seen.cards.slice(0, 3).map(c => c.line).join(' | ')})`, /laatikko/.test(words) && /→/.test(words) && !/\b(box|Walk to|min away|to spare)/.test(words));
       ok(`nothing the journey says is missing from the table (${misses.slice(0, 4).join(' | ')})`, !misses.length);
       ok('no page or network errors (Finnish)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
@@ -639,7 +645,7 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`${lang}: the long shift is listed and open once MORNING is done (${row?.text})`, row?.open && (lang === 'en' ? /LONG.*∞/.test(row.text) : /PITKÄ.*∞/.test(row.text)));
       await page.goto(`${base}/toko-move/?run=long&seed=7&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
       const goal = await page.evaluate(() => document.getElementById('titleGoal')?.textContent || '');
-      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Jobs keep coming until 10:00\. Three late drops and it is over\. Stars at 5, 11, 17 jobs\.$/.test(goal) : /^Keikkoja tulee kello 10\.00 asti\. Kolme myöhästymistä.*Tähdet: 5, 11, 17 keikkaa\.$/.test(goal));
+      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Boxes keep coming until 10:00\. Three late ones and it is over\. Stars at 5, 11, 17 boxes\.$/.test(goal) : /^Laatikoita tulee kello 10\.00 asti\. .*Tähdet: 5, 11 ja 17 laatikkoa\.$/.test(goal));
       if (lang === 'en') {
         await begin(page);
         let done = 0; for (let i = 0; i < 160 && done < 2; i++) { const t = await look(page); if (t.end) break;
@@ -658,12 +664,12 @@ server.listen(0, '127.0.0.1', async () => {
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=long&seed=${seedFor('longOne')}`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
-      const seen = await playOut(page, { maxSteps: 400 });
+      const seen = await playOut(page, { maxSteps: 600, pick: s => ['plan', 'fork', 'route'].includes(s.kind) ? s.buttons.length - 1 : 0 });
       const end = await page.evaluate(() => ({ t: document.getElementById('endTitle').textContent, stars: document.querySelector('.runStars')?.textContent || '', opened: [...document.querySelectorAll('.runOpened')].map(e => e.textContent),
         grid: document.querySelector('#endStats .dailyGrid')?.textContent || '', btn: document.getElementById('shareLong')?.textContent || '', text: window.__tm3.result?.text || '', gained: window.__tm3.result?.gained || [] }));
-      ok(`the long shift ends on its jobs and its stars (${end.t} ${end.stars})`, seen.end && end.t === '5 JOBS' && end.stars === '★☆☆');
+      ok(`the long shift ends on its jobs and its stars (${end.t} ${end.stars})`, seen.end && end.t === '5 BOXES' && end.stars === '★☆☆');
       ok(`its first star opens two trade-offs for every draft after it (${end.opened.join(' | ')})`, end.gained.join() === 'thermos,charm' && end.opened.includes('A NEW PERK: A THERMOS') && end.opened.includes('A NEW PERK: CHARM'));
-      ok(`and the result is a line to send (${end.text.split('\n').slice(0, 2).join(' / ')})`, /^Toko Move · The Long Shift · 5 jobs ★☆☆\n[🟩🟨]{5} · €\d+/u.test(end.text) && end.btn === 'COPY THE RESULT' && /^[🟩🟨]{5}$/u.test(end.grid));
+      ok(`and the result is a line to send (${end.text.split('\n').slice(0, 2).join(' / ')})`, /^Toko Move · The Long Shift · 5 boxes ★☆☆\n[🟩🟨]{5} · €\d+/u.test(end.text) && end.btn === 'COPY THE RESULT' && /^[🟩🟨]{5}$/u.test(end.grid));
       await page.goto(`${base}/toko-move/?run=easy&seed=3`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
       const pool = await page.evaluate(() => window.__tm3.state().run.perkPool);
@@ -676,12 +682,13 @@ server.listen(0, '127.0.0.1', async () => {
     if (mine()) for (const [lang, want] of [['en', 'HELSINKI FESTIVAL · TIPS +€2 · FULLER TRAMS · DROPS EAST OF THE BRIDGE'], ['fi', 'HELSINGIN JUHLAVIIKOT · TIPIT +2 € · TÄYDEMMÄT RATIKAT · KOHTEET SILLAN ITÄPUOLELLA']]) {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=7&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
-      await begin(page);
-      const at = await page.evaluate(() => document.querySelector('#v3panel .evAt')?.textContent || '');
-      ok(`${lang}: the first card says what kind of day it is (${at})`, at === want);
+      await page.tap('#play'); await page.waitForTimeout(700);
+      const at = await page.evaluate(() => (document.querySelector('#v3panel .wxDay')?.innerText || '').toUpperCase());
+      ok(`${lang}: the shift opens on what kind of day it is, with its weather (${at})`, at === want);
+      await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 }); await page.waitForTimeout(450);
       await page.tap('#v3panel .eventOpt[data-i="0"]'); await page.waitForTimeout(400);
-      let later = ''; for (let i = 0; i < 12 && !later; i++) { const t = await look(page); if (t.end) break; later = await page.evaluate(() => /FESTIVAL|JUHLAVIIKOT/.test(document.querySelector('#v3panel .evAt')?.textContent || '') ? 'again' : ''); if (t.buttons.length && !t.busy) await page.tap('#v3panel .eventOpt[data-i="0"]').catch(() => {}); await page.waitForTimeout(300); }
-      ok(`${lang}: and only the first`, !later);
+      let later = ''; for (let i = 0; i < 12 && !later; i++) { const t = await look(page); if (t.end) break; later = await page.evaluate(() => /FESTIVAL|JUHLAVIIKOT/.test(document.querySelector('#v3panel')?.textContent || '') ? 'again' : ''); if (t.buttons.length && !t.busy) await page.tap('#v3panel .eventOpt[data-i="0"]').catch(() => {}); await page.waitForTimeout(300); }
+      ok(`${lang}: and never on a card`, !later);
       ok(`no page or network errors (the day, ${lang})`, !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -692,17 +699,18 @@ server.listen(0, '127.0.0.1', async () => {
       const ctx = await browser.newContext({ ...PHONE, reducedMotion: calm ? 'reduce' : 'no-preference' }), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=easy&seed=7`, { waitUntil: 'load' }); await ready(page);
       const title = await page.evaluate(() => getComputedStyle(document.getElementById('title')).animationName);
-      await begin(page);
-      const first = await page.evaluate(() => ({ opts: [...document.querySelectorAll('#v3panel .eventOpt')].map(b => { const c = getComputedStyle(b); return [c.animationName, parseFloat(c.animationDelay)]; }), day: getComputedStyle(document.querySelector('#v3panel .evAt')).animationName }));
+      await page.tap('#play'); const day = await page.waitForSelector('#v3panel .wxDay', { timeout: 15000 }).then(e => e.evaluate(x => getComputedStyle(x).animationName));
+      await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
+      const first = await page.evaluate(() => ({ opts: [...document.querySelectorAll('#v3panel .eventOpt')].map(b => { const c = getComputedStyle(b); return [c.animationName, parseFloat(c.animationDelay)]; }) }));
       let moment = null;
       const seen = await playOut(page, { maxSteps: 400, onStep: async () => { if (!moment) moment = await page.evaluate(() => document.getElementById('v3').classList.contains('moment') ? getComputedStyle(document.getElementById('v3frame')).animationName : null); } });
       const stars = await page.evaluate(() => { const e = document.querySelector('.runStars'); return e ? { n: e.querySelectorAll('.st').length, text: e.textContent, anim: getComputedStyle(e.querySelector('.st')).animationName } : null; });
       if (!calm) {
         ok(`a moment keeps drifting in on the courier after its push (${moment})`, /v3push/.test(moment || '') && /v3breathe/.test(moment || ''));
         ok(`a card's buttons come in one after another (${first.opts.map(o => o.join(' ')).join(' · ')})`, first.opts.length === 3 && first.opts.every(o => o[0] === 'v3opt') && first.opts[0][1] < first.opts[1][1] && first.opts[1][1] < first.opts[2][1]);
-        ok(`the day's line is drawn in (${first.day}), and the title's picture drifts (${title})`, first.day === 'v3day' && title === 'v3title');
+        ok(`the day's line is drawn in (${day}), and the title's picture drifts (${title})`, day === 'v3day' && title === 'v3title');
         ok(`the end card's stars land one at a time, and still read as stars (${stars?.text})`, seen.end && stars?.n === 3 && /^[★☆]{3}$/.test(stars.text) && stars.anim === 'v3star');
-      } else ok(`with reduced motion asked for, none of it runs (${[moment, first.opts[0]?.[0], first.day, title, stars?.anim].join(' ')})`, [moment, first.opts[0]?.[0], first.day, title, stars?.anim].every(a => a === 'none') && seen.end);
+      } else ok(`with reduced motion asked for, none of it runs (${[moment, first.opts[0]?.[0], day, title, stars?.anim].join(' ')})`, [moment, first.opts[0]?.[0], day, title, stars?.anim].every(a => a === 'none') && seen.end);
       ok(`no page or network errors (motion${calm ? ', calm' : ''})`, !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }

@@ -48,11 +48,11 @@ export const MISSION_CALLBACKS = { wallet: MISSION_CARDS.wallet2 };
 // rather than a choice (a first cut dealt four, and lost most runs to them).
 export const MISSIONS = [
   { id: 'aino', name: 'AINO\'S MORNING', glyph: '✿', start: 'lasipalatsi', title: 'Three errands for one lady',
-    blurb: 'Flowers to the Opera, a reply across town, and a cake for the station. She will remember who helped.',
+    blurb: 'Flowers to the Opera, a reply across town, and a hat for the station. She will remember who helped.',
     steps: [
       { to: ['ooppera'], cargo: 'fragile', brief: 'Flowers from Lasipalatsi, for a friend at the Opera.', cards: ['granny'] },
       { to: ['kamppi', 'eira'], cargo: 'documents', brief: 'Her friend writes back. A letter for {stop}.', cards: ['map', 'busker'] },
-      { to: ['rautatientori'], cargo: 'fresh food', brief: 'The last errand: a cake for the station café.', cards: ['gull', 'swedish', 'puffy'] },
+      { to: ['rautatientori'], cargo: 'fragile', brief: 'The last errand: a hat box for the station master.', cards: ['gull', 'swedish', 'puffy'] },
     ] },
   { id: 'wallet', name: 'LOST AND FOUND', glyph: '◈', start: 'kauppatori', title: 'The harbour, the island, the station',
     blurb: 'Programmes to Katajanokka, post for the ferries, and something on a bench that is not yours.',
@@ -67,12 +67,12 @@ export const MISSIONS = [
       { to: ['kalasatama'], cargo: 'equipment', brief: 'Tools for the site at Kalasatama. Transit only: it is heavy.', cards: ['busker', 'swedish', 'puffy'] },
       { fork: [{ to: ['arabia'], cargo: 'fragile', brief: 'A vase for the gallery at Arabia. Mind the corners.', cards: ['sauna', 'map'] },
                { to: ['sornainen'], cargo: 'parts', brief: 'A spare part for the market hall\'s lift at Sörnäinen.', cards: ['busker', 'swedish'] }] },
-      { to: ['hakaniemi', 'kallionkirkko'], cargo: 'market goods', brief: 'Back to {stop} before the market shuts.', cards: ['gull', 'busker'] },
+      { to: ['hakaniemi', 'kallionkirkko'], cargo: 'parts', brief: 'Back to {stop} before the market shuts.', cards: ['gull', 'busker'] },
     ] },
   { id: 'harbour', name: 'THE HARBOUR ROUND', glyph: '⚓', start: 'olympiaterminaali', title: 'Quay to quay, and the canal',
     blurb: 'The ferries\' post, a crate along the shore, and a delivery to the canal.',
     steps: [
-      { to: ['kauppatori'], cargo: 'fresh food', brief: 'Fish for the market hall, from the ferry.', cards: ['gull', 'swedish'] },
+      { to: ['kauppatori'], cargo: 'parts', brief: 'A box from the ferry, for the market hall.', cards: ['gull', 'swedish'] },
       { to: ['lansiterminaali', 'hietalahti'], cargo: 'parts', brief: 'A crate along the shore to {stop}.', cards: ['map', 'sauna', 'puffy'] },
       { to: ['ruoholahti'], cargo: 'documents', brief: 'Drawings for the office by the canal at Ruoholahti.', cards: ['spruce2', 'busker', 'wallet'] },
     ] },
@@ -86,9 +86,9 @@ export const MISSIONS = [
                { to: ['hakaniemi', 'sornainen'], cargo: 'parts', brief: 'A box of parts for the market at {stop}. No hurry.', cards: ['busker', 'sauna'] }] },
     ] },
   { id: 'lasttram', name: 'THE LAST TRAM', glyph: '☾', start: 'rautatientori', base: 'night', deadline: 1.1, skies: ['clear', 'fog'], title: 'Three errands after eleven',
-    blurb: 'Kebabs for Kallio, a contract before midnight, and something that hums. Half the trams, and one with no number.',
+    blurb: 'Records for Kallio, a contract before midnight, and something that hums. Half the trams, and one with no number.',
     steps: [
-      { to: ['kallionkirkko', 'sornainen'], cargo: 'hot food', brief: 'Late kebabs for a flat in {stop}. They are getting cold.', cards: ['ghost', 'karaoke'] },
+      { to: ['kallionkirkko', 'sornainen'], cargo: 'fragile', brief: 'Records for a party in {stop}. They are down to one song.', cards: ['ghost', 'karaoke'] },
       { to: ['kamppi', 'ooppera'], cargo: 'documents', brief: 'A contract that must be signed before midnight, at {stop}.', cards: ['humming', 'reindeer'] },
       { fork: [{ to: ['eira'], cargo: 'fragile', brief: 'Something that hums, for a villa in Eira. Do not open it.', cards: ['ghost', 'karaoke'] },
                { to: ['katajanokka'], cargo: 'documents', brief: 'An envelope for the night ferry at Katajanokka.', cards: ['humming', 'reindeer'] }] },

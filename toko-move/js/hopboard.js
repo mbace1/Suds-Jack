@@ -56,6 +56,9 @@ const M_PER_DEG = 111320;
 const nearestIndex = (path, p) => { let bi = 0, bd = Infinity; for (let i = 0; i < path.length; i++) { const dy = path[i][0] - p.lat, dx = (path[i][1] - p.lon) * kxAt(p.lat), d = dy * dy + dx * dx; if (d < bd) { bd = d; bi = i; } } return bi; };
 const mix = (a, b, k) => { const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), A = h(a), B = h(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
 
+// a path moved sideways by `o` px, corners kept
+function beside(pts, o) { if (!o || pts.length < 2) return pts; const seg = pts.slice(1).map((q, i) => { const x = q.x - pts[i].x, y = q.y - pts[i].y, l = Math.hypot(x, y) || 1; return { x: -y / l, y: x / l }; });
+  return pts.map((q, i) => { const a = seg[Math.max(0, i - 1)], b = seg[Math.min(seg.length - 1, i)], x = a.x + b.x, y = a.y + b.y, l = Math.hypot(x, y) || 1; return { ...q, x: q.x + x / l * o, y: q.y + y / l * o }; }); }
 export class HopBoard {
   constructor(canvas, { pack, water = null, skin, net, ground = null, detail = true }) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.skin = skin; this.net = net; this.ground = ground; this.detail = detail;
@@ -68,6 +71,19 @@ export class HopBoard {
     this.streets = detail && ground ? [...ground.streetsFor('stop'), ...ground.corridorsFor('stop')] : [];
     this.base = null; this.baseCam = null; this.baseWhat = ''; this.hold = false;
   }
+  // where a stop is on the canvas now, px
+  xy(id) { const p = this.net.nodes.get(id); return this.fit(p.lat, p.lon); }
+  // a way on offer is one hop or a whole trip of them (v6.0): its hops, each with the place it starts from
+  hopsOf(p, from) { if (!p.hops) return [{ ...p, from }]; let at = from; return p.hops.map(h => { const x = { ...h, from: at }; at = h.to; return x; }); }
+  // the camera that fits these points into the part of the canvas a card leaves free (CSS px off each side)
+  cameraIn(points, { top = 0, bottom = 0, left = 0, right = 0 } = {}) {
+    const d = this.d || 1, W = this.canvas.width, H = this.canvas.height, w = Math.max(60, W - (left + right) * d), h = Math.max(60, H - (top + bottom) * d);
+    const la = points.map(p => p.lat), lo = points.map(p => p.lon * KX), s = Math.min(...la), n = Math.max(...la), a = Math.min(...lo), b = Math.max(...lo);
+    const sc = Math.min(w / Math.max(.007, (b - a) * 1.12), h / Math.max(.004, (n - s) * 1.12)), cx = (a + b) / 2 - ((left - right) * d / 2) / sc, cy = (s + n) / 2;
+    return { cx, cy, sc, up: (bottom - top) * d / 2 };
+  }
+  // every point the ways on offer pass
+  waysPoints(at, ways) { return ways.flatMap(w => this.hopsOf(w, at)).flatMap(h => this.hopPath(h)).map(([lat, lon]) => ({ lat, lon })); }
   resize() { const d = Math.min(2, globalThis.devicePixelRatio || 1), r = this.canvas.getBoundingClientRect();
     this.d = d; this.canvas.width = Math.max(1, Math.round(r.width * d)); this.canvas.height = Math.max(1, Math.round(r.height * d)); }
   // The camera that fits these points (with padding) into the canvas.
@@ -93,15 +109,15 @@ export class HopBoard {
   frame(points, lift = true, pad = [1.8, 2.2]) { return this.use(this.camera(points, lift, pad)); }
   // what a draw frames when it is not told where to look
   pointsOf({ at, hop = null, dest = null, previews = [], side = null }) { const n = id => this.net.nodes.get(id);
-    return [n(hop ? hop.from : at), hop && n(hop.to), dest && n(dest), side && n(side.to), ...previews.map(p => n(p.to))].filter(Boolean); }
+    return [n(hop ? hop.from : at), hop && n(hop.to), dest && n(dest), side && n(side.to), ...previews.flatMap(p => (p.hops || [p]).map(h => n(h.to)))].filter(Boolean); }
   // where the courier is at t along a hop: [lon × KX, lat]
   spot(hop, t) { const r = alongPath(this.hopPath(hop).map(([lat, lon]) => ({ x: lon * KX, y: lat })), t); return r.p; }
   // the same picture another canvas is showing, seen from this one: its camera, moved to where it stands on the screen
   camOf(other, box, d = this.d || 1) { const c = other.cam, W = this.canvas.width, H = this.canvas.height; if (!c) return null;
     return { cx: c.cx - ((box.x + box.w / 2) * d - W / 2) / c.sc, cy: c.cy - (c.up - (box.y + box.h / 2) * d + H / 2) / c.sc, sc: c.sc, up: 0 }; }
   what({ focus, halted, named }) { const held = halted ? this.transit.layers.filter(l => halted(l)).map(l => l.id).join() : ''; return `${this.skin.id}|${[...focus].join()}|${held}|${[...named.keys()].join()}`; }
-  parts({ at, hop = null, dest = null, halted = null, previews = [], labels = true, side = null }) { const n = id => this.net.nodes.get(id), ids = labels ? [hop ? hop.from : at, hop?.to, dest, side?.to, ...previews.map(p => p.to)].filter(id => id && n(id)) : [];
-    return { focus: new Set([hop?.line?.sourceId, ...previews.map(p => p.line?.sourceId)].filter(Boolean)), halted, named: new Map(ids.map(id => [id, n(id)])) }; }
+  parts({ at, hop = null, dest = null, halted = null, previews = [], labels = true, side = null }) { const n = id => this.net.nodes.get(id), ids = labels ? [hop ? hop.from : at, hop?.to, dest, side?.to, ...previews.flatMap(p => p.hops ? p.hops.map(h => h.to) : [p.to])].filter(id => id && n(id)) : [];
+    return { focus: new Set([hop?.line?.sourceId, ...previews.flatMap(p => (p.hops || [p]).map(h => h.line?.sourceId))].filter(Boolean)), halted, named: new Map(ids.map(id => [id, n(id)])) }; }
   // One base for a whole move: over every view the camera will have (each may be clipped to a part of the
   // canvas), as sharp as the closest of them, within a budget of pixels. The draws that follow `hold` it.
   prepare(views, opts) {
@@ -134,9 +150,11 @@ export class HopBoard {
     ctx.save(); ctx.clearRect(0, 0, W, H); this.ground_(parts);
     if (sn && dn) this.drawWays(ctx, fit, from, sn, dn, side);
     // the offers: each hop's own path, heavy, in its line's ink (a walk dashed)
-    for (const p of previews) { const pts = this.hopPath({ ...p, from: from.id }).map(([lat, lon]) => fit(lat, lon)), ink = p.kind === 'ride' ? this.inkOf(p) : skin.label;
+    // ways that share a street run side by side on it, as lines do on a transit map
+    const rides = previews.filter(p => p.hops?.some(h => h.kind === 'ride')), lane = p => (rides.length > 1 && rides.includes(p) ? (rides.indexOf(p) - (rides.length - 1) / 2) * 7.5 * d : 0);
+    for (const [p, off] of [...previews].reverse().flatMap(p => this.hopsOf(p, from.id).map(h => [h, h.kind === 'ride' ? lane(p) : 0]))) { const pts = beside(this.hopPath(p).map(([lat, lon]) => fit(lat, lon)), off), ink = p.kind === 'ride' ? this.inkOf(p) : skin.label;
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; trace(ctx, pts);
-      ctx.strokeStyle = skin.paper; ctx.lineWidth = 11 * d; ctx.stroke(); ctx.strokeStyle = ink; ctx.lineWidth = 7 * d; if (p.kind !== 'ride') ctx.setLineDash([7 * d, 6 * d]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = skin.paper; ctx.lineWidth = 11 * d; ctx.stroke(); ctx.strokeStyle = ink; ctx.lineWidth = 7 * d; if (p.kind !== 'ride') ctx.setLineDash(p.kind === 'walk' ? [1 * d, 9 * d] : [9 * d, 9 * d]); ctx.stroke(); ctx.setLineDash([]);
       const e = pts[pts.length - 1]; ctx.beginPath(); ctx.arc(e.x, e.y, 7 * d, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 3.5 * d; ctx.strokeStyle = ink; ctx.stroke(); ctx.restore(); }
     // the hop: solid behind the courier, faint ahead — the line you are on
     let pos = fit(from.lat, from.lon), ang = 0;

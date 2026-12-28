@@ -1,5 +1,14 @@
 # Toko Move — roadmap after v2.36
 
+## THE FOUR STEPS — v6.0, 2026-12-28
+
+Pick a box, choose the way, something happens, the place and the door (DESIGN.md §3). Next, in order:
+
+1. The owner's yes to the twelve places in PR #769 (`?places`), then `ON = true` in `js/places.js`.
+2. Eight more places, six painted boxes (their names go in `PAINTED`, `js/box-art.js`) and the walk.
+3. Doors of NIGHT's own: the same twelve people, told differently after eleven.
+4. The bag on the long shift and the daily.
+
 ## THE BIG UPGRADES — proposed 2026-12-23, step 0 started the same day
 
 Owner: *"Look at all latest versions and make a plan for big upgrades."* Six
@@ -127,6 +136,11 @@ pictures of the pitch). My choices, which the owner can still turn over:
 5. HARD may be sunny, and spring counts as summer: **yes**.
 6. The Long Shift is the one run allowed past five minutes: **yes**.
 7. The itch page no longer says "no mature content" but "comic horror and drug references on the NIGHT run: no blood": **yes** (*"sure"*, 2026-12-25).
+
+Said 2026-12-26 (on v5.2), and built in v6.0: a stop that says where you are, one clear loop of
+mystery boxes, and food only on HARD LIFE. Next from it: the painted places and the twelve people
+at the doors, when PR #769's art arrives; the bag on the long shift and the daily; then the phone
+test with 5 to 10 people.
 
 Answered 2026-12-24:
 

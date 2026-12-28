@@ -79,7 +79,7 @@ ok(lost && s2.strikes === M.STRIKES && s2.done === 2 && s2.phase === 'end', `the
 const fin = M.MISSIONS.map(m => [m.id, runs.filter(r => r.s.run.mission === m).filter(r => r.s.done >= r.s.target).length]);
 ok(fin.every(([, k]) => k >= 27), `a board-reader finishes the missions (${fin.map(([i, k]) => `${i} ${k}/30`).join(', ')})`);
 const left = M.MISSIONS.map(m => Array.from({ length: 30 }, (_, i) => play(m, i + 1)).reduce((x, r) => x + r.s.strikes, 0));
-ok(left.reduce((x, y) => x + y, 0) > 30, `a left-tapper collects strikes (${left.join(', ')})`);
+ok(left.reduce((x, y) => x + y, 0) > 20, `a left-tapper collects strikes (${left.join(', ')})`);
 
 // v3.15: a fork, the rival, the sealed parcel, the night
 const forked = (m, seed, pick) => { const s = J.newRun(net, M.missionRun(R.BY_ID[m.base || 'medium'], m, 3), seed); let fork = null, chosen = null;

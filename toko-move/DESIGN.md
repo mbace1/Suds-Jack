@@ -45,6 +45,17 @@ Toko Move is a **Helsinki courier roguelike** on the **real HSL tram and metro n
 
 Pick up work → move through the network → meet people/events → choose (often a side temptation) → deliver or pay the cost → next job until the run clears or strikes out.
 
+**The four steps (v6.0, approved by the owner 27 Dec 2026).** Every box is the same four, one question each, and each has its own kind of picture:
+
+| step | the question | the picture |
+|---|---|---|
+| 1 · Pick a box | which of these three? | the app: the box itself, where, how long, how much |
+| 2 · Choose the way | how do you get there? once, to the door | the map, the whole screen |
+| 3 · Something happens | one thing, what do you do? | where you are: the tram, the metro, on foot, the stop |
+| 4 · The place and the door | a thing, the money, or their story? | one whole painting of that place |
+
+*"Before you go"* packs one thing, once; the last box has a rule of its own. NIGHT uses the same four. New content is a new box, event, place or person, never a fifth step.
+
 Runs are **fresh shifts** with seeded decks, not fixed puzzles. Completing a ladder rung unlocks the next.
 
 ---
@@ -81,6 +92,16 @@ Night is a **darker hardcore mode**, not a branching moral system.
 ACT1 already calls Night "scary, very risky" and allows sells that hint at contents. This doc **names the endgame of that hint**.
 
 ---
+
+### The box (LOCKED 26 Dec 2026)
+
+The owner, on v5.2: *"The art and screens look great, so does the UI."* Then:
+
+- **A location screen.** *"A generic tram stop with a visible landmark from that location to show that you're in a different spot."* *v6.0 says the place's name in large letters on arrival. Flat landmarks set behind the painted street were tried and refused ("these make zero sense"): a place is one whole painting, from one angle. They are ordered in PR #769.*
+- **It must be clear.** *"The UI instructions aren't always that clear. It's hard to understand what I'm doing or choosing."* *Built in v6.0: the four steps in §3, whole words on the buttons.*
+- **Mystery boxes with time limits, as a roguelike.** *"It's also a lot about what can happen while traveling the city, sometimes the recipients give things or tell you more."* *Built in v6.0 (`js/boxes.js`).*
+- **Food delivery is HARD LIFE's**, *"where we play Wolt drivers on scooters"*. No other run carries food. (The app in the game stays our own, VIE.)
+- **Night is about mystery and addicts.** Unchanged since v4.5.
 
 ## 6. Failure and side tracks (LOCKED)
 

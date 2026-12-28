@@ -54,7 +54,7 @@ const mem = () => { const m = {}; return { getItem: k => m[k] ?? null, setItem: 
   ok(Object.keys(A.TIPS).every(k => ['cold', 'zombies'].includes(k) || tips.has(k)), `every rule has its moment (the cold is HARD LIFE’s, parked; the zombies’ is below): ${[...tips].join(', ')}`); }
 { const said = [], told = {}; play(J, net, withDetours(BY_ID.night), 42001, 'careful', { memory: { runs: 6, ticket: 2, dispatch: 4, secrets: { order: 5 } }, watch: (c, st) => { const t = A.tipFor(st, c, told); if (t) { told[t.id] = 1; said.push(t.id); } } });
   ok(said.indexOf('zombies') > said.indexOf('way') && said.indexOf('way') >= 0, `NIGHT with the box open: the zombies are explained once, after how a way is read (${said.join(', ')})`); }
-{ const s = J.newRun(net, BY_ID.medium, 77), c = J.card(net, s); ok(c.options[1].label === 'Skip it' && c.options[1].stakes.sure[0] === '−0.1 ★', 'a skip says what it costs');
+{ const s = J.newRun(net, BY_ID.medium, 77), c = J.card(net, s); ok(c.options[1].label === 'Ask for another' && c.options[1].stakes.sure[0] === '−0.1 ★', 'asking for another says what it costs');
   J.choose(net, s, 1); ok(s.skips === 1 && A.showRating(A.ratingOf(s)) === '4.9' && s.clock === J.REROLL_S, 'and costs that: a minute and a tenth of a star');
   ok(A.NOTES.skipped.some(([e]) => e === A.noteFor(s, J.card(net, s))) || J.card(net, s).fork, 'which it mentions'); }
 

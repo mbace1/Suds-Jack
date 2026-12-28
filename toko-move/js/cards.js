@@ -32,6 +32,7 @@
 //
 // Pure data: test/journey.mjs reads every card.
 
+import { MORE_INSIDE } from './boxes.js?v=1';
 export const ODDS = { usually: 0.75, maybe: 0.5, 'long shot': 0.25 };
 
 export const CARDS = [
@@ -70,7 +71,7 @@ export const CARDS = [
     options: [{ label: 'Stay for the chorus', time: 30, pay: 1.1, say: 'You hum it for the rest of the shift.' },
       { label: 'Drop a coin and go', time: 0, cash: -2, say: 'Two euros. Cheaper than therapy.' }] },
   { id: 'inspector', tone: ['fun', 'risky'], where: 'aboard', mood: 'notice', text: 'Ticket inspection. Your phone is on 2%.',
-    options: [{ label: 'Wave the documents', needs: 'documents', time: 0, pay: 1.1, say: 'The documents look terribly official. You are waved through.' },
+    options: [{ label: 'Wave the flat box', needs: 'documents', time: 0, pay: 1.1, say: 'A flat box looks terribly official. You are waved through.' },
       { label: 'Show the app', time: 20, risk: { odds: 'usually', win: { say: 'It opens. Barely. Waved on.' }, lose: { cash: -80, say: 'The phone dies. An €80 fine. The inspector is sorry. Not very.' } } },
       { label: 'Get off before they reach you', time: 120, say: 'You walk the last stop with great dignity.' }] },
   { id: 'dog', tone: ['fun'], where: 'stop', weather: ['rain'], mood: 'opportunity', text: 'A dog in a tiny yellow raincoat is walking itself to work.',
@@ -204,6 +205,8 @@ export const CONTENTS = {
   'fresh food': ['a whole salmon, looking at you', 'forty grams of saffron', 'a bucket of lingonberries', 'new potatoes, very new'],
   'market goods': ['a reindeer pelt', 'a hat made of felt and regret', 'a sack of rye flour', 'a hand-knitted tram cosy'],
 };
+// (v6.0) a few more, with the clue on the outside of each (boxes.js)
+for (const [k, list] of Object.entries(MORE_INSIDE)) CONTENTS[k].push(...list.map(x => x[0]));
 
 // The trams, by rarity (signed off: look only — "all of them behave the same,
 // just look different. Museum quality trams are super rare, but there are
