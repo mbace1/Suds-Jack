@@ -23,22 +23,22 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=96';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=97';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=96';
-import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=96';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=96';
-import { getLayerTexture } from './assets.js?v=96';
-import { buildGroundworksDressing } from './world1-dressing.js?v=96';
-import { buildPipeworksDressing } from './world2-dressing.js?v=96';
-import { craftMat, craftBox } from './craft.js?v=96';
-import { placeScenery } from './scenery.js?v=96';
-import { Street, crowded } from './street.js?v=96';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=96';
-import { applyMood, buildLamp, flicker } from './light.js?v=96';
-import { hangings } from './paper.js?v=96';
-import { AHEAD, frontRow, overhead } from './front.js?v=96';
-import { stepBack } from './quiet.js?v=96';
+import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=97';
+import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=97';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=97';
+import { getLayerTexture } from './assets.js?v=97';
+import { buildGroundworksDressing } from './world1-dressing.js?v=97';
+import { buildPipeworksDressing } from './world2-dressing.js?v=97';
+import { craftMat, craftBox } from './craft.js?v=97';
+import { placeScenery } from './scenery.js?v=97';
+import { Street, crowded } from './street.js?v=97';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=97';
+import { applyMood, buildLamp, flicker } from './light.js?v=97';
+import { hangings } from './paper.js?v=97';
+import { AHEAD, frontRow, overhead } from './front.js?v=97';
+import { stepBack } from './quiet.js?v=97';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -748,8 +748,8 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     // itself: a mirrored join is a join nobody sees.
     const again = (m) => { const q = m.clone(); q.customDepthMaterial = m.customDepthMaterial; q.scale.x *= -1; q.position.x = 2 * rect.x1 - m.position.x; m.parent.add(q); return q; };
     const more = planes.map(again), moreClear = clear.map(again);
-    // the nearest one moves with the level, so it runs out first: its first half once more, the right way round
-    if (name === 'near') {
+    // the two nearest move with the level the most, so they run out first: their first half once more, the right way round
+    if (name === 'near' || name === 'mid') {
       const on = (m) => { const q = m.clone(); q.customDepthMaterial = m.customDepthMaterial; q.position.x += 2 * (rect.x1 - rect.x0); m.parent.add(q); return q; };
       more.push(on(planes[0])); if (clear[0]) moreClear.push(on(clear[0]));
     }
