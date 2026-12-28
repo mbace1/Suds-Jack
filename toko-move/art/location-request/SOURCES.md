@@ -106,3 +106,26 @@ All four are original stylized illustration plates, not exact photographic traci
 - [City Market Square profile](https://tpr.hel.fi/TPRalusta/en/notification/info/734/), [City street market site plan](https://www.hel.fi/static/kymp/luvat-ja-tilat/liikkuva-myynti/liikkuva-myynti-kartta-eng.pdf#page=13), [Hall profile](https://tpr.hel.fi/TPRalusta/notification/info/2203/): flea market, Bulevardi end, defined square boundaries and outdoor terrace.
 - [Modern hall facade photo](https://toimitilat.kauppalehti.fi/Description/258033048) and [market square photographs](https://commons.wikimedia.org/wiki/Category:Hietalahdentori): pale green pitched roof, brick-and-cream tall pointed windows, tables and clothes racks. HSL GTFS Dec 23: 1040441/1050432 (60.162583/60.162237,24.931835/24.931177).
 - Interior of open flea market, aisle leads to market hall doors; road/rail around square not invented between stalls. Kaarlo has paint-stained hands and apron. Hall distinct from Hakaniemi.
+
+## 28 Dec batch 4 — Sörnäinen, Pasila, Fair Centre, Meilahti
+
+### Sörnäinen / Urho
+- [Suvilahti cultural centre official site](https://www.suvilahti.fi/en/info) and [gasworks history](https://www.suvilahti.fi/en/info/history): two landmark gasholders in steel and brick, restored brick one and service courtyard.
+- [Street-level photo, Industrial Heritage Route](https://teollisuusperintoreitti.fi/en/suvilahden-kulttuurikeskus-en/): open steel rings, diagonal bracing/spiral stair, refurbished cream-buff brick gasholder behind, yellow industrial buildings, yard. Illustrated from visual context rather than copying the photograph.
+- Repo HSL GTFS Dec 23 Sörnäinen (M) tram stops 1113435 (60.186578,24.961262), 1121436 (60.187941,24.963203), 1121437 (60.187655,24.960642). Arrival is the pedestrian courtyard at Suvilahti after walking from the stop, not the station or platform. No surface metro or fake tram in yard; continuous paved approach.
+
+### Pasila / Oona
+- [Tripla official arrival guide](https://malloftripla.fi/en/arrival): tram and bus stops south of station, on Pasilansilta / station square.
+- [Infrastructure project station photograph](https://metrotaifun.com/automatic_solid_waste_collection_system/en/references/selected-references/633-tripla-in-finland.html), [Pasilan asema-aukio 2022 photograph](https://commons.wikimedia.org/wiki/File:Mushroom_shelters_of_Pasilan_asema-aukio_square_in_Keski-Pasila,_Helsinki,_Finland,_2022_May.jpg): real white mushroom canopies, white grid office block, glass shelter, adjacent tracks and pavement. Actual corridor runs across entire frame, parallel to station; no rail dead end. Characters stand on separate near-side pavement.
+- Repo HSL GTFS Dec 23 Pasilan asema 1174410 (60.198067,24.933793), 1174411 (60.197999,24.933876).
+
+### Messukeskus / Seppo
+- [Official arrival guide](https://www.messukeskus.com/en/for-visitors/how-to-find-us/?lang=en) and [official south entrance address](https://ruokamessut.messukeskus.com/en/info/): Messuaukio 1.
+- [Venue release and exterior photo](https://www.sttinfo.fi/tiedote/71043298/helsinki-expo-and-convention-centre-invests-heavily-in-its-services?lang=fi): actual round glass façade, dark curved entrance canopy and red band, paved public square. Blank red band retains distinctive color without signage. Pedestrian avenue through forecourt; no rails or vehicle crossing in the square. Seppo has dark socks, no shoes.
+- Repo HSL GTFS Dec 23 Messukeskus 1173433 (60.201422,24.936709).
+
+### Meilahti / Tuomas
+- [HUS Tower Hospital exterior photograph](https://www.hus.fi/en/patient/hospitals-and-other-units/meilahti-tower-hospital), [arrival guide](https://www.hus.fi/en/patient/hospitals-and-other-units/meilahti-tower-hospital/arriving-meilahti-tower-hospital), [campus map](https://hus-opaste.hus.fi/): tall light-gray tower slab, contemporary glass wing, rock retaining edge and inclined pedestrian access on Haartmaninkatu campus. Depicts a stylized pedestrian approach with railings and landscaped edge, without depicting hospital parking ramp or crossing as a pedestrian path.
+- Repo HSL GTFS Dec 23 Meilahden sairaala 1150434 (60.191232,24.905456), 1150401 (60.190946,24.908497). Actual stop corridor stays outside this shot. 
+
+All four 1024² RGB; compare to approved cast and existing sunny masters. Exact central phone crop x224–800 with lower third card and wide crop y200–776 inspected. Landmarks and both faces remain visible. Illustrated arrival settings rather than survey-accurate maps; no external photos redistributed. No road or crossing terminates at a wall. 
