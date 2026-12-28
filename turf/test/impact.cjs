@@ -18,6 +18,7 @@
 // Run: NODE_PATH=$(npm root -g) node turf/test/impact.cjs
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
+const path = require('node:path');
 
 const BASE = process.env.TURF_BASE_URL || 'http://127.0.0.1:8767';
 let pass = 0;
@@ -113,19 +114,23 @@ async function boot(browser, { reduced = false } = {}) {
     await page.waitForTimeout(400);
     await page.locator(`[data-control="unit-${ATTACKER}"]`).click();
     await page.waitForTimeout(300);
+    // Long enough for the step in and the wind-up before the blow (v46), then the fade.
     const run = await page.evaluate(async () => {
       const out = []; const t0 = performance.now();
       document.querySelector('#targets button').click();
       return await new Promise(res => {
         const tick = () => {
           out.push({ t: performance.now() - t0, ...__turf.anim.impact() });
-          if (performance.now() - t0 < 900) requestAnimationFrame(tick); else res(out);
+          if (performance.now() - t0 < 2400) requestAnimationFrame(tick); else res(out);
         };
         requestAnimationFrame(tick);
       });
     });
     const peakShake = Math.max(...run.map(r => Math.hypot(r.x, r.y)));
     const peakScale = Math.max(...run.map(r => r.scale));
+    // The size of a kill's push is a decision and lives in one table. This gate
+    // used to carry its own copy of the number.
+    const { KILL } = await import(require('node:url').pathToFileURL(path.join(__dirname, '../js/impact.js')).href);
     const frozen = run.filter(r => r.frozen).length;
     const last = run[run.length - 1];
     check('a kill actually shakes the board', () => {
@@ -133,7 +138,7 @@ async function boot(browser, { reduced = false } = {}) {
       assert.ok(peakShake < 30, `peak shake ${peakShake.toFixed(2)}px is the camera falling over`);
     });
     check('a kill punches the zoom, within its tier', () => {
-      assert.ok(peakScale > 1.005 && peakScale <= 1.031, `peak scale ${peakScale}`);
+      assert.ok(peakScale > 1 + KILL.punch / 6 && peakScale <= 1 + KILL.punch + .001, `peak scale ${peakScale}, the table says ${1 + KILL.punch}`);
     });
     check('a kill stops the clock for a beat, and starts it again', () => {
       assert.ok(frozen >= 2, `only ${frozen} frozen frames — the hitstop is not landing`);

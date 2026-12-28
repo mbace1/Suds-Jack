@@ -15,7 +15,7 @@ Fantasy Tactics and Metal Slug Tactics do it.
 A drawing somebody does not have is made from one they do, by tipping it about
 the feet. LEAN says which, so it can be read off and replaced.
 """
-import os, sys
+import json, os, sys
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image
@@ -76,6 +76,11 @@ for id, name in {'deuce': 'beanie-nine', 'otter': 'dread-brown', 'denny': 'flatc
                  'grunt_tanner': 'hood-brown', 'grunt_chain': 'fade-red', 'grunt_hollow': 'hood-grey', 'grunt_beard': 'beanie-beard', 'grunt_track': 'flatcap-blue',
                  'grunt_smoke': 'beanie-bottle', 'grunt_milo': 'hood-can', 'grunt_duffy': 'cap-sweater'}.items():
     f, b = sheet(name); PEOPLE[id] = {'front': {'idle': f}, 'rear': {'idle': b}}
+# Drawings that came back from art-request/ and passed intake.py: these win.
+for id in PEOPLE:
+    book = f'{CAST}/drawn/{id}/drawn.json'
+    if os.path.exists(book):
+        for k, d in json.load(open(book)).items(): row, n = k.split('/'); PEOPLE[id][row][n] = dict(d, flip=False)
 # drawing <- (nearest drawing they have, degrees tipped about the feet; + is forward)
 LEAN = {'run1': ('idle', 9), 'run2': ('idle', 0), 'run3': ('run1', 0), 'run4': ('idle', 0), 'ready': ('idle', 0), 'windup': ('idle', -14), 'contact': ('run1', 16), 'follow': ('contact', 0), 'recover': ('idle', 0),
         'impact': ('idle', -10), 'recoil': ('impact', -8), 'stagger': ('impact', -16), 'buckle': ('stagger', -26), 'down': ('idle', -100)}
@@ -103,6 +108,7 @@ def load(f, turn=0):
     if f['flip']: im = im.transpose(0)
     a = np.array(im); m = biggest(a[..., 3] > 127); a[..., 3] = m * 255
     turn = turn + f.get('turn', 0)
+    if 'at' in f and not turn: return a, *f['at']     # its feet are known, off the pose guide
     ys, xs = np.nonzero(m); foot = ys.max() + 1; lower = xs[ys > foot - (foot - ys.min()) * .25]; cx = (lower.min() + lower.max()) / 2 if turn else xs.mean()
     if turn:
         big = Image.new('RGBA', (900, 900)); big.paste(Image.fromarray(a), (round(450 - cx), 450 - foot))

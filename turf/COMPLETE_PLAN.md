@@ -87,7 +87,7 @@ What it does **not** solve yet, plainly:
   one real art decision; see question 2.
 
 Codex or an artist then *finishes* frames (eyes, trims, highlights) instead of
-inventing them. `CODEX_BRIEF.md` should be rewritten that way before anybody
+inventing them. `CODEX_BRIEF.md` (done: `art-request/`) should be rewritten that way before anybody
 starts on it.
 
 Run it again: `turf/tools/body-probe/run.cjs`.

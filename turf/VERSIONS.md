@@ -18,6 +18,30 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## Next, not released: the fighters move
+
+**The code is here and the drawings are on order.** Twenty-six people have a
+sheet of fifteen drawings, front and back (`js/bodies.js`,
+`art-src/sprites/bodies/`). One of them, Vex, has every drawing made. Six have
+some. The other nineteen stand well and are tipped about their feet for
+everything else. `art-request/` asks for the missing ones: 131 pictures, Reed
+first as a test.
+
+- A step follows its path at a walking pace, a blow gathers before it lands, and
+  the number, the sound and the shove wait for the contact (`js/stage.js`).
+- Only a kill moves the camera in now, and toward the body that fell. The gate
+  reads the size of that push off `js/impact.js`; it used to carry a copy.
+- **The seven finished walks are not good enough to copy.** Each has two steps
+  that are nearly one drawing or legs that swap sides. So the pose guides come
+  from a jointed dummy posed in code (`tools/clips/dummy.py`), right limbs orange
+  and left limbs blue, on the board's own diagonals.
+- `tools/clips/intake.py` checks a picture that comes back and cuts it. Where the
+  feet belong comes from the guide, not the drawing: measured off the ink, a walk
+  bobs and an attack slides.
+
+Still to do before this is a release: the crew stand facing away from the rivals
+when a fight opens, and the phone's opening view should hold every rival.
+
 ## v45 — 2026-09-29
 
 **THE CARDBOARD IS GONE, AND THE BOARD IS DRAWN IN METAL SLUG TACTICS'

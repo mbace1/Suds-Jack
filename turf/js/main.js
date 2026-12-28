@@ -11,7 +11,7 @@ import {
 import { computeLayout, render, toScreen, SUPERSAMPLE, TILE_W, TILE_H, SPRITE_H,
   setFigureLook, getFigureLook, FIGURE_LOOKS } from './render.js?v=32';
 import { createCamera, MIN_TILE_W } from './camera.js?v=5';
-import { createInputHandler } from './input.js?v=23';
+import { createInputHandler } from './input.js?v=24';
 import { createAnimator } from './anim.js?v=11';
 import { BODY_SHEETS } from './bodies.js?v=1';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
