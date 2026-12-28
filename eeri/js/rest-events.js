@@ -1,14 +1,15 @@
 // EERI: the calm stretch, as it looks. The data is js/rest-parts.js.
 // Flowers that open as he passes, each with a note of its own, so that a run through
 // them is a tune; butterflies that go up and settle further on; and somebody at home.
+import { written } from './back.js?v=105';
 import * as THREE from 'three';
-import { mix, PAL } from './palette.js?v=103';
-import { craftMat, craftBox } from './craft.js?v=103';
-import { piece } from './farm-cast.js?v=103';
-import { Person, isFamily } from './family.js?v=103';
-import { rise } from './land-parts.js?v=103';
-import { GROUND } from './parts.js?v=103';
-import { t as tr } from './lang.js?v=103';
+import { mix, PAL } from './palette.js?v=105';
+import { craftMat, craftBox } from './craft.js?v=105';
+import { piece } from './farm-cast.js?v=105';
+import { Person, isFamily } from './family.js?v=105';
+import { rise } from './land-parts.js?v=105';
+import { GROUND } from './parts.js?v=105';
+import { t as tr } from './lang.js?v=105';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o);
 const petals = (r, n, deep = 0.55) => {
@@ -33,13 +34,13 @@ const CAST = {
 const HOME = { family: ['grandpa', 'farmgirl'], field: ['grandma', 'farmgirl'] };
 
 let bubbles = {};
-function bubble(word) {                                                  // a word on a card. He can almost read
+export function bubble(word) {                                                  // a word on a card. He can almost read
   if (!bubbles[word]) {
     const c = document.createElement('canvas'); c.width = 320; c.height = 176; const g = c.getContext('2d');
     g.fillStyle = '#fffaf0'; g.strokeStyle = '#2b2622'; g.lineWidth = 9; g.beginPath(); g.roundRect(10, 10, 300, 122, 40); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(132, 130); g.lineTo(150, 168); g.lineTo(178, 130); g.fill(); g.beginPath(); g.moveTo(132, 131); g.lineTo(150, 166); g.lineTo(178, 131); g.stroke();
     g.fillStyle = '#2b2622'; g.font = '900 84px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(word, 160, 74, 270);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; bubbles[word] = t;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; bubbles[word] = written(t);
   }
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.935).translate(0, 0.46, 0), new THREE.MeshBasicMaterial({ map: bubbles[word], transparent: true, depthWrite: false }));
   m.renderOrder = 4; m.userData.noShadow = true; m.visible = false; return m;
@@ -56,7 +57,7 @@ export class Rest {
     const green = M(night ? '#2f6a62' : '#3f8a3c'), leaf = petals(0.2, 2, 0.05), bud = new THREE.SphereGeometry(0.13, 10, 8);
     this.flowers = [];
     for (let x = def.x0 + 1, k = 0; x < def.x1; x += 1.55 + ((k * 7) % 5) * 0.16, k++) {
-      if ((x > def.at - 1.5 && x < def.at + 3.6) || Math.abs(x - def.at + 2.7) < 0.8) continue;       // not on anybody's toes, nor on the flag
+      if ((x > def.at - 1.5 && x < def.at + 3.6) || Math.abs(x - def.at + 2.7) < 0.8 || Math.abs(x - (def.clear ?? -99)) < 2) continue;       // not on anybody's toes, nor on the flag, nor in front of the machine
       const q = kinds[(k * 2 + (k >> 2)) % 3], f = new THREE.Group(), back = true, head = new THREE.Group();
       const s = craftBox(0.055, q.h, 0.04, green); s.position.y = q.h / 2; f.add(s);
       for (const m of [-1, 1]) { const l = new THREE.Mesh(leaf, green); l.position.set(m * 0.13, q.h * 0.36 + m * 0.05, 0.01); l.rotation.z = m * 0.5; f.add(l); }

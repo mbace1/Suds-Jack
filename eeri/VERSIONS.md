@@ -1,5 +1,36 @@
 # EERI — versions
 
+## v22.0 — The other side
+
+- **Every level has another side.** Once he has been to the end of a level, there is a turntable at the
+  start of it. He jumps on it and the whole picture turns over like a card. Now he runs the other
+  way, behind the set, where all the scenery is bare brown cardboard with the picture pressed
+  through from the front.
+- **Three puppies are lost there, in all eighteen levels.** Each is under a bucket that hops and wags
+  its tail. He jumps on the bucket, off it flies, and the puppy runs along behind him, over the hills
+  and wherever he goes. A bucket that keeps still has a few bolts under it.
+- **Their mother waits by the flag**, beside her kennel (in the new barn she lives in the barn). She
+  gets them back, and he gets twenty bolts for each one.
+- The map has three paws on every level he has finished: grey for a puppy still out there.
+- Jump on the turntable again and the picture turns back. Going to another level turns it back too.
+- Ade can turn it, lift the buckets and bring them home as well. Speech bubbles and the prize
+  machine's number are turned round, so they can be read from either side.
+
+## v21.5 — Dressing up
+
+- **Bolts buy something now.** Every level has a prize machine, up on the hill in its calm stretch. He
+  jumps on the big button, fifty bolts go in, it rattles, and a capsule flies over and opens: a
+  cardboard costume.
+- **Twenty-four of them**: a digger, a cow, a steam train, a fox, a barn, a duck, a tractor, a moose, a
+  boat and more. He wears it round his middle, like a car made out of a box. The heads nod, the
+  tails wag, the wheels go round, and he holds on to the sides.
+- A costume takes the first three bumps for him, with a strip of tape for each. Then it falls off,
+  and the next flag puts it right again.
+- Ade can win and wear them too. What one of them wins belongs to both.
+- What he wears stays on in the next level and the next day. The pause menu has a "dress up" row to
+  change it, with an empty place for each one still to win.
+- Bolts he collected before this version count, up to 300. A level's own count never goes down.
+
 ## v21.4 — Something to build
 
 - **The first level ends with building a house.** Half a house stands there with three big red nails

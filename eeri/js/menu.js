@@ -23,8 +23,8 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { HAMMER } from './maker.js?v=103';
-import { t, lang, LANGS, setLang, STRINGS, VERSION } from './lang.js?v=103';
+import { HAMMER } from './maker.js?v=105';
+import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=105';
 
 const CSS = `
 #menu {
@@ -62,6 +62,16 @@ const CSS = `
 #menuOwn { grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: none; }
 #menuOwn button { display: flex; gap: 6px; align-items: center; justify-content: center; padding: 0; }
 #menuOwn svg { width: 26px; height: 26px; }
+/* what they wear: every costume has a place here, and an empty place asks to be filled */
+#menuDress { display: grid; gap: 8px; } #menuDress:empty { display: none; }
+#menuDress .rack { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+#menuDress .rack > * { min-height: 0; aspect-ratio: 1; padding: 0; display: grid; place-items: center; background: #fff6e0; overflow: hidden; }
+#menuDress .rack canvas { width: 92%; height: 92%; }
+#menuDress .rack span { border: 3px dashed #6b5846; border-radius: 12px; background: none; color: #8d765f; font: 900 22px/1 system-ui, sans-serif; box-sizing: border-box; }
+#menuDress .rack button[aria-pressed="true"], #menuDress .who button[aria-pressed="true"] { background: #ffb01f; }
+#menuDress .who { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#menuDress p { margin: 0; text-align: center; color: #d9c9ab; font: 700 13px/1.2 system-ui, sans-serif; }
+@media (max-width: 420px) { #menuDress .rack { grid-template-columns: repeat(5, 1fr); } }
 /* THE MAP. Twelve numbers in a grid asked him to remember what 2-3 was. Each
    world is a strip of its own painting now, and each level a ticket on it: the
    number, its name, the golden bolts and the friends he has from there. */
@@ -77,6 +87,7 @@ const CSS = `
 #menuLevels .s { color: #2b211833; } #menuLevels .s.on { color: #b36b00; }
 #menuLevels .p { width: 11px; height: 10px; border-radius: 3px; border: 2px solid #2b211844; box-sizing: border-box; }
 #menuLevels .p.on { background: #46b7a8; border-color: #14100c; }
+#menuLevels .d { font-size: 11px; line-height: 1; filter: grayscale(1); opacity: 0.22; } #menuLevels .d.on { filter: none; opacity: 1; }
 #menuExtras { grid-template-columns: repeat(4, 1fr); }
 #menuExtras button { position: relative; font-size: 18px; }
 #menuLevels button.done::after, #menuExtras button.done::after { content: '✓'; position: absolute; top: -9px; right: -5px; width: 22px; height: 22px; display: grid; place-items: center;
@@ -156,6 +167,8 @@ export function openMenu(api) {
       <h2>${STRINGS.en.title.toUpperCase()}</h2>
       <button type="button" class="go" data-a="resume"></button>
       <button type="button" data-a="restart"></button>
+      <button type="button" data-a="dress" aria-expanded="false"></button>
+      <div id="menuDress"></div>
       <div class="rowlbl" data-l="own"></div>
       <div class="grid" id="menuOwn"></div>
       <div class="rowlbl" data-l="levels"></div>
@@ -170,10 +183,26 @@ export function openMenu(api) {
     </div>`;
   document.body.appendChild(el);
 
+  // DRESSING UP (js/costumes.js). A tap puts it on, a tap on what is on takes it off.
+  const rack = el.querySelector('#menuDress'); let who = 0;
+  const hang = async (keep) => {
+    const D = api.dress, own = D.own(), on = D.on(who), img = await D.img(); if (!el || !rack.isConnected) return; rack.innerHTML = '';
+    if (D.two()) { const w = document.createElement('div'); w.className = 'who'; for (const [k, n] of ['Eeri', 'Ade'].entries()) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.dataset.who = k; b.setAttribute('aria-pressed', String(k === who)); b.addEventListener('click', () => { who = k; hang(`[data-who="${k}"]`); }); w.appendChild(b); } rack.appendChild(w); }
+    const grid = document.createElement('div'); grid.className = 'rack'; rack.appendChild(grid);
+    for (const n of [...own, ...D.all.filter((q) => !own.includes(q))]) {
+      if (!own.includes(n)) { const s = document.createElement('span'); s.textContent = '?'; s.setAttribute('aria-hidden', 'true'); grid.appendChild(s); continue; }
+      const b = document.createElement('button'), c = document.createElement('canvas'); b.type = 'button'; b.dataset.dress = n; b.setAttribute('aria-label', costumeName(n)); b.setAttribute('aria-pressed', String(n === on)); c.width = c.height = 128; if (img) D.picture(c.getContext('2d'), img, n, 128); b.appendChild(c);
+      b.addEventListener('click', () => { D.put(who, n === D.on(who) ? null : n); hang(`[data-dress="${n}"]`); }); grid.appendChild(b);
+    }
+    if (own.length < D.all.length) { const p = document.createElement('p'); p.textContent = t('dressAll'); rack.appendChild(p); }
+    if (keep) rack.querySelector(keep)?.focus({ preventScroll: true });
+  };
+
   const paint = () => {
     el.querySelector('[data-a="resume"]').textContent = t('mResume');
     el.querySelector('[data-a="restart"]').textContent = t('mRestart');
     el.querySelector('[data-a="home"]').textContent = t('mHome');
+    el.querySelector('[data-a="dress"]').textContent = `${t('dress')}  ${api.dress ? api.dress.own().length : 0}/${api.dress?.all.length ?? 0}`; if (rack.childElementCount) hang();
     el.querySelector('[data-l="levels"]').textContent = t('mLevels');
     el.querySelector('[data-l="lang"]').textContent = t('mLang');
     el.querySelector('[data-l="extras"]').textContent = t('extras');
@@ -181,7 +210,7 @@ export function openMenu(api) {
     el.querySelector('[data-l="own"]').textContent = t('own');
     for (const L of api.levels) {
       const b = el.querySelector(`#menuLevels [data-i="${L.i}"]`);
-      if (b) { b.querySelector('small').textContent = L.name; b.setAttribute('aria-label', `${L.label} ${L.name} — ✦ ${L.gold.length}/3 — ${t('friends')} ${L.friends.length}/3`); }
+      if (b) { b.querySelector('small').textContent = L.name; b.setAttribute('aria-label', `${L.label} ${L.name} — ✦ ${L.gold.length}/3 — ${t('friends')} ${L.friends.length}/3${L.done ? ` — 🐾 ${L.pups.length}/3` : ''}`); }
     }
     for (const b of el.querySelectorAll('#menuLangs button')) {
       b.setAttribute('aria-current', String(b.dataset.code === lang()));
@@ -202,7 +231,7 @@ export function openMenu(api) {
     const b = document.createElement('button');
     b.type = 'button';
     const pips = (cls, on, ch) => [0, 1, 2].map((k) => `<span class="${cls}${on.includes(k) ? ' on' : ''}">${ch}</span>`).join('');
-    b.innerHTML = `<b>${L.label}</b><small></small><i aria-hidden="true">${pips('s', L.gold, '✦')}</i><i aria-hidden="true">${pips('p', L.friends, '')}</i>`;
+    b.innerHTML = `<b>${L.label}</b><small></small><i aria-hidden="true">${pips('s', L.gold, '✦')}</i><i aria-hidden="true">${pips('p', L.friends, '')}</i>${L.done ? `<i aria-hidden="true">${pips('d', L.pups, '🐾')}</i>` : ''}`;      // the puppies are behind the set, and he can only get there once he has been to the end
     b.dataset.i = L.i;
     b.classList.toggle('done', L.done);
     b.setAttribute('aria-current', String(L.i === api.current()));
@@ -242,6 +271,7 @@ export function openMenu(api) {
 
   el.querySelector('[data-a="resume"]').addEventListener('click', closeMenu);
   el.querySelector('[data-a="restart"]').addEventListener('click', () => { closeMenu(); api.restart(); });
+  el.querySelector('[data-a="dress"]').addEventListener('click', (e) => { const open = !rack.childElementCount; e.currentTarget.setAttribute('aria-expanded', String(open)); if (open) hang(); else rack.innerHTML = ''; });
   el.querySelector('[data-a="pad"]').addEventListener('click', () => api.padHelp?.());
   el.querySelector('[data-a="home"]').addEventListener('click', () => api.home());
   // the backdrop is a way out too — the same rule the hub's panels follow
