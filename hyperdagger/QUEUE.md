@@ -153,7 +153,7 @@ All of it sits behind the switches the look already has: EFFECTS OFF and the low
 
 ### HD-034 — 2.0 world board, off until it has an address
 
-- status: Landed (#770; on `main`, not on the live site, switched off until it has an address)
+- status: Landed (#770, c623bfc6; switched off until it has an address)
 - size: M
 - blocked-by: HD-031
 - design: step 5 of the 2.0 pitch (*"Replays, a world board, practice, a sound pass, and all three languages"*); the owner's *"Continue"*, 27 Dec 2026
@@ -168,7 +168,7 @@ One board for each season and rules number. A time on it is not a claim: it carr
 
 ### HD-033 — 2.0 sound pass
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: M
 - blocked-by: HD-030
 - design: step 5 of the 2.0 pitch
@@ -190,7 +190,7 @@ Nobody here can listen, so the pass is made of things that can be measured: noth
 
 ### HD-032 — 2.0 in English, Finnish and Japanese
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: M
 - blocked-by: HD-030
 - design: step 5 of the 2.0 pitch; line 14 of "Finished means" in the plan
@@ -201,7 +201,7 @@ Every word the game can say, in three packs, English per word where one is missi
 
 ### HD-031 — 2.0 replays
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: L
 - blocked-by: HD-030
 - design: step 5 of the 2.0 pitch (*"a replay of any run"*)
@@ -218,7 +218,7 @@ Also here, from line 14 of "Finished means": 2.0 plays with no connection after 
 
 ### HD-030 — 2.0 Season 3, complete
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: XL
 - blocked-by: HD-029
 - design: Mikael, 25 Dec 2026, after Season 2 — *"Continue development"*; step 3 of the 2.0 pitch (*"Trucks with real physics, ten beats, and no truck that is safe for long"*); his decisions D5 (one hit in Season 3), HD-014 (floating landspeeder platforms, no wheels), HD-016 (yes to the convoy crashing on its own), HD-018 (*"you don't shoot trucks.. or save crates"*) and his first words for this season: *"forward momentum. Also double jump and dash. No need for shoot, but if you look at enemies close enough it deploys homing missiles, with slightly longer look meaning faster, more targeted missiles"*
@@ -254,7 +254,7 @@ Measured with riders at four skills: median 40 / 80 / 149 / 190 s; the best of 4
 
 ### HD-029 — 2.0 Season 2, complete
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: XL
 - blocked-by: HD-028
 - design: Mikael, 25 Dec 2026, after Season 1 — *"Continue, build the full Season 2 in 2.0"*; decision D4 (an island in the sea) and his own words in `SEASONS.md`: *"season 2 just the wave that you need to jump over"*, *"only random skulls as enemies"*, *"a whiter background with some blue horizon"*, *"slightly Aztec themed"*
@@ -281,7 +281,7 @@ Measured with bots at four skills: median 44 / 67 / 84 / 133 s. Going through th
 
 ### HD-028 — 2.0 Season 1, complete
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: XL
 - blocked-by: HD-027
 - design: Mikael, 25 Dec 2026, after the slice — *"Continue, build the full Season 1 in 2.0. Season 1 should still feel a bit like Devil Daggers"*
@@ -307,7 +307,7 @@ Rules kept: three hits, the timer counts up, the rim holds you, the trigger shoo
 
 ### HD-027 — The 2.0 slice: one minute of Season 1
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: L
 - blocked-by: —
 - design: the 2.0 pitch, 24 Dec 2026 — *"Pitch me 2.0 that upgrades all visuals and gameplay. Target on parity to Hyper Demon and ClusterTruck"*, then *"Continue"* to building this minute first
