@@ -4,8 +4,8 @@
 
 Pick a box, choose the way, something happens, the place and the door (DESIGN.md §3). Next, in order:
 
-1. The owner's yes to the twelve places in PR #769 (`?places`), then `ON = true` in `js/places.js`.
-2. Eight more places, six painted boxes (their names go in `PAINTED`, `js/box-art.js`) and the walk.
+1. The owner's yes to the sixteen places in PR #769 (`?places`), then `ON = true` in `js/places.js`.
+2. Four more places, six painted boxes (their names go in `PAINTED`, `js/box-art.js`) and the walk.
 3. Doors of NIGHT's own: the same twelve people, told differently after eleven.
 4. The bag on the long shift and the daily.
 

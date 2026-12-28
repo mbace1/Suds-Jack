@@ -1,5 +1,12 @@
 # Toko Move — versions
 
+## v6.1 — 2026-12-28
+
+Four more painted places from PR #769, in the same preview (`?places`, off until the owner's yes):
+the gasholders at Suvilahti with Urho in his towel (Sörnäinen), Tripla with Oona (Pasila), the
+Fair Centre with Seppo, and the tower hospital with Tuomas (Meilahti). Sixteen of twenty are here;
+Käpylä, Arabia, Kruunuvuori and Laajasalo are still to come. Nothing changes without `?places`.
+
 ## v6.0 — 2026-12-27
 
 **THE BOX** — the owner: *"It's hard to understand what I'm doing or choosing."* And: *"it's a
