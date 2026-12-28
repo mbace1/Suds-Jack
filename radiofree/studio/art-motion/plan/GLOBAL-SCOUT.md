@@ -2459,3 +2459,13 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **Four states v. nine AI developers:** nothing new. One more reply in a summary: OpenAI points to its own proposals for a federal AI regulator. Florida's request to bar OpenAI from building new models without outside oversight is said to be still pending.
 - **Antitrust suit of September (Buist):** a summary says the FTC chair has suggested the complaint may have problems. UNREAD.
 - **AI money, memory prices, Pentagon AI, whistleblowers:** nothing dated 27 Dec found. **Marana, Vineland:** nothing new.
+
+## 28 Dec 2026, 07:16 check (search summaries only; the pages tried were blocked)
+- **BIG FOR OUR FIRST TOPIC, AND MISSED ON 14-16 DEC: Oracle borrowed up to $15.7 billion from a supplier it does not name.** UNREAD at source: sec.gov, 247wallst.com and cryptobriefing.com are blocked here.
+  - **On record, per summaries:** Oracle disclosed a "Supplier Credit Agreement" around 14-15 Dec 2026: a secured loan it can draw on until 29 March 2029. Each part is paid back over five years at a fixed 5.5%, and the equipment bought with it is the security. Its filing does not name the supplier.
+  - **Reported, not confirmed:** Semafor, citing people who know the matter, says the lender is Nvidia. Oracle did not answer Semafor, and Nvidia declined to comment. Reuters could not verify it. **A film may say "reportedly" and nothing stronger.**
+  - **Angle:** the shop lends you the money to buy from the shop, and the paper does not say which shop. One object: a loan paper with one line blacked out.
+  - **Before a pitch:** read the filing itself (sec.gov, Oracle, CIK 1341439, December 2026) and the Semafor report.
+- **CoreWeave:** new loans announced on 7 Dec, the largest $4.3 billion; debts of more than $46 billion (summary). Background only.
+- **SpaceXSI and the town NDAs:** still no public answer found after the 21 Dec deadline.
+- **Four states v. nine AI developers, Marana, Vineland, Pentagon AI, memory prices, whistleblowers:** nothing dated 27-28 Dec found.

@@ -1986,3 +1986,9 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **New for the pitch list:** the end of the town NDAs (GLOBAL-SCOUT.md, same date). It needs the sources read first, so it goes after One Memory Stick and The Same Drawing.
 - **Be Prepared:** still marked NOW, still no "posted" note in the repo, still waiting for the owner. **Field Trip:** still does not fit.
 - **Nothing found that makes a waiting film wrong.**
+
+## 28 Dec 2026, 07:16 check
+- **Pitch list now:** 1. One Memory Stick (Kela), the lightest and quickest. 2. The two climate rulings and the ministers' minutes. 3. The Same Drawing (Lahti). 4. Oracle's unnamed lender. 5. The end of the town NDAs. 6. Marana. 7. The four states.
+- **What slows us down:** the best documents are on sites this session cannot open. Ask the owner to allow: kho.fi, finlex.fi, oikeusasiamies.fi, sec.gov, riag.ri.gov, about.fb.com, democrats-judiciary.house.gov, metmuseum.org (the last one for Muumiot).
+- **Be Prepared:** still NOW, no "posted" note, no answer yet. **Field Trip:** does not fit.
+- **Nothing found that makes a waiting film wrong.**
