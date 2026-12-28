@@ -150,6 +150,9 @@ const check = (label, ok) => {
     overWater.deckN >= 8);
   check(`and it is a deck, not scattered rock (${overWater.deckN} of ${overWater.total} at one height)`,
     overWater.deckN / overWater.total > 0.5);
+  // the highest tide, on the top of the swell, with the tallest breaker on it
+  const dry = await page.evaluate(() => { const d = window.__tt.debug, c = d.clutter().at(-3); return d.standY(c.x, c.z, 0) + 0.92 - 0.05 - (d.tide().amp + 0.057 + 0.10 * 1.35); });
+  check(`no wave comes up through the jetty's boards (${(dry * 100).toFixed(1)} cm clear)`, dry > 0);
   check('you can teleport onto it', await page.evaluate(() => {
     const d = window.__tt.debug, g = window.__tt.groundHeight;
     for (let x = -12; x <= 12; x += 0.5) for (let z = -4; z <= 20; z += 0.5) {
@@ -594,7 +597,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'towers' && news0.fresh.length === 13);
+    news0.card === 'closeup' && news0.fresh.length === 14);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -602,6 +605,10 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
+  // the cove's own turns you to the trees behind the chair
+  const close = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const v = tt.camera.getWorldDirection(tt.camera.position.clone()), r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { fits, back: -v.z, text: r && r.text, next: d.news().card }; });
+  check(`the cove's card turns you to the jungle (${close.back.toFixed(2)}), and moves on (${close.next})`, close.fits && close.back > 0.8 && /closeup/.test(close.text) && close.next === 'towers');
   // the lake's turns you to its picture
   const towers = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.lakeCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card }; });

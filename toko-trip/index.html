@@ -201,18 +201,18 @@
     import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
     // how the cove LOOKS lives in cove/js; what it does lives here
     import { createEye } from './place/eye.js?v=1';
-    import { createTravel } from './place/travel.js?v=6';
+    import { createTravel } from './place/travel.js?v=7';
     import { GUESTS } from './place/guest.js?v=1';
     import { rack } from './place/deck.js?v=2';
     import { wand } from './place/wand.js?v=1';
     import * as cards from './place/cards.js?v=2';
     import * as shade from './cove/js/shade.js?v=2';
     import { createSky } from './cove/js/sky.js?v=2';
-    import { createShore, SURF_HZ } from './cove/js/shore.js?v=3';
-    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=2';
-    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=2';
-    import { dayPost, lampPaper, gull, radioSet } from './cove/js/props.js?v=1';
-    import { createJungle } from './cove/js/jungle.js?v=1';
+    import { createShore, SURF_HZ } from './cove/js/shore.js?v=4';
+    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=3';
+    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=3';
+    import { dayPost, lampPaper, gull, radioSet, shutBook } from './cove/js/props.js?v=2';
+    import { createJungle } from './cove/js/jungle.js?v=2';
 
     // ── palette ──
     const P = {
@@ -638,7 +638,7 @@
     sun.shadow.mapSize.set(TIER.shadow, TIER.shadow);
     Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 20, far: 110 });
     sun.shadow.bias = -0.0004;
-    sun.shadow.normalBias = 0.02;
+    sun.shadow.normalBias = TIER.name === 'quest' ? 0.055 : 0.03;   // a texel is 3.5 cm, and the sun lies along the boards
     scene.add(sun, sun.target);
     const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 0.5);
     scene.add(hemi);
@@ -791,7 +791,7 @@
     const JETTY = (() => {
       const dx = INLET_B.x - INLET_A.x, dz = INLET_B.z - INLET_A.z;
       const L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
-      const OFF = -3.0, deck = 0.42, w = 1.35;
+      const OFF = -3.0, deck = 0.54, w = 1.35;      // over the highest breaker on the highest tide
       const at = s => [INLET_A.x + ux * s - uz * OFF, INLET_A.z + uz * s + ux * OFF];
       // Bisect for the sand at deck height. The window is wide because the
       // shore's distance along s changes with the offset — a narrow one
@@ -1107,6 +1107,10 @@
         paint(plank, (x, y, z) =>
           _c.copy(cWood).multiplyScalar(tone * (1 - 0.28 * smooth(1.1, 1.45, Math.abs(z)))));
         put(plank, (i - 4) * 0.31, 0.03, 0.5);
+        for (const z of [-0.62, 0.52, 1.60]) for (const s of [-1, 1]) {     // two nails to a joist, and none of them quite in line
+          const nail = new THREE.CircleGeometry(0.0052, 7); nail.rotateX(-Math.PI / 2);
+          put(kind(paint(nail, new THREE.Color(0.030, 0.024, 0.021)), 0), (i - 4) * 0.31 + s * 0.095 + (hash(i, z * 9) - 0.5) * 0.02, 0.0556, z + (hash(i + s, 3) - 0.5) * 0.03);
+        }
       }
       for (const sx of [-1.46, 1.46]) {
         const beam = paint(box(0.1, 0.09, 3.0),
@@ -1265,12 +1269,7 @@
     const bookRest = { x: bookRestX, z: bookRestZ };
     const bookRead = { x: bookReadX, z: bookReadZ };
     {
-      const cover = new THREE.Mesh(paint(box(0.19, 0.032, 0.26, 0), col('#8a3a2e')), satin);
-      const leaves = new THREE.Mesh(paint(box(0.175, 0.028, 0.245, 0), col('#e4d9bd')), satin);
-      leaves.position.y = 0.004;
-      const band = new THREE.Mesh(paint(box(0.02, 0.033, 0.26, 3), col(P.sunset)), satin);
-      band.position.set(-0.07, 0.001, 0);
-      book.add(cover, leaves, band);
+      const shut = shutBook(satin); shut.position.y = -0.016; book.add(shut);
       // the open spread, hidden until the book is opened
       const pageGeo = new THREE.PlaneGeometry(0.22, 0.28);
       for (const side of ['L', 'R']) {
@@ -2032,7 +2031,7 @@
     // ═══ INSTANCED — grass on the high dry ground, pebbles in the wet band:
     // two draw calls, so density is ~free ═══
     const GRASS_N = Math.round(900 * TIER.density), PEBBLE_N = Math.round(260 * TIER.density);
-    const grass = new THREE.InstancedMesh(tuft(12, TIER.name === 'quest' ? 12 : 18), plants.grass, GRASS_N);
+    const grass = new THREE.InstancedMesh(tuft(12, TIER.name === 'quest' ? 12 : 18, TIER.name === 'quest' ? 3 : 4), plants.grass, GRASS_N);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0),
         s = new THREE.Vector3(), p = new THREE.Vector3();
@@ -2779,8 +2778,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 33;
+    const TRIP_V = 34;
     const NEWS = [
+      { v: 34, key: 'closeup', title: 'THE COVE, UP CLOSE',
+        lines: ['real leaves behind you,', 'lace on the waves, a book', 'with a cover. what is still plain?'],
+        at: 0, spot: () => nook(0.4, -0.2), look: () => nook(0.2, 5) },
       { v: 33, key: 'towers', title: 'THE LAKE, REGROWN',
         lines: ['limestone the rain has cut,', 'and trees with branches.', 'does the forest shimmer?'],
         at: 0, spot: () => nook(0.55, -1.15), look: () => nook(1.17, -0.46) },

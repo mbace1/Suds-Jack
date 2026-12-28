@@ -1,5 +1,23 @@
 # Toko Trip — release log
 
+## v34 — 2026-12-28
+
+**The cove, up close.** Everything within reach of the chair, looked at again.
+
+- **Trees made of leaves.** Four ragged sprays in place of one round one, so the
+  jungle behind you is branches and gaps, not a heap of balls. Heart-shaped
+  leaves have ribs, and the red flowers are the flowers.
+- **Fallen leaves** on the jungle floor. It was a brown blur.
+- **Boards sawn from a tree**, with rings, knots and nails, no two alike, and no
+  faint squares on them: those were the sun's shadow catching on itself.
+- **Foam is lace.** Round holes of every size that thin to beads. It was cracks.
+- **Sand is soft** to look at, and its ripples come up to the deck.
+- **The book has a cover.** And the jetty stands clear of the highest wave, which
+  used to come up through its boards.
+- Measured on a computer: 2 to 6 parts in a hundred slower to draw, and the
+  jungle flickers about 5 parts in a hundred more when you turn. Not yet seen in
+  a headset.
+
 ## v33 — 2026-12-25
 
 **The lake, regrown.** The same bay, with a second look at everything in it.

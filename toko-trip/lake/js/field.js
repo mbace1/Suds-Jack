@@ -10,7 +10,7 @@
 // Metres. The seat is the origin and the boards are y = 0. The sitter faces −z.
 import * as THREE from 'three';
 import { rng, smooth, lerp } from '../../cove/js/shade.js?v=2';
-import { n3 } from '../../cove/js/solid.js?v=2';
+import { n3 } from '../../cove/js/solid.js?v=3';
 const { uniform, uniformArray, float, vec2, dot, smoothstep } = THREE.TSL;
 export { rng, smooth, lerp, n3 };
 

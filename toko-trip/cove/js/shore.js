@@ -39,20 +39,16 @@ const UP = 0.20, BACK = 0.52;
 const swash = q => { const r = q.sub(UP).div(BACK).clamp(); return mix(sin(q.div(UP).min(1).mul(Math.PI / 2)), r.mul(r).oneMinus(), step(UP, q)); };
 
 // ---- textures -------------------------------------------------------------------------
-// Foam: R the lace, thin walls between round holes; G the froth, tiny bubbles.
+// Foam: R the lace, what is left between round holes of every size, highest
+// where three of them meet, so it thins to beads as it goes; G the froth.
 function foamTile() {
-  const S = 512, d = new Uint8Array(S * S * 4), r = rng(9);
-  const cells = (n, seed) => { const q = rng(seed), P = Array.from({ length: n * n }, () => [q(), q()]);
-    return (x, y) => { const u = x / S * n, v = y / S * n, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9;
-      for (let dj = -1; dj < 2; dj++) for (let di = -1; di < 2; di++) { const p = P[((j + dj + n) % n) * n + (i + di + n) % n], dx = i + di + 0.1 + 0.8 * p[0] - u, dy = j + dj + 0.1 + 0.8 * p[1] - v, e = dx * dx + dy * dy; if (e < a) { b = a; a = e; } else if (e < b) b = e; }
-      return Math.sqrt(b) - Math.sqrt(a); }; };
-  const big = cells(9, 3), mid = cells(21, 4), small = cells(58, 5), W = Float32Array.from({ length: 64 }, r);
-  const wob = (x, y) => { const u = x / S * 8, v = y / S * 8, i = Math.floor(u), j = Math.floor(v), f = smooth(0, 1, u - i), g = smooth(0, 1, v - j), q = (a, b) => W[(b % 8) * 8 + a % 8]; return lerp(lerp(q(i, j), q(i + 1, j), f), lerp(q(i, j + 1), q(i + 1, j + 1), f), g); };
-  for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i++) {
-    const a = wob(x, y), b = wob(y, x), X = x + (a - 0.5) * 60, Y = y + (b - 0.5) * 60;
-    const lace = Math.max(1 - smooth(0.0, 0.30, big(X + S, Y + S)), 0.80 * (1 - smooth(0, 0.34, mid(X + S, Y + S)))) * (0.70 + 0.5 * a);
-    d[i * 4] = Math.min(255, lace * 255); d[i * 4 + 1] = 255 * (1 - smooth(0.0, 0.5, small(X + S, Y + S)) * 0.8) * (0.7 + 0.3 * b); d[i * 4 + 3] = 255;
-  }
+  const S = 512, d = new Uint8Array(S * S * 4), r = rng(9), F = new Float32Array(S * S).fill(1), holes = [], wrap = v => Math.abs(v) > S / 2 ? S - Math.abs(v) : Math.abs(v);
+  for (const [n, lo, hi, slack] of [[30, 34, 60, 1.14], [150, 13, 28, 1.14], [600, 5, 11, 1.2]]) for (let i = 0, t = 0; i < n && t < 9000; t++) { const x = r() * S, y = r() * S, R = lo + (hi - lo) * r() * r(); if (holes.some(h => Math.hypot(wrap(h[0] - x), wrap(h[1] - y)) < (h[2] + R) * slack)) continue; holes.push([x, y, R, r() * 6.283, 0.04 + 0.08 * r()]); i++; }
+  for (const [x, y, R, a, k] of holes) { const m = Math.ceil(R * 1.3 + 16); for (let j = -m; j <= m; j++) for (let i = -m; i <= m; i++) { const px = (Math.round(x) + i + S) % S, py = (Math.round(y) + j + S) % S, g = Math.atan2(j, i), q = (Math.hypot(i, j) - R * (1 + k * Math.sin(g * 2 + a) + k * 0.4 * Math.sin(g * 3 - a))) / (5 + R * 0.12), o = py * S + px; if (q < F[o]) F[o] = Math.max(0, q); } }
+  const N = 46, P = Array.from({ length: N * N }, () => [r(), r(), 0.3 + 0.4 * r()]);
+  for (let y = 0, i = 0; y < S; y++) for (let x = 0; x < S; x++, i++) { const u = x / S * N, v = y / S * N, a = Math.floor(u), b = Math.floor(v); let e = 0;
+    for (let dj = -1; dj < 2; dj++) for (let di = -1; di < 2; di++) { const p = P[((b + dj + N) % N) * N + (a + di + N) % N], q = Math.hypot(a + di + p[0] - u, b + dj + p[1] - v) / p[2]; if (q < 1) e = Math.max(e, 0.55 + 0.45 * smooth(0.45, 0.95, q) - 0.2 * smooth(0.95, 1, q)); }
+    d[i * 4] = 255 * (0.10 + 0.90 * smooth(0, 1, F[i])) * smooth(0, 0.12, F[i]); d[i * 4 + 1] = 255 * Math.max(0.35, e); d[i * 4 + 3] = 255; }
   return tile(d, S);
 }
 // Sand: R, G slopes of the wind ripples, B their height, A the grain.
@@ -68,6 +64,16 @@ function sandTile() {
   slopes(h, S, 420, (i, x, y) => { d[i * 4] = x; d[i * 4 + 1] = y; });
   return tile(d, S);
 }
+// What falls in a jungle and stays there: leaves of every brown, twigs, and the dark between.
+function litterTile() {
+  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }), r = rng(14); g.fillStyle = '#241a10'; g.fillRect(0, 0, S, S); g.lineCap = 'round';
+  const all = (x, y, m, f) => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) if (x + ox > -m && x + ox < S + m && y + oy > -m && y + oy < S + m) { g.save(); g.translate(x + ox, y + oy); f(); g.restore(); } };
+  const inks = [[96, 66, 36], [122, 86, 46], [78, 50, 28], [146, 112, 62], [104, 84, 40], [66, 46, 30], [92, 92, 44]];
+  for (let i = 0; i < 520; i++) { const k = i / 520, x = r() * S, y = r() * S, a = r() * 6.283, L = 22 + 34 * r() * r() + 8 * k, w = L * (0.18 + 0.12 * r()), c = inks[Math.floor(r() * inks.length)], l = 0.42 + 0.62 * k, bow = (r() - 0.5) * w, ink = q => `rgb(${c.map(v => v * l * q | 0)})`;
+    all(x, y, L, () => { g.rotate(a); g.fillStyle = 'rgba(12,8,4,0.40)'; g.beginPath(); g.ellipse(L * 0.5 + 2, 3, L * 0.5, w, 0, 0, 7); g.fill(); for (const sg of [-1, 1]) { g.fillStyle = ink(sg < 0 ? 1.12 : 0.80); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * 0.2, sg * w * 1.2, L * 0.65, sg * w + bow, L, bow); g.quadraticCurveTo(L * 0.5, bow * 0.4, 0, 0); g.fill(); } g.strokeStyle = ink(1.35); g.lineWidth = 1; g.beginPath(); g.moveTo(-3, 0); g.quadraticCurveTo(L * 0.5, bow * 0.4, L * 0.92, bow * 0.9); g.stroke(); });
+    if (i % 26 === 0) all(x, y, 90, () => { g.rotate(a * 3); g.strokeStyle = 'rgba(12,8,4,0.5)'; g.lineWidth = 5; g.beginPath(); g.moveTo(2, 3); g.quadraticCurveTo(40, 12, 82, 4); g.stroke(); g.strokeStyle = '#7a634a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(40, 9, 80, 0); g.stroke(); }); }
+  const t = tile(new Uint8Array(g.getImageData(0, 0, S, S).data), S, 4); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 // The sea's own ripple: slopes in R, G and height in B.
 function rippleTile() {
   const S = 512, h = new Float32Array(S * S), d = new Uint8Array(S * S * 4), r = rng(4), W = [];
@@ -82,7 +88,7 @@ function rippleTile() {
 }
 
 export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, quest }) {
-  const map = shoreMap(groundHeight, vnoise), foamT = foamTile(), sandT = sandTile(), ripT = rippleTile();
+  const map = shoreMap(groundHeight, vnoise), foamT = foamTile(), sandT = sandTile(), litterT = litterTile(), ripT = rippleTile();
   const place = p => texture(map.t, p.div(SPAN).add(0.5));
   const fire = uniform(0);
 
@@ -147,7 +153,7 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const wake = exp(qf.mul(-3.4)).mul(smoothstep(1.0, 0.95, qf)).mul(shoal).mul(uneven).mul(n.r.mul(0.7).add(0.55));
     const rim = smoothstep(0.050, 0.004, depth).mul(mix(1, 0.45, smoothstep(UP, UP + BACK, q)));
     const cover = max(lip.mul(shoal.mul(0.9).add(0.1)), max(wake.mul(0.86), rim)).clamp().toVar();
-    const f = smoothstep(cover.mul(0.92).oneMinus(), cover.mul(0.92).oneMinus().add(0.34), max(lace, lace2.r.mul(0.85)).mul(0.62).add(fr.mul(0.40))).mul(smoothstep(0.02, 0.2, cover)).toVar();
+    const f = smoothstep(cover.mul(0.92).oneMinus(), cover.mul(0.92).oneMinus().add(0.34), max(lace, lace2.r.mul(0.85)).mul(0.80).add(fr.mul(0.20))).mul(smoothstep(0.02, 0.2, cover)).toVar();
     const lit = C.sun.mul(max(U.air.y, 0.10).mul(0.9)).add(C.up.mul(0.85)).add(C.front.mul(0.35)).mul(0.86 / Math.PI);
     const bright = lit.mul(fr.mul(0.35).add(0.75)).add(vec3(0.02, 0.26, 0.62).mul(fire).mul(sin(t.mul(3.1).add(lace.mul(30))).mul(0.3).add(0.8)));
 
@@ -188,19 +194,19 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const wet = max(wetNow, damp.mul(0.78)).toVar();
 
     // ripples lie in patches, high and dry, and fainter on the bed
-    const patch = smoothstep(0.42, 0.70, n1.r.mul(0.7).add(n2.g.mul(0.3))).toVar(), dry = wet.oneMinus();
+    const patch = smoothstep(0.30, 0.62, n1.r.mul(0.7).add(n2.g.mul(0.3))).toVar(), dry = wet.oneMinus();
     const rp = texture(sandT, vec2(p.x.mul(0.94).add(p.y.mul(0.34)), p.y.mul(0.94).sub(p.x.mul(0.34))).div(1.55)).toVar(), grain = texture(sandT, p.div(0.37)).a;
     const rough = patch.mul(dry).mul(0.75).add(smoothstep(0.02, 0.25, under).mul(0.30)).mul(K.g.oneMinus()).mul(smoothstep(24, 6, dist).mul(0.7).add(0.3)).toVar();
-    const dents = noise(p.div(0.95)).ba.sub(0.5).mul(dry).mul(0.42).add(n2.ba.sub(0.5).mul(0.22)).mul(damp.mul(-0.7).add(1));
+    const dents = noise(p.div(0.95)).ba.sub(0.5).mul(dry).mul(0.20).add(n2.ba.sub(0.5).mul(0.22)).mul(damp.mul(-0.7).add(1));
 
     // what a foot does to it: seen from the chair, gone by the water
     const near = smoothstep(6, 1.2, dist).mul(dry), pock = noise(p.div(0.19)).toVar();
-    const s = rp.rg.sub(0.5).mul(rough).mul(0.52).add(dents).add(pock.ba.sub(0.5).mul(near).mul(0.55));
+    const s = rp.rg.sub(0.5).mul(rough).mul(0.52).add(dents).add(pock.ba.sub(0.5).mul(near).mul(0.13));
     const N = normalize(normalWorldGeometry.add(vec3(s.x, 0, s.y).mul(smoothstep(40, 10, dist)))).toVar();
 
     const pale = mix(vec3(0.63, 0.495, 0.325), vec3(0.74, 0.625, 0.455), n1.g).mul(n2.r.mul(0.16).add(0.92));
     const dark = mix(vec3(0.205, 0.142, 0.082), vec3(0.262, 0.188, 0.116), n2.r);
-    const bed = mix(pale, dark, wet.mul(0.90)).mul(rp.b.sub(0.5).mul(rough).mul(0.34).add(1)).mul(grain.sub(0.5).mul(smoothstep(7, 1, dist)).mul(0.44).add(1)).mul(pock.r.sub(0.5).mul(near).mul(0.16).add(1));
+    const bed = mix(pale, dark, wet.mul(0.90)).mul(rp.b.sub(0.5).mul(rough).mul(0.34).add(1)).mul(grain.sub(0.5).mul(smoothstep(7, 1, dist)).mul(0.40).add(1)).mul(pock.r.sub(0.5).mul(near).mul(0.07).add(1));
     // the line of the last high water: weed, bark, crumbs of shell
     const mark = h.sub(U.damp).sub(n1.r.sub(0.5).mul(0.10)).sub(0.03).toVar(), wrack = exp(mark.mul(mark).mul(-1100)).mul(smoothstep(0.46, 0.60, noise(p.div(0.62)).g)).mul(n2.g.mul(0.9).add(0.25)).clamp();
     const lined = mix(bed, vec3(0.085, 0.060, 0.032), wrack.mul(0.78));
@@ -209,7 +215,8 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const foamed = mix(lined, vec3(0.80, 0.78, 0.74), left.mul(0.55));
     // litter and roots under the grass
     const turf = K.g.mul(n2.g.mul(0.7).add(0.55)).clamp().toVar();
-    const col = mix(foamed, mix(vec3(0.200, 0.150, 0.080), vec3(0.125, 0.145, 0.052), n1.g).mul(grain.mul(0.5).add(0.7)), turf.mul(0.86));
+    const deepIn = smoothstep(0.62, 0.95, K.g.add(n2.r.sub(0.5).mul(0.30))).toVar(), litter = texture(litterT, vec2(p.x.mul(0.8).add(p.y.mul(0.6)), p.y.mul(0.8).sub(p.x.mul(0.6))).div(1.35)).rgb.mul(n1.g.mul(0.6).add(0.95));
+    const col = mix(foamed, mix(mix(vec3(0.200, 0.150, 0.080), vec3(0.125, 0.145, 0.052), n1.g).mul(grain.mul(0.5).add(0.7)), litter, deepIn), turf.mul(0.86).add(deepIn.mul(0.12)));
 
     // under water: red goes first, and the light is thrown about
     const sink = exp(vec3(0.95, 0.20, 0.13).mul(under).negate());

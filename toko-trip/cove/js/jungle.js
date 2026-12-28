@@ -8,9 +8,9 @@
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
 import { C, U, rng, lerp, smooth, noise, CoveMaterial } from './shade.js?v=2';
-import { strip, breeze } from './plants.js?v=2';
-import { kind } from './solid.js?v=2';
-const { attribute, vertexColor, positionLocal, positionWorld, cameraPosition, uv, vec3, vec4, float, texture, output, mix, smoothstep, exp, max, sin } = THREE.TSL;
+import { strip, breeze } from './plants.js?v=3';
+import { kind } from './solid.js?v=3';
+const { attribute, vertexColor, positionLocal, positionWorld, cameraPosition, uv, vec3, vec4, float, texture, output, mix, smoothstep, exp, max, sin, abs, cross, normalize, dFdx, dFdy, Fn } = THREE.TSL;
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);
 const rgb = (r, g, b) => new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
@@ -47,12 +47,16 @@ const stem = (s, a, b, w, col, bend = 0, ph = 0) => { const T = b.clone().sub(a)
 const PLANTS = {
   banana(s, r) { const h = 0.8 + 1.5 * r(), n = 7 + Math.floor(r() * 3), top = V((r() - 0.5) * 0.3, h, (r() - 0.5) * 0.3), ph = r() * 6; stem(s, V(), top, 0.10, rgb(0.17, 0.15, 0.055), 0.05, ph);
     for (let i = 0; i < n; i++) { const k = i / n; leaf(s, r, top.clone().add(V(0, -0.12 * k, 0)), i * 2.4 + r() * 0.4, { len: lerp(1.7, 2.5, r()), wide: 0.25 + 0.10 * r(), pitch: lerp(1.35, 0.45, k), fall: lerp(0.8, 1.9, k), stalk: 0.16, n: 8, col: G.banana[0], tip: k > 0.85 && r() < 0.5 ? rgb(0.26, 0.19, 0.06) : G.banana[1], rib: G.banana[2], tears: 0.12 + 0.35 * k, ph, stiff: 1.1 }); } },
-  taro(s, r) { const n = 7 + Math.floor(r() * 5), ph = r() * 6, S = 0.75 + 0.5 * r();
+  taro(s, r, quest) { const n = 7 + Math.floor(r() * 5), ph = r() * 6, S = 0.75 + 0.5 * r();
     for (let i = 0; i < n; i++) { const a = i * 2.4 + r() * 0.5, h = S * (0.5 + 0.75 * r()), out = S * (0.25 + 0.4 * r()), d = dirOf(a), top = d.clone().multiplyScalar(out).setY(h), w = S * (0.20 + 0.10 * r()); stem(s, d.clone().multiplyScalar(0.04), top, 0.013, G.taro[2], 0.35, ph + i);
-      // a heart, hung from its notch, facing up and out
-      const f = V(d.x, -0.75 - 0.4 * r(), d.z).normalize(), x = V(d.z, 0, -d.x), nn = V().crossVectors(f, x).normalize(); if (nn.y < 0) nn.negate(); const c = G.taro[0].clone().lerp(G.taro[1], r()), hub = s.v(top, nn, c.clone().lerp(G.taro[2], 0.5), 0.35, ph + i);
-      const out2 = [[-0.55, -0.12], [-0.95, 0.35], [-0.80, 0.95], [-0.40, 1.60], [0, 2.15]], ring = []; for (const sg of [-1, 1]) for (const [u, v] of sg < 0 ? out2 : [...out2].reverse().slice(1)) { const q = top.clone().addScaledVector(x, u * w * -sg).addScaledVector(f, v * w).addScaledVector(nn, Math.abs(u) * w * 0.28 - v * v * w * 0.06); ring.push(s.v(q, nn.clone().addScaledVector(x, u * sg * 0.45).normalize(), c.clone().lerp(G.taro[1], 0.3 + 0.3 * Math.abs(u)), 0.42 + v * 0.1, ph + i)); }
-      for (let j = 0; j < ring.length - 1; j++) s.tri(hub, ring[j], ring[j + 1]); } },
+      // a heart, hung from its notch: ribs that catch the light, and a blade that dips between them
+      const f = V(d.x, -0.75 - 0.4 * r(), d.z).normalize(), x = V(d.z, 0, -d.x), nn = V().crossVectors(f, x).normalize(); if (nn.y < 0) nn.negate(); const c = G.taro[0].clone().lerp(G.taro[1], r()), pale = c.clone().lerp(G.taro[2], 0.75), q = V(), M = quest ? 16 : 24, wave = r() * 6;
+      const heart = g => { const t = Math.abs(g) / Math.PI, w2 = Math.sin(Math.PI * Math.pow(t, 0.80)), len = lerp(2.15, 0.62, Math.pow(t, 0.72)) * (1 - 0.72 * smooth(0.90, 1.0, t)); return [Math.sin(g) * len * (0.78 + 0.34 * w2), Math.cos(g) * len]; };
+      const at = (g, k, dip) => { const [u, v] = heart(g), a = Math.abs(u); q.copy(top).addScaledVector(x, u * w * k).addScaledVector(f, v * w * k).addScaledVector(nn, w * (a * k * 0.30 - v * v * k * k * 0.07 - dip + 0.035 * k * Math.sin(g * 5 + wave))); return q; };
+      const hub = s.v(top, nn, pale, 0.35, ph + i); let l = null;
+      for (let j = 0; j <= M; j++) { const g = (j / M * 2 - 1) * Math.PI, rib = !(j % 2), u = Math.sin(g), n1 = nn.clone().addScaledVector(x, -u * 0.40 + (rib ? 0 : (j % 4 - 2) * 0.12)).normalize(), v = 0.42 + Math.cos(g) * 0.1;
+        const k = [s.v(at(g, 0.55, rib ? 0 : 0.045), n1, rib ? pale : c, v, ph + i), s.v(at(g, 1, rib ? 0 : 0.02), n1, rib ? c.clone().lerp(pale, 0.4) : c.clone().lerp(G.taro[1], 0.35), v + 0.06, ph + i)];
+        if (l) { s.tri(hub, l[0], k[0]); s.tri(l[0], l[1], k[0]); s.tri(k[0], l[1], k[1]); } l = k; } } },
   fern(s, r, q) { const n = 9 + Math.floor(r() * 4), ph = r() * 6, S = 0.8 + 0.5 * r(), pairs = q ? 11 : 15;
     for (let i = 0; i < n; i++) { const a = i * 2.4 + r() * 0.4, d = dirOf(a), x = V(d.z, 0, -d.x), L = S * (0.75 + 0.5 * r()), e0 = 1.15 - 0.5 * r(), c = G.fern[0].clone().lerp(G.fern[1], r() * 0.8); const at = t => d.clone().multiplyScalar(L * (0.15 * t + 0.75 * t * t)).setY(L * (Math.sin(e0) * t - 0.72 * t * t)), b = t => t * t * L * 0.7;
       let l = null; for (let j = 0; j <= 4; j++) { const t = j / 4, p = at(t), w = 0.006 * (1 - t * 0.7), k = [s.v(p.clone().addScaledVector(x, -w), UP, G.fern[2], b(t), ph), s.v(p.clone().addScaledVector(x, w), UP, G.fern[2], b(t), ph)]; if (l) { s.tri(l[0], k[0], l[1]); s.tri(l[1], k[0], k[1]); } l = k; }
@@ -61,18 +65,32 @@ const PLANTS = {
     for (let i = 0; i < n; i++) { const a = i * 2.4 + r() * 0.5, d = dirOf(a), x = V(d.z, 0, -d.x), k = r(), top = d.clone().multiplyScalar(S * (0.35 + 0.45 * k)).setY(S * (1.35 - 0.8 * k)); stem(s, V(), top, 0.012, G.fan[2], 0.35, ph + i);
       const f = d.clone().setY(0.35 - 0.9 * k).normalize(), nn = V().crossVectors(f, x).normalize(); if (nn.y < 0) nn.negate(); const R = S * (0.50 + 0.15 * r()), c = G.fan[0].clone().lerp(G.fan[1], r() * 0.6), m = 13, hub = s.v(top, nn, c, 0.35, ph + i);
       for (let j = 0; j < m; j++) { const g = (j / (m - 1) - 0.5) * 4.3, o = f.clone().multiplyScalar(Math.cos(g)).addScaledVector(x, Math.sin(g)), t = V().crossVectors(o, nn).normalize(), e = top.clone().addScaledVector(o, R * (0.85 + 0.15 * Math.cos(g))); e.y -= R * 0.16 * (1 + r() * 0.8); const h = top.clone().addScaledVector(o, R * 0.55), w = R * 0.088; const q = nn.clone().addScaledVector(t, 0.25).normalize(), z = nn.clone().addScaledVector(t, -0.25).normalize(), a1 = s.v(h.clone().addScaledVector(t, w), q, c, 0.5, ph + i), a2 = s.v(h.clone().addScaledVector(t, -w), z, c, 0.5, ph + i), a3 = s.v(e, nn, c.clone().lerp(G.fan[1], 0.7), 0.75, ph + i + j * 0.2); s.tri(hub, a1, a2); s.tri(a1, a3, a2); } } },
-  ginger(s, r) { const n = 6 + Math.floor(r() * 4), red = r() < 0.7 ? [rgb(0.62, 0.030, 0.035), rgb(0.85, 0.11, 0.05)] : [rgb(0.80, 0.20, 0.025), rgb(0.90, 0.48, 0.05)];
+  ginger(s, r, quest) { const n = 6 + Math.floor(r() * 4), red = r() < 0.7 ? [rgb(0.62, 0.030, 0.035), rgb(0.85, 0.11, 0.05)] : [rgb(0.80, 0.20, 0.025), rgb(0.90, 0.48, 0.05)];
     for (let i = 0; i < n; i++) { const a = i * 2.4 + r(), d = dirOf(a), root = d.clone().multiplyScalar(0.12 + 0.25 * r()), H = 0.9 + 0.8 * r(), top = root.clone().addScaledVector(d, 0.35 * r() + 0.1).setY(H), ph = r() * 6; stem(s, root, top, 0.012, G.ginger[2], 0.35, ph); const m = 7;
       for (let j = 0; j < m; j++) { const t = 0.25 + 0.72 * j / m; leaf(s, r, root.clone().lerp(top, t), a + (j % 2 ? 1.4 : -1.4) + (r() - 0.5) * 0.4, { len: 0.42 + 0.16 * r(), wide: 0.055, pitch: 0.75, fall: 1.1, stalk: 0.06, n: 3, col: G.ginger[0], tip: G.ginger[1], rib: G.ginger[2], ph, tail: 0.6 }); }
-      if (r() < 0.55) for (let j = 0; j < 9; j++) { const t = j / 9, b = j * 2.4, o = dirOf(b), c = top.clone().add(V(0, t * 0.24, 0)), w = 0.052 * (1 - t * 0.75), nn = o.clone().setY(0.5).normalize(), x = V(o.z, 0, -o.x), q = red[0].clone().lerp(red[1], t); s.tri(s.v(c.clone().addScaledVector(x, -w * 0.7), nn, q, 0.36, ph), s.v(c.clone().addScaledVector(x, w * 0.7), nn, q, 0.36, ph), s.v(c.clone().addScaledVector(o, w).add(V(0, 0.055, 0)), nn, red[1], 0.4, ph)); } } },
+      // the flower: stiff keeled beaks, left and right up a zigzag stalk
+      if (r() < 0.55) { const a2 = r() * 6.28, X = dirOf(a2), Z = V(X.z, 0, -X.x), nb = quest ? 8 : 10; stem(s, top, top.clone().add(V(0, 0.30, 0)), 0.006, red[0], 0.36, ph);
+        for (let j = 0; j < nb; j++) { const t = j / nb, sg = j % 2 ? 1 : -1, c = top.clone().add(V(0, 0.02 + t * 0.27, 0)), L = 0.125 * (1 - 0.62 * t), wd = 0.021 * (1 - 0.5 * t), q0 = red[0].clone().lerp(red[1], t * 0.8), out = X.clone().multiplyScalar(sg);
+          const P = (u, y, z) => c.clone().addScaledVector(out, u * L).add(V(0, y * L, 0)).addScaledVector(Z, z * wd), nl = Z.clone().addScaledVector(UP, -0.35).normalize(), nr = Z.clone().negate().addScaledVector(UP, -0.35).normalize();
+          const tip = s.v(P(1, 0.62, 0), out, red[1], 0.4, ph); for (const [z, n] of [[1, nl], [-1, nr]]) { const k0 = s.v(P(0, -0.10, 0), n, q0, 0.36, ph), k1 = s.v(P(0.42, 0.02, 0), n, q0, 0.38, ph), u0 = s.v(P(0.02, 0.24, z), n, q0, 0.36, ph), u1 = s.v(P(0.45, 0.36, z), n, red[1], 0.38, ph); s.tri(k0, k1, u0); s.tri(k1, u1, u0); s.tri(k1, tip, u1); } } } }
+ },
 };
 
-// ---- a spray of leaves, painted once, for everything overhead -------------------------
+// ---- four sprays of leaves, painted once, for everything overhead ----------------------
+// Each is a few twigs going their own ways, so its outline is a ragged one. A
+// single round rosette, used for all of them, made every tree a heap of balls.
 function spray() {
-  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }), r = rng(31); g.translate(S / 2, S / 2); g.lineCap = 'round';
-  const one = (x, y, a, L, l) => { g.save(); g.translate(x, y); g.rotate(a); const w = L * 0.27, q = g.createLinearGradient(0, -w, 0, w), k = v => `rgb(${v * 1.02 | 0},${v | 0},${v * 0.86 | 0})`; q.addColorStop(0, k(l * 0.78)); q.addColorStop(0.49, k(l)); q.addColorStop(0.51, k(l * 0.66)); q.addColorStop(1, k(l * 0.88)); g.fillStyle = q; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * 0.2, -w * 1.25, L * 0.65, -w, L, 0); g.bezierCurveTo(L * 0.65, w, L * 0.2, w * 1.25, 0, 0); g.fill(); g.restore(); };
-  for (let layer = 0; layer < 3; layer++) for (let i = 0; i < 13; i++) { const a = i / 13 * 6.283 + r() * 0.5 + layer, R = 218 - layer * 46 - r() * 46; let x = Math.cos(a) * 10, y = Math.sin(a) * 10, b = a; g.strokeStyle = `rgb(${70 + layer * 16},${62 + layer * 14},46)`; g.lineWidth = 3.4;
-    for (let t = 0; t < 1; t += 0.17) { const nx = x + Math.cos(b) * R * 0.17, ny = y + Math.sin(b) * R * 0.17; g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); x = nx; y = ny; b += (r() - 0.5) * 0.4; const L = 44 + 18 * r(), l = 118 + layer * 38 + r() * 46; if (Math.hypot(x, y) < 205) for (const sg of [-1, 1]) one(x, y, b + sg * (0.75 + 0.35 * r()), L, l); if (t > 0.8) one(x, y, b, Math.min(L, 246 - Math.hypot(x, y)), l); } }
+  const S = 1024, H = S / 2, cv = document.createElement('canvas'); cv.width = cv.height = S; const g = cv.getContext('2d', { willReadFrequently: true }), r = rng(31); g.lineCap = 'round';
+  const ink = v => `rgb(${v * 1.02 | 0},${v | 0},${v * 0.84 | 0})`;
+  const one = (x, y, a, L, l) => { const w = L * (0.23 + 0.10 * r()), bow = (r() - 0.5) * w * 1.2; g.save(); g.translate(x, y); g.rotate(a);
+    for (const sg of [-1, 1]) { g.fillStyle = ink(l * (sg < 0 ? 1.05 : 0.80)); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * 0.18, sg * w * 1.15, L * 0.62, sg * w + bow, L, bow); g.quadraticCurveTo(L * 0.5, bow * 0.4, 0, 0); g.fill(); }
+    g.strokeStyle = ink(l * 1.28); g.lineWidth = 1.3; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(L * 0.5, bow * 0.4, L * 0.9, bow * 0.85); g.stroke(); g.restore(); };
+  for (let c = 0; c < 4; c++) { const cx = (c % 2 + 0.5) * H, cy = ((c >> 1) + 0.5) * H; g.save(); g.beginPath(); g.rect(cx - H / 2 + 5, cy - H / 2 + 5, H - 10, H - 10); g.clip();
+    for (let layer = 0; layer < 3; layer++) { const n = 6 + Math.floor(r() * 3); let a = r() * 6.283;
+      for (let i = 0; i < n; i++) { a += 6.283 / n * (0.45 + 1.1 * r()); const R = (238 - layer * 50) * (0.62 + 0.38 * r()), steps = 9, off = 40 * r(); let x = cx + Math.cos(a) * off, y = cy + Math.sin(a) * off, b = a; const curl = (r() - 0.5) * 0.24;
+        for (let k = 0; k < steps; k++) { const t = k / steps, nx = x + Math.cos(b) * (R - off) / steps, ny = y + Math.sin(b) * (R - off) / steps; g.strokeStyle = `rgb(${66 + layer * 14},${56 + layer * 12},42)`; g.lineWidth = 3.6 * (1 - 0.6 * t); g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke(); x = nx; y = ny; b += curl + (r() - 0.5) * 0.22;
+          const L = (40 + 20 * r()) * (1 - 0.35 * t), l = 84 + layer * 44 + r() * 54; if (t > 0.12) for (const sg of [-1, 1]) if (r() > 0.10) one(x, y, b + sg * (0.55 + 0.55 * r()), L, l * (sg < 0 ? 1 : 0.9)); if (k === steps - 1) one(x, y, b, L, l * 1.1); } } }
+    g.restore(); }
   const d = g.getImageData(0, 0, S, S).data; let m = [0, 0, 0], n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; n++; } for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 128) for (let k = 0; k < 3; k++) d[i + k] = m[k] / n;
   const t = new THREE.DataTexture(new Uint8Array(d), S, S, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
@@ -82,9 +100,9 @@ function cards() {
   const P = [], N = [], K = [], B = [], Q = [], I = [], a = V(), b = V(), c = V(), o = V(), p = V(), n = V();
   return { put(r, at, R, heart, col, count, ph, far = 0, flat = 0.75) { for (let i = 0; i < count; i++) {
       o.set(r() - 0.5, (r() - 0.5) * flat, r() - 0.5).normalize(); c.copy(at).addScaledVector(o, R * 0.45 * Math.sqrt(r())); a.set(r() - 0.5, (r() - 0.5) * 0.9, r() - 0.5).normalize(); b.set(r() - 0.5, r() - 0.5, r() - 0.5).cross(a).normalize(); n.crossVectors(a, b);
-      if (Math.abs(n.y) < 0.25) { b.addScaledVector(UP, 0.3).addScaledVector(a, -0.3 * a.y).normalize(); } const S = R * (0.72 + 0.25 * r()), k0 = P.length / 3, l = 0.72 + 0.5 * r();
+      if (Math.abs(n.y) < 0.25) { b.addScaledVector(UP, 0.3).addScaledVector(a, -0.3 * a.y).normalize(); } const S = R * (0.80 + 0.28 * r()), k0 = P.length / 3, l = 0.72 + 0.5 * r(), cu = r() < 0.5 ? 0 : 0.5, cv = r() < 0.5 ? 0 : 0.5;
       for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.copy(c).addScaledVector(a, u * S).addScaledVector(b, v * S); P.push(p.x, p.y, p.z); n.copy(p).sub(heart).normalize().addScaledVector(UP, 0.35).normalize(); N.push(n.x, n.y, n.z);
-        const under = 0.52 + 0.48 * smooth(-0.9, 0.9, (p.y - heart.y) / (R * 1.6) + 0.25); K.push(col.r * l * under, col.g * l * under, col.b * l * under); B.push(far ? 0 : 0.55, ph + i, far); Q.push(u * 0.5 + 0.5, v * 0.5 + 0.5); }
+        const under = 0.52 + 0.48 * smooth(-0.9, 0.9, (p.y - heart.y) / (R * 1.6) + 0.25); K.push(col.r * l * under, col.g * l * under, col.b * l * under); B.push(far ? 0 : 0.55, ph + i, far); Q.push(cu + u * 0.25 + 0.25, cv + v * 0.25 + 0.25); }
       I.push(k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3); } },
     get size() { return I.length / 3; },
     geo() { const g = new THREE.BufferGeometry(), f = (k, d, s) => g.setAttribute(k, new THREE.Float32BufferAttribute(d, s)); f('position', P, 3); f('normal', N, 3); f('color', K, 3); f('aBend', B, 3); f('uv', Q, 2); g.setIndex(I); return g; } };
@@ -146,12 +164,19 @@ export function createJungle({ groundHeight, jungleAt, inland, pathGap, quest, d
   // ---- what they are made of ----
   const bend = attribute('aBend', 'vec2'), under = new CoveMaterial({ wrap: 0.28, thin: vertexColor().mul(vec3(2.1, 2.3, 0.75)), spec: 0.16, shine: 34 }, { side: THREE.DoubleSide });
   under.colorNode = vertexColor(); under.positionNode = positionLocal.add(breeze(bend.x, bend.y, 0.085));
-  const T = spray(), tx = texture(T, uv()), tint = vertexColor().mul(tx.rgb).mul(2.2), b3 = attribute('aBend', 'vec3');
+  const T = spray(), tx = texture(T, uv()).bias(0.6).toVar(), tint = vertexColor().mul(tx.rgb).mul(2.2), b3 = attribute('aBend', 'vec3');
+  // An edge as wide as a pixel, however far off the leaf is, and the headset's
+  // own four samples do the rest. A card seen from its side is let go.
+  const px = uv().mul(1024), lod = max(dFdx(px).dot(dFdx(px)), dFdy(px).dot(dFdy(px))).max(1e-6).log2().mul(0.5).max(0).toVar();
+  const side = smoothstep(0.05, 0.26, abs(normalize(cross(dFdx(positionWorld), dFdy(positionWorld))).dot(normalize(positionWorld.sub(cameraPosition)))));
+  // three.js would cut it again at alphaTest, over a width that is nothing where
+  // the card is empty, so the cut is made here and alphaTest is left alone.
+  const edge = Fn(() => { const a = tx.a.mul(lod.mul(0.05).add(1)).mul(side).sub(0.45).mul(mix(float(1.9), float(1.25), smoothstep(0, 1.5, lod))).add(0.5).clamp().toVar(); a.lessThan(0.22).discard(); return a; })();
   const top = new CoveMaterial({ wrap: 0.42, thin: tint.mul(vec3(1.35, 1.45, 0.5)), spec: 0.05, shine: 16 }, { side: THREE.DoubleSide, alphaToCoverage: true });
-  top.colorNode = tint; top.alphaTest = 0.42; top.opacityNode = tx.a.mul(1.25).clamp(); top.positionNode = positionLocal.add(breeze(b3.x, b3.y, 0.10));
+  top.colorNode = tint; top.opacityNode = edge; top.positionNode = positionLocal.add(breeze(b3.x, b3.y, 0.10));
   // the hill stands in more air than its distance says: that is what makes it a hill
   const hill = new CoveMaterial({ wrap: 0.42, thin: tint.mul(vec3(1.35, 1.45, 0.5)) }, { side: THREE.DoubleSide, alphaToCoverage: true });
-  hill.colorNode = tint; hill.alphaTest = 0.42; hill.opacityNode = tx.a.mul(1.25).clamp();
+  hill.colorNode = tint; hill.opacityNode = edge;
   { const d = positionWorld.sub(cameraPosition).length(), k = float(1).sub(exp(max(d.sub(16), 0).mul(-0.0062))); hill.outputNode = vec4(mix(output.rgb, mix(C.haze, C.shade, 0.55).mul(0.62), k), output.a); }
 
   let tris = 0;

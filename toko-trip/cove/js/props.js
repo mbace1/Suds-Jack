@@ -2,7 +2,7 @@
 // turn the day with, the paper in the lamps, the birds.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import { kind, n3 } from './solid.js?v=2';
+import { kind, n3 } from './solid.js?v=3';
 const { uniform, vec3, normalWorld, positionWorld, positionLocal, cameraPosition, normalize, dot, smoothstep, sin, mix, reflect } = THREE.TSL;
 
 const tint = (g, f) => { const p = g.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) a.set(f(p.getX(i), p.getY(i), p.getZ(i)), i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
@@ -65,6 +65,28 @@ export function lampPaper() {
     g.fillStyle = lit ? 'rgba(40,16,2,0.80)' : 'rgba(92,62,34,0.85)'; for (const x of [32, 64]) g.fillRect(x - 1.5, 0, 3, 160); for (const y of [40, 80, 120]) g.fillRect(0, y - 1.5, 96, 3);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
   return { map: make(false), emissiveMap: make(true) };
+}
+
+// ── the book, shut ── cloth over board, a round back, the edges of the pages,
+// and a title stamped in gold that wear has got at. It lies on its back cover.
+export function shutBook(satin) {
+  const g = new THREE.Group(), W = 0.185, H = 0.032, L = 0.262, t = 0.0034, parts = [], red = [0.185, 0.036, 0.026];
+  const add = (q, c, k, x, y, z) => { const o = q.index ? q.toNonIndexed() : q; if (!o.attributes.aKind) kind(o, k); tint(o, typeof c === 'function' ? c : () => c); o.translate(x, y, z); parts.push(o); };
+  for (const y of [t / 2, H - t / 2]) add(kind(new THREE.BoxGeometry(W, t, L), 0), red, 0, 0, y, 0);
+  { const q = new THREE.CylinderGeometry(H / 2, H / 2, L, 12, 1, false, Math.PI, Math.PI); q.rotateX(Math.PI / 2); q.scale(0.62, 1, 1); add(q, red, 0, -W / 2 + 0.0015, H / 2, 0); }
+  for (const z of [-0.082, -0.028, 0.028, 0.082]) { const q = new THREE.CylinderGeometry(H / 2 + 0.0012, H / 2 + 0.0012, 0.005, 12, 1, false, Math.PI, Math.PI); q.rotateX(Math.PI / 2); q.scale(0.64, 1, 1); add(q, [0.30, 0.075, 0.045], 0, -W / 2 + 0.0015, H / 2, z); }
+  { // three hundred leaves, seen from the side
+    const q = new THREE.BoxGeometry(W - 0.010, H - t * 2, L - 0.012, 1, 14, 1); add(q, (x, y) => { const k = 0.72 + 0.28 * Math.abs(Math.sin(y * 2600 + 0.6)); return [0.60 * k, 0.51 * k, 0.36 * k]; }, 0, -0.0035, H / 2, 0); }
+  { const q = new THREE.BoxGeometry(0.009, 0.0007, 0.05); q.rotateY(0.16); add(q, [0.36, 0.20, 0.05], 0, 0.034, 0.012, L / 2 + 0.017); }       // a ribbon to keep the place
+  const hull = new THREE.Mesh(BGU.mergeGeometries(parts), satin);
+  const cv = document.createElement('canvas'); cv.width = 384; cv.height = 544; const c = cv.getContext('2d'); c.fillStyle = '#7c2a20'; c.fillRect(0, 0, 384, 544);
+  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < 544; y += 3) for (let x = 0; x < 384; x += 3) { c.fillStyle = `rgba(${r() > 0.5 ? '255,190,150' : '20,0,0'},${0.05 * r()})`; c.fillRect(x, y, 3, ((x + y) / 3) % 2 ? 1 : 3); }
+  c.strokeStyle = c.fillStyle = '#d6a94e'; c.lineWidth = 4; c.strokeRect(26, 26, 332, 492); c.lineWidth = 1.5; c.strokeRect(36, 36, 312, 472); c.textAlign = 'center'; c.font = 'bold 50px Georgia, serif'; c.fillText('TREASURE', 192, 132); c.fillText('ISLAND', 192, 188); c.font = 'italic 25px Georgia, serif'; c.fillText('R. L. Stevenson', 192, 462);
+  c.save(); c.translate(192, 320); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, 74, 0, 7); c.stroke(); for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, l = i % 4 ? (i % 2 ? 24 : 40) : 68; c.beginPath(); c.moveTo(Math.cos(a) * l, Math.sin(a) * l); c.lineTo(Math.cos(a + 0.2) * 13, Math.sin(a + 0.2) * 13); c.lineTo(Math.cos(a - 0.2) * 13, Math.sin(a - 0.2) * 13); c.fill(); } c.restore();
+  for (let i = 0; i < 420; i++) { const e = r() < 0.7, x = e ? (r() < 0.5 ? r() * 14 : 384 - r() * 14) : r() * 384, y = e ? r() * 544 : r() * 544; c.fillStyle = `rgba(${e ? '196,140,104' : '124,42,32'},${0.10 + 0.4 * r()})`; c.fillRect(x, y, 1 + r() * 4, 1 + r() * 3); }
+  const m = new THREE.CanvasTexture(cv); m.colorSpace = THREE.SRGBColorSpace; m.anisotropy = 8; const art = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.002, L - 0.002).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: m })); art.position.y = H + 0.0004; art.receiveShadow = true;
+  g.add(hull, art); return g;
 }
 
 // ── a gull ── a body, and wings with an elbow in them. +x is a wing, −z ahead.

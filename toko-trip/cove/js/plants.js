@@ -81,12 +81,12 @@ export function palm(spot, foot, seed, quest) {
 }
 
 // One tuft of marram: long thin blades, most of them bent over, some of them last year's.
-export function tuft(seed, blades) {
+export function tuft(seed, blades, segs = 4) {
   const r = rng(seed), s = strip(), c = new THREE.Color(), t = new THREE.Color();
   for (let i = 0; i < blades; i++) {
     const a = i * 2.4 + r(), out = V(Math.sin(a), 0, Math.cos(a)), side = V(out.z, 0, -out.x), h = 0.20 + 0.32 * r(), lean = 0.10 + 0.95 * r() * r(), w = 0.0042 + 0.0026 * r(), k = 0.05 * Math.sqrt(r()), old = r() < 0.3, ph = r() * 1.5;
     c.setRGB(...(old ? [0.30, 0.225, 0.100] : [0.085 + 0.05 * r(), 0.135 + 0.05 * r(), 0.040]), THREE.LinearSRGBColorSpace); t.setRGB(...(old ? [0.45, 0.35, 0.18] : [0.24, 0.255, 0.095]), THREE.LinearSRGBColorSpace);
-    let l = null; const n = 4; for (let j = 0; j <= n; j++) { const v = j / n, p = out.clone().multiplyScalar(k + h * lean * v * v); p.y = h * (v - 0.42 * lean * v * v * v); const g = c.clone().lerp(t, v * v).multiplyScalar(0.40 + 0.60 * smooth(0, 0.55, v)), nn = V(0, 0.75, 0).addScaledVector(out, -0.35).normalize(), wv = w * (1 - v * 0.75);
+    let l = null; const n = segs; for (let j = 0; j <= n; j++) { const v = j / n, p = out.clone().multiplyScalar(k + h * lean * v * v); p.y = h * (v - 0.42 * lean * v * v * v); const g = c.clone().lerp(t, v * v).multiplyScalar(0.40 + 0.60 * smooth(0, 0.55, v)), nn = V(0, 0.75, 0).addScaledVector(out, -0.35).normalize(), wv = w * (1 - v * 0.75);
       if (j === n) { const q = s.v(p, nn, g, v * h * 2, ph); s.tri(l[0], q, l[1]); break; }
       const m = [s.v(p.clone().addScaledVector(side, -wv), nn, g, v * h * 2, ph), s.v(p.clone().addScaledVector(side, wv), nn, g, v * h * 2, ph)]; if (l) { s.tri(l[0], m[0], l[1]); s.tri(l[1], m[0], m[1]); } l = m; }
   }
