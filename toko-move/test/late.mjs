@@ -28,7 +28,7 @@ for (let i = 0; i < 400; i++) { const c = M.makeCard(`late:${i}`, { night: true,
 
 // ── the picture ──
 const boxes = JSON.parse(fs.readFileSync(new URL('../scenes/street/street.json', import.meta.url), 'utf8'));
-for (const fmt of ['916', '169']) for (const model of ['artic', 'museum', undefined]) assert.equal(Street.standsIn({ at: 'kamppi', fmt, sky: 'night', model }).kind, 'street');
+for (const fmt of ['916', '169']) for (const model of ['artic', 'museum', undefined]) { const kind = busy => Street.standsIn({ at: 'kamppi', fmt, sky: 'night', model, busy }).kind; assert.equal(kind(false), 'place'); assert.equal(kind(true), 'street'); }   // v6.11: its own painting, and the street for snow, zombies and a halted tram
 for (const at of [...net.at.keys()]) for (const weather of ['clear', 'rain', 'snow', 'fog']) for (const f of Street.files(at, weather, boxes, true)) assert.ok(fs.existsSync(new URL(`../${f}`, import.meta.url)), f);
 const html = Street.streetHtml({ at: 'kamppi', weather: 'snow', boxes, night: true, moon: true });
 ok(/street-night-snow/.test(html) && /tram-night/.test(html) && /courier-night/.test(html) && /moon/.test(html) && !/street-snow\.|\/tram\.webp|\/courier\.webp/.test(html), 'every stop is the night street, in every weather, and none of the day is left in it');
