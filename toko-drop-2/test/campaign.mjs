@@ -6,13 +6,13 @@
 //
 //   node test/campaign.mjs
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../js/sim/world.js?v=201';
-import { TUNING as T } from '../js/tuning.js?v=201';
-import { grade, rooms, isOpen, roomBodies, tiersFor, keep, crowned, doorOpen } from '../js/sim/director/campaign.js?v=201';
-import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=201';
-import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=201';
-import * as heatMod from '../js/sim/heat.js?v=201';
-import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=201';
+import { createWorld, step, api } from '../js/sim/world.js?v=202';
+import { TUNING as T } from '../js/tuning.js?v=202';
+import { grade, rooms, isOpen, roomBodies, tiersFor, keep, crowned, doorOpen } from '../js/sim/director/campaign.js?v=202';
+import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=202';
+import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=202';
+import * as heatMod from '../js/sim/heat.js?v=202';
+import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=202';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };
@@ -210,7 +210,7 @@ for (const r of rooms()) {
   // v199: six worlds that end on their boss, and THE CORE, one room, after them. (Six by six, and each world a climb with
   // no dips, until then: the owner's campaign is a roller coaster, so only its ends are held)
   const D = (r) => level(r.id).plan.d, W6 = C.worlds.filter((wd) => !wd.last), isBoss = (r) => { const g = level(r.id).goal; return g.type === 'boss' || !!g.boss; };
-  check('forty-two rooms: six worlds of six to eight, and the last stand of two', all.length === 42 && W6.length === 6 && W6.every((wd) => wd.rooms.length >= 5 && wd.rooms.length <= 8) && C.worlds.at(-1).last && C.worlds.at(-1).rooms.length === 2,
+  check('forty-six rooms: six worlds of six to eight, and the last stand of two', all.length === 46 && W6.length === 6 && W6.every((wd) => wd.rooms.length >= 5 && wd.rooms.length <= 8) && C.worlds.at(-1).last && C.worlds.at(-1).rooms.length === 2,
     C.worlds.map((wd) => wd.rooms.length).join(' '));
   check('every world\'s last room, and no other, is its finale: a boss the game has', C.worlds.every((wd) => wd.rooms.every((r, i) => !!r.finale === (i === wd.rooms.length - 1)) && T.species[wd.rooms.at(-1).finale]) && all.filter((r) => r.finale).every(isBoss));
   check('…and that boss is the one that comes', all.filter((r) => r.finale).every((r) => level(r.id).spawns.some((x) => speciesOf(x.type) === r.finale)), all.filter((r) => r.finale && !level(r.id).spawns.some((x) => speciesOf(x.type) === r.finale)).map((r) => r.id).join(' '));

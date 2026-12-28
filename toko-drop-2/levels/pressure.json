@@ -1,0 +1,525 @@
+{
+ "format": 2,
+ "id": "pressure",
+ "name": "PRESSURE",
+ "arena": {
+  "shapes": [
+   {
+    "kind": "rect",
+    "hx": 16,
+    "hz": 10
+   }
+  ]
+ },
+ "duration": 45,
+ "goal": {
+  "type": "lure",
+  "need": 10
+ },
+ "floor": [
+  {
+   "kind": "vent",
+   "x": 0,
+   "z": 0,
+   "r": 3,
+   "beats": [
+    4,
+    11,
+    18,
+    28,
+    35,
+    43
+   ]
+  },
+  {
+   "kind": "vent",
+   "x": -9.5,
+   "z": -5,
+   "r": 3,
+   "beats": [
+    7.5,
+    21.5,
+    28,
+    38.5,
+    43
+   ]
+  },
+  {
+   "kind": "vent",
+   "x": 9.5,
+   "z": 5,
+   "r": 3,
+   "beats": [
+    7.5,
+    21.5,
+    28,
+    38.5,
+    43
+   ]
+  },
+  {
+   "kind": "vent",
+   "x": 9.5,
+   "z": -5,
+   "r": 3,
+   "beats": [
+    14.5,
+    28,
+    32,
+    43
+   ]
+  },
+  {
+   "kind": "vent",
+   "x": -9.5,
+   "z": 5,
+   "r": 3,
+   "beats": [
+    14.5,
+    28,
+    32,
+    43
+   ]
+  }
+ ],
+ "plan": {
+  "world": 5,
+  "d": 8,
+  "teaches": "step off when it goes amber",
+  "strategy": [
+   "position",
+   "risk",
+   "movement"
+  ]
+ },
+ "spawns": [
+  {
+   "t": 0,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -4
+  },
+  {
+   "t": 0,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": -2.4
+  },
+  {
+   "t": 0,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -0.8
+  },
+  {
+   "t": 0,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": 0.8
+  },
+  {
+   "t": 0,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 2.4
+  },
+  {
+   "t": 0,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": 4
+  },
+  {
+   "t": 4,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": -6
+  },
+  {
+   "t": 4.2,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -4
+  },
+  {
+   "t": 4.4,
+   "type": "steama",
+   "px": -14.4,
+   "pz": -2
+  },
+  {
+   "t": 4.6,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": 0
+  },
+  {
+   "t": 4.8,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 2
+  },
+  {
+   "t": 5,
+   "type": "steama",
+   "px": -14.4,
+   "pz": 4
+  },
+  {
+   "t": 5.2,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": 6
+  },
+  {
+   "t": 8.5,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -6
+  },
+  {
+   "t": 8.7,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": -4
+  },
+  {
+   "t": 8.9,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -2
+  },
+  {
+   "t": 9.1,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": 0
+  },
+  {
+   "t": 9.3,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 2
+  },
+  {
+   "t": 9.5,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": 4
+  },
+  {
+   "t": 9.7,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 6
+  },
+  {
+   "t": 13,
+   "type": "steama",
+   "px": -9,
+   "pz": -8.4
+  },
+  {
+   "t": 13.2,
+   "type": "GLOBBO",
+   "px": -6,
+   "pz": -8.4
+  },
+  {
+   "t": 13.4,
+   "type": "YELA_CUBE",
+   "px": -3,
+   "pz": -8.4
+  },
+  {
+   "t": 13.6,
+   "type": "steama",
+   "px": 0,
+   "pz": -8.4
+  },
+  {
+   "t": 13.8,
+   "type": "GLOBBO",
+   "px": 3,
+   "pz": -8.4
+  },
+  {
+   "t": 14,
+   "type": "YELA_CUBE",
+   "px": 6,
+   "pz": -8.4
+  },
+  {
+   "t": 14.2,
+   "type": "steama",
+   "px": 9,
+   "pz": -8.4
+  },
+  {
+   "t": 17.5,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -6
+  },
+  {
+   "t": 17.7,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": -4.29
+  },
+  {
+   "t": 17.9,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -2.57
+  },
+  {
+   "t": 18.1,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": -0.86
+  },
+  {
+   "t": 18.3,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 0.86
+  },
+  {
+   "t": 18.5,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": 2.57
+  },
+  {
+   "t": 18.7,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 4.29
+  },
+  {
+   "t": 18.9,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": 6
+  },
+  {
+   "t": 21,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": -7
+  },
+  {
+   "t": 21.1,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -5.73
+  },
+  {
+   "t": 21.2,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": -4.45
+  },
+  {
+   "t": 21.3,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -3.18
+  },
+  {
+   "t": 21.4,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": -1.91
+  },
+  {
+   "t": 21.5,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -0.64
+  },
+  {
+   "t": 21.6,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": 0.64
+  },
+  {
+   "t": 21.7,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 1.91
+  },
+  {
+   "t": 21.8,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": 3.18
+  },
+  {
+   "t": 21.9,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 4.45
+  },
+  {
+   "t": 22,
+   "type": "YELA_CUBE",
+   "px": 14.4,
+   "pz": 5.73
+  },
+  {
+   "t": 22.1,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 7
+  },
+  {
+   "t": 27,
+   "type": "GLOBBO",
+   "px": -9,
+   "pz": 8.4
+  },
+  {
+   "t": 27.2,
+   "type": "YELA_CUBE",
+   "px": -6.43,
+   "pz": 8.4
+  },
+  {
+   "t": 27.4,
+   "type": "GLOBBO",
+   "px": -3.86,
+   "pz": 8.4
+  },
+  {
+   "t": 27.6,
+   "type": "YELA_CUBE",
+   "px": -1.29,
+   "pz": 8.4
+  },
+  {
+   "t": 27.8,
+   "type": "GLOBBO",
+   "px": 1.29,
+   "pz": 8.4
+  },
+  {
+   "t": 28,
+   "type": "YELA_CUBE",
+   "px": 3.86,
+   "pz": 8.4
+  },
+  {
+   "t": 28.2,
+   "type": "GLOBBO",
+   "px": 6.43,
+   "pz": 8.4
+  },
+  {
+   "t": 28.4,
+   "type": "YELA_CUBE",
+   "px": 9,
+   "pz": 8.4
+  },
+  {
+   "t": 33,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -7
+  },
+  {
+   "t": 33.1,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": -5.92
+  },
+  {
+   "t": 33.2,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -4.85
+  },
+  {
+   "t": 33.3,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": -3.77
+  },
+  {
+   "t": 33.4,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -2.69
+  },
+  {
+   "t": 33.5,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": -1.62
+  },
+  {
+   "t": 33.6,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -0.54
+  },
+  {
+   "t": 33.7,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": 0.54
+  },
+  {
+   "t": 33.8,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 1.62
+  },
+  {
+   "t": 33.9,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": 2.69
+  },
+  {
+   "t": 34,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 3.77
+  },
+  {
+   "t": 34.1,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": 4.85
+  },
+  {
+   "t": 34.2,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 5.92
+  },
+  {
+   "t": 34.3,
+   "type": "YELA_CUBE",
+   "px": -14.4,
+   "pz": 7
+  }
+ ],
+ "tiers": {
+  "S": 54000,
+  "A": 44000,
+  "B": 37000,
+  "C": 31000,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 83%, rough 33%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ },
+ "tiersHard": {
+  "S": 75000,
+  "A": 68000,
+  "B": 53000,
+  "C": 39000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 88%, rough 13%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ }
+}

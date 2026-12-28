@@ -40,10 +40,10 @@ Math.random = ((a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a
 
 const at = (p) => new URL(p, ROOT).href;
 const THREE = await import(MAP['three/webgpu']);
-const { Actors } = await import(at('js/render/actors.js?v=201'));
-const { LOOKS } = await import(at('js/render/looks/index.js?v=201'));
-const { createWorld, step, api } = await import(at('js/sim/world.js?v=201'));
-const { TUNING: T } = await import(at('js/tuning.js?v=201'));
+const { Actors } = await import(at('js/render/actors.js?v=202'));
+const { LOOKS } = await import(at('js/render/looks/index.js?v=202'));
+const { createWorld, step, api } = await import(at('js/sim/world.js?v=202'));
+const { TUNING: T } = await import(at('js/tuning.js?v=202'));
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };
@@ -62,8 +62,8 @@ const lit = (v) => !!v?.jelly?.mesh.material.userData?.clear;
 
 
 const { FakeAudioContext } = await import(at('test/lib/fakeaudio.mjs'));
-const { Sound } = await import(at('js/audio.js?v=201')), { shotGeometry } = await import(at('js/render/shots.js?v=201'));
-const { equipWeapon, held } = await import(at('js/sim/hero.js?v=201'));
+const { Sound } = await import(at('js/audio.js?v=202')), { shotGeometry } = await import(at('js/render/shots.js?v=202'));
+const { equipWeapon, held } = await import(at('js/sim/hero.js?v=202'));
 const SH = T.shots, FAMS = T.pickups.pods, FIRE = { ...IDLE, aim: true, fire: true };
 
 // ── the sim says what fired it ──
@@ -101,10 +101,18 @@ const shoot = (g, fam, a, o = 0) => actors._bite(view(g), g, { x: g.x - Math.cos
   const G = dug(undefined, 6), O = Object.fromEntries(FAMS.map((f) => [f, dug(f, 6)])), say = JSON.stringify(Object.fromEntries(Object.entries({ gun: G, ...O }).map(([k, v]) => [k, `${v.wide.toFixed(2)}×${v.len.toFixed(2)}`])));
   check('LASER bores narrow and right through', O.laser.wide < G.wide * 0.75 && O.laser.len > 1.6, say); check('SHOTGUN digs wide and shallow', O.shotgun.wide > G.wide * 1.15 && O.shotgun.len < G.len * 0.8, say); check('BURST digs deep', O.burst.len > G.len * 1.4, say); check('RAPID digs small', O.rapid.wide < G.wide * 0.9, say); check('SPREAD digs as the gun does', Math.abs(O.spread.wide - G.wide) < 0.02 && Math.abs(O.spread.len - G.len) < 0.05, say); }
 { const w = quiet(7), g = big(w, 'redd', 2, 0); g.hp = g.maxHp = 45; grown(w); const F = view(g).flesh, C0 = T.death.flesh.chunk; T.death.flesh.chunk = 0; shoot(g, 'laser', 0); for (let i = 0; i < 6; i++) frame(w); const p = F.holes[0]; let clear = 0; for (let q = -1; q <= 1; q += 0.05) if (F.at(p[0] + 1 + q, p[1], p[2]) < 0) clear++; check('one LASER shot, and there is light through it', clear === 0, `${clear}`);
-  const w2 = quiet(8), g2 = big(w2, 'fanner', 2, 0); g2.hp = g2.maxHp = 45; grown(w2); for (let i = 0; i < 6; i++) { shoot(g2, 'rapid', 0); for (let k = 0; k < 4; k++) frame(w2); } const hs = view(g2).flesh.holes, zs = hs.map((h) => h[2]), step1 = zs.slice(1).map((z, i) => z - zs[i]);
-  check('RAPID stitches a row: one height, evenly apart, each a hole of its own', hs.length >= 4 && Math.max(...hs.slice(0, 3).map((h) => h[1])) - Math.min(...hs.slice(0, 3).map((h) => h[1])) < 0.2 && step1.slice(0, 2).every((d) => Math.abs(d) > hs[0][3] * 1.2 && Math.sign(d) === Math.sign(step1[0])), JSON.stringify(hs.map((h) => h.map((v) => +v.toFixed(2)))));
-  const w3 = quiet(9), g3 = big(w3, 'redd', 2, 0); g3.hp = g3.maxHp = 45; grown(w3); for (let i = 0; i < 4; i++) { shoot(g3, 'burst', 0); for (let k = 0; k < 4; k++) frame(w3); } const bs = view(g3).flesh.holes; T.death.flesh.chunk = C0;
-  check('BURST\'s volley goes down one hole, deeper each round', bs.length === 4 && bs.slice(1, 3).every((h, i) => Math.hypot(h[1] - bs[0][1], h[2] - bs[0][2]) < 0.12 && h[0] > bs[i][0] + 0.2), JSON.stringify(bs.map((h) => h.map((v) => +v.toFixed(2))))); }
+  // (v202: several rolls of each, not one: a row or a hole that starts by the body's edge runs out of body, and the next
+  // shot starts another, as it should; which roll does that moves whenever anything the view makes draws from the dice)
+  const rolls = (fam, kind, n) => Array.from({ length: 14 }, (_, r) => { const w2 = quiet(8 + r), g2 = big(w2, kind, 2, 0); g2.hp = g2.maxHp = 45; grown(w2); for (let i = 0; i < n; i++) { shoot(g2, fam, 0); for (let k = 0; k < 4; k++) frame(w2); } return view(g2).flesh.holes; });
+  // the share of shots that go where the one before says: beside it at its height (a row), or down it and deeper (a hole);
+  // the bare gun, which picks a place each time, says what chance gives
+  const share = (R, f) => { let n = 0, k = 0; for (const hs of R) for (let i = 1; i < hs.length; i++) { n++; if (f(hs[i - 1], hs[i])) k++; } return k / n; };
+  const row = (a, b) => Math.abs(b[1] - a[1]) < 0.12 && Math.abs(b[2] - a[2]) > a[3] * 1.2, down = (a, b) => Math.hypot(b[1] - a[1], b[2] - a[2]) < 0.12 && b[0] > a[0] + 0.2;
+  const rapid = rolls('rapid', 'fanner', 6), gunF = rolls(undefined, 'fanner', 6), burst = rolls('burst', 'redd', 4), gunR = rolls(undefined, 'redd', 4); T.death.flesh.chunk = C0;
+  const say4 = [share(rapid, row), share(gunF, row), share(burst, down), share(gunR, down)].map((v) => +v.toFixed(2));
+  const step1 = (R) => { const d = R.flatMap((hs) => hs.slice(1).map((h, i) => Math.abs(h[1] - hs[i][1]))).sort((a, b) => a - b); return d[d.length >> 1]; }, rise = [step1(rapid), step1(gunF)];
+  check('RAPID stitches a row: one height, evenly apart, each a hole of its own', rise[0] < rise[1] * 0.6 && say4[0] >= say4[1] * 1.4, `${say4.join()} rise ${rise.map((v) => v.toFixed(3)).join()}`);
+  check('BURST\'s volley goes down one hole, deeper each round', say4[2] >= 0.5 && say4[2] >= say4[3] + 0.4, say4.join()); if (process.env.SAY) console.log('shares', say4.join()); }
 { const left = (fam) => { let sum = 0, n = 0; for (const [kind, hp] of [['yela', 24], ['redd', 24], ['fanner', 30], ['splitta', 30]]) for (let k = 0; k < 3; k++) { const w = quiet(90 + k), g = big(w, kind, 2, 0); g.hp = g.maxHp = hp; grown(w); const per = fam === 'shotgun' ? 5 : fam === 'spread' ? 2 : 1; for (let q = 0; q < hp - 1;) { for (let j = 0; j < per && q < hp - 1; j++, q++, g.hp--) shoot(g, fam, 0.7 + 0.2 * Math.sin(q), (j - (per - 1) / 2) * 0.25); for (let i = 0; i < 4; i++) frame(w); } sum += view(g).flesh.left; n++; } return sum / n; };
   const G = left(undefined), O = Object.fromEntries(FAMS.map((f) => [f, left(f)])), say = `gun ${G.toFixed(2)} ${FAMS.map((f) => `${f} ${O[f].toFixed(2)}`).join(' ')}`; if (process.env.SAY) console.log(say);
   check('over its life each takes about as much of a body as the bare gun', FAMS.every((f) => Math.abs(O[f] - G) < 0.17), say); }

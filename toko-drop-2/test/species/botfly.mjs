@@ -11,11 +11,11 @@
 // draws, so every step's position, every shot and every shot's path must
 // match 1.x's frame for frame.
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=201';
-import { makeRng } from '../../js/sim/rng.js?v=201';
-import { TUNING as T } from '../../js/tuning.js?v=201';
-import { waveScale } from '../../js/sim/director/arcade.js?v=201';
-import look, { pose } from '../../js/render/looks/botfly.js?v=201';
+import { createWorld, step, api } from '../../js/sim/world.js?v=202';
+import { makeRng } from '../../js/sim/rng.js?v=202';
+import { TUNING as T } from '../../js/tuning.js?v=202';
+import { waveScale } from '../../js/sim/director/arcade.js?v=202';
+import look, { pose } from '../../js/render/looks/botfly.js?v=202';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

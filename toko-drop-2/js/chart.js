@@ -5,9 +5,9 @@
 // stages as seams, a quota's line, a floor's size as it moves, and the clock
 // speeding up. And the ROUTE: every room's difficulty as one line, each
 // room a dot in the colour of the grade you have paid on it.
-import { TUNING } from './tuning.js?v=201';
-import { speciesOf, goalOf, modsOf } from './sim/challenge.js?v=201';
-import { levelShape } from './sim/shape.js?v=201';
+import { TUNING } from './tuning.js?v=202';
+import { speciesOf, goalOf, modsOf } from './sim/challenge.js?v=202';
+import { levelShape } from './sim/shape.js?v=202';
 
 const T = TUNING;
 export const GRADE_COLORS = { S: '#ffdd44', A: '#66ffcc', B: '#88ccff', C: '#bbbbdd', D: '#c9a27a', F: '#ff6655' };   // v157: D, through under C
@@ -131,6 +131,9 @@ export function goalGlyph(type, { size = 30, color = '#e8e6f0', locked = false }
     // ESCORT: a small heart on a dotted path; HILLS: two rings in a row, the first filled
     case 'escort': for (let i = 0; i < 4; i++) circle(s * (0.14 + i * 0.12), s * 0.74, s * 0.03, true); g.beginPath(); g.moveTo(s * 0.68, s * 0.72); g.bezierCurveTo(s * 0.44, s * 0.52, s * 0.52, s * 0.28, s * 0.68, s * 0.4); g.bezierCurveTo(s * 0.84, s * 0.28, s * 0.92, s * 0.52, s * 0.68, s * 0.72); g.fill(); break;
     case 'hills': circle(s * 0.3, s * 0.62, s * 0.18); circle(s * 0.3, s * 0.62, s * 0.08, true); circle(s * 0.72, s * 0.38, s * 0.18); line(s * 0.44, s * 0.52, s * 0.58, s * 0.46); break;
+    // v202 DEMOLISH: a mound with a crack down it; LURE: a drain, turning in
+    case 'demolish': g.beginPath(); g.arc(m, s * 0.7, s * 0.34, Math.PI, 0); g.closePath(); g.stroke(); line(m, s * 0.36, s * 0.42, s * 0.5, s * 0.56, s * 0.58, m, s * 0.7); break;
+    case 'lure': g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i * 0.33, r = s * (0.38 - i * 0.0085); g[i ? 'lineTo' : 'moveTo'](m + Math.cos(a) * r, m + Math.sin(a) * r); } g.stroke(); break;
     case 'boss': line(s * 0.16, s * 0.74, s * 0.16, s * 0.32, s * 0.36, s * 0.5, m, s * 0.24, s * 0.64, s * 0.5, s * 0.84, s * 0.32, s * 0.84, s * 0.74, s * 0.16, s * 0.74); break;
     case 'gauntlet': for (let i = 0; i < 3; i++) g.fillRect(s * (0.18 + i * 0.24), s * (0.62 - i * 0.18), s * 0.16, s * (0.18 + i * 0.18)); break;
     default: circle(m, m, s * 0.3);
