@@ -63,7 +63,8 @@ export class Input {
   }
 
   pollPad() {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    // an embedding page may forbid pads, and then asking for them THROWS, every frame
+    let pads = []; try { pads = navigator.getGamepads?.() ?? []; } catch { /* no pads here */ }
     let gp = null;
     for (const p of pads) if (p && p.connected) { gp = p; break; }
     if (!gp) { this.pad.lean = 0; this.pad.tuck = 0; this.pad.brake = 0; this.pad.grab = 0; this.pad.back = false; return; }

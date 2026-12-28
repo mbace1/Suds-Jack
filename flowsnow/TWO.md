@@ -10,6 +10,24 @@ The village at the foot of the mountain is dark. You ride down through one
 evening, the lanterns on the way follow you, and every one you bring home
 lights a window.
 
+## One string, three jobs
+
+Everything hangs on the lanterns you carry, and you can see all of it without
+reading a number:
+
+- **Score.** Each one lights a window.
+- **Sight.** After the sun goes, you see as far as the light you brought.
+- **Life.** A fall shakes two loose; the avalanche takes them from the back.
+  Lose them all and you ride on in the dark. There is no game over.
+
+## The run, as a story
+
+Gold (learn the rhythm), the split (choose your snow), the leap (take off at
+sunset, land at night), **the slide (your landing sets the avalanche off)**, the
+dark (ride by what you saved), home (the windows light). The slide and the dark
+are designed, not built. They come first on a go, because they are what turn a
+pretty ride into a story.
+
 ## What was wrong with 1.0
 
 Measured on v8, the live game, before anything was designed:
@@ -38,9 +56,10 @@ Measured on v8, the live game, before anything was designed:
    from far off, with lanterns hung where you will fly. This is where tricks go.
 4. **Arrive.** The last lantern you carry goes to a window. How many are lit is
    the score: you see it, you do not read it. It stays lit next time.
-5. **The mountain lets go.** The full game ends with an avalanche: you hear it,
-   the trees ahead start to shake, and you ride it into the village. Caught, you
-   lose lanterns and never the run.
+5. **The mountain lets go.** Landing the leap sets off an avalanche: you hear it,
+   the trees ahead start to shake, and you stay in front with the rhythm the
+   first hill taught you. It eats the string from the back, and lanterns hang off
+   the fast line, so every one is a decision. Then it stops, and the dark begins.
 
 ## The look
 
@@ -65,7 +84,9 @@ back on the landing.
 ## After the first run
 
 A ghost of your best run, drawn as a string of light. One mountain a day, the
-same for everybody. The village keeps its windows.
+same for everybody. The village keeps its windows. And **send your light**: a run
+packed into a link, so a friend can race your string with no account and no
+server.
 
 ## Left out on purpose
 
@@ -77,8 +98,9 @@ Combo meters, currencies, unlock shops, online boards, a trick list to learn.
 2. The 600 m slice (`two/`): pumping, one split with two of the three lines, one
    big jump, the village, the new snow and light.
 3. The owner plays it on a phone and says go, change or stop.
-4. The whole mountain: all three lines, three jumps, the weather.
-5. The avalanche. Then the ghost and the daily mountain.
+4. The slide and the dark.
+5. The whole mountain: all three lines, three jumps, the weather.
+6. The ghost, the link and the daily mountain.
 
 ## What could sink it
 

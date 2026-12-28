@@ -4,7 +4,7 @@ const { chromium } = require('playwright'), http = require('http'), fs = require
 const ROOT = path.resolve(__dirname, '..', '..', '..'), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css' };
 const SHOTS = process.env.SHOTS; let pass = 0, fail = 0;
 const ok = (n, c, d = '') => { c ? pass++ : fail++; console.log(`  ${c ? 'ok  ' : 'FAIL'} ${n}${d === '' ? '' : ' → ' + d}`); };
-const server = http.createServer((q, r) => { let p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!p.startsWith(ROOT) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+const server = http.createServer((q, r) => { let p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html'); if (!p.startsWith(ROOT) || !fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(p)] || 'application/octet-stream', 'Access-Control-Allow-Origin': '*' }); fs.createReadStream(p).pipe(r); });
 server.listen(0, async () => {
   const url = `http://localhost:${server.address().port}/flowsnow/two/?hold=1`, b = await chromium.launch();
   const open = async (opt, extra = '') => { const c = await b.newContext(opt), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)); }); await p.goto(url + extra); await p.waitForFunction(() => window.__f2, null, { timeout: 20000 }); return { p, errs, c }; };
@@ -43,6 +43,13 @@ server.listen(0, async () => {
     await touch('touchStart', [{ x: 300, y: 600, id: 1 }, { x: 90, y: 600, id: 2 }]); await touch('touchMove', [{ x: 300, y: 600, id: 1 }, { x: 180, y: 600, id: 2 }]); ok('while the left one steers', await p.waitForFunction(() => __f2.s.edge > 0.3, null, { timeout: 8000 }).then(() => true, () => false)); await touch('touchEnd', []);
     await p.evaluate(() => { __f2.halt(); __f2.start(); }); const r = await ride(p, 'left'); ok('down the deep line to the village', r.mode === 'arrive' && !r.falls, `${r.taken} lanterns`); ok('and the phone never complained', !errs.length, errs[0] ?? '');
   })();
-  await Promise.all([desk, phone]).catch(e => ok('the harness got through', false, e.message.slice(0, 300)));
+  // somebody else's page: no storage, no pads. It has to run there too, and once it did not
+  const framed = (async () => {
+    const p = await b.newPage({ viewport: { width: 480, height: 320 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.route('**/frame', r => r.fulfill({ contentType: 'text/html', body: `<iframe sandbox="allow-scripts" style="border:0;width:470px;height:300px" src="${url.replace('hold=1', 'q=low')}"></iframe>` }));
+    await p.goto(new URL('/frame', url).href); const f = p.frames()[1]; await f.waitForFunction(() => window.__f2, null, { timeout: 20000 });
+    await f.click('#game'); ok('it runs inside a locked frame', await f.waitForFunction(() => __f2.mode === 'play' && -__f2.s.z > 12, null, { timeout: 20000 }).then(() => true, () => false) && !errs.length, errs[0] ?? '');
+  })();
+  await Promise.all([desk, phone, framed]).catch(e => ok('the harness got through', false, e.message.slice(0, 300)));
   await b.close(); server.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 });
