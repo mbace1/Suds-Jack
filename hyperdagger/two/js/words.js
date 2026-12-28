@@ -10,7 +10,7 @@ export const TALLY = { ember: [['flown through', s => s.holes + s.rides], ['skul
 export const PACKS = {
   fi: {
     // the world board
-    'Three letters': 'Kolme kirjainta', 'Send to the world board': 'Lähetä maailman listalle', 'Sending': 'Lähetetään', 'It is number {0} in the world.': 'Sijoitus maailmassa: {0}.', 'This run is on the board already.': 'Tämä peli on jo listalla.', 'The board did not answer. Your run is safe here.': 'Lista ei vastannut. Pelisi on tallessa täällä.', 'Asking the world board': 'Haetaan maailman listaa', 'Nobody yet. The first place is free.': 'Ei vielä ketään. Ykköspaikka on vapaa.', 'That run could not be played.': 'Peliä ei voitu näyttää.', 'The world, {0}': 'Maailma, {0}',
+    'Arcade': 'Pelihalli', 'Old game: {0}': 'Vanha peli: {0}', 'Three letters': 'Kolme kirjainta', 'Send to the world board': 'Lähetä maailman listalle', 'Sending': 'Lähetetään', 'It is number {0} in the world.': 'Sijoitus maailmassa: {0}.', 'This run is on the board already.': 'Tämä peli on jo listalla.', 'The board did not answer. Your run is safe here.': 'Lista ei vastannut. Pelisi on tallessa täällä.', 'Asking the world board': 'Haetaan maailman listaa', 'Nobody yet. The first place is free.': 'Ei vielä ketään. Ykköspaikka on vapaa.', 'That run could not be played.': 'Peliä ei voitu näyttää.', 'The world, {0}': 'Maailma, {0}',
     // the card
     'This device cannot draw it': 'Tämä laite ei pysty piirtämään peliä', 'Loading': 'Ladataan', 'Building {0}': 'Rakennetaan: {0}', '{0} did not load. Check the connection and try again.': '{0} ei latautunut. Tarkista yhteys ja yritä uudestaan.',
     'Stay alive. The clock is your score. Three hits end a run. In Season 3, one does.': 'Pysy hengissä. Kello on pisteesi. Kolme osumaa lopettaa pelin. Kaudella 3 riittää yksi.',
@@ -42,7 +42,7 @@ export const PACKS = {
   },
   ja: {
     // the world board
-    'Three letters': '3文字', 'Send to the world board': '世界ランキングに送る', 'Sending': '送信中', 'It is number {0} in the world.': '世界{0}位。', 'This run is on the board already.': 'この記録はもう載っている。', 'The board did not answer. Your run is safe here.': 'ランキングから返事がない。記録はここに残っている。', 'Asking the world board': '世界ランキングを確認中', 'Nobody yet. The first place is free.': 'まだ誰もいない。1位は空いている。', 'That run could not be played.': 'この記録は再生できない。', 'The world, {0}': '世界、{0}',
+    'Arcade': 'アーケード', 'Old game: {0}': '旧バージョン：{0}', 'Three letters': '3文字', 'Send to the world board': '世界ランキングに送る', 'Sending': '送信中', 'It is number {0} in the world.': '世界{0}位。', 'This run is on the board already.': 'この記録はもう載っている。', 'The board did not answer. Your run is safe here.': 'ランキングから返事がない。記録はここに残っている。', 'Asking the world board': '世界ランキングを確認中', 'Nobody yet. The first place is free.': 'まだ誰もいない。1位は空いている。', 'That run could not be played.': 'この記録は再生できない。', 'The world, {0}': '世界、{0}',
     'This device cannot draw it': 'この端末では描画できません', 'Loading': '読み込み中', 'Building {0}': '{0}を準備中', '{0} did not load. Check the connection and try again.': '{0}を読み込めませんでした。接続を確認して、もう一度。',
     'Stay alive. The clock is your score. Three hits end a run. In Season 3, one does.': '生き残れ。時間がスコアになる。3回当たると終わり。シーズン3は1回で終わり。',
     'Season 1': 'シーズン1', 'Season 2': 'シーズン2', 'Season 3': 'シーズン3', 'The lava disc and its beasts': '溶岩の円盤と怪物たち', 'An island and the waves': '島と波', 'Jump from truck to truck': 'トラックからトラックへ跳ぶ',

@@ -6,7 +6,7 @@ import { arrive } from './foes.js';
 import { Renderer } from './render.js';
 import { w, num, names, tally, lang, LANGS, speak, pick, unsaid } from './words.js';
 import { Tape, unpackRun, mean } from './reel.js';
-import { Shelf, disk } from './shelf.js';
+import { Shelf, disk, old } from './shelf.js';
 import { Board, fits, letters } from './board.js';
 import { Watch } from './watch.js';
 import { Sound } from './sound.js';
@@ -105,7 +105,7 @@ function card(kind) {
   const over = kind === 'over'; if (over && !R) settle(); $('card').hidden = false; hud.hidden = true; $('say').classList.remove('on'); $('card').dataset.kind = kind; $('result').hidden = !over; $('goal').hidden = over; $('hands').hidden = over; $('grade').hidden = !over; $('line').hidden = $('by').hidden = !over; for (const [b, p] of [['practice', 'parts'], ['board', 'runs']]) { $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false'); }
   labels(); $('title').textContent = kind === 'pause' ? w('Paused') : 'Hyper Dagger'; $('goal').textContent = kind === 'pause' ? w('{0} so far.', secsOf(sim.t)) : w('Stay alive. The clock is your score. Three hits end a run. In Season 3, one does.'); choices(kind); $('again').hidden = kind !== 'pause'; $('replay').hidden = !over || !R.run; $('board').hidden = kind === 'pause'; $('view').hidden = over; $('set').hidden = over; $('post').replaceChildren(...(over && !R.practice && R.beat && unsent(R.run, R.S) ? [post(R.run, R.S)] : []));
   if (over) { verdict(); const s = R.stats, p = R.report ||= report(), put = (id, v) => { $(id).textContent = v; }; tally(R.S.id).forEach(([name, f], i) => { put('n' + i, f(s)); put('d' + i, w(name)); }); put('rFlow', pct(R.flow)); put('rFps', [w('{0} frames a second, slowest {1}. Picture {2}.', Math.round(p.fps), Math.round(p.slowest1pc), p.picture.replace('x', ' × ')), p.heldAt30 ? w('The device is holding it at 30: check low-power mode.') : ''].join(' ').trim()); if (!manual && !R.told) { R.told = true; window.dispatchEvent(new CustomEvent('two-result', { detail: { ...p, season: R.S.id, result: R.done ? 'done' : 'dead', seconds: +R.t.toFixed(1), practice: R.practice, hitBy: R.by || '', ...s, level: sim.level, flow: R.flow } })); } }
-  if (document.pointerLockElement) document.exitPointerLock(); if (matchMedia('(pointer: fine)').matches || input.gamepad) (kind === 'menu' ? [$('go'), $('other'), $('third')][ALL.indexOf(S)] : $('go')).focus({ preventScroll: true });
+  signed(kind === 'menu'); if (document.pointerLockElement) document.exitPointerLock(); if (matchMedia('(pointer: fine)').matches || input.gamepad) (kind === 'menu' ? [$('go'), $('other'), $('third')][ALL.indexOf(S)] : $('go')).focus({ preventScroll: true });
 }
 /** Your best run and three letters, for the world. Shown only while there is a board, and never twice for one run. */
 function post(run, s) {
@@ -118,11 +118,15 @@ async function world(s, box) {
   const tell = t => { const p = document.createElement('p'); p.className = 'none'; p.textContent = t; box.replaceChildren(p); }; tell(w('Asking the world board')); let list; try { list = await board.top(s); } catch { tell(w('The board did not answer. Your run is safe here.')); return; } if (!list.length) { tell(w('Nobody yet. The first place is free.')); return; }
   box.replaceChildren(...list.map((r, i) => line(i + 1, r, s, async () => { try { const run = await board.run(r); await watch(run); W.of = r.id; } catch { tell(w('That run could not be played.')); } })));
 }
+/** The way home. Only where there is an arcade above this page; on its own it has nowhere to go. */
+const HOME = /\/hyperdagger\/two\/(index\.html)?$/.test(location.pathname) ? new URL('../../', location.href).href : ''; $('home').hidden = !HOME; $('home').onclick = () => { location.href = HOME; };
+/** The maker's mark, on the title only and at the end of the buttons, where it can lie over nothing. Without it the page is the same. */
+let mark = null; async function signed(on) { signed.on = on && !!HOME; if (!signed.on) { mark?.destroy(); mark = null; return; } if (mark) return; try { const { sign } = await import('../../../toko/js/signature.js?v=10'); if (signed.on && !mark) mark = sign({ parent: $('sig'), href: HOME + '#toko' }); } catch {} }
 /** The shelf: your three best of each season, each with its run behind it. */
 function runs() {
   $('runs').replaceChildren(...ALL.flatMap(s => {
     const h = document.createElement('p'), list = shelf.of(s), best = opt.best[rec(s)]; h.textContent = w(s.name); const out = [h]; list.forEach((r, i) => out.push(line(i + 1, r, s, () => watch(r)))); if (list[0] && unsent(list[0], s) && !($('post').firstChild && R?.run?.end === list[0].end)) out.push(post(list[0], s));
-    if (!list.length) { const e = document.createElement('p'); e.className = 'none'; e.textContent = best ? w('Best {0} s, from before runs were kept.', num(best)) : w('No run yet.'); out.push(e); } if (board.on) { const q = document.createElement('p'), box = document.createElement('div'); q.textContent = w('The world, {0}', w(s.name)); box.className = 'world'; out.push(q, box); world(s, box); } return out;
+    if (!list.length) { const e = document.createElement('p'); e.className = 'none'; e.textContent = best ? w('Best {0} s, from before runs were kept.', num(best)) : w('No run yet.'); out.push(e); } if (old(s)) { const e = document.createElement('p'); e.className = 'none old'; e.textContent = w('Old game: {0}', secsOf(old(s))); out.push(e); } if (board.on) { const q = document.createElement('p'), box = document.createElement('div'); q.textContent = w('The world, {0}', w(s.name)); box.className = 'world'; out.push(q, box); world(s, box); } return out;
   }));
 }
 function line(i, r, s, go) {
@@ -143,7 +147,7 @@ async function ready(s) {
 async function begin(s, from = 0) { audio.ensure(); lock(); part = from; if (await ready(s)) start(true); }
 /** Put a run in the player. It may be yours or a stranger's: both are only a list of what two hands did. */
 async function watch(o) {
-  W.of = null; const back = state === 'over' ? 'over' : 'menu', run = typeof o.b === 'string' ? await unpackRun(o) : o; audio.ensure(); if (!(await ready(ALL.find(s => s.id === run.s)))) return; W.back = back; state = 'watch'; $('card').hidden = true; hud.hidden = false; document.body.classList.add('watching'); W.open(run); noise(); locked = false; W.q('play').focus({ preventScroll: true });
+  W.of = null; const back = state === 'over' ? 'over' : 'menu', run = typeof o.b === 'string' ? await unpackRun(o) : o; audio.ensure(); if (!(await ready(ALL.find(s => s.id === run.s)))) return; W.back = back; state = 'watch'; signed(false); $('card').hidden = true; hud.hidden = false; document.body.classList.add('watching'); W.open(run); noise(); locked = false; W.q('play').focus({ preventScroll: true });
 }
 const W = new Watch($('watch'), { sim: () => sim, clean: () => clean(), draw: dt => advance(dt), closed: async () => { if (W.lie && W.of) board.lie(W.of); document.body.classList.remove('watching'); hush(); audio.droneStop(); state = W.back; clean(); if (W.back === 'over') { if (await ready(R.S)) card('over'); } else { title(); card('menu'); } } }, s => w(s));
 function lock() { if (input.touchMode || input.gamepad || !matchMedia('(pointer: fine)').matches) return; try { const p = document.body.requestPointerLock?.(); p?.catch?.(() => {}); } catch {} }
@@ -152,7 +156,7 @@ function noise() { audio.droneStart(); audio.musicStart(); kit.begin(S.id); ears
 function start(fresh = state !== 'pause') {
   audio.ensure(); if (fresh) { const [, at, gems] = S.parts[part]; sim.reset(7, at, gems); tape = new Tape(S, 7, at, gems); R = null; state = 'start'; clean(); perf.all = []; perf.px = perf.n = 0; if (!at && !S.road) teach('fire', w('Shoot the skulls'), key.fire()); }
   state = 'play'; noise();
-  $('card').hidden = true; hud.hidden = false; input.releaseTouches(); input.consumeJump(); input.consumeDash(); input.consumeDashFlick(); input.consumeLook(); lock(); locked = false; document.activeElement?.blur?.();
+  signed(false); $('card').hidden = true; hud.hidden = false; input.releaseTouches(); input.consumeJump(); input.consumeDash(); input.consumeDashFlick(); input.consumeLook(); lock(); locked = false; document.activeElement?.blur?.();
 }
 function hush() { audio.musicStop(); ears.stop(); }
 function pause() { if (state !== 'play') return; state = 'pause'; hush(); card('pause'); }
