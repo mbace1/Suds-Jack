@@ -23,8 +23,9 @@
 **The code is here and the drawings are on order.** Twenty-six people have a
 sheet of fifteen drawings, front and back (`js/bodies.js`,
 `art-src/sprites/bodies/`). Vex has every drawing made. Reed, Knuckle, Smoke,
-Milo, Duffy and Spike have their walk, strike and fall from `art-request/`.
-Six have some. The other thirteen stand well and are tipped about their
+Milo, Duffy, Spike and Chain have their walk, strike and fall from
+`art-request/`, so everybody in The Yard moves on drawings of their own. Six
+more have some. The other twelve stand well and are tipped about their
 feet for everything else. The request is 131 pictures, Reed's six among them.
 
 - "Thrown backwards" is one drawing used twice: the flinch and the second beat
