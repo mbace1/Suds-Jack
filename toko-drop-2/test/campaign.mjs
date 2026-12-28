@@ -6,13 +6,13 @@
 //
 //   node test/campaign.mjs
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../js/sim/world.js?v=200';
-import { TUNING as T } from '../js/tuning.js?v=200';
-import { grade, rooms, isOpen, roomBodies, tiersFor, keep, crowned, doorOpen } from '../js/sim/director/campaign.js?v=200';
-import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=200';
-import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=200';
-import * as heatMod from '../js/sim/heat.js?v=200';
-import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=200';
+import { createWorld, step, api } from '../js/sim/world.js?v=201';
+import { TUNING as T } from '../js/tuning.js?v=201';
+import { grade, rooms, isOpen, roomBodies, tiersFor, keep, crowned, doorOpen } from '../js/sim/director/campaign.js?v=201';
+import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=201';
+import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=201';
+import * as heatMod from '../js/sim/heat.js?v=201';
+import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=201';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };
@@ -157,7 +157,7 @@ for (const r of rooms()) {
   // v153 (owner: "campaign can use any world"): a room may name a look of its own. The rule the list keeps: a floor
   // that is a shape, or moves, wears the neon grid; one plain rectangle wears a place
   { const WORLDS = T.worlds.list.map((x) => x.id), lookOf = (W, r) => r.look ?? W.look;
-    const shaped = (id) => { const sh = level(id).arena?.shapes ?? []; return sh.length !== 1 || sh[0].kind !== 'rect' || sh.some((s) => s.orbit || s.pulse || s.path || s.spin); };
+    const shaped = (id) => { const sh = level(id).arena?.shapes ?? []; return sh.length !== 1 || sh[0].kind !== 'rect' || !!level(id).arena?.tide || sh.some((s) => s.orbit || s.pulse || s.path || s.spin); };
     const all = T.campaign.worlds.flatMap((W) => W.rooms.map((r) => ({ W, r })));
     check('every room wears an arcade world\'s look, its own or its world\'s', all.every(({ W, r }) => WORLDS.includes(lookOf(W, r))),
       all.filter(({ W, r }) => !WORLDS.includes(lookOf(W, r))).map(({ r }) => `${r.id}: ${r.look}`).join(', '));
@@ -210,7 +210,7 @@ for (const r of rooms()) {
   // v199: six worlds that end on their boss, and THE CORE, one room, after them. (Six by six, and each world a climb with
   // no dips, until then: the owner's campaign is a roller coaster, so only its ends are held)
   const D = (r) => level(r.id).plan.d, W6 = C.worlds.filter((wd) => !wd.last), isBoss = (r) => { const g = level(r.id).goal; return g.type === 'boss' || !!g.boss; };
-  check('thirty-nine rooms: six worlds of six to eight, and THE CORE, one room, last', all.length === 39 && W6.length === 6 && W6.every((wd) => wd.rooms.length >= 5 && wd.rooms.length <= 8) && C.worlds.at(-1).last && C.worlds.at(-1).rooms.length === 1,
+  check('forty-two rooms: six worlds of six to eight, and the last stand of two', all.length === 42 && W6.length === 6 && W6.every((wd) => wd.rooms.length >= 5 && wd.rooms.length <= 8) && C.worlds.at(-1).last && C.worlds.at(-1).rooms.length === 2,
     C.worlds.map((wd) => wd.rooms.length).join(' '));
   check('every world\'s last room, and no other, is its finale: a boss the game has', C.worlds.every((wd) => wd.rooms.every((r, i) => !!r.finale === (i === wd.rooms.length - 1)) && T.species[wd.rooms.at(-1).finale]) && all.filter((r) => r.finale).every(isBoss));
   check('…and that boss is the one that comes', all.filter((r) => r.finale).every((r) => level(r.id).spawns.some((x) => speciesOf(x.type) === r.finale)), all.filter((r) => r.finale && !level(r.id).spawns.some((x) => speciesOf(x.type) === r.finale)).map((r) => r.id).join(' '));
