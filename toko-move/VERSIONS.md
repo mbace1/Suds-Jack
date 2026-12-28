@@ -1,5 +1,13 @@
 # Toko Move — versions
 
+## v6.3 — 2026-12-28
+
+- With a phone held sideways the last button of a card could end below the screen. A card now measures
+  itself (`fitPanel` in `play.js`) and is set smaller, in two steps, when it is too tall for its place.
+- Why it was missed: the game asks for Inter and does not ship it. The machine it was written on has
+  Inter, a phone and GitHub's runner do not, and their letters are wider. Run the screen gates with a
+  font setup that leaves Inter out.
+
 ## v6.2 — 2026-12-28
 
 - On the smallest phones (320 and 360 px wide) the third box could end below the screen. All three
