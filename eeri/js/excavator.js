@@ -9,8 +9,8 @@
 // through the named nodes, so game code never knows which it got.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=84';
-import { craftMat, craftBox, snugBox } from './craft.js?v=84';
+import { PAL, mix } from './palette.js?v=85';
+import { craftMat, craftBox, snugBox } from './craft.js?v=85';
 
 export function buildExcavatorModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -202,6 +202,7 @@ export class Excavator {
     const ph = this.t * 0.62;
     this.boomTarget = 0.5 + Math.sin(ph) * 0.42;      // low = bucket in the dirt
     this.stickTarget = -1.2 + Math.sin(ph + 0.9) * 0.34;
+    if (this.kind === 'skidder') this.boomTarget = Math.max(0.33, this.boomTarget);      // a saw head hangs lower than a bucket: not into the ground
     if (this.waits) { this.boomTarget = 0.86; this.stickTarget = -1.05; }
     if (this.asleep) this.doze();
     this.vx = 0;
