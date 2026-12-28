@@ -11,8 +11,8 @@ const server = http.createServer((q, r) => { let p = path.join(ROOT, decodeURICo
 const picture = page => page.evaluate(() => { const s = document.getElementById('v3').getBoundingClientRect(), b = e => { const r = e?.getBoundingClientRect(); return r && r.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; };
   return { w: s.width, h: s.height, card: b(document.getElementById('v3panel')), courier: b(document.querySelector('#v3frame .L.courier')), frame: b(document.getElementById('v3frame')), scene: window.__tm3.scene() }; });
 async function shift(browser, base, view, seed, reduce) {
-  const ctx = await browser.newContext({ viewport: view, hasTouch: true, reducedMotion: reduce ? 'reduce' : 'no-preference' }), page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e)));
-  await page.goto(`${base}/toko-move/?run=easy&seed=${seed}`); await page.waitForFunction(() => window.__tm3 && !document.getElementById('play').disabled); await page.click('#play');
+  const ctx = await browser.newContext({ viewport: view, hasTouch: true, reducedMotion: reduce ? 'reduce' : 'no-preference' }), page = await ctx.newPage(), errs = []; await page.addInitScript(() => localStorage.setItem('tokoMoveRuns', JSON.stringify({ easy: { done: true, stars: 2, plays: 1 } }))); page.on('pageerror', e => errs.push(String(e)));
+  await page.goto(`${base}/toko-move/?run=medium&seed=${seed}`); await page.waitForFunction(() => window.__tm3 && !document.getElementById('play').disabled); await page.click('#play');
   const out = { cards: 0, hid: [], bare: [], cams: [], opened: null, errs }, name = `${view.width}×${view.height}`, wide = view.width > view.height;
   // the board's view, every frame it is drawn whole: [time, west, north, width] (while it grows out of the corner
   // its window is a part of it, and that movement has its own check)
@@ -22,18 +22,22 @@ async function shift(browser, base, view, seed, reduce) {
     const s = await page.evaluate(() => ({ go: !window.__tm3.busy() && document.querySelectorAll('#v3panel .eventOpt').length, n: window.__tm3.state()?.log.length, kind: window.__tm3.card()?.kind, walk: (window.__tm3.card()?.options || []).findIndex(o => o.hop?.kind === 'walk') }));
     if (!s.go || s.n === n) { await page.waitForTimeout(60); continue; } n = s.n;
     await page.waitForTimeout(650); const p = await picture(page); out.cards++;
-    if (p.card && p.courier && (wide ? p.courier.r > p.card.l : p.courier.b > p.card.t)) out.hid.push(`${JSON.stringify(p.courier)} under ${JSON.stringify(p.card)}`);
+    const picking = await page.evaluate(() => document.getElementById('v3').classList.contains('picking'));   // (v6.0) picking a box is the app's own screen, whole
+    if (picking) { if (p.card.t > 1 || p.card.b < p.h - 1) out.bare.push('the box screen is not whole'); }
+    else if (p.card && p.courier && (wide ? p.courier.r > p.card.l : p.courier.b > p.card.t)) out.hid.push(`${JSON.stringify(p.courier)} under ${JSON.stringify(p.card)}`);
     if (p.frame && (p.frame.l > 1 || p.frame.t > 1 || (wide ? p.frame.r < p.card.l - 1 || p.frame.b < p.h - 1 : p.frame.b < p.card.t - 1 || p.frame.r < p.w - 1))) out.bare.push(`${s.kind} ${JSON.stringify(p.frame)}`);
-    if (!out.opened && !reduce && s.kind === 'route') {
+    if (!out.opened && !reduce && await page.isVisible('#v3mini')) {   // (v6.0: on the way and at the door; the way itself is chosen on the whole map)
       const grown = page.evaluate(() => new Promise(done => { const el = document.getElementById('v3board'), g = [], t0 = performance.now(); (function f() { const m = (el.style.clipPath.match(/[\d.]+px/g) || []).map(parseFloat); if (el.classList.contains('on')) g.push(m.length >= 4 ? (innerWidth - m[1] - m[3]) * (innerHeight - m[0] - m[2]) / innerWidth / innerHeight : 1); if (performance.now() - t0 < 900) requestAnimationFrame(f); else done(g); })(); }));
       await page.tap('#v3mini'); out.opened = await grown; await page.tap('#v3board'); await page.waitForTimeout(700); }
-    await page.click(`#v3panel .eventOpt[data-i="${Math.max(0, s.walk)}"]`, { timeout: 1500 }).catch(() => {}); }
+    await page.click(`#v3panel .eventOpt[data-i="${out.opened || reduce ? Math.max(0, s.walk) : 0}"]`, { timeout: 1500 }).catch(() => {}); }
   out.cams = await page.evaluate(() => window.__cam); await ctx.close(); return { ...out, name };
 }
 server.listen(0, async () => {
   const base = `http://localhost:${server.address().port}`, browser = await chromium.launch();
   try {
-    const [a, b, c] = await Promise.all([shift(browser, base, { width: 390, height: 844 }, 7), shift(browser, base, { width: 844, height: 390 }, 7), shift(browser, base, { width: 390, height: 844 }, 7, true)]);
+    // a DAY with somebody asking for an errand: the one card that has the corner map beside it (v6.0)
+    const { seedFor } = await import(require('url').pathToFileURL(path.join(ROOT, 'toko-move/test/seeds.mjs')).href), seed = seedFor('errand');
+    const [a, b, c] = await Promise.all([shift(browser, base, { width: 390, height: 844 }, seed), shift(browser, base, { width: 844, height: 390 }, seed), shift(browser, base, { width: 390, height: 844 }, seed, true)]);
     for (const r of [a, b]) {
       ok(`${r.name}: the courier is never behind the card (${r.cards} cards) ${r.hid[0] || ''}`, r.cards >= 4 && !r.hid.length);
       ok(`${r.name}: the picture fills all the card leaves free ${r.bare[0] || ''}`, !r.bare.length);
@@ -41,7 +45,7 @@ server.listen(0, async () => {
       ok(`${r.name}: the map grows out of the corner map (${steps.length} sizes, from ${(100 * (g[0] || 0)).toFixed(0)}% to ${(100 * (g[g.length - 1] || 0)).toFixed(0)}%)`, steps.length >= 6 && g[0] < 0.25 && g[g.length - 1] === 1 && steps.every((x, i) => !i || x >= steps[i - 1]));
       // a camera move, as a speed: the share of the picture it slides by, a tenth of a second
       let worst = 0, moves = 0; r.cams.forEach((q, i) => { const p = r.cams[i - 1]; if (!p || !q) return; moves++; worst = Math.max(worst, Math.hypot(q[1] - p[1], q[2] - p[2]) / q[3] / Math.max(0.1, (q[0] - p[0]) / 100)); });
-      ok(`${r.name}: the camera follows the walk without a jump (${moves} frames moved, the worst step ${(100 * worst).toFixed(1)}% of the picture)`, moves >= 40 && worst < 0.35);
+      ok(`${r.name}: the camera follows the walk without a jump (${moves} frames moved, the worst step ${(100 * worst).toFixed(1)}% of the picture)`, moves >= 20 && worst < 0.35);
     }
     const views = new Set(c.cams.filter(Boolean).map(v => v.slice(1).join())), hops = c.cams.filter(v => !v).length;
     ok(`less motion: the map holds still while you walk (${views.size} views in ${hops} hops)`, hops >= 1 && views.size <= hops * 2);

@@ -1,5 +1,80 @@
 # Toko Move — versions
 
+## v6.3 — 2026-12-28
+
+- With a phone held sideways the last button of a card could end below the screen. A card now measures
+  itself (`fitPanel` in `play.js`) and is set smaller, in two steps, when it is too tall for its place.
+- Why it was missed: the game asks for Inter and does not ship it. The machine it was written on has
+  Inter, a phone and GitHub's runner do not, and their letters are wider. Run the screen gates with a
+  font setup that leaves Inter out.
+
+## v6.2 — 2026-12-28
+
+- On the smallest phones (320 and 360 px wide) the third box could end below the screen. All three
+  fit now, with room for a wider font than the one it was drawn with.
+- Two words went that belong to the other game (`flow-core/test/contract.mjs` holds the line).
+- `test/runs.cjs` plays one known MORNING, not a random one it could lose.
+
+## v6.1 — 2026-12-28
+
+Four more painted places from PR #769, in the same preview (`?places`, off until the owner's yes):
+the gasholders at Suvilahti with Urho in his towel (Sörnäinen), Tripla with Oona (Pasila), the
+Fair Centre with Seppo, and the tower hospital with Tuomas (Meilahti). Sixteen of twenty are here;
+Käpylä, Arabia, Kruunuvuori and Laajasalo are still to come. Nothing changes without `?places`.
+
+## v6.0 — 2026-12-27
+
+**THE BOX** — the owner: *"It's hard to understand what I'm doing or choosing."* And: *"it's a
+mystery box delivery, parcels if you will. They have time limits and we need to make it a
+Roguelike. It's also a lot about what can happen while traveling the city, sometimes the
+recipients give things or tell you more."* `js/boxes.js`.
+
+- **One loop, four steps, each with a picture of its own kind**, and every card says which one
+  it is, with "box 2 of 4" beside it. The owner: *"Plan the game structure and flow better"*,
+  and then *"Yes, build the four steps now"*.
+- **1 · Pick a box: the app, the whole screen.** Three boxes, each with its picture
+  (`js/box-art.js`, drawn in code until the painted ones in PR #769 arrive), where it goes, one
+  clue about the inside ("It ticks."), how far it is, how long you have, and what it pays. The
+  third pays most and has least time. Each box has less time than the one before.
+- **2 · Choose the way: the map, the whole screen.** Up to three ways are drawn on it in their
+  lines' own colours, with the minutes to spare on the card. **One choice goes all the way to
+  the door**, changes and all. It used to be one choice for each tram, three or four a box.
+- **3 · Something happens on the way**: exactly one thing on every trip, in the tram, in the
+  metro, on foot or at the stop. A stopped line, a favour, the police, the kiosk and the night's
+  secrets are all that one thing now. Only a stopped line asks for the way again.
+- **NIGHT has the same four steps**, the bag, a last box, and clues of its own on the lid.
+- The daily, the week, the long shift and the missions choose their way on the map too.
+- **At the door**, on time, they open it in front of you. Take a thing for the bag, take the
+  money, or ask. Twelve people live at the stops, each with a story in three parts; asking buys
+  minutes for the next box, and the last part opens a thing for good. Somebody halfway through
+  a story orders again. Late, and the door is shut.
+- **4 · The place, and the door.** The name of the place comes up in large letters as you arrive.
+  A first try pasted flat landmarks behind the street; the owner: *"these make zero sense"*. It
+  is gone. PR #769 orders one whole painting for each place, with the person who lives there in
+  it, and **twelve have come** (`js/places.js`, `tools/cut_places.py`): Senate Square, Kallio,
+  Hakaniemi, Kamppi, Lasipalatsi, the Opera, Market Square, Katajanokka, both harbours, Eira and
+  Hietalahti. **They wait for the owner's yes**: `?places` shows them, `?places=off` takes them
+  down. Until then a place is the painted street, the station, the canal, Kalasatama or the ferry.
+- **Whoever opens the door is who the card says.** The kiosk, the bench and the steps are for
+  picking a box up now, never for a named person's door.
+- **Walking things pay more** (shoes 8, the dog 11, socks 7, the key 6, the counter 16 for every
+  second walk): a trip is one choice now, so a run has about two walks in it, not six. The four
+  colours earn within a tenth of each other again. EVENING's third star is at €345.
+- **Trams that share a street are drawn side by side** on the map, so each way can be seen.
+- Found on the way: a card still growing was measured half way, so the map was fitted to a
+  shorter card than the one that came.
+- NIGHT has a bag now, and its end card could not be read in the dark. It can.
+- **The buttons say it in words**: "3 min to spare", "2 min late", "then change", "3 in 4, if
+  not: −€6". No more ×0.85, "usually" or "or".
+- **No food.** Food is HARD LIFE's, as the owner asked. The wedding cake is a glass swan now,
+  and the mayor's lunch is the mayor's speech.
+- The kind of day it is comes up with the weather, not on the first card.
+- Measured (100 shifts a bot): a careful courier finishes all four day runs every time; always
+  taking the big box finishes AFTERNOON about three times in five; every colour of bag still
+  beats no plan. The third star moved to €225 / 310 / 335 / 390, and NIGHT's to €390.
+- The shifts without a bag moved too (`detours-off.mjs` has new numbers): their parcels are
+  boxes now, not market goods.
+
 ## v5.2 — 2026-12-25
 
 **SOME STRANGENESS** — the owner's answer on whether the street's small night secrets should

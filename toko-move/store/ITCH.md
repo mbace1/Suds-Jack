@@ -31,22 +31,22 @@ real phone; the page must never sell a mode nobody has played.
 
 ## Short description (one line)
 
-A courier's shift in Helsinki, one card at a time: which tram, which way, who to help, and what to risk.
+Deliver mystery boxes across Helsinki by tram, against the clock, and find out who opens the door.
 
 ## Description
 
-**Toko Move** is a courier game set in Helsinki, played one card at a time.
-Each card shows you where you stand and offers three choices, each with its
-price in time: two ordinary, and a third that is sometimes special (a taxi
-straight to the drop, an express job) and now and then very special (a cargo
-bike's lift, joining the choir on the tram). Pick, and the clock moves only
-when you choose. A tram ride plays out inside the car, stop by stop.
+**Toko Move** is a roguelike about delivering mystery boxes in Helsinki, by
+tram, one card at a time. Pick one of three boxes: where it goes, how long you
+have, what it pays, and one clue about what is inside. Find a way there.
+Something happens on the way. Be on time, and whoever opens the door gives you
+a thing for your bag, some money, or the next part of their story. The clock
+moves only when you choose.
 
 The trams run on HSL's real network. Every line and every stop is real, so
 when you ride the 4 to Katajanokka, that's where the 4 goes.
 
 - **The hours of the day.** Five runs, each opened by the one before.
-  **Morning** is three plain parcels and a quiet city. **Day** is the whole
+  **Morning** is three boxes and a quiet city. **Day** is the whole
   city. **Afternoon** is the rush with one tram line halted. In the
   **Evening** everybody is out. **Night** starts at 23:00, and something is
   off about the trams. Every attempt is a fresh shift.
@@ -54,9 +54,12 @@ when you ride the 4 to Katajanokka, that's where the 4 goes.
   for every walk, a monthly pass for every ride, a lucky coin when a risk
   works. Things of one colour make each other pay more, so three green ones
   turn the long way round into the good one.
+- **Twelve people at twelve doors.** Riikka sells flowers to a man who never
+  buys any. Seppo has not worn shoes to work since 2019. Everybody has a
+  story in three parts, and you hear one part each time you are on time.
 - **The last job is waiting.** You know what it is from the first card: a
-  piano that does not walk, a wedding cake that loses a layer at every
-  change, the mayor's lunch.
+  piano that does not walk, a glass swan that chips at every change, the
+  mayor's speech.
 - **The Long Shift.** An endless run, open after Morning: jobs keep coming
   until three late drops or ten o'clock end it, and every clock is a little
   shorter than the last. Stars at 5, 10 and 15 jobs.
@@ -75,7 +78,7 @@ when you ride the 4 to Katajanokka, that's where the 4 goes.
 - **The city happens to you.** Some mornings a march on Mannerheimintie
   halts the trams along it; find another way, wait, or take a taxi.
 - **Choices with stakes.** Run for the tram on a red light? The button says
-  *maybe*. Euros, not points: a job pays its fee, an on-time streak raises
+  *1 in 2*, and what it costs if not. Euros, not points: a job pays its fee, an on-time streak raises
   it, late halves it, and every risk can move it either way.
 - **Sell the parcel.** A student collecting for vappu, a dentist in a hurry,
   a woman in a long coat who knows your name. Selling pays now, and the
@@ -96,10 +99,12 @@ Made in Helsinki by Toko Midori Games.
 
 ### Lyhyesti (fi)
 
-Lähettipeli Helsingissä, kortti kerrallaan: mikä ratikka, mihin suuntaan,
-ketä autat ja mitä uskallat. Kello liikkuu vain, kun valitset. Neljä tasoa
-(helppo, keskitaso, vaikea ja yö), joista jokainen aukeaa edellisen
-jälkeen. Riskit lukevat napissa sanoin, paketin voi myydä ja ostaja kertoo,
+Vie yllätyslaatikoita ratikalla ympäri Helsinkiä, kortti kerrallaan. Valitse
+yksi kolmesta: minne, missä ajassa, millä hinnalla ja yksi vihje sisällöstä.
+Matkalla tapahtuu jotain. Jos ehdit ajoissa, oven avaaja antaa tavaran,
+rahaa tai tarinansa seuraavan osan. Kello liikkuu vain, kun valitset. Viisi
+vuoroa (aamu, päivä, iltapäivä, ilta ja yö), joista jokainen aukeaa edellisen
+jälkeen. Riskin todennäköisyys lukee napissa, paketin voi myydä ja ostaja kertoo,
 mitä siinä oli. Joka valinnassa on kolme vaihtoehtoa, ja kolmas on joskus
 erikoinen: taksi, pikakeikka tai tavarapyöräkyyti. Kuusi tehtävää kartalla
 ja päivän asia, sama kaikille. Pitkä vuoro on loputon: keikkoja tulee,
@@ -112,8 +117,8 @@ Lopuksi päivän vuoro ja viikko, jonka vuokra erääntyy perjantaina.
 ## Controls
 
 Tap a choice. Each button shows its price in time and, when it is a risk,
-its odds in a word (*usually*, *maybe*, *long shot*). Tap the scene to hurry
-a hop or a stamp. MAP, in the corner, opens the whole board. ♪ mutes. On a
+its odds (*3 in 4*, *1 in 2*, *1 in 4*) and what happens if not. Tap the scene to hurry
+a ride or a stamp. The way is chosen on the map itself. ♪ mutes. On a
 desktop, click works the same, the keys 1, 2 and 3 choose, M opens and
 closes the map, the arrow keys walk the title's and the end card's buttons
 (1 presses the lit one), and Space or Enter hurries.

@@ -87,7 +87,7 @@ const RUNGS = RUNS.slice(1).map(withDetours);
   ok(eur.planner.every((e, i) => e > eur.careful[i] * 1.12), `and a planner earns more (€${eur.planner.map(Math.round)} against €${eur.careful.map(Math.round)})`);
   ok([at.greedy, at.yes].every(a => a[0] - a[1] >= 10 && a[1] - a[2] >= 15), `greedy fails more on each rung up (${line('greedy')}), and so do the errands alone (${line('yes')})`); }
 // 5. express is double or nothing, and says so honestly; who is asked, how often, and when they write
-{ const bad = [], N = 250, blind = [], read = [], per = [], clock = {}; const isX = o => o.label === 'Take it, express';
+{ const bad = [], N = 250, blind = [], read = [], per = [], clock = {}; const isX = o => o.label === 'Promise it faster';
   const plain = run => (c, s) => c.kind === 'dispatch' && !c.fork && !c.rival && !c.sealed ? c.options.findIndex(isX) : -1;
   for (const run of RUNGS) { const at = { blind: [0, 0], read: [0, 0] }; let offers = 0, shifts = 0, words = 0;
     const bot = kind => (c, s) => { const i = plain(run)(c, s); return i >= 0 && (kind === 'blind' || !c.options[i].way.late) ? i : BOTS.careful(c, s); };
