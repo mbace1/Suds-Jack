@@ -34,7 +34,7 @@ export class City {
   step(dt, ptr, say) {
     this.t += dt; this.click -= dt; let hit = 0; const left = this.lamps.reduce((a, q) => a + q.on, 0), share = 1 - left / this.all;
     if (ptr?.down) for (const q of this.lamps) if (q.on && hypot(q.x - ptr.x, q.y - ptr.y) < 20) { q.on = 0; q.off = this.t; hit++; }
-    if (share > .74 && left) { this.fall += dt; if (this.fall > .035) { this.fall = 0; const L = this.lamps.filter(q => q.on), q = L[floor(hash(round(this.t * 50), 3) * L.length)]; q.on = 0; q.off = this.t; hit++; } } // the last few go by themselves
+    if (share > .74 && left) { this.fall += dt; if (this.fall > .035) { this.fall = 0; const L = this.lamps.filter(q => q.on), q = L[floor(hash(round(this.t * 50), 3) * L.length)]; if (q) { q.on = 0; q.off = this.t; hit++; } } } // the last few go by themselves
     if (hit && this.click <= 0) { say('click'); this.click = .11; } this.dark += (ease(share) - this.dark) * min(1, dt * 1.6);
     if (!left) { if (!this.end) say('sky'); this.end = (this.end || 0) + dt; if (this.end > 2.2) this.done = true; }
   }

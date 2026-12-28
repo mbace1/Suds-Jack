@@ -18,6 +18,7 @@ const cuts = events.filter(e => e[1].startsWith('cut:')).map(([t, n]) => [t, n.s
 if (cuts.length) await twelve(); else one();
 // twelve places on one pulse: each brings its own chord and scale, and what
 // happens in the picture is played in that scale
+function honk(t, v) { let p = 0; const s = Math.round(t * R); for (let i = 0; i < .26 * R; i++) { const x = i / R, f = x < .05 ? 330 + 2800 * x : 470 - 520 * (x - .05); p += TAU * f / R; add(s + i, v * Math.min(1, x / .02, (.26 - x) / .08) * (Math.sin(p) * .5 + Math.sin(2 * p) * .35 + Math.sin(3 * p) * .4 + Math.sin(4.1 * p) * .15), 0, .3); } }
 async function twelve() {
   const { PLACE } = await import('./music.js'), title = at('title'); let j = 3;
   cuts.forEach(([a, id], n) => {
@@ -25,9 +26,10 @@ async function twelve() {
     for (let k = 0, t = a; t < b - .05; k++, t = a + k * .3) { if (k % 4 === 0) { pluck(t, ch[1] - (ch[1] > 45 ? 12 : 0), .15, 0, 1.4, .3); if (t < title) thud(t, 62, .16, .18); } j = Math.max(0, Math.min(sc.length - 1, j + Math.round((rnd() - .47) * 3.4))); if (t < title + 1.5 && (k % 2 === 0 || rnd() < .35 + busy * .6)) pluck(t + rnd() * .008, sc[j], k % 4 === 0 ? .11 : .075, (rnd() - .5) * .9, 1.3); }
     if (n) thud(a, 92, .2, .3);
     for (const [t, name] of events.filter(e => e[0] >= a && e[0] < b)) { const kind = name.replace(/\d+$/, ''), c = few.get(kind) ?? 0, m = sc[c % sc.length] + 12 * Math.floor(c / sc.length); few.set(kind, c + 1); const hi = Math.min(m + 12, 91);
-      if (/^(petal|wind|berry|clear)$/.test(kind)) pluck(t, hi, .15, .2, 2); else if (/^(star|life|ice|flake)$/.test(kind)) bell(t, hi, .1, rnd() - .5); else if (kind === 'click') { if (c % 2 === 0) pluck(t, sc[(c / 2) % sc.length], .06, rnd() - .5, .7); }
+      if (/^(petal|wind|berry|clear)$/.test(kind)) pluck(t, hi, .15, .2, 2); else if (/^(star|life|ice|flake|stem|gild|pool)$/.test(kind)) bell(t, hi, .1, rnd() - .5); else if (kind === 'click') { if (c % 2 === 0) pluck(t, sc[(c / 2) % sc.length], .06, rnd() - .5, .7); }
       else if (kind === 'croak') for (let r = 0; r < 7; r++) thud(t + r * .036, [0, 180, 240, 300, 135, 360, 120, 600][+name.slice(5)] || 200, .09 * Math.sin((r + 1) / 8 * Math.PI), .025);
       else if (/^(ride|town|north|dawn|air|sky|still|roost|hop)$/.test(kind)) [0, 2, 4].forEach((o, r) => bell(t + r * .12, sc[o % sc.length] + 12, .07, r * .5 - .5)); else if (kind === 'gust') air(t, t + 2.4, .2, x => 500 + 2400 * Math.sin(Math.min(1, (x - t) / 2.4) * Math.PI), .7);
+      else if (kind === 'goose' || kind === 'honk') { for (const o of kind === 'goose' ? [0, .2, .42] : [0]) honk(t + o, .2); if (kind === 'goose') air(t, t + .9, .12, () => 4200, .1); } else if (kind === 'peep') [0, .13, .3].forEach((o, r) => bell(t + o, 98 + r * 2, .025, .3)); else if (kind === 'tick') pluck(t, sc[0], .12); else if (kind === 'thunder') { air(t, t + 5, .9, x => 320 * Math.exp(-(x - t)) + 60, .15); thud(t, 41, .6, 1.4); } else if (kind === 'depth') pad(t, t + 1.5, [sc[0] - 12 - c * 3, sc[2] - 12 - c * 3], .06, 1); else if (kind === 'lap') air(t, t + 2.6, .09, x => 500 + 800 * Math.sin((x - t) / 2.6 * Math.PI), 1);
       else if (kind === 'land') thud(t, 40, .75, 1); else if (kind === 'stone') { thud(t, 170, .5, .09); thud(t, 74, .55, .22); } else if (kind === 'stop') thud(t, 120, .3, .12); else if (kind === 'drill') air(t, t + .2, .05, () => 1500, .05);
       else if (kind === 'whale') { let p = 0; const s0 = Math.round(t * R); for (let i = 0; i < 1.7 * R; i++) { const x = i / R / 1.7; p += TAU * (150 + 85 * x * x) / R; add(s0 + i, .15 * Math.sin(Math.PI * x) * (Math.sin(p) + .3 * Math.sin(2 * p)), 0, .8); } } }
   });

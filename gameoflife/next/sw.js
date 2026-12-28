@@ -15,22 +15,22 @@ const FILES = {
   'icon-512.png': 'sha256-OKVERJ6z2BsH73ZVUIwLYN0ezxKpoNwnBR9JaBfN4OM=',
   'index.html': 'sha256-Pgae5cYhoyFCFWXxf8DrpvlClxPKgItwhDPGdkzC82c=',
   'living.js': 'sha256-TcOi/vXcvA+9iLoTTAaFlcLE8DYI1ruYQgmBPj19ejo=',
-  'main.js': 'sha256-Dj3HrDoV1KkI92DV5T4bjW5RC8Qmqq4tTxV+yxHZq4U=',
+  'main.js': 'sha256-GN2vsJ7RXdilRhSyMRxviPbdBvw+BM/1weUqW0PnRzA=',
   'manifest.webmanifest': 'sha256-tN4WoF1NysUmVIPFizl9tDaMaH7MriaqeIWDhmLZHuo=',
   'music.js': 'sha256-gHMlmOEIC+eltyT/ee57xSlqv+2QdoctzjcER8RMHUw=',
   'places.js': 'sha256-EXxSHLl8J8ZZ6rlSjZIDTxQHem9FrAhpeOXthEsJ5MI=',
   'pocket.js': 'sha256-MZh2KbUGWXjkCpit31dTmsXxQUSGybHRNhYRI6xEqbA=',
-  'scenes-city.js': 'sha256-jEUPgTcZXpMhwhM4RMvLEYWm0m8l3xNuxjJvAT5gjHw=',
+  'scenes-city.js': 'sha256-tu9s1xDirZY+B5eUWDXYQ6JKsRsDJ+OVXmWPjhur9+U=',
   'scenes-farm.js': 'sha256-fOD2WlROgi5Y5pH4WUaDGyrm3n5/Q+2xawV82RAu1SE=',
   'scenes-north.js': 'sha256-RXccBhJ1JMwqwNC2l5ucm9KH9YFR9jsFbZXboobpjVo=',
   'scenes-quiet.js': 'sha256-hZXMCw+6c98YoEx7w1JyrbKfXTxdaIkpsm6PHk9ZmxU=',
-  'scenes-slow.js': 'sha256-8GRjHitENBoG/tZAluJlvwfxaGaGC9ZwZWurSzZYw3Q=',
+  'scenes-slow.js': 'sha256-l6Y4YZcV2AxEBCmJcsWvklB2iKNZR5zWSHfne9mbv9Q=',
   'scenes.js': 'sha256-C6mK1lGHHAjxSnQyLerfQy3VKoQZR9IwYo7j7e52SlU=',
   'style.css': 'sha256-g8fE0EDA/rDWUPYp+klQknI56tPKQQLXs4B9/VSP1zk=',
   'words.js': 'sha256-LoWCB0cNXEbxsxznXomCzamBMYyL1JzOK0vf6mAr1FU=',
   'world.js': 'sha256-sKqvBz7S+g/8gNeo/hezBwFkbTm06fN/AcTvszxjlwk=',
 };
-const CACHE = 'gol2-89d1c8c7b0';
+const CACHE = 'gol2-04f29f23f8';
 const full = f => new URL(f, location).href;
 const save = async (c, f) => { const r = await fetch(full(f), { cache: 'reload', integrity: FILES[f] }); if (!r.ok) throw new Error(f); await c.put(full(f), r); };
 async function fill() { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url)); await Promise.all(Object.keys(FILES).filter(f => !have.has(full(f))).map(f => save(c, f))); }

@@ -9,7 +9,8 @@ A walk through three places, each filling the screen and each with one real thin
 to do with your thumb. Then one true line. Then an invitation outside. The
 almanac keeps the places you have met, and files the older stories beside them.
 
-**Built:** blossoms, wind, whale, stars, cairn, mist, blueberries, ice, starlings, city lights, frog pond, first snow. That is the first full set of twelve.
+**Built:** blossoms, wind, whale, stars, cairn, mist, blueberries, ice, starlings, city lights, frog pond, first snow, and since 2026-12-28 the goose, one tree,
+the storm, the eel, the gold seam and the tide. Eighteen.
 
 ## What the old content taught
 **Keep**
@@ -43,7 +44,8 @@ almanac keeps the places you have met, and files the older stories beside them.
   28 older stories with it. **After any change run `node gameoflife/next/pack.mjs`**
   or nobody with a saved copy gets it; the gate fails if it was forgotten.
 - A new version is saved whole or not at all, and waits for the next visit.
-- Trailer of all twelve: `node next/render.cjs <dir> twelve`, then `next/sound.mjs`; add `fi` or `ja` for the others.
+- Trailers: `node next/render.cjs <dir> twelve`, `six` (the newest), or one place's id for a short clip.
+  Then `next/sound.mjs`. Add `fi` or `ja` for the others.
 - **Live, unlisted, since 2026-12-25** at `/Suds-Jack/gameoflife/next/`. The live 1.0
   is v42, this branch is v43. To update: copy `next/` onto `gh-pages` without
   `render.cjs`, `sound.mjs`, `review.*` and `trailer.*`, change `?v=43` in `main.js` to the token
@@ -63,24 +65,33 @@ Each needs a verb no other place has. *From* names the old piece it grows out of
 | **Frog pond** (built) | you are a lily pad: move and the frogs fall silent; keep still and they start again, one voice at a time, until it is a choir | you hear more when you stop | the ear, night |
 | **First snow** (built) | hold out a mitten; catch one flake and look closer, and closer | it grew on its way down | weather, the small |
 
+## The world gets in (built 2026-12-28, `next/living.js`)
+- **Hour:** daytime places take your own dawn, dusk and night, by the season's day length.
+  `?hour=22` shows another hour.
+- **Weather:** rain, snow or fog passes through on about two days in five, the same all day. `?air=rain` forces it.
+- **Memory** (`keep()` in a scene, `gol2Places` on the device): your cairns stand behind the new one,
+  berries you left have seeded, some city lights stay off, a frog waits for you, goslings have grown,
+  the last bowl you mended is on the shelf. Nothing is counted.
+- **Music** gains a voice for each invitation accepted: a bass, an echo, a bow, a bird, a second hand.
+
 ### Then: old stories worth a full place
 | place | what the thumb does | from |
 |---|---|---|
-| **One tree** | press the ground and feel along the root; trunk after trunk answers | `pando` |
-| **The storm** | hold the shutter open in the dark, then count to the thunder | `lightning` |
-| **The eel** | follow it by touch through brown water until it leaves your reach. There is no ending, because nobody knows one | `eel` |
+| **One tree** (built) | press the ground and feel along the root; trunk after trunk answers | `pando` |
+| **The storm** (built) | hold the shutter open in the dark, then count to the thunder | `lightning` |
+| **The eel** (built) | follow it by touch through brown water until it leaves your reach. There is no ending, because nobody knows one | `eel` |
 | **The balloon** | feed the fire and wet the cloth to stay up; a city shrinks to a map | `tether` |
 | **Water's way** | draw a channel in wet sand and the stream takes it, or doesn't | `aqueduct`, `downhill` |
-| **The gold seam** | bring the shards together, then trace the break in gold | `seam`, `cup` |
+| **The gold seam** (built) | bring the shards together, then trace the break in gold | `seam`, `cup` |
 | **One twig, one year** | drag the sun across and watch a single bud | `maple`, `seed` |
 | **Four moons** | mark the dots each night; your own marks turn into orbits | `dots` |
 
 ### And new ones, to keep it varied
 | place | what the thumb does | fills |
 |---|---|---|
-| **The goose** | it will not let you past. Rush and it hisses; bow, and wait, and it may | a laugh |
+| **The goose** (built) | it will not let you past. Rush and it hisses; bow, and wait, and it may | a laugh |
 | **Sauna** | throw the water, breathe with the steam, then the lake | breath, home |
-| **The tide** | you are the Moon; drag the sea off the rocks and see who lives in the pools | scale |
+| **The tide** (built) | you are the Moon; drag the sea off the rocks and see who lives in the pools | scale |
 | **Under the moss** | go smaller and smaller, to a dried-out tardigrade; give it one drop of water | the small |
 | **The web** | string it thread by thread; the wind takes it; string it again; dew | patience |
 | **The dunes** | your breath is the wind; draw the ridges and watch them walk | a desert |
@@ -88,17 +99,9 @@ Each needs a verb no other place has. *From* names the old piece it grows out of
 | **The swell** | steer at night by the rock of the boat alone, as Pacific navigators do. Only with someone who knows the tradition | the world, touch |
 
 ## Ideas that change the whole
-- **The real sky.** Places take your own hour and season: starlings come at dusk
-  in winter, blueberries in July, stars only after dark.
-- **Weather passes through.** Any place can have rain, snow or fog on a given day,
-  so the same place is not the same twice.
-- **The place remembers.** The stone you balanced stands there next time. Berries
-  you left have been eaten. Nothing is counted.
-- **The music grows** by one instrument each time you say yes to going outside.
-  This was 1.0's best hidden idea; it returns in the open.
+Built: the hour, the weather, memory, growing music, clips from the same code. Left:
 - **A place of your own.** After going out, choose three things you saw and the
   game draws them as the last page of the almanac.
-- **Trailers from the same code.** Each new place gives a short vertical clip.
 
 ## Order of work
 1. **Now:** twelve places, the walk, the almanac, live music. The owner plays it.
@@ -121,9 +124,14 @@ Each needs a verb no other place has. *From* names the old piece it grows out of
 | starlings | Six to seven neighbours (Ballerini 2008, PMC2234121). Finnish said "a couple". Now the number itself. |
 | pond | Holds: survey manuals wait 2 to 5 silent minutes for the frogs. |
 | snow | Was "all the way down". It grows inside the cloud and can wear away below it. Now "as it fell". |
+| one tree | 47,000 stems is the usual estimate (USU). Its age is disputed (9,000 to 80,000 years), so no age is given. |
+| storm | Three seconds a kilometre (NOAA). |
+| the eel | Nobody has seen European eels spawn at sea. One tagged adult reached the area in 2022 (PMC9562336). |
+| the tide | Twice a day on *most* shores; the Baltic has hardly any. |
+| goose | Ganders guard goslings and hiss. Bowing back is the joke, not a fact; the line does not claim it. |
 | `eel` | Holds: about 400 eels, nothing certain found (Bernfeld 1949). |
 | `hedge` | Not settled: no good source found on how rough Hooper's rule is. The story names it as a rule, not a fact. |
 
 ## For the owner
-1. Twelve places are built. Finish and release 2.0 now, or grow it first?
+1. Eighteen places are built. Finish and release 2.0 now, or grow it first?
 2. Which of the others would you miss most if it never came?
