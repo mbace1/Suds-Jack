@@ -7,13 +7,13 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=200';
-import WAVES from './tuning/waves.js?v=200';
-import PICKUPS from './tuning/pickups.js?v=200';
-import { SHOTS } from './tuning/shots.js?v=200';
-import MUSIC from './tuning/music.js?v=200';
-import { ENDING } from './tuning/ending.js?v=200';
-import CLEARED from './tuning/cleared.js?v=200';
+import { SPECIES } from './tuning/species/index.js?v=201';
+import WAVES from './tuning/waves.js?v=201';
+import PICKUPS from './tuning/pickups.js?v=201';
+import { SHOTS } from './tuning/shots.js?v=201';
+import MUSIC from './tuning/music.js?v=201';
+import { ENDING } from './tuning/ending.js?v=201';
+import CLEARED from './tuning/cleared.js?v=201';
 
 export const TUNING = {
   render: {
@@ -1435,14 +1435,14 @@ export const TUNING = {
       // round each other, and the grid has nothing to explain. And the two places no world of the
       // campaign wore: NEEDLE in the `sewer` (THE VEIN, with the stream down its middle) and the last
       // room, THE CORE, in the `core` — so every arcade world is somewhere in the campaign
-      { name: 'THE SURFACE', look: 'driveway', rail: 0x5555cc, base: [0.079, 0.079, 0.169], gridHi: [0.0, 0.55, 0.50], rule: null, rooms: [{ id: 'first-light' }, { id: 'high-ground' }, { id: 'three-rings', look: 'grid' }, { id: 'first-swarm' }, { id: 'hands-up' }, { id: 'gate-run' }, { id: 'kerb', finale: 'curbking' }] },
+      { name: 'THE SURFACE', look: 'driveway', rail: 0x5555cc, base: [0.079, 0.079, 0.169], gridHi: [0.0, 0.55, 0.50], rule: null, rooms: [{ id: 'first-light' }, { id: 'high-ground' }, { id: 'three-rings', look: 'grid' }, { id: 'first-swarm' }, { id: 'hands-up' }, { id: 'gate-run' }, { id: 'sprinkler' }, { id: 'kerb', finale: 'curbking' }] },
       { name: 'THE WELL', look: 'river', rail: 0x33ccbb, base: [0.030, 0.105, 0.115], gridHi: [0.10, 0.70, 0.60], rule: 'current', rooms: [{ id: 'in-order' }, { id: 'eddy', look: 'grid' }, { id: 'the-sludge', look: 'grid' }, { id: 'flotsam', look: 'grid' }, { id: 'slug-run' }, { id: 'undertow' }, { id: 'weir', finale: 'pike' }] },
       { name: 'THE VEIN', look: 'cistern', rail: 0xdd3344, base: [0.130, 0.030, 0.040], gridHi: [0.85, 0.16, 0.22], rule: 'sweep', rooms: [{ id: 'splitter' }, { id: 'clot', look: 'grid' }, { id: 'pulse', look: 'grid' }, { id: 'needle', look: 'sewer' }, { id: 'crossfire', look: 'grid' }, { id: 'spike' }, { id: 'lance', finale: 'blister' }] },
-      { name: 'THE VOID', look: 'deep', rail: 0x8866cc, base: [0.012, 0.012, 0.022], gridHi: [0.18, 0.10, 0.32], rule: 'dark', rooms: [{ id: 'the-pull', look: 'grid' }, { id: 'lights-out' }, { id: 'six-shots' }, { id: 'siren', look: 'grid' }, { id: 'orbit', look: 'grid' }, { id: 'deep-end', look: 'grid', finale: 'angler' }] },
+      { name: 'THE VOID', look: 'deep', rail: 0x8866cc, base: [0.012, 0.012, 0.022], gridHi: [0.18, 0.10, 0.32], rule: 'dark', rooms: [{ id: 'the-pull', look: 'grid' }, { id: 'lights-out' }, { id: 'six-shots' }, { id: 'siren', look: 'grid' }, { id: 'orbit', look: 'grid' }, { id: 'point-blank' }, { id: 'deep-end', look: 'grid', finale: 'angler' }] },
       { name: 'THE FOAM', look: 'ice', rail: 0x99ffee, base: [0.055, 0.105, 0.125], gridHi: [0.60, 1.00, 0.92], rule: 'slip', rooms: [{ id: 'rink', look: 'grid' }, { id: 'salmon' }, { id: 'breath', look: 'grid' }, { id: 'bubble-bath', look: 'grid' }, { id: 'skate' }, { id: 'pack-ice', finale: 'berg' }] },
       { name: 'THE KILN', look: 'boiler', rail: 0xffaa33, base: [0.130, 0.060, 0.018], gridHi: [1.00, 0.62, 0.14], rule: 'updraft', rooms: [{ id: 'forge', look: 'grid' }, { id: 'bellows' }, { id: 'crucible', look: 'grid' }, { id: 'anvil' }, { id: 'boil-over', look: 'grid', finale: 'kettle' }] },
-      // v199: THE LAST STAND: one room on a row of its own, with no rule: its own six stages, OMEGA, and the ending
-      { name: 'THE CORE', look: 'core', last: true, rail: 0xffcc55, base: [0.070, 0.060, 0.030], gridHi: [1.00, 0.80, 0.33], rule: null, rooms: [{ id: 'the-core', finale: 'omega' }] },
+      // v199: THE LAST STAND: a row of its own, with no rule. v201: HIGH TIDE, then THE CORE: six stages, OMEGA, and the ending
+      { name: 'THE CORE', look: 'core', last: true, rail: 0xffcc55, base: [0.070, 0.060, 0.030], gridHi: [1.00, 0.80, 0.33], rule: null, rooms: [{ id: 'high-tide', look: 'grid' }, { id: 'the-core', finale: 'omega' }] },
     ],
     // v199 (owner, 24 Dec, "Go" to the 50-room plan): every world ends on its boss (`finale`: whose shape its tile
     // wears), the one before the peak's a release. A finale is a DOOR, so nobody may be stuck at one for good (Sakurai
@@ -1469,6 +1469,9 @@ export const TUNING = {
       endure: { cut: 600, hit: 0.15 } },
     // a room with no tiers yet: lines at these points a second of its clock
     scoreRate: { S: 900, A: 600, B: 400, C: 200 },
+    // v201 THE TIDE (a room's `arena.tide`, sim/challenge.js): how much more a big body pushes the walls back, by its
+    // size class, and how fast they go back out (of the floor, a second)
+    tide: { big: { 3: 2.5, 4: 4, 5: 6 }, rise: 0.5 },
     heart: { bite: 0.6 },   // PROTECT: a body on the heart takes one of its hp a this many s
     orb: { reach: 0.9 },    // COLLECT: the hero takes an orb within this + its radius
     // how a room's asks are drawn (render/challenge.js)

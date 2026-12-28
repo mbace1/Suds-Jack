@@ -47,11 +47,19 @@ ok(X.BOX_LINES.every(([en, fi]) => en && fi && en !== fi && FI.has(en) || en ===
 // (a parcel sold or handed over on the way ends its trip there)
 { const EV = new Set(['event', 'stop', 'favour', 'halt', 'kiosk']); let boxes = 0, one = 0, ways = 0, far = 0, bad = 0, opts = [0, 0, 0, 0, 0], order = 0, off = 0;
   for (const run of DAY) for (const bot of ['careful', 'greedy', 'left', 'nosy']) for (let k = 0; k < 25; k++) { let log = [], kinds = 0;
-    play(J, net, run, 21000 + k * 53, bot, { memory: { runs: k % 6, bag: 6 }, watch: (c, st) => { const kind = c.kind === 'route' ? 'route' : c.step; if (EV.has(kind) && c.why !== 'pack') kinds++; log.push(kind); if (c.kind === 'route') { ways++; opts[c.options.length] = (opts[c.options.length] || 0) + 1; } },
-      after: r => { if (r.path && !r.path.every(id => net.nodes.has(id))) bad++; if (r.delivered || r.reveal?.lost || r.reveal?.sold) { boxes++; if (kinds === 1) one++; const i = log.indexOf('route'), e = log.findIndex(x => EV.has(x)); if (i < 0 || e < i) order++; if (log.filter(x => x === 'route').length !== 1 && !log.includes('halt')) far++; log = []; kinds = 0; } } }); }
+    play(J, net, run, 21000 + k * 53, bot, { memory: { runs: k % 6, bag: 6 }, watch: (c, st) => { const kind = c.kind === 'route' ? 'route' : c.step; if (EV.has(kind) && c.why !== 'pack') kinds++; log.push(kind); if (c.kind === 'route' && c.options[0].label.startsWith('Wait')) log.push('stopped'); if (c.kind === 'route') { ways++; opts[c.options.length] = (opts[c.options.length] || 0) + 1; } },
+      after: r => { if (r.path && !r.path.every(id => net.nodes.has(id))) bad++; if (r.delivered || r.reveal?.lost || r.reveal?.sold) { boxes++; if (kinds === 1) one++; const i = log.indexOf('route'), e = log.findIndex(x => EV.has(x)); if (i < 0 || e < i) order++; if (log.filter(x => x === 'route').length !== 1 && !log.includes('halt') && !log.includes('stopped')) far++; log = []; kinds = 0; } } }); }
   ok(one === boxes, `exactly one thing happens on every trip (${one} of ${boxes})`);
   ok(order === 0 && far === 0, 'the way is chosen once, before it, and goes all the way to the door (only a stopped line asks again)');
   ok(bad === 0 && ways > 0 && opts[2] + opts[3] > ways * .85, `there is nearly always more than one way (${opts.slice(1).join(' / ')} trips with one, two, three)`); }
+
+// ── (v6.7) the far box: once a shift from DAY on, never in somebody's first; the shift closes later for it ──
+{ const seen = {}; let twice = 0, first = 0, morning = 0, plain = 0, shifts = 0, over = 0; for (const run of DAY) for (let k = 0; k < 40; k++) for (const runs of [0, 4]) { let n = 0, last = null;
+    const { s } = play(J, net, run, 1000 + k * 37, 'build-walk', { memory: { runs, bag: 6 }, watch: (c, st) => { if (c.kind !== 'plan' || last === st.done) return; const i = st.plan.findIndex(o => o.edge); if (i < 0) return; last = st.done; n++; const o = st.plan[i]; seen[o.to] = (seen[o.to] | 0) + 1; if (c.options[i].far !== X.EDGE.tag[0] || c.options[i].way.late) plain++; } });
+    if (n > 1) twice++; if (!runs && n) first++; if (run.id === 'easy' && n) morning++; if (runs && run.id !== 'easy') { shifts += n > 0; if (!s.failed && s.done < s.target) over++; } }
+  ok(!twice && !first && !morning && shifts > 100, `the far box comes once a shift from DAY on (${shifts} of 120), never in MORNING or a first shift`);
+  ok(X.EDGE.stops.every(id => seen[id] > 2) && !plain, `to all four ends of the line, says so, and can be made in time (${JSON.stringify(seen)})`);
+  ok(over <= 1, `and nobody runs out of shift for it (${over} of 120)`); }
 
 // ── a story told to the end stays told ──
 { let opened = 0, keep = null, last = 0; for (let k = 0; k < 12; k++) { const { s, outs } = play(J, net, DAY[1], 700 + k, 'talker', { memory: { runs: 4 + k, ...(keep || {}) } }); keep = { doors: { ...(keep?.doors || {}), ...(s.keep?.doors || {}) } }; opened += outs.filter(o => o.told?.last || o.thing && o.told).length; last = Math.max(last, ...Object.values(keep.doors)); }

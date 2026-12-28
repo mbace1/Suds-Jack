@@ -260,18 +260,20 @@ export function partAt(s, t = 0) {
   }
   return s.kind === 'rect' ? { kind: 'rect', hx: s.hx * k, hz: s.hz * k } : { kind: 'circle', c: [cx, cz], r: s.r * k };
 }
-export function levelShape(level, turn = false, t = 0) {
+// `k` (v201): the whole floor at that much of its size (a TIDE's, "arena": { "tide": { "in", "back", "min" } }: sim/challenge.js)
+export function levelShape(level, turn = false, t = 0, k = 1) {
   const A = level?.arena;
   if (!A || !Array.isArray(A.shapes) || !A.shapes.length) return null;
   const parts = A.shapes.map((s0) => {
     const s = partAt(s0, t);
+    if (k !== 1) { if (s.kind === 'rect') { s.hx *= k; s.hz *= k; } else { s.c = [s.c[0] * k, s.c[1] * k]; s.r *= k; } }
     return s.kind === 'rect' ? rectShape(turn ? s.hz : s.hx, turn ? s.hx : s.hz) : circleShape(turn ? s.c[1] : s.c[0], turn ? s.c[0] : s.c[1], s.r);
   });
   if (parts.length === 1) return parts[0];
   return A.combine === 'union' ? unionShape(...parts) : intersectShape(...parts);
 }
 // does any part move
-export const levelMoves = (level) => (level?.arena?.shapes ?? []).some((s) => s.orbit || s.pulse);
+export const levelMoves = (level) => !!level?.arena?.tide || (level?.arena?.shapes ?? []).some((s) => s.orbit || s.pulse);
 // the box that holds a moving room at every moment of its clock (its walls)
 export function levelEnvelope(level, turn = false) {
   let hx = 0, hz = 0;

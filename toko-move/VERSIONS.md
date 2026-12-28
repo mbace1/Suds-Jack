@@ -1,5 +1,19 @@
 # Toko Move — versions
 
+## v6.7 — 2026-12-28
+
+- **The far box.** Once a shift, from DAY on, the big box goes to the end of the line: Arabia, Käpylä, the
+  Kruunuvuori bridge or Laajasalo, half an hour or more away. The card says so. There is always time
+  for the trip, and the shift closes 45 minutes later if you take it. Never in somebody's first shift.
+- EVENING's third star is at 360 (was 345), because the far box pays.
+- The hint on the first card says the third box is the hardest, not that it has the least time.
+
+## v6.6 — 2026-12-28
+
+- The painted art is on for everyone: twenty places, each with the person who lives there, six boxes and
+  the walking street. By day, and in rain and fog; snow and night keep the street.
+- `?places=off` shows the game without it, to compare.
+
 ## v6.5 — 2026-12-28
 
 - The six painted boxes and the walking street are in the preview (`?places`), so the whole order of

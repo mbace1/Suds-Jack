@@ -5,13 +5,13 @@
 // stream (an ordinary run) how they played moves the waves after the first.
 //
 //   node test/daily.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=200';
-import { TUNING as T } from '../js/tuning.js?v=200';
-import { dailySeed } from '../js/sim/rng.js?v=200';
+import { createWorld, step, api } from '../js/sim/world.js?v=201';
+import { TUNING as T } from '../js/tuning.js?v=201';
+import { dailySeed } from '../js/sim/rng.js?v=201';
 import { readFileSync } from 'node:fs';
-import { rooms } from '../js/sim/director/campaign.js?v=200';
-import { TWISTS, shaped, dailyLevel, dayEntry, weekDays, stripSquare, weekStrip, roomLine } from '../js/sim/daily.js?v=200';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade, WEEK_ROOMS } from '../js/sim/weekly.js?v=200';
+import { rooms } from '../js/sim/director/campaign.js?v=201';
+import { TWISTS, shaped, dailyLevel, dayEntry, weekDays, stripSquare, weekStrip, roomLine } from '../js/sim/daily.js?v=201';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade, WEEK_ROOMS } from '../js/sim/weekly.js?v=201';
 import { SKILLS, prng, think } from '../scripts/bot.mjs';
 
 let failed = 0, passed = 0;
@@ -110,7 +110,7 @@ const busy = (i) => { const a = i * dt * 1.7; return { mx: Math.cos(a), mz: Math
 // v192: a room edited after its days were drawn leaves them with its old difficulty and its old lines: every day and week
 // still to come says the `d` its room has now
 { const read = (f) => JSON.parse(readFileSync(new URL(`../levels/${f}.json`, import.meta.url), 'utf8')), d = {}, now = (id) => (d[id] ??= read(id).plan.d);
-  const stale = [...read('daily').days.filter((e) => e.day >= '2026-12-23').filter((e) => e.d !== now(e.base)).map((e) => `${e.day} ${e.base}`), ...read('weekly').weeks.filter((e) => e.week >= '2026-12-21').flatMap((e) => e.rooms.filter((r) => r.d !== now(r.base)).map((r) => `${e.week} ${r.base}`))];
+  const stale = [...read('daily').days.filter((e) => e.day >= '2026-12-28').filter((e) => e.d !== now(e.base)).map((e) => `${e.day} ${e.base}`), ...read('weekly').weeks.filter((e) => e.week >= '2026-12-28').flatMap((e) => e.rooms.filter((r) => r.d !== now(r.base)).map((r) => `${e.week} ${r.base}`))];
   check('v192: no day or week to come was measured on a room as it used to be', stale.length === 0, stale.slice(0, 6).join(', ')); }
 
 // ── v167: THE WEEK'S GAUNTLET (js/sim/weekly.js, levels/weekly.json from scripts/weekly-rooms.mjs) ──

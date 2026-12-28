@@ -184,7 +184,6 @@ export const RUN_LINES = {
 // line, which is the fallback. A line that is only gels' names is not here: a name is its name in every language
 export const ROOM_LINES = {
   fi: {
-    'elites': 'eliitit',
     'kettle; the red-hot stall': 'kettle; tulikuuma pysähdys',
     'warden, bulwark: the shield-bearer first': 'warden, bulwark: kilvenkantaja ensin',
     'bubbla; the slick floor': 'bubbla; liukas lattia',
@@ -210,6 +209,10 @@ export const ROOM_LINES = {
     'slug, ribbon: route round long bodies': 'slug, ribbon: kierrä pitkät geelit',
     'the spike wave': 'piikkiaalto',
     'everything; then omega': 'kaikki; sitten omega',
+    'spread; hold the middle': 'haja; pidä keskusta',
+    'shotgun; what you can see you can hit': 'haulikko; minkä näet, siihen osut',
+    'laser; one line through all three': 'laser; yksi linja kaikkien kolmen läpi',
+    'rapid; put them down or lose the floor': 'pika; kaada ne tai menetät lattian',
     'curbking; move late, then hit': 'curbking; väistä viime hetkellä, sitten iske',
     'pike; let it hit the wall': 'pike; anna sen osua seinään',
     'blister; pop it just after a line': 'blister; puhkaise se heti sen linjan jälkeen',
@@ -218,7 +221,6 @@ export const ROOM_LINES = {
     'the current': 'virta',
   },
   ja: {
-    'elites': 'エリート',
     'kettle; the red-hot stall': 'kettle；赤熱して止まる時',
     'warden, bulwark: the shield-bearer first': 'warden、bulwark：盾持ちを先に',
     'bubbla; the slick floor': 'bubbla；滑る床',
@@ -246,6 +248,10 @@ export const ROOM_LINES = {
     'slug, ribbon: route round long bodies': 'slug、ribbon：長い体を回り込む',
     'the spike wave': 'スパイクのウェーブ',
     'everything; then omega': 'すべて；そのあとomega',
+    'spread; hold the middle': 'スプレッド；真ん中を守れ',
+    'shotgun; what you can see you can hit': 'ショットガン；見える相手には当たる',
+    'laser; one line through all three': 'レーザー；一直線で三体を貫け',
+    'rapid; put them down or lose the floor': 'ラピッド；倒さないと床がなくなる',
     'curbking; move late, then hit': 'curbking；ぎりぎりで避けて、撃つ',
     'pike; let it hit the wall': 'pike；壁に突っ込ませる',
     'blister; pop it just after a line': 'blister；弾の列の直後に割る',
