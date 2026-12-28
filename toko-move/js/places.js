@@ -16,7 +16,7 @@ let on = ON;
 export const showPlaces = v => { on = v; };
 export const showing = () => on;
 // kept between shifts; `ask` is the address's ?places, or null
-export function wantPlaces(ask, store) { try { if (ask !== null) { if (ask === 'off') store.removeItem('tokoMovePlaces'); else store.setItem('tokoMovePlaces', '1'); } return ON || store.getItem('tokoMovePlaces') === '1'; } catch { return ON || (ask !== null && ask !== 'off'); } }
+export function wantPlaces(ask) { try { const store = localStorage; if (ask !== null) { if (ask === 'off') store.removeItem('tokoMovePlaces'); else store.setItem('tokoMovePlaces', '1'); } return ON || store.getItem('tokoMovePlaces') === '1'; } catch { return ON || (ask !== null && ask !== 'off'); } }
 export const placeAt = (id, sky) => (on && sky !== 'night' && sky !== 'snow' && PLACES[id] ? `at-${id}` : null);
 // the scenes, as play.js keeps them: where a push-in starts, and what a cropped screen holds in view (both of them)
 export const PLACE_SCENES = Object.fromEntries(Object.entries(PLACES).map(([id, p]) => [`m-at-${id}`, { moment: `at-${id}`, place: id, layers: [], face: { '916': part(p, '916'), '169': part(p, '169') }, focus: { '916': part(p, '916', 120, 10), '169': part(p, '169', 120, 30) } }]));

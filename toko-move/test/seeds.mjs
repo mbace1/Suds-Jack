@@ -39,7 +39,7 @@ export const NEEDS = {
   // the long shift, struck out at five jobs: one star
   longOne: { run: 'long', from: 1, plays: 1, pick: c => ['plan', 'fork'].includes(c.kind) || c.kind === 'route' ? c.options.length - 1 : 0, is: (t, s) => s.failed && s.done === 5 },
   // (v4.0) an errand asked for early, with somewhere to turn back from
-  errand: { run: 'medium', from: 1, plays: 1, pick: (c, s) => c.state === 'detour' ? 1 : c.kind === 'route' && s.detour?.on ? 2 : 0, is: t => { const i = t.findIndex(x => x.card.state === 'detour'); return i > 0 && i < 9 && t.some(x => x.out?.detour === 'there'); } },
+  errand: { run: 'medium', from: 1, plays: 1, pick: c => c.state === 'detour' ? 1 : 0, is: (t, s) => { const i = t.findIndex(x => x.card.state === 'detour'); return i > 0 && i < 9 && !t[i].card.options[1].way?.late && t.some(x => x.out?.detour === 'there') && !s.strikes; } },
   // a parcel lost at the first errand, on a shift that ends soon, with something opened
   lost: { run: 'hard', from: 1, plays: 2, pick: c => c.state === 'detour' ? 1 : c.state === 'place' ? 2 : 0, is: (t, s) => { const at = t.filter(x => x.out?.detour === 'there'); return t.length < 34 && !!at[0]?.out.reveal?.lost && at.some(x => x.out.opened) && s.failed; } },
   // a way that is too slow, on offer, on a shift that takes the last of everything

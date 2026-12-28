@@ -118,7 +118,7 @@ Lopuksi päivän vuoro ja viikko, jonka vuokra erääntyy perjantaina.
 
 Tap a choice. Each button shows its price in time and, when it is a risk,
 its odds (*3 in 4*, *1 in 2*, *1 in 4*) and what happens if not. Tap the scene to hurry
-a hop or a stamp. MAP, in the corner, opens the whole board. ♪ mutes. On a
+a ride or a stamp. The way is chosen on the map itself. ♪ mutes. On a
 desktop, click works the same, the keys 1, 2 and 3 choose, M opens and
 closes the map, the arrow keys walk the title's and the end card's buttons
 (1 presses the lit one), and Space or Enter hurries.

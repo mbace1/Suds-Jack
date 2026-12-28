@@ -45,7 +45,7 @@ server.listen(0, '127.0.0.1', async () => {
       let offer = null, there = null, after = null;
       await drive(page, s => s.state === 'detour' ? 1 : 0, async s => { if (s.busy || !s.b.length) return false;
         if (s.state === 'detour' && !offer) { await page.waitForTimeout(400); offer = await look(page); } if (s.state === 'place' && !there) there = s; if (there && s.state !== 'place') after = s; return !!after; }, () => false);
-      ok(`an errand is asked for, with both ways in minutes (${offer?.b.map(b => b.t).join(' | ')})`, !!offer && /\d+ min$/.test(offer.b[0].t) && /\+€\d+.*\d+ min that way/.test(offer.b[1].t) && offer.b.length === 3);
+      ok(`an errand is asked for, with both ways in minutes (${offer?.b.map(b => b.t).join(' | ')})`, !!offer && /\d+ min\b/.test(offer.b[0].t) && /\+€\d+.*(\d+ min to spare|just in time)/.test(offer.b[1].t) && offer.b.length === 3);
       ok('the corner map is up while it is asked, with both times on it, clear of the card', !!offer?.mini && offer.tags === 2 && offer.mini.y + offer.mini.h <= Math.min(...offer.b.map(b => b.y)));
       ok(`yes goes there, and somebody is waiting (${there?.b.map(b => b.t).join(' | ')})`, there?.b.length === 3);
       ok('and then on to the door by itself, no strike for it', !!after && after.chip === '' && after.strikes === 0);

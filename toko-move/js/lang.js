@@ -214,6 +214,8 @@ export const FI = new Map(Object.entries({
   'the market café': 'torikahvila', 'She feeds the gulls and the couriers.': 'Hän ruokkii lokit ja lähetit.',
   'the ceramics works': 'keramiikkapaja', 'Everything he sends is breakable.': 'Kaikki, mitä hän lähettää, on särkyvää.',
   // the end of a shift
+  'Every job delivered.': 'Jokainen keikka toimitettu.', 'every job delivered': 'kaikki keikat toimitettu', 'every job on time': 'kaikki keikat ajallaan', 'every job on time, at par': 'kaikki ajallaan, ja hyvät rahat', 'Three boxes, plenty of time, a quiet city.': 'Kolme laatikkoa, paljon aikaa, hiljainen kaupunki.',
+  'Four boxes, of every kind, and the city happening to you.': 'Neljä laatikkoa, kaikenlaisia, ja koko kaupunki vastassa.', 'Five boxes at the height of the rush, with one tram line halted.': 'Viisi laatikkoa pahimmassa ruuhkassa, ja yksi raitiolinja seisoo.', 'Five boxes from 19:00. Fewer trams, and people with ideas.': 'Viisi laatikkoa kello 19.00 alkaen. Vähemmän ratikoita, enemmän ihmisten ideoita.', 'Five boxes from 23:00, half the trams, the lines lit like neon.': 'Viisi laatikkoa kello 23.00 alkaen, puolet ratikoista, ja linjat hehkuvat kuin neon.',
   'ALL DELIVERED': 'KAIKKI TOIMITETTU', 'DAY OVER': 'PÄIVÄ OHI', 'Every box delivered.': 'Jokainen laatikko toimitettu.', 'The shift ended.': 'Vuoro päättyi.',
   'best streak': 'paras putki', 'tips from regulars': 'tipit vakioasiakkailta', 'goodwill': 'hyvä maine',
   'drops on the way': 'lisäkeikat matkalla', 'stops you have been to': 'pysäkit, joilla olet käynyt',

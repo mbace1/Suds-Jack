@@ -70,7 +70,7 @@ const MODE = resolveMode(params);
 // (v4.0) MEDIUM, HARD and NIGHT have side tracks: an errand somewhere else on the map, for money.
 // ?written is the shift as v3.21 dealt it, so it has none.
 // (v5.0) and the day's four runs carry a bag (bag.js): what a run is made of now
-showPlaces(wantPlaces(params.get('places'), localStorage));
+showPlaces(wantPlaces(params.get('places')));
 const RUN = MODE.mode === 'run' && !params.has('written') ? Runs.withTrips(Runs.withKit(Runs.withDetours(MODE.run))) : params.has('written') ? MODE.run : Runs.withTrips(MODE.run), SIDES = !!RUN.detours, KIT = !!RUN.kit;
 const TRIPS = !!RUN.trips;                                                // (v6.0) the way is chosen whole, on the map; one thing happens on it
 const HARD = !!RUN.moped;                                                 // (v4.3) HARD LIFE: the moped, the rent, the cold (hardlife.js)
@@ -402,6 +402,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .veil.late .card :is(.btn.ghost,.run:not(.on),#titleBtns .btn){background:#1a1d28;color:#fbf1dc;border-color:#3c4152}.veil.late .card .run:not(.on) b{color:#fbf1dc}.veil.late .card .run.locked{border-color:#3c4152;color:#b4bfdc}
 .veil.late .card :is(.run.on,.btn:not(.ghost)){background:#e39a45;color:#14100c;border-color:#e39a45}.veil.late .card .run.on :is(b,small,.runS,.runT){color:#1a1f33!important}.veil.late .card :is(.btn.ghost,.btnRow .btn),.veil.late .card :is(.btn.ghost,.btnRow .btn) *{color:#fbf1dc!important}.veil.late .card .runS{color:#ffd75e}
 .veil.late .card .versionHero{color:#b4bfdc!important}.veil.late .card .runStars .st{color:#ffd75e!important}
+.veil.late .card .bagRow>span{color:#fbf1dc}.veil.late .card .newThing{background:#231f33}.veil.late .card .newThing b{color:#fbf1dc}.veil.late .card .newThing i{color:#ffd75e}.veil.late .card .newThing small{color:#b4bfdc}
 .veil.late .card #play{box-shadow:0 0 0 6px #0f1118,0 -6px 8px 2px #0f1118}
 /* v3.18: three at every choice; the third sometimes special (gold), now and then very special */
 .evSpecial{background:#fff3cf;color:#15262b;border-color:#d39a14!important}
@@ -897,7 +898,7 @@ function sayOption(c, o) {
     return { num, sub: sub.join('') }; }
   if (c.kind === 'plan' && !o.kiosk) {                                                          // a box: the clue, how far it is and how long you get, and who is at the door
     Object.assign(num, { t: /^€\d+/.exec((st.sure || st.win)[0])[0], k: 'up' }); if (st.odds) num.t = plain(st.win[0]); const away = o.way ? Math.max(1, Math.ceil(o.way.total / 60)) : 0, have = Math.floor(o.limit / 60);
-    if (TRIPS) return { num, clue: o.clue, sub: (o.way ? `<span class="p">${away} min away</span>, ${o.rival ? `<span class="time">she takes ${Math.max(1, Math.floor(o.rival.eta / 60))}</span>` : `<span class="time${o.way.late ? ' no' : ''}">you have ${have}</span>`}` : `<span class="p">${Box.SAID.ride[0]}</span>, <span class="time">you have ${have} min</span>`)
+    if (TRIPS) return { num, clue: o.clue, sub: (o.way ? `<span class="p">${away} min away</span>, <span class="time${o.way.late ? ' no' : ''}">you have ${have}</span>` : `<span class="p">${Box.SAID.ride[0]}</span>, <span class="time">you have ${have} min</span>`)
       + (o.rule ? ` <span class="tagN rule">${esc(o.rule)}</span>` : '') + (st.odds ? ` <span class="tagN no">${esc(st.odds)}</span>` : '') + (o.who?.more ? ` <span class="tagN pays">${esc(o.who.name)} again</span>` : '') };
     return { num, clue: o.clue, sub: (o.way ? `<span class="p">${Math.max(1, Math.ceil(o.way.total / 60))} min away</span><span class="p time${o.way.late ? ' no' : ''}">${Math.floor(o.limit / 60)} min to get there</span>` : `<span class="p">${Box.SAID.ride[0]}</span><span class="p time">${Math.floor(o.limit / 60)} min to get there</span>`)
       + (o.rule ? `<span class="p rule">${esc(o.rule)}</span>` : '') + (st.odds ? `<span class="p">${esc(st.odds)}</span>` : '') + (o.who?.more ? `<span class="p pays">${esc(o.who.name)} again</span>` : '') }; }

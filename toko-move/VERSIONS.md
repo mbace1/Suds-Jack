@@ -41,6 +41,7 @@ recipients give things or tell you more."* `js/boxes.js`.
 - **Trams that share a street are drawn side by side** on the map, so each way can be seen.
 - Found on the way: a card still growing was measured half way, so the map was fitted to a
   shorter card than the one that came.
+- NIGHT has a bag now, and its end card could not be read in the dark. It can.
 - **The buttons say it in words**: "3 min to spare", "2 min late", "then change", "3 in 4, if
   not: −€6". No more ×0.85, "usually" or "or".
 - **No food.** Food is HARD LIFE's, as the owner asked. The wedding cake is a glass swan now,

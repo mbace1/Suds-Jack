@@ -504,7 +504,7 @@ server.listen(0, '127.0.0.1', async () => {
       const seen = await playOut(page, { pick: s => s.kind === 'plan' ? 2 : 0 });   // (v6.0) they are the third box
       const plan = re => { for (const c of seen.cards) if (c.kind === 'plan') { const i = c.buttons.findIndex(b => re.test(b.t)); if (i >= 0) return { line: c.buttons[i].t, stakes: c.stakes[i] }; } return null; }, sealed = plan(/A box with no address/), race = plan(/Race her to /);
       ok(`a fourth run deals a sealed parcel, and its stop is hidden on the strip (${sealed?.line} · ${seen.strips.find(x => /RIDE THE/.test(x)) || 'no RIDE THE strip'})`, !!sealed && seen.strips.some(x => /RIDE THE \S+/.test(x)));
-      ok(`DAY deals a race, her minutes on the button (${race?.line})`, !!race && /she takes \d+/.test(race.line || ''));
+      ok(`DAY deals a race, her time on the button (${race?.line})`, !!race && /beat \d\d:\d\d/.test(race.line || ''));
       const note = await page.evaluate(() => JSON.parse(localStorage.getItem('tokoMoveNotebook') || '[]'));
       ok(`the race is settled on the stamp, and the sealed drop writes the notebook (${note[0]})`, seen.stamps.some(x => /You beat the other courier|The other courier got there first/.test(x)) && note.length >= 1 && seen.stamps.some(x => x.includes(note[0].split(' · ').slice(1).join(' · '))));
       ok('no page or network errors (rival, sealed)', !errs.length, errs.slice(0, 3).join(' | '));
