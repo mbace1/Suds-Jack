@@ -55,6 +55,18 @@ const check = (label, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}`);
     const f0 = await page.evaluate(() => window.__tt.renderer.info.frame);
     const ran = await page.waitForFunction(f => window.__tt.renderer.info.frame > f + 2, f0, { timeout: 25000 }).then(() => true, () => false);
     check(`${name}: and the island keeps drawing in there`, ran);
+    if (name === 'Quest') {
+      // hold on the sand: it draws, and does not take you there. Press: it does.
+      const hand = await page.evaluate(async () => { const T = window.__tt, d = T.debug, x = window.__xrd, c = x.controllers.right, wait = n => new Promise(r => { const f = T.renderer.info.frame, go = () => T.renderer.info.frame > f + n ? r() : setTimeout(go, 15); go(); });
+        const aim = async (yaw, pitch) => { c.position.set(0.25, 1.25, -0.1); const a = yaw / 2, b = pitch / 2; c.quaternion.set(Math.sin(b) * Math.cos(a), Math.sin(a) * Math.cos(b), -Math.sin(a) * Math.sin(b), Math.cos(a) * Math.cos(b)); await wait(3); };
+        const u = () => d.controllers.map(o => o.userData).find(o => o.src?.handedness === 'right'); let ok = false, yaw = 0;
+        for (yaw = -1.2; yaw > -2.6 && !ok; yaw -= 0.2) { await aim(yaw, -0.42); const h = u()?.hit; ok = !!h && h.face?.normal.y > 0.7 && d.onSand(h.point.x, h.point.z) && h.object.geometry.attributes.position.count > 1000; }
+        yaw += 0.2; if (!ok) return { ok }; const at = () => T.camera.position.clone().fromArray(T.xrAt().pos), a = at(), m = d.touch.state.marks;
+        c.updateButtonValue('trigger', 1); await wait(2); await new Promise(r => setTimeout(r, 420)); await aim(yaw + 0.03, -0.42); await aim(yaw + 0.07, -0.42); const drew = d.touch.state.marks - m; c.updateButtonValue('trigger', 0); await wait(3); await new Promise(r => setTimeout(r, 500)); await wait(2); const b = at();
+        await aim(yaw, -0.42); c.updateButtonValue('trigger', 1); await wait(1); c.updateButtonValue('trigger', 0); await wait(2); await new Promise(r => setTimeout(r, 900)); await wait(3); const e = at(); return { ok, drew, stayed: a.distanceTo(b), went: b.distanceTo(e) }; });
+      check(`${name}: hold the trigger on the sand and it draws (${hand.drew} marks) and leaves you where you are (${hand.stayed?.toFixed(2)} m)`, hand.ok && hand.drew > 1 && hand.stayed < 0.1);
+      check(`${name}: press it and you go there (${hand.went?.toFixed(2)} m)`, hand.went > 0.8);
+    }
     check(`${name}: with nothing thrown${errors.length ? ` — ${errors[0].slice(0, 140)}` : ''}`, !errors.length);
     await page.close();
   };

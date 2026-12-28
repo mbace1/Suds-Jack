@@ -1,5 +1,20 @@
 # Toko Trip — release log
 
+## v35 — 2026-12-28
+
+**It knows you are here.** The sand keeps what you do to it, and the sea answers.
+
+- **Draw in the sand.** Hold the trigger, a pinch, a finger or the mouse still on
+  it, and then move. A quick press still takes you there. Or lean out of the
+  chair and use the end of your hand.
+- **Footprints**, one side and then the other, and two together where you land.
+- **The waves take it.** Each one that runs over a mark leaves less of it. High on
+  the beach it stays, and the wind softens it over many minutes.
+- **Touch the water** and rings run out, bend back off the shore and cross each
+  other. After sunset they glow. Now and then a fish does it without you.
+- A soft plip, and a scratch of sand only while your hand is moving.
+- Works on an emulated headset. Not yet felt in a real one.
+
 ## v34 — 2026-12-28
 
 **The cove, up close.** Everything within reach of the chair, looked at again.

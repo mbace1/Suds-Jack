@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { C, U, smooth, lerp, rng, slopes, tile, noise, CoveMaterial, toView } from './shade.js?v=2';
 import { skyColour } from './sky.js?v=2';
+import { createTouch } from './touch.js?v=1';
 const { attribute, uniform, texture, float, vec2, vec3, positionLocal, positionWorld, cameraPosition, normalWorldGeometry, vertexColor,
   mix, smoothstep, step, exp, sin, cos, max, min, dot, normalize, reflect, fract, Fn } = THREE.TSL;
 
@@ -29,7 +30,9 @@ function shoreMap(groundHeight, vnoise) {
   for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) { d[k * 4] = f(h[k]); d[k * 4 + 1] = f(D[k]); d[k * 4 + 2] = f(late(at(i), at(j))); d[k * 4 + 3] = f(1); }
   const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
   const sample = (x, z) => { const i = Math.min(N - 1, Math.max(0, Math.round((x + SPAN / 2) / SPAN * N - 0.5))), j = Math.min(N - 1, Math.max(0, Math.round((z + SPAN / 2) / SPAN * N - 0.5))), k = j * N + i; return [h[k], D[k], late(x, z)]; };
-  return { t, sample };
+  // the ground alone, between the points of the map
+  const height = (x, z) => { const u = Math.min(N - 1.001, Math.max(0, (x + SPAN / 2) / SPAN * N - 0.5)), v = Math.min(N - 1.001, Math.max(0, (z + SPAN / 2) / SPAN * N - 0.5)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * N + i; return (h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + N] * (1 - a) + h[k + N + 1] * a) * b; };
+  return { t, sample, height, late };
 }
 
 // ---- the one clock -------------------------------------------------------------------
@@ -87,10 +90,10 @@ function rippleTile() {
   return tile(d, S, 16);
 }
 
-export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, quest }) {
+export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, quest, middle }) {
   const map = shoreMap(groundHeight, vnoise), foamT = foamTile(), sandT = sandTile(), litterT = litterTile(), ripT = rippleTile();
   const place = p => texture(map.t, p.div(SPAN).add(0.5));
-  const fire = uniform(0);
+  const fire = uniform(0), touch = createTouch({ height: map.height, late: map.late, middle });
 
   // ---- waves, as height and slope, the same sums in both shaders ----------------------
   // the swell that comes in from the open sea, along the sunlight
@@ -122,7 +125,8 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const t = U.time, r1 = texture(ripT, p.div(RIPPLE.a).add(vec2(...RIPPLE.va).mul(t))), r2 = texture(ripT, p.yx.div(RIPPLE.b).add(vec2(...RIPPLE.vb).mul(t))), r3 = texture(ripT, p.div(13).add(vec2(0.012, -0.019).mul(t)));
     const calm = smoothstep(0.0, 0.35, depth).mul(0.85).add(0.15), breeze = U.gust.mul(0.5).add(1);
     const rip = r1.rg.sub(0.5).mul(0.42).add(r2.gr.sub(0.5).mul(0.24)).add(r3.rg.sub(0.5).mul(0.46)).mul(calm).mul(breeze).toVar();
-    const slope = rip.sub(swellS(p).mul(smoothstep(0.2, 1.4, depth))).sub(out.mul(roller)).toVar();
+    const rung = touch.water(p).toVar();                    // what you did to it
+    const slope = rip.mul(rung.xy.length().mul(3).clamp().mul(0.45).oneMinus()).add(rung.xy.mul(2.6).clamp(-0.55, 0.55)).sub(swellS(p).mul(smoothstep(0.2, 1.4, depth))).sub(out.mul(roller)).toVar();
     const N = normalize(vec3(slope.x, 1, slope.y)).toVar(), nv = max(dot(N, V), 0.03).toVar();
 
     // what it reflects. Far off, only the faces turned to you show, so it reflects a higher sky.
@@ -135,7 +139,7 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
 
     // what is under it
     const through = exp(depth.div(max(nv, 0.32)).mul(-0.62)).toVar();
-    const crest = r1.b.mul(0.5).add(roll(q).mul(smoothstep(0, 0.05, tall)).mul(0.8));
+    const crest = r1.b.mul(0.5).add(rung.z.mul(1.6)).add(roll(q).mul(smoothstep(0, 0.05, tall)).mul(0.8));
     const lean = max(dot(V.negate(), U.air), 0).pow(3);
     const body = mix(C.deep, C.shoal, exp(depth.mul(-0.75))).add(C.shoal.mul(crest).mul(lean.mul(1.1).add(0.12))).toVar();
 
@@ -156,12 +160,13 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const f = smoothstep(cover.mul(0.92).oneMinus(), cover.mul(0.92).oneMinus().add(0.34), max(lace, lace2.r.mul(0.85)).mul(0.80).add(fr.mul(0.20))).mul(smoothstep(0.02, 0.2, cover)).toVar();
     const lit = C.sun.mul(max(U.air.y, 0.10).mul(0.9)).add(C.up.mul(0.85)).add(C.front.mul(0.35)).mul(0.86 / Math.PI);
     const bright = lit.mul(fr.mul(0.35).add(0.75)).add(vec3(0.02, 0.26, 0.62).mul(fire).mul(sin(t.mul(3.1).add(lace.mul(30))).mul(0.3).add(0.8)));
+    const woken = vec3(0.02, 0.26, 0.62).mul(fire).mul(smoothstep(0.03, 0.34, rung.z).mul(fr.mul(fr).mul(1.5).add(0.12)).add(smoothstep(0.80, 0.98, lace).mul(rung.xy.length()).mul(1.6))).mul(0.9);   // and it lights where it is woken
 
     const alpha = max(a0, f.mul(0.94)).toVar();
     const shown = mix(col, bright, f.mul(0.94).div(alpha).clamp());
     // sparks add light, and light does not wait for the water to be opaque
     const edge = smoothstep(0.0, 0.012, depth);
-    return THREE.TSL.vec4(shown.add(spark.mul(f.oneMinus()).div(max(alpha, 0.25))), alpha.mul(edge));
+    return THREE.TSL.vec4(shown.add(spark.mul(f.oneMinus()).add(woken).div(max(alpha, 0.25))), alpha.mul(edge));
   })();
   seaMat.colorNode = seaShade;
 
@@ -201,14 +206,16 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
 
     // what a foot does to it: seen from the chair, gone by the water
     const near = smoothstep(6, 1.2, dist).mul(dry), pock = noise(p.div(0.19)).toVar();
-    const s = rp.rg.sub(0.5).mul(rough).mul(0.52).add(dents).add(pock.ba.sub(0.5).mul(near).mul(0.13));
+    const mark = touch.sand(p).mul(K.g.oneMinus()).toVar(), dug = mark.z.negate().clamp().toVar(), kept = mark.z.abs().mul(3).clamp().oneMinus();
+    const s = mark.xy.mul(1.5).add(rp.rg.sub(0.5).mul(rough).mul(0.52).mul(kept)).add(dents).add(pock.ba.sub(0.5).mul(near).mul(0.13));
     const N = normalize(normalWorldGeometry.add(vec3(s.x, 0, s.y).mul(smoothstep(40, 10, dist)))).toVar();
 
     const pale = mix(vec3(0.63, 0.495, 0.325), vec3(0.74, 0.625, 0.455), n1.g).mul(n2.r.mul(0.16).add(0.92));
+    // what a hand turns up is cooler and damp
     const dark = mix(vec3(0.205, 0.142, 0.082), vec3(0.262, 0.188, 0.116), n2.r);
-    const bed = mix(pale, dark, wet.mul(0.90)).mul(rp.b.sub(0.5).mul(rough).mul(0.34).add(1)).mul(grain.sub(0.5).mul(smoothstep(7, 1, dist)).mul(0.40).add(1)).mul(pock.r.sub(0.5).mul(near).mul(0.07).add(1));
+    const bed = mix(pale, dark, max(wet.mul(0.90), dug.mul(0.62))).mul(rp.b.sub(0.5).mul(rough).mul(0.34).add(1)).mul(grain.sub(0.5).mul(smoothstep(7, 1, dist)).mul(0.40).add(1)).mul(pock.r.sub(0.5).mul(near).mul(0.07).add(1));
     // the line of the last high water: weed, bark, crumbs of shell
-    const mark = h.sub(U.damp).sub(n1.r.sub(0.5).mul(0.10)).sub(0.03).toVar(), wrack = exp(mark.mul(mark).mul(-1100)).mul(smoothstep(0.46, 0.60, noise(p.div(0.62)).g)).mul(n2.g.mul(0.9).add(0.25)).clamp();
+    const line = h.sub(U.damp).sub(n1.r.sub(0.5).mul(0.10)).sub(0.03).toVar(), wrack = exp(line.mul(line).mul(-1100)).mul(smoothstep(0.46, 0.60, noise(p.div(0.62)).g)).mul(n2.g.mul(0.9).add(0.25)).clamp();
     const lined = mix(bed, vec3(0.085, 0.060, 0.032), wrack.mul(0.78));
     // foam the last wave left lying there
     const left = reached.mul(exp(since.mul(-0.55))).mul(smoothstep(0.55, 0.95, texture(foamT, p.div(1.1)).r)).mul(smoothstep(0.25, 0.9, k));
@@ -227,11 +234,11 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const V = normalize(cameraPosition.sub(P)), Nw = normalize(mix(N, normalWorldGeometry, 0.75)), f = max(dot(Nw, V), 0.04).oneMinus().pow(5).mul(0.9).add(0.03), R = reflect(V.negate(), Nw);
     const shine = film.mul(smoothstep(0.006, 0.0, under)).mul(0.95).add(wet.mul(0.10)).mul(f);
 
-    sandMat.normalNode = toView(N); sandMat.colorNode = albedo; sandMat.model.ao = K.r;
+    sandMat.normalNode = toView(N); sandMat.colorNode = albedo; sandMat.model.ao = K.r.mul(dug.mul(0.40).oneMinus());
     sandMat.emissiveNode = Fn(() => skyColour(normalize(vec3(R.x, R.y.abs().add(0.02), R.z)), 3).mul(shine))();
   }
 
-  return { sea, seaMat, sandMat, fire, RIPPLE, map, REACH,
+  return { sea, seaMat, sandMat, fire, touch, runUp: (t, late) => { const q = ((t * SURF_HZ + late) % 1 + 1) % 1, r = Math.min(1, Math.max(0, (q - UP) / BACK)); return REACH * (q < UP ? Math.sin(q / UP * Math.PI / 2) : 1 - r * r); }, RIPPLE, map, REACH,
     // the same run-up, for anything on the page that needs a number
     reachAt(t, x, z) { const late = map.sample(x, z)[2], q = ((t * SURF_HZ + late) % 1 + 1) % 1, r = Math.min(1, Math.max(0, (q - UP) / BACK)); return REACH * (q < UP ? Math.sin(q / UP * Math.PI / 2) : 1 - r * r); },
     causticAt: under => smooth(0.02, 0.28, under) * Math.exp(-under * 0.75) };

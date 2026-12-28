@@ -985,7 +985,7 @@
     const [causA, causB] = causticsPair();
 
     const shore = createShore({ groundHeight, vnoise, floorY: -PAD_H, caustics: [causA, causB],
-      tideAmp: TIDE_AMP, quest: TIER.name === 'quest' });
+      tideAmp: TIDE_AMP, quest: TIER.name === 'quest', middle: [0, -1] });
     terrain.material = shore.sandMat;
     const water = shore.sea;
     water.position.y = -PAD_H;
@@ -2557,6 +2557,20 @@
     }
 
     // two soft notes, for moments that deserve a sound and no text
+    // a drop into water: a short note that climbs as the hole closes. And sand
+    // under a hand, only while it moves.
+    let dropHost = null, dropBus = null, sandHost = null, sandGain = null;
+    function touchVoices() {
+      if (!AC || dropHost) return !!AC;
+      const make = near => { const h = new THREE.Object3D(), p = new THREE.PositionalAudio(listener), g = AC.createGain(); p.setRefDistance(near); p.setRolloffFactor(0.8); h.add(p); p.setNodeSource(g); scene.add(h); return [h, g]; };
+      [dropHost, dropBus] = make(3); [sandHost, sandGain] = make(1.6); sandGain.gain.value = 0;
+      const s = AC.createBufferSource(), bp = AC.createBiquadFilter(); s.buffer = noiseBuf; s.loop = true; bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.6; s.connect(bp); bp.connect(sandGain); s.start(); return true;
+    }
+    function plip(x, z, k = 1) {
+      if (!touchVoices()) return; dropHost.position.set(x, water.position.y, z); const t0 = AC.currentTime;
+      for (const [at, f, a] of [[0, 420 + Math.random() * 160, 0.10], [0.09 + Math.random() * 0.05, 700 + Math.random() * 260, 0.05]]) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(f, t0 + at); o.frequency.exponentialRampToValueAtTime(f * 1.9, t0 + at + 0.07); g.gain.setValueAtTime(0.0001, t0 + at); g.gain.linearRampToValueAtTime(a * k, t0 + at + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.16); o.connect(g); g.connect(dropBus); o.start(t0 + at); o.stop(t0 + at + 0.2); }
+    }
+    function scratchUpdate() { if (scratch > 0.01 && touchVoices()) sandHost.position.copy(scratchAt); sandGain?.gain.setTargetAtTime(scratch < 0.01 ? 0 : Math.min(1, scratch) * 1.1, AC.currentTime, 0.05); }
     function chime(f1 = 523.25, f2 = 659.25) {
       audioStart();
       if (!AC) return;
@@ -2778,8 +2792,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 34;
+    const TRIP_V = 35;
     const NEWS = [
+      { v: 35, key: 'touch', title: 'IT KNOWS YOU ARE HERE',
+        lines: ['hold the trigger on the sand', 'and draw. touch the sea.', 'does it answer you?'],
+        at: 0, spot: () => nook(0.4, -0.2), look: () => nook(-3.1, -1.2) },
       { v: 34, key: 'closeup', title: 'THE COVE, UP CLOSE',
         lines: ['real leaves behind you,', 'lace on the waves, a book', 'with a cover. what is still plain?'],
         at: 0, spot: () => nook(0.4, -0.2), look: () => nook(0.2, 5) },
@@ -3176,6 +3193,62 @@
       sparkMax[i] = sparkLife[i] = 0.9 + Math.random() * 0.8;
       sparkCount++;
     }
+    // ── what you do to it ──
+    // One rule everywhere: PRESS goes there, HOLD draws. A held trigger, a held
+    // pinch, a finger or a mouse held still on the sand all begin a line, and it
+    // follows you until you let go. Or lean out of the chair and do it with the
+    // end of your hand. Water answers in rings. cove/js/touch.js keeps both.
+    const touch = shore.touch, HOLD_MS = 320, _tv = new THREE.Vector3(), _tn = new THREE.Vector3();
+    const onSand = (x, z) => { const g = gy(x, z), s = standY(x, z, g + 0.3); return s !== null && s - g < 0.03; };
+    // where a ray meets the beach or the sea: {x, z, far, wet}
+    function shoreHit(ray) {
+      const wy = water.position.y, k = ray.direction.y < -0.01 ? (wy - ray.origin.y) / ray.direction.y : -1;
+      const hit = groundUnder(ray); if (k > 0 && (!hit || k < hit.distance)) { const x = ray.origin.x + ray.direction.x * k, z = ray.origin.z + ray.direction.z * k; return k < 24 && gy(x, z) < wy ? { x, z, far: k, wet: true } : null; }
+      return hit && hit.distance < 11 && onSand(hit.point.x, hit.point.z) ? { x: hit.point.x, z: hit.point.z, far: hit.distance, wet: false } : null;
+    }
+    const _gr = new THREE.Raycaster(); _gr.firstHitOnly = true;
+    const groundUnder = ray => { _gr.ray.copy(ray); _gr.far = 24; const h = _gr.intersectObjects([terrain, statics], false)[0]; return h && h.object === terrain ? h : null; };
+    let scratch = 0;                                    // how fast the sand is being moved: the sound follows it
+    function touchAt(id, at, dt) {
+      if (!at) { touch.lift(id); touch.rest(id); return 0; }
+      if (at.wet) { touch.lift(id); const d = touch.stir(id, at.x, at.z); if (!d && !touchAt.wet?.[id]) plip(at.x, at.z, 0.6); (touchAt.wet ??= {})[id] = true; if (d > 0 && seaFire > 0.25) spark(at.x, water.position.y + 0.01, at.z); return d; }
+      if (touchAt.wet) touchAt.wet[id] = false;
+      touch.rest(id); const d = touch.draw(id, at.x, at.z, Math.min(0.085, 0.043 + 0.005 * (at.far ?? 0))); if (d > 0) { scratch = Math.min(1, scratch + d * 1.6); scratchAt.set(at.x, gy(at.x, at.z), at.z); } return d;
+    }
+    const scratchAt = new THREE.Vector3();
+    function touchPress(ray) { const at = shoreHit(ray); if (!at?.wet) return false; touch.drop(at.x, at.z); plip(at.x, at.z); if (seaFire > 0.25) for (let i = 0; i < 7; i++) spark(at.x + (Math.random() - 0.5) * 0.3, water.position.y + 0.01, at.z + (Math.random() - 0.5) * 0.3); return true; }
+    // your feet, wherever you walk on sand; two together where you land
+    const walkAt = { x: null, z: 0, side: 1 };
+    function feetUpdate(x, z, yaw) {
+      if (walkAt.x === null) { walkAt.x = x; walkAt.z = z; return; }
+      const dx = x - walkAt.x, dz = z - walkAt.z, d = Math.hypot(dx, dz); if (d < 0.36) return;
+      const far = d > 1.2, a = far ? yaw : Math.atan2(dx, dz), px = Math.cos(a) * 0.085, pz = -Math.sin(a) * 0.085;
+      for (const s of far ? [1, -1] : [walkAt.side = -walkAt.side]) if (onSand(x + px * s, z + pz * s) && gy(x, z) > water.position.y) touch.step(x + px * s, z + pz * s, a, s);
+      walkAt.x = x; walkAt.z = z;
+    }
+    let nextFish = 9;
+    function touchUpdate(dt, t) {
+      if (renderer.xr.isPresenting) {
+        for (const c of controllers) {
+          const u = c.userData, id = 'xr' + controllers.indexOf(c); _tv.setFromMatrixPosition(c.matrixWorld); let at = null, near = false;
+          if (u.src && _tv.lengthSq() > 1e-6) { // the end of your hand, in it
+            _tn.set(0, 0, -1).applyQuaternion(_hq.setFromRotationMatrix(c.matrixWorld)); const ex = _tv.x + _tn.x * 0.06, ey = _tv.y + _tn.y * 0.06, ez = _tv.z + _tn.z * 0.06, g = gy(ex, ez), wy = water.position.y;
+            if (g < wy ? ey < wy + 0.03 : ey < g + 0.09 && onSand(ex, ez)) { at = { x: ex, z: ez, far: 0, wet: g < wy }; near = true; } }
+          if (!at && u.onShore && performance.now() - u.downAt > HOLD_MS) { _m4.identity().extractRotation(c.matrixWorld); _gr.ray.origin.copy(_tv); _sparkRay.origin.copy(_tv); _sparkRay.direction.set(0, 0, -1).applyMatrix4(_m4); at = shoreHit(_sparkRay); u.drew = true; }
+          const d = touchAt(id, at, dt); if (u.drew && !near) marker.visible = false;
+          if (d > 0 && (u.felt = (u.felt ?? 0) + d) > 0.07) { u.felt = 0; try { u.src?.gamepad?.hapticActuators?.[0]?.pulse?.(0.14, 14); } catch (e) { /* no motor */ } }
+        }
+        feetUpdate(headAt.x, headAt.z, Math.atan2(headLook.x, headLook.z));
+      } else {
+        for (const [id, s] of sticks) { if (s.side !== 'draw' && s.moved < TAP_PX && performance.now() - s.t0 > HOLD_MS + 60 && !s.no) { const at = shoreHit(screenRay(s.x, s.y)); if (at) s.side = 'draw'; else s.no = true; }
+          if (s.side === 'draw') touchAt('p' + id, shoreHit(screenRay(s.x, s.y)), dt); }
+        feetUpdate(eye.x, eye.z, yaw + Math.PI);
+      }
+      // now and then a fish takes something off the top, when you are not at it yourself
+      if ((nextFish -= dt) < 0) { nextFish = 14 + Math.random() * 26; if (!touch.state.awake) { const a = chairYaw + (Math.random() - 0.5) * 1.3, r = 9 + Math.random() * 6, x = Math.sin(a) * r, z = Math.cos(a) * r; if (gy(x, z) < water.position.y - 0.35) { touch.drop(x, z, 0.9); plip(x, z, 0.35); } } }
+      touch.update(dt, renderer, tide + surfLevel(t), late => shore.runUp(t, late)); scratch *= Math.exp(-dt * 9); scratchUpdate();
+    }
+    const screenRay = (x, y) => { raycaster.setFromCamera(_sv.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1), camera); return _sparkRay.copy(raycaster.ray); }, _sv = new THREE.Vector2();
     // Where a ray meets the water, if it does and there is water there.
     function sparkAt(ray) {
       if (seaFire < 0.25 || ray.direction.y > -0.02) return 0;
@@ -3238,9 +3311,11 @@
       const c = renderer.xr.getController(i);
       c.add(c.userData.wand = wand('the cove’s wand'));
       c.userData.hit = null;
-      c.addEventListener('selectstart', () => { c.userData.downAt = performance.now(); });
-      c.addEventListener('selectend', () => travel.at === 'home' &&
-        actOn(c.userData.hit, performance.now() - (c.userData.downAt ?? performance.now())));
+      c.addEventListener('selectstart', () => { const u = c.userData, on = u.hit && ownerOf(u.hit.object); u.downAt = performance.now(); u.drew = false; u.onShore = !u.hit || (on === 'ground' && u.hit.object === terrain); });
+      c.addEventListener('selectend', () => {
+        const u = c.userData, drew = u.drew; u.onShore = u.drew = false; if (travel.at !== 'home' || drew) return;
+        if (!u.hit || u.hit.object === terrain) { _m4.identity().extractRotation(c.matrixWorld); _sparkRay.origin.setFromMatrixPosition(c.matrixWorld); _sparkRay.direction.set(0, 0, -1).applyMatrix4(_m4); if (touchPress(_sparkRay)) return; }
+        actOn(c.userData.hit, performance.now() - (c.userData.downAt ?? performance.now())); });
       scene.add(c);
       controllers.push(c);
     }
@@ -3531,13 +3606,13 @@
     const liftPointer = e => {
       const s = sticks.get(e.pointerId);
       if (!s) return;
-      sticks.delete(e.pointerId);
+      sticks.delete(e.pointerId); touch.lift('p' + e.pointerId); touch.rest('p' + e.pointerId); if (s.side === 'draw') return;
       // a short press that barely moved is a tap on the world, not a stick
       if (performance.now() - s.t0 < TAP_MS && s.moved < TAP_PX && !renderer.xr.isPresenting) {
         raycaster.setFromCamera(new THREE.Vector2(
           (s.ox / innerWidth) * 2 - 1, -(s.oy / innerHeight) * 2 + 1), camera);
         const hit = (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects([totem, radio, book, sign, postcard, woodCard, caveCard, ridgeCard, lakeCard, dustCard, verdict], true)[0];
-        if (hit) actOn(hit);
+        if (hit) actOn(hit); else touchPress(screenRay(s.ox, s.oy));
       }
     };
     addEventListener('pointerup', liftPointer);
@@ -3700,6 +3775,7 @@
       shore.fire.value = seaFire;
       foamUpdate(t);
       sparksUpdate(dt, t);
+      touchUpdate(dt, t);
       visitUpdate();
       // the card breathes while it has something you have not tried
       postcardMat.emissiveIntensity = postcard.userData.item ? 0.32 + 0.22 * Math.sin(t * 2.2) : 0.12;
@@ -3955,7 +4031,7 @@
         vignette: () => ({ on: vignette.visible, opacity: +vignette.material.opacity.toFixed(3) }),
         perf: () => ({ ...perfSample, on: perfOn, backend: backendName(), tier: TIER.name }),
         // the soundscape: where it comes from, and whether it is really off
-        audioStart, gullCry, waterEdge,
+        audioStart, gullCry, waterEdge, touch, touchAt, touchPress, controllers, shoreHit, feetUpdate, onSand, walkTo(x, z, a, b) { eye.x = x; eye.z = z; footY = standY(x, z, gy(x, z) + 1) ?? gy(x, z); eye.y = footY + eyeH; yaw = a; pitch = b; }, gyAt: gy, seaTop: () => water.position.y,
         gustNow: gustStart, gustUpdate,
         capture: (on) => {
           if (on) { stepT = clock.elapsedTime; renderer.setAnimationLoop(null); }

@@ -394,6 +394,34 @@ const check = (label, ok) => {
 
   };
 
+  // ── what you do to it (v35) ──
+  parts.touch = async () => {
+  const page = await visitor();
+  const line = await page.evaluate(() => {
+    const T = window.__tt, d = T.debug, t = d.touch, cy = T.chair.yaw ?? 0, S = Math.sin(cy), C = Math.cos(cy); window.__at = (u, f) => [S * f + C * u, C * f - S * u];
+    const go = (id, u0, u1, f) => { for (let k = 0; k <= 20; k++) t.draw(id, ...window.__at(u0 + (u1 - u0) * k / 20, f)); t.lift(id); };
+    let f = null, n = 0; for (let y = -4; y < 2 && f === null; y += 0.1) { const all = [-3.6, -3.3, -3, -2.7].every(u => d.onSand(...window.__at(u, y)) && T.groundHeight(...window.__at(u, y)) > 0.55); n = all ? n + 1 : 0; if (n > 4) f = y - 0.2; }
+    window.__f = f; go('a', -3.6, -2.7, f); const once = t.heightAt(...window.__at(-3.1, f)); let rim = 0; for (let k = 0; k < 0.13; k += 0.01) rim = Math.max(rim, t.heightAt(...window.__at(-3.1, f + k)));
+    go('a', -3.6, -2.7, f); return { f, once, twice: t.heightAt(...window.__at(-3.1, f)), rim };
+  });
+  check(`a line in the sand is a groove (${(line.once * 100).toFixed(1)} cm) with a rim (${(line.rim * 100).toFixed(1)} cm)`, line.once < -0.015 && line.rim > 0.004);
+  check('going over it again does not dig a well', Math.abs(line.twice - line.once) < 1e-6);
+  const tide = await page.evaluate(() => { const T = window.__tt, t = T.debug.touch, p = window.__at(-3.1, window.__f), g = T.groundHeight(...p), run = sea => { for (let k = 0; k < 400; k++) t.update(1 / 60, T.renderer, sea, () => 0); return t.heightAt(...p); }; return { dry: run(g - 0.2), wet: run(g + 0.05) }; });
+  check(`dry sand keeps it (${(tide.dry * 100).toFixed(1)} cm), and the sea takes it (${(tide.wet * 100).toFixed(2)} cm)`, tide.dry < -0.013 && Math.abs(tide.wet) < 0.002);
+  const ring = await page.evaluate(() => { const T = window.__tt, d = T.debug, t = d.touch, p = window.__at(0, 7), far = window.__at(1.2, 7); t.drop(...p); let there = 0, first = 0; for (let k = 0; k < 160; k++) { t.update(1 / 60, T.renderer, 0, () => 0); if (k === 5) first = Math.abs(t.waveAt(...far)); there = Math.max(there, Math.abs(t.waveAt(...far))); } let n = 0; while (t.state.awake && n++ < 2400) t.update(1 / 60, T.renderer, 0, () => 0); return { first, there, slept: !t.state.awake, after: n / 60 }; });
+  check(`a drop runs out in a ring (${(ring.there * 1000).toFixed(1)} mm, a metre off) and the water goes back to sleep (${ring.after.toFixed(0)} s)`, ring.first < 1e-4 && ring.there > 0.0008 && ring.slept);
+  // a mouse held still on the sand draws; a quick press on the sea does not walk
+  const spot = await page.evaluate(async () => { const T = window.__tt, d = T.debug, frames = n => new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(n); });
+    const see = async f => { d.walkTo(...window.__at(-3.1, window.__f - 2.2), T.chair.yaw + Math.PI, f); await frames(4); }; await see(-0.5); const c = T.camera, v = c.position.clone(); v.set(...[window.__at(-3.1, window.__f)[0], d.gyAt(...window.__at(-3.1, window.__f)), window.__at(-3.1, window.__f)[1]]).project(c); return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, marks: d.touch.state.marks, z: v.z }; });
+  await page.mouse.move(spot.x, spot.y); await page.mouse.down(); await page.waitForFunction(m => window.__tt.debug.touch.state.marks > m, spot.marks, { timeout: 20000 }).catch(() => {});
+  await page.mouse.move(spot.x + 40, spot.y + 6, { steps: 4 }); await page.waitForTimeout(500);
+  const held = await page.evaluate(() => { const c = window.__tt.camera; return { ...window.__tt.debug.touch.state, yaw: c.rotation.y }; }); await page.mouse.up();
+  check(`a mouse held still on the sand draws (${held.marks - spot.marks} marks), and lets go`, held.marks - spot.marks > 2 && held.lines > 0 && await page.evaluate(() => window.__tt.debug.touch.state.lines === 0));
+  const steps = await page.evaluate(() => { const d = window.__tt.debug, a = d.touch.state.marks; d.feetUpdate(...window.__at(-3.1, window.__f), 0); const b = d.touch.state.marks; for (let k = 1; k <= 6; k++) d.feetUpdate(...window.__at(-3.1 + k * 0.05, window.__f), 0); const c = d.touch.state.marks; for (let k = 1; k <= 3; k++) d.feetUpdate(...window.__at(-3.1, window.__f - k * 0.4), 0); return [b - a, c - b, d.touch.state.marks - c]; });
+  check(`you leave prints as you go (${steps[2]} in 1.2 m), and none for shifting your weight`, steps[2] >= 2 && steps[1] === 0);
+  const deckP = await page.evaluate(() => { const d = window.__tt.debug; return { deck: d.onSand(0, 0), wet: d.shoreHit.length }; });
+  check('and none on the deck', !deckP.deck);
+  };
   parts.seat = async () => {
   const page = await visitor();
   // ── the moods ──
@@ -597,7 +625,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'closeup' && news0.fresh.length === 14);
+    news0.card === 'touch' && news0.fresh.length === 15);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -605,6 +633,11 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
+  // the newest turns you to the sand beside the deck
+  const drawn = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const c = tt.camera, v = c.getWorldDirection(c.position.clone()); let sand = 0; for (let k = 1.5; k < 6; k += 0.25) if (d.onSand(c.position.x + v.x * k, c.position.z + v.z * k)) sand++;
+    const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { fits, sand, text: r && r.text, next: d.news().card }; });
+  check(`the sand's card turns you to sand you can draw on (${drawn.sand} of 18 steps), and moves on (${drawn.next})`, drawn.fits && drawn.sand > 5 && /touch/.test(drawn.text) && drawn.next === 'closeup');
   // the cove's own turns you to the trees behind the chair
   const close = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const v = tt.camera.getWorldDirection(tt.camera.position.clone()), r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { fits, back: -v.z, text: r && r.text, next: d.news().card }; });
