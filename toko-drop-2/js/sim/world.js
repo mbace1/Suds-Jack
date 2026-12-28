@@ -14,25 +14,25 @@
 // moves, then everything is tested, against post-move positions.
 //
 // Modes: 'arcade', 'hardcade' (corpses fire back) and 'survival'.
-import { TUNING } from '../tuning.js?v=201';
-import { press, pressReset } from './press.js?v=201';
-import { makeRng } from './rng.js?v=201';
-import { BEHAVIOUR } from './species/index.js?v=201';
-import { armoured, baseOf } from './species/bosskit.js?v=201';
-import { DIRECTORS } from './director/index.js?v=201';
-import * as fire from './fire.js?v=201';
-import { makeHero, heroStep, applyPull, hurtHero, invincible } from './hero.js?v=201';
-import { swarmForces, resolveCrowd } from './crowd.js?v=201';
-import { revengeColor } from './color.js?v=201';
-import * as pickups from './pickups.js?v=201';
-import * as worlds from './worlds.js?v=201';
-import * as reshape from './reshape.js?v=201';
-import { Arena, levelShape, levelMoves, levelEnvelope, KIND } from './shape.js?v=201';
-import * as rules from './rules.js?v=201';
-import * as heat from './heat.js?v=201';
-import * as formation from './formation.js?v=201';
-import * as posts from './posts.js?v=201';
-import * as slam from './slam.js?v=201';
+import { TUNING } from '../tuning.js?v=202';
+import { press, pressReset } from './press.js?v=202';
+import { makeRng } from './rng.js?v=202';
+import { BEHAVIOUR } from './species/index.js?v=202';
+import { armoured, baseOf } from './species/bosskit.js?v=202';
+import { DIRECTORS } from './director/index.js?v=202';
+import * as fire from './fire.js?v=202';
+import { makeHero, heroStep, applyPull, hurtHero, invincible } from './hero.js?v=202';
+import { swarmForces, resolveCrowd } from './crowd.js?v=202';
+import { revengeColor } from './color.js?v=202';
+import * as pickups from './pickups.js?v=202';
+import * as worlds from './worlds.js?v=202';
+import * as reshape from './reshape.js?v=202';
+import { Arena, levelShape, levelMoves, levelEnvelope, KIND } from './shape.js?v=202';
+import * as rules from './rules.js?v=202';
+import * as heat from './heat.js?v=202';
+import * as formation from './formation.js?v=202';
+import * as posts from './posts.js?v=202';
+import * as slam from './slam.js?v=202';
 
 const T = TUNING;
 
@@ -281,13 +281,13 @@ function gelStep(w, g, dt) {
   }
   g.vx = g.vz = 0;
   // v106: a body riding a formation (an escort's mite) is moved by it, not by its species
-  if (!(g.form && formation.ride(w, g, dt, api))) BEHAVIOUR[g.kind].step(w, g, dt, api);
+  if (!g.nest && !(g.form && formation.ride(w, g, dt, api))) BEHAVIOUR[g.kind].step(w, g, dt, api);
   // v157: a STRATEGIC boss says whether it is open, for its ring (render/looks/bossaura.js); null for any other
   if (g.isBoss) g.s.armour = BEHAVIOUR[g.kind].open ? armoured(w, g, BEHAVIOUR[g.kind]) : null;
   // v159: and its window's numbers, in a mode with no phases (the campaign's rooms): bosskit's phases set them otherwise
   if (g.isBoss && g.s.phS === undefined) g.s.phS = baseOf(w, g) === T.species[g.kind] ? null : baseOf(w, g);
   if (!g.alive) return;
-  if (g.size === 5) slam.step(w, g, dt, api);   // v112: a giant's own attack (sim/slam.js)
+  if (g.size === 5 && !g.nest) slam.step(w, g, dt, api);   // v112: a giant's own attack (sim/slam.js)
   const fr = Math.exp(-T.gel.knockFriction * dt);
   g.kx *= fr; g.kz *= fr;
   g.x += (g.vx + g.kx) * dt; g.z += (g.vz + g.kz) * dt;
@@ -357,11 +357,11 @@ function kill(w, g, src = 'hero') {
   pickups.onKill(w, g);             // the bounty pays (1.x main.js:4436-4448)
   w.events.push({ type: 'kill', id: g.id, x: g.x, z: g.z, kind: g.kind, r: g.r, color: S.color, big: g.r >= T.death.big, boss: g.isBoss, src, m: m0 });
   if (g.isBoss) w.lastBoss = { x: g.x, z: g.z };   // where a later world's drain opens
-  BEHAVIOUR[g.kind].onKill?.(w, g, api, src);
+  if (!g.nest) BEHAVIOUR[g.kind].onKill?.(w, g, api, src);   // v202: a nest leaves nothing behind it (sim/nests.js)
   formation.onDeath(w, g);   // v106: a giant's escort scatters; a strand to this body snaps (sim/formation.js)
   // v105: a GIANT (size class 5) splits, dying, into bodies of its kind (TUNING.sizes: two brutes), thrown apart
   // across the line it was hit on
-  const SP = T.sizes.classes[g.size]?.split;
+  const SP = g.nest ? null : T.sizes.classes[g.size]?.split;
   if (SP && !g.isBoss) {
     const h = w.hero, a = Math.atan2(g.z - h.z, g.x - h.x) + Math.PI / 2, off = g.r * 0.55;
     for (let i = 0; i < SP.n; i++) {
@@ -395,7 +395,7 @@ function revenge(w, g) {
   // a HARD campaign room (v49): every corpse, from the first, under the room's own cap
   const room = !!w.room?.hard, R = room ? { ...T.revenge, ...T.revenge.room, ...(w.room.level?.hard ?? {}) } : T.revenge, S = T.species[g.kind];
   if (!(g.isBoss || S.revenge || R.who === 'all') || (!room && w.wave < R.fromWave)) return;
-  if (g.size === 1) return;   // v106: a mite never fires, dead or alive (an escort's five would be five seeds at once)
+  if (g.nest || g.size === 1) return;   // v106: a mite never fires, dead or alive (an escort's five would be five seeds at once)
   const h = w.hero;
   if (Math.hypot(h.x - g.x, h.z - g.z) < R.near) { w.events.push({ type: 'revengeFizzle', x: g.x, z: g.z, kind: g.kind }); return; }
   let live = 0;
@@ -497,7 +497,7 @@ function heroBulletsHit(w) {
       if (!touching || b.went?.includes(g.id)) continue;   // v196: a LASER's shot hits each body once
       // a campaign room's ORDER: not this one's turn, so the shot is spent on it and nothing else happens
       if (g.locked) { b.dead = true; w.events.push({ type: 'block', x: b.x, z: b.z, id: g.id, by: 'locked' }); break; }
-      const res = B.onHit?.(w, g, b, api);
+      const res = g.nest ? null : B.onHit?.(w, g, b, api);
       if (res === 'pass') continue;
       b.dead = true;
       if (res === 'block' || g.shield) { w.events.push({ type: 'block', x: b.x, z: b.z, id: g.id, by: res === 'block' ? 'plate' : 'aura' }); break; }

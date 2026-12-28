@@ -4,7 +4,8 @@
 // that says it is the one that can be hurt. Reads w.ch and nothing else; the
 // gates are pickups.js's, a moving floor is floor.js's.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=201';
+import { TUNING } from '../tuning.js?v=202';
+import { RoomSet } from './roomset.js?v=202';
 
 const V = TUNING.campaign.view;
 const flat = (g) => g.rotateX(-Math.PI / 2);
@@ -32,6 +33,7 @@ export class ChallengeView {
     this.orbHalo = new THREE.RingGeometry(V.orb.r * 1.6, V.orb.r * 2.1, 32);
     this.orbs = [];
     this.group.add(this.zoneRing, this.zoneFill, this.heart, this.heartArc, this.lit);
+    this.set = new RoomSet(this.group);   // v202: nests, drains and grates
     this.reset();
   }
 
@@ -44,11 +46,13 @@ export class ChallengeView {
       const o = new THREE.Group(), core = new THREE.Mesh(this.orbGeo, this.orbMat), halo = new THREE.Mesh(flat(this.orbHalo.clone()), glow(V.orb.color, 0.6));
       o.add(halo, core); this.group.add(o); this.warmOrb = o;
     }
+    this.set.warm(on);
     for (const o of this.group.children) { o.visible = on; o.traverse((c) => { c.frustumCulled = !on; }); }
     if (on) { this.group.position.set(0, -50, 0); this.group.scale.setScalar(1e-4); } else { this.group.position.set(0, 0, 0); this.group.scale.setScalar(1); }
   }
 
   reset() {
+    this.set.clear();
     for (const o of this.group.children) o.visible = false;
     for (const o of this.orbs) { this.group.remove(o); o.children[0].material.dispose(); }
     // v134 (owner, 2026-11-10: "save the heart. The previous damage to the heart remains after a restart"): the arc is
@@ -60,6 +64,7 @@ export class ChallengeView {
   sync(w, alpha, time) {
     const ch = w?.ch;
     if (!ch) { if (this.group.children.some((o) => o.visible)) this.reset(); return; }
+    this.set.sync(ch, time);
     // HOLD
     const Z = ch.zone;
     this.zoneRing.visible = this.zoneFill.visible = !!Z;

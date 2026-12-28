@@ -388,10 +388,10 @@
    "d": 7,
    "tiers": {
     "S": 21000,
-    "A": 8700,
-    "B": 7800,
-    "C": 7000,
-    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 6%"
+    "A": 11000,
+    "B": 8600,
+    "C": 5500,
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%"
    }
   },
   {
@@ -1073,11 +1073,11 @@
    "look": "deep",
    "d": 7,
    "tiers": {
-    "S": 20000,
-    "A": 11000,
-    "B": 8800,
-    "C": 5600,
-    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 6%"
+    "S": 21000,
+    "A": 12500,
+    "B": 11000,
+    "C": 5500,
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 19%"
    }
   },
   {
@@ -1368,9 +1368,9 @@
    "d": 7,
    "tiers": {
     "S": 22000,
-    "A": 10500,
-    "B": 9400,
-    "C": 8500,
+    "A": 12000,
+    "B": 9700,
+    "C": 8700,
     "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%"
    }
   },
@@ -1942,10 +1942,10 @@
    "d": 7,
    "tiers": {
     "S": 22000,
-    "A": 10500,
-    "B": 9400,
-    "C": 8500,
-    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%; strategy pays both"
+    "A": 12000,
+    "B": 9700,
+    "C": 8700,
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%"
    }
   },
   {
@@ -2235,11 +2235,11 @@
    "look": "boiler",
    "d": 7,
    "tiers": {
-    "S": 18000,
-    "A": 6500,
-    "B": 5900,
-    "C": 5300,
-    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 6%; strategy pays both"
+    "S": 18500,
+    "A": 8400,
+    "B": 6400,
+    "C": 5500,
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%"
    }
   },
   {
@@ -2739,11 +2739,11 @@
    "look": "cistern",
    "d": 7,
    "tiers": {
-    "S": 23000,
-    "A": 10000,
-    "B": 9000,
-    "C": 5400,
-    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 6%; strategy pays sharp"
+    "S": 24000,
+    "A": 12500,
+    "B": 11500,
+    "C": 9200,
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 94% rough 6%"
    }
   },
   {
@@ -3230,10 +3230,10 @@
    "d": 7,
    "tiers": {
     "S": 21000,
-    "A": 8700,
-    "B": 7800,
-    "C": 7000,
-    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 6%; strategy pays both"
+    "A": 11000,
+    "B": 8600,
+    "C": 5500,
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%"
    }
   },
   {
@@ -3611,7 +3611,7 @@
     "A": 12500,
     "B": 9500,
     "C": 6300,
-    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 6%; strategy pays sharp"
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%"
    }
   },
   {
@@ -3902,10 +3902,10 @@
    "d": 7,
    "tiers": {
     "S": 21000,
-    "A": 8700,
-    "B": 7800,
-    "C": 7000,
-    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 6%; strategy pays both"
+    "A": 11000,
+    "B": 8600,
+    "C": 5500,
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%"
    }
   },
   {
@@ -4209,11 +4209,11 @@
    "look": "ice",
    "d": 7,
    "tiers": {
-    "S": 16500,
-    "A": 7200,
-    "B": 6300,
-    "C": 5700,
-    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%; strategy pays average"
+    "S": 19500,
+    "A": 8600,
+    "B": 7700,
+    "C": 5500,
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 25%"
    }
   },
   {
@@ -4490,10 +4490,10 @@
    "d": 7,
    "tiers": {
     "S": 21000,
-    "A": 8700,
-    "B": 7800,
-    "C": 7000,
-    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 6%; strategy pays both"
+    "A": 11000,
+    "B": 8600,
+    "C": 5500,
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%"
    }
   },
   {
@@ -4797,11 +4797,11 @@
    "look": "ice",
    "d": 7,
    "tiers": {
-    "S": 16500,
-    "A": 7200,
-    "B": 6300,
-    "C": 5700,
-    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%; strategy pays average"
+    "S": 19500,
+    "A": 8600,
+    "B": 7700,
+    "C": 5500,
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 25%"
    }
   },
   {
@@ -5277,7 +5277,7 @@
     "A": 12500,
     "B": 9500,
     "C": 6300,
-    "source": "scripts/daily-rooms.mjs: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 6%; strategy pays sharp"
+    "source": "scripts/daily-rooms.mjs --relines: 16 seeds a skill an orientation, each line the lower; sharp 100% avg 100% rough 13%"
    }
   },
   {

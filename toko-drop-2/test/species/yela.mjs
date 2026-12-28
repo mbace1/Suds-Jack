@@ -7,10 +7,10 @@
 // it also tumbles on the diagonals (owner: the YELA sketch's "diagonal
 // movement"), which 1.x's never did: those checks say so where they are.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=201';
-import { TUNING as T } from '../../js/tuning.js?v=201';
-import behaviour from '../../js/sim/species/yela.js?v=201';
-import look, { lay } from '../../js/render/looks/yela.js?v=201';
+import { createWorld, step, api } from '../../js/sim/world.js?v=202';
+import { TUNING as T } from '../../js/tuning.js?v=202';
+import behaviour from '../../js/sim/species/yela.js?v=202';
+import look, { lay } from '../../js/render/looks/yela.js?v=202';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
 
 let failed = 0, passed = 0;

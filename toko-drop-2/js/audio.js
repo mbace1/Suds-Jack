@@ -1,7 +1,7 @@
 // audio.js — synthesised, never sampled. Every voice goes through one master
 // gain, so mute really mutes and a sound added later inherits it. Browsers
 // keep audio asleep until a gesture; unlock() is called from the first one.
-import { TUNING } from './tuning.js?v=201';
+import { TUNING } from './tuning.js?v=202';
 
 const A = TUNING.audio;
 
@@ -139,9 +139,14 @@ export class Sound {
       // a campaign room's goal moving on (v46): a step made chimes, an orb gone out falls, the heart hurt thumps
       case 'chStep':
         if (e.what === 'orbLost') this._tone('triangle', 520, 180, 0.22, 0.12);
-        else if (['gate', 'orb', 'hill', 'leg', 'order', 'hunt'].includes(e.what)) { this._tone('sine', 660, 990, 0.12, 0.12); if (e.n >= e.of) this._tone('sine', 990, 1320, 0.18, 0.12, 0.1); }
+        else if (['gate', 'orb', 'hill', 'leg', 'order', 'hunt', 'nest', 'lure'].includes(e.what)) { this._tone('sine', 660, 990, 0.12, 0.12); if (e.n >= e.of) this._tone('sine', 990, 1320, 0.18, 0.12, 0.1); }
         break;
       case 'heart': this._tone('sine', 140, 70, 0.18, 0.2); break;
+      // v202: a nest pours (a wet cough), its shutter (iron, up or down); a grate about to blow (a rising hiss), and steam
+      case 'nestPour': this._tone('sine', 170, 70, 0.16, 0.14); this._hiss(0.14, 0.1, 900, 300); break;
+      case 'nestDoor': this._tone('square', e.shut ? 210 : 320, e.shut ? 120 : 420, 0.07, 0.07); this._hiss(0.08, 0.08, 2600, 1200); break;
+      case 'ventWarn': this._hiss(0.7, 0.05, 900, 2600); break;
+      case 'ventBlow': this._hiss(0.5, 0.2, 2600, 700); this._tone('sine', 110, 50, 0.3, 0.16); break;
       // the worlds' own bosses (v45): their big moments have a voice; the
       // world gels that share these events stay as quiet as they were
       case 'hopLand': if (e.big) { this._tone('sine', 120, 38, 0.4, 0.32); this._hiss(0.25, 0.14, 700, 120); } break;
