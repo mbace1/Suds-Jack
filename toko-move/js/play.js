@@ -30,7 +30,7 @@ import * as J from './journey.js?v=31';
 import * as App from './app.js?v=11';
 import * as Runs from './runs.js?v=22';
 import { HopBoard, lerpCam } from './hopboard.js?v=10';
-import * as Street from './street.js?v=11';
+import * as Street from './street.js?v=12';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
@@ -47,14 +47,14 @@ import { mountAudio } from './audio.js?v=3';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
-import * as Road from './road.js?v=9';
+import * as Road from './road.js?v=10';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ANSWER, BEFORE_NAME, beforeLine, toldBefore } from './before.js?v=1';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
 import * as Box from './boxes.js?v=3';
-import { PLACE_SCENES, placeAt, showNight, showPlaces, walkPlace, wantPlaces } from './places.js?v=6';
-import { boxPicture, BOX_OF } from './box-art.js?v=4';
+import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=7';
+import { boxPicture, BOX_OF } from './box-art.js?v=5';
 import * as Bag from './bag.js?v=2';
 import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
@@ -63,7 +63,7 @@ import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boar
 import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=24';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.9';
+export const BUILD_VERSION = '6.10';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -71,7 +71,7 @@ const MODE = resolveMode(params);
 // (v4.0) MEDIUM, HARD and NIGHT have side tracks: an errand somewhere else on the map, for money.
 // ?written is the shift as v3.21 dealt it, so it has none.
 // (v5.0) and the day's four runs carry a bag (bag.js): what a run is made of now
-showPlaces(wantPlaces(params.get('places'))); showNight(params.get('places') === 'night');
+showPlaces(wantPlaces(params.get('places')));
 const RUN = MODE.mode === 'run' && !params.has('written') ? Runs.withTrips(Runs.withKit(Runs.withDetours(MODE.run))) : params.has('written') ? MODE.run : Runs.withTrips(MODE.run), SIDES = !!RUN.detours, KIT = !!RUN.kit;
 const TRIPS = !!RUN.trips;                                                // (v6.0) the way is chosen whole, on the map; one thing happens on it
 const HARD = !!RUN.moped;                                                 // (v4.3) HARD LIFE: the moped, the rent, the cold (hardlife.js)
@@ -559,7 +559,7 @@ const hold = url => new Promise(done => { if (have.has(url)) return done(); cons
 const warm = urls => { for (const u of urls) hold(u); };
 const artOf = el => [...el.querySelectorAll('.L')].map(e => /url\("?([^")]+)/.exec(e.style.backgroundImage)?.[1]).filter(Boolean);
 function paintScene(name, v = {}, force = false) {
-  if (name === 'stop') v = { ...v, in: Street.standsIn({ own: TRIPS, at: v.at, fmt, sky: sky(), model: v.model || v.tram?.model, busy: !!(v.street || v.tram?.halted || v.tram?.ghost) }) };
+  if (name === 'stop') v = { ...v, in: Street.standsIn({ own: TRIPS, at: v.at, fmt, sky: sky(), model: v.model || v.tram?.model, busy: !!(v.street || v.mob || snowyNight() || v.tram?.halted || v.tram?.ghost) }) };
   const key = name === 'stop' ? `stop|${v.at || ''}|${S?.weather || ''}|${v.in.kind}|${v.in.pic || ''}|${v.mob ? 'mob' : ''}` : name === 'road' ? `road|${v.at}|${S?.weather || ''}` : `${name}|${v.car || ''}|${v.crowd || ''}|${S?.weather || ''}`;
   if (key === sceneKey && !force) { view = v; hereSign(); return 0; }
   view = v;
@@ -1307,7 +1307,7 @@ function rideInside(hop, t0 = 0, t1 = 1) {
 
 // A moment of the job (v3.12): its picture, its line, a beat; skippable.
 // the hour and the weather the art has to match (js/moments.js): 'night', or the day's weather
-const sky = () => (NIGHT ? 'night' : S?.weather || 'clear');
+const sky = () => (NIGHT ? 'night' : S?.weather || 'clear'), snowyNight = () => NIGHT && S?.weather === 'snow';   // no place is painted in the snow at night yet
 async function moment(id, html = '', ms = 1500) {
   if (!id) return false;
   hideBoard(); setActor(null); $('v3mini').hidden = true;
@@ -1439,7 +1439,7 @@ async function pick(i) {
 // A delivery: the fee, and what was inside all along.
 async function stamp(d, review) {
   // at the door (or at the steps) by day; the night shift stamps it at the stop
-  const m = HARD ? null : placeAt(d.to, sky()) || (TRIPS ? doorMoment(d.to, fmt, sky()) : deliveryMoment(d, fmt, sky()));
+  const m = HARD ? null : !snowyNight() && placeAt(d.to, sky()) || (TRIPS ? doorMoment(d.to, fmt, sky()) : deliveryMoment(d, fmt, sky()));
   hideBoard(); setActor(null); $('v3mini').hidden = true;
   if (m) { paintScene(`m-${m}`); arrived = null; }               // the tram has gone while you were at the door
   else if (HARD) standRoad(S.at);

@@ -1,5 +1,13 @@
 # Toko Move — versions
 
+## v6.10 — 2026-12-28
+
+- **NIGHT has places of its own.** Rautatientori, Ruoholahti and Senaatintori are the same paintings after eleven,
+  lit by their lamps, each with one small thing that is not as it should be. The other places keep the night
+  street until theirs are painted (PR #773).
+- Senaatintori by day has the University at the far side of the square, where it is, and not a yellow wall in front.
+- Zombies and snow still come in the night street.
+
 ## v6.9 — 2026-12-28
 
 - **More on the way.** The box does something now and then: three moments for each of the five kinds, from a
