@@ -25,8 +25,8 @@ export const showing = () => on;
 // `ask` is the address's ?places, or null
 export const wantPlaces = ask => (ask === 'off' ? false : ON || ask !== null);
 // THE SAME PLACES AFTER ELEVEN (PR #773): nothing has moved but the light. On since v6.10 for the
-// ones that are painted and that the owner has said yes to (2026-12-28: these three); the rest keep the night street
-export const NIGHT = ['rautatientori', 'ruoholahti', 'senaatintori', 'lasipalatsi', 'kamppi', 'sornainen', 'kallionkirkko', 'arabia', 'hakaniemi', 'hietalahti', 'kapyla', 'kruunuvuori', 'olympiaterminaali', 'laajasalo'];
+// first three, for all of them since v6.11; the walk too. Snow and zombies keep the night street
+export const NIGHT = ['rautatientori', 'ruoholahti', 'senaatintori', 'lasipalatsi', 'kamppi', 'sornainen', 'kallionkirkko', 'arabia', 'hakaniemi', 'hietalahti', 'kapyla', 'kruunuvuori', 'olympiaterminaali', 'laajasalo', 'eira', 'kalasatama', 'katajanokka', 'kauppatori', 'lansiterminaali', 'meilahti', 'messukeskus', 'ooppera', 'pasila'];
 export const placeAt = (id, sky) => (!on || !PLACES[id] || sky === 'snow' ? null : sky !== 'night' ? `at-${id}` : NIGHT.includes(id) ? `at-night-${id}` : null);
 export const walkPlace = sky => (!on || sky === 'snow' ? null : sky === 'night' ? 'at-night-walk' : 'at-walk');
 // the scenes, as play.js keeps them: where a push-in starts, and what a cropped screen holds in view (both of them)
