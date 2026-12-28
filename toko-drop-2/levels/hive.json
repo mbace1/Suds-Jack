@@ -1,0 +1,143 @@
+{
+ "format": 2,
+ "id": "hive",
+ "name": "HIVE",
+ "arena": {
+  "shapes": [
+   {
+    "kind": "rect",
+    "hx": 18,
+    "hz": 11
+   }
+  ]
+ },
+ "duration": 55,
+ "goal": {
+  "type": "demolish"
+ },
+ "nests": [
+  {
+   "x": -12,
+   "z": -6,
+   "hp": 38,
+   "wake": 0,
+   "pours": [
+    "GLOBBO",
+    "splitta",
+    "GLOBBO",
+    "GLOBBO"
+   ],
+   "every": 3.4,
+   "n": 1
+  },
+  {
+   "x": 12,
+   "z": 6,
+   "hp": 40,
+   "wake": 7,
+   "pours": [
+    "reddmini"
+   ],
+   "every": 2.9,
+   "n": 2
+  },
+  {
+   "x": 12,
+   "z": -6,
+   "hp": 42,
+   "wake": 16,
+   "pours": [
+    "GLOBBO",
+    "GLOBBO",
+    "GLOBBO",
+    "splitta"
+   ],
+   "every": 3.4,
+   "n": 2
+  },
+  {
+   "x": -12,
+   "z": 6,
+   "hp": 42,
+   "wake": 20,
+   "pours": [
+    "reddmini"
+   ],
+   "every": 2.8,
+   "n": 3
+  }
+ ],
+ "plan": {
+  "world": 2,
+  "d": 6,
+  "teaches": "break what pours them",
+  "strategy": [
+   "movement",
+   "risk"
+  ]
+ },
+ "spawns": [
+  {
+   "t": 20,
+   "type": "GLOBBO",
+   "px": -8,
+   "pz": -9.4
+  },
+  {
+   "t": 20.3,
+   "type": "GLOBBO",
+   "px": -2.67,
+   "pz": -9.4
+  },
+  {
+   "t": 20.6,
+   "type": "GLOBBO",
+   "px": 2.67,
+   "pz": -9.4
+  },
+  {
+   "t": 20.9,
+   "type": "GLOBBO",
+   "px": 8,
+   "pz": -9.4
+  },
+  {
+   "t": 38,
+   "type": "GLOBBO",
+   "px": -8,
+   "pz": 9.4
+  },
+  {
+   "t": 38.3,
+   "type": "GLOBBO",
+   "px": -2.67,
+   "pz": 9.4
+  },
+  {
+   "t": 38.6,
+   "type": "GLOBBO",
+   "px": 2.67,
+   "pz": 9.4
+  },
+  {
+   "t": 38.9,
+   "type": "GLOBBO",
+   "px": 8,
+   "pz": 9.4
+  }
+ ],
+ "tiers": {
+  "S": 38000,
+  "A": 34000,
+  "B": 29000,
+  "C": 26000,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 96%, rough 50%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ },
+ "tiersHard": {
+  "S": 53000,
+  "A": 48000,
+  "B": 43000,
+  "C": 39000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 92%, rough 4%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ }
+}

@@ -5,9 +5,9 @@
 // gates and, in a CUT room, through bodies, and gets out of the way of what is
 // coming by looking ahead (plan() below). Moved here from room-tiers.mjs in v42
 // so the passes play the same game.
-import { TUNING as T } from '../js/tuning.js?v=201';
-import { weaponRow } from '../js/sim/hero.js?v=201';
-import { strands } from '../js/sim/formation.js?v=201';
+import { TUNING as T } from '../js/tuning.js?v=202';
+import { weaponRow } from '../js/sim/hero.js?v=202';
+import { strands } from '../js/sim/formation.js?v=202';
 
 // v56 (owner, 2026-10-28: "Better line bots"): every skill looks AHEAD the way
 // v55's expert did, because a person reads a bullet's line and a hopper's tell,
@@ -94,8 +94,12 @@ export function think(w, mem, K) {
     // v159: reading a STRATEGIC boss's window (tuning/bosskinds.js; its ring says which, g.s.armour) — shut, a reader
     // spends its shots on what it can hurt; open, it turns on the boss at once. The campaign only, as the reads above
     if (g.isBoss && typeof g.s?.armour === 'boolean' && w.mode === 'campaign' && (K.reads ?? 0) > ((mem.rnd?.() ?? 0.5))) d += g.s.armour ? 30 : -30;
+    // v202 DEMOLISH: the source, not the flood: a nest that is awake comes before what it poured, but not before a
+    // body already near (a shut one is a shield to a reader, above)
+    if (g.nest && G.type === 'demolish' && !off.has('priority')) d = Math.max(3.4, d - (g.nest.awake ? 9 : 5));
     if (d < td) { td = d; target = g; }
   }
+  if (target?.nest) td = Math.hypot(target.x - h.x, target.z - h.z);
   // v201: a weapon that only reaches so far (SHOTGUN, `reach`): a player holds their fire until it does, and steps up to where it does
   const reach = weaponRow(h.weapon)?.reach ?? Infinity, inReach = reach < Infinity ? reach - 2.5 : 99;
   let mx = 0, mz = 0;
@@ -128,6 +132,17 @@ export function think(w, mem, K) {
   if (!goalPoint && w.rule?.kind === 'current' && w.room?.level?.plan?.place === 'downstream' && live.length) {
     let cx = 0, cz = 0; for (const g of live) { cx += g.x; cz += g.z; }
     goalPoint = { x: cx / live.length + Math.cos(w.rule.angle) * 2, z: cz / live.length + Math.sin(w.rule.angle) * 2, k: 0.6 };
+  }
+  // v202 LURE (sim/traps.js): a drain is kept between you and the crowd; on a grate about to blow you stand as the bait
+  // until it is amber, then step off, away from what follows
+  let baiting = 0;
+  if (ch?.traps?.some((q) => q.kind === 'drain' || (q.left > -0.55 && q.left < 99)) && G.type === 'lure' && live.length && !off.has('position')) {
+    let cx = 0, cz = 0, cw = 0; for (const g of live) { const k = 1 / (3 + Math.hypot(g.x - h.x, g.z - h.z)); cx += g.x * k; cz += g.z * k; cw += k; } cx /= cw; cz /= cw;
+    const drains = ch.traps.filter((q) => q.kind === 'drain'), vents = ch.traps.filter((q) => q.kind === 'vent' && q.left > -0.55 && q.left < 99);
+    const V = vents.length ? vents.reduce((a, b) => (b.left < a.left ? b : a)) : null, D = drains.length ? drains.reduce((a, b) => (Math.hypot(b.x - h.x, b.z - h.z) < Math.hypot(a.x - h.x, a.z - h.z) ? b : a)) : null;
+    const q = V ?? D, dx = q.x - cx, dz = q.z - cz, l = Math.hypot(dx, dz) || 1, leave = !V || V.left < 0.8, far = V ? (leave ? q.r + 1.8 : 0) : q.r + 3;
+    goalPoint = { x: Math.max(-w.hx + 1.2, Math.min(w.hx - 1.2, q.x + (dx / l) * far)), z: Math.max(-w.hz + 1.2, Math.min(w.hz - 1.2, q.z + (dz / l) * far)), k: 1.8 };
+    baiting = (K.reads ?? 0) >= 0.5 ? 3.4 : 4.4;   // the card says who counts: they hold their fire but for what is on top of them, a rough one less well
   }
   if (off.has('position')) goalPoint = null;
   if (goalPoint) pull(goalPoint.x, goalPoint.z, goalPoint.k);
@@ -189,7 +204,7 @@ export function think(w, mem, K) {
   // as endless as a room's with none counted (v45 — the boss pass's bot had
   // held its fire past 7 u, against bosses that keep their distance)
   const endless = !w.gun || w.gun.ammo === Infinity;
-  const fire = gun && !!target && (endless ? td < Math.min(14 * K.range, reach + target.r) : td < 7 * K.range);
+  const fire = gun && !!target && (!baiting || td < baiting) && (endless ? td < Math.min(14 * K.range, reach + target.r) : td < 7 * K.range);
   return { mx, mz, ax, az, aim: !!target, fire, dash: dash && !off.has('movement') ? true : false };
 }
 
@@ -332,6 +347,8 @@ function threatsFor(w, h, K, mem, vis = Infinity, through = null) {
     if (l.hazard) list.push({ x: l.tx, z: l.tz, vx: 0, vz: 0, r: l.hazard.r ?? 1, t0: left, t1: 99 });
   }
   for (const z of w.hazards) if (inSight(z.x, z.z, z.r)) list.push({ x: z.x, z: z.z, vx: 0, vz: 0, r: z.r + 0.05, t0: 0, t1: z.life });
+  // v202: a grate gone amber (sim/traps.js), as a person reads it: when it blows, and how long
+  for (const q of w.ch?.traps ?? []) if (q.kind === 'vent' && q.phase !== 'rest' && noticed(q.beats, 1)) list.push({ x: q.x, z: q.z, vx: 0, vz: 0, r: q.r + 0.1, t0: Math.max(0, q.left - 0.05), t1: Math.max(0, q.left) + T.campaign.floorTraps.vent.blow });
   // v112: a giant gathering for its slam: its ring, at the moment it lands (as a person reads the ring on the floor)
   for (const g of w.gels) if (g.alive && g.slam?.phase === 'warn') list.push({ x: g.slam.x, z: g.slam.z, vx: 0, vz: 0, r: g.r + T.sizes.slam.reach + 0.1, t0: Math.max(0, g.slam.t - 0.05), t1: g.slam.t + 0.12 });
   return list;

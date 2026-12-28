@@ -1,0 +1,400 @@
+{
+ "format": 2,
+ "id": "plughole",
+ "name": "PLUGHOLE",
+ "arena": {
+  "shapes": [
+   {
+    "kind": "rect",
+    "hx": 16,
+    "hz": 10
+   }
+  ]
+ },
+ "duration": 50,
+ "goal": {
+  "type": "lure",
+  "need": 28
+ },
+ "floor": [
+  {
+   "kind": "drain",
+   "x": 0,
+   "z": 0,
+   "r": 2.4
+  }
+ ],
+ "plan": {
+  "world": 1,
+  "d": 5,
+  "teaches": "keep the drain between you and them",
+  "strategy": [
+   "position",
+   "risk"
+  ]
+ },
+ "spawns": [
+  {
+   "t": 0,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -2
+  },
+  {
+   "t": 0,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 0
+  },
+  {
+   "t": 0,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 2
+  },
+  {
+   "t": 4,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -5
+  },
+  {
+   "t": 4.2,
+   "type": "salma",
+   "px": -14.4,
+   "pz": -1.67
+  },
+  {
+   "t": 4.4,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 1.67
+  },
+  {
+   "t": 4.6,
+   "type": "salma",
+   "px": -14.4,
+   "pz": 5
+  },
+  {
+   "t": 9,
+   "type": "salma",
+   "px": 14.4,
+   "pz": -6
+  },
+  {
+   "t": 9.2,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -3.6
+  },
+  {
+   "t": 9.4,
+   "type": "salma",
+   "px": 14.4,
+   "pz": -1.2
+  },
+  {
+   "t": 9.6,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 1.2
+  },
+  {
+   "t": 9.8,
+   "type": "salma",
+   "px": 14.4,
+   "pz": 3.6
+  },
+  {
+   "t": 10,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 6
+  },
+  {
+   "t": 14,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -6
+  },
+  {
+   "t": 14.2,
+   "type": "salma",
+   "px": -14.4,
+   "pz": -4.29
+  },
+  {
+   "t": 14.4,
+   "type": "weeva",
+   "px": -14.4,
+   "pz": -2.57
+  },
+  {
+   "t": 14.6,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -0.86
+  },
+  {
+   "t": 14.8,
+   "type": "salma",
+   "px": -14.4,
+   "pz": 0.86
+  },
+  {
+   "t": 15,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 2.57
+  },
+  {
+   "t": 15.2,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 4.29
+  },
+  {
+   "t": 15.4,
+   "type": "salma",
+   "px": -14.4,
+   "pz": 6
+  },
+  {
+   "t": 20,
+   "type": "GLOBBO",
+   "px": -8,
+   "pz": -8.4
+  },
+  {
+   "t": 20.2,
+   "type": "salma",
+   "px": -5.33,
+   "pz": -8.4
+  },
+  {
+   "t": 20.4,
+   "type": "GLOBBO",
+   "px": -2.67,
+   "pz": -8.4
+  },
+  {
+   "t": 20.6,
+   "type": "salma",
+   "px": 0,
+   "pz": -8.4
+  },
+  {
+   "t": 20.8,
+   "type": "GLOBBO",
+   "px": 2.67,
+   "pz": -8.4
+  },
+  {
+   "t": 21,
+   "type": "salma",
+   "px": 5.33,
+   "pz": -8.4
+  },
+  {
+   "t": 21.2,
+   "type": "GLOBBO",
+   "px": 8,
+   "pz": -8.4
+  },
+  {
+   "t": 26,
+   "type": "salma",
+   "px": 14.4,
+   "pz": -6
+  },
+  {
+   "t": 26.15,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -4.5
+  },
+  {
+   "t": 26.3,
+   "type": "weeva",
+   "px": 14.4,
+   "pz": -3
+  },
+  {
+   "t": 26.45,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": -1.5
+  },
+  {
+   "t": 26.6,
+   "type": "salma",
+   "px": 14.4,
+   "pz": 0
+  },
+  {
+   "t": 26.75,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 1.5
+  },
+  {
+   "t": 26.9,
+   "type": "weeva",
+   "px": 14.4,
+   "pz": 3
+  },
+  {
+   "t": 27.05,
+   "type": "GLOBBO",
+   "px": 14.4,
+   "pz": 4.5
+  },
+  {
+   "t": 27.2,
+   "type": "salma",
+   "px": 14.4,
+   "pz": 6
+  },
+  {
+   "t": 32,
+   "type": "GLOBBO",
+   "px": -8,
+   "pz": 8.4
+  },
+  {
+   "t": 32.15,
+   "type": "salma",
+   "px": -5.33,
+   "pz": 8.4
+  },
+  {
+   "t": 32.3,
+   "type": "GLOBBO",
+   "px": -2.67,
+   "pz": 8.4
+  },
+  {
+   "t": 32.45,
+   "type": "salma",
+   "px": 0,
+   "pz": 8.4
+  },
+  {
+   "t": 32.6,
+   "type": "GLOBBO",
+   "px": 2.67,
+   "pz": 8.4
+  },
+  {
+   "t": 32.75,
+   "type": "salma",
+   "px": 5.33,
+   "pz": 8.4
+  },
+  {
+   "t": 32.9,
+   "type": "GLOBBO",
+   "px": 8,
+   "pz": 8.4
+  },
+  {
+   "t": 38,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -7
+  },
+  {
+   "t": 38.1,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -5.92
+  },
+  {
+   "t": 38.2,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -4.85
+  },
+  {
+   "t": 38.3,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -3.77
+  },
+  {
+   "t": 38.4,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -2.69
+  },
+  {
+   "t": 38.5,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -1.62
+  },
+  {
+   "t": 38.6,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": -0.54
+  },
+  {
+   "t": 38.7,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 0.54
+  },
+  {
+   "t": 38.8,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 1.62
+  },
+  {
+   "t": 38.9,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 2.69
+  },
+  {
+   "t": 39,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 3.77
+  },
+  {
+   "t": 39.1,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 4.85
+  },
+  {
+   "t": 39.2,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 5.92
+  },
+  {
+   "t": 39.3,
+   "type": "GLOBBO",
+   "px": -14.4,
+   "pz": 7
+  }
+ ],
+ "tiers": {
+  "S": 67000,
+  "A": 59000,
+  "B": 50000,
+  "C": 41000,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 96%, average 92%, rough 75%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ },
+ "tiersHard": {
+  "S": 90000,
+  "A": 81000,
+  "B": 72000,
+  "C": 63000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 96%, average 88%, rough 46%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ }
+}

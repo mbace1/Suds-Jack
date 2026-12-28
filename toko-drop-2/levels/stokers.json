@@ -1,0 +1,210 @@
+{
+ "format": 2,
+ "id": "stokers",
+ "name": "STOKERS",
+ "arena": {
+  "shapes": [
+   {
+    "kind": "rect",
+    "hx": 18,
+    "hz": 11
+   }
+  ]
+ },
+ "duration": 60,
+ "goal": {
+  "type": "demolish"
+ },
+ "nests": [
+  {
+   "x": -12,
+   "z": 0,
+   "kind": "steama",
+   "hp": 90,
+   "wake": 0,
+   "pours": [
+    "GLOBBO",
+    "GLOBBO",
+    "ORANGE_CUBE"
+   ],
+   "every": 1.5,
+   "n": 2,
+   "door": {
+    "open": 3.4,
+    "shut": 3,
+    "first": 1
+   }
+  },
+  {
+   "x": 12,
+   "z": -5,
+   "kind": "steama",
+   "hp": 110,
+   "wake": 8,
+   "pours": [
+    "GLOBBO",
+    "YELA_CUBE"
+   ],
+   "every": 1.4,
+   "n": 2,
+   "door": {
+    "open": 3,
+    "shut": 3.2,
+    "first": 0.5
+   }
+  },
+  {
+   "x": 12,
+   "z": 5,
+   "kind": "steama",
+   "hp": 140,
+   "wake": 16,
+   "pours": [
+    "steama",
+    "GLOBBO"
+   ],
+   "every": 1.4,
+   "n": 2,
+   "door": {
+    "open": 2.6,
+    "shut": 3,
+    "first": 0.5,
+    "jam": true
+   }
+  }
+ ],
+ "mods": {
+  "weapon": {
+   "fam": "burst",
+   "level": 1
+  }
+ },
+ "plan": {
+  "world": 5,
+  "d": 8,
+  "teaches": "burst; fire when the door is open",
+  "strategy": [
+   "priority",
+   "aim",
+   "movement"
+  ]
+ },
+ "spawns": [
+  {
+   "t": 16,
+   "type": "GLOBBO",
+   "px": -8,
+   "pz": -9.4
+  },
+  {
+   "t": 16.3,
+   "type": "FANNER",
+   "px": -4,
+   "pz": -9.4
+  },
+  {
+   "t": 16.6,
+   "type": "GLOBBO",
+   "px": 0,
+   "pz": -9.4
+  },
+  {
+   "t": 16.9,
+   "type": "FANNER",
+   "px": 4,
+   "pz": -9.4
+  },
+  {
+   "t": 17.2,
+   "type": "GLOBBO",
+   "px": 8,
+   "pz": -9.4
+  },
+  {
+   "t": 30,
+   "type": "GLOBBO",
+   "px": -8,
+   "pz": 9.4
+  },
+  {
+   "t": 30.3,
+   "type": "YELA_CUBE",
+   "px": -4.8,
+   "pz": 9.4
+  },
+  {
+   "t": 30.6,
+   "type": "GLOBBO",
+   "px": -1.6,
+   "pz": 9.4
+  },
+  {
+   "t": 30.9,
+   "type": "YELA_CUBE",
+   "px": 1.6,
+   "pz": 9.4
+  },
+  {
+   "t": 31.2,
+   "type": "GLOBBO",
+   "px": 4.8,
+   "pz": 9.4
+  },
+  {
+   "t": 31.5,
+   "type": "YELA_CUBE",
+   "px": 8,
+   "pz": 9.4
+  },
+  {
+   "t": 42,
+   "type": "GLOBBO",
+   "px": -8,
+   "pz": -9.4
+  },
+  {
+   "t": 42.3,
+   "type": "GLOBBO",
+   "px": -4.8,
+   "pz": -9.4
+  },
+  {
+   "t": 42.6,
+   "type": "GLOBBO",
+   "px": -1.6,
+   "pz": -9.4
+  },
+  {
+   "t": 42.9,
+   "type": "GLOBBO",
+   "px": 1.6,
+   "pz": -9.4
+  },
+  {
+   "t": 43.2,
+   "type": "GLOBBO",
+   "px": 4.8,
+   "pz": -9.4
+  },
+  {
+   "t": 43.5,
+   "type": "GLOBBO",
+   "px": 8,
+   "pz": -9.4
+  }
+ ],
+ "tiers": {
+  "S": 49000,
+  "A": 38000,
+  "B": 31000,
+  "C": 28000,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 21%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ },
+ "tiersHard": {
+  "S": 71000,
+  "A": 64000,
+  "B": 54000,
+  "C": 43000,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 83%, rough 4%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+ }
+}
