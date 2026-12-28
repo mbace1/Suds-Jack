@@ -1,5 +1,10 @@
 # Toko Move — versions
 
+## v6.5 — 2026-12-28
+
+- The six painted boxes and the walking street are in the preview (`?places`), so the whole order of
+  PR #769 is there. One switch turns all of it on. Nothing changes without `?places`.
+
 ## v6.4 — 2026-12-28
 
 - The last four painted places are in the preview (`?places`): Käpylä, Arabia, the Kruunuvuori bridge
