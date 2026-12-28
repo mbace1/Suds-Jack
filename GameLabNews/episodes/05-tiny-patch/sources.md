@@ -16,3 +16,7 @@
 **To scale:** no. The cake has 8 slices; a real game has thousands of pieces of about 1 MB. The screen says so. The blender is a picture of what encryption does to a file: one small change, and nothing in it looks the same.
 
 **Footage:** none. Everything is drawn, including the game.
+
+## Second check, 28 Dec 2026 (search summaries; the Steamworks pages are still blocked from the studio)
+- A second outlet agrees: iXBT Games, 7 Dec 2026, says Valve's review-process page asks developers not to encrypt their game content, because encryption can make updates balloon. An older forum post quotes the same advice from the Steamworks documentation.
+- **Lines changed before recording:** "makes every piece look new" is now "**can** make every piece look new", and Valve "asks" and does not "tell". The note on screen says "Don't encrypt your game". It is not in quotation marks, because the exact words have not been read.

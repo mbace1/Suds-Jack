@@ -47,6 +47,7 @@ Box path: `/workspace/gamelabnews/ue_roadmap_tests/`
 | 06 Two doors | **Both**, two stories: a festival shuts and another opens; twenty laid-off developers now own their studio | 54 s | `episodes/06-two-doors/` |
 | 02 The queue | **Parked** (owner, 23 Dec). *Food Devils* and Steam's review queue | 53 s | `episodes/02-the-queue/` |
 
+- **Owner, 28 Dec:** asked whether they are ready for voice. **Yes: 03, 05, 04, 01, 06, in that order.** All lines to read are in `RECORDING_SHEET.md`. Three lines were softened to match their sources (04, 05, 06) and those films rebuilt; each `sources.md` has a second check dated 28 Dec and what is still to be read.
 - **None is approved.** All six now have a guide voice and real recorded sounds (CC0). **The guide voice is never published:** the owner records the final one from each `script.md`.
 - **Owner, 22 Dec:** the anchor's look is OK; voice and pacing needed much work. Toko must feel different from the anchor: **orange here, never like a golf ball, more anime**. Make separate videos for Toko, for the anchor and with no host, and combine the hosts too.
 - **What that became:**

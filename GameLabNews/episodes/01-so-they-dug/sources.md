@@ -33,3 +33,7 @@
 
 ## Description credit (draft)
 `Footage: Mina the Hollower and Shovel Knight: Treasure Trove, official trailers, © Yacht Club Games.`
+
+## Second check, 28 Dec 2026 (search summaries)
+- Confirmed again by several outlets: 300,000 in three days, 500,000 about eleven days after release (one says twelve), "golden" at 500,000, and Best Independent Game at The Game Awards 2026.
+- Not found again this time: Velasco's words "not so good" for 100,000. The earlier source is Game Developer. **Read it before posting.**

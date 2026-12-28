@@ -1,4 +1,4 @@
-# 06: Two doors (54 s, the anchor and Toko together, two stories)
+# 06: Two doors (55 s, the anchor and Toko together, two stories)
 
 **Status: review cut with a guide voice and sound. Not for publishing. Waiting for the owner's OK, the owner's own voice, and the facts marked NOT READ in sources.md.**
 
@@ -11,7 +11,7 @@ Read the lines in order, in one take or many. Leave about a second between them,
 4. **TOKO:** So, who opened one?  `who.wav`
 5. **ANCHOR:** Itch did. One day later! That's the little shop where anybody can put up a game. Now it gets its own festival, the same month.  `itch.wav`
 6. **TOKO:** The rules? Bring something new. And if you used AI, you say so!  `rules.wav`
-7. **ANCHOR:** Now, a heavier door. In July, Microsoft cut a hundred and thirty-six people from the studio that makes Doom.  `cut.wav`
+7. **ANCHOR:** Now, a heavier door. In July, Microsoft cut people at the studio that makes Doom. Reports say, a hundred and thirty-six.  `cut.wav`
 8. **ANCHOR:** About twenty of them started over, together. And this time, they own the place. All of them. In equal shares.  `own.wav`
 9. **TOKO:** Twenty keys! All the same. I counted! Roughly.  `keys.wav`
 10. **ANCHOR:** And their first game? It's about a deadly game show.  `game.wav`
@@ -28,13 +28,13 @@ Read the lines in order, in one take or many. Leave about a second between them,
 | 0:11.9 | So, who opened one? |
 | 0:13.4 | Itch did. One day later! That's the little shop where anybody can put up a game. Now it gets its own festival, the same month. |
 | 0:20.7 | The rules? Bring something new. And if you used AI, you say so! |
-| 0:24.6 | Now, a heavier door. In July, Microsoft cut a hundred and thirty-six people from the studio that makes Doom. |
-| 0:31.4 | About twenty of them started over, together. And this time, they own the place. All of them. In equal shares. |
-| 0:38.1 | Twenty keys! All the same. I counted! Roughly. |
-| 0:41.4 | And their first game? It's about a deadly game show. |
-| 0:44.8 | Of course it is. |
-| 0:46.0 | So. What do you do, when somebody shuts a door? |
-| 0:49.7 | Go make your own! |
+| 0:24.6 | Now, a heavier door. In July, Microsoft cut people at the studio that makes Doom. Reports say, a hundred and thirty-six. |
+| 0:32.1 | About twenty of them started over, together. And this time, they own the place. All of them. In equal shares. |
+| 0:38.8 | Twenty keys! All the same. I counted! Roughly. |
+| 0:42.1 | And their first game? It's about a deadly game show. |
+| 0:45.5 | Of course it is. |
+| 0:46.8 | So. What do you do, when somebody shuts a door? |
+| 0:50.5 | Go make your own! |
 
 ## The picture
 Doors. Steam shuts a very big one on a very small game; itch.io opens one exactly its size. Microsoft shuts one: a staff badge stops working while the reader counts to 136. Then the badge is cut into a key, and the key opens a door of their own. At the end Toko draws a door in the air and it opens. No footage.

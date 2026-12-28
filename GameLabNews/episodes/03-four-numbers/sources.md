@@ -21,3 +21,8 @@
 
 ## Footage (credited on screen; none of the makers has been asked)
 Panic's Bluesky video of 16 Dec · *Prologue: Go Wayback!* · *UFO 50* · GameMaker Studio 2 (2017 trailer) · *Sandcastle*. One shot in Panic's video shows a PlayStation controller. It is not used.
+
+## Second check, 28 Dec 2026 (search summaries)
+- Playdate: from $229 to $199, 95,000 sold, 20,000 first expected: Panic's own press release of 16 Dec. (One outlet says $230.)
+- "Eight, not twenty-four": seven games in the new bundle plus one that comes with every device. Some outlets say seven. The line is right if both are counted.
+- **This one gets old fast.** It is about December, and GameMaker's change starts on 1 January. Post it in the first days of January, or change the first line.

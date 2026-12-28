@@ -1,4 +1,4 @@
-# 05: Tiny patch, huge download (39 s, the anchor and Toko together)
+# 05: Tiny patch, huge download (40 s, the anchor and Toko together)
 
 **Status: review cut with a guide voice and sound. Not for publishing. Waiting for the owner's OK, the owner's own voice, and the facts marked NOT READ in sources.md.**
 
@@ -11,9 +11,9 @@ Read the lines in order, in one take or many. Leave about a second between them,
 4. **TOKO:** One piece. Tiny patch. Boring!  `one.wav`
 5. **ANCHOR:** But some studios encrypt their files, so nobody can peek inside.  `hide.wav`
 6. **TOKO:** Secrets! Scramble, scramble, scramble!  `scr.wav`
-7. **ANCHOR:** And now one small change makes every piece look new. So Steam sends you everything. Again.  `all.wav`
+7. **ANCHOR:** And now one small change can make every piece look new. So Steam sends you everything. Again.  `all.wav`
 8. **TOKO:** Oops.  `oops.wav`
-9. **ANCHOR:** Valve now tells developers, in writing: don't encrypt your assets.  `valve.wav`
+9. **ANCHOR:** So Valve asks developers, in writing: please, don't encrypt your game.  `valve.wav`
 10. **TOKO:** So, unscramble?  `un.wav`
 11. **ANCHOR:** Unscramble.  `yes.wav`
 12. **TOKO:** Tiny patch. Boring! I love it.  `love.wav`
@@ -27,12 +27,12 @@ Read the lines in order, in one take or many. Leave about a second between them,
 | 0:12.3 | One piece. Tiny patch. Boring! |
 | 0:15.1 | But some studios encrypt their files, so nobody can peek inside. |
 | 0:18.6 | Secrets! Scramble, scramble, scramble! |
-| 0:21.5 | And now one small change makes every piece look new. So Steam sends you everything. Again. |
+| 0:21.5 | And now one small change can make every piece look new. So Steam sends you everything. Again. |
 | 0:26.6 | Oops. |
-| 0:27.5 | Valve now tells developers, in writing: don't encrypt your assets. |
-| 0:31.2 | So, unscramble? |
-| 0:32.6 | Unscramble. |
-| 0:33.6 | Tiny patch. Boring! I love it. |
+| 0:27.4 | So Valve asks developers, in writing: please, don't encrypt your game. |
+| 0:31.5 | So, unscramble? |
+| 0:32.8 | Unscramble. |
+| 0:33.8 | Tiny patch. Boring! I love it. |
 
 ## The picture
 The game is a cake. Cut it, change one slice, and one slice travels. Encrypting is the blender: put one drop in, and the whole jug is different. The anchor explains; Toko does it to the cake. No footage.

@@ -15,3 +15,8 @@
 **Pronoun:** the script says "Fabien" and no pronoun, because no source we read states one.
 
 **Footage:** *Sandcastle*'s official Steam trailer (Bubblebird Studio, Future Friends Games), credited on screen. The studio has not been asked.
+
+## Second check, 28 Dec 2026 (search summaries; 80.lv is still blocked from the studio)
+- The 80.lv interview is summarised as: the game began as a far bigger idea that was too complicated to finish, and it was not about sandcastles at first; the water and sand are the developer's own work.
+- The "eight or nine months" was in the summary of 22 Dec but not in this one. **Read the interview before posting.**
+- **Lines changed before recording:** "threw it out" is now "It got too big. So Fabien threw out **the plan**", and "people have it" is now "**copies. Sold!**", which is what the studio announced.

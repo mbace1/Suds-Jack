@@ -23,6 +23,7 @@ The format copied from GL and the reference channels is enough to **start the ch
 |---|---|
 | [`START_HERE.md`](START_HERE.md) | **Read first.** Reading order, the brand on one screen, the phased plan, and what is for later |
 | [`ideas/`](ideas/README.md) | **Add ideas here**, one file each |
+| [`RECORDING_SHEET.md`](RECORDING_SHEET.md) | **For the owner's voice:** every line of the five films, in the order to record them |
 | [`STATUS.md`](STATUS.md) | Where things stand: accounts, tests, what is next |
 | [`BRAND_BRIEF.md`](BRAND_BRIEF.md) | Gameplay Laboratory's verified public look & channels, Toko's `toko/BRAND.md` canon, and GameLabNews's visual/editorial adaptation |
 | [`FORMAT_PLAN.md`](FORMAT_PLAN.md) | Narrated news format modeled on `@WaitTheyMadeThat`, beat structure, placeholder-to-final narration workflow, cadence, and licensing stack |

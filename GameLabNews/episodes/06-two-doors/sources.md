@@ -15,3 +15,8 @@
 **Counted:** the badge reader counts to 136. The tag on Toko's key counts to 20 and ends on "20-ish", because the reports say "about 20". The APPLAUSE / RUN! sign is our drawing, not a picture of the game.
 
 **Be fair:** the people who were laid off are drawn alike and without faces. No jokes about them; Toko's jokes are about the keys and the game show.
+
+## Second check, 28 Dec 2026 (search summaries)
+- itch.io's festival was announced one day after Valve's news of 30 Nov (several outlets, PC Gamer among them).
+- Hidden Horses: "approximately 20" in its press release, "more than 20" on its Kickstarter page, 19 in one report. Equal shares: confirmed by a quote from the team in one outlet.
+- **The number 136 is reported, and one report says about 90.** The line now says "Reports say, a hundred and thirty-six".
