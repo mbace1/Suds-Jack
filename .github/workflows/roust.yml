@@ -1,0 +1,77 @@
+# Roust: every push is checked; every night the bots play hundreds of runs.
+# The nightly part starts working once this file is on the default branch.
+name: Roust
+on:
+  push:
+    paths: ['Roust/**', '.github/workflows/roust.yml']
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Bot runs per version and skill'
+        default: '96'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: roust-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rules:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node Roust/tests/lab.mjs
+  browser:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { part: [desk, phone, moments] }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Get the browser and three.js
+        run: |
+          mkdir "$RUNNER_TEMP/kit" && cd "$RUNNER_TEMP/kit" && npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.63.0 three@0.167.0
+          npx playwright install --with-deps chromium
+          mkdir shots
+      - run: node Roust/tests/lab-browser.cjs "$RUNNER_TEMP/kit/node_modules/three/build/three.module.js" "$RUNNER_TEMP/kit/shots" ${{ matrix.part }}
+        env: { NODE_PATH: '${{ runner.temp }}/kit/node_modules' }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'pictures-${{ matrix.part }}', path: '${{ runner.temp }}/kit/shots', retention-days: 14, if-no-files-found: ignore }
+  bots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { version: [simple, timed, mixed], skill: ['0.3', '0.6', '0.9'] }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      # A push plays a few runs, a night plays many.
+      - run: node Roust/tests/balance.mjs run ${{ matrix.version }} ${{ matrix.skill }} "$RUNS" out.json
+        env: { RUNS: "${{ github.event_name == 'push' && '16' || inputs.runs || '96' }}" }
+      - uses: actions/upload-artifact@v7
+        with: { name: 'bots-${{ matrix.version }}-${{ matrix.skill }}', path: out.json, retention-days: 90 }
+  balance:
+    needs: bots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'bots-*', path: runs }
+      - run: node Roust/tests/balance.mjs table runs | tee -a "$GITHUB_STEP_SUMMARY"

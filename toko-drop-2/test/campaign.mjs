@@ -6,13 +6,13 @@
 //
 //   node test/campaign.mjs
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../js/sim/world.js?v=202';
-import { TUNING as T } from '../js/tuning.js?v=202';
-import { grade, rooms, isOpen, roomBodies, tiersFor, keep, crowned, doorOpen } from '../js/sim/director/campaign.js?v=202';
-import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=202';
-import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=202';
-import * as heatMod from '../js/sim/heat.js?v=202';
-import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=202';
+import { createWorld, step, api } from '../js/sim/world.js?v=203';
+import { TUNING as T } from '../js/tuning.js?v=203';
+import { grade, rooms, isOpen, roomBodies, tiersFor, keep, crowned, doorOpen } from '../js/sim/director/campaign.js?v=203';
+import { speciesOf, goalOf, metricOf } from '../js/sim/challenge.js?v=203';
+import { BOSS_KINDS } from '../js/tuning/bosskinds.js?v=203';
+import * as heatMod from '../js/sim/heat.js?v=203';
+import { Arena, levelShape, rectShape, circleShape, unionShape, intersectShape } from '../js/sim/shape.js?v=203';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };

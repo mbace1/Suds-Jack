@@ -24,6 +24,14 @@ not a spec: the lanes turn it into a design their owner signs off before buildin
 ### Toko Drop 2.0 (`toko-drop-2/`) — the release candidate, ACTIVE
 **Read `toko-drop-2/CLAUDE.md`, `AGENTS.md` and `DESIGN.md` first.** 2.0 ships from `gh-pages` (live at `/Suds-Jack/toko-drop-2/`). This folder on `main` is its reconciled copy, from v155 on: ship by PR into `gh-pages`, then bring the folder back here in the same session. It is designed through the Sakurai skill (`.claude/skills/sakurai`). Classic `toko-drop/` is not the ship target.
 
+### Roust (`Roust/`)
+The shipping name of the game that tests as SKLTR (`Skltr/`), built clean beside it. A **combat lab** with a whole run:
+three acts, six floors of joined rooms, a last boss and an ending. Generated pills, three versions of close combat, music
+made from the pills taken. White line on black that pills colour and mutate; the hero is Ronnie, colour is earned.
+Not a cabinet on the hub yet. **Read `Roust/README.md` first** for the rules that hold; run `node Roust/tests/lab.mjs`
+after any change (`.github/workflows/roust.yml` runs it, the browser checks and bot games). It uses one `?v=` token
+for all its modules, and a test holds them together.
+
 ### The arcade — `index.html` + `hub/`
 The landing page: **every playable thing in the repo on one page**, each cabinet with a
 **Play** link and a **Feedback** button. Vanilla ES modules, no build step, no image
