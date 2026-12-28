@@ -200,6 +200,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #v3wx.fog{background:linear-gradient(180deg,rgba(236,240,242,.0),rgba(236,240,242,.55) 45%,rgba(236,240,242,.15)),radial-gradient(60% 30% at 30% 55%,rgba(255,255,255,.45),transparent),radial-gradient(50% 25% at 70% 40%,rgba(255,255,255,.35),transparent);background-size:100% 100%,200% 100%,200% 100%;animation:v3fog 14s ease-in-out infinite alternate}
 @keyframes v3fog{from{background-position:0 0,0 0,0 0}to{background-position:0 0,-60% 0,40% 0}}
 #v3.night #v3wx.fog{background:linear-gradient(180deg,rgba(60,76,112,.1),rgba(84,100,138,.42) 30%,rgba(84,100,138,.08) 62%,transparent),radial-gradient(60% 24% at 30% 44%,rgba(130,146,182,.34),transparent);background-size:100% 100%,200% 100%}
+#v3.night:has([data-moment^="at-night-"]) #v3wx.fog{background:linear-gradient(180deg,rgba(96,114,156,.05),rgba(96,114,156,.2) 26%,rgba(96,114,156,.06) 52%,transparent),radial-gradient(56% 13% at 28% 50%,rgba(150,166,204,.3),transparent),radial-gradient(48% 10% at 74% 36%,rgba(150,166,204,.24),transparent);background-size:100% 100%,200% 100%,200% 100%}
 #v3board{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 #v3board.on{opacity:1;pointer-events:auto;animation:v3in .24s ease-out}#v3board.grown.on{animation:none}#v3board.closing{opacity:1}
 #v3board.dive{animation:v3dive .42s cubic-bezier(.45,0,.7,.6) both}
