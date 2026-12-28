@@ -1,5 +1,49 @@
 # EERI — versions
 
+## v21.2 — A night out
+
+- **Paper lanterns that sing.** Two rows of them at the end of the first Night shift level. Each one
+  lights up under his feet, and every landing is the next note of Twinkle Twinkle. Hold right and
+  keep jumping and he gets over all of them; go carefully and every one is lit.
+- **A kiosk** with a striped awning after the lanterns. Its lamps come on, the pot steams, and there
+  is a bun for everybody. Hop for another.
+- **A clock tower to ride.** Three hands with a balcony on each, and they tick round an hour at a
+  time. He hops on at the bottom, goes up past nine o'clock, and at twelve the big bell rings. He
+  can step off on the shelves at the side. Two children can go round on two hands.
+- **The last Night shift level ends on the moon.** He climbs into a paper moon and it carries him
+  over the site, past stars on strings. A jump makes it hop, and the stars he touches stay lit
+  behind him. Ade sits beside him.
+- All three Night shift levels are longer.
+- **The level maker has three new cards:** lanterns, clock and kiosk.
+- Nothing hangs in the way over the lanterns, the clock, the moon or the harbour's waterfall any more.
+
+## v21.1 — The harbour
+
+- **A harbour at the bottom of the swim-ring slide.** A little red boat waits at the quay and takes
+  them over the lake, slowly. It goes the way he faces, and it waits for Ade.
+- **Every jump on deck toots the horn.** Smoke puffs, fish leap, and an octopus on a big red wheel
+  hears it and winds the lock gate up. If nobody toots it opens after a while all the same.
+- **A waterfall made of felt** parts like curtains when the boat goes under it, and washes off any
+  mud. There is a star behind it: hop as you go under.
+- A turtle swims along, ducks and lifebuoys bob out of the way, and three fish stay down in the deep.
+- Nobody can sink. The water lifts whoever falls in, and the boat comes back for them.
+- The second Pipes level is longer, and it ends in a calm bit.
+
+## v21.0 — Bath time in the Pipes
+
+- **Mud.** He runs through it and he is muddy to the knees. He jumps in it and all of him is. It
+  dries off by itself in the end. It never slows him down.
+- **A car wash.** In at one side, out at the other: brushes spin, foam runs, and he comes out clean
+  with a hat of foam. Half way in is half clean. Ade gets a hat too.
+- **Soap bubbles.** He steps into one and it carries him up. Left and right steer it, a jump pops
+  it and throws him on up. In the last Pipes level one bubble takes him to the next, and that one
+  takes him to a star.
+- **A yellow sprinkler with a face** waters the flowers, and they come up while he watches.
+- **A mill wheel** turns behind the path, under a wooden water chute.
+- The first and the last level of the Pipes are longer.
+- **The level maker has a water shelf.** Four new cards: mud, car wash, bubble, two bubbles. The
+  geyser, the raft, the puddle, the ponds, the pump and the washer have moved in with them.
+
 ## v20.9 — Ade's own things, and home by hot-air balloon
 
 - **Ade has a balloon of her own.** Purple, coral and cream, with a green basket to stand in. Her
