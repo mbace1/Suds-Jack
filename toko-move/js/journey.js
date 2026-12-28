@@ -37,6 +37,7 @@ import { hotFor, kindOf, policeCard, policeDue } from './goods.js?v=2';
 import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=4';
 import * as Bag from './bag.js?v=2';
 import * as Box from './boxes.js?v=3';
+import { ASKS, NIGHT_DOORS, nightKey } from './before.js?v=1';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
@@ -44,7 +45,7 @@ import { payFor } from './parcels.js?v=1';
 import { makeCard } from './modules.js?v=8';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
-import { starsOf } from './app.js?v=10';
+import { starsOf } from './app.js?v=11';
 import { CARGO } from './deliveries.js?v=28';
 import { HARD_CARDS, LAYER_IDS, COLD, INDOORS, roadSeconds, waysOf } from './hardlife.js?v=1';
 import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=10';
@@ -304,7 +305,9 @@ function openBag(s, why) {
 // choice; the race and the sealed box take the big one's place on their own job. The last job is one box, known from the start.
 // Somebody halfway through their story orders again, so it can be finished; and somebody with one stop of their own
 // orders a little more than the rest, or nobody would ever meet them.
-const callOf = (s, stop) => { const who = Box.doorAt(stop), known = s.known[who] | 0; return known > 0 && known < Box.PARTS ? 3 : Box.DOORS[who]?.at.length === 1 ? 1.8 : 1; };
+// (v6.8) after eleven the same twelve tell another story, kept apart from the one they tell by day (before.js)
+const storyKey = (s, who) => (who && s.run.skin === 'night' ? nightKey(who) : who), knownAt = (s, who) => s.known[storyKey(s, who)] | 0;
+const callOf = (s, stop) => { const who = Box.doorAt(stop), known = knownAt(s, who); return known > 0 && known < Box.PARTS ? 3 : Box.DOORS[who]?.at.length === 1 ? 1.8 : 1; };
 // which job it is: one that is neither the race nor the sealed box, and never in somebody's first shift
 const edgeJob = s => { const js = Array.from({ length: Math.max(0, Math.min(s.target, 6) - 1) }, (_, j) => j).filter(j => j !== s.rivalJob && j !== s.sealedJob); return (s.memory.runs | 0) && js.length ? js[hashOf(`edge:${s.seed}`) % js.length] : -1; };
 function boxes(net, s) {
@@ -339,7 +342,7 @@ function bagCard(s) {
   return { kind: 'bag', why, step: why, mood: why === 'kiosk' ? 'info' : 'opportunity', text: Bag.WORDS[why][0], options: opts };
 }
 function planCard(net, s) {
-  const box = o => { const limit = clockFor(s, o), total = o.sealed ? null : goingTo(net, s, o.to, o.cargo).toGo(s.at), who = o.sealed ? null : Box.doorAt(o.to), kind = Box.BOX[o.cargo], known = who ? s.known[who] | 0 : 0;
+  const box = o => { const limit = clockFor(s, o), total = o.sealed ? null : goingTo(net, s, o.to, o.cargo).toGo(s.at), who = o.sealed ? null : Box.doorAt(o.to), kind = Box.BOX[o.cargo], known = who ? knownAt(s, who) : 0;
     const name = o.sealed ? 'A box with no address' : s.run.trips ? `To ${net.name(o.to)}` : `${kind.short[0]} → ${net.name(o.to)}`;
     return { label: o.rival && s.run.trips ? `Race her to ${net.name(o.to)}` : o.rival ? `Race her: ${name.replace(/^./, c => c.toLowerCase())}` : name, price: 0, size: o.size, cargo: o.cargo, way: o.sealed ? null : { total, late: overBy(total, limit), direct: false, limit }, limit,
       clue: Box.CLUES[o.contents]?.[0] || null, rule: kind.rule?.[0] || null, ...(o.edge ? { far: Box.EDGE.tag[0] } : {}), who: known ? { id: who, name: Box.DOORS[who].name, more: known < Box.PARTS } : null, ...(o.size === 'big' ? { tier: 'special' } : {}),
@@ -349,29 +352,29 @@ function planCard(net, s) {
 }
 // ── AT THE DOOR ── on time, they open it. A near box: a thing, or money. A further one: two things. A big one: two, and gold more often. And always: ask
 function openDoor(net, s, { size, stop, contents }) {
-  if (s.done >= s.target) { const who = Box.doorAt(stop); s.doorstep = { who, stop, size: 'big', contents, told: s.known[who] | 0, ids: [], cash: Box.TIP.big }; s.phase = 'door'; return; }   // the last door: nothing more for the bag, but they still open it
-  const who = Box.doorAt(stop), told = s.known[who] | 0, n = (size === 'near' ? 1 : 2) + (told >= Box.PARTS ? 1 : 0);
+  if (s.done >= s.target) { const who = Box.doorAt(stop); s.doorstep = { who, stop, size: 'big', contents, told: knownAt(s, who), ids: [], cash: Box.TIP.big }; s.phase = 'door'; return; }   // the last door: nothing more for the bag, but they still open it
+  const who = Box.doorAt(stop), told = knownAt(s, who), n = (size === 'near' ? 1 : 2) + (told >= Box.PARTS ? 1 : 0);
   const ids = Bag.offer(s.bag, bagPool(s), dice(s), { why: 'draft', n, detours: !!s.run.detours, gold: size === 'big' ? 0.45 : size === 'near' ? 0 : 0.12 });
   s.doorstep = { who, stop, size, contents, told, ids, cash: Box.TIP[size] }; s.phase = 'door';
 }
 function doorCard(s) {
-  const d = s.doorstep, W = Box.DOOR_WORDS, D = Box.DOORS[d.who], last = d.told === Box.PARTS - 1;
+  const d = s.doorstep, D = Box.DOORS[d.who], dark = s.run.skin === 'night' ? NIGHT_DOORS[d.who] : null, W = dark ? { ...Box.DOOR_WORDS, ...ASKS } : Box.DOOR_WORDS, last = d.told === Box.PARTS - 1;
   const opts = d.ids.map(id => ({ label: Bag.ITEMS[id].name[0], price: 0, thing: id, colour: Bag.ITEMS[id].c, ...(Bag.ITEMS[id].c === 'gold' ? { tier: 'very' } : {}), stakes: { sure: [Bag.lineOf(id, s.bag)] } }));
   const need = s.done >= s.target ? (d.told >= Box.PARTS ? 2 : 1) : d.told >= Box.PARTS ? 3 : 2; if (opts.length < need) opts.push({ label: W.tip[0], price: 0, cash: d.cash, stakes: { sure: [`+€${d.cash}`] } });
   if (opts.length < need) opts.push({ label: 'Nothing, thank you', price: 0, stakes: null });
   if (d.told < Box.PARTS) opts.push({ label: (d.told ? W.again : W.ask)[0], price: 0, ask: true, part: d.told + 1, tier: 'special', stakes: { sure: [last ? W.last[0] : W.minutes[0]] } });
-  return { kind: 'door', step: 'door', who: d.who, mood: 'opportunity', at: null, text: `${d.told ? D.name : D.who[0]}. Inside: ${d.contents}.`, options: opts };
+  return { kind: 'door', step: 'door', who: d.who, mood: 'opportunity', at: null, text: `${d.told ? D.name : (dark || D).who[0]}. Inside: ${d.contents}.`, options: opts };
 }
 function atTheDoor(net, s, out, opt) {
   const d = s.doorstep;
   if (opt.thing) take(s, out, opt.thing);
   else if (opt.cash) { s.score += opt.cash; out.cash = opt.cash; }
   else if (opt.ask) { const part = d.told + 1, W = Box.DOOR_WORDS, chips = [];
-    s.known[d.who] = part; s.keep.doors = { ...(s.keep.doors || {}), [d.who]: part }; out.told = { who: d.who, part };
+    const key = storyKey(s, d.who); s.known[key] = part; s.keep.doors = { ...(s.keep.doors || {}), [key]: part }; out.told = { who: d.who, part };
     if (part < Box.PARTS) { s.extra = Box.ASK_TIME; chips.push(W.minutes[0]); }
     else { const id = Bag.LATER.find(x => !s.bagOpen.includes(x)); if (id) { s.bagOpen.push(id); out.opened = { thing: id, name: Bag.ITEMS[id].name[0] }; if (!s.bag.includes(id)) take(s, out, id); } else { s.score += Box.NOTHING_LEFT; chips.push(`+€${Box.NOTHING_LEFT}`); } }
     earn(s, out, { on: 'people' });
-    out.reveal = { say: Box.DOORS[d.who].story[part - 1][0], chips, how: 'sure', odds: null }; }
+    out.reveal = { say: (key === d.who ? Box.DOORS : NIGHT_DOORS)[d.who].story[part - 1][0], chips, how: 'sure', odds: null }; }
   s.doorstep = null; if (s.done >= s.target) { s.phase = 'end'; out.end = true; return out; } boxes(net, s); return out;
 }
 const take = (s, out, id) => { s.bag.push(id); Bag.ITEMS[id].apply?.(s); if (Bag.ITEMS[id].met) PERKS[id].apply(s); out.thing = id; };

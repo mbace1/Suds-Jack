@@ -39,8 +39,9 @@ import { GOODS_LINES } from './goods.js?v=2';
 import { BAG_LINES, BAG_PATTERNS, BOSSES } from './bag.js?v=2';
 import { BOX_LINES, SAID_PATTERNS, BOX, DOORS } from './boxes.js?v=3';
 import { SECRET_LINES } from './secrets.js?v=5';
+import { BEFORE_LINES } from './before.js?v=1';
 import { ZOMBIE_LINES } from './zombies.js?v=4';
-import { APP_LINES } from './app.js?v=10';
+import { APP_LINES } from './app.js?v=11';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 
@@ -1051,7 +1052,7 @@ const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 for (const [en, fi] of CONTENT_LINES) PATTERNS.push([new RegExp('^' + reEsc(en).replace('\\{contents\\}', '(.+?)') + '$'), (m, c) => fi.replace('{contents}', FI.get(c) ?? c)]);
 
 // v4.2: the app's lines, both languages side by side (app.js)
-for (const [en, fi] of [...APP_LINES, ...HARD_LINES, ...LATE_LINES, ...SECRET_LINES, ...ZOMBIE_LINES, ...GOODS_LINES, ['A SECRET', 'SALAISUUS']]) { FI.set(en, fi); }
+for (const [en, fi] of [...APP_LINES, ...HARD_LINES, ...LATE_LINES, ...SECRET_LINES, ...BEFORE_LINES, ...ZOMBIE_LINES, ...GOODS_LINES, ['A SECRET', 'SALAISUUS']]) { FI.set(en, fi); }
 for (const [en, fi] of Object.entries({ 'HARD LIFE': 'KOVAA ELÄMÄÄ', '❄ HARD LIFE': '❄ KOVAA ELÄMÄÄ', 'A moped, and weather': 'Mopo ja sää', 'Slush': 'Loska', 'SLUSH': 'LOSKA', 'Fat tyres. Thin gloves.': 'Leveät renkaat. Ohuet hanskat.', 'no colder': 'ei kylmempää', 'too cold: 6 min indoors': 'liian kylmä: 6 min sisällä',
   'HARD LIFE AGAIN': 'KOVAA ELÄMÄÄ UUDELLEEN', 'HARD LIFE AGAIN · A NEW SHIFT': 'KOVAA ELÄMÄÄ UUDELLEEN · UUSI VUORO', 'TRY HARD LIFE AGAIN': 'YRITÄ UUDELLEEN: KOVAA ELÄMÄÄ', 'HARD LIFE COMPLETE': 'KOVAA ELÄMÄÄ: SUORITETTU', 'HARD LIFE IS OPEN': 'KOVAA ELÄMÄÄ ON AUKI', 'HARD LIFE opens when MEDIUM is done': 'KOVAA ELÄMÄÄ aukeaa, kun KESKITASO on suoritettu',
   'every box delivered · and you still owe the moped': 'kaikki toimitettu · ja mopo on yhä maksamatta', 'the moped is paid': 'mopo on maksettu', 'moped rent': 'mopon vuokra', 'the moped is paid, and there is some left': 'mopo on maksettu, ja jotain jäi yli', 'A hired moped, small pay, slush. You start below zero. Put on another layer.': 'Vuokramopo, pieni palkka, loska. Aloitat miinukselta. Pue lisää päälle.' })) FI.set(en, fi);

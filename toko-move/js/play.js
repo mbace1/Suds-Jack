@@ -25,10 +25,10 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr, LANG } from './lang.js?v=37';
-import * as J from './journey.js?v=29';
-import * as App from './app.js?v=10';
-import * as Runs from './runs.js?v=21';
+import { tr, LANG } from './lang.js?v=38';
+import * as J from './journey.js?v=30';
+import * as App from './app.js?v=11';
+import * as Runs from './runs.js?v=22';
 import { HopBoard, lerpCam } from './hopboard.js?v=10';
 import * as Street from './street.js?v=10';
 import * as PL from './playlog.js?v=2';
@@ -37,7 +37,7 @@ import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=13';
+import { drawLine, drawPicture } from './shiftline.js?v=14';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
@@ -50,6 +50,7 @@ import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, record
 import * as Road from './road.js?v=8';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
+import { ANSWER, BEFORE_NAME, beforeLine, toldBefore } from './before.js?v=1';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
 import * as Box from './boxes.js?v=3';
 import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=5';
@@ -59,10 +60,10 @@ import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
 import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=6';
 import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=6';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=23';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=24';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.7';
+export const BUILD_VERSION = '6.8';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -1500,10 +1501,10 @@ function finish() {
   // (v5.0) the bag: what each thing brought in, and what is new in every bag after this
   const kept = KIT ? (openedNow.filter(o => o.thing).forEach(() => Bag.openOne()), Bag.keepRun)({ done: r.done, boss: S.boss.id, beat: !!S.boss.beat }) : null, brought = KIT && S.bag.length ? `<div class="bagRow" role="group" aria-label="the bag">${S.bag.map(id => `<span data-thing="${id}">${thingIcon(id, 30)}€${S.bagEur[id] || 0}</span>`).join('')}</div>` : '';
   const fresh = kept ? kept.opened.map(id => `<div class="newThing">${thingIcon(id, 40)}<span><i>NEW IN THE BAG</i><b>${esc(Bag.ITEMS[id].name[0])}</b><small>${esc(Bag.lineOf(id))}</small></span></div>`).join('') : '';
-  const heardOf = KIT ? Object.entries(S.keep.doors || {}) : [], stories = heardOf.length ? `<p class="metBox"><b>AT THE DOOR</b><br>${heardOf.map(([id, k]) => `<span>${esc(Box.DOORS[id].name)} ${k}/${Box.PARTS}</span>`).join(' · ')}</p>` : '';
+  const heardOf = KIT ? Object.entries(S.keep.doors || {}) : [], stories = heardOf.length ? `<p class="metBox"><b>AT THE DOOR</b><br>${heardOf.map(([id, k]) => `<span>${esc(Box.DOORS[id.split('@')[0]].name)} ${k}/${Box.PARTS}</span>`).join(' · ')}</p>` : '';
   const known = SIDES ? DETOURS.filter(d => S.met[d.id]) : [], met = SIDES ? `<p class="metBox"><b>PEOPLE MET ${known.length}/${DETOURS.length}</b>${known.length ? '<br>' : ''}${known.map(d => `<span>${esc(d.short)}</span>`).join(' · ')}</p>` : '';
   // (v4.4) NIGHT's drawer: what you know, and how many are still shut
-  const told = NIGHT ? learned.map(id => `<p class="runOpened known">${secretIcon(id === 'order' ? 'box' : id === 'zombies' ? 'zombie' : id === 'goods' ? GOODS[goodsIs() - 1].icon : 'key', 26)}<span>${esc(secretLine(id))}</span></p>`).join('') : '';
+  const told = NIGHT ? learned.map(id => `<p class="runOpened known">${secretIcon(id === 'order' ? 'box' : id === 'zombies' ? 'zombie' : id === 'goods' ? GOODS[goodsIs() - 1].icon : 'key', 26)}<span>${esc(secretLine(id))}</span></p>`).join('') + (toldBefore(S.known) >= ANSWER && toldBefore(S.memory.doors) < ANSWER ? `<p class="runOpened known">${secretIcon('key', 26)}<span>${esc(beforeLine(ANSWER)[0])}</span></p>` : '') : '';
   const go = r.done && next && Runs.unlocked(next.id, r.all) ? `<a class="btn prime wide" id="nextRun" href="${Runs.runHref(next.id, location.search)}">NEXT · ${esc(next.name)}</a>` : '';
   $('endTitle').textContent = RUN.endless ? `${S.done} BOXES` : r.done ? `${RUN.name} COMPLETE` : 'NOT YET';
   const carried = S.seen.length ? `<div class="carried"><h3>WHAT YOU CARRIED</h3><ul>${S.seen.map(x => `<li>${esc(x.contents)} <small>· ${x.how}</small></li>`).join('')}</ul></div>` : '';
@@ -1522,9 +1523,9 @@ function finish() {
 // every one still shut
 const orderIs = () => S?.secrets?.order | 0, metIs = () => S?.secrets?.zombies | 0, goodsIs = () => Math.min(GOODS_ALL, S?.secrets?.goods | 0), secretLine = id => (id === 'goods' ? GOODS[goodsIs() - 1].line : id === 'order' ? orderLine(orderIs()) : id === 'zombies' ? zombieLine(metIs()) : SMALL[id].line)[0];
 function drawerHtml() {
-  const m = S.secrets || {}, n = orderIs(), row = (name, line) => `<li><b>${esc(name)}</b><span>${esc(line)}</span></li>`, known = SMALL_IDS.filter(id => m[id]);
-  const bag = GOODS.slice(0, goodsIs()); if (!n && !known.length && !bag.length) return '';
-  return `<details class="endMore secrets"${S.keep.secrets ? ' open' : ''}><summary>SECRETS ${knownOf(m)}/${TOTAL}</summary><div class="secretBox">${n >= REVEALED ? drawingSvg(n, n >= WHOLE ? moodFace('info') : '') : ''}<ul>${n ? row(ORDER_NAME[0], orderLine(n)[0]) : ''}${metIs() ? row(ZOMBIES[0], zombieLine(metIs())[0]) : ''}</ul></div><ul class="secretList">${bag.map(g => `<li class="bagged">${secretIcon(g.icon, 34)}<div><b>${esc(g.name[0])}</b><span>${esc(g.line[0])}</span></div></li>`).join('')}${known.map(id => row(SMALL[id].name[0], SMALL[id].line[0])).join('')}</ul>${knownOf(m) < TOTAL ? `<p class="shut" aria-label="${TOTAL - knownOf(m)} still shut">${secretIcon('key', 22).repeat(TOTAL - knownOf(m))}</p>` : ''}</details>`;
+  const m = S.secrets || {}, n = orderIs(), row = (name, line, n = '') => `<li><b>${esc(name)}${n ? ` <i>${n}</i>` : ''}</b><span>${esc(line)}</span></li>`, known = SMALL_IDS.filter(id => m[id]);
+  const bag = GOODS.slice(0, goodsIs()), told = toldBefore(S.known), heard = Object.keys(S.known || {}).some(k => k.endsWith('@night')); if (!n && !known.length && !bag.length && !heard) return '';
+  return `<details class="endMore secrets"${S.keep.secrets || Object.keys(S.keep.doors || {}).some(k => k.endsWith('@night')) ? ' open' : ''}><summary>SECRETS ${knownOf(m)}/${TOTAL}</summary><div class="secretBox">${n >= REVEALED ? drawingSvg(n, n >= WHOLE ? moodFace('info') : '') : ''}<ul>${n ? row(ORDER_NAME[0], orderLine(n)[0]) : ''}${metIs() ? row(ZOMBIES[0], zombieLine(metIs())[0]) : ''}</ul></div><ul class="secretList">${heard ? row(BEFORE_NAME[0], beforeLine(told)[0], `${Math.min(told, ANSWER)}/${ANSWER}`) : ''}${bag.map(g => `<li class="bagged">${secretIcon(g.icon, 34)}<div><b>${esc(g.name[0])}</b><span>${esc(g.line[0])}</span></div></li>`).join('')}${known.map(id => row(SMALL[id].name[0], SMALL[id].line[0])).join('')}</ul>${knownOf(m) < TOTAL ? `<p class="shut" aria-label="${TOTAL - knownOf(m)} still shut">${secretIcon('key', 22).repeat(TOTAL - knownOf(m))}</p>` : ''}</details>`;
 }
 
 // THE SHIFT AS A LINE (v4.0, shiftline.js): the shift drawn over the city, on the end card; a tap opens
