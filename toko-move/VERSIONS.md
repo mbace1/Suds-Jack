@@ -1,5 +1,13 @@
 # Toko Move — versions
 
+## v6.12 — 2026-12-28
+
+- **Thirteen places in the snow.** By day, a snowy shift now shows its own painting of Kamppi, Rautatientori, Hakaniemi,
+  Hietalahti, Kalasatama, Kallio, Käpylä, Laajasalo, Meilahti, Olympiaterminaali, the Opera, Ruoholahti and Sörnäinen
+  (PR #773). The other ten and the walk keep the snowy street until theirs are painted.
+- The warm light of the hour is almost off over them, so the snow stays white.
+- Riikka and Nella have their own faces beside the words.
+
 ## v6.11 — 2026-12-28
 
 - **Every place has its night.** All 23 places, and the street you walk along, are painted after eleven (PR #773),

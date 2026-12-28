@@ -1,7 +1,7 @@
 // THE PLACES (v6.0): where you are, one whole painting each, with the person who lives there and the courier just
 // arrived (PR #769; art/ART-REQUEST-LOCATIONS.md, tools/cut_places.py). Step 4 of a box: the same picture is the
 // arrival and the door. They are sunny: by day, and in light rain or fog, which the game lays over
-// them itself. The night has its own (below); the snow keeps the street.
+// them itself. The night and the snow have their own (below).
 // On for everybody since v6.6 (the owner's yes, 2026-12-28), with the painted boxes and the walk. ?places=off takes them
 // down for that one visit, to compare. Pure: no DOM.
 export const ON = true;
@@ -25,11 +25,14 @@ export const showing = () => on;
 // `ask` is the address's ?places, or null
 export const wantPlaces = ask => (ask === 'off' ? false : ON || ask !== null);
 // THE SAME PLACES AFTER ELEVEN (PR #773): nothing has moved but the light. On since v6.10 for the
-// first three, for all of them since v6.11; the walk too. Snow and zombies keep the night street
+// first three, for all of them since v6.11; the walk too. Zombies keep the night street
 export const NIGHT = ['rautatientori', 'ruoholahti', 'senaatintori', 'lasipalatsi', 'kamppi', 'sornainen', 'kallionkirkko', 'arabia', 'hakaniemi', 'hietalahti', 'kapyla', 'kruunuvuori', 'olympiaterminaali', 'laajasalo', 'eira', 'kalasatama', 'katajanokka', 'kauppatori', 'lansiterminaali', 'meilahti', 'messukeskus', 'ooppera', 'pasila'];
-export const placeAt = (id, sky) => (!on || !PLACES[id] || sky === 'snow' ? null : sky !== 'night' ? `at-${id}` : NIGHT.includes(id) ? `at-night-${id}` : null);
+// AND IN THE SNOW, by day (PR #773): the ones painted so far. The others, the walk and a snowy night keep the street
+export const SNOW = ['kamppi', 'rautatientori', 'hakaniemi', 'hietalahti', 'kalasatama', 'kallionkirkko', 'kapyla', 'laajasalo', 'meilahti', 'olympiaterminaali', 'ooppera', 'ruoholahti', 'sornainen'];
+const OWN = { night: NIGHT, snow: SNOW };
+export const placeAt = (id, sky) => (!on || !PLACES[id] ? null : !OWN[sky] ? `at-${id}` : OWN[sky].includes(id) ? `at-${sky}-${id}` : null);
 export const walkPlace = sky => (!on || sky === 'snow' ? null : sky === 'night' ? 'at-night-walk' : 'at-walk');
 // the scenes, as play.js keeps them: where a push-in starts, and what a cropped screen holds in view (both of them)
 const sceneOf = (id, p) => ({ layers: [], face: { '916': part(p, '916', 0, 0, id), '169': part(p, '169') }, focus: { '916': part(p, '916', ASIDE[id] ?? 120, 10, id), '169': part(p, '169', ASIDE[id] ?? 120, 30) } });
 export const PLACE_SCENES = Object.fromEntries([...Object.entries({ ...PLACES, walk: WALK }).map(([id, p]) => [`m-at-${id}`, { moment: `at-${id}`, place: id, ...sceneOf(id, p) }]),
-  ...[...NIGHT, 'walk'].map(id => [`m-at-night-${id}`, { moment: `at-night-${id}`, place: `night/${id}`, ...sceneOf(id, PLACES[id] || WALK) }])]);
+  ...Object.entries({ night: [...NIGHT, 'walk'], snow: SNOW }).flatMap(([sky, ids]) => ids.map(id => [`m-at-${sky}-${id}`, { moment: `at-${sky}-${id}`, place: `${sky}/${id}`, ...sceneOf(id, PLACES[id] || WALK) }]))]);
