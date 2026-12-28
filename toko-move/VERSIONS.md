@@ -1,5 +1,11 @@
 # Toko Move — versions
 
+## v6.6 — 2026-12-28
+
+- The painted art is on for everyone: twenty places, each with the person who lives there, six boxes and
+  the walking street. By day, and in rain and fog; snow and night keep the street.
+- `?places=off` shows the game without it, to compare.
+
 ## v6.5 — 2026-12-28
 
 - The six painted boxes and the walking street are in the preview (`?places`), so the whole order of

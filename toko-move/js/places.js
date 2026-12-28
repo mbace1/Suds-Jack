@@ -2,9 +2,9 @@
 // arrived (PR #769; art/ART-REQUEST-LOCATIONS.md, tools/cut_places.py). Step 4 of a box: the same picture is the
 // arrival and the door. They are sunny: by day, and in light rain or fog, which the game lays over
 // them itself. The night and the snow keep the street.
-// SWITCH: `on` is false until the owner has said yes to the pictures. ?places shows them (and is remembered), ?places=off
-// takes them down again. After the yes: ON = true, and nothing else changes. Pure: no DOM.
-export const ON = false;
+// On for everybody since v6.6 (the owner's yes, 2026-12-28), with the painted boxes and the walk. ?places=off takes them
+// down for that one visit, to compare. Pure: no DOM.
+export const ON = true;
 const at = (x, y) => ({ x, y });                          // the courier's face on the 1024 px master
 export const PLACES = {
   eira: at(338, 508), hakaniemi: at(390, 526), hietalahti: at(327, 460), kallionkirkko: at(465, 620), kamppi: at(334, 533), katajanokka: at(347, 486),
@@ -19,8 +19,8 @@ const part = (p, fmt, dx = 0, dy = 0) => { const [x, y, w, h] = CROP[fmt]; retur
 let on = ON;
 export const showPlaces = v => { on = v; };
 export const showing = () => on;
-// kept between shifts; `ask` is the address's ?places, or null
-export function wantPlaces(ask) { try { const store = localStorage; if (ask !== null) { if (ask === 'off') store.removeItem('tokoMovePlaces'); else store.setItem('tokoMovePlaces', '1'); } return ON || store.getItem('tokoMovePlaces') === '1'; } catch { return ON || (ask !== null && ask !== 'off'); } }
+// `ask` is the address's ?places, or null
+export const wantPlaces = ask => (ask === 'off' ? false : ON || ask !== null);
 export const placeAt = (id, sky) => (on && sky !== 'night' && sky !== 'snow' && PLACES[id] ? `at-${id}` : null);
 export const walkPlace = sky => (on && sky !== 'night' && sky !== 'snow' ? 'at-walk' : null);
 // the scenes, as play.js keeps them: where a push-in starts, and what a cropped screen holds in view (both of them)

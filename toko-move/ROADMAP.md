@@ -4,13 +4,12 @@
 
 Pick a box, choose the way, something happens, the place and the door (DESIGN.md §3). Next, in order:
 
-1. The owner's yes to the twenty places, six boxes and the walk in PR #769 (`?places`), then `ON = true` in `js/places.js`.
-2. **The far box.** A box may go 14 to 16 minutes away, so Käpylä, Arabia and Laajasalo never come up (0
+1. **The far box.** A box may go 14 to 16 minutes away, so Käpylä, Arabia and Laajasalo never come up (0
    doors in 800 test shifts) and Kruunuvuori hardly does (5). Tried: once a shift, from DAY on, the big box
    goes to one of the four (up to 40 minutes, clock 0.86, fee 1.25). They then come up in most shifts, and a
    shift earns 15 to 70 euros more. Left to do: the pars, and a trip that long asking its way only once.
-3. Doors of NIGHT's own: the same twelve people, told differently after eleven.
-4. The bag on the long shift and the daily.
+2. Doors of NIGHT's own: the same twelve people, told differently after eleven.
+3. The bag on the long shift and the daily.
 
 ## THE BIG UPGRADES — proposed 2026-12-23, step 0 started the same day
 
