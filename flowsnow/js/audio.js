@@ -60,11 +60,25 @@ export class Audio {
   }
   _tone(freq, dur, gain = 0.25, type = 'sine') {
     if (!this.ctx) return;
+    // The envelope RAMPS EXPONENTIALLY to `gain`, and an exponential ramp to
+    // zero is a RangeError, not a silence. A landing's thud is scaled by its
+    // impact and a grazing re-contact has an impact of exactly 0 — which is
+    // most landings on rolling ground — so this threw out of the physics step
+    // and cost the frame its render. A tone nobody can hear is not played.
+    if (!(gain > 0.0002)) return;
     const c = this.ctx, t = c.currentTime;
     const o = c.createOscillator(); o.type = type; o.frequency.value = freq;
     const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.05);
   }
+  // a lantern: the next note up, a soft bell with an octave over it
+  light(note, chain) {
+    const scale = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    const f = scale[Math.min(7, note)];
+    this._tone(f, 1.3, 0.2); this._tone(f * 2, 0.7, 0.07); this._tone(f * 3.01, 0.25, 0.03);
+  }
+  phrase() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => setTimeout(() => { this._tone(f, 2.2, 0.12); this._tone(f / 2, 2.0, 0.07); }, 120 + i * 85)); }
+  brush() { this._tone(180, 0.18, 0.06, 'triangle'); }
   pop() { this._tone(330, 0.18, 0.08, 'triangle'); }
   land(impact, air, spins) {
     // a pentatonic chime, higher for a bigger trick
