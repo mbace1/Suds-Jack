@@ -22,7 +22,7 @@ const WORDS = {
   fi: { sub: 'tuo valo alas', press: 'paina ja laske', touch: 'vasen peukalo ohjaa · oikea: pidä pohjassa ja ponnista, napauta ja hyppää', keys: '← → ohjaa · pidä välilyönti pohjassa ja ponnista, napauta ja hyppää · ↓ jarru', hollow: 'ponnista kuopassa', crest: 'päästä irti harjalla', good: 'juuri noin', fork: '← syvä lumi · harjanne →', jump: 'pidä pohjassa hyppyrin yli', fall: 'kaksi lyhtyä putosi', bump: 'yksi lyhty irtosi', slide: 'sinä laukaisit sen', stay: 'ponnista, niin pysyt edellä', dark: 'laske sillä valolla jonka toit', took: n => ` · lumi vei ${n}`, lit: n => n === CARRY ? 'joka ikkunassa on valo' : `${n} / ${CARRY} ikkunaa valaistu`, facts: (t, a, p) => `${t} s alas · ${a} s ilmassa · ${p} hyvää ponnistusta`, best: 'eniten tähän mennessä', again: 'laske uudestaan' },
   ja: { sub: '灯りを麓へ', press: '押してスタート', touch: '左の親指で曲がる・右は押し続けて踏み込む、軽く叩いてジャンプ', keys: '← → 曲がる・スペース長押しで踏み込む、短くでジャンプ・↓ ブレーキ', hollow: '谷で踏み込む', crest: '頂上で力を抜く', good: 'その調子', fork: '← 深雪 ・ 尾根 →', jump: '踏み切りまで押し続ける', fall: '灯籠を二つ落とした', bump: '灯籠が一つ外れた', slide: '着地で雪崩が起きた', stay: '踏み込んで逃げ切れ', dark: '残した灯りで滑る', took: n => `・雪に${n}個`, lit: n => n === CARRY ? 'すべての窓に灯りがついた' : `${CARRY}の窓のうち${n}に灯り`, facts: (t, a, p) => `${t}秒で麓へ・滞空${a}秒・良い踏み込み${p}回`, best: 'これまでで最多', again: 'もう一度' },
 };
-const Q = new URLSearchParams(location.search);
+const Q = new URLSearchParams(`${location.search}&${location.hash.slice(1)}`);       // or after a #, for a page that cannot pass a query
 const lang = ['fi', 'ja'].find(l => (Q.get('lang') ?? navigator.language ?? '').startsWith(l)) ?? 'en', T = WORDS[lang];
 document.documentElement.lang = lang;
 const $ = id => document.getElementById(id), BEST = 'flowsnow.two.best';
