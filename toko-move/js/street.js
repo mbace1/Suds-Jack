@@ -9,7 +9,7 @@
 // The night (v4.3) is the same corner after eleven, lit by itself (tools/night_street.py): the lamp, the bar's
 // sign, whoever is still up, and the tram's own light, which comes and goes with the tram. Pure: strings and numbers, no DOM.
 import { HANDOFF_AT, OWN_AT, pick } from './moments.js?v=6';
-import { placeAt } from './places.js?v=1';
+import { placeAt } from './places.js?v=2';
 
 export const DIR = 'scenes/street';
 export const SPEC = { ar: 1, face: [.43, .673], focus: { '916': [.6, .6], '169': [.6, .62] }, focusEmpty: { '916': [.4, .6], '169': [.44, .66] }, focusActor: { '916': [.52, .66], '169': [.52, .72] } };

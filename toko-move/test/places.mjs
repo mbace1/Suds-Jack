@@ -7,7 +7,7 @@ import * as J from '../js/journey.js';
 import { PLACES, PLACE_SCENES, placeAt, showPlaces } from '../js/places.js';
 let bad = 0, n = 0; const ok = (what, yes, more = '') => { n++; if (!yes) bad++; console.log(`  ${yes ? 'ok  ' : 'FAIL'} ${what}${yes ? '' : ' ' + more}`); };
 const net = J.network(buildRealHelsinki(JSON.parse(readFileSync(new URL('../cities/helsinki.json', import.meta.url), 'utf8')))), ids = Object.keys(PLACES);
-ok(`twelve places or more (${ids.length}), each a stop in the city`, ids.length >= 12 && ids.every(id => net.nodes.has(id)), ids.filter(id => !net.nodes.has(id)).join());
+ok(`sixteen places or more (${ids.length}), each a stop in the city`, ids.length >= 16 && ids.every(id => net.nodes.has(id)), ids.filter(id => !net.nodes.has(id)).join());
 const gone = ids.flatMap(id => ['916', '169'].map(f => `scenes/places/${f}/${id}.webp`)).filter(f => !existsSync(new URL(`../${f}`, import.meta.url)));
 ok('each in both shapes', !gone.length, gone.join());
 ok('each with the courier\'s face inside both pictures', Object.values(PLACE_SCENES).every(s => ['916', '169'].every(f => s.face[f].slice(0, 2).every(v => v > 0 && v < 1))));
