@@ -2620,4 +2620,22 @@ check('every voice the spec names actually exists in the kit', () => {
 
 for (const enc of ENCOUNTERS) playthrough(enc, 42);
 
+// Owner, on the first drawn walks: "No bounce". The crown of the head may not
+// travel while somebody walks; tools/clips/pack.py holds it when it cuts them.
+check('nobody bounces: every walking head stays level', () => {
+  const dir = new URL('../art-src/sprites/bodies/', import.meta.url), CW = 128, CH = 104;
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.png'));
+  assert.ok(files.length >= 26);
+  for (const f of files) {
+    const { data, w } = readPng(fileURLToPath(new URL(f, dir)));
+    for (const row of [0, 1]) {
+      const tops = [1, 2, 3, 4].map(c => {
+        for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (data[((row * CH + y) * w + c * CW + x) * 4 + 3] > 40) return y;
+        return CH;
+      });
+      assert.ok(Math.max(...tops) - Math.min(...tops) <= 1, `${f} ${row ? 'back' : 'front'}: head at rows ${tops}`);
+    }
+  }
+});
+
 console.log(`\n${pass} checks passed`);

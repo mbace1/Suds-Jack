@@ -128,12 +128,19 @@ def load(f, turn=0):
 def tall(f):
     ys = np.nonzero(biggest(np.array(Image.open(f"{CAST}/{f['src']}").convert('RGBA'))[..., 3] > 127))[0]; return ys.max() + 1 - ys.min()
 
-def shrink(a, cx, foot, k):
-    """Median of each block, so line art is not smeared into the fill. The origin is held: feet at FY, body over FX."""
+HEAD, LEVEL = 17, 56    # rows of head kept as drawn; how far above the feet's origin a walking head is held
+def shrink(a, cx, foot, k, floor=None, level=LEVEL):
+    """Median of each block, so line art is not smeared into the fill. The origin is held: feet at FY, body over FX.
+    With a floor (rows below FY for the lowest foot) the head is held LEVEL: no bounce. The head
+    keeps its shape and the body under it takes up the difference."""
     o = np.zeros((CH, CW, 4), int); px = a[..., :3].astype(int); m = a[..., 3] > 127; H, W = m.shape
-    ys, xs = np.nonzero(m); out = 0
+    ys, xs = np.nonzero(m); top, low = (ys.min() - foot) * k, (ys.max() + 1 - foot) * k
+    def src(v):
+        if floor is None: return foot + v / k
+        d = v + level
+        return foot + (top + (d if d <= HEAD else HEAD + (d - HEAD) * (low - top - HEAD) / (floor + level - HEAD))) / k
     for y in range(CH):
-        y0, y1 = foot + (y - FY) / k, foot + (y + 1 - FY) / k
+        y0, y1 = src(y - FY), src(y + 1 - FY)
         if y1 <= ys.min() or y0 > ys.max(): continue
         for x in range(CW):
             x0, x1 = cx + (x - FX) / k, cx + (x + 1 - FX) / k
@@ -153,7 +160,10 @@ def make(id):
             to, t = LEAN[n]; return find(to, turn + t)
         for i, n in enumerate(NAMES):
             f, turn = find(n); leaned += n not in have
-            a, cx, foot = load(f, turn); got[r, i], wide = shrink(a, cx, foot, STAND / (f['h'] or tall(f)))
+            a, cx, foot = load(f, turn); 
+            # A stride's front foot lands lower on the screen than a standing pair, so a walk on the guides stands on row 2.
+            own = 'at' in f; walk = n in RUN and 'run1' in have; stand = n in ('idle', 'ready') and own
+            got[r, i], wide = shrink(a, cx, foot, STAND / (f['h'] or tall(f)), (2 if own else 0) if walk or stand else None, 57 if stand else LEVEL)
             if wide: lost.append(f'{row}/{n}')
     allpx = np.concatenate([o[o[..., 3] > 0][:, :3] for o in got.values()]).astype('uint8')
     pal = Image.fromarray(allpx.reshape(1, -1, 3)).quantize(COLOURS, method=Image.Quantize.MAXCOVERAGE, kmeans=8)
