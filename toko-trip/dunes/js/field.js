@@ -25,6 +25,8 @@ const hill = (v, at, w) => Math.exp(-(((v - at) / w) ** 2));
 export function crest(k, v) {
   const far = Math.min(1, Math.abs(v) / 260), s = k * 2.399;
   let c = k * LONG - 48 + 7 * Math.sin(v * 0.0112 + 0.6) * (0.4 + 0.6 * far) + 12 * Math.sin(v * 0.0171 + s) * (k === 0 || k === 1 ? far : 1) + 4.5 * Math.sin(v * 0.047 + s * 1.7);
+  // far off, the next ones bend away, or you look along a crest and it reads as a cliff
+  if (k > 0 && k < 5) c += [0, 46, 40, 26, 12][k] * hill(v, 330, 92);
   if (k === 0) c += -23 * hill(v, 54, 36) + 20 * hill(v, 150, 46); if (k === 1) c += 6 * hill(v, 20, 40) - 22 * hill(v, 118, 44);
   return c;
 }
