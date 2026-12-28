@@ -32,9 +32,13 @@
 //           { "noGun": true }      no gun (the gates, the dash, nothing else)
 //           { "dash": "cut" }      the dash cuts, whatever the title says
 //           { "ammo": 24 }         this many shots for the room
+//           { "weapon": { "fam": "spread", "level": 1 } }   v201: everyone plays it with this weapon: held from the
+//                                  start, never lost to a hit nor changed by a pod
 //           { "escalate": { "every": 10, "speed": 0.15 } }   everything faster every `every` s
 //   "gates": [{ "t", "x", "z", "angle", "drift"? }]   1.x's gates, placed by the room
 //   "rule": null | "current" | …   the room's own rule instead of its world's
+//   "arena": { …, "tide": { "in", "back", "min" } }   v201: the walls creep `in` of the floor a second, and every body
+//                                  put down pushes them `back` × TUNING.campaign.tide.big[size]; never under `min`
 //   arena shapes may MOVE ("orbit", "pulse": sim/shape.js levelShape at a time)
 //   "tiers": { "S", "A", "B", "source" }   the graded number's bounds (from bot play)
 //
@@ -42,11 +46,11 @@
 //   chStep   { what, n, of }   progress the HUD reads: a gate, a lit body, an orb
 //   heart    { hp, x, z }      the heart was hurt
 // Pure: no DOM, no clock, w.rng only.
-import { TUNING } from '../tuning.js?v=200';
-import { levelShape, KIND } from './shape.js?v=200';
-import * as pickups from './pickups.js?v=200';
-import * as rules from './rules.js?v=200';
-import * as heat from './heat.js?v=200';
+import { TUNING } from '../tuning.js?v=201';
+import { levelShape, levelMoves, KIND } from './shape.js?v=201';
+import * as pickups from './pickups.js?v=201';
+import * as rules from './rules.js?v=201';
+import * as heat from './heat.js?v=201';
 
 const T = TUNING, C = T.campaign, P = C.points, HG = T.heat.goal;
 // a room's goal taken pays its points × the heat, and heats you (v51)
@@ -81,6 +85,7 @@ export function create(w) {
   const sw = (p) => (turn ? { ...p, x: p.z, z: p.x } : p);
   const ch = w.ch = { goal, mods, t: 0, done: false, n: 0, of: 0, best: 0, esc: 1, escN: 0, lit: null };
   w.gun = { off: !!mods.noGun || mods.dash === 'only', ammo: mods.ammo ?? Infinity };
+  if (mods.weapon && w.hero) w.hero.weapon = { fam: mods.weapon.fam, level: mods.weapon.level ?? 1, fixed: true };   // v201
   // the gates come on the room's clock, wherever it puts them
   ch.gates = (L.gates ?? []).map((g) => sw(g)).sort((a, b) => a.t - b.t);
   if (ch.gates.length) w.pk.on = true;
@@ -97,14 +102,15 @@ export function create(w) {
   if (goal.type === 'combo') ch.of = goal.streak;
   if (goal.type === 'order') ch.of = L.spawns.filter((s) => s.kind !== 'pickup').length;
   // a moving floor: the region is rebuilt from the level at the room's time
-  ch.moving = !!w.region && (L.arena?.shapes ?? []).some((s) => s.orbit || s.pulse);
+  ch.moving = !!w.region && levelMoves(L);
+  if (w.region && L.arena?.tide) ch.tide = { ...L.arena.tide, k: 1, owed: 0 };   // v201
   if (goal.type === 'gauntlet') { ch.stages = goal.stages ?? []; ch.stage = -1; }
 }
 
 const hillZone = (z) => ({ x: z.x ?? 0, z: z.z ?? 0, x0: z.x ?? 0, z0: z.z ?? 0, r: z.r ?? 2.5, orbit: z.orbit ?? null, fill: 0, inside: false });
 
 // the room's region at time t (a moving floor)
-export function regionAt(w, t) { return levelShape(w.room.level, !!w.room.turn, t); }
+export function regionAt(w, t) { return levelShape(w.room.level, !!w.room.turn, t, w.ch?.tide?.k ?? 1); }
 
 // before the bodies step, after the director has spawned this step's arrivals
 export function step(w, dt, api) {
@@ -113,6 +119,12 @@ export function step(w, dt, api) {
   ch.t += dt;
   const h = w.hero, G = ch.goal, M = ch.mods;
 
+  // v201 THE TIDE: the walls creep in, and what you put down pushes them back out (over a moment, not at once)
+  if (ch.tide) {
+    const Q = ch.tide, give = Math.min(Q.owed, C.tide.rise * dt);
+    Q.owed -= give; Q.k = Math.max(Q.min, Math.min(1, Q.k + give - (give > 0 ? 0 : Q.in * dt)));
+    if (Q.k >= 1) Q.owed = 0;
+  }
   // the floor moves
   if (ch.moving) w.region.setShape(regionAt(w, ch.t));
 
@@ -229,6 +241,7 @@ export function onKill(w, g) {
   const ch = w.ch;
   if (!ch) return;
   const G = ch.goal;
+  if (ch.tide) ch.tide.owed += ch.tide.back * (C.tide.big[g.size ?? 0] ?? 1);
   if (G.type === 'order' && g.order != null) { ch.n++; w.events.push({ type: 'chStep', what: 'order', n: ch.n, of: ch.of }); }
   if (G.type === 'hunt' && g.kind === speciesOf(G.kind)) { ch.n++; take(w, P.hunt); w.events.push({ type: 'chStep', what: 'hunt', n: ch.n, of: ch.of }); }
   if ((G.type === 'boss' || G.boss) && g.isBoss) ch.bossDown = (ch.bossDown || 0) + 1;

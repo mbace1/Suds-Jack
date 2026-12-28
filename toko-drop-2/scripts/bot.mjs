@@ -5,8 +5,9 @@
 // gates and, in a CUT room, through bodies, and gets out of the way of what is
 // coming by looking ahead (plan() below). Moved here from room-tiers.mjs in v42
 // so the passes play the same game.
-import { TUNING as T } from '../js/tuning.js?v=200';
-import { strands } from '../js/sim/formation.js?v=200';
+import { TUNING as T } from '../js/tuning.js?v=201';
+import { weaponRow } from '../js/sim/hero.js?v=201';
+import { strands } from '../js/sim/formation.js?v=201';
 
 // v56 (owner, 2026-10-28: "Better line bots"): every skill looks AHEAD the way
 // v55's expert did, because a person reads a bullet's line and a hopper's tell,
@@ -95,6 +96,8 @@ export function think(w, mem, K) {
     if (g.isBoss && typeof g.s?.armour === 'boolean' && w.mode === 'campaign' && (K.reads ?? 0) > ((mem.rnd?.() ?? 0.5))) d += g.s.armour ? 30 : -30;
     if (d < td) { td = d; target = g; }
   }
+  // v201: a weapon that only reaches so far (SHOTGUN, `reach`): a player holds their fire until it does, and steps up to where it does
+  const reach = weaponRow(h.weapon)?.reach ?? Infinity, inReach = reach < Infinity ? reach - 2.5 : 99;
   let mx = 0, mz = 0;
   const pull = (x, z, k = 1) => { const dx = x - h.x, dz = z - h.z, d = Math.hypot(dx, dz) || 1; mx += (dx / d) * k; mz += (dz / d) * k; return d; };
   // what the room asks
@@ -146,7 +149,7 @@ export function think(w, mem, K) {
       // v59's styles: a turret holds the middle (the planner still steps it out of the way);
       // a runner keeps further off and circles what it shoots at
       if (style === 'still') pull(0, 0, Math.min(1, Math.hypot(h.x, h.z) / 4));
-      else if (td < near) pull(target.x, target.z, -1); else if (td > (calm ? near + 1 : 9 + (style === 'kite' ? 3 : 0))) pull(target.x, target.z, calm ? 1 : 0.6);
+      else if (td < near) pull(target.x, target.z, -1); else if (td > (calm ? near + 1 : Math.min(inReach, 9) + (style === 'kite' ? 3 : 0))) pull(target.x, target.z, calm ? 1 : 0.6);
       if (style === 'kite') { const side = mem.orbit ??= mem.rnd() < 0.5 ? -1 : 1; mx += (-(target.z - h.z) / td) * 0.9 * side; mz += ((target.x - h.x) / td) * 0.9 * side; }
     }
     // v46: a BULWARK's plate faces you and turns slower than you can go round
@@ -186,7 +189,7 @@ export function think(w, mem, K) {
   // as endless as a room's with none counted (v45 — the boss pass's bot had
   // held its fire past 7 u, against bosses that keep their distance)
   const endless = !w.gun || w.gun.ammo === Infinity;
-  const fire = gun && !!target && (endless ? td < 14 * K.range : td < 7 * K.range);
+  const fire = gun && !!target && (endless ? td < Math.min(14 * K.range, reach + target.r) : td < 7 * K.range);
   return { mx, mz, ax, az, aim: !!target, fire, dash: dash && !off.has('movement') ? true : false };
 }
 

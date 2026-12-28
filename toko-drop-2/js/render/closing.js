@@ -15,8 +15,8 @@
 //
 // Drawn by render/floor.js, the set's rail by render/scenery.js `edgeK`. Every
 // number is TUNING.closing.
-import { shapeAt } from '../sim/floorshift.js?v=200';
-import { levelShape, KIND } from '../sim/shape.js?v=200';
+import { shapeAt } from '../sim/floorshift.js?v=201';
+import { levelShape, KIND } from '../sim/shape.js?v=201';
 
 const cl = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, k) => a + (b - a) * k;
 const out = { sink: 0, mark: 0, k: 0, old: 1, next: null };
@@ -58,7 +58,7 @@ export function closing(w, full, T) {
     if (w.ch?.moving) {
       R.sink = 1;
       if (sh.kind === KIND.RECT && (sh.halfX < full.hx - 0.05 || sh.halfZ < full.hz - 0.05)) R.old = C.old.left;   // (a round floor never reached the set's rail)
-      const L = w.room.level, P = L.arena.shapes.length === 1 ? L.arena.shapes[0].pulse : null;
+      const L = w.room.level, P = !w.ch.tide && L.arena.shapes.length === 1 ? L.arena.shapes[0].pulse : null;
       if (P?.steps && P.mode !== 'breathe') {
         const each = P.period / P.steps, n = Math.floor(w.ch.t / each + 1e-9), left = (n + 1) * each - w.ch.t;
         if (n < P.steps && left < C.next.lead) { R.k = 1 - left / C.next.lead; R.mark = cl((C.next.lead - left) / C.next.fade); R.next = levelShape(L, !!w.room.turn, (n + 1) * each + 1e-3); }

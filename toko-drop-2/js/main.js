@@ -7,47 +7,47 @@
 // The rules live in sim/ and run on a fixed step; this file feeds them input,
 // hands their events to the view and the sound, and draws in between steps.
 import * as THREE from 'three/webgpu';
-import { TUNING } from './tuning.js?v=200';
-import { BOSS_PHASES } from './tuning/bossphases.js?v=200';
-import { BOSS_KINDS } from './tuning/bosskinds.js?v=200';
-import { kindOf } from './sim/species/bosskit.js?v=200';
-import { buildFloor } from './render/floor.js?v=200';
-import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=200';
-import * as worldsSim from './sim/worlds.js?v=200';
-import { shapeAt as shiftShape } from './sim/floorshift.js?v=200';
-import { closing, setUnder } from './render/closing.js?v=200';
-import * as reshapeSim from './sim/reshape.js?v=200';
-import { Scenery } from './render/scenery.js?v=200';
-import { DRIFT, CALM } from './render/kit.js?v=200';
-import { Transit } from './render/transit.js?v=200';
-import { Splats } from './render/splats.js?v=200';
-import { Actors } from './render/actors.js?v=200';
-import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=200';
-import { studioEnvironment, skyEnvironment } from './render/env.js?v=200';
-import { Specimen } from './render/specimen.js?v=200';
-import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=200';
-import { heroState } from './sim/hero.js?v=200';
-import { stage as stagePk } from './sim/pickups.js?v=200';
-import { Input } from './input.js?v=200';
-import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=200';
-import { Announcer } from './announcer.js?v=200';
-import { ending as runEnding } from './ending.js?v=200';
-import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade, keep as keepRooms, doorOpen, crowned } from './sim/director/campaign.js?v=200';
-import { levelShape, levelMoves, slots as regionSlots } from './sim/shape.js?v=200';
-import { clearNews } from './cleared.js?v=200';
-import { Sound } from './audio.js?v=200';
-import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=200';
-import { Intro, CUES as INTRO } from './intro/intro.js?v=200';
-import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=200';
-import { Readout } from './readout.js?v=200';
-import { Meter, device, Quality } from './meter.js?v=200';
-import { setClearSteps } from './render/clear.js?v=200';
-import * as record from './record.js?v=200';
-import { dailySeed } from './sim/rng.js?v=200';
-import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=200';
-import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=200';
-import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=200';
-import { machine } from './fsm.js?v=200';
+import { TUNING } from './tuning.js?v=201';
+import { BOSS_PHASES } from './tuning/bossphases.js?v=201';
+import { BOSS_KINDS } from './tuning/bosskinds.js?v=201';
+import { kindOf } from './sim/species/bosskit.js?v=201';
+import { buildFloor } from './render/floor.js?v=201';
+import { fitCamera, screenToWorld, screenDown } from './render/view.js?v=201';
+import * as worldsSim from './sim/worlds.js?v=201';
+import { shapeAt as shiftShape } from './sim/floorshift.js?v=201';
+import { closing, setUnder } from './render/closing.js?v=201';
+import * as reshapeSim from './sim/reshape.js?v=201';
+import { Scenery } from './render/scenery.js?v=201';
+import { DRIFT, CALM } from './render/kit.js?v=201';
+import { Transit } from './render/transit.js?v=201';
+import { Splats } from './render/splats.js?v=201';
+import { Actors } from './render/actors.js?v=201';
+import { GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE } from './render/gel.js?v=201';
+import { studioEnvironment, skyEnvironment } from './render/env.js?v=201';
+import { Specimen } from './render/specimen.js?v=201';
+import { createWorld, step, api as simApi, runPhase } from './sim/world.js?v=201';
+import { heroState } from './sim/hero.js?v=201';
+import { stage as stagePk } from './sim/pickups.js?v=201';
+import { Input } from './input.js?v=201';
+import { UI, t, said, timeText, LANGS, getLang, setLang, goalText, twistText, bossName } from './ui.js?v=201';
+import { Announcer } from './announcer.js?v=201';
+import { ending as runEnding } from './ending.js?v=201';
+import { rooms as campaignRooms, isOpen as roomOpen, better as betterGrade, keep as keepRooms, doorOpen, crowned } from './sim/director/campaign.js?v=201';
+import { levelShape, levelMoves, slots as regionSlots } from './sim/shape.js?v=201';
+import { clearNews } from './cleared.js?v=201';
+import { Sound } from './audio.js?v=201';
+import { Music, worldWant, cueFor, renderMusicWav } from './music.js?v=201';
+import { Intro, CUES as INTRO } from './intro/intro.js?v=201';
+import { scheduleIntroSfx, renderIntroSfxWav } from './intro/sfx.js?v=201';
+import { Readout } from './readout.js?v=201';
+import { Meter, device, Quality } from './meter.js?v=201';
+import { setClearSteps } from './render/clear.js?v=201';
+import * as record from './record.js?v=201';
+import { dailySeed } from './sim/rng.js?v=201';
+import { dailyLevel, dayEntry, TWISTS, weekStrip, roomLine } from './sim/daily.js?v=201';
+import { weekOf, weekEnds, weekEntry, weekLevel, weekGrade } from './sim/weekly.js?v=201';
+import { writeStamp, mergeStamp, monthOf, monthStep, monthPage, monthSpan } from './sim/stamps.js?v=201';
+import { machine } from './fsm.js?v=201';
 
 const T = TUNING;
 const params = new URLSearchParams(location.search);
@@ -824,9 +824,9 @@ const specimen = new Specimen(T, actors, scene.environment);
 // menu). It takes effect at run start; the menu also redraws the world left
 // behind the title in the new style. The HUD label says ' · sdf' while on.
 const GELS = ['classic', 'sdf'];
-import { STYLES } from './render/style.js?v=200';
-import { Lens } from './render/lens.js?v=200';
-import { setSceneSun } from './render/sun.js?v=200';
+import { STYLES } from './render/style.js?v=201';
+import { Lens } from './render/lens.js?v=201';
+import { setSceneSun } from './render/sun.js?v=201';
 let urlGels = GELS.includes(params.get('gels')) ? params.get('gels') : null;
 const gels = () => urlGels ?? (GELS.includes(store.str('toko2.gels')) ? store.str('toko2.gels') : 'classic');
 // The LENS switch (render/lens.js, v94): NONE or TILT-SHIFT, localStorage toko2.lens; ?lens=tilt|none for a link
@@ -971,7 +971,7 @@ async function openHistory() {
   opening = true;
   const up = () => state === 'menu' && ui.screen === 'title';
   try {
-    const m = await import('./history/reel.js?v=200');
+    const m = await import('./history/reel.js?v=201');
     if (!up()) return;
     const made = await m.open({
       lang: getLang(), calm: reduceMotion(), source: input.source, input: { swap: input.swap, stickRadius: input.stickRadius, aimDead: input.aimDead, padDead: input.padDead },
@@ -1107,7 +1107,7 @@ let lastRoom = null;   // AGAIN replays it
 const levels = new Map(), levelsIn = new Map();   // asked for; and come in
 async function loadLevel(id) {
   // v125: a load that failed is forgotten, so the room's START asks again (it was kept as a failure: START did nothing until a reload)
-  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=200`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).then((L) => { levelsIn.set(id, L); return L; }).catch((e) => { levels.delete(id); throw e; }));
+  if (!levels.has(id)) levels.set(id, fetch(new URL(`../levels/${id}.json?v=201`, import.meta.url)).then((r) => { if (!r.ok) throw new Error(`levels/${id}.json ${r.status}`); return r.json(); }).then((L) => { levelsIn.set(id, L); return L; }).catch((e) => { levels.delete(id); throw e; }));
   return levels.get(id);
 }
 // the list the room screen draws: worlds, their rooms, open or not, best grades
@@ -1132,7 +1132,7 @@ function campaignDone(p, hard, played) {
 // v199: THE CORE got through: its ending (js/ending.js) before anything is said about it, each time. `ending` is the
 // one playing; a press (skipIntro) or its own end hands on to the end screen or the card
 let ending = null, bossFell = null;   // `bossFell`: where the last boss died
-const endsHere = () => !!world?.room && !world.room.today && !world.room.week && world.roomResult?.outcome === 'clear' && !!T.campaign.worlds[world.room.world]?.last;
+const endsHere = () => !!world?.room && !world.room.today && !world.room.week && world.roomResult?.outcome === 'clear' && !!world.room.finale && !!T.campaign.worlds[world.room.world]?.last;
 function startEnding() {
   const B = bossFell?.of === world ? bossFell : { x: 0, z: 0 }, calm = reduceMotion();
   world.bullets.length = 0;
