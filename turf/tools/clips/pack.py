@@ -81,6 +81,9 @@ for id in PEOPLE:
     book = f'{CAST}/drawn/{id}/drawn.json'
     if os.path.exists(book):
         for k, d in json.load(open(book)).items(): row, n = k.split('/'); PEOPLE[id][row][n] = dict(d, flip=False)
+        # "Thrown backwards" is one drawing with two uses: the flinch, and the second beat of a death.
+        for row in ('front', 'rear'):
+            if f'{row}/recoil' in json.load(open(book)): PEOPLE[id][row]['stagger'] = PEOPLE[id][row]['recoil']
 # drawing <- (nearest drawing they have, degrees tipped about the feet; + is forward)
 LEAN = {'run1': ('idle', 9), 'run2': ('idle', 0), 'run3': ('run1', 0), 'run4': ('idle', 0), 'ready': ('idle', 0), 'windup': ('idle', -14), 'contact': ('run1', 16), 'follow': ('contact', 0), 'recover': ('idle', 0),
         'impact': ('idle', -10), 'recoil': ('impact', -8), 'stagger': ('impact', -16), 'buckle': ('stagger', -26), 'down': ('idle', -100)}

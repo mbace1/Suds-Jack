@@ -26,7 +26,7 @@
 
 // The feel spec (MST_PARITY §2.7). Pure and bare-node tested; this file is
 // only the clock that drives it.
-import { tierFor, addTrauma, decayTrauma, shakeAt, punchAt, PUNCH_MS } from './impact.js?v=2';
+import { KILL, tierFor, addTrauma, decayTrauma, shakeAt, punchAt, PUNCH_MS } from './impact.js?v=2';
 import { walkPath, walkMs, alongPath, legsOf, SHOVE_MS, SETTLE } from './stage.js?v=1';
 import { frameAt, clipMs, CONTACT_MS } from './bodies.js?v=1';
 
@@ -377,6 +377,9 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
             text: e.lethal ? e.name.toUpperCase() : String(e.damage),
             kind: e.killed ? 'kill' : 'dmg', startedAt: at, dur: FLOAT_MS,
           });
+          // The shove that put them here gave this death up (below), so the
+          // kill is felt now, where and when they actually fall.
+          if (e.killed) jolt(KILL, { x: e.x, y: e.y });
         });
         if (e.killed) busy.set(e.uid, at + SETTLE.fallen);
       } else if (e.type === 'attack') {
@@ -422,6 +425,21 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
     lastHp.set(u.uid, Math.max(0, was - damage));
   }
 
+  // What a blow of this size does to the view.
+  function jolt(tier, tile) {
+    lastTier = tier;
+    if (reduced) return;
+    // The decay clock STARTS when the trauma does. Without this reset
+    // `traumaAt` is whatever the last frame was, and the loop stops
+    // itself whenever nothing is animating — so after an idle player
+    // turn the very next tick decayed a fresh shake by several seconds
+    // and the board never moved at all. Measured, not reasoned.
+    traumaAt = rawNow();
+    trauma = addTrauma(trauma, tier);
+    if (tier.punch) { punch = tier.punch; punchAt_ = rawNow(); pushAt = tile; }
+    if (tier.freeze) freeze(tier.freeze);
+  }
+
   // Everything one blow does, all of it at the contact.
   function blow(e, { a, t, killed, tier, shoved, ranged, contact, toward }) {
     // The tier is read once, beside the flash and the floater that describe
@@ -433,17 +451,6 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
     if (e.hit) addFx(killed || tier.id === 'heavy' ? 'burst' : 'spark', tile.x, tile.y, dir, contact, killed ? 260 : 190);
     if (killed) addFx('dust', t.x, t.y, 1, contact + 250, 340);
     cue(contact, () => {
-      if (!reduced) {
-        // The decay clock STARTS when the trauma does. Without this reset
-        // `traumaAt` is whatever the last frame was, and the loop stops
-        // itself whenever nothing is animating — so after an idle player
-        // turn the very next tick decayed a fresh shake by several seconds
-        // and the board never moved at all. Measured, not reasoned.
-        traumaAt = rawNow();
-        trauma = addTrauma(trauma, tier);
-        if (tier.punch) { punch = tier.punch; punchAt_ = rawNow(); pushAt = tile; }
-      }
-      lastTier = tier;
       if (e.hit) {
         // Only a landed blow moves the target. A miss animating a flinch
         // would tell the player they were hit when the roll says they were
@@ -458,7 +465,7 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
       floats.push({ gx: tile.x, gy: tile.y, text: !e.hit ? 'MISS' : e.bonus > 0 ? `${e.damage} (+${e.bonus})` : String(e.damage),
         kind: !e.hit ? 'miss' : killed ? 'kill' : 'dmg', startedAt: contact, dur: FLOAT_MS });
       // Last: this stops the clock everything above has just been placed on.
-      if (!reduced && tier.freeze) freeze(tier.freeze);
+      jolt(tier, tile);
     });
   }
 

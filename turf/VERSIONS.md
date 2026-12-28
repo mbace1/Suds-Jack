@@ -22,11 +22,15 @@
 
 **The code is here and the drawings are on order.** Twenty-six people have a
 sheet of fifteen drawings, front and back (`js/bodies.js`,
-`art-src/sprites/bodies/`). One of them, Vex, has every drawing made. Six have
-some. The other nineteen stand well and are tipped about their feet for
-everything else. `art-request/` asks for the missing ones: 131 pictures, Reed
-first as a test.
+`art-src/sprites/bodies/`). Vex has every drawing made. Reed, the test of
+`art-request/`, has his walk, strike and fall and waits for the owner's look.
+Six have some. The other eighteen stand well and are tipped about their feet
+for everything else. The request is 131 pictures, Reed's six among them.
 
+- "Thrown backwards" is one drawing used twice: the flinch and the second beat
+  of a death. `pack.py` had been tipping the first drawing for the second use.
+- A body shoved to its death gets the kill's push and stop when it falls. The
+  shove had given them up and the fall never took them.
 - A step follows its path at a walking pace, a blow gathers before it lands, and
   the number, the sound and the shove wait for the contact (`js/stage.js`).
 - Only a kill moves the camera in now, and toward the body that fell. The gate

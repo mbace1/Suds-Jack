@@ -158,6 +158,33 @@ async function boot(browser, { reduced = false } = {}) {
     });
     await page.close();
 
+    // 2b. Shoved into a stairwell: the shove is a graze, the FALL is the kill.
+    // Splitting the two had dropped the kill's push and hitstop between them.
+    const { page: pit } = await boot(browser);
+    await pit.evaluate(STAGE);
+    await pit.evaluate(() => {
+      const s = __turf.state(), me = s.units.find(u => u.uid === 'p0'), e0 = s.units.find(u => u.uid === 'e0');
+      me.weapon = { ...me.weapon, knockback: 2 }; me.actedMove = true;   // or they step round to a safer side
+      Object.assign(e0, { hp: 60, maxHp: 60 });
+      s.hazards.set('6,4', { id: 'stairwell', name: 'Open stairwell', onEnter: 0, lingers: 0, lethal: true });
+    });
+    await pit.waitForTimeout(400);
+    await pit.locator(`[data-control="unit-${ATTACKER}"]`).click();
+    await pit.waitForTimeout(300);
+    const fell = await pit.evaluate(async () => {
+      let scale = 1, frozen = false; const t0 = performance.now();
+      document.querySelector('#targets button').click();
+      await new Promise(res => { const tick = () => { const i = __turf.anim.impact(); scale = Math.max(scale, i.scale); frozen = frozen || i.frozen;
+        if (performance.now() - t0 < 2400) requestAnimationFrame(tick); else res(); }; requestAnimationFrame(tick); });
+      return { scale, frozen, dead: __turf.state().units.find(u => u.uid === 'e0').hp <= 0 };
+    });
+    check('a body shoved down a stairwell is felt as a kill', () => {
+      assert.ok(fell.dead, 'the staging must kill');
+      assert.ok(fell.scale > 1 + KILL.punch / 6, `peak scale ${fell.scale}`);
+      assert.ok(fell.frozen, 'the hitstop must land');
+    });
+    await pit.close();
+
     // 3. Reduced motion takes all three to zero.
     const { page: quiet, errors: qErr } = await boot(browser, { reduced: true });
     await quiet.evaluate(STAGE);
