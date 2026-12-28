@@ -82,8 +82,13 @@ bang only", which made it a coin flip: a fifth of runs missed the token there an
 got almost nothing. `new Slayer({ seed })` with no rules is the machine as it
 was, coin for coin, and the trailer depends on that.
 
-Open: English only; the fruit machine, the giant ball and a top jackpot are
-pitched and not built. Frame rate on a real phone is unmeasured: the page drops
+**Three games and no others** (owner, 2026-12-28: *"No fruit machines mentioned
+in the plans.. it was pachinko, pajatso, and coin game"*): Pajatso, pachinko, the
+coin pusher. Variety between vaults comes from those three, never from a fourth
+kind of machine.
+
+Open: English only; the later vaults play the same three games on the same
+boards. Frame rate on a real phone is unmeasured: the page drops
 sharpness, then the glow, when frames run long (`?q=low` / `?q=high` pin it).
 
 ## 0. VALOMERKKI: the first slice, on the branch, NOT deployed
