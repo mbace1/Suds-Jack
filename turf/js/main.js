@@ -43,7 +43,7 @@ const levelUpsEl = $('levelUps');
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v46';
+const VERSION = 'v47';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 // The figures' look (render.js FIGURE_LOOKS). `?figures=painted` overrides for
@@ -119,7 +119,10 @@ function soundFor(e, what) {
 // real play rather than leave it as unreachable data. crewProgress is keyed
 // by defId, so a squad with no progress entry yet (sledge/cleaver/rook,
 // gunner/leopard/denny) just starts fresh — no crash, no special-casing.
-const SEQUENCE = ['backlot', 'loading-dock', 'warehouse', 'underpass', 'the-yard', 'the-crossing', 'the-depot'];
+// THE YARD OPENS THE RUN (v47): it is the fight where everybody has their own
+// drawings, and the first fight is the one everybody sees. Its crew is in no
+// other fight and progress is per person, so the move changes no difficulty.
+const SEQUENCE = ['the-yard', 'backlot', 'loading-dock', 'warehouse', 'underpass', 'the-crossing', 'the-depot'];
 let seqIndex = 0;
 
 // GDD.md §5's v1 list, the other half: "XP levels... unlocking small stat

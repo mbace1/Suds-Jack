@@ -18,6 +18,16 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v47 — The Yard first
+
+The Yard opens the run. It is the fight where everybody walks, strikes and falls
+on their own drawings, and it used to be fifth, behind four that mostly do not.
+A loss starts the run again there too.
+
+Nothing else moves. Reed, Vex and Knuckle are in no other fight and progress is
+kept per person, so they arrive exactly as they did before, and every other crew
+still meets its fights in the same order.
+
 ## v46 — everybody in The Yard moves
 
 Walking, striking, flinching and falling are drawings now, on the board's own
