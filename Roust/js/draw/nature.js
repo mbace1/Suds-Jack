@@ -1,9 +1,9 @@
 // Living things around the room: swaying grass, drifting particles, big soft forms, the water slide.
 // All of it is placed by the graphics card and follows the player, so a field never ends.
 import * as THREE from 'three';
-import { GRID } from '../core/land.js?v=6';
-import { PIPE } from '../core/ride.js?v=6';
-import { shared, LAND } from './pen.js?v=6';
+import { GRID } from '../core/land.js?v=7';
+import { PIPE } from '../core/ride.js?v=7';
+import { shared, LAND } from './pen.js?v=7';
 const blank = new THREE.DataTexture(new Uint16Array(1), 1, 1, THREE.RedFormat, THREE.HalfFloatType); blank.needsUpdate = true;
 shared.land.value = blank;
 export function setLand(land) {
@@ -17,7 +17,7 @@ export class Nature {
     this.u = u; const add = (g, m, o) => { const q = new THREE.Mesh(g, m); q.frustumCulled = false; q.renderOrder = o; q.visible = false; scene.add(q); return q; };
     // grass: a dense patch close by, a thin one further out
     const N = few ? 20000 : 52000, g = new THREE.InstancedBufferGeometry(), off = new Float32Array(N * 4); for (let i = 0; i < N; i++) { off[i * 4] = Math.random(); off[i * 4 + 1] = Math.random(); off[i * 4 + 2] = Math.random(); off[i * 4 + 3] = i % 2 ? 30 : 92; }
-    g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -.8, .4, 0, .8, .4, 0, -.45, .75, 0, .45, .75, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5, 4, 5, 6]); g.setAttribute('off', new THREE.InstancedBufferAttribute(off, 4)); g.instanceCount = N;
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -.8, .4, 0, .8, .4, 0, -.45, .75, 0, .45, .75, 0, 0, 1, 0], 3)); g.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5, 4, 5, 6]); g.setAttribute('off', new THREE.InstancedBufferAttribute(off, 4)); g.instanceCount = this.N = N;
     this.grass = add(g, new THREE.ShaderMaterial({ uniforms: u, side: THREE.DoubleSide, vertexShader: PAL + LAND + `uniform vec3 hero; uniform float cover,grow,R,day; attribute vec4 off; varying vec3 vc; ` + WIND + `
       void main(){ float T=off.w,k=position.y; vec2 q=mod(off.xy*T-hero.xz,T)-.5*T; float e=length(q)/(T*.5); vec2 p=hero.xz+q; float G=length(p),born=smoothstep(grow,grow-7.,G),pop=1.+smoothstep(9.,2.,abs(grow-G-5.))*.8;
         float H=cover*(.55+off.z*.75)*smoothstep(1.,.8,e)*born*pop; vec2 a=p-hero.xz; float near=smoothstep(2.4,.3,length(a)); vec2 lean=vec2(.8,.55)*(wind(p)*.55+.35)*H+normalize(a+.001)*near*H*1.1;

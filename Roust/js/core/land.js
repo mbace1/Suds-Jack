@@ -21,7 +21,14 @@ export const LANDS = {
   // The back of something enormous: tail behind (+z), shoulders, then a neck ahead. The world is far below.
   giant: { style: 'crystal', cover: 0.3, motes: 2, form: 5, h: c => { const z = c.z, e = Math.hypot(c.x / 16, z / 43), top = 13 * Math.exp(-(((z + 10) / 13) ** 2)) + 5.5 * Math.exp(-(((z - 17) / 9) ** 2)) - 5.5 * (c.x / 16) ** 2 + c.n(c.x / 5, z / 5) * 0.9 - 3 * step(24, 42, z); return mix(top, -46 + c.n(c.x / 20, z / 20) * 5, step(1, 1.5, e)); } },
 };
-export const PLACES = ['dunes', 'hills', 'crater', 'summit', 'canyon', 'terraces', 'sea', 'flat'];
+// Lands of the deeper acts, kept after the big moments because the drawing knows the first ones by number.
+Object.assign(LANDS, {
+  columns: { style: 'rock', cover: 0, motes: 3, form: 2, h: c => { const s = 2.1, j = Math.round(c.z / (s * 0.866)), i = Math.round(c.x / s - (j & 1) * 0.5), X = (i + (j & 1) * 0.5) * s, Z = j * s * 0.866, r = Math.hypot(X, Z), v = c.n(X / 9, Z / 9) * 3.4 + c.n(X / 2 + 7, Z / 2) * 0.9; return Math.round(v / 0.85) * 0.85 + step(c.R + 1, c.R + 26, r) * Math.round(c.n(X / 5 + 3, Z / 5) * 16) * 1.3; } },
+  swell: { style: 'crystal', cover: 0, motes: 5, form: 0, h: c => { const u = c.r * 0.34 + c.n(c.x / 12, c.z / 12) * 3 + c.q * 6, w = (0.5 + 0.5 * Math.sin(u)) ** 1.6; return w * mix(2.5, 10, step(c.R, c.R + 40, c.r)) * step(0, 7, c.r); } },
+  spires: { style: 'crystal', cover: 0.16, motes: 4, form: 2, h: c => c.n(c.x / 10, c.z / 10) * 2 + step(c.R + 1, c.R + 9, c.r) * c.n(c.x / 3.6, c.z / 3.6) ** 5 * 44 },
+  ribs: { style: 'ruin', cover: 0, motes: 3, form: 1, h: c => { const u = c.x * Math.cos(c.a) + c.z * Math.sin(c.a), v = c.z * Math.cos(c.a) - c.x * Math.sin(c.a), k = Math.abs(Math.cos(u * 0.27)) ** 9, side = Math.abs(v); return k * (step(4, 20, side) * 2.1 + step(c.R, c.R + 24, side) * 17) + c.n(c.x / 14, c.z / 14) * 1.1 + step(3, 0, side) * 0.7; } },
+});
+export const PLACES = ['dunes', 'hills', 'crater', 'summit', 'canyon', 'terraces', 'sea', 'flat', 'columns', 'swell', 'spires', 'ribs'];
 export class Land {
   constructor(kind, seed, R) {
     this.kind = kind; this.seed = seed; this.R = R; Object.assign(this, LANDS[kind]); this.flat = !this.h; this.index = Object.keys(LANDS).indexOf(kind); this.grid = null; if (this.flat) return;

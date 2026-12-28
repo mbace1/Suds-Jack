@@ -1,9 +1,9 @@
 // Ronnie's bird, and the gear both of them wear. It hatches plain and small. Every pill of the run
 // pushes it further: first a coloured feather, then a longer neck and a crest, in the end more legs,
 // more wings or a second head, depending on what Ronnie has turned into.
-import { WHITE, DIM, BLACK, hash, hueTones } from './pen.js?v=6';
-import { frame, knee, GROW } from './figures.js?v=6';
-import { FAMILIES } from '../content/effects.js?v=6';
+import { WHITE, DIM, BLACK, hash, hueTones } from './pen.js?v=7';
+import { frame, knee, GROW } from './figures.js?v=7';
+import { FAMILIES } from '../content/effects.js?v=7';
 const S = Math.sin, C = Math.cos, mix = (a, b, t) => a + (b - a) * t, mixc = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), scale = (c, k) => c.map(v => v * k);
 export const SEAT = 0.95;
 // 0 when it hatches, near 1 after a dozen pills. Everything about its shape hangs on this.
@@ -11,7 +11,7 @@ export const wild = sim => 1 - Math.exp(-(sim.taken.length + Object.keys(sim.gea
 export function drawBird(pen, sim, t, o = {}) {
   const p = sim.p, b = sim.bird || { flap: 0 }, fly = !!sim.ride?.fly, k = o.k ?? wild(sim), forms = sim.forms, has = f => forms.includes(f), x = o.x ?? p.x, y = o.y ?? p.y, z = o.z ?? p.z, yaw = o.yaw ?? p.face, sp = o.speed ?? Math.hypot(p.vx, p.vz), run = Math.min(1, sp / 9), ph = (o.stride ?? p.stride) * 1.15, air = fly || (o.air ?? (!p.ground && !(p.dash > 0))), dash = !o.x && p.dash > 0;
   b.open = mix(b.open ?? 0, fly ? 1 : air ? 0.9 : dash ? 0.5 : 0.1, 0.18); b.flap = Math.max(0, (b.flap || 0) - 0.06); b.peck = Math.max(0, (b.peck || 0) - 0.016); const beat = fly ? S(t * (sim.ride.flapT > 0 ? 16 : 5)) * (0.35 + (sim.ride.flapT || 0) * 0.6) : b.flap > 0 ? S(b.flap * 9) * 1.1 : S(t * 3) * 0.06;
-  const own = sim.taken.length ? sim.taken.map(q => hueTones(q.hue ?? 48)) : [[WHITE, WHITE, DIM]], pick = i => own[i % own.length], form = forms.at(-1), fh = form ? (FAMILIES[form].hue[0] + FAMILIES[form].hue[1]) / 2 : null, skin = form ? hueTones(fh).map(c => scale(c, 0.55)) : sim.taken.length > 5 ? own.at(-1).map(c => scale(c, 0.28)) : [BLACK, BLACK, BLACK], ink = p.hurtT > 0 && !o.x ? [1, 0.18, 0.56] : sim.taken.length ? mixc(WHITE, own.at(-1)[1], 0.25 + k * 0.5) : WHITE;
+  const own = sim.taken.length ? sim.taken.map(q => hueTones(q.hue ?? 48)) : [[WHITE, WHITE, DIM]], pick = i => own[i % own.length], form = forms.at(-1), fh = form ? (FAMILIES[form].hue[0] + FAMILIES[form].hue[1]) / 2 : null, skin = sim.skin ? sim.skin : form ? hueTones(fh).map(c => scale(c, 0.55)) : sim.taken.length > 5 ? own.at(-1).map(c => scale(c, 0.28)) : [BLACK, BLACK, BLACK], ink = sim.ink3 ? sim.ink3 : p.hurtT > 0 && !o.x ? [1, 0.18, 0.56] : sim.taken.length ? mixc(WHITE, own.at(-1)[1], 0.25 + k * 0.5) : WHITE;
   if (p.iframe > 0.05 && !dash && p.hurtT <= 0 && !o.x && !fly && Math.floor(t * 18) % 2) return;
   const size = (o.size ?? sim.m.size) * (0.92 + k * 0.2), bob = air ? 0 : Math.abs(S(ph)) * 0.09 * run, roll = fly ? -sim.ride.v * 0.05 + (sim.ride.roll > 0 ? S(sim.ride.roll * 6.283) * 1.2 : 0) : 0, at = frame({ x, y, z }, yaw, { lean: dash ? 0.25 : 0.05 + run * 0.07, roll, y: bob }); pen.scaled(x, y, z, size);
   // body: an egg on its side

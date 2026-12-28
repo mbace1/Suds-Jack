@@ -1,6 +1,6 @@
 // Flying between floors: the same idea as the slide, but open air. s is metres along the way,
 // u is metres to the right, y is metres up. Storm clouds knock drops loose; nothing here can kill.
-import { Ride } from './ride.js?v=6';
+import { Ride } from './ride.js?v=7';
 export const FLY = { speed: 25, push: 5, boost: 20, steer: 46, climb: 34, flap: 7.5, drag: 2.7, sink: 5, wide: 10, low: -5, high: 8 };
 export class Flight extends Ride {
   constructor(r, len = 460) {

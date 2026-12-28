@@ -1,13 +1,13 @@
 // The space around the drawing: sky, glossy floor with paint and ripples, and the light pass.
 // Everything here is quiet at amp 0 and driven by the colours the player has taken.
 import * as THREE from 'three';
-import { shared, LAND } from './pen.js?v=6';
-import { Land } from '../core/land.js?v=6';
-import { Nature, setLand } from './nature.js?v=6';
+import { shared, LAND } from './pen.js?v=7';
+import { Land } from '../core/land.js?v=7';
+import { Nature, setLand } from './nature.js?v=7';
 const N = 6, PAINT_R = 34,  vecs = () => Array.from({ length: N }, () => new THREE.Vector3(1, 1, 1));
 export class Stage {
   constructor(renderer, scene, calm, few) {
-    this.r = renderer; this.calm = calm; this.u = { ...shared, pal: { value: vecs() }, pn: { value: 0 }, hero: { value: new THREE.Vector3() }, rip: { value: Array.from({ length: N }, () => new THREE.Vector4(0, 0, 99, 0)) }, ripc: { value: vecs() }, R: { value: 25 }, sides: { value: 0 }, grid: { value: 0 }, kind: { value: 0 }, cover: { value: 0 }, motes: { value: 0 }, form: { value: 0 }, grow: { value: 999 }, day: { value: 0 }, mood: { value: 0 }, look: { value: 0 }, rs: { value: -99 } }; this.ri = 0;
+    this.r = renderer; this.calm = calm; this.few = few; this.u = { ...shared, pal: { value: vecs() }, pn: { value: 0 }, hero: { value: new THREE.Vector3() }, rip: { value: Array.from({ length: N }, () => new THREE.Vector4(0, 0, 99, 0)) }, ripc: { value: vecs() }, R: { value: 25 }, sides: { value: 0 }, grid: { value: 0 }, kind: { value: 0 }, cover: { value: 0 }, motes: { value: 0 }, form: { value: 0 }, grow: { value: 999 }, day: { value: 0 }, mood: { value: 0 }, look: { value: 0 }, rs: { value: -99 } }; this.ri = 0;
     const PAL = `uniform vec3 pal[${N}]; uniform float pn,t,amp; vec3 pick(float x){ if(pn<.5)return vec3(1.); float q=mod(x,1.)*pn,i=floor(q),f=smoothstep(.2,.8,q-i); vec3 a=pal[0],b=pal[0]; for(int k=0;k<${N};k++){ if(float(k)==i)a=pal[k]; if(float(k)==mod(i+1.,pn))b=pal[k]; } return mix(a,b,f)*(1.-2.8*f*(1.-f)); }`; // dips dark between colours: a straight blend of red and purple would read as danger pink
     // sky: black, one hairline of light on the horizon, one ring. Pills set it moving.
     const sky = new THREE.Mesh(new THREE.SphereGeometry(140, 32, 20), new THREE.ShaderMaterial({ uniforms: this.u, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d; void main(){d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -34,9 +34,9 @@ export class Stage {
         if(kind>6.5&&kind<7.5){ float low=smoothstep(.12,.0,hh); vec2 q=p*.7; float s1=sin(q.x*1.3+t*.9+sin(q.y*1.7-t*.6)*1.4)+sin(q.y*1.1-t*.7+sin(q.x*.9+t*.4)*1.7); float gl=smoothstep(.13+fwidth(s1),.0,abs(s1)); b=mix(b,tone*.07+alt*gl*(.16+.4*A)*smoothstep(60.,12.,dist)+c*.0,low); float sh=smoothstep(.1,.0,abs(hh-.14-.05*sin(t*1.3+l)))*.5; b+=vec3(.6,.7,.75)*sh; }
         if(kind<1.5){ float rp=sin(dot(p,vec2(2.2,1.4))+sin(p.y*.7)*1.6+hh*5.); b+=tone*smoothstep(.75,1.,rp)*.10*smoothstep(26.,6.,dist); }
         if(kind>8.5&&kind<9.5){ float w=max(0.,dot(n,normalize(vec3(-.35,.75,.5)))); b=mix(vec3(.20,.15,.42),vec3(.86,.70,.68),smoothstep(.45,1.,w)*.6+smoothstep(6.,18.,hh)*.4); b+=vec3(.9,.40,.30)*pow(1.-abs(n.y),2.)*.2; c=vec3(0.); }
-        if(kind>9.5&&hh<-24.){ vec2 q=p-vec2(0.,t*5.5); float g=sin(q.x*.05+sin(q.y*.04)*1.7)*2.+sin(q.y*.07+sin(q.x*.06)*1.3)*2.+sin(q.x*.17+q.y*.13)*.6,gw=fwidth(g*1.6)+.001; vec3 k=pick(g*.09+.1); b=k*(.10+.05*g*.2)+k*smoothstep(gw*1.6+.03,0.,abs(fract(g*1.6)-.5)-.44+.44)*.35; b+=k*smoothstep(.2,0.,abs(sin(q.x*.03+cos(q.y*.025)*2.))-.02)*.5; c=vec3(0.); }
+        if(kind>9.5&&kind<10.5&&hh<-24.){ vec2 q=p-vec2(0.,t*5.5); float g=sin(q.x*.05+sin(q.y*.04)*1.7)*2.+sin(q.y*.07+sin(q.x*.06)*1.3)*2.+sin(q.x*.17+q.y*.13)*.6,gw=fwidth(g*1.6)+.001; vec3 k=pick(g*.09+.1); b=k*(.10+.05*g*.2)+k*smoothstep(gw*1.6+.03,0.,abs(fract(g*1.6)-.5)-.44+.44)*.35; b+=k*smoothstep(.2,0.,abs(sin(q.x*.03+cos(q.y*.025)*2.))-.02)*.5; c=vec3(0.); }
         float edge=smoothstep(3.5,0.,abs(l-grow))*step(l,grow+2.); b+=mix(tone,vec3(1.),.5)*edge*.9; b/=max(1.,max(b.r,max(b.g,b.b))/(kind>8.5&&kind<9.5?.94:.6));
-        vec3 fog=mix(vec3(.03,.032,.04)+tone*.05*A*on,mood<.5?vec3(.62,.38,.24):mood<1.5?vec3(.62,.40,.34):vec3(.70,.42,.52),day); gl_FragColor=vec4(mix(b+c*(1.-.5*min(1.,max(b.r,max(b.g,b.b)))),fog,max(smoothstep(45.,128.,dist),kind>9.5&&hh<-20.?smoothstep(52.,92.,l):0.)),1.); }` })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; floor.renderOrder = 2; floor.frustumCulled = false; scene.add(floor); this.floor = floor; this.nature = new Nature(scene, this.u, PAL, few);
+        vec3 fog=mix(vec3(.03,.032,.04)+tone*.05*A*on,mood<.5?vec3(.62,.38,.24):mood<1.5?vec3(.62,.40,.34):vec3(.70,.42,.52),day); gl_FragColor=vec4(mix(b+c*(1.-.5*min(1.,max(b.r,max(b.g,b.b)))),fog,max(smoothstep(45.,128.,dist),kind>9.5&&kind<10.5&&hh<-20.?smoothstep(52.,92.,l):0.)),1.); }` })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.012; floor.renderOrder = 2; floor.frustumCulled = false; scene.add(floor); this.floor = floor; this.nature = new Nature(scene, this.u, PAL, few);
     // light pass
     const quad = new THREE.PlaneGeometry(2, 2), mk = (f, u) => new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: f });
     this.ps = new THREE.Scene(); this.pq = new THREE.Mesh(quad); this.pq.frustumCulled = false; this.ps.add(this.pq); this.pc = new THREE.Camera(); const tx = () => ({ value: null });
@@ -66,11 +66,12 @@ export class Stage {
   room(sim) { const q = sim.taken.filter(v => v.scopes.includes('room')).at(-1); this.u.R.value = sim.room.radius; const n = (q?.seed || 0) + (sim.floor ? sim.floor.n - 1 : 0), special = { treasure: 2, shop: 1, secret: 3, boss: 2 }[sim.here?.type]; this.u.sides.value = [0, 3, 4, 5, 6, 8][n % 6]; this.u.grid.value = special ?? n % 5; this.setting(sim); }
   size(w, h) {
     for (const k of ['rt', 'h1', 'h2', 'q1', 'q2', 'e1', 'e2']) this[k]?.dispose(); const rt = (s, o = {}) => new THREE.WebGLRenderTarget(Math.max(2, w / s | 0), Math.max(2, h / s | 0), { depthBuffer: false, ...o });
-    this.rt = rt(1, { depthBuffer: true, samples: 4 }); this.h1 = rt(4); this.h2 = rt(4); this.q1 = rt(12); this.q2 = rt(12); this.e1 = rt(3); this.e2 = rt(3);
+    this.rt = rt(1, { depthBuffer: true, samples: this.few ? 2 : 4 }); this.h1 = rt(4); this.h2 = rt(4); this.q1 = rt(12); this.q2 = rt(12); this.e1 = rt(3); this.e2 = rt(3);
   }
   pass(m, to, set = {}) { for (const k in set) m.uniforms[k].value = set[k]; this.pq.material = m; this.r.setRenderTarget(to); this.r.render(this.ps, this.pc); }
+  // A slow device gives up the horizon shapes first, then grass.
   render(scene, camera, dt, { slow = 0, hit = 0, centre = null } = {}) {
-    for (const r of this.u.rip.value) r.z += dt; this.u.grow.value += dt * (6 + this.u.grow.value * 0.75); const H = this.u.hero.value; this.floor.position.set(Math.round(H.x / 2.6) * 2.6, 0.012, Math.round(H.z / 2.6) * 2.6); this.u.day.value += ((this.dawn || 0) - this.u.day.value) * Math.min(1, dt * 1.1); if (!this.dawn && this.u.day.value > 0.3) this.u.day.value = 0; if (this.quality < 0.6) this.nature.forms.visible = false; this.sky.position.copy(camera.position); const B = this.blur, d = B.uniforms.d.value, w = this.rt.width, h = this.rt.height;
+    for (const r of this.u.rip.value) r.z += dt; this.u.grow.value += dt * (6 + this.u.grow.value * 0.75); const H = this.u.hero.value; this.floor.position.set(Math.round(H.x / 2.6) * 2.6, 0.012, Math.round(H.z / 2.6) * 2.6); this.u.day.value += ((this.dawn || 0) - this.u.day.value) * Math.min(1, dt * 1.1); if (!this.dawn && this.u.day.value > 0.3) this.u.day.value = 0; if (this.quality < (this.few ? 0.9 : 0.6)) this.nature.forms.visible = false; this.nature.grass.geometry.instanceCount = Math.floor(this.nature.N * Math.min(1, this.quality || 1)); this.sky.position.copy(camera.position); const B = this.blur, d = B.uniforms.d.value, w = this.rt.width, h = this.rt.height;
     this.r.setRenderTarget(this.rt); this.r.render(scene, camera); this.pass(this.bright, this.h1, { a: this.rt.texture });
     const bl = (src, x, y, s) => { d.set(s / w, 0); this.pass(B, x, { a: src.texture }); d.set(0, s / h); this.pass(B, y, { a: x.texture }); }; bl(this.h1, this.h2, this.h1, 4); bl(this.h1, this.q2, this.q1, 12); bl(this.q1, this.q2, this.q1, 24);
     if (!this.calm && shared.amp.value > 0.01) { if (centre) this.echo.uniforms.c.value.copy(centre); this.pass(this.echo, this.e2, { a: this.h1.texture, b: this.e1.texture }); [this.e1, this.e2] = [this.e2, this.e1]; }
