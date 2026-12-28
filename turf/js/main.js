@@ -43,7 +43,7 @@ const levelUpsEl = $('levelUps');
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v45';
+const VERSION = 'v46';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 // The figures' look (render.js FIGURE_LOOKS). `?figures=painted` overrides for

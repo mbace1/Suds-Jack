@@ -18,9 +18,19 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
-## Next, not released: the fighters move
+## v46 — everybody in The Yard moves
 
-**The code is here and the drawings are on order.** Twenty-six people have a
+Walking, striking, flinching and falling are drawings now, on the board's own
+diagonals, and a fight opens with all of it in view.
+
+- **Every rival is on screen when a fight opens**, on a phone either way up, a
+  tablet and a desktop. A phone used to open on the crew with up to five rivals
+  off the edge. A zoom the player has set is still theirs.
+- **People open facing whoever they are there to fight**, not the camera.
+- **A phone held sideways has its controls beside the board.** Under it they left
+  the board a third of the screen.
+
+**The drawings.** Twenty-six people have a
 sheet of fifteen drawings, front and back (`js/bodies.js`,
 `art-src/sprites/bodies/`). Vex has every drawing made. Reed, Knuckle, Smoke,
 Milo, Duffy, Spike and Chain have their walk, strike and fall from

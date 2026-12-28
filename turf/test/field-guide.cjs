@@ -3,7 +3,22 @@ const assert = require('node:assert/strict');
 (async () => {
  const browser = await chromium.launch({headless:true, ...(process.env.BROWSER_PATH ? {executablePath:process.env.BROWSER_PATH} : {})});
  try {
-  for (const touch of [false,true]) {
+  // v46: a fight opens with every rival on screen. A pip is somebody off the
+  // edge, so on every fight and every screen there must be none.
+  await Promise.all([[390,844],[844,390],[820,1180],[1280,800]].map(async ([width,height])=>{
+   const page=await browser.newPage({viewport:{width,height},hasTouch:width<900,isMobile:width<900});
+   await page.goto((process.env.TURF_BASE_URL || 'http://127.0.0.1:8767') + '/turf/');
+   for (let i=0;i<7;i++) {
+    if (i) await page.reload();
+    await page.locator('#titleStart:not([disabled])').waitFor();
+    await page.evaluate(n=>window.__turf.setSequenceIndex(n),i);
+    await page.locator('#titleStart').click();
+    await page.locator('#title').waitFor({state:'hidden'}); await page.waitForTimeout(250);
+    assert.equal(await page.locator('#offscreen .pip').count(),0,`${width}x${height}, fight ${i+1}: somebody starts off screen`);
+   }
+   await page.close();
+  }));
+ for (const touch of [false,true]) {
    const page = await browser.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:800},hasTouch:touch,isMobile:touch});
    const errors=[]; page.on('pageerror', e=>errors.push(e.message));
    await page.goto((process.env.TURF_BASE_URL || 'http://127.0.0.1:8767') + '/turf/');
