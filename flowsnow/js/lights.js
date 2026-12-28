@@ -46,7 +46,7 @@ export function lightAt(i) {
   return { x, z, y: height(x, z) + 1.25 + lift, note: i % BAR };
 }
 
-const lampVert = /* glsl */`
+export const lampVert = /* glsl */`
   attribute vec2 aLamp;                     // size in metres, phase
   uniform vec3 uCam; uniform float uFogDensity, uScale, uTime;
   varying float vFog; varying float vPh;
@@ -61,7 +61,7 @@ const lampVert = /* glsl */`
     if (gl_PointSize < 5.0 && aLamp.x > 0.0) gl_PointSize = 5.0;
     gl_Position = projectionMatrix * mv;
   }`;
-const lampFrag = /* glsl */`
+export const lampFrag = /* glsl */`
   uniform vec3 uFog; uniform float uTime;
   varying float vFog; varying float vPh;
   void main() {

@@ -160,6 +160,8 @@ function forwardOn(yaw, n, out) {
 const F = [0, 0, -1], R = [1, 0, 0];
 
 // input: { lean: -1..1, tuck: 0..1, brake: 0..1, jump: bool (an edge), grab: bool }
+// input.stick (2.0 only): extra m/s^2 the legs can follow the ground down by, so a
+// rider going light over a crest stays on the snow. Absent, nothing changes.
 // events: { land(impact, air, spin), tumble(), pop(), kicker() } — all optional
 export function stepRider(s, input, dt, t, ev = {}) {
   // the pack's window follows the rider from HERE rather than from the frame
@@ -210,6 +212,7 @@ export function stepRider(s, input, dt, t, ev = {}) {
     if (speed < PUSH_UNDER && control && brake < 0.5) {
       // toward the valley floor a little way down, laid into the slope
       let px = t.lineX ? clamp((t.lineX(s.z - 14) - s.x) / 14, -0.8, 0.8) : 0, pz = -1;
+      if (px * n[0] < 0) px = 0;           // never across a slope that is pulling the other way: that stalls
       const pl = Math.hypot(px, pz); px /= pl; pz /= pl;
       const pd = px * n[0] + pz * n[2], k = (PUSH + G * Math.max(0, -pd)) * (1 - speed / PUSH_UNDER) * dt;
       s.vx += (px - pd * n[0]) * k; s.vy += -pd * n[1] * k; s.vz += (pz - pd * n[2]) * k;
@@ -402,7 +405,7 @@ export function stepRider(s, input, dt, t, ev = {}) {
     s.x = x1; s.z = z1;
     // the ground has to drop away by more than a free body would fall in the
     // same step; the small constant is there for float noise, not for feel
-    if (s.grounded && ride1 < yStraight - 0.5 * G * dt * dt - 0.003 && speed > 3) {
+    if (s.grounded && ride1 < yStraight - 0.5 * (G + (input.stick ?? 0)) * dt * dt - 0.003 && speed > 3) {
       // the terrain dropped away faster than gravity: airborne, and again the
       // board leaves its trench rather than dragging it into the air
       s.grounded = false; s.air = 0; s.spin = 0;

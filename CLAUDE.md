@@ -2132,6 +2132,22 @@ nobody has ever played the branch's v9. `VERSIONS.md` keeps both histories.
   `particles.js`): `height()` is 3 us and there are two thousand of them.
 **v10 is authored and NOT deployed.** `flowsnow/TWO.md` is the 2.0 design and
 `flowsnow/two/` its 600 m slice, unlinked, for the owner to play and judge.
+**The slice, `two/`** (2026-12-28) borrows `../js` for the board model, the sky
+and the spray, so a deploy of it needs those files at v10 beside it, not v8's.
+- **One height grid, two readers.** The mountain is baked to a 1 m grid and
+  sampled by the same cubic B-spline in JS and in the vertex shader, so the board
+  and the drawn snow cannot disagree. `deform.js` is a wrapping 512² field at
+  0.1 m, and only its dirty rectangles are uploaded.
+- **The pump is work, not a bonus**: legs extending against curvature. `core.mjs`
+  asserts good hands beat none, holding is worth nothing, and the window is wide
+  enough for a thumb. If a change breaks that, the change is wrong.
+- **The bank is laid along the length of a cut, never round its ends**, or every
+  step leaves a crescent. It is dug from the nose, or the board is under the snow
+  it has yet to move.
+- **`test/pilot.mjs` is the one rider** the gates and the capture scripts share. A
+  pilot that looks too near ahead weaves, misses lanterns and reads as a
+  level-design fault.
+- Never measured: a real phone's frame rate, a real thumb, and the sound.
 **The deploy is a button** (see the arcade section: `scripts/deploy-game.mjs`,
 `flowsnow-deploy.yml`), which GitHub only shows once the workflow is on `main`.
 It has not been rehearsed against v8's site.
@@ -3409,6 +3425,8 @@ flowsnow/       # Flowsnow — snowboarding: Journey's look, Shredders' hands, s
     core.mjs    # bare node: the terrain, the board model, the snow, the tokens
     smoke.cjs   # a browser: the INTERFACE — a tap starts a ride, the HUD, the recap
     playthrough.cjs # a browser: the MOUNTAIN — all 2,400 m of it, ridden and timed
+  TWO.md        # the 2.0 design, for the owner to approve, change or drop
+  two/          # its 600 m slice: unlinked, own index.html, js/ and test/
 sudz/           # Suds Jack — active Horizon Mesh canvas score attack
   game.js       #   lanes, terrain, director, collisions, score and render
   test/core.mjs #   bare-Node core-loop gate

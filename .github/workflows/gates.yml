@@ -638,7 +638,7 @@ jobs:
 
   flowsnow:
     name: flowsnow
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # pinned: ubuntu-latest became 26.04, which the pinned Playwright cannot install chromium on
     steps:
       - uses: actions/checkout@v4
 
@@ -671,6 +671,16 @@ jobs:
 
       - name: the whole mountain, ridden
         run: node flowsnow/test/playthrough.cjs
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
+
+      # The 2.0 slice (flowsnow/two/, unlinked). core.mjs holds the one claim it
+      # exists to test: good hands beat no hands.
+      - name: the 2.0 slice, its numbers
+        run: node flowsnow/two/test/core.mjs
+
+      - name: the 2.0 slice, in a browser
+        run: node flowsnow/two/test/smoke.cjs
         env:
           NODE_PATH: ${{ github.workspace }}/node_modules
 

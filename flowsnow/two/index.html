@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="robots" content="noindex">
+  <title>Flowsnow 2.0 — the first 600 metres</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { background: #1c2450; overflow: hidden; touch-action: none; height: 100%; }
+    #game { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+    .ui { font-family: Georgia, 'Times New Roman', 'Noto Serif', serif; color: #fff1de; user-select: none; -webkit-user-select: none; text-shadow: 0 1px 3px rgba(20, 16, 50, .7), 0 0 18px rgba(20, 16, 50, .45); }
+    .panel { position: fixed; inset: 0; z-index: 20; pointer-events: none; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 11vh 24px calc(8vh + env(safe-area-inset-bottom)); }
+    .panel[hidden], #carry[hidden] { display: none; }
+    h1 { font-weight: normal; font-size: clamp(38px, 8.6vw, 84px); letter-spacing: .2em; text-indent: .2em; line-height: 1; }
+    .sub { margin-top: 12px; font-size: clamp(15px, 2.4vw, 20px); letter-spacing: .26em; text-indent: .26em; }
+    .press { margin-top: auto; font-size: 20px; letter-spacing: .2em; text-indent: .2em; }
+    .how { margin-top: 14px; font-size: 15px; line-height: 1.7; max-width: 520px; padding: 8px 20px; border-radius: 14px; background: rgba(20, 18, 52, .5); }
+    #carry { position: fixed; z-index: 10; top: calc(16px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; font-size: 30px; pointer-events: none; }
+    #carry i { display: inline-block; width: 13px; height: 18px; margin-right: 10px; border-radius: 4px; background: #ff9a3c; box-shadow: 0 0 14px #ff8a2a; vertical-align: -1px; }
+    #say { position: fixed; z-index: 11; left: 0; right: 0; top: 21%; text-align: center; pointer-events: none; font-size: clamp(20px, 4.6vw, 30px); letter-spacing: .06em; padding: 0 20px; opacity: 0; transition: opacity .25s; }
+    #done { padding-top: 9vh; }
+    #done .big { font-size: clamp(26px, 5vw, 42px); }
+    #done .small { margin-top: 10px; font-size: 16px; line-height: 1.6; }
+    #done button { pointer-events: auto; margin-top: auto; min-height: 52px; min-width: 210px; padding: 10px 28px; border-radius: 30px; border: 1px solid rgba(255, 241, 222, .8); background: rgba(20, 18, 52, .55); font-size: 18px; letter-spacing: .12em; cursor: pointer; }
+    #done button:focus-visible { outline: 3px solid #ff9a3c; }
+    #fps { position: fixed; z-index: 12; right: 12px; bottom: 10px; font-size: 12px; opacity: .85; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="carry" class="ui" hidden><i></i><span id="count">0</span></div>
+  <div id="say" class="ui" role="status"></div>
+  <div id="title" class="panel ui"><h1>FLOWSNOW</h1><div class="sub" id="sub"></div><div class="press" id="press"></div><div class="how" id="how"></div></div>
+  <div id="done" class="panel ui" hidden><div class="big" id="lit"></div><div class="small" id="facts"></div><button class="ui" id="again" type="button"></button></div>
+  <div id="fps" class="ui"></div>
+  <script type="importmap">{ "imports": { "three": "../vendor/three.module.min.js" } }</script>
+  <script type="module" src="js/main.js?v=1"></script>
+  <script type="module" src="../../hub/shell.js?v=43"></script>
+</body>
+</html>

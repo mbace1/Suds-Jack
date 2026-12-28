@@ -27,7 +27,7 @@ export function makeUniforms() {
   };
 }
 
-const FOG = /* glsl */`
+export const FOG = /* glsl */`
   float fogAt(vec3 w) {
     float d = length(uCam - w);
     return 1.0 - exp(-uFogDensity * uFogDensity * d * d);
@@ -39,7 +39,7 @@ const FOG = /* glsl */`
 // off the azimuth, the far one all but dissolved in the haze, the near one a
 // shade darker — so the frame has a scale beyond the gully wall, and a far slope
 // fogs into the range that is actually behind it rather than into a flat band
-const SKY = /* glsl */`
+export const SKY = /* glsl */`
   float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
     return mix(hash21(vec2(i, 3.7)), hash21(vec2(i + 1.0, 3.7)), f); }
   float ridge(float az, float seed, float f) {
@@ -68,13 +68,13 @@ const SKY = /* glsl */`
 // These shaders write straight to the screen: no tone mapping reaches them, so
 // anything over 1 simply clips, and at noon most of the couloir did - a white
 // sheet with no snow in it. Straight below 0.72, and above that it leans over.
-const SHOULDER = /* glsl */`
+export const SHOULDER = /* glsl */`
   vec3 shoulder(vec3 c) {
     vec3 hi = 0.72 + 0.26 * (1.0 - exp(-(c - 0.72) / 0.26));
     return mix(c, hi, step(0.72, c));
   }
 `;
-const HASH = /* glsl */`
+export const HASH = /* glsl */`
   float hash21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 `;
 
