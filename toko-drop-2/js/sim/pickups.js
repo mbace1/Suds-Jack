@@ -30,10 +30,10 @@
 // from its seed, and a pickup roll never shifts the wave's schedule: the
 // director's w.rng stays in lockstep with 1.x's own source
 // (test/director.mjs's oracle neutralises exactly these draws).
-import { TUNING } from '../tuning.js?v=202';
-import { makeRng } from './rng.js?v=202';
-import { equipWeapon, grantInvincibility, grantRapid } from './hero.js?v=202';
-import * as posts from './posts.js?v=202';
+import { TUNING } from '../tuning.js?v=203';
+import { makeRng } from './rng.js?v=203';
+import { equipWeapon, grantInvincibility, grantRapid } from './hero.js?v=203';
+import * as posts from './posts.js?v=203';
 
 const T = TUNING, P = T.pickups, H = T.hero, G = P.gate, C = P.convoy, B = P.bounty, FAM = G.family;
 
@@ -476,7 +476,7 @@ function zap(w, g, e, api) {
   e.hitAt = { x: ix, z: iz, by: 'env', tick: w.tick };
   e.hp -= G.zap.damage; e.flash = T.gel.flash; e.sqV += T.gel.sq.hit;
   w.events.push({ type: 'hit', x: ix, z: iz, id: e.id, kind: e.kind, by: 'gate' });
-  if (e.hp <= 0) api.kill(w, e, 'env');
+  if (e.hp <= 0) { e.zapped = true; api.kill(w, e, 'env'); }   // v203: a gate's own kill (a LURE room may count only these)
 }
 
 // collection (main.js:11238-11299): the hero's centre within 0.8 + 0.5 of it

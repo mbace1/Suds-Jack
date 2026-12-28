@@ -39,6 +39,8 @@
 //   "rule": null | "current" | …   the room's own rule instead of its world's
 //   "arena": { …, "tide": { "in", "back", "min" } }   v201: the walls creep `in` of the floor a second, and every body
 //                                  put down pushes them `back` × TUNING.campaign.tide.big[size]; never under `min`
+//           { "type": "hunt", "kinds": ["spittor", "fanner"] }   v203: every one of several kinds
+//           { "type": "lure", "need", "by": "gates" }   v203: only what a gate's beam takes counts
 //           { "type": "demolish" } + "nests", { "type": "lure", "need" } + "floor"   v202: sim/nests.js, sim/traps.js
 //   arena shapes may MOVE ("orbit", "pulse": sim/shape.js levelShape at a time)
 //   "tiers": { "S", "A", "B", "source" }   the graded number's bounds (from bot play)
@@ -47,13 +49,13 @@
 //   chStep   { what, n, of }   progress the HUD reads: a gate, a lit body, an orb
 //   heart    { hp, x, z }      the heart was hurt
 // Pure: no DOM, no clock, w.rng only.
-import { TUNING } from '../tuning.js?v=202';
-import * as nests from './nests.js?v=202';
-import * as traps from './traps.js?v=202';
-import { levelShape, levelMoves, KIND } from './shape.js?v=202';
-import * as pickups from './pickups.js?v=202';
-import * as rules from './rules.js?v=202';
-import * as heat from './heat.js?v=202';
+import { TUNING } from '../tuning.js?v=203';
+import * as nests from './nests.js?v=203';
+import * as traps from './traps.js?v=203';
+import { levelShape, levelMoves, KIND } from './shape.js?v=203';
+import * as pickups from './pickups.js?v=203';
+import * as rules from './rules.js?v=203';
+import * as heat from './heat.js?v=203';
 
 const T = TUNING, C = T.campaign, P = C.points, HG = T.heat.goal;
 // a room's goal taken pays its points × the heat, and heats you (v51)
@@ -61,6 +63,9 @@ const take = (w, pts, h = 0) => { if (h) heat.gain(w, h); return heat.pay(w, pts
 
 // the goals graded on time (lower is better); the rest on a share (higher)
 export const TIMED = new Set(['quota', 'clear', 'gates', 'hold', 'hills', 'order', 'hunt', 'combo', 'collect', 'boss', 'demolish', 'lure']);
+
+// v203: the kinds a hunt is after (`kind`, or `kinds` for more than one)
+export const huntOf = (G) => (G.kinds ?? [G.kind]).map((k) => speciesOf(k));
 
 // a level's body type: 1.x's name (TUNING.campaign.kinds) or a 2.0 species key
 export const speciesOf = (type) => C.kinds[type] ?? (T.species[type] ? type : null);
@@ -100,7 +105,7 @@ export function create(w) {
   if (goal.type === 'escort') { Object.assign(ch.heart, { path: (goal.path ?? []).map(([x, z]) => sw({ x, z })), leg: 0, speed: goal.speed ?? 2, arrived: false }); ch.of = ch.heart.path.length; }
   // HILLS: the rings one after another, each filled in turn
   if (goal.type === 'hills') { ch.hills = (goal.zones ?? []).map((z) => sw(z)); ch.zi = 0; ch.of = ch.hills.length; ch.zone = hillZone(ch.hills[0]); }
-  if (goal.type === 'hunt') ch.of = goal.kills ?? L.spawns.filter((s) => speciesOf(s.type) === speciesOf(goal.kind)).length;
+  if (goal.type === 'hunt') { ch.hunts = huntOf(goal); ch.of = goal.kills ?? L.spawns.filter((s) => ch.hunts.includes(speciesOf(s.type))).length; }
   if (L.nests) { ch.nests = nests.create(L, turn); if (goal.type === 'demolish') ch.of = ch.nests.length; }   // v202
   if (L.floor) ch.traps = traps.create(L, turn);
   if (goal.type === 'lure') ch.of = goal.need;
@@ -252,9 +257,9 @@ export function onKill(w, g) {
   const G = ch.goal;
   if (ch.tide) ch.tide.owed += ch.tide.back * (C.tide.big[g.size ?? 0] ?? 1);
   if (G.type === 'order' && g.order != null) { ch.n++; w.events.push({ type: 'chStep', what: 'order', n: ch.n, of: ch.of }); }
-  if (G.type === 'hunt' && g.kind === speciesOf(G.kind)) { ch.n++; take(w, P.hunt); w.events.push({ type: 'chStep', what: 'hunt', n: ch.n, of: ch.of }); }
+  if (G.type === 'hunt' && ch.hunts.includes(g.kind)) { ch.n++; take(w, P.hunt); w.events.push({ type: 'chStep', what: 'hunt', n: ch.n, of: ch.of }); }
   if (g.nest) { g.nest.broken = true; if (G.type === 'demolish') { ch.n++; take(w, P.nest, HG.hill); w.events.push({ type: 'chStep', what: 'nest', x: g.x, z: g.z, n: ch.n, of: ch.of }); } }
-  if (G.type === 'lure' && g.floored) { ch.n++; take(w, P.lure, HG.orb); w.events.push({ type: 'chStep', what: 'lure', x: g.x, z: g.z, n: ch.n, of: ch.of }); }
+  if (G.type === 'lure' && (G.by === 'gates' ? g.zapped : g.floored)) { ch.n++; take(w, P.lure, HG.orb); w.events.push({ type: 'chStep', what: 'lure', x: g.x, z: g.z, n: ch.n, of: ch.of }); }
   if ((G.type === 'boss' || G.boss) && g.isBoss) ch.bossDown = (ch.bossDown || 0) + 1;
 }
 

@@ -5,10 +5,10 @@
 // 496-497), asserted against the sim stepping on its fixed 1/60 s, and the
 // look against real three.
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
-import { createWorld, step, api } from '../../js/sim/world.js?v=202';
-import { TUNING as T } from '../../js/tuning.js?v=202';
-import { BEHAVIOUR } from '../../js/sim/species/index.js?v=202';
-import look from '../../js/render/looks/warden.js?v=202';
+import { createWorld, step, api } from '../../js/sim/world.js?v=203';
+import { TUNING as T } from '../../js/tuning.js?v=203';
+import { BEHAVIOUR } from '../../js/sim/species/index.js?v=203';
+import look from '../../js/render/looks/warden.js?v=203';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {
