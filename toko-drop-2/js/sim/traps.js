@@ -8,7 +8,7 @@
 //                                             takes every body on it and hurts you
 //
 // On the room's clock, no dice. A body it takes is a kill like any other, marked `g.floored` (sim/challenge.js counts it).
-import { TUNING } from '../tuning.js?v=202';
+import { TUNING } from '../tuning.js?v=203';
 
 const T = TUNING, F = T.campaign.floorTraps;
 

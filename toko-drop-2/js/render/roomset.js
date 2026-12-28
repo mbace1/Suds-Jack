@@ -3,7 +3,7 @@
 // room's drain and steam grates (sim/nests.js, sim/traps.js). Painted, not glowing: a grate about to blow goes amber from
 // its middle out, and blows when the amber reaches its rim. Reads w.ch and nothing else.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=202';
+import { TUNING } from '../tuning.js?v=203';
 
 const V = TUNING.campaign.setView;
 const css = (c, a = 1) => `rgba(${(c >> 16) & 255},${(c >> 8) & 255},${c & 255},${a})`;

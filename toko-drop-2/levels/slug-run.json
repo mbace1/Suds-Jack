@@ -11,9 +11,11 @@
    }
   ]
  },
- "duration": 45,
+ "duration": 50,
  "goal": {
-  "type": "survive"
+  "type": "hunt",
+  "kind": "SLUG",
+  "kills": 20
  },
  "plan": {
   "world": 1,
@@ -286,18 +288,18 @@
   }
  ],
  "tiers": {
-  "S": 10500,
-  "A": 6300,
-  "B": 5300,
-  "C": 3500,
-  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 100%, rough 63%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 23000,
+  "A": 17500,
+  "B": 12500,
+  "C": 7800,
+  "source": "bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 92%, rough 75%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "tiersHard": {
-  "S": 12000,
-  "A": 11000,
-  "B": 8900,
-  "C": 4800,
-  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 96%, rough 4%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
+  "S": 39000,
+  "A": 34000,
+  "B": 28000,
+  "C": 14500,
+  "source": "HARD bot pass (v56 look-ahead bots; v157: sideways and upright, each line the lower), 24 seeds a skill an orientation: got through sharp 100%, average 88%, rough 17%. score lines: S the sharp median, A the average median, B the average's weaker quarter, C the rough median or the average's weakest tenth (scripts/lines.mjs)"
  },
  "score": {
   "mutators": [

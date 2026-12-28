@@ -9,8 +9,8 @@
 // one side to the other and hangs on by its last thread.
 //
 // Pure JS: no three.js, no DOM, no clock; a look only (the kill was over before it began).
-import { TUNING } from '../tuning.js?v=202';
-import { PLACE, carried } from './place.js?v=202';
+import { TUNING } from '../tuning.js?v=203';
+import { PLACE, carried } from './place.js?v=203';
 
 const D = () => TUNING.death.tear, rnd = (a) => a[0] + Math.random() * (a[1] - a[0]);
 
