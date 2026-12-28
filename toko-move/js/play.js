@@ -62,7 +62,7 @@ import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boar
 import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=22';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.2';
+export const BUILD_VERSION = '6.3';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -358,6 +358,10 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 @media (orientation:landscape){#v3.picking #v3panel{left:0;width:auto;padding:66px max(24px,calc(50vw - 480px)) 14px;justify-content:safe center}#v3.picking #v3top{right:0}#v3.picking .evOpts:has(.evBox){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#v3.picking .evBtn:has(.evBox){grid-template-columns:minmax(0,1fr) auto;align-content:start}#v3.picking .evBox{grid-column:1/span 2;grid-row:1;justify-self:center}#v3.picking .evBtn:has(.evBox) .evName{grid-column:1;grid-row:2}#v3.picking .evBtn:has(.evBox) .evNum{grid-column:2;grid-row:2}#v3.picking .evBtn:has(.evBox) :is(.evClue,.evSub){grid-column:1/span 2}#v3.picking .evBtn:has(.evBox) .evPad{grid-row:1}}
 @media (orientation:landscape) and (max-height:480px){#v3.picking #v3panel{padding-top:54px}#v3.picking .evBox,#v3.picking .evBox .boxPic{width:60px;height:60px}#v3.picking #v3panel .evLine{font-size:19px}#v3.picking .evBtn:has(.evBox) :is(.evSub){font-size:12.5px}}
 @media (orientation:portrait) and (max-height:700px){#v3.picking #v3panel{padding-top:calc(env(safe-area-inset-top) + 62px)}#v3.picking .evBtn:has(.evBox){grid-template-columns:64px minmax(0,1fr) auto;min-height:92px;padding-block:8px}.evBox,.evBox .boxPic{width:64px;height:64px}}
+/* a card that would not fit (fitPanel): t1 is the same card set smaller, t2 lets the hint go */
+#v3panel:is(.t1,.t2) .evLine{font-size:14.5px;line-height:1.22}#v3panel:is(.t1,.t2) .evOpts{gap:5px;margin-top:8px}#v3panel:is(.t1,.t2) .evBtn{min-height:44px;padding-block:4px}#v3panel:is(.t1,.t2) .evSub{font-size:11.5px;line-height:1.2}#v3panel:is(.t1,.t2) .vieTip{font-size:12px;line-height:1.25;padding:5px 9px;margin-bottom:8px}
+#v3panel.t2 .vieTip{display:none}#v3panel.t2 .evLine{font-size:13.5px}#v3panel.t2 .evName{font-size:13.5px}
+@media (orientation:landscape){#v3panel:is(.t1,.t2){padding-top:12px}#v3panel:is(.t1,.t2)>section>:first-child,#v3panel.t2 .evHead{margin-right:52px}}
 /* the smallest phones: all three boxes on the screen, with room for a wider font than this one */
 @media (orientation:portrait) and (max-height:700px) and (max-width:374px){#v3.picking #v3panel{padding-top:calc(env(safe-area-inset-top) + 58px)}#v3.picking #v3panel .evLine{font-size:18px}#v3.picking #v3panel .evNote{display:none}#v3.picking .evOpts{margin-top:8px!important;gap:6px!important}#v3.picking .evBtn:has(.evBox){grid-template-columns:56px minmax(0,1fr) auto;column-gap:10px;row-gap:1px;min-height:96px;padding:8px 12px 8px 9px}.evBox,.evBox .boxPic{width:56px;height:56px}#v3.picking .evBtn:has(.evBox) .evName{font-size:16px}#v3.picking .evBtn:has(.evBox) .evNum{font-size:17px}#v3.picking .evBtn:has(.evBox) :is(.evClue,.evSub){font-size:13.5px;line-height:1.25}.evSub .tagN{font-size:11px;padding:0 5px}}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .evNote{color:#c3cce4}
@@ -517,7 +521,15 @@ function setPanel(html) {
 }
 // the bag stands on the card's edge whatever moves it: a new card, a tip, a line that turns out longer in Finnish
 if ('ResizeObserver' in window) new ResizeObserver(() => stage.style.setProperty('--bagb', `${wide() || !panel.innerHTML ? 0 : panel.offsetHeight}px`)).observe(panel);
-function measurePanel() { panelBox = !panel.innerHTML || panel.classList.contains('away') ? 0 : wide() ? panel.offsetWidth : panel.offsetHeight; if (panelBox && !panel.querySelector('.v3rev')) stage.style.setProperty('--card', `${panelBox}px`); if (!stage.hidden && scene) place(); }
+// The letters are the phone's own and some are a fifth wider than others. A card too tall for its place is set
+// smaller, in two steps, before a button may go below the edge.
+function fitPanel() {
+  panel.classList.remove('t1', 't2'); if (!panel.innerHTML || !stage.clientHeight) return;
+  const high = () => { const s = getComputedStyle(panel); return [...panel.children].reduce((n, e) => n + e.offsetHeight, parseFloat(s.paddingTop) + parseFloat(s.paddingBottom)); };
+  const room = wide() || stage.classList.contains('picking') ? stage.clientHeight : stage.clientHeight * .68;
+  for (const c of ['t1', 't2']) if (high() > room + .5) panel.classList.add(c);
+}
+function measurePanel() { fitPanel(); panelBox = !panel.innerHTML || panel.classList.contains('away') ? 0 : wide() ? panel.offsetWidth : panel.offsetHeight; if (panelBox && !panel.querySelector('.v3rev')) stage.style.setProperty('--card', `${panelBox}px`); if (!stage.hidden && scene) place(); }
 // THE CARD'S SUBJECT, IN THE SCENE (v3.9; owner, 2026-11-06: "lots more art and
 // scenarios in these styles"). A story card dealt at the stop lays its actor —
 // the gull on the parcel, the lady at the kerb — over the courier, drawn in the
