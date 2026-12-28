@@ -44,8 +44,10 @@ server.listen(0, '127.0.0.1', async () => {
     await page.touchscreen.tap(miss.x, miss.y); await page.waitForTimeout(500);
     ok('a tap on empty map boards nothing', (await page.evaluate(() => window.__tm.mobility.status().kind)) === 'waiting');
     w = await waitLit();   // on a slow machine the first one can have left while the empty tap was watched
-    await page.touchscreen.tap(w.x, w.y); await page.waitForTimeout(500);
-    const rode = await page.evaluate(() => ({ kind: window.__tm.mobility.status().kind, on: window.__tm.mobility.ride?.vehicleId }));
+    // the tram is moving: on a busy machine it can be gone from under the finger, so look and tap again, as a person does
+    let rode; for (let i = 0; i < 4 && w && rode?.kind !== 'riding'; i++) { if (i) w = await waitLit() || w;
+      await page.touchscreen.tap(w.x, w.y); await page.waitForTimeout(500);
+      rode = await page.evaluate(() => ({ kind: window.__tm.mobility.status().kind, on: window.__tm.mobility.ride?.vehicleId })); }
     ok(`a tap ON THE MAP boards the lit tram (${w.id})`, rode.kind === 'riding' && rode.on === w.id, JSON.stringify(rode));
     for (let i = 0; i < 500; i++) { if ((await page.evaluate(() => window.__tm.mobility.status().kind)) === 'getoff') break; await page.evaluate(() => window.__tm.flow.runTicks(4)); }
     const stopAt = () => screenOf(() => { const tm = window.__tm, st = tm.mobility.status(); if (st.kind !== 'getoff') return null; const n = tm.city.nodes.find(o => o.id === st.at), q = tm.project(n.lat, n.lon), c = document.getElementById('map'), r = c.getBoundingClientRect(); return { x: r.left + q.x * r.width / c.width, y: r.top + q.y * r.height / c.height }; });

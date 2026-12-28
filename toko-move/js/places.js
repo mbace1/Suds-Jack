@@ -27,12 +27,12 @@ export const wantPlaces = ask => (ask === 'off' ? false : ON || ask !== null);
 // THE SAME PLACES AFTER ELEVEN (PR #773): nothing has moved but the light. On since v6.10 for the
 // first three, for all of them since v6.11; the walk too. Zombies keep the night street
 export const NIGHT = ['rautatientori', 'ruoholahti', 'senaatintori', 'lasipalatsi', 'kamppi', 'sornainen', 'kallionkirkko', 'arabia', 'hakaniemi', 'hietalahti', 'kapyla', 'kruunuvuori', 'olympiaterminaali', 'laajasalo', 'eira', 'kalasatama', 'katajanokka', 'kauppatori', 'lansiterminaali', 'meilahti', 'messukeskus', 'ooppera', 'pasila'];
-// AND IN THE SNOW, by day (PR #773): the ones painted so far. The others, the walk and a snowy night keep the street
-export const SNOW = ['kamppi', 'rautatientori', 'hakaniemi', 'hietalahti', 'kalasatama', 'kallionkirkko', 'kapyla', 'laajasalo', 'meilahti', 'olympiaterminaali', 'ooppera', 'ruoholahti', 'sornainen'];
+// AND IN THE SNOW, by day (PR #773): every one of them, and the walk. A snowy night keeps the street
+export const SNOW = NIGHT;
 const OWN = { night: NIGHT, snow: SNOW };
 export const placeAt = (id, sky) => (!on || !PLACES[id] ? null : !OWN[sky] ? `at-${id}` : OWN[sky].includes(id) ? `at-${sky}-${id}` : null);
-export const walkPlace = sky => (!on || sky === 'snow' ? null : sky === 'night' ? 'at-night-walk' : 'at-walk');
+export const walkPlace = sky => (!on ? null : OWN[sky] ? `at-${sky}-walk` : 'at-walk');
 // the scenes, as play.js keeps them: where a push-in starts, and what a cropped screen holds in view (both of them)
 const sceneOf = (id, p) => ({ layers: [], face: { '916': part(p, '916', 0, 0, id), '169': part(p, '169') }, focus: { '916': part(p, '916', ASIDE[id] ?? 120, 10, id), '169': part(p, '169', ASIDE[id] ?? 120, 30) } });
 export const PLACE_SCENES = Object.fromEntries([...Object.entries({ ...PLACES, walk: WALK }).map(([id, p]) => [`m-at-${id}`, { moment: `at-${id}`, place: id, ...sceneOf(id, p) }]),
-  ...Object.entries({ night: [...NIGHT, 'walk'], snow: SNOW }).flatMap(([sky, ids]) => ids.map(id => [`m-at-${sky}-${id}`, { moment: `at-${sky}-${id}`, place: `${sky}/${id}`, ...sceneOf(id, PLACES[id] || WALK) }]))]);
+  ...Object.entries({ night: [...NIGHT, 'walk'], snow: [...SNOW, 'walk'] }).flatMap(([sky, ids]) => ids.map(id => [`m-at-${sky}-${id}`, { moment: `at-${sky}-${id}`, place: `${sky}/${id}`, ...sceneOf(id, PLACES[id] || WALK) }]))]);

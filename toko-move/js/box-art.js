@@ -1,6 +1,6 @@
 // THE SIX BOXES (v6.0): the picture beside each one on PICK A BOX. The painted ones (PR #769, tools/cut_places.py) are
 // on with the places (places.js); ?places=off shows the ones drawn here, in the app's own flat colours. Pure: no DOM.
-import { showing } from './places.js?v=9';
+import { showing } from './places.js?v=10';
 export const PAINTED = new Set(['flat', 'rattling', 'fragile', 'heavy', 'urgent', 'noaddress']);   // scenes/boxes/<id>.webp
 export const BOX_IDS = ['flat', 'rattling', 'fragile', 'heavy', 'urgent', 'noaddress'];
 export const BOX_OF = { documents: 'flat', parts: 'rattling', fragile: 'fragile', equipment: 'heavy', express: 'urgent' };
