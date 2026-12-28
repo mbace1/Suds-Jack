@@ -25,7 +25,7 @@ export const TWISTS = {
 };
 
 // a floor that is a shape or moves (the rule test/campaign.mjs keeps for the campaign's rooms: it wears the grid)
-export const shaped = (L) => { const sh = L.arena?.shapes ?? []; return sh.length !== 1 || sh[0].kind !== 'rect' || sh.some((s) => s.orbit || s.pulse || s.path || s.spin); };
+export const shaped = (L) => { const sh = L.arena?.shapes ?? []; return sh.length !== 1 || sh[0].kind !== 'rect' || !!L.arena?.tide || sh.some((s) => s.orbit || s.pulse || s.path || s.spin); };
 
 // the day's room: `base` is the campaign room's level, `e` the day's entry in levels/daily.json
 // ({ day, base, twist, look, tiers }). A copy: the base level is never changed
