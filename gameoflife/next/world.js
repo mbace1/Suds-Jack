@@ -3,6 +3,7 @@
 import { W, H, TOP, ROWS, at, Buf, hex, mix, clamp, ease, span, bay, hash, noise, pick, ramp } from './buf.js';
 import { TRAILER, join } from './places.js';
 import { WORDS, write, say as lines } from './words.js';
+import { grade, air } from './living.js';
 
 const LINGER = { petal: 1.5, wind: .5, whale: 1.3, stars: 1.5 }, TAKES = { up: 1.7, land: 1.7, down: 1.75, fade: 2.2 };
 const PALE = hex('#fffaf0'), INK = hex('#1b1620'), PUFF = ramp(['#9cc0d4', '#cfdcdc', '#fff4e6']), READ = 3.8;
@@ -11,7 +12,10 @@ const lum = c => (c & 255) + (c >> 8 & 255) + (c >> 16 & 255);
 export class World {
   i = 0; t = 0; age = 0; after = 0; go = 0; a = new Buf(); b = new Buf(); tap = null; tapped = 0; read = 0; calm = false;
   // `truths`: say the true thing before moving on. The trailer does not.
-  constructor(lang = 'en', walk = TRAILER, truths = false) { this.lang = lang; this.walk = walk; this.truths = truths; this.now = new walk[0].at(); this.next = null; }
+  // `out`: what gets in from outside. { mem: what each place kept, light, air: place => weather }
+  constructor(lang = 'en', walk = TRAILER, truths = false, out = {}) { this.lang = lang; this.walk = walk; this.truths = truths; this.out = out; this.now = this.make(walk[0]); this.next = null; }
+  make(p) { return new p.at(this.out.mem?.[p.id]); }
+  paint(scene, p, b) { scene.draw(b); if (p.sky) grade(b, this.out.light, p.sky === 2, this.t); const a = this.out.air?.(p); if (a) air(b, a, this.t, p.ground); }
   get place() { return this.walk[this.i]; }
   get end() { return this.i === this.walk.length - 1; }
   get over() { return this.end && this.now.done && (!this.truths || this.read >= READ); }
@@ -30,13 +34,13 @@ export class World {
       this.after += dt; let on = this.after > (LINGER[this.place.id] ?? 1);
       if (this.truths && this.now.done && on) { // a tap turns the page, but only a fresh one
         if (!ptr?.down) this.free = true; else if (this.free && this.read > .9) this.read = READ; this.read += dt; on = this.read >= READ; } else this.free = false;
-      if (on && !this.end && this.now.done) { this.how = this.calm ? 'fade' : join(this.place, this.walk[this.i + 1]); this.next = new this.walk[this.i + 1].at(); this.go = .0001; if (this.how === 'down') this.now.leave?.(); say('move' + this.i, this.walk[this.i + 1].id); }
+      if (on && !this.end && this.now.done) { this.how = this.calm ? 'fade' : join(this.place, this.walk[this.i + 1]); this.next = this.make(this.walk[this.i + 1]); this.go = .0001; if (this.how === 'down') this.now.leave?.(); say('move' + this.i, this.walk[this.i + 1].id); }
     }
   }
   draw(o) {
-    if (!this.go) this.now.draw(o);
+    if (!this.go) this.paint(this.now, this.place, o);
     else {
-      this.now.draw(this.a); this.next.draw(this.b); const A = this.a.d, B = this.b.d, e = ease(this.go);
+      this.paint(this.now, this.place, this.a); this.paint(this.next, this.walk[this.i + 1], this.b); const A = this.a.d, B = this.b.d, e = ease(this.go);
       if (this.how === 'fade') for (let y = TOP; y < H; y++) for (let x = 0; x < W; x++) { const i = at(x, y), h = hash(x, y) * .55, l = lum(A[i]); o.d[i] = l > 260 && l < 700 && e < .7 && this.place.id === 'whale' ? A[i] : mix(A[i], B[i], ease(span(e, h, h + .45))); }
       else {
         const s = Math.round(e * ROWS), up = this.how === 'up', row = (F, Y, y) => o.d.set(F.subarray(Y * W, Y * W + W), y * W);
@@ -51,6 +55,6 @@ export class World {
       else if (this.truths && this.read > 0) lines(o, this.place.true[this.lang], W / 2, 288, PALE, INK, Math.min(span(this.read, 0, 1.1), 1 - span(this.read, READ - .3, READ)));
       else { const show = Math.min(span(this.age - (this.wait || 0), .15, .85), 1 - span(this.after, .2, .7)); if (show > 0) write(o, WORDS[this.now.cap][this.lang], W / 2, 288, PALE, INK, show); }
     }
-    if (this.tap && this.tapped > 0 && !['hawk', 'pad', 'mitten', 'closer'].includes(this.now.cap)) { const { x, y } = this.tap, r = 13 - 4 * ease(this.tapped); o.ring(x, y, r + 1, INK); o.ring(x, y, r, PALE); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j < 17) o.tint(x + i, y + j, PALE, .55 * this.tapped); }
+    if (this.tap && this.tapped > 0 && !['hawk', 'pad', 'mitten', 'closer', 'eel', 'shutter', 'moon', 'back'].includes(this.now.cap)) { const { x, y } = this.tap, r = 13 - 4 * ease(this.tapped); o.ring(x, y, r + 1, INK); o.ring(x, y, r, PALE); for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (i * i + j * j < 17) o.tint(x + i, y + j, PALE, .55 * this.tapped); }
   }
 }

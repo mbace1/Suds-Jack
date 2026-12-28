@@ -61,7 +61,9 @@ export class Mist {
 const BERRIES = [[36, 226], [52, 222], [74, 243], [98, 226], [120, 240], [146, 228], [64, 264], [98, 262], [130, 262], [160, 254]];
 export class Berry {
   cap = 'berry'; wait = 0; note = null; done = false; t = 0; idle = 0; got = 0; bird = 0; gone = [];
-  constructor() { this.base = new Buf(); this.front = new Buf(); this.land(); this.b = BERRIES.map(([x, y]) => ({ x, y, on: true })); this.cup = []; }
+  // what you left last time was carried off and sown; what you took was not
+  constructor(mem) { this.base = new Buf(); this.front = new Buf(); this.land(); const B = !mem ? BERRIES : mem.left ? [...BERRIES, [70, 246], [118, 292]] : BERRIES.slice(0, 5); this.b = B.map(([x, y]) => ({ x, y, on: true })); this.cup = []; }
+  keep() { return { left: this.b.filter(q => q.on).length }; }
   land() {
     const b = this.base; b.sky(stops([[0, '#5c8a6a'], [70, '#8fb274'], [150, '#dcd992'], [205, '#fbeeb8']]));
     for (let k = 0; k < 4; k++) { const c = [hex('#b9c88a'), hex('#87a56f'), hex('#4f7a5a'), hex('#2b4a42')][k], hi = [hex('#e6e2a4'), hex('#c3c583'), hex('#a5804f'), hex('#b0613a')][k];
@@ -112,7 +114,7 @@ function layer(w) {
   if (DONE[w]) return; DONE[w] = 1;
   const k = w / (DEPTHS + 60), base = clamp(k) ** .7 * 6.6, thick = max(2.2, 13 - k * 13);
   for (let x = 0; x < W; x++) { const wv = w + 3 * sin(x / 40 + w / 90) + 2.4 * noise(x / 13, w / 30), yr = (wv / thick) % 1; let q = base + (yr < .28 ? -.55 : 0) + (noise(x / 10, w / 7) - .5) * 1.1, c = ICE[clamp(floor(q + bay(x, w)), 0, 7)];
-    const l = [.3 * DEPTHS, .62 * DEPTHS].map(z => wv - z - 12); if (abs(l[0]) < 4) c = mix(c, hex('#4a4048'), .85 - abs(l[0]) * .13); if (abs(l[1]) < 16) c = mix(c, hex('#c08a62'), (.4 - abs(l[1]) * .02) * (hash(x, w) > .4)); if (k > .7 && hash(x, w) > .985) c = hex('#bfe9ff'); STRIP[w * W + x] = c; }
+    const l = [.3 * DEPTHS, .62 * DEPTHS].map(z => wv - z - 12); if (abs(l[0]) < 4) c = mix(c, hex('#5a6478'), .55 - abs(l[0]) * .1); if (abs(l[1]) < 16) c = mix(c, hex('#c08a62'), (.4 - abs(l[1]) * .02) * (hash(x, w) > .4)); if (k > .7 && hash(x, w) > .985) c = hex('#bfe9ff'); STRIP[w * W + x] = c; }
 }
 const NIGHT = ramp(['#0a1030', '#122049', '#1d3a63', '#2f5d78', '#5f8f93']);
 export class Ice {

@@ -211,7 +211,8 @@ const ROCK = ramp(['#1d1a26', '#35313d', '#544d55', '#7b7170', '#a79b8c', '#d8cb
 export class Cairn {
   cap = 'stone'; done = false; t = 0; sun = 0; held = null; fly = 0; wob = 0;
   stack = [[92, 266, 34, 13, 3], [90, 246, 27, 10, 8], [93, 230, 22, 9, 5], [91, 215, 17, 8, 11]]; // x, y, half width, half height, seed
-  constructor() { this.last = { x: 30, y: 262, w: 12, h: 8, vy: 0, rest: true }; }
+  constructor(mem) { this.before = mem?.n || 0; this.last = { x: 30, y: 262, w: 12, h: 8, vy: 0, rest: true }; }
+  keep() { return { n: this.before + 1 }; }
   step(dt, ptr, say) {
     this.t += dt; const s = this.last, top = 199;
     if (!s.set) {
@@ -229,6 +230,7 @@ export class Cairn {
     for (let y = 226; y < 247; y++) for (let x = 0; x < W; x++) { const f = noise(x / 26 - t * .12, y / 5) - abs(y - 237) / 17; if (f > .12 + bay(x, y) * .3) b.tint(x, y, mix(hex('#a98aa8'), hex('#fff0cf'), d), .6); } // mist
     const G = [ramp(['#0f0d18', '#1c1826', '#2f2736', '#4a3c46']), ramp(['#251f22', '#4a3a30', '#7d5a38', '#d08f4c'])];
     for (let x = 0; x < W; x++) { const h = 262 - 5 * sin(x / 34 + .2) + 4 * noise(x / 9, 6); for (let y = round(h); y < H; y++) { const q = 1.02 - (y - h) / 46 + (noise(x / 5, y / 3) - .5) * .6; b.d[at(x, y)] = mix(pick(G[0], q, bay(x, y)), pick(G[1], q, bay(x, y)), d); } if (hash(x, 9) > .5) b.line(x, h, x + 2 * sin(t * 1.5 + x), h - 2 - hash(x, 10) * 5, mix(G[0][2], G[1][3], d)); }
+    for (let i = 0; i < min(5, this.before); i++) { const x = [164, 14, 176, 126, 52][i], y = [252, 253, 256, 254, 252][i]; [[7, 3], [5, 3], [3.4, 2.4], [2.2, 1.8]].forEach(([w, h], j) => this.rock(b, x + sin(i * 3 + j * 2) * .8, y - [0, 5, 9.5, 13][j], w, h, i * 7 + j, d)); } // the ones you left
     this.person(b, 146, 263, d);
     const w = sin(t * 17) * this.wob * 1.6; this.stack.forEach(([x, y, a, h, s], i) => this.rock(b, x + w * i * .25, y, a, h, s, d)); const s = this.last; this.rock(b, s.x + w, s.y, s.w, s.h, 17, d);
     if (!s.set) for (let y = 150; y < 192; y += 4) b.tint(91, y, hex('#ffffff'), this.held ? .5 : .16);
