@@ -24,7 +24,7 @@ Eight short questions, eight answers — this file is ordered by them:
    the list in §3, in that order, and never on the base machine.
 8. **Setting** — a Kallio bar (v3).
 
-## 00. COIN SLAYER: "2.0", a first slice, on the branch, NOT deployed
+## 00. COIN SLAYER: "2.0", a run of five vaults, on the branch, NOT deployed
 
 Owner, 2026-12-24: *"Pitch 2.0 where pajatso transforms into ultra cool pachinko
 or a room like clover pit (not as sad) … multiple minigames … tons of interesting
@@ -63,8 +63,26 @@ events become light and noise. **The trailer is the game**: `film.js` is an edit
 list over one bot run, `test/film.cjs` renders it. Gates: `test/slayer.mjs` and
 `test/slayer.cjs`.
 
-Open: English only; a run of vaults (each payment waking another machine), the
-fruit machine, the giant ball, Toko's wheel and a top jackpot are
+**The run (2026-12-28, "Continue")**: five vaults, one machine in each
+(`js/slayer/vault.js`, pure, saved as five numbers whenever a door is passed).
+What a machine pays goes in the bank; the bank pays the door (2,000 / 5,000 /
+10,000 / 20,000 / 50,000); what is left carries over; short means the run is
+over. Vaults 2-5 bend one number each and dye the machine (bone, teal, black,
+gold). Behind a door you take **one relic of three**, from twelve, and a relic
+only ever changes a number the machine already had. After an avalanche
+**Toko's wheel** comes down: a tap brakes it, the brake wanders by about a slice,
+it multiplies the haul by 1 (a skull), 1.5, 2, 3 or 5 and never takes any away.
+The HUD counts down what the door still wants while you win.
+
+Prices are measured (`node pajatso/test/vaults.mjs sharp|casual|heavy [runs]
+[free]`, 20 runs each at these prices): a perfect aim opens all five 17 times in
+20, a wandering one 3 in 20 and mostly falls at doors 3-4; leaning on the lever
+(24 runs, slightly cheaper late doors) never did and mostly falls at 1-3. The hoard was first "one
+bang only", which made it a coin flip: a fifth of runs missed the token there and
+got almost nothing. `new Slayer({ seed })` with no rules is the machine as it
+was, coin for coin, and the trailer depends on that.
+
+Open: English only; the fruit machine, the giant ball and a top jackpot are
 pitched and not built. Frame rate on a real phone is unmeasured: the page drops
 sharpness, then the glow, when frames run long (`?q=low` / `?q=high` pin it).
 

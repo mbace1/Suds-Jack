@@ -400,6 +400,10 @@ SOLVES each wall's distance the way the machine does.
 KOKO BAARI) is the slice after it, also unlinked and undeployed: an old coin
 machine in a vault wakes into pachinko, pours into a coin pusher and ends in an
 avalanche. No Finnish and no bar in it, painted or written. `ROADMAP.md` §00.
+A run is five of
+them (`js/slayer/vault.js`): the bank pays a door, a door gives one relic of
+three, Toko's wheel follows an avalanche; `new Slayer({ seed })` without rules must
+stay exactly the machine the trailer films. Prices: `test/vaults.mjs`.
 Its trailer is `film.html` + `js/slayer/film.js`, rendered by `test/film.cjs`.
 **The old pit run (v1's KUOPPA)** (`pit.html`) still loads at its address but
 is no longer linked from the base machine (v10); what follows is its record.

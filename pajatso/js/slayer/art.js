@@ -129,8 +129,8 @@ export function personCanvas(i) {
   return c;
 }
 // the opened face: the same paint with every red turned violet, and stars
-export function nightFace(c) {
-  const g = c.getContext('2d'); g.save(); g.globalCompositeOperation = 'hue'; g.fillStyle = 'hsl(278,100%,50%)'; g.fillRect(0, 0, c.width, c.height);
+export function nightFace(c, hue = 278) {
+  const g = c.getContext('2d'); g.save(); g.globalCompositeOperation = 'hue'; g.fillStyle = `hsl(${hue},100%,50%)`; g.fillRect(0, 0, c.width, c.height);
   g.globalCompositeOperation = 'lighter'; const r = seeded(3), u = c.width / 62;
   for (let i = 0; i < 90; i++) { const x = r() * c.width, y = r() * 25 * u, q = (0.1 + r() * 0.3) * u; g.fillStyle = `hsla(${200 + r() * 140},100%,75%,${0.3 + r() * 0.6})`; g.beginPath(); g.moveTo(x, y - q * 2); g.lineTo(x + q * 0.4, y - q * 0.4); g.lineTo(x + q * 2, y); g.lineTo(x + q * 0.4, y + q * 0.4); g.lineTo(x, y + q * 2); g.lineTo(x - q * 0.4, y + q * 0.4); g.lineTo(x - q * 2, y); g.lineTo(x - q * 0.4, y - q * 0.4); g.fill(); }
   g.restore();
@@ -174,3 +174,60 @@ export function reworded(paint) {
   p.fillText = swap(was[0]); p.strokeText = swap(was[1]);
   try { return paint(); } finally { [p.fillText, p.strokeText] = was; }
 }
+
+// ── the run of vaults ──
+// a painted thing dyed another colour, in place: every stroke of it stays.
+// Each step is a blend and what to lay over it
+export function dye(c, steps) { const g = c.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (const [how, color] of steps) { g.globalCompositeOperation = how; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height); } g.restore(); return c; }
+export function copyOf(src) { const [c, g] = mk(src.width, src.height); g.drawImage(src, 0, 0); return c; }
+// Toko's wheel, clockwise from the top
+const SLICE = { 1.5: ['#22308a', '#9fd8ff'], 2: ['#c01070', '#ffffff'], 3: ['#e8860a', '#2a0a00'], 5: ['#ffd83a', '#7a0030'], skull: ['#120418', '#cbb79a'] };
+export function makeWheel() { const [c, g] = mk(1024, 1024); return { c, g }; }
+export function drawWheel({ g }, S, { hot = -1, on = false } = {}) {
+  const sum = S.reduce((a, s) => a + s.w, 0); let f = 0; g.clearRect(0, 0, 1024, 1024); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  S.forEach((s, i) => {
+    const a0 = f / sum * Math.PI * 2 - Math.PI / 2, a1 = (f + s.w) / sum * Math.PI * 2 - Math.PI / 2, [bg, ink] = SLICE[s.k === 'skull' ? 'skull' : s.n], dim = hot >= 0 && i !== hot; f += s.w;
+    g.fillStyle = i === hot && on ? '#fff' : bg; g.beginPath(); g.moveTo(512, 512); g.arc(512, 512, 512, a0, a1); g.fill();
+    if (dim) { g.fillStyle = 'rgba(8,2,16,.62)'; g.fill(); } g.strokeStyle = '#ffcf4a'; g.lineWidth = 7; g.stroke();
+    g.save(); g.globalAlpha = dim ? 0.45 : 1; g.translate(512, 512); g.rotate((a0 + a1) / 2 + Math.PI / 2);
+    const wide = Math.min(1, s.w / 0.8);
+    if (s.k === 'skull') { skull(g, 0, -412, 46, ink, bg); if (s.n > 1) { g.font = `900 64px ${BLACK}`; g.fillStyle = '#ffd83a'; g.fillText(`×${s.n}`, 0, -316, 120); } }
+    else { g.font = `900 ${Math.round(92 * wide + 14)}px ${BLACK}`; g.fillStyle = i === hot && on ? '#c01070' : ink; g.fillText(`×${s.n}`, 0, -404, 168 * wide + 10); }
+    g.restore();
+  });
+}
+// the door's face: plates, rivets, and the skull everything here is paid to
+export function doorCanvas() {
+  const [c, g] = mk(1024, 1024); g.fillStyle = '#5c5674'; g.fillRect(0, 0, 1024, 1024); g.translate(512, 512);
+  for (let i = 0; i < 8; i++) { g.save(); g.rotate(i * Math.PI / 4); g.fillStyle = i % 2 ? '#4a4562' : '#6d6688'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 500, -Math.PI / 8, Math.PI / 8); g.fill(); g.strokeStyle = '#1a1428'; g.lineWidth = 12; g.stroke(); for (const d of [330, 455]) for (const q of [-0.26, 0.26]) { g.fillStyle = '#2a2238'; g.beginPath(); g.arc(Math.cos(q) * d, Math.sin(q) * d, 15, 0, 7); g.fill(); g.fillStyle = '#b6aed0'; g.beginPath(); g.arc(Math.cos(q) * d - 3, Math.sin(q) * d - 4, 9, 0, 7); g.fill(); } g.restore(); }
+  g.strokeStyle = '#1a1428'; g.lineWidth = 20; for (const d of [280, 492]) { g.beginPath(); g.arc(0, 0, d, 0, 7); g.stroke(); } g.fillStyle = '#2c2440'; g.beginPath(); g.arc(0, 0, 270, 0, 7); g.fill();
+  skull(g, 0, -30, 205, '#8f86a8', '#120a1e'); const r = seeded(11); g.lineCap = 'round'; for (let i = 0; i < 60; i++) { g.strokeStyle = `rgba(${r() < 0.5 ? '0,0,0' : '230,220,255'},${0.08 + r() * 0.14})`; g.lineWidth = 2 + r() * 4; const x = (r() - 0.5) * 900, y = (r() - 0.5) * 900; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 130, y + (r() - 0.5) * 50); g.stroke(); }
+  return c;
+}
+// what is behind it: arch after arch, and a light at the end
+export function passageCanvas() {
+  const [c, g] = mk(512, 512); g.fillStyle = '#0a0412'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 7; i++) { const s = 0.78 ** i, L = 10 + i * 12; g.fillStyle = `hsl(280,30%,${L * 0.7}%)`; g.beginPath(); g.arc(256, 256 + 8 * i, 250 * s, 0, 7); g.fill(); g.fillStyle = `hsl(285,35%,${L}%)`; g.beginPath(); g.arc(256, 256 + 8 * i, 226 * s, 0, 7); g.fill(); }
+  const w = g.createRadialGradient(256, 308, 6, 256, 308, 190); w.addColorStop(0, '#fff'); w.addColorStop(0.3, 'rgba(255,250,235,.85)'); w.addColorStop(1, 'rgba(255,240,220,0)'); g.fillStyle = w; g.fillRect(0, 0, 512, 512); return c;
+}
+export function makePrice() { const [c, g] = mk(960, 330); return { c, g }; }
+export function drawPrice({ g }, head, price, paid) {
+  g.fillStyle = '#0a0312'; g.fillRect(0, 0, 960, 330); g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = paid ? '#40ff90' : '#ff3048'; g.shadowBlur = 26;
+  g.fillStyle = paid ? '#c8ffdc' : '#ff8a94'; g.font = `900 ${paid ? 210 : 70}px ${BLACK}`; g.fillText(head, 480, paid ? 172 : 64, 900); if (!paid) { g.fillStyle = '#ffe9c0'; g.font = `900 190px ${BLACK}`; g.fillText(price, 480, 208, 900); } g.shadowBlur = 0;
+}
+// a relic's picture for its card: the same neon as the signs
+const P = Math.PI, ICON = {
+  fuse: ['#ff8a1a', g => { g.beginPath(); g.arc(120, 156, 62, 0, 7); g.moveTo(150, 100); g.quadraticCurveTo(164, 52, 206, 62); g.stroke(); for (let i = 0; i < 5; i++) { const a = i * 1.25; g.beginPath(); g.moveTo(212 + Math.cos(a) * 12, 62 + Math.sin(a) * 12); g.lineTo(212 + Math.cos(a) * 28, 62 + Math.sin(a) * 28); g.stroke(); } }],
+  hot: ['#ff3048', g => { g.beginPath(); g.moveTo(128, 34); g.bezierCurveTo(210, 112, 208, 222, 128, 222); g.bezierCurveTo(48, 222, 52, 140, 92, 106); g.bezierCurveTo(98, 140, 122, 128, 128, 34); g.stroke(); g.font = `900 66px ${BLACK}`; g.strokeText('3', 130, 172); }],
+  high: ['#22c8ff', g => { for (const y of [70, 128, 186]) { g.beginPath(); g.moveTo(66, y + 26); g.lineTo(128, y - 26); g.lineTo(190, y + 26); g.stroke(); } }],
+  jaw: ['#ffb020', g => { g.beginPath(); g.moveTo(40, 84); g.quadraticCurveTo(128, 30, 216, 84); g.moveTo(40, 172); g.quadraticCurveTo(128, 236, 216, 172); g.stroke(); g.beginPath(); for (let i = 0; i < 4; i++) { g.moveTo(52 + i * 42, 82); g.lineTo(70 + i * 42, 116); g.lineTo(88 + i * 42, 82); g.moveTo(52 + i * 42, 174); g.lineTo(70 + i * 42, 142); g.lineTo(88 + i * 42, 174); } g.stroke(); }],
+  barrel: ['#b06aff', g => { for (const y of [72, 134]) { g.beginPath(); g.roundRect(40, y, 134, 46, 8); g.stroke(); g.beginPath(); g.arc(212, y + 23, 14, 0, 7); g.stroke(); } }],
+  fist: ['#ff2f9a', g => { g.beginPath(); g.roundRect(64, 92, 128, 92, 22); g.stroke(); for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(64 + i * 32, 92); g.lineTo(64 + i * 32, 138); g.stroke(); } for (const a of [-2.2, -1.57, -0.94]) { g.beginPath(); g.moveTo(128 + Math.cos(a) * 78, 128 + Math.sin(a) * 58); g.lineTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 92); g.stroke(); } g.beginPath(); g.moveTo(92, 184); g.lineTo(92, 222); g.lineTo(164, 222); g.lineTo(164, 184); g.stroke(); }],
+  tooth: ['#f0e6ff', g => { g.beginPath(); g.moveTo(66, 74); g.quadraticCurveTo(96, 34, 128, 62); g.quadraticCurveTo(160, 34, 190, 74); g.quadraticCurveTo(200, 120, 168, 218); g.quadraticCurveTo(152, 222, 146, 160); g.quadraticCurveTo(128, 132, 110, 160); g.quadraticCurveTo(104, 222, 88, 218); g.quadraticCurveTo(56, 120, 66, 74); g.stroke(); }],
+  vein: ['#ffd83a', g => { for (const [x, y] of [[128, 78], [84, 150], [172, 150]]) { g.beginPath(); g.moveTo(x - 24, y - 24); g.lineTo(x + 24, y - 24); g.lineTo(x + 40, y + 28); g.lineTo(x - 40, y + 28); g.closePath(); g.stroke(); } }],
+  rain: ['#28e07a', g => { for (const [x, y, r] of [[80, 70, 24], [172, 86, 28], [112, 148, 28], [186, 184, 22], [62, 200, 18]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.moveTo(x, y - r - 12); g.lineTo(x, y - r - 28); g.stroke(); } }],
+  magnet: ['#ff2f9a', g => { g.beginPath(); g.arc(128, 136, 84, 0, 7); g.moveTo(128, 136); g.lineTo(82, 66); g.moveTo(128, 136); g.lineTo(174, 66); g.moveTo(110, 26); g.lineTo(146, 26); g.lineTo(128, 58); g.closePath(); g.stroke(); g.font = `900 44px ${BLACK}`; g.strokeText('5', 128, 92); }],
+  charm: ['#ff8ad0', g => { g.beginPath(); g.moveTo(92, 206); g.lineTo(92, 180); g.arc(128, 120, 70, 2.25, 0.9); g.lineTo(164, 206); g.closePath(); g.stroke(); for (const s of [-1, 1]) { g.beginPath(); g.arc(128 + s * 28, 122, 14, P, 0); g.stroke(); } g.beginPath(); g.arc(128, 150, 20, 0.3, P - 0.3); g.stroke(); }],
+  key: ['#22c8ff', g => { g.beginPath(); g.arc(84, 84, 38, 0, 7); g.moveTo(112, 112); g.lineTo(158, 150); g.lineTo(166, 214); g.moveTo(162, 184); g.lineTo(196, 178); g.moveTo(166, 210); g.lineTo(204, 204); g.stroke(); }],
+};
+export const relicIcon = id => neonCanvas(256, 256, ICON[id][0], (g, lw) => { g.lineWidth = lw * 0.9; ICON[id][1](g); });

@@ -33,9 +33,16 @@ export function react(ev, g, view, play) {
     case 'pour': play('coin', ev.x); break;
     case 'shove': play('shove'); view.hit(0.8); break;
     case 'hang': play('hang'); break;
+    case 'notch': play('notch', ev.v); view.wheel.kick(); break;
+    case 'brake': play('brake'); view.hit(0.3); break;
+    case 'prize':
+      if (ev.n > 1) { play('prize', ev.n); play('cheer', 1 + ev.n * 0.4); view.pop2(0.3 + ev.n * 0.14); view.hit(0.3 + ev.n * 0.2); view.confetti(60 * ev.n); for (let i = 0; i < 24 * ev.n; i++) view.toss(rnd(-28, 32), 104, 50, rnd(-14, 14), rnd(-4, 12), rnd(2, 16), i % 6 ? 'gold' : 'ruby', i * 0.012); }
+      else { play('skull'); view.hit(0.5); }
+      break;
     case 'stage':
       if (ev.stage === 'transform') { view.makeDoors(); play('wake'); }
       if (ev.stage === 'pour') play('cheer', 1.2, 0.08);
+      if (ev.stage === 'wheel') { play('wheel'); view.hit(0.6); }
       if (ev.stage === 'avalanche') { play('avalanche'); play('cheer', 3); view.pop2(1); view.hit(1.4); view.confetti(260); }
       if (ev.stage === 'done') { play('final'); view.pop2(0.8); view.hit(0.7); view.confetti(300); }
       break;

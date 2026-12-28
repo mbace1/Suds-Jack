@@ -110,7 +110,7 @@
     #lever .fill { background: linear-gradient(var(--gold), var(--mood)); }
     body[data-stage="fever"] #lever.busy { opacity: 1; } body[data-stage="fever"] #lever .ghost, body[data-stage="fever"] #lever .marks { display: none; }
     body[data-stage="fever"] #lever .lbl { font-size: 0; } body[data-stage="fever"] #lever .lbl::after { content: 'AIM ▲▼'; font-size: 12px; }
-    body[data-stage="pour"] #lever, body[data-stage="avalanche"] #lever, body[data-stage="done"] #lever, body[data-stage="transform"] #lever { display: none; }
+    body[data-stage="pour"] #lever, body[data-stage="avalanche"] #lever, body[data-stage="done"] #lever, body[data-stage="wheel"] #lever, body[data-stage="transform"] #lever { display: none; }
     .lead { font: 900 20px/1.1 var(--black); color: #fff; text-shadow: 0 2px 0 #000, 0 0 12px var(--mood); } .lead b { color: var(--gold); font-size: 28px; }
     .tapit { min-height: 74px; display: grid; place-items: center; border-radius: 14px; font: 900 32px/1 var(--black); color: var(--gold); background: linear-gradient(#ff3fa4, #a00a5c); box-shadow: 0 4px 0 #4c0430, 0 0 26px var(--mood); }
     #top::before { content: ''; position: fixed; z-index: -1; inset: 0 0 auto; height: 74px; background: linear-gradient(rgba(7,2,14,.86), transparent); }
@@ -122,8 +122,19 @@
     .overlay { background: radial-gradient(ellipse at 50% 35%, rgba(60, 6, 60, .62), rgba(5,1,10,.93)); }
     .sheet h1.t { font-size: clamp(46px, 15vw, 92px); color: #ffd83a; text-shadow: 0 0 24px #ff2f9a, 0 6px 0 #7a0650; }
     .big { background: linear-gradient(#ff3fa4, #a00a5c); box-shadow: 0 4px 0 #4c0430; } .big.alt { background: #1c0a26; color: var(--gold); }
-    #end { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; padding: 40px 20px max(18px, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(transparent, rgba(7,2,14,.94) 34%); }
+    #end { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; padding: 40px 20px max(18px, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(transparent, rgba(7,2,14,.94) 26%); }
     #end b { display: block; font: 900 clamp(60px, 19vw, 110px)/1 var(--black); color: var(--gold); text-shadow: 0 0 26px #ff2f9a, 0 5px 0 #6a0440; } #end p { margin: 4px 0; font-size: 16px; } #end .big { width: min(320px, 100%); margin: 12px auto 0; }
+    #end p b { display: inline; font: inherit; font-weight: 900; color: var(--gold); text-shadow: none; }
+    body.tall #top { gap: 10px; } body.tall #won { font-size: 25px !important; } body.tall #door { font-size: 23px; } body.tall .stat { font-size: 11px; letter-spacing: .03em; }
+    #door.ok { color: #6affa8; } #door { white-space: nowrap; }
+    .overlay.dark { background: radial-gradient(ellipse at 50% 30%, #2a0a34, #07020e 75%); } .sheet p b { color: var(--gold); }
+    #pick .t, #slain .t { margin-bottom: 14px; }
+    #cards { display: grid; gap: 12px; margin-top: 18px; } body.wide #cards { grid-template-columns: repeat(3, 1fr); } body.wide #pick .sheet { width: min(860px, 100%); }
+    .relic { display: flex; align-items: center; gap: 14px; min-height: 104px; padding: 10px 14px; text-align: left; border-radius: 14px; color: #fff; font: 600 16px/1.3 var(--ui); background: linear-gradient(#2c0d3c, #14051e); border: 2px solid rgba(255, 90, 190, .55); box-shadow: 0 4px 0 #05010a; }
+    .relic img { width: 84px; height: 84px; flex: none; } .relic b { display: block; font: 900 21px/1.1 var(--black); color: var(--gold); margin-bottom: 5px; }
+    .relic:hover, .relic:focus-visible { border-color: var(--gold); box-shadow: 0 0 26px rgba(255, 210, 60, .35), 0 4px 0 #05010a; } body.wide .relic { flex-direction: column; text-align: center; padding: 18px 14px; } body.wide .relic img { width: 120px; height: 120px; }
+    .kept { display: flex; gap: 4px; } .kept img { width: 34px; height: 34px; border-radius: 8px; background: rgba(12, 4, 20, .84); }
+    #slainWon { display: block; font: 900 clamp(56px, 17vw, 100px)/1 var(--black); color: var(--gold); text-shadow: 0 0 26px #ff2f9a, 0 5px 0 #6a0440; margin: 14px 0 6px; }
     #end p.r { color: #ff9ad4; font-weight: 800; }
 </style>
 </head>
@@ -131,7 +142,7 @@
   <canvas id="gl" aria-label="An old coin machine in a dark vault, over a coin pusher"></canvas>
   <div id="top">
     <div class="stat"><span id="wonL">Hopper</span> <b id="won">0</b></div>
-    <div class="stat">Best <b id="best" style="margin:0">0</b></div>
+    <div class="stat"><span id="doorL">Door</span> <b id="door">0</b></div>
   </div>
   <div id="sys"><button class="sys" id="mute" aria-label="Sound">♪</button><button class="sys" id="pause" aria-label="Pause">❚❚</button></div>
   <div id="panel">
@@ -143,14 +154,26 @@
   <div id="tip" role="status" hidden></div>
   <div id="toast" role="status"></div>
   <div id="pops" aria-hidden="true"></div>
-  <div id="end" hidden><p class="r" id="endNote"></p><b id="endWon">0</b><p id="endMore"></p><button class="big" id="again">ONE MORE COIN</button></div>
+  <div id="end" hidden><p class="r" id="endNote"></p><b id="endWon">0</b><p id="endMore"></p><button class="big" id="again">PAY THE DOOR</button></div>
+
+  <div class="overlay dark" id="pick" hidden><div class="sheet">
+    <h1 class="t" style="font-size:clamp(34px,10vw,60px)">TAKE ONE</h1>
+    <p id="pickNext"></p>
+    <div id="cards"></div>
+  </div></div>
+  <div class="overlay dark" id="slain" hidden><div class="sheet">
+    <h1 class="t">SLAIN</h1>
+    <p>The last door is open. They have nothing left to eat with.</p>
+    <b id="slainWon">0</b><p id="slainMore"></p>
+    <div class="btns"><button class="big" id="more">START A NEW RUN</button></div>
+  </div></div>
 
   <div class="overlay" id="title"><div class="sheet">
     <h1 class="t">COIN SLAYER</h1>
-    <div class="sub">One coin at a time · about a minute</div>
-    <p>Down in the vault, one old machine still has power. It has been eating coins for years.</p>
-    <p><b>Wake it up and take them all back.</b></p>
-    <div class="btns"><button class="big" id="start">PUT A COIN IN</button></div>
+    <div class="sub">Five vaults · about a minute each</div>
+    <p>Five old machines have been eating coins for years. Behind each one is a door that wants paying.</p>
+    <p><b>Wake them up and take it all back.</b></p>
+    <div class="btns"><button class="big" id="start">PUT A COIN IN</button><button class="big alt" id="anew" hidden>NEW RUN</button></div>
     <div class="keys">Turn the sound on. Drag the lever and let go.<br>Keys: hold SPACE to pull · ← → aim · SPACE bangs the machine</div>
   </div></div>
   <div class="overlay" id="paused" hidden><div class="sheet">

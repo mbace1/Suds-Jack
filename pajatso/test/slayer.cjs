@@ -40,9 +40,25 @@ const check = (n, ok, x = '') => { ok ? pass++ : fail++; console.log(`${ok ? 'ok
   await p.evaluate(() => __cs.debug.skip('avalanche')); check('the token over the edge starts the avalanche', await p.evaluate(() => __cs.game.tokenOut && __cs.game.payX >= 2));
   await touch('touchStart', 200, 400); await touch('touchEnd'); check('a tap throws in more', await p.evaluate(() => __cs.game.taps === 1));
   await p.evaluate(() => __cs.debug.advance(3.5)); await shot('5avalanche');
+  await p.evaluate(() => { __cs.debug.skip('wheel'); __cs.debug.advance(1.4); }); check('Toko’s wheel comes down after the avalanche', await p.evaluate(() => __cs.game.stage === 'wheel' && __cs.view.wheel.group.visible)); await shot('5wheel');
+  await touch('touchStart', 200, 300); await touch('touchEnd'); check('a tap brakes it', await p.evaluate(() => __cs.game.braking > 0));
   await p.evaluate(() => { __cs.debug.skip('done'); __cs.debug.advance(3.2); }); await p.waitForSelector('#end:not([hidden])', { timeout: 20000 }); await shot('6done');
-  check('the run is counted and kept', await p.evaluate(() => Number(document.querySelector('#endWon').textContent) === __cs.game.total && __cs.game.total > 500 && JSON.parse(localStorage.getItem('pajatso.koko.best')) === __cs.game.total));
-  await p.click('#again'); await p.waitForTimeout(600); check('one more coin starts the old machine again', await p.evaluate(() => __cs.game.stage === 'charge' && !__cs.game.L.byId.start && !__cs.view.doors)); await shot('7again');
+  check('the run is counted and kept', await p.evaluate(() => Number(document.querySelector('#endWon').textContent.replaceAll(',', '')) === __cs.game.total && __cs.game.total > 500 && JSON.parse(localStorage.getItem('pajatso.koko.best')) === __cs.game.total));
+  // ── the run: pay, the door, a relic, the next vault, and coming back to it ──
+  const bank = await p.evaluate(() => { __cs.run.bank = Math.max(__cs.run.bank, 2500); return __cs.run.bank; });
+  await p.click('#again'); await p.waitForTimeout(300);
+  check('paying the door takes its price and turns to look at it', await p.evaluate(b => __cs.at === 'door' && __cs.view.atDoor && __cs.run.bank === b - 2000, bank));
+  await p.evaluate(() => __cs.debug.advance(5)); await p.waitForFunction(() => __cs.at === 'pick', null, { timeout: 20000 }); await shot('7pick');
+  check('three relics to choose from, each a thumb tall', await p.evaluate(() => { const c = [...document.querySelectorAll('.relic')]; return c.length === 3 && c.every(b => b.getBoundingClientRect().height >= 44 && b.querySelector('img').naturalWidth > 0); }));
+  await p.locator('.relic').nth(1).tap(); await p.waitForTimeout(400);
+  check('vault two: a fresh machine, one relic, the wheel put away', await p.evaluate(() => __cs.game.stage === 'charge' && __cs.run.depth === 1 && __cs.run.relics.length === 1 && !__cs.view.doors && !__cs.view.atDoor && document.querySelectorAll('.kept img').length === 1)); await p.evaluate(() => __cs.debug.advance(0.5)); check('and it is hung up out of sight', await p.evaluate(() => __cs.view.wheel.group.visible === false)); await shot('8vault2');
+  await p.goto(p.url().replace(/seed=21&/, ''), { waitUntil: 'load' }); await p.waitForFunction(() => window.__cs);
+  check('closing the page keeps the run', await p.evaluate(() => __cs.run.depth === 1 && __cs.run.relics.length === 1 && /VAULT 2/.test(document.querySelector('#start').textContent) && !document.querySelector('#anew').hidden));
+  await p.click('#start'); await p.evaluate(() => { __cs.debug.vault(4, ['fuse', 'key'], 0); __cs.game.stage = 'pour'; __cs.game.total = 10; __cs.game.finishRun(); __cs.debug.advance(3); }); await p.waitForSelector('#end:not([hidden])', { timeout: 20000 });
+  check('short of the price the door stays shut and the run is over', await p.evaluate(() => __cs.run.bank === 10 && /stays shut/i.test(document.querySelector('#endNote').textContent) && JSON.parse(localStorage.getItem('pajatso.koko.run')) === null)); await shot('9short');
+  await p.click('#again'); await p.waitForTimeout(300); check('and a new run starts at the first vault', await p.evaluate(() => __cs.at === 'machine' && __cs.run.depth === 0 && __cs.run.bank === 0));
+  await p.evaluate(() => { __cs.debug.vault(4, ['fuse'], 90000); __cs.game.stage = 'pour'; __cs.game.total = 10; __cs.game.finishRun(); __cs.debug.advance(3); }); await p.waitForSelector('#end:not([hidden])', { timeout: 20000 }); await p.click('#again'); await p.evaluate(() => __cs.debug.advance(5));
+  await p.waitForSelector('#slain:not([hidden])', { timeout: 20000 }); check('the fifth door is the end of it', await p.evaluate(() => __cs.at === 'slain')); await shot('10slain');
   check('nothing overflows sideways', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); check('no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await browser.close(); server.close(); console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(String(e).slice(0, 700)); process.exit(1); });

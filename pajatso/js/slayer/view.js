@@ -8,11 +8,27 @@ import { PUSHER } from '../pusher.js?v=11';
 import { T } from './run.js?v=11';
 import { Post } from './post.js?v=11';
 import * as A from './art.js?v=11';
+import { buildWheel, buildDoor, buildHeap, WHEEL_AT, DOOR_AT } from './props.js?v=11';
 
 export const BED = { S: 1.25, X: 2, Y: -38, Z: 9 };            // the pusher, in the machine's units
 const bx = x => BED.X + x * BED.S, bz = z => BED.Z + z * BED.S;
 const THICK = 0.5, SLAB = PUSHER.SLAB_H * BED.S;
 const TINT = { copper: 0xffa95c, silver: 0xf0f4ff, gold: 0xffd23c, ruby: 0xff3b72 };
+// each vault's own light: over the stone, over its lamps, and the two neons
+export const THEMES = [
+  { wall: 0xffffff, lamps: 0xffffff, l: 0xff3aa0, r: 0x30b8ff, way: 0xffffff },
+  { wall: 0xffd0a0, lamps: 0xffb890, l: 0xff7a20, r: 0xffe0b0, way: 0xffc890 },
+  { wall: 0x70f0e8, lamps: 0x70ffd8, l: 0x18e0b0, r: 0x2080ff, way: 0x80fff0 },
+  { wall: 0xff7078, lamps: 0xff5048, l: 0xff1830, r: 0xff6a20, way: 0xff7058 },
+  { wall: 0xffd870, lamps: 0xffd040, l: 0xffb000, r: 0xff40a0, way: 0xffe080 },
+].map((t, i) => ({ ...Object.fromEntries(Object.entries(t).map(([k, c]) => [k, new THREE.Color(c)])), ...[
+  {},
+  // whose machine it is: how its case and its face are dyed, and its night
+  { case: [['color', 'hsl(38,30%,50%)'], ['screen', '#8a7a5c']], face: [['hue', 'hsl(24,100%,50%)']], night: 14 },
+  { case: [['color', 'hsl(178,75%,40%)'], ['multiply', '#9ad8d8']], face: [['hue', 'hsl(186,100%,50%)']], night: 205 },
+  { case: [['color', 'hsl(350,25%,30%)'], ['multiply', '#5a4a50']], face: [['multiply', '#a88088'], ['saturation', 'hsl(0,38%,50%)']], night: 348 },
+  { case: [['color', 'hsl(45,100%,50%)'], ['screen', '#6a4a00']], face: [['hue', 'hsl(312,100%,50%)']], night: 312 },
+][i] }));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = u => { u = clamp(u); return u * u * (3 - 2 * u); };
 const back = u => { u = clamp(u); const c = 1.9; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; };
@@ -33,6 +49,8 @@ export class SlayerView extends View {
     // take the old room down: its walls, its sign and price board, its table
     for (const o of [...s.children]) if (o.isMesh && (o.position.z <= -8.4 || o.position.y === -17.5 || o.position.x === 40 && o.position.y === -39)) s.remove(o);
     this.lamps = s.children.filter(o => o.isLight);
+    this.wood = new Set(); s.traverse(o => { if (o.material?.specular?.getHex() === 0x3a2412) this.wood.add(o.material); });
+    for (const m of this.wood) m.userData.plain = m.map.image;
     this.pane = s.children.find(o => o.isMesh && o.position.z === 2.6 && o.material.blending === THREE.AdditiveBlending);
     const add = (geo, mat, x, y, z, to = s) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); to.add(m); return m; };
     const glow = (map, color = 0xffffff, o = 1) => new THREE.MeshBasicMaterial({ map, color, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -48,6 +66,8 @@ export class SlayerView extends View {
     // ── the room ──
     this.wall = add(plane(420, 236), new THREE.MeshBasicMaterial({ map: tex(A.roomCanvas(false)) }), 2, 44, -14);
     this.wallLit = add(plane(420, 236), glow(tex(A.roomCanvas(true))), 2, 44, -13.8);
+    // the same wall again, the other way round, for the shot of the door
+    for (const m of [this.wall, this.wallLit]) { const g = plane(420, 236), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setX(i, 1 - uv.getX(i)); add(g, m.material, 422, 44, m.position.z); }
     const dots = tex(A.dotsCanvas()); dots.wrapS = dots.wrapT = THREE.RepeatWrapping; dots.repeat.set(2, 2); this.dots = dots;
     this.dotWall = add(plane(420, 236), glow(dots, 0xffffff, 0), 2, 44, -13.6);
     this.rays = add(plane(330, 330), glow(tex(A.raysCanvas()), 0xffffff, 0), 2, 48, -12);
@@ -129,6 +149,8 @@ export class SlayerView extends View {
     const tf = tex(A.tokenFace()), tm = new THREE.MeshBasicMaterial({ map: tf });
     this.token = add(new THREE.CylinderGeometry(T.token.r * BED.S, T.token.r * BED.S, 0.9, 40).rotateY(Math.PI / 2), [new THREE.MeshBasicMaterial({ color: 0xff5ab4 }), tm, tm], 0, 0, 0); this.tokenMat = tm;
     this.beam = add(new THREE.CylinderGeometry(T.token.r * 1.25, T.token.r * 1.25, 16, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xff2f9a, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }), 0, 0, 0);
+    const kitOf = { scene: s, add, metal, glow, soft: tex(A.softCanvas()), mesh: many };
+    this.wheel = buildWheel(kitOf); this.door = buildDoor(kitOf); this.heapMesh = buildHeap(kitOf); this.theme = THEMES[0]; this.paidT = null; this.priceText = '';
     this.bang = add(plane(120, 120), glow(tex(A.softCanvas()), 0xffffff, 0), 2, 60, 12);
 
     this.party = 0; this.shake = 0; this.flash = this.flash ?? {}; this.pow = 0; this.split = 0; this.fade = 1; this.pulse = 0; this.time = 0;
@@ -143,6 +165,17 @@ export class SlayerView extends View {
   // ── the show's levers ──
   hit(p = 1) { this.shake = Math.min(1.4, this.shake + p); }
   pop2(p = 1) { this.pow = Math.max(this.pow, p); }
+  // which vault this is: its light, its price, and how high the heap has grown
+  enter(i, price, heap = 0) {
+    this.theme = THEMES[i]; this.next = THEMES[Math.min(i + 1, THEMES.length - 1)]; this.priceText = price; this.paidT = null; this.atDoor = false; this.heapMesh.set(heap);
+    for (const m of this.wood) { m.map.image = this.theme.case ? A.dye(A.copyOf(m.userData.plain), this.theme.case) : m.userData.plain; m.map.needsUpdate = true; }
+    this.neonL.color.copy(this.theme.l); this.neonR.color.copy(this.theme.r); this.snap = true; this.fade = 0; this.fadeTo = 1;
+  }
+  // the haul, thrown at the door: every coin on an arc that ends in the slot
+  payDoor(n = 70) {
+    this.atDoor = true; this.paidT = 0; const { x, y, z } = this.door.slot;
+    for (let i = 0; i < n; i++) { const t = rnd(0.55, 0.8), a = x + rnd(-34, 10), b = y - rnd(66, 90), c = z + rnd(40, 110); this.toss(a, b, c, (x + rnd(-9, 9) - a) / t, (y + rnd(-9, 9) - b) / t + 60 * t, (z - 6 - c) / t, i % 9 ? 'gold' : 'ruby', 0.45 + i * 0.013, -400); }
+  }
   payout(n, from) { (from ?? []).slice(0, 90).forEach((p, i) => this.toss(p.x, p.y, 3, rnd(-6, 6), rnd(6, 26), rnd(10, 26), 'gold', i * 0.012)); }
   toss(x, y, z, vx, vy, vz, kind = 'gold', wait = 0, floor = -75, s = 1) {
     if (this.air.length > 1080) return;
@@ -170,15 +203,15 @@ export class SlayerView extends View {
   setLayout(L) {
     A.reworded(() => super.setLayout(L));
     if (L.byId.start) {                       // the opened face
-      A.nightFace(this.faceMat.map.image); this.faceMat.map.needsUpdate = true;
+      A.nightFace(this.faceMat.map.image, this.theme?.night); this.faceMat.map.needsUpdate = true;
       this.pw ??= A.makeWall(); this.pwTex ??= Object.assign(new THREE.CanvasTexture(this.pw.c), { colorSpace: THREE.SRGBColorSpace });
       const m = new THREE.Mesh(new THREE.PlaneGeometry(57, 29), new THREE.MeshBasicMaterial({ map: this.pwTex })); m.position.set(1.5, 15.2, 0.08); this.faceGroup.add(m); this.wallScreen = m;
-    } else this.wallScreen = null;
+    } else { this.wallScreen = null; if (this.theme?.face) { A.dye(this.faceMat.map.image, this.theme.face); this.faceMat.map.needsUpdate = true; } }
     this.nails = this.faceGroup.children.find(o => o.isInstancedMesh);
   }
   restart(L) {
     for (const d of this.doors ?? []) this.scene.remove(d.h); this.doors = null; this.nailT = null; this.setLayout(L); this.shown = null;
-    this.air.length = this.paper.length = 0; this.heap = 0; this.party = 0; this.shot = null;
+    this.air.length = this.paper.length = 0; this.heap = 0; this.party = 0; this.shot = null; this.atDoor = false; this.paidT = null;
   }
 
   // ── the camera ──
@@ -200,13 +233,17 @@ export class SlayerView extends View {
     return { x: t[0], y: t[1], z: t[2], d, pitch, yaw };
   }
   shots(g, time) {
+    if (this.atDoor) {
+      const { x, y, z, r } = DOOR_AT, u = smooth((this.paidT - 3.1) / 1.5), w = r + 7 - 34 * u, q = this.tall ? 1 : 0.9;
+      return this.frame([[x - w * q, y - w, z + 8], [x + w * q, y - w, z + 8], [x - w * q, y + w + 28 * (1 - u), z + 8], [x + w * q, y + w + 28 * (1 - u), z + 8]], 0.03, -0.26 * (1 - u));
+    }
     const box = (x0, x1, y0, y1, z = 4) => [[x0, y0, z], [x1, y0, z], [x0, y1, z], [x1, y1, z]], tall = this.tall;
     const W = PUSHER.HW * BED.S, z1 = bz(PUSHER.D);
     switch (g.stage) {
       case 'transform':
         if (g.t < 0.55) return null;
-        if (g.t < T.open + 0.15) return this.frame(box(-27, 30, 46, 84), 0.02, Math.sin(time * 0.7) * 0.05);
-        if (g.t < T.transform - 0.9) return this.frame(tall ? box(-50, 54, -14, 128) : box(-84, 92, -14, 122), -0.05, 0.12 - (g.t - T.open) * 0.09);
+        if (g.t < g.R.open + 0.15) return this.frame(box(-27, 30, 46, 84), 0.02, Math.sin(time * 0.7) * 0.05);
+        if (g.t < g.R.transform - 0.9) return this.frame(tall ? box(-50, 54, -14, 128) : box(-84, 92, -14, 122), -0.05, 0.12 - (g.t - g.R.open) * 0.09);
         return this.frame(box(-32.5, 34, -5, 104), 0, 0);
       case 'fever': return this.frame(box(-32.5, tall ? 34 : 44, -5, 104), 0, Math.sin(time * 0.6) * (tall ? 0.05 : 0.13));
       case 'pour': {
@@ -214,6 +251,7 @@ export class SlayerView extends View {
         return this.frame([[BED.X - W - 2, BED.Y, BED.Z], [BED.X + W + 2, BED.Y, BED.Z], [BED.X - W - 3, BED.Y - 1, z1], [BED.X + W + 3, BED.Y - 1, z1], [BED.X, BED.Y + 24, BED.Z + 4], [BED.X, BED.Y - 12, z1]], tall ? 0.72 : 0.6, 0);
       }
       case 'avalanche': return this.frame([[-33, BED.Y - 34, z1 + 14], [38, BED.Y - 34, z1 + 14], [-33, tall ? 34 : 6, 6], [38, tall ? 34 : 6, 6]], 0.3 - g.t * 0.012, Math.sin(g.t * 0.5) * 0.2);
+      case 'wheel': { const { x, y, z, r } = WHEEL_AT, k = g.prize ? 0.86 : g.braking ? 0.92 : 1.04; return this.frame(box(x - (r + 3) * k, x + (r + 3) * k, y - (r + 1) * k, y + (r + 12) * k, z), 0.02, Math.sin(time * 0.8) * 0.06); }
       case 'done': return this.frame(tall ? box(-52, 56, -66, 128) : box(-100, 108, -62, 124), 0.02, Math.sin(time * 0.35) * 0.09);
     }
     return null;
@@ -227,7 +265,7 @@ export class SlayerView extends View {
     this.camera.near = 2;
 
     // how awake the room is, and what colour the machine is thinking
-    const want = { charge: 0.05 + g.charge * 0.05, transform: g.opened ? 1 : 0.02, fever: 1, pour: 0.85, avalanche: 1.25, done: 1.1 }[st];
+    const want = { charge: 0.05 + g.charge * 0.05, transform: g.opened ? 1 : 0.02, fever: 1, pour: 0.85, avalanche: 1.25, wheel: 1.1, done: 1.1 }[st];
     this.party += (want - this.party) * Math.min(1, real * (st === 'transform' && !g.opened ? 7 : 3));
     const P = this.party, beat = Math.max(0, 1 - ((time * 2.1) % 1) * 2.2), ck = st === 'charge';
     const lv = ck ? g.charge - 1 : st === 'fever' ? Math.floor((g.mult - 1) * 4 / 7 + 0.001) : 4;
@@ -239,14 +277,14 @@ export class SlayerView extends View {
     for (const l of this.lamps) { l.userData.i ??= l.intensity; l.intensity = l.userData.i * this.lampK * (l.isHemisphereLight ? 0.75 : 1); }
     if (this.pane) this.pane.material.opacity = 0.1 * this.lampK;
     this.neonL.intensity = this.neonR.intensity = P * (0.75 + beat * 0.45);
-    this.wall.material.color.setScalar(0.55 + 0.5 * P); this.wallLit.material.opacity = clamp(0.12 + P * (0.7 + 0.2 * beat), 0, 1.2);
+    this.wall.material.color.copy(this.theme.wall).multiplyScalar(0.55 + 0.5 * P); this.wallLit.material.color.copy(this.theme.lamps); this.wallLit.material.opacity = clamp(0.12 + P * (0.7 + 0.2 * beat), 0, 1.2);
     this.dotWall.material.opacity = clamp(P - 0.3) * 0.55; this.dots.offset.set(time * 0.03, time * 0.011);
     for (const m of this.signs) { const k = clamp((P - m.userData.at) * 4), f = k > 0 && k < 1 ? (Math.sin(time * 60) > 0 ? 1 : 0.2) : 1; m.material.opacity = k * f; m.material.color.setScalar(1.15 + beat * 0.45); }
-    this.rays.rotation.z = time * 0.16; this.raysK = (this.raysK ?? 0) + ((st === 'avalanche' ? 0.5 : st === 'transform' && g.opened ? 0.55 : st === 'fever' ? 0.12 + g.mult * 0.02 : st === 'done' ? 0.25 : 0) - (this.raysK ?? 0)) * Math.min(1, real * 4);
+    this.rays.rotation.z = time * 0.16; this.raysK = (this.raysK ?? 0) + ((st === 'avalanche' ? 0.5 : st === 'transform' && g.opened ? 0.55 : st === 'fever' ? 0.12 + g.mult * 0.02 : st === 'done' || st === 'wheel' ? 0.25 : 0) - (this.raysK ?? 0)) * Math.min(1, real * 4);
     this.rays.material.opacity = this.raysK; this.rays.material.color.copy(this.mood).multiplyScalar(0.6);
 
     // ── opening ──
-    const o = g.opened ? (st === 'transform' ? g.t - T.open : 9) : 0;
+    const o = g.opened ? (st === 'transform' ? g.t - g.R.open : 9) : 0;
     if (this.doors) for (const { h, side } of this.doors) {
       const pre = st === 'transform' && !g.opened ? clamp((g.t - 0.7) / 0.9) : 1;
       const jolt = !g.opened ? Math.sin(time * 70) * 0.05 * pre : 0, slide = !g.opened ? smooth((g.t - 1.5) / 0.8) * 0.55 : 0.55;
@@ -262,7 +300,7 @@ export class SlayerView extends View {
       this.nailT += dt; this.L.pins.forEach((p, i) => { const d = Math.hypot(p.x - 1.5, p.y - 66) * 0.035, k = back((this.nailT - 0.25 - d) / 0.22) * clamp((this.nailT - 0.25 - d) * 30); this._m.makeTranslation(p.x, p.y, -2.6 + 2.6 * k); this.nails.setMatrixAt(i, this._m); }); this.nails.instanceMatrix.needsUpdate = true;
     }
     const drop = back((o - 0.9) / 1.3) * clamp(o * 5 - 4); this.ball.position.y = 190 - 66 * drop; this.cord.position.y = this.ball.position.y + 48; this.ball.rotation.y = time * 0.7;
-    for (const m of this.people) { const { x, i } = m.userData, k = smooth((o - 1 - (i % 3) * 0.25) / 1.1); m.position.x = x + (x < 0 ? -1 : 1) * 40 * (1 - k); m.position.y = -44 + Math.abs(Math.sin(time * 2.1 * Math.PI + i)) * (st === 'avalanche' || st === 'done' ? 5 : 2.2); m.rotation.z = Math.sin(time * 3.3 + i * 2) * 0.05; m.visible = k > 0; }
+    for (const m of this.people) { const { x, i } = m.userData, k = smooth((o - 1 - (i % 3) * 0.25) / 1.1); m.position.x = x + (x < 0 ? -1 : 1) * 40 * (1 - k); m.position.y = -44 + Math.abs(Math.sin(time * 2.1 * Math.PI + i)) * (st === 'avalanche' || st === 'done' || st === 'wheel' ? 5 : 2.2); m.rotation.z = Math.sin(time * 3.3 + i * 2) * 0.05; m.visible = k > 0; }
 
     // ── balls, bed, coins in the air ──
     const M = this._m, Q = this._q, E = this._e, S = this._s, C = this._c, V = this._p;
@@ -300,15 +338,21 @@ export class SlayerView extends View {
     this.chute.position.x += (bx(g.chute * 20) - this.chute.position.x) * Math.min(1, real * 16); this.chute.visible = st === 'pour'; this.arrow.position.y = -4.4 - beat * 1.4;
     this.arrowMat.color.setHex(0xffd23f).multiplyScalar(1.3 + beat);
 
+    // ── the wheel, the door ──
+    this.wheel.update(g, dt, time, this.calm);
+    if (this.paidT != null) this.paidT += real;
+    this.door.update(this.paidT, this.priceText, this.paidT > 1.2, time, (this.next ?? this.theme).way);
+    if (this.fadeTo != null) { const d = this.fadeTo - this.fade, m = real * 1.8; if (Math.abs(d) <= m) { this.fade = this.fadeTo; this.fadeTo = null; } else this.fade += Math.sign(d) * m; }
+
     // ── the screen, the flash, the camera ──
     this.pulse = Math.max(0, this.pulse - real * 1.7);
-    if (g.opened) { A.drawLcd(this.lcd, { mult: g.mult, pulse: this.pulse, time, left: st === 'fever' ? g.feverLeft / T.fever : 0 }); this.lcdTexture.needsUpdate = true; if (this.lcdMesh) this.lcdMesh.material.color.setScalar(1.25);
-      const v = Math.round(st === 'avalanche' || st === 'done' ? g.total : st === 'pour' ? g.total : g.hopper); if (v !== this.lastV) { this.kick = 1; this.lastV = v; } this.kick = Math.max(0, (this.kick ?? 0) - real * 5);
+    if (g.opened) { A.drawLcd(this.lcd, { mult: g.mult, pulse: this.pulse, time, left: st === 'fever' ? g.feverLeft / g.R.fever : 0 }); this.lcdTexture.needsUpdate = true; if (this.lcdMesh) this.lcdMesh.material.color.setScalar(1.25);
+      const v = Math.round(['pour', 'avalanche', 'wheel', 'done'].includes(st) ? g.total : g.hopper); if (v !== this.lastV) { this.kick = 1; this.lastV = v; } this.kick = Math.max(0, (this.kick ?? 0) - real * 5);
       A.drawWall(this.pw, { beat, time, kick: this.kick, hue: st === 'fever' ? 210 + g.mult * 22 : (time * 90) % 360, text: v ? String(v) : '' }); this.pwTex.needsUpdate = true; }
     this.pow = Math.max(0, this.pow - real * 2.6); this.shake = Math.max(0, this.shake - real * 2.2); this.split = this.shake * 0.6 + (g.slow < 1 ? 0.35 : 0) + this.pow * 0.6;
     this.bang.material.opacity = this.pow * 0.8; this.bang.material.color.copy(this.mood);
     const to = this.shot?.(this, g, time) ?? this.shots(g, time) ?? { x: this.cam.x, y: this.cam.y, z: 0, d: this.cam.d, pitch: 0, yaw: 0 };
-    const now = this.pose ??= { ...to }, rate = solo && !this.shot ? 14 : g.slow < 1 ? 6 : st === 'transform' ? 4.2 : 2.6, e = this.snap ? 1 : 1 - Math.exp(-real * rate); this.snap = false;
+    const now = this.pose ??= { ...to }, rate = solo && !this.shot && !this.atDoor ? 14 : g.slow < 1 ? 6 : st === 'transform' ? 4.2 : this.atDoor ? 3.4 : st === 'wheel' ? 5 : 2.6, e = this.snap ? 1 : 1 - Math.exp(-real * rate); this.snap = false;
     for (const a of ['x', 'y', 'z', 'd', 'pitch', 'yaw']) now[a] += (to[a] - now[a]) * e;
     const j = this.calm ? 0 : this.shake ** 2 * 1.3 + (st === 'avalanche' ? 0.22 : 0), sx = Math.sin(time * 61) * j, sy = Math.cos(time * 53) * j;
     const cp = Math.cos(now.pitch); this.camera.position.set(now.x + sx + now.d * Math.sin(now.yaw) * cp, now.y + sy + now.d * Math.sin(now.pitch), now.z + now.d * Math.cos(now.yaw) * cp);

@@ -84,6 +84,22 @@ const SFX = {
   hang(k, t) { for (const [at, v] of [[0, 0.5], [0.22, 0.35], [0.85, 0.55], [1.07, 0.4]]) k.tone(t + at, 62, { dur: 0.16, vol: v, slide: 0.6 }); k.tone(t, 1200, { dur: 1.5, vol: 0.03, slide: 1.5, a: 0.8, wet: 1 }); },
   avalanche(k, t) { SFX.boom(k, t); for (let i = 0; i < 4; i++) k.tone(t + i * 0.3, 620, { type: 'sawtooth', dur: 0.27, vol: 0.05, slide: 1.6, lp: 3000, wet: 0.4 }); k.noise(t + 0.3, 7, { f: 90, to: 320, type: 'lowpass', vol: 0.3, a: 2.5 }); },
   cheer(k, t, dur = 2.4, vol = 0.16) { for (const [f, q] of [[700, 1.2], [1200, 1.6], [2100, 2]]) k.noise(t, dur, { f, to: f * 1.25, q, vol: vol * 700 / f + 0.03, a: 0.25, wet: 0.5 }); for (let i = 0; i < 5; i++) k.tone(t + 0.1 + i * 0.21, 900 + (i * 331) % 700, { dur: 0.3, vol: 0.018, slide: 1.5, wet: 0.8 }); },
+  // ── the run of vaults ──
+  wheel(k, t) { SFX.clunk(k, t + 0.75); k.noise(t, 0.8, { f: 300, to: 2400, vol: 0.14, q: 1, a: 0.5 }); for (let i = 0; i < 9; i++) k.tone(t + i * 0.09, 700 + (i % 2) * 260, { type: 'square', dur: 0.04, vol: 0.04 }); },
+  // a peg past the fang: lower and louder as it slows
+  notch(k, t, v = 0.5) { if (k.rare('notch', t, 0.03)) { k.tone(t, 900 + 1500 * v, { type: 'square', dur: 0.03, vol: 0.1 - 0.06 * v }); k.noise(t, 0.03, { f: 2600, vol: 0.16 - 0.1 * v, q: 1.5 }); } },
+  brake(k, t) { k.noise(t, 0.35, { f: 3800, to: 1500, vol: 0.12, q: 6 }); SFX.clunk(k, t); k.tone(t, 420, { dur: 2.4, vol: 0.035, slide: 2.4, a: 1.2, wet: 1 }); },
+  prize(k, t, n = 2) { SFX.boom(k, t); for (let i = 0; i < 4 + n * 2; i++) k.tone(t + i * 0.07, hz(64 + [0, 4, 7, 12][i % 4] + 12 * Math.floor(i / 4)), { type: 'square', dur: 0.2, vol: 0.06, wet: 0.6 }); },
+  skull(k, t) { [58, 57, 56, 55].forEach((m, i) => k.tone(t + i * 0.2, hz(m), { type: 'sawtooth', dur: i > 2 ? 0.8 : 0.18, vol: 0.09, lp: 1100, slide: i > 2 ? 0.8 : 1 })); },
+  // the door: coins into the slot, the wheel of it, eight bolts, and the swing
+  door(k, t) {
+    for (let i = 0; i < 26; i++) { const f = 2300 + (i * 719) % 2400; k.tone(t + 0.95 + i * 0.03, f, { dur: 0.08, vol: 0.045, wet: 0.3 }); }
+    for (let i = 0; i < 8; i++) k.tone(t + 1.5 + i * 0.13, 240 + i * 12, { type: 'square', dur: 0.04, vol: 0.07 });
+    SFX.clunk(k, t + 2.5); SFX.boom(k, t + 2.55); k.noise(t + 2.5, 1.6, { f: 130, to: 420, type: 'lowpass', vol: 0.3, a: 0.5 }); k.tone(t + 2.6, 74, { type: 'sawtooth', dur: 1.3, vol: 0.07, slide: 1.35, lp: 420 });
+    [60, 64, 67, 72, 76].forEach((m, i) => k.tone(t + 2.9 + i * 0.05, hz(m), { type: 'sawtooth', dur: 1.8, vol: 0.04, lp: 5000, wet: 0.9, a: 0.3 }));
+  },
+  relic(k, t) { [67, 74, 79, 86].forEach((m, i) => k.tone(t + i * 0.06, hz(m), { type: 'triangle', dur: 0.4, vol: 0.09, wet: 0.8 })); },
+  shut(k, t) { SFX.clunk(k, t); SFX.clunk(k, t + 0.22); SFX.skull(k, t + 0.4); },
   final(k, t) { SFX.boom(k, t); [48, 55, 60, 64, 67, 71, 74, 79].forEach((m, i) => k.tone(t + i * 0.02, hz(m), { type: 'sawtooth', dur: 2.6, vol: 0.05, lp: 6000, wet: 0.8 })); SFX.cheer(k, t + 0.1, 3); },
 };
 
@@ -96,7 +112,7 @@ const LEAD = [76, 0, 0, 79, 0, 76, 0, 74, 0, 0, 72, 0, 74, 0, 76, 0, 79, 0, 0, 8
 export function band(k, step, t, mode) {
   if (mode === 'transform' || mode === 'off') return;
   const s = step % 16, bar = Math.floor(step / 16) % 4, up = mode === 'avalanche' ? 2 : 0;
-  const [root, chord] = CH[bar], full = mode === 'fever' || mode === 'avalanche' || mode === 'done';
+  const [root, chord] = CH[bar], full = mode === 'fever' || mode === 'avalanche' || mode === 'wheel' || mode === 'done';
   const D = { out: k.drums }, M = { out: k.duck };
   if (s % 4 === 0) {
     k.tone(t, 150, { ...D, dur: 0.2, vol: mode === 'charge' ? 0.24 : 0.42, slide: 0.32 }); if (full) k.noise(t, 0.012, { ...D, f: 3200, q: 0.6, vol: 0.12 });
@@ -124,7 +140,7 @@ export class Conductor {
   constructor(kit) { this.k = kit; this.step = 0; this.next = 0; this.mode = 'charge'; }
   restart(at) { this.step = 0; this.next = at; }
   tick(now, g, ahead = 0.14) {
-    const st = g.stage, mode = g.slow < 1 ? 'off' : st === 'transform' ? (g.opened ? 'fever' : 'off') : st;
+    const st = g.stage, mode = g.slow < 1 || st === 'wheel' && g.braking && !g.prize ? 'off' : st === 'transform' ? (g.opened ? 'fever' : 'off') : st;
     if (mode !== this.mode) {
       const was = this.mode; this.mode = mode;
       if (st === 'charge') { this.k.open(now, 260, 0.2); this.restart(now + 0.05); }
