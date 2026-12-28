@@ -127,7 +127,7 @@ export const DOORS = {
     P('"I asked why. There will be a meeting about it in March."', '"Minä kysyin, miksi. Siitä pidetään kokous maaliskuussa."'),
     P('"It was the floor. It had been wet, for one day. Take this. I am going out for a walk."', '"Syy oli lattia. Se oli ollut märkä, yhden päivän. Ota tämä. Minä lähden kävelylle."')] },
   grandfather: { name: 'Urho', at: ['sornainen', 'laajasalo'], who: P('Urho, in a sauna towel', 'Urho, saunapyyhkeessä'), story: [
-    P('"In or out, the heat is escaping. I order one small thing a week, so that somebody rings the bell."', '"Sisään tai ulos, lämpö karkaa. Tilaan viikossa yhden pienen jutun, jotta joku soittaisi kelloa."'),
+    P('"In or out, the steam is escaping. I order one small thing a week, so that somebody rings the bell."', '"Sisään tai ulos, lämpö karkaa. Tilaan viikossa yhden pienen jutun, jotta joku soittaisi kelloa."'),
     P('"The neighbours heard the bell, and came to look. Now we are four on the bench."', '"Naapurit kuulivat kellon ja tulivat katsomaan. Nyt meitä on lauteilla neljä."'),
     P('"The whole staircase comes on Saturdays now. You started that. This is yours."', '"Lauantaisin tulee nykyään koko rappu. Sinä sen aloitit. Tämä on sinun."')] },
   teenager: { name: 'Nella', at: ['kalasatama'], who: P('Nella, looking over your shoulder', 'Nella, joka vilkuilee olkasi yli'), story: [

@@ -25,10 +25,10 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
-import { tr, LANG } from './lang.js?v=35';
-import * as J from './journey.js?v=27';
+import { tr, LANG } from './lang.js?v=36';
+import * as J from './journey.js?v=28';
 import * as App from './app.js?v=9';
-import * as Runs from './runs.js?v=19';
+import * as Runs from './runs.js?v=20';
 import { HopBoard, lerpCam } from './hopboard.js?v=10';
 import * as Street from './street.js?v=7';
 import * as PL from './playlog.js?v=2';
@@ -37,12 +37,12 @@ import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=11';
+import { drawLine, drawPicture } from './shiftline.js?v=12';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
 import { lineFamily } from './board.js?v=8';
-import { TRAMS } from './cards.js?v=8';
+import { TRAMS } from './cards.js?v=9';
 import { mountAudio } from './audio.js?v=3';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
@@ -51,7 +51,7 @@ import * as Road from './road.js?v=5';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
-import * as Box from './boxes.js?v=1';
+import * as Box from './boxes.js?v=2';
 import { PLACE_SCENES, placeAt, showPlaces, wantPlaces } from './places.js?v=2';
 import { boxPicture, BOX_OF } from './box-art.js?v=1';
 import * as Bag from './bag.js?v=2';
@@ -59,10 +59,10 @@ import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
 import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=6';
 import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=6';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=21';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=22';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.1';
+export const BUILD_VERSION = '6.2';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -358,6 +358,8 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 @media (orientation:landscape){#v3.picking #v3panel{left:0;width:auto;padding:66px max(24px,calc(50vw - 480px)) 14px;justify-content:safe center}#v3.picking #v3top{right:0}#v3.picking .evOpts:has(.evBox){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#v3.picking .evBtn:has(.evBox){grid-template-columns:minmax(0,1fr) auto;align-content:start}#v3.picking .evBox{grid-column:1/span 2;grid-row:1;justify-self:center}#v3.picking .evBtn:has(.evBox) .evName{grid-column:1;grid-row:2}#v3.picking .evBtn:has(.evBox) .evNum{grid-column:2;grid-row:2}#v3.picking .evBtn:has(.evBox) :is(.evClue,.evSub){grid-column:1/span 2}#v3.picking .evBtn:has(.evBox) .evPad{grid-row:1}}
 @media (orientation:landscape) and (max-height:480px){#v3.picking #v3panel{padding-top:54px}#v3.picking .evBox,#v3.picking .evBox .boxPic{width:60px;height:60px}#v3.picking #v3panel .evLine{font-size:19px}#v3.picking .evBtn:has(.evBox) :is(.evSub){font-size:12.5px}}
 @media (orientation:portrait) and (max-height:700px){#v3.picking #v3panel{padding-top:calc(env(safe-area-inset-top) + 62px)}#v3.picking .evBtn:has(.evBox){grid-template-columns:64px minmax(0,1fr) auto;min-height:92px;padding-block:8px}.evBox,.evBox .boxPic{width:64px;height:64px}}
+/* the smallest phones: all three boxes on the screen, with room for a wider font than this one */
+@media (orientation:portrait) and (max-height:700px) and (max-width:374px){#v3.picking #v3panel{padding-top:calc(env(safe-area-inset-top) + 58px)}#v3.picking #v3panel .evLine{font-size:18px}#v3.picking #v3panel .evNote{display:none}#v3.picking .evOpts{margin-top:8px!important;gap:6px!important}#v3.picking .evBtn:has(.evBox){grid-template-columns:56px minmax(0,1fr) auto;column-gap:10px;row-gap:1px;min-height:96px;padding:8px 12px 8px 9px}.evBox,.evBox .boxPic{width:56px;height:56px}#v3.picking .evBtn:has(.evBox) .evName{font-size:16px}#v3.picking .evBtn:has(.evBox) .evNum{font-size:17px}#v3.picking .evBtn:has(.evBox) :is(.evClue,.evSub){font-size:13.5px;line-height:1.25}.evSub .tagN{font-size:11px;padding:0 5px}}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .evNote{color:#c3cce4}
 #v3.ways :is(#v3dark,#v3wx){display:none!important}
 /* CHOOSE THE WAY: each part of a way wears its line's colour, as it does on the map */

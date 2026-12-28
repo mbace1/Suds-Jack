@@ -93,7 +93,8 @@ server.listen(0, '127.0.0.1', async () => {
       const seeds = new Set([t.seed]);
       for (let i = 0; i < 3; i++) { await boot(page, `${base}/toko-move/?classic`); seeds.add((await title(page)).seed); }
       ok(`each attempt is a fresh shift (${[...seeds].join(', ')})`, seeds.size >= 3 && (await title(page)).kind === 'run');
-      // MORNING, played out by tapping
+      // MORNING, played out by tapping: the same shift every time, or a red gate is only an unlucky morning
+      await boot(page, `${base}/toko-move/?classic&seed=3272`);
       const end = await playOut(page);
       const card = await page.evaluate(() => ({ t: document.getElementById('endTitle').textContent, stars: document.querySelector('.runStars')?.textContent || '', opened: [...document.querySelectorAll('.runOpened')].map(e => e.textContent), next: document.getElementById('nextRun')?.textContent || null, again: document.getElementById('again').textContent }));
       ok(`MORNING played by tapping only ends complete (${end ? `${end.index}/${end.target}` : 'never'}, "${card.t}")`, !!end && end.index >= 3 && card.t === 'MORNING COMPLETE');

@@ -30,13 +30,13 @@
 //
 // Pure: no DOM, no clock, deterministic from a seed (one integer of rng state),
 // which is what lets test/journey.mjs play hundreds of runs in bare node.
-import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=8';
+import { CARDS, CONTENTS, TRAMS, ODDS, SLIPS, SOAKS, CALLBACKS, ARCS, SEALED_CARD } from './cards.js?v=9';
 import { LATE_CONTENTS } from './late.js?v=2';
 import { tonight, lookCard, truthCard, knownOf, ORGANS, REVEALED } from './secrets.js?v=5';
 import { hotFor, kindOf, policeCard, policeDue } from './goods.js?v=2';
 import { mobFor, aim, walked, waits, whoNow, lose } from './zombies.js?v=4';
 import * as Bag from './bag.js?v=2';
-import * as Box from './boxes.js?v=1';
+import * as Box from './boxes.js?v=2';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
@@ -67,7 +67,7 @@ export const WEATHER = { clear: { walk: 1, wait: 1 }, rain: { walk: 1.1, wait: 1
 export function feeOf(job) { return Math.round((8 + (job.best / 60) * 1.1) * payFor(job.cargo)); }
 // what a run pays for a job: HARD LIFE names its own small wage (`pay`), every other run the fee above
 const wageOf = (s, o) => (s.run.pay ? Math.round(s.run.pay.base + (o.best / 60) * s.run.pay.perMin) : feeOf(o));
-// money never goes below nothing, but on a run that starts in debt (`rent`)
+// money never goes below nothing, but on a run that starts below it (`rent`)
 const owed = (s, v) => (s.run.rent ? v : Math.max(0, v));
 const PAPER = new Set(['documents', 'express']);
 export const SALE_TRUST = 0.85;

@@ -32,7 +32,7 @@
 //
 // Pure data: test/journey.mjs reads every card.
 
-import { MORE_INSIDE } from './boxes.js?v=1';
+import { MORE_INSIDE } from './boxes.js?v=2';
 export const ODDS = { usually: 0.75, maybe: 0.5, 'long shot': 0.25 };
 
 export const CARDS = [

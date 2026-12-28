@@ -1,5 +1,12 @@
 # Toko Move — versions
 
+## v6.2 — 2026-12-28
+
+- On the smallest phones (320 and 360 px wide) the third box could end below the screen. All three
+  fit now, with room for a wider font than the one it was drawn with.
+- Two words went that belong to the other game (`flow-core/test/contract.mjs` holds the line).
+- `test/runs.cjs` plays one known MORNING, not a random one it could lose.
+
 ## v6.1 — 2026-12-28
 
 Four more painted places from PR #769, in the same preview (`?places`, off until the owner's yes):
