@@ -79,7 +79,7 @@ server.listen(0, '127.0.0.1', async () => {
     ok(`a card-journey delivery from the zip alone (${j.done} delivered; scenes ${[...scenes]}; ${j.hops} hops on the board)`, j.done >= 1 && j.hops > 0 && scenes.has('stop'));
     // (v6.6) by day a place is one whole picture; the street in its layers is for snow and night, and has to be in the package too
     const count = d => names.filter(n => n.startsWith(`toko-move/scenes/${d}/`) && n.endsWith('.webp')).length, sets = { places: count('places'), people: count('people'), boxes: count('boxes'), street: count('street') };
-    ok(`the scenes are in the package and painted (${most} at once; ${JSON.stringify(sets)})`, most >= 1 && sets.places === 96 && sets.boxes === 6 && sets.people === 10 && sets.street > 20);
+    ok(`the scenes are in the package and painted (${most} at once; ${JSON.stringify(sets)})`, most >= 1 && sets.places === 122 && sets.boxes === 6 && sets.people === 12 && sets.street > 20);
     // ?classic: the real-time game, from the same zip
     await page.goto(`${base}/toko-move/index.html?classic`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__tm?.flow && !document.getElementById('play').disabled, null, { timeout: 30000 });

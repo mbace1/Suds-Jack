@@ -30,7 +30,7 @@ import * as J from './journey.js?v=31';
 import * as App from './app.js?v=11';
 import * as Runs from './runs.js?v=22';
 import { HopBoard, lerpCam } from './hopboard.js?v=10';
-import * as Street from './street.js?v=13';
+import * as Street from './street.js?v=14';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
@@ -47,14 +47,14 @@ import { mountAudio } from './audio.js?v=3';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
-import * as Road from './road.js?v=11';
+import * as Road from './road.js?v=12';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ANSWER, BEFORE_NAME, beforeLine, toldBefore } from './before.js?v=1';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
 import * as Box from './boxes.js?v=3';
-import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=8';
-import { boxPicture, BOX_OF } from './box-art.js?v=6';
+import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=9';
+import { boxPicture, BOX_OF } from './box-art.js?v=7';
 import * as Bag from './bag.js?v=2';
 import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
@@ -280,6 +280,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 /* (v4.7; owner: "overall darker") the lamp over the courier is the only light there is, and past it the night goes to black */
 #v3dark{position:absolute;inset:0;z-index:1;pointer-events:none;display:none}#v3.night #v3dark{display:block;background:radial-gradient(70% 40% at 34% 46%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 74%,rgba(4,5,10,.84)),linear-gradient(rgba(4,5,10,.62),rgba(4,5,10,.12) 34%,rgba(4,5,10,.1) 60%,rgba(4,5,10,.72))}@media (orientation:landscape){#v3.night #v3dark{background:radial-gradient(46% 66% at 34% 58%,rgba(4,5,10,0) 24%,rgba(4,5,10,.58) 78%,rgba(4,5,10,.82))}}
 #v3.night:has([data-moment^="at-night-"]) #v3dark{background:linear-gradient(rgba(4,5,10,.42),rgba(4,5,10,0) 16%)}
+#v3.kit:has([data-moment^="at-snow-"]) #v3dark{background:linear-gradient(200deg,#fff3e2,#fff 60%)}
 #v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evLine,.v3stamp,.v3stamp .big){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .evAt{color:#ffc873}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev :is(.say,.their){color:#fbf1dc}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .tag{color:#ffc873}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .open{color:#cdb3ff}#v3.night :is(#v3panel,.sheetGone):not(.app) .v3rev .strike{color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary{background:#e39a45;color:#14100c;border-color:#e39a45}#v3.night :is(#v3panel,.sheetGone):not(.app) .evGhost{background:#1a1d28;color:#f3e9d6;border-color:#3c4152}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery){background:#251b13;color:#ffdca4;border-color:#a3682a!important;box-shadow:none}#v3.night :is(#v3panel,.sheetGone):not(.app) .evVery{border-color:#3f97ad!important}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evSub,.evNum){color:#dcc6a2}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evNum.up,.evSub em.usually){color:#9fe0b4}#v3.night :is(#v3panel,.sheetGone):not(.app) :is(.evSpecial,.evVery) :is(.evNum.no,.evSub b,.evSub em.long){color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evVery .evStar{color:#6fd0e6}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evSub,.evNum.up,.evSub em.usually,.evSub em.maybe){color:#2c2a22}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary :is(.evNum.no,.evSub b,.evSub em.long){color:#6d1804}
@@ -943,7 +944,7 @@ function sayOption(c, o) {
   return { num, sub: sub.join('') };
 }
 // (v6.9) whose words they are: the face of whoever is talking (tools/cut_people.py), or the box that did it. Two of the twelve have no painted face yet, and get their letter
-const FACES = new Set(['docker', 'student', 'new-parent', 'pensioner', 'nurse', 'musician', 'office', 'grandfather', 'artist', 'twins']);
+const FACES = new Set(['docker', 'student', 'new-parent', 'pensioner', 'nurse', 'musician', 'office', 'grandfather', 'artist', 'twins', 'shopkeeper', 'teenager']);
 const headOf = ({ who, box }, px = 56) => box ? `<span class="evFace evCrate">${boxPicture(BOX_OF[box], px)}</span>` : FACES.has(who) ? `<img class="evFace evWho" src="scenes/people/${who}.webp" alt="" width="${px}" height="${px}">` : `<i class="evFace evWho">${esc(Box.DOORS[who]?.name[0] || '')}</i>`;
 const whoSays = (c, r) => (c?.kind === 'story' && (c.who || c.box)) || (c?.kind === 'door' && r?.told) ? c : c?.icon;
 const face = (mood, px = 44) => { const url = moodFace(mood), disc = (MOODS[mood] || MOODS.info).disc; return url ? `<img class="evFace" src="${url}" alt="" width="${px}" height="${px}">` : `<i class="evFace" style="background:${disc}"></i>`; };

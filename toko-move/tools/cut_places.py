@@ -3,9 +3,10 @@ shows them. A phone takes the middle 576 px, a wide screen y 200-776, both as th
 else done to them. Prints where the courier's face is, for js/places.js.
 The walk is cut the same way (walk.png beside them); the six boxes keep one scale between them.
   python3 -I tools/cut_places.py <the order's folder, with places/, boxes/ and walk.png> <the game's folder>
-  … <the order's folder, with night/ too> <the game's folder> night     (PR #773: the same places after eleven)
+  … <the order's folder, with night/ too> <the game's folder> night     (PR #773: the same places after eleven; `snow` the same way)
 The night's face was laid over from the day with a ragged edge that carried bits of daylight; here it is
-put back as a clean disc, and what the day left round it is filled from the night beside it."""
+put back as a clean disc, and what the day left round it is filled from the night beside it.
+The snow's faces came with a clean round edge: cut as they are."""
 import glob, os, sys
 import numpy as np
 from PIL import Image
@@ -43,7 +44,7 @@ def clean(im, day, cx, cy):
     m = (R + .5 - far).clip(0, 1)[..., None]; out = d * m + out * (1 - m)
     print(f"    disc ({cx:.1f}, {cy:.1f}) r {R:.1f}, {int(left.sum())} px of daylight taken out")
     return Image.fromarray(out.round().astype('uint8'))
-for f in sorted(glob.glob(os.path.join(src, 'night/*.png' if sub else 'places/*.png'))) + ([] if sub else [os.path.join(src, 'walk.png')]):
+for f in sorted(glob.glob(os.path.join(src, sub + '/*.png' if sub else 'places/*.png'))) + ([] if sub else [os.path.join(src, 'walk.png')]):
     im = Image.open(f).convert('RGB'); a = np.asarray(im).astype(int); name = os.path.basename(f)[:-4]
     # the cyan disc: the only flat, bright cyan of its size
     m = (a[..., 0] < 56) & (abs(a[..., 1] - 182) < 26) & (a[..., 2] > 192); best = (0, 0, 0)
@@ -52,7 +53,7 @@ for f in sorted(glob.glob(os.path.join(src, 'night/*.png' if sub else 'places/*.
     y, x = np.unravel_index(w.argmax(), w.shape); ys, xs = np.nonzero(m[y:y + k, x:x + k])
     print(f"  {name}: at({int(x + np.median(xs))}, {int(y + np.median(ys))}),   // {int(w.max())} px")
     day = os.path.join(src, 'walk.png' if name == 'walk' else f'places/{name}.png')
-    if sub and os.path.exists(day): im = clean(im, Image.open(day).convert('RGB'), x + np.median(xs), y + np.median(ys))
+    if sub == 'night' and os.path.exists(day): im = clean(im, Image.open(day).convert('RGB'), x + np.median(xs), y + np.median(ys))
     for fmt, box in (('916', (SLIDE.get(name, 224), 0, SLIDE.get(name, 224) + 576, 1024)), ('169', (0, 200, 1024, 776))):
         out = os.path.join(game, 'scenes/places', fmt, sub); os.makedirs(out, exist_ok=True)
         im.crop(box).save(os.path.join(out, name + '.webp'), quality=82, method=6)

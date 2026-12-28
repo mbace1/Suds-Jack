@@ -31,5 +31,5 @@ ok(all.filter(c => /tram|carriage|seat\b/i.test(c.text) && c.where !== 'aboard')
   ok(boxes.filter(c => seen[c.id]).length === boxes.length, 'every box card is seen'); }
 { let f = 0, b = 0; for (let k = 0; k < 40; k++) { play(J, net, kit('hard'), 100 + k, 'careful', { memory: { runs: 5 }, watch: c => { if (c.who && c.kind === 'story') f++; } }); play(J, net, kit('night'), 100 + k, 'careful', { memory: { runs: 5, doors: met }, watch: c => { if (c.kind === 'story' && (c.who || c.box)) b++; } }); }
   ok(!f, 'nobody you have not met'); ok(!b, 'and none of it at night'); }
-ok(X.PEOPLE.filter(id => !existsSync(new URL(`../scenes/people/${id}.webp`, import.meta.url))).every(id => ['shopkeeper', 'teenager'].includes(id)), 'a face for each, but for the two still to be painted');
+ok(X.PEOPLE.every(id => existsSync(new URL(`../scenes/people/${id}.webp`, import.meta.url))), 'a face for each');
 console.log(`onway: ${n} checks passed`);
