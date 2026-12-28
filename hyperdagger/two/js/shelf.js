@@ -3,6 +3,9 @@ import { pack, sound } from './reel.js';
 export const KEEP = 3, better = (a, b) => b.t - a.t || b.flow - a.flow || a.when - b.when, shelfKey = 'hyperDaggerTwo:runs';
 /** The browser's own storage, or nothing where it is refused: then a run lives as long as the page does. */
 export const disk = () => { try { return globalThis.localStorage || null; } catch { return null; } };
+/** The old game's own best times, in seconds. They are read and never written: other rules, another record. */
+export const OLD = { ember: ['hyperDaggerHiHyper', 'hyperDaggerHi'], sea: ['hyperDaggerHiHyper:inca'], road: ['hyperDaggerHiTruckV58'] };
+export const old = (s, d = disk()) => { try { return Math.max(0, ...(OLD[s.id] || []).map(k => parseFloat(d.getItem(k))).filter(t => t > 0 && t < 36000)); } catch { return 0; } };
 export class Shelf {
   constructor(seasons, d = disk()) { this.disk = d; this.all = {}; try { const o = JSON.parse(d.getItem(shelfKey) || '{}'); for (const s of seasons) { const k = `${s.id}:${s.rules}`, a = (Array.isArray(o[k]) ? o[k] : []).filter(r => sound(r, seasons)).sort(better).slice(0, KEEP); if (a.length) this.all[k] = a; } } catch {} }
   of(s) { return this.all[`${s.id}:${s.rules}`] || []; }

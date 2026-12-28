@@ -151,9 +151,31 @@ All of it sits behind the switches the look already has: EFFECTS OFF and the low
 
 ## Landed
 
+### HD-035 — 2.0 finish the page: a way home, an icon, the signature, the old times
+
+- status: Landed (#772; not on the live page yet)
+- size: S
+- blocked-by: HD-027 to HD-034
+- design: line 12 of "Finished means" in `COMPLETE_GAME.md` (*"Old bests are still there"*); Mikael, 28 Dec 2026 — *"Yes, merge and start"*
+
+What every other game here has and 2.0 does not. No change to the rules, the seasons or the difficulty.
+
+1. **Home.** A button on the title, the pause card and the result card, in the page's own style and three languages. Not the shared `hub/shell.js`: 2.0 sits one folder deeper, so that button would lead to the old game, and it stands in the corner where the hits are drawn. Never on screen during a run. Not shown where there is no arcade above the page.
+2. **Icon and home screen.** Drawn by the game's own renderer (`two/tools/make-icons.cjs`), never by hand. A manifest, so an iPad can open it full screen from its home screen.
+3. **Toko's signature** on the title, at the end of the buttons, so it can never lie over one. Gone during a run.
+4. **Old times.** Under each season in *Best runs*: the best from the old game, marked as the old game's. It is read and never written, and it does not count as a record under the new rules.
+
+The hub still does not link to 2.0.
+
+**Built, 28 Dec 2026.** `finish` in `two/test/page.cjs` holds it, and went red with each piece broken: the button sent to the folder above, the old times left out, the mark left up during a run, the mark floating over the buttons, and a page with no arcade above it still offering the way there.
+
+- The old game's best is the higher of its two Season 1 records (HYPER and the older PURE), and its own record for Seasons 2 and 3.
+- 2.0's offline copy now holds the signature's six files too, so the title is signed without a network.
+- The signature follows the house rule: a link where there is a cursor, a picture under a thumb.
+
 ### HD-034 — 2.0 world board, off until it has an address
 
-- status: Landed (#770; on `main`, not on the live site, switched off until it has an address)
+- status: Landed (#770, c623bfc6; switched off until it has an address)
 - size: M
 - blocked-by: HD-031
 - design: step 5 of the 2.0 pitch (*"Replays, a world board, practice, a sound pass, and all three languages"*); the owner's *"Continue"*, 27 Dec 2026
@@ -168,7 +190,7 @@ One board for each season and rules number. A time on it is not a claim: it carr
 
 ### HD-033 — 2.0 sound pass
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: M
 - blocked-by: HD-030
 - design: step 5 of the 2.0 pitch
@@ -190,7 +212,7 @@ Nobody here can listen, so the pass is made of things that can be measured: noth
 
 ### HD-032 — 2.0 in English, Finnish and Japanese
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: M
 - blocked-by: HD-030
 - design: step 5 of the 2.0 pitch; line 14 of "Finished means" in the plan
@@ -201,7 +223,7 @@ Every word the game can say, in three packs, English per word where one is missi
 
 ### HD-031 — 2.0 replays
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: L
 - blocked-by: HD-030
 - design: step 5 of the 2.0 pitch (*"a replay of any run"*)
@@ -218,7 +240,7 @@ Also here, from line 14 of "Finished means": 2.0 plays with no connection after 
 
 ### HD-030 — 2.0 Season 3, complete
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: XL
 - blocked-by: HD-029
 - design: Mikael, 25 Dec 2026, after Season 2 — *"Continue development"*; step 3 of the 2.0 pitch (*"Trucks with real physics, ten beats, and no truck that is safe for long"*); his decisions D5 (one hit in Season 3), HD-014 (floating landspeeder platforms, no wheels), HD-016 (yes to the convoy crashing on its own), HD-018 (*"you don't shoot trucks.. or save crates"*) and his first words for this season: *"forward momentum. Also double jump and dash. No need for shoot, but if you look at enemies close enough it deploys homing missiles, with slightly longer look meaning faster, more targeted missiles"*
@@ -254,7 +276,7 @@ Measured with riders at four skills: median 40 / 80 / 149 / 190 s; the best of 4
 
 ### HD-029 — 2.0 Season 2, complete
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: XL
 - blocked-by: HD-028
 - design: Mikael, 25 Dec 2026, after Season 1 — *"Continue, build the full Season 2 in 2.0"*; decision D4 (an island in the sea) and his own words in `SEASONS.md`: *"season 2 just the wave that you need to jump over"*, *"only random skulls as enemies"*, *"a whiter background with some blue horizon"*, *"slightly Aztec themed"*
@@ -281,7 +303,7 @@ Measured with bots at four skills: median 44 / 67 / 84 / 133 s. Going through th
 
 ### HD-028 — 2.0 Season 1, complete
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: XL
 - blocked-by: HD-027
 - design: Mikael, 25 Dec 2026, after the slice — *"Continue, build the full Season 1 in 2.0. Season 1 should still feel a bit like Devil Daggers"*
@@ -307,7 +329,7 @@ Rules kept: three hits, the timer counts up, the rim holds you, the trigger shoo
 
 ### HD-027 — The 2.0 slice: one minute of Season 1
 
-- status: Landed (#770; on `main`, not on the live site)
+- status: Landed (#770, c623bfc6; hidden test page live as gh-pages 6a545f53, nothing links to it)
 - size: L
 - blocked-by: —
 - design: the 2.0 pitch, 24 Dec 2026 — *"Pitch me 2.0 that upgrades all visuals and gameplay. Target on parity to Hyper Demon and ClusterTruck"*, then *"Continue"* to building this minute first

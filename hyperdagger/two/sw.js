@@ -34,6 +34,10 @@ const CACHE = 'hyperdagger-two-1', FILES = [
   './js/volume.js',
   './js/watch.js',
   './js/words.js',
+  './manifest.webmanifest',
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png',
   './matter/brute.json',
   './matter/dread.json',
   './matter/kinds.json',
@@ -45,6 +49,12 @@ const CACHE = 'hyperdagger-two-1', FILES = [
   '../js/audio.js?v=85',
   '../js/input.js?v=112',
   '../js/tuning.js?v=85',
+  '../../toko/js/signature.js?v=10',
+  '../../toko/js/glitch.js',
+  '../../toko/js/master.js',
+  '../../toko/js/palette.js',
+  '../../toko/js/surface.js',
+  '../../toko/js/util.js',
 ];
 const get = (c, list) => c.addAll(list.map(f => new Request(f, { cache: 'reload' })));
 /** Two other games on this site throw away every cache but their own when they update. So each visit looks, and fetches what is gone. */
