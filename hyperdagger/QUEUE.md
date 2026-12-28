@@ -118,6 +118,22 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 
 ## In progress
 
+### HD-035 — 2.0 finish the page: a way home, an icon, the signature, the old times
+
+- status: In progress
+- size: S
+- blocked-by: HD-027 to HD-034
+- design: line 12 of "Finished means" in `COMPLETE_GAME.md` (*"Old bests are still there"*); Mikael, 28 Dec 2026 — *"Yes, merge and start"*
+
+What every other game here has and 2.0 does not. No change to the rules, the seasons or the difficulty.
+
+1. **Home.** A button on the title, the pause card and the result card, in the page's own style and three languages. Not the shared `hub/shell.js`: 2.0 sits one folder deeper, so that button would lead to the old game, and it stands in the corner where the hits are drawn. Never on screen during a run. Not shown where there is no arcade above the page.
+2. **Icon and home screen.** Drawn by the game's own renderer (`two/tools/make-icons.cjs`), never by hand. A manifest, so an iPad can open it full screen from its home screen.
+3. **Toko's signature** on the title, at the end of the buttons, so it can never lie over one. Gone during a run.
+4. **Old times.** Under each season in *Best runs*: the best from the old game, marked as the old game's. It is read and never written, and it does not count as a record under the new rules.
+
+The hub still does not link to 2.0.
+
 ### HD-014 — Season 3 trucks become floating landspeeders
 
 - status: In progress (#598, #599, #600, #602, #603, #607, #613)
