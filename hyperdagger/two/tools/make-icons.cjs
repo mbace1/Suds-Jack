@@ -1,0 +1,14 @@
+// NODE_PATH=$(npm root -g) node hyperdagger/two/tools/make-icons.cjs
+// The icon is a photograph of the game by its own renderer: the brute, burning, square on. Nobody draws it, so it cannot drift from it.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), HERE = path.join(__dirname, '..'), ROOT = path.join(HERE, '../..'), T = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json' };
+const srv = http.createServer((q, r) => { let p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html'; if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); } r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); fs.createReadStream(p).pipe(r); });
+(async () => {
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const b = await chromium.launch({ args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await (await b.newContext({ viewport: { width: 1440, height: 1440 } })).newPage();
+  await p.addInitScript(() => { window.__TWO_MANUAL = true; }); await p.goto(`http://127.0.0.1:${srv.address().port}/hyperdagger/two/`); await p.waitForFunction(() => window.__two && !document.getElementById('card').hidden, null, { timeout: 40000 });
+  const shot = await p.evaluate(async ([y, z, look, zoom, cy]) => {
+    const t = window.__two, s = t.sim; t.title(); const { hole, ...B } = s.bigs[0]; s.reset(3); s.skulls.length = 0; s.bigs = [{ ...B, slot: s.slot('brute'), hole: null, flare: .75, p: { x: 0, y, z }, m: [1, 0, 0, 0, 1, 0, 0, 0, 1] }]; t.perf.scale = 1; t.size(); t.look(0, look);
+    t.paint(); t.ren.settle?.(); for (let i = 0; i < 3; i++) t.paint(); const c = document.getElementById('world'), o = document.createElement('canvas'), n = o.width = o.height = Math.round(c.width / zoom); t.paint(); o.getContext('2d').drawImage(c, (c.width - n) / 2, c.height * cy - n / 2, n, n, 0, 0, n, n); return o.toDataURL('image/png');
+  }, (process.argv[2] || '3,-2.6,.16,1.7,.44').split(',').map(Number));
+  const cut = await p.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); return [512, 192, 180].map(n => { let from = i, m = i.width; while (m > n * 2) { const c = document.createElement('canvas'); m = c.width = c.height = m / 2 | 0; c.getContext('2d').drawImage(from, 0, 0, m, m); from = c; } const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(from, 0, 0, n, n); return [n, c.toDataURL('image/png').split(',')[1]]; }); }, shot);
+  for (const [n, d] of cut) { fs.writeFileSync(path.join(HERE, `icon-${n}.png`), Buffer.from(d, 'base64')); console.log(`icon-${n}.png`, Buffer.from(d, 'base64').length); } await b.close(); srv.close();
+})();
