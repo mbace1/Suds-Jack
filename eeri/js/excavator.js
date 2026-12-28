@@ -9,8 +9,8 @@
 // through the named nodes, so game code never knows which it got.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=94';
-import { craftMat, craftBox, snugBox } from './craft.js?v=94';
+import { PAL, mix } from './palette.js?v=95';
+import { craftMat, craftBox, snugBox } from './craft.js?v=95';
 
 export function buildExcavatorModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -407,7 +407,7 @@ export class Excavator {
       const p = this.puffs.find((q) => q.life >= 1);
       if (p) {
         p.life = 0;
-        this.n.house.getWorldPosition(p.position);
+        this.n.house.getWorldPosition(p.position); p.parent?.worldToLocal(p.position);      // the one in the distance stands on a sheet that moves
         p.position.x -= 0.75 * this.face; p.position.y += 1.35;
         p.scale.setScalar(1);
       }
