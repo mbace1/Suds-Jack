@@ -1,20 +1,20 @@
 // The combat lab: one room, one enemy script, three combat versions, and a report.
 import * as THREE from 'three';
-import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=7';
-import { VERSIONS } from './content/versions.js?v=7';
-import { WEAPONS } from './content/weapons.js?v=7';
-import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=7';
-import { makePill } from './core/pills.js?v=7';
-import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=7';
-import { drawBird, drawLoose } from './draw/bird.js?v=7';
-import { PATHS, exitWords } from './content/acts.js?v=7';
-import { gearWords } from './content/gear.js?v=7';
-import { Stage } from './draw/stage.js?v=7';
-import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=7';
-import { Input } from './input.js?v=7';
-import { PLAY, sound, unlock } from './audio.js?v=7';
+import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=8';
+import { VERSIONS } from './content/versions.js?v=8';
+import { WEAPONS } from './content/weapons.js?v=8';
+import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=8';
+import { makePill } from './core/pills.js?v=8';
+import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=8';
+import { drawBird, drawLoose } from './draw/bird.js?v=8';
+import { PATHS, exitWords } from './content/acts.js?v=8';
+import { gearWords } from './content/gear.js?v=8';
+import { Stage } from './draw/stage.js?v=8';
+import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=8';
+import { Input } from './input.js?v=8';
+import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=8';
 
-export const BUILD = 'combat lab 7';
+export const BUILD = 'combat lab 8';
 const $ = id => document.getElementById(id), STEP = 1 / 120;
 let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -31,8 +31,8 @@ try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } 
 if (!store.order) store.order = VERSIONS.map(v => v.id).sort(() => Math.random() - 0.5);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* play on without saving */ } }; save();
 // Settings: few, kept on this device.
-const OPT = { look: 1, sound: 0.8, calm, soft: false, flip: false, ...store.opt };
-function applyOpt() { input.sens = OPT.look; input.invert = OPT.flip; sound.vol = OPT.sound; sound.on = OPT.sound > 0; calm = OPT.calm; stage.calm = calm; input.shake = !calm; sim.soft = OPT.soft ? 0.55 : 1; for (const b of document.querySelectorAll('#opts [data-k]')) { const v = OPT[b.dataset.k]; if (b.type === 'range') { b.value = v; b.style.setProperty('--v', `${(v - b.min) / (b.max - b.min) * 100}%`); } else b.setAttribute('aria-pressed', v); } $('mute').setAttribute('aria-pressed', sound.on); store.opt = OPT; save(); }
+const OPT = { look: 1, sound: 0.8, music: 0.7, calm, soft: false, flip: false, ...store.opt };
+function applyOpt() { input.sens = OPT.look; input.invert = OPT.flip; sound.vol = OPT.sound; sound.music = OPT.music; sound.on = OPT.sound > 0; calm = OPT.calm; stage.calm = calm; input.shake = !calm; sim.soft = OPT.soft ? 0.55 : 1; for (const b of document.querySelectorAll('#opts [data-k]')) { const v = OPT[b.dataset.k]; if (b.type === 'range') { b.value = v; b.style.setProperty('--v', `${(v - b.min) / (b.max - b.min) * 100}%`); } else b.setAttribute('aria-pressed', v); } $('mute').setAttribute('aria-pressed', sound.on); store.opt = OPT; save(); }
 let from = 'menu'; function options() { from = mode === 'pause' ? 'pause' : 'menu'; applyOpt(); show('opts'); }
 const share = r => { const n = r.meleeKills + r.gunKills + (r.pillKills || 0); return n ? r.meleeKills / n : 0; }, mine = id => store.runs.filter(r => r.version === id && r.build === BUILD);
 
@@ -114,9 +114,10 @@ function burst(e, n, speed, cols, life = 0.5) { for (let i = 0; i < n && fx.leng
 function spray(n, cols) { const R = sim.ride; if (R.fly) return; const g = R.at(R.s), p = R.on(R.s, R.u, 0.1); for (let i = 0; i < n && fx.length < 260; i++) { const a = Math.random() * 6.283, s = 2 + Math.random() * 4; fx.push({ x: p[0], y: p[1], z: p[2], vx: g.f[0] * R.speed * 0.75 + Math.cos(a) * s, vy: g.f[1] * R.speed * 0.75 + 2 + Math.random() * 5, vz: g.f[2] * R.speed * 0.75 + Math.sin(a) * s, t: 0.35 + Math.random() * 0.4, c: cols[i % cols.length], l: 0.16, s: i, air: true }); } }
 function splat(e, paint, big) { const own = ownedPaints(sim), cols = own.length ? own.flatMap(c => [c, c.map(v => v * 0.7)]) : big ? PAINTS[paint] : [[0.3, 0.3, 0.33]]; stage.paint(e.x, e.z, cols, big ? e.dx || 0 : 0, big ? e.dz || 0 : 0, (big ? 1 : 0.55) * (1 + amp * 0.5)); }
 const hue = () => { const o = ownedPaints(sim); return o.length ? o[Math.floor(Math.random() * o.length)] : [0.55, 0.55, 0.6]; };
+const DUCK = { finish: [0.45, 0.2], hurt: [0.5, 0.25], stage: [0.05, 1.2], form: [0.15, 0.9], pill: [0.4, 0.5], parry: [0.5, 0.2], lamp: [0.4, 0.8], hatch: [0.4, 0.4] };
 const RUMBLE = { hurt: [0.8, 180], finish: [0.5, 90], stomp: [0.4, 80], parry: [0.6, 90], stage: [1, 600], form: [0.7, 400], lamp: [0.6, 500], hatch: [0.4, 200], zap: [0.9, 250] };
 function react() {
-  for (const e of sim.events.splice(0)) { PLAY[e.t]?.(e); const paint = sim.weapon.paint, p = sim.p;
+  for (const e of sim.events.splice(0)) { PLAY[e.t]?.(e); if (DUCK[e.t]) duck(...DUCK[e.t]); const paint = sim.weapon.paint, p = sim.p;
     if (RUMBLE[e.t]) input.rumble(...RUMBLE[e.t]); if (e.t === 'finish') { freeze = calm ? 0 : 0.075; shake = 0.5; burst(e, 16 + Math.round(amp * 30), 9 + amp * 5, sim.mutation ? [...ownedPaints(sim), WHITE] : [WHITE, PAINTS[paint][0]], 0.7); splat(e, paint, true); stage.ripple(e.x, e.z, 3 + amp * 7, hue()); }
     else if (e.t === 'kill') { burst(e, 12, 5, [WHITE], 0.5); if (e.by !== 'melee') splat(e, paint, false); } else if (e.t === 'cut') { freeze = calm ? 0 : 0.03; burst(e, 7, 6, [WHITE, ...PAINTS[paint]], 0.3); } else if (e.t === 'clang' || e.t === 'chip') burst(e, 3, 4, [e.mine === false ? DANGER : WHITE], 0.2); else if (e.t === 'hit') burst(e, 2, 3, [WHITE], 0.18);
     else if (e.t === 'open') { burst({ ...e, h: 1.5 }, 10, 4, PAINTS.yellow, 0.4); if (sim.stats.finishes === 0) say(sim.weapon.melee === 'dash' ? 'DASH' : sim.weapon.melee === 'swing' ? 'SWING' : 'SHOOT', 1.4); } else if (e.t === 'parry') { freeze = calm ? 0 : 0.08; burst(e, 14, 8, PAINTS.blue, 0.4); stage.ripple(p.x, p.z, 4, PAINTS.blue[0]); } else if (e.t === 'flurry') { say('SWING', 0.9); stage.ripple(p.x, p.z, 9, PAINTS.blue[1]); } else if (e.t === 'hurt') { shake = 1; hurt = 1; freeze = calm ? 0 : 0.05; $('hit').classList.remove('on'); void $('hit').offsetWidth; $('hit').classList.add('on'); }
@@ -157,7 +158,7 @@ function frame(now) {
     const p = sim.p, k = calm ? 0 : Math.floor(t / 1.7) % 9; p.face = Math.PI + Math.sin(t * 0.5) * 0.35;
     if (k !== demo) { demo = k; if (!k) { sim = new Sim('simple', { waves: [[]] }); sim.waveT = 1e9; } else { const q = makePill(Math.random, baseMods(), sim.p.parts, 'hero', 0), size = sim.m.size; q.effects = q.effects.filter(e => !['tiny', 'giant'].includes(e.k)); sim.take(q); sim.events.length = 0; sim.p.ward = 1; stage.ripple(0, 0, 10, hueTones(q.hue)[0]); } }
   }
-  if (mode !== 'play') { const k = input.menuPad(); if (k) step(k); }
+  score(sim, mode); if (mode !== 'play') { const k = input.menuPad(); if (k) step(k); }
   const st = mode === 'play' && input.move; $('stick').hidden = !st; if (st) { const dx = st.x - st.ox, dy = st.y - st.oy, l = Math.max(1, Math.hypot(dx, dy) / 44); $('stick').style.transform = `translate(${st.ox}px,${st.oy}px)`; $('stick').firstElementChild.style.transform = `translate(${dx / l}px,${dy / l}px)`; }
   { const b = mode === 'play' && sim.enemies.find(e => e.moves); $('boss').hidden = !b; if (b) $('boss').firstElementChild.style.width = `${Math.max(0, b.hp / b.d.hp * 100)}%`; }
   if (message > 0 && mode === 'play') { message -= dt; if (message <= 0) $('say').classList.remove('on'); }
@@ -178,5 +179,5 @@ function frame(now) {
   draw(mode === 'pause' ? 0 : dt); camera.updateMatrixWorld(); warnings(); peek(); v3.set(p.x, p.y + 1.2 + lift, p.z).project(camera); stage.render(scene, camera, mode === 'pause' ? 0 : dt, { slow: sim.slow > 0 && mode === 'play' ? 1 : 0, hit: calm ? 0 : hurt, centre: v2.set(v3.x / 2 + 0.5, v3.y / 2 + 0.5) });
 }
 // For tests: reading state and setting up a scene. Actions under test go through the real controls.
-window.__roust = { get sim() { return sim; }, get mode() { return mode; }, input, renderer, pen, stage, store, holdQuality: false, STEP, WEAPONS, CAM, emptyIntent };
+window.__roust = { get sim() { return sim; }, get mode() { return mode; }, input, renderer, pen, stage, store, holdQuality: false, heard, STEP, WEAPONS, CAM, emptyIntent };
 applyOpt(); menu(); show('menu'); camera.fov = innerWidth < innerHeight ? 78 : 62; requestAnimationFrame(frame);

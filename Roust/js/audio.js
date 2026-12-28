@@ -1,10 +1,15 @@
 // Small, dry sounds: noise, one drum and a few clean tones.
-let ctx = null; export const sound = { on: true, vol: 0.8 }; let out = null;
+import { Music } from './music.js?v=8';
+let ctx = null, music = null; export const sound = { on: true, vol: 0.8, music: 0.7 }; let out = null;
 const master = c => { if (!out) { out = c.createGain(); const k = c.createDynamicsCompressor(); out.connect(k).connect(c.destination); } out.gain.value = sound.vol * 1.25; return out; };
 const ready = () => { if (!sound.on) return null; try { ctx ||= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; } };
 function tone(f, d, type = 'triangle', v = 0.12, to = f) { const c = ready(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d); o.connect(g).connect(master(c)); o.start(t); o.stop(t + d); }
 function scratch(d, v, freq, q = 1.2) { const c = ready(); if (!c) return; const n = Math.ceil(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (Math.random() < 0.4 ? 1 : 0.3); const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; s.buffer = b; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d); s.connect(f).connect(g).connect(master(c)); s.start(t); }
 export const unlock = ready;
+// The band. Starts with the first click, because browsers allow no sound before it.
+export function score(sim, mode) { if (!ctx || ctx.state !== 'running') return; const c = sound.on ? ctx : null; if (!c) return void music?.tick(sim, mode, 0); (music ||= new Music(c, master(c))).tick(sim, mode, sound.music); }
+export const heard = () => music ? { step: music.k, state: ctx.state } : null;
+export const duck = (d, b) => music?.duck(d, b);
 export const PLAY = {
   fire: e => e.weapon === 'plasma' ? (tone(150, 0.3, 'sawtooth', 0.14, 50), scratch(0.2, 0.2, 700)) : scratch(0.04, 0.1, 3200, 2), hit: () => tone(900, 0.03, 'square', 0.03, 600), clang: () => tone(1500, 0.12, 'triangle', 0.09, 1150),
   dash: () => scratch(0.2, 0.28, 1300, 0.7), jump: () => tone(240, 0.11, 'triangle', 0.08, 460), land: () => tone(90, 0.07, 'sine', 0.12, 55), whoosh: e => scratch(0.14 + e.i * 0.04, 0.24, 900 + e.i * 300, 0.9), cut: () => { tone(210, 0.08, 'square', 0.08, 90); scratch(0.07, 0.25, 2200); },

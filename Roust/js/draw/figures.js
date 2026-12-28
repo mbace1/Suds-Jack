@@ -1,9 +1,9 @@
 // Ronnie, the enemies and the room, all drawn with the same pen.
-import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=7';
-import { PIPE } from '../core/ride.js?v=7';
-import { PATHS } from '../content/acts.js?v=7';
-import { drawBird, hatShape, drawGearItem, drawEgg, SEAT } from './bird.js?v=7';
-import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=7';
+import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=8';
+import { PIPE } from '../core/ride.js?v=8';
+import { PATHS } from '../content/acts.js?v=8';
+import { drawBird, hatShape, drawGearItem, drawEgg, SEAT } from './bird.js?v=8';
+import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=8';
 const S = Math.sin, C = Math.cos, mix = (a, b, t) => a + (b - a) * t, mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], scale = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 // Local frame: x right, y up, z forward. lean tips forward, roll tips sideways.
 export function frame(o, yaw, { lean = 0, roll = 0, sq = 1, y = 0 } = {}) { const fx = -S(yaw), fz = -C(yaw), rx = C(yaw), rz = -S(yaw); return (x, h, f) => { h *= sq; const F = f + h * lean, R = x / Math.sqrt(sq) + h * roll; return [o.x + rx * R + fx * F, o.y + y + h * C(Math.min(1.2, Math.abs(lean) * 0.6)), o.z + rz * R + fz * F]; }; }

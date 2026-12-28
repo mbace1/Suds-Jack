@@ -1,19 +1,21 @@
 // node Roust/tests/lab.mjs — the room's rules, with no browser.
 import assert from 'node:assert/strict';
-import { Sim, emptyIntent, yawOf, MOVE, BODY } from '../js/core/sim.js?v=7';
-import { WEAPONS } from '../js/content/weapons.js?v=7';
-import { VERSIONS } from '../js/content/versions.js?v=7';
-import { PARTS } from '../js/content/parts.js?v=7';
-import { EFFECTS, LIMITS, FAMILIES, CHAMPIONS, baseMods } from '../js/content/effects.js?v=7';
-import { makePill, makeRoom, makeWave, applyEffect } from '../js/core/pills.js?v=7';
-import { ENEMIES, PATTERNS, WAVES } from '../js/content/enemies.js?v=7';
-import { makeGear, gearWords } from '../js/content/gear.js?v=7';
-import { Land, PLACES } from '../js/core/land.js?v=7';
-import { PATHS, GAINS, COSTS, makeExits, exitWords, actOf } from '../js/content/acts.js?v=7';
-import { LANDS } from '../js/core/land.js?v=7';
-import { Ride } from '../js/core/ride.js?v=7';
+import { Sim, emptyIntent, yawOf, MOVE, BODY } from '../js/core/sim.js?v=8';
+import { WEAPONS } from '../js/content/weapons.js?v=8';
+import { VERSIONS } from '../js/content/versions.js?v=8';
+import { PARTS } from '../js/content/parts.js?v=8';
+import { EFFECTS, LIMITS, FAMILIES, CHAMPIONS, baseMods } from '../js/content/effects.js?v=8';
+import { makePill, makeRoom, makeWave, applyEffect } from '../js/core/pills.js?v=8';
+import { ENEMIES, PATTERNS, WAVES } from '../js/content/enemies.js?v=8';
+import { makeGear, gearWords } from '../js/content/gear.js?v=8';
+import { Land, PLACES } from '../js/core/land.js?v=8';
+import { PATHS, GAINS, COSTS, makeExits, exitWords, actOf } from '../js/content/acts.js?v=8';
+import { LANDS } from '../js/core/land.js?v=8';
+import fs from 'node:fs';
+import { notes, mood, HUES, KEYS, THEME, REVERSED } from '../js/core/score.js?v=8';
+import { Ride } from '../js/core/ride.js?v=8';
 import { bot, mapBot } from './bot.mjs';
-import { makeFloor, neighbour } from '../js/core/floor.js?v=7';
+import { makeFloor, neighbour } from '../js/core/floor.js?v=8';
 const DT = 1 / 120; let n = 0; const test = (name, f) => { f(); n++; console.log('ok  ' + name); };
 const run = (s, sec, over = {}) => { for (let t = 0; t < sec; t += DT) s.step(DT, { ...emptyIntent(), ...(typeof over === 'function' ? over(t) : over) }); };
 const empty = v => { const s = new Sim(v, { waves: [[]] }); s.waveT = 1e9; return s; };          // a room with no waves
@@ -81,6 +83,12 @@ test('every way on is a real choice, and the hidden room adds one', () => { cons
 test('what a path gives and asks reaches the floor', () => { const at = (gain, cost) => { const s = new Sim('simple', { seed: 4, map: true }); s.newFloor(2, { path: 'dust', gain, cost }); return s; }; assert.equal(at('gift', 'dear').pills.length, 1); assert.ok(at('rest', 'crowd').floor.mul.count > 1); const hit = c => { const s = at('drops', c), e = s.spawn('runner', 5, 5); return e.d.attack.damage; }; assert.ok(hit('fierce') > hit('crowd')); assert.ok(at('feast', 'haste').spawn('runner', 5, 5).d.speed > ENEMIES.runner.speed); });
 test('the die brings new wares, dearer each time', () => { const s = new Sim('simple', { seed: 3, map: true }); s.enter(s.floor.rooms.find(q => q.type === 'shop'), 0); s.ink = 99; s.pillWait = 0; const d = s.pills.find(q => q.dice), before = s.pills.map(q => q.seed).join(); s.p.x = d.x; s.p.z = d.z; s.step(DT, emptyIntent()); assert.equal(s.ink, 99 - d.price); assert.notEqual(s.pills.map(q => q.seed).join(), before); assert.ok(s.pills.find(q => q.dice).price > d.price); });
 test('the last enemy has three shapes, none can be skipped, and beating it leads home', () => { const s = new Sim('simple', { seed: 4, map: true }); s.newFloor(6); assert.ok(s.floor.last); s.enter(s.floor.rooms.find(q => q.type === 'boss'), 0); run(s, 1); const e = s.enemies[0]; assert.equal(e.type, 'other'); for (let i = 0; i < 3; i++) { assert.equal(e.phase, i); s.p.hp = 100; s.hurtEnemy(e, 1e9, 0, 'gun'); if (i < 2) { assert.ok(e.alive); s.hurtEnemy(e, 1e9, 0, 'gun'); assert.ok(e.alive, 'cannot be hurt while it changes'); for (let t = 0; t < 2.2; t += DT) { s.p.iframe = 1; s.step(DT, emptyIntent()); } } if (i === 1) assert.ok(s.stolen > 0.9); } assert.ok(!e.alive); assert.equal(s.stolen, 0); run(s, 1.5); assert.ok(s.exits[0].home); for (let t = 0; t < 4 && s.here.type !== 'wonder'; t += DT) { s.p.x = s.exits[0]?.x ?? 0; s.p.z = s.exits[0]?.z ?? 0; s.step(DT, emptyIntent()); } assert.ok(s.here.home); for (const b of s.here.blooms) { s.p.x = b.x; s.p.z = b.z; s.step(DT, emptyIntent()); } for (let i = 0; i < 200 && s.state === 'playing'; i++) { s.p.x = s.here.door.x; s.p.z = s.here.door.z; s.step(DT, emptyIntent()); } assert.equal(s.state, 'won'); s.state = 'playing'; s.newFloor(7); assert.ok(!s.floor.last); });
+test('music: a band of pills, a key per path, a tune turned backwards, and never too many notes', () => {
+  const s = new Sim('simple', { seed: 9, map: true }), heard = (m, bars = 8) => { const a = []; for (let k = 0; k < bars * 16; k++) a.push(...notes(k, m).map(q => ({ ...q, k }))); return a; }, kinds = m => new Set(heard(m).map(q => q.v)); assert.deepEqual([...kinds(mood(s))].sort(), ['drone', 'line'], 'starts as one line');
+  for (const [v, hue] of Object.entries(HUES)) { s.taken = [{ hue, scopes: ['hero'] }]; assert.ok(kinds(mood(s)).has(v), v); } s.taken = Object.values(HUES).flatMap(hue => [{ hue, scopes: ['hero'] }, { hue, scopes: ['hero'] }]); s.spawn('runner', 5, 5); const m = mood(s); assert.ok(kinds(m).has('kick')); assert.deepEqual(heard(m), heard(m), 'the same run plays the same');
+  for (let k = 0; k < 256; k++) { const a = notes(k, m); assert.ok(a.length < 16); for (const q of a) assert.ok(q.g > 0 && q.g < 0.6 && q.m >= 0 && q.m < 100, `${q.v} ${q.m}`); } for (const P in PATHS) assert.ok(KEYS[P], P);
+  s.enemies = []; s.newFloor(6); s.enter(s.floor.rooms.find(q => q.type === 'boss'), 0); run(s, 1); const e = s.enemies.find(q => q.type === 'other'); assert.ok(kinds(mood(s)).has('glass')); e.phase = 2; e.hp = e.d.hp / 3; assert.ok(!['bell', 'mallet', 'chord', 'lead'].some(v => kinds(mood(s)).has(v)), 'the last shape silences the band'); assert.deepEqual(REVERSED, [...THEME].reverse()); });
+test('every module asks for the same version', () => { const dir = new URL('..', import.meta.url), seen = new Set(), walk = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const u = new URL(f.name + (f.isDirectory() ? '/' : ''), d); if (f.isDirectory()) walk(u); else if (/\.(js|html)$/.test(f.name)) for (const m of fs.readFileSync(u, 'utf8').matchAll(/\.js(\?v=\d+)?['"]/g)) if (!/three/.test(fs.readFileSync(u, 'utf8').slice(m.index - 60, m.index))) seen.add(m[1]); } }; walk(new URL('js/', dir)); assert.equal(seen.size, 1, [...seen].join()); });
 test('content entries are complete', () => { for (const w of WAVES) for (const t of w) assert.ok(ENEMIES[t]); for (const v of VERSIONS) for (const w of v.weapons) assert.ok(WEAPONS[w]); for (const e of Object.values(ENEMIES)) for (const p of e.attack.patterns || []) assert.ok(PATTERNS[p]); assert.equal(Object.keys(PARTS).length, 6); assert.ok(MOVE.iframe > MOVE.dashTime); });
 
 test('a bot can finish every version, and the win needs every wave cleared', () => { for (const v of VERSIONS) { const all = [1, 2, 3, 4, 5, 6].map(i => bot(v.id, i)), won = all.filter(s => s.state === 'won'); const m = f => (all.reduce((a, s) => a + f(s), 0) / all.length); console.log(`    ${v.id}: won ${won.length}/6, ${m(s => s.time).toFixed(0)} s, melee ${(m(s => s.stats.meleeKills / WAVES.flat().length) * 100).toFixed(0)}%, hits ${m(s => s.stats.hits).toFixed(1)}, moving ${(m(s => s.stats.moving / s.time) * 100).toFixed(0)}%`); assert.ok(won.length >= 1, v.id); for (const s of won) { assert.equal(s.stats.waves, WAVES.length); assert.equal(s.stats.meleeKills + s.stats.gunKills + s.stats.pillKills, s.spawned); } } });
