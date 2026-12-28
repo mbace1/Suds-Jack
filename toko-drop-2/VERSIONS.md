@@ -19,6 +19,20 @@
     Never `--no-verify`.
 -->
 
+## v203 — 2026-12-28
+**Six older rooms get a point of their own**
+- **THREE RINGS** ends when its 14 shooters are down (it was: last 30 s). A hunt can name several kinds now (`"kinds"`).
+- **HANDS UP** counts what the gates take: lead 16 into the beams, no gun, and a HOPPA joins from 14 s (it was: last 25 s). `{ "type": "lure", "by": "gates" }`.
+- **THE BRAID** is a hunt: 20 SLUGs, and a cut one counts for both halves (it was: last 45 s).
+- **PULSE**: three BAMBU lob onto what is left of the floor, and fewer walkers.
+- **NEEDLE**: WORMA comes up under the route in place of half the HOPPA (a rough player gets through 25%, as before).
+- **CROSSFIRE**: three of its curtains come from one side, not two (4% → 8% for a rough player; still the peak of its world).
+- Days and weeks to come that hold one of the six were measured again. Saved grades stay; ARCADE and controls are unchanged.
+- Tests: `test/challenge.mjs` 89 checks (a hunt for several kinds, a gate's kills).
+- Cache tokens `?v=202` → `?v=203`; HUD label → `2.0 · v203`
+
+---
+
 ## v202 — 2026-12-28
 **The floor and the nests: four new campaign rooms, 46 in all, and two new goals**
 - **DEMOLISH** (`sim/nests.js`): bodies that never move and pour out others until they are broken. They are carved like any big jelly. The ring under one fills toward its next pour; a grey ring is one still asleep, and it can be shot already.

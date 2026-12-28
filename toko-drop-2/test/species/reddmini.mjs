@@ -9,13 +9,13 @@
 // ORACLE: 1.x's own code, transcribed with 1.x's literals and fed the same
 // random stream.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=202';
-import { TUNING as T } from '../../js/tuning.js?v=202';
-import { waveScale } from '../../js/sim/director/arcade.js?v=202';
-import { makeRng } from '../../js/sim/rng.js?v=202';
-import behaviour from '../../js/sim/species/reddmini.js?v=202';
-import look from '../../js/render/looks/reddmini.js?v=202';
-import reddLook from '../../js/render/looks/redd.js?v=202';
+import { createWorld, step, api } from '../../js/sim/world.js?v=203';
+import { TUNING as T } from '../../js/tuning.js?v=203';
+import { waveScale } from '../../js/sim/director/arcade.js?v=203';
+import { makeRng } from '../../js/sim/rng.js?v=203';
+import behaviour from '../../js/sim/species/reddmini.js?v=203';
+import look from '../../js/render/looks/reddmini.js?v=203';
+import reddLook from '../../js/render/looks/redd.js?v=203';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
 
 let failed = 0, passed = 0;

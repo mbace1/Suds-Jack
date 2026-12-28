@@ -15,8 +15,8 @@
 //
 // Drawn by render/floor.js, the set's rail by render/scenery.js `edgeK`. Every
 // number is TUNING.closing.
-import { shapeAt } from '../sim/floorshift.js?v=202';
-import { levelShape, KIND } from '../sim/shape.js?v=202';
+import { shapeAt } from '../sim/floorshift.js?v=203';
+import { levelShape, KIND } from '../sim/shape.js?v=203';
 
 const cl = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, k) => a + (b - a) * k;
 const out = { sink: 0, mark: 0, k: 0, old: 1, next: null };
