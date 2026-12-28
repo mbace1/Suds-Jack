@@ -19,7 +19,7 @@ server.listen(0, async () => {
     ok('it boots clean, shaders and all', !errs.length, errs[0] ?? ''); ok('on the title', await p.isVisible('#title') && !(await p.isVisible('#carry')));
     await p.keyboard.down('Space'); await p.waitForFunction(() => __f2.mode === 'play'); await p.waitForTimeout(250);
     ok('a press starts it, and is not itself a press', ...await p.evaluate(() => [__f2.s.press === 0 && __f2.s.tumbles === 0, `press ${__f2.s.press}, falls ${__f2.s.tumbles}, ${__f2.s.time.toFixed(2)} s in`])); await p.keyboard.up('Space');
-    await p.waitForTimeout(120); await p.keyboard.down('Space'); ok('the next one is', await p.waitForFunction(() => __f2.s.press === 1, null, { timeout: 8000 }).then(() => true, () => false)); await p.keyboard.up('Space');
+    await p.evaluate(() => new Promise(r => { let n = 0; const f = () => ++n > 3 ? r() : requestAnimationFrame(f); f(); })); await p.keyboard.down('Space'); ok('the next one is', await p.waitForFunction(() => __f2.s.press === 1, null, { timeout: 8000 }).then(() => true, () => false)); await p.keyboard.up('Space');
     await p.keyboard.down('ArrowRight'); ok('and the arrow leans', await p.waitForFunction(() => __f2.s.edge > 0.3, null, { timeout: 8000 }).then(() => true, () => false)); await p.keyboard.up('ArrowRight');
     await p.evaluate(() => { __f2.halt(); __f2.start(); }); let r = await ride(p, 'right', 300, true); await shot(p, 'ridge');
     const drawn = await p.evaluate(() => { const F = __f2, c = document.getElementById('game'), read = () => { F.draw(); const t = document.createElement('canvas'); t.width = 240; t.height = 135; const x = t.getContext('2d'); x.drawImage(c, 0, 0, 240, 135); return x.getImageData(0, 0, 240, 135).data; };
