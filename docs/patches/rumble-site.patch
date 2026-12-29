@@ -1,0 +1,914 @@
+From 7c3ec5162704f1dbefcf5140319e4151cee8438f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 03:15:52 +0000
+Subject: [PATCH] Controller rumble in twelve games, on by default, with a
+ switch in each menu
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DPXAPbXFLaurqWVyvZtALo
+---
+ Skltr/js/audio.js           |   3 +
+ Skltr/js/input.js           |   2 +-
+ Skltr/js/main.js            |   5 ++
+ eeri/js/input.js            |   6 +-
+ eeri/js/lang.js             |   6 ++
+ eeri/js/menu.js             |   4 +
+ flashprince/js/audio.js     |   7 ++
+ flashprince/js/main.js      |   4 +
+ flowsnow/js/main.js         |   5 ++
+ hub/rumble.js               | 162 ++++++++++++++++++++++++++++++++++++
+ pajatso/js/audio.js         |   8 ++
+ pajatso/js/classic/table.js |   4 +
+ powder/js/main.js           |   6 ++
+ slaykallio/js/audio.js      |   7 ++
+ slaykallio/js/main.js       |   2 +
+ sudz/js/view.js             |  19 ++++-
+ sudz/style.css              |   3 +
+ tiny2d/js/main.js           |  14 +++-
+ toko-move/js/audio.js       |   9 +-
+ toko-move/js/play.js        |   2 +
+ toko-trip/index.html        |  19 +++--
+ toko-trip/place/flatpad.js  |  35 ++++++++
+ toko-trip/place/move.js     |   8 +-
+ turf/js/audio.js            |   7 ++
+ turf/js/main.js             |   2 +
+ 25 files changed, 336 insertions(+), 13 deletions(-)
+ create mode 100644 hub/rumble.js
+ create mode 100644 toko-trip/place/flatpad.js
+
+diff --git a/Skltr/js/audio.js b/Skltr/js/audio.js
+index 0694c1030..a96322660 100644
+--- a/Skltr/js/audio.js
++++ b/Skltr/js/audio.js
+@@ -1,4 +1,5 @@
+ // Tiny WebAudio bleep kit — v20 sharpens impact hierarchy without adding assets.
++import { rumble } from '../../hub/rumble.js?v=1';
+ class AudioSystem {
+   constructor(){this._ctx=null;this._last=0;}
+   _ensure(){if(!this._ctx)this._ctx=new AudioContext();if(this._ctx.state==='suspended')this._ctx.resume();return this._ctx;}
+@@ -12,3 +13,5 @@ class AudioSystem {
+   teleport(){[392,523,659,880].forEach((f,i)=>setTimeout(()=>this._tone(f,.18,'sine',.2),i*80));} bossSpawn(){this._tone(90,.6,'sawtooth',.3,60);this._noise(.2,.4);} stageClear(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>this._tone(f,.2,'triangle',.22),i*90));} start(){[392,523,659].forEach((f,i)=>setTimeout(()=>this._tone(f,.14,'square',.14),i*70));} gameover(){this._tone(160,.8,'sawtooth',.4,50);this._noise(.3,.6);} adrenaline(t){this._tone(520+t*90,.12,'square',.16,1000+t*120);this._tone(1040+t*60,.06,'sine',.06,1320+t*60);}
+ }
+ export const audio=new AudioSystem();
++// in the hands (hub/rumble.js)
++rumble.follow(audio,{shoot:['tick',.6],secondary:'hit',dash:'swish',kill:'hit',jump:'lift',objective:done=>[done?'good':'tap'],gold:'tick',chest:'coin',hurt:'hurt',teleport:'rise',bossSpawn:'heavy',stageClear:'win',start:'good',gameover:'lose',adrenaline:'heart'});
+diff --git a/Skltr/js/input.js b/Skltr/js/input.js
+index 25f3e44ba..55ab20c19 100644
+--- a/Skltr/js/input.js
++++ b/Skltr/js/input.js
+@@ -71,7 +71,7 @@ export class InputManager {
+     this._padDashHeld = !!(gp.buttons[5] && gp.buttons[5].pressed);
+     const pressed = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
+     const edge = (i, cb) => { const now = pressed(i); if (now && !this._padPrev[i]) cb(); this._padPrev[i] = now; };
+-    edge(0, () => this.onTap?.());          // A/Cross    → jump / double-jump
++    edge(0, () => { if (!this.onPadA?.()) this.onTap?.(); });          // A/Cross    → jump / double-jump
+     edge(5, () => this.onDashKey?.());      // RB/R1      → dash
+     edge(2, () => this.onToggleAim?.());    // X/Square   → toggle auto-aim
+     edge(9, () => this.onPause?.());        // Start/Menu → pause / resume / start / return-to-title
+diff --git a/Skltr/js/main.js b/Skltr/js/main.js
+index 96f45a5bf..503b02261 100644
+--- a/Skltr/js/main.js
++++ b/Skltr/js/main.js
+@@ -1,3 +1,4 @@
++import { rumble } from '../../hub/rumble.js?v=1';
+ import * as THREE from 'three';
+ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+@@ -822,6 +823,7 @@ input.onStart = () => {
+   if (gameState === 'title') { if (titlePanel) { titlePanel = null; showTitle(); } else startGame(); }
+   else if (gameState === 'gameover') returnToTitle();
+ };
++input.onPadA = () => { if (gameState === 'playing' || gameState === 'paused') return false; input.onStart(); return true; };   // the button under the thumb starts a run too
+ input.onPause = () => {
+   if (gameState === 'playing') { gameState = 'paused'; showPause(); }
+   else if (gameState === 'paused') { overlay.style.display = 'none'; gameState = 'playing'; }
+@@ -981,6 +983,7 @@ function loop() {
+   computeAim();
+   const dt = hitstopT > 0 ? 0 : rawDt;   // brief freeze-frame on big hits/kills; rendering below still runs every real frame
+ 
++  if (gameState !== 'playing') input._pollGamepad(0);   // the title, pause and end screens hear the pad too
+   if (gameState === 'playing') {
+     runTime += dt;
+     if (!seenDash && !player.dashing) {
+@@ -1035,3 +1038,5 @@ resize();
+ showTitle();
+ loop();
+ 
++// rumble on or off, on the title and the pause screen (hub/rumble.js)
++rumble.button(overlay, { css: 'position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 58px);z-index:60;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,22,.72);color:#fff;font:13px/1 inherit;letter-spacing:.06em;cursor:pointer;', when: () => gameState !== 'playing' });
+diff --git a/eeri/js/input.js b/eeri/js/input.js
+index f1002cf93..95dbbd6ae 100644
+--- a/eeri/js/input.js
++++ b/eeri/js/input.js
+@@ -37,6 +37,10 @@ const DEAD = 0.4;   // generous: a six-year-old rests a thumb on the stick
+ /** Every controller that is there, in order: the first is Eeri's, the second is Ade's (js/mate.js) */
+ export const pads = () => [...(navigator.getGamepads?.() || [])].filter((p) => p && p.connected);
+ 
++// the arcade's one off switch for rumble (hub/rumble.js keeps it in the same place); on until somebody says no
++export const rumbleOn = () => { try { return localStorage.getItem('arcadeRumble') !== 'off'; } catch { return true; } };
++export const setRumble = (on) => { try { localStorage.setItem('arcadeRumble', on ? 'on' : 'off'); } catch { /* kept nowhere */ } };
++
+ /** One controller, and nothing else: what a second child has in her hands */
+ export class PadInput {
+   constructor() {
+@@ -78,7 +82,7 @@ export class PadInput {
+ 
+   /** A nudge in the hands, where the pad can. Never the reason anything fails. */
+   rumble(k = 0.5, ms = 90) {
+-    if (!this.padSeen) return;
++    if (!this.padSeen || !rumbleOn()) return;
+     try { this.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, k), weakMagnitude: Math.min(1, k * 0.7) })?.catch?.(() => {}); } catch { /* this one cannot */ }
+   }
+ 
+diff --git a/eeri/js/lang.js b/eeri/js/lang.js
+index b947d0488..dcd3ab86c 100644
+--- a/eeri/js/lang.js
++++ b/eeri/js/lang.js
+@@ -55,6 +55,8 @@ export const STRINGS = {
+     mResume: 'carry on',
+     mRestart: 'start this bit again',
+     mHome: 'back to the arcade',
++    mRumbleOn: 'rumble: on',
++    mRumbleOff: 'rumble: off',
+     mLevels: 'GO TO',
+     mLang: 'LANGUAGE',
+     ctlMenu: 'menu',
+@@ -143,6 +145,8 @@ export const STRINGS = {
+     mResume: 'jatka',
+     mRestart: 'aloita tämä kohta alusta',
+     mHome: 'takaisin pelihalliin',
++    mRumbleOn: 'tärinä: päällä',
++    mRumbleOff: 'tärinä: pois',
+     mLevels: 'SIIRRY',
+     mLang: 'KIELI',
+     ctlMenu: 'valikko',
+@@ -224,6 +228,8 @@ export const STRINGS = {
+     mResume: 'つづける',
+     mRestart: 'ここからやりなおす',
+     mHome: 'アーケードにもどる',
++    mRumbleOn: 'ぶるぶる：オン',
++    mRumbleOff: 'ぶるぶる：オフ',
+     mLevels: 'いどう',
+     mLang: 'ことば',
+     ctlMenu: 'メニュー',
+diff --git a/eeri/js/menu.js b/eeri/js/menu.js
+index 8f59d299e..4fd821da7 100644
+--- a/eeri/js/menu.js
++++ b/eeri/js/menu.js
+@@ -23,6 +23,7 @@
+ // main.js, not just input — a menu that leaves the world running is how you
+ // come back to find a robot standing on you.
+ 
++import { rumbleOn, setRumble } from './input.js?v=106';
+ import { HAMMER } from './maker.js?v=106';
+ import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=106';
+ 
+@@ -178,6 +179,7 @@ export function openMenu(api) {
+       <div class="rowlbl" data-l="lang"></div>
+       <div class="grid" id="menuLangs"></div>
+       <button type="button" data-a="pad"></button>
++      <button type="button" data-a="rumble"></button>
+       <button type="button" data-a="home"></button>
+       <p class="ver">EERI ${VERSION}</p>
+     </div>`;
+@@ -207,6 +209,7 @@ export function openMenu(api) {
+     el.querySelector('[data-l="lang"]').textContent = t('mLang');
+     el.querySelector('[data-l="extras"]').textContent = t('extras');
+     el.querySelector('[data-a="pad"]').textContent = '🎮 ' + t('padHelp');
++    { const b = el.querySelector('[data-a="rumble"]'), any = [...(navigator.getGamepads?.() || [])].some(Boolean); b.style.display = any ? '' : 'none'; b.textContent = t(rumbleOn() ? 'mRumbleOn' : 'mRumbleOff'); b.setAttribute('aria-pressed', String(rumbleOn())); }
+     el.querySelector('[data-l="own"]').textContent = t('own');
+     for (const L of api.levels) {
+       const b = el.querySelector(`#menuLevels [data-i="${L.i}"]`);
+@@ -273,6 +276,7 @@ export function openMenu(api) {
+   el.querySelector('[data-a="restart"]').addEventListener('click', () => { closeMenu(); api.restart(); });
+   el.querySelector('[data-a="dress"]').addEventListener('click', (e) => { const open = !rack.childElementCount; e.currentTarget.setAttribute('aria-expanded', String(open)); if (open) hang(); else rack.innerHTML = ''; });
+   el.querySelector('[data-a="pad"]').addEventListener('click', () => api.padHelp?.());
++  el.querySelector('[data-a="rumble"]').addEventListener('click', () => { setRumble(!rumbleOn()); paint(); api.buzz?.(); });
+   el.querySelector('[data-a="home"]').addEventListener('click', () => api.home());
+   // the backdrop is a way out too — the same rule the hub's panels follow
+   el.addEventListener('pointerdown', (e) => { if (e.target === el) closeMenu(); });
+diff --git a/flashprince/js/audio.js b/flashprince/js/audio.js
+index f9e1fb3b7..b805f21f8 100644
+--- a/flashprince/js/audio.js
++++ b/flashprince/js/audio.js
+@@ -6,6 +6,7 @@
+ // biome you are in (its two detuned oscillators walk apart as the world gets
+ // stranger) and everything else is one envelope, one voice, one event.
+ 
++import { rumble } from '../../hub/rumble.js?v=1';
+ let ctx = null, master = null, droneA = null, droneB = null, droneGain = null;
+ let on = true;
+ 
+@@ -118,3 +119,9 @@ export function droneStop() {
+   if (!droneGain || !ctx) return;
+   droneGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.5);
+ }
++
++// in the hands (hub/rumble.js): his weight, his hands on the ledge, the steel
++rumble.follow(sfx, {
++  step: ['soft', 0.45], inch: ['tick', 0.5], land: 'thud', hard: 'heavy', jump: 'lift', grab: 'tap', climb: ['soft', 0.8], fire: 'click', enemyFire: ['swish', 0.8], hit: 'hit', kill: 'heavy', bump: 'thud',
++  steel: 'tap', swing: 'swish', cut: 'hit', clang: 'clash', hurt: 'hurt', die: 'lose', pickup: 'coin', gate: 'rails', spike: 'click', slab: 'heavy', crumble: 'rattle', door: 'rise', beat: 'heart', alert: 'click',
++});
+diff --git a/flashprince/js/main.js b/flashprince/js/main.js
+index 8815e63b3..5dbeec075 100644
+--- a/flashprince/js/main.js
++++ b/flashprince/js/main.js
+@@ -15,6 +15,7 @@
+ // the animations one at a time, looping, with its name and frame count on
+ // screen, which is the only way to judge a cycle on its own.
+ 
++import { rumble } from '../../hub/rumble.js?v=1';
+ import { Screen, W, H } from './screen.js?v=64';
+ import { paletteAt, C } from './palette.js?v=52';
+ import { Hero } from './hero.js?v=68';
+@@ -1044,6 +1045,9 @@ function frame(now) {
+ }
+ requestAnimationFrame(frame);
+ 
++// the switch, on the character screen (which is where Start always takes you)
++rumble.button(document.getElementById('screen'), { css: 'position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 58px);z-index:60;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,22,.72);color:#fff;font:13px/1 inherit;letter-spacing:.06em;cursor:pointer;border-radius:4px;', when: () => stage.mode === 'select' });
++
+ window.__fp = {
+   stage,
+   hero: () => stage.hero,
+diff --git a/flowsnow/js/main.js b/flowsnow/js/main.js
+index eb883572e..b2ffc8e31 100644
+--- a/flowsnow/js/main.js
++++ b/flowsnow/js/main.js
+@@ -2,6 +2,7 @@
+ // states (title / ride / the light goes). Physics lives in physics.js and the
+ // snow in particles.js, both pure; this file is the only one that touches the
+ // DOM or the clock.
++import { rumble } from '../../hub/rumble.js?v=1';
+ import * as THREE from 'three';
+ import { terrain } from './terrain.js?v=4';
+ import { createRider, stepRider, RUN_LENGTH } from './physics.js?v=2';
+@@ -197,6 +198,8 @@ function finish() {
+   input.clearPending();
+ }
+ $('again').addEventListener('click', () => startRun());
++rumble.follow(audio, { pop: 'lift', land: impact => [impact > 7 ? 'heavy' : 'thud', 0.4 + impact / 12], tumble: 'hurt', light: (note, chain) => ['tick', 0.9 + Math.min(0.5, (chain || 0) * 0.05)], phrase: 'good', flowUp: 'rise', brush: 'swish', done: 'win' });
++rumble.button($('mute'), { css: 'position:fixed;right:14px;bottom:88px;z-index:12;min-height:44px;margin:0;min-width:44px;padding:8px 14px;background:transparent;border:none;font-size:12px;letter-spacing:.2em;color:#2a2048;text-shadow:none;opacity:.8' });
+ $('mute').addEventListener('click', () => { audio.start(); audio.setMuted(!audio.muted); $('mute').textContent = `${L('mute')} ${audio.muted ? 'off' : 'on'}`; });
+ addEventListener('keydown', e => { if (e.code === 'KeyM') { audio.start(); audio.setMuted(!audio.muted); $('mute').textContent = `${L('mute')} ${audio.muted ? 'off' : 'on'}`; } if (e.code === 'KeyR' && mode !== 'title') startRun(); });
+ 
+@@ -419,6 +422,8 @@ function advanceWorld(dt, now) {
+   u.uCam.value.copy(camera.position); u.uTime.value = time;
+   applyHour(mode === 'title' ? 0 : s.dist / RUN_LENGTH);
+   audio.update(s.speed, s.spray, s.flow, !s.grounded, dt);
++  // the snow under the board: fine at speed, heavier the harder the edge bites, nothing at all in the air
++  if (mode === 'play' && s.grounded) rumble.bed(Math.min(0.3, s.spray * 0.26), Math.min(0.13, s.speed * 0.0028) + Math.min(0.2, s.spray * 0.16));
+   updateHud(now ?? performance.now());
+ }
+ 
+diff --git a/hub/rumble.js b/hub/rumble.js
+new file mode 100644
+index 000000000..909c4c41d
+--- /dev/null
++++ b/hub/rumble.js
+@@ -0,0 +1,162 @@
++// What a game feels like in the hands. One small mixer every cabinet shares.
++//
++//   import { rumble } from '../../hub/rumble.js?v=1';
++//   rumble.follow(sfx, { hit: 'hit', land: v => ['thud', v / 20] });   // feel what you hear
++//   rumble.bed(strong, weak);      // every frame: engine, snow, a coin on a rail
++//   rumble.button(muteButton);     // RUMBLE ON/OFF beside the sound button
++//
++// The two motors are not two volumes of one thing. `strong` is the slow heavy
++// one in the left grip, `weak` the fast fine one in the right. On a DualSense
++// both are voice coils: they follow a pulse of 20 ms and a level of 0.05, so a
++// tick can be a tick and a landing can fade. An older pad has spinning weights
++// that do not start below a tenth, so those get a floor and no very short hits.
++//
++// The browser plays ONE effect at a time and a new one replaces it, so nothing
++// here calls it directly: voices are summed on a 40 ms clock and one effect
++// goes out. It runs only while there is something to feel, only while a pad is
++// what is being played with, and it is on until somebody turns it off.
++
++const KEY = 'arcadeRumble', TICK = 40;
++let on = true; try { on = localStorage.getItem(KEY) !== 'off'; } catch { /* kept nowhere */ }
++
++// [after ms, strong, weak, for ms, shape]. `hit` falls away, `flat` holds, `up` grows, `swell` does both
++export const FEELS = {
++  tick:   [[0, 0, .22, 22, 'flat']],
++  tap:    [[0, .06, .4, 34, 'flat']],
++  click:  [[0, .12, .55, 24, 'flat'], [60, 0, .25, 22, 'flat']],
++  soft:   [[0, .22, .1, 90, 'hit']],
++  thud:   [[0, .6, .22, 130, 'hit']],
++  hit:    [[0, .7, .7, 60, 'flat'], [60, .45, .25, 130, 'hit']],
++  heavy:  [[0, 1, .8, 90, 'flat'], [90, .75, .3, 330, 'hit']],
++  hurt:   [[0, .95, .6, 110, 'flat'], [170, .6, .15, 240, 'hit']],
++  clash:  [[0, .4, 1, 45, 'flat'], [45, .1, .6, 190, 'hit']],
++  swish:  [[0, 0, .3, 110, 'swell']],
++  lift:   [[0, .1, .35, 120, 'up']],
++  coin:   [[0, 0, .5, 26, 'flat'], [70, 0, .7, 36, 'flat']],
++  good:   [[0, .1, .4, 40, 'flat'], [90, .15, .6, 40, 'flat'], [180, .25, .85, 90, 'hit']],
++  win:    [[0, .2, .5, 50, 'flat'], [110, .3, .65, 50, 'flat'], [220, .4, .8, 50, 'flat'], [340, .8, 1, 420, 'hit']],
++  lose:   [[0, .8, .3, 200, 'hit'], [240, .55, .15, 220, 'hit'], [500, .35, 0, 380, 'hit']],
++  heart:  [[0, .4, 0, 70, 'hit'], [170, .28, 0, 90, 'hit']],
++  rise:   [[0, .5, .6, 420, 'up'], [420, .9, 1, 220, 'hit']],
++  rattle: [[0, .4, .5, 40, 'flat'], [70, .3, .6, 40, 'flat'], [140, .45, .4, 40, 'flat'], [210, .25, .5, 40, 'flat']],
++  rails:  [[0, .3, .1, 60, 'hit'], [90, .22, .05, 60, 'hit'], [520, .3, .1, 60, 'hit'], [610, .22, .05, 60, 'hit']],
++};
++const SHAPE = { flat: () => 1, hit: k => (1 - k) * (1 - k), up: k => k * k, swell: k => Math.sin(k * Math.PI) };
++
++let voices = [], bedS = 0, bedW = 0, bedAt = -1e9, timer = 0, sent = 0, sentS = 0, sentW = 0;
++let padAt = -1e9, handAt = -1e9, seen = false, fine = false, wasTouchpad = false;
++const heard = new Map(), buttons = [];
++const now = () => performance.now();
++const pads = () => { try { return [...(navigator.getGamepads?.() || [])].filter(p => p && p.connected); } catch { return []; } };
++const DUALSENSE = /dualsense|054c.*0(ce6|df2)|wireless controller/i;
++
++// which pad is in somebody's hands: the last one with anything pressed or pushed
++let held = null;
++function look() {
++  const list = pads(); let touchpad = false;
++  for (const p of list) {
++    if (p.buttons.some(b => b.pressed) || p.axes.slice(0, 4).some(a => Math.abs(a) > .35)) { padAt = now(); held = p.index; }
++    if (p.buttons[17]?.pressed) touchpad = true;
++  }
++  if (list.length) for (const b of buttons) if (b.when) { let w = true; try { w = !!b.when(); } catch { /* not up yet */ } if (w !== b.shown) { b.shown = w; paint(); } }
++  if (list.length && !seen) { seen = true; paint(); } else if (!list.length && seen) { seen = false; paint(); }
++  // the touchpad's click is the off switch wherever the button is on screen
++  if (touchpad && !wasTouchpad && buttons.some(b => b.el.offsetParent !== null || b.el.getClientRects().length)) setOn(!on);
++  wasTouchpad = touchpad;
++  return list.find(p => p.index === held) || null;
++}
++const inHand = () => padAt > handAt;
++const live = typeof window !== 'undefined' && typeof document !== 'undefined';     // a game's rules are tested in bare Node
++if (live) for (const type of ['keydown', 'pointerdown', 'touchstart']) addEventListener(type, e => { if (e.isTrusted) handAt = now(); }, { capture: true, passive: true });
++if (live && navigator.getGamepads) setInterval(look, 60);
++
++function send(p, s, w, ms) {
++  const act = p.vibrationActuator; if (!act?.playEffect) return;
++  try { act.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: s, weakMagnitude: w })?.catch?.(() => {}); } catch { /* this one cannot */ }
++}
++function step() {
++  timer = 0;
++  const t = now(), p = pads().find(q => q.index === held);
++  if (!on || !p || document.hidden || !inHand()) { voices = []; if (sentS || sentW) quiet(); return; }
++  fine = DUALSENSE.test(p.id);
++  let s = 0, w = 0, left = 0;
++  if (t - bedAt < 160) { s = bedS; w = bedW; left = TICK; }
++  voices = voices.filter(v => t < v.end);
++  for (const v of voices) {
++    if (t < v.at - 4) { left = Math.max(left, 1); continue; }
++    const k = Math.min(1, Math.max(0, (t - v.at) / v.ms)), g = SHAPE[v.shape](k);
++    s = Math.max(s, v.s * g) + Math.min(s, v.s * g) * .35; w = Math.max(w, v.w * g) + Math.min(w, v.w * g) * .35;
++    left = Math.max(left, v.end - t);
++  }
++  const lift = x => (x < .02 ? 0 : fine ? Math.min(1, x) : Math.min(1, .12 + x * .88));
++  s = lift(s); w = lift(w);
++  // one long enough to reach the next tick; the last one only as long as it lasts
++  if (s || w) { send(p, s, w, Math.max(fine ? 16 : 45, Math.min(TICK * 2.2, left > TICK ? TICK * 2.2 : left))); sent = t; }
++  else if (sentS || sentW) quiet();
++  sentS = s; sentW = w;
++  if (voices.length || t - bedAt < 160) timer = setTimeout(step, TICK);
++}
++function quiet() { sentS = sentW = 0; const p = pads().find(q => q.index === held); try { p?.vibrationActuator?.reset?.()?.catch?.(() => {}); } catch { /* it stops by itself */ } }
++const wake = soon => { if (!on || document.hidden || !inHand()) return; if (soon && now() - sent > 12) { clearTimeout(timer); step(); } else if (!timer) timer = setTimeout(step, TICK); };
++
++/** a named feel or a list of pulses; `k` scales it (0..1.4) */
++function play(what, k = 1) {
++  if (!live || !on || !(k > .03)) return;
++  if (!inHand()) look(); if (!inHand()) return;
++  const t = now(), list = typeof what === 'string' ? FEELS[what] : what; if (!list) return;
++  if (typeof what === 'string') { if (t - (heard.get(what) ?? -1e9) < 45) return; heard.set(what, t); }
++  k = Math.min(1.4, k);
++  for (const [after, s, w, ms, shape = 'hit'] of list) voices.push({ at: t + after, s: s * k, w: w * k, ms, end: t + after + ms, shape });
++  if (voices.length > 24) voices.splice(0, voices.length - 24);
++  wake(true);
++}
++/** the ground under everything: call it every frame, stop calling and it stops */
++function bed(s, w) { if (!live) return; bedS = s || 0; bedW = w || 0; if (bedS > .015 || bedW > .015) { bedAt = now(); wake(false); } }
++
++/** feel what you hear: every named method of a sound kit also plays its feel */
++function follow(kit, map) {
++  for (const name of Object.keys(map)) {
++    const real = kit?.[name]; if (typeof real !== 'function') { console.warn('[rumble] no such sound:', name); continue; }
++    kit[name] = function (...a) {
++      try { const m = map[name], v = typeof m === 'function' ? m(...a) : m; if (Array.isArray(v) && typeof v[0] === 'string') play(v[0], v[1]); else if (v) play(v); } catch { /* never the reason a game stops */ }
++      return real.apply(this, a);
++    };
++  }
++  return kit;
++}
++
++const WORDS = { en: ['rumble on', 'rumble off', 'touchpad'], fi: ['tärinä päällä', 'tärinä pois', 'kosketuslevy'], ja: ['振動 オン', '振動 オフ', 'タッチパッド'] };
++function paint() {
++  const w = WORDS[(document.documentElement.lang || 'en').slice(0, 2)] || WORDS.en;
++  const ds = pads().some(p => DUALSENSE.test(p.id));
++  for (const { el, icon, shown } of buttons) {
++    el.style.display = seen && shown ? '' : 'none';
++    el.textContent = icon ? (on ? '≋' : '×') : w[on ? 0 : 1];
++    el.setAttribute('aria-label', w[on ? 0 : 1]); el.setAttribute('aria-pressed', String(on));
++    el.title = w[on ? 0 : 1] + (ds ? ` (${w[2]})` : '');
++  }
++}
++function setOn(v) {
++  on = !!v; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* kept nowhere */ }
++  if (on) { padAt = Math.max(padAt, handAt + 1); if (held === null) held = pads()[0]?.index ?? null; play('good'); } else { voices = []; bedAt = -1e9; quiet(); }
++  paint();
++}
++/** RUMBLE ON/OFF next to `by` (the sound button) and dressed like it. There only while a pad
++ *  is connected, and only while `when()` says so if it is given. */
++function button(by, { icon = false, id = 'rumble', css = '', before = false, when = null } = {}) {
++  if (!live || !by) return null;
++  const el = document.createElement('button'); el.type = 'button'; el.id = id; el.className = by.className || ''; if (css) el.style.cssText = css;
++  let last = 0;
++  const press = e => { e.preventDefault(); e.stopPropagation(); if (now() - last < 350) return; last = now(); setOn(!on); };
++  // pointerup and touchend, not click alone: many of these games cancel the touch that would have made one
++  for (const type of ['pointerup', 'touchend', 'click']) el.addEventListener(type, press);
++  for (const type of ['pointerdown', 'touchstart']) el.addEventListener(type, e => e.stopPropagation(), { passive: true });
++  el.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'Space') press(e); });
++  by[before ? 'before' : 'after'](el);
++  buttons.push({ el, icon, when, shown: !when }); look(); paint();
++  return el;
++}
++if (live) new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
++
++export const rumble = { play, bed, follow, button, setOn, isOn: () => on, FEELS };
++globalThis.__rumble = rumble;
+diff --git a/pajatso/js/audio.js b/pajatso/js/audio.js
+index ad99576e8..bd6b3d883 100644
+--- a/pajatso/js/audio.js
++++ b/pajatso/js/audio.js
+@@ -2,6 +2,7 @@
+ // master gain — so mute really mutes, and anything added later inherits it.
+ // Nothing is sampled; there is no audio file in this game.
+ 
++import { rumble } from '../../hub/rumble.js?v=1';
+ let ctx = null, master = null, bus = null, room = null;
+ let muted = false;
+ const last = {};           // rate limits per voice, so a stream of coins is a rain and not a roar
+@@ -79,6 +80,7 @@ function roomTone() {
+ // the coin's speed, silent the moment it leaves the rail. `roll(0)` is off.
+ let rollGain = null, rollFilter = null;
+ export function roll(speed = 0) {
++  { const r = Math.max(0, Math.min(1, speed / 120)); if (r > 0) rumble.bed(r * 0.1, 0.04 + r * 0.16); }     // the coin on the rail, in the hands
+   if (!ctx) return;
+   if (!rollGain) {
+     const len = ctx.sampleRate;
+@@ -175,3 +177,9 @@ export const sfx = {
+   fall() { noise(1.8, { f: 600, q: 0.4, vol: 0.2, type: 'lowpass', attack: 0.4 }); tone(140, { type: 'sawtooth', dur: 1.6, vol: 0.1, slide: 0.2 }); },
+   door() { noise(1.2, { f: 200, q: 0.5, vol: 0.2, type: 'lowpass', attack: 0.3 }); [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, { type: 'triangle', dur: 0.4, vol: 0.07, at: 0.6 + i * 0.15 })); },
+ };
++
++// in the hands (hub/rumble.js): brass and steel, so mostly fine and short
++rumble.follow(sfx, {
++  launch: 'click', tick: (v = 10) => ['tick', v / 14], clack: (v = 10) => ['tap', v / 16], rattle: 'rattle', clink: ['tick', 1.2], tray: small => ['coin', small ? 0.6 : 1],
++  win: 'good', fever: 'win', foul: 'thud', miss: ['soft', 0.8], reach: 'rise', reelStop: 'click', lever: 'thud', fall: 'lose', door: 'rise', buy: 'tap', deny: 'soft', lock: 'click', spill: 'coin',
++});
+diff --git a/pajatso/js/classic/table.js b/pajatso/js/classic/table.js
+index ba883ddc6..086db4a24 100644
+--- a/pajatso/js/classic/table.js
++++ b/pajatso/js/classic/table.js
+@@ -5,6 +5,7 @@
+ // only what is theirs — the rules, the events, the sheets between rounds.
+ 
+ import { t, mk, getLang, setLang, LANGS } from './lang.js?v=11';
++import { rumble } from '../../../hub/rumble.js?v=1';
+ import { sfx, initAudio, setMuted, isMuted, roll } from '../audio.js?v=11';
+ import { BOARD } from '../board.js?v=11';
+ import { watchPad } from '../../../hub/pad.js?v=10';   // the SAME token shell.js asks for: one reader on the page
+@@ -265,6 +266,7 @@ export function mountTable(o) {
+   function toggleMute() { setMuted(!isMuted()); store.set('pajatso.muted', isMuted()); $('mute').textContent = isMuted() ? '×' : '♪'; }
+   $('pause').addEventListener('click', togglePause);
+   $('mute').addEventListener('click', toggleMute);
++  rumble.button($('mute'), { icon: true, css: 'position:absolute;right:0;top:52px' });
+   $('resume').addEventListener('click', resume);
+ 
+   // ── the loop ──────────────────────────────────────────────────────────
+@@ -301,6 +303,8 @@ export function mountTable(o) {
+     pollTrigger();
+     if (!st.paused) {
+       st.time += dt;
++      // the lever is a spring over a ratchet: a click every twentieth of the way, stiffer the further it goes
++      { const n = Math.floor(st.power * 20); if (st.pulling && n > (st.notch ?? 0)) rumble.play([[0, 0.05 + st.power * 0.2, 0.18 + st.power * 0.4, 22, 'flat']]); st.notch = st.pulling ? n : 0; if (st.pulling) rumble.bed(st.power * st.power * 0.16, st.power * 0.05); }
+       // a held key or button pulls the lever down at a steady rate
+       if ((st.pulling === 'key' || st.pulling === 'pad') && game().canPull) st.power = Math.min(1, st.power + dt * 0.75);
+       game().update(dt);
+diff --git a/powder/js/main.js b/powder/js/main.js
+index 225ad42bb..ab4da2cb3 100644
+--- a/powder/js/main.js
++++ b/powder/js/main.js
+@@ -27,6 +27,7 @@
+ //                a hard 1024 shadow map, a full-screen bloom the way ICO and
+ //                Shadow of the Colossus did it, and a posterise + ordered
+ //                dither in the grade so gradients band the way they used to.
++import { rumble } from '../../hub/rumble.js?v=1';
+ import * as THREE from 'three';
+ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+@@ -450,6 +451,9 @@ function step(dt) {
+   updateHud(dt);
+   audio.drive(player.n1, clamp(player.speed / TOP_SPEED, 0, 1),
+     player.grounded ? 1 : 0, Math.abs(player.slip), player.overdrive);
++  // the turbine is the fine motor, the sand the heavy one: a slide growls, air goes quiet
++  const slide = player.grounded ? Math.min(1, Math.abs(player.slip) / 11) : 0;
++  rumble.bed(slide * slide * 0.34 + (player.overdrive ? 0.12 : 0), player.n1 * 0.06 + (player.grounded ? clamp(player.speed / TOP_SPEED, 0, 1) * 0.07 : 0) + slide * 0.12 + (player.overdrive ? 0.12 : 0));
+ }
+ 
+ /**
+@@ -1037,6 +1041,8 @@ function idle(dt) {
+ }
+ 
+ // -------------------------------------------------------------------- boot
++rumble.follow(audio, { impact: sev => [sev > 6 ? 'heavy' : 'thud', 0.45 + sev / 22], land: sev => ['thud', 0.5 + Math.min(0.9, sev / 9)], gate: 'good', miss: 'soft', overheat: 'rattle', over: 'lose' });
++rumble.button(hud.msg, { css: 'position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 58px);z-index:60;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,22,.72);color:#fff;font:13px/1 inherit;letter-spacing:.06em;cursor:pointer;', when: () => state.mode !== 'race' });
+ input.onStart = () => {
+   audio.ensure();
+   if (state.mode === 'paused') {
+diff --git a/slaykallio/js/audio.js b/slaykallio/js/audio.js
+index d3046f22c..460556497 100644
+--- a/slaykallio/js/audio.js
++++ b/slaykallio/js/audio.js
+@@ -2,6 +2,7 @@
+ // gain so mute really mutes. Off until the first gesture, like every other
+ // game on the floor.
+ 
++import { rumble } from '../../hub/rumble.js?v=1';
+ let ctx = null, master = null, muted = false;
+ 
+ function boot() {
+@@ -56,3 +57,9 @@ export const sfx = {
+   pick: () => { tone({ f: 784, type: 'triangle', t: 0.08, g: 0.16 }); tone({ f: 1175, type: 'triangle', t: 0.12, g: 0.14, at: 0.06 }); },
+ };
+ 
++
++// in the hands (hub/rumble.js): card is light, a hit is heavy, a multiplier climbs
++rumble.follow(sfx, {
++  card: 'tap', hit: big => [big ? 'heavy' : 'hit', big ? 1 : 0.8], block: ['clash', 0.8], mult: (k = 0) => ['tick', 0.9 + k * 0.12], topple: ['heavy', 0.7], hurt: 'hurt', status: ['soft', 0.8],
++  draw: ['tick', 0.7], turn: 'tap', win: 'win', lose: 'lose', pick: 'click',
++});
+diff --git a/slaykallio/js/main.js b/slaykallio/js/main.js
+index 9f7686aea..c9825ecf0 100644
+--- a/slaykallio/js/main.js
++++ b/slaykallio/js/main.js
+@@ -7,6 +7,7 @@
+ // synced to the real state so nothing can drift. `window.__sk` is the seam
+ // the smoke test drives, and it can set the replay delays to zero.
+ 
++import { rumble } from '../../hub/rumble.js?v=1';
+ import { CARDS, CHARACTERS, JOKERS, ENEMIES, ENCOUNTERS, ACTS, EVENTS, THEMES, RULES, ASCENSION, ASC_MAX } from './data.js?v=39';
+ import * as engine from './engine.js?v=39';
+ import { Arena } from './scene.js?v=32';
+@@ -726,6 +727,7 @@ function menuKeys(ev) {
+ }
+ bindActivation($('#menu .theme'), () => setTheme(theme === 'kallio' ? 'fantasy' : 'kallio'));
+ bindActivation($('#start'), () => startRun(chars[menuSel.char]));
++rumble.button($('#mute'));
+ bindActivation($('#mute'), () => { setMuted(!isMuted()); store.set('mute', isMuted()); renderMenu(); });
+ // Live: one module-level setting in puppet.js, so the enemies already standing
+ // on the bridge obey it too and the two looks can be compared mid-fight.
+diff --git a/sudz/js/view.js b/sudz/js/view.js
+index 4b02706f1..a711be163 100644
+--- a/sudz/js/view.js
++++ b/sudz/js/view.js
+@@ -5,6 +5,7 @@
+ import { createNeon } from './neon.js?v=6';
+ import { createPace } from './pace.js?v=1';
+ import { createSound } from './sound.js?v=5';
++import { rumble } from '../../hub/rumble.js?v=1';
+ import { place, heightAt, big } from './space.js?v=5';
+ 
+ const canvas = document.getElementById('gl'), pops = document.getElementById('pops');
+@@ -50,6 +51,21 @@ try {
+     if (say === 'light') { quality = 'low'; world.setQuality('low'); } else world.resize(innerWidth, innerHeight, pacer.scale);
+   }
+ 
++  // in the hands: what you want ticks fine and light, what hurts is heavy, and under it the kick drum
++  const FEEL = {
++    start: () => ['good'], lit: e => ['coin', .7 + Math.min(.6, (e.n || 0) * .05)], collect: () => ['tick'], gold: () => ['tap', 1.1], jump: () => ['lift', .8], hover: () => ['tick', 1.2], boost: () => ['swish'],
++    dive: () => ['swish', 1.3], land: e => (e.slam ? ['heavy'] : ['thud', e.big ? 1 : .5]), stomp: () => ['hit'], near: () => ['swish', .9], miss: () => ['soft'], hurt: () => ['hurt', 1.2], over: () => ['lose'],
++    full: () => ['rise', .8], wash: () => ['heavy', 1.2], haul: () => ['good', 1.2], cross: () => ['lift', 1.3], surge: () => ['rise'], perfect: () => ['win'], peakjump: () => ['good', .8], wave: () => ['good'],
++  };
++  let kicked = 9;
++  function hands(S) {
++    for (const e of S.events) { const f = FEEL[e.type]?.(e); if (f) rumble.play(...f); }
++    if (S.mode !== 'play' || document.body.classList.contains('held')) return;
++    if (S.beat.since < kicked) rumble.play([[0, .15, 0, 70, 'hit']]);
++    kicked = S.beat.since;
++    if (S.player.floating) rumble.bed(0, .05 + .06 * Math.max(0, 1 - (S.player.air ?? 1)));        // the last of your air trembles
++  }
++
+   const names = (await import('./space.js?v=5')).waveOf;
+   window.__sudzView = {
+     frame(S) {
+@@ -72,7 +88,7 @@ try {
+       }
+       // everything moves to the band; with the sound off, to where it would have been
+       S.beat = sound?.beat?.() || null; if (!S.beat) { const p = 60 / 126, k = S.t % p; S.beat = { kick: Math.exp(-k * 7), since: k }; }
+-      world.update(S); sound?.update(S); world.render();
++      hands(S); world.update(S); sound?.update(S); world.render();
+     },
+     unlock() { sound?.unlock(); },
+     mute() { setMuted(!sound?.muted); },
+@@ -87,6 +103,7 @@ try {
+   for (const type of ['pointerup', 'touchend']) bandBtn.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); if (type === 'touchend' || e.pointerType !== 'touch') nextBand(); });
+   bandBtn.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); nextBand(); } });
+   window.__sudzView.band = nextBand;
++  rumble.button(bandBtn);
+   let was = false; try { was = !!localStorage.getItem(MUTE); } catch { /* */ }
+   setMuted(was);
+   for (const type of ['pointerup', 'touchend']) button.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); if (type === 'touchend' || e.pointerType !== 'touch') setMuted(!sound?.muted); });
+diff --git a/sudz/style.css b/sudz/style.css
+index b47a96e78..b87021218 100644
+--- a/sudz/style.css
++++ b/sudz/style.css
+@@ -68,3 +68,6 @@ kbd { display: inline-block; font: inherit; min-width: 28px; padding: 2px 8px; m
+   .howto { gap: 4px; font-size: 15px; } .sub { font-size: 17vh; } #play { min-height: 50px; font-size: 22px; padding: 6px 40px; }
+ }
+ @media (prefers-reduced-motion: reduce) { #banner.go { animation-name: fade; } @keyframes fade { 0%, 100% { opacity: 0 } 10%, 80% { opacity: 1 } } }
++/* rumble, under the band: there when a pad is, and the sound switch is */
++#rumble { display: none; position: fixed; right: max(14px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 158px); z-index: 12; font: inherit; font-size: 13px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; color: #fff; background: rgba(0, 12, 30, .6); cursor: pointer; } .show ~ #rumble, .held #rumble { display: block; } #rumble:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
++@media (max-width: 640px) { #rumble { top: calc(max(12px, env(safe-area-inset-top)) + 204px); } }
+diff --git a/tiny2d/js/main.js b/tiny2d/js/main.js
+index e0412d655..c06f9f450 100644
+--- a/tiny2d/js/main.js
++++ b/tiny2d/js/main.js
+@@ -10,6 +10,7 @@
+ // Spun out of the Tiny Hawk design work — Tiny Hawk itself went third-person
+ // 3D, and this side-on one-button idea was too good to throw away with it.
+ 
++import { rumble } from '../../hub/rumble.js?v=1';
+ import * as THREE from 'three';
+ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+@@ -214,7 +215,7 @@ const el = {
+   menuBest: $('menuBest'), sound: $('btnSound'), hud: $('hud'),
+ };
+ 
+-let state = 'menu';
++let state = 'menu', overAt = -1e9;
+ let score = 0, dist = 0, fever = 1, light = LIGHT_START, nextCheck = CHECK_EVERY;
+ let peakSpeed = 0, perfects = 0, tricks = 0, bails = 0, oks = 0, hards = 0;
+ let chain = 0, met = 0, bump = 0;   // clean landings in a row; birds met; the camera's knock
+@@ -295,7 +296,7 @@ function startEndless() {
+ }
+ 
+ function gameOver() {
+-  state = 'over';
++  state = 'over'; overAt = performance.now();
+   input.enabled = false;
+   audio.speed(0);
+   audio.gameOver();
+@@ -472,6 +473,7 @@ function tick(dt, draw = true) {
+ 
+     light -= dt;
+     audio.speed(skater.speed);
++    if (!skater.air) rumble.bed(input.pressing ? 0.1 : 0, Math.min(0.16, skater.speed * 0.003));      // wheels on the hill; in the air, nothing
+     if (light <= 0) { light = 0; gameOver(); }
+     updateHud();
+   }
+@@ -557,9 +559,15 @@ el.sound.addEventListener('click', () => {
+ el.sound.textContent = tell(audio.on ? '♪ on' : '♪ off');
+ el.menuBest.textContent = hi ? tell('best {n}', { n: hi.toLocaleString() }) : '';
+ 
++rumble.follow(audio, { pop: p => ['lift', 0.6 + (p || 0) * 0.6], trick: 'coin', landHard: 'thud', clean: n => [n > 4 ? 'heavy' : 'hit', 0.5 + Math.min(0.5, n * 0.07)], bail: 'hurt', scatter: 'rattle', meet: 'tap', checkpoint: 'good', gameOver: 'lose' });
++rumble.button(el.sound, { css: 'position:fixed;right:12px;bottom:66px;font:inherit;font-size:12px;font-weight:bold;letter-spacing:2px;min-height:44px;padding:8px 14px;border:1px solid #f4f1e8;border-radius:4px;background:transparent;color:#f4f1e8;opacity:.6;cursor:pointer', when: () => state !== 'play' });
++
+ addEventListener('keydown', (e) => {
+   if (e.code === 'KeyR' && state === 'play') startEndless();
+-  if (e.code === 'Enter' && state !== 'play') startEndless();
++  // the pad's A / cross arrives as Space (hub/padkeys.js), and it could play the game but not start it.
++  // A beat after a fall, or the hold you fell with starts the next run.
++  const go = e.code === 'Enter' || (e.code === 'Space' && !e.repeat && e.target?.tagName !== 'BUTTON' && performance.now() - overAt > 700);
++  if (go && state !== 'play') startEndless();
+ });
+ 
+ input.enabled = false;
+diff --git a/toko-move/js/audio.js b/toko-move/js/audio.js
+index cab8400c9..e43eaacb1 100644
+--- a/toko-move/js/audio.js
++++ b/toko-move/js/audio.js
+@@ -21,10 +21,17 @@
+ // context is made on the first pointer or key press (START is one) and not a
+ // moment before. `log` records every cue whether or not a speaker exists,
+ // which is what lets test/sound.cjs hear the game in a headless browser.
++import { rumble } from '../../hub/rumble.js?v=1';
+ const KEY = 'tokoMoveSound';
+ const store = () => { try { return globalThis.localStorage; } catch { return null; } };
+ const readOn = () => { try { return store()?.getItem(KEY) !== 'off'; } catch { return true; } };
+ 
++// the same cues, in the hands (hub/rumble.js)
++const FEEL = {
++  catch: 'click', getoff: 'good', deliver: 'win', late: ['lose', 0.6], drop: 'coin', chain: 'coin', event: 'heart', miss: 'thud', end: 'win', deal: 'tick', tap: 'tick', bell: ['coin', 0.8], museum: ['heart', 0.8], ride: 'rails',
++  moped: [[[0, 0.1, 0.35, 700, 'swell'], [700, 0.08, 0.2, 900, 'hit']]], walk: [[[0, 0.16, 0, 70], [240, 0.16, 0, 70], [480, 0.16, 0, 70], [720, 0.16, 0, 70]]], stamp: 'hit', coin: 'coin', win: 'good', lose: 'soft', forecast: 'soft', act: 'win',
++};
++
+ export function mountAudio(tm, { button = 'sound', clock = null } = {}) {
+   if (tm.audio) return tm.audio;
+   let ctx = null, master = null, on = readOn(), prev = null, want = null, bedNow = null, noiseBuf = null;
+@@ -118,7 +125,7 @@ export function mountAudio(tm, { button = 'sound', clock = null } = {}) {
+     want = name; log.push({ name: `bed:${name || 'none'}`, at: clock ? clock() : 0, on }); if (log.length > 400) log.shift();
+     if (on) { ensure(); applyBed(); }
+   }
+-  function play(name) { log.push({ name, at: clock ? clock() : (tm.flow?.clock?.tick ?? 0), on }); if (log.length > 400) log.shift(); if (on) { ensure(); try { CUES[name]?.(); } catch {} } }
++  function play(name) { const f = FEEL[name]; if (f) rumble.play(...[].concat(f)); log.push({ name, at: clock ? clock() : (tm.flow?.clock?.tick ?? 0), on }); if (log.length > 400) log.shift(); if (on) { ensure(); try { CUES[name]?.(); } catch {} } }
+ 
+   function poll() {
+     const ch = tm.challenge; if (!ch) return;
+diff --git a/toko-move/js/play.js b/toko-move/js/play.js
+index bdbffa81f..051d36343 100644
+--- a/toko-move/js/play.js
++++ b/toko-move/js/play.js
+@@ -25,6 +25,7 @@
+ // nothing happens while you read. Every animation is skippable by a tap and
+ // none of them is a timer the game waits on to be fair: the state has already
+ // moved when it starts.
++import { rumble } from '../../hub/rumble.js?v=1';
+ import { tr, LANG } from './lang.js?v=39';
+ import * as J from './journey.js?v=31';
+ import * as App from './app.js?v=11';
+@@ -1657,3 +1658,4 @@ const game = { version: BUILD_VERSION, mode: MODE.mode, run: RUN, seed: SEED, re
+ globalThis.__tm3 = game;
+ markUi(); ready.then(markUi, () => {});
+ audio = mountAudio(game, { button: 'v3sound', clock: () => S?.clock ?? 0 });
++rumble.button($('v3sound'), { id: 'v3rumble', icon: true, css: 'position:absolute;top:calc(env(safe-area-inset-top) + 58px);right:calc(env(safe-area-inset-right) + 8px);z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#233d4d;font:700 19px/1 system-ui;cursor:pointer' });
+diff --git a/toko-trip/index.html b/toko-trip/index.html
+index 62c1ca599..d713deb3b 100644
+--- a/toko-trip/index.html
++++ b/toko-trip/index.html
+@@ -206,6 +206,7 @@
+     import { rack } from './place/deck.js?v=3';
+     import { wand } from './place/wand.js?v=1';
+     import * as cards from './place/cards.js?v=3';
++    import { createFlatPad } from './place/flatpad.js?v=1';
+     import * as shade from './cove/js/shade.js?v=2';
+     import { createSky } from './cove/js/sky.js?v=2';
+     import { createShore, SURF_HZ } from './cove/js/shore.js?v=4';
+@@ -3623,11 +3624,14 @@
+       if (!s) return;
+       sticks.delete(e.pointerId); touch.lift('p' + e.pointerId); touch.rest('p' + e.pointerId); if (s.side === 'draw') return;
+       // a short press that barely moved is a tap on the world, not a stick
+-      if (performance.now() - s.t0 < TAP_MS && s.moved < TAP_PX && !renderer.xr.isPresenting) {
++      if (performance.now() - s.t0 < TAP_MS && s.moved < TAP_PX && !renderer.xr.isPresenting) tapAt(s.ox, s.oy);
++    };
++    const tapAt = (x, y) => {
++      {
+         raycaster.setFromCamera(new THREE.Vector2(
+-          (s.ox / innerWidth) * 2 - 1, -(s.oy / innerHeight) * 2 + 1), camera);
++          (x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1), camera);
+         const hit = (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects([totem, radio, book, sign, postcard, woodCard, caveCard, ridgeCard, lakeCard, dunesCard, dustCard, verdict], true)[0];
+-        if (hit) actOn(hit); else touchPress(screenRay(s.ox, s.oy));
++        if (hit) actOn(hit); else touchPress(screenRay(x, y));
+       }
+     };
+     addEventListener('pointerup', liftPointer);
+@@ -3694,6 +3698,8 @@
+       renderer.setSize(innerWidth, innerHeight);
+     });
+ 
++    const flatPad = createFlatPad();
++
+     // ═══ THE LOOP ═══
+     const clock = new THREE.Clock();
+     const _plaqueV = new THREE.Vector3();
+@@ -3721,8 +3727,10 @@
+ 
+       if (!renderer.xr.isPresenting) {
+         // ── twin sticks, plus the keys for anyone who reaches for them ──
+-        const [mx, my] = stickAxes('move');
+-        const [lx2, ly2] = stickAxes('look');
++        const pad = flatPad.read(), st = stickAxes('move'), sl = stickAxes('look');
++        const mx = st[0] || pad.mx, my = st[1] || pad.my, lx2 = sl[0] || pad.lx, ly2 = sl[1] || pad.ly;
++        if (pad.touch) { audioStart(); tapAt(innerWidth / 2, innerHeight / 2); setTimeout(() => { touch.lift('pad'); touch.rest('pad'); }, 120); }
++        if (pad.cards) callDeck();
+         yaw -= lx2 * 2.2 * dt;
+         pitch = Math.min(1.2, Math.max(-1.2, pitch - ly2 * 1.6 * dt));
+         const f = -my + (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
+@@ -3738,6 +3746,7 @@
+           // a stick exactly the way it refuses a ray — and the jetty carries
+           // one exactly the way it carries the other
+           const m = tryMove(eye.x, eye.z, nx, nz, footY);
++          flatPad.walk(Math.hypot(m.x - eye.x, m.z - eye.z));
+           eye.x = m.x; eye.z = m.z; footY = m.y;
+         }
+         eye.y += ((footY + eyeH) - eye.y) * Math.min(1, dt * 8);
+diff --git a/toko-trip/place/flatpad.js b/toko-trip/place/flatpad.js
+new file mode 100644
+index 000000000..7550413fc
+--- /dev/null
++++ b/toko-trip/place/flatpad.js
+@@ -0,0 +1,35 @@
++// A controller on an ordinary screen: left stick walks, right stick looks,
++// ✕ / A touches what the dot in the middle is on, △ / Y opens the cards,
++// ○ / B goes back to the seat. In a headset the hands do all of this, and this
++// file says nothing there: a browser does not list those among the gamepads.
++import { rumble } from '../../hub/rumble.js?v=1';
++
++const DEAD = 0.14;
++const ease = v => { const a = Math.abs(v); return a < DEAD ? 0 : Math.sign(v) * Math.pow((a - DEAD) / (1 - DEAD), 1.5); };
++
++export function createFlatPad() {
++  const out = { mx: 0, my: 0, lx: 0, ly: 0, touch: false, cards: false, seat: false, live: false };
++  // the off switch, quiet in the corner, there only while a controller is
++  if (document.body && !document.getElementById('rumble')) rumble.button(document.body.lastElementChild, { css: 'position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 58px);z-index:60;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,22,.72);color:#fff;font:13px/1 inherit;letter-spacing:.06em;cursor:pointer;opacity:.55;', when: () => !document.hidden });
++  const was = {}; let last = -1e9, walked = 0, dot = null;
++  return {
++    out,
++    /** once a frame. `quiet` (a headset is on, a panel is open) reads nothing */
++    read(quiet = false) {
++      out.mx = out.my = out.lx = out.ly = 0; out.touch = out.cards = out.seat = false;
++      const p = quiet ? null : [...(navigator.getGamepads?.() || [])].find(g => g && g.connected && g.mapping === 'standard');
++      if (p) {
++        out.mx = ease(p.axes[0] || 0); out.my = ease(p.axes[1] || 0); out.lx = ease(p.axes[2] || 0); out.ly = ease(p.axes[3] || 0);
++        for (const [name, i] of [['touch', 0], ['seat', 1], ['cards', 3]]) { const d = !!p.buttons[i]?.pressed; out[name] = d && was[name] === false; was[name] = d; }
++        if (out.mx || out.my || out.lx || out.ly || out.touch || out.cards) last = performance.now();
++        if (out.touch) rumble.play('tap');
++      }
++      out.live = !!p && performance.now() - last < 6000;
++      if (out.live && !dot) { dot = document.createElement('i'); dot.setAttribute('aria-hidden', 'true'); dot.style.cssText = 'position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.35);opacity:.75;pointer-events:none;z-index:5'; document.body.append(dot); }
++      if (dot) dot.hidden = !out.live, dot.style.display = out.live ? '' : 'none';
++      return out;
++    },
++    /** metres walked with the stick: a soft step in the hands every stride */
++    walk(d) { walked += d; if (walked > 0.72) { walked = 0; rumble.play('soft', 0.5); } },
++  };
++}
+diff --git a/toko-trip/place/move.js b/toko-trip/place/move.js
+index 84f300b78..249062d16 100644
+--- a/toko-trip/place/move.js
++++ b/toko-trip/place/move.js
+@@ -4,6 +4,7 @@
+ // F.dry(x, z), if a place has it, says where a foot may go.
+ import * as THREE from 'three';
+ import { wand } from './wand.js?v=1';
++import { createFlatPad } from './flatpad.js?v=1';
+ let F = null;                              // the place we are in; createMove sets it
+ const { uniform, uv, smoothstep, max, float } = THREE.TSL;
+ 
+@@ -115,6 +116,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
+   const PITCH0 = 0.05;
+   let yaw = 0, pitch = PITCH0, yawTo = 0, pitchTo = PITCH0, held = false, moved = 0;
+   const keys = Object.create(null), touch = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, look = { id: null, x: 0, y: 0 };
++  const pad = createFlatPad();
+   const wake = () => { held = false; };
+   function sit() {
+     if (renderer.xr.isPresenting) return blink(recentre);
+@@ -133,6 +135,10 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
+       const dx = touch.x - touch.ox, dy = touch.y - touch.oy, d = Math.hypot(dx, dy);
+       if (d > 8) { const k = Math.min(1, d / 62) / d; s += dx * k; f -= dy * k; }
+     }
++    const pd = pad.read(windowMode || lent);
++    if (pd.live) { s += pd.mx; f -= pd.my; yawTo -= pd.lx * 2.2 * dt; pitchTo = Math.min(1.45, Math.max(-1.35, pitchTo - pd.ly * 1.6 * dt)); if (pd.lx || pd.ly) wake(); }
++    if (pd.touch) { onGesture?.(); camera.updateMatrixWorld(); caster.setFromCamera(_c.set(0, 0), camera); const c = cardAt(); if (c) c.userData.go(); else onTap?.(caster.ray); }
++    if (pd.cards) deck(); if (pd.seat) sit();
+     const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; }
+     if (m || turn) wake();
+     yawTo += turn * 1.5 * dt;
+@@ -141,7 +147,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
+     if (m) {
+       const v = comfort.speed * dt, sy = Math.sin(yaw), cy = Math.cos(yaw);
+       const p = walk(foot.x, foot.z, (-sy * f + cy * s) * v, (-cy * f - sy * s) * v);
+-      moved += Math.hypot(p.x - foot.x, p.z - foot.z);
++      moved += Math.hypot(p.x - foot.x, p.z - foot.z); pad.walk(Math.hypot(p.x - foot.x, p.z - foot.z));
+       foot.x = p.x; foot.z = p.z;
+       prints(foot.x, foot.z);
+     }
+diff --git a/turf/js/audio.js b/turf/js/audio.js
+index 07bdf9743..63bd85bf2 100644
+--- a/turf/js/audio.js
++++ b/turf/js/audio.js
+@@ -16,6 +16,7 @@
+ // lazily on the first play() and everything before that is a silent no-op
+ // rather than an error.
+ 
++import { rumble } from '../../hub/rumble.js?v=1';
+ let ctx = null, master = null, muted = false;
+ 
+ function ensure() {
+@@ -163,3 +164,9 @@ export const audio = {
+     tone({ type: 'square', f0: 780, f1: 940, dur: 0.06, gain: 0.07, delay: 0.06 });
+   },
+ };
++
++// in the hands (hub/rumble.js). Tactics: quiet while you think, heavy when it lands
++rumble.follow(audio, {
++  select: 'tick', cancel: ['tick', 0.7], move: ['soft', 0.6], melee: 'swish', ranged: 'click', hit: 'hit', miss: ['swish', 0.6], knock: 'thud', down: 'heavy',
++  enemyTurn: 'heart', playerTurn: 'tap', win: 'win', lose: 'lose', pickup: 'coin',
++});
+diff --git a/turf/js/main.js b/turf/js/main.js
+index dbea1ffed..9bc980121 100644
+--- a/turf/js/main.js
++++ b/turf/js/main.js
+@@ -24,6 +24,7 @@ import { layersFor, tierFor } from './impact.js?v=2';
+ // local-only. See the header in playlog.js for the four questions it answers.
+ import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
+ import { audio } from './audio.js?v=2';
++import { rumble } from '../../hub/rumble.js?v=1';
+ import { watchPad } from '../../hub/pad.js?v=10';
+ 
+ const $ = id => document.getElementById(id);
+@@ -621,6 +622,7 @@ bindActivation(controls.mute, () => {
+   applyMute();
+ });
+ applyMute();
++rumble.button(controls.mute);
+ bindActivation(controls.auto, () => { play.used('auto'); setAuto(!autoOn); });
+ 
+ function attackText(state, attackerName, evt) {
+-- 
+2.43.0
+
