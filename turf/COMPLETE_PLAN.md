@@ -1,5 +1,8 @@
 # TURF: the plan to a complete game
 
+> **Waiting for the owner:** `CONCEPT.md` (2026-12-29) proposes habits, auto
+> battle, cities and old crews as bosses, and a new order for the steps below.
+
 > **NEWEST, 2026-12-28: TURF 2.0, "your block, your people".** It replaces the
 > game in this folder; the old look lives in git. Four steps, each played before
 > the next one starts:
