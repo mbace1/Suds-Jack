@@ -62,7 +62,7 @@ export function glsl(name = 'baseH') {
   };
   if (!CANYON) return one(base, name);
   // one read of the table for all of it, not one a question
-  return C.TRACK_GLSL + one(C.shape, 'shape') + `float ${name}(float x, float z) { vec4 a = track(z, 0), b = track(z, 1); return shape(x, z, a.x, a.y, a.z, a.w, b.x, b.y); }\n`;
+  return C.TRACK_GLSL + one(C.shape, 'shape') + C.FLOOR_GLSL(name);
 }
 
 export function baseGrad(x, z, e = 0.5) {

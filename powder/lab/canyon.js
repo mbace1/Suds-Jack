@@ -28,13 +28,14 @@ export function dice(seed) { let s = (Math.imul(seed + 101, 48271) ^ 0x5bd1e99) 
 // ---------------------------------------------------------------- the leg
 export const LEGS = 5, FIRST = -1, TILES = 8, NK = TILES * 16, KNOT = 40, TOP = 320 - FIRST * PERIOD;
 /** Kinds of place. The hub opens every leg; the rest are dealt so that no leg has one twice. */
-export const PLACES = ['hub', 'carve', 'stacks', 'wreck', 'slot', 'arches', 'rings', 'town', 'rollers'];
-export const NAMES = { hub: '', carve: 'The Long Turns', stacks: 'The Stacks', wreck: 'Freighter Graveyard', slot: 'The Slot', arches: 'The Windbridges', rings: 'The Old Rings', town: 'Cliff Town', rollers: 'The Rollers' };
+export const PLACES = ['hub', 'carve', 'stacks', 'wreck', 'slot', 'arches', 'rings', 'town', 'rollers', 'melt', 'sea'];
+export const NAMES = { hub: '', carve: 'The Long Turns', stacks: 'The Stacks', wreck: 'Freighter Graveyard', slot: 'The Slot', arches: 'The Windbridges', rings: 'The Old Rings', town: 'Cliff Town', rollers: 'The Rollers', melt: 'The Mirror', sea: 'The Powder Sea' };
 /** What is on stretch T of the planet. */
 export function placeAt(T) {
   const h = Math.floor(T / LEGS), i = T - h * LEGS; if (!i) return 'hub';
   if (h === 0) return ['carve', 'stacks', 'wreck', 'rollers'][i - 1];
-  if (h === 1) return ['arches', 'slot', 'town', 'rings'][i - 1];
+  if (h === 1) return ['arches', 'melt', 'sea', 'rings'][i - 1];
+  if (h === 2) return ['slot', 'town'][i - 1] || ['carve', 'arches'][i - 3];
   const r = dice(h * 31 + 5), a = PLACES.slice(1); for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a[i - 1];
 }
 export const at = { leg: 0, loop: false };
@@ -54,12 +55,17 @@ const SHAPE = {
   town: r => { const s = r() < 0.5 ? -1 : 1; return (f, e) => [s * 15 * Math.sin(f * 2 * Math.PI) * e, 21 + 3 * Math.sin(f * 9), 0.5, 0.7]; },
   // the dunes come right through: crest to crest, and no walls to speak of
   rollers: r => { const s = r() < 0.5 ? -1 : 1; return (f, e) => [s * 12 * Math.sin(f * 2 * Math.PI) * e, 22 + 9 * e, 1 + 1.35 * e, 2.0]; },
+  // meltwater, frozen: the floor lies low and level and the last of the sand stands out of it in bars
+  melt: r => { const s = r() < 0.5 ? -1 : 1; return (f, e) => [s * 11 * Math.sin(f * 2 * Math.PI) * e, 21 - 2 * e, 1 - 0.68 * e, 0.8]; },
+  // the walls stand back and the powder rolls like a sea
+  sea: r => { const s = r() < 0.5 ? -1 : 1; return (f, e) => [s * 6 * Math.sin(f * 2 * Math.PI) * e, 22 + 28 * e, 1 - 0.8 * e, 1.9]; },
 };
 /** The stone: 0 red sandstone, 1 pale and violet, 2 black glass from an old eruption. */
-const TONE = { hub: 0, carve: 0.15, stacks: 1, wreck: 0.4, slot: 2, arches: 1.1, rings: 1.8, town: 0.2, rollers: 0.8 };
+const TONE = { hub: 0, carve: 0.15, stacks: 1, wreck: 0.4, slot: 2, arches: 1.1, rings: 1.8, town: 0.2, rollers: 0.8, melt: 1.75, sea: 0.9 };
 
-/** The knots: row 0 is middle, half width, rolls, chance; row 1 is bank left, bank right, stone, openness. */
-export const table = new Float32Array(NK * 8);
+/** The knots: row 0 is middle, half width, rolls, chance; row 1 is bank left, bank right, stone, openness; row 2 is sea, ice. Under them, the sea itself. */
+export const ROWS = 3 + 128;
+export const table = new Float32Array(NK * 4 * ROWS);
 export let version = 0;
 export function set(leg = 0, loop = false) {
   if (version && at.leg === leg && at.loop === loop) return false;
@@ -71,7 +77,7 @@ export function set(leg = 0, loop = false) {
     for (let j = 0; j < 16; j++) {
       const f = (j + 0.5) / 16, zl = 320 - j * KNOT, g = j / 16, e = kind === 'hub' ? 1 : ss(0, 0.16, g) * (1 - ss(0.84, 1, g)), [x, w, roll, open] = f0(g, e, zl), H = hub(0, 1, 320), k = i * 16 + j;
       X[k] = kind === 'hub' ? x : x + H[0]; W[k] = kind === 'hub' ? w : w + (H[1] - w) * (1 - e) * 0.6;
-      T[k * 4 + 2] = roll; T[k * 4 + 3] = at.loop ? 0 : (Math.imul(t, 7919) % 97 + 97) % 97 * 0.21 * (t ? 1 : 0); T[R1 + k * 4 + 2] = TONE[kind] + (t ? (r() - 0.5) * 0.25 : 0); T[R1 + k * 4 + 3] = open;
+      T[k * 4 + 2] = roll; T[k * 4 + 3] = at.loop ? 0 : (Math.imul(t, 7919) % 97 + 97) % 97 * 0.21 * (t ? 1 : 0); T[R1 + k * 4 + 2] = TONE[kind] + (t ? (r() - 0.5) * 0.25 : 0); T[R1 + k * 4 + 3] = open; T[R1 * 2 + k * 4] = kind === 'sea' ? ss(0.35, 1, e) : 0; T[R1 * 2 + k * 4 + 1] = kind === 'melt' ? ss(0.5, 1, e) : 0;
     }
   }
   for (let k = 0; k < NK; k++) {
@@ -83,11 +89,12 @@ export function set(leg = 0, loop = false) {
 }
 
 // ------------------------------------------------------- the curve between
-const V = new Float64Array(8); let lz = NaN;
+const V = new Float64Array(10); let lz = NaN;
 function knots(z) {
   lz = z; const s = clamp((TOP - z) / KNOT, 1, NK - 2.001), i = Math.floor(s), f = s - i, g = 1 - f;
   const a = g * g * g / 6, b = (3 * f * f * f - 6 * f * f + 4) / 6, c = (3 * g * g * g - 6 * g * g + 4) / 6, d = f * f * f / 6, o = (i - 1) * 4;
   for (let k = 0; k < 4; k++) { const p = o + k, q = p + NK * 4; V[k] = table[p] * a + table[p + 4] * b + table[p + 8] * c + table[p + 12] * d; V[k + 4] = table[q] * a + table[q + 4] * b + table[q + 8] * c + table[q + 12] * d; }
+  for (let k = 0; k < 2; k++) { const p = o + k + NK * 8; V[8 + k] = table[p] * a + table[p + 4] * b + table[p + 8] * c + table[p + 12] * d; }
 }
 /** The middle of the canyon. */
 export function midX(z) { if (z !== lz) knots(z); return V[0]; }
@@ -110,7 +117,76 @@ export function shape(x, z, m, w, r, p, bl, br) {
   const t = Math.min(1, Math.max(0, (Math.abs(u) - w - 34) / 14));
   return roll + bank + (50 + 5 * Math.sin(x * 0.021 + z * k * 3)) * t * t * (3 - 2 * t);
 }
-export function floor(x, z) { if (z !== lz) knots(z); return shape(x, z, V[0], V[1], V[2], V[3], V[4], V[5]); }
+/** Where the water stood when it froze: everything of the floor under this is ice. */
+const LEVEL = c => 6.2 * c - 5.92;
+export function floor(x, z) {
+  if (z !== lz) knots(z); let h = shape(x, z, V[0], V[1], V[2], V[3], V[4], V[5]);
+  if (V[9] > 0.01) h = Math.max(h, LEVEL(V[9]));
+  if (V[8] > 0.01) h += V[8] * (1 - ss(0.7, 1.0, Math.abs(x - V[0]) / V[1])) * swell(x, z);
+  return h;
+}
+/** Metres of ice under this point, or 0. */
+export function ice(x, z) { if (z !== lz) knots(z); return V[9] > 0.01 ? Math.max(0, LEVEL(V[9]) - shape(x, z, V[0], V[1], V[2], V[3], V[4], V[5])) : 0; }
+/** How much of the powder sea there is here, 0..1. */
+export const seaAt = z => { if (z !== lz) knots(z); return V[8]; };
+
+// ---------------------------------------------------------------- the sea
+// Powder deep enough to have swell. The heights are a spectrum of waves, long
+// ones mostly, all running before the wind, summed by an FFT into a square of
+// SEA metres that repeats. It lies in the table under the knots, so what the
+// runners feel and what is drawn are the same numbers.
+const SN = 128, SEA = 160, WIND = [0.42, -0.91];
+let h0 = null, snap = null, seaT = 0, seaK = -1;
+function spectrum() {
+  h0 = []; const r = dice(4711), gauss = () => Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(6.2832 * r()); let sum = 0;
+  for (let j = 0; j < SN; j++) for (let i = 0; i < SN; i++) {
+    const kx = (i < SN / 2 ? i : i - SN) * 2 * Math.PI / SEA, kz = (j < SN / 2 ? j : j - SN) * 2 * Math.PI / SEA, k = Math.hypot(kx, kz), c = k ? (kx * WIND[0] + kz * WIND[1]) / k : 0; if (!k || c <= 0 || k > 0.5) continue;
+    const a = Math.exp(-0.5 / (k * k * 64)) / (k * k) * c * c * c, re = gauss() * a, im = gauss() * a; sum += re * re + im * im; h0.push([j * SN + i, ((SN - j) % SN) * SN + (SN - i) % SN, re, im, 0.42 * Math.sqrt(9.8 * k)]);
+  }
+  const g = 1.2 / Math.sqrt(2 * sum); for (const h of h0) { h[2] *= g; h[3] *= g; }
+}
+function fft(re, im, o, st) {
+  for (let i = 1, j = 0; i < SN; i++) { let b = SN >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { const p = o + i * st, q = o + j * st; let t = re[p]; re[p] = re[q]; re[q] = t; t = im[p]; im[p] = im[q]; im[q] = t; } }
+  for (let L = 2; L <= SN; L <<= 1) { const H = L >> 1, w = 2 * Math.PI / L; for (let k = 0; k < H; k++) { const c = Math.cos(w * k), s = Math.sin(w * k); for (let i = k; i < SN; i += L) { const p = o + i * st, q = p + H * st, x = re[q] * c - im[q] * s, y = re[q] * s + im[q] * c; re[q] = re[p] - x; im[q] = im[p] - y; re[p] += x; im[p] += y; } } }
+}
+/** Two moments of the sea at once: both are real numbers, so one goes in the real half and one in the other. */
+function moments(t1, t2) {
+  const re = new Float64Array(SN * SN), im = new Float64Array(SN * SN);
+  for (const [a, b, x, y, w] of h0) for (const [t, half] of [[t1, 0], [t2, 1]]) {
+    const c = Math.cos(w * t), s = Math.sin(w * t), X = x * c + y * s, Y = y * c - x * s;          // runs with the wind
+    if (!half) { re[a] += X; im[a] += Y; re[b] += X; im[b] -= Y; } else { re[a] -= Y; im[a] += X; re[b] += Y; im[b] += X; }
+  }
+  for (let i = 0; i < SN; i++) fft(re, im, i * SN, 1); for (let i = 0; i < SN; i++) fft(re, im, i, SN);
+  // crests are sharper than troughs
+  for (let i = 0; i < re.length; i++) { re[i] += 0.13 * (re[i] * re[i] - 1.44); im[i] += 0.13 * (im[i] * im[i] - 1.44); } return [re, im];
+}
+const TICK = 0.25;
+/** Move the sea on. True when the table changed. */
+export function blow(dt) {
+  if (!h0) spectrum(); seaT += dt; const k = Math.floor(seaT / TICK), f = seaT / TICK - k;
+  if (k !== seaK) { const e = k & ~1; if (!snap || snap.e !== e) { const M = snap && snap.e === e - 2 ? snap.n : moments(e * TICK, (e + 1) * TICK); snap = { e, a: M, n: moments((e + 2) * TICK, (e + 3) * TICK) }; } seaK = k; }
+  const A = k & 1 ? snap.a[1] : snap.a[0], B = k & 1 ? snap.n[0] : snap.a[1]; for (let i = 0, o = NK * 12; i < A.length; i++, o += 4) table[o] = A[i] + (B[i] - A[i]) * f;
+  return true;
+}
+/** Is there any of it within sight? */
+export function nearSea(z) { const n = tileAt(z); for (let k = n - 1; k <= n + 1; k++) if (placeAt(stretch(k)) === 'sea') return true; return false; }
+/** The swell's height here. */
+export function swell(x, z) {
+  const u = x * SN / SEA, v = z * SN / SEA, i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, o = NK * 12, a = i & 127, b = (i + 1) & 127, c = (j & 127) * 128, d = ((j + 1) & 127) * 128;
+  return (table[o + (c + a) * 4] * (1 - f) + table[o + (c + b) * 4] * f) * (1 - g) + (table[o + (d + a) * 4] * (1 - f) + table[o + (d + b) * 4] * f) * g;
+}
+/** The shader's floor(), and what of it is ice. */
+export const FLOOR_GLSL = name => `
+float swell(vec2 p) { vec2 u = p * ${(SN / SEA).toFixed(4)}, i = floor(u), f = u - i; ivec2 a = ivec2(i) & 127, b = (a + 1) & 127;
+  return mix(mix(texelFetch(tTrack, ivec2(a.x, a.y + 3), 0).r, texelFetch(tTrack, ivec2(b.x, a.y + 3), 0).r, f.x), mix(texelFetch(tTrack, ivec2(a.x, b.y + 3), 0).r, texelFetch(tTrack, ivec2(b.x, b.y + 3), 0).r, f.x), f.y); }
+float ${name}(float x, float z) {
+  vec4 a = track(z, 0), b = track(z, 1), c = track(z, 2); float h = shape(x, z, a.x, a.y, a.z, a.w, b.x, b.y);
+  if (c.y > 0.01) h = max(h, 6.2 * c.y - 5.92);
+  if (c.x > 0.01) h += c.x * (1.0 - smoothstep(0.7, 1.0, abs(x - a.x) / a.y)) * swell(vec2(x, z));
+  return h;
+}
+float iceAt(vec2 p) { float c = track(p.y, 2).y; if (c <= 0.01) return 0.0; vec4 a = track(p.y, 0), b = track(p.y, 1); return max(0.0, 6.2 * c - 5.92 - shape(p.x, p.y, a.x, a.y, a.z, a.w, b.x, b.y)); }
+`;
 /** The same curve for the shaders: the table is a picture, two rows high. */
 export const TRACK_GLSL = `
 uniform highp sampler2D tTrack;
@@ -163,6 +239,8 @@ export function standing(n) {
   if (kind === 'hub') { stack(46, 9, 5.4, 46); stack(-66, -7, 4.6, 33); }
   if (kind === 'stacks') { let s = r() < 0.5 ? -1 : 1; for (let zl = 170; zl > -215; zl -= 90 + 22 * r()) { stack(zl, s * (5 + 6 * r()), 4.2 + 3.6 * r(), 26 + 44 * r(), 0.6 + 1.5 * r()); s = -s; } }
   if (kind === 'rollers') { stack(110 - 60 * r(), 10 - 20 * r(), 6 + 2 * r(), 58, 0.3); stack(-90 - 70 * r(), 10 - 20 * r(), 5 + 3 * r(), 40, 1.6); }
+  if (kind === 'melt') for (const zl of [120, -70]) { const z = z0 + zl, w = halfW(z) + 5; L.push({ t: 'arch', z, off: 0, y: -6, R: Math.hypot(w, 6), r: 3.4, yaw: Math.atan2(midX(z - 4) - midX(z + 4), 8) }); }
+  if (kind === 'sea') { stack(150, -26, 9, 52, 1.3); stack(20, 27, 11, 66, 0.6); stack(-150, -24, 7, 38, 1.6); }
   if (kind === 'arches') for (let zl = 200; zl > -230; zl -= 78 + 26 * r()) { const z = z0 + zl, y = -14 * r(), w = halfW(z) + 5; L.push({ t: 'arch', z, off: 0, y, R: Math.hypot(w, y), r: 3.0 + 2.6 * r(), yaw: Math.atan2(midX(z - 4) - midX(z + 4), 8) + 0.3 * (r() - 0.5) }); }
   return L;
 }
@@ -224,12 +302,25 @@ export function room(z) { if (!line) find(); return read(wide, z); }
 const slope = z => (lineX(z - 6) - lineX(z + 6)) / 12;
 /** Fastest a sled can take the line here. A flick holds more than a long bend, which it has to sit through. */
 export function cornerSpeed(z) {
+  if (z !== lz) knots(z); const slick = 1 - 0.55 * V[9];                                          // ice holds nothing
   let c = 0; for (const d of [0, 12, 24, 38]) c = Math.max(c, Math.abs(slope(z - d - 6) - slope(z - d + 6)) / 12 * (1 - d * 0.008));
-  const long = Math.abs(slope(z - 50) - slope(z + 4)) / 54; return Math.sqrt(Math.min(15 / Math.max(c, 0.004), 8.4 / Math.max(long, 0.004)));
+  const long = Math.abs(slope(z - 50) - slope(z + 4)) / 54; return Math.sqrt(slick * Math.min(15 / Math.max(c, 0.004), 8.4 / Math.max(long, 0.004)));
+}
+/** What the ice near z can see besides the walls: [x, y, z, R, r, yaw, tilt, light] of each arch and gate. */
+export function mirrored(z) {
+  const n = tileAt(z); if (placeAt(stretch(n)) !== 'melt') return []; const z0 = -PERIOD * n;
+  return [...standing(n).map(P => [midX(P.z), P.y + floor(midX(P.z), P.z) * 0.5, P.z, P.R, P.r, P.yaw, 0, 0]), ...GATES.map(([zl, R, on]) => { const q = z0 + zl; return [midX(q), 10, q, R, 2.7, heading(q) + 0.16, 0.10, on]; })];
+}
+const heading = z => Math.atan2(midX(z - 4) - midX(z + 4), 8);
+export const GATES = [[30, 30, 1], [-160, 30, 4]];
+/** Where the dust storm stands on this leg: [near face, far face], or null. */
+export function storm() {
+  if (at.loop) return null; if (!at.leg) return [-3 * PERIOD + 215, -3 * PERIOD - 190];
+  const r = dice(at.leg * 97 + 13); if (r() > 0.7) return null; const L = [1, 2, 3, 4].filter(n => !['sea', 'melt', 'slot'].includes(placeAt(stretch(n)))), n = L[Math.floor(r() * L.length)]; return [-n * PERIOD + 215, -n * PERIOD - 190];
 }
 /** The best place within reach of z for something to lie: straight, open, nothing near. */
 export function clearing(z, reach = 90) {
-  let best = z, s = -1e9; for (let q = z - reach; q <= z + reach; q += 6) { let r = 99; for (const d of [-14, 0, 14, 34, 60]) r = Math.min(r, room(q + d)); const v = r * 2 + Math.min(40, cornerSpeed(q + 20)) * 0.5 - Math.abs(q - z) * 0.03; if (v > s) { s = v; best = q; } } return best;
+  let best = z, s = -1e9; for (let q = z - reach; q <= z + reach; q += 6) { let r = 99; for (const d of [-14, 0, 14, 34, 60]) r = Math.min(r, room(q + d)); const v = r * 2 - 60 * seaAt(q) + Math.min(40, cornerSpeed(q + 20)) * 0.5 - Math.abs(q - z) * 0.03; if (v > s) { s = v; best = q; } } return best;
 }
 
 // ---------------------------------------------------------------- the mesh
@@ -242,6 +333,7 @@ export function clearing(z, reach = 90) {
 function broken(z, Y, s) { const b = Math.floor((Y + 0.7 * S(z * 0.05 + s)) / 2.6), c = Math.floor(z / (3.4 + 1.5 * S(b * 2.3 + s)) + b * 0.37), h = S(c * 127.1 + b * 311.7 + s * 74.7) * 43758.5; return h - Math.floor(h); }
 /** What has fallen lies along the foot of both walls, big at the wall and small further out. Out of everybody's way. */
 function rubble(n, put) {
+  const kind = placeAt(stretch(n)); if (kind === 'sea') return;
   const r = dice(stretch(n) * 29 + 5), z0 = 320 - PERIOD * n;
   for (let k = 0; k < 260; k++) {
     const s = r() < 0.5 ? -1 : 1, near = r() ** 2.2, z = z0 - (Math.floor(k / 7) * 7 / 260 + 0.02 * r()) * PERIOD, w = halfW(z), u = w * (1.0 - 0.26 * near) + 0.8, x = midX(z) + s * u, R = (0.16 + 1.25 * r() ** 3.5) * (1 - 0.72 * near), a = r() * 6.3, q = [r(), r(), r()];

@@ -16,7 +16,7 @@ for (let l = 0; l < legs; l++) {
 }
 say(`${legs} legs: always 2.5 m clear on the line`, w.clear[0] >= 2.5, w.clear); say('no corner slower than 60 km/h', w.slow[0] >= 60, w.slow);
 say('all of it fits the sand that remembers', w.reach[0] <= 66, w.reach); say('no step in the ground', w.step[0] < 1.6, w.step);
-say('no leg has a place twice, and every place is dealt', !w.twice && Object.keys(seen).length === 8, seen);
+say('no leg has a place twice, and every place is dealt', !w.twice && Object.keys(seen).length === 10, seen);
 const probe = () => [[3, -700], [-20, -1310], [8, -2900]].map(([x, z]) => C.floor(x, z) + C.rock(x, 6, z)); C.set(7); const a = probe(); C.set(2); C.set(7); say('hub 8 is hub 8 every time', probe().join() === a.join());
 const hub = z => { const x = C.midX(z); return [x, C.halfW(z), C.floor(x + 9, z), C.rock(x + 5, 9, z)]; }; C.set(4); const end = [-3300, -3200, -3100].map(hub); C.set(5); const start = [-100, 0, 100].map(hub);
 say('the hub you reach is the hub you leave', end.flat().every((v, i) => Math.abs(v - start.flat()[i]) < 0.02 || i % 4 === 2 && Math.abs(v - start.flat()[i]) < 0.3), [end[1], start[1]]);

@@ -22,7 +22,7 @@ export class Post {
         float l = max(c.r, max(c.g, c.b)); gl_FragColor = vec4(c * smoothstep(1.7, 3.4, l), 1.0); }`);
     this.blur = q({ t: { value: null }, d: { value: new THREE.Vector2() } }, `varying vec2 vU; uniform sampler2D t; uniform vec2 d;
       void main() { vec3 c = texture2D(t, vU).rgb * 0.227; c += (texture2D(t, vU + d * 1.385).rgb + texture2D(t, vU - d * 1.385).rgb) * 0.316; c += (texture2D(t, vU + d * 3.231).rgb + texture2D(t, vU - d * 3.231).rgb) * 0.070; gl_FragColor = vec4(c, 1.0); }`);
-    this.out = q({ t: { value: null }, a: { value: this.lv[0][0].texture }, b: { value: this.lv[1][0].texture }, c: { value: this.lv[2][0].texture }, y: { value: this.air.a.texture }, tDepth: { value: this.main.depthTexture }, uNF: { value: new THREE.Vector2() }, uYs: { value: new THREE.Vector2() }, uRay: { value: 1 }, uFast: { value: 0 }, uT: { value: 0 }, uAsp: { value: 1 }, uBloom: { value: 1 } }, `varying vec2 vU; uniform sampler2D t, a, b, c; uniform highp sampler2D y, tDepth; uniform vec2 uNF, uYs; uniform float uRay, uFast, uT, uAsp, uBloom;
+    this.out = q({ t: { value: null }, a: { value: this.lv[0][0].texture }, b: { value: this.lv[1][0].texture }, c: { value: this.lv[2][0].texture }, y: { value: this.air.a.texture }, tDepth: { value: this.main.depthTexture }, uNF: { value: new THREE.Vector2() }, uYs: { value: new THREE.Vector2() }, uRay: { value: 1 }, uStorm: { value: 0 }, tStorm: { value: null }, uFast: { value: 0 }, uT: { value: 0 }, uAsp: { value: 1 }, uBloom: { value: 1 } }, `varying vec2 vU; uniform float uStorm; uniform sampler2D tStorm; uniform sampler2D t, a, b, c; uniform highp sampler2D y, tDepth; uniform vec2 uNF, uYs; uniform float uRay, uFast, uT, uAsp, uBloom;
       vec3 ok(vec3 c) { return (c.r >= 0.0 && c.r < 6e4 && c.g >= 0.0 && c.g < 6e4 && c.b >= 0.0 && c.b < 6e4) ? c : vec3(0.0); }
       vec3 lo(vec3 c) { return min(ok(c), vec3(3.0)); }
       // the air is drawn small: take it from the neighbours that looked as far as this pixel does
@@ -36,6 +36,7 @@ export class Post {
         h /= float(DRAG) + 1.0;
 #endif
         if (uRay > 0.0) h = max(h + max(air(), -h * 0.5) * uRay, 0.0);
+        if (uStorm > 0.5) { vec4 s = texture2D(tStorm, vU); h = h * clamp(s.a, 0.0, 1.0) + ok(s.rgb); }
         h += (texture2D(a, vU).rgb * 0.55 + texture2D(b, vU).rgb * 0.40 + texture2D(c, vU).rgb * 0.36) * uBloom;
         // the grade, while it is still light
         float l = dot(h, vec3(0.25, 0.65, 0.10)); h = mix(h * vec3(0.90, 0.98, 1.17), h * vec3(1.07, 1.0, 0.90), smoothstep(0.02, 0.85, l));
@@ -58,7 +59,7 @@ export class Post {
     r.setRenderTarget(this.main); r.render(scene, camera);
     this.bright.uniforms.t.value = this.main.texture; this.bright.uniforms.px.value.set(1 / w, 1 / h); this.pass(this.bright, lv[0][0]);
     const B = this.blur.uniforms, run = (from, to, x, y) => { B.t.value = from.texture; B.d.value.set(x, y); this.pass(this.blur, to); };
-    const O = this.out.uniforms; O.uRay.value = this.off ? 0 : o.rays; O.uNF.value.set(camera.near, camera.far); if (O.uRay.value > 0) this.air.render(this, this.main.depthTexture, camera);
+    const O = this.out.uniforms; O.uRay.value = this.off ? 0 : o.rays; O.uNF.value.set(camera.near, camera.far); if (O.uRay.value > 0) this.air.render(this, this.main.depthTexture, camera); O.uStorm.value = O.uRay.value > 0 && this.air.near ? 1 : 0; O.tStorm.value = this.air.st?.texture || null;
     for (let i = 0; i < 3; i++) { const [p, q] = lv[i], src = i ? lv[i - 1][0] : p, tw = Math.max(2, w >> i + 2), th = Math.max(2, h >> i + 2); run(src, q, 1 / tw, 0); run(q, p, 0, 1 / th); }
     const U = this.out.uniforms; U.t.value = this.main.texture; U.uFast.value = o.fast; U.uT.value = (U.uT.value + 17.3) % 311; U.uAsp.value = w / h; this.pass(this.out, null);
   }

@@ -21,7 +21,7 @@ import * as THREE from 'three';
 import { base, glsl, PERIOD, COURSE, canyon } from './field.js?v=5';
 
 /** The canyon's knots, as the shaders read them. One picture for the whole page. */
-export const TRACK = COURSE === 'canyon' ? new THREE.DataTexture(canyon.table, canyon.NK, 2, THREE.RGBAFormat, THREE.FloatType) : null; if (TRACK) TRACK.needsUpdate = true;
+export const TRACK = COURSE === 'canyon' ? new THREE.DataTexture(canyon.table, canyon.NK, canyon.ROWS, THREE.RGBAFormat, THREE.FloatType) : null; if (TRACK) TRACK.needsUpdate = true;
 
 export const SPAN = 128;
 const FADE0 = 52, FADE1 = 61;        // the patch melts into the dunes at its rim
@@ -314,7 +314,7 @@ export class LiveSand {
   /** Is this row held just now? */
   holds(z) { if (this.top === null) return true; const j = Math.floor(z / MC); return j <= this.top && j > this.top - ML; }
   /** Two runners' worth of packed track at (x, z), put straight into the memory. */
-  rut(x, z, h, p) { for (const s of [-1, 1]) { const o = this._mi(x + s * 0.95, z); if (o >= 0 && this.holds(z)) this._memSet(o, Math.max(-0.5, this.memF[o * 2] - h), Math.min(0.9, this.memF[o * 2 + 1] + p)); } }
+  rut(x, z, h, p) { if (canyon.ice && COURSE === 'canyon' && canyon.ice(x, z) > 0.01) return; for (const s of [-1, 1]) { const o = this._mi(x + s * 0.95, z); if (o >= 0 && this.holds(z)) this._memSet(o, Math.max(-0.5, this.memF[o * 2] - h), Math.min(0.9, this.memF[o * 2 + 1] + p)); } }
   /** Bank sand here, out of sight ahead of the sled: fn(dx, dz) -> metres. No fn: the wind takes it away again. */
   pile(x, z, R, fn) {
     if (!this.memF) return;

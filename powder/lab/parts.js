@@ -145,6 +145,8 @@ const BUILD = {
     for (let i = 0; i < 4; i++) { const s = i % 2 ? 1 : -1, z = 170 - i * 95 - 20 * r(); pad(s < 0 ? L(z, 0) : R(z, 0), 12 + 16 * r(), z, 5.5 + 2 * r(), s); }
     towers(r, 4);
   },
+  melt(r) { towers(r, 4); for (const [z, R, on] of Y.GATES) ringway(z, R, { y: 10, on: on === 1 ? CYAN : AMBER }); },
+  sea(r) { freighter(60, 1, 0.8, WINE); towers(r, 5); },
   rollers(r) { freighter(-10 - 40 * r(), r() < 0.5 ? -1 : 1, 0.5, SLATE); towers(r, 3); junk(r, 200, -200, 8); },
 };
 

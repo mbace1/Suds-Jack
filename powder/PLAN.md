@@ -97,9 +97,9 @@ known before 3**, because everything after it costs frame time.
 | 4, built | PBR materials | The sleds have it. Rock, sand and buildings get it: wet and dry rock, ice, glints that move with your eye | Everything on screen answers one light the same way |
 | 5, built | High-poly geometry | Broken rock edges, ledges and rubble near the track, more detail close and less far away | A wall holds up from three metres |
 | 6, built | Fluid simulation | Powder that swirls: air pushed by the sleds carries the spray, round wrecks and out of corners | The cloud behind a rival curls when you cut through it |
-| 7 | Ray-marched clouds | A weather front over the rim and dust storms down the canyon, lit by the low sun | A storm you see coming and ride into |
-| 8 | Ray-traced water | There is no sea, so: frozen meltwater on the canyon floor, black ice that mirrors the walls and lamps. Rays through the distance field. Fast, with no grip | The gate stands upside down in the ice |
-| 9 | FFT ocean | The same maths on sand: an open powder sea between canyons, long swells moving with the wind | One leg of a run crosses it |
+| 7, built | Ray-marched clouds | A weather front over the rim and dust storms down the canyon, lit by the low sun | A storm you see coming and ride into |
+| 8, built | Ray-traced water | There is no sea, so: frozen meltwater on the canyon floor, black ice that mirrors the walls and lamps. Rays through the distance field. Fast, with no grip | The gate stands upside down in the ice |
+| 9, built | FFT ocean | The same maths on sand: an open powder sea between canyons, long swells moving with the wind | One leg of a run crosses it |
 
 ## 0. Powder 2.0
 
@@ -610,3 +610,17 @@ is over, but a single fault only slows you down.
   [Press Start](https://press-start.com.au/reviews/ps5-reviews/2024/02/21/pacific-drive-review-a-captivating-roadlite/)
 
 Read as search summaries, not in full. The Spelunky row is from general knowledge.
+
+## Items 3 to 9, as built (29 Dec 2026)
+
+All nine are in `canyon.html`. What each one is, and what it costs on Low:
+
+- **3 Bounced light.** Baked with the stretch: probes every 8 to 10 m, one bounce, kept as six directions. A vertex colour and a small floor picture when drawn, so the same on every setting.
+- **4 Materials.** One `shine()` for all: roughness and base reflection for varnish, black glass, painted hull, bare metal, windows and packed snow, mirroring the same sky and haze.
+- **5 Broken rock.** Finer low down and near, blocks missing from the beds, rubble along both walls. Only seen: the driving field is unchanged, and blocks only ever go back from the track.
+- **6 Fluid air.** 128 x 128 cells, a metre each, pressure solved in 10, 14 or 18 turns. It carries the grains and a cloud of fine powder, and goes round pillars and walls.
+- **7 Weather.** `clouds.js` paints the sky a strip at a time (192, 320 or 448 across). A storm stands across one stretch of most legs, drawn in its own small pass and only when near. The first leg always has one, in the Freighter Graveyard.
+- **8 The Mirror.** A new place. The floor under the water level is ice (`canyon.ice`), nearly no grip, no digging. Rays go through the distance to walls, arches and gates: 22 steps on Mid, 40 on High. Low mirrors sky, lamps and sleds, not rock. The rock in the mirror is a simpler copy of the walls and leaves out the smallest beds.
+- **9 The Powder Sea.** A new place. A spectrum of waves summed by an FFT four times a second and blended between, 0.25 ms a frame. It lies in the canyon's own table, so pads and picture read the same numbers.
+
+Both new places are on the second leg (`?hub=2`). Speed on a real iPad has not been measured for any of this.

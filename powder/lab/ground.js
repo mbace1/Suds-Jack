@@ -8,6 +8,7 @@
 //   mid   + the live sand shadows itself (a groove's wall darkens its floor)
 //   high  + a short march per pixel, so a groove's near wall hides its floor
 import * as THREE from 'three';
+import { BEAM_GLSL } from './air.js?v=3';
 import { glsl, PERIOD, COURSE, canyon } from './field.js?v=5';
 import { LIVE_GLSL } from './live.js?v=6';
 import { LIGHT, BEAM, GI } from './builder.js?v=7';
@@ -259,6 +260,53 @@ vec3 shade(vec3 P, vec3 N, vec3 V, float dist, vec2 light, vec3 kind, vec4 rip) 
   return hazed(c, P, V, dist);
 }
 `;
+// Ice is a mirror, and what is in it is looked for: a ray from the ice through
+// the distance to the walls and the arches, until it meets one or the sky.
+const ICE = CANYON ? `
+${glsl('baseH').replace(canyon.TRACK_GLSL, '')}
+${BEAM_GLSL}
+uniform vec4 uArch[4], uArchB[4];            // middle and big radius; small radius, yaw, tilt, 1 (cyan) or 4 (amber) when it is a gate with lights
+float gGate = 0.0;
+float wallD(vec3 P) {
+  vec4 a = track(P.z, 0), b = track(P.z, 1); float u = P.x - a.x, s = u < 0.0 ? -1.0 : 1.0, w = a.y, t = max(P.y, 0.0) / ${canyon.DEEP.toFixed(1)}, k = 0.009817477 * P.z + a.w * 0.31, p = s * 1.7 + a.w;
+  float o = 3.4 * sin(k * 9.0 + p) + 2.2 * sin(k * 17.0 + p * 2.0 + t * 2.1) + 1.1 * sin(k * 38.0 + p + t * 5.0), c = sin(k * 13.0 + p * 3.0); o += max(c - 0.72, 0.0) * 16.0;
+  o -= (4.5 + 5.5 * (1.0 - smoothstep(13.0, 24.0, w))) * smoothstep(0.12, 0.42, t) * (1.0 - smoothstep(0.55, 0.85, t));
+  o += 24.0 * b.w * smoothstep(0.44 - 0.12 * min(1.0, b.w - 1.0), 1.0, t) * t + 1.5 * t;
+  float d = P.y > ${canyon.DEEP.toFixed(1)} ? 20.0 : max(6.5, w + 1.5 + max(o, -w * 0.45) * smoothstep(-0.05, 0.10, t) + 0.8 + 0.8 * sin(P.y * 1.1)) - abs(u);
+  gGate = 0.0; for (int i = 0; i < 4; i++) { if (uArch[i].w <= 0.0) continue; vec2 q = P.xz - uArch[i].xz; if (abs(q.y) > 40.0) continue; float C = cos(uArchB[i].y), S = sin(uArchB[i].y); vec3 r = vec3(q.x * C + q.y * S, P.y - uArch[i].y, -q.x * S + q.y * C); float ct = cos(uArchB[i].z), st = sin(uArchB[i].z); r.yz = vec2(r.y * ct + r.z * st, r.z * ct - r.y * st); vec2 m = vec2(length(r.xy) - uArch[i].w, r.z); float e = length(m) - uArchB[i].x; if (e < d) { d = e; gGate = uArchB[i].w * (m.x < -0.6 * uArchB[i].x ? 1.0 : 0.5); } }
+  return d;
+}
+vec3 stone(vec3 Q) { float T = track(Q.z, 1).z, b = 0.75 + 0.35 * sin(Q.y * 0.9 + 2.0 * sin(Q.y * 0.23)); return mix(mix(vec3(0.42, 0.17, 0.11), vec3(0.37, 0.27, 0.38), clamp(T, 0.0, 1.0)), vec3(0.09, 0.075, 0.12), clamp(T - 1.0, 0.0, 1.0)) * b; }
+vec3 mirrored(vec3 P, vec3 R, float sky) {
+  float t = 0.4, d = 1.0; vec3 Q = P; bool hit = false; float gate = 0.0;
+#if MIRROR > 0
+  for (int i = 0; i < MIRROR; i++) { Q = P + R * t; d = wallD(Q); if (d < 0.12 + t * 0.006) { hit = true; gate = gGate; break; } t += max(d * 0.72, 0.25 + t * 0.015); if (t > 320.0 || Q.y > 75.0) break; }
+#endif
+  vec3 c;
+  if (hit) {
+    float e = 0.4 + t * 0.01; vec3 n = -normalize(vec3(wallD(Q + vec3(e, 0.0, 0.0)) - d, wallD(Q + vec3(0.0, e, 0.0)) - d, wallD(Q + vec3(0.0, 0.0, e)) - d) + 1e-5); n = -n; 
+    c = (gate > 0.0 ? vec3(0.62, 0.56, 0.46) : stone(Q)) * (uSunCol * max(dot(n, uSun), 0.0) * beam(Q + n * 1.2) + mix(uBounce, uSkyCol, n.y * 0.5 + 0.5) * 0.8 + uSunCol * 0.10); if (gate == 1.0) c += vec3(0.25, 1.5, 1.5) * (0.8 + uDusk); else if (gate == 4.0) c += vec3(2.2, 0.9, 0.2) * (0.8 + uDusk); c = hazed(c, Q, -R, t);
+  } else { float h = max(R.y, 0.0); c = mix(airAt(R), uSkyCol * 1.3, smoothstep(0.05, 0.75, h)); c += uFogSun * (0.5 * pow(max(dot(R, uSun), 0.0), 40.0) + 14.0 * smoothstep(0.9985, 0.9997, dot(R, uSun))); t = 320.0; }
+  // the lamps along the walls hang in it too, and the sleds and their fire
+  if (uDusk > 0.02) for (int i = -1; i < 6; i++) { float zc = (floor(P.z / 16.0) + float(R.z < 0.0 ? -i : i)) * 16.0 + 8.0; vec4 k = track(zc, 0); for (int s = -1; s < 2; s += 2) { vec3 l = vec3(k.x + float(s) * k.y * 0.98, 1.6, zc) - P; float al = dot(l, R); if (al < 0.0) continue; float q = length(l - R * al) / (0.16 + al * 0.012); c += (s < 0 ? vec3(0.10, 0.85, 0.80) : vec3(1.0, 0.42, 0.10)) * exp(-q * q) * 5.0 * uDusk; } }
+  for (int i = 0; i < SHIPS; i++) { vec3 o = (uShip[i] * vec4(P, 1.0)).xyz, v = (uShip[i] * vec4(R, 0.0)).xyz; float q = -dot(o, v) / max(dot(v, v), 1e-5); if (q > 0.0 && q < t) c = mix(vec3(0.05, 0.045, 0.06), c, smoothstep(0.75, 1.0, length(o + v * q))); }
+  for (int i = 0; i < 6; i++) { if (uHeadP[i].w <= 0.0) continue; vec3 l = uHeadP[i].xyz - uHeadD[i].xyz * 3.0 - P; float al = dot(l, R); if (al < 0.0) continue; float q = length(l - R * al) / (0.35 + al * 0.01); c += vec3(1.0, 0.45, 0.12) * exp(-q * q) * uHeadD[i].w * 3.0; }
+  return c;
+}
+float patch2(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x), f.y); }
+float vein(vec2 p) { vec2 i = floor(p), f = p - i; float a = 9.0, b = 9.0; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 g = vec2(float(x), float(y)), o = vec2(hash(i + g), hash(i + g + 17.3)); float d = length(g + o - f); if (d < a) { b = a; a = d; } else b = min(b, d); } return b - a; }
+/** Black ice: deep where the water was, milky where it was not, cracked, and dusted where the wind has been. */
+vec4 ice(vec3 P, vec3 V, float dist, float deep, vec2 light, vec4 rip, float snow) {
+  float dust = patch2(P.xz * vec2(0.11, 0.05)) * 0.6 + patch2(P.xz * vec2(0.45, 0.16) + 9.0) * 0.3 + 0.12 * rip.b, cover = smoothstep(0.70, 0.98, dust + 0.5 * exp(-deep * 45.0) + snow * 20.0);
+  vec2 wp = P.xz + 5.0 * vec2(patch2(P.xz * 0.16), patch2(P.zx * 0.16 + 3.0)) + 0.9 * vec2(patch2(P.xz * 0.9), patch2(P.zx * 0.9)); float px = dist * 0.002, cr = smoothstep(0.035 + px, 0.0, vein(wp * vec2(0.13, 0.08))) * smoothstep(0.25, 0.65, patch2(P.xz * 0.07 + 20.0)) * 0.8 + smoothstep(0.03 + px * 2.0, 0.0, vein(wp * 0.5 + 4.0)) * 0.3 * smoothstep(0.45, 0.8, patch2(P.xz * 0.11 + 50.0)); cr *= 1.0 - smoothstep(60.0, 160.0, dist);
+  vec3 N = normalize(vec3((rip.r - 0.5) * 0.035, 1.0, (rip.g - 0.5) * 0.035)), R = reflect(-V, N); R.y = abs(R.y) + 0.002;
+  float sun = light.x * shipShade(P), f = 1.0 - clamp(dot(N, V), 0.0, 1.0); f *= f; f = 0.05 + 0.95 * f * f;
+  vec3 body = mix(vec3(0.16, 0.27, 0.32), vec3(0.012, 0.035, 0.055), smoothstep(0.0, 0.35, deep)); body = mix(body, vec3(0.42, 0.52, 0.56), cr * 0.6);
+  vec3 c = body * (uSunCol * max(uSun.y, 0.0) * sun + mix(uBounce, uSkyCol, 0.9) * light.y + uSunCol * gGlow + lamps(P, N) + heads(P, N));
+  vec3 H = normalize(V + uSun); c += uSunCol * sun * pow(max(dot(N, H), 0.0), 420.0) * 9.0;
+  return vec4(hazed(mix(c, mirrored(P, R, light.y), f * (1.0 - 0.6 * cr)), P, V, dist), 1.0 - cover);
+}
+` : '';
 const OUT = `
 #include <tonemapping_fragment>
 #include <colorspace_fragment>`;
@@ -306,6 +354,7 @@ varying vec3 vB;
 varying float vSh;
 uniform float uTexel;
 ${SHADE}
+${ICE}
 void main() {
   vec3 P = vP;
   vec3 toCam = cameraPosition - P;
@@ -362,6 +411,9 @@ void main() {
   // a groove's floor sees less sky than the open dune
   lit.y *= 1.0 - 0.45 * clamp(-L.r * 2.2, 0.0, 1.0);
   gl_FragColor = vec4(shade(P, N, V, dist, vec2(sun * lit.x, lit.y), vec3(clamp(L.g, 0.0, 1.0), clamp(L.b, 0.0, 1.0), 0.0), rip), 1.0);
+#ifdef CANYON
+  float deep = iceAt(P.xz); if (deep > 0.004 && L.r < 0.06) { vec4 i = ice(P, V, dist, deep, vec2(sun * lit.x, lit.y), rip, max(L.r, 0.0)); gl_FragColor.rgb = mix(gl_FragColor.rgb, i.rgb, i.a * smoothstep(0.004, 0.03, deep)); }
+#endif
   ${OUT}
 }`;
 
@@ -513,13 +565,13 @@ export class Ground {
       uShipBox: { value: new THREE.Vector4(0, 0, 40, 0) },
       tCast: { value: null }, uCast: { value: new THREE.Matrix4() }, uCastOn: { value: new THREE.Vector3(0, 1 / 1024, 32) },
       uHeadP: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uHeadD: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
-      uTexel: { value: live.dx }, uMix: { value: 0 }, uT: { value: 0 }, uDusk: { value: 0 },
+      uTexel: { value: live.dx }, uMix: { value: 0 }, uT: { value: 0 }, uDusk: { value: 0 }, uDeg: { value: CANYON ? canyon.HEIGHT : [] }, uArch: { value: [0, 0, 0, 0].map(() => new THREE.Vector4()) }, uArchB: { value: [0, 0, 0, 0].map(() => new THREE.Vector4()) },
       ...(CANYON ? { tRock: { value: Ground.rock || (Ground.rock = rockTexture()) }, tBeds: { value: Ground.beds || (Ground.beds = bedTexture()) } } : {}),
     };
     const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
     this.u.tLight.value = Ground.light || white;
     this.defines = {
-      SHIPS: ships, GLINT: T.glint, RELIEF: T.relief, SHADOW: T.shadow, SHADOW_GROW: T.shadow > 6 ? '1.48' : '1.8',
+      MIRROR: { low: 0, mid: 22, high: 40 }[tier] ?? 22, SHIPS: ships, GLINT: T.glint, RELIEF: T.relief, SHADOW: T.shadow, SHADOW_GROW: T.shadow > 6 ? '1.48' : '1.8',
       DUNE_STEPS: CANYON ? 0 : tier === 'low' ? 6 : 9, ...(CANYON ? { CANYON: 1 } : {}),
     };
     const N = T.N;

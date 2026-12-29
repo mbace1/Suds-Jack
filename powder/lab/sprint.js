@@ -30,6 +30,7 @@ import { buildAsync, Stream, LIGHT } from './builder.js?v=7';
 import { PACKED, clamp, ss, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=7';
 import { Works } from './works.js?v=5';
 import { Leg, PARTS, lost } from './leg.js?v=3';
+import { Clouds } from './clouds.js?v=1';
 import { Post } from './post.js?v=4';
 
 const CANYON = COURSE === 'canyon';
@@ -137,7 +138,7 @@ const works = CANYON ? new Works(scene) : null, leg = LEG ? new Leg(scene, LAPS 
 /** ?hub=N sets out from another hub: a way to go and look. */
 const FROM = Math.max(1, Math.floor(Number(params.get('hub'))) || 1);
 const run = { hub: FROM, km: 0, parts: [], damage: 0, num: 51, fresh: true, best: 0 };
-let post = null;
+let post = null, storm = null, clouds = null;
 let ground = null, live = null, grains = null, tier = null, built = null, scale = 1;
 function setTier(q) {
   if (q === tier) return;
@@ -146,7 +147,7 @@ function setTier(q) {
   live = world.live = new LiveSand(renderer, TIERS[q].sim, true); leg?.forget();
   ground = new Ground(scene, live, SUN, q, { ships: 12, air });
   if (built && !ground.pieces.length) ground.setPieces(built);
-  if (CANYON) { post?.dispose(); post = new Post(renderer, q, ground.u); }
+  if (CANYON) { post?.dispose(); post = new Post(renderer, q, ground.u); storm = post.air.storm(ground.u); clouds?.dispose(); clouds = new Clouds(renderer, q, ground.u, dome.material); }
   key.shadow.map?.dispose(); key.shadow.map = null; key.shadow.mapSize.setScalar({ low: 1024, mid: 1536, high: 2048 }[q]);
   grains = new Grains(renderer, scene, live, ground, SIDE[q], 6);
   setSun(sunDeg);
@@ -384,6 +385,7 @@ function sim(dt) {
   if (!auto) { input.read(ctl); guide(dt); hands(); }
   if (leg && !live.wipe) { if (live.follow(player.pos.z, trodden)) { leg.forget(); live.again = true; } leg.lay(live, player.pos.z); }
   if (crashT) { ctl.throttle = ctl.steer = 0; ctl.overdrive = false; ctl.brake = true; player.tripped = true; if (mode === 'crash' && clock > crashT) stay(); }
+  if (CANYON && canyon.nearSea(player.pos.z) && canyon.blow(dt)) TRACK.needsUpdate = true;
   basis(player); wakes();
   sleds.forEach((v, i) => {
     let c = v === player && !auto ? ctl : pilot(v, v === player ? 0 : i, dt);
@@ -609,6 +611,8 @@ function draw(dt, show = true) {
   renderer.info.reset();
   if (!CANYON) { renderer.render(scene, camera); return; }
   dome.material.uniforms.uT.value = ground.u.uT.value += dt; tiles(camera.position.z);
+  if (Math.abs(sunDeg - (clouds.deg ?? 99)) > 3) clouds.again(); clouds.deg = Math.abs(sunDeg - (clouds.deg ?? 99)) > 3 ? sunDeg : clouds.deg + (sunDeg - clouds.deg) * Math.min(1, dt * 0.5); clouds.update(dt);
+  { const s = canyon.storm(); storm.set(s ? s[0] : 1e6, s ? s[1] : 1e6); const M = canyon.mirrored(camera.position.z - 30); ground.u.uArch.value.forEach((v, i) => { const m = M[i], b = ground.u.uArchB.value[i]; if (m) { v.set(m[0], m[1], m[2], m[3]); b.set(m[4], m[5], m[6], m[7]); } else v.w = 0; }); }
   if (leg) { leg.update(camera.position.z, key.color); leg.showBays(player.pos.z < -(LAPS - 1) * PERIOD - 60, dt); }
   works.update(dt, { camera, back, height: renderer.getContext().drawingBufferHeight, dusk, sun: ground.u.uSunCol.value, lights: mode === 'lights' ? lights : 0, live: mode === 'race', hub: LEG && player.pos.z < -(LAPS - 1) * PERIOD - 60, sign: LEG ? (player.pos.z < -(LAPS - 1) * PERIOD - 60 ? `HUB ${run.hub + 1}` : player.pos.z < -60 ? `${(KM - Math.max(1, player.lap + 1) * PERIOD / 1000).toFixed(1)} KM TO HUB ${run.hub + 1}` : `HUB ${run.hub}`) : mode === 'race' ? (player.lap >= LAPS - 1 ? 'LAST LAP' : `LAP ${player.lap + 1} OF ${LAPS}`) : 'POWDER 2.0' });
   key.intensity += (0.25 + 2.35 * sunAt(player.pos) - key.intensity) * Math.min(1, dt * 9);

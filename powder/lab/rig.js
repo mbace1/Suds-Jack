@@ -16,6 +16,7 @@ export const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); retur
 export const angle = (a, b) => { let d = (b - a) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; return d; };
 
 // A groove is packed sand: a runner in one sinks less, drags less, holds more.
+export const ICE = SURF.push({ name: 'BLACK ICE', mu: 0.42, drag: 0.42, sink: 0.0, shear: 0.02 }) - 1;
 export const PACKED = SURF.push({ name: 'PACKED', mu: 1.12, drag: 0.80, sink: 0.14, shear: 0.05 }) - 1;
 
 /** The sky, and the lights only the ships see. air: pass one airUniforms() to the ground too and both stay in step. */
@@ -29,10 +30,10 @@ export function makeAir(scene, SUN, air = airUniforms()) {
   range.visible = false;
   dome.material = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false,
-    uniforms: { uSun: { value: SUN }, ...air, uZen: { value: new THREE.Color(PAL.zenith) }, uHigh: { value: new THREE.Color(PAL.skyHigh) }, uMid: { value: new THREE.Color(PAL.skyMid) }, uDusk: { value: 0 }, uT: { value: 0 } },
+    uniforms: { uSun: { value: SUN }, ...air, uZen: { value: new THREE.Color(PAL.zenith) }, uHigh: { value: new THREE.Color(PAL.skyHigh) }, uMid: { value: new THREE.Color(PAL.skyMid) }, uDusk: { value: 0 }, uT: { value: 0 }, tCloud: { value: null }, tCloud2: { value: null }, uCloud: { value: 0 } },
     defines: CANYON ? { CANYON: 1 } : {},
     vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec3 vD; uniform vec3 uSun, uZen, uHigh, uMid; uniform float uDusk, uT;
+    fragmentShader: `varying vec3 vD; uniform vec3 uSun, uZen, uHigh, uMid; uniform float uDusk, uT, uCloud; uniform sampler2D tCloud, tCloud2;
       float h3(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
       ${AIR}
       void main() {
@@ -52,6 +53,8 @@ export function makeAir(scene, SUN, air = airUniforms()) {
         float el = asin(clamp(d.y, -1.0, 1.0)), thread = smoothstep(px + 0.0011, 0.0011 * 0.3, w) * step(d.z, 0.0) * smoothstep(1.2, 0.5, el);
         float car = smoothstep(0.93, 1.0, fract(el * 7.0 - uT * 0.05));
         c = mix(c, uFogSun * 0.75 + vec3(0.25, 0.9, 0.85) * (0.4 + 5.0 * car), thread * 0.8);
+        // the weather (clouds.js), painted a strip at a time and laid over all of it
+        if (d.y > 0.0) { vec2 u = d.xz / sqrt(1.0 + d.y) * 0.5 + 0.5; vec4 k = mix(texture2D(tCloud, u), texture2D(tCloud2, u), uCloud); c = c * (1.0 - k.a) + k.rgb; }
 #endif
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
@@ -76,12 +79,13 @@ export const makeWorld = scene => ({
     this._y = y;
     under(x, z, y, _u);
     out.h = _u.h; out.surf = DUNE; out.deck = false; out.piece = _u.piece;
-    if (!_u.piece) { this.live.at(x, z, _l); out.h += _l.h; if (_l.pack > 0.4) out.surf = PACKED; }
+    if (!_u.piece) { this.live.at(x, z, _l); out.h += _l.h; if (_l.pack > 0.4) out.surf = PACKED; if (CANYON && _l.h < 0.05 && canyon.ice(x, z) > 0.03) out.surf = ICE; }
     this._on = (this._on << 1 | (out.surf === PACKED ? 1 : 0)) & 15;
     return out;
   },
   // on the line when the sand it presses is firm, or when its runners are in grooves
   surfaceAt(x, z) {
+    if (CANYON && canyon.ice(x, z) > 0.03 && this.live.at(x, z, _l).h < 0.05) return ICE;
     const n = this._on, pads = (n & 1) + (n >> 1 & 1) + (n >> 2 & 1) + (n >> 3 & 1);
     return pads > 2 || (pads > 0 && this.live.at(x, z, _l).pack > 0.4 && !under(x, z, this._y, _u).piece) ? PACKED : DUNE;
   },
@@ -168,7 +172,7 @@ export function cut(v, dt, live, hooks = {}) {
   if (!v.track) v.track = v.pads.map(() => ({ q: [], last: null, prev: null }));
   v.pads.forEach((p, i) => {
     const T = v.track[i];
-    const on = p.touch && v.grounded && !under(p.wx, p.wz, p.wy, _u).piece;
+    const on = p.touch && v.grounded && !under(p.wx, p.wz, p.wy, _u).piece && !(CANYON && canyon.ice(p.wx, p.wz) > 0.03);
     const L = T.last;
     if (!on) { if (L) { T.q.push(null); T.last = null; } }
     else if (!L || Math.hypot(p.wx - L.x, p.wz - L.z) > 0.4) {
