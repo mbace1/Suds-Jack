@@ -1999,3 +1999,8 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **Be Prepared:** still NOW, no "posted" note, no answer yet.
 - **POSTED.md, one repair:** the row for Release Notes v1.1 still said NOW although it was posted on 22 Nov. It now says POSTED, so the bot does not post it twice.
 - **Nothing found that makes a waiting film wrong.**
+
+## 29 Dec 2026, 07:16 check
+- **Pitch list:** 1. One Memory Stick. 2. The climate rulings and the ministers' minutes. 3. The Same Drawing. 4. Oracle's unnamed lender. 5. **The paper that asks you to destroy the paper** (the town NDAs, with Bessemer as the picture). 6. Marana. 7. The four states.
+- **Be Prepared:** still NOW, no "posted" note, no answer yet. **Field Trip:** retire when the owner says so.
+- **Nothing found that makes a waiting film wrong.**

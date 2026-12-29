@@ -2474,3 +2474,10 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **Oracle's unnamed lender:** no confirmation or denial since 16 Dec. New detail: Oracle's finance chief said on the 15 Dec results call that the company does not have to use the loan and had borrowed nothing under it by 30 Nov. **So a film must say "can borrow", never "borrowed"** (this corrects this morning's heading). The quarterly filing is said to call the lender only "a supplier".
 - **Four states v. nine AI developers:** no ruling. The 30 Dec date for answers comes from a site that read the public docket, and is still not confirmed.
 - **Everything else on the watch list:** nothing dated 28 Dec found. **Marana, town NDAs, Vineland:** nothing new.
+
+## 29 Dec 2026, 07:16 check (search summaries only)
+- **A stronger way into the town-NDA story, from what we already have on file:** the Bessemer, Alabama agreement (July 2026) told city officials to **destroy** what the developer calls confidential, when the deal ends or when the developer asks. The city released it after environmental groups threatened to sue (one source says they did sue). Environmental groups say that destroying public records is against Alabama law. Put next to December's news, that the big companies have stopped asking for such papers, it makes one clear picture: **a paper that asks you to destroy the paper.** Sources to read first: insideclimatenews.org/news/13072026/alabama-data-center-non-disclosure-agreement/ · wbhm.org (14 Jul) · nrdc.org (the groups' letter of September, a PDF). UNREAD.
+- **New in the same field:** Cardinal News (Virginia), 16 Dec: dozens of secrecy agreements from one county, Botetourt, and two from Wise County that name data centres as the reason. UNREAD.
+- **xAI drops its case against Colorado's AI law** (18 Dec, Bloomberg Law, summary). Background only.
+- **Four states v. nine AI developers:** no ruling and no filed answers found. Tomorrow, 30 Dec, is the unconfirmed date for the answers.
+- **Oracle's lender, Marana, Vineland, Pentagon AI, memory prices:** nothing dated 28-29 Dec found.

@@ -2146,3 +2146,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **The ministers' minutes (KHO 2026:108):** no word yet from the Ministry of the Environment, and no sign that the minutes have been released. One detail, summary only: a lower court had already told the ministry to decide again, and the ministry appealed.
 - **Another ruling to read when kho.fi opens:** KHO 2026:101, 10 Dec 2026, listed under "refusal of a request for documents".
 - **Kela's memory stick, Lahti, Muhos, Kajaani, Herttoniemi:** nothing new. **Reactions:** nothing visible.
+
+## 29 Dec 2026, 07:16 check (Yle READ at source, the rest search summaries)
+- **The missile (yle.fi/a/74-20263911 and 74-20264261, READ):** Putin has apologised and says that the order to destroy the missile came too late. Stubb: Finland knew that Russia had tried and failed to shoot it down over Lake Ladoga. The call took 45 minutes. Finnish and Russian border authorities meet today. The police investigate it as aggravated causing of danger through negligence, "törkeänä yleisvaaran tuottamuksena". Not a film.
+- **Lakea (yle.fi/a/74-20264267, 29 Dec, READ):** people who paid to buy their homes step by step were left as ordinary tenants when the municipal housing company went bankrupt. They claim 850,000 euros from the owner towns. The towns have refused every claim. The police are investigating the company. **Real people lost their savings: not a joke, and not for us now.** Kept on file because the towns' answer is the same each time.
+- **Rulings:** no new decisions from the court, the Ombudsman or the Chancellor of Justice dated 28-29 Dec found. **Kela's memory stick, the ministers' minutes, Lahti, Muhos, Kajaani:** nothing new. **Reactions:** nothing visible.
