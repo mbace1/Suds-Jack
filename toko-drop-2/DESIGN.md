@@ -345,6 +345,7 @@ Owner: "Really don't see any need for new repo at this point." 2.0 is worked on 
   - **Calls the agent made in v202 (not locks):** nobody can stand in PLUGHOLE's drain (it throws you to its lip), or the room plays itself; PRESSURE asks for 10, not the plan's 18, and warns for 1.2 s, not 1; HIVE's and FORGE's cards ask for risk rather than target priority, because the bots showed that is what their scores reward; FORGE lost most of its shooters, since going out to hunt is far more dangerous than holding the doorway was.
   - **Calls the agent made in v203 (not locks):** a room whose goal changed keeps its saved grade; THE BRAID asks for 20 because a cut SLUG is two; HANDS UP's bots score the same playing safe or close, so whether it rewards risk is for a person to judge.
   - **Calls the agent made in v204 (not locks):** SLEDGE has six pads, not three (the bots were through three in ten seconds), and its block kills; STRAYS asks for ten, not eight; a crash in BULLRING needs only one TORO charging, since two charging at once was too rare to plan for.
+  - **Calls the agent made in v205 (not locks):** the wire is narrower and slower than first tried (at 6 m and twice the pace every bot cleared SLAB); the plan's BULWARK in a row is a row from each side instead, because a plate stops the whole wire and there was no way round it that the card could teach in a line. The wire stays out of ARCADE's pods: whether it should drop there is the owner's to say.
 - **Lock (Mikael, 23 Dec: "Only credits is Toko"):** the credits, in the game, on the itch page and in the trailer, are one word: Toko. No other name. The itch page exists already (hidden; v155 went up on 18 Nov), so the next build replaces its file.
 - *Built 24 Dec (v195, for the owner to judge after playing it):* step 1 of that plan, looks and sound only. Each pod has its own shot, sound and hole (`tuning/shots.js`); the walls' edge as they close (`tuning.closing`); a cleared campaign room's card (`tuning/cleared.js`); no two gels one colour (`test/colours.mjs`).
 - *Built 24 Dec (v196, for the owner to judge after playing it):* step 2. LASER pierces (each body once, 2 a hit; a plate, shell or post stops it), BURST 7 rounds then a gap, SHOTGUN 7 pellets of 2 to 10 m (`hero.weapons`, the old numbers in `weaponsWas`). A third pod of the same kind keeps level 2. Moths drop fewer pods. Measured over all nine worlds with the average bot (6 seeds): hits a wave 0.33 → 0.25, a little easier; v197's crowds are meant to take that back. The snow the owner asked for twice stays, but at the rail only: **he has not yet said which he prefers** (`calmFloors.on`). ANVIL's LASER waits for the 50 rooms.
@@ -449,7 +450,7 @@ No questions from 18 Nov are open.
 
 ### B. Content (SHIPPED)
 - [x] ARCADE, HARDCADE and DAILY (VERSIONS).
-- [x] A 49-room CAMPAIGN graded S to F, a boss at the end of every world, an ending, and HARD PAIN (VERSIONS).
+- [x] A 50-room CAMPAIGN graded S to F, a boss at the end of every world, an ending, and HARD PAIN (VERSIONS).
 - [x] Nine worlds, each ending on a named boss (v109).
 - [x] Multi-phase bosses in ARCADE and HARDCADE, with big-boss deaths and the WORLD CLEAR side card (v154).
 - [x] English, Finnish and Japanese (`ui.js`).
