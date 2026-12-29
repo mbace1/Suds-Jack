@@ -1162,6 +1162,56 @@ export const ART = {
     g.p(63, 31, 3, 1, mix('#f0c9a4', INK, 0.45));               // the line mouth
   },
 
+  // Eeri as he is now: the dinosaur helmet, in the cab of his digger, on the
+  // farm. Cut card and stitching, like the game.
+  dinodig(g, a) {
+    const INK = '#2a1c14', HI = mix(a, '#ffffff', 0.4), LO = mix(a, '#7a3c00', 0.45);
+    // a paper sky, peach at the top
+    for (let i = 0; i < 6; i++) g.p(0, i * 8, W, 8, mix('#f3b48c', '#fde6c8', i / 5));
+    g.disc(33, 11, 6, '#fff4d8');
+    g.p(58, 7, 16, 3, '#fff7ea'); g.p(62, 4, 8, 3, '#fff7ea');
+    // hills: card laid on card, each with its stitched edge
+    const hill = (cx, r, y, c) => { for (let x = 0; x < W; x++) { const d = (x - cx) / r, h = Math.round(y + d * d * 14); if (h < 60) { g.p(x, h, 1, 60 - h, c); if (x % 4 < 2) g.p(x, h + 2, 1, 1, mix(c, '#ffffff', 0.45)); } } };
+    hill(96, 46, 27, '#9cc4a0'); hill(26, 40, 31, '#e2b45c'); hill(118, 44, 38, '#d99a48');
+    // the red barn, cropped by the left edge
+    const R = '#d03a2c', RD = '#a82820', CR = '#fdecc8';
+    for (let i = 0; i < 12; i++) g.p(0, 14 + i, 13 + Math.round(i * 1.5), 1, i < 2 ? CR : R);
+    g.p(0, 26, 32, 32, R); for (let x = 3; x < 32; x += 5) g.p(x, 26, 1, 32, RD);
+    g.p(0, 26, 34, 2, CR); g.p(30, 28, 2, 30, CR);
+    g.p(0, 36, 23, 22, CR); g.p(0, 38, 21, 20, '#5a2c1c');
+    g.p(0, 47, 19, 11, '#e8b23c'); g.p(2, 44, 12, 4, '#f6cf62'); g.p(0, 51, 19, 1, '#b87f22');
+    g.disc(11, 21, 3, CR);
+    // the ground: grass lip, then dug earth in waves
+    g.p(0, 57, W, 15, '#b8743c'); g.p(0, 57, W, 3, '#4fae3c');
+    for (let x = 0; x < W; x += 3) g.p(x, 56 - (x * 7 % 3 ? 0 : 1), 2, 2, '#6cc84c');
+    for (let x = 0; x < W; x++) g.p(x, 65 + Math.round(Math.sin(x / 7) * 1.4), 1, 7, '#8a4c28');
+    // the digger
+    const arm = (x0, y0, x1, y1, w, c) => { for (let k = -w; k <= w; k++) { g.line(x0, y0 + k, x1, y1 + k, c); g.line(x0 + k, y0, x1 + k, y1, c); } };
+    arm(82, 44, 104, 22, 3, INK); arm(82, 44, 104, 22, 2, a); g.line(83, 41, 103, 21, HI);
+    arm(104, 22, 114, 38, 3, INK); arm(104, 22, 114, 38, 2, a);
+    g.disc(104, 22, 3, INK); g.disc(104, 22, 1, HI);
+    for (let i = 0; i < 11; i++) g.p(106 + (i >> 1), 37 + i, 16 - i, 1, INK);          // bucket
+    for (let i = 0; i < 8; i++) g.p(108 + (i >> 1), 38 + i, 12 - i, 1, '#7d8896');
+    g.p(111, 48, 2, 3, '#7d8896'); g.p(115, 48, 2, 3, '#7d8896');
+    g.p(44, 51, 44, 10, INK); g.p(42, 53, 48, 6, INK);                                 // tracks
+    for (let x = 48; x < 88; x += 9) { g.disc(x, 56, 3, '#6f7884'); g.p(x, 56, 1, 1, '#d8dee6'); }
+    g.p(43, 42, 46, 10, INK); g.p(44, 43, 44, 8, a); g.p(44, 43, 44, 2, HI); g.p(44, 49, 44, 2, LO);
+    g.p(41, 38, 9, 12, INK); g.p(42, 39, 7, 10, LO);
+    g.p(50, 14, 31, 4, INK); g.p(51, 15, 29, 2, a); g.p(62, 11, 6, 3, '#ff7a2c');      // roof, lamp
+    g.p(51, 18, 3, 24, INK); g.p(52, 18, 1, 24, a); g.p(77, 18, 3, 24, INK); g.p(78, 18, 1, 24, a);
+    g.p(54, 18, 23, 24, '#b4d8d4');
+    // Eeri: big head, the helmet with the green spikes, dark overalls
+    const SK = '#ffd9b4', OL = '#93994e', OD = '#6c7238';
+    g.p(58, 36, 14, 6, '#2c3a4a'); g.p(70, 36, 6, 3, '#2c3a4a'); g.p(75, 35, 2, 3, SK);
+    g.p(57, 27, 17, 10, INK); g.p(58, 27, 15, 9, SK); g.p(59, 36, 12, 1, INK);
+    g.p(56, 22, 19, 6, INK); g.p(58, 20, 14, 3, INK);
+    g.p(57, 23, 17, 4, OL); g.p(59, 21, 12, 3, OL); g.p(60, 21, 7, 1, mix(OL, '#ffffff', 0.4)); g.p(57, 26, 21, 2, OD);
+    [[57, 20], [62, 17], [67, 18]].forEach(([x, y]) => { g.p(x, y + 1, 4, 3, '#3f9a3c'); g.p(x + 1, y, 2, 1, '#62c04c'); });
+    g.p(66, 29, 2, 4, INK); g.p(71, 29, 2, 4, INK); g.p(63, 33, 2, 1, '#f39a86'); g.p(67, 33, 1, 1, '#b4503c'); g.p(68, 34, 3, 1, '#b4503c'); g.p(71, 33, 1, 1, '#b4503c');
+    // gold nuts to go and get, over the top of the arm
+    [[90, 12], [104, 8], [118, 12]].forEach(([x, y]) => { [2, 3, 4, 4, 4, 3, 2].forEach((w, i) => g.p(x - w, y - 3 + i, w * 2 + 1, 1, '#8a5200')); [2, 3, 3, 3, 2].forEach((w, i) => g.p(x - w, y - 2 + i, w * 2 + 1, 1, i ? '#ffcf30' : '#fff3b0')); g.p(x - 1, y - 1, 3, 3, '#8a5200'); });
+  },
+
   worksite(g, a) {
     const INK = '#1a1410', DK = mix(a, INK, 0.34), STEEL = '#7a8a9a', STEEL2 = '#5f7080';
     const HOR = 50;

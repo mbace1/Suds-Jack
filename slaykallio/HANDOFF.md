@@ -295,3 +295,9 @@ confirms). It is the one blocked thing in the pipeline.
 - **A friend bends arithmetic you already do and never adds a verb.** A verb is
   a card's job.
 - **No build step**, and three.js comes from `vendor/`, not a CDN.
+
+## Outside tools worth trying (2026-12-29)
+
+Depth Anything 3 (small) makes a near-and-far map of the park photographs in a quarter of a
+second: a truer tilt-shift, and a backdrop that moves a little with the camera. Details in
+`../TOOLS.md`.

@@ -715,3 +715,9 @@ Three of these are process leaps and one already happened today.
 - **A refresh that says what changed** — done today (v2.44): the nightly HSL
   refresh had failed for twelve days with an unactionable line, and now prints
   the stop and line names gone and new, and keeps the pack it built.
+
+## Depth for the paintings (tested 2026-12-29)
+
+Depth Anything 3 (small, free to use) reads near and far correctly in the painted places:
+courier, customer, stalls, boat, city hall. Run once offline, it would let a scene shift
+as the phone tilts, and snow fall behind and in front of people. Details in `../TOOLS.md`.

@@ -316,3 +316,9 @@ Meshy texture while everything around it took the palette. Invisible to every
 gate, because the crane is `placeholder` and nothing loads it yet. Fixed, and
 `arm` added alongside — the excavator paints its whole chain, and a
 half-painted boom is worse than an unpainted one.
+
+## A mesh check (2026-12-29)
+
+Blender Skills' `qa_check` finds flickering and hidden faces, loose parts and bad texture
+maps in a `.glb` with no Blender window. Worth running on each new machine. Details in
+`../TOOLS.md`.
