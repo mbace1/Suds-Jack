@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as J from '../js/journey.js';
-import { RUNS as LADDER, BY_ID, LONG, withDetours, withKit } from '../js/runs.js';
+import { RUNS as LADDER, BY_ID, LONG, withDetours, withKit, withTrips } from '../js/runs.js';
 // (v5.0) the rules under the bag: the daily, the week, the long shift, the missions and NIGHT play these. EVENING was
 // born with the bag; what the day's four runs are made of now is test/bag.mjs
 const RUNS = LADDER.filter(r => r.id !== 'evening');
@@ -425,5 +425,17 @@ for (const who of ['left', 'beginner']) ok(RUNS.every((r, i) => !i || won(r.id, 
 ok(lossOf({ failed: true, done: 5, target: 5 }) === 'strikes' && lossOf({ done: 2, target: 5 }) === 'clock' && lossOf({ done: 5, target: 5 }) === null, 'a loss has a cause: the strikes, or the clock');
 for (const r of RUNS) { const sc = band[`${r.id}.reader`].scores, p70 = sc[Math.floor(0.7 * (sc.length - 1))];
   console.log(`  p70 ${r.id} ${p70} par ${r.par}`); ok(Math.abs(p70 - r.par) <= r.par * 0.06, `${r.id}: par ${r.par} is about the reader's 70th percentile (${p70})`); }
+
+// WHAT YOUR CHOICES CAME TO (v6.15): the best and the worst call are real choices of the shift, and never the same one
+{ const D = (label, eur, secs = 0, lost = false) => ({ label, did: { eur, secs, lost } }), of = (...log) => J.callsOf({ log });
+  const a = of(D('a', 4), D('b', 12), D('c', -3), D('d', 0, 300), { label: 'a hop' });
+  ok(a.best.label === 'b' && a.worst.label === 'd', 'the best call paid most; the worst cost most, five minutes over three euros');
+  ok(of(D('a', -9), D('b', 0, 20, true)).worst.label === 'b', 'a lost box is worse than any money');
+  const none = of(D('a', 0, 30)); ok(!none.best && !none.worst, 'a quiet shift has neither, and says nothing');
+  const late = J.callsOf({ log: [D('a', -9), { node: 'x', to: 'eira', mark: { how: 'late' } }], bag: ['dog'], bagEur: { dog: 22 } }, id => id.toUpperCase());
+  ok(late.worst.late === 'EIRA' && late.best.eur === 22 && late.best.thing === 'dog', 'a late box is the worst call, by name; the thing in the bag that paid most can be the best');
+  let seen = 0; for (const r of RUNS) for (let k = 0; k < 15; k++) { const { s } = shift(J, net, withTrips(withKit(withDetours(r))), 500 + k * 31, 'reader'), c = J.callsOf(s);
+    if (c.best) { seen++; assert.ok(c.best.eur > 0 && (c.best.thing ? s.bag.includes(c.best.thing) : s.log.some(e => e.label === c.best.label && e.did))); } if (c.worst) assert.ok(c.worst.eur <= 0 || c.worst.lost || c.worst.late); }
+  ok(seen > RUNS.length * 12, `real shifts have a best call to name (${seen} of ${RUNS.length * 15})`); }
 
 console.log(`  journey: ${n} checks`);

@@ -10,7 +10,7 @@ export class Fx {
   clear() { this.S.length = this.H.length = this.G.length = this.L.length = 0; }
   _ember(any) { const a = R() * 6.283, r = Math.sqrt(R()) * 22; return { x: Math.cos(a) * r, y: any ? R() * 9 : -1, z: Math.sin(a) * r, v: .25 + R() * .9, p: R() * 9, w: .010 + R() * .022, k: .5 + R() * 1.6 }; }
   /** The height things bounce at, far down where there is no floor. */
-  ground(x, z) { return x * x + z * z < DISC * DISC ? 0 : -99; }
+  ground(x, z) { return x * x + z * z < DISC * DISC ? this.sim?.disc?.top(x, z) ?? 0 : -99; }
   spark(p, v, life, w, c, core = 1, g = -14, drag = 1.4) { if (this.S.length > MAX_SPARK - 220) this.S.shift(); this.S.push({ x: p.x, y: p.y, z: p.z, vx: v.x, vy: v.y, vz: v.z, life, t: life, w, c, core, g, drag }); }
   shard(p, v, size, life, hot) { if (this.H.length >= MAX_SHARD) this.H.shift(); const a = r1(), b = r1(), c = r1(), l = Math.hypot(a, b, c) || 1; this.H.push({ x: p.x, y: p.y, z: p.z, vx: v.x, vy: v.y, vz: v.z, ax: a / l, ay: b / l, az: c / l, a: R() * 6, w: r1() * 14, sx: size * (.5 + R()), sy: size * (.25 + R() * .5), sz: size * (.4 + R() * .7), life, t: life, hot, of: this.of }); }
   ring(x, z, k, speed = 17, life = .75) { this.G.push({ x, z, r: .4, k, speed, life, t: life }); if (this.G.length > 4) this.G.shift(); }
@@ -36,11 +36,22 @@ export class Fx {
     else if (e.type === 'slain' || e.type === 'gutted') { for (let i = 0; i < 90; i++) { const a = R() * 6.283, s = 6 + R() * 12; this.spark(e.p, { x: Math.cos(a) * s, y: r1() * 8, z: Math.sin(a) * s }, .7 + R() * .7, .032, [9, 3, .7], 1, -6); } this.glow({ ...e.p }, 5, 1.1); this.ring(Math.max(-9, Math.min(9, e.p.x)), Math.max(-9, Math.min(9, e.p.z)), 1.3, 19, 1); }
     else if (e.type === 'rise') { this.ring(e.p.x, e.p.z, .9, 9, .9); this.bones({ x: e.p.x, y: .3, z: e.p.z }, { x: 0, y: 1, z: 0 }, 16, 9, 4, .2, 1.3, .9); }
     else if (e.type === 'thump') this.ring(e.p.x, e.p.z, .35, 8, .4);
+    // the giant, and a floor that moves
+    else if (e.type === 'smash') { this.ring(e.p.x, e.p.z, 1.5, 24, .9); for (let i = 0; i < 110; i++) { const a = i / 110 * 6.283, s = 9 + R() * 12; this.spark({ x: e.p.x + Math.cos(a) * 2.6, y: e.p.y + .1, z: e.p.z + Math.sin(a) * 2.6 }, { x: Math.cos(a) * s, y: 2 + R() * 9, z: Math.sin(a) * s }, .5 + R() * .6, .034, [8, 2.4, .5], 1); } this.bones({ x: e.p.x, y: e.p.y + .4, z: e.p.z }, { x: 0, y: 1, z: 0 }, 46, 10, 9, .26, 1.7, 1); this.glow({ x: e.p.x, y: e.p.y + 1, z: e.p.z }, 5, .8); }
+    else if (e.type === 'sink' || e.type === 'kick') { const up = e.type === 'kick'; for (let i = 0; i < 70; i++) { const q = { x: e.p.x + r1() * 4.2, y: up ? .3 : -.3, z: e.p.z + r1() * 4.2 }; this.spark(q, { x: r1() * 2, y: up ? 7 + R() * 7 : 3 + R() * 6, z: r1() * 2 }, .6 + R() * .7, .030, [8, 2.1, .3], 1); } this.bones({ ...e.p, y: .4 }, { x: 0, y: 1, z: 0 }, up ? 22 : 12, up ? 11 : 6, 4, .2, 1.4, 1); this.glow({ ...e.p, y: .8 }, 3.4, .8); }
+    else if (e.type === 'burn') { this.burst(e.p, { x: 0, y: 1, z: 0 }, 90, 12, 5, .9, .036, [9, 3, .5], 1); this.glow({ ...e.p, y: .6 }, 5, .6); }
+    else if (e.type === 'grab') { this.bones({ ...e.p, y: .6 }, { x: 0, y: 1, z: 0 }, 20, 7, 5, .2, 1.3, .9); this.ring(e.p.x, e.p.z, .8, 12, .7); }
+    else if (e.type === 'giant') { for (let i = 0; i < 200; i++) this.spark({ x: r1() * 11, y: -.5, z: -DISC - R() * 5 }, { x: r1() * 3, y: 7 + R() * 16, z: 1 + R() * 5 }, 1.2 + R() * 1.4, .040, [8, 2, .3], 1, -9); }
+    else if (e.type === 'lunge' || e.type === 'snap') this.bones(e.p, { x: 0, y: -.2, z: 1 }, 26, 12, 8, .2, 1.1, 1);
+    else if (e.type === 'felled') { for (let i = 0; i < 380; i++) { const a = R() * 6.283, b = r1(), c = Math.sqrt(1 - b * b), s = 10 + R() * 24; this.spark({ x: e.p.x + r1() * 5, y: e.p.y + r1() * 6, z: e.p.z + r1() * 5 }, { x: Math.cos(a) * c * s, y: b * s + 5, z: Math.sin(a) * c * s + 5 }, 1 + R() * 1.6, .05, [9, 2.8, .5], 1, -7); } this.bones(e.p, { x: 0, y: .6, z: 1 }, 90, 14, 14, .42, 2.6, 1); this.glow({ x: 0, y: 5, z: -9 }, 9, 1.8); this.ring(0, -8, 1.5, 20, 1.4); }
     else if (e.type === 'gem' || e.type === 'eat') { const mine = e.type === 'gem', n = mine ? 4 : 10; for (let i = 0; i < n; i++) this.spark(e.p, { x: r1() * 3, y: r1() * 3, z: r1() * 3 }, .25, .016, [.8, 2.4, 4.6], 1, 0); }
   }
 
   step(dt, sim) {
     this.sim = sim; this.extra?.(dt, sim);
+    // lava spits where a plate is under, and an open mouth drinks the air
+    const D = sim.disc; if (D?.moved) for (let k = 1; k < 7; k++) { if (D.h[k] < -.6 && R() < dt * 26) { const q = D.mid(k, 6 + R() * 6.5); this.spark({ x: q.x + r1() * 1.6, y: -.45, z: q.z + r1() * 1.6 }, { x: r1(), y: 3 + R() * 5, z: r1() }, .6 + R() * .5, .034, [9, 2.6, .35], 1); } if (D.warn[k] > 0 && R() < dt * 34) { const q = D.mid(k, 5.4 + R() * 7); this.spark({ x: q.x + r1() * 2.5, y: .05, z: q.z + r1() * 2.5 }, { x: 0, y: 1.5 + R() * 3, z: 0 }, .4, .02, [6, 1, .1], 1, -4); } }
+    const g = sim.giant; if (g?.state === 'gasp' && g.gape > .4) for (let i = 0; i < 3; i++) { const a = R() * 6.283, r = 3 + R() * 9, q = { x: Math.cos(a) * r, y: .3 + R() * 5, z: Math.sin(a) * r }, m = { x: g.p.x, y: g.p.y - 5.5, z: g.p.z + 9 }, l = Math.hypot(m.x - q.x, m.y - q.y, m.z - q.z), s = 24; this.spark(q, { x: (m.x - q.x) / l * s, y: (m.y - q.y) / l * s, z: (m.z - q.z) / l * s }, Math.min(.9, l / s), .022, [7, 2, .35], 1, 0, 0); }
     for (const s of this.S) { s.life -= dt; const k = Math.max(0, 1 - s.drag * dt); s.vx *= k; s.vz *= k; s.vy = s.vy * k + s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; if (s.y < 3) { const g = this.ground(s.x, s.z) + .03; if (s.y < g) { s.y = g; s.vy *= -.4; if (s.wet) s.life = 0; } } } this.S = this.S.filter(s => s.life > 0);
     for (const h of this.H) { h.life -= dt; h.vy -= 19 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.z += h.vz * dt; h.a += h.w * dt; h.hot = Math.max(0, h.hot - dt * .9); const g = h.y < 3 ? this.ground(h.x, h.z) + h.sy : -99; if (h.y < g) { h.y = g; if (h.vy < 0) h.vy *= -.35; h.vx *= .75; h.vz *= .75; h.w *= .6; } } this.H = this.H.filter(h => h.life > 0);
     for (const g of this.G) { g.life -= dt; g.r += g.speed * dt; } this.G = this.G.filter(g => g.life > 0); for (const l of this.L) l.life -= dt; this.L = this.L.filter(l => l.life > 0);

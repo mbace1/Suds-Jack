@@ -3,6 +3,7 @@
 import * as M from './exact.js';
 import { V3, UP, sub, len, dot, norm, cross, mad, clamp, dist, turnTo, facing } from './vec.js';
 import { T, DISC } from './tune.js';
+import { rise, palmStep } from './giant.js';
 
 const flat = v => norm(V3(v.x, 0, v.z)), radius = p => M.hypot(p.x, p.z);
 
@@ -10,6 +11,7 @@ const flat = v => norm(V3(v.x, 0, v.z)), radius = p => M.hypot(p.x, p.z);
 export function arrive(s, o) {
   if (o.kind === 'skull') { s.skullAt({ ...o.p }, o.v && { ...o.v }); return true; }
   if (o.kind === 'dread') { const i = s.slot('dread'); if (i < 0) return false; const b = s.skullAt({ ...o.p }, o.v && { ...o.v }, false, 'dread'); if (!b) { s.slots[i].busy = false; return false; } Object.assign(b, { slot: i, r: T.dread.r, lost: 0, line: null }); return true; }
+  if (o.kind === 'giant') { if (s.slots.filter(q => q.kind === 'palm' && !q.busy).length < 2) return false; return rise(s); }
   if (o.kind === 'worm') { s.worms.push(worm(s, o.p)); return true; }
   const slot = s.slot(o.kind); if (slot < 0) return false;
   const K = T[o.kind], face = flat(sub(s.eye, o.p)), b = { id: ++s.id, kind: o.kind, slot, p: V3(o.p.x, 0, o.p.z), m: facing(face), s: K.scale, r: s.kinds[o.kind].r * K.scale, face, hot: 0, stun: 0, born: 0, lost: 0, line: null, hole: null, held: false, flare: 0 };
@@ -30,10 +32,10 @@ export const FOES = {
   bigs(s, dt) {
     const e = s.eye;
     for (const b of s.bigs) {
-      b.born += dt; b.hot = Math.max(0, b.hot - dt * 3); if (b.hole && !b.held) heal(s, b, dt); if (b.held) continue;
+      b.born += dt; b.hot = Math.max(0, b.hot - dt * 3); if (b.hole && !b.held) heal(s, b, dt); if (b.held) continue; if (b.kind === 'palm') { if (b.stun > 0) b.stun -= dt; palmStep(s, b, dt); continue; }
       let sway = 0; if (b.stun > 0) { b.stun -= dt; sway = M.sin(b.born * 22) * 0.05 * clamp(b.stun, 0, 1); }
       (b.kind === 'brute' ? brute : squid)(s, b, dt, e, sway);
-      for (const o of s.bigs) if (o !== b) { const x = b.p.x - o.p.x, z = b.p.z - o.p.z, L = M.hypot(x, z) || 1, room = (b.kind === 'brute' ? 2.6 : 1.5) + (o.kind === 'brute' ? 2.6 : 1.5); if (L < room) { const k = (room - L) * Math.min(1, dt * 3) / L; b.p.x += x * k; b.p.z += z * k; } }
+      for (const o of s.bigs) if (o !== b && o.kind !== 'palm') { const x = b.p.x - o.p.x, z = b.p.z - o.p.z, L = M.hypot(x, z) || 1, room = (b.kind === 'brute' ? 2.6 : 1.5) + (o.kind === 'brute' ? 2.6 : 1.5); if (L < room) { const k = (room - L) * Math.min(1, dt * 3) / L; b.p.x += x * k; b.p.z += z * k; } }
     }
   },
 
@@ -51,7 +53,7 @@ export const FOES = {
       const crouch = b.state === 'crouch'; if (!crouch) { b.p = mad(b.p, go, K.speed * (0.75 + 0.35 * M.sin(b.born * 5 + b.id)) * (b.born < 0.5 ? 0.3 : 1) * dt); if (b.clock <= 0 && !meal && L < 10) { b.state = 'crouch'; b.clock = 0.55; s.emit('hiss', { p: { ...b.p } }); } }
       else if (b.clock <= 0) { b.state = 'leap'; const air = 0.72; b.v = mad(V3(), dir, clamp(L + 1.5, 4, 13) / air); b.vy = 24 * air / 2; s.emit('leap', { p: { ...b.p } }); }
       hold(b, 1.2); if (radius(b.p) > DISC - 1.3 && !meal) b.side = -b.side * (Math.abs(b.flip || 0) < b.born - 0.8 ? (b.flip = b.born, 1) : -1);
-      b.face = turnTo(b.face, crouch || !meal ? dir : go, dt * 7); b.p.y = 0.8 + Math.abs(M.sin(b.born * 15)) * 0.07 * (crouch ? 0 : 1) - (crouch ? 0.22 : 0); b.m = facing(b.face, M.sin(b.born * 15) * 0.05);
+      b.face = turnTo(b.face, crouch || !meal ? dir : go, dt * 7); b.p.y = 0.8 + s.disc.top(b.p.x, b.p.z) + Math.abs(M.sin(b.born * 15)) * 0.07 * (crouch ? 0 : 1) - (crouch ? 0.22 : 0); b.m = facing(b.face, M.sin(b.born * 15) * 0.05);
     }
   },
   hitSpider(s, b, o) {
@@ -130,6 +132,6 @@ function heal(s, b, dt) {
   const K = T[b.kind], h = b.hole, slot = s.slots[b.slot], was = h.k || 0; h.t += dt; const k = clamp((h.t - K.open) / K.close, 0, 1); if (k <= 0) return; h.k = k;
   if (Math.floor(k * 8) === Math.floor(was * 8) && k < 1) return; slot.V.data.set(s.kinds[b.kind].V.data); slot.V.version++;
   if (k < 1) { const R = h.r / b.s * Math.sqrt(1 - k); slot.V.cutCapsule(h.a.x, h.a.y, h.a.z, h.b.x, h.b.y, h.b.z, R, 0.1, b.id); h.r1 = R; }
-  else { b.hole = null; b.lost = 0; b.line = null; b.angry = true; if (b.kind === 'brute') { b.state = 'wind'; b.clock = 0.6; } else b.clock = 0.8; s.emit('shut', { p: { ...b.p }, kind: b.kind }); }
+  else { b.hole = null; b.lost = 0; b.line = null; b.angry = true; if (b.kind === 'brute') { b.state = 'wind'; b.clock = 0.6; } else if (b.kind === 'squid') b.clock = 0.8; s.emit('shut', { p: { ...b.p }, kind: b.kind }); }
   slot.dirty = [0, 0, 0, slot.V.nx - 1, slot.V.ny - 1, slot.V.nz - 1];
 }

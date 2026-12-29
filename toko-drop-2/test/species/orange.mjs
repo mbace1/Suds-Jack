@@ -6,13 +6,13 @@
 // against the sim stepping on its fixed 1/60 s, and its look against a real
 // three. Timing is checked against 1.x's own per-frame countdown arithmetic.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=205';
-import { TUNING as T } from '../../js/tuning.js?v=205';
-import { waveScale } from '../../js/sim/director/arcade.js?v=205';
-import { revengeColor } from '../../js/sim/color.js?v=205';
-import { makeRng } from '../../js/sim/rng.js?v=205';
-import behaviour from '../../js/sim/species/orange.js?v=205';
-import look from '../../js/render/looks/orange.js?v=205';
+import { createWorld, step, api } from '../../js/sim/world.js?v=206';
+import { TUNING as T } from '../../js/tuning.js?v=206';
+import { waveScale } from '../../js/sim/director/arcade.js?v=206';
+import { revengeColor } from '../../js/sim/color.js?v=206';
+import { makeRng } from '../../js/sim/rng.js?v=206';
+import behaviour from '../../js/sim/species/orange.js?v=206';
+import look from '../../js/render/looks/orange.js?v=206';
 import * as THREE from '../../vendor/three/three.webgpu.js?v=r186';
 
 let failed = 0, passed = 0;

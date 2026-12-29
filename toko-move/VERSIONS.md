@@ -1,5 +1,19 @@
 # Toko Move — versions
 
+## v6.16 — 2026-12-29
+
+- **What your choices came to.** The end card names the best call of the shift and the worst one, in the words of the
+  buttons you pressed, with what each earned or cost; a thing in the bag can be the best one, a late box the worst. Nothing in the run reads it: the money is the same.
+- The end card's NEXT button is always on the screen; on a phone it was under the fold.
+- On a squarer screen (an iPad on its side) the night courier's face is whole in the tram.
+- Joined with the controller rumble that went live as v6.15 the same day. The itch.io package carries `hub/rumble.js`.
+
+## v6.15 — 2026-12-29
+
+**You can feel it**
+
+The hits, landings and pickups you hear are now also felt in a controller (`hub/rumble.js`, shared by the arcade). On by default, one switch beside the sound that every game remembers, or a click on a DualSense touchpad. Keyboard and touch play never buzz. Tested with a simulated pad, not a real one.
+
 ## v6.14 — 2026-12-29
 
 - **Real tram routes.** A ride calls at every real HSL stop on its line, by name: in the window, on the map and on the

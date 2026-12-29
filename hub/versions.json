@@ -15,13 +15,18 @@
     "from": "VERSIONS.md"
   },
   "tokomove": {
-    "v": "6.14",
-    "n": 6014,
+    "v": "6.16",
+    "n": 6016,
     "from": "VERSIONS.md"
   },
   "tokodrop": {
     "v": "221",
     "n": 221000,
+    "from": "VERSIONS.md"
+  },
+  "hyperdagger2": {
+    "v": "2.1",
+    "n": 2001,
     "from": "VERSIONS.md"
   },
   "hyperdagger": {

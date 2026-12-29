@@ -1101,6 +1101,19 @@ function check(name, cond) {
     // child it did not render — the button was there at domcontentloaded and
     // gone a tick later, which read as a cabinet with no way home.
     const home = page.locator('.arcade-home');
+    // A cabinet that draws its own way home (`hubHome: 'native'`) still has to
+    // have one, big enough, that really lands on the floor: press it and see.
+    if (g.hubHome === 'native' && await page.locator('#home').count()) {
+      const own = page.locator('#home');
+      await own.waitFor({ state: 'visible', timeout: 20000 }).catch(() => {});
+      const box = await own.boundingBox();
+      if (!box) { missing.push(g.id); continue; }
+      if (box.height < 44) small.push(`${g.id} ${Math.round(box.height)}px`);
+      await own.click();
+      await page.waitForURL(u => !u.pathname.includes(g.path), { timeout: 8000 }).catch(() => {});
+      if (!['/', '/Suds-Jack/'].includes(new URL(page.url()).pathname)) badHref.push(`${g.id}->${page.url()}`);
+      continue;
+    }
     await home.waitFor({ state: 'attached', timeout: 6000 }).catch(() => {});
     if (await home.count() !== 1) { missing.push(g.id); continue; }
     const href = await home.getAttribute('href');
