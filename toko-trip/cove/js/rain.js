@@ -2,7 +2,7 @@
 // crowns they make on the sand and the boards. Far off it is only a change in
 // the air, the sky and the sea, and weather.js has that.
 import * as THREE from 'three';
-import { C, U, rng } from './shade.js?v=3';
+import { C, U, rng } from './shade.js?v=4';
 import { RAIN, DIR, LONG, rainNode } from './weather.js?v=1';
 const { attribute, varying, positionGeometry, cameraPosition, vec2, vec3, float, max, abs, fract, floor, sin, smoothstep, step, length, normalize } = THREE.TSL;
 

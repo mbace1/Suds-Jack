@@ -1,10 +1,10 @@
 // WHAT GOES OVER THE CRESTS: sand, smoking off the edge with the light behind it,
 // and a string of camels with somewhere to be. At night, somebody's lamps.
 import * as THREE from 'three';
-import * as F from './field.js?v=2';
-import { C, S, lightAt, air, hazeAt, noise } from './light.js?v=2';
-import { tint, tube, merge } from '../../place/make.js?v=3';
-import { kind } from '../../cove/js/solid.js?v=4';
+import * as F from './field.js?v=3';
+import { C, S, lightAt, air, hazeAt, noise } from './light.js?v=3';
+import { tint, tube, merge } from '../../place/make.js?v=4';
+import { kind } from '../../cove/js/solid.js?v=5';
 const { attribute, varying, vertexColor, instanceIndex, positionGeometry, positionLocal, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, abs, dot, normalize, length, sin, Fn } = THREE.TSL;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), top = (k, v) => { const u = F.crest(k, v), [x, z] = F.xz(u, v); return V(x, F.groundHeight(x, z), z); };
 

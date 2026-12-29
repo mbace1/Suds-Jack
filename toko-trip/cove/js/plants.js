@@ -2,8 +2,8 @@
 // and the sun is low, so most of the light on it comes from behind and through.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import { U, rng, lerp, smooth, noise, CoveMaterial } from './shade.js?v=3';
-import { gustNode, WIND } from './wind.js?v=2';
+import { U, rng, lerp, smooth, noise, CoveMaterial } from './shade.js?v=4';
+import { gustNode, WIND } from './wind.js?v=3';
 const { attribute, modelWorldMatrix, vec4, vertexColor, positionLocal, positionWorld, vec3, sin, mix } = THREE.TSL;
 
 // aBend: x how far it gives (0 at the root), y where in the gust it is

@@ -244,15 +244,15 @@ that asks *more of this / not this*.
 - **v36 One wind.** Breezes that cross the bay before they reach you.
 - **v37** the singing dunes, a seventh place.
 - **v39 Weather** in the cove: a shower, a rainbow, a far storm, a fire.
+- **v40 Bounced light**, baked, in the cave and round the cove's seat.
 
 **Next, in this order unless the owner says otherwise**
 1. **You sit in it.** Nothing since v28 has been confirmed on a real headset, and
    nobody has read the frame time there. This decides everything below.
-2. **Bounced light**, baked (see *Nine techniques*): cave and deck first.
-3. **The real hour and season**, with the day still yours to turn.
-4. **The frozen lake**, or a second spot in Thailand.
-5. **Lie back**, **Window** and **Eyes closed**: the first three other forms.
-6. Installable and offline; the three hero props as real models; a real walk, if
+2. **The real hour and season**, with the day still yours to turn.
+3. **The frozen lake**, or a second spot in Thailand.
+4. **Lie back**, **Window** and **Eyes closed**: the first three other forms.
+5. Installable and offline; the three hero props as real models; a real walk, if
    its test holds; friends, as a release of its own.
 
 **1.0** is five places, the first four forms, installable and offline.
@@ -268,7 +268,7 @@ Looked into in December. All must hold two eyes at 72 Hz in the Quest browser.
 | 1 | High-poly geometry | **Yes, near you only** | the chair, radio and table within two metres; far things stay cheap |
 | 2 | PBR materials | **Partly there** | roughness and wet shine on wood, rock and cloth; add scanned open textures to the hero props |
 | 3 | FFT ocean | **Baked, later** | a looping set of wave pictures made ahead; the cove is sheltered, so an open-sea place gains more |
-| 4 | Global illumination | **Yes, first** | bake once with three.js's `LightMapper` and `RayTracedRadiosity`; ship the pictures |
+| 4 | Global illumination | **Done, v40** | our own bake into a small grid of cells (`tools/bakecave.cjs`, `tools/bakecove.cjs`), not a light map: each lamp is kept apart, so a switch, the hour and rain still work |
 | 5 | Ray-traced water | **No** | the sea already reflects the sky by formula; add the jetty and rocks as one mirrored strip |
 | 6 | Procedural generation | **Already the method** | EZ-Tree (MIT) is worth a trial for the wood's near trees |
 | 7 | Ray-marched clouds | **Baked only** | march them ahead into the sky picture, one per hour of the day |
@@ -279,8 +279,8 @@ Why not live: `GodraysNode` and the volume-light example both read a depth pictu
 of the scene first, which is the post-processing this project does without.
 `@takram/three-clouds` needs a post-processing chain, does not run on our renderer,
 and its own table gives an iPhone 13 36 to 53 frames a second for one eye, on Low.
-`LightProbeGrid` works on our renderer and is the fallback if a light map does not
-fit; what it costs on a Quest is unmeasured.
+The bounced light is two picture reads a pixel in the cove and one in the cave; no
+difference could be measured here, and a Quest has not been asked.
 
 ## What limits it
 

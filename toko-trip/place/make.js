@@ -2,7 +2,7 @@
 // line, a turned thing, and many things made one.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import { kind } from '../cove/js/solid.js?v=4';
+import { kind } from '../cove/js/solid.js?v=5';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 export const tint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };

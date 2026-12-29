@@ -1,5 +1,20 @@
 # Toko Trip — release log
 
+## v40 — light gets round
+
+**What the light does after it has touched something.** Until now a lamp lit what it
+could see and the rest got an even grey. Now the light that comes back off sand, wood
+and stone is worked out ahead of time and only read while you sit, so it costs the
+headset next to nothing.
+
+- **The cave**: the sun on the rock, the blue glass, the pink glass and the floods
+  each light the stone they never reach, four times over. The flat grey fill is down
+  to less than half. Turn round: the flood fills the whole back of the cave.
+- **The cove**: it is dark under the chair, the table and the deck, warm where sunlit
+  wood is close by, and the fire reaches the undersides near it. It follows the hour,
+  and rain.
+- If the baked file is missing, both look as they did.
+
 ## v39 — rain on the bay
 
 **A shower crosses the water to you.** Every few minutes, or when you press R.

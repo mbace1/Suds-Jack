@@ -5,10 +5,10 @@
 //
 // Heights are terrain heights: mean sea level is 0, the world is floorY lower.
 import * as THREE from 'three';
-import { C, U, smooth, lerp, rng, slopes, tile, noise, CoveMaterial, toView } from './shade.js?v=3';
-import { skyColour } from './sky.js?v=3';
+import { C, U, smooth, lerp, rng, slopes, tile, noise, CoveMaterial, toView } from './shade.js?v=4';
+import { skyColour } from './sky.js?v=4';
 import { createTouch } from './touch.js?v=1';
-import { gustNode, paws, veils } from './wind.js?v=2';
+import { gustNode, paws, veils } from './wind.js?v=3';
 import { rainNode, whenLive, drops, spots } from './weather.js?v=1';
 const { attribute, uniform, texture, float, vec2, vec3, positionLocal, positionWorld, cameraPosition, normalWorldGeometry, vertexColor,
   mix, smoothstep, If, step, exp, sin, cos, max, min, dot, normalize, reflect, fract, Fn } = THREE.TSL;
@@ -189,7 +189,7 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
 
   // ---- the sand -----------------------------------------------------------------------------
   // vertex colour: R sky seen from here (the baked shade), G how much the grass has it, B rocky islet
-  const sandMat = new CoveMaterial({});
+  const sandMat = new CoveMaterial({ near: true });
   {
     const P = positionWorld, p = P.xz.toVar(), h = P.y.sub(floorY).toVar(), M = place(p).toVar(), K = vertexColor().toVar();
     const n1 = noise(p.div(7.3)).toVar(), n2 = noise(p.div(1.7)).toVar(), dist = cameraPosition.sub(P).length().toVar();
@@ -242,7 +242,7 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const V = normalize(cameraPosition.sub(P)), Nw = normalize(mix(N, normalWorldGeometry, 0.75)), f = max(dot(Nw, V), 0.04).oneMinus().pow(5).mul(0.9).add(0.03), R = reflect(V.negate(), Nw);
     const shine = film.mul(smoothstep(0.006, 0.0, under)).mul(0.95).add(wet.mul(0.10)).add(rained.mul(0.22)).mul(f);
 
-    sandMat.normalNode = toView(N); sandMat.colorNode = albedo; sandMat.model.ao = K.r.mul(dug.mul(0.40).oneMinus());
+    sandMat.normalNode = toView(N); sandMat.colorNode = albedo; sandMat.model.ao = K.r; sandMat.model.dent = dug.mul(0.40).oneMinus();
     sandMat.emissiveNode = Fn(() => skyColour(normalize(vec3(R.x, R.y.abs().add(0.02), R.z)), 3).mul(shine))();
   }
 

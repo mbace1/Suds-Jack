@@ -5,8 +5,9 @@
 // hole can I see, how much comes up off the lit water, is the lantern near, and
 // what is left. That is also why it is cheap enough for a headset.
 import * as THREE from 'three';
-import { SUN, HOLE, ISLE, WATER, LAMP, LINE, MID, HALOS, LOOK, RINGS, uTime, rng, smooth } from './field.js?v=6';
-import { noise, NOISE } from '../../cove/js/shade.js?v=3';
+import { SUN, HOLE, ISLE, WATER, LAMP, LINE, MID, HALOS, LOOK, RINGS, uTime, rng, smooth } from './field.js?v=7';
+import { secondHand, BOUNCE } from './bounce.js?v=7';
+import { noise, NOISE } from '../../cove/js/shade.js?v=4';
 const { uniform, uniformArray, float, vec2, vec3, vec4, texture, positionWorld, cameraPosition, mix, smoothstep, max, min, abs, exp, sin, cos, atan, dot, normalize, length } = THREE.TSL;
 
 // colours are linear light, by eye through ACES:   noon              glow-worm night
@@ -86,7 +87,9 @@ export function lightAt(P, N, open = float(1), { wrap = 0.18, thin = null } = {}
   const u = roundPool(P).toVar(); E = E.add(line(lineHue(u), nearLine(P, u).sub(P), N, 0.22).mul(smoothstep(3.0, 1.7, abs(u))).mul(open));
   for (const h of HALOS) { const e = V3(h.at).sub(P).toVar(), e2 = dot(e, e).toVar(), en = e.div(e2.sqrt()).toVar(), aim = V3(h.to.clone().sub(h.at).normalize());
     E = E.add(E3.halo.mul(smoothstep(0.52, 0.93, dot(en, aim).negate())).mul(dot(N, en).add(0.12).div(1.12).clamp()).div(e2.mul(0.8).add(0.55))); }
-  return E.add(C.amb.mul(N.y.mul(0.35).add(0.75)).mul(open)).mul(sunk);
+  // and all of it again, by way of the stone
+  E = E.add(secondHand(P, N, C, E3).mul(open));
+  return E.add(C.amb.mul(BOUNCE.on.mul(-0.6).add(1)).mul(N.y.mul(0.35).add(0.75)).mul(open)).mul(sunk);
 }
 // what stands between you and it: a little air by noon, and the water
 export const air = (col, P) => { const d = length(P.sub(cameraPosition)); return mix(col, C.pool.mul(0.012).add(C.sky.mul(0.0011)), float(1).sub(exp(d.mul(-0.011)))); };

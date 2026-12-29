@@ -40,6 +40,15 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     check(`the cave opens with all its parts${first(st.errs)}`, !st.errs.length && PARTS.every(p => st.parts.includes(p)));
     check('you start seated at noon, facing the pool', Math.hypot(st.s.x, st.s.z) < 0.01 && Math.abs(st.s.eye[1] - 1.2) < 0.03 && Math.abs(st.s.yaw) < 0.01 && st.v === 0);
 
+    // what the stone passes on (v40)
+    const from = require('fs').readFileSync(require('path').join(__dirname, '..', 'cave', 'light', 'cave.from'), 'utf8'), now = await page.evaluate(`(${require('../tools/print.cjs')})([window.__cave.parts.rock.rock, window.__cave.parts.rock.bed])`);
+    check(`the baked light was made from the rock as it stands (${now}); if not, run tools/bakecave.cjs`, now === from);
+    const second = await page.evaluate(async () => { const { GRID: G } = await import(performance.getEntriesByType('resource').map(r => r.name).find(n => n.includes('/cave/js/bounce.js'))), W = __cave, B = W.bounce, half = W.THREE.DataUtils.fromHalfFloat;
+      const at = (x, y, z) => { const [i, j, k] = [x, y, z].map((v, q) => Math.floor((v - G.min[q]) / G.size[q] * G.n[q])), c = ((k * G.n[1] + j) * G.n[0] + i) * 4; return [0, 1, 2, 3].map(q => half(B.data[c + q])); };
+      const out = { ready: B.ready, isle: at(0.7, 1.5, -9.6), seat: at(0, 1.2, 0), left: at(-7, 0.6, -8), right: at(7, 0.6, -10), fall: at(0.6, 1.4, 4.0) }; return out; });
+    check(`the day comes back off the lit rock (${second.isle[0].toFixed(4)}) more than at the seat (${second.seat[0].toFixed(4)})`, second.ready && second.isle[0] > second.seat[0] * 2 && second.seat[0] > 0);
+    check('blue comes back on the left, pink on the right, and the flood by the stone waterfall', second.left[1] > second.left[2] * 2 && second.right[2] > second.right[1] * 2 && second.fall[3] > second.isle[3] * 2);
+
     // the electric lights: on when you arrive, worked by the box, and laid where the rock meets the water
     const el = await page.evaluate(async () => { const W = __cave, L = W.parts.lamps, F = W.field, out = { on: L.on, card: W.cards.includes(L.box) }; L.set(true); L.box.userData.go(); W.step(0.05, 40); out.off = L.level; L.box.userData.go(); let was = 0, n = 0, most = 0; for (let i = 0; i < 500; i++) { W.move.update; L.update(0.01); const v = L.now.neon; if (v > 0.2 && was <= 0.2) n++; was = v; most = Math.max(most, L.level); } out.flashes = n; out.up = most;
       const tint = async () => { await __shot(); const c = document.createElement('canvas'), w = c.width = 320, h = c.height = 180, g = c.getContext('2d'); W.step(1 / 60, 1); g.drawImage(W.renderer.domElement, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; let a = 0, b = 0; for (let i = 0; i < d.length; i += 4) { const [R, G, B] = [d[i], d[i + 1], d[i + 2]]; if (B > 110 && B > R * 1.7 && (i / 4) % w < w / 3) a++; if (R > 110 && R > G * 1.7 && B > G * 1.15) b++; } return [a, b]; };

@@ -2,8 +2,8 @@
 // generators stop. A shower brings its own ceiling with it, and it is drawn
 // from the same band of rain that everything else asks about.
 import * as THREE from 'three';
-import * as F from './field.js?v=4';
-import { C, S, M, SH, skyAt, hazeAt, noise } from './light.js?v=4';
+import * as F from './field.js?v=5';
+import { C, S, M, SH, skyAt, hazeAt, noise } from './light.js?v=5';
 const { attribute, varying, positionWorld, positionGeometry, cameraPosition, cameraViewMatrix, screenCoordinate, vec2, vec3, float, mix, smoothstep, max, min, dot, normalize, length, exp, sin, fract, Fn } = THREE.TSL;
 const G = new THREE.Vector3(-0.62, 0.30, 0.72).normalize(), GN = vec3(G.x, G.y, G.z);
 

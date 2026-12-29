@@ -428,6 +428,25 @@ const check = (label, ok) => {
   const deckP = await page.evaluate(() => { const d = window.__tt.debug; return { deck: d.onSand(0, 0), wet: d.shoreHit.length }; });
   check('and none on the deck', !deckP.deck);
   };
+  // ── bounced light (v40) ──
+  parts.light = async () => {
+  const page = await visitor();
+  await page.waitForFunction(() => window.__tt.debug.BOUNCE.mixes > 0, null, { timeout: 30000 }).catch(() => {});
+  const from = fs.readFileSync(path.join(__dirname, '..', 'cove', 'light', 'nook.from'), 'utf8'), print = require('../tools/print.cjs');
+  const now = await page.evaluate(`(${print})([window.__tt.debug.bake.statics])`);
+  check(`the baked light was made from the seat as it stands (${now}); if not, run tools/bakecove.cjs`, now === from);
+  const l = await page.evaluate(() => { const T = window.__tt, d = T.debug, B = d.BOUNCE, G = d.bake.GRID, half = d.bake.THREE.DataUtils.fromHalfFloat; d.capture(true);
+    const at = (x, y, z) => { const [i, j, k] = [x, y, z].map((v, q) => Math.floor((v - G.min[q]) / G.size[q] * G.n[q])), c = ((k * G.n[1] + j) * G.n[0] + i) * 4; return { seen: B.sky[c + 3] / 255, up: (B.sky[c + 1] - 128) / 255, back: [0, 1, 2].map(q => half(B.back[c + q])), fire: half(B.back[c + 3]) }; };
+    const settle = () => { d.step(0.02); for (let i = 0; i < 40; i++) d.tickBounce(); };
+    const hour = m => { d.shade.paint(m === 0 ? 1 : 0, m === 1 ? 1 : 0, m === 2 ? 1 : 0, new d.bake.THREE.Vector3(...[].concat(T.MOODS[m].sunDir.toArray?.() || T.MOODS[m].sunDir)), 0); for (let i = 0; i < 40; i++) d.tickBounce(); const u = d.shade.C.up.value.g, out = []; for (const [x, z] of [[2.8, -0.4], [2.8, 1.0], [2.6, 2.4], [-2.6, 2.6]]) { const p = at(x, 0.35, z), s = Math.min(1, p.seen + p.up); out.push((u * s + p.back[1] * (1 - s)) / u); } return out.sort((a, b) => a - b); };
+    const n0 = B.mixes, open = [0, 1, 2].map(hour), top = at(0.0, 1.5, -1.6), under = at(0.0, 0.18, 0.05), fire = at(-0.80, 0.35, -1.1), far = at(2.6, 0.5, 2.6), n1 = B.mixes; for (let i = 0; i < 40; i++) d.tickBounce();
+    return { on: B.on.value, open, top, under, fire, far, turned: n1 - n0, idle: B.mixes - n1 }; });
+  check(`it is there and on; the hours recolour it (${l.turned}) and nothing is redone in between (${l.idle})`, l.on === 1 && l.turned >= 2 && l.idle === 0);
+  check(`open sand gets about the light it had before, at every hour (${l.open.map(o => o.map(v => v.toFixed(2)).join(' ')).join(' | ')})`, l.open.every(o => o[0] > 0.7 && o[3] < 1.35));
+  check(`under the chair sees less sky (${l.under.seen.toFixed(2)}) than the air above the deck (${l.top.seen.toFixed(2)})`, l.under.seen < l.top.seen * 0.7 && l.top.up > 0.1);
+  check(`the fire comes off what is near it (${l.fire.fire.toFixed(3)}), not off the far sand (${l.far.fire.toFixed(3)})`, l.fire.fire > 0.05 && l.far.fire < l.fire.fire * 0.35);
+  await page.close();
+  };
   // ── weather (v38) ──
   parts.weather = async () => {
   const page = await visitor();
@@ -659,7 +678,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'weather' && news0.fresh.length === 18);
+    news0.card === 'glow' && news0.fresh.length === 19);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -667,6 +686,10 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
+  // the newest is about the cave: its picture on the shelf
+  const glow = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.caveCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { fits, facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card }; });
+  check(`the newest card turns you to the cave's picture (${glow.facing.toFixed(2)}) and moves on (${glow.next})`, glow.fits && glow.facing > 0.9 && /glow/.test(glow.text) && glow.next === 'weather');
   // the rain's turns you out to sea and calls a shower that is not here yet
   const wet = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const v = tt.camera.getWorldDirection(tt.camera.position.clone()), live = d.RAIN.live, sea = d.rainAt(0, 180), here = d.rainAt(0, 0); const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); d.RAIN.live = false; d.RAIN.head = -5000; d.RAIN.due = 1e9; return { fits, out: v.z, live, sea, here, text: r && r.text, next: d.news().card }; });

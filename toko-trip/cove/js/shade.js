@@ -6,7 +6,8 @@
 // Colours are linear light, chosen by eye through ACES.
 import * as THREE from 'three';
 import { veil, bow } from './weather.js?v=1';
-const { uniform, renderGroup, texture, float, vec3, normalView, positionViewDirection, diffuseColor, cameraViewMatrix,
+import { bounced, mixBounce } from './bounce.js?v=1';
+const { uniform, renderGroup, texture, float, vec3, normalView, positionViewDirection, diffuseColor, cameraViewMatrix, normalWorld,
   positionWorld, cameraPosition, max, dot, exp, length, smoothstep, fog } = THREE.TSL;
 
 export const smooth = (a, b, v) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -54,6 +55,7 @@ export function paint(g, d, m, sunDir, over = 0) {
   for (const k in HOURS) { const [a, b, c] = HOURS[k];
     C[k].value.setRGB(a[0] * g + b[0] * d + c[0] * m, a[1] * g + b[1] * d + c[1] * m, a[2] * g + b[2] * d + c[2] * m, THREE.LinearSRGBColorSpace);
     if (over > 0) { const v = C[k].value, [u, b2] = UNDER[k], q = u * over, l = (v.r * 0.30 + v.g * 0.55 + v.b * 0.15) * b2; v.setRGB(lerp(v.r, l * 0.90, q), lerp(v.g, l * 1.00, q), lerp(v.b, l * 1.13, q), THREE.LinearSRGBColorSpace); } }
+  mixBounce(C, g, d, m, over);
   // at dusk the light still comes from just over the sea, but the disc has gone under
   U.sun.value.set(sunDir.x, sunDir.y - 0.10 * d, sunDir.z).normalize();
   U.air.value.set(sunDir.x, Math.max(sunDir.y, 0.05), sunDir.z).normalize();
@@ -79,7 +81,10 @@ class CoveLight extends THREE.LightingModel {
     }
   }
   indirect(builder) {
-    const { irradiance, reflectedLight } = builder.context, { ao, spec } = this.o, e = ao ? irradiance.mul(ao) : irradiance;
+    const { irradiance, reflectedLight } = builder.context, { ao, spec, near, dent } = this.o;
+    // `near`: it may stand by the seat, where the light is baked (bounce.js)
+    let e = near ? bounced(positionWorld, normalWorld, irradiance, ao || float(1), C) : ao ? irradiance.mul(ao) : irradiance;
+    if (dent) e = e.mul(dent);
     reflectedLight.indirectDiffuse.addAssign(e.mul(diffuseColor.rgb).mul(1 / Math.PI));
     if (spec) { const f = normalView.dot(positionViewDirection).clamp().oneMinus(), f2 = f.mul(f);
       reflectedLight.indirectSpecular.addAssign(e.mul(spec).mul(f2.mul(f2).mul(0.5).add(0.03))); }

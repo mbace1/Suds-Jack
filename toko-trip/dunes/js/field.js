@@ -6,8 +6,8 @@
 // real floor need no offset. The sitter faces −z: along a trough between two
 // dunes, the last of the sun coming over a low place in the one on the left.
 import * as THREE from 'three';
-import { rng, smooth, lerp } from '../../cove/js/shade.js?v=3';
-import { n3 } from '../../cove/js/solid.js?v=4';
+import { rng, smooth, lerp } from '../../cove/js/shade.js?v=4';
+import { n3 } from '../../cove/js/solid.js?v=5';
 const { uniform, uniformArray, vec2, sin, dot, smoothstep, exp, max } = THREE.TSL;
 export { rng, smooth, lerp, n3 };
 

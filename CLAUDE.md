@@ -842,6 +842,10 @@ must stay silent between breezes (owner: *"wind sound is annoying"*).
 shader) are ONE shower, and `DIR` there is also the wind's. Wrap anything rain costs in `whenLive` so a
 dry frame does not pay. `rain.js` draws it, `fire.js` is the hearth, `ear.js` the sound of all three.
 **Baked before live**: PLAN.md's *Nine techniques* says which graphics methods suit a headset and why.
+**Bounced light is a baked file** (v40): `cave/js/bounce.js` and `cove/js/bounce.js` read a grid of cells
+written by `tools/bakecave.cjs` and `tools/bakecove.cjs`. Move the rock, a cave lamp or anything by the seat and
+you must run the baker again; the gates compare a fingerprint (`tools/print.cjs`) and say so. Each lamp has its
+own channel, so switches, hours and rain still work.
 **Travel happens inside one VR session** (v28, `toko-trip/place/travel.js`): the cove lends its
 renderer, so a place's `main.js` runs hosted (`window.__tripHost`) and must not assume a page. Its
 `MAIN` table must equal each page's `main.js?v=N` (`test/travel.cjs` asserts it). Never call
@@ -889,7 +893,7 @@ is built with its backrest at local `+z`, so the nook rotates by `chairYaw + π`
 `NOOK_YAW` faces the *opposite* way from what the layout implies. Getting it wrong sat
 you with your back to the cove, and later turned the slate into a plank. The gate asserts
 it **behaviourally** — a few steps in front of the seat there must be water.
-`node toko-trip/test/smoke.cjs` = 162 checks (with `cave.cjs`, `wood.cjs`, `ridge.cjs`, `lake.cjs`, `dunes.cjs` and `xr.cjs` beside it; each takes a list of parts, and the cove's runs best as `shore`, `seat`, `cards` and `touch` apart), every one driven off `window.__tt` state and
+`node toko-trip/test/smoke.cjs` = 162 checks (with `cave.cjs`, `wood.cjs`, `ridge.cjs`, `lake.cjs`, `dunes.cjs` and `xr.cjs` beside it; each takes a list of parts, and the cove's runs best as `shore`, `seat`, `cards`, `touch`, `weather` and `light` apart), every one driven off `window.__tt` state and
 never the wall clock, because a sandbox with no GPU renders this at 20 fps. It cannot
 drive XR and does not pretend to. Same `gh-pages` deploy caveat as paperboy; a hand copy
 must re-pin the `../hub/shell.js?v=N` tag to the site's current token, and

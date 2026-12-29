@@ -2,8 +2,8 @@
 // the air (light.js) and on the lake (water.js). Here: the streaks out past the
 // eaves, and what runs off the thatch, which goes on for a while afterwards.
 import * as THREE from 'three';
-import * as F from './field.js?v=4';
-import { C, L0 } from './light.js?v=4';
+import * as F from './field.js?v=5';
+import { C, L0 } from './light.js?v=5';
 const { attribute, varying, positionGeometry, cameraPosition, vec2, vec3, float, max, min, abs, dot, fract, floor, smoothstep, step, length, normalize, mix, sin } = THREE.TSL;
 const { EAVE, WATER } = F;
 
