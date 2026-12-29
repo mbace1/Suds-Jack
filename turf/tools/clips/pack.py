@@ -169,7 +169,8 @@ def make(id):
             a, cx, foot = load(f, turn); 
             # A stride's front foot lands lower on the screen than a standing pair, so a walk on the guides stands on row 2.
             own = 'at' in f; walk = n in RUN and 'run1' in have; stand = n in ('idle', 'ready') and own
-            got[r, i], wide = shrink(a, cx, foot, STAND / (f['h'] or tall(f)), (2 if own else 0) if walk or stand else None, 57 if stand else LEVEL)
+            tipped = n in RUN and not walk     # a tipped standing pose drops the head: hold it where he stands
+            got[r, i], wide = shrink(a, cx, foot, STAND / (f['h'] or tall(f)), (2 if own else 0) if walk or stand or tipped else None, 57 if stand else STAND if tipped else LEVEL)
             if wide: lost.append(f'{row}/{n}')
     sheet = Image.new('RGBA', (CW * FINE * len(NAMES), CH * FINE * 2))
     for (r, i), o in got.items(): sheet.paste(Image.fromarray(dress(o)), (i * CW * FINE, r * CH * FINE))
