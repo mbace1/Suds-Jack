@@ -16,10 +16,10 @@
 // It is NOT the enemy brain. The rival brain (combat.js's planIntent) plans one unit at a time against a
 // telegraph the player has to be able to read; this plans a turn to win it.
 // Sharing them would make one of the two worse.
-import { manhattan, hasLOS, coverSoftens, key } from './grid.js?v=7';
-import { movableTiles, attackableTargets, moveUnit, orderAttack, endUnitTurn, useAbility, reloadUnit } from './combat.js?v=23';
+import { manhattan, hasLOS, coverSoftens, key, shovePath } from './grid.js?v=8';
+import { movableTiles, attackableTargets, moveUnit, orderAttack, endUnitTurn, useAbility, reloadUnit } from './combat.js?v=24';
 import { needsReload } from './ammo.js?v=3';
-import { abilitiesFor, canAfford, abilityTargets } from './abilities.js?v=5';
+import { abilitiesFor, canAfford, abilityTargets } from './abilities.js?v=6';
 
 // What a tile is worth to stand on and shoot from. Positive is good. The
 // weights are the ones the v24 experiment settled on; the only addition is
@@ -273,10 +273,8 @@ function tryAbility(state, unit, abilityDefs) {
 // reason to exist, and the one line of this bot that reads the hazard map
 // offensively rather than defensively.
 function shoveLandsBadly(state, unit, foe) {
-  const dx = Math.sign(foe.x - unit.x), dy = Math.sign(foe.y - unit.y);
-  for (let i = 1; i <= 3; i++) {
-    const c = hazardCost(state, foe.x + dx * i, foe.y + dy * i);
-    if (c > 0) return true;
-  }
-  return false;
+  const s = shovePath(state, unit, foe, 3);
+  const mate = s.crash && s.crash.uid && state.units.find(u => u.uid === s.crash.uid);
+  if (mate && mate.faction === unit.faction) return false;
+  return !!s.crash || (s.moved > 0 && hazardCost(state, s.x, s.y) > 0);
 }
