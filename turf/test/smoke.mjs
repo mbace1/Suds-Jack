@@ -25,7 +25,9 @@ import { abilitiesFor, abilityTargets, canAfford, whyNot, findAbility, weaponSui
 import { autoTurn } from '../js/autoplay.js';
 import { magOf, needsReload, roundsLeft } from '../js/ammo.js';
 import { SPRITE_H, TILE_W, FULL_PROPS, PARTIAL_PROPS, PROP_H, RARE_PROPS } from '../js/render.js';
-import { incomingThreats } from '../js/combat.js';
+import { incomingThreats, previewAbility } from '../js/combat.js';
+import { shovePath } from '../js/grid.js';
+import { wreck, STAGES } from '../js/street.js';
 import { PLATES } from '../js/plates.js';
 import { postureFor, nearestFoe, facingFor, createAnimator } from '../js/anim.js';
 import { createPlaylog, summarise, reportLines, reportText } from '../js/playlog.js';
@@ -1555,8 +1557,10 @@ check('the badge is read off the rivals\' own previews, never off a second compu
       for (const src of t.sources) {
         const strike = state.telegraph.get(src.uid).preview.find(e => e.type === 'attack' && e.targetUid === uid);
         assert.ok(strike, `${enc.id}: ${src.uid} warns of a strike its own preview does not contain`);
-        assert.equal(src.damage, strike.damage); assert.equal(src.chance, strike.chance);
-        sum += strike.damage;
+        // The blow plus whatever the shove slams them into (v48).
+        const whole = strike.damage + (strike.forecast.extra || 0);
+        assert.equal(src.damage, whole); assert.equal(src.chance, strike.chance);
+        sum += whole;
       }
       assert.equal(t.total, sum);
     }
@@ -2664,6 +2668,103 @@ check('nobody bounces: every walking head stays level', () => {
       assert.ok(Math.max(...tops) - Math.min(...tops) <= 1, `${f} ${row ? 'back' : 'front'}: head at rows ${tops}`);
     }
   }
+});
+
+// ── v48: the street breaks ──────────────────────────────────────────
+// Two people on empty asphalt, dice that always land where asked.
+function street(weapon, { full = [], low = [], hazards = [], roll = 0, extra = [], rules } = {}) {
+  const st = createEncounterState({ id: 'street', name: 'street', grid: { cols: 9, rows: 9 }, rules,
+    cover: { full, partial: low }, hazards, win: { mode: 'eliminate' },
+    playerSpawns: [{ unit: 'knuckle', x: 4, y: 4 }], enemySpawns: [{ enemy: 'grunt_duffy', x: 5, y: 4 }, ...extra],
+  }, UNITS, WEAPONS, ENEMIES, 1, HAZARDS, TRINKETS);
+  const [me, foe] = st.units;
+  me.weapon = WEAPONS.find(w => w.id === weapon); me.ammo = undefined;
+  foe.hp = foe.maxHp = 20;
+  st.roll = () => roll;
+  return { st, me, foe };
+}
+
+const strike = (st, a, b) => { attack(st, a, b); return st.log.filter(e => e.type === 'attack').at(-1); };
+
+check('shoved into something solid: it hurts, the thing takes a knock, and at the second it is rubble', () => {
+  const { st, me, foe } = street('pipe', { full: [[7, 4]] });
+  const said = firingOptions(st, me.uid, foe.uid).find(o => o.x === 4).forecast;
+  const e = strike(st, me.uid, foe.uid);
+  assert.equal(foe.x, 6); assert.equal(e.slam.damage, 1); assert.equal(e.slam.became, 'worn');
+  assert.equal(20 - foe.hp, said.damage + said.extra, 'the badge said all of it');
+  assert.deepEqual(said.shove.crash, { into: 'hard', x: 7, y: 4 });
+  me.x = 5; me.actedAction = false;
+  assert.equal(strike(st, me.uid, foe.uid).slam.became, 'rubble');
+  assert.ok(!st.fullCover.has('7,4') && st.partialCover.has('7,4'), 'low cover now: it can be walked over and shot over');
+});
+
+check('a hammer needs one crash, and a body goes through a bench', () => {
+  const a = street('hammer', { full: [[6, 4]] });
+  assert.equal(strike(a.st, a.me.uid, a.foe.uid).slam.became, 'rubble');
+  const b = street('pipe', { low: [[6, 4]] });
+  assert.equal(strike(b.st, b.me.uid, b.foe.uid).slam.became, 'gone');
+  assert.equal(b.foe.x, 6, 'and lies where it stood');
+  assert.ok(!b.st.partialCover.has('6,4') && b.st.debris.has('6,4'));
+});
+
+check('shoved into somebody hurts both, and an ally is a cost the player is shown', () => {
+  const { st, me, foe } = street('pipe', { extra: [{ enemy: 'grunt_smoke', x: 7, y: 4 }] });
+  const other = st.units[2], was = other.hp;
+  strike(st, me.uid, foe.uid);
+  assert.equal(was - other.hp, 1);
+  assert.equal(st.log.filter(e => e.type === 'slam').length, 2);
+});
+
+check('Wallop does what it always said: 3 for what they are run into', () => {
+  const { st, me, foe } = street('flail', { full: [[6, 4]] });
+  const w = findAbility(ABILITIES, 'wallop');
+  me.abilities = ['wallop']; me.momentum = 3;
+  const said = previewAbility(st, me.uid, w).get(foe.uid);
+  assert.ok(useAbility(st, me.uid, 'wallop', foe.uid, ABILITIES).ok);
+  assert.equal(st.log.find(e => e.type === 'slam').damage, 3);
+  assert.equal(20 - foe.hp, said.damage + said.extra, 'and an armed skill shows it first');
+});
+
+check('a flail puts them down behind you, unless something hard is there', () => {
+  const a = street('flail');
+  assert.ok(strike(a.st, a.me.uid, a.foe.uid).knockback.thrown);
+  assert.deepEqual([a.foe.x, a.foe.y], [3, 4]);
+  const b = street('flail', { full: [[3, 4]] });
+  assert.ok(!strike(b.st, b.me.uid, b.foe.uid).knockback.thrown);
+  assert.equal(b.foe.x, 6);
+});
+
+check('a shot that cover spoiled wears that cover out, a shotgun twice as fast', () => {
+  for (const [gun, left] of [['handgun', true], ['shotgun', false]]) {
+    const { st, me, foe } = street(gun, { low: [[5, 4]], roll: 0.999 });
+    foe.x = 6;
+    strike(st, me.uid, foe.uid);
+    assert.equal(st.log.at(-1).type, 'chip');
+    assert.equal(st.partialCover.has('5,4'), left, gun);
+  }
+});
+
+check('asking what would happen breaks nothing', () => {
+  const { st, me, foe } = street('hammer', { full: [[6, 4]], low: [[3, 4]] });
+  const before = JSON.stringify([[...st.fullCover], [...st.partialCover], [...st.wear], [...st.rubble], [...st.debris]]);
+  previewAttack(st, me.uid, foe.uid); firingOptions(st, me.uid, foe.uid);
+  previewCommand(st, { type: 'attack', uid: me.uid, targetUid: foe.uid, from: { x: 4, y: 4 } });
+  assert.equal(JSON.stringify([[...st.fullCover], [...st.partialCover], [...st.wear], [...st.rubble], [...st.debris]]), before);
+});
+
+check('Piritori rules: nothing breaks and nobody is slammed', () => {
+  const { st, me, foe } = street('pipe', { full: [[6, 4]], rules: 'piritori-c11' });
+  const p = shovePath(st, me, foe, 2);
+  assert.equal(p.crash, null); assert.equal(p.moved, 0);
+});
+
+check('broken cover is made of the piece itself, and gets smaller each time', () => {
+  const { data, w, h } = readPng(path.join(ROOT, 'art-src/sprites/props/dumpster.png'));
+  const foot = inkBounds({ data, w, h }).y1 ?? h - 1;
+  const ink = d => { let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 127) n++; return n; };
+  const whole = ink(data), sizes = STAGES.map(s => ink(wreck(data, w, h, foot, 7, s).data));
+  assert.ok(whole * 1.02 > sizes[0] && sizes[0] > sizes[1] && sizes[1] > sizes[2] && sizes[2] > 40, `${whole} -> ${sizes}`);
+  assert.deepEqual(wreck(data, w, h, foot, 7, 'rubble').data, wreck(data, w, h, foot, 7, 'rubble').data, 'the same piece breaks the same way');
 });
 
 console.log(`\n${pass} checks passed`);

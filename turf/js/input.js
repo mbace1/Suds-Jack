@@ -4,14 +4,14 @@
 // in the same handlePoint(hit, x, y) — nothing downstream (combat.js) knows
 // or cares which input method was used, the same discipline hub/padkeys.js
 // uses to bridge a pad onto a game that never grew one.
-import { screenToGrid, toScreen, TILE_W, SPRITE_H } from './render.js?v=32';
+import { screenToGrid, toScreen, TILE_W, SPRITE_H } from './render.js?v=33';
 import {
   selectUnit, moveUnit, orderAttack, movableTiles, attackableTargets,
-  canUnitAct, endPlayerTurn, getUnit, useAbility, previewAttack, reloadUnit,
+  canUnitAct, endPlayerTurn, getUnit, useAbility, previewAttack, previewAbility, reloadUnit,
   firingOptions, attackFrom,
-} from './combat.js?v=23';
-import { abilityTargets, findAbility } from './abilities.js?v=5';
-import { key } from './grid.js?v=7';
+} from './combat.js?v=24';
+import { abilityTargets, findAbility } from './abilities.js?v=6';
+import { key } from './grid.js?v=8';
 import { watchPad } from '../../hub/pad.js?v=10';
 
 export function createInputHandler({
@@ -53,7 +53,7 @@ export function createInputHandler({
     // overlay rather than on hover: touch has no hover, and these have to
     // stay correct after a move (which changes cover AND momentum), so they
     // belong on the same refresh as the highlights they sit on top of.
-    state.forecasts = new Map();
+    state.forecasts = sel && armed ? previewAbility(state, sel.uid, findAbility(getAbilities(), armed)) : new Map();
     if (sel && !armed) {
       for (const uid of state.attackTiles) {
         const f = previewAttack(state, sel.uid, uid);

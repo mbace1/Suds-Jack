@@ -26,7 +26,7 @@
 
 // The feel spec (MST_PARITY §2.7). Pure and bare-node tested; this file is
 // only the clock that drives it.
-import { KILL, tierFor, addTrauma, decayTrauma, shakeAt, punchAt, PUNCH_MS } from './impact.js?v=2';
+import { KILL, TIERS, tierFor, addTrauma, decayTrauma, shakeAt, punchAt, PUNCH_MS } from './impact.js?v=2';
 import { walkPath, walkMs, alongPath, legsOf, SHOVE_MS, SETTLE } from './stage.js?v=1';
 import { frameAt, clipMs, CONTACT_MS } from './bodies.js?v=1';
 
@@ -298,6 +298,7 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
   const flashes = new Map();   // uid -> { startedAt, dur }
   const hurts = new Map();     // uid -> [{ at, was }]: health not yet lost on screen
   const busy = new Map();      // uid -> when it is free to start something else
+  const ghosts = new Map();    // tile -> [{ at, was }]: cover the rules broke and the eye has not
   const cues = [];             // { at, fn }: everything that waits for its moment
   const fx = [];               // { kind, gx, gy, dir, startedAt, dur }
   let pushAt = null;           // the tile a kill pushes the camera toward
@@ -335,14 +336,15 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
   const free = uid => Math.max(now(), busy.get(uid) || 0);
 
   // Draw a unit back at the start of `path` until `at`, then along it.
-  function glide(uid, path, at, dur) {
+  function glide(uid, path, at, dur, lift = 0) {
     if (path.length < 2) return;
     if (!tweens.has(uid)) tweens.set(uid, []);
-    tweens.get(uid).push({ path, at, dur });
+    tweens.get(uid).push({ path, at, dur, lift });
     start();
   }
 
-  function addFx(kind, gx, gy, dir, at, dur) { fx.push({ kind, gx, gy, dir, startedAt: at, dur }); }
+  function addFx(kind, gx, gy, dir, at, dur, n = 0) { fx.push({ kind, gx, gy, dir, startedAt: at, dur, n }); }
+  function ghost(k, at, was) { if (!ghosts.has(k)) ghosts.set(k, []); ghosts.get(k).push({ at, was }); }
   function sound(entry, name, at) { if (onSound) cue(at, () => { try { onSound(entry, name); } catch { /* never fatal */ } }); }
 
   // Reads whatever combat.js has appended since the last call and gives each
@@ -358,6 +360,7 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
       const foe = nearestFoe(state.units, u);
       if (foe) stance.set(u.uid, facingFor(foe.x - u.x, foe.y - u.y));
     }
+    let last = null;    // when the latest blow landed, and when what it shoved stops
     let swing = null;   // the last blow, so a Cleave is one swing and not three
     for (; cursor < log.length; cursor++) {
       const e = log[cursor];
@@ -415,19 +418,43 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
         swing.at.add(e.targetUid);
         // A body that dies in the fire it was shoved into was not killed by
         // the shove: that death is the hazard entry's, one beat later.
-        const killed = e.killed && !(e.hazard && e.hazard.killed);
+        const killed = e.killed && !(e.hazard && e.hazard.killed) && !(e.slam && e.slam.killed);
         const tier = tierFor({ hit: e.hit, killed, damage: e.damage, maxHp: t.maxHp });
         const shoved = !!(e.hit && e.knockback && e.knockback.moved);
         if (e.hit) hurt(t, e.damage, contact);
         blow(e, { a, t, killed, tier, shoved, ranged, contact, toward });
+        last = { contact, crash: contact + (shoved ? SHOVE_MS * 0.8 : 45) };
         if (shoved) {
           const end = { x: t.x, y: t.y }, n = e.knockback.moved;
-          glide(t.uid, [{ x: end.x - e.knockback.dx * n, y: end.y - e.knockback.dy * n }, end], contact, SHOVE_MS);
+          glide(t.uid, [{ x: end.x - e.knockback.dx * n, y: end.y - e.knockback.dy * n }, end], contact, SHOVE_MS, e.knockback.thrown ? 20 : 0);
           addFx('dust', end.x, end.y, 1, contact + SHOVE_MS * 0.7, 300);
         }
         lastPos.set(t.uid, { x: t.x, y: t.y });
         busy.set(e.attackerUid, contact + SETTLE.attacker);
         busy.set(e.targetUid, contact + (killed ? SETTLE.fallen : shoved ? SHOVE_MS : SETTLE.target));
+      } else if (e.type === 'slam') {
+        // A shoved body meeting something solid: the thing goes when they
+        // reach it, and both ends of it are felt then.
+        const u = state.units.find(x => x.uid === e.uid), at = last ? last.crash : free(e.uid);
+        if (!u) continue;
+        const broke = e.became === 'gone' || e.became === 'rubble', k = `${e.x},${e.y}`;
+        hurt(u, e.damage, at);
+        if (e.was) { ghost(k, at, e.was); addFx('chunks', e.x, e.y, 1, at, broke ? 460 : 300, broke ? 16 : 6); }
+        if (broke) addFx('dust', e.x, e.y, 1, at, 360);
+        if (!e.struck) sound(e, e.into === 'body' ? 'thud' : broke ? 'crash' : 'chip', at);
+        if (e.killed) sound(e, 'down', at + 60);
+        cue(at, () => {
+          flashes.set(u.uid, { startedAt: at, dur: FLASH_MS });
+          if (e.killed || e.struck) schedule(u, e.killed ? 'death' : 'hit', null, at);
+          floats.push({ gx: u.x + 0.75, gy: u.y + 0.75, text: `+${e.damage}`, kind: e.killed ? 'kill' : 'dmg', startedAt: at + 90, dur: FLOAT_MS });
+          if (!e.struck || e.killed) jolt(e.killed ? KILL : broke ? TIERS[2] : TIERS[1], { x: e.x, y: e.y });
+        });
+        busy.set(e.uid, Math.max(free(e.uid), at + (e.killed ? SETTLE.fallen : SETTLE.target)));
+      } else if (e.type === 'chip') {
+        const at = (last ? last.contact : now()) + 50, broke = e.became !== 'worn';
+        ghost(`${e.x},${e.y}`, at, e.was);
+        addFx('chunks', e.x, e.y, 1, at, broke ? 460 : 280, broke ? 14 : 5);
+        sound(e, broke ? 'crash' : 'chip', at);
       } else if (e.type === 'pickup') {
         sound(e, 'pickup', free(e.uid));
       }
@@ -535,6 +562,10 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
       const left = list.filter(h => t < h.at);
       if (left.length) hurts.set(uid, left); else hurts.delete(uid);
     }
+    for (const [k, list] of ghosts) {
+      const left = list.filter(h => t < h.at);
+      if (left.length) { ghosts.set(k, left); animating = true; } else ghosts.delete(k);
+    }
     for (const [uid, fl] of flashes) {
       if (t - fl.startedAt >= fl.dur) flashes.delete(uid); else animating = true;
     }
@@ -570,7 +601,7 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
 
   function reset() {
     cursor = 0;
-    for (const m of [live, stance, lastPos, lastHp, tweens, flashes, hurts, busy]) m.clear();
+    for (const m of [live, stance, lastPos, lastHp, tweens, flashes, hurts, busy, ghosts]) m.clear();
     floats.length = cues.length = fx.length = 0;
   }
 
@@ -638,13 +669,14 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
       const list = tweens.get(unit.uid);
       if (!list) return null;
       const t = now();
-      let gx = 0, gy = 0;
+      let gx = 0, gy = 0, lift = 0;
       for (const tw of list) {
         const k = Math.min(1, Math.max(0, (t - tw.at) / tw.dur)), end = tw.path[tw.path.length - 1];
         const p = alongPath(tw.path, tw.dur === SHOVE_MS ? easeOut(k) : k);
         gx += p.x - end.x; gy += p.y - end.y;
+        if (tw.lift && k > 0 && k < 1) lift += Math.sin(easeOut(k) * Math.PI) * tw.lift;
       }
-      return { gx, gy };
+      return { gx, gy, lift };
     },
     // The transform to draw this unit under — see postureFor's header. Idle
     // gets a breath here rather than inside postureFor because the phase is
@@ -666,6 +698,11 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
     hpFor(unit) {
       const t = now(), next = (hurts.get(unit.uid) || []).find(h => t < h.at);
       return next ? next.was : unit.hp;
+    },
+    // How a piece of cover should still look, or null for as the rules have it.
+    coverWas(k) {
+      const t = now(), next = (ghosts.get(k) || []).find(h => t < h.at);
+      return next ? next.was : null;
     },
     effects() {
       const t = now();

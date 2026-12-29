@@ -1,5 +1,5 @@
 {
-  "_comment": "range/hp in tiles. hitChance 1 = deterministic (melee). knockback = tiles pushed along the attack line; 0 = none. Referenced by id from units.json and enemies.json \u2014 see GDD \u00a75, pipeline \u00a73. `mag` is the magazine, RANGED ONLY: firing spends a shot and reloading IS your action for the turn (MST's rhythm). A knife does not run out, and that reliability is exactly what melee trades its range for \u2014 giving every weapon a magazine would have taken the one advantage melee has.",
+  "_comment": "HOW A WEAPON MOVES PEOPLE (v48): a pipe shoves two tiles and a bat one; `throws` (flail) puts them down on your far side; `smashes` (hammer) takes hard cover to rubble in one crash; `chews` is how many knocks a shot spoiled by cover does to that cover. range/hp in tiles. hitChance 1 = deterministic (melee). knockback = tiles pushed along the attack line; 0 = none. Referenced by id from units.json and enemies.json \u2014 see GDD \u00a75, pipeline \u00a73. `mag` is the magazine, RANGED ONLY: firing spends a shot and reloading IS your action for the turn (MST's rhythm). A knife does not run out, and that reliability is exactly what melee trades its range for \u2014 giving every weapon a magazine would have taken the one advantage melee has.",
   "weapons": [
     {
       "id": "knife",
@@ -51,6 +51,7 @@
     {
       "id": "shotgun",
       "name": "Shotgun",
+      "chews": 2,
       "archetype": "ranged",
       "range": 2,
       "damage": 4,
@@ -61,6 +62,7 @@
     {
       "id": "hammer",
       "name": "Hammer",
+      "smashes": true,
       "archetype": "melee",
       "range": 1,
       "damage": 5,
@@ -79,6 +81,7 @@
     {
       "id": "flail",
       "name": "Flail",
+      "throws": true,
       "archetype": "melee",
       "range": 1,
       "damage": 3,

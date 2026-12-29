@@ -4,12 +4,13 @@
 // everything here is a one-way projection of that state onto an isometric
 // diamond grid, never fed back into it.
 import { PAL } from './palette.js?v=14';
-import { key } from './grid.js?v=7';
+import { key } from './grid.js?v=8';
 import { magOf, roundsLeft } from './ammo.js?v=3';
-import { incomingArrivals, incomingThreats } from './combat.js?v=23';
+import { incomingArrivals, incomingThreats } from './combat.js?v=24';
 import { drawStandee, footprint } from './standee.js?v=3';
 import { mstCut } from './mstcut.js?v=2';
 import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND } from './bodies.js?v=1';
+import { wreck, rim, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=1';
 import { MST_ART, MST_PROPS } from './mstart.js?v=1';
 
 export const TILE_W = 32, TILE_H = 16, UNIT_H = 18;
@@ -300,30 +301,34 @@ const HAZ = {
   glass: { fill: 'rgba(150,180,196,0.16)', edge: 'rgba(190,220,235,0.55)' },
   stairwell: { fill: 'rgba(4,5,7,0.86)', edge: 'rgba(120,128,140,0.8)' },
 };
+// Held frames, not a smooth wave: the figures are drawn on twos and threes and
+// the fire beside them should be too. Still under reduced motion.
+const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const beatNow = ms => (STILL ? 0 : Math.floor(performance.now() / ms));
+const hazardList = hazards => [...(hazards || [])].map(([k, h]) => { const [x, y] = k.split(',').map(Number); return { x, y, id: h.id, seed: tileSeed(x, y) }; });
 function drawHazards(g, layout, hazards) {
-  if (!hazards) return;
-  for (const [k, h] of hazards) {
-    const [gx, gy] = k.split(',').map(Number);
-    const { x, y } = toScreen(layout, gx, gy);
+  for (const h of hazardList(hazards)) {
+    const { x, y } = toScreen(layout, h.x, h.y);
     const s = HAZ[h.id] || HAZ.glass;
-    g.diamond(x, y, TILE_W - 2, TILE_H - 1, s.fill, s.edge, 1);
-    if (h.id === 'fire') {
-      // Three tongues of flame, tallest in the middle — a static shape that
-      // still reads as fire because the silhouette is what carries it.
-      for (const [dx, hgt] of [[-5, 5], [0, 9], [5, 6]]) {
-        g.line(x + dx, y + 2, x + dx - 1, y + 2 - hgt, s.edge, null, 2);
-        g.line(x + dx - 1, y + 2 - hgt, x + dx + 2, y + 2 - hgt * 0.55, s.edge, null, 1.5);
-      }
-    } else if (h.id === 'glass') {
-      for (const [dx, dy] of [[-6, 1], [-1, -2], [4, 2], [7, -1], [1, 3]]) {
-        g.p(x + dx, y + dy, 2, 1, s.edge);
-      }
-    } else if (h.id === 'stairwell') {
-      // A smaller diamond inside the hole reads as depth — the step you can
-      // see before the dark takes over.
-      g.diamond(x, y + 2, TILE_W * 0.55, TILE_H * 0.5, 'rgba(0,0,0,0.9)', 'rgba(90,98,110,0.5)', 1);
-    }
+    if (h.id === 'fire') drawScorch(g.ctx, x, y);
+    if (h.id === 'stairwell') drawStairs(g.ctx, x, y, TILE_W - 2, TILE_H - 1);
+    g.diamond(x, y, TILE_W - 2, TILE_H - 1, h.id === 'stairwell' ? null : s.fill, s.edge, 1);
+    if (h.id === 'glass') drawGlass(g.ctx, x, y, h.seed, beatNow(420));
   }
+}
+// The part of a hazard that stands up, sorted in with the bodies: flames behind
+// and in front of whoever is in them, and the rail round the stairs.
+function hazardDrawables(g, layout, hazards) {
+  const out = [];
+  for (const h of hazardList(hazards)) {
+    const { x, y } = toScreen(layout, h.x, h.y), depth = h.x + h.y;
+    if (h.id === 'fire') {
+      const beat = beatNow(110), seed = (h.seed >>> 0) % 97;
+      out.push({ depth: depth - 0.2, draw: () => drawFlames(g.ctx, x, y, seed, beat, false) });
+      out.push({ depth: depth + 0.2, draw: () => drawFlames(g.ctx, x, y, seed + 5, beat, true) });
+    } else if (h.id === 'stairwell') out.push({ depth: depth - 0.4, draw: () => drawRail(g.ctx, x, y, TILE_W - 2, TILE_H - 1) });
+  }
+  return out;
 }
 
 function rgba([r, g, b, a]) { return `rgba(${r},${g},${b},${a})`; }
@@ -507,13 +512,17 @@ function ctxStroke(g, x0, y0, x1, y1, c) { g.line(x0, y0, x1, y1, c); }
 // drawn the car at less than half the size props.json says it is, while the
 // hydrant came out right. Same trap drawUnitSprite already pays for with the
 // character plates, and the same one-time scan answers it.
-function drawProp(g, layout, gx, gy, tall, art) {
+function drawProp(g, layout, gx, gy, tall, art, stage = null) {
   const { x, y } = toScreen(layout, gx, gy);
   const entry = getImageEntry(`art-src/sprites/props/${art}.png`);
   if (!entry.loaded) { drawPropFallback(g, layout, gx, gy, tall); return; }
   const targetH = PROP_H[art] || (tall ? 26 : 18);
-  const cut = figureLook !== 'mst' ? null
+  // v48: `figureLook !== 'mst'` here left every prop uncut from the day the
+  // moving look became the default, a soft photograph beside pixel people.
+  const cut = !pixelLook() && !stage ? null
     : authoredFor(`${art}.png`, MST_PROPS) || mstCutAt(entry, Math.max(6, Math.round(targetH * MST_DENSITY)), 0.28);
+  if (stage && cut) { drawWreck(g, cut, x, y, targetH, tileSeed(gx, gy), stage); return; }
+  if (stage === 'debris') return;
   const e = cut || entry;
   const { img, inkTop, inkBottom, inkLeft, inkRight } = e;
   const scale = targetH / (inkBottom - inkTop + 1);
@@ -531,6 +540,65 @@ function drawProp(g, layout, gx, gy, tall, art) {
   if (e.pixel) g.ctx.imageSmoothingEnabled = false;
   g.ctx.drawImage(img, x - inkCx, drawY, w, h);
   g.ctx.imageSmoothingEnabled = smooth;
+}
+
+// A battered piece, on the same grid and the same ground line as the whole one.
+function drawWreck(g, cut, x, y, targetH, seed, stage) {
+  cut.wrecks = cut.wrecks || new Map();
+  const id = `${stage}|${seed}`;
+  let w = cut.wrecks.get(id);
+  if (!w) {
+    const { img } = cut, c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const cx = c.getContext('2d'); cx.drawImage(img, 0, 0);
+    const made = wreck(cx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, cut.inkBottom, seed, stage);
+    c.width = made.w; c.height = made.h;
+    c.getContext('2d').putImageData(new ImageData(made.data, made.w, made.h), 0, 0);
+    w = { img: c, ...made };
+    cut.wrecks.set(id, w);
+  }
+  const scale = targetH / (cut.inkBottom - cut.inkTop + 1), smooth = g.ctx.imageSmoothingEnabled;
+  if (stage !== 'debris') g.diamond(x, y, TILE_W * 0.66, TILE_H * 0.66, 'rgba(0,0,0,0.3)', null);
+  g.ctx.imageSmoothingEnabled = false;
+  g.ctx.drawImage(w.img, x - ((cut.inkLeft + cut.inkRight + 1) / 2 + SPILL) * scale, y - cut.inkBottom * scale, w.w * scale, w.h * scale);
+  g.ctx.imageSmoothingEnabled = smooth;
+}
+
+// WHICH PROP STANDS WHERE, settled once per fight. It used to be worked out
+// from the tiles that had cover at that moment, so breaking one bench would
+// have turned three others into something else.
+const streets = new WeakMap();
+export function streetOf(state) {
+  let m = streets.get(state);
+  if (!m) {
+    streets.set(state, m = new Map());
+    for (const [set, pool] of [[state.fullCover, FULL_PROPS], [state.partialCover, PARTIAL_PROPS]]) {
+      const tiles = [...set].map(k => { const [x, y] = k.split(',').map(Number); return { x, y }; });
+      assignPropArt(tiles, pool).forEach((art, i) => m.set(`${tiles[i].x},${tiles[i].y}`, { ...tiles[i], art }));
+    }
+  }
+  // Something put down since: the Barricade skill, and it is a barrier. On the
+  // site of something broken it replaces the wreck.
+  for (const k of state.partialCover) {
+    const had = m.get(k);
+    if (had && !had.gone) continue;
+    const [x, y] = k.split(',').map(Number);
+    m.set(k, { x, y, art: 'barrier' });
+  }
+  for (const [k, p] of m) p.gone = !state.fullCover.has(k) && !state.partialCover.has(k);
+  return m;
+}
+
+// Every piece as it should look THIS frame: the rules have already broken it,
+// but the board shows it whole until the blow lands (anim.coverWas).
+function coverNow(state, anim) {
+  const out = [];
+  for (const [k, p] of streetOf(state)) {
+    const was = anim && anim.coverWas ? anim.coverWas(k) : null;
+    const v = was || { hard: state.fullCover.has(k), low: state.partialCover.has(k), rubble: !!state.rubble?.has(k), wear: state.wear?.get(k) || 0 };
+    out.push({ ...p, tall: v.hard, stage: !v.hard && !v.low ? 'debris' : v.rubble ? 'rubble' : v.wear ? 'worn' : null });
+  }
+  return out;
 }
 
 // Owner direction, 2026-08-31: "start replacing player characters with
@@ -594,7 +662,7 @@ function drawUnit(g, layout, unit, isSelected, anim) {
   const frame = anim ? anim.spriteFor(unit) : null;
   if (frame && frame.body) {
     const sheet = getImageEntry(`art-src/sprites/bodies/${frame.body}.png`);
-    if (sheet.loaded) { drawBody(g, sheet, frame, x, feetY, anim.flashFor(unit)); return drawPlate(g, unit, anim, x, feetY - SPRITE_H); }
+    if (sheet.loaded) { drawBody(g, litSheet(sheet, unit.faction), frame, x, feetY - (off && off.lift || 0), anim.flashFor(unit)); return drawPlate(g, unit, anim, x, feetY - SPRITE_H); }
   }
   const src = frame && !frame.body ? frame.src : unit.sprite;
   let entry = src ? getImageEntry(src) : null;
@@ -728,6 +796,22 @@ function drawPlate(g, unit, anim, x, topY) {
     }
   }
 }
+// The sheet with its side's light round every drawing (street.js's rim).
+const RIM = { player: [150, 214, 240, 150], enemy: [240, 146, 104, 150] };
+function litSheet(sheet, faction) {
+  const colour = RIM[faction];
+  if (!colour) return sheet;
+  sheet.lit = sheet.lit || {};
+  if (sheet.lit[faction]) return sheet.lit[faction];
+  const c = document.createElement('canvas');
+  c.width = sheet.img.naturalWidth; c.height = sheet.img.naturalHeight;
+  const cx = c.getContext('2d'); cx.drawImage(sheet.img, 0, 0);
+  const d = cx.getImageData(0, 0, c.width, c.height);
+  rim(d.data, c.width, c.height, CELL_W, CELL_H, colour);
+  cx.putImageData(d, 0, 0);
+  return (sheet.lit[faction] = { img: c });
+}
+
 // One drawing of an animated fighter, set down by its feet on the board's real
 // pixels: a sprite resting between two pixels shimmers as it walks.
 function drawBody(g, sheet, frame, x, feetY, flash) {
@@ -963,6 +1047,9 @@ function drawAimTiles(g, layout, state) {
 // markings belong on the ground and the numbers do not: a screenshot showed
 // the second option's label sitting behind the very operator being asked to
 // move, which is the one thing a position chooser must never hide.
+// The blow and what the shove adds, kept apart: "1+1" says why it is not 1.
+const harmOf = f => (f.shots > 1 ? `${f.damage}x${f.shots}` : f.extra ? `${f.damage}+${f.extra}` : `${f.damage}`);
+
 function drawAimLabels(g, layout, state) {
   const tiles = state.aimTiles;
   if (!tiles || !tiles.length) return;
@@ -970,7 +1057,7 @@ function drawAimLabels(g, layout, state) {
     const p = toScreen(layout, t.x, t.y);
     const best = i === 0;
     const f = t.forecast;
-    const label = f.lethal ? `${Math.round(f.chance * 100)}% KILL` : `${Math.round(f.chance * 100)}% · ${f.damage}`;
+    const label = f.lethal ? `${Math.round(f.chance * 100)}% KILL` : `${Math.round(f.chance * 100)}% · ${harmOf(f)}`;
     g.ctx.save();
     g.ctx.font = `bold ${best ? 9 : 8}px monospace`;
     g.ctx.textAlign = 'center';
@@ -990,7 +1077,7 @@ function drawForecasts(g, layout, state) {
   const fc = state.forecasts;
   // Suppressed while aiming: the board is asking ONE question then, and the
   // other rivals' badges are answers to a different one.
-  if (!fc || !fc.size || state.armedAbility || state.aimUid) return;
+  if (!fc || !fc.size || state.aimUid) return;
   for (const [uid, f] of fc) {
     const u = state.units.find(x => x.uid === uid);
     if (!u || u.hp <= 0) continue;
@@ -1000,7 +1087,7 @@ function drawForecasts(g, layout, state) {
     // "70% · 4" — odds then damage, the two numbers a decision needs. A
     // lethal shot says so in words, because arithmetic against a health bar
     // is exactly the work the player should not be doing.
-    const label = f.lethal ? `${pct}% KILL` : `${pct}% · ${f.damage}`;
+    const label = f.lethal ? `${pct}% KILL` : `${pct}% · ${harmOf(f)}`;
     g.ctx.save();
     g.ctx.font = 'bold 8px monospace';
     g.ctx.textAlign = 'center';
@@ -1085,8 +1172,9 @@ function drawTelegraph(g, layout, state) {
         const dash = enemy.weapon.archetype === 'melee' ? [1, 1] : enemy.weapon.range <= 2 ? [3, 1] : [2, 2];
         g.line(at.x, at.y - UNIT_H * 0.4, tp.x, tp.y - UNIT_H * 0.3, PAL.TELEGRAPH, dash, 2);
         g.diamond(tp.x, tp.y, TILE_W - 6, TILE_H - 3, null, PAL.TELEGRAPH, 2);
-        // a small tick above the target marker: this hit also shoves you
-        if (enemy.weapon.knockback > 0) g.p(tp.x - 1, tp.y - TILE_H * 0.9, 2, 2, PAL.TELEGRAPH);
+        // Where it sends you, off the rival's own preview.
+        const blow = (intent.preview || []).find(e => e.type === 'attack' && e.attackerUid === uid);
+        drawShove(g, layout, blow && blow.forecast.shove, PAL.TELEGRAPH);
       }
       weaponGlyph(g, at.x, at.y - UNIT_H - 7, enemy.weapon);
     } else if (intent.type === 'reload') {
@@ -1219,16 +1307,11 @@ export function render(canvas, state, layout, anim = null) {
   // ground the unit is standing on, not painted across its chest.
   drawSpotlight(g, layout, state);
 
-  const fullTiles = [...state.fullCover].map(k => { const [x, y] = k.split(',').map(Number); return { x, y }; });
-  const partialTiles = [...state.partialCover].map(k => { const [x, y] = k.split(',').map(Number); return { x, y }; });
-  const fullArt = assignPropArt(fullTiles, FULL_PROPS);
-  const partialArt = assignPropArt(partialTiles, PARTIAL_PROPS);
-  const props = [
-    ...fullTiles.map((t, i) => ({ x: t.x, y: t.y, depth: t.x + t.y, tall: true, art: fullArt[i] })),
-    ...partialTiles.map((t, i) => ({ x: t.x, y: t.y, depth: t.x + t.y, tall: false, art: partialArt[i] })),
-  ];
+  const props = coverNow(state, anim);
+  for (const p of props) if (p.stage === 'debris') drawProp(g, layout, p.x, p.y, false, p.art, 'debris');
   const drawables = [
-    ...props.map(p => ({ depth: p.depth, draw: () => drawProp(g, layout, p.x, p.y, p.tall, p.art) })),
+    ...props.filter(p => p.stage !== 'debris').map(p => ({ depth: p.x + p.y, draw: () => drawProp(g, layout, p.x, p.y, p.tall, p.art, p.stage) })),
+    ...hazardDrawables(g, layout, state.hazards),
     ...(state.drops || []).map(d => ({ depth: d.x + d.y, draw: () => drawDrop(g, layout, d, state.weaponDefs) })),
     // A unit at hp 0 keeps drawing for as long as its death clip is playing —
     // filtered on hp alone the corpse vanishes on the very frame the clip
@@ -1240,10 +1323,11 @@ export function render(canvas, state, layout, anim = null) {
     })),
   ].sort((a, b) => a.depth - b.depth);
   for (const d of drawables) d.draw();
-  if (anim) for (const f of anim.effects()) drawEffect(g, layout, f);
+  if (anim) for (const f of anim.effects()) drawEffect(g, layout, f, state);
 
   if (state.turn === 'player') {
     drawTelegraph(g, layout, state);
+    drawShoves(g, layout, state);
     drawThreatBadges(g, layout, state, incomingThreats(state));
     drawForecasts(g, layout, state);
     drawAimLabels(g, layout, state);
@@ -1266,7 +1350,59 @@ const FX = {
   muzzle: ['......w....', '..yyyyw....', 'wwyyyyyyyww', '..yyyyw....', '......w....'],
 };
 const FX_INK = { w: '#fffbe8', y: '#ffd27a', o: '#ff8a3c' };
-function drawEffect(g, layout, f) {
+// Bits of the thing that broke, thrown out and down. They land and stay down.
+function drawChunks(g, layout, f, state) {
+  const { x, y } = toScreen(layout, f.gx, f.gy), p = streetOf(state).get(`${f.gx},${f.gy}`);
+  const entry = p && imageCache.get(`art-src/sprites/props/${p.art}.png`), rnd = dice(tileSeed(f.gx, f.gy) + 7);
+  const inks = entry && entry.loaded ? chunkInks(entry) : ['#8a8f97', '#5a5f68'];
+  for (let i = 0; i < f.n; i++) {
+    const a = rnd() * Math.PI * 2, d = 8 + rnd() * 16, up = 10 + rnd() * 16, s = rnd() < 0.4 ? 2 : 1.5, land = Math.min(1, f.k * (1.1 + rnd() * 0.5));
+    if (f.k > 0.75 && i % 2) continue;
+    const cx = x + Math.cos(a) * d * land, cy = y + Math.sin(a) * d * 0.5 * land - 6 * (1 - land) - up * 4 * land * (1 - land);
+    g.ctx.fillStyle = PAL.INK; g.ctx.fillRect(Math.round(cx * 2) / 2 - 0.5, Math.round(cy * 2) / 2 - 0.5, s + 1, s + 1);
+    g.ctx.fillStyle = inks[i % inks.length]; g.ctx.fillRect(Math.round(cx * 2) / 2, Math.round(cy * 2) / 2, s, s);
+  }
+}
+function chunkInks(entry) {
+  if (entry.inks) return entry.inks;
+  const c = document.createElement('canvas'); c.width = 8; c.height = 8;
+  const cx = c.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(entry.img, entry.inkLeft, entry.inkTop, entry.inkRight - entry.inkLeft + 1, entry.inkBottom - entry.inkTop + 1, 0, 0, 8, 8);
+  const d = cx.getImageData(0, 0, 8, 8).data, out = [];
+  for (let i = 0; i < 64; i += 5) if (d[i * 4 + 3] > 200) out.push(`rgb(${d[i * 4]},${d[i * 4 + 1]},${d[i * 4 + 2]})`);
+  return (entry.inks = out.length ? out : ['#8a8f97']);
+}
+
+// WHERE THE SHOVE PUTS THEM (v48). An arrow from the body to where it will lie,
+// arced when it is thrown over somebody, and a burst on whatever it hits.
+function drawShove(g, layout, shove, ink) {
+  if (!shove) return;
+  const a = toScreen(layout, shove.from.x, shove.from.y), b = toScreen(layout, shove.to.x, shove.to.y), c = g.ctx;
+  const hit = shove.crash && toScreen(layout, shove.crash.x, shove.crash.y);
+  const end = hit && shove.crash.into !== 'low' ? { x: (b.x + hit.x) / 2, y: (b.y + hit.y) / 2 } : b;
+  if (end.x !== a.x || end.y !== a.y) {
+    const mid = { x: (a.x + end.x) / 2, y: (a.y + end.y) / 2 - (shove.thrown ? 26 : 0) };
+    const ux = end.x - mid.x, uy = end.y - mid.y, l = Math.hypot(ux, uy) || 1, dx = ux / l, dy = uy / l;
+    for (const [col, lw] of [[PAL.INK, 4.5], [ink, 2]]) {
+      c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(mid.x, mid.y, end.x, end.y); c.stroke();
+      c.beginPath(); c.moveTo(end.x - dx * 6 - dy * 4, end.y - dy * 6 + dx * 4); c.lineTo(end.x, end.y); c.lineTo(end.x - dx * 6 + dy * 4, end.y - dy * 6 - dx * 4); c.stroke();
+    }
+    c.lineCap = 'butt'; c.lineJoin = 'miter';
+  }
+  if (hit) FX.burst.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== '.') { c.fillStyle = ch === 'w' ? '#fffbe8' : ink; c.fillRect(end.x + (x - 5.5), end.y + (y - 5), 1, 1); }
+  }));
+}
+// The selected fighter's own shoves: the position being weighed, or every
+// target within reach.
+function drawShoves(g, layout, state) {
+  if (state.aimTiles && state.aimTiles.length) return drawShove(g, layout, state.aimTiles[0].forecast.shove, PAL.AIM_BEST);
+  for (const f of (state.forecasts || new Map()).values()) drawShove(g, layout, f.shove, PAL.ATTACK_HI_EDGE);
+}
+
+function drawEffect(g, layout, f, state) {
+  if (f.kind === 'chunks') return drawChunks(g, layout, f, state);
   const at = toScreen(layout, f.gx, f.gy), c = g.ctx;
   if (f.kind === 'dust') {
     const n = f.k < 0.5 ? 2 : 1;

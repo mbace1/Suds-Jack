@@ -18,6 +18,38 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v48 — the street breaks
+
+**Cover does not last, and a shove runs people into things.**
+
+- **Run somebody into something solid** and it costs them 1 on top of the blow.
+  A skip or a crate takes two of those and comes down to low rubble. A bench or
+  a bin goes at once, with them on top of it. Run them into somebody else and
+  both are hurt, your own people included.
+- **A shot that cover spoils wears that cover out.** Two and it is gone; a
+  shotgun does it in one.
+- **Weapons move people differently.** A pipe shoves two tiles. A hammer brings
+  hard cover down in one crash. A flail throws them over to your far side.
+- **Wallop does what it says.** "Hurts whatever it collides with, for 3" has been
+  on the card since v29 and nothing ever did it.
+- **You see it first.** An arrow shows where they will lie and what they will
+  hit, the badge reads `90% · 3+1`, KILL means dead at the end of all of it, and
+  the warning over your own people counts what a rival's shove does to them.
+  **Picking a skill now shows its odds**, which it never did.
+
+**The picture.** A line of light round everybody, cool for yours and warm for
+theirs. Fire that burns, stairs that go down, glass that catches the light.
+Cover breaks into pieces of its own drawing (`js/street.js`), when the blow
+lands and not before. Props are on the same pixels as the people again: they had
+been drawn soft since v46, when the moving look became the default.
+
+**The numbers.** The balance gate read The Yard at 68%, and that was one lucky
+layout: move the crew one tile and the same bot won 3%. There is almost no dice
+in that fight, so it plays out one way. The gate now judges every fight over the
+starts around its start as well. The Yard was far too hard by that measure, so
+Reed, Vex and Knuckle have 3 more health, and Spike and Chain have 1 less: it
+reads 50%. No other fight needed a change.
+
 ## v47 — The Yard first
 
 The Yard opens the run. It is the fight where everybody walks, strikes and falls

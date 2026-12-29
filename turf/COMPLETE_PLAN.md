@@ -112,7 +112,7 @@ until you have.
 - **Done when you say it feels good. If it does not, stop here** and give
   TURF's rules to Piritori instead.
 
-**2. The street breaks.** Bins burst, benches splinter, cover wears out. A body
+**2. The street breaks.** *(In since v48.)* Bins burst, benches splinter, cover wears out. A body
 shoved into a thing breaks it. Weapons differ in *how they move people*, not
 only in damage.
 
@@ -141,7 +141,7 @@ Its list already asks for these, and TURF has built and measured them:
 | Piritori's list | From TURF |
 |---|---|
 | #24 rivals who arrive late | Splitting the same group over time made the hardest fight fairer (27% to 32% won). *Adding* late rivals took it to 0% |
-| #25 push somebody, break cover | Shoves and deadly tiles work today. Breaking cover comes with step 2 |
+| #25 push somebody, break cover | Shoves and deadly tiles work today. Breaking cover is in since v48 |
 | #9 careful fighting should pay | Momentum pays for moving. It is a proposal in A.2, waiting for an answer |
 
 ## Questions for the owner

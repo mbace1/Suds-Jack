@@ -7,23 +7,23 @@ import {
   createEncounterState, getUnit, canUnitAct, stepEnemyPhase, peekEnemyQueue, moveUnit, orderAttack, useAbility,
   skillOffer, learnSkill, incomingArrivals, pendingArrivals, incomingThreats,
   awardXp, xpToNext, applyTrinkets,
-} from './combat.js?v=23';
+} from './combat.js?v=24';
 import { computeLayout, render, toScreen, SUPERSAMPLE, TILE_W, TILE_H, SPRITE_H,
-  setFigureLook, getFigureLook, FIGURE_LOOKS } from './render.js?v=32';
+  setFigureLook, getFigureLook, FIGURE_LOOKS } from './render.js?v=33';
 import { createCamera, MIN_TILE_W } from './camera.js?v=5';
-import { createInputHandler } from './input.js?v=24';
-import { createAnimator } from './anim.js?v=13';
+import { createInputHandler } from './input.js?v=25';
+import { createAnimator } from './anim.js?v=14';
 import { BODY_SHEETS } from './bodies.js?v=1';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
-import { abilitiesFor, canAfford, whyNot, weaponSuits } from './abilities.js?v=5';
-import { autoTurn } from './autoplay.js?v=10';
+import { abilitiesFor, canAfford, whyNot, weaponSuits } from './abilities.js?v=6';
+import { autoTurn } from './autoplay.js?v=11';
 import { PLATES } from './plates.js?v=1';
 import { layersFor, tierFor } from './impact.js?v=2';
 // What a PERSON did, as opposed to what a bot did — a reader like anim.js, and
 // local-only. See the header in playlog.js for the four questions it answers.
 import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
-import { audio } from './audio.js?v=2';
+import { audio } from './audio.js?v=3';
 import { watchPad } from '../../hub/pad.js?v=10';
 
 const $ = id => document.getElementById(id);
@@ -43,7 +43,7 @@ const levelUpsEl = $('levelUps');
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v47';
+const VERSION = 'v48';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 // The figures' look (render.js FIGURE_LOOKS). `?figures=painted` overrides for
@@ -623,6 +623,25 @@ bindActivation(controls.mute, () => {
 applyMute();
 bindActivation(controls.auto, () => { play.used('auto'); setAuto(!autoOn); });
 
+// The target button says where the blow sends them, in two or three words.
+function shoveWord(f) {
+  const s = f.shove;
+  if (!s) return '';
+  if (s.crash) return s.crash.into === 'body' ? ' · into somebody' : ' · into cover';
+  return s.thrown ? ' · thrown over' : '';
+}
+
+// What a shove ran them into, and what became of it.
+function slamText(state, slam) {
+  const c = slam.into === 'body' && state.units.find(u => u.hp >= 0 && u.uid !== slam.uid && u.x === slam.x && u.y === slam.y);
+  const what = slam.into === 'body' ? (c ? c.name : 'somebody') : 'the cover';
+  const after = slam.became === 'gone' ? ' It breaks.' : slam.became === 'rubble' ? ' It comes down.' : '';
+  return ` Slammed into ${what} for ${slam.damage} more${slam.killed ? ': down' : ''}.${after}`;
+}
+
+// The whole cost of an attack: the blow and what the shove does on top.
+const harm = f => (f.shots || 1) * f.damage + (f.extra || 0);
+
 function attackText(state, attackerName, evt) {
   const target = getUnit(state, evt.targetUid);
   const who = target ? target.name : 'the target';
@@ -634,7 +653,9 @@ function attackText(state, attackerName, evt) {
       const w = state.weaponDefs.find(x => x.id === evt.dropped.weaponId);
       if (w) s += ` Drops a ${w.name}.`;
     }
-  } else if (evt.knockback && evt.knockback.moved) s += ' Knocked back.';
+  } else if (evt.knockback && evt.knockback.thrown) s += ' Thrown over.';
+  else if (evt.knockback && evt.knockback.moved && !evt.slam) s += ' Knocked back.';
+  if (evt.slam) s += slamText(state, evt.slam);
   // A shove that ends in a stairwell reads as a kill with no damage behind
   // it, so the line has to say what actually did the killing.
   if (evt.hazard) s += ` Into the ${evt.hazard.name.toLowerCase()}.`;
@@ -965,7 +986,7 @@ function renderTargets() {
     const forecast = state.forecasts?.get(uid);
     const verb = state.aimUid === uid ? 'Confirm suggested shot' : ability ? ability.name : 'Attack';
     btn.textContent = self ? `Use ${ability.name}` : `${verb}: ${target.name} · tile ${target.x + 1},${target.y + 1}`;
-    if (!ability && forecast) btn.textContent += ` · ${Math.round(forecast.chance * 100)}% · ${forecast.damage} dmg`;
+    if (!self && forecast) btn.textContent += ` · ${Math.round(forecast.chance * 100)}% · ${forecast.shots > 1 ? `${forecast.shots} x ${forecast.damage}` : harm(forecast)} dmg${shoveWord(forecast)}`;
     bindActivation(btn, () => input.targetByUid(uid));
     row.appendChild(btn);
   }
@@ -998,10 +1019,10 @@ function canHitText(state, sel) {
   const rows = [...state.forecasts.entries()]
     .map(([uid, f]) => ({ u: state.units.find(x => x.uid === uid), f }))
     .filter(r => r.u && r.u.hp > 0)
-    .sort((a, b) => (b.f.lethal - a.f.lethal) || (b.f.chance * b.f.damage - a.f.chance * a.f.damage));
+    .sort((a, b) => (b.f.lethal - a.f.lethal) || (b.f.chance * harm(b.f) - a.f.chance * harm(a.f)));
   if (!rows.length) return '';
   const shown = rows.slice(0, 3).map(r =>
-    `${r.u.name} ${Math.round(r.f.chance * 100)}%${r.f.lethal ? ' KILL' : ` for ${r.f.damage}`}`);
+    `${r.u.name} ${Math.round(r.f.chance * 100)}%${r.f.lethal ? ' KILL' : ` for ${harm(r.f)}`}`);
   const more = rows.length > shown.length ? ` (+${rows.length - shown.length} more)` : '';
   return `<br>can hit: ${shown.join(' · ')}${more}`;
 }
@@ -1031,8 +1052,9 @@ function forecastText(state) {
   if (f.cover) why.push('-30% their cover');
   if (f.evade > 0) why.push(`-${Math.round(f.evade * 100)}% they ran`);
   if (f.bonus > 0) why.push(`+${f.bonus} your run`);
+  if (f.extra > 0) why.push(`${f.extra} of it from the shove`);
   if (f.steps > 0) why.push(`${f.steps} tile${f.steps > 1 ? 's' : ''} to close`);
-  return `<br>vs ${at.name}: ${Math.round(f.chance * 100)}% for ${f.damage}`
+  return `<br>vs ${at.name}: ${Math.round(f.chance * 100)}% for ${harm(f)}`
     + (f.lethal ? ' — KILLS' : ` of ${f.targetHp}`)
     + (why.length ? ` · ${why.join(' · ')}` : '');
 }
@@ -1256,6 +1278,8 @@ async function renderReport(host) {
 
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+const blocksLeft = n => `Quiet for now. ${n === 1 ? 'One more block' : `${n} more blocks`} to go.`;
+
 function showResult(result, xpEvents = []) {
   resultEl.hidden = false;
   if (result === 'win') audio.win(); else audio.lose();
@@ -1268,7 +1292,7 @@ function showResult(result, xpEvents = []) {
       && state.units.some(u => u.faction === 'enemy' && u.hp > 0);
     resultTitle.textContent = held ? 'BLOCK HELD' : 'BLOCK CLEARED';
     resultTitle.className = 'win';
-    resultBody.textContent = (held ? 'You outlasted them. Move before they regroup.' : 'Quiet for now. One more block to go.')
+    resultBody.textContent = (held ? 'You outlasted them. Move before they regroup.' : blocksLeft(SEQUENCE.length - 1 - seqIndex))
       + (xpLine ? ` (${xpLine})` : '');
     resultAgain.textContent = 'Continue';
   } else if (result === 'win') {
