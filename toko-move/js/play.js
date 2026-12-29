@@ -225,7 +225,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .v3pill .dots{font-size:14px;letter-spacing:2px;color:#233d4d;line-height:1}
 .v3pill .dots .dotN{font-size:12px;letter-spacing:0;margin-right:4px;font-weight:800}
 .evPad{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-right:8px;border-radius:50%;border:2px solid currentColor;color:inherit;font:800 12px/1 system-ui,sans-serif;flex:none;box-sizing:border-box}
-.padLit{outline:3px solid #ffcc00!important;outline-offset:3px}
+.evPad:empty{visibility:hidden}.padLit{outline:3px solid #ffcc00!important;outline-offset:3px}
 .v3pill .dots i{font-style:normal;color:#e2683c}
 .v3pill .dots .pop{display:inline-block;animation:v3pop .5s ease-out}
 @keyframes v3pop{0%{transform:scale(1)}35%{transform:scale(1.8)}100%{transform:scale(1)}}
@@ -385,7 +385,10 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 #title.veil{background:linear-gradient(rgba(237,242,238,0) 35%,rgba(237,242,238,.6)),url(scenes/moments/916/tram-stop.webp) center 28%/cover no-repeat,#edf2ee}
 @media (orientation:landscape){.veil{justify-content:flex-end}#title.veil{background-image:linear-gradient(90deg,rgba(237,242,238,0) 40%,rgba(237,242,238,.6)),url(scenes/moments/169/tram-stop.webp)}}
 #title.veil.late{background:linear-gradient(rgba(5,6,12,.42),rgba(5,6,12,.18) 30%,rgba(5,6,12,.8)),url(scenes/street/title-night.webp) 86% 0/auto 66% no-repeat,#07090f}
-@media (orientation:landscape){#title.veil.late{background:linear-gradient(90deg,rgba(5,6,12,.3),rgba(5,6,12,.2) 40%,#07090f 62%),url(scenes/street/title-night.webp) 0 70%/62vw auto no-repeat,#07090f}}
+@media (orientation:landscape){#title.veil.late{background:linear-gradient(90deg,rgba(5,6,12,.3),rgba(5,6,12,.2) 40%,#07090f 62%),url(scenes/street/title-night.webp) 0 70%/max(62vw,100vh) auto no-repeat,#07090f;animation-name:v3late}}@keyframes v3late{from{background-position:0 0,0 62%}to{background-position:0 0,0 76%}}
+/* AN IPAD ON ITS SIDE, or a laptop (v6.14): the same card, set for a screen held further away, and nothing under the end card's fold */
+@media (orientation:landscape) and (min-height:700px) and (min-width:1000px){#v3{--side:min(520px,44vw)}:is(#v3panel,.sheetGone)>*{zoom:1.25}#v3.picking #v3panel{padding-inline:max(24px,calc(50vw - 620px))}.evBox,.evBox .boxPic{width:128px;height:128px}#v3.picking .evOpts{margin-top:18px!important;gap:12px!important}#v3.picking .evBtn:has(.evBox){padding-block:14px}#v3top>*{zoom:1.12}#title .card,#end .card{max-width:500px;max-height:calc(100dvh - 24px)}#padSay{font-size:12.5px}}
+@media (orientation:landscape){#v3:has(#v3bag:not([hidden])) #v3mini.left{bottom:66px}}#padSay{margin:8px 0 0;text-align:center}#padSay:empty{display:none}
 .veil.late{background:rgba(4,5,10,.62)}
 .veil .card{max-width:440px;border-radius:18px;padding:14px 14px 12px;border:1px solid #c5cec8;box-shadow:0 3px 0 #d3d8d1,0 10px 30px rgba(21,38,43,.2);max-height:min(76dvh,680px);overflow-y:auto;animation:v3stamp .3s cubic-bezier(.2,.8,.3,1.2) both}
 .veil .card h1{font-size:24px;display:flex;align-items:center;gap:10px}.veil .card h1 .evFace{width:40px;height:40px;flex:none}
@@ -1292,14 +1295,16 @@ function uiState() {
   if (!S) return net ? 'title' : 'loading';
   if (!$('end').hidden || S.phase === 'end' && !busy) return 'end';
   if (boardOpen) return 'board';
-  if (busy || skip) return 'moving';
+  if (busy) return 'moving';
+  if (skip && !panel.querySelector('.eventOpt:not([disabled])')) return 'moving';   // (v6.14) a card that is up is a card, whatever still plays behind it
   return panel.querySelector('.eventOpt:not([disabled])') ? 'card' : 'moving';
 }
 function markUi() { const b = document.body, u = uiState(); b.dataset.ui = u; b.dataset.state = S ? J.stateOf(S) : ''; if (u === 'card' && play) PL.shown(play, { state: J.stateOf(S) }); }
 // a card can be answered from the keyboard too: 1, 2, 3 are its buttons (the cabinet's keys, and a pad's through the hub)
 addEventListener('keydown', e => { const n = /^[1-3]$/.test(e.key) ? Number(e.key) : /^Digit[1-3]$/.test(e.code || '') ? Number(e.code.slice(5)) : 0;
   if (!n || uiState() !== 'card') return;
-  const b = panel.querySelector(`.eventOpt[data-i="${n - 1}"]:not([disabled])`); if (b) { e.preventDefault(); b.click(); } });
+  const lit = n === 1 && padKind() && panel.querySelector('.eventOpt.padLit:not([disabled])');   // (v6.14) cross presses the button the d-pad lit
+  const b = lit || panel.querySelector(`.eventOpt[data-i="${n - 1}"]:not([disabled])`); if (b) { e.preventDefault(); b.click(); } });
 
 // (v3.27) THE PAD ON EVERY SCREEN (owner: "Dualsense with ipad doesn't work"). A pad
 // reached the game only through the cards: the hub's bridge (hub/padkeys.js) turns
@@ -1319,23 +1324,29 @@ function padKind() {
   return p ? (/054c|dualsense|dualshock|wireless controller|playstation/i.test(p.id) ? 'ps' : 'xb') : null;
 }
 function padGlyphs() {
-  const k = padKind(), g = k && PAD_GLYPHS[k];
-  panel.querySelectorAll('.eventOpt').forEach((b, i) => { let t = b.querySelector('.evPad');
+  const k = padKind(), g = k && PAD_GLYPHS[k], opts = [...panel.querySelectorAll('.eventOpt')], lit = opts.findIndex(b => b.classList.contains('padLit'));
+  opts.forEach((b, i) => { let t = b.querySelector('.evPad'); const say = g && (lit < 0 ? g[i] : i === lit ? g[0] : i ? g[i] : '');   // cross goes with the light
     if (!g || !g[i]) { t?.remove(); return; }
     if (!t) { t = document.createElement('span'); t.className = 'evPad'; t.setAttribute('aria-hidden', 'true'); b.prepend(t); }
-    t.textContent = g[i]; });
+    t.textContent = say; });
   const tag = document.querySelector('#v3mini .tag'); if (tag) tag.textContent = k ? `${k === 'ps' ? 'L1' : 'LB'} · MAP` : 'MAP';
 }
-addEventListener('gamepadconnected', padGlyphs); addEventListener('gamepaddisconnected', padGlyphs);
+// THE TITLE SAYS WHETHER THE CONTROLLER IS THERE (v6.14; owner, Chrome on an iPad: nothing worked). Other iPad browsers
+// than Safari are reported not to hand a page the controller (WebKit bug 269292), so there it suggests Safari.
+const ipadOther = () => /CriOS|FxiOS|EdgiOS|OPT\//.test(navigator.userAgent) && Math.min(screen.width, screen.height) >= 700;
+function padSay() { const c = $('credits'); if (!c) return; let p = $('padSay'); if (!p) { p = document.createElement('p'); p.id = 'padSay'; p.className = 'hint'; p.setAttribute('role', 'status'); c.before(p); }
+  const t = padKind() ? 'Controller ready.' : ipadOther() ? 'Controller not working? Try Safari.' : ''; if (p.dataset.t !== t) { p.dataset.t = t; p.textContent = t; } }
+const padSeen = () => { padGlyphs(); padSay(); };
+addEventListener('gamepadconnected', padSeen); addEventListener('gamepaddisconnected', padSeen); padSay();
 const PRIMARY = { title: '#play', end: '#nextRun, #again' };
 const padTargets = () => { const v = [...document.querySelectorAll('.veil:not([hidden])')].pop();
   return v ? [...v.querySelectorAll('button:not([disabled]), a[href]')].filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden') : []; };
 function padLight(el) { document.querySelectorAll('.padLit').forEach(x => x !== el && x.classList.remove('padLit')); el.classList.add('padLit'); el.focus({ preventScroll: true }); el.scrollIntoView?.({ block: 'nearest' }); }
-addEventListener('pointerdown', () => document.querySelectorAll('.padLit').forEach(x => x.classList.remove('padLit')));
+addEventListener('pointerdown', () => { const l = document.querySelectorAll('.padLit'); l.forEach(x => x.classList.remove('padLit')); if (l.length) padGlyphs(); });
 addEventListener('keydown', e => {
   const ui = uiState(), arrow = /^Arrow(Up|Down|Left|Right)$/.exec(e.key || ''), n = /^[1-3]$/.test(e.key) ? Number(e.key) : /^Digit[1-3]$/.test(e.code || '') ? Number(e.code.slice(5)) : 0;
   const map = e.key === 'm' || e.key === 'M' || e.code === 'KeyM';        // (v3.29) M, or a pad's shoulder buttons through the hub
-  if (ui === 'card') { if (map && !$('v3mini').hidden) { e.preventDefault(); openBoard(); } else if (n) padGlyphs(); return; }   // the card's own handler answers 1, 2, 3
+  if (ui === 'card') { if (map && !$('v3mini').hidden) { e.preventDefault(); openBoard(); } else if (arrow) { e.preventDefault(); padStep(arrow[1], [...panel.querySelectorAll('.eventOpt:not([disabled])')]); padGlyphs(); } else if (n) padGlyphs(); return; }   // the card's own handler answers 1, 2, 3
   if (ui === 'board') { if (arrow || n || map) { e.preventDefault(); $('v3board').click(); } return; }
   if (ui !== 'title' && ui !== 'end') return;
   if (!arrow && n !== 1) return;
@@ -1343,9 +1354,11 @@ addEventListener('keydown', e => {
   e.preventDefault();
   const at = t.findIndex(el => el.classList.contains('padLit'));
   if (n === 1) { (at >= 0 ? t[at] : document.querySelector(PRIMARY[ui]) || t[0])?.click(); return; }
-  const step = arrow[1] === 'Down' || arrow[1] === 'Right' ? 1 : -1;
-  padLight(t[at < 0 ? (step > 0 ? 0 : t.length - 1) : (at + step + t.length) % t.length]);
+  padStep(arrow[1], t, document.querySelector(PRIMARY[ui]));
 });
+// the first push lights the button cross would press anyway, so it says what it will do; the next ones walk
+function padStep(way, t, first = null) { const at = t.findIndex(el => el.classList.contains('padLit')), step = way === 'Down' || way === 'Right' ? 1 : -1;
+  if (t.length) padLight(at < 0 ? (t.includes(first) ? first : t[step > 0 ? 0 : t.length - 1]) : t[(at + step + t.length) % t.length]); }
 
 // The in-car display: the line, where it is going, the next stop — and, on a
 // tram, which tram (look only).

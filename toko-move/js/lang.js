@@ -63,7 +63,7 @@ export const FI = new Map(Object.entries({
   // v4.1
   'After eleven the app has other customers. Do not ask what you carry.': 'Yhdentoista jälkeen sovelluksella on toisia asiakkaita. Älä kysy, mitä kannat.',
   'A courier in Helsinki. One card at a time: which way, and what to risk?': 'Lähetti Helsingissä. Yksi kortti kerrallaan: mitä kautta, ja mitä uskallat?',
-  'MORE': 'LISÄÄ', 'MISSIONS AND MORE': 'TEHTÄVÄT JA MUUT', 'THE WHOLE SHIFT': 'KOKO VUORO',
+  'MORE': 'LISÄÄ', 'MISSIONS AND MORE': 'TEHTÄVÄT JA MUUT', 'Controller ready.': 'Ohjain valmiina.', 'Controller not working? Try Safari.': 'Eikö ohjain toimi? Kokeile Safaria.', 'THE WHOLE SHIFT': 'KOKO VUORO',
   'too late': 'liian myöhään', 'less time': 'vähemmän aikaa', 'more time': 'enemmän aikaa', 'not without a strike': 'ei ilman virhettä',
   // title card
   'PLAYABLE BUILD': 'PELATTAVA VERSIO',
