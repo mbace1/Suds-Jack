@@ -1,9 +1,9 @@
 // Ronnie, the enemies and the room, all drawn with the same pen.
-import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=8';
-import { PIPE } from '../core/ride.js?v=8';
-import { PATHS } from '../content/acts.js?v=8';
-import { drawBird, hatShape, drawGearItem, drawEgg, SEAT } from './bird.js?v=8';
-import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=8';
+import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=9';
+import { PIPE } from '../core/ride.js?v=9';
+import { PATHS } from '../content/acts.js?v=9';
+import { drawBird, hatShape, drawGearItem, drawEgg, SEAT } from './bird.js?v=9';
+import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=9';
 const S = Math.sin, C = Math.cos, mix = (a, b, t) => a + (b - a) * t, mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], scale = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 // Local frame: x right, y up, z forward. lean tips forward, roll tips sideways.
 export function frame(o, yaw, { lean = 0, roll = 0, sq = 1, y = 0 } = {}) { const fx = -S(yaw), fz = -C(yaw), rx = C(yaw), rz = -S(yaw); return (x, h, f) => { h *= sq; const F = f + h * lean, R = x / Math.sqrt(sq) + h * roll; return [o.x + rx * R + fx * F, o.y + y + h * C(Math.min(1.2, Math.abs(lean) * 0.6)), o.z + rz * R + fz * F]; }; }
@@ -34,7 +34,7 @@ export const GROW = {
   shroud(pen, at, c, g, t) { const n = 6 + g.n * 2; for (let i = 0; i < n; i++) { const a = i / n * 6.283, b = (i + 1) / n * 6.283, m = (a + b) / 2, w = S(t * 3 + i * 1.9) * 0.08; pen.tri(at(C(a) * 0.36, 0.85, S(a) * 0.26), at(C(b) * 0.36, 0.85, S(b) * 0.26), at(C(m) * (0.55 * g.size + w), 0.3 + w, S(m) * (0.5 * g.size)), c[i % 3]); } },
 };
 // A growth starts as a bud and swells with every pill after it.
-const swell = (g, n) => { const a = Math.max(0, n - (g.born ?? 0)); return { ...g, size: g.size * Math.min(1.55, 0.42 + a * 0.17), n: Math.max(1, a < 2 ? 1 : a > 5 ? g.n + 1 : g.n) }; };
+export const swell = (g, n) => { const a = Math.max(0, n - (g.born ?? 0)); return { ...g, size: g.size * Math.min(1.55, 0.42 + a * 0.17), n: Math.max(1, a < 2 ? 1 : a > 5 ? g.n + 1 : g.n) }; };
 export function drawRonnie(pen, sim, t, still) {
   const mount = !still && (sim.riding || sim.ride?.fly), real = sim.p; let p = real; if (mount) { p = Object.create(real); p.y = real.y + SEAT + (real.ground && !sim.ride ? Math.abs(S(real.stride * 1.15)) * 0.09 * Math.min(1, Math.hypot(real.vx, real.vz) / 9) : 0); p.ground = true; }
   const w = sim.weapon, L = k => p.parts[k] || 0, sp = Math.hypot(p.vx, p.vz), run = Math.min(1, sp / 9), ph = p.stride * 1.5, dash = p.dash > 0, air = !p.ground && !dash, f = { x: -S(p.face), z: -C(p.face) };
@@ -167,11 +167,15 @@ export function drawEnemy(pen, e, sim, t) {
     const up = wind ? 0.4 + k * 1.2 : e.state === 'strike' || (e.state === 'recover' && e.t > 0.9) ? -1.1 : -0.3, hx = 0.95, a = at(hx, 1.35 + up * 0.45, 0.3), b = at(hx - 0.2, 1.35 + up * 1.5, 0.3 + (up < -0.5 ? 1.9 : 0.55)); pen.line([at(0.68, 1.6, 0), a, b], 0.075, ink, id + 170, false, wear); pen.line([b, at(hx + 0.1, 1.35 + up * 1.85, 0.3 + (up < -0.5 ? 2.4 : 0.8)), at(hx - 0.55, 1.35 + up * 1.85, 0.3 + (up < -0.5 ? 2.4 : 0.8))], 0.1, hot ? DANGER : ink, id + 175, true, wear);
     const shielded = e.state === 'move' || wind; const so = shielded ? 0.62 : 0.15, sx = shielded ? -0.25 : -1.05; const q = [[-0.55, 0.5], [-0.62, 1.7], [0, 1.95], [0.62, 1.7], [0.55, 0.5]].map(v => at(sx + v[0], v[1], so)); for (let i = 1; i < 4; i++) pen.tri(q[0], q[i], q[i + 1], [0.1, 0.102, 0.12]); pen.line(q, 0.06, ink, id + 180, true, wear); pen.stroke(q[0], q[3], W, scale(ink, 0.5), id + 186, id + 187); pen.stroke(q[4], q[1], W, scale(ink, 0.5), id + 188, id + 189);
   }
-  // What the foe pills did to them shows on their backs.
-  for (const [i, q] of sim.taken.filter(q => q.scopes.includes('foe') && q.hue != null).slice(-3).entries()) { const c = hueTones(q.hue), n = 3 + q.seed % 4, B = { runner: 0.95, hopper: 1.2, spitter: 1.3, warden: 2.1, boss: 1.9, diver: 0.75, lobber: 1.1, sniper: 1.95, roller: 1.2 }[e.type]; for (let j = 0; j < n; j++) { const a = (j / (n - 1) - 0.5) * 2.2, L = 0.35 + (q.seed % 3) * 0.12; pen.tri(at(S(a - 0.12) * 0.4, B - 0.25 - i * 0.2 + C(a) * 0.25, -0.25 - i * 0.12), at(S(a + 0.12) * 0.4, B - 0.25 - i * 0.2 + C(a) * 0.25, -0.25 - i * 0.12), at(S(a) * (0.5 + L), B - 0.2 - i * 0.2 + C(a) * (0.3 + L), -0.5 - i * 0.15), scale(c[j % 3], Math.max(0.4, e.reveal))); } }
+  backMarks(pen, e, sim, at);
   pen.xf = null; telegraph(pen, e, sim, t);
 }
-function telegraph(pen, e, sim, t) {
+export function foeMarks(pen, e, sim) { pen.scaled(e.x, e.y, e.z, e.sc); backMarks(pen, e, sim, frame(e, e.yaw)); pen.xf = null; }
+// What the foe pills did to them shows on their backs.
+function backMarks(pen, e, sim, at) {
+  for (const [i, q] of sim.taken.filter(q => q.scopes.includes('foe') && q.hue != null).slice(-3).entries()) { const c = hueTones(q.hue), n = 3 + q.seed % 4, B = { runner: 0.95, hopper: 1.2, spitter: 1.3, warden: 2.1, boss: 1.9, diver: 0.75, lobber: 1.1, sniper: 1.95, roller: 1.2 }[e.type]; for (let j = 0; j < n; j++) { const a = (j / (n - 1) - 0.5) * 2.2, L = 0.35 + (q.seed % 3) * 0.12; pen.tri(at(S(a - 0.12) * 0.4, B - 0.25 - i * 0.2 + C(a) * 0.25, -0.25 - i * 0.12), at(S(a + 0.12) * 0.4, B - 0.25 - i * 0.2 + C(a) * 0.25, -0.25 - i * 0.12), at(S(a) * (0.5 + L), B - 0.2 - i * 0.2 + C(a) * (0.3 + L), -0.5 - i * 0.15), scale(c[j % 3], Math.max(0.4, e.reveal))); } }
+}
+export function telegraph(pen, e, sim, t) {
   const d = e.d, wind = e.state === 'wind', k = wind ? 1 - e.t / d.attack.wind : 0, id = e.id * 300, open = e.open > 0;
   const ray = (a, b, w, c) => { const n = sim.land.flat ? 1 : 16, A = a[1] + sim.ground(a[0], a[2]), B = b[1] + sim.ground(b[0], b[2]), P = u => { const x = mix(a[0], b[0], u), z = mix(a[2], b[2], u); return [x, mix(A, B, u) - sim.ground(x, z), z]; }; for (let i = 0; i < n; i++) pen.stroke(P(i / n), P((i + 1) / n), w, c); }; // straight in the world, whatever the land does under it
   if (d.attack.kind === 'beam' && wind && e.aim) { const a = [e.x - S(e.yaw) * 1.1, e.y + d.h * 0.8, e.z - C(e.yaw) * 1.1], u = e.t < 0.38 ? 1 : 0, g = e.aim, l = Math.hypot(g[0] - a[0], g[2] - a[2]) || 1, b = [a[0] + (g[0] - a[0]) * (l + 9) / l, g[1] + (g[1] - a[1]) * 9 / l, a[2] + (g[2] - a[2]) * (l + 9) / l]; ray(a, b, 0.018 + k * 0.03 + u * 0.05, u && Math.floor(t * 30) % 2 ? WHITE : DANGER); }

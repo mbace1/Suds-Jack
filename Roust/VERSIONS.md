@@ -1,5 +1,12 @@
 # Roust — Version Log
 
+## v9 — 2026-12-29
+- One picture out of all the looks: engraved lines, grass and the older glow blend across the ground, and a wave from Ronnie turns one into another. Grass grows out of the lines; a cleared room blooms
+- The ground is a small fluid: runs, dashes, swings and blasts carry the lines and comb the grass
+- New bodies for Ronnie, every enemy, bosses and EINNOR. Danger marks are the land's own lines, turned pink
+- DualSense: its own button marks, rounder sticks, slower aim on a target, menus and sliders, pause when it disconnects. An iPad gets the full picture and stays awake
+- A living title, a wide opening on each floor, bars for a boss's name. The older look is in Settings under Line look
+
 ## v8 — 2026-12-28
 - Music with no files: each pill colour is an instrument, each path a key, and EINNOR plays Ronnie's tune backwards
 - `meadow.html`: a WebGPU trial of one scene, apart from the game

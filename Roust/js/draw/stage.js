@@ -1,9 +1,9 @@
 // The space around the drawing: sky, glossy floor with paint and ripples, and the light pass.
 // Everything here is quiet at amp 0 and driven by the colours the player has taken.
 import * as THREE from 'three';
-import { shared, LAND } from './pen.js?v=8';
-import { Land } from '../core/land.js?v=8';
-import { Nature, setLand } from './nature.js?v=8';
+import { shared, LAND } from './pen.js?v=9';
+import { Land } from '../core/land.js?v=9';
+import { Nature, setLand } from './nature.js?v=9';
 const N = 6, PAINT_R = 34,  vecs = () => Array.from({ length: N }, () => new THREE.Vector3(1, 1, 1));
 export class Stage {
   constructor(renderer, scene, calm, few) {
@@ -40,7 +40,7 @@ export class Stage {
     // light pass
     const quad = new THREE.PlaneGeometry(2, 2), mk = (f, u) => new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: f });
     this.ps = new THREE.Scene(); this.pq = new THREE.Mesh(quad); this.pq.frustumCulled = false; this.ps.add(this.pq); this.pc = new THREE.Camera(); const tx = () => ({ value: null });
-    this.bright = mk(`uniform sampler2D a; varying vec2 v; void main(){ vec3 c=texture2D(a,v).rgb; float m=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(.35,.9,m),1.); }`, { a: tx() });
+    this.bright = mk(`uniform sampler2D a; uniform float lo; varying vec2 v; void main(){ vec3 c=texture2D(a,v).rgb; float m=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(lo,max(.9,lo+.3),m),1.); }`, { a: tx(), lo: { value: .35 } });
     this.blur = mk(`uniform sampler2D a; uniform vec2 d; varying vec2 v; void main(){ vec3 c=texture2D(a,v).rgb*.227; c+=(texture2D(a,v+d*1.385).rgb+texture2D(a,v-d*1.385).rgb)*.316; c+=(texture2D(a,v+d*3.231).rgb+texture2D(a,v-d*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }`, { a: tx(), d: { value: new THREE.Vector2() } });
     // echoes: each frame leaves a dimmer, larger copy of itself behind. Danger is never echoed.
     this.echo = mk(PAL + `uniform sampler2D a,b; uniform vec2 c; varying vec2 v; void main(){ vec3 o=texture2D(b,(v-c)*.982+c).rgb, n=texture2D(a,v).rgb; float m=max(o.r,max(o.g,o.b)); o=mix(o,pick(m*.6+t*.15)*m,.05)*(.9+.05*amp)-.004; float pink=smoothstep(.35,.1,distance(n/max(.001,max(n.r,max(n.g,n.b))),vec3(1.,.18,.56))); gl_FragColor=vec4(max(max(o,0.),n*(1.-pink)*.8),1.); }`, { a: tx(), b: tx(), c: { value: new THREE.Vector2(.5, .5) }, pal: this.u.pal, pn: this.u.pn, t: shared.t, amp: shared.amp });
@@ -70,11 +70,17 @@ export class Stage {
   }
   pass(m, to, set = {}) { for (const k in set) m.uniforms[k].value = set[k]; this.pq.material = m; this.r.setRenderTarget(to); this.r.render(this.ps, this.pc); }
   // A slow device gives up the horizon shapes first, then grass.
-  render(scene, camera, dt, { slow = 0, hit = 0, centre = null } = {}) {
-    for (const r of this.u.rip.value) r.z += dt; this.u.grow.value += dt * (6 + this.u.grow.value * 0.75); const H = this.u.hero.value; this.floor.position.set(Math.round(H.x / 2.6) * 2.6, 0.012, Math.round(H.z / 2.6) * 2.6); this.u.day.value += ((this.dawn || 0) - this.u.day.value) * Math.min(1, dt * 1.1); if (!this.dawn && this.u.day.value > 0.3) this.u.day.value = 0; if (this.quality < (this.few ? 0.9 : 0.6)) this.nature.forms.visible = false; this.nature.grass.geometry.instanceCount = Math.floor(this.nature.N * Math.min(1, this.quality || 1)); this.sky.position.copy(camera.position); const B = this.blur, d = B.uniforms.d.value, w = this.rt.width, h = this.rt.height;
-    this.r.setRenderTarget(this.rt); this.r.render(scene, camera); this.pass(this.bright, this.h1, { a: this.rt.texture });
+  tick(camera, dt) {
+    for (const r of this.u.rip.value) r.z += dt; this.u.grow.value += dt * (6 + this.u.grow.value * 0.75); const H = this.u.hero.value; this.floor.position.set(Math.round(H.x / 2.6) * 2.6, 0.012, Math.round(H.z / 2.6) * 2.6); this.u.day.value += ((this.dawn || 0) - this.u.day.value) * Math.min(1, dt * 1.1); if (!this.dawn && this.u.day.value > 0.3) this.u.day.value = 0; if (this.quality < (this.few ? 0.9 : 0.6)) this.nature.forms.visible = false; this.nature.grass.geometry.instanceCount = Math.floor(this.nature.N * Math.min(1, this.quality || 1)); this.sky.position.copy(camera.position); 
+  }
+  // What shines, spread twice, and the echoes. Both looks share it.
+  light(dt, centre, lo) {
+    const B = this.blur, d = B.uniforms.d.value, w = this.rt.width, h = this.rt.height; this.pass(this.bright, this.h1, { a: this.rt.texture, lo });
     const bl = (src, x, y, s) => { d.set(s / w, 0); this.pass(B, x, { a: src.texture }); d.set(0, s / h); this.pass(B, y, { a: x.texture }); }; bl(this.h1, this.h2, this.h1, 4); bl(this.h1, this.q2, this.q1, 12); bl(this.q1, this.q2, this.q1, 24);
     if (!this.calm && shared.amp.value > 0.01) { if (centre) this.echo.uniforms.c.value.copy(centre); this.pass(this.echo, this.e2, { a: this.h1.texture, b: this.e1.texture }); [this.e1, this.e2] = [this.e2, this.e1]; }
+  }
+  render(scene, camera, dt, { slow = 0, hit = 0, centre = null } = {}) {
+    this.tick(camera, dt); this.r.setRenderTarget(this.rt); this.r.render(scene, camera); this.light(dt, centre, .35);
     this.pass(this.comp, null, { a: this.rt.texture, b1: this.h1.texture, b2: this.q1.texture, e: this.e1.texture, slow, hit });
   }
 }

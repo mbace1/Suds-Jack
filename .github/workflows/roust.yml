@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix: { part: [desk, phone, moments] }
+      matrix: { part: [desk, phone, moments, pad] }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

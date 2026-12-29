@@ -3,7 +3,7 @@
 // With no pills the ink is plain white. `amp` (0..1, from pills) is the only thing that
 // lets colour, light and motion into the line.
 import * as THREE from 'three';
-import { GRID } from '../core/land.js?v=8';
+import { GRID } from '../core/land.js?v=9';
 export const PAINT = { red: ['#ff5a2b', '#ff9a5c', '#d92a12'], yellow: ['#ffd21f', '#fff08a', '#ffa400'], blue: ['#2b8cff', '#7cc4ff', '#1b4dff'], silver: ['#cfd6e4', '#ffffff', '#8d97ab'], purple: ['#9a5bff', '#c9a2ff', '#6a2bf0'], green: ['#35e07a', '#b4ff5c', '#00b98a'] };
 const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 export const WHITE = [0.96, 0.96, 0.97], DANGER = [1, 0.18, 0.56], DIM = [0.3, 0.31, 0.34], BLACK = [0.035, 0.036, 0.042];
@@ -11,9 +11,15 @@ export const PAINTS = Object.fromEntries(Object.entries(PAINT).map(([k, v]) => [
 // Three tones of any hue, for pills and what they grow.
 const tones = new Map(); export function hueTones(h) { if (!tones.has(h)) { const f = (l, s = 0.95) => [0, 8, 4].map(n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }); tones.set(h, [f(0.58), f(0.76), f(0.42)]); } return tones.get(h); }
 export const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-export const shared = { res: { value: new THREE.Vector2(1, 1) }, t: { value: 0 }, amp: { value: 0 }, land: { value: null }, warp: { value: 0 }, bend: { value: 0 } }; // warp: there is land. bend: the drawing sits on it (not during a ride)
+export const shared = { res: { value: new THREE.Vector2(1, 1) }, t: { value: 0 }, amp: { value: 0 }, land: { value: null }, warp: { value: 0 }, bend: { value: 0 }, ink: { value: 0 }, inkPx: { value: 7 } }; // warp: there is land. bend: the drawing sits on it (not during a ride)
 // The height of the land under a point, for any shader. Everything drawn is lifted by it.
 export const LAND = `uniform sampler2D land; uniform float warp; float ground(vec2 p){ return warp<.5?0.:texture2D(land,(p/${GRID.CELL.toFixed(1)}+${(GRID.HALF / GRID.CELL).toFixed(1)}+.5)/${GRID.SIZE.toFixed(1)}).r; }`;
+
+// The engraving, for any shader: colours by land, and a line whose thickness is the light on it.
+export const INK = `vec3 ramp(float x){ x=abs(fract(x*.5)*2.-1.)*4.; vec3 a=vec3(1.,.33,.12),b=vec3(1.,.78,.10),c=vec3(.12,.80,.46),d=vec3(.10,.46,1.),e=vec3(.42,.20,.95); return x<1.?mix(a,b,x):x<2.?mix(b,c,x-1.):x<3.?mix(c,d,x-2.):mix(d,e,x-3.); }
+float base(){ return kind<.5?.10:kind<1.5?1.:kind<2.5?.52:kind<3.5?.92:kind<4.5?.12:kind<5.5?.36:kind<6.5?.72:kind<7.5?.24:kind<11.5?.86:kind<12.5?.16:kind<13.5?.04:.60; }
+float eng(float f,vec2 g,float tone,float gap){ float A=max(length(g),1e-6),l=log2(A*gap),L=floor(l),k=l-L,u=exp2(L),q=f/u,id=floor(q+.5),d=abs(q-id)*u/A,w=clamp(tone,0.,1.)*gap*.36*(mod(id,2.)>.5?1.-k:1.); return clamp(w-d+.5,0.,1.)*smoothstep(0.,.55,w); }
+`;
 
 export class Pen {
   constructor(scene, maxStrokes, maxTris) {
@@ -37,9 +43,10 @@ export class Pen {
           gl_Position=vec4(s/(res*.5)*cw,cz.z/cz.w*cw,cw); vc=col*smoothstep(90.,18.,-v.z); vd=vec3(e*(l+2.*w)/w-1.,position.y,l/w+1.); vy=mix(pa.y,pb.y,e); if(dat.w>0.)vd.z=-vd.z*1.; }`,
         fragmentShader: `uniform float mir,t; varying vec3 vc; varying vec3 vd; varying float vy;
         void main(){ float L=abs(vd.z); vec2 p=vec2(vd.x<0.?vd.x:max(0.,vd.x-L+1.),vd.y); if(dot(p,p)>1.)discard; if(vd.z<0.&&fract(vd.x*.12-t*1.5)>.55)discard; gl_FragColor=vec4(mir<0.?vc*.34*exp(-vy*.75):vc,1.); }` });
-      const solid = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, vertexColors: true, vertexShader: LAND + 'uniform float bend,mir; varying vec3 vc,vp; varying float vy; void main(){vc=color; vec3 p=position; vy=p.y; p.y=p.y*mir+ground(p.xz)*bend; vec4 v=modelViewMatrix*vec4(p,1.); vp=v.xyz; gl_Position=projectionMatrix*v;}',
-        fragmentShader: `uniform float mir,amp,t; varying vec3 vc,vp; varying float vy;
-        void main(){ vec3 n=normalize(cross(dFdx(vp),dFdy(vp))); if(dot(n,vp)>0.)n=-n; float key=max(0.,dot(n,normalize(vec3(-.35,.8,.45)))),rim=pow(1.-abs(dot(n,normalize(-vp))),2.5),sat=max(vc.r,max(vc.g,vc.b))-min(vc.r,min(vc.g,vc.b));
+      const solid = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, vertexColors: true, vertexShader: LAND + 'uniform float bend,mir; varying vec3 vc,vp,wp; varying float vy; void main(){vc=color; vec3 p=position; vy=p.y; p.y=p.y*mir+ground(p.xz)*bend; wp=p; vec4 v=modelViewMatrix*vec4(p,1.); vp=v.xyz; gl_Position=projectionMatrix*v;}',
+        fragmentShader: `uniform float mir,amp,t,ink,inkPx; varying vec3 vc,vp,wp; varying float vy;
+        ${INK.slice(INK.indexOf('float eng'))}
+        void main(){ if(ink>.5){ if(mir<0.)discard; vec3 N=normalize(cross(dFdx(wp),dFdy(wp))); if(dot(N,wp-cameraPosition)>0.)N=-N; float L=max(0.,dot(N,normalize(vec3(-.62,.46,-.34)))),flat_=step(.8,N.y),f=flat_>.5?(wp.x+wp.z)*2.:wp.y*3.+(wp.x-wp.z)*.35; vec2 g=vec2(dFdx(f),dFdy(f)); float s=max(vc.r,max(vc.g,vc.b)),a; if(ink>1.5&&s>.13){ a=eng(wp.y*9.+(wp.x+wp.z)*7.,vec2(dFdx(wp.y*9.+(wp.x+wp.z)*7.),dFdy(wp.y*9.+(wp.x+wp.z)*7.)),.75+.3*L,inkPx*.8); gl_FragColor=vec4(vc*a,1.); return; } a=eng(f,g,.04+.75*L*L,inkPx); gl_FragColor=vec4(mix(s<.13?vec3(.0):vc*(.78+.35*L),vec3(.96),a*(s<.13?1.:.4)),1.); return; } vec3 n=normalize(cross(dFdx(vp),dFdy(vp))); if(dot(n,vp)>0.)n=-n; float key=max(0.,dot(n,normalize(vec3(-.35,.8,.45)))),rim=pow(1.-abs(dot(n,normalize(-vp))),2.5),sat=max(vc.r,max(vc.g,vc.b))-min(vc.r,min(vc.g,vc.b));
           vec3 c=vc*(.55+key*.75)+vec3(.05,.052,.062)*key+vec3(.1,.105,.125)*rim; if(sat>.1)c+=vc*.35*smoothstep(.6,1.,sin(vy*7.-t*3.))*amp; c*=smoothstep(95.,20.,-vp.z); gl_FragColor=vec4(mir<0.?c*.3*exp(-vy*.75):c,1.); }` });
       const a = new THREE.Mesh(g, line), b = new THREE.Mesh(f, solid); a.renderOrder = mirror < 0 ? 1 : 4; b.renderOrder = mirror < 0 ? 0 : 3; for (const m of [a, b]) { m.frustumCulled = false; scene.add(m); this.meshes.push(m); }
     }
