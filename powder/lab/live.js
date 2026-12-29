@@ -18,7 +18,7 @@
 // a frame or more, so the same stamps and the same slump also run on a plain
 // array here, at 25 cm, and that is what the pads ride on.
 import * as THREE from 'three';
-import { base, glsl, PERIOD } from './field.js?v=2';
+import { base, glsl, PERIOD } from './field.js?v=3';
 
 export const SPAN = 128;
 const FADE0 = 52, FADE1 = 61;        // the patch melts into the dunes at its rim

@@ -3,8 +3,8 @@
 // the bridge, freighters overhead, dust hanging in the air. Each group is one
 // draw, and each finds for itself which lap it should be standing in.
 import * as THREE from 'three';
-import { canyon, base, PERIOD } from './field.js?v=2';
-import { GATE, BRIDGE, MASTS, PADS, CYAN, AMBER, RED } from './parts.js?v=1';
+import { canyon, base, PERIOD } from './field.js?v=3';
+import { GATE, BRIDGE, MASTS, PADS, CYAN, AMBER, RED } from './parts.js?v=2';
 
 const { midX, halfW, lineX } = canyon;
 const WRAP = `uniform float uAhead; float lapZ(float z) { return z - ${PERIOD.toFixed(1)} * floor((z - cameraPosition.z + uAhead) / ${PERIOD.toFixed(1)} + 0.5); }`;

@@ -32,11 +32,13 @@
     #bar { position: fixed; z-index: 6; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
     button { touch-action: none; min-height: 44px; padding: 0 16px; font: 600 15px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #fff0d7; background: rgba(32,12,28,.62); border: 1px solid rgba(255,240,215,.35); border-radius: 6px; cursor: pointer; }
     button:focus-visible { outline: 3px solid #ffb066; outline-offset: 2px; }
-    #again { display: none; } .driving #again { display: inline-block; }
+    #again, #cam { display: none; } .driving #again, .driving #cam { display: inline-block; }
     .driving #bar button { padding: 0 10px; font-size: 13px; background: rgba(32,12,28,.4); }
     #card { position: fixed; z-index: 7; left: max(20px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom)); width: min(calc(100vw - 40px), 430px); padding: 20px 22px; background: rgba(32,12,28,.84); border-radius: 8px; }
     #card h1 { font-size: 23px; line-height: 1.2; margin-bottom: 8px; text-wrap: balance; }
     #card p { margin: 8px 0; } #card .row { margin-top: 14px; }
+    .inside.driving #heat { display: none; }
+    #picks > div { display: flex; gap: 8px; } #picks button { flex: 1; } #picks [aria-pressed=true] { background: #f4e9d8; color: #2a0f1c; border-color: #f4e9d8; }
     #go { background: #ffb066; color: #2a0f1c; border-color: #ffb066; min-width: 130px; font-size: 17px; }
     #fps { position: fixed; z-index: 3; right: max(16px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); font-size: 13px; opacity: .8; pointer-events: none; text-shadow: 0 1px 4px #20131f; }
     @media (max-height: 460px) { #card { padding: 14px 18px; } #card h1 { font-size: 19px; } #card p { margin: 5px 0; font-size: 14px; } .hud b { font-size: 36px; } }
@@ -57,9 +59,9 @@
   <div id="heat" class="hud"><div id="say"></div><div class="bar"><div id="hot"></div></div></div>
   <div id="note" class="hud" role="status"></div>
   <div id="lights" class="hud" hidden><i></i><i></i><i></i><i></i><i></i></div>
-  <div id="bar"><button type="button" id="q">Quality</button><button type="button" id="again">Restart</button></div>
+  <div id="bar"><button type="button" id="q">Quality</button><button type="button" id="cam">Cockpit</button><button type="button" id="again">Restart</button></div>
   <div id="fps"></div>
   <div id="card"><h1>Powder 2.0 canyon</h1><p id="mt">Loading three.js and building the canyon.</p></div>
-  <script type="module" src="lab/sprint.js?v=1" onerror="document.getElementById('mt').textContent='A file did not load. Check the connection and reload.'"></script>
+  <script type="module" src="lab/sprint.js?v=2" onerror="document.getElementById('mt').textContent='A file did not load. Check the connection and reload.'"></script>
 </body>
 </html>

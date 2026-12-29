@@ -13,18 +13,21 @@
 // Six real sleds, all on the same physics and the same heat rules. WebGL2.
 import * as THREE from 'three';
 import { Vehicle } from '../js/vehicle.js?v=12';
-import { makeEnvMap } from '../js/craft.js?v=12';
+import { makeEnvMap, disposeCraft } from '../js/craft.js?v=12';
 import { InputManager, STICK_R } from '../js/input.js?v=11';
 import { DustPool } from '../js/dust.js?v=11';
-import { AudioKit } from '../js/audio.js?v=11';
+import { Ship, RIDES, ORDER, Kit, X } from './ship.js?v=1';
+import { Cockpit } from './cabin.js?v=1';
+import { ride as step, mount, FEEL } from './feel.js?v=1';
+import { Sound } from './sound.js?v=1';
 import { PAL } from '../js/palette.js?v=11';
-import { base, under, wrap, canyon, COURSE, PERIOD } from './field.js?v=2';
-import { LiveSand } from './live.js?v=2';
-import { Ground, TIERS, airUniforms } from './ground.js?v=2';
-import { Grains } from './grains.js?v=1';
-import { buildAsync, LIGHT } from './builder.js?v=2';
-import { PACKED, clamp, ss, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=1';
-import { Works } from './works.js?v=1';
+import { base, under, pieces, wrap, canyon, COURSE, PERIOD } from './field.js?v=3';
+import { LiveSand } from './live.js?v=3';
+import { Ground, TIERS, airUniforms } from './ground.js?v=3';
+import { Grains } from './grains.js?v=2';
+import { buildAsync, LIGHT } from './builder.js?v=3';
+import { PACKED, clamp, ss, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=2';
+import { Works } from './works.js?v=2';
 import { Post } from './post.js?v=1';
 
 const CANYON = COURSE === 'canyon';
@@ -51,6 +54,7 @@ const canvas = el('game');
 canvas.addEventListener('webglcontextlost', () => broke('The graphics chip dropped the page (context lost).'));
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !CANYON, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06; renderer.info.autoReset = false;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.3, 4000);
 for (const l of [1, 2, 3]) camera.layers.enable(l);
 
@@ -89,7 +93,7 @@ function setSun(d) {
   dusk = CANYON ? 1 - ss(16, 34, d) : 0; D.uDusk.value = dusk;
   if (CANYON) { const b = sky.group.children[3]?.userData; if (b?.body) { _v.copy(SUN).add(_p.set(0.3, 0.1, 0.55)).normalize(); b.body.material.uniforms.uSun.value.copy(_v); b.sunL.copy(_v).applyQuaternion(_q.copy(b.body.parent.quaternion).invert()).normalize(); const A = b.body.material.uniforms.uAir.value; ramp('mid', d, A); b.ring.material.uniforms.uAir.value.copy(A); } }
   key.position.copy(SUN); ramp('sun', d, key.color).multiplyScalar(CANYON ? 1.15 : 0.62); ramp('mid', d, hemi.color).multiplyScalar(1.5);
-  fill.intensity = 0.55 + 0.5 * ss(2, 14, d);
+  fill.intensity = 0; hemi.intensity = 0.12;                 // the photograph of the canyon lights them, not two lamps
   if (ground) { const U = ground.u; ramp('sun', d, U.uSunCol.value); ramp('sky', d, U.uSkyCol.value); ramp('bounce', d, U.uBounce.value); U.uDusk.value = dusk; }
 }
 
@@ -103,19 +107,26 @@ function sunAt(p) {
 let mirrorLap = -1, cube = null, pmrem = null, shine = null;
 function mirror() {
   mirrorLap = player.lap;
-  cube ||= new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType }); pmrem ||= new THREE.PMREMGenerator(renderer);
+  cube ||= new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }); pmrem ||= new THREE.PMREMGenerator(renderer);
   const C = new THREE.CubeCamera(0.5, 3000, cube), z = player.pos.z - 30; C.position.set(canyon.midX(z), base(canyon.midX(z), z) + 3, z);
   for (const c of C.children) for (const l of [1, 3]) c.layers.enable(l);
   const was = sleds.map(v => v.mesh.visible); sleds.forEach(v => { v.mesh.visible = false; }); grains.mesh.visible = false;
   C.update(renderer, scene);
   sleds.forEach((v, i) => { v.mesh.visible = was[i]; }); grains.mesh.visible = true;
-  const old = shine; shine = pmrem.fromCubemap(cube.texture); for (const v of sleds) if (v.chrome) { v.chrome.envMap = shine.texture; v.chrome.envMapIntensity = 1; }
+  const old = shine; shine = pmrem.fromCubemap(cube.texture); for (const v of sleds) v.ship.env(shine.texture);
   old?.dispose();
+}
+/** The sun's own picture of the sleds round this one: they shade themselves, each other, the sand and the rock. */
+const CAST = 17, C_ = key.shadow.camera; key.castShadow = true; C_.left = C_.bottom = -CAST; C_.right = C_.top = CAST; C_.near = 1; C_.far = 121; C_.updateProjectionMatrix(); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.012; key.shadow.radius = 1.4; scene.add(key.target);
+function castFrom(v) {
+  const U = ground.u, m = key.shadow.map; key.target.position.set(v.pos.x, v.pos.y, v.pos.z - 4); key.position.copy(key.target.position).addScaledVector(SUN, 60); key.target.updateMatrixWorld(); key.updateMatrixWorld();
+  U.uCastOn.value.set(m ? 1 : 0, 1 / key.shadow.mapSize.x, 2 * CAST); if (m) { U.tCast.value = m.texture; key.shadow.updateMatrices(key); U.uCast.value.copy(key.shadow.matrix); }
+  sleds.forEach((s, i) => { const f = Math.cos(s.pitch); U.uHeadP.value[i].set(s.pos.x, s.pos.y + 0.15, s.pos.z, dusk * (s.tripped ? 0.15 : 0.9)); U.uHeadD.value[i].set(Math.sin(s.yaw) * f, Math.sin(s.pitch) - 0.07, -Math.cos(s.yaw) * f, (0.10 + 0.9 * dusk) * (s.n1 * s.n1 * 0.55 + (s.red ? 1.5 : s.overdrive ? 0.8 : 0))); });
 }
 const ENV = makeEnvMap(renderer), FOG = { color: PAL.fog, near: 300, far: 900 };
 // the finest part of the dust, which no grain is small enough to be
 const veil = new DustPool(scene, FOG, { max: 420, layer: 2, alpha: 0.10, size: 1.0, sizeRand: 1.4, grow: 2.2, growPow: 3.5, cap: 110, near: 6 });
-const input = new InputManager(), audio = new AudioKit(), world = makeWorld(scene), cam = makeCam();
+const input = new InputManager(), audio = new Sound(), world = makeWorld(scene), cam = makeCam();
 
 // ----------------------------------------------------------------- quality
 const works = CANYON ? new Works(scene) : null;
@@ -129,6 +140,7 @@ function setTier(q) {
   ground = new Ground(scene, live, SUN, q, { ships: 12, air });
   if (built && !ground.pieces.length) ground.setPieces(built);
   if (CANYON) { post?.dispose(); post = new Post(renderer, q); }
+  key.shadow.map?.dispose(); key.shadow.map = null; key.shadow.mapSize.setScalar({ low: 1024, mid: 1536, high: 2048 }[q]);
   grains = new Grains(renderer, scene, live, ground, SIDE[q], 6);
   setSun(sunDeg);
   for (const v of sleds) v.track = null;
@@ -157,6 +169,18 @@ function bake(i) {
 }
 
 // ------------------------------------------------------------------- sleds
+// the wall of powder off the edge: soft, white, thrown to the outside of the turn
+const spray = new DustPool(scene, FOG, { max: phone ? 520 : 900, layer: 2, alpha: 0.42, size: 0.5, sizeRand: 1.1, grow: 3.4, growPow: 2.6, scale: 420, cap: 260, near: 4.5, gravity: 7.5, drag: 1.1, life: 0.6, lifeRand: 0.6, lifePow: 0.35, back: -10, backPow: -6, up: 2.4, upRand: 3.0, upPow: 5.0, spread: 1.3, spreadPow: 1.4, lit: 0xffffff, shd: 0xb9b2d2 });
+function throwSpray(v, dt) {
+  if (!v.grounded || v.speed < 6 || (v !== player && v.pos.distanceToSquared(player.pos) > 3600)) return;
+  const fast = Math.min(1, v.speed / 32), cutK = v.edge * Math.min(1.5, Math.abs(v.gLat)), skid = clamp(Math.abs(v.slip) / 6 - 0.25, 0, 1.4), deep = clamp(v.sink * 3 - 0.25, 0, 1);
+  const k = fast * (cutK * 0.8 + skid + deep * 0.35) * (v.surf === PACKED ? 0.35 : 1); v.sprayA = (v.sprayA || 0) + k * (v === player ? 260 : 90) * dt;
+  const low = Math.abs(v.roll) > 0.06 ? Math.sign(v.roll) : Math.sign(v.slip) || 1, out = cutK > skid * 0.7 ? -Math.sign(v.roll) : Math.sign(v.slip);
+  while (v.sprayA >= 1) {
+    v.sprayA--; const P = v.pads[low > 0 ? 1 : 0], Q = v.pads[low > 0 ? 3 : 2], t = 0.35 + 0.75 * Math.random(), o = out * (1.7 + 1.1 * Math.random()) + low * -1.6 * (out === low ? 0 : 1); if (P.gy === null || Q.gy === null) continue;
+    _p.set(P.wx + (Q.wx - P.wx) * t + _r.x * o, P.gy + (Q.gy - P.gy) * t - 0.25, P.wz + (Q.wz - P.wz) * t + _r.z * o); spray.emit(_p, _f, _r, out * (6 + 9 * Math.min(1, k)), Math.min(1.3, k));
+  }
+}
 const sleds = [], ctl = { steer: 0, throttle: 0, brake: false, overdrive: false, lean: 0, pan: 0 };
 const NUM = params.has('solo') ? [51] : [51, 7, 1, 23, 88, 4], PACE = [params.has('solo') ? 90 : 0, 41, 40, 38.5, 37.5, 36], CORNER = [0, 28.5, 28, 27, 26.5, 26];
 let player, auto = true, mode = 'load', clock = 0, lights = 0, goAt = 0;
@@ -211,7 +235,8 @@ function engine(v, c, dt) {
   const firm = live.at(v.pos.x, v.pos.z, _at).pack > 0.4 ? RULE.seal : 1;
   v.vel.y -= (v.grounded ? RULE.downOn : RULE.down * low) * firm * v.speed * v.speed * dt;
   const wasT = v.tripped;
-  v.update(dt, c);
+  step(v, dt, c); v.ship.move(v, dt);
+  if (v.let) { if (v === player) { audio.release?.(v.let); cam.fovKick = v.let * 5; } v.let = 0; }
   v.cooling = v.grounded && v.speed > 12 && v.surf !== PACKED ? clamp(v.speed / 30, 0, 1) : 0;
   v.heat = clamp(v.heat + (RULE.dust * v.dust * c.throttle - RULE.cool * v.cooling + (v.surf === PACKED ? RULE.line * c.throttle : 0)) * dt, 0, 1);
   if (v.tripped && !wasT) {
@@ -296,11 +321,26 @@ function pilot(v, i, dt) {
 }
 
 // -------------------------------------------------------------------- race
+/** Hands near the middle: the sand carries you down the canyon. Steer and it is all yours. */
+const hint = { steer: 0 }; let help = 0;
+function guide(dt) {
+  if (mode !== 'race' || player.done) return;
+  const want = Math.max(0, 1 - Math.abs(ctl.steer) * 2.6); help += (want - help) * Math.min(1, dt * (want < help ? 9 : 1.6));
+  if (help > 0.02 && player.speed > 8) { drive(player, 60, hint, clamp(player.pos.x - lineX(player.pos.z), -7, 7) * 0.8, 27); ctl.steer = clamp(ctl.steer + hint.steer * help * 0.42, -1, 1); }
+}
+/** What reaches your ears: your own machine, the walls either side, and the two rivals nearest. */
+const ear = { rivals: [{ d: 999 }, { d: 999 }] }; let earT = 0;
+function hearing() {
+  const v = player; Object.assign(ear, { n1: v.n1, speed: v.speed, ground: v.grounded, slip: Math.abs(v.slip), edge: v.edge * Math.min(1.5, Math.abs(v.gLat)), lean: v.roll, sink: v.sink, od: v.overdrive && !v.tripped, red: v.red, heat: v.heat, packed: v.surf === PACKED, inside: view === 1 && !tv.on, kind: v.ship.kind, dead: v.tripped });
+  if ((earT = (earT + 1) % 6) === 0 || ear.left === undefined) for (const [k, sd] of [['left', -1], ['right', 1]]) { let d = 2; while (d < 60) { const x = v.pos.x + Math.cos(v.yaw) * sd * d, z = v.pos.z + Math.sin(v.yaw) * sd * d, q = CANYON ? pieces(x, v.pos.y + 2.5 - base(x, z), z) : 60; if (q < 0.6) break; d += Math.max(0.6, q); } ear[k] = Math.min(60, d); }
+  const near = sleds.filter(s => s !== v).map(s => [s, s.pos.distanceTo(v.pos)]).sort((a, b) => a[1] - b[1]);
+  for (let i = 0; i < 2; i++) { const o = ear.rivals[i], n = near[i]; if (!n) { o.d = 999; continue; } const [s, d] = n; _p.copy(s.pos).sub(v.pos).divideScalar(Math.max(d, 0.5)); const rel = (s.vel.x - v.vel.x) * _p.x + (s.vel.z - v.vel.z) * _p.z; o.rate = clamp(343 / (343 + rel), 0.8, 1.25); o.d = d; o.n1 = s.n1; o.pan = clamp(_p.x * Math.cos(v.yaw) + _p.z * Math.sin(v.yaw), -1, 1) * 0.85; o.kind = s.ship.kind; }
+}
 function sim(dt) {
   if (mode === 'load') return;
-  if (mode === 'lights') { clock += dt; const n = Math.min(5, Math.floor(clock / 0.55)); if (n !== lights) { lights = n; audio._tone('square', 420, 420, 0.09, 0.08); } if (clock > goAt) { mode = 'race'; clock = 0; lights = 0; audio._tone('square', 840, 840, 0.3, 0.12); note('GO', 0.8); } }
+  if (mode === 'lights') { clock += dt; const n = Math.min(5, Math.floor(clock / 0.55)); if (n !== lights) { lights = n; audio.light(false); } if (clock > goAt) { mode = 'race'; clock = 0; lights = 0; audio.light(true); note('GO', 0.8); } }
   else clock += dt;
-  if (!auto) input.read(ctl);
+  if (!auto) { input.read(ctl); guide(dt); }
   basis(player); wakes();
   sleds.forEach((v, i) => {
     let c = v === player && !auto ? ctl : pilot(v, v === player ? 0 : i, dt);
@@ -316,15 +356,9 @@ function sim(dt) {
     v.stuck = mode === 'race' && v.speed < 2.5 && c.throttle > 0.3 ? (v.stuck || 0) + dt : 0;
     const lost = CANYON ? Math.abs(v.pos.x - canyon.midX(v.pos.z)) > canyon.halfW(v.pos.z) + 9 : Math.abs(v.pos.x) > 58;
     if (v.stuck > (v === player && !auto ? 1.6 : 0.9) || lost) { v.stuck = 0; const h = v.heat; v.pos.x = 0; place(v, v.pos.z - 4, 14); v.heat = h; if (v === player) cam.snap = true; }
-    collide(v, onHit); basis(v); who = v; v.lost = 0; cut(v, dt, live, onCut);
+    collide(v, onHit); basis(v); throwSpray(v, dt); who = v; v.lost = 0; cut(v, dt, live, onCut);
     v.rate += (v.lost / dt - v.rate) * Math.min(1, dt * 3);
     if (v.grounded && v.speed > 10) { v.va = (v.va || 0) + (0.15 + v.rate / FULL) * 13 * dt; while (v.va >= 1) { v.va--; _p.copy(v.pos).addScaledVector(_f, -3.5); _p.y -= 0.4; veil.emit(_p, _f, _r, 0, 0.35); } }
-    for (const f of v.mesh.userData.flares) {
-      const k = v.red ? 1.5 : 1;
-      if (CANYON && !f.hot) { f.hot = true; f.userData.core.material.color.multiplyScalar(5); f.userData.sheath.material.color.multiplyScalar(3); f.userData.glow.material.color.multiplyScalar(2.2); }
-      f.scale.z *= 0.42 * k; f.scale.x *= 0.8 * k; f.scale.y *= 0.8 * k;
-      f.userData.core.material.opacity *= 0.55; f.userData.sheath.material.opacity *= 0.5; f.userData.glow.material.opacity *= 0.7;
-    }
     const lap = Math.floor(-v.pos.z / PERIOD);
     if (mode === 'race' && lap > v.lap) {
       v.lap = lap;
@@ -343,7 +377,7 @@ function sim(dt) {
     const to = built?.lap > lp ? ss(330, 610, zp) : built?.lap === lp && lp ? 1 : mixed;
     if (to !== mixed) { mixed += clamp(to - mixed, -dt, dt); ground.mix(mixed); }
   }
-  if (!auto && mode !== 'over') audio.drive(player.n1, clamp(player.speed / 60, 0, 1), player.grounded ? 1 : 0, Math.abs(player.slip), player.red);
+  if (!auto && mode !== 'over') { hearing(); audio.drive(ear); }
 }
 /** The share of the driver's line that is packed, 0..1, over one lap. */
 function packed() {
@@ -371,11 +405,16 @@ function tvCam(dt) {
   tv.t += dt;
   const o = order(); if (!tv.v || !sleds.includes(tv.v)) tv.v = o[1] || o[0];
   let v = tv.v || player;
-  if (!tv.at || v.pos.z < tv.at.z - 34 || tv.t > 7) {
+  if (!tv.at || (!tv.at.show && (v.pos.z < tv.at.z - 34 || tv.t > 7))) {
     v = tv.v = o[Math.min(o.length - 1, 1 + Math.floor(Math.random() * 3))]; tv.t = 0;
     const z = v.pos.z - 46 - Math.random() * 8, zz = wrap(z);
     if (CANYON ? canyon.room(z) < 3 : zz < -20 && zz > -262) tv.at = { z: v.pos.z - 400, chase: true };
     else { const s = Math.random() < 0.5 ? -1 : 1, x = lineX(z) + s * (CANYON ? Math.min(8, canyon.room(z)) : 6 + Math.random() * 3); tv.at = { x, z, y: base(x, z) + 0.9 + Math.random() * 1.3 }; tv.l.copy(v.pos); }
+  }
+  if (tv.at.show) {                                          // the machine you picked, riding, in whatever part of the screen the card leaves
+    const v = player, a = v.yaw + Math.PI + 2.45 + 0.75 * Math.sin((tv.st = (tv.st || 0) + dt) * 0.22), d = camera.aspect < 0.8 ? 12.5 : 10.5; cam.snap = true; tv.v = v; tv.t = 0;
+    _p.set(v.pos.x + Math.sin(a) * d, 0, v.pos.z - Math.cos(a) * d); if (CANYON) { const m = canyon.midX(_p.z), w = Math.max(3, canyon.halfW(_p.z) - 4); _p.x = clamp(_p.x, m - w, m + w); } _p.y = Math.max(base(_p.x, _p.z) + 0.8, v.pos.y + 1.5);
+    camera.position.copy(_p); camera.lookAt(v.pos.x, v.pos.y + 0.2, v.pos.z); camera.fov = 46; const W = innerWidth, H = innerHeight; if (W > H) camera.setViewOffset(W, H, -W * 0.22, 0, W, H); else camera.setViewOffset(W, H, 0, H * 0.24, W, H); camera.updateMatrixWorld(); return;
   }
   if (tv.at.chase) { const zz = wrap(v.pos.z); placeCamera(cam, camera, v, dt); if (tv.t > 4 && (CANYON || zz > 0 || zz < -275)) tv.at = null; return; }
   cam.snap = true;
@@ -394,7 +433,7 @@ function card(html, go, more = '') {
   el('card').hidden = false;
   press(el('go'), play);
 }
-function play() { audio.ensure(); audio.startLoops(); auto = false; tv.on = false; start(); }
+function play() { camera.clearViewOffset(); tv.at = null; audio.ensure(); audio.startLoops(); auto = false; tv.on = false; start(); }
 function hud(dt) {
   if (noteT > 0 && (noteT -= dt) <= 0) el('note').textContent = '';
   const v = player, on = !auto;
@@ -434,12 +473,14 @@ function draw(dt, show = true) {
   const e = tv.on && !tv.at?.chase ? tv.v || player : tv.on ? tv.v : player;
   const fz = -Math.cos(cam.yaw), ahead = tv.on && !tv.at?.chase ? 0 : 22;
   live.update(e.pos.x + Math.sin(cam.yaw) * ahead, e.pos.z + fz * ahead, dt);
-  if (tv.on) tvCam(dt); else placeCamera(cam, camera, player, dt, ctl.pan);
+  const inside = !tv.on && view === 1; if (tv.on) tvCam(dt); else if (inside) pit.look(camera, player, dt, ctl.pan); else placeCamera(cam, camera, player, dt, ctl.pan);
+  pit?.update(player, dt, { place: order().indexOf(player) + 1, of: sleds.length, lap: clamp(player.lap + 1, 1, LAPS), laps: LAPS, sun: sunDeg }, inside);
+  if (!tv.on) for (const v of sleds) v.ship.gmat.userData.u.uSunC.value.copy(key.color);
   sky.update(camera);
   if (CANYON) { const [, , , planet, moon] = sky.group.children; planet.position.set(-760, 1010, -2050); planet.scale.setScalar(620); moon.position.set(900, 1500, -1500); }
   grains.view(renderer.getContext().drawingBufferHeight, camera.fov);
   grains.update(dt, sleds);
-  shipShadows(sleds, ground.u); veil.update(dt);
+  shipShadows(sleds, ground.u); castFrom(tv.on ? tv.v || player : player); for (const v of sleds) v.ship.gmat.userData.u.uSunV.value.copy(SUN).transformDirection(camera.matrixWorldInverse); veil.update(dt); spray.update(dt);
   if (!show) return;
   const back = camera.matrixWorld.elements[10] < 0;           // its third column points behind it
   ground.update(camera.position, back);
@@ -465,15 +506,24 @@ function frame(now) {
   if (now - shown > 500) { shown = now; el('fps').textContent = `${fps.toFixed(0)} fps, ${(grains.N / 1000).toFixed(0)}k grains${scale < 1 ? `, ${Math.round(scale * 100)}% pixels` : ''}`; }
 }
 
-const INSIDE = new THREE.MeshBasicMaterial({ color: 0x07060a, side: THREE.BackSide });
 NUM.forEach((n, i) => {
   const v = new Vehicle({ ...world, height: base, scene }, { isPlayer: !i, accent: PAL.accents[i], number: n, drive: i % 2 ? 'front' : 'rear', env: ENV });
+  scene.remove(v.mesh); disposeCraft(v.mesh);                // the lab builds its own machines
   v.terrain = world; v.num = n; sleds.push(v);
-  // the cans are one sheet of metal: seen from behind you look at its inside, and that is black
-  const chrome = []; v.mesh.traverse(m => { if (m.material?.isMeshStandardMaterial) chrome.push(m); });
-  for (const m of chrome) { const q = new THREE.Mesh(m.geometry, INSIDE); q.layers.mask = m.layers.mask; m.add(q); v.chrome = m.material; }
 });
 player = sleds[0];
+// ------------------------------------------------------- the machine, the seat
+let ride = ORDER.includes(params.get('ride')) ? params.get('ride') : keep('ride') || ORDER[0], view = Number(params.get('view') ?? (keep('view') || 0)), pit = null;
+function keep(k, v) { try { if (v === undefined) return localStorage.getItem('powder2-' + k); localStorage.setItem('powder2-' + k, v); } catch { /* a page with no memory still races */ } return null; }
+function build(v, i) {
+  const kind = i ? ORDER[(ORDER.indexOf(ride) + i) % 3] : ride; v.ship?.dispose(); mount(v, kind);
+  v.ship = new Ship(kind, v.num, i, i ? (phone ? 0.42 : 0.6) : 1, i ? 1024 : 2048); v.mesh = v.ship.g; scene.add(v.mesh); v.ship.env(shine ? shine.texture : ENV); v.pose(0.001); v.ship.move(v, 0.001);
+  if (!i) pit = new Cockpit(v.ship, Kit, X);
+}
+sleds.forEach(build);
+function setRide(k) { ride = k; keep('ride', k); sleds.forEach(build); }
+function setView(n) { view = n; keep('view', n); cam.snap = true; el('cam').textContent = view ? 'Outside' : 'Cockpit'; document.body.classList.toggle('inside', !!view); }
+input.onCam = () => { if (!auto) setView(1 - view); }; press(el('cam'), () => setView(1 - view)); setView(view);
 input.onStart = () => { if (mode !== 'load' && !el('card').hidden) play(); };
 press(el('q'), () => { const k = Object.keys(TIERS); setTier(k[(k.indexOf(tier) + 1) % 3]); });
 press(el('again'), play);
@@ -481,20 +531,30 @@ press(el('again'), play);
 setTier(TIERS[params.get('q')] ? params.get('q') : phone ? 'low' : 'mid');
 window.__sprint = {
   THREE, renderer, scene, camera, cam, tv, sleds, input, audio, RULE, works, SUN, get post() { return post; }, laps, base, lineX, place, sim, draw, start, play, setTier, setSun, packed, order, wrap, PERIOD,
-  get player() { return player; }, get live() { return live; }, get grains() { return grains; }, get ground() { return ground; }, get mode() { return mode; }, set mode(m) { mode = m; }, get clock() { return clock; }, get tier() { return tier; }, get sunDeg() { return sunDeg; },
+  get player() { return player; }, FEEL, spray, get pit() { return pit; }, setRide, setView, sunAt, RIDES, ORDER, shadow: key, get live() { return live; }, get grains() { return grains; }, get ground() { return ground; }, get mode() { return mode; }, set mode(m) { mode = m; }, get clock() { return clock; }, get tier() { return tier; }, get sunDeg() { return sunDeg; },
   /** For photographs: this lap's sun, baked and in place. */
   async sunOf(i) { baking = -1; await bake(i); built = bakes[i]; next = null; ground.setPieces(built); setSun(HEIGHT[i]); mirrorLap = -1; },
   auto(on) { auto = on; }, pause(p) { paused = p; }, hud,
-  advance(n, each, dt = 1 / 60) { for (let i = 0; i < n; i++) { sim(dt); draw(dt, i === n - 1); if (each?.(i) === false) break; } },
+  advance(n, each, dt = 1 / 60, show = true) { for (let i = 0; i < n; i++) { sim(dt); draw(dt, show && i === n - 1); if (each?.(i) === false) break; } },
 };
 setSun(HEIGHT[0]);
 bake(0).then(() => {
   built = next; next = null; ground.setPieces(built);
-  mode = 'ready'; start(); auto = true;
-  card(`<h1>${CANYON ? 'Five laps of the canyon before dark' : 'Five laps on sand that remembers'}</h1>` +
-    '<p>Every lap packs the line, so the next one is faster. Behind a rival you get a tow and a turbine full of their dust. Fresh sand off the line cools it.</p>' +
-    '<p>Boost pulls hardest past the red mark. Let go before the end, or it blows.</p>' +
-    `<p class="keys">${phone ? 'Left thumb steers and gives power. Pull the right thumb down to boost.' : 'WASD or arrows to drive, Space to boost. A controller works too.'}</p>`, 'Race');
+  mode = 'ready'; start(); auto = true; tv.at = { show: true };
+  startCard();
   window.__ready = true;
 });
+function startCard() {
+  card(`<h1>${CANYON ? 'Five laps of the canyon before dark' : 'Five laps on sand that remembers'}</h1>` +
+    '<p>Lean into the turn and hold it. Let go, and it throws you out of the corner.</p>' +
+    '<p>The packed line is fast but runs hot. Deep powder cools you. Boost pulls hardest in the red, until it blows.</p>' +
+    `<p class="keys">${phone ? 'Left thumb steers and gives power. Pull the right thumb down to boost.' : 'WASD or arrows to drive, Space to boost. A controller works too.'}</p>`, 'Race');
+  picks();
+}
+/** Which machine: three buttons, and the one you pick is the one on the screen. */
+function picks() {
+  const box = document.createElement('div'); box.id = 'picks'; box.innerHTML = `<div>${ORDER.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === ride}">${RIDES[k].title}</button>`).join('')}</div><p>${FEEL[ride].name}</p>`;
+  el('picks')?.remove(); el('card').querySelector('.row').before(box);
+  for (const b of box.querySelectorAll('button')) press(b, () => { setRide(b.dataset.k); if (auto) { tv.at = { show: true }; } picks(); });
+}
 last = performance.now(); requestAnimationFrame(frame);

@@ -5,7 +5,7 @@
 // the floor, how far the rock stands from the middle. That is one function
 // too, and it may lean out over you, which a height map never can. The mesh,
 // the hull, the camera and the light all ask it.
-import { works } from './parts.js?v=1';
+import { works } from './parts.js?v=2';
 
 export const PERIOD = 640;
 export const DEEP = 62;                      // m from the sand to the rim
@@ -27,7 +27,7 @@ export function floor(x, z) {
   const u = x - midX(z);
   const w = halfW(z);
   const k = 0.009817477042468103;
-  const roll = 0.55 * Math.sin(k * z * 7 + 0.4 * Math.sin(k * z * 3)) + 0.28 * Math.sin(k * (z * 19) + x * 0.09) + 0.16 * Math.sin(k * z * 41 - x * 0.21);
+  const roll = 1.10 * Math.sin(k * z * 8 + x * 0.045 + 0.7 * Math.sin(k * z * 3)) + 0.42 * Math.sin(k * z * 13 - x * 0.10) + 0.05 * Math.sin(k * z * 41 - x * 0.21);
   // a banked wall of sand each side: the outside of a bend is a ramp to ride
   const q = Math.min(1.35, Math.abs(u) / w);
   const bank = 4.6 * q * q * q * q;

@@ -2,7 +2,7 @@
 // list. The list is a distance (the walls the sleds hit, and what casts the
 // shade) and it is a mesh (what you see). No three.js here: the worker that
 // bakes the light reads the same list.
-import { midX, halfW, floor } from './canyon.js?v=1';
+import { midX, halfW, floor } from './canyon.js?v=2';
 
 // canyon.js reads this file too; its functions are ready by now, its constants are not
 const PERIOD = 640, DEEP = 62;

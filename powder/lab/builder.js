@@ -2,8 +2,8 @@
 // light on it and on the ground round it — how much sun reaches each point and
 // how much sky it can see, both asked of the same field. In the game this is
 // the streaming worker, and it runs again as the sun sinks.
-import { BOX, COURSE, base, solid, canyon, meshPieces, normal, sunlit, open, rockiness } from './field.js?v=2';
-import * as parts from './parts.js?v=1';
+import { BOX, COURSE, base, solid, canyon, meshPieces, normal, sunlit, open, rockiness } from './field.js?v=3';
+import * as parts from './parts.js?v=2';
 
 const CANYON = COURSE === 'canyon';
 export const LIGHT = CANYON ? { x0: -70, z0: -320, w: 144, d: 640, cell: 1.6 } : { x0: -78, z0: -262, w: 132, d: 262, cell: 0.8 };
@@ -81,7 +81,7 @@ export function buildAsync(cell, sun) {
   return new Promise(res => {
     const here = () => setTimeout(() => res({ ...build(cell, sun), worker: false }), 30);
     let w = hand;
-    try { w ||= new Worker(new URL(`./builder.js?v=2&course=${COURSE}`, import.meta.url), { type: 'module' }); } catch { return here(); }
+    try { w ||= new Worker(new URL(`./builder.js?v=3&course=${COURSE}`, import.meta.url), { type: 'module' }); } catch { return here(); }
     if (CANYON) hand = w;
     w.onmessage = e => { res({ ...e.data, worker: true }); if (!CANYON) w.terminate(); };
     w.onerror = e => { e.preventDefault?.(); w.terminate(); hand = null; here(); };

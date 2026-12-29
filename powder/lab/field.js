@@ -16,7 +16,7 @@
 // The whole world repeats every PERIOD metres both ways, so the lab is
 // endless to drive and still one small set of meshes.
 import { meshField } from './nets.js?v=1';
-import * as C from './canyon.js?v=1';
+import * as C from './canyon.js?v=2';
 
 // Two courses share this file's questions: the lab's open dunes, and the
 // canyon (canyon.js). The page says which before anything loads; the worker

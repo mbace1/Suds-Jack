@@ -6,10 +6,10 @@ import * as THREE from 'three';
 import { SURF, DUNE } from '../js/terrain.js?v=11';
 import { makeSky } from '../js/sky.js?v=12';
 import { PAL } from '../js/palette.js?v=11';
-import { base, under, normal, pieces, wrap, tunnelX, barrelX, canyon, COURSE, PERIOD } from './field.js?v=2';
+import { base, under, normal, pieces, wrap, tunnelX, barrelX, canyon, COURSE, PERIOD } from './field.js?v=3';
 
 const CANYON = COURSE === 'canyon';
-import { AIR, airUniforms } from './ground.js?v=2';
+import { AIR, airUniforms } from './ground.js?v=3';
 
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -252,7 +252,7 @@ export function placeCamera(cam, camera, v, dt, pan = 0) {
   const k = r => cam.snap ? 1 : Math.min(1, r * dt);
   const fwd = v.vel.x * Math.sin(v.yaw) - v.vel.z * Math.cos(v.yaw);
   const travel = v.speed > 6 ? clamp(Math.atan2(v.slip, Math.max(2, fwd)), -0.7, 0.7) : 0;
-  cam.yaw += angle(cam.yaw, v.yaw + travel * 0.5) * k(5.5);
+  cam.yaw += angle(cam.yaw, v.yaw + travel * 0.6) * k(4.2);
   cam.pan += (pan * 1.15 - cam.pan) * k(6);
   cam.back += (8.6 + v.speed * 0.03 + v.sink * 3 - cam.back) * k(2.5);
   // a wall behind the seat: swing to the side that has room, not into the wall
@@ -267,7 +267,7 @@ export function placeCamera(cam, camera, v, dt, pan = 0) {
   const x = v.pos.x - fx * cam.back, z = v.pos.z - fz * cam.back;
   under(x, z, v.pos.y + 1.5, _u);
   const want = Math.max(_u.h + 1.2, v.pos.y + 2.35 + v.speed * 0.006 + v.sink * 1.2);
-  cam.y += (want - cam.y) * k(6);
+  cam.y += (want - cam.y) * k(4.2);
   _e.set(x, cam.y, z);
   // never inside the sand: walk back from the sled and stop short of a wall
   _p.copy(v.pos); _p.y += 0.9;
@@ -282,13 +282,15 @@ export function placeCamera(cam, camera, v, dt, pan = 0) {
   camera.position.copy(_e);
   _look.set(v.pos.x + fx * 16, v.pos.y + (CANYON ? 2.7 : 0.9), v.pos.z + fz * 16);         // in the canyon, look up
   camera.lookAt(_look);
-  cam.roll += (clamp(-v.roll * 0.55 - v.slip * 0.003, -0.2, 0.2) - cam.roll) * k(7);
+  cam.roll += (clamp(-v.roll * 0.42 - v.slip * 0.003, -0.26, 0.26) - cam.roll) * k(4.5);
   camera.rotateZ(cam.roll);
   cam.shake = Math.max(0, cam.shake - dt * 1.9);
   if (cam.shake > 0.01) { const s = cam.shake ** 2; camera.position.x += (Math.random() - 0.5) * s; camera.position.y += (Math.random() - 0.5) * s * 0.8; }
+  if (camera.near < 0.2) { camera.near = 0.3; camera.updateProjectionMatrix(); }
   // a phone held upright needs the wider lens or the sled fills it
   const f0 = camera.aspect < 0.8 ? 72 : 60;
-  cam.fov += (clamp(f0 + Math.max(0, v.speed - 8) * 0.3, f0, 90) - cam.fov) * k(3.5);
+  cam.fovKick = (cam.fovKick || 0) * Math.exp(-dt * 2.2);
+  cam.fov += (clamp(f0 + Math.max(0, v.speed - 8) * 0.3 + cam.fovKick, f0, 92) - cam.fov) * k(3.5);
   if (Math.abs(camera.fov - cam.fov) > 0.02) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
   cam.snap = false;
   camera.updateMatrixWorld();
@@ -298,8 +300,8 @@ const _m = new THREE.Matrix4(), _s = new THREE.Matrix4();
 export function shipShadows(sleds, U) {
   sleds.forEach((v, i) => {
     v.mesh.updateMatrixWorld();
-    // hull, then the cans' width: [radii], z of the middle
-    [[0.72, 0.62, 4.5, 0], [2.1, 0.5, 1.5, v.drive === 'front' ? -1.6 : 2.9]].forEach(([a, b, c, z], j) => {
+    // hull, then the engines: [radii], z of the middle
+    (v.ship ? v.ship.p.D.shade : [[0.72, 0.62, 4.5, 0], [2.1, 0.5, 1.5, 2.9]]).forEach(([a, b, c, z], j) => {
       _s.makeTranslation(0, 0.1, z).scale(_n.set(a, b, c));
       U.uShip.value[i * 2 + j].copy(_m.multiplyMatrices(v.mesh.matrixWorld, _s)).invert();
     });

@@ -18,11 +18,11 @@
 // State is two float textures updated by one pass; a frame is that pass, the
 // two grids, and three draws of the same points (crowd, landing, picture).
 import * as THREE from 'three';
-import { PERIOD } from './field.js?v=2';
-import { LIGHT } from './builder.js?v=2';
-import { glsl } from './field.js?v=2';
-import { LIVE_GLSL, SPAN } from './live.js?v=2';
-import { AIR } from './ground.js?v=2';
+import { PERIOD } from './field.js?v=3';
+import { LIGHT } from './builder.js?v=3';
+import { glsl } from './field.js?v=3';
+import { LIVE_GLSL, SPAN } from './live.js?v=3';
+import { AIR } from './ground.js?v=3';
 
 const E = 24, G = 128;                       // emitters a frame, grid cells a side (1 m)
 const FULL = 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';

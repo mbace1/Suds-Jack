@@ -8,9 +8,9 @@
 //   mid   + the live sand shadows itself (a groove's wall darkens its floor)
 //   high  + a short march per pixel, so a groove's near wall hides its floor
 import * as THREE from 'three';
-import { glsl, PERIOD, COURSE } from './field.js?v=2';
-import { LIVE_GLSL } from './live.js?v=2';
-import { LIGHT } from './builder.js?v=2';
+import { glsl, PERIOD, COURSE } from './field.js?v=3';
+import { LIVE_GLSL } from './live.js?v=3';
+import { LIGHT } from './builder.js?v=3';
 
 export const TIERS = {
   //       texels, ring cells, inner cell, live-shadow steps, relief steps, glints, pixels on the short side
@@ -110,6 +110,8 @@ uniform vec3 uSun, uSunCol, uSkyCol, uBounce;
 ${AIR}
 uniform sampler2D tRip, tLight;
 uniform mat4 uShip[SHIPS];
+uniform sampler2D tCast; uniform mat4 uCast; uniform vec3 uCastOn;       // the sleds as the sun sees them: on, texel, metres across
+uniform vec4 uHeadP[6], uHeadD[6];           // each sled's lamps: where and how strong, which way and how hot the burner
 uniform sampler2D tCrowd;                    // the flying sand, seen from above (grains.js), or nothing
 uniform float uMix;                          // between this sun's shade and the next one's
 uniform vec4 uShipBox;                       // xz of the middle of the sleds, reach, on
@@ -133,17 +135,40 @@ vec3 lamps(vec3 P, vec3 N) {
   return sum * uDusk * 3.4;
 }
 #endif
+float unDepth(vec4 v) { return dot(v, vec4(255.0 / 256.0 / 16777216.0, 255.0 / 256.0 / 65536.0, 255.0 / 256.0 / 256.0, 255.0 / 256.0)); }
+/** Their true outline on the sand: soft where it has fallen a long way. Negative where the map does not reach. */
+float castShade(vec3 P) {
+  if (uCastOn.x < 0.5) return -1.0;
+  vec3 c = (uCast * vec4(P, 1.0)).xyz; vec2 e = abs(c.xy - 0.5); if (max(e.x, e.y) > 0.49 || c.z > 1.0) return -1.0;
+  float a = 6.2832 * fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584)))), gap = 0.0, n = 0.0;
+  mat2 R = mat2(cos(a), sin(a), -sin(a), cos(a));
+  for (int i = 0; i < 4; i++) { float d = unDepth(textureLod(tCast, c.xy + R * vec2(i < 2 ? 1.0 : -1.0, i % 2 == 0 ? 1.0 : -1.0) * uCastOn.y * 3.0, 0.0)); if (d < c.z - 0.0006) { gap += c.z - d; n += 1.0; } }
+  float r = max(uCastOn.y * 0.9, (n > 0.0 ? gap / n : 0.0) * 120.0 * 0.014 / uCastOn.z), s = 0.0;
+  for (int i = 0; i < 9; i++) { float t = (float(i) + 0.5) / 9.0, b = float(i) * 2.39996; s += step(c.z - 0.0006, unDepth(textureLod(tCast, c.xy + R * vec2(cos(b), sin(b)) * sqrt(t) * r, 0.0))); }
+  return s / 9.0;
+}
+/** Headlamps thrown forward over the ripples, and the burner on the sand behind. */
+vec3 heads(vec3 P, vec3 N) {
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < 6; i++) {
+    vec4 H = uHeadP[i], D = uHeadD[i]; if (H.w <= 0.0 && D.w <= 0.0) continue; vec3 d = H.xyz + D.xyz * 4.2 - P; float r2 = dot(d, d); if (r2 > 4900.0) continue;
+    float r = sqrt(r2); vec3 l = d / r; float k = dot(-l, D.xyz), beam = smoothstep(0.90, 0.985, k) + 0.25 * smoothstep(0.70, 0.95, k);
+    sum += vec3(1.0, 0.86, 0.66) * H.w * beam * (0.12 + 0.88 * max(dot(N, l), 0.0)) * 60.0 / (14.0 + r2);
+    d = H.xyz - D.xyz * 4.6 - P; r2 = dot(d, d); sum += vec3(1.0, 0.42, 0.13) * D.w * (0.25 + 0.75 * max(dot(N, d) / sqrt(max(r2, 1e-4)), 0.0)) * 1.6 / (0.7 + r2);
+  }
+  return sum;
+}
 float shipShade(vec3 P) {
   vec2 dd = P.xz - uShipBox.xy;
   if (uShipBox.w < 0.5 || dot(dd, dd) > uShipBox.z * uShipBox.z) return 1.0;
-  float s = 1.0;
+  float s = 1.0, c = castShade(P);
   for (int i = 0; i < SHIPS; i++) {
     vec3 o = (uShip[i] * vec4(P, 1.0)).xyz, d = (uShip[i] * vec4(uSun, 0.0)).xyz;
     float a = dot(d, d), t = -dot(o, d) / max(a, 1e-5);
-    if (t > 0.0) s = min(s, smoothstep(0.80, 1.22 + t * 0.03, length(o + d * t)));
+    if (t > 0.0 && c < 0.0) s = min(s, smoothstep(0.80, 1.22 + t * 0.03, length(o + d * t)));
     s = min(s, 0.45 + 0.55 * smoothstep(0.7, 1.9, length(o)));             // pressed close, it loses sky too
   }
-  return s;
+  return c < 0.0 ? s : s * c;
 }
 
 vec2 bakedLight(vec2 xz) {                   // sun, sky, round the set pieces
@@ -192,7 +217,7 @@ vec3 shade(vec3 P, vec3 N, vec3 V, float dist, vec2 light, vec3 kind, vec4 rip) 
 #ifdef CANYON
   // light that came off the lit sand and the red walls before it got here
   amb += uSunCol * vec3(0.17, 0.10, 0.07) * light.y * (1.0 - 0.6 * N.y) * (1.0 - 0.6 * uDusk);
-  amb += lamps(P, N);
+  amb += lamps(P, N) + (dist < 130.0 ? heads(P, N) : vec3(0.0));
 #endif
   vec3 c = alb * (uSunCol * diff * sun + amb);
   // looking toward the sun, grazing sand glows along its edges
@@ -449,6 +474,8 @@ export class Ground {
       tLight: { value: null }, tCrowd: { value: Ground.none || (Ground.none = blank()) },
       uShip: { value: Array.from({ length: ships }, () => new THREE.Matrix4()) },
       uShipBox: { value: new THREE.Vector4(0, 0, 40, 0) },
+      tCast: { value: null }, uCast: { value: new THREE.Matrix4() }, uCastOn: { value: new THREE.Vector3(0, 1 / 1024, 32) },
+      uHeadP: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uHeadD: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
       uTexel: { value: live.dx }, uMix: { value: 0 }, uT: { value: 0 }, uDusk: { value: 0 },
       ...(CANYON ? { tRock: { value: Ground.rock || (Ground.rock = rockTexture()) }, tBeds: { value: Ground.beds || (Ground.beds = bedTexture()) } } : {}),
     };
