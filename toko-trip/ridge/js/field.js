@@ -83,6 +83,7 @@ export const SOLIDS = [{ x: PINE.x, z: PINE.z, r: 0.45 }, { x: POLE.x, z: POLE.z
 // ---- what moves ------------------------------------------------------------------------------
 export const uTime = uniform(0), uWind = uniform(1);
 export const LAT = 19;                // degrees north, for the hour the sun goes
+export const FACE = 95 * Math.PI / 180 - Math.atan2(SUN.x, -SUN.z);      // the compass bearing you face: the sun here is dawn, over the cloud
 export const LOOK = { v: 0, u: uniform(0) };          // 0 dawn, 1 night
 // MIDDAY, a sun of its own: too high for a dune or a peak to stand in its way,
 // so nothing about it is baked.

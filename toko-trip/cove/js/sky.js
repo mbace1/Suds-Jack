@@ -4,6 +4,7 @@
 //
 // skyColour() is the same sky without the fine parts, for the sea to reflect.
 import * as THREE from 'three';
+import { stars } from '../../place/stars.js?v=1';
 import { C, U, rng, noise } from './shade.js?v=5';
 import { roof, veil, bow, flash, uHead } from './weather.js?v=2';
 const { uv, vec2, vec3, vec4, float, texture, positionWorld, positionGeometry, cameraPosition, attribute, varying,
@@ -157,25 +158,9 @@ function skyNode() { return Fn(() => {
   return col.mul(grain.mul(0.03).add(1));
 })(); }
 
-function stars(n) {
-  const list = [], rnd = rng(1122);
-  for (let i = 0; i < n; i++) { const y = 0.06 + 0.94 * rnd(), q = rnd() * 6.283, r = Math.sqrt(1 - y * y);
-    list.push([new THREE.Vector3(Math.cos(q) * r, y, Math.sin(q) * r), i < 26 ? 0.3 + 2.2 * rnd() : 2.6 + 2.3 * Math.pow(rnd(), 0.6), rnd()]); }
-  const g = new THREE.InstancedBufferGeometry(), quad = new THREE.PlaneGeometry(2, 2); g.index = quad.index; g.setAttribute('position', quad.attributes.position); g.setAttribute('uv', quad.attributes.uv);
-  const A = new Float32Array(n * 4), B = new Float32Array(n * 2);
-  list.forEach(([v, mag, warm], i) => { A.set([v.x, v.y, v.z, Math.pow(10, -0.4 * (mag - 2))], i * 4); B.set([warm, rnd() * 6.283], i * 2); });
-  g.setAttribute('aStar', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('aTint', new THREE.InstancedBufferAttribute(B, 2)); g.instanceCount = n;
-  const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
-  const S = attribute('aStar', 'vec4'), T = attribute('aTint', 'vec2'), dir = S.xyz, lum = S.w, side = normalize(cross(dir, vec3(0.02, 0.05, 1))), up = cross(side, dir);
-  mat.positionNode = cameraPosition.add(dir.mul(DOME_R - 6)).add(side.mul(positionGeometry.x).add(up.mul(positionGeometry.y)).mul(lum.pow(0.22).mul(0.0021 * DOME_R)));
-  // hidden by the same banks the dome draws, and by the afterglow low in the west
-  const seen = texture(TEX.bank, bankUV(dir, dir.y)).level(2).r.mul(smoothstep(1.0, 0.9, bankUV(dir, dir.y).y)).oneMinus()
-    .mul(smoothstep(0.05, 0.40, dir.y)).mul(smoothstep(0.98, 0.55, dot(dir, U.air)));
-  const twinkle = sin(U.time.mul(T.y.mul(0.35).add(1.6)).add(T.y.mul(40))).mul(mix(0.30, 0.10, dir.y)).add(1);
-  mat.colorNode = Fn(() => { const k = max(float(1).sub(uv().sub(0.5).mul(2).length()), 0);
-    return mix(vec3(0.72, 0.84, 1.15), vec3(1.15, 0.86, 0.62), varying(T.x)).mul(k.mul(k).mul(k)).mul(varying(lum.pow(0.42).mul(2.3).mul(twinkle).mul(seen))).mul(U.night); })();
-  return new THREE.Mesh(g, mat);
-}
+// hidden by the same banks the dome draws, and by the afterglow low in the west
+const seen = dir => texture(TEX.bank, bankUV(dir, dir.y.max(0.01))).level(2).r.mul(smoothstep(1.0, 0.9, bankUV(dir, dir.y.max(0.01)).y)).oneMinus()
+  .mul(smoothstep(0.05, 0.40, dir.y)).mul(smoothstep(0.98, 0.55, dot(dir, U.air)));
 
 // ---- the far coast: headlands going away into the haze ---------------------------------
 function coast(floorY) {
@@ -216,6 +201,6 @@ export function createSky({ scene, renderer, quest, floorY }) {
   const mat = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false }); mat.colorNode = skyNode();
   add(new THREE.Mesh(new THREE.SphereGeometry(DOME_R, 48, 24), mat), 900);       // last of the opaque: only fills what is open
   add(coast(floorY), 0);
-  const star = add(stars(quest ? 420 : 900), -20);
+  const star = add(stars({ n: quest ? 1600 : 3000, dark: U.night, time: U.time, seen, R: DOME_R - 6 }), -20);
   return { group, TEX, update() { star.visible = U.night.value > 0.01; } };
 }

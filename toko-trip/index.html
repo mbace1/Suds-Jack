@@ -41,7 +41,7 @@
   <div id="hints">
     left stick&nbsp; walk · right stick&nbsp; look · tap a thing&nbsp; use it<br>
     the totem changes the mood · the sign goes home · in VR, point + trigger<br>
-    the slate by the chair sets how you move<br>
+    the slate by the chair sets how you move · tap the chair to lie back<br>
     <a href="chair-lab.html">chair-lab</a>&nbsp; pins your real chair
     <div id="news" style="display:none;color:#ff9ae6;margin-top:6px"></div>
   </div>
@@ -205,12 +205,15 @@
     import { CLOCK, now as wallClock, sunHour, wetAt } from './place/now.js?v=2';
     import { GUESTS } from './place/guest.js?v=1';
     import { rack } from './place/deck.js?v=4';
+    import { createLie, SKYWARD } from './place/lie.js?v=1';
+    import { createFigures } from './place/figures.js?v=1';
+    import { turn as turnSky, turning, facing } from './place/heaven.js?v=1';
     import { wand } from './place/wand.js?v=1';
     import * as cards from './place/cards.js?v=4';
     import { createFlatPad } from './place/flatpad.js?v=1';
     import * as shade from './cove/js/shade.js?v=5';
-    import { createSky } from './cove/js/sky.js?v=5';
-    import { createShore, SURF_HZ } from './cove/js/shore.js?v=7';
+    import { createSky } from './cove/js/sky.js?v=6';
+    import { createShore, SURF_HZ } from './cove/js/shore.js?v=8';
     import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=6';
     import { seat as seatLight, loadBounce, tickBounce, BOUNCE, GRID } from './cove/js/bounce.js?v=1';
     import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=6';
@@ -2776,7 +2779,7 @@
       if (!store.get('firstSit', 0) || /[?&]firstsit/.test(location.search)) welcomeStart();
       audioStart();
       shadowDirty();
-      xrYaw = 0; xrPos.set(0, 0, 0); headAt.set(0, 0, 0); headSeen = false; callHeld = sitHeld = true;
+      lie.up(); xrYaw = 0; xrPos.set(0, 0, 0); headAt.set(0, 0, 0); headSeen = false; callHeld = sitHeld = true;
       baseRef.addEventListener?.('reset', () => { arriving = 3; });      // the headset's own recentre
       arriving = 5; travel.dark.v = 1; travel.blink(() => {});
     });
@@ -2784,13 +2787,13 @@
     // ── the cards, and the way there ──
     // B or Y (P on a keyboard) hangs the postcards in front of you, wherever
     // on the island you have got to; the shelf by the chair is still theirs.
-    const deck = rack('cove', name => leaveFor(GUESTS[name]?.page ?? name + '/'));
+    const deck = rack('cove', name => leaveFor(GUESTS[name]?.page ?? name + '/'), [{ name: 'lie', say: () => lying() ? 'SIT UP' : 'LIE BACK', go: () => lieBack() }]);
     scene.add(deck.group);
     const _deckHead = new THREE.Vector3(), _deckDir = new THREE.Vector3();
     function callDeck() {
       const c = renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
       _deckHead.setFromMatrixPosition(c.matrixWorld); c.getWorldDirection(_deckDir);
-      deck.call(_deckHead, Math.atan2(-_deckDir.x, -_deckDir.z)); chime(659.25, 493.88);
+      deck.call(_deckHead, lie.on && Math.hypot(_deckDir.x, _deckDir.z) < 0.2 ? lie.heading(headTurn, xrYaw) : Math.atan2(-_deckDir.x, -_deckDir.z), lying() ? Math.asin(_deckDir.y) : 0); chime(659.25, 493.88);
     }
     const travel = createTravel({ renderer, eye: eyeSharp, home: { camera, base: () => baseRef, turned: () => onRealHour() ? null : +(shade.U.night.value > 0.5),
       away(gone) {
@@ -2827,8 +2830,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 43;
+    const TRIP_V = 44;
     const NEWS = [
+      { v: 44, key: 'lie', title: 'LIE BACK',
+        lines: ['the real stars, for your', 'hour. B or Y, then the', 'plate under the cards.'],
+        at: null, spot: () => nook(0.9, -1.2), look: () => nook(0, 0) },
       { v: 43, key: 'ice', title: 'THE ICE',
         lines: ['a frozen lake, a sauna,', 'and lights in the sky.', 'throw a stone. listen.'],
         at: null, spot: () => nook(0.4, -0.2), look: () => nook(1.55, -0.61) },
@@ -3440,6 +3446,7 @@
         if (step === 0) putHead(headAt.x, headAt.z, xrYaw - turn * 1.5 * dt);
         else if (snapCool <= 0) { putHead(headAt.x, headAt.z, xrYaw - Math.sign(turn) * step); snapCool = 0.32; vigKick = 0.18; }
       }
+      if (lie.on) { applyXrOffset(); return false; }           // on your back you go nowhere
       if (mx || my) {
         // move relative to where the head is actually looking
         renderer.xr.getCamera().getWorldDirection(_xrFwd);
@@ -3461,39 +3468,46 @@
       applyXrOffset();
       return !!(mx || my || (turn && step === 0));
     }
+    // ── lying back ── the deck chair goes flat, and what is ahead of you is the sky.
+    // Z, or the plate under the cards. See place/lie.js.
+    const lie = createLie(); let down = false;
+    const lying = () => renderer.xr.isPresenting ? lie.on : down;
+    function lieBack(v = !lying()) {
+      if (v === lying()) return;
+      if (renderer.xr.isPresenting) return travel.blink(() => {
+        const g = standY(headAt.x, headAt.z, xrPos.y + 0.5) ?? 0;
+        if (v) { lie.from = xrPos.y; lie.down(headTurn); lie.y = Math.min(g + LIE_EYE, headAt.y - 0.35); } else lie.up();
+        putHead(headAt.x, headAt.z, xrYaw); if (!v) xrPos.y = lie.from ?? 0; applyXrOffset(); });
+      if (v) goChair(); down = v; pitch = v ? SKYWARD : -0.06;
+    }
     // the offset reference space every locomotion path writes through
     let xrYaw = 0;
     const xrPos = new THREE.Vector3();
     function applyXrOffset() {
       if (!baseRef) return;
-      const h = Math.sin(-xrYaw / 2), w = Math.cos(-xrYaw / 2), c = Math.cos(xrYaw), s = Math.sin(xrYaw);
-      renderer.xr.setReferenceSpace(baseRef.getOffsetReferenceSpace(
-        new XRRigidTransform(
-          { x: -(c * xrPos.x - s * xrPos.z), y: -xrPos.y, z: -(s * xrPos.x + c * xrPos.z) },
-          { x: 0, y: h, z: 0, w })));
+      renderer.xr.setReferenceSpace(baseRef.getOffsetReferenceSpace(lie.offset(xrYaw, xrPos)));
     }
     // Where the head is on the island, from this frame's own pose:
     //   island = turn(xrYaw) · room + xrPos
     // Until v27 a turn went round the middle of the ISLAND and a step put the
     // middle of the ROOM on the spot, so after one snap of the stick, away
     // from the pad, nothing went where it was pointed.
-    const headAt = new THREE.Vector3(), headIn = new THREE.Vector3(), headLook = new THREE.Vector3(), _hq = new THREE.Quaternion(), UP_ = new THREE.Vector3(0, 1, 0);
-    let headSeen = false, arriving = 0;
+    const headAt = new THREE.Vector3(), headIn = new THREE.Vector3(), headLook = new THREE.Vector3(), _hq = new THREE.Quaternion(), headTurn = new THREE.Quaternion(), UP_ = new THREE.Vector3(0, 1, 0);
+    let headSeen = false, arriving = 0; const _tq = new THREE.Quaternion(), _hw = new THREE.Vector3();
     function readHead(frame) {
       const p = frame?.getViewerPose?.(baseRef)?.transform;
-      if (p) { headIn.copy(p.position); headLook.set(0, 0, -1).applyQuaternion(_hq.copy(p.orientation)).applyAxisAngle(UP_, xrYaw); headSeen = true; }
-      const c = Math.cos(xrYaw), s = Math.sin(xrYaw);
-      headAt.set(c * headIn.x + s * headIn.z + xrPos.x, headIn.y + xrPos.y, -s * headIn.x + c * headIn.z + xrPos.z);
+      if (p) { headIn.copy(p.position); headLook.set(0, 0, -1).applyQuaternion(headTurn.copy(p.orientation)).applyQuaternion(lie.turn(xrYaw, _tq)); headSeen = true; }
+      headAt.copy(headIn).applyQuaternion(lie.turn(xrYaw, _tq)).add(xrPos);
     }
     // turn about the head, and stand it at (x, z)
     function putHead(x, z, yaw) {
-      const c = Math.cos(yaw), s = Math.sin(yaw);
-      xrPos.x = x - (c * headIn.x + s * headIn.z); xrPos.z = z - (-s * headIn.x + c * headIn.z);
+      _hw.copy(headIn).applyQuaternion(lie.turn(yaw, _tq)); xrPos.x = x - _hw.x; xrPos.z = z - _hw.z; if (lie.on) xrPos.y = lie.y - _hw.y;
       headLook.applyAxisAngle(UP_, yaw - xrYaw); xrYaw = yaw; headAt.x = x; headAt.z = z;
     }
     // In the deck chair, facing down the cove, wherever and however you really sit.
     function sitHere() {
-      const now = Math.hypot(headLook.x, headLook.z) > 0.25 ? Math.atan2(-headLook.x, -headLook.z) : xrYaw;
+      lie.up(); headLook.set(0, 0, -1).applyQuaternion(headTurn).applyQuaternion(lie.turn(xrYaw, _tq));
+      const now = Math.hypot(headLook.x, headLook.z) > 0.25 ? Math.atan2(-headLook.x, -headLook.z) : lie.heading(headTurn, xrYaw);
       xrPos.y = 0; putHead(chairP[0] + Math.sin(chairYaw) * 0.08, chairP[2] + Math.cos(chairYaw) * 0.08, xrYaw + chairYaw + Math.PI - now);
       applyXrOffset();
     }
@@ -3511,7 +3525,7 @@
       raycaster.ray.origin.setFromMatrixPosition(c.matrixWorld);
       raycaster.ray.direction.set(0, 0, -1).applyMatrix4(_m4);
       // the cards hang in front of everything, so they are asked first
-      return (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects(rayTargets, true)[0] || null;
+      return (deck.open && raycaster.intersectObjects(deck.all, false)[0]) || raycaster.intersectObjects(rayTargets, true)[0] || null;
     }
     function ownerOf(obj) {
       for (let o = obj; o; o = o.parent) {
@@ -3565,7 +3579,7 @@
         // hang anything on. A short one sits you back down: the offset goes
         // to zero and the calibration is true again.
         if (heldMs > 1200) return calibrateFromHead();
-        if (baseRef) travel.blink(sitHere);
+        if (baseRef) travel.blink(sitHere); else lieBack();
         return;
       }
       if (kind === 'ground' && baseRef) {
@@ -3577,7 +3591,7 @@
         // written through the same offset the sticks use, so the two ways of
         // moving cannot disagree about where you are standing
         const to = p.clone();
-        travel.blink(() => { putHead(to.x, to.z, xrYaw); xrPos.y = to.y; applyXrOffset(); });
+        travel.blink(() => { lie.up(); putHead(to.x, to.z, xrYaw); xrPos.y = to.y; applyXrOffset(); });
       }
     }
 
@@ -3606,7 +3620,7 @@
     function goChair() {
       chime(523.25, 392);
       if (renderer.xr.isPresenting) {
-        xrPos.set(0, 0, 0); xrYaw = 0;
+        lie.up(); xrPos.set(0, 0, 0); xrYaw = 0;
         applyXrOffset();
       } else {
         footY = standY(chairP[0], chairP[2], gy(chairP[0], chairP[2]) + 2) ?? gy(chairP[0], chairP[2]);
@@ -3621,7 +3635,7 @@
       // local-floor coordinates the calibration keys are defined in —
       // a saved seat measured through a walked offset would be wrong by
       // however far you had wandered
-      xrPos.set(0, 0, 0); xrYaw = 0;
+      lie.up(); xrPos.set(0, 0, 0); xrYaw = 0;
       applyXrOffset();
       calibrateQueued = true;   // read it NEXT frame, after the space settles
     }
@@ -3703,8 +3717,8 @@
       {
         raycaster.setFromCamera(new THREE.Vector2(
           (x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1), camera);
-        const hit = (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects([totem, radio, book, sign, postcard, woodCard, caveCard, ridgeCard, lakeCard, dunesCard, iceCard, dustCard, verdict], true)[0];
-        if (hit) actOn(hit); else touchPress(screenRay(x, y));
+        const hit = (deck.open && raycaster.intersectObjects(deck.all, false)[0]) || raycaster.intersectObjects([totem, radio, book, sign, postcard, woodCard, caveCard, ridgeCard, lakeCard, dunesCard, iceCard, dustCard, verdict], true)[0];
+        if (hit) actOn(hit); else if (raycaster.intersectObject(chairHit)[0]) lieBack(); else touchPress(screenRay(x, y));
       }
     };
     addEventListener('pointerup', liftPointer);
@@ -3762,6 +3776,7 @@
       if (e.code === 'KeyM') setMood(moodIdx + 1);
       if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) callRain();
       if (e.code === 'KeyP' && !e.repeat) callDeck();
+      if (e.code === 'KeyZ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) lieBack();
       audioStart();
     });
     addEventListener('keyup', e => { keys[e.code] = false; });
@@ -3776,11 +3791,15 @@
 
     // ═══ THE LOOP ═══
     const clock = new THREE.Clock();
-    const _plaqueV = new THREE.Vector3();
+    const _plaqueV = new THREE.Vector3(), _look = new THREE.Vector3();
+    // the cove looks west over the sea, a little north of the equator's rains
+    const SKY_LAT = 14, SKY_FACE = facing(new THREE.Vector3(0.34, 0, 0.93), 275), lines = createFigures({ scene, R: 365 });
+    turnSky(wallClock(), SKY_LAT, SKY_FACE);
     let perfT = 0, perfN = 0, perfMs = 0, perfWorst = 0, perfCalls = 0, perfTris = 0;
     // the surface under the flat camera's feet, carried between frames so a
     // ray that starts at the feet has feet to start at
     let footY = 0, eyeH = 1.5;
+    const LIE_EYE = 0.62;
     // CAPTURE: the loop can be paused and stepped by a fixed amount of game
     // time, so a recording is smooth at 24 fps even on a machine that renders
     // two frames a second. A browser's own fake clock was tried first and
@@ -3813,6 +3832,7 @@
         const f = -my + (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
         const s2 = mx + (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
         if (f || s2) {
+          if (down) { down = false; pitch = -0.06; }
           // the same dial the headset reads, a little quicker: a screen has
           // no inner ear to upset, but the two must not disagree about which
           // setting "brisk" is
@@ -3826,7 +3846,7 @@
           flatPad.walk(Math.hypot(m.x - eye.x, m.z - eye.z));
           eye.x = m.x; eye.z = m.z; footY = m.y;
         }
-        eye.y += ((footY + eyeH) - eye.y) * Math.min(1, dt * 8);
+        eye.y += ((footY + (down ? LIE_EYE : eyeH)) - eye.y) * Math.min(1, dt * 8);
         camera.position.copy(eye);
         camera.rotation.set(0, 0, 0);
         camera.rotateY(yaw);
@@ -3952,8 +3972,8 @@
         pp.needsUpdate = true;
       }
 
-      deck.update(dt);
-      for (const c of deck.cards) c.userData.lit(c.userData.pointed === t);
+      deck.update(dt); turning(SKY_LAT, SKY_FACE); lines.update(dt, { eye: camera, look: renderer.xr.isPresenting ? _look.copy(headLook) : camera.getWorldDirection(_look), dark: shade.U.night.value, lying: lying() });
+      for (const c of deck.all) c.userData.lit(c.userData.pointed === t);
       eyeSharp.update(dt, camera);
       drawSticks();
       renderer.render(scene, camera);
@@ -3996,7 +4016,7 @@
 
     // the smoke test drives game state, not the wall clock
     window.__tt = {
-      travel, deck, callDeck, eyeSharp, xrAt: () => ({ head: headAt.toArray(), look: headLook.toArray(), pos: xrPos.toArray(), yaw: xrYaw }),
+      travel, deck, callDeck, lieBack, lines, lying, lie, eyeSharp, xrAt: () => ({ head: headAt.toArray(), look: headLook.toArray(), pos: xrPos.toArray(), yaw: xrYaw }),
       scene, renderer, camera, groundHeight, setMood,
       get mood() { return moodIdx; },
       get chair() { return { p: chairP, yaw: chairYaw }; },

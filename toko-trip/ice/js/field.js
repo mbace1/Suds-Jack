@@ -14,6 +14,7 @@ export const TIER = /OculusBrowser|Quest/i.test(navigator.userAgent) || /[?&]que
   ? { name: 'quest', density: 0.5 } : { name: 'desk', density: 1 };
 // Up here the sun never gets far off the ground, so one low sun is the whole day.
 export const SUN = new THREE.Vector3(0.50, 0.105, -0.86).normalize(), WALK_R = 13, REACH = 1100, LAT = 66;
+export const FACE = 195 * Math.PI / 180 - Math.atan2(SUN.x, -SUN.z);      // the compass bearing you face: the sun here is as high as it gets in winter
 export const WIND = { x: 0.90, z: 0.436 };
 
 // ---- the shore ------------------------------------------------------------------------------

@@ -5,10 +5,12 @@
 // Opened from a card inside a headset there is no page of its own: travel.js
 // lends the cove's renderer and its session, and calls the loop itself.
 import * as THREE from 'three';
-import { createMove } from './move.js?v=5';
+import { createMove } from './move.js?v=6';
 import { createEye } from './eye.js?v=1';
 import { stake, rack } from './deck.js?v=4';
 import { CLOCK, now, nightAt, noonAt } from './now.js?v=2';
+import { turn, turning } from './heaven.js?v=1';
+import { createFigures } from './figures.js?v=1';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 
 // name: for messages. field: the place's field.js. parts: names, in order.
@@ -83,10 +85,10 @@ F.uWind.value = still ? 0.3 : 1;
 
 // ── the ways out ── the cove on a stake by your hand, and all the cards when called
 const go = to => { deck?.close(); return host ? host.go(to) : leave(to === 'cove' ? '../' : `../${to}/`); };
-const back = windowMode ? null : stake(F, card, () => go('cove')), deck = windowMode ? null : rack(here, go);
-const cards = windowMode ? [] : [back.userData.card, ...deck.cards];
+const back = windowMode ? null : stake(F, card, () => go('cove')), deck = windowMode ? null : rack(here, go, [{ name: 'lie', say: () => move.lying ? 'SIT UP' : 'LIE BACK', go: () => move.lieBack() }]);
+const cards = windowMode ? [] : [back.userData.card, ...deck.all];
 if (!windowMode) scene.add(back, deck.group);
-const move = createMove({ field: F, scene, camera, renderer, still, windowMode, cards, hands: host?.hands, signal, onLook: toggleLook, onDeck: (head, yaw) => deck.call(head, yaw),
+const move = createMove({ field: F, scene, camera, renderer, still, windowMode, cards, hands: host?.hands, signal, onLook: toggleLook, onDeck: (...a) => deck.call(...a),
   onGesture: () => parts.sound?.start?.(), onStep: (...a) => onStep?.(parts, ...a), onTap: (ray, at) => onTap?.(parts, ray, at) });
 // Out of the headset first: a page that goes while its session is still
 // running leaves some browsers on a black screen.
@@ -101,15 +103,20 @@ for (let i = 0; i < wanted.length; i++) {
   catch (e) { errors.push(p + ': ' + (e.stack || e)); console.error(p, e); }
   host?.progress((i + 1) / wanted.length); await breath();
 }
+const lines = F.FACE === undefined ? null : createFigures({ scene, R: F.SKY_R ?? 1200 }), _look = new THREE.Vector3();
+if (F.FACE !== undefined) turn(now(), F.LAT, F.FACE);
 if (!parts.light) lights?.(scene);      // enough to see by when the light is what is missing
 
 let t = 0, paused = false, last = performance.now(), hidden = false;
+let sayLie = null;
 function step(dt, frame) {
-  t += dt; F.uTime.value = t;
+  sayLie?.();
+  t += dt; F.uTime.value = t; if (F.FACE !== undefined) turning(F.LAT, F.FACE);
   lookUpdate(dt); F.LOOK.u.value = F.LOOK.v; F.winterTick?.(dt, hand());
   move.update(dt, frame); deck?.update(dt); back?.userData.look(F.LOOK.v); eye.update(dt, camera);
   each?.(dt, t);
   for (const k in parts) parts[k].update?.(dt, t);
+  if (lines) lines.update(dt, { eye: camera, look: move.look(_look), dark: F.LOOK.v, lying: move.lying });
 }
 
 const heard = () => parts.sound?.setLevel?.(move.state().comfort.sound ? 1 : 0);      // the slate's word goes here too
@@ -187,6 +194,10 @@ else {
   stir();
 }
 addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) move.deck(); if (e.code === 'KeyL' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleLook(); }, { signal });
+if (!host && !windowMode) {      // the same on the page, for a phone: beside the switch for the hour
+  const b = document.createElement('button'); b.id = 'lie'; b.className = 't'; b.type = 'button'; $('chrome').appendChild(b); let was = null;
+  sayLie = () => { if (move.lying !== was) { was = move.lying; b.textContent = was ? 'sit up' : 'lie back'; } }; sayLie(); b.addEventListener('click', () => { parts.sound?.start?.(); move.lieBack(); b.blur(); });
+}
 $('look').addEventListener('click', () => { parts.sound?.start?.(); toggleLook(); });
 
 const bare = () => root.classList.add('bare');      // a picture of the place, not of the page
@@ -195,7 +206,7 @@ window[handle] = window.__place = { THREE, scene, camera, renderer, parts, error
   // three updates lights and counters once per browser frame. A picture taken by
   // hand has to say it is a new frame, or night is drawn with the last sun.
   step(dt = 1 / 60, n = 1) { while (n--) step(dt, null); renderer._animation.updateFrame(); renderer.render(scene, camera); },
-  look(v) { byHand = true; setLook(v); F.winterTick?.(99, 1); }, toggleLook, lookState: () => ({ v: F.LOOK.v, to: lookTo, noon: F.NOON?.v ?? 0, real: real && !byHand }),
+  look(v) { byHand = true; setLook(v); F.winterTick?.(99, 1); }, toggleLook, lines, lookState: () => ({ v: F.LOOK.v, to: lookTo, noon: F.NOON?.v ?? 0, real: real && !byHand }),
   view(x, y, z, yaw = 0, pitch = 0, fov = 70) { bare(); heldFov = true; move.hold(x, y, z, yaw, pitch); camera.fov = fov; camera.updateProjectionMatrix(); },
   info() { return { calls: renderer.info.render.drawCalls, tris: renderer.info.render.triangles, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; },
   rest: v => { hidden = v; }, windowMode, still, ready: true };

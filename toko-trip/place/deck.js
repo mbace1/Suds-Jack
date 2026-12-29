@@ -25,16 +25,29 @@ export function stake(F, [x, z], go) {
   g.userData.card = C; return g;
 }
 
-export function rack(here, go) {
+// a small plate under the cards: something to do here, rather than somewhere to go
+function plate({ name, say, go }, w = 0.172) {
+  const T = THREE.TSL, cv = document.createElement('canvas'); cv.width = 384; cv.height = 96; const g = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const tone = T.uniform(0.86), m = new THREE.MeshBasicNodeMaterial({ fog: false, side: THREE.DoubleSide }); m.colorNode = T.texture(tex).rgb.mul(tone);
+  const c = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.25), m); c.scale.set(w, w, 1); c.name = 'plate ' + name; let on = false, said = '';
+  c.userData = { go, on: () => on, place: name, plate: true, noMirror: true, tone, dim: 0.86, w, get said() { return said; },
+    lit(v) { if (v === on) return; on = v; c.scale.set(w * (v ? 1.07 : 1), w * (v ? 1.07 : 1), 1); },
+    write() { const s = say(); if (s === said) return; said = s; g.fillStyle = '#15202a'; g.fillRect(0, 0, 384, 96); g.strokeStyle = '#ece2c8'; g.lineWidth = 6; g.strokeRect(6, 6, 372, 84); g.fillStyle = '#ece2c8'; g.font = '700 40px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 192, 51); tex.needsUpdate = true; } };
+  return c;
+}
+
+export function rack(here, go, acts = []) {
   const g = new THREE.Group(), names = [...PLACES.filter(p => p !== here), ...(here === 'cove' ? PLAYS : [])], cards = names.map(n => card(n, n === 'cove' ? 'GO BACK' : PLAYS.includes(n) ? 'PLAY IT' : 'GO THERE', 0.25, () => go(n)));
-  g.name = 'the cards'; g.visible = false; g.add(...cards); let k = 0, open = false; const n = cards.length;
-  return { group: g, cards, get open() { return open; },
-    // head: where it is; yaw: the way it faces. They stay where they came.
-    call(head, yaw) {
+  const plates = acts.map(a => plate({ ...a, go: () => { close(); a.go(); } })), all = [...cards, ...plates], close = () => { open = false; };
+  g.name = 'the cards'; g.visible = false; g.add(...all); let k = 0, open = false; const n = cards.length;
+  return { group: g, cards, plates, all, get open() { return open; },
+    // head: where it is; yaw, pitch: the way it faces. They stay where they came.
+    call(head, yaw, pitch = 0) {
       open = !open; if (!open) return;
-      k = 0; g.visible = true; g.position.set(head.x, head.y - 0.13, head.z); g.rotation.y = yaw;
-      cards.forEach((c, i) => { const a = (i - (n - 1) / 2) * Math.min(0.375, 1.72 / (n - 1)); c.position.set(Math.sin(a) * 0.78, 0, -Math.cos(a) * 0.78); c.rotation.set(-0.10, -a, 0, 'YXZ'); });
+      k = 0; g.visible = true; g.position.set(head.x, head.y, head.z); g.rotation.set(pitch, yaw, 0, 'YXZ');
+      cards.forEach((c, i) => { const a = (i - (n - 1) / 2) * Math.min(0.375, 1.72 / (n - 1)); c.position.set(Math.sin(a) * 0.78, -0.13, -Math.cos(a) * 0.78); c.rotation.set(-0.10, -a, 0, 'YXZ'); });
+      plates.forEach((c, i) => { const a = (i - (plates.length - 1) / 2) * 0.255; c.userData.write(); c.position.set(Math.sin(a) * 0.76, -0.275, -Math.cos(a) * 0.76); c.rotation.set(-0.25, -a, 0, 'YXZ'); });
     },
-    close() { open = false; },
-    update(dt) { if (!g.visible) return; k = Math.min(1, Math.max(0, k + (open ? dt : -dt) * 4)); const e = k * k * (3 - 2 * k); g.scale.setScalar(0.82 + 0.18 * e); for (const c of cards) c.userData.tone.value = c.userData.dim * e * (c.userData.on() ? 1.22 : 1); if (!open && k === 0) g.visible = false; } };
+    close,
+    update(dt) { if (!g.visible) return; k = Math.min(1, Math.max(0, k + (open ? dt : -dt) * 4)); const e = k * k * (3 - 2 * k); g.scale.setScalar(0.82 + 0.18 * e); for (const c of all) c.userData.tone.value = c.userData.dim * e * (c.userData.on() ? 1.22 : 1); if (!open && k === 0) g.visible = false; } };
 }

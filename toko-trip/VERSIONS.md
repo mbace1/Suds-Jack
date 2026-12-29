@@ -1,5 +1,18 @@
 # Toko Trip — release log
 
+## v44 — lie back
+
+**Lie back in any place and look at the real sky.** B or Y, then the plate under the
+cards; Z on a keyboard, a button on a phone, or a tap on the deck chair. It works
+sitting up or flat in bed: whatever your head is doing, what is ahead of it becomes the
+sky. A or X sits you up.
+
+- **The stars are the real ones**: the 5,000 you can see, in their own colours, where
+  they stand at your hour over the place you are in, turning as the night goes on. The
+  five planets are where they are tonight. By day you get tonight's sky at eleven.
+- Rest your eyes on a part of it and the figure people draw there comes up, with its name.
+- Now and then something falls.
+
 ## v43 — the ice
 
 **A seventh card: a frozen lake in the north.** A chair out on black ice, a sauna on

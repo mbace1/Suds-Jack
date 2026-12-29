@@ -130,7 +130,7 @@ export const LOOK = { v: 0, u: uniform(0) };
 // THE WINTER. How much snow lies, 0..1. It was the same thing as night until v41;
 // now the date has it, and turning the night on by hand still brings it along.
 export const WINTER = { v: 0, u: uniform(0), real: 0 };
-export const LAT = 60.2;
+export const LAT = 60.2, FACE = 199 * Math.PI / 180, SKY_R = 140;
 export function season(d, live) { WINTER.real = live ? snowAt(d) : 0; }
 // hand: 1 the night is being turned on by hand and brings its snow, -1 it is
 // being turned off and takes it away again, 0 the clock has it.
