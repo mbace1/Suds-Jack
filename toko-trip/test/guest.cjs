@@ -30,7 +30,7 @@ let fail = 0; const check = (l, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  $
   await page.goto(`http://127.0.0.1:${server.address().port}/Suds-Jack/toko-trip/`, { waitUntil: 'domcontentloaded' });
   const until = (f, a, ms = 60000) => page.waitForFunction(f, a, { timeout: ms }).then(() => true, () => false);
   await until(() => window.__tt?.debug);
-  check('Dustwake has a card on the shelf, and one among those that come when you call', await page.evaluate(() => { const d = __tt.debug, c = __tt.deck.cards.map(o => o.userData.place); return d.rayTargets.includes(d.dustCard) && !!d.dustCard.material.map && c.length === 6 && c[5] === 'dustwake'; }));
+  check('Dustwake has a card on the shelf, and one among those that come when you call', await page.evaluate(() => { const d = __tt.debug, c = __tt.deck.cards.map(o => o.userData.place); return d.rayTargets.includes(d.dustCard) && !!d.dustCard.material.map && c.length === 7 && c.includes('dustwake') && c.includes('ice'); }));
   if (!have) console.log(`skip  no checkout of Sharez at ${SHAREZ}: the game itself was not opened`);
   else {
     await until(() => /ENTER VR/.test(document.querySelector('#XRButton')?.textContent || ''));

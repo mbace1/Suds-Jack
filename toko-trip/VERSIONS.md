@@ -1,5 +1,14 @@
 # Toko Trip — release log
 
+## v46 — no signal
+
+- **Come once, and it all comes along.** The first visit puts by the cove and all six
+  cards (5 MB, then the radio's records after, another 6.5). From then on they open with
+  no network at all: a cabin, a train, a plane.
+- **It can be kept as an app**, with its own icon, where a browser offers that.
+- Dustwake lives next door and still needs the signal. Without one, its card says no
+  with a low note and leaves you where you are.
+
 ## v45 — eyes closed, and the window
 
 - **Eyes closed.** A plate under the cards (X on a keyboard, a button on the page). The

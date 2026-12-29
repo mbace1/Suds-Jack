@@ -244,7 +244,7 @@ that asks *more of this / not this*.
   that bend back off the shore. Not built: a rake, skipping stones.
 - **v36 One wind.** Breezes that cross the bay before they reach you.
 - **v37** the singing dunes, a seventh place.
-- **v42** midday in the dunes and on the ridge. **v43** the ice, an eighth place. **v44** lying back, and the real stars. **v45** eyes closed, and the window.
+- **v42** midday in the dunes and on the ridge. **v43** the ice, an eighth place. **v44** lying back, and the real stars. **v45** eyes closed, and the window. **v46** it all works with no signal.
 - **v39 Weather** in the cove: a shower, a rainbow, a far storm, a fire.
 - **v40 Bounced light**, baked, in the cave and round the cove's seat.
 - **v41 The real hour and season** (`place/now.js`), with the day still yours to turn.

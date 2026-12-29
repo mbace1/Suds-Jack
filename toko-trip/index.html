@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Toko Trip</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="theme-color" content="#e0a27c">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; }
@@ -210,7 +214,7 @@
     import { rack } from './place/deck.js?v=4';
     import { createLie, SKYWARD } from './place/lie.js?v=1';
     import { createFigures } from './place/figures.js?v=1';
-    import { createShut, createWindow, guard, restButtons } from './place/rest.js?v=1';
+    import { createShut, createWindow, guard, restButtons, keepButton, putBy } from './place/rest.js?v=1';
     import { turn as turnSky, turning, facing } from './place/heaven.js?v=1';
     import { wand } from './place/wand.js?v=1';
     import * as cards from './place/cards.js?v=4';
@@ -1696,7 +1700,9 @@
       const leave = () => { location.href = where; };
       // in a headset a place is entered without taking it off: place/travel.js
       const name = Object.keys(GUESTS).find(k => GUESTS[k].page === where) ?? where.replace('/', '');
-      if (s && travel && (GUESTS[name] || where in { 'wood/': 1, 'cave/': 1, 'ridge/': 1, 'lake/': 1, 'dunes/': 1, 'ice/': 1 })) { deck.close(); chime(587.33, 392); travel.go(name); return; }
+      if (s && travel && ((GUESTS[name] && navigator.onLine !== false) || where in { 'wood/': 1, 'cave/': 1, 'ridge/': 1, 'lake/': 1, 'dunes/': 1, 'ice/': 1 })) { deck.close(); chime(587.33, 392); travel.go(name); return; }
+      // a guest lives next door, and with no signal next door is not there
+      if (GUESTS[name] && navigator.onLine === false) { deck.close(); chime(196, 146.8); return; }
       chime(587.33, 392);
       if (s) s.end().then(leave, leave); else leave();
     }
@@ -2797,7 +2803,8 @@
     const shut = createShut(camera), shutEyes = () => { audioStart(); shut.close(); };
     let idle = false, idleT = 0; const win = createWindow({ on() { goChair(); down = false; idle = true; idleT = 0; deck.close(); }, off() { idle = false; } });
     guard(shut, win);
-    const sayRest = restButtons(document.body, [{ id: 'lie', say: () => lying() ? 'sit up' : 'lie back', go: () => { audioStart(); lieBack(); } }, { id: 'shut', say: () => 'eyes closed', go: shutEyes }, { id: 'win', say: () => 'window', go() { audioStart(); win.enter(); } }]);
+    const sayRest = restButtons(document.body, [{ id: 'lie', say: () => lying() ? 'sit up' : 'lie back', go: () => { audioStart(); lieBack(); } }, { id: 'shut', say: () => 'eyes closed', go: shutEyes }, { id: 'win', say: () => 'window', go() { audioStart(); win.enter(); } }, keepButton]);
+    putBy();
     const _deckHead = new THREE.Vector3(), _deckDir = new THREE.Vector3();
     function callDeck() {
       const c = renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
@@ -2839,8 +2846,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 45;
+    const TRIP_V = 46;
     const NEWS = [
+      { v: 46, key: 'offline', title: 'NO SIGNAL',
+        lines: ['come once, and it all', 'comes along: a cabin, a', 'train, the real beach.'],
+        at: null, spot: () => nook(0.4, -1.2), look: () => nook(0, -6) },
       { v: 45, key: 'rest', title: 'EYES CLOSED',
         lines: ['a plate under the cards:', 'the picture goes, the', 'sound stays. any button.'],
         at: null, spot: () => nook(0.4, -1.2), look: () => nook(0, 0) },

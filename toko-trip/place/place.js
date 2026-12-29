@@ -11,7 +11,7 @@ import { stake, rack } from './deck.js?v=4';
 import { CLOCK, now, nightAt, noonAt } from './now.js?v=2';
 import { turn, turning } from './heaven.js?v=1';
 import { createFigures } from './figures.js?v=1';
-import { createShut, createWindow, guard, restButtons } from './rest.js?v=1';
+import { createShut, createWindow, guard, restButtons, keepButton, putBy } from './rest.js?v=1';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 
 // name: for messages. field: the place's field.js. parts: names, in order.
@@ -199,7 +199,8 @@ let win = null;
 if (!host && !windowMode) {      // the same on the page, for a phone or a desk
   win = createWindow({ on() { move.idle(true); back.visible = deck.group.visible = false; deck.close(); }, off() { move.idle(false); back.visible = true; } });
   const at = () => parts.sound?.start?.();
-  sayRest = restButtons(document.body, [{ id: 'lie', say: () => move.lying ? 'sit up' : 'lie back', go() { at(); move.lieBack(); } }, { id: 'shut', say: () => 'eyes closed', go: shutEyes }, { id: 'win', say: () => 'window', go() { at(); win.enter(); } }]);
+  sayRest = restButtons(document.body, [{ id: 'lie', say: () => move.lying ? 'sit up' : 'lie back', go() { at(); move.lieBack(); } }, { id: 'shut', say: () => 'eyes closed', go: shutEyes }, { id: 'win', say: () => 'window', go() { at(); win.enter(); } }, keepButton]);
+  putBy();
   guard(shut, win, signal);
 }
 $('look').addEventListener('click', () => { parts.sound?.start?.(); toggleLook(); });

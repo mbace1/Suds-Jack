@@ -840,6 +840,7 @@ corner exactly under the seat: at eye height straight above it the picture break
 galaxy's pole, the planets); `stars.js` and `figures.js` ask it. Each `field.js` gives `FACE`, the bearing of its -z. The
 data file is made by `tools/bakestars.cjs`. **Lying back** is `place/lie.js`: any code that turns room into world goes
 through `lie.turn`/`lie.offset`, never by hand. `test/sky.cjs` checks both against facts (Orion, oppositions).
+**No signal** (v46): `toko-trip/sw.js` holds a list written by `node toko-trip/tools/offline.cjs [FOLDER]`; run it LAST, after the version tokens, on the branch and again on the deployed copy, or `test/offline.cjs` fails.
 **Eyes closed, and the window** (v45) are `place/rest.js`; anything new that listens for a press must ask `shut.stir()` first.
 **Midday** (v42): a place that exports `NOON` and `HIGH` has a third look; `F.NOON.v` is how much, and L goes along the day.
 **What the cove remembers is `cove/js/touch.js`** (v35): one surface for sand marks and one for

@@ -46,6 +46,11 @@ export function restButtons(parent, list) {
 #rest button{min-height:44px;padding:0 14px;font:inherit;font-size:13px;letter-spacing:.06em;color:#f2e9d8;background:rgba(14,13,11,.72);border:1px solid rgba(242,233,216,.22);border-radius:9px;cursor:pointer;white-space:nowrap}
 #rest button:hover{border-color:rgba(242,233,216,.6)}#rest button:focus-visible{outline:2px solid #ffd59a;outline-offset:3px}
 .window #rest,.shut #rest,.inside #rest,.bare #rest,.quest #rest{opacity:0;pointer-events:none}@media (max-height:420px){#rest{flex-direction:row}}`; document.head.append(css);
-  const box = document.createElement('div'); box.id = 'rest'; parent.append(box); const all = list.map(b => { const e = document.createElement('button'); e.id = b.id; e.type = 'button'; box.append(e); e.addEventListener('click', () => { b.go(); e.blur(); }); return () => { const s = b.say(); if (e.textContent !== s) e.textContent = s; }; });
+  const box = document.createElement('div'); box.id = 'rest'; parent.append(box); const all = list.map(b => { const e = document.createElement('button'); e.id = b.id; e.type = 'button'; box.append(e); e.addEventListener('click', () => { b.go(); e.blur(); }); return () => { const s = b.say(); if (e.textContent !== s) e.textContent = s; e.hidden = !s; }; });
   return () => { for (const f of all) f(); };
 }
+
+/** Put by for no signal (sw.js), and offered as an app where a browser can. */
+let offer = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; }); addEventListener('appinstalled', () => { offer = null; });
+export const keepButton = { id: 'keep', say: () => offer ? 'install' : '', go() { const o = offer; offer = null; o?.prompt(); } };
+export function putBy() { if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || /[?&]sw=1/.test(location.search))) return; navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).catch(e => console.warn('offline', e)); }

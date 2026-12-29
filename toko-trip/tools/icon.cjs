@@ -1,0 +1,10 @@
+// icon.cjs : the two icons, drawn: a low sun, its road on the water, and an empty deck chair
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+(async () => { const b = await chromium.launch(), p = await b.newPage(); for (const n of [192, 512]) { const d = await p.evaluate(n => {
+  const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.scale(n / 512, n / 512); const grad = (y0, y1, s) => { const l = g.createLinearGradient(0, y0, 0, y1); s.forEach(([k, v]) => l.addColorStop(k, v)); return l; };
+  g.fillStyle = grad(0, 270, [[0, '#4a5c9c'], [0.55, '#c98aa0'], [1, '#ffc98a']]); g.fillRect(0, 0, 512, 270); g.fillStyle = '#fff0c8'; g.beginPath(); g.arc(256, 236, 62, 0, 7); g.fill();
+  g.fillStyle = grad(270, 400, [[0, '#e0a27c'], [0.3, '#4f7f9a'], [1, '#2a6d7c']]); g.fillRect(0, 270, 512, 140); g.fillStyle = '#ffe6b0'; for (let i = 0; i < 9; i++) { const w = 120 - Math.abs(i - 1) * 9 - i * 4; g.fillRect(256 - w / 2 + (i % 2 ? 9 : -7), 278 + i * 13, w, 5); }
+  g.fillStyle = grad(384, 512, [[0, '#f0d2a0'], [1, '#c99a68']]); g.beginPath(); g.moveTo(0, 398); g.quadraticCurveTo(256, 366, 512, 402); g.lineTo(512, 512); g.lineTo(0, 512); g.fill();
+  const L = (a, w, s) => { g.strokeStyle = s; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); a.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+  g.save(); g.beginPath(); g.moveTo(182, 236); g.lineTo(330, 236); g.lineTo(342, 398); g.quadraticCurveTo(256, 424, 170, 398); g.fill(); g.clip(); for (let i = 0; i < 7; i++) { g.fillStyle = i % 2 ? '#fbf0d6' : '#0d5a48'; g.beginPath(); const a = 182 + i * 148 / 7, z = 170 + i * 172 / 7; g.moveTo(a, 230); g.lineTo(a + 148 / 7, 230); g.lineTo(z + 172 / 7, 430); g.lineTo(z, 430); g.fill(); } g.restore();
+  L([[172, 226], [154, 446]], 14, '#6b3f22'); L([[340, 226], [358, 446]], 14, '#6b3f22'); L([[168, 228], [344, 228]], 14, '#7d4c2a'); L([[160, 402], [352, 402]], 12, '#7d4c2a'); return c.toDataURL('image/png'); }, n); fs.writeFileSync(path.join(__dirname, '..', `icon-${n}.png`), Buffer.from(d.split(',')[1], 'base64')); } await b.close(); })();

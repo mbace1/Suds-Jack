@@ -1,0 +1,15 @@
+{
+  "name": "Toko Trip",
+  "short_name": "Toko Trip",
+  "description": "A chair on a beach, and postcards of other quiet places. For a headset, or a window on a desk.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0c10",
+  "theme_color": "#e0a27c",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
