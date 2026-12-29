@@ -13,19 +13,19 @@ import {
   ground, mound, pit, bank, brickWall, flooded, machine, hopper, roller, hazard, swingBall,
   startAt, shot, scaffold, checkpoint, flagAt, golden, belt, tarp, shallow, girderBeam,
   GROUND, boltRun, boltArc, boltCol, crates, lid, tunnel, dominoes, hoist, loose, pipe, robot, bucketBot, sheet, ladder, ledge,
-} from './parts.js?v=117';
-import { fills, spout, pond, ducks } from './world2-parts.js?v=117';
-import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=117';
-import { hill, boltHill, indoors } from './land-parts.js?v=117';
-import { lights, button, bulbs, garden } from './world4-parts.js?v=117';
-import { toss } from './play-parts.js?v=117';
-import { zip, boltZip } from './zip-parts.js?v=117';
-import { bear, fox, badger } from './forest-parts.js?v=117';
-import { sheep, hens, wheat } from './farm-parts.js?v=117';
-import { dog } from './yard-parts.js?v=117';
-import { hay, swing, well } from './works-parts.js?v=117';
-import { mud, carwash, bubble, sprinkler } from './bath-parts.js?v=117';
-import { lanterns, clock, kiosk } from './night-parts.js?v=117';
+} from './parts.js?v=118';
+import { fills, spout, pond, ducks } from './world2-parts.js?v=118';
+import { timber, topple, cliff, stand, chips } from './world3-parts.js?v=118';
+import { hill, boltHill, indoors } from './land-parts.js?v=118';
+import { lights, button, bulbs, garden } from './world4-parts.js?v=118';
+import { toss } from './play-parts.js?v=118';
+import { zip, boltZip } from './zip-parts.js?v=118';
+import { bear, fox, badger } from './forest-parts.js?v=118';
+import { sheep, hens, wheat } from './farm-parts.js?v=118';
+import { dog } from './yard-parts.js?v=118';
+import { hay, swing, well } from './works-parts.js?v=118';
+import { mud, carwash, bubble, sprinkler } from './bath-parts.js?v=118';
+import { lanterns, clock, kiosk } from './night-parts.js?v=118';
 
 export const BAYS = 10, BAY = 8, FIRST = 8;
 export const EMPTY = 'o';
@@ -66,7 +66,7 @@ export const PIECES = {
   // the surprises, out of all four worlds (js/events.js, js/world?-events.js)
   p: { id: 'boxes', make: (s) => [crates(s + 4, 4), boltRun(5, s + 1, s + 6), boltRun(6, s + 2, s + 5)] },
   q: { id: 'trap', make: (s) => [lid(s + 1, s + 3), tunnel(s + 4, s + 6, 3), tarp(s + 4, s + 6, 0), boltRun(1, s + 2, s + 3), boltCol(s + 5, 2, 6)] },
-  r: { id: 'boards', make: (s) => [dominoes(s + 1.4, 4, 1.5), boltRun(5, s + 1, s + 6)] },
+  r: { id: 'boards', make: (s) => [dominoes(s + 1.4, 4, undefined, 1.5), boltRun(5, s + 1, s + 6)] },
   s: { id: 'geyser', make: (s) => [spout(s + 2.5, 10), girderBeam(s + 4, s + 6, 9), boltCol(s + 2, 6, 7), boltRun(11, s + 4, s + 6)] },
   t: { id: 'raft', make: (s) => [fills(s + 1, s + 6), boltRun(5, s + 1, s + 6)] },
   u: { id: 'timber', make: (s) => [timber(s + 3, s + 6, 3), boltArc(5, s + 2, s + 7, 1)] },
