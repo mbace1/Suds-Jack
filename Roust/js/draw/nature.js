@@ -1,11 +1,13 @@
 // Living things around the room: swaying grass, drifting particles, big soft forms, the water slide.
 // All of it is placed by the graphics card and follows the player, so a field never ends.
 import * as THREE from 'three';
-import { GRID } from '../core/land.js?v=12';
-import { PIPE } from '../core/ride.js?v=12';
-import { shared, LAND, INK } from './pen.js?v=12';
+import { GRID } from '../core/land.js?v=13';
+import { PIPE } from '../core/ride.js?v=13';
+import { shared, LAND, INK } from './pen.js?v=13';
 const blank = new THREE.DataTexture(new Uint16Array(1), 1, 1, THREE.RedFormat, THREE.HalfFloatType); blank.needsUpdate = true;
 shared.land.value = blank;
+// The waves crossing the room, for every shader that asks how high the ground is.
+export function setTide(sim) { const T = !sim.ride && sim.room.tide; shared.wr.value = sim.room.radius; shared.wv.value.forEach((v, i) => { const w = T && T.list[i]; if (w) v.set(T.a, w.s, Math.max(.001, w.h), w.c); else v.set(0, 0, 0, 0); }); }
 export function setLand(land) {
   if (shared.land.value !== blank) shared.land.value.dispose(); shared.land.value = blank; shared.warp.value = land.flat ? 0 : 1; if (land.flat) return;
   const d = new Uint16Array(land.grid.length); for (let i = 0; i < d.length; i++) d[i] = THREE.DataUtils.toHalfFloat(land.grid[i]);

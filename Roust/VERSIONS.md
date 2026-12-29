@@ -1,5 +1,10 @@
 # Roust — Version Log
 
+## v13 — 2026-12-29
+- Long waves cross the sea and some other lands. Run with one and you surf it: carve sideways, knock enemies over, jump off the crest to fly
+- Waves grow with the fight, as the music does
+- A dash leaves a current behind it. Enemies are dragged along and enemy shots fizzle out in it
+
 ## v12 — 2026-12-29
 - Rooms no longer try to look like places. The ground can curl up and close over you, and its lines run in squares, chevrons, spirals, magnets or broken arcs
 - The sky has five patterns, suns come sliced or in threes, and sky and ground can take opposite colours

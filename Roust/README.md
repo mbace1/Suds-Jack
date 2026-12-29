@@ -40,6 +40,8 @@ walls, can be jumped. `sees()` answers every question about cover.
 columns, swell, spires, ribs, flat. Each path names four; room pills can bring any. To add one, add an entry to the END of `LANDS` (the shader knows them by order), to `PLACES`, and to a path.
 - **The rules are played flat.** `y` is height above the ground, and shaders lift everything by the land.
   Only sight, unaimed shots, jumps and running speed ask about the slope.
+- **Waves and wakes:** `js/core/tide.js`. A wave is part of `sim.ground`, so nothing else needs to know about it. The same sum is
+  in the shaders (`tide()` in `js/draw/pen.js`): change both or neither. `sim.wakes` is the current behind a dash.
 - **Abstract looks:** `js/draw/abstract.js` picks curl, line pattern, sky and colour distance per room from its seed. It only
   bends what is drawn, and only past 36 from the middle, so nothing you can touch is ever somewhere else than it looks.
 - **Islands and rising water:** `js/core/loft.js`, drawn by `js/draw/loft.js`. `room.isles` are floors only from above and use real

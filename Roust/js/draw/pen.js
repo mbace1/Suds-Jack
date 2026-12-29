@@ -3,7 +3,8 @@
 // With no pills the ink is plain white. `amp` (0..1, from pills) is the only thing that
 // lets colour, light and motion into the line.
 import * as THREE from 'three';
-import { GRID } from '../core/land.js?v=12';
+import { GRID } from '../core/land.js?v=13';
+import { TIDE } from '../core/tide.js?v=13';
 export const PAINT = { red: ['#ff5a2b', '#ff9a5c', '#d92a12'], yellow: ['#ffd21f', '#fff08a', '#ffa400'], blue: ['#2b8cff', '#7cc4ff', '#1b4dff'], silver: ['#cfd6e4', '#ffffff', '#8d97ab'], purple: ['#9a5bff', '#c9a2ff', '#6a2bf0'], green: ['#35e07a', '#b4ff5c', '#00b98a'] };
 const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 export const WHITE = [0.96, 0.96, 0.97], DANGER = [1, 0.18, 0.56], DIM = [0.3, 0.31, 0.34], BLACK = [0.035, 0.036, 0.042];
@@ -11,9 +12,11 @@ export const PAINTS = Object.fromEntries(Object.entries(PAINT).map(([k, v]) => [
 // Three tones of any hue, for pills and what they grow.
 const tones = new Map(); export function hueTones(h) { if (!tones.has(h)) { const f = (l, s = 0.95) => [0, 8, 4].map(n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }); tones.set(h, [f(0.58), f(0.76), f(0.42)]); } return tones.get(h); }
 export const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
-export const shared = { res: { value: new THREE.Vector2(1, 1) }, t: { value: 0 }, amp: { value: 0 }, land: { value: null }, warp: { value: 0 }, bend: { value: 0 }, ink: { value: 0 }, inkPx: { value: 7 } }; // warp: there is land. bend: the drawing sits on it (not during a ride)
+export const shared = { res: { value: new THREE.Vector2(1, 1) }, t: { value: 0 }, amp: { value: 0 }, land: { value: null }, warp: { value: 0 }, bend: { value: 0 }, ink: { value: 0 }, inkPx: { value: 7 }, wv: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, wr: { value: 25 } }; // warp: there is land. bend: the drawing sits on it (not during a ride)
 // The height of the land under a point, for any shader. Everything drawn is lifted by it.
-export const LAND = `uniform sampler2D land; uniform float warp; float ground(vec2 p){ return warp<.5?0.:texture2D(land,(p/${GRID.CELL.toFixed(1)}+${(GRID.HALF / GRID.CELL).toFixed(1)}+.5)/${GRID.SIZE.toFixed(1)}).r; }`;
+export const LAND = `uniform sampler2D land; uniform float warp; uniform vec4 wv[6]; uniform float wr; // wv: direction, how far along, height, sideways centre
+float tide(vec2 p){ if(wv[0].z<=0.)return 0.; float y=0.,k=1.+${TIDE.outer.toFixed(2)}*smoothstep(wr+1.,wr+26.,length(p)); for(int i=0;i<6;i++){ vec4 w=wv[i]; if(w.z<=0.)break; vec2 u=vec2(cos(w.x),sin(w.x)); float d=dot(p,u)-w.y,o=(p.y*u.x-p.x*u.y-w.w)/${TIDE.wide.toFixed(1)},e=d/(d>0.?${TIDE.front.toFixed(1)}:${TIDE.back.toFixed(1)}); y+=w.z*k*exp(-e*e-o*o); } return y; }
+float ground(vec2 p){ return tide(p)+(warp<.5?0.:texture2D(land,(p/${GRID.CELL.toFixed(1)}+${(GRID.HALF / GRID.CELL).toFixed(1)}+.5)/${GRID.SIZE.toFixed(1)}).r); }`;
 
 // The engraving, for any shader: colours by land, and a line whose thickness is the light on it.
 export const INK = `vec3 ramp(float x){ x=abs(fract(x*.5)*2.-1.)*4.; vec3 a=vec3(1.,.33,.12),b=vec3(1.,.78,.10),c=vec3(.12,.80,.46),d=vec3(.10,.46,1.),e=vec3(.42,.20,.95); return x<1.?mix(a,b,x):x<2.?mix(b,c,x-1.):x<3.?mix(c,d,x-2.):mix(d,e,x-3.); }

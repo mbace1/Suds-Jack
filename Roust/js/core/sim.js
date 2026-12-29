@@ -1,19 +1,20 @@
 // The rules of the room. No three.js, no DOM: tests drive this through the same
 // intent object the keyboard, pad and touch controls fill in.
-import { WEAPONS } from '../content/weapons.js?v=12';
-import { VERSIONS } from '../content/versions.js?v=12';
-import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=12';
-import { MAX_LEVEL } from '../content/parts.js?v=12';
-import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=12';
-import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=12';
-import { Land, FLAT, PLACES } from './land.js?v=12';
-import { KINDS } from './foes.js?v=12';
-import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=12';
-import { Ride } from './ride.js?v=12';
-import { Flight } from './flight.js?v=12';
-import { makeGear, wear } from '../content/gear.js?v=12';
-import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=12';
-import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=12';
+import { WEAPONS } from '../content/weapons.js?v=13';
+import { VERSIONS } from '../content/versions.js?v=13';
+import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=13';
+import { MAX_LEVEL } from '../content/parts.js?v=13';
+import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=13';
+import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=13';
+import { Land, FLAT, PLACES } from './land.js?v=13';
+import { KINDS } from './foes.js?v=13';
+import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=13';
+import { Ride } from './ride.js?v=13';
+import { Flight } from './flight.js?v=13';
+import { makeGear, wear } from '../content/gear.js?v=13';
+import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=13';
+import { TIDE, hasTide, makeTide, tideAt, stepTide, stepWake } from './tide.js?v=13';
+import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=13';
 
 // Movement carried over from SKLTR, where it was already tuned.
 export const MOVE = { speed: 8.8, sprint: 1.45, accel: 30, airAccel: 7, dashSpeed: 35, dashTime: 0.22, dashCD: 0.8,
@@ -44,7 +45,7 @@ export class Sim {
     endless ||= map;
     this.seed = seed; this.endless = endless; this.m = baseMods(); this.taken = []; this.log = []; this.gear = {}; this.bird = null; this.egg = null; this.forms = []; this.pals = []; this.bombs = []; this.body = { ...BODY }; this.room = { radius: ROOM.radius, blocks: ROOM.blocks.map((b, i) => ({ ...b, h0: b.h, ph: i })), pads: [] }; this.roomKey = 0; this.beam = 0; this.beamOn = 0; this.offers = 0; this.spawned = 0; this.fxRand = rng(seed * 17 + 3);
     this.version = VERSIONS.find(v => v.id === versionId); this.waves = waves; this.rand = rng(seed);
-    this.time = 0; this.state = 'playing'; this.events = []; this.enemies = []; this.shots = []; this.wave = -1; this.waveT = 0.8; this.slow = 0; this.nextId = 1; this.pills = []; this.pillT = 0; this.trail = []; this.offerRand = rng(seed * 31 + 5);
+    this.time = 0; this.state = 'playing'; this.events = []; this.enemies = []; this.shots = []; this.wave = -1; this.waveT = 0.8; this.slow = 0; this.nextId = 1; this.pills = []; this.pillT = 0; this.trail = []; this.wakes = []; this.offerRand = rng(seed * 31 + 5);
     this.p = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, face: 0, hp: 100, maxHp: 100, ground: true, coyote: 0, jumpBuf: 0, airJump: 1,
       dash: 0, dashX: 0, dashZ: 0, dashCD: 0, iframe: 0, tagged: new Set(), fireT: 0, faceHold: 0, swing: null, chain: 0, chainT: 0, swingBuf: 0,
       guard: false, guardT: 0, hurtT: 0, weapon: 0, colour: 0, parts: {}, tints: {}, growths: [], spare: 0, spareT: 0, ward: 0, wardT: 0, inkT: 0, target: null, stride: 0 };
@@ -58,7 +59,7 @@ export class Sim {
   // ---- world ----
   // Height of the land itself. Everything else measures from it, so only sight, straight shots, jumps and running ask.
   get land() { return this.room.land || FLAT; }
-  ground(x, z) { return this.land.at(x, z); }
+  ground(x, z) { const t = this.room.tide, y = this.land.at(x, z); return t ? y + tideAt(t, x, z) : y; }
   get exit() { return this.exits[0] || null; }
   // How deep the run is, in floors, rising a little with every room cleared.
   get heat() { const f = this.floor, a = f.rooms.filter(q => q.type === 'fight'); return f.n - 1 + 0.6 * a.filter(q => q.cleared).length / Math.max(1, a.length); }
@@ -66,7 +67,7 @@ export class Sim {
   sees(ax, ay, az, bx, by, bz) { ay += this.ground(ax, az); by += this.ground(bx, bz); const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5); for (let i = 1; i < n; i++) { const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; { const y = ay + (by - ay) * t - this.ground(x, z); if (this.solid(x, y, z)) return false; } } return true; }
   pay(n) { n = Math.round(n * (this.floor?.mul.ink || 1)); this.ink += n; this.stats.earned += n; }
   // Gives a room its land and thins its blocks out: on real ground they are landmarks, not platforms.
-  dress(a, seed, kind, high = false) { a.land = kind === 'flat' ? FLAT : new Land(kind, seed, a.radius); if (!a.land.flat) a.blocks = a.blocks.filter((b, i) => (seed + i * 7) % 5 < 2).map(b => { const w = Math.min(b.w, 3.6), d = Math.min(b.d, 3.6); return { ...b, w, d }; }); delete a.isles; delete a.falls; const up = kind === 'isles' ? 7 : high && seed % 5 < 2 ? 4 : 0; if (up) Object.assign(a, makeLoft(rng(seed + 61), a, a.land, DIRS, up)); return a; }
+  dress(a, seed, kind, high = false) { a.land = kind === 'flat' ? FLAT : new Land(kind, seed, a.radius); if (!a.land.flat) a.blocks = a.blocks.filter((b, i) => (seed + i * 7) % 5 < 2).map(b => { const w = Math.min(b.w, 3.6), d = Math.min(b.d, 3.6); return { ...b, w, d }; }); delete a.isles; delete a.falls; delete a.tide; if (this.m.tide || hasTide(kind, seed)) a.tide = makeTide(rng(seed + 83), a.radius); const up = kind === 'isles' ? 7 : high && seed % 5 < 2 ? 4 : 0; if (up) Object.assign(a, makeLoft(rng(seed + 61), a, a.land, DIRS, up)); return a; }
   placeFor(room) { const f = this.floor, r = rng(f.seed + 77), P = PATHS[f.path], own = P.lands.map(k => [r(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]); return room.type === 'start' ? (f.n === 1 ? 'flat' : own[0]) : room.type === 'boss' ? (f.last ? 'flat' : P.boss) : room.type === 'treasure' ? 'sea' : room.type === 'secret' ? 'flat' : own[room.seed % 4]; } // four lands to a floor
   heightAt(x, z, pad = 0) { let h = 0; for (const b of this.room.blocks) if (Math.abs(x - b.x) < b.w / 2 + pad && Math.abs(z - b.z) < b.d / 2 + pad) h = Math.max(h, b.h); return h; }
   // The island whose top is under these feet, or close enough to step on. From below there is nothing there.
@@ -138,7 +139,7 @@ export class Sim {
     const r = rng(this.seed * 53 + n * 11), act = actOf(n), own = Object.keys(PATHS).filter(k => PATHS[k].act === act); way ||= { path: own[Math.floor(r() * own.length)] }; this.floor = makeFloor(rng(this.seed * 101 + n * 7), n); const F = this.floor; F.path = way.path; F.way = way; F.last = n === FLOORS && !this.stats.won; F.mul = baseFloor(); if (way.gain) GAINS[way.gain].do(F.mul); if (way.cost) COSTS[way.cost].do(F.mul); this.stats.paths.push(way.path);
     this.stats.floor = n; this.exits = []; const p = this.p; p.vx = p.vz = 0; this.enter(this.floor.rooms[0], null); if (F.mul.gifts.length) { this.pills = this.here.items = this.lay(F.mul.gifts, 0, -4); } this.rest(true); const g = this.gates.find(q => !q.hidden), yaw = yawOf(g.x, g.z); p.yaw = p.face = yaw; if (n === 1 && !this.bird) { const f = dirOf(yaw); this.egg = { x: f.x * 5, z: f.z * 5, room: this.here }; } this.emit('floor', { n, yaw }); }
   enter(room, from) {
-    if (this.here) this.here.items = this.pills; this.here = room; const first = !room.seen; room.seen = true; this.shots = []; this.trail = []; this.bombs = []; this.exits = room.exits || []; this.beamOn = 0;
+    if (this.here) this.here.items = this.pills; this.here = room; const first = !room.seen; room.seen = true; this.shots = []; this.trail = []; this.wakes = []; this.bombs = []; this.exits = room.exits || []; this.beamOn = 0;
     const m = this.m, p = this.p;
     if (!room.arena || room.arena.radius !== m.radius) { room.arena = room.type === 'start' && this.floor.n === 1 ? { radius: m.radius, blocks: ROOM.blocks.filter(b => Math.abs(b.x) > 3).map((b, i) => ({ ...b, h0: b.h, ph: i })), pads: [] } : makeRoom(rng(room.seed), m.radius, m.pads); this.clearWays(room.arena, room.type !== 'fight'); this.dress(room.arena, room.seed, this.placeFor(room), room.type === 'fight'); }
     this.room = room.arena; this.roomKey++;
@@ -279,7 +280,7 @@ export class Sim {
   stepRoom(dt) {
     const m = this.m, p = this.p; if (m.piston) for (const b of this.room.blocks) b.h = b.h0 * (0.6 + 0.4 * Math.sin(this.time * 0.9 + b.ph));
     if (p.ground && p.dash <= 0) for (const q of this.room.pads) if (p.y < 0.2 && Math.hypot(q.x - p.x, q.z - p.z) < 1) { p.vy = 17; p.y += 0.05; p.ground = false; p.coyote = 0; p.airJump = 1 + m.air; this.emit('pad', { x: q.x, y: 0, z: q.z }); }
-    stepLoft(this, dt); if (!m.beams) return; this.beam += dt * 0.55; this.beamOn = clamp(this.beamOn + (this.enemies.length ? dt * 0.6 : -dt * 3), 0, 1); if (this.beamOn < 1 || p.y > 0.6) return;
+    stepLoft(this, dt); stepTide(this, dt); if (!m.beams) return; this.beam += dt * 0.55; this.beamOn = clamp(this.beamOn + (this.enemies.length ? dt * 0.6 : -dt * 3), 0, 1); if (this.beamOn < 1 || p.y > 0.6) return;
     for (let i = 0; i < m.beams; i++) { const a = this.beam + i / m.beams * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), along = p.x * c + p.z * q; if (along > 1.5 && Math.abs(-p.x * q + p.z * c) < this.body.r + 0.08) this.hitPlayer(12, p.x + q * 2, p.z - c * 2, 'sweeper'); }
   }
 
@@ -288,7 +289,7 @@ export class Sim {
     if (this.state !== 'playing') return;
     this.time += dt; this.stats.time = this.time; this.stats.weaponTime[this.weaponId] = (this.stats.weaponTime[this.weaponId] || 0) + dt; if (this.ride) return this.stepRide(dt, it);
     const wdt = (this.slow > 0 ? dt * FLURRY.slow : dt) * (this.m.still ? 0.3 + 0.7 * Math.min(1, Math.hypot(this.p.vx, this.p.vz) / 6) : 1); this.slow = Math.max(0, this.slow - dt);
-    this.stepPlayer(dt, it); this.stepBird(dt); this.stepRoom(wdt); if (this.state !== 'playing') return; this.stepTrail(dt); this.stepPals(dt); this.stepBombs(wdt); if (this.state !== 'playing') return; this.stepEnemies(wdt); this.stepShots(dt, wdt);
+    this.stepPlayer(dt, it); this.stepBird(dt); stepWake(this, dt, wdt); this.stepRoom(wdt); if (this.state !== 'playing') return; this.stepTrail(dt); this.stepPals(dt); this.stepBombs(wdt); if (this.state !== 'playing') return; this.stepEnemies(wdt); this.stepShots(dt, wdt);
     this.enemies = this.enemies.filter(e => e.alive);
     if (this.map) { if (this.state === 'playing') this.stepMap(dt); return; }
     if (this.state === 'playing' && !this.enemies.length) { if (this.wave >= 0 && this.waveT <= 0) { this.waveT = 1.3; this.stats.waves = this.wave + 1; if (this.endless || this.wave + 1 < this.waves.length) this.offer(); } if (this.pills.length) this.stepPills(dt); else this.waveT -= dt; if (this.waveT <= 0) this.nextWave(); }
@@ -306,7 +307,7 @@ export class Sim {
     // jump, with coyote time and buffering
     if (it.jump) p.jumpBuf = MOVE.buffer;
     if (p.ground) { p.coyote = MOVE.coyote; p.airJump = this.flaps; }
-    if (p.jumpBuf > 0 && (p.coyote > 0 || p.airJump)) { const air = p.coyote <= 0; if (air) p.airJump--; if (this.riding) { this.bird.flap = 1; } p.vy = MOVE.jump * this.m.jump * (air && this.riding ? 0.82 : 1); p.ground = false; p.coyote = 0; p.jumpBuf = 0; this.emit('jump'); }
+    if (p.jumpBuf > 0 && (p.coyote > 0 || p.airJump)) { const air = p.coyote <= 0; if (air) p.airJump--; if (this.riding) { this.bird.flap = 1; } p.vy = MOVE.jump * this.m.jump * (air && this.riding ? 0.82 : 1) * (!air && p.surf > 0.5 ? TIDE.hop : 1); p.ground = false; p.coyote = 0; p.jumpBuf = 0; if (p.surf > 0.5 && this.room.tide && !air) { const t = this.room.tide; p.vx += t.x * TIDE.speed; p.vz += t.z * TIDE.speed; p.surf = 0; } this.emit('jump'); }
 
     // dash, or the dash strike
     p.target = this.pickTarget(it);
