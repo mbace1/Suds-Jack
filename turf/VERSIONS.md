@@ -54,6 +54,9 @@ support"*.
 - Gates: `test/habits.mjs` (bare node: seen, taught, followed, worth it) and
   `test/crew.cjs` (a browser: shown first, taken over mid-turn, kept, the pad).
 - **Open**: whether watching is fun. Only a person can answer that.
+- **You can feel it.** The arcade's controller rumble (`hub/rumble.js`), which
+  went onto the live site as its own "v49" while this was being built and was
+  only ever there. Same mapping, brought here so publishing v51 keeps it.
 
 ## v50 — sharp people, a real street
 

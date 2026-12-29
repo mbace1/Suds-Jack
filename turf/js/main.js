@@ -23,7 +23,8 @@ import { layersFor } from './impact.js?v=2';
 import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
 import { createCrew, MODES } from './crew.js?v=1';
 import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=1';
-import { audio } from './audio.js?v=3';
+import { audio } from './audio.js?v=4';
+import { rumble } from '../../hub/rumble.js?v=1';
 import { watchPad } from '../../hub/pad.js?v=10';
 
 const $ = id => document.getElementById(id);
@@ -392,6 +393,7 @@ bindActivation(controls.mute, () => {
   applyMute();
 });
 applyMute();
+rumble.button(controls.mute);
 bindActivation(controls.mode, () => crew.cycle());
 bindActivation(controls.auto, () => { play.used('auto'); setAuto(!autoOn); showMenu(false); });
 
