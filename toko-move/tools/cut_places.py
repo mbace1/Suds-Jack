@@ -13,8 +13,8 @@ from PIL import Image
 src, game = sys.argv[1:3]; sub = sys.argv[3] if len(sys.argv) > 3 else ''
 # the person stands too far to the right for the middle of these (js/places.js SLIDE)
 SLIDE = {'rautatientori': 340, 'ruoholahti': 400, 'kalasatama': 70}
-def clean(im, day, cx, cy):
-    n, d = np.asarray(im).astype(float), np.asarray(day).astype(float); H, W = n.shape[:2]
+def fitted(d, cx, cy):
+    H, W = d.shape[:2]
     # the disc in the day's picture: its middle, and where the white ring ends (the middle value over every angle)
     def ring(cx, cy):
         out = []
@@ -34,7 +34,20 @@ def clean(im, day, cx, cy):
             (p, q, s), *_r = np.linalg.lstsq(np.c_[2 * X, 2 * Y, np.ones(len(X))][keep], (X ** 2 + Y ** 2)[keep], rcond=None); r = np.sqrt(s + p * p + q * q)
             e = abs(np.hypot(X - p, Y - q) - r); keep = e <= max(.8, np.quantile(e, .6))
         cx, cy = p, q
-    R = float(np.median(o[:, 2])) - .5; yy, xx = np.mgrid[:H, :W]; far = np.hypot(xx - cx, yy - cy)
+    R = float(np.median(o[:, 2])) - .5
+    return cx, cy, R
+# THE APPROVED FACE (owner, 2026-12-29: "Only use approved toko face look from here out"): the paintings came with a
+# smiley of their own on the courier (three of them, from sunny-city-arrivals, have the right one). Toko's face, traced (js/face.js) on its disc, goes exactly over it, ring and all.
+DISC = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'toko-disc.png')).convert('RGBA')
+def approved(im, cx, cy):
+    cx, cy, R = fitted(np.asarray(im).astype(float), cx, cy); R += 1.2; k = 4; n = int(np.ceil(R)) + 2; x0, y0 = int(cx) - n, int(cy) - n; side = 2 * n
+    big = Image.new('RGBA', (side * k, side * k)); d = DISC.resize((round(2 * R * k),) * 2, Image.LANCZOS); big.paste(d, (round((cx - x0 - R) * k), round((cy - y0 - R) * k)))
+    a = np.asarray(big).astype(float); a[..., :3] *= a[..., 3:] / 255; a = a.reshape(side, k, side, k, 4).mean((1, 3)); al = a[..., 3:] / 255
+    out = np.asarray(im).astype(float).copy(); out[y0:y0 + side, x0:x0 + side] = out[y0:y0 + side, x0:x0 + side] * (1 - al) + a[..., :3]
+    print(f"    the approved face at ({cx:.1f}, {cy:.1f}), r {R:.1f}"); return Image.fromarray(out.round().clip(0, 255).astype('uint8'))
+def clean(im, day, cx, cy):
+    n, d = np.asarray(im).astype(float), np.asarray(day).astype(float); H, W = n.shape[:2]
+    cx, cy, R = fitted(d, cx, cy); yy, xx = np.mgrid[:H, :W]; far = np.hypot(xx - cx, yy - cy)
     # what is still the day's, just outside the ring: exactly its pixels, or next to one
     left = (abs(n - d).max(2) <= 3) & (far < R + 26) & (far > R - 1); bad = (far < R + 1.5) | left
     for _ in range(2): bad |= (np.roll(bad, 1, 0) | np.roll(bad, -1, 0) | np.roll(bad, 1, 1) | np.roll(bad, -1, 1)) & (far < R + 28)
@@ -54,6 +67,7 @@ for f in sorted(glob.glob(os.path.join(src, sub + '/*.png' if sub else 'places/*
     print(f"  {name}: at({int(x + np.median(xs))}, {int(y + np.median(ys))}),   // {int(w.max())} px")
     day = os.path.join(src, 'walk.png' if name == 'walk' else f'places/{name}.png')
     if sub == 'night' and os.path.exists(day): im = clean(im, Image.open(day).convert('RGB'), x + np.median(xs), y + np.median(ys))
+    if name not in ('kalasatama', 'rautatientori', 'ruoholahti'): im = approved(im, x + np.median(xs), y + np.median(ys))
     for fmt, box in (('916', (SLIDE.get(name, 224), 0, SLIDE.get(name, 224) + 576, 1024)), ('169', (0, 200, 1024, 776))):
         out = os.path.join(game, 'scenes/places', fmt, sub); os.makedirs(out, exist_ok=True)
         im.crop(box).save(os.path.join(out, name + '.webp'), quality=82, method=6)

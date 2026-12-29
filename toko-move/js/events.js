@@ -50,14 +50,14 @@ export const DISRUPTIONS=[
  {id:'switch',mood:'warning',glyph:'⚡',text:l=>`Points failure — ${l} is standing at the next stop.`,minutes:6},
  {id:'medical',mood:'warning',glyph:'🚑',text:l=>`A passenger is unwell — ${l} waits for the ambulance.`,minutes:5},
 ];
-// THE FACE'S MOODS (art bible §4): a Toko face, white, on a mood disc, posed
-// only the way the traced master can be — eyes squash about their foot, the
-// smile grins about its top. One accent per card. Never magenta.
+// THE FACE'S MOODS (art bible §4): a Toko face, white, on a mood disc. The
+// colour is the mood; the face is always the approved one, never bent (owner,
+// 2026-12-29: "Only use approved toko face look from here out"). One accent per card. Never magenta.
 export const MOODS={
- info:{disc:'#33b2d2',squash:1,grin:1},          // Toko cyan: facts, a familiar face
- opportunity:{disc:'#ffcc00',squash:1,grin:1.06},// yellow: favours, shortcuts, a trade
- warning:{disc:'#e2683c',squash:.62,grin:.86},   // coral: risk, a held line
- notice:{disc:'#176b73',squash:.85,grin:.94},    // deep teal: inspectors, service notices
+ info:{disc:'#33b2d2'},       // Toko cyan: facts, a familiar face
+ opportunity:{disc:'#ffcc00'},// yellow: favours, shortcuts, a trade
+ warning:{disc:'#f07d12'},    // orange: risk, a held line
+ notice:{disc:'#1149a6'},     // blue: inspectors, service notices
 };
 export const BUDGET={encounters:3,disruptions:1,maxCostTicks:280};
 // A Disruption run's held family (MUTATORS.md §2): not a car on the rails for a
@@ -139,7 +139,7 @@ const faceCache={};
 export function moodFace(mood,px=88){const m=MOODS[mood]||MOODS.info,key=`${mood}:${px}`;if(faceCache[key]!==undefined)return faceCache[key];
  let url='';try{const c=typeof document!=='undefined'?document.createElement('canvas'):null,ctx=c?.getContext?.('2d');
   if(ctx){c.width=c.height=px;const r=px/2,ring=Math.max(2,px*.045);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(r,r,r,0,Math.PI*2);ctx.fill();
-   drawMasterBadge(ctx,r,r,r-ring,{ground:m.disc,ink:'#ffffff',squash:m.squash,grin:m.grin});url=c.toDataURL('image/png');}}catch(e){url='';}
+   drawMasterBadge(ctx,r,r,r-ring,{ground:m.disc,ink:'#ffffff'});url=c.toDataURL('image/png');}}catch(e){url='';}
  return faceCache[key]=url;}
 const face=(mood,cls='')=>{const url=moodFace(mood),disc=(MOODS[mood]||MOODS.info).disc;return url?`<img class="evFace ${cls}" src="${url}" alt="" width="44" height="44">`:`<i class="evFace ${cls}" style="background:${disc}"></i>`;};
 // Two pills share a row only while their words fit one or two lines at phone

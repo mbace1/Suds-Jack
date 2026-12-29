@@ -6,6 +6,13 @@
   means, what "1 in 2" means, what the minutes on a button cost, the last box, the kiosk.
 - The third star is given at the money the goal asks for. Since the bag came in, the end card gave it for much less.
 
+- **Only the approved Toko face** (owner, 2026-12-29). The courier in the place
+  paintings had a smiley of the painter's own: all 21 places by day, night and
+  snow now carry the traced master on its disc (`tools/cut_places.py`,
+  `tools/toko-disc.png`). The faces on the cards no longer bend to show a mood;
+  the disc's colour does it (cyan, yellow, orange, blue). The arcade cover's
+  pixel face has both smiles too.
+
 ## v6.20 — 2026-12-29
 
 - **The people you have met.** Under MISSIONS AND MORE: a face for everybody who has told you something, their story so
