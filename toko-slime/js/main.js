@@ -28,7 +28,7 @@ export class Cam {
     const big = g.b[0], bc = g.sim.bodies[0].com;
     if (g.beat === 'title') { const a = -0.62 + Math.sin(this.t * 0.16) * 0.2; eye = [bc[0] + Math.sin(a) * 58 * far, 14 + 2 * Math.sin(this.t * 0.2), 40 + Math.cos(a) * 58 * far]; at = [bc[0] - (tall ? 0 : 9), Math.max(11, bc[1] * 0.75) + (tall ? -6 : 0), 40]; k = 3; }
     else if (g.beat === 'drain') { const u = Math.min(1, g.beatT / 2.5); eye = [74 - 26 * u, 74 - 40 * u, 50 + 84 - 14 * u]; at = [74, 4, 50]; k = 1.3; }
-    else { const m = big.on && !big.dying ? 0.3 : 0.12, tx = 74 + (h[0] - 74) * 0.42 + (big.on ? (bc[0] - h[0]) * m * 0.5 : 0), tz = 50 + (h[2] - 50) * 0.42; const z = big.on && !big.dying ? 0.92 : 0.82; eye = [tx, 74 * z * far, tz + 74 * z * far]; at = [tx, 3, tz]; k = this.t < 1 ? 9 : 2.8; }
+    else { const m = big.on && !big.dying ? 0.3 : 0.12, tx = 74 + (h[0] - 74) * 0.42 + (big.on ? (bc[0] - h[0]) * m * 0.5 : 0), tz = 50 + (h[2] - 50) * 0.42; const z = big.on && !big.dying ? 1.06 : 0.92; eye = [tx, 74 * z * far, tz + 74 * z * far]; at = [tx, big.on && !big.dying ? 7 : 3, tz - 1]; k = this.t < 1 ? 9 : 2.8; }
     const f = 1 - Math.exp(-dt * k); this.eye = this.eye.map((v, i) => v + (eye[i] - v) * f); this.at = this.at.map((v, i) => v + (at[i] - v) * f); this.fov += (fov - this.fov) * f;
     const s = g.shake * 0.55, n = (a) => Math.sin(this.t * a) * s; return { eye: [this.eye[0] + n(41), this.eye[1] + n(53), this.eye[2]], at: [this.at[0] + n(47), this.at[1] + n(37), this.at[2]], fov: this.fov };
   }

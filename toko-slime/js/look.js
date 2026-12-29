@@ -128,6 +128,19 @@ const caust = V + COMMON + /* wgsl */`
   for(var j=-1;j<=1;j++){for(var i=-1;i<=1;i++){ let q=c+vec2i(i,j); if(q.x<0||q.y<0||q.x>=${CX}||q.y>=${CZ}){continue;} let k=f32((2-abs(i))*(2-abs(j))); let o=(q.x+q.y*${CX})*4; s+=k*vec3f(f32(ph[o]),f32(ph[o+1]),f32(ph[o+2])); w+=k; }}
   textureStore(K,c,vec4f(s/w/2048.,1.));
 }`;
+const trail = COMMON + V + /* wgsl */`
+@group(0)@binding(0) var<uniform> S:Sim;
+@group(0)@binding(1) var<storage,read_write> tr:array<vec4f>;
+@group(0)@binding(2) var TR:texture_storage_2d<rgba16float,write>;
+@group(0)@binding(3) var A:texture_3d<f32>;
+@group(0)@binding(5) var B:texture_3d<f32>;
+@group(0)@binding(6) var sm:sampler;
+@compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) id:vec3u){
+  let c=vec2i(id.xy); if(c.x>=${CX}||c.y>=${CZ}){return;} let i=c.x+c.y*${CX}; let x=(vec2f(c)+.5)/3.; let y=select(${FLOOR + RIM}.,${FLOOR}.,inPool(x.x,x.y))+.9;
+  let p=uvw(vec3f(x.x,y,x.y)); let a=textureSampleLevel(A,sm,p,0.); var t=tr[i]; let on=smoothstep(.16,.42,a.x); let h=hash(vec3f(vec2f(c),3.));
+  if(on>0.){ let b=textureSampleLevel(B,sm,p,0.).rgb; t=vec4f(mix(t.rgb,b,on*.35),max(t.a,on*(.72+.28*h))); }
+  t.a=max(0.,t.a-S.pad0*(.05+.10*h*h)-S.pad0*.05*(1.-t.a)); tr[i]=t; textureStore(TR,c,t);
+}`;
 const phClear = /* wgsl */`@group(0)@binding(1) var<storage,read_write> ph:array<vec4u>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){ if(id.x<${CX * CZ}u){ph[id.x]=vec4u(0);} }`;
 const voxClear = /* wgsl */`@group(0)@binding(2) var<storage,read_write> vox:array<vec4i>;
@@ -147,6 +160,7 @@ struct Balls { b:array<Ball,${BALLS}> }
 @group(0)@binding(6) var sm:sampler;
 @group(0)@binding(7) var L:texture_3d<f32>;
 @group(0)@binding(8) var K:texture_2d<f32>;
+@group(0)@binding(9) var TR:texture_2d<f32>;
 ${MARCH}
 fn n2(p:vec2f)->f32{ let i=floor(p); let f=p-i; let u=f*f*(3.-2.*f); return mix(mix(hash(vec3f(i,1.)),hash(vec3f(i+vec2f(1,0),1.)),u.x),mix(hash(vec3f(i+vec2f(0,1),1.)),hash(vec3f(i+vec2f(1,1),1.)),u.x),u.y); }
 fn n3(p:vec3f)->f32{ let i=floor(p); let f=p-i; let u=f*f*(3.-2.*f); 
@@ -195,11 +209,15 @@ fn shade(ro:vec3f,rd:vec3f,h:Hit,deep:bool)->vec3f{
   let fade=1.-smoothstep(.12,.5,px);
   if(h.id==1.||h.id==2.){
     var q=p.xz; if(h.id==2.){ q=select(vec2f(p.x,p.y-FY),vec2f(p.z,p.y-FY),abs(h.n.x)>.5); }
-    let t=tiles(q,7.4,.10); let band=h.id==1.&&(min(min(p.x-X0,X1-p.x),min(p.z-Z0,Z1-p.z))<8.);
-    let big=fbm(q*.045+3.); alb=mix(vec3f(.150,.196,.205),vec3f(.180,.226,.232),t.w)*(.70+.6*big); if(band){ alb=vec3f(.060,.088,.098)*(.9+.2*t.w); }
-    alb=mix(alb,alb*.52,t.z*fade); wet=smoothstep(.50,.62,fbm(q*.026+11.))*.8; ro_=mix(.30,.055,wet);
-    let tl=t.xy*(1.-wet*.85)*fade; if(h.id==1.){ n=normalize(vec3f(tl.x,1.,tl.y)); } else { n=normalize(h.n+vec3f(0,0,0)); }
-    if(h.id==1.){ let dr=length(p.xz-DRAIN.xy); if(dr<DRAIN.z+1.){ let ring=smoothstep(DRAIN.z,DRAIN.z+.25,dr); let sl=smoothstep(.22,.36,abs(fract(p.x*.8)-.5)); alb=mix(mix(vec3f(.004),vec3f(.30,.24,.13),sl),vec3f(.20,.155,.085),ring); ro_=.25; f0=mix(mix(.0,.5,sl),.6,ring); }
+    let t=tiles(q,7.4,.16); let big=fbm(q*.045+3.); alb=mix(vec3f(.070,.150,.158),vec3f(.096,.188,.190),t.w)*(.74+.55*big); var gr=t.z*fade; var tl=t.xy*fade*.55;
+    var mos=false; let edge=min(min(p.x-X0,X1-p.x),min(p.z-Z0,Z1-p.z)); if(h.id==1.){ let dr=length(p.xz-DRAIN.xy); mos=(dr>9.&&dr<15.6)||(edge>3.7&&edge<7.4); } else { mos=p.y-FY>1.4; }
+    if(mos){ var m=q; if(h.id==1.&&edge>8.){ let a=atan2(p.x-DRAIN.x,p.z-DRAIN.y)*12.41; m=vec2f(a*.995,length(p.xz-DRAIN.xy)); } let k=tiles(m,1.1,.07); let row=i32(floor(m.x/1.1))+i32(floor(m.y/1.1))*2; let sel=((row%5)+5)%5;
+      alb=select(select(vec3f(.44,.39,.30),vec3f(.045,.095,.115),sel<3),vec3f(.40,.145,.065),sel==3)*(.8+.4*k.w); gr=k.z*fade*fade; tl=k.xy*fade*.4; }
+    alb=mix(alb,alb*.42,gr); wet=smoothstep(.52,.64,fbm(q*.026+11.))*.7; ro_=mix(.20,.055,wet); tl*=1.-wet*.8;
+    let tx=p.xz/vec2f(f32(NX),f32(NZ)); let sl=textureSampleLevel(TR,sm,tx,0.); if(h.id==1.&&sl.a>.02){ let e=vec2f(1./f32(NX),1./f32(NZ))*.5; let gx=textureSampleLevel(TR,sm,tx+vec2f(e.x,0),0.).a-textureSampleLevel(TR,sm,tx-vec2f(e.x,0),0.).a; let gz=textureSampleLevel(TR,sm,tx+vec2f(0,e.y),0.).a-textureSampleLevel(TR,sm,tx-vec2f(0,e.y),0.).a;
+      let k=smoothstep(.12,.34,sl.a); let ink=exp(-sl.rgb*9.); alb=mix(alb,alb*ink*1.25+ink*ink*.085,k*min(1.,sl.a*1.4)); ro_=mix(ro_,.05,k); tl=mix(tl,vec2f(-gx,-gz)*.42+(vec2f(n2(p.xz*1.6),n2(p.xz*1.6+9.))-.5)*.10,k); f0=mix(f0,.055,k); }
+    if(h.id==1.){ n=normalize(vec3f(tl.x,1.,tl.y)); }
+    if(h.id==1.){ let dr=length(p.xz-DRAIN.xy); if(dr<DRAIN.z+1.){ let ring=smoothstep(DRAIN.z,DRAIN.z+.25,dr); let sb=smoothstep(.20,.34,abs(fract(p.x*.62)-.5)); alb=mix(mix(vec3f(.004),vec3f(.19,.145,.075),sb),vec3f(.20,.155,.085),ring); ro_=.25; f0=mix(mix(.0,.35,sb),.4,ring); }
       direct=SUNC*max(dot(n,SUN),0.)*textureSampleLevel(K,sm,p.xz/vec2f(f32(NX),f32(NZ)),0.).rgb*windows(p); }
     else { direct=sunAt(p,n); }
   } else if(h.id==3.){ let edge=max(max(X0-p.x,p.x-X1),max(Z0-p.z,p.z-Z1)); let cop=edge<5.; let t=select(tiles(p.xz,14.,.08),vec4f(0,0,smoothstep(.12,.0,abs(fract((p.x+p.z)/20.)-.5)*20.-0.),.5),cop);
@@ -208,11 +226,11 @@ fn shade(ro:vec3f,rd:vec3f,h:Hit,deep:bool)->vec3f{
     direct=SUNC*max(dot(n,SUN),0.)*textureSampleLevel(K,sm,p.xz/vec2f(f32(NX),f32(NZ)),0.).rgb*windows(p); if(p.x<1.||p.z<1.||p.x>f32(NX)-1.||p.z>f32(NZ)-1.){direct=SUNC*n.y*.6*windows(p);}
   } else if(h.id==4.){ let a=atan2(n.x,n.z); let fl=cos(a*16.); n=normalize(n+vec3f(n.z,0,-n.x)*sin(a*16.)*.22); alb=vec3f(.46,.41,.35)*(.8+.2*fl)*(.85+.3*n2(vec2f(a*4.,p.y*.2))); direct=sunAt(p,n); ro_=.45;
   } else if(h.id==5.){ alb=vec3f(.86,.85,.82); ro_=.13; let f=R.face; let r=normalize(cross(vec3f(0,1,0),f)); let u=cross(f,r); let q=vec3f(dot(n,r),dot(n,u),dot(n,f)); 
-    if(q.z>0.){ let e=length((vec2f(abs(q.x)-.30,q.y-.16))/vec2f(.115,.20)); alb=mix(vec3f(.012),alb,smoothstep(.95,1.05,e)); }
+    if(q.z>0.){ let e=length((vec2f(abs(q.x)-.33,q.y-.20))/vec2f(.155,.27)); alb=mix(vec3f(.012),alb,smoothstep(.95,1.05,e)); }
     let g=smoothstep(.15,-.35,n.y+.25*n3(p*1.4)-R.goo*.9+.35); alb=mix(alb,alb*exp(-vec3f(1.6,.12,2.6)*1.),g*min(R.goo*2.,1.)); direct=sunAt(p,n);
   } else { let q=Q.b[h.k]; 
     if(q.kind<.5){ let c=dot(n,q.look); alb=mix(vec3f(.90,.89,.85),vec3f(.10,.065,.02),smoothstep(.80,.815,c)); alb=mix(alb,vec3f(.006),smoothstep(.90,.91,c)); ro_=.06; }
-    else if(q.kind<1.5){ alb=vec3f(.62,.035,.045)*(.7+.5*n3(n*3.+R.t*.2)); let v=smoothstep(.10,.0,abs(n3(n*2.3+4.)-.5)); alb=mix(alb,vec3f(.23,.0,.03),v); ro_=.12; hot=vec3f(1.5,.62,.22)*(.55+.45*q.look.x)*(1.-.7*v); }
+    else if(q.kind<1.5){ alb=vec3f(.62,.035,.045)*(.7+.5*n3(n*3.+R.t*.2)); let v=smoothstep(.10,.0,abs(n3(n*2.3+4.)-.5)); alb=mix(alb,vec3f(.23,.0,.03),v); ro_=.12; hot=vec3f(3.4,1.9,.8)*(.6+.4*q.look.x)*(1.-.55*v); }
     else { return vec3f(1.,.86,.58)*3.4; }
     direct=sunAt(p,n);
   }
@@ -246,7 +264,7 @@ fn jelly(ro:vec3f,rd:vec3f,t:f32,s:Hit)->vec3f{
   }
   var back=vec3f(0);
   if(o==2){ back=shade(p,d,h,false); }
-  else if(o==1){ let m=normalize(-grad(x-d*.5,1.)+vec3f(1e-6)); var e=refract(d,m,1.34); if(dot(e,e)<.1){ e=reflect(d,m); T*=.8; }
+  else if(o==1){ var lo=-st; var hi=0.; for(var k=0;k<4;k++){ let q=(lo+hi)*.5; if(dens(x+d*q)<ISO){hi=q;}else{lo=q;} } x+=d*hi; let m=normalize(-grad(x-d*.25,1.3)+vec3f(1e-6)); var e=refract(d,m,1.34); if(dot(e,e)<.1){ e=reflect(d,m); T*=.8; }
     let h2=solid(x,e,.02); let t2=march(x,e,.9,h2.t,1.1); 
     if(t2>0.){ var y=x+e*(t2+.6); var tau=vec3f(0); for(var i=0;i<14;i++){ let q=dens(y); if(q<ISO){break;} tau+=textureSampleLevel(B,sm,uvw(y),0.).rgb*1.6+.03; y+=e*1.6; } let l=textureSampleLevel(L,sm,y/2./vec3f(textureDimensions(L)),0.); let h3=solid(y,e,.02); back=shade(y,e,h3,false)*exp(-tau)+(SUNC*windows(y)*exp(-l.rgb)*.055+.10)*(1.-exp(-tau.yyy))*exp(-tau*.6); }
     else { back=shade(x,e,h2,false); } }
@@ -297,27 +315,28 @@ export class Look {
     const B = (size, usage) => dev.createBuffer({ size, usage }), T3 = (x, y, z) => dev.createTexture({ size: [x, y, z], dimension: '3d', format: 'rgba16float', usage: X.STORAGE_BINDING | X.TEXTURE_BINDING });
     this.vox = B(VX * VY * VZ * 32, U.STORAGE); this.ph = B(CX * CZ * 16, U.STORAGE); this.flag = B(wg(VX, 4) * wg(VY, 4) * wg(VZ, 4) * 4, U.STORAGE | U.COPY_DST); this.fr = B(144, U.UNIFORM | U.COPY_DST); this.fw = B(144, U.UNIFORM | U.COPY_DST); this.balls = B(BALLS * 32, U.UNIFORM | U.COPY_DST);
     this.A = T3(VX, VY, VZ); this.B = T3(VX, VY, VZ); this.O = T3(wg(VX, OB), wg(VY, OB), wg(VZ, OB)); this.L = T3(NX / 2, 20, NZ / 2);
+    this.trb = B(CX * CZ * 16, U.STORAGE | U.COPY_DST); this.TR = dev.createTexture({ size: [CX, CZ], format: 'rgba16float', usage: X.STORAGE_BINDING | X.TEXTURE_BINDING });
     this.K = dev.createTexture({ size: [CX, CZ], format: 'rgba16float', usage: X.STORAGE_BINDING | X.TEXTURE_BINDING });
     this.sm = dev.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear' });
     const mod = (code, label) => dev.createShaderModule({ code, label }), mk = (code, label) => dev.createComputePipeline({ label, layout: 'auto', compute: { module: mod(code, label), entryPoint: 'main' } });
-    this.P = { splat: mk(splat, 'splat'), resolve: mk(resolve, 'resolve'), occ: mk(occ, 'occ'), light: mk(lightVol, 'light'), photons: mk(photons, 'photons'), caust: mk(caust, 'caust'), phClear: mk(phClear, 'phClear'), voxClear: mk(voxClear, 'voxClear'), trace: mk(trace, 'trace'), taa: mk(taa, 'taa') };
+    this.P = { splat: mk(splat, 'splat'), resolve: mk(resolve, 'resolve'), occ: mk(occ, 'occ'), light: mk(lightVol, 'light'), photons: mk(photons, 'photons'), caust: mk(caust, 'caust'), trail: mk(trail, 'trail'), phClear: mk(phClear, 'phClear'), voxClear: mk(voxClear, 'voxClear'), trace: mk(trace, 'trace'), taa: mk(taa, 'taa') };
     const pm = mod(post, 'post'); this.postP = dev.createRenderPipeline({ layout: 'auto', vertex: { module: pm, entryPoint: 'vs' }, fragment: { module: pm, entryPoint: 'fs', targets: [{ format }] }, primitive: { topology: 'triangle-list' } });
     const g = (pl, o) => dev.createBindGroup({ layout: pl.getBindGroupLayout(0), entries: Object.entries(o).map(([b, r]) => ({ binding: +b, resource: r.createView ? r.createView() : r.size !== undefined && r.usage !== undefined ? { buffer: r } : r })) }); this.g = g;
     const p = this.P, { A, B: BB, O, L, K, sm } = this;
-    this.G = { splat: g(p.splat, { 0: slime.uni, 1: slime.ps, 2: this.vox, 7: this.flag }), resolve: g(p.resolve, { 2: this.vox, 3: A, 4: BB, 7: this.flag }), occ: g(p.occ, { 3: A, 4: O }), light: g(p.light, { 3: A, 4: L, 5: BB, 6: sm }), photons: g(p.photons, { 0: this.fr, 1: this.ph, 3: A, 4: O, 5: BB, 6: sm }), caust: g(p.caust, { 1: this.ph, 2: K }), phClear: g(p.phClear, { 1: this.ph }), voxClear: g(p.voxClear, { 2: this.vox }) };
+    this.G = { splat: g(p.splat, { 0: slime.uni, 1: slime.ps, 2: this.vox, 7: this.flag }), resolve: g(p.resolve, { 2: this.vox, 3: A, 4: BB, 7: this.flag }), occ: g(p.occ, { 3: A, 4: O }), light: g(p.light, { 3: A, 4: L, 5: BB, 6: sm }), photons: g(p.photons, { 0: this.fr, 1: this.ph, 3: A, 4: O, 5: BB, 6: sm }), caust: g(p.caust, { 1: this.ph, 2: K }), trail: g(p.trail, { 0: slime.uni, 1: this.trb, 2: this.TR, 3: A, 5: BB, 6: sm }), phClear: g(p.phClear, { 1: this.ph }), voxClear: g(p.voxClear, { 2: this.vox }) };
     this.f = new Float32Array(36); this.prev = new Float32Array(36); this.first = true; this.n = 0;
   }
   size(w, h) {
     if (this.w === w && this.h === h) return; this.w = w; this.h = h; const X = GPUTextureUsage; for (const t of this.tex ?? []) t.destroy();
     const T = () => this.dev.createTexture({ size: [w, h], format: 'rgba16float', usage: X.STORAGE_BINDING | X.TEXTURE_BINDING }); this.tex = [T(), T(), T()]; const [C, H0, H1] = this.tex, p = this.P, s = this.sm;
-    this.gTrace = this.g(p.trace, { 0: this.fr, 1: this.balls, 2: C, 3: this.A, 4: this.O, 5: this.B, 6: s, 7: this.L, 8: this.K });
+    this.gTrace = this.g(p.trace, { 0: this.fr, 1: this.balls, 2: C, 3: this.A, 4: this.O, 5: this.B, 6: s, 7: this.L, 8: this.K, 9: this.TR });
     this.gTaa = [this.g(p.taa, { 0: this.fr, 1: C, 2: H0, 3: H1, 4: this.fw, 6: s }), this.g(p.taa, { 0: this.fr, 1: C, 2: H1, 3: H0, 4: this.fw, 6: s })];
     this.gPost = [H0, H1].map((t) => this.g(this.postP, { 0: this.fr, 1: t, 6: s })); this.first = true;
   }
   field(enc) {
     const top = Math.min(VY, Math.ceil(this.slime.top * RS) + 3), hy = Math.max(top, this.wasTop ?? VY); this.wasTop = top; enc.clearBuffer(this.flag); const c = enc.beginComputePass(), run = (n, x, y = 1, z = 1) => { c.setPipeline(this.P[n]); c.setBindGroup(0, this.G[n]); c.dispatchWorkgroups(x, y, z); };
     const vc = wg(VX * hy * VZ * 2, 64); run('voxClear', Math.min(1024, vc), wg(vc, 1024)); run('splat', wg(this.slime.count, 64)); run('resolve', wg(VX, 4), wg(hy, 4), wg(VZ, 4)); run('occ', wg(wg(VX, OB), 4), wg(wg(hy, OB), 4), wg(wg(VZ, OB), 4)); run('light', wg(NX / 2, 4), 5, wg(NZ / 2, 4));
-    run('phClear', wg(CX * CZ, 64)); run('photons', wg(NX * 6, 8), wg(NZ * 6, 8)); run('caust', wg(CX, 8), wg(CZ, 8)); c.end();
+    run('phClear', wg(CX * CZ, 64)); run('photons', wg(NX * 6, 8), wg(NZ * 6, 8)); run('caust', wg(CX, 8), wg(CZ, 8)); run('trail', wg(CX, 8), wg(CZ, 8)); c.end();
   }
   // cam { eye, at, fov, dof, focus } · s { hero, heroR, face, goo, balls: Float32Array, n, time }
   frame(cam, s, spp = 0) {

@@ -5,8 +5,8 @@ const V = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len: (a) => 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const BIG_AT = 48000, SMALL = 8, ROOM = 5600, MAX = BIG_AT + 114000, DECK_Y = 7;
 export const T = {   // everything worth turning
-  speed: 46, grip: 14, dashV: 150, dashT: 0.17, dashWait: 0.75, fire: 14, shotV: 280, shotE: 800, hits: 3, safe: 1.4, touch: 26,
-  big: { mu: 12000, squeeze: 5200, jump: 34, run: 15, wait: 1.5, heal: 0.55, crawl: 230, heart: 7, r: 3.2 }, small: { mu: 7000, squeeze: 3400, jump: 36, run: 24, wait: 0.75, heal: 0.8, crawl: 200, heart: 2, r: 1.5 },
+  speed: 46, grip: 14, dashV: 150, dashT: 0.17, dashWait: 0.75, fire: 14, shotV: 280, shotE: 320, hits: 3, safe: 1.4, touch: 26,
+  big: { mu: 12000, squeeze: 5200, jump: 32, run: 27, wait: 1.15, heal: 0.55, crawl: 260, heart: 5, r: 3.2 }, small: { mu: 6000, squeeze: 3400, jump: 36, run: 24, wait: 0.75, heal: 0.8, crawl: 200, heart: 1, r: 1.5 },
 };
 const box = (h, r) => (x, y, z) => { const a = Math.abs(x) - h[0] + r, b = Math.abs(y) - h[1] + r, c = Math.abs(z) - h[2] + r; return r - Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0)) - Math.min(Math.max(a, b, c), 0); };
 const KINDS = [   // four small jellies: their colour, their shape, where the eyes and the heart sit
@@ -15,14 +15,14 @@ const KINDS = [   // four small jellies: their colour, their shape, where the ey
   { kind: 2, half: [4.6, 6.4, 4.6], shape: (x, y, z) => { const r = 4.5 - (y + 6.4) * 0.13 + Math.cos(Math.atan2(z, x) * 8) * 0.22; return Math.min(r - Math.hypot(x, z), y + 6.4, 6.4 - y); }, eyes: [-1.5, 2.6, 2.9], heart: [0, -1, 0], run: 0.7 },
   { kind: 3, half: [6.6, 6.6, 2.9], shape: (x, y, z) => 2.8 - Math.hypot(Math.hypot(x, y) - 3.8, z), eyes: [-1.6, 4, 2.2], heart: [0, -3.8, 0], run: 1.3 },
 ];
-const H = 12;
+const H = 12, NESTS = [[0, -1.5, 0], [-5.5, -5, -4.5], [5.5, -4.5, -4], [5, 3.5, -4.5], [-5, 3.5, -4], [0, -5.5, 4.5], [0, 1, -6]];   // the places a heart can hide
 export class Game {
   constructor(sim, ev = () => {}) {
     this.sim = sim; this.ev = ev; this.balls = new Float32Array(BALLS * 8); const t = (b, k, h) => { const [ex, ey, ez] = k.eyes, q = k.kind === 0 ? 2 : 1.1; return [{ id: b * 3, at: [ex, ey, ez], r: q }, { id: b * 3 + 1, at: [-ex, ey, ez], r: q }, { id: b * 3 + 2, at: k.heart, r: h }]; };
     this.bigK = { kind: 0, half: [H, H, H], shape: box([H, H, H], 2.6), eyes: [-5, 5, 10], heart: [0, -1.5, 0], run: 1 };
     const n3 = (x, y, z) => { const c = Math.sin(x * 1.31 + y * 0.7) * Math.sin(y * 1.13 - z * 0.9) * Math.sin(z * 1.27 + x * 0.6); return c > 0.55 ? 0.95 : Math.random() * 0.6; };   // small cloudy pockets
     this.tpl = []; for (let i = 0; i < SMALL; i++) { const k = KINDS[i % 4]; this.tpl[i + 1] = Slime.make({ gap: sim.gap, room: ROOM, body: i + 1, kind: k.kind, half: k.half, shape: k.shape, tracks: t(i + 1, k, 1.1) }); }
-    this.tpl[0] = Slime.make({ gap: sim.gap, room: MAX - BIG_AT, body: 0, kind: 0, half: this.bigK.half, shape: this.bigK.shape, tracks: t(0, this.bigK, 2.4), noise: n3 });
+    const nests = NESTS.map((n, i) => ({ id: 30 + i, at: n, r: 1.6 })); this.tpl[0] = Slime.make({ gap: sim.gap, room: MAX - BIG_AT, body: 0, kind: 0, half: this.bigK.half, shape: this.bigK.shape, tracks: [...t(0, this.bigK, 1.6).slice(0, 2), ...nests], noise: n3 });
     this.reset();
   }
   reset() {
@@ -35,7 +35,7 @@ export class Game {
   setBeat(b) { this.beat = b; this.beatT = 0; this.ev('beat', b); }
   spawn(i, x, z, y = i ? 34 : 31, vy = i ? -30 : -50) {
     const k = i ? KINDS[(i - 1) % 4] : this.bigK, p = i ? T.small : T.big, b = this.b[i], c = [x, y, z];
-    this.sim.place(this.tpl[i], i ? (i - 1) * ROOM : BIG_AT, c, [0, vy, 0]); Object.assign(b, { on: true, dying: 0, n: this.tpl[i].n, n0: this.tpl[i].n, t: 0, phase: 'fall', hearts: p.heart, flinch: 0, seenHits: 0, born: this.sim.time, up: true, vel: [0, vy, 0], heart: [c[0] + k.heart[0], c[1] + k.heart[1], c[2]], eyes: [], k, p, h: k.half[1] });
+    this.sim.place(this.tpl[i], i ? (i - 1) * ROOM : BIG_AT, c, [0, vy, 0]); Object.assign(b, { on: true, dying: 0, n: this.tpl[i].n, n0: this.tpl[i].n, t: 0, phase: 'fall', hearts: p.heart, flinch: 0, slip: 0, nest: 0, from: null, seenHits: 0, born: this.sim.time, up: true, vel: [0, vy, 0], heart: [c[0] + k.heart[0], c[1] + k.heart[1], c[2]], eyes: [], k, p, h: k.half[1] });
     Object.assign(this.sim.bodies[i], { com: c, reach: Math.hypot(...k.half) * 1.12, acc: [0, 0, 0], squeeze: 0, mu: p.mu, alive: 1, heal: p.heal, crawl: p.crawl }); this.sim.setHeart(i, null); this.ev('spawn', { i, x, z });
   }
   // what the GPU tells us, a frame or two late
@@ -46,20 +46,23 @@ export class Game {
       if (!b.on) continue; const o = ST.body + b.i * 8, k = n[o]; b.all = n[o + 7]; if (this.sim.time - st.time < 0 || st.time < b.born) continue;
       if (k > 30 && !b.dying) { b.n = k; b.vel = [4, 5, 6].map((q) => n[o + q] / k / 8); this.sim.bodies[b.i].com = [0, 1, 2].map((q) => com[b.i][q] + n[o + 1 + q] / k / 64 + b.vel[q] * late); }
       const tr = (t) => { const a = ST.track + t * 4, m = n[a]; return m > 1 ? [n[a + 1] / m / 256 + b.vel[0] * late, n[a + 2] / m / 256 + b.vel[1] * late, n[a + 3] / m / 256 + b.vel[2] * late] : null; };
-      const e0 = tr(b.i * 3), e1 = tr(b.i * 3 + 1); b.eyes = [e0 ?? (b.dying ? b.eyes[0] : null), e1 ?? (b.dying ? b.eyes[1] : null)]; const h = tr(b.i * 3 + 2); if (h) b.heart = h; if (!b.dying && !b.up) this.sim.setHeart(b.i, b.heart, b.p.r);
+      const e0 = tr(b.i * 3), e1 = tr(b.i * 3 + 1); b.eyes = [e0 ?? (b.dying ? b.eyes[0] : null), e1 ?? (b.dying ? b.eyes[1] : null)]; let h;
+      if (b.i) h = tr(b.i * 3 + 2); else { b.nests = NESTS.map((_, i) => { const a = ST.track + (30 + i) * 4; return n[a] * this.sim.weight > 34 ? tr(30 + i) : null; }); h = b.nests[b.nest ?? 0] ?? null; if (!h && !b.dying && b.slip <= 0) this.slip(b); if (h && b.slip > 0 && b.from) { const u = 1 - b.slip / 0.8, k = u * u * (3 - 2 * u); h = V.mix(b.from, h, k); } }
+      if (h) b.heart = h; if (!b.dying && !b.up) this.sim.setHeart(b.i, b.heart, b.slip > 0 ? 0 : b.p.r);
       const hh = n[ST.heart + b.i * 5 + 4]; if (hh > b.seenHits && !b.dying) { this.heartHit(b, hh - b.seenHits); } b.seenHits = hh; if (!b.dying && k < b.n0 * 0.12 && !b.up) this.kill(b);
     }
     this.shots = []; for (let i = 0; i < SHOTS; i++) { const s = st.shots.subarray(i * 8, i * 8 + 8); if (s[3] > 0) this.shots.push({ x: [s[0] + s[4] * late, s[1] + s[5] * late, s[2] + s[6] * late], v: [s[4], s[5], s[6]], e: s[3] }); }
     let hit = 0; for (let i = 0; i < SHOTS; i++) hit += n[i]; if (hit) this.ev('wet', hit);
   }
-  heartHit(b, k) { b.hearts -= k; b.flinch = 0.28; this.shake = Math.max(this.shake, b.i ? 0.3 : 0.8); this.ev('heart', { i: b.i, left: b.hearts }); if (b.hearts <= 0) this.kill(b); }
+  slip(b) { const h = this.hero.x; let best = -1, s = -1e9; (b.nests ?? []).forEach((x, i) => { if (!x || i === b.nest) return; const v = Math.hypot(x[0] - h[0], x[2] - h[2]) + Math.random() * 4; if (v > s) { s = v; best = i; } }); if (best < 0) return; b.from = b.heart; b.nest = best; b.slip = 0.8; this.sim.setHeart(b.i, b.heart, 0); this.ev('slip', b.i); }
+  heartHit(b, k) { b.hearts -= b.i ? k : 1; if (!b.i && b.hearts > 0) this.slip(b); b.flinch = 0.28; this.shake = Math.max(this.shake, b.i ? 0.3 : 0.8); this.ev('heart', { i: b.i, left: b.hearts }); if (b.hearts <= 0) this.kill(b); }
   kill(b) {
-    b.dying = 0.001; this.kills++; const s = this.sim.bodies[b.i]; s.alive = -1; s.acc = [0, 0, 0]; s.squeeze = 0; this.sim.setHeart(b.i, null); this.shake = Math.max(this.shake, b.i ? 0.45 : 1.4); this.ev('burst', { i: b.i, x: s.com });
+    b.dying = 0.001; this.kills++; const s = this.sim.bodies[b.i]; s.alive = -1; s.heal = b.i ? 2.6 : 6; s.acc = [0, 0, 0]; s.squeeze = 0; this.sim.setHeart(b.i, null); this.shake = Math.max(this.shake, b.i ? 0.45 : 1.4); this.ev('burst', { i: b.i, x: s.com });
     if (!b.i) this.setBeat('drain');
   }
   brain(b, dt) {
-    const s = this.sim.bodies[b.i], h = this.hero, p = b.p; b.t += dt; s.acc = [0, 0, 0]; s.squeeze = 0; b.flinch = Math.max(0, b.flinch - dt);
-    if (b.dying) { b.dying += dt; if (b.dying > (b.i ? 5 : 9)) b.on = false; return; }
+    const s = this.sim.bodies[b.i], h = this.hero, p = b.p; b.t += dt; s.acc = [0, 0, 0]; s.squeeze = 0; b.flinch = Math.max(0, b.flinch - dt); b.slip = Math.max(0, (b.slip ?? 0) - dt);
+    if (b.dying) { b.dying += dt; s.alive = -1 - b.dying * (b.i ? 18 : 6.5); if (b.dying > (b.i ? 5 : 9)) b.on = false; return; }
     const d = [h.x[0] - s.com[0], h.x[2] - s.com[2]], l = Math.hypot(...d) || 1, low = s.com[1] < FLOOR + b.h * 1.25, want = Math.atan2(d[0], d[1]);
     if (b.flinch > 0) { s.squeeze = p.squeeze * 1.5 * Math.sin(b.flinch * 22); return; }
     if (b.phase === 'fall') { if ((low && b.vel[1] > -6) || b.t > 1.8) { b.phase = 'wait'; b.t = 0; b.up = false; this.shake = Math.max(this.shake, b.i ? 0.12 : 0.7); this.ev('land', { i: b.i, x: s.com }); } }

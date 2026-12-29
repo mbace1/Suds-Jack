@@ -45,8 +45,8 @@ const p2g = COMMON + IDX + /* wgsl */`
   let firm=(1.-p.d)*(1.-p.d); let mu=B.mu*firm;
   let b=F*transpose(F); let I=mat3x3f(1,0,0,0,1,0,0,0,1);
   let C=mat3x3f(p.c0,p.c1,p.c2);
-  var lj=log(J); if(p.d>.8){ lj=min(lj,.004); }   // goo does not pull on itself: it parts
-  let soft=select(1.,.35,p.d>.8);
+  var lj=log(J);
+  let soft=select(1.,.55,p.d>.8);
   var tau=(b-I)*mu + I*(S.lambda*soft*lj) + (C+transpose(C))*mix(S.eta,S.gooEta,p.d);
   let near=distance(p.x,B.com)<B.reach;
   if(near&&p.d<.5&&B.squeeze!=0.){ tau[1][1]+=B.squeeze; }     // the muscle: it pulls itself down before a hop
@@ -122,9 +122,9 @@ const g2p = COMMON + IDX + /* wgsl */`
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
   if(id.x>=S.count){return;} var p=ps[id.x]; if(p.life<=0.){return;}
   ${WEIGHTS}
-  var v=vec3f(0); var C=mat3x3f(0,0,0,0,0,0,0,0,0);
+  var v=vec3f(0); var rho=0.; var C=mat3x3f(0,0,0,0,0,0,0,0,0);
   for(var i=0;i<3;i++){for(var j=0;j<3;j++){for(var k=0;k<3;k++){
-    let o=vec3f(f32(i),f32(j),f32(k))-fx; let ww=w[i].x*w[j].y*w[k].z; let g=grid[cell(vec3i(bx)+vec3i(i,j,k))].xyz*ww;
+    let o=vec3f(f32(i),f32(j),f32(k))-fx; let ww=w[i].x*w[j].y*w[k].z; let gc=grid[cell(vec3i(bx)+vec3i(i,j,k))]; let g=gc.xyz*ww; rho+=ww*f32(bitcast<i32>(gc.w));
     v+=g; let t=g*4.; C[0]+=t*o.x; C[1]+=t*o.y; C[2]+=t*o.z;
   }}}
   let B=S.body[p.body]; let off=p.x-B.com; let dist=length(off);
@@ -134,7 +134,7 @@ const g2p = COMMON + IDX + /* wgsl */`
   let b2=dot(F[0],F[0])+dot(F[1],F[1])+dot(F[2],F[2]);
   if(b2>S.tear){ p.d=min(1.,p.d+(b2-S.tear)*2.2*S.dt*4.); }
   // goo forgets its shape
-  if(p.d>.8){ let J=clamp(determinant(F),.6,1.0); let f=pow(J,1./3.); F=F*exp(-9.*S.dt)+I*(f*(1.-exp(-9.*S.dt))); if(determinant(F)>1.){F=I;} }
+  if(p.d>.8){ let q=rho*S.weight/(${FP}*8.); F=I*pow(clamp(1./max(q,.01),.62,1.),1./3.); }
   // the body's own will: a hop, a turn
   let live=B.alive>.5;
   if(live&&p.d<.5&&dist<B.reach){ v+=B.acc*S.dt; }
@@ -145,7 +145,7 @@ const g2p = COMMON + IDX + /* wgsl */`
     if(p.d>.5&&dist<B.reach*1.15&&p.calm>.7){ p.d=max(0.,p.d-B.heal*S.dt); if(p.d<=.5){p.d=0.; F=I; p.life=99.;} }
   }
   if(live&&p.d<=.5&&p.d>0.&&p.calm>.3){ p.d=max(0.,p.d-B.heal*.3*S.dt); }
-  if(!live&&B.alive<0.){ p.d=min(1.,p.d+S.dt*(1.6+3.*p.inc)); if(p.life>50.&&p.d>.9){p.life=3.5+3.*p.inc;} }   // the heart is gone: it lets go
+  if(!live&&B.alive<0.){ let far=distance(p.x,B.com)/max(B.reach,1.); if(B.alive< -1.-far*4.){ p.d=min(1.,p.d+S.dt*7.); } if(p.life>50.&&p.d>.9){p.life=B.heal+B.heal*.5*p.inc;} }   // the heart is gone: it lets go
   // a shot through here?
   let mk=mark[cell(vec3i(round(p.x)))];
   if(mk!=0u){ let k=mk&63u; let b=sh[k];
@@ -154,7 +154,7 @@ const g2p = COMMON + IDX + /* wgsl */`
       if(r<S.shotR){
         let h=hash3(id.x,S.time);
         if(p.d<.95){ atomicAdd(&st[k],1);
-          if(h.x<.42){ p.life=0.; ps[id.x]=p; return; }
+          if(h.x<.24){ p.life=0.; ps[id.x]=p; return; }
           p.d=1.; F=I; C=mat3x3f(0,0,0,0,0,0,0,0,0); p.life=min(p.life,7.+5.*h.z); p.calm=0.;
           let h2=hash3(id.x+77u,S.time);
           v=v*.3-u*(24.+110.*h.y*h.y)+(h2-.5)*vec3f(64.,44.,64.)+vec3f(0,34.*h.z,0);
@@ -204,7 +204,7 @@ export class Slime {
     this.uni = B(112 + BODIES * 48, U.UNIFORM | U.COPY_DST); this.data = new ArrayBuffer(112 + BODIES * 48); this.f = new Float32Array(this.data); this.u = new Uint32Array(this.data);
     this.reads = [0, 1, 2].map(() => ({ buf: B(ST.size * 4 + SHOTS * 32, U.MAP_READ | U.COPY_DST), busy: false }));
     this.bodies = Array.from({ length: BODIES }, () => ({ com: [0, 0, 0], reach: 0, acc: [0, 0, 0], squeeze: 0, mu: 9000, alive: 0, heal: 0, crawl: 0 }));
-    this.p = { gravity: 115, lambda: 14000, eta: 70, gooEta: 26, tear: 6.2, friction: 0.55, drain: 26, shotR: 1.7, heroR: 3, dash: 0, hero: [74, 6, 60], heroV: [0, 0, 0] };
+    this.p = { gravity: 115, lambda: 14000, eta: 70, gooEta: 14, tear: 6.2, friction: 0.55, drain: 26, shotR: 1.7, heroR: 3, dash: 0, hero: [74, 6, 60], heroV: [0, 0, 0] };
     const mk = (code, name) => dev.createComputePipeline({ label: name, layout: 'auto', compute: { module: dev.createShaderModule({ code, label: name }), entryPoint: 'main' } });
     const bufs = { 0: this.uni, 1: this.ps, 2: this.grid, 3: this.sh, 4: this.mark, 5: this.st };
     const bg = (pl, ids) => dev.createBindGroup({ layout: pl.getBindGroupLayout(0), entries: ids.map((i) => ({ binding: i, resource: { buffer: bufs[i] } })) });
@@ -227,10 +227,10 @@ export class Slime {
     const a = new Float32Array(tpl.room * 32); a.set(tpl.data); for (let i = 0; i < tpl.n; i++) { const o = i * 32; for (let k = 0; k < 3; k++) { a[o + k] += centre[k]; a[o + 4 + k] = vel[k]; } }
     this.dev.queue.writeBuffer(this.ps, at * 128, a); this.count = Math.max(this.count, at + tpl.room);
   }
-  shoot(x, v, e = 1100) { e /= this.weight; const k = this.nextShot = (this.nextShot + 1) % SHOTS, a = new Float32Array(8); a.set(x, 0); a[3] = e; a.set(v, 4); new Uint32Array(a.buffer)[7] = ++this.tickBase || (this.tickBase = 1); this.tickBase += 4000; this.dev.queue.writeBuffer(this.sh, k * 32, a); return k; }
+  shoot(x, v, e = 320) { e /= this.weight; const k = this.nextShot = (this.nextShot + 1) % SHOTS, a = new Float32Array(8); a.set(x, 0); a[3] = e; a.set(v, 4); new Uint32Array(a.buffer)[7] = ++this.tickBase || (this.tickBase = 1); this.tickBase += 4000; this.dev.queue.writeBuffer(this.sh, k * 32, a); return k; }
   uniforms(dt) {
     const f = this.f, u = this.u, p = this.p; f[0] = dt; f[1] = this.time; f[2] = Math.random(); u[3] = this.count; f[4] = p.gravity; f[5] = p.lambda; f[6] = p.eta; f[7] = p.gooEta;
-    f.set(p.hero, 8); f[11] = p.heroR; f.set(p.heroV, 12); f[15] = p.dash; f[16] = p.tear; f[17] = p.friction; f[18] = p.drain; f[19] = p.shotR; f[20] = this.top; f[21] = this.weight;
+    f.set(p.hero, 8); f[11] = p.heroR; f.set(p.heroV, 12); f[15] = p.dash; f[16] = p.tear; f[17] = p.friction; f[18] = p.drain; f[19] = p.shotR; f[20] = this.top; f[21] = this.weight; f[22] = 1 / 60;
     this.bodies.forEach((b, i) => { const o = 24 + i * 12; f.set(b.com, o); f[o + 3] = b.reach; f.set(b.acc, o + 4); f[o + 7] = b.squeeze; f[o + 8] = b.mu; f[o + 9] = b.alive; f[o + 10] = b.heal; f[o + 11] = b.crawl; });
     this.dev.queue.writeBuffer(this.uni, 0, this.data);
   }
