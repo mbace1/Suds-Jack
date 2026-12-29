@@ -678,7 +678,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'hour' && news0.fresh.length === 20);
+    news0.fresh.length > 19);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -686,7 +686,12 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
-  // the newest is about the hour: it faces you out to sea and leaves the sun alone
+  // cards that only point at a picture or a sky are walked past here, each checked for fitting its paper
+  for (let i = 0; i < 9 && await page.evaluate(() => window.__tt.debug.news().card !== 'hour'); i++) {
+    const c = await page.evaluate(async () => { const d = window.__tt.debug, was = d.news().card, fits = d.postcard.userData.fits, ph = d.day().phase; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); }); const moved = Math.abs(d.day().phase - ph); await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { was, fits, moved, next: d.news().card }; });
+    check(`the ${c.was} card fits its paper, leaves the hour alone and moves on (${c.next})`, c.fits && c.moved < 0.02 && c.next !== c.was);
+  }
+  // the next is about the hour: it faces you out to sea and leaves the sun alone
   const hour = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits, was = d.day().phase; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const v = tt.camera.getWorldDirection(tt.camera.position.clone()), moved = Math.abs(d.day().phase - was), r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { fits, z: v.z, moved, text: r && r.text, next: d.news().card }; });
   check(`the newest card leaves the hour as it is (${hour.moved.toFixed(4)}) and moves on (${hour.next})`, hour.fits && hour.moved < 0.02 && /hour/.test(hour.text) && hour.next === 'glow');

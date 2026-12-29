@@ -2,8 +2,8 @@
 // shader. The stars are points of their own, because a star smeared over a pixel
 // is not a star.
 import * as THREE from 'three';
-import * as F from './field.js?v=4';
-import { C, S, skyAt, hazeAt, noise } from './light.js?v=4';
+import * as F from './field.js?v=5';
+import { C, S, S2, skyAt, hazeAt, noise } from './light.js?v=5';
 import { tile } from '../../cove/js/shade.js?v=5';
 const { attribute, varying, texture, positionWorld, positionGeometry, cameraPosition, cameraViewMatrix, screenCoordinate, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, exp, sin, fract, Fn } = THREE.TSL;
 const G = new THREE.Vector3(0.80, 0.30, 0.52).normalize();      // the pole of the galaxy: its band stands up out of the trough
@@ -23,7 +23,8 @@ function dome() {
     col.assign(mix(col, lit, thin.mul(mix(float(0.58), float(0.10), v))));
     // the sun, which goes under rather than out
     const low = normalize(vec3(F.SUN.x, float(F.SUN.y).sub(v.mul(0.26)), F.SUN.z)), q = dot(d, low);
-    col.addAssign(vec3(70, 42, 17).mul(smoothstep(0.999955, 0.999985, q)).mul(v.oneMinus()).add(C.glow.mul(max(q, 0).pow(900)).mul(1.4)));
+    col.addAssign(vec3(70, 42, 17).mul(smoothstep(0.999955, 0.999985, q)).mul(v.oneMinus()).mul(F.NOON.u.oneMinus()).add(C.glow.mul(max(q, 0).pow(900)).mul(1.4)));
+    const hi = max(dot(d, S2), 0).toVar(); col.addAssign(vec3(60, 56, 48).mul(smoothstep(0.999955, 0.999985, hi)).add(vec3(1.2, 1.15, 1.0).mul(hi.pow(700).add(hi.pow(40).mul(0.14)))).mul(F.NOON.u));
     const hz = hazeAt(vec3(d.x, 0, d.z));
     col.assign(mix(col, hz, smoothstep(0.004, -0.004, d.y)));
     const grain = fract(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))).mul(52.9829189)).sub(0.5); return col.mul(grain.mul(0.03).add(1));

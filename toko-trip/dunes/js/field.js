@@ -76,6 +76,9 @@ export const SOLIDS = [{ x: FIRE.x, z: FIRE.z, r: 0.62 }, { x: LAMP.x, z: LAMP.z
 export const uTime = uniform(0), uWind = uniform(1);
 export const LAT = 31;                // degrees north, for the hour the sun goes
 export const LOOK = { v: 0, u: uniform(0) };          // 0 last light, 1 night
+// MIDDAY, a sun of its own: too high for a dune or a peak to stand in its way,
+// so nothing about it is baked.
+export const NOON = { v: 0, u: uniform(0) }, HIGH = new THREE.Vector3(-0.50, 0.84, 0.06).normalize();
 // ONE WIND, the ridge's sum: a gust is a front that crosses from the left, and
 // the sand, the cloth, the palms, the fire and the ear all ask if it is here yet.
 export const SPEED = 9, LEAD = 70;

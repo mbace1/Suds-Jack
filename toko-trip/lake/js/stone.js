@@ -1,7 +1,7 @@
 // WHAT THE TOWERS ARE MADE OF, drawn: limestone that rain has run down for a very
 // long time, and one sheet of eight rainforest trees.
 import * as THREE from 'three';
-import { rng, smooth, lerp } from './field.js?v=6';
+import { rng, smooth, lerp } from './field.js?v=7';
 import { slopes, tile } from '../../cove/js/shade.js?v=5';
 const sat = v => v < 0 ? 0 : v > 1 ? 1 : v;
 

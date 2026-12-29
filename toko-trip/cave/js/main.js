@@ -3,7 +3,7 @@
 import * as F from './field.js?v=8';
 import { paint, dark, electric } from './light.js?v=8';
 import { loadBounce, BOUNCE } from './bounce.js?v=8';
-import { openPlace } from '../../place/place.js?v=6';
+import { openPlace } from '../../place/place.js?v=7';
 let tips = [], pool = null, lamps = null, last = -1, S = null;
 const second = loadBounce(), snd = import('./sound.js?v=8').then(m => S = m);
 

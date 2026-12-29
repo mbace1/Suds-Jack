@@ -1,13 +1,13 @@
 // THE WOOD: its ground, and the parts it is made of. The frame they hang in is
 // place/place.js, which every postcard's place shares.
 import * as THREE from 'three';
-import * as F from './field.js?v=4';
-import { openPlace } from '../../place/place.js?v=6';
+import * as F from './field.js?v=5';
+import { openPlace } from '../../place/place.js?v=7';
 
 await openPlace({
   name: 'the wood', handle: '__wood', field: F,
   parts: ['light', 'ground', 'trees', 'near', 'winter', 'sound'],
-  load: p => import(`./${p}.js?v=4`),
+  load: p => import(`./${p}.js?v=5`),
   // winter.js stamps the prints itself; here a step only has to be heard
   onStep(parts, x, z) { parts.sound?.footstep?.(F.WINTER.v > 0.5 ? 'snow' : F.rockness(x, z) > 0.5 ? 'moss' : 'leaves'); },
   lights(scene) {

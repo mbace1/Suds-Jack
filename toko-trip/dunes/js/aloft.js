@@ -1,8 +1,8 @@
 // WHAT GOES OVER THE CRESTS: sand, smoking off the edge with the light behind it,
 // and a string of camels with somewhere to be. At night, somebody's lamps.
 import * as THREE from 'three';
-import * as F from './field.js?v=4';
-import { C, S, lightAt, air, hazeAt, noise } from './light.js?v=4';
+import * as F from './field.js?v=5';
+import { C, S, lightAt, air, hazeAt, noise } from './light.js?v=5';
 import { tint, tube, merge } from '../../place/make.js?v=5';
 import { kind } from '../../cove/js/solid.js?v=6';
 const { attribute, varying, vertexColor, instanceIndex, positionGeometry, positionLocal, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, abs, dot, normalize, length, sin, Fn } = THREE.TSL;
@@ -17,7 +17,7 @@ function smoke() {
   const s = a.x, far = s.mul(17), n1 = noise(vec2(a.y.div(23), far.sub(t.mul(7.2)).div(46))).toVar(), n2 = noise(vec2(a.y.div(7.4), far.sub(t.mul(8.6)).div(21))).toVar();
   const puff = smoothstep(0.30, 0.72, n1.r.mul(0.6).add(n2.r.mul(0.4))), dir = normalize(positionWorld.sub(cameraPosition)), on = smoothstep(0.17, 0.75, w).mul(0.92).add(smoothstep(0.10, 0.2, w).mul(0.08));
   m.opacityNode = on.mul(puff.mul(0.85).add(0.12)).mul(smoothstep(0, 0.05, s)).mul(s.oneMinus().max(0).pow(1.35)).mul(a.z).mul(0.95).mul(smoothstep(6, 26, length(positionWorld.sub(cameraPosition))));
-  const f = max(dot(dir, S), 0).toVar(); m.colorNode = air(vec3(0.72, 0.47, 0.29).mul(C.sun.mul(f.pow(4).mul(0.70).add(0.42)).add(C.sky.mul(0.8)).add(C.low)), positionWorld);
+  const f = max(dot(dir, S), 0).toVar(); m.colorNode = air(vec3(0.72, 0.47, 0.29).mul(C.sun.mul(f.pow(4).mul(0.70).add(0.42)).add(C.noon.mul(0.22)).add(C.sky.mul(0.8)).add(C.low)), positionWorld);
   const o = new THREE.Mesh(g, m); o.name = 'smoke off the crests'; o.frustumCulled = false; o.renderOrder = 3; return o;
 }
 

@@ -5,7 +5,7 @@
 // Metres. The seat is the origin and its floor is y = 0, so the real chair and
 // the real floor need no offset. The sitter faces −z, into the low sun.
 // No scene code here: pure functions, two uniforms, and one list of trees.
-import { snowAt } from '../../place/now.js?v=1';
+import { snowAt } from '../../place/now.js?v=2';
 import * as THREE from 'three';
 const { uniform, float, sin } = THREE.TSL;
 

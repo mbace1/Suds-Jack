@@ -49,6 +49,13 @@ let pass = 0, fail = 0; const check = (n, ok) => { ok ? pass++ : fail++; console
       check(`July at noon is bare; the lantern night brings its snow and takes it away (${s.winter}, ${t.on.toFixed(2)}, ${t.off.toFixed(2)})`, s.winter === 0 && t.on > 0.99 && t.off < 0.01 && t.v < 0.01);
       check('the wood throws nothing', !one.errors.length && !two.errors.length); await two.page.close();
     },
+    async noon() {
+      const { page, errors } = await open('dunes/?at=2026-06-20T12:30', () => window.__dunes?.ready);
+      const r = await page.evaluate(() => { const W = __dunes, F = W.field, out = { a: W.lookState(), said: document.querySelector('#look .a').textContent }; W.pause(); const go = () => { W.toggleLook(); W.step(0.1, 125); return +(F.LOOK.v - F.NOON.v).toFixed(2); }; out.round = [go(), go(), go(), go(), go()]; return out; });
+      check(`half past twelve in the dunes is midday, and the button says so (${r.said})`, r.a.noon === 1 && r.a.v === 0 && r.said === 'midday');
+      check(`L goes along the day and back (${r.round.join(' ')})`, r.round.join() === '0,1,0,-1,0');
+      check('the dunes throw nothing', !errors.length); await page.close();
+    },
     async cave() {
       const { page, errors } = await open('cave/?at=2026-12-29T22:00', () => window.__cave?.ready);
       const r = await page.evaluate(() => { __cave.pause(); __cave.step(0.05, 1); return { v: __cave.field.LOOK.v, lamps: __cave.parts.lamps.level }; });

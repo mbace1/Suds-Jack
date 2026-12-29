@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { createMove } from './move.js?v=5';
 import { createEye } from './eye.js?v=1';
 import { stake, rack } from './deck.js?v=3';
-import { CLOCK, now, nightAt } from './now.js?v=1';
+import { CLOCK, now, nightAt, noonAt } from './now.js?v=2';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 
 // name: for messages. field: the place's field.js. parts: names, in order.
@@ -56,22 +56,29 @@ let lookK = 0, lookTo = 0, byHand = false, asked = 0;
 function sayLook() {
   root.classList.toggle('night', lookTo > 0.5);
   $('look').setAttribute('aria-checked', String(lookTo > 0.5));
+  const day = F.NOON && $('look').querySelector('.a'); if (day) { day.dataset.was ??= day.textContent; day.textContent = lookTo < -0.5 ? 'midday' : day.dataset.was; }
 }
 // The hour is the real one until you turn it (L, the button, the grip). `turned` is
 // the cove's word that you had already turned the day before you came.
 const turned = host?.turned ?? (() => { try { const c = JSON.parse(localStorage.getItem('tokoTrip.comfort') || 'null'); return c?.clock && c.time !== 3 ? 0 : null; } catch (e) { return null; } })();
 const real = CLOCK && !q.has('look') && turned === null;
-function hour(first) { if (!real || byHand) return; const v = nightAt(now(), F.LAT ?? 20); if (first) setLook(v); else lookK = lookTo = unease(F.LOOK.v = v); sayLook(); }
+// A place with a midday (NOON in its field.js) has a longer day: -1 is noon, 0
+// its own best light, 1 the night. L goes along it and back again.
+let way = 1;
+function hour(first) { if (!real || byHand) return; const v = nightAt(now(), F.LAT ?? 20); setLook(v > 0 || !F.NOON ? v : -noonAt(now(), F.LAT ?? 20)); }
 const hand = () => byHand || !real ? (lookTo > 0.5 ? 1 : -1) : 0;
-function setLook(v) { lookK = lookTo = unease(Math.min(1, Math.max(0, v))); F.LOOK.v = v; F.LOOK.u.value = v; sayLook(); }
-function toggleLook() { byHand = true; lookTo = lookTo > 0.5 ? 0 : 1; sayLook(); }
+const both = (v, n) => { F.LOOK.v = v; F.LOOK.u.value = v; if (F.NOON) { F.NOON.v = n; F.NOON.u.value = n; } };
+function setLook(v) { v = Math.min(1, Math.max(F.NOON ? -1 : 0, v)); lookK = lookTo = Math.sign(v) * unease(Math.abs(v)); both(Math.max(0, v), Math.max(0, -v)); sayLook(); }
+function toggleLook() { byHand = true;
+  if (!F.NOON) lookTo = lookTo > 0.5 ? 0 : 1; else if (Math.abs(lookTo) > 0.5) { way = lookTo > 0 ? -1 : 1; lookTo = 0; } else lookTo = way;
+  sayLook(); }
 function lookUpdate(dt) {
   if ((asked += dt) > 5) { asked = 0; hour(); }
   if (lookK === lookTo) return;
   lookK = lookK < lookTo ? Math.min(lookTo, lookK + dt / LOOK_S) : Math.max(lookTo, lookK - dt / LOOK_S);
-  F.LOOK.v = ease(lookK);
+  both(ease(Math.max(0, lookK)), ease(Math.max(0, -lookK)));
 }
-setLook(q.get('look') === 'night' ? 1 : turned ?? 0); hour(true); F.season?.(now(), real); F.winterTick?.(99, real ? 0 : 1);
+setLook(q.get('look') === 'night' ? 1 : q.get('look') === 'noon' ? -1 : turned ?? 0); hour(true); F.season?.(now(), real); F.winterTick?.(99, real ? 0 : 1);
 F.uWind.value = still ? 0.3 : 1;
 
 // ── the ways out ── the cove on a stake by your hand, and all the cards when called
@@ -188,7 +195,7 @@ window[handle] = window.__place = { THREE, scene, camera, renderer, parts, error
   // three updates lights and counters once per browser frame. A picture taken by
   // hand has to say it is a new frame, or night is drawn with the last sun.
   step(dt = 1 / 60, n = 1) { while (n--) step(dt, null); renderer._animation.updateFrame(); renderer.render(scene, camera); },
-  look(v) { byHand = true; setLook(v); F.winterTick?.(99, 1); }, toggleLook, lookState: () => ({ v: F.LOOK.v, to: lookTo, real: real && !byHand }),
+  look(v) { byHand = true; setLook(v); F.winterTick?.(99, 1); }, toggleLook, lookState: () => ({ v: F.LOOK.v, to: lookTo, noon: F.NOON?.v ?? 0, real: real && !byHand }),
   view(x, y, z, yaw = 0, pitch = 0, fov = 70) { bare(); heldFov = true; move.hold(x, y, z, yaw, pitch); camera.fov = fov; camera.updateProjectionMatrix(); },
   info() { return { calls: renderer.info.render.drawCalls, tris: renderer.info.render.triangles, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; },
   rest: v => { hidden = v; }, windowMode, still, ready: true };

@@ -1,10 +1,10 @@
 // WHAT GROWS UP HERE: grass the gusts run through, a few flowers in it, and one
 // old pine that has leaned away from the wind all its life.
 import * as THREE from 'three';
-import * as F from './field.js?v=7';
-import { C, S, lightAt, air, noise } from './light.js?v=7';
-import { sprigs, SHEET } from './stone.js?v=7';
-import { hard } from './near.js?v=7';
+import * as F from './field.js?v=8';
+import { C, S, lightAt, air, noise } from './light.js?v=8';
+import { sprigs, SHEET } from './stone.js?v=8';
+import { hard } from './near.js?v=8';
 import { tube, merge } from '../../place/make.js?v=5';
 const { rng, smooth, TIER, PINE, DECK } = F, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const { texture, uv, dFdx, dFdy, cross, abs, attribute, varying, vertexColor, positionGeometry, positionWorld, cameraPosition, vec2, vec3, float, mix, smoothstep, max, dot, normalize, length, sin, cos } = THREE.TSL;

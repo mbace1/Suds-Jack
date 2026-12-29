@@ -2,8 +2,8 @@
 // four poles, cushions, tea on a brass tray, a lantern, and a fire in a ring of
 // stones.
 import * as THREE from 'three';
-import * as F from './field.js?v=4';
-import { C, S, lightAt, air, skyAt, noise, uFlame, uFire } from './light.js?v=4';
+import * as F from './field.js?v=5';
+import { C, S, lightAt, air, skyAt, noise, uFlame, uFire } from './light.js?v=5';
 import { board, boulder, kind } from '../../cove/js/solid.js?v=6';
 import { tint, tube, lathe, merge } from '../../place/make.js?v=5';
 const { attribute, varying, vertexColor, uv, positionGeometry, positionLocal, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, sin, cos, fract, floor, reflect, exp, step, fwidth, select, Fn } = THREE.TSL;

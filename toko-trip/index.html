@@ -201,8 +201,8 @@
     import { MeshBVH, computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
     // how the cove LOOKS lives in cove/js; what it does lives here
     import { createEye } from './place/eye.js?v=1';
-    import { createTravel } from './place/travel.js?v=10';
-    import { CLOCK, now as wallClock, sunHour, wetAt } from './place/now.js?v=1';
+    import { createTravel } from './place/travel.js?v=11';
+    import { CLOCK, now as wallClock, sunHour, wetAt } from './place/now.js?v=2';
     import { GUESTS } from './place/guest.js?v=1';
     import { rack } from './place/deck.js?v=3';
     import { wand } from './place/wand.js?v=1';
@@ -2827,8 +2827,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 41;
+    const TRIP_V = 42;
     const NEWS = [
+      { v: 42, key: 'noon', title: 'THE SUN IS HIGH',
+        lines: ['the dunes have a midday,', 'and shade under the tent.', 'so does the ridge.'],
+        at: null, spot: () => nook(0.4, -0.2), look: () => nook(1.36, -0.535) },
       // at: null is whatever hour it is where you are
       { v: 41, key: 'hour', title: 'YOUR OWN HOUR',
         lines: ['the sun here keeps your', 'clock now. the wood has', 'snow. come back tonight.'],

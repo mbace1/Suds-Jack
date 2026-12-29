@@ -84,6 +84,9 @@ export const SOLIDS = [{ x: PINE.x, z: PINE.z, r: 0.45 }, { x: POLE.x, z: POLE.z
 export const uTime = uniform(0), uWind = uniform(1);
 export const LAT = 19;                // degrees north, for the hour the sun goes
 export const LOOK = { v: 0, u: uniform(0) };          // 0 dawn, 1 night
+// MIDDAY, a sun of its own: too high for a dune or a peak to stand in its way,
+// so nothing about it is baked.
+export const NOON = { v: 0, u: uniform(0) }, HIGH = new THREE.Vector3(-0.30, 0.80, -0.52).normalize();
 // ONE WIND. A gust is a front that crosses the ridge from the left at walking
 // pace times six; the grass, the flags, the glider, the pine and the sound all
 // ask the same question of it: has it got here yet? x: when, y: how strong, z: how long.

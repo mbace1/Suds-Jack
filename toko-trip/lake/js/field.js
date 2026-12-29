@@ -8,7 +8,7 @@
 // is made up; what is in it is not.
 //
 // Metres. The seat is the origin and the boards are y = 0. The sitter faces −z.
-import { wetAt } from '../../place/now.js?v=1';
+import { wetAt } from '../../place/now.js?v=2';
 import * as THREE from 'three';
 import { rng, smooth, lerp } from '../../cove/js/shade.js?v=5';
 import { n3 } from '../../cove/js/solid.js?v=6';

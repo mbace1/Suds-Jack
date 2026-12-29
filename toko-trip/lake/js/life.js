@@ -3,9 +3,9 @@
 // a fish that comes up. And one thing of yours: a little banana-leaf float with
 // a candle in it, set down on the water, which the lake then carries off.
 import * as THREE from 'three';
-import * as F from './field.js?v=6';
-import { C, lightAt, air } from './light.js?v=6';
-import { FLOATS } from './water.js?v=6';
+import * as F from './field.js?v=7';
+import { C, lightAt, air } from './light.js?v=7';
+import { FLOATS } from './water.js?v=7';
 import { kind } from '../../cove/js/solid.js?v=6';
 import { tint, merge, lathe } from '../../place/make.js?v=5';
 const { attribute, varying, vertexColor, uniform, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, frontFacing, vec2, vec3, float, sin, cos, abs, max, exp, length, smoothstep, mix, uv, dot, normalize } = THREE.TSL;

@@ -1,8 +1,8 @@
 // THE OASIS: a pool that holds the sky, and the date palms that found it first.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import * as F from './field.js?v=4';
-import { C, S, lightAt, air, skyAt, noise } from './light.js?v=4';
+import * as F from './field.js?v=5';
+import { C, S, lightAt, air, skyAt, noise } from './light.js?v=5';
 import { palm, tuft } from '../../cove/js/plants.js?v=6';
 const { attribute, varying, vertexColor, positionLocal, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, sin, reflect, select, Fn } = THREE.TSL;
 const { rng, POOL, lerp } = F;

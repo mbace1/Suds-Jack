@@ -2,9 +2,9 @@
 // by your feet and wide far off, so the edge where cloud meets rock is known
 // exactly at every knot of it and can be soft without asking the depth buffer.
 import * as THREE from 'three';
-import * as F from './field.js?v=7';
-import { C, S, M, lightAt, air, hazeAt, noise } from './light.js?v=7';
-import { CLIFF, TURF } from './stone.js?v=7';
+import * as F from './field.js?v=8';
+import { C, S, S2, M, lightAt, air, hazeAt, noise } from './light.js?v=8';
+import { CLIFF, TURF } from './stone.js?v=8';
 import { slopes, tile } from '../../cove/js/shade.js?v=5';
 const { smooth, lerp, rng, TIER, SEA } = F;
 const { attribute, varying, texture, vertexColor, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, exp, sin, Fn } = THREE.TSL;
@@ -87,7 +87,7 @@ function cloudSea(net) {
     const st = vec2(p.x.sub(F.GAP.x).mul(F.GAP.ax).add(p.y.sub(F.GAP.z).mul(F.GAP.az)), Q.y), run = noise(vec2(st.x.div(16), st.y.div(52).add(t.mul(0.040)))).toVar(), run2 = noise(vec2(st.x.div(7).add(0.3), st.y.div(30).add(t.mul(0.066)))), thread = run.r.mul(0.6).add(run2.g.mul(0.4));
     const N = normalize(vec3(lean.x, 0.62, lean.y).add(vec3(run.b.sub(0.5), 0, run.b.sub(0.5)).mul(kk.w).mul(1.2))), open = mix(a.g.mul(0.52).add(b.g.mul(0.34)).add(c.g.mul(0.14)), thread, kk.w.mul(0.7)).toVar();
     // light goes some way into cloud, so it wraps far round; and thin edges between you and the sun burn
-    const s = dot(N, S), into = smoothstep(-0.42, 0.75, s.add(open.sub(0.5).mul(0.9))), ahead = max(dot(V.negate(), S), 0).toVar(), rim = float(1).sub(max(dot(N, V), 0)).pow(2.2).mul(smoothstep(0.35, 0.8, open));
+    const s = mix(dot(N, S), dot(N, S2), F.NOON.u), into = smoothstep(-0.42, 0.75, s.add(open.sub(0.5).mul(0.9))), ahead = max(dot(V.negate(), S), 0).toVar(), rim = float(1).sub(max(dot(N, V), 0)).pow(2.2).mul(smoothstep(0.35, 0.8, open));
     const day = C.shade.mul(open.mul(1.55).add(0.10)).add(C.lit.mul(into.mul(0.64).add(0.04)).mul(kk.y)).add(C.glow.mul(rim).mul(ahead.pow(5)).mul(kk.y).mul(0.62));
     const mn = smoothstep(-0.35, 0.9, dot(N, M).add(open.sub(0.5).mul(0.8))).mul(mo), nightly = C.moon.mul(mn.mul(0.62).add(rim.mul(max(dot(V.negate(), M), 0).pow(4)).mul(1.1)));
     // towns: the glow comes through where it is thin, and the hollows hold it

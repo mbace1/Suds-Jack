@@ -3,7 +3,7 @@
 // thing that happens to the air. At night a moon, a lamp and the neighbours. No
 // lamps in the scene and no shadow maps.
 import * as THREE from 'three';
-import * as F from './field.js?v=6';
+import * as F from './field.js?v=7';
 import { noise, NOISE } from '../../cove/js/shade.js?v=5';
 const { uniform, float, vec2, vec3, positionWorld, cameraPosition, mix, smoothstep, max, min, abs, exp, dot, normalize, length, clamp } = THREE.TSL;
 

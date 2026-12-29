@@ -1,5 +1,15 @@
 # Toko Trip — release log
 
+## v42 — midday
+
+**The dunes and the ridge have a noon.** Come in the middle of the day and the sun
+is high: blue over the dunes and shade under the tent, white cloud below the ridge.
+
+- The high sun is a second sun of its own. It stands above the angle sand lies at,
+  so no dune shades another and there was nothing to bake.
+- The light button, L and the grip go along the day and back: midday, the place's
+  own best light, night.
+
 ## v41 — your own hour
 
 **The sun here keeps your clock.** Come in the evening and it is evening; come at

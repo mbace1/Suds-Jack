@@ -23,6 +23,8 @@ export function sunAlt(d, lat) {
 }
 /** 0 by day, 0.5 with the sun just gone, 1 when it is dark */
 export const nightAt = (d, lat) => { const a = sunAlt(d, lat); return a > -3 ? 0.5 * (1 - smooth(-3, 4, a)) : 0.5 + 0.5 * (1 - smooth(-13, -5, a)); };
+/** 1 with the sun high, 0 while it is low enough to be golden */
+export const noonAt = (d, lat) => smooth(9, 26, sunAlt(d, lat));
 /** snow lying in the south of Finland: from the middle of December into April */
 export function snowAt(d) { const n = dayOfYear(d), late = n > 200 ? smooth(335, 356, n) : 1 - smooth(82, 103, n); return late; }
 /** the cove's wet half of the year, May to October: 0 dry, 1 wet */

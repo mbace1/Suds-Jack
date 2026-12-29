@@ -3,8 +3,8 @@
 // the sun; and after it the moon and the band of the galaxy. The stars are
 // points of their own, because a star smeared over a pixel is not a star.
 import * as THREE from 'three';
-import * as F from './field.js?v=7';
-import { C, S, M, skyAt, hazeAt, noise } from './light.js?v=7';
+import * as F from './field.js?v=8';
+import { C, S, S2, M, skyAt, hazeAt, noise } from './light.js?v=8';
 import { tile } from '../../cove/js/shade.js?v=5';
 const { attribute, varying, texture, positionWorld, positionGeometry, cameraPosition, cameraViewMatrix, screenCoordinate, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, exp, sin, fract, Fn } = THREE.TSL;
 const FAR = 0.115;                                      // the tallest far peak, as a slope
@@ -30,7 +30,8 @@ function dome() {
     col.assign(mix(col, lit, thin.mul(mix(float(0.64), float(0.36), v))));
     // the sun, which goes under rather than out
     const low = normalize(vec3(F.SUN.x, float(F.SUN.y).sub(v.mul(0.26)), F.SUN.z)), q = dot(d, low);
-    col.addAssign(vec3(70, 42, 17).mul(smoothstep(0.999955, 0.999985, q)).mul(v.oneMinus()).add(C.glow.mul(max(q, 0).pow(900)).mul(1.4)));
+    col.addAssign(vec3(70, 42, 17).mul(smoothstep(0.999955, 0.999985, q)).mul(v.oneMinus()).mul(F.NOON.u.oneMinus()).add(C.glow.mul(max(q, 0).pow(900)).mul(1.4)));
+    const hi = max(dot(d, S2), 0).toVar(); col.addAssign(vec3(60, 56, 48).mul(smoothstep(0.999955, 0.999985, hi)).add(vec3(1.2, 1.15, 1.0).mul(hi.pow(700).add(hi.pow(40).mul(0.14)))).mul(F.NOON.u));
     // the moon, nearly full
     const mr = length(d.sub(M)).toVar(), md = normalize(vec3(F.MOON.z, 0, -F.MOON.x)), mu = dot(d.sub(M), md).div(0.0125), mv = d.y.sub(M.y).div(0.0125), face = noise(vec2(mu, mv).mul(0.11).add(0.27)).r;
     col.addAssign(vec3(1.35, 1.30, 1.15).mul(smoothstep(0.0126, 0.0118, mr)).mul(smoothstep(-0.95, -0.55, mu.add(mv.mul(0.3)))).mul(face.mul(0.75).add(0.42)).add(C.moon.mul(exp(mr.mul(-26)).mul(0.22).add(exp(mr.mul(-5)).mul(0.055)))).mul(v));
