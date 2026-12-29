@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-27",
+  "brand": "Gameplay Laboratory",
+  "scope": "GameLabNews episodes only; existing GL and RFH posts remain outside this queue",
+  "pilot": {
+    "platform": "instagram",
+    "handle": "@gameplaylaboratory",
+    "connection_verified": false,
+    "enabled": false,
+    "release_gate": "exact owner-approved final master, final copy and destination, verified connection, capacity and duplicate check"
+  },
+  "release_candidates": [],
+  "episodes": [
+    {"id":"05-tiny-patch","title":"Tiny Patch, Huge Download","priority":1,"state":"review","blockers":["qualify encryption/patch-size claims","final voice","final master and owner approval"],"approved_master_sha256":null,"approved_at":null,"destinations":[]},
+    {"id":"04-keep-the-sand","title":"Keep the Sand","priority":2,"state":"review","blockers":["correct re-scope framing","Toko visual fixes and final voice","final master and owner approval"],"approved_master_sha256":null,"approved_at":null,"destinations":[]},
+    {"id":"01-so-they-dug","title":"So They Dug","priority":3,"state":"review","blockers":["primary source and quote checks","final voice","final master and owner approval"],"approved_master_sha256":null,"approved_at":null,"destinations":[]},
+    {"id":"03-four-numbers","title":"Four Numbers","priority":4,"state":"review","blockers":["verify all four stories","pacing and editorial length","final voice, final master and owner approval"],"approved_master_sha256":null,"approved_at":null,"destinations":[]},
+    {"id":"06-two-doors","title":"Two Doors","priority":5,"state":"review","blockers":["verify festival and studio facts","final voice","final master and owner approval"],"approved_master_sha256":null,"approved_at":null,"destinations":[]},
+    {"id":"02-the-queue","title":"The Queue","priority":null,"state":"hold","blockers":["parked by owner 23 December"],"approved_master_sha256":null,"approved_at":null,"destinations":[]},
+    {"id":"00-trailer","title":"Channel Trailer","priority":null,"state":"hold","blockers":["silent internal review cut, not approved for publication"],"approved_master_sha256":null,"approved_at":null,"destinations":[]}
+  ]
+}
