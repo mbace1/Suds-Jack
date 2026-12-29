@@ -1,6 +1,6 @@
 // game.js — the rules, on the CPU. No body has a health bar: a body is as strong as the jelly that is left round its heart.
-import { Slime, ST, SHOTS, BODIES, POOL, FLOOR } from './sim.js';
-import { BALLS } from './look.js';
+import { Slime, ST, SHOTS, BODIES, POOL, FLOOR } from './sim.js?v=1';
+import { BALLS } from './look.js?v=1';
 const V = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len: (a) => Math.hypot(...a), mix: (a, b, t) => a.map((v, i) => v + (b[i] - v) * t) };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const BIG_AT = 48000, SMALL = 8, ROOM = 5600, MAX = BIG_AT + 114000, DECK_Y = 7;

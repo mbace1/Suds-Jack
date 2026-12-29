@@ -15,6 +15,11 @@ See `toko/PATCH_NOTES.md` for the behavior fix and regression evidence.
   - The pre-commit hook (scripts/pre-commit) enforces these rules.
 -->
 
+### Hub maintenance — 2026-12-29
+
+The arcade gains a cabinet for TOKO SLIME v1 (`toko-slime/`, its own `VERSIONS.md`). `index.html` moves its
+two hub cache tokens for that. No Toko Drop game file, token or release number changes.
+
 ## v268 — 2026-09-24
 **THE PLAY READER: what a person did — where they stop, whether they go again, what they leave on the floor** *(owner: "all in order" — leap 4 of 5)*
 - **Every number this game had through v267 came from a bot**: the soak, the

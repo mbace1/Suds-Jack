@@ -1,8 +1,8 @@
 // main.js — the page round the game: the graphics card, the loop, hands, menu, camera.
-import { Slime, FLOOR } from './sim.js';
-import { Look } from './look.js';
-import { Game, MAX } from './game.js';
-import { Sound } from './audio.js';
+import { Slime, FLOOR } from './sim.js?v=1';
+import { Look } from './look.js?v=1';
+import { Game, MAX } from './game.js?v=1';
+import { Sound } from './audio.js?v=1';
 const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), film = q.has('film');
 const mem = { get(k) { try { return localStorage.getItem('toko-slime-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('toko-slime-' + k, v); } catch {} } };
 const opt = { eyes: mem.get('eyes') !== 'off', sound: mem.get('sound') !== 'off', rumble: mem.get('rumble') !== 'off', quality: mem.get('quality') ?? 'auto', numbers: q.has('stats') || mem.get('numbers') === 'on' };
@@ -36,7 +36,7 @@ export class Cam {
 if (!film) play();
 async function play() {
   const G = await boot().catch((e) => (console.error(e), null));
-  if (!G) { $('menuB').remove(); $('hud').remove(); const d = document.createElement('div'); d.className = 'no'; d.textContent = 'This one needs WebGPU: a recent Chrome or Edge on a computer or Android phone, or Safari 26 or later.'; document.body.append(d); return; }
+  if (!G) { $('menuB').remove(); $('hud').remove(); const d = document.createElement('div'); d.className = 'no'; d.innerHTML = '<div><p>This one needs WebGPU: a recent Chrome or Edge on a computer or Android phone, or Safari 26 or later.</p><a class="out" href="../">Back to the arcade</a></div>'; document.body.append(d); return; }
   const { dev, sim, look, game } = G, cv = $('c'), cam = new Cam(); let snd = null, paused = false, scale = opt.quality === 'high' ? 1 : 0.6, slow = 0, quick = 0;
   G.dev.lost.then(() => location.reload()); game.ev = (n, d) => { feel(n, d); if (snd && opt.sound) snd.play(n, d); if (n === 'hurt') hud(); if (n === 'won') end(true); if (n === 'lost') end(false); };
   const hud = () => [...$('hud').children].forEach((e, i) => e.classList.toggle('off', i >= game.hero.hits)), card = (h, p, b) => { $('h').innerHTML = h; $('p').textContent = p; $('go').textContent = b; $('card').classList.remove('hide'); };
@@ -50,7 +50,7 @@ async function play() {
   document.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { const k = b.dataset.k; if (k === 'quality') { opt.quality = { auto: 'high', high: 'low', low: 'auto' }[opt.quality]; scale = { auto: 0.6, high: 1, low: 0.4 }[opt.quality]; mem.set(k, opt.quality); } else { opt[k] = !opt[k]; mem.set(k, opt[k] ? 'on' : 'off'); } game.eyes = opt.eyes; labels(); redraw = 2; });
   // hands
   const keys = new Set(), mouse = { x: 0, y: 0, down: false, seen: false }, L = { id: null }, R = { id: null }; let dash = false, padDash = false, redraw = 0;
-  addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') { menu(!paused); return; } if (e.target.closest?.('button')) return; keys.add(e.code); if (e.code === 'Space') { dash = true; e.preventDefault(); } if (e.code === 'Enter' && !$('card').classList.contains('hide')) go(); }); addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+  addEventListener('keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') { menu(!paused); return; } if (e.target.closest?.('button,a')) return; keys.add(e.code); if (e.code === 'Space') { dash = true; e.preventDefault(); } if (e.code === 'Enter' && !$('card').classList.contains('hide')) go(); }); addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
   cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { if (e.button === 2) dash = true; else mouse.down = true; mouse.seen = true; return; } const s = e.clientX < innerWidth / 2 ? L : R; if (s.id === null) Object.assign(s, { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t: performance.now() }); });
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { mouse.x = e.clientX; mouse.y = e.clientY; mouse.seen = true; return; } for (const s of [L, R]) if (s.id === e.pointerId) { s.x = e.clientX; s.y = e.clientY; } });
   const up = (e) => { if (e.pointerType === 'mouse') { mouse.down = false; return; } for (const s of [L, R]) if (s.id === e.pointerId) { if (s === R && performance.now() - s.t < 200 && Math.hypot(s.x - s.x0, s.y - s.y0) < 14) dash = true; s.id = null; } }; addEventListener('pointerup', up); addEventListener('pointercancel', up); cv.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -73,7 +73,7 @@ async function play() {
   // the pad works the cards and the menu too: cross chooses, circle goes back, options opens, the d-pad or the left stick walks
   let was = []; const padMenu = () => { const p = pad(); if (!p) { hadPad = false; return; } if (!hadPad) { hadPad = true; if (!padSaid && game.beat === 'title') { padSaid = true; $('p').textContent = padText(p); } $('rumB').hidden = !p.vibrationActuator?.playEffect; }
     const b = p.buttons.map((x) => x.pressed), y = p.axes[1] ?? 0; b[90] = y < -0.6 || b[12]; b[91] = y > 0.6 || b[13]; const hit = (i) => b[i] && !was[i], open = !$('menu').hidden, up = !$('card').classList.contains('hide');
-    if (hit(9)) { if (up) go(); else menu(!open); } else if (open) { const L = [...$('menu').querySelectorAll('button:not([hidden])')]; let i = L.indexOf(document.activeElement); if (hit(90)) L[(i + L.length - 1) % L.length].focus(); if (hit(91)) L[(i + 1) % L.length].focus(); if (hit(0)) { L[Math.max(0, i)].click(); padDash = true; } if (hit(1)) menu(false); } else if (up && hit(0)) { go(); padDash = true; } was = b; };
+    if (hit(9)) { if (up) go(); else menu(!open); } else if (open) { const L = [...$('menu').querySelectorAll('button:not([hidden]),a')]; let i = L.indexOf(document.activeElement); if (hit(90)) L[(i + L.length - 1) % L.length].focus(); if (hit(91)) L[(i + 1) % L.length].focus(); if (hit(0)) { L[Math.max(0, i)].click(); padDash = true; } if (hit(1)) menu(false); } else if (up && (hit(90) || hit(91))) (document.activeElement === $('home') ? $('go') : $('home')).focus(); else if (up && hit(0)) { if (document.activeElement === $('home')) $('home').click(); else { go(); padDash = true; } } was = b; };
   // ?stats: what this device manages, to read off a screen
   const st = Object.assign(document.createElement('pre'), { style: 'position:fixed;left:18px;top:48px;margin:0;font:600 13px/1.4 ui-monospace,monospace;text-shadow:0 1px 3px #000;pointer-events:none' }); $('hud').after(st); let fr = 0, frT = performance.now(), worst = 0, gpu = 0;
   let flying = 0;

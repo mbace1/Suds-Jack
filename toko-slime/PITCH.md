@@ -1,5 +1,7 @@
 # TOKO SLIME: a pitch slice (PROPOSAL, not a version of Toko Drop 2.0)
 
+Live as its own cabinet since 29 Dec 2026, on the owner's word ("put TOKO SLIME live, as new cabinet on Suds jack").
+
 Asked for 29 Dec 2026: "a huge leap into AAA graphical look and slimy physics presentation and gameplay
 implementation. Make a separate pitch vertical slice. Plan well and then test, improve again twice and then present."
 

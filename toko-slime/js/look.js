@@ -1,7 +1,7 @@
 // look.js — the picture: every pixel is a traced ray. The jelly is a density field (from the particles, every frame): a ray
 // bends in, is tinted by how much jelly it crosses, bends out and sees what is behind. The sun is traced too: photons go
 // through the same field and land on the floor, so a body throws coloured light. No textures, no models.
-import { NX, NY, NZ, COMMON, FLOOR, RIM, TRACKS } from './sim.js';
+import { NX, NY, NZ, COMMON, FLOOR, RIM, TRACKS } from './sim.js?v=1';
 export const BALLS = 72;
 const RS = 1.5, VX = NX * RS, VY = 60, VZ = NZ * RS, OB = 6, CX = 3 * NX, CZ = 3 * NZ;   // field resolution · its empty-space blocks · the floor's light map
 const wg = (n, k) => Math.ceil(n / k);

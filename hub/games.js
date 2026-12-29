@@ -247,6 +247,32 @@ export const GAMES = [
     art: 'driveway',
   },
   {
+    id: 'tokoslime', hubHome: 'native',
+    fi: {
+      tagline: 'Leikkaa valtava, tärisevä hyytelökuutio auki ja etsi sen sydän. Jokainen osuma repii sitä oikeasti.',
+      lineage: 'Toko Drop / fysiikkakoe',
+      controls: 'WASD + hiiri, Väli syöksyy · kosketus: vasen peukalo liikkuu, oikea ampuu, napautus syöksyy · ohjain: kaksi tattia, R2 syöksyy',
+      note: 'v1: ensimmäinen huone, KYLPYLÄ. Vaatii WebGPU:n (iPadissa Safari 26). Peli on vain englanniksi.',
+    },
+    ja: {
+      tagline: 'ぷるぷる震える巨大ゼリーを撃って切り開き、中の心臓をねらえ。当たった所が本当にちぎれる。',
+      lineage: 'トコドロップ / 物理の実験',
+      controls: 'WASD + マウス、スペースでダッシュ · タッチ：左親指で移動、右親指で撃つ、タップでダッシュ · パッド：2本のスティック、R2でダッシュ',
+      note: 'v1：最初の部屋「バスハウス」。WebGPUが必要（iPadはSafari 26以降）。ゲームは英語のみ。',
+    },
+    pad: 'native', status: 'active',
+    title: 'Toko Slime',
+    tagline: 'Cut a huge, wobbling jelly cube open and find its heart. It really tears where you hit it.',
+    lineage: 'Toko Drop / physics slice',
+    tags: ['twin-stick', 'webgpu', 'gamepad'],
+    controls: 'WASD + mouse, Space dashes · touch: left thumb moves, right thumb shoots, tap to dash · pad: two sticks, R2 dashes',
+    note: 'v1: the first room, THE BATHHOUSE. It needs WebGPU (Safari 26 on an iPad). In English only.',
+    path: 'toko-slime/',
+    inRepo: true,
+    accent: '#6fe04a',
+    art: 'bathhouse',
+  },
+  {
     id: 'hyperdagger',
     score: { key: 'hyperDaggerHi', fmt: 'secs' },
     fi: {
