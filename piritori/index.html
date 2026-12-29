@@ -5,10 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111722">
   <meta name="description" content="Piritori to Eden — an adult narrative strategy game set in a fictionalised Kallio, Helsinki, in 2003.">
+  <link rel="manifest" href="./app.webmanifest?v=1">
+  <link rel="apple-touch-icon" href="./app-icon-180.png?v=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Piritori">
   <title>Piritori → Eden · Era I</title>
   <link rel="stylesheet" href="v3.css?v=17">
   <link rel="stylesheet" href="lantern.css?v=13">
-  <link rel="stylesheet" href="stage.css?v=8">
+  <link rel="stylesheet" href="stage.css?v=10">
   <link rel="stylesheet" href="pad.css?v=1">
   <script type="importmap">
     { "imports": { "three": "./vendor/three.module.min.js?v=2" } }
@@ -16,6 +22,7 @@
   <link rel="stylesheet" href="scene-speaker.css?v=1">
 </head>
 <body>
+<script src="./js/cut.js?v=1"></script>
   <div id="game" class="game-shell" data-mode="route">
     <header class="topbar">
       <a class="round home" href="https://mbace1.github.io/Suds-Jack/#piritori" aria-label="Return to Suds Jack hub"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.800 2.600 11h2.800v10h5v-6h3.200v6h5V11h2.800z"/></svg></a>
@@ -26,12 +33,13 @@
       <div class="hud">
         <div class="time-card" aria-live="polite"><span id="blockLabel">DAY 1 · DAY</span></div>
         <dl class="resource-strip" aria-label="Campaign resources">
-          <div class="res-cash"><dt>€</dt><dd id="cashValue">160</dd></div>
+          <div class="res-cash"><dt>€</dt><dd id="cashValue">160</dd><dd class="goal-of" id="goalOf" hidden></dd></div>
           <div class="res-stock"><dt>PACKS</dt><dd id="stockValue">0</dd></div>
           <div class="res-markka"><dt>mk</dt><dd id="markkaValue">300</dd></div>
           <div class="res-debt"><dt>DEBT</dt><dd id="debtValue">350</dd></div>
           <div class="res-intel"><dt>INTEL</dt><dd id="intelValue">0</dd></div>
         </dl>
+        <button class="goal-line" id="goalButton" type="button" hidden><i></i></button>
       </div>
       <button class="round" id="pauseButton" type="button" aria-label="Pause: language, start over and things to test"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4.400v16H6zM13.600 4H18v16h-4.400z"/></svg></button>
     </header>
@@ -51,7 +59,7 @@
     <div class="scene-viewport" id="splashPicture" aria-hidden="true"></div>
     <svg class="game-logo" viewBox="0 0 335.1 100" fill-rule="evenodd" aria-hidden="true"><path class="logo-piri" d="M0 0L29 0L33 4L33 54.25L29 58.25L12.5 58.25L12.5 100L0 100ZM12.5 12.5L12.5 45.75L12.5 45.75L19.1 45.75L20.5 44.35L20.5 13.9L19.1 12.5L12.5 12.5ZM38 0L50.5 0L50.5 0L50.5 100L50.5 100L38 100L38 100L38 0ZM55.5 0L84.5 0L88.5 4L88.5 51.45L83.5 56.45L88.5 61.45L88.5 100L76 100L76 58.25L68 58.25L68 100L55.5 100ZM68 12.5L68 45.75L68 45.75L74.6 45.75L76 44.35L76 13.9L74.6 12.5L68 12.5ZM93.5 0L106 0L106 0L106 100L106 100L93.5 100L93.5 100L93.5 0ZM111 0L144 0L144 12.5L133.75 12.5L133.75 100L121.25 100L121.25 12.5L111 12.5ZM153 0L178 0L182 4L182 96L178 100L153 100L149 96L149 4ZM161.5 13.9L161.5 86.1L162.9 87.5L168.1 87.5L169.5 86.1L169.5 13.9L168.1 12.5L162.9 12.5ZM187 0L216 0L220 4L220 51.45L215 56.45L220 61.45L220 100L207.5 100L207.5 58.25L199.5 58.25L199.5 100L187 100ZM199.5 12.5L199.5 45.75L199.5 45.75L206.1 45.75L207.5 44.35L207.5 13.9L206.1 12.5L199.5 12.5ZM225 0L237.5 0L237.5 0L237.5 100L237.5 100L225 100L225 100L225 0Z"/><path class="logo-to" d="M247.5 0L267.5 0L267.5 8.4L261.7 8.4L261.7 43L253.3 43L253.3 8.4L247.5 8.4ZM273.34 0L288.86 0L291.1 2.24L291.1 40.76L288.86 43L273.34 43L271.1 40.76L271.1 2.24ZM279.5 9.18L279.5 33.82L280.28 34.6L281.92 34.6L282.7 33.82L282.7 9.18L281.92 8.4L280.28 8.4Z"/><path class="logo-eden" d="M247.5 57L265.9 57L265.9 65.4L255.9 65.4L255.9 74.3L263.69 74.3L263.69 82.7L255.9 82.7L255.9 91.6L265.9 91.6L265.9 100L247.5 100ZM269.5 57L287.26 57L289.5 59.24L289.5 97.76L287.26 100L269.5 100L269.5 100L269.5 57ZM277.9 65.4L277.9 91.6L277.9 91.6L280.32 91.6L281.1 90.82L281.1 66.18L280.32 65.4L277.9 65.4ZM293.1 57L311.5 57L311.5 65.4L301.5 65.4L301.5 74.3L309.29 74.3L309.29 82.7L301.5 82.7L301.5 91.6L311.5 91.6L311.5 100L293.1 100ZM315.1 57L323.08 57L326.7 83.66L326.7 57L335.1 57L335.1 100L327.12 100L323.5 73.34L323.5 100L315.1 100Z"/></svg>
     <section class="splash-card">
-      <p class="eyebrow">The story: Kallio, 2003 <small>ACT I · v4.131</small></p>
+      <p class="eyebrow">The story: Kallio, 2003 <small>ACT I · v4.132</small></p>
       <h2 id="splashTitle">Piritori to Eden</h2>
       <p class="splash-lede">Ten days. One square, one debt, and a city already moving without you.</p>
       <p>This is an adult fictional strategy story about the drug trade, violence, social harm and family consequence. Real public geography grounds the setting; criminal people and operations are composites.</p>
@@ -67,7 +75,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/v3/app.js?v=90"></script>
+  <script type="module" src="js/v3/app.js?v=93"></script>
   <!-- The arcade's HOME button, which lives in the Suds-Jack site root and
        not in this repository. Correct once this deploys to gh-pages/piritori/,
        one level under the arcade hub — ../hub/shell.js then reaches the hub's
@@ -86,7 +94,7 @@
        console) and costs nothing. Do not delete this to silence a
        local-dev-only 404 — that would break the real integration. -->
   <script type="module">
-    import('../hub/shell.js?v=292').catch(() => {});
+    import('../hub/shell.js?v=293').catch(() => {});
   </script>
 </body>
 </html>

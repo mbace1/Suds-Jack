@@ -1,8 +1,8 @@
-import { availableVisits, openVisit, activeVisit, chooseVisit, leaveVisit } from './visits.js?v=17';
-import { settleScreen, enterScreen } from './screens.js?v=7';
+import { availableVisits, openVisit, activeVisit, chooseVisit, leaveVisit } from './visits.js?v=18';
+import { settleScreen, enterScreen } from './screens.js?v=8';
 import { mountSceneSpeaker, disposeSceneSpeaker } from './scene-speaker.js?v=2';
 import { renderChapterPeople } from './chapter-narrative.js?v=3';
-import { loadGameData, loadMarketNews, loadStreet, loadTalks, loadFaces, loadStage, STAGES, shortestPath, assetUrl } from './content.js?v=10';
+import { loadGameData, loadMarketNews, loadStreet, loadTalks, loadFaces, loadStage, STAGES, shortestPath, assetUrl } from './content.js?v=11';
 import { leave as leaveScreen, arrive as arriveAt, passage } from './passage.js?v=5';
 import { mountTitle } from './title.js?v=1';
 import { pictureHtml, fitPicture, sceneClock, SQUARES } from './scenery.js?v=2';
@@ -13,51 +13,54 @@ import {
   formatBlock, requirementStatus, choiceStatus, chooseEncounter, advanceSchedule, deployedCrew,
   applyEffects, commitRoute, costOf,
   crewRecord, hiringPoolFor, hireFromPool, looksOf,
+  shipmentCrew, shipmentRoutes, shipmentOdds, defaultShipmentPlan, crewState,
   isNamed, careerLeft, careerIsVisible, ageCrew,
   levelOf, unspentPerkPoints, perkValue, skillsOf, skillOffer, spendPerk,
   learnSkill, spendPerkPointOnSkill, train,
   droppedKit, takeLoot, loseKitOf, canFenceHere, sellLoot, resaleAt, conditionWord, isPurchasable,
-  canShopHere, buyOf, buyEquipment,
+  canShopHere, buyOf, buyEquipment, streetStock,
   battleCrew, chapterProgress, chapterGoalMet, chapterEndingAvailable, attemptChapterEnding, settleMission,
   forecastEnding, recordFight, fightsToday, fighters, stepBackIfReady, forOneJob,
-} from './state.js?v=22';
-import { wouldLose, makeRoom, setAside, onShelf, bringBack, started, dayOf } from './shelf.js?v=3';
+} from './state.js?v=23';
+import { wouldLose, makeRoom, setAside, onShelf, bringBack, started, dayOf } from './shelf.js?v=4';
 import { createPauseMenu } from './pause.js?v=9';
 import { createPlaylog, summarise, report as playReport } from './playlog.js?v=4';
 import { TESTS } from './testlist.js?v=5';
 import { playScene, scene } from './cinema.js?v=2';
-import * as arrivalSound from './arrival-sound.js?v=2';
-import { wake as wakeSound, till, steps, sting, murmur, bell, spit, tram as tramSound, soundOn, setSound, soundState } from './sound.js?v=6';
-import { createFaces, beatsOf, onPicture } from './talk.js?v=4';
+import * as arrivalSound from './arrival-sound.js?v=3';
+import { wake as wakeSound, till, steps, sting, murmur, bell, spit, thud, tram as tramSound, soundOn, setSound, soundState } from './sound.js?v=7';
+import { createFaces, beatsOf, onPicture } from './talk.js?v=5';
+import { marked } from './moods.js?v=1';
 import { slotLook } from '../../people/looks.mjs?v=1';
-import { storyPad } from './pad-story.js?v=1';
+import { storyPad } from './pad-story.js?v=2';
 import { rumbleOn, setRumble } from '../pad.js?v=1';
 import { warmFight } from './warm.js?v=1';
-import { createStage } from './stage.js?v=9';
-import { whyLocked } from './locks.js?v=1';
-import { board, known, markSeen, INFO } from './board.js?v=8';
-import { goodsOf, nameOfGood, held, carried, room, priceAt, isMarket, contactAt, newsNow, buyPack, sellPack, buyBlocker, sellBlocker, sendPack, nextCarry, buyCarry, streetAt, streetSays, hear, heardNow, tipSays, askAround, ASK_EUR, takeFind, bulkOffer, sellBulk, badOf, knowsBad, throwAway, talkedAbout } from './trade.js?v=4';
-import { previewJourney, commitJourney } from './journey.js?v=16';
-import { buyBowl, bowlBlocker, BOWL_EUR, TOKO_ANCHOR, tokoWeapons, buyFromToko, tokoSaid, tokoTip } from './toko.js?v=17';
+import { createStage } from './stage.js?v=10';
+import { whyLocked } from './locks.js?v=2';
+import { board, known, markSeen, INFO } from './board.js?v=9';
+import { goodsOf, nameOfGood, held, carried, room, priceAt, isMarket, contactAt, newsNow, buyPack, sellPack, buyBlocker, sellBlocker, sendPack, nextCarry, buyCarry, streetAt, streetSays, hear, heardNow, tipSays, askAround, ASK_EUR, takeFind, bulkOffer, sellBulk, badOf, knowsBad, throwAway, talkedAbout } from './trade.js?v=5';
+import { previewJourney, commitJourney } from './journey.js?v=17';
+import { buyBowl, bowlBlocker, BOWL_EUR, TOKO_ANCHOR, tokoWeapons, buyFromToko, tokoSaid, tokoTip } from './toko.js?v=18';
 import { loadCutin, CUTINS, W as CUTIN_W, H as CUTIN_H } from './cutin-stage.js?v=5';
-import { loadStory, caseBoard, keyCluesFound, caseBlocker, caseKnown, resolveCase, briefing, settleCut } from './story.js?v=16';
+import { loadStory, caseBoard, keyCluesFound, caseBlocker, caseKnown, resolveCase, briefing, settleCut } from './story.js?v=17';
 import { turnPlan, nextChapter } from './chapter.js?v=2';
-import { loadDoors, loadDoorPictures, loadPlaceFilms, offerDoors, takeDoor, doorBlocker, templateOf, registerTaken, doorFightEffects, canFight, isDoorBlock, escalation } from './doors.js?v=16';
+import { loadDoors, loadDoorPictures, loadPlaceFilms, offerDoors, takeDoor, doorBlocker, templateOf, registerTaken, doorFightEffects, canFight, isDoorBlock, escalation } from './doors.js?v=17';
 import { loadFamilies, standings, settleStanding } from './standing.js?v=2';
 import { loadPlaces, stageFight, doorFightStage, roadFightStage, placeAt } from './places.js?v=2';
-import { doorOuting, roadOuting, missionOuting, missionStakes, outingUrl, openingLine, openOuting, settledOuting, outingLines, outingSpoils, settledFlag, moveOuting } from './outing.js?v=13';
-import { loadRoadEvents, rollRoad, resolveRoad, pendingRoad, choiceOpen, forceRoad, settleRoad } from './road.js?v=18';
+import { whoCarries, giveTo, usable, weaponName, weaponDoes, whoHasIt, pieceHolders, firstName, BARE } from './arms.js?v=1';
+import { doorOuting, roadOuting, missionOuting, missionStakes, outingUrl, openingLine, openOuting, settledOuting, outingLines, outingSpoils, settledFlag, moveOuting } from './outing.js?v=14';
+import { loadRoadEvents, rollRoad, resolveRoad, pendingRoad, choiceOpen, forceRoad, settleRoad } from './road.js?v=19';
 import {
   createBattleState, attachGrowth, selectedUnit, selectUnit, selectAction, playerAttack, brace, useItem,
   validMoveCells, moveUnit, endPlayerPhase, autoCommand, withdrawBattle,
   negotiateBattle, resultEffects, injuredPlayers, selectStance,
   policeAwaitingPosture, choosePolicePosture, takenByPolice, savedFromPolice, POLICE_POSTURE,
   attackTargets, syncAlliesFor, coverStandingLine, coverAttackLine,
-} from './battle.js?v=25';
+} from './battle.js?v=26';
 import { LANES, ROWS, totalRows, depthOf, parseSlotKey, slotKey, describeSlot } from './grid.js?v=2';
 import { boot as bootChrome } from './chrome.js?v=2';
 import { STANCE, STANCES } from './stance.js?v=2';
-import { mountBattleStage3D, disposeBattleStage3D, setBattleLights } from './render3d.js?v=20';
+import { mountBattleStage3D, disposeBattleStage3D, setBattleLights } from './render3d.js?v=21';
 import { positionBattleDOM } from './stage-camera.js?v=5';
 
 const $ = id => document.getElementById(id);
@@ -146,7 +149,7 @@ let state;
 // until they press SEND in the pause menu's PLAYTEST NOTES.
 let playlog = null, playlogEnded = false;
 // The build's label, said in the pause menu and on every playtest note.
-const APP_VERSION = 'v4.131';
+const APP_VERSION = 'v4.132';
 // The road (road.js): events in transit and on arrival. Empty until loaded,
 // and a failed load leaves the city exactly as it was, with no events.
 // Waist-up cut-ins (cutin-stage.js; owner, 2026-10-23: NPCs "zoomed from waist up layered over with a text bubble and
@@ -234,17 +237,19 @@ function talkNow(encounter) {
   const beats = beatsOf(words, need => requirementStatus(need, state, data).ok), answer = words.answers[taken];
   if (taken && ['lines', 'ask'].includes(talk.phase)) talk.phase = answer.say ? 'answer' : 'reply';
   if (!taken && talk.phase === 'lines' && talk.i >= beats.length) talk.phase = 'ask';
-  const step = talk.phase === 'answer' ? { who: 'aatami', say: answer.say }
-    : talk.phase === 'reply' ? (answer.reply ? { who: answer.who, say: answer.reply } : { tell: answer.tell })
+  const step = talk.phase === 'answer' ? { ...answer, who: 'aatami' }
+    : talk.phase === 'reply' ? { ...(answer.reply ? { who: answer.who, say: answer.reply } : { tell: answer.tell }), mood: answer.replyMood, shot: answer.replyShot, does: answer.replyDoes, jolt: answer.jolt && !answer.say }
       : beats[Math.min(talk.i, beats.length - 1)];
   return { words, beats, step, key: `${talk.phase}:${talk.phase === 'lines' ? talk.i : ''}` };
 }
+/** The words of a line; the one that matters is set heavier. */
+const loudly = text => { const { plain, loud } = marked(text); let at = 0, out = ''; for (const [a, b] of loud) { out += `${esc(plain.slice(at, a))}<b>${esc(plain.slice(a, b))}</b>`; at = b; } return out + esc(plain.slice(at)); };
 function talkSheet(encounter, now, choice, pendingBattle) {
   const { step } = now, who = step.who ? sayer(step.who).name : '', visit = state.mode === 'visit';
-  const words = `<div class="paper talk-paper"${who ? '' : ' data-tells'}>${who ? `<b class="who">${esc(who)}</b>` : ''}<p class="talk-line">${esc(step.say ?? step.tell)}</p></div>`;
+  const words = `<div class="talk-said"${step.who === 'aatami' ? ' data-me' : ''}>${who ? `<b class="who">${esc(who)}</b>` : ''}<div class="paper talk-paper"${who ? '' : ' data-tells'}><p class="talk-line">${loudly(step.say ?? step.tell)}</p></div></div>`;
   const on = title => option({ action: 'talk-on', cls: 'primary', title });
   if (talk.phase === 'lines') return `${words}<div class="talk-row">${on('Next')}${option({ action: 'talk-skip', cls: 'quiet', title: 'Skip' })}</div>`;
-  if (talk.phase === 'answer') return `${words}<div class="talk-row">${on('Next')}</div>`;
+  if (talk.phase === 'answer' || (talk.last && talk.phase === 'reply')) return `${words}<div class="talk-row">${on('Next')}</div>`;
   if (talk.phase === 'ask') return `${words}${renderChoices(encounter)}
     ${visit ? '<button class="option quiet" data-action="leave-visit"><strong>Leave without choosing</strong></button>' : ''}${lookAround(encounter)}`;
   return `${words}<div class="outcome-card">${visit ? '' : `<div class="talk-came">${(state.lastOutcome?.length ? state.lastOutcome : [choice?.forecast ?? '']).map(item => `<p>${esc(item)}</p>`).join('')}</div>`}
@@ -254,13 +259,32 @@ function talkSheet(encounter, now, choice, pendingBattle) {
 function talkOn(skip = false) {
   if (!talk) return;
   if (line && !line.over && !skip) { line.finish(); return; }
-  if (talk.phase === 'lines') { talk.i += 1; if (skip) talk.i = Infinity; } else if (talk.phase === 'answer') talk.phase = 'reply'; else return;
+  if (talk.phase === 'lines') { talk.i += 1; if (skip) talk.i = Infinity; } else if (talk.phase === 'answer') talk.phase = 'reply'; else { if (talk.last) toFight(); return; }
+  tellOn();
+}
+/** The words for where the talk stands now, on the sheet that is already there. */
+function tellOn() {
   const inner = document.querySelector('.encounter-copy .sheet-in'), encounter = state.mode === 'visit' ? activeVisit(state, data) : currentEncounter(state, data);
   if (!inner || !encounter) { render(); return; }
   const held = inner.contains(document.activeElement);
   inner.innerHTML = talkSheet(encounter, talkNow(encounter), encounter.choices.find(c => c.id === state.choices[encounter.id]), state.battle?.status === 'active');
   inner.scrollTop = 0; layPicture($('modeRoot')); mountTalk();
   if (held) inner.querySelector('button:not([disabled])')?.focus({ preventScroll: true });
+}
+/** A choice became a fight (v4.132): the last two lines are said first, and then the picture they were said in is what the
+ *  fight's page opens on (js/cut.js). The fight is already saved, so nothing is lost if somebody leaves in the middle. */
+function partTalk(encounter, choice) {
+  const answer = state.mode === 'encounter' && talk?.id === encounter.id && talkOf(encounter)?.answers[choice.id]; if (!answer) return false;
+  talk.last = true; talk.phase = answer.say ? 'answer' : 'reply'; tellOn(); return true;
+}
+let leaving = false;
+function toFight() {
+  const outing = openOuting(state); if (!outing || leaving) return; leaving = true; clearTimeout(talk?.wait); const live = stage?.live;
+  const still = () => { const seen = document.querySelector('#modeRoot .scene-image'), w = seen?.videoWidth || seen?.naturalWidth, h = seen?.videoHeight || seen?.naturalHeight; if (!w) return null; try { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(seen, 0, 0, w, h); return c.toDataURL('image/jpeg', .84); } catch { return null; } };
+  const go = () => { const last = live ? live.still?.() : still(); if (last) window.piritoriCut?.keep(last); location.assign(outingUrl(outing)); };
+  if (!live?.still || reducedMotion) { go(); return; }
+  // The sheet goes down and he fills the picture; that is the last of the talk.
+  document.body.classList.add('cutting'); live.part?.(); setTimeout(go, 520);
 }
 function closeTalk() { faces?.clear(); stage?.live?.clear(); stage = null; talk = line = null; delete $('game').dataset.talk; $('game').removeAttribute('data-stage'); }
 /** The place of this meeting, alive (stage.js), for a meeting that has one. Until it is here, and wherever it cannot be
@@ -291,6 +315,8 @@ function mountTalk(changed = false) {
   if (!now) { mountPlace(root); return; }
   const { step, key, words, beats } = now, face = id => talks.people[id]?.face, wide = matchMedia(WIDE).matches, first = talk.phase === 'lines' && talk.i === 0;
   const other = onPicture(talks, { beats }, step.who === 'aatami' ? null : step), speaks = step.who ?? null, here = [];
+  // How it is played (content/talks-v1.json): a mood for whoever speaks and one for whoever hears it, how near, and whose face the line is about.
+  const cast_ = step.who === 'aatami' ? step.on ?? other : 'aatami', moods = { [face(speaks ?? other)]: step.mood ?? (speaks ? 'plain' : undefined), ...(step.hears ? { [face(cast_)]: step.hears } : {}) }, onOther = !wide && speaks === 'aatami' && step.on && face(step.on);
   $('game').dataset.talk = first && !speaks ? 'place' : talk.phase;
   // The place first, then who is in it. After that: on a phone whoever speaks, or whoever is spoken to; on a wide screen both.
   if (step.who !== 'aatami' || wide) if (other && !(first && !speaks)) here.push([face(other), 'left']);
@@ -299,14 +325,13 @@ function mountTalk(changed = false) {
   // On a live place he is there from the first line on: that is what the line is about.
   const opens = first && !speaks && step.close && stage?.live?.opens;   // the thing the line is about, close
   if (stage?.live && first && !speaks && other && !opens) here.push([face(other), 'left']);
-  if (speaks === 'aatami' || (wide && !first)) here.push([face('aatami'), 'right']);
+  if (onOther) here.push([onOther, 'left']); else if (speaks === 'aatami' || (wide && !first)) here.push([face('aatami'), 'right']);
   if (changed && line) { line.finish(); }
-  cast?.mount(screen); cast?.show(here.filter(([f]) => cast.has(f)), talk.phase === 'ask' ? null : face(speaks) ?? null, talk.phase === 'ask' ? 'listen' : opens ? 'open' : speaks && !face(speaks) ? 'others' : undefined);
-  if (speaks === 'toko' && talk.phase === 'reply') stage?.live?.nod('toko');
+  cast?.mount(screen); cast?.show(here.filter(([f]) => cast.has(f)), talk.phase === 'ask' ? null : face(speaks) ?? null, talk.phase === 'ask' ? 'listen' : opens ? 'open' : speaks && !face(speaks) ? 'others' : onOther ? 'listen' : step.shot, talk.phase === 'ask' ? {} : moods);
   const p = root.querySelector('.talk-line');
   if (talk.phase === 'ask' || talk.told === key || !cast) { cast?.hush(); line = null; return; }
-  if (step.does) cast.act?.(face(step.who) ?? face(other), step.does);
-  talk.told = key; line = cast.say(p, sayer(step.who).voice ?? 0, () => { line = null; });
+  if (step.does) cast.act?.(face(step.who) ?? face(other), step.does); if (step.jolt) { cast.jolt?.(); thud(); }
+  const ends = talk; talk.told = key; line = cast.say(p, sayer(step.who).voice ?? 0, () => { line = null; if (ends.last && ends.phase === 'reply') ends.wait = setTimeout(() => { if (talk === ends) toFight(); }, 1500 + p.textContent.length * 28); });
 }
 
 /** Nobody is talking: the place he stands in, alive, with nobody in it but whoever is always there. */
@@ -357,6 +382,7 @@ let routePlanning = false;
 let routeDraft = [];
 let observation = '';
 let toastTimer;
+let saidNow = ''; // what this tap has said so far (handleTap)
 
 function tr(key, ...args) {
   let s = UI[state?.locale ?? 'en'][key] ?? UI.ja?.[key] ?? UI.en[key] ?? key;
@@ -394,6 +420,9 @@ function resetInspection() { inspectionFocus = null; inspectionOwner = null; jou
 // M2: a journey PREVIEW is local like the cursor — Cancel, a reload or any
 // change of ground throws it away, and a thrown-away preview was never saved.
 let journeyDraft = null;
+// The shipment plan being drawn up (owner, 2026-11-09: "a choice, odds shown").
+// Local like journeyDraft: a reload goes back to the night's choices.
+let shipmentDraft = null;
 function currentJourney() {
   if (!journeyDraft) return null;
   if (journeyDraft.owner !== state || journeyDraft.preview.scheduleIndex !== state.scheduleIndex
@@ -451,6 +480,7 @@ function playArrival(from = state) {
 function logToast(message) {
   playlog?.add('toast', { message: String(message).slice(0, 160) });
   const toast = $('toast');
+  saidNow = message;
   clearTimeout(toastTimer);
   toast.textContent = message;
   toast.hidden = false;
@@ -494,6 +524,15 @@ function renderCash() {
 function renderHud() {
   renderCash();
   $('markkaValue').textContent = Math.round(state.markka).toLocaleString('fi-FI');
+  const goal = goalNow(), line = $('goalButton'), told = !line.hidden;
+  $('goalOf').hidden = line.hidden = !goal;
+  if (goal) {
+    $('goalOf').textContent = `of ${goal.of}`;
+    line.firstElementChild.style.width = `${Math.min(100, Math.round(goal.has / Math.max(1, goal.of) * 100))}%`;
+    line.classList.toggle('met', goal.met);
+    line.setAttribute('aria-label', `The boat, day ${goal.day} at night: ${money(goal.has)} of ${money(goal.of)}. Open your jobs`);
+    if (!told && shownCashOwner === state && line.dataset.seen !== String(state.startedAt ?? state.seed)) { line.dataset.seen = String(state.startedAt ?? state.seed); line.closest('.hud').classList.add('goal-told'); setTimeout(() => line.closest('.hud').classList.remove('goal-told'), 2600); }
+  }
   $('debtValue').textContent = Math.round(state.debt).toLocaleString('fi-FI');
   $('intelValue').textContent = state.intel;
   $('stockValue').textContent = state.stock.piri ?? 0;
@@ -668,12 +707,25 @@ function bag() {
     <span class="room" title="Room">${carried(state)} of ${state.capacity}</span>
   </div>`;
 }
-/** What the money is for: the chapter's goal, from the first sale until it is met. */
+/** What the money is for, once somebody has told him: the boat on the tenth night. Null before that, and after it. */
+function goalNow() {
+  const def = data.content.chapters?.find(item => item.index === state.chapter);
+  if (state.chapterGoal !== 'money' || state.chapterCleared || state.endingId || !def?.ending || !state.choices['enc-first-purchase']) return null;
+  const of = state.chapterThreshold, has = chapterProgress(state);
+  return { of, has, day: def.days ?? 10, short: Math.max(0, of - has), met: chapterGoalMet(state), at: def.ending.anchor_id };
+}
+/** The goal in a sentence. The number itself is always at the top of the screen, beside his money. */
 function aim() {
-  const def = data.content.chapters?.find(item => item.index === state.chapter), made = chapterProgress(state);
-  if (state.chapterGoal !== 'money' || state.chapterCleared || !def?.ending || !(state.choices['enc-first-sale'] || made)) return '';
-  return `<div class="aim"><span>${chapterGoalMet(state) ? 'You have made enough for the shipment' : 'Make enough for the shipment'}, day ${def.days ?? 10}</span><b>${money(made)} of ${money(state.chapterThreshold)}</b>
-    <div class="goal" aria-hidden="true"><i style="width:${Math.min(100, Math.round(made / Math.max(1, state.chapterThreshold) * 100))}%"></i></div></div>`;
+  const g = goalNow(); if (!g) return '';
+  return `<p class="aim">${icon('star')}<span>${g.met ? `You have the money for the boat. Keep ${money(g.of)} until day ${g.day}, at night.` : `The boat, day ${g.day} at night. <b>${money(g.short)}</b> to go.`}</span></p>`;
+}
+/** Who is with him, and what each of them would hold in a fight. It opens the book where that can be changed. */
+function withYou() {
+  if (!state.recruited.length && !state.equipment.some(item => usable(item.id))) return '';
+  const held = [...whoCarries(state, data)].filter(([, h]) => !h.missing).slice(0, 4);
+  return `<button class="with-you" type="button" data-action="open-book" data-page="gear" aria-label="Who is with you and what they hold">
+    <i class="faces">${held.map(([id]) => face(data.crew.get(id) ?? state.hiredCrew[id] ?? { id })).join('')}</i>
+    <span>${held.map(([id, h]) => `<b>${esc(firstName(state, data, id))}</b> ${esc((h.weapon === BARE ? 'bare hands' : weaponName(h.weapon).toLowerCase()))}`).join('<u>,</u> ')}</span></button>`;
 }
 /** What people say is happening, one line each. */
 const cityTalk = () => newsNow(state, data).map(e => { const inner = `${icon('talk')}<span>${esc(e.line)}</span>`;
@@ -928,7 +980,7 @@ function renderNow(slot, present) {
   const trades = Boolean(shownGood()) || state.flags.includes('first-purchase-made'), folded = trades && Boolean(next) && next.step !== 'doors';
   return sheet('now', `
     ${renderFightStrip()}
-    ${trades ? `${bag()}${aim()}${tips()}${cityTalk()}` : ''}
+    ${aim()}${trades ? bag() : ''}${withYou()}${trades ? `${tips()}${cityTalk()}` : ''}
     ${folded ? '' : `<p class="say">${esc(say)}</p>`}
     ${doorsNow}
     ${next && next.step !== 'doors' ? `<div class="next-step" data-step="${next.step}">${option({ action: 'next-step', attrs: `data-step="${next.step}"`, cls: 'primary', title: esc(next.label), sub: folded ? esc(say) : '' })}</div>` : ''}
@@ -1172,6 +1224,7 @@ function renderEncounter() {
   const anchor = data.anchors.get(anchorId);
   const isJaska = encounter.participants?.includes('jaska');
   const resolved = state.choices[encounter.id];
+  if (shipmentDraft?.owner === state && !resolved && encounter.choices.some(c => c.effects?.includes('chapter-ending:attempt'))) return renderShipmentPlan(encounter);
   const choice = encounter.choices.find(item => item.id === resolved);
   const pendingBattle = state.battle?.status === 'active';
   if (state.mode === 'encounter' && !pendingBattle && !presentAtLead()) return renderAwayFromLead(slot);
@@ -1292,6 +1345,56 @@ function renderAwayFromLead(slot) {
   </div>`;
 }
 
+/** The shipment night, planned: who goes, which way, and the chances before the money is paid. */
+const ROUTE_WANTS = { 'flag:mccormick-escort': 'You did not stand with the McCormicks on day 9.', 'flag:jade-warehouse': 'You did not take Mei Lan’s warehouse on day 9.' };
+function renderShipmentPlan(encounter) {
+  const ending = data.content.chapters?.find(c => c.index === state.chapter)?.ending ?? {}, anchor = data.anchors.get(ending.anchor_id);
+  const plan = { crew: [...shipmentDraft.crew], route: shipmentDraft.route }, odds = shipmentOdds(state, data, plan), able = new Set(shipmentCrew(state));
+  const routes = shipmentRoutes(state, data), route = routes.find(r => r.id === plan.route), stake = ending.stake_eur ?? 0;
+  const someone = id => crewRecord(state, data, id), last = state.equipment.at(-1);
+  const cannot = { critical: 'Too badly hurt', missing: 'Missing', arrested: 'In jail', dead: 'Gone' };
+  const outcomes = { clean: ending.grants_upgrade ? 'It all gets away, and the stash house is yours.' : 'It all gets away.',
+    messy: route?.keeps_stash ? 'It gets away. Nothing is left behind.' : last ? `It gets away. The ${esc((weaponName(last.id) || words(last.id)).toLowerCase())} is left on the quay.` : 'It gets away, but not all of it.',
+    lost: plan.crew.length ? 'The container is gone, and one of those who went.' : 'The container is gone.' };
+  return `<div class="picture-screen encounter-layout">
+    ${sceneCard(stagePicture('quay', anchor?.label ?? 'The quay', encounter.id))}
+    ${sign(anchor?.label ?? '', { under: 'The plan' })}
+    ${sheet('encounter-copy shipment-plan', `
+      <div class="odds" role="img" aria-label="Clean ${odds.clean} percent, messy ${odds.messy} percent, lost ${odds.lost} percent">${['clean', 'messy', 'lost'].map(k => `<i class="${k}" style="flex-grow:${odds[k]}"${odds[k] ? '' : ' hidden'}></i>`).join('')}</div>
+      <dl class="odds-words">${['clean', 'messy', 'lost'].map(k => `<div class="${k}"${odds[k] ? '' : ' data-none'}><dt>${words(k)}</dt><dd><b>${odds[k]}%</b> ${outcomes[k]}</dd></div>`).join('')}</dl>
+      <p class="section-label">Who goes</p>
+      <div class="who-goes">${state.recruited.length ? state.recruited.map(id => { const on = shipmentDraft.crew.has(id), ok = able.has(id), how = crewState(state, id);
+        return `<button type="button" id="ship-${esc(id)}" data-action="ship-crew" data-crew="${esc(id)}" aria-pressed="${on}" ${ok ? '' : 'disabled'}>${face(someone(id) ?? { id })}<b>${esc(firstName(state, data, id))}</b><small>${ok ? on ? 'Goes' : 'Stays' : esc(cannot[how] ?? words(how))}</small></button>`; }).join('')
+        : '<p>Nobody but you. One pair of hands for a whole container.</p>'}</div>
+      <p class="section-label">Which way</p>
+      <div class="choice-list">${routes.map(r => option({ action: 'ship-route', attrs: `id="way-${esc(r.id)}" data-route="${esc(r.id)}" aria-pressed="${r.id === plan.route}"`, cls: r.id === plan.route ? 'picked' : '', title: esc(r.label),
+        sub: r.open ? esc(r.detail ?? '') : '', right: r.open && r.edge ? 'Safer' : '', off: !r.open, why: r.open ? '' : esc((r.requirements ?? []).map(q => ROUTE_WANTS[q] ?? readableReason(q)).join(' ')) })).join('')}</div>
+      ${odds.parts.length ? `<ul class="tips-it">${odds.parts.map(part => `<li class="${part.edge > 0 ? 'up' : 'down'}">${esc(part.label)}</li>`).join('')}</ul>` : ''}
+      ${option({ action: 'ship-run', cls: 'primary', title: 'Pay, and go', right: money(stake), sub: `You keep ${money(Math.max(0, state.cash - stake))}. The money is spent whatever happens.`, off: !route?.open })}
+      ${option({ action: 'ship-cancel', cls: 'quiet', title: 'Not yet' })}`)}
+  </div>`;
+}
+
+/** Another plan: the same screen, where he was reading it. */
+function replan(id) {
+  const at = document.querySelector('.shipment-plan .sheet-in')?.scrollTop ?? 0;
+  render(); const inner = document.querySelector('.shipment-plan .sheet-in'); if (inner) inner.scrollTop = at;
+  $(id)?.focus({ preventScroll: true });
+}
+/** What the night leaves for chapter 2 (owner, 2026-11-09: a chapter's ending sets up the next). */
+function shipmentLeaves() {
+  const last = state.lastShipment;
+  if (!last) return [];
+  const route = shipmentRoutes(state, data).find(r => r.id === last.route);
+  const lines = [];
+  if (route) lines.push(`${route.label}.`);
+  if (route?.effects?.some(e => e.startsWith('obligation:mccormick_family'))) lines.push('The McCormicks will want their favour for the van.');
+  if (last.taken) lines.push(`${crewRecord(state, data, last.taken)?.name ?? 'Someone'} was taken at the quay.`);
+  if (last.left) lines.push(`The ${(weaponName(last.left.id) || words(last.left.id)).toLowerCase()} was left on the quay.`);
+  if (last.outcome === 'messy' && route?.keeps_stash) lines.push("Nothing was left behind: it is all at Mei Lan's.");
+  return lines;
+}
+
 function renderEncounterOutcome(choice, pendingBattle) {
   const visit = state.mode === 'visit', messages = visit ? [choice?.forecast] : state.lastOutcome?.length ? state.lastOutcome : [choice?.forecast ?? 'Kallio will remember it.'];
   return `<div class="outcome-card">
@@ -1336,6 +1439,7 @@ function renderChapter() {
       <p class="section-label">Chapter ${state.chapter}${def.label ? ` · ${esc(def.label)}` : ''}</p>
       <h2 class="section-title">${esc(ending.label ?? 'The operation')}: ${esc(state.lastEndingOutcome)}</h2>
       <p>${esc(outcomeCopy[state.lastEndingOutcome] ?? '')}</p>
+      ${shipmentLeaves().map(line => `<p class="consequence-strip">${esc(line)}</p>`).join('')}
       ${renderChapterTurn()}
     </section>`;
   }
@@ -1346,12 +1450,12 @@ function renderChapter() {
   // still sails and the chapter still closes.
   return `<section class="paper-panel">
     <p class="section-label">Chapter ${state.chapter}${def.label ? ` · ${esc(def.label)}` : ''}</p>
-    <h2 class="section-title">${esc(words(state.chapterGoal))}: ${fmt(progress)} of ${fmt(state.chapterThreshold)}</h2>
+    <h2 class="section-title">${esc(ending.label ?? 'The goal')}: ${fmt(progress)} of ${fmt(state.chapterThreshold)}</h2>
     <div class="goal" aria-hidden="true"><i style="width:${Math.min(100, Math.round(progress / Math.max(1, state.chapterThreshold) * 100))}%"></i></div>
     <p>${esc(ending.brief ?? '')}</p>
     <p class="consequence-strip">${goalMet
-      ? `Earned. ${esc((ending.label ?? 'The operation'))} runs on day ${def.days ?? 10}'s night at ${esc(anchor?.label ?? 'the harbour')}, for ${money(ending.stake_eur ?? 0)}.`
-      : `What you make counts: a pack’s price less what it cost you, wherever you sell it, and what you took and sold to the street seller. Pay for a job does not. Short of it on day ${def.days ?? 10}, the boat sails without you.`}</p>
+      ? `You have it. ${esc((ending.label ?? 'The operation'))} runs on day ${def.days ?? 10}'s night at ${esc(anchor?.label ?? 'the harbour')}, for ${money(ending.stake_eur ?? 0)}.`
+      : `It is what you have in your pocket that counts, wherever it came from. What you spend on the way is that much further to go. Short of it on day ${def.days ?? 10}, the boat sails without you.`}</p>
   </section>`;
 }
 
@@ -1403,6 +1507,12 @@ function renderBoard() {
 /** The book: everything that is not where you are or what you do next. One tall
  *  sheet with four pages, so nothing in it has to be scrolled past to be found. */
 let bookPage = 'money';
+/** The book, open at a page. */
+function openBook(page) {
+  finishTrip(); const moved = enterScreen(state, 'ledger');
+  if (!moved.ok) { logToast(moved.reason); return; }
+  bookPage = page; persist(); render(); $('modeRoot').scrollTo({ top: 0 });
+}
 const BOOK = [['money', 'Money'], ['people', 'People'], ['gear', 'Gear'], ['jobs', 'Jobs']];
 function renderLedger() {
   const pages = { money: renderMoney, people: renderPeople, gear: renderGear, jobs: renderJobs };
@@ -1464,6 +1574,10 @@ function renderPeople() {
 }
 function renderGear() {
   return `
+    <section class="paper-panel">
+      <h2 class="section-title">In their hands</h2>
+      ${renderHands()}
+    </section>
     <section class="paper-panel">
       <h2 class="section-title">What you have</h2>
       <div class="equipment-list">${state.equipment.map((item, index) => renderEquipment(item, index)).join('') || '<p class="dim">Nothing. Toko and the street seller both sell something to hold.</p>'}</div>
@@ -1530,6 +1644,36 @@ function renderGrowth(member) {
     html += `<span class="tag">${esc(tr('crew.trained'))}</span>`;
   }
   return html;
+}
+
+/** Who holds what in the next fight (v4.116, arms.js): one line a person, one
+ *  choice, and what the thing does. Spare weapons are handed out already, so
+ *  this is for changing your mind, and for the gun. */
+function renderHands() {
+  const stash = [...new Set(state.equipment.map(item => item.id).filter(usable))];
+  const held = whoCarries(state, data), name = id => firstName(state, data, id);
+  if (!stash.length && ![...held.values()].some(h => h.own)) return '<p class="dim" data-hands="none">Nothing. A fight now is bare hands. Toko on Vaasankatu sells things to hold, and so does the street seller on Piritori.</p>';
+  const loose = new Map(stash.map(id => [id, state.equipment.filter(item => item.id === id).length - [...held.values()].filter(h => !h.own && h.weapon === id).length]));
+  return `<ul class="hands">${[...held].map(([id, h]) => {
+    const who = `${face(data.crew.get(id) ?? state.hiredCrew[id] ?? { id })}<b>${esc(name(id))}</b>`, thing = weaponName(h.weapon);
+    if (h.missing) return `<li class="hand-row" data-hand-of="${esc(id)}">${who}<strong>Missing</strong><small>${h.weapon === BARE ? '' : `Still has the ${esc(thing.toLowerCase())}.`}</small></li>`;
+    const theirs = w => [...held].filter(([other, x]) => other !== id && x.weapon === w && !x.own && !x.missing).map(([other]) => name(other));
+    const could = [...(h.own ? [h.weapon] : []), ...stash.filter(w => !(h.own && w === h.weapon)).filter(w => w === h.weapon || loose.get(w) > 0 || theirs(w).length), BARE];
+    return `<li class="hand-row" data-hand-of="${esc(id)}">${who}<strong>${esc(thing)}</strong><small>${esc(weaponDoes(h.weapon))}</small>
+      ${could.length < 2 ? '' : `<div class="swap" role="group" aria-label="What ${esc(name(id))} holds">${could.map(w => `<button type="button" id="hand-${esc(id)}-${esc(w)}" data-action="give-weapon" data-who="${esc(id)}" data-weapon="${esc(w)}" aria-pressed="${w === h.weapon}">${esc(weaponName(w))}${w !== h.weapon && w !== BARE && loose.get(w) < 1 ? `<i>from ${esc(theirs(w).at(-1))}</i>` : ''}</button>`).join('')}</div>`}</li>`;
+  }).join('')}</ul>`;
+}
+
+/** What came into the stash with this tap (bought, given by a scene), and whose
+ *  hand it went to, said after whatever the tap itself said. */
+function handleTap(event) {
+  const had = state.equipment.map(item => item.id), before = whoCarries(state, data), campaign = state;
+  saidNow = '';
+  handleRootClick(event);
+  if (state !== campaign || state.equipment.length <= had.length) return;
+  const added = state.equipment.map(item => item.id); for (const id of had) added.splice(added.indexOf(id), 1);
+  const words = whoHasIt(before, state, data, added);
+  if (words) logToast([saidNow, words].filter(Boolean).join(' '));
 }
 
 function renderCrewCard(member) {
@@ -1801,7 +1945,7 @@ function advanceAndSettle() {
 function wares(id, action) {
   const equipment = data.equipment.get(id), price = buyOf(data, id);
   return option({ action, attrs: `data-equipment="${esc(id)}"`, cls: 'ware', mark: equipment?.asset_id ? `<img src="${assetUrl(data, equipment.asset_id)}" alt="">` : icon('bag'),
-    title: esc(words(id)), sub: esc(holdWord(equipment)), right: money(price), off: state.cash < price });
+    title: esc(weaponName(id) || words(id)), sub: esc(weaponDoes(id) || holdWord(equipment)), right: money(price), off: state.cash < price });
 }
 const HOLDS = { 'blunt-one': 'One hand, blunt', 'bat-two': 'Two hands, blunt', 'blade-one': 'One hand, a blade', 'firearm-one': 'One hand, and everybody hears it', 'utility-one': 'Not a weapon' };
 const holdWord = item => HOLDS[item?.hold] ?? words(item?.hold ?? item?.kind ?? '');
@@ -1812,7 +1956,7 @@ function renderShop() {
   if (!canShopHere(state)) {
     return '<p class="consequence-strip">Not here. Gear is bought from the street seller on Piritori.</p>';
   }
-  const market = [...data.equipment.values()].filter(e => isPurchasable(data, e.id) && buyOf(data, e.id) > 0);
+  const market = streetStock(state, data, usable).map(id => data.equipment.get(id));
   if (market.length === 0) {
     return '<p class="consequence-strip">Nothing on offer right now.</p>';
   }
@@ -1823,9 +1967,10 @@ function renderEquipment(item, index) {
   const equipment = data.equipment.get(item.id);
   const artId = equipment?.asset_id;
   const canFence = canFenceHere(state);
-  const takenOnly = Boolean(equipment) && !isPurchasable(data, item.id);
-  const about = { mark: artId ? `<img src="${assetUrl(data, artId)}" alt="">` : icon('bag'), title: esc(words(item.id)), sub: `${esc(conditionWord(item.cond))}${equipment?.hold ? ` · ${esc(holdWord(equipment))}` : ''}${takenOnly ? ' · nobody sells these' : ''}` };
-  return canFence ? option({ ...about, action: 'sell-loot', attrs: `data-equipment="${esc(item.id)}" data-index="${index}"`, cls: 'ware', right: `+${money(resaleAt(state, data, index))}` }) : `<div class="fact ware">${about.mark}<strong>${about.title}</strong><span>${about.sub}</span></div>`;
+  const takenOnly = Boolean(equipment) && !isPurchasable(data, item.id), holder = pieceHolders(state, data).get(index);
+  const whose = holder ? ` · ${esc(firstName(state, data, holder.id))} ${holder.missing ? 'still has it' : 'holds it'}` : '';
+  const about = { mark: artId ? `<img src="${assetUrl(data, artId)}" alt="">` : icon('bag'), title: esc(weaponName(item.id) || words(item.id)), sub: `${esc(conditionWord(item.cond))}${whose}${takenOnly ? ' · nobody sells these' : ''}` };
+  return canFence && !holder?.missing ? option({ ...about, action: 'sell-loot', attrs: `data-equipment="${esc(item.id)}" data-index="${index}"`, cls: 'ware', right: `+${money(resaleAt(state, data, index))}` }) : `<div class="fact ware">${about.mark}<strong>${about.title}</strong><span>${about.sub}</span></div>`;
 }
 
 /**
@@ -2128,7 +2273,7 @@ function renderChapterClose() {
   const [scene, where] = outcome === 'missed' ? ['piritori-night', place('piritori')] : ['quay', place('sornainen_harbour')];
   return endScreen(scene, where, `Day ${def?.days ?? 10}, night`, `
     <div class="paper end-words"><p>${esc(words[outcome] ?? 'The ten days are over.')}</p></div>
-    <p class="end-sum"><b>${money(chapterProgress(state))}</b> made in ten days.${state.chapterThreshold ? ` The boat asked ${money(state.chapterThreshold)}.` : ''}</p>
+    <p class="end-sum"><b>${money(state.chapterEarned)}</b> made in ten days.${state.chapterThreshold ? ` The boat asked ${money(state.chapterThreshold)}.` : ''}</p>
     ${option({ action: 'last-page', cls: 'primary', title: 'The last page', sub: 'What you chose, and what comes with you' })}`);
 }
 
@@ -2194,7 +2339,10 @@ function startBattle(id, stage = null, { counted = false } = {}) {
   const crew = authored.training ? deployedCrew(state, data) : fighters(state, data);
   const definition = stage ? stageFight(authored, stage, places, crew.map(member => member.name)) : authored;
   try {
-    state.battle = createBattleState(definition, crew, state, data);
+    // The board has the same things in the same hands (v4.116, arms.js).
+    const held = whoCarries(state, data);
+    const armed = authored.training ? crew : crew.map(member => (usable(held.get(member.id)?.weapon) ? { ...member, initial_equipment: [held.get(member.id).weapon, ...(member.initial_equipment ?? []).filter(id => !usable(id))] } : member));
+    state.battle = createBattleState(definition, armed, state, data);
     if (definition.place) state.battle.place = definition.place;
     state.mode = 'battle';
     if (beat) { state.battle.log.unshift(beat); logToast(beat); }
@@ -2275,7 +2423,9 @@ function settleReturnedOuting() {
   // G2 (v4.93): a won fight takes the fallen's weapons, the board's rule. They
   // go in the stash, the fence on Piritori buys them, and that is the money the
   // chapter's goal counts.
+  const before = whoCarries(state, data);
   outing.took = takeLoot(state, data, outingSpoils(outing, id => data.equipment.get(id)?.kind));
+  outing.whose = whoHasIt(before, state, data, outing.took);
   // A road fight has no mission behind it and does not turn the block.
   if (outing.kind === 'road') { if (state.road) state.road.last = null; } else advanceAndSettle();
   // UX_SPEC §4: what changed is a strip in the place you come back to.
@@ -2381,7 +2531,7 @@ function handleRootClick(event) {
   // A tap while he is on his way is the end of the way; if something was waiting there, that is all it is.
   if (travelling()) { const waiting = onTheWay; finishTrip(); if (waiting) return; }
   const target = event.target.closest('[data-action]');
-  if (!target && talk && ['lines', 'answer'].includes(talk.phase) && event.target.closest('.encounter-layout')) { talkOn(); return; }
+  if (!target && talk && (talk.last || ['lines', 'answer'].includes(talk.phase)) && event.target.closest('.encounter-layout')) { talkOn(); return; }
   if (!target || target.disabled) return;
   const action = target.dataset.action;
   if (action === 'talk-on' || action === 'talk-skip') { talkOn(action === 'talk-skip'); return; }
@@ -2416,6 +2566,8 @@ function handleRootClick(event) {
     toMap(); persist(); render();
   } else if (action === 'look-door') {
     openDoor = openDoor === target.dataset.door ? null : target.dataset.door; render();
+  } else if (action === 'open-book') {
+    openBook(target.dataset.page);
   } else if (action === 'book-page') {
     bookPage = target.dataset.page; render();
   } else if (action === 'cancel-journey') {
@@ -2467,6 +2619,11 @@ function handleRootClick(event) {
     }
     const encounter = (state.mode === 'visit' ? activeVisit(state, data) : currentEncounter(state, data));
     const choice = encounter.choices.find(item => item.id === target.dataset.choice);
+    if (state.mode === 'encounter' && choice?.effects?.includes('chapter-ending:attempt') && !state.shipmentPlan) {
+      const plan = defaultShipmentPlan(state, data);
+      shipmentDraft = { owner: state, choice: choice.id, crew: new Set(plan.crew), route: plan.route };
+      render(); return;
+    }
     const outingBefore = state.outing?.id ?? null;
     const result = state.mode === 'visit' ? chooseVisit(state, data, target.dataset.choice) : chooseEncounter(state, encounter, choice, data);
     if (!result.ok) logToast(result.reason);
@@ -2488,7 +2645,7 @@ function handleRootClick(event) {
       }
     }
     // v4.75: a choice that became a fight goes straight to it.
-    if (openOuting(state) && openOuting(state).id !== outingBefore) { persist(); location.assign(outingUrl(state.outing)); return; }
+    if (openOuting(state) && openOuting(state).id !== outingBefore) { persist(); if (!partTalk(encounter, choice)) toFight(); return; }
     persist(); render();
   } else if (action === 'take-door') {
     const result = takeDoor(state, data, doors, target.dataset.door);
@@ -2500,7 +2657,7 @@ function handleRootClick(event) {
     if (!result.ok) { logToast(result.reason); render(); return; }
     if (result.event.trigger === 'trade') { inPlace = true; if (result.choice.id === 'go') talkedAbout(state, state.selectedAnchor); }
     // §6.4 step 2: a road fight goes straight to Night Shift, like a door's.
-    if (result.startBattle && startRoadOuting(result.event, result.startBattle)) { persist(); location.assign(outingUrl(state.outing)); return; }
+    if (result.startBattle && startRoadOuting(result.event, result.startBattle)) { persist(); toFight(); return; }
     persist(); render();
   } else if (action === 'road-continue') {
     state.mode = 'route'; state.lastOutcome = null;
@@ -2533,6 +2690,9 @@ function handleRootClick(event) {
     state.market.show = e.good; persist(); if (e.place && e.place !== state.selectedAnchor) lookAt(e.place); render();
   } else if (action === 'buy-carry') {
     logToast(buyCarry(state, data).message); persist(); render();
+  } else if (action === 'give-weapon') {
+    giveTo(state, data, target.dataset.who, target.dataset.weapon); persist(); render();
+    $(`hand-${target.dataset.who}-${target.dataset.weapon}`)?.focus({ preventScroll: true });
   } else if (action === 'sell-loot') {
     const paid = sellLoot(state, data, target.dataset.equipment, Number(target.dataset.index));
     logToast(paid > 0 ? `Fenced for ${money(paid)}.` : 'Nothing there to fence.');
@@ -2571,6 +2731,21 @@ function handleRootClick(event) {
     const result = buyEquipment(state, data, target.dataset.equipment);
     logToast(result.ok ? `Bought for ${money(result.paid)}.` : 'Cannot buy — wrong place, taken-only, or short on cash.');
     persist(); render();
+  } else if (action === 'ship-crew' && shipmentDraft?.owner === state) {
+    const id = target.dataset.crew;
+    if (shipmentDraft.crew.has(id)) shipmentDraft.crew.delete(id); else shipmentDraft.crew.add(id);
+    replan(`ship-${id}`);
+  } else if (action === 'ship-route' && shipmentDraft?.owner === state) {
+    shipmentDraft.route = target.dataset.route; replan(`way-${target.dataset.route}`);
+  } else if (action === 'ship-cancel') {
+    shipmentDraft = null; render();
+  } else if (action === 'ship-run' && shipmentDraft?.owner === state) {
+    // The plan rides on the save for the one choice that reads it; the
+    // ordinary choose path then pays the stake and resolves the night.
+    state.shipmentPlan = { crew: [...shipmentDraft.crew], route: shipmentDraft.route };
+    const choiceId = shipmentDraft.choice; shipmentDraft = null;
+    const button = document.createElement('button'); button.dataset.action = 'choose'; button.dataset.choice = choiceId;
+    handleRootClick({ target: { closest: () => button } });
   } else if (action === 'attempt-chapter-ending') {
     const reason = attemptChapterEnding(state, data);
     if (reason) logToast({ 'not-available': 'Not ready yet.', 'cannot-afford': 'Not enough cash for the stake.', 'wrong-place': 'Wrong place for this.' }[reason] ?? reason);
@@ -2710,6 +2885,7 @@ async function boot() {
     // copy over it (design/STATE_MACHINES.md, M1).
     addEventListener('pageshow', event => {
       if (!event.persisted) return;
+      document.body.classList.remove('cutting'); // the page was left in the middle of the cut to the fight
       // The play log too: Night Shift has written the fight into it (v4.104).
       playlog?.reload();
       state = loadState(data.content);
@@ -2751,6 +2927,7 @@ async function boot() {
       render();
       $('modeRoot').focus();
     });
+    $('goalButton').addEventListener('click', () => openBook('jobs'));
     $('modeNav').addEventListener('click', event => {
       const button = event.target.closest('[data-mode-target]');
       if (!button) return;
@@ -2762,7 +2939,7 @@ async function boot() {
       observation = '';
       persist(); render();
     });
-    $('modeRoot').addEventListener('click', handleRootClick);
+    $('modeRoot').addEventListener('click', handleTap);
     $('modeRoot').addEventListener('keydown', event => {
       const target = event.target.closest('.map-anchor-hit');
       if (target && (event.key === 'Enter' || event.key === ' ')) {
@@ -2908,7 +3085,7 @@ async function boot() {
     const back = new URLSearchParams(location.search).get('outing');
     if (hasSave && back === 'board' && fightOutingOnBoard()) { persist(); render(); }
     if (hasSave && ['back', 'board'].includes(back)) {
-      $('splash').hidden = true;
+      $('splash').hidden = true; requestAnimationFrame(() => requestAnimationFrame(() => window.piritoriCut?.end()));
       $('modeRoot').focus();
     }
 

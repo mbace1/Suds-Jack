@@ -1,3 +1,28 @@
+## v4.132 — 2026-12-29
+
+**One chapter made whole: directed talks, fights that belong to them, auto battle, and the iPad.** Owner: *"Focus on one genuinely polished, playable story chapter before expanding"*, *"readability and easy to understand interaction"*, *"Start optimizing for ipad and dualsense"*. On trial, not approved final art. No real iPad, phone or controller has been tried.
+
+- **The talks are directed line by line.** Faces have moods and change them in the middle of a line, somebody listens while another speaks, and the camera goes near when it matters.
+- **A talk and its fight are one scene.** The same hour, the same people, one cut from the last line to the ground they stand on; the last words are said over that ground.
+- **What you want is always on the screen:** €400 for the boat, and how much of it he has. The last night is a plan: who goes and which way, with the odds in sight before anything is paid.
+- **What somebody holds matters.** A bat hits hard and blocks, a knife goes past a guard, a chain reaches over whoever is in front. The book says so.
+- **A fight says what is coming.** One plain line says who is coming at whom and what it could cost. A square where they can hit you is red and crossed. A tap on a rival out of reach offers to step up and hit.
+- **Auto battle,** with two orders: *Win it*, or *Nobody gets hurt*. It gives the turn back when the police come, when they would leave if you let them, or when somebody could fall.
+- **The iPad.** The map has the whole screen, letters and buttons are bigger, more so with a controller in hand, and held upright it is laid out as a tall screen. It can be put on the home screen. Auto battle is on R3, because an iPad keeps Create for itself. Safari starts sound only at a touch, so the game asks for one.
+- **Smoother.** No black picture when the fight changes how sharp it is drawn; a tablet's fight goes at sixty while it can; places remember how sharp this machine can draw them. A tree over the fight thins out instead of hiding it.
+- **Night light keeps its colour.** A lamp's pool on the ground is amber where it burned white, and a face under it is skin.
+- **By day a fight is clear from above.** The haze lies behind the people, not over them, and patched asphalt is darker than the stones where it looked like snow.
+- **The close view finds a clear side.** Asked to show somebody, it no longer stands behind the kegs, the crates or the table: it swings round or climbs until it sees them.
+- **Nobody stands about in a fight.** A rival stuck behind a friend walks round. In 288 measured fights the standing still went from 122 times to none; auto battle wins 66% where it won 72%.
+- **Fixed:** going back with the browser's own button could put an old save over the result of a fight.
+
+### Port
+
+- **RULES:** `RULES.accuracy` and `WEAPONS` in `web/fight-module/tactics.js` (what is held); `web/fight-module/brain.js` (`ORDERS`, `best`, `next`, `stepUp`, `coming`) is auto battle and the hints, pure. Three choices in chapter 1 are always open.
+  `walking` in `tactics.js` is how far a rival thinks it is (a friend in the way counts as three steps). Godot has all of this now: the nine weapons, their chances and `walking`, 89 fights the same after every command (`port/vectors/night.json` rev 6). A money chapter asks what is in his pocket in both. **Not in Godot yet:** auto battle, the hints, the plan for the last night; pipe, chain, baton and tire iron are drawn as a bat there.
+- **DATA:** `content/talks-v1.json`: `mood`, `shot`, `does`, `on` and `hears` on a line, `fights` for the talk before a fight. `port/vectors/night.json`.
+- **PRESENTATION:** `web/js/cut.js`, `web/js/v3/moods.js`, `web/js/v3/arms.js`, `web/js/pad-sound.js`, `web/app.webmanifest`; `--u` in `web/pad.css` is the one number all letters and buttons follow.
+
 ## v4.131 — 2026-12-29
 
 **The whole game on a controller, DualSense first.** Owner: *"No dual sense support, can you add"*. Tried with a pretend controller only.

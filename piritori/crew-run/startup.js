@@ -8,7 +8,7 @@ import('./fight-log.js?v=4').then(m=>m.watchFight()).catch(()=>{});
 
 // Real people (fight-module/people.js) need smooth edges, and a canvas can only
 // be asked for them once, before it exists.
-const people=!new URLSearchParams(location.search).has('graphics')&&await import('../fight-module/people.js?v=6').then(m=>m.newPeople()).catch(()=>false);
+const people=!new URLSearchParams(location.search).has('graphics')&&await import('../fight-module/people.js?v=7').then(m=>m.newPeople()).catch(()=>false);
 
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const attrs={
@@ -38,6 +38,7 @@ for(const delay of [0,350,900]){
 canvas.removeEventListener('webglcontextcreationerror',contextError);
 
 if(!gl){
+  window.piritoriCut?.end();
   message.textContent='Unable to start 3D graphics.';
   detail.textContent=status||'Chrome could not create a WebGL2 context. Close other 3D/game tabs if needed, then retry.';
   retry.textContent='Retry graphics';
@@ -50,4 +51,4 @@ if(!gl){
 }
 
 canvas.__piritoriGL=gl;
-await import('../fight-module/main.js?v=82');
+await import('../fight-module/main.js?v=83');

@@ -39,13 +39,16 @@ function burst(start, dur, peak, lo, hi) {
 
 /** Wake the audio graph. Call from a user gesture; safe to call again. */
 export function wake() {
-  if (ctx || !on) { if (ctx?.state === 'suspended') ctx.resume(); return; }
+  if (ctx || !on) { if (ctx && ctx.state !== 'running') ctx.resume(); return; }
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AC) return;
   try { ctx = new AC(); } catch { ctx = null; return; }
   master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
   startBed();
 }
+
+/** It should be heard and is not: the browser is still waiting for a finger on the screen. */
+export const waiting = () => on && !!ctx && ctx.state !== 'running' && !document.hidden;
 
 /** Where anything else that makes a noise joins in (the fight's voice does), so
  *  it goes through the same gain and the same switch. Null until there is one. */
@@ -135,6 +138,12 @@ export function sting() {
   tone(110, t, 0.9, 0.16, 'sawtooth');
   tone(116.5, t, 0.9, 0.10, 'sawtooth');
   burst(t, 0.3, 0.12, 300, 1200);
+}
+
+/** A word that lands: something heavy put down in the next room. */
+export function thud() {
+  if (!ctx || !on) return; const at = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(92, at); o.frequency.exponentialRampToValueAtTime(38, at + .28);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(.34, at + .012); g.gain.exponentialRampToValueAtTime(.001, at + .55); o.connect(g).connect(master); o.start(at); o.stop(at + .6);
 }
 
 /** Somebody spits: lips, air, and a small wet end to it. */
