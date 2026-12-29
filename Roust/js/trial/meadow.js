@@ -4,12 +4,12 @@
 import * as THREE from 'three';
 import { Fn, If, uniform, uniformArray, instancedArray, instanceIndex, attribute, varyingProperty, vec2, vec3, vec4, float, texture, hash, mix, smoothstep, step, sin, cos, fract, floor, abs, max, min, length, normalize, dot, clamp, pow, select, positionGeometry, positionWorld, cameraPosition, cameraViewMatrix, cameraProjectionMatrix, cross, dFdx, dFdy, Discard, pass, screenUV } from 'three/tsl';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
-import { Sim } from '../core/sim.js?v=11';
-import { GRID } from '../core/land.js?v=11';
-import { Input } from '../input.js?v=11';
-import { Pen, hueTones, shared } from '../draw/pen.js?v=11';
-import { drawRonnie, drawMoments } from '../draw/figures.js?v=11';
-import { drawBird } from '../draw/bird.js?v=11';
+import { Sim } from '../core/sim.js?v=12';
+import { GRID } from '../core/land.js?v=12';
+import { Input } from '../input.js?v=12';
+import { Pen, hueTones, shared } from '../draw/pen.js?v=12';
+import { drawRonnie, drawMoments } from '../draw/figures.js?v=12';
+import { drawBird } from '../draw/bird.js?v=12';
 
 const STEP = 1 / 120, $ = q => document.getElementById(q), touch = matchMedia('(pointer: coarse)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, gl = new URLSearchParams(location.search).has('gl');
 document.body.classList.toggle('touch', touch);

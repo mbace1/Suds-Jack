@@ -1,9 +1,9 @@
 // Living things around the room: swaying grass, drifting particles, big soft forms, the water slide.
 // All of it is placed by the graphics card and follows the player, so a field never ends.
 import * as THREE from 'three';
-import { GRID } from '../core/land.js?v=11';
-import { PIPE } from '../core/ride.js?v=11';
-import { shared, LAND, INK } from './pen.js?v=11';
+import { GRID } from '../core/land.js?v=12';
+import { PIPE } from '../core/ride.js?v=12';
+import { shared, LAND, INK } from './pen.js?v=12';
 const blank = new THREE.DataTexture(new Uint16Array(1), 1, 1, THREE.RedFormat, THREE.HalfFloatType); blank.needsUpdate = true;
 shared.land.value = blank;
 export function setLand(land) {
@@ -40,6 +40,11 @@ export class Nature {
         if(form<1.5){ vec3 q=p; q.y+=.75; q.xz=ro(id*1.3)*q.xz; float a=atan(q.y,q.x); float d=length(vec2(length(q.xy)-.72,q.z))-(.13+.05*sin(a*7.+id)); d=sm(d,length(q-vec3(.72,.05,0.))-.24,.2); return sm(d,length(q-vec3(-.7,.1,0.))-.28,.2); }
         if(form<2.5){ vec3 q=p; q.xz=ro(q.y*2.2+T*.4)*q.xz; vec2 b=abs(q.xz)-(.2+.07*sin(q.y*5.+id)); float d=length(max(b,0.))+min(max(b.x,b.y),0.)-.05; d=max(d,abs(q.y)-.85); return d*.6; }
         if(form<3.5){ vec3 q=p-vec3(0.,.15,0.); float d=length(q)-.55; vec3 g=q*7.; g.xz=ro(T*.5)*g.xz; float y=abs(dot(sin(g),cos(g.yzx)))/7.-.035; d=max(d,y*.8); vec3 r=q; r.xy=ro(.5+id)*r.xy; return min(d,length(vec2(length(r.xz)-.82,r.y*2.5))-.035); }
+        if(form>5.5){ float w=mod(id+floor(sc*7.),4.); vec3 q=p; // four things nobody built
+          if(w<.5){ float d=9.; for(int i=0;i<3;i++){ float f=float(i),r=.86-f*.25; q.xy=ro(.7+T*.5+f)*q.xy; q.yz=ro(.5-T*.35+f*.8)*q.yz; vec2 b=abs(vec2(length(q.xz)-r,q.y))-vec2(.035,.075); d=min(d,length(max(b,0.))+min(max(b.x,b.y),0.)); } return min(d,length(p)-.13)*.8; }
+          if(w<1.5){ float k=clamp(floor(q.y/.2+.5),-4.,4.),y=q.y-k*.2; q.x+=sin(k*1.1+T*1.4)*.2; float r=sqrt(max(.02,.62-k*k*.036)); vec2 b=abs(vec2(length(q.xz),y))-vec2(r*.86,.062); b.x=length(q.xz)-r*.86; return (length(max(b,0.))+min(max(b.x,b.y),0.))*.5; }
+          if(w<2.5){ float d=9.,k0=clamp(floor(q.y/.13+.5),-6.,6.); for(int i=-1;i<2;i++){ float k=clamp(k0+float(i),-7.,7.); vec3 c=q-vec3(0.,k*.13,0.); c.xz=ro(k*.32+T*.5)*c.xz; vec3 b=abs(c)-vec3(.72-abs(k)*.045,.045,.15); d=min(d,length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)); } return d*.75; }
+          float d=9.; for(int i=0;i<3;i++){ float f=float(i),r=.52*pow(.56,f); q.xz=ro(T*.45+f*.5)*q.xz; q.xy=ro(T*.3+.6)*q.xy; vec3 b=abs(q)-r,e=abs(b+.045)-.045; d=min(d,min(min(length(max(vec3(b.x,e.y,e.z),0.))+min(max(b.x,max(e.y,e.z)),0.),length(max(vec3(e.x,b.y,e.z),0.))+min(max(e.x,max(b.y,e.z)),0.)),length(max(vec3(e.x,e.y,b.z),0.))+min(max(e.x,max(e.y,b.z)),0.))); } return d; }
         if(form>4.5){ // the giant: head, four legs, tail. One of Ronnie's kind, seen from its own back.
           if(id<.5){ vec3 q=p; float a=(1.-look)*.25*sin(t*.35)+look*(2.5+.25*sin(t*.7)); vec3 h=q-vec3(0.,.12,0.); h.xz=ro(a)*h.xz; h.yz=ro(.12*sin(t*.5))*h.yz; vec3 b=abs(h)-vec3(.40+.06*h.y,.25,.21); float d=length(max(b,0.))+min(max(b.x,max(b.y,b.z)),0.)-.05; vec3 e=vec3(abs(h.x)-.34,h.y-.44,h.z); vec3 b2=abs(e)-vec3(.085,.24,.12); d=sm(d,length(max(b2,0.))+min(max(b2.x,max(b2.y,b2.z)),0.)-.03,.05); vec3 c=q-vec3(0.,-.42,.42); float u=clamp(dot(c,normalize(vec3(0.,.8,-.75)))/.62,-.8,1.); d=sm(d,length(c-normalize(vec3(0.,.8,-.75))*u*.62)-.15,.14); return d*.8; }
           if(id>4.5){ vec3 q=p; q.x+=sin(q.z*2.5-t*.9)*.18*(q.z+1.); q.y-=.25*q.z*q.z; float r=.3*(1.-q.z)*.5+.03; return max(length(q.xy)-r,abs(q.z)-.95)*.6; }
@@ -63,8 +68,8 @@ export class Nature {
       void main(){ float d=D(v); float a=smoothstep(.1,-.16,d); if(a<.01)discard; vec2 e=vec2(.05,0.); vec2 n=vec2(D(v+e.xy)-D(v-e.xy),D(v+e.yx)-D(v-e.yx))*6.; float lit=clamp(.5+.5*dot(n,normalize(vec2(.55,.8)))*smoothstep(-.4,.05,d)+v.y*.35,0.,1.); vec3 c=mix(vec3(.30,.24,.54),vec3(.93,.80,.78),lit); c+=vec3(1.,.6,.3)*smoothstep(-.12,.04,d)*lit*.18; if(k.y>.5)c=mix(vec3(.07,.05,.13),vec3(.34,.26,.48),lit); if(ink>.5){ float q=d*30.+sin(v.x*6.+k.x*9.)*.8; c=mix(c*.62,vec3(1.),eng(q,vec2(dFdx(q),dFdy(q)),.05+lit*lit*.9,inkPx)); } gl_FragColor=vec4(c,a*f*(k.y>.5?.95:.82)); }` }), 5);
   }
   // Puts the forms round a room. Same seed, same place.
-  place(land, seed, big) {
-    if (land.form === 5) { [[0, 12, -62, 27], [-17, -21, -20, 25], [17, -21, -20, 25], [-16, -22, 20, 24], [16, -22, 20, 24], [0, -15, 66, 24]].forEach((v, i) => this.at.setXYZW(i, ...v)); this.at.needsUpdate = true; this.forms.geometry.instanceCount = 6; return; } this.forms.geometry.instanceCount = 4; const h = i => { const v = Math.sin(seed * 0.01 + i * 78.23) * 43758.5; return v - Math.floor(v); }; for (let i = 0; i < 4; i++) { const a = i * 1.57 + h(i) * 1.1, r = (big ? 74 : 58) + h(i + 9) * 16, s = 9 + h(i + 5) * 11, x = Math.cos(a) * r, z = Math.sin(a) * r; this.at.setXYZW(i, x, land.kind === 'isles' ? 6 + h(i + 13) * 26 : land.at(x, z) + s * (land.form === 3 ? 1.1 : 0.72), z, s); } this.at.needsUpdate = true; }
+  place(land, seed, big, curl = 0) {
+    if (land.form === 5) { [[0, 12, -62, 27], [-17, -21, -20, 25], [17, -21, -20, 25], [-16, -22, 20, 24], [16, -22, 20, 24], [0, -15, 66, 24]].forEach((v, i) => this.at.setXYZW(i, ...v)); this.at.needsUpdate = true; this.forms.geometry.instanceCount = 6; return; } this.forms.geometry.instanceCount = 4; const h = i => { const v = Math.sin(seed * 0.01 + i * 78.23) * 43758.5; return v - Math.floor(v); }; for (let i = 0; i < 4; i++) { const a = i * 1.57 + h(i) * 1.1, r = (big ? 74 : 58) + h(i + 9) * 16, s = (curl ? 11 : 9) + h(i + 5) * 11, k = curl ? 0.72 : 1, x = Math.cos(a) * r * k, z = Math.sin(a) * r * k; this.at.setXYZW(i, x, big ? land.at(x, z) + s * (land.form === 3 ? 1.1 : 0.72) : land.kind === 'isles' ? 6 + h(i + 13) * 26 : curl ? 20 + h(i + 13) * 16 : Math.max(0, land.at(x, z)) + s * 1.05 + h(i + 13) * 9, z, s); } this.at.needsUpdate = true; }
   ride(ride) {
     if (this.slide) { this.slide.geometry.dispose(); this.scene.remove(this.slide); this.slide = null; } this.puffs.visible = !!ride?.fly; if (!ride) return;
     if (ride.fly) { const L = [], h = i => { const v = Math.sin(i * 91.7 + ride.pts[50].yaw * 13) * 43758.5; return v - Math.floor(v); }, st = ride.items.filter(q => q.storm); for (const q of st) for (let i = 0; i < 5; i++) L.push({ s: q.s + 0.5 + i * 0.4, p: ride.on(q.s + 0.5 + i * 0.4, q.u + (h(i + q.s) - 0.5) * 2.4, q.y + 1.2 + (h(i * 3 + q.s) - 0.5) * 1.6), r: 5.2, k: 1 }); for (let i = 0; L.length < 260; i++) { const s = h(i) * (ride.len + 50), a = h(i + 400) * 6.283, far = h(i + 800), d = far < 0.3 ? 5 + h(i + 90) * 6 : 14 + far * 34; L.push({ s, p: ride.on(s, Math.cos(a) * d * 1.3, Math.sin(a) * d * 0.7 - 2), r: (far < 0.3 ? 3.5 : 7) + h(i + 1200) * 8, k: 0 }); }

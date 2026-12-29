@@ -40,6 +40,8 @@ walls, can be jumped. `sees()` answers every question about cover.
 columns, swell, spires, ribs, flat. Each path names four; room pills can bring any. To add one, add an entry to the END of `LANDS` (the shader knows them by order), to `PLACES`, and to a path.
 - **The rules are played flat.** `y` is height above the ground, and shaders lift everything by the land.
   Only sight, unaimed shots, jumps and running speed ask about the slope.
+- **Abstract looks:** `js/draw/abstract.js` picks curl, line pattern, sky and colour distance per room from its seed. It only
+  bends what is drawn, and only past 36 from the middle, so nothing you can touch is ever somewhere else than it looks.
 - **Islands and rising water:** `js/core/loft.js`, drawn by `js/draw/loft.js`. `room.isles` are floors only from above and use real
   heights (`y` in the world), unlike blocks. They sink under you, so high ground is never a hiding place. `room.falls` lift you and
   swallow enemy shots. `floorAt` and `solid` are the two questions to ask; `heightAt` knows only blocks.

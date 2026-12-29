@@ -1,5 +1,11 @@
 # Roust — Version Log
 
+## v12 — 2026-12-29
+- Rooms no longer try to look like places. The ground can curl up and close over you, and its lines run in squares, chevrons, spirals, magnets or broken arcs
+- The sky has five patterns, suns come sliced or in threes, and sky and ground can take opposite colours
+- Four floating shapes nobody could build replace the distant ones, and three new lands: folded paper, a turning spiral, a square bowl of steps
+- Fixed: a pill taken after a boss could rebuild the room with a block on top of the way out
+
 ## v11 — 2026-12-29
 - Floating islands you can climb: jump up through one, land on top, move on before it sinks. Light every island in a room for ink
 - Water that runs up: jump in and it carries you. It also drinks enemy shots, until it runs dry

@@ -1,13 +1,14 @@
 // The space around the drawing: sky, glossy floor with paint and ripples, and the light pass.
 // Everything here is quiet at amp 0 and driven by the colours the player has taken.
 import * as THREE from 'three';
-import { shared, LAND } from './pen.js?v=11';
-import { Land } from '../core/land.js?v=11';
-import { Nature, setLand } from './nature.js?v=11';
+import { shared, LAND } from './pen.js?v=12';
+import { Land } from '../core/land.js?v=12';
+import { lookOf } from './abstract.js?v=12';
+import { Nature, setLand } from './nature.js?v=12';
 const N = 6, PAINT_R = 34,  vecs = () => Array.from({ length: N }, () => new THREE.Vector3(1, 1, 1));
 export class Stage {
   constructor(renderer, scene, calm, few) {
-    this.r = renderer; this.calm = calm; this.few = few; this.u = { ...shared, pal: { value: vecs() }, pn: { value: 0 }, hero: { value: new THREE.Vector3() }, rip: { value: Array.from({ length: N }, () => new THREE.Vector4(0, 0, 99, 0)) }, ripc: { value: vecs() }, R: { value: 25 }, sides: { value: 0 }, grid: { value: 0 }, kind: { value: 0 }, cover: { value: 0 }, motes: { value: 0 }, form: { value: 0 }, grow: { value: 999 }, day: { value: 0 }, mood: { value: 0 }, look: { value: 0 }, rs: { value: -99 } }; this.ri = 0;
+    this.r = renderer; this.calm = calm; this.few = few; this.u = { ...shared, pal: { value: vecs() }, pn: { value: 0 }, hero: { value: new THREE.Vector3() }, rip: { value: Array.from({ length: N }, () => new THREE.Vector4(0, 0, 99, 0)) }, ripc: { value: vecs() }, R: { value: 25 }, sides: { value: 0 }, grid: { value: 0 }, kind: { value: 0 }, cover: { value: 0 }, motes: { value: 0 }, form: { value: 0 }, grow: { value: 999 }, day: { value: 0 }, mood: { value: 0 }, look: { value: 0 }, rs: { value: -99 }, ab: { value: new THREE.Vector4() }, bands: { value: 0 } }; this.ri = 0;
     const PAL = `uniform vec3 pal[${N}]; uniform float pn,t,amp; vec3 pick(float x){ if(pn<.5)return vec3(1.); float q=mod(x,1.)*pn,i=floor(q),f=smoothstep(.2,.8,q-i); vec3 a=pal[0],b=pal[0]; for(int k=0;k<${N};k++){ if(float(k)==i)a=pal[k]; if(float(k)==mod(i+1.,pn))b=pal[k]; } return mix(a,b,f)*(1.-2.8*f*(1.-f)); }`; // dips dark between colours: a straight blend of red and purple would read as danger pink
     // sky: black, one hairline of light on the horizon, one ring. Pills set it moving.
     const sky = new THREE.Mesh(new THREE.SphereGeometry(140, 32, 20), new THREE.ShaderMaterial({ uniforms: this.u, side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 d; void main(){d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -40,7 +41,7 @@ export class Stage {
     // light pass
     const quad = new THREE.PlaneGeometry(2, 2), mk = (f, u) => new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v; void main(){v=uv; gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: f });
     this.ps = new THREE.Scene(); this.pq = new THREE.Mesh(quad); this.pq.frustumCulled = false; this.ps.add(this.pq); this.pc = new THREE.Camera(); const tx = () => ({ value: null });
-    this.bright = mk(`uniform sampler2D a; uniform float lo; varying vec2 v; void main(){ vec3 c=texture2D(a,v).rgb; float m=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(lo,max(.9,lo+.3),m),1.); }`, { a: tx(), lo: { value: .35 } });
+    this.bright = mk(`uniform sampler2D a; uniform float lo; varying vec2 v; void main(){ vec3 c=texture2D(a,v).rgb; if(!(c.r<50.&&c.g<50.&&c.b<50.&&c.r>-1.&&c.g>-1.&&c.b>-1.))c=vec3(0.); float m=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(lo,max(.9,lo+.3),m),1.); }`, { a: tx(), lo: { value: .35 } });
     this.blur = mk(`uniform sampler2D a; uniform vec2 d; varying vec2 v; void main(){ vec3 c=texture2D(a,v).rgb*.227; c+=(texture2D(a,v+d*1.385).rgb+texture2D(a,v-d*1.385).rgb)*.316; c+=(texture2D(a,v+d*3.231).rgb+texture2D(a,v-d*3.231).rgb)*.0703; gl_FragColor=vec4(c,1.); }`, { a: tx(), d: { value: new THREE.Vector2() } });
     // echoes: each frame leaves a dimmer, larger copy of itself behind. Danger is never echoed.
     this.echo = mk(PAL + `uniform sampler2D a,b; uniform vec2 c; varying vec2 v; void main(){ vec3 o=texture2D(b,(v-c)*.982+c).rgb, n=texture2D(a,v).rgb; float m=max(o.r,max(o.g,o.b)); o=mix(o,pick(m*.6+t*.15)*m,.05)*(.9+.05*amp)-.004; float pink=smoothstep(.35,.1,distance(n/max(.001,max(n.r,max(n.g,n.b))),vec3(1.,.18,.56))); gl_FragColor=vec4(max(max(o,0.),n*(1.-pink)*.8),1.); }`, { a: tx(), b: tx(), c: { value: new THREE.Vector2(.5, .5) }, pal: this.u.pal, pn: this.u.pn, t: shared.t, amp: shared.amp });
@@ -59,8 +60,8 @@ export class Stage {
   palette(cols) { this.u.pn.value = cols.length; cols.forEach((c, i) => this.u.pal.value[i].fromArray(c)); }
   // Puts the right land under the room, or the slide above endless hills.
   setting(sim) {
-    const N = this.nature, u = this.u, ride = sim.ride, L = ride?.fly ? (this.sea ||= new Land('clouds', 77, 72)) : ride ? (this.under ||= new Land('meadow', 4242, 72)) : sim.land, big = ride || sim.here?.type === 'wonder'; this.land = L; setLand(L); u.kind.value = L.index; u.cover.value = L.cover; u.motes.value = ride ? 6 : L.motes; u.mood.value = ride?.fly ? 2 : L.kind === 'giant' ? 1 : 0; u.look.value = 0; u.form.value = L.form; u.grow.value = sim.here?.type === 'wonder' ? 0 : 999; if (big) u.R.value = 999; this.dawn = big ? 1 : 0;
-    const m = this.floor.material, solid = !L.flat; m.transparent = !solid; m.depthWrite = solid; m.blending = solid ? THREE.NormalBlending : THREE.AdditiveBlending; N.grass.visible = L.cover > 0; N.motes.visible = L.motes > 0 || !!ride; N.forms.visible = this.forms !== false && !ride && !!sim.here; N.ride(ride); if (sim.here) N.place(L, sim.here.seed || 1, big);
+    const N = this.nature, u = this.u, ride = sim.ride, L = ride?.fly ? (this.sea ||= new Land('clouds', 77, 72)) : ride ? (this.under ||= new Land('meadow', 4242, 72)) : sim.land, big = ride || sim.here?.type === 'wonder'; this.land = L; setLand(L); u.kind.value = L.index; u.cover.value = L.cover; u.motes.value = ride ? 6 : L.motes; u.mood.value = ride?.fly ? 2 : L.kind === 'giant' ? 1 : 0; u.look.value = 0; u.form.value = big ? L.form : 6; const A = this.abs = lookOf(L, sim.here?.seed || L.seed || 1, big); u.ab.value.set(A.curl, A.pattern, A.sky, A.tint); u.bands.value = A.bands; u.grow.value = sim.here?.type === 'wonder' ? 0 : 999; if (big) u.R.value = 999; this.dawn = big ? 1 : 0;
+    const m = this.floor.material, solid = !L.flat; m.transparent = !solid; m.depthWrite = solid; m.blending = solid ? THREE.NormalBlending : THREE.AdditiveBlending; N.grass.visible = L.cover > 0; N.motes.visible = L.motes > 0 || !!ride; N.forms.visible = this.forms !== false && !ride; N.ride(ride); if (!ride) N.place(L, sim.here?.seed || L.seed || 1, big, this.abs.curl);
   }
   // Each room pill leaves the sky a new shape and the floor a new pattern.
   room(sim) { const q = sim.taken.filter(v => v.scopes.includes('room')).at(-1); this.u.R.value = sim.room.radius; const n = (q?.seed || 0) + (sim.floor ? sim.floor.n - 1 : 0), special = { treasure: 2, shop: 1, secret: 3, boss: 2 }[sim.here?.type]; this.u.sides.value = [0, 3, 4, 5, 6, 8][n % 6]; this.u.grid.value = special ?? n % 5; this.setting(sim); }

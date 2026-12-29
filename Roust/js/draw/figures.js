@@ -1,9 +1,9 @@
 // Ronnie, the enemies and the room, all drawn with the same pen.
-import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=11';
-import { PIPE } from '../core/ride.js?v=11';
-import { PATHS } from '../content/acts.js?v=11';
-import { drawBird, hatShape, drawGearItem, drawEgg, SEAT } from './bird.js?v=11';
-import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=11';
+import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=12';
+import { PIPE } from '../core/ride.js?v=12';
+import { PATHS } from '../content/acts.js?v=12';
+import { drawBird, hatShape, drawGearItem, drawEgg, SEAT } from './bird.js?v=12';
+import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=12';
 const S = Math.sin, C = Math.cos, mix = (a, b, t) => a + (b - a) * t, mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], scale = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 // Local frame: x right, y up, z forward. lean tips forward, roll tips sideways.
 export function frame(o, yaw, { lean = 0, roll = 0, sq = 1, y = 0 } = {}) { const fx = -S(yaw), fz = -C(yaw), rx = C(yaw), rz = -S(yaw); return (x, h, f) => { h *= sq; const F = f + h * lean, R = x / Math.sqrt(sq) + h * roll; return [o.x + rx * R + fx * F, o.y + y + h * C(Math.min(1.2, Math.abs(lean) * 0.6)), o.z + rz * R + fz * F]; }; }
@@ -217,11 +217,11 @@ export function drawMoments(pen, sim, t) {
   const R = sim.ride; if (R?.fly) for (let i = 0; i < 9; i++) { const s = R.s + 16 + i * 5 + S(t * 0.4 + i) * 4, f = S(t * 7 + i * 1.3) * 0.7, P = (x, y) => R.on(s, -14 + i * 3.4 + S(t * 0.5 + i * 2) * 2 + x, 7 + S(i * 2.1) * 4 + y), c = scale(WHITE, 0.9); pen.stroke(P(0, 0), P(-1.1, f), 0.12, c); pen.stroke(P(0, 0), P(1.1, f), 0.12, c); } // company
   if (R) for (const q of R.items) { const d = q.s - R.s; if (!q.on || d < -2 || d > 75) continue; if (q.storm) { const g = i => (hash(i + Math.floor(t * 9) + q.s) - 0.5); for (let j = 0; j < 4; j++) { let a = R.on(q.s, q.u + g(j) * 2.6, q.y + 1.6); for (let i = 1; i < 5; i++) { const b = R.on(q.s + g(i * 7 + j) * 1.5, q.u + g(i * 3 + j * 5) * 3.2, q.y + 1.6 - i * 0.65); pen.stroke(a, b, 0.09, i % 2 ? DANGER : WHITE); a = b; } } const m = 16; for (let i = 0; i < m; i++) { const a = i / m * 6.283, b = a + 0.25; pen.stroke(R.on(q.s, q.u + C(a) * 2.3, q.y + 0.8 + S(a) * 2.3), R.on(q.s, q.u + C(b) * 2.3, q.y + 0.8 + S(b) * 2.3), 0.09, DANGER); } } else if (q.ring) { const n = 20, P = Array.from({ length: n }, (_, i) => { const a = i / n * 6.283; if (R.fly) { const k = 3.2 + S(t * 6) * 0.12; return R.on(q.s, q.u + C(a) * k, q.y + 0.8 + S(a) * k); } const g = R.at(q.s), m = PIPE * 0.55, k = 2.3 + S(t * 6) * 0.1; return g.p.map((v, j) => v + g.u[j] * (m + S(a) * k) + g.r[j] * C(a) * k); }); pen.line(P, 0.16, hueTones(46)[0], 0, true); pen.line(P, 0.05, WHITE, 0, true); } else { const p = R.on(q.s, q.u, q.y), c = hueTones(170 + (q.s * 3) % 100); pen.stroke(p, [p[0], p[1] + 0.02, p[2]], 0.42, c[0]); pen.stroke([p[0], p[1] + 0.06, p[2]], [p[0], p[1] + 0.08, p[2]], 0.18, WHITE); } }
 }
-export function drawRoom(pen, sim) {
+export function drawRoom(pen, sim, plain = false) {
   if (sim.ride) return;
   const P = (a, r, y) => [C(a) * r, y, S(a) * r], room = sim.room, looks = sim.taken.filter(q => q.scopes.includes('room')), last = looks.at(-1), seed = (last?.seed || 0) + (sim.floor ? sim.floor.n - 1 : 0), tint = last && last.hue != null ? hueTones(last.hue2) : null, edge = tint ? mixc(WHITE, tint[1], 0.75) : WHITE, top = tint ? scale(tint[2], 0.35) : [0.06, 0.062, 0.072];
   for (const b of room.blocks) drawBlock(pen, b, sim.land.flat ? 'box' : sim.land.style, edge, top, tint);
-  if (!sim.land.flat && sim.land.kind !== 'sea') return; // real land is its own horizon
+  if (plain || !sim.land.flat && sim.land.kind !== 'sea') return; // real land is its own horizon
   // The horizon: peaks, towers, needles, floating stones, arches or nothing much, by the last room pill.
   const kind = seed % 6, n = kind === 1 ? 34 : kind === 2 ? 40 : 26, H = [0.03, 0.031, 0.038], K = [0.055, 0.057, 0.068], ink = tint ? mixc([.62, .63, .67], tint[0], 0.55) : [.62, .63, .67], h_ = i => hash(i * 3.7 + seed);
   for (let i = 0; i < n; i++) { const a = i / n * 6.283, b = (i + 1) / n * 6.283, m = (a + b) / 2, r = 46 + hash(i + seed) * 10;

@@ -1,19 +1,19 @@
 // The rules of the room. No three.js, no DOM: tests drive this through the same
 // intent object the keyboard, pad and touch controls fill in.
-import { WEAPONS } from '../content/weapons.js?v=11';
-import { VERSIONS } from '../content/versions.js?v=11';
-import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=11';
-import { MAX_LEVEL } from '../content/parts.js?v=11';
-import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=11';
-import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=11';
-import { Land, FLAT, PLACES } from './land.js?v=11';
-import { KINDS } from './foes.js?v=11';
-import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=11';
-import { Ride } from './ride.js?v=11';
-import { Flight } from './flight.js?v=11';
-import { makeGear, wear } from '../content/gear.js?v=11';
-import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=11';
-import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=11';
+import { WEAPONS } from '../content/weapons.js?v=12';
+import { VERSIONS } from '../content/versions.js?v=12';
+import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=12';
+import { MAX_LEVEL } from '../content/parts.js?v=12';
+import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=12';
+import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=12';
+import { Land, FLAT, PLACES } from './land.js?v=12';
+import { KINDS } from './foes.js?v=12';
+import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=12';
+import { Ride } from './ride.js?v=12';
+import { Flight } from './flight.js?v=12';
+import { makeGear, wear } from '../content/gear.js?v=12';
+import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=12';
+import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=12';
 
 // Movement carried over from SKLTR, where it was already tuned.
 export const MOVE = { speed: 8.8, sprint: 1.45, accel: 30, airAccel: 7, dashSpeed: 35, dashTime: 0.22, dashCD: 0.8,
@@ -178,6 +178,8 @@ export class Sim {
   // Puts another land under the room you are in: the title's shortcut, and tests.
   tour(kind) { const a = this.here?.arena || this.room; a.blocks = []; this.dress(a, a.seed_ = (a.seed_ || this.seed) + 7, kind, true); this.roomKey++; this.p.x = this.p.z = this.p.y = 0; this.egg = null; }
   // Keeps the way in from every side open, and the middle clear where things are laid out.
+  // A way out is never inside a block: the block goes, not the way.
+  openWays(ways) { const a = this.room, n = a.blocks.length; a.blocks = a.blocks.filter(b => !ways.some(q => Math.hypot(Math.max(0, Math.abs(q.x - b.x) - b.w / 2), Math.max(0, Math.abs(q.z - b.z) - b.d / 2)) < 1.6)); if (a.blocks.length < n) this.roomKey++; }
   clearWays(a, middle) { const R = a.radius; a.blocks = a.blocks.filter(b => { const hit = (x, z, r) => Math.hypot(Math.max(0, Math.abs(x - b.x) - b.w / 2), Math.max(0, Math.abs(z - b.z) - b.d / 2)) < r; return !(middle && hit(0, 0, 8)) && !DIRS.some(([u, v]) => hit(u * (R - 2), v * (R - 2), 4.5)); }); a.pads = a.pads.filter(q => !DIRS.some(([u, v]) => Math.hypot(q.x - u * (R - 3), q.z - v * (R - 3)) < 4)); }
   // Lays pills in a row in front of the player, or around a point.
   lay(scopes, cx = null, cz = null) {
@@ -202,7 +204,7 @@ export class Sim {
     const R = this.here, boss = R.type === 'boss'; R.cleared = true; this.rest(boss); this.pay(boss ? 6 : this.stats.hits === this.hitsAt ? 2 : 1); this.shots = this.shots.filter(s => s.mine); this.emit('clear', { boss });
     if (!boss && this.stats.hits === this.hitsAt && (!this.stats.seeds || rng(R.seed + 21)() < 0.3)) { this.stats.seeds = (this.stats.seeds || 0) + 1; const f = dirOf(this.p.yaw), o = { x: this.p.x * 0.5 - f.x * 5, z: this.p.z * 0.5 - f.z * 5 }; this.pushOut(o, 1.5, 0); R.bloom = o; this.emit('seed', { ...o, y: 0 }); }
     if (boss && this.floor.last) { this.stats.bosses++; this.pills = []; this.exits = R.exits = [{ home: true, x: 0, z: 0, t: 2.5 }]; return; }
-    if (boss) { this.stats.bosses++; this.pills = this.lay(['all', this.p.maxHp > 80 ? 'deal' : 'gun', 'hero']); this.pillWait = 0.7; const p = this.p, f = dirOf(p.yaw), ways = makeExits(rng(this.floor.seed + 41), this.floor.n + 1, this.floor.rooms.some(q => q.found)), l = Math.hypot(p.x, p.z), k = l > 9 ? 9 / l : 1; this.exits = R.exits = ways.map((q, i) => { const s = (i - (ways.length - 1) / 2) * 5.2, o = { ...q, x: p.x * k - f.x * 7 + Math.cos(p.yaw) * s, z: p.z * k - f.z * 7 - Math.sin(p.yaw) * s, t: 1.2, face: p.yaw }; this.pushOut(o, 1.6, 0); return o; }); }
+    if (boss) { this.stats.bosses++; this.pills = this.lay(['all', this.p.maxHp > 80 ? 'deal' : 'gun', 'hero']); this.pillWait = 0.7; const p = this.p, f = dirOf(p.yaw), ways = makeExits(rng(this.floor.seed + 41), this.floor.n + 1, this.floor.rooms.some(q => q.found)), l = Math.hypot(p.x, p.z), k = l > 9 ? 9 / l : 1; this.exits = R.exits = ways.map((q, i) => { const s = (i - (ways.length - 1) / 2) * 5.2, o = { ...q, x: p.x * k - f.x * 7 + Math.cos(p.yaw) * s, z: p.z * k - f.z * 7 - Math.sin(p.yaw) * s, t: 1.2, face: p.yaw }; const l = Math.hypot(o.x, o.z), m = this.room.radius - 1.6; if (l > m) { o.x *= m / l; o.z *= m / l; } return o; }); this.openWays(this.exits); }
     else if (R.reward === 'pill') { const bag = ['hero', 'gun', 'foe', 'room'], r = this.offerRand, a = bag.splice(Math.floor(r() * 2), 1)[0], b = r() < 0.2 ? 'all' : bag[Math.floor(r() * 3)]; this.pills = this.lay([a, b]); this.pillWait = 0.7; }
     else if (R.reward === 'gear') { this.pills = this.lay(['gear']); this.pillWait = 0.4; }
     else if (R.reward === 'heal') { this.pills = this.lay(['heal']); this.pillWait = 0.4; } else { this.pay(3); this.emit('ink'); }
@@ -234,7 +236,7 @@ export class Sim {
     for (const { k, a } of pill.effects) { this.log.push({ k, a }); if (EFFECTS[k].part) { p.parts[k] = Math.min(MAX_LEVEL, this.level(k) + 1); p.tints[k] = pill.hue; if (k === 'body') p.spare = p.parts.body; if (k === 'leftHand') p.ward = 1; } }
     this.remod(); this.fit(old); this.mend(4);
     if (pill.growth) { p.growths.push({ ...pill.growth, hue: pill.hue, seed: pill.seed, born: this.taken.length }); if (p.growths.length > 9) p.growths.shift(); }
-    if (m.layout !== room || m.pads !== pads) { const next = makeRoom(rng(pill.seed), m.radius, m.pads); if (m.layout === room) next.blocks = this.room.blocks, next.pads = next.pads.filter(q => !this.heightAt(q.x, q.z, 1.2)); if (this.map) { this.clearWays(next, this.here.type !== 'fight'); this.here.arena = next; if (m.layout === room) next.land = this.land; else this.dress(next, pill.seed, this.floor.last ? 'flat' : PLACES[pill.seed % PLACES.length], this.here.type === 'fight'); } this.room = next; this.pushOut(p, this.body.r, p.y); }
+    if (m.layout !== room || m.pads !== pads) { const next = makeRoom(rng(pill.seed), m.radius, m.pads); if (m.layout === room) next.blocks = this.room.blocks, next.pads = next.pads.filter(q => !this.heightAt(q.x, q.z, 1.2)); if (this.map) { this.clearWays(next, this.here.type !== 'fight'); this.here.arena = next; if (m.layout === room) next.land = this.land; else this.dress(next, pill.seed, this.floor.last ? 'flat' : PLACES[pill.seed % PLACES.length], this.here.type === 'fight'); } this.room = next; this.openWays([...this.exits, ...[this.here?.bloom, this.here?.door, this.egg?.room === this.here && this.egg].filter(Boolean)]); this.pushOut(p, this.body.r, p.y); }
     this.taken.push(pill); if (pill.scopes.includes('room')) this.roomKey++; this.stats.pills.push(pill.name); this.emit('pill', { pill, x: p.x, y: p.y, z: p.z });
     const F = pill.family; if (F && !this.forms.includes(F) && this.taken.filter(q => q.family === F).length >= FAMILY_SIZE) { this.forms.push(F); this.log.push({ form: F }); this.remod(); this.fit(); this.emit('form', { form: F, hue: pill.hue, x: p.x, y: p.y, z: p.z }); }
     while (this.pals.length < m.pals) this.pals.push({ x: p.x, y: p.y + 2, z: p.z, t: this.pals.length * 0.3 });

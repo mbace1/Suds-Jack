@@ -1,21 +1,22 @@
 // node Roust/tests/lab.mjs — the room's rules, with no browser.
 import assert from 'node:assert/strict';
-import { Sim, emptyIntent, yawOf, MOVE, BODY } from '../js/core/sim.js?v=11';
-import { WEAPONS } from '../js/content/weapons.js?v=11';
-import { VERSIONS } from '../js/content/versions.js?v=11';
-import { PARTS } from '../js/content/parts.js?v=11';
-import { EFFECTS, LIMITS, FAMILIES, CHAMPIONS, baseMods } from '../js/content/effects.js?v=11';
-import { makePill, makeRoom, makeWave, applyEffect } from '../js/core/pills.js?v=11';
-import { ENEMIES, PATTERNS, WAVES } from '../js/content/enemies.js?v=11';
-import { makeGear, gearWords } from '../js/content/gear.js?v=11';
-import { Land, PLACES } from '../js/core/land.js?v=11';
-import { PATHS, GAINS, COSTS, makeExits, exitWords, actOf } from '../js/content/acts.js?v=11';
-import { LANDS } from '../js/core/land.js?v=11';
+import { Sim, emptyIntent, yawOf, MOVE, BODY } from '../js/core/sim.js?v=12';
+import { WEAPONS } from '../js/content/weapons.js?v=12';
+import { VERSIONS } from '../js/content/versions.js?v=12';
+import { PARTS } from '../js/content/parts.js?v=12';
+import { EFFECTS, LIMITS, FAMILIES, CHAMPIONS, baseMods } from '../js/content/effects.js?v=12';
+import { makePill, makeRoom, makeWave, applyEffect } from '../js/core/pills.js?v=12';
+import { ENEMIES, PATTERNS, WAVES } from '../js/content/enemies.js?v=12';
+import { makeGear, gearWords } from '../js/content/gear.js?v=12';
+import { Land, PLACES } from '../js/core/land.js?v=12';
+import { PATHS, GAINS, COSTS, makeExits, exitWords, actOf } from '../js/content/acts.js?v=12';
+import { LANDS } from '../js/core/land.js?v=12';
 import fs from 'node:fs';
-import { notes, mood, HUES, KEYS, THEME, REVERSED } from '../js/core/score.js?v=11';
-import { Ride } from '../js/core/ride.js?v=11';
+import { lookOf } from '../js/draw/abstract.js?v=12';
+import { notes, mood, HUES, KEYS, THEME, REVERSED } from '../js/core/score.js?v=12';
+import { Ride } from '../js/core/ride.js?v=12';
 import { bot, mapBot } from './bot.mjs';
-import { makeFloor, neighbour } from '../js/core/floor.js?v=11';
+import { makeFloor, neighbour } from '../js/core/floor.js?v=12';
 const DT = 1 / 120; let n = 0, seen_ = 0; const arg = process.argv[2] || '', part = /^(\d+)\/(\d+)$/.exec(arg), test = (name, f) => { const i = seen_++; if (part ? i % part[2] != part[1] % part[2] : arg && !name.includes(arg)) return; f(); n++; console.log('ok  ' + name); }; // `lab.mjs 1/3` runs a third of it, `lab.mjs island` what is named so
 const run = (s, sec, over = {}) => { for (let t = 0; t < sec; t += DT) s.step(DT, { ...emptyIntent(), ...(typeof over === 'function' ? over(t) : over) }); };
 const empty = v => { const s = new Sim(v, { waves: [[]] }); s.waveT = 1e9; return s; };          // a room with no waves
@@ -66,6 +67,8 @@ test('gates stay shut in a fight, open after it, and lead to the matching side',
 test('a shop charges, refuses the poor, and keeps the rest', () => { const s = new Sim('simple', { seed: 3, map: true }); s.enter(s.floor.rooms.find(q => q.type === 'shop'), 0); assert.equal(s.pills.length, 6); s.pillWait = 0; const q = s.pills[0]; s.p.x = q.x; s.p.z = q.z; s.ink = q.price - 1; s.step(DT, emptyIntent()); assert.equal(s.taken.length, 0); s.ink = q.price; s.step(DT, emptyIntent()); assert.equal(s.taken.length, 1); assert.equal(s.ink, 0); assert.equal(s.pills.length, 5); });
 test('the hidden room opens to a dash and nothing else', () => { const s = new Sim('simple', { seed: 5, map: true }), h = s.floor.rooms.find(q => q.type === 'secret'), n = s.floor.rooms.find(q => q !== h && [0, 1, 2, 3].some(i => neighbour(s.floor, q, i) === h)); n.waves = 0; s.enter(n, null); n.cleared = true; n.items = s.pills = []; const g = s.gates.find(q => q.to === h); assert.ok(g.hidden && !g.open); s.p.x = g.x * 0.97; s.p.z = g.z * 0.97; run(s, 0.2); assert.ok(!h.found); s.step(DT, { ...emptyIntent(), yaw: yawOf(g.x, g.z), dash: true }); run(s, 0.1); assert.ok(h.found); });
 test('a boss loses a fifth to a finish, calls for help at half, and floors differ', () => { const s = empty('simple'), e = opened(s, 'boss', 0, -5); run(s, 0.4, t => ({ dash: t === 0 })); assert.ok(e.alive && e.hp < e.d.hp && e.hp > e.d.hp * 0.7); e.hp = e.d.hp * 0.4; s.nextMove(e); assert.ok(s.enemies.length > 1); const r = seeded(2), kinds = new Set(); for (let i = 0; i < 40; i++) { const q = empty('simple'); q.floor = { seed: Math.floor(r() * 1e6) }; kinds.add(q.spawn('boss', 0, -9).moves.map(m => (m.patterns || [m.kind])[0]).join()); } assert.ok(kinds.size > 20, String(kinds.size)); });
+test('a block never stands on a way out', () => { const s = new Sim('simple', { seed: 18, map: true }), q = { x: 4, z: 0 }; s.room.blocks = [{ x: 4, z: 0.4, w: 3.6, d: 3.6, h: 2, h0: 2, ph: 0 }, { x: -9, z: 0, w: 2, d: 2, h: 2, h0: 2, ph: 0 }]; const k = s.roomKey; s.openWays([q]); assert.equal(s.room.blocks.length, 1); assert.ok(s.roomKey > k); s.p.x = 4; s.p.z = 0; assert.equal(s.heightAt(4, 0), 0); let rebuilt = 0; for (let i = 0; i < 60; i++) { const r = s.room; s.exits = [{ x: 14, z: 3, t: 9 }, { x: 6, z: -12, t: 9 }]; s.m.layout = -1; s.take({ ...makePill(seeded(i), s.m, undefined, 'room'), seed: i * 31 }); rebuilt += s.room !== r; for (const e of s.exits) assert.equal(s.heightAt(e.x, e.z), 0, `pill ${i}`); } assert.ok(rebuilt > 30, `rebuilt ${rebuilt}`); });
+test('the look of a room comes from its seed, rides and wonders stay whole, and it never bends the fighting ground', () => { const land = { kind: 'flat', index: 0 }, all = new Set(); for (let i = 1; i < 300; i++) { const a = lookOf(land, i); assert.deepEqual(a, lookOf(land, i)); all.add(JSON.stringify([a.curl > 0, a.pattern, a.sky, a.tint, a.bands])); } assert.ok(all.size > 60, `${all.size} looks`); assert.equal(lookOf(land, 5, true).curl, 0); for (let i = 0; i < 40; i++) assert.ok(makeRoom(seeded(i), 32, 0).radius <= 36); });
 test('a bot can walk two whole floors from any seed', () => { for (let i = 1; i <= 8; i++) { const s = mapBot(['simple', 'timed', 'mixed'][i % 3], i * 3, 1, 800, 2, true); assert.equal(s.floor.n, 3, `seed ${i * 3} stopped on floor ${s.floor.n} in a ${s.here.type} room after ${s.time.toFixed(0)} s with ${s.enemies.map(e => e.type)}`); } });
 test('land: always finite, gentle at the gates, and the same for the same seed', () => { const r = seeded(4); for (const k of PLACES) for (let i = 0; i < 6; i++) { const seed = Math.floor(r() * 1e6), a = new Land(k, seed, 25), b = new Land(k, seed, 25); for (let j = 0; j < 400; j++) { const x = (r() - 0.5) * 300, z = (r() - 0.5) * 300, h = a.at(x, z); assert.ok(Number.isFinite(h)); assert.equal(h, b.at(x, z)); } for (const [u, v] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const d = Math.abs(a.at(u * 24, v * 24) - a.at(u * 22, v * 22)); assert.ok(d < 3.2, `${k} has a cliff at a gate: ${d}`); } } });
 test('on hills an aimed shot still lands, and a jump is still a jump', () => { for (const k of ['crater', 'dunes', 'canyon', 'summit']) { const s = empty('simple'); s.room.land = new Land(k, 5, 25); const e = s.spawn('spitter', 3, -9); e.state = 'move'; e.wait = 1e9; const c = s.cameraRay(0, 0), dy = e.d.h * 0.5 + s.ground(e.x, e.z) - s.ground(0, 0) - c.y, yaw = yawOf(e.x - c.x, e.z - c.z), pitch = Math.atan2(dy, Math.hypot(e.x - c.x, e.z - c.z)), hp = e.hp; run(s, 0.8, () => ({ fire: true, yaw, pitch })); assert.ok(e.hp < hp || !e.alive, k); let top = 0; const q = empty('simple'); q.room.land = s.room.land; run(q, 1.6, t => { top = Math.max(top, q.p.y); return { jump: t === 0 }; }); assert.ok(top > 1 && q.p.y === 0, `${k} ${top}`); } });

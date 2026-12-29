@@ -29,8 +29,14 @@ Object.assign(LANDS, {
   ribs: { style: 'ruin', cover: 0, motes: 3, form: 1, h: c => { const u = c.x * Math.cos(c.a) + c.z * Math.sin(c.a), v = c.z * Math.cos(c.a) - c.x * Math.sin(c.a), k = Math.abs(Math.cos(u * 0.27)) ** 9, side = Math.abs(v); return k * (step(4, 20, side) * 2.1 + step(c.R, c.R + 24, side) * 17) + c.n(c.x / 14, c.z / 14) * 1.1 + step(3, 0, side) * 0.7; } },
   // The top of an island: past the edge there is nothing at all, only sky above and below.
   isles: { style: 'rock', cover: 0.3, motes: 5, form: 3, h: c => { const w = c.n(c.x / 5, c.z / 5) * 3.4 + 0.6, e = c.r - c.R - w; return (c.n(c.x / 10, c.z / 10) * 1.5 + c.n(c.x / 4 + 5, c.z / 4) * 0.3) * step(3, 9, c.r) - step(0, 3.4, e) * 60; } },
+  // Paper folded along straight creases.
+  folds: { style: 'box', cover: 0, motes: 0, form: 3, h: c => { const u = c.x * Math.cos(c.a) + c.z * Math.sin(c.a), v = c.z * Math.cos(c.a) - c.x * Math.sin(c.a), tri = q => Math.abs(q - 2 * Math.floor(q / 2) - 1), k = mix(1, 5.5, step(c.R, c.R + 34, c.r)); return (tri(u / 8 + tri(v / 11) * 0.8) * 2.3 + tri(v / 15 + c.q) * 1.1) * k; } },
+  // Two arms turning round the middle, low where you fight and tall behind.
+  spiral: { style: 'crystal', cover: 0.12, motes: 5, form: 3, h: c => { const w = 0.5 + 0.5 * Math.sin(Math.atan2(c.z, c.x) * 2 + c.r * 0.26 + c.a); return step(3, 11, c.r) * (w ** 1.5 * 2.4 + step(c.R, c.R + 30, c.r) * w ** 2.5 * 20); } },
+  // A square bowl of low steps, and square towers beyond it.
+  steps: { style: 'box', cover: 0, motes: 0, form: 3, h: c => { const u = Math.abs(c.x * Math.cos(c.a) + c.z * Math.sin(c.a)), v = Math.abs(c.z * Math.cos(c.a) - c.x * Math.sin(c.a)), m = Math.max(u, v), f = Math.floor(m / 4.5), i = Math.floor(u / 7), j = Math.floor(v / 7), q = c.n(i * 3.7 + 0.5, j * 5.3 + 0.5); return (f + step(0.72, 1, m / 4.5 - f)) * 0.62 + step(c.R + 2, c.R + 8, c.r) * Math.round(q * 9) * 2.3; } },
 });
-export const PLACES = ['dunes', 'hills', 'crater', 'summit', 'canyon', 'terraces', 'sea', 'flat', 'columns', 'swell', 'spires', 'ribs', 'isles'];
+export const PLACES = ['dunes', 'hills', 'crater', 'summit', 'canyon', 'terraces', 'sea', 'flat', 'columns', 'swell', 'spires', 'ribs', 'isles', 'folds', 'spiral', 'steps'];
 export class Land {
   constructor(kind, seed, R) {
     this.kind = kind; this.seed = seed; this.R = R; Object.assign(this, LANDS[kind]); this.flat = !this.h; this.index = Object.keys(LANDS).indexOf(kind); this.grid = null; if (this.flat) return;

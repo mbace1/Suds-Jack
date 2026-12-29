@@ -1,22 +1,22 @@
 // The combat lab: one room, one enemy script, three combat versions, and a report.
 import * as THREE from 'three';
-import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=11';
-import { VERSIONS } from './content/versions.js?v=11';
-import { WEAPONS } from './content/weapons.js?v=11';
-import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=11';
-import { makePill } from './core/pills.js?v=11';
-import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=11';
-import { drawBird, drawLoose } from './draw/bird.js?v=11';
-import { PATHS, exitWords } from './content/acts.js?v=11';
-import { gearWords } from './content/gear.js?v=11';
-import { Stage } from './draw/stage.js?v=11';
-import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=11';
-import { Ink, CHOICE } from './draw/ink.js?v=11';
-import { drawLoft } from './draw/loft.js?v=11';
-import { Input } from './input.js?v=11';
-import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=11';
+import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=12';
+import { VERSIONS } from './content/versions.js?v=12';
+import { WEAPONS } from './content/weapons.js?v=12';
+import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=12';
+import { makePill } from './core/pills.js?v=12';
+import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=12';
+import { drawBird, drawLoose } from './draw/bird.js?v=12';
+import { PATHS, exitWords } from './content/acts.js?v=12';
+import { gearWords } from './content/gear.js?v=12';
+import { Stage } from './draw/stage.js?v=12';
+import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=12';
+import { Ink, CHOICE } from './draw/ink.js?v=12';
+import { drawLoft } from './draw/loft.js?v=12';
+import { Input } from './input.js?v=12';
+import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=12';
 
-export const BUILD = 'combat lab 11';
+export const BUILD = 'combat lab 12';
 const $ = id => document.getElementById(id), STEP = 1 / 120;
 let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -26,7 +26,7 @@ const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, 
 const room = new Pen(scene, 1400, 900), pen = new Pen(scene, 7000, 7000), stage = new Stage(renderer, scene, calm, PHONE); let roomOf = null, roomKey = -1;
 const ink = new Ink(renderer, scene, stage); // the 2.0 look, on by Settings or ?look=2
 // Redrawn only when a pill changed the room, or while its blocks move.
-function syncRoom() { if (roomOf === sim && roomKey === sim.roomKey && !sim.m.piston) return; if (roomOf !== sim || roomKey !== sim.roomKey) stage.room(sim); roomOf = sim; roomKey = sim.roomKey; const flat = sim.land.flat && !sim.ride; for (const q of [room, pen]) q.meshes[0].visible = q.meshes[1].visible = flat; shared.bend.value = flat || sim.ride ? 0 : 1; room.begin(); drawRoom(room, sim); room.end(); }
+function syncRoom() { if (roomOf === sim && roomKey === sim.roomKey && !sim.m.piston) return; if (roomOf !== sim || roomKey !== sim.roomKey) stage.room(sim); roomOf = sim; roomKey = sim.roomKey; const flat = sim.land.flat && !sim.ride; for (const q of [room, pen]) q.meshes[0].visible = q.meshes[1].visible = flat; shared.bend.value = flat || sim.ride ? 0 : 1; room.begin(); drawRoom(room, sim, ink.on); room.end(); }
 const input = new Input(canvas, document.querySelectorAll('#pads button'));
 
 // ---- reports, kept on this device ----
@@ -40,7 +40,7 @@ function applyOpt() { input.sens = OPT.look; input.invert = OPT.flip; sound.vol 
 let from = 'menu'; function options() { from = mode === 'pause' ? 'pause' : 'menu'; applyOpt(); show('opts'); }
 const share = r => { const n = r.meleeKills + r.gunKills + (r.pillKills || 0); return n ? r.meleeKills / n : 0; }, mine = id => store.runs.filter(r => r.version === id && r.build === BUILD);
 
-const stageSim = () => { const s = new Sim('simple', { waves: [[]] }); s.waveT = 1e9; s.room.blocks = []; s.dress(s.room, 11, ['hills', 'dunes', 'swell', 'terraces', 'isles'][Math.floor(Math.random() * 5)]); s.here ||= null; s.roomKey++; return s; };
+const stageSim = () => { const s = new Sim('simple', { waves: [[]] }); s.waveT = 1e9; s.room.blocks = []; s.dress(s.room, 11, ['hills', 'dunes', 'swell', 'terraces', 'isles', 'folds', 'spiral', 'steps'][Math.floor(Math.random() * 8)]); s.here ||= null; s.roomKey++; return s; };
 let sim = stageSim(), mode = 'menu', current = null, acc = 0, freeze = 0, last = 0, t = 0, shake = 0, fx = [], amp = 0, quality = 1, slowFrames = 0, hurt = 0, glide = 0, demo = -1, again = false, message = 0;
 sim.waveT = 1e9;
 
