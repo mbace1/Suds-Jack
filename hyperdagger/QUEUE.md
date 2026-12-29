@@ -118,6 +118,15 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 
 ## In progress
 
+### HD-036 — 2.0 tests run by themselves
+
+- status: In progress
+- size: S
+- blocked-by: —
+- design: COMPLETE_GAME.md, "Finished means" line 15
+
+Every 2.0 gate runs on GitHub when 2.0 or a file it loads changes, in five groups side by side. `two/test/all.mjs` holds the groups and fails if a test is in none. The live v64 game's own gates are not part of this.
+
 ### HD-014 — Season 3 trucks become floating landspeeders
 
 - status: In progress (#598, #599, #600, #602, #603, #607, #613)

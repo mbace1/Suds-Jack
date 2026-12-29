@@ -56,6 +56,7 @@ jobs:
       hub: ${{ steps.lanes.outputs.hub }}
       concrete: ${{ steps.lanes.outputs.concrete }}
       turf: ${{ steps.lanes.outputs.turf }}
+      hyperdagger_two: ${{ steps.lanes.outputs.hyperdagger_two }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -105,6 +106,9 @@ jobs:
           lane toko_move '^toko-move/'
           lane concrete  '^concrete/'
           lane turf      '^turf/'
+          # Hyper Dagger 2.0, and the few files outside its folder that it loads.
+          # The live game next to it has gates of its own, which are not here yet.
+          lane hyperdagger_two '^hyperdagger/two/|^hyperdagger/scripts/world-board\.gs$|^hyperdagger/js/(audio|input|tuning)\.js$|^toko/js/(signature|glitch|master|palette|surface|util)\.js$'
           # The hub gate proves every cabinet's LINK resolves and every game
           # carries the home button, so a game's own entry page is in its lane —
           # but the rest of a game's folder is not, which is the whole point.
@@ -704,3 +708,29 @@ jobs:
           NODE_PATH=$(npm root -g) node turf/tools/spritekit/verify.cjs \
             $(find turf/art-src/sprites/cast -mindepth 2 -type d \
               \( -name front -o -name rear -o -name front12 -o -name rear12 \) | sort)
+
+  hyperdagger-two:
+    name: hyper dagger 2.0 · ${{ matrix.group }}
+    needs: changes
+    if: needs.changes.outputs.hyperdagger_two == 'true'
+    runs-on: ubuntu-24.04   # pinned: ubuntu-latest became 26.04, which the pinned Playwright cannot install chromium on
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false        # one red group should not hide what the others say
+      matrix:
+        group: [rules, road, page1, page2, page3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: install chromium
+        if: startsWith(matrix.group, 'page')
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install chromium
+      # The groups live in all.mjs, which fails when a test is in none of them.
+      - name: play it
+        run: node hyperdagger/two/test/all.mjs ${{ matrix.group }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/node_modules
