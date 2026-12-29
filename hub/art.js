@@ -837,6 +837,26 @@ export const ART = {
     g.disc(59, H - 30, 8, a);
   },
 
+  // Toko Slime: the big lime cube in the tiled pool, its heart showing, half sawn through
+  bathhouse(g, a) {
+    for (let y = 0; y < 26; y++) g.p(0, y, W, 1, mix('#4a413c', '#2f2a2a', y / 26));
+    for (const x of [4, 30, 82, 108]) { g.p(x, 0, 17, 20, '#e9e4d8'); g.p(x + 8, 0, 1, 20, '#6b625a'); g.p(x, 9, 17, 1, '#6b625a'); }
+    g.p(0, 24, W, 3, '#efe7d6'); for (let x = 0; x < W; x += 3) { g.p(x, 27, 3, 2, ['#1f3f47', '#d9743c', '#2f6670', '#e8d9b8'][(x * 7 / 3 | 0) % 4]); g.p(x, 29, 3, 2, ['#2f6670', '#1f3f47', '#e8d9b8', '#1f3f47'][(x * 5 / 3 | 0) % 4]); }
+    for (let y = 31; y < H; y++) g.p(0, y, W, 1, mix('#4f8c8d', '#79b3ae', (y - 31) / 41));
+    for (let i = -9; i <= 9; i++) g.line(64 + i * 8, 31, 64 + i * 17, H, '#35686c'); for (const y of [36, 43, 52, 63]) g.p(0, y, W, 1, '#35686c');
+    // the light it lets through, on the floor
+    for (let y = 52; y < 66; y++) { const w = 34 - Math.abs(y - 58) * 2; g.p(76 - w * .3, y, w + 14, 1, mix(a, '#2f7d5c', .45)); } for (const [x, y] of [[92, 56], [98, 59], [88, 61], [104, 57], [96, 63]]) g.p(x, y, 4, 1, '#c8ff8a');
+    // the body: side, face, top; the cut along the waist, open on the right
+    for (let y = 0; y < 44; y++) { const cut = y > 23 && y < 29, sag = y > 28 ? 2 : 0; if (!cut) { g.p(38 + sag, 13 + y, 10, 1, mix('#2f8f34', '#1d6a2c', y / 44)); g.p(48 + sag, 13 + y, 38, 1, mix('#8cf060', '#3fae38', y / 44)); } else { const w = 12 - (y - 23) * 1.5; g.p(38, 13 + y, 10 + w, 1, '#2f8f34'); } }
+    for (let i = 0; i < 6; i++) g.p(38 + i * 1.7, 12 - i, 47 + i * .4, 1, mix('#b8ff8c', '#7ee05a', i / 6)); g.p(50, 14, 34, 1, '#e4ffcc'); g.p(49, 16, 1, 18, '#d2ffb0');
+    for (const x of [64, 72, 80]) { g.p(x, 36, 1, 6, '#b8ff8c'); g.p(x - 1, 41, 3, 1, '#7ee05a'); } for (const [x, y] of [[90, 39], [95, 43], [92, 47]]) { g.disc(x, y, 2, a); g.p(x - 1, y - 1, 1, 1, '#f0ffe0'); }
+    g.disc(65, 49, 5, '#c9e84a'); g.disc(64, 48, 3, '#f4ff9c');
+    // eyes, not happy about it
+    for (const [x, y] of [[57, 24], [75, 23]]) { g.disc(x, y, 5, '#ffffff'); g.disc(x - 1, y + 2, 2, '#14181b'); g.p(x + 2, y - 3, 2, 1, '#dfe8e4'); }
+    // you, and what you are saying
+    g.disc(20, 58, 6, '#c9c4ba'); g.disc(19, 57, 5, '#ffffff'); g.p(21, 55, 1, 3, '#14181b'); g.p(24, 55, 1, 3, '#14181b'); for (const [x, y] of [[29, 53], [36, 48], [43, 43]]) { g.p(x, y, 4, 2, '#ffffff'); g.p(x - 2, y + 2, 2, 1, '#cfe8e4'); }
+  },
+
   // The Game of Life 2.0: a dark room, an open door, and all of it out there
   threshold(g, a) {
     for (let y = 0; y < H; y++) g.p(0, y, W, 1, mix('#0d0f1a', '#1a1626', y / H));
