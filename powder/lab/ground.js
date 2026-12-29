@@ -285,7 +285,7 @@ vec3 mirrored(vec3 P, vec3 R, float sky) {
   vec3 c;
   if (hit) {
     float e = 0.4 + t * 0.01; vec3 n = -normalize(vec3(wallD(Q + vec3(e, 0.0, 0.0)) - d, wallD(Q + vec3(0.0, e, 0.0)) - d, wallD(Q + vec3(0.0, 0.0, e)) - d) + 1e-5); n = -n; 
-    c = (gate > 0.0 ? vec3(0.62, 0.56, 0.46) : stone(Q)) * (uSunCol * max(dot(n, uSun), 0.0) * beam(Q + n * 1.2) + mix(uBounce, uSkyCol, n.y * 0.5 + 0.5) * 0.8 + uSunCol * 0.10); if (gate == 1.0) c += vec3(0.25, 1.5, 1.5) * (0.8 + uDusk); else if (gate == 4.0) c += vec3(2.2, 0.9, 0.2) * (0.8 + uDusk); c = hazed(c, Q, -R, t);
+    c = (gate > 0.0 ? vec3(0.62, 0.56, 0.46) : stone(Q)) * (uSunCol * max(dot(n, uSun), 0.0) * beam(Q + n * 1.2) + mix(uBounce, uSkyCol, n.y * 0.5 + 0.5) * 0.8 + uSunCol * 0.10); if (gate == 1.0) c += vec3(0.25, 1.5, 1.5) * (1.6 + uDusk); else if (gate == 4.0) c += vec3(2.2, 0.9, 0.2) * (1.6 + uDusk); c = hazed(c, Q, -R, t);
   } else { float h = max(R.y, 0.0); c = mix(airAt(R), uSkyCol * 1.3, smoothstep(0.05, 0.75, h)); c += uFogSun * (0.5 * pow(max(dot(R, uSun), 0.0), 40.0) + 14.0 * smoothstep(0.9985, 0.9997, dot(R, uSun))); t = 320.0; }
   // the lamps along the walls hang in it too, and the sleds and their fire
   if (uDusk > 0.02) for (int i = -1; i < 6; i++) { float zc = (floor(P.z / 16.0) + float(R.z < 0.0 ? -i : i)) * 16.0 + 8.0; vec4 k = track(zc, 0); for (int s = -1; s < 2; s += 2) { vec3 l = vec3(k.x + float(s) * k.y * 0.98, 1.6, zc) - P; float al = dot(l, R); if (al < 0.0) continue; float q = length(l - R * al) / (0.16 + al * 0.012); c += (s < 0 ? vec3(0.10, 0.85, 0.80) : vec3(1.0, 0.42, 0.10)) * exp(-q * q) * 5.0 * uDusk; } }
@@ -299,8 +299,8 @@ float vein(vec2 p) { vec2 i = floor(p), f = p - i; float a = 9.0, b = 9.0; for (
 vec4 ice(vec3 P, vec3 V, float dist, float deep, vec2 light, vec4 rip, float snow) {
   float dust = patch2(P.xz * vec2(0.11, 0.05)) * 0.6 + patch2(P.xz * vec2(0.45, 0.16) + 9.0) * 0.3 + 0.12 * rip.b, cover = smoothstep(0.70, 0.98, dust + 0.5 * exp(-deep * 45.0) + snow * 20.0);
   vec2 wp = P.xz + 5.0 * vec2(patch2(P.xz * 0.16), patch2(P.zx * 0.16 + 3.0)) + 0.9 * vec2(patch2(P.xz * 0.9), patch2(P.zx * 0.9)); float px = dist * 0.002, cr = smoothstep(0.035 + px, 0.0, vein(wp * vec2(0.13, 0.08))) * smoothstep(0.25, 0.65, patch2(P.xz * 0.07 + 20.0)) * 0.8 + smoothstep(0.03 + px * 2.0, 0.0, vein(wp * 0.5 + 4.0)) * 0.3 * smoothstep(0.45, 0.8, patch2(P.xz * 0.11 + 50.0)); cr *= 1.0 - smoothstep(60.0, 160.0, dist);
-  vec3 N = normalize(vec3((rip.r - 0.5) * 0.035, 1.0, (rip.g - 0.5) * 0.035)), R = reflect(-V, N); R.y = abs(R.y) + 0.002;
-  float sun = light.x * shipShade(P), f = 1.0 - clamp(dot(N, V), 0.0, 1.0); f *= f; f = 0.05 + 0.95 * f * f;
+  float still = 0.022 / (1.0 + dist * 0.12); vec3 N = normalize(vec3((rip.r - 0.5) * still + 0.004 * (patch2(P.xz * 0.35) - 0.5), 1.0, (rip.g - 0.5) * still + 0.004 * (patch2(P.zx * 0.35 + 7.0) - 0.5))), R = reflect(-V, N); R.y = abs(R.y) + 0.002;
+  float sun = light.x * shipShade(P), f = 1.0 - clamp(dot(N, V), 0.0, 1.0); f = 0.10 + 0.90 * f * f * sqrt(f);
   vec3 body = mix(vec3(0.16, 0.27, 0.32), vec3(0.012, 0.035, 0.055), smoothstep(0.0, 0.35, deep)); body = mix(body, vec3(0.42, 0.52, 0.56), cr * 0.6);
   vec3 c = body * (uSunCol * max(uSun.y, 0.0) * sun + mix(uBounce, uSkyCol, 0.9) * light.y + uSunCol * gGlow + lamps(P, N) + heads(P, N));
   vec3 H = normalize(V + uSun); c += uSunCol * sun * pow(max(dot(N, H), 0.0), 420.0) * 9.0;
