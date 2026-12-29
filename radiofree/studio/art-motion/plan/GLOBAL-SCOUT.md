@@ -2481,3 +2481,8 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **xAI drops its case against Colorado's AI law** (18 Dec, Bloomberg Law, summary). Background only.
 - **Four states v. nine AI developers:** no ruling and no filed answers found. Tomorrow, 30 Dec, is the unconfirmed date for the answers.
 - **Oracle's lender, Marana, Vineland, Pentagon AI, memory prices:** nothing dated 28-29 Dec found.
+
+## 29 Dec 2026, 17:16 check (search summaries only)
+- **Nothing new dated 29 Dec** on the watch list: AI money, town NDAs, Pentagon AI, memory prices, whistleblowers, new suits.
+- **Four states v. nine AI developers:** still no ruling, no hearing date and no filed answers found. Tomorrow is the unconfirmed date.
+- **Background, first logged today:** the Pentagon's own AI site GenAI.mil is said to hold more than 600,000 AI agents built by staff in its first year (The Defense Post, 12 Dec, UNREAD).
