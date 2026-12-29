@@ -17,7 +17,7 @@ export const PLACES = {
 const WALK = at(519, 468);
 const CROP = { '916': [224, 0, 576, 1024], '169': [0, 200, 1024, 576] };
 // where the person stands too far to the right for the middle of the picture, a phone's cut starts further in (tools/cut_places.py SLIDE)
-const SLIDE = { rautatientori: 340, ruoholahti: 400 }, ASIDE = { ruoholahti: 180 };
+const SLIDE = { rautatientori: 340, ruoholahti: 400, kalasatama: 70 }, ASIDE = { ruoholahti: 180, kalasatama: -88 };
 const part = (p, fmt, dx = 0, dy = 0, id = '') => { const [x0, y, w, h] = CROP[fmt], x = fmt === '916' ? SLIDE[id] ?? x0 : x0; return [+((p.x + dx - x) / w).toFixed(3), +((p.y + dy - y) / h).toFixed(3)]; };
 let on = ON;
 export const showPlaces = v => { on = v; };

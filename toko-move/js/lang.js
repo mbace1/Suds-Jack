@@ -807,6 +807,7 @@ const PATTERNS = [
   [/^(Three|Four|Five) boxes before (\d\d):(\d\d)\. (Two|Three) (strikes|late drops) and it is over\.$/, (m, n, h, mm, k, w) => `${NUM[n]} laatikkoa ennen kello ${Number(h)}.${mm}. ${MISS[k]} ${w === 'strikes' ? 'virhettä' : 'myöhästymistä'}, ja se on siinä.`],
   [/^(Three|Four|Five) boxes before (\d\d):(\d\d)\. (Two|Three) (strikes|late drops) and it is over\. Each box has less time than the last\.$/, (m, n, h, mm, k, w) => `${NUM[n]} laatikkoa ennen kello ${Number(h)}.${mm}. ${MISS[k]} ${w === 'strikes' ? 'virhettä' : 'myöhästymistä'}, ja se on siinä. Joka laatikossa on vähemmän aikaa kuin edellisessä.`],
   [/^(Three|Four|Five) boxes before (\d\d):(\d\d)\.$/, (m, n, h, mm) => `${NUM[n]} laatikkoa ennen kello ${Number(h)}.${mm}.`],
+  [/^(\d+) boxes: (★+)$/, (m, n, st) => `${n} laatikkoa: ${st}`],
   [/^Boxes keep coming until (\d\d):(\d\d)\. (Two|Three) late ones and it is over\. Stars at (\d+), (\d+), (\d+) boxes\.$/, (m, h, mm, k, a, b, c) => `Laatikoita tulee kello ${Number(h)}.${mm} asti. ${MISS[k]} myöhästymistä, ja se on siinä. Tähdet: ${a}, ${b} ja ${c} laatikkoa.`],
   // v4.1: one line, one number
   [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\. (Two|Three) (strikes|late drops) and it is over\.$/, (m, n, h, mm, k, w) => `${NUM[n]} toimitusta ennen kello ${Number(h)}.${mm}. ${MISS[k]} ${w === 'strikes' ? 'virhettä' : 'myöhästymistä'}, ja se on siinä.`],

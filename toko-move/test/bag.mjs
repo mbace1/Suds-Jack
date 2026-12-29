@@ -56,7 +56,7 @@ ok(B.total(B.pays(s0(['shoes', 'twin']), walk)) === 16 && B.lineOf('dog', ['shoe
   ok(Math.max(...open.map(p => p.mid)) <= Math.min(...open.map(p => p.mid)) * 1.45, `and the colours are still near each other (${open.map(p => `€${p.mid}`).join(', ')})`); }
 
 // ── what does not carry one ──
-ok([R.LONG, { ...R.BY_ID.medium, id: 'daily' }].every(r => { const s = J.newRun(net, R.withKit(r), 5, { memory: { runs: 5 } }); return !s.boss && J.card(net, s).kind !== 'bag'; }), 'the long shift and the daily carry no bag');
+ok([{ ...R.BY_ID.medium, id: 'other' }].every(r => { const s = J.newRun(net, R.withKit(r), 5, { memory: { runs: 5 } }); return !s.boss && J.card(net, s).kind !== 'bag'; }), 'a run that does not ask for a bag has none');
 
 // ── the save ──
 { const st = mem(); let k = B.keepRun({ done: false, boss: 'swan', beat: false }, st); ok(!k.opened.length && k.open === 0, 'a lost run opens nothing');

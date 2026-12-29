@@ -1,7 +1,7 @@
 // Toko Move v2.12.2 runtime — clean HSL core + transfer hubs + walking/interception + two-job carry.
 // first, so every word the modules below draw passes through it (v2.66)
-import {tr} from './lang.js?v=41';
-import './core-v212.js?v=131';
+import {tr} from './lang.js?v=42';
+import './core-v212.js?v=132';
 import './route-choice.js?v=28';
 import {LiveNetwork,HEADWAY_MIN,MODE_KMH} from './live-network.js?v=17';
 import {hidden as fogHides} from './weather.js?v=1';
@@ -28,7 +28,7 @@ import {ShiftLog} from './shiftlog.js?v=4';
 import {Trails} from './trails.js?v=2';
 import {mountHubTactics} from './hub-tactics-v212.js?v=7';
 import {mountSkillMoments} from './moments-v212.js?v=2';
-import {mountJuice} from './juice.js?v=42';
+import {mountJuice} from './juice.js?v=43';
 import {mountAudio} from './audio.js?v=5';
 import {mountTestCard} from './testcard.js?v=3';
 import {mountRecovery} from './recovery-v212.js?v=3';

@@ -11,8 +11,8 @@ import glob, os, sys
 import numpy as np
 from PIL import Image
 src, game = sys.argv[1:3]; sub = sys.argv[3] if len(sys.argv) > 3 else ''
-# the person stands too far to the right for the middle of these two (js/places.js SLIDE)
-SLIDE = {'rautatientori': 340, 'ruoholahti': 400}
+# the person stands too far to the right for the middle of these (js/places.js SLIDE)
+SLIDE = {'rautatientori': 340, 'ruoholahti': 400, 'kalasatama': 70}
 def clean(im, day, cx, cy):
     n, d = np.asarray(im).astype(float), np.asarray(day).astype(float); H, W = n.shape[:2]
     # the disc in the day's picture: its middle, and where the white ring ends (the middle value over every angle)

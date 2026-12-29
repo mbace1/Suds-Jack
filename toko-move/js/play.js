@@ -26,19 +26,19 @@
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
 import { rumble } from '../../hub/rumble.js?v=1';
-import { tr, LANG } from './lang.js?v=41';
-import * as J from './journey.js?v=33';
+import { tr, LANG } from './lang.js?v=42';
+import * as J from './journey.js?v=34';
 import * as App from './app.js?v=11';
-import * as Runs from './runs.js?v=22';
+import * as Runs from './runs.js?v=23';
 import { HopBoard, lerpCam } from './hopboard.js?v=11';
-import * as Street from './street.js?v=15';
+import * as Street from './street.js?v=16';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=17';
+import { drawLine, drawPicture } from './shiftline.js?v=18';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
@@ -47,8 +47,8 @@ import { TRAMS } from './cards.js?v=10';
 import { mountAudio } from './audio.js?v=5';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
-import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
-import * as Road from './road.js?v=13';
+import { MISSIONS, PERKS, STRIKES, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
+import * as Road from './road.js?v=14';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ANSWER, BEFORE_NAME, beforeLine, toldBefore } from './before.js?v=1';
@@ -58,14 +58,14 @@ import * as Stops from './stops.js?v=1';
 import * as Life from './life.js?v=1';
 import { RULES as SKY, ruleOf } from './sky.js?v=1';
 import { buildGraph, walkPath, withTrams } from './walkpath.js?v=2';
-import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=10';
-import { boxPicture, BOX_OF } from './box-art.js?v=8';
+import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=11';
+import { boxPicture, BOX_OF } from './box-art.js?v=9';
 import * as Bag from './bag.js?v=2';
 import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
 import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=6';
 import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=6';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=24';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=25';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
 export const BUILD_VERSION = '6.16';
@@ -354,7 +354,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .app .evSub :is(.ok,.pays),.app .evGhost .evSub :is(.ok,.pays){color:#a6e3b0}.app .evPrimary .evSub :is(.ok,.pays){color:#1d4a08}.app .evSpecial .evSub :is(.ok,.pays){color:#2f6b3a}.app .evSub .no{color:#ffb59a}.app :is(.evPrimary,.evSpecial) .evSub .no{color:#8a230b}.app .bossRule b{color:#c8ff3e}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .evSub :is(.ok,.pays){color:#9fe0b4}#v3.night :is(#v3panel,.sheetGone):not(.app) .evSub .no{color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary .evSub :is(.ok,.pays){color:#173d1c}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary .evSub .no{color:#6d1804}
 .evBtn .evNum.part{color:#7a5a00;font-size:15px}.evBtn:has(.evClue) .evNum{grid-row:1;align-self:start}
-@media (orientation:landscape){#v3:has(#v3bag:not([hidden])) #v3here{bottom:62px}}
+@media (orientation:landscape){#v3:has(#v3bag:not([hidden])) #v3here{bottom:76px}}
 @media (orientation:landscape) and (max-height:480px){.evBtn:has(.evClue){min-height:44px!important;padding-block:4px!important}.evClue{font-size:12.5px}.evCard .evNote,.eventCard[data-kind=plan] .evNote{display:none}}
 .evStep{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}.evStep b{background:#15262b;color:#fff;border-radius:6px;padding:3px 8px;font-size:11.5px;font-weight:850;letter-spacing:.9px}.evStep i{font-style:normal}
 .evClue{grid-column:2/span 2;font-size:14px;font-weight:600;font-style:italic;line-height:1.25}.evSub .ok,.evSub .pays{color:#2f6b3a;font-weight:750}.evPrimary .evSub :is(.ok,.pays){color:#a6e3b0}.evSub .no{color:#a13d1d;font-weight:750}.evPrimary .evSub .no{color:#ffb59a}
@@ -392,7 +392,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 @media (orientation:landscape){#title.veil.late{background:linear-gradient(90deg,rgba(5,6,12,.3),rgba(5,6,12,.2) 40%,#07090f 62%),url(scenes/street/title-night.webp) 0 70%/max(62vw,100vh) auto no-repeat,#07090f;animation-name:v3late}}@keyframes v3late{from{background-position:0 0,0 62%}to{background-position:0 0,0 76%}}
 /* AN IPAD ON ITS SIDE, or a laptop (v6.14): the same card, set for a screen held further away, and nothing under the end card's fold */
 @media (orientation:landscape) and (min-height:700px) and (min-width:1000px){#v3{--side:min(520px,44vw)}:is(#v3panel,.sheetGone)>*{zoom:1.25}#v3.picking #v3panel{padding-inline:max(24px,calc(50vw - 620px))}.evBox,.evBox .boxPic{width:128px;height:128px}#v3.picking .evOpts{margin-top:18px!important;gap:12px!important}#v3.picking .evBtn:has(.evBox){padding-block:14px}#v3top>*{zoom:1.12}#title .card,#end .card{max-width:500px;max-height:calc(100dvh - 24px)}#padSay{font-size:12.5px}}
-@media (orientation:landscape){#v3:has(#v3bag:not([hidden])) #v3mini.left{bottom:66px}}#padSay{margin:8px 0 0;text-align:center}#padSay:empty{display:none}
+@media (orientation:landscape){#v3:has(#v3bag:not([hidden])) #v3mini.left{bottom:78px}}#padSay{margin:8px 0 0;text-align:center}#padSay:empty{display:none}
 .veil.late{background:rgba(4,5,10,.62)}
 .veil .card{max-width:440px;border-radius:18px;padding:14px 14px 12px;border:1px solid #c5cec8;box-shadow:0 3px 0 #d3d8d1,0 10px 30px rgba(21,38,43,.2);max-height:min(76dvh,680px);overflow-y:auto;animation:v3stamp .3s cubic-bezier(.2,.8,.3,1.2) both}
 .veil .card h1{font-size:24px;display:flex;align-items:center;gap:10px}.veil .card h1 .evFace{width:40px;height:40px;flex:none}
@@ -1060,7 +1060,8 @@ const wayName = o => { const hs = o.hop?.hops; if (!hs?.length) return `<span>${
 // (v6.14) aboard, the card says where the tram is standing: the line, the stop, and how far along you are
 const onLine = c => { const h = pendingHop; if (!TRIPS || c.kind !== 'story' || h?.kind !== 'ride') return ''; const st = stopsOf(h), at = st.find(x => Math.abs(x.at - pendingAt) < 1e-6), { ink, no } = lineMark(h); return `<div class="onLine"><span class="lb" style="background:${ink}">${esc(no)}</span><b>${esc(at ? at.name : `→ ${net.name(h.to)}`)}</b>${railHtml(h, pendingAt)}</div>`; };
 // THE GOAL (v6.14): the money for the third star and how much of it you have, before the first box and at every door
-const goalHtml = () => { const par = RUN.par, late = SIDES ? S.strikes : S.late; if (!TRIPS || !par || RUN.endless || MODE.mode !== 'run') return ''; const got = Math.max(0, S.score);
+const goalHtml = () => { const par = RUN.par, late = SIDES ? S.strikes : S.late; if (RUN.endless) { const k = RUN.stars.findIndex(n => S.done < n), n = RUN.stars[k]; return n ? `<span class="goal"><span class="gt"><span>${n} boxes: ${'★'.repeat(k + 1)}</span><b>${S.done}/${n}</b></span><span class="gb"><i style="--w:${Math.round(S.done / n * 100)}%"></i></span></span>` : ''; }
+  if (!TRIPS || !par || MODE.mode !== 'run') return ''; const got = Math.max(0, S.score);
   return `<span class="goal"><span class="gt"><span>${late ? 'One came late: the third star is gone' : got >= par ? 'Enough for ★★★. Stay on time.' : `€${par} and never late: ★★★`}</span><b>€${got}</b></span>${late ? '' : `<span class="gb"><i style="--w:${Math.min(100, Math.round(got / par * 100))}%"></i></span>`}</span>`; };
 function paintCard(c) {
   const key = `${S.log.length}:${c.kind}:${c.id || ''}:${c.text}`;
@@ -1617,13 +1618,14 @@ function finish() {
     : r.done ? (r.stars === 1 ? (SIDES ? 'every box delivered · not without a strike' : 'every box delivered · some late') : r.stars === 2 ? `every box on time · €${RUN.par} for the third star` : 'every box on time, and good money') : struck ? `${COUNT[S.strikes].toLowerCase()} ${SIDES ? 'strikes' : 'late drops'}: the shift is lost` : `deliver all ${S.target} to complete ${RUN.name}`;
   const build = S.perks.length ? `<p class="hint">${HARD ? 'wearing' : 'your build'}: ${S.perks.map(p => esc(PERKS[p].name)).join(' · ')}</p>` : '';
   // (v3.30) the long shift: each new star opens two trade-offs for every shift after it, and the result is a line to send
-  const gained = RUN.endless ? LONG_PERKS.slice(r.starsWas, r.stars).flat() : [];
-  const longText = RUN.endless ? longShare({ results: S.results, score: S.score, stars: r.stars, perks: S.perks.map(p => PERKS[p].name) }, location.href.split('#')[0].replace(/[?&](lang|seed)=[^&]*/g, '')) : '';
+  // (v6.17: a star opens one more thing for every bag, now that this run carries one)
+  const gained = RUN.endless ? Array.from({ length: Math.max(0, r.stars - r.starsWas) }) : [];
+  const longText = RUN.endless ? longShare({ results: S.results, score: S.score, stars: r.stars, perks: S.bag.map(id => tr(Bag.ITEMS[id].name[0])).slice(0, 4) }, location.href.split('#')[0].replace(/[?&](lang|seed)=[^&]*/g, '')) : '';
   const share = RUN.endless && S.done ? `<p class="dailyGrid">${esc(longText.split('\n')[1].split(' · ')[0])}</p><button class="btn ghost wide" id="shareLong" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" translate="no" hidden>${esc(longText)}</pre>` : '';
-  const opened = gained.map(id => `<p class="runOpened">A NEW PERK: ${esc(PERKS[id].name.toUpperCase())}</p>`).join('') + r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
+  const opened = r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
   // who you have met, and what that opened (v4.0): the drawer that fills up shift by shift
   // (v5.0) the bag: what each thing brought in, and what is new in every bag after this
-  const kept = KIT ? (openedNow.filter(o => o.thing).forEach(() => Bag.openOne()), Bag.keepRun)({ done: r.done, boss: S.boss.id, beat: !!S.boss.beat }) : null, brought = KIT && S.bag.length ? `<div class="bagRow" role="group" aria-label="the bag">${S.bag.map(id => `<span data-thing="${id}">${thingIcon(id, 30)}€${S.bagEur[id] || 0}</span>`).join('')}</div>` : '';
+  const kept = KIT ? ([...openedNow.filter(o => o.thing), ...gained].forEach(() => Bag.openOne()), Bag.keepRun)({ done: r.done && !RUN.endless, boss: S.boss?.id, beat: !!S.boss?.beat }) : null, brought = KIT && S.bag.length ? `<div class="bagRow" role="group" aria-label="the bag">${S.bag.map(id => `<span data-thing="${id}">${thingIcon(id, 30)}€${S.bagEur[id] || 0}</span>`).join('')}</div>` : '';
   const fresh = kept ? kept.opened.map(id => `<div class="newThing">${thingIcon(id, 40)}<span><i>NEW IN THE BAG</i><b>${esc(Bag.ITEMS[id].name[0])}</b><small>${esc(Bag.lineOf(id))}</small></span></div>`).join('') : '';
   const heardOf = KIT ? Object.entries(S.keep.doors || {}) : [], stories = heardOf.length ? `<p class="metBox"><b>AT THE DOOR</b><br>${heardOf.map(([id, k]) => `<span>${esc(Box.DOORS[id.split('@')[0]].name)} ${k}/${Box.PARTS}</span>`).join(' · ')}</p>` : '';
   // (v6.15) the best call of the shift and the dearest, in the words of the buttons you pressed
