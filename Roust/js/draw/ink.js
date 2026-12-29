@@ -2,15 +2,15 @@
 // It draws the same game as the other look. Rides and big moments still use that one.
 // Danger is pink and nothing else is. Lines go quiet round Ronnie, under enemies and under shots.
 import * as THREE from 'three';
-import { Fluid, FLUID } from './fluid.js?v=14';
-import { ABSTRACT } from './abstract.js?v=14';
-import { Moons, BEAMS } from './moon.js?v=14';
-import { Loft } from './loft.js?v=14';
-import { Blend, STYLE, FIELD, grass } from './blend.js?v=14';
-import { shared, LAND, INK, hueTones, hash, PAINTS, WHITE, DANGER } from './pen.js?v=14';
-import { GROW, swell, telegraph, ownedPaints, foeMarks } from './figures.js?v=14';
-import { hatShape, SEAT } from './bird.js?v=14';
-import { CHAMPIONS } from '../content/effects.js?v=14';
+import { Fluid, FLUID } from './fluid.js?v=15';
+import { ABSTRACT } from './abstract.js?v=15';
+import { Moons, BEAMS } from './moon.js?v=15';
+import { Loft } from './loft.js?v=15';
+import { Blend, STYLE, FIELD, grass } from './blend.js?v=15';
+import { shared, LAND, INK, hueTones, hash, PAINTS, WHITE, DANGER } from './pen.js?v=15';
+import { GROW, swell, telegraph, ownedPaints, foeMarks } from './figures.js?v=15';
+import { hatShape, SEAT } from './bird.js?v=15';
+import { CHAMPIONS } from '../content/effects.js?v=15';
 const S = Math.sin, C = Math.cos, mix = (a, b, k) => a + (b - a) * k, sat = v => Math.min(1, Math.max(0, v)), ss = (a, b, v) => { v = sat((v - a) / (b - a)); return v * v * (3 - 2 * v); }, v3 = (x, y, z) => new THREE.Vector3(x, y, z), many = (n, f) => Array.from({ length: n }, f), UP = v3(0, 1, 0);
 const SPOTS = 24, ZONES = 8, TRAIL = 8, V4 = () => new THREE.Vector4();
 // Settled by the owner: danger 1 (the land's lines turn pink), foes 0 (black). Still open: flood, grow, lines.

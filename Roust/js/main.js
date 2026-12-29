@@ -1,24 +1,26 @@
 // The combat lab: one room, one enemy script, three combat versions, and a report.
 import * as THREE from 'three';
-import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=14';
-import { VERSIONS } from './content/versions.js?v=14';
-import { WEAPONS } from './content/weapons.js?v=14';
-import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=14';
-import { makePill } from './core/pills.js?v=14';
-import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=14';
-import { drawBird, drawLoose } from './draw/bird.js?v=14';
-import { PATHS, exitWords } from './content/acts.js?v=14';
-import { gearWords } from './content/gear.js?v=14';
-import { Stage } from './draw/stage.js?v=14';
-import { setTide } from './draw/nature.js?v=14';
-import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=14';
-import { Ink, CHOICE } from './draw/ink.js?v=14';
-import { drawMoon } from './draw/moon.js?v=14';
-import { drawLoft } from './draw/loft.js?v=14';
-import { Input } from './input.js?v=14';
-import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=14';
+import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=15';
+import { VERSIONS } from './content/versions.js?v=15';
+import { WEAPONS } from './content/weapons.js?v=15';
+import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=15';
+import { makePill } from './core/pills.js?v=15';
+import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=15';
+import { drawBird, drawLoose } from './draw/bird.js?v=15';
+import { PATHS, exitWords } from './content/acts.js?v=15';
+import { gearWords } from './content/gear.js?v=15';
+import { Stage } from './draw/stage.js?v=15';
+import { setTide } from './draw/nature.js?v=15';
+import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=15';
+import { Ink, CHOICE } from './draw/ink.js?v=15';
+import { Pace, PACE } from './core/pace.js?v=15';
+import { SpeedTest } from './speed.js?v=15';
+import { drawMoon } from './draw/moon.js?v=15';
+import { drawLoft } from './draw/loft.js?v=15';
+import { Input } from './input.js?v=15';
+import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=15';
 
-export const BUILD = 'combat lab 14';
+export const BUILD = 'combat lab 15';
 const $ = id => document.getElementById(id), STEP = 1 / 120;
 let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -38,28 +40,35 @@ if (!store.order) store.order = VERSIONS.map(v => v.id).sort(() => Math.random()
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* play on without saving */ } }; save();
 // Settings: few, kept on this device.
 const OPT = { look: 1, sound: 0.8, music: 0.7, calm, soft: false, flip: false, ink: true, ...store.opt }; { const q = new URLSearchParams(location.search).get('look') ?? document.documentElement.dataset.look; if (q === '2') OPT.ink = true; if (q === '1') OPT.ink = false; } for (const k of ['flood', 'grow', 'lines']) if (store.choice?.[k] != null) CHOICE[k] = store.choice[k];
-function applyOpt() { input.sens = OPT.look; input.invert = OPT.flip; sound.vol = OPT.sound; sound.music = OPT.music; sound.on = OPT.sound > 0; calm = OPT.calm; stage.calm = calm; input.shake = !calm; for (const b of document.querySelectorAll('#opts [data-pick]')) { b.hidden = !OPT.ink; b.querySelector('b').textContent = 'ABC'[CHOICE[b.dataset.pick]]; } sim.soft = OPT.soft ? 0.55 : 1; for (const b of document.querySelectorAll('#opts [data-k]')) { const v = OPT[b.dataset.k]; if (b.type === 'range') { b.value = v; b.style.setProperty('--v', `${(v - b.min) / (b.max - b.min) * 100}%`); } else b.setAttribute('aria-pressed', v); } $('mute').setAttribute('aria-pressed', sound.on); store.opt = OPT; save(); }
+function applyOpt() { input.sens = OPT.look; input.invert = OPT.flip; sound.vol = OPT.sound; sound.music = OPT.music; sound.on = OPT.sound > 0; calm = OPT.calm; stage.calm = calm; input.shake = !calm; for (const b of document.querySelectorAll('#opts [data-pick]')) { b.hidden = !OPT.ink; b.querySelector('b').textContent = 'ABC'[CHOICE[b.dataset.pick]]; } $('speedBtn').hidden = from === 'pause'; sim.soft = OPT.soft ? 0.55 : 1; for (const b of document.querySelectorAll('#opts [data-k]')) { const v = OPT[b.dataset.k]; if (b.type === 'range') { b.value = v; b.style.setProperty('--v', `${(v - b.min) / (b.max - b.min) * 100}%`); } else b.setAttribute('aria-pressed', v); } $('mute').setAttribute('aria-pressed', sound.on); store.opt = OPT; save(); }
 let from = 'menu'; function options() { from = mode === 'pause' ? 'pause' : 'menu'; applyOpt(); show('opts'); }
 const share = r => { const n = r.meleeKills + r.gunKills + (r.pillKills || 0); return n ? r.meleeKills / n : 0; }, mine = id => store.runs.filter(r => r.version === id && r.build === BUILD);
 
 const stageSim = () => { const s = new Sim('simple', { waves: [[]] }); s.waveT = 1e9; s.room.blocks = []; s.dress(s.room, 11, ['hills', 'dunes', 'swell', 'terraces', 'isles', 'folds', 'spiral', 'steps'][Math.floor(Math.random() * 8)]); s.here ||= null; s.roomKey++; return s; };
-let sim = stageSim(), mode = 'menu', current = null, acc = 0, freeze = 0, last = 0, t = 0, shake = 0, fx = [], amp = 0, quality = 1, slowFrames = 0, hurt = 0, glide = 0, demo = -1, again = false, message = 0;
+let sim = stageSim(), mode = 'menu', current = null, acc = 0, freeze = 0, last = 0, t = 0, shake = 0, fx = [], amp = 0, pace = new Pace(store.step), test = null, lastMode = '', hurt = 0, glide = 0, demo = -1, again = false, message = 0;
 sim.waveT = 1e9;
 
-function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PHONE ? 1.6 : 2) * quality); stage.quality = quality; renderer.setSize(w, h, false); camera.aspect = w / h; CAM.side = w < h ? 0.75 : 1.55; const b = renderer.getDrawingBufferSize(new THREE.Vector2()); shared.res.value.copy(b); stage.size(b.x, b.y); }
+function resize() { const quality = test ? test.q || 1 : pace.quality, w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PHONE ? 1.6 : 2) * quality); stage.quality = quality; renderer.setSize(w, h, false); camera.aspect = w / h; CAM.side = w < h ? 0.75 : 1.55; const b = renderer.getDrawingBufferSize(new THREE.Vector2()); shared.res.value.copy(b); stage.size(b.x, b.y); }
 addEventListener('resize', resize); resize();
 
 // ---- running a version ----
 function start(id, replay = false) {
-  unlock(); stayAwake(); glide = calm ? 0 : 1; current = id; again = replay; sim = new Sim(id, { seed: Math.floor(Math.random() * 1e6), map: true }); sim.soft = OPT.soft ? 0.55 : 1; fx = []; stage.wipe(); amp = 0; acc = 0; freeze = 0; input.clear(); input.yaw = 0; input.pitch = -0.12; mode = 'play'; input.live = true; input.lock(); show(null); $('say').classList.remove('on'); document.activeElement?.blur?.();
+  unlock(); stayAwake(); glide = calm ? 0 : 1; current = id; again = replay; sim = new Sim(id, { seed: Math.floor(Math.random() * 1e6), map: true }); sim.soft = OPT.soft ? 0.55 : 1; fx = []; stage.wipe(); amp = 0; acc = 0; freeze = 0; input.clear(); input.yaw = 0; input.pitch = -0.12; pace = new Pace(pace.i); mode = 'play'; input.live = true; input.lock(); show(null); $('say').classList.remove('on'); document.activeElement?.blur?.();
   $('swapBtn').hidden = sim.version.weapons.length < 2; hud(true);
 }
 function pause() { if (mode !== 'play') return; mode = 'pause'; input.live = false; input.clear(); if (document.pointerLockElement) document.exitPointerLock(); keys(); show('pause'); }
 function resume() { if (mode !== 'pause') return; mode = 'play'; input.live = true; input.lock(); show(null); }
 function leave() { mode = 'menu'; input.live = false; input.clear(); if (document.pointerLockElement) document.exitPointerLock(); sim = stageSim(); demo = -1; amp = 0; stage.wipe(); menu(); show('menu'); }
+// The speed test: heavy scenes at full size, and the answer becomes the starting sharpness here.
+function speed() {
+  $('speedBig').textContent = '…'; $('speedRows').innerHTML = ''; $('speedCopy').hidden = true; mode = 'test'; const box = renderer.getDrawingBufferSize(new THREE.Vector2());
+  test = { q: 1 }; test = new SpeedTest(renderer.getContext(), (kind, q) => { test = test instanceof SpeedTest ? test : { q }; if (sim.testing !== kind) { sim = new Sim('simple', { waves: [[]], seed: 5 }); sim.testing = kind; sim.waveT = 1e9; for (const k of ['head', 'body', 'pal', 'loft']) sim.take(k); if (kind === 'meadow') sim.dress(sim.room, 11, 'meadow'); else sim.dress(sim.room, 11, kind, true); sim.room.blocks = []; sim.roomKey++; for (const [i, k] of ['runner', 'spitter', 'warden', 'moth', 'ray', 'roller', 'hopper', 'lobber'].entries()) sim.spawn(k, Math.cos(i * 0.785) * 9, Math.sin(i * 0.785) * 9); for (const e of sim.enemies) e.state = 'move'; } amp = 0.9; resize(); }); resize(); show('speed'); test.size = `${box.x} × ${box.y}`; }
+function speedDone() { const r = test.done, size = test.size; test = null; pace = new Pace(r.step); store.step = r.step; store.speed = { ...r, size, build: BUILD, at: Date.now() }; save(); resize(); sim = stageSim(); demo = -1; amp = 0; stage.wipe(); mode = 'menu';
+  $('speedBig').textContent = r.worst <= PACE_OK ? 'Smooth' : r.sharp > 0.4 ? `Smooth at ${Math.round(r.sharp * 100)}%` : 'Slow'; $('speedRows').innerHTML = r.rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v} ms</dd></div>`).join('') + `<div><dt>picture</dt><dd>${size}</dd></div>`; $('speedCopy').hidden = false; }
+const PACE_OK = PACE.fits;
 function finish() {
   mode = 'over'; input.live = false; input.clear(); if (document.pointerLockElement) document.exitPointerLock();
-  const s = sim.stats, r = { ...s, time: +s.time.toFixed(1), moving: +(s.moving / s.time).toFixed(2), wave: sim.wave + 1, floor: sim.floor.n, soft: OPT.soft, seed: sim.seed, forms: sim.forms, replay: again, joy: 0, build: BUILD, at: Date.now(), control: input.touch ? 'touch' : input.padOn ? 'pad' : 'mouse' };
+  const s = sim.stats, r = { ...s, time: +s.time.toFixed(1), moving: +(s.moving / s.time).toFixed(2), wave: sim.wave + 1, floor: sim.floor.n, soft: OPT.soft, seed: sim.seed, forms: sim.forms, replay: again, joy: 0, build: BUILD, pace: pace.report(), at: Date.now(), control: input.touch ? 'touch' : input.padOn ? 'pad' : 'mouse' };
   delete r.waves; store.runs.push(r); store.runs = store.runs.slice(-200); save();
   $('overTitle').textContent = r.won ? 'Home' : r.floor; $('overTitle').setAttribute('aria-label', r.won ? 'Home. The run is won.' : `Floor ${r.floor}`); $('onBtn').hidden = !r.won; for (const id of ['againBtn', 'onBtn']) $(id).classList.toggle('main', (id === 'onBtn') === !!r.won); $('overLine').textContent = `${Math.floor(r.time / 60)}:${String(Math.floor(r.time) % 60).padStart(2, '0')}${sim.forms.length ? '   ' + sim.forms.map(f => FAMILIES[f].word).join(' ') : ''}`; $('overPills').innerHTML = pillMarks();
   document.querySelectorAll('#joy button').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.classList.remove('lit'); });
@@ -76,7 +85,7 @@ let ways = ''; // the controls in hand decide what is on screen
 function device() { const k = input.padOn ? 'pad' : input.touch ? 'touch' : 'key'; if (k === ways) return; ways = k; document.body.dataset.by = k; $('pads').hidden = mode !== 'play' || k !== 'touch'; if (mode === 'pause') keys(); hints(); }
 const glyph = n => input.ps ? { ok: '✕', out: '○', X: '□', Y: '△', RB: 'R1', LB: 'L1', RT: 'R2', LT: 'L2', A: '✕' }[n] || n : { ok: 'A', out: 'B' }[n] || n;
 function hints() { $('hints').hidden = !input.padOn || mode === 'play'; $('hints').innerHTML = `<b>${glyph('ok')}</b><svg><use href="#i-play"/></svg>${$('opts').hidden && $('pause').hidden ? '' : `<b>${glyph('out')}</b><svg><use href="#i-back"/></svg>`}`; }
-function show(id) { for (const s of ['menu', 'pause', 'over', 'opts']) $(s).hidden = s !== id; $('hud').hidden = !!id; $('pads').hidden = !!id || !input.touch || input.padOn; hints(); if (id) ($(id).querySelector('.main') || (input.padOn && $(id).querySelector('button')))?.focus?.({ preventScroll: true }); }
+function show(id) { for (const s of ['menu', 'pause', 'over', 'opts', 'speed']) $(s).hidden = s !== id; $('hud').hidden = !!id; $('pads').hidden = !!id || !input.touch || input.padOn; hints(); if (id) ($(id).querySelector('.main') || (input.padOn && $(id).querySelector('button')))?.focus?.({ preventScroll: true }); }
 const wornMarks = () => (sim.riding ? '<i class="f"></i>'.repeat(sim.bird.feathers) : '') + Object.values(sim.gear).map(q => `<i class="g" style="--c:${css(hueTones(q.hue)[0])}"></i>`).join('');
 const css = c => `rgb(${c.map(v => Math.round(v * 255))})`, pillMarks = () => sim.taken.slice(-18).map(q => `<i class="${q.scope === 'all' ? 'two' : ''}" style="--c:${css(hueTones(q.hue ?? 48)[0])}"></i>`).join('');
 function menu() {
@@ -91,12 +100,12 @@ $('againBtn').addEventListener('click', () => start(current, true)); $('nextBtn'
 $('pauseBtn').addEventListener('click', pause);
 $('joy').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; store.runs.at(-1).joy = +b.dataset.n; save(); for (const x of $('joy').querySelectorAll('button')) { x.setAttribute('aria-pressed', String(x === b)); x.classList.toggle('lit', +x.dataset.n <= +b.dataset.n); } });
 let was = 0.8; $('mute').addEventListener('click', () => { if (OPT.sound > 0) { was = OPT.sound; OPT.sound = 0; } else OPT.sound = was; applyOpt(); });
-for (const b of document.querySelectorAll('.toOpts')) b.addEventListener('click', options); $('optsBack').addEventListener('click', () => show(from));
+for (const b of document.querySelectorAll('.toOpts')) b.addEventListener('click', options); $('optsBack').addEventListener('click', () => show(from)); $('speedBtn').addEventListener('click', speed); $('speedBack').addEventListener('click', () => { if (test) { test = null; resize(); sim = stageSim(); demo = -1; amp = 0; mode = 'menu'; } show('menu'); }); $('speedCopy').addEventListener('click', async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(JSON.stringify(store.speed)); b.textContent = 'Copied'; } catch { b.textContent = JSON.stringify(store.speed.rows); } setTimeout(() => { b.textContent = 'Copy'; }, 4000); });
 for (const b of document.querySelectorAll('#opts [data-k]')) b.addEventListener(b.type === 'range' ? 'input' : 'click', () => { OPT[b.dataset.k] = b.type === 'range' ? +b.value : !OPT[b.dataset.k]; applyOpt(); if (b.dataset.k === 'sound') { unlock(); PLAY.ink(); } });
 for (const b of document.querySelectorAll('#opts [data-pick]')) b.addEventListener('click', () => { const k = b.dataset.pick; CHOICE[k] = (CHOICE[k] + 1) % (k === 'flood' || k === 'grow' ? 2 : 3); store.choice = { ...CHOICE }; applyOpt(); });
 $('onBtn').addEventListener('click', () => { sim.state = 'playing'; sim.newFloor(sim.floor.n + 1); mode = 'play'; input.clear(); input.live = true; input.lock(); show(null); hud(true); });
 // Pad and arrow keys walk the menus.
-function step(k) { const id = ['opts', 'over', 'pause', 'menu'].find(s => !$(s).hidden); if (!id) return; if (k === 'out') { if (id === 'opts') $('optsBack').click(); else if (id === 'pause') resume(); return; } if (k === 'left' || k === 'right') { const r = document.activeElement; if (r?.type === 'range') { r.value = +r.value + (k === 'right' ? 1 : -1) * (r.max - r.min) / 10; r.dispatchEvent(new Event('input')); return; } k = k === 'right' ? 'next' : 'prev'; } const all = [...$(id).querySelectorAll('button,summary,input')].filter(b => b.offsetWidth), i = all.indexOf(document.activeElement), at = all[i]; if (k === 'ok') return void (at || $(id).querySelector('.main'))?.click(); all[(i + (k === 'next' ? 1 : -1) + all.length) % all.length]?.focus(); }
+function step(k) { const id = ['speed', 'opts', 'over', 'pause', 'menu'].find(s => !$(s).hidden); if (!id) return; if (k === 'out') { if (id === 'speed') $('speedBack').click(); else if (id === 'opts') $('optsBack').click(); else if (id === 'pause') resume(); return; } if (k === 'left' || k === 'right') { const r = document.activeElement; if (r?.type === 'range') { r.value = +r.value + (k === 'right' ? 1 : -1) * (r.max - r.min) / 10; r.dispatchEvent(new Event('input')); return; } k = k === 'right' ? 'next' : 'prev'; } const all = [...$(id).querySelectorAll('button,summary,input')].filter(b => b.offsetWidth), i = all.indexOf(document.activeElement), at = all[i]; if (k === 'ok') return void (at || $(id).querySelector('.main'))?.click(); all[(i + (k === 'next' ? 1 : -1) + all.length) % all.length]?.focus(); }
 addEventListener('keydown', e => { if (mode === 'play') return; if (e.code === 'Escape' && !$('opts').hidden) { e.stopImmediatePropagation(); step('out'); } else if (/^Arrow/.test(e.code) && e.target.type !== 'range') { e.preventDefault(); step(/Right|Down/.test(e.code) ? 'next' : 'prev'); } }, true);
 $('copy').addEventListener('click', async e => { const b = e.currentTarget, text = JSON.stringify({ lab: BUILD, runs: store.runs }); try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; } catch { $('raw').hidden = false; $('raw').value = text; $('raw').select(); b.textContent = 'Select, copy'; } setTimeout(() => { b.textContent = 'Copy'; }, 2500); });
 input.onPause = pause; input.onGone = () => { pause(); say('', 0.1); };
@@ -167,7 +176,7 @@ const cols = h => h.map(v => hueTones(v)[0]), WONDER_COLS = cols([95, 46, 150, 1
 const v3 = new THREE.Vector3(), v2 = new THREE.Vector2(); function warnings() { let s = ''; if (mode === 'play') for (const e of sim.enemies) if (e.state === 'wind') { v3.set(e.x, e.y + 1 + sim.ground(e.x, e.z), e.z).project(camera); if (v3.z < 1 && Math.abs(v3.x) < 0.96 && Math.abs(v3.y) < 0.96) continue; const f = dirOf(input.yaw), dx = e.x - sim.p.x, dz = e.z - sim.p.z, a = Math.atan2(dx * Math.cos(input.yaw) - dz * Math.sin(input.yaw), dx * f.x + dz * f.z); s += `<b style="transform:translate(-50%,-50%) rotate(${a}rad) translateY(calc(-1 * min(38vw,34vh)))"></b>`; } if ($('warn').innerHTML !== s) $('warn').innerHTML = s; }
 
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (mode !== 'pause') t += dt;
+  requestAnimationFrame(frame); const real = (now - last) / 1000 || 0, dt = Math.min(0.05, real); last = now; if (mode !== 'pause') t += dt;
   if (mode === 'play') {
     const it = input.read(dt); if (mode === 'play') { if (freeze > 0) { freeze -= dt; for (const k of ['dash', 'jump', 'melee']) if (it[k]) input.press.add(k); } else { acc += dt; let first = true; while (acc >= STEP && sim.state === 'playing') { sim.step(STEP, first ? it : { ...it, dash: false, jump: false, melee: false, swap: 0 }); first = false; acc -= STEP; } if (first) for (const k of ['dash', 'jump', 'melee', 'swap']) if (it[k]) input.press.add(it[k] === -1 ? 'swapBack' : k); } react(); hud(); }
   } else if (mode === 'menu') { // the title shows what a run does to you: white, then a pill at a time, then clean again
@@ -185,16 +194,18 @@ function frame(now) {
   document.body.classList.toggle('day', !!(sim.ride || sim.here?.type === 'wonder') && mode !== 'menu');
   const lift = sim.ride ? 0 : sim.ground(p.x, p.z); stage.u.hero.value.set(p.x, p.y + lift, p.z); document.body.style.setProperty('--amp', amp.toFixed(2));
   const fov = (innerWidth < innerHeight ? 78 : 62) + (calm || mode !== 'play' ? 0 : sim.ride ? 8 + sim.ride.fast * 14 : p.dash <= 0 ? 0 : 4 + amp * 7); camera.fov += (fov - camera.fov) * Math.min(1, dt * 12); camera.updateProjectionMatrix();
-  // Slow device: draw fewer pixels rather than fewer frames.
-  if (mode === 'play' && !window.__roust.holdQuality) { slowFrames = Math.max(0, slowFrames + (dt > 0.021 ? 1 : -0.5)); if (slowFrames > 75 && quality > (PHONE ? 0.4 : 0.5)) { quality -= 0.14; slowFrames = 0; resize(); } }
+  // Slow device: draw fewer pixels rather than fewer frames, and give them back when there is room.
+  if (mode === 'play' && lastMode === 'play' && !window.__roust.holdQuality && pace.frame(real, !sim.enemies.length && !sim.ride)) { store.step = pace.i; save(); resize(); } lastMode = mode;
   if (mode === 'menu') { const tall = innerWidth < innerHeight; const y = sim.ground(0, 0), a = calm ? 0 : Math.sin(t * 0.11) * 0.16, d = tall ? 7 : 5.2, X = tall ? 0 : -1.5; camera.position.set(X + Math.sin(a) * d, y + (tall ? 1.7 : 1.35), Math.cos(a) * d); camera.position.y = Math.max(camera.position.y, sim.ground(camera.position.x, camera.position.z) + 0.7); camera.lookAt(X, y + (tall ? 1.15 : 1.45), 0); }
   else if (sim.ride?.fly) { const R = sim.ride, c = R.on(R.s - 8.4 - R.fast * 2, R.u * 0.72, R.y * 0.72 + 3.1), l = R.on(R.s + 12, R.u * 0.55, R.y * 0.6 + 0.8), g = R.at(R.s), k = calm ? 0 : R.v * 0.016; camera.up.set(g.r[0] * k, 1, g.r[2] * k).normalize(); camera.position.set(...c); camera.lookAt(...l); camera.up.set(0, 1, 0); }
   else if (sim.ride) { // behind and above, looking down the slide
     const R = sim.ride, c = R.on(R.s - (sim.riding ? 7.6 : 6.2) - R.fast * 1.5, R.u * 0.55, sim.riding ? 3.3 : 3.0), l = R.on(R.s + 9, R.u * 0.25, sim.riding ? 1.9 : 1.2), g = R.at(R.s); camera.up.set(g.u[0] * 0.5, 1, g.u[2] * 0.5).normalize(); camera.position.set(...c); camera.lookAt(...l); camera.up.set(0, 1, 0); }
   else { const c = sim.cameraRay(input.yaw, input.pitch), k = calm ? 0 : shake * 0.09; camera.position.set(c.x + (hash(t * 91) - 0.5) * k, c.y + lift + (hash(t * 57) - 0.5) * k, c.z + (hash(t * 73) - 0.5) * k); const heave = !calm && sim.here?.kind === 'giant' ? 1 : 0; camera.position.y += Math.sin(t * 1.8) * 0.16 * heave; camera.rotation.set(input.pitch, input.yaw, Math.sin(t * 0.9) * 0.022 * heave, 'YXZ');
     if (glide > 0) { if (mode === 'play') glide = Math.max(0, glide - dt / 1.9); const g = glide * glide * (3 - 2 * glide), a = input.yaw + g * 0.9; camera.position.x += Math.sin(a) * 15 * g; camera.position.z += Math.cos(a) * 15 * g; camera.position.y += 8 * g; camera.position.y = Math.max(camera.position.y, sim.ground(camera.position.x, camera.position.z) + 1); camera.rotation.set(input.pitch - 0.30 * g, input.yaw + g * 0.55, 0, 'YXZ'); } } // each floor opens wide and settles behind Ronnie; you can already move
+  if (mode === 'test') { shared.amp.value = amp = 0.9; const c = sim.cameraRay(t * 0.3, -0.12); camera.position.set(c.x, c.y + lift, c.z); camera.rotation.set(-0.12, t * 0.3, 0, 'YXZ'); test.before(); }
   ink.use(OPT.ink); if (ink.on && amp > 0.3 && mode !== 'menu') document.body.classList.add('day'); draw(mode === 'pause' ? 0 : dt); camera.updateMatrixWorld(); warnings(); peek(); v3.set(p.x, p.y + 1.2 + lift, p.z).project(camera); (ink.on ? ink : stage).render(scene, camera, mode === 'pause' ? 0 : dt, { slow: sim.slow > 0 && mode === 'play' ? 1 : 0, hit: calm ? 0 : hurt, centre: v2.set(v3.x / 2 + 0.5, v3.y / 2 + 0.5) });
+  if (mode === 'test') { test.after(); if (test.done) speedDone(); }
 }
 // For tests: reading state and setting up a scene. Actions under test go through the real controls.
-window.__roust = { get sim() { return sim; }, get mode() { return mode; }, input, renderer, pen, stage, ink, CHOICE, store, holdQuality: false, heard, STEP, WEAPONS, CAM, emptyIntent };
+window.__roust = { get sim() { return sim; }, get mode() { return mode; }, get pace() { return pace; }, input, renderer, pen, stage, ink, CHOICE, store, holdQuality: false, heard, STEP, WEAPONS, CAM, emptyIntent };
 applyOpt(); menu(); show('menu'); camera.fov = innerWidth < innerHeight ? 78 : 62; requestAnimationFrame(frame);

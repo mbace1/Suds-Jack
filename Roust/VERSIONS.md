@@ -1,5 +1,9 @@
 # Roust — Version Log
 
+## v15 — 2026-12-29
+- The picture sharpens itself again when there is room, not only the other way, and never in the middle of a fight. It remembers what suited this device
+- Settings has a speed test: four heavy scenes, how long each takes to draw, and the sharpest picture that stays smooth here
+
 ## v14 — 2026-12-29
 - Moonbeams wander over some rooms. Stand in one until you are full of light, and your next dash cuts everything along its path
 - Two new enemies: a moth that drinks the moonlight before you can, and a ray that glides past and leaves shots that open like a zip

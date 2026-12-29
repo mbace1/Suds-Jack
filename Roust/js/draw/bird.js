@@ -1,9 +1,9 @@
 // Ronnie's bird, and the gear both of them wear. It hatches plain and small. Every pill of the run
 // pushes it further: first a coloured feather, then a longer neck and a crest, in the end more legs,
 // more wings or a second head, depending on what Ronnie has turned into.
-import { WHITE, DIM, BLACK, hash, hueTones } from './pen.js?v=14';
-import { frame, knee, GROW } from './figures.js?v=14';
-import { FAMILIES } from '../content/effects.js?v=14';
+import { WHITE, DIM, BLACK, hash, hueTones } from './pen.js?v=15';
+import { frame, knee, GROW } from './figures.js?v=15';
+import { FAMILIES } from '../content/effects.js?v=15';
 const S = Math.sin, C = Math.cos, mix = (a, b, t) => a + (b - a) * t, mixc = (a, b, t) => a.map((v, i) => mix(v, b[i], t)), scale = (c, k) => c.map(v => v * k);
 export const SEAT = 0.95;
 // 0 when it hatches, near 1 after a dozen pills. Everything about its shape hangs on this.

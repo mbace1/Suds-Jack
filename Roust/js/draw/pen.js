@@ -3,8 +3,8 @@
 // With no pills the ink is plain white. `amp` (0..1, from pills) is the only thing that
 // lets colour, light and motion into the line.
 import * as THREE from 'three';
-import { GRID } from '../core/land.js?v=14';
-import { TIDE } from '../core/tide.js?v=14';
+import { GRID } from '../core/land.js?v=15';
+import { TIDE } from '../core/tide.js?v=15';
 export const PAINT = { red: ['#ff5a2b', '#ff9a5c', '#d92a12'], yellow: ['#ffd21f', '#fff08a', '#ffa400'], blue: ['#2b8cff', '#7cc4ff', '#1b4dff'], silver: ['#cfd6e4', '#ffffff', '#8d97ab'], purple: ['#9a5bff', '#c9a2ff', '#6a2bf0'], green: ['#35e07a', '#b4ff5c', '#00b98a'] };
 const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 export const WHITE = [0.96, 0.96, 0.97], DANGER = [1, 0.18, 0.56], DIM = [0.3, 0.31, 0.34], BLACK = [0.035, 0.036, 0.042];

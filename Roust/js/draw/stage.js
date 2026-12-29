@@ -1,10 +1,10 @@
 // The space around the drawing: sky, glossy floor with paint and ripples, and the light pass.
 // Everything here is quiet at amp 0 and driven by the colours the player has taken.
 import * as THREE from 'three';
-import { shared, LAND } from './pen.js?v=14';
-import { Land } from '../core/land.js?v=14';
-import { lookOf } from './abstract.js?v=14';
-import { Nature, setLand } from './nature.js?v=14';
+import { shared, LAND } from './pen.js?v=15';
+import { Land } from '../core/land.js?v=15';
+import { lookOf } from './abstract.js?v=15';
+import { Nature, setLand } from './nature.js?v=15';
 const N = 6, PAINT_R = 34,  vecs = () => Array.from({ length: N }, () => new THREE.Vector3(1, 1, 1));
 export class Stage {
   constructor(renderer, scene, calm, few) {
@@ -67,7 +67,7 @@ export class Stage {
   room(sim) { const q = sim.taken.filter(v => v.scopes.includes('room')).at(-1); this.u.R.value = sim.room.radius; const n = (q?.seed || 0) + (sim.floor ? sim.floor.n - 1 : 0), special = { treasure: 2, shop: 1, secret: 3, boss: 2 }[sim.here?.type]; this.u.sides.value = [0, 3, 4, 5, 6, 8][n % 6]; this.u.grid.value = special ?? n % 5; this.setting(sim); }
   size(w, h) {
     for (const k of ['rt', 'h1', 'h2', 'q1', 'q2', 'e1', 'e2']) this[k]?.dispose(); const rt = (s, o = {}) => new THREE.WebGLRenderTarget(Math.max(2, w / s | 0), Math.max(2, h / s | 0), { depthBuffer: false, ...o });
-    this.rt = rt(1, { depthBuffer: true, samples: this.few ? 2 : 4 }); this.h1 = rt(4); this.h2 = rt(4); this.q1 = rt(12); this.q2 = rt(12); this.e1 = rt(3); this.e2 = rt(3);
+    this.rt = rt(1, { depthBuffer: true, samples: this.few || this.quality < 0.8 ? 2 : 4 }); this.h1 = rt(4); this.h2 = rt(4); this.q1 = rt(12); this.q2 = rt(12); this.e1 = rt(3); this.e2 = rt(3);
   }
   pass(m, to, set = {}) { for (const k in set) m.uniforms[k].value = set[k]; this.pq.material = m; this.r.setRenderTarget(to); this.r.render(this.ps, this.pc); }
   // A slow device gives up the horizon shapes first, then grass.
