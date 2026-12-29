@@ -25,6 +25,7 @@
 // nothing happens while you read. Every animation is skippable by a tap and
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
+import { rumble } from '../../hub/rumble.js?v=1';
 import { tr, LANG } from './lang.js?v=41';
 import * as J from './journey.js?v=33';
 import * as App from './app.js?v=11';
@@ -43,7 +44,7 @@ import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
 import { lineFamily } from './board.js?v=8';
 import { TRAMS } from './cards.js?v=10';
-import { mountAudio } from './audio.js?v=4';
+import { mountAudio } from './audio.js?v=5';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
 import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
@@ -67,7 +68,7 @@ import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boar
 import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=24';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.15';
+export const BUILD_VERSION = '6.16';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -1777,3 +1778,4 @@ const game = { version: BUILD_VERSION, mode: MODE.mode, run: RUN, seed: SEED, re
 globalThis.__tm3 = game;
 markUi(); ready.then(markUi, () => {});
 audio = mountAudio(game, { button: 'v3sound', clock: () => S?.clock ?? 0 });
+rumble.button($('v3sound'), { id: 'v3rumble', icon: true, css: 'position:absolute;top:calc(env(safe-area-inset-top) + 58px);right:calc(env(safe-area-inset-right) + 8px);z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#233d4d;font:700 19px/1 system-ui;cursor:pointer' });
