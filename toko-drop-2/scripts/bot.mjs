@@ -5,9 +5,9 @@
 // gates and, in a CUT room, through bodies, and gets out of the way of what is
 // coming by looking ahead (plan() below). Moved here from room-tiers.mjs in v42
 // so the passes play the same game.
-import { TUNING as T } from '../js/tuning.js?v=204';
-import { weaponRow } from '../js/sim/hero.js?v=204';
-import { strands } from '../js/sim/formation.js?v=204';
+import { TUNING as T } from '../js/tuning.js?v=205';
+import { weaponRow } from '../js/sim/hero.js?v=205';
+import { strands } from '../js/sim/formation.js?v=205';
 
 // v56 (owner, 2026-10-28: "Better line bots"): every skill looks AHEAD the way
 // v55's expert did, because a person reads a bullet's line and a hopper's tell,
@@ -225,6 +225,17 @@ export function think(w, mem, K) {
     }
     const a = Math.atan2(az, ax) + (mem.rnd() - 0.5) * 2 * K.noise, l = Math.hypot(ax, az); ax = Math.cos(a) * l; az = Math.sin(a) * l;
   }
+  // v205 the CHEESE WIRE: thrown where it meets the most bodies shoulder to shoulder; a reader waits for a row, unless
+  // something is on top of them
+  let hold = false;
+  const wire = weaponRow(h.weapon);
+  if (wire?.wide && target && !off.has('aim')) {
+    const near = hurtable.filter((g) => Math.hypot(g.x - h.x, g.z - h.z) < wire.reach), many = (a) => { const c = Math.cos(a), s = Math.sin(a); let n = 0; for (const g of near) { const x = g.x - h.x, z = g.z - h.z; if (x * c + z * s > 0 && Math.abs(z * c - x * s) < wire.wide + g.r * 0.6) n += g.r > 0.9 ? 2 : 1; } return n; };
+    const a0 = Math.atan2(az, ax); let best = many(a0) + 0.5, at = a0;
+    if ((K.reads ?? 0) >= 0.5) for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, n = many(a); if (n > best) { best = n; at = a; } }
+    const l = Math.hypot(ax, az); at += (at === a0 ? 0 : (mem.rnd() - 0.5) * 2 * K.noise); ax = Math.cos(at) * l; az = Math.sin(at) * l;
+    hold = (K.reads ?? 0) >= 1 && td > 4.5 && best < 4 && near.length > 1 && (w.room?.level?.duration ?? 99) - w.time > 18;   // (and not once the clock is short)
+  }
   const ml = Math.hypot(mx, mz);
   if (ml > 1) { mx /= ml; mz /= ml; }
   // an ammo room: fire only when the shot is likely to land. The arcade sets
@@ -232,7 +243,7 @@ export function think(w, mem, K) {
   // as endless as a room's with none counted (v45 — the boss pass's bot had
   // held its fire past 7 u, against bosses that keep their distance)
   const endless = !w.gun || w.gun.ammo === Infinity;
-  const fire = gun && !!target && (!baiting || td < baiting) && (endless ? td < Math.min(14 * K.range, reach + target.r) : td < 7 * K.range);
+  const fire = gun && !!target && !hold && (!baiting || td < baiting) && (endless ? td < Math.min(14 * K.range, reach + target.r) : td < 7 * K.range);
   return { mx, mz, ax, az, aim: !!target, fire, dash: dash && !off.has('movement') ? true : false };
 }
 

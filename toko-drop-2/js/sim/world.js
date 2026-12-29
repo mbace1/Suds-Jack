@@ -14,25 +14,25 @@
 // moves, then everything is tested, against post-move positions.
 //
 // Modes: 'arcade', 'hardcade' (corpses fire back) and 'survival'.
-import { TUNING } from '../tuning.js?v=204';
-import { press, pressReset } from './press.js?v=204';
-import { makeRng } from './rng.js?v=204';
-import { BEHAVIOUR } from './species/index.js?v=204';
-import { armoured, baseOf } from './species/bosskit.js?v=204';
-import { DIRECTORS } from './director/index.js?v=204';
-import * as fire from './fire.js?v=204';
-import { makeHero, heroStep, applyPull, hurtHero, invincible } from './hero.js?v=204';
-import { swarmForces, resolveCrowd } from './crowd.js?v=204';
-import { revengeColor } from './color.js?v=204';
-import * as pickups from './pickups.js?v=204';
-import * as worlds from './worlds.js?v=204';
-import * as reshape from './reshape.js?v=204';
-import { Arena, levelShape, levelMoves, levelEnvelope, KIND } from './shape.js?v=204';
-import * as rules from './rules.js?v=204';
-import * as heat from './heat.js?v=204';
-import * as formation from './formation.js?v=204';
-import * as posts from './posts.js?v=204';
-import * as slam from './slam.js?v=204';
+import { TUNING } from '../tuning.js?v=205';
+import { press, pressReset } from './press.js?v=205';
+import { makeRng } from './rng.js?v=205';
+import { BEHAVIOUR } from './species/index.js?v=205';
+import { armoured, baseOf } from './species/bosskit.js?v=205';
+import { DIRECTORS } from './director/index.js?v=205';
+import * as fire from './fire.js?v=205';
+import { makeHero, heroStep, applyPull, hurtHero, invincible } from './hero.js?v=205';
+import { swarmForces, resolveCrowd } from './crowd.js?v=205';
+import { revengeColor } from './color.js?v=205';
+import * as pickups from './pickups.js?v=205';
+import * as worlds from './worlds.js?v=205';
+import * as reshape from './reshape.js?v=205';
+import { Arena, levelShape, levelMoves, levelEnvelope, KIND } from './shape.js?v=205';
+import * as rules from './rules.js?v=205';
+import * as heat from './heat.js?v=205';
+import * as formation from './formation.js?v=205';
+import * as posts from './posts.js?v=205';
+import * as slam from './slam.js?v=205';
 
 const T = TUNING;
 
@@ -493,11 +493,16 @@ function heroBulletsHit(w) {
     for (const g of w.gels) {
       if (!g.alive || g.state !== 'active') continue;
       const B = BEHAVIOUR[g.kind];
-      const touching = B.hitTest ? B.hitTest(w, g, b.x, b.z, b.r) : Math.hypot(g.x - b.x, g.z - b.z) < b.r + g.r;
+      // v205: a wire touches with the point of it nearest the body
+      let hx = b.x, hz = b.z;
+      if (b.wide) { const nx = -b.vz / b.speed, nz = b.vx / b.speed, k = Math.max(-b.wide, Math.min(b.wide, (g.x - b.x) * nx + (g.z - b.z) * nz)); hx += nx * k; hz += nz * k; }
+      const touching = B.hitTest ? B.hitTest(w, g, hx, hz, b.r) : Math.hypot(g.x - hx, g.z - hz) < b.r + g.r;
       if (!touching || b.went?.includes(g.id)) continue;   // v196: a LASER's shot hits each body once
       // a campaign room's ORDER: not this one's turn, so the shot is spent on it and nothing else happens
       if (g.locked) { b.dead = true; w.events.push({ type: 'block', x: b.x, z: b.z, id: g.id, by: 'locked' }); break; }
+      const cx = b.x, cz = b.z; b.x = hx; b.z = hz;
       const res = g.nest ? null : B.onHit?.(w, g, b, api);
+      b.x = cx; b.z = cz;
       if (res === 'pass') continue;
       b.dead = true;
       if (res === 'block' || g.shield) { w.events.push({ type: 'block', x: b.x, z: b.z, id: g.id, by: res === 'block' ? 'plate' : 'aura' }); break; }
@@ -507,8 +512,9 @@ function heroBulletsHit(w) {
       g.hp -= dmg;
       g.flash = T.gel.flash;
       g.sqV += T.gel.sq.hit;
-      w.events.push({ type: 'hit', x: b.x, z: b.z, id: g.id, kind: g.kind, vx: b.vx, vz: b.vz, fam: b.fam, ...(dmg !== 1 ? { dmg } : {}) });   // v190: which way it flew, for the cut it makes (render/flesh.js); v195: and what fired it
+      w.events.push({ type: 'hit', x: hx, z: hz, id: g.id, kind: g.kind, vx: b.vx, vz: b.vz, fam: b.fam, ...(dmg !== 1 ? { dmg } : {}) });   // v190: which way it flew, for the cut it makes (render/flesh.js); v195: and what fired it
       if (g.hp <= 0) kill(w, g, 'hero');
+      if (b.wide && b.went.length >= 2) { const pay = heat.pay(w, T.campaign.points.row, !!w.room?.hard); w.events.push({ type: 'row', x: hx, z: hz, n: b.went.length + 1, pay }); }   // v205
       if (b.went) { b.went.push(g.id); b.dead = false; continue; }   // v196: and goes on; a plate, an aura, a shell or a post stops it
       break;
     }

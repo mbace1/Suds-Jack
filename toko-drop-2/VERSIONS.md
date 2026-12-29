@@ -19,6 +19,19 @@
     Never `--no-verify`.
 -->
 
+## v205 — 2026-12-28
+**The CHEESE WIRE, and the fiftieth room**
+- **CHEESE WIRE** (`TUNING.hero.weapons.wire`): a taut wire flown broadside, 4.4 m wide, about one a second, reaching 9 m, so a row has to come close first. It goes on through everything it can cut, each body once, and a big jelly comes apart at the waist. A plate, an aura or armour stops the whole wire. LASER wants bodies one behind another; the wire wants them side by side. No pod drops it: it is a room's own weapon (`mods.weapon`), so ARCADE does not have it.
+- From the third body one throw cuts, each pays 400 more (`campaign.points.row`), times your multiplier. The points float up off it and a string plucks, a step higher for each body more.
+- Fixed: in a room without pick-ups on the floor, a floating number was wiped the moment it appeared (`render/pickups.js`).
+- **SLAB** (THE FOAM, after BUBBLE BATH) is where you meet it: rows of big cubes, first level, then at a slant, then from both sides at once, then the widest right across the floor. It is down in the sewer, wet and dark, so the wire shows. Room 50 of 50.
+- It looks and sounds like a wire: pale steel with a grip at each end, bowed as it flies, and a plucked note.
+- The bots learned to wait for a row. ARCADE, saved grades and controls are unchanged.
+- Tests: `test/challenge.mjs` 116 checks (the row, its ends, its pay); `test/shots.mjs` holds the wire as wide as it is drawn.
+- Cache tokens `?v=204` → `?v=205`; HUD label → `2.0 · v205`
+
+---
+
 ## v204 — 2026-12-28
 **Carry and crash: three new campaign rooms, 49 in all**
 - **CARRY**, a new goal (`sim/carry.js`):

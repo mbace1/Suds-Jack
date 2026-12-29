@@ -21,12 +21,12 @@
 // (dashPlan). 1.x fires only
 // while the aim is valid AND the trigger is held: a touch or pad aim stick is
 // both at once, a mouse aims all the time and fires only while held.
-import { TUNING } from '../tuning.js?v=204';
-import * as heat from './heat.js?v=204';
-import { BEHAVIOUR } from './species/index.js?v=204';   // read at run time only (a species' hitTest)
-import { armoured } from './species/bosskit.js?v=204';   // v157: a STRATEGIC boss outside its window
-import { slip } from './rules.js?v=204';   // THE FOAM's slick floor
-import * as posts from './posts.js?v=204';
+import { TUNING } from '../tuning.js?v=205';
+import * as heat from './heat.js?v=205';
+import { BEHAVIOUR } from './species/index.js?v=205';   // read at run time only (a species' hitTest)
+import { armoured } from './species/bosskit.js?v=205';   // v157: a STRATEGIC boss outside its window
+import { slip } from './rules.js?v=205';   // THE FOAM's slick floor
+import * as posts from './posts.js?v=205';
 
 const T = TUNING, H = T.hero, L = T.heroLook;
 
@@ -293,6 +293,7 @@ function bullet(w, h, x, z, dx, dz, color, api, fam = null, level = h.weapon?.le
   const row = fam && weaponRow({ fam, level });
   if (row?.dmg) b.dmg = row.dmg;
   if (row?.pierce) b.went = [];         // the bodies it has gone through, each hit once (world.js heroBulletsHit)
+  if (row?.wide) b.wide = row.wide;     // v205: a wire, broadside to its flight (world.js heroBulletsHit)
   if (row?.reach) { b.life = row.reach / T.bullets.heroSpeed; b.short = true; }
   if (fam) b.fam = fam;             // v195: what fired it, for its look and the hole it leaves
 }
