@@ -11,7 +11,7 @@
 //
 // A nest is a gel like any other to a shot, a dash and the crowd (sim/world.js), flagged `g.nest`: its species' own
 // behaviour never runs. Its clocks are the room's; its dice the run's. No DOM, no wall clock.
-import { TUNING } from '../tuning.js?v=204';
+import { TUNING } from '../tuning.js?v=205';
 
 const N = TUNING.campaign.nest, kindOf = (t) => TUNING.campaign.kinds[t] ?? t;
 

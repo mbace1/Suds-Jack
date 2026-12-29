@@ -34,7 +34,7 @@ export default {
   // LV1_WEAPONS order (main.js:2004), leaning to a family you do not hold with
   // hero.weapons.favourUnheld (randomWeaponPodId, main.js:2030-2036)
   pods: ['spread', 'burst', 'laser', 'rapid', 'shotgun'],
-  podGlyph: { spread: 'S', burst: 'B', laser: 'L', rapid: 'R', shotgun: 'G' },   // WEAPON_PODS' ids (main.js:1985-1998)
+  podGlyph: { spread: 'S', burst: 'B', laser: 'L', rapid: 'R', shotgun: 'G', wire: 'W' },   // WEAPON_PODS' ids (main.js:1985-1998)
   // NON_WEAPON_COLORS and NON_WEAPON_GLYPHS (main.js:2006, 2238-2241); `dash`
   // is 2.0's DASH pod, in the dash ghosts' blue (heroLook.ghost.color)
   colors: { hp: 0xff4466, invincible: 0xffffff, firerate: 0xff88aa, scoremult: 0xffdd22, score: 0x88ff88, dash: 0x88bbff },
@@ -163,5 +163,5 @@ export default {
   // "+N" in gold over a nugget (main.js:11276), "x2!" in pink over a ×2
   // (11281), "+N" over a paid bounty at fxY + r + 0.4 (4440-4441); the same
   // 13 px as the labels, so drawn at label.h
-  floater: { life: 0.6, rise: 2.5, y: 1.2, score: '#ffdd44', mult: '#ffaaff', bounty: '#ffcc33', bountyLift: 0.4 },                // world-space text (DASH THROUGH!, BOUNTY n): height in metres (the letters ~0.6, about 1.x's 13 px HUD text at the far edge), canvas font size
+  floater: { life: 0.6, rise: 2.5, y: 1.2, score: '#ffdd44', mult: '#ffaaff', bounty: '#ffcc33', bountyLift: 0.4, row: '#f2ffff', rowY: 3.4, rowLife: 1 },                // world-space text (DASH THROUGH!, BOUNTY n): height in metres (the letters ~0.6, about 1.x's 13 px HUD text at the far edge), canvas font size
 };

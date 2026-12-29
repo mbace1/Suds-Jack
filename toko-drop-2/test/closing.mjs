@@ -1,12 +1,12 @@
 // closing.mjs — v195: where the floor has closed off, what the view is told of it (js/render/closing.js), and that being
 // told it changes nothing in the run.
-import { TUNING as T } from '../js/tuning.js?v=204';
-import { createWorld, step } from '../js/sim/world.js?v=204';
-import { startTrial, endTrial, squeezeStep } from '../js/sim/challenge.js?v=204';
-import { start as startShift, step as shiftStep } from '../js/sim/floorshift.js?v=204';
-import { closing, closedBox } from '../js/render/closing.js?v=204';
+import { TUNING as T } from '../js/tuning.js?v=205';
+import { createWorld, step } from '../js/sim/world.js?v=205';
+import { startTrial, endTrial, squeezeStep } from '../js/sim/challenge.js?v=205';
+import { start as startShift, step as shiftStep } from '../js/sim/floorshift.js?v=205';
+import { closing, closedBox } from '../js/render/closing.js?v=205';
 import { readFileSync, readdirSync } from 'node:fs';
-import { levelMoves } from '../js/sim/shape.js?v=204';
+import { levelMoves } from '../js/sim/shape.js?v=205';
 
 let passed = 0, failed = 0;
 const check = (name, ok, more = '') => { if (ok) passed++; else { failed++; console.log(`✗ ${name}${more ? ` — ${more}` : ''}`); } };

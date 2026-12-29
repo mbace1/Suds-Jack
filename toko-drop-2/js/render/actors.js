@@ -15,32 +15,32 @@
 // that springs in and fades (splats.js). Views are pooled per species, so a
 // gel's material is built once and reused, never compiled mid-fight.
 import * as THREE from 'three/webgpu';
-import { TUNING } from '../tuning.js?v=204';
+import { TUNING } from '../tuning.js?v=205';
 import * as TSL from 'three/tsl';
-import { gelMaterial, markGel, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=204';
-import { LOOKS } from './looks/index.js?v=204';
-import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=204';
-import { JellyBody } from './jelly.js?v=204';
-import { Juice } from './juice.js?v=204';
-import { ArenaLight } from './light.js?v=204';
-import { toSdf } from './sdf.js?v=204';
-import { PickupView } from './pickups.js?v=204';
-import { ChallengeView } from './challenge.js?v=204';
-import { PostView } from './posts.js?v=204';
-import { SlamView } from './slam.js?v=204';
-import { HintView } from './hints.js?v=204';
-import { Goo } from './goo.js?v=204';
-import { closedBox, onFloor } from './closing.js?v=204';
-import { clearAt } from './goo-sim.js?v=204';
-import { Tear } from './tear.js?v=204';
-import { PLACE, setPlace } from './place.js?v=204';
-import { Flesh } from './flesh.js?v=204';
-import { Shots } from './shots.js?v=204';
-import { Clear, CLEAR_SUN, CLEAR_SKY, warmInside } from './clear.js?v=204';
-import { Water } from './water.js?v=204';
-import { mult as heatMult } from '../sim/heat.js?v=204';
-import { CALM } from './kit.js?v=204';
-import { strands as liveStrands } from '../sim/formation.js?v=204';
+import { gelMaterial, markGel, domeGeometry, cubeGeometry, heroGeometry, GEL_TIME, GEL_SUN, GEL_GLINT, GEL_CORE, HERO_KEY, heroKeyLight } from './gel.js?v=205';
+import { LOOKS } from './looks/index.js?v=205';
+import { styleName, setStyle as setStyleMode, styledBody } from './style.js?v=205';
+import { JellyBody } from './jelly.js?v=205';
+import { Juice } from './juice.js?v=205';
+import { ArenaLight } from './light.js?v=205';
+import { toSdf } from './sdf.js?v=205';
+import { PickupView } from './pickups.js?v=205';
+import { ChallengeView } from './challenge.js?v=205';
+import { PostView } from './posts.js?v=205';
+import { SlamView } from './slam.js?v=205';
+import { HintView } from './hints.js?v=205';
+import { Goo } from './goo.js?v=205';
+import { closedBox, onFloor } from './closing.js?v=205';
+import { clearAt } from './goo-sim.js?v=205';
+import { Tear } from './tear.js?v=205';
+import { PLACE, setPlace } from './place.js?v=205';
+import { Flesh } from './flesh.js?v=205';
+import { Shots } from './shots.js?v=205';
+import { Clear, CLEAR_SUN, CLEAR_SKY, warmInside } from './clear.js?v=205';
+import { Water } from './water.js?v=205';
+import { mult as heatMult } from '../sim/heat.js?v=205';
+import { CALM } from './kit.js?v=205';
+import { strands as liveStrands } from '../sim/formation.js?v=205';
 
 const T = TUNING;
 const B = T.blob, D = T.death;
@@ -678,7 +678,7 @@ export class Actors {
     // the shots pepper the face they hit: of a few heights on it, the one least dug already; now and then one takes a
     // chunk off the edge at the top. How wide a hole is goes by how much of it each of its shots takes
     // v195: a pod's shot leaves its own hole (TUNING.shots.of[…].hole), × the bare gun's; where each goes is `_mark`'s
-    const H = T.shots.of[e.fam]?.hole, B = C.breaks, how = v.how ??= this._how(), side = v.side ??= Math.random() < 0.5 ? 1 : -1, along = Math.random() < B.along ? B.line[how] : null, chunk = Math.random() < C.chunk * PLACE.chunk * (B.line[how] ? 0.4 : 1) * (H?.chunk ?? 1), aim = (h, o) => { const P = back(e.x - wz * o * unit, h * J.high * unit, e.z + wx * o * unit), q = F.meet(P[0], P[1], P[2], d[0], d[2], d[1]); return q && { q, far: q[0] * d[0] + q[1] * d[1] + q[2] * d[2] }; };
+    const H = T.shots.of[e.fam]?.hole, B = C.breaks, how = v.how = T.shots.of[e.fam]?.cut ?? v.how ?? this._how(), side = v.side ??= Math.random() < 0.5 ? 1 : -1, along = Math.random() < B.along ? B.line[how] : null, chunk = Math.random() < C.chunk * PLACE.chunk * (B.line[how] ? 0.4 : 1) * (H?.chunk ?? 1), aim = (h, o) => { const P = back(e.x - wz * o * unit, h * J.high * unit, e.z + wx * o * unit), q = F.meet(P[0], P[1], P[2], d[0], d[2], d[1]); return q && { q, far: q[0] * d[0] + q[1] * d[1] + q[2] * d[2] }; };
     const spot = () => { const o = along ? rand(...along.o) * side : rand(-C.wander, C.wander); return [along ? rand(...along.h) - (along.slope ?? 0) * o * side / J.high : rand(...C.high), o]; };
     const r0 = Math.max(C.cut[0] / unit, Math.min(C.cut[1] / unit, F.wide(C.share * F.n0 * F.d ** 3 * (e.dmg ?? 1) / Math.max(1, g.maxHp)))); let best = null;
     if (chunk) best = aim(C.edge, 0); else if (H?.same || H?.row) best = this._mark(v, e.fam, H, spot, aim, r0); else for (let i = 0; i < 4; i++) { const b = aim(...spot()); if (b && (!best || b.far < best.far)) best = b; }

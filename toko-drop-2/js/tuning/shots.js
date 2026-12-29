@@ -27,6 +27,12 @@ export const SHOTS = { mint: 0xc8ffe9, rim: 0.45, shine: 0.25, popY: 0.42, spent
       sound: { vary: 0.02, tones: [['triangle', 760, 520, 0.028, 0.055], ['triangle', 760, 520, 0.028, 0.045, 0.045], ['triangle', 900, 600, 0.034, 0.048, 0.09]] },
       hole: { wide: 0.8, deep: 1.45, same: 8, chunk: 0.5 },
       pop: { life: 0.06, from: 0.6, mint: 0.75, kites: [[-0.3, 0, 0.55, 0.14], [0, 0, 0.7, 0.14], [0.3, 0, 0.55, 0.14]] } },
+    // v205 the CHEESE WIRE (sim: TUNING.hero.weapons.wire): steel, as wide as it cuts, a grip at each end. `cut`: it slices
+    // a big jelly level, at the waist
+    wire: { color: 0xe8f4ff, mint: 0.1, wire: { r: 0.09, wide: 2.2, grip: 0.24, bow: 0.4 }, body: { a: 0.17, len: 0, across: true }, cut: 'waist',
+      sound: { vary: 0.02, tones: [['triangle', 1560, 1180, 0.22, 0.05], ['triangle', 2340, 1790, 0.16, 0.022]], hiss: [0.16, 0.05, 5200, 1800, 1.4] },
+      hole: { wide: 0.7, through: 3, chunk: 0 },
+      pop: { life: 0.06, from: 0.6, mint: 0.75, kites: [[-1.35, 0, 0.9, 0.12], [1.35, 0, 0.9, 0.12]] } },
     rapid: { color: 0xa24dff, mint: 0.13, body: { a: 0.12, b: 0.09, len: 0.14 },   // a small bead
       sound: { every: 2, vary: 0.05, tones: [['triangle', 420, 250, 0.036, 0.046]] },
       hole: { wide: 0.78, deep: 1.7, row: 1.7, half: 0.6, chunk: 0.4 },

@@ -27,9 +27,9 @@
 // go through the actors' own chunks.
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import { TUNING } from '../tuning.js?v=204';
-import { itemLook, gateLook, glyphOf, colorOf } from '../sim/pickups.js?v=204';
-import { t as say } from '../ui.js?v=204';
+import { TUNING } from '../tuning.js?v=205';
+import { itemLook, gateLook, glyphOf, colorOf } from '../sim/pickups.js?v=205';
+import { t as say } from '../ui.js?v=205';
 
 const T = TUNING, P = T.pickups, G = P.gate, C = P.convoy, B = P.bounty, GL = G.look, FAM = G.family;
 // v121: a label over the floor lets the hero show through it. A screenshot pass found DASH THROUGH! and BOUNTY
@@ -241,26 +241,27 @@ export class PickupView {
     return this.moths[i];
   }
 
-  reset() {
+  // `numbers` false leaves the floating numbers up (v205: a room without pick-ups wiped them every frame)
+  reset(numbers = true) {
     for (const v of this.items) { v.orb.visible = false; v.badge.visible = false; }
     for (const v of this.gates) { v.drawn = false; v.beam = false; v.hint.visible = false; }
     for (const m of Object.values(this.gp)) m.count = 0;
     for (const v of this.moths) v.root.visible = false;
     this.ring.visible = false; this.bountyLabel.visible = false;
     this.ping.visible = false; this.pingId = null; this.pingT = 0;
-    for (const f of this.floaters) { f.life = 0; f.s.visible = false; }
+    if (numbers) for (const f of this.floaters) { f.life = 0; f.s.visible = false; }
     if (this.pools) this.pools.count = 0;
   }
 
   // a floating number (1.x DamageNumber, main.js:2397-2407): text in its
   // colour at a world point, from a pool of sprites
-  _float(text, color, x, y, z) {
+  _float(text, color, x, y, z, life = P.floater.life) {
     let f = this.floaters.find((o) => o.life <= 0);
     if (!f) { f = { s: sprite(7), life: 0 }; this.scene.add(f.s); this.floaters.push(f); }
     const tex = labelTexture(text, color, 'rgba(0,0,0,0)');   // 1.x's numbers have no glow (main.js:6039-6041)
     setPicture(f.s, tex);
     f.s.scale.set(P.label.h * tex.userData.aspect, P.label.h, 1);
-    f.x = x; f.y = y; f.z = z; f.life = P.floater.life;
+    f.x = x; f.y = y; f.z = z; f.life = f.max = life;
   }
 
   // the frame clock (actors.stepFx): the numbers rise and fade, the ping runs down
@@ -280,6 +281,7 @@ export class PickupView {
     else if (e.type === 'pickup' && e.kind === 'scoremult') this._float('x2!', F.mult, e.x, F.y, e.z);
     else if (e.type === 'bountyPaid') this._float(`+${e.pay}`, F.bounty, e.x, (e.r ?? 0) * 2 + F.bountyLift, e.z);
     else if (e.type === 'slalom' || e.type === 'threaded') this._float(`+${e.pay}`, F.score, e.x, F.y + (e.type === 'threaded' ? 0.8 : 0), e.z);
+    else if (e.type === 'row') this._float(`+${e.pay}`, F.row, e.x, F.rowY, e.z, F.rowLife);   // v205: a wire through a third body and on: over the row, in a colour no jelly has
     else if (e.type === 'bounty') { this.pingId = e.id; this.pingT = B.ping.time; }
     if (e.type === 'pickup') a.spray(e.x, e.z, P.pop.count, e.color, [P.pop.size, P.pop.size]);
     else if (e.type === 'gateDash' && !e.dud) { const S = G.shards, hex = FAM.colors[e.kind] ?? G.green; a.spray(e.x, e.z, S.count / 2, hex, [S.size, S.size]); a.spray(e.x, e.z, S.count / 2, G.shard, [S.size, S.size]); }
@@ -292,9 +294,18 @@ export class PickupView {
     else if (e.type === 'mothShot') a.spray(e.x, e.z, C.burst.count, C.color, [C.burst.size, C.burst.size]);
   }
 
+  _numbers() {
+    for (const f of this.floaters) {
+      f.s.visible = f.life > 0;
+      if (!f.s.visible) continue;
+      f.s.position.set(f.x, f.y, f.z);
+      f.s.material.opacity = Math.max(0, f.life / f.max);
+    }
+  }
+
   sync(w, alpha, time) {
     const k = w?.pk;
-    if (!k || !k.on) { this.reset(); return; }
+    if (!k || !k.on) { this.reset(!w); if (w) this._numbers(); return; }
     const lerp = (o, key) => o['p' + key] + (o[key] - o['p' + key]) * alpha;
     let n = 0;
     const pool = (x, z, r, hex, kk, angle = null, len = 0) => {
@@ -432,13 +443,7 @@ export class PickupView {
       this.ping.material.opacity = Math.min(1, this.pingT * 2);
     }
 
-    // the numbers
-    for (const f of this.floaters) {
-      f.s.visible = f.life > 0;
-      if (!f.s.visible) continue;
-      f.s.position.set(f.x, f.y, f.z);
-      f.s.material.opacity = Math.max(0, f.life / P.floater.life);
-    }
+    this._numbers();
 
     if (this.pools) {
       this.pools.count = n;

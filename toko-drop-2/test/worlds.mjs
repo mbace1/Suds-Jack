@@ -3,11 +3,11 @@
 // later worlds are bigger and some of their bodies arrive heavy.
 //
 //   node test/worlds.mjs
-import { createWorld, step, api } from '../js/sim/world.js?v=204';
-import { TUNING as T } from '../js/tuning.js?v=204';
-import * as worlds from '../js/sim/worlds.js?v=204';
-import { pressure, schedule, waveKind } from '../js/sim/director/arcade.js?v=204';
-import { makeRng } from '../js/sim/rng.js?v=204';
+import { createWorld, step, api } from '../js/sim/world.js?v=205';
+import { TUNING as T } from '../js/tuning.js?v=205';
+import * as worlds from '../js/sim/worlds.js?v=205';
+import { pressure, schedule, waveKind } from '../js/sim/director/arcade.js?v=205';
+import { makeRng } from '../js/sim/rng.js?v=205';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => {

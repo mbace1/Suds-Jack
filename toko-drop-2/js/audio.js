@@ -1,7 +1,7 @@
 // audio.js — synthesised, never sampled. Every voice goes through one master
 // gain, so mute really mutes and a sound added later inherits it. Browsers
 // keep audio asleep until a gesture; unlock() is called from the first one.
-import { TUNING } from './tuning.js?v=204';
+import { TUNING } from './tuning.js?v=205';
 
 const A = TUNING.audio;
 
@@ -150,6 +150,8 @@ export class Sound {
       case 'strayLost': this._tone('triangle', 620, 260, 0.2, 0.12); break;
       case 'blockPush': this._hiss(0.18, 0.06, 1200, 500); break;
       case 'blockHit': this._tone('sine', 130, 60, 0.18, Math.min(0.24, 0.05 * e.v)); this._hiss(0.08, 0.07, 1800, 600); break;
+      // v205 the wire through a third body: a taut string plucked, a step higher for each one more
+      case 'row': { const f = 520 * 2 ** (2 * Math.min(4, e.n - 3) / 12); this._tone('triangle', f * 1.02, f, 0.28, 0.13); this._tone('sine', f * 2, f * 2, 0.16, 0.06, 0.02); break; }
       case 'toroCrash': this._tone('sine', 95, 34, 0.45, 0.34); this._hiss(0.3, 0.2, 2400, 300); this._tone('square', 240, 90, 0.12, 0.08); break;
       case 'ventWarn': this._hiss(0.7, 0.05, 900, 2600); break;
       case 'ventBlow': this._hiss(0.5, 0.2, 2600, 700); this._tone('sine', 110, 50, 0.3, 0.16); break;

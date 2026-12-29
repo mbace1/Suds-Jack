@@ -3,11 +3,11 @@
 // nothing reaches it and it reaches nothing; it comes up near you, spits two
 // fans, and goes back down.
 import { readFileSync } from 'node:fs';
-import { createWorld, step, api } from '../../js/sim/world.js?v=204';
-import { TUNING as T } from '../../js/tuning.js?v=204';
-import behaviour from '../../js/sim/species/worma.js?v=204';
-import { schedule } from '../../js/sim/director/arcade.js?v=204';
-import { makeRng } from '../../js/sim/rng.js?v=204';
+import { createWorld, step, api } from '../../js/sim/world.js?v=205';
+import { TUNING as T } from '../../js/tuning.js?v=205';
+import behaviour from '../../js/sim/species/worma.js?v=205';
+import { schedule } from '../../js/sim/director/arcade.js?v=205';
+import { makeRng } from '../../js/sim/rng.js?v=205';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };
