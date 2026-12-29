@@ -118,6 +118,17 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 
 ## In progress
 
+### HD-037 — 2.0 gets its own cabinet in the arcade
+
+- status: In progress
+- size: S
+- blocked-by: —
+- design: Mikael, 29 Dec 2026 — *"Make a new arcade cabinet for 2.0"*
+
+2.0 stops being hidden. The arcade gets a "Hyper Dagger 2.0" cabinet with its own cover, a film of real play in all three seasons, words in English, Finnish and Japanese, two feedback questions, and a place in the coin run (not on phones). `two/VERSIONS.md` starts its number at 2.0, and the page may be found by search engines.
+
+The arcade keeps one cabinet a game (Mikael, 25 Dec 2026), so v64 moves down to the extras. It stays playable at its own address.
+
 ### HD-014 — Season 3 trucks become floating landspeeders
 
 - status: In progress (#598, #599, #600, #602, #603, #607, #613)

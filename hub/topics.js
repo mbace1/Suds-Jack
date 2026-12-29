@@ -79,6 +79,8 @@ const LEADS = {
   tinyhawk: ['controls', 'idea'],         // "goals and the node map are not [in]"
   tiny2d: ['controls', 'balance'],        // one button, so the feel is the game
   hyperdagger: ['balance', 'controls'],
+  // 2.0 has not met a real tablet or a pad in somebody's hands: does it run, and does it answer
+  hyperdagger2: ['controls', 'perf'],
   dropcabal: ['controls', 'balance'],
   tokodrop: ['balance', 'idea'],
   sudsjack: ['idea', 'more'],             // a rebuild is starting; ideas land now
@@ -187,6 +189,8 @@ const SPECIFIC = {
     'tinyhawk:idea': ['Give me a goal to chase', 'I want a line to follow'],
     'tiny2d:controls': ['Hard to tell where the lip is', 'The trick flick never comes out'],
     'tiny2d:balance': ['I land into the hill every time', 'Never had to let go early'],
+    'hyperdagger2:controls': ['A button on my pad does nothing', 'The dash goes where I did not mean'],
+    'hyperdagger2:perf': ['Smooth on…', 'It stutters when the wave comes'],
     'hyperdagger:balance': ['Too much arrives at once', 'The swarm collapses into a blob'],
     'hyperdagger:controls': ['The dash does not go where I flick', 'Aim with a pad needs work'],
     'dropcabal:controls': ['Aiming with a thumb is fiddly', 'The roll comes out late'],
@@ -217,6 +221,8 @@ const SPECIFIC = {
     'tinyhawk:idea': ['Anna jokin tavoite', 'Haluaisin linjan jota seurata'],
     'tiny2d:controls': ['Vaikea hahmottaa missä harja on', 'Temppunapsautus ei lähde koskaan'],
     'tiny2d:balance': ['Laskeudun joka kerta rinteeseen', 'Ei ole tarvinnut päästää aikaisin irti'],
+    'hyperdagger2:controls': ['Jokin ohjaimen nappi ei tee mitään', 'Syöksy lähtee väärään suuntaan'],
+    'hyperdagger2:perf': ['Sujuva laitteella…', 'Nykii, kun aalto tulee'],
     'hyperdagger:balance': ['Liikaa tulee kerralla', 'Lauma puuroutuu yhdeksi mötiköksi'],
     'hyperdagger:controls': ['Syöksy ei mene napsautuksen suuntaan', 'Tähtäys ohjaimella kaipaa työtä'],
     'dropcabal:controls': ['Peukalolla tähtääminen on näpertämistä', 'Kierähdys lähtee myöhässä'],
@@ -247,6 +253,8 @@ const SPECIFIC = {
     'tinyhawk:idea': ['追いかける目標がほしい', 'たどるラインがほしい'],
     'tiny2d:controls': ['頂がどこか分かりにくい', 'トリックの弾きが出ない'],
     'tiny2d:balance': ['毎回斜面に突っ込む', '早く離す必要が一度もなかった'],
+    'hyperdagger2:controls': ['パッドのボタンが効かない', 'ダッシュが思わぬ方向に出る'],
+    'hyperdagger2:perf': ['なめらかに動いた機種は…', '波が来るとカクつく'],
     'hyperdagger:balance': ['一度に来すぎる', '群れが一塊に潰れてしまう'],
     'hyperdagger:controls': ['ダッシュが弾いた方向に行かない', 'パッドでの照準に手が要る'],
     'dropcabal:controls': ['親指で狙うのが細かすぎる', 'ローリングの出が遅い'],
