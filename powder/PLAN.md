@@ -60,6 +60,30 @@ where to ride across the wide track, and the "Latitudes" ladder (section 5) need
 another form, such as joining later, closer to dark. A twelve-sled launch from a
 grid (sections 5, 6 and 8) becomes the merge out of a hub.
 
+**The full pitch (29 December, all proposals until Mikael agrees):**
+
+- **Your wreck becomes the track.** The centre of the game. You come back as a new
+  racer; the lost sled stays where it stopped, and it ages: an obstacle, then a
+  ramp of banked sand, then a dune with a fin in it, then a tunnel. This is what
+  "the sand is SDF" is for: the wreck and the sand are one field.
+- **Three ways to ride:** the old line (fast, hot), the powder shoulders (slow,
+  cool, where you pass) and the rim (bridges and ruins, short cuts and falls).
+- **Hubs are driven through, with no menus.** Three bays each hold a part and you
+  take the one you drive into; a fourth repairs one system; the last turning
+  leaves the race and banks the distance.
+- **Rivals' lives carry on between runs.** The six plates are the first six. They
+  age, retire or become wrecks, and somebody new takes the number.
+- **The race has a real clock.** Its place comes from the time of day, 18 minutes a
+  lap, so a run starts at whichever of the eight hubs it reaches next. No server.
+  The clock only picks the start; after that your own sun runs the leg.
+- **The gold number 1** is a plume on the horizon in every run. After a full circle
+  you can try to catch it.
+- **Later, if the game is good alone:** other players' wrecks, from a small server.
+- **Left out:** money, garages, weapons, lap counters, cutscenes.
+
+First build: two hubs about two minutes apart, three wrecks of different ages, and
+your own wreck staying.
+
 **The look.** Leaning red and cream strata, white sand, and things people built:
 start gate, ribbed tunnel, orbital ring, crashed freighter, dock city, bridge
 with a train, towers on the rim, a ringed planet at the end. Early laps are
