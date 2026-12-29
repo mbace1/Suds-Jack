@@ -41,7 +41,7 @@ const OUT = resolve(positional[0] || join(ROOT, 'toko-move-itch.zip'));
 const PAGE = arg('--page', '');
 const DIR = arg('--dir') ? resolve(arg('--dir')) : mkdtempSync(join(tmpdir(), 'toko-itch-'));
 
-export const SHARED = ['toko/js/master.js'];
+export const SHARED = ['toko/js/master.js', 'hub/rumble.js'];   // the face; a controller's rumble (v6.16)
 const SKIP = [/(^|\/)art\//, /(^|\/)test\//, /(^|\/)tools\//, /(^|\/)scripts\//, /(^|\/)store\//, /\.md$/i];
 export function packaged(path) { return !SKIP.some(r => r.test(path)); }
 
@@ -78,7 +78,8 @@ export function buildPackage({ dir = DIR, page = PAGE } = {}) {
   const escapes = [];
   const walk = d => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (['.js', '.html', '.mjs', '.css'].includes(extname(p))) check(p); } };
   const check = file => {
-    const src = readFileSync(file, 'utf8'), rel = relative(dir, file).split('\\').join('/');
+    const src = readFileSync(file, 'utf8').replace(/^\s*\/\/.*$/gm, ''), rel = relative(dir, file).split('\\').join('/');
+    // Whole comment lines are out (a usage example is not an import).
     // An import resolves against the FILE; a fetch() against the PAGE that
     // loaded it (toko-move/index.html). A path is fine if either lands inside
     // the package on a file it carries.
