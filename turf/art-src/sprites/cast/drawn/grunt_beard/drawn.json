@@ -1,0 +1,194 @@
+{
+ "front/buckle": {
+  "src": "drawn/grunt_beard/front-buckle.png",
+  "h": 436.9,
+  "at": [
+   223.0,
+   360.8
+  ]
+ },
+ "front/contact": {
+  "src": "drawn/grunt_beard/front-contact.png",
+  "h": 421.9,
+  "at": [
+   114.7,
+   326.1
+  ]
+ },
+ "front/down": {
+  "src": "drawn/grunt_beard/front-down.png",
+  "h": 436.9,
+  "at": [
+   244.8,
+   209.9
+  ]
+ },
+ "front/follow": {
+  "src": "drawn/grunt_beard/front-follow.png",
+  "h": 421.9,
+  "at": [
+   88.2,
+   321.1
+  ]
+ },
+ "front/impact": {
+  "src": "drawn/grunt_beard/front-impact.png",
+  "h": 436.9,
+  "at": [
+   163.4,
+   430.2
+  ]
+ },
+ "front/recoil": {
+  "src": "drawn/grunt_beard/front-recoil.png",
+  "h": 436.9,
+  "at": [
+   216.8,
+   441.7
+  ]
+ },
+ "front/recover": {
+  "src": "drawn/grunt_beard/front-recover.png",
+  "h": 421.9,
+  "at": [
+   84.7,
+   412.0
+  ]
+ },
+ "front/run1": {
+  "src": "drawn/grunt_beard/front-run1.png",
+  "h": 416.4,
+  "at": [
+   129.5,
+   363.2
+  ]
+ },
+ "front/run2": {
+  "src": "drawn/grunt_beard/front-run2.png",
+  "h": 416.4,
+  "at": [
+   101.6,
+   432.4
+  ]
+ },
+ "front/run3": {
+  "src": "drawn/grunt_beard/front-run3.png",
+  "h": 416.4,
+  "at": [
+   136.1,
+   378.5
+  ]
+ },
+ "front/run4": {
+  "src": "drawn/grunt_beard/front-run4.png",
+  "h": 416.4,
+  "at": [
+   104.8,
+   445.7
+  ]
+ },
+ "front/windup": {
+  "src": "drawn/grunt_beard/front-windup.png",
+  "h": 421.9,
+  "at": [
+   163.3,
+   415.9
+  ]
+ },
+ "rear/buckle": {
+  "src": "drawn/grunt_beard/rear-buckle.png",
+  "h": 416.7,
+  "at": [
+   176.4,
+   273.2
+  ]
+ },
+ "rear/contact": {
+  "src": "drawn/grunt_beard/rear-contact.png",
+  "h": 399.0,
+  "at": [
+   157.9,
+   387.7
+  ]
+ },
+ "rear/down": {
+  "src": "drawn/grunt_beard/rear-down.png",
+  "h": 416.7,
+  "at": [
+   235.3,
+   172.7
+  ]
+ },
+ "rear/follow": {
+  "src": "drawn/grunt_beard/rear-follow.png",
+  "h": 399.0,
+  "at": [
+   139.3,
+   385.0
+  ]
+ },
+ "rear/impact": {
+  "src": "drawn/grunt_beard/rear-impact.png",
+  "h": 416.7,
+  "at": [
+   127.9,
+   366.5
+  ]
+ },
+ "rear/recoil": {
+  "src": "drawn/grunt_beard/rear-recoil.png",
+  "h": 416.7,
+  "at": [
+   211.5,
+   338.5
+  ]
+ },
+ "rear/recover": {
+  "src": "drawn/grunt_beard/rear-recover.png",
+  "h": 399.0,
+  "at": [
+   101.8,
+   403.7
+  ]
+ },
+ "rear/run1": {
+  "src": "drawn/grunt_beard/rear-run1.png",
+  "h": 390.3,
+  "at": [
+   128.2,
+   385.5
+  ]
+ },
+ "rear/run2": {
+  "src": "drawn/grunt_beard/rear-run2.png",
+  "h": 390.3,
+  "at": [
+   96.0,
+   416.6
+  ]
+ },
+ "rear/run3": {
+  "src": "drawn/grunt_beard/rear-run3.png",
+  "h": 390.3,
+  "at": [
+   113.9,
+   378.3
+  ]
+ },
+ "rear/run4": {
+  "src": "drawn/grunt_beard/rear-run4.png",
+  "h": 390.3,
+  "at": [
+   105.3,
+   423.3
+  ]
+ },
+ "rear/windup": {
+  "src": "drawn/grunt_beard/rear-windup.png",
+  "h": 399.0,
+  "at": [
+   94.0,
+   369.5
+  ]
+ }
+}
