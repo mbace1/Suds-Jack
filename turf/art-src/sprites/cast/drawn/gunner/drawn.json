@@ -1,0 +1,66 @@
+{
+ "front/run1": {
+  "src": "drawn/gunner/front-run1.png",
+  "h": 420.6,
+  "at": [
+   141.3,
+   360.7
+  ]
+ },
+ "front/run2": {
+  "src": "drawn/gunner/front-run2.png",
+  "h": 420.6,
+  "at": [
+   107.6,
+   445.2
+  ]
+ },
+ "front/run3": {
+  "src": "drawn/gunner/front-run3.png",
+  "h": 420.6,
+  "at": [
+   135.6,
+   374.2
+  ]
+ },
+ "front/run4": {
+  "src": "drawn/gunner/front-run4.png",
+  "h": 420.6,
+  "at": [
+   95.0,
+   459.6
+  ]
+ },
+ "rear/run1": {
+  "src": "drawn/gunner/rear-run1.png",
+  "h": 396.7,
+  "at": [
+   128.1,
+   387.4
+  ]
+ },
+ "rear/run2": {
+  "src": "drawn/gunner/rear-run2.png",
+  "h": 396.7,
+  "at": [
+   100.6,
+   428.2
+  ]
+ },
+ "rear/run3": {
+  "src": "drawn/gunner/rear-run3.png",
+  "h": 396.7,
+  "at": [
+   120.6,
+   384.9
+  ]
+ },
+ "rear/run4": {
+  "src": "drawn/gunner/rear-run4.png",
+  "h": 396.7,
+  "at": [
+   112.7,
+   439.1
+  ]
+ }
+}
