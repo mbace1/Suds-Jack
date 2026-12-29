@@ -13,10 +13,10 @@
 //
 // The live sand (grooves, berms, slides) is live.js. It sits on top of base().
 //
-// The whole world repeats every PERIOD metres both ways, so the lab is
-// endless to drive and still one small set of meshes.
+// The lab's dunes repeat every PERIOD metres both ways, so it is endless to
+// drive and still one small set of meshes. The canyon does not repeat.
 import { meshField } from './nets.js?v=1';
-import * as C from './canyon.js?v=2';
+import * as C from './canyon.js?v=3';
 
 // Two courses share this file's questions: the lab's open dunes, and the
 // canyon (canyon.js). The page says which before anything loads; the worker
@@ -60,7 +60,9 @@ export function glsl(name = 'baseH') {
       .replace(/(?<![\w.])(\d+)(?![\w.])/g, '$1.0');
     return `float ${as}(${args}) {${s}}\n`;
   };
-  return (CANYON ? C.HELPERS.map(f => one(f, f.name)).join('') : '') + one(base, name);
+  if (!CANYON) return one(base, name);
+  // one read of the table for all of it, not one a question
+  return C.TRACK_GLSL + one(C.shape, 'shape') + `float ${name}(float x, float z) { vec4 a = track(z, 0), b = track(z, 1); return shape(x, z, a.x, a.y, a.z, a.w, b.x, b.y); }\n`;
 }
 
 export function baseGrad(x, z, e = 0.5) {

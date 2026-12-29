@@ -7,9 +7,9 @@
 // The bank is not a model. It is put into the live sand (live.js), so it is cut,
 // packed and slides like the rest of the ground.
 import * as THREE from 'three';
-import { base, canyon, PERIOD } from './field.js?v=3';
-import { Ship, ORDER } from './ship.js?v=2';
-import { GATE } from './parts.js?v=2';
+import { base, canyon, PERIOD } from './field.js?v=4';
+import { Ship, ORDER } from './ship.js?v=3';
+import { gate } from './parts.js?v=3';
 
 const ss = (a, b, x) => { const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a); return t * t * (3 - 2 * t); };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -26,7 +26,7 @@ export const PARTS = {
 const PILE = [
   (f, s) => 0.6 * (1 - ss(1.4, 4.2, Math.abs(s))) * (1 - ss(2.5, 7, Math.abs(f))),
   // it steepens all the way to the lip, so the lip throws you
-  (f, s) => 2.0 * (f < 0 ? Math.pow(clamp(1 + f / 15, 0, 1), 1.8) : clamp(1 - f / 3.6, 0, 1)) * (1 - ss(2.6, 7, Math.abs(s))),
+  (f, s) => 3.4 * (f < 0 ? Math.pow(clamp(1 + f / 20, 0, 1), 1.6) : clamp(1 - f / 3.6, 0, 1)) * (1 - ss(2.6, 7, Math.abs(s))),
   (f, s) => 2.3 * ss(-19, -2, f) * (1 - ss(0, 11, f)) * (1 - ss(2, 10.5, Math.abs(s))),
 ];
 const LIE = [            // how the hull lies: metres past the mark, to the side, up, pitch, roll
@@ -48,9 +48,9 @@ export class Leg {
     for (const w of this.list) w.ship.dispose();
     let s = hub * 7919 + 13; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; rnd();
     const own = mine.filter(w => w.hub === hub).map(w => ({ ...w, mine: true, stage: clamp(w.age - 1, 0, 2) }));
-    // where there is room to go round
-    const spots = [[1, -585, 5.5], [2, -400, 0.5], [3, -112, 0]], old = [['', 'a few hours old'], ['', 'nine years old'], ['', 'older than the hub']];
-    const theirs = spots.map(([k, z, off], i) => ({ z: -(k + (hub > 1 ? Math.floor(rnd() * 2) : 0)) * PERIOD + z + (hub > 1 ? rnd() * 24 - 12 : 0), off, stage: i, kind: ORDER[(hub + i) % 3], num: 2 + Math.floor(rnd() * 96), age: old[i][1], scheme: 1 + Math.floor(rnd() * 5) }))
+    // somewhere on the second, third and fourth stretch, where there is room to go round
+    const spots = [[1, 60, 8], [2, 170, 0.5], [3, 60, 0]], old = [['', 'a few hours old'], ['', 'nine years old'], ['', 'older than the hub']];
+    const theirs = spots.map(([k, z, off], i) => ({ z: canyon.clearing(-k * PERIOD + z + (rnd() - 0.5) * 160), off, stage: i, kind: ORDER[(hub + i) % 3], num: 2 + Math.floor(rnd() * 96), age: old[i][1], scheme: 1 + Math.floor(rnd() * 5) }))
       .filter(w => own.every(o => Math.abs(o.z - w.z) > 30));
     this.list = [...theirs, ...own].map(w => {
       const m = canyon.midX(w.z), W = canyon.halfW(w.z), x = clamp(w.mine ? w.x : canyon.lineX(w.z) + w.off, m - W + 5, m + W - 5), yaw = Math.atan2(canyon.midX(w.z - 6) - canyon.midX(w.z + 6), 12);
@@ -65,11 +65,11 @@ export class Leg {
   /** The sand is new (a new race, another quality): every bank has to be laid again. */
   forget() { for (const w of this.list) { w.laid = false; w.said = false; } }
   env(tex) { this.tex = tex; for (const w of this.list) w.ship.env(tex, 1); }
-  /** The memory repeats every lap, so a bank goes in as you come near and comes out when you have passed. */
+  /** The sand remembers one stretch at a time, so a bank goes in as you come near. */
   lay(live, z) {
     for (const w of this.list) {
-      const gap = z - w.z, on = gap < 470 && gap > -150; if (on === w.laid) continue;
-      w.laid = on; live.pile(w.x, w.z, 21, on ? (dx, dz) => PILE[w.stage](dx * w.sy - dz * w.cy, dx * w.cy + dz * w.sy) : null);
+      const gap = z - w.z; if (w.laid || gap > 470 || gap < -60) continue;
+      w.laid = true; live.pile(w.x, w.z, 21, (dx, dz) => PILE[w.stage](dx * w.sy - dz * w.cy, dx * w.cy + dz * w.sy));
     }
   }
   /** A sled against a wreck: it does not move, you do. */
@@ -85,7 +85,12 @@ export class Leg {
     }
   }
   /** How far off the line a driver should go to clear what is ahead, or null. */
-  clear(z) { for (const w of this.list) { const gap = z - w.z; if (w.stage < 2 && gap > -4 && gap < 75 && Math.abs(w.off) < 6) return w.off + (w.off > 0 ? -6.5 : 6.5); } return null; }
+  clear(z) { for (const w of this.list) { const gap = z - w.z; if (gap > -4 && gap < 95 && Math.abs(w.off) < 9) return w.pass ??= this._pass(w); } return null; }
+  /** Round it on the side with room: the tightest spot on the way past, either way. */
+  _pass(w) {
+    const tight = o => { let c = 99; for (let d = 40; d >= -24; d -= 8) { const z = w.z + d, k = 1 - Math.abs(d) / 60; c = Math.min(c, canyon.rock(canyon.lineX(z) + (w.off + o) * k, 1.6, z)); } return c; };
+    const best = [9, -9].map(o => [o, tight(o) - Math.abs(w.off + o) * 0.15]).sort((a, b) => b[1] - a[1])[0]; return w.off + best[0];
+  }
   /** Yours within reach? */
   near(p) { return this.list.find(w => Math.abs(p.z - w.z) < 8 && Math.abs(p.x - w.x) < 8); }
   /** One you have not been told about, coming up. */
@@ -106,7 +111,6 @@ export class Leg {
         }` })); sheet.position.set(i * 14.6, 4.2, 0);
       this.bays.add(s, sheet); return { c, t, sheet };
     });
-    this.bays.rotation.y = -GATE.yaw;
   }
   /** What this hub has: the middle fixes the hull, and either side holds a part you do not carry. */
   stock(hub, have) {
@@ -119,8 +123,8 @@ export class Leg {
     });
   }
   /** Which one did you ride into? */
-  bay(x, z) { const u = (x - GATE.x) * Math.cos(GATE.yaw); return this.offer[u < -7.3 ? 0 : u > 7.3 ? 2 : 1]; }
-  showBays(on, dt) { this.bays.visible = on; if (on) { this.bays.position.set(GATE.x, 1.2, GATE.z - this.length); for (const s of this.signs) s.sheet.material.uniforms.uT.value += dt; } }
+  bay(x, z) { const G = gate(this.length / PERIOD), u = (x - G.x) * Math.cos(G.yaw); return this.offer[u < -7.3 ? 0 : u > 7.3 ? 2 : 1]; }
+  showBays(on, dt) { this.bays.visible = on; if (on) { const G = gate(this.length / PERIOD); this.bays.position.set(G.x, 1.2, G.z); this.bays.rotation.y = -G.yaw; for (const s of this.signs) s.sheet.material.uniforms.uT.value += dt; } }
 }
 
 // ------------------------------------------------- the sleds you have lost

@@ -63,6 +63,25 @@ earlier order (thumbs first) for 2.0. Controller first, then thumbs, then keys.
 - Judge every picture at 1180 x 820 and 1366 x 1024 first. `test/ipad.mjs` rides with a
   stand-in pad; nobody has held a real one yet.
 
+### A canyon that never repeats (item 1, built 29 December)
+
+One long track round the planet, made from the number of the stretch, so it is
+always the same track: a wreck has to lie where it fell, and hub 7 is hub 7 for
+everybody. A run differs by how far you get and what lies there, not by a new map.
+
+- A stretch is 640 m and a kind of place: hub, The Long Turns, The Stacks, Freighter
+  Graveyard, The Slot, The Windbridges, The Old Rings, Cliff Town, The Rollers. A leg
+  is a hub and four of them, never the same twice in a leg. `?hub=2` starts further on.
+- `lab/canyon.js` holds the shape: a table of knots every 40 m, one smooth curve
+  through them, read by the physics and the shaders alike (they agree to 0.1 cm).
+  `lab/parts.js` holds what people built, one builder a place.
+- The racing line is found, not drawn: the easiest way through whatever was dealt.
+  `test/canyon.mjs` checks 60 legs for a clear line, joins and corners.
+- Made in the background, two stretches ahead (about 2 s each against 16 s to ride one).
+  Every point is lit for the hour a racer gets there, so nothing is lit twice.
+- The stone changes too: red sandstone, pale and violet, black glass.
+- Still the same everywhere: the hub itself, the depth of the canyon, the weather.
+
 ### The visual list (Mikael, 29 December): one at a time
 
 Nine items, in the order they help this game most. Each one ships alone, with a
@@ -72,7 +91,7 @@ known before 3**, because everything after it costs frame time.
 
 | order | item | what it means in Powder | done when |
 |---|---|---|---|
-| 1 | Procedural generation | The five stretches of a leg stop being the same canyon: width, bends, height, buildings from a seed, a new leg for every hub | No two stretches of a leg match, and the bot finishes 20 seeds |
+| 1, built | Procedural generation | The five stretches of a leg stop being the same canyon: width, bends, height, buildings from a seed, a new leg for every hub | No two stretches of a leg match, and the bot finishes 20 seeds |
 | 2 | Volumetric lighting | Sun shafts that really stop at the rock, lamps that glow in the dust. The baked shade already knows where the sun reaches | You can see the shade of an arch hanging in the air |
 | 3 | Global illumination | Red rock warms the sand beside it, the snow lights the underside of the rock and the sled. Baked from the distance field with the sun, one bounce | Shaded rock is coloured by what is next to it |
 | 4 | PBR materials | The sleds have it. Rock, sand and buildings get it: wet and dry rock, ice, glints that move with your eye | Everything on screen answers one light the same way |

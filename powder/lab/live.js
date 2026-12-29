@@ -18,7 +18,10 @@
 // a frame or more, so the same stamps and the same slump also run on a plain
 // array here, at 25 cm, and that is what the pads ride on.
 import * as THREE from 'three';
-import { base, glsl, PERIOD } from './field.js?v=3';
+import { base, glsl, PERIOD, COURSE, canyon } from './field.js?v=4';
+
+/** The canyon's knots, as the shaders read them. One picture for the whole page. */
+export const TRACK = COURSE === 'canyon' ? new THREE.DataTexture(canyon.table, canyon.NK, 2, THREE.RGBAFormat, THREE.FloatType) : null; if (TRACK) TRACK.needsUpdate = true;
 
 export const SPAN = 128;
 const FADE0 = 52, FADE1 = 61;        // the patch melts into the dunes at its rim
@@ -146,14 +149,15 @@ export class LiveSand {
     this.memT = new THREE.DataTexture(this.mem, memory ? MW : 1, memory ? ML : 1, THREE.RGFormat, THREE.HalfFloatType);
     this.memT.minFilter = this.memT.magFilter = THREE.LinearFilter;
     this.memT.wrapT = THREE.RepeatWrapping; this.memT.needsUpdate = true;
-    this.u = { tLive: { value: this.rt[0].texture }, uWin: { value: new THREE.Vector2() }, tMem: { value: this.memT }, uMem: { value: memory ? 1 : 0 } };
+    this.u = { tLive: { value: this.rt[0].texture }, uWin: { value: new THREE.Vector2() }, tMem: { value: this.memT }, uMem: { value: memory ? 1 : 0 }, tTrack: { value: TRACK } };
+    this.top = null;                     // see follow()
     this.memDirty = 0;
     this.cam = new THREE.Camera();
 
     const tri = new THREE.BufferGeometry();
     tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     this.slump = new THREE.ShaderMaterial({
-      uniforms: { tMem: this.u.tMem, uMem: this.u.uMem, tPrev: { value: null }, uOld: { value: new THREE.Vector2() }, uNew: { value: new THREE.Vector2() },
+      uniforms: { tTrack: this.u.tTrack, tMem: this.u.tMem, uMem: this.u.uMem, tPrev: { value: null }, uOld: { value: new THREE.Vector2() }, uNew: { value: new THREE.Vector2() },
         uDx: { value: this.dx }, uK: { value: 0.18 }, uDt: { value: 0 } },
       vertexShader: FULL_VERT, fragmentShader: SLUMP_FRAG, depthTest: false, depthWrite: false, toneMapped: false,
       blending: THREE.NoBlending,
@@ -286,6 +290,7 @@ export class LiveSand {
     this.memDirty++;
   }
   _memStamp(x0, x1, z0, z1, fn) {
+    if (!this.holds(z0) || !this.holds(z1)) return;
     for (let j = Math.floor(z0 / MC); j <= z1 / MC; j++) for (let i = Math.floor(x0 / MC); i <= x1 / MC; i++) {
       const o = this._mi((i + 0.5) * MC, (j + 0.5) * MC); if (o < 0) continue;
       let h = 0, p = 0;
@@ -293,6 +298,23 @@ export class LiveSand {
       if (h || p) this._memSet(o, Math.max(Math.min(-0.7, this.memF[o * 2]), Math.min(Math.max(0.6, this.memF[o * 2]), this.memF[o * 2] + h)), Math.min(1, this.memF[o * 2 + 1] + p));
     }
   }
+  /**
+   * The memory is one stretch long, and the canyon is not: it holds BACK metres
+   * behind you and the rest ahead. As you move, the rows you leave become new
+   * ground far in front. fresh(z0, z1): somebody may have been there already.
+   */
+  follow(z, fresh) {
+    if (!this.memF) return; const BACK = 90, top = Math.floor((z + BACK) / MC); let d = this.top === null ? ML : this.top - top; this.top = top; if (!d) return;
+    const jump = Math.abs(d) >= ML; if (jump) d = ML;
+    // rows top-ML+1 .. top are held. Going on, the new ones are at the far end; going back, at the near one
+    const a = d > 0 ? top - ML + 1 : top + d + 1, n = Math.abs(d);
+    for (let j = a; j < a + n; j++) { const o = (((j % ML) + ML) % ML) * MW * 2; this.memF.fill(0, o, o + MW * 2); this.mem.fill(0, o, o + MW * 2); }
+    fresh?.(a * MC, (a + n) * MC); this.memDirty++; return jump;
+  }
+  /** Is this row held just now? */
+  holds(z) { if (this.top === null) return true; const j = Math.floor(z / MC); return j <= this.top && j > this.top - ML; }
+  /** Two runners' worth of packed track at (x, z), put straight into the memory. */
+  rut(x, z, h, p) { for (const s of [-1, 1]) { const o = this._mi(x + s * 0.95, z); if (o >= 0 && this.holds(z)) this._memSet(o, Math.max(-0.5, this.memF[o * 2] - h), Math.min(0.9, this.memF[o * 2 + 1] + p)); } }
   /** Bank sand here, out of sight ahead of the sled: fn(dx, dz) -> metres. No fn: the wind takes it away again. */
   pile(x, z, R, fn) {
     if (!this.memF) return;
@@ -387,7 +409,7 @@ export class LiveSand {
     const M = this.M, d = this.c, h = M / 2, ci = Math.round(cx / d), cj = Math.round(cz / d), { H, P } = this, at = (i, j) => (j & (M - 1)) * M + (i & (M - 1));
     if (!save) { for (let j = cj - h; j < cj + h; j++) for (let i = ci - h; i < ci + h; i++) { this._memRead((i + 0.5) * d, (j + 0.5) * d); const o = at(i, j); H[o] = _h; P[o] = _p; } return; }
     for (let j = cj - h; j < cj + h; j += 2) for (let i = ci - h; i < ci + h; i += 2) {
-      const m = this._mi((i + 1) * d, (j + 1) * d); if (m < 0) continue;
+      const m = this._mi((i + 1) * d, (j + 1) * d); if (m < 0 || !this.holds((j + 1) * d)) continue;
       const a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), e = at(i + 1, j + 1);
       this._memSet(m, (H[a] + H[b] + H[c] + H[e]) / 4, (P[a] + P[b] + P[c] + P[e]) / 4);
     }
@@ -459,7 +481,7 @@ export class LiveSand {
     }
   }
 
-  clear() { this.wipe = true; }
+  clear() { this.wipe = true; this.top = null; }
   /** Add to the drawn sand: fn renders into it (grains coming to rest). */
   into(fn) { const r = this.r, t = r.getRenderTarget(), ac = r.autoClear; r.autoClear = false; r.setRenderTarget(this.rt[this.cur]); fn(this.cam); r.setRenderTarget(t); r.autoClear = ac; }
 

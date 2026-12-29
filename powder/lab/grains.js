@@ -18,11 +18,9 @@
 // State is two float textures updated by one pass; a frame is that pass, the
 // two grids, and three draws of the same points (crowd, landing, picture).
 import * as THREE from 'three';
-import { PERIOD } from './field.js?v=3';
-import { LIGHT } from './builder.js?v=3';
-import { glsl } from './field.js?v=3';
-import { LIVE_GLSL, SPAN } from './live.js?v=4';
-import { AIR } from './ground.js?v=4';
+import { glsl } from './field.js?v=4';
+import { LIVE_GLSL, SPAN } from './live.js?v=5';
+import { AIR, LIGHT_UV } from './ground.js?v=5';
 
 const E = 24, G = 128;                       // emitters a frame, grid cells a side (1 m)
 const FULL = 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -170,6 +168,7 @@ void main() {
 uniform highp sampler2D tCrowd, tLight; uniform float uMix; uniform vec3 uSun, uSunCol, uSkyCol, uBounce; uniform float uPx, uR;
 ${AIR}
 ${HASH}
+${LIGHT_UV}
 varying vec4 vC; varying float vS;
 void main() {
   FETCH;
@@ -185,9 +184,8 @@ void main() {
   gl_PointSize = clamp(s, 1.0, uPx * mix(0.007, 0.075, puff));
   float n = textureLod(tCrowd, (w.xz + uSun.xz * 1.5) / ${SPAN.toFixed(1)}, 0.0).w;
   // in a wall's shade the dust is in the shade too
-  vec2 at = vec2(w.x - ${PERIOD.toFixed(1)} * floor(w.x / ${PERIOD.toFixed(1)} + 0.5), w.z - ${PERIOD.toFixed(1)} * floor(w.z / ${PERIOD.toFixed(1)} + 0.5));
-  at = (at - vec2(${LIGHT.x0.toFixed(1)}, ${LIGHT.z0.toFixed(1)})) / vec2(${LIGHT.w.toFixed(1)}, ${LIGHT.d.toFixed(1)});
-  vec3 lit = textureLod(tLight, clamp(at, 0.001, 0.999), 1.0).rgb; float sunny = at == clamp(at, 0.0, 1.0) ? 0.10 + 0.90 * mix(lit.r, lit.b, uMix) : 1.0;
+  vec2 at = lightUV(w.xz); bool in_ = at.x > 0.0 && at.x < 1.0 && at.y > 0.0 && at.y < 1.0;
+  vec3 lit = textureLod(tLight, at, 0.0).rgb; float sunny = in_ ? 0.10 + 0.90 * mix(lit.r, lit.b, uMix) : 1.0;
   vec3 V3 = normalize(cameraPosition - w);
   float back = clamp(-dot(V3, uSun), 0.0, 1.0); back *= back;
   // a cloud lit from behind glows at its edge and is dark at its heart

@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { DROP } from './feel.js?v=2';
 import { shipUniforms, shipMaterial, glassMaterial, livery, SCHEMES, PLAIN, PAINT, CHROME, GLOW, SOFT } from './skin.js?v=1';
 import { cabin } from './cabin.js?v=2';
-import { base } from './field.js?v=3';
+import { base } from './field.js?v=4';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

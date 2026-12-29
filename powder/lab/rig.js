@@ -6,10 +6,10 @@ import * as THREE from 'three';
 import { SURF, DUNE } from '../js/terrain.js?v=11';
 import { makeSky } from '../js/sky.js?v=12';
 import { PAL } from '../js/palette.js?v=11';
-import { base, under, normal, pieces, wrap, tunnelX, barrelX, canyon, COURSE, PERIOD } from './field.js?v=3';
+import { base, under, normal, pieces, wrap, tunnelX, barrelX, canyon, COURSE, PERIOD } from './field.js?v=4';
 
 const CANYON = COURSE === 'canyon';
-import { AIR, airUniforms } from './ground.js?v=4';
+import { AIR, airUniforms } from './ground.js?v=5';
 
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -103,19 +103,26 @@ export function lineX(zw) {
   const set = k * tunnelX(clamp(z, -120, -46)) + (1 - k) * (barrelX(clamp(z, -242, -158)) + 1.5);
   return set * (1 - open) + open * 6 * Math.sin(zw * 2 * Math.PI / 160);
 }
-/** Canyon: how fast you may be going here and still make every bend ahead, braking at `b`. Once per lap, kept. */
-const LIM = {};
+/** Canyon: how fast you may be going here and still make every bend ahead. Once per leg, kept. */
+let LIM = {}, limOf = 0;
 function limit(z, skill) {
   const key = skill.toFixed(2);
-  if (!LIM[key]) { const n = PERIOD / 4, a = LIM[key] = Array.from({ length: n }, (_, i) => canyon.cornerSpeed(-i * 4) * skill); for (let k = 0; k < 2; k++) for (let i = n - 1; i >= 0; i--) a[i] = Math.min(a[i], Math.sqrt(a[(i + 1) % n] ** 2 + 2 * 8 * 4)); }
-  const a = LIM[key], i = Math.floor(-z / 4); return a[((i % a.length) + a.length) % a.length];
+  if (limOf !== canyon.version) { LIM = {}; limOf = canyon.version; }
+  if (!LIM[key]) { const n = canyon.TILES * PERIOD / 4, a = LIM[key] = Array.from({ length: n }, (_, i) => canyon.cornerSpeed(canyon.TOP - i * 4) * skill); for (let i = n - 2; i >= 0; i--) a[i] = Math.min(a[i], Math.sqrt(a[i + 1] ** 2 + 2 * 8 * 4)); }
+  const a = LIM[key]; return a[clamp(Math.floor((canyon.TOP - z) / 4), 0, a.length - 1)];
 }
 function driveCanyon(v, speed, out, side, skill) {
   const ahead = 6 + v.speed * 0.62, z = v.pos.z, R = canyon.room, at = q => canyon.lineX(q) + clamp(side, -R(q), R(q));
   const tx = at(z - ahead) - v.pos.x, off = at(z) - v.pos.x;
   const want = Math.atan2(tx, ahead) + clamp(off * 0.02, -0.15, 0.15), trk = Math.atan2(v.vel.x, -v.vel.z);
   out.steer = clamp(angle(v.yaw * 0.5 + (v.yaw + angle(v.yaw, trk)) * 0.5, want) * 3.6 - v.yawRate * 0.5, -1, 1);
-  speed = Math.min(speed, limit(z, skill)); const d = speed - v.speed;
+  speed = Math.min(speed, limit(z, skill)) * (1 - 0.3 * clamp((Math.abs(off) - 4) / 14, 0, 1));
+  // wide of the line there are pillars it knows nothing about: look where the sled is really sliding
+  if (Math.abs(off) > 3) {
+    const see = (a, t) => { const r = Math.max(v.speed, 12) * t; return canyon.rock(v.pos.x + Math.sin(a) * r, v.pos.y + 0.6, z - Math.cos(a) * r); };
+    for (const t of [0.35, 0.65, 1]) if (see(trk, t) < 3) { const l = see(trk - 0.3, t), r = see(trk + 0.3, t); out.steer = clamp(out.steer + (r > l ? 1 : -1) * (1.3 - t), -1, 1); speed = Math.min(speed, 12 + 18 * t); break; }
+  }
+  const d = speed - v.speed;
   out.throttle = clamp(0.6 + d * 0.14, 0, 1); out.brake = d < -6; out.overdrive = false; out.lean = 0; out.pan = 0;
   return out;
 }

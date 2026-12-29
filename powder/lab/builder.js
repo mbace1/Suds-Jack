@@ -1,12 +1,12 @@
 // Builds the set pieces off the main thread: the mesh from the field, and the
 // light on it and on the ground round it — how much sun reaches each point and
-// how much sky it can see, both asked of the same field. In the game this is
-// the streaming worker, and it runs again as the sun sinks.
-import { BOX, COURSE, base, solid, canyon, meshPieces, normal, sunlit, open, rockiness } from './field.js?v=3';
-import * as parts from './parts.js?v=2';
+// how much sky it can see, both asked of the same field. For the
+// canyon this is the streaming worker: one stretch at a time, ahead of the race.
+import { BOX, COURSE, base, solid, canyon, meshPieces, normal, sunlit, open, rockiness } from './field.js?v=4';
+import * as parts from './parts.js?v=3';
 
 const CANYON = COURSE === 'canyon';
-export const LIGHT = CANYON ? { x0: -70, z0: -320, w: 144, d: 640, cell: 1.6 } : { x0: -78, z0: -262, w: 132, d: 262, cell: 0.8 };
+export const LIGHT = CANYON ? { x0: -72, z0: -320, w: 144, d: 640, cell: 1.6 } : { x0: -78, z0: -262, w: 132, d: 262, cell: 0.8 };
 
 /** Toward the sun until the ray is clear of the towers. Long steps far out: a wall's edge is soft by then. */
 function sunIn(x, y, z, s) {
@@ -19,30 +19,44 @@ function sunIn(x, y, z, s) {
   }
   return v;
 }
-let made = null;
-/** The canyon: its rock, what is built in it, and the light on both. aInfo: sun, sky, height in the beds, the next sun. */
-function buildCanyon(cell, sun) {
-  const t0 = Date.now();
-  if (!made || made.cell !== cell) {
-    const rock = canyon.mesh(cell * 3.4, cell * 2.5), w = parts.mesh(), nor = canyon.normals(rock.pos, rock.idx), up = { x: 0, y: 1, z: 0 }, o = {};
-    const W = Math.round(LIGHT.w / LIGHT.cell), D = Math.round(LIGHT.d / LIGHT.cell);
-    const info = (P, N, third) => { const n = P.length / 3, a = new Float32Array(n * 4); for (let i = 0; i < n; i++) { o.x = N[i * 3]; o.y = N[i * 3 + 1]; o.z = N[i * 3 + 2]; a[i * 4 + 1] = open(P[i * 3] + o.x * 0.1, P[i * 3 + 1] + o.y * 0.1, P[i * 3 + 2] + o.z * 0.1, o); a[i * 4 + 2] = third[i]; } return a; };
-    const light = new Uint8Array(W * D * 4);
-    for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) { const x = LIGHT.x0 + (i + 0.5) * LIGHT.cell, z = LIGHT.z0 + (j + 0.5) * LIGHT.cell; light[(j * W + i) * 4 + 1] = 255 * open(x, base(x, z) + 0.12, z, up); }
-    made = { cell, W, D, rock, nor, w, info: info(rock.pos, nor, rock.local), winfo: info(w.pos, w.nor, w.kind), light };
+/** The triangles sorted into lengths of `len` metres, so what is behind a bend is not drawn: { idx, bins: [start, count, middle, reach] }. */
+function sorted(P, I, len) {
+  const m = new Map(); for (let i = 0; i < I.length; i += 3) { const k = Math.floor(P[I[i] * 3 + 2] / len); let a = m.get(k); if (!a) m.set(k, a = []); a.push(I[i], I[i + 1], I[i + 2]); }
+  const idx = new Uint32Array(I.length), bins = []; let o = 0;
+  for (const a of m.values()) {
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const q of a) for (let c = 0; c < 3; c++) { const v = P[q * 3 + c]; if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; }
+    idx.set(a, o); bins.push([o, a.length, lo.map((v, c) => (v + hi[c]) / 2), Math.hypot(...hi.map((v, c) => v - lo[c])) / 2]); o += a.length;
   }
-  const { W, D, rock, nor, w } = made, info = made.info.slice(), winfo = made.winfo.slice(), light = made.light.slice();
-  const on = (P, N, a) => { for (let i = 0; i < a.length / 4; i++) { const nx = N[i * 3], ny = N[i * 3 + 1], nz = N[i * 3 + 2]; a[i * 4] = a[i * 4 + 3] = nx * sun.x + ny * sun.y + nz * sun.z > -0.05 ? sunIn(P[i * 3] + nx * 0.4, P[i * 3 + 1] + ny * 0.4, P[i * 3 + 2] + nz * 0.4, sun) : 0; } };
-  on(rock.pos, nor, info); on(w.pos, w.nor, winfo);
+  return { idx, bins };
+}
+/**
+ * Stretch n of a leg: its rock, what is built in it, and the light on both.
+ * aInfo: sun, sky, height in the beds, stone. Every point is lit for the hour at
+ * which a racer gets there, so nothing has to be lit twice and no shade jumps.
+ */
+export function buildTile({ leg, loop, n, cell }) {
+  const t0 = Date.now(); canyon.set(leg, loop);
+  const rock = canyon.mesh(n, cell * 3.4, cell * 2.5), w = parts.mesh(n), nor = canyon.normals(rock.pos, rock.idx, rock.skirt), o = {}, s = {}, up = { x: 0, y: 1, z: 0 };
+  const info = (P, N, third, fourth) => {
+    const c = P.length / 3, a = new Float32Array(c * 4);
+    for (let i = 0; i < c; i++) {
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], nx = o.x = N[i * 3], ny = o.y = N[i * 3 + 1], nz = o.z = N[i * 3 + 2]; canyon.sunDir(z, s);
+      a[i * 4] = nx * s.x + ny * s.y + nz * s.z > -0.05 ? sunIn(x + nx * 0.4, y + ny * 0.4, z + nz * 0.4, s) : 0;
+      a[i * 4 + 1] = open(x + nx * 0.1, y + ny * 0.1, z + nz * 0.1, o); a[i * 4 + 2] = third[i]; a[i * 4 + 3] = fourth ? canyon.toneAt(z) : 0;
+    }
+    return a;
+  };
+  const W = Math.round(LIGHT.w / LIGHT.cell), D = Math.round(LIGHT.d / LIGHT.cell), light = new Uint8Array(W * D * 4);
   for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) {
-    const x = LIGHT.x0 + (i + 0.5) * LIGHT.cell, z = LIGHT.z0 + (j + 0.5) * LIGHT.cell, q = (j * W + i) * 4;
-    light[q] = light[q + 2] = 255 * sunIn(x, base(x, z) + 0.2, z, sun); light[q + 3] = 255;
+    const x = LIGHT.x0 + (i + 0.5) * LIGHT.cell, z = -320 - canyon.PERIOD * n + (j + 0.5) * LIGHT.cell, q = (j * W + i) * 4, y = base(x, z); canyon.sunDir(z, s);
+    light[q] = light[q + 2] = 255 * sunIn(x, y + 0.2, z, s); light[q + 1] = 255 * open(x, y + 0.12, z, up); light[q + 3] = 255;
   }
-  return { pos: rock.pos.slice(), idx: rock.idx.slice(), nor: nor.slice(), info, light, W, D, w: { pos: w.pos.slice(), nor: w.nor.slice(), col: w.col.slice(), uv: w.uv.slice(), idx: w.idx.slice(), info: winfo }, ms: Date.now() - t0 };
+  const a = sorted(rock.pos, rock.idx, 40), b = sorted(w.pos, w.idx, 80);
+  return { n, leg, loop, pos: rock.pos, nor, info: info(rock.pos, nor, rock.local, true), idx: a.idx, bins: a.bins, light, W, D,
+    w: { pos: w.pos, nor: w.nor, col: w.col, uv: w.uv, idx: b.idx, bins: b.bins, info: info(w.pos, w.nor, w.kind) }, ms: Date.now() - t0 };
 }
 
 export function build(cell, sun) {
-  if (CANYON) return buildCanyon(cell, sun);
   const t0 = Date.now();
   const m = meshPieces(cell);
   const n = m.local.length, nor = new Float32Array(n * 3), info = new Float32Array(n * 4), o = {};
@@ -70,21 +84,50 @@ export function build(cell, sun) {
 
 if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope) {
   self.onmessage = e => {
-    const r = build(e.data.cell, e.data.sun), all = o => Object.values(o).filter(v => v.buffer).map(v => v.buffer);
+    const r = e.data.job ? buildTile(e.data.job) : build(e.data.cell, e.data.sun), all = o => Object.values(o).filter(v => v?.buffer).map(v => v.buffer);
     self.postMessage(r, [...all(r), ...(r.w ? all(r.w) : [])]);
   };
 }
 
-let hand = null;                             // the canyon keeps its worker: it remembers the mesh, and only the sun changes
 /** Off the main thread where the browser lets us, on it where it does not. */
 export function buildAsync(cell, sun) {
   return new Promise(res => {
     const here = () => setTimeout(() => res({ ...build(cell, sun), worker: false }), 30);
-    let w = hand;
-    try { w ||= new Worker(new URL(`./builder.js?v=3&course=${COURSE}`, import.meta.url), { type: 'module' }); } catch { return here(); }
-    if (CANYON) hand = w;
-    w.onmessage = e => { res({ ...e.data, worker: true }); if (!CANYON) w.terminate(); };
-    w.onerror = e => { e.preventDefault?.(); w.terminate(); hand = null; here(); };
+    let w;
+    try { w = new Worker(new URL(`./builder.js?v=4&course=${COURSE}`, import.meta.url), { type: 'module' }); } catch { return here(); }
+    w.onmessage = e => { res({ ...e.data, worker: true }); w.terminate(); };
+    w.onerror = e => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage({ cell, sun });
   });
+}
+
+/**
+ * The stretches of the canyon, made before you reach them. Two hands: at the
+ * start the hub and what lies beyond it are wanted at once.
+ */
+export class Stream {
+  constructor(cell) { this.cell = cell; this.done = new Map(); this.hands = []; this.queue = []; this.busy = new Map(); this.alone = false; }
+  key(o) { return `${o.loop ? 'x' : o.leg}:${o.n}`; }
+  has(o) { return this.done.get(this.key(o)); }
+  /** Promise of stretch n of a leg. now: before whatever else is waiting. */
+  want(leg, loop, n, now = false) {
+    const o = { leg, loop, n, cell: this.cell }, k = this.key(o), d = this.done.get(k); if (d) { this.done.delete(k); this.done.set(k, d); return Promise.resolve(d); }
+    const b = this.busy.get(k) || this.queue.find(q => q.k === k); if (b) { if (now && this.queue.includes(b)) { this.queue.splice(this.queue.indexOf(b), 1); this.queue.unshift(b); } return b.p; }
+    const q = { o, k }; q.p = new Promise(r => { q.res = r; }); if (now) this.queue.unshift(q); else this.queue.push(q); this._next(); return q.p;
+  }
+  _finish(q, r, h) { this.busy.delete(q.k); if (h) h.q = null; this.done.set(q.k, r); while (this.done.size > 14) this.done.delete(this.done.keys().next().value); q.res(r); this._next(); }
+  _next() {
+    if (!this.queue.length) return;
+    if (this.alone) { if (this.busy.size) return; const q = this.queue.shift(); this.busy.set(q.k, q); setTimeout(() => { const was = { ...canyon.at }, r = buildTile(q.o); canyon.set(was.leg, was.loop); this._finish(q, r); }, 20); return; }
+    let h = this.hands.find(h => !h.q);
+    if (!h && this.hands.length < 2) {
+      try {
+        const w = new Worker(new URL(`./builder.js?v=4&course=${COURSE}`, import.meta.url), { type: 'module' }); h = { w, q: null }; this.hands.push(h);
+        w.onmessage = e => this._finish(h.q, e.data, h);
+        // no workers here: what was asked for is made on this side instead
+        w.onerror = e => { e.preventDefault?.(); this.alone = true; for (const a of this.hands) { a.w.terminate(); if (a.q) { this.busy.delete(a.q.k); this.queue.unshift(a.q); a.q = null; } } this.hands.length = 0; this._next(); };
+      } catch { this.alone = true; return this._next(); }
+    }
+    if (!h) return; h.q = this.queue.shift(); this.busy.set(h.q.k, h.q); h.w.postMessage({ job: h.q.o }); this._next();
+  }
 }
