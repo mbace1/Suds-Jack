@@ -65,6 +65,7 @@ ok(BY_ID.night.skin === 'night' && BY_ID.night.startHour === 23 && BY_ID.night.h
 // ── 3. stars never gate, and say what they mean
 ok(starsFor(BY_ID.easy, { delivered: 3, target: 3, late: 0, score: BY_ID.easy.par - 1 }) === 2, '★★ every job on time');
 ok(starsFor(BY_ID.easy, { delivered: 3, target: 3, late: 0, score: BY_ID.easy.par }) === 3, '★★★ on time AND at par');
+{ const st = mem(), k = { delivered: 3, target: 3, late: 0, score: 137, par: 225 }; ok(record('easy', k, st).stars === 2 && record('easy', { ...k, score: 225 }, st).stars === 3, '(v6.21) and par is the one the shift showed, not the one it had before the bag'); }
 ok(starsFor(BY_ID.easy, { delivered: 3, target: 3, late: 1, score: 5000 }) === 1, 'late is ★ however high the score');
 ok(starsFor(BY_ID.hard, { delivered: 4, target: 5, late: 0, score: 9999 }) === 0, 'four of five is not complete');
 

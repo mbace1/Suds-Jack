@@ -43,7 +43,7 @@ import { BEFORE_LINES } from './before.js?v=1';
 import { ONWAY_LINES } from './onway.js?v=1';
 import { ZOMBIE_LINES } from './zombies.js?v=4';
 import { SKY_LINES } from './sky.js?v=1';
-import { APP_LINES } from './app.js?v=11';
+import { APP_LINES } from './app.js?v=12';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 
@@ -113,6 +113,10 @@ export const FI = new Map(Object.entries({
   'TAKE ONE FIRST': 'VALITSE ENSIN YKSI',
   'OR THE WEEK': 'TAI VIIKKO',
   'five shifts, rent due Friday': 'viisi vuoroa, vuokra perjantaina',
+  'The same boxes and the same bag for everyone today. Your first finish stands.': 'Samat laatikot ja sama laukku kaikille tänään. Ensimmäinen suorituksesi jää voimaan.',
+  'Rent on Friday': 'Vuokra perjantaina', 'THREE THINGS STAY WITH YOU': 'KOLME TAVARAA JÄÄ SINULLE', 'PEOPLE': 'IHMISET', 'AFTER ELEVEN': 'YHDENTOISTA JÄLKEEN', 
+  'There is more. Be on time, and ask about it.': 'Tarina jatkuu. Tule ajoissa ja kysy siitä.', 'Somebody has a story here too. Be on time, and ask about it.': 'Täälläkin jollakulla on tarina. Tule ajoissa ja kysy siitä.',
+  'Bring a box on time, and ask about it. Somebody has a story here:': 'Tuo laatikko ajoissa ja kysy siitä. Jollakulla on tarina täällä:',
   'OR LIVE': 'TAI LIVE',
   'the real trams, right now': 'oikeat ratikat, juuri nyt',
   'TRANSPORT BOARD': 'KULJETUSTAULU',

@@ -46,6 +46,10 @@ export const euros=score=>Math.max(0,Math.round((Number(score)||0)/PER_EURO));
 // (v3.31) those shares are the classic game's. The card journey pays this rent in
 // nearly every week, so it wants refitting there.
 export const RENT=400;
+// (v6.19) the card journey carries one bag all week, so it earns far more and has a rent of its own, kept on the week
+// (`w.rent`; modes.js). Measured: careful play pays it about one week in four, a bag with a plan nine in ten (test/weekbag.mjs).
+export const BAG_RENT=1800;
+export const rentOf=w=>w?.rent||RENT;
 export const DECK=['none','none','match','market','helsinki'];
 
 // Seeded Fisher-Yates over the weekday deck.
@@ -103,10 +107,10 @@ export function close(w,{score,results,drops=0,tips=0,trail=[]},left=false){if(i
  w.day=i+1;w.started=null;w.live=null;return w;}
 
 // Friday night.
-export function verdict(w){const t=total(w);return{total:t,rent:RENT,paid:t>=RENT,over:t-RENT};}
+export function verdict(w){const t=total(w),r=rentOf(w);return{total:t,rent:r,paid:t>=r,over:t-r};}
 // How far behind or ahead of a pace that pays the rent — the number that makes
 // Wednesday's shift feel like Wednesday's.
-export function pace(w){const done=w.shifts.length,t=total(w);return{done,total:t,need:Math.max(0,RENT-t),perDay:done<LENGTH?Math.ceil(Math.max(0,RENT-t)/(LENGTH-done)):0};}
+export function pace(w){const done=w.shifts.length,t=total(w);return{done,total:t,need:Math.max(0,rentOf(w)-t),perDay:done<LENGTH?Math.ceil(Math.max(0,rentOf(w)-t)/(LENGTH-done)):0};}
 
 // ── the kit, one night at a time (kit.js) ──────────────────────────────
 // The night before shift `day` offers three things. The offer is SAVED the

@@ -11,14 +11,14 @@
 // `&classic` keeps the real-time versions (boot.js).
 import * as Runs from './runs.js?v=23';
 import { dateKey, dailySeed, dailyNumber, dateLabel } from './daily.js?v=2';
-import * as W from './week.js?v=5';
+import * as W from './week.js?v=6';
 import { MISSIONS, MISSION_BY_ID, missionRun, loadMissions, doneCount, PERK_ORDER } from './missions.js?v=10';
 
 const ls = () => { try { return globalThis.localStorage; } catch { return null; } };
 // the journey's week lives beside ?classic's under its own key
 export function weekStore(s = ls()) {
-  return { getItem: k => { try { return s?.getItem(`${k}3`) ?? null; } catch { return null; } },
-    setItem: (k, v) => { try { s?.setItem(`${k}3`, v); } catch {} }, removeItem: k => { try { s?.removeItem(`${k}3`); } catch {} } };
+  return { getItem: k => { try { return s?.getItem(`${k}4`) ?? null; } catch { return null; } },
+    setItem: (k, v) => { try { s?.setItem(`${k}4`, v); } catch {} }, removeItem: k => { try { s?.removeItem(`${k}4`); } catch {} } };
 }
 // TODAY'S ERRAND (v3.17): one mission a day, the same for everyone — its own
 // record beside the daily's (the daily's helpers, on their own key)
@@ -34,11 +34,11 @@ export function resolveMode(params, now = new Date(), s = ls()) {
   if (params.has('daily')) {
     const d = /^\d{4}-\d\d-\d\d$/.test(params.get('date') || '') ? new Date(`${params.get('date')}T12:00:00`) : now;
     const key = dateKey(d), number = dailyNumber(key), label = dateLabel(key);
-    return { mode: 'daily', key, number, label, seed: dailySeed(key), run: { ...Runs.BY_ID.medium, id: 'daily', name: `DAILY ${number}`, title: label } };
+    return { mode: 'daily', key, number, label, seed: dailySeed(key), run: Runs.daily({ name: `DAILY ${number}`, title: label }) };
   }
   if (params.has('week')) {
-    const store = weekStore(s), week = W.resume(store), t = W.today(week);
-    return { mode: 'week', week, store, day: t, seed: t.seed, run: { ...Runs.BY_ID.medium, id: 'week', name: t.name, title: `Week ${week.seed}` } };
+    const store = weekStore(s), week = W.resume(store), t = W.today(week); if (!week.rent) { week.rent = W.BAG_RENT; week.bag = []; W.saveWeek(week, store); }
+    return { mode: 'week', week, store, day: t, seed: t.seed, run: Runs.weekday(t.index, { name: t.name, title: `Week ${week.seed}` }) };
   }
   // today's errand: the day's mission, the day's seed, every perk in the pool (the same for everyone)
   if (params.has('errand')) {
@@ -52,9 +52,9 @@ export function resolveMode(params, now = new Date(), s = ls()) {
   return { mode: 'run', run: Runs.resolveRun(params), seed: Number(params.get('seed')) || null };
 }
 // The line you send: the grid, the euros, and where to play it.
-export function dailyShare(m, results, target, euros, url = '') {
+export function dailyShare(m, results, target, euros, url = '', { stars = null, bag = [] } = {}) {
   const grid = Array.from({ length: target }, (_, i) => ({ ok: '🟩', late: '🟨' })[results[i]] || '⬛').join('');
-  return [`Toko Move · Daily ${m.number} · ${m.label}`, `${grid} · €${euros}`, url || null].filter(Boolean).join('\n');
+  return [`Toko Move · Daily ${m.number} · ${m.label}${stars == null ? '' : ` ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`}`, `${grid} · €${euros}`, bag.length ? bag.join(' · ') : null, url || null].filter(Boolean).join('\n');
 }
 // The errand's line: the mission, a square a job (lost ones dark), the euros, the build.
 export function errandShare(m, { results, target, score, lost, perks }, url = '') {

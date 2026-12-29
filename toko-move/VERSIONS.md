@@ -1,5 +1,35 @@
 # Toko Move — versions
 
+## v6.21 — 2026-12-29
+
+- **The first shift teaches itself.** One short tip, once, on the first card where it matters: what to do, what red
+  means, what "1 in 2" means, what the minutes on a button cost, the last box, the kiosk.
+- The third star is given at the money the goal asks for. Since the bag came in, the end card gave it for much less.
+
+## v6.20 — 2026-12-29
+
+- **The people you have met.** Under MISSIONS AND MORE: a face for everybody who has told you something, their story so
+  far, and the stops where somebody still has one to tell. NIGHT's stories are kept apart.
+
+## v6.19 — 2026-12-29
+
+- **The week is one long run.** One bag, Monday to Friday; every evening you choose the three things that stay with you.
+  Every day has a little less time, and Friday's last box is one of the hard ones.
+- **The rent can be missed:** €1800. Careful play that takes what comes pays it about one week in four, a bag with a
+  plan nearly always (`test/weekbag.mjs`). Paying it opens a new thing for the bag. A week begun before this starts over.
+
+## v6.18 — 2026-12-29
+
+- **The daily has the bag**, with the same things on offer for everybody, whatever this phone has opened. It shows the
+  money for the third star, and the line to send has the stars and your best three things.
+
+## v6.17 — 2026-12-29
+
+- **The Long Shift has the bag.** The kiosk comes round again and again; a coffee there takes a strike away and costs twice
+  the one before, so a good bag keeps you going longer. Each new star opens a thing for the bag. Stars are still 5, 11, 17 boxes.
+- At Kalasatama a phone shows the person you deliver to. On a phone held sideways the money from the bag no longer
+  covers the line numbers on the stop sign.
+
 ## v6.16 — 2026-12-29
 
 - **What your choices came to.** The end card names the best call of the shift and the worst one, in the words of the

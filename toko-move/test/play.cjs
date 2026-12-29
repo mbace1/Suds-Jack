@@ -528,13 +528,15 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`and the title says what stands (${stands.slice(0, 40)})`, /TODAY'S STANDS/.test(stands) && /practice/.test(stands));
       // the week: seeded at Friday with four days banked, Friday decides the rent
       await page.evaluate(() => { const days = ['none', 'none', 'match', 'market', 'helsinki']; const sh = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY'].map((name, i) => ({ name, day: days[i], score: 1000, euros: 100, results: ['ok', 'ok', 'ok', 'ok'], drops: 0, tips: 0, left: false, trail: [] }));
-        localStorage.setItem('tokoMoveWeek3', JSON.stringify({ seed: 4242, day: 4, days, shifts: sh, started: null, live: null, kit: [], nights: {} })); });
+        localStorage.setItem('tokoMoveWeek4', JSON.stringify({ seed: 4242, day: 4, days, shifts: sh, started: null, live: null, kit: [], nights: {}, rent: 1800, bag: ['ticket', 'socks'] })); });
       await page.goto(`${base}/toko-move/?week`, { waitUntil: 'load' }); await ready(page);
       const wt = await page.evaluate(() => ({ mode: window.__tm3.mode, when: document.getElementById('titleWhen').textContent, goal: document.getElementById('titleGoal').textContent, strip: document.querySelector('.weekStrip')?.textContent || '' }));
-      ok(`?week is the journey now: Friday, €400 banked of the rent (${wt.when} · ${wt.goal})`, wt.mode === 'week' && /^Week 4242 · FRIDAY/.test(wt.when) && /€400 of the €400 rent/.test(wt.goal) && /MON€100/.test(wt.strip));
+      ok(`?week is the journey now: Friday, €400 banked of the bag's own rent (${wt.when} · ${wt.goal})`, wt.mode === 'week' && /^Week 4242 · FRIDAY/.test(wt.when) && /€400 of the €1800 rent/.test(wt.goal) && /MON€100/.test(wt.strip));
       await begin(page);
+      const held = await page.evaluate(() => window.__tm3.state().bag);
+      ok(`(v6.19) and last night's bag is still in the bag (${held.join(', ')})`, held.includes('ticket') && held.includes('socks'));
       const wk = await playOut(page);
-      const fri = await page.evaluate(() => ({ stats: document.getElementById('endStats').textContent, again: document.getElementById('again').textContent, w: JSON.parse(localStorage.getItem('tokoMoveWeek3') || 'null'), classic: localStorage.getItem('tokoMoveWeek') }));
+      const fri = await page.evaluate(() => ({ stats: document.getElementById('endStats').textContent, again: document.getElementById('again').textContent, w: JSON.parse(localStorage.getItem('tokoMoveWeek4') || 'null'), classic: localStorage.getItem('tokoMoveWeek') }));
       ok(`Friday closes the week on the rent (${(fri.stats.match(/RENT PAID[^·]*· €\d+ over|SHORT €\d+ ON THE RENT/) || [])[0]} · ${fri.again})`, wk.end && /RENT PAID|SHORT/.test(fri.stats) && fri.w?.day === 5 && fri.again === 'A NEW WEEK');
       ok('and a ?classic week is never touched', fri.classic === null);
       ok('no page or network errors (daily, week)', !errs.length, errs.slice(0, 3).join(' | '));

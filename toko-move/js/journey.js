@@ -47,7 +47,7 @@ import { payFor } from './parcels.js?v=1';
 import { makeCard } from './modules.js?v=8';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
-import { starsOf } from './app.js?v=11';
+import { starsOf } from './app.js?v=12';
 import { CARGO } from './deliveries.js?v=28';
 import { HARD_CARDS, LAYER_IDS, COLD, INDOORS, roadSeconds, waysOf } from './hardlife.js?v=1';
 import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=10';
@@ -286,6 +286,7 @@ export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory 
   if (run.kit) { s.bag = []; s.bagEur = {}; s.walks = 0; s.bagOpen = [...(run.kit.open || Bag.openIds(s.memory.bag))]; s.run.forks = null; s.run.perks = false;
     const last = run.kit.last || Object.keys(Bag.BOSSES); s.boss = run.endless ? null : { id: last[hashOf(`last:${seed}`) % last.length], gone: false };
     if (s.rivalJob === s.target - 1) s.rivalJob = -1; if (s.sealedJob === s.target - 1) s.sealedJob = -1;
+    for (const id of s.memory.carry || []) take(s, {}, id);   // (v6.19) on the week, what was in the bag last night still is
     // (v6.0) who you know at the doors; a thing to pack once you have finished a shift, and on the very first one straight to the boxes
     s.known = { ...(s.memory.doors || {}) }; s.extra = 0; s.doors = [];
     if (!((s.memory.runs | 0) >= 1 && openBag(s, 'pack'))) boxes(net, s); return s; }

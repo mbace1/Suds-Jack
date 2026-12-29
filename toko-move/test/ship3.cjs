@@ -135,7 +135,7 @@ server.listen(0, '127.0.0.1', async () => {
     {
       const ctx = await browser.newContext(PHONE);
       await ctx.addInitScript(() => { if (sessionStorage.getItem('junk')) return; sessionStorage.setItem('junk', '1');
-        const junk = { tokoMoveRuns: '[]', tokoMoveMemory: '"x"', tokoMoveRegulars: '{"flor":"lots"}', tokoMoveWeek3: '{"day":"x"}', tokoMoveDaily: '[1]', tokoMoveNotebook: '{}', tokoMoveSound: '42' };
+        const junk = { tokoMoveRuns: '[]', tokoMoveMemory: '"x"', tokoMoveRegulars: '{"flor":"lots"}', tokoMoveWeek4: '{"day":"x"}', tokoMoveDaily: '[1]', tokoMoveNotebook: '{}', tokoMoveSound: '42' };
         for (const [k, v] of Object.entries(junk)) localStorage.setItem(k, v); });
       const page = await ctx.newPage(), errs = watch(page), got = [];
       for (const q of ['', '?daily', '?week']) {

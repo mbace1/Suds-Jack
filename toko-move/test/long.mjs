@@ -50,7 +50,7 @@ ok(late.length && mean(late) < mean(early) * 0.85, `every clock a little shorter
 ok(band.reader.median > band.left.median && band.reader.median >= 12 && band.reader.median <= 18 && band.left.median >= 8 && band.left.median <= 14, `measured, median jobs: reader ${band.reader.median} (best ${band.reader.best}), tapper ${band.left.median} (best ${band.left.best})`);
 ok(band.careful.median >= band.greedy.median + 3, `and the careful go further than the greedy: ${band.careful.median} jobs against ${band.greedy.median}`);
 ok(Math.max(...Object.values(band).map(b => b.best)) < 25, 'and nobody runs it forever');
-ok(cups.length > 100 && cups.every(([k, cost, less]) => cost === run.kit.coffee * 2 ** k && less === 1), `(v6.17) a coffee takes a strike away, and each costs twice the one before (${cups.length} bought)`);
+ok(cups.length > 100 && cups.every(([k, cost, less]) => cost === run.kit.coffee * 2 ** k) && cups.every(c => c[2] === 1 || c[2] === 0), `(v6.17) a coffee takes a strike away, and each costs twice the one before; a box late on the same trip puts one back (${cups.length} bought)`);
 { const s = J.newRun(net, run, 9); ok(!s.boss && J.card(net, s).kind === 'plan' && J.card(net, J.newRun(net, run, 9, { memory })).kind === 'bag', 'no last box; a thing to pack first, and on a very first shift straight to the boxes'); }
 
 // ── v3.30: its stars open the trade-offs for good, and the result is a line to send

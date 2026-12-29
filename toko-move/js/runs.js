@@ -45,6 +45,7 @@
 
 // Pure apart from the save: test/runs.mjs holds it in bare node.
 
+import * as Bag from './bag.js?v=2';
 import { ALL_IDS, farthest } from './secrets.js?v=5';
 import { DOORS, PARTS } from './boxes.js?v=3';
 import { NIGHT_KEYS } from './before.js?v=1';
@@ -137,6 +138,12 @@ export const KIT_RUNS = {
 // (v6.0) NIGHT carries one too, and every box on all five is the same four steps (journey.js `trips`)
 export const withKit = run => (KIT_RUNS[run?.id] ? { ...run, ...KIT_RUNS[run.id], trips: true } : run);
 export const withTrips = run => (run?.moped ? run : { ...run, trips: true });   // every other shift: the same four steps without a bag
+// THE DAILY (v6.18): DAY's boxes, with a bag, and every thing there is on offer, so it is the same shift on every phone.
+export const daily = extra => ({ ...withTrips(withKit(withDetours(RUNS[1]))), kit: { ...KIT_RUNS.medium.kit, open: Bag.openIds(99) }, ...extra, id: 'daily' });
+// THE WEEK (v6.19): one bag from Monday to Friday, and every day a little less time; Friday's last box is one of the hard ones.
+export const WEEK_CLOCK = [1, 0.95, 0.9, 0.84, 0.78];
+export const weekday = (day, extra) => { const run = withTrips(withKit(withDetours(RUNS[1]))), d = Math.max(0, Math.min(4, day));
+  return { ...run, deadline: +(run.deadline * WEEK_CLOCK[d]).toFixed(3), kit: { ...run.kit, ...(d === 4 ? { last: ['mayor', 'across', 'race'] } : {}) }, ...extra, id: 'week' }; };
 export const BY_ID = Object.fromEntries([...RUNS, LONG, HARDLIFE].map(r => [r.id, r]));
 export const ORDER = RUNS.map(r => r.id);
 // the runs beside the ladder, in the order the title lists them
@@ -214,7 +221,7 @@ export function starsFor(run, { delivered, target, late, score, failed = false }
 
 // Record a finished attempt; returns what changed, for the end card.
 export function record(id, result, s = store()) {
-  const run = BY_ID[id]; if (!run) return null;
+  let run = BY_ID[id]; if (!run) return null; if (result.par != null) run = { ...run, par: result.par };   // (v6.21) the third star at the money the goal asked for
   const all = loadRuns(s), was = all[id], stars = starsFor(run, result), done = stars > 0;
   const openedBefore = SAVED.filter(x => unlocked(x, all)), extrasBefore = extrasOpen(all);
   // the long shift's best is jobs, not euros
