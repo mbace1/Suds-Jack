@@ -2,8 +2,8 @@
 // crowns they make on the sand and the boards. Far off it is only a change in
 // the air, the sky and the sea, and weather.js has that.
 import * as THREE from 'three';
-import { C, U, rng } from './shade.js?v=4';
-import { RAIN, DIR, LONG, rainNode } from './weather.js?v=1';
+import { C, U, rng } from './shade.js?v=5';
+import { RAIN, DIR, LONG, rainNode } from './weather.js?v=2';
 const { attribute, varying, positionGeometry, cameraPosition, vec2, vec3, float, max, abs, fract, floor, sin, smoothstep, step, length, normalize } = THREE.TSL;
 
 function quads(n, r) { const A = [], B = [], I = []; for (let i = 0; i < n; i++) { const a = [r(), r(), r(), r()]; for (const c of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { A.push(...c, 0); B.push(...a); } I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(A, 3)); g.setAttribute('aDrop', new THREE.Float32BufferAttribute(B, 4)); g.setIndex(I); return g; }

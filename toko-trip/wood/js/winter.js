@@ -2,7 +2,7 @@
 // your feet. Afternoon has a few leaves, dust in the sun and two knots of
 // gnats. The lantern night has snow, and strings of lights in the real trees.
 import * as THREE from 'three';
-import { rng, groundHeight, TREES, wind, windNode, WIND, uTime, LOOK, SUN, TIER } from './field.js?v=3';
+import { rng, groundHeight, TREES, wind, windNode, WIND, uTime, LOOK, WINTER, SUN, TIER } from './field.js?v=4';
 const { Fn, If, attribute, uniform, varying, texture, texture3D, float, vec2, vec3, vec4, sin, cos, fract, abs, min, max, mix, smoothstep,
   length, normalize, cross, dot, pow, exp, clamp, uv, positionGeometry, normalGeometry, cameraPosition, positionWorld, normalWorld, fwidth } = THREE.TSL;
 
@@ -422,7 +422,7 @@ export async function create({ scene, camera }) {
   const fall = add(fallingGeo(), fallingMaterial(), 9, group);
   scene.add(group, new LanternField());
 
-  try { const { TRACKS } = await import('./ground.js?v=3'); if (TRACKS?.tex) { TRACKS.tex.value = trackTex; TRACKS.u.value = 1; } } catch { /* no ground yet: the prints wait here */ }
+  try { const { TRACKS } = await import('./ground.js?v=4'); if (TRACKS?.tex) { TRACKS.tex.value = trackTex; TRACKS.u.value = 1; } } catch { /* no ground yet: the prints wait here */ }
 
   // Whoever walks leaves prints: left, right, a stride apart.
   const last = new THREE.Vector3(NaN), here = new THREE.Vector3(); let foot = 1, owed = 0, since = 0, frames = 0;
@@ -435,16 +435,16 @@ export async function create({ scene, camera }) {
   }
   return { group,
     update(dt, t) {
-      const v = LOOK.v;
-      uGrow.value = ss(0.25, 0.62, v); uPower.value = ss(0.38, 0.95, v); uDay.value = 1 - ss(0.05, 0.38, v); uNight.value = ss(0.40, 0.85, v);
+      const v = LOOK.v, s = WINTER.v;
+      uGrow.value = ss(0.25, 0.62, v); uPower.value = ss(0.38, 0.95, v); uDay.value = (1 - ss(0.05, 0.38, v)) * (1 - ss(0.05, 0.38, s)); uNight.value = ss(0.40, 0.85, s);
       // drawn for the first frames even by day, so nothing compiles mid-change
       night.visible = uGrow.value > 0 || frames++ < 3;
-      fall.geometry.instanceCount = v > 0.40 ? FLAKES : v < 0.38 ? NDAY : 0;
+      fall.geometry.instanceCount = s > 0.40 ? FLAKES : s < 0.38 ? NDAY : 0;
       here.setFromMatrixPosition(camera.matrixWorld); uCam.value.copy(here);
       // the gust you are standing in carries what falls; summed here so it never jumps back
       const w = wind(here.x, here.z, t) * dt; uDrift.value.x += WIND.dx * w * 1.15; uDrift.value.z += WIND.dz * w * 1.15;
       walk();
-      if (box.x1 >= 0) { owed += dt * 255 / (55 + 365 * ss(0.3, 0.8, v)); if (owed >= 4) { heal(owed | 0); owed %= 1; } }   // moss 55 s, snow 7 min
+      if (box.x1 >= 0) { owed += dt * 255 / (55 + 365 * ss(0.3, 0.8, s)); if (owed >= 4) { heal(owed | 0); owed %= 1; } }   // moss 55 s, snow 7 min
       since += dt; if (dirty && since > 0.1) { trackTex.needsUpdate = true; dirty = false; since = 0; }
     },
     debug: { press, trackTex, field, STRINGS, LAMPS, volE, volD, counts: { paper: big.length, bulbs: small.length, flakes: FLAKES, strings: STRINGS.length } } };

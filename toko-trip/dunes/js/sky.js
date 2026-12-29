@@ -2,9 +2,9 @@
 // shader. The stars are points of their own, because a star smeared over a pixel
 // is not a star.
 import * as THREE from 'three';
-import * as F from './field.js?v=3';
-import { C, S, skyAt, hazeAt, noise } from './light.js?v=3';
-import { tile } from '../../cove/js/shade.js?v=4';
+import * as F from './field.js?v=4';
+import { C, S, skyAt, hazeAt, noise } from './light.js?v=4';
+import { tile } from '../../cove/js/shade.js?v=5';
 const { attribute, varying, texture, positionWorld, positionGeometry, cameraPosition, cameraViewMatrix, screenCoordinate, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, exp, sin, fract, Fn } = THREE.TSL;
 const G = new THREE.Vector3(0.80, 0.30, 0.52).normalize();      // the pole of the galaxy: its band stands up out of the trough
 function dome() {

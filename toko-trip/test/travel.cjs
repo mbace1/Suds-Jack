@@ -21,7 +21,7 @@ let fail = 0; const check = (l, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  $
   const twice = Object.entries(seen).filter(([, v]) => Object.keys(v).length > 1).map(([f, v]) => `${f} ${JSON.stringify(v)}`), gone = Object.keys(seen).filter(f => !fs.existsSync(path.join(ROOT, 'toko-trip', f)));
   check(`every module is asked for by one version only (${Object.keys(seen).length} modules${twice.length || gone.length ? ': ' + [...twice, ...gone].join(', ') : ''})`, Object.keys(seen).length > 30 && !twice.length && !gone.length);
   const server = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
-  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
+  const browser = require('./clock.cjs')(await chromium.launch({ args: ['--ignore-gpu-blocklist'] }));
   const page = await browser.newPage({ viewport: { width: 480, height: 270 }, userAgent: QUEST }), errors = [];
   page.on('pageerror', e => errors.push(String(e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.addInitScript({ path: path.join(__dirname, 'vendor', 'iwer.min.js') });

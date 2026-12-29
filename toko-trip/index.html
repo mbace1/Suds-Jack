@@ -15,8 +15,8 @@
        no instructions. They fade once you have had time to read them. */
     #hints {
       position: fixed; left: 12px; top: 64px; right: 12px; z-index: 3;
-      color: #f2e9d8; opacity: 0.75; font-size: 12px; line-height: 1.7;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.6); pointer-events: none;
+      color: #f2e9d8; opacity: 0.9; font-size: 12px; line-height: 1.7;
+      text-shadow: 0 0 2px rgba(0,0,0,0.85), 0 1px 4px rgba(0,0,0,0.8); pointer-events: none;
       transition: opacity 1.2s ease 6s;
     }
     #hints.gone { opacity: 0.16; }
@@ -201,25 +201,26 @@
     import { MeshBVH, computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
     // how the cove LOOKS lives in cove/js; what it does lives here
     import { createEye } from './place/eye.js?v=1';
-    import { createTravel } from './place/travel.js?v=9';
+    import { createTravel } from './place/travel.js?v=10';
+    import { CLOCK, now as wallClock, sunHour, wetAt } from './place/now.js?v=1';
     import { GUESTS } from './place/guest.js?v=1';
     import { rack } from './place/deck.js?v=3';
     import { wand } from './place/wand.js?v=1';
     import * as cards from './place/cards.js?v=3';
     import { createFlatPad } from './place/flatpad.js?v=1';
-    import * as shade from './cove/js/shade.js?v=4';
-    import { createSky } from './cove/js/sky.js?v=4';
-    import { createShore, SURF_HZ } from './cove/js/shore.js?v=6';
-    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=5';
+    import * as shade from './cove/js/shade.js?v=5';
+    import { createSky } from './cove/js/sky.js?v=5';
+    import { createShore, SURF_HZ } from './cove/js/shore.js?v=7';
+    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=6';
     import { seat as seatLight, loadBounce, tickBounce, BOUNCE, GRID } from './cove/js/bounce.js?v=1';
-    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=5';
-    import { dayPost, lampPaper, gull, radioSet, shutBook } from './cove/js/props.js?v=4';
-    import { WIND, blow, gustAt, LEAD, LONG, createLeaves } from './cove/js/wind.js?v=3';
-    import { RAIN, STORM, uWhere, weather, callRain, rainAt, strike } from './cove/js/weather.js?v=1';
-    import { createRain } from './cove/js/rain.js?v=2';
-    import { hearth, createFire, fireAt, uHeat } from './cove/js/fire.js?v=2';
-    import { createEar } from './cove/js/ear.js?v=2';
-    import { createJungle } from './cove/js/jungle.js?v=4';
+    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=6';
+    import { dayPost, lampPaper, gull, radioSet, shutBook } from './cove/js/props.js?v=5';
+    import { WIND, blow, gustAt, LEAD, LONG, createLeaves } from './cove/js/wind.js?v=4';
+    import { RAIN, STORM, uWhere, weather, callRain, rainAt, strike } from './cove/js/weather.js?v=2';
+    import { createRain } from './cove/js/rain.js?v=3';
+    import { hearth, createFire, fireAt, uHeat } from './cove/js/fire.js?v=3';
+    import { createEar } from './cove/js/ear.js?v=3';
+    import { createJungle } from './cove/js/jungle.js?v=5';
 
     // ── palette ──
     const P = {
@@ -263,7 +264,8 @@
     // vertex colours as it moves, and that is a 640 KB upload to save an
     // error nobody has seen.
     const TIDE_AMP = 0.28;
-    const TIDE_RATES = [['still', 0], ['slow', 1], ['quick', 3]];
+    const TIDE_RATES = [['still', 0], ['slow', 1], ['quick', 3], ['real', 1]];
+    const REAL = 3;                      // the sky keeps your own clock; the sea keeps its slow tide
     let tideT = TIDE_PERIOD * 0.25;      // begin on a rising mid-tide
     let tide = 0;
     const tideAt = s2 => Math.sin(s2 / TIDE_PERIOD * Math.PI * 2) * TIDE_AMP;
@@ -279,12 +281,15 @@
     // Smooth yaw is the most reliable way to make somebody queasy in a chair,
     // so the snaps come first and smooth is the opt-in at the end.
     const TURNS = [['snap 30', Math.PI / 6], ['snap 45', Math.PI / 4], ['smooth', 0]];
-    const comfort = { speed: 1, turn: 0, vig: 1, sound: 1, time: 1 };
+    let turnedDay = false;               // you moved the sun by hand: it is yours until TIME is tapped
+    const comfort = { speed: 1, turn: 0, vig: 1, sound: 1, time: CLOCK ? REAL : 1 };
     try {
       const saved = JSON.parse(localStorage.getItem('tokoTrip.comfort') || 'null');
       if (saved) for (const k of ['speed', 'turn', 'vig', 'sound', 'time']) {
         if (Number.isInteger(saved[k])) comfort[k] = saved[k];
       }
+      // settings from before there was a real hour never turned it down
+      if (saved && !saved.clock && CLOCK) comfort.time = REAL;
     } catch (e) { /* no storage — the defaults, every visit */ }
     const clampComfort = () => {
       comfort.speed = Math.min(SPEEDS.length - 1, Math.max(0, comfort.speed));
@@ -299,8 +304,9 @@
       const wrap = key === 'speed' ? SPEEDS.length : key === 'turn' ? TURNS.length
         : key === 'time' ? TIDE_RATES.length : 2;
       comfort[key] = ((v % wrap) + wrap) % wrap;
-      try { localStorage.setItem('tokoTrip.comfort', JSON.stringify(comfort)); } catch (e) {}
+      try { localStorage.setItem('tokoTrip.comfort', JSON.stringify({ ...comfort, clock: 1 })); } catch (e) {}
       if (key === 'sound') applySound();
+      if (key === 'time') { turnedDay = false; if (comfort.time === REAL) toRealHour(); }
       paintSlate();
     }
 
@@ -1377,7 +1383,7 @@
       else if (row === 2) setComfort('turn', comfort.turn + 1);
       else if (row === 3) setComfort('vig', comfort.vig + 1);
       else if (row === 4) setComfort('sound', comfort.sound + 1);
-      else setComfort('time', comfort.time + 1);
+      else setComfort('time', turnedDay ? REAL : comfort.time + 1);
       chime(659.25, 784);
     }
     // ── what the slate says ──
@@ -1402,7 +1408,7 @@
         ['TURN', TURNS[comfort.turn][0]],
         ['EDGES', comfort.vig ? 'closing in' : 'open'],
         ['SOUND', comfort.sound ? 'on' : 'off'],
-        ['TIME', TIDE_RATES[comfort.time][0]],
+        ['TIME', turnedDay ? 'yours, tap for real' : comfort.time === REAL ? 'real hour' : TIDE_RATES[comfort.time][0]],
       ];
       rows.forEach(([label, value], i) => {
         const y = i * rowH;
@@ -2188,7 +2194,23 @@
     // golden hour of every day on the back of your head.
     const HOLDS = { 0: [0.30, 0.76], 1: [0.55], 2: [0.06] };
     const MOOD_STATES = MOODS.map(m => { const o = mkMoodState(); snapshot(m, o); return o; });
-    let dayT = HOLDS[0][0] * DAY;
+    // ── the real hour ── solar hours in the cove against the day above. The
+    // sun goes at about a quarter past six here all year, so an evening in a
+    // Finnish December still has its sunset.
+    const HOURS = [[0, 0.55], [5.0, 0.62], [5.9, 0.72], [7.3, 0.80], [9.0, 0.91], [12, 1.03], [15, 1.12], [16.6, 1.23], [18.1, 1.37], [19.1, 1.47], [24, 1.55]];
+    const realPhase = () => {
+      const h = sunHour(wallClock()), i = Math.max(1, HOURS.findIndex(k => k[0] >= h)), [h0, p0] = HOURS[i - 1], [h1, p1] = HOURS[i];
+      return (p0 + (p1 - p0) * (h - h0) / (h1 - h0)) % 1;
+    };
+    const onRealHour = () => comfort.time === REAL && !turnedDay;
+    let dayT = (onRealHour() ? realPhase() : HOLDS[0][0]) * DAY, realT = 0;
+    // The day was turned and is given back: the sky crosses over in the same
+    // two and a half seconds a mood takes.
+    function toRealHour() {
+      snapshot(cur, from); dayT = realPhase() * DAY; dayHold = -1; daySky(0); dayHold = -1;
+      snapshot(cur, target); snapshot(from, cur); blend = 0; realT = 0;
+    }
+    function turnByHand() { if (!onRealHour()) return; turnedDay = true; paintSlate(); }
     let dayHold = -1, dayShadowT = 0;
     const dayPhase = () => ((dayT / DAY) % 1 + 1) % 1;
     function daySegment(ph) {
@@ -2209,6 +2231,7 @@
     // totem is time passing faster, not a menu, and a day that could run
     // backwards would be a slider. Already inside that hold: stay.
     function jumpDayTo(i) {
+      turnByHand();
       const seg = daySegment(dayPhase());
       if (seg.m0 === i && seg.m1 === i) return;
       const ph = dayPhase();
@@ -2769,7 +2792,7 @@
       _deckHead.setFromMatrixPosition(c.matrixWorld); c.getWorldDirection(_deckDir);
       deck.call(_deckHead, Math.atan2(-_deckDir.x, -_deckDir.z)); chime(659.25, 493.88);
     }
-    const travel = createTravel({ renderer, eye: eyeSharp, home: { camera, base: () => baseRef,
+    const travel = createTravel({ renderer, eye: eyeSharp, home: { camera, base: () => baseRef, turned: () => onRealHour() ? null : +(shade.U.night.value > 0.5),
       away(gone) {
         if (gone) { AC?.suspend(); return; }
         AC?.resume(); clock.getDelta(); applyXrOffset(); shadowDirty();
@@ -2804,8 +2827,12 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 40;
+    const TRIP_V = 41;
     const NEWS = [
+      // at: null is whatever hour it is where you are
+      { v: 41, key: 'hour', title: 'YOUR OWN HOUR',
+        lines: ['the sun here keeps your', 'clock now. the wood has', 'snow. come back tonight.'],
+        at: null, spot: () => nook(0.4, -0.2), look: () => nook(0.1, -9) },
       { v: 40, key: 'glow', title: 'LIGHT GETS ROUND',
         lines: ['the cave again: its lamps', 'now light the far stone.', 'turn round when you sit.'],
         at: 0, spot: () => nook(0.55, -1.15), look: () => nook(0.79, -0.31) },
@@ -3058,10 +3085,11 @@
       // together, which is what keeps dusk at low water. The totem only moves
       // the day; a visit must not break the composition it is showing you.
       const before = dayT;
-      jumpDayTo(item.at);
+      if (item.at === null) { if (turnedDay) { turnedDay = false; toRealHour(); paintSlate(); } }
+      else jumpDayTo(item.at);
       const sec = dayT - before;
       tideT += sec; tide = tideAt(tideT); retuneSurf();
-      dayHold = -1; blend = 1;
+      if (item.at !== null) { dayHold = -1; blend = 1; }
       visiting = item; visitFrames = 2;      // placed after the tide settles
       item.then?.();
       return true;
@@ -3744,12 +3772,15 @@
       const dt = stepDt || Math.min(0.05, clock.getDelta()), t = stepDt ? (stepT += stepDt) : clock.elapsedTime;
       tideT += dt * TIDE_RATES[comfort.time][1];
       tide = tideAt(tideT);
-      dayT += dt * TIDE_RATES[comfort.time][1];
+      // an hour of sunset moves too slowly to repaint every frame
+      const real = onRealHour(), skyDue = !real || (realT -= dt) <= 0 || dayHold < 0 && blend < 1;
+      if (!real) dayT += dt * TIDE_RATES[comfort.time][1];
+      else if (realT <= 0) { realT = 15; dayT = realPhase() * DAY; }
 
       if (blend < 1) {
         blend = Math.min(1, blend + dt / 2.5); applyMood(); shadowDirty();
       } else {
-        daySky(dt);                                   // otherwise the day has the sky
+        if (skyDue) daySky(real ? 15 : dt);           // otherwise the day has the sky
       }
 
       if (!renderer.xr.isPresenting) {
@@ -3830,7 +3861,7 @@
       visitUpdate();
       // the card breathes while it has something you have not tried
       postcardMat.emissiveIntensity = postcard.userData.item ? 0.32 + 0.22 * Math.sin(t * 2.2) : 0.12;
-      weather(dt, t, { sun: cur.sunDir, night: U.night.value, still: TIDE_RATES[comfort.time][1] === 0 });
+      weather(dt, t, { sun: cur.sunDir, night: shade.U.night.value, still: TIDE_RATES[comfort.time][1] === 0 });
       if (Math.abs(RAIN.over - paintedOver) > 0.004 || (RAIN.over === 0 && paintedOver > 0)) pushMood();
       gustUpdate(dt); rain.update(); hearthFire.update(dt, t, camera); ear.update(dt, t, hearthFire.state.heat, uWhere.value);
       BOUNCE.ember.value = hearthFire.light.intensity; if (BOUNCE.ready && !BOUNCE.mixes) pushMood(); else tickBounce();
@@ -3936,7 +3967,7 @@
     makeSolid(statics);
     makeSolid(chairProp);
     openPropDoor();
-    setMood(0, true);
+    if (onRealHour()) { daySky(0); applyMood(true); shadowDirty(); applyAir(true); RAIN.season = wetAt(wallClock()); } else setMood(0, true);
     (renderer.init ? renderer.init() : Promise.resolve())
       .then(() => {
         // the clouds are drawn on the GPU, once, so the sky waits for one
@@ -4013,12 +4044,14 @@
             from: seg.m0, to: seg.m1, fog: shade.C.haze.value.getHexString(), sunY: +cur.sunDir.y.toFixed(3),
             period: DAY, rate: TIDE_RATES[comfort.time][0] };
         },
-        setDay: (phase01) => { dayT = phase01 * DAY; dayHold = -1; blend = 1; daySky(0); return dayPhase(); },
+        realHour: () => ({ on: onRealHour(), turned: turnedDay, phase: +realPhase().toFixed(4), night: +shade.U.night.value.toFixed(3), wet: RAIN.season }),
+        setDay: (phase01) => { turnByHand(); dayT = phase01 * DAY; dayHold = -1; blend = 1; daySky(0); return dayPhase(); },
         moodFog: i => shade.hazeAt(i),
         jungle: () => ({ tris: jungle.tris, trees: jungle.trees.length, plants: jungle.placed.length, placed: jungle.placed, boulders: boulderSpots.length }), jungleAt, inland, pathGap, boulderSpots: boulderSpots.map(b => [b.x, b.z, b.s]), surfAt, within,
         goChair, goCave, caveCard, goRidge, ridgeCard, goLake, lakeCard, goDunes, dunesCard, goDust, dustCard,
         // let time pass, on both clocks at once, exactly as sitting would
         advance: (sec) => {
+          turnByHand();
           // a JUMP, so the surf is re-seated now rather than on its two-second
           // timer — otherwise the next thing to look finds it at the old line
           tideT += sec; tide = tideAt(tideT); dayT += sec; dayHold = -1; blend = 1; daySky(0);

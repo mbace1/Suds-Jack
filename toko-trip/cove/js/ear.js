@@ -4,8 +4,8 @@
 // silence with small cracks in it. Far thunder comes long after its light. All of
 // it is worked out here, and all of it goes through the listener like the rest.
 import * as THREE from 'three';
-import { rng } from './shade.js?v=4';
-import { RAIN, STORM, DIR, LONG } from './weather.js?v=1';
+import { rng } from './shade.js?v=5';
+import { RAIN, STORM, DIR, LONG } from './weather.js?v=2';
 const TAU = 6.2832, SR = 24000;
 function make(ac, sec, fill) { const n = Math.ceil(sec * SR), b = ac.createBuffer(1, n, SR), d = b.getChannelData(0); fill(d, n); let p = 0; for (let i = 0; i < n; i++) p = Math.max(p, Math.abs(d[i])); if (p) for (let i = 0; i < n; i++) d[i] *= 0.9 / p; return b; }
 // a loop that joins its own end

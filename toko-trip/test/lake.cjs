@@ -18,7 +18,7 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
   const server = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p);
     if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { lost.add(p); r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
   const base = `http://127.0.0.1:${server.address().port}/toko-trip/lake/`, first = e => e.length ? ` — ${e.length}: ${e[0].slice(0, 200)}` : '';
-  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist'] });
+  const browser = require('./clock.cjs')(await chromium.launch({ args: ['--ignore-gpu-blocklist'] }));
   const helpers = () => {
     // what is on the canvas after a real frame: three refreshes its shared numbers once per browser frame
     window.__shot = async () => { const W = window.__lake, raf = () => new Promise(r => requestAnimationFrame(r)), c = document.createElement('canvas'); c.width = 96; c.height = 54; const g = c.getContext('2d'); W.step(1 / 60, 1); await raf(); W.step(1 / 60, 1); await raf(); W.step(1 / 60, 1); g.drawImage(W.renderer.domElement, 0, 0, 96, 54);

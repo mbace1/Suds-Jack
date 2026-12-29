@@ -6,8 +6,8 @@
 // chair and the real floor need no offset. The sitter faces −z: over the
 // railing, out across the cloud, a little to the right of where the sun comes up.
 import * as THREE from 'three';
-import { rng, smooth, lerp } from '../../cove/js/shade.js?v=4';
-import { n3 } from '../../cove/js/solid.js?v=5';
+import { rng, smooth, lerp } from '../../cove/js/shade.js?v=5';
+import { n3 } from '../../cove/js/solid.js?v=6';
 const { uniform, uniformArray, float, vec2, sin, dot, smoothstep, exp, max } = THREE.TSL;
 export { rng, smooth, lerp, n3 };
 
@@ -82,6 +82,7 @@ export const SOLIDS = [{ x: PINE.x, z: PINE.z, r: 0.45 }, { x: POLE.x, z: POLE.z
 
 // ---- what moves ------------------------------------------------------------------------------
 export const uTime = uniform(0), uWind = uniform(1);
+export const LAT = 19;                // degrees north, for the hour the sun goes
 export const LOOK = { v: 0, u: uniform(0) };          // 0 dawn, 1 night
 // ONE WIND. A gust is a front that crosses the ridge from the left at walking
 // pace times six; the grass, the flags, the glider, the pine and the sound all

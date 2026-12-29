@@ -846,6 +846,10 @@ dry frame does not pay. `rain.js` draws it, `fire.js` is the hearth, `ear.js` th
 written by `tools/bakecave.cjs` and `tools/bakecove.cjs`. Move the rock, a cave lamp or anything by the seat and
 you must run the baker again; the gates compare a fingerprint (`tools/print.cjs`) and say so. Each lamp has its
 own channel, so switches, hours and rain still work.
+**The hour is the real one** (v41): `place/now.js` is the only clock; each `field.js` gives its latitude (`LAT`), so
+one device time is night in the wood and sunset in the cove. Turning the day by hand wins until TIME on the slate gives it back.
+In the wood snow is `WINTER` (the date), not `LOOK` (the night): never tie snow to dark again. `?at=2026-06-21T23:00`
+pretends a time; the gates run with the clock off (`test/clock.cjs`) and `test/now.cjs` is the one that turns it on.
 **Travel happens inside one VR session** (v28, `toko-trip/place/travel.js`): the cove lends its
 renderer, so a place's `main.js` runs hosted (`window.__tripHost`) and must not assume a page. Its
 `MAIN` table must equal each page's `main.js?v=N` (`test/travel.cjs` asserts it). Never call

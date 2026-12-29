@@ -6,8 +6,8 @@
 // real floor need no offset. The sitter faces −z: along a trough between two
 // dunes, the last of the sun coming over a low place in the one on the left.
 import * as THREE from 'three';
-import { rng, smooth, lerp } from '../../cove/js/shade.js?v=4';
-import { n3 } from '../../cove/js/solid.js?v=5';
+import { rng, smooth, lerp } from '../../cove/js/shade.js?v=5';
+import { n3 } from '../../cove/js/solid.js?v=6';
 const { uniform, uniformArray, vec2, sin, dot, smoothstep, exp, max } = THREE.TSL;
 export { rng, smooth, lerp, n3 };
 
@@ -74,6 +74,7 @@ export const SOLIDS = [{ x: FIRE.x, z: FIRE.z, r: 0.62 }, { x: LAMP.x, z: LAMP.z
 
 // ---- what moves -----------------------------------------------------------------------------------
 export const uTime = uniform(0), uWind = uniform(1);
+export const LAT = 31;                // degrees north, for the hour the sun goes
 export const LOOK = { v: 0, u: uniform(0) };          // 0 last light, 1 night
 // ONE WIND, the ridge's sum: a gust is a front that crosses from the left, and
 // the sand, the cloth, the palms, the fire and the ear all ask if it is here yet.

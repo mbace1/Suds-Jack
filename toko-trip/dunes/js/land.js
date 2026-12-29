@@ -2,8 +2,8 @@
 // stays a knife-edge at any distance. Everything finer is in the surface:
 // ripples, sand running low over them in a gust, and the marks of a slide.
 import * as THREE from 'three';
-import * as F from './field.js?v=3';
-import { C, S, lightAt, air, noise } from './light.js?v=3';
+import * as F from './field.js?v=4';
+import { C, S, lightAt, air, noise } from './light.js?v=4';
 import { createTouch } from '../../cove/js/touch.js?v=1';
 const { attribute, varying, positionWorld, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, exp, sin, cos, fract, fwidth, floor, Fn, If, select } = THREE.TSL;
 

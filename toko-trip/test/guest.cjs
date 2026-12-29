@@ -10,7 +10,7 @@ let fail = 0; const check = (l, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  $
 (async () => {
   let shut = false;                                 // the arcade next door, closed
   const server = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = p.startsWith('/Sharez/') ? (shut ? '' : path.join(SHAREZ, p.slice(8))) : path.join(ROOT, p.replace(/^\/Suds-Jack/, '')); if (!f || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
-  const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist'] }), errors = [];
+  const browser = require('./clock.cjs')(await chromium.launch({ args: ['--ignore-gpu-blocklist'] })), errors = [];
   const page = await browser.newPage({ viewport: { width: 480, height: 270 }, userAgent: QUEST });
   page.on('pageerror', e => errors.push(String(e.stack || e))); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); else if (process.env.SAY && m.type() === 'warning') console.log('   warn', m.text().slice(0, 600)); });
   await page.addInitScript({ path: path.join(__dirname, 'vendor', 'iwer.min.js') });

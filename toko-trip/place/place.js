@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { createMove } from './move.js?v=5';
 import { createEye } from './eye.js?v=1';
 import { stake, rack } from './deck.js?v=3';
+import { CLOCK, now, nightAt } from './now.js?v=1';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 
 // name: for messages. field: the place's field.js. parts: names, in order.
@@ -51,19 +52,26 @@ if (!host) addEventListener('resize', () => { if (renderer.xr.isPresenting) retu
 
 // ── the two looks ── a straight 0..1 underneath, eased on the way out
 const LOOK_S = 12, ease = k => k * k * (3 - 2 * k), unease = v => 0.5 - Math.sin(Math.asin(1 - 2 * v) / 3);
-let lookK = 0, lookTo = 0;
+let lookK = 0, lookTo = 0, byHand = false, asked = 0;
 function sayLook() {
-  root.classList.toggle('night', lookTo === 1);
-  $('look').setAttribute('aria-checked', String(lookTo === 1));
+  root.classList.toggle('night', lookTo > 0.5);
+  $('look').setAttribute('aria-checked', String(lookTo > 0.5));
 }
+// The hour is the real one until you turn it (L, the button, the grip). `turned` is
+// the cove's word that you had already turned the day before you came.
+const turned = host?.turned ?? (() => { try { const c = JSON.parse(localStorage.getItem('tokoTrip.comfort') || 'null'); return c?.clock && c.time !== 3 ? 0 : null; } catch (e) { return null; } })();
+const real = CLOCK && !q.has('look') && turned === null;
+function hour(first) { if (!real || byHand) return; const v = nightAt(now(), F.LAT ?? 20); if (first) setLook(v); else lookK = lookTo = unease(F.LOOK.v = v); sayLook(); }
+const hand = () => byHand || !real ? (lookTo > 0.5 ? 1 : -1) : 0;
 function setLook(v) { lookK = lookTo = unease(Math.min(1, Math.max(0, v))); F.LOOK.v = v; F.LOOK.u.value = v; sayLook(); }
-function toggleLook() { lookTo = lookTo > 0.5 ? 0 : 1; sayLook(); }
+function toggleLook() { byHand = true; lookTo = lookTo > 0.5 ? 0 : 1; sayLook(); }
 function lookUpdate(dt) {
+  if ((asked += dt) > 5) { asked = 0; hour(); }
   if (lookK === lookTo) return;
   lookK = lookK < lookTo ? Math.min(lookTo, lookK + dt / LOOK_S) : Math.max(lookTo, lookK - dt / LOOK_S);
   F.LOOK.v = ease(lookK);
 }
-setLook(q.get('look') === 'night' ? 1 : 0);
+setLook(q.get('look') === 'night' ? 1 : turned ?? 0); hour(true); F.season?.(now(), real); F.winterTick?.(99, real ? 0 : 1);
 F.uWind.value = still ? 0.3 : 1;
 
 // ── the ways out ── the cove on a stake by your hand, and all the cards when called
@@ -91,7 +99,7 @@ if (!parts.light) lights?.(scene);      // enough to see by when the light is wh
 let t = 0, paused = false, last = performance.now(), hidden = false;
 function step(dt, frame) {
   t += dt; F.uTime.value = t;
-  lookUpdate(dt); F.LOOK.u.value = F.LOOK.v;
+  lookUpdate(dt); F.LOOK.u.value = F.LOOK.v; F.winterTick?.(dt, hand());
   move.update(dt, frame); deck?.update(dt); back?.userData.look(F.LOOK.v); eye.update(dt, camera);
   each?.(dt, t);
   for (const k in parts) parts[k].update?.(dt, t);
@@ -180,7 +188,7 @@ window[handle] = window.__place = { THREE, scene, camera, renderer, parts, error
   // three updates lights and counters once per browser frame. A picture taken by
   // hand has to say it is a new frame, or night is drawn with the last sun.
   step(dt = 1 / 60, n = 1) { while (n--) step(dt, null); renderer._animation.updateFrame(); renderer.render(scene, camera); },
-  look: setLook, toggleLook, lookState: () => ({ v: F.LOOK.v, to: lookTo }),
+  look(v) { byHand = true; setLook(v); F.winterTick?.(99, 1); }, toggleLook, lookState: () => ({ v: F.LOOK.v, to: lookTo, real: real && !byHand }),
   view(x, y, z, yaw = 0, pitch = 0, fov = 70) { bare(); heldFov = true; move.hold(x, y, z, yaw, pitch); camera.fov = fov; camera.updateProjectionMatrix(); },
   info() { return { calls: renderer.info.render.drawCalls, tris: renderer.info.render.triangles, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; },
   rest: v => { hidden = v; }, windowMode, still, ready: true };

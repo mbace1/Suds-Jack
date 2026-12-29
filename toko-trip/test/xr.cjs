@@ -25,7 +25,7 @@ const check = (label, ok) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}`);
     r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' });
     fs.createReadStream(f).pipe(r);
   }).listen(0);
-  const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--ignore-gpu-blocklist'] });
+  const browser = require('./clock.cjs')(await chromium.launch({ args: ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--ignore-gpu-blocklist'] }));
 
   // twice: once announcing itself as a Quest, once as a headset we have never
   // heard of, which has to be recognised by asking rather than by its name

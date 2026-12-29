@@ -63,7 +63,7 @@ export function strike(t, sun) {
 export function weather(dt, t, { sun, night, still = false }) {
   const R = RAIN, S = STORM;
   if (!R.live && !still && (R.due -= dt) <= 0) callRain();
-  if (R.live) { R.head += PACE * dt; if (R.head > LONG + 260) { R.live = false; R.head = -5000; R.due = 260 + 220 * Math.random(); } }
+  if (R.live) { R.head += PACE * dt; if (R.head > LONG + 260) { R.live = false; R.head = -5000; R.due = (260 + 220 * Math.random()) * (R.season == null ? 1 : 1.7 - R.season); } }      // the dry half of the year rains less often
   R.here = rainAt(0, 0);
   // the cloud's shadow is here before the rain is, and lifts before the last of it
   R.over = R.live ? ease(-130, 10, R.head) * (1 - ease(LONG - 110, LONG + 40, R.head)) : 0;

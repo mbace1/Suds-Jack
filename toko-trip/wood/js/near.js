@@ -2,7 +2,7 @@
 // stump to the right holding a birch cup of something hot and an old lantern.
 // Six draw calls: wood, blanket, cup, lantern, glass + flame, steam.
 import * as THREE from 'three';
-import { LOOK, SUN, TIER, wind, windNode, uTime, groundHeight, rng } from './field.js?v=3';
+import { LOOK, WINTER, SUN, TIER, wind, windNode, uTime, groundHeight, rng } from './field.js?v=4';
 const { texture, uv, attribute, vec2, vec3, vec4, float, normalMap, normalWorldGeometry, normalView, positionLocal,
   positionWorld, positionViewDirection, normalLocal, smoothstep, mix, sin, uniform, cameraPosition, normalize, pow, max, floor } = THREE.TSL;
 
@@ -303,7 +303,7 @@ function glowShape() {
 // ---------------------------------------------------------------- build
 export async function create(ctx) {
   const group = new THREE.Group(); group.name = 'near';
-  const [colT, norT] = await buildTiles(), mistT = buildMist(), uGlow = uniform(0), uLit = uniform(1), lookU = LOOK.u;
+  const [colT, norT] = await buildTiles(), mistT = buildMist(), uGlow = uniform(0), uLit = uniform(1), lookU = WINTER.u;
   const tint = attribute('tint', 'vec4'), dat = attribute('dat', 'vec2'), warm = vec3(1.0, 0.50, 0.17);
   const lampW = new THREE.Vector3(LAMP.x, STUMP.y - 0.002, LAMP.z), cupW = new THREE.Vector3(CUP.x, STUMP.y - 0.0035, CUP.z);
   const add = (geo, mat, name, cast = true) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = cast; m.receiveShadow = cast; group.add(m); return m; };

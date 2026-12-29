@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { picture } from './cards.js?v=3';
 import { GUESTS, createGuest } from './guest.js?v=1';
 // each place's main.js, by the version its own page asks for
-export const MAIN = { wood: 7, cave: 9, ridge: 8, lake: 7, dunes: 4 };
+export const MAIN = { wood: 8, cave: 10, ridge: 9, lake: 8, dunes: 5 };
 
 // a dark that closes round the eyes; it does not care what shape they are
 function veil(camera) {
@@ -47,7 +47,7 @@ export function createTravel({ renderer, eye, home, places = '' }) {
     if (place) { place.dispose(); place = null; }
     if (GUESTS[name]) { const g = await createGuest({ name, session: xr.getSession(), leave: () => go('cove'), progress: v => { load = v * 0.9; } }); g.name = name; g.kept = keep(); return place = g; }
     let made = null;
-    window.__tripHost = { renderer, eye, hands, go, progress: v => { load = v; }, built: p => { made = p; } };
+    window.__tripHost = { turned: home.turned?.() ?? null, renderer, eye, hands, go, progress: v => { load = v; }, built: p => { made = p; } };
     try { await import(new URL(`${places}${name}/js/main.js?v=${MAIN[name]}${visit++ ? '&visit=' + visit : ''}`, document.baseURI).href); }
     finally { delete window.__tripHost; }
     if (!made) throw new Error(name + ' did not open');

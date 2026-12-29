@@ -5,7 +5,7 @@
 //
 // Colours are linear light, chosen by eye through ACES.
 import * as THREE from 'three';
-import { veil, bow } from './weather.js?v=1';
+import { veil, bow } from './weather.js?v=2';
 import { bounced, mixBounce } from './bounce.js?v=1';
 const { uniform, renderGroup, texture, float, vec3, normalView, positionViewDirection, diffuseColor, cameraViewMatrix, normalWorld,
   positionWorld, cameraPosition, max, dot, exp, length, smoothstep, fog } = THREE.TSL;

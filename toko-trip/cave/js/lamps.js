@@ -3,8 +3,8 @@
 // stone is in light.js; here is the glass, the tin, and how each one wakes up.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import * as F from './field.js?v=7';
-import { E3, lineHue, roundPool, electric, lightAt, air } from './light.js?v=7';
+import * as F from './field.js?v=8';
+import { E3, lineHue, roundPool, electric, lightAt, air } from './light.js?v=8';
 const { smooth, WATER, TIER, LINE, HALOS, SWITCH } = F;
 const { attribute, uniform, vertexColor, positionWorld, normalWorldGeometry, cameraPosition, vec3, float, mix, smoothstep, max, dot, normalize, pow } = THREE.TSL;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -72,7 +72,7 @@ function kit() {
 
 export async function create({ scene, said }) {
   const { tubes, haze } = glass(), K = kit(); scene.add(tubes, haze, K.tinMesh, K.lever, K.word, K.grab);
-  let on = true, since = -1.4, cool = 0, dip = 38, level = 0; const now = { neon: 0, tube: 0, halo: 0 }, r = F.rng(77);
+  let on = true, since = 60, cool = 0, dip = 38, level = 0; const now = { neon: 0, tube: 0, halo: 0 }, r = F.rng(77);
   const set = (v, t = 0) => { if (v === on && t === 0) return; on = v; since = t; cool = 0; said(on); };
   K.grab.userData.go = () => set(!on); K.grab.userData.lit = v => { K.lever.scale.setScalar(v ? 1.18 : 1); };
   return { box: K.grab, tubes, haze, now, get on() { return on; }, get level() { return level; }, toggle: () => set(!on), set(v) { set(v, 60); if (!v) for (const k in now) now[k] = 0; },

@@ -5,7 +5,7 @@
 // Colours here are linear light, chosen so ACES at exposure 1 lands on the
 // tones of the afternoon photographs.
 import * as THREE from 'three';
-import { SUN, SUN_AZ, LOOK, TIER, TREES, STONE, WIND, uTime, rng, groundHeight } from './field.js?v=3';
+import { SUN, SUN_AZ, LOOK, WINTER, TIER, TREES, STONE, WIND, uTime, rng, groundHeight } from './field.js?v=4';
 const { uniform, uv, vec2, vec3, vec4, float, texture, positionWorld, positionGeometry, cameraPosition, attribute, varying,
   mix, smoothstep, exp, sin, max, dot, cross, normalize, length, fract, screenCoordinate, fog, Fn, renderGroup } = THREE.TSL;
 
@@ -316,6 +316,7 @@ export async function create(ctx) {
     if (isMoon) { light.color.setRGB(0.55, 0.72, 1.0); light.intensity = 0.62 * smooth(0.55, 1, v); }
     else { light.color.setRGB(1.0, 0.70 - 0.25 * set, 0.40 - 0.25 * set); light.intensity = 9 * (1 - smooth(0.02, 0.28, v)); }
     up.color.copy(C.sky.value); up.groundColor.copy(C.earth.value);
+    up.intensity = 1 + (3.4 * smooth(0.2, 0.5, v) - 1.8 * smooth(0.55, 1, v)) * (1 - smooth(0, 0.5, WINTER.v));            // bare ground at night gives nothing back: the sky has to
     along.color.copy(C.front.value); along.groundColor.copy(C.back.value);
     along.position.copy(isMoon ? CITY_DIR : SUN.dir);
     // for anyone who shades by hand: the sun's colour, gone by dusk, and the air
@@ -324,12 +325,13 @@ export async function create(ctx) {
     renderer.toneMappingExposure = 1 + 0.15 * smooth(0.5, 1, v);
   }
 
-  const eye = new THREE.Vector3(); let frame = 0, clock = 0, late = 0;
+  const eye = new THREE.Vector3(); let frame = 0, clock = 0, late = 0, lay = 0;
   paint(LOOK.v); shown = LOOK.v;
   return {
     group,
     update(dt) {
       if (Math.abs(LOOK.v - shown) > 1e-4) { shown = LOOK.v; paint(shown); dirty = 0.4; }
+      else if (Math.abs(WINTER.v - lay) > 0.02) { lay = WINTER.v; paint(LOOK.v); dirty = 0.4; }
       else if (dirty > 0 && (dirty -= dt) <= 0) refreshShadow();      // settled: once more, for whatever snow moved
       if (frame < 4) { frame++; refreshShadow(); }
       clock += dt; if (late < 2 && clock > (late ? 6 : 1.5)) { late++; refreshShadow(); }

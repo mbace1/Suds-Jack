@@ -30,7 +30,7 @@ const checker = name => { const out = report[name] = []; return (label, ok) => {
     fs.createReadStream(f).pipe(r);
   }).listen(0);
   const base = `http://127.0.0.1:${server.address().port}/toko-trip/wood/`;
-  const browser = await chromium.launch({ args: ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--ignore-gpu-blocklist'] });
+  const browser = require('./clock.cjs')(await chromium.launch({ args: ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan', '--ignore-gpu-blocklist'] }));
 
   // what the canvas holds right after a frame: mean brightness and spread
   const helpers = () => {

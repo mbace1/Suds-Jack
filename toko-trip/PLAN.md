@@ -245,14 +245,14 @@ that asks *more of this / not this*.
 - **v37** the singing dunes, a seventh place.
 - **v39 Weather** in the cove: a shower, a rainbow, a far storm, a fire.
 - **v40 Bounced light**, baked, in the cave and round the cove's seat.
+- **v41 The real hour and season** (`place/now.js`), with the day still yours to turn.
 
 **Next, in this order unless the owner says otherwise**
 1. **You sit in it.** Nothing since v28 has been confirmed on a real headset, and
    nobody has read the frame time there. This decides everything below.
-2. **The real hour and season**, with the day still yours to turn.
-3. **The frozen lake**, or a second spot in Thailand.
-4. **Lie back**, **Window** and **Eyes closed**: the first three other forms.
-5. Installable and offline; the three hero props as real models; a real walk, if
+2. **The frozen lake**, or a second spot in Thailand.
+3. **Lie back**, **Window** and **Eyes closed**: the first three other forms.
+4. Installable and offline; the three hero props as real models; a real walk, if
    its test holds; friends, as a release of its own.
 
 **1.0** is five places, the first four forms, installable and offline.

@@ -1,5 +1,23 @@
 # Toko Trip — release log
 
+## v41 — your own hour
+
+**The sun here keeps your clock.** Come in the evening and it is evening; come at
+night and it is dark. Every place opens at the hour it is for you and moves with it.
+
+- **You can still turn the day.** The totem, the L key, the light button and the
+  grip all work as before, and then the hour is yours. TIME on the slate gives the
+  real one back; still, slow and quick are there too.
+- **Each place has its own sun.** At four on a December afternoon the wood is nearly
+  dark and the cove has two hours of light left. A June night in the wood stays blue.
+- **Snow comes with the season, not with the night.** From the middle of December to
+  April the wood is white by day, with a low sun on it. In summer its night is bare.
+  Turning the night on by hand still brings the snow.
+- **The rains**: May to October the showers come more often in the cove and on the
+  lake, and less often in the dry months.
+- **The cave's lamps are already burning when you arrive.**
+- It reads the clock on your device and nothing else. It never asks where you are.
+
 ## v40 — light gets round
 
 **What the light does after it has touched something.** Until now a lamp lit what it

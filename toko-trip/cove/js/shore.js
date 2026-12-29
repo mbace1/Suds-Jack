@@ -5,11 +5,11 @@
 //
 // Heights are terrain heights: mean sea level is 0, the world is floorY lower.
 import * as THREE from 'three';
-import { C, U, smooth, lerp, rng, slopes, tile, noise, CoveMaterial, toView } from './shade.js?v=4';
-import { skyColour } from './sky.js?v=4';
+import { C, U, smooth, lerp, rng, slopes, tile, noise, CoveMaterial, toView } from './shade.js?v=5';
+import { skyColour } from './sky.js?v=5';
 import { createTouch } from './touch.js?v=1';
-import { gustNode, paws, veils } from './wind.js?v=3';
-import { rainNode, whenLive, drops, spots } from './weather.js?v=1';
+import { gustNode, paws, veils } from './wind.js?v=4';
+import { rainNode, whenLive, drops, spots } from './weather.js?v=2';
 const { attribute, uniform, texture, float, vec2, vec3, positionLocal, positionWorld, cameraPosition, normalWorldGeometry, vertexColor,
   mix, smoothstep, If, step, exp, sin, cos, max, min, dot, normalize, reflect, fract, Fn } = THREE.TSL;
 

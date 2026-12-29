@@ -8,9 +8,10 @@
 // is made up; what is in it is not.
 //
 // Metres. The seat is the origin and the boards are y = 0. The sitter faces −z.
+import { wetAt } from '../../place/now.js?v=1';
 import * as THREE from 'three';
-import { rng, smooth, lerp } from '../../cove/js/shade.js?v=4';
-import { n3 } from '../../cove/js/solid.js?v=5';
+import { rng, smooth, lerp } from '../../cove/js/shade.js?v=5';
+import { n3 } from '../../cove/js/solid.js?v=6';
 const { uniform, uniformArray, float, vec2, dot, smoothstep } = THREE.TSL;
 export { rng, smooth, lerp, n3 };
 
@@ -53,12 +54,14 @@ export const SOLIDS = [...POSTS.map(([x, z]) => ({ x, z, r: 0.20 })), { x: TABLE
 
 // ---- what moves ----------------------------------------------------------------------------
 export const uTime = uniform(0), uWind = uniform(1);
+export const LAT = 9;                // degrees north, for the hour the sun goes
 export const LOOK = { v: 0, u: uniform(0) };          // 0 morning, 1 night
 // ONE SHOWER at a time, coming over the lake from beyond the towers toward you
 // and on over the hill behind. A band with a front and a back; the water, the
 // air, the sky, the roof and the sound all ask it the same thing.
 export const DIR = new THREE.Vector2(0.34, 0.94), FROM = -760, LONG = 560, PACE = 9;
 export const uHead = uniform(-5000), uGust = uniform(0), uOver = uniform(0), uDamp = uniform(0);      // over: how dark it has made it here. damp: how wet the boards are
+export function season(d, live) { RAIN.season = live ? wetAt(d) : null; }      // the lake's wet months are the cove's
 export const RAIN = { head: -5000, live: false, due: 34, here: 0, over: 0, damp: 0, gust: 0, count: 0 };
 const _r = rng(808);
 export const rainAt = (x, z) => { const s = x * DIR.x + z * DIR.y, h = RAIN.head; return smooth(h, h - 70, s) * smooth(h - LONG, h - LONG + 120, s); };
@@ -66,7 +69,7 @@ export const rainNode = p => { const s = dot(p, vec2(DIR.x, DIR.y)); return smoo
 export function callRain(near = false) { if (RAIN.live && RAIN.head < LONG) { if (near) RAIN.head = Math.max(RAIN.head, -230); return false; } RAIN.live = true; RAIN.count++; RAIN.head = near ? -330 : FROM; return true; }
 export function weather(dt, t) {
   const R = RAIN; if (!R.live && t > R.due) callRain();
-  if (R.live) { R.head += PACE * dt; if (R.head > LONG + 330) { R.live = false; R.head = -5000; R.due = t + 150 + 130 * _r(); } }
+  if (R.live) { R.head += PACE * dt; if (R.head > LONG + 330) { R.live = false; R.head = -5000; R.due = t + (150 + 130 * _r()) * (R.season == null ? 1 : 1.8 - R.season); } }
   R.here = rainAt(0, 0);
   // the cloud's shadow gets here before the rain does, and so does the wind out of it
   R.over = R.live ? smooth(-190, 20, R.head) * smooth(LONG + 250, LONG - 40, R.head) : 0;

@@ -2,7 +2,7 @@
 // turn the day with, the paper in the lamps, the birds.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import { kind, n3 } from './solid.js?v=5';
+import { kind, n3 } from './solid.js?v=6';
 const { uniform, vec3, normalWorld, positionWorld, positionLocal, cameraPosition, normalize, dot, smoothstep, sin, mix, reflect } = THREE.TSL;
 
 const tint = (g, f) => { const p = g.attributes.position, a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) a.set(f(p.getX(i), p.getY(i), p.getZ(i)), i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
