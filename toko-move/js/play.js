@@ -1632,14 +1632,14 @@ function finish() {
   const build = S.perks.length ? `<p class="hint">${HARD ? 'wearing' : 'your build'}: ${S.perks.map(p => esc(PERKS[p].name)).join(' · ')}</p>` : '';
   // (v3.30) the long shift: each new star opens two trade-offs for every shift after it, and the result is a line to send
   // (v6.17: a star opens one more thing for every bag, now that this run carries one)
-  const gained = RUN.endless ? Array.from({ length: Math.max(0, r.stars - r.starsWas) }) : [];
+  const gained = RUN.endless ? Array.from({ length: Math.max(0, r.stars - r.starsWas) }, () => { const was = Bag.loadBag().open; return Bag.openOne() > was ? Bag.LATER[was] : null; }).filter(Boolean) : [];
   const longText = RUN.endless ? longShare({ results: S.results, score: S.score, stars: r.stars, perks: S.bag.map(id => tr(Bag.ITEMS[id].name[0])).slice(0, 4) }, location.href.split('#')[0].replace(/[?&](lang|seed)=[^&]*/g, '')) : '';
   const share = RUN.endless && S.done ? `<p class="dailyGrid">${esc(longText.split('\n')[1].split(' · ')[0])}</p><button class="btn ghost wide" id="shareLong" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" translate="no" hidden>${esc(longText)}</pre>` : '';
   const opened = r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
   // who you have met, and what that opened (v4.0): the drawer that fills up shift by shift
   // (v5.0) the bag: what each thing brought in, and what is new in every bag after this
-  const kept = KIT ? ([...openedNow.filter(o => o.thing), ...gained].forEach(() => Bag.openOne()), Bag.keepRun)({ done: r.done && !RUN.endless, boss: S.boss?.id, beat: !!S.boss?.beat }) : null, brought = bagRowHtml();
-  const fresh = kept ? kept.opened.map(id => `<div class="newThing">${thingIcon(id, 40)}<span><i>NEW IN THE BAG</i><b>${esc(Bag.ITEMS[id].name[0])}</b><small>${esc(Bag.lineOf(id))}</small></span></div>`).join('') : '';
+  const kept = KIT ? (openedNow.filter(o => o.thing).forEach(() => Bag.openOne()), Bag.keepRun)({ done: r.done && !RUN.endless, boss: S.boss?.id, beat: !!S.boss?.beat }) : null, brought = bagRowHtml();
+  const fresh = kept ? [...gained, ...kept.opened].map(newThing).join('') : '';
   const heardOf = KIT ? Object.entries(S.keep.doors || {}) : [], stories = heardOf.length ? `<p class="metBox"><b>AT THE DOOR</b><br>${heardOf.map(([id, k]) => `<span>${esc(Box.DOORS[id.split('@')[0]].name)} ${k}/${Box.PARTS}</span>`).join(' · ')}</p>` : '';
   // (v6.15) the best call of the shift and the dearest, in the words of the buttons you pressed
   const called = callsHtml();

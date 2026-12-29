@@ -517,11 +517,11 @@ server.listen(0, '127.0.0.1', async () => {
       const ctx = await browser.newContext(PHONE), page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?daily&date=2026-11-04`, { waitUntil: 'load' }); await ready(page);
       const t = await page.evaluate(() => ({ mode: window.__tm3.mode, when: document.getElementById('titleWhen').textContent, goal: document.getElementById('titleGoal').textContent, classic: !!window.__tm }));
-      ok(`?daily is the journey now: today's shift for everyone (${t.when} · ${t.goal.slice(0, 40)})`, t.mode === 'daily' && !t.classic && /^Daily \d+ · 4 Nov/.test(t.when) && /same shift for everyone/.test(t.goal));
+      ok(`?daily is the journey now: today's shift for everyone (${t.when} · ${t.goal.slice(0, 40)})`, t.mode === 'daily' && !t.classic && /^Daily \d+ · 4 Nov/.test(t.when) && /same boxes and the same bag for everyone/.test(t.goal));
       await begin(page);
       const seen = await playOut(page);
       const end = await page.evaluate(() => ({ title: document.getElementById('endTitle').textContent, stats: document.getElementById('endStats').textContent, rec: JSON.parse(localStorage.getItem('tokoMoveDaily') || '{}')['2026-11-04'], share: document.getElementById('shareText')?.textContent || '' }));
-      ok(`the daily ends on its grid, stands as the day's result, and has a line to send (${end.share.split('\n').slice(0, 2).join(' / ')})`, seen.end && /^DAILY \d+/.test(end.title) && /day's result/.test(end.stats) && !!end.rec && /^Toko Move · Daily \d+ · 4 Nov\n[🟩🟨⬛]+ · €\d+/.test(end.share));
+      ok(`the daily ends on its grid, stands as the day's result, and has a line to send (${end.share.split('\n').slice(0, 2).join(' / ')})`, seen.end && /^DAILY \d+/.test(end.title) && /day's result/.test(end.stats) && !!end.rec && /^Toko Move · Daily \d+ · 4 Nov [★☆]{3}\n[🟩🟨⬛]+ · €\d+/u.test(end.share));
       // a second finish the same day is practice: the first stands
       await page.goto(`${base}/toko-move/?daily&date=2026-11-04`, { waitUntil: 'load' }); await ready(page);
       const stands = await page.evaluate(() => document.getElementById('mutRow').textContent);
@@ -649,7 +649,7 @@ server.listen(0, '127.0.0.1', async () => {
       ok(`${lang}: the long shift is listed and open once MORNING is done (${row?.text})`, row?.open && (lang === 'en' ? /LONG.*∞/.test(row.text) : /PITKÄ.*∞/.test(row.text)));
       await page.goto(`${base}/toko-move/?run=long&seed=7&lang=${lang}`, { waitUntil: 'load' }); await ready(page);
       const goal = await page.evaluate(() => document.getElementById('titleGoal')?.textContent || '');
-      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Boxes keep coming until 10:00\. Three late ones and it is over\. Stars at 5, 11, 17 boxes\.$/.test(goal) : /^Laatikoita tulee kello 10\.00 asti\. .*Tähdet: 5, 11 ja 17 laatikkoa\.$/.test(goal));
+      ok(`${lang}: its title says how it ends (${goal.slice(0, 70)}…)`, lang === 'en' ? /^Boxes keep coming until 10:00\. Three late ones and it is over\. Stars at 5, 11, 17 boxes\. BAG \d+\/23$/.test(goal) : /^Laatikoita tulee kello 10\.00 asti\. .*Tähdet: 5, 11 ja 17 laatikkoa\. LAUKKU \d+\/23$/.test(goal));
       if (lang === 'en') {
         await begin(page);
         let done = 0; for (let i = 0; i < 160 && done < 2; i++) { const t = await look(page); if (t.end) break;
@@ -661,23 +661,23 @@ server.listen(0, '127.0.0.1', async () => {
       await ctx.close();
     }
     // ── the long shift's end (v3.30): a LONG shift (seeds.mjs) that taps out at five jobs and three late drops — one star.
-    // The end card names the two trade-offs that star opens and offers the result as a line to send; and the
-    // next shift's draft pool has them
+    // The end card names the thing that star opens and offers the result as a line to send; and the
+    // next shift has it on offer
     if (mine()) {
       const ctx = await browser.newContext(PHONE); await seedRuns(ctx, { easy: { done: true, stars: 1, best: 40, plays: 1 } });
       const page = await ctx.newPage(), errs = watch(page);
       await page.goto(`${base}/toko-move/?run=long&seed=${seedFor('longOne')}`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
       const seen = await playOut(page, { maxSteps: 600, pick: s => ['plan', 'fork', 'route'].includes(s.kind) ? s.buttons.length - 1 : 0 });
-      const end = await page.evaluate(() => ({ t: document.getElementById('endTitle').textContent, stars: document.querySelector('.runStars')?.textContent || '', opened: [...document.querySelectorAll('.runOpened')].map(e => e.textContent),
+      const end = await page.evaluate(() => ({ t: document.getElementById('endTitle').textContent, stars: document.querySelector('.runStars')?.textContent || '', opened: [...document.querySelectorAll('.newThing b')].map(e => e.textContent),
         grid: document.querySelector('#endStats .dailyGrid')?.textContent || '', btn: document.getElementById('shareLong')?.textContent || '', text: window.__tm3.result?.text || '', gained: window.__tm3.result?.gained || [] }));
       ok(`the long shift ends on its jobs and its stars (${end.t} ${end.stars})`, seen.end && end.t === '5 BOXES' && end.stars === '★☆☆');
-      ok(`its first star opens two trade-offs for every draft after it (${end.opened.join(' | ')})`, end.gained.join() === 'thermos,charm' && end.opened.includes('A NEW PERK: A THERMOS') && end.opened.includes('A NEW PERK: CHARM'));
+      ok(`(v6.17) its first star opens a thing for every bag after it (${end.opened.join(' | ')})`, end.gained.length === 1 && end.opened.length === 1);
       ok(`and the result is a line to send (${end.text.split('\n').slice(0, 2).join(' / ')})`, /^Toko Move · The Long Shift · 5 boxes ★☆☆\n[🟩🟨]{5} · €\d+/u.test(end.text) && end.btn === 'COPY THE RESULT' && /^[🟩🟨]{5}$/u.test(end.grid));
       await page.goto(`${base}/toko-move/?run=easy&seed=3`, { waitUntil: 'load' }); await ready(page);
       await begin(page);
-      const pool = await page.evaluate(() => window.__tm3.state().run.perkPool);
-      ok(`the next shift drafts from them too (${pool.join(', ')})`, pool.join() === 'shoes,pass,map,thermos,charm');
+      const pool = await page.evaluate(() => window.__tm3.state().bagOpen);
+      ok(`the next shift has it on offer too (${pool.join(', ')})`, pool.includes(end.gained[0]));
       ok('no page or network errors (the long shift\'s end)', !errs.length, errs.slice(0, 3).join(' | '));
       await ctx.close();
     }
