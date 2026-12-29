@@ -4,8 +4,8 @@ import { Look } from './look.js';
 import { Game, MAX } from './game.js';
 import { Sound } from './audio.js';
 const $ = (i) => document.getElementById(i), q = new URLSearchParams(location.search), film = q.has('film');
-const mem = (() => { try { return { get: (k) => localStorage.getItem('toko-slime-' + k), set: (k, v) => localStorage.setItem('toko-slime-' + k, v) }; } catch { return { get: () => null, set() {} }; } })();
-const opt = { eyes: mem.get('eyes') !== 'off', sound: mem.get('sound') !== 'off', rumble: mem.get('rumble') !== 'off', quality: mem.get('quality') ?? 'auto' };
+const mem = { get(k) { try { return localStorage.getItem('toko-slime-' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('toko-slime-' + k, v); } catch {} } };
+const opt = { eyes: mem.get('eyes') !== 'off', sound: mem.get('sound') !== 'off', rumble: mem.get('rumble') !== 'off', quality: mem.get('quality') ?? 'auto', numbers: q.has('stats') || mem.get('numbers') === 'on' };
 
 // three sizes of the same jelly: how fine its grains are, how many steps a frame, how finely a ray looks. A short test at the start picks one.
 export const TIERS = { fine: { gap: 0.5, steps: 8, fine: 0.85 }, tablet: { gap: 0.6, steps: 5, fine: 1.15 }, light: { gap: 0.68, steps: 5, fine: 1.5 } };
@@ -65,7 +65,7 @@ async function play() {
       const c = view, sub = (a, b) => a.map((v, i) => v - b[i]), nm = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); }, cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], f = nm(sub(c.at, c.eye)), rt = nm(cr(f, [0, 1, 0])), u = cr(rt, f), t = Math.tan(c.fov * Math.PI / 360), X = (mouse.x / innerWidth * 2 - 1) * t * innerWidth / innerHeight, Y = (1 - mouse.y / innerHeight * 2) * t, d = f.map((v, i) => v + rt[i] * X + u[i] * Y), w = (FLOOR + 3 - c.eye[1]) / d[1]; aim = [c.eye[0] + d[0] * w - game.hero.x[0], c.eye[2] + d[2] * w - game.hero.x[2]]; fire = true; }
     const o = { move, aim: fire ? aim : null, fire, dash, lean }; dash = false; return o; };
   // a pad: DualSense over Bluetooth or cable. Rumble only where the browser can (Safari on iPad may not): it is an extra, never a cue on its own
-  const pad = () => { for (const g of navigator.getGamepads?.() ?? []) if (g?.connected) return g; return null; };
+  const pad = () => { try { for (const g of navigator.getGamepads?.() ?? []) if (g?.connected) return g; } catch {} return null; };   // (inside a frame a browser may refuse pads outright)
   let rumT = 0, rumP = 0; const rumble = (ms, strong, weak, pr) => { if (!opt.rumble) return; const now = performance.now(); if (now < rumT && pr <= rumP) return; const v = pad()?.vibrationActuator; if (!v?.playEffect) return; rumT = now + ms; rumP = pr; try { v.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: strong, weakMagnitude: weak })?.catch?.(() => {}); } catch {} };
   const feel = (n, d) => { const big = d === 0 || d?.i === 0; if (n === 'wet') rumble(45, 0.05, Math.min(0.5, 0.15 + d / 900), 0); else if (n === 'land') rumble(big ? 180 : 60, big ? 0.9 : 0.25, 0.2, big ? 3 : 1); else if (n === 'dash') rumble(80, 0.1, 0.6, 2); else if (n === 'heart') rumble(160, 0.5, 1, 4); else if (n === 'hurt') rumble(300, 1, 0.8, 6); else if (n === 'burst') rumble(big ? 900 : 140, big ? 1 : 0.5, big ? 0.6 : 0.4, 5); };
   let hadPad = false, padSaid = false; const padText = (g) => (/dualsense|054c|playstation|wireless controller/i.test(g.id) ? 'Left stick moves, right stick shoots, R2 or \u2715 dashes. Options opens the menu.' : 'Left stick moves, right stick shoots, right trigger dashes.');
@@ -75,7 +75,7 @@ async function play() {
     const b = p.buttons.map((x) => x.pressed), y = p.axes[1] ?? 0; b[90] = y < -0.6 || b[12]; b[91] = y > 0.6 || b[13]; const hit = (i) => b[i] && !was[i], open = !$('menu').hidden, up = !$('card').classList.contains('hide');
     if (hit(9)) { if (up) go(); else menu(!open); } else if (open) { const L = [...$('menu').querySelectorAll('button:not([hidden])')]; let i = L.indexOf(document.activeElement); if (hit(90)) L[(i + L.length - 1) % L.length].focus(); if (hit(91)) L[(i + 1) % L.length].focus(); if (hit(0)) { L[Math.max(0, i)].click(); padDash = true; } if (hit(1)) menu(false); } else if (up && hit(0)) { go(); padDash = true; } was = b; };
   // ?stats: what this device manages, to read off a screen
-  const st = q.has('stats') ? Object.assign(document.createElement('pre'), { style: 'position:fixed;left:14px;bottom:8px;margin:0;font:600 13px/1.4 ui-monospace,monospace;text-shadow:0 1px 3px #000' }) : null; if (st) document.body.append(st); let fr = 0, frT = performance.now(), worst = 0, gpu = 0;
+  const st = Object.assign(document.createElement('pre'), { style: 'position:fixed;left:14px;bottom:8px;margin:0;font:600 13px/1.4 ui-monospace,monospace;text-shadow:0 1px 3px #000;pointer-events:none' }); $('hud').after(st); let fr = 0, frT = performance.now(), worst = 0, gpu = 0;
   let flying = 0;
   const frame = (now) => {
     requestAnimationFrame(frame); if (flying > 1) return;   // never more than two pictures waiting: what you see is what your hands just did
@@ -84,7 +84,7 @@ async function play() {
     const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } look.size(Math.max(16, Math.round(W * scale / 8) * 8), Math.max(16, Math.round(H * scale / 8) * 8));
     if (!paused) { acc += real; let n = 0; while (acc >= 1 / 60 && n < 2) { acc -= 1 / 60; n++; game.step(1 / 60, input()); const e = dev.createCommandEncoder(); sim.step(e, 1 / 60, G.steps); const r = sim.readBegin(e); dev.queue.submit([e.finish()]); if (r) sim.readEnd(r).then((s) => game.read(s)); } if (acc > 0.05) acc = 0; if (!n) return; }   // a 120 Hz screen still draws 60 pictures: the second one would show nothing new
     view = cam.update(game, paused ? 0 : 1 / 60 * Math.max(1, Math.round(real * 60)), innerWidth / innerHeight); look.frame({ ...view, ex: 0.62 }, game.scene()); flying++; dev.queue.onSubmittedWorkDone().then(() => { flying--; }); window.__slime.frames++;
-    if (st) { fr++; if (fr % 20 === 0) { const t = performance.now(); dev.queue.onSubmittedWorkDone().then(() => { gpu = performance.now() - t; }); } if (now - frT > 1000) { st.textContent = `${(fr * 1000 / (now - frT)).toFixed(0)} fps · worst ${(worst * 1000).toFixed(0)} ms · queue ${gpu.toFixed(0)} ms\n${G.tier} · test ${G.test.toFixed(2)} ms a step · ${G.steps} steps · picture ${look.w}×${look.h} · storeys ${sim.top.toFixed(0)}`; fr = 0; frT = now; worst = 0; } }
+    st.hidden = !opt.numbers; { fr++; if (fr % 20 === 0) { const t = performance.now(); dev.queue.onSubmittedWorkDone().then(() => { gpu = performance.now() - t; }); } if (now - frT > 1000) { st.textContent = `${(fr * 1000 / (now - frT)).toFixed(0)} fps · worst ${(worst * 1000).toFixed(0)} ms · queue ${gpu.toFixed(0)} ms\n${G.tier} · test ${G.test.toFixed(2)} ms a step · ${G.steps} steps · picture ${look.w}×${look.h} · storeys ${sim.top.toFixed(0)}`; fr = 0; frT = now; worst = 0; } }
   };
   window.__slime = { game, sim, look, cam, frames: 0 }; requestAnimationFrame(frame);
 }

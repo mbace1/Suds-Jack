@@ -26,12 +26,35 @@ It stands alone in this folder. It shares no code with `toko-drop-2/` and change
 ## The slice (about 90 s, one room: THE BATHHOUSE)
 1. **Little ones** hop in over the rim: four shapes. Learn that shots tear.
 2. **BIG LIME** drops in: 2.4 m, a heart inside. Saw it, watch it crawl back together, dash through it.
-3. **The heart** goes: the whole body lets go at once, floods the pool and runs down the drain.
+3. **The heart** slips away to another corner each time it is hit. Six hits and it goes: the whole body lets go at once, floods the pool and runs down the drain.
 
 Twin sticks and a dash, as in the game. Three hits. Being swallowed is a hit: dash out.
 
 ## House rules it keeps
 No hitstop or freeze, no glow for its own sake, no dark rim, no confetti, no announcer. A calm floor; one big thing to look at.
 
+## iPad M2 and DualSense
+- **Three sizes of the same jelly**, picked by a short test at the start: `fine` (about 108,000 grains in the big one, 8 steps a
+  frame), `tablet` (62,000 grains, 5 steps) and `light` (43,000, 5 steps). Dropped side by side, `tablet` falls, squashes and
+  rebounds like `fine` (heights within about one cell).
+- Only the storeys that hold jelly are worked on, and only the blocks that hold jelly are blurred. At most two pictures wait on
+  the graphics chip, so the hands never run ahead of the eyes. The picture's size follows the frame rate. 120 Hz screens draw 60.
+- **DualSense**: sticks with a soft start, a light lean toward a heart you nearly point at, R2 (half pull) or cross dashes, Options
+  is the menu, the d-pad, cross and circle work it. Rumble for cuts, landings, hearts and hurts, **where the browser offers it**:
+  WebKit's bug list still had it missing on iPadOS in early 2025 (bugs 263022, 288839), so nothing depends on it.
+- **Not measured on an iPad.** Menu → Speed readout shows frames a second, the size picked and the test's time.
+
+## Menu
+Eyes on or off (remembered), sound, rumble, picture (auto, high, light), speed readout, start again.
+
 ## Rounds
-Each round is filmed, looked at against this page, and the worst things fixed. See the log at the end.
+1. **It works.** The jelly falls, squashes, tears and melts; a gun can saw it at the waist and the top hinges open. Wrong: the death
+   was a cauliflower and not a flood, the heart could be drilled in half a second, the floor was grey, small ones shattered.
+2. **Goo became a liquid** (pressure from how crowded it is), so the big one floods and drains. The heart slips away when hit. Slime
+   stays on the floor in each jelly's colour. The mosaic pool. Physics cut to tablet size. Wrong: at that strength the gun only
+   scratched, wounds pressed shut, the light outside was brighter than the jelly.
+3. **The gun bites.** Chunks hang by strings, eyes come loose, torn flesh is pale and rough. Calmer refraction, darker hall, tougher
+   small ones in groups, a limit on waiting pictures, menu and pad tested.
+
+## What it does not do yet
+One room, one weapon, no scoring, English only. WebGPU only. The feel by hand is untested: a bot played it.

@@ -220,17 +220,17 @@ fn shade(ro:vec3f,rd:vec3f,h:Hit,deep:bool)->vec3f{
     if(h.id==1.){ let dr=length(p.xz-DRAIN.xy); if(dr<DRAIN.z+1.){ let ring=smoothstep(DRAIN.z,DRAIN.z+.25,dr); let sb=smoothstep(.20,.34,abs(fract(p.x*.62)-.5)); alb=mix(mix(vec3f(.004),vec3f(.19,.145,.075),sb),vec3f(.20,.155,.085),ring); ro_=.25; f0=mix(mix(.0,.35,sb),.4,ring); }
       direct=SUNC*max(dot(n,SUN),0.)*textureSampleLevel(K,sm,p.xz/vec2f(f32(NX),f32(NZ)),0.).rgb*windows(p); }
     else { direct=sunAt(p,n); }
-  } else if(h.id==3.){ let edge=max(max(X0-p.x,p.x-X1),max(Z0-p.z,p.z-Z1)); let cop=edge<5.; let t=select(tiles(p.xz,14.,.08),vec4f(0,0,smoothstep(.12,.0,abs(fract((p.x+p.z)/20.)-.5)*20.-0.),.5),cop);
-    let v=fbm(p.xz*.06); let vein=smoothstep(.03,.0,abs(fbm(p.xz*.09+v*2.)-.45)); alb=mix(vec3f(.40,.36,.31),vec3f(.31,.27,.235),v)*(.9+.2*t.w); alb=mix(alb,alb*.72,vein*.6); if(cop){alb=vec3f(.50,.46,.40)*(.86+.28*v);} alb*=1.-.35*t.z*fade; ro_=.62; 
+  } else if(h.id==3.){ let edge=max(max(X0-p.x,p.x-X1),max(Z0-p.z,p.z-Z1)); let cop=edge<5.; let t=select(tiles(p.xz,14.,.08),vec4f(0,0,1.-smoothstep(0.,.12,abs(fract((p.x+p.z)/20.)-.5)*20.),.5),cop);
+    let v=fbm(p.xz*.06); let vein=1.-smoothstep(0.,.03,abs(fbm(p.xz*.09+v*2.)-.45)); alb=mix(vec3f(.40,.36,.31),vec3f(.31,.27,.235),v)*(.9+.2*t.w); alb=mix(alb,alb*.72,vein*.6); if(cop){alb=vec3f(.50,.46,.40)*(.86+.28*v);} alb*=1.-.35*t.z*fade; ro_=.62; 
     if(cop&&edge<.7){ let k=1.-edge/.7; let o=select(vec3f(0,0,select(1.,-1.,p.z>Z1)),vec3f(select(1.,-1.,p.x>X1),0,0),p.x<X0||p.x>X1); n=normalize(n+o*k*.9); }
     direct=SUNC*max(dot(n,SUN),0.)*textureSampleLevel(K,sm,p.xz/vec2f(f32(NX),f32(NZ)),0.).rgb*windows(p); if(p.x<1.||p.z<1.||p.x>f32(NX)-1.||p.z>f32(NZ)-1.){direct=SUNC*n.y*.6*windows(p);}
   } else if(h.id==4.){ let a=atan2(n.x,n.z); let fl=cos(a*16.); n=normalize(n+vec3f(n.z,0,-n.x)*sin(a*16.)*.22); alb=vec3f(.46,.41,.35)*(.8+.2*fl)*(.85+.3*n2(vec2f(a*4.,p.y*.2))); direct=sunAt(p,n); ro_=.45;
   } else if(h.id==5.){ alb=vec3f(.86,.85,.82); ro_=.13; let f=R.face; let r=normalize(cross(vec3f(0,1,0),f)); let u=cross(f,r); let q=vec3f(dot(n,r),dot(n,u),dot(n,f)); 
     if(q.z>0.){ let e=length((vec2f(abs(q.x)-.33,q.y-.20))/vec2f(.155,.27)); alb=mix(vec3f(.012),alb,smoothstep(.95,1.05,e)); }
-    let g=smoothstep(.15,-.35,n.y+.25*n3(p*1.4)-R.goo*.9+.35); alb=mix(alb,alb*exp(-vec3f(1.6,.12,2.6)*1.),g*min(R.goo*2.,1.)); direct=sunAt(p,n);
+    let g=1.-smoothstep(-.35,.15,n.y+.25*n3(p*1.4)-R.goo*.9+.35); alb=mix(alb,alb*exp(-vec3f(1.6,.12,2.6)*1.),g*min(R.goo*2.,1.)); direct=sunAt(p,n);
   } else { let q=Q.b[h.k]; 
     if(q.kind<.5){ let c=dot(n,q.look); alb=mix(vec3f(.90,.89,.85),vec3f(.10,.065,.02),smoothstep(.80,.815,c)); alb=mix(alb,vec3f(.006),smoothstep(.90,.91,c)); ro_=.06; }
-    else if(q.kind<1.5){ alb=vec3f(.62,.035,.045)*(.7+.5*n3(n*3.+R.t*.2)); let v=smoothstep(.10,.0,abs(n3(n*2.3+4.)-.5)); alb=mix(alb,vec3f(.23,.0,.03),v); ro_=.12; hot=vec3f(3.4,1.9,.8)*(.6+.4*q.look.x)*(1.-.55*v); }
+    else if(q.kind<1.5){ alb=vec3f(.62,.035,.045)*(.7+.5*n3(n*3.+R.t*.2)); let v=1.-smoothstep(0.,.10,abs(n3(n*2.3+4.)-.5)); alb=mix(alb,vec3f(.23,.0,.03),v); ro_=.12; hot=vec3f(3.4,1.9,.8)*(.6+.4*q.look.x)*(1.-.55*v); }
     else { return vec3f(1.,.86,.58)*3.4; }
     direct=sunAt(p,n);
   }
