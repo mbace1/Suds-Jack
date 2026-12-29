@@ -16,6 +16,9 @@ something could not be tested in a cloud session, that is said.
 | **Godot MCP** 0.1.1 | **Use on your PC** | Piritori, Toko Drop Godot, Eeri port | Yes: driven end to end |
 | **Jolt** (inside Godot 4.4+) | **Switch it on** in the Godot ports | Toko Drop Godot (physics is its lane) | Yes: stacking test vs GodotPhysics |
 | **Blockbench** | **Try it** for low-poly props | CONCRETE, Eeri's toy machines | **No**: it is a GUI app, no CLI |
+| **Mesh2Motion** (moves and models CC0) | **Use** | Toko Trip, Piritori, the Game of Life 2.0 | Yes: 18 clips in three.js |
+| **Depth Anything 3**, small (Apache-2.0) | **Use** to give paintings depth | Toko Move, Slay Kallio, Piritori | Yes: on our own pictures |
+| **Blender Skills** (EL4CTEO, MIT) | **Use** its mesh check | Eeri, Toko Trip, Piritori, any `.glb` | Yes: on a Sharez model |
 
 Skipped on purpose: Phaser / Bevy / Babylon.js (three.js already holds a dozen
 games), Rapier (the games' physics is hand-written and tuned by measurement),
@@ -118,3 +121,46 @@ Eeri's toy machines. It exports glTF (`.glb`), which `GLTFLoader` already
 loads everywhere. Before relying on it, export one prop, load it through the
 target game's asset seam, and check scale (Blockbench works in 1/16-block
 pixels) and facing. See `ART_PIPELINE.md` § *Blockbench*.
+
+---
+
+## The 3D list of 2026-12-29
+
+Twenty projects from the owner: *"Check if these can be helpful for any project,
+distribute."* The Sharez games have the same list in `TOOLS.md` in that repository.
+
+**Depth Anything 3 (small), tested on our own pictures.** It turns one picture into a
+map of near and far. On Toko Move's painted Kauppatori it put the courier, the
+customer, the stalls, the boat and the city hall in the right order, with clean edges;
+on Slay Kallio's bear park it separated the near tree and the lawn from the back. A
+quarter of a second a picture on an ordinary processor, so it runs once, offline, and
+the game ships only a small grey picture. A cut-out on an empty background gives
+nonsense: use whole scenes. **What it buys:** a painting that shifts as you tilt the
+phone or as the tram moves, or rain and light that go behind the right things. Use the
+*Small* or *Base* model only: Large and Giant are for non-commercial use.
+
+**Mesh2Motion, tested.** 249 ready human clips and rigged animals (bird with a gull,
+fox, horse, snake, spider, shark, dragon, kaiju), small `.glb` files that need
+`setMeshoptDecoder`. Unreal's bone names, 65 bones and a root. Not yet done: moving a
+clip onto one of our own bodies. *Toko Trip*: a gull that flies and lands, people
+sitting, fishing or swimming. *Piritori*: people walking, waiting, texting, arguing,
+a drunk walk. *Game of Life 2.0*: a fox, a horse, birds.
+
+**Blender Skills, tested** with the `bpy` module, no window. `qa_check` names flickering
+faces, hidden faces, loose parts and bad texture maps in a `.glb`. On a 40,090-triangle
+character it found 77 overlapping pairs and 31 hidden ones in seconds.
+
+| Tool | For | Verdict |
+|---|---|---|
+| **Three Geospatial** (MIT) | Toko Trip, Powder, Flowsnow | A real sky with haze, **tested** without React. Beautiful at low sun; a frame cost twice a plain one in software, first set-up is heavy, and it works in whole-Earth coordinates. Look to it for colours first: too much for a headset, and Powder's and Flowsnow's skies are painted on purpose. |
+| **Spark** (MIT) | Toko Trip, one day | Shows a scanned real place inside three.js r180 or newer. **Tested** with 60,000 points. Good for one real Finnish shore as a postcard; two eyes in a headset is the open question. |
+| **Blosm** (GPL) | Piritori, Toko Move | Real Kallio blocks and heights from OpenStreetMap into Blender, on your PC. Shapes only, no textures; credit OpenStreetMap. |
+| **MeshLab** (GPL-3) | raw scans | **Tested**: 44,104 to 15,436 triangles in 0.4 s, but it could not open an Eeri model with packed textures. Blender is safer for our own. |
+| **Blender MCP** (GPL-3) | your PC | Claude working in an open Blender. It runs whatever it is sent: save first. |
+| **TripoSG** (MIT, 8 GB card), **TRELLIS.2** (MIT, 24 GB card) | props from one picture | On a PC with an NVIDIA card. TripoSG first. |
+| **Kimodo** (NVIDIA licence, 17 GB card) | moves from a sentence | Mesh2Motion covers today's needs. |
+| **Poly Haven add-on** (GPL-3, assets CC0) | your PC | Handy when working by hand in Blender. |
+
+**Skip:** HunyuanWorld (its licence does not apply in the European Union), VGGT,
+Infinigen, MoonRay, Filament, Babylon.js, Dream Textures. Open 3D Skills (Moh4696) is
+for animated web pages, not games.

@@ -40,16 +40,16 @@ const hit = (p, a, b) => p.eval(([a, b]) => JSON.stringify(__turf.attack(who(a).
 const go = async (p, i, list) => { await css(p); for (const [f, a, b] of list) if (f === i) await hit(p, a, b); };
 const shots = [
   { frames: 42, // the knife, then the pistol
-    setup: (p) => stage(p, { map: 3, seed: 3, mom: 0, at: { leopard: [6, 7], gunner: [9, 5], denny: [1, 9], 1: [7, 7], 0: [2, 0], 2: [0, 1] }, look: [7.4, 6.2] }),
+    setup: (p) => stage(p, { map: 4, seed: 3, mom: 0, at: { leopard: [6, 7], gunner: [9, 5], denny: [1, 9], 1: [7, 7], 0: [2, 0], 2: [0, 1] }, look: [7.4, 6.2] }),
     async frame(p, i) { await go(p, i, [[1, 'leopard', 1], [22, 'gunner', 1]]); if (i === 21) await look(p, [7.2, 5.4]); } },
   { frames: 40, // across the yard
-    setup: (p) => stage(p, { map: 3, seed: 5, mom: 0, at: { leopard: [8, 9], gunner: [6, 9], denny: [1, 9], 0: [7, 7], 1: [5, 7], 2: [0, 1] }, look: [6.6, 7.6] }),
+    setup: (p) => stage(p, { map: 4, seed: 5, mom: 0, at: { leopard: [8, 9], gunner: [6, 9], denny: [1, 9], 0: [7, 7], 1: [5, 7], 2: [0, 1] }, look: [6.6, 7.6] }),
     async frame(p, i) { await go(p, i, [[0, 'leopard', 0], [18, 'gunner', 1]]); if (i === 17) await look(p, [5.8, 7.2]); } },
   { frames: 74, // their turn
-    async setup(p) { await stage(p, { map: 3, seed: 2, mom: 0, at: { leopard: [6, 7], gunner: [8, 7], denny: [1, 9], 0: [3, 6], 1: [10, 6], 2: [6, 4] }, look: [6.4, 7] }); await p.eval(() => __turf.endTurn()); await pass(p, 560); },
+    async setup(p) { await stage(p, { map: 4, seed: 2, mom: 0, at: { leopard: [6, 7], gunner: [8, 7], denny: [1, 9], 0: [3, 6], 1: [10, 6], 2: [6, 4] }, look: [6.4, 7] }); await p.eval(() => __turf.endTurn()); await pass(p, 560); },
     frame: (p) => css(p) },
-  { frames: 44, // the school yard at night, under the steps: three blows from three people
-    setup: (p) => stage(p, { map: 4, seed: 4, mom: 0, scale: 1.7, nudge: ['reed', 5, 1], at: { vex: [2, 3], knuckle: [2, 0], reed: [6, 1], 0: [2, 1], 1: [12, 7], 2: [4, 1], 3: [12, 8], 4: [11, 8] }, look: [2.7, 0.5] }),
+  { frames: 60, // The Yard, where all of them have drawn moves: three blows from three people
+    setup: (p) => stage(p, { map: 0, seed: 4, mom: 0, scale: 1.7, nudge: ['reed', 5, 1], at: { vex: [2, 3], knuckle: [2, 0], reed: [6, 1], 0: [2, 1], 1: [12, 7], 2: [4, 1], 3: [12, 8], 4: [11, 8] }, look: [2.7, 0.5] }),
     frame: (p, i) => go(p, i, [[1, 'vex', 0], [13, 'reed', 2], [24, 'knuckle', 2]]) },
 ];
 

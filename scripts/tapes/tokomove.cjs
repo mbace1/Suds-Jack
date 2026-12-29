@@ -42,19 +42,21 @@ async function seek(p, until, pick) {
   }
   console.log('never got there');
 }
-const frame = (p) => step(p, 1000 / 30);
+// on a wide screen the picture makes room for the cards, and there are no cards here: slide it back over the gap
+const fill = (p) => p.eval(() => { const c = document.querySelector('#v3frame').parentElement; c.style.translate = '0'; const f = c.firstElementChild.getBoundingClientRect(); c.style.translate = `${Math.max(0, innerWidth - f.right)}px 0`; });
+const frame = async (p) => { await step(p, 1000 / 30); await fill(p); };
 const past = async (p, ms) => { for (let t = 0; t < ms; t += 1000 / 30) { await frame(p); await p.run(30); } };   // past the dissolve
 
+const at = (m) => (s) => s.m === m;
 const shots = [
-  { frames: 20, frame, async setup(p) { await open(p, '?run=medium&seed=15&written'); await seek(p, (s) => s.scene === 'm-stop-handoff'); await past(p, 400); } },   // a parcel at the stop
-  { frames: 52, frame, async setup(p) { await seek(p, (s) => s.scene === 'tram'); await past(p, 800); } },       // the ride
-  { frames: 34, frame, async setup(p) { await seek(p, (s) => s.m === 'park'); await past(p, 400); } },                                                 // the handover by the bay
-  { frames: 26, frame, setup: (p) => seek(p, (s) => s.scene === 'stop' && s.land === 'ooppera' && s.tram === 'artic') }, // the next tram comes in
-  { frames: 20, frame, async setup(p) { await open(p, '?run=easy&seed=1003&written'); await seek(p, (s) => s.m === 'metro-quiet'); await past(p, 400); } },             // the metro
-  { frames: 38, frame, async setup(p) { await seek(p, (s) => s.scene === 'metro'); await past(p, 800); } },                  // and aboard it
+  { frames: 40, frame, async setup(p) { await open(p, '?run=hard&seed=7&written'); await seek(p, (s) => s.scene === 'stop' && s.tram); await past(p, 450); } },   // a tram comes in, in the snow
+  { frames: 40, frame, async setup(p) { await seek(p, (s) => s.scene === 'tram'); await past(p, 800); } },                                     // the ride
+  { frames: 30, frame, async setup(p) { await seek(p, at('at-snow-kauppatori')); await past(p, 400); } },                                      // the door by the winter harbour
+  { frames: 30, frame, async setup(p) { await open(p, '?run=easy&seed=1003&written'); await seek(p, at('at-kauppatori')); await past(p, 400); } },   // the same harbour in summer
+  { frames: 30, frame, async setup(p) { await seek(p, (s) => s.scene === 'metro'); await past(p, 800); } },                                    // and aboard the metro
 ];
 
 module.exports = {
   shots: only ? only.map((i) => shots[i]) : shots,
-  still: 12,
+  still: 96,
 };

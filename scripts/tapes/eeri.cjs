@@ -1,4 +1,4 @@
-// EERI on the big screen: the stomp, the digger, the night shift, the grove.
+// EERI on the big screen: the farm, the digger, the night shift, the grove.
 //
 // The kid is driven by the game's own named inputs (window.__eeri.debug.press).
 // Each shot opens its level, stands him just before the moment and lets go.
@@ -47,8 +47,8 @@ const keys = (map) => async (p, i) => {
 };
 
 const shots = [
-  // the stomp, and the bounce it gives
-  { frames: 42, setup: open({ site: 0, x: 11, zoom: 2.4, dx: 1.5, go: ['right'], lead: 520 }), frame: keys({ 2: ['+jump'], 14: ['-jump'] }) },
+  // the farm, past the barn
+  { frames: 31, setup: open({ site: 13, x: 93, zoom: 1.7, dx: 2, go: ['right'], lead: 400 }), frame: keys({ 12: ['+jump'], 26: ['-jump'] }) },
   // in the cab, digging the bank out of the way
   { frames: 40, setup: open({ site: 0, x: 60, zoom: 1.9, dx: 2.5, ride: 81, settle: 2500, go: ['down'], lead: 300 }), frame: keys({}) },
   // the night shift
@@ -65,5 +65,5 @@ module.exports = {
     await p.hide('#hud, #hint, #pad, #touch, #banner');
   },
   shots: only ? only.map((i) => shots[i]) : shots,
-  still: 53,
+  still: 55,
 };
