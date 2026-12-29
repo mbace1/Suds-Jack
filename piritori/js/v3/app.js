@@ -3,11 +3,11 @@ import { settleScreen, enterScreen } from './screens.js?v=8';
 import { mountSceneSpeaker, disposeSceneSpeaker } from './scene-speaker.js?v=2';
 import { renderChapterPeople } from './chapter-narrative.js?v=3';
 import { loadGameData, loadMarketNews, loadStreet, loadTalks, loadFaces, loadStage, STAGES, shortestPath, assetUrl } from './content.js?v=11';
-import { leave as leaveScreen, arrive as arriveAt, passage } from './passage.js?v=5';
+import { leave as leaveScreen, arrive as arriveAt, passage } from './passage.js?v=6';
 import { mountTitle } from './title.js?v=1';
 import { pictureHtml, fitPicture, sceneClock, SQUARES } from './scenery.js?v=2';
 import { icon, markOf, hasMark } from './icons.js?v=1';
-import { nudge as moveMap, mountCityBoard, travel, finish as finishTrip, travelling, toggleWide, isWide, waysOf, cityBoard, linesAt, rideFilm, drawChip } from './city-board.js?v=6';
+import { nudge as moveMap, mountCityBoard, travel, finish as finishTrip, travelling, toggleWide, isWide, waysOf, cityBoard, linesAt, rideFilm, drawChip } from './city-board.js?v=7';
 import {
   SAVE_KEY, createState, throwDice, loadState, saveState, currentSchedule, currentEncounter,
   formatBlock, requirementStatus, choiceStatus, chooseEncounter, advanceSchedule, deployedCrew,
@@ -34,10 +34,10 @@ import { marked } from './moods.js?v=1';
 import { slotLook } from '../../people/looks.mjs?v=1';
 import { storyPad } from './pad-story.js?v=2';
 import { rumbleOn, setRumble } from '../pad.js?v=1';
-import { warmFight } from './warm.js?v=1';
+import { warmFight } from './warm.js?v=2';
 import { createStage } from './stage.js?v=10';
 import { whyLocked } from './locks.js?v=2';
-import { board, known, markSeen, INFO } from './board.js?v=9';
+import { board, bestTrade, known, markSeen, INFO } from './board.js?v=9';
 import { goodsOf, nameOfGood, held, carried, room, priceAt, isMarket, contactAt, newsNow, buyPack, sellPack, buyBlocker, sellBlocker, sendPack, nextCarry, buyCarry, streetAt, streetSays, hear, heardNow, tipSays, askAround, ASK_EUR, takeFind, bulkOffer, sellBulk, badOf, knowsBad, throwAway, talkedAbout } from './trade.js?v=5';
 import { previewJourney, commitJourney } from './journey.js?v=17';
 import { buyBowl, bowlBlocker, BOWL_EUR, TOKO_ANCHOR, tokoWeapons, buyFromToko, tokoSaid, tokoTip } from './toko.js?v=18';
@@ -149,7 +149,7 @@ let state;
 // until they press SEND in the pause menu's PLAYTEST NOTES.
 let playlog = null, playlogEnded = false;
 // The build's label, said in the pause menu and on every playtest note.
-const APP_VERSION = 'v4.133';
+const APP_VERSION = 'v4.134';
 // The road (road.js): events in transit and on arrival. Empty until loaded,
 // and a failed load leaves the city exactly as it was, with no events.
 // Waist-up cut-ins (cutin-stage.js; owner, 2026-10-23: NPCs "zoomed from waist up layered over with a text bubble and
@@ -301,7 +301,7 @@ const hourNow = () => (currentSchedule(state, data.content)?.block === 'day' ? '
 const sceneOf = id => SCENES[id]?.[hourNow() === 'day' ? 0 : 1] ?? null;
 function openStage(words, encounter) {
   if (stage?.id === encounter.id) return; stage?.live?.clear(); const mine = stage = { id: encounter.id, live: null };
-  const who = [...new Set(['aatami', ...words.beats.map(b => b.who), ...Object.values(words.answers).map(a => a.who)])].map(id => talks.people[id]?.face).filter(Boolean);
+  const who = [...new Set(['aatami', ...words.beats.map(b => b.who), ...Object.values(words.answers).map(a => a.who)])].map(id => talks.people[id]?.face).filter(Boolean).concat(words.beside ?? []);
   loadStage(who).then(({ people, url }) => createStage({ place: words.stage, url, people, reducedMotion, murmur, sound: { bell, spit, tram: tramSound } })).then(live => {
     if (stage !== mine) { live?.clear(); return; } mine.live = live; if (!live) return; faces?.clear(); mountTalk(true);
   }).catch(() => {});
@@ -327,10 +327,10 @@ function mountTalk(changed = false) {
   if (stage?.live && first && !speaks && other && !opens) here.push([face(other), 'left']);
   if (onOther) here.push([onOther, 'left']); else if (speaks === 'aatami' || (wide && !first)) here.push([face('aatami'), 'right']);
   if (changed && line) { line.finish(); }
-  cast?.mount(screen); cast?.show(here.filter(([f]) => cast.has(f)), talk.phase === 'ask' ? null : face(speaks) ?? null, talk.phase === 'ask' ? 'listen' : opens ? 'open' : speaks && !face(speaks) ? 'others' : onOther ? 'listen' : step.shot, talk.phase === 'ask' ? {} : moods);
+  cast?.mount(screen); cast?.show(here.filter(([f]) => cast.has(f)), talk.phase === 'ask' ? null : face(speaks) ?? null, talk.phase === 'ask' ? 'listen' : opens ? 'open' : speaks && !face(speaks) ? 'others' : onOther ? 'listen' : step.shot, talk.phase === 'ask' ? {} : moods, words.beside);
   const p = root.querySelector('.talk-line');
   if (talk.phase === 'ask' || talk.told === key || !cast) { cast?.hush(); line = null; return; }
-  if (step.does) cast.act?.(face(step.who) ?? face(other), step.does); if (step.jolt) { cast.jolt?.(); thud(); }
+  if (step.does) cast.act?.(step.by ?? face(step.who) ?? face(other), step.does); if (step.jolt) { cast.jolt?.(); thud(); }
   const ends = talk; talk.told = key; line = cast.say(p, sayer(step.who).voice ?? 0, () => { line = null; if (ends.last && ends.phase === 'reply') ends.wait = setTimeout(() => { if (talk === ends) toFight(); }, 1500 + p.textContent.length * 28); });
 }
 
@@ -719,6 +719,24 @@ function aim() {
   const g = goalNow(); if (!g) return '';
   return `<p class="aim">${icon('star')}<span>${g.met ? `You have the money for the boat. Keep ${money(g.of)} until day ${g.day}, at night.` : `The boat, day ${g.day} at night. <b>${money(g.short)}</b> to go.`}</span></p>`;
 }
+/** Nothing in his pocket to sell and no money to buy with: where the next euro comes from. */
+function brokeLine() {
+  if (carried(state) || state.cash >= cheapestAsk()) return '';
+  const loot = state.equipment.reduce((n, _, i) => n + resaleAt(state, data, i), 0), here = state.selectedAnchor === 'piritori';
+  if (!loot) return `<p class="talk">${icon('coin')}<span>Not enough to buy a pack with. A job pays when there is one.</span></p>`;
+  return `<button class="talk deal" type="button" data-action="${here ? 'open-shop' : 'show-deal'}" data-good="${shownGood() ?? ''}" data-anchor="piritori">${icon('coat')}<span>Not enough to buy a pack with. The street seller ${here ? 'here' : 'at Piritori'} buys your gear: up to <b>${money(loot)}</b>.</span></button>`;
+}
+/** The least a pack costs at any place he knows. */
+const cheapestAsk = () => Math.min(...goodsOf(state).flatMap(good => data.map.anchors.filter(isMarket).map(a => { const k = known(state, data, a.id, good); return k.asks ?? k.asksTo ?? Infinity; })));
+/** The best trade he knows of, in one line: it is how the boat gets paid for. Pressing it shows the place. */
+function dealLine() {
+  const t = bestTrade(state, data); if (!t) return brokeLine();
+  const good = nameOfGood(t.good).toLowerCase(), near = id => id === state.selectedAnchor, eur = n => `<b>${t.about ? 'about ' : ''}${money(n)}</b>`;
+  const say = t.do === 'sell' ? near(t.to) ? `Sell your ${good} here: ${eur(t.pays)}.` : `Sell your ${good} at ${esc(place(t.to))}: ${eur(t.pays)}.`
+    : near(t.from) ? `Buy ${good} here for ${eur(t.asks)}. ${esc(place(t.to))} pays ${eur(t.pays)}.` : `Buy ${good} at ${esc(place(t.from))} for ${eur(t.asks)}. ${near(t.to) ? 'They pay' : `${esc(place(t.to))} pays`} ${eur(t.pays)}${near(t.to) ? ' here' : ''}.`;
+  const at = t.do === 'sell' ? t.to : t.from;
+  return `<button class="talk deal" type="button" data-action="${near(at) ? 'open-trade' : 'show-deal'}" data-good="${t.good}" data-anchor="${esc(at)}">${icon(t.good)}<span>${say}</span></button>`;
+}
 /** Who is with him, and what each of them would hold in a fight. It opens the book where that can be changed. */
 function withYou() {
   if (!state.recruited.length && !state.equipment.some(item => usable(item.id))) return '';
@@ -980,7 +998,7 @@ function renderNow(slot, present) {
   const trades = Boolean(shownGood()) || state.flags.includes('first-purchase-made'), folded = trades && Boolean(next) && next.step !== 'doors';
   return sheet('now', `
     ${renderFightStrip()}
-    ${aim()}${trades ? bag() : ''}${withYou()}${trades ? `${tips()}${cityTalk()}` : ''}
+    ${aim()}${trades ? dealLine() + bag() : ''}${withYou()}${trades ? `${tips()}${cityTalk()}` : ''}
     ${folded ? '' : `<p class="say">${esc(say)}</p>`}
     ${doorsNow}
     ${next && next.step !== 'doors' ? `<div class="next-step" data-step="${next.step}">${option({ action: 'next-step', attrs: `data-step="${next.step}"`, cls: 'primary', title: esc(next.label), sub: folded ? esc(say) : '' })}</div>` : ''}
@@ -1001,7 +1019,7 @@ function placeList(anchor, slot, here) {
   if (anchor.id === TOKO_ANCHOR) add({ action: 'open-ramen', cls: 'person', mark: icon('vaasankatu'), title: 'Tokon Ramen', sub: 'A bowl, and what Toko has heard', right: money(BOWL_EUR) });
   if (here && story.case && anchor.id === story.case.anchor_id && caseKnown(state, story) && !state.choices[story.case.id]) add({ action: 'open-case', cls: 'person', mark: icon('eye'), title: story.case.title, sub: 'You know enough to act' });
   if (here) for (const v of availableVisits(state, data)) add({ action: 'open-visit', attrs: `data-visit="${esc(v.id)}"`, cls: 'person', mark: icon('person'), title: nameOf(v.participants.find(id => id !== 'aatami')) || v.title, sub: 'Has a minute for you' });
-  if (openDoorAnchors().has(anchor.id)) for (const offer of offerDoors(state, data, doors).filter(o => o.anchor === anchor.id)) { const t = templateOf(doors, offer.template); items.push(fact({ cls: 'job', mark: icon('door'), title: esc(t.title), sub: `A job is open here · ${esc(t.risk)} risk` })); }
+  if (openDoorAnchors().has(anchor.id)) for (const offer of offerDoors(state, data, doors).filter(o => o.anchor === anchor.id)) { const t = templateOf(doors, offer.template); items.push(here ? doorCard(offer) : fact({ cls: 'job', mark: icon('door'), title: esc(t.title), sub: `A job is open here · ${esc(t.risk)} risk` })); }
   if (anchor.sliceState === 'training') items.push(option({ action: 'start-training', cls: 'primary', mark: icon('fight'), title: tr('start_training'), sub: 'Nothing here costs you anything' }));
   const heat = state.pressure?.[anchor.id] ?? 0, family = data.families?.families?.find(f => f.ground?.includes(anchor.id));
   if (heat) items.push(fact({ cls: 'heat', mark: icon('police'), title: ['', 'The police have been here', 'The police are watching', 'The police are close'][heat], sub: 'A fight here brings them sooner' }));
@@ -1094,7 +1112,7 @@ function renderPlace() {
       ${list.some(item => item.startsWith('<li')) ? `<ul class="facts">${list.filter(item => item.startsWith('<li')).join('')}</ul>` : ''}
       ${list.filter(item => !item.startsWith('<li')).join('')}
       ${moving ? `<div class="next-step" data-step="${moving.step}">${option({ action: 'next-step', attrs: `data-step="${moving.step}"`, cls: list.some(i => i.includes('option primary')) ? '' : 'primary', title: esc(moving.label), sub: esc(moving.hint) })}</div>`
-        : next?.step === 'doors' ? option({ action: 'to-map', cls: 'primary', title: 'See what jobs are open', sub: 'Nobody is waiting for you now' }) : ''}`,
+        : next?.step === 'doors' ? option({ action: 'to-map', cls: list.some(i => i.includes('door-card')) ? '' : 'primary', title: 'See what jobs are open', sub: 'Nobody is waiting for you now' }) : ''}`,
     `data-inspected="${esc(here.id)}" data-present="${esc(here.id)}" data-lead="${esc(slot.anchor_id ?? '')}"`)}
   </div>`;
 }
@@ -1112,22 +1130,22 @@ const DOOR_FROM = { network: 'your people', street: 'the street', toko: 'Toko', 
 /** H2: a block the spine leaves free offers 2-3 doors. Take one; it costs the
  *  block. Each is one line until you open it. */
 let openDoor = null;
+function doorCard(offer) {
+  const t = templateOf(doors, offer.template), blocked = doorBlocker(state, data, doors, offer), open = openDoor === t.id;
+  const head = option({ action: 'look-door', attrs: `data-door="${esc(t.id)}" aria-expanded="${open}"`, cls: `job risk-${esc(t.risk)}`, mark: icon(offer.anchor), title: esc(t.title), right: `${esc(t.risk)} risk`,
+    sub: `${DOOR_KIND[t.kind] ?? esc(t.kind)} for ${DOOR_FROM[t.from] ?? esc(t.from)}, ${esc(place(offer.anchor))}${t.late ? ' · tonight only' : ''}` });
+  return `<article class="door-card${open ? ' open' : ''}" data-door="${esc(t.id)}" data-kind="${esc(t.kind)}" data-anchor="${esc(offer.anchor)}">
+    ${head}
+    ${open ? `<div class="door-more">
+      <p>${esc(t.premise)}</p>
+      <p class="consequence-strip">${esc(t.stakes)}${canFight(t) && !/fight/i.test(t.stakes) ? ' It can turn into a fight.' : ''}</p>
+      ${option({ action: 'take-door', attrs: `data-door="${esc(t.id)}"`, cls: blocked ? '' : 'primary', title: blocked === 'closed' ? 'Closed for tonight' : 'Take it', off: Boolean(blocked) })}
+    </div>` : ''}
+  </article>`;
+}
 function renderDoorBoard(slot) {
   if (!slot?.door || slot.encounter_id) return '';
-  const offers = offerDoors(state, data, doors);
-  const cards = offers.map(offer => {
-    const t = templateOf(doors, offer.template), blocked = doorBlocker(state, data, doors, offer), open = openDoor === t.id;
-    const head = option({ action: 'look-door', attrs: `data-door="${esc(t.id)}" aria-expanded="${open}"`, cls: `job risk-${esc(t.risk)}`, mark: icon(offer.anchor), title: esc(t.title), right: `${esc(t.risk)} risk`,
-      sub: `${DOOR_KIND[t.kind] ?? esc(t.kind)} for ${DOOR_FROM[t.from] ?? esc(t.from)}, ${esc(place(offer.anchor))}${t.late ? ' · tonight only' : ''}` });
-    return `<article class="door-card${open ? ' open' : ''}" data-door="${esc(t.id)}" data-kind="${esc(t.kind)}" data-anchor="${esc(offer.anchor)}">
-      ${head}
-      ${open ? `<div class="door-more">
-        <p>${esc(t.premise)}</p>
-        <p class="consequence-strip">${esc(t.stakes)}${canFight(t) && !/fight/i.test(t.stakes) ? ' It can turn into a fight.' : ''}</p>
-        ${option({ action: 'take-door', attrs: `data-door="${esc(t.id)}"`, cls: blocked ? '' : 'primary', title: blocked === 'closed' ? 'Closed for tonight' : 'Take it', off: Boolean(blocked) })}
-      </div>` : ''}
-    </article>`;
-  }).join('');
+  const offers = offerDoors(state, data, doors), cards = offers.map(doorCard).join('');
   return `<div class="door-board" aria-label="Jobs open now">
     ${offers.length ? cards : option({ action: 'advance', cls: 'primary', title: 'Let the time pass', sub: 'Nothing is open. Rest.' })}
   </div>`;
@@ -2272,7 +2290,7 @@ function renderChapterClose() {
   const [scene, where] = outcome === 'missed' ? ['piritori-night', place('piritori')] : ['quay', place('sornainen_harbour')];
   return endScreen(scene, where, `Day ${def?.days ?? 10}, night`, `
     <div class="paper end-words"><p>${esc(words[outcome] ?? 'The ten days are over.')}</p></div>
-    <p class="end-sum"><b>${money(state.chapterEarned)}</b> made in ten days.${state.chapterThreshold ? ` The boat asked ${money(state.chapterThreshold)}.` : ''}</p>
+    <p class="end-sum">${outcome === 'missed' && state.chapterThreshold ? `<b>${money(state.lastEndingCash ?? state.cash)}</b> in his pocket when it left. It asked ${money(state.chapterThreshold)}.` : `<b>${money(state.chapterEarned)}</b> made in ten days.${state.chapterThreshold ? ` The boat asked ${money(state.chapterThreshold)}.` : ''}`}</p>
     ${option({ action: 'last-page', cls: 'primary', title: 'The last page', sub: 'What you chose, and what comes with you' })}`);
 }
 
@@ -2565,6 +2583,8 @@ function handleRootClick(event) {
     toMap(); persist(); render();
   } else if (action === 'look-door') {
     openDoor = openDoor === target.dataset.door ? null : target.dataset.door; render();
+    // What it says and the button that takes it are never left under the edge.
+    $('modeRoot').querySelector('.door-card.open')?.scrollIntoView({ block: 'nearest' });
   } else if (action === 'open-book') {
     openBook(target.dataset.page);
   } else if (action === 'book-page') {
@@ -2684,6 +2704,8 @@ function handleRootClick(event) {
   } else if (action === 'show-tip') {
     const tip = heardNow(state)[Number(target.dataset.tip)]; if (!tip) return;
     state.market.show = tip.good; persist(); if (tip.place !== state.selectedAnchor) lookAt(tip.place); render();
+  } else if (action === 'show-deal') {
+    state.market.show = target.dataset.good || state.market.show; persist(); lookAt(target.dataset.anchor); render();
   } else if (action === 'show-news') {
     const e = newsNow(state, data).find(item => item.id === target.dataset.news); if (!e) return;
     state.market.show = e.good; persist(); if (e.place && e.place !== state.selectedAnchor) lookAt(e.place); render();

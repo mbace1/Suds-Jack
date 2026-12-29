@@ -1,3 +1,27 @@
+## v4.134 — 2026-12-29
+
+**How the boat gets paid for.** Played from the first screen by somebody who only presses what is lit, the ten days never said how to make the money. Now they do. On trial.
+
+- **The best trade you know of, in one line** under the goal: where it is cheap, who pays more, and both prices. Press it to see the place. It only uses prices you have seen, so new places are still worth a look. Following it pays for the boat in 56 of 60 test games; the story alone in none.
+- **Broke is not the end of it:** with nothing to sell and nothing to buy with, the same line says what the street seller would give for your gear, or that a job pays.
+- **The way to a place is always on the screen.** Piritori has so much on its card that the button to go there lay below the edge.
+- **A job can be taken where it is.** Standing at its place, it was a line of text you could not press. And opening one no longer pushes Take it below the screen.
+- **The end counts what the ten days counted.** The bar says how much of €400 is in his pocket; the last screen spoke of something else.
+- **Names on the map no longer pile up** while it moves.
+
+- **Two McCormicks wait by the bear.** The words said two; one stood there. The second is the one who keeps looking up the road.
+- **The bear in the fight is the bear in the talk:** the statue from the park, head down, on its two steps of red granite. It was another animal on a brick box.
+- **Coats have backs.** You see your own crew from behind most of the time, and nine coats had one straight slash there. Now a seam runs from armhole to armhole and the cloth folds.
+- **Auto gives the fight back on the one in danger,** and one press on Carry on goes on the same way. It left you on whoever moved last, and asked everything again.
+- **The one whose turn it is shows through whoever stands in front of him,** in the same printed dots as behind furniture. So does the one you aim at.
+- **A name tag stands beside its man,** never on the face of the one behind him.
+
+### Port
+
+- **RULES:** `bestTrade` in `web/js/v3/board.js`: held goods first, then the widest known gap; a range counts at its worse end; at least €4 a pack.
+- **CONTENT:** in `content/talks-v1.json` a talk can have `beside` (faces who only stand there) and a beat `by` (which of them does it).
+- **PRESENTATION:** `heavy` has a mark in `art/v3/stages/karhupuisto/stage.json`; `art/v3/environment3d/bear-landmark-v02.glb`; eleven bodies in `art/v3/fight3d/` are dressed again (`art-src/people3d/dress.py`).
+
 ## v4.133 — 2026-12-29
 
 **Read at a glance.** A fresh pair of eyes went through 46 pictures of the game; these are the faults that were real. On trial.
