@@ -20,7 +20,7 @@ export class World {
   get end() { return this.i === this.walk.length - 1; }
   get over() { return this.end && this.now.done && (!this.truths || this.read >= READ); }
   // the line on screen right now, for anyone who cannot see the picture
-  get line() { if (this.go) return ''; if (this.now.note) return WORDS[this.now.note][this.lang]; if (this.truths && this.read > 0) return this.place.true[this.lang]; return this.now.done ? '' : WORDS[this.now.cap][this.lang]; }
+  get line() { if (this.go) return ''; if (this.now.note && !(this.truths && this.read > 0)) return WORDS[this.now.note][this.lang]; if (this.truths && this.read > 0) return this.place.true[this.lang]; return this.now.done ? '' : WORDS[this.now.cap][this.lang]; }
   step(dt, ptr, say = () => {}) {
     if (!(dt > 0)) return; // no time, no motion: a speed over zero seconds is not a number
     this.t += dt; this.age += dt; this.tapped = clamp(this.tapped + (ptr?.down ? dt * 6 : -dt * 4)); if (ptr) this.tap = ptr;
@@ -51,7 +51,7 @@ export class World {
     }
     // what to do, said once, gone when it is done; then what was true about it
     if (!this.go && !this.mute) {
-      if (this.now.note) lines(o, WORDS[this.now.note][this.lang], W / 2, 288, PALE, INK, span(this.noted, .1, .9));
+      if (this.now.note && !(this.truths && this.read > 0)) lines(o, WORDS[this.now.note][this.lang], W / 2, 288, PALE, INK, span(this.noted, .1, .9));
       else if (this.truths && this.read > 0) lines(o, this.place.true[this.lang], W / 2, 288, PALE, INK, Math.min(span(this.read, 0, 1.1), 1 - span(this.read, READ - .3, READ)));
       else { const show = Math.min(span(this.age - (this.wait || 0), .15, .85), 1 - span(this.after, .2, .7)); if (show > 0) write(o, WORDS[this.now.cap][this.lang], W / 2, 288, PALE, INK, show); }
     }

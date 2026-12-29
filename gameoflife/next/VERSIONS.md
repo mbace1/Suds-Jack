@@ -3,6 +3,11 @@
 <!-- The number the arcade shows. Newest first. `node scripts/versions.mjs`
      reads the top entry. 1.0 keeps its own log in ../VERSIONS.md. -->
 
+## v2.4 — 2026-12-29
+**Four more places, one of them slow**
+- The web, four moons, the moss and the letter. Twenty-six places.
+- The letter keeps the mark you draw, and comes ashore on another day.
+
 ## v2.3 — 2026-12-29
 **In the arcade, and four more places**
 - The balloon, the beetle, the fireflies and the sauna. Twenty-two places.

@@ -17,23 +17,25 @@ const FILES = {
   'living.js': 'sha256-TcOi/vXcvA+9iLoTTAaFlcLE8DYI1ruYQgmBPj19ejo=',
   'main.js': 'sha256-ijA6rzr4i+7VcB9iK3tnjjgyEeDDYa+2ZXvj4Ug/tac=',
   'manifest.webmanifest': 'sha256-tN4WoF1NysUmVIPFizl9tDaMaH7MriaqeIWDhmLZHuo=',
-  'music.js': 'sha256-oGbpKkQu0uXxx0qbovwUH+/GCws/MwbOf+8vpIwsTqo=',
+  'music.js': 'sha256-MuGVuQ4jlbWhZeog0HIxANUBnS5K7eo1nRvA6DnQ4H0=',
   'own.js': 'sha256-4RTfFPOPgy2NDDcN+ZYjQnDlU4jTGtSmiEqCEpMO2dk=',
-  'places.js': 'sha256-nzMHRNdhhmXtJDzy+hNFo0ixSmb5pva5iMD18eyDMuY=',
+  'places.js': 'sha256-wYMqBy3ugg7AugJUET586DzH5C1thtNqCPghl7ioyAo=',
   'pocket.js': 'sha256-MZh2KbUGWXjkCpit31dTmsXxQUSGybHRNhYRI6xEqbA=',
   'scenes-city.js': 'sha256-tu9s1xDirZY+B5eUWDXYQ6JKsRsDJ+OVXmWPjhur9+U=',
+  'scenes-far.js': 'sha256-duCC7Qs7n0HXzt3op+fXynH0WF0Jgp96KeHTLlfsrMc=',
   'scenes-farm.js': 'sha256-fOD2WlROgi5Y5pH4WUaDGyrm3n5/Q+2xawV82RAu1SE=',
   'scenes-north.js': 'sha256-RXccBhJ1JMwqwNC2l5ucm9KH9YFR9jsFbZXboobpjVo=',
   'scenes-quiet.js': 'sha256-hZXMCw+6c98YoEx7w1JyrbKfXTxdaIkpsm6PHk9ZmxU=',
   'scenes-road.js': 'sha256-pE4DGKqAbjDLE8Xt3lqGO+YYTs6jvrDoVELGWaiNArk=',
   'scenes-slow.js': 'sha256-l6Y4YZcV2AxEBCmJcsWvklB2iKNZR5zWSHfne9mbv9Q=',
+  'scenes-small.js': 'sha256-zcBKmnBR4l96/AMWUA/AptvWnmF2/Q0Pmi++1068vaM=',
   'scenes-warm.js': 'sha256-109VhrJJLYrOp3Ghzt0MSCVwX2P3Rv4YIysI4x41UBE=',
   'scenes.js': 'sha256-C6mK1lGHHAjxSnQyLerfQy3VKoQZR9IwYo7j7e52SlU=',
   'style.css': 'sha256-ktIFj1KyYL+bGjBBLTtRIW7XL+8IDdR1CwgoYIGW634=',
-  'words.js': 'sha256-bRbs3xIOsHbNrdhcceoHly+HqV6jgG4h9HiU03Gk89k=',
-  'world.js': 'sha256-sKqvBz7S+g/8gNeo/hezBwFkbTm06fN/AcTvszxjlwk=',
+  'words.js': 'sha256-3TxA/J+G0fR1aby3C51H93ZCKw8zGvsp/QRgscQr0S4=',
+  'world.js': 'sha256-ZbjaKLPwVe4fjopjOg/yBd5KZzsrjE4bCztN4zfu5EI=',
 };
-const CACHE = 'gol2-a05002a25f';
+const CACHE = 'gol2-62f0e95775';
 const full = f => new URL(f, location).href;
 const save = async (c, f) => { const r = await fetch(full(f), { cache: 'reload', integrity: FILES[f] }); if (!r.ok) throw new Error(f); await c.put(full(f), r); };
 async function fill() { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url)); await Promise.all(Object.keys(FILES).filter(f => !have.has(full(f))).map(f => save(c, f))); }
