@@ -28,7 +28,7 @@ export class Cam {
     const big = g.b[0], bc = g.sim.bodies[0].com;
     if (g.beat === 'title') { const a = -0.62 + Math.sin(this.t * 0.16) * 0.2; eye = [bc[0] + Math.sin(a) * 58 * far, 14 + 2 * Math.sin(this.t * 0.2), 40 + Math.cos(a) * 58 * far]; at = [bc[0] - (tall ? 0 : 9), Math.max(11, bc[1] * 0.75) + (tall ? -6 : 0), 40]; k = 3; }
     else if (g.beat === 'drain') { const u = Math.min(1, g.beatT / 2.5); eye = [74 - 26 * u, 74 - 40 * u, 50 + 84 - 14 * u]; at = [74, 4, 50]; k = 1.3; }
-    else { const m = big.on && !big.dying ? 0.3 : 0.12, tx = 74 + (h[0] - 74) * 0.42 + (big.on ? (bc[0] - h[0]) * m * 0.5 : 0), tz = 50 + (h[2] - 50) * 0.42; const z = big.on && !big.dying ? 1.06 : 0.92; eye = [tx, 74 * z * far, tz + 74 * z * far]; at = [tx, big.on && !big.dying ? 7 : 3, tz - 1]; k = this.t < 1 ? 9 : 2.8; }
+    else { const m = big.on && !big.dying ? 0.3 : 0.12, tx = 74 + (h[0] - 74) * 0.42 + (big.on ? (bc[0] - h[0]) * m * 0.5 : 0), tz = 50 + (h[2] - 50) * 0.42; const z = big.on && !big.dying ? 1.02 : 0.92; eye = [tx, 74 * z * far, tz + 74 * z * far]; at = [tx, big.on && !big.dying ? 4 + bc[1] * 0.3 : 3, tz - 1]; k = this.t < 1 ? 9 : 2.8; }
     const f = 1 - Math.exp(-dt * k); this.eye = this.eye.map((v, i) => v + (eye[i] - v) * f); this.at = this.at.map((v, i) => v + (at[i] - v) * f); this.fov += (fov - this.fov) * f;
     const s = g.shake * 0.55, n = (a) => Math.sin(this.t * a) * s; return { eye: [this.eye[0] + n(41), this.eye[1] + n(53), this.eye[2]], at: [this.at[0] + n(47), this.at[1] + n(37), this.at[2]], fov: this.fov };
   }
@@ -76,13 +76,15 @@ async function play() {
     if (hit(9)) { if (up) go(); else menu(!open); } else if (open) { const L = [...$('menu').querySelectorAll('button:not([hidden])')]; let i = L.indexOf(document.activeElement); if (hit(90)) L[(i + L.length - 1) % L.length].focus(); if (hit(91)) L[(i + 1) % L.length].focus(); if (hit(0)) { L[Math.max(0, i)].click(); padDash = true; } if (hit(1)) menu(false); } else if (up && hit(0)) { go(); padDash = true; } was = b; };
   // ?stats: what this device manages, to read off a screen
   const st = q.has('stats') ? Object.assign(document.createElement('pre'), { style: 'position:fixed;left:14px;bottom:8px;margin:0;font:600 13px/1.4 ui-monospace,monospace;text-shadow:0 1px 3px #000' }) : null; if (st) document.body.append(st); let fr = 0, frT = performance.now(), worst = 0, gpu = 0;
+  let flying = 0;
   const frame = (now) => {
-    requestAnimationFrame(frame); const real = Math.min(0.1, (now - last) / 1000); worst = Math.max(worst, real); last = now; padMenu(); if (paused && redraw-- <= 0) return;
+    requestAnimationFrame(frame); if (flying > 1) return;   // never more than two pictures waiting: what you see is what your hands just did
+    const real = Math.min(0.1, (now - last) / 1000); worst = Math.max(worst, real); last = now; padMenu(); if (paused && redraw-- <= 0) return;
     if (opt.quality === 'auto') { if (real > 0.021 && real < 0.09) { slow++; quick = 0; } else if (real < 0.0178) { quick++; slow = Math.max(0, slow - 1); } if (slow > 20 && scale > 0.34) { scale = Math.max(0.34, scale * 0.85); slow = 0; } if (quick > 240 && scale < 0.85) { scale = Math.min(0.85, scale * 1.12); quick = 0; } }
     const dpr = Math.min(devicePixelRatio || 1, 1.5), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } look.size(Math.max(16, Math.round(W * scale / 8) * 8), Math.max(16, Math.round(H * scale / 8) * 8));
     if (!paused) { acc += real; let n = 0; while (acc >= 1 / 60 && n < 2) { acc -= 1 / 60; n++; game.step(1 / 60, input()); const e = dev.createCommandEncoder(); sim.step(e, 1 / 60, G.steps); const r = sim.readBegin(e); dev.queue.submit([e.finish()]); if (r) sim.readEnd(r).then((s) => game.read(s)); } if (acc > 0.05) acc = 0; if (!n) return; }   // a 120 Hz screen still draws 60 pictures: the second one would show nothing new
-    view = cam.update(game, paused ? 0 : 1 / 60 * Math.max(1, Math.round(real * 60)), innerWidth / innerHeight); look.frame({ ...view, ex: 0.62 }, game.scene());
+    view = cam.update(game, paused ? 0 : 1 / 60 * Math.max(1, Math.round(real * 60)), innerWidth / innerHeight); look.frame({ ...view, ex: 0.62 }, game.scene()); flying++; dev.queue.onSubmittedWorkDone().then(() => { flying--; }); window.__slime.frames++;
     if (st) { fr++; if (fr % 20 === 0) { const t = performance.now(); dev.queue.onSubmittedWorkDone().then(() => { gpu = performance.now() - t; }); } if (now - frT > 1000) { st.textContent = `${(fr * 1000 / (now - frT)).toFixed(0)} fps · worst ${(worst * 1000).toFixed(0)} ms · queue ${gpu.toFixed(0)} ms\n${G.tier} · test ${G.test.toFixed(2)} ms a step · ${G.steps} steps · picture ${look.w}×${look.h} · storeys ${sim.top.toFixed(0)}`; fr = 0; frT = now; worst = 0; } }
   };
-  window.__slime = { game, sim, look, cam }; requestAnimationFrame(frame);
+  window.__slime = { game, sim, look, cam, frames: 0 }; requestAnimationFrame(frame);
 }

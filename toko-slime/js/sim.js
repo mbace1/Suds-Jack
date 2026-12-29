@@ -154,12 +154,12 @@ const g2p = COMMON + IDX + /* wgsl */`
       if(r<S.shotR){
         let h=hash3(id.x,S.time);
         if(p.d<.95){ atomicAdd(&st[k],1);
-          if(h.x<.24){ p.life=0.; ps[id.x]=p; return; }
+          if(h.x<.34){ p.life=0.; ps[id.x]=p; return; }
           p.d=1.; F=I; C=mat3x3f(0,0,0,0,0,0,0,0,0); p.life=min(p.life,7.+5.*h.z); p.calm=0.;
           let h2=hash3(id.x+77u,S.time);
-          v=v*.3-u*(24.+110.*h.y*h.y)+(h2-.5)*vec3f(64.,44.,64.)+vec3f(0,34.*h.z,0);
+          v=v*.3-u*(28.+130.*h.y*h.y)+(h2-.5)*vec3f(76.,50.,76.)+vec3f(0,42.*h.z,0);
         } else { v+=u*4.+(h-.5)*8.; }
-      } else if(r<S.shotR*1.9){ let f=1.-(r-S.shotR)/(S.shotR*.9); v+=(u*1500.+rad/r*2300.)*f*f*S.dt; if(p.d<.8){p.d=min(.6,p.d+24.*f*f*S.dt);} }
+      } else if(r<S.shotR*1.9){ let f=1.-(r-S.shotR)/(S.shotR*.9); v+=(u*900.+rad/r*2500.)*f*f*S.dt; if(p.d<.8){p.d=min(.6,p.d+24.*f*f*S.dt);} }
     }
   }
   // a dash rips what it goes through
@@ -204,7 +204,7 @@ export class Slime {
     this.uni = B(112 + BODIES * 48, U.UNIFORM | U.COPY_DST); this.data = new ArrayBuffer(112 + BODIES * 48); this.f = new Float32Array(this.data); this.u = new Uint32Array(this.data);
     this.reads = [0, 1, 2].map(() => ({ buf: B(ST.size * 4 + SHOTS * 32, U.MAP_READ | U.COPY_DST), busy: false }));
     this.bodies = Array.from({ length: BODIES }, () => ({ com: [0, 0, 0], reach: 0, acc: [0, 0, 0], squeeze: 0, mu: 9000, alive: 0, heal: 0, crawl: 0 }));
-    this.p = { gravity: 115, lambda: 14000, eta: 70, gooEta: 14, tear: 6.2, friction: 0.55, drain: 26, shotR: 1.7, heroR: 3, dash: 0, hero: [74, 6, 60], heroV: [0, 0, 0] };
+    this.p = { gravity: 115, lambda: 14000, eta: 70, gooEta: 14, tear: 6.2, friction: 0.55, drain: 26, shotR: 2.1, heroR: 3, dash: 0, hero: [74, 6, 60], heroV: [0, 0, 0] };
     const mk = (code, name) => dev.createComputePipeline({ label: name, layout: 'auto', compute: { module: dev.createShaderModule({ code, label: name }), entryPoint: 'main' } });
     const bufs = { 0: this.uni, 1: this.ps, 2: this.grid, 3: this.sh, 4: this.mark, 5: this.st };
     const bg = (pl, ids) => dev.createBindGroup({ layout: pl.getBindGroupLayout(0), entries: ids.map((i) => ({ binding: i, resource: { buffer: bufs[i] } })) });
@@ -227,7 +227,7 @@ export class Slime {
     const a = new Float32Array(tpl.room * 32); a.set(tpl.data); for (let i = 0; i < tpl.n; i++) { const o = i * 32; for (let k = 0; k < 3; k++) { a[o + k] += centre[k]; a[o + 4 + k] = vel[k]; } }
     this.dev.queue.writeBuffer(this.ps, at * 128, a); this.count = Math.max(this.count, at + tpl.room);
   }
-  shoot(x, v, e = 320) { e /= this.weight; const k = this.nextShot = (this.nextShot + 1) % SHOTS, a = new Float32Array(8); a.set(x, 0); a[3] = e; a.set(v, 4); new Uint32Array(a.buffer)[7] = ++this.tickBase || (this.tickBase = 1); this.tickBase += 4000; this.dev.queue.writeBuffer(this.sh, k * 32, a); return k; }
+  shoot(x, v, e = 850) { e /= this.weight; const k = this.nextShot = (this.nextShot + 1) % SHOTS, a = new Float32Array(8); a.set(x, 0); a[3] = e; a.set(v, 4); new Uint32Array(a.buffer)[7] = ++this.tickBase || (this.tickBase = 1); this.tickBase += 4000; this.dev.queue.writeBuffer(this.sh, k * 32, a); return k; }
   uniforms(dt) {
     const f = this.f, u = this.u, p = this.p; f[0] = dt; f[1] = this.time; f[2] = Math.random(); u[3] = this.count; f[4] = p.gravity; f[5] = p.lambda; f[6] = p.eta; f[7] = p.gooEta;
     f.set(p.hero, 8); f[11] = p.heroR; f.set(p.heroV, 12); f[15] = p.dash; f[16] = p.tear; f[17] = p.friction; f[18] = p.drain; f[19] = p.shotR; f[20] = this.top; f[21] = this.weight; f[22] = 1 / 60;

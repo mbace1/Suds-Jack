@@ -169,12 +169,12 @@ fn n3(p:vec3f)->f32{ let i=floor(p); let f=p-i; let u=f*f*(3.-2.*f);
 fn fbm(p:vec2f)->f32{ return n2(p)*.5+n2(p*2.03+7.)*.25+n2(p*4.1+3.)*.125+n2(p*8.3)*.0625; }
 // the sun comes through tall windows: broad bands of light with soft edges
 fn windows(p:vec3f)->f32{ let s=p+SUN*((-45.-p.z)/SUN.z); let u=abs(fract(s.x/46.+.18)-.5)*46.; let e=8.; let a=1.-smoothstep(17.-e,17.+e,u); let bar=smoothstep(.1,2.2,abs(u-0.)); let sill=smoothstep(6.,12.,s.y); return mix(.34,1.,a)*sill; }
-fn sky(d:vec3f)->vec3f{ return mix(vec3f(2.6,2.2,1.75),vec3f(1.0,1.5,2.3),clamp(d.y*1.6,0.,1.))*1.35; }
+fn sky(d:vec3f)->vec3f{ return mix(vec3f(2.6,2.2,1.75),vec3f(1.0,1.5,2.3),clamp(d.y*1.6,0.,1.))*.52; }
 // what a reflection or a missed ray sees: the bathhouse hall
 fn hall(ro:vec3f,rd0:vec3f)->vec3f{
   let rd=rd0+vec3f(1e-5); let a=vec3f(-70.,FY,-45.); let b=vec3f(218.,118.,190.); let i=1./rd; let f=max((a-ro)*i,(b-ro)*i); let t=min(min(f.x,f.y),f.z); let p=ro+rd*t;
-  var c=vec3f(.30,.25,.21)*(.55+.45*n2(p.xz*.07+p.yy*.05));
-  if(t==f.y){ if(rd.y>0.){ let g=abs(fract(p.xz/36.)-.5); let r=max(g.x,g.y); c=mix(vec3f(.16,.13,.115),vec3f(.07,.06,.055),step(.40,r)); let sk=length((p.xz-vec2f(74.,60.))/vec2f(52.,22.)); c=mix(c,sky(rd)*.8,1.-smoothstep(.97,1.,sk)); } else { c=vec3f(.20,.18,.16); } }
+  var c=vec3f(.150,.122,.105)*(.55+.45*n2(p.xz*.07+p.yy*.05));
+  if(t==f.y){ if(rd.y>0.){ let g=abs(fract(p.xz/36.)-.5); let r=max(g.x,g.y); c=mix(vec3f(.16,.13,.115),vec3f(.07,.06,.055),step(.40,r)); let sk=length((p.xz-vec2f(74.,60.))/vec2f(52.,22.)); c=mix(c,sky(rd)*.8,1.-smoothstep(.97,1.,sk)); } else { c=vec3f(.13,.115,.10); } }
   else if(t==f.z&&rd.z<0.){ let u=abs(fract(p.x/46.+.18)-.5)*46.; let h=p.y-FY; let arch=select(u,length(vec2f(u,h-70.)),h>70.); let win=(1.-smoothstep(16.4,17.,arch))*smoothstep(7.,7.6,h); let mull=max(1.-smoothstep(.3,.6,abs(u)),1.-smoothstep(.3,.6,abs(fract(h/16.)*16.-8.))); c=mix(c*1.3,sky(rd)*1.15,win*(1.-mull)); }
   else if(t==f.x&&rd.x<0.){ let u=abs(fract(p.z/52.)-.5)*52.; let win=(1.-smoothstep(12.,12.6,u))*smoothstep(16.,17.,p.y)*(1.-smoothstep(80.,81.,p.y)); c=mix(c,sky(rd)*.75,win); }
   return c;
@@ -209,7 +209,7 @@ fn shade(ro:vec3f,rd:vec3f,h:Hit,deep:bool)->vec3f{
   let fade=1.-smoothstep(.12,.5,px);
   if(h.id==1.||h.id==2.){
     var q=p.xz; if(h.id==2.){ q=select(vec2f(p.x,p.y-FY),vec2f(p.z,p.y-FY),abs(h.n.x)>.5); }
-    let t=tiles(q,7.4,.16); let big=fbm(q*.045+3.); alb=mix(vec3f(.070,.150,.158),vec3f(.096,.188,.190),t.w)*(.74+.55*big); var gr=t.z*fade; var tl=t.xy*fade*.55;
+    let t=tiles(q,7.4,.16); let big=fbm(q*.045+3.); alb=mix(vec3f(.070,.150,.158),vec3f(.096,.188,.190),t.w)*(.74+.55*big); var gr=t.z*fade; var tl=t.xy*fade*.24;
     var mos=false; let edge=min(min(p.x-X0,X1-p.x),min(p.z-Z0,Z1-p.z)); if(h.id==1.){ let dr=length(p.xz-DRAIN.xy); mos=(dr>9.&&dr<15.6)||(edge>3.7&&edge<7.4); } else { mos=p.y-FY>1.4; }
     if(mos){ var m=q; if(h.id==1.&&edge>8.){ let a=atan2(p.x-DRAIN.x,p.z-DRAIN.y)*12.41; m=vec2f(a*.995,length(p.xz-DRAIN.xy)); } let k=tiles(m,1.1,.07); let row=i32(floor(m.x/1.1))+i32(floor(m.y/1.1))*2; let sel=((row%5)+5)%5;
       alb=select(select(vec3f(.44,.39,.30),vec3f(.045,.095,.115),sel<3),vec3f(.40,.145,.065),sel==3)*(.8+.4*k.w); gr=k.z*fade*fade; tl=k.xy*fade*.4; }
@@ -245,13 +245,15 @@ fn shade(ro:vec3f,rd:vec3f,h:Hit,deep:bool)->vec3f{
   return c;
 }
 fn jelly(ro:vec3f,rd:vec3f,t:f32,s:Hit)->vec3f{
-  var p=ro+rd*t; let a0=textureSampleLevel(A,sm,uvw(p-0.*rd),0.); var n=normalize(grad(p,.9)*.7+grad(p,1.7)*.3+vec3f(1e-6));
-  let inn=textureSampleLevel(A,sm,uvw(p-n*.9),0.); let goo=inn.y; let flesh=smoothstep(.45,.85,inn.z)*(1.-goo);   // a face that was inside before it was cut
+  var p=ro+rd*t; let a0=textureSampleLevel(A,sm,uvw(p-0.*rd),0.); var n=normalize(grad(p,1.1)*.5+grad(p,2.3)*.5+vec3f(1e-6));
+  let inn=textureSampleLevel(A,sm,uvw(p-n*.6),0.); let goo=inn.y; let flesh=smoothstep(.72,.98,inn.z)*(1.-goo);   // a face that was inside before it was cut
   let mn=vec3f(n3(p*1.7),n3(p*1.7+9.),n3(p*1.7+17.))-.5; let mf=vec3f(n3(p*4.3),n3(p*4.3+9.),n3(p*4.3+17.))-.5; n=normalize(n+mn*(.05+.16*flesh)+mf*.16*flesh);
   let v=-rd; if(dot(n,v)<.02){ n=normalize(n+v*(.03-dot(n,v))); }
   let c0=max(dot(n,v),0.); let fr=.022+.978*pow(1.-c0,5.); let ro_=mix(.05,.17,flesh);
   let win=windows(p); let ls=textureSampleLevel(L,sm,(p+n*2.4)/2./vec3f(textureDimensions(L)),0.);
   var c=hall(p,reflect(rd,n))*fr*mix(1.,.55,flesh); c+=SUNC*win*exp(-ls.rgb*1.4)*ggx(n,v,SUN,ro_*ro_+.004)*.045*step(0.,dot(n,SUN));
+  // torn flesh scatters at once: pale and dull beside the clear skin, so a wound reads from across the pool
+  let body0=textureSampleLevel(B,sm,uvw(p-n*1.2),0.).rgb; let raw=flesh*(1.-fr); let pale=exp(-body0*2.6); let torn=pale*(SUNC*win*(max(dot(n,SUN)*.5+.5,0.)*exp(-ls.rgb*.8))*.20+amb(p,n)*.42)*(.62+.6*n3(p*1.1));
   // inside
   var d=refract(rd,n,1./1.34); if(dot(d,d)<.1){d=rd;} let h=solid(p,d,.02); var T=vec3f(1); var S=vec3f(0); var x=p+d*.35; var gone=.35; var left=h.t; var o=0;
   let st=R.st; let j=hash(vec3f(p.xy*13.7,R.jit.x*91.+p.z));
@@ -264,11 +266,11 @@ fn jelly(ro:vec3f,rd:vec3f,t:f32,s:Hit)->vec3f{
   }
   var back=vec3f(0);
   if(o==2){ back=shade(p,d,h,false); }
-  else if(o==1){ var lo=-st; var hi=0.; for(var k=0;k<4;k++){ let q=(lo+hi)*.5; if(dens(x+d*q)<ISO){hi=q;}else{lo=q;} } x+=d*hi; let m=normalize(-grad(x-d*.25,1.3)+vec3f(1e-6)); var e=refract(d,m,1.34); if(dot(e,e)<.1){ e=reflect(d,m); T*=.8; }
+  else if(o==1){ var lo=-st; var hi=0.; for(var k=0;k<4;k++){ let q=(lo+hi)*.5; if(dens(x+d*q)<ISO){hi=q;}else{lo=q;} } x+=d*hi; let m=normalize(-grad(x-d*.5,2.2)+vec3f(1e-6)); var e=refract(d,m,1.34); if(dot(e,e)<.1){ e=reflect(d,m); T*=.8; }
     let h2=solid(x,e,.02); let t2=march(x,e,.9,h2.t,1.1); 
     if(t2>0.){ var y=x+e*(t2+.6); var tau=vec3f(0); for(var i=0;i<14;i++){ let q=dens(y); if(q<ISO){break;} tau+=textureSampleLevel(B,sm,uvw(y),0.).rgb*1.6+.03; y+=e*1.6; } let l=textureSampleLevel(L,sm,y/2./vec3f(textureDimensions(L)),0.); let h3=solid(y,e,.02); back=shade(y,e,h3,false)*exp(-tau)+(SUNC*windows(y)*exp(-l.rgb)*.055+.10)*(1.-exp(-tau.yyy))*exp(-tau*.6); }
     else { back=shade(x,e,h2,false); } }
-  return c+(S+T*back)*(1.-fr);
+  return c+mix((S+T*back)*(1.-fr),torn,raw*.62);
 }
 @compute @workgroup_size(8,8) fn main(@builtin(global_invocation_id) id:vec3u){
   let sz=vec2f(textureDimensions(OUT)); if(f32(id.x)>=sz.x||f32(id.y)>=sz.y){return;}

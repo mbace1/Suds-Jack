@@ -5,8 +5,8 @@ const V = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len: (a) => 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const BIG_AT = 48000, SMALL = 8, ROOM = 5600, MAX = BIG_AT + 114000, DECK_Y = 7;
 export const T = {   // everything worth turning
-  speed: 46, grip: 14, dashV: 150, dashT: 0.17, dashWait: 0.75, fire: 14, shotV: 280, shotE: 320, hits: 3, safe: 1.4, touch: 26,
-  big: { mu: 12000, squeeze: 5200, jump: 32, run: 27, wait: 1.15, heal: 0.55, crawl: 260, heart: 5, r: 3.2 }, small: { mu: 6000, squeeze: 3400, jump: 36, run: 24, wait: 0.75, heal: 0.8, crawl: 200, heart: 1, r: 1.5 },
+  speed: 46, grip: 14, dashV: 150, dashT: 0.17, dashWait: 0.75, fire: 14, shotV: 280, shotE: 850, hits: 3, safe: 1.4, touch: 26,
+  big: { mu: 12000, squeeze: 5200, jump: 23, run: 30, wait: 1.15, heal: 0.55, crawl: 260, heart: 6, r: 3.2 }, small: { mu: 6000, squeeze: 3400, jump: 36, run: 24, wait: 0.5, heal: 0.8, crawl: 200, heart: 3, r: 1.5 },
 };
 const box = (h, r) => (x, y, z) => { const a = Math.abs(x) - h[0] + r, b = Math.abs(y) - h[1] + r, c = Math.abs(z) - h[2] + r; return r - Math.hypot(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0)) - Math.min(Math.max(a, b, c), 0); };
 const KINDS = [   // four small jellies: their colour, their shape, where the eyes and the heart sit
@@ -102,7 +102,7 @@ export class Game {
   script(dt) {
     if (this.over) return; const t = this.beatT, q = this.queue;
     if (this.beat === 'title') { if (!this.b[0].on && t > 0.15) this.spawn(0, 84, 40); return; }
-    if (this.beat === 'small') { if (!q.length && !this.waves) { this.waves = 1; q.push([0.4, 1, 46, 34], [1.1, 2, 104, 34], [6, 3, 74, 28], [6.3, 4, 36, 60], [6.6, 5, 112, 58], [12, 6, 50, 28], [12.2, 7, 98, 28], [12.4, 8, 74, 26]); } }
+    if (this.beat === 'small') { if (!q.length && !this.waves) { this.waves = 1; q.push([0.4, 1, 46, 34], [1.1, 2, 104, 34], [6, 3, 74, 28], [6.15, 4, 36, 60], [6.3, 5, 112, 58], [12, 6, 50, 28], [12.1, 7, 98, 28], [12.2, 8, 74, 26], [13.4, 1, 34, 62], [13.5, 2, 114, 62]); } }
     while (q.length && (t > q[0][0] || (this.alive === 0 && t > 1.2 && q[0][0] - t > 0.6))) { const [, i, x, z] = q[0]; if (this.b[i].on && this.b[i].dying < 2.5) break; q.shift(); if (this.alive === 0 && q.length) { const d = q[0][0] - t; if (d > 1) q.forEach((e) => e[0] -= d - 0.4); } this.spawn(i, x, z); }
     if (this.beat === 'small' && !q.length && this.alive === 0) { this.calm += dt; if (this.calm > 1.1) { this.setBeat('big'); this.waves = 0; this.calm = 0; this.spawn(0, 74, 38); } } else if (this.beat === 'small') this.calm = 0;
     if (this.beat === 'drain' && t > 8.5) { this.over = 'won'; this.beatT = 0; this.ev('won'); }
