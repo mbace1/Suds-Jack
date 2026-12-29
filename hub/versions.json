@@ -74,6 +74,12 @@
     "n": 45000,
     "from": "VERSIONS.md"
   },
+  "gameoflife2": {
+    "v": "2.3",
+    "n": 2003,
+    "from": "VERSIONS.md",
+    "d": "2026-12-29T04:00"
+  },
   "gameoflife": {
     "v": "41",
     "n": 41000,

@@ -728,6 +728,32 @@ export const ART = {
     g.disc(59, H - 30, 8, a);
   },
 
+  // The Game of Life 2.0: a dark room, an open door, and all of it out there
+  threshold(g, a) {
+    for (let y = 0; y < H; y++) g.p(0, y, W, 1, mix('#0d0f1a', '#1a1626', y / H));
+    for (let x = 6; x < W; x += 13) g.p(x, 0, 1, 56, '#15131f');
+    g.p(0, 56, W, 16, '#231a22'); for (let y = 58; y < H; y += 4) g.p(0, y, W, 1, '#1a131b');
+    // the light the door lets in, spread over the boards
+    for (let y = 58; y < H; y++) { const k = (y - 58) / 14; g.p(45 - k * 22, y, 40 + k * 30, 1, mix('#f0c878', '#6b4a3c', k)); if (y % 4 === 2) g.p(45 - k * 22, y, 40 + k * 30, 1, mix('#c99a5c', '#4d352f', k)); }
+    const X = 44, Y = 3, w = 42, h = 55;
+    for (let y = 0; y < h; y++) g.p(X, Y + y, w, 1, mix(mix('#3f8ccc', '#a9d8e2', y / 26), '#fbe6b4', (y - 20) / 18));
+    g.disc(77, 33, 5, '#fff6d4');
+    // the balloon, gone up
+    for (let y = -7; y <= 8; y++) { const r = y < 0 ? Math.sqrt(49 - y * y) : 7 * Math.cos(y / 9 * 1.4); for (let x = -r | 0; x <= r; x++) g.p(57 + x, 13 + y, 1, 1, Math.abs(y + 1) < 2 ? ((x + 20) % 3 ? '#f4c552' : '#2450a0') : x > 3 ? '#1d3f86' : x < -3 ? '#7fb4e4' : '#3f7cc8'); }
+    g.p(55, 24, 5, 3, '#a06c30'); g.p(55, 21, 1, 3, '#6b4420'); g.p(59, 21, 1, 3, '#6b4420');
+    for (let x = 0; x < w; x++) { const h1 = 38 - Math.round(3 * Math.sin(x / 7)), h2 = 45 + Math.round(2 * Math.sin(x / 9 + 1)); g.p(X + x, Y + h1, 1, h - h1, '#7fae8c'); g.p(X + x, Y + h2, 1, h - h2, '#5c9a48'); if (x % 3 === 0) g.p(X + x, Y + h2, 1, 1, '#a8cc62'); }
+    g.p(62, 47, 6, 11, '#e6cf9e'); g.p(63, 44, 3, 4, '#e6cf9e');
+    // blossom leaning in from the right, and what the wind has already taken
+    g.line(85, 50, 79, 24, '#4a3036'); g.line(84, 50, 78, 24, '#4a3036'); g.line(80, 30, 72, 22, '#4a3036');
+    for (const [x, y, r] of [[82, 16, 5], [77, 21, 5], [83, 25, 4], [73, 24, 3], [79, 12, 4]]) { g.disc(x, y, r, mix(a, '#7a3a5c', .3)); g.disc(x - 1, y - 1, r - 1, a); g.p(x - 2, y - 3, 2, 1, '#fff0f0'); }
+    // the frame is lighter than the room, or it is only an outline in the dark
+    g.p(X - 4, 0, 4, 58, '#8a5a40'); g.p(X + w, 0, 4, 58, '#5d3b34'); g.p(X - 4, 0, w + 8, 3, '#a87050'); g.p(X - 1, 3, 1, 55, '#e8b47c'); g.p(X + w, 3, 1, 55, '#c98d62');
+    for (let i = 0; i < 26; i++) g.p(X + w + 4 + i, 1 + i * .3, 1, 57 + i * .35, i < 1 ? '#c98d62' : i === 25 ? '#2a1c26' : i > 5 && i < 20 ? '#4a2f32' : '#3a2630'); g.disc(112, 40, 1, '#f4c552');
+    // someone on the sill, half way out, lit from in front
+    g.p(53, 38, 7, 12, '#12101a'); g.p(54, 50, 2, 9, '#12101a'); g.p(58, 49, 2, 8, '#12101a'); g.disc(56, 34, 4, '#12101a'); g.p(60, 35, 1, 13, '#ffe0a0'); g.p(60, 31, 1, 4, '#ffe0a0'); g.p(57, 30, 3, 1, '#ffe0a0'); g.line(52, 40, 49, 46, '#12101a'); g.line(53, 40, 50, 46, '#12101a'); g.p(60, 40, 3, 2, '#12101a'); g.p(62, 37, 2, 4, '#12101a'); g.p(63, 36, 1, 3, '#ffe0a0');
+    for (const [x, y] of [[70, 34], [66, 40], [73, 43], [47, 28], [38, 52], [30, 61], [52, 64], [71, 62], [92, 66], [24, 44], [63, 69]]) { g.p(x, y, 2, 1, a); g.p(x, y, 1, 1, '#fff0f0'); }
+  },
+
   // Tiny Hawk: the prism skater on a lit rail, in the near-black park
   prism(g, a) {
     g.p(0, 0, W, H, '#03060c');

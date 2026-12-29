@@ -13,9 +13,9 @@ const FILES = {
   'icon-180.png': 'sha256-uRapHBWNahSDO3nJg6eFBbPIZJeIksewicdB+uahVAk=',
   'icon-192.png': 'sha256-hE7VspCEGGrMRjNA0GEnUcwGtEUqejhM79Y/aWuwFDQ=',
   'icon-512.png': 'sha256-OKVERJ6z2BsH73ZVUIwLYN0ezxKpoNwnBR9JaBfN4OM=',
-  'index.html': 'sha256-y5wD2fysALscuOXKuyKeRQHYjAlUL0V50pULOI4RE98=',
+  'index.html': 'sha256-vHOg3m7G3dLODRfj1B0lg2tY+b931/ZJ4VNI0Sawo9s=',
   'living.js': 'sha256-TcOi/vXcvA+9iLoTTAaFlcLE8DYI1ruYQgmBPj19ejo=',
-  'main.js': 'sha256-VDzeDXn3GPk7a7EgM1H0xgAh/xQDo5ofTwA+/wIZUA0=',
+  'main.js': 'sha256-ijA6rzr4i+7VcB9iK3tnjjgyEeDDYa+2ZXvj4Ug/tac=',
   'manifest.webmanifest': 'sha256-tN4WoF1NysUmVIPFizl9tDaMaH7MriaqeIWDhmLZHuo=',
   'music.js': 'sha256-oGbpKkQu0uXxx0qbovwUH+/GCws/MwbOf+8vpIwsTqo=',
   'own.js': 'sha256-4RTfFPOPgy2NDDcN+ZYjQnDlU4jTGtSmiEqCEpMO2dk=',
@@ -29,11 +29,11 @@ const FILES = {
   'scenes-slow.js': 'sha256-l6Y4YZcV2AxEBCmJcsWvklB2iKNZR5zWSHfne9mbv9Q=',
   'scenes-warm.js': 'sha256-109VhrJJLYrOp3Ghzt0MSCVwX2P3Rv4YIysI4x41UBE=',
   'scenes.js': 'sha256-C6mK1lGHHAjxSnQyLerfQy3VKoQZR9IwYo7j7e52SlU=',
-  'style.css': 'sha256-xdpnmsnGDcU2mKYwi0w2EakFRpvn9rV+kdndrISAwe0=',
+  'style.css': 'sha256-ktIFj1KyYL+bGjBBLTtRIW7XL+8IDdR1CwgoYIGW634=',
   'words.js': 'sha256-bRbs3xIOsHbNrdhcceoHly+HqV6jgG4h9HiU03Gk89k=',
   'world.js': 'sha256-sKqvBz7S+g/8gNeo/hezBwFkbTm06fN/AcTvszxjlwk=',
 };
-const CACHE = 'gol2-ecd22fa1c5';
+const CACHE = 'gol2-a05002a25f';
 const full = f => new URL(f, location).href;
 const save = async (c, f) => { const r = await fetch(full(f), { cache: 'reload', integrity: FILES[f] }); if (!r.ok) throw new Error(f); await c.put(full(f), r); };
 async function fill() { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url)); await Promise.all(Object.keys(FILES).filter(f => !have.has(full(f))).map(f => save(c, f))); }
