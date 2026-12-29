@@ -3,10 +3,10 @@
 **For GPT**, either in ChatGPT with somebody pasting, or as Codex in this
 repository. You need nothing but this folder.
 
-TURF is a tactics game in 2D pixel art. Thirteen of its 26 people now walk,
-strike and fall with drawings of their own (batches 1 to 3, plus Gunner, Denny and Vex).
+TURF is a tactics game in 2D pixel art. Nineteen of its 26 people now walk,
+strike and fall with drawings of their own (batches 1 to 4, plus Runt and Vex).
 The others mostly have a standing pose, so they slide across the board and tip
-over stiffly when they are hit. **63 pictures are still missing: batches 4 and 5.**
+over stiffly when they are hit. **32 pictures are still wanted: batch 5.**
 
 **New since batch 2: the game shows every drawing about four times larger.** A
 person used to be 58 pixels tall on the board and is now 232, close to the size
@@ -54,25 +54,13 @@ The tools need Python 3 with `numpy`, `scipy` and `Pillow`, nothing else.
 ## What to do, in order
 
 <!-- list -->
-### Batch 4: Who they meet (30 pictures)
+### Batch 5: The rest (32 pictures)
 
-The rivals of the second and third fights. With these, the first three fights of a run all move. When they are in, stop: the owner looks at them moving in the game.
-
-| Person | Holds | Pictures |
-|---|---|---|
-| [Curt](people/grunt_curt.md) | knife | all six |
-| [Sable](people/grunt_sable.md) | pistol | all six |
-| [Ragged](people/grunt_ragged.md) | bottle | all six |
-| [Tanner](people/grunt_tanner.md) | pistol | all six |
-| [Track](people/grunt_track.md) | pistol | all six |
-
-### Batch 5: The rest (33 pictures)
-
-The later fights. Some of these have a few drawings already, and only the missing ones are asked for.
+The later fights. Some of these have a few drawings already, and only the missing ones are asked for. Runt is drawn already, but the old walk repeats a leg: these two pictures replace it.
 
 | Person | Holds | Pictures |
 |---|---|---|
-| [Runt](people/grunt_runt.md) | knife | strike back, fall front, fall back |
+| [Runt](people/grunt_runt.md) | knife | walk front, walk back |
 | [Cleaver](people/cleaver.md) | cleaver | strike front, strike back, fall front, fall back |
 | [Barfly](people/grunt_barfly.md) | bottle | strike front, strike back, fall front, fall back |
 | [Sledge](people/sledge.md) | sledgehammer | strike front, strike back, fall front, fall back |
@@ -131,7 +119,7 @@ after it the face, the hands and the weapon.
 
 ## Not in this request
 
-Vex, Gunner, Denny and batches 1 to 3 are finished, and Leopard has enough. Blade, Niner, Wrench, Blunt, Shooter and
+Vex and batches 1 to 4 are finished, and Leopard has enough. Blade, Niner, Wrench, Blunt, Shooter and
 Close are not on the owner's casting sheets, so nobody has decided how they look
 from behind; in the game they wear other people's drawings. Scenery, broken props and bosses come later. Do not change the game's code, numbers or sizes.
 

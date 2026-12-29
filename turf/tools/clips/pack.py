@@ -157,6 +157,9 @@ def dress(o):
     A = al + ring * (1 - al); rgb = (c * al + np.array(INK) / 255 * ring * (1 - al)) / np.maximum(A, 1e-4)
     return (np.dstack([rgb, A]) * 255 + .5).astype('uint8')
 
+# Tanner's walk from behind was delivered a shade redder than the rest of them: the brown cloth only, brought back.
+TONE = {('grunt_tanner', 'rear', n): (.975, 1.01, .87) for n in RUN}
+
 def make(id):
     got = {}; lost = []; leaned = 0
     for r, row in enumerate(('front', 'rear')):
@@ -166,7 +169,9 @@ def make(id):
             to, t = LEAN[n]; return find(to, turn + t)
         for i, n in enumerate(NAMES):
             f, turn = find(n); leaned += n not in have
-            a, cx, foot = load(f, turn); 
+            a, cx, foot = load(f, turn)
+            if (id, row, n) in TONE:
+                c = a[..., :3].astype(float); warm = c[..., 0] - c[..., 2] > 25; c[warm] *= TONE[id, row, n]; a[..., :3] = c.clip(0, 255)
             # A stride's front foot lands lower on the screen than a standing pair, so a walk on the guides stands on row 2.
             own = 'at' in f; walk = n in RUN and 'run1' in have; stand = n in ('idle', 'ready') and own
             tipped = n in RUN and not walk     # a tipped standing pose drops the head: hold it where he stands
