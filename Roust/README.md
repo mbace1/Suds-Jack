@@ -117,6 +117,12 @@ every menu; arrow keys do too. Slow devices lose resolution first, then the hori
 the renderer is worth changing. Rules, controls and figures are the game's own. The grass and petals are simulated on the graphics
 card and remember being stepped on. The buttons set the amount, switch engine, and time it.
 
+## 2.0 look (a pitch, not the game)
+`pitch/index.html` with `pitch/look.js`: a live target for the next look, and the plan. Nothing in the game imports it.
+One rule draws everything: a surface carries running lines, their thickness is the light, and they split as you come closer
+(`eng` in `look.js`). `F` says which way the lines run on each land, `H` its height; a change of land spreads from Ronnie as a wave.
+WebGL, the game's own three.js version. Pictures in `pitch/img` are frames from it, apart from `old-*`, which are the game.
+
 ## Run and check
 No build step. Serve the folder and open `index.html`.
 
