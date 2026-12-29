@@ -10,7 +10,8 @@ to do with your thumb. Then one true line. Then an invitation outside. The
 almanac keeps the places you have met, and files the older stories beside them.
 
 **Built:** blossoms, wind, whale, stars, cairn, mist, blueberries, ice, starlings, city lights, frog pond, first snow, and since 2026-12-28 the goose, one tree,
-the storm, the eel, the gold seam and the tide. Eighteen.
+the storm, the eel, the gold seam, the tide, the balloon, the beetle, the fireflies
+and the sauna. Twenty-two.
 
 ## What the old content taught
 **Keep**
@@ -80,7 +81,7 @@ Each needs a verb no other place has. *From* names the old piece it grows out of
 | **One tree** (built) | press the ground and feel along the root; trunk after trunk answers | `pando` |
 | **The storm** (built) | hold the shutter open in the dark, then count to the thunder | `lightning` |
 | **The eel** (built) | follow it by touch through brown water until it leaves your reach. There is no ending, because nobody knows one | `eel` |
-| **The balloon** | feed the fire and wet the cloth to stay up; a city shrinks to a map | `tether` |
+| **The balloon** (built) | feed the fire, then let go: Versailles 1783, and it flies on what it was given | `tether` |
 | **Water's way** | draw a channel in wet sand and the stream takes it, or doesn't | `aqueduct`, `downhill` |
 | **The gold seam** (built) | bring the shards together, then trace the break in gold | `seam`, `cup` |
 | **One twig, one year** | drag the sun across and watch a single bud | `maple`, `seed` |
@@ -90,13 +91,27 @@ Each needs a verb no other place has. *From* names the old piece it grows out of
 | place | what the thumb does | fills |
 |---|---|---|
 | **The goose** (built) | it will not let you past. Rush and it hisses; bow, and wait, and it may | a laugh |
-| **Sauna** | throw the water, breathe with the steam, then the lake | breath, home |
+| **Sauna** (built) | throw the water, breathe with the steam, then the lake | breath, home |
+| **The beetle** (built) | pull the night sky round until the Milky Way is straight ahead; then it rolls | the unlikely hero |
+| **Fireflies** (built) | tap a slow beat and the whole wood takes it up. Left alone it finds one by itself | rhythm |
 | **The tide** (built) | you are the Moon; drag the sea off the rocks and see who lives in the pools | scale |
 | **Under the moss** | go smaller and smaller, to a dried-out tardigrade; give it one drop of water | the small |
 | **The web** | string it thread by thread; the wind takes it; string it again; dew | patience |
 | **The dunes** | your breath is the wind; draw the ridges and watch them walk | a desert |
 | **Two cranes** | two thumbs, two people, one dance | company |
 | **The swell** | steer at night by the rock of the boat alone, as Pacific navigators do. Only with someone who knows the tradition | the world, touch |
+
+### The next round (planned 2026-12-29), best first
+Chosen for a verb nobody has yet, and so that a laugh, a wonder and a rest take turns.
+| place | what the thumb does | the turn in the story | to check first |
+|---|---|---|---|
+| **The web** | string it thread by thread; the wind takes it; again | the third one catches only dew, and that is the good one | how often an orb weaver rebuilds |
+| **Four moons** | mark the dots each night, five nights | your own marks swing into orbits: Galileo's January, 1610 | the real positions |
+| **The dunes** | your breath draws the ridges | you stop, and the sand sings by itself | which dunes sing, and why |
+| **The letter in the bottle** | write one mark on paper, cork it, let it go | it lands on another day's walk, a little faded | nothing: it is the player's own |
+| **Two cranes** | two thumbs, two people, one dance | if only one dances, the other waits | how a pair answers each other |
+| **Under the moss** | go smaller, and smaller; give one drop of water | the dried-out tardigrade gets up and walks off | how long they last dry |
+| **The night train** | wipe the window clear; it mists over again | everyone asleep, and one other hand on the glass across the platform | nothing |
 
 ## Ideas that change the whole
 Built: the hour, the weather, memory, growing music, clips from the same code, and
@@ -133,9 +148,13 @@ Built: the hour, the weather, memory, growing music, clips from the same code, a
 | the eel | Nobody has seen European eels spawn at sea. One tagged adult reached the area in 2022 (PMC9562336). |
 | the tide | Twice a day on *most* shores; the Baltic has hardly any. |
 | goose | Ganders guard goslings and hiss. Bowing back is the joke, not a fact; the line does not claim it. |
+| the balloon | 19 September 1783, sheep, duck and rooster, about 8 minutes, all alive (Guinness, Smithsonian). The fire stayed on the ground. |
+| the beetle | Dacke 2013: orients by the Milky Way. It does climb its ball and turn in circles first. One species is shown; the line speaks of the one you meet. |
+| fireflies | *Photinus carolinus* sync with no leader (PMC8262802). That each follows its nearest neighbours is the leading explanation, not settled. |
+| sauna | Löyly, cognate with Hungarian *lélek*, soul (Wiktionary; an ordinary reference, worth a native check). |
 | `eel` | Holds: about 400 eels, nothing certain found (Bernfeld 1949). |
 | `hedge` | Not settled: no good source found on how rough Hooper's rule is. The story names it as a rule, not a fact. |
 
 ## For the owner
-1. Eighteen places are built. Finish and release 2.0 now, or grow it first?
+1. Twenty-two places are built. Finish and release 2.0 now, or grow it first?
 2. Which of the others would you miss most if it never came?

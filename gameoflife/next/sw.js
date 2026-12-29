@@ -17,21 +17,23 @@ const FILES = {
   'living.js': 'sha256-TcOi/vXcvA+9iLoTTAaFlcLE8DYI1ruYQgmBPj19ejo=',
   'main.js': 'sha256-VDzeDXn3GPk7a7EgM1H0xgAh/xQDo5ofTwA+/wIZUA0=',
   'manifest.webmanifest': 'sha256-tN4WoF1NysUmVIPFizl9tDaMaH7MriaqeIWDhmLZHuo=',
-  'music.js': 'sha256-clmxjTUBefsBD/cyv+S5eKw5uTeOIAUAuY+/fqRuRKA=',
+  'music.js': 'sha256-oGbpKkQu0uXxx0qbovwUH+/GCws/MwbOf+8vpIwsTqo=',
   'own.js': 'sha256-4RTfFPOPgy2NDDcN+ZYjQnDlU4jTGtSmiEqCEpMO2dk=',
-  'places.js': 'sha256-EXxSHLl8J8ZZ6rlSjZIDTxQHem9FrAhpeOXthEsJ5MI=',
+  'places.js': 'sha256-nzMHRNdhhmXtJDzy+hNFo0ixSmb5pva5iMD18eyDMuY=',
   'pocket.js': 'sha256-MZh2KbUGWXjkCpit31dTmsXxQUSGybHRNhYRI6xEqbA=',
   'scenes-city.js': 'sha256-tu9s1xDirZY+B5eUWDXYQ6JKsRsDJ+OVXmWPjhur9+U=',
   'scenes-farm.js': 'sha256-fOD2WlROgi5Y5pH4WUaDGyrm3n5/Q+2xawV82RAu1SE=',
   'scenes-north.js': 'sha256-RXccBhJ1JMwqwNC2l5ucm9KH9YFR9jsFbZXboobpjVo=',
   'scenes-quiet.js': 'sha256-hZXMCw+6c98YoEx7w1JyrbKfXTxdaIkpsm6PHk9ZmxU=',
+  'scenes-road.js': 'sha256-pE4DGKqAbjDLE8Xt3lqGO+YYTs6jvrDoVELGWaiNArk=',
   'scenes-slow.js': 'sha256-l6Y4YZcV2AxEBCmJcsWvklB2iKNZR5zWSHfne9mbv9Q=',
+  'scenes-warm.js': 'sha256-109VhrJJLYrOp3Ghzt0MSCVwX2P3Rv4YIysI4x41UBE=',
   'scenes.js': 'sha256-C6mK1lGHHAjxSnQyLerfQy3VKoQZR9IwYo7j7e52SlU=',
   'style.css': 'sha256-xdpnmsnGDcU2mKYwi0w2EakFRpvn9rV+kdndrISAwe0=',
-  'words.js': 'sha256-LoWCB0cNXEbxsxznXomCzamBMYyL1JzOK0vf6mAr1FU=',
+  'words.js': 'sha256-bRbs3xIOsHbNrdhcceoHly+HqV6jgG4h9HiU03Gk89k=',
   'world.js': 'sha256-sKqvBz7S+g/8gNeo/hezBwFkbTm06fN/AcTvszxjlwk=',
 };
-const CACHE = 'gol2-720c0ee85f';
+const CACHE = 'gol2-ecd22fa1c5';
 const full = f => new URL(f, location).href;
 const save = async (c, f) => { const r = await fetch(full(f), { cache: 'reload', integrity: FILES[f] }); if (!r.ok) throw new Error(f); await c.put(full(f), r); };
 async function fill() { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url)); await Promise.all(Object.keys(FILES).filter(f => !have.has(full(f))).map(f => save(c, f))); }

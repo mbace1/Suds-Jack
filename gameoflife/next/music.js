@@ -12,6 +12,8 @@ export const PLACE = { // chord, the notes that may be plucked, how busy, and th
   own: [[41, 48, 55, 57, 60], [60, 62, 65, 67, 69, 72, 74], .4, .025, 700], goose: [[43, 50, 55, 59, 62], [67, 69, 71, 74, 76, 79], .6, .02, 1800], tree: [[38, 45, 50, 57, 61], [57, 62, 64, 66, 69, 74], .35, .03, 800],
   storm: [[33, 45, 52, 55, 60], [57, 60, 64, 67], .1, .07, 260], eel: [[36, 43, 50, 55, 58], [55, 58, 62, 65, 67], .25, .07, 220],
   seam: [[41, 48, 55, 57, 64], [60, 65, 67, 69, 72, 76], .3, .006, 500], tide: [[38, 45, 52, 57, 62], [62, 64, 69, 71, 74, 78], .22, .08, 480],
+  balloon: [[43, 50, 55, 59, 67], [62, 67, 71, 74, 76, 79, 83], .6, .04, 1500], beetle: [[40, 47, 52, 59, 62], [59, 64, 66, 71, 74, 76], .34, .02, 420],
+  flies: [[41, 48, 57, 60, 64], [65, 69, 72, 76, 77], .1, .015, 1600], sauna: [[38, 45, 53, 57, 64], [57, 62, 64, 65, 69], .16, .03, 300],
 };
 const hz = m => 440 * 2 ** ((m - 69) / 12), rnd = Math.random, LOOP = 8, MOST = 12;
 let c = null, master, wind, tone, pad = null, kit = null, place = null, beat = 0, step = 2, off = false, count = {}, voices = 0, bar = 0, drops = null, soaked = false; const pads = {}, live = [];
@@ -69,6 +71,9 @@ export function say(n, to) {
   const kind = n.replace(/\d+$/, ''), k = count[kind] = (count[kind] ?? -1) + 1, P = PLACE[place]?.[1] || [62, 66, 69], up = P[k % P.length] + 12 * Math.floor(k / P.length);
   if (/^(petal|wind|star|life|berry|turn|clear)$/.test(kind)) hit(/star|life/.test(kind) ? 'bell' : 'pluck', .15, Math.min(up + (kind === 'life' ? 12 : 0), 90));
   else if (kind === 'croak') { const i = +n.slice(5); hit('croak', i === 7 ? .3 : .2, [0, 57, 62, 66, 52, 69, 50, 78][i]); }
+  else if (kind === 'quack') { hit('honk', .16, 75); hit('honk', .13, 74, c.currentTime + .17); } else if (kind === 'baa') { for (let i = 0; i < 4; i++) hit('honk', .1, 63 - i * .4, c.currentTime + i * .075); } else if (kind === 'crow') [76, 80, 85, 81].forEach((m, i) => hit('honk', .09, m, c.currentTime + [0, .13, .26, .5][i]));
+  else if (kind === 'straw') hiss(.05, 2600, 700, .4); else if (kind === 'sizzle') { hiss(.22, 5200, 900, 2.6); hiss(.09, 2400, 400, 3.4); } else if (kind === 'breath') hiss(.09, 900, 260, 2.6); else if (kind === 'step') hit('thud', .1, 74);
+  else if (kind === 'spark') hit('pluck', .15, P[0]); else if (kind === 'fly') hit('pluck', .025, P[k % P.length] + 12); else if (kind === 'pulse') [0, 2, 4].forEach(j => hit('bell', .07, P[(j + k) % P.length]));
   else if (kind === 'goose') { hit('honk', .3, 66); hit('honk', .3, 64, c.currentTime + .2); hiss(.14, 5200, 2600, .7); } else if (kind === 'honk') hit('honk', .3); else if (kind === 'peep') hit('bird', .1, 60 + k); else if (kind === 'thunder') { hit('thunder', .8); hit('thud', .5, 60); } else if (kind === 'tick') hit('pluck', .1, P[0]); else if (kind === 'lap') hiss(.06, 500, 1500, 2.6);
   else if (/^(stem|gild|pool)$/.test(kind)) hit('bell', .13, Math.min(up, 88)); else if (kind === 'depth') hit('bow', .16, P[2] - 5 * k);
   else if (/^(ice|flake)$/.test(kind)) hit('bell', .1, Math.min(up + 12, 93));
