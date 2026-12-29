@@ -21,7 +21,7 @@
 //     and if not the door's `fight.lose` is paid. Never past two fights a day.
 //
 // Pure: no DOM, no clock. The browser and bare node share this file.
-import { deterministicRoll, requirementStatus, fightsToday, fighters } from './state.js?v=24';
+import { deterministicRoll, requirementStatus, fightsToday, fighters } from './state.js?v=25';
 import { doorAllowed, doorFavoured } from './standing.js?v=2';
 
 const DOORS_URL = '../../content/doors-v1.json';
@@ -94,6 +94,9 @@ export function offerDoors(state, data, doors) {
   }
   // ...and is always on the board while they are lost.
   for (const [i] of urgent.entries()) pick(urgent, `urgent:${i}`);
+  // What a better ending opened is on the first board it can be on, not a matter of luck.
+  const opened = pool.filter(t => t.requires?.some(req => req.startsWith('chapter-best')));
+  if (opened.length && picked.length < count) pick(opened, 'opened');
   // H5: a Friendly family's work comes first.
   const favoured = pool.filter(t => doorFavoured(state, data.families, t));
   if (favoured.length && picked.length < count) pick(favoured, 'favoured');
