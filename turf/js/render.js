@@ -9,10 +9,10 @@ import { magOf, roundsLeft } from './ammo.js?v=3';
 import { incomingArrivals, incomingThreats } from './combat.js?v=24';
 import { drawStandee, footprint } from './standee.js?v=3';
 import { mstCut } from './mstcut.js?v=3';
-import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND } from './bodies.js?v=1';
-import { wreck, rim, pop, outline, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=2';
+import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND, FINE, sheetSrc } from './bodies.js?v=2';
+import { wreck, pop, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=3';
 import { MST_ART, MST_PROPS } from './mstart.js?v=1';
-import { paintSlab, dressing, WALL, DEPTH, RIM_BACK, RIM_FRONT } from './slab.js?v=1';
+import { blockSrc, dressing, WALL, DEPTH, RIM_BACK, RIM_FRONT } from './slab.js?v=2';
 
 export const TILE_W = 32, TILE_H = 16, UNIT_H = 18;
 // The real on-board sprite height (drawUnitSprite) — taller than the old
@@ -53,7 +53,10 @@ export const picturesIn = () => [...imageCache.values()].every(e => e.loaded || 
 // sheet (bodies.js), and 'mst' for everyone who does not.
 export const FIGURE_LOOKS = ['moving', 'mst', 'painted'];
 let figureLook = 'moving';
-const pixelLook = () => figureLook !== 'painted';
+// The cut is for looking at now. 58 pixels of a 276-pixel drawing is what made
+// everybody soft and faceless on a tablet (owner, v50: "not sharp and not good
+// looking"), so the game draws people and props at the size they were painted.
+const pixelLook = () => figureLook === 'mst';
 export function setFigureLook(v) { if (FIGURE_LOOKS.includes(v)) figureLook = v; }
 export function getFigureLook() { return figureLook; }
 // The figure's own pixel grid: how many pixels tall a standing body is.
@@ -126,20 +129,20 @@ function mstCutAt(entry, nh, cover = 0.5) {
 let lastRenderArgs = null;
 function getImage(src) {
   if (!src) return null;
-  const entry = getImageEntry(src);
+  const entry = getImageEntry(src, true);
   return entry.loaded ? entry.img : null;
 }
 // Full entry (image + real ink bounds), for drawUnitSprite's feet anchor —
 // see there for why the naive naturalHeight bottom is the wrong number to
 // anchor a character's feet to.
-function getImageEntry(src) {
+function getImageEntry(src, whole = false) {
   let entry = imageCache.get(src);
   if (!entry) {
     const img = new Image();
     entry = { img, loaded: false, inkBottom: null, inkTop: null };
     img.onload = () => {
       entry.loaded = true;
-      Object.assign(entry, scanInkBounds(img));
+      if (!whole) Object.assign(entry, scanInkBounds(img));
       if (lastRenderArgs) render(lastRenderArgs.canvas, lastRenderArgs.state, lastRenderArgs.layout, lastRenderArgs.anim);
     };
     img.src = src;
@@ -192,17 +195,8 @@ export function computeLayout(grid) {
   };
 }
 
-// The block, painted once per fight and kept on its layout.
-function slabFor(state, layout) {
-  if (layout.slab === undefined) {
-    layout.slab = null;
-    const made = paintSlab(layout.block, state.grid, layout), c = document.createElement('canvas');
-    c.width = made.w; c.height = made.h;
-    c.getContext('2d').putImageData(new ImageData(made.data, made.w, made.h), 0, 0);
-    layout.slab = c;
-  }
-  return layout.slab;
-}
+// The block this fight stands on, once it has arrived.
+const slabFor = layout => (layout.block ? getImage(blockSrc(layout.block)) : null);
 
 export function toScreen(layout, gx, gy) {
   return {
@@ -236,10 +230,10 @@ function pen(ctx) {
     ctx.lineTo(cx - w / 2, cy);
     ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = lw; ctx.stroke(); }
+    if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = lw * THIN; ctx.stroke(); }
   };
   const line = (x0, y0, x1, y1, c, dash, lw = 1) => {
-    ctx.strokeStyle = c; ctx.lineWidth = lw;
+    ctx.strokeStyle = c; ctx.lineWidth = lw * THIN;
     ctx.setLineDash(dash || []);
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
     ctx.setLineDash([]);
@@ -250,6 +244,10 @@ function pen(ctx) {
   // everything procedural, but a real sprite has no procedural equivalent.
   return { p, diamond, line, disc, ctx };
 }
+
+// Every mark on the street was weighed for chunky pixels; over a finer picture
+// the same widths shout (v50).
+const THIN = 0.62;
 
 // Hazards, drawn into the floor rather than as depth-sorted objects: they ARE
 // the tile, not something standing on it, so a unit must read as being IN the
@@ -266,7 +264,7 @@ const HAZ = {
   // band as "an enemy is going to hit this tile." Those two must never be
   // confusable — one is a standing property of the board, the other is a
   // promise about the next turn.
-  fire: { fill: 'rgba(178,52,26,0.34)', edge: 'rgba(228,96,44,0.9)' },
+  fire: { fill: 'rgba(120,34,14,0.30)', edge: 'rgba(228,96,44,0.9)' },
   glass: { fill: 'rgba(150,180,196,0.16)', edge: 'rgba(190,220,235,0.55)' },
   stairwell: { fill: 'rgba(4,5,7,0.86)', edge: 'rgba(120,128,140,0.8)' },
 };
@@ -480,10 +478,8 @@ function drawProp(g, layout, gx, gy, tall, art, stage = null) {
   const targetH = PROP_H[art] || (tall ? 26 : 18);
   // v48: `figureLook !== 'mst'` here left every prop uncut from the day the
   // moving look became the default, a soft photograph beside pixel people.
-  const cut = !pixelLook() && !stage ? null
-    : authoredFor(`${art}.png`, MST_PROPS) || mstCutAt(entry, Math.max(6, Math.round(targetH * MST_DENSITY)), 0.28);
-  if (stage && cut) { drawWreck(g, cut, x, y, targetH, tileSeed(gx, gy), stage); return; }
-  if (stage === 'debris') return;
+  const cut = pixelLook() ? authoredFor(`${art}.png`, MST_PROPS) || mstCutAt(entry, Math.max(6, Math.round(targetH * MST_DENSITY)), 0.28) : null;
+  if (stage) { drawWreck(g, entry, x, y, targetH, tileSeed(gx, gy), stage); return; }
   const e = cut || entry;
   const { img, inkTop, inkBottom, inkLeft, inkRight } = e;
   const scale = targetH / (inkBottom - inkTop + 1);
@@ -503,6 +499,9 @@ function drawProp(g, layout, gx, gy, tall, art, stage = null) {
   g.ctx.imageSmoothingEnabled = smooth;
 }
 
+// How many of a prop's own pixels make the half board unit street.js breaks things in.
+const fineOf = (e, targetH) => Math.max(1, Math.round((e.inkBottom - e.inkTop + 1) / (targetH * 2)));
+
 // A battered piece, on the same grid and the same ground line as the whole one.
 function drawWreck(g, cut, x, y, targetH, seed, stage) {
   cut.wrecks = cut.wrecks || new Map();
@@ -512,17 +511,15 @@ function drawWreck(g, cut, x, y, targetH, seed, stage) {
     const { img } = cut, c = document.createElement('canvas');
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     const cx = c.getContext('2d'); cx.drawImage(img, 0, 0);
-    const made = wreck(cx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, cut.inkBottom, seed, stage);
+    const made = wreck(cx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, cut.inkBottom, seed, stage, fineOf(cut, targetH));
     c.width = made.w; c.height = made.h;
     c.getContext('2d').putImageData(new ImageData(made.data, made.w, made.h), 0, 0);
     w = { img: c, ...made };
     cut.wrecks.set(id, w);
   }
-  const scale = targetH / (cut.inkBottom - cut.inkTop + 1), smooth = g.ctx.imageSmoothingEnabled;
+  const scale = targetH / (cut.inkBottom - cut.inkTop + 1), spill = SPILL * fineOf(cut, targetH);
   if (stage !== 'debris') g.diamond(x, y, TILE_W * 0.66, TILE_H * 0.66, 'rgba(0,0,0,0.3)', null);
-  g.ctx.imageSmoothingEnabled = false;
-  g.ctx.drawImage(w.img, x - ((cut.inkLeft + cut.inkRight + 1) / 2 + SPILL) * scale, y - cut.inkBottom * scale, w.w * scale, w.h * scale);
-  g.ctx.imageSmoothingEnabled = smooth;
+  g.ctx.drawImage(w.img, x - ((cut.inkLeft + cut.inkRight + 1) / 2 + spill) * scale, y - cut.inkBottom * scale, w.w * scale, w.h * scale);
 }
 
 // WHICH PROP STANDS WHERE, settled once per fight. It used to be worked out
@@ -602,7 +599,7 @@ function drawUnit(g, layout, unit, isSelected, anim) {
     // with the fall (the body lying along the floor) and fades in the air.
     const fp = footprint(TILE_W * 0.5, SPRITE_H, post.yaw, post.pitch, post.hop, 0);
     const sw = Math.max(TILE_W * 0.46, fp.w), sh = Math.max(TILE_H * 0.36, fp.h);
-    g.ctx.fillStyle = `rgba(6,7,10,${0.55 - air * 0.2})`;
+    g.ctx.fillStyle = `rgba(6,7,10,${0.42 - air * 0.16})`;
     g.ctx.beginPath(); g.ctx.ellipse(x, y, sw / 2, sh / 2, 0, 0, Math.PI * 2); g.ctx.fill();
   } else {
     g.diamond(x, y, TILE_W * 0.4, TILE_H * 0.35, 'rgba(0,0,0,0.35)', null);
@@ -615,15 +612,15 @@ function drawUnit(g, layout, unit, isSelected, anim) {
   // above it. Same two house colours as everywhere else in this game.
   const factionColor = unit.faction === 'player' ? PAL.PLAYER
     : unit.faction === 'objective' ? PAL.OBJECTIVE_EDGE : PAL.ENEMY;
-  g.diamond(x, y, TILE_W * 0.52, TILE_H * 0.46, null, factionColor, 1.5);
+  g.diamond(x, y, TILE_W * 0.56, TILE_H * 0.56, null, factionColor, 1);
 
   // The animator answers with the current frame of whatever clip this unit is
   // playing, or null for the twelve characters that have no frame set yet —
   // those keep the single static plate they already had.
   const frame = anim ? anim.spriteFor(unit) : null;
   if (frame && frame.body) {
-    const sheet = getImageEntry(`art-src/sprites/bodies/${frame.body}.png`);
-    if (sheet.loaded) { drawBody(g, litSheet(sheet, unit.faction), frame, x, feetY - (off && off.lift || 0), anim.flashFor(unit)); return drawPlate(g, unit, anim, x, feetY - SPRITE_H); }
+    const sheet = getImageEntry(sheetSrc(frame.body), true);
+    if (sheet.loaded) { drawBody(g, sheet, frame, x, feetY - (off && off.lift || 0), anim.flashFor(unit)); return drawPlate(g, unit, anim, x, feetY - SPRITE_H); }
   }
   const src = frame && !frame.body ? frame.src : unit.sprite;
   let entry = src ? getImageEntry(src) : null;
@@ -758,37 +755,18 @@ function drawPlate(g, unit, anim, x, topY) {
     }
   }
 }
-// The sheet with its side's light round every drawing (street.js's rim).
-const RIM = { player: [150, 214, 240, 150], enemy: [240, 146, 104, 150] };
-function litSheet(sheet, faction) {
-  const colour = RIM[faction];
-  if (!colour) return sheet;
-  sheet.lit = sheet.lit || {};
-  if (sheet.lit[faction]) return sheet.lit[faction];
-  const c = document.createElement('canvas');
-  c.width = sheet.img.naturalWidth; c.height = sheet.img.naturalHeight;
-  const cx = c.getContext('2d'); cx.drawImage(sheet.img, 0, 0);
-  const d = cx.getImageData(0, 0, c.width, c.height);
-  pop(d.data);
-  outline(d.data, c.width, c.height, CELL_W, CELL_H);
-  rim(d.data, c.width, c.height, CELL_W, CELL_H, colour);
-  cx.putImageData(d, 0, 0);
-  return (sheet.lit[faction] = { img: c });
-}
-
 // One drawing of an animated fighter, set down by its feet on the board's real
 // pixels: a sprite resting between two pixels shimmers as it walks.
 function drawBody(g, sheet, frame, x, feetY, flash) {
   const c = g.ctx, s = SPRITE_H / STAND, snap = v => Math.round(v * SUPERSAMPLE) / SUPERSAMPLE;
   const sx = frame.col * CELL_W, sy = frame.row * CELL_H, top = FOOT_Y - Math.round(STAND * 0.45);
-  const paint = () => {
-    if (!frame.low) { c.drawImage(sheet.img, sx, sy, CELL_W, CELL_H, -FOOT_X * s, -FOOT_Y * s, CELL_W * s, CELL_H * s); return; }
-    // The breath: everything above the belt one pixel lower, over the legs.
-    c.drawImage(sheet.img, sx, sy + top, CELL_W, CELL_H - top, -FOOT_X * s, (top - FOOT_Y) * s, CELL_W * s, (CELL_H - top) * s);
-    c.drawImage(sheet.img, sx, sy, CELL_W, top, -FOOT_X * s, (1 - FOOT_Y) * s, CELL_W * s, top * s);
+  const F = FINE, paint = () => {
+    if (!frame.low) { c.drawImage(sheet.img, sx * F, sy * F, CELL_W * F, CELL_H * F, -FOOT_X * s, -FOOT_Y * s, CELL_W * s, CELL_H * s); return; }
+    // The breath: everything above the belt a hair lower, over the legs.
+    c.drawImage(sheet.img, sx * F, (sy + top) * F, CELL_W * F, (CELL_H - top) * F, -FOOT_X * s, (top - FOOT_Y) * s, CELL_W * s, (CELL_H - top) * s);
+    c.drawImage(sheet.img, sx * F, sy * F, CELL_W * F, top * F, -FOOT_X * s, (0.6 - FOOT_Y) * s, CELL_W * s, top * s);
   };
   c.save();
-  c.imageSmoothingEnabled = false;
   c.translate(snap(x), snap(feetY));
   if (frame.mirror) c.scale(-1, 1);
   paint();
@@ -1208,9 +1186,10 @@ function drawCursor(g, layout, state) {
 // CSS magnifies that back up ~3x on a phone. The detail is thrown away once
 // and the loss is then enlarged — which is what "very pixelated" was.
 // Supersampling keeps the art's own resolution instead of discarding it.
-// v46: 4, so one figure pixel (half a board pixel) is exactly two real ones.
-// At 3 it was one and a half, and every sprite had uneven pixels.
-export const SUPERSAMPLE = 4;
+// v50: 8 on a tablet or a desktop, so a person is 232 real pixels tall there,
+// about what they were painted at. A phone cannot show that and gets 6.
+const fine = () => (typeof screen === 'undefined' ? true : Math.min(screen.width, screen.height) * (globalThis.devicePixelRatio || 1) >= 1300 || Math.min(screen.width, screen.height) >= 700);
+export const SUPERSAMPLE = fine() ? 8 : 6;
 
 export function render(canvas, state, layout, anim = null) {
   lastRenderArgs = { canvas, state, layout, anim };
@@ -1226,8 +1205,8 @@ export function render(canvas, state, layout, anim = null) {
   ctx.imageSmoothingQuality = 'high';
   const g = pen(ctx);
   ctx.clearRect(0, 0, layout.width, layout.height);
-  const slab = slabFor(state, layout);
-  if (slab) { ctx.imageSmoothingEnabled = false; ctx.drawImage(slab, 0, 0, layout.width, layout.height); ctx.imageSmoothingEnabled = true; }
+  const slab = slabFor(layout);
+  if (slab) ctx.drawImage(slab, 0, 0, layout.width, layout.height);
   // What is being weighed, not what is: the plan the player is looking at,
   // its ghost, and the rivals' answer to it (input.js, state.plan).
   const plan = state.turn === 'player' ? state.plan : null, view = afterPlan(state, plan);
@@ -1283,15 +1262,17 @@ export function render(canvas, state, layout, anim = null) {
   if (anim) for (const f of anim.floaters()) drawFloater(g, layout, f);
 }
 
-// What a blow throws off, on the figures' own pixel grid: flat, hard-edged and
-// gone in a few frames. A burst is a drawn thing here, not a particle system.
-const FX_PX = SPRITE_H / MST_H;
-const FX = {
-  spark: ['..w..', '.wyw.', 'wyyyw', '.wyw.', '..w..'],
-  burst: ['w....w....w', '.w...w...w.', '..wy.w.yw..', '...yyyyy...', '...yyoyy...', 'wwwyoooywww', '...yyoyy...', '...yyyyy...', '..wy.w.yw..', '.w...w...w.', 'w....w....w'],
-  muzzle: ['......w....', '..yyyyw....', 'wwyyyyyyyww', '..yyyyw....', '......w....'],
-};
-const FX_INK = { w: '#fffbe8', y: '#ffd27a', o: '#ff8a3c' };
+// What a blow throws off: a drawn star, hard-edged and gone in a few frames.
+// A burst is a shape here, not a particle system. Points are [angle, reach].
+const SPIKES = [1, 0.42, 0.74, 0.36, 0.92, 0.4, 0.66, 0.34, 1.05, 0.44, 0.78, 0.38, 0.88, 0.4, 0.7, 0.36];
+function star(c, x, y, r, inks, turn = 0, wide = 1) {
+  inks.forEach((ink, k) => {
+    const q = r * [1.16, 1, 0.66, 0.34][k]; c.fillStyle = ink; c.beginPath();
+    SPIKES.forEach((d, i) => { const a = turn + i / SPIKES.length * Math.PI * 2; c.lineTo(x + Math.cos(a) * q * d * wide, y + Math.sin(a) * q * d); });
+    c.closePath(); c.fill();
+  });
+}
+const FX_INKS = [PAL.INK, '#f08a34', '#ffd27a', '#fffbe8'];
 // Bits of the thing that broke, thrown out and down. They land and stay down.
 function drawChunks(g, layout, f, state) {
   const { x, y } = toScreen(layout, f.gx, f.gy), p = streetOf(state).get(`${f.gx},${f.gy}`);
@@ -1301,8 +1282,9 @@ function drawChunks(g, layout, f, state) {
     const a = rnd() * Math.PI * 2, d = 8 + rnd() * 16, up = 10 + rnd() * 16, s = rnd() < 0.4 ? 2 : 1.5, land = Math.min(1, f.k * (1.1 + rnd() * 0.5));
     if (f.k > 0.75 && i % 2) continue;
     const cx = x + Math.cos(a) * d * land, cy = y + Math.sin(a) * d * 0.5 * land - 6 * (1 - land) - up * 4 * land * (1 - land);
-    g.ctx.fillStyle = PAL.INK; g.ctx.fillRect(Math.round(cx * 2) / 2 - 0.5, Math.round(cy * 2) / 2 - 0.5, s + 1, s + 1);
-    g.ctx.fillStyle = inks[i % inks.length]; g.ctx.fillRect(Math.round(cx * 2) / 2, Math.round(cy * 2) / 2, s, s);
+    g.ctx.save(); g.ctx.translate(cx, cy); g.ctx.rotate(a * 3 + land * 5);
+    g.ctx.fillStyle = PAL.INK; g.ctx.fillRect(-s * 0.8 - 0.3, -s * 0.5 - 0.3, s * 1.6 + 0.6, s + 0.6);
+    g.ctx.fillStyle = inks[i % inks.length]; g.ctx.fillRect(-s * 0.8, -s * 0.5, s * 1.6, s); g.ctx.restore();
   }
 }
 function chunkInks(entry) {
@@ -1326,15 +1308,13 @@ function drawShove(g, layout, shove, ink) {
     const mid = { x: (a.x + end.x) / 2, y: (a.y + end.y) / 2 - (shove.thrown ? 26 : 0) };
     const ux = end.x - mid.x, uy = end.y - mid.y, l = Math.hypot(ux, uy) || 1, dx = ux / l, dy = uy / l;
     for (const [col, lw] of [[PAL.INK, 4.5], [ink, 2]]) {
-      c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.strokeStyle = col; c.lineWidth = lw * THIN; c.lineCap = 'round'; c.lineJoin = 'round';
       c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(mid.x, mid.y, end.x, end.y); c.stroke();
       c.beginPath(); c.moveTo(end.x - dx * 6 - dy * 4, end.y - dy * 6 + dx * 4); c.lineTo(end.x, end.y); c.lineTo(end.x - dx * 6 + dy * 4, end.y - dy * 6 - dx * 4); c.stroke();
     }
     c.lineCap = 'butt'; c.lineJoin = 'miter';
   }
-  if (hit) FX.burst.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch !== '.') { c.fillStyle = ch === 'w' ? '#fffbe8' : ink; c.fillRect(end.x + (x - 5.5), end.y + (y - 5), 1, 1); }
-  }));
+  if (hit) star(c, end.x, end.y, 7, [PAL.INK, ink, '#fffbe8']);
 }
 // ── the plan ───────────────────────────────────────────────────────
 function afterPlan(state, plan) {
@@ -1347,7 +1327,7 @@ function drawPlanPath(g, layout, state, plan) {
   if (!plan.path || plan.path.length < 2) return;
   const c = g.ctx, pts = plan.path.map(t => toScreen(layout, t.x, t.y)), end = pts[pts.length - 1];
   for (const [col, lw] of [[PAL.INK, 5], ['#fff4cf', 2.5]]) {
-    c.strokeStyle = col; c.lineWidth = lw; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.strokeStyle = col; c.lineWidth = lw * THIN; c.lineJoin = 'round'; c.lineCap = 'round';
     c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.stroke();
   }
   c.lineCap = 'butt'; c.lineJoin = 'miter';
@@ -1368,24 +1348,19 @@ function drawEffect(g, layout, f, state) {
   if (f.kind === 'chunks') return drawChunks(g, layout, f, state);
   const at = toScreen(layout, f.gx, f.gy), c = g.ctx;
   if (f.kind === 'dust') {
-    const n = f.k < 0.5 ? 2 : 1;
-    c.fillStyle = f.k < 0.5 ? '#b9ab98' : '#8d8274';
-    for (const [dx, dy] of [[-5, 0], [4, 1], [-1, -1], [7, -1], [-8, 1]]) {
-      c.fillRect(Math.round((at.x + dx * (0.5 + f.k * 0.9)) * 2) / 2, Math.round((at.y - 2 + dy - f.k * 4) * 2) / 2, n, n);
+    c.fillStyle = `rgba(150,142,132,${0.5 * (1 - f.k)})`;
+    for (const [dx, dy, r] of [[-5, 0, 2.2], [4, 1, 2.6], [-1, -1, 1.8], [7, -1, 1.6], [-8, 1, 1.5]]) {
+      c.beginPath(); c.ellipse(at.x + dx * (0.5 + f.k * 0.9), at.y - 1 + dy - f.k * 4, r * (0.6 + f.k), r * (0.45 + f.k * 0.7), 0, 0, Math.PI * 2); c.fill();
     }
     return;
   }
-  const art = FX[f.kind];
-  if (!art) return;
+  const size = { spark: 6, burst: 12, muzzle: 8 }[f.kind];
+  if (!size) return;
   // Two sizes, never a smooth zoom: it is drawn big, then it is breaking up.
-  const grow = f.kind === 'muzzle' ? 1 : f.k < 0.35 ? 2 : 3, px = FX_PX * grow;
-  const cx = at.x + (f.kind === 'muzzle' ? f.dir * 13 : 0), cy = at.y - SPRITE_H * 0.55;
-  const w = art[0].length, h = art.length;
-  art.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch === '.' || (f.k > 0.5 && (x + y) % 2) || (f.k > 0.35 && ch === 'o')) return;
-    c.fillStyle = FX_INK[ch];
-    c.fillRect(Math.round((cx + (f.dir < 0 ? w - 1 - x - w / 2 : x - w / 2) * px) * 2) / 2, Math.round((cy + (y - h / 2) * px) * 2) / 2, px, px);
-  }));
+  const cx = at.x + (f.kind === 'muzzle' ? f.dir * 14 : 0), cy = at.y - SPRITE_H * 0.55, late = f.k > 0.4;
+  c.save(); c.globalAlpha = late ? 1 - (f.k - 0.4) / 0.6 : 1;
+  star(c, cx, cy, size * (late ? 1.25 : 1), late ? FX_INKS.slice(0, 3) : FX_INKS, late ? 0.3 : 0, f.kind === 'muzzle' ? 1.5 : 1);
+  c.restore();
 }
 
 // A hit's damage, rising and fading off the tile it landed on. Colour carries

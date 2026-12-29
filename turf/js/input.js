@@ -4,7 +4,7 @@
 // cursor. They all end in `state.plan`, and only `commit` ever gives an order.
 //
 // The four cards are the four face buttons: strike, two skills, done.
-import { screenToGrid, toScreen, TILE_W, SPRITE_H } from './render.js?v=34';
+import { screenToGrid, toScreen, TILE_W, SPRITE_H } from './render.js?v=35';
 import {
   selectUnit, moveUnit, attackFrom, movableTiles, attackableTargets, canUnitAct, endPlayerTurn, endUnitTurn,
   getUnit, useAbility, previewAttack, previewAbility, previewCommand, reloadUnit, firingOptions,

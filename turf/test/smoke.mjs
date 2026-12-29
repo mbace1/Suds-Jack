@@ -24,12 +24,12 @@ import {
 import { abilitiesFor, abilityTargets, canAfford, whyNot, findAbility, weaponSuits, isFlanked } from '../js/abilities.js';
 import { autoTurn } from '../js/autoplay.js';
 import { magOf, needsReload, roundsLeft } from '../js/ammo.js';
-import { PX } from '../js/slab.js';
 import { SPRITE_H, TILE_W, computeLayout, toScreen, FULL_PROPS, PARTIAL_PROPS, PROP_H, RARE_PROPS } from '../js/render.js';
 import { incomingThreats, previewAbility } from '../js/combat.js';
 import { shovePath } from '../js/grid.js';
 import { wreck, STAGES } from '../js/street.js';
-import { paintSlab, themeOf, dressing } from '../js/slab.js';
+import { dressing, blockSrc } from '../js/slab.js';
+import { FINE, CELL_W, CELL_H, STAND, NAMES as BODY_NAMES, BODY_SHEETS, STAND_INS, castBodies, sheetSrc } from '../js/bodies.js';
 import { postureFor, nearestFoe, facingFor, createAnimator } from '../js/anim.js';
 import { createPlaylog, summarise, reportLines, reportText } from '../js/playlog.js';
 import { tierFor, addTrauma, decayTrauma, shakeAt, punchAt, layersFor,
@@ -1206,26 +1206,38 @@ check('the enemy brain never targets an objective', () => {
   }
 });
 
-// ── the block each fight stands on (v49) ─────────────────────
-// The photographs are gone: the ground is painted from the board's own grid
-// (js/slab.js), so it cannot disagree with it the way a plate could.
-const box = (cols, rows) => computeLayout({ cols, rows });
-check('every fight has a street of its own, and it is painted under every tile', () => {
-  const seen = new Set();
+// ── the block each fight stands on (v50) ─────────────────────
+// A render from the board's own camera (tools/city/build.py), which writes down
+// the frame it used. If the layout or a grid moves and nobody renders again, the
+// paving slides out from under the tiles; that is what this holds.
+const webpSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); assert.equal(b.toString('latin1', 8, 16), 'WEBPVP8X', f); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1]; };
+check('every fight has a street of its own, rendered for exactly this grid', () => {
+  const book = readJson('../art-src/backgrounds/city/city.json'), seen = new Set();
   for (const enc of ENCOUNTERS) {
-    const [cols, rows] = [enc.grid.cols, enc.grid.rows], L = box(cols, rows), a = paintSlab(enc.id, { cols, rows }, L, 7);
-    assert.equal(a.w, Math.round(L.width * PX)); assert.equal(a.h, Math.round(L.height * PX));
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const p = toScreen(L, x, y), i = (Math.round(p.y * PX) * a.w + Math.round(p.x * PX)) * 4;
-      assert.equal(a.data[i + 3], 255, `${enc.id}: no ground under ${x},${y}`);
-    }
-    // Sky in the corners: a block that fills its own box is a backdrop again.
-    assert.equal(a.data[(a.w * (a.h - 1)) * 4 + 3], 0, `${enc.id} fills its own corner`);
-    const b = paintSlab(enc.id, { cols, rows }, L, 7);
-    assert.ok(Buffer.compare(Buffer.from(a.data.buffer), Buffer.from(b.data.buffer)) === 0, `${enc.id} is not the same street twice`);
-    seen.add(JSON.stringify(themeOf(enc.id)));
+    const { cols, rows } = enc.grid, L = computeLayout({ cols, rows });
+    assert.deepEqual(book[enc.id], { cols, rows, w: L.width, h: L.height, ox: L.originX, oy: L.originY }, `${enc.id}: render it again (tools/city/build.py)`);
+    const [w, h] = webpSize(blockSrc(enc.id));
+    assert.equal(w / L.width, h / L.height, `${enc.id} is stretched`);
+    assert.ok(w / L.width >= 6, `${enc.id} is only ${w / L.width} pixels to the unit: soft on a tablet`);
+    seen.add(fs.statSync(path.join(ROOT, blockSrc(enc.id))).size);
   }
   assert.equal(seen.size, ENCOUNTERS.length, 'two fights share one street');
+});
+// Owner, on v49: "characters are not sharp and not good looking". They were
+// drawn 276 pixels tall and shipped at 58.
+check('a person ships at the size they were drawn, near enough', () => {
+  assert.ok(STAND * FINE >= 220, `${STAND * FINE}px`);
+  for (const id of BODY_SHEETS) assert.deepEqual(webpSize(sheetSrc(id)), [CELL_W * FINE * BODY_NAMES.length, CELL_H * FINE * 2], id);
+});
+check('nobody in a fight looks like somebody else in it', () => {
+  for (const enc of ENCOUNTERS) {
+    const ids = [...enc.playerSpawns.map(s => s.unit), ...enc.enemySpawns.map(s => s.enemy), ...(enc.reinforcements || []).map(s => s.enemy)];
+    const got = [...castBodies(ids.map((defId, i) => ({ uid: `u${i}`, defId })), enc).values()];
+    assert.equal(got.length, ids.length, `${enc.id}: somebody has no drawings`);
+    const twice = got.filter((b, i) => got.indexOf(b) !== i && !BODY_SHEETS.has(ids[i]));
+    assert.deepEqual(twice, [], `${enc.id}: ${twice} again`);
+  }
+  for (const pool of Object.values(STAND_INS)) for (const b of pool) assert.ok(BODY_SHEETS.has(b) && fs.existsSync(path.join(ROOT, `art-src/sprites/heads/${b.replace('_', '-')}-head.png`)), b);
 });
 check('nothing dressing the block stands on a tile of the fight', () => {
   for (const enc of ENCOUNTERS) for (const d of dressing(enc.id, enc.grid.cols, enc.grid.rows))
@@ -2608,19 +2620,11 @@ check('a fight opens with everybody facing the person nearest to fight', () => {
 // Owner, on the first drawn walks: "No bounce". The crown of the head may not
 // travel while somebody walks; tools/clips/pack.py holds it when it cuts them.
 check('nobody bounces: every walking head stays level', () => {
-  const dir = new URL('../art-src/sprites/bodies/', import.meta.url), CW = 128, CH = 104;
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.png'));
-  assert.ok(files.length >= 26);
-  for (const f of files) {
-    const { data, w } = readPng(fileURLToPath(new URL(f, dir)));
-    for (const row of [0, 1]) {
-      const tops = [1, 2, 3, 4].map(c => {
-        for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) if (data[((row * CH + y) * w + c * CW + x) * 4 + 3] > 40) return y;
-        return CH;
-      });
-      assert.ok(Math.max(...tops) - Math.min(...tops) <= 1, `${f} ${row ? 'back' : 'front'}: head at rows ${tops}`);
-    }
-  }
+  // Measured by the packer off the finished sheet, in cell units.
+  const book = readJson('../art-src/sprites/bodies/heads.json');
+  assert.deepEqual(Object.keys(book).sort(), [...BODY_SHEETS].sort());
+  for (const [id, rows] of Object.entries(book)) rows.forEach((tops, back) =>
+    assert.ok(Math.max(...tops) - Math.min(...tops) <= 1, `${id} ${back ? 'back' : 'front'}: head at rows ${tops}`));
 });
 
 // ── v48: the street breaks ──────────────────────────────────────────
@@ -2717,6 +2721,9 @@ check('broken cover is made of the piece itself, and gets smaller each time', ()
   const ink = d => { let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 127) n++; return n; };
   const whole = ink(data), sizes = STAGES.map(s => ink(wreck(data, w, h, foot, 7, s).data));
   assert.ok(whole * 1.02 > sizes[0] && sizes[0] > sizes[1] && sizes[1] > sizes[2] && sizes[2] > 40, `${whole} -> ${sizes}`);
+  // Finely painted props break in the same sized pieces: more pixels, the same picture.
+  const bits = f => ink(wreck(data, w, h, foot, 7, 'debris', f).data);
+  assert.ok(bits(4) > bits(1) * 6, `${bits(1)} -> ${bits(4)}`);
   assert.deepEqual(wreck(data, w, h, foot, 7, 'rubble').data, wreck(data, w, h, foot, 7, 'rubble').data, 'the same piece breaks the same way');
 });
 

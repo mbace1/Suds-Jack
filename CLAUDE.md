@@ -1114,9 +1114,15 @@ grammar and not a game whose verbs are a swing, a bottle and a shopping trolley.
 four steps: `turf/COMPLETE_PLAN.md` top.** Step one is the picture, the screen, the camera
 and the pad; no rule of a fight moved and `balance.mjs` reads the same. What it retires
 below: the photographs (v32/v33, `plates.js`, `platecut.js`, `flattenImage`), the zoom
-control and FIT (v34), the target list and the look switch. **`js/slab.js` paints the ground
-off the board's own grid**, one theme an encounter id, pure RGBA; the caller must set
-`layout.block`. **Nothing goes on the press that shows it**: `input.js` puts a plan on
+control and FIT (v34), the target list and the look switch. **The ground is a RENDER
+(v50)**: `tools/city/build.py` (Blender's `bpy` from pip, headless, about four minutes a
+block) builds each block in 3D and shoots it from the board's exact camera, reading the
+frame out of `js/slab.js`; change a grid or those numbers and it must be run again, which
+a gate checks through `city.json`. **People ship at the size they were drawn** (`FINE` 4,
+232 of their 276 pixels): v45-v49 kept 58, chosen off a 1x contact sheet, and the owner
+called it on a tablet: *"not sharp and not good looking"*. Judge art at the size it ships.
+The code-painted teal and violet blocks of v49 got *"awful"*: muted ground, people brightest.
+`mstcut.js` is only the `mst` look now. The caller must set `layout.block`. **Nothing goes on the press that shows it**: `input.js` puts a plan on
 `state.plan` (a `previewCommand` dry run) and board, strip, portraits and camera all read
 that one object; hovering never moves the camera. A strike already on from where
 you stand does not step. `camera.js` has two seats, close and wide, and goes wide by itself
@@ -2986,7 +2992,7 @@ turf/           # TURF — grid tactics, past Milestone 1. Read GDD.md first
     mstcut.js   # the MST cut: pixel grid, hard outline, flat bands; mstProblems — pure
     mstart.js   # plate -> hand-authored pixel sprite; listed ones replace the cut
     street.js   # broken cover cut from a prop's own pixels, the rim light, fire, stairs and glass
-    slab.js     # the block each fight stands on, painted from the board's grid — pure
+    slab.js     # the frame of each fight's rendered block, and what dresses it
     battlepad.js# the DualSense in a fight: sticks as sticks, L2 held, Options short
     impact.js   # what a blow FEELS like: tier by SHARE of maxHp, trauma, punch, hitstop, SFX layers — pure
     main.js     # boot, HUD, the enemy-phase pacing loop — the only DOM-touching file

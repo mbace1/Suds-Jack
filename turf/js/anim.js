@@ -28,7 +28,7 @@
 // only the clock that drives it.
 import { KILL, TIERS, tierFor, addTrauma, decayTrauma, shakeAt, punchAt, PUNCH_MS } from './impact.js?v=2';
 import { walkPath, walkMs, alongPath, legsOf, SHOVE_MS, SETTLE } from './stage.js?v=1';
-import { frameAt, clipMs, CONTACT_MS } from './bodies.js?v=1';
+import { frameAt, clipMs, CONTACT_MS } from './bodies.js?v=2';
 
 const CAST_DIR = 'art-src/sprites/cast/';
 

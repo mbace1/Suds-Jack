@@ -18,6 +18,34 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v50 — sharp people, a real street
+
+Owner, on v49: *"The colorful levels look awful and the characters are not
+sharp and not good looking"*. Both were right, and both were ours.
+
+- **People and props are drawn at the size they were painted.** Every drawing is
+  about 276 pixels tall; the packer kept 58 and the board blew that up again, so
+  on a tablet a face was a smudge. The sheets now keep 232 (`FINE` in
+  `js/bodies.js`), props come straight from their paintings, and the board's own
+  store is 8 pixels to the unit on a tablet (6 on a phone). The pixel re-cut
+  (`mstcut.js`) is off; it is still there under the `mst` look.
+- **The streets are rendered, not painted in code.** `tools/city/build.py` builds
+  each block in 3D (Blender, headless) and photographs it from the board's exact
+  camera, so the paving lies on the tiles by construction: wet asphalt, cobbles,
+  lit windows, a street lamp where the game stands one, inked at the edges like
+  the people. Muted, so the people are the brightest thing on it. The teal, the
+  red and the violet are gone, from the menus as well.
+- Fire, broken glass, impact stars and dust are drawn smooth to match.
+- The six stock fighters (Blade, Niner, Wrench, Blunt, Shooter, Close) were one
+  man with six weapons. They now wear people who are drawn and move, nobody
+  twice in a fight. Looks only.
+- The coloured light round each body is gone. The ring at the feet says whose
+  side somebody is on.
+- No rule of a fight moved.
+
+**Kept from it:** v45 measured the pixel grid against a contact sheet at 1x and
+picked 58. Nobody looked at it on the screen it ships to, five times larger.
+
 ## v49 — TURF 2.0, step one: the new look
 
 Owner, 2026-12-28: *"closer to Metal Slug tactics visually and closer to

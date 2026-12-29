@@ -4,7 +4,7 @@
 > game in this folder; the old look lives in git. Four steps, each played before
 > the next one starts:
 >
-> 1. **One finished-looking fight** (v49, done): block of city, new screen,
+> 1. **One finished-looking fight** (v49, repainted in v50 after the owner's look at it): block of city, new screen,
 >    camera, DualSense.
 > 2. **One full night**: a map that forks, about half an hour, scars, and a
 >    second fall that is final.

@@ -8,11 +8,11 @@ import {
   skillOffer, learnSkill, incomingArrivals, pendingArrivals, incomingThreats,
   endPlayerTurn, awardXp, xpToNext, applyTrinkets,
 } from './combat.js?v=24';
-import { computeLayout, render, toScreen, picturesIn, SUPERSAMPLE, SPRITE_H } from './render.js?v=34';
-import { createCamera } from './camera.js?v=6';
-import { createInputHandler } from './input.js?v=26';
-import { createAnimator } from './anim.js?v=14';
-import { BODY_SHEETS } from './bodies.js?v=1';
+import { computeLayout, render, toScreen, picturesIn, SUPERSAMPLE, SPRITE_H } from './render.js?v=35';
+import { createCamera } from './camera.js?v=7';
+import { createInputHandler } from './input.js?v=27';
+import { createAnimator } from './anim.js?v=15';
+import { castBodies } from './bodies.js?v=2';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
 import { weaponSuits } from './abilities.js?v=6';
@@ -37,7 +37,7 @@ const levelUpsEl = $('levelUps');
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v49';
+const VERSION = 'v50';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 let DATA = null, state = null, layout = null, input = null, camera = null, enemyPhaseRunning = false;
@@ -58,8 +58,17 @@ hubEmitter().then(emit => { if (emit) play.setEmitter(emit); }).catch(() => {});
 const REDUCED = typeof matchMedia === 'function'
   && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Who everybody looks like in this fight. A new fight is a new grid object.
+let cast = null, castFor = null;
+function bodyOf(u) {
+  if (!state) return null;
+  if (castFor !== state.grid) { castFor = state.grid; cast = new Map(); }
+  if (!cast.has(u.uid)) castBodies(state.units, DATA.encounters.find(e => e.id === state.encounterId), cast);
+  return cast.get(u.uid) || null;
+}
+const headOf = u => (bodyOf(u) ? `art-src/sprites/heads/${bodyOf(u).replace('_', '-')}-head.png` : u.portrait);
 const anim = createAnimator({
-  bodyOf: u => (BODY_SHEETS.has(u.defId) ? u.defId : null),
+  bodyOf,
   reduced: REDUCED,
   onFrame: () => {
     if (state && layout) render(canvas, state, layout, anim);
@@ -640,7 +649,7 @@ function renderSquad(mine) {
     b.className = 'chip unitBtn' + (up ? '' : ' dead') + (state.selected === u.uid ? ' selected' : '') + (up && !canUnitAct(u) ? ' done' : '');
     b.dataset.control = `unit-${u.uid}`; b.disabled = !up || !mine;
     b.setAttribute('aria-label', `${u.name}, ${Math.max(0, u.hp)} of ${u.maxHp} health${t ? `, ${t.total} coming${t.lethal ? ', enough to put them down' : ''}` : ''}`);
-    b.innerHTML = `${u.portrait ? `<img class="portrait" src="${u.portrait}" alt="">` : '<span class="portrait"></span>'}<span class="nm">${u.name}</span>`
+    b.innerHTML = `${headOf(u) ? `<img class="portrait" src="${headOf(u)}" alt="">` : '<span class="portrait"></span>'}<span class="nm">${u.name}</span>`
       + `<span class="hpRow"><span class="hpTrack"><span class="hpFill" style="width:${frac * 100}%;background:${frac > 0.5 ? '#62dcae' : frac > 0.25 ? '#ffcf5a' : '#ff6a5e'}"></span></span>${Math.max(0, u.hp)}</span>`
       + (up ? `<span class="left"><i class="dot${u.actedMove ? '' : ' go'}"></i><i class="dot${u.actedAction ? '' : ' hit'}"></i></span>` : '')
       + (t ? `<span class="warn${t.lethal ? ' dead' : ''}">${t.lethal ? 'KO' : `-${t.total}`}</span>` : '');
