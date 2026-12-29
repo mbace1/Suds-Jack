@@ -3,8 +3,8 @@
 // the stars, a fire, a lamp. No lamps in the scene and no shadow maps; the
 // dunes' shadows are asked of the crests, once.
 import * as THREE from 'three';
-import * as F from './field.js?v=3';
-import { noise, NOISE } from '../../cove/js/shade.js?v=4';
+import * as F from './field.js?v=4';
+import { noise, NOISE } from '../../cove/js/shade.js?v=5';
 const { uniform, float, vec2, vec3, cameraPosition, mix, smoothstep, max, min, abs, exp, dot, normalize, length } = THREE.TSL;
 
 // linear light, by eye through ACES:   last light               night

@@ -14,12 +14,12 @@
 // transparency, so a far crown sums to the right soft haze and does not
 // sparkle when your head moves. They also cost almost no fill.
 import * as THREE from 'three';
-import * as F from './field.js?v=3';
+import * as F from './field.js?v=4';
 import { uPx } from '../../place/eye.js?v=1';
 const T = THREE.TSL;
 const { attribute, texture, float, vec2, vec3, vec4, mix, smoothstep, normalize, cross, dot, max, min, abs, pow, sin,
   cameraPosition, cameraViewMatrix, positionWorld, uniform, vertexStage, uv, dFdx, dFdy, Fn, sqrt, clamp } = T;
-const { rng, vnoise, groundHeight, TREES, LOOK, SUN, WIND, TIER, uTime, windNode } = F;
+const { rng, vnoise, groundHeight, TREES, LOOK, WINTER, SUN, WIND, TIER, uTime, windNode } = F;
 const TAU = Math.PI * 2, V3 = THREE.Vector3;
 const sat = v => Math.min(1, Math.max(0, v)), lerp = (a, b, k) => a + (b - a) * k;
 const ss = (a, b, v) => { const k = sat((v - a) / (b - a)); return k * k * (3 - 2 * k); };
@@ -473,7 +473,7 @@ const swayed = (p, w1, w2, phase) => { const g = windNode(p.x, p.z).toVar(), f =
     .add(vec3(sin(uTime.mul(1.9).add(f).add(q)).mul(0.6).add(g), sin(uTime.mul(1.5).add(f.mul(2.3)).add(q)).mul(0.5), sin(uTime.mul(1.7).add(f.mul(1.3)).sub(q)).mul(0.6)).mul(fl.mul(w2))); };
 // Snow lies on what faces up and is driven onto what faces the wind.
 const snowOn = (N, grit) => { const lie = N.y.mul(1.25), driven = dot(N, wDir).negate().mul(0.72).sub(0.10);
-  return smoothstep(0.0, 0.22, max(lie, driven).add(grit).sub(mix(float(1.75), float(0.42), LOOK.u))); };
+  return smoothstep(0.0, 0.22, max(lie, driven).add(grit).sub(mix(float(1.75), float(0.42), WINTER.u))); };
 const SNOW = vec3(0.80, 0.84, 0.90);
 // Low sun behind a thing lights its edge. Lambert cannot: at the outline the
 // face is square to the light. Strongest looking into the sun, on the sun's side.
@@ -507,7 +507,7 @@ function twigMaterial(tex) {
   // Once a twig is a pixel wide its round shading would sparkle; use the average instead.
   const wide = vertexStage(smoothstep(1.0, 3.5, ar.x.div(dist.mul(uPx)))), at = attribute('aTint', 'vec4');
   const grain = texture(tex.col, vec2(side.mul(0.045).add(at.w.mul(0.31)), at.w)).depth(4), tint = at.xyz.mul(dot(grain.rgb, vec3(0.8, 0.9, 0.7)).mul(1.9).pow(1.3));
-  const flat = ad.y.mul(ad.y).oneMinus().max(0).sqrt(), snow = mix(smoothstep(0.35, 1.0, flat).mul(0.5), smoothstep(0.12, 0.55, N.y.add(dot(N, wDir).mul(-0.22))), wide).mul(LOOK.u);
+  const flat = ad.y.mul(ad.y).oneMinus().max(0).sqrt(), snow = mix(smoothstep(0.35, 1.0, flat).mul(0.5), smoothstep(0.12, 0.55, N.y.add(dot(N, wDir).mul(-0.22))), wide).mul(WINTER.u);
   m.normalNode = normalize(mix(f.add(vec3(0, 0.12, 0)), N, wide)).transformDirection(cameraViewMatrix);
   m.colorNode = mix(tint, SNOW, snow);
   const into = clamp(dot(ray, sunDir), 0, 1), rim = mix(into.mul(into).mul(0.07), rimOf(N, ray, 3.0), wide);
@@ -524,7 +524,7 @@ function needleMaterial(tex) {
   // near: crisp needles. far: the mip's own grey goes out as coverage, which is the soft edge a real crown has
   m.opacityNode = clamp(al.sub(0.5).mul(mix(float(2.4), float(1.0), smoothstep(0.0, 1.5, lod))).add(0.5), 0, 1);
   const N = normalize(attribute('normal', 'vec3')), g = windNode(positionWorld.x, positionWorld.z);
-  const snow = smoothstep(0.42, 0.86, N.y.mul(0.22).add(uv().y.mul(2).fract().mul(0.42)).add(a.w.mul(0.14)).add(t.g.mul(1.6))).mul(LOOK.u).mul(0.72);
+  const snow = smoothstep(0.42, 0.86, N.y.mul(0.22).add(uv().y.mul(2).fract().mul(0.42)).add(a.w.mul(0.14)).add(t.g.mul(1.6))).mul(WINTER.u).mul(0.72);
   // light goes through and around needles, so the dark side of a crown is never black
   m.normalNode = normalize(N.add(sunDir.mul(day.mul(0.42)))).transformDirection(cameraViewMatrix);
   // a gust turns the needles over, and their backs are paler

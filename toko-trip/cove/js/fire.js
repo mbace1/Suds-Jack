@@ -3,10 +3,10 @@
 // wood on it. After dark it never goes quite out. Rain gets it down to smoke, and
 // it comes back by itself.
 import * as THREE from 'three';
-import { C, U, rng, noise } from './shade.js?v=4';
-import { boulder, kind } from './solid.js?v=5';
-import { gustNode, gustAt, WIND } from './wind.js?v=3';
-import { RAIN } from './weather.js?v=1';
+import { C, U, rng, noise } from './shade.js?v=5';
+import { boulder, kind } from './solid.js?v=6';
+import { gustNode, gustAt, WIND } from './wind.js?v=4';
+import { RAIN } from './weather.js?v=2';
 const { attribute, varying, positionGeometry, positionWorld, cameraPosition, uniform, uv, vec2, vec3, float, abs, fract, sin, mix, smoothstep, step, length, normalize, Fn } = THREE.TSL;
 export const uHeat = uniform(0.5), fireAt = uniform(new THREE.Vector3());
 const V = (x, y, z) => new THREE.Vector3(x, y, z);

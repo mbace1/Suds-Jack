@@ -3,9 +3,9 @@
 // the sun; and after it the moon and the band of the galaxy. The stars are
 // points of their own, because a star smeared over a pixel is not a star.
 import * as THREE from 'three';
-import * as F from './field.js?v=6';
-import { C, S, M, skyAt, hazeAt, noise } from './light.js?v=6';
-import { tile } from '../../cove/js/shade.js?v=4';
+import * as F from './field.js?v=7';
+import { C, S, M, skyAt, hazeAt, noise } from './light.js?v=7';
+import { tile } from '../../cove/js/shade.js?v=5';
 const { attribute, varying, texture, positionWorld, positionGeometry, cameraPosition, cameraViewMatrix, screenCoordinate, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, exp, sin, fract, Fn } = THREE.TSL;
 const FAR = 0.115;                                      // the tallest far peak, as a slope
 

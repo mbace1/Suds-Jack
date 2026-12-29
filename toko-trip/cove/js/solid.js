@@ -3,8 +3,8 @@
 // grain), 2 rock, 3 woven cloth.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import { C, U, rng, smooth, lerp, noise, slopes, tile, CoveMaterial, toView } from './shade.js?v=4';
-import { uWet } from './weather.js?v=1';
+import { C, U, rng, smooth, lerp, noise, slopes, tile, CoveMaterial, toView } from './shade.js?v=5';
+import { uWet } from './weather.js?v=2';
 const { attribute, vertexColor, uv, texture, vec2, vec3, float, positionWorld, normalWorldGeometry, mix, smoothstep, normalize, sin, abs, max, frontFacing } = THREE.TSL;
 
 export function kind(g, k) { g.setAttribute('aKind', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(k), 1)); return g; }

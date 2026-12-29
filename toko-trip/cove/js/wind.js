@@ -4,8 +4,8 @@
 // and last the jungle behind you hears it. Everything asks the same sum when it
 // gets there: gustAt() for the ear and the palms, gustNode() for the shaders.
 import * as THREE from 'three';
-import { noise, rng, CoveMaterial } from './shade.js?v=4';
-import { DIR } from './weather.js?v=1';
+import { noise, rng, CoveMaterial } from './shade.js?v=5';
+import { DIR } from './weather.js?v=2';
 const { uniform, float, vec2, vec3, dot, smoothstep, vertexColor, Fn, If } = THREE.TSL;
 
 export const WIND = DIR, SPEED = 6.2, LEAD = 11, RISE = 1.5, HOLD = 1.9, FALL = 4.6, LONG = RISE + HOLD + FALL + 6;

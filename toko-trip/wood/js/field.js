@@ -5,6 +5,7 @@
 // Metres. The seat is the origin and its floor is y = 0, so the real chair and
 // the real floor need no offset. The sitter faces −z, into the low sun.
 // No scene code here: pure functions, two uniforms, and one list of trees.
+import { snowAt } from '../../place/now.js?v=1';
 import * as THREE from 'three';
 const { uniform, float, sin } = THREE.TSL;
 
@@ -126,6 +127,17 @@ export function windNode(x, z) {                           // the same, as TSL
 // THE LOOK. 0 = the afternoon of the photographs. 1 = the lantern night: dark,
 // snowing, lights strung in the pines. main.js eases it; everyone reads it.
 export const LOOK = { v: 0, u: uniform(0) };
+// THE WINTER. How much snow lies, 0..1. It was the same thing as night until v41;
+// now the date has it, and turning the night on by hand still brings it along.
+export const WINTER = { v: 0, u: uniform(0), real: 0 };
+export const LAT = 60.2;
+export function season(d, live) { WINTER.real = live ? snowAt(d) : 0; }
+// hand: 1 the night is being turned on by hand and brings its snow, -1 it is
+// being turned off and takes it away again, 0 the clock has it.
+export function winterTick(dt, hand) {
+  const to = Math.max(WINTER.real, hand > 0 ? LOOK.v : hand < 0 ? Math.min(WINTER.v, LOOK.v) : 0);
+  WINTER.u.value = WINTER.v += Math.max(-dt / 6, Math.min(dt / 6, to - WINTER.v));
+}
 // Shared light, written by light.js and read by anyone who shades by hand.
 export const SUN = { dir: new THREE.Vector3(Math.sin(SUN_AZ), 0.13, -Math.cos(SUN_AZ)).normalize(),
   color: uniform(new THREE.Color(1, 0.8, 0.52)), haze: uniform(new THREE.Color(0.8, 0.74, 0.62)) };

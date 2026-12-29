@@ -8,8 +8,8 @@
 // place/move.js is handed this file as its field, so getting about is the same
 // here as in the wood.
 import * as THREE from 'three';
-import { rng, smooth, lerp } from '../../cove/js/shade.js?v=4';
-import { n3 } from '../../cove/js/solid.js?v=5';
+import { rng, smooth, lerp } from '../../cove/js/shade.js?v=5';
+import { n3 } from '../../cove/js/solid.js?v=6';
 const { uniform } = THREE.TSL;
 export { rng, smooth, lerp, n3 };
 
@@ -100,6 +100,7 @@ export const SOLIDS = [{ x: SWITCH.x, z: SWITCH.z, r: 0.26 }, ...COLUMNS.map(c =
 
 // ---- what moves ------------------------------------------------------------------------------
 export const uTime = uniform(0), uWind = uniform(1);
+export const LAT = 19;                // degrees north, for the hour the sun goes
 export const LOOK = { v: 0, u: uniform(0) };          // 0 noon through the roof, 1 the night of the glow-worms
 // Rings on the water: x, z, when, how hard. The surface, the walls and the
 // night all read the same six.

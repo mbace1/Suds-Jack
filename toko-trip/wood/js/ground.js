@@ -6,7 +6,7 @@
 // and says how much through surfaceHeight().
 import * as THREE from 'three';
 import { rng, vnoise, rockness, pathDist, PATH_W, meadow, groundHeight, groundNormal, STONE, TREES, SPRUCES,
-  windNode, WIND, uTime, LOOK, SUN, TIER } from './field.js?v=3';
+  windNode, WIND, uTime, LOOK, WINTER, SUN, TIER } from './field.js?v=4';
 const { attribute, cameraPosition, cameraViewMatrix, color, cross, diffuseColor, faceDirection, float, max, mix,
   normalView, positionLocal, positionViewDirection, positionWorld, sin, smoothstep, texture, uniform, varying, vec2, vec3, vec4 } = THREE.TSL;
 
@@ -27,8 +27,8 @@ const trackAt = (p, level) => {
   return (level === undefined ? t : t.level(level)).r.mul(inside).mul(TRACKS.u);
 };
 // Everything lying on the ground is under this much snow, in metres.
-export const snowHeight = (x, z) => SNOW_DEPTH * smooth(0.1, 0.95, LOOK.v) * (0.35 + 0.65 * smooth(0.3, 1.1, Math.hypot(x, z)));
-const snowUp = smoothstep(0.1, 0.95, LOOK.u);
+export const snowHeight = (x, z) => SNOW_DEPTH * smooth(0.1, 0.95, WINTER.v) * (0.35 + 0.65 * smooth(0.3, 1.1, Math.hypot(x, z)));
+const snowUp = smoothstep(0.1, 0.95, WINTER.u);
 
 // ---------------------------------------------------------------- light
 // Cheaper than the physical model, and it does the two things this place is
@@ -277,7 +277,7 @@ function groundMaterial(T) {
   // snow settles on what faces up, first in the hollows
   const press = trackAt(P), e = 0.02;
   const pn = vec2(trackAt(P.add(vec2(e, 0))).sub(press), trackAt(P.add(vec2(0, e))).sub(press)).mul(SNOW_DEPTH * 0.8 / e);
-  const S = smoothstep(0.25, 0.6, LOOK.u.mul(1.45).sub(cavity.mul(0.35)).add(nB.r.sub(0.5).mul(0.35)).sub(N.y.oneMinus().mul(1.6))).mul(press.mul(0.25).oneMinus());
+  const S = smoothstep(0.25, 0.6, WINTER.u.mul(1.45).sub(cavity.mul(0.35)).add(nB.r.sub(0.5).mul(0.35)).sub(N.y.oneMinus().mul(1.6))).mul(press.mul(0.25).oneMinus());
   const nSnow = slope(nA.zw).mul(0.10).add(slope(nB.zw).mul(0.12)).add(slope(fine.zw).mul(0.13)).add(slope(mT.yz).mul(smoothstep(5, 1.5, dist)).mul(0.26)).add(pn);
   const flat = press.mul(0.6).oneMinus(), under = bump.mul(flat).add(pn.mul(0.45));
   const n = N.add(vec3(mix(under.x, nSnow.x, S), 0, mix(under.y, nSnow.y, S))).normalize();
@@ -335,7 +335,7 @@ function litterMaterial(T, wet) {
   const tone = texture(T.noise, varying(positionLocal.xz.mul(0.6).add(at.xz.mul(3.1))));
   const vein = smoothstep(0.86, 0.985, varying(rib)), c = varying(col.rgb);
   const base = mix(c.mul(0.95).add(0.008), c.mul(0.85), back).mul(tone.r.mul(0.8).add(0.55)).mul(mix(float(1), float(0.62), vein));
-  const snow = smoothstep(0.35, 0.9, LOOK.u.add(side.y.sub(0.8)));
+  const snow = smoothstep(0.35, 0.9, WINTER.u.add(side.y.sub(0.8)));
   const m = new WoodMaterial({ thin: c.mul(wet * 1.3).mul(snow.oneMinus()), spec: float(0.06 * wet).mul(tone.g.add(0.3)).mul(snow.oneMinus()), shine: 22, wrap: 0.05 });
   m.side = THREE.DoubleSide; m.colorNode = mix(base, SNOW, snow); m.normalNode = toView(side);
   m.positionNode = qrot(turn, p.mul(at.w)).add(at.xyz).sub(vec3(0, snowUp.mul(0.035), 0));
@@ -427,7 +427,7 @@ function grassMaterial() {
   const col = mix(dry, live, green.mul(m0.mul(-0.35).add(1))).mul(m0.mul(0.75).add(0.32).min(1));
   const N = varying(spinY(turn.x, attribute('normal', 'vec3'))).normalize();
   const seen = mix(col, vec3(col.dot(vec3(0.3, 0.6, 0.1))), LOOK.u.mul(0.6));
-  const snow = smoothstep(0.55, 1.0, LOOK.u.mul(0.95).add(tone.sub(0.5).mul(0.5)).add(N.y.sub(0.55).mul(0.5))).mul(0.85);
+  const snow = smoothstep(0.55, 1.0, WINTER.u.mul(0.95).add(tone.sub(0.5).mul(0.5)).add(N.y.sub(0.55).mul(0.5))).mul(0.85);
   const m = new WoodMaterial({ thin: seen.mul(m0.mul(1.6).add(0.2)).mul(snow.mul(0.7).oneMinus()), wrap: 0.1, ao: m0.mul(0.8).add(0.25).min(1), spec: float(0.05), shine: 12 });
   m.side = THREE.DoubleSide; m.colorNode = mix(seen, SNOW, snow); m.normalNode = toView(N.mul(faceDirection).add(vec3(0, 0.35, 0)).normalize());
   m.positionNode = mid.add(sd.div(len).mul(len.mul(at.w).max(px.mul(smoothstep(1e-5, 2e-4, len)))));
@@ -530,7 +530,7 @@ function stoneMaterial(T) {
     const t = b.negate().add(b.mul(b).sub(a.mul(cc)).max(0).sqrt()).div(a), deep = t.mul(v.z.abs()).div(R * 1.6), k = smoothstep(R, R * 0.93, o.length()).mul(face);
     hole = max(hole, k.mul(smoothstep(0, 1, deep).mul(0.62).add(0.36))); edge = max(edge, smoothstep(R * 1.9, R, o.length()).mul(face).mul(k.oneMinus())); }
   col = col.mul(hole.oneMinus()).mul(edge.mul(0.45).add(1));
-  const snow = smoothstep(0.30, 0.55, LOOK.u.mul(0.35).sub(0.35).add(G.y).add(rT.z.sub(0.5).mul(0.55)).add(nf.r.sub(0.5).mul(0.35))).mul(smoothstep(0.1, 0.6, LOOK.u)).mul(hole.oneMinus());
+  const snow = smoothstep(0.30, 0.55, WINTER.u.mul(0.35).sub(0.35).add(G.y).add(rT.z.sub(0.5).mul(0.55)).add(nf.r.sub(0.5).mul(0.35))).mul(smoothstep(0.1, 0.6, WINTER.u)).mul(hole.oneMinus());
   const m = new WoodMaterial({ spec: gT.a.mul(gT.a).mul(0.16).mul(snow.oneMinus()), shine: 40, ao: skin.y.mul(rT.z.mul(0.6).add(0.55)).mul(hole.oneMinus()), wrap: 0.04 });
   const n = G.add(bx.mul(snow.mul(0.8).oneMinus())).add(vec3(grain.mul(0.25), 0, 0)).normalize(), nW = uniform(new THREE.Matrix3());
   m.colorNode = mix(col, SNOW, snow); m.normalNode = toView(nW.mul(n)); m.userData.set = o => { o.updateMatrixWorld(true); inv.value.copy(o.matrixWorld).invert(); nW.value.setFromMatrix4(o.matrixWorld); };
@@ -557,7 +557,7 @@ function logMaterial(T) {
   const u = varying(attribute('bark', 'vec3')), G = varying(attribute('normal', 'vec3')).normalize();
   const b = texture(T.noise, vec2(u.x, u.y.mul(0.22))), f = texture(T.noise, vec2(u.x.mul(3), u.y.mul(1.4))), mT = texture(T.moss, positionWorld.xz.mul(1.3));
   const wood = mix(color(0x2a211b), color(0x7d6d5c), b.r.mul(0.6).add(f.r.mul(0.5))), mossy = smoothstep(0.55, 0.85, G.y.mul(0.55).add(f.g.mul(0.45)).add(mT.r.mul(0.2))).mul(smoothstep(0.03, 0.06, u.z));
-  const col = mix(wood, mix(MOSS_LOW, MOSS_TIP, mT.r), mossy), snow = smoothstep(0.3, 0.6, LOOK.u.mul(1.1).sub(0.55).add(G.y.mul(0.6)).add(f.r.sub(0.5).mul(0.3))).mul(smoothstep(0.1, 0.5, LOOK.u));
+  const col = mix(wood, mix(MOSS_LOW, MOSS_TIP, mT.r), mossy), snow = smoothstep(0.3, 0.6, WINTER.u.mul(1.1).sub(0.55).add(G.y.mul(0.6)).add(f.r.sub(0.5).mul(0.3))).mul(smoothstep(0.1, 0.5, WINTER.u));
   const m = new WoodMaterial({ thin: mix(MOSS_LOW, MOSS_TIP, mT.r).mul(mossy).mul(snow.oneMinus()), spec: float(0.12).mul(snow.oneMinus()), shine: 18, ao: G.y.mul(0.35).add(0.65) });
   m.colorNode = mix(col, SNOW, snow); m.normalNode = toView(G.add(vec3(slope(b.z).mul(0.5).add(slope(f.z).mul(0.3)), slope(f.w).mul(0.35), slope(b.w).mul(0.4)).mul(snow.mul(0.8).oneMinus())).normalize()); return m;
 }
