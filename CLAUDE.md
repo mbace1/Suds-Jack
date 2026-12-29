@@ -1964,6 +1964,7 @@ plates, named for what they show: `sun-one`, `aft-five`, `intake-green`, `nose-g
 `aft-five`); the results frame `delta` (time out) or `intake-green` (hull failure). The
 `#msg .plate` rule sizes them in vh and hides them under 520 px of height.
 
+**For 2.0 (`canyon.html`) the owner changed this on 2026-12-29: iPad held sideways, DualSense first, then touch, then keys (PLAN.md, `lab/pad.js`). What follows is the live game.**
 **Control priority (owner, 2026-09-07): on-screen twin-stick TOUCH is the main control
 scheme, the gamepad second, the keyboard third.** Every controls pass measures touch
 first — the v8/v9 passes went keyboard-first because that was where the report came

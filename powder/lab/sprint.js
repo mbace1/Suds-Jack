@@ -14,7 +14,8 @@
 import * as THREE from 'three';
 import { Vehicle } from '../js/vehicle.js?v=12';
 import { makeEnvMap, disposeCraft } from '../js/craft.js?v=12';
-import { InputManager, STICK_R } from '../js/input.js?v=11';
+import { STICK_R } from '../js/input.js?v=11';
+import { Controls, step as nextTo } from './pad.js?v=1';
 import { DustPool } from '../js/dust.js?v=11';
 import { Ship, RIDES, ORDER, Kit, X } from './ship.js?v=2';
 import { Cockpit } from './cabin.js?v=2';
@@ -33,7 +34,7 @@ import { Post } from './post.js?v=1';
 
 const CANYON = COURSE === 'canyon';
 
-const phone = matchMedia('(pointer: coarse)').matches;
+const touch = matchMedia('(pointer: coarse)').matches, tablet = touch && Math.min(screen.width, screen.height) >= 700, phone = touch && !tablet;
 const el = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 export const LAPS = Number(params.get('laps')) || 5;
@@ -129,7 +130,7 @@ function castFrom(v) {
 const ENV = makeEnvMap(renderer), FOG = { color: PAL.fog, near: 300, far: 900 };
 // the finest part of the dust, which no grain is small enough to be
 const veil = new DustPool(scene, FOG, { max: 420, layer: 2, alpha: 0.10, size: 1.0, sizeRand: 1.4, grow: 2.2, growPow: 3.5, cap: 110, near: 6 });
-const input = new InputManager(), audio = new Sound(), world = makeWorld(scene), cam = makeCam();
+const input = new Controls(), audio = new Sound(), world = makeWorld(scene), cam = makeCam();
 
 // ----------------------------------------------------------------- quality
 const works = CANYON ? new Works(scene) : null, leg = LEG ? new Leg(scene, LAPS * PERIOD) : null;
@@ -246,7 +247,7 @@ function engine(v, c, dt) {
   v.vel.y -= (v.grounded ? RULE.downOn : RULE.down * low) * firm * v.speed * v.speed * dt;
   const wasT = v.tripped;
   step(v, dt, c); v.ship.move(v, dt); if (od && v.heat > was) v.heat = Math.min(1, v.heat + (v.heat - was) * M.boost);
-  if (v.let) { if (v === player) { audio.release?.(v.let); cam.fovKick = v.let * 5; } v.let = 0; }
+  if (v.let) { if (v === player) { audio.release?.(v.let); if (!auto) input.rumble(0.35 * v.let, 0.7 * v.let, 130); cam.fovKick = v.let * 5; } v.let = 0; }
   v.cooling = v.grounded && v.speed > 12 && v.surf !== PACKED ? clamp(v.speed / 30, 0, 1) : 0;
   v.heat = clamp(v.heat + (RULE.dust * v.dust * c.throttle - RULE.cool * M.cool * v.cooling + (v.surf === PACKED ? RULE.line * M.line * c.throttle : 0)) * dt, 0, 1);
   if (v.tripped && !wasT) {
@@ -279,13 +280,13 @@ const onCut = {
     return got;
   },
   land(v, fall, vol) {
-    jolt(v, fall * 0.05); if (v === player) audio.land?.(fall);
+    jolt(v, fall * 0.05); if (v === player) { audio.land?.(fall); if (!auto) input.rumble(Math.min(1, fall / 8), 0.3, 160); }
     basis(v);
     _v.copy(v.vel).multiplyScalar(0.55); _v.y = 2 + fall * 0.35;
     return grains.emit(v.pos.x - _f.x * 2, base(v.pos.x, v.pos.z) + 0.1, v.pos.z - _f.z * 2, v.pos.x + _f.x * 2, base(v.pos.x, v.pos.z) + 0.1, v.pos.z + _f.z * 2, _v, 7, 5, 4, vol * 0.5);
   },
 };
-const onHit = (v, vn) => { if (LEG && vn > 7) v.damage = Math.min(v === player ? 1 : 0.9, v.damage + (vn - 7) * 0.006); jolt(v, vn * 0.04); if (v === player && vn > 4 && !auto) audio.impact(vn); };
+const onHit = (v, vn) => { if (LEG && vn > 7) v.damage = Math.min(v === player ? 1 : 0.9, v.damage + (vn - 7) * 0.006); jolt(v, vn * 0.04); if (v === player && vn > 4 && !auto) { audio.impact(vn); input.rumble(Math.min(1, vn / 14), Math.min(1, vn / 20), 200); } };
 
 /** Between walls, with no room for two. */
 const tight = z => CANYON ? canyon.room(z) < 5 : wrap(z) < -10 && wrap(z) > -262;
@@ -351,7 +352,7 @@ function sim(dt) {
   if (mode === 'load') return;
   if (mode === 'lights') { clock += dt; const n = Math.min(5, Math.floor(clock / 0.55)); if (n !== lights) { lights = n; audio.light(false); } if (clock > goAt) { mode = 'race'; clock = 0; lights = 0; audio.light(true); note('GO', 0.8); } }
   else clock += dt;
-  if (!auto) { input.read(ctl); guide(dt); }
+  if (!auto) { input.read(ctl); guide(dt); hands(); }
   if (leg && !live.wipe) leg.lay(live, player.pos.z);
   if (crashT) { ctl.throttle = ctl.steer = 0; ctl.overdrive = false; ctl.brake = true; player.tripped = true; if (mode === 'crash' && clock > crashT) stay(); }
   basis(player); wakes();
@@ -481,9 +482,46 @@ function note(t, s = 1.4) { el('note').textContent = t; noteT = s; }
 function card(html, go, more = '') {
   el('card').innerHTML = html + `<div class="row"><button type="button" id="go">${go}</button>${more}</div>`;
   el('card').hidden = false;
-  press(el('go'), play);
+  press(el('go'), play); aim(el('go'));
 }
-function play() { camera.clearViewOffset(); tv.at = null; audio.ensure(); audio.startLoops(); auto = false; tv.on = false; if (LEG && run.fresh) join(); else if (LEG) refit(); start(); }
+// ------------------------------------------------- the menus, from the pad
+let halt = false, on_ = null, touched = false;
+// a browser stays silent until the screen or a key is touched; a controller does not count
+for (const e of ['touchend', 'pointerup', 'keydown']) addEventListener(e, ev => { if (!ev.isTrusted) return; touched = true; el('card').querySelector('.keys2')?.remove(); if (audio.ctx && !halt) audio.ctx.resume?.(); else if (!audio.ctx) audio.ensure(); }, { capture: true, passive: true });
+const buttons = () => [...el('card').querySelectorAll('button')].filter(b => b.offsetWidth);
+function aim(b) { on_?.classList.remove('on'); on_ = b; b?.classList.add('on'); }
+const pick = () => (on_?.isConnected ? on_ : el('go'));
+input.menu = () => !el('card').hidden && mode !== 'load';
+input.say = {
+  move(d) { const b = nextTo(pick(), d, buttons()); if (!b) return; aim(b); if (b.dataset.k) b.dispatchEvent(new PointerEvent('pointerup')); },
+  yes() { pick()?.dispatchEvent(new PointerEvent('pointerup')); },
+  no() { if (halt) resume(); },
+  pause() { if (halt) resume(); else if (!auto && (mode === 'race' || mode === 'lights')) pause(); else if (input.menu()) play(); },
+  lost() { if (!auto && !halt && (mode === 'race' || mode === 'lights')) pause('The controller went away'); },
+};
+input.onPause = () => input.say.pause();
+document.addEventListener('visibilitychange', () => { if (document.hidden && !auto && !halt && mode === 'race') pause(); });
+function pause(why = 'Paused') {
+  if (!el('card').hidden) return; halt = true; audio.ctx?.suspend?.();
+  el('card').innerHTML = `<h1>${why}</h1>${controls()}<div class="row menu"><button type="button" id="go">Ride on</button><button type="button" id="pv">${view ? 'Outside view' : 'Cockpit view'}</button><button type="button" id="pq">Quality: ${tier}</button><button type="button" id="pr">Restart</button></div>`; el('card').hidden = false; aim(el('go'));
+  press(el('go'), resume); press(el('pr'), play); press(el('pv'), () => { setView(1 - view); el('pv').textContent = view ? 'Outside view' : 'Cockpit view'; }); press(el('pq'), () => { const k = Object.keys(TIERS); setTier(k[(k.indexOf(tier) + 1) % 3]); el('pq').textContent = `Quality: ${tier}`; });
+}
+function resume() { halt = false; el('card').hidden = true; input.drain(); audio.ctx?.resume?.(); }
+/** What does what, for whatever is in your hands. */
+function controls() {
+  const f = k => input.face(k);
+  if (input.last === 'pad') return `<dl class="keys"><dt>Left stick</dt><dd>lean and steer</dd><dt>${f('r2')}</dt><dd>power</dd><dt>${f('l2')}</dt><dd>slow, or slash a turn</dd><dt>${f('cross')} or ${f('r1')}</dt><dd>boost</dd><dt>${f('triangle')}</dt><dd>cockpit</dd><dt>${f('options')}</dt><dd>pause</dd></dl>${touched ? '' : '<p class="keys2">Tap the screen once for sound.</p>'}`;
+  return `<p class="keys">${input.last === 'touch' ? 'Best with a controller: press any button on it. By thumb: left steers and gives power, pull the right one down to boost.' : 'WASD or arrows to drive, Space to boost. Best with a controller: press any button on it.'}</p>`;
+}
+input.onLast = () => { document.body.dataset.with = input.last; const k = el('card').querySelector('.keys'); if (k && !el('card').hidden) k.outerHTML = controls(); }; document.body.dataset.with = input.last;
+/** A pad alone never touches the screen, and an iPad left alone goes dark. */
+let lock = null; async function awake() { try { if (!lock || lock.released) lock = await navigator.wakeLock?.request('screen'); } catch { /* not allowed here */ } }
+/** What the hands should know: the motor, the snow under the edge, the redline. */
+function hands() {
+  const v = player; if (!input.gamepad || mode !== 'race') return; const bite = v.grounded ? v.edge * Math.min(1.4, Math.abs(v.gLat)) + Math.min(1, Math.abs(v.slip) / 10) : 0;
+  input.rumble((v.overdrive && !v.tripped ? 0.16 : 0.03 * v.n1) + (v.red ? 0.30 * v.heat : 0), v.grounded ? 0.05 * Math.min(1, v.speed / 40) + 0.30 * Math.min(1, bite) : 0, 90);
+}
+function play() { halt = false; input.drain(); awake(); camera.clearViewOffset(); tv.at = null; audio.ensure(); audio.startLoops(); auto = false; tv.on = false; if (LEG && run.fresh) join(); else if (LEG) refit(); start(); }
 function hud(dt) {
   if (noteT > 0 && (noteT -= dt) <= 0) el('note').textContent = '';
   const v = player, on = !auto && mode !== 'over';
@@ -503,7 +541,7 @@ function hud(dt) {
 }
 function drawSticks() {
   const c = el('sticks').getContext('2d'); c.clearRect(0, 0, innerWidth, innerHeight);
-  if (!input.touchSeen || auto || mode === 'over') return;
+  if (input.last !== 'touch' || !input.touchSeen || auto || halt || mode === 'over') return;
   const s = input.sticks();
   for (const [q, label, hx] of [[s.left, 'STEER + POWER', 0.22], [s.right, 'PULL: BOOST', 0.79]]) {
     c.strokeStyle = 'rgba(255,240,215,.4)'; c.fillStyle = 'rgba(255,176,102,.5)'; c.lineWidth = 2;
@@ -524,7 +562,7 @@ function draw(dt, show = true) {
   const e = tv.on && !tv.at?.chase ? tv.v || player : tv.on ? tv.v : player;
   const fz = -Math.cos(cam.yaw), ahead = tv.on && !tv.at?.chase ? 0 : 22;
   live.update(e.pos.x + Math.sin(cam.yaw) * ahead, e.pos.z + fz * ahead, dt);
-  const inside = !tv.on && view === 1; if (tv.on) tvCam(dt); else if (inside) pit.look(camera, player, dt, ctl.pan); else placeCamera(cam, camera, player, dt, ctl.pan);
+  const inside = !tv.on && view === 1; if (tv.on) tvCam(dt); else if (inside) pit.look(camera, player, dt, ctl.pan + input.back * 2.4); else placeCamera(cam, camera, player, dt, ctl.pan + input.back * 2.7);
   pit?.update(player, dt, { place: order().indexOf(player) + 1, of: sleds.length, lap: clamp(player.lap + 1, 1, LAPS), laps: LAPS, sun: sunDeg, to: LEG && `${Math.max(0, KM + player.pos.z / 1000).toFixed(1)} KM` }, inside);
   if (!tv.on) for (const v of sleds) v.ship.gmat.userData.u.uSunC.value.copy(key.color);
   sky.update(camera);
@@ -549,7 +587,7 @@ function frame(now) {
   const ms = now - last; last = now;
   if (paused || document.hidden) return;
   const dt = clamp(ms / 1000, 0.001, 0.05);
-  input.pollGamepad();
+  input.pollGamepad(); if (halt) return;
   sim(dt); draw(dt); drawSticks(); hud(dt);
   if (ms < 500) fps += (1000 / Math.max(ms, 1) - fps) * 0.04;
   // under 45 a second for two seconds: give up pixels before anything else
@@ -576,13 +614,13 @@ sleds.forEach(build);
 function setRide(k) { ride = k; keep('ride', k); sleds.forEach(build); }
 function setView(n) { view = n; keep('view', n); cam.snap = true; el('cam').textContent = view ? 'Outside' : 'Cockpit'; document.body.classList.toggle('inside', !!view); }
 input.onCam = () => { if (!auto) setView(1 - view); }; press(el('cam'), () => setView(1 - view)); setView(view);
-input.onStart = () => { if (mode !== 'load' && !el('card').hidden) play(); };
+input.onStart = () => { if (mode !== 'load' && !el('card').hidden && !halt) play(); };
 press(el('q'), () => { const k = Object.keys(TIERS); setTier(k[(k.indexOf(tier) + 1) % 3]); });
-press(el('again'), play);
+press(el('again'), play); if (el('halt')) press(el('halt'), () => pause());
 
 setTier(TIERS[params.get('q')] ? params.get('q') : phone ? 'low' : 'mid');
 window.__sprint = {
-  THREE, renderer, scene, camera, leg, run, lost, PARTS, refit, cam, tv, sleds, input, audio, RULE, works, SUN, get post() { return post; }, laps, base, lineX, place, sim, draw, start, play, setTier, setSun, packed, order, wrap, PERIOD,
+  THREE, renderer, scene, camera, pause, resume, get halted() { return halt; }, frame, leg, run, lost, PARTS, refit, cam, tv, sleds, input, audio, RULE, works, SUN, get post() { return post; }, laps, base, lineX, place, sim, draw, start, play, setTier, setSun, packed, order, wrap, PERIOD,
   get player() { return player; }, FEEL, spray, get pit() { return pit; }, setRide, setView, sunAt, RIDES, ORDER, shadow: key, get live() { return live; }, get grains() { return grains; }, get ground() { return ground; }, get mode() { return mode; }, set mode(m) { mode = m; }, get clock() { return clock; }, get tier() { return tier; }, get sunDeg() { return sunDeg; },
   /** For photographs: this lap's sun, baked and in place. */
   async sunOf(i) { baking = -1; await bake(i); built = bakes[i]; next = null; ground.setPieces(built); setSun(HEIGHT[i]); mirrorLap = -1; },
@@ -601,13 +639,14 @@ function startCard() {
   card(`<h1>${LEG ? 'Ride to Hub 2 before dark' : CANYON ? 'Five laps of the canyon before dark' : 'Five laps on sand that remembers'}</h1>` +
     '<p>Lean into the turn and hold it. Let go, and it throws you out of the corner.</p>' +
     (mine ? `<p>Your ${mine.num} is still out there, ${(-mine.z / 1000).toFixed(1)} km past Hub ${mine.hub}.</p>` : '<p>The packed line is fast but runs hot. Deep powder cools you. Boost pulls hardest in the red, until it blows.</p>') +
-    `<p class="keys">${phone ? 'Left thumb steers and gives power. Pull the right thumb down to boost.' : 'WASD or arrows to drive, Space to boost. A controller works too.'}</p>`, LEG ? 'Join the race' : 'Race');
-  picks();
+    controls(), LEG ? 'Join the race' : 'Race');
+  picks(); aim(el('go'));
 }
 /** Which machine: three buttons, and the one you pick is the one on the screen. */
 function picks() {
   const box = document.createElement('div'); box.id = 'picks'; box.innerHTML = `<div>${ORDER.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === ride}">${RIDES[k].title}</button>`).join('')}</div><p>${FEEL[ride].name}</p>`;
   el('picks')?.remove(); el('card').querySelector('.row').before(box);
-  for (const b of box.querySelectorAll('button')) press(b, () => { setRide(b.dataset.k); if (auto) { tv.at = { show: true }; } picks(); });
+  if (box.isConnected && input.last === 'pad') aim(box.querySelector('[aria-pressed=true]'));
+  for (const b of box.querySelectorAll('button')) press(b, () => { if (b.dataset.k === ride) return; setRide(b.dataset.k); if (auto) { tv.at = { show: true }; } picks(); });
 }
 last = performance.now(); requestAnimationFrame(frame);

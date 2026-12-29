@@ -49,11 +49,25 @@ laps for the sums).
 **Not there yet:** the five stretches of a leg are the same canyon under five suns.
 Night does not kill you yet. Rivals do not leave wrecks.
 
+### iPad on its side, DualSense in the hands (Mikael, 29 December)
+
+*"Aim for ipad and horizontal view with dual sense centric design."* This replaces the
+earlier order (thumbs first) for 2.0. Controller first, then thumbs, then keys.
+
+- R2 power and L2 brake by how far they are pulled, cross or R1 boost, left stick lean,
+  right stick look, L1 look back, triangle cockpit, options pause (`lab/pad.js`).
+- Every menu works from the pad. While it is in use the screen has no buttons on it.
+- **An iPad's browser gives a page no rumble and no trigger resistance** (WebKit bugs
+  263022 and 288839). So the feel has to be in the picture, the sound and the handling.
+  Rumble is wired for browsers that have it. A native app would open both.
+- Judge every picture at 1180 x 820 and 1366 x 1024 first. `test/ipad.mjs` rides with a
+  stand-in pad; nobody has held a real one yet.
+
 ### The visual list (Mikael, 29 December): one at a time
 
 Nine items, in the order they help this game most. Each one ships alone, with a
 before and after picture, a Low setting that costs little or nothing, and the checks
-passing. The next one starts when Mikael has seen the last. **Phone speed has to be
+passing. The next one starts when Mikael has seen the last. **iPad speed has to be
 known before 3**, because everything after it costs frame time.
 
 | order | item | what it means in Powder | done when |

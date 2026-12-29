@@ -23,7 +23,7 @@ if (what === 'touch') {
   await touch('touchStart', [{ x: 100, y: 575, id: 1 }, { x: 320, y: 640, id: 2 }]); await touch('touchMove', [{ x: 100, y: 575, id: 1 }, { x: 320, y: 720, id: 2 }]); await p.waitForTimeout(1500);
   const h = await p.evaluate(() => __sprint.player.heat); say('right thumb pulled down boosts', h > 0.02, `heat ${h.toFixed(2)}`);
   await p.screenshot({ path: `${OUT}/canyon-touch-drive.png` }); await touch('touchEnd', []);
-  const was = await p.evaluate(() => __sprint.tier); await tap('#q'); say('Quality switches in the middle of a race', await p.evaluate(w => __sprint.tier !== w, was));
+  await tap('#halt'); say('Pause stops the race', await p.evaluate(() => __sprint.halted)); const was = await p.evaluate(() => __sprint.tier); await tap('#pq'); say('Quality switches in the middle of a race', await p.evaluate(w => __sprint.tier !== w, was)); await tap('#go'); say('Ride on goes on', await p.evaluate(() => !__sprint.halted && __sprint.mode === 'race' && document.getElementById('card').hidden));
 } else {
   const r = await p.evaluate(async () => {
     const S = __sprint, { THREE, renderer: R } = S, H = THREE.DataUtils.fromHalfFloat, out = { bad: 0, black: 0, all: 0, jump: 0 }; S.pause(true); S.tv.on = false; S.auto(true);
