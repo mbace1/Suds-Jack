@@ -52,4 +52,4 @@ html:not(.xr) #XRButton { display: none !important; }
 .window { cursor: none; }
 @media (max-width: 560px) { #cove { padding: 0 11px; } #how { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { #load i { animation: none; } #load { transition-duration: .5s; } }
-#lie { bottom: max(14px, env(safe-area-inset-bottom)); right: max(10px, env(safe-area-inset-right)); }
+.shut #how, .shut .arcade-home, .shut #chrome { opacity: 0 !important; pointer-events: none; }

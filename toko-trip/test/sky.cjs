@@ -1,4 +1,5 @@
-// Toko Trip — the sky's gate: node toko-trip/test/sky.cjs [siteRoot] [stars,flat,headset,cove]
+// Toko Trip — the sky's gate: node toko-trip/test/sky.cjs [siteRoot] [stars,flat,headset,cove,rest]
+// And the two quiet ways to use a place: eyes closed, and the window.
 // Are they the real stars, the right way up, at the hour it is? Does lying back put them
 // in front of you whatever your head was doing, and does sitting up undo all of it?
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
@@ -73,7 +74,22 @@ let pass = 0, fail = 0; const report = {}, checker = name => { const out = repor
     check('lying back: the sky ahead, from the same chair', await until(w => { const a = __tt.xrAt(); return __tt.lying() && __tt.travel.dark.v < 0.02 && Math.abs(Math.asin(a.look[1]) * 57.3 - 58.4) < 1.5 && Math.hypot(a.head[0] - w.head[0], a.head[2] - w.head[2]) < 0.03 && a.head[1] < w.head[1] - 0.3; }, was));
     await page.evaluate(() => __tt.lieBack(false)); check('and up again, as you were', await until(w => { const a = __tt.xrAt(); return !__tt.lying() && __tt.travel.dark.v < 0.02 && Math.abs(a.look[1]) < 0.03 && Math.hypot(a.head[0] - w.head[0], a.head[1] - w.head[1], a.head[2] - w.head[2]) < 0.05; }, was)); check(`nothing thrown${errors[0] ? ' — ' + errors[0].slice(0, 200) : ''}`, !errors.length); await page.close();
   }
-  const all = { stars, flat, headset, cove }, want = (process.argv[3] || Object.keys(all).join()).split(','), t0 = Date.now();
+  async function rest() {
+    for (const [where, who] of [['ice/?at=off', '__place'], ['?at=off', '__tt']]) {
+      const check = checker(who === '__tt' ? 'rest in the cove' : 'rest'), { page, until, errors } = await open(where), W = `window.${who}`, ev = s => page.evaluate(s);
+      const pose = () => ev(`${W}.camera.getWorldPosition(new ${W}.camera.position.constructor()).toArray()`), lit = () => ev(`(async () => { await new Promise(r => requestAnimationFrame(r)); const W = ${W}, c = document.createElement('canvas'); c.width = 48; c.height = 27; const g = c.getContext('2d'); if (!W.shut.render(W.renderer)) W.renderer.render(W.scene, W.camera); g.drawImage(W.renderer.domElement, 0, 0, 48, 27); const d = g.getImageData(0, 0, 48, 27).data; let m = 0; for (let i = 0; i < d.length; i += 4) m += (d[i] + d[i + 1] + d[i + 2]) / 3; return [m / (d.length / 4), d[0], d[2], W.renderer.info.render.triangles]; })()`);
+      const a = await lit(); await page.click('#shut'); await ev(`(() => { for (let i = 0; i < 60; i++) ${W}.shut.update(0.1); })()`); const shutNow = await until(w => eval(w).shut.k === 1, W); await until(w => eval(w).shut.glow > 0.35, W); const b = await lit();
+      check(`eyes closed: the picture goes (${a[0].toFixed(0)} to ${b[0].toFixed(1)}), a little red is left, and ${b[3]} triangles are drawn`, shutNow && a[0] > 25 && b[0] < 24 && b[0] > 0.3 && b[1] > b[2] && b[3] < 1000);
+      const was = await pose(); await page.waitForTimeout(300); await page.mouse.click(300, 200); check('a touch opens them', await until(w => !eval(w).shut.on && eval(w).shut.k === 0, W)); const now = await pose(); check('and does nothing else', Math.hypot(...now.map((v, i) => v - was[i])) < 0.05);
+      await page.click('#win'); const quiet = await until(() => ['#rest', '#hints', '#chrome', '#XRButton'].every(q => { const e = document.querySelector(q); if (!e) return true; const s = getComputedStyle(e); return s.display === 'none' || +s.opacity < 0.5; })); check('the window: nothing on the page, and it stays put', quiet && await ev(`${W}.win.open`));
+      await page.keyboard.press('KeyP'); check('a key brings it all back, and is not a key for anything else', await until(w => !eval(w).win.open && !eval(w).deck.open, W)); check(`no page errors${errors[0] ? ' — ' + errors[0].slice(0, 200) : ''}`, !errors.length); await page.close();
+    }
+    const check = checker('rest in a headset'), o = await open('ice/?at=off', true), { page, until, errors } = o; check('ENTER VR presents', await enter(o)); await until(() => __place.move.state().sat && __place.move.state().veil === 0);
+    await page.evaluate(() => __place.deck.plates[1].userData.go()); check('the plate closes your eyes', await until(() => __place.shut.k === 1)); await until(() => __place.t > 0, null, 500); await page.waitForTimeout(1500);
+    const s0 = await page.evaluate(() => __place.move.state().head); await page.evaluate(() => { const c = __xrd.controllers.right; c.quaternion.set(-0.3, 0, 0, 0.954); c.updateButtonValue('trigger', 1); }); const woke = await until(() => !__place.shut.on); await page.evaluate(() => __xrd.controllers.right.updateButtonValue('trigger', 0)); await until(() => __place.shut.k === 0);
+    check('the trigger opens them, and takes you nowhere', woke && await page.evaluate(h => { const s = __place.move.state().head; return Math.hypot(s[0] - h[0], s[2] - h[2]) < 0.05; }, s0)); check(`nothing thrown${errors[0] ? ' — ' + errors[0].slice(0, 200) : ''}`, !errors.length); await page.close();
+  }
+  const all = { rest, stars, flat, headset, cove }, want = (process.argv[3] || Object.keys(all).join()).split(','), t0 = Date.now();
   for (let i = 0; i < want.length; i += 2) await Promise.all(want.slice(i, i + 2).map(n => all[n]().catch(e => checker(n + ' stopped')(String(e.message || e).slice(0, 300), false))));
   await browser.close(); server.close(); for (const k in report) for (const l of report[k]) console.log(l); console.log(fail ? `\n${fail} failed, ${pass} passed` : `\nall ${pass} checks passed`, `(${((Date.now() - t0) / 1000).toFixed(0)} s)`); process.exit(fail ? 1 : 0);
 })();

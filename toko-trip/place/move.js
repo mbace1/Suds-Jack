@@ -53,7 +53,7 @@ export function walk(x, z, dx, dz) {
 // cards: things to point at; each has userData.go(). onTap(ray, at): a click
 // or a trigger that was neither a card nor a place to stand; `at` is where the
 // thrown line came down, in a headset.
-export function createMove({ field, scene, camera, renderer, still = false, windowMode = false, onStep, onLook, onGesture, onTap, onDeck, hands: lent, signal, cards = [] }) {
+export function createMove({ field, scene, camera, renderer, still = false, windowMode = false, onStep, onLook, onGesture, onTap, onDeck, asleep, hands: lent, signal, cards = [] }) {
   F = field;
   let comfort = readComfort();
   camera.rotation.order = 'YXZ';
@@ -161,10 +161,11 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     return m > 0;
   }
   // Left open on a desk: the place breathes, and nobody has to do anything.
-  let wt = 0;
+  let wt = 0, idle = false;
   function breathe(dt) {
     if (held) return;
     if (!still) wt += dt;
+    if (idle) { foot.x = foot.z = foot.y = 0; }
     const a = wt * 6.2832;
     camera.position.set(0.05 * Math.sin(a / 61), SEAT_EYE + 0.007 * Math.sin(a / 5.6) + 0.015 * Math.sin(a / 47), 0.03 * Math.sin(a / 73));
     camera.rotation.set(PITCH0 + 0.018 * Math.sin(a / 83) + 0.0016 * Math.sin(a / 5.6 + 0.6), 0.13 * Math.sin(a / 127) + 0.03 * Math.sin(a / 41), 0);
@@ -291,6 +292,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
       if (gp.buttons[4]?.pressed) seat = true;
       if (gp.buttons[5]?.pressed) called = true;
     }
+    if (asleep?.(false)) { if (called || seat || mx || my || turn) asleep(true); callHeld = called; return false; }
     if (called && !callHeld) deck();
     callHeld = called;
     if (seat && !pending) sit();
@@ -377,14 +379,14 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     if (!lent) c.add(held_());
     on(c, 'connected', e => { c.userData.src = e.data; });
     on(c, 'disconnected', () => { if (!lent) c.userData.src = null; grips[i] = 0; if (aiming === c) aiming = null; });
-    on(c, 'selectstart', () => { onGesture?.(); aiming = c; aimT = 0; });
+    on(c, 'selectstart', () => { onGesture?.(); if (asleep?.(true)) return; aiming = c; aimT = 0; });
     on(c, 'selectend', () => {
       if (aiming !== c) return;
       aiming = null; pointing(c);
       if (hit.card) hit.card.userData.go(); else if (hit.ok) go(hit.x, hit.z); else onTap?.(caster.ray, hit.landed ? { x: hit.x, z: hit.z } : null);
       arc.visible = marker.visible = false;
     });
-    on(c, 'squeezestart', () => { grips[i] = 1e-6; });
+    on(c, 'squeezestart', () => { if (asleep?.(true)) return; grips[i] = 1e-6; });
     on(c, 'squeezeend', () => { grips[i] = 0; });
     if (!lent) scene.add(c);
     return c;
@@ -442,11 +444,11 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
 
   place();
   return {
-    foot, hit, keys, sit, lieBack, get lying() { return lying(); }, look: out => renderer.xr.isPresenting ? out.copy(gaze) : camera.getWorldDirection(out), go, begin, finish, dim, deck, aim, walk, canStand, vignette, arc, marker, hands,
+    foot, hit, keys, sit, lieBack, idle(v) { down = false; wake(); blink(() => { idle = v; wt = 0; if (!v) { yaw = yawTo = 0; pitch = pitchTo = PITCH0; place(); } }); }, get lying() { return lying(); }, look: out => renderer.xr.isPresenting ? out.copy(gaze) : camera.getWorldDirection(out), go, begin, finish, dim, deck, aim, walk, canStand, vignette, arc, marker, hands,
     update(dt, frame) {
       let moving = false;
       if (renderer.xr.isPresenting) { moving = sticks(dt, frame); handsUpdate(dt); }
-      else if (windowMode) breathe(dt);
+      else if (windowMode || idle) breathe(dt);
       else moving = flat(dt);
       comfortUpdate(dt, moving);
     },

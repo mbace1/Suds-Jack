@@ -11,6 +11,7 @@ import { stake, rack } from './deck.js?v=4';
 import { CLOCK, now, nightAt, noonAt } from './now.js?v=2';
 import { turn, turning } from './heaven.js?v=1';
 import { createFigures } from './figures.js?v=1';
+import { createShut, createWindow, guard, restButtons } from './rest.js?v=1';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 
 // name: for messages. field: the place's field.js. parts: names, in order.
@@ -85,10 +86,10 @@ F.uWind.value = still ? 0.3 : 1;
 
 // ── the ways out ── the cove on a stake by your hand, and all the cards when called
 const go = to => { deck?.close(); return host ? host.go(to) : leave(to === 'cove' ? '../' : `../${to}/`); };
-const back = windowMode ? null : stake(F, card, () => go('cove')), deck = windowMode ? null : rack(here, go, [{ name: 'lie', say: () => move.lying ? 'SIT UP' : 'LIE BACK', go: () => move.lieBack() }]);
+const back = windowMode ? null : stake(F, card, () => go('cove')), deck = windowMode ? null : rack(here, go, [{ name: 'lie', say: () => move.lying ? 'SIT UP' : 'LIE BACK', go: () => move.lieBack() }, { name: 'shut', say: () => 'EYES CLOSED', go: () => shutEyes() }]), shut = createShut(camera), shutEyes = () => { parts.sound?.start?.(); shut.close(); };
 const cards = windowMode ? [] : [back.userData.card, ...deck.all];
 if (!windowMode) scene.add(back, deck.group);
-const move = createMove({ field: F, scene, camera, renderer, still, windowMode, cards, hands: host?.hands, signal, onLook: toggleLook, onDeck: (...a) => deck.call(...a),
+const move = createMove({ field: F, scene, camera, renderer, still, windowMode, cards, hands: host?.hands, signal, onLook: toggleLook, onDeck: (...a) => deck.call(...a), asleep: now => now ? shut.stir() : shut.on || shut.k > 0.4,
   onGesture: () => parts.sound?.start?.(), onStep: (...a) => onStep?.(parts, ...a), onTap: (ray, at) => onTap?.(parts, ray, at) });
 // Out of the headset first: a page that goes while its session is still
 // running leaves some browsers on a black screen.
@@ -108,12 +109,12 @@ if (F.FACE !== undefined) turn(now(), F.LAT, F.FACE);
 if (!parts.light) lights?.(scene);      // enough to see by when the light is what is missing
 
 let t = 0, paused = false, last = performance.now(), hidden = false;
-let sayLie = null;
+let sayRest = null;
 function step(dt, frame) {
-  sayLie?.();
+  sayRest?.();
   t += dt; F.uTime.value = t; if (F.FACE !== undefined) turning(F.LAT, F.FACE);
   lookUpdate(dt); F.LOOK.u.value = F.LOOK.v; F.winterTick?.(dt, hand());
-  move.update(dt, frame); deck?.update(dt); back?.userData.look(F.LOOK.v); eye.update(dt, camera);
+  move.update(dt, frame); shut.update(dt); root.classList.toggle('shut', shut.on); deck?.update(dt); back?.userData.look(F.LOOK.v); eye.update(dt, camera);
   each?.(dt, t);
   for (const k in parts) parts[k].update?.(dt, t);
   if (lines) lines.update(dt, { eye: camera, look: move.look(_look), dark: F.LOOK.v, lying: move.lying });
@@ -142,7 +143,7 @@ if (!host && !q.has('only')) {
 const loop = (now, frame) => {
   const n = performance.now(), dt = Math.min(0.1, (n - last) / 1000); last = n;
   if (paused || hidden) return;
-  step(dt, frame || null); renderer.render(scene, camera);
+  step(dt, frame || null); if (!shut.render(renderer)) renderer.render(scene, camera);
 };
 if (host) {
   // ── lent ── everything below this is a page's business, and there is none
@@ -150,14 +151,14 @@ if (host) {
   const strip = () => { const seen = new Set(), drop = t => { if (t && !seen.has(t)) { seen.add(t); (t.renderTarget ?? t).dispose?.(); } };
     scene.traverse(o => { if (o.isLight) o.dispose?.(); o.geometry?.dispose(); for (const m of o.material ? [].concat(o.material) : []) { if (seen.has(m)) continue; seen.add(m); for (const k in m) { const v = m[k]; if (v?.isTexture) drop(v); else if (v?.isNode) v.traverse(n => { if (n.isTextureNode || n.isTexture3DNode) drop(n.value); }); } m.dispose(); } }); };
   const place = { scene, move, parts, errors,
-    begin(base) { move.begin(base); last = performance.now(); warm = 0; root.classList.add('inside'); heard(); parts.sound?.start?.(); parts.sound?.pause?.(false); hidden = false; },
+    begin(base) { shut.open(); move.begin(base); last = performance.now(); warm = 0; root.classList.add('inside'); heard(); parts.sound?.start?.(); parts.sound?.pause?.(false); hidden = false; },
     end() { move.finish(); parts.sound?.pause?.(true); },
     dispose() { off.abort(); parts.sound?.close?.(); strip(); },
     gone: dt => move.dim(dt),
     // the first frame draws all there is, seen or not, while it is still dark
     loop(now, frame, dt) {
       if (warm++ === 0) { hold = []; scene.traverse(o => { if (o.frustumCulled) { hold.push([o, 'frustumCulled', true]); o.frustumCulled = false; } if (!o.visible && !o.isLight) { hold.push([o, 'visible', false]); o.visible = true; } }); }
-      if (!hidden && !paused) { step(warm < 3 ? 0.001 : dt, frame); renderer.render(scene, camera); }
+      if (!hidden && !paused) { step(warm < 3 ? 0.001 : dt, frame); if (!shut.render(renderer)) renderer.render(scene, camera); }
       if (hold) { for (const [o, k, v] of hold) o[k] = v; hold = null; }
     } };
   host.built(place);
@@ -193,10 +194,13 @@ else {
   for (const e of ['pointermove', 'pointerdown', 'focusin']) addEventListener(e, stir);
   stir();
 }
-addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) move.deck(); if (e.code === 'KeyL' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleLook(); }, { signal });
-if (!host && !windowMode) {      // the same on the page, for a phone: beside the switch for the hour
-  const b = document.createElement('button'); b.id = 'lie'; b.className = 't'; b.type = 'button'; $('chrome').appendChild(b); let was = null;
-  sayLie = () => { if (move.lying !== was) { was = move.lying; b.textContent = was ? 'sit up' : 'lie back'; } }; sayLie(); b.addEventListener('click', () => { parts.sound?.start?.(); move.lieBack(); b.blur(); });
+addEventListener('keydown', e => { if (e.code === 'KeyX' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) shutEyes(); if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) move.deck(); if (e.code === 'KeyL' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleLook(); }, { signal });
+let win = null;
+if (!host && !windowMode) {      // the same on the page, for a phone or a desk
+  win = createWindow({ on() { move.idle(true); back.visible = deck.group.visible = false; deck.close(); }, off() { move.idle(false); back.visible = true; } });
+  const at = () => parts.sound?.start?.();
+  sayRest = restButtons(document.body, [{ id: 'lie', say: () => move.lying ? 'sit up' : 'lie back', go() { at(); move.lieBack(); } }, { id: 'shut', say: () => 'eyes closed', go: shutEyes }, { id: 'win', say: () => 'window', go() { at(); win.enter(); } }]);
+  guard(shut, win, signal);
 }
 $('look').addEventListener('click', () => { parts.sound?.start?.(); toggleLook(); });
 
@@ -206,7 +210,7 @@ window[handle] = window.__place = { THREE, scene, camera, renderer, parts, error
   // three updates lights and counters once per browser frame. A picture taken by
   // hand has to say it is a new frame, or night is drawn with the last sun.
   step(dt = 1 / 60, n = 1) { while (n--) step(dt, null); renderer._animation.updateFrame(); renderer.render(scene, camera); },
-  look(v) { byHand = true; setLook(v); F.winterTick?.(99, 1); }, toggleLook, lines, lookState: () => ({ v: F.LOOK.v, to: lookTo, noon: F.NOON?.v ?? 0, real: real && !byHand }),
+  look(v) { byHand = true; setLook(v); F.winterTick?.(99, 1); }, toggleLook, lines, shut, get win() { return win; }, lookState: () => ({ v: F.LOOK.v, to: lookTo, noon: F.NOON?.v ?? 0, real: real && !byHand }),
   view(x, y, z, yaw = 0, pitch = 0, fov = 70) { bare(); heldFov = true; move.hold(x, y, z, yaw, pitch); camera.fov = fov; camera.updateProjectionMatrix(); },
   info() { return { calls: renderer.info.render.drawCalls, tris: renderer.info.render.triangles, geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures }; },
   rest: v => { hidden = v; }, windowMode, still, ready: true };

@@ -1,5 +1,14 @@
 # Toko Trip — release log
 
+## v45 — eyes closed, and the window
+
+- **Eyes closed.** A plate under the cards (X on a keyboard, a button on the page). The
+  picture goes and the sound stays; what is left is a little warmth through an eyelid, at
+  the pace of slow breath. Nothing else is drawn, so the headset runs cool. Any button
+  opens them again, and does nothing else.
+- **The window.** On a screen: the whole of it, nothing written on it, and it stays awake.
+  Any key or touch and you are back.
+
 ## v44 — lie back
 
 **Lie back in any place and look at the real sky.** B or Y, then the plate under the

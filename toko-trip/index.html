@@ -21,6 +21,7 @@
     }
     #hints.gone { opacity: 0.16; }
     @media (max-width: 520px) { #hints { font-size: 11px; line-height: 1.55; } }
+    @media (max-width: 760px) { #hints { right: 146px; } }
     #hints a { color: #3aa8a0; pointer-events: auto; }
     #XRButton { bottom: auto !important; top: 16px !important; }
     /* on the headset's own browser this button is the whole front door, so it
@@ -33,6 +34,8 @@
       color: #f2e9d8; font-size: 12px; letter-spacing: 0.14em; opacity: 0;
       transition: opacity 0.4s; text-shadow: 0 1px 2px rgba(0,0,0,0.6); pointer-events: none;
     }
+    .shut #hints, .shut #ui, .shut .arcade-home, .window #hints, .window #ui, .window #XRButton, .window .arcade-home { opacity: 0 !important; pointer-events: none; }
+    .window { cursor: none; }
     /* the VR button injects its own styles; keep it above the canvas */
     #XRButton { z-index: 4 !important; }
   </style>
@@ -207,6 +210,7 @@
     import { rack } from './place/deck.js?v=4';
     import { createLie, SKYWARD } from './place/lie.js?v=1';
     import { createFigures } from './place/figures.js?v=1';
+    import { createShut, createWindow, guard, restButtons } from './place/rest.js?v=1';
     import { turn as turnSky, turning, facing } from './place/heaven.js?v=1';
     import { wand } from './place/wand.js?v=1';
     import * as cards from './place/cards.js?v=4';
@@ -2787,8 +2791,13 @@
     // ── the cards, and the way there ──
     // B or Y (P on a keyboard) hangs the postcards in front of you, wherever
     // on the island you have got to; the shelf by the chair is still theirs.
-    const deck = rack('cove', name => leaveFor(GUESTS[name]?.page ?? name + '/'), [{ name: 'lie', say: () => lying() ? 'SIT UP' : 'LIE BACK', go: () => lieBack() }]);
+    const deck = rack('cove', name => leaveFor(GUESTS[name]?.page ?? name + '/'), [{ name: 'lie', say: () => lying() ? 'SIT UP' : 'LIE BACK', go: () => lieBack() }, { name: 'shut', say: () => 'EYES CLOSED', go: () => shutEyes() }]);
     scene.add(deck.group);
+    // eyes closed (X), and the window: see place/rest.js
+    const shut = createShut(camera), shutEyes = () => { audioStart(); shut.close(); };
+    let idle = false, idleT = 0; const win = createWindow({ on() { goChair(); down = false; idle = true; idleT = 0; deck.close(); }, off() { idle = false; } });
+    guard(shut, win);
+    const sayRest = restButtons(document.body, [{ id: 'lie', say: () => lying() ? 'sit up' : 'lie back', go: () => { audioStart(); lieBack(); } }, { id: 'shut', say: () => 'eyes closed', go: shutEyes }, { id: 'win', say: () => 'window', go() { audioStart(); win.enter(); } }]);
     const _deckHead = new THREE.Vector3(), _deckDir = new THREE.Vector3();
     function callDeck() {
       const c = renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
@@ -2830,8 +2839,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 44;
+    const TRIP_V = 45;
     const NEWS = [
+      { v: 45, key: 'rest', title: 'EYES CLOSED',
+        lines: ['a plate under the cards:', 'the picture goes, the', 'sound stays. any button.'],
+        at: null, spot: () => nook(0.4, -1.2), look: () => nook(0, 0) },
       { v: 44, key: 'lie', title: 'LIE BACK',
         lines: ['the real stars, for your', 'hour. B or Y, then the', 'plate under the cards.'],
         at: null, spot: () => nook(0.9, -1.2), look: () => nook(0, 0) },
@@ -3399,8 +3411,9 @@
       const c = renderer.xr.getController(i);
       c.add(c.userData.wand = wand('the cove’s wand'));
       c.userData.hit = null;
-      c.addEventListener('selectstart', () => { const u = c.userData, on = u.hit && ownerOf(u.hit.object); u.downAt = performance.now(); u.drew = false; u.onShore = !u.hit || (on === 'ground' && u.hit.object === terrain); });
+      c.addEventListener('selectstart', () => { c.userData.woke = travel.at === 'home' && shut.stir(); if (c.userData.woke) return; const u = c.userData, on = u.hit && ownerOf(u.hit.object); u.downAt = performance.now(); u.drew = false; u.onShore = !u.hit || (on === 'ground' && u.hit.object === terrain); });
       c.addEventListener('selectend', () => {
+        if (c.userData.woke) { c.userData.woke = false; return; }
         const u = c.userData, drew = u.drew; u.onShore = u.drew = false; if (travel.at !== 'home' || drew) return;
         if (!u.hit || u.hit.object === terrain) { _m4.identity().extractRotation(c.matrixWorld); _sparkRay.origin.setFromMatrixPosition(c.matrixWorld); _sparkRay.direction.set(0, 0, -1).applyMatrix4(_m4); if (touchPress(_sparkRay)) return; }
         actOn(c.userData.hit, performance.now() - (c.userData.downAt ?? performance.now())); });
@@ -3435,6 +3448,7 @@
         if (src.handedness === 'right') turn += sx;
         else { mx += sx; my += sy; }
       }
+      if (shut.on || shut.k > 0.4) { if (call || sitting || mx || my || turn) shut.stir(); callHeld = call; sitHeld = sitting; applyXrOffset(); return false; }
       if (call && !callHeld) callDeck();
       callHeld = call;
       if (sitting && !sitHeld) travel.blink(sitHere);
@@ -3777,6 +3791,7 @@
       if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) callRain();
       if (e.code === 'KeyP' && !e.repeat) callDeck();
       if (e.code === 'KeyZ' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) lieBack();
+      if (e.code === 'KeyX' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) shutEyes();
       audioStart();
     });
     addEventListener('keyup', e => { keys[e.code] = false; });
@@ -3851,6 +3866,7 @@
         camera.rotation.set(0, 0, 0);
         camera.rotateY(yaw);
         camera.rotateX(pitch);
+        if (idle) { const a = (idleT += dt) * 6.2832; camera.position.x += 0.05 * Math.sin(a / 61); camera.position.y += 0.007 * Math.sin(a / 5.6) + 0.015 * Math.sin(a / 47); camera.rotateY(0.10 * Math.sin(a / 127) + 0.03 * Math.sin(a / 41)); }
         vigUpdate(dt, !!(f || s2) || Math.abs(lx2) > 0.2);
       } else {
         vigUpdate(dt, xrSticks(dt, frame));
@@ -3972,11 +3988,11 @@
         pp.needsUpdate = true;
       }
 
-      deck.update(dt); turning(SKY_LAT, SKY_FACE); lines.update(dt, { eye: camera, look: renderer.xr.isPresenting ? _look.copy(headLook) : camera.getWorldDirection(_look), dark: shade.U.night.value, lying: lying() });
+      shut.update(dt); sayRest(); document.documentElement.classList.toggle('shut', shut.on); document.documentElement.classList.toggle('inside', renderer.xr.isPresenting); deck.update(dt); turning(SKY_LAT, SKY_FACE); lines.update(dt, { eye: camera, look: renderer.xr.isPresenting ? _look.copy(headLook) : camera.getWorldDirection(_look), dark: shade.U.night.value, lying: lying() });
       for (const c of deck.all) c.userData.lit(c.userData.pointed === t);
       eyeSharp.update(dt, camera);
       drawSticks();
-      renderer.render(scene, camera);
+      if (!shut.render(renderer)) renderer.render(scene, camera);
 
       // ── the frame cost ──
       // Sampled AFTER the render, because three zeroes info at the top of
@@ -4016,7 +4032,7 @@
 
     // the smoke test drives game state, not the wall clock
     window.__tt = {
-      travel, deck, callDeck, lieBack, lines, lying, lie, eyeSharp, xrAt: () => ({ head: headAt.toArray(), look: headLook.toArray(), pos: xrPos.toArray(), yaw: xrYaw }),
+      travel, deck, callDeck, shut, win, lieBack, lines, lying, lie, eyeSharp, xrAt: () => ({ head: headAt.toArray(), look: headLook.toArray(), pos: xrPos.toArray(), yaw: xrYaw }),
       scene, renderer, camera, groundHeight, setMood,
       get mood() { return moodIdx; },
       get chair() { return { p: chairP, yaw: chairYaw }; },
