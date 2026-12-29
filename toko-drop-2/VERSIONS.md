@@ -19,6 +19,17 @@
     Never `--no-verify`.
 -->
 
+## v206 — 2026-12-29
+**TODAY and THIS WEEK play all fifty rooms**
+- **TODAY'S ROOM**, every day from 4 January to the end of 2027, drawn again from the 50-room campaign: 38 rooms in turn, and SLAB, SLEDGE, STRAYS, BULLRING, STOKERS, PLUGHOLE, PRESSURE, SPRINKLER, POINT BLANK and HIGH TIDE are among them, each with a twist it does not have in the campaign.
+- **THIS WEEK**, every gauntlet from 4 January on, drawn the same way.
+- The rules for keeping one are as they were: the average bot gets through at least half the time, both ways up, and the room's own strategy still pays. HIVE and IN ORDER are not in the days: no twist kept their strategy worth playing.
+- On the ice, the score and the goal line stand on a dark plate like the banner's: amber on snow was hard to read.
+- Days and weeks up to 3 January, and every grade and stamp already earned, are untouched.
+- Cache tokens `?v=205` → `?v=206`; HUD label → `2.0 · v206`
+
+---
+
 ## v205 — 2026-12-28
 **The CHEESE WIRE, and the fiftieth room**
 - **CHEESE WIRE** (`TUNING.hero.weapons.wire`): a taut wire flown broadside, 4.4 m wide, about one a second, reaching 9 m, so a row has to come close first. It goes on through everything it can cut, each body once, and a big jelly comes apart at the waist. A plate, an aura or armour stops the whole wire. LASER wants bodies one behind another; the wire wants them side by side. No pod drops it: it is a room's own weapon (`mods.weapon`), so ARCADE does not have it.
