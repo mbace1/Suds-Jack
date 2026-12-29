@@ -55,6 +55,38 @@
    394.1
   ]
  },
+ "front/run1": {
+  "src": "drawn/grunt_barfly/front-run1.png",
+  "h": 442.1,
+  "at": [
+   138.5,
+   380.4
+  ]
+ },
+ "front/run2": {
+  "src": "drawn/grunt_barfly/front-run2.png",
+  "h": 442.1,
+  "at": [
+   100.8,
+   460.9
+  ]
+ },
+ "front/run3": {
+  "src": "drawn/grunt_barfly/front-run3.png",
+  "h": 442.1,
+  "at": [
+   136.2,
+   399.6
+  ]
+ },
+ "front/run4": {
+  "src": "drawn/grunt_barfly/front-run4.png",
+  "h": 442.1,
+  "at": [
+   101.4,
+   480.2
+  ]
+ },
  "front/windup": {
   "src": "drawn/grunt_barfly/front-windup.png",
   "h": 392.6,
@@ -117,6 +149,38 @@
   "at": [
    119.5,
    402.6
+  ]
+ },
+ "rear/run1": {
+  "src": "drawn/grunt_barfly/rear-run1.png",
+  "h": 422.8,
+  "at": [
+   133.4,
+   426.0
+  ]
+ },
+ "rear/run2": {
+  "src": "drawn/grunt_barfly/rear-run2.png",
+  "h": 422.8,
+  "at": [
+   103.1,
+   441.6
+  ]
+ },
+ "rear/run3": {
+  "src": "drawn/grunt_barfly/rear-run3.png",
+  "h": 422.8,
+  "at": [
+   119.3,
+   415.2
+  ]
+ },
+ "rear/run4": {
+  "src": "drawn/grunt_barfly/rear-run4.png",
+  "h": 422.8,
+  "at": [
+   106.8,
+   462.3
   ]
  },
  "rear/windup": {
