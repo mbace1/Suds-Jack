@@ -1,6 +1,6 @@
 # Spike
 
-Batch 2 of 4. 6 pictures. [Back to the request](../README.md)
+Done: these are in the game. 6 pictures. [Back to the request](../README.md)
 
 Start a new chat for Spike. For each picture below, attach **both** images, paste the words, and save the result under the name shown.
 
