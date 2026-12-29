@@ -1,3 +1,36 @@
+## v4.131 — 2026-12-29
+
+**The whole game on a controller, DualSense first.** Owner: *"No dual sense support, can you add"*. Tried with a pretend controller only.
+
+- **The story had none at all.** Now the left stick or the arrows move a highlight to whatever lies that way, ✕ presses it, ○ goes back, △ is the book, □ the television when it is on, L1 and R1 walk the places on the map and turn the pages of the book, the right stick moves the map and L2 and R2 take it further off or nearer. Options pauses. Held, Options is still the arcade's way home.
+- **The fight has a marker on the ground.** The left stick walks it a square at a time, the way the camera looks. ✕ asks what a finger there would ask, and ✕ again does it. □ goes round the rivals, nearest first, △ braces, L1 and R1 change who acts, the arrows walk the buttons, the right stick looks round.
+- **It says which button is which,** with PlayStation's signs on a PlayStation controller and letters on others, only while one is being used. A finger, a mouse or a key takes them away again. The pause menu lists them all.
+- **Pressing on through a talk never picks an answer.** A choice has to have been seen lit first.
+- **You feel a blow land.** Vibration, with a switch in the pause menu.
+- A square too far to walk to, and somebody who has already moved, now say so.
+
+### Port
+
+- **RULES:** nothing.
+- **DATA:** nothing.
+- **PRESENTATION:** `web/js/pad.js` reads the controller, `web/js/v3/pad-story.js` drives the story and `web/fight-module/fight-pad.js` the fight; `web/pad.css`. Godot has its own controller; the button layout above is the one to match.
+
+## v4.130 — 2026-12-29
+
+**The person in the book is the person in the fight, and the fight wears the game's own clothes.** On trial, not approved final art.
+
+- **One face each.** The book showed a dark-haired woman and the fight a bald man under the same name. Everybody with you is now drawn from the body they fight in, in the book, in the hiring list and on the result, and has a name that can be theirs. People hired off the street never look like somebody you already have, and their looks say nothing about their trade.
+- **The fight has the game's buttons, sheets and lettering,** upright, on its side and on a desktop. The brief says the sides, the way out and when the police come, on one card.
+- **The result shows people.** A picture of everyone who was there: not a scratch, hurt, went down, left behind or taken.
+- **Plain words.** What a choice costs reads "you owe the McCormicks" and "more police at Torkkelinmäki", not the names of the counters behind it.
+- **The people page** is in three parts: with you, looking for work today, and people you know of.
+
+### Port
+
+- **RULES:** `people/looks.mjs`: a look for everybody (`LOOKS`, `STREET`), and `nameFrom` rolls again until the name fits it. `hiringPool` takes who is already with you, so that no two look alike. No price, stat or fight rule reads a look.
+- **DATA:** names in `port/vectors/night.json` follow (`node port/night-vectors.mjs`); the same 85 fights.
+- **PRESENTATION:** `art/v3/characters/busts/*.webp`, drawn by `web/tools/build-busts.cjs` from the fight's bodies; `look` on a projected person and in `castFight`; `web/night3d/night.css`.
+
 ## v4.129 — 2026-12-29
 
 **The ten days end in a place, and then on the last page of the book.** On trial, not approved final art.

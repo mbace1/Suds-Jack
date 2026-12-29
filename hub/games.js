@@ -705,22 +705,22 @@ export const GAMES = [
     fi: {
       tagline: 'Kallio, 2003: aloita yhdestä pienestä kaupasta ja rakenna ihmisten, vihjeiden ja reittien verkosto.',
       lineage: 'Dope Wars × Mini Metro × East of Eden',
-      controls: 'valitse paikka kartalta · tee valintoja · hoida kirjanpitoa · taistele muodostelmissa',
-      note: 'v4.129: kaduilla kulkee nyt ihmisiä, ja ensimmäinen luku päättyy siihen paikkaan, jossa se päättyi, ja vihkon viimeiselle sivulle.',
+      controls: 'valitse paikka kartalta · tee valintoja · hoida kirjanpitoa · taistele muodostelmissa · kosketus, näppäimistö tai ohjain',
+      note: 'v4.131: pelin voi pelata nyt alusta loppuun PS5-ohjaimella.',
     },
     ja: {
       tagline: '2003年、ヘルシンキのカッリオ。小さな取引ひとつから、人と情報と路線のネットワークを築く。',
       lineage: 'ドープウォーズ × ミニメトロ × エデンの東',
-      controls: '地図で場所を選ぶ · 選択する · 帳簿を管理する · 陣形戦を指揮する',
-      note: 'v4.129：通りを人が行き交うようになりました。第一章は、終わったその場所と、ノートの最後のページで幕を閉じます。',
+      controls: '地図で場所を選ぶ · 選択する · 帳簿を管理する · 陣形戦を指揮する · タッチ、キーボード、コントローラー',
+      note: 'v4.131：DualSenseコントローラーで最初から最後まで遊べるようになりました。',
     },
     status: 'active',
-    note: 'v4.129: people walk the streets now, and the first chapter ends in the place where it ended, and then on the last page of the book.',
+    note: 'v4.131: the whole game can be played with a DualSense controller now, from the title to the end of a fight.',
     title: 'Piritori → Eden',
     tagline: 'Kallio, Helsinki, 2003: start with one small deal and build a network of people, tips and routes.',
     lineage: 'Dope Wars × Mini Metro × East of Eden',
     tags: ['strategy', 'economy', 'narrative'],
-    controls: 'choose a map location · make narrative choices · manage the ledger · command formation battles',
+    controls: 'choose a map location · make narrative choices · manage the ledger · command formation battles · touch, keyboard or controller',
     // Canonical campaign is published by piritori-eden; this bridge keeps a local launch URL.
     path: 'piritori/act1.html',
     // The bridge is local; the actual game and its return link deploy from piritori-eden.
@@ -729,6 +729,7 @@ export const GAMES = [
     external: 'mbace1/piritori-eden',
     accent: '#e8c24a',
     art: 'nightmap',
+    pad: 'native',
   },
   {
     id: 'piritori-godot',
