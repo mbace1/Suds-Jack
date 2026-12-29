@@ -8,8 +8,8 @@
 //
 // Nothing here hurts, and nothing here has a bottom he can stay at: water lifts.
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=114';
-import { craftMat, craftBox } from './craft.js?v=114';
+import { PAL } from './palette.js?v=115';
+import { craftMat, craftBox } from './craft.js?v=115';
 
 const M = (c, k = 'balsa') => craftMat(c, k);
 const add = (g, w, h, d, m, x, y, z = 0, r = 0) => { const b = craftBox(w, h, d, m); b.position.set(x, y, z); b.rotation.z = r; g.add(b); return b; };
@@ -242,6 +242,8 @@ export class Spout {
       if (this.t > 2.6) this.state = 'down';
     } else { this.y = Math.max(low, this.y - 2.6 * dt); if (this.y <= low) { this.state = 'rest'; this.t = 0; } }
     if (this.state !== 'rest' && (this.noise -= dt) < 0) { this.noise = 0.32; rush(w, 0.7); if (!w.reduced) this.drops.throw(this.x, this.y - 0.5, 3, 0, 3); }
+    // a jump on the way up is a hop on the water, not a fall through it
+    if (foot && this.state === 'up' && !this.grab && p.carrier !== this && Math.abs(p.x - this.x) < 1.4 && p.y > d.cy - 0.1 && p.y < d.to) this.grab = true;
     if (this.grab) {
       if (!foot || this.state !== 'up') this.grab = false;
       else {
