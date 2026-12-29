@@ -1017,7 +1017,8 @@ function say(s, line) {
 export const isSealed = s => !!(s?.job?.sealed && !s.job.sealed.revealed);
 // Apply an outcome; returns the reveal for the screen.
 function apply(net, s, e, how, odds = null) {
-  const r = { say: say(s, e.say), chips: chips(e, !!s.run.detours), how, odds };
+  const r = { say: say(s, e.say), chips: chips(e, !!s.run.detours), how, odds }, had = s.score, at = s.clock;
+  const did = lost => { r.did = { eur: s.score - had, secs: s.clock - at, lost }; return r; };   // what it came to, before the road goes on (v6.15)
   if (e.reveal && s.job) s.job.known = true;
   if (e.unseal && s.job?.sealed) s.job.sealed.revealed = true;
   if (e.pay != null && s.job) s.job.mult = Math.round(s.job.mult * e.pay * 1000) / 1000;
@@ -1031,12 +1032,12 @@ function apply(net, s, e, how, odds = null) {
     s.seen.push({ contents: s.job.contents, how: 'sold' }); r.sold = { contents: s.job.contents, cash: e.sell, trust: s.trust };
     s.job = null; s.options = null; if (s.run.detours) s.detour = null; if (s.phase !== 'end') (s.bag ? boxes : dispatch)(net, s);
   }
-  if (e.lost && s.job && s.mods.found) { s.mods.found = 0; r.say = FOUND; r.chips = ['parcel back']; r.found = true; return r; }   // the dog's nose, once
+  if (e.lost && s.job && s.mods.found) { s.mods.found = 0; r.say = FOUND; r.chips = ['parcel back']; r.found = true; return did(false); }   // the dog's nose, once
   if (e.lost && s.job) {                                   // the parcel is gone, and the job with it
     s.lost++; s.streak = 0; s.seen.push({ contents: s.job.contents, how: 'lost' }); r.lost = { contents: s.job.contents };
     s.job = null; s.detour = null; s.options = null; if (s.phase !== 'end') { strike(s); if (s.phase !== 'end') (s.bag ? boxes : dispatch)(net, s); }
   }
-  return r;
+  return did(!!r.lost);
 }
 const roll = (s, o, more = 0) => { const win = rand(s) < Math.min(0.95, (ODDS[o.risk.odds] ?? 0.5) + (s.mods?.luck || 0) + more); return { e: win ? o.risk.win : o.risk.lose, how: win ? 'win' : 'lose' }; };
 
@@ -1044,9 +1045,10 @@ const roll = (s, o, more = 0) => { const win = rand(s) < Math.min(0.95, (ODDS[o.
 // steps where something happened a `mark`, which is what THE SHIFT AS A LINE draws
 // (lineOf). Nothing in the run reads them back.
 export function choose(net, s, i) {
-  const node = s.at, n = s.log.length, was = s.detour, had = s.score, out = step(net, s, i), e = s.log[n], fell = out.delivered || (out.reveal?.lost && { how: 'lost' }) || (out.reveal?.sold && { how: 'sold' });
+  const node = s.at, n = s.log.length, was = s.detour, had = s.score, out = step(net, s, i), e = s.log[n], opt0 = e?.price, fell = out.delivered || (out.reveal?.lost && { how: 'lost' }) || (out.reveal?.sold && { how: 'sold' });
   // (v4.2) a job over is a review: the stars are for what the customer could see
   if (fell) { out.review = { ...fell, stars: starsOf(fell) }; s.reviews.push({ stars: out.review.stars, ...(fell.late ? { late: true } : {}), ...(fell.how ? { how: fell.how } : {}) }); }
+  if (e && out.reveal?.did) { const d = out.reveal.did; e.did = { eur: d.eur, secs: d.secs + (opt0 || 0), lost: d.lost }; }
   if (e) { e.node = node; if (s.at !== node) e.to = s.at; if (out.path?.length > 1) e.path = out.path;
     const d = out.delivered, r = out.reveal, side = was && out.detour, mark = d ? { how: d.late ? 'late' : 'ok', eur: d.pay } : r?.lost ? { how: 'lost' } : r?.sold ? { how: 'sold', eur: r.sold.cash }
       : side === 'there' ? { how: 'there', eur: s.score - had } : side === 'back' ? { how: 'back' } : side === 'no' && was.fits ? { how: 'missed' } : null;
@@ -1060,6 +1062,18 @@ export function lineOf(s) {
   for (const e of s.log) { if (!e.node) continue; if (stops.at(-1) !== e.node) stops.push(e.node); if (e.path) stops.push(...e.path); else if (e.to) stops.push(e.to);
     if (e.mark) marks.push({ ...e.mark, at: e.at, node: e.mark.how === 'missed' ? e.mark.place : e.to || e.node }); }
   return { stops, marks };
+}
+// WHAT YOUR CHOICES CAME TO (v6.15; owner: "more clear goals and impacts"): the one that paid best, a thing you chose for
+// the bag as much as an answer you gave; and the one that cost most: a lost box, a late one, then euros, then minutes
+// (a minute and a half or more, or it is not worth a line)
+export function callsOf(s, name = id => id) {
+  const said = s.log.filter(e => e.did).map(e => ({ label: e.label, ...e.did }));
+  const things = (s.bag || []).map(id => ({ label: Bag.ITEMS[id].name[0], eur: s.bagEur?.[id] || 0, secs: 0, thing: id }));
+  const late = s.log.filter(e => e.mark?.how === 'late').map(e => ({ late: name(e.to || e.node), eur: 0, secs: 0, none: !e.mark.eur }));
+  const weigh = d => (d.lost ? 1000 : d.late ? 500 : 0) + Math.max(0, -d.eur) * 6 + (d.eur > 0 ? 0 : d.secs / 10);
+  const best = [...said, ...things].reduce((a, d) => (d.eur > 0 && !d.lost && d.eur > (a?.eur || 0) ? d : a), null);
+  const worst = [...said, ...late].filter(d => d.lost || d.late || d.eur < 0 || (d.secs >= 90 && d.eur <= 0)).reduce((a, d) => (!a || weigh(d) > weigh(a) ? d : a), null);
+  return { best, worst };
 }
 // a job taken: its fee, its clock, and the first moment of it
 function takeJob(net, s, out, { fee = 1, clock = 1, all = false, limit = null } = {}) {

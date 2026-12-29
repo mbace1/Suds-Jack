@@ -26,8 +26,8 @@
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
 import { rumble } from '../../hub/rumble.js?v=1';
-import { tr, LANG } from './lang.js?v=40';
-import * as J from './journey.js?v=32';
+import { tr, LANG } from './lang.js?v=41';
+import * as J from './journey.js?v=33';
 import * as App from './app.js?v=11';
 import * as Runs from './runs.js?v=22';
 import { HopBoard, lerpCam } from './hopboard.js?v=11';
@@ -38,7 +38,7 @@ import { skinFor } from './skin.js?v=1';
 import { moodFace, MOODS } from './events.js?v=10';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=16';
+import { drawLine, drawPicture } from './shiftline.js?v=17';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
@@ -68,7 +68,7 @@ import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boar
 import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=24';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.15';
+export const BUILD_VERSION = '6.16';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -94,7 +94,7 @@ const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // push-in's origin); `focus` is the point a cropped screen keeps in view.
 const SCENES = {
   tram: { layers: ['01-outside-tile', '02-car', '03-people', '04-courier'], tile: { '916': 1222 / 1920, '169': 1670 / 1080 }, face: { '916': [.53, .34], '169': [.43, .22] }, focus: { '916': [.5, .5], '169': [.5, .45] } },
-  night: { layers: ['01-outside-tile', '02-car', '03-people', '04-courier'], drift: true, face: { '916': [.29, .59], '169': [.29, .25] }, focus: { '916': [.42, .55], '169': [.45, .5] } },
+  night: { layers: ['01-outside-tile', '02-car', '03-people', '04-courier'], drift: true, rim: { '169': .1 }, face: { '916': [.29, .59], '169': [.29, .25] }, focus: { '916': [.42, .55], '169': [.45, .5] } },
   // the metro by day (v3.11): the tram's car in the metro's colours, a tunnel for a window (make_cars.py)
   metro: { layers: ['01-outside-tile', '02-car', '03-people', '04-courier'], tile: { '916': 1222 / 1920, '169': 1670 / 1080 }, face: { '916': [.53, .34], '169': [.43, .22] }, focus: { '916': [.5, .5], '169': [.5, .45] } },
   stop: { layers: ['01-backdrop', '02-street', '04-shelter', '05-people', '06-courier'], face: { '916': [.89, .32], '169': [.59, .33] }, focus: { '916': [.68, .4], '169': [.55, .45] } },
@@ -260,6 +260,9 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .lineBtns{display:flex;gap:8px}.lineBtns .btn{flex:1;min-height:44px;padding:0 8px;font-size:12px}.lineBtns [hidden]{display:none}
 #linePic{z-index:60;padding:14px;background:rgba(15,24,29,.86)}#linePic img{display:block;max-width:100%;max-height:calc(100dvh - 90px);margin:0 auto;border-radius:12px}#linePic .btn{display:block;margin:10px auto 0;min-width:180px;min-height:44px}
 .evStk .c+.c::before{content:' · ';opacity:.7;white-space:pre}.evStk b.c{font-weight:800;color:#a13d1d}.evPrimary .evStk b.c{color:#ffb59a}
+.call{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;margin:8px 0 0!important;padding:7px 11px;border-radius:11px;background:#e6f4e4;color:#15262b;text-align:left;font-size:13.5px;line-height:1.25}.call small{font-size:10px!important;font-weight:800;letter-spacing:.8px;color:inherit!important}.call span{font-weight:700}.call i{font-style:normal}.call b{color:#17622f;white-space:nowrap}.call.down{background:#fbe5dd}.call.down b{color:#a02c17}.call+.call{margin-top:5px!important}#end.late .call{background:#16302a;color:#fbf1dc!important}#end.late .call.down{background:#3a1f1c}#end.late .call.up b{color:#a5ecc0!important}#end.late .call.down b{color:#ffb59a!important}
+/* (v6.15) the way on is always on the screen, however much there is to read above it */
+#end.run :is(#nextRun,#again.prime){position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 6px #fffdf7,0 18px 0 8px #fffdf7,0 -12px 14px 2px #fffdf7}#end.veil.late :is(#nextRun,#again.prime){box-shadow:0 0 0 6px #0f1118,0 18px 0 8px #0f1118,0 -12px 14px 2px #0f1118}
 .metBox{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:#40525a}.metBox b{color:#6b3fa0}
 #v3.night .v3pill,#v3.night .v3strip{background:#161e24;color:#f6f9fc;box-shadow:0 0 0 1px #2a363e}
 #v3.night .v3pill .dots{color:#f6f9fc}#v3.night .v3pill .eur,#v3.night .v3strip .fee{color:#7ad3b0}
@@ -551,7 +554,8 @@ function place(still = false, box = panelBox) {
   const cover = (w, h) => { const W = Math.max(w, h * ar); return [W, W / ar]; }, [W0, H0] = cover(vw, vh);
   const w = wide() && box ? Math.max(vw * 0.34, vw - box + UNDER) : vw, h = !wide() && box ? Math.max(vh * 0.34, vh - box + UNDER) : vh, [W, H] = cover(w, h), k = W / W0;
   const clamp = (v, lo) => Math.max(lo, Math.min(0, v)), top = wide() ? 40 : 84;                     // the pill and the strip stand on the picture's top
-  const x = clamp(w / 2 - fx * W, w - W), y = clamp((top + h) / 2 - fy * H, h - H);
+  const f = sc.face?.[fmt], rim = sc.rim?.[fmt] || 0;           // (v6.15) on a squarer screen the middle can leave his face half out: it comes back in
+  const mid = w / 2 - fx * W, x = clamp(rim ? Math.max(mid, -(f[0] - rim) * W) : mid, w - W), y = clamp((top + h) / 2 - fy * H, h - H);
   Object.assign(frameEl.style, { width: `${W0}px`, height: `${H0}px`, transformOrigin: `${sc.face[fmt][0] * 100}% ${sc.face[fmt][1] * 100}%` });
   if (scene === 'road') frameEl.style.setProperty('--fh', `${Math.round(H0)}px`);
   if (sc.tile) frameEl.style.setProperty('--tw', `${Math.round(H0 * sc.tile[fmt])}px`);
@@ -1622,6 +1626,10 @@ function finish() {
   const kept = KIT ? (openedNow.filter(o => o.thing).forEach(() => Bag.openOne()), Bag.keepRun)({ done: r.done, boss: S.boss.id, beat: !!S.boss.beat }) : null, brought = KIT && S.bag.length ? `<div class="bagRow" role="group" aria-label="the bag">${S.bag.map(id => `<span data-thing="${id}">${thingIcon(id, 30)}€${S.bagEur[id] || 0}</span>`).join('')}</div>` : '';
   const fresh = kept ? kept.opened.map(id => `<div class="newThing">${thingIcon(id, 40)}<span><i>NEW IN THE BAG</i><b>${esc(Bag.ITEMS[id].name[0])}</b><small>${esc(Bag.lineOf(id))}</small></span></div>`).join('') : '';
   const heardOf = KIT ? Object.entries(S.keep.doors || {}) : [], stories = heardOf.length ? `<p class="metBox"><b>AT THE DOOR</b><br>${heardOf.map(([id, k]) => `<span>${esc(Box.DOORS[id.split('@')[0]].name)} ${k}/${Box.PARTS}</span>`).join(' · ')}</p>` : '';
+  // (v6.15) the best call of the shift and the dearest, in the words of the buttons you pressed
+  const calls = KIT ? J.callsOf(S, id => net.name(id)) : {}, { best: up, worst: down } = calls, callRow = (head, cls, label, what) => `<p class="call ${cls}"><small>${head}</small>${label}<b>${what}</b></p>`;
+  const called = (up ? callRow('BEST CALL', 'up', `<span>${esc(up.label)}</span>`, `+€${up.eur}`) : '')
+    + (down ? callRow('WORST CALL', 'down', down.late ? `<span><i>Late to</i> ${esc(down.late)}</span>` : `<span>${esc(down.label)}</span>`, down.lost ? 'a box lost' : down.late ? (down.none ? 'no pay' : 'half the pay') : down.eur < 0 ? `−€${-down.eur}` : mins(down.secs)) : '');
   const known = SIDES ? DETOURS.filter(d => S.met[d.id]) : [], met = SIDES ? `<p class="metBox"><b>PEOPLE MET ${known.length}/${DETOURS.length}</b>${known.length ? '<br>' : ''}${known.map(d => `<span>${esc(d.short)}</span>`).join(' · ')}</p>` : '';
   // (v4.4) NIGHT's drawer: what you know, and how many are still shut
   const told = NIGHT ? learned.map(id => `<p class="runOpened known">${secretIcon(id === 'order' ? 'box' : id === 'zombies' ? 'zombie' : id === 'goods' ? GOODS[goodsIs() - 1].icon : 'key', 26)}<span>${esc(secretLine(id))}</span></p>`).join('') + (toldBefore(S.known) >= ANSWER && toldBefore(S.memory.doors) < ANSWER ? `<p class="runOpened known">${secretIcon('key', 26)}<span>${esc(beforeLine(ANSWER)[0])}</span></p>` : '') : '';
@@ -1629,7 +1637,7 @@ function finish() {
   $('endTitle').textContent = RUN.endless ? `${S.done} BOXES` : r.done ? `${RUN.name} COMPLETE` : 'NOT YET';
   const carried = S.seen.length ? `<div class="carried"><h3>WHAT YOU CARRIED</h3><ul>${S.seen.map(x => `<li>${esc(x.contents)} <small>· ${x.how}</small></li>`).join('')}</ul></div>` : '';
   // (v4.1) the result first: stars, euros, the shift's line, NEXT; the rest is one tap away
-  $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="runStars" aria-label="${r.stars} of 3 stars">${[...star(r.stars)].map(ch => `<span class="st">${ch}</span>`).join('')}</p><p class="endEur">${euros(S.score)}</p><p class="hint">${esc(why)}${r.newBest && r.all[RUN.id].plays > 1 ? ' · a new best' : ''}</p>${brought}${stories}${opened}${fresh}${openedNow.map(o => `<p class="runOpened">OPENED FOR GOOD: ${esc(o.name)}</p>`).join('')}${told}${lineHtml()}${share}${go}</div>${NIGHT ? drawerHtml() : ''}`
+  $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="runStars" aria-label="${r.stars} of 3 stars">${[...star(r.stars)].map(ch => `<span class="st">${ch}</span>`).join('')}</p><p class="endEur">${euros(S.score)}</p><p class="hint">${esc(why)}${r.newBest && r.all[RUN.id].plays > 1 ? ' · a new best' : ''}</p>${brought}${called}${stories}${opened}${fresh}${openedNow.map(o => `<p class="runOpened">OPENED FOR GOOD: ${esc(o.name)}</p>`).join('')}${told}${lineHtml()}${share}${go}</div>${NIGHT ? drawerHtml() : ''}`
     + `<details class="endMore"><summary>THE WHOLE SHIFT</summary>${build}${met}${HARD ? `<p>moped rent <b>−€${RUN.rent}</b></p>` : ''}<p>earned <b>€${S.score + (RUN.rent || 0)}</b></p><p>deliveries <b>${RUN.endless ? `${S.done} · best ${r.all[RUN.id].best}` : `${S.done}/${S.target}`}</b></p><p>on time <b>${S.done - S.late}</b></p>${J.strikesOf(RUN) ? `<p>strikes <b>${S.strikes}/${J.strikesOf(RUN)}</b></p>` : ''}${S.sold ? `<p>sold <b>${S.sold}</b></p>` : ''}<p>best streak <b>${S.bestStreak}</b></p>${carried}</details>`;
   $('endNote').textContent = RUN.endless ? (struck ? 'Too many late drops.' : 'Ten o\'clock. The shift is over.') : r.done ? 'Every box delivered.' : struck ? (SIDES ? 'Too many strikes.' : 'Too many late drops.') : 'The shift ended.';
   const again = $('again'); if (again) { again.textContent = RUN.endless ? `${RUN.name} AGAIN` : r.done ? `${RUN.name} AGAIN · A NEW SHIFT` : `TRY ${RUN.name} AGAIN`; again.classList.toggle('prime', !go); again.classList.toggle('ghost', !!go); again.onclick = () => { location.href = Runs.runHref(RUN.id, location.search); }; }

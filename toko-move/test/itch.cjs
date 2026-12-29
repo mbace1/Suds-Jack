@@ -45,7 +45,7 @@ server.listen(0, '127.0.0.1', async () => {
   page.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) away.push(u); });
   try {
     ok('the zip has index.html at its root, the game and the engine beside it', names.includes('index.html') && names.some(n => n.startsWith('toko-move/js/')) && names.some(n => n.startsWith('flow-core/')));
-    ok('and carries no tests, tools, design notes or arcade files', !names.some(n => /(^|\/)(test|tools|scripts|store)\/|\.md$|^hub\//.test(n)), names.filter(n => /(^|\/)(test|tools)\/|\.md$|^hub\//.test(n)).slice(0, 3).join(' '));
+    ok('and carries no tests, tools, design notes or arcade files', !names.some(n => /(^|\/)(test|tools|scripts|store)\/|\.md$|^hub\/(?!rumble\.js$)/.test(n)), names.filter(n => /(^|\/)(test|tools)\/|\.md$|^hub\/(?!rumble\.js$)/.test(n)).slice(0, 3).join(' '));
     await page.goto(`${base}/`, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__tm3 && !document.getElementById('play').disabled, null, { timeout: 30000 });
     ok('the zip root steps into the game', /\/toko-move\/(index\.html)?$/.test(new URL(page.url()).pathname), page.url());

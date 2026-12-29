@@ -19,7 +19,7 @@
 // caching their files from out here would be two answers to the same question.
 // A narrower scope wins the page, so those keep controlling themselves.
 
-const VERSION = 'v390';
+const VERSION = 'v391';
 const CACHE = `suds-hub-${VERSION}`;
 
 const SHELL = [
