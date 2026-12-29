@@ -14,9 +14,9 @@ import { DustPool } from '../js/dust.js?v=11';
 import { PAL } from '../js/palette.js?v=11';
 import { base, under, pieces, wrap, PERIOD } from './field.js?v=4';
 import { LiveSand } from './live.js?v=5';
-import { Ground, TIERS } from './ground.js?v=6';
-import { PACKED, clamp, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=5';
-import { buildAsync } from './builder.js?v=5';
+import { Ground, TIERS } from './ground.js?v=7';
+import { PACKED, clamp, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=6';
+import { buildAsync } from './builder.js?v=6';
 
 const el = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);

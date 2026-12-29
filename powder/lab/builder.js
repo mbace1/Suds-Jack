@@ -17,6 +17,37 @@ function lastIn(x, z, s) {
   return -6;
 }
 
+/**
+ * Light that has bounced once: what the sunlit sand and rock round a point send
+ * on to it, and in what colour. Asked at probes every 8 to 10 metres, sixteen
+ * looks each, kept as six directions; everything between is read off those.
+ */
+export const GI = { cell: 4, w: 36, d: 160, top: 0.5 };
+const GX = 16, GZ = 65, GY = [1.2, 4.5, 10, 19, 32, 50], LOOK = Array.from({ length: 16 }, (_, i) => { const y = 1 - (i + 0.5) / 8, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [r * Math.cos(a), y, r * Math.sin(a)]; });
+const STONE = [[0.52, 0.22, 0.14], [0.46, 0.33, 0.48], [0.10, 0.085, 0.13]];
+function bounce(n, beam, bw, bd) {
+  const P = new Float32Array(GX * GY.length * GZ * 18), ok = new Uint8Array(GX * GY.length * GZ), z0 = -320 - canyon.PERIOD * n, s = {};
+  const sunny = (x, y, z) => { canyon.sunDir(z, s); const k = (y - BEAM.plane) / s.y, i = Math.floor((x - s.x * k - BEAM.x0) / BEAM.cell), j = Math.floor((z - s.z * k - z0) / BEAM.cell); if (i < 0 || i >= bw) return 0; if (j < 0 || j >= bd) return sunIn(x, y, z, s) > 0.5 ? 1 : 0; return y > beam[j * bw + i] / 255 * 128 - 6 ? 1 : 0; };
+  for (let c = 0; c < GZ; c++) for (let b = 0; b < GY.length; b++) for (let a = 0; a < GX; a++) {
+    const x = -60 + a * 8, z = z0 + c * 10, q = (c * GY.length + b) * GX + a, y = GY[b] + base(x, z); if (solid(x, y, z) < 0.3) continue; ok[q] = 1;
+    for (const [dx, dy, dz] of LOOK) {
+      let t = 0.5, d = 1; while (t < 46 && (d = solid(x + dx * t, y + dy * t, z + dz * t)) > 0.2) t += Math.max(0.6, d * 0.95); if (d > 0.2) continue;
+      t -= 0.5; const X = x + dx * t, Y = y + dy * t, Z = z + dz * t, sun = sunny(X, Y, Z);
+      const m = solid(X, Y, Z), nx = solid(X + 0.5, Y, Z) - m, ny = solid(X, Y + 0.5, Z) - m, nz = solid(X, Y, Z + 0.5) - m, l = Math.hypot(nx, ny, nz) || 1;
+      // what the sun does to it, and what the open sky does in its shade
+      const ndl = sun * Math.max(0, (nx * s.x + ny * s.y + nz * s.z) / l) + 0.13 + 0.07 * ny / l;
+      const sand = Y - base(X, Z) < 0.9 || ny / l > 0.7, T = canyon.toneAt(Z), lo = Math.max(0, Math.min(1, Math.floor(T))), f = Math.min(1, Math.max(0, T - lo));
+      for (let k = 0; k < 3; k++) { const L = (sand ? [0.64, 0.615, 0.60][k] : STONE[lo][k] * (1 - f) + STONE[lo + 1][k] * f) * ndl * 0.25; P[q * 18 + k] += L * Math.max(dx, 0); P[q * 18 + 3 + k] += L * Math.max(-dx, 0); P[q * 18 + 6 + k] += L * Math.max(dy, 0); P[q * 18 + 9 + k] += L * Math.max(-dy, 0); P[q * 18 + 12 + k] += L * Math.max(dz, 0); P[q * 18 + 15 + k] += L * Math.max(-dz, 0); }
+    }
+  }
+  const cl = (v, m) => Math.max(0, Math.min(m, v)), out = [0, 0, 0];
+  return (x, y, z, nx, ny, nz) => {
+    const u = cl((x + 60) / 8, GX - 1.001), w = cl((z - z0) / 10, GZ - 1.001), h = y - base(x, z); let b = 0; while (b < GY.length - 2 && h > GY[b + 1]) b++; const v = cl((h - GY[b]) / (GY[b + 1] - GY[b]), 1), i = Math.floor(u), j = Math.floor(w), fu = u - i, fw = w - j; let W = 1e-5; out[0] = out[1] = out[2] = 0;
+    for (let e = 0; e < 8; e++) { const g = ((e & 1 ? fu : 1 - fu) + 0.02) * ((e & 2 ? v : 1 - v) + 0.02) * ((e & 4 ? fw : 1 - fw) + 0.02), q = ((j + (e >> 2)) * GY.length + b + (e >> 1 & 1)) * GX + i + (e & 1); if (!ok[q]) continue; W += g; const X = q * 18 + (nx > 0 ? 0 : 3), Y = q * 18 + (ny > 0 ? 6 : 9), Z = q * 18 + (nz > 0 ? 12 : 15); for (let k = 0; k < 3; k++) out[k] += g * (P[X + k] * nx * nx + P[Y + k] * ny * ny + P[Z + k] * nz * nz); }
+    for (let k = 0; k < 3; k++) out[k] = Math.min(255, out[k] / W / GI.top * 255); return out;
+  };
+}
+
 /** Toward the sun until the ray is clear of the towers. Long steps far out: a wall's edge is soft by then. */
 function sunIn(x, y, z, s) {
   let t = 0.8, v = 1;
@@ -62,9 +93,11 @@ export function buildTile({ leg, loop, n, cell }) {
   }
   const bw = BEAM.w / BEAM.cell, bd = BEAM.d / BEAM.cell, beam = new Uint8Array(bw * bd);
   for (let j = 0; j < bd; j++) { const z = -320 - canyon.PERIOD * n + (j + 0.5) * BEAM.cell; canyon.sunDir(z, s); for (let i = 0; i < bw; i++) beam[j * bw + i] = Math.max(0, Math.min(255, Math.round((lastIn(BEAM.x0 + (i + 0.5) * BEAM.cell, z, s) + 6) / 128 * 255))); }
+  const gi = bounce(n, beam, bw, bd), glow = (P, N) => { const c = P.length / 3, a = new Uint8Array(c * 4); for (let i = 0; i < c; i++) { const k = i * 3; a.set(gi(P[k] + N[k] * 1.5, P[k + 1] + N[k + 1] * 1.5, P[k + 2] + N[k + 2] * 1.5, N[k], N[k + 1], N[k + 2]), i * 4); } return a; }, floor = new Uint8Array(GI.w * GI.d * 4);
+  for (let j = 0; j < GI.d; j++) for (let i = 0; i < GI.w; i++) { const x = LIGHT.x0 + (i + 0.5) * GI.cell, z = -320 - canyon.PERIOD * n + (j + 0.5) * GI.cell; floor.set(gi(x, base(x, z) + 1, z, 0, 1, 0), (j * GI.w + i) * 4); }
   const a = sorted(rock.pos, rock.idx, 40), b = sorted(w.pos, w.idx, 80);
-  return { n, leg, loop, pos: rock.pos, nor, info: info(rock.pos, nor, rock.local, true), idx: a.idx, bins: a.bins, light, W, D, beam,
-    w: { pos: w.pos, nor: w.nor, col: w.col, uv: w.uv, idx: b.idx, bins: b.bins, info: info(w.pos, w.nor, w.kind) }, ms: Date.now() - t0 };
+  return { n, leg, loop, pos: rock.pos, nor, info: info(rock.pos, nor, rock.local, true), idx: a.idx, bins: a.bins, light, W, D, beam, floor, glow: glow(rock.pos, nor),
+    w: { glow: glow(w.pos, w.nor), pos: w.pos, nor: w.nor, col: w.col, uv: w.uv, idx: b.idx, bins: b.bins, info: info(w.pos, w.nor, w.kind) }, ms: Date.now() - t0 };
 }
 
 export function build(cell, sun) {
@@ -105,7 +138,7 @@ export function buildAsync(cell, sun) {
   return new Promise(res => {
     const here = () => setTimeout(() => res({ ...build(cell, sun), worker: false }), 30);
     let w;
-    try { w = new Worker(new URL(`./builder.js?v=5&course=${COURSE}`, import.meta.url), { type: 'module' }); } catch { return here(); }
+    try { w = new Worker(new URL(`./builder.js?v=6&course=${COURSE}`, import.meta.url), { type: 'module' }); } catch { return here(); }
     w.onmessage = e => { res({ ...e.data, worker: true }); w.terminate(); };
     w.onerror = e => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage({ cell, sun });
@@ -133,7 +166,7 @@ export class Stream {
     let h = this.hands.find(h => !h.q);
     if (!h && this.hands.length < 2) {
       try {
-        const w = new Worker(new URL(`./builder.js?v=5&course=${COURSE}`, import.meta.url), { type: 'module' }); h = { w, q: null }; this.hands.push(h);
+        const w = new Worker(new URL(`./builder.js?v=6&course=${COURSE}`, import.meta.url), { type: 'module' }); h = { w, q: null }; this.hands.push(h);
         w.onmessage = e => this._finish(h.q, e.data, h);
         // no workers here: what was asked for is made on this side instead
         w.onerror = e => { e.preventDefault?.(); this.alone = true; for (const a of this.hands) { a.w.terminate(); if (a.q) { this.busy.delete(a.q.k); this.queue.unshift(a.q); a.q = null; } } this.hands.length = 0; this._next(); };

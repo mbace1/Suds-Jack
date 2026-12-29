@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { glsl, PERIOD, COURSE, canyon } from './field.js?v=4';
 import { LIVE_GLSL } from './live.js?v=5';
-import { LIGHT, BEAM } from './builder.js?v=5';
+import { LIGHT, BEAM, GI } from './builder.js?v=6';
 
 export const TIERS = {
   //       texels, ring cells, inner cell, live-shadow steps, relief steps, glints, pixels on the short side
@@ -112,7 +112,8 @@ export const LIGHT_UV = CANYON
 const SHADE = `
 uniform vec3 uSun, uSunCol, uSkyCol, uBounce;
 ${AIR}
-uniform sampler2D tRip, tLight;
+uniform sampler2D tRip, tLight, tGlow;
+uniform float uGlow;
 uniform mat4 uShip[SHIPS];
 uniform sampler2D tCast; uniform mat4 uCast; uniform vec3 uCastOn;       // the sleds as the sun sees them: on, texel, metres across
 uniform vec4 uHeadP[6], uHeadD[6];           // each sled's lamps: where and how strong, which way and how hot the burner
@@ -122,6 +123,7 @@ uniform vec4 uShipBox;                       // xz of the middle of the sleds, r
 varying vec3 vP;
 ${LIVE_GLSL}
 
+vec3 gGlow = vec3(0.0);                      // the light its neighbours throw on it
 vec3 gRock = vec3(0.3);                      // the colour of the stone here, when it is stone
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 
@@ -220,7 +222,7 @@ vec3 shade(vec3 P, vec3 N, vec3 V, float dist, vec2 light, vec3 kind, vec4 rip) 
   amb += uFogSun * 0.16 * light.y * max(dot(N, normalize(vec3(uSun.x, 0.25, uSun.z))), 0.0);
 #ifdef CANYON
   // light that came off the lit sand and the red walls before it got here
-  amb += uSunCol * vec3(0.17, 0.10, 0.07) * light.y * (1.0 - 0.6 * N.y) * (1.0 - 0.6 * uDusk);
+  amb += uSunCol * gGlow * (0.35 + 0.65 * light.y);
   amb += lamps(P, N) + (dist < 130.0 ? heads(P, N) : vec3(0.0));
 #endif
   vec3 c = alb * (uSunCol * diff * sun + amb);
@@ -337,6 +339,9 @@ void main() {
   }
 #endif
   vec2 lit = bakedLight(P.xz);
+#ifdef CANYON
+  gGlow = textureLod(tGlow, lightUV(P.xz), 0.0).rgb * uGlow;
+#endif
   // a groove's floor sees less sky than the open dune
   lit.y *= 1.0 - 0.45 * clamp(-L.r * 2.2, 0.0, 1.0);
   gl_FragColor = vec4(shade(P, N, V, dist, vec2(sun * lit.x, lit.y), vec3(clamp(L.g, 0.0, 1.0), clamp(L.b, 0.0, 1.0), 0.0), rip), 1.0);
@@ -345,12 +350,12 @@ void main() {
 
 // ---------------------------------------------------------- the set pieces
 const PIECE_VERT = `
-attribute vec4 aInfo;
+attribute vec4 aInfo, aGlow; varying vec3 vGlow;
 uniform float uMix;
 varying vec3 vP, vN, vInfo; varying float vTone;
 void main() {
   vec4 w = modelMatrix * vec4(position, 1.0);
-  vP = w.xyz; vN = normal; vTone = aInfo.w;
+  vP = w.xyz; vN = normal; vTone = aInfo.w; vGlow = aGlow.rgb;
 #ifdef CANYON
   vInfo = aInfo.xyz;
 #else
@@ -378,7 +383,7 @@ void main() {
 
 // ------------------------------------------------------- the canyon's rock
 const ROCK_FRAG = `
-varying vec3 vN, vInfo; varying float vTone;
+varying vec3 vN, vInfo, vGlow; varying float vTone;
 uniform sampler2D tRock, tBeds;
 ${SHADE}
 void main() {
@@ -402,6 +407,7 @@ void main() {
   float lum = dot(bed, vec3(0.3, 0.6, 0.1)), pale = clamp(vTone, 0.0, 1.0) * clamp(2.0 - vTone, 0.0, 1.0), dark = clamp(vTone - 1.0, 0.0, 1.0);
   bed = mix(bed, mix(vec3(0.27, 0.20, 0.36), vec3(0.62, 0.56, 0.60), smoothstep(0.08, 0.42, lum)), pale);
   bed = mix(bed, mix(vec3(0.030, 0.030, 0.050), vec3(0.17, 0.15, 0.22), smoothstep(0.10, 0.45, lum)), dark);
+  gGlow = vGlow * uGlow;
   gRock = bed * (0.50 + 1.0 * big.b) * (0.62 + 0.80 * fine.b);
   gRock = mix(gRock, vec3(0.055, 0.032, 0.045), 0.72 * smoothstep(0.52, 0.72, run) * (1.0 - smoothstep(0.35, 0.6, vN.y)));
   float ao = vInfo.y * mix(1.0, 0.35 + 0.65 * clamp(big.a * 0.6 + fine.a * 0.6, 0.0, 1.0), 0.9) * 0.85 + 0.10;
@@ -414,16 +420,16 @@ void main() {
 
 // --------------------------------------------------------- what they built
 const WORKS_VERT = `
-attribute vec4 aInfo; attribute vec3 aCol; attribute vec2 aUv;
+attribute vec4 aInfo, aGlow; varying vec3 vGlow; attribute vec3 aCol; attribute vec2 aUv;
 uniform float uMix;
 varying vec3 vP, vN, vInfo, vCol; varying vec2 vU;
 void main() {
   vec4 w = modelMatrix * vec4(position, 1.0);
-  vP = w.xyz; vN = normal; vInfo = aInfo.xyz; vCol = aCol; vU = aUv;
+  vP = w.xyz; vN = normal; vInfo = aInfo.xyz; vGlow = aGlow.rgb; vCol = aCol; vU = aUv;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const WORKS_FRAG = `
-varying vec3 vN, vInfo, vCol; varying vec2 vU;
+varying vec3 vN, vInfo, vCol, vGlow; varying vec2 vU;
 uniform sampler2D tRock; uniform float uT;
 ${SHADE}
 // plates: how far into a seam, and a number for the plate
@@ -439,7 +445,7 @@ void main() {
   vec3 toCam = cameraPosition - vP;
   float dist = length(toCam);
   vec3 V = toCam / max(dist, 1e-3), N = normalize(vN), glow = vec3(0.0);
-  float px = max(length(fwidth(vU)), 1e-3), k = vInfo.z;
+  gGlow = vGlow * uGlow; float px = max(length(fwidth(vU)), 1e-3), k = vInfo.z;
   if (k > 1.5 && k < 2.5) { gl_FragColor = vec4(hazed(vCol * (2.6 + 3.4 * uDusk), vP, V, dist * 0.45), 1.0); ${OUT} return; }
   vec4 rk = texture2D(tRock, vU / 11.0), fine = texture2D(tRock, vU / 2.7);
   vec3 a = plate(vU, k > 2.5 ? vec2(1.9, 1.3) : vec2(6.4, 4.2)), b = plate(vU + 17.0, k > 2.5 ? vec2(0.6, 0.5) : vec2(1.8, 1.2));
@@ -484,7 +490,7 @@ export class Ground {
       uBounce: { value: new THREE.Color(0.50, 0.34, 0.42).multiplyScalar(0.62) },
       ...(o.air || airUniforms()),
       tRip: { value: Ground.rip || (Ground.rip = rippleTexture()) },
-      tLight: { value: null }, tBeam: { value: null }, tCrowd: { value: Ground.none || (Ground.none = blank()) },
+      tLight: { value: null }, tBeam: { value: null }, tGlow: { value: null }, uGlow: { value: 1.25 }, tCrowd: { value: Ground.none || (Ground.none = blank()) },
       uShip: { value: Array.from({ length: ships }, () => new THREE.Matrix4()) },
       uShipBox: { value: new THREE.Vector4(0, 0, 40, 0) },
       tCast: { value: null }, uCast: { value: new THREE.Matrix4() }, uCastOn: { value: new THREE.Vector3(0, 1 / 1024, 32) },
@@ -562,13 +568,15 @@ export class Ground {
   putTile(b) {
     const old = Ground.tiles.get(b.n); if (old?.b === b) return; if (old) this.dropTile(b.n);
     const put = (o, len, extra) => {
-      const at = { position: [o.pos, 3], normal: [o.nor, 3], aInfo: [o.info, 4], ...extra }; for (const k in at) at[k] = new THREE.BufferAttribute(...at[k]);
+      const at = { position: [o.pos, 3], normal: [o.nor, 3], aInfo: [o.info, 4], aGlow: [o.glow, 4, true], ...extra }; for (const k in at) at[k] = new THREE.BufferAttribute(...at[k]);
       return o.bins.map(([s, c, m, r]) => { const g = new THREE.BufferGeometry(); for (const k in at) g.setAttribute(k, at[k]); g.setIndex(new THREE.BufferAttribute(o.idx.subarray(s, s + c), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...m), r); g.works = !!extra; return g; });
     };
     const t = { b, geos: [...put(b, 40), ...put(b.w, 80, { aCol: [b.w.col, 3], aUv: [b.w.uv, 2] })] }; Ground.tiles.set(b.n, t);
     if (!Ground.light) { const T = Ground.light = new THREE.DataTexture(new Uint8Array(b.W * b.D * 3 * 4).fill(255), b.W, b.D * 3, THREE.RGBAFormat); T.minFilter = T.magFilter = THREE.LinearFilter; T.wrapT = THREE.RepeatWrapping; }
     Ground.light.image.data.set(b.light, (((-b.n % 3) + 3) % 3) * b.D * b.W * 4); Ground.light.needsUpdate = true; this.u.tLight.value = Ground.light;
     const bw = BEAM.w / BEAM.cell, bd = BEAM.d / BEAM.cell; if (!Ground.beam) { const T = Ground.beam = new THREE.DataTexture(new Uint8Array(bw * bd * 3), bw, bd * 3, THREE.RedFormat); T.minFilter = T.magFilter = THREE.LinearFilter; T.wrapT = THREE.RepeatWrapping; }
+    if (!Ground.glow) { const T = Ground.glow = new THREE.DataTexture(new Uint8Array(GI.w * GI.d * 3 * 4), GI.w, GI.d * 3, THREE.RGBAFormat); T.minFilter = T.magFilter = THREE.LinearFilter; T.wrapT = THREE.RepeatWrapping; }
+    Ground.glow.image.data.set(b.floor, (((-b.n % 3) + 3) % 3) * GI.w * GI.d * 4); Ground.glow.needsUpdate = true; this.u.tGlow.value = Ground.glow;
     Ground.beam.image.data.set(b.beam, (((-b.n % 3) + 3) % 3) * bw * bd); Ground.beam.needsUpdate = true; this.u.tBeam.value = Ground.beam; this._hang(t);
   }
   dropTile(n) { const t = Ground.tiles.get(n); if (!t) return; Ground.tiles.delete(n); this.pieces = this.pieces.filter(m => { if (m.tile !== t) return true; this.scene.remove(m); return false; }); for (const g of t.geos) g.dispose(); }

@@ -24,13 +24,13 @@ import { Sound } from './sound.js?v=1';
 import { PAL } from '../js/palette.js?v=11';
 import { base, under, pieces, wrap, canyon, COURSE, PERIOD } from './field.js?v=4';
 import { LiveSand, TRACK } from './live.js?v=5';
-import { Ground, TIERS, airUniforms } from './ground.js?v=6';
-import { Grains } from './grains.js?v=5';
-import { buildAsync, Stream, LIGHT } from './builder.js?v=5';
-import { PACKED, clamp, ss, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=5';
+import { Ground, TIERS, airUniforms } from './ground.js?v=7';
+import { Grains } from './grains.js?v=6';
+import { buildAsync, Stream, LIGHT } from './builder.js?v=6';
+import { PACKED, clamp, ss, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=6';
 import { Works } from './works.js?v=4';
 import { Leg, PARTS, lost } from './leg.js?v=2';
-import { Post } from './post.js?v=2';
+import { Post } from './post.js?v=3';
 
 const CANYON = COURSE === 'canyon';
 

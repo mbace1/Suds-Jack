@@ -20,7 +20,7 @@
 import * as THREE from 'three';
 import { glsl } from './field.js?v=4';
 import { LIVE_GLSL, SPAN } from './live.js?v=5';
-import { AIR, LIGHT_UV } from './ground.js?v=6';
+import { AIR, LIGHT_UV } from './ground.js?v=7';
 
 const E = 24, G = 128;                       // emitters a frame, grid cells a side (1 m)
 const FULL = 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';

@@ -8,7 +8,7 @@
 // canyon, in one look at a texture: no shadow map, nothing drawn twice.
 import * as THREE from 'three';
 import { canyon } from './field.js?v=4';
-import { BEAM } from './builder.js?v=5';
+import { BEAM } from './builder.js?v=6';
 
 const VERT = 'varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 /** float beam(vec3 P): 1 in the sun, 0 behind something. */

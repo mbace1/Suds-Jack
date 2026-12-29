@@ -28,7 +28,7 @@ if (what === 'touch') {
   const r = await p.evaluate(async () => {
     const S = __sprint, { THREE, renderer: R } = S, H = THREE.DataUtils.fromHalfFloat, out = { bad: 0, black: 0, all: 0, jump: 0 }; S.pause(true); S.tv.on = false; S.auto(true);
     const look = () => { const t = S.post.main, b = new Uint16Array(t.width * t.height * 4); R.readRenderTargetPixels(t, 0, 0, t.width, t.height, b); let sum = 0;
-      for (let i = 0; i < b.length; i += 4) { const c = [H(b[i]), H(b[i + 1]), H(b[i + 2])]; out.all++; if (!c.every(v => v >= 0 && v < 6e4)) out.bad++; else { const l = c[0] + c[1] + c[2]; sum += Math.min(l, 6); if (l < 1e-4) out.black++; } } return sum / (b.length / 4); };
+      for (let i = 0; i < b.length; i += 4) { const c = [H(b[i]), H(b[i + 1]), H(b[i + 2])]; out.all++; if (!c.every(v => v >= 0 && v < 6e4)) { out.bad++; if (!out.where) out.where = [i / 4 % t.width, Math.floor(i / 4 / t.width), t.width, t.height, Math.round(S.player.pos.z), ...c.map(String), S.renderer.info.render.frame]; } else { const l = c[0] + c[1] + c[2]; sum += Math.min(l, 6); if (l < 1e-4) out.black++; } } return sum / (b.length / 4); };
     for (const lap of [0, 2, 4]) { S.start(); await S.sunOf(lap); S.mode = 'race'; for (const z of [-20, -118, -240, -330, -440, -520, -600]) { S.sleds.forEach((v, i) => { v.gx = v.gz = undefined; S.place(v, z - lap * 640 + i * 9, 25); v.lap = lap; }); S.cam.snap = true; S.advance(8); look(); } }
     // the moment one stretch hands over to the next
     S.start(); await S.sunOf(1); S.mode = 'race'; const v = S.player; let last = null;
