@@ -93,6 +93,12 @@ The later fights. Some of these have a few drawings already, and only the missin
 | [Beard](people/grunt_beard.md) | knife | all six |
 <!-- /list -->
 
+## Six concept pictures, whenever you like
+
+[`concepts/README.md`](concepts/README.md) asks for six pictures of where the game
+could go next: Kallio with its tram, Naples, Osaka, a crew that holds a city, a
+job that is not a fight, and home. They wait for nothing and hold nothing up.
+
 ## What to look for
 
 **The person**
