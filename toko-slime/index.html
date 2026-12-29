@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TOKO SLIME</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0d0f;overflow:hidden;font:600 15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f1ea;-webkit-user-select:none;user-select:none;touch-action:none}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .hud{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));display:flex;gap:8px;transition:opacity .3s}
+  .hud i{width:15px;height:15px;border-radius:50%;background:#f4f1ea;box-shadow:0 1px 4px #0008;transition:transform .25s,opacity .25s}.hud i.off{transform:scale(.45);opacity:.35}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:#101418d9;border-radius:10px;min-height:46px;padding:0 18px}
+  button:focus-visible{outline:3px solid #f4f1ea;outline-offset:2px}
+  #menuB{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
+  .card{position:fixed;left:max(6vw,20px);bottom:max(9vh,28px);max-width:min(420px,86vw);transition:opacity .35s,transform .35s;text-shadow:0 1px 10px #000a}
+  .card h1{font-size:clamp(44px,9vw,92px);line-height:.88;margin:0 0 14px;letter-spacing:-.035em;font-weight:850}.card p{margin:0 0 16px;font-weight:550}
+  .card button{background:#f4f1ea;color:#14181b;text-shadow:none;font-weight:750;margin-right:8px}
+  .hide{opacity:0;pointer-events:none;transform:translateY(10px)}
+  #menu{position:fixed;inset:0;background:#0b0d0fb8;display:grid;place-items:center}#menu[hidden]{display:none}
+  #menu div{display:grid;gap:10px;width:min(320px,84vw)}#menu button{display:flex;justify-content:space-between;align-items:center;background:#1b2126}#menu button b{font-weight:800}#menu button.go{background:#f4f1ea;color:#14181b;justify-content:center}
+  .no{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+</style>
+<canvas id="c" aria-label="Toko Slime"></canvas>
+<div class="hud" id="hud"><i></i><i></i><i></i></div>
+<button id="menuB">Menu</button>
+<section class="card hide" id="card"><h1 id="h">TOKO<br>SLIME</h1><p id="p"></p><button id="go">Play</button></section>
+<section id="menu" hidden><div><button data-k="eyes">Eyes<b></b></button><button data-k="sound">Sound<b></b></button><button data-k="rumble" id="rumB" hidden>Rumble<b></b></button><button data-k="quality">Picture<b></b></button><button id="again">Start again</button><button class="go" id="back">Back to the game</button></div></section>
+<script type="module" src="./js/main.js"></script>
+</html>
