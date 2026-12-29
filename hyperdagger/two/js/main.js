@@ -98,7 +98,7 @@ const icon = v => (v > 0 ? pct(v) : w('off'));
 /** Everything on the card that is the same whatever happened: the buttons, the switches, the language. */
 function labels() {
   document.documentElement.lang = lang(); for (const e of document.querySelectorAll('[data-w]')) e.textContent = w(e.dataset.w); for (const e of document.querySelectorAll('[data-wl]')) e.setAttribute('aria-label', w(e.dataset.wl));
-  $('view').textContent = opt.wide ? w('View: wide') : w('View: normal'); $('snd').textContent = w('Sound: {0}', icon(opt.sound)); $('mus').textContent = w('Music: {0}', icon(opt.music)); for (const b of $('langs').children) b.setAttribute('aria-pressed', String(b.lang === lang()));
+  $('view').textContent = opt.wide ? w('View: wide') : w('View: normal'); for (const [id, words, v] of [['snd', w('Sound: {0}', icon(opt.sound)), opt.sound], ['mus', w('Music: {0}', icon(opt.music)), opt.music]]) { const b = $(id); b.textContent = words; b.setAttribute('aria-label', b.textContent); b.dataset.n = icon(v); } for (const b of $('langs').children) b.setAttribute('aria-pressed', String(b.lang === lang()));
   $('parts').replaceChildren(...ALL.flatMap(s => { const h = document.createElement('p'), row = document.createElement('div'); h.textContent = w(s.name); row.className = 'row'; row.dataset.of = s.id; row.append(...s.parts.map(([name], i) => { const b = document.createElement('button'); b.textContent = i ? w(name) : w('The whole run'); b.onclick = () => begin(s, i); return b; })); return [h, row]; }));
 }
 function card(kind) {
