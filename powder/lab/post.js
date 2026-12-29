@@ -5,7 +5,7 @@
 //   grade   cold in the shade, warm in the light, dark at the corners
 // Every buffer after the first is a quarter of the frame or less.
 import * as THREE from 'three';
-import { Air } from './air.js?v=2';
+import { Air } from './air.js?v=3';
 
 const VERT = 'varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 export class Post {

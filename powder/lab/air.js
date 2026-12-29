@@ -7,8 +7,8 @@
 // is. A point in the air is lit if it is above that. It is exact, for the whole
 // canyon, in one look at a texture: no shadow map, nothing drawn twice.
 import * as THREE from 'three';
-import { canyon } from './field.js?v=4';
-import { BEAM } from './builder.js?v=6';
+import { canyon, glsl } from './field.js?v=5';
+import { BEAM } from './builder.js?v=7';
 
 const VERT = 'varying vec2 vU; void main() { vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 /** float beam(vec3 P): 1 in the sun, 0 behind something. */
@@ -25,24 +25,25 @@ float beam(vec3 P) {
 export class Air {
   /** @param g the ground's uniforms (sun, colours, lamps, sleds)  @param track the canyon's table */
   constructor(tier, g) {
-    const N = { low: 8, mid: 14, high: 20 }[tier]; this.div = tier === 'high' ? 3 : 4; this.on = true;
+    const N = { low: 10, mid: 16, high: 24 }[tier]; this.div = tier === 'high' ? 3 : 4; this.on = true;
     const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
     this.a = new THREE.WebGLRenderTarget(4, 4, o); this.b = new THREE.WebGLRenderTarget(4, 4, o);
     const q = (uniforms, fragmentShader) => new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
     const v = () => ({ value: new THREE.Vector3() });
-    this.march = q({ tBeam: g.tBeam, tTrack: g.tTrack, tCrowd: g.tCrowd, uSun: g.uSun, uFog: g.uFog, uFogSun: g.uFogSun, uDusk: g.uDusk, uHeadP: g.uHeadP, uHeadD: g.uHeadD, uT: g.uT, uDeg: { value: canyon.HEIGHT }, tDepth: { value: null }, uEye: v(), uR: v(), uUp: v(), uF: v(), uNF: { value: new THREE.Vector2() }, uFrame: { value: 0 } }, `
-      varying vec2 vU; uniform highp sampler2D tDepth; uniform sampler2D tCrowd; uniform vec3 uEye, uR, uUp, uF, uSun, uFog, uFogSun; uniform vec2 uNF; uniform float uDusk, uT, uFrame; uniform vec4 uHeadP[6], uHeadD[6];
-      ${canyon.TRACK_GLSL}
+    this.march = q({ tBeam: g.tBeam, tTrack: g.tTrack, tCrowd: g.tCrowd, tSmoke: g.tSmoke, uSun: g.uSun, uFog: g.uFog, uFogSun: g.uFogSun, uDusk: g.uDusk, uHeadP: g.uHeadP, uHeadD: g.uHeadD, uT: g.uT, uDeg: { value: canyon.HEIGHT }, tDepth: { value: null }, uEye: v(), uR: v(), uUp: v(), uF: v(), uNF: { value: new THREE.Vector2() }, uFrame: { value: 0 } }, `
+      varying vec2 vU; uniform highp sampler2D tDepth; uniform sampler2D tCrowd, tSmoke; uniform vec3 uEye, uR, uUp, uF, uSun, uFog, uFogSun; uniform vec2 uNF; uniform float uDusk, uT, uFrame; uniform vec4 uHeadP[6], uHeadD[6];
+      ${glsl('baseH')}
       ${BEAM_GLSL}
       void main() {
         float d = textureLod(tDepth, vU, 0.0).x, z = uNF.x * uNF.y / max(uNF.y - d * (uNF.y - uNF.x), 1e-4);
         vec3 v = uF + uR * (vU.x * 2.0 - 1.0) + uUp * (vU.y * 2.0 - 1.0); float len = length(v), T = min(z, 270.0 / len);
         float j = fract(52.98 * fract(dot(gl_FragCoord.xy + uFrame, vec2(0.0671, 0.00584)))), t0 = 0.0, tau = 0.0; float lit = 0.0, dim = 0.0; vec3 own = vec3(0.0);
         for (int i = 0; i < ${N}; i++) {
-          float e = (float(i) + 1.0) / ${N}.0, t1 = T * e * sqrt(e), dt = (t1 - t0) * len; vec3 P = uEye + v * mix(t0, t1, j); t0 = t1;
+          float e = (float(i) + 1.0) / ${N}.0, t1 = T * e * e, dt = (t1 - t0) * len; vec3 P = uEye + v * mix(t0, t1, j); t0 = t1;
           // it hangs low, in slow banks, and thicker where the sleds have been
           float w = sin(P.x * 0.09 + uT * 0.13 + 2.0 * sin(P.z * 0.031)) * sin(P.y * 0.16 - uT * 0.05 + P.z * 0.047), rho = exp(-max(P.y, 0.0) / 22.0) * (1.0 + 0.45 * w);
-          float near = 1.0 - smoothstep(60.0, 100.0, t1 * len); if (near > 0.0) rho += near * min(textureLod(tCrowd, P.xz / 128.0, 0.0).w, 3.0) * 1.6 * exp(-max(P.y, 0.0) / 4.0);
+          float near = 1.0 - smoothstep(60.0, 100.0, t1 * len); if (near > 0.0) { float s = textureLod(tSmoke, P.xz / 128.0, 0.0).w * 14.0 + min(textureLod(tCrowd, P.xz / 128.0, 0.0).w, 3.0) * 1.6, up = 1.4 + 1.5 * min(s * 0.05, 1.0);
+            if (s > 0.05) rho += near * s * exp(-pow(max(P.y - baseH(P.x, P.z), 0.0) / up, 2.0)); }
           float a = rho * dt * 0.0062, left = exp(-tau - a * 0.5); tau += a;
           float b = beam(P); lit += b * a * left; dim += (1.0 - b) * a * left;
           // the lamps along the walls, each in its own ball of dust
@@ -57,7 +58,7 @@ export class Air {
         // the haze on everything (ground.js) takes all the air to be in the sun: so the lit part adds a
         // little and the shaded part takes away what never got there
         float s = max(c, 0.0); s *= s; s *= s; vec3 haze = mix(uFog, uFogSun, 0.6 * s);
-        gl_FragColor = vec4(clamp(uFogSun * lit * (ph - 0.2) * mix(0.9, 3.0, uDusk) - mix(haze, vec3(dot(haze, vec3(0.3, 0.6, 0.1))), 0.6) * dim * 0.46 + own, vec3(-4.0), vec3(12.0)), min(z, 6e4));
+        gl_FragColor = vec4(clamp(uFogSun * lit * (ph - 0.2) * mix(0.38, 3.0, uDusk) - mix(haze, vec3(dot(haze, vec3(0.3, 0.6, 0.1))), 0.6) * dim * 0.46 + own, vec3(-4.0), vec3(12.0)), min(z, 6e4));
       }`);
     this.march.defines = { HEADS: { low: 0, mid: 1, high: 3 }[tier] };
     this.soft = q({ t: { value: null }, d: { value: new THREE.Vector2() } }, `varying vec2 vU; uniform highp sampler2D t; uniform vec2 d;

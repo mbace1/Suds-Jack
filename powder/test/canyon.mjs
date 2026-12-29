@@ -3,7 +3,7 @@
 //   node powder/test/canyon.mjs [legs]
 import { open } from './_browser.mjs';
 globalThis.POWDER_COURSE = 'canyon';
-const C = await import('../lab/canyon.js?v=3'), legs = Number(process.argv[2]) || 60;
+const C = await import('../lab/canyon.js?v=4'), legs = Number(process.argv[2]) || 60;
 let bad = 0; const say = (n, ok, t = '') => { if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', n, typeof t === 'string' ? t : JSON.stringify(t)); };
 const w = { clear: [99], slow: [999], reach: [0], step: [0], twice: 0 }, seen = {};
 for (let l = 0; l < legs; l++) {
@@ -23,7 +23,7 @@ say('the hub you reach is the hub you leave', end.flat().every((v, i) => Math.ab
 const { page: p, base, errors, close } = await open({ width: 320, height: 200, settle: 2 });
 await p.goto(`${base}/powder/canyon.html?px=0.2&q=low&solo=1&hub=2`); await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
 const d = await p.evaluate(async () => {
-  const S = __sprint, { THREE, renderer: R, canyon } = S, { glsl } = await import('./lab/field.js?v=4'), N = 64; S.pause(true);
+  const S = __sprint, { THREE, renderer: R, canyon } = S, { glsl } = await import('./lab/field.js?v=5'), N = 64; S.pause(true);
   const rt = new THREE.WebGLRenderTarget(N, N, { type: THREE.FloatType }), sc = new THREE.Scene(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { tTrack: S.live.u.tTrack }, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `${glsl('baseH')} void main() { vec2 g = floor(gl_FragCoord.xy); float z = 300.0 - g.y * 60.0 - g.x; gl_FragColor = vec4(baseH((g.x - 32.0) * 1.3, z), 0.0, 0.0, 1.0); }` })); q.frustumCulled = false; sc.add(q);
   R.setRenderTarget(rt); R.render(sc, new THREE.Camera()); const b = new Float32Array(N * N * 4); R.readRenderTargetPixels(rt, 0, 0, N, N, b); R.setRenderTarget(null);

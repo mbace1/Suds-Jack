@@ -2,8 +2,8 @@
 // light on it and on the ground round it — how much sun reaches each point and
 // how much sky it can see, both asked of the same field. For the
 // canyon this is the streaming worker: one stretch at a time, ahead of the race.
-import { BOX, COURSE, base, solid, canyon, meshPieces, normal, sunlit, open, rockiness } from './field.js?v=4';
-import * as parts from './parts.js?v=3';
+import { BOX, COURSE, base, solid, canyon, meshPieces, normal, sunlit, open, rockiness } from './field.js?v=5';
+import * as parts from './parts.js?v=4';
 
 const CANYON = COURSE === 'canyon';
 export const LIGHT = CANYON ? { x0: -72, z0: -320, w: 144, d: 640, cell: 1.6 } : { x0: -78, z0: -262, w: 132, d: 262, cell: 0.8 };
@@ -76,7 +76,7 @@ function sorted(P, I, len) {
  */
 export function buildTile({ leg, loop, n, cell }) {
   const t0 = Date.now(); canyon.set(leg, loop);
-  const rock = canyon.mesh(n, cell * 3.4, cell * 2.5), w = parts.mesh(n), nor = canyon.normals(rock.pos, rock.idx, rock.skirt), o = {}, s = {}, up = { x: 0, y: 1, z: 0 };
+  const rock = canyon.mesh(n, cell * 2.6, cell * 2.5), w = parts.mesh(n), nor = canyon.normals(rock.pos, rock.idx, rock.skirt), o = {}, s = {}, up = { x: 0, y: 1, z: 0 };
   const info = (P, N, third, fourth) => {
     const c = P.length / 3, a = new Float32Array(c * 4);
     for (let i = 0; i < c; i++) {
@@ -138,7 +138,7 @@ export function buildAsync(cell, sun) {
   return new Promise(res => {
     const here = () => setTimeout(() => res({ ...build(cell, sun), worker: false }), 30);
     let w;
-    try { w = new Worker(new URL(`./builder.js?v=6&course=${COURSE}`, import.meta.url), { type: 'module' }); } catch { return here(); }
+    try { w = new Worker(new URL(`./builder.js?v=7&course=${COURSE}`, import.meta.url), { type: 'module' }); } catch { return here(); }
     w.onmessage = e => { res({ ...e.data, worker: true }); w.terminate(); };
     w.onerror = e => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage({ cell, sun });
@@ -166,7 +166,7 @@ export class Stream {
     let h = this.hands.find(h => !h.q);
     if (!h && this.hands.length < 2) {
       try {
-        const w = new Worker(new URL(`./builder.js?v=6&course=${COURSE}`, import.meta.url), { type: 'module' }); h = { w, q: null }; this.hands.push(h);
+        const w = new Worker(new URL(`./builder.js?v=7&course=${COURSE}`, import.meta.url), { type: 'module' }); h = { w, q: null }; this.hands.push(h);
         w.onmessage = e => this._finish(h.q, e.data, h);
         // no workers here: what was asked for is made on this side instead
         w.onerror = e => { e.preventDefault?.(); this.alone = true; for (const a of this.hands) { a.w.terminate(); if (a.q) { this.busy.delete(a.q.k); this.queue.unshift(a.q); a.q = null; } } this.hands.length = 0; this._next(); };

@@ -8,9 +8,9 @@
 //   mid   + the live sand shadows itself (a groove's wall darkens its floor)
 //   high  + a short march per pixel, so a groove's near wall hides its floor
 import * as THREE from 'three';
-import { glsl, PERIOD, COURSE, canyon } from './field.js?v=4';
-import { LIVE_GLSL } from './live.js?v=5';
-import { LIGHT, BEAM, GI } from './builder.js?v=6';
+import { glsl, PERIOD, COURSE, canyon } from './field.js?v=5';
+import { LIVE_GLSL } from './live.js?v=6';
+import { LIGHT, BEAM, GI } from './builder.js?v=7';
 
 export const TIERS = {
   //       texels, ring cells, inner cell, live-shadow steps, relief steps, glints, pixels on the short side
@@ -112,7 +112,7 @@ export const LIGHT_UV = CANYON
 const SHADE = `
 uniform vec3 uSun, uSunCol, uSkyCol, uBounce;
 ${AIR}
-uniform sampler2D tRip, tLight, tGlow;
+uniform sampler2D tRip, tLight, tGlow, tSmoke;
 uniform float uGlow;
 uniform mat4 uShip[SHIPS];
 uniform sampler2D tCast; uniform mat4 uCast; uniform vec3 uCastOn;       // the sleds as the sun sees them: on, texel, metres across
@@ -124,6 +124,7 @@ varying vec3 vP;
 ${LIVE_GLSL}
 
 vec3 gGlow = vec3(0.0);                      // the light its neighbours throw on it
+float gRough = 1.0; vec3 gF0 = vec3(0.04);   // how the surface shines: 1 is chalk, 0 is glass
 vec3 gRock = vec3(0.3);                      // the colour of the stone here, when it is stone
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 
@@ -196,12 +197,24 @@ vec3 hazed(vec3 c, vec3 P, vec3 V, float dist) {
   return mix(c, airAt(-V), clamp(f, 0.0, 1.0));
 }
 
+#ifdef CANYON
+/** One light for every material: the sun's own highlight, and what the surface mirrors of the sky, the haze and the sand. */
+vec3 shine(vec3 N, vec3 V, float sun, float sky) {
+  if (gRough > 0.97) return vec3(0.0);
+  vec3 H = normalize(V + uSun), R = reflect(-V, N); float a = max(gRough * gRough, 0.004), nh = max(dot(N, H), 0.0), lh = max(dot(uSun, H), 0.1), nl = max(dot(N, uSun), 0.0), nv = clamp(dot(N, V), 0.0, 1.0);
+  float d = nh * nh * (a * a - 1.0) + 1.0001, D = a * a / (d * d * max(lh * lh, 0.1) * (gRough + 0.5) * 4.0);
+  vec3 env = mix(airAt(R), uSkyCol * 1.25, smoothstep(0.05, 0.75, R.y)); env = mix(gGlow * uSunCol + uBounce * 0.35, env, smoothstep(-0.25 - 0.4 * gRough, 0.12 + 0.3 * gRough, R.y));
+  float f = 1.0 - nv; f *= f * f * f * f; vec3 F = gF0 + (max(vec3(1.0 - gRough), gF0) - gF0) * f;
+  return uSunCol * gF0 * min(D, 60.0) * nl * sun + env * F * sky;
+}
+#endif
+
 // sand: x across, y sun reaching it, z sky it sees; kind: packed, fresh, rock
 vec3 shade(vec3 P, vec3 N, vec3 V, float dist, vec2 light, vec3 kind, vec4 rip) {
   light = clamp(light, 0.0, 1.0);            // at a silhouette the baked light runs on past the triangle
   float ndl = dot(N, uSun);
   float sun = light.x * shipShade(P);
-  if (dist < 90.0) sun *= exp(-1.1 * textureLod(tCrowd, (P.xz + uSun.xz * 2.5) / 128.0, 0.0).w);
+  if (dist < 90.0) sun *= exp(-1.1 * textureLod(tCrowd, (P.xz + uSun.xz * 2.5) / 128.0, 0.0).w - 0.55 * textureLod(tSmoke, (P.xz + uSun.xz * 2.5) / 128.0, 0.0).w);
 #ifdef CANYON
   vec3 sand = vec3(0.64, 0.615, 0.60);
 #else
@@ -226,6 +239,10 @@ vec3 shade(vec3 P, vec3 N, vec3 V, float dist, vec2 light, vec3 kind, vec4 rip) 
   amb += lamps(P, N) + (dist < 130.0 ? heads(P, N) : vec3(0.0));
 #endif
   vec3 c = alb * (uSunCol * diff * sun + amb);
+#ifdef CANYON
+  if (kind.z < 0.5) { gRough = 1.0 - 0.52 * kind.x * (0.6 + 0.4 * rip.b); gF0 = vec3(0.035); }     // packed snow is half way to ice
+  c += shine(N, V, sun, light.y);
+#endif
   // looking toward the sun, grazing sand glows along its edges
   float ndv = clamp(dot(N, V), 0.0, 1.0), toward = clamp(-dot(V, uSun), 0.0, 1.0);
   float edge = (1.0 - ndv); edge = edge * edge * edge;
@@ -407,9 +424,11 @@ void main() {
   float lum = dot(bed, vec3(0.3, 0.6, 0.1)), pale = clamp(vTone, 0.0, 1.0) * clamp(2.0 - vTone, 0.0, 1.0), dark = clamp(vTone - 1.0, 0.0, 1.0);
   bed = mix(bed, mix(vec3(0.27, 0.20, 0.36), vec3(0.62, 0.56, 0.60), smoothstep(0.08, 0.42, lum)), pale);
   bed = mix(bed, mix(vec3(0.030, 0.030, 0.050), vec3(0.17, 0.15, 0.22), smoothstep(0.10, 0.45, lum)), dark);
-  gGlow = vGlow * uGlow;
+  gGlow = max(vGlow, 0.0) * uGlow;
   gRock = bed * (0.50 + 1.0 * big.b) * (0.62 + 0.80 * fine.b);
   gRock = mix(gRock, vec3(0.055, 0.032, 0.045), 0.72 * smoothstep(0.52, 0.72, run) * (1.0 - smoothstep(0.35, 0.6, vN.y)));
+  // dry stone is chalk; varnish has a skin on it, and the black beds are glass
+  gRough = mix(0.92 - 0.25 * big.a, 0.42, 0.8 * smoothstep(0.52, 0.72, run)); gRough = mix(gRough, 0.20 + 0.25 * fine.b, dark * smoothstep(0.42, 0.10, lum)); gF0 = vec3(mix(0.03, 0.06, dark));
   float ao = vInfo.y * mix(1.0, 0.35 + 0.65 * clamp(big.a * 0.6 + fine.a * 0.6, 0.0, 1.0), 0.9) * 0.85 + 0.10;
   // sand lies on every ledge
   float top = smoothstep(0.42, 0.70, vN.y + (fine.b - 0.45) * 0.5);
@@ -445,33 +464,32 @@ void main() {
   vec3 toCam = cameraPosition - vP;
   float dist = length(toCam);
   vec3 V = toCam / max(dist, 1e-3), N = normalize(vN), glow = vec3(0.0);
-  gGlow = vGlow * uGlow; float px = max(length(fwidth(vU)), 1e-3), k = vInfo.z;
+  gGlow = max(vGlow, 0.0) * uGlow; float px = max(length(fwidth(vU)), 1e-3), k = vInfo.z;
   if (k > 1.5 && k < 2.5) { gl_FragColor = vec4(hazed(vCol * (2.6 + 3.4 * uDusk), vP, V, dist * 0.45), 1.0); ${OUT} return; }
   vec4 rk = texture2D(tRock, vU / 11.0), fine = texture2D(tRock, vU / 2.7);
   vec3 a = plate(vU, k > 2.5 ? vec2(1.9, 1.3) : vec2(6.4, 4.2)), b = plate(vU + 17.0, k > 2.5 ? vec2(0.6, 0.5) : vec2(1.8, 1.2));
   float line = (1.0 - smoothstep(0.018, 0.018 + px * 1.2, a.x)) * clamp(0.09 / px, 0.0, 1.0);
   float small = (1.0 - smoothstep(0.015, 0.015 + px * 1.3, b.x)) * step(0.55, a.y) * clamp(0.05 / px, 0.0, 1.0);
-  vec3 alb = vCol * mix(vec3(1.0), vec3(0.46, 0.48, 0.56), step(0.86, a.y)) * (0.84 + 0.26 * a.y) * (1.0 - 0.16 * step(0.8, b.y) * clamp(0.1 / px, 0.0, 1.0));
+  vec3 alb = max(vCol, 0.0) * mix(vec3(1.0), vec3(0.46, 0.48, 0.56), step(0.86, a.y)) * (0.84 + 0.26 * a.y) * (1.0 - 0.16 * step(0.8, b.y) * clamp(0.1 / px, 0.0, 1.0));
   // paint gone at the edges, and streaks under everything that sheds water
   float chip = smoothstep(0.66, 0.73, rk.b + 0.10 * (fine.b - 0.5) + 0.10 * (1.0 - smoothstep(0.0, 0.5, a.x)));
   float streak = smoothstep(0.52, 0.80, texture2D(tRock, vec2(vU.x / 3.0, vU.y / 37.0)).b) * (1.0 - abs(N.y));
   alb = mix(alb, vec3(0.17, 0.12, 0.11) * (0.6 + 0.8 * fine.b), chip * 0.8);
   alb *= 1.0 - 0.45 * streak;
   alb *= 1.0 - 0.58 * line - 0.3 * small;
-  float shine = mix(0.35, 0.05, chip) * (k > 2.5 ? 1.6 : 1.0);
+  float bare = step(0.86, a.y) * (1.0 - chip); gRough = mix(mix(0.52, 0.34, bare) + 0.18 * (fine.b - 0.5) + 0.2 * streak, 0.92, chip); gF0 = mix(vec3(0.045), vec3(0.42, 0.42, 0.45), bare); alb *= 1.0 - 0.55 * bare;
   if (k > 0.5 && k < 1.5 && abs(N.y) < 0.6) {
     // floors of windows: some lit, some gone, and more of them as it gets dark
     vec2 q = vU / vec2(1.15, 1.9), id = floor(q), f = fract(q); float h = hash(id + 11.0), room = hash(floor(id / vec2(5.0, 1.0)) + 5.0);
     float win = smoothstep(0.12, 0.2, f.x) * smoothstep(0.88, 0.8, f.x) * smoothstep(0.30, 0.38, f.y) * smoothstep(0.82, 0.74, f.y) * step(0.24, room);
     float far = clamp(px * 0.9, 0.0, 1.0); win = mix(win, 0.26, far);
     float lit2 = step(0.62 - 0.30 * uDusk, h); lit2 = mix(lit2, 0.38 + 0.3 * uDusk, far);
-    alb = mix(alb, vec3(0.03, 0.035, 0.05), win); shine = mix(shine, 1.1, win);
+    alb = mix(alb, vec3(0.03, 0.035, 0.05), win); gRough = mix(gRough, 0.07, win); gF0 = mix(gF0, vec3(0.07), win);
     glow += win * lit2 * mix(vec3(1.0, 0.56, 0.22), vec3(0.45, 0.95, 1.0), step(0.86, hash(id + 2.0))) * (0.55 + 2.1 * uDusk);
   }
   float ndl = max(dot(N, uSun), 0.0), sun = clamp(vInfo.x, 0.0, 1.0), sky = clamp(vInfo.y, 0.0, 1.0);
-  vec3 amb = mix(uBounce, uSkyCol, N.y * 0.5 + 0.5) * sky + uSunCol * vec3(0.17, 0.09, 0.06) * sky * (1.0 - 0.6 * N.y);
-  vec3 H = normalize(V + uSun); float fr = pow(clamp(1.0 - dot(N, V), 0.0, 1.0), 4.0);
-  vec3 c = alb * (uSunCol * ndl * sun + amb) + uSunCol * sun * shine * pow(max(dot(N, H), 0.0), 60.0) * 1.4 + airAt(reflect(-V, N)) * fr * shine * 0.6 * sky;
+  vec3 amb = mix(uBounce, uSkyCol, N.y * 0.5 + 0.5) * sky + uSunCol * gGlow * (0.35 + 0.65 * sky);
+  vec3 c = alb * (uSunCol * ndl * sun + amb) + shine(N, V, sun, sky);
   gl_FragColor = vec4(hazed(c + glow, vP, V, dist), 1.0);
   ${OUT}
 }`;
@@ -490,7 +508,7 @@ export class Ground {
       uBounce: { value: new THREE.Color(0.50, 0.34, 0.42).multiplyScalar(0.62) },
       ...(o.air || airUniforms()),
       tRip: { value: Ground.rip || (Ground.rip = rippleTexture()) },
-      tLight: { value: null }, tBeam: { value: null }, tGlow: { value: null }, uGlow: { value: 1.25 }, tCrowd: { value: Ground.none || (Ground.none = blank()) },
+      tLight: { value: null }, tBeam: { value: null }, tGlow: { value: null }, uGlow: { value: 1.25 }, tSmoke: { value: Ground.none || (Ground.none = blank()) }, tCrowd: { value: Ground.none || (Ground.none = blank()) },
       uShip: { value: Array.from({ length: ships }, () => new THREE.Matrix4()) },
       uShipBox: { value: new THREE.Vector4(0, 0, 40, 0) },
       tCast: { value: null }, uCast: { value: new THREE.Matrix4() }, uCastOn: { value: new THREE.Vector3(0, 1 / 1024, 32) },

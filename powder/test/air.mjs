@@ -3,12 +3,12 @@
 //   node powder/test/air.mjs [hub] [stretch]
 import { open } from './_browser.mjs';
 globalThis.POWDER_COURSE = 'canyon';
-const { canyon, solid } = await import('../lab/field.js?v=4'), hub = Number(process.argv[2]) || 2, n = Number(process.argv[3]) || 1;
+const { canyon, solid } = await import('../lab/field.js?v=5'), hub = Number(process.argv[2]) || 2, n = Number(process.argv[3]) || 1;
 let bad = 0; const say = (t, ok, v = '') => { if (!ok) bad++; console.log(ok ? 'PASS' : 'FAIL', t, v); };
 const { page: p, base, errors, close } = await open({ width: 320, height: 200, settle: 2 });
 await p.goto(`${base}/powder/canyon.html?px=0.2&q=low&solo=1&hub=${hub}`); await p.waitForFunction(() => window.__ready, null, { timeout: 60000 });
 const got = await p.evaluate(async n => {
-  const S = __sprint, { THREE, renderer: R } = S, { BEAM_GLSL } = await import('./lab/air.js?v=2'), N = 64; S.pause(true); S.start(); await S.sunOf(n);
+  const S = __sprint, { THREE, renderer: R } = S, { BEAM_GLSL } = await import('./lab/air.js?v=3'), N = 64; S.pause(true); S.start(); await S.sunOf(n);
   const rt = new THREE.WebGLRenderTarget(N, N, { type: THREE.FloatType }), sc = new THREE.Scene(), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { tBeam: S.ground.u.tBeam, uDeg: { value: S.canyon.HEIGHT } }, vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `${BEAM_GLSL} void main() { vec2 g = floor(gl_FragCoord.xy); gl_FragColor = vec4(beam(vec3((g.x - 31.5) * 0.9, 2.0 + mod(g.x * 7.0 + g.y * 13.0, 40.0), ${(-640 * n).toFixed(1)} + 250.0 - g.y * 8.0))); }` })); q.frustumCulled = false; sc.add(q);
   R.setRenderTarget(rt); R.render(sc, new THREE.Camera()); const b = new Float32Array(N * N * 4); R.readRenderTargetPixels(rt, 0, 0, N, N, b); R.setRenderTarget(null); return Array.from(b.filter((_, i) => i % 4 === 0));

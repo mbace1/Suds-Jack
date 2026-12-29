@@ -11,16 +11,18 @@
 //   CROWD  every grain adds its momentum; every grain is pulled toward what
 //          its cell is doing. A thick sheet flies as a sheet, a thin one
 //          scatters, and the inside of a cloud feels less wind.
-//   AIR    every sled drags the air it passes through. It carries the grains
-//          in its wake, curls, and dies out. Drive through a rival's and you
-//          see it bend their dust.
+//   AIR    a fluid. Every sled drags the air it passes through; the pressure is
+//          solved so none of it is made or lost, so it has to go round things
+//          and roll up behind them. It carries the grains, and a cloud of the
+//          finest powder (air.js lights it). Drive through a rival's wake and
+//          you see it curl round you.
 //
 // State is two float textures updated by one pass; a frame is that pass, the
 // two grids, and three draws of the same points (crowd, landing, picture).
 import * as THREE from 'three';
-import { glsl } from './field.js?v=4';
-import { LIVE_GLSL, SPAN } from './live.js?v=5';
-import { AIR, LIGHT_UV } from './ground.js?v=7';
+import { glsl, canyon, COURSE } from './field.js?v=5';
+import { LIVE_GLSL, SPAN } from './live.js?v=6';
+import { AIR, LIGHT_UV } from './ground.js?v=8';
 
 const E = 24, G = 128;                       // emitters a frame, grid cells a side (1 m)
 const FULL = 'varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -30,7 +32,7 @@ vec4 hash4(float n) { vec4 p = fract(vec4(n) * vec4(0.1031, 0.1030, 0.0973, 0.10
 export class Grains {
   /** @param side the state texture: side*side grains */
   constructor(renderer, scene, live, ground, side, sleds = 6) {
-    this.r = renderer; this.live = live; this.scene = scene;
+    this.r = renderer; this.live = live; this.scene = scene; this.ground = ground;
     this.N = side * side; this.side = side; this.head = 0; this.em = []; this.frame = 0;
     // each carries this much sand, m3: fewer grains, bigger ones, the same dune
     this.vol = 0.00060 * Math.min(4, 65536 / this.N);
@@ -130,21 +132,20 @@ const vec4 AWAY = vec4(2.0, 2.0, 2.0, 1.0);`;
     this.landS = new THREE.Scene(); points(this.landM, this.landS);
 
     // ------------------------------------------------------------- the air
-    this.airM = new THREE.ShaderMaterial({ ...quad, uniforms: { tPrev: { value: null }, uWin: live.u.uWin, uOld: { value: new THREE.Vector2() }, uDt: this.move.uniforms.uDt, uT: this.move.uniforms.uT,
+    this.airM = new THREE.ShaderMaterial({ ...quad, uniforms: { tPrev: { value: null }, tFlow: { value: null }, uWin: live.u.uWin, uOld: { value: new THREE.Vector2() }, uDt: this.move.uniforms.uDt, uT: this.move.uniforms.uT,
       sP: { value: V4(sleds) }, sV: { value: V4(sleds) } },
       fragmentShader: `
-varying vec2 vUv; uniform highp sampler2D tPrev; uniform vec2 uWin, uOld; uniform float uDt, uT; uniform vec4 sP[${sleds}], sV[${sleds}];
+varying vec2 vUv; uniform highp sampler2D tPrev, tFlow; uniform vec2 uWin, uOld; uniform float uDt, uT; uniform vec4 sP[${sleds}], sV[${sleds}];
 const float S = ${SPAN.toFixed(1)};
 void main() {
   vec2 q = vUv * S, w = q + S * floor((uWin - q) / S + 0.5), o = q + S * floor((uOld - q) / S + 0.5);
   vec2 k = abs(w - o);
   vec4 a = max(k.x, k.y) > 1.0 ? vec4(0.0) : textureLod(tPrev, vUv, 0.0);
   a = textureLod(tPrev, vUv - a.xy * uDt / S, 0.0) * step(max(k.x, k.y), 1.0);
-  // it curls as it goes, and spends itself
-  float s = length(a.xy);
-  vec2 cu = vec2(sin(w.y * 0.9 + uT * 2.3) + sin(w.y * 0.37 - uT), sin(w.x * 1.1 - uT * 1.9) + sin(w.x * 0.41 + uT * 1.3));
-  a.xy = a.xy * exp(-uDt * 0.9) + cu * s * uDt * 0.55;
-  a.z *= exp(-uDt * 1.6);
+  // the grid smooths small eddies away: push them round again (vorticity confinement)
+  float h = 1.0 / S; vec4 E = textureLod(tFlow, vUv + vec2(h, 0.0), 0.0), W = textureLod(tFlow, vUv - vec2(h, 0.0), 0.0), N = textureLod(tFlow, vUv + vec2(0.0, h), 0.0), Z = textureLod(tFlow, vUv - vec2(0.0, h), 0.0);
+  vec2 g = vec2(abs(E.z) - abs(W.z), abs(N.z) - abs(Z.z)); g /= length(g) + 0.02; a.xy += clamp(vec2(g.y, -g.x) * textureLod(tFlow, vUv, 0.0).z * 9.0, -34.0, 34.0) * uDt;
+  a.xy *= exp(-uDt * 0.55); a.z *= exp(-uDt * 1.6); a.w *= exp(-uDt * 0.42);
   for (int i = 0; i < ${sleds}; i++) {
     float v = length(sV[i].xy); if (v < 3.0) continue;
     vec2 d = w - sP[i].xy, f = sV[i].xy / v, r = vec2(-f.y, f.x);
@@ -153,11 +154,27 @@ void main() {
     // dragged along behind, shouldered aside at the bow, lifted by the jets
     a.xy = mix(a.xy, sV[i].xy * 0.55, body * min(1.0, uDt * 9.0));
     a.xy += r * sign(ac) * exp(-(ac * ac) / 9.0) * smoothstep(0.0, 2.0, al) * (1.0 - smoothstep(3.0, 7.0, al)) * v * uDt * 1.4;
+    // a blunt thing sheds its wake to one side, then the other
+    a.xy += r * sin(uT * 6.2832 * floor(v * 7.0 + 0.5) * 0.01 + float(i) * 2.1) * exp(-ac * ac / 5.0) * smoothstep(-11.0, -7.0, al) * (1.0 - smoothstep(-5.0, -2.0, al)) * v * uDt * 7.0;
     a.z = max(a.z, body * sV[i].z);
+    a.w += sP[i].z * exp(-ac * ac / 2.2) * smoothstep(-6.0, -3.0, al) * (1.0 - smoothstep(-1.0, 1.0, al)) * uDt * 9.0 * min(v / 22.0, 1.6);
   }
-  gl_FragColor = vec4(clamp(a.xyz, -60.0, 60.0), 1.0);
+  gl_FragColor = vec4(clamp(a.xyz, -60.0, 60.0), clamp(a.w, 0.0, 3.0));
 }` });
     this.airS = pass(this.airM);
+    // pressure: r what it is, g how much flows out of the cell, b how it spins
+    this.flow = [gr(), gr()]; this.fi = 0; this.turns = side > 200 ? 18 : side > 150 ? 14 : 10;
+    const px1 = (1 / G).toFixed(8), four = t => `vec4 E = textureLod(${t}, vUv + vec2(${px1}, 0.0), 0.0), W = textureLod(${t}, vUv - vec2(${px1}, 0.0), 0.0), N = textureLod(${t}, vUv + vec2(0.0, ${px1}), 0.0), Z = textureLod(${t}, vUv - vec2(0.0, ${px1}), 0.0);`, mk = (u, f) => new THREE.ShaderMaterial({ ...quad, uniforms: { tA: { value: null }, tF: { value: null }, ...u }, fragmentShader: `varying vec2 vUv; uniform highp sampler2D tA, tF; ${f}` });
+    this.divM = mk({}, `void main() { ${four('tA')} gl_FragColor = vec4(textureLod(tF, vUv, 0.0).r * 0.8, 0.5 * (E.x - W.x + N.y - Z.y), 0.5 * (E.y - W.y - N.x + Z.x), 1.0); }`);
+    this.jacM = mk({}, `void main() { ${four('tF')} vec4 c = textureLod(tF, vUv, 0.0); gl_FragColor = vec4((E.r + W.r + N.r + Z.r - c.g) * 0.25, c.gba); }`);
+    // and nothing blows through a wall or a pillar
+    const CAN = COURSE === 'canyon'; this.posts = V4(6);
+    this.gradM = mk({ uWin: live.u.uWin, uPost: { value: this.posts }, ...(CAN ? { tTrack: live.u.tTrack } : {}) }, `uniform vec2 uWin; uniform vec4 uPost[6]; ${CAN ? canyon.TRACK_GLSL : ''}
+void main() { ${four('tF')} vec4 a = textureLod(tA, vUv, 0.0); a.xy -= 0.5 * vec2(E.r - W.r, N.r - Z.r); vec2 q = vUv * ${SPAN.toFixed(1)}, w = q + ${SPAN.toFixed(1)} * floor((uWin - q) / ${SPAN.toFixed(1)} + 0.5);
+${CAN ? `  vec4 k = track(w.y, 0); float d = k.y + 1.5 - abs(w.x - k.x); a.xyw *= smoothstep(-1.0, 1.5, d);
+  for (int i = 0; i < 6; i++) { if (uPost[i].z <= 0.0) continue; vec2 r = w - uPost[i].xy; float l = length(r), t = 1.0 - smoothstep(uPost[i].z, uPost[i].z + 1.5, l); r /= max(l, 0.1); a.xy -= r * min(dot(a.xy, r), 0.0) * t; a.w *= 1.0 - t * step(l, uPost[i].z); }` : ''}
+  gl_FragColor = a; }`);
+    this.fluid = [this.divM, this.jacM, this.gradM].map(pass);
 
     // ---------------------------------------------------------- the picture
     const U = ground.u;
@@ -225,8 +242,13 @@ void main() {
     if (this.first) { this.old = w.clone(); }
     // the air first: grains fly in this frame's wind
     const A = this.airM.uniforms; A.uOld.value.copy(this.old); A.tPrev.value = this.air[this.ai].texture;
-    A.sP.value.forEach((p, i) => { const s = sleds[i]; if (s) { p.set(s.pos.x, s.pos.z, 0, 0); A.sV.value[i].set(s.vel.x, s.vel.z, 1.2 * s.n1, 0); } else A.sV.value[i].set(0, 0, 0, 0); });
-    this.ai ^= 1; r.setRenderTarget(this.air[this.ai]); r.render(this.airS, this.cam);
+    A.sP.value.forEach((p, i) => { const s = sleds[i]; if (s) { p.set(s.pos.x, s.pos.z, Math.min(1.4, 0.12 + (s.rate || 0) / 2.4), 0); A.sV.value[i].set(s.vel.x, s.vel.z, 1.2 * s.n1, 0); } else A.sV.value[i].set(0, 0, 0, 0); });
+    A.tFlow.value = this.flow[this.fi].texture; this.ai ^= 1; r.setRenderTarget(this.air[this.ai]); r.render(this.airS, this.cam);
+    const run = (i, to) => { r.setRenderTarget(to); r.render(this.fluid[i], this.cam); }, swap = i => { const m = [this.divM, this.jacM][i].uniforms; m.tA.value = this.air[this.ai].texture; m.tF.value = this.flow[this.fi].texture; this.fi ^= 1; run(i, this.flow[this.fi]); };
+    swap(0); for (let i = 0; i < this.turns; i++) swap(1);
+    if (COURSE === 'canyon') { const L = [0, 1].flatMap(k => canyon.standing(canyon.tileAt(w.y - 30) + k)).filter(p => p.t !== 'arch' && Math.abs(p.z - w.y) < 66); this.posts.forEach((v, i) => { const p = L[i]; if (p) v.set(canyon.midX(p.z) + p.off, p.z, p.r * 0.85, 0); else v.z = 0; }); }
+    this.gradM.uniforms.tA.value = this.air[this.ai].texture; this.gradM.uniforms.tF.value = this.flow[this.fi].texture; this.ai ^= 1; run(2, this.air[this.ai]);
+    if (this.ground.u.tSmoke) this.ground.u.tSmoke.value = this.air[this.ai].texture;
     this.shared.tAir.value = this.air[this.ai].texture;
     // the step
     U.uShift.value.copy(w).sub(this.old); this.old.copy(w);
@@ -245,6 +267,6 @@ void main() {
   }
   _bind(t) { this.shared.tP.value = t.textures[0]; this.shared.tV.value = t.textures[1]; }
   view(h, fov) { this.drawM.uniforms.uPx.value = h / Math.tan(fov * Math.PI / 360); }
-  clear() { this.first = true; this.em.length = 0; const r = this.r, t0 = r.getRenderTarget(); r.setClearColor(0, 0); for (const t of [...this.st, ...this.air, this.crowd]) { r.setRenderTarget(t); r.clear(true, false, false); } r.setRenderTarget(t0); this._bind(this.st[this.cur]); this.shared.tAir.value = this.air[0].texture; }
-  dispose() { this.scene.remove(this.mesh); for (const t of [...this.st, ...this.air, this.crowd]) t.dispose(); for (const m of [this.move, this.crowdM, this.landM, this.airM, this.drawM]) m.dispose(); this.pts.dispose(); this.tri.dispose(); }
+  clear() { this.first = true; this.em.length = 0; const r = this.r, t0 = r.getRenderTarget(); r.setClearColor(0, 0); for (const t of [...this.st, ...this.air, ...this.flow, this.crowd]) { r.setRenderTarget(t); r.clear(true, false, false); } r.setRenderTarget(t0); this._bind(this.st[this.cur]); this.shared.tAir.value = this.air[0].texture; }
+  dispose() { this.scene.remove(this.mesh); for (const t of [...this.st, ...this.air, ...this.flow, this.crowd]) t.dispose(); for (const m of [this.move, this.crowdM, this.landM, this.airM, this.divM, this.jacM, this.gradM, this.drawM]) m.dispose(); this.pts.dispose(); this.tri.dispose(); }
 }

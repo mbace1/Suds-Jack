@@ -6,10 +6,10 @@ import * as THREE from 'three';
 import { SURF, DUNE } from '../js/terrain.js?v=11';
 import { makeSky } from '../js/sky.js?v=12';
 import { PAL } from '../js/palette.js?v=11';
-import { base, under, normal, pieces, wrap, tunnelX, barrelX, canyon, COURSE, PERIOD } from './field.js?v=4';
+import { base, under, normal, pieces, wrap, tunnelX, barrelX, canyon, COURSE, PERIOD } from './field.js?v=5';
 
 const CANYON = COURSE === 'canyon';
-import { AIR, airUniforms } from './ground.js?v=7';
+import { AIR, airUniforms } from './ground.js?v=8';
 
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

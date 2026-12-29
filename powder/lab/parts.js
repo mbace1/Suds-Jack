@@ -5,7 +5,7 @@
 //
 // One builder a kind of place (canyon.js deals them). Inside a builder z runs
 // 320 .. -320 over its own stretch; box, tube and ring put it on the track.
-import * as Y from './canyon.js?v=3';
+import * as Y from './canyon.js?v=4';
 
 // canyon.js reads this file too; its functions are ready by now, its constants are not
 const PERIOD = 640, DEEP = 62;

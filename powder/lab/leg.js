@@ -7,9 +7,9 @@
 // The bank is not a model. It is put into the live sand (live.js), so it is cut,
 // packed and slides like the rest of the ground.
 import * as THREE from 'three';
-import { base, canyon, PERIOD } from './field.js?v=4';
-import { Ship, ORDER } from './ship.js?v=3';
-import { gate } from './parts.js?v=3';
+import { base, canyon, PERIOD } from './field.js?v=5';
+import { Ship, ORDER } from './ship.js?v=4';
+import { gate } from './parts.js?v=4';
 
 const ss = (a, b, x) => { const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a); return t * t * (3 - 2 * t); };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

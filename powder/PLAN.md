@@ -94,9 +94,9 @@ known before 3**, because everything after it costs frame time.
 | 1, built | Procedural generation | The five stretches of a leg stop being the same canyon: width, bends, height, buildings from a seed, a new leg for every hub | No two stretches of a leg match, and the bot finishes 20 seeds |
 | 2, built | Volumetric lighting | Sun shafts that really stop at the rock, lamps that glow in the dust. The baked shade already knows where the sun reaches | You can see the shade of an arch hanging in the air |
 | 3, built | Global illumination | Red rock warms the sand beside it, the snow lights the underside of the rock and the sled. Baked from the distance field with the sun, one bounce | Shaded rock is coloured by what is next to it |
-| 4 | PBR materials | The sleds have it. Rock, sand and buildings get it: wet and dry rock, ice, glints that move with your eye | Everything on screen answers one light the same way |
-| 5 | High-poly geometry | Broken rock edges, ledges and rubble near the track, more detail close and less far away | A wall holds up from three metres |
-| 6 | Fluid simulation | Powder that swirls: air pushed by the sleds carries the spray, round wrecks and out of corners | The cloud behind a rival curls when you cut through it |
+| 4, built | PBR materials | The sleds have it. Rock, sand and buildings get it: wet and dry rock, ice, glints that move with your eye | Everything on screen answers one light the same way |
+| 5, built | High-poly geometry | Broken rock edges, ledges and rubble near the track, more detail close and less far away | A wall holds up from three metres |
+| 6, built | Fluid simulation | Powder that swirls: air pushed by the sleds carries the spray, round wrecks and out of corners | The cloud behind a rival curls when you cut through it |
 | 7 | Ray-marched clouds | A weather front over the rim and dust storms down the canyon, lit by the low sun | A storm you see coming and ride into |
 | 8 | Ray-traced water | There is no sea, so: frozen meltwater on the canyon floor, black ice that mirrors the walls and lamps. Rays through the distance field. Fast, with no grip | The gate stands upside down in the ice |
 | 9 | FFT ocean | The same maths on sand: an open powder sea between canyons, long swells moving with the wind | One leg of a run crosses it |

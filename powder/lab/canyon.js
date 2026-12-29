@@ -15,7 +15,7 @@
 // z runs down from 0 at the hub you left. Stretch n of the leg is centred on
 // z = -640 n: 0 is that hub, 5 is the next one, and -1 and 6 are what you see
 // past either end.
-import { works, forget } from './parts.js?v=3';
+import { works, forget } from './parts.js?v=4';
 
 export const PERIOD = 640;
 export const DEEP = 62;                      // m from the sand to the rim
@@ -238,17 +238,32 @@ export function clearing(z, reach = 90) {
  * the wall (the shader wants the beds, not the world's y). `skirt`: triangles past the
  * ends, there only so the light meets its neighbour's at the join.
  */
+/** The face is broken: blocks of a bed have come away. 0..1, how far back this one lies. Only seen, and only ever back from the track. */
+function broken(z, Y, s) { const b = Math.floor((Y + 0.7 * S(z * 0.05 + s)) / 2.6), c = Math.floor(z / (3.4 + 1.5 * S(b * 2.3 + s)) + b * 0.37), h = S(c * 127.1 + b * 311.7 + s * 74.7) * 43758.5; return h - Math.floor(h); }
+/** What has fallen lies along the foot of both walls, big at the wall and small further out. Out of everybody's way. */
+function rubble(n, put) {
+  const r = dice(stretch(n) * 29 + 5), z0 = 320 - PERIOD * n;
+  for (let k = 0; k < 260; k++) {
+    const s = r() < 0.5 ? -1 : 1, near = r() ** 2.2, z = z0 - (Math.floor(k / 7) * 7 / 260 + 0.02 * r()) * PERIOD, w = halfW(z), u = w * (1.0 - 0.26 * near) + 0.8, x = midX(z) + s * u, R = (0.16 + 1.25 * r() ** 3.5) * (1 - 0.72 * near), a = r() * 6.3, q = [r(), r(), r()];
+    if (Math.abs(x - lineX(z)) < 7 || rock(x, 1, z) < R * 0.3) continue; put(x, floor(x, z) + R * 0.22, z, R, a, q);
+  }
+}
+const BALL = (() => { const t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(v => { const l = Math.hypot(...v); return v.map(c => c / l); }), F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]], I = [];
+  // every face on its own, so an edge stays an edge
+  const W = []; for (const f of F) for (const a of f) I.push(W.push(V[a]) - 1);
+  return { V: W, I }; })();
+
 export function mesh(n, step = 1.7, rise = 1.25) {
   const pos = [], loc = [], idx = [], skirt = [];
-  const nz = Math.round(PERIOD / step), dz = PERIOD / nz, ny = Math.ceil((DEEP + 5) / rise), z0 = 320 - PERIOD * n;
+  const nz = Math.round(PERIOD / step), dz = PERIOD / nz, low = Math.ceil(19 / (rise * 0.6)), ny = low + Math.ceil((DEEP + 5 - low * rise * 0.6) / rise), up = i => i <= low ? i * rise * 0.6 : low * rise * 0.6 + (i - low) * rise, z0 = 320 - PERIOD * n;
   for (const s of [-1, 1]) {
     const o = loc.length, row = ny + 3;
     for (let j = -1; j <= nz + 1; j++) {
       const z = z0 - j * dz, m = midX(z), w = halfW(z);
       for (let i = 0; i < row; i++) {
         // the last rows turn the corner and run back over the top
-        const Y = Math.min(DEEP + 1.2 * S(z * K * 23) + 0.8 * S(z * K * 61), i * rise - 5), back = Math.max(0, i - (ny - 1));
-        const u = wall(z, Math.max(0, Y), s) + [0, 6, 20, 44][back], x = m + s * u;
+        const Y = Math.min(DEEP + 1.2 * S(z * K * 23) + 0.8 * S(z * K * 61), up(i) - 5), back = Math.max(0, i - (ny - 1));
+        const u = wall(z, Math.max(0, Y), s) + [0, 6, 20, 44][back] + (back ? 0 : (0.9 * broken(z, Y, s) + 0.35 * broken(z * 2.7 + 9, Y * 2.3, s)) * ss(0.5, 2.5, Y)), x = m + s * u;
         pos.push(x, floor(m + s * Math.min(u, w * 1.35), z) * (1 - ss(0, 14, Y)) + Y + (back > 1 ? -1.5 * back : 0), z); loc.push(back ? DEEP + 3 : Y + 1.6 * S(z * K * 5 + s * 1.7));
       }
     }
@@ -269,6 +284,12 @@ export function mesh(n, step = 1.7, rise = 1.25) {
     }
     for (let i = 0; i < h; i++) for (let j = 0; j < nn; j++) { const a = o + i * (nn + 1) + j, b = a + 1, c = a + nn + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
   }
+  rubble(n, (x, y, z, R, a, q) => {
+    const o = loc.length, c = Math.cos(a), k = S(a); // a lump with three sides knocked off it
+    const cut = q.map((v, i) => { const t = v * 6.3 + i * 2.1, e = i === 0 ? 0.9 : 0.2 * i; return [Math.cos(t) * (1 - e * e) ** 0.5, e, S(t) * (1 - e * e) ** 0.5, 0.45 + 0.3 * q[(i + 1) % 3]]; });
+    for (const v of BALL.V) { let [X, Y, Z] = v; for (const [A, B, C, D] of cut) { const d = X * A + Y * B + Z * C - D; if (d > 0) { X -= A * d; Y -= B * d; Z -= C * d; } } X *= 1.25; Y *= 0.8; pos.push(x + (X * c - Z * k) * R, y + Y * R, z + (X * k + Z * c) * R); loc.push(3 + q[0] * 9 + Y * R); }
+    for (const i of BALL.I) idx.push(o + i);
+  });
   return { pos: new Float32Array(pos), idx: new Uint32Array(idx), local: new Float32Array(loc), skirt };
 }
 /** Smooth normals off the triangles; `more` are triangles that count and are not drawn. */

@@ -3,8 +3,8 @@
 // train on a bridge, freighters overhead, dust hanging in the air. Lamps and
 // arrows are laid for a whole leg at once, one draw each.
 import * as THREE from 'three';
-import { canyon, base, PERIOD } from './field.js?v=4';
-import { gate, built, CYAN, AMBER, RED } from './parts.js?v=3';
+import { canyon, base, PERIOD } from './field.js?v=5';
+import { gate, built, CYAN, AMBER, RED } from './parts.js?v=4';
 
 const { midX, halfW, lineX, TILES, FIRST } = canyon;
 const EVERY = Array.from({ length: TILES }, (_, i) => i + FIRST), Z0 = 320 - FIRST * PERIOD, Z1 = Z0 - TILES * PERIOD;

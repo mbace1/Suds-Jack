@@ -18,7 +18,7 @@
 // a frame or more, so the same stamps and the same slump also run on a plain
 // array here, at 25 cm, and that is what the pads ride on.
 import * as THREE from 'three';
-import { base, glsl, PERIOD, COURSE, canyon } from './field.js?v=4';
+import { base, glsl, PERIOD, COURSE, canyon } from './field.js?v=5';
 
 /** The canyon's knots, as the shaders read them. One picture for the whole page. */
 export const TRACK = COURSE === 'canyon' ? new THREE.DataTexture(canyon.table, canyon.NK, 2, THREE.RGBAFormat, THREE.FloatType) : null; if (TRACK) TRACK.needsUpdate = true;
