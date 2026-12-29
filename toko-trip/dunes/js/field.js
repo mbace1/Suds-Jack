@@ -69,13 +69,18 @@ export function sunlit(x, y, z, k0) {
 export const FIRE = new THREE.Vector3(0.42, 0.16, -2.55), LAMP = new THREE.Vector3(-1.12, 0.16, -0.78), TRAY = { x: 0.92, z: -0.42, y: 0.30 };
 export const RUG = { x0: -1.62, x1: 1.62, z0: -1.16, z1: 1.24 }, TENT = { x: 2.15, z0: -0.42, z1: 2.15, y0: 2.30, y1: 1.72 };
 export const POLES = [[-TENT.x, TENT.z0, TENT.y0], [TENT.x, TENT.z0, TENT.y0], [-TENT.x, TENT.z1, TENT.y1], [TENT.x, TENT.z1, TENT.y1]];
+export const lieAt = (x, z) => z > TENT.z0 - 1.9 && Math.abs(x) < 3 ? { x: -1.35, z: -2.5 } : { x, z };      // by the fire, out from under the cloth
 export const dry = () => true;
 export const SOLIDS = [{ x: FIRE.x, z: FIRE.z, r: 0.62 }, { x: LAMP.x, z: LAMP.z, r: 0.22 }, { x: TRAY.x, z: TRAY.z, r: 0.34 }, ...POLES.map(([x, z]) => ({ x, z, r: 0.14 }))];
 
 // ---- what moves -----------------------------------------------------------------------------------
 export const uTime = uniform(0), uWind = uniform(1);
 export const LAT = 31;                // degrees north, for the hour the sun goes
+export const FACE = 265 * Math.PI / 180 - Math.atan2(SUN.x, -SUN.z);      // the compass bearing you face: the sun here is the last of the light
 export const LOOK = { v: 0, u: uniform(0) };          // 0 last light, 1 night
+// MIDDAY, a sun of its own: too high for a dune or a peak to stand in its way,
+// so nothing about it is baked.
+export const NOON = { v: 0, u: uniform(0) }, HIGH = new THREE.Vector3(-0.50, 0.84, 0.06).normalize();
 // ONE WIND, the ridge's sum: a gust is a front that crosses from the left, and
 // the sand, the cloth, the palms, the fire and the ear all ask if it is here yet.
 export const SPEED = 9, LEAD = 70;

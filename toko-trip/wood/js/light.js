@@ -5,7 +5,8 @@
 // Colours here are linear light, chosen so ACES at exposure 1 lands on the
 // tones of the afternoon photographs.
 import * as THREE from 'three';
-import { SUN, SUN_AZ, LOOK, WINTER, TIER, TREES, STONE, WIND, uTime, rng, groundHeight } from './field.js?v=4';
+import { stars } from '../../place/stars.js?v=1';
+import { SUN, SUN_AZ, LOOK, WINTER, TIER, TREES, STONE, WIND, uTime, rng, groundHeight } from './field.js?v=5';
 const { uniform, uv, vec2, vec3, vec4, float, texture, positionWorld, positionGeometry, cameraPosition, attribute, varying,
   mix, smoothstep, exp, sin, max, dot, cross, normalize, length, fract, screenCoordinate, fog, Fn, renderGroup } = THREE.TSL;
 
@@ -193,47 +194,10 @@ function airFog() {
   return fog(c, f);
 }
 
-// ---- stars ------------------------------------------------------------------
-// [right ascension h, declination °, magnitude, warmth 0 blue … 1 orange]
-const BRIGHT = [[18.616,38.78,0.03,.2],[20.690,45.28,1.25,.3],[19.846,8.87,.77,.3],[20.370,40.26,2.2,.4],[20.770,33.97,2.5,.7],[19.512,27.96,3.1,.8],[19.750,45.13,2.9,.2],
-  [.675,56.54,2.24,.8],[.153,59.15,2.27,.4],[.945,60.72,2.2,.1],[1.430,60.24,2.68,.3],[1.907,63.67,3.3,.1],
-  [11.062,61.75,1.8,.7],[11.031,56.38,2.37,.2],[11.897,53.69,2.44,.2],[12.257,57.03,3.3,.2],[12.900,55.96,1.77,.2],[13.399,54.93,2.2,.2],[13.792,49.31,1.86,.1],
-  [2.530,89.26,1.98,.5],[14.845,74.16,2.08,.8],[15.345,71.83,3.0,.3],[23.079,15.21,2.49,.1],[23.063,28.08,2.42,.9],[.220,15.18,2.83,.1],[.140,29.09,2.06,.1],[21.736,9.88,2.4,.8],
-  [1.162,35.62,2.05,.9],[2.065,42.33,2.1,.7],[3.405,49.86,1.8,.4],[3.136,40.96,2.1,.1],[3.902,31.88,2.85,.1],[5.278,46.0,.08,.6],[5.992,44.95,1.9,.2],[4.599,16.51,.85,.9],[5.438,28.61,1.65,.1],
-  [3.791,24.10,2.87,.1],[3.747,24.11,3.7,.1],[3.819,24.05,3.6,.1],[3.763,24.37,3.9,.1],[3.772,23.95,4.1,.1],[2.120,23.46,2.0,.8],[1.911,20.81,2.64,.2],[21.310,62.59,2.5,.3],[17.943,51.49,2.23,.9],[17.507,52.30,2.8,.6],
-  [1.02,5.5,-1.3,1]];                                       // the last is Mars, high and orange that month
-function stars(clouds) {
-  const LST = 21.8, LAT = 60.2 * Math.PI / 180, FACE = 199 * Math.PI / 180, list = [], rnd = rng(1122);
-  for (const [ra, dec, mag, warm] of BRIGHT) {
-    const H = (LST - ra) * Math.PI / 12, d = dec * Math.PI / 180, alt = Math.asin(Math.sin(LAT) * Math.sin(d) + Math.cos(LAT) * Math.cos(d) * Math.cos(H));
-    if (alt < 0.05) continue;
-    const az = Math.atan2(-Math.cos(d) * Math.sin(H), Math.sin(d) * Math.cos(LAT) - Math.cos(d) * Math.cos(H) * Math.sin(LAT));
-    list.push([toward(az - FACE, alt), mag, warm]);
-  }
-  for (let i = 0, n = TIER.density < 1 ? 520 : 1000; i < n; i++) {
-    const y = 0.08 + 0.92 * rnd(), q = rnd() * 6.283, r = Math.sqrt(1 - y * y);
-    list.push([new THREE.Vector3(Math.cos(q) * r, y, Math.sin(q) * r), 3.3 + 1.9 * Math.pow(rnd(), 0.6), rnd()]);
-  }
-  const g = new THREE.InstancedBufferGeometry(), quad = new THREE.PlaneGeometry(2, 2); g.index = quad.index; g.setAttribute('position', quad.attributes.position); g.setAttribute('uv', quad.attributes.uv);
-  const A = new Float32Array(list.length * 4), B = new Float32Array(list.length * 2);
-  list.forEach(([v, mag, warm], i) => { A.set([v.x, v.y, v.z, Math.pow(10, -0.4 * (mag - 2))], i * 4); B.set([warm, rnd() * 6.283], i * 2); });
-  g.setAttribute('aStar', new THREE.InstancedBufferAttribute(A, 4)); g.setAttribute('aTint', new THREE.InstancedBufferAttribute(B, 2)); g.instanceCount = list.length;
-  const mat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
-  const S = attribute('aStar', 'vec4'), T = attribute('aTint', 'vec2'), dir = S.xyz, lum = S.w;
-  const side = normalize(cross(dir, vec3(0.02, 0.05, 1))), up = cross(side, dir);
-  const rad = lum.pow(0.22).mul(0.0021).mul(DOME_R - 3);
-  mat.positionNode = cameraPosition.add(dir.mul(DOME_R - 3)).add(side.mul(positionGeometry.x).add(up.mul(positionGeometry.y)).mul(rad));
-  const p = dir.xz.div(dir.y.add(0.16)), drift = vec2(WIND.dx, WIND.dz).mul(uTime);        // the same decks as the dome
-  const lo = texture(clouds, p.mul(0.42).sub(drift.mul(0.00050)).add(vec2(0.20, 0.55))).level(2).r;
-  const hi = smoothstep(0.44, 0.72, texture(clouds, p.mul(0.30).sub(drift.mul(0.00018)).add(vec2(0.55, 0.12))).level(2).a);
-  const seen = lo.oneMinus().mul(hi.mul(-0.75).add(1)).mul(smoothstep(0.05, 0.30, dir.y));
-  const twinkle = sin(uTime.mul(T.y.mul(0.35).add(1.6)).add(T.y.mul(40))).mul(mix(0.30, 0.10, dir.y)).add(1);
-  mat.colorNode = Fn(() => {
-    const r2 = uv().sub(0.5).mul(2).length(), k = max(float(1).sub(r2), 0);
-    return mix(vec3(0.72, 0.84, 1.15), vec3(1.15, 0.86, 0.62), varying(T.x)).mul(k.mul(k).mul(k)).mul(varying(lum.pow(0.42).mul(2.6).mul(twinkle).mul(seen))).mul(uNight);
-  })();
-  return new THREE.Mesh(g, mat);
-}
+// ---- stars: behind the same decks of cloud the dome draws ---------------------
+function behind(clouds) { return dir => { const p = dir.xz.div(dir.y.max(0).add(0.16)), drift = vec2(WIND.dx, WIND.dz).mul(uTime);
+  const lo = texture(clouds, p.mul(0.42).sub(drift.mul(0.00050)).add(vec2(0.20, 0.55))).level(2).r, hi = smoothstep(0.44, 0.72, texture(clouds, p.mul(0.30).sub(drift.mul(0.00018)).add(vec2(0.55, 0.12))).level(2).a);
+  return lo.oneMinus().mul(hi.mul(-0.75).add(1)).mul(smoothstep(0.05, 0.30, dir.y)); }; }
 
 // ---- shafts: long soft strips that lie along the sunlight ---------------------
 function shafts() {
@@ -280,7 +244,7 @@ export async function create(ctx) {
   const skyMat = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, fog: false });
   skyMat.colorNode = skyNode(clouds, treelineTexture());
   const dome = bare(new THREE.Mesh(new THREE.SphereGeometry(DOME_R, 48, 24), skyMat)); dome.renderOrder = 900;   // last of the opaque: only fills what is open
-  const star = bare(stars(clouds)); star.renderOrder = -20;
+  const star = bare(stars({ n: TIER.density < 1 ? 1600 : 3000, dark: uNight, time: uTime, seen: behind(clouds), R: DOME_R - 3, order: -20 }));
   const shaft = bare(shafts()); shaft.renderOrder = 30;
   const halo = bare(glare()); halo.renderOrder = 31;
   scene.background = null; scene.fogNode = airFog();

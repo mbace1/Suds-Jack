@@ -6,7 +6,7 @@
 // and says how much through surfaceHeight().
 import * as THREE from 'three';
 import { rng, vnoise, rockness, pathDist, PATH_W, meadow, groundHeight, groundNormal, STONE, TREES, SPRUCES,
-  windNode, WIND, uTime, LOOK, WINTER, SUN, TIER } from './field.js?v=4';
+  windNode, WIND, uTime, LOOK, WINTER, SUN, TIER } from './field.js?v=5';
 const { attribute, cameraPosition, cameraViewMatrix, color, cross, diffuseColor, faceDirection, float, max, mix,
   normalView, positionLocal, positionViewDirection, positionWorld, sin, smoothstep, texture, uniform, varying, vec2, vec3, vec4 } = THREE.TSL;
 

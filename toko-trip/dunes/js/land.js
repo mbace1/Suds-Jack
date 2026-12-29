@@ -2,8 +2,8 @@
 // stays a knife-edge at any distance. Everything finer is in the surface:
 // ripples, sand running low over them in a gust, and the marks of a slide.
 import * as THREE from 'three';
-import * as F from './field.js?v=4';
-import { C, S, lightAt, air, noise } from './light.js?v=4';
+import * as F from './field.js?v=5';
+import { C, S, lightAt, air, noise } from './light.js?v=5';
 import { createTouch } from '../../cove/js/touch.js?v=1';
 const { attribute, varying, positionWorld, cameraPosition, vec2, vec3, float, mix, smoothstep, max, min, abs, dot, normalize, length, exp, sin, cos, fract, fwidth, floor, Fn, If, select } = THREE.TSL;
 
@@ -62,7 +62,7 @@ function sand(touch) {
     const toSun = max(dot(V.negate(), S), 0), lit = col.mul(E).toVar();
     // seen toward a low sun, grains pass light on: the crests burn at their edge
     lit.addAssign(col.mul(C.sun).mul(vis).mul(toSun.pow(6)).mul(0.16).mul(max(dot(N, V), 0).oneMinus().pow(3)));
-    lit.addAssign(stream.mul(mix(C.sky.mul(0.5), C.sun.mul(0.24).add(C.sun.mul(toSun.pow(5)).mul(0.4)), vis).add(C.sky.mul(0.35)).mul(PALE)).mul(0.62)); lit.mulAssign(stream.mul(-0.18).add(1));
+    lit.addAssign(stream.mul(mix(C.sky.mul(0.5), C.sun.mul(0.24).add(C.noon.mul(0.20)).add(C.sun.mul(toSun.pow(5)).mul(0.4)), vis).add(C.sky.mul(0.35)).mul(PALE)).mul(0.62)); lit.mulAssign(stream.mul(-0.18).add(1));
     return air(lit, P);
   })();
   return m;

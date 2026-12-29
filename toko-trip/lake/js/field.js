@@ -8,7 +8,7 @@
 // is made up; what is in it is not.
 //
 // Metres. The seat is the origin and the boards are y = 0. The sitter faces −z.
-import { wetAt } from '../../place/now.js?v=1';
+import { wetAt } from '../../place/now.js?v=2';
 import * as THREE from 'three';
 import { rng, smooth, lerp } from '../../cove/js/shade.js?v=5';
 import { n3 } from '../../cove/js/solid.js?v=6';
@@ -45,6 +45,7 @@ export const onBoards = (x, z) => within(DECK, x, z) || within(WALK, x, z) || wi
 export const groundHeight = (x, z) => onBoards(x, z) ? 0 : WATER;
 export const groundNormal = (x, z, out = new THREE.Vector3()) => out.set(0, 1, 0);
 export const roofed = (x, z) => z > EAVE.z && z < 2.4 && Math.abs(x) < EAVE.x;
+export const lieAt = (x, z) => roofed(x, z) ? { x: Math.min(1.9, Math.max(-1.9, x)), z: -2.66 } : { x, z };      // out from under the eave, where there is a sky
 // Your neighbours: the same house again, along the shore. x, z, turned.
 export const HUTS = [[21.5, -1.6, 0.10], [28.6, -3.6, 0.22], [35.4, -7.0, 0.38], [41.6, -11.8, 0.54], [46.9, -17.8, 0.70]].map(([x, z, turn], i) => ({ x, z, turn, i }));
 export const BOAT = { x: -4.15, z: -1.7, turn: 0.10 }, TABLE = { x: 0.92, z: -0.42, y: 0.36 }, LAMP = new THREE.Vector3(-1.32, 1.66, -1.30), CHIME = new THREE.Vector3(1.55, 1.62, -1.52);
@@ -55,6 +56,8 @@ export const SOLIDS = [...POSTS.map(([x, z]) => ({ x, z, r: 0.20 })), { x: TABLE
 // ---- what moves ----------------------------------------------------------------------------
 export const uTime = uniform(0), uWind = uniform(1);
 export const LAT = 9;                // degrees north, for the hour the sun goes
+export const FACE = 100 * Math.PI / 180 - Math.atan2(SUN.x, -SUN.z);      // the compass bearing you face: the sun here is morning
+export const SKY_R = 2000;
 export const LOOK = { v: 0, u: uniform(0) };          // 0 morning, 1 night
 // ONE SHOWER at a time, coming over the lake from beyond the towers toward you
 // and on over the hill behind. A band with a front and a back; the water, the

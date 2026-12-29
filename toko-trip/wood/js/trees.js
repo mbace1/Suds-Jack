@@ -14,7 +14,7 @@
 // transparency, so a far crown sums to the right soft haze and does not
 // sparkle when your head moves. They also cost almost no fill.
 import * as THREE from 'three';
-import * as F from './field.js?v=4';
+import * as F from './field.js?v=5';
 import { uPx } from '../../place/eye.js?v=1';
 const T = THREE.TSL;
 const { attribute, texture, float, vec2, vec3, vec4, mix, smoothstep, normalize, cross, dot, max, min, abs, pow, sin,

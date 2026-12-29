@@ -5,10 +5,11 @@
 import * as THREE from 'three';
 import { wand } from './wand.js?v=1';
 import { createFlatPad } from './flatpad.js?v=1';
+import { createLie, SKYWARD } from './lie.js?v=1';
 let F = null;                              // the place we are in; createMove sets it
 const { uniform, uv, smoothstep, max, float } = THREE.TSL;
 
-const SEAT_EYE = 1.2, STAND_EYE = 1.6, STRIDE = 0.66, SUBSTEP = 0.1;
+const SEAT_EYE = 1.2, LIE_EYE = 0.5, STAND_EYE = 1.6, STRIDE = 0.66, SUBSTEP = 0.1;
 // The cove's dials, in the cove's key. Read only: the slate there sets them.
 const SPEEDS = [1.15, 1.9, 2.8], TURNS = [Math.PI / 6, Math.PI / 4, 0];
 const pick = (list, i, d) => list[Number.isInteger(i) ? Math.min(list.length - 1, Math.max(0, i)) : d];
@@ -52,7 +53,7 @@ export function walk(x, z, dx, dz) {
 // cards: things to point at; each has userData.go(). onTap(ray, at): a click
 // or a trigger that was neither a card nor a place to stand; `at` is where the
 // thrown line came down, in a headset.
-export function createMove({ field, scene, camera, renderer, still = false, windowMode = false, onStep, onLook, onGesture, onTap, onDeck, hands: lent, signal, cards = [] }) {
+export function createMove({ field, scene, camera, renderer, still = false, windowMode = false, onStep, onLook, onGesture, onTap, onDeck, asleep, hands: lent, signal, cards = [] }) {
   F = field;
   let comfort = readComfort();
   camera.rotation.order = 'YXZ';
@@ -111,6 +112,9 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
   }
   const land = (x, z) => { last.x = x; last.z = z; };
 
+  // ── lying back ── F.lieAt, if a place has it, says where there is a sky to look at
+  const lie = createLie(), spot = (x, z) => F.lieAt?.(x, z) ?? { x, z }; let down = false;
+
   // ═══ FLAT ═══ foot is where you stand; the eye rises as you leave the seat
   const foot = { x: 0, z: 0, y: 0 };
   const PITCH0 = 0.05;
@@ -120,9 +124,9 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
   const wake = () => { held = false; };
   function sit() {
     if (renderer.xr.isPresenting) return blink(recentre);
-    wake(); blink(() => { foot.x = foot.z = foot.y = 0; land(0, 0); yaw = yawTo = 0; pitch = pitchTo = PITCH0; });
+    wake(); blink(() => { down = false; foot.x = foot.z = foot.y = 0; land(0, 0); yaw = yawTo = 0; pitch = pitchTo = PITCH0; });
   }
-  const eyeAt = (x, z) => SEAT_EYE + (STAND_EYE - SEAT_EYE) * smooth(0.3, 1.5, Math.hypot(x, z));
+  const eyeAt = (x, z) => down ? LIE_EYE : SEAT_EYE + (STAND_EYE - SEAT_EYE) * smooth(0.3, 1.5, Math.hypot(x, z));
   function place() {
     camera.position.set(foot.x, foot.y + eyeAt(foot.x, foot.z), foot.z);
     camera.rotation.set(pitch, yaw, 0);
@@ -141,6 +145,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     if (pd.cards) deck(); if (pd.seat) sit();
     const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; }
     if (m || turn) wake();
+    if (m && down) { down = false; pitchTo = PITCH0; }
     yawTo += turn * 1.5 * dt;
     const k = still ? 1 : 1 - Math.exp(-dt * 14);
     yaw += (yawTo - yaw) * k; pitch += (pitchTo - pitch) * k;
@@ -156,10 +161,11 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     return m > 0;
   }
   // Left open on a desk: the place breathes, and nobody has to do anything.
-  let wt = 0;
+  let wt = 0, idle = false;
   function breathe(dt) {
     if (held) return;
     if (!still) wt += dt;
+    if (idle) { foot.x = foot.z = foot.y = 0; }
     const a = wt * 6.2832;
     camera.position.set(0.05 * Math.sin(a / 61), SEAT_EYE + 0.007 * Math.sin(a / 5.6) + 0.015 * Math.sin(a / 47), 0.03 * Math.sin(a / 73));
     camera.rotation.set(PITCH0 + 0.018 * Math.sin(a / 83) + 0.0016 * Math.sin(a / 5.6 + 0.6), 0.13 * Math.sin(a / 127) + 0.03 * Math.sin(a / 41), 0);
@@ -217,6 +223,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
       if (e.repeat) return;
       keys[e.code] = true;
       if (e.code === 'KeyC') sit();
+      if (e.code === 'KeyZ') lieBack();
     });
     addEventListener('keyup', e => { keys[e.code] = false; });
     addEventListener('blur', () => { for (const k in keys) keys[k] = false; touch.id = look.id = null; showStick(); });
@@ -224,16 +231,13 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
 
   // ═══ XR ═══ the world is moved under the player through one offset space:
   // world = turn(xrYaw) · real + xrPos. The camera stays in world coordinates.
+  const _w4 = new THREE.Quaternion(), _hw = new THREE.Vector3();
   let base = null, xrYaw = 0, dirty = false, snapCool = 0, xrFloor = 0, sat = false;
   const xrPos = new THREE.Vector3(), _d = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), anchor = { x: 0, z: 0 };
-  const _p = { x: 0, y: 0, z: 0 }, _q = { x: 0, y: 0, z: 0, w: 1 };
   function applyXr() {
     if (!base) return;
     dirty = false;
-    const c = Math.cos(xrYaw), s = Math.sin(xrYaw);
-    _p.x = -(c * xrPos.x - s * xrPos.z); _p.y = -xrPos.y; _p.z = -(s * xrPos.x + c * xrPos.z);
-    _q.y = Math.sin(-xrYaw / 2); _q.w = Math.cos(-xrYaw / 2);
-    renderer.xr.setReferenceSpace(base.getOffsetReferenceSpace(new XRRigidTransform(_p, _q)));
+    renderer.xr.setReferenceSpace(base.getOffsetReferenceSpace(lie.offset(xrYaw, xrPos)));
   }
   // The head in world space, from this frame's own pose. The camera still holds
   // the last frame, which is a step behind while you glide.
@@ -242,25 +246,35 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
   function readHead(frame) {
     const p = frame?.getViewerPose?.(base)?.transform;
     if (p) { hb.copy(p.position); hq.copy(p.orientation); }
-    const c = Math.cos(xrYaw), s = Math.sin(xrYaw);
-    head.set(c * hb.x + s * hb.z + xrPos.x, hb.y + xrPos.y, -s * hb.x + c * hb.z + xrPos.z);
-    gaze.set(0, 0, -1).applyQuaternion(hq).applyAxisAngle(UP, xrYaw);
+    lie.turn(xrYaw, _w4); head.copy(hb).applyQuaternion(_w4).add(xrPos);
+    gaze.set(0, 0, -1).applyQuaternion(hq).applyQuaternion(_w4);
   }
   // Turn about the head and stand it at (x, z), so a snap never moves you.
   function putHead(x, z, newYaw) {
-    const c = Math.cos(newYaw - xrYaw), s = Math.sin(newYaw - xrYaw), ox = head.x - xrPos.x, oz = head.z - xrPos.z;
-    xrPos.x = x - (c * ox + s * oz); xrPos.z = z - (-s * ox + c * oz);
+    _hw.copy(hb).applyQuaternion(lie.turn(newYaw, _w4)); xrPos.x = x - _hw.x; xrPos.z = z - _hw.z; if (lie.on) xrPos.y = lie.y - _hw.y;
     xrYaw = newYaw; anchor.x = x; anchor.z = z; dirty = true;
   }
   // The seat: wherever the head is now becomes the seat, facing the low sun.
   function recentre() {
-    const now = Math.hypot(gaze.x, gaze.z) > 0.25 ? Math.atan2(-gaze.x, -gaze.z) : xrYaw;
+    lie.up(); gaze.set(0, 0, -1).applyQuaternion(hq).applyQuaternion(lie.turn(xrYaw, _w4));
+    const now = Math.hypot(gaze.x, gaze.z) > 0.25 ? Math.atan2(-gaze.x, -gaze.z) : lie.heading(hq, xrYaw);
     putHead(0, 0, xrYaw - now);
     xrPos.y = xrFloor = 0; land(0, 0); applyXr(); sat = true;
   }
   // the cards, in front of wherever you are looking
   let callHeld = false;
-  function deck() { const xr = renderer.xr.isPresenting, d = xr ? gaze : camera.getWorldDirection(_d); onDeck?.(xr ? head : camera.position, Math.atan2(-d.x, -d.z)); }
+  function deck() { const xr = renderer.xr.isPresenting, d = xr ? gaze : camera.getWorldDirection(_d); onDeck?.(xr ? head : camera.position, Math.hypot(d.x, d.z) > 0.2 || !xr ? Math.atan2(-d.x, -d.z) : lie.heading(hq, xrYaw), lying() ? Math.asin(d.y) : 0); }
+  // Down on your back, or up again: behind a blink, and never a slow tilt.
+  const lying = () => renderer.xr.isPresenting ? lie.on : down;
+  function lieBack(v = !lying()) {
+    if (v === lying()) return;
+    blink(() => {
+      if (renderer.xr.isPresenting) {
+        const p = v ? spot(head.x, head.z) : head; if (v) { lie.down(hq); lie.y = F.groundHeight(p.x, p.z) + LIE_EYE; } else lie.up();
+        putHead(p.x, p.z, xrYaw); if (!v) xrPos.y = xrFloor = F.groundHeight(p.x, p.z); land(p.x, p.z); applyXr();
+      } else { wake(); down = v; if (v) { const p = spot(foot.x, foot.z); foot.x = p.x; foot.z = p.z; land(p.x, p.z); } pitch = pitchTo = v ? SKYWARD : PITCH0; }
+    });
+  }
   function sticks(dt, frame) {
     snapCool = Math.max(0, snapCool - dt);
     const session = renderer.xr.getSession();
@@ -278,6 +292,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
       if (gp.buttons[4]?.pressed) seat = true;
       if (gp.buttons[5]?.pressed) called = true;
     }
+    if (asleep?.(false)) { if (called || seat || mx || my || turn) asleep(true); callHeld = called; return false; }
     if (called && !callHeld) deck();
     callHeld = called;
     if (seat && !pending) sit();
@@ -286,6 +301,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
       if (!comfort.turn) putHead(head.x, head.z, xrYaw - turn * 1.5 * dt);
       else if (Math.abs(turn) > 0.6 && snapCool <= 0) { putHead(head.x, head.z, xrYaw - Math.sign(turn) * comfort.turn); snapCool = 0.36; kick = 0.18; }
     }
+    if (lie.on) { if (dirty) applyXr(); return false; }      // on your back you go nowhere
     if (mx || my) {
       _d.set(gaze.x, 0, gaze.z);
       if (_d.lengthSq() > 1e-4) {
@@ -348,8 +364,8 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
   function go(x, z) {
     if (!canStand(x, z)) return false;
     blink(() => {
-      if (renderer.xr.isPresenting) { putHead(x, z, xrYaw); xrPos.y = xrFloor = F.groundHeight(x, z); applyXr(); }
-      else { wake(); foot.x = x; foot.z = z; foot.y = F.groundHeight(x, z); }
+      if (renderer.xr.isPresenting) { lie.up(); putHead(x, z, xrYaw); xrPos.y = xrFloor = F.groundHeight(x, z); applyXr(); }
+      else { wake(); down = false; foot.x = x; foot.z = z; foot.y = F.groundHeight(x, z); }
       land(x, z); side = -side; steps++; onStep?.(x, z, renderer.xr.isPresenting ? xrYaw : yaw, side);
     });
     return true;
@@ -363,14 +379,14 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     if (!lent) c.add(held_());
     on(c, 'connected', e => { c.userData.src = e.data; });
     on(c, 'disconnected', () => { if (!lent) c.userData.src = null; grips[i] = 0; if (aiming === c) aiming = null; });
-    on(c, 'selectstart', () => { onGesture?.(); aiming = c; aimT = 0; });
+    on(c, 'selectstart', () => { onGesture?.(); if (asleep?.(true)) return; aiming = c; aimT = 0; });
     on(c, 'selectend', () => {
       if (aiming !== c) return;
       aiming = null; pointing(c);
       if (hit.card) hit.card.userData.go(); else if (hit.ok) go(hit.x, hit.z); else onTap?.(caster.ray, hit.landed ? { x: hit.x, z: hit.z } : null);
       arc.visible = marker.visible = false;
     });
-    on(c, 'squeezestart', () => { grips[i] = 1e-6; });
+    on(c, 'squeezestart', () => { if (asleep?.(true)) return; grips[i] = 1e-6; });
     on(c, 'squeezeend', () => { grips[i] = 0; });
     if (!lent) scene.add(c);
     return c;
@@ -405,7 +421,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
   // the seat is taken a few frames in.
   const onReset = () => blink(recentre, 3);
   function begin(space) {
-    comfort = readComfort(); base = space; sat = false; dimming = 0; callHeld = true;
+    comfort = readComfort(); lie.up(); base = space; sat = false; dimming = 0; callHeld = true;
     xrPos.set(0, 0, 0); xrYaw = 0; aiming = null; grips[0] = grips[1] = 0;
     touch.id = look.id = null; showStick();
     base.addEventListener?.('reset', onReset);      // the headset's own recentre
@@ -422,17 +438,17 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
   if (!lent) renderer.xr.addEventListener('sessionstart', () => begin(renderer.xr.getReferenceSpace()));
   signal?.addEventListener('abort', () => { finish(); for (const [c, n, f] of heard) c.removeEventListener(n, f); });
   if (!lent) renderer.xr.addEventListener('sessionend', () => {
-    renderer.xr.setReferenceSpace(null); base = null; sat = false; pending = null; uVeil.value = 0;
+    renderer.xr.setReferenceSpace(null); lie.up(); base = null; sat = false; pending = null; uVeil.value = 0;
     aiming = null; arc.visible = marker.visible = false; held = false; place();
   });
 
   place();
   return {
-    foot, hit, keys, sit, go, begin, finish, dim, deck, aim, walk, canStand, vignette, arc, marker, hands,
+    foot, hit, keys, sit, lieBack, idle(v) { down = false; wake(); blink(() => { idle = v; wt = 0; if (!v) { yaw = yawTo = 0; pitch = pitchTo = PITCH0; place(); } }); }, get lying() { return lying(); }, look: out => renderer.xr.isPresenting ? out.copy(gaze) : camera.getWorldDirection(out), go, begin, finish, dim, deck, aim, walk, canStand, vignette, arc, marker, hands,
     update(dt, frame) {
       let moving = false;
       if (renderer.xr.isPresenting) { moving = sticks(dt, frame); handsUpdate(dt); }
-      else if (windowMode) breathe(dt);
+      else if (windowMode || idle) breathe(dt);
       else moving = flat(dt);
       comfortUpdate(dt, moving);
     },
@@ -444,6 +460,6 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     },
     face(yw, p = pitchTo) { wake(); yaw = yawTo = yw; pitch = pitchTo = p; },
     state: () => ({ x: foot.x, z: foot.z, y: foot.y, yaw, pitch, held, moved, steps, edge: uEdge.value, veil: uVeil.value,
-      eye: camera.position.toArray(), comfort: { ...comfort }, sat, head: head.toArray(), gaze: Math.atan2(-gaze.x, -gaze.z), xr: { x: xrPos.x, y: xrPos.y, z: xrPos.z, yaw: xrYaw } }),
+      eye: camera.position.toArray(), comfort: { ...comfort }, sat, lying: lying(), up: gaze.y, head: head.toArray(), gaze: Math.atan2(-gaze.x, -gaze.z), xr: { x: xrPos.x, y: xrPos.y, z: xrPos.z, yaw: xrYaw } }),
   };
 }

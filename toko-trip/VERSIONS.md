@@ -1,5 +1,60 @@
 # Toko Trip — release log
 
+## v46 — no signal
+
+- **Come once, and it all comes along.** The first visit puts by the cove and all six
+  cards (5 MB, then the radio's records after, another 6.5). From then on they open with
+  no network at all: a cabin, a train, a plane.
+- **It can be kept as an app**, with its own icon, where a browser offers that.
+- Dustwake lives next door and still needs the signal. Without one, its card says no
+  with a low note and leaves you where you are.
+
+## v45 — eyes closed, and the window
+
+- **Eyes closed.** A plate under the cards (X on a keyboard, a button on the page). The
+  picture goes and the sound stays; what is left is a little warmth through an eyelid, at
+  the pace of slow breath. Nothing else is drawn, so the headset runs cool. Any button
+  opens them again, and does nothing else.
+- **The window.** On a screen: the whole of it, nothing written on it, and it stays awake.
+  Any key or touch and you are back.
+
+## v44 — lie back
+
+**Lie back in any place and look at the real sky.** B or Y, then the plate under the
+cards; Z on a keyboard, a button on a phone, or a tap on the deck chair. It works
+sitting up or flat in bed: whatever your head is doing, what is ahead of it becomes the
+sky. A or X sits you up.
+
+- **The stars are the real ones**: the 5,000 you can see, in their own colours, where
+  they stand at your hour over the place you are in, turning as the night goes on. The
+  five planets are where they are tonight. By day you get tonight's sky at eleven.
+- Rest your eyes on a part of it and the figure people draw there comes up, with its name.
+- Now and then something falls.
+
+## v43 — the ice
+
+**A seventh card: a frozen lake in the north.** A chair out on black ice, a sauna on
+the shore with a light in its window, a hole kept open, five lanterns. By day the sun
+never gets far off the ground; at night there are lights in the sky, and in the ice.
+
+- **The ice is clear.** Cracks stand in it like sheets of glass and breath from the
+  bottom hangs in it as white coins, at five depths. What it shows near you is the
+  same sky turned over, not a picture of one, and everything by you upside down.
+- **Point at the far ice and a stone goes skipping over it, and the ice sings**: high
+  notes run through a sheet of ice faster than low ones, so each strike is a falling
+  whistle. The lake does it by itself now and then, a long way off.
+- Snow runs over the ice in a gust; steam, smoke, and ice too fine to fall.
+
+## v42 — midday
+
+**The dunes and the ridge have a noon.** Come in the middle of the day and the sun
+is high: blue over the dunes and shade under the tent, white cloud below the ridge.
+
+- The high sun is a second sun of its own. It stands above the angle sand lies at,
+  so no dune shades another and there was nothing to bake.
+- The light button, L and the grip go along the day and back: midday, the place's
+  own best light, night.
+
 ## v41 — your own hour
 
 **The sun here keeps your clock.** Come in the evening and it is evening; come at
