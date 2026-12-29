@@ -3,8 +3,8 @@
 // order and for how long, with a stand-in for the goo.
 //
 //   node test/ending.mjs
-import { TUNING as T } from '../js/tuning.js?v=204';
-import { ending } from '../js/ending.js?v=204';
+import { TUNING as T } from '../js/tuning.js?v=205';
+import { ending } from '../js/ending.js?v=205';
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };

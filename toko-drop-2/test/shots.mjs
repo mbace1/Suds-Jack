@@ -40,10 +40,10 @@ Math.random = ((a) => () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a
 
 const at = (p) => new URL(p, ROOT).href;
 const THREE = await import(MAP['three/webgpu']);
-const { Actors } = await import(at('js/render/actors.js?v=204'));
-const { LOOKS } = await import(at('js/render/looks/index.js?v=204'));
-const { createWorld, step, api } = await import(at('js/sim/world.js?v=204'));
-const { TUNING: T } = await import(at('js/tuning.js?v=204'));
+const { Actors } = await import(at('js/render/actors.js?v=205'));
+const { LOOKS } = await import(at('js/render/looks/index.js?v=205'));
+const { createWorld, step, api } = await import(at('js/sim/world.js?v=205'));
+const { TUNING: T } = await import(at('js/tuning.js?v=205'));
 
 let failed = 0, passed = 0;
 const check = (claim, ok, detail = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${claim}${detail ? ` — ${detail}` : ''}`); };
@@ -62,12 +62,12 @@ const lit = (v) => !!v?.jelly?.mesh.material.userData?.clear;
 
 
 const { FakeAudioContext } = await import(at('test/lib/fakeaudio.mjs'));
-const { Sound } = await import(at('js/audio.js?v=204')), { shotGeometry } = await import(at('js/render/shots.js?v=204'));
-const { equipWeapon, held } = await import(at('js/sim/hero.js?v=204'));
+const { Sound } = await import(at('js/audio.js?v=205')), { shotGeometry } = await import(at('js/render/shots.js?v=205'));
+const { equipWeapon, held } = await import(at('js/sim/hero.js?v=205'));
 const SH = T.shots, FAMS = T.pickups.pods, FIRE = { ...IDLE, aim: true, fire: true };
 
 // ── the sim says what fired it ──
-check('every pod has a look, a sound, and there is no look for what is not a pod', JSON.stringify(Object.keys(SH.of).sort()) === JSON.stringify([...FAMS].sort()) && FAMS.every((f) => SH.of[f].body && SH.of[f].sound && SH.of[f].pop));
+check('every pod has a look, a sound, and what has a look and is no pod is a room\'s own weapon (v205: the wire)', JSON.stringify(Object.keys(SH.of).sort()) === JSON.stringify([...FAMS, 'wire'].sort()) && !!T.hero.weapons.wire && SH.of.wire.wire.wide === T.hero.weapons.wire.l1.wide && FAMS.every((f) => SH.of[f].body && SH.of[f].sound && SH.of[f].pop));
 for (const fam of [null, ...FAMS]) {
   const w = quiet(), g = api.spawn(w, 'yela', -3, 0, { size: 4, appear: false }); g.hp = g.maxHp = 1e6; w.hero.weapon = fam && { fam, level: 1 };
   const shots = [], hits = []; let wrong = 0; for (let i = 0; i < 60; i++) { step(w, FIRE); for (const b of w.bullets) if (b.hero && (b.fam ?? null) !== fam) wrong++; for (const e of w.events) { if (e.type === 'shot') shots.push(e.fam ?? null); if (e.type === 'hit') hits.push(e.fam ?? null); } }

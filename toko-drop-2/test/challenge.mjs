@@ -3,12 +3,12 @@
 // every goal ends its room the way it says, every mod takes away what it says,
 // a moving floor moves and holds what stands on it, and the grade reads the
 // room's own number against its tiers.
-import { createWorld, step, api } from '../js/sim/world.js?v=204';
-import { TUNING as T } from '../js/tuning.js?v=204';
-import { grade, onCourse } from '../js/sim/director/campaign.js?v=204';
-import { levelShape, levelEnvelope } from '../js/sim/shape.js?v=204';
-import { equipWeapon } from '../js/sim/hero.js?v=204';
-import * as fire from '../js/sim/fire.js?v=204';
+import { createWorld, step, api } from '../js/sim/world.js?v=205';
+import { TUNING as T } from '../js/tuning.js?v=205';
+import { grade, onCourse } from '../js/sim/director/campaign.js?v=205';
+import { levelShape, levelEnvelope } from '../js/sim/shape.js?v=205';
+import { equipWeapon } from '../js/sim/hero.js?v=205';
+import * as fire from '../js/sim/fire.js?v=205';
 
 let failed = 0, passed = 0;
 const check = (c, ok, d = '') => { if (ok) { passed++; return; } failed++; console.log(`  ✗ ${c}${d ? ` — ${d}` : ''}`); };
@@ -352,6 +352,17 @@ const killAll = (w, pred = () => true) => { for (const g of w.gels.slice()) if (
   for (let i = 0; i < 6 / dt && w.ch.n < 1; i++) step(w, push); check('carry: through the lit pad, the next one lights', w.ch.n === 1 && Y.pad === 1);
   for (let i = 0; i < 5 / dt; i++) step(w, push); w.hero.x = 0; w.hero.z = 9; for (let i = 0; i < 3 / dt; i++) { w.hero.x = 0; w.hero.z = 9; step(w, IDLE); }
   check('carry: pushed to a wall, it comes back off it far enough to get behind', Math.abs(q.x) < w.hx - q.r - 2 * T.hero.radius, `${q.x.toFixed(2)} of ${w.hx}`);
+}
+
+// ── v205 the CHEESE WIRE: as wide as it is drawn, through everything it can cut, once each; a plate stops it ──
+{
+  const fire = { ...IDLE, aim: true, fire: true, ax: 1, az: 0 }, W = T.hero.weapons.wire.l1;
+  const set = (rows) => { const w = room({ duration: 60, goal: { type: 'clear' }, mods: { weapon: { fam: 'wire', level: 1 } } }); w.hero.invinc = 1e9; w.hero.x = -6; w.hero.z = 0; const gs = rows.map(([k, x, z]) => { const g = api.spawn(w, k, x, z, {}); g.state = 'active'; g.hp = g.maxHp = 5; return g; }); return { w, gs }; };
+  const cut = ({ w, gs }) => { const seen = { hit: [], row: 0, shots: 0 }; for (let i = 0; i < 0.7 / dt; i++) { step(w, i ? IDLE : fire); w.hero.x = -6; w.hero.z = 0; for (const g of gs) if (g.alive) { g.x = g.px = g.x0 ??= g.x; g.z = g.pz = g.z0 ??= g.z; } for (const e of w.events) { if (e.type === 'hit') seen.hit.push(e.id); if (e.type === 'row') { seen.row++; seen.pay = e.pay; } } } return seen; };
+  const A = set([['yela', 2, -W.wide], ['yela', 2, 0], ['yela', 2, W.wide], ['yela', 2, W.wide + 2.2]]), a = cut(A);
+  check('wire: one throw cuts the whole row, each once, and not what is past its end', a.hit.length === 3 && new Set(a.hit).size === 3 && A.gs[3].alive && A.gs.slice(0, 3).every((g) => !g.alive), JSON.stringify([a.hit.length, A.gs.map((g) => g.alive)]));
+  check('wire: the third body of one throw pays as a row', a.row === 1 && a.pay >= T.campaign.points.row, String([a.row, a.pay]));
+  check('wire: no pod ever drops it', !T.pickups.pods.includes('wire'));
 }
 
 // ── v204: TOROs shut until they crash; without the room's switch they are the arcade's ──

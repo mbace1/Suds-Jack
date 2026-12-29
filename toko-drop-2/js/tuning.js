@@ -7,13 +7,13 @@
 // things that work"). The arena is 1.x's, so every 1.x number ports as it is
 // instead of through a rescale. Axes: x across the screen (right +), y up,
 // z toward the bottom of the screen. The arena is centred on the origin.
-import { SPECIES } from './tuning/species/index.js?v=204';
-import WAVES from './tuning/waves.js?v=204';
-import PICKUPS from './tuning/pickups.js?v=204';
-import { SHOTS } from './tuning/shots.js?v=204';
-import MUSIC from './tuning/music.js?v=204';
-import { ENDING } from './tuning/ending.js?v=204';
-import CLEARED from './tuning/cleared.js?v=204';
+import { SPECIES } from './tuning/species/index.js?v=205';
+import WAVES from './tuning/waves.js?v=205';
+import PICKUPS from './tuning/pickups.js?v=205';
+import { SHOTS } from './tuning/shots.js?v=205';
+import MUSIC from './tuning/music.js?v=205';
+import { ENDING } from './tuning/ending.js?v=205';
+import CLEARED from './tuning/cleared.js?v=205';
 
 export const TUNING = {
   render: {
@@ -1307,6 +1307,10 @@ export const TUNING = {
       laser:   { l1: { rails: 1, rate: 1.2, dmg: 2, pierce: true }, l2: { rails: 2, railGap: 0.35, rate: 1.7, dmg: 2, pierce: true }, color: [0xff3355, 0xff1133] },
       rapid:   { l1: { rate: 0.45 }, l2: { rate: 0.30 }, color: [0xaa55ff, 0xcc22ff] },
       shotgun: { l1: { pellets: 7, spread: 0.36, rate: 3.2, dmg: 2, reach: 10 }, l2: { pellets: 9, spread: 0.4, rate: 3.1, dmg: 2, reach: 10 }, color: [0xff8833, 0xffaa22] },
+      // v205 the CHEESE WIRE (a room's own weapon, `mods.weapon`; no pod drops it): one taut wire flown broadside, `wide` m
+      // to each side of its middle, slow to throw. It goes on through everything it can cut; a plate, an aura or armour
+      // stops the whole wire. From the third body one wire cuts, each pays `campaign.points.row`
+      wire:    { l1: { rate: 11, dmg: 9, reach: 9, wide: 2.2, pierce: true }, l2: { rate: 11, dmg: 9, reach: 9, wide: 2.8, pierce: true }, color: [0xe8f4ff, 0xffffff] },
       hitCostsLevel: true,
       favourUnheld: 0.7,     // how strongly a drop favours a family you are NOT holding
     },
@@ -1439,7 +1443,7 @@ export const TUNING = {
       { name: 'THE WELL', look: 'river', rail: 0x33ccbb, base: [0.030, 0.105, 0.115], gridHi: [0.10, 0.70, 0.60], rule: 'current', rooms: [{ id: 'in-order' }, { id: 'eddy', look: 'grid' }, { id: 'the-sludge', look: 'grid' }, { id: 'flotsam', look: 'grid' }, { id: 'slug-run' }, { id: 'undertow' }, { id: 'plughole' }, { id: 'weir', finale: 'pike' }] },
       { name: 'THE VEIN', look: 'cistern', rail: 0xdd3344, base: [0.130, 0.030, 0.040], gridHi: [0.85, 0.16, 0.22], rule: 'sweep', rooms: [{ id: 'splitter' }, { id: 'clot', look: 'grid' }, { id: 'pulse', look: 'grid' }, { id: 'hive' }, { id: 'needle', look: 'sewer' }, { id: 'crossfire', look: 'grid' }, { id: 'spike' }, { id: 'lance', finale: 'blister' }] },
       { name: 'THE VOID', look: 'deep', rail: 0x8866cc, base: [0.012, 0.012, 0.022], gridHi: [0.18, 0.10, 0.32], rule: 'dark', rooms: [{ id: 'the-pull', look: 'grid' }, { id: 'lights-out' }, { id: 'six-shots' }, { id: 'siren', look: 'grid' }, { id: 'orbit', look: 'grid' }, { id: 'strays' }, { id: 'point-blank' }, { id: 'deep-end', look: 'grid', finale: 'angler' }] },
-      { name: 'THE FOAM', look: 'ice', rail: 0x99ffee, base: [0.055, 0.105, 0.125], gridHi: [0.60, 1.00, 0.92], rule: 'slip', rooms: [{ id: 'rink', look: 'grid' }, { id: 'salmon' }, { id: 'breath', look: 'grid' }, { id: 'sledge' }, { id: 'bubble-bath', look: 'grid' }, { id: 'skate' }, { id: 'pack-ice', finale: 'berg' }] },
+      { name: 'THE FOAM', look: 'ice', rail: 0x99ffee, base: [0.055, 0.105, 0.125], gridHi: [0.60, 1.00, 0.92], rule: 'slip', rooms: [{ id: 'rink', look: 'grid' }, { id: 'salmon' }, { id: 'breath', look: 'grid' }, { id: 'sledge' }, { id: 'bubble-bath', look: 'grid' }, { id: 'slab', look: 'sewer' }, { id: 'skate' }, { id: 'pack-ice', finale: 'berg' }] },
       { name: 'THE KILN', look: 'boiler', rail: 0xffaa33, base: [0.130, 0.060, 0.018], gridHi: [1.00, 0.62, 0.14], rule: 'updraft', rooms: [{ id: 'forge', look: 'grid' }, { id: 'pressure' }, { id: 'bellows' }, { id: 'stokers' }, { id: 'crucible', look: 'grid' }, { id: 'bullring' }, { id: 'anvil' }, { id: 'boil-over', look: 'grid', finale: 'kettle' }] },
       // v199: THE LAST STAND: a row of its own, with no rule. v201: HIGH TIDE, then THE CORE: six stages, OMEGA, and the ending
       { name: 'THE CORE', look: 'core', last: true, rail: 0xffcc55, base: [0.070, 0.060, 0.030], gridHi: [1.00, 0.80, 0.33], rule: null, rooms: [{ id: 'high-tide', look: 'grid' }, { id: 'the-core', finale: 'omega' }] },
@@ -1463,7 +1467,7 @@ export const TUNING = {
     // ring (hold), a leg the heart walks, a hunted body on top of its kill.
     // When a room is won early, every second left on its clock pays `timeLeft`
     // (flat), and a heart pays `heart` × the share of it kept.
-    points: { gate: 500, orb: 300, hill: 1000, holdPerS: 60, leg: 300, hunt: 300, nest: 2000, lure: 300, stray: 500, load: 2500, timeLeft: 250, heart: 4000,
+    points: { gate: 500, orb: 300, hill: 1000, holdPerS: 60, leg: 300, hunt: 300, nest: 2000, lure: 300, stray: 500, load: 2500, row: 400, timeLeft: 250, heart: 4000,
       // v160: an ENDURANCE room's score: `cut` a second the fight came in under its hold, less `hit` of it for each hit
       // taken in the room (sim/director/campaign.js `endure`)
       endure: { cut: 600, hit: 0.15 } },

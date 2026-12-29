@@ -6,7 +6,7 @@
 // its colour. A look only: where a shot is, how wide it hits and how fast it goes are the sim's.
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import { TUNING } from '../tuning.js?v=204';
+import { TUNING } from '../tuning.js?v=205';
 
 const S = () => TUNING.shots, FAMS = Object.keys(TUNING.shots.of);
 
@@ -31,6 +31,11 @@ function weld(list) {
 // the shape of one shot of a family; `nose` is 0 at its very front and 1 where its mint ends
 export function shotGeometry(fam) {
   const F = S().of[fam], { a, b = a, len, tear = 0 } = F.body, across = F.body.across;
+  if (F.wire) {   // v205: a wire across its flight, bowed back a little at the grips, which lag it
+    const W = F.wire, line = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-W.bow, 0, -W.wide), new THREE.Vector3(W.bow * 0.6, 0, 0), new THREE.Vector3(-W.bow, 0, W.wide));
+    const plain = (g) => { const { position, normal } = g.attributes, o = new THREE.BufferGeometry(); o.setAttribute('position', position); o.setAttribute('normal', normal); o.setIndex(g.index); return o; };
+    return weld([{ g: plain(new THREE.TubeGeometry(line, 28, W.r, 6)), noseOf: () => 1 }, ...[-1, 1].map((s) => ({ g: plain(new THREE.SphereGeometry(W.grip, 12, 8).translate(-W.bow, 0, s * W.wide)), noseOf: () => 0 }))]);
+  }
   const one = ([x, z]) => {
     const g = drop(a, b, len, tear); if (across) g.translate(len / 2, 0, 0).rotateY(Math.PI / 2);   // (a pellet lies across its flight)
     g.translate(x, 0, z); const hi = x + a; return { g, noseOf: (v) => (hi - v) / F.mint };
