@@ -1,387 +1,308 @@
-// Three input methods, one decision path. A screen point (mouse/touch)
-// resolves to a unit hit + a grid tile (see fromScreenPoint); a keyboard or
-// gamepad instead drives a CURSOR tile directly. Either way the result lands
-// in the same handlePoint(hit, x, y) — nothing downstream (combat.js) knows
-// or cares which input method was used, the same discipline hub/padkeys.js
-// uses to bridge a pad onto a game that never grew one.
-import { screenToGrid, toScreen, TILE_W, SPRITE_H } from './render.js?v=33';
+// ONE IDEA, FOUR INPUTS (TURF 2.0): point at something and the board shows
+// everything that would follow; confirm and it happens. A mouse points by
+// hovering, a finger by tapping once, a stick and the arrow keys by moving the
+// cursor. They all end in `state.plan`, and only `commit` ever gives an order.
+//
+// The four cards are the four face buttons: strike, two skills, done.
+import { screenToGrid, toScreen, TILE_W, SPRITE_H } from './render.js?v=34';
 import {
-  selectUnit, moveUnit, orderAttack, movableTiles, attackableTargets,
-  canUnitAct, endPlayerTurn, getUnit, useAbility, previewAttack, previewAbility, reloadUnit,
-  firingOptions, attackFrom,
+  selectUnit, moveUnit, attackFrom, movableTiles, attackableTargets, canUnitAct, endPlayerTurn, endUnitTurn,
+  getUnit, useAbility, previewAttack, previewAbility, previewCommand, reloadUnit, firingOptions,
 } from './combat.js?v=24';
-import { abilityTargets, findAbility } from './abilities.js?v=6';
+import { abilityTargets, findAbility, abilitiesFor, canAfford, whyNot, weaponSuits } from './abilities.js?v=6';
+import { magOf, roundsLeft, needsReload } from './ammo.js?v=3';
+import { walkPath } from './stage.js?v=1';
 import { key } from './grid.js?v=8';
-import { watchPad } from '../../hub/pad.js?v=10';
+import { watchBattlePad } from './battlepad.js?v=1';
 
-export function createInputHandler({
-  canvas, getState, getLayout, onChange, consumedDrag, clearDrag, getAbilities,
-}) {
-  // The ability the player has armed but not yet aimed. While this is set the
-  // board is in a different mode: taps resolve the ability instead of moving
-  // or attacking, and state.abilityTiles carries what render.js should light
-  // up. Deliberately a single id and not a stack — an armed action the player
-  // has forgotten about would fire on their next tap, which in a game about
-  // committed decisions is the worst possible surprise.
-  let armed = null;
-  // The enemy the player has pointed at but not yet committed to, when the
-  // shot would MOVE them. Through v27 a tap ran orderAttack immediately and
-  // walked the operator to a tile the engine chose — which after v24-v27 was
-  // the wrong tile 80% of the time by momentum and 20% by cover. Now: if you
-  // can already fire from where you stand, one tap fires; if the tap would
-  // move you, it offers the firing positions first. No extra taps in the
-  // case where there was nothing to decide.
-  let aimUid = null;
-  // The keyboard/gamepad cursor: a grid tile, live only once one of those
-  // two has actually been used (mouse/touch clears it right back off —
-  // gameoflife's :focus-visible rule, applied to a canvas instead of the
-  // DOM: a cursor nobody asked for is noise for a pointer player).
-  let cursor = null;
-  let cursorActive = false;
+/** @param on {change(), order(kind), back(), device(name), look(held), point(tile), pan(dx,dy), menu(), blocked(), auto()} */
+export function createInputHandler({ stage, camera, getState, getLayout, getAbilities, on }) {
+  // Which card is in hand: null, 'strike', a skill's id, 'reload' or 'done'.
+  let armed = null, plan = null, cursor = null, showCursor = false, float = null, device = null;
+  const live = () => { const s = getState(); return s && s.turn === 'player' && !s.result && !on.blocked() && !on.auto() ? s : null; };
+  const me = s => (s.selected ? getUnit(s, s.selected) : null);
+  const use = name => { if (device !== name) { device = name; on.device(name); } showCursor = name === 'pad' || name === 'keys'; };
 
-  function refreshSelectionOverlay(state) {
-    const sel = state.selected ? getUnit(state, state.selected) : null;
-    if (!sel) { armed = null; aimUid = null; }
-    state.aimUid = aimUid;
-    state.aimTiles = aimUid && sel ? firingOptions(state, sel.uid, aimUid) : null;
-    state.moveTiles = sel && !armed ? movableTiles(state, sel) : new Map();
-    state.attackTiles = sel && !armed ? attackableTargets(state, sel) : [];
-    state.abilityTiles = armed && sel
-      ? abilityTargets(state, sel, findAbility(getAbilities(), armed)) : null;
-    state.armedAbility = armed;
-    // The odds for every target this operator could hit, recomputed with the
-    // overlay rather than on hover: touch has no hover, and these have to
-    // stay correct after a move (which changes cover AND momentum), so they
-    // belong on the same refresh as the highlights they sit on top of.
-    state.forecasts = sel && armed ? previewAbility(state, sel.uid, findAbility(getAbilities(), armed)) : new Map();
-    if (sel && !armed) {
-      for (const uid of state.attackTiles) {
-        const f = previewAttack(state, sel.uid, uid);
-        if (f) state.forecasts.set(uid, f);
-      }
+  // ── what the board has to know ───────────────────────────────────
+  function refreshSelectionOverlay(state = getState()) {
+    const sel = me(state), skill = sel && findAbility(getAbilities(), armed);
+    if (!sel) { armed = null; plan = null; }
+    const free = sel && !skill && armed !== 'done' && armed !== 'reload';
+    state.moveTiles = free && armed !== 'strike' ? movableTiles(state, sel) : new Map();
+    state.attackTiles = free ? attackableTargets(state, sel) : [];
+    state.abilityTiles = skill ? abilityTargets(state, sel, skill) : null;
+    state.armedAbility = skill ? armed : null;
+    state.forecasts = skill ? previewAbility(state, sel.uid, skill) : new Map();
+    for (const uid of state.attackTiles) { const f = previewAttack(state, sel.uid, uid); if (f) state.forecasts.set(uid, f); }
+    state.aimUid = armed === 'strike' && plan && plan.type === 'attack' ? plan.targetUid : null;
+    state.aimTiles = state.aimUid ? firingOptions(state, sel.uid, state.aimUid) : null;
+    state.plan = plan; state.cursor = showCursor ? cursor : null;
+  }
+  const changed = () => { refreshSelectionOverlay(); on.change(); };
+
+  // ── plans ────────────────────────────────────────────────────────
+  // A plan carries the engine's own dry run of itself: the rivals' answer, and
+  // what it costs you, are read off that and never worked out here.
+  function look(state, p, cmd) {
+    const { branches } = previewCommand(state, cmd);
+    p.branches = branches; p.after = branches[0].chance >= 0.5 || !branches[1] ? branches[0] : branches[1];
+    return p;
+  }
+  function planMove(state, u, x, y) {
+    return look(state, { type: 'move', uid: u.uid, x, y, ghost: { x, y }, path: walkPath(state, u.uid, u, { x, y }) }, { type: 'move', uid: u.uid, x, y });
+  }
+  function planStrike(state, u, targetUid, from) {
+    const opts = firingOptions(state, u.uid, targetUid); if (!opts.length) return null;
+    const t = (from && opts.find(o => o.x === from.x && o.y === from.y)) 
+      // A blow that is on from here does not walk anybody anywhere unasked.
+      || opts.find(o => o.x === u.x && o.y === u.y) || opts[0], at = { x: t.x, y: t.y };
+    const p = { type: 'attack', uid: u.uid, targetUid, from: at, choices: opts.length, forecast: t.forecast, ghost: at, path: walkPath(state, u.uid, u, at) };
+    return look(state, p, { type: 'attack', uid: u.uid, targetUid, from: at });
+  }
+  function planSkill(state, u, ability, t) {
+    const targets = ability.shape === 'adjacent-all' ? t.all : t.uid ? [t.uid] : undefined;
+    const p = { type: 'ability', uid: u.uid, id: ability.id, target: t.uid || t, targets, at: t.uid ? getUnit(state, t.uid) : t.self || t.all ? u : t };
+    p.forecast = t.uid ? state.forecasts?.get(t.uid) || previewAbility(state, u.uid, ability).get(t.uid) : null;
+    return look(state, p, { type: 'ability', uid: u.uid, ability, targets, tile: ability.shape === 'empty-tile' ? { x: t.x, y: t.y } : undefined, shots: ability.shape === 'single' ? ability.shots || 1 : undefined });
+  }
+  const samePlan = (a, b) => !!a && !!b && ['type', 'uid', 'x', 'y', 'targetUid', 'id'].every(k => a[k] === b[k])
+    && (a.from ? a.from.x === b.from.x && a.from.y === b.from.y : true) && (a.at ? a.at.x === b.at.x && a.at.y === b.at.y : true);
+
+  /** What confirming HERE would do. Null when it would give no order. */
+  function planAt(state, hit, x, y) {
+    const u = me(state); if (!u) return null;
+    const skill = findAbility(getAbilities(), armed);
+    if (skill) {
+      const legal = state.abilityTiles || [];
+      const t = legal.find(l => (l.uid ? hit && l.uid === hit.uid : l.self || l.all ? hit && (hit.uid === u.uid || (l.all || []).includes(hit.uid)) : l.x === x && l.y === y));
+      return t ? planSkill(state, u, skill, t) : null;
     }
+    if (hit && hit.uid !== u.uid && (state.attackTiles || []).includes(hit.uid)) {
+      return planStrike(state, u, hit.uid, plan && plan.targetUid === hit.uid ? plan.from : null);
+    }
+    if (armed === 'strike' && plan && (state.aimTiles || []).some(t => t.x === x && t.y === y)) return planStrike(state, u, plan.targetUid, { x, y });
+    if (!hit && armed !== 'strike' && state.moveTiles?.has(key(x, y)) && !(x === u.x && y === u.y)) return planMove(state, u, x, y);
+    return null;
   }
 
-  // Arming is a toggle: pressing the same button again puts the board back
-  // to ordinary move/attack rather than leaving the player to hunt for a way
-  // out of a mode they entered by accident.
-  function armAbility(id) {
-    const state = getState();
-    if (state.turn !== 'player' || state.result || !state.selected) return;
-    aimUid = null; // arming an ability leaves aim mode
-    armed = armed === id ? null : id;
-    refreshSelectionOverlay(state);
-    onChange();
-  }
-  function disarm() {
-    if (!armed) return;
-    armed = null;
-    refreshSelectionOverlay(getState());
-  }
-
-  // Resolving an armed ability. Returns true when the tap was consumed —
-  // including when it MISSED every legal target, because in that case the
-  // right behaviour is to disarm rather than silently fall through to a move
-  // order the player did not intend.
-  function resolveArmed(state, hit, x, y) {
-    const sel = getUnit(state, state.selected);
-    const ability = findAbility(getAbilities(), armed);
-    if (!sel || !ability) { armed = null; return false; }
-    const legal = state.abilityTiles || [];
-    let target = null;
-    if (ability.shape === 'self') target = legal[0] || null;
-    else if (ability.shape === 'adjacent-all') target = legal[0] || null;
-    else if (ability.shape === 'empty-tile') target = legal.find(t => t.x === x && t.y === y) || null;
-    else target = hit && legal.find(t => t.uid === hit.uid) ? hit.uid : null;
-    if (target != null) useAbility(state, sel.uid, armed, target, getAbilities());
-    armed = null;
+  function commit() {
+    const s = live(); if (!s) return false;
+    const p = plan; if (!p) return false;
+    plan = null; armed = null; s.plan = null;
+    let r = { ok: false };
+    if (p.type === 'move') r = moveUnit(s, p.uid, p.x, p.y);
+    else if (p.type === 'attack') r = attackFrom(s, p.uid, p.targetUid, p.from);
+    else if (p.type === 'ability') r = useAbility(s, p.uid, p.id, p.target, getAbilities());
+    else if (p.type === 'reload') r = reloadUnit(s, p.uid);
+    else if (p.type === 'done') r = endUnitTurn(s, p.uid);
+    const u = getUnit(s, p.uid); if (u && u.hp > 0) cursor = { x: u.x, y: u.y };
+    float = null;
+    changed();
+    on.order(p.type, r);
     return true;
   }
 
-  function syncCursorField(state) {
-    state.cursor = cursorActive ? cursor : null;
-  }
-
-  function defaultCursorTile(state) {
-    const alive = state.units.find(u => u.faction === 'player' && u.hp > 0);
-    return alive ? { x: alive.x, y: alive.y } : { x: 0, y: 0 };
-  }
-
-  // Client point -> BOARD coordinates. Scaled off layout, NOT canvas.width:
-  // the backing store is SUPERSAMPLE x the board's logical size (render.js),
-  // so canvas.width would land every tap 3x out. Everything downstream —
-  // screenToGrid, unitAtPoint, TILE_W, SPRITE_H — is in board units.
-  function clientToInternal(clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    const layout = getLayout();
-    const scaleX = layout.width / rect.width, scaleY = layout.height / rect.height;
-    return { px: (clientX - rect.left) * scaleX, py: (clientY - rect.top) * scaleY };
-  }
-
-  // Prefer whichever live unit's sprite bounds actually contain the point;
-  // when two overlap, the one drawn on top (highest x+y depth, same order
-  // render.js paints in) wins, matching what the eye sees.
-  function unitAtPoint(state, layout, px, py) {
-    let best = null, bestDepth = -Infinity;
+  // ── pointing ─────────────────────────────────────────────────────
+  function inside(s, x, y) { return x >= 0 && y >= 0 && x < s.grid.cols && y < s.grid.rows; }
+  // Whoever's drawing is under the point; the one in front wins.
+  function unitAtPoint(state, px, py) {
+    let best = null, depth = -Infinity;
     for (const u of state.units) {
       if (u.hp <= 0) continue;
-      const a = toScreen(layout, u.x, u.y);
-      const withinX = Math.abs(px - a.x) <= TILE_W * 0.3;
-      const withinY = py >= a.y - SPRITE_H - 8 && py <= a.y + 4;
-      if (!withinX || !withinY) continue;
-      const depth = u.x + u.y;
-      if (depth > bestDepth) { bestDepth = depth; best = u; }
+      const a = toScreen(getLayout(), u.x, u.y);
+      if (Math.abs(px - a.x) > TILE_W * 0.3 || py < a.y - SPRITE_H - 6 || py > a.y + 5) continue;
+      if (u.x + u.y > depth) { depth = u.x + u.y; best = u; }
     }
     return best;
   }
-
-  function handlePoint(hit, x, y) {
-    const state = getState();
-    if (state.turn !== 'player' || state.result) return;
-    if (!hit && (x < 0 || y < 0 || x >= state.grid.cols || y >= state.grid.rows)) return;
-
-    if (armed && state.selected) {
-      if (resolveArmed(state, hit, x, y)) {
-        refreshSelectionOverlay(state);
-        onChange();
-        return;
-      }
-    }
-
-    if (state.selected) {
-      const sel = getUnit(state, state.selected);
-      if (hit && hit.uid === sel.uid) {
-        // re-tapping yourself: stay selected
-      } else if (aimUid && !hit && (state.aimTiles || []).some(t => t.x === x && t.y === y)) {
-        // Committing to a chosen firing position.
-        attackFrom(state, sel.uid, aimUid, { x, y });
-        aimUid = null;
-      } else if (hit && hit.uid === aimUid) {
-        // Tapping the same rival again takes the default — the best tile,
-        // which is the one already marked. One extra tap, never two.
-        orderAttack(state, sel.uid, hit.uid);
-        aimUid = null;
-      } else if (hit && hit.faction !== sel.faction && (state.attackTiles || []).includes(hit.uid)) {
-        const opts = firingOptions(state, sel.uid, hit.uid);
-        const here = opts.find(t => t.x === sel.x && t.y === sel.y);
-        if (here || opts.length <= 1) {
-          // Nothing to decide: the shot is on from where they stand, or
-          // there is exactly one place to take it from.
-          orderAttack(state, sel.uid, hit.uid);
-          aimUid = null;
-        } else {
-          aimUid = hit.uid;
-        }
-      } else if (!hit && (state.moveTiles || new Map()).has(key(x, y))) {
-        moveUnit(state, sel.uid, x, y);
-      } else if (hit && hit.faction === sel.faction && canUnitAct(hit)) {
-        selectUnit(state, hit.uid);
-      } else {
-        state.selected = null; // tapping open ground/an unreachable target cancels
-      }
-    } else if (hit && hit.faction === 'player' && canUnitAct(hit)) {
-      selectUnit(state, hit.uid);
-    }
-    refreshSelectionOverlay(state);
-    onChange();
-  }
-
-  function fromScreenPoint(px, py) {
-    cursorActive = false; // a real pointer takes over from the keyboard/pad cursor
-    const state = getState();
-    const layout = getLayout();
-    const hit = unitAtPoint(state, layout, px, py);
-    const { x, y } = screenToGrid(layout, px, py);
-    handlePoint(hit, x, y);
-    syncCursorField(getState());
-  }
-
-  // pointerup AND touchend, never click (AGENTS.md §3): a touchstart
-  // cancelled upstream of this canvas turns into pointercancel and pointerup
-  // never fires at all, which has cost this repo two separate bugs already.
-  // Touch owns touchend exclusively (pointerup skips pointerType 'touch') so
-  // a normal tap — which fires both, pointerup first — is never handled
-  // twice.
-  // A gesture that panned the camera is not a tap. camera.js recognises the
-  // drag in the capture phase and answers here; without this check, dragging
-  // the board at phone zoom would also order a move to wherever the thumb
-  // stopped — the drag and the order share one pointerup.
-  function droppedByPan() {
-    if (!consumedDrag || !consumedDrag()) return false;
-    clearDrag && clearDrag();
-    return true;
-  }
-  function onPointerUp(evt) {
-    if (evt.pointerType === 'touch') return;
-    if (droppedByPan()) return;
-    evt.preventDefault();
-    const { px, py } = clientToInternal(evt.clientX, evt.clientY);
-    fromScreenPoint(px, py);
-  }
-  function onTouchEnd(evt) {
-    if (droppedByPan()) return;
-    evt.preventDefault();
-    const t = evt.changedTouches[0];
-    if (!t) return;
-    const { px, py } = clientToInternal(t.clientX, t.clientY);
-    fromScreenPoint(px, py);
-  }
-  canvas.addEventListener('pointerup', onPointerUp);
-  canvas.addEventListener('touchend', onTouchEnd);
-
-  function selectByUid(uid) {
-    cursorActive = false; // this is always a mouse/touch click on the squad panel
-    const state = getState();
-    if (state.turn !== 'player' || state.result) return;
-    const u = getUnit(state, uid);
-    if (u && canUnitAct(u)) {
-      selectUnit(state, uid);
-      refreshSelectionOverlay(state);
-      syncCursorField(state);
-      onChange();
-    }
-  }
-
-  // Reload, from the button, the R key or the pad's X. One path, like every
-  // other command here — combat.js never learns which input asked.
-  function reloadSelected() {
-    const state = getState();
-    if (state.turn !== 'player' || state.result || !state.selected) return;
-    const r = reloadUnit(state, state.selected);
-    if (!r.ok) return;
-    armed = null;
-    refreshSelectionOverlay(state);
-    onChange();
-  }
-
-  function endTurn() {
-    const state = getState();
-    if (state.turn !== 'player' || state.result) return;
-    endPlayerTurn(state);
-    state.moveTiles = new Map();
-    state.attackTiles = [];
-    onChange();
-  }
-
-  // ── keyboard + gamepad cursor ────────────────────────────────────────
-  // moveCursor/confirmAtCursor/cancelSelection are the three primitives
-  // both input methods reduce to; confirmAtCursor reads whichever unit
-  // sits exactly on the cursor's tile and hands it to the same
-  // handlePoint() a tap uses, so a move, an attack, or a selection made
-  // this way is indistinguishable downstream from one made by tapping.
-  function moveCursor(dx, dy) {
-    if (!dx && !dy) return;
-    const state = getState();
-    if (state.turn !== 'player' || state.result) return;
-    if (!cursor) cursor = defaultCursorTile(state);
-    cursorActive = true;
-    cursor = {
-      x: Math.min(state.grid.cols - 1, Math.max(0, cursor.x + dx)),
-      y: Math.min(state.grid.rows - 1, Math.max(0, cursor.y + dy)),
-    };
-    syncCursorField(state);
-    onChange();
-  }
-
-  function confirmAtCursor() {
-    const state = getState();
-    if (state.turn !== 'player' || state.result) return;
-    cursorActive = true;
-    if (!cursor) cursor = defaultCursorTile(state); // e.g. A pressed before any stick input
-    const hit = state.units.find(u => u.hp > 0 && u.x === cursor.x && u.y === cursor.y) || null;
-    handlePoint(hit, cursor.x, cursor.y);
-    syncCursorField(getState());
-  }
-
-  // activateCursor stays true for the keyboard/pad path (Esc/B) — cancelling
-  // there means the player IS the cursor now. The on-screen Cancel button
-  // passes false: a touch player tapping it never asked for the reticle,
-  // same "a cursor nobody asked for is noise" rule as the rest of this file.
-  function cancelSelection(activateCursor = true) {
-    const state = getState();
-    if (state.turn !== 'player' || state.result) return;
-    // One press backs out of the ability; a second clears the selection. Two
-    // meanings on one button, in the order the player wants them.
-    if (armed || aimUid) {
-      armed = null; aimUid = null;
-      refreshSelectionOverlay(state);
-      onChange();
-      return;
-    }
-    if (activateCursor) {
-      cursorActive = true;
-      if (!cursor) cursor = defaultCursorTile(state);
-    }
-    if (state.selected) {
-      state.selected = null;
-      refreshSelectionOverlay(state);
-    }
-    syncCursorField(state);
-    onChange();
-  }
-
-  // Arrows or WASD move the cursor, Enter/Space confirms, Escape cancels,
-  // E ends the turn — never Start/Tab/anything the shell or the browser
-  // already owns. Mostly here so the whole board is testable without a
-  // physical gamepad; a keyboard player gets the same reticle a pad does.
-  const KEY_DIR = {
-    ArrowUp: [0, -1], w: [0, -1], W: [0, -1],
-    ArrowDown: [0, 1], s: [0, 1], S: [0, 1],
-    ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
-    ArrowRight: [1, 0], d: [1, 0], D: [1, 0],
+  const readPoint = (s, px, py) => {
+    const hit = unitAtPoint(s, px, py); if (hit) return { hit, x: hit.x, y: hit.y };
+    const { x, y } = screenToGrid(getLayout(), px, py);
+    return { hit: s.units.find(u => u.hp > 0 && u.x === x && u.y === y) || null, x, y };
   };
-  function onKeyDown(evt) {
-    if (evt.metaKey || evt.ctrlKey || evt.altKey) return;
-    if (evt.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-    // Native button activation belongs to the focused control, not the board.
-    if ((evt.key === 'Enter' || evt.key === ' ') && evt.target?.closest?.('button, a, summary')) return;
-    const d = KEY_DIR[evt.key];
-    if (d) { evt.preventDefault(); moveCursor(d[0], d[1]); return; }
-    if (evt.key === 'Enter' || evt.key === ' ') { evt.preventDefault(); confirmAtCursor(); return; }
-    if (evt.key === 'Escape') { evt.preventDefault(); cancelSelection(); return; }
-    if (evt.key === 'r' || evt.key === 'R') { evt.preventDefault(); reloadSelected(); return; }
-    if (evt.key === 'e' || evt.key === 'E') { evt.preventDefault(); endTurn(); }
-  }
-  window.addEventListener('keydown', onKeyDown);
+  const readTile = (s, t) => ({ hit: s.units.find(u => u.hp > 0 && u.x === t.x && u.y === t.y) || null, ...t });
 
-  // Gamepad, via the site's one shared reader (hub/pad.js — the same one
-  // sudsjack/hyperdagger/dropcabal read natively). A confirms, B cancels,
-  // Y ends the turn. Never Start: that's the arcade shell's hold-for-home,
-  // and colliding with it is a documented house mistake (see hub/shell.js).
-  const pad = watchPad({
-    dir: (dx, dy) => moveCursor(dx, dy),
-    press: i => {
-      if (i === 0) confirmAtCursor();
-      else if (i === 1) cancelSelection();
-      else if (i === 2) reloadSelected();   // X — never Start, that's the shell's hold-for-home
-      else if (i === 3) endTurn();
+  function hover(px, py) {
+    const s = live(); if (!s) return;
+    const at = readPoint(s, px, py), next = planAt(s, at.hit, at.x, at.y);
+    if (!next && armed) return;                    // a card in hand keeps its plan
+    if (next ? samePlan(next, plan) : !plan) return;
+    plan = next && Object.assign(next, { by: 'hover' }); changed();
+  }
+  /** The second half of every input: `at` was pointed at and confirmed. */
+  function pick({ hit, x, y }, by) {
+    const s = live(); if (!s) return;
+    const u = me(s); let next = planAt(s, hit, x, y);
+    // Tapping open ground with a strike in hand means they would rather walk.
+    if (!next && by === 'touch' && armed === 'strike') { armed = null; refreshSelectionOverlay(s); next = planAt(s, hit, x, y); }
+    if (next) {
+      // A finger has no hover, so its first tap is the pointing.
+      if (by !== 'touch' || samePlan(next, plan)) { plan = next; commit(); return; }
+      plan = Object.assign(next, { by }); if (next.type === 'attack') armed = 'strike';
+      changed(); return;
+    }
+    if (hit && hit.faction === 'player' && canUnitAct(hit) && hit.uid !== s.selected) { select(hit.uid); return; }
+    if (u && hit && hit.uid === u.uid && !armed && !plan) return;
+    if (armed || plan) { armed = null; plan = null; changed(); return; }
+    if (s.selected && by !== 'pad' && by !== 'keys') { s.selected = null; changed(); }
+  }
+  function select(uid) {
+    const s = live(), u = s && getUnit(s, uid); if (!u || !canUnitAct(u)) return false;
+    armed = null; plan = null; float = null; selectUnit(s, uid); cursor = { x: u.x, y: u.y };
+    changed(); on.order('select', { ok: true }); return true;
+  }
+  function cycle(d) {
+    const s = live(); if (!s) return;
+    const crew = s.units.filter(u => u.faction === 'player' && u.hp > 0 && canUnitAct(u)); if (!crew.length) return;
+    const i = crew.findIndex(u => u.uid === s.selected);
+    select(crew[(i < 0 ? (d > 0 ? 0 : crew.length - 1) : i + d + crew.length) % crew.length].uid);
+  }
+
+  // ── the cards ────────────────────────────────────────────────────
+  function cards() {
+    const s = getState(), u = s && me(s); if (!u || s.turn !== 'player' || s.result) return [];
+    const mag = magOf(u.weapon), dry = needsReload(u), out = [];
+    const reach = attackableTargets(s, u).length, spent = 'Already done this turn';
+    out.push(dry
+      ? { id: 'reload', control: 'reload', face: 0, name: 'Reload', sub: `${roundsLeft(u)}/${mag} rounds`, off: u.actedAction ? spent : '', on: armed === 'reload' }
+      : { id: 'strike', control: 'strike', face: 0, name: 'Strike', sub: `${u.weapon.name}${mag == null ? '' : ` · ${roundsLeft(u)}/${mag}`}`, off: u.actedAction ? spent : reach ? '' : 'Nobody in reach', on: armed === 'strike' });
+    abilitiesFor(u, getAbilities()).forEach((a, i) => {
+      const can = canAfford(u, a), legal = can && abilityTargets(s, u, a).length;
+      out.push({ id: a.id, control: `ability-${a.id}`, face: i % 2 ? 3 : 2, name: a.name, cost: a.cost, have: u.momentum || 0, inert: !weaponSuits(u, a), sub: short(a), off: can ? (legal ? '' : a.requiresFlank ? 'Needs one of yours beside them' : 'Nobody in reach') : (u.momentum || 0) < a.cost && !u.actedAction && weaponSuits(u, a) ? `Run ${a.cost - (u.momentum || 0)} more first` : u.actedAction ? 'Already done this turn' : whyNot(u, a), on: armed === a.id, blurb: a.blurb });
+    });
+    if (mag != null && !dry && roundsLeft(u) < mag) out.push({ id: 'reload', control: 'reload', name: 'Reload', sub: `${roundsLeft(u)}/${mag} rounds`, off: u.actedAction ? spent : '', on: armed === 'reload', small: true });
+    const back = armed || (plan && plan.by === 'touch');
+    out.push({ id: back ? 'back' : 'done', control: 'done', face: 1, name: back ? 'Back' : 'Done', sub: back ? 'Put it away' : 'Finish with them', off: '', on: false });
+    return out;
+  }
+  const short = a => ({ cleave: 'Hit all beside you', takedown: '+3, hard shove', backstab: '+4 if flanked', openings: '+2 if flanked', snapshot: 'Two shots', steady: 'Cannot miss, +1', overwatch: 'Shoot who moves', cripple: '1, and slows 2', shove: 'Shove 3 tiles', wallop: '+1, slams for 3', barricade: 'Put up cover', planted: 'Guard who is near' }[a.id] || a.line);
+
+  // Pressing a card takes it up at its best target; pressing it again walks to
+  // the next one, so a controller never has to aim at anything.
+  function press(id) {
+    const s = live(), u = s && me(s); if (!u) return;
+    if (id === 'back') { back(); return; }
+    const card = cards().find(c => c.id === id); if (!card || card.off) return;
+    if (id === 'done') { if (plan && plan.type === 'done') { commit(); return; } armed = 'done'; plan = { type: 'done', uid: u.uid, at: u }; changed(); return; }
+    if (id === 'reload') { if (plan && plan.type === 'reload') { commit(); return; } armed = 'reload'; plan = look(s, { type: 'reload', uid: u.uid, at: u }, { type: 'reload', uid: u.uid }); changed(); return; }
+    const again = armed === id; armed = id;
+    if (!again) plan = null;
+    refreshSelectionOverlay(s);
+    const worth = f => (f ? (f.lethal ? 100 : 0) + f.chance * ((f.shots || 1) * f.damage + (f.extra || 0)) : 0);
+    const list = (id === 'strike' ? s.attackTiles.map(uid => ({ uid })) : s.abilityTiles).slice()
+      .sort((a, b) => worth(s.forecasts.get(b.uid)) - worth(s.forecasts.get(a.uid)));
+    if (!list.length) { armed = null; changed(); return; }
+    const was = plan ? list.findIndex(t => (t.uid ? t.uid === (plan.targetUid || plan.target) : plan.at && t.x === plan.at.x && t.y === plan.at.y)) : -1;
+    const t = list[(was + 1) % list.length];
+    plan = id === 'strike' ? planStrike(s, u, t.uid) : planSkill(s, u, findAbility(getAbilities(), id), t);
+    if (plan) { plan.by = 'card'; const to = t.uid ? getUnit(s, t.uid) : t.self || t.all ? u : t; cursor = { x: to.x, y: to.y }; float = null; }
+    changed();
+  }
+  function back() {
+    const s = live(); if (!s) return;
+    on.back();
+    if (armed || plan) { armed = null; plan = null; const u = me(s); if (u) cursor = { x: u.x, y: u.y }; float = null; changed(); return; }
+    if (s.selected) { s.selected = null; changed(); }
+  }
+  function endTurn() {
+    const s = live(); if (!s) return;
+    armed = null; plan = null; endPlayerTurn(s); changed();
+  }
+  const nobodyLeft = s => !s.units.some(u => u.faction === 'player' && u.hp > 0 && canUnitAct(u));
+  function confirm(by) {
+    const s = live(); if (!s) return;
+    if (plan) { commit(); return; }
+    if (nobodyLeft(s)) { endTurn(); return; }
+    if (cursor) pick(readTile(s, cursor), by); else cycle(1);
+  }
+
+  // ── the cursor ───────────────────────────────────────────────────
+  function pointCursor(x, y) {
+    const s = live(); if (!s) return;
+    x = Math.min(s.grid.cols - 1, Math.max(0, x)); y = Math.min(s.grid.rows - 1, Math.max(0, y));
+    if (cursor && cursor.x === x && cursor.y === y && showCursor && s.cursor) return;
+    cursor = { x, y };
+    const at = readTile(s, cursor), next = planAt(s, at.hit, x, y);
+    if (next || !armed) plan = next && Object.assign(next, { by: 'cursor' });
+    if (armed === 'done' || armed === 'reload') { armed = null; plan = null; }
+    changed(); on.point(cursor);
+  }
+  const home = s => { const u = me(s) || s.units.find(v => v.faction === 'player' && v.hp > 0); return u ? { x: u.x, y: u.y } : { x: 0, y: 0 }; };
+  function step(dx, dy) {
+    const s = live(); if (!s) return;
+    if (!cursor) cursor = home(s);
+    float = null; pointCursor(cursor.x + dx, cursor.y + dy);
+  }
+
+  // ── listeners ────────────────────────────────────────────────────
+  // pointerup for a mouse and touchend for a finger, never click: other code on
+  // the page may cancel a touchstart, and then neither pointerup nor click comes.
+  const offs = [], hear = (el, type, fn, o) => { el.addEventListener(type, fn, o); offs.push(() => el.removeEventListener(type, fn, o)); };
+  const ours = e => !e.target.closest('button, a, summary, .overlay');
+  const dragged = () => camera.consumedDrag();
+  hear(stage, 'pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !ours(e)) return; use('mouse'); const p = camera.toBoard(e.clientX, e.clientY); hover(p.px, p.py); });
+  hear(stage, 'pointerup', e => {
+    if (e.pointerType === 'touch' || dragged() || !ours(e)) return;
+    e.preventDefault(); use('mouse'); const s = live(); if (!s) return;
+    if (e.button === 2) { back(); return; }
+    const p = camera.toBoard(e.clientX, e.clientY); pick(readPoint(s, p.px, p.py), 'mouse');
+  });
+  hear(stage, 'contextmenu', e => e.preventDefault());
+  hear(stage, 'touchend', e => {
+    if (dragged() || !ours(e)) return; const t = e.changedTouches[0]; if (!t) return;
+    e.preventDefault(); use('touch'); const s = live(); if (!s) return;
+    const p = camera.toBoard(t.clientX, t.clientY); pick(readPoint(s, p.px, p.py), 'touch');
+  });
+  const DIR = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+  hear(window, 'keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.target?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    const k = e.key.toLowerCase(), press_ = k === 'enter' || k === ' ';
+    if (press_ && e.target?.closest?.('button, a, summary')) return;
+    if (k === 'm' || (k === 'escape' && getState() && !armed && !plan)) { e.preventDefault(); on.menu(); return; }
+    if (!live()) return;
+    if (DIR[k]) { e.preventDefault(); use('keys'); step(...DIR[k]); return; }
+    if (k === 'shift') { if (!e.repeat) on.look(true); return; }
+    if (e.repeat) return;
+    const act = press_ ? () => confirm('keys') : k === 'escape' ? back : k === 'q' ? () => cycle(-1) : k === 'tab' ? () => cycle(e.shiftKey ? -1 : 1)
+      : k === 'r' ? () => press('reload') : k === 'e' ? endTurn : /^[1-6]$/.test(k) ? () => { const c = cards()[k - 1]; if (c) press(c.id); } : null;
+    if (act) { e.preventDefault(); use('keys'); act(); }
+  });
+  hear(window, 'keyup', e => { if (e.key === 'Shift') on.look(false); });
+
+  const face = i => { const list = cards().filter(c => c.face === i && !c.small); if (!list.length) return; if (list.length === 1) { press(list[0].id); return; }
+    // Two skills on one button: walk the first one's targets, then the other's.
+    const at = list.findIndex(c => c.on), ok = list.filter(c => !c.off); if (!ok.length) return;
+    press((at < 0 ? ok[0] : ok[(ok.indexOf(list[at]) + 1) % ok.length]).id); };
+  const pad = watchBattlePad({
+    active: () => !!live(),
+    press(i) {
+      use('pad');
+      if (i === 0 || i === 2 || i === 3) { const s = live(); if (i === 0 && !me(s)) confirm('pad'); else face(i); }
+      else if (i === 1) { const c = cards().find(q => q.face === 1); if (c) press(c.id); }
+      else if (i === 7) confirm('pad');
+      else if (i === 4) cycle(-1); else if (i === 5) cycle(1);
+      else if (i === 9) on.menu();
     },
+    step(dx, dy) { use('pad'); step(dx, dy); },
+    left(x, y, dt) {
+      const s = live(); if (!s) return; use('pad');
+      if (!float) { const p = toScreen(getLayout(), (cursor || home(s)).x, (cursor || home(s)).y); float = { ...p }; }
+      const l = Math.hypot(x, y), v = 60 + 170 * l; float.x += x * v * dt; float.y += y * v * 0.62 * dt;
+      const t = screenToGrid(getLayout(), float.x, float.y), cx = Math.min(s.grid.cols - 1, Math.max(0, t.x)), cy = Math.min(s.grid.rows - 1, Math.max(0, t.y));
+      if (cx !== t.x || cy !== t.y) { const p = toScreen(getLayout(), cx, cy); float.x += (p.x - float.x) * 0.5; float.y += (p.y - float.y) * 0.5; }
+      pointCursor(cx, cy);
+    },
+    leftEnd() { float = null; },
+    right(x, y, dt) { use('pad'); on.pan(x * 620 * dt, y * 620 * dt); },
+    look(held) { on.look(held); },
   });
 
   return {
-    selectByUid,
-    targetByUid(uid) {
-      const state = getState(), target = getUnit(state, uid);
-      if (!target || target.hp <= 0) return;
-      handlePoint(target, target.x, target.y);
-    },
-    // A tap, in BOARD coordinates, down the same path a finger takes —
-    // handlePoint and all. Exposed so a test can exercise the real input
-    // decision path instead of synthesising pointer events at guessed pixel
-    // offsets and silently missing the sprite.
-    tapBoard: (px, py) => fromScreenPoint(px, py),
-    reloadSelected,
-    armAbility,
-    disarm,
-    armedAbility: () => armed,
-    endTurn,
-    cancelSelection,
-    refreshSelectionOverlay,
-    destroy() {
-      canvas.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('touchend', onTouchEnd);
-      window.removeEventListener('keydown', onKeyDown);
-      pad.stop();
-    },
+    refreshSelectionOverlay, select, press, back, confirm: () => confirm('touch'), cycle, endTurn, cards,
+    plan: () => plan, device: () => device, use,
+    drop() { armed = null; plan = null; const s = getState(); if (s) refreshSelectionOverlay(s); },
+    hoverBoard: hover, tapBoard: (px, py, by = 'touch') => { const s = live(); if (s) pick(readPoint(s, px, py), by); },
+    nobodyLeft: () => nobodyLeft(getState()),
+    destroy() { offs.forEach(f => f()); pad.stop(); },
   };
 }

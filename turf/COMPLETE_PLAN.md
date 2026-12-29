@@ -1,5 +1,21 @@
 # TURF: the plan to a complete game
 
+> **NEWEST, 2026-12-28: TURF 2.0, "your block, your people".** It replaces the
+> game in this folder; the old look lives in git. Four steps, each played before
+> the next one starts:
+>
+> 1. **One finished-looking fight** (v49, done): block of city, new screen,
+>    camera, DualSense.
+> 2. **One full night**: a map that forks, about half an hour, scars, and a
+>    second fall that is final.
+> 3. **The block**: a cutaway home whose rooms heal, train and start trouble.
+>    Jackets are classes. A veteran retires and teaches a newcomer one skill and
+>    one bad habit.
+> 4. **More of it**: people, skills, districts, bosses a quarter of the board
+>    across, and things that combine (wet, fire, electricity, oil, glass).
+>
+> The promise under all of it stays: you see what will happen before you commit.
+
 Written 2026-12-23. **Proposed. The owner has not approved it.** The owner asked:
 *"Investigate all latest progress with Turf as an A option to the Piritori
 current C19 option ... Plan carefully how to make the complete part of Piritori

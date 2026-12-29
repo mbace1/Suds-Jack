@@ -18,25 +18,29 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    s.units.forEach(u=>{if(u.faction==='player'){u.hp=u.maxHp=100;u.xp=19;}else if(u.uid!=='e0')u.hp=0;});
    const p=s.units.find(u=>u.uid==='p1'),e=s.units.find(u=>u.uid==='e0');Object.assign(p,{x:6,y:6,ammo:0,momentum:3,abilities:['steady','overwatch']});Object.assign(e,{x:6,y:4,hp:60,maxHp:60});});
   await activate('[data-control="unit-p1"]');
-  await activate('[data-control="reload"]');
+  await activate('[data-control="reload"]');await activate('#confirmBtn');
   assert(await page.evaluate(()=>{const p=__turf.state().units.find(u=>u.uid==='p1');return p.ammo>0&&p.actedAction&&!p.actedMove;}),'reload must spend exactly the action');
   await activate('#endTurnBtn');await page.waitForFunction(()=>__turf.state().round===2,{},{timeout:30000});
   await page.evaluate(()=>{const s=__turf.state(),p=s.units.find(u=>u.uid==='p1'),e=s.units.find(u=>u.uid==='e0');Object.assign(p,{x:6,y:6});Object.assign(e,{x:6,y:5});});
   await activate('[data-control="unit-p1"]');
   const before=await page.evaluate(()=>__turf.state().log.filter(e=>e.type==='attack').length);
-  assert.match(await page.locator('#targets').innerText(),/Attack:.*%.*dmg/);
-  await activate('#targets button');
+  await activate('[data-control="strike"]');
+  assert.match(await page.locator('#stripText').innerText(),/Strike .*%/);
+  assert.equal(await page.evaluate(()=>__turf.state().log.filter(e=>e.type==='attack').length),before,'showing a blow must not land it');
+  await activate('#confirmBtn');
   assert.equal(await page.evaluate(()=>__turf.state().log.filter(e=>e.type==='attack').length),before+1,'normal target control must attack once');
   await page.evaluate(()=>{const s=__turf.state(),p=s.units.find(u=>u.uid==='p1');p.momentum=3;p.actedAction=false;});
   await activate('[data-control="unit-p1"]');await activate('[data-control="ability-overwatch"]');
-  assert.match(await page.locator('#fieldGuide').innerText(),/Overwatch ready/);
-  await activate('#targets button');assert(await page.evaluate(()=>__turf.state().overwatch.has('p1')),'self ability must resolve');
+  assert.match(await page.locator('#stripText').innerText(),/Overwatch/);
+  await page.waitForTimeout(320);   // one button, two orders: past the double-tap guard
+  await activate('#confirmBtn');assert(await page.evaluate(()=>__turf.state().overwatch.has('p1')),'self ability must resolve');
   // Set up an adjacent, guaranteed lethal shot and a level-up reward.
   await page.evaluate(()=>{const s=__turf.state(),p=s.units.find(u=>u.uid==='p1'),e=s.units.find(u=>u.uid==='e0');Object.assign(p,{actedMove:false,actedAction:false,momentum:3,ammo:6,x:6,y:6,xp:19});Object.assign(e,{x:6,y:5,hp:1});s.overwatch.clear();});
   await activate('[data-control="unit-p1"]');
   await activate('[data-control="ability-steady"]');
-  assert.match(await page.locator('#targets').innerText(),/Steady:/);
-  await activate('#targets button');await page.locator('#result:not([hidden])').waitFor();
+  assert.match(await page.locator('#stripText').innerText(),/Steady .*puts them down/);
+  await page.waitForTimeout(320);   // one button, two orders: past the double-tap guard
+  await activate('#confirmBtn');await page.locator('#result:not([hidden])').waitFor();
   assert.equal(await page.evaluate(()=>__turf.state().result),'win');
   // THE SESSION CARD (v44). It is the half of v41 a console could not deliver on
   // a phone, so it is checked in a phone viewport like everything else here.

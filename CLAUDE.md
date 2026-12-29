@@ -1110,6 +1110,20 @@ the two rules that did most of the work are *identity only, never pixels* and
 grammar and not a game whose verbs are a swing, a bottle and a shopping trolley.
 
 ### TURF (`turf/`) — grid tactics, ACTIVE
+**TURF 2.0 IS THE GAME NOW (v49, owner: *"Actually 2.0 replaces current now"*), and it is
+four steps: `turf/COMPLETE_PLAN.md` top.** Step one is the picture, the screen, the camera
+and the pad; no rule of a fight moved and `balance.mjs` reads the same. What it retires
+below: the photographs (v32/v33, `plates.js`, `platecut.js`, `flattenImage`), the zoom
+control and FIT (v34), the target list and the look switch. **`js/slab.js` paints the ground
+off the board's own grid**, one theme an encounter id, pure RGBA; the caller must set
+`layout.block`. **Nothing goes on the press that shows it**: `input.js` puts a plan on
+`state.plan` (a `previewCommand` dry run) and board, strip, portraits and camera all read
+that one object; hovering never moves the camera. A strike already on from where
+you stand does not step. `camera.js` has two seats, close and wide, and goes wide by itself
+when the answer to a plan would come from outside the picture; an impact pushes about the
+body that was hit. `battlepad.js` reads the DualSense for the fight and ignores everything
+until the press that closed a menu is let go; menus stay on `hub/pad.js`. Death that lasts
+and scars are decided and NOT built (step two).
 **Owner's brief, 2026-08-28: `turf/GDD.md` and `turf/PRODUCTION_PIPELINE.md`, read those
 before touching anything — this section is the summary, they are the source.** Three street
 operators fight turn-based tactics on a grid in a grim, rain-lit Nordic city — Into the
@@ -2960,19 +2974,20 @@ turf/           # TURF — grid tactics, past Milestone 1. Read GDD.md first
     grid.js     # the board: coords, BFS move range, LOS, cover, and firing-tile scoring
     combat.js   # THE ONE SYSTEM: resolve (the log is the effect list), preview, the rival brain, the telegraph, the phase
     render.js   # iso projection + canvas paint, upscaled pixelated (dropcabal's trick)
-    input.js    # pointer/keyboard/pad — three methods, one decision path
+    input.js    # pointer/keyboard/pad — one plan shown first, then done
     momentum.js # the movement economy: bank it by moving, spend it on the swing
     ammo.js     # magazines; a leaf module (grid.js reads it, and it predates the v39 merge of ai.js into combat.js)
     abilities.js# the skill LINES: catalogue, loadouts, weapon gates, flanking — pure
     autoplay.js # the AUTO switch — v24's tactical bot, not a new one
-    camera.js   # phone zoom floor, drag-to-pan, follow the acting unit
+    camera.js   # two seats, close and wide; drag, pinch; pushes about the blow
     anim.js     # the feel layer: log-driven tweens, hit flash, damage numbers, the only rAF
     audio.js    # synthesised kit, every voice through one master gain so mute really mutes
     playlog.js  # what a PERSON did: hesitation, what went unused, lethal misreads, where they STOPPED
-    mstcut.js   # the MST cut: pixel grid, hard outline, flat bands; flattenImage + mstProblems — pure
+    mstcut.js   # the MST cut: pixel grid, hard outline, flat bands; mstProblems — pure
     mstart.js   # plate -> hand-authored pixel sprite; listed ones replace the cut
     street.js   # broken cover cut from a prop's own pixels, the rim light, fire, stairs and glass
-    platecut.js # the plate cut, in a module Worker so a phone never freezes on it
+    slab.js     # the block each fight stands on, painted from the board's grid — pure
+    battlepad.js# the DualSense in a fight: sticks as sticks, L2 held, Options short
     impact.js   # what a blow FEELS like: tier by SHARE of maxHp, trauma, punch, hitstop, SFX layers — pure
     main.js     # boot, HUD, the enemy-phase pacing loop — the only DOM-touching file
     palette.js  # Nordic rain-and-sodium, deliberately desaturated next to the arcade's neon
@@ -2989,7 +3004,8 @@ turf/           # TURF — grid tactics, past Milestone 1. Read GDD.md first
                 #   the forecast, ammo/reload, both new loss conditions, and a
                 #   bot playthrough of every encounter
     balance.mjs # is each encounter WINNABLE — the question smoke.mjs cannot ask
-    impact.cjs  # a browser: the grid stays on the yard under a punch (vs a control), and
+    dualsense.cjs # a stubbed pad plays, and the press that shows a thing only shows it
+    impact.cjs  # a browser: a push grows about the body that was hit (vs a control), and
                 #   the impact returns to exactly nothing rather than editing the zoom
 index.html      # the arcade: every game on one page, Play + Feedback each
 hub/

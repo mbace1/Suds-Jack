@@ -26,23 +26,34 @@ const assert = require('node:assert/strict');
    await page.locator('#titleStart')[touch?'tap':'click']();
    await page.locator('#title').waitFor({state:'hidden'});
    await page.locator('.unitBtn').first()[touch?'tap':'click']();
-   assert.match(await page.locator('#fieldGuide').innerText(),/Tap a highlighted tile/);
+   assert.match(await page.locator('#fieldGuide').innerText(),/inside the blue line/);
    // Inspect available tiles to choose a real screen target; movement goes
    // through the canvas input, never the debug command.
-   await page.locator('#zoomFit')[touch?'tap':'click']();
+   await page.waitForTimeout(450);
    const pt=await page.evaluate(()=>{
-    const s=window.__turf.state(),l=window.__turf.layout();
-    const tile=[...s.moveTiles.keys()].map(k=>k.split(',').map(Number)).find(([x,y])=>!s.units.some(u=>u.hp>0&&u.x===x&&u.y===y));
-    const rect=document.getElementById('board').getBoundingClientRect();
-    const selected=s.units.find(u=>u.uid===s.selected);
-    return {uid:selected.uid, x:rect.left+(l.originX+(tile[0]-tile[1])*16)*rect.width/l.width,
-      y:rect.top+(l.originY+(tile[0]+tile[1])*8)*rect.height/l.height};
+    const s=window.__turf.state();
+    const c=[...document.querySelectorAll('.chip')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+    // The nearest tile no button is lying on.
+    const u=s.units.find(q=>q.uid===s.selected);
+    const spot=[...s.moveTiles.keys()].map(k=>k.split(',').map(Number)).filter(([x,y])=>!s.units.some(q=>q.hp>0&&q.x===x&&q.y===y))
+     .sort((a,b)=>Math.abs(a[0]-u.x)+Math.abs(a[1]-u.y)-Math.abs(b[0]-u.x)-Math.abs(b[1]-u.y)).map(([x,y])=>window.__turf.at(x,y))
+     .find(p=>p.x>0&&p.y>0&&p.x<innerWidth&&p.y<innerHeight&&!c.some(r=>p.x>r.left-4&&p.x<r.right+4&&p.y>r.top-4&&p.y<r.bottom+4));
+    return {uid:u.uid,...spot};
    });
-   if(touch) await page.touchscreen.tap(pt.x,pt.y); else await page.mouse.click(pt.x,pt.y);
+   if(touch) {
+    // A finger has no hover: the first tap shows, and only the second one goes.
+    await page.touchscreen.tap(pt.x,pt.y); await page.waitForTimeout(120);
+    assert.equal(await page.evaluate(uid=>window.__turf.state().units.find(u=>u.uid===uid).actedMove,pt.uid),false,'the first tap moved somebody');
+    assert.equal(await page.evaluate(()=>window.__turf.plan()?.type),'move');
+    await page.locator('#confirmBtn').tap();
+   } else await page.mouse.click(pt.x,pt.y);
    await page.waitForFunction(uid=>window.__turf.state().units.find(u=>u.uid===uid).actedMove,pt.uid);
-   assert.doesNotMatch(await page.locator('#fieldGuide').innerText(),/2 · Tap a highlighted tile/);
    // Keyboard navigation also follows the production input path.
+   // With nothing in hand Escape is the menu, and Escape again puts it away.
    await page.keyboard.press('Escape');
+   assert.equal(await page.locator('#menu').isVisible(),true);
+   await page.keyboard.press('Escape');
+   assert.equal(await page.locator('#menu').isVisible(),false);
    await page.locator('.unitBtn').first()[touch?'tap':'click']();
    await page.locator('#endTurnBtn')[touch?'tap':'click']();
    await page.waitForFunction(()=>window.__turf.state().round>1 || window.__turf.state().result,{},{timeout:30000});

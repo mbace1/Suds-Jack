@@ -4,13 +4,11 @@
 // sound layer is checked there in bare node). This checks the three things that
 // only exist once a browser composes a transform:
 //
-//  1. THE GRID STAYS ON THE YARD. The punch scales the board and the plate, two
-//     different elements whose centres sit ~126px apart even though the plate's
-//     floor quad is seated exactly on the board's diamond (v33). Scaling each
-//     about its own centre slides the yard out from under the grid — the one
-//     thing v33 exists to prevent. This measures the disagreement between the
-//     two transforms AND measures it again with the fix defeated, because a
-//     reading of "0px" means nothing without a control that reads non-zero.
+//  1. THE PUSH IS ABOUT THE BLOW. The board is one picture now, so it cannot
+//     slide on its yard; what can go wrong is the push growing about some other
+//     spot, which walks the struck body across the screen. Measured where it
+//     was struck and again somewhere else, because a reading of 0 means
+//     nothing without a control that reads more.
 //  2. THE IMPACT RETURNS TO NOTHING. A shake or a punch that leaves a residue
 //     becomes a silent edit to the player's own pan and zoom, which are theirs.
 //  3. THE HITSTOP ACTUALLY STOPS THE CLOCK, and the game keeps running under it.
@@ -42,20 +40,6 @@ const STAGE = () => {
   if (e1) Object.assign(e1, { x: 1, y: 1, hp: 40, maxHp: 40 });
 };
 
-// Where a VIEWPORT point lands under one element's own transform. Comparing the
-// board's answer with the plate's is the only honest way to ask whether they
-// move as one object: their element centres differ on purpose, so comparing
-// those would report a correct fix as a failure (it did, once).
-const MAPPER = `function mapper(el) {
-  const cs = getComputedStyle(el);
-  const m = new DOMMatrix(cs.transform === 'none' ? 'matrix(1,0,0,1,0,0)' : cs.transform);
-  const [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
-  const host = el.offsetParent.getBoundingClientRect();
-  const x0 = host.x + el.offsetLeft, y0 = host.y + el.offsetTop;
-  return pt => { const lx = pt.x - x0 - ox, ly = pt.y - y0 - oy;
-    return { x: x0 + ox + m.a * lx + m.c * ly + m.e, y: y0 + oy + m.b * lx + m.d * ly + m.f }; };
-}`;
-
 async function boot(browser, { reduced = false } = {}) {
   const page = await browser.newPage({
     viewport: { width: 820, height: 700 },
@@ -65,8 +49,6 @@ async function boot(browser, { reduced = false } = {}) {
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(BASE + '/turf/');
   await page.locator('#titleStart:not([disabled])').waitFor();
-  // The Backlot, by name: its plate's centre sits far from the board's, which is
-  // the slip the control has to show. On The Yard the two nearly coincide.
   await page.evaluate(() => __turf.setSequenceIndex(__turf.sequence().ids.indexOf('backlot')));
   await page.locator('#titleStart').click();
   await page.waitForFunction(() => window.__turf && __turf.state && __turf.state());
@@ -81,35 +63,26 @@ async function boot(browser, { reduced = false } = {}) {
     console.log('impact — the board under a blow');
     const { page, errors } = await boot(browser);
 
-    // 1. The grid stays on the yard, measured against a control.
-    const reg = await page.evaluate(`(() => {
-      ${MAPPER}
-      const probe = [{ x: 200, y: 150 }, { x: 600, y: 420 }, { x: 410, y: 220 }];
-      const worst = () => {
-        const mb = mapper(document.querySelector('#board'));
-        const mp = mapper(document.querySelector('#plate'));
-        return Math.max(...probe.map(t => { const a = mb(t), c = mp(t);
-          return Math.hypot(a.x - c.x, a.y - c.y); }));
-      };
-      const cam = __turf.camera();
-      cam.setImpact({ x: 0, y: 0, scale: 1 });   const rest = worst();
-      cam.setImpact({ x: 0, y: 0, scale: 1.03 }); const fixed = worst();
-      // Defeat the fix: the control. Without this the next assertion passes on
-      // a board that has no plate at all.
-      document.querySelector('#plate').style.transformOrigin = '50% 50%';
-      const control = worst();
+    // 1. The push is about the blow, measured against a control.
+    const reg = await page.evaluate(() => {
+      const cam = __turf.camera(), l = __turf.layout(), board = document.querySelector('#board');
+      const spot = { x: l.width * 0.7, y: l.height * 0.6 }, other = { x: l.width * 0.3, y: l.height * 0.6 };
+      const where = p => { const r = board.getBoundingClientRect(); return { x: r.left + p.x / l.width * r.width, y: r.top + p.y / l.height * r.height }; };
+      const off = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      const a = where(spot), c = where(other);
+      cam.setImpact({ x: 0, y: 0, scale: 1.03, at: spot });
+      const struck = off(a, where(spot)), control = off(c, where(other));
       cam.setImpact({ x: 0, y: 0, scale: 1 });
-      document.querySelector('#plate').style.transformOrigin = '';
-      return { rest, fixed, control };
-    })()`);
-    check('at rest the board and the plate agree exactly', () => {
-      assert.ok(reg.rest < 0.01, `rest disagreement ${reg.rest}`);
+      return { struck, control, after: off(a, where(spot)) };
     });
-    check('a punch moves the grid and the yard as ONE object', () => {
-      assert.ok(reg.fixed < 0.01, `the yard slid ${reg.fixed.toFixed(2)}px under the grid`);
+    check('a push grows about the body that was hit', () => {
+      assert.ok(reg.struck < 1.1, `the struck body walked ${reg.struck.toFixed(2)}px`);
     });
     check('...and the control proves that assertion can fail', () => {
-      assert.ok(reg.control > 1, `scaling about each element's own centre should slip, read ${reg.control}`);
+      assert.ok(reg.control > 3, `the far side of the board should move, read ${reg.control}`);
+    });
+    check('and the board goes back exactly where it was', () => {
+      assert.ok(reg.after < 0.01, `left ${reg.after}px behind`);
     });
 
     // 2. A real kill: the impact happens, then leaves nothing behind.
@@ -120,7 +93,8 @@ async function boot(browser, { reduced = false } = {}) {
     // Long enough for the step in and the wind-up before the blow (v46), then the fade.
     const run = await page.evaluate(async () => {
       const out = []; const t0 = performance.now();
-      document.querySelector('#targets button').click();
+      document.querySelector('[data-control="strike"]').click();
+      document.querySelector('#confirmBtn').click();
       return await new Promise(res => {
         const tick = () => {
           out.push({ t: performance.now() - t0, ...__turf.anim.impact() });
@@ -176,7 +150,8 @@ async function boot(browser, { reduced = false } = {}) {
     await pit.waitForTimeout(300);
     const fell = await pit.evaluate(async () => {
       let scale = 1, frozen = false; const t0 = performance.now();
-      document.querySelector('#targets button').click();
+      document.querySelector('[data-control="strike"]').click();
+      document.querySelector('#confirmBtn').click();
       await new Promise(res => { const tick = () => { const i = __turf.anim.impact(); scale = Math.max(scale, i.scale); frozen = frozen || i.frozen;
         if (performance.now() - t0 < 2400) requestAnimationFrame(tick); else res(); }; requestAnimationFrame(tick); });
       return { scale, frozen, dead: __turf.state().units.find(u => u.uid === 'e0').hp <= 0 };
@@ -196,7 +171,8 @@ async function boot(browser, { reduced = false } = {}) {
     await quiet.waitForTimeout(300);
     const qRun = await quiet.evaluate(async () => {
       const out = []; const t0 = performance.now();
-      document.querySelector('#targets button').click();
+      document.querySelector('[data-control="strike"]').click();
+      document.querySelector('#confirmBtn').click();
       return await new Promise(res => {
         const tick = () => {
           out.push(__turf.anim.impact());

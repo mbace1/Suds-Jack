@@ -18,6 +18,49 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v49 — TURF 2.0, step one: the new look
+
+Owner, 2026-12-28: *"closer to Metal Slug tactics visually and closer to
+Mewgenics with everything else"*, with *"UI refresh, slightly close ipad M2
+optimized camera and dual sense focus"*, then *"Actually 2.0 replaces current
+now"*. This is the first of four steps: the look, the screen, the camera and
+the pad. The rules of a fight have not moved: `balance.mjs` reads the same to
+the point (25/78/53/29/50/23/36).
+
+- **Every fight stands on its own block of city**, cut out of the ground and
+  floating on the evening sky. Seven of them, painted from the board's own grid
+  (`js/slab.js`), so the ground cannot disagree with the tiles. The photographs
+  are gone, and with them `plates.js`, `platecut.js` and `flattenImage`.
+- **Brighter people and things**, with a thicker line round them.
+- **The board fills the screen.** Portraits down the side, four cards at the
+  bottom, one line that says what is about to happen. Zoom buttons, the text
+  panel and the target list are gone.
+- **Everything shows before it goes.** Point at a tile or a rival and the board
+  shows the walk, the blow and who could answer it; the line says it in words
+  (*Then Duffy can take 2 of your 11*). A finger's first tap shows and the
+  second goes, so a mis-tap costs nothing.
+- **The camera sits closer and follows.** Close on whoever you are playing, wide
+  for the rivals' plans, and wide by itself when the answer to your plan would
+  come from outside the picture. It never moves under a mouse that is pointing.
+- **A DualSense plays the whole game**: left stick points, R2 does what is
+  shown, the four buttons are the four cards, L1/R1 change person, L2 held shows
+  everybody, right stick looks around, Options is the menu. Browsers on iPad
+  offer no trigger resistance and no vibration, so nothing depends on either.
+- **A strike you can make from where you stand no longer walks you anywhere.**
+- **One tap on Continue is one tap.** On a slow phone the next fight took longer
+  to paint than the double-tap guard lasted, and the tap counted twice and
+  threw the run back to the first fight.
+- The bicycle rack is set aside (`props.json`, `setAside`) until it is redrawn:
+  at this size it reads as a dark tangle.
+
+Tests: the photograph checks went with the photographs. In their place, ground
+under every tile of every fight, the same street twice from one seed, and
+`test/dualsense.cjs`, where a stubbed pad plays and the press that only shows a
+thing is held to showing it.
+
+**Not in this step**: the block you live on, scars, lasting death, skills people
+teach each other. Those are steps two to four in `COMPLETE_PLAN.md`.
+
 ## v48 — the street breaks
 
 **Cover does not last, and a shove runs people into things.**

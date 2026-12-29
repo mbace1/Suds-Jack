@@ -8,10 +8,11 @@ import { key } from './grid.js?v=8';
 import { magOf, roundsLeft } from './ammo.js?v=3';
 import { incomingArrivals, incomingThreats } from './combat.js?v=24';
 import { drawStandee, footprint } from './standee.js?v=3';
-import { mstCut } from './mstcut.js?v=2';
+import { mstCut } from './mstcut.js?v=3';
 import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND } from './bodies.js?v=1';
-import { wreck, rim, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=1';
+import { wreck, rim, pop, outline, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=2';
 import { MST_ART, MST_PROPS } from './mstart.js?v=1';
+import { paintSlab, dressing, WALL, DEPTH, RIM_BACK, RIM_FRONT } from './slab.js?v=1';
 
 export const TILE_W = 32, TILE_H = 16, UNIT_H = 18;
 // The real on-board sprite height (drawUnitSprite) — taller than the old
@@ -28,19 +29,8 @@ export const TILE_W = 32, TILE_H = 16, UNIT_H = 18;
 // occupies, and the board reads as a board again.
 export const SPRITE_H = 29;
 
-// Side clearance beyond the tile diamonds themselves, for whatever a unit
-// draws past its own tile's edge — the widest of those is the 14px HP bar
-// (drawUnit) and the 14px cursor ring (drawCursor), each ~7px past tile
-// centre. This used to be a full TILE_W (32px) per side, generous well past
-// what anything actually draws — and on a phone-width viewport a wide grid
-// (backlot is 11 tiles across) is width-bound, so that unused margin was
-// screen real estate the board could have used instead (main.js's
-// fitCanvas fits to whichever of width/height is tighter). Trimmed once to
-// 24 already (v8); a real phone playtest of that build still called the
-// board too small, so trimmed again to 16 — leaves 9px of slack beyond the
-// 7px bulge, checked empirically (screenshots at four widths, both
-// encounters) rather than assumed safe.
-const SIDE_MARGIN = 16;
+// Clear sky round the block, for its outline and a badge that hangs over it.
+const SKY = 14;
 
 // A real character/prop image, cached across renders. render() is called
 // synchronously and often (every state change) with no await anywhere in
@@ -51,6 +41,8 @@ const SIDE_MARGIN = 16;
 // fallback for exactly this one-call gap, so there's no loading flash of
 // broken art — worst case is one frame of the old placeholder shape.
 const imageCache = new Map();
+/** Has every picture asked for so far arrived (or failed)? */
+export const picturesIn = () => [...imageCache.values()].every(e => e.loaded || e.failed || (e.img && e.img.complete));
 
 // THE FIGURES' LOOK (v45). 'mst' re-cuts every plate in Metal Slug Tactics'
 // technique (mstcut.js: a real pixel grid, hard silhouette, flat bands, a
@@ -113,6 +105,7 @@ function mstCutAt(entry, nh, cover = 0.5) {
     const cx = c.getContext('2d');
     cx.drawImage(img, 0, 0);
     const src = cx.getImageData(0, 0, c.width, c.height).data;
+    pop(src);
     const cut = mstCut(src, c.width, c.height,
       { left: entry.inkLeft, top: entry.inkTop, right: entry.inkRight, bottom: entry.inkBottom },
       { height: nh, colours: 18, punch: 0.35, cover });
@@ -188,24 +181,27 @@ function scanInkBounds(img) {
   }
 }
 
+// The board and the block it is cut from (slab.js), in board units.
 export function computeLayout(grid) {
-  const minA = -(grid.rows - 1), maxA = grid.cols - 1;
-  const maxB = grid.cols + grid.rows - 2;
-  const width = Math.ceil((maxA - minA) * (TILE_W / 2) + SIDE_MARGIN * 2);
-  // Headroom keys off SPRITE_H (the real drawn unit height), not the old,
-  // shorter UNIT_H silhouette — a full-height sprite in row 0 needs more
-  // clearance above the grid or its head (and HP bar above that) clips off
-  // the top of the canvas.
-  // Top clearance is SPRITE_H + TILE_H (originY, below) for a full-height
-  // sprite plus its HP bar and momentum pips in row 0. The remainder is the
-  // BOTTOM margin, and TILE_H * 4 gave it three tiles of nothing — invisible
-  // while the board was always fitted whole, and a band of dead screen once
-  // camera.js let it be scaled up. One tile is enough for a front-row
-  // sprite's feet and shadow.
-  const height = Math.ceil(maxB * (TILE_H / 2) + SPRITE_H + TILE_H * 2);
-  const originX = Math.round(-minA * (TILE_W / 2) + SIDE_MARGIN);
-  const originY = SPRITE_H + TILE_H;
-  return { width, height, originX, originY };
+  const span = grid.cols + grid.rows, rim = RIM_BACK + RIM_FRONT;
+  return {
+    width: Math.ceil(span * (TILE_W / 2) + rim * TILE_W + SKY * 2),
+    height: Math.ceil(span * (TILE_H / 2) + rim * TILE_H + WALL + DEPTH + SKY),
+    originX: Math.round((grid.rows + rim) * (TILE_W / 2) + SKY),
+    originY: Math.round(WALL + TILE_H + RIM_BACK * TILE_H),
+  };
+}
+
+// The block, painted once per fight and kept on its layout.
+function slabFor(state, layout) {
+  if (layout.slab === undefined) {
+    layout.slab = null;
+    const made = paintSlab(layout.block, state.grid, layout), c = document.createElement('canvas');
+    c.width = made.w; c.height = made.h;
+    c.getContext('2d').putImageData(new ImageData(made.data, made.w, made.h), 0, 0);
+    layout.slab = c;
+  }
+  return layout.slab;
 }
 
 export function toScreen(layout, gx, gy) {
@@ -255,33 +251,6 @@ function pen(ctx) {
   return { p, diamond, line, disc, ctx };
 }
 
-// Owner direction, 2026-08-31: "the grid should be transparently laid on
-// the backgrounds so that the players are in the courtyard." Each tile used
-// to be an opaque fill — the whole reason a CSS background photo behind
-// #stage (main.js's boot()) never showed through it. Now it's a thin tint
-// (rgba, not a hex fill) plus the outline, low enough that the photo reads
-// through but the grid itself — still the thing a player has to read to
-// plan a move — stays a distinct, countable set of diamonds.
-function drawFloor(g, layout, grid, fullCover, partialCover) {
-  for (let gy = 0; gy < grid.rows; gy++) {
-    for (let gx = 0; gx < grid.cols; gx++) {
-      const { x, y } = toScreen(layout, gx, gy);
-      let fill = (gx + gy) % 2 === 0 ? [20,22,28,0.30] : [20,22,28,0.16];
-      if (gy <= 1) fill = mixTint(fill, [58,47,44,0.22]);
-      else if (gy >= grid.rows - 2) fill = mixTint(fill, [42,52,58,0.22]);
-      // v45: the grid is a LIGHT hairline over a lit floor, Metal Slug
-      // Tactics' way, not a near-black 55% outline on every tile — which
-      // is what made the whole board read as murk. The checker is halved
-      // for the same reason; a tile is told from its neighbour by the line.
-      if (pixelLook()) {
-        fill[3] *= 0.5;
-        g.diamond(x, y, TILE_W, TILE_H, rgba(fill), 'rgba(214,224,236,0.16)', 0.5);
-      } else {
-        g.diamond(x, y, TILE_W, TILE_H, rgba(fill), 'rgba(10,11,14,0.55)');
-      }
-    }
-  }
-}
 // Hazards, drawn into the floor rather than as depth-sorted objects: they ARE
 // the tile, not something standing on it, so a unit must read as being IN the
 // fire rather than behind it. Code-drawn — no art, house convention.
@@ -329,14 +298,6 @@ function hazardDrawables(g, layout, hazards) {
     } else if (h.id === 'stairwell') out.push({ depth: depth - 0.4, draw: () => drawRail(g.ctx, x, y, TILE_W - 2, TILE_H - 1) });
   }
   return out;
-}
-
-function rgba([r, g, b, a]) { return `rgba(${r},${g},${b},${a})`; }
-// A 75/25 weighted blend on both colour AND alpha — the same ratio the old
-// opaque-hex mixFloor used for the far/home edge's warm/cold cast, kept
-// here so that read carries over even though tiles are translucent now.
-function mixTint(a, b) {
-  return a.map((v, i) => v * 0.75 + b[i] * 0.25);
 }
 
 function drawHighlights(g, layout, state) {
@@ -390,7 +351,7 @@ function drawHighlights(g, layout, state) {
 // is declared in art-src/props/props.json — 'full' blocks line of sight,
 // 'low' is half cover, and 'none' (the street lamp) is dressing that belongs
 // in neither pool.
-export const FULL_PROPS = ['crate', 'statue', 'bikerack', 'noticeboard',
+export const FULL_PROPS = ['crate', 'statue', 'noticeboard',
                     'dumpster', 'cabinet', 'skip', 'cylinders', 'pipes', 'tank', 'carwreck'];
 export const PARTIAL_PROPS = ['barrier', 'bollard', 'bin', 'bench',
                        'hydrant', 'tyres', 'brazier', 'trolley', 'fence', 'sandbags', 'blocks', 'generator'];
@@ -740,6 +701,7 @@ function drawUnit(g, layout, unit, isSelected, anim) {
 
 // Everything that hangs over a fighter's head.
 function drawPlate(g, unit, anim, x, topY) {
+  if (unit.bare) return;   // the title's picture is a picture
   // HP bar — not over a body that is mid-death-clip, where it would read as
   // an empty track floating above a corpse.
   const hp = anim ? anim.hpFor(unit) : unit.hp;
@@ -807,6 +769,8 @@ function litSheet(sheet, faction) {
   c.width = sheet.img.naturalWidth; c.height = sheet.img.naturalHeight;
   const cx = c.getContext('2d'); cx.drawImage(sheet.img, 0, 0);
   const d = cx.getImageData(0, 0, c.width, c.height);
+  pop(d.data);
+  outline(d.data, c.width, c.height, CELL_W, CELL_H);
   rim(d.data, c.width, c.height, CELL_W, CELL_H, colour);
   cx.putImageData(d, 0, 0);
   return (sheet.lit[faction] = { img: c });
@@ -1038,47 +1002,23 @@ function drawAimTiles(g, layout, state) {
   if (!tiles || !tiles.length) return;
   tiles.forEach((t, i) => {
     const p = toScreen(layout, t.x, t.y);
-    const best = i === 0;
+    const from = state.plan && state.plan.from, best = from ? from.x === t.x && from.y === t.y : i === 0;
     g.diamond(p.x, p.y, TILE_W - 4, TILE_H - 2, PAL.AIM_HI, best ? PAL.AIM_BEST : PAL.AIM_EDGE, best ? 3 : 1.5);
   });
 }
 
-// The odds for each offered position, painted OVER the bodies. The tile
-// markings belong on the ground and the numbers do not: a screenshot showed
-// the second option's label sitting behind the very operator being asked to
-// move, which is the one thing a position chooser must never hide.
 // The blow and what the shove adds, kept apart: "1+1" says why it is not 1.
 const harmOf = f => (f.shots > 1 ? `${f.damage}x${f.shots}` : f.extra ? `${f.damage}+${f.extra}` : `${f.damage}`);
 
-function drawAimLabels(g, layout, state) {
-  const tiles = state.aimTiles;
-  if (!tiles || !tiles.length) return;
-  tiles.forEach((t, i) => {
-    const p = toScreen(layout, t.x, t.y);
-    const best = i === 0;
-    const f = t.forecast;
-    const label = f.lethal ? `${Math.round(f.chance * 100)}% KILL` : `${Math.round(f.chance * 100)}% · ${harmOf(f)}`;
-    g.ctx.save();
-    g.ctx.font = `bold ${best ? 9 : 8}px monospace`;
-    g.ctx.textAlign = 'center';
-    const w = g.ctx.measureText(label).width + 6;
-    g.ctx.fillStyle = 'rgba(7,8,11,0.9)';
-    g.ctx.fillRect(p.x - w / 2, p.y - 6, w, 11);
-    g.ctx.strokeStyle = best ? PAL.AIM_BEST : PAL.AIM_EDGE;
-    g.ctx.lineWidth = 1;
-    g.ctx.strokeRect(p.x - w / 2, p.y - 6, w, 11);
-    g.ctx.fillStyle = best ? PAL.AIM_BEST : PAL.FORECAST;
-    g.ctx.fillText(label, p.x, p.y + 3);
-    g.ctx.restore();
-  });
-}
-
 function drawForecasts(g, layout, state) {
   const fc = state.forecasts;
-  // Suppressed while aiming: the board is asking ONE question then, and the
-  // other rivals' badges are answers to a different one.
-  if (!fc || !fc.size || state.aimUid) return;
-  for (const [uid, f] of fc) {
+  if (!fc || !fc.size) return;
+  // With a target in hand the board answers for that one alone, from the tile
+  // that is actually in the plan.
+  const plan = state.plan, only = plan && plan.forecast ? plan.targetUid || plan.target : null;
+  for (const [uid, base] of fc) {
+    if (only && uid !== only) continue;
+    const f = only ? plan.forecast : base;
     const u = state.units.find(x => x.uid === uid);
     if (!u || u.hp <= 0) continue;
     const p = toScreen(layout, u.x, u.y);
@@ -1286,13 +1226,11 @@ export function render(canvas, state, layout, anim = null) {
   ctx.imageSmoothingQuality = 'high';
   const g = pen(ctx);
   ctx.clearRect(0, 0, layout.width, layout.height);
-  // No opaque fill here any more — owner direction, 2026-08-31: "the grid
-  // should be transparently laid on the backgrounds so that the players are
-  // in the courtyard." The canvas is transparent by default once nothing
-  // paints over it, which is what lets #stage's CSS background photo
-  // (main.js's boot()) show through drawFloor's now-translucent tiles.
-
-  drawFloor(g, layout, state.grid, state.fullCover, state.partialCover);
+  const slab = slabFor(state, layout);
+  if (slab) { ctx.imageSmoothingEnabled = false; ctx.drawImage(slab, 0, 0, layout.width, layout.height); ctx.imageSmoothingEnabled = true; }
+  // What is being weighed, not what is: the plan the player is looking at,
+  // its ghost, and the rivals' answer to it (input.js, state.plan).
+  const plan = state.turn === 'player' ? state.plan : null, view = afterPlan(state, plan);
   // Under the move/attack highlights: a highlight has to stay readable OVER a
   // hazard, since "can I reach that tile" and "what does it cost me" are two
   // different questions the player asks in that order.
@@ -1306,12 +1244,15 @@ export function render(canvas, state, layout, anim = null) {
   // Under the props and bodies, over the highlights: the ring belongs on the
   // ground the unit is standing on, not painted across its chest.
   drawSpotlight(g, layout, state);
+  if (plan) drawPlanPath(g, layout, state, plan);
 
   const props = coverNow(state, anim);
   for (const p of props) if (p.stage === 'debris') drawProp(g, layout, p.x, p.y, false, p.art, 'debris');
   const drawables = [
     ...props.filter(p => p.stage !== 'debris').map(p => ({ depth: p.x + p.y, draw: () => drawProp(g, layout, p.x, p.y, p.tall, p.art, p.stage) })),
     ...hazardDrawables(g, layout, state.hazards),
+    ...dressing(layout.block, state.grid.cols, state.grid.rows).map(d => ({ depth: -9 + d.x * 0.01, draw: () => drawProp(g, layout, d.x, d.y, true, d.art) })),
+    ...ghostOf(g, layout, state, plan),
     ...(state.drops || []).map(d => ({ depth: d.x + d.y, draw: () => drawDrop(g, layout, d, state.weaponDefs) })),
     // A unit at hp 0 keeps drawing for as long as its death clip is playing —
     // filtered on hp alone the corpse vanishes on the very frame the clip
@@ -1323,14 +1264,15 @@ export function render(canvas, state, layout, anim = null) {
     })),
   ].sort((a, b) => a.depth - b.depth);
   for (const d of drawables) d.draw();
+  // And again over whatever they would walk behind, thin enough to see through.
+  if (plan) { ctx.save(); ctx.globalAlpha = 0.45; drawPlanPath(g, layout, state, plan); ctx.restore(); }
   if (anim) for (const f of anim.effects()) drawEffect(g, layout, f, state);
 
   if (state.turn === 'player') {
-    drawTelegraph(g, layout, state);
-    drawShoves(g, layout, state);
-    drawThreatBadges(g, layout, state, incomingThreats(state));
+    drawTelegraph(g, layout, view);
+    if (plan && plan.forecast) drawShove(g, layout, plan.forecast.shove, PAL.AIM_BEST);
+    drawThreatBadges(g, layout, view, plan && plan.after ? plan.after.threats : incomingThreats(state));
     drawForecasts(g, layout, state);
-    drawAimLabels(g, layout, state);
     drawArrivalLabels(g, layout, state);
     drawOverwatch(g, layout, state);
     drawCursor(g, layout, state);
@@ -1394,11 +1336,32 @@ function drawShove(g, layout, shove, ink) {
     if (ch !== '.') { c.fillStyle = ch === 'w' ? '#fffbe8' : ink; c.fillRect(end.x + (x - 5.5), end.y + (y - 5), 1, 1); }
   }));
 }
-// The selected fighter's own shoves: the position being weighed, or every
-// target within reach.
-function drawShoves(g, layout, state) {
-  if (state.aimTiles && state.aimTiles.length) return drawShove(g, layout, state.aimTiles[0].forecast.shove, PAL.AIM_BEST);
-  for (const f of (state.forecasts || new Map()).values()) drawShove(g, layout, f.shove, PAL.ATTACK_HI_EDGE);
+// ── the plan ───────────────────────────────────────────────────────
+function afterPlan(state, plan) {
+  if (!plan || !plan.after) return state;
+  const to = plan.ghost;
+  return { ...state, telegraph: plan.after.telegraph,
+    units: to ? state.units.map(u => (u.uid === plan.uid ? { ...u, x: to.x, y: to.y } : u)) : state.units };
+}
+function drawPlanPath(g, layout, state, plan) {
+  if (!plan.path || plan.path.length < 2) return;
+  const c = g.ctx, pts = plan.path.map(t => toScreen(layout, t.x, t.y)), end = pts[pts.length - 1];
+  for (const [col, lw] of [[PAL.INK, 5], ['#fff4cf', 2.5]]) {
+    c.strokeStyle = col; c.lineWidth = lw; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.stroke();
+  }
+  c.lineCap = 'butt'; c.lineJoin = 'miter';
+  g.diamond(end.x, end.y, TILE_W - 3, TILE_H - 1.5, 'rgba(255,244,207,0.35)', '#fff4cf', 2);
+}
+// Where they would be standing, drawn through.
+function ghostOf(g, layout, state, plan) {
+  const u = plan && plan.ghost && state.units.find(x => x.uid === plan.uid);
+  if (!u || (u.x === plan.ghost.x && u.y === plan.ghost.y)) return [];
+  return [{ depth: plan.ghost.x + plan.ghost.y, draw: () => {
+    g.ctx.save(); g.ctx.globalAlpha = 0.62;
+    drawUnit(g, layout, { ...u, x: plan.ghost.x, y: plan.ghost.y }, false, lastRenderArgs.anim);
+    g.ctx.restore();
+  } }];
 }
 
 function drawEffect(g, layout, f, state) {

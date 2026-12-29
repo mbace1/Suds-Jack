@@ -24,11 +24,12 @@ import {
 import { abilitiesFor, abilityTargets, canAfford, whyNot, findAbility, weaponSuits, isFlanked } from '../js/abilities.js';
 import { autoTurn } from '../js/autoplay.js';
 import { magOf, needsReload, roundsLeft } from '../js/ammo.js';
-import { SPRITE_H, TILE_W, FULL_PROPS, PARTIAL_PROPS, PROP_H, RARE_PROPS } from '../js/render.js';
+import { PX } from '../js/slab.js';
+import { SPRITE_H, TILE_W, computeLayout, toScreen, FULL_PROPS, PARTIAL_PROPS, PROP_H, RARE_PROPS } from '../js/render.js';
 import { incomingThreats, previewAbility } from '../js/combat.js';
 import { shovePath } from '../js/grid.js';
 import { wreck, STAGES } from '../js/street.js';
-import { PLATES } from '../js/plates.js';
+import { paintSlab, themeOf, dressing } from '../js/slab.js';
 import { postureFor, nearestFoe, facingFor, createAnimator } from '../js/anim.js';
 import { createPlaylog, summarise, reportLines, reportText } from '../js/playlog.js';
 import { tierFor, addTrauma, decayTrauma, shakeAt, punchAt, layersFor,
@@ -37,7 +38,7 @@ import { tierFor, addTrauma, decayTrauma, shakeAt, punchAt, layersFor,
 // importing it touches no browser API. That laziness is what lets this gate
 // assert the kit actually HAS every voice the spec names.
 import { audio } from '../js/audio.js';
-import { mstCut, flattenImage, distinctColours, OUTLINE, mstProblems } from '../js/mstcut.js';
+import { mstCut, distinctColours, OUTLINE, mstProblems } from '../js/mstcut.js';
 import { MST_ART, MST_PROPS } from '../js/mstart.js';
 import { MST_H, MST_DENSITY } from '../js/render.js';
 import { readPng, inkBounds } from './png.mjs';
@@ -1205,27 +1206,30 @@ check('the enemy brain never targets an objective', () => {
   }
 });
 
-// ── encounter backgrounds (v32) ──────────────────────────────
-// Owner, on a screenshot of underpass: "that background doesn't fit the
-// grid directions." The board is a 2:1 isometric grid, so a plate has to be
-// rendered from the camera that produces it (45deg yaw, 30deg elevation) or
-// its ground lines cut across the tiles at every angle but the right one.
-// dockyard.jpg is a one-point perspective plate and does not; it stays in
-// the repo for a title card, where nothing has to line up with it.
-// ART_REQUEST.md §10 is the spec and the shopping list.
-
-const ISO_PLATES = new Set(['courtyard.jpg', 'schoolyard.jpg']);
-const PERSPECTIVE_PLATES = new Set(['dockyard.jpg']);
-
-check('every encounter background is a plate rendered in the board camera', () => {
+// ── the block each fight stands on (v49) ─────────────────────
+// The photographs are gone: the ground is painted from the board's own grid
+// (js/slab.js), so it cannot disagree with it the way a plate could.
+const box = (cols, rows) => computeLayout({ cols, rows });
+check('every fight has a street of its own, and it is painted under every tile', () => {
+  const seen = new Set();
   for (const enc of ENCOUNTERS) {
-    if (!enc.background) continue;
-    const file = enc.background.split('/').pop();
-    assert.ok(!PERSPECTIVE_PLATES.has(file),
-      `${enc.id} is on ${file}, a perspective plate — its ground lines fight the iso grid`);
-    assert.ok(ISO_PLATES.has(file),
-      `${enc.id} is on ${file}, which is not a known iso plate — check ART_REQUEST.md §10 before adding one`);
+    const [cols, rows] = [enc.grid.cols, enc.grid.rows], L = box(cols, rows), a = paintSlab(enc.id, { cols, rows }, L, 7);
+    assert.equal(a.w, Math.round(L.width * PX)); assert.equal(a.h, Math.round(L.height * PX));
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const p = toScreen(L, x, y), i = (Math.round(p.y * PX) * a.w + Math.round(p.x * PX)) * 4;
+      assert.equal(a.data[i + 3], 255, `${enc.id}: no ground under ${x},${y}`);
+    }
+    // Sky in the corners: a block that fills its own box is a backdrop again.
+    assert.equal(a.data[(a.w * (a.h - 1)) * 4 + 3], 0, `${enc.id} fills its own corner`);
+    const b = paintSlab(enc.id, { cols, rows }, L, 7);
+    assert.ok(Buffer.compare(Buffer.from(a.data.buffer), Buffer.from(b.data.buffer)) === 0, `${enc.id} is not the same street twice`);
+    seen.add(JSON.stringify(themeOf(enc.id)));
   }
+  assert.equal(seen.size, ENCOUNTERS.length, 'two fights share one street');
+});
+check('nothing dressing the block stands on a tile of the fight', () => {
+  for (const enc of ENCOUNTERS) for (const d of dressing(enc.id, enc.grid.cols, enc.grid.rows))
+    assert.ok(d.x < 0 || d.y < 0 || d.x >= enc.grid.cols || d.y >= enc.grid.rows, `${enc.id}: ${d.art} stands on ${d.x},${d.y}`);
 });
 
 
@@ -1285,7 +1289,7 @@ check('the prop pools agree with the cover class each prop declares', () => {
     assert.equal(PROPS_MANIFEST.props[art].cover, 'low', `${art} is in the partial-cover pool`);
   }
   for (const [art, m] of Object.entries(PROPS_MANIFEST.props)) {
-    if (m.cover === 'none') continue;               // dressing, in neither pool
+    if (m.cover === 'none' || m.setAside) continue; // dressing, or waiting for a better drawing
     assert.ok(FULL_PROPS.includes(art) || PARTIAL_PROPS.includes(art),
       `${art} is cut, sized and declared ${m.cover} cover, and no pool draws it`);
   }
@@ -1301,27 +1305,6 @@ check('the landmark props are rationed, and rationing never empties a pool', () 
   for (const pool of [FULL_PROPS, PARTIAL_PROPS]) {
     const common = pool.filter(a => !RARE_PROPS.has(a));
     assert.ok(common.length >= 2, 'a pool needs at least two workaday props once the landmarks are spent');
-  }
-});
-
-
-// The plate is seated on the board's diamond rather than centred in the
-// stage (owner, with two blue lines drawn on a screenshot: "blue lines show
-// where the grid should start"), and that placement is arithmetic off the
-// plate's declared floor quad. A plate in play with no quad falls back to
-// drawing nothing at all, which is worse than the misalignment it replaced.
-check('every plate in play declares the floor quad it is seated by', () => {
-  for (const file of ISO_PLATES) {
-    const q = PLATES[file];
-    assert.ok(q, `${file} is used by an encounter but declares no floor quad in plates.js`);
-    for (const k of ['cx', 'cy', 'halfW', 'halfH']) {
-      assert.ok(q[k] > 0 && q[k] < 1, `${file}: ${k} must be a fraction of the image, got ${q[k]}`);
-    }
-    assert.ok(q.w > 0 && q.h > 0, `${file}: the plate's pixel size must be declared, not read off a load`);
-    // The quad has to be INSIDE its own picture, or the placement puts the
-    // board on ground the plate does not contain.
-    assert.ok(q.cx - q.halfW > 0 && q.cx + q.halfW < 1, `${file}: floor quad runs off the image horizontally`);
-    assert.ok(q.cy - q.halfH > 0 && q.cy + q.halfH < 1, `${file}: floor quad runs off the image vertically`);
   }
 });
 
@@ -1684,15 +1667,6 @@ check('no two things spawn on one tile, and nothing spawns on full cover', () =>
         `${enc.id}: extraction pad off the board at ${x},${y}`);
     }
   }
-});
-
-check('the board camera is still the one the plates were judged against', () => {
-  // TILE_W 32 / TILE_H 16 is what makes a tile edge 26.57deg from
-  // horizontal, which is an orthographic camera at 45deg yaw / 30deg
-  // elevation. Change these and every background in the repo needs
-  // re-judging, so the spec is pinned here rather than left in prose.
-  const angle = Math.atan(16 / 32) * 180 / Math.PI;
-  assert.ok(Math.abs(angle - 26.565) < 0.01, 'a 2:1 grid, per ART_REQUEST.md §10');
 });
 
 // ── reinforcements (MST_PARITY §2.4, v31) ────────────────────
@@ -2476,27 +2450,6 @@ check('every AUTHORED sprite listed in mstart.js exists and meets the brief', ()
     assert.ok(fs.existsSync(full), `${prop} -> ${file} is listed but missing`);
     assert.deepEqual(mstProblems(readPng(full), { colours: 18 }), [], `${file}`);
   }
-});
-
-check('the plate cut flattens grain into surfaces, and the filters are what does it', () => {
-  // A noisy two-region "yard": the speckle the first plate cut shipped.
-  const w = 120, h = 80, mk = () => {
-    const d = new Uint8ClampedArray(w * h * 4); let s = 7;
-    for (let i = 0; i < w * h; i++) {
-      s = (s * 1103515245 + 12345) & 0x7fffffff;
-      const base = (i % w) < w / 2 ? 70 : 150, n = (s % 41) - 20;
-      d[i * 4] = base + n; d[i * 4 + 1] = base + n - 10; d[i * 4 + 2] = base + n - 25; d[i * 4 + 3] = 255;
-    }
-    return d;
-  };
-  const flecks = d => { let n = 0; for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    const i = (y * w + x) * 4, v = d[i];
-    if ([-4, 4, -w * 4, w * 4].every(o => d[i + o] !== v)) n++; } return n; };
-  const raw = mk(); flattenImage(raw, w, h, { colours: 12, majority: false, denoise: false });
-  const cut = mk(); flattenImage(cut, w, h, { colours: 12 });
-  assert.ok(flecks(raw) > 200, `the control is not speckled (${flecks(raw)}) — the check proves nothing`);
-  assert.ok(flecks(cut) < flecks(raw) * 0.1, `denoise + majority left ${flecks(cut)} flecks of ${flecks(raw)}`);
-  assert.ok(distinctColours(cut) <= 12);
 });
 
 // ---------------------------------------------------------------------------

@@ -1,6 +1,13 @@
 # TURF — Composite Design Document (Working Title)
 *Grid-based tactics roguelike — Nordic 90s street underworld*
 
+> **TURF 2.0 (owner, 2026-12-28) moves two things below.** The picture is Metal
+> Slug Tactics' and everything round the fight is Mewgenics': a block to come
+> home to, people with quirks, scars and veterans who teach. And **death lasts**:
+> going down leaves a scar, going down twice in one night is final. Where this
+> document says "no permadeath", 2.0 says otherwise. `COMPLETE_PLAN.md` has the
+> order of work.
+
 ---
 
 ## 1. Elevator Pitch

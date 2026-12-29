@@ -111,6 +111,31 @@ export function rim(data, w, h, cellW, cellH, colour) {
   return data;
 }
 
+// Louder paint for a louder street: more colour and a lifted middle, darks kept
+// dark so the drawing's own line still holds the shape together.
+export function pop(data, sat = 1.3, lift = 1.16) {
+  for (let i = 0; i < data.length; i += 4) {
+    if (!data[i + 3]) continue;
+    const r = data[i], g = data[i + 1], b = data[i + 2], l = r * 0.3 + g * 0.59 + b * 0.11;
+    const k = 1 + (lift - 1) * Math.min(1, l / 60);
+    data[i] = (l + (r - l) * sat) * k; data[i + 1] = (l + (g - l) * sat) * k; data[i + 2] = (l + (b - l) * sat) * k;
+  }
+  return data;
+}
+// One more pixel of dark line round every drawing on a sheet, inside its cell.
+export function outline(data, w, h, cellW = w, cellH = h) {
+  const on = new Uint8Array(w * h);
+  for (let i = 0; i < on.length; i++) on[i] = data[i * 4 + 3] > 127 ? 1 : 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x; if (on[i]) continue;
+    const cx = x % cellW, cy = y % cellH;
+    if ((cx > 0 && on[i - 1]) || (cx < cellW - 1 && on[i + 1]) || (cy < cellH - 1 && on[i + w]) || (cy > 0 && on[i - w])) {
+      data[i * 4] = INK[0]; data[i * 4 + 1] = INK[1]; data[i * 4 + 2] = INK[2]; data[i * 4 + 3] = 255;
+    }
+  }
+  return data;
+}
+
 // ── hazards ─────────────────────────────────────────────────────────
 const px = (c, x, y, w, h, ink) => { c.fillStyle = ink; c.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, w, h); };
 const FLAME = ['#7d2413', '#d2481f', '#f58a2e', '#ffd98a'];
