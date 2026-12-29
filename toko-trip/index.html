@@ -198,27 +198,28 @@
     // island's collision is a raycast against 40k+ triangles of terrain every
     // frame, which is affordable with a bounds tree and nothing like
     // affordable without one. That is the whole reason it is here.
-    import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+    import { MeshBVH, computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
     // how the cove LOOKS lives in cove/js; what it does lives here
     import { createEye } from './place/eye.js?v=1';
-    import { createTravel } from './place/travel.js?v=8';
+    import { createTravel } from './place/travel.js?v=9';
     import { GUESTS } from './place/guest.js?v=1';
     import { rack } from './place/deck.js?v=3';
     import { wand } from './place/wand.js?v=1';
     import * as cards from './place/cards.js?v=3';
     import { createFlatPad } from './place/flatpad.js?v=1';
-    import * as shade from './cove/js/shade.js?v=3';
-    import { createSky } from './cove/js/sky.js?v=3';
-    import { createShore, SURF_HZ } from './cove/js/shore.js?v=5';
-    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=4';
-    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=4';
-    import { dayPost, lampPaper, gull, radioSet, shutBook } from './cove/js/props.js?v=3';
-    import { WIND, blow, gustAt, LEAD, LONG, createLeaves } from './cove/js/wind.js?v=2';
+    import * as shade from './cove/js/shade.js?v=4';
+    import { createSky } from './cove/js/sky.js?v=4';
+    import { createShore, SURF_HZ } from './cove/js/shore.js?v=6';
+    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=5';
+    import { seat as seatLight, loadBounce, tickBounce, BOUNCE, GRID } from './cove/js/bounce.js?v=1';
+    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=5';
+    import { dayPost, lampPaper, gull, radioSet, shutBook } from './cove/js/props.js?v=4';
+    import { WIND, blow, gustAt, LEAD, LONG, createLeaves } from './cove/js/wind.js?v=3';
     import { RAIN, STORM, uWhere, weather, callRain, rainAt, strike } from './cove/js/weather.js?v=1';
-    import { createRain } from './cove/js/rain.js?v=1';
-    import { hearth, createFire, fireAt, uHeat } from './cove/js/fire.js?v=1';
-    import { createEar } from './cove/js/ear.js?v=1';
-    import { createJungle } from './cove/js/jungle.js?v=3';
+    import { createRain } from './cove/js/rain.js?v=2';
+    import { hearth, createFire, fireAt, uHeat } from './cove/js/fire.js?v=2';
+    import { createEar } from './cove/js/ear.js?v=2';
+    import { createJungle } from './cove/js/jungle.js?v=4';
 
     // ── palette ──
     const P = {
@@ -688,6 +689,7 @@
     // all merge into one draw; the geometry says which it is (`aKind`). And
     // two for what grows, lit from behind as much as from in front.
     const satin = createSolid(-PAD_H);
+    seatLight(chairP[0], chairP[2], chairYaw + Math.PI); loadBounce('./cove/light/nook.bin?v=1');
     const plants = createPlantMaterials();
 
     // transformed clone → the static merge pile (one draw call at the end).
@@ -2802,8 +2804,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 39;
+    const TRIP_V = 40;
     const NEWS = [
+      { v: 40, key: 'glow', title: 'LIGHT GETS ROUND',
+        lines: ['the cave again: its lamps', 'now light the far stone.', 'turn round when you sit.'],
+        at: 0, spot: () => nook(0.55, -1.15), look: () => nook(0.79, -0.31) },
       { v: 39, key: 'weather', title: 'RAIN ON THE BAY',
         lines: ['it comes to you over the', 'water. when it has gone,', 'turn round. feed the fire.'],
         at: 0, spot: () => nook(0.4, -0.2), look: () => nook(0.1, -9), then: () => callRain(true) },
@@ -3828,6 +3833,7 @@
       weather(dt, t, { sun: cur.sunDir, night: U.night.value, still: TIDE_RATES[comfort.time][1] === 0 });
       if (Math.abs(RAIN.over - paintedOver) > 0.004 || (RAIN.over === 0 && paintedOver > 0)) pushMood();
       gustUpdate(dt); rain.update(); hearthFire.update(dt, t, camera); ear.update(dt, t, hearthFire.state.heat, uWhere.value);
+      BOUNCE.ember.value = hearthFire.light.intensity; if (BOUNCE.ready && !BOUNCE.mixes) pushMood(); else tickBounce();
       // a gust is SEEN as well as heard: the crowns lean into it
       for (const c of crowns) {
         const w = gustAt(c.position.x, c.position.z), lean = 1 + 1.2 * w;
@@ -4081,7 +4087,7 @@
         perf: () => ({ ...perfSample, on: perfOn, backend: backendName(), tier: TIER.name }),
         // the soundscape: where it comes from, and whether it is really off
         audioStart, gullCry, waterEdge, touch, touchAt, touchPress, controllers, shoreHit, feetUpdate, onSand, walkTo(x, z, a, b) { eye.x = x; eye.z = z; footY = standY(x, z, gy(x, z) + 1) ?? gy(x, z); eye.y = footY + eyeH; yaw = a; pitch = b; }, gyAt: gy, seaTop: () => water.position.y,
-        RAIN, STORM, callRain, rainAt, strike: () => strike(clock.elapsedTime, cur.sunDir), weather, hearthFire, feedFire, ear, rain, fireSpot: [fireX, fireY, fireZ],
+        BOUNCE, tickBounce, bake: { GRID, BVH: MeshBVH, THREE, terrain, statics, jungleAt }, RAIN, STORM, callRain, rainAt, strike: () => strike(clock.elapsedTime, cur.sunDir), weather, hearthFire, feedFire, ear, rain, fireSpot: [fireX, fireY, fireZ],
         gustNow: (at = 0) => gustStart(at), gustUpdate, gustAt, leaves,
         capture: (on) => {
           if (on) { stepT = clock.elapsedTime; renderer.setAnimationLoop(null); }
@@ -4119,6 +4125,6 @@ ripple: () => ({ ...shore.RIPPLE, time: shade.U.time.value }),
       },
     };
   </script>
-  <script type="module" src="../hub/shell.js?v=294"></script>
+  <script type="module" src="../hub/shell.js?v=295"></script>
 </body>
 </html>

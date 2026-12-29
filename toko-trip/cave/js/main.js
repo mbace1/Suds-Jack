@@ -1,16 +1,17 @@
 // THE CAVE. A shelf to sit on at the edge of clear water, under a hole in the
 // roof. Its ground, and the parts it is made of; the frame is place/place.js.
-import * as F from './field.js?v=6';
-import { paint, dark, electric } from './light.js?v=6';
+import * as F from './field.js?v=7';
+import { paint, dark, electric } from './light.js?v=7';
+import { loadBounce, BOUNCE } from './bounce.js?v=7';
 import { openPlace } from '../../place/place.js?v=5';
 let tips = [], pool = null, lamps = null, last = -1, S = null;
-const snd = import('./sound.js?v=6').then(m => S = m);
+const second = loadBounce(), snd = import('./sound.js?v=7').then(m => S = m);
 
 await openPlace({
   name: 'the cave', handle: '__cave', field: F, far: 60, card: [0.62, -0.95],
   parts: ['rock', 'water', 'life', 'lamps', 'sound'],
   async load(p) {
-    const m = await import(`./${p}.js?v=6`); await snd;
+    const m = await import(`./${p}.js?v=7`); await snd; await second;      // the pool takes its picture of the lit cave, so the light is there first
     return { async create(ctx) {
       const part = await m.create({ ...ctx, tips: () => tips, heard: (x, z, i) => S.heard(x, z, i), said: on => S.relay(on) }) || {};
       if (p === 'rock') tips = part.tips; if (p === 'water') pool = part; if (p === 'lamps') lamps = part; return part;
@@ -28,3 +29,4 @@ await openPlace({
 
 // the yellow box is a thing to point at, the same as a postcard is
 if (lamps) { window.__cave.cards.push(lamps.box); addEventListener('keydown', e => { if (e.code === 'KeyN' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) lamps.toggle(); }); }
+window.__cave.bounce = BOUNCE;

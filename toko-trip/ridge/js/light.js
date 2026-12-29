@@ -3,8 +3,8 @@
 // lantern by your foot, and towns under the cloud. No lamps in the scene and no
 // shadow maps: the mountains' shadows are baked, the railing's are a sum.
 import * as THREE from 'three';
-import * as F from './field.js?v=5';
-import { noise, NOISE } from '../../cove/js/shade.js?v=3';
+import * as F from './field.js?v=6';
+import { noise, NOISE } from '../../cove/js/shade.js?v=4';
 const { uniform, float, vec2, vec3, positionWorld, cameraPosition, mix, smoothstep, max, min, abs, exp, dot, normalize, length, fract } = THREE.TSL;
 
 // linear light, by eye through ACES:   dawn                     night
