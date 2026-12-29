@@ -75,7 +75,7 @@ async function play() {
     const b = p.buttons.map((x) => x.pressed), y = p.axes[1] ?? 0; b[90] = y < -0.6 || b[12]; b[91] = y > 0.6 || b[13]; const hit = (i) => b[i] && !was[i], open = !$('menu').hidden, up = !$('card').classList.contains('hide');
     if (hit(9)) { if (up) go(); else menu(!open); } else if (open) { const L = [...$('menu').querySelectorAll('button:not([hidden])')]; let i = L.indexOf(document.activeElement); if (hit(90)) L[(i + L.length - 1) % L.length].focus(); if (hit(91)) L[(i + 1) % L.length].focus(); if (hit(0)) { L[Math.max(0, i)].click(); padDash = true; } if (hit(1)) menu(false); } else if (up && hit(0)) { go(); padDash = true; } was = b; };
   // ?stats: what this device manages, to read off a screen
-  const st = Object.assign(document.createElement('pre'), { style: 'position:fixed;left:14px;bottom:8px;margin:0;font:600 13px/1.4 ui-monospace,monospace;text-shadow:0 1px 3px #000;pointer-events:none' }); $('hud').after(st); let fr = 0, frT = performance.now(), worst = 0, gpu = 0;
+  const st = Object.assign(document.createElement('pre'), { style: 'position:fixed;left:18px;top:48px;margin:0;font:600 13px/1.4 ui-monospace,monospace;text-shadow:0 1px 3px #000;pointer-events:none' }); $('hud').after(st); let fr = 0, frT = performance.now(), worst = 0, gpu = 0;
   let flying = 0;
   const frame = (now) => {
     requestAnimationFrame(frame); if (flying > 1) return;   // never more than two pictures waiting: what you see is what your hands just did
