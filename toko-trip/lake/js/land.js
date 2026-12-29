@@ -4,9 +4,9 @@
 // leaf by leaf with the way each leaf faces, so the light on them is worked out
 // and not painted.
 import * as THREE from 'three';
-import * as F from './field.js?v=3';
-import { C, S, lightAt, air, noise } from './light.js?v=3';
-import { WALL, atlas } from './stone.js?v=3';
+import * as F from './field.js?v=4';
+import { C, S, lightAt, air, noise } from './light.js?v=4';
+import { WALL, atlas } from './stone.js?v=4';
 const { attribute, varying, texture, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, float, mix, smoothstep, max, abs, normalize, sin, exp, dFdx, dFdy } = THREE.TSL;
 const { n3, f2, smooth, lerp, rng, WATER, SUN } = F, Q = F.TIER.name === 'quest';
 

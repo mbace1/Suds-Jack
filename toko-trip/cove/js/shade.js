@@ -5,6 +5,7 @@
 //
 // Colours are linear light, chosen by eye through ACES.
 import * as THREE from 'three';
+import { veil, bow } from './weather.js?v=1';
 const { uniform, renderGroup, texture, float, vec3, normalView, positionViewDirection, diffuseColor, cameraViewMatrix,
   positionWorld, cameraPosition, max, dot, exp, length, smoothstep, fog } = THREE.TSL;
 
@@ -46,9 +47,13 @@ export const U = {
   sea: shared(0), tide: shared(0), damp: shared(0.3), caustic: shared(0),
 };
 export const hazeAt = i => new THREE.Color(...HOURS.haze[i]).getHexString();       // the air at one hour, exactly as tuned
-export function paint(g, d, m, sunDir) {
+// what a rain cloud overhead does to each of them: [how far toward grey, how bright that grey is]
+const UNDER = { zen: [0.75, 1.0], cool: [0.60, 0.72], warm: [0.66, 0.34], glow: [0.95, 0.08], disc: [1, 0], haze: [0.72, 0.72], inscat: [0.86, 0.14], lit: [0.80, 0.34], shade: [0.55, 0.80],
+  sun: [0.94, 0.15], up: [0.55, 0.80], down: [0.60, 0.55], front: [0.82, 0.30], back: [0.50, 0.75], shoal: [0.30, 0.70], deep: [0.25, 0.90] };
+export function paint(g, d, m, sunDir, over = 0) {
   for (const k in HOURS) { const [a, b, c] = HOURS[k];
-    C[k].value.setRGB(a[0] * g + b[0] * d + c[0] * m, a[1] * g + b[1] * d + c[1] * m, a[2] * g + b[2] * d + c[2] * m, THREE.LinearSRGBColorSpace); }
+    C[k].value.setRGB(a[0] * g + b[0] * d + c[0] * m, a[1] * g + b[1] * d + c[1] * m, a[2] * g + b[2] * d + c[2] * m, THREE.LinearSRGBColorSpace);
+    if (over > 0) { const v = C[k].value, [u, b2] = UNDER[k], q = u * over, l = (v.r * 0.30 + v.g * 0.55 + v.b * 0.15) * b2; v.setRGB(lerp(v.r, l * 0.90, q), lerp(v.g, l * 1.00, q), lerp(v.b, l * 1.13, q), THREE.LinearSRGBColorSpace); } }
   // at dusk the light still comes from just over the sea, but the disc has gone under
   U.sun.value.set(sunDir.x, sunDir.y - 0.10 * d, sunDir.z).normalize();
   U.air.value.set(sunDir.x, Math.max(sunDir.y, 0.05), sunDir.z).normalize();
@@ -119,6 +124,9 @@ export function airFog() {
   const v = positionWorld.sub(cameraPosition), dist = max(length(v), 0.001).toVar(), d = v.div(dist).toVar();
   const s = max(dot(d, U.air), 0), s2 = s.mul(s), s8 = s2.mul(s2).mul(s2).mul(s2).toVar();
   const f = float(1).sub(exp(dist.sub(4).max(0).mul(U.density).mul(s8.mul(0.9).add(smoothstep(-0.7, 0.8, dot(d, U.air)).mul(0.5)).add(0.5)).negate()));
-  return fog(C.haze.add(C.inscat.mul(s2.mul(0.10).add(s8.mul(0.40)).add(s8.pow(8).mul(0.6)))), f);
+  const wet = veil(positionWorld.xz).toVar(), a = max(f, wet), air = C.haze.add(C.inscat.mul(s2.mul(0.10).add(s8.mul(0.40)).add(s8.pow(8).mul(0.6))));
+  // the bow is in the drizzle, and there is drizzle between you and the trees
+  const b = bow(d, U.air).mul(C.warm.add(C.lit)).mul(smoothstep(6, 20, dist).mul(0.20)).toVar(), a2 = max(a, b.x.add(b.y).add(b.z).mul(0.25)).toVar();
+  return fog(THREE.TSL.mix(air, C.haze.mul(0.36).add(C.shade.mul(0.52)), wet).mul(a).add(b).div(max(a2, 1e-4)), a2);
 }
 export { vec3 };

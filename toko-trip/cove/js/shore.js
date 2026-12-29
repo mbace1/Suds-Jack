@@ -5,12 +5,13 @@
 //
 // Heights are terrain heights: mean sea level is 0, the world is floorY lower.
 import * as THREE from 'three';
-import { C, U, smooth, lerp, rng, slopes, tile, noise, CoveMaterial, toView } from './shade.js?v=2';
-import { skyColour } from './sky.js?v=2';
+import { C, U, smooth, lerp, rng, slopes, tile, noise, CoveMaterial, toView } from './shade.js?v=3';
+import { skyColour } from './sky.js?v=3';
 import { createTouch } from './touch.js?v=1';
-import { gustNode, paws, veils } from './wind.js?v=1';
+import { gustNode, paws, veils } from './wind.js?v=2';
+import { rainNode, whenLive, drops, spots } from './weather.js?v=1';
 const { attribute, uniform, texture, float, vec2, vec3, positionLocal, positionWorld, cameraPosition, normalWorldGeometry, vertexColor,
-  mix, smoothstep, step, exp, sin, cos, max, min, dot, normalize, reflect, fract, Fn } = THREE.TSL;
+  mix, smoothstep, If, step, exp, sin, cos, max, min, dot, normalize, reflect, fract, Fn } = THREE.TSL;
 
 export const SURF_HZ = 0.065;              // one wave every fifteen seconds
 const SPAN = 80, REACH = 0.10, LAMBDA = 3.7;      // metres of map; height of the run-up; between breakers
@@ -124,10 +125,13 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const back = exp(q.div(-0.17)), front = exp(q.oneMinus().div(-0.055)), tall = swellTall(D).mul(uneven).mul(smoothstep(0.45, 0.85, out.length())).toVar();
     const roller = mix(back.mul(-1 / 0.17), front.mul(1 / 0.055), step(back, front)).mul(tall).div(LAMBDA).clamp(-0.5, 0.5);
     const t = U.time, r1 = texture(ripT, p.div(RIPPLE.a).add(vec2(...RIPPLE.va).mul(t))), r2 = texture(ripT, p.yx.div(RIPPLE.b).add(vec2(...RIPPLE.vb).mul(t))), r3 = texture(ripT, p.div(13).add(vec2(0.012, -0.019).mul(t)));
-    const calm = smoothstep(0.0, 0.35, depth).mul(0.85).add(0.15), ruffle = paws(p, t).toVar(), breeze = ruffle.mul(1.15).add(1);
+    const calm = smoothstep(0.0, 0.35, depth).mul(0.85).add(0.15), rain = rainNode(p).toVar(), ruffle = max(paws(p, t), whenLive(() => rain.mul(noise(p.div(1.3).add(vec2(t.mul(0.21), t.mul(-0.17)))).r.mul(0.5).add(0.35)))).toVar(), breeze = ruffle.mul(1.15).add(1);
     const rip = r1.rg.sub(0.5).mul(0.42).add(r2.gr.sub(0.5).mul(0.24)).add(r3.rg.sub(0.5).mul(0.46)).mul(calm).mul(breeze).toVar();
     const rung = touch.water(p).toVar();                    // what you did to it
     const slope = rip.mul(rung.xy.length().mul(3).clamp().mul(0.45).oneMinus()).add(rung.xy.mul(2.6).clamp(-0.55, 0.55)).sub(swellS(p).mul(smoothstep(0.2, 1.4, depth))).sub(out.mul(roller)).toVar();
+    // rain on it: rings where you can see them one by one, a white beat where you cannot
+    If(rain.greaterThan(0.01).and(dist.lessThan(13)), () => { const near = smoothstep(13, 4, dist).mul(rain).mul(0.75); slope.addAssign(drops(p, t, 0.34, 1.5, 1).add(drops(p.add(3.7), t, 0.21, 1.9, 40)).add(drops(p.add(9.1), t, 0.52, 1.2, 80)).mul(near).mul(1.5)); });
+    const beat2 = whenLive(() => rain.mul(smoothstep(2, 15, dist)).mul(noise(p.div(2.1).add(t.mul(0.9))).r.mul(0.7).add(0.45))).toVar();
     const N = normalize(vec3(slope.x, 1, slope.y)).toVar(), nv = max(dot(N, V), 0.03).toVar();
 
     // what it reflects. Far off, only the faces turned to you show, so it reflects a higher sky.
@@ -146,7 +150,7 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
 
     const see = through.oneMinus().toVar(), keep = F.oneMinus();
     const a0 = F.add(keep.mul(see)).toVar();
-    const col = F.mul(mirror).add(keep.mul(see).mul(body)).div(max(a0, 0.02)).toVar();
+    const col = F.mul(mirror).add(keep.mul(see).mul(body)).div(max(a0, 0.02)).toVar(); col.assign(mix(col, C.haze.add(C.up.mul(0.16)), beat2.mul(0.46)));
 
     // foam: torn off each breaker, laced out behind it, and drawn up the sand
     const drift = vec2(sin(t.mul(0.31).add(p.y)), cos(t.mul(0.27).add(p.x))).mul(0.04);
@@ -197,7 +201,9 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const film = reached.mul(exp(since.mul(-0.30))).toVar();                    // still a mirror
     const wetNow = max(reached.mul(exp(since.mul(-0.05))), smoothstep(0.01, -0.01, above)).toVar();
     const damp = smoothstep(U.damp.add(0.10), U.damp.sub(0.02), h.add(n2.r.sub(0.5).mul(0.05))).toVar();   // the tide's own mark
-    const wet = max(wetNow, damp.mul(0.78)).toVar();
+    // a shower wets it in spots, then altogether, and it dries the same way back
+    const rained = spots(p, smoothstep(7, 3, dist)).toVar();
+    const wet = max(max(wetNow, damp.mul(0.78)), rained.mul(0.74)).toVar();
 
     // ripples lie in patches, high and dry, and fainter on the bed
     const patch = smoothstep(0.30, 0.62, n1.r.mul(0.7).add(n2.g.mul(0.3))).toVar(), dry = wet.oneMinus();
@@ -234,13 +240,15 @@ export function createShore({ groundHeight, vnoise, floorY, caustics, tideAmp, q
     const net = w1.mul(w2).mul(2.6).add(w1.mul(0.35)).mul(focus).mul(U.caustic);
     const albedo = col.mul(sink).mul(net.add(mix(1, 0.86, focus.mul(U.caustic)))).toVar();
     const V = normalize(cameraPosition.sub(P)), Nw = normalize(mix(N, normalWorldGeometry, 0.75)), f = max(dot(Nw, V), 0.04).oneMinus().pow(5).mul(0.9).add(0.03), R = reflect(V.negate(), Nw);
-    const shine = film.mul(smoothstep(0.006, 0.0, under)).mul(0.95).add(wet.mul(0.10)).mul(f);
+    const shine = film.mul(smoothstep(0.006, 0.0, under)).mul(0.95).add(wet.mul(0.10)).add(rained.mul(0.22)).mul(f);
 
     sandMat.normalNode = toView(N); sandMat.colorNode = albedo; sandMat.model.ao = K.r.mul(dug.mul(0.40).oneMinus());
     sandMat.emissiveNode = Fn(() => skyColour(normalize(vec3(R.x, R.y.abs().add(0.02), R.z)), 3).mul(shine))();
   }
 
-  return { sea, seaMat, sandMat, fire, touch, runUp: (t, late) => { const q = ((t * SURF_HZ + late) % 1 + 1) % 1, r = Math.min(1, Math.max(0, (q - UP) / BACK)); return REACH * (q < UP ? Math.sin(q / UP * Math.PI / 2) : 1 - r * r); }, RIPPLE, map, REACH,
+  // what a drop meets at p: the sand, or the sea
+  const groundNode = p => { return max(texture(map.t, p.div(SPAN).add(0.5)).level(0).r, U.sea).add(floorY).add(0.004); };
+  return { sea, seaMat, sandMat, fire, touch, groundNode, runUp: (t, late) => { const q = ((t * SURF_HZ + late) % 1 + 1) % 1, r = Math.min(1, Math.max(0, (q - UP) / BACK)); return REACH * (q < UP ? Math.sin(q / UP * Math.PI / 2) : 1 - r * r); }, RIPPLE, map, REACH,
     // the same run-up, for anything on the page that needs a number
     reachAt(t, x, z) { const late = map.sample(x, z)[2], q = ((t * SURF_HZ + late) % 1 + 1) % 1, r = Math.min(1, Math.max(0, (q - UP) / BACK)); return REACH * (q < UP ? Math.sin(q / UP * Math.PI / 2) : 1 - r * r); },
     causticAt: under => smooth(0.02, 0.28, under) * Math.exp(-under * 0.75) };

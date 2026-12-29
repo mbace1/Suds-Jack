@@ -1,8 +1,8 @@
 // WHAT THE TOWERS ARE MADE OF, drawn: limestone that rain has run down for a very
 // long time, and one sheet of eight rainforest trees.
 import * as THREE from 'three';
-import { rng, smooth, lerp } from './field.js?v=3';
-import { slopes, tile } from '../../cove/js/shade.js?v=2';
+import { rng, smooth, lerp } from './field.js?v=4';
+import { slopes, tile } from '../../cove/js/shade.js?v=3';
 const sat = v => v < 0 ? 0 : v > 1 ? 1 : v;
 
 function lattice(px, py, seed) { const r = rng(seed), t = Float32Array.from({ length: px * py }, r); return (u, v) => { const X = u * px, Y = v * py, i = Math.floor(X), j = Math.floor(Y), f = X - i, g = Y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g), i0 = ((i % px) + px) % px, i1 = (i0 + 1) % px, j0 = (((j % py) + py) % py) * px, j1 = (((j + 1) % py + py) % py) * px; return (t[j0 + i0] * (1 - a) + t[j0 + i1] * a) * (1 - b) + (t[j1 + i0] * (1 - a) + t[j1 + i1] * a) * b; }; }

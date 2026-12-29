@@ -2,9 +2,9 @@
 // being. One material, one kind of stone.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import * as F from './field.js?v=5';
-import { C, E3, lineHue, nearLine, roundPool, lightAt, noise, air } from './light.js?v=5';
-import { slopes, tile } from '../../cove/js/shade.js?v=2';
+import * as F from './field.js?v=6';
+import { C, E3, lineHue, nearLine, roundPool, lightAt, noise, air } from './light.js?v=6';
+import { slopes, tile } from '../../cove/js/shade.js?v=3';
 const { rng, smooth, lerp, n3, WATER, TIER } = F;
 const { vertexColor, positionWorld, normalWorldGeometry, cameraPosition, vec2, vec3, vec4, float, mix, smoothstep, normalize, max, abs, dot, exp, length } = THREE.TSL;
 

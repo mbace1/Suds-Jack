@@ -51,7 +51,7 @@
   <!-- three r188 from a local vendor/ copy, not the CDN — same rule sudsjack
        and hyperdagger landed on (offline workers and captive networks both
        punish a CDN import; a beach should not need a signal) -->
-  <!-- Every three.js file has ?v=188 on it, the ones it imports by itself
+  <!-- Every three.js file has ?v=0 on it, the ones it imports by itself
        included: a new release under an old address is half a release for as
        long as somebody's cache lasts. Bump them all together. -->
   <script type="importmap">
@@ -201,20 +201,24 @@
     import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
     // how the cove LOOKS lives in cove/js; what it does lives here
     import { createEye } from './place/eye.js?v=1';
-    import { createTravel } from './place/travel.js?v=7';
+    import { createTravel } from './place/travel.js?v=8';
     import { GUESTS } from './place/guest.js?v=1';
     import { rack } from './place/deck.js?v=3';
     import { wand } from './place/wand.js?v=1';
     import * as cards from './place/cards.js?v=3';
     import { createFlatPad } from './place/flatpad.js?v=1';
-    import * as shade from './cove/js/shade.js?v=2';
-    import { createSky } from './cove/js/sky.js?v=2';
-    import { createShore, SURF_HZ } from './cove/js/shore.js?v=4';
-    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=3';
-    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=3';
-    import { dayPost, lampPaper, gull, radioSet, shutBook } from './cove/js/props.js?v=2';
-    import { WIND, blow, gustAt, LEAD, LONG, createLeaves } from './cove/js/wind.js?v=1';
-    import { createJungle } from './cove/js/jungle.js?v=2';
+    import * as shade from './cove/js/shade.js?v=3';
+    import { createSky } from './cove/js/sky.js?v=3';
+    import { createShore, SURF_HZ } from './cove/js/shore.js?v=5';
+    import { palm, tuft, oats, createPlantMaterials } from './cove/js/plants.js?v=4';
+    import { board, boulder, kind, createSolid } from './cove/js/solid.js?v=4';
+    import { dayPost, lampPaper, gull, radioSet, shutBook } from './cove/js/props.js?v=3';
+    import { WIND, blow, gustAt, LEAD, LONG, createLeaves } from './cove/js/wind.js?v=2';
+    import { RAIN, STORM, uWhere, weather, callRain, rainAt, strike } from './cove/js/weather.js?v=1';
+    import { createRain } from './cove/js/rain.js?v=1';
+    import { hearth, createFire, fireAt, uHeat } from './cove/js/fire.js?v=1';
+    import { createEar } from './cove/js/ear.js?v=1';
+    import { createJungle } from './cove/js/jungle.js?v=3';
 
     // ── palette ──
     const P = {
@@ -1932,6 +1936,11 @@
     for (const g of jungle.trunks) pile.push(g);
     island.add(jungle.group);
 
+    // ═══ A FIRE TO SIT BY ═══ cove/js/fire.js: left of where you look, past the boards
+    const [fireX, fireZ] = nook(-0.80, -1.50), fireY = groundHeight(fireX, fireZ);
+    pile.push(...hearth(fireX, fireZ, fireY, groundHeight, nook(-1.74, -0.42)));
+    const hearthFire = createFire({ scene, x: fireX, z: fireZ, y: fireY - PAD_H, quest: TIER.name === 'quest' });
+
     // the static merge — everything above that neither moves nor answers a ray
     const statics = new THREE.Mesh(mergeFor(pile), satin);
     statics.castShadow = true;
@@ -2265,8 +2274,9 @@
     // Everything that paints the world from `cur`. Split out of applyMood so
     // the day can write `cur` itself and reuse all of it — one place that
     // knows what a mood touches, however the mood arrived.
+    let paintedOver = 0;
     function pushMood() {
-      shade.paint(cur.gold, cur.dusk, cur.noon, cur.sunDir);
+      shade.paint(cur.gold, cur.dusk, cur.noon, cur.sunDir, paintedOver = RAIN.over);
       const L = shade.C;
       sun.color.copy(L.sun.value); sun.intensity = 1;
       sun.position.copy(cur.sunDir).multiplyScalar(60);
@@ -2290,6 +2300,7 @@
     // Nothing connects to ctx.destination. Every voice, the radio included,
     // goes through the listener, so ONE setting silences all of it and any
     // sound added later inherits that for free.
+    const ear = createEar({ listener, scene, fire: { x: fireX, y: fireY - PAD_H + 0.2, z: fireZ }, boards: { x: chairP[0], z: chairP[2] } });
     let AC = null, noiseBuf = null, chimeBus = null, gullBus = null, gullHost = null;
     const surfVoices = [];        // the wash, breathed by the visible tide
     const windVoices = [];        // one per swaying crown
@@ -2302,6 +2313,7 @@
     // it goes. The quiet between is most of the sound.
     // It crosses the island: cove/js/wind.js says where it has got to, for the
     // ear and the eye alike. `gust` is what the chair feels.
+    const rain = createRain({ scene, quest: TIER.name === 'quest', fireAt, uFire: uHeat, ground: shore.groundNode });
     const GUST = { every: [40, 74] };
     let gust = 0, blowing = false, nextGustIn = 7;
     // the next one is counted from the START of this one, so the gap after a
@@ -2311,6 +2323,8 @@
       nextGustIn = GUST.every[0] + Math.random() * (GUST.every[1] - GUST.every[0]);
     }
     function gustUpdate(dt) {
+      // a shower pushes its own wind ahead of it
+      if (RAIN.live && !RAIN.blown && RAIN.head > -85) { RAIN.blown = true; if (!blowing) gustStart(); }
       if (!blowing) { nextGustIn -= dt; if (nextGustIn <= 0) gustStart(); }
       else if ((blow.age += dt) > LONG) { blowing = false; blow.age = -1e3; }
       gust = gustAt(chairP[0], chairP[2]);
@@ -2424,6 +2438,7 @@
       chimeBus = AC.createGain(); chimeBus.gain.value = 1;
       chimeBus.connect(out);
 
+      ear.start(AC);
       applyAir(true);
       applySound();
     }
@@ -2524,7 +2539,7 @@
       tideEdgeT -= dt;
       if (tideEdgeT <= 0) { tideEdgeT = 2; retuneSurf(); }
       nextGull -= dt;
-      if (nextGull <= 0) { gullCry(); nextGull = gullEvery(); }
+      if (nextGull <= 0) { if (RAIN.here < 0.1) gullCry(); nextGull = gullEvery(); }
       nextWild -= dt;
       if (nextWild <= 0 && wildBus) wildCall(smooth(0.2, 1.6, cur.lantern) > 0.5);
     }
@@ -2787,8 +2802,11 @@
     //
     // Nothing nags: the card only glows while there is something you have not
     // tried, and when you have tried everything it just says so.
-    const TRIP_V = 37;
+    const TRIP_V = 39;
     const NEWS = [
+      { v: 39, key: 'weather', title: 'RAIN ON THE BAY',
+        lines: ['it comes to you over the', 'water. when it has gone,', 'turn round. feed the fire.'],
+        at: 0, spot: () => nook(0.4, -0.2), look: () => nook(0.1, -9), then: () => callRain(true) },
       { v: 37, key: 'dunes', title: 'THE SINGING DUNES',
         lines: ['a rug, tea, the last sun.', 'point at a steep face', 'and hear it sing.'],
         at: 0, spot: () => nook(0.4, -0.2), look: () => nook(1.36, -0.535) },
@@ -3319,7 +3337,7 @@
     // `statics` carries the jetty deck, so it has to be aimable — and
     // `ownerOf` calls it ground, which is only true where the face points up.
     // actOn asks that, so the side of a rock is not a destination.
-    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, ridgeCard, lakeCard, dunesCard, dustCard, verdict, welcome];
+    const rayTargets = [terrain, statics, totem, radio, chairHit, book, sign, slate, postcard, woodCard, caveCard, ridgeCard, lakeCard, dunesCard, dustCard, verdict, welcome, hearthFire.hit];
     const controllers = [];
     for (let i = 0; i < 2; i++) {
       const c = renderer.xr.getController(i);
@@ -3448,6 +3466,7 @@
     function ownerOf(obj) {
       for (let o = obj; o; o = o.parent) {
         if (o === totem) return 'totem';
+        if (o === hearthFire.hit) return 'fire';
         if (o === radio) return 'radio';
         if (o === book) return 'book';
         if (o === sign) return 'sign';
@@ -3467,11 +3486,13 @@
       }
       return null;
     }
+    function feedFire() { hearthFire.feed(); ear.feed(); }
     function actOn(hit, heldMs = 0) {
       if (!hit) return;
       if (hit.object.userData.place) return hit.object.userData.go();
       const kind = ownerOf(hit.object);
       if (kind === 'totem') return setMood(moodIdx + 1);
+      if (kind === 'fire') return feedFire();
       if (kind === 'radio') return radioToggle();
       if (kind === 'book') return bookAct();
       if (kind === 'sign') return goHome();
@@ -3687,6 +3708,7 @@
     addEventListener('keydown', e => {
       keys[e.code] = true;
       if (e.code === 'KeyM') setMood(moodIdx + 1);
+      if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) callRain();
       if (e.code === 'KeyP' && !e.repeat) callDeck();
       audioStart();
     });
@@ -3803,7 +3825,9 @@
       visitUpdate();
       // the card breathes while it has something you have not tried
       postcardMat.emissiveIntensity = postcard.userData.item ? 0.32 + 0.22 * Math.sin(t * 2.2) : 0.12;
-      gustUpdate(dt);
+      weather(dt, t, { sun: cur.sunDir, night: U.night.value, still: TIDE_RATES[comfort.time][1] === 0 });
+      if (Math.abs(RAIN.over - paintedOver) > 0.004 || (RAIN.over === 0 && paintedOver > 0)) pushMood();
+      gustUpdate(dt); rain.update(); hearthFire.update(dt, t, camera); ear.update(dt, t, hearthFire.state.heat, uWhere.value);
       // a gust is SEEN as well as heard: the crowns lean into it
       for (const c of crowns) {
         const w = gustAt(c.position.x, c.position.z), lean = 1 + 1.2 * w;
@@ -4057,6 +4081,7 @@
         perf: () => ({ ...perfSample, on: perfOn, backend: backendName(), tier: TIER.name }),
         // the soundscape: where it comes from, and whether it is really off
         audioStart, gullCry, waterEdge, touch, touchAt, touchPress, controllers, shoreHit, feetUpdate, onSand, walkTo(x, z, a, b) { eye.x = x; eye.z = z; footY = standY(x, z, gy(x, z) + 1) ?? gy(x, z); eye.y = footY + eyeH; yaw = a; pitch = b; }, gyAt: gy, seaTop: () => water.position.y,
+        RAIN, STORM, callRain, rainAt, strike: () => strike(clock.elapsedTime, cur.sunDir), weather, hearthFire, feedFire, ear, rain, fireSpot: [fireX, fireY, fireZ],
         gustNow: (at = 0) => gustStart(at), gustUpdate, gustAt, leaves,
         capture: (on) => {
           if (on) { stepT = clock.elapsedTime; renderer.setAnimationLoop(null); }
@@ -4094,6 +4119,6 @@ ripple: () => ({ ...shore.RIPPLE, time: shade.U.time.value }),
       },
     };
   </script>
-  <script type="module" src="../hub/shell.js?v=291"></script>
+  <script type="module" src="../hub/shell.js?v=292"></script>
 </body>
 </html>
