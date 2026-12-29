@@ -3,10 +3,10 @@
 **For GPT**, either in ChatGPT with somebody pasting, or as Codex in this
 repository. You need nothing but this folder.
 
-TURF is a tactics game in 2D pixel art. Eight of its 26 people now walk, strike
-and fall with drawings of their own (batches 1 and 2, 42 pictures, plus Vex).
+TURF is a tactics game in 2D pixel art. Thirteen of its 26 people now walk,
+strike and fall with drawings of their own (batches 1 to 3, plus Gunner, Denny and Vex).
 The others mostly have a standing pose, so they slide across the board and tip
-over stiffly when they are hit. **89 pictures are still missing: batches 3 to 5.**
+over stiffly when they are hit. **63 pictures are still missing: batches 4 and 5.**
 
 **New since batch 2: the game shows every drawing about four times larger.** A
 person used to be 58 pixels tall on the board and is now 232, close to the size
@@ -54,24 +54,12 @@ The tools need Python 3 with `numpy`, `scipy` and `Pillow`, nothing else.
 ## What to do, in order
 
 <!-- list -->
-### Batch 3: The crew you play next (18 pictures)
+### Batch 4: Who they meet (30 pictures)
 
-Deuce, Otter and Rook stand in for the crew of the second and third fights. Start with Otter. When these three are in, stop: the owner looks at them moving in the game.
-
-| Person | Holds | Pictures |
-|---|---|---|
-| [Deuce](people/deuce.md) | pistol | all six |
-| [Otter](people/otter.md) | knife | all six |
-| [Rook](people/rook.md) | bat | all six |
-
-### Batch 4: Who they meet (38 pictures)
-
-The rivals of the second and third fights. With batch 3, the first three fights of a run all move.
+The rivals of the second and third fights. With these, the first three fights of a run all move. When they are in, stop: the owner looks at them moving in the game.
 
 | Person | Holds | Pictures |
 |---|---|---|
-| [Gunner](people/gunner.md) | pistol | walk front, walk back |
-| [Denny](people/denny.md) | pistol | all six |
 | [Curt](people/grunt_curt.md) | knife | all six |
 | [Sable](people/grunt_sable.md) | pistol | all six |
 | [Ragged](people/grunt_ragged.md) | bottle | all six |
@@ -143,7 +131,7 @@ after it the face, the hands and the weapon.
 
 ## Not in this request
 
-Vex and batches 1 and 2 are finished, and Leopard has enough. Blade, Niner, Wrench, Blunt, Shooter and
+Vex, Gunner, Denny and batches 1 to 3 are finished, and Leopard has enough. Blade, Niner, Wrench, Blunt, Shooter and
 Close are not on the owner's casting sheets, so nobody has decided how they look
 from behind; in the game they wear other people's drawings. Scenery, broken props and bosses come later. Do not change the game's code, numbers or sizes.
 
