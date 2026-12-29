@@ -25,7 +25,7 @@
 // per-bullet `w.alive`.
 //
 // Numbers: js/tuning/species/warden.js. Contract: docs/SIM_CONTRACT.md.
-import { TUNING } from '../../tuning.js?v=205';
+import { TUNING } from '../../tuning.js?v=206';
 
 export default {
   init(w, g) {
