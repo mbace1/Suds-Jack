@@ -123,3 +123,17 @@ export function pointAlong(line, f) {
   }
   const z = line[line.length - 1]; return { lat: z[0], lon: z[1] };
 }
+
+// WHERE THE STREET EXTRACT ENDS (v6.14): south of the Senate Square there are no streets in the repo, but the trams run
+// on them, and their real track is. So a tram's line counts as a street to walk along: points every `step` m, a point
+// within `same` m of one already there IS that one (two lines on one street are one street), and joined to a street
+// point as near. Returns the roads to build one graph from. Never an invented line: every point is on a track or a street.
+export function withTrams(roads = [], tracks = [], { step = 22, same = 15 } = {}) {
+  const cell = .0003, grid = new Map(), k = p => `${Math.floor(p[0] / cell)},${Math.floor(p[1] / cell)}`, put = p => { const x = k(p); (grid.get(x) || grid.set(x, []).get(x)).push(p); return p; };
+  const close = p => { const cx = Math.floor(p[0] / cell), cy = Math.floor(p[1] / cell); let best = null, bd = same; for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const q of grid.get(`${cx + dx},${cy + dy}`) || []) { const d = metres(p, q); if (d < bd) { bd = d; best = q; } } return best; };
+  for (const r of roads) if (!SKIP.has(r.class)) for (const p of r.shape || []) put(p);
+  const out = [...roads];
+  for (const t of tracks) { const shape = []; for (let i = 1; i < t.length; i++) { const n = Math.max(1, Math.round(metres(t[i - 1], t[i]) / step)); for (let j = i === 1 ? 0 : 1; j <= n; j++) { const p = [t[i - 1][0] + (t[i][0] - t[i - 1][0]) * j / n, t[i - 1][1] + (t[i][1] - t[i - 1][1]) * j / n], q = close(p) || put(p); if (shape.at(-1) !== q) shape.push(q); } }
+    out.push({ class: 'tram', name: '', shape }); }
+  return out;
+}

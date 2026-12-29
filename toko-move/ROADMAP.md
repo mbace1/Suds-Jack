@@ -5,6 +5,7 @@
 Pick a box, choose the way, something happens, the place and the door (DESIGN.md §3). Next, in order:
 
 1. ~~The places at night and in the snow.~~ Shipped: all 23 and the walk, at night in v6.11 and in the snow in v6.13 (PR #773).
+   v6.14 is the quality pass: real stops and streets, a rule for every sky, street life, clearer cards.
 2. The bag on the long shift and the daily.
 
 ## THE BIG UPGRADES — proposed 2026-12-23, step 0 started the same day

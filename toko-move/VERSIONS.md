@@ -1,5 +1,27 @@
 # Toko Move — versions
 
+## v6.14 — 2026-12-29
+
+- **Real tram routes.** A ride calls at every real HSL stop on its line, by name: in the window, on the map and on the
+  sign, which has a dot for every stop. What happens aboard happens at a stop. Walks, taxis and cargo bikes follow real
+  streets (28 of the 37 walks; the rest have no street data and are still straight).
+- **Every sky has a rule** (`sky.js`), said at the start and on the button. Rain: a box that rides stays dry (+€3), one that
+  is walked gets wet (−€3). Snow: a walk pays €5, and 1 in 4 you slip (−2 min). Night: a walk pays €6, and 1 in 4 somebody
+  follows you (−2 min). Wool socks keep you dry and on your feet.
+- **Street life** (`life.js`): people at the stops and on the pavement, with umbrellas in the rain and hats in the snow, trams
+  the other way, somebody walking past close to you. Snow and rain fall in two layers.
+- **Arriving:** the tram you came on draws off across the screen, and there is the place.
+- **Clearer cards.** "What do you do?" over a story; every gain, cost and risk is a tag in its own colour; no button looks
+  recommended; the money for the third star is on the first card and at every delivery.
+- **iPad on its side:** cards and boxes a quarter bigger, the end card shows its buttons without scrolling, the night title
+  fills the screen, and the bag no longer covers the small map.
+- **Controller:** the d-pad and the stick walk a card's buttons and cross presses the lit one (they did nothing before); a
+  card that came up while something still played at night now answers. The title says "Controller ready." once
+  one is seen; other iPad browsers than Safari are reported not to pass it on, so there it suggests Safari. Tested with a simulated DualSense, not on an iPad.
+- A snowy night shows the night paintings, with snow on them, and no longer the shared street.
+- Measured on 300 shifts a run with four bots: shifts with a late box +0 to +7 points, medians +€0 to +€19. The star
+  targets stay.
+
 ## v6.13 — 2026-12-28
 
 - **Every place has its winter.** The last ten places, and the street you walk along, are painted in the snow too (PR #773).

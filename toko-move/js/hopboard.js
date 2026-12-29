@@ -154,7 +154,7 @@ export class HopBoard {
     const rides = previews.filter(p => p.hops?.some(h => h.kind === 'ride')), lane = p => (rides.length > 1 && rides.includes(p) ? (rides.indexOf(p) - (rides.length - 1) / 2) * 7.5 * d : 0);
     for (const [p, off] of [...previews].reverse().flatMap(p => this.hopsOf(p, from.id).map(h => [h, h.kind === 'ride' ? lane(p) : 0]))) { const pts = beside(this.hopPath(p).map(([lat, lon]) => fit(lat, lon)), off), ink = p.kind === 'ride' ? this.inkOf(p) : skin.label;
       ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; trace(ctx, pts);
-      ctx.strokeStyle = skin.paper; ctx.lineWidth = 11 * d; ctx.stroke(); ctx.strokeStyle = ink; ctx.lineWidth = 7 * d; if (p.kind !== 'ride') ctx.setLineDash(p.kind === 'walk' ? [1 * d, 9 * d] : [9 * d, 9 * d]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = skin.paper; ctx.lineWidth = 11 * d; ctx.stroke(); ctx.strokeStyle = ink; ctx.lineWidth = 7 * d; if (p.kind !== 'ride') ctx.setLineDash(p.kind === 'walk' ? [1 * d, 9 * d] : [9 * d, 9 * d]); ctx.stroke(); ctx.setLineDash([]); if (p.kind === 'ride') this.drawStops(ctx, pts, p, ink, d);
       const e = pts[pts.length - 1]; ctx.beginPath(); ctx.arc(e.x, e.y, 7 * d, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 3.5 * d; ctx.strokeStyle = ink; ctx.stroke(); ctx.restore(); }
     // the hop: solid behind the courier, faint ahead — the line you are on
     let pos = fit(from.lat, from.lon), ang = 0;
@@ -169,6 +169,7 @@ export class HopBoard {
         trace(ctx, pts); ctx.strokeStyle = skin.paper; ctx.lineWidth = 11 * d; ctx.stroke();
         ctx.globalAlpha = 0.38; ctx.strokeStyle = ink; ctx.lineWidth = 6.5 * d; ctx.stroke(); ctx.globalAlpha = 1;
         trace(ctx, done); ctx.lineWidth = 6.5 * d; ctx.stroke();
+        this.drawStops(ctx, pts, hop, ink, d, t);
         // the hop's far stop, on the line
         const e = pts[pts.length - 1]; ctx.beginPath(); ctx.arc(e.x, e.y, 6 * d, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 3 * d; ctx.strokeStyle = ink; ctx.stroke();
       }
@@ -280,8 +281,12 @@ export class HopBoard {
       ctx.beginPath(); ctx.arc(p.x, p.y, 4.5 * d, 0, Math.PI * 2); ctx.fillStyle = skin.hub; ctx.fill(); ctx.strokeStyle = skin.hubRing; ctx.stroke(); }
     if (this.detail && this.marks.length) drawLandmarks(ctx, this.marks, fit, this.baseCam.sc / d / M_PER_DEG, d, { minPx: 30, maxPx: 80 });
   }
+  // (v6.14) every real stop of the ride, on its line: a bead for each, filled once you have passed it
+  drawStops(ctx, pts, hop, ink, d, t = -1) { const list = this.stopsOf?.(hop); if (!list) return; ctx.save(); ctx.globalAlpha = 1;
+    for (const s of list.slice(1, -1)) { const { p } = alongPath(pts, s.at); ctx.beginPath(); ctx.arc(p.x, p.y, 2.9 * d, 0, Math.PI * 2); ctx.fillStyle = s.at <= t ? ink : '#ffffff'; ctx.fill(); if (s.at <= t) { ctx.lineWidth = 1.4 * d; ctx.strokeStyle = '#ffffff'; ctx.stroke(); } } ctx.restore(); }
   hopPath(hop) {
     const a = this.net.nodes.get(hop.from), b = this.net.nodes.get(hop.to);
+    if (hop.kind !== 'ride') { const w = this.onFoot?.(a, b); if (w) return w; }   // (v6.14) along the real streets
     if (hop.kind !== 'ride' || !hop.line) return [[a.lat, a.lon], [b.lat, b.lon]];
     const layer = this.transit.layers.find(l => l.id === hop.line.sourceId); if (!layer?.path?.length) return [[a.lat, a.lon], [b.lat, b.lon]];
     const i = nearestIndex(layer.path, a), j = nearestIndex(layer.path, b);
