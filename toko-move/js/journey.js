@@ -39,6 +39,7 @@ import * as Bag from './bag.js?v=2';
 import * as Box from './boxes.js?v=3';
 import { ASKS, NIGHT_DOORS, nightKey } from './before.js?v=1';
 import { SHARE, boxCards, friendCard } from './onway.js?v=1';
+import { skyFor, skyComes } from './sky.js?v=1';
 import { DETOURS, FOUND } from './detours.js?v=2';
 import { regularAt, standingOf, tipFor, MAX_STANDING } from './regulars.js?v=4';
 import { haltFamily, haltMinutes } from './mutators.js?v=2';
@@ -808,7 +809,10 @@ function somethingAt(s, place) {
   for (let k = 0; k < 6; k++) { const m = makeCard(`${s.seed}:${jobIndex(s)}:way${k || ''}`, { places: [place], weather: s.weather, night: s.run.skin === 'night', tones, boost: DAYS[s.day]?.boost }, k > 3 ? [] : [...s.used].map(id => /^m:[^.]+\.([^.]+)/.exec(id)?.[1]).filter(Boolean)); if (m && !s.used.has(m.id)) return m; }
   return CARDS.filter(fits)[0] || null;
 }
-function depart(net, s, out, hops) { s.options = null; s.trip = { hops, i: 0, thing: s.job.met ? null : theThing(net, s, hops) }; return travel(net, s, out); }
+function depart(net, s, out, hops) { s.options = null; s.trip = { hops, i: 0, thing: s.job.met ? null : theThing(net, s, hops), sky: s.job.sky ? null : skyComes(s, hops, mixed(`sky:${s.seed}:${jobIndex(s)}`)) }; return travel(net, s, out); }
+// THE SKY (v6.14, sky.js): on the first hop it is about, it does the one thing it said it would. The box pays it, so a late one halves it
+function underSky(s, out, k) { const y = s.trip?.sky; if (!y || y.leg !== k) return; s.trip.sky = null; s.job.sky = y.how; s.job.fee = Math.max(1, s.job.fee + y.eur); if (y.time) advance(s, y.time);
+  (out.sky ||= []).push({ ...y, hop: s.trip.hops[k] }); }
 // On the way: hop after hop until the thing happens, or you are there. `out.legs` are the hops that were ridden to
 // their end, `out.part` the one the thing happens on; the screen plays them in that order.
 function travel(net, s, out) {
@@ -817,7 +821,7 @@ function travel(net, s, out) {
     if (s.halt && !s.halt.lifted && s.halt.startDone == null && s.clock >= s.halt.from) s.halt.startDone = s.done;
     const x = T.thing; if (x?.at === 'stop' && x.k === T.i) { T.thing = null; if (happens(net, s, out, x)) return out; }
     if (T.i >= T.hops.length) { s.trip = null; return arrive(net, s, out); }
-    const hop = T.hops[T.i++]; goHop(net, s, out, hop); if (s.phase === 'end') { out.legs.push(hop); return out; } out.path.push(s.at);
+    const hop = T.hops[T.i++]; goHop(net, s, out, hop); if (s.phase !== 'end') underSky(s, out, T.i - 1); if (s.phase === 'end') { out.legs.push(hop); return out; } out.path.push(s.at);
     if (x && x.at !== 'stop' && x.k === T.i - 1) { T.thing = null; s.job.met = true; s.used.add(x.card.id); s.pending = { card: x.card, thenArrive: true }; s.phase = 'stop'; out.part = hop; out.story = true; return out; }
     out.legs.push(hop);
   }
@@ -991,7 +995,7 @@ function cardFor(net, s, st) {
   const opts = s.options || [];
   // nowhere this parcel may go from here (a dead end for its rules): the next
   // one is always a way on, so the card never strands the courier
-  const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, ...(waits(net, s, o) ? { mob: true } : {}), way: wayOf(s, o), ...(s.bag ? { bag: o.hops ? bagForTrip(s, o) : bagFor(s, o) } : {}), tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'moped' ? null : o.kind === 'bike' ? { sure: ['free'] } : o.kind === 'back' ? { sure: [`${mins(o.total)} to the drop`, `no €${s.detour.cut}`] } : null }))
+  const options = opts.length ? opts.map(o => ({ label: optionLabel(net, o), price: o.price, hop: o, ...(waits(net, s, o) ? { mob: true } : {}), way: wayOf(s, o), ...(s.bag ? { bag: o.hops ? bagForTrip(s, o) : bagFor(s, o) } : {}), ...(o.hops ? { sky: skyFor(s, o.hops) } : {}), tier: o.tier || null, stakes: o.risk ? stakesOf(o) : o.cash ? { sure: chips({ cash: o.cash }) } : o.kind === 'moped' ? null : o.kind === 'bike' ? { sure: ['free'] } : o.kind === 'back' ? { sure: [`${mins(o.total)} to the drop`, `no €${s.detour.cut}`] } : null }))
     : [{ label: 'Wait for the next one', price: STUCK_S, way: wayOf(s, { to: null, total: STUCK_S + goingTo(net, s).after(s.at, STUCK_S) }), stakes: null }];
   const text = s.detour?.on && s.detour.fresh ? fill(s, detourOf(s).word) : s.detour?.on ? `${detourOf(s).short}: ${s.detour.toName}. Then ${s.job.toName}.` : s.job.sealed && !s.job.sealed.revealed ? `No address, only a sticker. Ride the ${s.job.sealed.family}.` : `How do you get to ${net.name(s.job.to)}?`;
   return { kind: 'route', mood: MOODS_FOR.route, at: net.name(s.at), text, options };

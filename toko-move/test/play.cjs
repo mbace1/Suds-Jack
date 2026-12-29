@@ -174,7 +174,7 @@ server.listen(0, '127.0.0.1', async () => {
       await page.goto(`${base}/toko-move/?run=easy&seed=${seedFor('first')}`, { waitUntil: 'load' }); await ready(page);
       await page.tap('#play'); await page.waitForTimeout(250);
       const fc = await look(page);
-      ok(`the shift opens on its weather (${fc.stamp})`, /CLEAR/.test(fc.stamp) && /quiet city/.test(fc.stamp));
+      ok(`the shift opens on its weather (${fc.stamp})`, /CLEAR/.test(fc.stamp) && /Dry streets\./.test(fc.stamp));
       ok(`the first stop is named on its plate, with nothing pasted behind the street (${fc.plate})`, !fc.land && fc.plate === 'LASIPALATSI');
       await page.waitForSelector('#v3panel .eventOpt', { timeout: 15000 });
       // (v6.0) a first shift has nothing to pack yet: the first card is the boxes themselves
@@ -212,7 +212,7 @@ server.listen(0, '127.0.0.1', async () => {
       const offClock = seen.clocks.filter(([a, b]) => a !== b);
       ok(`the pill's clock is the run's clock at every card (${seen.clocks.length} read)`, !offClock.length, JSON.stringify(offClock.slice(0, 3)));
       ok(`the stop and the tram interior were both on screen (${[...seen.scenes]})`, seen.scenes.has('stop') && seen.scenes.has('tram'));
-      ok(`a ride shows the in-car display (${seen.signs[0] || 'none'})`, seen.signs.some(s => /›/.test(s)));
+      ok(`a ride shows the in-car display (${seen.signs[0] || 'none'})`, seen.signs.length > 0 && seen.signs.every(s => /NEXT STOP|YOU GET OFF AT/.test(s)));
       { const b = await page.evaluate(() => { const s = window.__tm3.state(); return { n: s.bag.length, eur: Object.values(s.bagEur).reduce((a, x) => a + x, 0), shown: [...document.querySelectorAll('.bagRow>span')].map(e => e.textContent), fresh: document.querySelectorAll('.newThing').length }; });
         ok(`the end card says what each thing brought (${b.shown}), and what is new in the bag (${b.fresh})`, b.shown.length === b.n && b.n >= 2 && b.eur > 0 && b.fresh >= 1); }
       const hops = await page.evaluate(() => window.__tm3.boards);

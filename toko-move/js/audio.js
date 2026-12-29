@@ -77,6 +77,7 @@ export function mountAudio(tm, { button = 'sound', clock = null } = {}) {
     // the journey's (v3.2)
     deal:    () => { noise(0, 0.07, { type: 'highpass', freq: 2600, gain: 0.08 }); noise(0.04, 0.05, { type: 'highpass', freq: 3800, gain: 0.04 }); },
     tap:     () => { tone(1250, 0, 0.04, { type: 'sine', gain: 0.07 }); },
+    stop:    () => { strike(990, 0, 0.35); },                                                  // one soft ding: a stop on the way (v6.14)
     bell:    () => { strike(1480, 0, 0.6); strike(1480, 0.2, 0.8); },                       // ding-ding: the tram is here
     museum:  () => { strike(880, 0, 1.1, 0.17); strike(880, 0.26, 1.1, 0.17); strike(880, 0.52, 1.5, 0.17); },
     ride:    () => { for (let i = 0; i < 4; i++) { noise(i * 0.26, 0.07, { type: 'lowpass', freq: 260, gain: 0.16 }); noise(i * 0.26 + 0.08, 0.06, { type: 'lowpass', freq: 220, gain: 0.11 }); } },

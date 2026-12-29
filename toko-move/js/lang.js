@@ -42,6 +42,7 @@ import { SECRET_LINES } from './secrets.js?v=5';
 import { BEFORE_LINES } from './before.js?v=1';
 import { ONWAY_LINES } from './onway.js?v=1';
 import { ZOMBIE_LINES } from './zombies.js?v=4';
+import { SKY_LINES } from './sky.js?v=1';
 import { APP_LINES } from './app.js?v=11';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
@@ -866,7 +867,7 @@ const PATTERNS = [
   [/^(\d{1,2}[A-Z]{0,2}|H\d*) to (.+)$/, '$1 → $2'],
   [/^The (\S+) is halted\.?$/, 'Linja $1 on pysäytetty.'],
   [/^A march on Mannerheimintie, by the Parliament House\. The (\S+) is halted\.$/, 'Mielenosoitus Mannerheimintiellä, eduskuntatalon kohdalla. Linja $1 on pysäytetty.'],
-  [/^(\d+) min left$/, '$1 min jäljellä'],
+  [/^(\d+) min left$/, '$1 min jäljellä'], [/^(\d+) stops$/, '$1 pysäkkiä'], [/^€(\d+) and never late: ★★★$/, '$1 € ja aina ajoissa: ★★★'],
   [/^late by (\d+) min$/, 'myöhässä $1 min'],
   // the journey's clock, to the second, and where a route button leaves you
   [/^(\d+:\d\d) left$/, '$1 jäljellä'],
@@ -1053,7 +1054,8 @@ const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 for (const [en, fi] of CONTENT_LINES) PATTERNS.push([new RegExp('^' + reEsc(en).replace('\\{contents\\}', '(.+?)') + '$'), (m, c) => fi.replace('{contents}', FI.get(c) ?? c)]);
 
 // v4.2: the app's lines, both languages side by side (app.js)
-for (const [en, fi] of [...APP_LINES, ...HARD_LINES, ...LATE_LINES, ...SECRET_LINES, ...BEFORE_LINES, ...ONWAY_LINES, ...ZOMBIE_LINES, ...GOODS_LINES, ['A SECRET', 'SALAISUUS']]) { FI.set(en, fi); }
+for (const [en, fi] of [...APP_LINES, ...HARD_LINES, ...LATE_LINES, ...SECRET_LINES, ...BEFORE_LINES, ...ONWAY_LINES, ...ZOMBIE_LINES, ...GOODS_LINES, ...SKY_LINES, ['NEXT STOP', 'SEURAAVA PYSÄKKI'], ['YOU GET OFF AT', 'JÄÄT POIS TÄSSÄ'], ['more stop', 'jäljellä'], ['more stops', 'jäljellä'], ['1 stop', '1 pysäkki'], ['from your bag', 'laukusta'], ['costs nothing', 'ei maksa mitään'], ['What do you do?', 'Mitä teet?'],
+  ['One came late: the third star is gone', 'Yksi myöhästyi: kolmas tähti meni'], ['Enough for ★★★. Stay on time.', 'Riittää: ★★★. Pysy aikataulussa.'], ['late now', 'nyt myöhässä'], ['less than a minute left', 'alle minuutti jäljellä'], ['A SECRET', 'SALAISUUS']]) { FI.set(en, fi); }
 for (const [en, fi] of Object.entries({ 'HARD LIFE': 'KOVAA ELÄMÄÄ', '❄ HARD LIFE': '❄ KOVAA ELÄMÄÄ', 'A moped, and weather': 'Mopo ja sää', 'Slush': 'Loska', 'SLUSH': 'LOSKA', 'Fat tyres. Thin gloves.': 'Leveät renkaat. Ohuet hanskat.', 'no colder': 'ei kylmempää', 'too cold: 6 min indoors': 'liian kylmä: 6 min sisällä',
   'HARD LIFE AGAIN': 'KOVAA ELÄMÄÄ UUDELLEEN', 'HARD LIFE AGAIN · A NEW SHIFT': 'KOVAA ELÄMÄÄ UUDELLEEN · UUSI VUORO', 'TRY HARD LIFE AGAIN': 'YRITÄ UUDELLEEN: KOVAA ELÄMÄÄ', 'HARD LIFE COMPLETE': 'KOVAA ELÄMÄÄ: SUORITETTU', 'HARD LIFE IS OPEN': 'KOVAA ELÄMÄÄ ON AUKI', 'HARD LIFE opens when MEDIUM is done': 'KOVAA ELÄMÄÄ aukeaa, kun KESKITASO on suoritettu',
   'every box delivered · and you still owe the moped': 'kaikki toimitettu · ja mopo on yhä maksamatta', 'the moped is paid': 'mopo on maksettu', 'moped rent': 'mopon vuokra', 'the moped is paid, and there is some left': 'mopo on maksettu, ja jotain jäi yli', 'A hired moped, small pay, slush. You start below zero. Put on another layer.': 'Vuokramopo, pieni palkka, loska. Aloitat miinukselta. Pue lisää päälle.' })) FI.set(en, fi);

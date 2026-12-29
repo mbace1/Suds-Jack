@@ -35,14 +35,15 @@ const watch = page => { const errs = []; page.on('pageerror', e => errs.push(Str
 // tap the first lit button of every card; tap the scene to hurry a hop. Stops
 // at the end card, or once `until(state)` says so. Reports what it saw.
 async function tapThrough(page, { until = null, max = 700 } = {}) {
-  const seen = { bad: [], nodes: [], end: false, cards: 0 };
+  const seen = { bad: [], nodes: [], life: 0, end: false, cards: 0 };
   for (let i = 0; i < max; i++) {
     const s = await page.evaluate(() => {
       const vw = innerWidth, vh = innerHeight, btns = [...document.querySelectorAll('#v3panel .eventOpt:not([disabled])')];
-      return { end: !document.getElementById('end').hidden, busy: window.__tm3.busy(), done: window.__tm3.state()?.done || 0, nodes: document.getElementsByTagName('*').length,
+      return { end: !document.getElementById('end').hidden, busy: window.__tm3.busy(), done: window.__tm3.state()?.done || 0, nodes: document.getElementsByTagName('*').length - document.querySelectorAll('#v3life *').length, life: document.querySelectorAll('#v3life *').length,
         btns: btns.map(b => { const r = b.getBoundingClientRect(); return { h: r.height, inside: r.left >= 0 && r.right <= vw + 0.5 && r.top >= 0 && r.bottom <= vh + 0.5 }; }),
         overflow: document.documentElement.scrollWidth > vw + 1 };
     });
+    seen.life = Math.max(seen.life, s.life || 0);
     if (s.end) { seen.end = true; break; }
     if (until && !s.busy && (await until(s))) break;
     if (s.overflow) seen.bad.push('the page overflowed sideways');
@@ -86,13 +87,14 @@ server.listen(0, '127.0.0.1', async () => {
         await page.waitForTimeout(500);
         const e = await page.evaluate(() => ({ again: document.getElementById('again').textContent, stats: document.getElementById('endStats').textContent }));
         const grew = seen.nodes.length > 2 ? seen.nodes[seen.nodes.length - 1] / seen.nodes[0] : 1;
-        days.push({ name, end: seen.end, again: e.again, grew: +grew.toFixed(2), bad: seen.bad.length, stats: e.stats });
+        days.push({ name, life: seen.life, end: seen.end, again: e.again, grew: +grew.toFixed(2), bad: seen.bad.length, stats: e.stats });
       }
       const fri = days[4];
       ok(`S1 a whole week plays by tapping, Monday to Friday (${days.map(d => `${d.name.slice(0, 3)}${d.end ? '✓' : '✗'}`).join(' ')})`, days.map(d => d.name).join() === 'MONDAY,TUESDAY,WEDNESDAY,THURSDAY,FRIDAY' && days.every(d => d.end));
       ok(`S1 each day hands on to the next, and Friday to a new week (${days.map(d => d.again).join(' / ')})`, days.slice(0, 4).every((d, i) => d.again === `NEXT · ${days[i + 1].name}`) && fri.again === 'A NEW WEEK');
       ok(`S1 Friday is the rent (${(fri.stats.match(/RENT PAID · €\d+ over|SHORT €\d+ ON THE RENT/) || ['?'])[0]})`, /RENT PAID · €\d+ over|SHORT €\d+ ON THE RENT/.test(fri.stats));
       ok(`S1 the page does not grow through a shift (${days.map(d => `×${d.grew}`).join(' ')})`, days.every(d => d.grew < 1.5));
+      const life = Math.max(...days.map(d => d.life)); ok(`S1 the street in the window stays small however long the line (${life} elements at most)`, life > 50 && life < 900);
       ok('S1 every card on every day kept to the grammar (≥44px, on screen, no sideways scroll)', days.every(d => d.bad === 0));
       ok('S1 no page or network errors across the week', !errs.length, errs.slice(0, 2).join(' | '));
       await ctx.close();

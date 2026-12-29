@@ -339,6 +339,12 @@ jobs:
       - name: the walk follows the street — real OSM streets where the extract has them
         run: node toko-move/test/walkpath.mjs
 
+      - name: the real stops — every ride calls at HSL's own, in order
+        run: node toko-move/test/stops.mjs
+
+      - name: the sky's rule and the street's people
+        run: node toko-move/test/sky.mjs
+
       - name: LIVE, framing and fleet — synthetic HFP on the real HSL paths
         run: node toko-move/test/live.mjs
 

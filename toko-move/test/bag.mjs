@@ -45,13 +45,14 @@ ok(B.total(B.pays(s0(['shoes', 'twin']), walk)) === 16 && B.lineOf('dog', ['shoe
   const en = [...said].filter(x => { const f = tr(x); return f === x && /\b(the|for|every|and|you|your|with|goes|next)\b/i.test(x); }); ok(!en.length, `and all of it reads in Finnish (${said.size} lines)${en.length ? `: ${en.slice(0, 4).join(' | ')}` : ''}`); }
 
 // ── the balance ── (100 seeds a cell; the par is where a plan gets you, not where care does)
-{ const N = 100, row = (run, who, bag = 0) => { const o = []; for (let k = 0; k < N; k++) o.push(play(J, net, run, 1000 + k * 37, who, { memory: { runs: 4, bag } }).s); const t = tally(o); return { won: 100 * t.won / N, mid: t.scores[Math.floor(t.scores.length / 2)], own: o.reduce((a, s) => a + Object.values(s.bagEur).reduce((x, y) => x + y, 0), 0) / o.reduce((a, s) => a + s.score, 0) }; };
+{ const N = 100, row = (run, who, bag = 0, n = N) => { const o = []; for (let k = 0; k < n; k++) o.push(play(J, net, run, 1000 + k * 37, who, { memory: { runs: 4, bag } }).s); const t = tally(o); return { won: 100 * t.won / n, mid: t.scores[Math.floor(t.scores.length / 2)], own: o.reduce((a, s) => a + Object.values(s.bagEur).reduce((x, y) => x + y, 0), 0) / o.reduce((a, s) => a + s.score, 0) }; };
   for (const run of DAY) { const care = row(run, 'careful'), plans = PLAIN.map(c => row(run, `build-${c}`)), best = Math.max(...plans.map(p => p.mid)), least = Math.min(...plans.map(p => p.mid));
     console.log(`  ${run.name.padEnd(10)} careful €${care.mid} · ${PLAIN.map((c, i) => `${c} €${plans[i].mid}`).join(' · ')} · par ${run.par}`);
     ok(care.won >= 97 && plans.every(p => p.won >= 95), `${run.name}: neither care nor a plan loses the run`);
     ok(least > care.mid && best <= least * 1.35, `${run.name}: all four colours beat no plan at all, and none of them is the only one`);
     ok(run.par > care.mid && run.par <= best * 1.03, `${run.name}: the third star is a plan's (€${care.mid} < ${run.par} ≤ €${best})`); }
-  const open = PLAIN.map(c => row(DAY[2], `build-${c}`, 15)); ok(open.every(p => p.own > .3), `with everything opened a plan earns its money from the bag (${open.map(p => `${Math.round(100 * p.own)}%`).join(', ')})`);
+  const open = PLAIN.map(c => row(DAY[2], `build-${c}`, 15, 400));   // (v6.14) 400 seeds: 100 read 29.8 to 30.2 % on the closest one
+  ok(open.every(p => p.own > .3), `with everything opened a plan earns its money from the bag (${open.map(p => `${Math.round(100 * p.own)}%`).join(', ')})`);
   ok(Math.max(...open.map(p => p.mid)) <= Math.min(...open.map(p => p.mid)) * 1.45, `and the colours are still near each other (${open.map(p => `€${p.mid}`).join(', ')})`); }
 
 // ── what does not carry one ──
