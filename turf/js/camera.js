@@ -1,266 +1,148 @@
-// The camera — zoom, pan, and follow.
+// THE CAMERA (TURF 2.0). It has two seats and it chooses between them:
 //
-// WHY THIS EXISTS. Through v24 the board was always fitted whole into the
-// stage, which sounds right and is wrong on a phone: a wide grid (backlot is
-// 11 tiles across) is width-bound in portrait, so the fit lands at ~1.0-1.3x
-// and a 32px tile arrives as a 32px tile. The owner's verdict on that build
-// was "things are hard to see", and no amount of trimming SIDE_MARGIN fixes
-// it — fitting the whole board and making it legible are simply different
-// requests once the screen is narrow enough.
+//   close  on whoever you are playing, a person about a hand tall on a tablet
+//   wide   everybody in the fight, for reading the rivals' plans
 //
-// So the board is allowed to be BIGGER than the viewport now, and this owns
-// what that costs: somewhere to look, and a way to look elsewhere.
+// and it goes wide by itself when the plan in your hand would be answered by
+// somebody outside the close picture: the promise is that you see every
+// consequence first, and a camera must not break it.
 //
-// NO SECOND rAF. anim.js owns the only animation loop in this game and that
-// rule has already saved this repo from leaked loops more than once. The
-// follow here is a CSS transition on `transform` — the browser's own
-// compositor does the easing, there is no per-frame work, and a drag simply
-// switches the transition off for its duration. A camera that cost a rAF
-// while nothing was moving would be a worse camera.
+// The board is one canvas moved by one CSS transform, so a camera move costs
+// the compositor and never a repaint. There is no second animation loop.
+import { TILE_W, TILE_H, SPRITE_H, toScreen } from './render.js?v=35';
 
-// The smallest a tile is allowed to be on screen, in CSS pixels. 32 (the
-// source TILE_W) is what v24 shipped and what got called hard to see; 46
-// puts a unit's head and its HP bar comfortably apart at arm's length, and
-// is close to the 44px touch floor the rest of this repo builds to.
-export const MIN_TILE_W = 46;
-// Follow duration. Long enough to read as a camera move rather than a cut,
-// short enough that four enemies acting in sequence do not become a wait.
-const FOLLOW_MS = 260;
-// How far a pointer may travel and still count as a tap. Below this, the
-// gesture belongs to input.js (select/move/attack); above it, it was a pan
-// and the tap that ends it must be swallowed, or every drag would also
-// order a move.
-const DRAG_SLOP = 10;
+const MOVE_MS = 340, DRAG_SLOP = 10;
+const NEAR = 1.22;          // how much closer the close seat is than the wide one
+const NEAR_FLOOR = 1.95;    // a phone cannot show everybody AND be readable
+// One drawn pixel is half a board unit, and it should cover a whole number of
+// the screen's own. A small screen cannot afford steps that big, so below 2 it
+// takes finer ones.
+const DPR = Math.max(1, Math.round((typeof devicePixelRatio === 'number' && devicePixelRatio) || 1));
+const stepAt = z => (z >= 2.6 ? Math.min(1, 2 / DPR) : 1 / DPR / 2);
+const snap = z => Math.round(z / stepAt(z)) * stepAt(z);
 
-export function createCamera({ stage, canvas, getLayout, getScale, onZoom, onView }) {
-  let imp = { x: 0, y: 0, scale: 1 };
-  let tx = 0, ty = 0;              // current pan, in CSS pixels
-  let dragging = false, panned = false;
-  let startX = 0, startY = 0, baseX = 0, baseY = 0;
+/**
+ * @param insets () => ({top,right,bottom,left}) how much of the stage the
+ *   screen furniture covers, in CSS pixels; the camera composes in the rest.
+ */
+export function createCamera({ stage, canvas, layout, insets, onView, onZoom, near = 1 }) {
+  let imp = { x: 0, y: 0, scale: 1 }, z = 2, x = layout.width / 2, y = layout.height / 2, seat = 'wide';
+  let userNear = near, still = null;
+  canvas.style.width = `${layout.width}px`; canvas.style.height = `${layout.height}px`;
 
-  // How much slack there is to pan into, per axis. Zero when the board fits:
-  // a board smaller than its viewport must not be draggable, or the player
-  // can shove it off screen and has no way to know how to get it back.
-  function limits() {
-    const l = getLayout(), s = getScale();
-    if (!l) return { x: 0, y: 0 };
-    return {
-      x: Math.max(0, (l.width * s - stage.clientWidth) / 2),
-      y: Math.max(0, (l.height * s - stage.clientHeight) / 2),
-    };
+  // The part of the stage nothing is lying on.
+  function free() {
+    const i = insets(), w = stage.clientWidth, h = stage.clientHeight;
+    return { x: i.left, y: i.top, w: Math.max(80, w - i.left - i.right), h: Math.max(80, h - i.top - i.bottom) };
   }
-
+  const fitOf = (box, f) => Math.min(f.w / box.w, f.h / box.h);
   function clamp() {
-    const lim = limits();
-    tx = Math.min(lim.x, Math.max(-lim.x, tx));
-    ty = Math.min(lim.y, Math.max(-lim.y, ty));
+    const f = free(), hw = f.w / 2 / z, hh = f.h / 2 / z, pad = 10;
+    const hold = (v, half, len) => (len + pad * 2 <= half * 2 ? len / 2 : Math.min(len + pad - half, Math.max(half - pad, v)));
+    x = hold(x, hw, layout.width); y = hold(y, hh, layout.height);
   }
-
-  // ONE transform, written to the stage as a custom property, and BOTH the
-  // board and the encounter plate under it read it (`transform: var(--cam)`).
-  // The plate is seated on the board's own diamond (main.js's fitPlate), so
-  // a pan that moved only the canvas would slide the grid off the yard it
-  // was carefully placed on — one property keeps them a single object.
   function apply(animate) {
-    // An impact is COMPOSED here rather than written by whoever caused it.
-    // Two writers of --cam is the class of bug this repo keeps paying for (a
-    // number in one file disagreeing with a number in another), and a shake
-    // that fought the pan would drag the board off the yard the plate is
-    // seated on. A shake must also never be TRANSITIONED — a 140ms ease over
-    // a 16ms offset is a smear, not a hit.
-    const t = animate && !imp.x && !imp.y ? `transform ${FOLLOW_MS}ms ease-out` : 'none';
-    canvas.style.transition = t;
-    const sc = imp.scale !== 1 ? ` scale(${imp.scale.toFixed(4)})` : '';
-    // The impact arrives in BOARD pixels and is scaled here, where the CSS
-    // scale already lives — a body is 29 board pixels whatever the zoom, so a
-    // shake measured against it has to be scaled the same way the board is or
-    // it means something different on every screen.
-    // Sub-pixel on purpose: rounding a 0.4px shake to zero is no shake at all,
-    // while the PAN is rounded because a fractional pan resamples the board.
-    const sc0 = getScale() || 1;
-    // A push goes toward `imp.at` (board pixels), not the middle of the board:
-    // holding one point still under a scale is the same scale plus a shift.
-    // The plate shares this transform and this origin, so it goes along.
-    const l = getLayout(), push = imp.scale - 1, at = push && imp.at && l;
-    const ox = (Math.round(tx) + imp.x * sc0 - (at ? push * (imp.at.x - l.width / 2) * sc0 : 0)).toFixed(2);
-    const oy = (Math.round(ty) + imp.y * sc0 - (at ? push * (imp.at.y - l.height / 2) * sc0 : 0)).toFixed(2);
-    stage.style.setProperty('--cam', `translate(${ox}px, ${oy}px)${sc}`);
-    const plate = stage.querySelector('#plate');
-    if (plate) {
-      plate.style.transition = t;
-      // A PUNCH MUST SCALE BOTH ABOUT THE SAME POINT. The board and the plate
-      // are different elements of different sizes, and their element centres
-      // sit ~126px apart even though the plate's FLOOR QUAD is seated exactly
-      // on the board's diamond (v33's fitPlate). A common `scale()` about each
-      // element's own centre therefore slides the yard out from under the grid
-      // by (s-1) times that separation — measured, ~3.8px at the kill tier's
-      // 3%, which is the one thing v33 exists to prevent. So the plate is given
-      // the BOARD's centre as its transform-origin, in its own local
-      // coordinates, and the two scale as one object again.
-      if (imp.scale !== 1) {
-        const bx = canvas.offsetLeft + canvas.offsetWidth / 2 - plate.offsetLeft;
-        const by = canvas.offsetTop + canvas.offsetHeight / 2 - plate.offsetTop;
-        plate.style.transformOrigin = `${bx.toFixed(1)}px ${by.toFixed(1)}px`;
-      } else if (plate.style.transformOrigin) {
-        plate.style.transformOrigin = '';
-      }
-    }
-    // A pan repaints nothing — the canvas is translated by the compositor —
-    // so anything pinned to the VIEWPORT rather than to the board has to be
-    // told. That is the off-screen markers: they live on the stage, not on
-    // the canvas, precisely so they do not slide away with the board they
-    // are pointing at.
-    if (onView) onView();
+    clearTimeout(still);
+    canvas.style.transition = animate && !imp.x && !imp.y && imp.scale === 1 ? `transform ${MOVE_MS}ms cubic-bezier(.2,.75,.25,1)` : 'none';
+    const f = free(), s = z * imp.scale;
+    // A push grows about the point that was hit, not the middle of the board.
+    const at = imp.scale !== 1 && imp.at, push = imp.scale - 1;
+    const cx = x + (at ? (imp.at.x - x) * push / imp.scale : 0), cy = y + (at ? (imp.at.y - y) * push / imp.scale : 0);
+    const tx = f.x + f.w / 2 - cx * s + imp.x * z, ty = f.y + f.h / 2 - cy * s + imp.y * z;
+    const px = v => (imp.x || imp.y || imp.scale !== 1 ? v.toFixed(2) : Math.round(v));
+    canvas.style.transform = `translate(${px(tx)}px, ${px(ty)}px) scale(${+s.toFixed(4)})`;
+    onView && onView();
+    if (animate) still = setTimeout(() => onView && onView(), MOVE_MS + 30);
   }
-
-  // The current impact offset, fed each frame by main.js from the animator.
-  // Held rather than pushed so `apply` stays the only writer of --cam.
   function setImpact(next) {
     const changed = next.x !== imp.x || next.y !== imp.y || next.scale !== imp.scale;
-    imp = next;
-    if (changed) apply(false);
+    imp = next; if (changed) apply(false);
   }
 
-  // Put a board point in the middle of the viewport, as near as the clamp
-  // allows. Takes BOARD coordinates (render.js's toScreen output), so callers
-  // never deal in CSS pixels.
-  function centerOn(bx, by, animate = true) {
-    const l = getLayout(), s = getScale();
-    if (!l) return;
-    tx = (l.width / 2 - bx) * s;
-    ty = (l.height / 2 - by) * s;
-    clamp();
-    apply(animate);
+  // Tiles to a box in board units: heads and plates above, feet and tile below.
+  function boxOf(tiles) {
+    const ps = tiles.map(t => toScreen(layout, t.x, t.y));
+    const x0 = Math.min(...ps.map(p => p.x)) - TILE_W * 0.6, x1 = Math.max(...ps.map(p => p.x)) + TILE_W * 0.6;
+    const y0 = Math.min(...ps.map(p => p.y)) - SPRITE_H - 16, y1 = Math.max(...ps.map(p => p.y)) + TILE_H * 0.7;
+    return { w: x1 - x0, h: y1 - y0, x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
   }
+  let everyone = null;
+  const wideZ = () => { const fit = everyone ? fitOf(boxOf(everyone), free()) : 2; const s = Math.floor(fit / stepAt(fit) + 0.02) * stepAt(fit); return s >= 0.75 ? s : Math.max(0.5, fit); };
+  const nearZ = () => Math.max(snap(Math.max(wideZ() * NEAR, NEAR_FLOOR) * userNear), wideZ());
 
-  function recenter() { clamp(); apply(false); }
-
-  // ── drag to pan ────────────────────────────────────────────────────
-  // On the STAGE, not the canvas: at high zoom the canvas overflows its
-  // container, and the part of the viewport a thumb naturally lands on may
-  // be stage rather than board. Capture phase so the gesture is recognised
-  // before input.js sees the pointer at all.
-  function onDown(evt) {
-    const lim = limits();
-    if (!lim.x && !lim.y) return;   // nothing to pan; leave the event alone
-    dragging = true; panned = false;
-    const p = point(evt);
-    startX = p.x; startY = p.y; baseX = tx; baseY = ty;
+  /** Everybody in the fight, and whatever it is about. */
+  function wide(tiles, animate = true) {
+    everyone = tiles; seat = 'wide'; z = wideZ();
+    const b = boxOf(tiles); x = b.x; y = b.y; hold(b); apply(animate);
   }
-  function onMove(evt) {
-    if (!dragging) return;
-    const p = point(evt);
-    const dx = p.x - startX, dy = p.y - startY;
-    if (!panned && Math.hypot(dx, dy) < DRAG_SLOP) return;
-    panned = true;
-    evt.preventDefault();
-    tx = baseX + dx; ty = baseY + dy;
-    clamp(); apply(false);
+  // Clamping to the block may not push somebody out of a picture framed for them.
+  function hold(b) {
+    clamp(); const f = free(), hw = f.w / 2 / z, hh = f.h / 2 / z;
+    x = Math.min(b.x - b.w / 2 + hw, Math.max(b.x + b.w / 2 - hw, x));
+    y = Math.min(b.y - b.h / 2 + hh, Math.max(b.y + b.h / 2 - hh, y));
   }
-  function onUp() { dragging = false; }
-  function point(evt) {
-    const t = evt.touches && evt.touches[0];
-    return t ? { x: t.clientX, y: t.clientY } : { x: evt.clientX, y: evt.clientY };
+  /** Close on these tiles, or wide when they do not fit close. */
+  function close(tiles, animate = true) {
+    const b = boxOf(tiles), n = nearZ();
+    if (tiles.length > 1 && fitOf(b, free()) < n - 0.01) { if (everyone) wide(everyone, animate); return false; }
+    seat = 'close'; z = n;
+    // Lean toward the middle of the block, so somebody at its edge is not
+    // shown against a screenful of empty sky.
+    x = b.x + (layout.width / 2 - b.x) * 0.34; y = b.y + (layout.height / 2 - b.y) * 0.2;
+    hold({ ...b, w: b.w + 40, h: b.h + 30 }); apply(animate); return true;
   }
-
-  // ── pinch and wheel ────────────────────────────────────────────────
-  // Zoom is not the camera's to hold — it belongs to the FIT (main.js's
-  // fitCanvas), because a bigger tile changes the canvas's CSS size, not
-  // its transform. What the camera owns is the GESTURE, since it already
-  // has the stage's pointers in the capture phase and has to know when a
-  // second finger cancels the pan it thought was starting.
-  const pointers = new Map();
-  let pinchBase = 0;
-  function pinchDistance() {
-    const [a, b] = [...pointers.values()];
-    return Math.hypot(a.x - b.x, a.y - b.y);
+  /** Only as much as it takes to keep this tile in the picture. */
+  function keep(tile, animate = true) {
+    const p = toScreen(layout, tile.x, tile.y), f = free(), mx = Math.min(f.w * 0.3, 150) / z, my = Math.min(f.h * 0.3, 130) / z;
+    const hw = f.w / 2 / z - mx, hh = f.h / 2 / z - my, ox = x, oy = y;
+    x = Math.min(p.x + hw, Math.max(p.x - hw, x)); y = Math.min(p.y + hh, Math.max(p.y - hh, y)); clamp();
+    if (Math.abs(ox - x) + Math.abs(oy - y) > 0.5) apply(animate);
   }
-  function onPointerDownZoom(evt) {
-    if (evt.pointerType === 'mouse') return;
-    pointers.set(evt.pointerId, { x: evt.clientX, y: evt.clientY });
-    if (pointers.size === 2) {
-      pinchBase = pinchDistance();
-      dragging = false;      // a second finger means this was never a pan
-      panned = true;         // and it must not land as a tap either
+  function pan(dx, dy) { x += dx / z; y += dy / z; clamp(); apply(false); }
+  function zoomBy(m) {
+    if (seat === 'close' || m > 1) {
+      if (seat !== 'close') { seat = 'close'; z = nearZ(); apply(true); return; }
+      const n = Math.min(1.7, Math.max(0.75, userNear * m));
+      if (m < 1 && nearZ() <= wideZ() + 0.01) { if (everyone) wide(everyone); return; }
+      userNear = n; z = nearZ(); clamp(); apply(true); onZoom && onZoom(userNear);
     }
   }
-  function onPointerMoveZoom(evt) {
-    if (!pointers.has(evt.pointerId)) return;
-    pointers.set(evt.pointerId, { x: evt.clientX, y: evt.clientY });
-    if (pointers.size !== 2 || !pinchBase || !onZoom) return;
-    const d = pinchDistance();
-    // Applied in steps rather than continuously: fitCanvas re-lays out the
-    // canvas on every change, so a raw per-move ratio would relayout on
-    // every frame of the gesture for a difference nobody can see.
-    if (Math.abs(d / pinchBase - 1) < 0.08) return;
-    evt.preventDefault();
-    onZoom(d / pinchBase);
-    pinchBase = d;
-  }
-  function onPointerUpZoom(evt) {
-    pointers.delete(evt.pointerId);
-    if (pointers.size < 2) pinchBase = 0;
-  }
-  function onWheel(evt) {
-    if (!onZoom) return;
-    evt.preventDefault();
-    onZoom(evt.deltaY < 0 ? 1.12 : 1 / 1.12);
-  }
 
-  stage.addEventListener('pointerdown', onPointerDownZoom, true);
-  stage.addEventListener('pointermove', onPointerMoveZoom, { capture: true, passive: false });
-  stage.addEventListener('pointerup', onPointerUpZoom, true);
-  stage.addEventListener('pointercancel', onPointerUpZoom, true);
-  stage.addEventListener('wheel', onWheel, { passive: false });
-
-  stage.addEventListener('pointerdown', onDown, true);
-  stage.addEventListener('pointermove', onMove, true);
-  stage.addEventListener('pointerup', onUp, true);
-  stage.addEventListener('pointercancel', onUp, true);
-  stage.addEventListener('touchstart', onDown, { capture: true, passive: true });
-  stage.addEventListener('touchmove', onMove, { capture: true, passive: false });
-  stage.addEventListener('touchend', onUp, true);
-
-  // WHAT IS ACTUALLY ON SCREEN, in board coordinates. Once the board is
-  // allowed to be bigger than the stage (v25's zoom floor, and the player's
-  // own zoom from v34) "is that rival visible" stops being answerable from
-  // the state alone, and a game whose promise is that you can see every
-  // enemy's plan owes the player a way to know what it is not showing them.
-  // Derived from the stage's own box and the current pan, so it is right
-  // during a drag as well as after one.
-  function viewRect() {
-    const l = getLayout(), s = getScale();
-    if (!l || !s) return null;
-    // The canvas is centred in the stage and then translated by (tx, ty);
-    // its own top-left in board space is therefore the inverse of both.
-    const halfW = stage.clientWidth / 2, halfH = stage.clientHeight / 2;
-    const cx = l.width / 2 - tx / s, cy = l.height / 2 - ty / s;
-    return { x0: cx - halfW / s, y0: cy - halfH / s, x1: cx + halfW / s, y1: cy + halfH / s };
-  }
+  // ── dragging, pinching, the wheel ────────────────────────────────
+  const pointers = new Map();
+  let start = null, panned = false, pinch = 0;
+  const spread = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const on = (type, fn, opts) => { stage.addEventListener(type, fn, opts); offs.push(() => stage.removeEventListener(type, fn, opts)); };
+  const offs = [];
+  on('pointerdown', e => {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) { start = { x: e.clientX, y: e.clientY, bx: x, by: y }; panned = false; }
+    if (pointers.size === 2) { pinch = spread(); panned = true; }
+  }, true);
+  on('pointermove', e => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const d = spread(); if (Math.abs(d / pinch - 1) < 0.12) return;
+      zoomBy(d / pinch); pinch = d; return;
+    }
+    const dx = e.clientX - start.x, dy = e.clientY - start.y;
+    if (!panned && Math.hypot(dx, dy) < DRAG_SLOP) return;
+    panned = true; x = start.bx - dx / z; y = start.by - dy / z; clamp(); apply(false);
+  }, true);
+  const up = e => { pointers.delete(e.pointerId); };
+  on('pointerup', up, true); on('pointercancel', up, true); on('pointerleave', up, true);
+  on('wheel', e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12); }, { passive: false });
 
   return {
-    setImpact,
-    centerOn,
-    recenter,
-    viewRect,
-    // True when the gesture that just ended was a pan. input.js asks this
-    // and skips its tap handling — a drag must never also order a move.
-    consumedDrag: () => panned,
-    clearDrag: () => { panned = false; },
-    canPan: () => { const l = limits(); return !!(l.x || l.y); },
-    destroy() {
-      stage.removeEventListener('pointerdown', onPointerDownZoom, true);
-      stage.removeEventListener('pointermove', onPointerMoveZoom, true);
-      stage.removeEventListener('pointerup', onPointerUpZoom, true);
-      stage.removeEventListener('pointercancel', onPointerUpZoom, true);
-      stage.removeEventListener('wheel', onWheel);
-      stage.removeEventListener('pointerdown', onDown, true);
-      stage.removeEventListener('pointermove', onMove, true);
-      stage.removeEventListener('pointerup', onUp, true);
-      stage.removeEventListener('pointercancel', onUp, true);
-      stage.removeEventListener('touchstart', onDown, true);
-      stage.removeEventListener('touchmove', onMove, true);
-      stage.removeEventListener('touchend', onUp, true);
-    },
+    setImpact, wide, close, keep, pan,
+    seat: () => seat, scale: () => z,
+    refit: () => { if (seat === 'wide' && everyone) wide(everyone, false); else { z = nearZ(); clamp(); apply(false); } },
+    // A stage point from a board point, and back.
+    toStage(bx, by) { const f = free(); return { x: f.x + f.w / 2 + (bx - x) * z, y: f.y + f.h / 2 + (by - y) * z }; },
+    toBoard(cx, cy) { const r = stage.getBoundingClientRect(), f = free(); return { px: x + (cx - r.left - f.x - f.w / 2) / z, py: y + (cy - r.top - f.y - f.h / 2) / z }; },
+    free,
+    consumedDrag: () => panned, clearDrag: () => { panned = false; },
+    destroy() { clearTimeout(still); offs.forEach(f => f()); },
   };
 }

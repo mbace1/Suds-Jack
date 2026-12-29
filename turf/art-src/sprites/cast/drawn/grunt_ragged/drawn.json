@@ -1,0 +1,194 @@
+{
+ "front/buckle": {
+  "src": "drawn/grunt_ragged/front-buckle.png",
+  "h": 410.6,
+  "at": [
+   203.7,
+   339.3
+  ]
+ },
+ "front/contact": {
+  "src": "drawn/grunt_ragged/front-contact.png",
+  "h": 417.7,
+  "at": [
+   111.3,
+   338.1
+  ]
+ },
+ "front/down": {
+  "src": "drawn/grunt_ragged/front-down.png",
+  "h": 410.6,
+  "at": [
+   247.0,
+   182.0
+  ]
+ },
+ "front/follow": {
+  "src": "drawn/grunt_ragged/front-follow.png",
+  "h": 417.7,
+  "at": [
+   97.7,
+   289.7
+  ]
+ },
+ "front/impact": {
+  "src": "drawn/grunt_ragged/front-impact.png",
+  "h": 410.6,
+  "at": [
+   151.2,
+   416.5
+  ]
+ },
+ "front/recoil": {
+  "src": "drawn/grunt_ragged/front-recoil.png",
+  "h": 410.6,
+  "at": [
+   211.9,
+   398.2
+  ]
+ },
+ "front/recover": {
+  "src": "drawn/grunt_ragged/front-recover.png",
+  "h": 417.7,
+  "at": [
+   91.2,
+   416.4
+  ]
+ },
+ "front/run1": {
+  "src": "drawn/grunt_ragged/front-run1.png",
+  "h": 455.6,
+  "at": [
+   162.8,
+   393.9
+  ]
+ },
+ "front/run2": {
+  "src": "drawn/grunt_ragged/front-run2.png",
+  "h": 455.6,
+  "at": [
+   115.5,
+   478.2
+  ]
+ },
+ "front/run3": {
+  "src": "drawn/grunt_ragged/front-run3.png",
+  "h": 455.6,
+  "at": [
+   147.5,
+   408.6
+  ]
+ },
+ "front/run4": {
+  "src": "drawn/grunt_ragged/front-run4.png",
+  "h": 455.6,
+  "at": [
+   150.0,
+   506.9
+  ]
+ },
+ "front/windup": {
+  "src": "drawn/grunt_ragged/front-windup.png",
+  "h": 417.7,
+  "at": [
+   183.8,
+   429.1
+  ]
+ },
+ "rear/buckle": {
+  "src": "drawn/grunt_ragged/rear-buckle.png",
+  "h": 445.4,
+  "at": [
+   183.0,
+   260.6
+  ]
+ },
+ "rear/contact": {
+  "src": "drawn/grunt_ragged/rear-contact.png",
+  "h": 408.8,
+  "at": [
+   159.5,
+   394.4
+  ]
+ },
+ "rear/down": {
+  "src": "drawn/grunt_ragged/rear-down.png",
+  "h": 445.4,
+  "at": [
+   267.3,
+   148.9
+  ]
+ },
+ "rear/follow": {
+  "src": "drawn/grunt_ragged/rear-follow.png",
+  "h": 408.8,
+  "at": [
+   163.4,
+   384.7
+  ]
+ },
+ "rear/impact": {
+  "src": "drawn/grunt_ragged/rear-impact.png",
+  "h": 445.4,
+  "at": [
+   121.8,
+   391.5
+  ]
+ },
+ "rear/recoil": {
+  "src": "drawn/grunt_ragged/rear-recoil.png",
+  "h": 445.4,
+  "at": [
+   237.6,
+   353.2
+  ]
+ },
+ "rear/recover": {
+  "src": "drawn/grunt_ragged/rear-recover.png",
+  "h": 408.8,
+  "at": [
+   116.2,
+   400.2
+  ]
+ },
+ "rear/run1": {
+  "src": "drawn/grunt_ragged/rear-run1.png",
+  "h": 414.3,
+  "at": [
+   139.3,
+   406.1
+  ]
+ },
+ "rear/run2": {
+  "src": "drawn/grunt_ragged/rear-run2.png",
+  "h": 414.3,
+  "at": [
+   101.1,
+   445.1
+  ]
+ },
+ "rear/run3": {
+  "src": "drawn/grunt_ragged/rear-run3.png",
+  "h": 414.3,
+  "at": [
+   123.0,
+   401.8
+  ]
+ },
+ "rear/run4": {
+  "src": "drawn/grunt_ragged/rear-run4.png",
+  "h": 414.3,
+  "at": [
+   112.7,
+   457.6
+  ]
+ },
+ "rear/windup": {
+  "src": "drawn/grunt_ragged/rear-windup.png",
+  "h": 408.8,
+  "at": [
+   131.5,
+   403.6
+  ]
+ }
+}

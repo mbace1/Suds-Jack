@@ -8,10 +8,11 @@ import { key } from './grid.js?v=8';
 import { magOf, roundsLeft } from './ammo.js?v=3';
 import { incomingArrivals, incomingThreats } from './combat.js?v=24';
 import { drawStandee, footprint } from './standee.js?v=3';
-import { mstCut } from './mstcut.js?v=2';
-import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND } from './bodies.js?v=1';
-import { wreck, rim, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=1';
+import { mstCut } from './mstcut.js?v=3';
+import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND, FINE, sheetSrc } from './bodies.js?v=2';
+import { wreck, pop, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=3';
 import { MST_ART, MST_PROPS } from './mstart.js?v=1';
+import { blockSrc, dressing, WALL, DEPTH, RIM_BACK, RIM_FRONT } from './slab.js?v=2';
 
 export const TILE_W = 32, TILE_H = 16, UNIT_H = 18;
 // The real on-board sprite height (drawUnitSprite) — taller than the old
@@ -28,19 +29,8 @@ export const TILE_W = 32, TILE_H = 16, UNIT_H = 18;
 // occupies, and the board reads as a board again.
 export const SPRITE_H = 29;
 
-// Side clearance beyond the tile diamonds themselves, for whatever a unit
-// draws past its own tile's edge — the widest of those is the 14px HP bar
-// (drawUnit) and the 14px cursor ring (drawCursor), each ~7px past tile
-// centre. This used to be a full TILE_W (32px) per side, generous well past
-// what anything actually draws — and on a phone-width viewport a wide grid
-// (backlot is 11 tiles across) is width-bound, so that unused margin was
-// screen real estate the board could have used instead (main.js's
-// fitCanvas fits to whichever of width/height is tighter). Trimmed once to
-// 24 already (v8); a real phone playtest of that build still called the
-// board too small, so trimmed again to 16 — leaves 9px of slack beyond the
-// 7px bulge, checked empirically (screenshots at four widths, both
-// encounters) rather than assumed safe.
-const SIDE_MARGIN = 16;
+// Clear sky round the block, for its outline and a badge that hangs over it.
+const SKY = 14;
 
 // A real character/prop image, cached across renders. render() is called
 // synchronously and often (every state change) with no await anywhere in
@@ -51,6 +41,8 @@ const SIDE_MARGIN = 16;
 // fallback for exactly this one-call gap, so there's no loading flash of
 // broken art — worst case is one frame of the old placeholder shape.
 const imageCache = new Map();
+/** Has every picture asked for so far arrived (or failed)? */
+export const picturesIn = () => [...imageCache.values()].every(e => e.loaded || e.failed || (e.img && e.img.complete));
 
 // THE FIGURES' LOOK (v45). 'mst' re-cuts every plate in Metal Slug Tactics'
 // technique (mstcut.js: a real pixel grid, hard silhouette, flat bands, a
@@ -61,7 +53,10 @@ const imageCache = new Map();
 // sheet (bodies.js), and 'mst' for everyone who does not.
 export const FIGURE_LOOKS = ['moving', 'mst', 'painted'];
 let figureLook = 'moving';
-const pixelLook = () => figureLook !== 'painted';
+// The cut is for looking at now. 58 pixels of a 276-pixel drawing is what made
+// everybody soft and faceless on a tablet (owner, v50: "not sharp and not good
+// looking"), so the game draws people and props at the size they were painted.
+const pixelLook = () => figureLook === 'mst';
 export function setFigureLook(v) { if (FIGURE_LOOKS.includes(v)) figureLook = v; }
 export function getFigureLook() { return figureLook; }
 // The figure's own pixel grid: how many pixels tall a standing body is.
@@ -113,6 +108,7 @@ function mstCutAt(entry, nh, cover = 0.5) {
     const cx = c.getContext('2d');
     cx.drawImage(img, 0, 0);
     const src = cx.getImageData(0, 0, c.width, c.height).data;
+    pop(src);
     const cut = mstCut(src, c.width, c.height,
       { left: entry.inkLeft, top: entry.inkTop, right: entry.inkRight, bottom: entry.inkBottom },
       { height: nh, colours: 18, punch: 0.35, cover });
@@ -133,20 +129,20 @@ function mstCutAt(entry, nh, cover = 0.5) {
 let lastRenderArgs = null;
 function getImage(src) {
   if (!src) return null;
-  const entry = getImageEntry(src);
+  const entry = getImageEntry(src, true);
   return entry.loaded ? entry.img : null;
 }
 // Full entry (image + real ink bounds), for drawUnitSprite's feet anchor —
 // see there for why the naive naturalHeight bottom is the wrong number to
 // anchor a character's feet to.
-function getImageEntry(src) {
+function getImageEntry(src, whole = false) {
   let entry = imageCache.get(src);
   if (!entry) {
     const img = new Image();
     entry = { img, loaded: false, inkBottom: null, inkTop: null };
     img.onload = () => {
       entry.loaded = true;
-      Object.assign(entry, scanInkBounds(img));
+      if (!whole) Object.assign(entry, scanInkBounds(img));
       if (lastRenderArgs) render(lastRenderArgs.canvas, lastRenderArgs.state, lastRenderArgs.layout, lastRenderArgs.anim);
     };
     img.src = src;
@@ -188,25 +184,19 @@ function scanInkBounds(img) {
   }
 }
 
+// The board and the block it is cut from (slab.js), in board units.
 export function computeLayout(grid) {
-  const minA = -(grid.rows - 1), maxA = grid.cols - 1;
-  const maxB = grid.cols + grid.rows - 2;
-  const width = Math.ceil((maxA - minA) * (TILE_W / 2) + SIDE_MARGIN * 2);
-  // Headroom keys off SPRITE_H (the real drawn unit height), not the old,
-  // shorter UNIT_H silhouette — a full-height sprite in row 0 needs more
-  // clearance above the grid or its head (and HP bar above that) clips off
-  // the top of the canvas.
-  // Top clearance is SPRITE_H + TILE_H (originY, below) for a full-height
-  // sprite plus its HP bar and momentum pips in row 0. The remainder is the
-  // BOTTOM margin, and TILE_H * 4 gave it three tiles of nothing — invisible
-  // while the board was always fitted whole, and a band of dead screen once
-  // camera.js let it be scaled up. One tile is enough for a front-row
-  // sprite's feet and shadow.
-  const height = Math.ceil(maxB * (TILE_H / 2) + SPRITE_H + TILE_H * 2);
-  const originX = Math.round(-minA * (TILE_W / 2) + SIDE_MARGIN);
-  const originY = SPRITE_H + TILE_H;
-  return { width, height, originX, originY };
+  const span = grid.cols + grid.rows, rim = RIM_BACK + RIM_FRONT;
+  return {
+    width: Math.ceil(span * (TILE_W / 2) + rim * TILE_W + SKY * 2),
+    height: Math.ceil(span * (TILE_H / 2) + rim * TILE_H + WALL + DEPTH + SKY),
+    originX: Math.round((grid.rows + rim) * (TILE_W / 2) + SKY),
+    originY: Math.round(WALL + TILE_H + RIM_BACK * TILE_H),
+  };
 }
+
+// The block this fight stands on, once it has arrived.
+const slabFor = layout => (layout.block ? getImage(blockSrc(layout.block)) : null);
 
 export function toScreen(layout, gx, gy) {
   return {
@@ -240,10 +230,10 @@ function pen(ctx) {
     ctx.lineTo(cx - w / 2, cy);
     ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-    if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = lw; ctx.stroke(); }
+    if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = lw * THIN; ctx.stroke(); }
   };
   const line = (x0, y0, x1, y1, c, dash, lw = 1) => {
-    ctx.strokeStyle = c; ctx.lineWidth = lw;
+    ctx.strokeStyle = c; ctx.lineWidth = lw * THIN;
     ctx.setLineDash(dash || []);
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
     ctx.setLineDash([]);
@@ -255,33 +245,10 @@ function pen(ctx) {
   return { p, diamond, line, disc, ctx };
 }
 
-// Owner direction, 2026-08-31: "the grid should be transparently laid on
-// the backgrounds so that the players are in the courtyard." Each tile used
-// to be an opaque fill — the whole reason a CSS background photo behind
-// #stage (main.js's boot()) never showed through it. Now it's a thin tint
-// (rgba, not a hex fill) plus the outline, low enough that the photo reads
-// through but the grid itself — still the thing a player has to read to
-// plan a move — stays a distinct, countable set of diamonds.
-function drawFloor(g, layout, grid, fullCover, partialCover) {
-  for (let gy = 0; gy < grid.rows; gy++) {
-    for (let gx = 0; gx < grid.cols; gx++) {
-      const { x, y } = toScreen(layout, gx, gy);
-      let fill = (gx + gy) % 2 === 0 ? [20,22,28,0.30] : [20,22,28,0.16];
-      if (gy <= 1) fill = mixTint(fill, [58,47,44,0.22]);
-      else if (gy >= grid.rows - 2) fill = mixTint(fill, [42,52,58,0.22]);
-      // v45: the grid is a LIGHT hairline over a lit floor, Metal Slug
-      // Tactics' way, not a near-black 55% outline on every tile — which
-      // is what made the whole board read as murk. The checker is halved
-      // for the same reason; a tile is told from its neighbour by the line.
-      if (pixelLook()) {
-        fill[3] *= 0.5;
-        g.diamond(x, y, TILE_W, TILE_H, rgba(fill), 'rgba(214,224,236,0.16)', 0.5);
-      } else {
-        g.diamond(x, y, TILE_W, TILE_H, rgba(fill), 'rgba(10,11,14,0.55)');
-      }
-    }
-  }
-}
+// Every mark on the street was weighed for chunky pixels; over a finer picture
+// the same widths shout (v50).
+const THIN = 0.62;
+
 // Hazards, drawn into the floor rather than as depth-sorted objects: they ARE
 // the tile, not something standing on it, so a unit must read as being IN the
 // fire rather than behind it. Code-drawn — no art, house convention.
@@ -297,7 +264,7 @@ const HAZ = {
   // band as "an enemy is going to hit this tile." Those two must never be
   // confusable — one is a standing property of the board, the other is a
   // promise about the next turn.
-  fire: { fill: 'rgba(178,52,26,0.34)', edge: 'rgba(228,96,44,0.9)' },
+  fire: { fill: 'rgba(120,34,14,0.30)', edge: 'rgba(228,96,44,0.9)' },
   glass: { fill: 'rgba(150,180,196,0.16)', edge: 'rgba(190,220,235,0.55)' },
   stairwell: { fill: 'rgba(4,5,7,0.86)', edge: 'rgba(120,128,140,0.8)' },
 };
@@ -329,14 +296,6 @@ function hazardDrawables(g, layout, hazards) {
     } else if (h.id === 'stairwell') out.push({ depth: depth - 0.4, draw: () => drawRail(g.ctx, x, y, TILE_W - 2, TILE_H - 1) });
   }
   return out;
-}
-
-function rgba([r, g, b, a]) { return `rgba(${r},${g},${b},${a})`; }
-// A 75/25 weighted blend on both colour AND alpha — the same ratio the old
-// opaque-hex mixFloor used for the far/home edge's warm/cold cast, kept
-// here so that read carries over even though tiles are translucent now.
-function mixTint(a, b) {
-  return a.map((v, i) => v * 0.75 + b[i] * 0.25);
 }
 
 function drawHighlights(g, layout, state) {
@@ -390,7 +349,7 @@ function drawHighlights(g, layout, state) {
 // is declared in art-src/props/props.json — 'full' blocks line of sight,
 // 'low' is half cover, and 'none' (the street lamp) is dressing that belongs
 // in neither pool.
-export const FULL_PROPS = ['crate', 'statue', 'bikerack', 'noticeboard',
+export const FULL_PROPS = ['crate', 'statue', 'noticeboard',
                     'dumpster', 'cabinet', 'skip', 'cylinders', 'pipes', 'tank', 'carwreck'];
 export const PARTIAL_PROPS = ['barrier', 'bollard', 'bin', 'bench',
                        'hydrant', 'tyres', 'brazier', 'trolley', 'fence', 'sandbags', 'blocks', 'generator'];
@@ -519,10 +478,8 @@ function drawProp(g, layout, gx, gy, tall, art, stage = null) {
   const targetH = PROP_H[art] || (tall ? 26 : 18);
   // v48: `figureLook !== 'mst'` here left every prop uncut from the day the
   // moving look became the default, a soft photograph beside pixel people.
-  const cut = !pixelLook() && !stage ? null
-    : authoredFor(`${art}.png`, MST_PROPS) || mstCutAt(entry, Math.max(6, Math.round(targetH * MST_DENSITY)), 0.28);
-  if (stage && cut) { drawWreck(g, cut, x, y, targetH, tileSeed(gx, gy), stage); return; }
-  if (stage === 'debris') return;
+  const cut = pixelLook() ? authoredFor(`${art}.png`, MST_PROPS) || mstCutAt(entry, Math.max(6, Math.round(targetH * MST_DENSITY)), 0.28) : null;
+  if (stage) { drawWreck(g, entry, x, y, targetH, tileSeed(gx, gy), stage); return; }
   const e = cut || entry;
   const { img, inkTop, inkBottom, inkLeft, inkRight } = e;
   const scale = targetH / (inkBottom - inkTop + 1);
@@ -542,6 +499,9 @@ function drawProp(g, layout, gx, gy, tall, art, stage = null) {
   g.ctx.imageSmoothingEnabled = smooth;
 }
 
+// How many of a prop's own pixels make the half board unit street.js breaks things in.
+const fineOf = (e, targetH) => Math.max(1, Math.round((e.inkBottom - e.inkTop + 1) / (targetH * 2)));
+
 // A battered piece, on the same grid and the same ground line as the whole one.
 function drawWreck(g, cut, x, y, targetH, seed, stage) {
   cut.wrecks = cut.wrecks || new Map();
@@ -551,17 +511,15 @@ function drawWreck(g, cut, x, y, targetH, seed, stage) {
     const { img } = cut, c = document.createElement('canvas');
     c.width = img.naturalWidth; c.height = img.naturalHeight;
     const cx = c.getContext('2d'); cx.drawImage(img, 0, 0);
-    const made = wreck(cx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, cut.inkBottom, seed, stage);
+    const made = wreck(cx.getImageData(0, 0, c.width, c.height).data, c.width, c.height, cut.inkBottom, seed, stage, fineOf(cut, targetH));
     c.width = made.w; c.height = made.h;
     c.getContext('2d').putImageData(new ImageData(made.data, made.w, made.h), 0, 0);
     w = { img: c, ...made };
     cut.wrecks.set(id, w);
   }
-  const scale = targetH / (cut.inkBottom - cut.inkTop + 1), smooth = g.ctx.imageSmoothingEnabled;
+  const scale = targetH / (cut.inkBottom - cut.inkTop + 1), spill = SPILL * fineOf(cut, targetH);
   if (stage !== 'debris') g.diamond(x, y, TILE_W * 0.66, TILE_H * 0.66, 'rgba(0,0,0,0.3)', null);
-  g.ctx.imageSmoothingEnabled = false;
-  g.ctx.drawImage(w.img, x - ((cut.inkLeft + cut.inkRight + 1) / 2 + SPILL) * scale, y - cut.inkBottom * scale, w.w * scale, w.h * scale);
-  g.ctx.imageSmoothingEnabled = smooth;
+  g.ctx.drawImage(w.img, x - ((cut.inkLeft + cut.inkRight + 1) / 2 + spill) * scale, y - cut.inkBottom * scale, w.w * scale, w.h * scale);
 }
 
 // WHICH PROP STANDS WHERE, settled once per fight. It used to be worked out
@@ -641,7 +599,7 @@ function drawUnit(g, layout, unit, isSelected, anim) {
     // with the fall (the body lying along the floor) and fades in the air.
     const fp = footprint(TILE_W * 0.5, SPRITE_H, post.yaw, post.pitch, post.hop, 0);
     const sw = Math.max(TILE_W * 0.46, fp.w), sh = Math.max(TILE_H * 0.36, fp.h);
-    g.ctx.fillStyle = `rgba(6,7,10,${0.55 - air * 0.2})`;
+    g.ctx.fillStyle = `rgba(6,7,10,${0.42 - air * 0.16})`;
     g.ctx.beginPath(); g.ctx.ellipse(x, y, sw / 2, sh / 2, 0, 0, Math.PI * 2); g.ctx.fill();
   } else {
     g.diamond(x, y, TILE_W * 0.4, TILE_H * 0.35, 'rgba(0,0,0,0.35)', null);
@@ -654,15 +612,15 @@ function drawUnit(g, layout, unit, isSelected, anim) {
   // above it. Same two house colours as everywhere else in this game.
   const factionColor = unit.faction === 'player' ? PAL.PLAYER
     : unit.faction === 'objective' ? PAL.OBJECTIVE_EDGE : PAL.ENEMY;
-  g.diamond(x, y, TILE_W * 0.52, TILE_H * 0.46, null, factionColor, 1.5);
+  g.diamond(x, y, TILE_W * 0.56, TILE_H * 0.56, null, factionColor, 1);
 
   // The animator answers with the current frame of whatever clip this unit is
   // playing, or null for the twelve characters that have no frame set yet —
   // those keep the single static plate they already had.
   const frame = anim ? anim.spriteFor(unit) : null;
   if (frame && frame.body) {
-    const sheet = getImageEntry(`art-src/sprites/bodies/${frame.body}.png`);
-    if (sheet.loaded) { drawBody(g, litSheet(sheet, unit.faction), frame, x, feetY - (off && off.lift || 0), anim.flashFor(unit)); return drawPlate(g, unit, anim, x, feetY - SPRITE_H); }
+    const sheet = getImageEntry(sheetSrc(frame.body), true);
+    if (sheet.loaded) { drawBody(g, sheet, frame, x, feetY - (off && off.lift || 0), anim.flashFor(unit)); return drawPlate(g, unit, anim, x, feetY - SPRITE_H); }
   }
   const src = frame && !frame.body ? frame.src : unit.sprite;
   let entry = src ? getImageEntry(src) : null;
@@ -740,6 +698,7 @@ function drawUnit(g, layout, unit, isSelected, anim) {
 
 // Everything that hangs over a fighter's head.
 function drawPlate(g, unit, anim, x, topY) {
+  if (unit.bare) return;   // the title's picture is a picture
   // HP bar — not over a body that is mid-death-clip, where it would read as
   // an empty track floating above a corpse.
   const hp = anim ? anim.hpFor(unit) : unit.hp;
@@ -796,35 +755,18 @@ function drawPlate(g, unit, anim, x, topY) {
     }
   }
 }
-// The sheet with its side's light round every drawing (street.js's rim).
-const RIM = { player: [150, 214, 240, 150], enemy: [240, 146, 104, 150] };
-function litSheet(sheet, faction) {
-  const colour = RIM[faction];
-  if (!colour) return sheet;
-  sheet.lit = sheet.lit || {};
-  if (sheet.lit[faction]) return sheet.lit[faction];
-  const c = document.createElement('canvas');
-  c.width = sheet.img.naturalWidth; c.height = sheet.img.naturalHeight;
-  const cx = c.getContext('2d'); cx.drawImage(sheet.img, 0, 0);
-  const d = cx.getImageData(0, 0, c.width, c.height);
-  rim(d.data, c.width, c.height, CELL_W, CELL_H, colour);
-  cx.putImageData(d, 0, 0);
-  return (sheet.lit[faction] = { img: c });
-}
-
 // One drawing of an animated fighter, set down by its feet on the board's real
 // pixels: a sprite resting between two pixels shimmers as it walks.
 function drawBody(g, sheet, frame, x, feetY, flash) {
   const c = g.ctx, s = SPRITE_H / STAND, snap = v => Math.round(v * SUPERSAMPLE) / SUPERSAMPLE;
   const sx = frame.col * CELL_W, sy = frame.row * CELL_H, top = FOOT_Y - Math.round(STAND * 0.45);
-  const paint = () => {
-    if (!frame.low) { c.drawImage(sheet.img, sx, sy, CELL_W, CELL_H, -FOOT_X * s, -FOOT_Y * s, CELL_W * s, CELL_H * s); return; }
-    // The breath: everything above the belt one pixel lower, over the legs.
-    c.drawImage(sheet.img, sx, sy + top, CELL_W, CELL_H - top, -FOOT_X * s, (top - FOOT_Y) * s, CELL_W * s, (CELL_H - top) * s);
-    c.drawImage(sheet.img, sx, sy, CELL_W, top, -FOOT_X * s, (1 - FOOT_Y) * s, CELL_W * s, top * s);
+  const F = FINE, paint = () => {
+    if (!frame.low) { c.drawImage(sheet.img, sx * F, sy * F, CELL_W * F, CELL_H * F, -FOOT_X * s, -FOOT_Y * s, CELL_W * s, CELL_H * s); return; }
+    // The breath: everything above the belt a hair lower, over the legs.
+    c.drawImage(sheet.img, sx * F, (sy + top) * F, CELL_W * F, (CELL_H - top) * F, -FOOT_X * s, (top - FOOT_Y) * s, CELL_W * s, (CELL_H - top) * s);
+    c.drawImage(sheet.img, sx * F, sy * F, CELL_W * F, top * F, -FOOT_X * s, (0.6 - FOOT_Y) * s, CELL_W * s, top * s);
   };
   c.save();
-  c.imageSmoothingEnabled = false;
   c.translate(snap(x), snap(feetY));
   if (frame.mirror) c.scale(-1, 1);
   paint();
@@ -1038,47 +980,23 @@ function drawAimTiles(g, layout, state) {
   if (!tiles || !tiles.length) return;
   tiles.forEach((t, i) => {
     const p = toScreen(layout, t.x, t.y);
-    const best = i === 0;
+    const from = state.plan && state.plan.from, best = from ? from.x === t.x && from.y === t.y : i === 0;
     g.diamond(p.x, p.y, TILE_W - 4, TILE_H - 2, PAL.AIM_HI, best ? PAL.AIM_BEST : PAL.AIM_EDGE, best ? 3 : 1.5);
   });
 }
 
-// The odds for each offered position, painted OVER the bodies. The tile
-// markings belong on the ground and the numbers do not: a screenshot showed
-// the second option's label sitting behind the very operator being asked to
-// move, which is the one thing a position chooser must never hide.
 // The blow and what the shove adds, kept apart: "1+1" says why it is not 1.
 const harmOf = f => (f.shots > 1 ? `${f.damage}x${f.shots}` : f.extra ? `${f.damage}+${f.extra}` : `${f.damage}`);
 
-function drawAimLabels(g, layout, state) {
-  const tiles = state.aimTiles;
-  if (!tiles || !tiles.length) return;
-  tiles.forEach((t, i) => {
-    const p = toScreen(layout, t.x, t.y);
-    const best = i === 0;
-    const f = t.forecast;
-    const label = f.lethal ? `${Math.round(f.chance * 100)}% KILL` : `${Math.round(f.chance * 100)}% · ${harmOf(f)}`;
-    g.ctx.save();
-    g.ctx.font = `bold ${best ? 9 : 8}px monospace`;
-    g.ctx.textAlign = 'center';
-    const w = g.ctx.measureText(label).width + 6;
-    g.ctx.fillStyle = 'rgba(7,8,11,0.9)';
-    g.ctx.fillRect(p.x - w / 2, p.y - 6, w, 11);
-    g.ctx.strokeStyle = best ? PAL.AIM_BEST : PAL.AIM_EDGE;
-    g.ctx.lineWidth = 1;
-    g.ctx.strokeRect(p.x - w / 2, p.y - 6, w, 11);
-    g.ctx.fillStyle = best ? PAL.AIM_BEST : PAL.FORECAST;
-    g.ctx.fillText(label, p.x, p.y + 3);
-    g.ctx.restore();
-  });
-}
-
 function drawForecasts(g, layout, state) {
   const fc = state.forecasts;
-  // Suppressed while aiming: the board is asking ONE question then, and the
-  // other rivals' badges are answers to a different one.
-  if (!fc || !fc.size || state.aimUid) return;
-  for (const [uid, f] of fc) {
+  if (!fc || !fc.size) return;
+  // With a target in hand the board answers for that one alone, from the tile
+  // that is actually in the plan.
+  const plan = state.plan, only = plan && plan.forecast ? plan.targetUid || plan.target : null;
+  for (const [uid, base] of fc) {
+    if (only && uid !== only) continue;
+    const f = only ? plan.forecast : base;
     const u = state.units.find(x => x.uid === uid);
     if (!u || u.hp <= 0) continue;
     const p = toScreen(layout, u.x, u.y);
@@ -1268,9 +1186,10 @@ function drawCursor(g, layout, state) {
 // CSS magnifies that back up ~3x on a phone. The detail is thrown away once
 // and the loss is then enlarged — which is what "very pixelated" was.
 // Supersampling keeps the art's own resolution instead of discarding it.
-// v46: 4, so one figure pixel (half a board pixel) is exactly two real ones.
-// At 3 it was one and a half, and every sprite had uneven pixels.
-export const SUPERSAMPLE = 4;
+// v50: 8 on a tablet or a desktop, so a person is 232 real pixels tall there,
+// about what they were painted at. A phone cannot show that and gets 6.
+const fine = () => (typeof screen === 'undefined' ? true : Math.min(screen.width, screen.height) * (globalThis.devicePixelRatio || 1) >= 1300 || Math.min(screen.width, screen.height) >= 700);
+export const SUPERSAMPLE = fine() ? 8 : 6;
 
 export function render(canvas, state, layout, anim = null) {
   lastRenderArgs = { canvas, state, layout, anim };
@@ -1286,13 +1205,11 @@ export function render(canvas, state, layout, anim = null) {
   ctx.imageSmoothingQuality = 'high';
   const g = pen(ctx);
   ctx.clearRect(0, 0, layout.width, layout.height);
-  // No opaque fill here any more — owner direction, 2026-08-31: "the grid
-  // should be transparently laid on the backgrounds so that the players are
-  // in the courtyard." The canvas is transparent by default once nothing
-  // paints over it, which is what lets #stage's CSS background photo
-  // (main.js's boot()) show through drawFloor's now-translucent tiles.
-
-  drawFloor(g, layout, state.grid, state.fullCover, state.partialCover);
+  const slab = slabFor(layout);
+  if (slab) ctx.drawImage(slab, 0, 0, layout.width, layout.height);
+  // What is being weighed, not what is: the plan the player is looking at,
+  // its ghost, and the rivals' answer to it (input.js, state.plan).
+  const plan = state.turn === 'player' ? state.plan : null, view = afterPlan(state, plan);
   // Under the move/attack highlights: a highlight has to stay readable OVER a
   // hazard, since "can I reach that tile" and "what does it cost me" are two
   // different questions the player asks in that order.
@@ -1306,12 +1223,15 @@ export function render(canvas, state, layout, anim = null) {
   // Under the props and bodies, over the highlights: the ring belongs on the
   // ground the unit is standing on, not painted across its chest.
   drawSpotlight(g, layout, state);
+  if (plan) drawPlanPath(g, layout, state, plan);
 
   const props = coverNow(state, anim);
   for (const p of props) if (p.stage === 'debris') drawProp(g, layout, p.x, p.y, false, p.art, 'debris');
   const drawables = [
     ...props.filter(p => p.stage !== 'debris').map(p => ({ depth: p.x + p.y, draw: () => drawProp(g, layout, p.x, p.y, p.tall, p.art, p.stage) })),
     ...hazardDrawables(g, layout, state.hazards),
+    ...dressing(layout.block, state.grid.cols, state.grid.rows).map(d => ({ depth: -9 + d.x * 0.01, draw: () => drawProp(g, layout, d.x, d.y, true, d.art) })),
+    ...ghostOf(g, layout, state, plan),
     ...(state.drops || []).map(d => ({ depth: d.x + d.y, draw: () => drawDrop(g, layout, d, state.weaponDefs) })),
     // A unit at hp 0 keeps drawing for as long as its death clip is playing —
     // filtered on hp alone the corpse vanishes on the very frame the clip
@@ -1323,14 +1243,15 @@ export function render(canvas, state, layout, anim = null) {
     })),
   ].sort((a, b) => a.depth - b.depth);
   for (const d of drawables) d.draw();
+  // And again over whatever they would walk behind, thin enough to see through.
+  if (plan) { ctx.save(); ctx.globalAlpha = 0.45; drawPlanPath(g, layout, state, plan); ctx.restore(); }
   if (anim) for (const f of anim.effects()) drawEffect(g, layout, f, state);
 
   if (state.turn === 'player') {
-    drawTelegraph(g, layout, state);
-    drawShoves(g, layout, state);
-    drawThreatBadges(g, layout, state, incomingThreats(state));
+    drawTelegraph(g, layout, view);
+    if (plan && plan.forecast) drawShove(g, layout, plan.forecast.shove, PAL.AIM_BEST);
+    drawThreatBadges(g, layout, view, plan && plan.after ? plan.after.threats : incomingThreats(state));
     drawForecasts(g, layout, state);
-    drawAimLabels(g, layout, state);
     drawArrivalLabels(g, layout, state);
     drawOverwatch(g, layout, state);
     drawCursor(g, layout, state);
@@ -1341,15 +1262,17 @@ export function render(canvas, state, layout, anim = null) {
   if (anim) for (const f of anim.floaters()) drawFloater(g, layout, f);
 }
 
-// What a blow throws off, on the figures' own pixel grid: flat, hard-edged and
-// gone in a few frames. A burst is a drawn thing here, not a particle system.
-const FX_PX = SPRITE_H / MST_H;
-const FX = {
-  spark: ['..w..', '.wyw.', 'wyyyw', '.wyw.', '..w..'],
-  burst: ['w....w....w', '.w...w...w.', '..wy.w.yw..', '...yyyyy...', '...yyoyy...', 'wwwyoooywww', '...yyoyy...', '...yyyyy...', '..wy.w.yw..', '.w...w...w.', 'w....w....w'],
-  muzzle: ['......w....', '..yyyyw....', 'wwyyyyyyyww', '..yyyyw....', '......w....'],
-};
-const FX_INK = { w: '#fffbe8', y: '#ffd27a', o: '#ff8a3c' };
+// What a blow throws off: a drawn star, hard-edged and gone in a few frames.
+// A burst is a shape here, not a particle system. Points are [angle, reach].
+const SPIKES = [1, 0.42, 0.74, 0.36, 0.92, 0.4, 0.66, 0.34, 1.05, 0.44, 0.78, 0.38, 0.88, 0.4, 0.7, 0.36];
+function star(c, x, y, r, inks, turn = 0, wide = 1) {
+  inks.forEach((ink, k) => {
+    const q = r * [1.16, 1, 0.66, 0.34][k]; c.fillStyle = ink; c.beginPath();
+    SPIKES.forEach((d, i) => { const a = turn + i / SPIKES.length * Math.PI * 2; c.lineTo(x + Math.cos(a) * q * d * wide, y + Math.sin(a) * q * d); });
+    c.closePath(); c.fill();
+  });
+}
+const FX_INKS = [PAL.INK, '#f08a34', '#ffd27a', '#fffbe8'];
 // Bits of the thing that broke, thrown out and down. They land and stay down.
 function drawChunks(g, layout, f, state) {
   const { x, y } = toScreen(layout, f.gx, f.gy), p = streetOf(state).get(`${f.gx},${f.gy}`);
@@ -1359,8 +1282,9 @@ function drawChunks(g, layout, f, state) {
     const a = rnd() * Math.PI * 2, d = 8 + rnd() * 16, up = 10 + rnd() * 16, s = rnd() < 0.4 ? 2 : 1.5, land = Math.min(1, f.k * (1.1 + rnd() * 0.5));
     if (f.k > 0.75 && i % 2) continue;
     const cx = x + Math.cos(a) * d * land, cy = y + Math.sin(a) * d * 0.5 * land - 6 * (1 - land) - up * 4 * land * (1 - land);
-    g.ctx.fillStyle = PAL.INK; g.ctx.fillRect(Math.round(cx * 2) / 2 - 0.5, Math.round(cy * 2) / 2 - 0.5, s + 1, s + 1);
-    g.ctx.fillStyle = inks[i % inks.length]; g.ctx.fillRect(Math.round(cx * 2) / 2, Math.round(cy * 2) / 2, s, s);
+    g.ctx.save(); g.ctx.translate(cx, cy); g.ctx.rotate(a * 3 + land * 5);
+    g.ctx.fillStyle = PAL.INK; g.ctx.fillRect(-s * 0.8 - 0.3, -s * 0.5 - 0.3, s * 1.6 + 0.6, s + 0.6);
+    g.ctx.fillStyle = inks[i % inks.length]; g.ctx.fillRect(-s * 0.8, -s * 0.5, s * 1.6, s); g.ctx.restore();
   }
 }
 function chunkInks(entry) {
@@ -1384,45 +1308,59 @@ function drawShove(g, layout, shove, ink) {
     const mid = { x: (a.x + end.x) / 2, y: (a.y + end.y) / 2 - (shove.thrown ? 26 : 0) };
     const ux = end.x - mid.x, uy = end.y - mid.y, l = Math.hypot(ux, uy) || 1, dx = ux / l, dy = uy / l;
     for (const [col, lw] of [[PAL.INK, 4.5], [ink, 2]]) {
-      c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.strokeStyle = col; c.lineWidth = lw * THIN; c.lineCap = 'round'; c.lineJoin = 'round';
       c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(mid.x, mid.y, end.x, end.y); c.stroke();
       c.beginPath(); c.moveTo(end.x - dx * 6 - dy * 4, end.y - dy * 6 + dx * 4); c.lineTo(end.x, end.y); c.lineTo(end.x - dx * 6 + dy * 4, end.y - dy * 6 - dx * 4); c.stroke();
     }
     c.lineCap = 'butt'; c.lineJoin = 'miter';
   }
-  if (hit) FX.burst.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch !== '.') { c.fillStyle = ch === 'w' ? '#fffbe8' : ink; c.fillRect(end.x + (x - 5.5), end.y + (y - 5), 1, 1); }
-  }));
+  if (hit) star(c, end.x, end.y, 7, [PAL.INK, ink, '#fffbe8']);
 }
-// The selected fighter's own shoves: the position being weighed, or every
-// target within reach.
-function drawShoves(g, layout, state) {
-  if (state.aimTiles && state.aimTiles.length) return drawShove(g, layout, state.aimTiles[0].forecast.shove, PAL.AIM_BEST);
-  for (const f of (state.forecasts || new Map()).values()) drawShove(g, layout, f.shove, PAL.ATTACK_HI_EDGE);
+// ── the plan ───────────────────────────────────────────────────────
+function afterPlan(state, plan) {
+  if (!plan || !plan.after) return state;
+  const to = plan.ghost;
+  return { ...state, telegraph: plan.after.telegraph,
+    units: to ? state.units.map(u => (u.uid === plan.uid ? { ...u, x: to.x, y: to.y } : u)) : state.units };
+}
+function drawPlanPath(g, layout, state, plan) {
+  if (!plan.path || plan.path.length < 2) return;
+  const c = g.ctx, pts = plan.path.map(t => toScreen(layout, t.x, t.y)), end = pts[pts.length - 1];
+  for (const [col, lw] of [[PAL.INK, 5], ['#fff4cf', 2.5]]) {
+    c.strokeStyle = col; c.lineWidth = lw * THIN; c.lineJoin = 'round'; c.lineCap = 'round';
+    c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.stroke();
+  }
+  c.lineCap = 'butt'; c.lineJoin = 'miter';
+  g.diamond(end.x, end.y, TILE_W - 3, TILE_H - 1.5, 'rgba(255,244,207,0.35)', '#fff4cf', 2);
+}
+// Where they would be standing, drawn through.
+function ghostOf(g, layout, state, plan) {
+  const u = plan && plan.ghost && state.units.find(x => x.uid === plan.uid);
+  if (!u || (u.x === plan.ghost.x && u.y === plan.ghost.y)) return [];
+  return [{ depth: plan.ghost.x + plan.ghost.y, draw: () => {
+    g.ctx.save(); g.ctx.globalAlpha = 0.62;
+    drawUnit(g, layout, { ...u, x: plan.ghost.x, y: plan.ghost.y }, false, lastRenderArgs.anim);
+    g.ctx.restore();
+  } }];
 }
 
 function drawEffect(g, layout, f, state) {
   if (f.kind === 'chunks') return drawChunks(g, layout, f, state);
   const at = toScreen(layout, f.gx, f.gy), c = g.ctx;
   if (f.kind === 'dust') {
-    const n = f.k < 0.5 ? 2 : 1;
-    c.fillStyle = f.k < 0.5 ? '#b9ab98' : '#8d8274';
-    for (const [dx, dy] of [[-5, 0], [4, 1], [-1, -1], [7, -1], [-8, 1]]) {
-      c.fillRect(Math.round((at.x + dx * (0.5 + f.k * 0.9)) * 2) / 2, Math.round((at.y - 2 + dy - f.k * 4) * 2) / 2, n, n);
+    c.fillStyle = `rgba(150,142,132,${0.5 * (1 - f.k)})`;
+    for (const [dx, dy, r] of [[-5, 0, 2.2], [4, 1, 2.6], [-1, -1, 1.8], [7, -1, 1.6], [-8, 1, 1.5]]) {
+      c.beginPath(); c.ellipse(at.x + dx * (0.5 + f.k * 0.9), at.y - 1 + dy - f.k * 4, r * (0.6 + f.k), r * (0.45 + f.k * 0.7), 0, 0, Math.PI * 2); c.fill();
     }
     return;
   }
-  const art = FX[f.kind];
-  if (!art) return;
+  const size = { spark: 6, burst: 12, muzzle: 8 }[f.kind];
+  if (!size) return;
   // Two sizes, never a smooth zoom: it is drawn big, then it is breaking up.
-  const grow = f.kind === 'muzzle' ? 1 : f.k < 0.35 ? 2 : 3, px = FX_PX * grow;
-  const cx = at.x + (f.kind === 'muzzle' ? f.dir * 13 : 0), cy = at.y - SPRITE_H * 0.55;
-  const w = art[0].length, h = art.length;
-  art.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (ch === '.' || (f.k > 0.5 && (x + y) % 2) || (f.k > 0.35 && ch === 'o')) return;
-    c.fillStyle = FX_INK[ch];
-    c.fillRect(Math.round((cx + (f.dir < 0 ? w - 1 - x - w / 2 : x - w / 2) * px) * 2) / 2, Math.round((cy + (y - h / 2) * px) * 2) / 2, px, px);
-  }));
+  const cx = at.x + (f.kind === 'muzzle' ? f.dir * 14 : 0), cy = at.y - SPRITE_H * 0.55, late = f.k > 0.4;
+  c.save(); c.globalAlpha = late ? 1 - (f.k - 0.4) / 0.6 : 1;
+  star(c, cx, cy, size * (late ? 1.25 : 1), late ? FX_INKS.slice(0, 3) : FX_INKS, late ? 0.3 : 0, f.kind === 'muzzle' ? 1.5 : 1);
+  c.restore();
 }
 
 // A hit's damage, rising and fading off the tile it landed on. Colour carries

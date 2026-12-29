@@ -20,10 +20,12 @@ export const STAGES = ['worn', 'rubble', 'debris'];
  * A battered copy of a prop. `src` is its RGBA cut, w by h, standing on row
  * `foot`. `worn` has a bite out of the top and a crack under it; `rubble` is
  * the lower part with a broken edge and pieces round it; `debris` is only the
- * pieces. The result is padded by SPILL left, right, and UNDER below.
+ * pieces. `f` is how many source pixels make one step of the breaking, so a
+ * finely painted prop breaks in the same sized pieces. The result is padded by
+ * SPILL * f left and right, and UNDER * f below.
  */
-export function wreck(src, w, h, foot, seed, stage) {
-  const rnd = dice(seed + STAGES.indexOf(stage) * 977), W = w + SPILL * 2, H = h + UNDER;
+export function wreck(src, w, h, foot, seed, stage, f = 1) {
+  const rnd = dice(seed + STAGES.indexOf(stage) * 977), side = SPILL * f, W = w + side * 2, H = h + UNDER * f, line = Math.max(1, Math.round(f * 0.7));
   const out = new Uint8ClampedArray(W * H * 4);
   const solid = (x, y) => x >= 0 && y >= 0 && x < w && y < h && src[(y * w + x) * 4 + 3] > 127;
   const put = (x, y, c, k = 1) => {
@@ -44,18 +46,18 @@ export function wreck(src, w, h, foot, seed, stage) {
     const deep = stage === 'rubble' ? 0.56 : 0.24;
     let level = deep;
     for (let x = from; x <= Math.min(right, to); x++) {
-      if ((x - from) % 3 === 0) level = deep + (rnd() - 0.5) * (stage === 'rubble' ? 0.26 : 0.16);
+      if ((x - from) % (3 * f) === 0) level = deep + (rnd() - 0.5) * (stage === 'rubble' ? 0.26 : 0.16);
       const edge = stage === 'rubble' ? 1 : Math.min(1, Math.min(x - from, to - x) / (iw * 0.1) + 0.3);
       cut[x] = Math.round(top + ih * level * edge);
     }
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       if (!solid(x, y) || y < cut[x]) continue;
-      const lip = cut[x] >= 0 && (y === cut[x] || y < cut[x - 1] || y < cut[x + 1]);
-      if (lip) put(x + SPILL, y, INK); else put(x + SPILL, y, at(x, y), stage === 'rubble' && y < cut[x] + 3 ? 1.25 : 1);
+      const lip = cut[x] >= 0 && (y < cut[x] + line || y < cut[x - line] || y < cut[x + line]);
+      if (lip) put(x + side, y, INK); else put(x + side, y, at(x, y), stage === 'rubble' && y < cut[x] + 3 * f ? 1.25 : 1);
     }
     if (stage === 'worn') {
       let x = Math.round((from + to) / 2), y = cut[Math.min(w - 1, x)];
-      for (let i = 0; i < ih * 0.5; i++, y++) { if (solid(x, y)) put(x + SPILL, y, INK); if (rnd() < 0.6) x += rnd() < 0.5 ? -1 : 1; }
+      for (let i = 0; i < ih * 0.5; i++, y++) { for (let q = 0; q < line; q++) if (solid(x + q, y)) put(x + q + side, y, INK); if (rnd() < 0.6) x += rnd() < 0.5 ? -1 : 1; }
     }
   }
 
@@ -64,74 +66,62 @@ export function wreck(src, w, h, foot, seed, stage) {
   const bits = [];
   for (let i = 0; i < n; i++) {
     const a = (i + rnd() * 0.8) / n * Math.PI * 2, d = stage === 'debris' ? 0.25 + rnd() * 0.75 : 0.75 + rnd() * 0.35;
-    const reach = Math.min(w / 2 + SPILL - 5, 24);
-    bits.push({ x: Math.round((left + right) / 2 + SPILL + Math.cos(a) * reach * d * spread), y: Math.round(foot - 1 + Math.sin(a) * 9 * d), r: 2 + Math.floor(rnd() * 3) });
+    const reach = Math.min(w / 2 + side - 5 * f, 24 * f);
+    bits.push({ x: Math.round((left + right) / 2 + side + Math.cos(a) * reach * d * spread), y: Math.round(foot - f + Math.sin(a) * 9 * f * d), r: (2 + Math.floor(rnd() * 3)) * f });
   }
   bits.sort((p, q) => p.y - q.y);
   for (const b of bits) {
     // Behind a piece that still stands, a bit is hidden by it.
-    if (stage !== 'debris' && b.y < foot - 3 && Math.abs(b.x - SPILL - (left + right) / 2) < iw * 0.4) continue;
+    if (stage !== 'debris' && b.y < foot - 3 * f && Math.abs(b.x - side - (left + right) / 2) < iw * 0.4) continue;
     let sx = left, sy = foot, tries = 40;
     do { sx = left + Math.floor(rnd() * iw); sy = top + Math.floor(rnd() * ih); } while (!solid(sx, sy) && tries--);
     const long = 1 + rnd() * 0.9, turn = rnd() < 0.5, lean = rnd() - 0.5;
     const inside = (x, y) => Math.abs(x + y * lean) <= b.r * long && Math.abs(y) <= b.r * 0.62;
-    for (let y = -b.r - 1; y <= b.r + 1; y++) for (let x = -b.r * 2 - 1; x <= b.r * 2 + 1; x++) {
+    for (let y = -b.r - line; y <= b.r + line; y++) for (let x = -b.r * 2 - line; x <= b.r * 2 + line; x++) {
       if (inside(x, y)) {
         const px = turn ? sx + y : sx + x, py = turn ? sy + x : sy + y;
         put(b.x + x, b.y + y, solid(px, py) ? at(px, py) : solid(sx, sy) ? at(sx, sy) : INK, y < 0 ? 1.18 : 0.85);
-      } else if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) put(b.x + x, b.y + y, INK);
+      } else if (inside(x - line, y) || inside(x + line, y) || inside(x, y - line) || inside(x, y + line)) put(b.x + x, b.y + y, INK);
     }
   }
   return { data: out, w: W, h: H, foot };
 }
 
-/**
- * A line of light round a figure, one pixel outside its dark outline, so two
- * people standing in each other's way stay two people. Works per cell of a
- * sheet: nothing bleeds into the next drawing. Mutates and returns `data`.
- */
-export function rim(data, w, h, cellW, cellH, colour) {
-  const on = new Uint8Array(w * h);
-  for (let i = 0; i < on.length; i++) {
-    const j = i * 4;
-    on[i] = data[j + 3] > 127 ? 1 : 0;
-    // A few edge pixels kept the magenta the drawings were made on. Nobody
-    // wears that colour: it goes to the grey underneath it.
-    if (on[i] && data[j] - data[j + 1] > 60 && data[j + 2] - data[j + 1] > 60) data[j] = data[j + 2] = data[j + 1];
-  }
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y * w + x;
-    if (on[i]) continue;
-    const cx = x % cellW, cy = y % cellH;
-    // Lit from above: the crown and both sides, not under the shoes.
-    if ((cx > 0 && on[i - 1]) || (cx < cellW - 1 && on[i + 1]) || (cy < cellH - 1 && on[i + w])) {
-      data[i * 4] = colour[0]; data[i * 4 + 1] = colour[1]; data[i * 4 + 2] = colour[2]; data[i * 4 + 3] = colour[3];
-    }
+// Louder paint for a louder street: more colour and a lifted middle, darks kept
+// dark so the drawing's own line still holds the shape together.
+export function pop(data, sat = 1.3, lift = 1.16) {
+  for (let i = 0; i < data.length; i += 4) {
+    if (!data[i + 3]) continue;
+    const r = data[i], g = data[i + 1], b = data[i + 2], l = r * 0.3 + g * 0.59 + b * 0.11;
+    const k = 1 + (lift - 1) * Math.min(1, l / 60);
+    data[i] = (l + (r - l) * sat) * k; data[i + 1] = (l + (g - l) * sat) * k; data[i + 2] = (l + (b - l) * sat) * k;
   }
   return data;
 }
-
 // ── hazards ─────────────────────────────────────────────────────────
-const px = (c, x, y, w, h, ink) => { c.fillStyle = ink; c.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, w, h); };
-const FLAME = ['#7d2413', '#d2481f', '#f58a2e', '#ffd98a'];
+const FLAME = [['rgba(150,44,16,0.75)', 1], ['rgba(222,92,28,0.85)', 0.84], ['rgba(250,160,56,0.9)', 0.6], ['#ffe3a4', 0.34]];
 
-// Flames, as columns one board pixel wide. `front` is the low row that burns in
-// front of whoever is standing in it. `beat` is a whole number of held frames.
+// Flames, as thin tongues that lick to a point. `front` is the low row that burns
+// in front of whoever is standing in it. `beat` is a whole number of held frames.
 export function drawFlames(c, x, y, seed, beat, front) {
-  const span = front ? 9 : 11, tall = front ? 6 : 15, base = y + (front ? 5 : 1);
-  for (let i = -span; i <= span; i++) {
-    const n = Math.sin(i * 0.9 + seed + beat * 1.7) * 0.5 + Math.sin(i * 2.3 - beat * 2.4 + seed * 3) * 0.5;
-    const env = 1 - (i / (span + 1)) ** 2, hgt = Math.max(1, tall * env * (0.62 + 0.38 * n));
-    const foot = base - Math.abs(i) * (front ? 0.38 : -0.1);
-    FLAME.forEach((ink, k) => {
-      const s = [1, 0.74, 0.46, 0.2][k];
-      if (k && Math.abs(i) > span * (1 - k * 0.2)) return;
-      px(c, x + i, foot - hgt * s, 1, hgt * s, ink);
-    });
+  const n = front ? 9 : 13, tall = front ? 6 : 16, base = y + (front ? 5.5 : 2), span = front ? 9 : 10, tongues = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1) * 2 - 1, own = Math.abs(Math.sin(i * 12.9 + seed)), wob = Math.sin(i * 2.1 + seed + beat * 1.7) * 0.5 + Math.sin(i * 3.7 - beat * 2.4 + seed * 3) * 0.5;
+    tongues.push({ x: x + t * span, y: base - Math.abs(t) * (front ? 4 : 0.5) - own * 1.5, h: tall * (1 - t * t * 0.75) * (0.42 + own * 0.5 + 0.24 * wob), w: (front ? 1.5 : 2) + own * 0.9, lean: wob * 2 + (beat % 3 - 1) * 0.5 });
   }
-  if (!front) for (let e = 0; e < 3; e++) {
-    const k = ((beat * 0.13 + e * 0.37 + seed * 0.1) % 1 + 1) % 1;
-    px(c, x + Math.sin(e * 2.1 + seed + k * 3) * 8, y - 8 - k * 18, 1, 1, k < 0.6 ? FLAME[2] : FLAME[1]);
+  for (const [ink, k] of FLAME) {
+    c.fillStyle = ink;
+    for (const q of tongues) {
+      const w = q.w * (0.35 + k * 0.65), h = q.h * k, tip = q.lean * k;
+      c.beginPath(); c.moveTo(q.x - w * 0.6, q.y);
+      c.bezierCurveTo(q.x - w * 1.5, q.y - h * 0.35, q.x - w * 0.2 - tip * 0.6, q.y - h * 0.6, q.x + tip, q.y - h);
+      c.bezierCurveTo(q.x + tip * 0.2 + w * 0.5, q.y - h * 0.62, q.x + w * 1.5, q.y - h * 0.3, q.x + w * 0.6, q.y);
+      c.quadraticCurveTo(q.x, q.y + w * 0.5, q.x - w * 0.6, q.y); c.fill();
+    }
+  }
+  if (!front) for (let e = 0; e < 4; e++) {
+    const k = ((beat * 0.13 + e * 0.29 + seed * 0.1) % 1 + 1) % 1;
+    c.fillStyle = k < 0.6 ? '#ffb45c' : '#c8441c'; c.beginPath(); c.arc(x + Math.sin(e * 2.1 + seed + k * 3) * 8, y - 8 - k * 20, 0.35, 0, Math.PI * 2); c.fill();
   }
 }
 
@@ -175,12 +165,12 @@ export function drawRail(c, x, y, tw, th) {
 
 export function drawGlass(c, x, y, seed, beat) {
   const rnd = dice(seed);
-  for (let i = 0; i < 13; i++) {
-    const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()), gx = x + Math.cos(a) * d * 12, gy = y + Math.sin(a) * d * 5.5, big = rnd() < 0.45;
-    const green = i % 3 === 0;
-    px(c, gx, gy + 0.5, big ? 3 : 2, 1, 'rgba(8,10,14,0.6)');
-    px(c, gx, gy - (big ? 1 : 0.5), big ? 2.5 : 1.5, big ? 1.5 : 1, green ? '#5f9a78' : '#8fb4c6');
+  for (let i = 0; i < 22; i++) {
+    const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()), gx = x + Math.cos(a) * d * 12, gy = y + Math.sin(a) * d * 5.5, r = 0.6 + rnd() * 1.5, turn = rnd() * 6.28;
+    const pts = [0, 1, 2].map(k => { const q = turn + k * 2.1 + rnd() * 0.7, l = r * (0.6 + rnd() * 0.7); return [Math.cos(q) * l, Math.sin(q) * l * 0.55]; });
+    const shard = (ox, oy, ink) => { c.fillStyle = ink; c.beginPath(); pts.forEach(([u, v]) => c.lineTo(gx + ox + u, gy + oy + v)); c.closePath(); c.fill(); };
+    shard(0.2, 0.35, 'rgba(6,8,12,0.65)');
     // One or two shards catch the light at a time.
-    if ((i + beat) % 9 === 0) { px(c, gx + 0.5, gy - 1.5, 1, 1, '#ffffff'); } else px(c, gx, gy - (big ? 1 : 0.5), 1, 0.5, green ? '#b5e0c4' : '#dcf0f8');
+    shard(0, 0, (i + beat) % 9 === 0 ? '#f4fbff' : i % 3 === 0 ? 'rgba(120,168,140,0.85)' : 'rgba(150,180,196,0.8)');
   }
 }

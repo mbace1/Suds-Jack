@@ -1,0 +1,162 @@
+{
+ "front/buckle": {
+  "src": "drawn/grunt_runt/front-buckle.png",
+  "h": 425.4,
+  "at": [
+   215.7,
+   358.9
+  ]
+ },
+ "front/down": {
+  "src": "drawn/grunt_runt/front-down.png",
+  "h": 425.4,
+  "at": [
+   238.5,
+   202.6
+  ]
+ },
+ "front/impact": {
+  "src": "drawn/grunt_runt/front-impact.png",
+  "h": 425.4,
+  "at": [
+   158.5,
+   423.7
+  ]
+ },
+ "front/recoil": {
+  "src": "drawn/grunt_runt/front-recoil.png",
+  "h": 425.4,
+  "at": [
+   221.4,
+   405.9
+  ]
+ },
+ "front/run1": {
+  "src": "drawn/grunt_runt/front-run1.png",
+  "h": 426.2,
+  "at": [
+   131.2,
+   376.1
+  ]
+ },
+ "front/run2": {
+  "src": "drawn/grunt_runt/front-run2.png",
+  "h": 426.2,
+  "at": [
+   91.7,
+   438.8
+  ]
+ },
+ "front/run3": {
+  "src": "drawn/grunt_runt/front-run3.png",
+  "h": 426.2,
+  "at": [
+   136.2,
+   390.7
+  ]
+ },
+ "front/run4": {
+  "src": "drawn/grunt_runt/front-run4.png",
+  "h": 426.2,
+  "at": [
+   95.0,
+   454.5
+  ]
+ },
+ "rear/buckle": {
+  "src": "drawn/grunt_runt/rear-buckle.png",
+  "h": 406.1,
+  "at": [
+   190.3,
+   248.6
+  ]
+ },
+ "rear/contact": {
+  "src": "drawn/grunt_runt/rear-contact.png",
+  "h": 416.0,
+  "at": [
+   159.7,
+   407.1
+  ]
+ },
+ "rear/down": {
+  "src": "drawn/grunt_runt/rear-down.png",
+  "h": 406.1,
+  "at": [
+   214.0,
+   139.8
+  ]
+ },
+ "rear/follow": {
+  "src": "drawn/grunt_runt/rear-follow.png",
+  "h": 416.0,
+  "at": [
+   145.8,
+   411.5
+  ]
+ },
+ "rear/impact": {
+  "src": "drawn/grunt_runt/rear-impact.png",
+  "h": 406.1,
+  "at": [
+   123.1,
+   361.7
+  ]
+ },
+ "rear/recoil": {
+  "src": "drawn/grunt_runt/rear-recoil.png",
+  "h": 406.1,
+  "at": [
+   212.0,
+   322.1
+  ]
+ },
+ "rear/recover": {
+  "src": "drawn/grunt_runt/rear-recover.png",
+  "h": 416.0,
+  "at": [
+   110.9,
+   413.8
+  ]
+ },
+ "rear/run1": {
+  "src": "drawn/grunt_runt/rear-run1.png",
+  "h": 398.8,
+  "at": [
+   124.4,
+   395.4
+  ]
+ },
+ "rear/run2": {
+  "src": "drawn/grunt_runt/rear-run2.png",
+  "h": 398.8,
+  "at": [
+   94.9,
+   424.1
+  ]
+ },
+ "rear/run3": {
+  "src": "drawn/grunt_runt/rear-run3.png",
+  "h": 398.8,
+  "at": [
+   118.0,
+   393.7
+  ]
+ },
+ "rear/run4": {
+  "src": "drawn/grunt_runt/rear-run4.png",
+  "h": 398.8,
+  "at": [
+   105.8,
+   428.0
+  ]
+ },
+ "rear/windup": {
+  "src": "drawn/grunt_runt/rear-windup.png",
+  "h": 416.0,
+  "at": [
+   95.1,
+   384.3
+  ]
+ }
+}
