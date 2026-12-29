@@ -289,6 +289,8 @@ export class Sim {
       o.p = mad(o.p, o.d, hit); if (!who) continue; o.life = 0;
       if (this.sea && type !== 'skull') this.sea.shot(this, who, o); else if (type === 'floor') this.emit('chip', { p: { ...o.p }, d: o.d });
       else if (type === 'giant') { who.hot = Math.min(0.5, who.hot + 0.12); this.emit('chip', { p: { ...o.p }, d: { x: -o.d.x, y: 0, z: -o.d.z }, bone: true }); if (!who.told) { who.told = true; this.emit('stony', {}); } }
+      // the back of the giant's hand is stone; only a palm it holds up to you gives way
+      else if (type === 'big' && who.kind === 'palm' && who.state !== 'show' && who.state !== 'open') { this.emit('chip', { p: { ...o.p }, d: { x: -o.d.x, y: 0, z: -o.d.z }, bone: true }); if (!who.g.held) { who.g.held = true; this.emit('stony', { hand: true }); } }
       else if (type === 'big') this._carve(who, o);
       else if (type === 'skull') { if (who.slot >= 0) this._chipSkull(who, o); who.hp--; who.hot = 1; who.v = mad(who.v, o.d, 2.6); if (who.hp <= 0) this._kill(who, o.d); else this.emit('hit', { p: { ...o.p }, d: o.d }); }
       else if (type === 'link') FOES.hitLink(this, who, o);

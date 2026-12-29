@@ -13,7 +13,7 @@ export function player(o = {}) {
     if (et <= 0) { et = 0.25; ex = (r() - .5) * 2 * c.err; ey = (r() - .5) * 2 * c.err; }
     const links = s.worms.flatMap(w => w.links), mouth = s.worms.find(w => w.gape > 0.5 && w.links.length > 1), d = b => Math.hypot(b.p.x - e.x, b.p.y - e.y, b.p.z - e.z) - (b.kind === 'palm' ? 2.4 : b.r || 0), g = s.giant, throat = g?.state === 'gasp' ? { p: jaws(g), throat: true } : null, foes = [...s.skulls.filter(k => k.stun <= 0), ...s.spiders, ...s.bigs, ...links];
     if (think <= 0 || !target || target.dead) {
-      think = c.react; const near = s.skulls.filter(k => k.stun <= 0).sort((a, b) => d(a) - d(b))[0], open = s.bigs.find(b => b.hole), big = s.bigs.slice().sort((a, b) => d(a) - d(b))[0], spider = s.spiders[0], tail = links.filter(l => l.kind === 'link').sort((a, b) => d(a) - d(b))[0];
+      think = c.react; const near = s.skulls.filter(k => k.stun <= 0).sort((a, b) => d(a) - d(b))[0], open = s.bigs.find(b => b.hole), big = s.bigs.filter(b => b.kind !== 'palm' || b.state === 'show').sort((a, b) => d(a) - d(b))[0], spider = s.spiders[0], tail = links.filter(l => l.kind === 'link').sort((a, b) => d(a) - d(b))[0];
       target = throat && c.dash && c.shoot && r() < 0.35 + c.knack ? throat : near && d(near) < 6 ? near : open || (mouth && c.dash && d(mouth.links[0]) < 16 ? mouth.links[0] : null) || (spider && d(spider) < 9 ? spider : null) || big || tail || near || spider || null; if (r() < 0.08) side = -side;
       if (c.gems && rest <= -1.2 && s.gems.some(g => g.t > 0.4 && !g.fly) && !(near && d(near) < 4.5)) rest = 0.75;
     }

@@ -52,7 +52,7 @@ export const mouth = g => toWorld(g, V3(0, -0.40, 0.62));
 /** Whose turn it is. Every blow is followed by the same hand held up to you: that is your turn. */
 function command(s, g, fast) {
   const free = g.hands.filter(b => b.state === 'grip' && !b.hole); if (!free.length || g.hands.some(b => b.state !== 'grip' && b.state !== 'open')) { g.turn = 0.15; return; }
-  const b = free[g.which++ % free.length], sweep = g.plan++ % 3 === 2; b.state = sweep ? 'draw' : 'lift'; b.clock = (sweep ? G.draw : G.lift) * (fast ? 0.82 : 1); b.long = b.clock; b.mark = null; g.turn = 0.5;
+  const b = free[g.which++ % free.length], sweep = g.plan++ % 3 === 1; b.state = sweep ? 'draw' : 'lift'; b.clock = (sweep ? G.draw : G.lift) * (fast ? 0.82 : 1); b.long = b.clock; b.mark = null; g.turn = 0.5;
   if (sweep) { const e = s.p.feet, k = clamp(e.x * g.in.x + e.z * g.in.z, -4.5, 6.5); b.way = { from: b.side, deep: k }; s.emit('draw', { p: { ...b.p } }); } else s.emit('lift', { p: { ...b.p } });
 }
 

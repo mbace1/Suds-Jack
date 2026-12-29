@@ -4,10 +4,11 @@ One heading a release, newest first. The arcade reads the number from here.
 
 ## v2.1 — the giant, and a floor that moves (2026-12-29)
 
-Season 1 only. At the end of the first lap the sun goes out and something climbs
-over the edge: a skull the size of a house, with both hands on the disc. A hand
+Season 1 only. At the end of the first lap something climbs over the edge
+in front of the sun: a skull the size of a house, with both hands on the disc. A hand
 comes down where you stand, or wipes the whole floor, and then it is held up in
-front of you. Dig a hole in the palm and dash through it. With both hands gone
+front of you. Dig a hole in the palm and dash through it; the back of the
+hand is stone. With both hands gone
 the giant breathes in: go into the mouth and out through the top of its head.
 
 The disc is seven stones now. A hub that never moves, and six plates that sink
