@@ -428,6 +428,30 @@ const check = (label, ok) => {
   const deckP = await page.evaluate(() => { const d = window.__tt.debug; return { deck: d.onSand(0, 0), wet: d.shoreHit.length }; });
   check('and none on the deck', !deckP.deck);
   };
+  // ── weather (v38) ──
+  parts.weather = async () => {
+  const page = await visitor();
+  const w = await page.evaluate(() => { const T = window.__tt, d = T.debug, R = d.RAIN, S = d.STORM, C = d.shade.C, go = (sec, o = {}) => { for (let k = 0; k < sec * 10; k++) d.weather(0.1, 1000 + (n += 0.1), { sun: { x: 0.34, y: 0.16, z: 0.93 }, night: 0, ...o }); }; let n = 0; d.capture(true);
+    R.live = false; R.head = -5000; R.due = 1e9; go(1, { still: true }); const dry = [R.here, R.over, R.damp];
+    R.due = 5; go(20, { still: true }); const held = R.live; go(16); const came = R.live, far = [d.rainAt(0, 330), d.rainAt(0, 0)];
+    d.step(0.02); const lit = C.sun.value.r; while (R.head < 60) go(0.5); const early = [R.here, R.over]; while (R.head < 200) go(0.5); d.step(0.02); const on = [R.here, R.over, R.damp, C.sun.value.r / lit, d.rain.streaks.visible, R.bow];
+    while (R.head < 560) go(0.5); const bow = R.bow, left = [R.here, R.damp]; go(0.1, { sun: { x: 0.25, y: 0.86, z: 0.4 } }); const noon = R.bow; go(0.1, { night: 1 }); const night = R.bow; while (R.live) go(0.5); const gone = [R.here, R.over, R.bow, R.due]; go(120); d.step(0.02);
+    const back = C.sun.value.r / lit; R.due = 1e9; S.next = 1; const c0 = S.count; go(3); const day = S.count - c0; go(60, { night: 1 }); const flashes = S.count - c0, gaps = S.beats.slice(1).map((b, i) => b[0] / (i + 1));
+    return { dry, held, came, far, early, on, bow, left, noon, night, gone, back, damp: R.damp, day, flashes, gap: Math.min(1, ...gaps) }; });
+  check('it is dry until a shower is due, and time standing still sends none', w.dry.every(v => v === 0) && !w.held && w.came);
+  check(`a shower starts out at sea (${w.far[0].toFixed(2)} there, ${w.far[1]} here)`, w.far[0] > 0.3 && w.far[1] === 0);
+  check(`then it rains here (${w.on[0].toFixed(2)}), dark (${w.on[1].toFixed(2)}), the boards wet (${w.on[2].toFixed(2)}), the sun down to ${w.on[3].toFixed(2)}`, w.on[0] > 0.95 && w.on[1] > 0.95 && w.on[2] > 0.8 && w.on[3] < 0.35 && w.on[4] && w.on[5] === 0);
+  check(`when it leaves there is a bow (${w.bow.toFixed(2)}), at a low sun only (noon ${w.noon.toFixed(2)}, night ${w.night.toFixed(2)})`, w.bow > 0.9 && w.noon < 0.02 && w.night === 0 && w.left[0] === 0 && w.left[1] > 0.4);
+  check(`and the light comes all the way back (${w.back.toFixed(3)}), dry (${w.damp.toFixed(2)}), the next one minutes off (${w.gone[3].toFixed(0)} s)`, Math.abs(w.back - 1) < 0.01 && w.damp === 0 && w.gone[0] === 0 && w.gone[3] > 200);
+  check(`far lightning only after dark (${w.day} by day, ${w.flashes} in a minute of night), its beats ${w.gap.toFixed(2)} s apart or more`, w.day === 0 && w.flashes >= 2 && w.flashes <= 6 && w.gap > 0.333);
+  const f = await page.evaluate(() => { const T = window.__tt, d = T.debug, F = d.hearthFire, go = (sec, night) => { for (let k = 0; k < sec * 10; k++) { d.shade.U.night.value = night; F.update(0.1, k / 10, T.camera); } }; d.RAIN.live = false; d.RAIN.damp = 0; go(900, 0); const low = F.state.heat; go(60, 1); const night = F.state.heat; const hit = { object: F.hit, point: F.hit.position }; d.actOn(hit); go(4, 1); const fed = F.state.heat, light = F.light.intensity; d.RAIN.damp = 1; go(30, 1); const wet = F.state.heat; d.RAIN.damp = 0; go(30, 1); const again = F.state.heat;
+    const [x, y, z] = d.fireSpot, near = d.clutter().filter(c => Math.hypot(c.x - x, c.z - z) < 0.6).length; return { low, night, fed, light, wet, again, y, near, ray: d.rayTargets.includes(F.hit), from: Math.hypot(x - T.chair.p[0], z - T.chair.p[2]) }; });
+  check(`the fire burns down (${f.low.toFixed(2)}), keeps in after dark (${f.night.toFixed(2)}), and takes more wood when you point at it (${f.fed.toFixed(2)})`, f.ray && f.low < 0.3 && f.night > 0.45 && f.fed > f.night + 0.2 && f.light > 2);
+  check(`rain gets it down to smoke (${f.wet.toFixed(2)}) and it comes back (${f.again.toFixed(2)})`, f.wet < 0.2 && f.again > 0.5);
+  check(`it stands on dry sand (${f.y.toFixed(2)} m) within warmth of the chair (${f.from.toFixed(1)} m), clear of everything`, f.y > 0.6 && f.from > 1.2 && f.from < 2.4 && f.near === 0);
+  const ear = await page.evaluate(async () => { const d = window.__tt.debug; d.audioStart(); const a = window.__tt.debug.ear.levels(); return a && Object.values(a).every(v => v === 0); });
+  check('and in the dry the rain makes no sound at all', ear === true);
+  };
   parts.seat = async () => {
   const page = await visitor();
   // ── the moods ──
@@ -635,7 +659,7 @@ const check = (label, ok) => {
   await page.waitForFunction(() => window.__tt.debug.news().sendable, null, { timeout: 30000 }).catch(() => {});
   const news0 = await page.evaluate(() => { window.__tt.debug.resetNews(); return window.__tt.debug.news(); });
   check(`the postcard leads with the newest thing (${news0.card}; ${news0.fresh.join(', ')})`,
-    news0.card === 'dunes' && news0.fresh.length === 17);
+    news0.card === 'weather' && news0.fresh.length === 18);
   check('and it can reach the arcade\'s feedback transport', news0.sendable === true);
   check('the postcard is something you can point at',
     await page.evaluate(() => window.__tt.debug.rayTargets.includes(window.__tt.debug.postcard)));
@@ -643,7 +667,11 @@ const check = (label, ok) => {
     const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r();
     go(n);
   }), n);
-  // the newest turns you to the dunes' picture on the shelf
+  // the rain's turns you out to sea and calls a shower that is not here yet
+  const wet = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
+    const v = tt.camera.getWorldDirection(tt.camera.position.clone()), live = d.RAIN.live, sea = d.rainAt(0, 180), here = d.rainAt(0, 0); const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); d.RAIN.live = false; d.RAIN.head = -5000; d.RAIN.due = 1e9; return { fits, out: v.z, live, sea, here, text: r && r.text, next: d.news().card }; });
+  check(`the rain's card turns you out to sea (${wet.out.toFixed(2)}), where it is raining (${wet.sea.toFixed(2)}) and not yet here (${wet.here}), and moves on (${wet.next})`, wet.fits && wet.live && wet.out > 0.8 && wet.sea > 0.9 && wet.here === 0 && /weather/.test(wet.text) && wet.next === 'dunes');
+  // then to the dunes' picture on the shelf
   const dunes = await page.evaluate(async () => { const tt = window.__tt, d = tt.debug, fits = d.postcard.userData.fits; d.feedbackOff(); d.postcardAct(); await new Promise(r => { const go = k => k ? requestAnimationFrame(() => go(k - 1)) : r(); go(5); });
     const c = tt.camera, v = c.getWorldDirection(c.position.clone()), to = d.dunesCard.position.clone().sub(c.position); to.y = v.y = 0; const r = await d.verdictAct({ uv: { x: 0.2, y: 0.5 } }); return { fits, facing: v.normalize().dot(to.normalize()), text: r && r.text, next: d.news().card, gap: Math.min(d.dunesCard.position.distanceTo(d.lakeCard.position), d.dunesCard.position.distanceTo(d.dustCard.position)), ray: d.rayTargets.includes(d.dunesCard) }; });
   check(`the dunes' card turns you to its picture (${dunes.facing.toFixed(2)}, ${dunes.gap.toFixed(2)} m from the next), and moves on (${dunes.next})`, dunes.fits && dunes.ray && dunes.facing > 0.95 && dunes.gap > 0.17 && /dunes/.test(dunes.text) && dunes.next === 'breeze');

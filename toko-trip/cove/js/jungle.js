@@ -7,9 +7,9 @@
 // Everything is merged by strips of ground, so looking out to sea draws none.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import { C, U, rng, lerp, smooth, noise, CoveMaterial } from './shade.js?v=2';
-import { strip, breeze } from './plants.js?v=3';
-import { kind } from './solid.js?v=3';
+import { C, U, rng, lerp, smooth, noise, CoveMaterial } from './shade.js?v=3';
+import { strip, breeze } from './plants.js?v=4';
+import { kind } from './solid.js?v=4';
 const { attribute, vertexColor, positionLocal, positionWorld, cameraPosition, uv, vec3, vec4, float, texture, output, mix, smoothstep, exp, max, sin, abs, cross, normalize, dFdx, dFdy, Fn } = THREE.TSL;
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0);

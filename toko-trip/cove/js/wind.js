@@ -4,11 +4,11 @@
 // and last the jungle behind you hears it. Everything asks the same sum when it
 // gets there: gustAt() for the ear and the palms, gustNode() for the shaders.
 import * as THREE from 'three';
-import { noise, rng, CoveMaterial } from './shade.js?v=2';
+import { noise, rng, CoveMaterial } from './shade.js?v=3';
+import { DIR } from './weather.js?v=1';
 const { uniform, float, vec2, vec3, dot, smoothstep, vertexColor, Fn, If } = THREE.TSL;
 
-const L = Math.hypot(0.32, 0.95);
-export const WIND = { x: -0.32 / L, z: -0.95 / L }, SPEED = 6.2, LEAD = 11, RISE = 1.5, HOLD = 1.9, FALL = 4.6, LONG = RISE + HOLD + FALL + 6;
+export const WIND = DIR, SPEED = 6.2, LEAD = 11, RISE = 1.5, HOLD = 1.9, FALL = 4.6, LONG = RISE + HOLD + FALL + 6;
 const age = uniform(-1e3), force = uniform(1);      // seconds since it reached the chair; how strong this one is
 export const blow = { get age() { return age.value; }, set age(v) { age.value = v; }, get force() { return force.value; }, set force(v) { force.value = v; } };
 const ease = k => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };

@@ -1,5 +1,20 @@
 # Toko Trip — release log
 
+## v38 — rain on the bay
+
+**A shower crosses the water to you.** Every few minutes, or when you press R.
+
+- You see the cloud first, then the light goes, and it is dark spots on the sand,
+  rings on the sea, wet boards and steam off the fire. Then it moves inland.
+- **Turn round when it has gone**: with a low sun there is a rainbow in front of
+  the jungle.
+- **A fire by the deck.** It burns down slowly. Point at it to put wood on. Rain
+  gets it down to smoke, and it comes back by itself.
+- **After dark, a storm very far off** lights a cloud now and then, soft and slow,
+  with the thunder long after.
+- The rain is heard on the water, the leaves and the sand. In the dry it is silent.
+  With the day held still, no shower comes on its own.
+
 ## v37 — the singing dunes
 
 A sixth card on the shelf. You sit on a rug on the shoulder of a dune, under a

@@ -8,8 +8,8 @@
 // place/move.js is handed this file as its field, so getting about is the same
 // here as in the wood.
 import * as THREE from 'three';
-import { rng, smooth, lerp } from '../../cove/js/shade.js?v=2';
-import { n3 } from '../../cove/js/solid.js?v=3';
+import { rng, smooth, lerp } from '../../cove/js/shade.js?v=3';
+import { n3 } from '../../cove/js/solid.js?v=4';
 const { uniform } = THREE.TSL;
 export { rng, smooth, lerp, n3 };
 

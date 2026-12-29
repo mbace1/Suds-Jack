@@ -243,11 +243,12 @@ that asks *more of this / not this*.
   that bend back off the shore. Not built: a rake, skipping stones.
 - **v36 One wind.** Breezes that cross the bay before they reach you.
 - **v37** the singing dunes, a seventh place.
+- **v38 Weather** in the cove: a shower, a rainbow, a far storm, a fire.
 
 **Next, in this order unless the owner says otherwise**
 1. **You sit in it.** Nothing since v28 has been confirmed on a real headset, and
    nobody has read the frame time there. This decides everything below.
-2. **Weather** in the cove: the lake's shower, a far storm, a fire to sit by.
+2. **Bounced light**, baked (see *Nine techniques*): cave and deck first.
 3. **The real hour and season**, with the day still yours to turn.
 4. **The frozen lake**, or a second spot in Thailand.
 5. **Lie back**, **Window** and **Eyes closed**: the first three other forms.
@@ -256,6 +257,30 @@ that asks *more of this / not this*.
 
 **1.0** is five places, the first four forms, installable and offline.
 After that: a place of the day, seasons, passthrough, the store.
+
+## Nine techniques, and what each is worth here
+
+Looked into in December. All must hold two eyes at 72 Hz in the Quest browser.
+"Baked" means worked out ahead of time and only read back while you sit.
+
+| | technique | verdict | how |
+|---|---|---|---|
+| 1 | High-poly geometry | **Yes, near you only** | the chair, radio and table within two metres; far things stay cheap |
+| 2 | PBR materials | **Partly there** | roughness and wet shine on wood, rock and cloth; add scanned open textures to the hero props |
+| 3 | FFT ocean | **Baked, later** | a looping set of wave pictures made ahead; the cove is sheltered, so an open-sea place gains more |
+| 4 | Global illumination | **Yes, first** | bake once with three.js's `LightMapper` and `RayTracedRadiosity`; ship the pictures |
+| 5 | Ray-traced water | **No** | the sea already reflects the sky by formula; add the jetty and rocks as one mirrored strip |
+| 6 | Procedural generation | **Already the method** | EZ-Tree (MIT) is worth a trial for the wood's near trees |
+| 7 | Ray-marched clouds | **Baked only** | march them ahead into the sky picture, one per hour of the day |
+| 8 | Fluid simulation | **Small and local** | the ring solver exists (v35); next, fire smoke and rings round the jetty posts |
+| 9 | Volumetric lighting | **Faked** | soft strips along the sun, as in the wood; the real one needs a second pass over the picture |
+
+Why not live: `GodraysNode` and the volume-light example both read a depth picture
+of the scene first, which is the post-processing this project does without.
+`@takram/three-clouds` needs a post-processing chain, does not run on our renderer,
+and its own table gives an iPhone 13 36 to 53 frames a second for one eye, on Low.
+`LightProbeGrid` works on our renderer and is the fallback if a light map does not
+fit; what it costs on a Quest is unmeasured.
 
 ## What limits it
 

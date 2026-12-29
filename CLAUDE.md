@@ -838,6 +838,10 @@ rings; a quick press steps, a held one draws. Its picture goes to the card in 64
 through a small tile, because `copyTextureToTexture` copies what the CARD holds, not the array.
 **The cove's wind is `cove/js/wind.js`** (v36), one formula for the ear and the shader, and it
 must stay silent between breezes (owner: *"wind sound is annoying"*).
+**The cove's weather is `cove/js/weather.js`** (v38): `rainAt` (ear, fire) and `rainNode` (every
+shader) are ONE shower, and `DIR` there is also the wind's. Wrap anything rain costs in `whenLive` so a
+dry frame does not pay. `rain.js` draws it, `fire.js` is the hearth, `ear.js` the sound of all three.
+**Baked before live**: PLAN.md's *Nine techniques* says which graphics methods suit a headset and why.
 **Travel happens inside one VR session** (v28, `toko-trip/place/travel.js`): the cove lends its
 renderer, so a place's `main.js` runs hosted (`window.__tripHost`) and must not assume a page. Its
 `MAIN` table must equal each page's `main.js?v=N` (`test/travel.cjs` asserts it). Never call

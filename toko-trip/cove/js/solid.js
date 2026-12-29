@@ -3,7 +3,8 @@
 // grain), 2 rock, 3 woven cloth.
 import * as THREE from 'three';
 import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
-import { C, U, rng, smooth, lerp, noise, slopes, tile, CoveMaterial, toView } from './shade.js?v=2';
+import { C, U, rng, smooth, lerp, noise, slopes, tile, CoveMaterial, toView } from './shade.js?v=3';
+import { uWet } from './weather.js?v=1';
 const { attribute, vertexColor, uv, texture, vec2, vec3, float, positionWorld, normalWorldGeometry, mix, smoothstep, normalize, sin, abs, max, frontFacing } = THREE.TSL;
 
 export function kind(g, k) { g.setAttribute('aKind', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(k), 1)); return g; }
@@ -62,7 +63,7 @@ export function createSolid(floorY) {
   const P = positionWorld, base = vertexColor(), Nw = normalWorldGeometry;
   // wood: long fibres, darker in the cracks, silvered on top by the sun
   const g = uv(), f1 = texture(plankTile(), vec2(g.x.div(1.6), g.y.div(0.4))).toVar();
-  const silver = Nw.y.clamp().mul(f1.r.mul(0.9).add(0.05)).clamp().mul(0.55), woodC = mix(base, vec3(base.r.add(base.g).add(base.b).div(3).mul(1.12)), silver).mul(f1.r.mul(1.55).sub(0.10)).mul(f1.g.mul(-0.35).add(1));
+  const silver = Nw.y.clamp().mul(f1.r.mul(0.9).add(0.05)).clamp().mul(0.55), wet = uWet.mul(Nw.y.mul(0.5).add(0.62).clamp()).toVar(), woodC = mix(base, vec3(base.r.add(base.g).add(base.b).div(3).mul(1.12)), silver).mul(f1.r.mul(1.55).sub(0.10)).mul(f1.g.mul(-0.35).add(1));
   // rock: three flat looks at the same noise, picked by which way the face turns
   const w = abs(Nw).pow(4), ws = w.x.add(w.y).add(w.z), look = s => noise(P.zy.div(s)).mul(w.x).add(noise(P.xz.div(s)).mul(w.y)).add(noise(P.xy.div(s)).mul(w.z)).div(ws);
   const a = look(1.9).toVar(), b = look(0.43).toVar(), hgt = P.y.sub(floorY);
@@ -72,10 +73,10 @@ export function createSolid(floorY) {
   // cloth: over and under
   const wv = sin(g.x.mul(1900)).mul(sin(g.y.mul(1900))).mul(0.10).add(noise(vec2(g.x.mul(0.42), g.y.mul(7.5))).r.mul(0.16)).add(0.88);
 
-  const m = new CoveMaterial({ wrap: cloth.mul(0.35), thin: base.mul(cloth).mul(1.15), spec: rock.mul(soak).mul(0.20).add(wood.mul(0.05)).add(0.02), shine: 26 });
+  const m = new CoveMaterial({ wrap: cloth.mul(0.35), thin: base.mul(cloth).mul(1.15), spec: rock.mul(max(soak, wet)).mul(0.20).add(wood.mul(wet.mul(0.30).add(0.05))).add(0.02), shine: 26 });
   // what stands in the sea loses its light on the way down, red first, as the sand does
   const sunk = max(U.sea.sub(hgt), 0), drowned = vec3(2.6, 1.35, 1.15).mul(sunk).negate().exp();
-  m.colorNode = mix(mix(mix(base, woodC, wood), rockC, rock), base.mul(wv), cloth).mul(drowned);
+  m.colorNode = mix(mix(mix(base, woodC, wood), rockC, rock), base.mul(wv), cloth).mul(drowned).mul(wet.mul(-0.46).add(1));
   const T = normalize(vec3(0.0001).add(Nw.yzx.cross(Nw))), B = Nw.cross(T);
   const bump = a.ba.sub(0.5).mul(0.9).add(b.ba.sub(0.5).mul(0.55)).mul(rock).add(vec2(f1.b.sub(0.5).mul(0.5), f1.a.sub(0.5).mul(0.9)).mul(wood));
   m.normalNode = toView(normalize(Nw.add(T.mul(bump.x)).add(B.mul(bump.y)))).mul(frontFacing.select(1, -1));

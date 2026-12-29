@@ -6,8 +6,8 @@
 // chair and the real floor need no offset. The sitter faces −z: over the
 // railing, out across the cloud, a little to the right of where the sun comes up.
 import * as THREE from 'three';
-import { rng, smooth, lerp } from '../../cove/js/shade.js?v=2';
-import { n3 } from '../../cove/js/solid.js?v=3';
+import { rng, smooth, lerp } from '../../cove/js/shade.js?v=3';
+import { n3 } from '../../cove/js/solid.js?v=4';
 const { uniform, uniformArray, float, vec2, sin, dot, smoothstep, exp, max } = THREE.TSL;
 export { rng, smooth, lerp, n3 };
 

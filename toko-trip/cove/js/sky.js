@@ -4,9 +4,10 @@
 //
 // skyColour() is the same sky without the fine parts, for the sea to reflect.
 import * as THREE from 'three';
-import { C, U, rng } from './shade.js?v=2';
+import { C, U, rng, noise } from './shade.js?v=3';
+import { roof, veil, bow, flash, uHead } from './weather.js?v=1';
 const { uv, vec2, vec3, vec4, float, texture, positionWorld, positionGeometry, cameraPosition, attribute, varying,
-  mix, smoothstep, exp, sin, min, max, dot, cross, normalize, fract, screenCoordinate, Fn, uniform } = THREE.TSL;
+  mix, smoothstep, exp, sin, min, max, dot, cross, normalize, fract, screenCoordinate, Fn, If, uniform } = THREE.TSL;
 
 const DOME_R = 380;
 const SUN_U = Math.atan2(0.34, 0.93) / (Math.PI * 2);         // where round the circle the sun stands, always
@@ -109,7 +110,7 @@ export function skyColour(d, blur = 2) {
   const e = max(d.y, 0.0).toVar(), col = skyBase(d, e).toVar(), sd = sunward(d).toVar();
   const buv = bankUV(d, e).toVar(), b = texture(TEX.bank, buv).level(blur).toVar();
   const w = b.r.mul(smoothstep(1.0, 0.86, buv.y)).mul(0.92);
-  return mix(col, cloudLight(b, sd), w);
+  return mix(col, cloudLight(b, sd), w).add(flash(d, b.r));
 }
 function skyNode() { return Fn(() => {
   const d = normalize(positionWorld.sub(cameraPosition)).toVar(), e = max(d.y, 0).toVar(), s = sunward(d).toVar();
@@ -141,6 +142,14 @@ function skyNode() { return Fn(() => {
   near.assign(mix(near, skyBase(d, e), exp(e.mul(-16)).mul(0.62)));                      // the foot of the bank is lost in haze
   col.assign(mix(col, near, b.r.mul(top)));
   col.addAssign(C.glow.mul(s512).mul(0.55));                                             // and the sun still burns through
+
+  col.addAssign(flash(d, b.r.mul(top)));
+  // the shower: its cloud, ragged underneath, and the water hanging from it
+  If(uHead.greaterThan(-900), () => { const rag = noise(p.mul(0.23).add(U.time.mul(0.0012))).toVar(), n = rag.r.mul(0.65).add(noise(p.mul(0.71).sub(U.time.mul(0.002))).g.mul(0.35)).toVar();
+    const over = roof(cameraPosition.xz.add(d.xz.mul(float(66).div(e.add(0.05)))), n).mul(smoothstep(0.02, 0.10, e)).toVar();
+    col.assign(mix(col, mix(C.shade.mul(0.62), C.shade.add(C.cool).mul(0.58), smoothstep(0.25, 0.75, n)), over.mul(0.96)));
+    const hang = veil(cameraPosition.xz.add(d.xz.normalize().mul(340))).mul(exp(e.mul(-5.5))).toVar(); col.assign(mix(col, C.haze.mul(0.36).add(C.shade.mul(0.52)), hang.mul(0.92))); });
+    col.addAssign(bow(d, U.air).mul(C.warm.add(C.lit).mul(0.30)).mul(smoothstep(-0.01, 0.10, e)));
 
   // below the horizon: the far sea's own haze, so there is never a seam
   col.assign(mix(col, C.haze.add(C.inscat.mul(s.pow(8)).mul(0.45)), smoothstep(0.004, -0.006, d.y)));
@@ -193,7 +202,7 @@ function coast(floorY) {
     const lit = rock.mul(C.sun.mul(sl).mul(0.32).add(C.up.mul(0.30)).add(C.front.mul(max(dot(n, U.air), 0)).mul(0.2)));
     const dist = positionWorld.sub(cameraPosition).length(), s = sunward(d);
     const air = C.haze.add(C.inscat.mul(s.pow(6).mul(0.55))), thick = smoothstep(150, 420, dist).mul(0.42).add(0.40).add(exp(positionWorld.y.sub(floorY).max(0).mul(-0.16)).mul(0.22));
-    return mix(lit, air, thick.min(0.95));
+    return mix(mix(lit, air, thick.min(0.95)), C.haze.mul(0.36).add(C.shade.mul(0.52)), veil(positionWorld.xz).mul(0.95));
   })();
   return new THREE.Mesh(geo, mat);
 }
