@@ -23,8 +23,9 @@
 // main.js, not just input — a menu that leaves the world running is how you
 // come back to find a robot standing on you.
 
-import { HAMMER } from './maker.js?v=106';
-import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=106';
+import { rumbleOn, setRumble } from './input.js?v=107';
+import { HAMMER } from './maker.js?v=107';
+import { t, lang, LANGS, setLang, STRINGS, VERSION, costumeName } from './lang.js?v=107';
 
 const CSS = `
 #menu {
@@ -178,6 +179,7 @@ export function openMenu(api) {
       <div class="rowlbl" data-l="lang"></div>
       <div class="grid" id="menuLangs"></div>
       <button type="button" data-a="pad"></button>
+      <button type="button" data-a="rumble"></button>
       <button type="button" data-a="home"></button>
       <p class="ver">EERI ${VERSION}</p>
     </div>`;
@@ -207,6 +209,7 @@ export function openMenu(api) {
     el.querySelector('[data-l="lang"]').textContent = t('mLang');
     el.querySelector('[data-l="extras"]').textContent = t('extras');
     el.querySelector('[data-a="pad"]').textContent = '🎮 ' + t('padHelp');
+    { const b = el.querySelector('[data-a="rumble"]'), any = [...(navigator.getGamepads?.() || [])].some(Boolean); b.style.display = any ? '' : 'none'; b.textContent = t(rumbleOn() ? 'mRumbleOn' : 'mRumbleOff'); b.setAttribute('aria-pressed', String(rumbleOn())); }
     el.querySelector('[data-l="own"]').textContent = t('own');
     for (const L of api.levels) {
       const b = el.querySelector(`#menuLevels [data-i="${L.i}"]`);
@@ -273,6 +276,7 @@ export function openMenu(api) {
   el.querySelector('[data-a="restart"]').addEventListener('click', () => { closeMenu(); api.restart(); });
   el.querySelector('[data-a="dress"]').addEventListener('click', (e) => { const open = !rack.childElementCount; e.currentTarget.setAttribute('aria-expanded', String(open)); if (open) hang(); else rack.innerHTML = ''; });
   el.querySelector('[data-a="pad"]').addEventListener('click', () => api.padHelp?.());
+  el.querySelector('[data-a="rumble"]').addEventListener('click', () => { setRumble(!rumbleOn()); paint(); api.buzz?.(); });
   el.querySelector('[data-a="home"]').addEventListener('click', () => api.home());
   // the backdrop is a way out too — the same rule the hub's panels follow
   el.addEventListener('pointerdown', (e) => { if (e.target === el) closeMenu(); });

@@ -7,6 +7,12 @@
   The ?v= tokens on the module tags are independent integers: they are cache
   busters tracking module churn, not releases. -->
 
+## v42 — 2026-12-29
+
+**You can feel it**
+
+The hits, landings and pickups you hear are now also felt in a controller (`hub/rumble.js`, shared by the arcade). On by default, one switch beside the sound that every game remembers, or a click on a DualSense touchpad. Keyboard and touch play never buzz. Tested with a simulated pad, not a real one.
+
 ## v41 — 2026-09-26
 
 **Toko saw you play.** The recap this game gives Toko at the table — the character, the act and the hit points, or that the bridge won — and the cue now says ACT, which is what `state.act` counts; it said SPAN —

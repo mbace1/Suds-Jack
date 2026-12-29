@@ -21,9 +21,16 @@
 // context is made on the first pointer or key press (START is one) and not a
 // moment before. `log` records every cue whether or not a speaker exists,
 // which is what lets test/sound.cjs hear the game in a headless browser.
+import { rumble } from '../../hub/rumble.js?v=1';
 const KEY = 'tokoMoveSound';
 const store = () => { try { return globalThis.localStorage; } catch { return null; } };
 const readOn = () => { try { return store()?.getItem(KEY) !== 'off'; } catch { return true; } };
+
+// the same cues, in the hands (hub/rumble.js)
+const FEEL = {
+  catch: 'click', getoff: 'good', deliver: 'win', late: ['lose', 0.6], drop: 'coin', chain: 'coin', event: 'heart', miss: 'thud', end: 'win', deal: 'tick', tap: 'tick', bell: ['coin', 0.8], museum: ['heart', 0.8], ride: 'rails',
+  moped: [[[0, 0.1, 0.35, 700, 'swell'], [700, 0.08, 0.2, 900, 'hit']]], walk: [[[0, 0.16, 0, 70], [240, 0.16, 0, 70], [480, 0.16, 0, 70], [720, 0.16, 0, 70]]], stamp: 'hit', coin: 'coin', win: 'good', lose: 'soft', forecast: 'soft', act: 'win',
+};
 
 export function mountAudio(tm, { button = 'sound', clock = null } = {}) {
   if (tm.audio) return tm.audio;
@@ -119,7 +126,7 @@ export function mountAudio(tm, { button = 'sound', clock = null } = {}) {
     want = name; log.push({ name: `bed:${name || 'none'}`, at: clock ? clock() : 0, on }); if (log.length > 400) log.shift();
     if (on) { ensure(); applyBed(); }
   }
-  function play(name) { log.push({ name, at: clock ? clock() : (tm.flow?.clock?.tick ?? 0), on }); if (log.length > 400) log.shift(); if (on) { ensure(); try { CUES[name]?.(); } catch {} } }
+  function play(name) { const f = FEEL[name]; if (f) rumble.play(...[].concat(f)); log.push({ name, at: clock ? clock() : (tm.flow?.clock?.tick ?? 0), on }); if (log.length > 400) log.shift(); if (on) { ensure(); try { CUES[name]?.(); } catch {} } }
 
   function poll() {
     const ch = tm.challenge; if (!ch) return;

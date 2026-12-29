@@ -2,6 +2,7 @@
 // master gain — so mute really mutes, and anything added later inherits it.
 // Nothing is sampled; there is no audio file in this game.
 
+import { rumble } from '../../hub/rumble.js?v=1';
 let ctx = null, master = null, bus = null, room = null;
 let muted = false;
 const last = {};           // rate limits per voice, so a stream of coins is a rain and not a roar
@@ -79,6 +80,7 @@ function roomTone() {
 // the coin's speed, silent the moment it leaves the rail. `roll(0)` is off.
 let rollGain = null, rollFilter = null;
 export function roll(speed = 0) {
+  { const r = Math.max(0, Math.min(1, speed / 120)); if (r > 0) rumble.bed(r * 0.1, 0.04 + r * 0.16); }     // the coin on the rail, in the hands
   if (!ctx) return;
   if (!rollGain) {
     const len = ctx.sampleRate;
@@ -175,3 +177,9 @@ export const sfx = {
   fall() { noise(1.8, { f: 600, q: 0.4, vol: 0.2, type: 'lowpass', attack: 0.4 }); tone(140, { type: 'sawtooth', dur: 1.6, vol: 0.1, slide: 0.2 }); },
   door() { noise(1.2, { f: 200, q: 0.5, vol: 0.2, type: 'lowpass', attack: 0.3 }); [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, { type: 'triangle', dur: 0.4, vol: 0.07, at: 0.6 + i * 0.15 })); },
 };
+
+// in the hands (hub/rumble.js): brass and steel, so mostly fine and short
+rumble.follow(sfx, {
+  launch: 'click', tick: (v = 10) => ['tick', v / 14], clack: (v = 10) => ['tap', v / 16], rattle: 'rattle', clink: ['tick', 1.2], tray: small => ['coin', small ? 0.6 : 1],
+  win: 'good', fever: 'win', foul: 'thud', miss: ['soft', 0.8], reach: 'rise', reelStop: 'click', lever: 'thud', fall: 'lose', door: 'rise', buy: 'tap', deny: 'soft', lock: 'click', spill: 'coin',
+});

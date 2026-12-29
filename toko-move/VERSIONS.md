@@ -1,5 +1,11 @@
 # Toko Move — versions
 
+## v6.15 — 2026-12-29
+
+**You can feel it**
+
+The hits, landings and pickups you hear are now also felt in a controller (`hub/rumble.js`, shared by the arcade). On by default, one switch beside the sound that every game remembers, or a click on a DualSense touchpad. Keyboard and touch play never buzz. Tested with a simulated pad, not a real one.
+
 ## v6.14 — 2026-12-29
 
 - **Real tram routes.** A ride calls at every real HSL stop on its line, by name: in the window, on the map and on the

@@ -1,5 +1,11 @@
 # EERI — versions
 
+## v22.2 — 2026-12-29
+
+**A switch for the rumble**
+
+The nudges a controller already gave can be turned off: a line in the menu, there when a pad is, in all three languages. It is the same switch the rest of the arcade uses (`arcadeRumble`). Nothing in the levels or the spec moved.
+
 ## v22.1 — The craft box gang
 
 - **Four new kinds of enemies**, in all eighteen levels. They take the place of robots that were there

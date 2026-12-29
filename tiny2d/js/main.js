@@ -10,6 +10,7 @@
 // Spun out of the Tiny Hawk design work — Tiny Hawk itself went third-person
 // 3D, and this side-on one-button idea was too good to throw away with it.
 
+import { rumble } from '../../hub/rumble.js?v=1';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -214,7 +215,7 @@ const el = {
   menuBest: $('menuBest'), sound: $('btnSound'), hud: $('hud'),
 };
 
-let state = 'menu';
+let state = 'menu', overAt = -1e9;
 let score = 0, dist = 0, fever = 1, light = LIGHT_START, nextCheck = CHECK_EVERY;
 let peakSpeed = 0, perfects = 0, tricks = 0, bails = 0, oks = 0, hards = 0;
 let chain = 0, met = 0, bump = 0;   // clean landings in a row; birds met; the camera's knock
@@ -295,7 +296,7 @@ function startEndless() {
 }
 
 function gameOver() {
-  state = 'over';
+  state = 'over'; overAt = performance.now();
   input.enabled = false;
   audio.speed(0);
   audio.gameOver();
@@ -472,6 +473,7 @@ function tick(dt, draw = true) {
 
     light -= dt;
     audio.speed(skater.speed);
+    if (!skater.air) rumble.bed(input.pressing ? 0.1 : 0, Math.min(0.16, skater.speed * 0.003));      // wheels on the hill; in the air, nothing
     if (light <= 0) { light = 0; gameOver(); }
     updateHud();
   }
@@ -557,9 +559,15 @@ el.sound.addEventListener('click', () => {
 el.sound.textContent = tell(audio.on ? '♪ on' : '♪ off');
 el.menuBest.textContent = hi ? tell('best {n}', { n: hi.toLocaleString() }) : '';
 
+rumble.follow(audio, { pop: p => ['lift', 0.6 + (p || 0) * 0.6], trick: 'coin', landHard: 'thud', clean: n => [n > 4 ? 'heavy' : 'hit', 0.5 + Math.min(0.5, n * 0.07)], bail: 'hurt', scatter: 'rattle', meet: 'tap', checkpoint: 'good', gameOver: 'lose' });
+rumble.button(el.sound, { css: 'position:fixed;right:12px;bottom:66px;font:inherit;font-size:12px;font-weight:bold;letter-spacing:2px;min-height:44px;padding:8px 14px;border:1px solid #f4f1e8;border-radius:4px;background:transparent;color:#f4f1e8;opacity:.6;cursor:pointer', when: () => state !== 'play' });
+
 addEventListener('keydown', (e) => {
   if (e.code === 'KeyR' && state === 'play') startEndless();
-  if (e.code === 'Enter' && state !== 'play') startEndless();
+  // the pad's A / cross arrives as Space (hub/padkeys.js), and it could play the game but not start it.
+  // A beat after a fall, or the hold you fell with starts the next run.
+  const go = e.code === 'Enter' || (e.code === 'Space' && !e.repeat && e.target?.tagName !== 'BUTTON' && performance.now() - overAt > 700);
+  if (go && state !== 'play') startEndless();
 });
 
 input.enabled = false;

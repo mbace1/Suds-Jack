@@ -3,13 +3,13 @@
 // the HUD (which knows what to press) and the speakers.
 
 import * as THREE from 'three';
-import { Engine } from './engine.js?v=11';
+import { Engine } from './engine.js?v=12';
 import { Eye, QUALITY } from './view/render.js?v=11';
 import { Room } from './view/room.js?v=11';
 import { Machine, edgeZ, M, bx, by } from './view/machine.js?v=11';
 import { Hud } from './hud.js?v=11';
 import { bindInput } from './input.js?v=11';
-import { sfx, initAudio, setMuted, isMuted } from './audio.js?v=11';
+import { sfx, initAudio, setMuted, isMuted } from './audio.js?v=12';
 import { CHARMS, DEALS } from './data.js?v=11';
 
 const params = new URLSearchParams(location.search);

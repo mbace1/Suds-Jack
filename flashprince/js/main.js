@@ -15,6 +15,7 @@
 // the animations one at a time, looping, with its name and frame count on
 // screen, which is the only way to judge a cycle on its own.
 
+import { rumble } from '../../hub/rumble.js?v=1';
 import { Screen, W, H } from './screen.js?v=64';
 import { paletteAt, C } from './palette.js?v=52';
 import { Hero } from './hero.js?v=68';
@@ -1043,6 +1044,9 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// the switch, on the character screen (which is where Start always takes you)
+rumble.button(document.getElementById('screen'), { css: 'position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 58px);z-index:60;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,22,.72);color:#fff;font:13px/1 inherit;letter-spacing:.06em;cursor:pointer;border-radius:4px;', when: () => stage.mode === 'select' });
 
 window.__fp = {
   stage,

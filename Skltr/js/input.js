@@ -71,7 +71,7 @@ export class InputManager {
     this._padDashHeld = !!(gp.buttons[5] && gp.buttons[5].pressed);
     const pressed = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
     const edge = (i, cb) => { const now = pressed(i); if (now && !this._padPrev[i]) cb(); this._padPrev[i] = now; };
-    edge(0, () => this.onTap?.());          // A/Cross    → jump / double-jump
+    edge(0, () => { if (!this.onPadA?.()) this.onTap?.(); });          // A/Cross    → jump / double-jump
     edge(5, () => this.onDashKey?.());      // RB/R1      → dash
     edge(2, () => this.onToggleAim?.());    // X/Square   → toggle auto-aim
     edge(9, () => this.onPause?.());        // Start/Menu → pause / resume / start / return-to-title

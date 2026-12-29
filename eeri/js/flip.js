@@ -8,8 +8,8 @@ import { arrowCard } from './gizmos.js?v=106';
 import { PAL } from './palette.js?v=106';
 import { Fluff, bit } from './farm-events.js?v=106';
 import { Puppet, piece } from './farm-cast.js?v=106';
-import { bubble } from './rest-events.js?v=106';
-import { t as tr } from './lang.js?v=106';
+import { bubble } from './rest-events.js?v=107';
+import { t as tr } from './lang.js?v=107';
 import { BACK, turnOver } from './back.js?v=106';
 
 const { sin, cos, PI, max, min, abs, floor, sign, hypot } = Math, clamp = (v, a, b) => max(a, min(b, v));

@@ -8,6 +8,12 @@
   release number shown by the arcade.
 -->
 
+## v13 — 2026-12-29
+
+**You can feel it**
+
+The hits, landings and pickups you hear are now also felt in a controller (`hub/rumble.js`, shared by the arcade). On by default, one switch beside the sound that every game remembers, or a click on a DualSense touchpad. Keyboard and touch play never buzz. Tested with a simulated pad, not a real one.
+
 ## v12 — sharper, faster, and more of it
 
 *"Is it fully running in code and utilizing all the best ways to run fast and with best effects?"* It is all code: no pictures, no sound files. It was not yet the best way, so:

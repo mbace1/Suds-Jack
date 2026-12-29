@@ -206,6 +206,7 @@
     import { rack } from './place/deck.js?v=3';
     import { wand } from './place/wand.js?v=1';
     import * as cards from './place/cards.js?v=3';
+    import { createFlatPad } from './place/flatpad.js?v=1';
     import * as shade from './cove/js/shade.js?v=2';
     import { createSky } from './cove/js/sky.js?v=2';
     import { createShore, SURF_HZ } from './cove/js/shore.js?v=4';
@@ -3623,11 +3624,14 @@
       if (!s) return;
       sticks.delete(e.pointerId); touch.lift('p' + e.pointerId); touch.rest('p' + e.pointerId); if (s.side === 'draw') return;
       // a short press that barely moved is a tap on the world, not a stick
-      if (performance.now() - s.t0 < TAP_MS && s.moved < TAP_PX && !renderer.xr.isPresenting) {
+      if (performance.now() - s.t0 < TAP_MS && s.moved < TAP_PX && !renderer.xr.isPresenting) tapAt(s.ox, s.oy);
+    };
+    const tapAt = (x, y) => {
+      {
         raycaster.setFromCamera(new THREE.Vector2(
-          (s.ox / innerWidth) * 2 - 1, -(s.oy / innerHeight) * 2 + 1), camera);
+          (x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1), camera);
         const hit = (deck.open && raycaster.intersectObjects(deck.cards, false)[0]) || raycaster.intersectObjects([totem, radio, book, sign, postcard, woodCard, caveCard, ridgeCard, lakeCard, dunesCard, dustCard, verdict], true)[0];
-        if (hit) actOn(hit); else touchPress(screenRay(s.ox, s.oy));
+        if (hit) actOn(hit); else touchPress(screenRay(x, y));
       }
     };
     addEventListener('pointerup', liftPointer);
@@ -3694,6 +3698,8 @@
       renderer.setSize(innerWidth, innerHeight);
     });
 
+    const flatPad = createFlatPad();
+
     // ═══ THE LOOP ═══
     const clock = new THREE.Clock();
     const _plaqueV = new THREE.Vector3();
@@ -3721,8 +3727,10 @@
 
       if (!renderer.xr.isPresenting) {
         // ── twin sticks, plus the keys for anyone who reaches for them ──
-        const [mx, my] = stickAxes('move');
-        const [lx2, ly2] = stickAxes('look');
+        const pad = flatPad.read(), st = stickAxes('move'), sl = stickAxes('look');
+        const mx = st[0] || pad.mx, my = st[1] || pad.my, lx2 = sl[0] || pad.lx, ly2 = sl[1] || pad.ly;
+        if (pad.touch) { audioStart(); tapAt(innerWidth / 2, innerHeight / 2); setTimeout(() => { touch.lift('pad'); touch.rest('pad'); }, 120); }
+        if (pad.cards) callDeck();
         yaw -= lx2 * 2.2 * dt;
         pitch = Math.min(1.2, Math.max(-1.2, pitch - ly2 * 1.6 * dt));
         const f = -my + (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
@@ -3738,6 +3746,7 @@
           // a stick exactly the way it refuses a ray — and the jetty carries
           // one exactly the way it carries the other
           const m = tryMove(eye.x, eye.z, nx, nz, footY);
+          flatPad.walk(Math.hypot(m.x - eye.x, m.z - eye.z));
           eye.x = m.x; eye.z = m.z; footY = m.y;
         }
         eye.y += ((footY + eyeH) - eye.y) * Math.min(1, dt * 8);

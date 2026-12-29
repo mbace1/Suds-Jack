@@ -15,7 +15,7 @@ import { drawOutcome, buildGrid, linesShown, reachLines, LINES, STOP_ORDER, TIMI
 import { makeRng } from './rng.js?v=11';
 import * as D from './data.js?v=11';
 
-export const VERSION = 11;       // the whole machine's release: the log's top entry, both modes
+export const VERSION = 12;       // the whole machine's release: the log's top entry, both modes
 const TICK = BOARD.DT;                 // 240 Hz: the board's step
 const PUSH_EVERY = 4;                  // the pusher runs at 60 Hz
 const CHUTE_X = { L: -14, C: 0, R: 14 };

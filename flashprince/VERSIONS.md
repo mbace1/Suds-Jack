@@ -1,5 +1,11 @@
 # Flash Prince — versions
 
+## v72 — 2026-12-29
+
+**You can feel it**
+
+The hits, landings and pickups you hear are now also felt in a controller (`hub/rumble.js`, shared by the arcade). On by default, one switch on the character screen that every game remembers, or a click on a DualSense touchpad. Keyboard and touch play never buzz. Tested with a simulated pad, not a real one.
+
 ## v71 — 2026-09-27
 
 **Toko hears how far you got.** The table seam now carries a `recap()`: the

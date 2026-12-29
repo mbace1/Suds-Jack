@@ -1,4 +1,5 @@
 // Tiny WebAudio bleep kit — v20 sharpens impact hierarchy without adding assets.
+import { rumble } from '../../hub/rumble.js?v=1';
 class AudioSystem {
   constructor(){this._ctx=null;this._last=0;}
   _ensure(){if(!this._ctx)this._ctx=new AudioContext();if(this._ctx.state==='suspended')this._ctx.resume();return this._ctx;}
@@ -12,3 +13,5 @@ class AudioSystem {
   teleport(){[392,523,659,880].forEach((f,i)=>setTimeout(()=>this._tone(f,.18,'sine',.2),i*80));} bossSpawn(){this._tone(90,.6,'sawtooth',.3,60);this._noise(.2,.4);} stageClear(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>this._tone(f,.2,'triangle',.22),i*90));} start(){[392,523,659].forEach((f,i)=>setTimeout(()=>this._tone(f,.14,'square',.14),i*70));} gameover(){this._tone(160,.8,'sawtooth',.4,50);this._noise(.3,.6);} adrenaline(t){this._tone(520+t*90,.12,'square',.16,1000+t*120);this._tone(1040+t*60,.06,'sine',.06,1320+t*60);}
 }
 export const audio=new AudioSystem();
+// in the hands (hub/rumble.js)
+rumble.follow(audio,{shoot:['tick',.6],secondary:'hit',dash:'swish',kill:'hit',jump:'lift',objective:done=>[done?'good':'tap'],gold:'tick',chest:'coin',hurt:'hurt',teleport:'rise',bossSpawn:'heavy',stageClear:'win',start:'good',gameover:'lose',adrenaline:'heart'});

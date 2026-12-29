@@ -9,7 +9,7 @@ import { piece } from './farm-cast.js?v=106';
 import { Person, isFamily } from './family.js?v=106';
 import { rise } from './land-parts.js?v=106';
 import { GROUND } from './parts.js?v=106';
-import { t as tr } from './lang.js?v=106';
+import { t as tr } from './lang.js?v=107';
 
 const M = (c, k = 'felt', o) => craftMat(c, k, o);
 const petals = (r, n, deep = 0.55) => {

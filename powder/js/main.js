@@ -27,6 +27,7 @@
 //                a hard 1024 shadow map, a full-screen bloom the way ICO and
 //                Shadow of the Colossus did it, and a posterise + ordered
 //                dither in the grade so gradients band the way they used to.
+import { rumble } from '../../hub/rumble.js?v=1';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -450,6 +451,9 @@ function step(dt) {
   updateHud(dt);
   audio.drive(player.n1, clamp(player.speed / TOP_SPEED, 0, 1),
     player.grounded ? 1 : 0, Math.abs(player.slip), player.overdrive);
+  // the turbine is the fine motor, the sand the heavy one: a slide growls, air goes quiet
+  const slide = player.grounded ? Math.min(1, Math.abs(player.slip) / 11) : 0;
+  rumble.bed(slide * slide * 0.34 + (player.overdrive ? 0.12 : 0), player.n1 * 0.06 + (player.grounded ? clamp(player.speed / TOP_SPEED, 0, 1) * 0.07 : 0) + slide * 0.12 + (player.overdrive ? 0.12 : 0));
 }
 
 /**
@@ -1037,6 +1041,8 @@ function idle(dt) {
 }
 
 // -------------------------------------------------------------------- boot
+rumble.follow(audio, { impact: sev => [sev > 6 ? 'heavy' : 'thud', 0.45 + sev / 22], land: sev => ['thud', 0.5 + Math.min(0.9, sev / 9)], gate: 'good', miss: 'soft', overheat: 'rattle', over: 'lose' });
+rumble.button(hud.msg, { css: 'position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 58px);z-index:60;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,22,.72);color:#fff;font:13px/1 inherit;letter-spacing:.06em;cursor:pointer;', when: () => state.mode !== 'race' });
 input.onStart = () => {
   audio.ensure();
   if (state.mode === 'paused') {

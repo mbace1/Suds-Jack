@@ -10,7 +10,7 @@
 
 import * as THREE from 'three';
 import { PAL, LAYER_Z } from './palette.js?v=106';
-import { Input, PadInput, pads } from './input.js?v=106';
+import { Input, PadInput, pads } from './input.js?v=107';
 import { buildAde, Flight, Pillion, pick, unbury, spot, free } from './mate.js?v=106';
 import { Level, ROOMS, LAB } from './level.js?v=106';
 import {
@@ -29,7 +29,7 @@ import { Magic } from './magic.js?v=106';
 import { Magical } from './rules.js?v=106';
 import { Ball } from './ball.js?v=106';
 import { Buried } from './buried.js?v=106';
-import { EVENTS } from './world-events.js?v=106';
+import { EVENTS } from './world-events.js?v=107';
 import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=106';
 import { Nap } from './sleep.js?v=106';
 import { Picker } from './picker.js?v=106';
@@ -58,20 +58,20 @@ import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData, getText
 import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=106';
 import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=106';
 import { FXPool, attach as attachFX } from './fx.js?v=106';
-import { t as tr } from './lang.js?v=106';
-import { showIntro } from './intro.js?v=106';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=106';
+import { t as tr } from './lang.js?v=107';
+import { showIntro } from './intro.js?v=107';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=107';
 import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=106';
 import { save } from './save.js?v=106';
 import { picture } from './costumes.js?v=106';
-import { Flip } from './flip.js?v=106';
+import { Flip } from './flip.js?v=107';
 import { BACK } from './back.js?v=106';
 import { COSTUMES } from './costume-parts.js?v=106';
 import { Friends, PER_LEVEL as PALS } from './friends.js?v=106';
 import { Doodles } from './doodles.js?v=106';
-import { padCard, padCardOpen } from './padcard.js?v=106';
+import { padCard, padCardOpen } from './padcard.js?v=107';
 import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=106';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=106';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=107';
 import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=106';
 
 // ── Toko at the table ──────────────────────────────────────────────────────

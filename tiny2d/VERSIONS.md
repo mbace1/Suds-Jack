@@ -8,6 +8,12 @@
   - scripts/versions.mjs reads the top entry to show the version on the arcade.
 -->
 
+## v6 — 2026-12-29
+
+**You can feel it**
+
+The hits, landings and pickups you hear are now also felt in a controller (`hub/rumble.js`, shared by the arcade). On by default, one switch beside the sound that every game remembers, or a click on a DualSense touchpad. Keyboard and touch play never buzz. Tested with a simulated pad, not a real one. ✕ (or Space) on the pad starts a run now, from the title and after a fall.
+
 ## v5 — 2026-12-23
 **Somebody to root for, and something to land on**
 - **The bird is a character.** Drawn again in round shapes, nearly twice the

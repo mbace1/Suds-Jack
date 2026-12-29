@@ -24,7 +24,7 @@
 
 const KEY = 'eeriLang';
 // which one is this? The menu says so, and test/toy.cjs holds it to VERSIONS.md
-export const VERSION = 'v22.1';
+export const VERSION = 'v22.2';
 
 export const LANGS = ['fi', 'en', 'ja'];
 
@@ -55,6 +55,8 @@ export const STRINGS = {
     mResume: 'carry on',
     mRestart: 'start this bit again',
     mHome: 'back to the arcade',
+    mRumbleOn: 'rumble: on',
+    mRumbleOff: 'rumble: off',
     mLevels: 'GO TO',
     mLang: 'LANGUAGE',
     ctlMenu: 'menu',
@@ -143,6 +145,8 @@ export const STRINGS = {
     mResume: 'jatka',
     mRestart: 'aloita tämä kohta alusta',
     mHome: 'takaisin pelihalliin',
+    mRumbleOn: 'tärinä: päällä',
+    mRumbleOff: 'tärinä: pois',
     mLevels: 'SIIRRY',
     mLang: 'KIELI',
     ctlMenu: 'valikko',
@@ -224,6 +228,8 @@ export const STRINGS = {
     mResume: 'つづける',
     mRestart: 'ここからやりなおす',
     mHome: 'アーケードにもどる',
+    mRumbleOn: 'ぶるぶる：オン',
+    mRumbleOff: 'ぶるぶる：オフ',
     mLevels: 'いどう',
     mLang: 'ことば',
     ctlMenu: 'メニュー',

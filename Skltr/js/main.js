@@ -1,14 +1,15 @@
+import { rumble } from '../../hub/rumble.js?v=1';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { InputManager } from './input.js?v=12';
+import { InputManager } from './input.js?v=13';
 import { Player } from './player.js?v=12';
 import { Enemy, COST } from './enemy.js?v=12';
 import { ProjectilePool } from './projectile.js?v=12';
 import { C, glow, applyPalette } from './shared.js?v=12';
-import { audio } from './audio.js?v=12';
+import { audio } from './audio.js?v=13';
 import { t, getLang, setLang, langs } from './lang.js?v=12';
 import { visualTest, depthTest, setVisualTest, setDepthTest } from './modes.js?v=12';
 import { shards, UPGRADES, levelOf, canBuy, buy, addShards, resolvedStats } from './progress.js?v=12';
@@ -822,6 +823,7 @@ input.onStart = () => {
   if (gameState === 'title') { if (titlePanel) { titlePanel = null; showTitle(); } else startGame(); }
   else if (gameState === 'gameover') returnToTitle();
 };
+input.onPadA = () => { if (gameState === 'playing' || gameState === 'paused') return false; input.onStart(); return true; };   // the button under the thumb starts a run too
 input.onPause = () => {
   if (gameState === 'playing') { gameState = 'paused'; showPause(); }
   else if (gameState === 'paused') { overlay.style.display = 'none'; gameState = 'playing'; }
@@ -981,6 +983,7 @@ function loop() {
   computeAim();
   const dt = hitstopT > 0 ? 0 : rawDt;   // brief freeze-frame on big hits/kills; rendering below still runs every real frame
 
+  if (gameState !== 'playing') input._pollGamepad(0);   // the title, pause and end screens hear the pad too
   if (gameState === 'playing') {
     runTime += dt;
     if (!seenDash && !player.dashing) {
@@ -1035,3 +1038,5 @@ resize();
 showTitle();
 loop();
 
+// rumble on or off, on the title and the pause screen (hub/rumble.js)
+rumble.button(overlay, { css: 'position:fixed;right:max(14px,env(safe-area-inset-right));top:calc(max(12px,env(safe-area-inset-top)) + 58px);z-index:60;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,22,.72);color:#fff;font:13px/1 inherit;letter-spacing:.06em;cursor:pointer;', when: () => gameState !== 'playing' });

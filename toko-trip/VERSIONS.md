@@ -1,5 +1,11 @@
 # Toko Trip — release log
 
+## v38 — 2026-12-29
+
+**You can feel it**
+
+The hits, landings and pickups you hear are now also felt in a controller (`hub/rumble.js`, shared by the arcade). On by default, one switch beside the sound that every game remembers, or a click on a DualSense touchpad. Keyboard and touch play never buzz. Tested with a simulated pad, not a real one. And the pad works on an ordinary screen: left stick walks, right stick looks, ✕ touches what the dot is on, △ opens the cards, ○ goes back to the seat (`place/flatpad.js`).
+
 ## v37 — the singing dunes
 
 A sixth card on the shelf. You sit on a rug on the shoulder of a dune, under a

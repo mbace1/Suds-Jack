@@ -7,6 +7,7 @@
 // synced to the real state so nothing can drift. `window.__sk` is the seam
 // the smoke test drives, and it can set the replay delays to zero.
 
+import { rumble } from '../../hub/rumble.js?v=1';
 import { CARDS, CHARACTERS, JOKERS, ENEMIES, ENCOUNTERS, ACTS, EVENTS, THEMES, RULES, ASCENSION, ASC_MAX } from './data.js?v=39';
 import * as engine from './engine.js?v=39';
 import { Arena } from './scene.js?v=32';
@@ -14,7 +15,7 @@ import { Puppet, paintCutout, setFigureMotion, figureMotion, freezeFigures, setF
 import { preloadPlates, plateFor as figurePlateFor, posesFor as figurePoses, CAST } from './plates.js?v=37';
 import { paintCardPic } from './cardart.js?v=31';
 import { drawMap } from './map.js?v=31';
-import { sfx, unlock, setMuted, isMuted } from './audio.js?v=31';
+import { sfx, unlock, setMuted, isMuted } from './audio.js?v=32';
 import { watchPad } from '../../hub/pad.js';
 import { bindActivation } from './input.js?v=31';
 
@@ -25,7 +26,7 @@ const store = {
   set: (k, v) => { try { localStorage.setItem('slayKallio.' + k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 
-const VERSION = 41;
+const VERSION = 42;
 let theme = THEMES[store.get('theme', 'kallio')] ? store.get('theme', 'kallio') : 'kallio';
 let state = null;
 let arena = null;
@@ -726,6 +727,7 @@ function menuKeys(ev) {
 }
 bindActivation($('#menu .theme'), () => setTheme(theme === 'kallio' ? 'fantasy' : 'kallio'));
 bindActivation($('#start'), () => startRun(chars[menuSel.char]));
+rumble.button($('#mute'));
 bindActivation($('#mute'), () => { setMuted(!isMuted()); store.set('mute', isMuted()); renderMenu(); });
 // Live: one module-level setting in puppet.js, so the enemies already standing
 // on the bridge obey it too and the two looks can be compared mid-fight.

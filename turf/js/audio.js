@@ -16,6 +16,7 @@
 // lazily on the first play() and everything before that is a silent no-op
 // rather than an error.
 
+import { rumble } from '../../hub/rumble.js?v=1';
 let ctx = null, master = null, muted = false;
 
 function ensure() {
@@ -171,3 +172,9 @@ export const audio = {
     tone({ type: 'square', f0: 780, f1: 940, dur: 0.06, gain: 0.07, delay: 0.06 });
   },
 };
+
+// in the hands (hub/rumble.js). Tactics: quiet while you think, heavy when it lands
+rumble.follow(audio, {
+  select: 'tick', cancel: ['tick', 0.7], move: ['soft', 0.6], melee: 'swish', ranged: 'click', hit: 'hit', miss: ['swish', 0.6], knock: 'thud', down: 'heavy',
+  enemyTurn: 'heart', playerTurn: 'tap', win: 'win', lose: 'lose', pickup: 'coin',
+});

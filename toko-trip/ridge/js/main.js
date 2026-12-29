@@ -2,7 +2,7 @@
 // ground, and the parts it is made of; the frame is place/place.js.
 import * as F from './field.js?v=4';
 import { paint } from './light.js?v=4';
-import { openPlace } from '../../place/place.js?v=4';
+import { openPlace } from '../../place/place.js?v=5';
 let last = -1;
 
 await openPlace({

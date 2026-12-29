@@ -7,6 +7,12 @@
   js/main.js carries an independent integer ?v= cache token in index.html.
 -->
 
+## v9 — 2026-12-29
+
+**You can feel it**
+
+The hits, landings and pickups you hear are now also felt in a controller (`hub/rumble.js`, shared by the arcade). On by default, one switch beside the sound that every game remembers, or a click on a DualSense touchpad. Keyboard and touch play never buzz. Tested with a simulated pad, not a real one.
+
 ## v8 — 2026-12-23
 **Follow the lanterns.** Two people played it and said the same thing: lovely,
 and slow, and empty, and where did my rider go.

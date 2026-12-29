@@ -5,7 +5,8 @@
 // only what is theirs — the rules, the events, the sheets between rounds.
 
 import { t, mk, getLang, setLang, LANGS } from './lang.js?v=11';
-import { sfx, initAudio, setMuted, isMuted, roll } from '../audio.js?v=11';
+import { rumble } from '../../../hub/rumble.js?v=1';
+import { sfx, initAudio, setMuted, isMuted, roll } from '../audio.js?v=12';
 import { BOARD } from '../board.js?v=11';
 import { watchPad } from '../../../hub/pad.js?v=10';   // the SAME token shell.js asks for: one reader on the page
 
@@ -265,6 +266,7 @@ export function mountTable(o) {
   function toggleMute() { setMuted(!isMuted()); store.set('pajatso.muted', isMuted()); $('mute').textContent = isMuted() ? '×' : '♪'; }
   $('pause').addEventListener('click', togglePause);
   $('mute').addEventListener('click', toggleMute);
+  rumble.button($('mute'), { icon: true, css: 'position:absolute;right:0;top:52px' });
   $('resume').addEventListener('click', resume);
 
   // ── the loop ──────────────────────────────────────────────────────────
@@ -301,6 +303,8 @@ export function mountTable(o) {
     pollTrigger();
     if (!st.paused) {
       st.time += dt;
+      // the lever is a spring over a ratchet: a click every twentieth of the way, stiffer the further it goes
+      { const n = Math.floor(st.power * 20); if (st.pulling && n > (st.notch ?? 0)) rumble.play([[0, 0.05 + st.power * 0.2, 0.18 + st.power * 0.4, 22, 'flat']]); st.notch = st.pulling ? n : 0; if (st.pulling) rumble.bed(st.power * st.power * 0.16, st.power * 0.05); }
       // a held key or button pulls the lever down at a steady rate
       if ((st.pulling === 'key' || st.pulling === 'pad') && game().canPull) st.power = Math.min(1, st.power + dt * 0.75);
       game().update(dt);

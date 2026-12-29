@@ -2,6 +2,7 @@
 // gain so mute really mutes. Off until the first gesture, like every other
 // game on the floor.
 
+import { rumble } from '../../hub/rumble.js?v=1';
 let ctx = null, master = null, muted = false;
 
 function boot() {
@@ -56,3 +57,9 @@ export const sfx = {
   pick: () => { tone({ f: 784, type: 'triangle', t: 0.08, g: 0.16 }); tone({ f: 1175, type: 'triangle', t: 0.12, g: 0.14, at: 0.06 }); },
 };
 
+
+// in the hands (hub/rumble.js): card is light, a hit is heavy, a multiplier climbs
+rumble.follow(sfx, {
+  card: 'tap', hit: big => [big ? 'heavy' : 'hit', big ? 1 : 0.8], block: ['clash', 0.8], mult: (k = 0) => ['tick', 0.9 + k * 0.12], topple: ['heavy', 0.7], hurt: 'hurt', status: ['soft', 0.8],
+  draw: ['tick', 0.7], turn: 'tap', win: 'win', lose: 'lose', pick: 'click',
+});

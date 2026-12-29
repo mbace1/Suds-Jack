@@ -5,7 +5,7 @@
 import { Pajatso, START_COINS } from './game.js?v=11';
 import { View } from './view.js?v=11';
 import { JACKPOT } from './layout.js?v=11';
-import { mountTable, store, $, buzz, seedFrom, t, mk, sfx } from './table.js?v=11';
+import { mountTable, store, $, buzz, seedFrom, t, mk, sfx } from './table.js?v=12';
 
 const BEST = 'pajatso.best';
 let game = new Pajatso({ seed: seedFrom() });

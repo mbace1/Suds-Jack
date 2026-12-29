@@ -6,6 +6,7 @@
 // biome you are in (its two detuned oscillators walk apart as the world gets
 // stranger) and everything else is one envelope, one voice, one event.
 
+import { rumble } from '../../hub/rumble.js?v=1';
 let ctx = null, master = null, droneA = null, droneB = null, droneGain = null;
 let on = true;
 
@@ -118,3 +119,9 @@ export function droneStop() {
   if (!droneGain || !ctx) return;
   droneGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.5);
 }
+
+// in the hands (hub/rumble.js): his weight, his hands on the ledge, the steel
+rumble.follow(sfx, {
+  step: ['soft', 0.45], inch: ['tick', 0.5], land: 'thud', hard: 'heavy', jump: 'lift', grab: 'tap', climb: ['soft', 0.8], fire: 'click', enemyFire: ['swish', 0.8], hit: 'hit', kill: 'heavy', bump: 'thud',
+  steel: 'tap', swing: 'swish', cut: 'hit', clang: 'clash', hurt: 'hurt', die: 'lose', pickup: 'coin', gate: 'rails', spike: 'click', slab: 'heavy', crumble: 'rattle', door: 'rise', beat: 'heart', alert: 'click',
+});

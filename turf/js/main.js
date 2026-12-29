@@ -23,7 +23,8 @@ import { layersFor, tierFor } from './impact.js?v=2';
 // What a PERSON did, as opposed to what a bot did — a reader like anim.js, and
 // local-only. See the header in playlog.js for the four questions it answers.
 import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
-import { audio } from './audio.js?v=3';
+import { audio } from './audio.js?v=4';
+import { rumble } from '../../hub/rumble.js?v=1';
 import { watchPad } from '../../hub/pad.js?v=10';
 
 const $ = id => document.getElementById(id);
@@ -43,7 +44,7 @@ const levelUpsEl = $('levelUps');
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v48';
+const VERSION = 'v49';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 // The figures' look (render.js FIGURE_LOOKS). `?figures=painted` overrides for
@@ -621,6 +622,7 @@ bindActivation(controls.mute, () => {
   applyMute();
 });
 applyMute();
+rumble.button(controls.mute);
 bindActivation(controls.auto, () => { play.used('auto'); setAuto(!autoOn); });
 
 // The target button says where the blow sends them, in two or three words.

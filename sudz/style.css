@@ -68,3 +68,6 @@ kbd { display: inline-block; font: inherit; min-width: 28px; padding: 2px 8px; m
   .howto { gap: 4px; font-size: 15px; } .sub { font-size: 17vh; } #play { min-height: 50px; font-size: 22px; padding: 6px 40px; }
 }
 @media (prefers-reduced-motion: reduce) { #banner.go { animation-name: fade; } @keyframes fade { 0%, 100% { opacity: 0 } 10%, 80% { opacity: 1 } } }
+/* rumble, under the band: there when a pad is, and the sound switch is */
+#rumble { display: none; position: fixed; right: max(14px, env(safe-area-inset-right)); top: calc(max(12px, env(safe-area-inset-top)) + 158px); z-index: 12; font: inherit; font-size: 13px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; color: #fff; background: rgba(0, 12, 30, .6); cursor: pointer; } .show ~ #rumble, .held #rumble { display: block; } #rumble:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+@media (max-width: 640px) { #rumble { top: calc(max(12px, env(safe-area-inset-top)) + 204px); } }

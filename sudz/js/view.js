@@ -5,6 +5,7 @@
 import { createNeon } from './neon.js?v=6';
 import { createPace } from './pace.js?v=1';
 import { createSound } from './sound.js?v=5';
+import { rumble } from '../../hub/rumble.js?v=1';
 import { place, heightAt, big } from './space.js?v=5';
 
 const canvas = document.getElementById('gl'), pops = document.getElementById('pops');
@@ -50,6 +51,21 @@ try {
     if (say === 'light') { quality = 'low'; world.setQuality('low'); } else world.resize(innerWidth, innerHeight, pacer.scale);
   }
 
+  // in the hands: what you want ticks fine and light, what hurts is heavy, and under it the kick drum
+  const FEEL = {
+    start: () => ['good'], lit: e => ['coin', .7 + Math.min(.6, (e.n || 0) * .05)], collect: () => ['tick'], gold: () => ['tap', 1.1], jump: () => ['lift', .8], hover: () => ['tick', 1.2], boost: () => ['swish'],
+    dive: () => ['swish', 1.3], land: e => (e.slam ? ['heavy'] : ['thud', e.big ? 1 : .5]), stomp: () => ['hit'], near: () => ['swish', .9], miss: () => ['soft'], hurt: () => ['hurt', 1.2], over: () => ['lose'],
+    full: () => ['rise', .8], wash: () => ['heavy', 1.2], haul: () => ['good', 1.2], cross: () => ['lift', 1.3], surge: () => ['rise'], perfect: () => ['win'], peakjump: () => ['good', .8], wave: () => ['good'],
+  };
+  let kicked = 9;
+  function hands(S) {
+    for (const e of S.events) { const f = FEEL[e.type]?.(e); if (f) rumble.play(...f); }
+    if (S.mode !== 'play' || document.body.classList.contains('held')) return;
+    if (S.beat.since < kicked) rumble.play([[0, .15, 0, 70, 'hit']]);
+    kicked = S.beat.since;
+    if (S.player.floating) rumble.bed(0, .05 + .06 * Math.max(0, 1 - (S.player.air ?? 1)));        // the last of your air trembles
+  }
+
   const names = (await import('./space.js?v=5')).waveOf;
   window.__sudzView = {
     frame(S) {
@@ -72,7 +88,7 @@ try {
       }
       // everything moves to the band; with the sound off, to where it would have been
       S.beat = sound?.beat?.() || null; if (!S.beat) { const p = 60 / 126, k = S.t % p; S.beat = { kick: Math.exp(-k * 7), since: k }; }
-      world.update(S); sound?.update(S); world.render();
+      hands(S); world.update(S); sound?.update(S); world.render();
     },
     unlock() { sound?.unlock(); },
     mute() { setMuted(!sound?.muted); },
@@ -87,6 +103,7 @@ try {
   for (const type of ['pointerup', 'touchend']) bandBtn.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); if (type === 'touchend' || e.pointerType !== 'touch') nextBand(); });
   bandBtn.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); nextBand(); } });
   window.__sudzView.band = nextBand;
+  rumble.button(bandBtn);
   let was = false; try { was = !!localStorage.getItem(MUTE); } catch { /* */ }
   setMuted(was);
   for (const type of ['pointerup', 'touchend']) button.addEventListener(type, e => { e.preventDefault(); e.stopPropagation(); if (type === 'touchend' || e.pointerType !== 'touch') setMuted(!sound?.muted); });

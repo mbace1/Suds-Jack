@@ -2,6 +2,7 @@
 // states (title / ride / the light goes). Physics lives in physics.js and the
 // snow in particles.js, both pure; this file is the only one that touches the
 // DOM or the clock.
+import { rumble } from '../../hub/rumble.js?v=1';
 import * as THREE from 'three';
 import { terrain } from './terrain.js?v=4';
 import { createRider, stepRider, RUN_LENGTH } from './physics.js?v=2';
@@ -15,7 +16,7 @@ import { Audio } from './audio.js?v=2';
 import { pickLang, t } from './lang.js?v=2';
 import { Lights, Wind } from './lights.js?v=1';
 
-export const VERSION = 8;
+export const VERSION = 9;
 const BEST_KEY = 'flowsnow.best';
 const STEP = 1 / 120;
 const MAX_SNOW = 5000;
@@ -197,6 +198,8 @@ function finish() {
   input.clearPending();
 }
 $('again').addEventListener('click', () => startRun());
+rumble.follow(audio, { pop: 'lift', land: impact => [impact > 7 ? 'heavy' : 'thud', 0.4 + impact / 12], tumble: 'hurt', light: (note, chain) => ['tick', 0.9 + Math.min(0.5, (chain || 0) * 0.05)], phrase: 'good', flowUp: 'rise', brush: 'swish', done: 'win' });
+rumble.button($('mute'), { css: 'position:fixed;right:14px;bottom:88px;z-index:12;min-height:44px;margin:0;min-width:44px;padding:8px 14px;background:transparent;border:none;font-size:12px;letter-spacing:.2em;color:#2a2048;text-shadow:none;opacity:.8' });
 $('mute').addEventListener('click', () => { audio.start(); audio.setMuted(!audio.muted); $('mute').textContent = `${L('mute')} ${audio.muted ? 'off' : 'on'}`; });
 addEventListener('keydown', e => { if (e.code === 'KeyM') { audio.start(); audio.setMuted(!audio.muted); $('mute').textContent = `${L('mute')} ${audio.muted ? 'off' : 'on'}`; } if (e.code === 'KeyR' && mode !== 'title') startRun(); });
 
@@ -419,6 +422,8 @@ function advanceWorld(dt, now) {
   u.uCam.value.copy(camera.position); u.uTime.value = time;
   applyHour(mode === 'title' ? 0 : s.dist / RUN_LENGTH);
   audio.update(s.speed, s.spray, s.flow, !s.grounded, dt);
+  // the snow under the board: fine at speed, heavier the harder the edge bites, nothing at all in the air
+  if (mode === 'play' && s.grounded) rumble.bed(Math.min(0.3, s.spray * 0.26), Math.min(0.13, s.speed * 0.0028) + Math.min(0.2, s.spray * 0.16));
   updateHud(now ?? performance.now());
 }
 
