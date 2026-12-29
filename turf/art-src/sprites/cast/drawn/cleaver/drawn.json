@@ -55,6 +55,38 @@
    392.5
   ]
  },
+ "front/run1": {
+  "src": "drawn/cleaver/front-run1.png",
+  "h": 419.8,
+  "at": [
+   137.1,
+   370.8
+  ]
+ },
+ "front/run2": {
+  "src": "drawn/cleaver/front-run2.png",
+  "h": 419.8,
+  "at": [
+   93.8,
+   439.2
+  ]
+ },
+ "front/run3": {
+  "src": "drawn/cleaver/front-run3.png",
+  "h": 419.8,
+  "at": [
+   137.6,
+   390.2
+  ]
+ },
+ "front/run4": {
+  "src": "drawn/cleaver/front-run4.png",
+  "h": 419.8,
+  "at": [
+   106.9,
+   426.6
+  ]
+ },
  "front/windup": {
   "src": "drawn/cleaver/front-windup.png",
   "h": 398.7,
@@ -117,6 +149,38 @@
   "at": [
    117.5,
    402.5
+  ]
+ },
+ "rear/run1": {
+  "src": "drawn/cleaver/rear-run1.png",
+  "h": 411.6,
+  "at": [
+   131.4,
+   406.1
+  ]
+ },
+ "rear/run2": {
+  "src": "drawn/cleaver/rear-run2.png",
+  "h": 411.6,
+  "at": [
+   92.1,
+   439.3
+  ]
+ },
+ "rear/run3": {
+  "src": "drawn/cleaver/rear-run3.png",
+  "h": 411.6,
+  "at": [
+   110.5,
+   391.9
+  ]
+ },
+ "rear/run4": {
+  "src": "drawn/cleaver/rear-run4.png",
+  "h": 411.6,
+  "at": [
+   100.7,
+   449.7
   ]
  },
  "rear/windup": {
