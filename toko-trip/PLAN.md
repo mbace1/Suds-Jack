@@ -94,6 +94,7 @@ Every place is one nook, one chair, one element in the lead.
 | 5 | **Night train** | light, sound | drops running on the glass, a valley going by |
 | 6 | **Cave** (live, v24; neon and halogens v26) | water, light | a line of neon where the rock meets the water; glow-worms when you switch it off |
 | 7 | **The singing dunes** (built, v37) | sand, wind | sand smoking off a crest at last light, and the dune humming when it slides |
+| 8 | **The ice** (built, v43) | light, sound | the lights over a frozen lake and under your feet, and a stone that sings |
 | – | **A real walk** (to be tested) | your own footage | a place you have actually stood in |
 
 **Place 2 is the wood itself**, as the owner's November 2020 photographs show
@@ -134,9 +135,9 @@ skyline. How it was done is in the files' own notes. Left out, for later:
   (`cove/js/touch.js`) is under your feet there already, so it has somewhere to land.
 - A small fox at the pool, if you sit still.
 
-*The next card, a proposal:* a frozen lake under the northern lights. A hole in the
-ice, black ice you can see down into, steam from a sauna, and the ice's long
-descending calls at night. Light and sound lead.
+**The ice** (place 8, built in v43, `toko-trip/ice/`, gate `test/ice.cjs`). A frozen lake
+under the northern lights: a hole in the ice, black ice you can see down into, a sauna,
+and the ice's falling calls. Left out, for later: a fox crossing far off, and pike under you.
 
 You travel by **postcard** (owner's call, 2026-12-23). Toko Trip is a set of
 cards, not one connected world: no map, no journey between places, no order.
@@ -243,6 +244,7 @@ that asks *more of this / not this*.
   that bend back off the shore. Not built: a rake, skipping stones.
 - **v36 One wind.** Breezes that cross the bay before they reach you.
 - **v37** the singing dunes, a seventh place.
+- **v42** midday in the dunes and on the ridge. **v43** the ice, an eighth place.
 - **v39 Weather** in the cove: a shower, a rainbow, a far storm, a fire.
 - **v40 Bounced light**, baked, in the cave and round the cove's seat.
 - **v41 The real hour and season** (`place/now.js`), with the day still yours to turn.

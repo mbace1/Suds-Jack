@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { createMove } from './move.js?v=5';
 import { createEye } from './eye.js?v=1';
-import { stake, rack } from './deck.js?v=3';
+import { stake, rack } from './deck.js?v=4';
 import { CLOCK, now, nightAt, noonAt } from './now.js?v=2';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 

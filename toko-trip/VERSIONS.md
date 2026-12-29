@@ -1,5 +1,19 @@
 # Toko Trip — release log
 
+## v43 — the ice
+
+**A seventh card: a frozen lake in the north.** A chair out on black ice, a sauna on
+the shore with a light in its window, a hole kept open, five lanterns. By day the sun
+never gets far off the ground; at night there are lights in the sky, and in the ice.
+
+- **The ice is clear.** Cracks stand in it like sheets of glass and breath from the
+  bottom hangs in it as white coins, at five depths. What it shows near you is the
+  same sky turned over, not a picture of one, and everything by you upside down.
+- **Point at the far ice and a stone goes skipping over it, and the ice sings**: high
+  notes run through a sheet of ice faster than low ones, so each strike is a falling
+  whistle. The lake does it by itself now and then, a long way off.
+- Snow runs over the ice in a gust; steam, smoke, and ice too fine to fall.
+
 ## v42 — midday
 
 **The dunes and the ridge have a noon.** Come in the middle of the day and the sun

@@ -1,10 +1,10 @@
 // THE POSTCARDS — the picture on each one. The cove's shelf, the card that
 // takes you home and the ones that come when you call all show these.
-export const PLACES = ['cove', 'wood', 'cave', 'ridge', 'lake', 'dunes'];
+export const PLACES = ['cove', 'wood', 'cave', 'ridge', 'lake', 'dunes', 'ice'];
 // other games, kept in the cove only: place/guest.js
 export const PLAYS = ['dustwake'];
 function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const W = 512, H = 342, INK = { cove: ['#4a3524', '#fff6df'], wood: ['#efe4cc', '#ffcf8f'], cave: ['#efe4cc', '#9ff5e4'], ridge: ['#fff6e4', '#4a2a4a'], lake: ['#143c38', '#d9f2e2'], dunes: ['#fff1dc', '#5a2c30'], dustwake: ['#ffe9c4', '#ffd79a'] };
+const W = 512, H = 342, INK = { cove: ['#4a3524', '#fff6df'], wood: ['#efe4cc', '#ffcf8f'], cave: ['#efe4cc', '#9ff5e4'], ridge: ['#fff6e4', '#4a2a4a'], lake: ['#143c38', '#d9f2e2'], dunes: ['#fff1dc', '#5a2c30'], ice: ['#e8fff2', '#bff5d4'], dustwake: ['#ffe9c4', '#ffd79a'] };
 const PAINT = {
   cove(g) {
     const sky = g.createLinearGradient(0, 0, 0, H); [[0, '#8f8fc4'], [0.32, '#e8bfae'], [0.52, '#ffe3ae'], [0.53, '#c99a72'], [0.75, '#6d8a92'], [1, '#3f6d78']].forEach(k => sky.addColorStop(...k));
@@ -97,6 +97,26 @@ const PAINT = {
     g.fillStyle = '#3a1f2a'; g.strokeStyle = '#3a1f2a'; g.lineCap = 'round'; for (const [x, y] of [[352, 151], [386, 167], [420, 183]]) { g.beginPath(); g.ellipse(x, y - 17, 11, 6, 0.1, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + 1, y - 23, 5, 5, 0, 0, 7); g.fill(); g.lineWidth = 2; for (const d of [-8, -5, 6, 9]) { g.beginPath(); g.moveTo(x + d, y - 14); g.lineTo(x + d + (d % 2 ? 2 : -1), y + 2); g.stroke(); } g.lineWidth = 3.4; g.beginPath(); g.moveTo(x - 10, y - 18); g.quadraticCurveTo(x - 18, y - 16, x - 18, y - 28); g.lineTo(x - 23, y - 28); g.stroke(); }
     // ripples at your feet
     const rip = g.createLinearGradient(20, 0, 176, 0); rip.addColorStop(0, 'rgba(120,58,52,0.42)'); rip.addColorStop(1, 'rgba(120,58,52,0)'); g.strokeStyle = rip; g.lineWidth = 2; for (let i = 0; i < 13; i++) { const y = 262 + i * 7; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 172 - i * 1.5; x += 12) g.lineTo(x, y - x * 0.07 + 2.6 * Math.sin(x * 0.07 + i * 1.7)); g.stroke(); }
+  },
+  // night on the lake: the lights, twice, and one warm window
+  ice(g, cv) {
+    const rnd = rng(43), LINE = 196;
+    const sky = g.createLinearGradient(0, 0, 0, LINE); sky.addColorStop(0, '#050a1c'); sky.addColorStop(1, '#17304e'); g.fillStyle = sky; g.fillRect(0, 0, W, LINE);
+    g.fillStyle = 'rgba(255,255,255,0.75)'; for (let i = 0; i < 110; i++) { const r = 0.6 + rnd() * 1.3; g.fillRect(rnd() * W, rnd() * 150, r, r); }
+    // curtains: one line, and a ray stood up from every step along it
+    g.globalCompositeOperation = 'lighter'; for (const [y0, amp, len, k, ph] of [[142, 26, 104, 0.30, 0], [104, 22, 74, 0.20, 2.1]]) for (let x = 0; x < W; x += 2) { const y = y0 - x * 0.05 + amp * Math.sin(x * 0.011 + ph) + 9 * Math.sin(x * 0.034 + ph * 2), a = k * (0.35 + 0.65 * Math.abs(Math.sin(x * 0.083 + Math.sin(x * 0.021) * 3))) * Math.min(1, (0.55 + 0.45 * Math.sin(x * 0.013 + 1 + ph)) * 1.2), m = g.createLinearGradient(0, y - len, 0, y + 5); m.addColorStop(0, 'rgba(190,70,190,0)'); m.addColorStop(0.45, `rgba(110,120,170,${a * 0.5})`); m.addColorStop(0.9, `rgba(70,255,160,${a})`); m.addColorStop(1, 'rgba(70,255,160,0)'); g.fillStyle = m; g.fillRect(x, y - len, 4, len + 5); }
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#1d3a56'; g.beginPath(); g.moveTo(0, LINE); g.quadraticCurveTo(120, 160, 230, 184); g.quadraticCurveTo(360, 146, W, 178); g.lineTo(W, LINE); g.fill();
+    // the lake holds it all, darker
+    g.save(); g.translate(0, LINE * 2); g.scale(1, -1); g.globalAlpha = 0.72; g.drawImage(cv, 0, 0, W, LINE, 0, 0, W, LINE); g.restore(); const deep = g.createLinearGradient(0, LINE, 0, H); deep.addColorStop(0, 'rgba(6,20,34,0.25)'); deep.addColorStop(1, 'rgba(3,10,20,0.86)'); g.fillStyle = deep; g.fillRect(0, LINE, W, H - LINE);
+    g.strokeStyle = 'rgba(190,232,240,0.34)'; g.lineWidth = 1.4; for (const p of [[40, 342, 150, 262, 300, 236, 470, 204], [300, 236, 350, 290, 330, 342], [150, 262, 60, 226, 0, 220], [350, 290, 440, 270, W, 286]]) { g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.stroke(); }
+    g.fillStyle = '#8fb4cc'; for (let i = 0; i < 30; i++) { const y = 206 + rnd() * rnd() * 130; g.globalAlpha = 0.35 + 0.4 * rnd(); g.beginPath(); g.ellipse(rnd() * W, y, 14 + rnd() * (y - 190) * 0.7, 1 + (y - 200) * 0.035, 0, 0, 7); g.fill(); } g.globalAlpha = 1;
+    // the sauna on its point, three trees behind it, and a lantern put out on the ice
+    g.fillStyle = '#7fa6c0'; g.beginPath(); g.ellipse(410, 214, 104, 15, 0, 0, 7); g.fill();
+    for (const [x, h] of [[352, 92], [470, 104], [440, 78]]) for (let k = 0; k < 7; k++) { const y = 210 - h * k / 7, w = 17 * (1 - k / 7.6); g.fillStyle = '#10222c'; g.beginPath(); g.moveTo(x - w, y); g.lineTo(x + w, y); g.lineTo(x, y - h / 4.4); g.fill(); g.fillStyle = '#a9c9dc'; g.beginPath(); g.moveTo(x - w, y - 2); g.quadraticCurveTo(x, y - 7, x + w, y - 2); g.lineTo(x, y - h / 4.4); g.fill(); }
+    g.fillStyle = '#26160f'; g.fillRect(372, 176, 68, 36); g.fillStyle = '#c3dcea'; g.beginPath(); g.moveTo(360, 180); g.lineTo(406, 148); g.lineTo(452, 180); g.lineTo(446, 184); g.lineTo(406, 158); g.lineTo(366, 184); g.fill(); g.fillStyle = '#26160f'; g.beginPath(); g.moveTo(372, 180); g.lineTo(406, 158); g.lineTo(440, 180); g.fill();
+    const lamp = (x, y, r) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(255,214,130,0.95)'); q.addColorStop(0.2, 'rgba(255,170,70,0.45)'); q.addColorStop(1, 'rgba(255,150,60,0)'); g.globalCompositeOperation = 'lighter'; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over'; };
+    lamp(420, 192, 34); g.fillStyle = '#ffe2a0'; g.fillRect(412, 186, 15, 13); for (const [x, y, s] of [[322, 234, 5], [262, 256, 7], [176, 292, 10]]) { lamp(x, y, s * 7); g.fillStyle = '#ffe9bd'; g.fillRect(x - s / 2, y - s * 0.8, s, s * 1.3); }
   },
   // somebody else's desert: a road of quiet sand, and what is under it
   dustwake(g) {

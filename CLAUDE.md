@@ -833,6 +833,10 @@ dunes; the sheet, the sun's shadow, the smoke and the camels all ask them, and e
 doubled line of vertices or it lights wrong. Anything in the trough must be further from a crest
 than its height over 0.62, or it cuts the face. A place may export `sight(ray)`: a far thing the
 trigger acts on instead of stepping toward.
+**`toko-trip/ice/`** is the seventh (v43). The near ice is SEE-THROUGH: it adds its own colour and lets the lower half of
+the sky dome (`mirrorAt`) through, plus `near.js` drawn upside down; farther out it asks `mirrorAt` itself. Never put a mesh
+corner exactly under the seat: at eye height straight above it the picture breaks into bands.
+**Midday** (v42): a place that exports `NOON` and `HIGH` has a third look; `F.NOON.v` is how much, and L goes along the day.
 **What the cove remembers is `cove/js/touch.js`** (v35): one surface for sand marks and one for
 rings; a quick press steps, a held one draws. Its picture goes to the card in 64-pixel squares
 through a small tile, because `copyTextureToTexture` copies what the CARD holds, not the array.
@@ -897,7 +901,7 @@ is built with its backrest at local `+z`, so the nook rotates by `chairYaw + π`
 `NOOK_YAW` faces the *opposite* way from what the layout implies. Getting it wrong sat
 you with your back to the cove, and later turned the slate into a plank. The gate asserts
 it **behaviourally** — a few steps in front of the seat there must be water.
-`node toko-trip/test/smoke.cjs` = 162 checks (with `cave.cjs`, `wood.cjs`, `ridge.cjs`, `lake.cjs`, `dunes.cjs` and `xr.cjs` beside it; each takes a list of parts, and the cove's runs best as `shore`, `seat`, `cards`, `touch`, `weather` and `light` apart), every one driven off `window.__tt` state and
+`node toko-trip/test/smoke.cjs` = 162 checks (with `cave.cjs`, `wood.cjs`, `ridge.cjs`, `lake.cjs`, `dunes.cjs`, `ice.cjs` and `xr.cjs` beside it; each takes a list of parts, and the cove's runs best as `shore`, `seat`, `cards`, `touch`, `weather` and `light` apart), every one driven off `window.__tt` state and
 never the wall clock, because a sandbox with no GPU renders this at 20 fps. It cannot
 drive XR and does not pretend to. Same `gh-pages` deploy caveat as paperboy; a hand copy
 must re-pin the `../hub/shell.js?v=N` tag to the site's current token, and

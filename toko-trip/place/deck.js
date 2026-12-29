@@ -2,7 +2,7 @@
 // the cove, always there; the rest come when you call (B or Y, or P on a
 // keyboard) and hang in front of you until you pick one or call again.
 import * as THREE from 'three';
-import { PLACES, PLAYS, picture } from './cards.js?v=3';
+import { PLACES, PLAYS, picture } from './cards.js?v=4';
 
 const plane = new THREE.PlaneGeometry(1, 0.668);
 export function card(name, call, w, go) {

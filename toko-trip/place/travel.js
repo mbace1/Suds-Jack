@@ -3,10 +3,10 @@
 // is built into it behind a dark room with the card in it, and the cove keeps
 // everything it had, to come back to. On a flat page a card is just a link.
 import * as THREE from 'three';
-import { picture } from './cards.js?v=3';
+import { picture } from './cards.js?v=4';
 import { GUESTS, createGuest } from './guest.js?v=1';
 // each place's main.js, by the version its own page asks for
-export const MAIN = { wood: 9, cave: 11, ridge: 10, lake: 9, dunes: 6 };
+export const MAIN = { wood: 9, cave: 11, ridge: 10, lake: 9, dunes: 6, ice: 1 };
 
 // a dark that closes round the eyes; it does not care what shape they are
 function veil(camera) {
