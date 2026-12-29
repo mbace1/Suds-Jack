@@ -3,10 +3,10 @@
 **For GPT**, either in ChatGPT with somebody pasting, or as Codex in this
 repository. You need nothing but this folder.
 
-TURF is a tactics game in 2D pixel art. Nineteen of its 26 people now walk,
-strike and fall with drawings of their own (batches 1 to 4, plus Runt and Vex).
+TURF is a tactics game in 2D pixel art. Twenty-one of its 26 people now walk,
+strike and fall with drawings of their own (batches 1 to 4, plus Runt, Cleaver and Vex).
 The others mostly have a standing pose, so they slide across the board and tip
-over stiffly when they are hit. **32 pictures are still wanted: batch 5.**
+over stiffly when they are hit. **28 pictures are still wanted: batch 5.**
 
 **New since batch 2: the game shows every drawing about four times larger.** A
 person used to be 58 pixels tall on the board and is now 232, close to the size
@@ -54,17 +54,16 @@ The tools need Python 3 with `numpy`, `scipy` and `Pillow`, nothing else.
 ## What to do, in order
 
 <!-- list -->
-### Batch 5: The rest (32 pictures)
+### Batch 5: The rest (28 pictures)
 
-The later fights. Some of these have a few drawings already, and only the missing ones are asked for. Runt is drawn already, but the old walk repeats a leg: these two pictures replace it.
+The later fights. Runt and Cleaver only need the walk: the old one repeats a leg, and these pictures replace it.
 
 | Person | Holds | Pictures |
 |---|---|---|
 | [Runt](people/grunt_runt.md) | knife | walk front, walk back |
-| [Cleaver](people/cleaver.md) | cleaver | strike front, strike back, fall front, fall back |
-| [Barfly](people/grunt_barfly.md) | bottle | strike front, strike back, fall front, fall back |
-| [Sledge](people/sledge.md) | sledgehammer | strike front, strike back, fall front, fall back |
-| [Alfie](people/grunt_alfie.md) | knife | all six |
+| [Cleaver](people/cleaver.md) | cleaver | walk front, walk back |
+| [Barfly](people/grunt_barfly.md) | bottle | all six |
+| [Sledge](people/sledge.md) | sledgehammer | all six |
 | [Hollow](people/grunt_hollow.md) | knife | all six |
 | [Beard](people/grunt_beard.md) | knife | all six |
 <!-- /list -->
