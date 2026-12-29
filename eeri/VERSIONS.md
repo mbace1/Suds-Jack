@@ -1,5 +1,42 @@
 # EERI — versions
 
+## v22.9 — The old block comes down
+
+- **World 6, the Construction yard, is twice as long**, and with it every level in the game. Each has a second half with **a machine of its own** and 240 bolts.
+- **The old block** (all three yard levels). A cardboard tower block, five floors high, with a plunger in front of it. Three jumps, three, two, one, and **it comes down floor by floor**. What is left is a stair up to a golden bolt. He can also just walk past. Ade can do it too.
+- **6-1:** the old block, a ravine for the crane truck, a lift, a belt and the long wire home. **6-2:** the yard's car over the sand, the mixer and its road, the old block, more steel, and a marble run. **6-3:** thrown up on to the steel, the wrecking ball and its wall, the last old block, and the last wire to the flag.
+- **The music rests for now.** The sounds stay. The tunes are still in the box, and one word in `js/music.js` brings them back.
+- Fixed: the puppies' mother has her house on firm ground near the flag in every level. In 2-1 the second car wash no longer finishes the first one's work.
+- The far skyline goes on to the end of the longest levels.
+- Tests: `test/blast.cjs`, and `test/long.cjs` for all eighteen levels.
+
+## v22.8 — Fireworks
+
+- **World 5, the Night shift, is twice as long.** Every level has a second half, with **a machine of its own** and 240 bolts.
+- **Fireworks** (5-1, and more of them in 5-3). He jumps on a big cardboard tube and up he goes, and a paper flower opens in the sky. Hold right and he comes down on the next one. After the last one the whole sky goes off. He can also walk past them. They go off for Ade too.
+- **5-1:** a belt into the boxes, the fireworks, the lamp truck and the sleeping flowers, the clock, and the night car over the hills. **5-2:** the lantern song, the loader and a bank, two belts with a lift over the top, and home on the moon. **5-3:** up on the pipes, a crane truck that lays the road, the kiosk, the lanterns, and the biggest fireworks before the flag.
+- Tests: `test/fireworks.cjs`, and `test/long.cjs` for the three new levels. Tests wait until the page is really running before they start.
+
+## v22.7 — Popcorn and the log ride
+
+- **World 3, the Farm, and World 4, the Forest, are twice as long.** Every level has a second half, with **a machine of its own** and 240 bolts.
+- **The popcorn machine** (3-1 and 3-2). Jump on the button three times and the popcorn fills the hole until he can bounce across it. Fall in first, and the popcorn lifts him out.
+- **The log ride** (4-1, and a bigger one in 4-3). Step into the hollow log: up the chain, over the top, a dip, down, and a big splash. Right is faster, left is slower, jump is a hop. Ade rides behind him.
+- **3-1:** wheat, popcorn, the cherry picker up a cliff, a wire, the tyre swing, the seesaw to the loft, and the marble run. **3-2:** the barn, the pump truck, more popcorn and the horse. **3-3:** the swing, the washer and its ducks, sheep, the well, the bales, the horse and the herd.
+- **4-1:** mushrooms, a digger and a bank, the log ride, and a tree that is a bridge. **4-2:** trees at his heels, the feller, the moose, the board up to the treetops, the bear and the marble run. **4-3:** the big log ride, a crane truck that lays the road, and a wire home from the top of the wood.
+- **Fixed:** the birch in the background has a top now.
+- Tests: `test/popcorn.cjs`, `test/flume.cjs`, and `test/long.cjs` for the six new levels.
+
+## v22.6 — The whale
+
+- **World 2, the Pipes, is twice as long.** Every level has a second half, with **a machine of its own** and 240 bolts.
+- **There is a whale.** She waits at the lake in 2-1 and in 2-3. He walks on to her back and she swims the way he looks. He hops, and she blows him up into the sky, and he comes down on her back again. Whoever falls in is lifted out, and she comes to fetch them. She takes Ade too, and throws them both.
+- **2-1:** the raft again and two ponds, then a digger and a bank with a water tower on it. The whale, mud and a wash, up the spout, and the marble run at the end.
+- **2-2:** a pipe up over the water, a crane truck that lays a road where the river took it, a wave, and two lids up to a wire over all the ponds at once.
+- **2-3:** the raft, the lid and along the top of the pipes, the pump truck, the whale for longer, then up the steel and down the big slide.
+- **Fixed before anybody met it:** two different machines in one level could stop the game.
+- Tests: `test/whale.cjs`, and `test/long.cjs` for the three new levels.
+
 ## v22.5 — The band
 
 - **The game has music.** A tune for every world and one for the title, played by a real upright piano, plucked bass, clarinet, fiddle and brass. All the tunes are our own.
