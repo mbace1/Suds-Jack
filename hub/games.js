@@ -109,13 +109,13 @@ export const GAMES = [
       tagline: 'Lähetin vuoro Helsingissä kortti kerrallaan: mikä ratikka, mihin suuntaan, ketä autat. Kello liikkuu vain, kun valitset.',
       lineage: '80 Days × Mini Metro × oikea Helsinki',
       controls: 'napauta korttia · valitse laatikko · valitse reitti kartalta',
-      note: 'v6.14: yllätyslaatikoita. Valitse yksi kolmesta, ole ajoissa, ja ovella saat tavaran tai tarinan.',
+      note: 'v6.15: yllätyslaatikoita. Valitse yksi kolmesta, ole ajoissa, ja ovella saat tavaran tai tarinan.',
     },
     ja: {
       tagline: 'ヘルシンキの配達シフトを一枚ずつ。どのトラム、どの道、誰を助けるか。時計は選んだときだけ進む。',
       lineage: '80 Days × Mini Metro × 実在のヘルシンキ',
       controls: 'カードをタップ · 箱を選ぶ · 地図で道を選ぶ',
-      note: 'v6.14：謎の箱を届けよう。三つから一つ選び、時間内に着けば、ドアの人が物か話をくれる。',
+      note: 'v6.15：謎の箱を届けよう。三つから一つ選び、時間内に着けば、ドアの人が物か話をくれる。',
     },
     // v3.20: a pad answers the card — A, B, X are its three buttons, Y hurries what is playing;
     // v3.27: the d-pad walks the title's and the end card's buttons, and A presses the lit one;
@@ -124,7 +124,7 @@ export const GAMES = [
     pad: { keys: { b0: 'Digit1', b1: 'Digit2', b2: 'Digit3', b3: 'Space', b4: 'KeyM', b5: 'KeyM', up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' } },
     status: 'active',
     live: true,
-    note: 'v6.14: mystery boxes. Pick one of three, be on time, and whoever opens the door gives you a thing or a story.',
+    note: 'v6.15: mystery boxes. Pick one of three, be on time, and whoever opens the door gives you a thing or a story.',
     title: 'Toko Move',
     tagline: 'A courier\'s shift in Helsinki, one card at a time: which tram, which way, who to help. The clock only moves when you choose.',
     lineage: '80 Days × Mini Metro × real Helsinki',
