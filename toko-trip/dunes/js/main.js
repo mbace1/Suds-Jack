@@ -3,7 +3,7 @@
 // place/place.js.
 import * as F from './field.js?v=2';
 import { paint } from './light.js?v=2';
-import { openPlace } from '../../place/place.js?v=4';
+import { openPlace } from '../../place/place.js?v=5';
 let last = -1, px = 0, pz = 0;
 
 await openPlace({

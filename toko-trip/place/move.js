@@ -4,6 +4,7 @@
 // F.dry(x, z), if a place has it, says where a foot may go.
 import * as THREE from 'three';
 import { wand } from './wand.js?v=1';
+import { createFlatPad } from './flatpad.js?v=1';
 let F = null;                              // the place we are in; createMove sets it
 const { uniform, uv, smoothstep, max, float } = THREE.TSL;
 
@@ -115,6 +116,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
   const PITCH0 = 0.05;
   let yaw = 0, pitch = PITCH0, yawTo = 0, pitchTo = PITCH0, held = false, moved = 0;
   const keys = Object.create(null), touch = { id: null, ox: 0, oy: 0, x: 0, y: 0 }, look = { id: null, x: 0, y: 0 };
+  const pad = createFlatPad();
   const wake = () => { held = false; };
   function sit() {
     if (renderer.xr.isPresenting) return blink(recentre);
@@ -133,6 +135,10 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
       const dx = touch.x - touch.ox, dy = touch.y - touch.oy, d = Math.hypot(dx, dy);
       if (d > 8) { const k = Math.min(1, d / 62) / d; s += dx * k; f -= dy * k; }
     }
+    const pd = pad.read(windowMode || lent);
+    if (pd.live) { s += pd.mx; f -= pd.my; yawTo -= pd.lx * 2.2 * dt; pitchTo = Math.min(1.45, Math.max(-1.35, pitchTo - pd.ly * 1.6 * dt)); if (pd.lx || pd.ly) wake(); }
+    if (pd.touch) { onGesture?.(); camera.updateMatrixWorld(); caster.setFromCamera(_c.set(0, 0), camera); const c = cardAt(); if (c) c.userData.go(); else onTap?.(caster.ray); }
+    if (pd.cards) deck(); if (pd.seat) sit();
     const m = Math.hypot(f, s); if (m > 1) { f /= m; s /= m; }
     if (m || turn) wake();
     yawTo += turn * 1.5 * dt;
@@ -141,7 +147,7 @@ export function createMove({ field, scene, camera, renderer, still = false, wind
     if (m) {
       const v = comfort.speed * dt, sy = Math.sin(yaw), cy = Math.cos(yaw);
       const p = walk(foot.x, foot.z, (-sy * f + cy * s) * v, (-cy * f - sy * s) * v);
-      moved += Math.hypot(p.x - foot.x, p.z - foot.z);
+      moved += Math.hypot(p.x - foot.x, p.z - foot.z); pad.walk(Math.hypot(p.x - foot.x, p.z - foot.z));
       foot.x = p.x; foot.z = p.z;
       prints(foot.x, foot.z);
     }

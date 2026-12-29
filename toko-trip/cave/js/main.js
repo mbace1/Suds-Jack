@@ -2,7 +2,7 @@
 // roof. Its ground, and the parts it is made of; the frame is place/place.js.
 import * as F from './field.js?v=6';
 import { paint, dark, electric } from './light.js?v=6';
-import { openPlace } from '../../place/place.js?v=4';
+import { openPlace } from '../../place/place.js?v=5';
 let tips = [], pool = null, lamps = null, last = -1, S = null;
 const snd = import('./sound.js?v=6').then(m => S = m);
 

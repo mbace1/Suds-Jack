@@ -243,7 +243,7 @@ that asks *more of this / not this*.
   that bend back off the shore. Not built: a rake, skipping stones.
 - **v36 One wind.** Breezes that cross the bay before they reach you.
 - **v37** the singing dunes, a seventh place.
-- **v38 Weather** in the cove: a shower, a rainbow, a far storm, a fire.
+- **v39 Weather** in the cove: a shower, a rainbow, a far storm, a fire.
 
 **Next, in this order unless the owner says otherwise**
 1. **You sit in it.** Nothing since v28 has been confirmed on a real headset, and
