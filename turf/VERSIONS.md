@@ -18,11 +18,117 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
-## v49 — 2026-12-29
+## v51 — your crew learns from you
 
-**You can feel it**
+Step one of `CONCEPT.md`, in The Yard only. Owner: *"Yes, start on habits and
+auto battle in The Yard"*, and *"Design for landscape view with dual sense
+support"*.
 
-The hits, landings and pickups you hear are now also felt in a controller (`hub/rumble.js`, shared by the arcade). On by default, one switch beside the sound that every game remembers, or a click on a DualSense touchpad. Keyboard and touch play never buzz. Tested with a simulated pad, not a real one.
+- **Habits** (`js/habits.js`, pure). Six sentences, *when this, do that*: shove
+  them into it, save a friend, get out alive, let them come, take a run, finish
+  it. Each is recognised in what the player does BY HAND. After the fight one is
+  offered to the person who did it; three to a page, newest first, the first that
+  applies is what they do. Pages are kept for good (`turf.notebook`).
+- **Play, Call, Watch** (`js/crew.js`), one button over End turn, a short press of
+  Create, or C. Call asks for one shout a round: Push, Hold, Get out, That one.
+  Watch needs nothing. Every order they give is first shown as a plan like the
+  player's own, with its reason and its cost, then done; a touch on the board, R2
+  or a portrait takes over mid-turn and leaves that plan in your hands.
+- **More nights.** Measured first, and the finding shaped the version: a crew
+  with an EMPTY page wins The Yard 100% of the time once it steps up before it
+  swings, so nothing taught could show there. So a win offers the same block
+  again with two more rivals a night, up to six. Over the starts round the start,
+  nights 2, 3 and 4: nobody taught 65/50/22%; wait, hurt and run 100/100/89%;
+  wait, shove and finish 100/67/50%. Night 6 is 11% for the best of them.
+  Levels start over each night; pages do not.
+- **Cut on the numbers**: *hit whoever is already hurt* (72/20/4%, WORSE than an
+  empty page: they walk past a kill to reach somebody wounded) and *strike from
+  cover* (83/50/9%). A lesson the player gives in good faith must not be a trap.
+- **Landscape and the pad first**: the result screen is one screen in landscape
+  (what they know on the left, what you choose on the right), and on a television
+  everything on the glass is drawn 1.4 times bigger.
+- **Everybody on the casting sheets walks, strikes and falls** with drawings of
+  their own: seventeen people drawn since v50. Runt, Cleaver, Barfly and Sledge
+  also got new walks, because the old ones repeated a leg.
+- Not touched: a rule of the fight. `balance.mjs` reads the same.
+- Gates: `test/habits.mjs` (bare node: seen, taught, followed, worth it) and
+  `test/crew.cjs` (a browser: shown first, taken over mid-turn, kept, the pad).
+- **Open**: whether watching is fun. Only a person can answer that.
+- **You can feel it.** The arcade's controller rumble (`hub/rumble.js`), which
+  went onto the live site as its own "v49" while this was being built and was
+  only ever there. Same mapping, brought here so publishing v51 keeps it.
+
+## v50 — sharp people, a real street
+
+Owner, on v49: *"The colorful levels look awful and the characters are not
+sharp and not good looking"*. Both were right, and both were ours.
+
+- **People and props are drawn at the size they were painted.** Every drawing is
+  about 276 pixels tall; the packer kept 58 and the board blew that up again, so
+  on a tablet a face was a smudge. The sheets now keep 232 (`FINE` in
+  `js/bodies.js`), props come straight from their paintings, and the board's own
+  store is 8 pixels to the unit on a tablet (6 on a phone). The pixel re-cut
+  (`mstcut.js`) is off; it is still there under the `mst` look.
+- **The streets are rendered, not painted in code.** `tools/city/build.py` builds
+  each block in 3D (Blender, headless) and photographs it from the board's exact
+  camera, so the paving lies on the tiles by construction: wet asphalt, cobbles,
+  lit windows, a street lamp where the game stands one, inked at the edges like
+  the people. Muted, so the people are the brightest thing on it. The teal, the
+  red and the violet are gone, from the menus as well.
+- Fire, broken glass, impact stars and dust are drawn smooth to match.
+- The six stock fighters (Blade, Niner, Wrench, Blunt, Shooter, Close) were one
+  man with six weapons. They now wear people who are drawn and move, nobody
+  twice in a fight. Looks only.
+- The coloured light round each body is gone. The ring at the feet says whose
+  side somebody is on.
+- No rule of a fight moved.
+
+**Kept from it:** v45 measured the pixel grid against a contact sheet at 1x and
+picked 58. Nobody looked at it on the screen it ships to, five times larger.
+
+## v49 — TURF 2.0, step one: the new look
+
+Owner, 2026-12-28: *"closer to Metal Slug tactics visually and closer to
+Mewgenics with everything else"*, with *"UI refresh, slightly close ipad M2
+optimized camera and dual sense focus"*, then *"Actually 2.0 replaces current
+now"*. This is the first of four steps: the look, the screen, the camera and
+the pad. The rules of a fight have not moved: `balance.mjs` reads the same to
+the point (25/78/53/29/50/23/36).
+
+- **Every fight stands on its own block of city**, cut out of the ground and
+  floating on the evening sky. Seven of them, painted from the board's own grid
+  (`js/slab.js`), so the ground cannot disagree with the tiles. The photographs
+  are gone, and with them `plates.js`, `platecut.js` and `flattenImage`.
+- **Brighter people and things**, with a thicker line round them.
+- **The board fills the screen.** Portraits down the side, four cards at the
+  bottom, one line that says what is about to happen. Zoom buttons, the text
+  panel and the target list are gone.
+- **Everything shows before it goes.** Point at a tile or a rival and the board
+  shows the walk, the blow and who could answer it; the line says it in words
+  (*Then Duffy can take 2 of your 11*). A finger's first tap shows and the
+  second goes, so a mis-tap costs nothing.
+- **The camera sits closer and follows.** Close on whoever you are playing, wide
+  for the rivals' plans, and wide by itself when the answer to your plan would
+  come from outside the picture. It never moves under a mouse that is pointing.
+- **A DualSense plays the whole game**: left stick points, R2 does what is
+  shown, the four buttons are the four cards, L1/R1 change person, L2 held shows
+  everybody, right stick looks around, Options is the menu. Browsers on iPad
+  offer no trigger resistance and no vibration, so nothing depends on either.
+- **A strike you can make from where you stand no longer walks you anywhere.**
+- **One tap on Continue is one tap.** On a slow phone the next fight took longer
+  to paint than the double-tap guard lasted, and the tap counted twice and
+  threw the run back to the first fight.
+- The bicycle rack is set aside (`props.json`, `setAside`) until it is redrawn:
+  at this size it reads as a dark tangle.
+
+Tests: the photograph checks went with the photographs. In their place, ground
+under every tile of every fight, the same street twice from one seed, and
+`test/dualsense.cjs`, where a stubbed pad plays and the press that only shows a
+thing is held to showing it.
+
+**Not in this step**: the block you live on, scars, lasting death, skills people
+teach each other. Those are steps two to four in `COMPLETE_PLAN.md`.
+
 ## v48 — the street breaks
 
 **Cover does not last, and a shove runs people into things.**

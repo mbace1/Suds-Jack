@@ -1,4 +1,4 @@
-import { fieldGuide, bindActivation } from './field-guide.js?v=2';
+import { fieldGuide, bindActivation } from './field-guide.js?v=3';
 // Boot, HUD, and the enemy-phase pacing loop. Everything spatial lives in
 // combat.js/grid.js/ai.js (pure, tested in bare node — test/smoke.mjs);
 // this file is the only place that touches the DOM.
@@ -6,57 +6,42 @@ import { PAL } from './palette.js?v=14';
 import {
   createEncounterState, getUnit, canUnitAct, stepEnemyPhase, peekEnemyQueue, moveUnit, orderAttack, useAbility,
   skillOffer, learnSkill, incomingArrivals, pendingArrivals, incomingThreats,
-  awardXp, xpToNext, applyTrinkets,
+  endPlayerTurn, awardXp, xpToNext, applyTrinkets,
 } from './combat.js?v=24';
-import { computeLayout, render, toScreen, SUPERSAMPLE, TILE_W, TILE_H, SPRITE_H,
-  setFigureLook, getFigureLook, FIGURE_LOOKS } from './render.js?v=33';
-import { createCamera, MIN_TILE_W } from './camera.js?v=5';
-import { createInputHandler } from './input.js?v=25';
-import { createAnimator } from './anim.js?v=14';
-import { BODY_SHEETS } from './bodies.js?v=1';
+import { computeLayout, render, toScreen, picturesIn, SUPERSAMPLE, SPRITE_H } from './render.js?v=35';
+import { createCamera } from './camera.js?v=7';
+import { createInputHandler } from './input.js?v=28';
+import { createAnimator } from './anim.js?v=15';
+import { castBodies } from './bodies.js?v=2';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
-import { abilitiesFor, canAfford, whyNot, weaponSuits } from './abilities.js?v=6';
+import { weaponSuits } from './abilities.js?v=6';
 import { autoTurn } from './autoplay.js?v=11';
-import { PLATES } from './plates.js?v=1';
-import { layersFor, tierFor } from './impact.js?v=2';
+import { layersFor } from './impact.js?v=2';
 // What a PERSON did, as opposed to what a bot did — a reader like anim.js, and
 // local-only. See the header in playlog.js for the four questions it answers.
 import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
+import { createCrew, MODES } from './crew.js?v=1';
+import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=1';
 import { audio } from './audio.js?v=4';
 import { rumble } from '../../hub/rumble.js?v=1';
 import { watchPad } from '../../hub/pad.js?v=10';
 
 const $ = id => document.getElementById(id);
-const canvas = $('board'), stage = $('stage'), plate = $('plate');
-const zoomIn = $('zoomIn'), zoomOut = $('zoomOut'), zoomFit = $('zoomFit');
-const offscreenEl = $('offscreen');
-const topbar = { turn: $('turnLabel'), round: $('roundLabel') };
-const controls = { endTurn: $('endTurnBtn'), cancel: $('cancelBtn'), mute: $('muteBtn') };
-const abilitiesEl = $('abilities');
-controls.auto = $('autoBtn');
-const squadEl = $('squad'), selPortraitEl = $('selPortrait'), selTextEl = $('selText'), toastEl = $('toast');
+const canvas = $('board'), stage = $('stage'), hud = $('hud'), offscreenEl = $('offscreen');
+const turnEl = $('turnLabel'), roundEl = $('roundLabel'), toastEl = $('toast'), squadEl = $('squad'), cardsEl = $('cards');
+const stripEl = $('strip'), stripText = $('stripText'), confirmBtn = $('confirmBtn'), detailsEl = $('details'), menuEl = $('menu');
+const controls = { endTurn: $('endTurnBtn'), mute: $('muteBtn'), auto: $('autoBtn'), view: $('viewBtn'), menu: $('menuBtn'), mode: $('modeBtn') };
 const titleEl = $('title'), titleStart = $('titleStart'), verEl = $('ver');
 const resultEl = $('result'), resultTitle = $('resultTitle'), resultBody = $('resultBody'), resultAgain = $('resultAgain');
-const levelUpsEl = $('levelUps');
+const levelUpsEl = $('levelUps'), lessonEl = $('lesson'), resultRepeat = $('resultRepeat'), titleNight = $('titleNight');
 // A RELEASE PIN IS A NUMBER, SO IT LIVES IN ONE FILE. The title screen used to
 // carry the version as a literal in index.html, and it had already drifted — the
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v49';
+const VERSION = 'v51';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
-
-// The figures' look (render.js FIGURE_LOOKS). `?figures=painted` overrides for
-// a link, a stored choice beats the default, and the default is the house
-// answer. Stored like the zoom: a preference, wrapped because storage can
-// throw in a private window.
-{
-  let pick = null;
-  try { pick = new URLSearchParams(location.search).get('figures'); } catch {}
-  if (!FIGURE_LOOKS.includes(pick)) { try { pick = localStorage.getItem('turf.figures.v46'); } catch {} }
-  if (FIGURE_LOOKS.includes(pick)) setFigureLook(pick);
-}
 
 let DATA = null, state = null, layout = null, input = null, camera = null, enemyPhaseRunning = false;
 // The animation layer. It reads state.log rather than being called by
@@ -76,8 +61,17 @@ hubEmitter().then(emit => { if (emit) play.setEmitter(emit); }).catch(() => {});
 const REDUCED = typeof matchMedia === 'function'
   && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Who everybody looks like in this fight. A new fight is a new grid object.
+let cast = null, castFor = null;
+function bodyOf(u) {
+  if (!state) return null;
+  if (castFor !== state.grid) { castFor = state.grid; cast = new Map(); }
+  if (!cast.has(u.uid)) castBodies(state.units, DATA.encounters.find(e => e.id === state.encounterId), cast);
+  return cast.get(u.uid) || null;
+}
+const headOf = u => (bodyOf(u) ? `art-src/sprites/heads/${bodyOf(u).replace('_', '-')}-head.png` : u.portrait);
 const anim = createAnimator({
-  bodyOf: u => (getFigureLook() === 'moving' && BODY_SHEETS.has(u.defId) ? u.defId : null),
+  bodyOf,
   reduced: REDUCED,
   onFrame: () => {
     if (state && layout) render(canvas, state, layout, anim);
@@ -163,6 +157,28 @@ function saveProgress(state) {
   }
 }
 
+// ── what they learned from you (habits.js) ──────────────────────────
+// Kept for good, by person: sentences, never bigger numbers. The Yard only,
+// until it has been shown that watching your own crew is worth doing.
+const HOME = 'the-yard', BOOK_KEY = 'turf.notebook', NIGHT_KEY = 'turf.night';
+const kept = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
+let notebook = readNotebook(kept(BOOK_KEY, {})), seen = {}, night = 1;
+const atHome = () => SEQUENCE[seqIndex] === HOME;
+const farthest = () => Math.max(1, Math.min(LAST_NIGHT, Number(kept(NIGHT_KEY, 1)) || 1));
+const crew = createCrew({
+  state: () => state, input: () => input, defs: () => DATA.abilities, habits: id => notebook[id] || [],
+  blocked: () => !titleEl.hidden || !resultEl.hidden || !menuEl.hidden,
+  busy: () => anim.busyFor(), change: () => onChange(),
+  mode: id => { viewFree = false; play.used(`mode:${id}`); },
+});
+// Something was done by hand. What it shows is read off the board as it stood.
+function handGiven(p) {
+  if (!atHome()) return;
+  const target = p.target && p.target.all ? p.target.all[0] : p.target, who = getUnit(state, p.uid).defId;
+  for (const id of spot(state, { ...p, target }, DATA.abilities)) { seen[who] = seen[who] || {}; seen[who][id] = (seen[who][id] || 0) + 1; }
+}
+
 async function loadData() {
   const [weapons, units, enemies, encounters, hazards, trinkets, abilities] = await Promise.all(
     ['weapons', 'units', 'enemies', 'encounters', 'hazards', 'trinkets', 'abilities'].map(f => fetch(`data/${f}.json`).then(r => r.json())),
@@ -176,175 +192,51 @@ async function loadData() {
 }
 
 
-let plateSpec = null;
-let plateWanted = null;
+// ── the camera's orders ────────────────────────────────────────────
+// camera.js knows how to look; this says at what. Close on whoever is being
+// played, wide when nobody is, and wide the moment the plan in hand would be
+// answered from outside the close picture.
+const NEAR_KEY = 'turf.near';
+let near = 1, viewLocked = false, viewHeld = false, viewFree = false;
+try { const n = parseFloat(localStorage.getItem(NEAR_KEY)); if (n >= 0.7 && n <= 1.8) near = n; } catch { /* private mode */ }
 
-// The plate's background stack. Until v44 the middle layer was a 55-85%
-// black scrim over the whole photograph, which is most of why the board read
-// as murk: the yard the fight stands in was painted out before a single tile
-// was drawn. v45 (the MST pass) lifts it to 18-42% — still darker toward the
-// bottom, where the stage meets the HUD, and the vignette still closes the
-// picture into the stage colour so a seated plate never ends in a seam.
-function setPlateImage(url) {
-  plateWanted = plateWanted && url.startsWith('data:') ? plateWanted : url;
-  const scrim = getFigureLook() !== 'painted'
-    ? 'linear-gradient(rgba(7,8,11,0.18), rgba(7,8,11,0.42))'
-    : 'linear-gradient(rgba(7,8,11,0.55), rgba(7,8,11,0.85))';
-  plate.style.backgroundImage =
-    `radial-gradient(ellipse 78% 82% at 50% 58%, transparent 58%, #07080b 100%), ` +
-    `${scrim}, ` +
-    `radial-gradient(ellipse at 50% 30%, rgba(111,168,201,0.06), transparent 60%), ` +
-    `url(${url})`;
-  plate.classList.toggle('cut', url.startsWith('data:'));
+// What lies on the glass, measured, so the camera composes in what is left.
+function insets() {
+  const w = stage.clientWidth, h = stage.clientHeight, narrow = w <= 700, flat = h <= 520;
+  if (hud.hidden) return { top: 0, right: 0, bottom: 0, left: 0 };
+  if (narrow) return { top: 126, right: 4, bottom: Math.min(h * 0.34, 214), left: 4 };
+  if (flat) return { top: 20, right: 14, bottom: 58, left: 84 };
+  const ui = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;   // a television's glass is drawn bigger
+  return { top: 58 * ui, right: 14, bottom: 104 * ui, left: 112 * ui };
 }
-
-// One cut per plate per session (mstcut.js flattenImage, in platecut.js's worker): the photograph
-// snapped to bands fitted to itself and lifted, drawn nearest — the backdrop
-// on the same grid as the figures standing in it. Swallowed on failure: a
-// nicety may never be why the yard does not appear.
-const plateCuts = new Map();
-let plateWorker = null, plateJobs = 0;
-function cutPlate(url) {
-  if (plateCuts.has(url)) return plateCuts.get(url);
-  const job = new Promise(resolve => {
-    const img = new Image();
-    img.onload = () => {
-      try {
-        if (!plateWorker) plateWorker = new Worker(new URL('./platecut.js?v=1', import.meta.url), { type: 'module' });
-        const c = document.createElement('canvas');
-        c.width = img.naturalWidth; c.height = img.naturalHeight;
-        const cx = c.getContext('2d');
-        cx.drawImage(img, 0, 0);
-        const d = cx.getImageData(0, 0, c.width, c.height);
-        const id = ++plateJobs;
-        const onMsg = e => {
-          if (e.data.id !== id) return;
-          plateWorker.removeEventListener('message', onMsg);
-          if (e.data.error) { resolve(null); return; }
-          cx.putImageData(new ImageData(new Uint8ClampedArray(e.data.buf), e.data.w, e.data.h), 0, 0);
-          resolve(c.toDataURL('image/png'));
-        };
-        plateWorker.addEventListener('message', onMsg);
-        plateWorker.postMessage({ id, buf: d.data.buffer, w: c.width, h: c.height,
-          opts: { colours: 28, lift: 0.3 } }, [d.data.buffer]);
-      } catch { resolve(null); }
-    };
-    img.onerror = () => resolve(null);
-    img.src = url;
-  });
-  plateCuts.set(url, job);
-  return job;
+function everybody() {
+  const out = state.units.filter(u => u.hp > 0).map(u => ({ x: u.x, y: u.y }));
+  for (const k of state.extract) { const [x, y] = k.split(',').map(Number); out.push({ x, y }); }
+  return out;
 }
-
-function fitPlate() {
-  if (!plate) return;
-  if (!plateSpec || !layout || !state) { plate.style.backgroundImage = 'none'; return; }
-  const g = state.grid;
-  const span = g.cols + g.rows - 2;               // the diamond, in tiles
-  // The board diamond's centre and half-height, in BOARD units — the same
-  // arithmetic render.js's toScreen does, done once for the whole shape.
-  const cxBoard = layout.originX + ((g.cols - 1) - (g.rows - 1)) / 2 * (TILE_W / 2);
-  const cyBoard = layout.originY + span * (TILE_H / 2) / 2;
-  const halfHBoard = span * (TILE_H / 2) / 2;
-
-  // offsetLeft/offsetTop are LAYOUT positions and ignore the camera's
-  // transform, which is what we want: the plate is placed against the
-  // board's untransformed box and then carries the same --cam as the canvas.
-  const cxPx = canvas.offsetLeft + cxBoard * cssScale;
-  const cyPx = canvas.offsetTop + cyBoard * cssScale;
-  const halfHPx = halfHBoard * cssScale;
-
-  const h = halfHPx / plateSpec.halfH;
-  const w = h * (plateSpec.w / plateSpec.h);
-  plate.style.width = `${Math.round(w)}px`;
-  plate.style.height = `${Math.round(h)}px`;
-  plate.style.left = `${Math.round(cxPx - plateSpec.cx * w)}px`;
-  plate.style.top = `${Math.round(cyPx - plateSpec.cy * h)}px`;
-}
-
-
-// ── zoom ───────────────────────────────────────────────────────────
-// Owner, 2026-09-05: "should be zoomed in more. readability and
-// comprehension in general is hard."
-//
-// v25 made the FIT a floor rather than a ceiling (MIN_TILE_W) so a phone
-// could overflow the stage instead of delivering a 32px tile as a 32px
-// tile. That was the right shape and the wrong amount, and picking a
-// better single number is guesswork: how big a tile needs to be depends on
-// the screen, the distance it is held at, and the eyes reading it — none of
-// which this code can measure. So the number is the PLAYER'S now.
-//
-// It multiplies whatever fitCanvas would otherwise have chosen, so 1.0 is
-// still "as big as legibility demands, no bigger than the board needs", and
-// every other value is a deliberate departure from it. Persisted, because a
-// zoom you have to set again every encounter is a setting you stop using.
-const ZOOM_KEY = 'turfZoom';
-const ZOOM_MIN = 0.7, ZOOM_MAX = 2.6;
-// The default is above 1 on purpose. Fitting the whole board is what this
-// game's full-information promise wants and it is NOT what a phone can
-// deliver legibly, and when those two disagree the owner has now said twice
-// which way to go. Zoom out is one tap away and it remembers.
-const ZOOM_DEFAULT = 1.35;
-// How far the opening shot may back out to get everybody in. Below this a
-// phone would be showing everyone and nobody could read them.
-const ZOOM_OPENING = 0.8;
-let userZoom = ZOOM_DEFAULT, zoomChosen = false;
-try {
-  const saved = parseFloat(localStorage.getItem(ZOOM_KEY));
-  if (Number.isFinite(saved)) zoomChosen = true, userZoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, saved));
-} catch { /* private mode: the default is fine */ }
-
-function setZoom(z, animate = false) {
-  const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
-  if (Math.abs(next - userZoom) < 0.001) return;
-  userZoom = next; zoomChosen = true;
-  try { localStorage.setItem(ZOOM_KEY, String(userZoom)); } catch { /* ignore */ }
-  fitCanvas();
-  focusCamera(animate);
-  updateZoomUi();
-}
-// The box around everybody standing, plus whatever the mission is about, in
-// board pixels: heads and name plates above, feet and tile below.
-function castBox() {
-  const pts = state.units.filter(u => u.hp > 0).map(u => toScreen(layout, u.x, u.y));
-  for (const k of state.extract) { const [x, y] = k.split(',').map(Number); pts.push(toScreen(layout, x, y)); }
-  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
-  const x0 = Math.min(...xs) - TILE_W * 0.6, x1 = Math.max(...xs) + TILE_W * 0.6;
-  const y0 = Math.min(...ys) - SPRITE_H - 10, y1 = Math.max(...ys) + TILE_H * 0.7;
-  return { w: x1 - x0, h: y1 - y0, x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
-}
-// A fight opens with every rival on screen, as far as the figures stay
-// readable. Not for a player who has set a zoom: that number is theirs.
-// Answers whether everybody made it in.
-function frameOpening() {
-  const box = castBox();
-  const fits = Math.min((stage.clientWidth - 12) / box.w, (stage.clientHeight - 12) / box.h);
-  if (!zoomChosen) {
-    const floored = Math.max(Math.min((stage.clientWidth - 8) / layout.width, (stage.clientHeight - 8) / layout.height), MIN_TILE_W / TILE_W);
-    userZoom = Math.min(ZOOM_DEFAULT, Math.max(ZOOM_OPENING, fits / floored));
-    fitCanvas(); updateZoomUi();
+function focusCamera(animate = true) {
+  if (!camera || !state || !layout) return;
+  const wide = () => camera.wide(everybody(), animate);
+  if (viewLocked || viewHeld || state.result) return wide();
+  if (state.turn === 'enemy' || state.actingUid) {
+    const u = getUnit(state, state.actingUid); if (!u) return wide();
+    const plan = state.enemyPlan && state.enemyPlan.get(u.uid), foe = plan && plan.targetUid && getUnit(state, plan.targetUid);
+    const tiles = [u]; if (plan && plan.moveTo) tiles.push(plan.moveTo); if (foe) tiles.push(foe);
+    return void camera.close(tiles, animate);
   }
-  if (cssScale > fits + 0.05) return false;
-  camera.centerOn(box.x, box.y, false);
-  return true;
+  const sel = state.selected && getUnit(state, state.selected);
+  if (!sel) return wide();
+  const p = state.plan;
+  // A hovering mouse must not move the ground it is hovering over.
+  if (p && p.by === 'hover') return;
+  if (viewFree && !p) return;
+  if (!p) return void camera.close([sel], animate);
+  const tiles = [p.ghost || sel, sel], foe = p.targetUid || (typeof p.target === 'string' && p.target);
+  if (foe && getUnit(state, foe)) tiles.push(getUnit(state, foe));
+  const hurt = p.after && p.after.threats.get(sel.uid);
+  if (hurt) for (const t of hurt.sources) { const r = getUnit(state, t.uid); if (r && r.hp > 0) tiles.push(r); }
+  camera.close(tiles, animate);
 }
-function updateZoomUi() {
-  if (zoomOut) zoomOut.disabled = userZoom <= ZOOM_MIN + 0.001;
-  if (zoomIn) zoomIn.disabled = userZoom >= ZOOM_MAX - 0.001;
-  if (zoomFit) zoomFit.classList.toggle('on', Math.abs(userZoom - fitZoom()) < 0.02);
-}
-
-// The zoom at which the WHOLE board is on screen. fitCanvas takes the raw
-// fit, raises it to the MIN_TILE_W legibility floor, and then multiplies by
-// the player's zoom — so getting back to a true fit means dividing the floor
-// back out, not setting the zoom to 1.
-function fitZoom() {
-  if (!layout || !stage.clientWidth) return 1;
-  const raw = Math.min((stage.clientWidth - 8) / layout.width, (stage.clientHeight - 8) / layout.height);
-  const floored = Math.max(raw, MIN_TILE_W / TILE_W);
-  return Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, raw / floored));
-}
-
 
 // ── what the screen is not showing you ─────────────────────────────
 // Zooming in far enough to read a face is zooming in far enough to push
@@ -357,12 +249,10 @@ function fitZoom() {
 // It is DOM on the stage rather than paint on the canvas on purpose: a pan
 // translates the canvas via the compositor without repainting, so a marker
 // drawn into the board would slide away with the very thing it points at.
-const EDGE_PAD = 16;
+const EDGE_PAD = 20;
 function updateOffscreen() {
-  if (!offscreenEl) return;
-  if (!state || !layout || !camera || state.result) { offscreenEl.innerHTML = ''; return; }
-  const view = camera.viewRect();
-  if (!view) { offscreenEl.innerHTML = ''; return; }
+  offscreenEl.replaceChildren();
+  if (!state || !layout || !camera || state.result || hud.hidden) return;
   const w = stage.clientWidth, h = stage.clientHeight;
   const threats = state.turn === 'player' ? incomingThreats(state) : new Map();
   // Bucketed by edge cell so six rivals off the same side are one pip that
@@ -370,134 +260,29 @@ function updateOffscreen() {
   const buckets = new Map();
   for (const u of state.units) {
     if (u.hp <= 0) continue;
-    const p = toScreen(layout, u.x, u.y);
-    const inside = p.x >= view.x0 && p.x <= view.x1 && p.y >= view.y0 && p.y <= view.y1;
-    if (inside) continue;
-    // Board point -> stage point, then clamped to the stage's own edge.
-    const sx = (p.x - view.x0) / (view.x1 - view.x0) * w;
-    const sy = (p.y - view.y0) / (view.y1 - view.y0) * h;
-    const cx = Math.max(EDGE_PAD, Math.min(w - EDGE_PAD, sx));
-    const cy = Math.max(EDGE_PAD, Math.min(h - EDGE_PAD, sy));
+    const p = toScreen(layout, u.x, u.y), at = camera.toStage(p.x, p.y);
+    if (at.x >= -1 && at.x <= w + 1 && at.y >= -1 && at.y <= h + 1) continue;
+    const cx = Math.max(EDGE_PAD, Math.min(w - EDGE_PAD, at.x)), cy = Math.max(EDGE_PAD, Math.min(h - EDGE_PAD, at.y));
     const key = `${u.faction}:${Math.round(cx / 40)}:${Math.round(cy / 40)}`;
     let b = buckets.get(key);
     if (!b) { b = { cx, cy, n: 0, faction: u.faction, danger: false }; buckets.set(key, b); }
     b.n++;
-    if (threats.has(u.uid) || (state.telegraph && state.telegraph.has(u.uid)
-        && state.telegraph.get(u.uid).type === 'attack')) b.danger = true;
+    if (threats.has(u.uid) || state.telegraph?.get(u.uid)?.type === 'attack') b.danger = true;
   }
-  offscreenEl.innerHTML = '';
   for (const b of buckets.values()) {
     const el = document.createElement('div');
     el.className = 'pip' + (b.danger ? ' danger' : '');
-    el.style.left = `${b.cx}px`;
-    el.style.top = `${b.cy}px`;
-    el.style.color = b.faction === 'player' ? PAL.PLAYER
-      : b.faction === 'objective' ? PAL.OBJECTIVE_EDGE : PAL.ENEMY;
+    el.style.left = `${b.cx}px`; el.style.top = `${b.cy}px`;
+    el.style.color = b.faction === 'player' ? '#6fd0ee' : b.faction === 'objective' ? PAL.OBJECTIVE_EDGE : '#ff8a5c';
     el.textContent = String(b.n);
     offscreenEl.appendChild(el);
   }
 }
-
-function fitCanvas() {
-  const availW = stage.clientWidth - 8, availH = stage.clientHeight - 8;
-  if (!layout || availW <= 0 || availH <= 0) return;
-  let scale = Math.min(availW / layout.width, availH / layout.height);
-  // FITTING THE WHOLE BOARD AND MAKING IT LEGIBLE ARE DIFFERENT REQUESTS,
-  // and on a phone they disagree: an 11-tile grid in portrait fits at about
-  // 1.0-1.3x, which delivers a 32px tile as a 32px tile. v24 shipped that
-  // and the owner's verdict was that things were hard to see. So the fit is
-  // a FLOOR now, not a ceiling — below MIN_TILE_W the board is allowed to
-  // overflow the stage and camera.js gives it somewhere to look and a way
-  // to look elsewhere. On a desktop viewport the fit already clears the
-  // floor and nothing about this changes.
-  // MEASURED, NOT ASSUMED. Filling the leftover height was tried first and
-  // rejected on the screenshot: an isometric 11x9 board is wide and short
-  // (320x222) while a phone in portrait is tall and narrow, so zooming until
-  // the height is full crops nearly half the width — and a game whose whole
-  // contract is that you can see every enemy's plan cannot show you half the
-  // enemies. The vertical letterbox is geometry, not waste; the encounter
-  // photo shows through it.
-  scale = Math.max(scale, MIN_TILE_W / TILE_W);
-  // The player's own multiplier, on top of whatever the fit and the
-  // legibility floor between them decided. Applied BEFORE the tenths
-  // snapping below so a zoomed board is still snapped, not left on a
-  // fractional scale that resamples the art.
-  scale *= userZoom;
-  // Snapped to the nearest TENTH, not a whole step: a wide grid (backlot is
-  // 11 tiles across) is width-bound on a phone in portrait, where the fit
-  // is rarely more than ~1.0-1.3x to begin with — whole/half-integer
-  // snapping (tried first) rounded nearly all of that back down to a flat
-  // 1x, throwing away real width headroom for the sake of a crispness
-  // difference nobody would actually see at these scales. Tenths keep
-  // enough of the "multiple of a whole pixel" idea to stay reasonably
-  // crisp while using the screen — the render.js SIDE_MARGIN trim is the
-  // other half of the same fix, freeing width headroom for this to round
-  // into in the first place.
-  if (scale >= 1) scale = Math.floor(scale * 10) / 10;
-  scale = Math.max(scale, 0.5);
-  canvas.style.width = `${Math.round(layout.width * scale)}px`;
-  canvas.style.height = `${Math.round(layout.height * scale)}px`;
-  cssScale = scale;
-  fitPlate();
-  if (camera) { camera.recenter(); focusCamera(); }
-  updateOffscreen();
-}
-let cssScale = 1;
-window.addEventListener('resize', fitCanvas);
-// The stage does not only change size when the WINDOW does. The bottom bar
-// grows a row when a selected operator is carrying momentum and shrinks
-// again when it spends it, and the toast wraps to two lines on a phone —
-// each of those takes height away from #stage with no resize event to
-// notice it, leaving the board scaled for a viewport that no longer exists
-// (measured: 644px of board in a 620px stage on desktop, clipped top and
-// bottom). Observing the element itself is the only thing that catches it.
-if (typeof ResizeObserver === 'function') new ResizeObserver(() => fitCanvas()).observe(stage);
-
-// Where the camera should be looking right now, in board coordinates. One
-// function, consulted after every state change, because "somewhere to look"
-// is a property of the game state and not of whoever last called it: the
-// operator you have selected, or — during the enemy phase — whichever enemy
-// is currently acting, which is the whole answer to "I can't see who is
-// going where".
-function focusCamera(animate = true) {
-  if (!camera || !state || !layout) return;
-  const u = state.actingUid ? getUnit(state, state.actingUid)
-    : state.selected ? getUnit(state, state.selected)
-    : state.cursor ? state.cursor : null;
-  if (!u) return;
-  const p = toScreen(layout, u.x, u.y);
-  camera.centerOn(p.x, p.y - SPRITE_H / 2, animate);
-}
+if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (camera) { camera.refit(); updateOffscreen(); } }).observe(stage);
 
 function boot(seed) {
-  const encounter = DATA.encounters.find(e => e.id === SEQUENCE[seqIndex]);
-  // The scrim rides in the plate's own background stack: a gradient left on
-  // #stage would paint behind this child, not over it, and a busy photograph
-  // under the HUD text is exactly what the scrim is for.
-  const file = encounter.background ? encounter.background.split('/').pop() : null;
-  const spec = file && PLATES[file];
-  if (spec && plate) {
-    // The plate's pixel size is DECLARED, not read off a loaded Image: the
-    // placement has to be right on the first paint, and an onload that
-    // arrives a frame later would show the yard in the wrong place first.
-    plateSpec = spec;
-    // Layer 1 is a vignette that closes the plate into the stage colour.
-    // Seating the picture on the board means it no longer covers the whole
-    // viewport — a phone in portrait leaves ~40px of stage above and below —
-    // and a photograph that simply STOPS draws a hard horizontal seam. Fading
-    // it out costs nothing and is what the dark edges of these plates already
-    // do on their own.
-    setPlateImage(encounter.background);
-    // The cut plate (v45) replaces the photograph once it is ready. The
-    // photograph goes up first so the yard is never missing for a frame.
-    if (getFigureLook() !== 'painted') {
-      const want = encounter.background;
-      cutPlate(want).then(url => { if (url && plateWanted === want) setPlateImage(url); });
-    }
-  } else {
-    plateSpec = null;
-    if (plate) plate.style.backgroundImage = 'none';
-  }
+  const laid = DATA.encounters.find(e => e.id === SEQUENCE[seqIndex]), encounter = atHome() ? nightOf(laid, night) : laid;
+  seen = {}; crew.stop();
   state = createEncounterState(encounter, DATA.units, DATA.weapons, DATA.enemies, seed, DATA.hazards, DATA.trinkets);
   play.begin(encounter.id, seqIndex);
   offeredOnce.clear();
@@ -506,60 +291,46 @@ function boot(seed) {
   state.attackTiles = [];
   state.cursor = null;
   state.rewarded = false;
+  state.plan = null;
   layout = computeLayout(state.grid);
+  layout.block = encounter.id;
   // Backing store at SUPERSAMPLE x the board's logical size; fitCanvas still
   // sets the CSS size from layout.width, so the board occupies the same space
   // and only gains real pixels.
   canvas.width = layout.width * SUPERSAMPLE;
   canvas.height = layout.height * SUPERSAMPLE;
-  fitCanvas();
   if (input) input.destroy();
   if (camera) camera.destroy();
   anim.stop(); // a new encounter is a new log — drop any clip still playing from the last one
+  hud.hidden = false; menuEl.hidden = true; detailsEl.hidden = true;
+  viewLocked = viewHeld = viewFree = false; clearTimeout(nextTimer);
   camera = createCamera({
-    stage, canvas, getLayout: () => layout, getScale: () => cssScale,
-    // Pinch on touch and wheel on desktop both land here rather than in
-    // camera.js: the camera owns pan, and the zoom is a property of the
-    // FIT (fitCanvas), so the two have to stay in one place or a pinch and
-    // the +/- buttons would drift apart.
-    onZoom: mult => setZoom(userZoom * mult),
-    onView: () => updateOffscreen(),
+    stage, canvas, layout, insets, near, onView: updateOffscreen,
+    onZoom: n => { near = n; try { localStorage.setItem(NEAR_KEY, String(n)); } catch { /* private mode */ } },
   });
-  updateZoomUi();
   input = createInputHandler({
-    canvas, getState: () => state, getLayout: () => layout, onChange,
-    // A drag is a camera move, never an order. Without this, panning the
-    // board at high zoom would also walk an operator to wherever the thumb
-    // came to rest — the same class of bug as a tap handled twice.
-    consumedDrag: () => camera.consumedDrag(),
-    clearDrag: () => camera.clearDrag(),
-    getAbilities: () => DATA.abilities,
+    stage, camera, getState: () => state, getLayout: () => layout, getAbilities: () => DATA.abilities,
+    on: {
+      change: onChange, order: afterOrder, back: () => play.cancelled(), menu: () => showMenu(menuEl.hidden),
+      blocked: () => !titleEl.hidden || !resultEl.hidden || !menuEl.hidden, auto: () => autoOn || crew.driving(), crew: () => crew, hand: handGiven, mode: () => crew.cycle(),
+      device: d => { document.documentElement.dataset.device = d; labelControls(); },
+      look: held => { viewHeld = held; focusCamera(); },
+      point: t => { viewFree = false; if (!state.plan || state.plan.by === 'cursor') camera.keep(t); },
+      pan: (dx, dy) => { viewFree = true; camera.pan(dx, dy); },
+    },
   });
   resultEl.hidden = true;
   enemyPhaseRunning = false;
   lastArrivalCount = 0;
-  setToast(objectiveText(state));
+  setToast((atHome() && night > 1 ? `Night ${night}. ` : '') + objectiveText(state));
+  crew.allow(atHome()); controls.mode.hidden = !atHome(); controls.auto.hidden = atHome(); if (atHome() && autoOn) setAuto(false);
   onChange();
-  // The opening shot frames the crew, not the top-left corner of the grid —
-  // at a zoom where the board overflows, tile (0,0) is a wall and a bin.
-  // ...AND whatever the mission is about: a screenshot of the extraction map
-  // showed the pads sitting off the edge of the screen on the very frame the
-  // player is told to go and stand on them.
-  const crew = state.units.filter(u => u.faction === 'player');
-  if (!frameOpening() && crew.length) {
-    const pts = crew.map(u => ({ x: u.x, y: u.y }));
-    for (const k of state.extract) {
-      const [x, y] = k.split(',').map(Number);
-      pts.push({ x, y });
-    }
-    for (const o of state.units) if (o.faction === 'objective') pts.push({ x: o.x, y: o.y });
-    const mid = pts.reduce((a, q) => ({ x: a.x + q.x / pts.length, y: a.y + q.y / pts.length }), { x: 0, y: 0 });
-    const p = toScreen(layout, mid.x, mid.y);
-    camera.centerOn(p.x, p.y, false);
-  }
+  camera.wide(everybody(), false);
+  crew.begin();
 }
 
-function setToast(text) { toastEl.textContent = text; }
+let toastTimer = null;
+function setToast(text) { toastEl.textContent = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.textContent = ''; }, 2600); }
 
 // Stated once, in words, when the encounter opens — the topbar carries the
 // running count after that.
@@ -623,9 +394,24 @@ bindActivation(controls.mute, () => {
 });
 applyMute();
 rumble.button(controls.mute);
-bindActivation(controls.auto, () => { play.used('auto'); setAuto(!autoOn); });
+bindActivation(controls.mode, () => crew.cycle());
+bindActivation(controls.auto, () => { play.used('auto'); setAuto(!autoOn); showMenu(false); });
 
-// The target button says where the blow sends them, in two or three words.
+// ── after an order ─────────────────────────────────────────────────
+// Whoever just acted keeps the picture until the blow has landed; then, if
+// they are finished, the next one who can act steps up on their own.
+let nextTimer = null;
+function afterOrder(kind, r) {
+  viewFree = false; clearTimeout(nextTimer);
+  if (kind === 'select' || crew.driving() || !r || !r.ok || state.turn !== 'player') { focusCamera(); return; }
+  const was = state;
+  nextTimer = setTimeout(() => {
+    if (state !== was || state.turn !== 'player' || state.result || autoOn || crew.driving()) return;
+    if (!state.selected && !input.nobodyLeft()) input.cycle(1); else focusCamera();
+  }, anim.busyFor() + (kind === 'done' ? 60 : 320));
+}
+
+// Where the blow sends them, in two or three words.
 function shoveWord(f) {
   const s = f.shove;
   if (!s) return '';
@@ -677,13 +463,13 @@ function notePlay() {
   play.observe(state.log, {
     isPlayerActor: e => {
       const u = getUnit(state, e.uid || e.attackerUid);
-      return !!u && u.faction === 'player';
+      return !!u && u.faction === 'player' && !crew.driving();   // what they do by themselves is not what you did
     },
     threats: state.turn === 'player' ? incomingThreats(state) : null,
     hpOf: uid => { const u = getUnit(state, uid); return u ? u.hp : null; },
   });
   play.round(state.round);
-  if (state.turn === 'player' && !state.result) {
+  if (state.turn === 'player' && !state.result && !crew.driving()) {
     play.armed();
     watchedUid = state.selected || watchedUid;
     if (watchedUid) play.watch(incomingThreats(state), watchedUid);
@@ -704,7 +490,8 @@ function onChange() {
   anim.sync(state);
   render(canvas, state, layout, anim);
   updateHud();
-  focusCamera();
+  if (state.selected || state.turn !== 'player') focusCamera();
+  else if (state.turn === 'player' && !anim.busyFor()) focusCamera();
   // A player picking up a drop is the freshest log entry right after a
   // move that landed on one (combat.js's pickUpDropAt) — attacks/enemy
   // turns get their own toast text elsewhere, so this only fires for the
@@ -735,6 +522,7 @@ function finishEncounter(result) {
     return;
   }
   play.finish(result);
+  clearTimeout(nextTimer);
   if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
   let xpEvents = [];
   if (result === 'win' && !state.rewarded) {
@@ -797,8 +585,8 @@ function runEnemyPhase() {
     if (state.result) { enemyPhaseRunning = false; finishEncounter(state.result); return; }
     if (step && step.done) {
       enemyPhaseRunning = false; state.actingUid = null;
-      setToast('Your move.'); onChange();
-      if (autoOn) autoStep();
+      setToast(crew.mode() === 'watch' && atHome() ? '' : 'Your move.'); onChange();
+      if (autoOn) autoStep(); else crew.begin();
       return;
     }
     setTimeout(look, Math.max(ACT_MS, anim.busyFor() + 160));
@@ -807,61 +595,8 @@ function runEnemyPhase() {
 }
 
 
-// The kit of whoever is selected. Rebuilt on every state change rather than
-// toggled, because affordability moves under the player's feet — a unit that
-// has just run can pay for something it could not a moment ago, and a stale
-// button is worse than no button.
 const offeredOnce = new Set();
 function offerOnce(key) { if (!offeredOnce.has(key)) { offeredOnce.add(key); play.offered(key); } }
-
-function renderAbilities() {
-  abilitiesEl.innerHTML = '';
-  const sel = state.selected ? getUnit(state, state.selected) : null;
-  if (!sel || state.turn !== 'player' || state.result) { input && input.disarm(); return; }
-  // Reload first, and only for something that carries a magazine. It is an
-  // ability in every sense that matters here — it costs the action, it is
-  // mutually exclusive with the rest, and it is the one the board should
-  // offer loudest when the gun is dry.
-  const mag = magOf(sel.weapon);
-  if (mag != null) {
-    const full = roundsLeft(sel) >= mag;
-    const btn = document.createElement('button');
-    btn.className = 'abilityBtn reload';
-    btn.disabled = full || sel.actedAction;
-    btn.title = full ? 'Already loaded' : 'Reload — costs your action, never your move';
-    btn.innerHTML = `<span>Reload</span><span class="cost">${roundsLeft(sel)}/${mag}</span>`;
-    btn.dataset.control = 'reload';
-    offerOnce('reload');
-    bindActivation(btn, () => input.reloadSelected());
-    abilitiesEl.appendChild(btn);
-  }
-  for (const ab of abilitiesFor(sel, DATA.abilities)) {
-    const ok = canAfford(sel, ab);
-    const btn = document.createElement('button');
-    btn.className = 'abilityBtn' + (input && input.armedAbility() === ab.id ? ' armed' : '');
-    btn.disabled = !ok;
-    // The reason it is unavailable goes in the tooltip AND the toast on tap:
-    // "needs 3 momentum, has 1" is a instruction to go and run, which is the
-    // behaviour this whole economy is trying to buy.
-    // The LINE is on the button, because a skill's category is what tells the
-    // player what a build IS — two Shiv skills on one operator is a
-    // positioning crew, and that only reads if the lines are visible.
-    // A skill the weapon cannot use stays on screen and says why: GDD §5.1's
-    // payoff is a build coming alive when a weapon drops, and a skill the
-    // player never saw is a payoff they will not notice arriving.
-    const line = (DATA.lines.find(l => l.id === ab.line) || {}).name || '';
-    btn.title = ok ? `${line} — ${ab.blurb}` : `${ab.name} — ${whyNot(sel, ab)}`;
-    if (!weaponSuits(sel, ab)) btn.classList.add('inert');
-    btn.innerHTML = `<span class="nm">${ab.name}<em>${line}</em></span><span class="cost">${ab.cost}</span>`;
-    btn.dataset.control = `ability-${ab.id}`;
-    offerOnce(ab.id);
-    bindActivation(btn, () => {
-      input.armAbility(ab.id);
-    });
-    abilitiesEl.appendChild(btn);
-  }
-}
-
 
 // ── auto-battle ──────────────────────────────────────────────────────
 // A switch, not a difficulty. It plays the PLAYER side with autoplay.js's
@@ -875,9 +610,10 @@ let lastArrivalCount = 0;
 function setAuto(on) {
   autoOn = on;
   controls.auto.setAttribute('aria-pressed', on ? 'true' : 'false');
+  controls.auto.textContent = `Auto: ${on ? 'on' : 'off'}`;
   if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
   if (on) {
-    input && input.disarm();
+    input && input.drop();
     autoStep();
   } else {
     setToast('Auto off — your move.');
@@ -893,7 +629,7 @@ function autoStep() {
   const next = state.units.find(u => u.faction === 'player' && u.hp > 0 && canUnitAct(u));
   if (!next) {
     setToast('Auto — ending turn.');
-    autoTimer = setTimeout(() => { if (autoOn) input.endTurn(); }, AUTO_MS);
+    autoTimer = setTimeout(() => { if (autoOn) { endPlayerTurn(state); onChange(); } }, AUTO_MS);
     return;
   }
   state.actingUid = next.uid;
@@ -911,87 +647,99 @@ function autoStep() {
 
 const AUTO_MS = 420;
 
+// ── the glass ──────────────────────────────────────────────────────
+const SVG = (d, c) => `<svg viewBox="0 0 22 22" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const FACE = [SVG('M6.5 6.5l9 9M15.5 6.5l-9 9', '#9db8f2'), SVG('M11 5.5a5.5 5.5 0 1 0 .01 0z', '#ff8f86'), SVG('M6.2 6.2h9.6v9.6H6.2z', '#f3a6d6'), SVG('M11 5.2l6 10.4H5z', '#7fe0bd')];
+const byPad = () => document.documentElement.dataset.device === 'pad';
+const glyph = (face, key) => `<span class="glyph">${byPad() ? (typeof face === 'number' ? FACE[face] : face) : key}</span>`;
+
 function updateHud() {
-  const focused = document.activeElement?.dataset?.control;
-  $('fieldGuide').textContent = fieldGuide(state, DATA.abilities);
+  const focused = document.activeElement?.dataset?.control, mine = state.turn === 'player' && !state.result;
   updateOffscreen();
-  topbar.turn.textContent = state.turn === 'player' ? 'Your Turn' : 'Enemy Turn';
-  topbar.turn.className = state.turn === 'enemy' ? 'enemy' : '';
-  // The objective is shown, always. A survive-N goal the player cannot see is
-  // a hidden win condition in a game whose whole premise is full information —
-  // they would play to eliminate, which on these rosters is how you lose.
-  topbar.round.textContent = roundText(state);
-  controls.endTurn.disabled = state.turn !== 'player' || !!state.result;
-  controls.cancel.disabled = state.turn !== 'player' || !!state.result || !state.selected;
-
-
-  squadEl.innerHTML = '';
-  for (const u of state.units.filter(u => u.faction === 'player')) {
-    const btn = document.createElement('button');
-    btn.className = 'unitBtn' + (u.hp <= 0 ? ' dead' : '') + (state.selected === u.uid ? ' selected' : '') + (u.hp > 0 && !canUnitAct(u) ? ' done' : '');
-    btn.dataset.control = `unit-${u.uid}`;
-    btn.disabled = u.hp <= 0 || state.turn !== 'player';
-    const frac = Math.max(0, u.hp / u.maxHp);
-    const portrait = u.portrait ? `<img class="portrait" src="${u.portrait}" alt="">` : '';
-    btn.innerHTML = `${portrait}<span class="info"><span class="nm">${u.name} · Lv${u.level}</span><span class="hpTrack"><span class="hpFill" style="width:${frac * 100}%;background:${frac > 0.5 ? PAL.HP_GOOD : frac > 0.25 ? PAL.HP_MID : PAL.HP_BAD}"></span></span></span>`;
-    bindActivation(btn, () => input.selectByUid(u.uid));
-    squadEl.appendChild(btn);
-  }
-
-  renderAbilities();
-  renderTargets();
-
-  const sel = state.selected ? getUnit(state, state.selected) : null;
-  if (sel) {
-    if (sel.portrait) { selPortraitEl.src = sel.portrait; selPortraitEl.hidden = false; }
-    else selPortraitEl.hidden = true;
-    // The weapon numbers shown here are the EFFECTIVE ones (sel.weapon is the
-    // base plus trinkets — combat.js's recomputeWeapon), so a player reads the
-    // range and damage the unit will actually fire with, not the catalogue
-    // value. The trinket list is named separately so the bonus is attributable
-    // rather than an unexplained number.
-    const carried = (sel.trinkets || []).map(t => t.name).join(', ');
-    selTextEl.innerHTML = `<b>${sel.name}</b> · Lv${sel.level} (${sel.xp}/${xpToNext(sel.level)} xp) · ${sel.weapon.name} (rng ${sel.weapon.range}, dmg ${sel.weapon.damage})<br>`
-      + `move: ${sel.actedMove ? 'used' : 'ready'} · act: ${sel.actedAction ? 'used' : 'ready'}`
-      + aimText(state)
-      + ammoText(sel)
-      + momentumText(sel)
-      + canHitText(state, sel)
-      + incomingText(state, sel)
-      + forecastText(state)
-      + (carried ? `<br>carrying: ${carried}` : '');
-  } else {
-    selPortraitEl.hidden = true;
-    selTextEl.textContent = state.turn === 'player' ? 'Select an operator.' : '';
-  }
-  if (focused) {
-    const replacement = document.querySelector(`[data-control="${CSS.escape(focused)}"]`);
-    if (replacement && !replacement.disabled) replacement.focus({ preventScroll: true });
-  }
+  turnEl.textContent = mine ? 'Your turn' : 'Their turn';
+  turnEl.className = state.turn === 'enemy' ? 'enemy' : '';
+  // The objective is shown, always. A goal the player cannot see is a hidden
+  // win condition in a game whose whole premise is full information.
+  roundEl.textContent = roundText(state);
+  const left = state.units.filter(u => u.faction === 'player' && u.hp > 0 && canUnitAct(u)).length;
+  controls.endTurn.disabled = !mine || crew.driving();
+  const m = MODES.find(q => q.id === crew.mode());
+  controls.mode.className = `chip mode ${m.id}`; controls.mode.innerHTML = `<span>${byPad() ? '<span class="glyph">≡</span> ' : ''}${m.name}</span><small>${m.sub}</small>`;
+  controls.mode.setAttribute('aria-label', `${m.name}: ${m.sub}. Change who gives the orders`);
+  controls.endTurn.className = 'chip' + (mine && !left ? ' ready' : '');
+  controls.endTurn.innerHTML = `<span>${!left && mine && byPad() ? '<span class="glyph">R2</span> ' : ''}End turn</span><small>${!mine ? 'Wait' : crew.driving() ? 'They will' : left ? `${left} can still act` : 'Everybody is done'}</small>`;
+  controls.view.setAttribute('aria-pressed', String(viewLocked));
+  renderSquad(mine); renderCards(); renderStrip(mine);
+  const sel = state.selected && getUnit(state, state.selected);
+  if (!sel) detailsEl.hidden = true; else if (!detailsEl.hidden) detailsEl.innerHTML = detailText(sel);
+  if (focused) document.querySelector(`[data-control="${CSS.escape(focused)}"]:not(:disabled)`)?.focus({ preventScroll: true });
 }
 
-// These use the same decision path as a board tap, including the firing-position
-// choice. Large controls make overlapping sprites optional on a phone.
-function renderTargets() {
-  const row = $('targets'); row.replaceChildren();
-  const sel = state.selected && getUnit(state, state.selected);
-  if (!sel || state.turn !== 'player' || state.result || sel.actedAction) return;
-  const ability = DATA.abilities.find(a => a.id === state.armedAbility);
-  const self = ability && ['self', 'adjacent-all'].includes(ability.shape);
-  const ids = ability
-    ? self ? (state.abilityTiles?.length ? [sel.uid] : []) : (state.abilityTiles || []).map(t => t.uid).filter(Boolean)
-    : (state.attackTiles || []);
-  for (const uid of [...new Set(ids)]) {
-    const target = getUnit(state, uid); if (!target || target.hp <= 0) continue;
-    const btn = document.createElement('button');
-    btn.className = 'targetBtn'; btn.dataset.control = `target-${uid}`;
-    const forecast = state.forecasts?.get(uid);
-    const verb = state.aimUid === uid ? 'Confirm suggested shot' : ability ? ability.name : 'Attack';
-    btn.textContent = self ? `Use ${ability.name}` : `${verb}: ${target.name} · tile ${target.x + 1},${target.y + 1}`;
-    if (!self && forecast) btn.textContent += ` · ${Math.round(forecast.chance * 100)}% · ${forecast.shots > 1 ? `${forecast.shots} x ${forecast.damage}` : harm(forecast)} dmg${shoveWord(forecast)}`;
-    bindActivation(btn, () => input.targetByUid(uid));
-    row.appendChild(btn);
-  }
+function renderSquad(mine) {
+  // With a plan in hand the portraits already show what it would cost.
+  const after = mine && state.plan && state.plan.after, threats = after ? after.threats : mine ? incomingThreats(state) : new Map();
+  squadEl.replaceChildren(...state.units.filter(u => u.faction === 'player').map(u => {
+    const b = document.createElement('button'), up = u.hp > 0, t = up && threats.get(u.uid), frac = Math.max(0, u.hp / u.maxHp);
+    b.className = 'chip unitBtn' + (up ? '' : ' dead') + (state.selected === u.uid ? ' selected' : '') + (up && !canUnitAct(u) ? ' done' : '');
+    b.dataset.control = `unit-${u.uid}`; b.disabled = !up || !mine;
+    b.setAttribute('aria-label', `${u.name}, ${Math.max(0, u.hp)} of ${u.maxHp} health${t ? `, ${t.total} coming${t.lethal ? ', enough to put them down' : ''}` : ''}`);
+    b.innerHTML = `${headOf(u) ? `<img class="portrait" src="${headOf(u)}" alt="">` : '<span class="portrait"></span>'}<span class="nm">${u.name}</span>`
+      + `<span class="hpRow"><span class="hpTrack"><span class="hpFill" style="width:${frac * 100}%;background:${frac > 0.5 ? '#62dcae' : frac > 0.25 ? '#ffcf5a' : '#ff6a5e'}"></span></span>${Math.max(0, u.hp)}</span>`
+      + (up ? `<span class="left"><i class="dot${u.actedMove ? '' : ' go'}"></i><i class="dot${u.actedAction ? '' : ' hit'}"></i></span>` : '')
+      + (t ? `<span class="warn${t.lethal ? ' dead' : ''}">${t.lethal ? 'KO' : `-${t.total}`}</span>` : '');
+    bindActivation(b, () => { if (state.selected === u.uid) { detailsEl.hidden = !detailsEl.hidden; updateHud(); } else input.select(u.uid); });
+    return b;
+  }));
+}
+
+function renderCards() {
+  const list = input && !autoOn ? input.cards() : [];
+  cardsEl.replaceChildren(...list.map((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip card' + (c.off ? ' off' : '') + (c.on ? ' on' : '') + (c.small ? ' small' : '') + (c.inert ? ' inert' : '');
+    b.dataset.control = c.control; b.disabled = !!c.off; if (c.blurb) b.title = c.blurb;
+    if (c.id !== 'back' && c.id !== 'done') offerOnce(c.id);
+    const cost = c.cost ? `<span class="cost" aria-label="costs ${c.cost} momentum">${Array.from({ length: c.cost }, (_, k) => `<i class="${k < c.have ? 'on' : ''}"></i>`).join('')}</span>` : '';
+    b.innerHTML = `<span class="nm">${c.face == null ? '' : glyph(c.face, i + 1)}${c.name}</span><span class="sub">${c.off || c.sub}</span>${cost}`;
+    bindActivation(b, () => input.press(c.id));
+    return b;
+  }));
+}
+
+// One line: what happens, then what it costs you. Read off the plan's own dry
+// run, so it cannot disagree with the board above it.
+function renderStrip(mine) {
+  const p = mine && !autoOn && state.plan;
+  stripEl.hidden = !p;
+  $('fieldGuide').textContent = p || autoOn ? '' : crew.asking() ? 'What do you shout?' : crew.driving() ? '' : fieldGuide(state, document.documentElement.dataset.device);
+  if (!p) return;
+  const u = getUnit(state, p.uid), hp = u ? u.hp : 0, f = p.forecast, foe = getUnit(state, p.targetUid || (typeof p.target === 'string' ? p.target : null));
+  const pct = v => `${Math.round(v * 100)}%`;
+  let head = '';
+  if (p.type === 'move') head = `<b>Move ${u.name}</b>${p.after.effects.some(e => e.type === 'pickup') ? ' · picks something up' : ''}`;
+  else if (p.type === 'done') head = `<b>${u.name} is done</b> for this turn`;
+  else if (p.type === 'reload') head = '<b>Reload</b>';
+  else if (foe && f) head = `<b>${p.type === 'ability' ? DATA.abilities.find(a => a.id === p.id).name : 'Strike'} ${foe.name}</b> · ${pct(f.chance)} · ${f.lethal ? '<span class="kill">puts them down</span>' : `${f.shots > 1 ? `${f.shots} x ${f.damage}` : harm(f)} of ${foe.hp}`}${shoveWord(f)}`;
+  else head = `<b>${DATA.abilities.find(a => a.id === p.id).name}</b>`;
+  const tail = [];
+  if (f && f.cover) tail.push('-30% their cover'); if (f && f.evade > 0) tail.push(`-${pct(f.evade)} they ran`); if (f && f.bonus > 0) tail.push(`+${f.bonus} your run`);
+  if (p.choices > 1 && !p.note) tail.push('or choose another marked tile');
+  const lost = p.after ? p.after.effects.filter(e => e.uid === p.uid && e.type === 'hazard').reduce((n, e) => n + e.damage, 0) : 0;
+  const t = p.after ? p.after.threats.get(p.uid) : incomingThreats(state).get(p.uid), end = p.after && p.after.result;
+  const cost = end === 'win' ? '<span class="kill">That wins it</span>'
+    : `${lost ? `<span class="pain">Burns you for ${lost}.</span> ` : ''}${t ? `<span class="${t.lethal ? 'pain' : ''}">Then ${t.sources.map(q => q.name).join(', ')} can take ${t.total} of your ${hp - lost}${t.lethal ? ': down' : ''}</span>` : 'Then nobody can touch you'}`;
+  if (p.note) head = `<span class="why${p.note.taught ? ' taught' : ''}">${u.name}, ${p.note.why}</span> ${head}`;
+  stripText.innerHTML = `${head}<small>${[cost, ...tail].join(' · ')}</small>`;
+  confirmBtn.hidden = false;
+  const word = { move: 'Go', attack: 'Hit', ability: 'Do it', reload: 'Reload', done: 'Done' }[p.type];
+  confirmBtn.innerHTML = `${glyph('R2', '⏎')}${crew.asking() ? 'Shout it' : crew.driving() ? 'Take over' : word}`;
+}
+
+function detailText(sel) {
+  const carried = (sel.trinkets || []).map(t => t.name).join(', ');
+  return `<b>${sel.name}</b> · level ${sel.level} (${sel.xp}/${xpToNext(sel.level)})<br>${sel.weapon.name}: ${sel.weapon.damage} damage, reach ${sel.weapon.range}`
+    + ammoText(sel) + momentumText(sel) + incomingText(state, sel) + (carried ? `<br>Carrying: ${carried}` : '')
+    + ((notebook[sel.defId] || []).length ? `<br><b>Taught</b>${notebook[sel.defId].map((h, i) => `<br>${i + 1}. ${habit(h).text}`).join('')}` : '');
 }
 
 // What the run this unit is carrying is currently worth, spelled out rather
@@ -1000,35 +748,6 @@ function renderTargets() {
 // evasion goes with it; hold fire and the evasion stands through the enemy
 // phase. Silent on a unit that has not moved — a line reading "+0 / -0%" on
 // every stationary operator is noise, not information.
-// The one target the cursor is on, spelled out. The board badge gives the
-// odds; this gives the REASON — which is the difference between a number a
-// player trusts and a number they suspect. Only for the keyboard/pad cursor,
-// because a touch player has no way to point at something without acting on
-// it, and the badge already covers them.
-
-// WHAT I CAN DO RIGHT NOW, in words. Owner, 2026-09-05, asked for this
-// alongside "what is about to happen": the board already draws a forecast
-// badge over every reachable target, but reading five badges scattered
-// across an isometric grid and ranking them is work, and at any zoom deep
-// enough to be legible some of them are off screen entirely.
-//
-// state.forecasts is the same map the badges are drawn from — one source,
-// so this line and the board can never disagree — sorted best first, with a
-// kill called a kill rather than left as a number to compare against a
-// health bar somewhere else on screen.
-function canHitText(state, sel) {
-  if (sel.actedAction || !state.forecasts || !state.forecasts.size) return '';
-  const rows = [...state.forecasts.entries()]
-    .map(([uid, f]) => ({ u: state.units.find(x => x.uid === uid), f }))
-    .filter(r => r.u && r.u.hp > 0)
-    .sort((a, b) => (b.f.lethal - a.f.lethal) || (b.f.chance * harm(b.f) - a.f.chance * harm(a.f)));
-  if (!rows.length) return '';
-  const shown = rows.slice(0, 3).map(r =>
-    `${r.u.name} ${Math.round(r.f.chance * 100)}%${r.f.lethal ? ' KILL' : ` for ${harm(r.f)}`}`);
-  const more = rows.length > shown.length ? ` (+${rows.length - shown.length} more)` : '';
-  return `<br>can hit: ${shown.join(' · ')}${more}`;
-}
-
 // And what is coming back the other way, for the operator you are looking
 // at. The board carries the same total as a badge over their head; this
 // names WHO it is coming from, which is the half a badge cannot hold and
@@ -1041,35 +760,7 @@ function incomingText(state, sel) {
     .sort((a, b) => b.damage - a.damage)
     .map(sme => `${sme.name} ${Math.round(sme.chance * 100)}%/${sme.damage}`)
     .join(' · ');
-  return `<br><b>incoming ${t.total}${t.lethal ? ' — LETHAL' : ` of ${sel.hp}`}</b>: ${who}`;
-}
-
-function forecastText(state) {
-  if (!state.cursor || !state.forecasts || !state.forecasts.size) return '';
-  const at = state.units.find(u =>
-    u.hp > 0 && u.x === state.cursor.x && u.y === state.cursor.y && state.forecasts.has(u.uid));
-  if (!at) return '';
-  const f = state.forecasts.get(at.uid);
-  const why = [];
-  if (f.cover) why.push('-30% their cover');
-  if (f.evade > 0) why.push(`-${Math.round(f.evade * 100)}% they ran`);
-  if (f.bonus > 0) why.push(`+${f.bonus} your run`);
-  if (f.extra > 0) why.push(`${f.extra} of it from the shove`);
-  if (f.steps > 0) why.push(`${f.steps} tile${f.steps > 1 ? 's' : ''} to close`);
-  return `<br>vs ${at.name}: ${Math.round(f.chance * 100)}% for ${harm(f)}`
-    + (f.lethal ? ' — KILLS' : ` of ${f.targetHp}`)
-    + (why.length ? ` · ${why.join(' · ')}` : '');
-}
-
-// What aiming means, in words, while it is happening. Without this the
-// board changing under a tap reads as a glitch rather than as a question.
-function aimText(state) {
-  if (!state.aimUid || !state.aimTiles || !state.aimTiles.length) return '';
-  const foe = getUnit(state, state.aimUid);
-  const best = state.aimTiles[0];
-  return `<br>Firing on ${foe ? foe.name : 'them'}: pick a position`
-    + ` (${state.aimTiles.length} on offer, best is ${Math.round(best.forecast.chance * 100)}%)`
-    + ` — tap ${foe ? foe.name : 'them'} again to take it`;
+  return `<br><b>Coming: ${t.total}${t.lethal ? ', enough to put them down' : ` of ${sel.hp}`}</b> (${who})`;
 }
 
 // Rounds left, and what to do about it. Silent for melee, because "ammo: —"
@@ -1077,8 +768,8 @@ function aimText(state) {
 function ammoText(sel) {
   const mag = magOf(sel.weapon);
   if (mag == null) return '';
-  if (needsReload(sel)) return `<br>EMPTY — reloading costs your action, not your move`;
-  return `<br>ammo ${roundsLeft(sel)} / ${mag}`;
+  if (needsReload(sel)) return `<br>Empty: reloading costs the action, not the move`;
+  return `<br>Ammo ${roundsLeft(sel)} / ${mag}`;
 }
 
 function momentumText(sel) {
@@ -1086,7 +777,7 @@ function momentumText(sel) {
   if (!mo) return '';
   const bonus = momentumDamage(sel);
   const evade = Math.round(evasionOf(sel, { archetype: 'ranged' }) * 100);
-  return `<br>momentum ${mo} · +${bonus} dmg on your swing · -${evade}% to be shot until you use it`;
+  return `<br>Momentum ${mo}: +${bonus} on the next blow, or ${evade}% harder to shoot while it lasts`;
 }
 
 function xpSummaryText(events) {
@@ -1114,7 +805,7 @@ function renderLevelUps() {
     if (autoOn) { learnSkill(state, u.uid, offer[0], DATA.abilities); saveProgress(state); pending--; continue; }
     const block = document.createElement('div');
     block.className = 'levelUp';
-    block.innerHTML = `<h2>${u.name} · Lv${u.level} <small>— pick one${u.slots > 1 ? ` (${u.slots} to spend)` : ''}</small></h2>`;
+    block.innerHTML = `<h2>${u.name} · level ${u.level} <small>pick one${u.slots > 1 ? ` (${u.slots} to spend)` : ''}</small></h2>`;
     const row = document.createElement('div');
     row.className = 'offer';
     for (const id of offer) {
@@ -1123,7 +814,7 @@ function renderLevelUps() {
       const btn = document.createElement('button');
       btn.className = 'offerBtn' + (weaponSuits(u, ab) ? '' : ' inert');
       play.offered(`skill:${ab.id}`);
-      btn.innerHTML = `<b>${ab.name}</b><em>${line} · costs ${ab.cost}</em><span>${ab.blurb}</span>`;
+      btn.innerHTML = `<b>${ab.name}</b><em>${line}${ab.cost ? ` · ${ab.cost} momentum` : ''}</em><span>${ab.blurb}</span>`;
       bindActivation(btn, e => {
         if (learnSkill(state, u.uid, id, DATA.abilities).ok) {
           play.used(`skill:${id}`);
@@ -1280,6 +971,37 @@ async function renderReport(host) {
 
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// AFTER THE FIGHT, ONE THING THEY SAW YOU DO. Never two: a lesson is a choice,
+// not a list. Under it, everything they already know, in the order they try it.
+let lessonDone = null;
+function renderLesson() {
+  lessonEl.replaceChildren(); if (!atHome()) return;
+  const names = Object.fromEntries(state.units.filter(u => u.faction === 'player').map(u => [u.defId, u])), offer = lessonDone ? null : offerFrom(seen, notebook);
+  const add = (el, cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; el.appendChild(d); return d; };
+  const button = (el, cls, label, act, secondary) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = label; if (secondary) b.dataset.secondary = ''; bindActivation(b, act); el.appendChild(b); return b; };
+  const write = next => { notebook = next; keep(BOOK_KEY, notebook); };
+  const face = u => (headOf(u) ? `<img src="${headOf(u)}" alt="">` : '');
+  if (offer) {
+    const u = names[offer.who], h = habit(offer.id), full = (notebook[offer.who] || []).length >= MAX_HABITS;
+    const box = add(lessonEl, 'lesson', `${face(u)}<div><p>${u.name} saw you ${h.saw}${offer.times > 1 ? `, ${offer.times} times` : ''}.</p><b>${h.text}</b>${full ? `<small>Their page is full. This goes on top and the last line goes: ${habit(notebook[offer.who][MAX_HABITS - 1]).text}</small>` : ''}</div>`);
+    const row = add(box, 'row', '');
+    button(row, 'bigBtn', `Teach ${u.name}`, () => { write(teach(notebook, offer.who, offer.id)); lessonDone = { ...offer, taught: true }; play.used(`teach:${offer.id}`); renderLesson(); resultAgain.focus(); });
+    button(row, 'bigBtn plain', 'Not now', () => { lessonDone = offer; renderLesson(); resultAgain.focus(); });
+  } else if (!lessonDone && crew.mode() !== 'play' && !Object.keys(seen).length) add(lessonEl, 'nothing', 'They did this one themselves. They only learn from what you do by hand.');
+  const known = Object.values(names).filter(u => (notebook[u.defId] || []).length);
+  if (!known.length) return;
+  const book = add(lessonEl, 'book', '<h2>What they know</h2>');
+  for (const u of known) {
+    const who = u.defId, page = add(book, 'page', `${face(u)}<b>${u.name}</b>`), list = document.createElement('ol'); page.appendChild(list);
+    notebook[who].forEach((id, i) => {
+      const li = document.createElement('li'); li.innerHTML = `<span>${habit(id).text}</span>`; if (lessonDone && lessonDone.taught && lessonDone.who === who && lessonDone.id === id) li.className = 'new';
+      if (i) button(li, 'mini', 'Sooner', () => { const p = [...notebook[who]]; [p[i - 1], p[i]] = [p[i], p[i - 1]]; write({ ...notebook, [who]: p }); renderLesson(); }, true);
+      button(li, 'mini', 'Forget', () => { write(forget(notebook, who, id)); renderLesson(); }, true);
+      list.appendChild(li);
+    });
+  }
+}
+
 const blocksLeft = n => `Quiet for now. ${n === 1 ? 'One more block' : `${n} more blocks`} to go.`;
 
 function showResult(result, xpEvents = []) {
@@ -1309,7 +1031,16 @@ function showResult(result, xpEvents = []) {
     resultBody.textContent = 'Three operators, one block. Not this time.';
     resultAgain.textContent = 'Run It Back';
   }
-  renderLevelUps();
+  resultRepeat.hidden = true; lessonDone = null;
+  if (atHome()) {
+    if (result === 'win') {
+      if (night < LAST_NIGHT) keep(NIGHT_KEY, Math.max(farthest(), night + 1));
+      if (night < LAST_NIGHT) { resultRepeat.hidden = false; resultRepeat.textContent = `Stay for night ${night + 1}`; resultRepeat.dataset.night = night + 1; }
+      resultBody.textContent = (night < LAST_NIGHT ? `Move on, or stay: they come back with more people. Your crew starts fresh and keeps what you taught them.` : 'Every night there is. Nobody is coming for the Yard any more.') + (xpLine ? ` (${xpLine})` : '');
+      if (night > 1) resultTitle.textContent = `NIGHT ${night} HELD`;
+    } else if (night > 1) { resultBody.textContent = `They took the Yard on night ${night}.`; resultAgain.textContent = `Night ${night} again`; }
+  }
+  renderLevelUps(); renderLesson();
   // Async and deliberately not awaited: the result screen must be up before the
   // store answers, and the card appearing a tick later is invisible next to a
   // result screen that waited for a dynamic import to resolve.
@@ -1321,9 +1052,17 @@ bindActivation(titleStart, e => {
   if (titleStart.disabled) return;
   audio.unlock(); // a browser only allows a context to start from a gesture
   applyMute();
-  titleEl.hidden = true;
+  titleEl.hidden = true; $('titleArt').width = 0; night = 1;
   boot(Date.now());
 });
+bindActivation(titleNight, () => {
+  if (titleStart.disabled) return;
+  audio.unlock(); applyMute();
+  titleEl.hidden = true; $('titleArt').width = 0; night = farthest();
+  boot(Date.now());
+});
+// The same block with more against you: nobody keeps a level, everybody keeps a habit.
+bindActivation(resultRepeat, () => { night = Number(resultRepeat.dataset.night); crewProgress = {}; boot(Date.now()); });
 bindActivation(resultAgain, e => {
   e.preventDefault();
   if (resultAgain.disabled) return;
@@ -1334,17 +1073,36 @@ bindActivation(resultAgain, e => {
   const advancing = state.result === 'win' && seqIndex < SEQUENCE.length - 1;
   seqIndex = advancing ? seqIndex + 1 : 0;
   if (!advancing) crewProgress = {};
+  if (advancing) night = 1;
   boot(Date.now());
 });
-bindActivation(controls.endTurn, e => { e.preventDefault(); input && input.endTurn(); });
-// false: a mouse/touch player tapping Cancel never asked for the keyboard/
-// pad reticle to appear — see the comment on cancelSelection in input.js.
-bindActivation(controls.cancel, e => { e.preventDefault(); play.cancelled(); input && input.cancelSelection(false); });
+bindActivation(controls.endTurn, () => input && input.endTurn());
+bindActivation(confirmBtn, () => input && input.confirm());
+bindActivation(controls.view, () => { play.used('fit'); viewLocked = !viewLocked; viewFree = false; focusCamera(); updateHud(); });
+bindActivation(controls.menu, () => showMenu(true));
+function showMenu(open) {
+  if (!state || !resultEl.hidden || !titleEl.hidden) return;
+  menuEl.hidden = !open; labelControls();
+  $('menuEnd').disabled = state.turn !== 'player' || !!state.result;
+  if (open) $('menuResume').focus(); else document.activeElement?.blur?.();
+}
+bindActivation($('menuResume'), () => showMenu(false));
+bindActivation($('menuEnd'), () => { showMenu(false); input && input.endTurn(); });
+bindActivation($('menuRestart'), () => { if (autoOn) setAuto(false); boot(Date.now()); });
+const CONTROLS = {
+  pad: [['Left stick', 'Point'], ['R2', 'Do what is shown'], ['✕ □ △', 'Strike and skills, again for the next target'], ['○', 'Back, or finish with them'], ['L1 R1', 'Change person'], ['L2 held', 'See everybody'], ['Right stick', 'Look around'], ['Create', 'Play, Call or Watch'], ['Options', 'This menu']],
+  keys: [['Arrows', 'Point'], ['Enter', 'Do what is shown'], ['1 to 5', 'The cards'], ['Tab', 'Change person'], ['Shift held', 'See everybody'], ['R', 'Reload'], ['E', 'End turn'], ['C', 'Play, Call or Watch'], ['Esc', 'Back, then this menu']],
+  touch: [['Tap', 'Shows what would happen'], ['Tap again', 'Does it'], ['Drag', 'Look around'], ['Pinch', 'Closer or wider'], ['A portrait, twice', 'Their details']],
+};
+CONTROLS.mouse = [['Point', 'Shows what would happen'], ['Click', 'Does it'], ['Right click', 'Back'], ['Drag', 'Look around'], ['Wheel', 'Closer or wider'], ['A portrait, twice', 'Their details']];
+function labelControls() {
+  $('controls').innerHTML = (CONTROLS[document.documentElement.dataset.device] || CONTROLS.touch).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+}
 
 // The board reader starts after boot. Menus need their own path so a pad-only
 // player can start, choose a skill, continue and retry without reaching for a mouse.
 function menuButtons() {
-  const menu = !titleEl.hidden ? titleEl : !resultEl.hidden ? resultEl : null;
+  const menu = !titleEl.hidden ? titleEl : !resultEl.hidden ? resultEl : !menuEl.hidden ? menuEl : null;
   if (!menu) return [];
   // A BUTTON INSIDE A CLOSED PANEL IS NOT ON THE MENU. `:not(:disabled)` says
   // nothing about whether a control is on screen, so the session card's Copy
@@ -1368,10 +1126,12 @@ watchPad({
   dir(dx, dy) {
     if (!dx && !dy) return;
     const buttons = menuButtons(); if (!buttons.length) return;
+    document.documentElement.dataset.device = 'pad';
     const i = buttons.indexOf(document.activeElement);
     buttons[(i + (dx || dy) + buttons.length) % buttons.length].focus();
   },
   press(i) {
+    if (i === 1 && !menuEl.hidden) { showMenu(false); return; }
     if (i !== 0) return;
     const buttons = menuButtons(); if (!buttons.length) return;
     const button = buttons.includes(document.activeElement) ? document.activeElement : buttons[0];
@@ -1383,15 +1143,6 @@ watchPad({
 // state for inspection, the commands a click ultimately calls, and boot()
 // to start a fresh encounter without going through the title screen.
 window.__turf = {
-  // The figures' look, for the comparison and the gate: `__turf.figures('painted')`.
-  figures: v => {
-    if (v !== undefined) {
-      setFigureLook(v);
-      try { localStorage.setItem('turf.figures.v46', getFigureLook()); } catch {}
-      if (state && layout) render(canvas, state, layout, anim);
-    }
-    return getFigureLook();
-  },
   state: () => state,
   // WHAT A PERSON DID. `__turf.play.report()` folds this session together with
   // everything the site's shared local log has kept for this cabinet, and
@@ -1418,19 +1169,23 @@ window.__turf = {
   // and photographed instead of caught mid-clip by a screenshot that happened
   // to land on the right millisecond.
   repaint: () => { if (state && layout) render(canvas, state, layout, anim); },
+  crew, notebook: () => notebook, seen: () => seen, night: () => night,
+  teach: (who, id) => { notebook = teach(notebook, who, id); keep(BOOK_KEY, notebook); },
   boot,
-  select: uid => input && input.selectByUid(uid),
+  select: uid => input && input.select(uid),
   move: (uid, x, y) => { const r = moveUnit(state, uid, x, y); onChange(); return r; },
   attack: (uid, targetUid) => { const r = orderAttack(state, uid, targetUid); onChange(); return r; },
   // The ability flow, for the console and the smoke gate: arm() puts the
   // board in ability mode exactly as the button does, ability() resolves one
   // without going through a tap.
-  arm: id => input && input.armAbility(id),
+  arm: id => input && input.press(id),
+  plan: () => state && state.plan,
   // Tap a TILE, through the real input path. Takes grid coordinates and
   // converts, so a caller never deals in pixels.
+  at: (gx, gy) => { const p = toScreen(layout, gx, gy); return camera.toStage(p.x, p.y); },
   tap: (gx, gy) => {
     const p = toScreen(layout, gx, gy);
-    input.tapBoard(p.x, p.y - 4);
+    input.tapBoard(p.x, p.y);
   },
   ability: (uid, id, target) => {
     const r = useAbility(state, uid, id, target, DATA.abilities);
@@ -1454,27 +1209,25 @@ window.__turf = {
 };
 
 if (verEl) verEl.textContent = VERSION;
-// The look switch on the title. Relabels itself, persists, and repaints; the
-// plate follows on the next boot (it is cut once per encounter).
-const lookToggle = $('lookToggle');
-function labelLook() {
-  if (!lookToggle) return;
-  const name = { moving: 'animated', mst: 'still', painted: 'painted' }[getFigureLook()];
-  lookToggle.innerHTML = `Look: <b>${name}</b> · tap to compare`;
-}
-if (lookToggle) {
-  labelLook();
-  bindActivation(lookToggle, e => {
-    e.preventDefault();
-    window.__turf.figures(FIGURE_LOOKS[(FIGURE_LOOKS.indexOf(getFigureLook()) + 1) % FIGURE_LOOKS.length]);
-    labelLook();
-  });
+if (farthest() > 1) { titleNight.hidden = false; titleNight.textContent = `The Yard, night ${farthest()}`; }
+// The title is the fight behind it, standing still: the first block of the run,
+// drawn by the board's own renderer with nobody's health over their head.
+function paintTitle() {
+  const enc = DATA.encounters.find(e => e.id === SEQUENCE[seqIndex]), art = $('titleArt');
+  const s = createEncounterState(enc, DATA.units, DATA.weapons, DATA.enemies, 7, DATA.hazards, DATA.trinkets);
+  s.telegraph = new Map(); s.forecasts = new Map(); s.moveTiles = new Map(); s.attackTiles = []; s.units.forEach(u => { u.bare = true; });
+  const l = computeLayout(s.grid); l.block = enc.id;
+  art.width = l.width * SUPERSAMPLE; art.height = l.height * SUPERSAMPLE; art.style.aspectRatio = `${l.width} / ${l.height}`;
+  render(art, s, l);
+  // Shown once it is all there: placeholders are for a fight, not for a cover.
+  const wait = setInterval(() => { if (!picturesIn()) return; clearInterval(wait); if (!titleEl.hidden) { render(art, s, l); art.style.opacity = 1; } }, 60);
 }
 
 loadData().then(data => {
   DATA = data;
   titleStart.disabled = false;
   titleStart.textContent = 'Start';
+  paintTitle();
   // The title screen is the ONLY place a quit can be read: a closed tab files
   // its record on the way out, and by the next visit there is no result screen
   // left to put it on.
@@ -1484,23 +1237,10 @@ loadData().then(data => {
   console.error('TURF: failed to load data', err);
 });
 
-// The buttons are the discoverable path — a pinch is invisible and a wheel
-// does not exist on a phone — and they carry the current percentage so the
-// setting is legible rather than a pair of unlabelled arrows.
-if (zoomIn) bindActivation(zoomIn, () => setZoom(userZoom * 1.2, true));
-if (zoomFit) bindActivation(zoomFit, () => { play.used('fit'); setZoom(fitZoom(), true); });
-
 // Leaving with an encounter still open is not a loss, it is a STOP, and the
 // difference is the whole point of recording it. pagehide rather than
 // beforeunload because a phone backgrounds a tab instead of closing it.
 addEventListener('pagehide', () => { if (play.live) play.abandon('pagehide'); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden' && play.live) play.abandon('hidden');
-});
-if (zoomOut) bindActivation(zoomOut, () => setZoom(userZoom / 1.2, true));
-window.addEventListener('keydown', e => {
-  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
-  if (e.key === '+' || e.key === '=') { setZoom(userZoom * 1.2, true); e.preventDefault(); }
-  else if (e.key === '-' || e.key === '_') { setZoom(userZoom / 1.2, true); e.preventDefault(); }
-  else if (e.key === '0') { setZoom(ZOOM_DEFAULT, true); e.preventDefault(); }
 });

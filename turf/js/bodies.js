@@ -9,6 +9,10 @@
 // four directions. Nobody ever looks flat left or right.
 
 export const CELL_W = 128, CELL_H = 104;
+// Sheet pixels to one of those units. The people are ~276 pixels tall in their
+// own drawings; this keeps 232 of them (v50). It was 1, which kept 58.
+export const FINE = 4;
+export const sheetSrc = id => `art-src/sprites/bodies/${id}.webp`;
 // Who has a drawn sheet, by unit or enemy id. Everyone else keeps one plate.
 export const BODY_SHEETS = new Set([
   'cleaver', 'denny', 'deuce', 'grunt_alfie', 'grunt_barfly', 'grunt_beard', 'grunt_chain',
@@ -16,6 +20,25 @@ export const BODY_SHEETS = new Set([
   'grunt_smoke', 'grunt_spike', 'grunt_tanner', 'grunt_track', 'gunner', 'knuckle', 'leopard',
   'otter', 'reed', 'rook', 'sledge', 'vex',
 ]);
+// The six stock fighters were one man with six weapons. They wear people who are
+// drawn, matched by what they carry. Looks only: names, stats and rules stay.
+export const STAND_INS = {
+  blade: ['otter'], niner: ['deuce'], wrench: ['rook'],
+  grunt_blunt: ['grunt_duffy', 'grunt_ragged', 'knuckle'], grunt_handgun: ['grunt_track', 'denny', 'gunner'],
+  grunt_shotgun: ['gunner', 'grunt_tanner', 'grunt_sable', 'denny'],
+};
+/** Who looks like whom in one fight: uid -> sheet, nobody twice while there is a choice. */
+export function castBodies(units, encounter = {}, cast = new Map()) {
+  const own = [...(encounter.playerSpawns || []).map(s => s.unit), ...(encounter.enemySpawns || []).map(s => s.enemy), ...(encounter.reinforcements || []).map(s => s.enemy)];
+  const taken = new Set([...own, ...cast.values()]);
+  for (const u of units) {
+    if (cast.has(u.uid)) continue;
+    const pool = STAND_INS[u.defId];
+    const body = BODY_SHEETS.has(u.defId) ? u.defId : pool && (pool.find(b => !taken.has(b)) || pool[0]);
+    if (body) { cast.set(u.uid, body); taken.add(body); }
+  }
+  return cast;
+}
 // Where the feet stand inside a cell, and how tall a standing fighter is.
 export const FOOT_X = 64, FOOT_Y = 84, STAND = 58;
 
@@ -30,7 +53,7 @@ const f = (d, ms, more) => ({ d: NAMES.indexOf(d), ms, ...more });
 // drawings, two facings mirrored cover the four tile directions) and METAL SLUG
 // TACTICS for a blow (hold the wind-up, land it in one drawing, take your time
 // coming out). The hold is what makes it read: a swing with no wait before it
-// is only a blur. `low` drops the body one pixel onto its legs, so a sprite
+// is only a blur. `low` drops the body a hair onto its legs, so a sprite
 // breathes without a second drawing.
 export const CLIPS = {
   idle: [f('idle', 520), f('idle', 440, { low: 1 })],

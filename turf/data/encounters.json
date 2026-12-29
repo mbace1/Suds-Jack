@@ -4,7 +4,6 @@
     {
       "id": "backlot",
       "name": "The Backlot",
-      "background": "art-src/backgrounds/courtyard.jpg",
       "grid": {
         "cols": 13,
         "rows": 9
@@ -157,7 +156,6 @@
     {
       "id": "loading-dock",
       "name": "The Loading Dock",
-      "background": "art-src/backgrounds/schoolyard.jpg",
       "grid": {
         "cols": 11,
         "rows": 10
@@ -293,7 +291,6 @@
       "id": "warehouse",
       "name": "The Warehouse",
       "_comment": "2026-08-31 roster expansion: same proven grid+cover as backlot, new squad/crew to actually exercise the wider roster in a real playable fight.",
-      "background": "art-src/backgrounds/courtyard.jpg",
       "grid": {
         "cols": 13,
         "rows": 9
@@ -437,7 +434,6 @@
       "id": "underpass",
       "name": "The Underpass",
       "_comment": "2026-08-31 roster expansion: same proven grid+cover as loading-dock, gunner+leopard's first real encounter.",
-      "background": "art-src/backgrounds/courtyard.jpg",
       "grid": {
         "cols": 11,
         "rows": 10
@@ -578,7 +574,6 @@
       "id": "the-yard",
       "name": "The Yard",
       "_comment": "2026-08-31 second roster batch (casting-sheet-3): same proven grid+cover as backlot, Reed/Vex/Knuckle's first real encounter.",
-      "background": "art-src/backgrounds/schoolyard.jpg",
       "grid": {
         "cols": 13,
         "rows": 9
@@ -725,7 +720,6 @@
     {
       "id": "the-crossing",
       "name": "The Crossing",
-      "background": "art-src/backgrounds/schoolyard.jpg",
       "grid": {
         "cols": 13,
         "rows": 9
@@ -859,7 +853,6 @@
     {
       "id": "the-depot",
       "name": "The Depot",
-      "background": "art-src/backgrounds/courtyard.jpg",
       "grid": {
         "cols": 13,
         "rows": 9

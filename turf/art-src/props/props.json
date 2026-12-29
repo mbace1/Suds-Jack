@@ -19,6 +19,7 @@
       "heightM": 1.35,
       "footprintTiles": 2,
       "cover": "full",
+      "setAside": "reads as a dark tangle at board size; wants a new drawing",
       "solid": true
     },
     "noticeboard": {
