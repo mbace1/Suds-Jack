@@ -13,8 +13,8 @@
 // wind back, then strike — because that read is already learned.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=106';
-import { craftMat, craftBox, snugBox } from './craft.js?v=106';
+import { PAL, mix } from './palette.js?v=110';
+import { craftMat, craftBox, snugBox } from './craft.js?v=110';
 
 export function buildCraneModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -258,7 +258,7 @@ export class Crane {
     this.group.rotation.y = this.turn;
 
     const cur = n.boom.rotation.z;
-    this.boomV += ((this.boomTarget - cur) * 20 - this.boomV * 7) * dt;
+    this.boomV += ((this.boomTarget + (this.nod || 0) - cur) * 20 - this.boomV * 7) * dt;
     n.boom.rotation.z = cur + this.boomV * dt;
 
     // the arc: wind back slow, come through fast, settle

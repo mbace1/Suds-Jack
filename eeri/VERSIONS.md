@@ -1,10 +1,53 @@
 # EERI — versions
 
-## v22.2 — 2026-12-29
+## v22.5 — The band
 
-**A switch for the rumble**
+- **The game has music.** A tune for every world and one for the title, played by a real upright piano, plucked bass, clarinet, fiddle and brass. All the tunes are our own.
+- **The music listens.** He gets into a machine: tuba, tambourine and brass join in. A robot is near: the tune drops back and plucked strings go on tiptoe. He stands about: the tune sits down and the band plays on. Indoors, in a pipe or on the other side of the set it comes through the wall.
+- **Every level has its own arrangement** of its world's tune: somebody else plays the melody, a little slower or a little higher.
+- **The band stands up** when he raises the flag.
+- **Every noise is new.** Wood, drums, a xylophone and a cowbell instead of beeps. Bolts climb the scale of the tune that is playing. Every animal is somebody in the orchestra. Boots on the boards, and a motor that is only there while he drives. No whistling.
+- **Two switches in the menu**, MUSIC and SOUNDS, and it remembers them.
+- **The level editor opens again.** The wind (22.2) had shut it: `js/air.js` is the half of it the editor may read.
+- **A lost puppy far behind** is home as soon as the others are.
+- Tests: `test/sound.cjs`. Recordings are allowed in `assets/audio` now (the owner's decision); where they come from is in its README.
 
-The nudges a controller already gave can be turned off: a line in the menu, there when a pad is, in all three languages. It is the same switch the rest of the arcade uses (`arcadeRumble`). Nothing in the levels or the spec moved.
+## v22.4 — Twice as far
+
+- **World 1 is twice as long.** Every level has a second half, with **a machine of its own**.
+- **1-1:** a row of boards as tall as a door, then a roller. He flattens the sheet and drives into the next row with all of it. Three bounces over steel, the big drum again, and a longer floor that falls away.
+- **1-2:** a hoist up to boards that give way, a lift truck up a wall too tall to climb, two decks up and a wire down to the marble run.
+- **1-3:** after the mountain there is no road. The crane truck lays one, and he drives out on it. Then up the steel, and down the last mountain.
+- **240 bolts** in a long level, five flags or so to start again from, and something golden in each half.
+- **Only the machine he is near listens.** The other one sleeps, or waits where he left it.
+- The painted hills, houses and clouds go on for as long as the level does.
+- Tests: `test/long.cjs`, and the rules for two halves in `test/rooms.mjs`.
+
+## v22.3 — Faces, moods and a marble run
+
+- **Eeri and Ade have living faces.** They look at things, blink, grin when they run, screw their eyes up at a knock, go wide-eyed at a bang, yawn, and sleep with their eyes shut. Seventeen faces, drawn on the same two children, one easing into the next.
+- **They notice each other.** Side by side with nothing to do, they high five. One finds a golden bolt and the other cheers. One is knocked over and the other's hands go to their face. It never takes the controls from anybody.
+- **They have their own ways of waiting.** Eeri is a digger, done with one arm. Ade dances. When they stand still the camera comes in slowly to see it, and is back out as soon as anybody goes anywhere.
+- **Machines have moods.** They wake with a stretch, say hello, lean toward him, rock back when they set off and dip when they stop, jump when a ball hits them, are pleased when a job is done and droop when it is not going well.
+- **A giant marble run in every world.** Jump on the button and the marble plays its way down the stairs. It waits for him at each step: the seesaw throws it round the loop, and three jumps wind up the box. Who comes out is different in every world. He can also just walk past.
+- **Buttons are easier to land on**: coming down near one is coming down on it.
+
+## v22.2 — The set comes alive
+
+- **Wind.** Every few seconds a gust comes in from the left and goes out at the right, with a few leaves
+  or scraps of paper on it. Trees, bushes, reeds and grass bend as it passes, one after another, and
+  their shadows with them. Plants beside the path lean the way he runs. Walls, pipes and girders stay firm.
+- **Something works behind him in every level**, on ground of its own: a pump house with turning gears, a
+  water tower whose dial climbs until it lets go, a fish tank, a crane setting down a box, stones going
+  up a belt into a silo, a site cabin with somebody in the windows, a weathercock with chimes, two buckets on
+  a rope with an animal in each.
+- **They know he is there.** They go faster as he passes, the fish swim over to him, somebody looks out.
+  The ball or a horn sets the whole thing off.
+- **Somebody sits behind the front hills**, on a stick. They look over the top as he comes by, and
+  hop when he hops. They never follow him and never come as high as the path.
+- What hangs on cords has weight now: it swings in the wind and when he runs under it.
+- Shadows are a little darker, and the new things are dark where they touch the table.
+- With "reduce motion" on, all of it stands still.
 
 ## v22.1 — The craft box gang
 

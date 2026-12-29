@@ -10,9 +10,9 @@
 // The poll only ever acts on EDGES of its own previous state, so a pad
 // being idle never clobbers a key being held, and the three paths coexist.
 
-import { BACK } from './back.js?v=106';
-import { art } from './glyphs.js?v=106';
-import { t } from './lang.js?v=107';
+import { BACK } from './back.js?v=110';
+import { art } from './glyphs.js?v=110';
+import { t } from './lang.js?v=110';
 
 // which string names each control, for the accessible name on its button
 const CTL_KEY = {
@@ -36,10 +36,6 @@ const DEAD = 0.4;   // generous: a six-year-old rests a thumb on the stick
 
 /** Every controller that is there, in order: the first is Eeri's, the second is Ade's (js/mate.js) */
 export const pads = () => [...(navigator.getGamepads?.() || [])].filter((p) => p && p.connected);
-
-// the arcade's one off switch for rumble (hub/rumble.js keeps it in the same place); on until somebody says no
-export const rumbleOn = () => { try { return localStorage.getItem('arcadeRumble') !== 'off'; } catch { return true; } };
-export const setRumble = (on) => { try { localStorage.setItem('arcadeRumble', on ? 'on' : 'off'); } catch { /* kept nowhere */ } };
 
 /** One controller, and nothing else: what a second child has in her hands */
 export class PadInput {
@@ -82,7 +78,7 @@ export class PadInput {
 
   /** A nudge in the hands, where the pad can. Never the reason anything fails. */
   rumble(k = 0.5, ms = 90) {
-    if (!this.padSeen || !rumbleOn()) return;
+    if (!this.padSeen) return;
     try { this.gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, k), weakMagnitude: Math.min(1, k * 0.7) })?.catch?.(() => {}); } catch { /* this one cannot */ }
   }
 

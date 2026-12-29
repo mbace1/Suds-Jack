@@ -2,13 +2,14 @@
 // 2026-12-27: "the yard is just girders and construction equipment"). A bright morning,
 // light grey concrete, blue steel, yellow machines. World 1 goes down, this one goes up.
 // It is the last stop on the line, and the game ends on its roof.
-import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp } from './parts.js?v=106';
-import { hill, boltHill } from './land-parts.js?v=106';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=106';
-import { rest } from './rest-parts.js?v=106';
-import { cart } from './cart-parts.js?v=106';
-import { zip, boltZip } from './zip-parts.js?v=106';
-import { road, bridge, house } from './site-parts.js?v=106';
+import { marble } from './marble-parts.js?v=110';
+import { GROUND, ground, startAt, boltRun, boltCol, boltArc, crates, dominoes, flagAt, exitAt, shot, golden, checkpoint, machine, blueprint, ledge, ladder, loose, robot, belt, pit, hoist, tarp } from './parts.js?v=110';
+import { hill, boltHill } from './land-parts.js?v=110';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=110';
+import { rest } from './rest-parts.js?v=110';
+import { cart } from './cart-parts.js?v=110';
+import { zip, boltZip } from './zip-parts.js?v=110';
+import { road, bridge, house } from './site-parts.js?v=110';
 
 const SAND = [[6.5, 0], [9.5, 1.9], [12.8, 0]];
 const HEAP = [[14, 0], [20, 3.2], [24, 1.6], [29, 3.6], [35, 0]];
@@ -16,7 +17,7 @@ export const WORLD6_ROOMS = [
   {
     name: 'LEVEL 16 — THE YARD',
     idea: 'pour the road, and leave your footprints in it',
-    w: 190,
+    w: 222,
     parts: [
       ground(), startAt(4.5),
 
@@ -38,13 +39,15 @@ export const WORLD6_ROOMS = [
       ledge(148, 150, 11), golden(8, [164]),
       zip(150.4, 12, 175, GROUND), boltZip(150.4, 12, 175, GROUND, 155, 171, 2),
       dominoes(158, 7), boltRun(5, 152, 170), boltRun(6, 161, 164),
-      flagAt(180),
+
+      // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
+      ...marble(182, 'paint'),
+      flagAt(211),
 
       shot(4, 46, { z: 40, y: 3.8, lead: 3 }),
       shot(46, 63, { z: 40, y: 4.4, lead: 3 }),
       shot(63, 103, { z: 41, y: 3.8, lead: 4, minW: 14 }),
       shot(128, 178, { z: 41, y: 4.6, lead: 3, minW: 13 }),
-      shot(178, 190, { z: 40, y: 3.8, lead: 3 }),
     ],
   },
   {

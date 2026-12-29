@@ -3,15 +3,16 @@
 // One idea: THE ANIMALS ARE THE LEVEL. A sheep throws you into the hayloft, two bales
 // fill a hole, three piglets follow you home, and the last crossing is over the backs
 // of sheep nobody could see for mud.
-import { seesaw, balloon, boltSky } from './fair-parts.js?v=106';
-import { hill, boltHill, indoors } from './land-parts.js?v=106';
-import { pile, snapper, puffer, thrower } from './foe-parts.js?v=106';
-import { cart } from './cart-parts.js?v=106';
-import { rest, athome } from './rest-parts.js?v=106';
-import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit, hoist } from './parts.js?v=106';
-import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=106';
-import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=106';
-import { hay, swing, well, prop } from './works-parts.js?v=106';
+import { marble } from './marble-parts.js?v=110';
+import { seesaw, balloon, boltSky } from './fair-parts.js?v=110';
+import { hill, boltHill, indoors } from './land-parts.js?v=110';
+import { pile, snapper, puffer, thrower } from './foe-parts.js?v=110';
+import { cart } from './cart-parts.js?v=110';
+import { rest, athome } from './rest-parts.js?v=110';
+import { ground, ledge, machine, bank, robot, roller, hopper, bucketBot, startAt, exitAt, shot, checkpoint, flagAt, golden, blueprint, boltRun, boltArc, boltCol, ladder, GROUND, dominoes, crates, pit, hoist } from './parts.js?v=110';
+import { horse, dog, rooster, herd, stack, mill } from './yard-parts.js?v=110';
+import { sheep, hens, piglets, bales, harvest, wheat } from './farm-parts.js?v=110';
+import { hay, swing, well, prop } from './works-parts.js?v=110';
 
 const GARDEN = [[80, 5], [82, 5], [90, 0]];
 const RISE = [[41, 0], [46, 2.6], [49, 1.6], [53, 3.2], [58, 0]];
@@ -27,7 +28,7 @@ export const WORLD5_ROOMS = [
   {
     name: 'LEVEL 13 — THE FARM',
     idea: 'the animals are the level',
-    w: 212,
+    w: 244,
     parts: [
       ground(), startAt(4.5),
 
@@ -71,7 +72,10 @@ export const WORLD5_ROOMS = [
       hay(177.5), boltCol(177, 6, 11), golden(12, [177]),
       swing(185), boltArc(6, 185, 190, 1), boltRun(5, 192, 194),
       crates(198, 4), boltRun(5, 196, 199), prop(202.2, 'crateRed', 1.05), prop(203.6, 'crateGreen', 1.05),
-      flagAt(205.5),
+
+      // ── THE MARBLE RUN ── he sets it off, and somebody comes out of the box (js/marble-parts.js)
+      ...marble(208.5, 'rooster'),
+      flagAt(237),
 
       shot(4, 20, { z: 39, y: 3.6, lead: 3 }),
       shot(20, 40, { z: 41, y: 5, lead: 2, minW: 12 }),

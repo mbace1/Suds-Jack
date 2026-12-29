@@ -23,22 +23,22 @@
 //      crosses the far road, slow enough never to pull the eye.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=106';
+import { PAL, LAYER_Z, LAYER_TINT, mix } from './palette.js?v=110';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js?v=1';
-import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=106';
-import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=106';
-import { buildSetBuilders, disposeSet } from './setpieces.js?v=106';
-import { getLayerTexture } from './assets.js?v=106';
-import { buildGroundworksDressing } from './world1-dressing.js?v=106';
-import { buildPipeworksDressing } from './world2-dressing.js?v=106';
-import { craftMat, craftBox } from './craft.js?v=106';
-import { placeScenery } from './scenery.js?v=106';
-import { Street, crowded } from './street.js?v=106';
-import { buildArtBuilders, disposeArt } from './artprops.js?v=106';
-import { applyMood, buildLamp, flicker } from './light.js?v=106';
-import { hangings } from './paper.js?v=106';
-import { AHEAD, frontRow, overhead } from './front.js?v=106';
-import { stepBack } from './quiet.js?v=106';
+import { Distance, FOLLOW, LANES, paperRow, trim } from './distance.js?v=110';
+import { paperLane, daySky, strikeSet, dropCatcher } from './stage.js?v=110';
+import { buildSetBuilders, disposeSet } from './setpieces.js?v=110';
+import { getLayerTexture } from './assets.js?v=110';
+import { buildGroundworksDressing } from './world1-dressing.js?v=110';
+import { buildPipeworksDressing } from './world2-dressing.js?v=110';
+import { craftMat, craftBox } from './craft.js?v=110';
+import { placeScenery } from './scenery.js?v=110';
+import { Street, crowded } from './street.js?v=110';
+import { buildArtBuilders, disposeArt } from './artprops.js?v=110';
+import { applyMood, buildLamp, flicker } from './light.js?v=110';
+import { hangings } from './paper.js?v=110';
+import { AHEAD, frontRow, overhead } from './front.js?v=110';
+import { stepBack } from './quiet.js?v=110';
 
 // CANVAS PIXELS PER WORLD UNIT — no longer one number (v15.23).
 //
@@ -91,6 +91,8 @@ export function layerPx(name) {
 // a live PNG for a layer must be painted to this rect at PPU px per unit
 // (sizes listed in assets/README.md). The plane is the same either way —
 // only where the pixels come from changes.
+/** how far to the right the set goes: the longest level, and what the lens shows past the end of it */
+export const FAR_END = 446;
 export const LAYER_RECTS = {
   sky:     { z: LAYER_Z.SKY,     x0: -60, x1: 170, y0: -6, y1: 40 },
   skyline: { z: LAYER_Z.SKYLINE, x0: -30, x1: 130, y0: 0, y1: 30 },
@@ -742,26 +744,29 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     mounted.push(...planes);
     const clear = paperLane(scene, name, planes, rect, world);
     glass.push(...clear);
-    if (FOLLOW[name]) planes.forEach(trim);           // …the two nearest are cut up by js/street.js
+    if (FOLLOW[name]) planes.forEach((m) => trim(m, world === 'grove' ? name : '', world));           // …the two nearest are cut up by js/street.js
     // THE SET GOES ON. The levels are half as long again as the sheets were painted
     // for (v18.2), so each one is hung a second time, turned over, edge to edge with
     // itself: a mirrored join is a join nobody sees.
     const again = (m) => { const q = m.clone(); q.customDepthMaterial = m.customDepthMaterial; q.scale.x *= -1; q.position.x = 2 * rect.x1 - m.position.x; m.parent.add(q); return q; };
     const more = planes.map(again), moreClear = clear.map(again);
-    // the nearest move with the level the most, so they run out first: their first half once more, the right way round
-    // (…and the hills and the horizon behind them too, since the farm got a level 240 long)
+    // …and again, and again, turned and not turned, as far as the longest level goes (v22.4).
+    // What is far off comes along with the lens, so it takes fewer of them.
     {
-      const on = (m) => { const q = m.clone(); q.customDepthMaterial = m.customDepthMaterial; q.position.x += 2 * (rect.x1 - rect.x0); m.parent.add(q); return q; };
-      more.push(on(planes[0])); if (clear[0]) moreClear.push(on(clear[0]));
+      const W = rect.x1 - rect.x0, need = FAR_END * (1 - (FOLLOW[name] || 0)) + 24, n = planes.length;
+      for (let k = 2; rect.x0 + W * k < need; k++) {
+        const on = (m) => { const q = m.clone(); q.customDepthMaterial = m.customDepthMaterial; q.position.x += W * (k - k % 2); m.parent.add(q); return q; };
+        more.push(...(k % 2 ? more.slice(0, n) : planes).map(on)); moreClear.push(...(k % 2 ? moreClear.slice(0, clear.length) : clear).map(on));
+      }
     }
     mounted.push(...more); glass.push(...moreClear);
     if (FOLLOW[name]) for (const m of [...planes, ...more, ...clear, ...moreClear]) deep.hang(name, m);
-    if (name === 'mid' || name === 'near') streets.push(new Street([...planes, ...more].map((mesh, k) => ({ mesh, glass: [...clear, ...moreClear][k] })), rect.z));
+    if (name === 'mid' || name === 'near') streets.push(new Street([...planes, ...more].map((mesh, k) => ({ mesh, glass: [...clear, ...moreClear][k] })), rect.z, world === 'grove'));
     if (name === 'mid' || name === 'near') walls.push({ name, sheets: [...planes, ...clear, ...more, ...moreClear] });
   }
   // …and the sheets in between, which nobody painted: they are cut here (js/distance.js)
   for (const name of Object.keys(LANES)) {
-    const m = paperRow(world, name); deep.hang(name, m); mounted.push(m); paperLane(scene, name, [m], null, world); trim(m);
+    const m = paperRow(world, name); deep.hang(name, m); mounted.push(m); paperLane(scene, name, [m], null, world); trim(m, name === 'high' || name === 'low' ? '' : name, world);
     if (name === 'hedge' || name === 'tufts') walls.push({ name: 'mid', sheets: [m] });
   }
   const before = new Set(scene.children), events = backgroundEvents(scene, world);
@@ -773,9 +778,9 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
   // levels running have the same barrier at the same place (js/front.js)
   let front = null, over = null;
   const strike = () => { for (const q of [front?.group, over?.group]) if (q) { scene.remove(q); q.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); const k = foreMeshes.indexOf(o); if (k >= 0) foreMeshes.splice(k, 1); } }); } };
-  const vary = (n) => {
-    strike();
-    front = frontRow(scene, world, FORE_OCC_Z, n); over = overhead(scene, world, FORE_OCC_Z, fore?.group.children.map((o) => o.position.x), n);
+  const vary = (n, w = 0) => {
+    strike(); w = Math.max(205, w);
+    front = frontRow(scene, world, FORE_OCC_Z, n, w); over = overhead(scene, world, FORE_OCC_Z, fore?.group.children.map((o) => o.position.x), n, w);
     over.group.traverse((o) => { if (o.isMesh) { o.userData.pulled = true; foreMeshes.push(o); } });
   };
   vary(0);
@@ -862,7 +867,8 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
     // and this repo has written down what happens when one number lives in
     // two files. Eased, because a foreground that snaps is a glitch.
     vary,
-    lay: (def) => { const land = crowded(def); for (const s of streets) s.lay(land, def.w); },
+    // `plots` are taken: on the nearest sheet only, what is further off goes on behind them
+    lay: (def, plots = []) => { const land = crowded(def); streets.forEach((s) => s.lay(s.z > -4 ? [...land, ...plots] : land, def.w)); },
     streets,
     look: (x, dt) => {
       deep.look(x, dt);
@@ -875,11 +881,11 @@ export async function buildLayers(scene, world = 'groundworks', reduced = false)
         m.material.opacity += ((m.userData.pulled ? high : k) - m.material.opacity) * 0.14;       // what hangs on cords is pulled up instead (js/front.js)
       }
     },
-    update: (dt, who) => {
-      over.update(dt, who, reduced); if (!reduced) front.update(dt, who);
+    update: (dt, who, breeze) => {
+      const air = breeze ? (x) => breeze.at(x, 12) : null; over.update(dt, who, reduced, air); if (!reduced) front.update(dt, who, air);
       if (reduced) return;             // a lamp that pulses is motion too
       events.update(dt);
-      fore?.update(dt);
+      fore?.update(dt, air);
       lampT += dt;
       for (const m of lamps) if (m.userData.flicker) flicker(m, lampT, m.userData.flicker);
     },
