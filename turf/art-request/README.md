@@ -3,10 +3,10 @@
 **For GPT**, either in ChatGPT with somebody pasting, or as Codex in this
 repository. You need nothing but this folder.
 
-TURF is a tactics game in 2D pixel art. Twenty-three of its 26 people now walk,
-strike and fall with drawings of their own (four still need a better walk).
-The others mostly have a standing pose, so they slide across the board and tip
-over stiffly when they are hit. **20 pictures are still wanted: batch 5.**
+TURF is a tactics game in 2D pixel art. **This order is finished**: everybody on
+the owner's casting sheets now walks, strikes and falls with drawings of their
+own. What is still open is the [six concept pictures](concepts/README.md). The
+rest of this page stays as the way to order the next people.
 
 **New since batch 2: the game shows every drawing about four times larger.** A
 person used to be 58 pixels tall on the board and is now 232, close to the size
@@ -54,18 +54,7 @@ The tools need Python 3 with `numpy`, `scipy` and `Pillow`, nothing else.
 ## What to do, in order
 
 <!-- list -->
-### Batch 5: The rest (20 pictures)
-
-The later fights. Runt, Cleaver, Barfly and Sledge only need the walk: the old ones repeat a leg, and these pictures replace them.
-
-| Person | Holds | Pictures |
-|---|---|---|
-| [Runt](people/grunt_runt.md) | knife | walk front, walk back |
-| [Cleaver](people/cleaver.md) | cleaver | walk front, walk back |
-| [Barfly](people/grunt_barfly.md) | bottle | walk front, walk back |
-| [Sledge](people/sledge.md) | sledgehammer | walk front, walk back |
-| [Hollow](people/grunt_hollow.md) | knife | all six |
-| [Beard](people/grunt_beard.md) | knife | all six |
+**Nothing is on order.** Every person on the list is drawn and in the game.
 <!-- /list -->
 
 ## Six concept pictures, whenever you like
@@ -118,7 +107,7 @@ after it the face, the hands and the weapon.
 
 ## Not in this request
 
-Vex and batches 1 to 4 are finished, and Leopard has enough. Blade, Niner, Wrench, Blunt, Shooter and
+Vex and batches 1 to 5 are finished, and Leopard has enough. Blade, Niner, Wrench, Blunt, Shooter and
 Close are not on the owner's casting sheets, so nobody has decided how they look
 from behind; in the game they wear other people's drawings. Scenery, broken props and bosses come later. Do not change the game's code, numbers or sizes.
 

@@ -4,7 +4,7 @@
 pictures**: they show the owner a direction to choose, and set the look for
 whoever builds it. Nothing here goes into the game as it is.
 
-They do not wait for batch 5 and do not hold them up. The first is worth
+They wait for nothing and hold nothing up. The first is worth
 the most, so start there.
 
 ![The game as it looks now](the-game-now.jpg)

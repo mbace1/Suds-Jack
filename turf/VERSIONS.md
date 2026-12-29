@@ -47,9 +47,9 @@ support"*.
 - **Landscape and the pad first**: the result screen is one screen in landscape
   (what they know on the left, what you choose on the right), and on a television
   everything on the glass is drawn 1.4 times bigger.
-- **Fifteen more people walk, strike and fall**: Otter, Deuce, Rook, Gunner, Denny,
-  Curt, Sable, Ragged, Tanner, Track, Runt, Cleaver, Alfie,
-  Barfly and Sledge.
+- **Everybody on the casting sheets walks, strikes and falls** with drawings of
+  their own: seventeen people drawn since v50. Runt, Cleaver, Barfly and Sledge
+  also got new walks, because the old ones repeated a leg.
 - Not touched: a rule of the fight. `balance.mjs` reads the same.
 - Gates: `test/habits.mjs` (bare node: seen, taught, followed, worth it) and
   `test/crew.cjs` (a browser: shown first, taken over mid-turn, kept, the pad).

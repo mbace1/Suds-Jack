@@ -38,8 +38,8 @@ PEOPLE = {
   'grunt_beard': who('Beard', 'beanie-beard', 5, 'knife', 'a knife', 'a person with a black knitted hat, brown hair to the neck and a full beard, a worn olive army jacket over a black shirt, black track trousers with two pale stripes down the side, and grey trainers'),
   'grunt_track': who('Track', 'flatcap-blue', 4, 'gun', 'a black pistol', 'a person with stubble, a blue track suit with white stripes on the sleeves and legs, a white shirt with a red bar, and grey trainers', 'The two views in the first picture wear different hats. Use the plain dark blue knitted cap of the front view in every figure.'),
 }
-BATCH = {5: ('The rest', 'The later fights. Runt, Cleaver, Barfly and Sledge only need the walk: the old ones repeat a leg, and these pictures replace them.')}
-DONE = (1, 2, 3, 4) # The Yard, the next crew, and who they meet: drawn, in the game
+BATCH = {}     # nothing on order: a new batch goes here, as number: (title, why)
+DONE = (1, 2, 3, 4, 5) # everybody on the casting sheets: drawn, in the game
 TITLE = {'walk': 'walking', 'strike': 'attacking', 'fall': 'hit and falling'}
 SIDE = {'front': dict(F='lower right', B='upper left', n='The character faces the viewer and to the right: a three-quarter view with the face visible, turned to the LOWER RIGHT of the picture', of='the view on the LEFT of the first picture'),
         'back': dict(F='upper right', B='lower left', n='The character is seen from behind and heads away from the viewer: the back and the back of the head are visible, turned to the UPPER RIGHT of the picture', of='the view on the RIGHT of the first picture')}
@@ -116,7 +116,7 @@ def main():
             g = f"{p['arm']}-{clip}-{row}.png"
             t += [f"## {p['name']} {TITLE[clip]}, seen from {'the front' if row == 'front' else 'behind'}", '', f"1. Attach [`people/{id}.png`]({id}.png) first, then [`guides/{g}`](../guides/{g}).", f"2. Save the result as `turf/art-request/delivered/{id}/{clip}-{row}.png`.", '', f'<img src="../guides/{g}" width="300">', '', '```text', words(p, clip, row).rstrip(), '```', '']
         open(f'{OUT}/people/{id}.md', 'w').write('\n'.join(t))
-    t = []
+    t = [] if BATCH else ['**Nothing is on order.** Every person on the list is drawn and in the game.', '']
     for b, (head, why) in BATCH.items():
         ps = {i: p for i, p in PEOPLE.items() if p['batch'] == b}
         t += [f"### Batch {b}: {head} ({sum(len(p['want']) for p in ps.values())} pictures)", '', why, '', '| Person | Holds | Pictures |', '|---|---|---|']
