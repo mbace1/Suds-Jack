@@ -129,6 +129,21 @@ Not in this item: SDF bodies and hearts, the centipede's cuts, Season 2's island
 
 The arcade keeps one cabinet a game (Mikael, 25 Dec 2026), so v64 moves down to the extras. It stays playable at its own address.
 
+### HD-038 — 2.0: a giant, and floors that shift
+
+- status: In progress (Season 1 built; Seasons 2 and 3 to follow)
+- size: L
+- blocked-by: HD-037
+- design: Mikael, 29 Dec 2026 — *"Keep developing 2.0 / More cool features , impressive enemies and cool shifting elements"*
+
+One season at a time, each with the thing it already is made to move.
+
+1. **Season 1: the giant and the seven stones.** A skull the size of a house with both hands on the edge of the disc. Its slam breaks the plate it hits, its sweep has to be jumped, and each blow ends with the palm held up to you: dig it, dash through it. No hands left, it breathes in, and the mouth is the way through. The disc is a hub and six plates that sink into lava or throw you up. It comes at the end of the first lap (about 1:46), so the opening stays the Devil Daggers one, and the order of enemies is Mikael's as it was.
+2. **Season 2: the sea and the island shift.** No extra enemies and no extra platforms: that was settled.
+3. **Season 3: the convoy and the road shift.** Trucks are still not shot at, and nothing scores cargo.
+
+Gates: every sweep can be jumped from anywhere on the disc, every slam can be run from, there is always somewhere to stand, and the difficulty gate is not loosened.
+
 ### HD-014 — Season 3 trucks become floating landspeeders
 
 - status: In progress (#598, #599, #600, #602, #603, #607, #613)

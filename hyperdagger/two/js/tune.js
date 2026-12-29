@@ -20,5 +20,8 @@ export const T = {
   brute: { slots: 3, scale: 0.96, soft: 0.62, hole: 1.02, chord: 1.1, crumble: 0.42, open: 7, close: 1.4, gems: 5, scrap: 2, speed: 2.7, charge: 11.2 },
   squid: { slots: 4, scale: 1.55, soft: 0.8, hole: 0.62, chord: 0.75, crumble: 0.42, open: 5, close: 1.2, gems: 3, scrap: 1, ring: 9.8, drift: 0.07, turn: 0.3, first: 2.6, every: 7, brood: 8 },
   spider: { slots: 3, scale: 1.35, hp: 16, r: 1.15, speed: 7.6, leap: 5.2 },
+  // the giant: how it is made is in palm.js, what it does in giant.js. Times are seconds, places are measured from the middle
+  palm: { slots: 3, scale: 1.25, soft: 0.8, hole: 0.98, chord: 0.5, crumble: 0.5, open: 7, close: 1.4, gems: 4, scrap: 2 },
+  giant: { scale: 15, home: 25.5, y: 7.2, up: 5, show: 9.6, jaw: 0.62, rise: 3.4, lift: 1.35, lock: 0.42, fall: 0.17, down: 0.75, draw: 1.35, sweep: 27, low: 0, open: 3.8, crack: 0.9, broken: 2, breath: 8, brood: 5, gasp: 2.6, pull: 11, bite: 0.42, reach: 7.5, daze: 1.3, bites: 3, ride: 28, gems: 14, clock: 0.3 },
   worm: { links: 9, maw: 2.3, link: 1.95, gap: 1.62, hpMaw: 20, hpLink: 9, short: 3, speed: 11, dive: 15.5, rest: 4.4, reach: 11, cone: 0.42 },
 };

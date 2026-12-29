@@ -6,7 +6,7 @@ const here = path.dirname(fileURLToPath(import.meta.url)), parts = (file, n, ...
 export const GROUPS = {
   rules: [['words.mjs'], ['words.mjs', '--prove'], ['board.mjs'], ['board.mjs', '--prove'], ['reel.mjs'], ['reel.mjs', '--prove'], ...['sim.mjs', 'sea.mjs'].flatMap(f => [[f], [f, '--prove'], [f, '--curve']])],
   road: [...parts('road.mjs', 3), ...parts('road.mjs', 4, '--prove'), ...parts('road.mjs', 5, '--curve')],
-  page1: page('desk', 'thumbs', 'pad', 'surf,ears', 'card,hole', 'loud,tiles', 'seasons'),
+  page1: page('desk', 'thumbs', 'pad', 'surf,ears', 'card,hole', 'loud,tiles', 'giant', 'seasons'),
   page2: page('sealoud,seatiles', 'door', 'convoy,gaze', 'torn,roadtiles', 'roadears,roadloud'),
   page3: [...page('replay,finish', 'refused,world', 'tongues'), ['offline.cjs'], ['sound.cjs'], ['sound.cjs', '--prove']],
 };
