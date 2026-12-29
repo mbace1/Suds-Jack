@@ -7,11 +7,13 @@ import { City } from './scenes-city.js';
 import { Mist, Berry, Ice, Murmur } from './scenes-north.js';
 import { Goose, Tree, Storm } from './scenes-farm.js';
 import { Eel, Seam, Tide } from './scenes-slow.js';
+import { Balloon, Beetle } from './scenes-road.js';
+import { Flies, Sauna } from './scenes-warm.js';
 
 export const PLACES = [
   { id: 'petal', at: Blossoms, high: 1, when: ['spring'], sky: 2, air: ['rain'], old: ['hanami', 'maple'],
     name: { en: 'Blossoms', fi: 'Kirsikankukat', ja: '花見' }, true: { en: 'Full bloom lasts|barely a week.', fi: 'Täysi kukinta kestää|vain noin viikon.', ja: '満開は、|一週間ほど。' } },
-  { id: 'wind', at: Tern, high: 2, when: ['summer', 'autumn'], old: ['tern', 'tether'],
+  { id: 'wind', at: Tern, high: 2, when: ['summer', 'autumn'], old: ['tern'],
     name: { en: 'The wind', fi: 'Tuuli', ja: '風' }, true: { en: 'Arctic to Antarctic|and back, every year.', fi: 'Joka vuosi pohjoisen|jäiltä etelän jäille.', ja: '毎年、北の果てから|南の果てまで。' } },
   { id: 'whale', at: Whale, high: 0, when: [], old: ['whale'],
     name: { en: 'The whale', fi: 'Valas', ja: '鯨' }, true: { en: 'One whale feeds|the deep for decades.', fi: 'Yksi valas ruokkii|pohjaa vuosikymmeniä.', ja: '一頭が何十年も、|海の底を養う。' } },
@@ -45,8 +47,16 @@ export const PLACES = [
     name: { en: 'The gold seam', fi: 'Kultasauma', ja: '金継ぎ' }, true: { en: 'The break is part|of the bowl now.', fi: 'Särö on nyt|osa kulhoa.', ja: '割れたことも、|器のうち。' } },
   { id: 'tide', at: Tide, high: 1, when: [], air: ['rain', 'fog'], old: ['downhill'],
     name: { en: 'The tide', fi: 'Vuorovesi', ja: '潮' }, true: { en: 'On most shores,|twice a day.', fi: 'Useimmilla rannoilla|kahdesti päivässä.', ja: 'たいていの岸で、|一日に二度。' } },
+  { id: 'balloon', at: Balloon, high: 1, when: ['autumn', 'summer'], old: ['tether'],
+    name: { en: 'The balloon', fi: 'Kuumailmapallo', ja: '気球' }, true: { en: 'First to fly: a sheep,|a duck, a rooster.', fi: 'Ensilento: lammas,|ankka ja kukko.', ja: '最初に飛んだのは、|羊と鴨と雄鶏。' } },
+  { id: 'beetle', at: Beetle, high: 1, when: [], old: [],
+    name: { en: 'The beetle', fi: 'Lantakuoriainen', ja: 'フンコロガシ' }, true: { en: 'It keeps straight|by the Milky Way.', fi: 'Linnunrata pitää|sen suunnassa.', ja: '天の川を見て、|まっすぐ進む。' } },
+  { id: 'flies', at: Flies, high: 1, when: ['summer'], old: [],
+    name: { en: 'Fireflies', fi: 'Tulikärpäset', ja: 'ホタル' }, true: { en: 'Each only watches|the lights nearby.', fi: 'Kukin katsoo vain|lähimpiä valoja.', ja: 'それぞれが、近くの|光を見ているだけ。' } },
+  { id: 'sauna', at: Sauna, high: 1, when: ['winter', 'autumn'], old: [],
+    name: { en: 'Sauna', fi: 'Sauna', ja: 'サウナ' }, true: { en: 'Löyly, the steam,|once meant spirit.', fi: 'Löyly tarkoitti|ennen henkeä.', ja: '湯気「ロウリュ」は、|昔は魂のこと。' } },
 ];
-const DARK = ['stars', 'city', 'pond', 'murmur', 'tide', 'storm']; // these belong to the evening, and lean towards it
+const DARK = ['stars', 'city', 'pond', 'murmur', 'tide', 'storm', 'beetle', 'flies', 'sauna']; // these belong to the evening, and lean towards it
 export const byId = id => PLACES.find(p => p.id === id);
 export const TRAILER = ['petal', 'wind', 'whale', 'stars', 'cairn'].map(byId);
 

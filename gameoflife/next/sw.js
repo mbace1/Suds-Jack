@@ -13,25 +13,27 @@ const FILES = {
   'icon-180.png': 'sha256-uRapHBWNahSDO3nJg6eFBbPIZJeIksewicdB+uahVAk=',
   'icon-192.png': 'sha256-hE7VspCEGGrMRjNA0GEnUcwGtEUqejhM79Y/aWuwFDQ=',
   'icon-512.png': 'sha256-OKVERJ6z2BsH73ZVUIwLYN0ezxKpoNwnBR9JaBfN4OM=',
-  'index.html': 'sha256-y5wD2fysALscuOXKuyKeRQHYjAlUL0V50pULOI4RE98=',
+  'index.html': 'sha256-vHOg3m7G3dLODRfj1B0lg2tY+b931/ZJ4VNI0Sawo9s=',
   'living.js': 'sha256-TcOi/vXcvA+9iLoTTAaFlcLE8DYI1ruYQgmBPj19ejo=',
-  'main.js': 'sha256-uMLfybBWTSpJtCdOxKWbhJpm2Yl48ZVgHN+aoUGG+ow=',
+  'main.js': 'sha256-c5Vr/uPfxt5i4LXdZCHqDNK8HVFjLFiMb0z58lK0OC8=',
   'manifest.webmanifest': 'sha256-tN4WoF1NysUmVIPFizl9tDaMaH7MriaqeIWDhmLZHuo=',
-  'music.js': 'sha256-clmxjTUBefsBD/cyv+S5eKw5uTeOIAUAuY+/fqRuRKA=',
+  'music.js': 'sha256-oGbpKkQu0uXxx0qbovwUH+/GCws/MwbOf+8vpIwsTqo=',
   'own.js': 'sha256-4RTfFPOPgy2NDDcN+ZYjQnDlU4jTGtSmiEqCEpMO2dk=',
-  'places.js': 'sha256-EXxSHLl8J8ZZ6rlSjZIDTxQHem9FrAhpeOXthEsJ5MI=',
+  'places.js': 'sha256-nzMHRNdhhmXtJDzy+hNFo0ixSmb5pva5iMD18eyDMuY=',
   'pocket.js': 'sha256-MZh2KbUGWXjkCpit31dTmsXxQUSGybHRNhYRI6xEqbA=',
   'scenes-city.js': 'sha256-tu9s1xDirZY+B5eUWDXYQ6JKsRsDJ+OVXmWPjhur9+U=',
   'scenes-farm.js': 'sha256-fOD2WlROgi5Y5pH4WUaDGyrm3n5/Q+2xawV82RAu1SE=',
   'scenes-north.js': 'sha256-RXccBhJ1JMwqwNC2l5ucm9KH9YFR9jsFbZXboobpjVo=',
   'scenes-quiet.js': 'sha256-hZXMCw+6c98YoEx7w1JyrbKfXTxdaIkpsm6PHk9ZmxU=',
+  'scenes-road.js': 'sha256-pE4DGKqAbjDLE8Xt3lqGO+YYTs6jvrDoVELGWaiNArk=',
   'scenes-slow.js': 'sha256-l6Y4YZcV2AxEBCmJcsWvklB2iKNZR5zWSHfne9mbv9Q=',
+  'scenes-warm.js': 'sha256-109VhrJJLYrOp3Ghzt0MSCVwX2P3Rv4YIysI4x41UBE=',
   'scenes.js': 'sha256-C6mK1lGHHAjxSnQyLerfQy3VKoQZR9IwYo7j7e52SlU=',
-  'style.css': 'sha256-xdpnmsnGDcU2mKYwi0w2EakFRpvn9rV+kdndrISAwe0=',
-  'words.js': 'sha256-LoWCB0cNXEbxsxznXomCzamBMYyL1JzOK0vf6mAr1FU=',
+  'style.css': 'sha256-ktIFj1KyYL+bGjBBLTtRIW7XL+8IDdR1CwgoYIGW634=',
+  'words.js': 'sha256-bRbs3xIOsHbNrdhcceoHly+HqV6jgG4h9HiU03Gk89k=',
   'world.js': 'sha256-sKqvBz7S+g/8gNeo/hezBwFkbTm06fN/AcTvszxjlwk=',
 };
-const CACHE = 'gol2-04f1e73b5e';
+const CACHE = 'gol2-caf151b073';
 const full = f => new URL(f, location).href;
 const save = async (c, f) => { const r = await fetch(full(f), { cache: 'reload', integrity: FILES[f] }); if (!r.ok) throw new Error(f); await c.put(full(f), r); };
 async function fill() { const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url)); await Promise.all(Object.keys(FILES).filter(f => !have.has(full(f))).map(f => save(c, f))); }

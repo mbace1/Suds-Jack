@@ -12,7 +12,7 @@ import * as store from '../js/storage.js?v=42';
 import { t as old, setLang } from '../js/i18n.js?v=42';
 import { pickInterlude, season, guessHemisphere } from '../js/nature.js?v=42';
 
-const OLD = '../index.html', $ = id => document.getElementById(id), PALE = hex('#fffaf0'), INK = hex('#1b1620');
+const OLD = '../index.html', HUB = '../../', $ = id => document.getElementById(id), PALE = hex('#fffaf0'), INK = hex('#1b1620');
 const UI = {
   book: { en: 'Almanac', fi: 'Almanakka', ja: 'こよみ' }, close: { en: 'Close', fi: 'Sulje', ja: '閉じる' }, none: { en: 'The places you meet are kept here.', fi: 'Kohtaamasi paikat säilyvät täällä.', ja: '出会った場所が、ここに残ります。' },
   longer: { en: 'Older stories', fi: 'Vanhoja tarinoita', ja: 'むかしの話' }, out: { en: 'Times you went outside', fi: 'Kertoja, kun lähdit ulos', ja: '外へ出た回数' }, lang: { en: 'Language', fi: 'Kieli', ja: '言語' }, sound: { en: 'Sound', fi: 'Ääni', ja: '音' }, on: { en: 'On', fi: 'Päällä', ja: 'あり' }, off: { en: 'Off', fi: 'Pois', ja: 'なし' },
@@ -22,7 +22,7 @@ const UI = {
   own: { en: 'A place of your own', fi: 'Oma paikkasi', ja: 'あなたの場所' }, ownp: { en: 'Go outside first. Then choose three things you saw.', fi: 'Käy ensin ulkona. Valitse sitten kolme asiaa, jotka näit.', ja: 'まず、外へ。それから、見たものを三つ。' },
   saw: { en: 'What did you see?', fi: 'Mitä näit?', ja: 'なにを見ましたか。' }, three: { en: 'Three things make a place.', fi: 'Kolmesta asiasta syntyy paikka.', ja: '三つで、ひとつの場所になります。' }, pick: { en: 'Choose', fi: 'Valitse', ja: 'えらぶ' }, nah: { en: 'Not today', fi: 'Ei tänään', ja: '今日はやめておく' },
   say: { en: 'A line of your own, if you like', fi: 'Oma rivi, jos haluat', ja: 'よければ、ひとこと' }, keep: { en: 'Keep it', fi: 'Säilytä', ja: 'のこす' }, change: { en: 'Change it', fi: 'Muuta', ja: '変える' }, drop: { en: 'Remove this page', fi: 'Poista sivu', ja: 'このページを消す' }, visit: { en: 'Visit', fi: 'Käy siellä', ja: '行ってみる' },
-  bye: { en: 'This can wait.', fi: 'Tämä voi odottaa.', ja: 'ここは、待てます。' }, title: { en: ['The Game', 'of Life'], fi: ['The Game', 'of Life'], ja: ['The Game', 'of Life'] },
+  arcade: { en: 'The arcade', fi: 'Pelihalliin', ja: 'アーケードへ' }, bye: { en: 'This can wait.', fi: 'Tämä voi odottaa.', ja: 'ここは、待てます。' }, title: { en: ['The Game', 'of Life'], fi: ['The Game', 'of Life'], ja: ['The Game', 'of Life'] },
 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lang = store.getState().lang || navigator.language.slice(0, 2); if (!UI.book[lang]) lang = 'en';
@@ -53,7 +53,7 @@ function begin() { mode = 'walk'; t = 0; world.mute = false; world.age = 0; musi
 const heard = new WeakSet();
 function step(dt) {
   const hand = ptr?.fresh && dt ? { ...ptr, down: true } : ptr; if (dt && ptr) ptr.fresh = false; // a tap shorter than a frame is still a tap
-  t += dt; if (mode === 'own') return mine.scene.step(dt, hand, music.say); world.step(dt, mode === 'walk' ? hand : null, mode === 'walk' ? (n, to) => { music.say(n, to); if (to) music.wet(world.out.air(byId(to)) === 'rain'); } : undefined);
+  t += dt; const busy = mode === 'walk' || mode === 'own'; if ($('home').hidden !== busy) $('home').hidden = busy; if (mode === 'own') return mine.scene.step(dt, hand, music.say); world.step(dt, mode === 'walk' ? hand : null, mode === 'walk' ? (n, to) => { music.say(n, to); if (to) music.wet(world.out.air(byId(to)) === 'rain'); } : undefined);
   if (mode === 'walk' && world.now.done && !heard.has(world.now)) { heard.add(world.now); store.recordCompletion('2.' + world.place.id); keep(world.place.id, world.now); }
   if (mode === 'walk' && world.over) { mode = 'ask'; t = 0; world.mute = true; ptr = null; ask(); }
 }
@@ -111,10 +111,10 @@ function shelf() {
   const row = (title, list, cur, fn) => { const s = el('div', '', { className: 'set', role: 'group', ariaLabel: title }); for (const [v, name] of list) s.append(el('button', name, { ariaPressed: String(v === cur), lang: title === u('lang') ? v : '', onclick: () => { fn(v); shelf(); } })); kids.push(el('h3', title), s); };
   row(u('lang'), [['en', 'English'], ['fi', 'Suomi'], ['ja', '日本語']], lang, v => { store.setLangPref(v); speak(v); }); row(u('sound'), [[true, u('on')], [false, u('off')]], store.soundOn(), v => { store.setSoundOn(v); music.mute(!v); }); row(u('half'), [['n', u('n')], ['s', u('s')]], store.getHemi(), v => store.setHemi(v));
   if (pocket.kept) kids.push(el('p', u('kept'), { id: 'kept' })); if (pocket.offer) kids.push(el('button', u('home'), { onclick: async () => { await pocket.add(); shelf(); } }));
-  kids.push(el('h3', u('longer'))); const l = el('div', '', { className: 'links' }); l.append(el('a', u('all'), { href: OLD })); kids.push(l); if (mode !== 'front') kids.push(el('button', u('front'), { onclick: () => { $('book').close(); front(); } })); page.replaceChildren(...kids);
+  kids.push(el('h3', u('longer'))); const l = el('div', '', { className: 'links' }); l.append(el('a', u('all'), { href: OLD }), ' ', el('a', u('arcade'), { href: HUB })); kids.push(l); if (mode !== 'front') kids.push(el('button', u('front'), { onclick: () => { $('book').close(); front(); } })); page.replaceChildren(...kids);
 }
 $('more').onclick = () => { ptr = null; shelf(); $('book').showModal(); $('book').scrollTop = 0; music.sleep(true); }; $('book').onclose = () => { music.sleep(false); last = 0; };
-function speak(l) { lang = l; setLang(l); document.documentElement.lang = l; $('more').ariaLabel = u('book'); if (world) world.lang = l; if (mode === 'ask') ask(); if (mode === 'back') back(true); if (mode === 'own') sheet(); }
+function speak(l) { lang = l; setLang(l); document.documentElement.lang = l; $('more').ariaLabel = u('book'); $('home').ariaLabel = u('arcade'); if (world) world.lang = l; if (mode === 'ask') ask(); if (mode === 'back') back(true); if (mode === 'own') sheet(); }
 // ── a thumb, a mouse, or the keys ───────────────────────────────────
 let keyed = false; const spot = (e, down) => { const r = c.getBoundingClientRect(); ptr = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * ROWS + TOP, down, fresh: ptr?.fresh }; };
 const wake = () => { if (mode === 'front' && t > .3) { begin(); return true; } if (mode === 'gone' && t > 1.5) { front(); return true; } return mode !== 'walk' && mode !== 'own'; };
@@ -127,6 +127,16 @@ document.onvisibilitychange = () => { last = 0; if (ptr) ptr.down = false; if (!
 addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'own' && !$('book').open) $('own-no').click(); });
 addEventListener('resize', () => { if (document.activeElement === $('own-say')) return; if (!fit()) return size(); const p = world.place; if (mode === 'front') return front(p); set(p); if (mode === 'walk') world.mute = false; if (mode === 'own') build(); }); // (a keyboard sliding up is not a new screen)
 addEventListener('hashchange', () => { const p = byId(location.hash.slice(1)); if (p) front(p); });
+// a controller: the stick is the thumb, A presses it, Y opens the almanac, B backs out
+const was = {}; let pads = false; addEventListener('gamepadconnected', () => { pads = true; });
+function pad(dt) {
+  if (!pads) return; const p = [...navigator.getGamepads()].find(q => q?.connected); if (!p) return; const dead = v => Math.abs(v) < .18 ? 0 : v, B = i => !!p.buttons[i]?.pressed, X = dead(p.axes[0] || 0) + dead(p.axes[2] || 0) + B(15) - B(14), Y = dead(p.axes[1] || 0) + dead(p.axes[3] || 0) + B(13) - B(12), A = B(0) || B(7), hit = (k, on) => { const h = on && !was[k]; was[k] = on; return h; };
+  const a = hit('a', A), up = !A && was.up, b = hit('b', B(1)), y = hit('y', B(3)), way = Math.abs(X) > .6 || Math.abs(Y) > .6 ? Math.sign(Math.abs(Y) >= Math.abs(X) ? Y : X) : 0, go = hit('go', !!way), open = $('book').open, sheet = open ? $('page') : !$('ask').hidden ? $('ask') : !$('own').hidden ? $('own') : null;
+  was.up = A; if (a || b || y || go) keyed = true; if (y || b && open) return open ? $('book').close() : $('more').click(); if (b && mode === 'own') return $('own-no').click();
+  if (sheet) { const all = [...sheet.querySelectorAll('button, a')].filter(e => e.offsetParent && !e.disabled), i = all.indexOf(document.activeElement); if (go) { const e = all[i < 0 ? 0 : (i + way + all.length) % all.length]; e?.focus(); e?.scrollIntoView({ block: 'nearest' }); } if (a) (i < 0 ? all[0] : all[i])?.click(); return; }
+  if (a && wake()) { ptr = { x: 90, y: 200, down: false }; return; } if (mode !== 'walk') return; if (X || Y || a) ptr ??= { x: 90, y: 200, down: false }; if (!ptr) return;
+  ptr.x = Math.max(0, Math.min(W - 1, ptr.x + X * dt * 130)); ptr.y = Math.max(TOP, Math.min(H - 1, ptr.y + Y * dt * 130)); if (a) ptr.down = ptr.fresh = true; if (up) ptr.down = false;
+}
 // ── every frame ─────────────────────────────────────────────────────
 function draw() {
   (mine?.scene || world).draw(out); if (keyed && ptr && !ptr.down && (mode === 'walk' || mode === 'own')) { out.ring(ptr.x, ptr.y, 14, INK); out.ring(ptr.x, ptr.y, 13, PALE); }
@@ -136,7 +146,7 @@ function draw() {
 }
 // a phone that cannot draw sixty pictures a second draws thirty, evenly
 let cost = 4, half = false, skip = false;
-function frame(ms) { requestAnimationFrame(frame); if ($('book').open) return; if (half && (skip = !skip)) return; const dt = last ? Math.min(.05, (ms - last) / 1000) : 0; last = ms; if (ptr) for (const k in held) { ptr.x = Math.max(0, Math.min(W, ptr.x + KEYS[k][0] * dt * 95)); ptr.y = Math.max(TOP, Math.min(H, ptr.y + KEYS[k][1] * dt * 95)); } const t0 = performance.now(); step(dt); draw(); cost += (performance.now() - t0 - cost) * .06; half = half ? cost > 7 : cost > 11; }
-speak(lang); fit(); await Promise.race([document.fonts.load('16px Dot', 'Aあ外'), new Promise(r => setTimeout(r, 3000))]).catch(() => {}); front(byId(location.hash.slice(1)));
+function frame(ms) { requestAnimationFrame(frame); pad(.0167); if ($('book').open) return; if (half && (skip = !skip)) return; const dt = last ? Math.min(.05, (ms - last) / 1000) : 0; last = ms; if (ptr) for (const k in held) { ptr.x = Math.max(0, Math.min(W, ptr.x + KEYS[k][0] * dt * 95)); ptr.y = Math.max(TOP, Math.min(H, ptr.y + KEYS[k][1] * dt * 95)); } const t0 = performance.now(); step(dt); draw(); cost += (performance.now() - t0 - cost) * .06; half = half ? cost > 7 : cost > 11; }
+$('home').href = HUB; speak(lang); fit(); await Promise.race([document.fonts.load('16px Dot', 'Aあ外'), new Promise(r => setTimeout(r, 3000))]).catch(() => {}); front(byId(location.hash.slice(1)));
 window.__next = { get world() { return world; }, get mode() { return mode; }, get lang() { return lang; }, get cost() { return cost; }, ptr: () => ptr, front, begin, own, get mine() { return mine; }, PLACES, THINGS };
 requestAnimationFrame(frame); pocket.start();

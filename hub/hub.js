@@ -23,8 +23,8 @@ function relink() {
 // art.js and a cabinet appears. Feedback is the same panel everywhere, tagged
 // with which game it came from, and goes out through hub/feedback.js.
 
-import { GAMES, SKETCHES } from './games.js?v=328';
-import { drawMarquee } from './art.js?v=33';
+import { GAMES, SKETCHES } from './games.js?v=329';
+import { drawMarquee } from './art.js?v=34';
 import * as feedback from './feedback.js?v=13';
 import * as topics from './topics.js?v=13';
 import { LANGS, t, gameText, setLang, getLang, preferred, remember } from './i18n.js?v=13';
