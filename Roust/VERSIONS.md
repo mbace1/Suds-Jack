@@ -1,5 +1,10 @@
 # Roust — Version Log
 
+## v14 — 2026-12-29
+- Moonbeams wander over some rooms. Stand in one until you are full of light, and your next dash cuts everything along its path
+- Two new enemies: a moth that drinks the moonlight before you can, and a ray that glides past and leaves shots that open like a zip
+- Six new pills: waves, islands and moonlight in every room, a stronger current, a dash that turns enemy shots, near misses that fill you with light
+
 ## v13 — 2026-12-29
 - Long waves cross the sea and some other lands. Run with one and you surf it: carve sideways, knock enemies over, jump off the crest to fly
 - Waves grow with the fight, as the music does

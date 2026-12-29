@@ -5,12 +5,12 @@
 export const baseMods = () => ({ speed: 1, jump: 1, grav: 1, size: 1, dash: 1, air: 0, hp: 0, leech: 0, thorns: 0, pals: 0, bird: 0, birdSpeed: 1, flaps: 0, feathers: 0, stomp: 1, quake: 0, spit: 0,
   split: 1, dmg: 1, rate: 1, shotSize: 1, bounce: 0, home: 0, pierce: 0, blast: 0, chain: 0, boom: 0, grow: 0, frost: 0, reach: 1, melee: 1,
   foeSize: 1, foeHp: 1, foeSpeed: 1, foeCount: 1, foePoise: 1, foeSplit: 0, foeBlast: 0, foeKind: '', foeStar: 0, foeCross: 0, bulletSpeed: 1, bulletCount: 1, crowd: 0,
-  radius: 25, grip: 1, piston: 0, beams: 0, pads: 0, still: 0, layout: 0 });
+  radius: 25, grip: 1, piston: 0, beams: 0, pads: 0, still: 0, tide: 0, loft: 0, moons: 0, undertow: 0, wake: 1, gleam: 0, layout: 0 });
 // No stack may leave these limits: this is what keeps an endless run playable.
 export const LIMITS = { speed: [0.8, 1.7], jump: [1, 1.7], grav: [0.4, 1.4], size: [0.55, 1.7], dash: [1, 1.6], air: [0, 3], hp: [-50, 150], leech: [0, 5], thorns: [0, 3], pals: [0, 5], birdSpeed: [0.75, 1.6], flaps: [-1, 5], feathers: [-2, 6], stomp: [0.5, 6], quake: [0, 3], spit: [0, 4],
   split: [1, 7], dmg: [0.35, 6], rate: [0.45, 2.6], shotSize: [1, 4], bounce: [0, 4], home: [0, 3], pierce: [0, 1], blast: [0, 3], chain: [0, 0.6], boom: [0, 1], grow: [0, 2], frost: [0, 2], reach: [1, 1.9], melee: [1, 4],
   foeSize: [0.55, 1.75], foeHp: [0.35, 3], foeSpeed: [0.6, 1.5], foeCount: [0.6, 2.2], foePoise: [0.4, 1.6], foeSplit: [0, 1], foeBlast: [0, 2], foeStar: [0, 1], foeCross: [0, 1], bulletSpeed: [0.55, 1.4], bulletCount: [0.6, 1.7], crowd: [0, 3],
-  radius: [17, 32], grip: [0.16, 1], piston: [0, 1], beams: [0, 3], pads: [0, 6], still: [0, 1] };
+  radius: [17, 32], grip: [0.16, 1], piston: [0, 1], beams: [0, 3], pads: [0, 6], still: [0, 1], tide: [0, 1], loft: [0, 1], moons: [0, 3], undertow: [0, 1], wake: [1, 2.4], gleam: [0, 1] };
 export const EFFECTS = {
   // Ronnie. The first six also grow the body part they are named after.
   head: { scope: 'hero', part: true, stem: 'Spark', word: 'sparks' }, rightHand: { scope: 'hero', part: true, stem: 'Powr', word: 'power' }, leftHand: { scope: 'hero', part: true, stem: 'Ward', word: 'ward' },
@@ -25,6 +25,9 @@ export const EFFECTS = {
   leech: { scope: 'hero', stem: 'Slurp', word: 'kills heal', do: m => { m.leech += 1; } },
   thorns: { scope: 'hero', stem: 'Prick', word: 'thorns', do: m => { m.thorns += 1; } },
   pal: { scope: 'hero', stem: 'Budd', word: 'helper', do: m => { m.pals += 1; } },
+  undertow: { scope: 'hero', stem: 'Tow', word: 'dash turns shots', do: m => { m.undertow = 1; } },
+  wake: { scope: 'hero', stem: 'Wake', word: 'strong current', do: (m, a) => { m.wake *= 1.35 + a * 0.25; } },
+  gleam: { scope: 'hero', stem: 'Gleam', word: 'near misses glow', do: m => { m.gleam = 1; } },
   // The bird. Only offered once it has hatched.
   birdQuick: { scope: 'hero', bird: true, stem: 'Trot', word: 'swift bird', do: (m, a) => { m.birdSpeed *= 1.1 + a * 0.1; } },
   birdFlap: { scope: 'hero', bird: true, stem: 'Soar', word: 'more flaps', do: m => { m.flaps += 1; } },
@@ -67,6 +70,9 @@ export const EFFECTS = {
   piston: { scope: 'room', stem: 'Pump', word: 'moving blocks', do: m => { m.piston = 1; } },
   ice: { scope: 'room', bad: true, stem: 'Slip', word: 'ice', do: (m, a) => { m.grip *= 0.4 - a * 0.12; } },
   beam: { scope: 'room', bad: true, stem: 'Sweep', word: 'sweeper', do: m => { m.beams += 1; } },
+  tide: { scope: 'room', stem: 'Surf', word: 'waves', do: m => { m.tide = 1; m.layout += 1; } },
+  loft: { scope: 'room', stem: 'Isle', word: 'islands', do: m => { m.loft = 1; m.layout += 1; } },
+  moons: { scope: 'room', stem: 'Beam', word: 'moonlight', do: m => { m.moons += 1; m.layout += 1; } },
   still: { scope: 'room', stem: 'Tick', word: 'time waits', do: m => { m.still = 1; } },
 };
 export const SCOPES = ['hero', 'gun', 'foe', 'room'];

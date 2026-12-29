@@ -1,6 +1,6 @@
 // Makes pills, rooms and waves from a random source. Pure: same numbers in, same things out.
-import { EFFECTS, LIMITS, SCOPES, FAMILIES } from '../content/effects.js?v=13';
-import { MAX_LEVEL } from '../content/parts.js?v=13';
+import { EFFECTS, LIMITS, SCOPES, FAMILIES } from '../content/effects.js?v=14';
+import { MAX_LEVEL } from '../content/parts.js?v=14';
 const ENDS = ['ol', 'ex', 'ine', 'azil', 'um', 'ozan', 'ifex', 'adril', 'opal', 'ix', 'andra', 'exin'];
 const int = (r, n) => Math.floor(r() * n) % n;
 export function applyEffect(m, k, a) { const f = EFFECTS[k]; if (f.do) f.do(m, a); return limit(m); }
@@ -34,5 +34,5 @@ export function makeRoom(r, radius, pads) {
   const list = []; for (let i = 0; i < 80 && list.length < pads; i++) { const a = r() * 6.283, q = 4 + r() * (radius - 8), x = Math.cos(a) * q, z = Math.sin(a) * q; if (!blocks.some(b => Math.abs(x - b.x) < b.w / 2 + 1.3 && Math.abs(z - b.z) < b.d / 2 + 1.3) && !list.some(p => Math.hypot(p.x - x, p.z - z) < 5)) list.push({ x, z }); }
   return { radius, blocks, pads: list, kind };
 }
-const COST = { runner: 1, hopper: 1.5, spitter: 1.8, warden: 2.6, diver: 1.6, lobber: 2, sniper: 2.2, roller: 2.2 }, FIRST = ['runner', 'hopper', 'spitter', 'warden'];
+const COST = { runner: 1, hopper: 1.5, spitter: 1.8, warden: 2.6, diver: 1.6, lobber: 2, sniper: 2.2, roller: 2.2, moth: 1.6, ray: 2.3 }, FIRST = ['runner', 'hopper', 'spitter', 'warden'];
 export function makeWave(r, n, kinds = FIRST) { let money = 4.6 + n * 1.15; const out = []; while (money > 0.9 && out.length < 13) { let can = kinds.filter(k => COST[k] <= money + 0.1 && !(k === 'sniper' && out.filter(o => o === k).length > 1)); if (!can.length) can = ['runner']; const k = can[int(r, can.length)]; out.push(k); money -= COST[k]; } return out; }

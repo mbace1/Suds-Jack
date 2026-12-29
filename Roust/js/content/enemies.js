@@ -17,6 +17,12 @@ export const ENEMIES = {
     attack: { kind: 'beam', range: 44, wind: 1.5, strike: 0.12, damage: 22, recover: 1.7 } },
   roller: { name: 'Roller', hp: 70, poise: 34, r: 0.8, h: 1.5, speed: 3.4, openTime: 3.4,
     attack: { kind: 'roll', range: 18, wind: 0.8, strike: 2.1, speed: 14, damage: 17, recover: 1.5 } },
+  // Drinks moonlight. What it breathes out hangs in the air: dash through, and your current clears it.
+  moth: { name: 'Moth', hp: 36, poise: 18, r: 0.55, h: 1.1, speed: 5, keep: 9, hover: 1.6, openTime: 3.2,
+    attack: { kind: 'dust', range: 22, wind: 0.9, strike: 0.05, count: 7, damage: 10, recover: 2.0 } },
+  // Glides past you in a straight line and leaves a row of shots that open like a zip.
+  ray: { name: 'Ray', hp: 74, poise: 34, r: 0.85, h: 0.9, speed: 6.2, keep: 12, hover: 0.7, openTime: 3.4,
+    attack: { kind: 'sweep', range: 26, wind: 0.85, strike: 1.15, speed: 21, damage: 16, recover: 1.7 } },
   // The last one. It moves like you, and in the end it takes what you earned.
   other: { name: 'EINNOR', hp: 620, poise: 95, r: 0.7, h: 2.3, speed: 6.6, openTime: 3.2, attack: { kind: 'lunge', range: 15, wind: 0.6, strike: 0.36, speed: 30, damage: 17, recover: 0.4 } },
   boss: { name: 'Boss', hp: 430, poise: 85, r: 1.35, h: 3, speed: 3.6, openTime: 4, attack: { kind: 'shoot', range: 40, wind: 0.9, strike: 0.05, recover: 1, patterns: ['ring'] } },

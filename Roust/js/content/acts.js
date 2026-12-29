@@ -6,11 +6,11 @@ export const PATHS = {
   green: { act: 0, name: 'GREEN', hue: 125, lands: ['isles', 'hills', 'sea', 'terraces', 'flat'], boss: 'crater', foes: ['runner', 'hopper', 'spitter'] },
   dust: { act: 0, name: 'DUST', hue: 40, lands: ['folds', 'dunes', 'crater', 'canyon', 'flat'], boss: 'dunes', foes: ['runner', 'spitter', 'roller'] },
   stone: { act: 1, name: 'STONE', hue: 20, lands: ['steps', 'canyon', 'columns', 'crater', 'ribs'], boss: 'columns', foes: ['runner', 'warden', 'roller', 'lobber'] },
-  tide: { act: 1, name: 'TIDE', hue: 200, lands: ['isles', 'sea', 'swell', 'terraces', 'hills'], boss: 'swell', foes: ['hopper', 'diver', 'spitter', 'lobber'] },
-  peak: { act: 2, name: 'PEAK', hue: 215, lands: ['isles', 'summit', 'spires', 'columns', 'canyon'], boss: 'summit', foes: ['warden', 'sniper', 'diver', 'roller'] },
-  storm: { act: 2, name: 'STORM', hue: 262, lands: ['spiral', 'swell', 'spires', 'summit', 'folds'], boss: 'spires', foes: ['hopper', 'diver', 'sniper', 'spitter'] },
+  tide: { act: 1, name: 'TIDE', hue: 200, lands: ['isles', 'sea', 'swell', 'terraces', 'hills'], boss: 'swell', foes: ['hopper', 'ray', 'spitter', 'moth', 'lobber'] },
+  peak: { act: 2, name: 'PEAK', hue: 215, lands: ['isles', 'summit', 'spires', 'columns', 'canyon'], boss: 'summit', foes: ['warden', 'sniper', 'diver', 'moth', 'roller'] },
+  storm: { act: 2, name: 'STORM', hue: 262, lands: ['spiral', 'swell', 'spires', 'summit', 'folds'], boss: 'spires', foes: ['hopper', 'ray', 'sniper', 'moth', 'spitter'] },
   // Only offered to those who found the hidden room.
-  under: { act: -1, name: 'UNDER', hue: 58, lands: ['steps', 'spiral', 'isles', 'ribs', 'folds'], boss: 'ribs', foes: ['runner', 'hopper', 'warden', 'lobber', 'diver', 'roller', 'sniper'] },
+  under: { act: -1, name: 'UNDER', hue: 58, lands: ['steps', 'spiral', 'isles', 'ribs', 'folds'], boss: 'ribs', foes: ['runner', 'hopper', 'warden', 'lobber', 'diver', 'roller', 'sniper', 'moth', 'ray'] },
 };
 // Every path gives something and asks for something. `do` bends the floor's own numbers.
 export const baseFloor = () => ({ ink: 1, price: 0, count: 1, hurt: 1, speed: 1, champ: 0, gifts: [], treasure: 0 });

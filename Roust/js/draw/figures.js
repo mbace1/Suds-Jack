@@ -1,9 +1,9 @@
 // Ronnie, the enemies and the room, all drawn with the same pen.
-import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=13';
-import { PIPE } from '../core/ride.js?v=13';
-import { PATHS } from '../content/acts.js?v=13';
-import { drawBird, hatShape, drawGearItem, drawEgg, SEAT } from './bird.js?v=13';
-import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=13';
+import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=14';
+import { PIPE } from '../core/ride.js?v=14';
+import { PATHS } from '../content/acts.js?v=14';
+import { drawBird, hatShape, drawGearItem, drawEgg, SEAT } from './bird.js?v=14';
+import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=14';
 const S = Math.sin, C = Math.cos, mix = (a, b, t) => a + (b - a) * t, mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], scale = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 // Local frame: x right, y up, z forward. lean tips forward, roll tips sideways.
 export function frame(o, yaw, { lean = 0, roll = 0, sq = 1, y = 0 } = {}) { const fx = -S(yaw), fz = -C(yaw), rx = C(yaw), rz = -S(yaw); return (x, h, f) => { h *= sq; const F = f + h * lean, R = x / Math.sqrt(sq) + h * roll; return [o.x + rx * R + fx * F, o.y + y + h * C(Math.min(1.2, Math.abs(lean) * 0.6)), o.z + rz * R + fz * F]; }; }
@@ -152,6 +152,10 @@ export function drawEnemy(pen, e, sim, t) {
   } else if (e.type === 'diver') { // a kite with a face: flat, sharp, always beating
     const f = e.state === 'strike' ? -0.55 : S(t * (wind ? 24 : 9) + e.id) * (wind ? 0.2 : 0.42), w = e.state === 'strike' ? 0.75 : 1.25; slab([[-0.3, 0.3], [-0.42, 0.6], [0, 0.86], [0.42, 0.6], [0.3, 0.3]], 0.42, 0); for (const m of [-1, 1]) { const a = at(m * 0.38, 0.55, 0.35), b = at(m * 0.38, 0.5, -0.4), c = at(m * w, 0.6 + f, -0.15 - (e.state === 'strike' ? 0.7 : 0)), d2 = at(m * w * 0.62, 0.52 + f * 0.5, -0.62); pen.tri(a, c, d2, skin); pen.tri(a, d2, b, skin); pen.line([a, c, d2, b], W, ink, id + 120 + m * 6, false, wear); pen.stroke(a, d2, W * 0.7, ink, id + 134, id + 135); }
     pen.line([at(0, 0.5, -0.42), at(S(t * 5) * 0.12, 0.5, -0.85), at(-S(t * 5) * 0.12, 0.45 + f * 0.2, -1.25)], W, ink, id + 140, false, wear); eyes(0.58, 0.17, 0.45, 0.08); pen.tri(at(-0.08, 0.42, 0.42), at(0.08, 0.42, 0.42), at(0, 0.34, 0.78), hot ? DANGER : ink);
+  } else if (e.type === 'moth') { // four paper wings round a lamp
+    const f = S(t * (wind ? 30 : 13) + e.id) * 0.5; slab([[-0.14, 0.2], [-0.2, 0.6], [0, 0.95], [0.2, 0.6], [0.14, 0.2]], 0.16, 0); for (const m of [-1, 1]) for (const [y, w, h] of [[0.75, 1.05, 0.5], [0.4, 0.7, -0.35]]) { const a = at(m * 0.12, y, 0), b = at(m * w, y + h + f * 0.6, -0.15 - f * 0.3), c = at(m * w * 0.9, y + h * 0.1 + f * 0.4, -0.1); pen.tri(a, b, c, skin); pen.line([a, b, c], W, ink, id + 120 + m * 6 + y * 10, true, wear); } for (const m of [-1, 1]) pen.line([at(m * 0.06, 0.92, 0.1), at(m * 0.2, 1.25, 0.2), at(m * 0.38, 1.3, 0.3)], W * 0.8, ink, id + 150 + m); eyes(0.66, 0.12, 0.2, 0.07);
+  } else if (e.type === 'ray') { // one wide wing with a whip behind it
+    const f = S(t * 5 + e.id) * 0.22, A = at(0, 0.4, 0.95), B = at(0, 0.36, -0.7); for (const m of [-1, 1]) { const c = at(m * 1.5, 0.42 + f, -0.35), d2 = at(m * 0.6, 0.5, 0.5); pen.tri(A, d2, B, skin); pen.tri(d2, c, B, skin); pen.line([A, d2, c, B], W, ink, id + 120 + m * 6, false, wear); } pen.line([B, at(S(t * 3) * 0.2, 0.36, -1.5), at(-S(t * 3) * 0.3, 0.4, -2.3)], W, ink, id + 140, false, wear); eyes(0.5, 0.26, 0.62, 0.08);
   } else if (e.type === 'lobber') { // a pot on three legs with a barrel that swells before it fires
     for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5, s = S(e.stride * 2 + i * 2) * 0.1; pen.line([at(C(a) * 0.45, 0.5, S(a) * 0.45), at(C(a) * 0.8, 0.45, S(a) * 0.8), at(C(a) * 0.85, 0.03, S(a) * 0.85 + s)], 0.06, ink, id + 120 + i * 4, false, wear); }
     slab([[-0.5, 0.35], [-0.66, 0.7], [-0.4, 1.0], [0.4, 1.0], [0.66, 0.7], [0.5, 0.35]], 0.45, 0); const tip = 1.55 - k * 0.3, r = 0.2 + k * 0.14, A = [], B = []; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; A.push(at(C(a) * 0.24, 0.98, S(a) * 0.24)); B.push(at(C(a) * r, tip, 0.12 + S(a) * r)); } for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; pen.quad(A[i], A[j], B[j], B[i], skin); pen.stroke(A[i], B[i], W * 0.8, ink, id + 150 + i, id + 151 + i, wear); } pen.line(B, 0.07, hot ? DANGER : ink, id + 160, true, wear); eyes(0.68, 0.22, 0.48, 0.1);

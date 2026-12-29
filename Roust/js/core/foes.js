@@ -1,7 +1,23 @@
 // Ways to attack that use the land and the air. Each entry may answer:
 // move (where to walk), wind (every step while warning), fire (the moment it goes), strike (every step of the attack), threat (is it about to land?).
+import { lit, MOON } from './moon.js?v=14';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const spit = (s, e, x, y, z, vx, vz, o) => s.shots.push({ mine: false, x, y, z, vx, vy: 0, vz, r: 0.24, damage: o.damage, life: o.life, from: e, near: false, ...o });
 export const KINDS = {
+  // Drinks from the nearest beam and breathes out slow dust around where you are going. Twice as much if it has drunk.
+  dust: {
+    move(s, e, dt) { const p = s.p, q = lit(s, e.x, e.z), far = Math.hypot(p.x - e.x, p.z - e.z); if (q) { const dx = q.x - e.x, dz = q.z - e.z, l = Math.hypot(dx, dz) || 1; if (l < 1.6) { e.drunk = Math.min(1, (e.drunk || 0) + dt * MOON.moth); if (e.drunk >= 1 && !e.sated) { e.sated = true; q.rest = MOON.dark; s.emit('dry', { x: q.x, y: 0, z: q.z }); } } if (!e.sated) return [dx / l * e.d.speed * Math.min(1, l), dz / l * e.d.speed * Math.min(1, l)]; }
+      const k = far > e.d.keep + 2 ? 1 : far < e.d.keep - 3 ? -1 : 0, x = (p.x - e.x) / far, z = (p.z - e.z) / far, w = Math.sin(s.time * 2.1 + e.id) * 0.8; return [(x * k - z * w) * e.d.speed, (z * k + x * w) * e.d.speed]; },
+    fire(s, e) { const a = e.d.attack, n = Math.round(a.count * (e.sated ? 2 : 1) * s.m.bulletCount), [lx, lz] = s.lead(e, 9), l = Math.hypot(lx - e.x, lz - e.z) || 1; e.sated = false; e.drunk = 0; for (let i = 0; i < n; i++) { const w = ((i + 0.5) / n - 0.5) * 2.2, d = l * (0.75 + s.rand() * 0.5) + 1, c = Math.cos(w), q = Math.sin(w), x = ((lx - e.x) * c - (lz - e.z) * q) / l, z = ((lz - e.z) * c + (lx - e.x) * q) / l, v = Math.min(14, d * 1.7) * s.m.bulletSpeed; spit(s, e, e.x + x * 0.7, 1, e.z + z * 0.7, x * v, z * v, { damage: a.damage * s.hard, life: 4.5, drag: 1.7, r: 0.27 }); } s.emit('spit', { kind: 'fan' }); },
+  },
+  // One long pass. Whatever it lays hangs for a moment, then slides apart to both sides.
+  sweep: {
+    wind(s, e) { if (e.t > 0.3) { const [x, z] = s.lead(e, e.d.attack.speed), l = Math.hypot(x - e.x, z - e.z) || 1; e.rx = (x - e.x) / l; e.rz = (z - e.z) / l; e.yaw = Math.atan2(-e.rx, -e.rz); } },
+    fire(s, e) { e.laid = 0; e.side_ = 1; },
+    strike(s, e, dt) { const a = e.d.attack, p = s.p, u = Math.min(1, (a.strike - e.t) * 5) * Math.min(1, e.t * 5); e.laid -= dt; if (e.laid <= 0 && e.t > 0.15) { e.laid = 0.1; e.side_ *= -1; const v = 5.5 * s.m.bulletSpeed; spit(s, e, e.x - e.rx, 0.85, e.z - e.rz, 0, 0, { damage: 9 * s.hard, life: 4, hang: 0.75, wx: -e.rz * v * e.side_, wz: e.rx * v * e.side_ }); }
+      if (!e.hitDone && Math.hypot(p.x - e.x, p.z - e.z) < e.d.r + s.body.r + 0.25 && p.y < (e.up || 0) + e.d.h && p.y + s.body.h > (e.up || 0)) { e.hitDone = true; if (s.hitPlayer(a.damage, e.x, e.z, e) === 'parried') s.openUp(e); } if (Math.hypot(e.x + e.rx * 2, e.z + e.rz * 2) > s.room.radius - 1) e.t = Math.min(e.t, 0.05); return [e.rx * a.speed * u, e.rz * a.speed * u]; },
+    threat: (s, e, d) => e.state === 'strike' && d < 4.5 && !e.hitDone && e.rx * (s.p.x - e.x) + e.rz * (s.p.z - e.z) > 0,
+  },
   // Climbs, marks where you are, in the air too, and drops on it. Down on the ground it can be caught.
   dive: {
     wind(s, e) { if (e.t > 0.22) { const p = s.p; [e.tx, e.tz] = s.lead(e, 0, 0.55); e.ty = p.y; } },
