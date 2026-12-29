@@ -211,6 +211,36 @@ export const ART = {
     }
     g.disc(101, 8, 2, '#4a3a2c');
   },
+  // Hyper Dagger 2.0: a head too big for the frame, a hole shot through its brow, and the sun coming out of it
+  burning(g, a) {
+    ['#120306', '#1d0507', '#2e0808', '#470d09', '#66150b', '#8a220d', '#ad3410'].forEach((c, i) => g.p(0, i * 7, W, 7, c));
+    g.p(0, 49, W, H - 49, '#0e0405');
+    // the plates of the floor, and the lava between them
+    for (const [x0, y0, x1, y1] of [[0, 55, 30, 52], [30, 52, 38, 60], [38, 60, 22, 71], [38, 60, 60, 66], [97, 53, 127, 56], [97, 53, 88, 62], [88, 62, 104, 71], [88, 62, 60, 66], [60, 66, 63, 71], [127, 65, 104, 71], [0, 66, 22, 71]]) { g.line(x0, y0 + 1, x1, y1 + 1, '#7a1c08'); g.line(x0, y0, x1, y1, a); }
+    const cx = 64, INK = '#090203', ROCK = '#2b0c0a', CRAG = '#4a1710', BONE = '#e9c9ae', LIT = '#fff0d8', SHADE = '#a86f58';
+    // [y, half width] of the skull, crown to jaw; the mask of bone is narrower and starts at the brow
+    const at = (rows, y) => { for (let i = 1; i < rows.length; i++) if (y <= rows[i][0]) { const [y0, w0] = rows[i - 1], [y1, w1] = rows[i]; return w0 + (w1 - w0) * (y - y0) / (y1 - y0); } return 0; };
+    const HEAD = [[5, 13], [9, 23], [16, 29], [30, 30], [38, 27], [44, 20], [58, 18], [62, 14]], MASK = [[21, 25], [28, 27], [37, 24], [42, 18], [46, 13]];
+    // horns: thick at the temple, hooked at the tip, one black line round each
+    for (const s of [-1, 1]) for (const [grow, c, tip] of [[1, INK, INK], [0, CRAG, BONE]]) for (let i = 0; i <= 26; i++) { const k = i / 26, r = (1 - k) * 6 + .7 + grow, x = cx + s * (24 + 21 * Math.sin(k * 1.75)), y = 17 - 18 * k * k + 3 * k; g.disc(Math.round(x), Math.round(y), Math.round(r), k > .55 ? tip : c); }
+    for (let y = 4; y <= 63; y++) { const w = Math.round(at(HEAD, Math.min(62, Math.max(5, y)))) + 1; g.p(cx - w, y, w * 2 + 1, 1, INK); }
+    for (let y = 5; y <= 62; y++) { const w = Math.round(at(HEAD, y)); g.p(cx - w, y, w * 2 + 1, 1, ROCK); g.p(cx - w, y, Math.max(2, w * .22), 1, CRAG); }
+    for (let y = 21; y <= 46; y++) { const w = Math.round(at(MASK, y)); g.p(cx - w, y, w * 2 + 1, 1, BONE); g.p(cx + Math.round(w * .55), y, w - Math.round(w * .55) + 1, 1, SHADE); if (y < 24) g.p(cx - w, y, w * 1.5, 1, LIT); }
+    // fire in the cracks of the rock
+    for (const [x0, y0, x1, y1] of [[43, 12, 48, 18], [48, 18, 46, 21], [56, 6, 60, 13], [60, 13, 57, 20], [49, 48, 52, 55], [52, 55, 48, 61], [78, 47, 75, 54], [75, 54, 79, 61]]) g.line(x0, y0, x1, y1, a);
+    // the scowl: two slots that fall toward the nose, burning
+    for (const s of [-1, 1]) for (let i = 0; i < 15; i++) { const x = cx + s * (20 - i), top = 27 + Math.round(i * .38), h = i < 2 || i > 12 ? 3 : 5; g.p(x, top - 1, 1, h + 2, INK); g.p(x, top, 1, h, i > 3 && i < 11 ? '#fff3b0' : '#ffb03a'); }
+    for (let i = 0; i < 7; i++) g.p(cx - (i >> 1), 35 + i, (i >> 1) * 2 + 1, 1, INK);
+    // teeth, and the dark behind them
+    g.p(cx - 13, 47, 27, 7, INK); for (let i = 0; i < 6; i++) { const l = i === 0 || i === 5 ? 7 : 3; g.p(cx - 13 + i * 5, 46, 3, l, i > 3 ? SHADE : BONE); g.p(cx - 11 + i * 5, 58 - (i % 2), 3, 3, SHADE); }
+    // the hole, and the sun through it: rays first, so its ragged edge cuts them
+    const hx = 78, hy = 16; for (let x = hx; x < W; x++) { const k = (x - hx) / (W - hx), mid = hy - 7 * k, half = 5 + 15 * k; g.p(x, mid - half, 1, half * 2, k > .6 ? '#c9501a' : '#ee7a26'); g.p(x, mid - half * .55, 1, half * 1.1, k > .6 ? '#ee7a26' : '#ffb04c'); if (k < .75) g.p(x, mid - half * .2, 1, half * .4, '#ffe3a0'); }
+    const ring = (r, c) => { for (let y = -r - 2; y <= r + 2; y++) for (let x = -r - 2; x <= r + 2; x++) { const n = Math.atan2(y, x), e = r + Math.sin(n * 7 + 1) * .7 + Math.sin(n * 4) * .5; if (x * x + y * y <= e * e) g.p(hx + x, hy + y, 1, 1, c); } };
+    ring(10, INK); ring(9, a); ring(7, '#ffc65a'); ring(5, '#fffbe6');
+    // your daggers, on their way in, cropped by the frame because you are standing here
+    for (const [x, y, l] of [[8, 70, 20], [30, 71, 13], [101, 70, 15]]) { const dx = (hx - x) / 62, dy = (hy - y) / 62; for (let i = 0; i < l; i++) { const w = i > l - 4 ? 1 : 3; g.p(x + dx * i * 1.3 - 1, y + dy * i * 1.3 - 1, w + 2, w + 2, INK); } for (let i = 0; i < l; i++) { const w = i > l - 4 ? 1 : 3; g.p(x + dx * i * 1.3, y + dy * i * 1.3, w, w, i < 4 ? SHADE : LIT); } }
+  },
+
   skull(g, a) {
     const VOID = '#050406';
     // one ladder of bone under one light. A skull nearer the daggers starts

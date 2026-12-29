@@ -6,12 +6,12 @@ import { ROAD_FS, SCRAP_FS, LOT, MAXG, MAXH3, MAXD } from './shaders3.js';
 import { hour } from './sky3.js';
 import { LAND, MAXC, MAXH } from './sea.js';
 import { STEEL, PLATES } from './steel.js';
-import { KINDS, DISC, T, S1 } from './sim.js';
+import { KINDS, DISC, T, S1, HANDS } from './sim.js';
 
 const SUN = (() => { const l = Math.hypot(0.10, 0.27, 1); return [0.10 / l, 0.27 / l, -1 / l]; })();
 export const MAX_SPARK = 1400, MAX_SHARD = 300;
 /** Every body a shader can be asked to draw; the number is its place in this list. Trucks come after the beasts. */
-const WHO = [...KINDS, ...PLATES], shaderOf = s => s.road ? ROAD_FS : s.sea ? SEA_FS : WORLD_FS;
+const WHO = [...KINDS, ...PLATES, ...HANDS], shaderOf = s => s.road ? ROAD_FS : s.sea ? SEA_FS : WORLD_FS;
 /** Find room for every copy of every sculpt: slabs along z, shelves in a slab. items: {k, n: [x, y, z]}. */
 export function pack(items, max = 256) {
   let best = null; const list = [...items].sort((a, b) => b.n[2] - a.n[2] || b.n[1] - a.n[1]);
@@ -76,13 +76,14 @@ export class Renderer {
     const gl = this.gl, K = this.kinds, n = k => T[k].slots, z = (k, i) => i * K[k].V.nz, at = {}; let size;
     if (w.season.road) { const all = []; for (const k of w.season.sculpts) for (let i = 0; i < (k === 'skull' ? 1 : n(k)); i++) all.push({ k, n: [K[k].V.nx, K[k].V.ny, K[k].V.nz] }); for (const k of PLATES) for (let i = 0; i < STEEL[k].slots; i++) all.push({ k, n: [K[k].V.nx, K[k].V.ny, K[k].V.nz] }); const b = pack(all); size = b.size; Object.assign(at, b.at); }
     else if (w.season.sea) { size = [88, 50, 168]; at.skull = [[0, 0, 0]]; at.dread = Array.from({ length: n('dread') }, (_, i) => [45, 0, z('dread', i)]); }
-    else { size = [140, 88, 256]; // two columns: brutes with the skull behind them, and everything thin beside those
+    else { size = [198, 88, 256]; // two columns: brutes with the skull behind them, and everything thin beside those
       at.brute = Array.from({ length: n('brute') }, (_, i) => [0, 0, z('brute', i)]); at.skull = [[0, 0, z('brute', n('brute'))]];
       at.squid = Array.from({ length: n('squid') }, (_, i) => [71 + (i & 1) * 33, 0, (i >> 1) * K.squid.V.nz]); const a = K.squid.V.nz * Math.ceil(n('squid') / 2);
-      at.spider = Array.from({ length: n('spider') }, (_, i) => [71, (i & 1) * 40, a + (i >> 1) * K.spider.V.nz]); at.link = [[71, 40, a + K.spider.V.nz]]; at.maw = [[71, 0, a + K.spider.V.nz * 2]]; }
+      at.spider = Array.from({ length: n('spider') }, (_, i) => [71, (i & 1) * 40, a + (i >> 1) * K.spider.V.nz]); at.link = [[71, 40, a + K.spider.V.nz]]; at.maw = [[71, 0, a + K.spider.V.nz * 2]];
+      at.palm = Array.from({ length: n('palm') }, (_, i) => [140, 0, i * K.palm.V.nz]); at.arm = [[140, 0, n('palm') * K.palm.V.nz]]; }
     const [W, H, D] = w.atlas = size; w.at = at; w.tSolid = gl.createTexture(); gl.bindTexture(gl.TEXTURE_3D, w.tSolid); gl.texStorage3D(gl.TEXTURE_3D, 1, gl.RGBA8, W, H, D);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    const all = w.season.road ? [...w.season.sculpts, ...PLATES] : w.season.sculpts, m4 = (w.season.road ? WHO : KINDS).length * 4; w.k0 = new Float32Array(m4); w.k1 = new Float32Array(m4); w.k2 = new Float32Array(m4);
+    const all = w.season.road ? [...w.season.sculpts, ...PLATES] : w.season.giant ? [...w.season.sculpts, ...HANDS] : w.season.sculpts, m4 = (w.season.road ? KINDS.length + PLATES.length : w.season.giant ? WHO.length : KINDS.length) * 4; w.k0 = new Float32Array(m4); w.k1 = new Float32Array(m4); w.k2 = new Float32Array(m4);
     for (const k of all) {
       const i = WHO.indexOf(k), { V, meta: m } = K[k]; for (const [x, y, z] of at[k]) { if (x + V.nx > W || y + V.ny > H || z + V.nz > D) throw new Error('No room for ' + k); this._send(w, k, V, [x, y, z], [0, 0, 0, V.nx - 1, V.ny - 1, V.nz - 1]); }
       w.k0.set([V.hx, V.hy, V.hz, V.cell], i * 4); w.k1.set([m.ext[0] / 2 + .03, m.ext[1] / 2 + (k === 'skull' ? .30 : .03), m.ext[2] / 2 + .05, V.cell * V.band], i * 4); const e = m.eyes?.[1]; if (e) w.k2.set([Math.abs(e[0]), e[1], e[2], m.eyeR || .2], i * 4);
@@ -133,6 +134,9 @@ export class Renderer {
     for (const w of sim.worms) w.links.forEach((l, i) => add(l.p, l.kind, l.m, l.s, l.hot, null, [w.gape, 0, i, 0]));
     for (const q of sim.pieces) add(q.p, q.kind, q.m, q.s, 0, q.cut, [0, 0.6, Math.max(0, Math.min(1, q.life / 1.6)), 0.6], q.slot);
     if (sim.road) for (const b of sim.road.trucks) if (!b.gone) { add(b.p, b.kind, b.m, 1, b.glow, null, [b.heat, b.fail, b.wreck || b.hang ? 0 : (b.pads[0] + b.pads[1] + b.pads[2] + b.pads[3]) / 4 * (b === sim.road.guard ? 1.9 : 1), b.wreck ? 2 : b.open], b.slot); L[L.length - 1].hue = b.hue; }
+    const g = sim.giant; if (g) { add(g.p, 'skull', g.m, g.s, g.hot, null, [g.jaw, g.flinch, 1, g.state === 'gasp' ? g.gape : 0]);
+      // each forearm runs from the wrist down over the edge, into the dark it climbed out of
+      for (const b of sim.bigs) if (b.kind === 'palm') { const m = b.m, r = 3.3 * b.s, w = [b.p.x - m[3] * r, b.p.y - m[4] * r, b.p.z - m[5] * r], h = g.side, q = [g.p.x + h.x * 13 * b.side, -5, g.p.z + h.z * 13 * b.side], v = [w[0] - q[0], w[1] - q[1], w[2] - q[2]], l = Math.hypot(...v) || 1, y = v.map(k => k / l), x = [m[0], m[1], m[2]], o = x[0] * y[0] + x[1] * y[1] + x[2] * y[2]; for (let i = 0; i < 3; i++) x[i] -= y[i] * o; const xl = Math.hypot(...x) || 1; for (let i = 0; i < 3; i++) x[i] /= xl; const z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]; for (let i = 0, S = 1.35; i < 2 && (!i || l > 13.2 * S); i++) { const o = (6.6 + 13.0 * i) * S; add({ x: w[0] - y[0] * o, y: w[1] - y[1] * o, z: w[2] - y[2] * o }, 'arm', [...x, ...y, ...z], S, 0, null, [0, 0, 1, 0]); } } }
     L.sort((a, b) => a.d - b.d); const n = Math.min(L.length, MAXB); this.stats.bodies = L.length;
     for (let i = 0; i < n; i++) { const b = L[i], m = b.m, q = i * ROWB * 4, c = b.cut, x = b.x; d.set([b.p.x, b.p.y, b.p.z, b.r, m[0], m[1], m[2], b.s, m[3], m[4], m[5], b.k, m[6], m[7], m[8], b.hot, c ? c[0] : 0, c ? c[1] : 0, c ? c[2] : 0, c ? c[3] : 99, x[0], x[1], x[2], x[3], b.at[0], b.at[1], b.at[2], b.hue], q); }
     return n;
@@ -144,9 +148,9 @@ export class Renderer {
     for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const c = dir((i + .5) / X * 2 - 1, (j + .5) / Y * 2 - 1); let a = 0; for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1], [.5, 0], [.5, 1], [0, .5], [1, .5]]) { const d = dir((i + p) / X * 2 - 1, (j + q) / Y * 2 - 1); a = Math.max(a, Math.acos(Math.min(1, c[0] * d[0] + c[1] * d[1] + c[2] * d[2]))); } o.set([c[0], c[1], c[2], a], (j * X + i) * 5); }
   }
   /** Which bodies each tile, floor square and body has to ask about. Sorted near to far, because the bodies are. */
-  _lists(n, view, lens, sea, road) {
+  _lists(n, view, lens, sea, road, disc) {
     this._cones(lens); const { x: X, y: Y, floor: F, keep } = TILE, out = this.list, L = this.L, E = view.eye, c = view.cam, cone = this.cones, nT = X * Y; out.fill(255); let long = 0, drop = 0;
-    const half = this.world.half, plane = sea ? sea.level : 0, G = sea ? this._ground(sea, half, F) : null, x0 = road ? -LOT.x : -half, z0 = road ? this.world.mid[1] : -half, cell = (road ? LOT.x * 2 : half * 2) / F, deep = road ? (LOT.back + LOT.ahead) / F : cell; const fill = this.fill ||= new Uint8Array(this.rows); fill.fill(0); const put = (row, i) => { const k = fill[row]; if (k >= keep) { drop++; return; } out[row * keep + k] = i; fill[row] = k + 1; if (k >= long) long = k + 1; };
+    const half = this.world.half, plane = sea ? sea.level : 0, G = sea ? this._ground(sea, half, F) : disc ? this._ground(disc, half, F) : null, x0 = road ? -LOT.x : -half, z0 = road ? this.world.mid[1] : -half, cell = (road ? LOT.x * 2 : half * 2) / F, deep = road ? (LOT.back + LOT.ahead) / F : cell; const fill = this.fill ||= new Uint8Array(this.rows); fill.fill(0); const put = (row, i) => { const k = fill[row]; if (k >= keep) { drop++; return; } out[row * keep + k] = i; fill[row] = k + 1; if (k >= long) long = k + 1; };
     for (let i = 0; i < n; i++) {
       const b = L[i], vx = b.p.x - E.x, vz = b.p.z - E.z;
       for (let side = 0; side < 2; side++) {
@@ -170,13 +174,19 @@ export class Renderer {
     const way = sim.wayThrough()?.truck, open = R.trucks.filter(b => b.open && !b.wreck && b.p.z < f.z + 4 && b.p.z > f.z - 46).sort((a, b) => b.p.z - a.p.z); let i = 0; for (const b of open) { if (i >= MAXD) break; const e = f.z > b.p.z ? 5.05 : -5.05, m = b.m; w.door.set([b.p.x + m[6] * e + m[3] * .2, b.p.y + m[7] * e + m[4] * .2, b.p.z + m[8] * e + m[5] * .2, b === way ? 1 : .34], i++ * 4); }
     gl.uniform4f(u.uRoad, R.run, R.V, R.dark, R.flash); gl.uniform4f(u.uAir, R.wet, H.disc, H.stars, H.cover); gl.uniform4f(u.uMid, -LOT.x, w.mid[1], LOT.x * 2, LOT.back + LOT.ahead); gl.uniform4f(u.uTun, R.tunnel ? z(R.tunnel.s1) : 0, R.tunnel ? z(R.tunnel.s0) : 0, R.tunnel ? 1 : 0, 0); gl.uniform3fv(u.uHour, H.col); gl.uniform4fv(u.uGate, w.gate); gl.uniform4fv(u.uGap, w.gap); gl.uniform4fv(u.uDoor, w.door); gl.uniform4fv(u.uMark, w.mark);
   }
+  /** Season 1's floor: how high each plate is, which one is about to move, and where a hand is coming down. */
+  _disc(u, sim, view) {
+    const gl = this.gl, D = sim.disc, p = this.plate ||= new Float32Array(28), m = this.mark ||= new Float32Array(12); m.fill(0); for (let k = 0; k < 7; k++) p.set([D.h[k], D.warn[k] > 0 ? Math.min(1, 1.35 - D.warn[k]) : 0, D.warn[k] > 0 ? Math.sign(D.next[k] - D.goal[k]) : 0, 0], k * 4);
+    let i = 0; for (const b of sim.bigs) if (b.kind === 'palm' && i < 3) { if (b.mark && b.state === 'lift') m.set([b.mark.x, b.mark.z, Math.min(1, 1.1 - b.clock / (b.long || 1)), 1], i++ * 4); else if (b.state === 'fall') m.set([b.mark.x, b.mark.z, 1, 1], i++ * 4); else if (b.state === 'draw') m.set([sim.giant ? sim.giant.in.x * b.way.deep : 0, sim.giant ? sim.giant.in.z * b.way.deep : 0, 1 - b.clock / (b.long || 1), 2], i++ * 4); }
+    gl.uniform4fv(u.uPlate, p); gl.uniform4fv(u.uMark, m); gl.uniform1f(u.uShift, D.moved ? 1 : 0);
+  }
   _use(P, tex) { const gl = this.gl; gl.useProgram(P.p); let i = 0; for (const k in tex) { gl.activeTexture(gl.TEXTURE0 + i); const v = tex[k]; gl.bindTexture(v.three ? gl.TEXTURE_3D : gl.TEXTURE_2D, v.three || v); gl.uniform1i(P.u[k], i++); } }
   _lens(P, L) { const gl = this.gl; gl.uniform1f(P.u.uAspect, L.aspect); gl.uniform1f(P.u.uK, L.k); gl.uniform1f(P.u.uLens, L.lens); }
 
   /** view: {cam: 9 numbers (right, up, back), eye, lens, k, ...}; fx: {sparks, ns, shards, nh, rings, glows, ...} */
   draw(sim, view, fx) {
-    const gl = this.gl, M = this.main, aspect = this.canvas.width / this.canvas.height, lens = { aspect, k: view.k, lens: view.lens }; this.sync(sim); const n = this._bodies(sim), w = this.world, sea = w.season.sea ? sim.sea : null, road = w.season.road ? sim.road : null, H = road ? hour(sim.night * 300) : null; if (road) w.mid[1] = sim.p.feet.z - LOT.ahead; this._lists(n, view, lens, sea, road); gl.bindBuffer(gl.UNIFORM_BUFFER, this.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, this.bodies, 0, n * ROWB * 4); gl.bindVertexArray(this.vao); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-    let P = w.P, u = P.u; gl.bindFramebuffer(gl.FRAMEBUFFER, M.f); gl.viewport(0, 0, M.w, M.h); this._use(P, { tSolid: { three: w.tSolid }, tNoise: this.noise, tCrack: this.crack, tList: this.tList, ...(sea ? { tLand: w.tLand } : {}) }); if (sea) { sea.pack(w.crest, w.hole); gl.uniform4f(u.uSea, sea.level, 0, 0, 0); gl.uniform4fv(u.uCrest, w.crest); gl.uniform4fv(u.uHole, w.hole); } if (road) this._road(u, sim, H); this._lens(P, lens);
+    const gl = this.gl, M = this.main, aspect = this.canvas.width / this.canvas.height, lens = { aspect, k: view.k, lens: view.lens }; this.sync(sim); const n = this._bodies(sim), w = this.world, sea = w.season.sea ? sim.sea : null, road = w.season.road ? sim.road : null, H = road ? hour(sim.night * 300) : null; if (road) w.mid[1] = sim.p.feet.z - LOT.ahead; const disc = sim.disc?.moved ? sim.disc : null; this._lists(n, view, lens, sea, road, disc); gl.bindBuffer(gl.UNIFORM_BUFFER, this.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER, 0, this.bodies, 0, n * ROWB * 4); gl.bindVertexArray(this.vao); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    let P = w.P, u = P.u; gl.bindFramebuffer(gl.FRAMEBUFFER, M.f); gl.viewport(0, 0, M.w, M.h); this._use(P, { tSolid: { three: w.tSolid }, tNoise: this.noise, tCrack: this.crack, tList: this.tList, ...(sea ? { tLand: w.tLand } : {}) }); if (sea) { sea.pack(w.crest, w.hole); gl.uniform4f(u.uSea, sea.level, 0, 0, 0); gl.uniform4fv(u.uCrest, w.crest); gl.uniform4fv(u.uHole, w.hole); } if (road) this._road(u, sim, H); if (sim.disc) this._disc(u, sim, view); this._lens(P, lens);
     gl.uniform2f(u.uRes, M.w, M.h); gl.uniform3f(u.uEye, view.eye.x, view.eye.y, view.eye.z); gl.uniformMatrix3fv(u.uCam, false, view.cam); gl.uniform1f(u.uTime, view.time); gl.uniform1f(u.uPix, 0.9 * view.k / M.h); gl.uniform1f(u.uFlow, view.flow); gl.uniform1i(u.uQ, view.quality);
     const j = this.kinds.skull.meta.jaw; gl.uniform3f(u.uAtlas, ...w.atlas.map(x => 1 / x)); gl.uniform4fv(u.uK0, w.k0); gl.uniform4fv(u.uK1, w.k1); gl.uniform4fv(u.uK2, w.k2); gl.uniform4f(u.uJaw, j.y, j.z, 0, 0); gl.uniform1f(u.uNight, view.night); gl.uniform1f(u.uLevel, view.level);
     gl.uniform4fv(u.uRing, fx.rings); gl.uniform4fv(u.uGlow, fx.glows); gl.uniform4f(u.uHand, view.recoil, view.muzzle, view.handX, view.handY); gl.drawArrays(gl.TRIANGLES, 0, 3);

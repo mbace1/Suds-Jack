@@ -17,6 +17,12 @@
     "from": "VERSIONS.md",
     "d": "2026-12-29T06:59"
   },
+  "hyperdagger2": {
+    "v": "2.1",
+    "n": 2001,
+    "from": "VERSIONS.md",
+    "d": "2026-12-29T08:04"
+  },
   "hyperdagger": {
     "v": "64",
     "n": 64000,
