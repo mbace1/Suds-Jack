@@ -134,9 +134,21 @@ void main() {
   if (uShade > 2.5) { float a = uShade > 3.5 ? smoothstep(1., .8, length(uv * 2. - 1.)) : max(wisp(1. - uv.y, 0.), wisp(1. - uv.y, 1.9) * .7) * .62, ink = uShade > 3.5 ? smoothstep(.45, .95, length(uv * 2. - 1.)) * .45 : 0.; o = vec4(mix(vec3(.80, .83, .82) * uTone, vec3(.2), ink), 1.) * a * uA; return; }
   vec4 c = uShade > 1.5 ? vec4(.05, .06, .08, smoothstep(1., .15, length(uv * 2. - 1.)) * .5) : texture(t, uMouth.w > 0. ? bent() : uv, uLod); float f = uFade.y > uFade.x ? smoothstep(uFade.y, uFade.x, uv.y) : 1.; o = vec4(c.rgb * uTone * uShade_(uShade), 1.) * c.a * uA * f; }`.replace('uShade_(uShade)', '(uShade > 1.5 ? 1. : uShade)');
 
+/** A spot on the ground for whoever has none of his own here: an arm's length off to one side, as the marked ones stand
+ *  (a job's people turn up in any place, at any hour). Aatami to the right, the other to the left, or where there is room. */
+function room(spec, faces) {
+  const near = { pair: { z: .1, lens: 1.16, blur: .42, air: .12 }, talk: { z: .2, lens: 1.5, blur: .5, air: .14 }, listen: { z: .1, lens: 1.16, blur: .4, air: .12 } }; spec.shots = { ...near, ...spec.shots };
+  const spot = (v, along, away, side, front) => { const b = v.bearing * Math.PI / 180; return [v.at[0] + Math.cos(b) * along + Math.sin(b) * away, v.at[1] - Math.sin(b) * along + Math.cos(b) * away, v.at[2] - 1.5, side, front]; };
+  const wide = spec.views[spec.wide], taken = Object.values(wide.marks ?? {}).map(m => (m[0] - wide.at[0]) * Math.cos(wide.bearing * Math.PI / 180) - (m[1] - wide.at[1]) * Math.sin(wide.bearing * Math.PI / 180));
+  for (const face of faces) {
+    const me = face === 'aatami', tall = spec.views[spec.tall[face] ?? spec.tall.first], right = taken.length === 1 ? taken[0] < 0 : me; if (!wide.marks?.[face]) taken.push(right ? 1 : -1);
+    if (tall.shots && !tall.marks?.[face]) tall.shots = { ...near, ...tall.shots }; (tall.marks ??= {})[face] ??= spot(tall, me ? .2 : .1, 3.15); (wide.marks ??= {})[face] ??= spot(wide, (right ? 1 : -1) * 1.2, me ? 3.9 : 4.3, right ? 'left' : 'right', me ? 1 : 0);
+  }
+}
 export async function createStage({ place, url, people, reducedMotion = false, murmur = () => {}, sound = null, over = null }) {
   // `over`: there is no place, only the people, over somebody else's picture (a fight's ground: crew-run/face-talk.js).
   const spec = over ? { near: 1, tone: over.tone, views: { over: { at: [0, 0, 0], bearing: 0, pitch: 0, hfov: 40, size: [1000, 1000], sway: 0, marks: {} } }, shots: { whole: {}, pair: {} }, tall: { first: 'over' }, wide: 'over' } : await fetch(url(`stages/${place}/stage.json`)).then(r => (r.ok ? r.json() : null)).catch(() => null); if (!spec) return null;
+  if (!over) room(spec, Object.keys(people));
   const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha: Boolean(over), antialias: false, powerPreference: 'default' }); if (!gl) return null;
   const layer = document.createElement('div'); layer.className = 'talk-layer stage-layer'; layer.setAttribute('aria-hidden', 'true'); canvas.className = 'stage-canvas'; layer.append(canvas);
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -216,7 +228,8 @@ export async function createStage({ place, url, people, reducedMotion = false, m
   /** Which picture of the place: a wide screen has both people on one, a tall one has a picture for each of them. */
   // From one side of a place to the other the camera swings; out of the thing it began with it goes dark for a moment instead.
   const pan = () => (dips ? 0 : whip);
-  function pick() { const face = [...figures.values()].find(i => i.to > 0 && !i.extra)?.face, name = shot === 'open' ? spec.opens[wide() ? 'wide' : 'tall'] : wide() ? spec.wide : spec.tall[face] ?? spec.tall.first; const v = views[name]; if (!view || !frames) { view = v; viewPictures(name); return; } if (v !== view && next !== v) { next = v; dips = Boolean(spec.opens) && Object.values(spec.opens).some(n => views[n] === view); viewPictures(name); if (still) { view = next; next = null; } } }
+  function pick() { const face = [...figures.values()].find(i => i.to > 0 && !i.extra)?.face, name = shot === 'open' ? spec.opens[wide() ? 'wide' : 'tall'] : wide() ? spec.wide : spec.tall[face] ?? spec.tall.first; const v = views[name]; if (!view || !frames) { view = v; viewPictures(name); return; } const swap = v === view && !wide() && !still && !whip && [...figures.values()].some(i => i.to && i.on < .1) && [...figures.values()].some(i => !i.to && i.on > .4);   // two who share a spot: the same turn of the head as between two views
+    if ((v !== view || swap) && next !== v) { next = v; dips = Boolean(spec.opens) && Object.values(spec.opens).some(n => views[n] === view); viewPictures(name); if (still) { view = next; next = null; } } }
   // A telephone that cannot keep up draws the place a little softer; the people and the words stay sharp.
   const back = { fb: gl.createFramebuffer(), t: gl.createTexture(), w: 0, h: 0 };
   function softer(W, H) {
@@ -253,6 +266,7 @@ export async function createStage({ place, url, people, reducedMotion = false, m
     const side = over ? (it.on - 1) * (it.side === 'right' ? -34 : 34) : m[0] ? (it.on - 1) * (wide() ? 60 : 0) : 0, x = at.x + side - pan() * cam.f * .55, breath = (still ? 0 : Math.sin(clock * 1.5 + it.phase) * .0035) + it.bob, flip = f.looks && m[3] && m[3] !== f.looks ? -1 : 1, sway = still ? 0 : Math.sin(clock * .55 + it.phase) * .004;
     const A = [px * flip, 0, 0, sway * px * -flip, px * (1 + breath), 0, x - f.feet[0] * px * flip + sway * px * flip * f.feet[1], at.y - f.feet[1] * px * (1 + breath), 1];
     gl.useProgram(p); gl.uniform2f(u.uSize, size.w, size.h); gl.uniform1i(u.t, 0); gl.uniform3fv(u.uTone, spec.tone ?? [1, 1, 1]); gl.activeTexture(gl.TEXTURE0); gl.uniform1f(u.uLod, Math.abs(pan()) * 5 + soft); gl.uniform1f(u.uA, it.on); gl.uniform1f(u.uShade, listens ? .86 : 1); gl.uniform2f(u.uFade, 0, 0); gl.uniform4f(u.uMouth, 0, 0, 0, 0);
+    if (!['body', 'head'].every(k => texture(`stages/people/${it.face}/${k}.webp`).ok)) return;   // a slow line: nobody is seen until he is all there
     const quad = (name, box, M = A) => { const t = texture(`stages/people/${it.face}/${name}.webp`); if (!t.ok) return; gl.bindTexture(gl.TEXTURE_2D, t.t); gl.uniformMatrix3fv(u.uM, false, M); gl.uniform4fv(u.uBox, box); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     // His feet on the wet ground: a soft dark, and the drawing upside down in it.
     if (!over && texture(`stages/people/${it.face}/body.webp`).ok) {
