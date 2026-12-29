@@ -1,5 +1,5 @@
 // Small, dry sounds: noise, one drum and a few clean tones.
-import { Music } from './music.js?v=9';
+import { Music } from './music.js?v=10';
 let ctx = null, music = null; export const sound = { on: true, vol: 0.8, music: 0.7 }; let out = null;
 const master = c => { if (!out) { out = c.createGain(); const k = c.createDynamicsCompressor(); out.connect(k).connect(c.destination); } out.gain.value = sound.vol * 1.25; return out; };
 const ready = () => { if (!sound.on) return null; try { ctx ||= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; } };

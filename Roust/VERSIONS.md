@@ -1,5 +1,8 @@
 # Roust — Version Log
 
+## v10 — 2026-12-29
+- Owner's picks: danger is the land's own lines turned pink, enemies stay black, and grass takes over a room once it is won
+
 ## v9 — 2026-12-29
 - One picture out of all the looks: engraved lines, grass and the older glow blend across the ground, and a wave from Ronnie turns one into another. Grass grows out of the lines; a cleared room blooms
 - The ground is a small fluid: runs, dashes, swings and blasts carry the lines and comb the grass

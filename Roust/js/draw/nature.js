@@ -1,9 +1,9 @@
 // Living things around the room: swaying grass, drifting particles, big soft forms, the water slide.
 // All of it is placed by the graphics card and follows the player, so a field never ends.
 import * as THREE from 'three';
-import { GRID } from '../core/land.js?v=9';
-import { PIPE } from '../core/ride.js?v=9';
-import { shared, LAND, INK } from './pen.js?v=9';
+import { GRID } from '../core/land.js?v=10';
+import { PIPE } from '../core/ride.js?v=10';
+import { shared, LAND, INK } from './pen.js?v=10';
 const blank = new THREE.DataTexture(new Uint16Array(1), 1, 1, THREE.RedFormat, THREE.HalfFloatType); blank.needsUpdate = true;
 shared.land.value = blank;
 export function setLand(land) {

@@ -1,21 +1,21 @@
 // The combat lab: one room, one enemy script, three combat versions, and a report.
 import * as THREE from 'three';
-import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=9';
-import { VERSIONS } from './content/versions.js?v=9';
-import { WEAPONS } from './content/weapons.js?v=9';
-import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=9';
-import { makePill } from './core/pills.js?v=9';
-import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=9';
-import { drawBird, drawLoose } from './draw/bird.js?v=9';
-import { PATHS, exitWords } from './content/acts.js?v=9';
-import { gearWords } from './content/gear.js?v=9';
-import { Stage } from './draw/stage.js?v=9';
-import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=9';
-import { Ink, CHOICE } from './draw/ink.js?v=9';
-import { Input } from './input.js?v=9';
-import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=9';
+import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=10';
+import { VERSIONS } from './content/versions.js?v=10';
+import { WEAPONS } from './content/weapons.js?v=10';
+import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=10';
+import { makePill } from './core/pills.js?v=10';
+import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=10';
+import { drawBird, drawLoose } from './draw/bird.js?v=10';
+import { PATHS, exitWords } from './content/acts.js?v=10';
+import { gearWords } from './content/gear.js?v=10';
+import { Stage } from './draw/stage.js?v=10';
+import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=10';
+import { Ink, CHOICE } from './draw/ink.js?v=10';
+import { Input } from './input.js?v=10';
+import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=10';
 
-export const BUILD = 'combat lab 9';
+export const BUILD = 'combat lab 10';
 const $ = id => document.getElementById(id), STEP = 1 / 120;
 let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -34,7 +34,7 @@ try { store = { ...store, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } 
 if (!store.order) store.order = VERSIONS.map(v => v.id).sort(() => Math.random() - 0.5);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* play on without saving */ } }; save();
 // Settings: few, kept on this device.
-const OPT = { look: 1, sound: 0.8, music: 0.7, calm, soft: false, flip: false, ink: true, ...store.opt }; { const q = new URLSearchParams(location.search).get('look') ?? document.documentElement.dataset.look; if (q === '2') OPT.ink = true; if (q === '1') OPT.ink = false; } Object.assign(CHOICE, store.choice);
+const OPT = { look: 1, sound: 0.8, music: 0.7, calm, soft: false, flip: false, ink: true, ...store.opt }; { const q = new URLSearchParams(location.search).get('look') ?? document.documentElement.dataset.look; if (q === '2') OPT.ink = true; if (q === '1') OPT.ink = false; } for (const k of ['flood', 'grow', 'lines']) if (store.choice?.[k] != null) CHOICE[k] = store.choice[k];
 function applyOpt() { input.sens = OPT.look; input.invert = OPT.flip; sound.vol = OPT.sound; sound.music = OPT.music; sound.on = OPT.sound > 0; calm = OPT.calm; stage.calm = calm; input.shake = !calm; for (const b of document.querySelectorAll('#opts [data-pick]')) { b.hidden = !OPT.ink; b.querySelector('b').textContent = 'ABC'[CHOICE[b.dataset.pick]]; } sim.soft = OPT.soft ? 0.55 : 1; for (const b of document.querySelectorAll('#opts [data-k]')) { const v = OPT[b.dataset.k]; if (b.type === 'range') { b.value = v; b.style.setProperty('--v', `${(v - b.min) / (b.max - b.min) * 100}%`); } else b.setAttribute('aria-pressed', v); } $('mute').setAttribute('aria-pressed', sound.on); store.opt = OPT; save(); }
 let from = 'menu'; function options() { from = mode === 'pause' ? 'pause' : 'menu'; applyOpt(); show('opts'); }
 const share = r => { const n = r.meleeKills + r.gunKills + (r.pillKills || 0); return n ? r.meleeKills / n : 0; }, mine = id => store.runs.filter(r => r.version === id && r.build === BUILD);

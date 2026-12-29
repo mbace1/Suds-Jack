@@ -4,7 +4,7 @@
 //   glow   the older look: lines bend into height rings and give off light
 // A change is a wave that runs out from Ronnie and redraws the land behind it.
 import * as THREE from 'three';
-import { INK } from './pen.js?v=9';
+import { INK } from './pen.js?v=10';
 // flat dunes hills crater summit canyon terraces sea meadow clouds giant columns swell spires ribs : [grass, glow]
 export const MIX = [[0, .1], [0, .08], [.72, .1], [0, .7], [.35, .2], [0, .25], [.45, .15], [0, .6], [1.05, .12], [0, .5], [.5, .2], [0, .75], [.15, .6], [.2, .5], [.1, .3]];
 export class Blend {
@@ -12,9 +12,9 @@ export class Blend {
   set(g, w, x, z, now) { // where the land should go, and where the wave starts
     const s = this.u.sty.value, f = this.u.fro.value; if (now) { s.set(g, w, g, w); f.z = 999; this.cur = [g, w]; return; } if (Math.abs(g - this.cur[0]) + Math.abs(w - this.cur[1]) < .04) return; this.cur = [g, w]; if (f.z > 45) { s.x = s.z; s.y = s.w; f.set(x, z, 0, 1); } s.z = g; s.w = w;
   }
-  tick(dt, sim, mode, x, z) {
+  tick(dt, sim, x, z) {
     const L = sim.ride ? null : sim.land, m = MIX[L ? L.index : 8] || MIX[0], here = sim.here, calmRoom = !!here && (here.cleared || here.type === 'start' || here.type === 'wonder') && !sim.enemies.length, room = sim.taken.filter(q => q.scopes?.includes('room')).length; let [g, w] = m;
-    if (mode > 0 && L?.kind !== 'clouds') { if (calmRoom) g = Math.min(1.05, g + (L?.flat ? .35 : .5)); w = Math.min(1, w + room * .14); } if (mode === 2) { g = Math.min(1.1, g + .45); w = Math.min(1, w + .45); }
+    w = Math.min(1, w + room * .14); if (calmRoom && here.type !== 'wonder' && !['clouds', 'sea'].includes(L?.kind)) { g = Math.min(1.1, g + (here.type === 'start' ? .35 : .95)); w = Math.min(1, w + .4); } // winning a room changes it: grass takes over
     const key = `${sim.roomKey}/${L?.index}/${sim.here?.x},${sim.here?.z}/${!!sim.ride}`; this.set(g, w, x, z, key !== this.key); this.key = key; const f = this.u.fro.value; f.z = Math.min(999, f.z + dt * (14 + f.z * 1.1)); this.u.fight.value += ((sim.enemies.length ? 1 : 0) - this.u.fight.value) * Math.min(1, dt * 1.6); return f.z < 60;
   }
 }

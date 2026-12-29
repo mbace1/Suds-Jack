@@ -1,21 +1,21 @@
 // node Roust/tests/lab.mjs — the room's rules, with no browser.
 import assert from 'node:assert/strict';
-import { Sim, emptyIntent, yawOf, MOVE, BODY } from '../js/core/sim.js?v=9';
-import { WEAPONS } from '../js/content/weapons.js?v=9';
-import { VERSIONS } from '../js/content/versions.js?v=9';
-import { PARTS } from '../js/content/parts.js?v=9';
-import { EFFECTS, LIMITS, FAMILIES, CHAMPIONS, baseMods } from '../js/content/effects.js?v=9';
-import { makePill, makeRoom, makeWave, applyEffect } from '../js/core/pills.js?v=9';
-import { ENEMIES, PATTERNS, WAVES } from '../js/content/enemies.js?v=9';
-import { makeGear, gearWords } from '../js/content/gear.js?v=9';
-import { Land, PLACES } from '../js/core/land.js?v=9';
-import { PATHS, GAINS, COSTS, makeExits, exitWords, actOf } from '../js/content/acts.js?v=9';
-import { LANDS } from '../js/core/land.js?v=9';
+import { Sim, emptyIntent, yawOf, MOVE, BODY } from '../js/core/sim.js?v=10';
+import { WEAPONS } from '../js/content/weapons.js?v=10';
+import { VERSIONS } from '../js/content/versions.js?v=10';
+import { PARTS } from '../js/content/parts.js?v=10';
+import { EFFECTS, LIMITS, FAMILIES, CHAMPIONS, baseMods } from '../js/content/effects.js?v=10';
+import { makePill, makeRoom, makeWave, applyEffect } from '../js/core/pills.js?v=10';
+import { ENEMIES, PATTERNS, WAVES } from '../js/content/enemies.js?v=10';
+import { makeGear, gearWords } from '../js/content/gear.js?v=10';
+import { Land, PLACES } from '../js/core/land.js?v=10';
+import { PATHS, GAINS, COSTS, makeExits, exitWords, actOf } from '../js/content/acts.js?v=10';
+import { LANDS } from '../js/core/land.js?v=10';
 import fs from 'node:fs';
-import { notes, mood, HUES, KEYS, THEME, REVERSED } from '../js/core/score.js?v=9';
-import { Ride } from '../js/core/ride.js?v=9';
+import { notes, mood, HUES, KEYS, THEME, REVERSED } from '../js/core/score.js?v=10';
+import { Ride } from '../js/core/ride.js?v=10';
 import { bot, mapBot } from './bot.mjs';
-import { makeFloor, neighbour } from '../js/core/floor.js?v=9';
+import { makeFloor, neighbour } from '../js/core/floor.js?v=10';
 const DT = 1 / 120; let n = 0; const test = (name, f) => { f(); n++; console.log('ok  ' + name); };
 const run = (s, sec, over = {}) => { for (let t = 0; t < sec; t += DT) s.step(DT, { ...emptyIntent(), ...(typeof over === 'function' ? over(t) : over) }); };
 const empty = v => { const s = new Sim(v, { waves: [[]] }); s.waveT = 1e9; return s; };          // a room with no waves

@@ -2,16 +2,16 @@
 // It draws the same game as the other look. Rides and big moments still use that one.
 // Danger is pink and nothing else is. Lines go quiet round Ronnie, under enemies and under shots.
 import * as THREE from 'three';
-import { Fluid, FLUID } from './fluid.js?v=9';
-import { Blend, STYLE, FIELD, grass } from './blend.js?v=9';
-import { shared, LAND, INK, hueTones, hash, PAINTS, WHITE, DANGER } from './pen.js?v=9';
-import { GROW, swell, telegraph, ownedPaints, foeMarks } from './figures.js?v=9';
-import { hatShape, SEAT } from './bird.js?v=9';
-import { CHAMPIONS } from '../content/effects.js?v=9';
+import { Fluid, FLUID } from './fluid.js?v=10';
+import { Blend, STYLE, FIELD, grass } from './blend.js?v=10';
+import { shared, LAND, INK, hueTones, hash, PAINTS, WHITE, DANGER } from './pen.js?v=10';
+import { GROW, swell, telegraph, ownedPaints, foeMarks } from './figures.js?v=10';
+import { hatShape, SEAT } from './bird.js?v=10';
+import { CHAMPIONS } from '../content/effects.js?v=10';
 const S = Math.sin, C = Math.cos, mix = (a, b, k) => a + (b - a) * k, sat = v => Math.min(1, Math.max(0, v)), ss = (a, b, v) => { v = sat((v - a) / (b - a)); return v * v * (3 - 2 * v); }, v3 = (x, y, z) => new THREE.Vector3(x, y, z), many = (n, f) => Array.from({ length: n }, f), UP = v3(0, 1, 0);
 const SPOTS = 24, ZONES = 8, TRAIL = 8, V4 = () => new THREE.Vector4();
-// The choices still open. Each is one number, so they can be compared in the middle of a fight.
-export const CHOICE = { danger: 1, flood: 0, foes: 0, grow: 0, lines: 1, blend: 1 };
+// Settled by the owner: danger 1 (the land's lines turn pink), foes 0 (black). Still open: flood, grow, lines.
+export const CHOICE = { danger: 1, flood: 0, foes: 0, grow: 0, lines: 1 };
 const LIGHT = 'normalize(vec3(-.62,.46,-.34))';
 const EDGE = c => new THREE.MeshBasicMaterial({ color: c });
 export const COMMON = `precision highp float; uniform float t,amp,px,kind,turn,flood,danger,pn,flow,R; uniform vec3 hero,eye,pal[6]; uniform vec4 trail[${TRAIL}],rip[6]; uniform vec3 ripc[6];
@@ -179,7 +179,7 @@ export class Ink {
     for (const b of sim.bombs) this.zone(b.x, b.z, b.R, 1 - b.t / b.max); const p = sim.p; for (const s of sim.shots.filter(q => !q.mine).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))) spot(s.x, s.z, s.r * 1.1, 1); for (; n < SPOTS;) this.u.spot.value[n++].set(0, 0, 0, 0); for (let i = this.nz; i < ZONES; i++) this.u.za.value[i].w = 0;
   }
   figures(pen, sim, t, dt) { // everyone who stands in the room
-    this.lift = (x, z) => sim.ride ? 0 : sim.ground(x, z); const p = sim.p, step = Math.max(dt, .001); this.blend.tick(dt, sim, CHOICE.blend, p.x, p.z); this.marks(sim); const alive = sim.state !== 'dead', R = this.ron; R.g.visible = alive && !(p.iframe > .05 && !(p.dash > 0) && p.hurtT <= 0 && Math.floor(t * 18) % 2); if (alive) { R.pose(p, sim, { lift: this.lift(p.x, p.z), size: sim.m.size, mount: sim.riding || sim.ride?.fly, t, dt: step }); if (R.g.visible) R.extras(pen, sim, p, t); if (dt) this.rib.push(R.tip, p.dash > 0 ? .16 : .045); } this.rib.m.visible = alive;
+    this.lift = (x, z) => sim.ride ? 0 : sim.ground(x, z); const p = sim.p, step = Math.max(dt, .001); this.blend.tick(dt, sim, p.x, p.z); this.marks(sim); const alive = sim.state !== 'dead', R = this.ron; R.g.visible = alive && !(p.iframe > .05 && !(p.dash > 0) && p.hurtT <= 0 && Math.floor(t * 18) % 2); if (alive) { R.pose(p, sim, { lift: this.lift(p.x, p.z), size: sim.m.size, mount: sim.riding || sim.ride?.fly, t, dt: step }); if (R.g.visible) R.extras(pen, sim, p, t); if (dt) this.rib.push(R.tip, p.dash > 0 ? .16 : .045); } this.rib.m.visible = alive;
     for (const f of this.shown) f.g.visible = false; this.shown.length = 0; const used = {}; for (const e of sim.enemies) { const id = e.type === 'boss' ? 'boss' + e.look : e.type, i = used[id] = (used[id] ?? -1) + 1, list = this.pool[id] ||= []; let f = list[i]; if (e.type === 'other') { f ||= list[i] = new Figure(this.root, this.u, true); this.other(f, pen, e, sim, t, step); } else { f ||= list[i] = new Foe(this.root, this.u, e.type, e.look); f.update(e, sim, t, shared.amp.value); foeMarks(pen, e, sim); telegraph(pen, e, sim, t); } this.shown.push(f); }
     if (dt && !sim.ride) { const F = this.fluid, d = p.dash > 0; F.stir(p.x, p.z, p.vx * (d ? 1 : .75), p.vz * (d ? 1 : .75), d ? 1.5 : .85, d ? 30 : 12); if (R.arc) { const a = p.face + R.arc.a; F.stir(p.x - S(a) * 1.7, p.z - C(a) * 1.7, C(a) * R.arc.dir * 14, -S(a) * R.arc.dir * 14, 1, 22); } for (const e of [...sim.enemies].sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).slice(0, 5)) { const v = e.was || [e.x, e.z]; F.stir(e.x, e.z, (e.x - v[0]) / dt * .8, (e.z - v[1]) / dt * .8, e.d.r * 1.3, 12); e.was = [e.x, e.z]; } for (const q of this.u.rip.value) if (q.z < .7) F.ring(q.x, q.y, q.w * (1 - (1 - Math.min(1, q.z * 1.1)) ** 3), 34 * (1 - q.z / .7)); F.step(p.x, p.z, dt); }
     if (dt) { this.tick += dt; if (this.tick > (p.dash > 0 ? .03 : .10)) { this.tick = 0; const T = this.u.trail.value, q = T.pop(); T.unshift(q); q.set(p.x, p.z, p.vx * .05, p.vz * .05); } for (const q of this.u.trail.value) { q.z *= Math.exp(-dt * 1.1); q.w *= Math.exp(-dt * 1.1); } for (const b of this.bits) { const u = b.material.uniforms.burst.value; u.w += dt; b.visible = u.w < 1; } }

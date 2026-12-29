@@ -1,18 +1,18 @@
 // The rules of the room. No three.js, no DOM: tests drive this through the same
 // intent object the keyboard, pad and touch controls fill in.
-import { WEAPONS } from '../content/weapons.js?v=9';
-import { VERSIONS } from '../content/versions.js?v=9';
-import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=9';
-import { MAX_LEVEL } from '../content/parts.js?v=9';
-import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=9';
-import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=9';
-import { Land, FLAT, PLACES } from './land.js?v=9';
-import { KINDS } from './foes.js?v=9';
-import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=9';
-import { Ride } from './ride.js?v=9';
-import { Flight } from './flight.js?v=9';
-import { makeGear, wear } from '../content/gear.js?v=9';
-import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=9';
+import { WEAPONS } from '../content/weapons.js?v=10';
+import { VERSIONS } from '../content/versions.js?v=10';
+import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=10';
+import { MAX_LEVEL } from '../content/parts.js?v=10';
+import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=10';
+import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=10';
+import { Land, FLAT, PLACES } from './land.js?v=10';
+import { KINDS } from './foes.js?v=10';
+import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=10';
+import { Ride } from './ride.js?v=10';
+import { Flight } from './flight.js?v=10';
+import { makeGear, wear } from '../content/gear.js?v=10';
+import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=10';
 
 // Movement carried over from SKLTR, where it was already tuned.
 export const MOVE = { speed: 8.8, sprint: 1.45, accel: 30, airAccel: 7, dashSpeed: 35, dashTime: 0.22, dashCD: 0.8,

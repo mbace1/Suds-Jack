@@ -117,9 +117,9 @@ every menu; arrow keys do too. Slow devices lose resolution first, then the hori
 the renderer is worth changing. Rules, controls and figures are the game's own. The grass and petals are simulated on the graphics
 card and remember being stepped on. The buttons set the amount, switch engine, and time it.
 
-## How it looks (v9)
+## How it looks
 - `js/draw/ink.js` draws everything as black shapes with running lines; a thicker line means more light. `INK` in `pen.js` is the line itself, shared by every shader.
-- `js/draw/blend.js` holds the styles as three weights: lines, grass, glow. `MIX` gives each land its own; `Blend.tick` moves them (cleared rooms grow, room pills add glow); a change always travels as a wave.
+- `js/draw/blend.js` holds the styles as three weights: lines, grass, glow. `MIX` gives each land its own; `Blend.tick` moves them (grass takes over a room once it is won, room pills add glow); a change always travels as a wave.
 - `js/draw/fluid.js` is the flow. Call `stir` or `ring` to push the ground; lines and grass read it.
 - Danger is pink and nothing else is. Grass is short in a fight and lies flat under a danger mark.
 - Open choices are numbers in `CHOICE` and can be switched in Settings while playing.
