@@ -31,6 +31,43 @@ What that is in the canyon now, and the rules it set:
 - **Powder is quiet.** The snow is the loudest thing after the engine, and it stops when you leave the ground. `lab/sound.js`, checked by `test/sound.mjs`; nobody has judged it by ear yet.
 - `js/vehicle.js` is shared with the live game and is not changed for this.
 
+### The first stretch (built 29 December, the Board leads)
+
+Mikael: *"Assuming board feels best, continue with next steps."* So `canyon.html` is
+now one leg of the endless race instead of five laps (`lab/leg.js`; `&race` keeps the
+laps for the sums).
+
+- **You join, you do not line up.** You wait at the hub's mouth and the race comes past.
+- **3.2 km to the next hub**, about a minute and a half, noon to dusk.
+- **Three wrecks of three ages**: one lying in the way, one the sand has made a ramp of,
+  one with only its tail out of a dune. The bank is live sand, not a model.
+- **Lose your hull and your sled stays.** You come back as the next number. It is there
+  next time, then a ramp, then a dune. Touch it to take back a part it carried.
+- **The hub is ridden through.** Three bays: fix the hull, or one of two parts.
+- Four parts so far, each with a price: Cold loop, Hot turbine, Wide runners, Groove skates.
+
+**Not there yet:** the five stretches of a leg are the same canyon under five suns.
+Night does not kill you yet. Rivals do not leave wrecks.
+
+### The visual list (Mikael, 29 December): one at a time
+
+Nine items, in the order they help this game most. Each one ships alone, with a
+before and after picture, a Low setting that costs little or nothing, and the checks
+passing. The next one starts when Mikael has seen the last. **Phone speed has to be
+known before 3**, because everything after it costs frame time.
+
+| order | item | what it means in Powder | done when |
+|---|---|---|---|
+| 1 | Procedural generation | The five stretches of a leg stop being the same canyon: width, bends, height, buildings from a seed, a new leg for every hub | No two stretches of a leg match, and the bot finishes 20 seeds |
+| 2 | Volumetric lighting | Sun shafts that really stop at the rock, lamps that glow in the dust. The baked shade already knows where the sun reaches | You can see the shade of an arch hanging in the air |
+| 3 | Global illumination | Red rock warms the sand beside it, the snow lights the underside of the rock and the sled. Baked from the distance field with the sun, one bounce | Shaded rock is coloured by what is next to it |
+| 4 | PBR materials | The sleds have it. Rock, sand and buildings get it: wet and dry rock, ice, glints that move with your eye | Everything on screen answers one light the same way |
+| 5 | High-poly geometry | Broken rock edges, ledges and rubble near the track, more detail close and less far away | A wall holds up from three metres |
+| 6 | Fluid simulation | Powder that swirls: air pushed by the sleds carries the spray, round wrecks and out of corners | The cloud behind a rival curls when you cut through it |
+| 7 | Ray-marched clouds | A weather front over the rim and dust storms down the canyon, lit by the low sun | A storm you see coming and ride into |
+| 8 | Ray-traced water | There is no sea, so: frozen meltwater on the canyon floor, black ice that mirrors the walls and lamps. Rays through the distance field. Fast, with no grip | The gate stands upside down in the ice |
+| 9 | FFT ocean | The same maths on sand: an open powder sea between canyons, long swells moving with the wind | One leg of a run crosses it |
+
 ## 0. Powder 2.0
 
 Mikael, 24 and 25 December: *"Let's aim for a 2.0 pitch. Closer to Galactic Racer
@@ -121,8 +158,8 @@ hub. The rock, the buildings, collision and baked shade share one distance field
 A 5% line may be too subtle to feel; if it is, raise the drag of fresh sand before
 lowering the packed line's, because the sleds are already quick for the bends.
 
-**Order of work now:** (1) phone numbers from the canyon; (2) one stretch of
-the equator between two hubs: merge in, ride, pull in, with carcasses on the way; (3) the quarter, as v14 in section 8.
+**Order of work now:** (1) phone numbers from the canyon; (2) the visual list above, one
+at a time, starting with stretches that differ; (3) the quarter, as v14 in section 8.
 
 ---
 

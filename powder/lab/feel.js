@@ -39,8 +39,8 @@ export const DROP = POWDER.rest - SPEC.rest;     // longer legs, same stance: ho
 const KEYS = Object.keys(FEEL.board).filter(k => k in SPEC), HOUSE = Object.fromEntries(KEYS.map(k => [k, SPEC[k]]));
 
 /** Give this sled a machine's balance: the feet move, the weight stays. */
-export function mount(v, kind) {
-  const F = v.feel = FEEL[kind]; v.drive = F.drive; v.press = v.kick = 0; v.pressed = 0;
+export function mount(v, kind, parts = []) {
+  const F = v.feel = { ...FEEL[kind] }; for (const p of parts) p.feel?.(F); v.drive = F.drive; v.press = v.kick = 0; v.pressed = 0;
   v.pads.forEach((p, i) => { p.z = (i < 2 ? -1 : 1) * SPEC.hl + (0.5 - F.front) * -2 * SPEC.hl; });
 }
 

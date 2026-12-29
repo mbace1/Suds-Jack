@@ -67,7 +67,7 @@ export class Works {
     this.write('POWDER 2.0');
     const sheet = new THREE.Mesh(new THREE.PlaneGeometry(47, 17), new THREE.ShaderMaterial({ ...add, uniforms: this.u, vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `varying vec2 vU; uniform float uT, uOn; void main() { float s = pow(0.5 + 0.5 * sin(vU.y * 210.0 - uT * 5.0), 8.0) * (0.3 + 0.7 * vU.y); float e = smoothstep(0.06, 0.0, vU.x) + smoothstep(0.94, 1.0, vU.x); gl_FragColor = vec4(vec3(0.25, 0.95, 0.88) * (s * 0.10 + e * 0.5) * uOn, 1.0); ${END} }` }));
-    sheet.position.set(0, 9.6, 0); G.add(sheet);
+    sheet.position.set(0, 9.6, 0); G.add(sheet); this.sheet = sheet;
   }
   write(text) {
     if (this.said === text) return; this.said = text;
@@ -110,7 +110,7 @@ export class Works {
   update(dt, o) {
     const U = this.u, z = o.camera.position.z, off = U.uAhead.value = o.back ? -240 : 240, lap = z0 => z0 - PERIOD * Math.round((z0 - z + off) / PERIOD); U.uT.value += dt;
     const t = U.uT.value; U.uDusk.value = o.dusk; U.uH.value = o.height / 2; U.uOn.value = o.live ? 1 : 0.35; U.uSunCol.value.copy(o.sun);
-    this.gate.position.set(GATE.x, 0, lap(GATE.z)); this.lamps.forEach((m, i) => m.material.color.setRGB(...(i < o.lights ? [7, 0.5, 0.25] : [0.05, 0.012, 0.012]))); this.write(o.sign);
+    this.gate.position.set(GATE.x, 0, lap(GATE.z)); this.lamps.forEach((m, i) => m.material.color.setRGB(...(i < o.lights ? [7, 0.5, 0.25] : [0.05, 0.012, 0.012]))); this.write(o.sign); this.sheet.visible = !o.hub;
     this.beams.forEach((m, i) => { m.position.z = lap(m.userData.z); m.rotation.set(0.22 + 0.24 * Math.sin(t * 0.31 + i * 2), 0, -0.30 + 0.26 * Math.sin(t * 0.23 + i)); });
     const k = ((t * 0.045) % 1) * 300 - 150; this.train.position.set(BRIDGE.x + k * Math.cos(BRIDGE.yaw), BRIDGE.y + 4.2, lap(BRIDGE.z) + k * Math.sin(BRIDGE.yaw)); this.train.rotation.y = -BRIDGE.yaw;
     for (const G of this.fly) { const D = G.userData, L = 900; let q = (D.off - t * D.v * 2.2) % L; G.position.set(D.x + 14 * Math.sin(t * 0.1 + D.off), D.y, z - 330 + q - L * Math.round((q - 0) / L)); G.rotation.set(0, D.v < 0 ? Math.PI : 0, 0.05 * Math.sin(t * 0.3 + D.off)); }

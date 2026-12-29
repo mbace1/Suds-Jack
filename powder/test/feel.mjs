@@ -5,7 +5,7 @@ const { page: p, base, close } = await open({ width: 100, height: 60, settle: 10
 await p.goto(`${base}/powder/models/manifest.json`);
 await p.evaluate(b => { const s = document.createElement('script'); s.type = 'importmap'; s.textContent = JSON.stringify({ imports: { three: 'https://cdn.jsdelivr.net/npm/three@0.167.0/build/three.module.js', 'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.167.0/examples/jsm/' } }); document.head.append(s); }, base);
 const rows = await p.evaluate(async b => {
-  const T = await import('three'), { Vehicle } = await import(`${b}/powder/js/vehicle.js?v=12`), { mount, ride, FEEL } = await import(`${b}/powder/lab/feel.js?v=1`);
+  const T = await import('three'), { Vehicle } = await import(`${b}/powder/js/vehicle.js?v=12`), { mount, ride, FEEL } = await import(`${b}/powder/lab/feel.js?v=2`);
   const flat = { scene: new T.Scene(), height: () => 0, groundUnder: (x, z, y, o) => { o.h = 0; o.surf = 1; o.deck = false; return o; }, normalAt: (x, z, n) => n.set(0, 1, 0), surfaceAt: () => 1, rocksNear: () => [] };
   const D = 180 / Math.PI, dt = 1 / 60, out = [];
   for (const kind of ['old', ...Object.keys(FEEL)]) {

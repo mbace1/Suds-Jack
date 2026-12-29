@@ -9,7 +9,7 @@
 //   high  + a short march per pixel, so a groove's near wall hides its floor
 import * as THREE from 'three';
 import { glsl, PERIOD, COURSE } from './field.js?v=3';
-import { LIVE_GLSL } from './live.js?v=3';
+import { LIVE_GLSL } from './live.js?v=4';
 import { LIGHT } from './builder.js?v=3';
 
 export const TIERS = {

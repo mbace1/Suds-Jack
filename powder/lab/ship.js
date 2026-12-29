@@ -6,9 +6,9 @@
 // What moves on them is what the physics already knows and never showed:
 // where each contact point sits in the sand, the load, the bank, the g.
 import * as THREE from 'three';
-import { DROP } from './feel.js?v=1';
+import { DROP } from './feel.js?v=2';
 import { shipUniforms, shipMaterial, glassMaterial, livery, SCHEMES, PLAIN, PAINT, CHROME, GLOW, SOFT } from './skin.js?v=1';
-import { cabin } from './cabin.js?v=1';
+import { cabin } from './cabin.js?v=2';
 import { base } from './field.js?v=3';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t;

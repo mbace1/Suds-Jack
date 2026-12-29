@@ -102,7 +102,7 @@ export class Cockpit {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffb562'; g.font = `700 46px ${F}`; g.fillText(Math.round(v.kph), 512, 236); needle(0, v.n1 * 0.97 + (v.overdrive ? 0.03 : 0)); needle(1, v.kph / 320); needle(2, v.heat, v.heat > 0.72 ? '#ff2a14' : '#ff5a2a');
     const cell = (x, w, t, on, col) => { g.fillStyle = on ? col : '#15110d'; g.fillRect(x, 356, w, 84); g.fillStyle = on ? '#120a06' : '#5d5444'; g.font = `800 40px ${F}`; g.fillText(t, x + w / 2, 400); };
     const read = (x, w, t) => { g.fillStyle = '#0d0a07'; g.fillRect(x, 356, w, 84); g.fillStyle = '#ffb562'; g.font = `800 48px ${F}`; g.fillText(t, x + w / 2, 400); };
-    read(8, 170, `P${o.place}/${o.of}`); read(186, 190, `LAP ${o.lap}/${o.laps}`); cell(384, 160, v.tripped ? 'BLOWN' : 'RED', v.tripped || v.red, '#ff3a1c'); cell(552, 150, 'TOW', v.tow > 0.3, '#7fe0d2'); cell(710, 150, 'DUST', v.dust > 0.35, '#ffb562'); read(868, 148, `${o.sun.toFixed(0)}\u00b0`); this.tex.needsUpdate = true;
+    read(8, 170, `P${o.place}/${o.of}`); read(186, 190, o.to || `LAP ${o.lap}/${o.laps}`); cell(384, 160, v.tripped ? 'BLOWN' : 'RED', v.tripped || v.red, '#ff3a1c'); cell(552, 150, 'TOW', v.tow > 0.3, '#7fe0d2'); cell(710, 150, 'DUST', v.dust > 0.35, '#ffb562'); read(868, 148, `${o.sun.toFixed(0)}\u00b0`); this.tex.needsUpdate = true;
   }
   /** Look out. */
   look(camera, v, dt, pan) {

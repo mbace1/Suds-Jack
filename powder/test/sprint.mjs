@@ -7,7 +7,7 @@ const [what = 'shots', q = 'low'] = process.argv.slice(2), arg = (k, d) => { con
 const [W, H] = arg('--size', what === 'race' ? '320x180' : '960x540').split('x').map(Number);
 const { page: p, base, errors, close } = await open({ width: W, height: H, settle: 10, log: true, mobile: H > W });
 p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/ReadPixels/.test(m.text())) console.log('[console]', m.text().slice(0, 1500)); });
-await p.goto(`${base}/powder/${process.argv.includes('--lab') ? 'sprint' : 'canyon'}.html?px=1&q=${q}${what === 'sums' || process.argv.includes('--solo') ? '&solo' : ''}`, { waitUntil: 'load' });
+await p.goto(`${base}/powder/${process.argv.includes('--lab') ? 'sprint' : 'canyon'}.html?px=1&q=${q}${what === 'sums' || process.argv.includes('--solo') ? '&solo&race' : ''}`, { waitUntil: 'load' });
 await p.waitForFunction(() => window.__ready, null, { timeout: 40000 });
 await p.evaluate(() => { __sprint.pause(true); });
 if (what === 'race') {

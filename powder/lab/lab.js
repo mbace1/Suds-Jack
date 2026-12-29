@@ -13,9 +13,9 @@ import { StreakPool } from '../js/streaks.js?v=11';
 import { DustPool } from '../js/dust.js?v=11';
 import { PAL } from '../js/palette.js?v=11';
 import { base, under, pieces, wrap, PERIOD } from './field.js?v=3';
-import { LiveSand } from './live.js?v=3';
-import { Ground, TIERS } from './ground.js?v=3';
-import { PACKED, clamp, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=2';
+import { LiveSand } from './live.js?v=4';
+import { Ground, TIERS } from './ground.js?v=4';
+import { PACKED, clamp, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=3';
 import { buildAsync } from './builder.js?v=3';
 
 const el = id => document.getElementById(id);

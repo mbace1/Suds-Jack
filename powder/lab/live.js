@@ -290,8 +290,19 @@ export class LiveSand {
       const o = this._mi((i + 0.5) * MC, (j + 0.5) * MC); if (o < 0) continue;
       let h = 0, p = 0;
       for (const [a, b] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) { _h = _p = 0; fn((i + a) * MC, (j + b) * MC); h += _h / 4; p += _p / 4; }
-      if (h || p) this._memSet(o, Math.max(-0.7, Math.min(0.6, this.memF[o * 2] + h)), Math.min(1, this.memF[o * 2 + 1] + p));
+      if (h || p) this._memSet(o, Math.max(Math.min(-0.7, this.memF[o * 2]), Math.min(Math.max(0.6, this.memF[o * 2]), this.memF[o * 2] + h)), Math.min(1, this.memF[o * 2 + 1] + p));
     }
+  }
+  /** Bank sand here, out of sight ahead of the sled: fn(dx, dz) -> metres. No fn: the wind takes it away again. */
+  pile(x, z, R, fn) {
+    if (!this.memF) return;
+    for (let j = Math.floor((z - R) / MC); j <= (z + R) / MC; j++) for (let i = Math.floor((x - R) / MC); i <= (x + R) / MC; i++) {
+      const o = this._mi((i + 0.5) * MC, (j + 0.5) * MC), dx = (i + 0.5) * MC - x, dz = (j + 0.5) * MC - z; if (o < 0 || dx * dx + dz * dz > R * R) continue;
+      const h = fn ? fn(dx, dz) : 0; if (fn && h < 0.01) continue;
+      if (fn || this.memF[o * 2] > 0.3) this._memSet(o, fn ? Math.max(0, this.memF[o * 2]) * 0.3 + h : 0, fn ? 0.25 : this.memF[o * 2 + 1]);
+    }
+    this.memT.needsUpdate = true;
+    if (Math.abs(x - this.cx) < SPAN / 2 + R && Math.abs(z - this.cz) < SPAN / 2 + R) this.again = true;          // it is in sight after all: read it now
   }
   /** Bilinear, the way the texture is read, so the two copies start equal. */
   _memRead(x, z) {
@@ -330,8 +341,8 @@ export class LiveSand {
     const d = this.c, ox = this.cx, oz = this.cz;
     // both grids step their window by whole mirror cells
     const nx = Math.round(x / (2 * d)) * 2 * d, nz = Math.round(z / (2 * d)) * 2 * d;
-    if (this.wipe || Math.abs(nx - ox) > SPAN * 0.4 || Math.abs(nz - oz) > SPAN * 0.4) {
-      if (this.memF && !this.wipe) this._whole(ox, oz, true);          // a jump: keep what was here
+    if (this.wipe || this.again || Math.abs(nx - ox) > SPAN * 0.4 || Math.abs(nz - oz) > SPAN * 0.4) {
+      if (this.memF && !this.wipe && !this.again) this._whole(ox, oz, true);          // a jump: keep what was here
       this.H.fill(0); this.P.fill(0); this.q = this.wipe ? 0 : this.q;
       if (this.memF && this.wipe) { this.memF.fill(0); this.mem.fill(0); }
       if (this.memF) { this.memT.needsUpdate = true; if (!this.wipe) this._whole(nx, nz, false); }
@@ -341,7 +352,7 @@ export class LiveSand {
       r.setClearColor(col, al);
       // "came from far away": every texel then reads the memory for itself
       this.slump.uniforms.uOld.value.set(nx + (this.wipe ? 0 : SPAN * 3), nz);
-      this.wipe = false;
+      this.wipe = this.again = false;
     } else {
       this._strips(ox, oz, nx, nz);
       this.slump.uniforms.uOld.value.set(ox, oz);
