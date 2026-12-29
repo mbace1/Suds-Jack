@@ -24,13 +24,13 @@ import { Sound } from './sound.js?v=1';
 import { PAL } from '../js/palette.js?v=11';
 import { base, under, pieces, wrap, canyon, COURSE, PERIOD } from './field.js?v=4';
 import { LiveSand, TRACK } from './live.js?v=5';
-import { Ground, TIERS, airUniforms } from './ground.js?v=5';
-import { Grains } from './grains.js?v=4';
-import { buildAsync, Stream, LIGHT } from './builder.js?v=4';
-import { PACKED, clamp, ss, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=4';
+import { Ground, TIERS, airUniforms } from './ground.js?v=6';
+import { Grains } from './grains.js?v=5';
+import { buildAsync, Stream, LIGHT } from './builder.js?v=5';
+import { PACKED, clamp, ss, makeAir, makeWorld, lineX, drive, place, cut, collide, basis, _f, _r, makeCam, placeCamera, shipShadows, press } from './rig.js?v=5';
 import { Works } from './works.js?v=4';
 import { Leg, PARTS, lost } from './leg.js?v=2';
-import { Post } from './post.js?v=1';
+import { Post } from './post.js?v=2';
 
 const CANYON = COURSE === 'canyon';
 
@@ -146,7 +146,7 @@ function setTier(q) {
   live = world.live = new LiveSand(renderer, TIERS[q].sim, true); leg?.forget();
   ground = new Ground(scene, live, SUN, q, { ships: 12, air });
   if (built && !ground.pieces.length) ground.setPieces(built);
-  if (CANYON) { post?.dispose(); post = new Post(renderer, q); }
+  if (CANYON) { post?.dispose(); post = new Post(renderer, q, ground.u); }
   key.shadow.map?.dispose(); key.shadow.map = null; key.shadow.mapSize.setScalar({ low: 1024, mid: 1536, high: 2048 }[q]);
   grains = new Grains(renderer, scene, live, ground, SIDE[q], 6);
   setSun(sunDeg);
@@ -613,7 +613,7 @@ function draw(dt, show = true) {
   works.update(dt, { camera, back, height: renderer.getContext().drawingBufferHeight, dusk, sun: ground.u.uSunCol.value, lights: mode === 'lights' ? lights : 0, live: mode === 'race', hub: LEG && player.pos.z < -(LAPS - 1) * PERIOD - 60, sign: LEG ? (player.pos.z < -(LAPS - 1) * PERIOD - 60 ? `HUB ${run.hub + 1}` : player.pos.z < -60 ? `${(KM - Math.max(1, player.lap + 1) * PERIOD / 1000).toFixed(1)} KM TO HUB ${run.hub + 1}` : `HUB ${run.hub}`) : mode === 'race' ? (player.lap >= LAPS - 1 ? 'LAST LAP' : `LAP ${player.lap + 1} OF ${LAPS}`) : 'POWDER 2.0' });
   key.intensity += (0.25 + 2.35 * sunAt(player.pos) - key.intensity) * Math.min(1, dt * 9);
   if (mirrorLap !== player.lap) mirror();
-  post.render(scene, camera, { sun: SUN, fast: tv.on ? 0 : ss(24, 52, player.speed) * 0.8 + (player.red ? 0.4 : 0), rays: 0.42 + 0.3 * dusk });
+  post.render(scene, camera, { fast: tv.on ? 0 : ss(24, 52, player.speed) * 0.8 + (player.red ? 0.4 : 0), rays: 1 });
 }
 function frame(now) {
   requestAnimationFrame(frame);

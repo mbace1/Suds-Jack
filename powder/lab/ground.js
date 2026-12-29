@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { glsl, PERIOD, COURSE, canyon } from './field.js?v=4';
 import { LIVE_GLSL } from './live.js?v=5';
-import { LIGHT } from './builder.js?v=4';
+import { LIGHT, BEAM } from './builder.js?v=5';
 
 export const TIERS = {
   //       texels, ring cells, inner cell, live-shadow steps, relief steps, glints, pixels on the short side
@@ -484,7 +484,7 @@ export class Ground {
       uBounce: { value: new THREE.Color(0.50, 0.34, 0.42).multiplyScalar(0.62) },
       ...(o.air || airUniforms()),
       tRip: { value: Ground.rip || (Ground.rip = rippleTexture()) },
-      tLight: { value: null }, tCrowd: { value: Ground.none || (Ground.none = blank()) },
+      tLight: { value: null }, tBeam: { value: null }, tCrowd: { value: Ground.none || (Ground.none = blank()) },
       uShip: { value: Array.from({ length: ships }, () => new THREE.Matrix4()) },
       uShipBox: { value: new THREE.Vector4(0, 0, 40, 0) },
       tCast: { value: null }, uCast: { value: new THREE.Matrix4() }, uCastOn: { value: new THREE.Vector3(0, 1 / 1024, 32) },
@@ -567,7 +567,9 @@ export class Ground {
     };
     const t = { b, geos: [...put(b, 40), ...put(b.w, 80, { aCol: [b.w.col, 3], aUv: [b.w.uv, 2] })] }; Ground.tiles.set(b.n, t);
     if (!Ground.light) { const T = Ground.light = new THREE.DataTexture(new Uint8Array(b.W * b.D * 3 * 4).fill(255), b.W, b.D * 3, THREE.RGBAFormat); T.minFilter = T.magFilter = THREE.LinearFilter; T.wrapT = THREE.RepeatWrapping; }
-    Ground.light.image.data.set(b.light, (((-b.n % 3) + 3) % 3) * b.D * b.W * 4); Ground.light.needsUpdate = true; this.u.tLight.value = Ground.light; this._hang(t);
+    Ground.light.image.data.set(b.light, (((-b.n % 3) + 3) % 3) * b.D * b.W * 4); Ground.light.needsUpdate = true; this.u.tLight.value = Ground.light;
+    const bw = BEAM.w / BEAM.cell, bd = BEAM.d / BEAM.cell; if (!Ground.beam) { const T = Ground.beam = new THREE.DataTexture(new Uint8Array(bw * bd * 3), bw, bd * 3, THREE.RedFormat); T.minFilter = T.magFilter = THREE.LinearFilter; T.wrapT = THREE.RepeatWrapping; }
+    Ground.beam.image.data.set(b.beam, (((-b.n % 3) + 3) % 3) * bw * bd); Ground.beam.needsUpdate = true; this.u.tBeam.value = Ground.beam; this._hang(t);
   }
   dropTile(n) { const t = Ground.tiles.get(n); if (!t) return; Ground.tiles.delete(n); this.pieces = this.pieces.filter(m => { if (m.tile !== t) return true; this.scene.remove(m); return false; }); for (const g of t.geos) g.dispose(); }
   _hang(t) { for (const g of t.geos) { const m = new THREE.Mesh(g, g.works ? this.worksMat : this.pieceMat); m.tile = t; m.matrixAutoUpdate = false; this.scene.add(m); this.pieces.push(m); } }

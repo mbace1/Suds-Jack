@@ -92,7 +92,7 @@ known before 3**, because everything after it costs frame time.
 | order | item | what it means in Powder | done when |
 |---|---|---|---|
 | 1, built | Procedural generation | The five stretches of a leg stop being the same canyon: width, bends, height, buildings from a seed, a new leg for every hub | No two stretches of a leg match, and the bot finishes 20 seeds |
-| 2 | Volumetric lighting | Sun shafts that really stop at the rock, lamps that glow in the dust. The baked shade already knows where the sun reaches | You can see the shade of an arch hanging in the air |
+| 2, built | Volumetric lighting | Sun shafts that really stop at the rock, lamps that glow in the dust. The baked shade already knows where the sun reaches | You can see the shade of an arch hanging in the air |
 | 3 | Global illumination | Red rock warms the sand beside it, the snow lights the underside of the rock and the sled. Baked from the distance field with the sun, one bounce | Shaded rock is coloured by what is next to it |
 | 4 | PBR materials | The sleds have it. Rock, sand and buildings get it: wet and dry rock, ice, glints that move with your eye | Everything on screen answers one light the same way |
 | 5 | High-poly geometry | Broken rock edges, ledges and rubble near the track, more detail close and less far away | A wall holds up from three metres |

@@ -8,6 +8,15 @@ import * as parts from './parts.js?v=3';
 const CANYON = COURSE === 'canyon';
 export const LIGHT = CANYON ? { x0: -72, z0: -320, w: 144, d: 640, cell: 1.6 } : { x0: -78, z0: -262, w: 132, d: 262, cell: 0.8 };
 
+/** The sun's rays through the air (air.js): one number for each spot on the level `plane`. */
+export const BEAM = { x0: -112, w: 224, d: 640, cell: 2, plane: 12 };
+/** Down one ray of sun from above everything: the height of the first thing it meets, or the bottom. */
+function lastIn(x, z, s) {
+  let Y = 121; const ax = s.x / s.y, az = s.z / s.y, slow = s.y * 0.92;
+  while (Y > -5) { const d = solid(x + ax * (Y - BEAM.plane), Y, z + az * (Y - BEAM.plane)); if (d < 0.15) return Y; Y -= Math.max(0.35, Math.min(14, d) * slow); }
+  return -6;
+}
+
 /** Toward the sun until the ray is clear of the towers. Long steps far out: a wall's edge is soft by then. */
 function sunIn(x, y, z, s) {
   let t = 0.8, v = 1;
@@ -51,8 +60,10 @@ export function buildTile({ leg, loop, n, cell }) {
     const x = LIGHT.x0 + (i + 0.5) * LIGHT.cell, z = -320 - canyon.PERIOD * n + (j + 0.5) * LIGHT.cell, q = (j * W + i) * 4, y = base(x, z); canyon.sunDir(z, s);
     light[q] = light[q + 2] = 255 * sunIn(x, y + 0.2, z, s); light[q + 1] = 255 * open(x, y + 0.12, z, up); light[q + 3] = 255;
   }
+  const bw = BEAM.w / BEAM.cell, bd = BEAM.d / BEAM.cell, beam = new Uint8Array(bw * bd);
+  for (let j = 0; j < bd; j++) { const z = -320 - canyon.PERIOD * n + (j + 0.5) * BEAM.cell; canyon.sunDir(z, s); for (let i = 0; i < bw; i++) beam[j * bw + i] = Math.max(0, Math.min(255, Math.round((lastIn(BEAM.x0 + (i + 0.5) * BEAM.cell, z, s) + 6) / 128 * 255))); }
   const a = sorted(rock.pos, rock.idx, 40), b = sorted(w.pos, w.idx, 80);
-  return { n, leg, loop, pos: rock.pos, nor, info: info(rock.pos, nor, rock.local, true), idx: a.idx, bins: a.bins, light, W, D,
+  return { n, leg, loop, pos: rock.pos, nor, info: info(rock.pos, nor, rock.local, true), idx: a.idx, bins: a.bins, light, W, D, beam,
     w: { pos: w.pos, nor: w.nor, col: w.col, uv: w.uv, idx: b.idx, bins: b.bins, info: info(w.pos, w.nor, w.kind) }, ms: Date.now() - t0 };
 }
 
@@ -94,7 +105,7 @@ export function buildAsync(cell, sun) {
   return new Promise(res => {
     const here = () => setTimeout(() => res({ ...build(cell, sun), worker: false }), 30);
     let w;
-    try { w = new Worker(new URL(`./builder.js?v=4&course=${COURSE}`, import.meta.url), { type: 'module' }); } catch { return here(); }
+    try { w = new Worker(new URL(`./builder.js?v=5&course=${COURSE}`, import.meta.url), { type: 'module' }); } catch { return here(); }
     w.onmessage = e => { res({ ...e.data, worker: true }); w.terminate(); };
     w.onerror = e => { e.preventDefault?.(); w.terminate(); here(); };
     w.postMessage({ cell, sun });
@@ -122,7 +133,7 @@ export class Stream {
     let h = this.hands.find(h => !h.q);
     if (!h && this.hands.length < 2) {
       try {
-        const w = new Worker(new URL(`./builder.js?v=4&course=${COURSE}`, import.meta.url), { type: 'module' }); h = { w, q: null }; this.hands.push(h);
+        const w = new Worker(new URL(`./builder.js?v=5&course=${COURSE}`, import.meta.url), { type: 'module' }); h = { w, q: null }; this.hands.push(h);
         w.onmessage = e => this._finish(h.q, e.data, h);
         // no workers here: what was asked for is made on this side instead
         w.onerror = e => { e.preventDefault?.(); this.alone = true; for (const a of this.hands) { a.w.terminate(); if (a.q) { this.busy.delete(a.q.k); this.queue.unshift(a.q); a.q = null; } } this.hands.length = 0; this._next(); };
