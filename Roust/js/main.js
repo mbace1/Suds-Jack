@@ -1,21 +1,22 @@
 // The combat lab: one room, one enemy script, three combat versions, and a report.
 import * as THREE from 'three';
-import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=10';
-import { VERSIONS } from './content/versions.js?v=10';
-import { WEAPONS } from './content/weapons.js?v=10';
-import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=10';
-import { makePill } from './core/pills.js?v=10';
-import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=10';
-import { drawBird, drawLoose } from './draw/bird.js?v=10';
-import { PATHS, exitWords } from './content/acts.js?v=10';
-import { gearWords } from './content/gear.js?v=10';
-import { Stage } from './draw/stage.js?v=10';
-import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=10';
-import { Ink, CHOICE } from './draw/ink.js?v=10';
-import { Input } from './input.js?v=10';
-import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=10';
+import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=11';
+import { VERSIONS } from './content/versions.js?v=11';
+import { WEAPONS } from './content/weapons.js?v=11';
+import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=11';
+import { makePill } from './core/pills.js?v=11';
+import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=11';
+import { drawBird, drawLoose } from './draw/bird.js?v=11';
+import { PATHS, exitWords } from './content/acts.js?v=11';
+import { gearWords } from './content/gear.js?v=11';
+import { Stage } from './draw/stage.js?v=11';
+import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=11';
+import { Ink, CHOICE } from './draw/ink.js?v=11';
+import { drawLoft } from './draw/loft.js?v=11';
+import { Input } from './input.js?v=11';
+import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=11';
 
-export const BUILD = 'combat lab 10';
+export const BUILD = 'combat lab 11';
 const $ = id => document.getElementById(id), STEP = 1 / 120;
 let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -39,7 +40,7 @@ function applyOpt() { input.sens = OPT.look; input.invert = OPT.flip; sound.vol 
 let from = 'menu'; function options() { from = mode === 'pause' ? 'pause' : 'menu'; applyOpt(); show('opts'); }
 const share = r => { const n = r.meleeKills + r.gunKills + (r.pillKills || 0); return n ? r.meleeKills / n : 0; }, mine = id => store.runs.filter(r => r.version === id && r.build === BUILD);
 
-const stageSim = () => { const s = new Sim('simple', { waves: [[]] }); s.waveT = 1e9; s.room.blocks = []; s.dress(s.room, 11, ['hills', 'dunes', 'swell', 'terraces'][Math.floor(Math.random() * 4)]); s.here ||= null; s.roomKey++; return s; };
+const stageSim = () => { const s = new Sim('simple', { waves: [[]] }); s.waveT = 1e9; s.room.blocks = []; s.dress(s.room, 11, ['hills', 'dunes', 'swell', 'terraces', 'isles'][Math.floor(Math.random() * 5)]); s.here ||= null; s.roomKey++; return s; };
 let sim = stageSim(), mode = 'menu', current = null, acc = 0, freeze = 0, last = 0, t = 0, shake = 0, fx = [], amp = 0, quality = 1, slowFrames = 0, hurt = 0, glide = 0, demo = -1, again = false, message = 0;
 sim.waveT = 1e9;
 
@@ -82,7 +83,7 @@ function menu() {
   $('stats').hidden = !any; $('results').innerHTML = `<thead><tr><td></td>${VERSIONS.map(v => `<th scope="col">${v.name}</th>`).join('')}</tr></thead><tbody>${[['Fun', r => avg(r.filter(x => x.joy), x => x.joy, 1)], ['Runs', r => r.length], ['Again', r => r.filter(x => x.replay).length], ['Floor', r => avg(r, x => x.floor, 1)], ['Rooms', r => avg(r, x => x.rooms)], ['Melee %', r => avg(r, x => share(x) * 100)], ['Hits', r => avg(r, x => x.hits, 1)]].map(([n, f]) => `<tr><th scope="row">${n}</th>${VERSIONS.map(v => `<td>${f(mine(v.id))}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 $('versions').addEventListener('click', e => { const b = e.target.closest('button'); if (b) start(b.dataset.v); });
-$('tries').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.go; if (!k) return; start(current || 'simple'); sim.hatch(); if (k === 'slide' || k === 'clouds') sim.startRide(k); else sim.enterWonder(k); });
+$('tries').addEventListener('click', e => { const k = e.target.closest('button')?.dataset.go; if (!k) return; start(current || 'simple'); sim.hatch(); if (k === 'slide' || k === 'clouds') sim.startRide(k); else if (k === 'isles') sim.tour(k); else sim.enterWonder(k); });
 $('resumeBtn').addEventListener('click', resume); $('restartBtn').addEventListener('click', () => start(current)); for (const b of document.querySelectorAll('.toMenu')) b.addEventListener('click', leave);
 $('againBtn').addEventListener('click', () => start(current, true)); $('nextBtn').addEventListener('click', e => start(e.currentTarget.dataset.v));
 $('pauseBtn').addEventListener('click', pause);
@@ -148,11 +149,11 @@ function react() {
     else if (e.t === 'secret') { shake = 0.6; burst({ ...e, h: 3 }, 40, 9, [WHITE, ...PAINTS.purple], 0.8); drawMap(); } else if (e.t === 'heal') { stage.ripple(e.x, e.z, 5, WHITE); burst({ ...e, h: 2 }, 16, 5, [WHITE], 0.6); } else if (e.t === 'short') { $('ink').classList.remove('no'); void $('ink').offsetWidth; $('ink').classList.add('no'); }
     else if (e.t === 'wave') stage.dry(); else if (e.t === 'pill') { const q = e.pill, c = hueTones(q.hue ?? 48), all = q.scope === 'all'; stage.dry(); freeze = calm ? 0 : 0.12; shake = all ? 0.8 : 0.4; say(q.name, 1.8, q.mystery ? words(q) : ''); burst({ ...e, h: 2 }, all ? 70 : 34, 10, [...c, WHITE], 0.9); stage.paint(e.x, e.z, c, 0, 0, all ? 1.5 : 1); for (let i = 0; i < (all ? 4 : 2); i++) stage.ripple(e.x, e.z, 7 + i * 8, i % 2 ? hueTones(q.hue2 ?? 200)[0] : c[0]); }
     else if (e.t === 'form') { const c = hueTones(e.hue ?? 48); freeze = calm ? 0 : 0.3; shake = 1; say(FAMILIES[e.form].word, 2.6); burst({ ...e, h: 2 }, 120, 14, [...c, WHITE], 1.2); for (let i = 0; i < 5; i++) stage.ripple(e.x, e.z, 6 + i * 6, c[i % 3]); }
-    else if (e.t === 'blast') { if (fx.length < 180) burst(e, 5, 6, [hue(), WHITE], 0.25); if (e.R > 2.2) stage.ripple(e.x, e.z, e.R, hue()); } else if (e.t === 'pad') stage.ripple(e.x, e.z, 3, hueTones(150)[0]);
+    else if (e.t === 'blast') { if (fx.length < 180) burst(e, 5, 6, [hue(), WHITE], 0.25); if (e.R > 2.2) stage.ripple(e.x, e.z, e.R, hue()); } else if (e.t === 'pad' || e.t === 'lift') stage.ripple(e.x, e.z, 3, sim.mutation ? hueTones(190)[0] : WHITE); else if (e.t === 'glint') { burst({ ...e, y: e.y + 0.9, h: 0.6 }, e.all ? 40 : 14, e.all ? 9 : 5, sim.mutation ? [...hueTones(190), WHITE] : [WHITE], 0.6); if (e.all) { stage.ripple(e.x, e.z, 10, hue()); hud(true); } } else if (e.t === 'sip') burst(e, 3, 4, [WHITE], 0.25);
     else if (e.t === 'shock') { shake = 0.4; stage.ripple(e.x, e.z, e.R, PAINTS.green[0]); burst(e, 14, 8, PAINTS.green, 0.4); } else if (e.t === 'ward') { stage.ripple(e.x, e.z, 4, PAINTS.blue[0]); burst(e, 18, 8, PAINTS.blue, 0.5); } else if (e.t === 'won' || e.t === 'dead') { finish(); return; } }
 }
 function draw(dt) {
-  pen.begin(); pen.time = calm ? 0 : t; const p = sim.p, g = sim.ride ? p.y + 0.05 : sim.heightAt(p.x, p.z) + 0.05; syncRoom(); if (sim.ride && !sim.ride.fly && sim.ride.y <= 0 && dt) spray(3, [...hueTones(190), WHITE]); drawPills(pen, sim, t, input.yaw); drawLive(pen, sim, t); drawMoments(pen, sim, t); drawGates(pen, sim, t); drawTrail(pen, sim, t);
+  pen.begin(); pen.time = calm ? 0 : t; const p = sim.p, g = sim.ride ? p.y + 0.05 : sim.floorAt(p.x, p.z, p.y) + 0.05; syncRoom(); if (sim.ride && !sim.ride.fly && sim.ride.y <= 0 && dt) spray(3, [...hueTones(190), WHITE]); drawPills(pen, sim, t, input.yaw); drawLive(pen, sim, t); drawMoments(pen, sim, t); drawLoft(pen, sim, t, !ink.on, sim.mutation ? hueTones(190) : [[0.95, 0.95, 0.96], [0.6, 0.6, 0.64], [0.35, 0.35, 0.4]]); drawGates(pen, sim, t); drawTrail(pen, sim, t);
   const sh = 0.42 * sim.m.size; if (!sim.ride?.fly) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = (i + 1) / 8 * 6.283; pen.stroke([p.x + Math.cos(a) * sh, g, p.z + Math.sin(a) * sh], [p.x + Math.cos(b) * sh, g, p.z + Math.sin(b) * sh], 0.035, p.ground ? [0.25, 0.25, 0.28] : [0.6, 0.6, 0.56], 900 + i, 901 + i); } // where the feet will land
   if (sim.state !== 'dead' && (sim.riding || sim.ride?.fly)) drawBird(pen, sim, t); else if (sim.bird?.off && !sim.ride) drawLoose(pen, sim, t); if (ink.on) ink.figures(pen, sim, t, dt); else { if (sim.state !== 'dead') drawRonnie(pen, sim, t, false); for (const e of sim.enemies) drawEnemy(pen, e, sim, t); } drawShots(pen, sim, input, t);
   if (p.target && mode === 'play') { const e = p.target, y = e.y + e.d.h * 0.55, c = Math.cos(input.yaw), s = -Math.sin(input.yaw), r = e.d.r + 0.35; for (const m of [-1, 1]) pen.line([[e.x + c * r * m * .7, y + r, e.z + s * r * m * .7], [e.x + c * r * m, y + r * .7, e.z + s * r * m], [e.x + c * r * m, y - r * .7, e.z + s * r * m], [e.x + c * r * m * .7, y - r, e.z + s * r * m * .7]], 0.035, [0.6, 0.6, 0.57], 950 + m * 5); }

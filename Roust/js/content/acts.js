@@ -3,11 +3,11 @@
 export const FLOORS = 6, PER_ACT = 2;
 export const actOf = n => Math.min(2, Math.floor((n - 1) / PER_ACT));
 export const PATHS = {
-  green: { act: 0, name: 'GREEN', hue: 125, lands: ['hills', 'sea', 'terraces', 'flat'], boss: 'crater', foes: ['runner', 'hopper', 'spitter'] },
+  green: { act: 0, name: 'GREEN', hue: 125, lands: ['isles', 'hills', 'sea', 'terraces', 'flat'], boss: 'crater', foes: ['runner', 'hopper', 'spitter'] },
   dust: { act: 0, name: 'DUST', hue: 40, lands: ['dunes', 'crater', 'canyon', 'flat'], boss: 'dunes', foes: ['runner', 'spitter', 'roller'] },
   stone: { act: 1, name: 'STONE', hue: 20, lands: ['canyon', 'columns', 'crater', 'ribs'], boss: 'columns', foes: ['runner', 'warden', 'roller', 'lobber'] },
-  tide: { act: 1, name: 'TIDE', hue: 200, lands: ['sea', 'swell', 'terraces', 'hills'], boss: 'swell', foes: ['hopper', 'diver', 'spitter', 'lobber'] },
-  peak: { act: 2, name: 'PEAK', hue: 215, lands: ['summit', 'spires', 'columns', 'canyon'], boss: 'summit', foes: ['warden', 'sniper', 'diver', 'roller'] },
+  tide: { act: 1, name: 'TIDE', hue: 200, lands: ['isles', 'sea', 'swell', 'terraces', 'hills'], boss: 'swell', foes: ['hopper', 'diver', 'spitter', 'lobber'] },
+  peak: { act: 2, name: 'PEAK', hue: 215, lands: ['isles', 'summit', 'spires', 'columns', 'canyon'], boss: 'summit', foes: ['warden', 'sniper', 'diver', 'roller'] },
   storm: { act: 2, name: 'STORM', hue: 262, lands: ['swell', 'spires', 'summit', 'dunes'], boss: 'spires', foes: ['hopper', 'diver', 'sniper', 'spitter'] },
   // Only offered to those who found the hidden room.
   under: { act: -1, name: 'UNDER', hue: 58, lands: ['ribs', 'columns', 'spires', 'crater'], boss: 'ribs', foes: ['runner', 'hopper', 'warden', 'lobber', 'diver', 'roller', 'sniper'] },

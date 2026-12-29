@@ -4,9 +4,9 @@
 //   glow   the older look: lines bend into height rings and give off light
 // A change is a wave that runs out from Ronnie and redraws the land behind it.
 import * as THREE from 'three';
-import { INK } from './pen.js?v=10';
-// flat dunes hills crater summit canyon terraces sea meadow clouds giant columns swell spires ribs : [grass, glow]
-export const MIX = [[0, .1], [0, .08], [.72, .1], [0, .7], [.35, .2], [0, .25], [.45, .15], [0, .6], [1.05, .12], [0, .5], [.5, .2], [0, .75], [.15, .6], [.2, .5], [.1, .3]];
+import { INK } from './pen.js?v=11';
+// flat dunes hills crater summit canyon terraces sea meadow clouds giant columns swell spires ribs isles : [grass, glow]
+export const MIX = [[0, .1], [0, .08], [.72, .1], [0, .7], [.35, .2], [0, .25], [.45, .15], [0, .6], [1.05, .12], [0, .5], [.5, .2], [0, .75], [.15, .6], [.2, .5], [.1, .3], [.6, .2]];
 export class Blend {
   constructor() { this.u = { sty: { value: new THREE.Vector4() }, fro: { value: new THREE.Vector4(0, 0, 999, 0) }, fight: { value: 0 } }; this.cur = [0, 0]; this.key = ''; }
   set(g, w, x, z, now) { // where the land should go, and where the wave starts

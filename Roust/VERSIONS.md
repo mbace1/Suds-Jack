@@ -1,5 +1,10 @@
 # Roust — Version Log
 
+## v11 — 2026-12-29
+- Floating islands you can climb: jump up through one, land on top, move on before it sinks. Light every island in a room for ink
+- Water that runs up: jump in and it carries you. It also drinks enemy shots, until it runs dry
+- A new land in the sky, with far islands that lean, turn over and pour in their own direction. Some fights elsewhere get islands and waterfalls too
+
 ## v10 — 2026-12-29
 - Owner's picks: danger is the land's own lines turned pink, enemies stay black, and grass takes over a room once it is won
 

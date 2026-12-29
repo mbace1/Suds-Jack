@@ -27,8 +27,10 @@ Object.assign(LANDS, {
   swell: { style: 'crystal', cover: 0, motes: 5, form: 0, h: c => { const u = c.r * 0.34 + c.n(c.x / 12, c.z / 12) * 3 + c.q * 6, w = (0.5 + 0.5 * Math.sin(u)) ** 1.6; return w * mix(2.5, 10, step(c.R, c.R + 40, c.r)) * step(0, 7, c.r); } },
   spires: { style: 'crystal', cover: 0.16, motes: 4, form: 2, h: c => c.n(c.x / 10, c.z / 10) * 2 + step(c.R + 1, c.R + 9, c.r) * c.n(c.x / 3.6, c.z / 3.6) ** 5 * 44 },
   ribs: { style: 'ruin', cover: 0, motes: 3, form: 1, h: c => { const u = c.x * Math.cos(c.a) + c.z * Math.sin(c.a), v = c.z * Math.cos(c.a) - c.x * Math.sin(c.a), k = Math.abs(Math.cos(u * 0.27)) ** 9, side = Math.abs(v); return k * (step(4, 20, side) * 2.1 + step(c.R, c.R + 24, side) * 17) + c.n(c.x / 14, c.z / 14) * 1.1 + step(3, 0, side) * 0.7; } },
+  // The top of an island: past the edge there is nothing at all, only sky above and below.
+  isles: { style: 'rock', cover: 0.3, motes: 5, form: 3, h: c => { const w = c.n(c.x / 5, c.z / 5) * 3.4 + 0.6, e = c.r - c.R - w; return (c.n(c.x / 10, c.z / 10) * 1.5 + c.n(c.x / 4 + 5, c.z / 4) * 0.3) * step(3, 9, c.r) - step(0, 3.4, e) * 60; } },
 });
-export const PLACES = ['dunes', 'hills', 'crater', 'summit', 'canyon', 'terraces', 'sea', 'flat', 'columns', 'swell', 'spires', 'ribs'];
+export const PLACES = ['dunes', 'hills', 'crater', 'summit', 'canyon', 'terraces', 'sea', 'flat', 'columns', 'swell', 'spires', 'ribs', 'isles'];
 export class Land {
   constructor(kind, seed, R) {
     this.kind = kind; this.seed = seed; this.R = R; Object.assign(this, LANDS[kind]); this.flat = !this.h; this.index = Object.keys(LANDS).indexOf(kind); this.grid = null; if (this.flat) return;

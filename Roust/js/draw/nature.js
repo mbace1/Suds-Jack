@@ -1,9 +1,9 @@
 // Living things around the room: swaying grass, drifting particles, big soft forms, the water slide.
 // All of it is placed by the graphics card and follows the player, so a field never ends.
 import * as THREE from 'three';
-import { GRID } from '../core/land.js?v=10';
-import { PIPE } from '../core/ride.js?v=10';
-import { shared, LAND, INK } from './pen.js?v=10';
+import { GRID } from '../core/land.js?v=11';
+import { PIPE } from '../core/ride.js?v=11';
+import { shared, LAND, INK } from './pen.js?v=11';
 const blank = new THREE.DataTexture(new Uint16Array(1), 1, 1, THREE.RedFormat, THREE.HalfFloatType); blank.needsUpdate = true;
 shared.land.value = blank;
 export function setLand(land) {
@@ -64,7 +64,7 @@ export class Nature {
   }
   // Puts the forms round a room. Same seed, same place.
   place(land, seed, big) {
-    if (land.form === 5) { [[0, 12, -62, 27], [-17, -21, -20, 25], [17, -21, -20, 25], [-16, -22, 20, 24], [16, -22, 20, 24], [0, -15, 66, 24]].forEach((v, i) => this.at.setXYZW(i, ...v)); this.at.needsUpdate = true; this.forms.geometry.instanceCount = 6; return; } this.forms.geometry.instanceCount = 4; const h = i => { const v = Math.sin(seed * 0.01 + i * 78.23) * 43758.5; return v - Math.floor(v); }; for (let i = 0; i < 4; i++) { const a = i * 1.57 + h(i) * 1.1, r = (big ? 74 : 58) + h(i + 9) * 16, s = 9 + h(i + 5) * 11, x = Math.cos(a) * r, z = Math.sin(a) * r; this.at.setXYZW(i, x, land.at(x, z) + s * (land.form === 3 ? 1.1 : 0.72), z, s); } this.at.needsUpdate = true; }
+    if (land.form === 5) { [[0, 12, -62, 27], [-17, -21, -20, 25], [17, -21, -20, 25], [-16, -22, 20, 24], [16, -22, 20, 24], [0, -15, 66, 24]].forEach((v, i) => this.at.setXYZW(i, ...v)); this.at.needsUpdate = true; this.forms.geometry.instanceCount = 6; return; } this.forms.geometry.instanceCount = 4; const h = i => { const v = Math.sin(seed * 0.01 + i * 78.23) * 43758.5; return v - Math.floor(v); }; for (let i = 0; i < 4; i++) { const a = i * 1.57 + h(i) * 1.1, r = (big ? 74 : 58) + h(i + 9) * 16, s = 9 + h(i + 5) * 11, x = Math.cos(a) * r, z = Math.sin(a) * r; this.at.setXYZW(i, x, land.kind === 'isles' ? 6 + h(i + 13) * 26 : land.at(x, z) + s * (land.form === 3 ? 1.1 : 0.72), z, s); } this.at.needsUpdate = true; }
   ride(ride) {
     if (this.slide) { this.slide.geometry.dispose(); this.scene.remove(this.slide); this.slide = null; } this.puffs.visible = !!ride?.fly; if (!ride) return;
     if (ride.fly) { const L = [], h = i => { const v = Math.sin(i * 91.7 + ride.pts[50].yaw * 13) * 43758.5; return v - Math.floor(v); }, st = ride.items.filter(q => q.storm); for (const q of st) for (let i = 0; i < 5; i++) L.push({ s: q.s + 0.5 + i * 0.4, p: ride.on(q.s + 0.5 + i * 0.4, q.u + (h(i + q.s) - 0.5) * 2.4, q.y + 1.2 + (h(i * 3 + q.s) - 0.5) * 1.6), r: 5.2, k: 1 }); for (let i = 0; L.length < 260; i++) { const s = h(i) * (ride.len + 50), a = h(i + 400) * 6.283, far = h(i + 800), d = far < 0.3 ? 5 + h(i + 90) * 6 : 14 + far * 34; L.push({ s, p: ride.on(s, Math.cos(a) * d * 1.3, Math.sin(a) * d * 0.7 - 2), r: (far < 0.3 ? 3.5 : 7) + h(i + 1200) * 8, k: 0 }); }
