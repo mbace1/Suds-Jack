@@ -12,6 +12,25 @@ section disagrees.**
 
 ---
 
+
+## The machines (Mikael, 29 Dec 2026, part of section 0)
+
+> *"The ship should feel like it's snowboarding through deep powder snow, hence the name."*
+> *"Design multiple ships with slightly different weight distribution and handling. But all should feel really powerful and nice to take corners in."*
+
+Also asked for the same day: ships and sound past arcade, toward simulation; a cockpit view; lights and shadows a few notches up; gliding across the dunes.
+
+What that is in the canyon now, and the rules it set:
+
+- **Every machine is a board in deep snow first and a rocket second.** It sinks when slow, floats up with speed, goes on its edge to turn, and the turn loads up. Come off the edge and that load lifts it and shoves it out of the corner. This is `lab/feel.js`, measured by `test/feel.mjs`.
+- **They differ in where the weight sits.** Board: tail, deepest lean, biggest kick. Runner: nose, quickest in, tightest line. Ray: heavy and even, floats highest, strongest pull.
+- **Power is felt low down.** 0 to 100 km/h in about 1.9 s, against 3.6 with the old handling.
+- **The ground is long swells, not chop**, so a line of turns has a rhythm.
+- **Leave the stick alone and the sand guides you.** Steer and it is yours.
+- **The machine shows what the physics is doing.** Blades sit on the contact points, the plank bends over the crest, the wing takes the load.
+- **Powder is quiet.** The snow is the loudest thing after the engine, and it stops when you leave the ground. `lab/sound.js`, checked by `test/sound.mjs`; nobody has judged it by ear yet.
+- `js/vehicle.js` is shared with the live game and is not changed for this.
+
 ## 0. Powder 2.0
 
 Mikael, 24 and 25 December: *"Let's aim for a 2.0 pitch. Closer to Galactic Racer

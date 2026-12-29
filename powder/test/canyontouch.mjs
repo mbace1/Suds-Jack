@@ -17,9 +17,9 @@ if (what === 'touch') {
   say('buttons are 44 px and on screen', await p.evaluate(() => [...document.querySelectorAll('button')].map(b => b.getBoundingClientRect()).filter(r => r.width && (r.height < 44 || r.right > innerWidth || r.left < 0)).length === 0));
   await p.waitForFunction(() => __sprint.mode === 'race', null, { timeout: 30000 });
   const z0 = await p.evaluate(() => __sprint.player.pos.z);
-  await touch('touchStart', [{ x: 100, y: 640, id: 1 }]); await touch('touchMove', [{ x: 100, y: 575, id: 1 }]); await p.waitForTimeout(2500);
-  const a = await p.evaluate(() => ({ z: __sprint.player.pos.z, n1: __sprint.player.n1 }));
-  say('left thumb drives', a.z < z0 - 5 && a.n1 > 0.5, JSON.stringify(a));
+  await touch('touchStart', [{ x: 100, y: 640, id: 1 }]); await touch('touchMove', [{ x: 100, y: 575, id: 1 }]); await p.waitForFunction(() => __sprint.clock > 2.2, null, { timeout: 20000 });      // race seconds: a slow computer runs fewer of them
+  const a = await p.evaluate(() => ({ z: __sprint.player.pos.z, n1: __sprint.player.n1, kph: __sprint.player.kph, clock: __sprint.clock }));
+  say('left thumb drives', a.z < z0 - 5 && a.n1 > 0.5, JSON.stringify({ z0, ...a }));
   await touch('touchStart', [{ x: 100, y: 575, id: 1 }, { x: 320, y: 640, id: 2 }]); await touch('touchMove', [{ x: 100, y: 575, id: 1 }, { x: 320, y: 720, id: 2 }]); await p.waitForTimeout(1500);
   const h = await p.evaluate(() => __sprint.player.heat); say('right thumb pulled down boosts', h > 0.02, `heat ${h.toFixed(2)}`);
   await p.screenshot({ path: `${OUT}/canyon-touch-drive.png` }); await touch('touchEnd', []);
