@@ -13,13 +13,15 @@ import { abilityTargets, findAbility, abilitiesFor, canAfford, whyNot, weaponSui
 import { magOf, roundsLeft, needsReload } from './ammo.js?v=3';
 import { walkPath } from './stage.js?v=1';
 import { key } from './grid.js?v=8';
-import { watchBattlePad } from './battlepad.js?v=1';
+import { watchBattlePad } from './battlepad.js?v=2';
 
-/** @param on {change(), order(kind), back(), device(name), look(held), point(tile), pan(dx,dy), menu(), blocked(), auto()} */
+/** @param on {change(), order(kind), back(), device(name), look(held), point(tile), pan(dx,dy), menu(), blocked(), auto(), crew(), hand(plan), mode()} */
 export function createInputHandler({ stage, camera, getState, getLayout, getAbilities, on }) {
   // Which card is in hand: null, 'strike', a skill's id, 'reload' or 'done'.
   let armed = null, plan = null, cursor = null, showCursor = false, float = null, device = null;
   const live = () => { const s = getState(); return s && s.turn === 'player' && !s.result && !on.blocked() && !on.auto() ? s : null; };
+  // Somebody else is giving the orders (crew.js): every press goes to them first.
+  const crew = () => { const c = on.crew && on.crew(); return c && c.driving() && !on.blocked() ? c : null; };
   const me = s => (s.selected ? getUnit(s, s.selected) : null);
   const use = name => { if (device !== name) { device = name; on.device(name); } showCursor = name === 'pad' || name === 'keys'; };
 
@@ -85,9 +87,27 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     return null;
   }
 
-  function commit() {
-    const s = live(); if (!s) return false;
+  /** The same plan, asked for by the crew rather than by a hand. */
+  function propose(cmd, note) {
+    const s = getState(), u = getUnit(s, cmd.uid); if (!u) return;
+    armed = null; plan = null; selectUnit(s, u.uid); refreshSelectionOverlay(s);
+    if (cmd.type === 'move') plan = planMove(s, u, cmd.x, cmd.y);
+    else if (cmd.type === 'attack') { plan = planStrike(s, u, cmd.targetUid, cmd.from); armed = 'strike'; }
+    else if (cmd.type === 'ability') {
+      armed = cmd.id; refreshSelectionOverlay(s);
+      const t = (s.abilityTiles || []).find(q => (q.all ? q.all.includes(cmd.target) : q.uid === cmd.target));
+      plan = t && planSkill(s, u, findAbility(getAbilities(), cmd.id), t);
+    } else if (cmd.type === 'reload') { armed = 'reload'; plan = look(s, { type: 'reload', uid: u.uid, at: u }, { type: 'reload', uid: u.uid }); }
+    else plan = { type: 'done', uid: u.uid, at: u };
+    if (plan) Object.assign(plan, { by: 'crew', note });
+    changed();
+  }
+  function carryOut(uid) { const s = getState(); if (!plan || plan.uid !== uid || !commit(s)) { endUnitTurn(s, uid); changed(); } }
+
+  function commit(crewState = null) {
+    const s = crewState || live(); if (!s) return false;
     const p = plan; if (!p) return false;
+    if (!crewState) on.hand(p);
     plan = null; armed = null; s.plan = null;
     let r = { ok: false };
     if (p.type === 'move') r = moveUnit(s, p.uid, p.x, p.y);
@@ -99,7 +119,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     float = null;
     changed();
     on.order(p.type, r);
-    return true;
+    return !!r.ok;
   }
 
   // ── pointing ─────────────────────────────────────────────────────
@@ -131,6 +151,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
   }
   /** The second half of every input: `at` was pointed at and confirmed. */
   function pick({ hit, x, y }, by) {
+    if (crew()) { crew().touch(hit); return; }
     const s = live(); if (!s) return;
     const u = me(s); let next = planAt(s, hit, x, y);
     // Tapping open ground with a strike in hand means they would rather walk.
@@ -147,6 +168,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     if (s.selected && by !== 'pad' && by !== 'keys') { s.selected = null; changed(); }
   }
   function select(uid) {
+    if (crew()) crew().set('play');
     const s = live(), u = s && getUnit(s, uid); if (!u || !canUnitAct(u)) return false;
     armed = null; plan = null; float = null; selectUnit(s, uid); cursor = { x: u.x, y: u.y };
     changed(); on.order('select', { ok: true }); return true;
@@ -160,6 +182,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
 
   // ── the cards ────────────────────────────────────────────────────
   function cards() {
+    if (crew()) return crew().cards();
     const s = getState(), u = s && me(s); if (!u || s.turn !== 'player' || s.result) return [];
     const mag = magOf(u.weapon), dry = needsReload(u), out = [];
     const reach = attackableTargets(s, u).length, spent = 'Already done this turn';
@@ -180,6 +203,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
   // Pressing a card takes it up at its best target; pressing it again walks to
   // the next one, so a controller never has to aim at anything.
   function press(id) {
+    if (crew()) { crew().press(id); return; }
     const s = live(), u = s && me(s); if (!u) return;
     if (id === 'back') { back(); return; }
     const card = cards().find(c => c.id === id); if (!card || card.off) return;
@@ -199,6 +223,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     changed();
   }
   function back() {
+    if (crew()) { crew().back(); return; }
     const s = live(); if (!s) return;
     on.back();
     if (armed || plan) { armed = null; plan = null; const u = me(s); if (u) cursor = { x: u.x, y: u.y }; float = null; changed(); return; }
@@ -210,6 +235,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
   }
   const nobodyLeft = s => !s.units.some(u => u.faction === 'player' && u.hp > 0 && canUnitAct(u));
   function confirm(by) {
+    if (crew()) { crew().confirm(); return; }
     const s = live(); if (!s) return;
     if (plan) { commit(); return; }
     if (nobodyLeft(s)) { endTurn(); return; }
@@ -243,14 +269,14 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
   hear(stage, 'pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || !ours(e)) return; use('mouse'); const p = camera.toBoard(e.clientX, e.clientY); hover(p.px, p.py); });
   hear(stage, 'pointerup', e => {
     if (e.pointerType === 'touch' || dragged() || !ours(e)) return;
-    e.preventDefault(); use('mouse'); const s = live(); if (!s) return;
+    e.preventDefault(); use('mouse'); const s = live() || (crew() && getState()); if (!s) return;
     if (e.button === 2) { back(); return; }
     const p = camera.toBoard(e.clientX, e.clientY); pick(readPoint(s, p.px, p.py), 'mouse');
   });
   hear(stage, 'contextmenu', e => e.preventDefault());
   hear(stage, 'touchend', e => {
     if (dragged() || !ours(e)) return; const t = e.changedTouches[0]; if (!t) return;
-    e.preventDefault(); use('touch'); const s = live(); if (!s) return;
+    e.preventDefault(); use('touch'); const s = live() || (crew() && getState()); if (!s) return;
     const p = camera.toBoard(t.clientX, t.clientY); pick(readPoint(s, p.px, p.py), 'touch');
   });
   const DIR = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
@@ -259,7 +285,8 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     const k = e.key.toLowerCase(), press_ = k === 'enter' || k === ' ';
     if (press_ && e.target?.closest?.('button, a, summary')) return;
     if (k === 'm' || (k === 'escape' && getState() && !armed && !plan)) { e.preventDefault(); on.menu(); return; }
-    if (!live()) return;
+    if (k === 'c' && !e.repeat && !on.blocked()) { use('keys'); on.mode(); return; }
+    if (!live() && !crew()) return;
     if (DIR[k]) { e.preventDefault(); use('keys'); step(...DIR[k]); return; }
     if (k === 'shift') { if (!e.repeat) on.look(true); return; }
     if (e.repeat) return;
@@ -274,14 +301,14 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     const at = list.findIndex(c => c.on), ok = list.filter(c => !c.off); if (!ok.length) return;
     press((at < 0 ? ok[0] : ok[(ok.indexOf(list[at]) + 1) % ok.length]).id); };
   const pad = watchBattlePad({
-    active: () => !!live(),
+    active: () => !!live() || !!crew(),
     press(i) {
       use('pad');
-      if (i === 0 || i === 2 || i === 3) { const s = live(); if (i === 0 && !me(s)) confirm('pad'); else face(i); }
+      if (i === 0 || i === 2 || i === 3) { const s = live(); if (s && i === 0 && !me(s)) confirm('pad'); else face(i); }
       else if (i === 1) { const c = cards().find(q => q.face === 1); if (c) press(c.id); }
       else if (i === 7) confirm('pad');
       else if (i === 4) cycle(-1); else if (i === 5) cycle(1);
-      else if (i === 9) on.menu();
+      else if (i === 9) on.menu(); else if (i === 8) on.mode();
     },
     step(dx, dy) { use('pad'); step(dx, dy); },
     left(x, y, dt) {
@@ -298,10 +325,11 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
   });
 
   return {
+    propose, carryOut, keep() { if (plan) { plan.by = 'touch'; delete plan.note; } },
     refreshSelectionOverlay, select, press, back, confirm: () => confirm('touch'), cycle, endTurn, cards,
     plan: () => plan, device: () => device, use,
     drop() { armed = null; plan = null; const s = getState(); if (s) refreshSelectionOverlay(s); },
-    hoverBoard: hover, tapBoard: (px, py, by = 'touch') => { const s = live(); if (s) pick(readPoint(s, px, py), by); },
+    hoverBoard: hover, tapBoard: (px, py, by = 'touch') => { const s = live() || (crew() && getState()); if (s) pick(readPoint(s, px, py), by); },
     nobodyLeft: () => nobodyLeft(getState()),
     destroy() { offs.forEach(f => f()); pad.stop(); },
   };

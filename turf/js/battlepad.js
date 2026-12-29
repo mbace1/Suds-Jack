@@ -4,7 +4,7 @@
 //
 // Buttons by the standard mapping: 0 cross 1 circle 2 square 3 triangle, 4/5
 // L1/R1, 6/7 L2/R2, 9 Options, 12-15 the d-pad. Create and Options are held for
-// the arcade's own Home (hub/shell.js), so Options here answers a SHORT press.
+// the arcade's own Home (hub/shell.js), so both here answer a SHORT press.
 const DEAD = 0.18, FIRST = 330, NEXT = 120, SHORT = 500;
 const stick = (a, b) => { const l = Math.hypot(a, b); if (l < DEAD) return [0, 0]; const k = Math.min(1, (l - DEAD) / (1 - DEAD)) / l; return [a * k, b * k]; };
 
@@ -24,7 +24,7 @@ export function watchBattlePad(on) {
     for (let i = 0; i < p.buttons.length; i++) {
       const d = is(i), at = down.get(i);
       if (d && at === undefined) { down.set(i, now); if (i !== 9 && i !== 6 && i < 12 && i !== 8) on.press(i); }
-      else if (!d && at !== undefined) { down.delete(i); if (i === 9 && now - at < SHORT) on.press(9); }
+      else if (!d && at !== undefined) { down.delete(i); if ((i === 9 || i === 8) && now - at < SHORT) on.press(i); }
     }
     if (is(6) !== looking) on.look(looking = is(6));
     const dx = is(14) ? -1 : is(15) ? 1 : 0, dy = is(12) ? -1 : is(13) ? 1 : 0, key = `${dx},${dy}`;

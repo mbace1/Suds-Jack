@@ -18,6 +18,40 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v51 — your crew learns from you
+
+Step one of `CONCEPT.md`, in The Yard only. Owner: *"Yes, start on habits and
+auto battle in The Yard"*, and *"Design for landscape view with dual sense
+support"*.
+
+- **Habits** (`js/habits.js`, pure). Six sentences, *when this, do that*: shove
+  them into it, save a friend, get out alive, let them come, take a run, finish
+  it. Each is recognised in what the player does BY HAND. After the fight one is
+  offered to the person who did it; three to a page, newest first, the first that
+  applies is what they do. Pages are kept for good (`turf.notebook`).
+- **Play, Call, Watch** (`js/crew.js`), one button over End turn, a short press of
+  Create, or C. Call asks for one shout a round: Push, Hold, Get out, That one.
+  Watch needs nothing. Every order they give is first shown as a plan like the
+  player's own, with its reason and its cost, then done; a touch on the board, R2
+  or a portrait takes over mid-turn and leaves that plan in your hands.
+- **More nights.** Measured first, and the finding shaped the version: a crew
+  with an EMPTY page wins The Yard 100% of the time once it steps up before it
+  swings, so nothing taught could show there. So a win offers the same block
+  again with two more rivals a night, up to six. Over the starts round the start,
+  nights 2, 3 and 4: nobody taught 65/50/22%; wait, hurt and run 100/100/89%;
+  wait, shove and finish 100/67/50%. Night 6 is 11% for the best of them.
+  Levels start over each night; pages do not.
+- **Cut on the numbers**: *hit whoever is already hurt* (72/20/4%, WORSE than an
+  empty page: they walk past a kill to reach somebody wounded) and *strike from
+  cover* (83/50/9%). A lesson the player gives in good faith must not be a trap.
+- **Landscape and the pad first**: the result screen is one screen in landscape
+  (what they know on the left, what you choose on the right), and on a television
+  everything on the glass is drawn 1.4 times bigger.
+- Not touched: a rule of the fight. `balance.mjs` reads the same.
+- Gates: `test/habits.mjs` (bare node: seen, taught, followed, worth it) and
+  `test/crew.cjs` (a browser: shown first, taken over mid-turn, kept, the pad).
+- **Open**: whether watching is fun. Only a person can answer that.
+
 ## v50 — sharp people, a real street
 
 Owner, on v49: *"The colorful levels look awful and the characters are not

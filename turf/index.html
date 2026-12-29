@@ -83,6 +83,24 @@
   #endTurnBtn small { font-size: 12px; color: #b9b5ac; font-weight: 600; }
   #endTurnBtn.ready { background: var(--gold); color: var(--ink); } #endTurnBtn.ready small { color: #4a3a18; }
   #endTurnBtn:disabled { opacity: .45; cursor: default; }
+  /* Who gives the orders. Beside End turn, under the same thumb. */
+  #modeBtn { right: calc(12px + var(--safe-r)); bottom: calc(84px + var(--safe-b)); min-width: 116px; min-height: 52px; padding: 6px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #modeBtn[hidden] { display: none; }
+  #modeBtn small { font-size: 12px; color: #b9b5ac; font-weight: 600; }
+  #modeBtn.watch, #modeBtn.call { background: var(--crew); color: var(--ink); } #modeBtn.watch small, #modeBtn.call small { color: #12323c; }
+  #strip .why { display: block; font-size: 12.5px; color: #c9c6bf; } #strip .why.taught { color: var(--crew); }
+  #lesson { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 620px; } #lesson:empty { display: none; }
+  .lesson { display: grid; grid-template-columns: 72px 1fr; gap: 6px 14px; align-items: center; text-align: left; padding: 14px; background: #1d1e24; border: 2px solid var(--crew); border-radius: 12px; }
+  .lesson img { width: 72px; height: 72px; object-fit: cover; object-position: 58% 100%; border-radius: 8px; background: #3a3a3c; }
+  .lesson b { display: block; font-size: 19px; line-height: 1.25; color: #fff; } .lesson small { display: block; margin-top: 4px; font-size: 13px; color: #c9c6bf; }
+  .lesson .row { grid-column: 1 / 3; display: flex; gap: 10px; margin-top: 6px; } .lesson .row button { flex: 1; min-height: 48px; padding: 8px 12px; }
+  .nothing { font-size: 14px; font-weight: 600; color: #c9c6bf; }
+  .book { text-align: left; } .book h2 { font-size: 15px; color: #c9c6bf; margin-bottom: 6px; }
+  .page { display: grid; grid-template-columns: 36px 74px 1fr; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid #33353d; }
+  .page img { width: 36px; height: 36px; object-fit: cover; object-position: 58% 100%; border-radius: 6px; background: #3a3a3c; } .page > b { padding-top: 9px; }
+  .page ol { list-style: none; } .page li { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; color: #d2cec5; } .page li span { flex: 1; } .page li.new span { color: var(--crew); }
+  .mini { min-height: 44px; padding: 0 10px; border: 0; background: none; color: #aaa69d; font-size: 13px; text-decoration: underline; }
+  @media (max-width: 700px) { .page { grid-template-columns: 36px 1fr; } .page > b { padding-top: 8px; } .page ol { grid-column: 1 / 3; } }
   #details { left: calc(116px + var(--safe-l)); top: calc(74px + var(--safe-t)); width: 280px; padding: 12px 14px; font-weight: 600; font-size: 13px; line-height: 1.55; }
   #details[hidden] { display: none; }
   #details b { color: #fff; }
@@ -163,6 +181,26 @@
   #result h1.win { color: var(--good); }
   #result h1.lose { color: var(--bad); }
 
+  /* Landscape is the shape this is designed for: what they learned on the left,
+     what you choose and where you go on the right, all of it on one screen. */
+  @media (orientation: landscape) and (min-width: 800px) {
+    #result:has(#lesson:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto auto auto auto 1fr; column-gap: 32px; row-gap: 12px; align-content: safe center; justify-items: center; padding-left: max(40px, calc(50vw / var(--ui, 1) - 620px)); padding-right: max(40px, calc(50vw / var(--ui, 1) - 620px)); }
+    #result:has(#lesson:not(:empty))[hidden] { display: none; }
+    #result:has(#lesson:not(:empty)) > * { margin: 0; }
+    #result:has(#lesson:not(:empty)) > h1, #result:has(#lesson:not(:empty)) > #resultBody { grid-column: 1 / 3; max-width: 760px; }
+    #result > #lesson { grid-column: 1; grid-row: 3 / 8; align-self: start; }
+    #result:has(#lesson:not(:empty)) > :is(#levelUps, #resultReport, #resultAgain, #resultRepeat) { grid-column: 2; }
+    #result:has(#lesson:not(:empty)) > #resultReport { order: 9; }
+    #result:has(#lesson:not(:empty)) .offerBtn { padding: 9px 11px 11px; } #result:has(#lesson:not(:empty)) .offerBtn span { font-size: 12.5px; line-height: 1.3; }
+    #result:has(#lesson:not(:empty)) .page { grid-template-columns: 36px 1fr; } .page > b { padding-top: 8px; } #result:has(#lesson:not(:empty)) .page ol { grid-column: 1 / 3; } #result .page li { min-height: 40px; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    #result { padding-top: 12px; padding-bottom: 12px; } #result h1 { font-size: 26px; } #result > #resultBody { font-size: 13px; line-height: 1.35; } #result .offer { flex-direction: column; gap: 6px; }
+    .lesson { padding: 10px; } .lesson img { width: 52px; height: 52px; } .lesson { grid-template-columns: 52px 1fr; } .lesson b { font-size: 16px; } .lesson p { font-size: 13px; line-height: 1.35; }
+  }
+  /* A television, from the sofa, with a controller in hand. */
+  @media (min-width: 1500px) and (min-height: 880px) { :root { --ui: 1.4; } #hud, #menu, #result { zoom: 1.4; } }
+
   /* A phone held upright: the crew across the top, the cards two by two. */
   @media (max-width: 700px) {
     body { font-size: 13px; }
@@ -177,6 +215,7 @@
     #tray { left: 8px; right: 8px; bottom: calc(76px + var(--safe-b)); transform: none; align-items: stretch; }
     #cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; } .card, .card.small { width: auto; min-height: 52px; padding: 5px 10px; }
     #strip { max-width: none; padding-left: 12px; } #strip p { flex: 1; }
+    #modeBtn { left: 8px; right: auto; bottom: calc(12px + var(--safe-b)); width: 112px; min-width: 0; padding: 4px 8px; } #modeBtn:not([hidden]) + #endTurnBtn { left: 128px; }
     #endTurnBtn { left: 8px; right: 8px; min-height: 52px; flex-direction: row; gap: 8px; }
     #details { left: 8px; right: 8px; width: auto; top: calc(130px + var(--safe-t)); }
   }
@@ -185,7 +224,7 @@
     #squad { top: calc(60px + var(--safe-t)); gap: 7px; } .unitBtn { width: 74px; padding: 3px 4px 4px; } .unitBtn .portrait { height: 38px; } .unitBtn .nm { display: none; } .unitBtn .hpRow { margin-top: 3px; }
     #tray { gap: 5px; bottom: calc(8px + var(--safe-b)); } .card { width: 118px; min-height: 48px; padding: 4px 9px; } .card .nm { font-size: 14px; } .card .sub { font-size: 11px; }
     #topbar { left: auto; right: calc(122px + var(--safe-r)); transform: none; padding: 4px 12px; } #turnLabel { display: none; } #toast { top: calc(58px + var(--safe-t)); } #strip { min-height: 0; padding: 4px 5px 4px 12px; } #fieldGuide { padding: 3px 12px; font-size: 12px; }
-    #endTurnBtn { min-width: 92px; min-height: 48px; } #endTurnBtn small { display: none; } #details { left: 96px; top: 60px; }
+    #endTurnBtn { min-width: 92px; min-height: 48px; } #endTurnBtn small, #modeBtn small { display: none; } #modeBtn { min-width: 92px; min-height: 44px; bottom: calc(70px + var(--safe-b)); } #details { left: 96px; top: 60px; }
   }
 </style>
 </head>
@@ -210,6 +249,7 @@
       <p id="fieldGuide" role="status"></p>
       <div id="cards" role="group" aria-label="What they can do"></div>
     </div>
+    <button id="modeBtn" class="chip mode" type="button" hidden></button>
     <button id="endTurnBtn" class="chip" type="button" disabled></button>
   </div>
 
@@ -219,6 +259,7 @@
     <p>Three of yours, one block, and everybody else who wants it.</p>
     <div id="titleReport" class="report" hidden></div>
     <button id="titleStart" class="bigBtn" disabled>Loading…</button>
+    <button id="titleNight" class="bigBtn plain" type="button" hidden></button>
     <p class="tag">Made for a controller, a finger or a mouse · <span id="ver"></span></p>
   </div>
 
@@ -237,12 +278,14 @@
   <div id="result" class="overlay" hidden>
     <h1 id="resultTitle"></h1>
     <p id="resultBody"></p>
+    <div id="lesson"></div>
     <div id="levelUps"></div>
     <div id="resultReport" class="report" hidden></div>
     <button id="resultAgain" class="bigBtn">Run It Back</button>
+    <button id="resultRepeat" class="bigBtn plain" type="button" hidden></button>
   </div>
 
-  <script type="module" src="js/main.js?v=54"></script>
+  <script type="module" src="js/main.js?v=55"></script>
   <script type="module" src="../hub/shell.js?v=294"></script>
 </body>
 </html>

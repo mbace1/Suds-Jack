@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node turf/test/smoke.mjs && node turf/test/rules.mjs && node turf/test/balance.mjs
+      - run: node turf/test/smoke.mjs && node turf/test/rules.mjs && node turf/test/balance.mjs && node turf/test/habits.mjs
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install chromium
       - run: |
@@ -19,6 +19,7 @@ jobs:
           node turf/test/playable.cjs
           node turf/test/pad-menu.cjs
           node turf/test/dualsense.cjs
+          node turf/test/crew.cjs
           # v42. The spec is pure and lives in smoke.mjs; this is the half that
           # only exists once a browser composes a transform — whether the push
           # grows about the body that was hit, and whether the impact returns

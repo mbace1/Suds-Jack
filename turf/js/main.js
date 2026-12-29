@@ -10,7 +10,7 @@ import {
 } from './combat.js?v=24';
 import { computeLayout, render, toScreen, picturesIn, SUPERSAMPLE, SPRITE_H } from './render.js?v=35';
 import { createCamera } from './camera.js?v=7';
-import { createInputHandler } from './input.js?v=27';
+import { createInputHandler } from './input.js?v=28';
 import { createAnimator } from './anim.js?v=15';
 import { castBodies } from './bodies.js?v=2';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
@@ -21,6 +21,8 @@ import { layersFor } from './impact.js?v=2';
 // What a PERSON did, as opposed to what a bot did — a reader like anim.js, and
 // local-only. See the header in playlog.js for the four questions it answers.
 import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
+import { createCrew, MODES } from './crew.js?v=1';
+import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=1';
 import { audio } from './audio.js?v=3';
 import { watchPad } from '../../hub/pad.js?v=10';
 
@@ -28,16 +30,16 @@ const $ = id => document.getElementById(id);
 const canvas = $('board'), stage = $('stage'), hud = $('hud'), offscreenEl = $('offscreen');
 const turnEl = $('turnLabel'), roundEl = $('roundLabel'), toastEl = $('toast'), squadEl = $('squad'), cardsEl = $('cards');
 const stripEl = $('strip'), stripText = $('stripText'), confirmBtn = $('confirmBtn'), detailsEl = $('details'), menuEl = $('menu');
-const controls = { endTurn: $('endTurnBtn'), mute: $('muteBtn'), auto: $('autoBtn'), view: $('viewBtn'), menu: $('menuBtn') };
+const controls = { endTurn: $('endTurnBtn'), mute: $('muteBtn'), auto: $('autoBtn'), view: $('viewBtn'), menu: $('menuBtn'), mode: $('modeBtn') };
 const titleEl = $('title'), titleStart = $('titleStart'), verEl = $('ver');
 const resultEl = $('result'), resultTitle = $('resultTitle'), resultBody = $('resultBody'), resultAgain = $('resultAgain');
-const levelUpsEl = $('levelUps');
+const levelUpsEl = $('levelUps'), lessonEl = $('lesson'), resultRepeat = $('resultRepeat'), titleNight = $('titleNight');
 // A RELEASE PIN IS A NUMBER, SO IT LIVES IN ONE FILE. The title screen used to
 // carry the version as a literal in index.html, and it had already drifted — the
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v50';
+const VERSION = 'v51';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 let DATA = null, state = null, layout = null, input = null, camera = null, enemyPhaseRunning = false;
@@ -154,6 +156,28 @@ function saveProgress(state) {
   }
 }
 
+// ── what they learned from you (habits.js) ──────────────────────────
+// Kept for good, by person: sentences, never bigger numbers. The Yard only,
+// until it has been shown that watching your own crew is worth doing.
+const HOME = 'the-yard', BOOK_KEY = 'turf.notebook', NIGHT_KEY = 'turf.night';
+const kept = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
+let notebook = readNotebook(kept(BOOK_KEY, {})), seen = {}, night = 1;
+const atHome = () => SEQUENCE[seqIndex] === HOME;
+const farthest = () => Math.max(1, Math.min(LAST_NIGHT, Number(kept(NIGHT_KEY, 1)) || 1));
+const crew = createCrew({
+  state: () => state, input: () => input, defs: () => DATA.abilities, habits: id => notebook[id] || [],
+  blocked: () => !titleEl.hidden || !resultEl.hidden || !menuEl.hidden,
+  busy: () => anim.busyFor(), change: () => onChange(),
+  mode: id => { viewFree = false; play.used(`mode:${id}`); },
+});
+// Something was done by hand. What it shows is read off the board as it stood.
+function handGiven(p) {
+  if (!atHome()) return;
+  const target = p.target && p.target.all ? p.target.all[0] : p.target, who = getUnit(state, p.uid).defId;
+  for (const id of spot(state, { ...p, target }, DATA.abilities)) { seen[who] = seen[who] || {}; seen[who][id] = (seen[who][id] || 0) + 1; }
+}
+
 async function loadData() {
   const [weapons, units, enemies, encounters, hazards, trinkets, abilities] = await Promise.all(
     ['weapons', 'units', 'enemies', 'encounters', 'hazards', 'trinkets', 'abilities'].map(f => fetch(`data/${f}.json`).then(r => r.json())),
@@ -181,7 +205,8 @@ function insets() {
   if (hud.hidden) return { top: 0, right: 0, bottom: 0, left: 0 };
   if (narrow) return { top: 126, right: 4, bottom: Math.min(h * 0.34, 214), left: 4 };
   if (flat) return { top: 20, right: 14, bottom: 58, left: 84 };
-  return { top: 58, right: 14, bottom: 104, left: 112 };
+  const ui = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;   // a television's glass is drawn bigger
+  return { top: 58 * ui, right: 14, bottom: 104 * ui, left: 112 * ui };
 }
 function everybody() {
   const out = state.units.filter(u => u.hp > 0).map(u => ({ x: u.x, y: u.y }));
@@ -255,7 +280,8 @@ function updateOffscreen() {
 if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (camera) { camera.refit(); updateOffscreen(); } }).observe(stage);
 
 function boot(seed) {
-  const encounter = DATA.encounters.find(e => e.id === SEQUENCE[seqIndex]);
+  const laid = DATA.encounters.find(e => e.id === SEQUENCE[seqIndex]), encounter = atHome() ? nightOf(laid, night) : laid;
+  seen = {}; crew.stop();
   state = createEncounterState(encounter, DATA.units, DATA.weapons, DATA.enemies, seed, DATA.hazards, DATA.trinkets);
   play.begin(encounter.id, seqIndex);
   offeredOnce.clear();
@@ -285,7 +311,7 @@ function boot(seed) {
     stage, camera, getState: () => state, getLayout: () => layout, getAbilities: () => DATA.abilities,
     on: {
       change: onChange, order: afterOrder, back: () => play.cancelled(), menu: () => showMenu(menuEl.hidden),
-      blocked: () => !titleEl.hidden || !resultEl.hidden || !menuEl.hidden, auto: () => autoOn,
+      blocked: () => !titleEl.hidden || !resultEl.hidden || !menuEl.hidden, auto: () => autoOn || crew.driving(), crew: () => crew, hand: handGiven, mode: () => crew.cycle(),
       device: d => { document.documentElement.dataset.device = d; labelControls(); },
       look: held => { viewHeld = held; focusCamera(); },
       point: t => { viewFree = false; if (!state.plan || state.plan.by === 'cursor') camera.keep(t); },
@@ -295,9 +321,11 @@ function boot(seed) {
   resultEl.hidden = true;
   enemyPhaseRunning = false;
   lastArrivalCount = 0;
-  setToast(objectiveText(state));
+  setToast((atHome() && night > 1 ? `Night ${night}. ` : '') + objectiveText(state));
+  crew.allow(atHome()); controls.mode.hidden = !atHome(); controls.auto.hidden = atHome(); if (atHome() && autoOn) setAuto(false);
   onChange();
   camera.wide(everybody(), false);
+  crew.begin();
 }
 
 let toastTimer = null;
@@ -364,6 +392,7 @@ bindActivation(controls.mute, () => {
   applyMute();
 });
 applyMute();
+bindActivation(controls.mode, () => crew.cycle());
 bindActivation(controls.auto, () => { play.used('auto'); setAuto(!autoOn); showMenu(false); });
 
 // ── after an order ─────────────────────────────────────────────────
@@ -372,10 +401,10 @@ bindActivation(controls.auto, () => { play.used('auto'); setAuto(!autoOn); showM
 let nextTimer = null;
 function afterOrder(kind, r) {
   viewFree = false; clearTimeout(nextTimer);
-  if (kind === 'select' || !r || !r.ok || state.turn !== 'player') { focusCamera(); return; }
+  if (kind === 'select' || crew.driving() || !r || !r.ok || state.turn !== 'player') { focusCamera(); return; }
   const was = state;
   nextTimer = setTimeout(() => {
-    if (state !== was || state.turn !== 'player' || state.result || autoOn) return;
+    if (state !== was || state.turn !== 'player' || state.result || autoOn || crew.driving()) return;
     if (!state.selected && !input.nobodyLeft()) input.cycle(1); else focusCamera();
   }, anim.busyFor() + (kind === 'done' ? 60 : 320));
 }
@@ -432,13 +461,13 @@ function notePlay() {
   play.observe(state.log, {
     isPlayerActor: e => {
       const u = getUnit(state, e.uid || e.attackerUid);
-      return !!u && u.faction === 'player';
+      return !!u && u.faction === 'player' && !crew.driving();   // what they do by themselves is not what you did
     },
     threats: state.turn === 'player' ? incomingThreats(state) : null,
     hpOf: uid => { const u = getUnit(state, uid); return u ? u.hp : null; },
   });
   play.round(state.round);
-  if (state.turn === 'player' && !state.result) {
+  if (state.turn === 'player' && !state.result && !crew.driving()) {
     play.armed();
     watchedUid = state.selected || watchedUid;
     if (watchedUid) play.watch(incomingThreats(state), watchedUid);
@@ -554,8 +583,8 @@ function runEnemyPhase() {
     if (state.result) { enemyPhaseRunning = false; finishEncounter(state.result); return; }
     if (step && step.done) {
       enemyPhaseRunning = false; state.actingUid = null;
-      setToast('Your move.'); onChange();
-      if (autoOn) autoStep();
+      setToast(crew.mode() === 'watch' && atHome() ? '' : 'Your move.'); onChange();
+      if (autoOn) autoStep(); else crew.begin();
       return;
     }
     setTimeout(look, Math.max(ACT_MS, anim.busyFor() + 160));
@@ -631,9 +660,12 @@ function updateHud() {
   // win condition in a game whose whole premise is full information.
   roundEl.textContent = roundText(state);
   const left = state.units.filter(u => u.faction === 'player' && u.hp > 0 && canUnitAct(u)).length;
-  controls.endTurn.disabled = !mine;
+  controls.endTurn.disabled = !mine || crew.driving();
+  const m = MODES.find(q => q.id === crew.mode());
+  controls.mode.className = `chip mode ${m.id}`; controls.mode.innerHTML = `<span>${byPad() ? '<span class="glyph">≡</span> ' : ''}${m.name}</span><small>${m.sub}</small>`;
+  controls.mode.setAttribute('aria-label', `${m.name}: ${m.sub}. Change who gives the orders`);
   controls.endTurn.className = 'chip' + (mine && !left ? ' ready' : '');
-  controls.endTurn.innerHTML = `<span>${!left && mine && byPad() ? '<span class="glyph">R2</span> ' : ''}End turn</span><small>${!mine ? 'Wait' : left ? `${left} can still act` : 'Everybody is done'}</small>`;
+  controls.endTurn.innerHTML = `<span>${!left && mine && byPad() ? '<span class="glyph">R2</span> ' : ''}End turn</span><small>${!mine ? 'Wait' : crew.driving() ? 'They will' : left ? `${left} can still act` : 'Everybody is done'}</small>`;
   controls.view.setAttribute('aria-pressed', String(viewLocked));
   renderSquad(mine); renderCards(); renderStrip(mine);
   const sel = state.selected && getUnit(state, state.selected);
@@ -677,7 +709,7 @@ function renderCards() {
 function renderStrip(mine) {
   const p = mine && !autoOn && state.plan;
   stripEl.hidden = !p;
-  $('fieldGuide').textContent = p || autoOn ? '' : fieldGuide(state, document.documentElement.dataset.device);
+  $('fieldGuide').textContent = p || autoOn ? '' : crew.asking() ? 'What do you shout?' : crew.driving() ? '' : fieldGuide(state, document.documentElement.dataset.device);
   if (!p) return;
   const u = getUnit(state, p.uid), hp = u ? u.hp : 0, f = p.forecast, foe = getUnit(state, p.targetUid || (typeof p.target === 'string' ? p.target : null));
   const pct = v => `${Math.round(v * 100)}%`;
@@ -689,21 +721,23 @@ function renderStrip(mine) {
   else head = `<b>${DATA.abilities.find(a => a.id === p.id).name}</b>`;
   const tail = [];
   if (f && f.cover) tail.push('-30% their cover'); if (f && f.evade > 0) tail.push(`-${pct(f.evade)} they ran`); if (f && f.bonus > 0) tail.push(`+${f.bonus} your run`);
-  if (p.choices > 1) tail.push('or choose another marked tile');
+  if (p.choices > 1 && !p.note) tail.push('or choose another marked tile');
   const lost = p.after ? p.after.effects.filter(e => e.uid === p.uid && e.type === 'hazard').reduce((n, e) => n + e.damage, 0) : 0;
   const t = p.after ? p.after.threats.get(p.uid) : incomingThreats(state).get(p.uid), end = p.after && p.after.result;
   const cost = end === 'win' ? '<span class="kill">That wins it</span>'
     : `${lost ? `<span class="pain">Burns you for ${lost}.</span> ` : ''}${t ? `<span class="${t.lethal ? 'pain' : ''}">Then ${t.sources.map(q => q.name).join(', ')} can take ${t.total} of your ${hp - lost}${t.lethal ? ': down' : ''}</span>` : 'Then nobody can touch you'}`;
+  if (p.note) head = `<span class="why${p.note.taught ? ' taught' : ''}">${u.name}, ${p.note.why}</span> ${head}`;
   stripText.innerHTML = `${head}<small>${[cost, ...tail].join(' · ')}</small>`;
   confirmBtn.hidden = false;
   const word = { move: 'Go', attack: 'Hit', ability: 'Do it', reload: 'Reload', done: 'Done' }[p.type];
-  confirmBtn.innerHTML = `${glyph('R2', '⏎')}${word}`;
+  confirmBtn.innerHTML = `${glyph('R2', '⏎')}${crew.asking() ? 'Shout it' : crew.driving() ? 'Take over' : word}`;
 }
 
 function detailText(sel) {
   const carried = (sel.trinkets || []).map(t => t.name).join(', ');
   return `<b>${sel.name}</b> · level ${sel.level} (${sel.xp}/${xpToNext(sel.level)})<br>${sel.weapon.name}: ${sel.weapon.damage} damage, reach ${sel.weapon.range}`
-    + ammoText(sel) + momentumText(sel) + incomingText(state, sel) + (carried ? `<br>Carrying: ${carried}` : '');
+    + ammoText(sel) + momentumText(sel) + incomingText(state, sel) + (carried ? `<br>Carrying: ${carried}` : '')
+    + ((notebook[sel.defId] || []).length ? `<br><b>Taught</b>${notebook[sel.defId].map((h, i) => `<br>${i + 1}. ${habit(h).text}`).join('')}` : '');
 }
 
 // What the run this unit is carrying is currently worth, spelled out rather
@@ -935,6 +969,37 @@ async function renderReport(host) {
 
 const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+// AFTER THE FIGHT, ONE THING THEY SAW YOU DO. Never two: a lesson is a choice,
+// not a list. Under it, everything they already know, in the order they try it.
+let lessonDone = null;
+function renderLesson() {
+  lessonEl.replaceChildren(); if (!atHome()) return;
+  const names = Object.fromEntries(state.units.filter(u => u.faction === 'player').map(u => [u.defId, u])), offer = lessonDone ? null : offerFrom(seen, notebook);
+  const add = (el, cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; el.appendChild(d); return d; };
+  const button = (el, cls, label, act, secondary) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = label; if (secondary) b.dataset.secondary = ''; bindActivation(b, act); el.appendChild(b); return b; };
+  const write = next => { notebook = next; keep(BOOK_KEY, notebook); };
+  const face = u => (headOf(u) ? `<img src="${headOf(u)}" alt="">` : '');
+  if (offer) {
+    const u = names[offer.who], h = habit(offer.id), full = (notebook[offer.who] || []).length >= MAX_HABITS;
+    const box = add(lessonEl, 'lesson', `${face(u)}<div><p>${u.name} saw you ${h.saw}${offer.times > 1 ? `, ${offer.times} times` : ''}.</p><b>${h.text}</b>${full ? `<small>Their page is full. This goes on top and the last line goes: ${habit(notebook[offer.who][MAX_HABITS - 1]).text}</small>` : ''}</div>`);
+    const row = add(box, 'row', '');
+    button(row, 'bigBtn', `Teach ${u.name}`, () => { write(teach(notebook, offer.who, offer.id)); lessonDone = { ...offer, taught: true }; play.used(`teach:${offer.id}`); renderLesson(); resultAgain.focus(); });
+    button(row, 'bigBtn plain', 'Not now', () => { lessonDone = offer; renderLesson(); resultAgain.focus(); });
+  } else if (!lessonDone && crew.mode() !== 'play' && !Object.keys(seen).length) add(lessonEl, 'nothing', 'They did this one themselves. They only learn from what you do by hand.');
+  const known = Object.values(names).filter(u => (notebook[u.defId] || []).length);
+  if (!known.length) return;
+  const book = add(lessonEl, 'book', '<h2>What they know</h2>');
+  for (const u of known) {
+    const who = u.defId, page = add(book, 'page', `${face(u)}<b>${u.name}</b>`), list = document.createElement('ol'); page.appendChild(list);
+    notebook[who].forEach((id, i) => {
+      const li = document.createElement('li'); li.innerHTML = `<span>${habit(id).text}</span>`; if (lessonDone && lessonDone.taught && lessonDone.who === who && lessonDone.id === id) li.className = 'new';
+      if (i) button(li, 'mini', 'Sooner', () => { const p = [...notebook[who]]; [p[i - 1], p[i]] = [p[i], p[i - 1]]; write({ ...notebook, [who]: p }); renderLesson(); }, true);
+      button(li, 'mini', 'Forget', () => { write(forget(notebook, who, id)); renderLesson(); }, true);
+      list.appendChild(li);
+    });
+  }
+}
+
 const blocksLeft = n => `Quiet for now. ${n === 1 ? 'One more block' : `${n} more blocks`} to go.`;
 
 function showResult(result, xpEvents = []) {
@@ -964,7 +1029,16 @@ function showResult(result, xpEvents = []) {
     resultBody.textContent = 'Three operators, one block. Not this time.';
     resultAgain.textContent = 'Run It Back';
   }
-  renderLevelUps();
+  resultRepeat.hidden = true; lessonDone = null;
+  if (atHome()) {
+    if (result === 'win') {
+      if (night < LAST_NIGHT) keep(NIGHT_KEY, Math.max(farthest(), night + 1));
+      if (night < LAST_NIGHT) { resultRepeat.hidden = false; resultRepeat.textContent = `Stay for night ${night + 1}`; resultRepeat.dataset.night = night + 1; }
+      resultBody.textContent = (night < LAST_NIGHT ? `Move on, or stay: they come back with more people. Your crew starts fresh and keeps what you taught them.` : 'Every night there is. Nobody is coming for the Yard any more.') + (xpLine ? ` (${xpLine})` : '');
+      if (night > 1) resultTitle.textContent = `NIGHT ${night} HELD`;
+    } else if (night > 1) { resultBody.textContent = `They took the Yard on night ${night}.`; resultAgain.textContent = `Night ${night} again`; }
+  }
+  renderLevelUps(); renderLesson();
   // Async and deliberately not awaited: the result screen must be up before the
   // store answers, and the card appearing a tick later is invisible next to a
   // result screen that waited for a dynamic import to resolve.
@@ -976,9 +1050,17 @@ bindActivation(titleStart, e => {
   if (titleStart.disabled) return;
   audio.unlock(); // a browser only allows a context to start from a gesture
   applyMute();
-  titleEl.hidden = true; $('titleArt').width = 0;
+  titleEl.hidden = true; $('titleArt').width = 0; night = 1;
   boot(Date.now());
 });
+bindActivation(titleNight, () => {
+  if (titleStart.disabled) return;
+  audio.unlock(); applyMute();
+  titleEl.hidden = true; $('titleArt').width = 0; night = farthest();
+  boot(Date.now());
+});
+// The same block with more against you: nobody keeps a level, everybody keeps a habit.
+bindActivation(resultRepeat, () => { night = Number(resultRepeat.dataset.night); crewProgress = {}; boot(Date.now()); });
 bindActivation(resultAgain, e => {
   e.preventDefault();
   if (resultAgain.disabled) return;
@@ -989,6 +1071,7 @@ bindActivation(resultAgain, e => {
   const advancing = state.result === 'win' && seqIndex < SEQUENCE.length - 1;
   seqIndex = advancing ? seqIndex + 1 : 0;
   if (!advancing) crewProgress = {};
+  if (advancing) night = 1;
   boot(Date.now());
 });
 bindActivation(controls.endTurn, () => input && input.endTurn());
@@ -1005,8 +1088,8 @@ bindActivation($('menuResume'), () => showMenu(false));
 bindActivation($('menuEnd'), () => { showMenu(false); input && input.endTurn(); });
 bindActivation($('menuRestart'), () => { if (autoOn) setAuto(false); boot(Date.now()); });
 const CONTROLS = {
-  pad: [['Left stick', 'Point'], ['R2', 'Do what is shown'], ['✕ □ △', 'Strike and skills, again for the next target'], ['○', 'Back, or finish with them'], ['L1 R1', 'Change person'], ['L2 held', 'See everybody'], ['Right stick', 'Look around'], ['Options', 'This menu']],
-  keys: [['Arrows', 'Point'], ['Enter', 'Do what is shown'], ['1 to 5', 'The cards'], ['Tab', 'Change person'], ['Shift held', 'See everybody'], ['R', 'Reload'], ['E', 'End turn'], ['Esc', 'Back, then this menu']],
+  pad: [['Left stick', 'Point'], ['R2', 'Do what is shown'], ['✕ □ △', 'Strike and skills, again for the next target'], ['○', 'Back, or finish with them'], ['L1 R1', 'Change person'], ['L2 held', 'See everybody'], ['Right stick', 'Look around'], ['Create', 'Play, Call or Watch'], ['Options', 'This menu']],
+  keys: [['Arrows', 'Point'], ['Enter', 'Do what is shown'], ['1 to 5', 'The cards'], ['Tab', 'Change person'], ['Shift held', 'See everybody'], ['R', 'Reload'], ['E', 'End turn'], ['C', 'Play, Call or Watch'], ['Esc', 'Back, then this menu']],
   touch: [['Tap', 'Shows what would happen'], ['Tap again', 'Does it'], ['Drag', 'Look around'], ['Pinch', 'Closer or wider'], ['A portrait, twice', 'Their details']],
 };
 CONTROLS.mouse = [['Point', 'Shows what would happen'], ['Click', 'Does it'], ['Right click', 'Back'], ['Drag', 'Look around'], ['Wheel', 'Closer or wider'], ['A portrait, twice', 'Their details']];
@@ -1084,6 +1167,8 @@ window.__turf = {
   // and photographed instead of caught mid-clip by a screenshot that happened
   // to land on the right millisecond.
   repaint: () => { if (state && layout) render(canvas, state, layout, anim); },
+  crew, notebook: () => notebook, seen: () => seen, night: () => night,
+  teach: (who, id) => { notebook = teach(notebook, who, id); keep(BOOK_KEY, notebook); },
   boot,
   select: uid => input && input.select(uid),
   move: (uid, x, y) => { const r = moveUnit(state, uid, x, y); onChange(); return r; },
@@ -1122,6 +1207,7 @@ window.__turf = {
 };
 
 if (verEl) verEl.textContent = VERSION;
+if (farthest() > 1) { titleNight.hidden = false; titleNight.textContent = `The Yard, night ${farthest()}`; }
 // The title is the fight behind it, standing still: the first block of the run,
 // drawn by the board's own renderer with nobody's health over their head.
 function paintTitle() {

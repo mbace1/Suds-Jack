@@ -1130,6 +1130,12 @@ when the answer to a plan would come from outside the picture; an impact pushes 
 body that was hit. `battlepad.js` reads the DualSense for the fight and ignores everything
 until the press that closed a menu is let go; menus stay on `hub/pad.js`. Death that lasts
 and scars are decided and NOT built (step two).
+**THEY LEARN FROM YOU (v51, `turf/CONCEPT.md`), in The Yard only.** `js/habits.js` is
+pure: `decide` names one command for one person off the board's own previews, `spot`
+recognises the same habit in a hand-given plan. `js/crew.js` runs Play / Call / Watch and
+gives every order through input.js's `propose`, so it is shown before it is done and can be
+taken over. **Measure a habit before adding it** (`node turf/test/habits.mjs --row "a,b" 2,3,4`):
+two sensible ones made the crew worse and were cut. Landscape and the DualSense come first.
 **Owner's brief, 2026-08-28: `turf/GDD.md` and `turf/PRODUCTION_PIPELINE.md`, read those
 before touching anything — this section is the summary, they are the source.** Three street
 operators fight turn-based tactics on a grid in a grim, rain-lit Nordic city — Into the
