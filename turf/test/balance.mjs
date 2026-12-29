@@ -165,9 +165,26 @@ function walkToObjective(s, u) {
   return true;
 }
 
+// THE STARTS AROUND A START (v48). A fight with almost no dice in it plays out
+// one way per layout, so the rate at one layout is a coin that landed once: The
+// Yard read 68% where it stood and 3% across its neighbours, and passed. So the
+// verdict is taken over every way of standing each operator up to a tile to
+// either side, and the layout as shipped is printed beside it.
+function nearbyStarts(enc) {
+  const out = [], taken = new Set([...enc.cover.full, ...enc.enemySpawns.map(s => [s.x, s.y])].map(([x, y]) => key(x, y)));
+  for (let n = 0; n < 27; n++) {
+    const e = structuredClone(enc);
+    e.playerSpawns.forEach((s, i) => { s.x += Math.floor(n / 3 ** i) % 3 - 1; });
+    const at = e.playerSpawns.map(s => key(s.x, s.y));
+    if (new Set(at).size === at.length && e.playerSpawns.every(s => s.x >= 0 && s.x < e.grid.cols && !taken.has(key(s.x, s.y)))) out.push(e);
+  }
+  return out;
+}
+const PER_START = Math.max(3, Math.ceil(SEEDS / 8));
+
 let failures = 0;
 console.log(`balance — ${SEEDS} seeds per encounter, line of sight '${getLOSMode()}', with a bot that ignores cover, hazards and knockback\n`);
-console.log(`${'encounter'.padEnd(15)}${'objective'.padEnd(14)}${'win'.padStart(9)}${'rounds'.padStart(8)}${'survivors'.padStart(11)}   verdict`);
+console.log(`${'encounter'.padEnd(15)}${'objective'.padEnd(14)}${'win'.padStart(9)}${'as laid'.padStart(9)}${'rounds'.padStart(8)}${'survivors'.padStart(11)}   verdict`);
 
 for (const enc of ENCOUNTERS) {
   let wins = 0, stalls = 0, rounds = 0, alive = 0;
@@ -177,7 +194,12 @@ for (const enc of ENCOUNTERS) {
     else if (r.result === 'stall') stalls++;
     rounds += r.rounds;
   }
-  const rate = wins / SEEDS;
+  const laid = wins / SEEDS;
+  let near = 0, played = 0;
+  for (const e of nearbyStarts(enc)) for (let seed = 1; seed <= PER_START; seed++) {
+    near += playOnce(e, seed).result === 'win'; played++;
+  }
+  const rate = near / played;
   const obj = enc.win ? (enc.win.mode === 'survive' ? `survive ${enc.win.rounds}` : enc.win.mode) : 'eliminate';
   let verdict = 'ok';
   if (stalls) { verdict = `STALLS x${stalls}`; failures++; }
@@ -186,6 +208,7 @@ for (const enc of ENCOUNTERS) {
   console.log(
     `${enc.id.padEnd(15)}${obj.padEnd(14)}` +
     `${(rate * 100).toFixed(0).padStart(7)}%` +
+    `${(laid * 100).toFixed(0).padStart(8)}%` +
     `${(rounds / SEEDS).toFixed(1).padStart(8)}` +
     `${(wins ? (alive / wins).toFixed(1) : '—').padStart(11)}   ${verdict}`,
   );

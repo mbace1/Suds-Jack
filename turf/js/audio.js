@@ -121,6 +121,14 @@ export const audio = {
   // A miss is a real event and needs its own sound, or a whiffed shot is
   // indistinguishable from an input that did not register.
   miss() { noise({ dur: 0.10, gain: 0.09, freq: 2200, sweepTo: 2600, q: 0.6 }); },
+  // Something in the street giving way: a crack, then the pieces coming down.
+  crash() {
+    noise({ dur: 0.06, gain: 0.26, freq: 2400, sweepTo: 600, q: 0.8 });
+    tone({ type: 'square', f0: 130, f1: 48, dur: 0.16, gain: 0.15 });
+    [0.09, 0.15, 0.24].forEach((delay, i) => noise({ dur: 0.07, gain: 0.11 - i * 0.025, freq: 1700 - i * 350, sweepTo: 500, q: 2.2, delay }));
+  },
+  // It took a knock and held.
+  chip() { noise({ dur: 0.06, gain: 0.14, freq: 1900, sweepTo: 800, q: 1.8 }); },
   // Knockback: the scrape of something shoved across concrete.
   knock() { noise({ dur: 0.17, gain: 0.15, freq: 700, sweepTo: 240, q: 0.5 }); },
   // A unit going down. The heaviest thing in the mix, on purpose.

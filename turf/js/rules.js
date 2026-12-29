@@ -30,6 +30,7 @@ export const TURF = Object.freeze({
   bodiesBlock: false,
   momentum: true,
   drops: true,
+  breaks: true,           // cover breaks, and a body shoved into something is hurt by it
   dice: 'mulberry32',
   plans: 'live',          // the telegraph is re-planned after every player command
 });
@@ -48,6 +49,7 @@ export const PIRITORI_C11 = Object.freeze({
   bodiesBlock: true,
   momentum: false,
   drops: false,
+  breaks: false,
   dice: 'lcg',
   plans: 'frozen',        // shown once per round; breaking a plan cancels it, never re-aims it
 });

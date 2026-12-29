@@ -47,20 +47,20 @@
 //
 // Pure data in, pure data out. Nothing here touches a canvas or the DOM.
 import {
-  key, inBounds, unitAt, moveRange, manhattan, hasLOS, coverSoftens, approachTile,
+  key, inBounds, unitAt, moveRange, manhattan, hasLOS, coverSoftens, approachTile, lineTiles, shovePath,
   firingTiles, firingTileScore,
-} from './grid.js?v=7';
+} from './grid.js?v=8';
 // The rule-of-sight switch is re-exported from HERE, not read off grid.js by
 // a test: a test imports `../js/grid.js` bare while every engine module
 // imports `./grid.js?v=N`, and to the module loader those are two modules —
 // a switch flipped on the bare copy leaves the engine on its default, and
 // four balance columns come back bit-identical while looking like a finding.
-export { setLOSMode, getLOSMode, LOS_MODES } from './grid.js?v=7';
+export { setLOSMode, getLOSMode, LOS_MODES } from './grid.js?v=8';
 import { makeRng } from './rng.js?v=2';
 // Which rules this board is played under (rules.js). Absent = TURF's own.
-import { TURF, resolveRules, makeLcg } from './rules.js?v=1';
+import { TURF, resolveRules, makeLcg } from './rules.js?v=2';
 import { addMomentum, clearMomentum, evasionOf, momentumDamage, EVADE_PER } from './momentum.js?v=1';
-import { abilityTargets, canAfford, findAbility, isFlanked } from './abilities.js?v=5';
+import { abilityTargets, canAfford, findAbility, isFlanked } from './abilities.js?v=6';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
 
 export { magOf, needsReload, roundsLeft };
@@ -113,6 +113,10 @@ export function createEncounterState(encounter, unitDefs, weaponDefs, enemyDefs,
     encounterId: encounter.id,
     grid: encounter.grid,
     fullCover, partialCover, hazards,
+    // What the fight has done to the street (v48). `wear`: knocks a piece has
+    // taken. `rubble`: hard cover beaten down to low. `debris`: tiles whose
+    // cover is gone, which the rules ignore and the board still draws.
+    wear: new Map(), rubble: new Set(), debris: new Set(),
     // Extraction tiles. A Set of tile keys — empty for every other mode, so
     // nothing downstream needs to know which mode is running.
     extract: new Set((encounter.extract || []).map(([x, y]) => key(x, y))),
@@ -403,7 +407,9 @@ function resolveAbility(state, { uid, ability, targets, tile, shots }) {
     else unit.guard = ability.guard;  // Planted, cleared at the top of its own next turn
     state.log.push({ type: 'ability', uid, ability: ability.id, name: ability.name });
   } else if (ability.shape === 'empty-tile') {
-    state.partialCover.add(key(tile.x, tile.y));
+    const k = key(tile.x, tile.y);
+    state.partialCover.add(k);
+    for (const m of [state.wear, state.rubble, state.debris]) m?.delete(k);   // new cover, not the old piece
     state.log.push({ type: 'ability', uid, ability: ability.id, name: ability.name, x: tile.x, y: tile.y });
   } else {
     // adjacent-all resolves each body once; a single target takes `shots`
@@ -435,6 +441,7 @@ function abilityOpts(ability, state, unit, target) {
       + (flanked ? (ability.flankBonus || 0) : 0),
     flatDamage: ability.damageMode === 'flat' ? ability.damage : null,
     knockback: ability.knockback,
+    collide: ability.collide,
     slow: ability.slow,
     // The ability's own cost is the price; the swing must not also empty
     // the pool.
@@ -559,7 +566,12 @@ function resolveStrike(state, attacker, target, weapon, opts = {}) {
     // Cripple: take away the approach rather than the health.
     if (opts.slow) target.slowed = Math.max(target.slowed || 0, opts.slow);
     const shove = opts.knockback != null ? opts.knockback : weapon.knockback;
-    if (!killed && shove > 0) knockback = applyKnockback(state, attacker, target, shove);
+    if (!killed && shove > 0) {
+      // A weapon's own throw is its ordinary blow; a skill's shove is a shove.
+      knockback = shovePath(state, attacker, target, shove, { throws: weapon.throws && opts.knockback == null });
+      f.shove = { from: { x: target.x, y: target.y }, to: { x: knockback.x, y: knockback.y }, thrown: !!knockback.thrown, crash: knockback.crash };
+      target.x = knockback.x; target.y = knockback.y;
+    }
   }
   // Spending it is the whole interlock (momentum.js). Cleared whether the
   // shot lands or not — you committed to the swing. An ability has already
@@ -578,10 +590,12 @@ function resolveStrike(state, attacker, target, weapon, opts = {}) {
     dropChance: target.faction === 'enemy' ? DROP_CHANCE : 0,
   };
   state.log.push(evt);
+  if (!hit && f.cover && rules.breaks) chipCover(state, attacker, target, weapon);
+  if (knockback && knockback.crash) crashInto(state, attacker, target, evt, { smashes: weapon.smashes, damage: opts.collide || SLAM_DAMAGE });
   // The payoff the pipe exists for: a shove that lands a body in a fire or
   // a stairwell. Folded back onto the same event so a caller that only
   // looks at `killed` still learns the target died.
-  if (knockback && knockback.moved) {
+  if (knockback && knockback.moved && target.hp > 0) {
     const hz = enterHazard(state, target, 'knockback');
     if (hz) {
       evt.hazard = hz;
@@ -591,27 +605,68 @@ function resolveStrike(state, attacker, target, weapon, opts = {}) {
       }
     }
   }
+  // What the shove costs them on top of the blow, so the number on the badge
+  // is everything this attack does to them and "KILL" means dead at the end.
+  if (hit) {
+    f.extra = (evt.slam ? evt.slam.damage : 0) + (evt.hazard ? evt.hazard.damage : 0);
+    f.lethal = target.hp <= 0;
+  }
   return evt;
 }
 
-// Pushes the target away along the dominant axis of the attack, stopping at
-// the first tile that is out of bounds, full cover, or occupied. A lethal
-// hazard CATCHES what is shoved across it.
-function applyKnockback(state, attacker, target, tiles) {
-  const dx = target.x - attacker.x, dy = target.y - attacker.y;
-  let stepX = 0, stepY = 0;
-  if (Math.abs(dx) >= Math.abs(dy)) stepX = Math.sign(dx) || 1;
-  else stepY = Math.sign(dy) || 1;
-  let moved = 0;
-  for (let i = 0; i < tiles; i++) {
-    const nx = target.x + stepX, ny = target.y + stepY;
-    if (!inBounds(state.grid, nx, ny)) break;
-    if (state.fullCover.has(key(nx, ny))) break;
-    if (unitAt(state, nx, ny, target)) break;
-    target.x = nx; target.y = ny; moved++;
-    if (hazardAt(state, nx, ny)?.lethal) break;
+// ── the street breaks (v48) ─────────────────────────────────────────
+// Low cover (a bench, a bin) takes two knocks and is gone. Hard cover takes
+// two and becomes low rubble, which takes one more. A body shoved THROUGH low
+// cover takes all of it with them.
+export const LOW_KNOCKS = 2, HARD_KNOCKS = 2, SLAM_DAMAGE = 1;
+
+// Knock a piece of cover `by` that many times. Returns what became of it:
+// 'worn', 'rubble', 'gone', or null where there is nothing to knock.
+function knockCover(state, x, y, by) {
+  const k = key(x, y), hard = state.fullCover.has(k);
+  if (!hard && !state.partialCover.has(k)) return null;
+  const wear = (state.wear.get(k) || 0) + by;
+  if (hard) {
+    if (wear < HARD_KNOCKS) { state.wear.set(k, wear); return 'worn'; }
+    state.fullCover.delete(k); state.partialCover.add(k);
+    state.rubble.add(k); state.wear.set(k, LOW_KNOCKS - 1);
+    return 'rubble';
   }
-  return { moved, dx: stepX, dy: stepY };
+  if (wear < LOW_KNOCKS) { state.wear.set(k, wear); return 'worn'; }
+  state.partialCover.delete(k); state.wear.delete(k);
+  state.debris.add(k);
+  return 'gone';
+}
+
+// What a piece of cover looks like now, for the log: the board keeps drawing
+// this until the blow that changed it lands on screen.
+const coverLook = (state, k) => ({ hard: state.fullCover.has(k), low: state.partialCover.has(k),
+  rubble: state.rubble.has(k), wear: state.wear.get(k) || 0, debris: state.debris.has(k) });
+
+// A shot that cover spoiled hit the cover: the piece they are standing in, or
+// else the one nearest them on the line.
+function chipCover(state, attacker, target, weapon) {
+  const at = [target, ...lineTiles(attacker, target).reverse()].find(t => state.partialCover.has(key(t.x, t.y)));
+  if (!at) return;
+  const was = coverLook(state, key(at.x, at.y));
+  const became = knockCover(state, at.x, at.y, weapon.chews || 1);
+  state.log.push({ type: 'chip', uid: attacker.uid, x: at.x, y: at.y, became, was });
+}
+
+// A shoved body meets something solid. It is hurt, and so is what it hit.
+function crashInto(state, attacker, target, evt, { smashes, damage }) {
+  const c = evt.knockback.crash, k = key(c.x, c.y), was = c.into === 'body' ? null : coverLook(state, k);
+  const became = was && knockCover(state, c.x, c.y, c.into === 'low' || smashes ? LOW_KNOCKS : 1);
+  for (const u of [target, c.into === 'body' ? getUnit(state, c.uid) : null]) {
+    if (!u || u.hp <= 0) continue;
+    const took = Math.min(u.hp, damage);
+    u.hp -= took;
+    const slam = { type: 'slam', uid: u.uid, by: attacker.uid, into: c.into, x: c.x, y: c.y,
+      damage: took, killed: u.hp <= 0, struck: u !== target, became: u === target ? became : null, was: u === target ? was : null };
+    state.log.push(slam);
+    if (u === target) { evt.slam = slam; if (slam.killed) evt.killed = true; }
+    if (slam.killed && u.faction !== attacker.faction) attacker.kills += 1;
+  }
 }
 
 // Every way a unit's position can change routes through here. Returns the
@@ -707,6 +762,7 @@ function cloneState(state, roll) {
     units: state.units.map(u => ({ ...u, trinkets: [...(u.trinkets || [])] })),
     fullCover: new Set(state.fullCover),
     partialCover: new Set(state.partialCover),
+    wear: new Map(state.wear), rubble: new Set(state.rubble), debris: new Set(state.debris),
     overwatch: new Set(state.overwatch || []),
     drops: state.drops.map(d => ({ ...d })),
     reinforcements: (state.reinforcements || []).map(r => ({ ...r })),
@@ -773,6 +829,24 @@ function dryStrike(state, uid, targetUid, from) {
   return c.log.find(e => e.type === 'attack' && e.attackerUid === uid) || null;
 }
 
+// What a skill would do to each rival it could be used on, by uid: the same
+// forecast object the plain attack's badge reads, off the same resolver. A
+// sweep is one command, so all its victims come out of one run. A skill that
+// fires more than once keeps the odds per shot and says how many.
+export function previewAbility(state, uid, ability) {
+  const out = new Map(), unit = getUnit(state, uid);
+  if (!unit || !ability || !['single', 'adjacent-all'].includes(ability.shape)) return out;
+  const legal = abilityTargets(state, unit, ability);
+  for (const t of legal) {
+    const targets = t.all || [t.uid];
+    const { state: c } = dryRun(state, { type: 'ability', uid, ability, targets, shots: ability.shots });
+    for (const e of c.log) if (e.type === 'attack' && e.attackerUid === uid && !out.has(e.targetUid)) {
+      out.set(e.targetUid, { ...e.forecast, shots: ability.shots || 1 });
+    }
+  }
+  return out;
+}
+
 // Every tile this operator could shoot `target` from, each with the
 // forecast it would give FROM THERE, WITH THE STEP'S MOMENTUM. Sorted best
 // first so the UI can mark the default.
@@ -823,10 +897,19 @@ export function incomingThreats(state) {
     if (!intent || intent.type !== 'attack' || !intent.targetUid) continue;
     const attacker = getUnit(state, uid);
     if (!attacker || attacker.hp <= 0) continue;
-    const strikes = (intent.preview || []).filter(e => e.type === 'attack' && e.attackerUid === uid);
-    for (const s of strikes) {
-      const target = getUnit(state, s.targetUid);
-      if (!target || target.hp <= 0 || target.faction === 'enemy') continue;
+    // Everything this rival's turn does to one of yours: the blow, what the
+    // shove slams them into, whoever it slams them into, and what they land in.
+    const strikes = new Map();
+    let chance = 1;
+    for (const e of intent.preview || []) {
+      const blow = e.type === 'attack' && e.attackerUid === uid;
+      if (blow) chance = e.chance;
+      const who = blow ? e.targetUid : (e.type === 'slam' && e.by === uid) || (e.type === 'hazard' && e.cause === 'knockback') ? e.uid : null;
+      if (who && e.damage > 0) strikes.set(who, (strikes.get(who) || 0) + e.damage);
+    }
+    for (const [who, damage] of strikes) {
+      const target = getUnit(state, who), s = { chance, damage };
+      if (!target || target.hp <= 0 || target.faction !== 'player') continue;
       let e = out.get(target.uid);
       if (!e) { e = { total: 0, worst: 0, sources: [] }; out.set(target.uid, e); }
       e.total += s.damage;

@@ -68,6 +68,14 @@ server.listen(0, '127.0.0.1', async () => {
     // every card wears its pad buttons, and cross answers it
     const glyphs = await page.evaluate(() => [...document.querySelectorAll('#v3panel .eventOpt .evPad')].map(e => e.textContent).join(''));
     ok(`a card wears the DualSense's buttons while it is connected (${glyphs})`, /^✕○□?$/.test(glyphs) && glyphs.length >= 2);
+    // (v6.14) the d-pad lights a card's buttons, cross moves with the light, and presses it
+    await press(DOWN); await press(DOWN);
+    const card = await page.evaluate(() => ({ lit: document.querySelector('#v3panel .padLit')?.dataset.i, pads: [...document.querySelectorAll('#v3panel .eventOpt .evPad')].map(e => e.textContent).join(',') }));
+    ok(`the d-pad walks a card, and cross goes with the light (${card.pads})`, card.lit === '1' && /^,✕/.test(card.pads));
+    await page.evaluate(() => { window.__hit = null; document.addEventListener('click', e => { window.__hit ??= e.target.closest('.eventOpt')?.dataset.i ?? null; }, true); });
+    await press(CROSS); await page.waitForTimeout(250);
+    ok('cross presses the lit button', (await page.evaluate(() => window.__hit)) === '1');
+    ok('the title said the controller is there', (await page.evaluate(() => document.getElementById('padSay')?.textContent)) === 'Controller ready.');
     let cards = 0, maps = 0, steps = 0, tag = '';
     while (steps++ < 500) {
       const u = await ui();

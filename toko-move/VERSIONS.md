@@ -1,5 +1,12 @@
 # Toko Move — versions
 
+## v6.15 — 2026-12-29
+
+- **What your choices came to.** The end card names the best call of the shift and the worst one, in the words of the
+  buttons you pressed, with what each earned or cost; a thing in the bag can be the best one, a late box the worst. Nothing in the run reads it: the money is the same.
+- The end card's NEXT button is always on the screen; on a phone it was under the fold.
+- On a squarer screen (an iPad on its side) the night courier's face is whole in the tram.
+
 ## v6.14 — 2026-12-29
 
 - **Real tram routes.** A ride calls at every real HSL stop on its line, by name: in the window, on the map and on the
@@ -13,6 +20,11 @@
 - **Arriving:** the tram you came on draws off across the screen, and there is the place.
 - **Clearer cards.** "What do you do?" over a story; every gain, cost and risk is a tag in its own colour; no button looks
   recommended; the money for the third star is on the first card and at every delivery.
+- **iPad on its side:** cards and boxes a quarter bigger, the end card shows its buttons without scrolling, the night title
+  fills the screen, and the bag no longer covers the small map.
+- **Controller:** the d-pad and the stick walk a card's buttons and cross presses the lit one (they did nothing before); a
+  card that came up while something still played at night now answers. The title says "Controller ready." once
+  one is seen; other iPad browsers than Safari are reported not to pass it on, so there it suggests Safari. Tested with a simulated DualSense, not on an iPad.
 - A snowy night shows the night paintings, with snow on them, and no longer the shared street.
 - Measured on 300 shifts a run with four bots: shifts with a late box +0 to +7 points, medians +€0 to +€19. The star
   targets stay.

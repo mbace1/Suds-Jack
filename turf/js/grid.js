@@ -5,7 +5,7 @@
 // either. All game logic below works in plain (x,y) grid space; the iso
 // *look* is a render-time projection only (render.js), never fed back in.
 
-import { crossesEdge, supercoverTiles, edgeProtects } from './rules.js?v=1';
+import { TURF, crossesEdge, supercoverTiles, edgeProtects } from './rules.js?v=2';
 
 export const key = (x, y) => `${x},${y}`;
 
@@ -295,6 +295,8 @@ export function firingTiles(state, unit, target) {
 // free to disagree with "the best tile" (that is what a behaviour IS).
 export function firingTileScore(state, unit, target, tile) {
   let score = 0;
+  // Which side you stand on decides where a shove sends them (v48).
+  if (unit.weapon.knockback && unit.weapon.damage < target.hp) score += shoveWorth(state, unit, target, tile);
   // Cover against the unit you are shooting at is worth the most: it is the
   // one term that changes what happens to you on THEIR turn.
   if (coverSoftens(state, target, tile)) score += 6;
@@ -315,6 +317,54 @@ export function firingTileScore(state, unit, target, tile) {
   // outweigh cover — but positive, so a tie goes to the longer run.
   score += manhattan(tile, unit) * 0.6;
   return score;
+}
+
+// WHERE A SHOVE ENDS. The one answer: the resolver moves the body with it, the
+// board draws the arrow from it, and the default firing tile is scored on it.
+//
+// Pushed away along the dominant axis, stopping at the board's edge. With
+// `breaks` (rules.js) the first solid thing in the way is a crash:
+//   low  - a bench or a bin. The body goes through it and lies where it stood.
+//   hard - a skip or a crate. The body stops short of it.
+//   body - somebody else. Both are hurt, neither tile changes hands.
+// A lethal hazard catches whatever is shoved across it. A weapon that `throws`
+// puts them on the attacker's far side instead, if there is a tile to land on.
+export function shovePath(state, from, target, tiles, { throws = false } = {}) {
+  const ax = target.x - from.x, ay = target.y - from.y;
+  let dx = 0, dy = 0;
+  if (Math.abs(ax) >= Math.abs(ay)) dx = Math.sign(ax) || 1;
+  else dy = Math.sign(ay) || 1;
+  const breaks = (state.rules || TURF).breaks, at = { x: target.x, y: target.y };
+  // `from` is where the attacker WILL stand, which a caller scoring a tile may
+  // not have reached: the shover is never in the way of its own throw.
+  const lands = (x, y) => inBounds(state.grid, x, y) && !state.fullCover.has(key(x, y)) && !unitAt(state, x, y, target);
+  if (throws && breaks && Math.abs(ax) + Math.abs(ay) === 1 && lands(from.x - dx, from.y - dy)) {
+    const to = { x: from.x - dx, y: from.y - dy }, low = state.partialCover.has(key(to.x, to.y));
+    return { dx: -dx, dy: -dy, moved: 2, thrown: true, ...to, crash: low ? { into: 'low', ...to } : null };
+  }
+  let moved = 0, crash = null;
+  for (let i = 0; i < tiles && !crash; i++) {
+    const x = at.x + dx, y = at.y + dy;
+    if (!inBounds(state.grid, x, y)) break;
+    if (state.fullCover.has(key(x, y))) { crash = { into: 'hard', x, y }; break; }
+    const other = unitAt(state, x, y, target);
+    if (other) { crash = { into: 'body', x, y, uid: other.uid }; break; }
+    at.x = x; at.y = y; moved++;
+    if (breaks && state.partialCover.has(key(x, y))) crash = { into: 'low', x, y };
+    if (state.hazards && state.hazards.get(key(x, y))?.lethal) break;
+  }
+  return { dx, dy, moved, ...at, crash: breaks ? crash : null };
+}
+
+function shoveWorth(state, unit, target, tile) {
+  const s = shovePath(state, tile, target, unit.weapon.knockback, { throws: unit.weapon.throws });
+  const h = s.moved && state.hazards && state.hazards.get(key(s.x, s.y));
+  let worth = h ? (h.lethal ? 9 : (h.onEnter || 0) * 1.5) : 0;
+  if (s.crash) {
+    const hit = s.crash.uid && state.units.find(u => u.uid === s.crash.uid);
+    worth += hit && hit.faction === unit.faction ? -6 : hit ? 4 : 3;
+  }
+  return worth;
 }
 
 // The tile a one-tap attack uses: the BEST one, not the nearest. Ties break

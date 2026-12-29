@@ -13,7 +13,7 @@
 //   pads  [{ "x", "z", "r" }, …]      the lit one is where it goes next; through the last is the clear
 //
 // On the room's clock, no dice. The sim keeps w.ch.carry = { what, loads, pads, pad (the lit one), tail }.
-import { TUNING } from '../tuning.js?v=205';
+import { TUNING } from '../tuning.js?v=206';
 
 const T = TUNING, C = T.campaign.carry;
 

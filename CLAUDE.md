@@ -1188,6 +1188,16 @@ the first four columns came back bit-identical because `balance.mjs` imported
 `../js/grid.js` bare while the engine imports `./grid.js?v=6` — two module instances, and
 the switch flipped the one nobody plays on. It is re-exported from `combat.js` for that
 reason, and a smoke gate asserts a flip there changes what a rival can shoot.
+**THE STREET BREAKS** (v48, `rules.breaks`, off for Piritori). `shovePath`
+(grid.js) is the one answer to where a shove ends: the resolver moves the body
+with it, the board's arrow is drawn from it and the default firing tile is
+scored on it. `forecast.extra` is the slam and the hazard on top of the blow, so
+a badge is the whole cost. Weapons differ by data: `throws`, `smashes`, `chews`.
+`previewAbility` gives an armed skill the same badge as a plain attack.
+`js/street.js` makes wrecks out of a prop's own pixels; `anim.coverWas` keeps a
+piece standing on screen until the blow lands. **`balance.mjs` judges the 27
+starts around a start**, because a fight with almost no dice has one outcome per
+layout: The Yard passed at 68% where it stood and read 3% one tile over.
 **READING A HUMAN INSTEAD OF A BOT** (v41). Every number this project had came from a
 bot, and no bot can answer GDD §9's exit criterion — that the fight is "fun/tense to play
 through repeatedly" — because a bot has no clock, never hesitates, never misreads a
@@ -2961,6 +2971,7 @@ turf/           # TURF — grid tactics, past Milestone 1. Read GDD.md first
     playlog.js  # what a PERSON did: hesitation, what went unused, lethal misreads, where they STOPPED
     mstcut.js   # the MST cut: pixel grid, hard outline, flat bands; flattenImage + mstProblems — pure
     mstart.js   # plate -> hand-authored pixel sprite; listed ones replace the cut
+    street.js   # broken cover cut from a prop's own pixels, the rim light, fire, stairs and glass
     platecut.js # the plate cut, in a module Worker so a phone never freezes on it
     impact.js   # what a blow FEELS like: tier by SHARE of maxHp, trauma, punch, hitstop, SFX layers — pure
     main.js     # boot, HUD, the enemy-phase pacing loop — the only DOM-touching file
