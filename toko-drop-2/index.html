@@ -28,7 +28,7 @@
     #ver {
       position: fixed; z-index: 5; pointer-events: none;
       right: max(12px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
-      font-size: 13px; letter-spacing: .08em; color: var(--ink); opacity: .82;
+      font-size: 13px; letter-spacing: .08em; color: var(--ink); opacity: .82; text-shadow: 0 0 1px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.7);
     }
     #backend { color: var(--dim); }
     :root { --gold: #f0c040; --amber: #ffb468; --line: rgba(217, 220, 226, .22); }
@@ -41,6 +41,8 @@
     #scorebox { position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); }
     /* v131: under the arcade's HOME button (hub/shell.js, top-left, 44px tall) when the game stands in the arcade */
     body:has(.arcade-home) #scorebox { top: calc(max(10px, env(safe-area-inset-top)) + 52px); }
+    /* v206: over the ice's snow the score and the goal stand on the banner's dark plate: amber on white was hard work */
+    #hud[data-look="ice"] #scorebox, #hud[data-look="ice"] #clock:not(:empty) { background: rgba(8, 8, 16, .46); box-shadow: 0 0 0 6px rgba(8, 8, 16, .46); border-radius: 1px; }
     #score { font-size: 22px; letter-spacing: .06em; }
     #mult { margin-left: 8px; color: var(--amber); font-size: 15px; }
     /* HEAT (v51): the ×, hotter as it climbs, a bar for how far into it you are, and BANK's pot */
@@ -582,7 +584,7 @@
   <div id="card" hidden><div class="t"></div><div class="s"></div><div class="n"></div></div>
   <div id="vignette" aria-hidden="true"></div>
   <div id="menu" class="menu" hidden></div>
-  <div id="ver">2.0 · v205<span id="backend"></span></div>
+  <div id="ver">2.0 · v206<span id="backend"></span></div>
   <pre id="fault" hidden></pre>
   <script>
     // A failure must be visible on the phone: there is no console there.
@@ -701,10 +703,10 @@
     // checkout have no hub beside them, and a request for it there would only 404
     if (/\/toko-drop-2\//.test(location.pathname)) {
       const shell = document.createElement('script');
-      shell.type = 'module'; shell.src = new URL('../hub/shell.js?v=289', location.href).href;
+      shell.type = 'module'; shell.src = new URL('../hub/shell.js?v=293', location.href).href;
       document.head.appendChild(shell);
     }
   </script>
-  <script type="module" src="js/main.js?v=205"></script>
+  <script type="module" src="js/main.js?v=206"></script>
 </body>
 </html>

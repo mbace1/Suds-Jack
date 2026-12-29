@@ -97,7 +97,7 @@ function concat(THREE, parts) {
   return out;
 }
 
-import { TUNING } from '../../tuning.js?v=205';
+import { TUNING } from '../../tuning.js?v=206';
 
 export default {
   build(ctx) {
