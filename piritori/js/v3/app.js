@@ -149,7 +149,7 @@ let state;
 // until they press SEND in the pause menu's PLAYTEST NOTES.
 let playlog = null, playlogEnded = false;
 // The build's label, said in the pause menu and on every playtest note.
-const APP_VERSION = 'v4.132';
+const APP_VERSION = 'v4.133';
 // The road (road.js): events in transit and on arrival. Empty until loaded,
 // and a failed load leaves the city exactly as it was, with no events.
 // Waist-up cut-ins (cutin-stage.js; owner, 2026-10-23: NPCs "zoomed from waist up layered over with a text bubble and
@@ -1235,7 +1235,6 @@ function renderEncounter() {
       ${sceneCard(talks.talks[encounter.id]?.stage ? stagePicture(talks.talks[encounter.id].stage, site?.label ?? anchor?.label, encounter.id) : scenePicture(encounter, site?.label ?? anchor?.label, standing))}
       ${sign(anchor?.label, { under: encounterTitle(encounter) })}
       ${sheet('encounter-copy', `
-        ${encounter.source_status === 'fiction' || !encounter.source_status ? '' : '<p class="section-label">Mixed source</p>'}
         ${now ? talkSheet(encounter, now, choice, pendingBattle) : resolved ? renderEncounterOutcome(choice, pendingBattle) : `
         <div class="paper">${who ? `<b class="who">${esc(who)}</b>` : ''}<p class="encounter-opening">${esc(encounter.opening)}</p></div>
         ${renderChoices(encounter)}
@@ -1290,11 +1289,11 @@ function choiceMoney(choice) {
   return cash ? `${cash > 0 ? '+' : '−'}${money(Math.abs(cash))}` : '';
 }
 function renderChoices(encounter) {
-  const fights = choice => Boolean(choice.escalates || (choice.effects ?? []).some(fx => /^(battle|crew-outcome):/.test(fx)));
+  const fights = choice => Boolean(choice.escalates || (choice.effects ?? []).some(fx => /^(start-battle|start-negotiation|battle-on-failure|crew-outcome):/.test(fx)));
   const cards = encounter.choices.map(choice => {
     const status = choiceStatus(choice, state, data), cash = choiceMoney(choice), bad = fights(choice);
     // The UI diet: a choice you cannot take yet is one line, its label and why, so it does not push the open ones off the screen.
-    return option({ action: 'choose', attrs: `data-choice="${esc(choice.id)}"`, cls: `choice-card${status.ok ? '' : ' locked'}${bad ? ' risk' : cash ? ' money' : ''}`,
+    return option({ action: 'choose', attrs: `data-choice="${esc(choice.id)}"`, cls: `choice-card${status.ok ? '' : ' locked'}${bad ? ' risk' : cash ? (cash.startsWith('−') ? ' spend' : ' money') : ''}`,
       title: esc(cash ? choice.label.replace(/\s+[—–-]\s+€\d+$/, '') : choice.label), right: cash, sub: status.ok ? esc(choice.forecast) : '',
       more: choice.escalates ? `<small class="road-time">${esc(goesBad(encounter, choice))}</small>` : '', off: !status.ok, why: status.ok ? '' : esc(status.reasons.map(readableReason).join(' · ')) });
   }), shut = cards.filter((_, i) => !fights(encounter.choices[i]) && !choiceStatus(encounter.choices[i], state, data).ok);
@@ -1701,8 +1700,8 @@ function renderCrewCard(member) {
 }
 /** A face in a ring: the same person who turns up in the fight, drawn from the
  *  same body (web/tools/build-busts.cjs, people/looks.mjs). */
-const lookOf = member => looksOf(state, data).get(member.id) ?? slotLook(member.id) ?? member.look ?? 'hired';
-const face = member => `<div class="crew-portrait" aria-hidden="true"><img class="head" src="${esc(new URL(`../../art/v3/characters/busts/${lookOf(member)}.webp?v=1`, import.meta.url).href)}" width="200" height="200" alt=""></div>`;
+const lookOf = member => member.id === 'aatami' ? 'aatami' : looksOf(state, data).get(member.id) ?? slotLook(member.id) ?? member.look ?? 'hired';
+const face = member => `<div class="crew-portrait" aria-hidden="true"><img class="head" src="${esc(new URL(`../../art/v3/characters/busts/${lookOf(member)}.webp?v=2`, import.meta.url).href)}" width="200" height="200" alt=""></div>`;
 
 /** Somebody who is or was with you, or whom a scene can bring: the content
  *  holds three more people nobody can hire yet, and they are not listed. */
