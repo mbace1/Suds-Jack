@@ -43,7 +43,7 @@ import { BEFORE_LINES } from './before.js?v=1';
 import { ONWAY_LINES } from './onway.js?v=1';
 import { ZOMBIE_LINES } from './zombies.js?v=4';
 import { SKY_LINES } from './sky.js?v=1';
-import { APP_LINES } from './app.js?v=11';
+import { APP_LINES } from './app.js?v=12';
 const KEY = 'tokoMoveLang';
 export const LANGS = ['en', 'fi'];
 
@@ -113,6 +113,10 @@ export const FI = new Map(Object.entries({
   'TAKE ONE FIRST': 'VALITSE ENSIN YKSI',
   'OR THE WEEK': 'TAI VIIKKO',
   'five shifts, rent due Friday': 'viisi vuoroa, vuokra perjantaina',
+  'The same boxes and the same bag for everyone today. Your first finish stands.': 'Samat laatikot ja sama laukku kaikille tänään. Ensimmäinen suorituksesi jää voimaan.',
+  'Rent on Friday': 'Vuokra perjantaina', 'THREE THINGS STAY WITH YOU': 'KOLME TAVARAA JÄÄ SINULLE', 'PEOPLE': 'IHMISET', 'AFTER ELEVEN': 'YHDENTOISTA JÄLKEEN', 
+  'There is more. Be on time, and ask about it.': 'Tarina jatkuu. Tule ajoissa ja kysy siitä.', 'Somebody has a story here too. Be on time, and ask about it.': 'Täälläkin jollakulla on tarina. Tule ajoissa ja kysy siitä.',
+  'Bring a box on time, and ask about it. Somebody has a story here:': 'Tuo laatikko ajoissa ja kysy siitä. Jollakulla on tarina täällä:',
   'OR LIVE': 'TAI LIVE',
   'the real trams, right now': 'oikeat ratikat, juuri nyt',
   'TRANSPORT BOARD': 'KULJETUSTAULU',
@@ -807,6 +811,7 @@ const PATTERNS = [
   [/^(Three|Four|Five) boxes before (\d\d):(\d\d)\. (Two|Three) (strikes|late drops) and it is over\.$/, (m, n, h, mm, k, w) => `${NUM[n]} laatikkoa ennen kello ${Number(h)}.${mm}. ${MISS[k]} ${w === 'strikes' ? 'virhettä' : 'myöhästymistä'}, ja se on siinä.`],
   [/^(Three|Four|Five) boxes before (\d\d):(\d\d)\. (Two|Three) (strikes|late drops) and it is over\. Each box has less time than the last\.$/, (m, n, h, mm, k, w) => `${NUM[n]} laatikkoa ennen kello ${Number(h)}.${mm}. ${MISS[k]} ${w === 'strikes' ? 'virhettä' : 'myöhästymistä'}, ja se on siinä. Joka laatikossa on vähemmän aikaa kuin edellisessä.`],
   [/^(Three|Four|Five) boxes before (\d\d):(\d\d)\.$/, (m, n, h, mm) => `${NUM[n]} laatikkoa ennen kello ${Number(h)}.${mm}.`],
+  [/^(\d+) boxes: (★+)$/, (m, n, st) => `${n} laatikkoa: ${st}`],
   [/^Boxes keep coming until (\d\d):(\d\d)\. (Two|Three) late ones and it is over\. Stars at (\d+), (\d+), (\d+) boxes\.$/, (m, h, mm, k, a, b, c) => `Laatikoita tulee kello ${Number(h)}.${mm} asti. ${MISS[k]} myöhästymistä, ja se on siinä. Tähdet: ${a}, ${b} ja ${c} laatikkoa.`],
   // v4.1: one line, one number
   [/^(Three|Four|Five) deliveries before (\d\d):(\d\d)\. (Two|Three) (strikes|late drops) and it is over\.$/, (m, n, h, mm, k, w) => `${NUM[n]} toimitusta ennen kello ${Number(h)}.${mm}. ${MISS[k]} ${w === 'strikes' ? 'virhettä' : 'myöhästymistä'}, ja se on siinä.`],

@@ -47,7 +47,7 @@ import { payFor } from './parcels.js?v=1';
 import { makeCard } from './modules.js?v=8';
 import { DAYS, dayFor, dayLine, AREAS, areaFor, pullOf, perksFor } from './days.js?v=3';
 import { lineFamily } from './board.js?v=8';
-import { starsOf } from './app.js?v=11';
+import { starsOf } from './app.js?v=12';
 import { CARGO } from './deliveries.js?v=28';
 import { HARD_CARDS, LAYER_IDS, COLD, INDOORS, roadSeconds, waysOf } from './hardlife.js?v=1';
 import { MISSION_CARDS, MISSION_CALLBACKS, PERKS, STRIKES, perkPool } from './missions.js?v=10';
@@ -284,8 +284,9 @@ export function newRun(net, run = {}, seed = 1, { start = 'lasipalatsi', memory 
   if (run.moped) { s.chill = 0; s.coldMax = COLD.max; s.score = -(run.rent || 0); s.run.perkPool = LAYER_IDS; }
   // THE BAG (v5.0, bag.js): on a run with `kit`, a thing is packed before the first job, and the last job is known from the start
   if (run.kit) { s.bag = []; s.bagEur = {}; s.walks = 0; s.bagOpen = [...(run.kit.open || Bag.openIds(s.memory.bag))]; s.run.forks = null; s.run.perks = false;
-    const last = run.kit.last || Object.keys(Bag.BOSSES); s.boss = { id: last[hashOf(`last:${seed}`) % last.length], gone: false };
+    const last = run.kit.last || Object.keys(Bag.BOSSES); s.boss = run.endless ? null : { id: last[hashOf(`last:${seed}`) % last.length], gone: false };
     if (s.rivalJob === s.target - 1) s.rivalJob = -1; if (s.sealedJob === s.target - 1) s.sealedJob = -1;
+    for (const id of s.memory.carry || []) take(s, {}, id);   // (v6.19) on the week, what was in the bag last night still is
     // (v6.0) who you know at the doors; a thing to pack once you have finished a shift, and on the very first one straight to the boxes
     s.known = { ...(s.memory.doors || {}) }; s.extra = 0; s.doors = [];
     if (!((s.memory.runs | 0) >= 1 && openBag(s, 'pack'))) boxes(net, s); return s; }
@@ -300,7 +301,7 @@ const dice = s => () => rand(s);
 const bagPool = s => [...s.bagOpen, ...openedPerks(s.met || {})];
 function openBag(s, why) {
   const kiosk = why === 'kiosk', ids = Bag.offer(s.bag, bagPool(s), dice(s), { why, n: 2, detours: !!s.run.detours, gold: kiosk ? 0.4 : 0.12 });
-  if (ids.length < (why === 'pack' ? 3 : 2)) return false;
+  if (ids.length < (why === 'pack' ? 3 : 2) && !(kiosk && s.run.endless && s.strikes > 0)) return false;
   s.bagOffer = { why, ids, prices: kiosk ? ids.map(id => (Bag.ITEMS[id].c === 'gold' ? Bag.KIOSK.gold : Bag.KIOSK.thing)) : null }; s.phase = 'bag'; return true;
 }
 // Three boxes: one near, one further, and a big one a long way off. Three places and three kinds, so it is always a
@@ -316,7 +317,7 @@ function boxes(net, s) {
   if (s.phase === 'end') return;
   if (s.done >= s.target - 1) return lastJob(net, s);
   const from = s.at, keys = kindsOf(s), own = keys.map(c => tableOf(net, s, c)[from]), best = Object.fromEntries([...net.nodes.keys()].map(id => [id, Math.min(...own.map(o => o[id]))]));
-  const all = [...net.nodes.keys()].filter(id => id !== from && Number.isFinite(best[id])).sort((a, b) => best[a] - best[b]), fresh = all.filter(id => !s.doors.includes(id)), reach = (s.run.reach || 20) * 60;
+  const all = [...net.nodes.keys()].filter(id => id !== from && Number.isFinite(best[id])).sort((a, b) => best[a] - best[b]), shut = s.run.endless ? s.doors.slice(-9) : s.doors, fresh = all.filter(id => !shut.includes(id)), reach = (s.run.reach || 20) * 60;
   const near = s.run.board === 'short' ? fresh.slice(0, Math.max(6, Math.ceil(fresh.length / 2))) : fresh.filter(id => best[id] <= reach), pool = near.length >= 6 ? near : fresh.slice(0, 6), n = Math.floor(pool.length / 3);
   const idx = jobIndex(s), left = [...keys];
   const edge = s.run.trips && s.run.board !== 'short' && idx === edgeJob(s) ? fresh.filter(id => Box.EDGE.stops.includes(id) && best[id] <= Box.EDGE.most) : [];
@@ -331,7 +332,12 @@ function boxes(net, s) {
   s.shop = !s.run.trips && kioskOpen(s); s.offer = null; s.trip = null; s.phase = 'plan';
 }
 // the kiosk stands in for the box in the middle: once in the middle of the shift, and any time there is a strike to talk off
-const kioskOpen = s => (!s.run.trips || !s.shops && s.done >= 1 || s.strikes > (s.shopStrikes || 0)) && !!s.bag && s.done < s.target - 1 && s.score >= Bag.KIOSK.thing && bagPool(s).filter(id => !s.bag.includes(id)).length >= 3 && (s.done === 2 || (s.done > 0 && s.strikes > 0));
+// (v6.17) on the long shift he comes round every third box, and whenever there is a strike to talk off that you can pay
+// for; each coffee costs twice the one before, so what the bag brings in is how much further you get
+const coffeeOf = s => (s.run.kit?.coffee ? s.run.kit.coffee * 2 ** (s.coffees || 0) : Bag.KIOSK.coffee);
+const kioskAgain = s => !!s.bag && s.done > (s.shopAt || 0) && (s.strikes > 0 && s.score >= coffeeOf(s)
+  || s.done >= 2 && s.done % s.run.kit.every === 2 && s.score >= Bag.KIOSK.thing && bagPool(s).filter(id => !s.bag.includes(id)).length >= 3);
+const kioskOpen = s => s.run.kit?.every ? kioskAgain(s) : (!s.run.trips || !s.shops && s.done >= 1 || s.strikes > (s.shopStrikes || 0)) && !!s.bag && s.done < s.target - 1 && s.score >= Bag.KIOSK.thing && bagPool(s).filter(id => !s.bag.includes(id)).length >= 3 && (s.done === 2 || (s.done > 0 && s.strikes > 0));
 // a box's clock: its size's, unless it is a race or a sealed one, and whatever a story has bought
 // (`kit.press`: each box of the shift has that much less time than the one before)
 const pressOf = s => 1 - (s.run.kit.press || 0) * jobIndex(s);
@@ -339,7 +345,7 @@ const clockFor = (s, o) => Math.max(limitOf(s, o, (o.rival || o.sealed ? 1 : o.e
 function bagCard(s) {
   const { why, ids, prices } = s.bagOffer, thing = (id, k) => ({ label: Bag.ITEMS[id].name[0], price: 0, thing: id, colour: Bag.ITEMS[id].c, ...(prices ? { cost: prices[k] } : {}), ...(Bag.ITEMS[id].c === 'gold' ? { tier: 'very' } : {}), stakes: { sure: [...(prices ? [`−€${prices[k]}`] : []), Bag.lineOf(id, s.bag)] } });
   const own = why === 'kiosk' ? ids.filter((id, k) => prices[k] <= s.score) : ids, opts = why === 'kiosk' ? ids.map(thing).filter(o => own.includes(o.thing)) : ids.map(thing);
-  if (why === 'kiosk') { if (s.strikes > 0 && s.score >= Bag.KIOSK.coffee) opts.splice(1, opts.length - 1, { label: 'A coffee, and a deep breath', price: 0, coffee: true, cost: Bag.KIOSK.coffee, stakes: { sure: [`−€${Bag.KIOSK.coffee}`, 'a strike less'] } });
+  if (why === 'kiosk') { const cup = coffeeOf(s); if (s.strikes > 0 && s.score >= cup) opts.splice(1, opts.length - 1, { label: 'A coffee, and a deep breath', price: 0, coffee: true, cost: cup, stakes: { sure: [`−€${cup}`, 'a strike less'] } });
     opts.push({ label: 'Nothing today', price: 0 }); }
   return { kind: 'bag', why, step: why, mood: why === 'kiosk' ? 'info' : 'opportunity', text: Bag.WORDS[why][0], options: opts };
 }
@@ -787,7 +793,7 @@ function theThing(net, s, hops) {
   if (s.mob) { let t = s.clock, m = s.mob; for (let k = 0; k <= hops.length; k++) { m = walked(net, m, t, aim(s)); if (m.at === (k ? hops[k - 1].to : s.at)) return { k, at: 'stop', mob: true }; if (hops[k]) t += hops[k].price; } }
   if (s.halt && !s.haltSeen && !s.halt.lifted) { let t = s.clock; for (let k = 0; k < hops.length; k++) { if (hops[k].line?.family === s.halt.family && t >= s.halt.from && t < s.halt.until) return { k, at: 'stop', halt: true }; t += hops[k].price; } }
   if (own) return own;
-  if (kioskOpen(s) && (s.strikes > (s.shopStrikes || 0) || h('kiosk') % Math.max(1, s.target - 1 - s.done) === 0)) return { k: 0, at: 'stop', kiosk: true };
+  if (kioskOpen(s) && (s.run.kit.every || s.strikes > (s.shopStrikes || 0) || h('kiosk') % Math.max(1, s.target - 1 - s.done) === 0)) return { k: 0, at: 'stop', kiosk: true };
   if (s.run.detours && !s.detour && s.errands && h('favour') % 100 < 100 * s.errands / Math.max(1, s.target - jobIndex(s))) { const d = detourOffer(net, s); if (d) return { k: 0, at: 'stop', favour: d }; }
   const at = places.filter(p => p.at !== 'stop'), way = at.length ? at[h('way') % at.length] : null, met = way && boxOrFriend(s, way.at, hops[way.k].line?.mode === 'metro'); if (met) return { ...way, card: met };
   const card = first(due); if (card) return card;
@@ -831,7 +837,7 @@ function happens(net, s, out, x) {
   s.job.met = true;
   if (x.mob) { among(s, out, false); return true; }
   if (x.halt) { s.phase = 'halt'; return true; }
-  if (x.kiosk) { if (!openBag(s, 'kiosk')) return false; s.shops = (s.shops || 0) + 1; s.shopStrikes = s.strikes; return true; }
+  if (x.kiosk) { if (!openBag(s, 'kiosk')) return false; s.shops = (s.shops || 0) + 1; s.shopStrikes = s.strikes; s.shopAt = s.done; return true; }
   if (x.favour) { s.detour = x.favour; s.errands--; s.used.add(s.detour.id); s.phase = 'detour'; return true; }
   s.used.add(x.card.id); s.pending = { card: x.card.police ? policeCard(shady(s.job)) : x.card }; s.phase = 'stop'; return true;
 }
@@ -896,7 +902,7 @@ export const STATES = {
     holds: s => !s.job && s.perkOffer?.length === 2, next: ['dispatch', 'fork', 'errand', 'end'] },
   // (v5.0) a run with a bag: `perk`, `fork` and most of `dispatch` give way to these two
   bag:      { card: 'a thing for the bag: packed, drafted, won or bought',
-    holds: s => !!s.bag && (!s.job || !!s.trip) && s.bagOffer?.ids.length >= 2, next: ['dispatch', 'plan', 'door', 'end'] },
+    holds: s => !!s.bag && (!s.job || !!s.trip) && (s.bagOffer?.ids.length >= 2 || !!s.bagOffer && !!s.run.endless && s.strikes > 0), next: ['dispatch', 'plan', 'door', 'end'] },
   plan:     { card: 'pick a box: one near, one ordinary (or the kiosk), one that pays most and has least time',
     holds: s => !!s.bag && !s.job && s.plan?.length === 3, next: ['bag', 'plan', 'detour', 'story', 'route', 'halt', 'end'] },
   door:     { card: 'they open it: a thing, the money, or their story',
@@ -1091,7 +1097,7 @@ function step(net, s, i) {
   if (c.kind === 'bag') { const why = s.bagOffer.why;
     if (opt.cost) { s.score -= opt.cost; out.cost = opt.cost; }
     if (opt.thing) take(s, out, opt.thing);
-    else if (opt.coffee) { s.strikes--; out.coffee = true; }
+    else if (opt.coffee) { s.strikes--; s.coffees = (s.coffees || 0) + 1; out.coffee = true; }
     out.why = why; s.bagOffer = null;
     if (s.trip) return travel(net, s, out);
     if (why === 'kiosk') { s.phase = 'plan'; s.shop = false; } else boxes(net, s);

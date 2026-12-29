@@ -37,7 +37,8 @@ const mem = () => { const m = {}; return { getItem: k => m[k] ?? null, setItem: 
 
 // ── 3. in play: every job over is one review; the app reads the run and never writes it
 { let jobs = 0, said = 0, twice = 0, wrote = 0, off = 0, chatty = 0; const heard = new Set(), tips = new Set(), tally = {};
-  for (const run of [...RUNS, LONG].map(r => withKit(withDetours(r)))) for (const who of ['careful', 'nosy', 'left']) for (let k = 1; k <= 25; k++) { const mine = [], told = {}; let on = null;
+  // (v6.17: every run has a bag; the missions' shape, a run without one, is where it still remarks)
+  for (const run of [...[...RUNS, LONG].map(r => withKit(withDetours(r))), ...RUNS.slice(1).map(withDetours)]) for (const who of ['careful', 'nosy', 'left']) for (let k = 1; k <= 25; k++) { const mine = [], told = {}; let on = null;
     let s = null; const r = play(J, net, run, 42000 + k, who, { max: 500, watch: (c, st) => { s = st; const was = JSON.stringify([st.rng, st.clock, st.score, st.log.length, st.reviews]);
       const tip = A.tipFor(st, c, told), note = tip ? null : A.noteFor(st, c, new Set(mine)); if (tip) { told[tip.id] = 1; tips.add(tip.id); }
       if (was !== JSON.stringify([st.rng, st.clock, st.score, st.log.length, st.reviews])) wrote++;

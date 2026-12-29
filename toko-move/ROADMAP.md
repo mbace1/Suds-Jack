@@ -138,7 +138,8 @@ pictures of the pitch). My choices, which the owner can still turn over:
 
 Said 2026-12-26 (on v5.2), and built in v6.0: a stop that says where you are, one clear loop of
 mystery boxes, and food only on HARD LIFE. Next from it: the painted places and the twelve people
-at the doors, when PR #769's art arrives; the bag on the long shift and the daily; then the phone
+at the doors, when PR #769's art arrives;
+the bag on the long shift, the daily and the week (done, v6.17–v6.19); then the phone
 test with 5 to 10 people.
 
 Answered 2026-12-24:
@@ -152,7 +153,7 @@ Answered 2026-12-24:
 11. What brings a player back tomorrow is **new things to unlock**.
 
 **Next: five to ten people on phones with v4.0, before more errands are written.**
-The week's rent is nearly always paid since v3.31 and wants refitting.
+The week's rent was refitted in v6.19: €1800, one bag all week, three things kept overnight.
 
 The order: the detour (1) with **the shift as a line** (the run's own map on the
 end card, one piece of 7 brought forward), then the app (3), then seasons and

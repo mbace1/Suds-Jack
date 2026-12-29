@@ -26,19 +26,19 @@
 // none of them is a timer the game waits on to be fair: the state has already
 // moved when it starts.
 import { rumble } from '../../hub/rumble.js?v=1';
-import { tr, LANG } from './lang.js?v=41';
-import * as J from './journey.js?v=33';
-import * as App from './app.js?v=11';
-import * as Runs from './runs.js?v=22';
+import { tr, LANG } from './lang.js?v=42';
+import * as J from './journey.js?v=34';
+import * as App from './app.js?v=12';
+import * as Runs from './runs.js?v=23';
 import { HopBoard, lerpCam } from './hopboard.js?v=11';
-import * as Street from './street.js?v=15';
+import * as Street from './street.js?v=16';
 import * as PL from './playlog.js?v=2';
 import { loadGround } from './ground.js?v=12';
 import { skinFor } from './skin.js?v=1';
-import { moodFace, MOODS } from './events.js?v=10';
+import { moodFace, MOODS } from './events.js?v=11';
 import { buildRealHelsinki } from './real-helsinki.js?v=5';
 import { DETOURS } from './detours.js?v=2';
-import { drawLine, drawPicture } from './shiftline.js?v=17';
+import { drawLine, drawPicture } from './shiftline.js?v=18';
 import { colourOf, parcelHtml } from './parcels.js?v=1';
 import { esc } from './ui.js?v=2';
 import { STORE } from './platform.js?v=1';
@@ -47,28 +47,29 @@ import { TRAMS } from './cards.js?v=10';
 import { mountAudio } from './audio.js?v=5';
 import { loadStanding, saveStanding } from './regulars.js?v=4';
 import { addNote } from './sealed.js?v=2';
-import { MISSIONS, PERKS, STRIKES, LONG_PERKS, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
-import * as Road from './road.js?v=13';
+import { MISSIONS, PERKS, STRIKES, loadMissions, missionOpen, recordMission, perkPool, doneCount } from './missions.js?v=10';
+import * as Road from './road.js?v=14';
 import { WAYS, HARD_VERDICTS } from './hardlife.js?v=1';
 import { NAME as ZOMBIES, zombieLine } from './zombies.js?v=4';
 import { ANSWER, BEFORE_NAME, beforeLine, toldBefore } from './before.js?v=1';
 import { ALL_IDS, SMALL, SMALL_IDS, ORDER_NAME, orderLine, knownOf, TOTAL, REVEALED, WHOLE } from './secrets.js?v=5';
 import * as Box from './boxes.js?v=3';
+import { NIGHT_DOORS, nightKey } from './before.js?v=1';
 import * as Stops from './stops.js?v=1';
 import * as Life from './life.js?v=1';
 import { RULES as SKY, ruleOf } from './sky.js?v=1';
 import { buildGraph, walkPath, withTrams } from './walkpath.js?v=2';
-import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=10';
-import { boxPicture, BOX_OF } from './box-art.js?v=8';
+import { PLACE_SCENES, placeAt, showPlaces, walkPlace, wantPlaces } from './places.js?v=11';
+import { boxPicture, BOX_OF } from './box-art.js?v=9';
 import * as Bag from './bag.js?v=2';
 import { thingIcon, bossIcon } from './bag-art.js?v=2';
 import { GOODS, GOODS_ALL } from './goods.js?v=2';
 import { secretIcon, drawingSvg, boxSvg } from './secret-art.js?v=6';
 import { MOMENTS, faceIn, keepIn, pickupMoment, doorMoment, deliveryMoment, boardMoment, walkMoment, cardMoment, choiceMoment, haltMoment } from './moments.js?v=6';
-import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=24';
+import { resolveMode, dailyShare, errandShare, longShare, errandStore, errandOf, W } from './modes.js?v=25';
 import { recordDaily, todayRecord, streak, dateKey } from './daily.js?v=2';
 
-export const BUILD_VERSION = '6.16';
+export const BUILD_VERSION = '6.21';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 // a run of the ladder, today's daily, or a day of the week (modes.js, ACT1.md §12)
@@ -125,6 +126,8 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .evHead .thing{flex:none}.evText .bossRule{display:block;margin:0 0 6px;color:#33454c}#v3bag .bt:last-child b{left:auto;right:0;transform:none}.evBtn .evNum.x{font-size:14px;padding:2px 8px;border-radius:999px;background:var(--c);color:#fff}.evSub .pays{font-weight:800;color:#1d7a49}.evPrimary .evSub .pays{color:#ffd75e}.evSub .costs{font-weight:800;color:#b3402c}.evPrimary .evSub .costs{color:#ffb59a}
 .dots .bossDot{color:#cf4a34;font-size:.95em}.bagRow{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;margin:10px 0 2px}.bagRow>span{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;color:#15262b}
 .newThing{display:flex;align-items:center;gap:10px;text-align:left;margin:8px 0 0;padding:8px 10px;border-radius:14px;background:#fff4d6}.newThing b{display:block;font-size:14px;color:#15262b}.newThing small{font-size:12.5px;color:#4b5a61}.newThing i{font-style:normal;display:block;font-size:10.5px;font-weight:850;letter-spacing:1.1px;color:#7a5200}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin:8px 0 2px;align-items:start}.ppl{border:1.5px solid #cfc7b2;border-radius:14px;background:#fffef8;color:#15262b;overflow:hidden}.ppl summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:5px 12px 5px 7px;cursor:pointer;list-style:none;box-sizing:border-box}.ppl summary::-webkit-details-marker{display:none}.ppl img,.ppl summary>i{width:40px;height:40px;border-radius:50%;flex:none;background:#efe6cf}.ppl summary>i{display:grid;place-items:center;font:800 18px/1 system-ui;border:2px dashed #b9b19c;background:none;color:#6b6450;box-sizing:border-box}.ppl summary span{flex:1;min-width:0;display:grid}.ppl summary b{font-size:15px}.ppl small{font-size:12.5px;color:#4c5a5f}.ppl em{font-style:normal;letter-spacing:2px;color:#1d7a49}.ppl p{margin:0;padding:0 12px 10px;font-size:14px;line-height:1.4}.veil .card .ppl :is(p,b,summary){color:#15262b!important}.veil .card .ppl small{color:#4c5a5f!important}.stillTo{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.stillTo span{padding:5px 10px;border-radius:999px;border:1.5px dashed currentColor;font-size:13px;line-height:1.3}
+.keep .mutHead{display:flex;justify-content:center;gap:8px}#keepBox{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}#keepBox button{display:flex;align-items:center;gap:8px;min-height:48px;padding:5px 9px;border-radius:12px;border:2px solid #cfc7b2;background:#fffef8;color:#15262b;font:inherit;text-align:left;cursor:pointer;opacity:.62}#keepBox button[aria-pressed=true]{opacity:1;border-color:#1d7a49;box-shadow:0 0 0 2px #1d7a49}#keepBox span{display:grid}#keepBox b{font-size:13.5px}#keepBox small{font-size:12.5px;color:#1d7a49;font-weight:800}
 .bagAll{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 2px}.bagAll .shut{width:34px;height:34px;border-radius:50%;border:2px dashed #b9b19c;box-sizing:border-box}
 /* the hour of the run, laid on the picture: early gold, a plain noon, long light, dusk */
 #v3.h-easy #v3dark,#v3.h-hard #v3dark,#v3.h-evening #v3dark{display:block;position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}
@@ -354,7 +357,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 .app .evSub :is(.ok,.pays),.app .evGhost .evSub :is(.ok,.pays){color:#a6e3b0}.app .evPrimary .evSub :is(.ok,.pays){color:#1d4a08}.app .evSpecial .evSub :is(.ok,.pays){color:#2f6b3a}.app .evSub .no{color:#ffb59a}.app :is(.evPrimary,.evSpecial) .evSub .no{color:#8a230b}.app .bossRule b{color:#c8ff3e}
 #v3.night :is(#v3panel,.sheetGone):not(.app) .evSub :is(.ok,.pays){color:#9fe0b4}#v3.night :is(#v3panel,.sheetGone):not(.app) .evSub .no{color:#ffb59a}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary .evSub :is(.ok,.pays){color:#173d1c}#v3.night :is(#v3panel,.sheetGone):not(.app) .evPrimary .evSub .no{color:#6d1804}
 .evBtn .evNum.part{color:#7a5a00;font-size:15px}.evBtn:has(.evClue) .evNum{grid-row:1;align-self:start}
-@media (orientation:landscape){#v3:has(#v3bag:not([hidden])) #v3here{bottom:62px}}
+@media (orientation:landscape){#v3:has(#v3bag:not([hidden])) #v3here{bottom:76px}}
 @media (orientation:landscape) and (max-height:480px){.evBtn:has(.evClue){min-height:44px!important;padding-block:4px!important}.evClue{font-size:12.5px}.evCard .evNote,.eventCard[data-kind=plan] .evNote{display:none}}
 .evStep{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}.evStep b{background:#15262b;color:#fff;border-radius:6px;padding:3px 8px;font-size:11.5px;font-weight:850;letter-spacing:.9px}.evStep i{font-style:normal}
 .evClue{grid-column:2/span 2;font-size:14px;font-weight:600;font-style:italic;line-height:1.25}.evSub .ok,.evSub .pays{color:#2f6b3a;font-weight:750}.evPrimary .evSub :is(.ok,.pays){color:#a6e3b0}.evSub .no{color:#a13d1d;font-weight:750}.evPrimary .evSub .no{color:#ffb59a}
@@ -392,7 +395,7 @@ const CSS = `${HARD ? Road.ROAD_CSS : ''}
 @media (orientation:landscape){#title.veil.late{background:linear-gradient(90deg,rgba(5,6,12,.3),rgba(5,6,12,.2) 40%,#07090f 62%),url(scenes/street/title-night.webp) 0 70%/max(62vw,100vh) auto no-repeat,#07090f;animation-name:v3late}}@keyframes v3late{from{background-position:0 0,0 62%}to{background-position:0 0,0 76%}}
 /* AN IPAD ON ITS SIDE, or a laptop (v6.14): the same card, set for a screen held further away, and nothing under the end card's fold */
 @media (orientation:landscape) and (min-height:700px) and (min-width:1000px){#v3{--side:min(520px,44vw)}:is(#v3panel,.sheetGone)>*{zoom:1.25}#v3.picking #v3panel{padding-inline:max(24px,calc(50vw - 620px))}.evBox,.evBox .boxPic{width:128px;height:128px}#v3.picking .evOpts{margin-top:18px!important;gap:12px!important}#v3.picking .evBtn:has(.evBox){padding-block:14px}#v3top>*{zoom:1.12}#title .card,#end .card{max-width:500px;max-height:calc(100dvh - 24px)}#padSay{font-size:12.5px}}
-@media (orientation:landscape){#v3:has(#v3bag:not([hidden])) #v3mini.left{bottom:66px}}#padSay{margin:8px 0 0;text-align:center}#padSay:empty{display:none}
+@media (orientation:landscape){#v3:has(#v3bag:not([hidden])) #v3mini.left{bottom:78px}}#padSay{margin:8px 0 0;text-align:center}#padSay:empty{display:none}
 .veil.late{background:rgba(4,5,10,.62)}
 .veil .card{max-width:440px;border-radius:18px;padding:14px 14px 12px;border:1px solid #c5cec8;box-shadow:0 3px 0 #d3d8d1,0 10px 30px rgba(21,38,43,.2);max-height:min(76dvh,680px);overflow-y:auto;animation:v3stamp .3s cubic-bezier(.2,.8,.3,1.2) both}
 .veil .card h1{font-size:24px;display:flex;align-items:center;gap:10px}.veil .card h1 .evFace{width:40px;height:40px;flex:none}
@@ -786,7 +789,7 @@ function paintTitle() {
   if (row) row.innerHTML = `<div class="runChips${fresh ? ' solo' : ''}">${ladder.filter(r => Runs.unlocked(r.id, all)).map(r => { const rec = all[r.id];
     return `<a class="run${r.id === RUN.id ? ' on' : ''}" href="${Runs.runHref(r.id, location.search)}" data-run="${r.id}"${r.id === RUN.id ? ' aria-current="true"' : ''}><b>${esc(r.short || r.name)}</b><span class="runS" title="${rec.stars} stars">${r.endless ? (rec.best ? rec.best : '∞') : star(rec.stars)}</span></a>`; }).join('')}</div>`;
   const shut = [...Runs.RUNS, ...Runs.BESIDE].find(r => !Runs.unlocked(r.id, all)), key = shut && (Runs.BY_ID[shut.opens] || Runs.RUNS[Runs.RUNS.indexOf(shut) - 1]);
-  $('titleMore').innerHTML = (shut ? `<p class="hint opensNext">${esc(shut.name)} opens when ${esc(key.name)} is done</p>` : '') + (fresh ? '' : bagAll() + missionList(all));
+  $('titleMore').innerHTML = (shut ? `<p class="hint opensNext">${esc(shut.name)} opens when ${esc(key.name)} is done</p>` : '') + (fresh ? '' : bagAll() + `<div id="peopleBox">${peopleAll()}</div>` + missionList(all));
   // the daily, the week and LIVE are still the real-time game, and still the
   // reward for clearing NIGHT (owner: ladder first)
   const extras = Runs.extrasOpen(all);
@@ -810,6 +813,15 @@ function mountMore(all) {
 // every thing there is, and how many are still to come (v5.0)
 function bagAll() { const b = Bag.loadBag(), open = Bag.openIds(b.open);
   return `<p class="mutHead">THE BAG ${open.length}/${Bag.TOTAL}</p><div class="bagAll">${open.map(id => `<span title="${esc(tr(Bag.ITEMS[id].name[0]))}">${thingIcon(id, 34)}</span>`).join('')}${'<span class="shut"></span>'.repeat(Bag.TOTAL - open.length)}</div>`; }
+// (v6.20) THE PEOPLE: whose door you have been to, what they told you, and where the rest of it waits
+function peopleAll() {
+  const known = Runs.memoryFor().doors || {}, ids = Object.keys(Box.DOORS), heard = k => Math.min(Box.PARTS, known[k] | 0), or = at => at.map(x => net.name(x)).join(' / ');
+  if (!net) return '';                                   // the stops' names come with the map: painted again when it is here
+  const row = (id, key, D) => { const n = heard(key), A = Box.DOORS[id]; return `<details class="ppl" data-who="${key}"><summary><img src="scenes/people/${id}.webp" alt="" width="40" height="40"><span><b>${esc(A.name)}</b><small>${esc(or(A.at))}</small></span><em aria-label="${n}/${Box.PARTS}">${'●'.repeat(n)}${'○'.repeat(Box.PARTS - n)}</em></summary>${D.story.slice(0, n).map(p => `<p>${esc(p[0])}</p>`).join('')}${n < Box.PARTS ? '<p class="hint">There is more. Be on time, and ask about it.</p>' : ''}</details>`; };
+  const list = (keyOf, book) => { const met = ids.filter(id => heard(keyOf(id))), rest = ids.filter(id => !met.includes(id));
+    return `${met.length}/${ids.length}</p><div class="people">${met.map(id => row(id, keyOf(id), book[id])).join('')}</div>${rest.length ? `<p class="hint">${met.length ? 'Somebody has a story here too. Be on time, and ask about it.' : 'Bring a box on time, and ask about it. Somebody has a story here:'}</p><div class="stillTo">${rest.map(id => `<span>${esc(or(Box.DOORS[id].at))}</span>`).join('')}</div>` : ''}`; };
+  return `<p class="mutHead"><span>PEOPLE</span> ${list(id => id, Box.DOORS)}` + (ids.some(id => heard(nightKey(id))) ? `<p class="mutHead"><span>AFTER ELEVEN</span> ${list(nightKey, NIGHT_DOORS)}` : '');
+}
 function missionList(all = Runs.loadRuns()) {
   const ms = loadMissions(), easy = all.easy?.done, on = MODE.mode === 'mission' ? MODE.mission.id : null;
   // the map (v3.17) once there is somewhere to go: a pin per mission, the list below it says the same in words
@@ -881,7 +893,7 @@ function paintModeTitle(start, end) {
   }
   if (MODE.mode === 'daily') {
     set('titleWhen', `Daily ${MODE.number} · ${MODE.label} · ${hhmm(start)}`);
-    set('titleGoal', `The same shift for everyone today. ${COUNT[RUN.target]} deliveries before ${hhmm(end)}. Your first finish stands.`);
+    set('titleGoal', `The same boxes and the same bag for everyone today. Your first finish stands.`);
     const rec = todayRecord(MODE.key);
     if (row) row.innerHTML = rec ? `<p class="mutHead">TODAY'S STANDS</p><div class="dailyBox"><p class="dailyGrid">${esc(dailyShare(MODE, rec.results, rec.target || RUN.target, rec.score).split('\n')[1])}</p><p class="hint">Play it again for practice; it will not count.</p></div>` : '';
     return;
@@ -894,7 +906,7 @@ function paintModeTitle(start, end) {
   } else {
     const p = W.pace(w);
     set('titleWhen', `Week ${w.seed} · ${MODE.day.name} · ${hhmm(start)}`);
-    set('titleGoal', `${MODE.day.name[0] + MODE.day.name.slice(1).toLowerCase()} of five. €${p.total} of the €${W.RENT} rent${p.done ? (p.need ? `, about €${p.perDay} a shift to go` : ', and the rent is covered') : ''}.`);
+    set('titleGoal', `${MODE.day.name[0] + MODE.day.name.slice(1).toLowerCase()} of five. €${p.total} of the €${W.rentOf(w)} rent${p.done ? (p.need ? `, about €${p.perDay} a shift to go` : ', and the rent is covered') : ''}.`);
   }
   if (row) row.innerHTML = `<p class="mutHead">THE WEEK</p><div class="weekStrip">${W.DAY_NAMES.map((d, i) => { const sh = w.shifts[i];
     return `<span class="wd${i === w.day ? ' now' : ''}${sh ? ' done' : ''}"><b>${d.slice(0, 3)}</b><i>${sh ? `€${sh.euros}` : i === w.day ? 'today' : '·'}</i></span>`; }).join('')}</div>`;
@@ -1060,7 +1072,9 @@ const wayName = o => { const hs = o.hop?.hops; if (!hs?.length) return `<span>${
 // (v6.14) aboard, the card says where the tram is standing: the line, the stop, and how far along you are
 const onLine = c => { const h = pendingHop; if (!TRIPS || c.kind !== 'story' || h?.kind !== 'ride') return ''; const st = stopsOf(h), at = st.find(x => Math.abs(x.at - pendingAt) < 1e-6), { ink, no } = lineMark(h); return `<div class="onLine"><span class="lb" style="background:${ink}">${esc(no)}</span><b>${esc(at ? at.name : `→ ${net.name(h.to)}`)}</b>${railHtml(h, pendingAt)}</div>`; };
 // THE GOAL (v6.14): the money for the third star and how much of it you have, before the first box and at every door
-const goalHtml = () => { const par = RUN.par, late = SIDES ? S.strikes : S.late; if (!TRIPS || !par || RUN.endless || MODE.mode !== 'run') return ''; const got = Math.max(0, S.score);
+const goalHtml = () => { if (MODE.mode === 'week') { const w = MODE.week, r = W.rentOf(w), t = W.total(w) + Math.max(0, S.score); return `<span class="goal"><span class="gt"><span>Rent on Friday</span><b>€${t}/${r}</b></span><span class="gb"><i style="--w:${Math.min(100, Math.round(t / r * 100))}%"></i></span></span>`; }
+  const par = RUN.par, late = SIDES ? S.strikes : S.late; if (RUN.endless) { const k = RUN.stars.findIndex(n => S.done < n), n = RUN.stars[k]; return n ? `<span class="goal"><span class="gt"><span>${n} boxes: ${'★'.repeat(k + 1)}</span><b>${S.done}/${n}</b></span><span class="gb"><i style="--w:${Math.round(S.done / n * 100)}%"></i></span></span>` : ''; }
+  if (!TRIPS || !par || !(MODE.mode === 'run' || MODE.mode === 'daily')) return ''; const got = Math.max(0, S.score);
   return `<span class="goal"><span class="gt"><span>${late ? 'One came late: the third star is gone' : got >= par ? 'Enough for ★★★. Stay on time.' : `€${par} and never late: ★★★`}</span><b>€${got}</b></span>${late ? '' : `<span class="gb"><i style="--w:${Math.min(100, Math.round(got / par * 100))}%"></i></span>`}</span>`; };
 function paintCard(c) {
   const key = `${S.log.length}:${c.kind}:${c.id || ''}:${c.text}`;
@@ -1557,7 +1571,7 @@ async function stamp(d, review) {
   else if (HARD) standRoad(S.at);
   else { paintScene('stop', { at: S.at, tram: arrived }); setTram(arrived); }
   sfx('stamp'); setTimeout(() => sfx(d.late ? 'late' : 'deliver'), 140);
-  if (MODE.mode === 'week') { W.progress(MODE.week, { score: S.score * W.PER_EURO, results: S.results }); W.saveWeek(MODE.week, MODE.store); }
+  if (MODE.mode === 'week') { W.progress(MODE.week, { score: S.score * W.PER_EURO, results: S.results }); MODE.week.bag = topThings(); W.saveWeek(MODE.week, MODE.store); }
   const note = d.sealed ? addNote(net.name(d.to)).split(' · ').slice(1).join(' · ') : '';
   popBag(d.pops);
   const extra = (d.boss ? `<span class="xtra boss">${bossIcon(d.boss, 26)} <span>${d.beat ? 'The last box, done right' : 'The last box'}</span></span>` : '')
@@ -1610,26 +1624,25 @@ function finish() {
   if (MODE.mode !== 'run') return finishMode(); $('end').classList.add('run');
   Runs.remember(S.keep);                                  // what the city remembers (ACT1.md §10)
   if (S.keep.regulars) saveStanding({ ...loadStanding(), ...S.keep.regulars });   // the regulars' standing (§11)
-  const r = Runs.record(RUN.id, { delivered: S.done, target: S.target, late: SIDES ? S.strikes : S.late, score: S.score, failed: !!S.failed, rating: App.ratingOf(S) });
+  const r = Runs.record(RUN.id, { par: RUN.par, delivered: S.done, target: S.target, late: SIDES ? S.strikes : S.late, score: S.score, failed: !!S.failed, rating: App.ratingOf(S) });
   const i = Runs.ORDER.indexOf(RUN.id), next = i < 0 ? null : Runs.RUNS[i + 1], star = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   const struck = J.strikesOf(RUN) && S.strikes >= J.strikesOf(RUN);
   const why = HARD ? (struck ? 'three late drops: the shift is lost' : !r.done ? `deliver all ${S.target} to complete ${RUN.name}` : r.stars === 1 ? 'every box delivered · and you still owe the moped' : r.stars === 2 ? `the moped is paid · €${RUN.par} for the third star` : 'the moped is paid, and there is some left') : RUN.endless ? `${S.done} jobs · ${struck ? `${COUNT[S.strikes].toLowerCase()} late drops ended it` : 'the clock ended it'}${r.stars < 3 ? ` · ${RUN.stars[r.stars]} for the next star` : ''}`
     : r.done ? (r.stars === 1 ? (SIDES ? 'every box delivered · not without a strike' : 'every box delivered · some late') : r.stars === 2 ? `every box on time · €${RUN.par} for the third star` : 'every box on time, and good money') : struck ? `${COUNT[S.strikes].toLowerCase()} ${SIDES ? 'strikes' : 'late drops'}: the shift is lost` : `deliver all ${S.target} to complete ${RUN.name}`;
   const build = S.perks.length ? `<p class="hint">${HARD ? 'wearing' : 'your build'}: ${S.perks.map(p => esc(PERKS[p].name)).join(' · ')}</p>` : '';
   // (v3.30) the long shift: each new star opens two trade-offs for every shift after it, and the result is a line to send
-  const gained = RUN.endless ? LONG_PERKS.slice(r.starsWas, r.stars).flat() : [];
-  const longText = RUN.endless ? longShare({ results: S.results, score: S.score, stars: r.stars, perks: S.perks.map(p => PERKS[p].name) }, location.href.split('#')[0].replace(/[?&](lang|seed)=[^&]*/g, '')) : '';
+  // (v6.17: a star opens one more thing for every bag, now that this run carries one)
+  const gained = RUN.endless ? Array.from({ length: Math.max(0, r.stars - r.starsWas) }, () => { const was = Bag.loadBag().open; return Bag.openOne() > was ? Bag.LATER[was] : null; }).filter(Boolean) : [];
+  const longText = RUN.endless ? longShare({ results: S.results, score: S.score, stars: r.stars, perks: S.bag.map(id => tr(Bag.ITEMS[id].name[0])).slice(0, 4) }, location.href.split('#')[0].replace(/[?&](lang|seed)=[^&]*/g, '')) : '';
   const share = RUN.endless && S.done ? `<p class="dailyGrid">${esc(longText.split('\n')[1].split(' · ')[0])}</p><button class="btn ghost wide" id="shareLong" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" translate="no" hidden>${esc(longText)}</pre>` : '';
-  const opened = gained.map(id => `<p class="runOpened">A NEW PERK: ${esc(PERKS[id].name.toUpperCase())}</p>`).join('') + r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
+  const opened = r.opened.map(id => `<p class="runOpened">${esc(Runs.BY_ID[id].name)} IS OPEN</p>`).join('') + (r.extrasOpened ? '<p class="runOpened">THE DAILY AND THE WEEK ARE OPEN</p>' : '') + (RUN.id === 'night' && r.first ? '<p class="runOpened">ACT 1 COMPLETE</p>' : '');
   // who you have met, and what that opened (v4.0): the drawer that fills up shift by shift
   // (v5.0) the bag: what each thing brought in, and what is new in every bag after this
-  const kept = KIT ? (openedNow.filter(o => o.thing).forEach(() => Bag.openOne()), Bag.keepRun)({ done: r.done, boss: S.boss.id, beat: !!S.boss.beat }) : null, brought = KIT && S.bag.length ? `<div class="bagRow" role="group" aria-label="the bag">${S.bag.map(id => `<span data-thing="${id}">${thingIcon(id, 30)}€${S.bagEur[id] || 0}</span>`).join('')}</div>` : '';
-  const fresh = kept ? kept.opened.map(id => `<div class="newThing">${thingIcon(id, 40)}<span><i>NEW IN THE BAG</i><b>${esc(Bag.ITEMS[id].name[0])}</b><small>${esc(Bag.lineOf(id))}</small></span></div>`).join('') : '';
+  const kept = KIT ? (openedNow.filter(o => o.thing).forEach(() => Bag.openOne()), Bag.keepRun)({ done: r.done && !RUN.endless, boss: S.boss?.id, beat: !!S.boss?.beat }) : null, brought = bagRowHtml();
+  const fresh = kept ? [...gained, ...kept.opened].map(newThing).join('') : '';
   const heardOf = KIT ? Object.entries(S.keep.doors || {}) : [], stories = heardOf.length ? `<p class="metBox"><b>AT THE DOOR</b><br>${heardOf.map(([id, k]) => `<span>${esc(Box.DOORS[id.split('@')[0]].name)} ${k}/${Box.PARTS}</span>`).join(' · ')}</p>` : '';
   // (v6.15) the best call of the shift and the dearest, in the words of the buttons you pressed
-  const calls = KIT ? J.callsOf(S, id => net.name(id)) : {}, { best: up, worst: down } = calls, callRow = (head, cls, label, what) => `<p class="call ${cls}"><small>${head}</small>${label}<b>${what}</b></p>`;
-  const called = (up ? callRow('BEST CALL', 'up', `<span>${esc(up.label)}</span>`, `+€${up.eur}`) : '')
-    + (down ? callRow('WORST CALL', 'down', down.late ? `<span><i>Late to</i> ${esc(down.late)}</span>` : `<span>${esc(down.label)}</span>`, down.lost ? 'a box lost' : down.late ? (down.none ? 'no pay' : 'half the pay') : down.eur < 0 ? `−€${-down.eur}` : mins(down.secs)) : '');
+  const called = callsHtml();
   const known = SIDES ? DETOURS.filter(d => S.met[d.id]) : [], met = SIDES ? `<p class="metBox"><b>PEOPLE MET ${known.length}/${DETOURS.length}</b>${known.length ? '<br>' : ''}${known.map(d => `<span>${esc(d.short)}</span>`).join(' · ')}</p>` : '';
   // (v4.4) NIGHT's drawer: what you know, and how many are still shut
   const told = NIGHT ? learned.map(id => `<p class="runOpened known">${secretIcon(id === 'order' ? 'box' : id === 'zombies' ? 'zombie' : id === 'goods' ? GOODS[goodsIs() - 1].icon : 'key', 26)}<span>${esc(secretLine(id))}</span></p>`).join('') + (toldBefore(S.known) >= ANSWER && toldBefore(S.memory.doors) < ANSWER ? `<p class="runOpened known">${secretIcon('key', 26)}<span>${esc(beforeLine(ANSWER)[0])}</span></p>` : '') : '';
@@ -1672,6 +1685,24 @@ function mountLine(name) {
   $('lineBox').onclick = () => { $('linePic')?.remove(); const v = document.createElement('div'); v.className = 'veil'; v.id = 'linePic'; v.innerHTML = `<div><img alt="the shift as a line" src="${pic().toDataURL('image/png')}"><button class="btn prime" type="button">CLOSE</button></div>`; v.onclick = () => { v.remove(); markUi(); }; document.body.append(v); };
 }
 
+// what every end card with a bag shows: what each thing brought in, and the best and the dearest call
+const bagRowHtml = () => (KIT && S.bag.length ? `<div class="bagRow" role="group" aria-label="the bag">${S.bag.map(id => `<span data-thing="${id}">${thingIcon(id, 30)}€${S.bagEur[id] || 0}</span>`).join('')}</div>` : '');
+function callsHtml() {
+  const calls = KIT ? J.callsOf(S, id => net.name(id)) : {}, { best: up, worst: down } = calls, callRow = (head, cls, label, what) => `<p class="call ${cls}"><small>${head}</small>${label}<b>${what}</b></p>`;
+  return (up ? callRow('BEST CALL', 'up', `<span>${esc(up.label)}</span>`, `+€${up.eur}`) : '')
+    + (down ? callRow('WORST CALL', 'down', down.late ? `<span><i>Late to</i> ${esc(down.late)}</span>` : `<span>${esc(down.label)}</span>`, down.lost ? 'a box lost' : down.late ? (down.none ? 'no pay' : 'half the pay') : down.eur < 0 ? `−€${-down.eur}` : mins(down.secs)) : '');
+}
+const newThing = id => `<div class="newThing">${thingIcon(id, 40)}<span><i>NEW IN THE BAG</i><b>${esc(Bag.ITEMS[id].name[0])}</b><small>${esc(Bag.lineOf(id))}</small></span></div>`;
+// (v6.19) THREE THINGS STAY OVERNIGHT: the week's bag is packed again every evening, by you
+const KEEP = 3, topThings = () => [...S.bag].sort((a, b) => (S.bagEur[b] || 0) - (S.bagEur[a] || 0)).slice(0, KEEP);
+function mountKeep(w) {
+  const box = $('keepBox'); if (!box) return;
+  const paint = () => { for (const b of box.querySelectorAll('button')) b.setAttribute('aria-pressed', String(w.bag.includes(b.dataset.keep))); $('keepN').textContent = `${w.bag.length}/${Math.min(KEEP, S.bag.length)}`; };
+  box.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const id = b.dataset.keep;
+    w.bag = w.bag.includes(id) ? w.bag.filter(x => x !== id) : [...w.bag, id].slice(-KEEP); W.saveWeek(w, MODE.store); paint(); };
+  paint();
+}
+
 // The daily's end: the grid, the euros, whether this finish stands, the streak,
 // and the line to send. The week's: the day banked, the rent, and tomorrow.
 function finishMode() {
@@ -1707,9 +1738,10 @@ function finishMode() {
   }
   if (MODE.mode === 'daily') {
     const rec = recordDaily(MODE.key, { results: [...S.results], score: S.score, target: S.target, euros: true });
-    const text = dailyShare(MODE, S.results, S.target, S.score, location.href.split('#')[0].replace(/[?&](lang|seed)=[^&]*/g, ''));
+    const stars = Runs.starsFor(RUN, { delivered: S.done, target: S.target, late: S.strikes, score: S.score, failed: !!S.failed });
+    const text = dailyShare(MODE, S.results, S.target, S.score, location.href.split('#')[0].replace(/[?&](lang|seed)=[^&]*/g, ''), { stars, bag: topThings().map(id => tr(Bag.ITEMS[id].name[0])) });
     $('endTitle').textContent = `DAILY ${MODE.number}${done ? ' COMPLETE' : ''}`;
-    $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="dailyHead">${esc(MODE.label)} · the same shift for everyone</p><p class="dailyGrid">${esc(text.split('\n')[1])}</p>`
+    $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="dailyHead">${esc(MODE.label)} · the same shift for everyone</p><p class="runStars" aria-label="${stars} of 3 stars">${[...'★'.repeat(stars) + '☆'.repeat(3 - stars)].map(ch => `<span class="st">${ch}</span>`).join('')}</p><p class="dailyGrid">${esc(text.split('\n')[1])}</p>${bagRowHtml()}${callsHtml()}`
       + `<p class="hint">${rec.first ? 'This finish is the day\'s result.' : `Today's result already stands: €${rec.record.score}. This one was practice.`} · ${streak(MODE.key)} day streak</p>`
       + `<button class="btn prime wide" id="shareDaily" type="button">COPY THE RESULT</button><pre class="shareText" id="shareText" hidden>${esc(text)}</pre>${lineHtml()}</div>`;
     $('endNote').textContent = 'A new daily tomorrow.';
@@ -1721,12 +1753,14 @@ function finishMode() {
   // the week: the day closes with what it banked (×PER_EURO: week.js counts points)
   Runs.remember(S.keep); if (S.keep.regulars) saveStanding({ ...loadStanding(), ...S.keep.regulars });
   const w = W.close(MODE.week, { score: S.score * W.PER_EURO, results: [...S.results] }); W.saveWeek(w, MODE.store);
-  const over = W.isOver(w), v = W.verdict(w), p = W.pace(w), day = w.shifts[w.shifts.length - 1];
+  w.bag = topThings(); W.saveWeek(w, MODE.store); openedNow.filter(o => o.thing).forEach(() => Bag.openOne());
+  const over = W.isOver(w), v = W.verdict(w), was = Bag.loadBag().open, won = over && v.paid && Bag.openOne() > was ? Bag.LATER[was] : null, p = W.pace(w), day = w.shifts[w.shifts.length - 1];
   $('endTitle').textContent = `${day.name} ${done ? 'DONE' : 'OVER'}`;
   $('endStats').innerHTML = `<div class="dailyBox runBox"><p class="dailyHead">Week ${w.seed} · ${esc(day.name)}</p><p class="dailyGrid">${W.dayGrid(day.results, S.target)} · €${day.euros}</p>`
     + `<div class="weekStrip">${W.DAY_NAMES.map((d, i) => `<span class="wd${w.shifts[i] ? ' done' : ''}"><b>${d.slice(0, 3)}</b><i>${w.shifts[i] ? `€${w.shifts[i].euros}` : '·'}</i></span>`).join('')}</div>`
-    + (over ? `<p class="weekVerdict ${v.paid ? 'paid' : 'short'}">${v.paid ? `RENT PAID · €${v.over} over` : `SHORT €${-v.over} ON THE RENT`}</p>` : `<p class="hint">€${p.total} of €${W.RENT} · about €${p.perDay} a shift to go</p>`)
-    + `${lineHtml()}</div>`;
+    + (over ? `<p class="weekVerdict ${v.paid ? 'paid' : 'short'}">${v.paid ? `RENT PAID · €${v.over} over` : `SHORT €${-v.over} ON THE RENT`}</p>` : `<p class="hint">€${p.total} of €${W.rentOf(w)} · about €${p.perDay} a shift to go</p>`)
+    + (over || S.bag.length <= KEEP ? bagRowHtml() : `<div class="keep"><p class="mutHead"><span>THREE THINGS STAY WITH YOU</span> <b id="keepN"></b></p><div id="keepBox">${S.bag.map(id => `<button type="button" data-keep="${id}">${thingIcon(id, 34)}<span><b>${esc(Bag.ITEMS[id].name[0])}</b><small>€${S.bagEur[id] || 0}</small></span></button>`).join('')}</div></div>`)
+    + (won ? newThing(won) : '') + callsHtml() + `${lineHtml()}</div>`; mountKeep(w);
   $('endNote').textContent = over ? 'Friday night. The week is done.' : `${W.DAY_NAMES[w.day]} is next.`;
   if (again) { again.textContent = over ? 'A NEW WEEK' : `NEXT · ${W.DAY_NAMES[w.day]}`; again.classList.add('prime'); again.classList.remove('ghost');
     again.onclick = () => { if (over) W.clearWeek(MODE.store); location.href = location.href; }; }
@@ -1739,20 +1773,20 @@ async function start() {
   await ready;
   $('title').hidden = true; stage.hidden = false;
   if (MODE.mode === 'week' && W.isOver(MODE.week)) { W.clearWeek(MODE.store); location.href = location.href; return; }
-  const own = MODE.mode !== 'daily' && !MODE.errand;   // the daily is the same shift for everyone: nothing of this device's in it
+  const own = MODE.mode !== 'daily' && !MODE.errand, carry = MODE.mode === 'week' ? (MODE.week.bag || []).filter(id => Bag.ITEMS[id]) : [];   // the daily is the same shift for everyone: nothing of this device's in it
   // a run's perks come from the same pool the missions grow (the daily's is the first three, the same for everyone)
   let run = MODE.mode === 'mission' || !RUN.perks ? RUN : { ...RUN, perkPool: perkPool(own ? doneCount(loadMissions()) : 0, own ? Runs.loadRuns().long.stars : 0) };   // (v3.30) and what the long shift's stars opened
   // ?written is the shift as v3.21 dealt it, for a seed a test or a trailer names: the written deck only,
   // none made from modules (v3.22), and an ordinary day (v3.23)
   if (params.has('written')) run = { ...run, modules: 0, days: false };
-  S = J.newRun(net, run, SEED, { memory: own ? { ...Runs.memoryFor(), bag: Bag.loadBag().open } : {}, standing: own ? loadStanding() : {} }); shownMin = null; shownRating = 5; heard = new Set(); appKeeps = App.loadApp();
+  S = J.newRun(net, run, SEED, { memory: own ? { ...Runs.memoryFor(), bag: Bag.loadBag().open, carry } : MODE.mode === 'daily' ? { runs: 1 } : {}, standing: own ? loadStanding() : {} }); shownMin = null; shownRating = 5; heard = new Set(); appKeeps = App.loadApp();
   play = PL.start({ version: BUILD_VERSION, mode: MODE.errand ? 'errand' : MODE.mode, run: MODE.mode === 'mission' ? MODE.mission.id : RUN.id, seed: SEED, day: S.day });
   if (MODE.mode === 'week') { W.begin(MODE.week); W.saveWeek(MODE.week, MODE.store); } shownEur = 0; shownDone = 0; bagShown = 0; arrived = null;
   sizeFrame(); paintHud();
   busy = true; try { await forecast(); } finally { busy = false; }
   render();
 }
-paintTitle();
+paintTitle(); ready.then(() => { const e = $('peopleBox'); if (e && !e.innerHTML) e.innerHTML = peopleAll(); }).catch(() => {});
 $('play')?.addEventListener('click', start);
 addEventListener('resize', () => { if (!stage.hidden) { sizeFrame(); fitTop(); if (boardOpen) openBoard(true); else if (waysOn && !busy) { const c = J.card(net, S); if (c?.kind === 'route') { board.resize(); measurePanel(); const { opts, cam } = waysView(c); board.draw({ ...opts, cam }); } } } });
 sizeFrame();

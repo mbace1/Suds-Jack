@@ -1763,11 +1763,10 @@ export const ART = {
     g.line(CX + 3, FY + 6, CX - 3, FY + 17, '#d9b04a');                              // the strap
     g.p(CX - 9, FY + 10, 6, 5, '#ffffff'); g.p(CX - 9, FY + 15, 6, 1, '#d8d2c4');    // the parcel
     g.p(CX - 4, FY + 11, 2, 3, '#e2b48d');                                            // a hand on it
-    // the face is the mark: a disc of the cabinet's colour, two eyes that open
-    // DOWN and a smile that opens UP, in paper — nothing else inside it
-    round(CX + 0.5, FY, 6, a);
-    for (const e of [-4, 2]) { g.p(CX + e, FY - 1, 1, 2, PAPER); g.p(CX + e + 1, FY - 2, 1, 1, PAPER); g.p(CX + e + 2, FY - 1, 1, 2, PAPER); }
-    g.p(CX - 3, FY + 1, 1, 2, PAPER); g.p(CX + 4, FY + 1, 1, 2, PAPER); g.p(CX - 2, FY + 3, 6, 1, PAPER);
+    // the face is the approved mark (toko/master): two arches, the small smile, the big one, in paper
+    round(CX + 0.5, FY - 4, 10, PAPER); round(CX + 0.5, FY - 4, 9, a);
+    ['.###.....###.', '#...#...#...#', '#...#...#...#', '.............', '#..#.....#..#', '#..#.....#..#', '#...#####...#', '.#.........#.', '..#.......#..', '...#######...']
+      .forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') g.p(CX - 6 + x, FY - 9 + y, 1, 1, PAPER); }));
     // and someone further down the platform, waiting for the same tram
     round(113, 10, 2.6, '#e3b58e'); g.p(111, 7, 4, 2, '#c99a52'); g.p(111, 9, 1, 4, '#c99a52');
     g.p(110, 13, 6, 12, '#6f9a2a'); g.p(111, 25, 2, 10, '#22323f'); g.p(114, 25, 2, 10, '#22323f');

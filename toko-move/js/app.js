@@ -107,6 +107,13 @@ export const REVIEWS = {
 
 // ── the rules, each said once ──────────────────────────────────────────────
 export const TIPS = {
+  // (v6.21) a first shift teaches itself: each of these once, on the first card where it matters
+  first: P('Take a box, get there in time, see who opens the door.', 'Ota laatikko, ehdi ajoissa ja katso, kuka avaa oven.'),
+  late: P('Red is late: half the pay, and a strike.', 'Punainen on myöhässä: puolet palkasta ja virhe.'),
+  odds: P('1 in 2 works every other time. Red is what you lose.', '1/2 onnistuu joka toinen kerta. Punainen on tappiosi.'),
+  price: P('The time on a button comes off your box.', 'Napin aika lähtee laatikkosi ajasta.'),
+  last: P('The last box has its own rule. It also pays more.', 'Viimeisellä laatikolla on oma sääntö. Se maksaa enemmän.'),
+  kiosk: P('You pay with the money you made. Coffee undoes a strike.', 'Maksat ansaitsemillasi rahoilla. Kahvi poistaa virheen.'),
   bag: P('Things of one colour make each other pay more.', 'Samanväriset saavat toisensa maksamaan enemmän.'),
   big: P('Pick one. The third pays most, and is the hardest.', 'Valitse yksi. Kolmas maksaa eniten, ja on niistä vaikein.'),
   door: P('On time, so you get to choose. A story has three parts.', 'Ajoissa, joten saat valita. Tarinassa on kolme osaa.'),
@@ -186,7 +193,10 @@ export function reviewLine(s, r, n = s.reviews.length - 1) { const hot = r.stars
 export function tipFor(s, card, said = {}) {
   if (!card) return null;
   const strikes = s.run.strikes || 0, c = [
-    [card.kind === 'plan', 'big'], [card.kind === 'door', 'door'], [(card.kind === 'bag' || card.kind === 'door') && s.bag.length > 0, 'bag'],
+    [!(s.memory?.runs | 0) && !s.run.skin && card.kind === 'plan' && !s.done && !card.boss, 'first'], [card.kind === 'bag' && card.why === 'kiosk', 'kiosk'],
+    [!!card.boss, 'last'], [card.kind === 'route' && !!said.way && card.options.some(o => o.way?.late), 'late'],
+    [card.kind === 'story' && card.options.some(o => o.stakes?.odds), 'odds'], [card.kind === 'story' && !!said.odds && card.options.some(o => o.price >= 20), 'price'],
+    [card.kind === 'plan' && !card.boss, 'big'], [card.kind === 'door', 'door'], [(card.kind === 'bag' || card.kind === 'door') && s.bag.length > 0, 'bag'],
     [s.strikes === 1 && strikes === 3 && (card.kind === 'dispatch' || card.kind === 'plan'), 'strike'], [s.strikes === 1 && strikes === 2 && (card.kind === 'dispatch' || card.kind === 'plan'), 'strike2'],
     [!!s.run.moped && card.kind === 'route' && said.way, 'cold'], [!!s.mob && card.kind === 'route' && said.way, 'zombies'], [card.kind === 'route' && !s.detour?.on, 'way'], [card.kind === 'dispatch' && !card.boss && !card.mission && !card.fork && s.reviews.length > 0, 'skip'],
     [card.state === 'detour', 'side'], [card.kind === 'halt', 'halt']];

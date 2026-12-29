@@ -24,7 +24,7 @@ function relink() {
 // with which game it came from, and goes out through hub/feedback.js.
 
 import { GAMES, SKETCHES } from './games.js?v=338';
-import { drawMarquee } from './art.js?v=36';
+import { drawMarquee } from './art.js?v=37';
 import * as feedback from './feedback.js?v=13';
 import * as topics from './topics.js?v=14';
 import { LANGS, t, gameText, setLang, getLang, preferred, remember } from './i18n.js?v=13';

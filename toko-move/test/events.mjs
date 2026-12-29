@@ -13,8 +13,9 @@ for(const c of ENCOUNTERS){ok(c.options.some(o=>!o.cost),`${c.id} has a free opt
 // mood is magenta, a held line is a warning, and every button is priced +N s
 ok(['info','opportunity','warning','notice'].every(m=>MOODS[m]),'the four bible moods exist');
 ok(Object.values(MOODS).every(m=>!/^#f0027f$/i.test(m.disc)),'no Toko face is magenta');
+ok(Object.values(MOODS).every(m=>Object.keys(m).join()==='disc'),'a mood changes the colour, never the approved face');
 for(const c of [...ENCOUNTERS,...DISRUPTIONS])ok(MOODS[c.mood],`${c.id} has a mood`);
-for(const d of DISRUPTIONS)ok(d.mood==='warning',`${d.id} is a coral warning`);
+for(const d of DISRUPTIONS)ok(d.mood==='warning',`${d.id} is an orange warning`);
 ok(ENCOUNTERS.find(c=>c.id==='inspector').mood==='notice','the inspector is a service notice');
 for(const c of ENCOUNTERS)for(const o of c.options)ok(/^\+\d+ s$/.test(priceSeconds(o)),`${c.id}: ${o.label} is priced in seconds`);
 for(const d of DISRUPTIONS)ok(d.minutes>0&&d.minutes<=8,`${d.id} holds for minutes, not the shift`);

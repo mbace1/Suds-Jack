@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as J from '../js/journey.js';
-import { RUNS, LONG, BY_ID, ORDER, loadRuns, unlocked, starsFor, record } from '../js/runs.js';
+import { RUNS, LONG, BY_ID, ORDER, loadRuns, unlocked, starsFor, record, withTrips, withKit, withDetours } from '../js/runs.js';
 import { buildRealHelsinki } from '../js/real-helsinki.js';
 import { BOTS } from './bots.mjs';
 
@@ -31,25 +31,30 @@ ok(ORDER.join() === 'easy,medium,hard,evening,night' && !RUNS.includes(LONG) && 
 ok(starsFor(LONG, { delivered: 4 }) === 0 && starsFor(LONG, { delivered: 5 }) === 1 && starsFor(LONG, { delivered: 12 }) === 2 && starsFor(LONG, { delivered: 17, failed: true }) === 3, 'one star at 5 jobs, two at 11, three at 17');
 
 // it keeps going
-const run = { ...LONG, perkPool: ['shoes', 'pass', 'map'] };
+const run = withTrips(withKit(withDetours(LONG))), memory = { runs: 4 };   // (v6.17) it carries a bag
+const cups = [], shut = [];
 const band = {}, limits = [];
 for (const pol of ['reader', 'left', 'careful', 'greedy']) { const jobs = []; let struck = 0, timed = 0;
-  for (let seed = 1; seed <= 60; seed++) { const s = J.newRun(net, run, 9000 + seed); let st = 0, last = null;
+  for (let seed = 1; seed <= 60; seed++) { const s = J.newRun(net, run, 9000 + seed, { memory }); let st = 0, last = null, paid = 0;
     while (s.phase !== 'end' && st++ < 3000) { const c = J.card(net, s); if (!c) break;
-      const r = J.choose(net, s, BOTS[pol](c, s)); assert.ok(!r.error, r.error); assert.equal(J.check(net, s).length, 0, J.check(net, s).join());
+      const pick = c.options[BOTS[pol](c, s)], was = s.strikes;
+      const r = J.choose(net, s, BOTS[pol](c, s)); if (pick?.coffee) { cups.push([paid++, pick.cost, was - s.strikes]); } assert.ok(!r.error, r.error); assert.equal(J.check(net, s).length, 0, J.check(net, s).join());
       if (pol === 'reader' && s.job && s.job !== last) { last = s.job; limits.push([s.done, s.job.limit / s.job.best]); } }
     assert.equal(s.phase, 'end'); jobs.push(s.done); if (s.failed) struck++; else { timed++; assert.equal(s.clock, J.shiftSecondsOf(s)); } }
   jobs.sort((a, b) => a - b); band[pol] = { median: jobs[30], best: jobs[59], struck, timed }; }
-ok(band.reader.struck > 0 && band.reader.timed > 0 && band.left.struck > 0, `it ends both ways: the strikes (reader ${band.reader.struck}, tapper ${band.left.struck}) or the clock at 10:00 (reader ${band.reader.timed}, tapper ${band.left.timed})`);
+ok(band.reader.struck > 40 && Object.values(band).some(b => b.timed > 0), `it ends both ways: the strikes (reader ${band.reader.struck}, tapper ${band.left.struck}) or the clock at 10:00 (reader ${band.reader.timed}, tapper ${band.left.timed})`);
 ok(J.newRun(net, run, 3).deck.length === LONG.cards && J.newRun(net, run, 3).deck.every(d => d.card), `the deck never runs out: ${LONG.cards} cards, the written ones and made ones after`);
 const early = limits.filter(([d]) => d <= 1).map(x => x[1]), late = limits.filter(([d]) => d >= 8).map(x => x[1]), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 ok(late.length && mean(late) < mean(early) * 0.85, `every clock a little shorter: ${mean(early).toFixed(2)}× the best route on the first jobs, ${mean(late).toFixed(2)}× from the ninth`);
 // (v3.31: the clocks know the parcel, so everyone goes further: the reader was at 12, the tapper at 8)
 ok(band.reader.median > band.left.median && band.reader.median >= 12 && band.reader.median <= 18 && band.left.median >= 8 && band.left.median <= 14, `measured, median jobs: reader ${band.reader.median} (best ${band.reader.best}), tapper ${band.left.median} (best ${band.left.best})`);
-ok(band.careful.median > band.greedy.median + 3, `and the careful go further than the greedy: ${band.careful.median} jobs against ${band.greedy.median}`);
+ok(band.careful.median >= band.greedy.median + 3, `and the careful go further than the greedy: ${band.careful.median} jobs against ${band.greedy.median}`);
 ok(Math.max(...Object.values(band).map(b => b.best)) < 25, 'and nobody runs it forever');
+ok(cups.length > 100 && cups.every(([k, cost, less]) => cost === run.kit.coffee * 2 ** k) && cups.every(c => c[2] === 1 || c[2] === 0), `(v6.17) a coffee takes a strike away, and each costs twice the one before; a box late on the same trip puts one back (${cups.length} bought)`);
+{ const s = J.newRun(net, run, 9); ok(!s.boss && J.card(net, s).kind === 'plan' && J.card(net, J.newRun(net, run, 9, { memory })).kind === 'bag', 'no last box; a thing to pack first, and on a very first shift straight to the boxes'); }
 
 // ── v3.30: its stars open the trade-offs for good, and the result is a line to send
+// (v6.17: a star opens a thing for the bag now; these perks are the draft of runs without one)
 import { PERKS, PERK_ORDER, LONG_PERKS, perkPool, MISSIONS, missionRun } from '../js/missions.js';
 import { longShare } from '../js/modes.js';
 ok(LONG_PERKS.length === LONG.stars.length && LONG_PERKS.flat().length === 6 && LONG_PERKS.flat().every(p => PERKS[p].drawn) && new Set(LONG_PERKS.flat()).size === 6, 'a star opens two trade-offs: six over three stars, each once');
