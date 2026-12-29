@@ -3,10 +3,10 @@
 **For GPT**, either in ChatGPT with somebody pasting, or as Codex in this
 repository. You need nothing but this folder.
 
-TURF is a tactics game in 2D pixel art. Twenty-one of its 26 people now walk,
-strike and fall with drawings of their own (batches 1 to 4, plus Runt, Cleaver and Vex).
+TURF is a tactics game in 2D pixel art. Twenty-three of its 26 people now walk,
+strike and fall with drawings of their own (four still need a better walk).
 The others mostly have a standing pose, so they slide across the board and tip
-over stiffly when they are hit. **28 pictures are still wanted: batch 5.**
+over stiffly when they are hit. **20 pictures are still wanted: batch 5.**
 
 **New since batch 2: the game shows every drawing about four times larger.** A
 person used to be 58 pixels tall on the board and is now 232, close to the size
@@ -54,16 +54,16 @@ The tools need Python 3 with `numpy`, `scipy` and `Pillow`, nothing else.
 ## What to do, in order
 
 <!-- list -->
-### Batch 5: The rest (28 pictures)
+### Batch 5: The rest (20 pictures)
 
-The later fights. Runt and Cleaver only need the walk: the old one repeats a leg, and these pictures replace it.
+The later fights. Runt, Cleaver, Barfly and Sledge only need the walk: the old ones repeat a leg, and these pictures replace them.
 
 | Person | Holds | Pictures |
 |---|---|---|
 | [Runt](people/grunt_runt.md) | knife | walk front, walk back |
 | [Cleaver](people/cleaver.md) | cleaver | walk front, walk back |
-| [Barfly](people/grunt_barfly.md) | bottle | all six |
-| [Sledge](people/sledge.md) | sledgehammer | all six |
+| [Barfly](people/grunt_barfly.md) | bottle | walk front, walk back |
+| [Sledge](people/sledge.md) | sledgehammer | walk front, walk back |
 | [Hollow](people/grunt_hollow.md) | knife | all six |
 | [Beard](people/grunt_beard.md) | knife | all six |
 <!-- /list -->
