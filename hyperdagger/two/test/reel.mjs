@@ -17,7 +17,7 @@ const used = S => { const s = new Sim(kinds, 7, S); ride(S, { sim: s, seed: 9, s
 /** A browser that is wrong in the last digit, all through. */
 function bent(f) { const was = {}; for (const n of ['sin', 'cos', 'tan', 'atan2', 'acos', 'asin', 'atan', 'exp', 'pow', 'hypot', 'log', 'cbrt']) { was[n] = Math[n]; Math[n] = (...a) => was[n](...a) * (1 + 4e-16); } try { return f(); } finally { Object.assign(Math, was); } }
 
-const RULES = ['exact', 'vec', 'volume', 'bodies', 'steel', 'foes', 'sim', 'sea', 'road', 'season1', 'season2', 'season3', 'tune'], code = f => fs.readFileSync(path.join(JS, f + '.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+const RULES = ['exact', 'vec', 'volume', 'bodies', 'steel', 'foes', 'giant', 'palm', 'disc', 'sim', 'sea', 'road', 'season1', 'season2', 'season3', 'tune'], code = f => fs.readFileSync(path.join(JS, f + '.js'), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
 let extra = '';
 const checks = {};
 for (const S of ALL) for (const rate of Object.keys(RATES)) checks[`${S.id}: a run at ${rate} frames comes out the same on a machine that has been used`] = () => { const a = ride(S, { rate, secs: 60 }), b = again(a.run, used(S), a.marks); return [!!a.run && b.ok && a.marks.length >= 2, `${a.run.t} s, ${a.run.over || 'stopped'}`]; };

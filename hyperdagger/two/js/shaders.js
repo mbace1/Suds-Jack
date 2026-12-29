@@ -1,6 +1,7 @@
 // two/shaders.js — one world, one light. Every solid thing is a distance field:
 // the sculpts are small 3D textures (the SAME bytes sim.js cuts), so a hole in
 // the rules is a hole in the picture, in the reflection and in the shadow.
+import { DISC_GLSL } from './disc.js';
 export const MAXB = 64, ROWB = 7;
 /** Who a pixel has to ask. Four sets of short lists, written by render.js each frame: by screen
  *  tile for the eye and for the mirror in the floor, by floor square and by body for the shadow. */
@@ -36,6 +37,8 @@ vec3 SUN=vec3(5.2,1.75,.52),KEY=vec3(.95,.93,1.06),AMB=vec3(.060,.030,.034);
 #define LINK 4
 #define MAW 5
 #define DREAD 6
+#define PALM 12
+#define ARM 13
 #define pos(i) B[i*7].xyz
 #define rad(i) B[i*7].w
 #define axes(i) mat3(B[i*7+1].xyz,B[i*7+2].xyz,B[i*7+3].xyz)
@@ -57,13 +60,15 @@ vec3 body(int i,vec3 p){
  if(k==SKULL){float a=ext(i).x;if(a>.01&&p.y<uJaw.x){jaw=true;float c=cos(a),n=sin(a);vec2 q=p.yz-uJaw.xy;g=vec3(p.x,uJaw.x+q.x*c+q.y*n,uJaw.y-q.x*n+q.y*c);}}
  vec3 r=vol(i,k,g);
  if(jaw){r.x=max(r.x,g.y-uJaw.x);float hd=uJaw.x-p.y;if(hd<r.x){vec3 h=vol(i,k,p);h.x=max(h.x,hd);if(h.x<r.x)r=h;}}
+ // the giant's mouth is a way in: a throat behind the teeth, as wide as the jaw is open
+ if(k==SKULL&&size(i)>4.&&ext(i).x>.12){vec3 u=vec3(0,-.50,1.0),w=vec3(0,-.34,-.12)-u,q=p-u;float h=clamp(dot(q,w)/dot(w,w),0.,1.),e=length((q-w*h)*vec3(1.,1.15,1.))-mix(.30,.20,h)*smoothstep(.12,.55,ext(i).x);if(-e>r.x){r.x=-e;r.y=.02;}}
  vec4 c=plane(i);if(c.w<90.){float e=dot(p,c.xyz)-c.w;if(e>r.x){r.x=e;r.z=min(r.z,-.2);}}
  return r;}
 /** Nearest body along a ray. The list is sorted near to far, so most of it costs one sphere test. */
 float trace(vec3 o,vec3 d,float best,int steps,int row,out int id,out vec3 lp){
  id=-1;lp=vec3(0);
  for(int n=0;n<${TILE.keep};n++){int i=ask(row,n);if(i>254)break;vec3 v=o-pos(i);float R=rad(i),b=dot(v,d),c=dot(v,v)-R*R,h=b*b-c;if(h<0.||(c>0.&&b>0.))continue;h=sqrt(h);if(-b-h>best)continue;
-  float s=size(i);mat3 M=axes(i);vec3 q=v*M/s,e=d*M,inv=1./(e+sign(e)*1e-6+step(abs(e),vec3(0))*1e-6),bx=uK1[kind(i)].xyz,a1=(-bx-q)*inv,a2=(bx-q)*inv,mn=min(a1,a2),mx=max(a1,a2);
+  float s=size(i);mat3 M=axes(i);vec3 q=v*M/s,e=d*M,inv=1./(e+sign(e)*1e-6+step(abs(e),vec3(0))*1e-6),bx=uK1[kind(i)].xyz+(s>10.?vec3(0,.5,0):vec3(0)),a1=(-bx-q)*inv,a2=(bx-q)*inv,mn=min(a1,a2),mx=max(a1,a2);
   float t=max(0.,max(mn.x,max(mn.y,mn.z))),end=min(best/s,min(mx.x,min(mx.y,mx.z)));
   for(int k=0;k<steps;k++){if(t>end)break;float r=body(i,q+e*t).x;if(r<max(.0022,t*uPix)){best=t*s;id=i;lp=q+e*t;break;}t+=max(r*.96,.006);}}
  return best;}
@@ -71,7 +76,8 @@ float trace(vec3 o,vec3 d,float best,int steps,int row,out int id,out vec3 lp){
 float sunVis(vec3 p,int row){
  float r=1.;
  for(int n=0;n<${TILE.keep};n++){int i=ask(row,n);if(i>254)break;vec3 v=p-pos(i);float b=dot(v,L),R=rad(i),d2=dot(v,v)-b*b;if(b>0.||d2>R*R)continue;int k=kind(i);
-  if(k!=BRUTE&&k!=SQUID){r=min(r,smoothstep(R*.42,R*.78,sqrt(d2)));continue;}
+  if(k==SKULL&&size(i)>4.){r=min(r,smoothstep(R*.34,R*.62,sqrt(d2)));continue;}
+  if(k!=BRUTE&&k!=SQUID&&k!=PALM&&k!=ARM){r=min(r,smoothstep(R*.42,R*.78,sqrt(d2)));continue;}
   float s=size(i);mat3 M=axes(i);vec3 q=v*M/s,e=L*M;float t=max(0.,(-b-R)/s),end=(-b+R)/s;for(int k=0;k<16;k++){if(t>end)break;float d=body(i,q+e*t).x;r=min(r,.12+d*7.);if(r<.02)break;t+=max(d,.05);}}
  return clamp(r,0.,1.);}
 #define ROW_MIRROR ${TILE.x * TILE.y}
@@ -102,7 +108,7 @@ bool handHit(vec2 uv,out vec3 c){
 `;
 export { HEAD, HAND };
 
-export const WORLD_FS = HEAD(13) + `vec3 sky(vec3 d){
+export const WORLD_FS = HEAD(13, 14) + DISC_GLSL + `vec3 sky(vec3 d){
  float s=max(dot(d,L),0.),y=d.y;vec2 u=d.xz/(abs(y)+.32);
  vec3 c=mix(vec3(.125,.008,.006),vec3(.0022,.0010,.0034),smoothstep(-.03,.34,y));
  float n=textureLod(tNoise,u*.10+uTime*.0016,0.).r,m=textureLod(tNoise,vec2(u.x*.05+.3,y*1.6)+n*.05,0.).g;
@@ -117,17 +123,19 @@ export const WORLD_FS = HEAD(13) + `vec3 sky(vec3 d){
 vec3 molten(vec3 q,float heat){float n=textureLod(tNoise,q.xy*.55+q.z*.21,0.).r,m=textureLod(tNoise,q.zy*.9-uTime*.02,0.).g;float k=smoothstep(.34,.68,n*.62+m*.42);return mix(vec3(.50,.022,.004),vec3(5.2,1.18,.13),k*k)*(.35+.9*heat);}
 
 vec3 bone(int i,vec3 q,vec3 p,vec3 rd,float t,bool full){
- int kd=kind(i);bool br=kd==BRUTE,dig=br||kd==SQUID||kd==SPIDER;float cell=uK0[kd].w,e=cell*(full?.75:1.3);vec2 k=vec2(1,-1);vec4 X=ext(i);float gone=plane(i).w<90.?1.:0.,fade=mix(1.,X.z,gone);
+ int kd=kind(i);bool br=kd==BRUTE,huge=kd==SKULL&&size(i)>4.,hand=kd==PALM||kd==ARM,dig=br||kd==SQUID||kd==SPIDER||kd==PALM;float cell=uK0[kd].w,e=cell*(full?.75:1.3);vec2 k=vec2(1,-1);vec4 X=ext(i);float gone=plane(i).w<90.?1.:0.,fade=mix(1.,X.z,gone);
  vec3 v=body(i,q),n=normalize(k.xyy*body(i,q+k.xyy*e).x+k.yyx*body(i,q+k.yyx*e).x+k.yxy*body(i,q+k.yxy*e).x+k.xxx*body(i,q+k.xxx*e).x);mat3 M=axes(i);
  float in_=dig?smoothstep(.012,.075,-v.z):smoothstep(.012,.075,-v.z)*gone,cut=0.;
- vec3 qq=q*(br?.42:kd==SQUID?.62:1.);vec3 tx=textureLod(tNoise,qq.xy*1.3+qq.z*.4,0.).rgb+textureLod(tNoise,qq.zy*1.3+.4,0.).rgb-1.;
- if(dig){float w=br?.20:.10;vec3 g=body(i,q-n*w);cut=smoothstep(.0,w,g.x-g.z);}
+ vec3 qq=q*(br||hand?.42:kd==SQUID?.62:huge?3.1:1.);vec3 tx=textureLod(tNoise,qq.xy*1.3+qq.z*.4,0.).rgb+textureLod(tNoise,qq.zy*1.3+.4,0.).rgb-1.;
+ if(dig){float w=br||hand?.20:.10;vec3 g=body(i,q-n*w);cut=smoothstep(.0,w,g.x-g.z);}
  n=normalize(n+tx*(br?.10+.22*in_:.16+.22*in_));vec3 N=M*n;
- float val=v.y,a1=br?.20:.10,a2=br?.52:.24,ao=clamp(.22+body(i,q+n*a1).x/a1*.80,0.,1.)*clamp(.38+body(i,q+n*a2).x/a2*.66,0.,1.);
+ float val=v.y,a1=br||hand?.20:.10,a2=br||hand?.52:.24,ao=clamp(.22+body(i,q+n*a1).x/a1*.80,0.,1.)*clamp(.38+body(i,q+n*a2).x/a2*.66,0.,1.);
  vec3 dark=vec3(.050,.026,.024),mid=vec3(.50,.41,.33),iv=vec3(.90,.80,.64);float lo=.04,md=.30,hi=.40,top=.75;
  if(br){dark=vec3(.050,.018,.017);mid=vec3(.20,.105,.090);lo=.055;md=.13;hi=.17;top=.55;}
  else if(kd==SQUID){dark=vec3(.022,.010,.012);mid=vec3(.095,.062,.060);iv=vec3(.27,.205,.170);lo=.08;md=.34;hi=.42;top=.86;}
  else if(kd==SPIDER){dark=vec3(.010,.004,.005);mid=vec3(.10,.056,.048);iv=vec3(.24,.165,.135);lo=.10;md=.40;hi=.5;top=.9;}
+ else if(huge){dark=vec3(.010,.004,.005);mid=vec3(.085,.052,.044);iv=vec3(.300,.225,.170);lo=.10;md=.46;hi=.52;top=.95;}
+ else if(hand){dark=vec3(.020,.009,.009);mid=vec3(.200,.145,.120);iv=vec3(.56,.47,.37);lo=.08;md=.34;hi=.42;top=.90;}
  else if(kd>=LINK){dark=vec3(.018,.006,.007);mid=vec3(.17,.105,.088);iv=vec3(.50,.405,.325);lo=.07;md=.36;hi=.46;top=.86;}
  vec3 alb=mix(mix(dark,mid,smoothstep(lo,md,val+tx.x*.05)),iv,smoothstep(hi,top,val));alb*=.82+.55*tx.z;
  float sh=full?sunVis(p+N*.05,ROW_BODY+i):1.;float nl=dot(N,L);float self=dig&&full?clamp(.5+body(i,q+n*.05+L*M*.22).x*6.,0.,1.):1.;
@@ -145,21 +153,38 @@ vec3 bone(int i,vec3 q,vec3 p,vec3 rd,float t,bool full){
  if(kd==LINK)c+=molten(q*1.7+X.z,.25)*smoothstep(.20,.03,val)*(.05+.30*X.x+.05*uNight)*(.45+.55*sin(uTime*7.-X.z*.9))*ao*ao;
  if(kd==MAW){ // a furnace seen past teeth: deep orange far in, white only at the very throat
   vec3 w=q-vec3(0,-.10,.02);float far=length(w*vec3(1.5,1.1,.62)),fl=textureLod(tNoise,vec2(q.x*1.4,q.z*.8+uTime*.9),0.).r;float th=smoothstep(.46,.06,far)*X.x*smoothstep(.62,.12,val+ao*.32);c=mix(c,vec3(2.6,.42,.05)*(.25+1.3*fl),clamp(th*1.6,0.,1.)*.85);c+=vec3(8.,3.6,1.1)*pow(th,3.)*(.6+.8*fl);}
+ if(kd==PALM){ // the palm wakes when it is held up: the one place on the giant that wants a hole in it
+  float m=smoothstep(1.75,.15,length((q.xy-vec2(0,-.95))*vec2(1.,.95)))*step(0.,n.z+.2),v2=textureLod(tNoise,q.xy*.42+.2,0.).g-.5;c+=(vec3(6.,1.05,.13)*smoothstep(.05,.0,abs(v2))+vec3(1.5,.16,.02))*m*X.x*X.x*(1.-in_)*(.65+.35*sin(uTime*6.));}
+ if(huge&&gone<.5){ // cracked like old stone, with a fire a long way in: eyes, nose and throat
+  float ck=textureLod(tCrack,q.xy*.55+q.z*.31,1.).r;c*=1.-.55*ck*(1.-smoothstep(.0,.2,abs(q.x)));float dp=smoothstep(.22,.02,val)*ao;c+=molten(q*2.2,.3)*dp*.10;
+  float gp=smoothstep(.10,.5,X.x);if(gp>0.){vec3 w=q-vec3(0,-.40,.05);float in2=length(q.xy-vec2(0,-.44)),fw=textureLod(tNoise,vec2(atan(q.x,q.y+.42)*.5,q.z*.55-uTime*.55),0.).r,thr=smoothstep(.46,.26,in2)*smoothstep(1.02,.55,q.z);
+   vec3 f=mix(vec3(.30,.018,.004),vec3(2.4,.50,.055),smoothstep(.95,.05,q.z+.35*(fw-.5)))*(.25+1.4*fw)+vec3(4.6,2.0,.55)*smoothstep(.16,-.22,q.z+.4*(fw-.5));c=mix(c,f,clamp(thr*gp*1.3,0.,1.));c+=vec3(.9,.13,.015)*smoothstep(.62,.30,in2)*smoothstep(.45,.95,q.z)*gp*(.35+.4*fw)*ao;}}
+ if(huge&&gone>.5&&in_>.0)c=mix(c,molten(q*5.,1.)*.9*fade+vec3(5.,1.6,.3)*exp(-abs(-v.z-.02)*40.),in_);
  if(br)c=mix(c,c*vec3(1.5,.22,.12)+vec3(.55,.03,.015)*fr,X.x*(1.-in_)*.85);
  c+=vec3(1.6,.42,.10)*hot(i)*(br?.07:kd==SQUID?.12:.55);
- vec4 E=uK2[kd];if(E.w>0.){vec3 ev=vec3(abs(q.x),q.yz)-E.xyz;float ey=smoothstep(E.w,E.w*.45,length(ev));if(kd==SPIDER){ey=max(ey,smoothstep(.052,.022,length(ev-vec3(.12,-.07,-.05))));ey=max(ey,smoothstep(.045,.02,length(ev-vec3(-.10,.05,.02))));}c+=vec3(7.,.85,.12)*ey*(br?1.+2.5*X.x:1.)*(1.-gone)*(1.+.6*uNight);}
+ vec4 E=uK2[kd];if(E.w>0.){vec3 ev=vec3(abs(q.x),q.yz)-E.xyz;float ey=huge?smoothstep(.115,.03,length(ev*vec3(1.,1.15,.6)))*1.3+.10*smoothstep(.24,.1,length(ev)):smoothstep(E.w,E.w*.45,length(ev));if(kd==SPIDER){ey=max(ey,smoothstep(.052,.022,length(ev-vec3(.12,-.07,-.05))));ey=max(ey,smoothstep(.045,.02,length(ev-vec3(-.10,.05,.02))));}c+=vec3(7.,.85,.12)*ey*(br?1.+2.5*X.x:1.)*(1.-gone)*(1.+.6*uNight);}
  return c;}
 
-vec3 floorCol(vec3 p,vec3 rd,float t,out float mir){
- float r=length(p.xz);float lod=clamp(log2(t*uPix*90.),0.,5.);
+vec3 lava(vec2 p,float t){float l=clamp(log2(t*uPix*70.),0.,5.);vec2 w=vec2(textureLod(tNoise,p*.09+uTime*.012,l*.6).r,textureLod(tNoise,p*.09-uTime*.010+.4,l*.6).g)-.5;float a=textureLod(tNoise,p*.13+w*.9+uTime*.008,l*.7).r,b=textureLod(tCrack,p*.085+w*.35,l).r,s=smoothstep(.30,.72,a);return mix(vec3(.10,.007,.002),vec3(3.6,.62,.06),s*s*.9)+vec3(6.5,1.7,.22)*pow(b,1.6)*(.25+s);}
+/** The broken side of a plate: beds of stone, and the heat it was sitting in. */
+vec3 wallCol(vec3 p,vec3 n,vec3 rd,float t){float u=abs(n.x)>abs(n.z)?p.z:p.x,l=clamp(log2(t*uPix*90.),0.,5.);vec3 a=textureLod(tNoise,vec2(u*.22,p.y*.9),l*.6).rgb;float bed=smoothstep(.35,.65,fract(p.y*3.1+a.r*1.4)),low=smoothstep(.75,-.45,p.y);vec3 alb=vec3(.060,.040,.040)*(.4+a.g*1.3)*(.55+.6*bed);
+ vec3 c=alb*(AMB*4.+KEY*max(dot(n,K),0.)*1.1+SUN*max(dot(n,L),0.)*.9);float ck=textureLod(tCrack,vec2(u,p.y)*.16,l).r;return c+vec3(3.4,.42,.04)*(pow(ck,1.6)*(.25+low)+low*low*.55)+vec3(1.1,.12,.02)*low;}
+vec3 floorCol(vec3 p,vec3 rd,float t,int pk,out float mir){
+ float r=length(p.xz);mir=0.;vec4 PL=uPlate[pk];if(uShift>.5&&PL.x<-.5){vec3 c=lava(p.xz,t);float e=1e9;int me=pk;for(int j=0;j<6;j++){float g=float(j)*1.0471976;vec2 w=vec2(cos(g),sin(g));float al=dot(p.xz,w);if(al>4.9){float q=dot(p.xz,vec2(-w.y,w.x));int o=plateOf(p.xz-vec2(-w.y,w.x)*(q+sign(q)*.03));if(topOf(o)>-.45)e=min(e,abs(q));}}if(topOf(0)>-.45)e=min(e,r-5.);c=mix(c,vec3(.05,.004,.002),smoothstep(.5,.0,e)*.8)+vec3(5.,1.5,.25)*exp(-abs(e-.42)*14.)*.8;return c;}float lod=clamp(log2(t*uPix*90.),0.,5.);
  vec3 n=textureLod(tNoise,p.xz*.07,lod*.6).rgb,cr=textureLod(tCrack,p.xz*.105,lod).rgb;
  float ck=cr.r,cell=cr.g;float grit=textureLod(tNoise,p.xz*.41,lod).b;vec3 alb=vec3(.030,.021,.023)*(.15+1.3*n.r*grit*1.8)*(.55+.8*cell)*(1.-.6*smoothstep(.0,.35,ck));
  float near=exp(-max(r-2.,0.)*.0),pulse=.30+.14*sin(uTime*1.3+cell*6.28)+.55*uFlow;
  float vein=smoothstep(.36,.66,textureLod(tNoise,p.xz*.045+.37,0.).g+.10*sin(uTime*.35+cell*9.));vec3 em=(vec3(3.2,.34,.035)*pow(ck,mix(3.5,1.1,min(lod*.45,1.)))*mix(1.,.75,min(lod*.3,1.))+vec3(.50,.035,.006)*pow(ck,1.2))*pulse*(.10+1.25*vein);
  for(int i=0;i<4;i++){vec4 g=uRing[i];if(g.w<=0.)continue;float d=length(p.xz-g.xy)-g.z;em+=vec3(5.,1.5,.3)*g.w*exp(-d*d*11.)+vec3(4.,.55,.06)*g.w*ck*step(d,0.)*exp(d*.35)*2.+vec3(1.4,.22,.03)*g.w*exp(-abs(d)*1.2)*.6;}
  for(int i=0;i<4;i++){vec4 g=uGlow[i];if(g.w<=0.)continue;float d=length(p-g.xyz);em+=vec3(1.3,.28,.04)*g.w*(.25+ck*1.5+grit)/(1.+d*d*.5);}
+ // seams: the disc is seven stones, and they say so before they move
+ if(uShift>.5){float se=abs(r-5.);if(r>5.){float a=atan(p.z,p.x)/1.0471976;se=min(se,abs(a-floor(a+.5))*1.0471976*r);}else se=5.-r;int ot=plateOf(p.xz*(r<5.?5.2/max(r,.01):1.));float w=PL.y,dn=PL.z;if(r<5.)w=0.;float bl=.55+.45*sin(uTime*22.);
+  em+=vec3(4.5,.75,.08)*exp(-se*9.)*(.18+w*2.2)+(dn<0.?vec3(2.6,.20,.02)*w*w*(.25+1.6*ck)*bl:vec3(1.5,.75,.30)*w*w*.16*bl);alb*=1.-.6*exp(-se*14.);}
+ float dim=1.;for(int i=0;i<3;i++){vec4 m=uMark[i];if(m.w<.5)continue;
+  if(m.w<1.5){vec2 w=p.xz-m.xy;float d=length(w*vec2(1.,.82)),R=mix(6.,3.4,m.z),z=smoothstep(R,R*.55,d);dim*=1.-.86*z*m.z;em=em*(1.-.8*z*m.z)+vec3(6.,.55,.05)*exp(-abs(d-R)*(9.+12.*m.z))*(.2+.8*m.z); if(d<R)alb*=1.-.8*m.z*z;}
+  else{float d=abs(p.z-m.y),z=smoothstep(4.4,3.4,d);em=em*(1.-.5*z*m.z)+vec3(6.,.55,.05)*exp(-abs(d-4.1)*9.)*m.z*.9+vec3(2.6,.22,.02)*z*m.z*(.12+.5*smoothstep(.75,1.,sin(p.x*1.2+uTime*13.)));}}
  em*=1.+.9*uNight;float rim=smoothstep(.20,.0,abs(r-12.80));em+=vec3(4.6,.70,.08)*rim*(.45+.45*uFlow+.35*uNight)+vec3(.7,.07,.012)*smoothstep(2.0,.0,13.-r)*.25;
- int fr=rowFloor(p.xz);float sh=sunVis(p+vec3(0,.02,0),fr);float ks=1.;
+ int fr=rowFloor(p.xz);float sh=sunVis(p+vec3(0,.02,0),fr)*dim;if(uShift>.5){float T;vec3 wn;int wk;if(plates(p+vec3(0,.02,0),L,T,wn,wk))sh=0.;}float ks=dim;
  for(int n=0;n<${TILE.keep};n++){int i=ask(fr,n);if(i>254)break;vec3 v=p-pos(i);float R=rad(i)*.72,d=length(v.xz);ks*=1.-.62*smoothstep(R*1.5,R*.2,d)*smoothstep(5.,.3,-v.y-R*.4);}
  vec3 c=alb*(AMB*4.+KEY*K.y*ks*.8)+alb*SUN*L.y*sh*2.0*ks;
  vec3 h=normalize(L-rd);c+=SUN*pow(max(h.y,0.),160.)*sh*.55*(.3+.9*n.b)*(1.-uNight)*(1.-uNight);c+=SUN*.020*sh*pow(max(dot(rd,L),0.),3.);
@@ -169,13 +194,13 @@ vec3 floorCol(vec3 p,vec3 rd,float t,out float mir){
  SUN*=mix(1.,.13,uNight);KEY*=mix(vec3(1.),vec3(.62,.50,.56),uNight);AMB*=1.+.5*uNight;ivec2 tc=ivec2(gl_FragCoord.xy/uRes*vec2(${TILE.x},${TILE.y}));int row=tc.y*${TILE.x}+tc.x;
  vec2 uv=(2.*gl_FragCoord.xy/uRes-1.)*vec2(uAspect,1.);vec3 c;oDep=vec4(0,0,0,1);float air=1.;
  if(uv.x>0.&&uv.y<.25&&handHit(uv,c)){oCol=vec4(c,.12);oDep=vec4(.05);return;}
- vec3 d=uCam*lensDir(uv),o=uEye;float far=200.;bool fl=false;
- if(d.y<-1e-4){float tf=-o.y/d.y;vec3 p=o+d*tf;if(dot(p.xz,p.xz)<DISC*DISC){far=tf;fl=true;}}
+ vec3 d=uCam*lensDir(uv),o=uEye;float far=200.;bool fl=false;int pk=0;vec3 gn=vec3(0,1,0);
+ if(uShift>.5){float T;if(plates(o,d,T,gn,pk)){far=T;fl=true;}}else if(d.y<-1e-4){float tf=-o.y/d.y;vec3 p=o+d*tf;if(dot(p.xz,p.xz)<DISC*DISC){far=tf;fl=true;}}
  // twice round at most: what the eye meets, and then, if that was the floor, what the floor shows
  float t=400.,m=0.;vec3 d0=d;c=vec3(0);
  for(int turn=0;turn<2;turn++){
   bool eye=turn==0;int id;vec3 q,col;float u=trace(o,d,eye?far:40.,eye?64:26,eye?row:ROW_MIRROR+row,id,q);vec3 p=o+d*u;bool ground=eye&&fl&&id<0;
-  if(id>=0)col=bone(id,q,p,d,u,eye);else if(ground)col=floorCol(p,d,u,m);else{col=sky(eye?d:vec3(d.x,max(d.y,.01),d.z));if(!eye)col=min(col,vec3(3.));u=400.;}
+  if(id>=0)col=bone(id,q,p,d,u,eye);else if(ground){if(gn.y<.5){col=wallCol(p,gn,d,u);m=0.;}else{col=floorCol(p,d,u,pk,m);if(uShift>.5)m*=exp(-abs(p.y)*4.);}}else{col=sky(eye?d:vec3(d.x,max(d.y,.01),d.z));if(!eye)col=min(col,vec3(3.));u=400.;}
   if(eye){c=col;t=u;}else c+=col*m;
   if(!ground)break;
   vec2 w=uQ>0?(textureLod(tNoise,p.xz*.35,0.).rg-.5)*.05:vec2(0);o=p+vec3(0,.02,0);d=normalize(reflect(d,normalize(vec3(w.x,1.,w.y))));if(uQ<1){c+=min(sky(d),vec3(2.))*m;break;}}

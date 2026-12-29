@@ -24,6 +24,11 @@
     "n": 221000,
     "from": "VERSIONS.md"
   },
+  "hyperdagger2": {
+    "v": "2.1",
+    "n": 2001,
+    "from": "VERSIONS.md"
+  },
   "hyperdagger": {
     "v": "64",
     "n": 64000,
