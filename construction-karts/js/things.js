@@ -1,11 +1,11 @@
 // Items, boxes, bolts, pads, cranes with things on them. The same little models
 // are thrown on the road and photographed for the slots on screen.
-import { THREE, U, M as MAT, paper, Batch, S, xf } from './gfx.js?v=1';
-import { LIB, kartMaterial } from './karts.js?v=1';
-import { rope } from './world.js?v=1';
-import { moverAt } from './sim.js?v=1';
-import { F } from './track.js?v=1';
-import { ITEM_IDS } from './data.js?v=1';
+import { THREE, U, M as MAT, paper, Batch, S, xf } from './gfx.js?v=2';
+import { LIB, kartMaterial } from './karts.js?v=2';
+import { rope } from './world.js?v=2';
+import { moverAt } from './sim.js?v=2';
+import { F } from './track.js?v=2';
+import { ITEM_IDS } from './data.js?v=2';
 
 let mP, mGold, mShiny;
 const mats = () => { mP ??= paper({ mat: { roughness: 0.55 } }); mGold ??= new THREE.MeshStandardMaterial({ color: '#ffb81f', roughness: 0.22, metalness: 0.75, envMapIntensity: 1.7, emissive: '#7a3d00', emissiveIntensity: 0.35 }); mShiny ??= new THREE.MeshStandardMaterial({ color: '#c9d2da', roughness: 0.22, metalness: 0.85, envMapIntensity: 1.5 }); };

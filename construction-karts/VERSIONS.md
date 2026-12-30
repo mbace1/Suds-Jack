@@ -1,5 +1,28 @@
 # Construction Karts — versions
 
+## v2 — 2026-12-30 — up, over and down
+
+The owner asked for height differences and jumps. The old tracks were nearly
+flat (Groundworks rose 8 m in a kilometre) and the rules glued a kart to any
+smooth hill, however fast it went.
+
+- **Real hills.** Groundworks, Pipeworks and Night Shift climb 33 to 36 m, the
+  Grove 42, the Long Haul 46.
+- **Jumps across the whole road**, painted orange and white, with bolts hung
+  along the flight. Rolling bumps to skip over. Written as `hills` in
+  `tracks.js`, one short entry each.
+- **Any crest throws you if you are fast enough.** A second, free-falling kart
+  is worked out beside yours; when the road drops away faster than it can
+  fall, the wheels leave the ground.
+- **Tricks off any crest with air under it**, and pressing DRIFT just before a
+  lip is now a trick, not a small hop that spoilt the jump.
+- **Climbs slow you a little, descents pay it back.**
+- The camera tips with the road and the flight. Hard landings show.
+- A long glide sinks faster after three seconds; it no longer skips half the
+  Grove.
+- Shortcuts meet the road at its own height. Some had a step of up to 2 m.
+- Ghosts from v1 are not used: these are different tracks.
+
 ## v1 — 2026-12-30 — open the gates
 
 The first one you can play.

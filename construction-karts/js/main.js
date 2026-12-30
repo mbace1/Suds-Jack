@@ -1,20 +1,20 @@
 // Construction Karts. Boots, runs the menus, and keeps the clock: the rules
 // step sixty times a second whatever the screen manages.
-import { THREE, U, loadTextures } from './gfx.js?v=1';
-import { loadKarts, KartView } from './karts.js?v=1';
-import { RaceView, loadAtlas, Chase } from './view.js?v=1';
-import { Post } from './post.js?v=1';
-import { Garage, photos } from './garage.js?v=1';
-import { Hud, el, fmt } from './hud.js?v=1';
-import { Input } from './input.js?v=1';
-import * as snd from './audio.js?v=1';
-import { t, setLang, lang, guess, LANGS } from './lang.js?v=1';
-import { TRACKS } from './tracks.js?v=1';
-import { buildTrack } from './track.js?v=1';
-import { newRace, step, standings, rivals, DT, NOINPUT } from './sim.js?v=1';
-import { DRIVERS, MACHINES, PAINTS, CLASSES, CUP, POINTS, ITEM_IDS } from './data.js?v=1';
+import { THREE, U, loadTextures } from './gfx.js?v=2';
+import { loadKarts, KartView } from './karts.js?v=2';
+import { RaceView, loadAtlas, Chase } from './view.js?v=2';
+import { Post } from './post.js?v=2';
+import { Garage, photos } from './garage.js?v=2';
+import { Hud, el, fmt } from './hud.js?v=2';
+import { Input } from './input.js?v=2';
+import * as snd from './audio.js?v=2';
+import { t, setLang, lang, guess, LANGS } from './lang.js?v=2';
+import { TRACKS } from './tracks.js?v=2';
+import { buildTrack } from './track.js?v=2';
+import { newRace, step, standings, rivals, DT, NOINPUT } from './sim.js?v=2';
+import { DRIVERS, MACHINES, PAINTS, CLASSES, CUP, POINTS, ITEM_IDS } from './data.js?v=2';
 
-const $ = (s) => document.querySelector(s), KEY = 'construction-karts', RULES = 1;
+const $ = (s) => document.querySelector(s), KEY = 'construction-karts', RULES = 2;
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(KEY + k) ?? '{}') }; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
 const coarse = matchMedia('(pointer: coarse)').matches, calmOS = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const O = load('', { lang: guess(), music: true, sound: true, assist: coarse, autogas: coarse, calm: calmOS, quality: 'auto', pad: 'cross', cls: 'day', me: [{ driver: 'eeri', machine: 'dumptruck', paint: 'yellow' }, { driver: 'hopper', machine: 'compressor', paint: 'blue' }], track: 'groundworks', cups: 0 }), keep = () => save('', O), BEST = load('-best', {});
@@ -122,7 +122,7 @@ function closeMenu() { menu.className = ''; menu.textContent = ''; onBack = null
 function title() { mode = 'menu'; show((m) => { m.className = 'on shade'; const d = el('div', 'title', null, m); el('div', 'logo', null, d).innerHTML = 'CONSTRUCTION<br>KARTS'; el('p', 'tag', t('tag'), d); const l = el('div', 'list', null, d); btn(l, t('play'), home, 'go'); const f = el('div', 'foot', null, d); f.style.marginTop = '1em'; for (const [c, n] of [['fi', 'Suomi'], ['en', 'English'], ['ja', '日本語']]) btn(f, n, () => { O.lang = c; setLang(c); keep(); title(); }, 'back' + (lang() === c ? ' sel' : '')).lang = c; }, null); }
 function home() { cup = null; if (mode === 'podium' || !run?.o.attract) { $('#ui').textContent = ''; attract(); } mode = 'menu'; snd.music('menu'); show((m) => { m.className = 'on shade'; const d = el('div', 'title', null, m), l = el('div', 'list home', null, d); for (const k of ['cup', 'clock', 'trial', 'single', 'two']) btn(l, t(k), () => { G.kind = k; pickClass(); }, '', t(k + 'T')); btn(l, t('how'), how); btn(l, t('options'), () => options(home)); }, title); }
 function pickClass() { show((m) => { m.className = 'on shade'; el('h2', '', t(G.kind), m); const l = el('div', 'list', null, m); for (const c of CLASSES) btn(l, t(c.id), () => { G.cls = c.id; G.kind === 'cup' || G.kind === 'clock' ? pickKart(0) : pickTrack(); }, O.cls === c.id ? 'sel' : '', t(c.id + 'T')); }, home, '.sel'); }
-function pickTrack() { show((m) => { m.className = 'on dim'; el('h2', '', t('track'), m); const l = el('div', 'list wide trk', null, m); for (const id of G.kind === 'trial' ? CUP : [...CUP, 'haul']) { const best = BEST[ghostKey({ track: id, cls: G.cls })]; const b = btn(l, t(id), () => { G.track = id; pickKart(0); }, 'pic' + (O.track === id ? ' sel' : ''), G.kind === 'trial' && best ? `${t('best')} ${fmt(best.t)}` : t(id + 'T')); const i = new Image(); i.src = `./assets/2d/track_${id}.webp?v=1`; i.alt = ''; b.prepend(i); } }, pickClass, '.sel'); }
+function pickTrack() { show((m) => { m.className = 'on dim'; el('h2', '', t('track'), m); const l = el('div', 'list wide trk', null, m); for (const id of G.kind === 'trial' ? CUP : [...CUP, 'haul']) { const best = BEST[ghostKey({ track: id, cls: G.cls })]; const b = btn(l, t(id), () => { G.track = id; pickKart(0); }, 'pic' + (O.track === id ? ' sel' : ''), G.kind === 'trial' && best ? `${t('best')} ${fmt(best.t)}` : t(id + 'T')); const i = new Image(); i.src = `./assets/2d/track_${id}.webp?v=2`; i.alt = ''; b.prepend(i); } }, pickClass, '.sel'); }
 function pickKart(n) {
   mode = 'garage'; const me = O.me[n], two = G.kind === 'two', back = () => { if (n) pickKart(0); else { mode = 'menu'; G.kind === 'cup' || G.kind === 'clock' ? pickClass() : pickTrack(); } }; garage.show([me]);
   show((m) => { const g = el('div', 'garage', null, m); if (two) el('h2', '', t(n ? 'p2' : 'p1'), g); const name = el('div', 'name', '', g), st = el('div', 'stats', null, g), bars = {}; for (const k of ['speed', 'accel', 'turn', 'weight', 'dirt']) { el('span', '', t(k), st); bars[k] = el('i', '', null, el('u', '', null, st)); } const draw = () => { name.textContent = nm(me); const M = MACHINES.find((q2) => q2.id === me.machine); for (const k in bars) bars[k].style.width = M[k] * 20 + '%'; };

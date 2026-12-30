@@ -12,7 +12,8 @@ the rivals or covered by a test. **Part** = there, smaller. **No** = not here.
 | Charge jump | **Yes** | hold drift going straight |
 | Rail grinding | **Yes** | pipes, girders, cables; a trick off the end |
 | Wall riding | **Yes** | arrow hoardings |
-| Tricks off ramps | **Yes** | three kinds, picked in turn |
+| Hills, crests and drops | **Yes** | 33 to 46 m of climb a track; speed over a crest gives air |
+| Tricks off ramps and bumps | **Yes** | any lip or crest with air under it; three kinds, picked in turn |
 | Slipstream | **Yes** | |
 | Gliding | **Yes** | a tarp; from the big orange lips |
 | Driving on water | **Yes** | Pipeworks and part of the Long Haul |

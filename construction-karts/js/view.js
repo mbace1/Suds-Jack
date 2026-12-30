@@ -1,12 +1,12 @@
 // One race, drawn: the place, the karts, the things on the road, the lens.
 // It reads the rules' state and never writes to it.
-import { THREE, U, loadTextures } from './gfx.js?v=1';
-import { buildWorld } from './world.js?v=1';
-import { buildSky } from './sky.js?v=1';
-import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=1';
-import { Things } from './things.js?v=1';
-import { Fx, P } from './fx.js?v=1';
-import { F, project } from './track.js?v=1';
+import { THREE, U, loadTextures } from './gfx.js?v=2';
+import { buildWorld } from './world.js?v=2';
+import { buildSky } from './sky.js?v=2';
+import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=2';
+import { Things } from './things.js?v=2';
+import { Fx, P } from './fx.js?v=2';
+import { F, project } from './track.js?v=2';
 
 const TIER = [[0.25, 0.65, 1], [1, 0.45, 0.08], [0.9, 0.25, 1]], BITS = [[1, 0.35, 0.1], [1, 0.8, 0.15], [0.2, 0.55, 1], [1, 0.95, 0.85], [0.35, 0.8, 0.3], [1, 0.4, 0.65]];
 export async function loadAtlas() {
@@ -23,14 +23,16 @@ export class Chase {
     const e = (r) => 1 - Math.exp(-r * dt), c = this.c, tall = c.aspect < 0.8, rail = k.mode === 'rail' || k.mode === 'wall';
     if (!this.init) { this.h = v.h; this.y = v.y; this.init = true; }
     this.h += wr(v.h - this.h) * e(k.drift ? 5.2 : 8); this.y += (v.y - this.y) * e(k.ground ? 14 : 6);
+    // the lens tips with the road, and with the flight
+    this.p = (this.p ?? 0) + ((rail ? 0 : k.ground ? (k.gv ?? 0) / Math.max(8, k.v) : Math.max(-0.3, Math.min(0.22, k.vy * 0.016))) - (this.p ?? 0)) * e(k.ground ? 5 : 3);
     const spd = Math.max(0, k.v), bst = k.boostT > 0 ? 1 : 0, want = this.base + (tall ? 12 : 0) + spd * 0.2 + bst * 13; this.fov += (want - this.fov) * e(bst ? 9 : 3.5);
     const bk = o.back ? -1 : 1; let D = (tall ? 6.9 : 5.9) + bst * 0.5 + (k.mode === 'glide' ? 2 : 0) + (k.truck > 0 ? 3 : 0), H = (tall ? 3.5 : 2.55) + (k.mode === 'glide' ? 0.6 : 0) + (k.truck > 0 ? 1.4 : 0); this.d += (D - this.d) * e(5);
-    const sw = (k.drift || 0) * 0.9 * (this.sw = (this.sw ?? 0) + ((k.drift ? 1 : 0) - (this.sw ?? 0)) * e(4)), co = Math.cos(this.h), si = Math.sin(this.h), rx = -si, rz = co; let x = v.x - co * this.d * bk + rx * sw * -0.55, z = v.z - si * this.d * bk + rz * sw * -0.55, y = this.y + H;
+    const sw = (k.drift || 0) * 0.9 * (this.sw = (this.sw ?? 0) + ((k.drift ? 1 : 0) - (this.sw ?? 0)) * e(4)), co = Math.cos(this.h), si = Math.sin(this.h), rx = -si, rz = co; let x = v.x - co * this.d * bk + rx * sw * -0.55, z = v.z - si * this.d * bk + rz * sw * -0.55, y = this.y + H - this.p * this.d * bk * 0.8;
     if (k.mode === 'rescue') y += 2;
     // never under a hill, never outside a pipe
     const r = W?.T?.ribs[k.rib]; if (r) { const p = project(r, x, z, k.i, 10), lim = r.half[p[0]] + r.sh[p[0]] - 0.4, tun = r.flags[p[0]] & F.TUNNEL; y = Math.max(y, r.y[p[0]] + r.bank[p[0]] * p[2] + (tun ? 1.2 : 1.5)); if (tun) y = Math.min(y, r.y[p[0]] + 4); if (Math.abs(p[2]) > lim && !rail) { const ov = Math.abs(p[2]) - lim, sd = Math.sign(p[2]); x -= r.rx[p[0]] * ov * sd; z -= r.rz[p[0]] * ov * sd; } }
     this.shake *= Math.exp(-6 * dt); const q = this.shake * this.shake * (o.calm ? 0 : 0.5), hum = o.calm ? 0 : bst * 0.02; c.position.set(x + Math.sin(t * 71) * (q + hum), y + Math.sin(t * 93 + 1) * (q + hum), z + Math.sin(t * 83 + 2) * q);
-    const la = 5.5 * bk; c.up.set(0, 1, 0); c.lookAt(v.x + co * la, this.y + (tall ? 0.7 : 1.05) + Math.max(-2, Math.min(2, k.vy * 0.05)) * (k.ground ? 0.6 : 1), v.z + si * la); this.roll = (this.roll ?? 0) + (((k.drift ? k.drift * 0.045 : k.steer * 0.02) + (k.mode === 'wall' ? -k.side * 0.22 : 0)) - (this.roll ?? 0)) * e(5); c.rotateZ(this.roll * -1); c.fov = this.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
+    const la = 5.5 * bk; c.up.set(0, 1, 0); c.lookAt(v.x + co * la, this.y + (tall ? 0.7 : 1.05) + this.p * la * 0.8 + Math.max(-2, Math.min(2, k.vy * 0.05)) * (k.ground ? 0.6 : 1), v.z + si * la); this.roll = (this.roll ?? 0) + (((k.drift ? k.drift * 0.045 : k.steer * 0.02) + (k.mode === 'wall' ? -k.side * 0.22 : 0)) - (this.roll ?? 0)) * e(5); c.rotateZ(this.roll * -1); c.fov = this.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
   }
 }
 
@@ -57,7 +59,7 @@ export class RaceView {
       case 'spark': f.burst(12, P.SPARK, x - c, y + 0.25, z - s, 6, 5, 0.42, 0.45, [TIER[(e.n ?? 1) - 1]], { g: 14 }); f.add(P.RING, x - c, y + 0.1, z - s, 0, 0, 0, 0.4, 0.3, TIER[(e.n ?? 1) - 1], { grow: 8 }); break;
       case 'turbo': f.burst(18, P.STAR, x - c, y + 0.6, z - s, 6, 4, 0.28, 0.6, [TIER[e.n - 1], [1, 1, 0.9]], { g: 6, vx: c * k.v * 0.5, vz: s * k.v * 0.5 }); break;
       case 'trick': f.burst(16, P.BIT, x, y + 1, z, 6, 6, 0.17, 1, BITS, { g: 9, rv: 0.4, vx: c * k.v * 0.75, vz: s * k.v * 0.75 }); f.add(P.STAR, x, y + 1.4, z, c * k.v, 1, s * k.v, 0.9, 0.35, [1, 0.9, 0.4], { grow: 3, drag: 0 }); break;
-      case 'land': f.burst(9, P.PUFF, x, y + 0.2, z, 5, 1, 0.5, 0.6, [this.dust(k)], { grow: 1.6 }); if (mine) cam?.kick(Math.min(0.5, e.a * 0.35)); break;
+      case 'land': f.burst(9, P.PUFF, x, y + 0.2, z, 5, 1, 0.5, 0.6, [this.dust(k)], { grow: 1.6 }); if ((e.v ?? 0) > 9) { f.add(P.RING, x, y + 0.1, z, 0, 0, 0, 0.6, 0.35, this.dust(k), { grow: 9 }); f.burst(8, P.BIT, x, y + 0.2, z, 5, 4, 0.13, 0.7, [this.dust(k)], { g: 12, rv: 0.4, vx: c * k.v * 0.5, vz: s * k.v * 0.5 }); } if (mine) cam?.kick(Math.min(0.55, (e.v ?? 0) * 0.04)); break;
       case 'jump': f.burst(8, P.PUFF, x, y + 0.2, z, 4, 1, 0.5, 0.5, [this.dust(k)], { grow: 1.8 }); f.add(P.RING, x, y + 0.1, z, 0, 0, 0, 0.5, 0.35, [1, 1, 0.9], { grow: 9 }); break;
       case 'box': { const b = R.T.boxes[e.i]; f.burst(16, P.BIT, b.x, b.y + 1.3, b.z, 6, 5, 0.22, 0.9, [[0.75, 0.45, 0.2], [0.9, 0.65, 0.35], ...BITS], { g: 11, rv: 0.5, vx: c * k.v * 0.5, vz: s * k.v * 0.5 }); break; }
       case 'bolt': f.burst(5, P.STAR, x + c, y + 1, z + s, 3, 3, 0.2, 0.45, [[1, 0.8, 0.2]], { vx: c * k.v * 0.8, vz: s * k.v * 0.8 }); break;

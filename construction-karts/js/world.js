@@ -1,9 +1,9 @@
 // The place: a hill cut into sheets of corrugated card, a road laid on it, and
 // everything a kid would stand along it. Built once from the track's numbers,
 // so a corner that moves in tracks.js moves its walls, its trees and its lamps.
-import { THREE, U, M as MAT, paper, Batch, S, xf, lin, shade, mulberry } from './gfx.js?v=1';
-import { THEMES, lightAt } from './themes.js?v=1';
-import { F, height, project } from './track.js?v=1';
+import { THREE, U, M as MAT, paper, Batch, S, xf, lin, shade, mulberry } from './gfx.js?v=2';
+import { THEMES, lightAt } from './themes.js?v=2';
+import { F, height, project } from './track.js?v=2';
 
 const SHEET = 1.25;                                  // one layer of card
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
@@ -19,10 +19,11 @@ function field(T) {
   const nx = Math.ceil((x1 - x0) / step) + 1, nz = Math.ceil((z1 - z0) / step) + 1, N = nx * nz;
   const H = new Float32Array(N), D = new Float32Array(N).fill(99), Y = new Float32Array(N), P = new Float32Array(N), C = new Float32Array(N).fill(1e6), TH = new Uint8Array(N);
   const splat = (x, z, rad, f) => { const a = Math.max(0, Math.ceil((x - rad - x0) / step)), b = Math.min(nx - 1, Math.floor((x + rad - x0) / step)), c = Math.max(0, Math.ceil((z - rad - z0) / step)), d = Math.min(nz - 1, Math.floor((z + rad - z0) / step)); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) f(j * nx + i, Math.hypot(x0 + i * step - x, z0 + j * step - z)); };
+  const low = R.y.map((_, i) => { let y = 1e9; for (let k = -4; k <= 4; k++) y = Math.min(y, R.y[R.wrap(i + k)]); return y; }); // the ground stays under the lips
   for (let i = 0; i < R.n; i++) {
     const lim = R.half[i] + R.sh[i], fl = R.flags[i], deep = fl & F.GLIDE && fl & F.GAP ? 17 : fl & F.GAP ? 11 : fl & F.BRIDGE ? 7 : 0;
     splat(R.x[i], R.z[i], 58, (k, h) => {
-      const d = h - lim; if (d < D[k]) { D[k] = d; Y[k] = R.y[i]; TH[k] = R.theme[i]; }
+      const d = h - lim; if (d < D[k]) { D[k] = d; Y[k] = low[i]; TH[k] = R.theme[i]; }
       if (deep) P[k] = Math.max(P[k], deep * sm(1 - d / (deep * 2.2))); if (fl & F.WATER && d < 1.5) P[k] = Math.max(P[k], 2.6);
     });
   }
@@ -126,7 +127,7 @@ export function buildWorld(T, o = {}) {
           for (const [a, b] of [[-1, -0.33], [-0.33, 0.33], [0.33, 1]]) q(parts.water, a * l0, a * l1, b * l0, b * l1, th.water, 5, 0, 0, l0);
           for (const [a, b] of [[-1, 1]]) X.quad(P(i, a * l0, -1.7), P(i, b * l0, -1.7), P(j, b * l1, -1.7), P(j, a * l1, -1.7), shade(th.water, 0.4), MAT.CARD);
         } else {
-          const tar = kind === 'container' ? ['#c8472f', '#2f7fb8', '#d9a02a'][Math.floor(i / 8) % 3] : kind === 'girder' ? '#b9b2a6' : kind === 'pipe' ? '#8d9da5' : kind === 'rope' ? (i & 1 ? '#c79a62' : '#b48550') : th.road, tm = kind === 'rope' ? MAT.WOOD : kind === 'road' && r.theme[i] === 2 ? MAT.PACK : MAT.CARD;
+          const tar = kind === 'container' ? ['#c8472f', '#2f7fb8', '#d9a02a'][Math.floor(i / 8) % 3] : kind === 'girder' ? '#b9b2a6' : kind === 'pipe' ? '#8d9da5' : kind === 'rope' ? (i & 1 ? '#c79a62' : '#b48550')  : r.lip[i] ? (r.lip[i] & 1 ? '#ff7a1f' : '#fff1d6') : th.road, tm = kind === 'rope' ? MAT.WOOD : kind === 'road' && r.theme[i] === 2 ? MAT.PACK : MAT.CARD;
           const k0 = h0 - 0.75, k1 = h1 - 0.75, dirt = id ? tar : th.dirt;
           if (r.sh[i] > 0.4) { q(parts.road, -l0, -l1, -h0, -h1, dirt, tm === MAT.WOOD ? tm : MAT.PACK, 0, 0, 0); q(parts.road, h0, h1, l0, l1, dirt, tm === MAT.WOOD ? tm : MAT.PACK, 0, 0, 0); }
           q(parts.road, -h0, -h1, -k0, -k1, stripe, MAT.CARD, 0.05, 0.4, 0); q(parts.road, k0, k1, h0, h1, stripe, MAT.CARD, 0.05, 0.4, 0);
@@ -202,7 +203,9 @@ export function buildWorld(T, o = {}) {
   dress({ T, fd, B, rnd, lamps, stand, main });
   if (T.main.flags.some((f) => f & F.GAP)) for (let i = 0; i < main.n; i++) if (main.flags[i] & F.GAP && !(main.flags[main.wrap(i - 1)] & F.GAP)) { // a stream at the bottom
     let j = i; while (main.flags[j] & F.GAP) j = main.wrap(j + 1); const m = main.wrap(i + ((j - i + main.n) % main.n >> 1)), y = fd.y(main.x[m], main.z[m]) + 0.35, st = new Strip(), rx = main.rx[m], rz = main.rz[m], tx = main.tx[m], tz = main.tz[m], w = main.flags[i] & F.GLIDE ? 26 : 9;
-    for (let k = -14; k < 14; k++) { const q = (s, u) => [main.x[m] + rx * s * 8 + tx * u, y, main.z[m] + rz * s * 8 + tz * u], c = lin(THEMES[main.theme[m]].water); for (const [p, l] of [[q(k, -w), -w], [q(k, w), w], [q(k + 1, w), w], [q(k, -w), -w], [q(k + 1, w), w], [q(k + 1, -w), -w]]) st.v(p, [0, 1, 0], c, [5, 0, 0], [l, k * 8, w, 0]); } group.add(st.mesh(mWater));
+    const held = (k) => { let lo = 1e9; for (const u of [-w, 0, w]) lo = Math.min(lo, fd.y(main.x[m] + rx * k * 8 + tx * u, main.z[m] + rz * k * 8 + tz * u)); return lo > y - 1.6; };
+    let k0 = 0, k1 = 0; while (k0 > -14 && held(k0 - 1)) k0--; while (k1 < 14 && held(k1 + 1)) k1++;    // it ends where its valley does, never in mid air
+    for (let k = k0; k < k1; k++) { const q = (s, u) => [main.x[m] + rx * s * 8 + tx * u, y, main.z[m] + rz * s * 8 + tz * u], c = lin(THEMES[main.theme[m]].water); for (const [p, l] of [[q(k, -w), -w], [q(k, w), w], [q(k + 1, w), w], [q(k, -w), -w], [q(k + 1, w), w], [q(k + 1, -w), -w]]) st.v(p, [0, 1, 0], c, [5, 0, 0], [l, k * 8, w, 0]); } group.add(st.mesh(mWater));
   }
   group.add(B.build(mPaper));
   const lampTex = lampMap(lamps, fd);

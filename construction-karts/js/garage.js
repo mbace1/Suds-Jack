@@ -1,12 +1,12 @@
 // The workshop bench: where you choose, and where the podium stands. Also the
 // booth where every machine, driver and item has its picture taken.
-import { THREE, U, M as MAT, paper, Batch, S, xf } from './gfx.js?v=1';
-import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=1';
-import { newKart } from './sim.js?v=1';
-import { MACHINES, DRIVERS } from './data.js?v=1';
-import { itemMesh } from './things.js?v=1';
-import { ITEM_IDS } from './data.js?v=1';
-import { Fx, P } from './fx.js?v=1';
+import { THREE, U, M as MAT, paper, Batch, S, xf } from './gfx.js?v=2';
+import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=2';
+import { newKart } from './sim.js?v=2';
+import { MACHINES, DRIVERS } from './data.js?v=2';
+import { itemMesh } from './things.js?v=2';
+import { ITEM_IDS } from './data.js?v=2';
+import { Fx, P } from './fx.js?v=2';
 
 let env = null;
 export function studioEnv(r) {

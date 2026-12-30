@@ -12,18 +12,30 @@ export const F = { GAP: 1, WATER: 2, BRIDGE: 4, OPEN_L: 8, OPEN_R: 16, RIDE_L: 3
 const cat = (a, b, c, d, t) => 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
 const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 
+// heights: a curve through the points that climbs steadily and never overshoots
+function tangents(y, closed) {
+  const n = y.length, g = (i) => closed ? y[(i + n) % n] : y[Math.max(0, Math.min(n - 1, i))];
+  return y.map((_, i) => { const a = g(i) - g(i - 1), b = g(i + 1) - g(i); return a * b <= 0 ? 0 : 2 * a * b / (a + b); });
+}
+const herm = (a, b, ma, mb, t) => { const q = t * t, c = q * t; return (2 * c - 3 * q + 1) * a + (c - 2 * q + t) * ma + (3 * q - 2 * c) * b + (c - q) * mb; };
+// A HILL is written { u, h, up, down }: `u` is its top. kind 'roll' is round on
+// both sides; 'jump' climbs like a ramp to a lip and falls away behind it.
+export const HILL = { roll: { h: 1.4, up: 11, down: 11 }, jump: { h: 2.2, up: 16, down: 8 } };
+export const spread = (hills) => (hills ?? []).flatMap((o) => Array.from({ length: o.n ?? 1 }, (_, k) => ({ kind: 'jump', ...HILL[o.kind ?? 'jump'], ...o, u: o.u + k * (o.gap ?? 0) })));
+
 function ribbon(def, closed) {
   const P = def.pts, n = P.length, segs = closed ? n : n - 1;
   const at = (i) => closed ? P[((i % n) + n) % n] : P[Math.max(0, Math.min(n - 1, i))];
   const val = (p, k, d) => p[3]?.[k] ?? d;
   const w0 = def.width ?? 9;
+  const Y = P.map((p) => p[2]), TY = tangents(Y, closed);
   // walk it finely, then lay samples at equal steps of ground distance
   const fine = [];
   for (let i = 0; i < segs; i++) {
     const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
     for (let k = 0; k < 40; k++) {
       const t = k / 40, e = smooth(t);
-      fine.push([cat(a[0], b[0], c[0], d[0], t), b[2] + (c[2] - b[2]) * e, cat(a[1], b[1], c[1], d[1], t),
+      fine.push([cat(a[0], b[0], c[0], d[0], t), herm(Y[i], Y[(i + 1) % n], TY[i], TY[(i + 1) % n], t), cat(a[1], b[1], c[1], d[1], t),
         val(b, 'w', w0) + (val(c, 'w', w0) - val(b, 'w', w0)) * e, i + t]);
     }
   }
@@ -40,6 +52,16 @@ function ribbon(def, closed) {
     r.x[i] = q(0); r.y[i] = q(1); r.z[i] = q(2); r.half[i] = q(3); r.u[i] = q(4); r.sh[i] = def.shoulder ?? 2.5;
   }
   const w = (i) => closed ? (i + M) % M : Math.max(0, Math.min(M - 1, i));
+  r.y0 = r.y.slice(); r.lip = new Uint8Array(M); r.lips = [];
+  for (const o of spread(def.hills)) {
+    let c = 0; while (c < M - 1 && r.u[c] < o.u) c++;
+    for (let k = -Math.ceil(o.up / ds); k <= Math.ceil(o.down / ds); k++) {
+      const q = Math.max(0, 1 - Math.abs(k) * ds / (k < 0 ? o.up : o.down));
+      r.y[w(c + k)] += o.h * (k <= 0 && o.kind === 'jump' ? q * q * (1.6 - 0.6 * q) : smooth(q));
+      if (o.kind === 'jump' && k < 0 && k >= -6) r.lip[w(c + k)] = 7 + k;             // painted run-up
+    }
+    r.lips.push({ i: c, h: o.h, kind: o.kind });
+  }
   for (let i = 0; i < M; i++) {
     const a = w(i - 1), b = w(i + 1), dx = r.x[b] - r.x[a], dz = r.z[b] - r.z[a], l = Math.hypot(dx, dz) || 1;
     r.tx[i] = dx / l; r.tz[i] = dz / l; r.rx[i] = -dz / l; r.rz[i] = dx / l;       // right = (-tz, tx)
@@ -68,6 +90,24 @@ function ribbon(def, closed) {
   return r;
 }
 
+// a branch leaves and meets the main road at the main road's own height; its
+// middle points say how far ABOVE the line between the two ends they stand
+function seat(main, b) {
+  const y0 = main.y[main.at(b.from)], y1 = main.y[main.at(b.to)], n = b.pts.length - 1;
+  return { ...b, pts: b.pts.map((p, i) => [p[0], p[1], y0 + (y1 - y0) * i / n + (i && i < n ? p[2] : 0), p[3]]) };
+}
+function join(T, r) {
+  const M = T.main, N = r.n;
+  for (const end of [0, 1]) {
+    let hint = end ? r.i1 : r.i0, last = 0, gap = 0;
+    for (let k = 0; k < N >> 1; k++) {
+      const i = end ? N - 1 - k : k, p = project(M, r.x[i], r.z[i], hint, 12), over = Math.abs(p[2]) - M.half[p[0]] - M.sh[p[0]] - r.half[i]; hint = p[0];
+      if (over < 0) { last = k; const y = height(T, M, p[0], p[1], p[2], -1) + 0.03 + (M.flags[p[0]] & F.WATER ? 0.35 : 0); gap = y - r.y[i]; r.y[i] = y; }
+      else { const q = 1 - (k - last) * r.ds / 20; if (q <= 0) break; r.y[i] += gap * smooth(q); }
+    }
+  }
+}
+
 export function buildTrack(src, mirror = false) {
   const m = mirror ? -1 : 1;
   const flip = (def) => !mirror ? def : {
@@ -77,11 +117,11 @@ export function buildTrack(src, mirror = false) {
   const T = { id: src.id, closed: !src.open, laps: src.laps ?? 3, def: src, mirror, theme: src.theme ?? 0, ribs: [], rails: [], pads: [], ramps: [], boxes: [], bolts: [], vents: [], swings: [], movers: [], gates: [] };
   const main = ribbon(flip(src), !src.open); T.ribs.push(main); T.main = main; T.len = main.len;
   for (const b of src.branches ?? []) {
-    const r = ribbon(flip({ theme: src.theme, ...b }), false);
+    const r = ribbon(flip({ theme: src.theme, ...seat(main, b) }), false);
     r.i0 = main.at(b.from); r.i1 = main.at(b.to); r.branch = T.ribs.length; r.kind = b.kind ?? 'road';
     r.s0 = r.i0 * main.ds; r.s1 = r.i1 * main.ds; if (r.s1 < r.s0) r.s1 += T.len;
     r.flags.forEach((_, i) => { if (b.bridge) r.flags[i] |= F.BRIDGE; });
-    T.ribs.push(r);
+    T.ribs.push(r); join(T, r);
   }
   const rib = (o) => o.on ? T.ribs.find((r) => r.id === o.on) : main;
   const put = (o, d = o.d ?? 0) => {
@@ -95,6 +135,10 @@ export function buildTrack(src, mirror = false) {
   for (const o of src.pads ?? []) T.pads.push({ ...put(o), w: o.w ?? 2, lap: o.lap ?? 0 });
   for (const o of src.boxes ?? []) for (const d of o.ds ?? [-6, -3, 0, 3, 6]) T.boxes.push({ ...put(o, d), lap: o.lap ?? 0 });
   for (const o of src.bolts ?? []) { const n = o.n ?? 5, r = rib(o); for (let k = 0; k < n; k++) { const i = r.wrap(r.at(o.u) + k * 3); const q = put({ ...o, u: r.u[i] }, (o.d ?? 0) + (o.slide ?? 0) * k); q.y += o.y ?? 0; T.bolts.push({ ...q, lap: o.lap ?? 0 }); } }
+  for (const o of spread(src.hills)) if (o.kind === 'jump' && o.arc !== 0) for (let k = 0; k < 5; k++) { // bolts hung along the flight
+    const i0 = main.at(o.u), t = 0.16 + k * 0.13, v = 32, i = main.wrap(i0 + Math.round(v * t / main.ds)), a = main.wrap(i0 - 1), vy = (main.y[i0] - main.y[a]) / main.ds * v;
+    const q = put({ u: main.u[i] }, o.d ?? 0); q.y = Math.max(q.y, main.y[i0] + vy * t - 12 * t * t + 0.2); T.bolts.push({ ...q, lap: 0 });
+  }
   for (const o of src.vents ?? []) T.vents.push({ ...put(o), period: o.period ?? 4, phase: o.phase ?? 0 });
   for (const o of src.swings ?? []) T.swings.push({ ...put(o), amp: o.amp ?? 6, period: o.period ?? 4.5 });
   for (const o of src.movers ?? []) T.movers.push({ i0: main.at(o.u) * main.ds, d: o.d * m, v: o.v, kind: o.kind ?? 'truck' });
@@ -104,7 +148,7 @@ export function buildTrack(src, mirror = false) {
     for (let k = 0; k <= n; k++) {
       const i = a + k, t = k / n, e = smooth(t), d = ((o.d ?? 0) + ((o.d2 ?? o.d ?? 0) - (o.d ?? 0)) * e) * m;
       const lift = 0.45 + ((o.h ?? 2) - 0.45) * smooth(Math.min(t * 5, (1 - t) * 8, 1)) ;
-      pts.push([r.x[i] + r.rx[i] * d, r.y[i] + d * r.bank[i] + lift + (o.arc ?? 0) * Math.sin(Math.PI * t), r.z[i] + r.rz[i] * d]);
+      pts.push([r.x[i] + r.rx[i] * d, r.y0[i] + (r.y[i] - r.y0[i]) * 0.6 + d * r.bank[i] + lift + (o.arc ?? 0) * Math.sin(Math.PI * t), r.z[i] + r.rz[i] * d]);
     }
     T.rails.push({ pts, n: pts.length, kind: o.kind ?? 'pipe', lap: o.lap ?? 0, s0: progress(T, r, a, 0), i0: a, rib: T.ribs.indexOf(r) });
   }

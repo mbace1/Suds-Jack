@@ -1,17 +1,17 @@
 // THE RACE. No DOM, no three.js, no clock: 60 fixed steps a second, one seed.
 // Same seed + same inputs = the same race, which is what replays, ghosts and
 // test/sim.mjs all stand on. Anything only for the eye goes out as an event.
-import { rng, rand } from './rng.js?v=1';
-import { MACHINES, DRIVERS, CLASSES, ITEMS, ITEM_IDS, PAINTS } from './data.js?v=1';
-import { F, height, project, progress, waveY } from './track.js?v=1';
-import { think } from './ai.js?v=1';
+import { rng, rand } from './rng.js?v=2';
+import { MACHINES, DRIVERS, CLASSES, ITEMS, ITEM_IDS, PAINTS } from './data.js?v=2';
+import { F, height, project, progress, waveY } from './track.js?v=2';
+import { think } from './ai.js?v=2';
 
 export const DT = 1 / 60;
 export const TUNE = {
   top: 31.5, accel: 17, boostAccel: 62, over: 9.5, coast: 7, brake: 30, grav: 24,
   steer: 1.2, driftLo: 0.34, driftHi: 1.62, hop: 3.1,
   tiers: [0.75, 1.75, 3.0], turbo: [[0.65, 0.2], [1.15, 0.24], [1.9, 0.28]],
-  cj: [0.38, 0.95], cjUp: [7.4, 10.2], dirt: 0.62, maxBolts: 20, slots: 2,
+  cj: [0.38, 0.95], cjUp: [7.4, 10.2], dirt: 0.62, maxBolts: 20, slots: 2, slope: 0.4,
   start: 3.2,                       // seconds of countdown
 };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -24,7 +24,7 @@ export function newKart(id, who, slot) {
     id, driver: d.id, machine: m.id, paint: who.paint ?? 'yellow', human: who.human ?? -1, assist: !!who.assist, auto: !!who.auto,
     top: 1 + (m.speed - 3) * 0.011, acc: 1 + (m.accel - 3) * 0.09, trn: 1 + (m.turn - 3) * 0.045, wt: m.weight + d.weight * 0.6, drt: (m.dirt - 3) * 0.045,
     x: slot.x, y: slot.y, z: slot.z, h: slot.h, v: 0, vy: 0, lx: 0, lz: 0, rib: 0, i: slot.i, f: 0, d: 0, mi: slot.i, s: slot.s, far: slot.s,
-    ground: true, air: 0, gy: slot.y, drift: 0, charge: 0, cj: 0, was: 0, dbuf: 0, wasItem: 0, trickOk: 0, trick: 0, tricks: 0,
+    ground: true, air: 0, gy: slot.y, by: -1e9, bv: 0, gv: 0, drift: 0, charge: 0, cj: 0, was: 0, dbuf: 0, wasItem: 0, trickOk: 0, trick: 0, tricks: 0,
     boostT: 0, boostP: 0, mode: 'road', mt: 0, rail: -1, rt: 0, side: 0, wh: 0, noRail: 0, draft: 0, bolts: 0, steer: 0, gasT: 0,
     items: [null, null], drag: null, spin: 0, spinK: '', safeI: slot.i, inv: 0, hat: 0, small: 0, truck: 0, gold: 0, goldCd: 0,
     rank: slot.k ?? 1, lap: 0, fin: 0, out: 0, stuck: 0, wrong: 0, gate: 0, trace: [], rw: 0, hits: 0,
@@ -146,6 +146,12 @@ function useItems(R, k, I) {
   if (--s.n <= 0) takeSlot(k);
 }
 
+const slope = (T, r, i, d, lap) => (height(T, r, i, 1, d, lap) - height(T, r, i, 0, d, lap)) / r.ds;
+// is a lip coming up under this kart within a sixth of a second?
+function lipSoon(R, k) {
+  const n = Math.max(2, Math.ceil(k.v * 0.17 / 1.5)), r = R.T.ribs[k.rib], near = (i) => { const a = i - k.i; return a >= 0 && a <= n; };
+  return r.lips.some((q) => near(q.i)) || R.T.ramps.some((p) => p.rib === k.rib && near(p.i1) && k.d > p.d0 && k.d < p.d1 && R.lead >= p.lap);
+}
 const ZERO = NOINPUT();
 function stepKart(R, k) {
   const T = R.T, M = T.main; let I = k.inp;
@@ -158,7 +164,7 @@ function stepKart(R, k) {
   if (k.human >= 0 && R.solo && R.t > 0) {
     if (I.rewind && k.trace.length > 2 && !k.fin && R.mode !== 'clockout') {
       const q = k.trace.pop(); [k.x, k.y, k.z, k.h, k.v, k.rib, k.i, k.mi, k.s] = q;
-      Object.assign(k, { mode: 'rewind', vy: 0, spin: 0, drift: 0, charge: 0, cj: 0, lx: 0, lz: 0, boostT: 0, ground: true, inv: 1, trick: 0 }); return;
+      Object.assign(k, { mode: 'rewind', vy: 0, spin: 0, drift: 0, charge: 0, cj: 0, lx: 0, lz: 0, boostT: 0, ground: true, by: -1e9, gv: 0, inv: 1, trick: 0 }); return;
     }
     if (k.mode === 'rewind') { k.mode = 'road'; k.v = Math.max(k.v, 14); }
     if (R.tick % 4 === 0 && k.mode !== 'rescue') { k.trace.push([k.x, k.y, k.z, k.h, k.v, k.rib, k.i, k.mi, k.s]); if (k.trace.length > 130) k.trace.shift(); }
@@ -180,7 +186,7 @@ function stepKart(R, k) {
     k.x = M.x[i]; k.z = M.z[i]; k.h = Math.atan2(M.tz[i], M.tx[i]); k.mi = k.i = i; k.rib = 0; k.v = 0; k.lx = k.lz = 0; k.d = 0;
     k.y = M.y[i] + 5 * Math.max(0, 1 - (k.mt - 0.7) / 1.1) ** 2; k.vy = 0; k.gy = M.y[i];
     k.s = Math.floor((k.far - i * M.ds) / T.len + 0.5) * T.len + i * M.ds; if (!T.closed) k.s = i * M.ds;
-    if (k.mt > 1.8) { k.mode = 'road'; k.ground = true; k.inv = 1.5; if (I.gas) boost(R, k, 0.6, 0.2, 'start'); }
+    if (k.mt > 1.8) { k.mode = 'road'; k.ground = true; k.by = -1e9; k.gv = 0; k.inv = 1.5; if (I.gas) boost(R, k, 0.6, 0.2, 'start'); }
     return;
   }
   const vt = top(R, k);
@@ -225,7 +231,8 @@ function stepKart(R, k) {
   }
   k.steer += (st - k.steer) * Math.min(1, DT * 14);
   const gas = I.gas || k.auto, sp = clamp(Math.abs(k.v) / 12, 0, 1);
-  if (press && k.ground && !(k.trickOk > 0)) { k.vy = TUNE.hop; k.ground = false; k.hop = 1; k.air = 0; emit(R, 'hop', k); }
+  if (press && k.ground && k.v > 13 && lipSoon(R, k)) k.dbuf = 0.3;   // pressed at the lip: that is a trick, not a hop
+  else if (press && k.ground && !(k.trickOk > 0)) { k.vy = TUNE.hop + Math.max(0, k.gv); k.ground = false; k.hop = 1; k.air = 0; emit(R, 'hop', k); }
   if (I.drift && k.ground && !k.drift) {
     if (Math.abs(st) > 0.3 && k.v > 13 && k.cj < 0.3) { k.drift = Math.sign(st); k.charge = 0; k.cj = 0; emit(R, 'drift', k); }
     else if (Math.abs(st) <= 0.3 || k.cj > 0) { const a = k.cj; k.cj = Math.min(1.4, k.cj + DT); for (let q = 0; q < 2; q++) if (a < TUNE.cj[q] && k.cj >= TUNE.cj[q]) emit(R, 'spark', k, { n: q + 1 }); }
@@ -242,14 +249,15 @@ function stepKart(R, k) {
   } else k.h += k.steer * TUNE.steer * k.trn * sp * (k.ground ? 1 : 0.55) * (k.v < 0 ? -1 : 1) * (1 - 0.22 * clamp(k.v / 40, 0, 1)) * DT;
   if (rel && k.cj > 0) {
     const n = k.cj >= TUNE.cj[1] ? 1 : k.cj >= TUNE.cj[0] ? 0 : -1; k.cj = 0;
-    if (n >= 0 && k.ground) { k.vy = TUNE.cjUp[n]; k.ground = false; k.air = 0; k.trickOk = 0.5; k.hop = 0; emit(R, 'jump', k, { n }); }
+    if (n >= 0 && k.ground) { k.vy = TUNE.cjUp[n] + 0.6 * Math.max(0, k.gv); k.ground = false; k.air = 0; k.trickOk = 0.5; k.hop = 0; emit(R, 'jump', k, { n }); }
   }
   if (!I.drift) k.cj = 0;
-  if (k.trickOk > 0 && k.dbuf > 0 && !k.ground && !k.trick) { k.trick = 1; k.tricks++; k.trickOk = 0; k.dbuf = 0; emit(R, 'trick', k); }
+  if (k.trickOk > 0 && k.dbuf > 0 && !k.ground && !k.trick) { k.trick = 1; k.tricks++; k.trickOk = 0; k.dbuf = 0; k.vy += 1.4; emit(R, 'trick', k); }
 
   // ---- speed ----
   const dirt = k.ground && Math.abs(k.d) > r0.half[k.i] + 0.2, boosting = k.boostT > 0 || k.truck > 0;
   let goal = vt * (k.small > 0 ? 0.72 : 1) * (k.hat > 0 ? 1.16 : 1) * (k.mul ?? 1);
+  if (k.ground && k.v > 3) goal *= 1 - TUNE.slope * clamp(k.gv / k.v, -0.35, 0.35);     // hills cost, and pay back
   if (k.truck > 0) goal = vt * 1.5; else if (k.boostT > 0) goal *= 1 + k.boostP; else if (dirt && k.hat <= 0) goal *= TUNE.dirt + k.drt;
   if (k.spin > 0) k.v -= Math.min(k.v, 16 * DT);
   else if (I.brake && !k.auto || (k.auto && I.brake && k.v > -1)) k.v = k.v > 0 ? Math.max(0, k.v - TUNE.brake * DT) : Math.max(-9, k.v - 12 * DT);
@@ -262,7 +270,7 @@ function stepKart(R, k) {
   const c = Math.cos(k.h), s = Math.sin(k.h), dk = Math.exp(-(k.ground ? 5 : 1.6) * DT);
   k.lx *= dk; k.lz *= dk; k.x += (c * k.v + k.lx) * DT; k.z += (s * k.v + k.lz) * DT;
   const oy = k.y;
-  if (!k.ground) { k.air += DT; const g = k.mode === 'glide' ? 9 : TUNE.grav; k.vy -= g * DT; if (k.mode === 'glide') k.vy = Math.max(k.vy, I.brake ? -9 : -3.6); k.y += k.vy * DT; }
+  if (!k.ground) { k.air += DT; const g = k.mode === 'glide' ? 9 : TUNE.grav; k.vy -= g * DT; if (k.mode === 'glide') k.vy = Math.max(k.vy, I.brake ? -9 : -3.6 - 4 * clamp(k.air - 3.2, 0, 2.2)); k.y += k.vy * DT; }
 
   const q = locate(R, k), r = q.r;
   if (!r) { fall(R, k); return; }
@@ -284,16 +292,20 @@ function stepKart(R, k) {
       }
     } else { k.ground = false; k.gy = -1e3; if (k.y < r.y[q.i] - 7) fall(R, k); return; }
   }
-  if (q.hole) { if (k.ground) leave(R, k); k.gy = -1e3; if (k.y < r.y[q.i] - (fl & F.GLIDE ? 26 : 9)) fall(R, k); return; }
+  if (q.hole) { if (k.ground) { k.vy = k.bv; leave(R, k, r, q); } k.gy = -1e3; if (k.y < r.y[q.i] - (fl & F.GLIDE ? 26 : 9)) fall(R, k); return; }
   k.gy = q.gy;
+  { const sl = slope(T, r, q.i, q.d, R.lead) * (c * r.tx[q.i] + s * r.tz[q.i]); k.gv = clamp(sl * k.v, -20, 16); }
   if (k.ground) {
-    const pred = oy + k.vy * DT - 0.5 * TUNE.grav * DT * DT;
-    if (pred - q.gy > 0.13 && k.v > 9) { k.y = pred; leave(R, k); }
-    else { const vy = clamp((q.gy - oy) / DT, -14, 13); k.vy += (vy - k.vy) * 0.6; k.y = q.gy; }
-  } else if (k.y <= q.gy && k.vy <= 4) {
-    k.y = q.gy; k.ground = true; const a = k.air; k.air = 0; k.mode = 'road'; k.vy = 0;
+    // A second, free kart falls alongside: whenever the road drops away faster
+    // than it can fall, the free one is right and the wheels leave the ground.
+    k.by += k.bv * DT - 0.5 * TUNE.grav * DT * DT; k.bv -= TUNE.grav * DT;
+    if (k.by <= q.gy) { k.by = q.gy; k.bv = fl & F.WATER ? k.vy : k.gv; }
+    if (k.by - q.gy > 0.16 && k.v > 9) { k.vy = k.bv; k.y = Math.max(q.gy + 0.04, Math.min(k.by, oy + k.bv * DT)); leave(R, k, r, q); }
+    else { k.vy += ((fl & F.WATER ? clamp((q.gy - oy) / DT, -14, 13) : k.gv) - k.vy) * 0.6; k.y = q.gy; }
+  } else if (k.y <= q.gy && k.vy <= Math.max(4, k.gv + 1.5)) {
+    const down = k.gv - k.vy; k.y = k.by = q.gy; k.bv = k.gv; k.ground = true; const a = k.air; k.air = 0; k.mode = 'road'; k.vy = k.gv;
     if (k.trick) { boost(R, k, 0.85, 0.25, 'trick'); k.trick = 0; }
-    if (a > 0.3) emit(R, 'land', k, { a }); k.trickOk = 0; k.hop = 0;
+    if (a > 0.3) emit(R, 'land', k, { a, v: down }); k.trickOk = 0; k.hop = 0;
   } else if (k.y < q.gy) { k.y = q.gy; k.vy = Math.max(k.vy, 0); }
   if (k.ground && !k.rib && !(fl & (F.GAP | F.BRIDGE)) && Math.abs(k.d) < r.half[k.i] && k.v > 5) k.safeI = k.i;
 
@@ -308,12 +320,14 @@ function stepKart(R, k) {
     }
   }
 }
-function leave(R, k) {
+function leave(R, k, r, q) {
   k.ground = false; k.air = 0; k.hop = 0;
-  const r = R.T.ribs[k.rib], g = R.T.ramps.find((p) => p.rib === k.rib && Math.abs(k.i - p.i1) < 5 && k.d > p.d0 - 0.5 && k.d < p.d1 + 0.5 && R.lead >= p.lap);
-  if (k.vy > 1.6 || g) k.trickOk = 0.42;
+  // worth a trick if a third of a second from now there is air under you
+  const j = r.wrap(q.i + Math.round(k.v * 0.35 / r.ds)), big = k.v > 15 && k.y + k.vy * 0.35 - 1.47 - height(R.T, r, j, 0, k.d, R.lead) > 0.55;
+  const g = R.T.ramps.find((p) => p.rib === k.rib && Math.abs(k.i - p.i1) < 5 && k.d > p.d0 - 0.5 && k.d < p.d1 + 0.5 && R.lead >= p.lap);
+  if (big || g) k.trickOk = 0.42;
   if (g?.glide || (r.flags[k.i] & F.GLIDE)) { k.mode = 'glide'; k.vy = Math.max(k.vy, 5); emit(R, 'glide', k); }
-  if (g) emit(R, 'lip', k);
+  if (big || g) emit(R, 'lip', k);
 }
 function follow(R, k) { const p = project(R.T.main, k.x, k.z, k.mi, 16); k.mi = p[0]; k.d = p[2]; k.f = p[1]; k.i = p[0]; k.rib = 0; setS(R, k, progress(R.T, R.T.main, p[0], p[1])); }
 function setS(R, k, s) {

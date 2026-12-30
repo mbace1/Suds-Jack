@@ -21,7 +21,8 @@ Pitch: `PITCH.md`. Distance to the reference: `PARITY.md`. What shipped: `VERSIO
 | charge jump | hold DRIFT going straight | a jump that reaches rails and walls |
 | grind | land on a rail (pipe, girder, cable) | speed, bolts, a trick off the end |
 | wall ride | reach a chevron hoarding in the air | a lane nobody else is in |
-| trick | DRIFT as you leave a lip, rail or wall | turbo on landing |
+| fly | cross any crest or painted lip fast enough | air, bolts on the flight line, a trick |
+| trick | DRIFT at, or just after, a lip, crest, rail or wall | turbo on landing |
 | draft | sit in somebody's wake | a pull past them |
 | glide | big orange lips | tarp opens; steer the fall |
 | float | water | the kart wades; crests are ramps |
