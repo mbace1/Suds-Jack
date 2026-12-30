@@ -6,7 +6,7 @@
 import { PAL } from './palette.js?v=14';
 import { key } from './grid.js?v=9';
 import { magOf, roundsLeft } from './ammo.js?v=3';
-import { incomingArrivals, incomingThreats } from './combat.js?v=25';
+import { incomingArrivals, incomingThreats } from './combat.js?v=26';
 import { drawStandee, footprint } from './standee.js?v=3';
 import { mstCut } from './mstcut.js?v=3';
 import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND, FINE, sheetSrc } from './bodies.js?v=3';
@@ -1087,7 +1087,7 @@ export const sampleFor = layout => (SUPERSAMPLE = layout.place ? (fine() ? 5 : 4
 
 import { bridgeDue } from './floor.js?v=1';
 import { drawArm } from './arms.js?v=1';
-import { walkPath } from './stage.js?v=1';
+import { walkPath } from './stage.js?v=2';
 import { SIGN, setHeft, hush, region, tile, brackets, ring, ribbon, strike, coin, label, drawLabels } from './signs.js?v=1';
 
 // A phone held sideways shows the board at half the size, so its labels are bigger.

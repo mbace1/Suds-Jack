@@ -9,7 +9,8 @@ import { bridgeDue, brakeDue } from '../js/floor.js';
 import { PEOPLE, EXTRAS, KEEPSAKES, person, newRun, readCrew, withCrew, extrasOf, afterFight, keepsakeOffer } from '../js/people.js';
 import { decide, spot } from '../js/habits.js';
 import { ROLL } from '../js/abilities.js';
-import { hugs } from '../js/grid.js';
+import { hugs, climbs } from '../js/grid.js';
+import { walkPath, pathTiles } from '../js/stage.js';
 import { turn } from '../js/autoplay.js';
 
 const J = f => JSON.parse(fs.readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
@@ -154,6 +155,25 @@ ok('he cannot be put off his own train until he is hurt, and he pulls the brake'
     return C.endings(s, 'p0', b.uid, { x: 8, y: 1 }).some(w => s.hazards.get(key(w.end.x, w.end.y))?.drop); };
   assert.ok(!over(60)); assert.ok(over(16));
   const s = make('end-of-the-line'); s.round = 3; assert.equal(brakeDue(s), 0); s.units.find(u => u.defId === 'conductor').hp = 0; assert.equal(brakeDue(s), null);
+});
+
+// ── v63: five things a reviewer found in v62 ────────────────────────
+ok('a rival with an Uzi fires all of it, and the board said so', () => {
+  const s = set('rooftops', [['vex', 1, 2]], [[2, 2, 40]]); s.units[0].hp = s.units[0].maxHp = 60; s.units[0].dodge = 0; arm(s.units[1], 'uzi'); C.planAllIntents(s);
+  const plan = s.telegraph.get('e0'), told = plan.preview.filter(e => e.type === 'attack').length; assert.equal(told, 4);
+  assert.equal(C.incomingThreats(s).get('p0').sources.find(q => q.uid === 'e0').damage, plan.preview.filter(e => e.type === 'attack').reduce((t, e) => t + e.damage, 0) + plan.preview.filter(e => e.type === 'slam' && e.uid === 'p0').reduce((t, e) => t + e.damage, 0));
+  s.log.length = 0; s.roll = k => (/dodge|counter/.test(k) ? 1 : 0); C.endPlayerTurn(s); while (!C.stepEnemyPhase(s).done);
+  assert.equal(s.log.filter(e => e.type === 'attack' && e.attackerUid === 'e0').length, 4);
+});
+ok('nobody goes on swinging after a counter has put them down', () => {
+  const s = set('rooftops', [['vex', 2, 2], ['reed', 2, 5]], [[1, 2, 20], [3, 2, 20]]); s.units[0].hp = 1; s.units[0].momentum = 9; s.units[0].abilities = ['cleave'];
+  s.roll = k => (k === 'hit' && s.units[0].hp > 0 ? 0.999 : 0); const r = C.useAbility(s, 'p0', 'cleave', null, A); assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(s.units[0].hp, 0); assert.equal(s.log.filter(e => e.type === 'attack' && e.attackerUid === 'p0').length, 1);
+});
+ok('the route drawn is one they could walk: no thin air, no train wall', () => {
+  for (const e of NY) { const s = make(e); for (const u of s.units) for (const [k, t] of moveRange(s, u)) {
+    const path = walkPath(s, u.uid, u, t); assert.equal(pathTiles(path), t.cost, `${e.id} ${u.uid} to ${k}`);
+    for (let i = 1; i < path.length; i++) assert.ok(!s.hazards.get(key(path[i].x, path[i].y))?.drop && climbs(s, path[i - 1], path[i]), `${e.id} ${u.uid} to ${k}`); } }
 });
 
 // ── can it be won, and can it be lost ──────────────────────────────
