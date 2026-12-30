@@ -2,11 +2,11 @@
 // Ronnie starts as one thin line of melody. Every pill colour is an instrument, so the band is the pills you took.
 //   orange bass · yellow bells · green mallets · blue chords · purple lead
 // The last enemy plays Ronnie's tune backwards, and takes the band with the colours.
-import { actOf } from '../content/acts.js?v=18';
+import { actOf } from '../content/acts.js?v=19';
 export const HUES = { bass: 28, bell: 50, mallet: 125, chord: 205, lead: 266 };
 const SCALES = { dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 4, 5, 7, 8, 10], minor: [0, 2, 3, 5, 7, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], harmonic: [0, 2, 3, 5, 7, 8, 11], major: [0, 2, 4, 5, 7, 9, 11] };
 // Each path has its own key, so the way you choose is heard at once.
-export const KEYS = { green: ['dorian', 38], dust: ['phrygian', 40], stone: ['minor', 36], tide: ['dorian', 43], peak: ['lydian', 41], storm: ['harmonic', 37], under: ['phrygian', 35], wonder: ['lydian', 38], ride: ['major', 40], menu: ['dorian', 38] };
+export const KEYS = { green: ['dorian', 38], dust: ['phrygian', 40], stone: ['minor', 36], tide: ['dorian', 43], peak: ['lydian', 41], storm: ['harmonic', 37], under: ['phrygian', 35], glass: ['lydian', 42], bloom: ['major', 38], dusk: ['harmonic', 39], wonder: ['lydian', 38], ride: ['major', 40], menu: ['dorian', 38] };
 const TURNS = [[0, 5, 3, 4], [0, 3, 5, 6], [0, 6, 5, 4], [0, 2, 3, 6]], _ = null;
 export const THEME = [0, _, 2, _, 4, _, _, 3, 2, _, 0, _, -1, _, _, _, 0, _, 2, _, 4, _, _, 6, 7, _, _, 4, _, _, _, _];
 export const REVERSED = [...THEME].reverse();

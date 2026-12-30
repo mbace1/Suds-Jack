@@ -1,10 +1,10 @@
 // The space around the drawing: sky, glossy floor with paint and ripples, and the light pass.
 // Everything here is quiet at amp 0 and driven by the colours the player has taken.
 import * as THREE from 'three';
-import { shared, LAND } from './pen.js?v=18';
-import { Land } from '../core/land.js?v=18';
-import { lookOf } from './abstract.js?v=18';
-import { Nature, setLand } from './nature.js?v=18';
+import { shared, LAND } from './pen.js?v=19';
+import { Land } from '../core/land.js?v=19';
+import { lookOf } from './abstract.js?v=19';
+import { Nature, setLand } from './nature.js?v=19';
 const N = 6, PAINT_R = 34,  vecs = () => Array.from({ length: N }, () => new THREE.Vector3(1, 1, 1));
 export class Stage {
   constructor(renderer, scene, calm, few) {
@@ -60,7 +60,7 @@ export class Stage {
   palette(cols) { this.u.pn.value = cols.length; cols.forEach((c, i) => this.u.pal.value[i].fromArray(c)); }
   // Puts the right land under the room, or the slide above endless hills.
   setting(sim) {
-    const N = this.nature, u = this.u, ride = sim.ride, L = ride?.fly ? (this.sea ||= new Land('clouds', 77, 72)) : ride ? (this.under ||= new Land('meadow', 4242, 72)) : sim.land, big = ride || sim.here?.type === 'wonder'; this.land = L; setLand(L); u.kind.value = L.index; u.cover.value = L.cover; u.motes.value = ride ? 6 : L.motes; u.mood.value = ride?.fly ? 2 : L.kind === 'giant' ? 1 : 0; u.look.value = 0; u.form.value = big ? L.form : 6; const A = this.abs = lookOf(L, sim.here?.seed || L.seed || 1, big); u.ab.value.set(A.curl, A.pattern, A.sky, A.tint); u.bands.value = A.bands; u.grow.value = sim.here?.type === 'wonder' ? 0 : 999; if (big) u.R.value = 999; this.dawn = big ? 1 : 0;
+    const N = this.nature, u = this.u, ride = sim.ride, L = ride?.fly ? (this.sea ||= new Land('clouds', 77, 72)) : ride ? (this.under ||= new Land('meadow', 4242, 72)) : sim.land, big = ride || sim.here?.type === 'wonder'; this.land = L; setLand(L); u.kind.value = L.index; u.cover.value = L.cover; u.motes.value = ride ? 6 : L.motes; u.mood.value = ride?.fly ? 2 : L.kind === 'giant' ? 1 : 0; u.look.value = 0; u.form.value = big ? L.form : 6; const A = this.abs = lookOf(L, sim.here?.seed || L.seed || 1, big); u.ab.value.set(A.curl, A.pattern, A.sky, A.tint); u.bands.value = A.bands; u.grow.value = sim.here?.type === 'wonder' ? 0 : 999; if (big || sim.here?.type === 'climb') u.R.value = 999; this.dawn = big ? 1 : 0;
     const m = this.floor.material, solid = !L.flat; m.transparent = !solid; m.depthWrite = solid; m.blending = solid ? THREE.NormalBlending : THREE.AdditiveBlending; N.grass.visible = L.cover > 0; N.motes.visible = L.motes > 0 || !!ride; N.forms.visible = this.forms !== false && !ride; N.ride(ride); if (!ride) N.place(L, sim.here?.seed || L.seed || 1, big, this.abs.curl);
   }
   // Each room pill leaves the sky a new shape and the floor a new pattern.

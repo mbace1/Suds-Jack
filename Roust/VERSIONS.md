@@ -1,5 +1,12 @@
 # Roust — Version Log
 
+## v19 — 2026-12-30
+- The climb: every new world is above the last, and you go up to it over floating islands, up falling water and off springs, while the dark rises under you. Each climb is generated from pieces and a seed. Touch the dark and it throws you back up
+- Something made of great rings lives between the worlds and winds round you as you climb
+- Light stays when a run ends. In the first room of the next run it grows health, a first pill, ink, healing, the whole map, or one more life
+- Winning opens the next depth, up to ten: the same three worlds, new every time, each depth harder and worth more light
+- Three new paths open one by one as you win: GLASS, BLOOM and DUSK
+
 ## v18 — 2026-12-30
 - Mutations fight: a tail sweeps whoever is behind you, extra arms punch, horns gore in a dash, a ghost's dash chills, a big belly lands hard, a sliced body sheds shards when hit, extra eyes shoot backwards, longer legs jump higher
 - Still water: level ground can turn into a mirror that holds the sky, the suns, the islands and everyone standing on it

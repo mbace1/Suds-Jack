@@ -1,6 +1,6 @@
 // Ways to attack that use the land and the air. Each entry may answer:
 // move (where to walk), wind (every step while warning), fire (the moment it goes), strike (every step of the attack), threat (is it about to land?).
-import { lit, MOON } from './moon.js?v=18';
+import { lit, MOON } from './moon.js?v=19';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const spit = (s, e, x, y, z, vx, vz, o) => s.shots.push({ mine: false, x, y, z, vx, vy: 0, vz, r: 0.24, damage: o.damage, life: o.life, from: e, near: false, ...o });
 export const KINDS = {

@@ -9,6 +9,10 @@ export const PATHS = {
   tide: { act: 1, name: 'TIDE', hue: 200, lands: ['isles', 'sea', 'swell', 'terraces', 'hills'], boss: 'swell', foes: ['hopper', 'ray', 'spitter', 'moth', 'lobber'] },
   peak: { act: 2, name: 'PEAK', hue: 215, lands: ['isles', 'summit', 'spires', 'columns', 'canyon'], boss: 'summit', foes: ['warden', 'sniper', 'diver', 'moth', 'roller'] },
   storm: { act: 2, name: 'STORM', hue: 262, lands: ['spiral', 'swell', 'spires', 'summit', 'folds'], boss: 'spires', foes: ['hopper', 'ray', 'sniper', 'moth', 'spitter'] },
+  // These open one by one as you win.
+  glass: { act: 0, wins: 1, name: 'GLASS', hue: 178, lands: ['folds', 'steps', 'swell', 'spires', 'flat'], boss: 'spiral', foes: ['hopper', 'ray', 'runner'] },
+  bloom: { act: 1, wins: 2, name: 'BLOOM', hue: 318, lands: ['hills', 'spiral', 'terraces', 'isles', 'dunes'], boss: 'terraces', foes: ['moth', 'hopper', 'roller', 'warden', 'spitter'] },
+  dusk: { act: 2, wins: 3, name: 'DUSK', hue: 285, lands: ['ribs', 'dunes', 'columns', 'spiral', 'summit'], boss: 'steps', foes: ['diver', 'sniper', 'ray', 'warden', 'lobber'] },
   // Only offered to those who found the hidden room.
   under: { act: -1, name: 'UNDER', hue: 58, lands: ['steps', 'spiral', 'isles', 'ribs', 'folds'], boss: 'ribs', foes: ['runner', 'hopper', 'warden', 'lobber', 'diver', 'roller', 'sniper', 'moth', 'ray'] },
 };
@@ -24,8 +28,9 @@ export const COSTS = {
 };
 const pick = (r, list) => list[Math.floor(r() * list.length) % list.length];
 // The ways on from floor n - 1 to floor n.
-export function makeExits(r, n, secret) {
-  const act = actOf(n), here = Object.keys(PATHS).filter(k => PATHS[k].act === act).sort(() => r() - 0.5), gains = Object.keys(GAINS), rides = ['slide', 'clouds'].sort(() => r() - 0.5), one = (path, i) => { const gain = gains.splice(Math.floor(r() * gains.length), 1)[0], cost = pick(r, Object.keys(COSTS).filter(c => !(gain === 'trade' && c === 'dear'))); return { path, gain, cost, ride: r() < 0.6 ? rides[i % 2] : null }; };
-  const out = here.map(one); if (secret) out.push({ ...one('under', 0), gain: 'feast', ride: null }); return out;
+export const pathsOf = (act, wins = 0) => Object.keys(PATHS).filter(k => PATHS[k].act === act && !(PATHS[k].wins > wins));
+export function makeExits(r, n, secret, wins = 0) {
+  const act = actOf(n), up = n > 1 && (n - 1) % PER_ACT === 0, own = pathsOf(act, wins).map(k => [r(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]), here = own.slice(0, 2), gains = Object.keys(GAINS), rides = ['slide', 'clouds'].sort(() => r() - 0.5), one = (path, i) => { const gain = gains.splice(Math.floor(r() * gains.length), 1)[0], cost = pick(r, Object.keys(COSTS).filter(c => !(gain === 'trade' && c === 'dear'))); const ride = r() < 0.6 ? rides[i % 2] : null; return { path, gain, cost, ride: up ? 'climb' : ride }; }; // a new world is always above you
+  const out = here.map(one); if (secret) out.push({ ...one('under', 0), gain: 'feast', ride: up ? 'climb' : null }); return out;
 }
 export const exitWords = q => q.home ? [] : [GAINS[q.gain].word, COSTS[q.cost].word];

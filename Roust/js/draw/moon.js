@@ -1,6 +1,6 @@
 // Moonbeams, all made of upright lines. The land inside one is lit by the same number the rules use.
 import * as THREE from 'three';
-import { WHITE, hueTones } from './pen.js?v=18';
+import { WHITE, hueTones } from './pen.js?v=19';
 const C = Math.cos, S = Math.sin; export const BEAMS = 4;
 export class Moons {
   constructor(root, U, common) {

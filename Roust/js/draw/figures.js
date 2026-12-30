@@ -1,9 +1,9 @@
 // Ronnie, the enemies and the room, all drawn with the same pen.
-import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=18';
-import { PIPE } from '../core/ride.js?v=18';
-import { PATHS } from '../content/acts.js?v=18';
-import { drawBird, hatShape, drawGearItem, drawEgg, SEAT } from './bird.js?v=18';
-import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=18';
+import { WHITE, DANGER, DIM, BLACK, PAINTS, hash, hueTones } from './pen.js?v=19';
+import { PIPE } from '../core/ride.js?v=19';
+import { PATHS } from '../content/acts.js?v=19';
+import { drawBird, hatShape, drawGearItem, drawEgg, SEAT } from './bird.js?v=19';
+import { CHAMPIONS, FAMILIES } from '../content/effects.js?v=19';
 const S = Math.sin, C = Math.cos, mix = (a, b, t) => a + (b - a) * t, mixc = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], scale = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 // Local frame: x right, y up, z forward. lean tips forward, roll tips sideways.
 export function frame(o, yaw, { lean = 0, roll = 0, sq = 1, y = 0 } = {}) { const fx = -S(yaw), fz = -C(yaw), rx = C(yaw), rz = -S(yaw); return (x, h, f) => { h *= sq; const F = f + h * lean, R = x / Math.sqrt(sq) + h * roll; return [o.x + rx * R + fx * F, o.y + y + h * C(Math.min(1.2, Math.abs(lean) * 0.6)), o.z + rz * R + fz * F]; }; }
@@ -98,7 +98,9 @@ export function drawGates(pen, sim, t) {
 export function drawPills(pen, sim, t, yaw = 0) {
   const R0 = [C(yaw), 0, -S(yaw)];
   for (const q of sim.pills) {
-    if (q.price) { const poor = sim.ink < q.price, w = (u, v) => [q.x + R0[0] * u, 0.42 + v, q.z + R0[2] * u]; for (let i = 0; i < q.price; i++) { const x = (i - (q.price - 1) / 2) * 0.19; pen.stroke(w(x, 0), w(x, 0.02), 0.11, poor ? DIM : WHITE); } } // the price is counted in drops
+    if (q.price) { const poor = (q.keep ? sim.home.light : sim.ink) < q.price, w = (u, v) => [q.x + R0[0] * u, 0.42 + v, q.z + R0[2] * u]; for (let i = 0; i < q.price; i++) { const x = (i - (q.price - 1) / 2) * 0.19; pen.stroke(w(x, 0), w(x, 0.02), 0.11, poor ? DIM : WHITE); } } // the price is counted in drops
+    if (q.keep) { const c = hueTones(q.hue), got = sim.home.have[q.keep] || 0, H = 1.2 + got * 0.25, w = i => [q.x + S(t * 1.1 + i * 2) * 0.07 * i, 0.55 + i * H / 3, q.z + C(t * 0.9 + i * 2) * 0.07 * i]; for (let i = 0; i < 3; i++) pen.stroke(w(i), w(i + 1), 0.07, WHITE); const T = w(3), n = 5 + got, r = 0.6 + got * 0.07; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + t * 0.4, b = a + 3 / n, P = [T[0] + C(a) * r, T[1] + 0.22, T[2] + S(a) * r], Q = [T[0] + C(b) * r * 0.45, T[1] + 0.1, T[2] + S(b) * r * 0.45]; pen.tri(T, P, Q, c[i % 3]); pen.stroke(T, P, 0.04, WHITE); pen.stroke([T[0], T[1] + 0.1, T[2]], [T[0], T[1] + 0.45, T[2]], 0.05, c[0]); } continue; } // what you keep is a plant, taller each time
+    if (q.stone) { const k = 0.42, P = [0, 1, 2, 3, 4].map(i => [q.x + C(i * 1.257 + 0.3) * k, q.z + S(i * 1.257 + 0.3) * k]); for (let i = 0; i < 5; i++) { const j = (i + 1) % 5, hi = 1.7 + S(i * 2.1) * 0.14, hj = 1.7 + S(j * 2.1) * 0.14; pen.quad([P[i][0], 0, P[i][1]], [P[j][0], 0, P[j][1]], [P[j][0], hj, P[j][1]], [P[i][0], hi, P[i][1]], BLACK); pen.stroke([P[i][0], 0, P[i][1]], [P[i][0], hi, P[i][1]], 0.05, WHITE); pen.stroke([P[i][0], hi, P[i][1]], [P[j][0], hj, P[j][1]], 0.05, WHITE); } for (let i = 0; i < sim.home.open; i++) { const y = 2.1 + i * 0.2, on = i < sim.depth; for (let j = 0; j < 14; j++) { const r = 0.3 + (on ? 0.04 * S(t * 3 + i) : 0), f = u => [q.x + C(u * 0.4488) * r, y, q.z + S(u * 0.4488) * r]; pen.stroke(f(j), f(j + 1), on ? 0.07 : 0.03, on ? WHITE : DIM); } } continue; } // one ring for every depth
     if (q.dice) { const a = t * 0.8, y = 1.05 + S(t * 2) * 0.08, k = 0.34, P = [[-k, -k], [k, -k], [k, k], [-k, k]].map(([u, v]) => [q.x + C(a) * u - S(a) * v, q.z + S(a) * u + C(a) * v]), lo = P.map(v => [v[0], y - k, v[1]]), hi = P.map(v => [v[0], y + k, v[1]]), c = hueTones(46); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; pen.quad(lo[i], lo[j], hi[j], hi[i], BLACK); pen.stroke(lo[i], hi[i], 0.05, WHITE); const m = (u, v) => lo[i].map((o, n) => mix(mix(o, lo[j][n], u), mix(hi[i][n], hi[j][n], u), v)), n = 1 + i; for (let s = 0; s < n; s++) { const d = m(n === 1 ? 0.5 : 0.27 + (s % 2) * 0.46, n < 3 ? 0.27 + s * 0.46 : 0.27 + (s >> 1) * 0.46); pen.stroke(d, [d[0], d[1] + 0.02, d[2]], 0.13, c[0]); } } pen.quad(...hi, BLACK); pen.line(hi, 0.05, WHITE, 0, true); pen.line(lo, 0.05, WHITE, 0, true); continue; }
     if (q.gear) { drawGearItem(pen, q, t, R0); continue; }
     if (q.heal) { const y = 1.1 + S(t * 2.2 + q.x) * 0.1, k = 0.42, h = (u, v) => [q.x + R0[0] * u, y + v, q.z + R0[2] * u]; pen.stroke(h(-k, 0), h(k, 0), 0.24, WHITE); pen.stroke(h(0, -k), h(0, k), 0.24, WHITE); continue; }

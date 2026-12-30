@@ -25,14 +25,14 @@ export const inFall = (f, x, z, extra = 0) => f.rest <= 0 && Math.hypot(x - f.x,
 export function stepLoft(sim, dt) {
   const { isles, falls } = sim.room, p = sim.p; if (!isles) return; const on = p.ground ? sim.isleAt(p.x, p.z, p.y) : null, amp = sim.m.piston ? 0.9 : 0.12;
   for (const q of isles) {
-    if (q === on) { q.t += dt; q.away = 0; if (q.t > LOFT.hold) q.sunk = Math.min(Math.max(0, q.h0 - LOFT.low), q.sunk + LOFT.sink * dt); if (q.drop && sim.map) { q.drop = false; const all = isles.every(o => !o.drop); if (all) sim.pay(2); sim.emit('glint', { x: q.x, y: p.y, z: q.z, all }); } }
+    if (q === on) { q.t += dt; q.away = 0; if (q.t > LOFT.hold) q.sunk = Math.min(Math.max(0, q.h0 - LOFT.low), q.sunk + LOFT.sink * dt); if (q.drop && sim.map) { q.drop = false; const all = isles.every(o => !o.drop); if (sim.room.climb) { if (++sim.here.got % 3 === 0) sim.pay(1); } else if (all) sim.pay(2); sim.emit('glint', { x: q.x, y: p.y, z: q.z, all }); } }
     else { q.away += dt; if (q.away > 0.5) { q.t = 0; q.sunk = Math.max(0, q.sunk - LOFT.back * dt); } }
-    let up = 0; if (q.kind !== 'still' && q.kind !== 'spring') { const X = q.x, Z = q.z; if (q.kind === 'drift') { const s = Math.sin(sim.time * 0.7 + q.ph) * LOFT.sway; q.x = q.x0 + Math.cos(q.way) * s; q.z = q.z0 + Math.sin(q.way) * s; } else { const a = q.a0 + sim.time * LOFT.turn; q.x = q.cx + Math.cos(a) * q.W; q.z = q.cz + Math.sin(a) * q.W; up = 0.9 + 0.9 * Math.sin(a); } if (q === on) { p.x += q.x - X; p.z += q.z - Z; } }
+    let up = 0; if (q.kind !== 'still' && q.kind !== 'spring') { const X = q.x, Z = q.z; if (q.kind === 'drift') { const s = Math.sin(sim.time * 0.7 + q.ph) * (q.sway || LOFT.sway); q.x = q.x0 + Math.cos(q.way) * s; q.z = q.z0 + Math.sin(q.way) * s; } else { const a = q.a0 + sim.time * LOFT.turn; q.x = q.cx + Math.cos(a) * q.W; q.z = q.cz + Math.sin(a) * q.W; up = 0.9 + 0.9 * Math.sin(a); } if (q === on) { p.x += q.x - X; p.z += q.z - Z; } }
     q.y = q.y0 - q.sunk + up + Math.sin(sim.time * 0.8 + q.ph) * amp; if (q === on && q.kind === 'spring' && q.t > 0.06 && p.dash <= 0) { p.vy = LOFT.spring; p.ground = false; p.y += 0.05; p.coyote = 0; p.airJump = sim.flaps; q.t = 0; q.hit = sim.time; sim.emit('pad', { x: q.x, y: p.y, z: q.z }); }
   }
   const G = sim.ground(p.x, p.z); for (const f of falls) {
     if (f.rest > 0) { f.rest -= dt; f.wet = clamp(1 - f.rest / LOFT.dry, 0, 1); continue; }
-    if (!p.ground && p.dash <= 0 && inFall(f, p.x, p.z, 0.15) && p.y + G < f.top) { if (!f.held) { f.held = true; sim.emit('lift', { x: f.x, y: p.y, z: f.z }); } p.vy = Math.min(LOFT.rise, p.vy + LOFT.push * dt); p.airJump = sim.flaps; f.wet -= dt / LOFT.wet; } else f.held = false;
+    if (!p.ground && p.dash <= 0 && inFall(f, p.x, p.z, 0.15) && p.y + G < f.top && p.y + G > (f.base ?? -1e9) - 1) { if (!f.held) { f.held = true; sim.emit('lift', { x: f.x, y: p.y, z: f.z }); } p.vy = Math.min(LOFT.rise, p.vy + LOFT.push * dt); p.airJump = sim.flaps; f.wet -= dt / LOFT.wet; } else f.held = false;
     if (f.wet <= 0) { f.rest = LOFT.dry; f.held = false; sim.emit('dry', { x: f.x, y: 0, z: f.z }); }
   }
 }

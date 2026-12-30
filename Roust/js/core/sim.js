@@ -1,23 +1,25 @@
 // The rules of the room. No three.js, no DOM: tests drive this through the same
 // intent object the keyboard, pad and touch controls fill in.
-import { WEAPONS } from '../content/weapons.js?v=18';
-import { VERSIONS } from '../content/versions.js?v=18';
-import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=18';
-import { MAX_LEVEL } from '../content/parts.js?v=18';
-import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=18';
-import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=18';
-import { Land, FLAT, PLACES } from './land.js?v=18';
-import { KINDS } from './foes.js?v=18';
-import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=18';
-import { Ride } from './ride.js?v=18';
-import { Flight } from './flight.js?v=18';
-import { makeGear, wear } from '../content/gear.js?v=18';
-import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=18';
-import { stepBody, landBody, hurtBody } from './body.js?v=18';
-import { morphOf } from './morph.js?v=18';
-import { makeMoons, stepMoon } from './moon.js?v=18';
-import { TIDE, hasTide, makeTide, tideAt, stepTide, stepWake } from './tide.js?v=18';
-import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=18';
+import { WEAPONS } from '../content/weapons.js?v=19';
+import { VERSIONS } from '../content/versions.js?v=19';
+import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=19';
+import { MAX_LEVEL } from '../content/parts.js?v=19';
+import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=19';
+import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=19';
+import { Land, FLAT, PLACES } from './land.js?v=19';
+import { KINDS } from './foes.js?v=19';
+import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits, pathsOf } from '../content/acts.js?v=19';
+import { Ride } from './ride.js?v=19';
+import { Flight } from './flight.js?v=19';
+import { makeGear, wear } from '../content/gear.js?v=19';
+import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=19';
+import { makeClimb, stepClimb } from './climb.js?v=19';
+import { KEEPS, freshHome, has, worth, costOf, forSale, buy, deepen, twistOf } from './keep.js?v=19';
+import { stepBody, landBody, hurtBody } from './body.js?v=19';
+import { morphOf } from './morph.js?v=19';
+import { makeMoons, stepMoon } from './moon.js?v=19';
+import { TIDE, hasTide, makeTide, tideAt, stepTide, stepWake } from './tide.js?v=19';
+import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=19';
 
 // Movement carried over from SKLTR, where it was already tuned.
 export const MOVE = { speed: 8.8, sprint: 1.45, accel: 30, airAccel: 7, dashSpeed: 35, dashTime: 0.22, dashCD: 0.8,
@@ -44,7 +46,8 @@ function segPoint(ax, ay, az, bx, by, bz, x, y, z) {
 export const emptyIntent = () => ({ mx: 0, mz: 0, yaw: 0, pitch: 0, sprint: false, fire: false, guard: false, dash: false, jump: false, melee: false, swap: 0, assist: 0.985, autoFire: false });
 
 export class Sim {
-  constructor(versionId = 'simple', { seed = 7, waves = WAVES, endless = false, map = false } = {}) {
+  constructor(versionId = 'simple', { seed = 7, waves = WAVES, endless = false, map = false, home = null } = {}) {
+    this.home = home || freshHome(); this.depth = map ? this.home.depth : 1; this.lives = map ? has(this.home, 'again') : 0;
     endless ||= map;
     this.seed = seed; this.endless = endless; this.m = baseMods(); this.taken = []; this.log = []; this.gear = {}; this.bird = null; this.egg = null; this.forms = []; this.pals = []; this.bombs = []; this.body = { ...BODY }; this.room = { radius: ROOM.radius, blocks: ROOM.blocks.map((b, i) => ({ ...b, h0: b.h, ph: i })), pads: [] }; this.roomKey = 0; this.beam = 0; this.beamOn = 0; this.offers = 0; this.spawned = 0; this.fxRand = rng(seed * 17 + 3);
     this.version = VERSIONS.find(v => v.id === versionId); this.waves = waves; this.rand = rng(seed);
@@ -53,7 +56,7 @@ export class Sim {
       dash: 0, dashX: 0, dashZ: 0, dashCD: 0, iframe: 0, tagged: new Set(), fireT: 0, faceHold: 0, swing: null, chain: 0, chainT: 0, swingBuf: 0,
       guard: false, guardT: 0, hurtT: 0, weapon: 0, colour: 0, parts: {}, tints: {}, growths: [], spare: 0, spareT: 0, ward: 0, wardT: 0, inkT: 0, target: null, stride: 0 };
     this.stats = { version: versionId, time: 0, moving: 0, dashes: 0, dashDodges: 0, gunKills: 0, pillKills: 0, bodyKills: 0, meleeKills: 0, finishes: 0, hits: 0, hitsWhileSwinging: 0, parries: 0, flurries: 0, nearMisses: 0, waves: 0, won: false, pills: [], weaponTime: {}, rooms: 0, floor: 0, bosses: 0, hurtBy: {}, healed: 0, earned: 0, spent: 0, paths: [] };
-    this.map = map; this.ink = 0; this.exits = []; this.soft = 1; if (map) this.newFloor(1);
+    this.map = map; this.ink = map ? worth(this.home, 'purse') : 0; if (map && has(this.home, 'heart')) { this.fit(); this.p.hp = this.p.maxHp; } this.exits = []; this.soft = 1; if (map) this.newFloor(1);
   }
   get weapon() { return WEAPONS[this.version.weapons[this.p.weapon]]; }
   get weaponId() { return this.version.weapons[this.p.weapon]; }
@@ -141,8 +144,19 @@ export class Sim {
   get gates() { return [0, 1, 2, 3].map(i => this.gate(i)).filter(Boolean); }
   // `way` is the exit that was taken: a path, what it gives and what it asks.
   newFloor(n, way = null) {
-    const r = rng(this.seed * 53 + n * 11), act = actOf(n), own = Object.keys(PATHS).filter(k => PATHS[k].act === act); way ||= { path: own[Math.floor(r() * own.length)] }; this.floor = makeFloor(rng(this.seed * 101 + n * 7), n); const F = this.floor; F.path = way.path; F.way = way; F.last = n === FLOORS && !this.stats.won; F.mul = baseFloor(); if (way.gain) GAINS[way.gain].do(F.mul); if (way.cost) COSTS[way.cost].do(F.mul); this.stats.paths.push(way.path);
-    this.stats.floor = n; this.exits = []; const p = this.p; p.vx = p.vz = 0; this.enter(this.floor.rooms[0], null); if (F.mul.gifts.length) { this.pills = this.here.items = this.lay(F.mul.gifts, 0, -4); } this.rest(true); const g = this.gates.find(q => !q.hidden), yaw = yawOf(g.x, g.z); p.yaw = p.face = yaw; if (n === 1 && !this.bird) { const f = dirOf(yaw); this.egg = { x: f.x * 5, z: f.z * 5, room: this.here }; } this.emit('floor', { n, yaw }); }
+    const r = rng(this.seed * 53 + n * 11), act = actOf(n), own = pathsOf(act, this.home.wins); way ||= { path: own[Math.floor(r() * own.length)] }; this.floor = makeFloor(rng(this.seed * 101 + n * 7), n); const F = this.floor; F.path = way.path; F.way = way; F.last = n === FLOORS && !this.stats.won; F.mul = deepen(baseFloor(), this.depth); if (way.gain) GAINS[way.gain].do(F.mul); if (way.cost) COSTS[way.cost].do(F.mul); this.stats.paths.push(way.path);
+    this.stats.floor = n; this.exits = []; const p = this.p; p.vx = p.vz = 0; this.enter(this.floor.rooms[0], null); if (F.mul.gifts.length) { this.pills = this.here.items = this.lay(F.mul.gifts, 0, -4); } this.rest(true); const g = this.gates.find(q => !q.hidden), yaw = yawOf(g.x, g.z); p.yaw = p.face = yaw; if (n === 1 && !this.bird) { const f = dirOf(yaw); this.egg = { x: f.x * 5, z: f.z * 5, room: this.here }; } if (n === 1) this.welcome(); if (has(this.home, 'eye')) for (const q of this.floor.rooms) if (q.type !== 'secret') q.known = true; this.emit('floor', { n, yaw }); }
+  // The first room is where what you kept is waiting: things to grow for good, a stone that sets the depth, a first pill.
+  welcome() {
+    const h = this.home, p = this.p, put = (a, d) => ({ x: -Math.sin(p.yaw + a) * d, z: -Math.cos(p.yaw + a) * d }), base = { scopes: [], effects: [], hue2: 46, seed: 1, cold: false }; let out = []; const n = worth(h, 'gift'); if (n) out = this.lay(['hero', 'gun', 'all'].slice(0, n), ...Object.values(put(0, 4.2)));
+    if (h.runs) forSale(h).slice(0, 3).forEach((k, i) => out.push({ ...base, keep: k, name: k, scope: 'keep', hue: KEEPS[k].hue, price: costOf(h, k), ...put(1.0 + i * 0.5, 5.4) })); if (h.open > 1) out.push({ ...base, stone: true, name: 'Depth', scope: 'stone', hue: 0, ...put(-1.1, 5.4) }); this.pills = this.here.items = out; this.pillWait = 0.7;
+    for (const q of out) this.pushOut(q, 1, 0);
+  }
+  // Up into the next world. `way` is the exit taken; the land below and the pieces above come from its seed.
+  startClimb(way = null) {
+    const n = this.floor.n + 1, r = rng(this.floor.seed * 7 + 19), P = PATHS[way?.path] || PATHS[this.floor.path], hard = clamp((actOf(n) - 1) * 0.4 + (this.depth - 1) * 0.12, 0, 1), kind = P.lands[Math.floor(r() * P.lands.length)], c = makeClimb(r, { kind: kind === 'sea' ? 'isles' : kind, seed: this.floor.seed + 31, hard }), p = this.p;
+    this.here = { type: 'climb', cleared: true, seen: true, items: [], seed: this.floor.seed, arena: c.arena, way, top: c.top, order: c.order, hard, t: 0, best: 0, dark: -4, got: 0, falls: 0, door: 0, last: null, height: c.height, hue: P.hue }; this.room = c.arena; this.roomKey++; for (const k of ['shots', 'pills', 'exits', 'bombs', 'trail', 'wakes', 'enemies']) this[k] = []; Object.assign(p, { x: c.start.x, z: c.start.z, y: 0, vx: 0, vz: 0, vy: 0, dash: 0, swing: null, guard: false, ground: true }); this.here.best = this.ground(p.x, p.z); this.here.dark = this.here.best - 6; p.yaw = p.face = yawOf(c.arena.isles[0].x - p.x, c.arena.isles[0].z - p.z); this.pals.forEach(q => { q.x = p.x; q.z = p.z; }); this.stats.climbs = (this.stats.climbs || 0) + 1; this.emit('climb', { yaw: p.yaw });
+  }
   enter(room, from) {
     if (this.here) this.here.items = this.pills; this.here = room; const first = !room.seen; room.seen = true; this.shots = []; this.trail = []; this.wakes = []; this.bombs = []; this.exits = room.exits || []; this.beamOn = 0;
     const m = this.m, p = this.p;
@@ -176,7 +190,7 @@ export class Sim {
     if (!w.door && w.blooms.every(b => b.on)) { const f = dirOf(p.yaw); w.door = { x: p.x * 0.85 + f.x * 7, z: p.z * 0.85 + f.z * 7, t: 1 }; this.pushOut(w.door, 2.5, 0); }
     if (w.door) { w.door.t -= 1 / 120; if (w.door.t <= 0 && Math.hypot(w.door.x - p.x, w.door.z - p.z) < 1.5) { if (w.home) { this.state = 'won'; this.stats.won = true; this.emit('won'); return; } p.hp = Math.min(p.maxHp, p.hp + 30); this.pay(5); this.enter(w.back, null); p.x = w.from.x; p.z = w.from.z; this.pushOut(p, this.body.r, 0); this.pills = this.lay(['all']); this.here.items = this.pills; this.emit('ink'); } }
   }
-  startRide(kind = ['slide', 'clouds'][(this.stats.rides || 0) % 2], way = null) { this.way = way; this.ride = new (kind === 'clouds' ? Flight : Ride)(rng(this.floor.seed + 31)); this.shots = []; this.pills = []; this.exits = []; this.bombs = []; this.trail = []; this.p.dash = 0; this.p.swing = null; this.p.guard = false; this.roomKey++; this.stats.rides = (this.stats.rides || 0) + 1; this.emit('ride', { yaw: this.ride.at(4).yaw }); }
+  startRide(kind = ['slide', 'clouds'][(this.stats.rides || 0) % 2], way = null) { if (kind === 'climb') return this.startClimb(way); this.way = way; this.ride = new (kind === 'clouds' ? Flight : Ride)(rng(this.floor.seed + 31)); this.shots = []; this.pills = []; this.exits = []; this.bombs = []; this.trail = []; this.p.dash = 0; this.p.swing = null; this.p.guard = false; this.roomKey++; this.stats.rides = (this.stats.rides || 0) + 1; this.emit('ride', { yaw: this.ride.at(4).yaw }); }
   stepRide(dt, it) {
     const R = this.ride, p = this.p, done = R.step(dt, it, (t, e) => this.emit(t === 'dash' ? 'swoosh' : t, e)), q = R.on(R.s, R.u, R.y), g = R.at(R.s); [p.x, p.y, p.z] = q; p.face = p.yaw = g.yaw - R.v * 0.35; p.vx = p.vz = 0; p.ground = !R.fly && R.y <= 0; p.stride = 0; p.target = null;
     if (done) { this.pay(Math.floor(R.got / 8)); this.ride = null; this.newFloor(this.floor.n + 1, this.way); }
@@ -196,7 +210,7 @@ export class Sim {
       return { ...(scope === 'heal' ? { name: 'Health', heal: 30, scope, scopes: [], effects: [], hue: 0, hue2: 0, seed: 1 } : makePill(r, this.m, p.parts, scope, this.taken.length)), ...o }; });
   }
   stepMap(dt) {
-    const R = this.here, p = this.p; if (R.type === 'wonder') return this.stepWonder(); if (R.bloom && Math.hypot(R.bloom.x - p.x, R.bloom.z - p.z) < 1.2) return this.enterWonder();
+    const R = this.here, p = this.p; if (R.type === 'climb') { if (stepClimb(this, dt)) { this.mend(15); this.newFloor(this.floor.n + 1, R.way); } return; } if (R.type === 'wonder') return this.stepWonder(); if (R.bloom && Math.hypot(R.bloom.x - p.x, R.bloom.z - p.z) < 1.2) return this.enterWonder();
     if (!R.cleared) { if (this.enemies.length > (R.waves > 0 && R.type === 'fight' ? 1 : 0)) return; // the next wave does not wait for the last straggler
       this.waveT -= dt; if (this.waveT > 0) return;
       if (R.waves > 0) { R.waves--; this.waveT = 0.7; if (R.type === 'boss') { this.wave++; const far = p.x * p.x + p.z * p.z < 9 ? -8 : 0; const e = this.spawn(this.floor.last ? 'other' : 'boss', 0, far); e.name = this.floor.last ? e.d.name : bossName(this.floor.seed); this.emit('boss', { name: e.name }); } else { this.wave++; this.spawnList(makeWave(this.fxRand, this.heat * GROW.crowd, PATHS[this.floor.path].foes)); } } else this.clearRoom(); return; }
@@ -210,7 +224,7 @@ export class Sim {
     const R = this.here, boss = R.type === 'boss'; R.cleared = true; this.rest(boss); this.pay(boss ? 6 : this.stats.hits === this.hitsAt ? 2 : 1); this.shots = this.shots.filter(s => s.mine); this.emit('clear', { boss });
     if (!boss && this.stats.hits === this.hitsAt && (!this.stats.seeds || rng(R.seed + 21)() < 0.3)) { this.stats.seeds = (this.stats.seeds || 0) + 1; const f = dirOf(this.p.yaw), o = { x: this.p.x * 0.5 - f.x * 5, z: this.p.z * 0.5 - f.z * 5 }; this.pushOut(o, 1.5, 0); R.bloom = o; this.emit('seed', { ...o, y: 0 }); }
     if (boss && this.floor.last) { this.stats.bosses++; this.pills = []; this.exits = R.exits = [{ home: true, x: 0, z: 0, t: 2.5 }]; return; }
-    if (boss) { this.stats.bosses++; this.pills = this.lay(['all', this.p.maxHp > 80 ? 'deal' : 'gun', 'hero']); this.pillWait = 0.7; const p = this.p, f = dirOf(p.yaw), ways = makeExits(rng(this.floor.seed + 41), this.floor.n + 1, this.floor.rooms.some(q => q.found)), l = Math.hypot(p.x, p.z), k = l > 9 ? 9 / l : 1; this.exits = R.exits = ways.map((q, i) => { const s = (i - (ways.length - 1) / 2) * 5.2, o = { ...q, x: p.x * k - f.x * 7 + Math.cos(p.yaw) * s, z: p.z * k - f.z * 7 - Math.sin(p.yaw) * s, t: 1.2, face: p.yaw }; const l = Math.hypot(o.x, o.z), m = this.room.radius - 1.6; if (l > m) { o.x *= m / l; o.z *= m / l; } return o; }); this.openWays(this.exits); }
+    if (boss) { this.stats.bosses++; this.pills = this.lay(['all', this.p.maxHp > 80 ? 'deal' : 'gun', 'hero']); this.pillWait = 0.7; const p = this.p, f = dirOf(p.yaw), ways = makeExits(rng(this.floor.seed + 41), this.floor.n + 1, this.floor.rooms.some(q => q.found), this.home.wins), l = Math.hypot(p.x, p.z), k = l > 9 ? 9 / l : 1; this.exits = R.exits = ways.map((q, i) => { const s = (i - (ways.length - 1) / 2) * 5.2, o = { ...q, x: p.x * k - f.x * 7 + Math.cos(p.yaw) * s, z: p.z * k - f.z * 7 - Math.sin(p.yaw) * s, t: 1.2, face: p.yaw }; const l = Math.hypot(o.x, o.z), m = this.room.radius - 1.6; if (l > m) { o.x *= m / l; o.z *= m / l; } return o; }); this.openWays(this.exits); }
     else if (R.reward === 'pill') { const bag = ['hero', 'gun', 'foe', 'room'], r = this.offerRand, a = bag.splice(Math.floor(r() * 2), 1)[0], b = r() < 0.2 ? 'all' : bag[Math.floor(r() * 3)]; this.pills = this.lay([a, b]); this.pillWait = 0.7; }
     else if (R.reward === 'gear') { this.pills = this.lay(['gear']); this.pillWait = 0.4; }
     else if (R.reward === 'heal') { this.pills = this.lay(['heal']); this.pillWait = 0.4; } else { this.pay(3); this.emit('ink'); }
@@ -231,10 +245,13 @@ export class Sim {
   stepPills(dt) {
     const p = this.p; this.pillT -= dt; this.pillWait -= dt; const got = this.pillWait <= 0 && this.pills.find(q => Math.hypot(q.x - p.x, q.z - p.z) < 1.2 && p.y < 1.6 && !q.cold); for (const q of this.pills) if (q.cold && Math.hypot(q.x - p.x, q.z - p.z) > 1.9) q.cold = false;
     if (this.map) { // a room keeps what you leave; a shop sells one thing at a time
-      if (!got) { this.short = null; return; } if (got.price) { if (this.ink < got.price) { if (this.short !== got) { this.short = got; this.emit('short'); } return; } this.ink -= got.price; this.stats.spent += got.price; }
+      if (!got) { this.short = null; return; }
+      if (got.stone) { const h = this.home; h.depth = this.depth = h.depth % h.open + 1; got.cold = true; this.floor.mul = deepen(baseFloor(), this.depth); this.emit('depth', { n: this.depth, word: twistOf(this.depth)?.word || '', x: got.x, y: 0, z: got.z }); return; }
+      if (got.keep) { if (!buy(this.home, got.keep)) { if (this.short !== got) { this.short = got; this.emit('short'); } return; } const k = got.keep, h = this.home; if (k === 'heart') { this.fit(); this.p.hp = this.p.maxHp; } if (k === 'purse') this.pay(KEEPS.purse.per); if (k === 'again') this.lives = 1; if (k === 'eye') for (const q of this.floor.rooms) if (q.type !== 'secret') q.known = true; this.emit('keep', { k, hue: got.hue, x: got.x, y: 0, z: got.z }); const left = has(h, k) < KEEPS[k].n; if (left) { got.price = costOf(h, k); got.cold = true; } else this.pills = this.pills.filter(q => q !== got); this.here.items = this.pills; return; }
+      if (got.price) { if (this.ink < got.price) { if (this.short !== got) { this.short = got; this.emit('short'); } return; } this.ink -= got.price; this.stats.spent += got.price; }
       if (got.dice) { this.emit('roll', { x: p.x, y: p.y, z: p.z }); this.stock(got.rolls + 1); this.pillWait = 0.5; return; }
       if (got.gear) { const old = this.equip(got); this.pills = this.pills.filter(q => q !== got); if (old) this.pills.push(old); this.here.items = this.pills; return; }
-      if (got.heal) { this.mend(got.heal); this.emit('heal', { x: p.x, y: p.y, z: p.z }); } else this.take(got); this.pills = this.pills.filter(q => q !== got && (got.price || q.gear)); this.here.items = this.pills; return; }
+      if (got.heal) { this.mend(got.heal); this.emit('heal', { x: p.x, y: p.y, z: p.z }); } else this.take(got); this.pills = this.pills.filter(q => q !== got && (got.price || q.gear || q.keep || q.stone)); this.here.items = this.pills; return; }
     if (got) this.take(got); if (got || this.pillT <= 0) { this.pills = []; this.waveT = 1.6; }
   }
   // Takes a pill, or one effect by name.
@@ -270,7 +287,7 @@ export class Sim {
       p.vy = 10.5; p.iframe = Math.max(p.iframe, 0.25); p.airJump = this.flaps; this.stats.stomps = (this.stats.stomps || 0) + 1; this.emit('stomp', { x: e.x, y: e.y + e.d.h, z: e.z }); this.addColour(0.2); if (this.m.quake) this.blast(p.x, p.y, p.z, 2.2 + this.m.quake, 10 * this.m.quake, 16 * this.m.quake, e); if (e.open > 0) this.meleeHit(e, 20, 20, 0, 0, 'stomp'); else this.hurtEnemy(e, 16 * this.m.stomp, 26 * this.m.stomp, 'pill'); break; }
     if (this.m.spit) { b.spitT -= dt * (0.6 + this.m.spit * 0.4); if (b.spitT <= 0) { let g = null, d = 18; for (const e of this.enemies) { const l = Math.hypot(e.x - p.x, e.z - p.z); if (e.alive && e.state !== 'arrive' && l < d) { d = l; g = e; } } if (g) { b.spitT = 0.9; b.peck = 0.2; const y = p.y + 1.7, dx = g.x - p.x, dy = g.y + g.d.h * 0.5 - y, dz = g.z - p.z, l = Math.hypot(dx, dy, dz) || 1; this.shots.push({ mine: true, spark: true, x: p.x, y, z: p.z, vx: dx / l * 26, vy: dy / l * 26, vz: dz / l * 26, r: 0.2, damage: 7, poise: 6, home: true, pierce: false, bounce: 0, hit: new Set(), life: 1.4 }); } else b.spitT = 0.1; } }
   }
-  fit(old = this.p.maxHp - 100) { const p = this.p, m = this.m, up = this.riding ? 0.95 * m.size : 0; this.body = { r: (BODY.r + (up ? 0.14 : 0)) * m.size, h: BODY.h * m.size + up, muzzle: BODY.muzzle * m.size + up * 0.8 }; p.maxHp = 100 + m.hp; p.hp = Math.min(p.maxHp, Math.max(1, p.hp + Math.max(0, m.hp - old))); }
+  fit(old = this.p.maxHp - 100) { const p = this.p, m = this.m, up = this.riding ? 0.95 * m.size : 0; this.body = { r: (BODY.r + (up ? 0.14 : 0)) * m.size, h: BODY.h * m.size + up, muzzle: BODY.muzzle * m.size + up * 0.8 }; p.maxHp = 100 + m.hp + (this.map ? worth(this.home, 'heart') : 0); p.hp = Math.min(p.maxHp, Math.max(1, p.hp + Math.max(0, m.hp - old))); }
   // Helpers trail behind and shoot whatever is nearest.
   stepPals(dt) {
     const p = this.p; this.pals.forEach((q, i) => { const a = this.time * 0.9 + i / this.pals.length * 6.283, tx = p.x + Math.cos(a) * 1.7, tz = p.z + Math.sin(a) * 1.7, ty = p.y + 1.7 + Math.sin(this.time * 3 + i) * 0.2, k = Math.min(1, dt * 6); q.x += (tx - q.x) * k; q.y += (ty - q.y) * k; q.z += (tz - q.z) * k; q.t -= dt; if (q.t > 0) return;
@@ -281,7 +298,7 @@ export class Sim {
   stepBombs(dt) { for (const b of this.bombs) { b.t -= dt; if (b.t <= 0) { this.emit('slam', { x: b.x, z: b.z }); if (Math.hypot(b.x - this.p.x, b.z - this.p.z) < b.R && this.p.y < 1.4) this.hitPlayer(b.damage || 14, b.x, b.z, b.foe || 'bomb'); if (!b.foe) for (const e of [...this.enemies]) if (e.alive && e.state !== 'arrive' && Math.hypot(b.x - e.x, b.z - e.z) < b.R + e.d.r) this.hurtEnemy(e, 25, 30, 'pill'); } } this.bombs = this.bombs.filter(b => b.t > 0); }
   // Healing thins out as an endless run goes on, or good builds would never end.
   heal(n) { this.mend(n / (this.map ? 1 + this.heat * GROW.thin : this.endless ? 1 + Math.max(0, this.wave - 3) * 0.14 : 1)); }
-  mend(n) { const p = this.p, was = p.hp; p.hp = Math.min(p.maxHp, p.hp + n); this.stats.healed += p.hp - was; }
+  mend(n) { const p = this.p, was = p.hp; if (this.map) n *= 1 + worth(this.home, 'mend') / 100; p.hp = Math.min(p.maxHp, p.hp + n); this.stats.healed += p.hp - was; }
   // Hurts every enemy around a point.
   blast(x, y, z, R, damage, poise, skip = null) { this.emit('blast', { x, y, z, R }); for (const e of [...this.enemies]) { if (!e.alive || e === skip || e.state === 'arrive') continue; const dx = e.x - x, dz = e.z - z, d = Math.hypot(dx, dz) || 1; if (d > R + e.d.r) continue; e.kx += dx / d * 5; e.kz += dz / d * 5; this.hurtEnemy(e, damage, poise, 'pill'); } }
   stepRoom(dt) {
@@ -449,7 +466,7 @@ export class Sim {
     if (this.riding) { damage *= 0.65; if (--this.bird.feathers <= 0) this.bolt(); }
     const who = by?.type || by || '?'; this.stats.hurtBy[who] = (this.stats.hurtBy[who] || 0) + damage; p.hp -= damage; p.iframe = 0.55; p.hurtT = 0.35; this.stats.hits++; if (p.swing) this.stats.hitsWhileSwinging++; p.colour = Math.max(0, Math.ceil(p.colour) - 1); this.emit('hurt'); hurtBody(this); if (p.hp <= 0) this.die(); else if (this.m.thorns) this.blast(p.x, p.y, p.z, 3 + this.m.thorns, 12 * this.m.thorns, 18 * this.m.thorns); return 'hit';
   }
-  die() { this.p.hp = 0; this.state = 'dead'; this.emit('dead'); }
+  die() { if (this.lives > 0) { this.lives--; this.p.hp = this.p.maxHp * 0.5; this.p.iframe = 2.5; this.shots = this.shots.filter(q => q.mine); this.blast(this.p.x, this.p.y, this.p.z, 6, 20, 80); this.emit('again', { x: this.p.x, y: this.p.y, z: this.p.z }); return; } this.p.hp = 0; this.state = 'dead'; this.emit('dead'); }
 
   stepEnemies(whole) {
     const p = this.p, crowd = MAX_ATTACKERS + this.m.crowd + (this.map ? Math.floor(GROW.gang0 + this.heat * GROW.gang) : this.endless ? Math.min(6, Math.floor(this.wave / 3)) : 0); const far = e => this.map && !!e.d.keep, busy = [0, 0], gap = this.map ? GROW.rest : 1; for (const e of this.enemies) if (e.state === 'wind' || e.state === 'strike') busy[+far(e)]++; // on the map, those who shoot and those who charge take turns separately

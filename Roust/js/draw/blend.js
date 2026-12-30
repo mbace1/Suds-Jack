@@ -6,7 +6,7 @@
 //   glow   the older look: lines bend into height rings and give off light
 // A change is a wave that runs out from Ronnie and redraws the land behind it.
 import * as THREE from 'three';
-import { INK } from './pen.js?v=18';
+import { INK } from './pen.js?v=19';
 // flat dunes hills crater summit canyon terraces sea meadow clouds giant columns swell spires ribs isles folds spiral steps : [grass, glow]
 export const MIX = [[0, .1], [0, .08], [.72, .1], [0, .7], [.35, .2], [0, .25], [.45, .15], [0, .6], [1.05, .12], [0, .5], [.5, .2], [0, .75], [.15, .6], [.2, .5], [.1, .3], [.6, .2], [0, .1], [.1, .3], [0, .12]];
 export const share = (seed, kind) => [.42, .62, .5, .78, .34][Math.abs(Math.floor(seed)) % 5] * (kind === 'meadow' || kind === 'clouds' ? .45 : 1);

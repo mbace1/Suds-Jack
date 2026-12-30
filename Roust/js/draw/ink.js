@@ -2,16 +2,16 @@
 // It draws the same game as the other look. Rides and big moments still use that one.
 // Danger is pink and nothing else is. Lines go quiet round Ronnie, under enemies and under shots.
 import * as THREE from 'three';
-import { Fluid, FLUID } from './fluid.js?v=18';
-import { ABSTRACT } from './abstract.js?v=18';
-import { WARP, STUCK_ON, PLAIN, Spring, warp, pack } from '../core/morph.js?v=18';
-import { Moons, BEAMS } from './moon.js?v=18';
-import { Loft } from './loft.js?v=18';
-import { Blend, STYLE, FIELD, grass } from './blend.js?v=18';
-import { shared, LAND, INK, hueTones, hash, PAINTS, WHITE, DANGER } from './pen.js?v=18';
-import { GROW, swell, telegraph, ownedPaints, foeMarks } from './figures.js?v=18';
-import { hatShape, SEAT } from './bird.js?v=18';
-import { CHAMPIONS } from '../content/effects.js?v=18';
+import { Fluid, FLUID } from './fluid.js?v=19';
+import { ABSTRACT } from './abstract.js?v=19';
+import { WARP, STUCK_ON, PLAIN, Spring, warp, pack } from '../core/morph.js?v=19';
+import { Moons, BEAMS } from './moon.js?v=19';
+import { Loft } from './loft.js?v=19';
+import { Blend, STYLE, FIELD, grass } from './blend.js?v=19';
+import { shared, LAND, INK, hueTones, hash, PAINTS, WHITE, DANGER } from './pen.js?v=19';
+import { GROW, swell, telegraph, ownedPaints, foeMarks } from './figures.js?v=19';
+import { hatShape, SEAT } from './bird.js?v=19';
+import { CHAMPIONS } from '../content/effects.js?v=19';
 const S = Math.sin, C = Math.cos, mix = (a, b, k) => a + (b - a) * k, sat = v => Math.min(1, Math.max(0, v)), ss = (a, b, v) => { v = sat((v - a) / (b - a)); return v * v * (3 - 2 * v); }, v3 = (x, y, z) => new THREE.Vector3(x, y, z), many = (n, f) => Array.from({ length: n }, f), UP = v3(0, 1, 0);
 const SPOTS = 24, ZONES = 8, TRAIL = 8, V4 = () => new THREE.Vector4();
 // Settled by the owner: danger 1 (the land's lines turn pink), foes 0 (black). Still open: flood, grow, lines.

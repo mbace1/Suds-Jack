@@ -44,6 +44,10 @@ columns, swell, spires, ribs, flat. Each path names four; room pills can bring a
   the shader text `WARP` hold the same few lines: change both. A new growth needs a row in `DO` there. Looks only: the hit size stays.
 - **What a body does:** `js/core/body.js`, one line per part, switched on by the numbers in `sim.morph` (`BODY_ACT`).
 - **Still water:** `Ink.mirror` draws everyone once more from below at half size, only when sharpness allows; the sky in it is computed (`pond`).
+- **Between worlds:** `js/core/climb.js`. A climb is drawn from `PIECES`; to add one, write a function that calls `put` and ends on somewhere to stand.
+  `tests/lab.mjs` climbs 24 of them with a bot, so a piece nobody can climb fails there.
+- **What stays:** `js/core/keep.js`: light, what it buys (`KEEPS`), depths (`TWISTS`). Saved as `store.home`, read back through `readHome` only.
+  Every run is the same three acts with a new seed; `depth` bends the floor's numbers. Paths with `wins` wait until you have won that often.
 - **Two looks, one picture:** `first()` in `js/draw/ink.js` decides where the 1.0 look has the ground; `share()` in `js/draw/blend.js` how much per room.
 - **Sharpness:** `js/core/pace.js` decides it from frame times (down at once, up only in a quiet moment); `js/speed.js` is the
   speed test in Settings, and its answer becomes the starting point on that device (`store.step`).
