@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf8><style>
+*{box-sizing:border-box;margin:0}body{width:1440px;height:960px;background:#121118;color:#ece8df;font:500 19px/1.35 Inter,Arial,sans-serif;padding:44px 54px;overflow:hidden}
+h1{font:900 46px/1 "Arial Black",Inter,sans-serif;letter-spacing:-1px}h1 b{color:#ffd23f}.sub{color:#b9b4aa;font-size:21px;margin:10px 0 0}
+#map{position:relative;height:370px;margin-top:14px}svg{position:absolute;inset:0;width:100%;height:100%}
+.s{position:absolute;width:172px;text-align:center;transform:translateX(-50%)}.s b{display:block;font-size:20px;line-height:1.15}.s span{color:#b9b4aa;font-size:16.5px;line-height:1.25;display:block;margin-top:3px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:18px}.c{background:#1c1a24;border-radius:16px;padding:26px 22px 20px 178px;position:relative;height:350px;overflow:hidden}.c .p{position:absolute;left:-128px;bottom:-34px;width:410px;height:333px;background-size:6150px 666px}
+.c h2{font-size:26px;line-height:1.1}.c .q{margin-top:12px}.c .q b{color:#ffd23f}.c .q.r b{color:#ff8a5c}.c p{line-height:1.3}
+</style><h1>One night on <b>line 3</b></h1><p class=sub>Seven stops, about 25 minutes. Miss the last tram and you walk home hurt.</p>
+<div id=map></div><div class=cards id=k></div><script>
+const S=[[70,190,'Home','three get on','#7fd4ff'],[262,190,'The bar','win, or drink','#ffd23f'],[470,90,'Rooftops','long drops, good loot','#ffd23f'],[470,290,'Market hall','everything breaks','#ffd23f'],[690,190,'A stranger','“Take my goose.”','#b58cff'],[892,90,'Doctor','fix a scar','#6fdc9c'],[892,290,'Rival crew','double or nothing','#ff7a2f'],[1090,190,'Tram depot','the trams fight too','#ffd23f'],[1268,190,'BOSS','the rubbish truck','#ff4b4b']],E=[[0,1],[1,2],[1,3],[2,4],[3,4],[4,5],[4,6],[5,7],[6,7],[7,8]],m=document.getElementById('map');
+let h='<svg viewBox="0 0 1332 370">';for(const[a,b]of E){const p=S[a],q=S[b],on=[0,1].includes(a)&&b!=2;const d=`M${p[0]},${p[1]-40} C${(p[0]+q[0])/2},${p[1]-40} ${(p[0]+q[0])/2},${q[1]-40} ${q[0]},${q[1]-40}`;h+=`<path d="${d}" fill="none" stroke="${on?'#ffd23f':'#4b4758'}" stroke-width="12" stroke-linecap="round"/>`}
+for(const[x,y,n,,c]of S)h+=`<circle cx="${x}" cy="${y-40}" r="${n=='BOSS'?30:19}" fill="#121118" stroke="${c}" stroke-width="8"/>`+(n=='BOSS'?`<circle cx="${x}" cy="${y-40}" r="12" fill="${c}"/>`:'');h+='</svg>';
+for(const[x,y,n,t]of S)h+=`<div class=s style="left:${x}px;top:${y-(n=='BOSS'?2:10)}px"><b>${n}</b><span>${t}</span></div>`;m.innerHTML=h;
+const C=[['sledge','Sledge','<b>Heavy hands.</b> Every pass goes one tile further.','<b>Bad knee.</b> Will not climb stairs.'],['vex','Vex','<b>Spinner.</b> Can turn a pass round a corner.','<b>Sulks</b> if she is left out of a chain.'],['grunt_ragged','Ragged','<b>Trampoline.</b> Throw <i>him</i>. He likes it.','<b>Owes money.</b> Somebody comes for it at stop five.']];
+document.getElementById('k').innerHTML=C.map(([i,n,a,b])=>`<div class=c><div class=p style="background-image:url(/turf/art-src/sprites/bodies/${i}.webp)"></div><h2>${n}</h2><p class=q>${a}</p><p class="q r">${b}</p></div>`).join('').replace('she is','they are').replace('<i>him</i>. He likes','<i>them</i>. They like');
+</script>
