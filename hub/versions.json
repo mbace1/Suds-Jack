@@ -64,6 +64,11 @@
     "n": 9000,
     "from": "VERSIONS.md"
   },
+  "constructionkarts": {
+    "v": "1",
+    "n": 1000,
+    "from": "VERSIONS.md"
+  },
   "eeri": {
     "v": "15.51",
     "n": 15051,

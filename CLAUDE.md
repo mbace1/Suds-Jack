@@ -312,6 +312,20 @@ the ordered distance to Tony Hawk's Pro Skater, with three things deliberately
 out of scope and the two pieces of art-side drift the Blender room still
 carries (its bins stand inside the east quarter pipe; it has no decks).
 
+### Construction Karts (`construction-karts/`) — the kart racer in Eeri's world, ACTIVE
+Karts are the site machines, drivers are Eeri and the robots, and every circuit gets a new
+piece of road built during the race. **Read `PITCH.md`, `DESIGN.md`, then `PARITY.md`** (the
+line-by-line distance to Mario Kart World). Three rules hold it together: `js/track.js`,
+`tracks.js`, `sim.js`, `ai.js` are pure (no DOM, no three.js, no clock) and seeded, because
+replays and ghosts are a seed plus the inputs, so **a rule change needs `RULES` in `main.js`
+moved** or old ghosts drive into walls; the view reads the state and never writes to it; and
+everything in the world goes through the one paper shader in `gfx.js`. `eeri/` is never
+changed from here: `tools/build-assets.mjs` makes light copies of its models by hand.
+Every module shares one `?v=` token. Gates: `node construction-karts/test/sim.mjs`, and
+`NODE_PATH=$(npm root -g) node construction-karts/test/play.cjs <case>` (keyboard, pad, touch,
+trial, two; run them side by side) which finishes real races with real input.
+`__ck.blind = 1` skips drawing while the race runs: software GL draws about a frame a second.
+
 ### Suds Jack (`sudz/`) — Horizon Mesh, ACTIVE
 **Owner's call, 2026-08-19: continue the current live Bomb Jack × Tempest
 lane-survival direction and make it a functioning game.** This is the canvas

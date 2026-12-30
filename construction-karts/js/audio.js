@@ -1,0 +1,55 @@
+// All of it is made here: engines, bangs and a brass-and-hammers band. No
+// samples. Every voice goes through one of two gains, so off means off.
+let C, sfx, mus, noise, eng = [], cur = null, vol = { s: 1, m: 1 };
+const now = () => C.currentTime;
+export function unlock() { if (C) { if (C.state === 'suspended') C.resume(); return; } const A = window.AudioContext ?? window.webkitAudioContext; if (!A) return; C = new A(); const cmp = C.createDynamicsCompressor(); cmp.threshold.value = -14; cmp.ratio.value = 5; cmp.connect(C.destination); sfx = C.createGain(); mus = C.createGain(); sfx.connect(cmp); mus.connect(cmp); level(vol.s, vol.m); noise = C.createBuffer(1, C.sampleRate, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+export function level(s, m) { vol = { s, m }; if (!C) return; sfx.gain.setTargetAtTime(s * 0.8, now(), 0.02); mus.gain.setTargetAtTime(m * 0.34, now(), 0.05); }
+export const ready = () => !!C;
+function tone(f, d, o = {}) { if (!C) return; const t = (o.at ?? now()) + (o.wait ?? 0), s = C.createOscillator(), g = C.createGain(); s.type = o.type ?? 'square'; s.frequency.setValueAtTime(f, t); if (o.to) s.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.v ?? 0.15, t + (o.a ?? 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); let n = s; if (o.lp) { const l = C.createBiquadFilter(); l.type = 'lowpass'; l.frequency.setValueAtTime(o.lp, t); if (o.lpTo) l.frequency.exponentialRampToValueAtTime(o.lpTo, t + d); l.Q.value = o.q ?? 1; n.connect(l); n = l; } n.connect(g).connect(o.bus ?? sfx); s.start(t); s.stop(t + d + 0.03); }
+function hiss(d, o = {}) { if (!C) return; const t = (o.at ?? now()) + (o.wait ?? 0), s = C.createBufferSource(), f = C.createBiquadFilter(), g = C.createGain(); s.buffer = noise; s.loop = true; f.type = o.type ?? 'bandpass'; f.frequency.setValueAtTime(o.f ?? 1200, t); if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t + d); f.Q.value = o.q ?? 0.8; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(o.v ?? 0.2, t + (o.a ?? 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f).connect(g).connect(o.bus ?? sfx); s.start(t, Math.random() * 0.8); s.stop(t + d + 0.03); }
+export function play(n, v = 1, x) {
+  if (!C || v < 0.03) return; const T = (f, d, o) => tone(f, d, { ...o, v: (o.v ?? 0.15) * v }), H = (d, o) => hiss(d, { ...o, v: (o.v ?? 0.2) * v });
+  switch (n) {
+    case 'count': T(392, 0.22, { v: 0.2 }); T(196, 0.22, { v: 0.16, type: 'triangle' }); break; case 'go': T(784, 0.6, { v: 0.2 }); T(1175, 0.6, { v: 0.12 }); T(392, 0.6, { v: 0.2, type: 'triangle' }); break;
+    case 'boost': H(0.75, { f: 500, to: 3800, v: 0.34, q: 0.6 }); T(110, 0.5, { to: 330, type: 'sawtooth', v: 0.16, lp: 900 }); break; case 'spark': T([660, 880, 1175][(x ?? 1) - 1], 0.16, { to: [990, 1320, 1760][(x ?? 1) - 1], v: 0.11 }); H(0.1, { f: 5200, v: 0.1 }); break;
+    case 'hop': T(200, 0.09, { to: 330, type: 'triangle', v: 0.16 }); break; case 'jump': T(180, 0.3, { to: 720, type: 'triangle', v: 0.24 }); break; case 'trick': [659, 880, 1319].forEach((f, i) => T(f, 0.14, { wait: i * 0.055, v: 0.1 })); break;
+    case 'land': H(0.16, { f: 260, v: 0.4, type: 'lowpass' }); T(95, 0.14, { to: 50, type: 'sine', v: 0.3 }); break; case 'box': H(0.18, { f: 1800, v: 0.24 }); T(320, 0.09, { type: 'triangle', v: 0.16 }); break; case 'roll': T(900 + (x ?? 0) * 60, 0.03, { v: 0.05 }); break; case 'got': T(988, 0.09, { v: 0.12 }); T(1480, 0.18, { wait: 0.08, v: 0.12 }); break;
+    case 'bolt': T(1568, 0.07, { v: 0.07, type: 'triangle' }); T(2093, 0.16, { wait: 0.05, v: 0.08, type: 'triangle' }); break; case 'throw': H(0.2, { f: 900, to: 2600, v: 0.2 }); T(500, 0.14, { to: 240, v: 0.09 }); break;
+    case 'hit': T(330, 0.5, { to: 70, type: 'sawtooth', v: 0.22, lp: 1600 }); H(0.25, { f: 700, v: 0.34 }); [523, 494, 440].forEach((f, i) => T(f, 0.11, { wait: 0.12 + i * 0.09, v: 0.08 })); break; case 'pop': H(0.16, { f: 1500, v: 0.28 }); T(420, 0.12, { to: 130, v: 0.14 }); break; case 'boom': H(0.7, { f: 900, to: 90, v: 0.7, type: 'lowpass' }); T(110, 0.6, { to: 32, type: 'sine', v: 0.55 }); break;
+    case 'wall': T(140, 0.14, { to: 70, type: 'square', v: 0.2, lp: 700 }); H(0.12, { f: 420, v: 0.3 }); break; case 'bump': T(210, 0.08, { to: 120, type: 'triangle', v: 0.2 }); break; case 'rail': H(0.35, { f: 3400, v: 0.16, q: 5 }); T(1320, 0.12, { v: 0.05 }); break; case 'glide': H(0.6, { f: 400, to: 1300, v: 0.24 }); T(262, 0.4, { to: 392, type: 'triangle', v: 0.14 }); break;
+    case 'horn': for (const f of [233, 294, 349]) T(f, 0.6, { type: 'sawtooth', v: 0.13, lp: 2400 }); break; case 'vent': H(0.6, { f: 2600, to: 900, v: 0.34 }); break; case 'splat': H(0.2, { f: 500, v: 0.34, q: 2 }); T(300, 0.16, { to: 90, type: 'sine', v: 0.2 }); break; case 'thump': T(120, 0.12, { to: 55, type: 'sine', v: 0.4 }); H(0.05, { f: 2500, v: 0.2 }); break;
+    case 'fall': T(700, 0.7, { to: 120, type: 'triangle', v: 0.16 }); break; case 'power': H(0.9, { f: 4500, to: 200, v: 0.5 }); T(880, 0.8, { to: 55, type: 'sawtooth', v: 0.18, lp: 3000 }); break; case 'warn': T(740, 0.12, { v: 0.15 }); T(740, 0.12, { wait: 0.2, v: 0.15 }); break; case 'build': [0, 0.13, 0.26].forEach((w, i) => { H(0.07, { wait: w, f: 2400, q: 6, v: 0.5 }); T(620 + i * 90, 0.1, { wait: w, v: 0.12, type: 'triangle' }); }); [392, 523, 659, 784].forEach((f, i) => T(f, 0.25, { wait: 0.4 + i * 0.07, v: 0.11 })); break;
+    case 'lap': [784, 988, 1175].forEach((f, i) => T(f, 0.2, { wait: i * 0.09, v: 0.12 })); break; case 'final': [784, 784, 784, 1047, 1319].forEach((f, i) => T(f, i > 2 ? 0.3 : 0.1, { wait: i * 0.11, v: 0.14 })); break; case 'finish': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => { T(f, 0.3, { wait: i * 0.12, v: 0.14 }); T(f / 2, 0.3, { wait: i * 0.12, v: 0.12, type: 'triangle' }); }); break; case 'lose': [440, 392, 330, 262].forEach((f, i) => T(f, 0.3, { wait: i * 0.18, v: 0.13, type: 'triangle' })); break;
+    case 'move': T(520, 0.04, { v: 0.07, type: 'triangle' }); break; case 'ok': T(660, 0.07, { v: 0.1 }); T(990, 0.12, { wait: 0.05, v: 0.1 }); break; case 'back': T(440, 0.1, { to: 260, v: 0.09, type: 'triangle' }); break; case 'rewind': T(300 + Math.random() * 700, 0.05, { v: 0.05, type: 'sawtooth' }); break;
+  }
+}
+// your own engine, plus the skid under it
+export function engine(n, k, on) {
+  if (!C) return; let e = eng[n]; if (!e) { const a = C.createOscillator(), b = C.createOscillator(), l = C.createBiquadFilter(), g = C.createGain(), s = C.createBufferSource(), sf = C.createBiquadFilter(), sg = C.createGain(); a.type = 'sawtooth'; b.type = 'square'; l.type = 'lowpass'; l.Q.value = 3; g.gain.value = 0; sg.gain.value = 0; a.connect(l); b.connect(l); l.connect(g).connect(sfx); s.buffer = noise; s.loop = true; sf.type = 'bandpass'; sf.Q.value = 2.5; s.connect(sf).connect(sg).connect(sfx); a.start(); b.start(); s.start(); e = eng[n] = { a, b, l, g, sf, sg }; }
+  const t = now(), go = on && k && !k.out; if (!go) { e.g.gain.setTargetAtTime(0, t, 0.05); e.sg.gain.setTargetAtTime(0, t, 0.05); return; } const v = Math.abs(k.v) / 40, w = 0.9 + (6 - k.wt) * 0.05, gear = (v * 3.2) % 1, f = (38 + v * 62 + gear * 26 + (k.boostT > 0 ? 28 : 0) + (k.ground ? 0 : 14)) * w; e.a.frequency.setTargetAtTime(f, t, 0.03); e.b.frequency.setTargetAtTime(f * 0.502, t, 0.03); e.l.frequency.setTargetAtTime(240 + v * 900 + (k.boostT > 0 ? 900 : 0), t, 0.05); e.g.gain.setTargetAtTime(0.05 + v * 0.035, t, 0.05);
+  const sk = k.drift && k.ground ? 0.1 : k.mode === 'rail' ? 0.12 : 0; e.sf.frequency.setTargetAtTime(k.mode === 'rail' ? 4200 : 1500 + k.charge * 320, t, 0.05); e.sg.gain.setTargetAtTime(sk, t, 0.04);
+}
+// ---- the band ---- chords as semitones from the key, sixteen steps a bar
+const SONG = {
+  menu: { bpm: 104, key: 50, ch: [[0, 4, 7], [5, 9, 12], [2, 5, 9], [7, 11, 14]], lead: '0-4-7-9-7-4-2---0-4-7-9-12-9-7---', bass: 'x..x..x.x..x..x.', sw: 0.12, tone: 'triangle' },
+  groundworks: { bpm: 138, key: 50, ch: [[0, 4, 7], [0, 4, 7], [5, 9, 12], [7, 11, 14]], lead: '0.4.7.4.9.7.4.2.0.4.7.9.12--9-7-', bass: 'x.x...x.x.x...x.', sw: 0.1, tone: 'square' },
+  pipeworks: { bpm: 132, key: 53, ch: [[0, 4, 7, 11], [9, 12, 16], [5, 9, 12, 16], [7, 11, 14]], lead: '7--4--2-0--2--4-7--9--11-12---9-', bass: 'x..x..x...x..x..', sw: 0, tone: 'triangle' },
+  grove: { bpm: 126, key: 48, ch: [[0, 4, 7], [7, 11, 14], [9, 12, 16], [5, 9, 12]], lead: '0-2-4-7---4-2-4-9-7-4-2-0---2---', bass: 'x...x.x.x...x.x.', sw: 0.16, tone: 'square' },
+  nightshift: { bpm: 144, key: 45, ch: [[0, 3, 7, 10], [0, 3, 7, 10], [8, 12, 15], [10, 14, 17]], lead: '0..3..7.10..7..3.0..3..7.12--10-7-', bass: 'x.xx.xx.x.xx.xx.', sw: 0, tone: 'sawtooth' },
+};
+const parse = (s) => { const o = []; for (let i = 0; i < s.length;) { if (s[i] === '-') { o.push(-1); i++; } else if (s[i] === '.') { o.push(null); i++; } else { let n = s[i++]; while (/\d/.test(s[i] ?? '')) n += s[i++]; o.push(+n); } } while (o.length % 16) o.push(-1); return o; }; const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+export function music(id, rate = 1) { const s = SONG[id] ?? SONG.menu; if (cur?.id === id) { cur.rate = rate; return; } cur = { id, s, rate, i: 0, t: 0, L: parse(s.lead) }; }
+export const stopMusic = () => { cur = null; };
+export function tick() {
+  if (!C || !cur || C.state !== 'running') return; const q = cur, S1 = q.s; if (q.t < now() - 0.3) q.t = now() + 0.06;
+  while (q.t < now() + 0.16) {
+    const i = q.i, st = i % 16, bar = Math.floor(i / 16), ch = S1.ch[bar % S1.ch.length], d = 60 / (S1.bpm * q.rate) / 4, at = q.t + (st & 1 ? d * S1.sw * 2 : 0), o = { at, bus: mus }, B = bar % 16, full = B >= 2;
+    if (S1.bass[st] === 'x') tone(hz(S1.key - 12 + ch[st === 6 || st === 14 ? 2 : 0] % 12), d * 1.7, { ...o, type: 'triangle', v: 0.55 });
+    if (st % 8 === 0) tone(130, 0.13, { ...o, to: 42, type: 'sine', v: 0.8 }); if (st % 8 === 4) { hiss(0.13, { ...o, f: 1900, v: 0.42 }); tone(210, 0.07, { ...o, to: 120, type: 'triangle', v: 0.3 }); } hiss(0.035, { ...o, f: 8500, v: st % 4 === 2 ? 0.2 : 0.09, type: 'highpass' });
+    if (full && (st === 10 || (st === 3 && B % 2))) { tone(1870, 0.05, { ...o, v: 0.1, type: 'triangle' }); hiss(0.04, { ...o, f: 3400, q: 9, v: 0.4 }); }                 // somebody hammering in time
+    if (st % 4 === 2) for (const c of ch) tone(hz(S1.key + 12 + c), d * 0.9, { ...o, type: 'sawtooth', v: 0.075, lp: 1500 });
+    const n = q.L[i % q.L.length]; if (full && B % 8 < 7 && n !== null && n >= 0) { let l = 1; while (q.L[(i + l) % q.L.length] === -1 && l < 8) l++; const f = hz(S1.key + 24 + n + (B >= 8 && B < 12 ? ch[0] % 12 - (ch[0] % 12 > 6 ? 12 : 0) : 0)); tone(f, d * l * 0.95, { ...o, type: S1.tone, v: S1.tone === 'triangle' ? 0.26 : 0.1, lp: 3400 }); tone(f * 1.004, d * l * 0.95, { ...o, type: 'triangle', v: 0.1 }); }
+    if (B >= 12 && st % 2 === 0) tone(hz(S1.key + 24 + ch[(st / 2) % ch.length] + (st % 8 > 3 ? 12 : 0)), d * 1.2, { ...o, type: 'square', v: 0.045 });
+    q.t += d; q.i++;
+  }
+}

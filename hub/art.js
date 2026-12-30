@@ -31,6 +31,23 @@ const mix = (c1, c2, t) => {
 };
 
 export const ART = {
+  // Construction Karts: a tipper coming straight out of the frame, off a road
+  // that stops in mid air, with the crane still holding the next piece of it
+  karts(g, a) {
+    for (let y = 0; y < 44; y++) g.p(0, y, W, 1, mix('#3f8fd8', '#ffd59a', Math.floor(y / 4) * 4 / 40));
+    g.disc(98, 27, 9, '#fff0c0');
+    for (const [y, c, o] of [[36, '#c9803e', 0], [41, '#5fae3c', 9], [46, '#a8632c', 4], [52, '#4a962f', 14], [58, '#8a4c20', 2]]) for (let x = 0; x < W; x++) { const h = Math.round(Math.sin((x + o * 9) / 17) * 3 + Math.sin((x + o) / 7)); g.p(x, y + h, 1, H - y - h, c); g.p(x, y + h, 1, 1, '#2b1a12'); }
+    g.p(18, 4, 4, 46, '#2b1a12'); g.p(19, 4, 2, 46, '#ffc21f'); for (let y = 8; y < 48; y += 5) g.line(19, y, 21, y + 3, '#2b1a12');
+    g.p(6, 6, 74, 4, '#2b1a12'); g.p(7, 7, 72, 2, '#ffc21f'); g.line(20, 1, 62, 6, '#2b1a12'); g.line(20, 1, 8, 6, '#2b1a12');
+    g.line(68, 10, 56, 19, '#2b1a12'); g.line(68, 10, 84, 19, '#2b1a12'); g.p(48, 19, 44, 7, '#2b1a12'); g.p(49, 20, 42, 3, '#8f8a86'); g.p(49, 23, 42, 2, '#e0a860'); for (let x = 50; x < 90; x += 8) g.p(x, 20, 4, 1, '#fff6e2');
+    for (let y = 38; y < H; y++) { const t = (y - 38) / 34, l = 58 - t * 62, r = 74 + t * 66; g.p(l, y, r - l, 1, mix('#a39c96', '#6d6762', t)); const w = 2 + t * 8, k = (Math.floor(9 / (t + 0.13)) & 1); g.p(l, y, w, 1, k ? a : '#fff6e2'); g.p(r - w, y, w, 1, k ? '#fff6e2' : a); }
+    const b = (x, y, w, h, c) => { g.p(x - 1, y - 1, w + 2, h + 2, '#2b1a12'); g.p(x, y, w, h, c); };
+    b(14, 45, 15, 9, '#e8322a'); b(16, 41, 8, 5, '#fff0d0'); g.disc(17, 56, 3, '#2b1a12'); g.disc(27, 56, 3, '#2b1a12'); g.disc(20, 38, 3, '#46b83c');
+    b(46, 62, 9, 12, '#1d1714'); b(83, 62, 9, 12, '#1d1714'); b(44, 31, 50, 14, '#2a5fb8'); g.p(44, 31, 50, 2, '#5f95ea'); for (let x = 49; x < 92; x += 9) g.p(x, 34, 2, 11, '#1c4488');
+    g.disc(69, 27, 8, '#2b1a12'); g.disc(69, 28, 7, '#e8b48c'); g.p(62, 21, 15, 5, '#5b9a3a'); g.p(60, 25, 19, 2, '#3f7527'); for (const [x, y] of [[62, 19], [66, 17], [70, 17], [74, 19]]) g.p(x, y, 3, 3, '#8fd05a'); g.p(65, 28, 2, 3, '#2b1a12'); g.p(72, 28, 2, 3, '#2b1a12'); g.p(67, 33, 5, 1, '#8a2a1a');
+    b(50, 42, 38, 24, '#ffc21f'); g.p(50, 42, 38, 2, '#ffe07a'); g.p(50, 63, 38, 3, '#d98f10'); b(54, 46, 30, 11, '#fff3dc'); g.p(59, 48, 4, 6, '#2b1a12'); g.p(75, 48, 4, 6, '#2b1a12'); g.p(60, 49, 1, 2, '#ffffff'); g.p(76, 49, 1, 2, '#ffffff'); g.p(65, 53, 8, 1, '#2b1a12'); g.p(64, 52, 1, 1, '#2b1a12'); g.p(73, 52, 1, 1, '#2b1a12');
+    g.disc(54, 61, 2, '#fffbe0'); g.disc(84, 61, 2, '#fffbe0'); b(48, 67, 42, 5, a); for (const [x, y, c] of [[40, 66, '#54b8ff'], [35, 62, '#cfeeff'], [97, 65, '#54b8ff'], [103, 61, '#cfeeff'], [99, 70, '#ffffff'], [36, 70, '#ffffff']]) g.p(x, y, 4, 2, c);
+  },
   tacticsyard(g,a){
     g.bands(['#09121b','#183542','#24282a']);
     for(let i=0;i<9;i++){g.line(8+i*7,38-i*2,57+i*7,64-i*2,'#536763');g.line(8+i*6,38+i*3,64+i*6,22+i*3,'#536763');}

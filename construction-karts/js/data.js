@@ -20,7 +20,7 @@ export const MACHINES = [
   { id: 'excavator', name: 'Digby', speed: 4, accel: 3, turn: 3, weight: 4, dirt: 5, len: 3.1, seat: [-1.02, 0.86, 0.06], ds: 0.95 },
   { id: 'crane', name: 'Hookie', speed: 5, accel: 1, turn: 2, weight: 5, dirt: 3, len: 2.7, seat: [-1.12, 1.18, 0], ds: 1.05, tall: true },
   { id: 'pipelayer', name: 'Pipsa', speed: 3, accel: 3, turn: 3, weight: 4, dirt: 5, len: 2.9, seat: [-0.72, 1.12, 0], ds: 1.05 },
-  { id: 'cherrypicker', name: 'Cherry', speed: 4, accel: 3, turn: 2, weight: 4, dirt: 2, len: 2.9, seat: 'basket', ds: 1.05 },
+  { id: 'cherrypicker', name: 'Cherry', speed: 4, accel: 3, turn: 2, weight: 4, dirt: 2, len: 2.9, seat: 'basket', bx: 0, ds: 1.05 },
   { id: 'floodlight', name: 'Beamer', speed: 2, accel: 5, turn: 4, weight: 2, dirt: 3, len: 2.3, seat: [-0.38, 0.92, 0], ds: 1.0 },
   { id: 'compressor', name: 'Puff', speed: 3, accel: 4, turn: 5, weight: 2, dirt: 1, len: 2.4, seat: [-0.2, 0.52, 0], ds: 0.52 },
   { id: 'generator', name: 'Genny', speed: 2, accel: 5, turn: 5, weight: 2, dirt: 2, len: 2.1, seat: [0, 0.78, 0], ds: 0.56, wheels: true },
@@ -37,7 +37,7 @@ export const PAINTS = [
 ];
 
 export const CLASSES = [
-  { id: 'small', k: 0.74, ai: 0.86 }, { id: 'day', k: 0.87, ai: 0.93 },
+  { id: 'small', k: 0.74, ai: 0.9 }, { id: 'day', k: 0.87, ai: 0.965 },
   { id: 'rush', k: 1, ai: 0.985 }, { id: 'mirror', k: 1, ai: 1.0, mirror: true },
 ];
 

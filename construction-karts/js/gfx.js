@@ -64,7 +64,7 @@ export function paper(o = {}) {
         float d=mt==0?dt.r*.6+.4*texture2D(tDetail,uv*.043).b:mt==1?dt.g:mt==2?mix(dt.b,1.,.35):mt==3?(top?dt.b:fl):mt==4?bl:1.;
         if(mt==3&&!top) diffuseColor.rgb*=mix(.42,1.08,fl); else if(mt<5) diffuseColor.rgb*=mix(1.,d,mt==1?.75:.6)*1.06;
         diffuseColor.rgb*=.93+.14*vn(vW.xz*.09+vW.y*.2);
-        gH=d; gWet=0.; gGlow=vAux.y; ${o.frag ?? ''} }`)
+        gH=d; gWet=0.; gGlow=vAux.y; { ${o.frag ?? ''} } }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=roughness; roughnessFactor=mix(roughnessFactor,.28,vAux.z); roughnessFactor=mix(roughnessFactor,.07,gWet);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float fade=uBump*(1.-gWet)*clamp(1.-length(vViewPosition)/55.,0.,1.); vec2 dH=vec2(dFdx(gH),dFdy(gH))*.035*fade;
