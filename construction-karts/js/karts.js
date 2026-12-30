@@ -1,9 +1,9 @@
 // The machines and who sits in them. A machine near the camera is a tree of
 // parts (wheels turn, booms sway); far away it is the same thing as one mesh.
-import { THREE, U, LAMP_GLSL } from './gfx.js?v=4';
-import { GLTFLoader } from '../vendor/GLTFLoader.js?v=4';
-import { MACHINES, DRIVERS, PAINTS } from './data.js?v=4';
-import { waveY, F, lean } from './track.js?v=4';
+import { THREE, U, LAMP_GLSL } from './gfx.js?v=5';
+import { GLTFLoader } from '../vendor/GLTFLoader.js?v=5';
+import { MACHINES, DRIVERS, PAINTS } from './data.js?v=5';
+import { waveY, F, lean } from './track.js?v=5';
 
 const url = (f) => new URL(`../assets/3d/${f}.glb?v=1`, import.meta.url).href;
 export const LIB = { machine: {}, driver: {}, prop: {} };

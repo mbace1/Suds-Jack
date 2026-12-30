@@ -1,6 +1,6 @@
 // Everything that is only there for a moment: cotton dust, sparks, paper bits,
 // splashes, skid marks. One draw call for all of the particles.
-import { THREE, U } from './gfx.js?v=4';
+import { THREE, U } from './gfx.js?v=5';
 const MAX = 1400;
 export const P = { PUFF: 0, SPARK: 1, BIT: 2, RING: 3, STAR: 4, DROP: 5 };
 export class Fx {

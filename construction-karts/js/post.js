@@ -1,7 +1,7 @@
 // The lens. The scene is drawn into a high range buffer; from that come the
 // glow, the soft near and far of a macro shot, the streaks of a boost, and the
 // picture the wet road reflects next frame.
-import { THREE, U } from './gfx.js?v=4';
+import { THREE, U } from './gfx.js?v=5';
 const V = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }';
 const mat = (fs, u) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: 'varying vec2 v;\n' + fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false });
 const HF = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };

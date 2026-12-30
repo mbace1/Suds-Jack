@@ -1,18 +1,18 @@
 // Construction Karts. Boots, runs the menus, and keeps the clock: the rules
 // step sixty times a second whatever the screen manages.
-import { THREE, U, loadTextures } from './gfx.js?v=4';
-import { loadKarts, KartView } from './karts.js?v=4';
-import { RaceView, loadAtlas, Chase } from './view.js?v=4';
-import { Post } from './post.js?v=4';
-import { Garage, photos } from './garage.js?v=4';
-import { Hud, el, fmt } from './hud.js?v=4';
-import { Input } from './input.js?v=4';
-import * as snd from './audio.js?v=4';
-import { t, setLang, lang, guess, LANGS } from './lang.js?v=4';
-import { TRACKS } from './tracks.js?v=4';
-import { buildTrack } from './track.js?v=4';
-import { newRace, step, standings, rivals, DT, NOINPUT } from './sim.js?v=4';
-import { DRIVERS, MACHINES, PAINTS, CLASSES, CUP, POINTS, ITEM_IDS } from './data.js?v=4';
+import { THREE, U, loadTextures } from './gfx.js?v=5';
+import { loadKarts, KartView } from './karts.js?v=5';
+import { RaceView, loadAtlas, Chase } from './view.js?v=5';
+import { Post } from './post.js?v=5';
+import { Garage, photos } from './garage.js?v=5';
+import { Hud, el, fmt } from './hud.js?v=5';
+import { Input } from './input.js?v=5';
+import * as snd from './audio.js?v=5';
+import { t, setLang, lang, guess, LANGS } from './lang.js?v=5';
+import { TRACKS } from './tracks.js?v=5';
+import { buildTrack } from './track.js?v=5';
+import { newRace, step, standings, rivals, DT, NOINPUT } from './sim.js?v=5';
+import { DRIVERS, MACHINES, PAINTS, CLASSES, CUP, POINTS, ITEM_IDS } from './data.js?v=5';
 
 const $ = (s) => document.querySelector(s), KEY = 'construction-karts', RULES = 3;
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(KEY + k) ?? '{}') }; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
@@ -20,7 +20,7 @@ const coarse = matchMedia('(pointer: coarse)').matches, calmOS = matchMedia('(pr
 const O = load('', { lang: guess(), music: true, sound: true, assist: coarse, autogas: coarse, calm: calmOS, quality: 'auto', pad: 'cross', cls: 'day', me: [{ driver: 'eeri', machine: 'dumptruck', paint: 'yellow' }, { driver: 'hopper', machine: 'compressor', paint: 'blue' }], track: 'groundworks', cups: 0 }), keep = () => save('', O), BEST = load('-best', {});
 setLang(O.lang);
 const Q = [{ shadow: 1024, msaa: 0, dof: false, refl: false, scale: 0.72, lod: true }, { shadow: 2048, msaa: 2, dof: true, refl: true, scale: 0.85, lod: false }, { shadow: 2048, msaa: 4, dof: true, refl: true, scale: 1, lod: false }];
-let tier = 1, scaleK = 1; const setTier = () => { tier = O.quality === 'low' ? 0 : O.quality === 'mid' ? 1 : O.quality === 'high' ? 2 : coarse ? 1 : 2; scaleK = 1; };
+let tier = 1, scaleK = 1, soft = false; const setTier = () => { tier = O.quality === 'low' ? 0 : O.quality === 'mid' ? 1 : O.quality === 'high' ? 2 : coarse ? 1 : 2; scaleK = 1; };
 setTier();
 
 const canvas = $('#c'), q = { ...Q[tier] }; let r, post, atlas, pics, garage, input, view = null, run = null, mode = 'boot', T0 = 0, W = 0, H = 0;
@@ -141,9 +141,14 @@ function nav(d) {
 }
 
 // ---- the clock ----------------------------------------------------------
-let slowN = 0, fastN = 0, last = 0; const perf = (dt) => { if (O.quality !== 'auto' || document.hidden || mode === 'boot') return; if (dt > 0.0245) slowN++; else fastN++; if (slowN + fastN < 100) return; if (slowN > 55) { if (tier > 0) { tier--; applyQ(); } else if (scaleK > 0.6) scaleK -= 0.12; } slowN = fastN = 0; };
+// A frame under 20 a second counts by itself: four in a row and the picture goes
+// straight to the light one, then smaller. One alone is a hitch and is ignored.
+let slowN = 0, fastN = 0, crawl = 0, last = 0, rest = 0; const lighter = () => { if (tier > 0) { tier = 0; applyQ(); } else if (scaleK > 0.5) scaleK = Math.max(0.5, scaleK - 0.25); };
+const perf = (dt) => { if (O.quality !== 'auto' || document.hidden || mode === 'boot') return; if (dt >= 0.05) { if (dt < 4 && ++crawl >= 4) { crawl = 0; lighter(); } return; } crawl = 0; if (dt > 0.0245) slowN++; else fastN++; if (slowN + fastN < 100) return; if (slowN > 55) { if (tier > 0) { tier--; applyQ(); } else if (scaleK > 0.6) scaleK -= 0.12; } slowN = fastN = 0; };
 function loop(ms) {
-  requestAnimationFrame(loop); const now = ms / 1000, raw = last ? now - last : 1 / 60; last = now; const dt = Math.min(0.05, Math.max(0.001, raw)); if (dt < 0.05) perf(raw); if (r.domElement.width !== W) resize();
+  requestAnimationFrame(loop);
+  // no graphics card: the race behind the menu is a picture, so it may not keep the buttons waiting
+  if (soft && mode === 'menu' && O.quality === 'auto') { if (ms < rest) { for (const d of input.poll(ms)) nav(d); return; } rest = ms + 2500; } const now = ms / 1000, raw = last ? now - last : 1 / 60; last = now; const dt = Math.min(0.05, Math.max(0.001, raw)); perf(raw); if (r.domElement.width !== W) resize();
   r.info.reset(); const n = input.poll(ms); input.grab = mode === 'race' || mode === 'replay'; if (mode === 'race') { if (input.start) pause(); else if (run.pre > 0 && n.includes('ok') && run.t > 0.4) run.pre = 0.001; } else if (mode === 'replay') { if (n.some((x) => x === 'ok' || x === 'back' || x === 'start')) run.stop(); } else if (menu.className) { for (const d of n) { nav(d); if (!menu.className) break; } if (mode === 'pause' && input.start && n.includes('start')) onBack?.(); }
   document.documentElement.classList.toggle('racing', mode === 'race' || mode === 'replay');
   if (mode === 'garage' || mode === 'podium') { garage.update(dt, now); const s = q.scale * scaleK; post.q.refl = false; post.size(Math.round(W * s), Math.round(H * s), 1); garage.draw(post, [0, 0, W, H], now); } else if (run) { if (mode !== 'pause') run.frame(dt, now); if (!__ck.blind) run.draw(now); }
@@ -152,10 +157,12 @@ function loop(ms) {
 async function boot() {
   $('#load').textContent = t('loading'); $('#tDrift').textContent = t('DRIFT'); $('#tItem').textContent = t('ITEM'); $('#tRew').textContent = t('REW'); const bar = (p) => { $('#bar').style.width = p * 100 + '%'; };
   try { r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); } catch { $('#load').textContent = t('noGL'); return; }
+  const gl = r.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'); soft = O.quality === 'auto' && /swiftshader|llvmpipe|software|basic render/i.test(String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : '')); if (soft) { tier = 0; scaleK = 0.5; Object.assign(q, Q[0]); }
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.autoClear = false; r.info.autoReset = false; resize(); addEventListener('resize', resize); input = new Input(O); post = new Post(r, q); let n = 0; await Promise.all([loadTextures(), loadKarts(() => bar(++n / 30)), loadAtlas().then((a) => { atlas = a; }), document.fonts.load('20px "Lilita One"').catch(() => {})]);
-  pics = photos(r); garage = new Garage(r); input.bindTouch($('#tSteer'), { drift: $('#tDrift'), item: $('#tItem'), brake: $('#tBrake'), rewind: $('#tRew') }); document.documentElement.classList.toggle('coarse', coarse); snd.level(O.sound ? 1 : 0, O.music ? 1 : 0); for (const e of ['pointerdown', 'keydown', 'touchend']) addEventListener(e, () => { snd.unlock(); if (mode === 'menu') snd.music('menu'); }, { passive: true }); $('#pauseBtn').addEventListener('click', pause); canvas.addEventListener('pointerdown', () => { if (mode === 'replay') run.stop(); else if (mode === 'race' && run.pre > 0 && run.t > 0.4) run.pre = 0.001; }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  const breathe = () => new Promise((ok) => setTimeout(ok, 0));   // between the long steps, so a press on the way home is heard
+  await breathe(); pics = photos(r); await breathe(); garage = new Garage(r); await breathe(); input.bindTouch($('#tSteer'), { drift: $('#tDrift'), item: $('#tItem'), brake: $('#tBrake'), rewind: $('#tRew') }); document.documentElement.classList.toggle('coarse', coarse); snd.level(O.sound ? 1 : 0, O.music ? 1 : 0); for (const e of ['pointerdown', 'keydown', 'touchend']) addEventListener(e, () => { snd.unlock(); if (mode === 'menu') snd.music('menu'); }, { passive: true }); $('#pauseBtn').addEventListener('click', pause); canvas.addEventListener('pointerdown', () => { if (mode === 'replay') run.stop(); else if (mode === 'race' && run.pre > 0 && run.t > 0.4) run.pre = 0.001; }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); });
-  attract(); bar(1); requestAnimationFrame((ms) => { loop(ms); requestAnimationFrame(() => { $('#veil').classList.add('off'); title(); }); });
+  attract(); bar(1); await breathe(); requestAnimationFrame((ms) => { loop(ms); requestAnimationFrame(() => { $('#veil').classList.add('off'); title(); }); });
 }
 window.__ck = { get mode() { return mode; }, get run() { return run; }, get view() { return view; }, get post() { return post; }, get tier() { return tier; }, opts: O, best: BEST, info: () => r.info.render, start, set g(v) { G = v; } };
 window.__tokoTable = { pause, resume: () => { if (mode === 'pause') onBack?.(); }, recap: () => run && !run.o.attract ? { track: run.o.track, place: run.me[0]?.rank } : null };

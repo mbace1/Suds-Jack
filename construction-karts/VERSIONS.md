@@ -1,5 +1,17 @@
 # Construction Karts — versions
 
+## v5 — 2026-12-30
+
+**Slow machines.**
+
+- The automatic picture quality ignored every frame slower than 20 a second, so
+  the machines that needed help most never got any. Four slow frames in a row
+  now drop it straight to the light picture, and four more make that smaller.
+- With no graphics card the game starts light, and the race behind the menu
+  redraws every few seconds instead of keeping the buttons waiting. The way
+  home answers in a tenth of a second there; it took seven.
+- Loading takes a breath between its long steps, so a press is heard.
+
 ## v4 — 2026-12-30
 
 **A sharp picture.**

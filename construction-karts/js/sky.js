@@ -1,8 +1,8 @@
 // Above, around and underneath: paper sky, cotton clouds on strings, the sun,
 // and the table the whole thing stands on.
-import { THREE, U, M as MAT, paper, Batch, S, xf, lin, mulberry } from './gfx.js?v=4';
-import { lightAt, THEMES } from './themes.js?v=4';
-import { rope } from './world.js?v=4';
+import { THREE, U, M as MAT, paper, Batch, S, xf, lin, mulberry } from './gfx.js?v=5';
+import { lightAt, THEMES } from './themes.js?v=5';
+import { rope } from './world.js?v=5';
 
 const DOME = `uniform vec3 uZen,uHor,uSun,uDir; uniform float uNight,uTime; varying vec3 vD;
 float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }

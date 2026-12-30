@@ -1,9 +1,9 @@
 // The place: a hill cut into sheets of corrugated card, a road laid on it, and
 // everything a kid would stand along it. Built once from the track's numbers,
 // so a corner that moves in tracks.js moves its walls, its trees and its lamps.
-import { THREE, U, M as MAT, paper, Batch, S, xf, lin, shade, mulberry } from './gfx.js?v=4';
-import { THEMES, SKIN, lightAt } from './themes.js?v=4';
-import { F, height, project, lean } from './track.js?v=4';
+import { THREE, U, M as MAT, paper, Batch, S, xf, lin, shade, mulberry } from './gfx.js?v=5';
+import { THEMES, SKIN, lightAt } from './themes.js?v=5';
+import { F, height, project, lean } from './track.js?v=5';
 
 const SHEET = 1.25;                                  // one layer of card
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
