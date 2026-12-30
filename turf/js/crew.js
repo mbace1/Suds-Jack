@@ -5,8 +5,8 @@
 // Every order they give goes through the plan the player's own orders go
 // through: shown on the board first, with its cost, then done. So it can always
 // be stopped, and stopping it leaves that person and that plan in your hands.
-import { canUnitAct, endPlayerTurn } from './combat.js?v=25';
-import { decide, CALLS } from './habits.js?v=2';
+import { canUnitAct, endPlayerTurn } from './combat.js?v=26';
+import { decide, CALLS } from './habits.js?v=3';
 
 export const MODES = [
   { id: 'play', name: 'Play', sub: 'You move them' },
