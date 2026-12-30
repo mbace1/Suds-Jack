@@ -136,7 +136,7 @@ function leave() { $('#pauseBtn').hidden = true; $('#touch').hidden = true; docu
 
 // move the focus to the nearest button that way
 function nav(d) {
-  if (d === 'ok') { const a = document.activeElement; if (a && menu.contains(a) && a.tagName === 'BUTTON') a.click(); return; } if (d === 'back') { if (onBack) { snd.play('back'); onBack(); } return; } if (d === 'start') return;
+  if (d === 'ok') { const a = document.activeElement; if (a && menu.contains(a) && a.tagName === 'BUTTON') a.click(); else (menu.querySelector('.go') ?? menu.querySelector('.sel') ?? menu.querySelector('button'))?.click(); return; } if (d === 'back') { if (onBack) { snd.play('back'); onBack(); } return; } if (d === 'start') return;
   const L = [...menu.querySelectorAll('button')], a = document.activeElement; if (!L.length) return; if (!L.includes(a)) { L[0].focus(); return; } const A = a.getBoundingClientRect(), ax = (A.left + A.right) / 2, ay = (A.top + A.bottom) / 2; let b = null, s = 1e9; for (const n of L) { if (n === a) continue; const B = n.getBoundingClientRect(), dx = (B.left + B.right) / 2 - ax, dy = (B.top + B.bottom) / 2 - ay, m = d === 'up' ? -dy : d === 'down' ? dy : d === 'left' ? -dx : dx; if (m < 8) continue; const o = d === 'up' || d === 'down' ? Math.max(0, B.left - A.right, A.left - B.right) + Math.abs(dx) * 0.12 : Math.max(0, B.top - A.bottom, A.top - B.bottom) * 4 + Math.abs(dy); const v = m + o * 2.2; if (v < s) { s = v; b = n; } } if (b) { b.focus(); b.scrollIntoView({ block: 'nearest' }); snd.play('move'); }
 }
 

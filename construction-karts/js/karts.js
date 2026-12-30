@@ -27,7 +27,8 @@ function smoothNormals(g) {
   for (let i = 0; i < P.count; i++) { const a = m.get(key(i)), l = Math.hypot(...a) || 1; N.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); }
 }
 export async function loadKarts(onStep = () => {}) {
-  const L = new GLTFLoader(), get = async (f) => { const g = await L.loadAsync(url(f)); onStep(); return g; };
+  const L = new GLTFLoader(); L.register((p) => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'img' }; }); // an <img>, not fetch(blob:): some hosts forbid that
+  const get = async (f) => { const g = await L.loadAsync(url(f)); onStep(); return g; };
   const [ms, ds, ps] = await Promise.all([Promise.all(MACHINES.map((m) => get(m.id))), Promise.all(DRIVERS.map((d) => get(d.id))), Promise.all(PROPS.map(get))]);
   MACHINES.forEach((m, i) => {
     const s = ms[i].scene, root = new THREE.Group(); root.add(s); if (m.flip) s.rotation.y = Math.PI; s.updateMatrixWorld(true); const far = bake(root);
