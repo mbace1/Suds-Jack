@@ -1,13 +1,13 @@
 import { availableVisits, openVisit, activeVisit, chooseVisit, leaveVisit } from './visits.js?v=23';
 import { settleScreen, enterScreen } from './screens.js?v=9';
-import { mountSceneSpeaker, disposeSceneSpeaker } from './scene-speaker.js?v=2';
+import { mountNewsreader, disposeNewsreader } from './newsreader.js?v=1';
 import { renderChapterPeople } from './chapter-narrative.js?v=4';
 import { loadGameData, loadMarketNews, loadStreet, loadTalks, loadFaces, loadStage, STAGES, shortestPath, assetUrl } from './content.js?v=12';
-import { leave as leaveScreen, arrive as arriveAt, passage } from './passage.js?v=8';
+import { leave as leaveScreen, arrive as arriveAt, passage } from './passage.js?v=9';
 import { mountTitle } from './title.js?v=1';
 import { pictureHtml, fitPicture, sceneClock, SQUARES } from './scenery.js?v=2';
 import { icon, markOf, hasMark } from './icons.js?v=1';
-import { nudge as moveMap, mountCityBoard, travel, finish as finishTrip, travelling, toggleWide, isWide, waysOf, cityBoard, linesAt, rideFilm, drawChip } from './city-board.js?v=9';
+import { nudge as moveMap, mountCityBoard, travel, finish as finishTrip, travelling, toggleWide, isWide, waysOf, cityBoard, linesAt, rideFilm, drawChip } from './city-board.js?v=10';
 import {
   SAVE_KEY, createState, throwDice, loadState, saveState, currentSchedule, currentEncounter,
   formatBlock, requirementStatus, choiceStatus, chooseEncounter, advanceSchedule, deployedCrew,
@@ -26,8 +26,8 @@ import { wouldLose, makeRoom, setAside, onShelf, bringBack, started, dayOf } fro
 import { createPauseMenu } from './pause.js?v=9';
 import { createPlaylog, summarise, report as playReport } from './playlog.js?v=4';
 import { TESTS } from './testlist.js?v=5';
-import { playScene, scene } from './cinema.js?v=2';
-import * as arrivalSound from './arrival-sound.js?v=4';
+import { playScene, scene } from './cinema.js?v=3';
+import * as arrivalSound from './arrival-sound.js?v=5';
 import { wake as wakeSound, till, steps, sting, murmur, bell, spit, thud, tram as tramSound, soundOn, setSound, soundState } from './sound.js?v=8';
 import { createFaces, beatsOf, onPicture } from './talk.js?v=6';
 import { marked } from './moods.js?v=1';
@@ -149,7 +149,7 @@ let state;
 // until they press SEND in the pause menu's PLAYTEST NOTES.
 let playlog = null, playlogEnded = false;
 // The build's label, said in the pause menu and on every playtest note.
-const APP_VERSION = 'v4.142';
+const APP_VERSION = 'v4.143';
 // The road (road.js): events in transit and on arrival. Empty until loaded,
 // and a failed load leaves the city exactly as it was, with no events.
 // Waist-up cut-ins (cutin-stage.js; owner, 2026-10-23: NPCs "zoomed from waist up layered over with a text bubble and
@@ -466,7 +466,7 @@ function playArrival(from = state) {
   const interest = data.content.campaign.settlement?.nightly_interest_eur;
   const debt = `Aatami steps off the 3 at Piritori with €${Math.round(from.cash)}, ${Math.round(from.markka)} mk and a debt of €${Math.round(from.debt)}${interest ? ` that grows by €${interest} every night` : ''}.`;
   return playScene([
-    // The film's own cuts (web/tools/arrival-film/film.py, and arrival-sound.js hears them too).
+    // The film's own cuts (web/tools/arrival-film/drawn.cjs, and arrival-sound.js hears them too).
     { picture: 'arrival-window', seconds: 104 / 24, at: '65% 50%' },
     { picture: 'arrival-comes', seconds: 108 / 24, push: [1, 1.08], at: '60% 45%' },
     { picture: 'arrival-steps', seconds: 140 / 24, at: '50% 40%' },
@@ -476,7 +476,7 @@ function playArrival(from = state) {
   ], { inside: $('game'), label: 'Arrival', film: 'arrival', sound: arrivalSound, lines: [
     { from: .5, to: 5.4, text: 'Kallio, 2003. It has rained for a week and the gutters have given up.' },
     { from: 7.4, to: 14.4, text: debt },
-    { from: 15.1, to: 18.3, text: 'Up Vaasankatu the Tokon Ramen sign flickers.' },
+    { from: 15.1, to: 18.3, text: 'Up Vaasankatu the light at Tokon Ramen flickers.' },
     { from: 18.8, to: 25.1, text: 'The man in the fur hat is at the tram stop again. He was there yesterday. Nobody gets on with him.' },
   ], home: () => { const him = document.querySelector('.map-aatami circle')?.getBoundingClientRect(); return him?.width ? { x: him.left + him.width / 2, y: him.top + him.height / 2 } : null; } });
 }
@@ -608,7 +608,7 @@ function render() {
     ramen: renderRamen,
     case: renderCase,
   };
-  disposeSceneSpeaker();
+  disposeNewsreader();
   const fresh = onScreen !== mode, film = fresh ? null : root.querySelector('.scene-viewport video.scene-image'), scrolled = fresh ? 0 : root.querySelector('.sheet-in')?.scrollTop ?? 0;
   leaveScreen(root, onScreen, mode, reducedMotion); onScreen = mode;
   root.style.setProperty('--now', sceneClock());
@@ -626,7 +626,7 @@ function render() {
   // map scrolled away. Same-mode re-renders keep their place.
   if (root.dataset.shown !== mode) { root.scrollTop = 0; root.dataset.shown = mode; }
   const speakerHost = root.querySelector('[data-speaker]');
-  if (speakerHost) mountSceneSpeaker(speakerHost, assetUrl(data, speakerHost.dataset.asset), speakerHost.dataset.speaker);
+  if (speakerHost) mountNewsreader(speakerHost, data.content.news[0].arvo_copy);
   mountTalk();
 
   // DESIGN_AUTHORITY.md addendum 2026-08-28: real 3D, not just registered
@@ -1783,7 +1783,7 @@ function payOf(member) {
 /** A face in a ring: the same person who turns up in the fight, drawn from the
  *  same body (web/tools/build-busts.cjs, people/looks.mjs). */
 const lookOf = member => member.id === 'aatami' ? 'aatami' : looksOf(state, data).get(member.id) ?? slotLook(member.id) ?? member.look ?? 'hired';
-const face = member => `<div class="crew-portrait" aria-hidden="true"><img class="head" src="${esc(new URL(`../../art/v3/characters/busts/${lookOf(member)}.webp?v=2`, import.meta.url).href)}" width="200" height="200" alt=""></div>`;
+const face = member => `<div class="crew-portrait" aria-hidden="true"><img class="head" src="${esc(new URL(`../../art/v3/characters/busts/${lookOf(member)}.webp?v=3`, import.meta.url).href)}" width="200" height="200" alt=""></div>`;
 
 /** Somebody who is or was with you, or whom a scene can bring: the content
  *  holds three more people nobody can hire yet, and they are not listed. */
@@ -2321,8 +2321,7 @@ function renderNews() {
     <div class="picture-screen news-layout">
       <section class="tv-shell" aria-label="Television bulletin presented by fictional newscaster Arvo Linde">
         <div class="tv-screen">
-          <div class="studio"></div>
-          <div class="scene-speaker arvo-speaker" data-speaker="arvo" data-asset="presenter-arvo-linde-v05" aria-label="Arvo Linde"></div><div class="arvo arvo-fallback" aria-hidden="true"><i class="body"></i><i class="shirt"></i><i class="tie"></i><i class="head"></i><i class="hair"></i><i class="face-line"></i></div>
+          <div class="scene-speaker arvo-speaker" data-speaker="arvo" role="img" aria-label="Arvo Linde reads the news"></div>
           <div class="news-lower-third">Arvo Linde <span>The evening news</span></div>
         </div>
         <div class="tv-knobs" aria-hidden="true"><i></i><i></i></div>
