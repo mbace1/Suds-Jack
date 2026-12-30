@@ -1,4 +1,4 @@
-import { Sim, emptyIntent, yawOf } from '../js/core/sim.js?v=17';
+import { Sim, emptyIntent, yawOf } from '../js/core/sim.js?v=18';
 const DT = 1 / 120;
 // A plain bot plays each version from the first wave to the last.
 export function bot(version, seed, skill = 1, endless = false, limit = 400) { const s = new Sim(version, { seed, endless }); let k = 0, sharp = null; const it = emptyIntent();
@@ -10,7 +10,7 @@ export function bot(version, seed, skill = 1, endless = false, limit = 400) { co
 // Skill is what separates people: 1 aims true, never stands still and dodges what it sees. Lower skill aims wide,
 // stops to shoot, reacts late or not at all.
 // The same bot, finding its way: fights, takes what is free, explores everything, then the boss and down.
-import { neighbour } from '../js/core/floor.js?v=17';
+import { neighbour } from '../js/core/floor.js?v=18';
 export function mapBot(version, seed, skill = 1, limit = 240, floors = 99, immortal = false) {
   const s = new Sim(version, { seed, map: true }), it = emptyIntent(); let k = 0, sharp = null, stuck = 0, lx = 0, lz = 0, side = 1; const h = i => { const v = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453; return v - Math.floor(v); }, off = 1 - skill;
   while (s.state === 'playing' && s.time < limit && s.floor.n <= floors) { k++; const p = s.p; if (immortal) p.hp = p.maxHp; Object.assign(it, emptyIntent()); it.yaw = p.yaw; it.pitch = -0.12; it.assist = 0.9;

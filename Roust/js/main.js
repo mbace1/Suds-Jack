@@ -1,26 +1,26 @@
 // The combat lab: one room, one enemy script, three combat versions, and a report.
 import * as THREE from 'three';
-import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=17';
-import { VERSIONS } from './content/versions.js?v=17';
-import { WEAPONS } from './content/weapons.js?v=17';
-import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=17';
-import { makePill } from './core/pills.js?v=17';
-import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=17';
-import { drawBird, drawLoose } from './draw/bird.js?v=17';
-import { PATHS, exitWords } from './content/acts.js?v=17';
-import { gearWords } from './content/gear.js?v=17';
-import { Stage } from './draw/stage.js?v=17';
-import { setTide } from './draw/nature.js?v=17';
-import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=17';
-import { Ink, CHOICE } from './draw/ink.js?v=17';
-import { Pace, PACE } from './core/pace.js?v=17';
-import { SpeedTest } from './speed.js?v=17';
-import { drawMoon } from './draw/moon.js?v=17';
-import { drawLoft } from './draw/loft.js?v=17';
-import { Input } from './input.js?v=17';
-import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=17';
+import { Sim, CAM, dirOf, emptyIntent } from './core/sim.js?v=18';
+import { VERSIONS } from './content/versions.js?v=18';
+import { WEAPONS } from './content/weapons.js?v=18';
+import { EFFECTS, FAMILIES, baseMods } from './content/effects.js?v=18';
+import { makePill } from './core/pills.js?v=18';
+import { Pen, PAINTS, WHITE, DANGER, hash, shared, hueTones } from './draw/pen.js?v=18';
+import { drawBird, drawLoose } from './draw/bird.js?v=18';
+import { PATHS, exitWords } from './content/acts.js?v=18';
+import { gearWords } from './content/gear.js?v=18';
+import { Stage } from './draw/stage.js?v=18';
+import { setTide } from './draw/nature.js?v=18';
+import { drawRonnie, drawEnemy, drawShots, drawRoom, drawPills, drawTrail, drawLive, drawMoments, drawGates, ownedPaints } from './draw/figures.js?v=18';
+import { Ink, CHOICE } from './draw/ink.js?v=18';
+import { Pace, PACE } from './core/pace.js?v=18';
+import { SpeedTest } from './speed.js?v=18';
+import { drawMoon } from './draw/moon.js?v=18';
+import { drawLoft } from './draw/loft.js?v=18';
+import { Input } from './input.js?v=18';
+import { PLAY, sound, unlock, score, duck, heard } from './audio.js?v=18';
 
-export const BUILD = 'combat lab 17';
+export const BUILD = 'combat lab 18';
 const $ = id => document.getElementById(id), STEP = 1 / 120;
 let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = $('view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
@@ -42,7 +42,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } c
 const OPT = { look: 1, sound: 0.8, music: 0.7, calm, soft: false, flip: false, ink: true, ...store.opt }; { const q = new URLSearchParams(location.search).get('look') ?? document.documentElement.dataset.look; if (q === '2') OPT.ink = true; if (q === '1') OPT.ink = false; } for (const k of ['flood', 'grow', 'lines']) if (store.choice?.[k] != null) CHOICE[k] = store.choice[k];
 function applyOpt() { input.sens = OPT.look; input.invert = OPT.flip; sound.vol = OPT.sound; sound.music = OPT.music; sound.on = OPT.sound > 0; calm = OPT.calm; stage.calm = calm; input.shake = !calm; for (const b of document.querySelectorAll('#opts [data-pick]')) { b.hidden = !OPT.ink; b.querySelector('b').textContent = 'ABC'[CHOICE[b.dataset.pick]]; } $('speedBtn').hidden = from === 'pause'; sim.soft = OPT.soft ? 0.55 : 1; for (const b of document.querySelectorAll('#opts [data-k]')) { const v = OPT[b.dataset.k]; if (b.type === 'range') { b.value = v; b.style.setProperty('--v', `${(v - b.min) / (b.max - b.min) * 100}%`); } else b.setAttribute('aria-pressed', v); } $('mute').setAttribute('aria-pressed', sound.on); store.opt = OPT; save(); }
 let from = 'menu'; function options() { from = mode === 'pause' ? 'pause' : 'menu'; applyOpt(); show('opts'); }
-const share = r => { const n = r.meleeKills + r.gunKills + (r.pillKills || 0); return n ? r.meleeKills / n : 0; }, mine = id => store.runs.filter(r => r.version === id && r.build === BUILD);
+const share = r => { const n = r.meleeKills + r.gunKills + (r.pillKills || 0) + (r.bodyKills || 0); return n ? r.meleeKills / n : 0; }, mine = id => store.runs.filter(r => r.version === id && r.build === BUILD);
 
 const stageSim = () => { const s = new Sim('simple', { waves: [[]] }); s.waveT = 1e9; s.room.blocks = []; s.dress(s.room, 11, ['hills', 'dunes', 'swell', 'terraces', 'isles', 'folds', 'spiral', 'steps'][Math.floor(Math.random() * 8)]); s.here ||= null; s.roomKey++; return s; };
 let sim = stageSim(), mode = 'menu', current = null, acc = 0, freeze = 0, last = 0, t = 0, shake = 0, fx = [], amp = 0, pace = new Pace(store.step), test = null, lastMode = '', hurt = 0, glide = 0, demo = -1, again = false, message = 0;
@@ -161,6 +161,7 @@ function react() {
     else if (e.t === 'wave') stage.dry(); else if (e.t === 'pill') { const q = e.pill, c = hueTones(q.hue ?? 48), all = q.scope === 'all'; stage.dry(); freeze = calm ? 0 : 0.12; shake = all ? 0.8 : 0.4; say(q.name, 1.8, q.mystery ? words(q) : ''); burst({ ...e, h: 2 }, all ? 70 : 34, 10, [...c, WHITE], 0.9); stage.paint(e.x, e.z, c, 0, 0, all ? 1.5 : 1); for (let i = 0; i < (all ? 4 : 2); i++) stage.ripple(e.x, e.z, 7 + i * 8, i % 2 ? hueTones(q.hue2 ?? 200)[0] : c[0]); }
     else if (e.t === 'form') { const c = hueTones(e.hue ?? 48); freeze = calm ? 0 : 0.3; shake = 1; say(FAMILIES[e.form].word, 2.6); burst({ ...e, h: 2 }, 120, 14, [...c, WHITE], 1.2); for (let i = 0; i < 5; i++) stage.ripple(e.x, e.z, 6 + i * 6, c[i % 3]); }
     else if (e.t === 'blast') { if (fx.length < 180) burst(e, 5, 6, [hue(), WHITE], 0.25); if (e.R > 2.2) stage.ripple(e.x, e.z, e.R, hue()); } else if (e.t === 'pad' || e.t === 'lift' || e.t === 'surf') stage.ripple(e.x, e.z, 3, sim.mutation ? hueTones(190)[0] : WHITE); else if (e.t === 'glint') { burst({ ...e, y: e.y + 0.9, h: 0.6 }, e.all ? 40 : 14, e.all ? 9 : 5, sim.mutation ? [...hueTones(190), WHITE] : [WHITE], 0.6); if (e.all) { stage.ripple(e.x, e.z, 10, hue()); hud(true); } } else if (e.t === 'moonfull') { burst({ ...e, h: 1 }, 18, 5, [WHITE], 0.6); stage.ripple(e.x, e.z, 3, WHITE); } else if (e.t === 'moondash') { stage.ripple(e.x, e.z, 9, sim.mutation ? hueTones(52)[1] : WHITE); hud(true); } else if (e.t === 'tow') burst(e, 4, 5, [sim.mutation ? hue() : WHITE], 0.25); else if (e.t === 'ram') burst(e, 16, 9, [sim.mutation ? hue() : WHITE, WHITE], 0.4); else if (e.t === 'sip') burst(e, 3, 4, [WHITE], 0.25);
+    else if (e.t === 'tail') { stage.ripple(e.x, e.z, e.R, hue()); burst(e, 8, 6, [hue(), WHITE], 0.3); } else if (e.t === 'punch') burst(e, 7, 6, [WHITE, hue()], 0.22); else if (e.t === 'gore') burst(e, 16, 9, e.cold ? [...hueTones(190), WHITE] : [hue(), WHITE], 0.4); else if (e.t === 'shed') stage.ripple(e.x, e.z, 4, hue());
     else if (e.t === 'shock') { shake = 0.4; stage.ripple(e.x, e.z, e.R, PAINTS.green[0]); burst(e, 14, 8, PAINTS.green, 0.4); } else if (e.t === 'ward') { stage.ripple(e.x, e.z, 4, PAINTS.blue[0]); burst(e, 18, 8, PAINTS.blue, 0.5); } else if (e.t === 'won' || e.t === 'dead') { finish(); return; } }
 }
 function draw(dt) {

@@ -42,6 +42,8 @@ columns, swell, spires, ribs, flat. Each path names four; room pills can bring a
   Only sight, unaimed shots, jumps and running speed ask about the slope.
 - **The body:** `js/core/morph.js` turns the pills taken into one set of numbers (`sim.morph`) that bend Ronnie's own body. `warp` and
   the shader text `WARP` hold the same few lines: change both. A new growth needs a row in `DO` there. Looks only: the hit size stays.
+- **What a body does:** `js/core/body.js`, one line per part, switched on by the numbers in `sim.morph` (`BODY_ACT`).
+- **Still water:** `Ink.mirror` draws everyone once more from below at half size, only when sharpness allows; the sky in it is computed (`pond`).
 - **Two looks, one picture:** `first()` in `js/draw/ink.js` decides where the 1.0 look has the ground; `share()` in `js/draw/blend.js` how much per room.
 - **Sharpness:** `js/core/pace.js` decides it from frame times (down at once, up only in a quiet moment); `js/speed.js` is the
   speed test in Settings, and its answer becomes the starting point on that device (`store.step`).

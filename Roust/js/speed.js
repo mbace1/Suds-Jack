@@ -1,6 +1,6 @@
 // The speed test. Four heavy scenes, each drawn for a moment and timed until the graphics card has really finished
 // (reading one pixel back forces it to). Then the worst one again, smaller, to work out the sharpest picture that fits.
-import { fit, STEPS } from './core/pace.js?v=17';
+import { fit, STEPS } from './core/pace.js?v=18';
 export const SCENES = ['meadow', 'sea', 'isles', 'spiral'], SMALL = 0.6;
 const ask = { ms: 1100, most: 60, least: 4 };
 export class SpeedTest {

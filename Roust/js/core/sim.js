@@ -1,22 +1,23 @@
 // The rules of the room. No three.js, no DOM: tests drive this through the same
 // intent object the keyboard, pad and touch controls fill in.
-import { WEAPONS } from '../content/weapons.js?v=17';
-import { VERSIONS } from '../content/versions.js?v=17';
-import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=17';
-import { MAX_LEVEL } from '../content/parts.js?v=17';
-import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=17';
-import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=17';
-import { Land, FLAT, PLACES } from './land.js?v=17';
-import { KINDS } from './foes.js?v=17';
-import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=17';
-import { Ride } from './ride.js?v=17';
-import { Flight } from './flight.js?v=17';
-import { makeGear, wear } from '../content/gear.js?v=17';
-import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=17';
-import { morphOf } from './morph.js?v=17';
-import { makeMoons, stepMoon } from './moon.js?v=17';
-import { TIDE, hasTide, makeTide, tideAt, stepTide, stepWake } from './tide.js?v=17';
-import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=17';
+import { WEAPONS } from '../content/weapons.js?v=18';
+import { VERSIONS } from '../content/versions.js?v=18';
+import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=18';
+import { MAX_LEVEL } from '../content/parts.js?v=18';
+import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=18';
+import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=18';
+import { Land, FLAT, PLACES } from './land.js?v=18';
+import { KINDS } from './foes.js?v=18';
+import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=18';
+import { Ride } from './ride.js?v=18';
+import { Flight } from './flight.js?v=18';
+import { makeGear, wear } from '../content/gear.js?v=18';
+import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=18';
+import { stepBody, landBody, hurtBody } from './body.js?v=18';
+import { morphOf } from './morph.js?v=18';
+import { makeMoons, stepMoon } from './moon.js?v=18';
+import { TIDE, hasTide, makeTide, tideAt, stepTide, stepWake } from './tide.js?v=18';
+import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=18';
 
 // Movement carried over from SKLTR, where it was already tuned.
 export const MOVE = { speed: 8.8, sprint: 1.45, accel: 30, airAccel: 7, dashSpeed: 35, dashTime: 0.22, dashCD: 0.8,
@@ -51,7 +52,7 @@ export class Sim {
     this.p = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, face: 0, hp: 100, maxHp: 100, ground: true, coyote: 0, jumpBuf: 0, airJump: 1,
       dash: 0, dashX: 0, dashZ: 0, dashCD: 0, iframe: 0, tagged: new Set(), fireT: 0, faceHold: 0, swing: null, chain: 0, chainT: 0, swingBuf: 0,
       guard: false, guardT: 0, hurtT: 0, weapon: 0, colour: 0, parts: {}, tints: {}, growths: [], spare: 0, spareT: 0, ward: 0, wardT: 0, inkT: 0, target: null, stride: 0 };
-    this.stats = { version: versionId, time: 0, moving: 0, dashes: 0, dashDodges: 0, gunKills: 0, pillKills: 0, meleeKills: 0, finishes: 0, hits: 0, hitsWhileSwinging: 0, parries: 0, flurries: 0, nearMisses: 0, waves: 0, won: false, pills: [], weaponTime: {}, rooms: 0, floor: 0, bosses: 0, hurtBy: {}, healed: 0, earned: 0, spent: 0, paths: [] };
+    this.stats = { version: versionId, time: 0, moving: 0, dashes: 0, dashDodges: 0, gunKills: 0, pillKills: 0, bodyKills: 0, meleeKills: 0, finishes: 0, hits: 0, hitsWhileSwinging: 0, parries: 0, flurries: 0, nearMisses: 0, waves: 0, won: false, pills: [], weaponTime: {}, rooms: 0, floor: 0, bosses: 0, hurtBy: {}, healed: 0, earned: 0, spent: 0, paths: [] };
     this.map = map; this.ink = 0; this.exits = []; this.soft = 1; if (map) this.newFloor(1);
   }
   get weapon() { return WEAPONS[this.version.weapons[this.p.weapon]]; }
@@ -71,7 +72,7 @@ export class Sim {
   // Gives a room its land and thins its blocks out: on real ground they are landmarks, not platforms.
   dress(a, seed, kind, high = false) { a.land = kind === 'flat' ? FLAT : new Land(kind, seed, a.radius); if (!a.land.flat) a.blocks = a.blocks.filter((b, i) => (seed + i * 7) % 5 < 2).map(b => { const w = Math.min(b.w, 3.6), d = Math.min(b.d, 3.6); return { ...b, w, d }; }); this.furnish(a, seed, kind, high); return a; }
   // What a room may hold besides its land.
-  furnish(a, seed, kind, high) { delete a.isles; delete a.falls; delete a.tide; delete a.moons; const moons = this.m.moons + (high && seed % 7 < 3 ? 1 + seed % 2 : 0); if (moons) a.moons = makeMoons(rng(seed + 97), a.radius, Math.min(4, moons + (this.m.moons ? 1 : 0))); if (this.m.tide || hasTide(kind, seed)) a.tide = makeTide(rng(seed + 83), a.radius); const up = kind === 'isles' ? 7 : this.m.loft || high && seed % 5 < 2 ? 4 : 0; if (up) Object.assign(a, makeLoft(rng(seed + 61), a, a.land || this.land, DIRS, up)); }
+  furnish(a, seed, kind, high) { delete a.isles; delete a.falls; delete a.tide; delete a.moons; const moons = this.m.moons + (high && seed % 7 < 3 ? 1 + seed % 2 : 0); if (moons) a.moons = makeMoons(rng(seed + 97), a.radius, Math.min(4, moons + (this.m.moons ? 1 : 0))); if (this.m.tide || hasTide(kind, seed)) a.tide = makeTide(rng(seed + 83), a.radius); const up = kind === 'isles' ? 7 : this.m.loft || high && seed % 5 < 3 ? 4 : 0; if (up) Object.assign(a, makeLoft(rng(seed + 61), a, a.land || this.land, DIRS, up)); }
   placeFor(room) { const f = this.floor, r = rng(f.seed + 77), P = PATHS[f.path], own = P.lands.map(k => [r(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]); return room.type === 'start' ? (f.n === 1 ? 'flat' : own[0]) : room.type === 'boss' ? (f.last ? 'flat' : P.boss) : room.type === 'treasure' ? 'sea' : room.type === 'secret' ? 'flat' : own[room.seed % 4]; } // four lands to a floor
   heightAt(x, z, pad = 0) { let h = 0; for (const b of this.room.blocks) if (Math.abs(x - b.x) < b.w / 2 + pad && Math.abs(z - b.z) < b.d / 2 + pad) h = Math.max(h, b.h); return h; }
   // The island whose top is under these feet, or close enough to step on. From below there is nothing there.
@@ -295,7 +296,7 @@ export class Sim {
     if (this.state !== 'playing') return;
     this.time += dt; this.stats.time = this.time; this.stats.weaponTime[this.weaponId] = (this.stats.weaponTime[this.weaponId] || 0) + dt; if (this.ride) return this.stepRide(dt, it);
     const wdt = (this.slow > 0 ? dt * FLURRY.slow : dt) * (this.m.still ? 0.3 + 0.7 * Math.min(1, Math.hypot(this.p.vx, this.p.vz) / 6) : 1); this.slow = Math.max(0, this.slow - dt);
-    this.stepPlayer(dt, it); this.stepBird(dt); stepWake(this, dt, wdt); stepMoon(this, dt, wdt); this.stepRoom(wdt); if (this.state !== 'playing') return; this.stepTrail(dt); this.stepPals(dt); this.stepBombs(wdt); if (this.state !== 'playing') return; this.stepEnemies(wdt); this.stepShots(dt, wdt);
+    this.stepPlayer(dt, it); this.stepBird(dt); stepWake(this, dt, wdt); stepMoon(this, dt, wdt); this.stepRoom(wdt); if (this.state !== 'playing') return; this.stepTrail(dt); this.stepPals(dt); this.stepBombs(wdt); if (this.state !== 'playing') return; this.stepEnemies(wdt); if (this.state !== 'playing') return; stepBody(this, dt); this.stepShots(dt, wdt);
     this.enemies = this.enemies.filter(e => e.alive);
     if (this.map) { if (this.state === 'playing') this.stepMap(dt); return; }
     if (this.state === 'playing' && !this.enemies.length) { if (this.wave >= 0 && this.waveT <= 0) { this.waveT = 1.3; this.stats.waves = this.wave + 1; if (this.endless || this.wave + 1 < this.waves.length) this.offer(); } if (this.pills.length) this.stepPills(dt); else this.waveT -= dt; if (this.waveT <= 0) this.nextWave(); }
@@ -313,7 +314,7 @@ export class Sim {
     // jump, with coyote time and buffering
     if (it.jump) p.jumpBuf = MOVE.buffer;
     if (p.ground) { p.coyote = MOVE.coyote; p.airJump = this.flaps; }
-    if (p.jumpBuf > 0 && (p.coyote > 0 || p.airJump)) { const air = p.coyote <= 0; if (air) p.airJump--; if (this.riding) { this.bird.flap = 1; } p.vy = MOVE.jump * this.m.jump * (air && this.riding ? 0.82 : 1) * (!air && p.surf > 0.5 ? TIDE.hop : 1); p.ground = false; p.coyote = 0; p.jumpBuf = 0; if (p.surf > 0.5 && this.room.tide && !air) { const t = this.room.tide; p.vx += t.x * TIDE.speed; p.vz += t.z * TIDE.speed; p.surf = 0; } this.emit('jump'); }
+    if (p.jumpBuf > 0 && (p.coyote > 0 || p.airJump)) { const air = p.coyote <= 0; if (air) p.airJump--; if (this.riding) { this.bird.flap = 1; } p.vy = MOVE.jump * this.m.jump * (this.riding ? 1 : 1 + this.morph.legs * 0.35) * (air && this.riding ? 0.82 : 1) * (!air && p.surf > 0.5 ? TIDE.hop : 1); p.ground = false; p.coyote = 0; p.jumpBuf = 0; if (p.surf > 0.5 && this.room.tide && !air) { const t = this.room.tide; p.vx += t.x * TIDE.speed; p.vz += t.z * TIDE.speed; p.surf = 0; } this.emit('jump'); }
 
     // dash, or the dash strike
     p.target = this.pickTarget(it);
@@ -338,7 +339,7 @@ export class Sim {
     const ox = p.x, oz = p.z, g0 = this.ground(ox, oz); p.x += p.vx * dt; p.z += p.vz * dt; this.pushOut(p, this.body.r, p.y);
     if (!p.ground && p.dash <= 0) p.y = Math.max(this.floorAt(p.x, p.z, p.y), p.y + g0 - this.ground(p.x, p.z)); // a jump is a true arc over the land
     if (p.dash <= 0) { const g = (p.vy > 0 ? MOVE.gravUp : MOVE.gravDown) * (Math.abs(p.vy) < MOVE.apexBand ? MOVE.apexHang : 1); p.vy -= g * this.m.grav * (this.riding && p.vy < 0 ? 0.72 : 1) * dt; p.y += p.vy * dt; }
-    const h = this.floorAt(p.x, p.z, p.y), was = p.ground; if (p.y <= h || (p.ground && p.y - h < MOVE.stepUp && p.vy <= 0)) { p.y = h; if (!was) { this.emit('land', { v: p.vy }); if (p.vy < -9 && this.level('leftFoot')) this.slamDown(); } p.vy = 0; p.ground = true; } else p.ground = false;
+    const h = this.floorAt(p.x, p.z, p.y), was = p.ground; if (p.y <= h || (p.ground && p.y - h < MOVE.stepUp && p.vy <= 0)) { p.y = h; if (!was) { this.emit('land', { v: p.vy }); if (p.vy < -9 && this.level('leftFoot')) this.slamDown(); landBody(this, p.vy); } p.vy = 0; p.ground = true; } else p.ground = false;
     if (p.strike) this.dashContact(ox, oz); if (p.dash <= 0) p.strike = false;
     const sp = Math.hypot(p.x - ox, p.z - oz) / dt; p.stride += sp * dt; if (sp > 2) this.stats.moving += dt;
 
@@ -446,7 +447,7 @@ export class Sim {
     if (p.guard && Math.abs(angDiff(yawOf(fx - p.x, fz - p.z), p.yaw)) < GUARD_ARC) { if (p.guardT <= PARRY) { this.stats.parries++; this.addColour(0.5); p.iframe = 0.2; this.emit('parry', { x: p.x, y: p.y + 1.1, z: p.z }); return 'parried'; } damage *= 0.2; this.emit('block'); p.hp -= damage; if (p.hp <= 0) this.die(); return 'blocked'; }
     if (p.ward) { p.ward = 0; p.wardT = 11 - 3 * this.level('leftHand'); p.iframe = 0.5; this.emit('ward', { x: p.x, y: p.y + 1, z: p.z }); return 'blocked'; }
     if (this.riding) { damage *= 0.65; if (--this.bird.feathers <= 0) this.bolt(); }
-    const who = by?.type || by || '?'; this.stats.hurtBy[who] = (this.stats.hurtBy[who] || 0) + damage; p.hp -= damage; p.iframe = 0.55; p.hurtT = 0.35; this.stats.hits++; if (p.swing) this.stats.hitsWhileSwinging++; p.colour = Math.max(0, Math.ceil(p.colour) - 1); this.emit('hurt'); if (p.hp <= 0) this.die(); else if (this.m.thorns) this.blast(p.x, p.y, p.z, 3 + this.m.thorns, 12 * this.m.thorns, 18 * this.m.thorns); return 'hit';
+    const who = by?.type || by || '?'; this.stats.hurtBy[who] = (this.stats.hurtBy[who] || 0) + damage; p.hp -= damage; p.iframe = 0.55; p.hurtT = 0.35; this.stats.hits++; if (p.swing) this.stats.hitsWhileSwinging++; p.colour = Math.max(0, Math.ceil(p.colour) - 1); this.emit('hurt'); hurtBody(this); if (p.hp <= 0) this.die(); else if (this.m.thorns) this.blast(p.x, p.y, p.z, 3 + this.m.thorns, 12 * this.m.thorns, 18 * this.m.thorns); return 'hit';
   }
   die() { this.p.hp = 0; this.state = 'dead'; this.emit('dead'); }
 

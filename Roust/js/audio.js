@@ -1,5 +1,5 @@
 // Small, dry sounds: noise, one drum and a few clean tones.
-import { Music } from './music.js?v=17';
+import { Music } from './music.js?v=18';
 let ctx = null, music = null; export const sound = { on: true, vol: 0.8, music: 0.7 }; let out = null;
 const master = c => { if (!out) { out = c.createGain(); const k = c.createDynamicsCompressor(); out.connect(k).connect(c.destination); } out.gain.value = sound.vol * 1.25; return out; };
 const ready = () => { if (!sound.on) return null; try { ctx ||= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch { return null; } };
@@ -21,5 +21,6 @@ export const PLAY = {
   surf: () => { scratch(0.8, 0.22, 900, 0.5); tone(165, 0.5, 'triangle', 0.1, 330); }, ram: () => { tone(95, 0.18, 'sine', 0.3, 45); scratch(0.12, 0.25, 1500); },
   lift: () => { scratch(0.9, 0.12, 1500, 0.6); [294, 370, 440, 587].forEach((f, i) => setTimeout(() => tone(f, 0.4, 'sine', 0.05, f * 1.5), i * 90)); }, dry: () => scratch(0.5, 0.1, 500, 0.5), sip: () => scratch(0.05, 0.08, 2600), glint: e => (e.all ? [880, 1109, 1319, 1760] : [1175, 1760]).forEach((f, i) => setTimeout(() => tone(f, 0.35, 'sine', 0.08), i * 80)),
   lob: () => { tone(130, 0.25, 'sine', 0.25, 420); scratch(0.1, 0.2, 600); }, beam: () => { tone(1800, 0.3, 'sawtooth', 0.12, 120); scratch(0.3, 0.3, 3600, 0.5); }, bump: () => tone(105, 0.12, 'sine', 0.22, 60), roll: () => [0, 1, 2, 3].forEach(i => setTimeout(() => tone(500 + i * 130, 0.05, 'square', 0.05), i * 55)), stage: () => { tone(40, 2.2, 'sawtooth', 0.28, 90); scratch(1.2, 0.3, 700, 0.5); [784, 587, 392, 196].forEach((f, i) => setTimeout(() => tone(f, 0.6, 'triangle', 0.13, f * 0.94), i * 120)); },
+  tail: () => { scratch(0.2, 0.24, 700, 0.8); tone(130, 0.14, 'sine', 0.16, 70); }, punch: () => { tone(170, 0.06, 'square', 0.05, 80); scratch(0.04, 0.12, 1800); }, gore: () => { tone(120, 0.16, 'sawtooth', 0.09, 50); scratch(0.1, 0.2, 1400); }, shed: () => [1568, 2093, 2637].forEach((f, i) => setTimeout(() => tone(f, 0.12, 'triangle', 0.05), i * 30)), peep: () => tone(1320, 0.09, 'sine', 0.05, 1760),
   offer: () => [523, 784].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'sine', 0.1), i * 90)), pill: e => { tone(70, 0.5, 'sine', 0.35, 40); [262, 392, 523, 784, 1047].slice(0, 2 + e.pill.scopes.length).forEach((f, i) => setTimeout(() => tone(f, 0.35, 'sawtooth', 0.045, f * 1.01), i * 55)); }, shock: () => { tone(95, 0.3, 'sine', 0.4, 32); scratch(0.18, 0.25, 500); }, ward: () => tone(1046, 0.3, 'sine', 0.16, 523),
 };

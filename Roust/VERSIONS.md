@@ -1,5 +1,11 @@
 # Roust — Version Log
 
+## v18 — 2026-12-30
+- Mutations fight: a tail sweeps whoever is behind you, extra arms punch, horns gore in a dash, a ghost's dash chills, a big belly lands hard, a sliced body sheds shards when hit, extra eyes shoot backwards, longer legs jump higher
+- Still water: level ground can turn into a mirror that holds the sky, the suns, the islands and everyone standing on it
+- New floating islands: some drift and carry you, one throws you up, and three turn on a tilted wheel. Threads show the way up, water pours off their edges, and more rooms have them
+- Cut stones, terraces and great rings float over almost every land, in your pills' colours
+
 ## v17 — 2026-12-30
 - Pills change Ronnie's body itself. Ears stretch, curl into horns or thin into feelers; the chest broadens, the belly swells, the back hunches; a machine comes apart in slices and a ghost loses its legs
 - Real new limbs: a tail, more arms, legs that bend back, big fists, more eyes. Each change springs into place, starts slight and swells with every pill

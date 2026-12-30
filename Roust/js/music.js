@@ -1,5 +1,5 @@
 // The instruments. What they play is decided in core/score.js.
-import { notes, tempo, mood } from './core/score.js?v=17';
+import { notes, tempo, mood } from './core/score.js?v=18';
 const HZ = m => 440 * 2 ** ((m - 69) / 12), AHEAD = 0.28;
 export class Music {
   constructor(c, out) {
