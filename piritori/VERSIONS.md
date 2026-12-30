@@ -1,3 +1,50 @@
+## v4.148 — 2026-12-30
+
+**Throw it.** The fourth of ten versions about the fights. On trial.
+
+- **There is something loose on top of the big things:** a beer crate on the bin, a flower pot by the bandstand, papers on the tram street, a keg in the yard, a bucket on the quay. Stand beside it and it lights up.
+- **You can throw it, once.** Three squares, nothing and nobody in between. No dice. It takes 1, guard first, and **he stays where he is this turn**: if he was on his way to hit somebody, he does not get there.
+- **It is loud.** Every throw brings the police one step nearer, like a gunshot, and the card says so.
+- **It is on the same card as Hit and Shove.** No new button at the bottom. The card says what it does before you do it, and touching the thing itself says how to use it.
+- **You see it happen:** both hands, up over the head, across the yard, and it breaks where it should.
+- **The auto fighter knows it, and its two orders are further apart.** "Win it" seldom throws and wins about 68 in 100. "Nobody gets hurt" throws a lot, loses a third less health than before, and wins about 49, down from 57: the police get there first.
+
+**Still weak:** the weapon is out of sight while both hands are busy. The other side never throws. On a guard it still leaves the same blue star.
+
+### Port
+
+New rule: `throwView`, `looseBy`, `b.loose`, `u.halted` and the `throw` command in `tactics.js`; the outing carries `loose: true`, and one without it (any older save) replays as it was. Godot has the same rule in `night_rules.gd` and `night_fight.gd`, and `port/vectors/night.json` rev 8 adds 18 fights that throw. Its screen has no button for a shove or a throw yet. Pictures: `web/fight-module/loose.js`, `ACT.throw`, `toss()` in `blow.js`, `smash` in the sound book.
+
+## v4.147 — 2026-12-30
+
+**Blows.** The third of ten versions about the fights. On trial.
+
+- **What is in your hand is how you hit.** A bat takes two hands, comes slowly and moves whoever it hits. A pipe or a baton is one hand and quick. A knife is short and close. A chain goes long. Bare hands punch high, punch low and kick.
+- **Being hit looks like where it landed.** Across the head, in the face, in the ribs or in the stomach: four ways to take it, and a fall to go with each.
+- **Each has its own mark:** a big star for the bat, a thin line for the knife, a round one for a fist, three small ones for the chain.
+- **Each has its own sound.** Steel rings, rubber does not, a chain is never one sound, a boot is all weight. A shove is two hands on a coat now, not a punch.
+- **A chain is a chain.** It hangs from the hand, lags behind it and runs out straight when it hits. It used to stand up like a stick.
+- **A fist stops at the other man.** It used to go into him, and sometimes out of his back.
+
+**Still weak:** a low punch lands nearer the chest than the stomach. On a guard, every weapon still leaves the same blue star.
+
+### Port
+
+New: `web/fight-module/ways.js`, one table and no drawing library, so Godot can read the same one. `ACT.hurt` and the `steel` and `chain` stances in `body-poses.js`, `hang()` in `body.js`, six new sounds in `fight-sounds.js`. The Godot fight still swings everything one way: its reference file matches as it is. No rule, no vector and no save changed.
+
+## v4.146 — 2026-12-30
+
+**The people.** The second of ten versions about the fights. On trial.
+
+- **Three men had blurry faces up close: Leather, Mohawk and Red trousers.** Their faces, collars, hood and choker are drawn now, with the same pen as everybody else.
+- **Beard is in one piece.** He had skin-coloured holes in his shoulders, scraps hanging off his neck and a torn hem on his coat.
+
+**Still weak:** below the chest, the clothes of those three have fewer pen lines than the others'. The hands are big and simple. On some heads the hair has a hard step above the ear, seen from the side.
+
+### Port
+
+`redraw`, `mend`, `tuck` and `drop` in `web/tools/build-fight-people.mjs`, drawings in `art-src/people3d/ink/`. New files for `bruiser`, `raver`, `hired` and `heavy` in `art/v3/fight3d/`, with the same bones and the same moves; Godot reads the same four and its reference file is renewed. No rule, no vector and no save changed.
+
 ## v4.145 — 2026-12-30
 
 **Who is who.** The first of ten versions about the fights. On trial.
