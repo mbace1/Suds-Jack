@@ -37,7 +37,7 @@ PEOPLE = {
   'grunt_hollow': who('Hollow', 'hood-grey', 5, 'knife', 'a knife', 'a young person in a pale grey hoodie with the hood up and brown hair falling out of it, a black padded waistcoat, pale grey track trousers and pale trainers'),
   'grunt_beard': who('Beard', 'beanie-beard', 5, 'knife', 'a knife', 'a person with a black knitted hat, brown hair to the neck and a full beard, a worn olive army jacket over a black shirt, black track trousers with two pale stripes down the side, and grey trainers'),
   'grunt_track': who('Track', 'flatcap-blue', 4, 'gun', 'a black pistol', 'a person with stubble, a blue track suit with white stripes on the sleeves and legs, a white shirt with a red bar, and grey trainers', 'The two views in the first picture wear different hats. Use the plain dark blue knitted cap of the front view in every figure.'),
-  'conductor': who('The Conductor', 'conductor', 6, 'hammer', 'a long fire axe with a wooden handle and a worn red steel head, held in both hands', 'a very big, heavy, older person with a wide jaw, a thick grey moustache and tired eyes, a dark navy train cap with a hard black peak and a plain brass plate, a long worn navy uniform overcoat to the knees with two rows of brass buttons and a frayed hem, an oxblood red scarf, black leather gloves, a steel ticket punch hanging on a chain at the belt, dark grey trousers and heavy black boots', 'The dummy holds a hammer: draw the axe in its place. The coat moves with the body. No letters or numbers on the cap, the coat or anywhere else.'),
+  'conductor': who('The Conductor', 'conductor', 6, 'hammer', 'a long double-faced railway hammer with a wooden handle, worn steel head and muted red collar, held in both hands', 'a very big, heavy, older person with a wide jaw, a thick grey moustache and tired eyes, a dark navy train cap with a hard black peak and a plain brass plate, a long worn navy uniform overcoat to the knees with two rows of brass buttons and a frayed hem, an oxblood red scarf, black leather gloves, a steel ticket punch hanging on a chain at the belt, dark grey trousers and heavy black boots', 'The hammer is held in both hands; match the approved steel head and red collar. The coat moves with the body. No letters or numbers on the cap, the coat or anywhere else.'),
 }
 NEW = {'conductor': 'sledge'}   # not on a casting sheet yet: their first picture IS the sheet, drawn in the style of this person
 BATCH = {6: ('The Conductor, our boss', 'They run the last train and are the last fight of the night. Today they are another fighter drawn bigger. **Do the first picture alone and wait for a yes from the owner**: the other six are copied from it.')}
@@ -72,7 +72,7 @@ POSES = {
            'Dropping to the ground, seated. The hips are almost on the ground, the knees bent, the head hanging forward.',
            'Lying flat on the back and still, eyes closed. The head is toward the {B} and the feet are toward the {F}. The body is clearly WIDER than it is tall. The ground is not drawn.'],
 }
-plain = {'a long fire axe with a wooden handle and a worn red steel head, held in both hands': 'axe', 'a knife with a black handle': 'knife', 'a short steel rod with a round steel ball on its end': 'rod', 'a green spray can, swung like a bottle': 'can', 'a rusty length of pipe': 'pipe', 'a broad kitchen cleaver': 'cleaver', 'a short wooden bat': 'bat', 'a small black pistol': 'pistol', 'a black pistol': 'pistol', 'a knife': 'knife'}
+plain = {'a long double-faced railway hammer with a wooden handle, worn steel head and muted red collar, held in both hands': 'hammer', 'a knife with a black handle': 'knife', 'a short steel rod with a round steel ball on its end': 'rod', 'a green spray can, swung like a bottle': 'can', 'a rusty length of pipe': 'pipe', 'a broad kitchen cleaver': 'cleaver', 'a short wooden bat': 'bat', 'a small black pistol': 'pistol', 'a black pistol': 'pistol', 'a knife': 'knife'}
 short = lambda w: plain.get(w) or ('bottle' if 'bottle' in w else 'sledgehammer')
 
 def words(p, clip, row):
@@ -106,12 +106,12 @@ def sheet_words(p, like):
 
 The attached picture shows the STYLE only: how a person in this game is drawn, how big the pixels are, and how the two views stand. Do not draw that person. Draw a NEW person in the same style.
 
-THE NEW PERSON: {p['look']}. They hold {p['weapon']}. They are the boss of the game: bigger and wider than anybody else, and calm. The shape must be known from its outline alone: the cap, the long coat, the axe. No letters or numbers on the cap, the coat or anywhere else.
+THE NEW PERSON: {p['look']}. They hold {p['weapon']}. They are the boss of the game: bigger and wider than anybody else, and calm. The shape must be known from its outline alone: the cap, the long coat, the hammer. No letters or numbers on the cap, the coat or anywhere else.
 
 THE PICTURE: the same person twice, standing still, at the same size, side by side.
 - Left: seen from the front, turned to the LOWER RIGHT of the picture, the face visible.
 - Right: seen from behind, turned to the UPPER RIGHT of the picture, the back of the head and the coat visible.
-In both, the feet are apart and the axe is held low across the body in both hands. The whole axe can be seen.
+In both, the feet are apart and the hammer is held low across the body in both hands. The whole hammer can be seen.
 
 STYLE: hard-edged pixel art exactly like the attached picture, with pixels of the same size. One dark outline around the whole figure. Flat areas of colour, three or four tones for each material, light from the upper left, muted street colours. The same proportions: a large head, broad clothes.
 

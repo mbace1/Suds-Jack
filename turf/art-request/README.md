@@ -63,7 +63,7 @@ They run the last train and are the last fight of the night. Today they are anot
 
 | Person | Holds | Pictures |
 |---|---|---|
-| [The Conductor](people/conductor.md) | axe | the person first, then all six |
+| [The Conductor](people/conductor.md) | hammer | the person first, then all six |
 <!-- /list -->
 
 ## Six concept pictures, whenever you like
