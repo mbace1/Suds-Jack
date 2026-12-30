@@ -1,6 +1,8 @@
 # Construction Karts — versions
 
-## v3 — 2026-12-30 — places, not circuits
+## v3 — 2026-12-30
+
+**Places, not circuits.**
 
 The owner: *"Levels should be closer to Mario kart, not actual Carting."* They
 were right: grey tarmac, lane lines, kerbs and a barrier down both sides is a
@@ -22,7 +24,9 @@ karting circuit, whatever stands behind it. All four courses are new.
   they have missed (one used to circle for over a minute).
 - Ghosts from v2 are not used: these are different courses.
 
-## v2 — 2026-12-30 — up, over and down
+## v2 — 2026-12-30
+
+**Up, over and down.**
 
 The owner asked for height differences and jumps. The old tracks were nearly
 flat (Groundworks rose 8 m in a kilometre) and the rules glued a kart to any
@@ -45,7 +49,9 @@ smooth hill, however fast it went.
 - Shortcuts meet the road at its own height. Some had a step of up to 2 m.
 - Ghosts from v1 are not used: these are different tracks.
 
-## v1 — 2026-12-30 — open the gates
+## v1 — 2026-12-30
+
+**Open the gates.**
 
 The first one you can play.
 
