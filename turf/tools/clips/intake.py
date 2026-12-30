@@ -156,7 +156,8 @@ def person(path, id):
         out.append(np.dstack([a[:, x:x + H], m * 255]).astype('uint8')[y0:y1, x0:x1])
     if not .9 < out[0].shape[0] / out[1].shape[0] < 1.12: return [(None, 'the two figures are not the same height')]
     for o, sub in zip(out, ('', 'rear/')):
-        o[o[..., 3] == 0] = 0; h = ROSTER_H; Image.fromarray(o).resize((round(o.shape[1] * h / o.shape[0]), h), Image.Resampling.NEAREST).save(f'{TURF}/art-src/sprites/cast/roster/{sub}{id}.png', optimize=True)
+        o[o[..., 3] == 0] = 0; h = ROSTER_H; im = Image.fromarray(o).resize((round(o.shape[1] * h / o.shape[0]), h), Image.Resampling.NEAREST)
+        cell = Image.new('RGBA', (im.width + 16, h + 16)); cell.paste(im, (8, 8)); cell.save(f'{TURF}/art-src/sprites/cast/roster/{sub}{id}.png', optimize=True)   # clear air all round: spritecheck reads ink on the border as cut off
     return []
 
 def report(name, bad, warn):
