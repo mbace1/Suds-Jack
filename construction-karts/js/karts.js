@@ -1,9 +1,9 @@
 // The machines and who sits in them. A machine near the camera is a tree of
 // parts (wheels turn, booms sway); far away it is the same thing as one mesh.
-import { THREE, U, LAMP_GLSL } from './gfx.js?v=2';
-import { GLTFLoader } from '../vendor/GLTFLoader.js?v=2';
-import { MACHINES, DRIVERS, PAINTS } from './data.js?v=2';
-import { waveY, F } from './track.js?v=2';
+import { THREE, U, LAMP_GLSL } from './gfx.js?v=3';
+import { GLTFLoader } from '../vendor/GLTFLoader.js?v=3';
+import { MACHINES, DRIVERS, PAINTS } from './data.js?v=3';
+import { waveY, F, lean } from './track.js?v=3';
 
 const url = (f) => new URL(`../assets/3d/${f}.glb?v=1`, import.meta.url).href;
 export const LIB = { machine: {}, driver: {}, prop: {} };
@@ -113,7 +113,7 @@ export class KartView {
     o.yaw += ((drift ? drift * (0.3 + 0.2 * (st * drift + 1) / 2) : st * 0.06) - o.yaw) * e(9);
     o.roll += ((k.mode === 'wall' ? -k.side * 1.05 : drift ? drift * -0.07 : st * 0.055 * Math.min(1, k.v / 20)) - o.roll) * e(10);
     // the road under the wheels
-    const r = R?.T.ribs[k.rib]; let sl = 0, bk = 0; if (r && k.ground && k.mode === 'road') { const i = k.i, j = r.wrap(i + 2), q = r.wrap(i - 1), al = Math.cos(k.h) * r.tx[i] + Math.sin(k.h) * r.tz[i]; sl = (r.y[j] - r.y[q]) / (3 * r.ds) * al; bk = -r.bank[i] * al; if (r.flags[i] & F.WATER) { sl += Math.sin(t * 2.2 + k.id) * 0.05; bk += Math.cos(t * 1.7 + k.id) * 0.06; } for (const p of R.T.ramps) if (p.rib === (r.branch ?? 0) && k.i >= p.i0 && k.i < p.i1 && k.d > p.d0 && k.d < p.d1 && R.lead >= p.lap) { const u = (k.i - p.i0) / (p.i1 - p.i0); sl += p.h * (3.2 * u - 1.8 * u * u) / ((p.i1 - p.i0) * r.ds); } } else if (!k.ground) sl = Math.max(-0.45, Math.min(0.5, k.vy * 0.035)) * (k.mode === 'glide' ? 0.5 : 1);
+    const r = R?.T.ribs[k.rib]; let sl = 0, bk = 0; if (r && k.ground && k.mode === 'road') { const i = k.i, j = r.wrap(i + 2), q = r.wrap(i - 1), al = Math.cos(k.h) * r.tx[i] + Math.sin(k.h) * r.tz[i]; sl = (r.y[j] - r.y[q]) / (3 * r.ds) * al; bk = -Math.atan(lean(r, i, k.d)) * al; if (r.flags[i] & F.WATER) { sl += Math.sin(t * 2.2 + k.id) * 0.05; bk += Math.cos(t * 1.7 + k.id) * 0.06; } for (const p of R.T.ramps) if (p.rib === (r.branch ?? 0) && k.i >= p.i0 && k.i < p.i1 && k.d > p.d0 && k.d < p.d1 && R.lead >= p.lap) { const u = (k.i - p.i0) / (p.i1 - p.i0); sl += p.h * (3.2 * u - 1.8 * u * u) / ((p.i1 - p.i0) * r.ds); } } else if (!k.ground) sl = Math.max(-0.45, Math.min(0.5, k.vy * 0.035)) * (k.mode === 'glide' ? 0.5 : 1);
     o.pitch += (Math.atan(sl) + (k.boostT > 0 && k.ground ? 0.07 : 0) - o.pitch) * e(12); o.bk = (o.bk ?? 0) + (bk - (o.bk ?? 0)) * e(10);
     // landing squash
     if (this.wasG === false && k.ground) o.sq = Math.min(0.3, 0.08 + (prev.vy ? -prev.vy : 4) * 0.018); this.wasG = k.ground; o.sq *= Math.exp(-9 * dt); const sq = o.sq * Math.cos(o.sqT = (o.sqT ?? 0) + dt * 26);

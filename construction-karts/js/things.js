@@ -1,11 +1,11 @@
 // Items, boxes, bolts, pads, cranes with things on them. The same little models
 // are thrown on the road and photographed for the slots on screen.
-import { THREE, U, M as MAT, paper, Batch, S, xf } from './gfx.js?v=2';
-import { LIB, kartMaterial } from './karts.js?v=2';
-import { rope } from './world.js?v=2';
-import { moverAt } from './sim.js?v=2';
-import { F } from './track.js?v=2';
-import { ITEM_IDS } from './data.js?v=2';
+import { THREE, U, M as MAT, paper, Batch, S, xf } from './gfx.js?v=3';
+import { LIB, kartMaterial } from './karts.js?v=3';
+import { rope } from './world.js?v=3';
+import { moverAt } from './sim.js?v=3';
+import { F, height, stompY } from './track.js?v=3';
+import { ITEM_IDS } from './data.js?v=3';
 
 let mP, mGold, mShiny;
 const mats = () => { mP ??= paper({ mat: { roughness: 0.55 } }); mGold ??= new THREE.MeshStandardMaterial({ color: '#ffb81f', roughness: 0.22, metalness: 0.75, envMapIntensity: 1.7, emissive: '#7a3d00', emissiveIntensity: 0.35 }); mShiny ??= new THREE.MeshStandardMaterial({ color: '#c9d2da', roughness: 0.22, metalness: 0.85, envMapIntensity: 1.5 }); };
@@ -59,10 +59,25 @@ export class Things {
     const S2 = new Batch(1e5); for (const v of T.vents) { S2.geo(S.cyl(16), xf(v.x, v.y - 0.1, v.z, 4.4, 0.28, 4.4), '#39404a', MAT.CARD); for (let k = -2; k <= 2; k++) S2.geo(S.box(), xf(v.x + k * 0.75, v.y + 0.1, v.z, 0.28, 0.14, 3.6 - Math.abs(k) * 0.7), '#ffc21f', MAT.CARD, 0.15); }
     // the gallows a wrecking ball hangs from
     this.swings = T.swings.map((s) => { const r = T.ribs[s.rib], l = r.half[s.i] + r.sh[s.i] + 1.4, H = 13, P = (d, u) => [s.x + r.rx[s.i] * d, s.y + u, s.z + r.rz[s.i] * d]; for (const q of [-1, 1]) rope(S2, P(q * l, -2), P(q * (l - 1), H), 0.4, '#ffc21f', MAT.CARD, 0, 6); rope(S2, P(-l, H), P(l, H), 0.45, '#ffc21f', MAT.CARD, 0, 6); const g = new THREE.Group(), b = new THREE.Mesh(new THREE.IcosahedronGeometry(1.55, 3), new THREE.MeshStandardMaterial({ color: '#3b4252', roughness: 0.35, metalness: 0.5 })), w = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 5), new THREE.MeshStandardMaterial({ color: '#5b5148' })), bd = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.2, 6, 24), new THREE.MeshStandardMaterial({ color: '#ff7a1f', roughness: 0.5, emissive: '#ff5a00', emissiveIntensity: 0.25 })); bd.rotation.x = 1.57; b.add(bd); b.castShadow = true; g.add(b, w); this.g.add(g); return { s, g, b, w, r, H }; });
+    // machines and robots the size of a house
+    this.giants = T.bigs.filter((b) => LIB.driver[b.k] || LIB.machine[b.k]).map((b) => {
+      const D = LIB.driver[b.k], L = LIB.machine[b.k], g = D ? D.cheer : L.far; g.computeBoundingBox(); const q = g.boundingBox, k = b.s / (D ? q.max.y - q.min.y : q.max.x - q.min.x), m = new THREE.Mesh(g, kartMaterial((D ?? L).map, D ? null : ({ excavator: '#ffc21f', dumptruck: '#ff6a1a', crane: '#ffc21f', pipelayer: '#ff6a1a' })[b.k] ?? '#ffc21f', { rough: 0.6 }));
+      let y = 1e9; for (const [a, c] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) y = Math.min(y, W.fd.y(b.x + a * b.s * 0.25, b.z + c * b.s * 0.25));
+      m.scale.setScalar(k); m.position.set(b.x, y - q.min.y * k - 0.3, b.z); m.rotation.y = -(b.h ?? 0) - b.turn; m.castShadow = true; m.receiveShadow = true; this.g.add(m); return { m, b, y0: m.position.y, r0: m.rotation.y, D };
+    });
+    // belts: slats and arrows that really run
+    this.belts = T.belts.map((b) => { const r = T.ribs[b.rib], p = [], u = [], ix = [], nq = 4; for (let i = b.i0; i <= b.i1; i++) for (let k = 0; k <= nq; k++) { const d = b.d0 + 0.25 + (b.d1 - b.d0 - 0.5) * k / nq; p.push(r.x[i] + r.rx[i] * d, height(T, r, i, 0, d, -1) + 0.09, r.z[i] + r.rz[i] * d); u.push(i * r.ds, (k / nq * 2 - 1) * (b.d1 - b.d0) / 2); const a = (i - b.i0) * (nq + 1) + k; if (i < b.i1 && k < nq) ix.push(a, a + nq + 1, a + 1, a + 1, a + nq + 1, a + nq + 2); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(ix); const m = new THREE.Mesh(g, beltMat(b.v)); m.renderOrder = 1; this.g.add(m); return m; });
+    // drums that throw you: skin on top, tyre round the rim
+    this.drums = T.bounces.map((b, i) => { const g = batchMesh((B) => { const c = ['#ff5f7a', '#2f8fe0', '#46ad4e'][i % 3]; B.geo(S.cyl(20), xf(0, -0.5, 0, b.w * 2.1, 0.95, b.w * 2.1), '#33384a', MAT.PLAIN, 0, 0.5); B.geo(S.cyl(20), xf(0, 0.4, 0, b.w * 1.8, 0.16, b.w * 1.8), c, MAT.PLAIN, 0.25, 0.5); B.geo(S.cyl(20), xf(0, 0.5, 0, b.w * 1.15, 0.12, b.w * 1.15), '#fff4df', MAT.PLAIN, 0.2, 0.5); B.geo(S.cyl(20), xf(0, 0.56, 0, b.w * 0.55, 0.12, b.w * 0.55), c, MAT.PLAIN, 0.3, 0.5); for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; B.geo(S.box(), xf(Math.cos(a) * b.w * 1.02, 0.1, Math.sin(a) * b.w * 1.02, 0.5, 0.4, 0.7, -a), '#ffc21f', MAT.PLAIN, 0.2); } }); g.position.set(b.x, b.y, b.z); g.userData = { t: 9, b }; this.g.add(g); return g; });
+    // pile drivers
+    this.stomps = T.stomps.map((s) => { const g = batchMesh((B) => { const w = s.w; B.geo(S.cyl(8), xf(0, 0, 0, w * 2.1, 1.1, w * 2.1), '#22242e', MAT.PLAIN, 0, 0.6); for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * 6.283; B.geo(S.box(), xf(Math.cos(a) * w * 0.94, 0.15, Math.sin(a) * w * 0.94, 0.35, 0.8, w * 0.5, -a), k & 1 ? '#ffc21f' : '#fff4df', MAT.PLAIN, 0.5); } B.geo(S.cyl(16), xf(0, 1.1, 0, w * 1.75, 2.6, w * 1.75), '#e8483a', MAT.PLAIN, 0.12, 0.6); B.geo(S.cyl(16), xf(0, 3.7, 0, w * 1.95, 0.5, w * 1.95), '#ffc21f', MAT.PLAIN, 0.3, 0.6); for (const e of [-1, 1]) { B.geo(S.ball(), xf(-w * 0.86, 2.7, e * 0.95, 0.5, 1.1, 1), '#fff8e8', MAT.PLAIN, 0.6); B.geo(S.ball(), xf(-w * 0.97, 2.6, e * 0.85, 0.3, 0.55, 0.5), '#1c1c26', MAT.PLAIN); rope(B, [-w * 0.9, 3.65, e * 1.7], [-w * 0.98, 3.2, e * 0.4], 0.16, '#22242e', MAT.PLAIN); } B.geo(S.cyl(10), xf(0, 4.2, 0, 1.1, 22, 1.1), '#c9d2da', MAT.PLAIN, 0.05, 0.9); }); g.rotation.y = -s.h; this.g.add(g); return { g, s }; });
+    for (const s of T.stomps) { const r = T.ribs[s.rib], l = r.half[s.i] + r.sh[s.i] + 2.2, P = (d, u) => [r.x[s.i] + r.rx[s.i] * d, r.y[s.i] + u, r.z[s.i] + r.rz[s.i] * d]; for (const q of [-1, 1]) rope(S2, P(q * l, -2), P(q * l, 15), 0.6, '#ffc21f', MAT.CARD, 0.1, 8); for (const u of [13.4, 15]) rope(S2, P(-l, u), P(l, u), 0.4, '#ffc21f', MAT.CARD, 0.1, 6); S2.geo(S.cyl(20), xf(s.x, s.y + 0.02, s.z, s.w * 2.5, 0.06, s.w * 2.5), '#ff4a2a', MAT.PLAIN, 0.6); S2.geo(S.cyl(20), xf(s.x, s.y + 0.03, s.z, s.w * 2.05, 0.08, s.w * 2.05), '#22242e', MAT.PLAIN); S2.geo(S.cyl(14), xf(s.x, s.y + 12.6, s.z, 2.2, 3.2, 2.2), '#39405a', MAT.CARD); }
     this.g.add(S2.build(mP));
     this.movers = T.movers.map((m, i) => { const L = LIB.machine.dumptruck, q = new THREE.Mesh(L.far, kartMaterial(L.map, ['#2f8fe0', '#46b83c', '#ff6a1a', '#8a5cf0'][i % 4], { red: true })); q.scale.setScalar(L.k * 1.75); q.castShadow = true; const hl = new THREE.Mesh(beam(), beamMat()); hl.position.set(1.05, 0.42, 0); q.add(hl); this.g.add(q); return q; });
     this.spec = null;
   }
+  boing(e) { let q = null, l = 1e9; for (const g of this.drums) { const d = Math.hypot(g.position.x - e.x, g.position.z - e.z); if (d < l) { l = d; q = g; } } if (q) q.userData.t = 0; }
   mesh(id) { return this.pool[id]?.pop() ?? (() => { const m = itemMesh(id); m.userData.id = id; this.g.add(m); return m; })(); }
   drop(m) { m.visible = false; (this.pool[m.userData.id] ??= []).push(m); }
   update(R, t, dt, views) {
@@ -72,6 +87,9 @@ export class Things {
     for (const b of R.loose) { if (n >= this.bolt.instanceMatrix.count) break; const u = Math.max(0, b.t - 8.2) / 0.8; _m.compose(_p.set(b.x, b.y + 0.3 + Math.sin(u * 3.14) * 1.6, b.z), _q.setFromEuler(_e.set(0, t * 6 + b.x, 0)), _s.setScalar(b.t < 1.5 && Math.floor(t * 12) & 1 ? 0.01 : 0.85)); this.bolt.setMatrixAt(n++, _m); } this.bolt.count = n; this.bolt.instanceMatrix.needsUpdate = true;
     for (const p of this.pads) p.visible = R.lead >= p.userData.lap;
     for (const w of this.swings) { const o = Math.sin(R.tick / 60 * 2 * Math.PI / w.s.period) * w.s.amp, x = w.s.x + w.r.rx[w.s.i] * o, z = w.s.z + w.r.rz[w.s.i] * o, y = w.s.y + 1.7 + o * o * 0.018; w.b.position.set(x, y, z); _p.set(w.s.x, w.s.y + w.H, w.s.z); _s.set(x, y, z).sub(_p); const l = _s.length(); w.w.position.set(x, y, z).add(_p).multiplyScalar(0.5); w.w.scale.y = l; w.w.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _s.normalize()); }
+    for (const { g, s } of this.stomps) { const y = stompY(s, R.tick / 60), u = ((R.tick / 60 + s.phase) % s.period) / s.period, sh = u > 0.4 && u < 0.5 ? 0.08 : 0; g.position.set(s.x + Math.sin(t * 90) * sh, s.y + y, s.z + Math.cos(t * 80) * sh); const q = u > 0.565 && u < 0.62 ? 0.86 : 1; g.scale.set(2 - q, q, 2 - q); }
+    for (const g of this.drums) { const q = g.userData.t += dt, w = Math.exp(-q * 5) * Math.sin(q * 26) * 0.5; g.scale.set(1 - w * 0.15, 1 + w, 1 - w * 0.15); }
+    for (const { m, b, y0, r0, D } of this.giants) { if (b.spin) m.rotation.y = r0 + Math.sin(t * b.spin) * 0.7; if (D) { const q = Math.abs(Math.sin(t * 2.2 + b.x)); m.position.y = y0 + q * b.s * 0.035; m.rotation.y = r0 + Math.sin(t * 1.1 + b.x) * 0.12; } }
     T.movers.forEach((m, i) => { const q = moverAt(R, m), o = this.movers[i]; o.position.set(q.x, q.y + Math.abs(Math.sin(t * 8 + i)) * 0.05, q.z); const h = -q.h; let d = h - o.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.rotation.y += d * Math.min(1, dt * 6); });
     // thrown things
     const seen = new Set();
@@ -89,3 +107,4 @@ let _pad, _beam, _beamM;
 const padMat = () => _pad ??= new THREE.ShaderMaterial({ polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { uTime: U.uTime }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float uTime; varying vec2 v; void main(){ vec2 p=v*2.-1.; float a=fract(v.x*2.2-uTime*2.4+abs(p.y)*.55*1.); float k=smoothstep(.0,.06,a)*smoothstep(.52,.46,a); vec3 c=mix(vec3(1.,.20,.02)*.55,vec3(1.,.72,.12)*2.6,k); float e=step(.9,abs(p.y))+step(.94,abs(p.x)); c=mix(c,vec3(1.,.93,.8)*.9,min(e,1.)); gl_FragColor=vec4(c,1.); }' });
 const beam = () => _beam ??= (() => { const g = new THREE.ConeGeometry(1.1, 5.2, 14, 1, true); g.rotateZ(Math.PI / 2); g.translate(2.6, 0, 0); return g; })();
 const beamMat = () => _beamM ??= new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uLampK: U.uLampK }, vertexShader: 'varying float l; varying float f; void main(){ l=position.x/5.2; vec4 p=modelViewMatrix*vec4(position,1.); f=abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz))); gl_Position=projectionMatrix*p; }', fragmentShader: 'uniform float uLampK; varying float l,f; void main(){ gl_FragColor=vec4(vec3(1.,.82,.5)*pow(1.-l,2.)*f*.35*min(uLampK,1.),1.); }' });
+const beltMat = (v) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, uniforms: { uTime: U.uTime, uV: { value: v } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float uTime,uV; varying vec2 v; void main(){ float s=(v.x-uTime*uV)*sign(uV), n=clamp(1.3-fwidth(v.x)*1.3,0.,1.); vec3 g=uV>0.?vec3(.05,.42,.14):vec3(.55,.07,.04); vec3 c=mix(vec3(.05,.055,.075),g,.35)*(1.-.55*n*step(fract(s/1.1),.12)); float a=mod(s+abs(v.y)*.9,5.); float k=step(a,1.7)*step(abs(v.y),2.); c=mix(c,uV>0.?vec3(.35,1.,.35):vec3(1.,.25,.12),k); gl_FragColor=vec4(c,1.); }' });

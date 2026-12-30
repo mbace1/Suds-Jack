@@ -1,7 +1,7 @@
 // The rivals. They drive the same pad a person does: a stick, gas, drift and
 // an item button. The only help they get is a small speed factor (`mul`).
-import { rand } from './rng.js?v=2';
-import { F } from './track.js?v=2';
+import { rand } from './rng.js?v=3';
+import { F, stompY } from './track.js?v=3';
 const wrapA = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
@@ -24,7 +24,7 @@ export function think(R, k, I) {
   if (A.br < 0) for (let b = 1; b < T.ribs.length; b++) {
     const B = T.ribs[b]; if (R.lead < B.lapOpen) continue;
     const a = (B.i0 - k.mi + M.n) % M.n; if (a > 26 || a < 3) { if (A.seenB === b && a > 60) A.seenB = -1; continue; }
-    if (A.seenB !== b) { A.seenB = b; if (rand(R.rng) < 0.45) A.br = b; }
+    if (A.seenB !== b) { A.seenB = b; if (rand(R.rng) < 0.45) { A.br = b; A.brT = 0; } }
   }
   if (A.rail < 0 && !k.truck) for (let n = 0; n < T.rails.length; n++) {
     const L = T.rails[n]; if (R.lead < L.lap || L.rib !== 0) continue;
@@ -37,7 +37,7 @@ export function think(R, k, I) {
   if (A.br > 0) {
     const B = T.ribs[A.br]; line = false;
     if (k.rib === A.br) { const j = Math.min(B.n - 1, k.i + Math.round(look / B.ds)); if (k.i > B.n - 8) A.br = -1; tx = B.x[j]; tz = B.z[j]; }
-    else { const a = (B.i0 - k.mi + M.n) % M.n, past = a > M.n / 2; if (past && M.n - a > 26) A.br = -1; const j = Math.min(B.n - 1, Math.max(2, Math.round((look - (past ? 0 : a * M.ds)) / B.ds))); tx = B.x[j]; tz = B.z[j]; }
+    else { const a = (B.i0 - k.mi + M.n) % M.n, past = a > M.n / 2; A.brT = (A.brT ?? 0) + 1 / 60; if (past && M.n - a > 16 || A.brT > 3.5) A.br = -1; const j = Math.min(B.n - 1, Math.max(2, Math.round((look - (past ? 0 : a * M.ds)) / B.ds))); tx = B.x[j]; tz = B.z[j]; }
   } else if (A.rail >= 0) {
     const P = T.rails[A.rail].pts, dx = P[1][0] - k.x, dz = P[1][2] - k.z, l = Math.hypot(dx, dz), ah = dx * Math.cos(k.h) + dz * Math.sin(k.h); A.rel -= 1 / 60;
     tx = P[2][0]; tz = P[2][2]; line = false;
@@ -49,6 +49,7 @@ export function think(R, k, I) {
     // go round trouble
     for (const q of R.shots) if (q.type === 'paint') { const dx = q.x - k.x, dz = q.z - k.z, f = dx * Math.cos(k.h) + dz * Math.sin(k.h), l = -dx * Math.sin(k.h) + dz * Math.cos(k.h); if (f > 2 && f < 24 && Math.abs(l) < 2) off -= (l >= 0 ? 1 : -1) * 3.5; }
     for (const q of R.karts) { if (q === k || q.out) continue; const dx = q.x - k.x, dz = q.z - k.z; if (dx * dx + dz * dz > 120) continue; const f = dx * Math.cos(k.h) + dz * Math.sin(k.h), l = -dx * Math.sin(k.h) + dz * Math.cos(k.h); if (f > 1.5 && f < 9 && Math.abs(l) < 1.8 && q.v < k.v - 0.5) off -= (l >= 0 ? 1 : -1) * 2.4; }
+    for (const p of T.stomps) { if (p.rib !== (r.branch ?? 0)) continue; const a = (p.i - k.i + r.n) % r.n; if (a > 26 || stompY(p, R.t + a * r.ds / Math.max(8, k.v)) > 4) continue; const l = r.line[j] * 0.85 + off - p.d; if (Math.abs(l) < 4.4) off += (l >= 0 ? 1 : -1) * (4.8 - Math.abs(l)); }
     for (const m of T.movers) { const s = ((m.i0 + m.v * R.t) % T.len + T.len) % T.len, a = (s / M.ds - k.mi + M.n) % M.n; if (a < 34) { const l = M.line[j] * 0.8 + off - m.d; if (Math.abs(l) < 4.2) off += (l >= 0 ? 1 : -1) * (4.6 - Math.abs(l)); } }
     const d = clamp(r.line[j] * 0.85 + off, -lim, lim); tx = r.x[j] + r.rx[j] * d; tz = r.z[j] + r.rz[j] * d;
   }
@@ -60,7 +61,7 @@ export function think(R, k, I) {
     I.drift = (want < -0.25 || Math.abs(c) < 0.008 || c * k.drift < 0) && k.charge > 0.35 ? 0 : 1; if (k.charge > 3.05) I.drift = 0;
   } else {
     I.steer = clamp(err * 2.3, -1, 1); I.drift = 0;
-    if (Math.abs(c) > 0.016 && k.v > 17 && k.ground && !(k.spin > 0) && Math.sign(err) === Math.sign(c)) { I.steer = Math.sign(c); I.drift = 1; } else if (!k.ground && k.hop && k.was) { I.drift = 1; I.steer = Math.sign(c) || I.steer; }
+    if (Math.abs(c) > 0.0118 && k.v > 17 && k.ground && !(k.spin > 0) && Math.sign(err) === Math.sign(c)) { I.steer = Math.sign(c); I.drift = 1; } else if (!k.ground && k.hop && k.was) { I.drift = 1; I.steer = Math.sign(c) || I.steer; }
   }
   if (k.trickOk > 0 && !k.ground && !k.trick) { I.drift = !k.was && rand(R.rng) < 0.12 + (A.skill - 0.95) * 4 ? 1 : 0; }
   if (Math.abs(err) > 1.3 && k.v > 16) I.brake = 1;

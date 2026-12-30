@@ -1,20 +1,20 @@
 // Construction Karts. Boots, runs the menus, and keeps the clock: the rules
 // step sixty times a second whatever the screen manages.
-import { THREE, U, loadTextures } from './gfx.js?v=2';
-import { loadKarts, KartView } from './karts.js?v=2';
-import { RaceView, loadAtlas, Chase } from './view.js?v=2';
-import { Post } from './post.js?v=2';
-import { Garage, photos } from './garage.js?v=2';
-import { Hud, el, fmt } from './hud.js?v=2';
-import { Input } from './input.js?v=2';
-import * as snd from './audio.js?v=2';
-import { t, setLang, lang, guess, LANGS } from './lang.js?v=2';
-import { TRACKS } from './tracks.js?v=2';
-import { buildTrack } from './track.js?v=2';
-import { newRace, step, standings, rivals, DT, NOINPUT } from './sim.js?v=2';
-import { DRIVERS, MACHINES, PAINTS, CLASSES, CUP, POINTS, ITEM_IDS } from './data.js?v=2';
+import { THREE, U, loadTextures } from './gfx.js?v=3';
+import { loadKarts, KartView } from './karts.js?v=3';
+import { RaceView, loadAtlas, Chase } from './view.js?v=3';
+import { Post } from './post.js?v=3';
+import { Garage, photos } from './garage.js?v=3';
+import { Hud, el, fmt } from './hud.js?v=3';
+import { Input } from './input.js?v=3';
+import * as snd from './audio.js?v=3';
+import { t, setLang, lang, guess, LANGS } from './lang.js?v=3';
+import { TRACKS } from './tracks.js?v=3';
+import { buildTrack } from './track.js?v=3';
+import { newRace, step, standings, rivals, DT, NOINPUT } from './sim.js?v=3';
+import { DRIVERS, MACHINES, PAINTS, CLASSES, CUP, POINTS, ITEM_IDS } from './data.js?v=3';
 
-const $ = (s) => document.querySelector(s), KEY = 'construction-karts', RULES = 2;
+const $ = (s) => document.querySelector(s), KEY = 'construction-karts', RULES = 3;
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(KEY + k) ?? '{}') }; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
 const coarse = matchMedia('(pointer: coarse)').matches, calmOS = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const O = load('', { lang: guess(), music: true, sound: true, assist: coarse, autogas: coarse, calm: calmOS, quality: 'auto', pad: 'cross', cls: 'day', me: [{ driver: 'eeri', machine: 'dumptruck', paint: 'yellow' }, { driver: 'hopper', machine: 'compressor', paint: 'blue' }], track: 'groundworks', cups: 0 }), keep = () => save('', O), BEST = load('-best', {});
@@ -66,7 +66,7 @@ class Run {
     switch (e.t) {
       case 'count': snd.play('count'); H2?.say(-1, String(e.n), 'big hot', 850); break; case 'go': snd.play('go'); H2?.say(-1, t('start'), 'big', 1000); snd.music(R.T.closed ? R.T.id : 'groundworks'); break;
       case 'boost': snd.play('boost', v); rum(0.5, 0.8, 200); break; case 'spark': snd.play('spark', v, e.n); rum(0, 0.35, 70); break; case 'hop': if (mine) snd.play('hop'); break; case 'jump': case 'spring': snd.play('jump', v); break; case 'trick': snd.play('trick', v); break; case 'land': snd.play('land', v * Math.min(1, 0.3 + e.a)); rum(0.5, 0.2, 90); break;
-      case 'box': snd.play('box', v); break; case 'got': if (mine) snd.play('got'); break; case 'bolt': if (mine) snd.play('bolt'); break; case 'throw': snd.play('throw', v); break; case 'hit': snd.play('hit', v); rum(1, 0.7, 380); break; case 'pop': case 'block': snd.play('pop', v); break; case 'boom': snd.play('boom', Math.max(0.35, v)); break; case 'wallhit': snd.play('wall', v); rum(0.7, 0.2, 130); break; case 'bump': snd.play('bump', v * 0.8); break; case 'rail': case 'wall': snd.play('rail', v); break; case 'glide': snd.play('glide', v); break; case 'horn': snd.play('horn', v); break; case 'vent': snd.play('vent', v); break; case 'splat': snd.play('splat', v); break; case 'thump': snd.play('thump', v); break; case 'fall': snd.play('fall', v); break; case 'power': snd.play('power'); break; case 'stall': if (mine) snd.play('lose', 0.5); break;
+      case 'stomp': snd.play('stomp', v); break; case 'bounce': snd.play('bounce', v); rum(0.6, 0.4, 160); break; case 'box': snd.play('box', v); break; case 'got': if (mine) snd.play('got'); break; case 'bolt': if (mine) snd.play('bolt'); break; case 'throw': snd.play('throw', v); break; case 'hit': snd.play('hit', v); rum(1, 0.7, 380); break; case 'pop': case 'block': snd.play('pop', v); break; case 'boom': snd.play('boom', Math.max(0.35, v)); break; case 'wallhit': snd.play('wall', v); rum(0.7, 0.2, 130); break; case 'bump': snd.play('bump', v * 0.8); break; case 'rail': case 'wall': snd.play('rail', v); break; case 'glide': snd.play('glide', v); break; case 'horn': snd.play('horn', v); break; case 'vent': snd.play('vent', v); break; case 'splat': snd.play('splat', v); break; case 'thump': snd.play('thump', v); break; case 'fall': snd.play('fall', v); break; case 'power': snd.play('power'); break; case 'stall': if (mine) snd.play('lose', 0.5); break;
       case 'ball': snd.play('warn'); this.me.forEach((m, i) => m.rank === 1 && H2?.say(i, t('incoming'), 'hot sub', 1800)); break;
       case 'lap': if (mine) { const last = e.lap === R.T.laps; snd.play(last ? 'final' : 'lap'); if (last) { H2?.say(n, t('final'), 'hot', 1900); snd.music(R.T.id, 1.13); } } break;
       case 'build': if (e.lap > 1 && (R.T.ribs.some((q2) => q2.lapOpen === e.lap) || R.T.ramps.some((p) => p.lap === e.lap))) { snd.play('build'); setTimeout(() => H2?.say(-1, t('built'), 'sub hot', 2100), 900); } break;
@@ -122,7 +122,7 @@ function closeMenu() { menu.className = ''; menu.textContent = ''; onBack = null
 function title() { mode = 'menu'; show((m) => { m.className = 'on shade'; const d = el('div', 'title', null, m); el('div', 'logo', null, d).innerHTML = 'CONSTRUCTION<br>KARTS'; el('p', 'tag', t('tag'), d); const l = el('div', 'list', null, d); btn(l, t('play'), home, 'go'); const f = el('div', 'foot', null, d); f.style.marginTop = '1em'; for (const [c, n] of [['fi', 'Suomi'], ['en', 'English'], ['ja', '日本語']]) btn(f, n, () => { O.lang = c; setLang(c); keep(); title(); }, 'back' + (lang() === c ? ' sel' : '')).lang = c; }, null); }
 function home() { cup = null; if (mode === 'podium' || !run?.o.attract) { $('#ui').textContent = ''; attract(); } mode = 'menu'; snd.music('menu'); show((m) => { m.className = 'on shade'; const d = el('div', 'title', null, m), l = el('div', 'list home', null, d); for (const k of ['cup', 'clock', 'trial', 'single', 'two']) btn(l, t(k), () => { G.kind = k; pickClass(); }, '', t(k + 'T')); btn(l, t('how'), how); btn(l, t('options'), () => options(home)); }, title); }
 function pickClass() { show((m) => { m.className = 'on shade'; el('h2', '', t(G.kind), m); const l = el('div', 'list', null, m); for (const c of CLASSES) btn(l, t(c.id), () => { G.cls = c.id; G.kind === 'cup' || G.kind === 'clock' ? pickKart(0) : pickTrack(); }, O.cls === c.id ? 'sel' : '', t(c.id + 'T')); }, home, '.sel'); }
-function pickTrack() { show((m) => { m.className = 'on dim'; el('h2', '', t('track'), m); const l = el('div', 'list wide trk', null, m); for (const id of G.kind === 'trial' ? CUP : [...CUP, 'haul']) { const best = BEST[ghostKey({ track: id, cls: G.cls })]; const b = btn(l, t(id), () => { G.track = id; pickKart(0); }, 'pic' + (O.track === id ? ' sel' : ''), G.kind === 'trial' && best ? `${t('best')} ${fmt(best.t)}` : t(id + 'T')); const i = new Image(); i.src = `./assets/2d/track_${id}.webp?v=2`; i.alt = ''; b.prepend(i); } }, pickClass, '.sel'); }
+function pickTrack() { show((m) => { m.className = 'on dim'; el('h2', '', t('track'), m); const l = el('div', 'list wide trk', null, m); for (const id of G.kind === 'trial' ? CUP : [...CUP, 'haul']) { const best = BEST[ghostKey({ track: id, cls: G.cls })]; const b = btn(l, t(id), () => { G.track = id; pickKart(0); }, 'pic' + (O.track === id ? ' sel' : ''), G.kind === 'trial' && best ? `${t('best')} ${fmt(best.t)}` : t(id + 'T')); const i = new Image(); i.src = `./assets/2d/track_${id}.webp?v=3`; i.alt = ''; b.prepend(i); } }, pickClass, '.sel'); }
 function pickKart(n) {
   mode = 'garage'; const me = O.me[n], two = G.kind === 'two', back = () => { if (n) pickKart(0); else { mode = 'menu'; G.kind === 'cup' || G.kind === 'clock' ? pickClass() : pickTrack(); } }; garage.show([me]);
   show((m) => { const g = el('div', 'garage', null, m); if (two) el('h2', '', t(n ? 'p2' : 'p1'), g); const name = el('div', 'name', '', g), st = el('div', 'stats', null, g), bars = {}; for (const k of ['speed', 'accel', 'turn', 'weight', 'dirt']) { el('span', '', t(k), st); bars[k] = el('i', '', null, el('u', '', null, st)); } const draw = () => { name.textContent = nm(me); const M = MACHINES.find((q2) => q2.id === me.machine); for (const k in bars) bars[k].style.width = M[k] * 20 + '%'; };

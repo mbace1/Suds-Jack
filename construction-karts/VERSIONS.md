@@ -1,5 +1,27 @@
 # Construction Karts — versions
 
+## v3 — 2026-12-30 — places, not circuits
+
+The owner: *"Levels should be closer to Mario kart, not actual Carting."* They
+were right: grey tarmac, lane lines, kerbs and a barrier down both sides is a
+karting circuit, whatever stands behind it. All four courses are new.
+
+- **Groundworks** spirals down a pit round a digger the size of a house.
+  **Pipeworks** is a water slide, a lake and a coil up a water tower. **The
+  Grove** climbs round a giant tree and glides off the top. **Night Shift** is
+  a road of coloured light over a city of toy blocks.
+- **No tarmac anywhere.** Eight kinds of road: dirt, planks, card, steel, water
+  slide, turf, toy bricks, light. The Long Haul uses them all.
+- **The road can pass over itself**, coil, and curl into a half pipe.
+- **New on the road:** conveyors (green with you, red against), weights with
+  faces that slam down, drums that throw you, hoops to drive through.
+- **Edges.** Barriers are gone. There are banks, rope rails, light tubes, rows
+  of blocks, and on the high parts often nothing. The steering help still
+  keeps you on.
+- Rivals dodge the weights, drift the long bends, and give up on a shortcut
+  they have missed (one used to circle for over a minute).
+- Ghosts from v2 are not used: these are different courses.
+
 ## v2 — 2026-12-30 — up, over and down
 
 The owner asked for height differences and jumps. The old tracks were nearly

@@ -121,7 +121,7 @@ export const S = {
   cyl: (n = 12) => once('cyl' + n, () => { const g = new THREE.CylinderGeometry(0.5, 0.5, 1, n); g.translate(0, 0.5, 0); return g; }),
   tube: (n = 14) => once('tube' + n, () => new THREE.CylinderGeometry(0.5, 0.5, 1, n, 1, true)),
   cone: (n = 8) => once('cone' + n, () => { const g = new THREE.ConeGeometry(0.5, 1, n); g.translate(0, 0.5, 0); return g; }),
-  ball: () => once('ball', () => new THREE.IcosahedronGeometry(0.5, 2)), rock: () => once('rock', () => new THREE.DodecahedronGeometry(0.5, 0)),
+  cap: () => once('cap', () => new THREE.SphereGeometry(0.5, 20, 8, 0, 6.2832, 0, Math.PI / 2)), ball: () => once('ball', () => new THREE.IcosahedronGeometry(0.5, 2)), rock: () => once('rock', () => new THREE.DodecahedronGeometry(0.5, 0)),
 };
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
 export const xf = (x, y, z, sx = 1, sy = sx, sz = sx, ry = 0, rx = 0, rz = 0) => _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz, 'YXZ')), _s.set(sx, sy, sz));

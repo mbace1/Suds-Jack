@@ -1,9 +1,9 @@
 // The place: a hill cut into sheets of corrugated card, a road laid on it, and
 // everything a kid would stand along it. Built once from the track's numbers,
 // so a corner that moves in tracks.js moves its walls, its trees and its lamps.
-import { THREE, U, M as MAT, paper, Batch, S, xf, lin, shade, mulberry } from './gfx.js?v=2';
-import { THEMES, lightAt } from './themes.js?v=2';
-import { F, height, project } from './track.js?v=2';
+import { THREE, U, M as MAT, paper, Batch, S, xf, lin, shade, mulberry } from './gfx.js?v=3';
+import { THEMES, SKIN, lightAt } from './themes.js?v=3';
+import { F, height, project, lean } from './track.js?v=3';
 
 const SHEET = 1.25;                                  // one layer of card
 const sm = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
@@ -17,22 +17,24 @@ function field(T) {
   for (const r of T.ribs) for (let i = 0; i < r.n; i++) { x0 = Math.min(x0, r.x[i]); x1 = Math.max(x1, r.x[i]); z0 = Math.min(z0, r.z[i]); z1 = Math.max(z1, r.z[i]); }
   x0 -= pad; z0 -= pad; x1 += pad; z1 += pad;
   const nx = Math.ceil((x1 - x0) / step) + 1, nz = Math.ceil((z1 - z0) / step) + 1, N = nx * nz;
-  const H = new Float32Array(N), D = new Float32Array(N).fill(99), Y = new Float32Array(N), P = new Float32Array(N), C = new Float32Array(N).fill(1e6), TH = new Uint8Array(N);
+  const H = new Float32Array(N), D = new Float32Array(N).fill(99), Y = new Float32Array(N), P = new Float32Array(N), C = new Float32Array(N).fill(1e6), G = new Float32Array(N).fill(99), TH = new Uint8Array(N);
   const splat = (x, z, rad, f) => { const a = Math.max(0, Math.ceil((x - rad - x0) / step)), b = Math.min(nx - 1, Math.floor((x + rad - x0) / step)), c = Math.max(0, Math.ceil((z - rad - z0) / step)), d = Math.min(nz - 1, Math.floor((z + rad - z0) / step)); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) f(j * nx + i, Math.hypot(x0 + i * step - x, z0 + j * step - z)); };
   const low = R.y.map((_, i) => { let y = 1e9; for (let k = -4; k <= 4; k++) y = Math.min(y, R.y[R.wrap(i + k)]); return y; }); // the ground stays under the lips
   for (let i = 0; i < R.n; i++) {
-    const lim = R.half[i] + R.sh[i], fl = R.flags[i], deep = fl & F.GLIDE && fl & F.GAP ? 17 : fl & F.GAP ? 11 : fl & F.BRIDGE ? 7 : 0;
+    const lim = R.half[i] + R.sh[i], fl = R.flags[i], deep = fl & F.GLIDE && fl & F.GAP ? 17 : fl & F.GAP ? 11 : fl & F.BRIDGE ? 7 : 0, sky = fl & F.SKY;
+    if (sky) { splat(R.x[i], R.z[i], 40, (k, h) => { D[k] = Math.min(D[k], h - lim); if (h < lim + 5) C[k] = Math.min(C[k], R.y[i] - 3); }); continue; }
     splat(R.x[i], R.z[i], 58, (k, h) => {
-      const d = h - lim; if (d < D[k]) { D[k] = d; Y[k] = low[i]; TH[k] = R.theme[i]; }
+      const d = h - lim; D[k] = Math.min(D[k], d); if (d < G[k]) { G[k] = d; Y[k] = low[i]; TH[k] = R.theme[i]; }
       if (deep) P[k] = Math.max(P[k], deep * sm(1 - d / (deep * 2.2))); if (fl & F.WATER && d < 1.5) P[k] = Math.max(P[k], 2.6);
     });
   }
   for (const r of T.ribs.slice(1)) for (let i = 0; i < r.n; i++) splat(r.x[i], r.z[i], r.half[i] + r.sh[i] + 5, (k) => { C[k] = Math.min(C[k], r.y[i] - 2.2); });
-  const far = []; for (let i = 0; i < R.n; i += 14) far.push([R.x[i], R.z[i], R.y[i], R.theme[i]]);
+  for (const b of T.bigs) { const q = b.r ?? (b.s ? b.s * 0.42 : 9); if (b.k !== 'ring') splat(b.x, b.z, q + 20, (k, h) => { D[k] = Math.min(D[k], h - q); }); }
+  const far = []; for (let i = 0; i < R.n; i += 14) if (!(R.flags[i] & F.SKY)) far.push([R.x[i], R.z[i], R.y[i], R.theme[i]]);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i, x = x0 + i * step, z = z0 + j * step; let w = 0, y = 0, best = 1e9, th = TH[k];
-    for (const q of far) { const dx = q[0] - x, dz = q[1] - z, dd = dx * dx + dz * dz; if (dd > 90000) continue; const a = 1 / (dd * dd + 4e5); w += a; y += a * q[2]; if (dd < best) { best = dd; if (D[k] > 50) th = q[3]; } }
-    TH[k] = th; y /= w || 1; const A = THEMES[th].amp, d = D[k];
+    for (const q of far) { const dx = q[0] - x, dz = q[1] - z, dd = dx * dx + dz * dz; if (dd > 90000) continue; const a = 1 / (dd * dd + 4e5); w += a; y += a * q[2]; if (dd < best) { best = dd; if (G[k] > 50) th = q[3]; } }
+    TH[k] = th; y /= w || 1; const A = THEMES[th].amp, d = G[k];
     const n = vn(x / 46 + 9, z / 46) * 0.7 + vn(x / 19, z / 19 + 4) * 0.3, edge = Math.min(1, Math.min(i, nx - 1 - i, j, nz - 1 - j) * step / 34);
     let h = y - 1.5 + (n - 0.32) * A * 2.1 * sm(d / 34) * (0.35 + 0.65 * edge);
     if (d < 16) h = Y[k] - 0.4 + (h - Y[k] + 0.4) * sm((d - 1.5) / 14.5);
@@ -77,15 +79,22 @@ class Strip { constructor() { this.p = []; this.n = []; this.c = []; this.a = []
   mesh(m, o = {}) { const g = new THREE.BufferGeometry(); for (const [k, q, s] of [['position', this.p, 3], ['normal', this.n, 3], ['color', this.c, 3], ['aux', this.a, 3], ['lane', this.l, 4]]) g.setAttribute(k, new THREE.Float32BufferAttribute(q, s)); const x = new THREE.Mesh(g, m); x.receiveShadow = true; x.castShadow = !!o.cast; x.matrixAutoUpdate = false; return x; } }
 
 export const roadMaterial = (T) => paper({
-  key: 'road', road: true, uniforms: { uStart: { value: T.closed ? 0 : 62 }, uLen: { value: T.len } }, fhead: 'uniform float uStart,uLen;',
+  key: 'road', road: true, uniforms: { uStart: { value: T.closed ? 0 : 62 }, uLen: { value: T.len } }, fhead: 'uniform float uStart,uLen;\n#define LL(r,g,b) pow(vec3(r,g,b),vec3(2.2))',
   frag: `
-    float d=vLane.x, s=vLane.y; if(vLane.w>.5){
-      float hf=vLane.z; float ln=1.-smoothstep(.1,.16,abs(abs(d)-(hf-1.5))); float da=(1.-smoothstep(.1,.15,abs(d)))*step(fract(s/7.),.46);
-      float worn=.55+.45*vn(vec2(d*2.,s*.7)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.92,.84),clamp(ln+da,0.,1.)*worn*.8);
-      float rub=vn(vec2(d*3.1,s*.035))*vn(vec2(d*9.,s*.08+7.)); diffuseColor.rgb*=1.-.42*smoothstep(.16,.5,rub);
-      diffuseColor.rgb*=1.-.3*(1.-smoothstep(.02,.07,abs(fract(s/13.5)-.5)*13.5));
-      float q=abs(s-uStart); q=min(q,abs(s-uLen-uStart)); if(q<2.4){ vec2 k=floor(vec2(d/1.2,(s-uStart+90.)/1.2)); diffuseColor.rgb=mod(k.x+k.y,2.)<.5?vec3(.03):vec3(.93); }
-      float p=smoothstep(.4,.66,vn(vW.xz*.13)*.75+.25*vn(vW.xz*.5)); gWet=vAux.z*uWet*(.42+.58*p); diffuseColor.rgb*=1.-.5*gWet; }`,
+    float d=vLane.x, s=vLane.y; int sk=int(vLane.w+.5)-1; if(sk>=0){
+      float hf=vLane.z, e=abs(d)/hf, near=clamp(1.35-fwidth(s)*1.3,0.,1.); vec3 c=vec3(1.); gWet=vAux.z*uWet*.5;
+      float ch=mod(s,30.)-abs(d)*.8-3., arrow=step(abs(d),4.)*step(0.,ch)*step(ch,9.)*step(mod(ch,3.2),1.7);
+      if(sk==0){ c=mix(LL(.86,.60,.33),LL(.72,.46,.24),vn(vec2(d*.3,s*.09))); float ru=1.-smoothstep(.5,1.5,abs(abs(d+sin(s*.04)*1.5)-2.6)); c*=1.-.24*ru; c*=1.-.2*near*ru*step(.5,fract(s*1.3+abs(fract(d*.8)-.5)));
+        vec2 q=vec2(d,s)*.8, ce=floor(q); float st=h21(ce); if(st>.86){ float r=length(fract(q)-.5); c=mix(c,LL(.93,.80,.60)*(1.1-r),step(r,.1+.14*fract(st*9.))*near*.7); } }
+      else if(sk==1){ float pl=floor(s/1.3), g=fract(s/1.3); c=LL(.85,.63,.38)*(.68+.6*h21(vec2(pl,3.))); c*=mix(1.,.2+.8*smoothstep(0.,.07,g)*smoothstep(1.,.93,g),near); vec2 na=vec2(abs(abs(d)-hf*.86),(g-.5)*1.3); c*=1.-.75*near*(1.-smoothstep(.09,.13,length(na))); c=mix(c,LL(.95,.35,.18),arrow*.8*step(.3,vn(vec2(d*2.,s*2.)))); }
+      else if(sk==2){ c=mix(LL(.93,.70,.42),LL(1.,.90,.70),mod(floor(d/4.+.5)+floor(s/4.),2.))*(1.+.09*near*sin(s*7.)); c=mix(c,LL(.95,.42,.14),arrow*.9); float tp=step(.87,e)*step(e,1.02); c=mix(c,mix(LL(.18,.56,.88),LL(.98,.93,.82),step(.5,fract((s+d)*.16))),tp); float m=mod(s,17.); c=mix(c,LL(.80,.55,.28)*1.12,step(m,1.5)*step(e,.87)); c*=1.-.3*near*(1.-smoothstep(.02,.08,abs(m-1.5))); }
+      else if(sk==3){ c=LL(.60,.67,.73); vec2 q=vec2(d+s,d-s)*1.1, f=abs(fract(q)-.5); c*=1.+.22*near*(step(f.x,.12)*step(f.y,.34)-.3); c*=1.-.45*(1.-smoothstep(.03,.1,abs(fract(s/6.)-.5)*6.))*near; float hz=step(.84,e); c=mix(c,mix(LL(1.,.76,.12),LL(.16,.16,.20),step(.5,fract((s+d)*.27))),hz); }
+      else if(sk==4){ vec2 q=vec2(d,s)/2.6, t=floor(q), f=abs(fract(q)-.5); float hu=fract(s/90.+d*.035-uTime*.06); vec3 r=clamp(abs(fract(hu+vec3(0.,.667,.333))*6.-3.)-1.,0.,1.); r=mix(vec3(.9),r*r,.86); float ln=mix(.3,smoothstep(.40,.47,max(f.x,f.y)),near), tw=h21(t+floor(uTime*1.5+h21(t)*3.)); c=r*(.16+.3*tw*tw+1.05*ln+1.2*step(.95,e)); gGlow=1.25; gWet=.3; }
+      else if(sk==5){ c=mix(LL(.10,.52,.90),LL(.22,.68,.98),step(.5,fract(d/4.4+.25))); c=mix(c,LL(.96,.99,1.),step(.93,e)); c*=1.-.35*near*(1.-smoothstep(.03,.12,abs(fract(s/14.)-.5)*14.)); float w=smoothstep(.85,.45,e), a=vn(vec2(d*1.3,s*.16-uTime*4.5)), b=vn(vec2(d*3.1+7.,s*.4-uTime*9.)); float fo=smoothstep(.62,.7,a*.65+b*.4)*w; c=mix(c*mix(1.,.8,w),LL(.93,1.,1.),fo*.85); gWet=.25+.45*w*(1.-fo); }
+      else if(sk==6){ c=mix(LL(.52,.71,.25),LL(.61,.80,.32),step(.5,fract(s/12.))); float ru=(1.-smoothstep(.5,1.7,abs(abs(d+sin(s*.05)*1.2)-2.4)))*(.45+.55*vn(vec2(d,s*.4))); c=mix(c,LL(.68,.49,.28),ru*.85); vec2 q=vec2(d,s)*.62, ce=floor(q); float st=h21(ce); if(st>.8&&ru<.2){ float r=length(fract(q)-.5-.25*(vec2(h21(ce+1.),h21(ce+2.))-.5)); vec3 fl=st>.93?LL(1.,.55,.70):st>.87?LL(1.,.85,.25):LL(1.,.98,.93); c=mix(c,r<.06?LL(1.,.7,.1):fl,step(r,.17)*near); } }
+      else { float rw=floor(s/2.6), of=mod(rw,2.)*2.6; vec2 q=vec2((d+of)/5.2,s/2.6), t=floor(q), f=fract(q); float k=h21(t+3.7); c=k<.24?LL(.91,.27,.21):k<.48?LL(.99,.77,.13):k<.7?LL(.16,.50,.88):k<.88?LL(.24,.68,.30):LL(.95,.93,.88); float gp=min(min(f.x,1.-f.x)*5.2,min(f.y,1.-f.y)*2.6); c*=mix(1.,.35+.65*smoothstep(.03,.12,gp),near); vec2 w=fract(vec2(d,s)/1.3)-.5; float r=length(w); c*=1.+near*(.22*(1.-smoothstep(.30,.34,r))-.4*(smoothstep(.30,.33,r)*(1.-smoothstep(.36,.42,r)))*step(0.,w.y+w.x)); }
+      float p=smoothstep(.4,.66,vn(vW.xz*.13)*.75+.25*vn(vW.xz*.5)); if(sk!=5&&sk!=4){ gWet*=.42+.58*p; c*=1.-.4*gWet; } diffuseColor.rgb*=c;
+      float q=abs(s-uStart); q=min(q,abs(s-uLen-uStart)); if(q<3.6){ vec2 k=floor(vec2(d/1.8,(s-uStart+90.)/1.8)); diffuseColor.rgb=mod(k.x+k.y,2.)<.5?vec3(.03):vec3(.93); gGlow=.1; } }`,
   norm: 'if(gWet>.05){ vec2 rp=vec2(vn(vW.xz*7.+uTime*2.),vn(vW.zx*7.-uTime*2.))-.5; normal=normalize(normal+vec3(rp.x,0.,rp.y)*.05*gWet); }',
   out: `if(gWet>.05&&uRefl>.5){ vec3 V=normalize(vViewPosition); vec3 r=reflect(-V,normal); vec4 q=lookUp(-vViewPosition,r,h21(gl_FragCoord.xy+fract(uTime)*31.)); float fr=.05+.95*pow(1.-max(dot(V,normal),0.),4.); outgoingLight=mix(outgoingLight,q.rgb,q.a*gWet*clamp(fr*1.5+.1,0.,.8)); }`,
 });
@@ -106,8 +115,9 @@ export function buildWorld(T, o = {}) {
   terrain(B, fd);
 
   // which other road (if any) runs through this point? decides where walls open
-  const inside = (skip, x, z, pad = 0.4) => { for (let b = 0; b < T.ribs.length; b++) { if (b === skip) continue; const r = T.ribs[b], p = project(r, x, z, -1); if (!p[3] && Math.abs(p[2]) < r.half[p[0]] + r.sh[p[0]] - pad) return b; } return -1; };
+  const inside = (skip, x, z, y, pad = 0.4) => { for (let b = 0; b < T.ribs.length; b++) { if (b === skip) continue; const r = T.ribs[b]; let bi = -1, bd = 1e9; for (let i = 0; i < r.n; i++) { if (Math.abs(r.y[i] - y) > 4) continue; const q = (r.x[i] - x) ** 2 + (r.z[i] - z) ** 2; if (q < bd) { bd = q; bi = i; } } if (bi < 0 || bd > 900) continue; const p = project(r, x, z, bi, 2); if (!p[3] && Math.abs(p[2]) < r.half[p[0]] + r.sh[p[0]] - pad) return b; } return -1; };
 
+  const over = (x, z, y) => T.ribs.some((r) => { for (let i = 0; i < r.n; i++) if (r.y[i] < y - 2 && Math.hypot(r.x[i] - x, r.z[i] - z) < r.half[i] + r.sh[i] + 1) return true; return false; }); // is there a road down there?
   T.ribs.forEach((r, id) => {
     const parts = id ? { B: new Batch(400), road: new Strip(), water: null, both: new Batch(400) } : { B, road: new Strip(), water: new Strip(), both: new Batch(200) };
     const N = r.closed ? r.n : r.n - 1, kind = r.kind ?? 'road', hgt = (i, d) => height(T, r, i, 0, d, -1);
@@ -118,7 +128,7 @@ export function buildWorld(T, o = {}) {
       const j = r.wrap(i + 1), fl = r.flags[i], th = THEMES[r.theme[i]], s = i * r.ds, s2 = s + r.ds, X = parts.B;
       const h0 = r.half[i], h1 = r.half[j], l0 = h0 + r.sh[i], l1 = h1 + r.sh[j];
       if (!(fl & F.GAP)) {
-        const n0 = NN(i), n1 = NN(j), stripe = th.kerb[(i >> 1) & 1], wet = r.theme[i] === 3 ? 1 : r.theme[i] === 1 ? 0.7 : 0;
+        const n0 = NN(i), n1 = NN(j), sk = r.skin[i], K = SKIN[sk], stripe = kind === 'girder' ? '#ffc21f' : '#fff1d6', wet = r.theme[i] === 3 ? 1 : r.theme[i] === 1 ? 0.7 : 0;
         const q = (st, a0, a1, b0, b1, c, mt, em, gl, k) => { // a = left edge at i / j, b = right edge
           const [p0, p1, p2, p3] = [P(i, a0), P(j, a1), P(j, b1), P(i, b0)], A = [mt, em, gl], cl = typeof c === 'string' ? lin(c) : c;
           for (const [p, n, d, ss, hf] of [[p0, n0, a0, s, h0], [p2, n1, b1, s2, h1], [p1, n1, a1, s2, h1], [p0, n0, a0, s, h0], [p3, n0, b0, s, h0], [p2, n1, b1, s2, h1]]) st.v(p, n, cl, A, [d, ss, hf, k]);
@@ -127,30 +137,40 @@ export function buildWorld(T, o = {}) {
           for (const [a, b] of [[-1, -0.33], [-0.33, 0.33], [0.33, 1]]) q(parts.water, a * l0, a * l1, b * l0, b * l1, th.water, 5, 0, 0, l0);
           for (const [a, b] of [[-1, 1]]) X.quad(P(i, a * l0, -1.7), P(i, b * l0, -1.7), P(j, b * l1, -1.7), P(j, a * l1, -1.7), shade(th.water, 0.4), MAT.CARD);
         } else {
-          const tar = kind === 'container' ? ['#c8472f', '#2f7fb8', '#d9a02a'][Math.floor(i / 8) % 3] : kind === 'girder' ? '#b9b2a6' : kind === 'pipe' ? '#8d9da5' : kind === 'rope' ? (i & 1 ? '#c79a62' : '#b48550')  : r.lip[i] ? (r.lip[i] & 1 ? '#ff7a1f' : '#fff1d6') : th.road, tm = kind === 'rope' ? MAT.WOOD : kind === 'road' && r.theme[i] === 2 ? MAT.PACK : MAT.CARD;
-          const k0 = h0 - 0.75, k1 = h1 - 0.75, dirt = id ? tar : th.dirt;
+          const tar = kind === 'container' ? ['#c8472f', '#2f7fb8', '#d9a02a'][Math.floor(i / 8) % 3] : kind === 'girder' ? '#b9b2a6' : kind === 'pipe' ? '#8d9da5' : kind === 'rope' ? (i & 1 ? '#c79a62' : '#b48550')  : r.lip[i] ? (r.lip[i] & 1 ? '#ff7a1f' : '#fff1d6') : '#ffffff', tm = kind === 'rope' ? MAT.WOOD : MAT.CARD;
+          const k0 = h0 - 0.75, k1 = h1 - 0.75, dirt = tar;
+          if (!id) {
+            const lip = r.lip[i], bw = r.bowl[i] > 0.05 || r.bowl[j] > 0.05, nq = bw ? 14 : 4, fr = (k) => bw ? (k / 7 - 1) : [-1, -h0 / l0, 0, h0 / l0, 1][k];
+            const nl = (q2, d) => { const e = lean(r, q2, d), n = [-r.rx[q2] * e, 1, -r.rz[q2] * e], l = Math.hypot(...n); return n.map((v) => v / l); };
+            const cc = lip ? lin(tar) : [1, 1, 1], A = [lip ? MAT.CARD : K.mat, lip ? 0.1 : 0, wet], st = parts.road;
+            for (let k = 0; k < nq; k++) { const a = fr(k), b = fr(k + 1), v = [[i, a * l0, s, h0], [j, a * l1, s2, h1], [j, b * l1, s2, h1], [i, b * l0, s, h0]].map(([q2, d, ss, hf]) => [P(q2, d), nl(q2, d), [d, ss, hf, lip ? 0 : sk + 1]]); for (const m of [0, 2, 1, 0, 3, 2]) st.v(v[m][0], v[m][1], cc, A, v[m][2]); }
+          } else {
           if (r.sh[i] > 0.4) { q(parts.road, -l0, -l1, -h0, -h1, dirt, tm === MAT.WOOD ? tm : MAT.PACK, 0, 0, 0); q(parts.road, h0, h1, l0, l1, dirt, tm === MAT.WOOD ? tm : MAT.PACK, 0, 0, 0); }
           q(parts.road, -h0, -h1, -k0, -k1, stripe, MAT.CARD, 0.05, 0.4, 0); q(parts.road, k0, k1, h0, h1, stripe, MAT.CARD, 0.05, 0.4, 0);
-          q(parts.road, -k0, -k1, 0, 0, tar, tm, 0, id ? 0.3 : wet, id ? 0 : 1); q(parts.road, 0, 0, k0, k1, tar, tm, 0, id ? 0.3 : wet, id ? 0 : 1);
+          q(parts.road, -k0, -k1, 0, 0, tar, tm, 0, 0.3, 0); q(parts.road, 0, 0, k0, k1, tar, tm, 0, 0.3, 0); }
         }
         // the slab's own edge, and what holds it up
-        const bridge = fl & F.BRIDGE, dep = kind === 'rope' ? 0.25 : bridge ? 1.0 : 3.2, wc = kind === 'container' ? '#8a3324' : kind === 'girder' ? '#d2452f' : th.wall, wm = kind === 'girder' ? MAT.CARD : kind === 'rope' ? MAT.WOOD : MAT.FLUTE;
-        X.quad(P(i, -l0), P(i, -l0, -dep), P(j, -l1, -dep), P(j, -l1), wc, wm); X.quad(P(j, l1), P(j, l1, -dep), P(i, l0, -dep), P(i, l0), wc, wm);
+        const bridge = fl & F.BRIDGE, dep = kind === 'rope' ? 0.25 : bridge ? 1.0 : 3.2, wc = kind === 'container' ? '#8a3324' : kind === 'girder' ? '#d2452f' : id ? th.wall : K.side, wm = kind === 'girder' ? MAT.CARD : kind === 'rope' ? MAT.WOOD : id ? MAT.FLUTE : K.sm, we = !id && sk === 4 ? 1.6 : 0;
+        X.quad(P(i, -l0), P(i, -l0, -dep), P(j, -l1, -dep), P(j, -l1), wc, wm, we); X.quad(P(j, l1), P(j, l1, -dep), P(i, l0, -dep), P(i, l0), wc, wm, we);
         if (bridge) {
           X.quad(P(i, -l0, -dep), P(i, l0, -dep), P(j, l1, -dep), P(j, -l1, -dep), shade(wc, 0.7), wm);
-          if (i % 9 === 4 && kind !== 'rope') { for (const d of [-l0 * 0.78, l0 * 0.78]) { const p = P(i, d, -dep), g = fd.y(p[0], p[2]); if (p[1] - g > 1 && inside(id, p[0], p[2], -1) < 0) { X.geo(S.box(), xf(p[0], g, p[2], 0.8, p[1] - g, 0.8, -Math.atan2(r.tz[i], r.tx[i])), kind === 'girder' ? '#d2452f' : '#b98a55', kind === 'girder' ? MAT.CARD : MAT.WOOD); } } }
+          const hub = T.bigs.find((b) => b.r && b.h && Math.hypot(b.x - r.x[i], b.z - r.z[i]) < b.r + l0 + 26);
+          if (i % 7 === 4 && kind !== 'rope' && hub && !id) { const sd = Math.sign((hub.x - r.x[i]) * r.rx[i] + (hub.z - r.z[i]) * r.rz[i]), p = P(i, sd * l0 * 0.9, -dep), g = [hub.x, p[1] - 9, hub.z]; rope(X, p, g, 0.55, K.side === '#f5fbff' ? '#1f8fe0' : '#8a5a34', K.sm, 0, 8); rope(X, P(i, -sd * l0 * 0.9, -dep), P(i, sd * l0, -dep - 0.4), 0.45, '#8a5a34', MAT.WOOD, 0, 6); }
+          else if (i % 9 === 4 && kind !== 'rope' && (id || sk !== 4)) { for (const d of [-l0 * 0.78, l0 * 0.78]) { const p = P(i, d, -dep), g = fd.y(p[0], p[2]); if (p[1] - g > 1 && !over(p[0], p[2], p[1])) { const st2 = kind === 'girder' || sk === 3; X.geo(S.box(), xf(p[0], g, p[2], 1, p[1] - g, 1, -Math.atan2(r.tz[i], r.tx[i])), st2 ? '#d2452f' : '#b98a55', st2 ? MAT.CARD : MAT.WOOD); } } }
           if (kind === 'girder' && i % 3 === 0) for (const sd of [-1, 1]) { const a = P(i, sd * l0, -1), b = P(r.wrap(i + 1), sd * l1, -2.6), c = P(r.wrap(i + 2), sd * l1, -1); X.quad(a, [a[0], a[1] - 0.35, a[2]], [b[0], b[1] - 0.35, b[2]], b, '#d2452f', 2); X.quad(b, [b[0], b[1] - 0.35, b[2]], [c[0], c[1] - 0.35, c[2]], c, '#d2452f', 2); X.quad(b, a, [a[0], a[1] - 0.35, a[2]], [b[0], b[1] - 0.35, b[2]], '#d2452f', 2); X.quad(c, b, [b[0], b[1] - 0.35, b[2]], [c[0], c[1] - 0.35, c[2]], '#d2452f', 2); }
           if (kind === 'container' && i % 8 === 0 && i + 8 < r.n) { const m = r.wrap(i + 4), p = P(m, 0, -dep), g = fd.y(p[0], p[2]), hh = -Math.atan2(r.tz[m], r.tx[m]); let y = p[1] - 2.7, n = 0; while (y > g - 2 && n < 4) { X.geo(S.box(), xf(p[0], y, p[2], 11.6, 2.6, l0 * 1.9, hh), ['#2f7fb8', '#c8472f', '#4d9b5a', '#d9a02a'][(i / 8 + n) % 4], MAT.FLUTE); y -= 2.7; n++; } }
         }
-        for (const e of [[i, r.wrap(i - 1), -1], [j, j, 1]]) if (r.flags[e[1]] & F.GAP) X.quad(P(e[0], -l0 * e[2]), P(e[0], -l0 * e[2], -4), P(e[0], l0 * e[2], -4), P(e[0], l0 * e[2]), th.wall, MAT.FLUTE);
+        for (const e of [[i, r.wrap(i - 1), -1], [j, j, 1]]) if (r.flags[e[1]] & F.GAP) X.quad(P(e[0], -l0 * e[2]), P(e[0], -l0 * e[2], -4), P(e[0], l0 * e[2], -4), P(e[0], l0 * e[2]), id ? th.wall : K.side, id ? MAT.FLUTE : K.sm);
 
         // walls
         for (const sd of [-1, 1]) {
-          const a = P(i, sd * (l0 + 0.05)), b = P(j, sd * (l1 + 0.05)), other = inside(id, (a[0] + b[0]) / 2, (a[2] + b[2]) / 2);
+          const a = P(i, sd * (l0 + 0.05)), b = P(j, sd * (l1 + 0.05)), other = inside(id, (a[0] + b[0]) / 2, (a[2] + b[2]) / 2, a[1]);
           let W = X;
           if (id === 0 && other > 0) W = closedB ??= new Batch(400); else if (id && other === 0) continue;
           if (kind === 'rope') { for (const u of [0.55, 1.15]) { const p = P(i, sd * l0, u), q2 = P(j, sd * l1, u); rope(W, p, q2, 0.06, '#e9d3a0'); } if (i % 3 === 0) W.geo(S.cyl(6), xf(a[0], a[1] - 0.3, a[2], 0.22, 1.6, 0.22), '#8f5f36', MAT.WOOD); continue; }
           if (kind === 'pipe' && fl & F.TUNNEL) continue;
+          if (fl & (sd < 0 ? F.OPEN_L : F.OPEN_R)) continue;                                            // nothing there: that is the point
+          if (!id && !(other > 0) && !(fl & (sd < 0 ? F.RIDE_L : F.RIDE_R))) { edge(W, { r, i, j, sd, l0, l1, P, sk, wet: fl & F.WATER }); continue; }
           const ride = !!(fl & (sd < 0 ? F.RIDE_L : F.RIDE_R)), gate = id === 0 && other > 0, hi = ride ? 4.6 : kind === 'road' ? 1.05 : 0.6, tk = 0.42;
           const c = gate ? ((i >> 1) & 1 ? '#ff8a2a' : '#fff4df') : ride ? '#fdf0d2' : th.bar[r.theme[i] === 3 ? 0 : (i >> 2) & 1];
           const ax = r.rx[i] * sd, az = r.rz[i] * sd, bx = r.rx[j] * sd, bz = r.rz[j] * sd, lean = ride ? 0.5 : 0.1, dn = fl & F.WATER ? 2.2 : 0.1;
@@ -172,7 +192,7 @@ export function buildWorld(T, o = {}) {
       for (let i = 0; i < N; i++) if (r.flags[i] & F.TUNNEL) {
         const j = r.wrap(i + 1), rad = r.half[i] + r.sh[i] + R0, cy = id ? 1.6 : 0.2, th = r.theme[i], from = id ? 0 : 0.02, to = id ? 1 : 0.5, X = parts.both;
         const c0 = (q, t, k) => { const a = -t * Math.PI * 2 + (id ? 0 : Math.PI), p = P(q, Math.cos(a) * rad * k); const y0 = height(T, r, r.wrap(q), 0, 0, -1); return [p[0], y0 + cy + Math.sin(a) * rad * k * (id ? 1 : -1.05), p[2]]; };
-        for (let k = 0; k < seg; k++) { const t0 = from + (to - from) * k / seg, t1 = from + (to - from) * (k + 1) / seg, up = id && k >= 10 && k <= 16; if (up && i % 7 < 3) continue; const cl = id ? (i % 14 < 2 ? '#1f8fe0' : i % 14 < 3 ? '#fff4df' : '#c9d3d4') : (k & 1 ? '#8a5c36' : '#7a4f2d'); X.quad(c0(i, t0, 1), c0(j, t0, 1), c0(j, t1, 1), c0(i, t1, 1), cl, id ? MAT.CARD : MAT.WOOD); if (!id) X.quad(c0(i, t1, 1.16), c0(j, t1, 1.16), c0(j, t0, 1.16), c0(i, t0, 1.16), THEMES[th].grass[k % 3], MAT.FELT); }
+        for (let k = 0; k < seg; k++) { const t0 = from + (to - from) * k / seg, t1 = from + (to - from) * (k + 1) / seg, up = id && k >= 10 && k <= 16; if (up && i % 7 < 3) continue; const cl = id ? (i % 14 < 2 ? '#1f8fe0' : i % 14 < 3 ? '#fff4df' : '#c9d3d4') : (th === 1 ? (i % 12 < 2 ? '#fff4df' : '#1f8fe0') : k & 1 ? '#8a5c36' : '#7a4f2d'); X.quad(c0(i, t0, 1), c0(j, t0, 1), c0(j, t1, 1), c0(i, t1, 1), cl, id || th === 1 ? MAT.CARD : MAT.WOOD); if (!id) X.quad(c0(i, t1, 1.16), c0(j, t1, 1.16), c0(j, t0, 1.16), c0(i, t0, 1.16), th === 1 ? '#1f8fe0' : THEMES[th].grass[k % 3], th === 1 ? MAT.CARD : MAT.FELT); }
         if (!(r.flags[r.wrap(i - 1)] & F.TUNNEL) || !(r.flags[j] & F.TUNNEL)) for (let k = 0; k < seg; k++) { const t0 = from + (to - from) * k / seg, t1 = from + (to - from) * (k + 1) / seg; X.quad(c0(i, t0, 1), c0(i, t1, 1), c0(i, t1, 1.2), c0(i, t0, 1.2), id ? '#ff8a2a' : '#c9995c', id ? MAT.CARD : MAT.FLUTE, id ? 0.25 : 0); }
       }
     }
@@ -200,8 +220,9 @@ export function buildWorld(T, o = {}) {
     }
     X.quad(prev.lo[0], prev.row[0], prev.row[cut], prev.lo[1], '#c79a63', MAT.FLUTE);
   }
+  for (const b of T.bigs) giant(B, b, T, fd, lamps);
   dress({ T, fd, B, rnd, lamps, stand, main });
-  if (T.main.flags.some((f) => f & F.GAP)) for (let i = 0; i < main.n; i++) if (main.flags[i] & F.GAP && !(main.flags[main.wrap(i - 1)] & F.GAP)) { // a stream at the bottom
+  if (T.main.flags.some((f) => f & F.GAP)) for (let i = 0; i < main.n; i++) if (main.flags[i] & F.GAP && !(main.flags[main.wrap(i - 1)] & (F.GAP | F.SKY))) { // a stream at the bottom
     let j = i; while (main.flags[j] & F.GAP) j = main.wrap(j + 1); const m = main.wrap(i + ((j - i + main.n) % main.n >> 1)), y = fd.y(main.x[m], main.z[m]) + 0.35, st = new Strip(), rx = main.rx[m], rz = main.rz[m], tx = main.tx[m], tz = main.tz[m], w = main.flags[i] & F.GLIDE ? 26 : 9;
     const held = (k) => { let lo = 1e9; for (const u of [-w, 0, w]) lo = Math.min(lo, fd.y(main.x[m] + rx * k * 8 + tx * u, main.z[m] + rz * k * 8 + tz * u)); return lo > y - 1.6; };
     let k0 = 0, k1 = 0; while (k0 > -14 && held(k0 - 1)) k0--; while (k1 < 14 && held(k1 + 1)) k1++;    // it ends where its valley does, never in mid air
@@ -253,6 +274,58 @@ function lightCones(lamps) {
   for (const l of L) { const N = 14, r1 = l.r * 0.42, y1 = l.y - l.cone; for (let i = 0; i < N; i++) { const a = i / N * 6.2832, b = (i + 1) / N * 6.2832, q = (t, r, y) => [l.x + Math.cos(t) * r, y, l.z + Math.sin(t) * r], v = [[q(a, 0.25, l.y), a, 1], [q(b, 0.25, l.y), b, 1], [q(b, r1, y1), b, 0], [q(a, 0.25, l.y), a, 1], [q(b, r1, y1), b, 0], [q(a, r1, y1), a, 0]]; const k = lin(l.c); for (const [P, t, al] of v) { p.push(...P); n.push(Math.cos(t), 0.2, Math.sin(t)); c.push(k[0], k[1], k[2], al); } } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('tint', new THREE.Float32BufferAttribute(c, 4));
   const m = new THREE.Mesh(g, coneMat()); m.renderOrder = 5; m.frustumCulled = false; return m;
+}
+
+// ---- what stops you at the side of the road: never a barrier, always a thing
+const TOY = ['#e8483a', '#ffc21f', '#2f8fe0', '#46ad4e', '#fff4df'], NEON = ['#ff4fa0', '#ffd050', '#5fd8ff', '#8a6cff'];
+function edge(W, { r, i, j, sd, l0, l1, P, sk, wet }) {
+  const at = (q, l, o, u) => { const p = P(q, sd * l, 0); return [p[0] + r.rx[q] * sd * o, p[1] + u, p[2] + r.rz[q] * sd * o]; };
+  const face = (a, b, c, d, cl, mt, em, gl) => sd < 0 ? W.quad(a, b, c, d, cl, mt, em, gl) : W.quad(d, c, b, a, cl, mt, em, gl);
+  const skirt = (pr, cl, mt, wob = 0, gl = 0) => { const a = 1 + wob * (hash(i, sd + 9) - 0.5), b = 1 + wob * (hash(j, sd + 9) - 0.5); for (let k = 0; k < pr.length - 1; k++) { const [o0, u0] = pr[k], [o1, u1] = pr[k + 1]; face(at(i, l0, o0, u0 * a), at(j, l1, o0, u0 * b), at(j, l1, o1, u1 * b), at(i, l0, o1, u1 * a), cl[k % cl.length], mt, 0, gl); } };
+  if (wet) { rope(W, at(i, l0, 0, 0.1), at(j, l1, 0, 0.1), 0.08, '#fff4df', MAT.CARD); if (i % 2 === 0) W.geo(S.ball(), xf(...at(i, l0, 0, 0.25), 1.15), (i >> 1) & 1 ? '#ff5f3a' : '#fff4df', MAT.PLAIN, 0.1, 0.6); return; }
+  if (sk === 0 || sk === 6) { skirt([[0, -0.1], [0.5, 0.8], [1.4, 1.15], [2.5, 0.7], [3.2, -1.6]], sk ? ['#6f9d3c', '#86b548', '#7aa83f', '#5c8834'] : ['#b87f43', '#cf955a', '#c48a4c', '#a87138'], sk ? MAT.FELT : MAT.PACK, 0.7);
+    const q = hash(i * 7, sd * 3 + 5); if (q > 0.86) { const p = at(i, l0, 1.3, 0.8), z = 0.8 + q; if (sk) { W.geo(S.cyl(8), xf(...p, 0.4 * z, 1.1 * z, 0.4 * z), '#f6ead2', MAT.CARD); W.geo(S.cone(10), xf(p[0], p[1] + 0.85 * z, p[2], 1.7 * z, 0.9 * z, 1.7 * z), q > 0.93 ? '#d9402c' : '#ff9a3a', MAT.FELT, 0.08); } else W.geo(S.rock(), xf(p[0], p[1] + 0.2, p[2], 1.7 * z, 1.3 * z, 1.5 * z, q * 40), '#d8bb90', MAT.CARD); } return; }
+  if (sk === 1) { rope(W, at(i, l0, 0.2, 0.95), at(j, l1, 0.2, 0.95), 0.2, '#e9d3a0', MAT.WOOD, 0, 6); rope(W, at(i, l0, 0.2, 0.42), at(j, l1, 0.2, 0.42), 0.15, '#d9bb80', MAT.WOOD, 0, 5); if (i % 3 === 0) { W.geo(S.cyl(8), xf(...at(i, l0, 0.2, -0.5), 0.55, 2, 0.55), '#8a5a34', MAT.WOOD); W.geo(S.ball(), xf(...at(i, l0, 0.2, 1.6), 0.6), (i / 3) & 1 ? '#d9402c' : '#fff0d2', MAT.PLAIN); } return; }
+  if (sk === 3) { for (const u of [0.5, 1.05]) rope(W, at(i, l0, 0.15, u), at(j, l1, 0.15, u), 0.13, '#ffc21f', MAT.PLAIN, 0.08, 6); if (i % 3 === 0) W.geo(S.box(), xf(...at(i, l0, 0.15, -0.8), 0.24, 1.9, 0.24), '#33384a', MAT.PLAIN); return; }
+  if (sk === 4) { rope(W, at(i, l0, 0, 0.5), at(j, l1, 0, 0.5), 0.17, NEON[(i >> 3) & 3], MAT.PLAIN, 2.4, 6); if (i % 8 === 0) W.geo(S.ball(), xf(...at(i, l0, 0, 0.6), 1), '#fff4df', MAT.PLAIN, 1.6); return; }
+  if (sk === 5) { const w = (i >> 2) & 1; skirt([[-0.1, -0.05], [0.25, 0.65], [0.8, 1.05], [1.35, 0.85], [1.4, -0.9]], w ? ['#f5fbff'] : ['#2f9fe8'], MAT.PLAIN, 0, 0.9); return; }
+  const n = sk === 7 ? i >> 1 : i >> 2, h0 = sk === 7 ? 1 : n & 1 ? 1.25 : 0.85, lo = sk === 7 ? 0 : 0.35, c = TOY[Math.floor(hash(n, sd + 4) * 5)], t = 0.9, m = sk === 7 ? MAT.PLAIN : MAT.CARD, g = sk === 7 ? 0.7 : 0.1;
+  face(at(i, l0, 0.05, -0.1), at(j, l1, 0.05, -0.1), at(j, l1, lo, h0), at(i, l0, lo, h0), c, m, 0, g); face(at(i, l0, lo, h0), at(j, l1, lo, h0), at(j, l1, lo + t, h0), at(i, l0, lo + t, h0), sk === 7 ? c : '#c99a60', sk === 7 ? m : MAT.FLUTE, 0, g); face(at(i, l0, lo + t, h0), at(j, l1, lo + t, h0), at(j, l1, lo + t, -1.4), at(i, l0, lo + t, -1.4), c, m, 0, g);
+  if (sk === 7) W.geo(S.cyl(10), xf(...at(i, l0, t / 2, h0), 0.55, 0.24, 0.55), c, m, 0, g);
+}
+
+// ---- the one big thing you see from the start line -----------------------
+function giant(B, b, T, fd, lamps) {
+  const M = T.main, g = fd.y(b.x, b.z) - 1.5;
+  if (b.k === 'ring') { // a hoop to drive through
+    const i = b.i, R2 = b.r, n = 40, P = (a, r) => [M.x[i] + M.rx[i] * Math.cos(a) * r, M.y[i] + 1.5 + Math.sin(a) * r, M.z[i] + M.rz[i] * Math.cos(a) * r];
+    for (let k = 0; k < n; k++) rope(B, P(k / n * 6.2832, R2), P((k + 1.05) / n * 6.2832, R2), 1.15, (k >> 1) & 1 ? b.dot : b.c, MAT.PLAIN, b.em ?? 0.12, 10);
+    for (let k = 0; k < 20; k++) { const p = P(k / 20 * 6.2832, R2 + 1.5); B.geo(S.ball(), xf(...p, 0.9), k & 1 ? '#fff4c8' : b.c, MAT.PLAIN, 1.2); } return;
+  }
+  if (b.k === 'tank') {
+    const { r, h } = b; B.geo(S.cyl(40), xf(b.x, g, b.z, r * 2, h, r * 2), '#eaf2ee', MAT.CARD); for (let y = 5, n = 0; y < h; y += 9, n++) B.geo(S.cyl(40), xf(b.x, g + y, b.z, r * 2.03, n & 1 ? 1 : 3, r * 2.03), n & 1 ? '#ff8a2a' : '#1f8fe0', MAT.CARD); B.geo(S.cone(40), xf(b.x, g + h, b.z, r * 2.2, r * 0.7, r * 2.2), '#ff8a2a', MAT.CARD); B.geo(S.ball(), xf(b.x, g + h + r * 0.7, b.z, 5), '#ffc21f', MAT.PLAIN, 0.3);
+    for (let k = 0; k < 12; k++) for (let y = 11; y < h - 5; y += 9) { const a = k / 12 * 6.283 + y, x = b.x + Math.cos(a) * r, z = b.z + Math.sin(a) * r; B.geo(S.box(), xf(x, g + y, z, 0.6, 3.4, 3.4, -a), '#fff4df', MAT.CARD); B.geo(S.box(), xf(x, g + y + 0.4, z, 0.9, 2.6, 2.6, -a), '#5fc8f0', MAT.PLAIN, 0.5); }
+    return;
+  }
+  if (b.k === 'tree') {
+    const { r, h } = b, st = 12, at = (t) => r * (0.84 + 0.16 * (1 - t) ** 2), bend = (t) => [b.x + Math.sin(t * 5) * r * 0.05, g + h * t, b.z + Math.cos(t * 4) * r * 0.05];
+    for (let k = 0; k < st; k++) for (let m = 0; m < 22; m++) { const Q = (tt, mm) => { const a = mm / 22 * 6.2832 + tt * 0.5, c = bend(tt), q = at(tt) * (1 + 0.07 * Math.sin(a * 6 + tt * 3)); return [c[0] + Math.cos(a) * q, c[1], c[2] + Math.sin(a) * q]; }, t0 = k / st, t1 = (k + 1) / st; B.quad(Q(t0, m), Q(t1, m), Q(t1, m + 1), Q(t0, m + 1), (m + k) % 3 ? '#a06c40' : '#8d5c35', MAT.WOOD); }
+    for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283 + 0.3; rope(B, [b.x + Math.cos(a) * r * 0.7, g + r * 0.35, b.z + Math.sin(a) * r * 0.7], [b.x + Math.cos(a) * r * 1.35, g - 1, b.z + Math.sin(a) * r * 1.35], r * 0.13, '#8d5c35', MAT.WOOD, 0, 9); }
+    for (let k = 0; k < 16; k++) { const a = k * 2.4, y = 0.1 + 0.8 * k / 16, c = bend(y), q = at(y) * 0.98, x = c[0] + Math.cos(a) * q, z = c[2] + Math.sin(a) * q; B.geo(S.box(), xf(x, c[1], z, 0.7, 4, 3.2, -a), '#f2d9a6', MAT.CARD); B.geo(S.box(), xf(x, c[1] + 0.4, z, 1.1, 3.2, 2.4, -a), '#ffcf6a', MAT.PLAIN, 1.1); B.geo(S.box(), xf(x, c[1] + 1.8, z, 1.3, 0.25, 2.6, -a), '#8d5c35', MAT.WOOD); B.geo(S.cone(8), xf(x, c[1] + 4, z, 4.2, 1.8, 4.2), '#d9402c', MAT.FELT); }
+    for (let i = 0, last = -99; i < M.n; i++) { // limbs reaching out over the road, with lanterns on
+      const dx = M.x[i] - b.x, dz = M.z[i] - b.z, l = Math.hypot(dx, dz); if (l > r + 26 || i - last < 17 || M.y[i] > g + h - 24) continue; last = i; const y = M.y[i], ux = dx / l, uz = dz / l, out = l + 17, e = [b.x + ux * out, y + 13, b.z + uz * out];
+      rope(B, [b.x + ux * r * 0.7, y + 6, b.z + uz * r * 0.7], [b.x + ux * l, y + 13, b.z + uz * l], 1.7, '#8d5c35', MAT.WOOD, 0, 9); rope(B, [b.x + ux * (l - 1), y + 12.8, b.z + uz * (l - 1)], e, 1.3, '#8d5c35', MAT.WOOD, 0, 8);
+      for (let k = 0; k < 3; k++) { const z = 9 - k * 1.6, q = out - k * 7; B.geo(S.ball(), xf(b.x + ux * q - uz * (k - 1) * 3, y + 15 + k, b.z + uz * q + ux * (k - 1) * 3, z, z * 0.75, z, k), ['#86b548', '#d98a2b', '#6f9d3c'][(k + i) % 3], MAT.FELT); }
+      for (const q of [l - 5, l + 5]) { const p = [b.x + ux * q, y + 9.4, b.z + uz * q]; rope(B, p, [p[0], y + 13, p[2]], 0.06, '#5b5148'); B.geo(S.ball(), xf(...p, 1.7), '#ffd06a', MAT.PLAIN, 2.2); }
+    }
+    const top = g + h; for (let k = 0; k < 9; k++) { const a = k * 2.4, q = k ? r * 1.25 : 0, z = r * (1.7 + 0.5 * hash(k, 3)); rope(B, [b.x, top - r * 0.3, b.z], [b.x + Math.cos(a) * q, top + r * 0.5, b.z + Math.sin(a) * q], r * 0.14, '#8d5c35', MAT.WOOD, 0, 8); B.geo(S.ball(), xf(b.x + Math.cos(a) * q, top + r * (0.75 + 0.25 * hash(k, 1)) + (k ? 0 : r * 0.5), b.z + Math.sin(a) * q, z, z * 0.8, z, a), ['#6f9d3c', '#86b548', '#d98a2b', '#7aa83f'][k % 4], MAT.FELT); }
+    return;
+  }
+  if (b.k === 'shrooms') for (let k = 0; k < 5; k++) {
+    const a = k * 1.9 + b.x, q = k ? 9 : 0, x = b.x + Math.cos(a) * q, z = b.z + Math.sin(a) * q, H = [19, 12, 9, 14, 7][k], W = H * 0.95; if (fd.dist(x, z) < -6) continue; const y = fd.y(x, z) - 0.5, c = ['#d9402c', '#ff9a3a', '#d9402c', '#8a5cc0', '#ff9a3a'][k];
+    B.geo(S.cyl(12), xf(x, y, z, H * 0.2, H * 0.9, H * 0.2), '#f6ead2', MAT.CARD); B.geo(S.cone(18), xf(x, y + H * 0.68, z, W * 0.96, H * 0.12, W * 0.96, 0, Math.PI), '#ead7b0', MAT.CARD); B.geo(S.cap(), xf(x, y + H * 0.7, z, W, H * 0.8, W), c, MAT.FELT, 0.06);
+    for (let m = 0; m < 9; m++) { const t = m * 2.4, e = 0.25 + 0.5 * hash(m, k), cy = Math.cos(e * 1.5), cr = Math.sin(e * 1.5); B.geo(S.ball(), xf(x + Math.cos(t) * W / 2 * cr, y + H * 0.7 + H * 0.4 * cy, z + Math.sin(t) * W / 2 * cr, W * 0.16, W * 0.1, W * 0.16), '#fff8e8', MAT.CARD); }
+  }
 }
 
 // ---- painted cut-outs on a wooden foot -----------------------------------
@@ -323,7 +396,7 @@ function dress({ T, fd, B, rnd, lamps, stand, main }) {
   }
   // lamp posts at night, strings of bulbs on the last hours of the day
   for (let i = 6, n = 0; i < main.n; i += Math.round(24 / main.ds), n++) {
-    if (main.theme[i] !== 3 || main.flags[i] & (F.GAP | F.TUNNEL)) continue; const sd = n & 1 ? 1 : -1, l = main.half[i] + main.sh[i] + 1.3, x = main.x[i] + main.rx[i] * sd * l, z = main.z[i] + main.rz[i] * sd * l; if (T.ribs.slice(1).some((b) => { for (let k = 0; k < b.n; k += 2) if (Math.hypot(b.x[k] - x, b.z[k] - z) < b.half[k] + 3) return true; return false; })) continue;
+    if (main.theme[i] !== 3 || main.flags[i] & (F.GAP | F.TUNNEL)) continue; if (main.skin[i] === 4) { lamps.push({ x: main.x[i], y: main.y[i], z: main.z[i], r: 20, c: ['#ff5fb0', '#5fd8ff', '#ffd050', '#8a6cff'][n % 4], k: 0.6 }); continue; } const sd = n & 1 ? 1 : -1, l = main.half[i] + main.sh[i] + 1.3, x = main.x[i] + main.rx[i] * sd * l, z = main.z[i] + main.rz[i] * sd * l; if (T.ribs.slice(1).some((b) => { for (let k = 0; k < b.n; k += 2) if (Math.hypot(b.x[k] - x, b.z[k] - z) < b.half[k] + 3) return true; return false; })) continue;
     const y = main.y[i], g = Math.min(y, fd.y(x, z)), c = ['#ffb45a', '#ffb45a', '#5fd8ff', '#ff7ac0'][n % 4], ix = main.x[i] + main.rx[i] * sd * (l - 4.6), iz = main.z[i] + main.rz[i] * sd * (l - 4.6);
     B.geo(S.cyl(7), xf(x, g, z, 0.34, y - g + 8.6, 0.34), '#39405a', MAT.CARD, 0, 0.5); rope(B, [x, y + 8.5, z], [ix, y + 9, iz], 0.13, '#39405a', MAT.CARD); B.geo(S.box(), xf(ix, y + 8.7, iz, 1.6, 0.28, 0.8, -Math.atan2(main.tz[i], main.tx[i])), c, MAT.PLAIN, 7); lamps.push({ x: ix, y: y + 8.7, z: iz, r: 17, c, cone: 8.4, dot: 2.2 });
   }

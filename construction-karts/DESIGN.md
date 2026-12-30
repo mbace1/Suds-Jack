@@ -31,15 +31,25 @@ Pitch: `PITCH.md`. Distance to the reference: `PARITY.md`. What shipped: `VERSIO
 Two item slots. Holding a droppable item drags it behind as a shield.
 Up to 20 bolts, each worth a little top speed; a hit costs three.
 
-## 3. The tracks: one idea each
+## 3. The tracks: one big thing each
 
-| track | the idea | what gets built |
-|---|---|---|
-| **Groundworks** — morning | wide, friendly, one pit to jump | lap 2: the crane lays a girder span over the pit |
-| **Pipeworks** — noon | water: the road floods and karts float | lap 2: the big pipe is joined up and you can drive through it |
-| **Grove** — golden hour | height: climb the hill, glide off it | lap 3: the rope bridge |
-| **Night Shift** — night | traffic: haul trucks share the road | lap 3: the container ramp over the depot |
-| **The Long Haul** — dawn to night | all four worlds in one road, 4 km, no laps | Clock Out only |
+**The rule (owner, 2026-12-30): Mario Kart courses, not karting circuits.**
+A course is a place with one enormous thing in it that you can see from the
+start line, and the road is whatever gets you round that thing. It coils, it
+crosses over itself, it has edges you can fall off. No tarmac, no lane lines,
+no kerbs, no barriers. If it could be a real kart track, it is wrong.
+
+| track | the big thing | the road | what gets built |
+|---|---|---|---|
+| **Groundworks**, morning | a pit with a house-sized digger in it | spiral down the pit, out under the road you came in on, a half pipe, up a conveyor, leap | lap 2: a girder span over the half pipe |
+| **Pipeworks**, noon | a water tower | a water slide under the start line, a lake, then a coil up the tower | lap 2: a pipe over the lake |
+| **Grove**, golden hour | a tree with a road round its trunk | planks, one and a half turns up, out of the top, glide | lap 3: the rope bridge |
+| **Night Shift**, night | the city from above | light tiles in the sky, down to the block streets under falling weights, back up round the crane | lap 3: over the containers |
+| **The Long Haul**, dawn to night | all four worlds | 5 km, no laps | Clock Out only |
+
+Building blocks in `tracks.js`: `skins` (what the road is made of), `bowls`
+(half pipes), `SKY` (road that passes over other road), `belts`, `stomps`,
+`bounces`, `bigs` (set pieces), on top of hills, ramps, rails, pads and vents.
 
 ## 4. The modes
 

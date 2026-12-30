@@ -1,12 +1,12 @@
 // One race, drawn: the place, the karts, the things on the road, the lens.
 // It reads the rules' state and never writes to it.
-import { THREE, U, loadTextures } from './gfx.js?v=2';
-import { buildWorld } from './world.js?v=2';
-import { buildSky } from './sky.js?v=2';
-import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=2';
-import { Things } from './things.js?v=2';
-import { Fx, P } from './fx.js?v=2';
-import { F, project } from './track.js?v=2';
+import { THREE, U, loadTextures } from './gfx.js?v=3';
+import { buildWorld } from './world.js?v=3';
+import { buildSky } from './sky.js?v=3';
+import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=3';
+import { Things } from './things.js?v=3';
+import { Fx, P } from './fx.js?v=3';
+import { F, project, height } from './track.js?v=3';
 
 const TIER = [[0.25, 0.65, 1], [1, 0.45, 0.08], [0.9, 0.25, 1]], BITS = [[1, 0.35, 0.1], [1, 0.8, 0.15], [0.2, 0.55, 1], [1, 0.95, 0.85], [0.35, 0.8, 0.3], [1, 0.4, 0.65]];
 export async function loadAtlas() {
@@ -30,7 +30,7 @@ export class Chase {
     const sw = (k.drift || 0) * 0.9 * (this.sw = (this.sw ?? 0) + ((k.drift ? 1 : 0) - (this.sw ?? 0)) * e(4)), co = Math.cos(this.h), si = Math.sin(this.h), rx = -si, rz = co; let x = v.x - co * this.d * bk + rx * sw * -0.55, z = v.z - si * this.d * bk + rz * sw * -0.55, y = this.y + H - this.p * this.d * bk * 0.8;
     if (k.mode === 'rescue') y += 2;
     // never under a hill, never outside a pipe
-    const r = W?.T?.ribs[k.rib]; if (r) { const p = project(r, x, z, k.i, 10), lim = r.half[p[0]] + r.sh[p[0]] - 0.4, tun = r.flags[p[0]] & F.TUNNEL; y = Math.max(y, r.y[p[0]] + r.bank[p[0]] * p[2] + (tun ? 1.2 : 1.5)); if (tun) y = Math.min(y, r.y[p[0]] + 4); if (Math.abs(p[2]) > lim && !rail) { const ov = Math.abs(p[2]) - lim, sd = Math.sign(p[2]); x -= r.rx[p[0]] * ov * sd; z -= r.rz[p[0]] * ov * sd; } }
+    const r = W?.T?.ribs[k.rib]; if (r) { const p = project(r, x, z, k.i, 10), lim = r.half[p[0]] + r.sh[p[0]] - 0.4, tun = r.flags[p[0]] & F.TUNNEL; y = Math.max(y, height(W.T, r, p[0], p[1], p[2], -1) + (tun ? 1.2 : 1.5)); if (tun) y = Math.min(y, r.y[p[0]] + 4); if (Math.abs(p[2]) > lim && !rail) { const ov = Math.abs(p[2]) - lim, sd = Math.sign(p[2]); x -= r.rx[p[0]] * ov * sd; z -= r.rz[p[0]] * ov * sd; } }
     this.shake *= Math.exp(-6 * dt); const q = this.shake * this.shake * (o.calm ? 0 : 0.5), hum = o.calm ? 0 : bst * 0.02; c.position.set(x + Math.sin(t * 71) * (q + hum), y + Math.sin(t * 93 + 1) * (q + hum), z + Math.sin(t * 83 + 2) * q);
     const la = 5.5 * bk; c.up.set(0, 1, 0); c.lookAt(v.x + co * la, this.y + (tall ? 0.7 : 1.05) + this.p * la * 0.8 + Math.max(-2, Math.min(2, k.vy * 0.05)) * (k.ground ? 0.6 : 1), v.z + si * la); this.roll = (this.roll ?? 0) + (((k.drift ? k.drift * 0.045 : k.steer * 0.02) + (k.mode === 'wall' ? -k.side * 0.22 : 0)) - (this.roll ?? 0)) * e(5); c.rotateZ(this.roll * -1); c.fov = this.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
   }
@@ -71,6 +71,8 @@ export class RaceView {
       case 'splat': f.burst(12, P.DROP, x, y + 0.4, z, 4, 4, 0.16, 0.6, [[0.25, 0.8, 0.2]], { g: 13 }); break;
       case 'thump': f.burst(8, P.PUFF, x, y + 0.2, z, 5, 1, 0.5, 0.5, [[1, 0.95, 0.85]], { grow: 1.5 }); f.add(P.RING, x, y + 0.1, z, 0, 0, 0, 0.4, 0.3, [1, 0.8, 0.4], { grow: 9 }); break;
       case 'vent': f.burst(12, P.PUFF, x, y, z, 2, 9, 0.7, 0.8, [[1, 1, 1]], { grow: 1.6 }); break;
+      case 'bounce': if (k) { f.add(P.RING, e.x, e.y + 1, e.z, 0, 0, 0, 1.4, 0.4, [1, 1, 0.8], { grow: 14 }); f.burst(8, P.STAR, x, y + 0.5, z, 4, 5, 0.3, 0.6, [[1, 0.85, 0.3], [1, 0.5, 0.6]], { g: 8, vx: c * k.v * 0.7, vz: s * k.v * 0.7 }); this.things.boing(e); cam?.kick(0.2); } break;
+      case 'stomp': f.burst(16, P.PUFF, x, y + 0.3, z, 10, 1.5, 0.8, 0.8, [[1, 0.95, 0.85]], { grow: 2.4 }); f.add(P.RING, x, y + 0.15, z, 0, 0, 0, 2.6, 0.45, [1, 0.85, 0.5], { grow: 22 }); this.cams?.forEach((q) => { const d = Math.hypot(q.c.position.x - x, q.c.position.z - z); if (d < 45) q.kick(0.55 * (1 - d / 45)); }); break;
       case 'horn': f.add(P.RING, x, y + 0.4, z, 0, 0, 0, 1, 0.5, [1, 0.4, 0.4], { grow: 26 }); f.add(P.RING, x, y + 1, z, 0, 0, 0, 0.5, 0.6, [1, 0.9, 0.5], { grow: 20 }); break;
       case 'power': this.flash = 0.8; break;
       case 'fall': f.burst(12, P.PUFF, x, y + 1, z, 4, 3, 0.8, 0.9, [[1, 1, 1]], { grow: 1.5 }); break;

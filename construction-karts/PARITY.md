@@ -12,8 +12,12 @@ the rivals or covered by a test. **Part** = there, smaller. **No** = not here.
 | Charge jump | **Yes** | hold drift going straight |
 | Rail grinding | **Yes** | pipes, girders, cables; a trick off the end |
 | Wall riding | **Yes** | arrow hoardings |
-| Hills, crests and drops | **Yes** | 33 to 46 m of climb a track; speed over a crest gives air |
+| Hills, crests and drops | **Yes** | 32 to 47 m of climb a track; speed over a crest gives air |
 | Tricks off ramps and bumps | **Yes** | any lip or crest with air under it; three kinds, picked in turn |
+| Half pipes and water slides | **Yes** | bowls up to 6.5 m high that pull you back down |
+| Courses that coil and cross over themselves | **Yes** | all four |
+| Course hazards and movers | **Yes** | conveyors, falling weights, drums, wrecking balls, steam |
+| Anti-gravity, loops, driving on the ceiling | **No** | the road is a height at each point; it can bank and curl, not turn over |
 | Slipstream | **Yes** | |
 | Gliding | **Yes** | a tarp; from the big orange lips |
 | Driving on water | **Yes** | Pipeworks and part of the Long Haul |
@@ -64,20 +68,20 @@ Two slots, drag one behind as a shield, throw forward or back.
 
 | there | here |
 |---|---|
-| 30-odd courses, joined up | 4 circuits and 1 long road, not joined up |
+| 30-odd courses, joined up | 4 courses and 1 long road, not joined up |
 | 50 characters, 40 vehicles | 5 drivers, 12 machines, 10 colours |
 | Day, night and weather that change | Each track has its hour; the Long Haul goes from morning to night |
 
 ## What it has that the other one doesn't
 
-- **The road is built during the race.** Every circuit opens a new piece on lap
+- **The road is built during the race.** Every course opens a new piece on lap
   two or three, for everybody at once.
 - It opens in a browser, on a phone too, and speaks Finnish.
 
 ## Next, by what a player would miss most
 
 1. Battle on a yard.
-2. More circuits (a track is one entry in `js/tracks.js`) and a second cup.
+2. More courses (a track is one entry in `js/tracks.js`) and a second cup.
 3. Four-player split screen.
 4. Free drive along the Long Haul, with things to find.
 5. Online.

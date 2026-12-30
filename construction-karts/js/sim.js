@@ -1,10 +1,10 @@
 // THE RACE. No DOM, no three.js, no clock: 60 fixed steps a second, one seed.
 // Same seed + same inputs = the same race, which is what replays, ghosts and
 // test/sim.mjs all stand on. Anything only for the eye goes out as an event.
-import { rng, rand } from './rng.js?v=2';
-import { MACHINES, DRIVERS, CLASSES, ITEMS, ITEM_IDS, PAINTS } from './data.js?v=2';
-import { F, height, project, progress, waveY } from './track.js?v=2';
-import { think } from './ai.js?v=2';
+import { rng, rand } from './rng.js?v=3';
+import { MACHINES, DRIVERS, CLASSES, ITEMS, ITEM_IDS, PAINTS } from './data.js?v=3';
+import { F, height, project, progress, waveY, lean, stompY } from './track.js?v=3';
+import { think } from './ai.js?v=3';
 
 export const DT = 1 / 60;
 export const TUNE = {
@@ -279,7 +279,7 @@ function stepKart(R, k) {
   setS(R, k, progress(T, r, q.i, q.f)); if (k.rib) k.mi = Math.floor((((k.s % T.len) + T.len) % T.len) / M.ds) % M.n;
   if (!q.on && !q.hole) {
     const sd = Math.sign(q.d), open = fl & (sd < 0 ? F.OPEN_L : F.OPEN_R);
-    if (!open || k.assist || k.truck > 0) {
+    if (!open || k.assist || k.truck > 0 || (k.human < 0 && !(k.spin > 0))) {
       const ox = r.rx[q.i] * sd, oz = r.rz[q.i] * sd, dot = c * ox + s * oz, ride = fl & (sd < 0 ? F.RIDE_L : F.RIDE_R);
       k.x -= ox * q.ex; k.z -= oz * q.ex; k.d = q.d - sd * q.ex;
       if (ride && !k.ground && k.air > 0.12 && k.y > q.gy + 0.35 && dot > -0.1 && dot < 0.9 && k.v > 14 && !(k.spin > 0)) {
@@ -307,7 +307,12 @@ function stepKart(R, k) {
     if (k.trick) { boost(R, k, 0.85, 0.25, 'trick'); k.trick = 0; }
     if (a > 0.3) emit(R, 'land', k, { a, v: down }); k.trickOk = 0; k.hop = 0;
   } else if (k.y < q.gy) { k.y = q.gy; k.vy = Math.max(k.vy, 0); }
-  if (k.ground && !k.rib && !(fl & (F.GAP | F.BRIDGE)) && Math.abs(k.d) < r.half[k.i] && k.v > 5) k.safeI = k.i;
+  if (k.ground && !k.rib && !(fl & F.GAP) && Math.abs(k.d) < r.half[k.i] && k.v > 5) k.safeI = k.i;
+
+  if (k.ground) {
+    if (r.bowl[q.i] > 0.3 && k.mode === 'road') { const a = lean(r, q.i, q.d) * 9 * DT; k.lx -= r.rx[q.i] * a; k.lz -= r.rz[q.i] * a; }   // half pipes pull you back down
+    for (const b of T.belts) if (b.rib === k.rib && q.i >= b.i0 && q.i < b.i1 && q.d > b.d0 && q.d < b.d1) { k.x += r.tx[q.i] * b.v * DT; k.z += r.tz[q.i] * b.v * DT; }
+  }
 
   // rails: anything in the air that comes near one, going its way
   if (!k.ground && k.noRail <= 0 && !(k.spin > 0) && !(k.truck > 0)) for (let n = 0; n < T.rails.length; n++) {
@@ -353,9 +358,12 @@ function stepWorld(R) {
     for (let i = 0; i < T.bolts.length; i++) { const b = T.bolts[i]; if (R.bolt[i] > 0 || R.lead < b.lap || !hx(b, 1.6)) continue; R.bolt[i] = 14; k.bolts = Math.min(TUNE.maxBolts, k.bolts + 1); if (k.boostT <= 0) k.v += 0.5; emit(R, 'bolt', k, { n: 1, i }); }
     if (k.ground) for (const p of T.pads) if (R.lead >= p.lap && Math.abs(p.y - k.y) < 1.5 && Math.hypot(p.x - k.x, p.z - k.z) < p.w + 0.6 && k.boostT < 0.75) boost(R, k, 1.0, 0.36, 'pad');
     for (const p of T.vents) if ((t + p.phase) % p.period < 1.3 && hx(p, 2.3) && k.vy < 6 && k.spin <= 0) { k.vy = 11.5; k.ground = false; k.air = 0; k.trickOk = 0.5; emit(R, 'vent', k); }
+    for (const p of T.bounces) if (k.vy < 7 && k.spin <= 0 && hx(p, p.w, 1.7)) { k.vy = p.vy; k.ground = false; k.air = 0; k.trickOk = 0.55; k.trick = 0; k.drift = 0; k.charge = 0; k.mode = 'road'; emit(R, 'bounce', k, { x: p.x, y: p.y, z: p.z }); }
+    for (const p of T.stomps) { const dx = k.x - p.x, dz = k.z - p.z, l = Math.hypot(dx, dz), y = stompY(p, t); if (l > p.w + 0.9 || y > 2.2 || k.y > p.y + 6) continue; if (y < stompY(p, t - DT) || y === 0 && stompY(p, t - 0.12) > 0) hurt(R, k, 'tumble', -1); const o = (p.w + 0.9 - l) / (l || 1); k.x += dx * o; k.z += dz * o; if (dx * Math.cos(k.h) + dz * Math.sin(k.h) < 0) k.v *= 0.9; }
     for (const p of T.swings) { const r = T.ribs[p.rib], o = Math.sin(t * 2 * Math.PI / p.period) * p.amp; if (hx({ x: p.x + r.rx[p.i] * o, y: p.y + 0.6, z: p.z + r.rz[p.i] * o }, 2.0)) hurt(R, k, 'tumble', -1); }
     for (const m of T.movers) { const q = moverAt(R, m); if (hx(q, 2.5, 2.6)) { if (k.hat > 0 || k.truck > 0) continue; if (hurt(R, k, 'tumble', -1)) { k.lx = Math.cos(q.h) * 4; k.lz = Math.sin(q.h) * 4; } } }
   }
+  T.stomps.forEach((p, i) => { if (stompY(p, t) === 0 && stompY(p, t - DT) > 0) emit(R, 'stomp', null, { x: p.x, y: p.y, z: p.z, i }); });
   for (let i = R.loose.length - 1; i >= 0; i--) {
     const b = R.loose[i]; b.t -= DT; if (b.t <= 0) { R.loose.splice(i, 1); continue; }
     if (b.t < 8.2) for (const k of R.karts) if (!k.out && Math.hypot(b.x - k.x, b.z - k.z) < 1.6 && Math.abs(b.y - k.y) < 2.4) { k.bolts = Math.min(TUNE.maxBolts, k.bolts + 1); emit(R, 'bolt', k, { n: 1 }); R.loose.splice(i, 1); break; }

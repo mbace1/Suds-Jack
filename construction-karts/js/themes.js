@@ -28,3 +28,9 @@ export function lightAt(q) {
   for (const k of LIGHT) o[k] = mix(THEMES[a][k], THEMES[b][k], t);
   return o;
 }
+// what each road skin is cut from: the paper under it, and the slab's own edge.
+// The pattern itself is in the road shader (world.js). Order = SKINS in track.js.
+export const SKIN = [
+  { mat: 0, side: '#b07a45', sm: 0 }, { mat: 4, side: '#a9713f', sm: 4 }, { mat: 2, side: '#c99a60', sm: 3 }, { mat: 5, side: '#e8b01f', sm: 2 },
+  { mat: 5, side: '#8a6cff', sm: 5 }, { mat: 5, side: '#f5fbff', sm: 5 }, { mat: 1, side: '#9a6c3d', sm: 0 }, { mat: 5, side: '#2f7fd0', sm: 5 },
+];

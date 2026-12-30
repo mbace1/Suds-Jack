@@ -7,7 +7,9 @@
 // Plain numbers only here: the rules and the drawing both read the result.
 
 export const STEP = 1.5;                         // metres between samples
-export const F = { GAP: 1, WATER: 2, BRIDGE: 4, OPEN_L: 8, OPEN_R: 16, RIDE_L: 32, RIDE_R: 64, GLIDE: 128, TUNNEL: 256 };
+export const F = { GAP: 1, WATER: 2, BRIDGE: 4, OPEN_L: 8, OPEN_R: 16, RIDE_L: 32, RIDE_R: 64, GLIDE: 128, TUNNEL: 256, SKY: 512 };
+// what the road is made of. No tarmac anywhere: a road here is something odd.
+export const SKINS = ['dirt', 'plank', 'card', 'steel', 'neon', 'flume', 'moss', 'brick'];
 
 const cat = (a, b, c, d, t) => 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
 const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
@@ -44,7 +46,7 @@ function ribbon(def, closed) {
   for (let i = 1; i < fine.length; i++) acc.push(acc[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][2] - fine[i - 1][2]));
   const len = acc[acc.length - 1], N = Math.max(4, Math.round(len / STEP)), ds = len / N, M = closed ? N : N + 1;
   const f = () => new Float64Array(M);
-  const r = { closed, n: M, ds, len, x: f(), y: f(), z: f(), u: f(), half: f(), sh: f(), tx: f(), tz: f(), rx: f(), rz: f(), bank: f(), curv: f(), line: f(), flags: new Uint16Array(M), theme: new Uint8Array(M), lapOpen: def.lap ?? 0, id: def.id ?? 'main' };
+  const r = { closed, n: M, ds, len, x: f(), y: f(), z: f(), u: f(), half: f(), sh: f(), tx: f(), tz: f(), rx: f(), rz: f(), bank: f(), curv: f(), line: f(), flags: new Uint16Array(M), theme: new Uint8Array(M), skin: new Uint8Array(M), bowl: f(), lapOpen: def.lap ?? 0, id: def.id ?? 'main' };
   for (let i = 0, k = 0; i < M; i++) {
     const s = i * ds; while (k < acc.length - 2 && acc[k + 1] < s) k++;
     const t = (s - acc[k]) / ((acc[k + 1] - acc[k]) || 1), A = fine[k], B = fine[k + 1];
@@ -79,6 +81,10 @@ function ribbon(def, closed) {
   for (const [k, spans] of Object.entries(def.flags ?? {})) for (const [a, b] of spans) for (const i of r.span(a, b)) r.flags[i] |= F[k];
   for (const [a, b, sh] of def.shoulders ?? []) for (const i of r.span(a, b)) r.sh[i] = sh;
   for (const [a, b, th] of def.themes ?? [[0, 99, def.theme ?? 0]]) for (const i of r.span(a, Math.min(b, n))) r.theme[i] = th;
+  for (const [a, b, sk] of def.skins ?? []) for (const i of r.span(a, Math.min(b, n))) r.skin[i] = SKINS.indexOf(sk);
+  // a bowl is a half pipe: the sides curl up by so many metres
+  for (const [a, b, h] of def.bowls ?? []) { const q = r.span(a, b), e = Math.min(14, q.length / 3); q.forEach((i, k) => { r.bowl[i] = Math.max(r.bowl[i], h * smooth(Math.min(k, q.length - 1 - k) / e)); }); }
+  for (let i = 0; i < M; i++) if (r.flags[i] & F.SKY) r.flags[i] |= F.BRIDGE;
   // a driving line: pull each point towards the middle of its neighbours and
   // keep it on the tarmac. Forty passes is plenty to cut the corners.
   for (let p = 0; p < 90; p++) for (let i = 0; i < M; i++) {
@@ -114,7 +120,7 @@ export function buildTrack(src, mirror = false) {
     ...def, pts: def.pts.map((p) => [-p[0], ...p.slice(1)]),
     flags: Object.fromEntries(Object.entries(def.flags ?? {}).map(([k, v]) => [k.replace(/_([LR])$/, (_, s) => s === 'L' ? '_R' : '_L'), v])),
   };
-  const T = { id: src.id, closed: !src.open, laps: src.laps ?? 3, def: src, mirror, theme: src.theme ?? 0, ribs: [], rails: [], pads: [], ramps: [], boxes: [], bolts: [], vents: [], swings: [], movers: [], gates: [] };
+  const T = { id: src.id, closed: !src.open, laps: src.laps ?? 3, def: src, mirror, theme: src.theme ?? 0, ribs: [], rails: [], pads: [], ramps: [], boxes: [], bolts: [], vents: [], swings: [], belts: [], stomps: [], bounces: [], bigs: [], movers: [], gates: [] };
   const main = ribbon(flip(src), !src.open); T.ribs.push(main); T.main = main; T.len = main.len;
   for (const b of src.branches ?? []) {
     const r = ribbon(flip({ theme: src.theme, ...seat(main, b) }), false);
@@ -140,6 +146,10 @@ export function buildTrack(src, mirror = false) {
     const q = put({ u: main.u[i] }, o.d ?? 0); q.y = Math.max(q.y, main.y[i0] + vy * t - 12 * t * t + 0.2); T.bolts.push({ ...q, lap: 0 });
   }
   for (const o of src.vents ?? []) T.vents.push({ ...put(o), period: o.period ?? 4, phase: o.phase ?? 0 });
+  for (const o of src.stomps ?? []) T.stomps.push({ ...put(o), period: o.period ?? 3.6, phase: o.phase ?? 0, w: o.w ?? 2.7 });
+  for (const o of src.bounces ?? []) for (const d of o.ds ?? [o.d ?? 0]) T.bounces.push({ ...put(o, d), w: o.w ?? 2.6, vy: o.vy ?? 13 });
+  for (const o of src.bigs ?? []) T.bigs.push({ ...put(o), ...o, d: (o.d ?? 0) * m, turn: (o.turn ?? 0) * m });
+  for (const o of src.belts ?? []) { const r = rib(o); T.belts.push({ rib: T.ribs.indexOf(r), i0: r.at(o.from), i1: r.at(o.to), d0: Math.min(o.d0 * m, o.d1 * m), d1: Math.max(o.d0 * m, o.d1 * m), v: o.v }); }
   for (const o of src.swings ?? []) T.swings.push({ ...put(o), amp: o.amp ?? 6, period: o.period ?? 4.5 });
   for (const o of src.movers ?? []) T.movers.push({ i0: main.at(o.u) * main.ds, d: o.d * m, v: o.v, kind: o.kind ?? 'truck' });
   for (const o of src.gates ?? []) T.gates.push({ s: main.at(o.u) * main.ds, keep: o.keep });
@@ -171,6 +181,7 @@ export function progress(T, r, i, f) {
 export function height(T, r, i, f, d, lap = 99) {
   const j = r.wrap(i + 1), y = r.y[i] + (r.y[j] - r.y[i]) * f, b = r.bank[i] + (r.bank[j] - r.bank[i]) * f;
   let h = y + Math.max(-r.half[i], Math.min(r.half[i], d)) * b;
+  if (r.bowl[i] > 0 || r.bowl[j] > 0) { const q = Math.max(0, Math.min(1.1, Math.abs(d) / (r.half[i] + r.sh[i])) - 0.3) / 0.7; h += (r.bowl[i] + (r.bowl[j] - r.bowl[i]) * f) * q * q; }
   const id = r.branch ?? 0;
   for (const p of T.ramps) if (p.rib === id && lap >= p.lap && i >= p.i0 && i < p.i1 && d > p.d0 && d < p.d1) { const t = (i + f - p.i0) / (p.i1 - p.i0); h += p.h * t * t * (1.6 - 0.6 * t); }
   return h;
@@ -195,4 +206,8 @@ export function project(r, x, z, hint, reach = 14) {
   _p[3] = !r.closed && ((bi === 0 && a < -1) || (bi >= r.n - 1 && a > 1)) ? 1 : 0;
   return _p;
 }
+// how much the road leans at d, metres per metre, + = higher on the right
+export const lean = (r, i, d) => { const l = r.half[i] + r.sh[i], q = Math.max(0, Math.abs(d) / l - 0.3) / 0.7; return (Math.abs(d) < r.half[i] ? r.bank[i] : 0) + Math.sign(d) * 2 * r.bowl[i] * q / (0.7 * l); };
+// a falling weight: metres off the road at time t. Up, a shiver, SLAM, a rest.
+export const stompY = (p, t) => { const u = ((t + p.phase) % p.period) / p.period; return u < 0.5 ? 9 : u < 0.57 ? 9 - 9 * ((u - 0.5) / 0.07) ** 2 : u < 0.72 ? 0 : 9 * smooth((u - 0.72) / 0.28); };
 export const waveY = (x, z, t) => 0.32 * Math.sin(x * 0.16 + t * 1.5) + 0.24 * Math.sin(z * 0.21 - t * 1.9);
