@@ -1,7 +1,7 @@
 // The lens. The scene is drawn into a high range buffer; from that come the
 // glow, the soft near and far of a macro shot, the streaks of a boost, and the
 // picture the wet road reflects next frame.
-import { THREE, U } from './gfx.js?v=3';
+import { THREE, U } from './gfx.js?v=4';
 const V = 'varying vec2 v; void main(){ v=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }';
 const mat = (fs, u) => new THREE.ShaderMaterial({ vertexShader: V, fragmentShader: 'varying vec2 v;\n' + fs, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false });
 const HF = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
@@ -39,7 +39,7 @@ export class Post {
     const h = this.mHalf.uniforms; h.t.value = this.main.texture; h.tD.value = this.main.depthTexture; h.px.value.set(1 / this.w, 1 / this.h); h.nf.value.set(cam.near, cam.far); this.pass(this.mHalf, cur);
     let src = cur; const d = this.mDown.uniforms; for (let i = 0; i < this.dn.length; i++) { d.t.value = src.texture; d.px.value.set(1 / src.width, 1 / src.height); d.th.value = i ? 0 : 1.0; this.pass(this.mDown, this.dn[i]); src = this.dn[i]; }
     const u = this.mUp.uniforms; for (let i = this.up.length - 1; i >= 0; i--) { u.t.value = src.texture; u.t2.value = this.dn[i].texture; u.px.value.set(1 / src.width, 1 / src.height); this.pass(this.mUp, this.up[i]); src = this.up[i]; }
-    if (q.dof) { const D = this.mDof.uniforms; D.t.value = cur.texture; D.px.value.set(1 / this.dof.width, 1 / this.dof.height).multiplyScalar(this.h / 900 * 1.15); if (o.focus) D.F.value.set(...o.focus); this.pass(this.mDof, this.dof); }
+    if (q.dof) { const D = this.mDof.uniforms; D.t.value = cur.texture; D.px.value.set(1 / this.dof.width, 1 / this.dof.height).multiplyScalar(this.h / 900 * 1.15); D.F.value.set(...(o.focus ?? [3.4, 2.4, 60, 170])); this.pass(this.mDof, this.dof); }
     const x = this.mOut.uniforms; x.t.value = this.main.texture; x.tB.value = src.texture; x.tF.value = this.dof.texture; x.uDof.value = q.dof ? 1 : 0; x.uB.value = o.bloom ?? 0.3; x.uSp.value = o.speed ?? 0; x.uT.value = o.t % 100; x.uEx.value = o.exposure ?? 1; x.uFlash.value = o.flash ?? 0; x.uG.value.set(...(o.grade ?? [1, 1, 1])); x.uC.value.set(0.5, o.vy ?? 0.52); x.uSat.value = o.sat ?? 1.1; const a = this.w / this.h; x.uAsp.value.set(Math.min(1.6, Math.max(1, a)), Math.max(1, 1 / a));
     r.setRenderTarget(null); r.setViewport(vp[0], vp[1], vp[2], vp[3]); r.setScissor(vp[0], vp[1], vp[2], vp[3]); r.setScissorTest(true); this.quad.material = this.mOut; r.render(this.sc, this.cam); r.setScissorTest(false);
   }

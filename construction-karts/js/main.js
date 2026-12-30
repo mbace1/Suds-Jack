@@ -1,18 +1,18 @@
 // Construction Karts. Boots, runs the menus, and keeps the clock: the rules
 // step sixty times a second whatever the screen manages.
-import { THREE, U, loadTextures } from './gfx.js?v=3';
-import { loadKarts, KartView } from './karts.js?v=3';
-import { RaceView, loadAtlas, Chase } from './view.js?v=3';
-import { Post } from './post.js?v=3';
-import { Garage, photos } from './garage.js?v=3';
-import { Hud, el, fmt } from './hud.js?v=3';
-import { Input } from './input.js?v=3';
-import * as snd from './audio.js?v=3';
-import { t, setLang, lang, guess, LANGS } from './lang.js?v=3';
-import { TRACKS } from './tracks.js?v=3';
-import { buildTrack } from './track.js?v=3';
-import { newRace, step, standings, rivals, DT, NOINPUT } from './sim.js?v=3';
-import { DRIVERS, MACHINES, PAINTS, CLASSES, CUP, POINTS, ITEM_IDS } from './data.js?v=3';
+import { THREE, U, loadTextures } from './gfx.js?v=4';
+import { loadKarts, KartView } from './karts.js?v=4';
+import { RaceView, loadAtlas, Chase } from './view.js?v=4';
+import { Post } from './post.js?v=4';
+import { Garage, photos } from './garage.js?v=4';
+import { Hud, el, fmt } from './hud.js?v=4';
+import { Input } from './input.js?v=4';
+import * as snd from './audio.js?v=4';
+import { t, setLang, lang, guess, LANGS } from './lang.js?v=4';
+import { TRACKS } from './tracks.js?v=4';
+import { buildTrack } from './track.js?v=4';
+import { newRace, step, standings, rivals, DT, NOINPUT } from './sim.js?v=4';
+import { DRIVERS, MACHINES, PAINTS, CLASSES, CUP, POINTS, ITEM_IDS } from './data.js?v=4';
 
 const $ = (s) => document.querySelector(s), KEY = 'construction-karts', RULES = 3;
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(KEY + k) ?? '{}') }; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
@@ -157,6 +157,6 @@ async function boot() {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); });
   attract(); bar(1); requestAnimationFrame((ms) => { loop(ms); requestAnimationFrame(() => { $('#veil').classList.add('off'); title(); }); });
 }
-window.__ck = { get mode() { return mode; }, get run() { return run; }, get view() { return view; }, get tier() { return tier; }, opts: O, best: BEST, info: () => r.info.render, start, set g(v) { G = v; } };
+window.__ck = { get mode() { return mode; }, get run() { return run; }, get view() { return view; }, get post() { return post; }, get tier() { return tier; }, opts: O, best: BEST, info: () => r.info.render, start, set g(v) { G = v; } };
 window.__tokoTable = { pause, resume: () => { if (mode === 'pause') onBack?.(); }, recap: () => run && !run.o.attract ? { track: run.o.track, place: run.me[0]?.rank } : null };
 boot();

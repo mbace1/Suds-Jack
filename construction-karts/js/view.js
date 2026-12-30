@@ -1,12 +1,12 @@
 // One race, drawn: the place, the karts, the things on the road, the lens.
 // It reads the rules' state and never writes to it.
-import { THREE, U, loadTextures } from './gfx.js?v=3';
-import { buildWorld } from './world.js?v=3';
-import { buildSky } from './sky.js?v=3';
-import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=3';
-import { Things } from './things.js?v=3';
-import { Fx, P } from './fx.js?v=3';
-import { F, project, height } from './track.js?v=3';
+import { THREE, U, loadTextures } from './gfx.js?v=4';
+import { buildWorld } from './world.js?v=4';
+import { buildSky } from './sky.js?v=4';
+import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=4';
+import { Things } from './things.js?v=4';
+import { Fx, P } from './fx.js?v=4';
+import { F, project, height } from './track.js?v=4';
 
 const TIER = [[0.25, 0.65, 1], [1, 0.45, 0.08], [0.9, 0.25, 1]], BITS = [[1, 0.35, 0.1], [1, 0.8, 0.15], [0.2, 0.55, 1], [1, 0.95, 0.85], [0.35, 0.8, 0.3], [1, 0.4, 0.65]];
 export async function loadAtlas() {

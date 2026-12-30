@@ -1,5 +1,16 @@
 # Construction Karts — versions
 
+## v4 — 2026-12-30
+
+**A sharp picture.**
+
+- The title screen films its race with a long lens and a thin slice in focus.
+  That focus stayed on when you started your own race, so your kart and the
+  others near you were soft. Every version had it; nobody had measured a race
+  that came after the title. A race sets its own lens now, and the drive test
+  checks it.
+- On the SHAREZ disk as well: <https://mbace1.github.io/Sharez/#construction-karts>.
+
 ## v3 — 2026-12-30
 
 **Places, not circuits.**
