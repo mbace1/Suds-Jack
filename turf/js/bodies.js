@@ -31,10 +31,14 @@ export const STAND_INS = {
 export function castBodies(units, encounter = {}, cast = new Map()) {
   const own = [...(encounter.playerSpawns || []).map(s => s.unit), ...(encounter.enemySpawns || []).map(s => s.enemy), ...(encounter.reinforcements || []).map(s => s.enemy)];
   const taken = new Set([...own, ...cast.values()]);
+  // Somebody of yours may be wearing a drawing a rival was born with (house.js):
+  // yours keeps it, and the rival looks like somebody else tonight.
+  const ours = new Set(units.filter(u => u.body).map(u => u.body)); ours.forEach(b => taken.add(b));
   for (const u of units) {
     if (cast.has(u.uid)) continue;
     const pool = STAND_INS[u.defId];
-    const body = BODY_SHEETS.has(u.defId) ? u.defId : pool && (pool.find(b => !taken.has(b)) || pool[0]);
+    const spare = () => [...BODY_SHEETS].filter(b => b.startsWith('grunt_')).find(b => !taken.has(b));
+    const body = u.body || (BODY_SHEETS.has(u.defId) ? (u.faction === 'enemy' && ours.has(u.defId) && spare()) || u.defId : pool && (pool.find(b => !taken.has(b)) || pool[0]));
     if (body) { cast.set(u.uid, body); taken.add(body); }
   }
   return cast;

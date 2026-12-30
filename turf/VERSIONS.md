@@ -18,6 +18,31 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v65 — the house
+
+First of six versions about the people rather than the fight (`NEXT_SIX.md`).
+Between nights you are home, on one wide screen: everybody's face on the left,
+the one you are on in full on the right. The stick walks the faces, cross sends
+somebody out or keeps them in, triangle goes, circle goes back.
+
+- **Three nights in anybody.** After that they stay in.
+- **What a night taught them, they keep**: their skills, and two more health for
+  each night behind them. Your best fighter is always close to their last night.
+- **A scar comes home with them**, and only a night in mends one. So the choice
+  is who rests.
+- **Going down twice in one night is the end of somebody.** Their face goes on
+  the wall, with where it happened.
+- **Fewer than three to send, and somebody knocks**: a new name, a drawn body
+  nobody at home is wearing, a gift, a problem and two skills they can use.
+- Whoever you had met before this lives in the house already.
+
+Measured (`node turf/test/house.mjs --houses 40`, a bot playing eight nights in a
+row). With scars that never healed, a house won 2.2 fights on its first night and
+0.8 by its fourth, and stayed there. With both rules above it holds: 1.9 fights a
+night over the first four nights, 1.7 over the next four. A bot, so a person
+should do better. Open: night five dips, because the second three regulars are
+weaker than the first. The old blocks and Piritori know nothing about any of it.
+
 ## v64 — the Conductor has a body
 
 The boss of the last train was Cleaver drawn bigger. They are their own person

@@ -670,7 +670,7 @@ jobs:
       # range, LOS/cover, turn economy, knockback, the frozen enemy-phase
       # telegraph, and a full bot-vs-bot playthrough) is provable here.
       - name: the grid-tactics engine's core loop
-        run: node turf/test/smoke.mjs
+        run: node turf/test/smoke.mjs && node turf/test/house.mjs
 
       # Rule profiles (js/rules.js): Piritori's C.11 rules on this engine, for
       # piritori-eden's Option A. TURF's own boards must carry no trace of a

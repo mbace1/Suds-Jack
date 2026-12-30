@@ -9,7 +9,7 @@
 //
 // The board is one canvas moved by one CSS transform, so a camera move costs
 // the compositor and never a repaint. There is no second animation loop.
-import { TILE_W, TILE_H, SPRITE_H, toScreen } from './render.js?v=39';
+import { TILE_W, TILE_H, SPRITE_H, toScreen } from './render.js?v=40';
 
 const MOVE_MS = 340, DRAG_SLOP = 10;
 const NEAR = 1.22;          // how much closer the close seat is than the wide one

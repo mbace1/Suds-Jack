@@ -6,10 +6,10 @@
 import { PAL } from './palette.js?v=14';
 import { key } from './grid.js?v=9';
 import { magOf, roundsLeft } from './ammo.js?v=3';
-import { incomingArrivals, incomingThreats } from './combat.js?v=26';
+import { incomingArrivals, incomingThreats } from './combat.js?v=27';
 import { drawStandee, footprint } from './standee.js?v=3';
 import { mstCut } from './mstcut.js?v=3';
-import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND, FINE, sheetSrc } from './bodies.js?v=4';
+import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND, FINE, sheetSrc } from './bodies.js?v=5';
 import { wreck, pop, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=3';
 import { MST_ART, MST_PROPS } from './mstart.js?v=1';
 import { blockSrc, dressing, WALL, DEPTH, RIM_BACK, RIM_FRONT, PLACES, RISE } from './slab.js?v=3';

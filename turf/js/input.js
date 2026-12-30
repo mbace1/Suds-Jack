@@ -4,11 +4,11 @@
 // cursor. They all end in `state.plan`, and only `commit` ever gives an order.
 //
 // The four cards are the four face buttons: strike, two skills, done.
-import { screenToGrid, toScreen, TILE_W, tallOf } from './render.js?v=39';
+import { screenToGrid, toScreen, TILE_W, tallOf } from './render.js?v=40';
 import {
   selectUnit, moveUnit, attackFrom, movableTiles, attackableTargets, canUnitAct, endPlayerTurn, endUnitTurn,
   getUnit, useAbility, previewAttack, previewAbility, previewCommand, reloadUnit, firingOptions, endings, AIMS,
-} from './combat.js?v=26';
+} from './combat.js?v=27';
 import { abilityTargets, findAbility, abilitiesFor, canAfford, whyNot, weaponSuits } from './abilities.js?v=7';
 import { magOf, roundsLeft, needsReload } from './ammo.js?v=3';
 import { walkPath } from './stage.js?v=2';
