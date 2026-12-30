@@ -1,5 +1,5 @@
 {
-  "_comment": "Phase 1: a single fixed encounter, but still data (pipeline \u00a73) so Phase 2's 3-5 fights is an add, not a rebuild. Grid is x:0..cols-1, y:0..rows-1; y0 is the enemies' near edge, the last row is the squad's. Two cover kinds per the pipeline's resolved assumptions: full blocks movement+LOS, partial only softens a ranged hit. `win` is the objective: {mode:'eliminate'} or {mode:'survive',rounds:N}. Elimination alone was measured unwinnable (0 wins in 300 runs) because three operators lose the damage race 2-4x to six or seven \u2014 the goal was wrong, not the numbers. Survive-N is Into the Breach's answer and it makes cover, hazards and knockback pay, because they deny damage rather than trade it. Values here were picked from turf/test/balance.mjs's 60-seed sweep, not by feel; underpass and the-yard also lost enemies because no value of N landed in the playable band at their original roster.",
+  "_comment": "Phase 1: a single fixed encounter, but still data (pipeline §3) so Phase 2's 3-5 fights is an add, not a rebuild. Grid is x:0..cols-1, y:0..rows-1; y0 is the enemies' near edge, the last row is the squad's. Two cover kinds per the pipeline's resolved assumptions: full blocks movement+LOS, partial only softens a ranged hit. `win` is the objective: {mode:'eliminate'} or {mode:'survive',rounds:N}. Elimination alone was measured unwinnable (0 wins in 300 runs) because three operators lose the damage race 2-4x to six or seven — the goal was wrong, not the numbers. Survive-N is Into the Breach's answer and it makes cover, hazards and knockback pay, because they deny damage rather than trade it. Values here were picked from turf/test/balance.mjs's 60-seed sweep, not by feel; underpass and the-yard also lost enemies because no value of N landed in the playable band at their original roster.",
   "encounters": [
     {
       "id": "backlot",
@@ -150,8 +150,8 @@
           "y": 0
         }
       ],
-      "_reinforceNote": "Rivals arriving part-way. Announced a round early and landing at the top of the player's turn, so they are on the board and in the telegraph before anyone is asked to play around them \u2014 a spawn nobody could see coming would break the promise the rest of this board keeps.",
-      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map \u2014 +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
+      "_reinforceNote": "Rivals arriving part-way. Announced a round early and landing at the top of the player's turn, so they are on the board and in the telegraph before anyone is asked to play around them — a spawn nobody could see coming would break the promise the rest of this board keeps.",
+      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map — +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
     },
     {
       "id": "loading-dock",
@@ -285,7 +285,7 @@
         "mode": "survive",
         "rounds": 5
       },
-      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map \u2014 +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
+      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map — +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
     },
     {
       "id": "warehouse",
@@ -428,7 +428,7 @@
         "mode": "survive",
         "rounds": 5
       },
-      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map \u2014 +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
+      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map — +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
     },
     {
       "id": "underpass",
@@ -567,8 +567,8 @@
           "y": 0
         }
       ],
-      "_reinforceNote": "Rivals arriving part-way. Announced a round early and landing at the top of the player's turn, so they are on the board and in the telegraph before anyone is asked to play around them \u2014 a spawn nobody could see coming would break the promise the rest of this board keeps. SAME ROSTER as before v31, split across time rather than all standing there at round one: 27% to 32%, so staging the pressure made the hardest map slightly FAIRER without making it emptier. Arrival timing is sharp here \u2014 moving both arrivals one round later reads 87%, so this is a curve to measure, not to nudge by eye.",
-      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map \u2014 +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
+      "_reinforceNote": "Rivals arriving part-way. Announced a round early and landing at the top of the player's turn, so they are on the board and in the telegraph before anyone is asked to play around them — a spawn nobody could see coming would break the promise the rest of this board keeps. SAME ROSTER as before v31, split across time rather than all standing there at round one: 27% to 32%, so staging the pressure made the hardest map slightly FAIRER without making it emptier. Arrival timing is sharp here — moving both arrivals one round later reads 87%, so this is a curve to measure, not to nudge by eye.",
+      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map — +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
     },
     {
       "id": "the-yard",
@@ -715,7 +715,7 @@
       "win": {
         "mode": "eliminate"
       },
-      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map \u2014 +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
+      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map — +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
     },
     {
       "id": "the-crossing",
@@ -729,7 +729,7 @@
         "need": 2,
         "deadline": 5
       },
-      "_note": "Get two of the crew off the far side inside five rounds. TUNED BY MEASUREMENT: with the pads open this was 0% at four rounds and 100% at five \u2014 an uncontested extraction is arithmetic, not a fight. A holder and a control grunt standing ON the approach are what turn it into a decision (46% for the balance bot; 22% by v36 under the stepped-line LOS, 54% from v37 under shadowcasting — the difference is Sable no longer having to step onto a pad to get a shot). `need` is absolute: falling below it is a loss, because clamping it to the living made losing an operator make the mission EASIER.",
+      "_note": "Get two of the crew off the far side inside five rounds. TUNED BY MEASUREMENT: with the pads open this was 0% at four rounds and 100% at five — an uncontested extraction is arithmetic, not a fight. A holder and a control grunt standing ON the approach are what turn it into a decision (46% for the balance bot; 22% by v36 under the stepped-line LOS, 54% from v37 under shadowcasting — the difference is Sable no longer having to step onto a pad to get a shot). `need` is absolute: falling below it is a loss, because clamping it to the living made losing an operator make the mission EASIER.",
       "playerSpawns": [
         {
           "unit": "blade",
@@ -848,7 +848,7 @@
           "glass"
         ]
       ],
-      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map \u2014 +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
+      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map — +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
     },
     {
       "id": "the-depot",
@@ -861,7 +861,7 @@
         "mode": "destroy",
         "deadline": 9
       },
-      "_note": "Break the cache inside nine rounds. RE-TUNED IN v32 AFTER A REAL BUG: the shotgun grunt and the cache were spawning on the SAME TILE (5,2) \u2014 two stacked units \u2014 and every depot number from v26 to v31 was measured on that broken board. Unstacking it took the map from 13% to 0%, because the grunt had effectively been neutralised by the stack. With a working roster the cache is 4 HP and the grunt screens from (5,4): 12%. Enemy COUNT remains a cliff here (3 foes vs 4 is 100%/0% at every layout tried) because the mission is a race, and cache position is non-monotonic (y=2 is the chokepoint between two dumpsters; y=1 and y=3 both read ~100%), so nothing on this map may be nudged by eye.",
+      "_note": "Break the cache inside nine rounds. RE-TUNED IN v32 AFTER A REAL BUG: the shotgun grunt and the cache were spawning on the SAME TILE (5,2) — two stacked units — and every depot number from v26 to v31 was measured on that broken board. Unstacking it took the map from 13% to 0%, because the grunt had effectively been neutralised by the stack. With a working roster the cache is 4 HP and the grunt screens from (5,4): 12%. Enemy COUNT remains a cliff here (3 foes vs 4 is 100%/0% at every layout tried) because the mission is a race, and cache position is non-monotonic (y=2 is the chokepoint between two dumpsters; y=1 and y=3 both read ~100%), so nothing on this map may be nudged by eye.",
       "playerSpawns": [
         {
           "unit": "blade",
@@ -946,7 +946,765 @@
           "glass"
         ]
       ],
-      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map \u2014 +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
+      "_gridNote": "Widened by two columns in v32 (owner: 'I meant more squares'). COLUMNS is the safe axis: growing ROWS lengthens the crew's approach, which is the most load-bearing number on every map — +2 rows read 0% on all three deadline missions because the crew could no longer cross in time. Growing columns leaves approach distance alone and only adds lateral room. Anchors move with the board or the growth is not neutral: the crew keeps its back to the bottom edge (that edge is cover), rivals and arrivals still enter from the top, extraction pads stay on the far edge, and props drift to the middle."
+    },
+    {
+      "id": "rooftops",
+      "name": "Eleventh Avenue, up top",
+      "rules": "new-york",
+      "grid": {
+        "cols": 12,
+        "rows": 8
+      },
+      "picture": "roofs",
+      "playerSpawns": [
+        {
+          "unit": "reed",
+          "x": 2,
+          "y": 5
+        },
+        {
+          "unit": "vex",
+          "x": 4,
+          "y": 4
+        },
+        {
+          "unit": "knuckle",
+          "x": 3,
+          "y": 2
+        }
+      ],
+      "enemySpawns": [
+        {
+          "enemy": "grunt_curt",
+          "x": 3,
+          "y": 4,
+          "hp": 13,
+          "weapon": "knife",
+          "dodge": 0
+        },
+        {
+          "enemy": "grunt_alfie",
+          "x": 4,
+          "y": 0,
+          "hp": 9,
+          "weapon": "bat"
+        },
+        {
+          "enemy": "grunt_duffy",
+          "x": 8,
+          "y": 2,
+          "hp": 12,
+          "weapon": "pipe"
+        },
+        {
+          "enemy": "grunt_tanner",
+          "x": 10,
+          "y": 5,
+          "hp": 7,
+          "weapon": "revolver"
+        },
+        {
+          "enemy": "grunt_chain",
+          "x": 8,
+          "y": 5,
+          "hp": 8,
+          "weapon": "chain"
+        }
+      ],
+      "cover": {
+        "full": [
+          [
+            1,
+            1
+          ],
+          [
+            9,
+            3
+          ]
+        ],
+        "partial": [
+          [
+            3,
+            6
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            8,
+            6
+          ],
+          [
+            10,
+            2
+          ]
+        ],
+        "art": {
+          "1,1": "cabinet",
+          "9,3": "cylinders",
+          "3,6": "blocks",
+          "5,3": "crate",
+          "8,6": "bin",
+          "10,2": "trolley"
+        }
+      },
+      "floor": {
+        "levels": [
+          [
+            6,
+            0,
+            6,
+            7,
+            -0.45
+          ],
+          [
+            7,
+            0,
+            11,
+            7,
+            -1
+          ]
+        ],
+        "gaps": [
+          [
+            6,
+            0,
+            6,
+            1
+          ],
+          [
+            6,
+            3,
+            6,
+            4
+          ],
+          [
+            6,
+            6,
+            6,
+            7
+          ]
+        ],
+        "edges": "se",
+        "over": "Eleven floors"
+      },
+      "reinforcements": [
+        {
+          "round": 3,
+          "enemy": "grunt_runt",
+          "x": 11,
+          "y": 0,
+          "hp": 7
+        },
+        {
+          "round": 4,
+          "enemy": "grunt_sable",
+          "x": 11,
+          "y": 6,
+          "hp": 7,
+          "weapon": "uzi"
+        }
+      ],
+      "lying": [
+        [
+          4,
+          6,
+          "bat"
+        ],
+        [
+          10,
+          0,
+          "stars"
+        ]
+      ]
+    },
+    {
+      "id": "sewer",
+      "name": "Under Canal Street",
+      "rules": "new-york",
+      "grid": {
+        "cols": 13,
+        "rows": 9
+      },
+      "picture": "sewer",
+      "playerSpawns": [
+        {
+          "unit": "reed",
+          "x": 4,
+          "y": 6
+        },
+        {
+          "unit": "vex",
+          "x": 6,
+          "y": 6
+        },
+        {
+          "unit": "knuckle",
+          "x": 2,
+          "y": 7
+        }
+      ],
+      "enemySpawns": [
+        {
+          "enemy": "grunt_beard",
+          "x": 6,
+          "y": 2,
+          "hp": 12,
+          "weapon": "axe"
+        },
+        {
+          "enemy": "grunt_spike",
+          "x": 3,
+          "y": 1,
+          "hp": 9,
+          "weapon": "machete"
+        },
+        {
+          "enemy": "grunt_milo",
+          "x": 5,
+          "y": 6,
+          "hp": 13,
+          "weapon": "nunchucks"
+        },
+        {
+          "enemy": "grunt_sable",
+          "x": 9,
+          "y": 1,
+          "hp": 7,
+          "weapon": "uzi"
+        },
+        {
+          "enemy": "grunt_chain",
+          "x": 10,
+          "y": 2,
+          "hp": 9,
+          "weapon": "chain"
+        }
+      ],
+      "cover": {
+        "full": [
+          [
+            1,
+            2
+          ],
+          [
+            11,
+            7
+          ]
+        ],
+        "partial": [
+          [
+            5,
+            2
+          ],
+          [
+            8,
+            6
+          ],
+          [
+            8,
+            2
+          ],
+          [
+            3,
+            8
+          ]
+        ],
+        "art": {
+          "1,2": "pipes",
+          "11,7": "dumpster",
+          "5,2": "sandbags",
+          "8,2": "tyres",
+          "3,8": "bin",
+          "8,6": "crate"
+        },
+        "movers": [
+          {
+            "art": "crate",
+            "path": [
+              [
+                4,
+                4
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                6,
+                4
+              ],
+              [
+                7,
+                4
+              ]
+            ]
+          },
+          {
+            "art": "tyres",
+            "path": [
+              [
+                7,
+                3
+              ],
+              [
+                8,
+                3
+              ],
+              [
+                4,
+                3
+              ],
+              [
+                5,
+                3
+              ],
+              [
+                6,
+                3
+              ]
+            ]
+          }
+        ]
+      },
+      "floor": {
+        "levels": [
+          [
+            0,
+            3,
+            12,
+            5,
+            -0.45
+          ],
+          [
+            3,
+            3,
+            3,
+            5,
+            0
+          ],
+          [
+            9,
+            3,
+            9,
+            5,
+            0
+          ]
+        ],
+        "gaps": [
+          [
+            12,
+            3,
+            12,
+            5
+          ]
+        ],
+        "over": "Over the falls",
+        "water": {
+          "tiles": [
+            [
+              0,
+              3,
+              2,
+              5
+            ],
+            [
+              4,
+              3,
+              8,
+              5
+            ],
+            [
+              10,
+              3,
+              11,
+              5
+            ]
+          ],
+          "under": [
+            [
+              3,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              9,
+              3
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              9,
+              5
+            ]
+          ],
+          "dx": 1,
+          "dy": 0,
+          "by": 3
+        }
+      },
+      "reinforcements": [
+        {
+          "round": 3,
+          "enemy": "grunt_curt",
+          "x": 12,
+          "y": 0,
+          "hp": 9
+        }
+      ],
+      "lying": [
+        [
+          7,
+          8,
+          "crowbar"
+        ],
+        [
+          4,
+          2,
+          "crossbow"
+        ]
+      ]
+    },
+    {
+      "id": "last-train",
+      "name": "The last train",
+      "rules": "new-york",
+      "grid": {
+        "cols": 19,
+        "rows": 3
+      },
+      "picture": "train",
+      "playerSpawns": [
+        {
+          "unit": "reed",
+          "x": 8,
+          "y": 1
+        },
+        {
+          "unit": "vex",
+          "x": 10,
+          "y": 1
+        },
+        {
+          "unit": "knuckle",
+          "x": 7,
+          "y": 2
+        }
+      ],
+      "enemySpawns": [
+        {
+          "enemy": "grunt_hollow",
+          "x": 5,
+          "y": 1,
+          "hp": 9,
+          "weapon": "machete"
+        },
+        {
+          "enemy": "grunt_barfly",
+          "x": 4,
+          "y": 0,
+          "hp": 10,
+          "weapon": "bottle"
+        },
+        {
+          "enemy": "grunt_track",
+          "x": 2,
+          "y": 1,
+          "hp": 7,
+          "weapon": "handgun"
+        },
+        {
+          "enemy": "grunt_beard",
+          "x": 13,
+          "y": 1,
+          "hp": 12,
+          "weapon": "crowbar"
+        },
+        {
+          "enemy": "grunt_spike",
+          "x": 14,
+          "y": 2,
+          "hp": 9,
+          "weapon": "nunchucks"
+        },
+        {
+          "enemy": "grunt_smoke",
+          "x": 9,
+          "y": 1,
+          "hp": 13,
+          "weapon": "throwing-knives"
+        }
+      ],
+      "cover": {
+        "full": [],
+        "partial": [
+          [
+            8,
+            2
+          ]
+        ],
+        "art": {
+          "8,2": "sandbags"
+        },
+        "movers": [
+          {
+            "art": "crate",
+            "hard": true,
+            "path": [
+              [
+                11,
+                0
+              ],
+              [
+                11,
+                1
+              ],
+              [
+                11,
+                2
+              ],
+              [
+                11,
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      "floor": {
+        "levels": [
+          [
+            0,
+            0,
+            6,
+            2,
+            1.8
+          ],
+          [
+            12,
+            0,
+            18,
+            2,
+            1.8
+          ]
+        ],
+        "ladders": [
+          [
+            6,
+            1,
+            7,
+            1
+          ],
+          [
+            11,
+            1,
+            12,
+            1
+          ]
+        ],
+        "edges": "nsew",
+        "over": "Off the train",
+        "bridge": {
+          "first": 2,
+          "every": 3,
+          "above": 1,
+          "dx": -1,
+          "by": 2,
+          "damage": 4
+        }
+      },
+      "reinforcements": [
+        {
+          "round": 3,
+          "enemy": "grunt_runt",
+          "x": 16,
+          "y": 1,
+          "hp": 8
+        }
+      ],
+      "lying": [
+        [
+          10,
+          2,
+          "sawn-off"
+        ]
+      ]
+    },
+    {
+      "id": "end-of-the-line",
+      "name": "The Conductor",
+      "rules": "new-york",
+      "grid": {
+        "cols": 19,
+        "rows": 3
+      },
+      "picture": "train",
+      "playerSpawns": [
+        {
+          "unit": "reed",
+          "x": 7,
+          "y": 1
+        },
+        {
+          "unit": "vex",
+          "x": 8,
+          "y": 2
+        },
+        {
+          "unit": "knuckle",
+          "x": 8,
+          "y": 0
+        }
+      ],
+      "enemySpawns": [
+        {
+          "enemy": "conductor",
+          "x": 14,
+          "y": 1
+        },
+        {
+          "enemy": "grunt_ragged",
+          "x": 10,
+          "y": 2,
+          "hp": 8,
+          "weapon": "machete"
+        },
+        {
+          "enemy": "grunt_tanner",
+          "x": 13,
+          "y": 0,
+          "hp": 7,
+          "weapon": "uzi"
+        }
+      ],
+      "cover": {
+        "full": [],
+        "partial": [],
+        "art": {},
+        "movers": [
+          {
+            "art": "crate",
+            "hard": true,
+            "path": [
+              [
+                10,
+                0
+              ],
+              [
+                10,
+                1
+              ],
+              [
+                9,
+                1
+              ],
+              [
+                9,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "floor": {
+        "levels": [
+          [
+            0,
+            0,
+            6,
+            2,
+            1.8
+          ],
+          [
+            12,
+            0,
+            18,
+            2,
+            1.8
+          ]
+        ],
+        "ladders": [
+          [
+            6,
+            1,
+            7,
+            1
+          ],
+          [
+            11,
+            1,
+            12,
+            1
+          ]
+        ],
+        "edges": "nsew",
+        "over": "Off the train",
+        "bridge": {
+          "first": 2,
+          "every": 3,
+          "above": 1,
+          "dx": -1,
+          "by": 2,
+          "damage": 4
+        },
+        "brake": {
+          "who": "conductor",
+          "first": 3,
+          "every": 3,
+          "dx": 1,
+          "by": 3,
+          "damage": 1
+        }
+      },
+      "reinforcements": [
+        {
+          "round": 2,
+          "enemy": "grunt_hollow",
+          "x": 3,
+          "y": 1,
+          "hp": 8,
+          "weapon": "sword"
+        },
+        {
+          "round": 4,
+          "enemy": "grunt_smoke",
+          "x": 4,
+          "y": 2,
+          "hp": 8,
+          "weapon": "nunchucks"
+        },
+        {
+          "round": 6,
+          "enemy": "grunt_spike",
+          "x": 15,
+          "y": 2,
+          "hp": 8,
+          "weapon": "machete"
+        }
+      ],
+      "lying": [
+        [
+          7,
+          2,
+          "crowbar"
+        ],
+        [
+          7,
+          0,
+          "throwing-knives"
+        ]
+      ]
     }
   ]
 }

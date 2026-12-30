@@ -5,25 +5,29 @@ import { fieldGuide, bindActivation } from './field-guide.js?v=3';
 import { PAL } from './palette.js?v=14';
 import {
   createEncounterState, getUnit, canUnitAct, stepEnemyPhase, peekEnemyQueue, moveUnit, orderAttack, useAbility,
-  skillOffer, learnSkill, incomingArrivals, pendingArrivals, incomingThreats,
+  AIMS, planAllIntents, skillOffer, learnSkill, incomingArrivals, pendingArrivals, incomingThreats,
   endPlayerTurn, awardXp, xpToNext, applyTrinkets,
-} from './combat.js?v=24';
-import { computeLayout, render, toScreen, picturesIn, SUPERSAMPLE, SPRITE_H } from './render.js?v=35';
-import { createCamera } from './camera.js?v=7';
-import { createInputHandler } from './input.js?v=28';
-import { createAnimator } from './anim.js?v=15';
-import { castBodies } from './bodies.js?v=2';
+} from './combat.js?v=25';
+import { keyInto } from './signs.js?v=1';
+import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=37';
+import { createCamera } from './camera.js?v=9';
+import { createInputHandler } from './input.js?v=30';
+import { createAnimator } from './anim.js?v=16';
+import { castBodies } from './bodies.js?v=3';
+import { bridgeDue, brakeDue } from './floor.js?v=1';
+import { PEOPLE, START, EXTRAS, person, trait, newRun, readCrew, withCrew, extrasOf, afterFight, keepsakeOffer } from './people.js?v=1';
+import { armURL } from './arms.js?v=1';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
-import { weaponSuits } from './abilities.js?v=6';
-import { autoTurn } from './autoplay.js?v=11';
+import { weaponSuits } from './abilities.js?v=7';
+import { autoTurn } from './autoplay.js?v=12';
 import { layersFor } from './impact.js?v=2';
 // What a PERSON did, as opposed to what a bot did — a reader like anim.js, and
 // local-only. See the header in playlog.js for the four questions it answers.
 import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
-import { createCrew, MODES } from './crew.js?v=1';
-import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=1';
-import { audio } from './audio.js?v=4';
+import { createCrew, MODES } from './crew.js?v=2';
+import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=2';
+import { audio } from './audio.js?v=5';
 import { rumble } from '../../hub/rumble.js?v=1';
 import { watchPad } from '../../hub/pad.js?v=10';
 
@@ -40,7 +44,7 @@ const levelUpsEl = $('levelUps'), lessonEl = $('lesson'), resultRepeat = $('resu
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v51';
+const VERSION = 'v62';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 let DATA = null, state = null, layout = null, input = null, camera = null, enemyPhaseRunning = false;
@@ -117,8 +121,13 @@ function soundFor(e, what) {
 // THE YARD OPENS THE RUN (v47): it is the fight where everybody has their own
 // drawings, and the first fight is the one everybody sees. Its crew is in no
 // other fight and progress is per person, so the move changes no difficulty.
-const SEQUENCE = ['the-yard', 'backlot', 'loading-dock', 'warehouse', 'underpass', 'the-crossing', 'the-depot'];
+// NEW YORK, ONE NIGHT (v52): a rooftop, the last train, the sewer. The seven older
+// blocks are a run of their own, from the title.
+const NIGHT_RUN = ['rooftops', 'sewer', 'last-train', 'end-of-the-line'];
+const OLD_BLOCKS = ['the-yard', 'backlot', 'loading-dock', 'warehouse', 'underpass', 'the-crossing', 'the-depot'];
+let SEQUENCE = /[?&]run=old/.test(location.search) ? OLD_BLOCKS : NIGHT_RUN;
 let seqIndex = 0;
+const inNewYork = () => SEQUENCE === NIGHT_RUN;
 
 // GDD.md §5's v1 list, the other half: "XP levels... unlocking small stat
 // bumps." Scoped to ONE RUN — a run is the walk through SEQUENCE, same as
@@ -128,10 +137,22 @@ let seqIndex = 0;
 // even if a future encounter reorders playerSpawns; uid ('p0'..) is not.
 let crewProgress = {};
 
+// WHO YOU KNOW AND WHO CAME OUT TONIGHT (v60, people.js). Knowing somebody is for
+// good; a scar, a keepsake and what is in their hands last one night.
+const KNOWN_KEY = 'turf.known', CREW_KEY = 'turf.crew';
+let known = Math.max(START, Math.min(PEOPLE.length, Number((() => { try { return localStorage.getItem(KNOWN_KEY); } catch { return 0; } })()) || START));
+const knownIds = () => PEOPLE.slice(0, known).map(p => p.id);
+let chosen = readCrew((() => { try { return JSON.parse(localStorage.getItem(CREW_KEY)); } catch { return null; } })(), knownIds());
+let run = newRun(chosen), offer3 = [], runNews = [], met = null;
+
 function applyProgress(state) {
   for (const u of state.units) {
     if (u.faction !== 'player') continue;
     const p = crewProgress[u.defId];
+    if (inNewYork()) {
+      if (p) { const up = (p.level - 1) * 2; u.level = p.level; u.xp = p.xp; u.maxHp += up; u.hp += up; u.abilities = [...p.abilities]; u.slots = p.slots || 0; applyTrinkets(u, p.trinkets.filter(id => DATA.trinkets.some(t => t.id === id)), DATA.trinkets); }
+      applyTrinkets(u, extrasOf(run, u.defId), EXTRAS); planAllIntents(state); continue;
+    }
     if (!p) continue;
     u.level = p.level; u.xp = p.xp; u.maxHp = p.maxHp; u.hp = p.maxHp;
     // The kit a run has built so far, and any slot not yet spent. The saved
@@ -165,6 +186,8 @@ const kept = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? 
 const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
 let notebook = readNotebook(kept(BOOK_KEY, {})), seen = {}, night = 1;
 const atHome = () => SEQUENCE[seqIndex] === HOME;
+// Where people learn from what you do, and can be left to it.
+const learning = () => atHome() || inNewYork();
 const farthest = () => Math.max(1, Math.min(LAST_NIGHT, Number(kept(NIGHT_KEY, 1)) || 1));
 const crew = createCrew({
   state: () => state, input: () => input, defs: () => DATA.abilities, habits: id => notebook[id] || [],
@@ -174,7 +197,7 @@ const crew = createCrew({
 });
 // Something was done by hand. What it shows is read off the board as it stood.
 function handGiven(p) {
-  if (!atHome()) return;
+  if (!learning()) return;
   const target = p.target && p.target.all ? p.target.all[0] : p.target, who = getUnit(state, p.uid).defId;
   for (const id of spot(state, { ...p, target }, DATA.abilities)) { seen[who] = seen[who] || {}; seen[who][id] = (seen[who][id] || 0) + 1; }
 }
@@ -205,7 +228,7 @@ function insets() {
   const w = stage.clientWidth, h = stage.clientHeight, narrow = w <= 700, flat = h <= 520;
   if (hud.hidden) return { top: 0, right: 0, bottom: 0, left: 0 };
   if (narrow) return { top: 126, right: 4, bottom: Math.min(h * 0.34, 214), left: 4 };
-  if (flat) return { top: 20, right: 14, bottom: 58, left: 84 };
+  if (flat) return { top: 44, right: 14, bottom: 58, left: 84 };
   const ui = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;   // a television's glass is drawn bigger
   return { top: 58 * ui, right: 14, bottom: 104 * ui, left: 112 * ui };
 }
@@ -280,8 +303,16 @@ function updateOffscreen() {
 }
 if (typeof ResizeObserver === 'function') new ResizeObserver(() => { if (camera) { camera.refit(); updateOffscreen(); } }).observe(stage);
 
+// The picture under a fight: a block of its own, or a place in New York with floors
+// of different heights and, for some, water to stand in.
+function frameOf(enc, st) {
+  const l = computeLayout(st.grid, enc.picture, st.floor && st.floor.z);
+  if (!enc.picture) l.block = enc.id;
+  if (st.floor && st.floor.water) l.wet = st.floor.water.tiles;
+  return l;
+}
 function boot(seed) {
-  const laid = DATA.encounters.find(e => e.id === SEQUENCE[seqIndex]), encounter = atHome() ? nightOf(laid, night) : laid;
+  const laid = DATA.encounters.find(e => e.id === SEQUENCE[seqIndex]), encounter = atHome() ? nightOf(laid, night) : inNewYork() ? withCrew(laid, run) : laid;
   seen = {}; crew.stop();
   state = createEncounterState(encounter, DATA.units, DATA.weapons, DATA.enemies, seed, DATA.hazards, DATA.trinkets);
   play.begin(encounter.id, seqIndex);
@@ -292,20 +323,20 @@ function boot(seed) {
   state.cursor = null;
   state.rewarded = false;
   state.plan = null;
-  layout = computeLayout(state.grid);
-  layout.block = encounter.id;
+  layout = frameOf(encounter, state);
+  $('backdrop').className = layout.place && layout.place.back ? 'on' : '';
   // Backing store at SUPERSAMPLE x the board's logical size; fitCanvas still
   // sets the CSS size from layout.width, so the board occupies the same space
   // and only gains real pixels.
-  canvas.width = layout.width * SUPERSAMPLE;
-  canvas.height = layout.height * SUPERSAMPLE;
+  const ss = sampleFor(layout);
+  canvas.width = layout.width * ss; canvas.height = layout.height * ss;
   if (input) input.destroy();
   if (camera) camera.destroy();
   anim.stop(); // a new encounter is a new log — drop any clip still playing from the last one
   hud.hidden = false; menuEl.hidden = true; detailsEl.hidden = true;
   viewLocked = viewHeld = viewFree = false; clearTimeout(nextTimer);
   camera = createCamera({
-    stage, canvas, layout, insets, near, onView: updateOffscreen,
+    stage, canvas, behind: $('backdrop'), layout, insets, near, onView: updateOffscreen,
     onZoom: n => { near = n; try { localStorage.setItem(NEAR_KEY, String(n)); } catch { /* private mode */ } },
   });
   input = createInputHandler({
@@ -321,12 +352,13 @@ function boot(seed) {
   });
   resultEl.hidden = true;
   enemyPhaseRunning = false;
-  lastArrivalCount = 0;
+  lastArrivalCount = 0; narrated = 0;
   setToast((atHome() && night > 1 ? `Night ${night}. ` : '') + objectiveText(state));
-  crew.allow(atHome()); controls.mode.hidden = !atHome(); controls.auto.hidden = atHome(); if (atHome() && autoOn) setAuto(false);
+  crew.allow(learning()); controls.mode.hidden = !learning(); controls.auto.hidden = learning(); if (learning() && autoOn) setAuto(false);
   onChange();
   camera.wide(everybody(), false);
   crew.begin();
+  audio.music(encounter.picture || null); introOf(encounter);
 }
 
 let toastTimer = null;
@@ -345,6 +377,7 @@ function objectiveText(state) {
       + ` Lose more than ${countPlayers(state) - w.need} and it's over.`;
   }
   if (w.mode === 'destroy') return `Break the cache.${clock} Killing them all also wins.`;
+  if (state.floor) return { rooftops: 'Put them down, or off the roof.', 'end-of-the-line': 'He is too big to put off the train until he is at half.', 'last-train': 'Nobody rides on top when the low bridge comes.', sewer: 'The water carries whoever stands in it. Use that.' }[state.encounterId] || `Take out every rival.${backup}`;
   return `Take out every rival on the block.${backup}`;
 }
 
@@ -354,7 +387,10 @@ const countPlayers = state => state.units.filter(u => u.faction === 'player').le
 // the round number already lives — an objective stated once at the start and
 // a clock the player has to track in their head is not full information.
 function roundText(state) {
-  const w = state.win || { mode: 'eliminate' };
+  const w = state.win || { mode: 'eliminate' }, low = bridgeDue(state);
+  if (brakeDue(state) === 0) return 'HE PULLS THE BRAKE when this round ends';
+  if (low != null) return low === 0 ? 'LOW BRIDGE when this round ends' : `Low bridge in ${low + 1} rounds`;
+  if (state.floor && state.floor.water) return `Round ${state.round} · the water pulls ${state.floor.water.by} tiles`;
   if (w.mode === 'survive') return `Round ${state.round} / ${w.rounds} — hold`;
   if (w.deadline) {
     const left = w.deadline - state.round + 1;
@@ -394,6 +430,26 @@ bindActivation(controls.mute, () => {
 });
 applyMute();
 rumble.button(controls.mute);
+// Two switches kept per browser: the band, and the tape it all plays on.
+const flag = (k, dflt) => { try { return (localStorage.getItem(k) ?? dflt) === '1'; } catch { return dflt === '1'; } };
+const setFlag = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch { /* private mode */ } };
+let tape = flag('turf.tape', '1');
+function labelSwitches() {
+  document.documentElement.dataset.tape = tape ? 'on' : 'off';
+  for (const [id, name, on] of [['musicBtn', 'Music', audio.musicOn()], ['tapeBtn', 'Video tape look', tape]]) { $(id).textContent = `${name}: ${on ? 'on' : 'off'}`; $(id).setAttribute('aria-pressed', String(on)); }
+}
+audio.setMusic(flag('turf.music', '1')); labelSwitches();
+bindActivation($('musicBtn'), () => { audio.setMusic(!audio.musicOn()); setFlag('turf.music', audio.musicOn()); labelSwitches(); });
+bindActivation($('tapeBtn'), () => { tape = !tape; setFlag('turf.tape', tape); labelSwitches(); });
+// Each fight starts the way a rented tape did. It never holds anything up: the
+// fight is already running underneath, and it takes no touches.
+let introTimer = 0;
+function introOf(encounter) {
+  const el = $('intro'); clearTimeout(introTimer); el.className = ''; el.hidden = true;
+  if (!inNewYork()) return;
+  $('introTop').textContent = `Tape ${seqIndex + 1} of ${SEQUENCE.length}`; $('introName').textContent = encounter.name; el.hidden = false; audio.tape();
+  introTimer = setTimeout(() => { el.className = 'out'; introTimer = setTimeout(() => { el.hidden = true; }, 340); }, 1050);
+}
 bindActivation(controls.mode, () => crew.cycle());
 bindActivation(controls.auto, () => { play.used('auto'); setAuto(!autoOn); showMenu(false); });
 
@@ -415,17 +471,21 @@ function afterOrder(kind, r) {
 function shoveWord(f) {
   const s = f.shove;
   if (!s) return '';
-  if (s.crash) return s.crash.into === 'body' ? ' · into somebody' : ' · into cover';
+  if (s.crash) return { body: ' · into somebody', edge: ' · they catch the edge', wall: ' · into the wall' }[s.crash.into] || ' · into cover';
   return s.thrown ? ' · thrown over' : '';
 }
 
 // What a shove ran them into, and what became of it.
 function slamText(state, slam) {
   const c = slam.into === 'body' && state.units.find(u => u.hp >= 0 && u.uid !== slam.uid && u.x === slam.x && u.y === slam.y);
-  const what = slam.into === 'body' ? (c ? c.name : 'somebody') : 'the cover';
+  if (slam.into === 'edge') return ` Hanging off the edge, ${slam.damage} more${slam.killed ? ': down' : ''}.`;
+  const what = slam.into === 'wall' ? 'the wall' : slam.into === 'body' ? (c ? c.name : 'somebody') : 'the cover';
   const after = slam.became === 'gone' ? ' It breaks.' : slam.became === 'rubble' ? ' It comes down.' : '';
   return ` Slammed into ${what} for ${slam.damage} more${slam.killed ? ': down' : ''}.${after}`;
 }
+
+// Who sends them on, in order.
+const passWord = f => (f.passes ? ` · ${f.route.slice(1).map(l => (getUnit(state, l.by) || {}).name).join(', then ')} ${f.passes > 1 ? 'send them on' : 'sends them on'}${f.route.at(-1).over || f.over ? ', over the side' : ''}` : '');
 
 // The whole cost of an attack: the blow and what the shove does on top.
 const harm = f => (f.shots || 1) * f.damage + (f.extra || 0);
@@ -433,7 +493,7 @@ const harm = f => (f.shots || 1) * f.damage + (f.extra || 0);
 function attackText(state, attackerName, evt) {
   const target = getUnit(state, evt.targetUid);
   const who = target ? target.name : 'the target';
-  if (!evt.hit) return `${attackerName} misses ${who}.`;
+  if (!evt.hit) return evt.dodged ? `${who} slips past it.` : `${attackerName} misses ${who}.`;
   let s = `${attackerName} hits ${who} for ${evt.damage}.`;
   if (evt.killed) {
     s += ' Down.';
@@ -529,7 +589,11 @@ function finishEncounter(result) {
     state.rewarded = true;
     xpEvents = awardXp(state);
     saveProgress(state);
-  }
+    if (inNewYork()) {
+      runNews = afterFight(run, state.units, knownIds(), Math.random); offer3 = seqIndex < SEQUENCE.length - 1 ? keepsakeOffer(run, Math.random) : []; met = null;
+      if (known < PEOPLE.length) { met = PEOPLE[known].id; known++; try { localStorage.setItem(KNOWN_KEY, String(known)); } catch { /* private mode */ } }
+    }
+  } else if (result !== 'win') { runNews = []; offer3 = []; met = null; }
   showResult(result, xpEvents);
 }
 
@@ -572,6 +636,10 @@ function runEnemyPhase() {
       lastArrivalCount = arrived.length;
       setToast(`${arrived[arrived.length - 1].name} arrives.`);
     }
+    for (const e of state.log.slice(narrated)) {
+      if (e.type === 'carried') { const u = getUnit(state, e.uid); setToast(`${e.name} ${e.why === 'water' ? 'carries' : e.why === 'brake' ? 'throws' : 'hits'} ${u.name}${e.killed ? ': gone' : e.damage ? ` for ${e.damage}` : ''}.`); }
+    }
+    narrated = state.log.length;
     if (step && !step.done) {
       // Name the archetype in the narration rather than adding a fifth
       // marker to the board: drawTelegraph already shows WHERE each enemy
@@ -585,7 +653,7 @@ function runEnemyPhase() {
     if (state.result) { enemyPhaseRunning = false; finishEncounter(state.result); return; }
     if (step && step.done) {
       enemyPhaseRunning = false; state.actingUid = null;
-      setToast(crew.mode() === 'watch' && atHome() ? '' : 'Your move.'); onChange();
+      setToast(crew.mode() === 'watch' && learning() ? '' : 'Your move.'); onChange();
       if (autoOn) autoStep(); else crew.begin();
       return;
     }
@@ -605,7 +673,7 @@ function offerOnce(key) { if (!offeredOnce.has(key)) { offeredOnce.add(key); pla
 // simulation of it, and anything that looks wrong on screen is wrong.
 let autoOn = false, autoTimer = null;
 // How many arrivals have already been narrated, so the toast fires once each.
-let lastArrivalCount = 0;
+let lastArrivalCount = 0, narrated = 0;
 
 function setAuto(on) {
   autoOn = on;
@@ -719,11 +787,17 @@ function renderStrip(mine) {
   if (p.type === 'move') head = `<b>Move ${u.name}</b>${p.after.effects.some(e => e.type === 'pickup') ? ' · picks something up' : ''}`;
   else if (p.type === 'done') head = `<b>${u.name} is done</b> for this turn`;
   else if (p.type === 'reload') head = '<b>Reload</b>';
-  else if (foe && f) head = `<b>${p.type === 'ability' ? DATA.abilities.find(a => a.id === p.id).name : 'Strike'} ${foe.name}</b> · ${pct(f.chance)} · ${f.lethal ? '<span class="kill">puts them down</span>' : `${f.shots > 1 ? `${f.shots} x ${f.damage}` : harm(f)} of ${foe.hp}`}${shoveWord(f)}`;
+  else if (foe && f) head = `<b>${p.type === 'ability' ? DATA.abilities.find(a => a.id === p.id).name : 'Strike'} ${foe.name}</b> · ${f.dodge != null ? `${pct(f.chance)} hit` : pct(f.chance)} · ${f.lethal ? '<span class="kill">puts them down</span>' : `${f.shots > 1 ? `${f.shots} x ${f.damage}` : harm(f)} of ${foe.hp}`}${passWord(f)}${f.passes ? '' : shoveWord(f)}`;
   else head = `<b>${DATA.abilities.find(a => a.id === p.id).name}</b>`;
   const tail = [];
   if (f && f.cover) tail.push('-30% their cover'); if (f && f.evade > 0) tail.push(`-${pct(f.evade)} they ran`); if (f && f.bonus > 0) tail.push(`+${f.bonus} your run`);
-  if (p.choices > 1 && !p.note) tail.push('or choose another marked tile');
+  if (f && f.hug) tail.push(`-${pct(f.hug === 'hard' ? 0.4 : 0.25)} they are tucked in`);
+  if (f && f.dodge) tail.push(`${pct(f.dodge)} they slip it`);
+  if (f && f.counter) tail.push(`<span class="pain">miss, and ${pct(f.counter)} they hit back</span>`);
+  if (f && f.aim && f.aim !== 'body') tail.push(AIMS[f.aim].does.toLowerCase());
+  const moved = p.after && p.after.turning && p.after.turning.find(t => t.uid === p.uid);
+  if (moved) tail.unshift(`<span class="${moved.killed || moved.damage ? 'pain' : ''}">${moved.name.toLowerCase()} ${moved.killed ? 'takes you' : moved.damage ? `hits you for ${moved.damage}` : 'carries you'}</span>`);
+  if (p.choices > 1 && !p.note && innerHeight > 480) tail.push('or choose another marked tile');
   const lost = p.after ? p.after.effects.filter(e => e.uid === p.uid && e.type === 'hazard').reduce((n, e) => n + e.damage, 0) : 0;
   const t = p.after ? p.after.threats.get(p.uid) : incomingThreats(state).get(p.uid), end = p.after && p.after.result;
   const cost = end === 'win' ? '<span class="kill">That wins it</span>'
@@ -739,6 +813,7 @@ function detailText(sel) {
   const carried = (sel.trinkets || []).map(t => t.name).join(', ');
   return `<b>${sel.name}</b> · level ${sel.level} (${sel.xp}/${xpToNext(sel.level)})<br>${sel.weapon.name}: ${sel.weapon.damage} damage, reach ${sel.weapon.range}`
     + ammoText(sel) + momentumText(sel) + incomingText(state, sel) + (carried ? `<br>Carrying: ${carried}` : '')
+    + (inNewYork() ? extrasOf(run, sel.defId).map(trait).filter(Boolean).map(t => `<br><b>${t.name}</b>: ${t.blurb.toLowerCase()}`).join('') : '')
     + ((notebook[sel.defId] || []).length ? `<br><b>Taught</b>${notebook[sel.defId].map((h, i) => `<br>${i + 1}. ${habit(h).text}`).join('')}` : '');
 }
 
@@ -827,6 +902,21 @@ function renderLevelUps() {
     block.appendChild(row);
     levelUpsEl.appendChild(block);
   }
+  if (inNewYork()) {
+    const nameOf = id => (DATA.units.find(q => q.id === id) || {}).name, line = html => { const p = document.createElement('p'); p.className = 'news'; p.innerHTML = html; levelUpsEl.appendChild(p); };
+    for (const q of runNews) line(q.out ? `<b>${q.name}</b> is out for the night.${q.next ? ` ${nameOf(q.next)} steps in.` : ''}` : `<b>${q.name}</b> went down, and got up with ${q.scar.name.toLowerCase()}: ${q.scar.blurb.toLowerCase()}.`);
+    if (met) line(`<b>${nameOf(met)}</b> wants in. Pick who comes out from the title.`);
+    if (offer3.length) {
+      pending++;
+      const block = document.createElement('div'), row = document.createElement('div'); block.className = 'levelUp'; row.className = 'offer'; block.innerHTML = '<h2>Take one thing with you</h2>';
+      for (const k of offer3) {
+        const btn = document.createElement('button'); btn.className = 'offerBtn'; btn.innerHTML = `<b>${k.name}</b><em>For ${nameOf(k.who)}</em><span>${k.blurb}</span>`; play.offered(`keep:${k.id}`);
+        bindActivation(btn, e => { (run.extras[k.who] = run.extras[k.who] || []).push(k.id); play.used(`keep:${k.id}`); offer3 = []; renderLevelUps(); if (e.type === 'click') (levelUpsEl.querySelector('button') || resultAgain).focus(); });
+        row.appendChild(btn);
+      }
+      block.appendChild(row); levelUpsEl.appendChild(block);
+    }
+  }
   if (autoOn) saveProgress(state);
   resultAgain.disabled = pending > 0;
   // The label is REPLACED while picks are pending and RESTORED after, from a
@@ -834,7 +924,7 @@ function renderLevelUps() {
   // so an enabled button still read "Pick 1 skill first" after the pick.
   if (pending > 0) {
     if (!resultAgain.dataset.label) resultAgain.dataset.label = resultAgain.textContent;
-    resultAgain.textContent = `Pick ${pending} skill${pending > 1 ? 's' : ''} first`;
+    resultAgain.textContent = inNewYork() ? `${pending} to pick first` : `Pick ${pending} skill${pending > 1 ? 's' : ''} first`;
   } else if (resultAgain.dataset.label) {
     resultAgain.textContent = resultAgain.dataset.label;
     delete resultAgain.dataset.label;
@@ -975,7 +1065,7 @@ const escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
 // not a list. Under it, everything they already know, in the order they try it.
 let lessonDone = null;
 function renderLesson() {
-  lessonEl.replaceChildren(); if (!atHome()) return;
+  lessonEl.replaceChildren(); if (!learning()) return;
   const names = Object.fromEntries(state.units.filter(u => u.faction === 'player').map(u => [u.defId, u])), offer = lessonDone ? null : offerFrom(seen, notebook);
   const add = (el, cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; el.appendChild(d); return d; };
   const button = (el, cls, label, act, secondary) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = label; if (secondary) b.dataset.secondary = ''; bindActivation(b, act); el.appendChild(b); return b; };
@@ -1020,9 +1110,9 @@ function showResult(result, xpEvents = []) {
       + (xpLine ? ` (${xpLine})` : '');
     resultAgain.textContent = 'Continue';
   } else if (result === 'win') {
-    resultTitle.textContent = 'TURF SECURED';
+    resultTitle.textContent = inNewYork() ? 'END OF THE LINE' : 'TURF SECURED';
     resultTitle.className = 'win';
-    resultBody.textContent = "Every block on the list. The city doesn't get any nicer, but tonight it's yours."
+    resultBody.textContent = inNewYork() ? 'The Conductor is off his own train. The city is yours until the sun comes up.' : "Every block on the list. The city doesn't get any nicer, but tonight it's yours."
       + (xpLine ? ` (${xpLine})` : '');
     resultAgain.textContent = 'Run It Back';
   } else {
@@ -1052,13 +1142,33 @@ bindActivation(titleStart, e => {
   if (titleStart.disabled) return;
   audio.unlock(); // a browser only allows a context to start from a gesture
   applyMute();
-  titleEl.hidden = true; $('titleArt').width = 0; night = 1;
+  titleEl.hidden = true; $('titleArt').width = 0; night = 1; run = newRun(chosen); crewProgress = {};
   boot(Date.now());
+});
+// Who comes out tonight.
+const peopleEl = $('people');
+function renderPeople() {
+  const box = $('peopleList'); box.replaceChildren(...PEOPLE.map((p, i) => {
+    const u = DATA.units.find(q => q.id === p.id), here = i < known, b = document.createElement('button'), w = DATA.weapons.find(q => q.id === p.arm);
+    b.type = 'button'; b.className = `chip who${chosen.includes(p.id) ? ' on' : ''}`; b.disabled = !here; b.setAttribute('aria-pressed', String(chosen.includes(p.id)));
+    b.innerHTML = here ? `<img class="face" src="art-src/sprites/heads/${p.id}-head.png" alt=""><span><b>${u.name}</b><em><img src="${armURL(p.arm)}" alt=""> ${w.name}</em><i class="good">${trait(p.gift).name}: ${trait(p.gift).blurb.toLowerCase()}</i><i class="bad">${trait(p.problem).name}: ${trait(p.problem).blurb.toLowerCase()}</i></span>` : '<span><b>Somebody</b><i>Win a fight and they might come out</i></span>';
+    bindActivation(b, () => { chosen = chosen.includes(p.id) ? (chosen.length > 1 ? chosen.filter(q => q !== p.id) : chosen) : [...chosen, p.id].slice(-START); renderPeople(); box.children[i].focus({ preventScroll: true }); });
+    return b;
+  }));
+  const short = START - chosen.length; $('peopleDone').disabled = short > 0; $('peopleDone').textContent = short > 0 ? `Pick ${short} more` : 'These three';
+  $('titlePeople').textContent = `Crew: ${chosen.map(id => DATA.units.find(q => q.id === id).name).join(', ')}`;
+}
+bindActivation($('titlePeople'), () => { if (titleStart.disabled) return; peopleEl.hidden = false; renderPeople(); $('peopleDone').focus({ preventScroll: true }); });
+bindActivation($('peopleDone'), () => { try { localStorage.setItem(CREW_KEY, JSON.stringify(chosen)); } catch { /* private mode */ } peopleEl.hidden = true; $('titlePeople').focus({ preventScroll: true }); });
+bindActivation($('titleOld'), () => {
+  if (titleStart.disabled) return;
+  audio.unlock(); applyMute(); SEQUENCE = OLD_BLOCKS; seqIndex = 0; crewProgress = {};
+  titleEl.hidden = true; $('titleArt').width = 0; night = 1; boot(Date.now());
 });
 bindActivation(titleNight, () => {
   if (titleStart.disabled) return;
   audio.unlock(); applyMute();
-  titleEl.hidden = true; $('titleArt').width = 0; night = farthest();
+  titleEl.hidden = true; $('titleArt').width = 0; SEQUENCE = OLD_BLOCKS; seqIndex = 0; night = farthest();
   boot(Date.now());
 });
 // The same block with more against you: nobody keeps a level, everybody keeps a habit.
@@ -1072,7 +1182,7 @@ bindActivation(resultAgain, e => {
   // same as the comment on crewProgress explains.
   const advancing = state.result === 'win' && seqIndex < SEQUENCE.length - 1;
   seqIndex = advancing ? seqIndex + 1 : 0;
-  if (!advancing) crewProgress = {};
+  if (!advancing) { crewProgress = {}; run = newRun(chosen); }
   if (advancing) night = 1;
   boot(Date.now());
 });
@@ -1082,7 +1192,7 @@ bindActivation(controls.view, () => { play.used('fit'); viewLocked = !viewLocked
 bindActivation(controls.menu, () => showMenu(true));
 function showMenu(open) {
   if (!state || !resultEl.hidden || !titleEl.hidden) return;
-  menuEl.hidden = !open; labelControls();
+  menuEl.hidden = !open; labelControls(); if (open) keyInto($('signKey'));
   $('menuEnd').disabled = state.turn !== 'player' || !!state.result;
   if (open) $('menuResume').focus(); else document.activeElement?.blur?.();
 }
@@ -1102,7 +1212,7 @@ function labelControls() {
 // The board reader starts after boot. Menus need their own path so a pad-only
 // player can start, choose a skill, continue and retry without reaching for a mouse.
 function menuButtons() {
-  const menu = !titleEl.hidden ? titleEl : !resultEl.hidden ? resultEl : !menuEl.hidden ? menuEl : null;
+  const menu = !peopleEl.hidden ? peopleEl : !titleEl.hidden ? titleEl : !resultEl.hidden ? resultEl : !menuEl.hidden ? menuEl : null;
   if (!menu) return [];
   // A BUTTON INSIDE A CLOSED PANEL IS NOT ON THE MENU. `:not(:disabled)` says
   // nothing about whether a control is on screen, so the session card's Copy
@@ -1216,8 +1326,8 @@ function paintTitle() {
   const enc = DATA.encounters.find(e => e.id === SEQUENCE[seqIndex]), art = $('titleArt');
   const s = createEncounterState(enc, DATA.units, DATA.weapons, DATA.enemies, 7, DATA.hazards, DATA.trinkets);
   s.telegraph = new Map(); s.forecasts = new Map(); s.moveTiles = new Map(); s.attackTiles = []; s.units.forEach(u => { u.bare = true; });
-  const l = computeLayout(s.grid); l.block = enc.id;
-  art.width = l.width * SUPERSAMPLE; art.height = l.height * SUPERSAMPLE; art.style.aspectRatio = `${l.width} / ${l.height}`;
+  const l = frameOf(enc, s);
+  const ss = sampleFor(l); art.width = l.width * ss; art.height = l.height * ss; art.style.aspectRatio = `${l.width} / ${l.height}`;
   render(art, s, l);
   // Shown once it is all there: placeholders are for a fight, not for a cover.
   const wait = setInterval(() => { if (!picturesIn()) return; clearInterval(wait); if (!titleEl.hidden) { render(art, s, l); art.style.opacity = 1; } }, 60);
@@ -1227,6 +1337,7 @@ loadData().then(data => {
   DATA = data;
   titleStart.disabled = false;
   titleStart.textContent = 'Start';
+  renderPeople();
   paintTitle();
   // The title screen is the ONLY place a quit can be read: a closed tab files
   // its record on the way out, and by the next visit there is no result screen

@@ -80,6 +80,50 @@ function noise({ dur = 0.14, gain = 0.2, freq = 900, q = 1.1, delay = 0, sweepTo
   src.stop(t + dur + 0.02);
 }
 
+// THE BAND (v58): four voices on a clock, a tune per place. Made here like every
+// other sound, through the same master, so mute mutes it.
+const TUNES = {
+  roofs: { bpm: 104, bass: [33, 0, 33, 36, 0, 33, 31, 0, 28, 0, 28, 31, 0, 28, 31, 32], lead: [69, 0, 0, 72, 0, 74, 0, 0, 76, 0, 74, 72, 0, 0, 67, 0], wave: 'sawtooth' },
+  train: { bpm: 126, bass: [28, 28, 40, 28, 28, 28, 38, 28, 31, 31, 43, 31, 33, 33, 45, 35], lead: [64, 0, 67, 0, 0, 71, 0, 69, 0, 67, 0, 0, 66, 0, 62, 0], wave: 'square' },
+  sewer: { bpm: 92, bass: [26, 0, 0, 26, 0, 29, 0, 0, 26, 0, 0, 32, 31, 0, 29, 0], lead: [62, 0, 0, 0, 65, 0, 68, 0, 0, 0, 67, 0, 65, 0, 0, 0], wave: 'triangle' },
+};
+const hz = n => 440 * 2 ** ((n - 69) / 12);
+const band = {
+  on: true, tune: null, timer: 0, next: 0, step: 0, bus: null,
+  play(where) { const t = TUNES[where] || null; if (t === this.tune && this.timer) return; this.stop(); this.tune = t; if (t && this.on && ensure()) this.start(); },
+  set(on) { this.on = on; if (!on) this.stop(); else if (this.tune && ctx) this.start(); },
+  start() {
+    if (!this.bus) { this.bus = ctx.createGain(); this.bus.connect(master); }
+    this.bus.gain.value = 0.34; this.next = ctx.currentTime + 0.1; this.step = 0;
+    this.timer = setInterval(() => this.fill(), 60);
+  },
+  stop() { clearInterval(this.timer); this.timer = 0; if (this.bus) { this.bus.gain.value = 0; this.bus = null; } },
+  note(type, f, t, dur, gain, cut) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = type; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.setValueAtTime(cut, t); lp.frequency.exponentialRampToValueAtTime(cut * 0.35, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(lp).connect(g).connect(this.bus); o.start(t); o.stop(t + dur + 0.02);
+  },
+  hit(t, freq, dur, gain) {
+    if (!this.white) { this.white = ctx.createBuffer(1, ctx.sampleRate / 4, ctx.sampleRate); const d = this.white.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = this.white; f.type = 'bandpass'; f.frequency.value = freq;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(this.bus); s.start(t); s.stop(t + dur);
+  },
+  fill() {
+    if (!this.tune || ctx.state !== 'running') return;
+    if (this.next < ctx.currentTime - 0.3) this.next = ctx.currentTime + 0.05;   // the tab was asleep
+    while (this.next < ctx.currentTime + 0.2) {
+      const T = this.tune, i = this.step % 16, bar = this.step >> 4, t = this.next, d = 60 / T.bpm / 4;
+      if (T.bass[i]) this.note('sawtooth', hz(T.bass[i] + 12), t, d * 1.7, 0.34, 700);
+      if (bar % 4 > 1 && T.lead[i]) this.note(T.wave, hz(T.lead[i]), t, d * 3, 0.13, 2400);
+      if (i % 8 === 0 || (i === 10 && bar % 2)) { this.note('sine', 62, t, 0.16, 0.7, 400); }
+      if (i % 8 === 4) this.hit(t, 1500, 0.15, 0.42);
+      if (i % 2 === 0) this.hit(t, 8000, 0.035, i % 4 ? 0.13 : 0.07);
+      this.step++; this.next += d;
+    }
+  },
+};
+
 export const audio = {
   // Called from a real click, which is what unlocks the context.
   unlock() {
@@ -145,6 +189,20 @@ export const audio = {
     noise({ dur: 0.28, gain: 0.17, freq: 300, sweepTo: 90, q: 0.7, delay: 0.03 });
   },
 
+  // ── New York (v58) ───────────────────────────────────────────────────
+  whoosh() { noise({ dur: 0.2, gain: 0.13, freq: 500, sweepTo: 2600, q: 0.8 }); },
+  // Eleven floors: a whistle going down, and nothing at the bottom.
+  fall() { tone({ type: 'sine', f0: 1250, f1: 190, dur: 0.85, gain: 0.12, curve: 'lin' }); noise({ dur: 0.5, gain: 0.05, freq: 1500, sweepTo: 300, delay: 0.1 }); },
+  water() { [0, 0.12, 0.26].forEach((delay, i) => noise({ dur: 0.34, gain: 0.13 - i * 0.03, freq: 900 - i * 180, sweepTo: 320, q: 0.6, delay })); },
+  // The low bridge: a horn, then steel going over.
+  train() {
+    [311, 392].forEach(f0 => tone({ type: 'sawtooth', f0, f1: f0 * 0.94, dur: 0.5, gain: 0.06 }));
+    [0, 0.13, 0.42, 0.55, 0.84].forEach(delay => noise({ dur: 0.1, gain: 0.2, freq: 240, sweepTo: 120, q: 1, delay }));
+  },
+  brake() { tone({ type: 'sawtooth', f0: 1900, f1: 900, dur: 0.75, gain: 0.05 }); noise({ dur: 0.7, gain: 0.13, freq: 3400, sweepTo: 1500, q: 3 }); },
+  tape() { noise({ dur: 0.16, gain: 0.1, freq: 3000, sweepTo: 900, q: 0.5 }); tone({ type: 'square', f0: 70, f1: 46, dur: 0.14, gain: 0.13, delay: 0.05 }); },
+  music(where) { band.play(where); }, setMusic(on) { band.set(on); }, musicOn: () => band.on,
+
   // ── turn structure ───────────────────────────────────────────────────
   // Two dry notes, falling for the enemy's turn and rising for yours, so the
   // handover is audible without looking at the turn label.
@@ -176,5 +234,6 @@ export const audio = {
 // in the hands (hub/rumble.js). Tactics: quiet while you think, heavy when it lands
 rumble.follow(audio, {
   select: 'tick', cancel: ['tick', 0.7], move: ['soft', 0.6], melee: 'swish', ranged: 'click', hit: 'hit', miss: ['swish', 0.6], knock: 'thud', down: 'heavy',
+  whoosh: ['swish', 0.8], fall: ['heavy', 0.7], train: 'heavy', brake: 'rails', water: 'soft',
   enemyTurn: 'heart', playerTurn: 'tap', win: 'win', lose: 'lose', pickup: 'coin',
 });

@@ -4,21 +4,21 @@
 // cursor. They all end in `state.plan`, and only `commit` ever gives an order.
 //
 // The four cards are the four face buttons: strike, two skills, done.
-import { screenToGrid, toScreen, TILE_W, SPRITE_H } from './render.js?v=35';
+import { screenToGrid, toScreen, TILE_W, SPRITE_H } from './render.js?v=37';
 import {
   selectUnit, moveUnit, attackFrom, movableTiles, attackableTargets, canUnitAct, endPlayerTurn, endUnitTurn,
-  getUnit, useAbility, previewAttack, previewAbility, previewCommand, reloadUnit, firingOptions,
-} from './combat.js?v=24';
-import { abilityTargets, findAbility, abilitiesFor, canAfford, whyNot, weaponSuits } from './abilities.js?v=6';
+  getUnit, useAbility, previewAttack, previewAbility, previewCommand, reloadUnit, firingOptions, endings, AIMS,
+} from './combat.js?v=25';
+import { abilityTargets, findAbility, abilitiesFor, canAfford, whyNot, weaponSuits } from './abilities.js?v=7';
 import { magOf, roundsLeft, needsReload } from './ammo.js?v=3';
 import { walkPath } from './stage.js?v=1';
-import { key } from './grid.js?v=8';
+import { key } from './grid.js?v=9';
 import { watchBattlePad } from './battlepad.js?v=2';
 
 /** @param on {change(), order(kind), back(), device(name), look(held), point(tile), pan(dx,dy), menu(), blocked(), auto(), crew(), hand(plan), mode()} */
 export function createInputHandler({ stage, camera, getState, getLayout, getAbilities, on }) {
   // Which card is in hand: null, 'strike', a skill's id, 'reload' or 'done'.
-  let armed = null, plan = null, cursor = null, showCursor = false, float = null, device = null;
+  let aim = 'body', armed = null, plan = null, cursor = null, showCursor = false, float = null, device = null;
   const live = () => { const s = getState(); return s && s.turn === 'player' && !s.result && !on.blocked() && !on.auto() ? s : null; };
   // Somebody else is giving the orders (crew.js): every press goes to them first.
   const crew = () => { const c = on.crew && on.crew(); return c && c.driving() && !on.blocked() ? c : null; };
@@ -37,7 +37,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     state.forecasts = skill ? previewAbility(state, sel.uid, skill) : new Map();
     for (const uid of state.attackTiles) { const f = previewAttack(state, sel.uid, uid); if (f) state.forecasts.set(uid, f); }
     state.aimUid = armed === 'strike' && plan && plan.type === 'attack' ? plan.targetUid : null;
-    state.aimTiles = state.aimUid ? firingOptions(state, sel.uid, state.aimUid) : null;
+    state.aimTiles = state.aimUid ? firingOptions(state, sel.uid, state.aimUid, aim) : null;
     state.plan = plan; state.cursor = showCursor ? cursor : null;
   }
   const changed = () => { refreshSelectionOverlay(); on.change(); };
@@ -53,21 +53,27 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
   function planMove(state, u, x, y) {
     return look(state, { type: 'move', uid: u.uid, x, y, ghost: { x, y }, path: walkPath(state, u.uid, u, { x, y }) }, { type: 'move', uid: u.uid, x, y });
   }
-  function planStrike(state, u, targetUid, from) {
-    const opts = firingOptions(state, u.uid, targetUid); if (!opts.length) return null;
+  // `way` picks among the places a passed body could end up (combat.js endings).
+  function planStrike(state, u, targetUid, from, way = 0) {
+    if (!duel(state)) aim = 'body';
+    const opts = firingOptions(state, u.uid, targetUid, aim); if (!opts.length) return null;
     const t = (from && opts.find(o => o.x === from.x && o.y === from.y)) 
       // A blow that is on from here does not walk anybody anywhere unasked.
-      || opts.find(o => o.x === u.x && o.y === u.y) || opts[0], at = { x: t.x, y: t.y };
+      || (!passing(state) && opts.find(o => o.x === u.x && o.y === u.y)) || opts[0], at = { x: t.x, y: t.y };
     const p = { type: 'attack', uid: u.uid, targetUid, from: at, choices: opts.length, forecast: t.forecast, ghost: at, path: walkPath(state, u.uid, u, at) };
-    return look(state, p, { type: 'attack', uid: u.uid, targetUid, from: at });
+    if (duel(state)) p.aim = aim;
+    const ways = passing(state) ? endings(state, u.uid, targetUid, at, 4, aim) : [];
+    if (ways.length) { p.ways = ways; p.way = way % ways.length; p.pass = ways[p.way].dirs; p.forecast = ways[p.way].forecast; }
+    return look(state, p, { type: 'attack', uid: u.uid, targetUid, from: at, pass: p.pass, aim: p.aim });
   }
+  const duel = s => !!(s.rules && s.rules.duel), passing = s => !!(s.rules && s.rules.pass);
   function planSkill(state, u, ability, t) {
     const targets = ability.shape === 'adjacent-all' ? t.all : t.uid ? [t.uid] : undefined;
     const p = { type: 'ability', uid: u.uid, id: ability.id, target: t.uid || t, targets, at: t.uid ? getUnit(state, t.uid) : t.self || t.all ? u : t };
     p.forecast = t.uid ? state.forecasts?.get(t.uid) || previewAbility(state, u.uid, ability).get(t.uid) : null;
     return look(state, p, { type: 'ability', uid: u.uid, ability, targets, tile: ability.shape === 'empty-tile' ? { x: t.x, y: t.y } : undefined, shots: ability.shape === 'single' ? ability.shots || 1 : undefined });
   }
-  const samePlan = (a, b) => !!a && !!b && ['type', 'uid', 'x', 'y', 'targetUid', 'id'].every(k => a[k] === b[k])
+  const samePlan = (a, b) => !!a && !!b && ['type', 'uid', 'x', 'y', 'targetUid', 'id', 'way', 'aim'].every(k => a[k] === b[k])
     && (a.from ? a.from.x === b.from.x && a.from.y === b.from.y : true) && (a.at ? a.at.x === b.at.x && a.at.y === b.at.y : true);
 
   /** What confirming HERE would do. Null when it would give no order. */
@@ -80,8 +86,10 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
       return t ? planSkill(state, u, skill, t) : null;
     }
     if (hit && hit.uid !== u.uid && (state.attackTiles || []).includes(hit.uid)) {
-      return planStrike(state, u, hit.uid, plan && plan.targetUid === hit.uid ? plan.from : null);
+      return planStrike(state, u, hit.uid, plan && plan.targetUid === hit.uid ? plan.from : null, plan && plan.targetUid === hit.uid ? plan.way || 0 : 0);
     }
+    // One of the other places they could end up.
+    if (plan && plan.ways && !hit) { const i = plan.ways.findIndex(w => w.end.x === x && w.end.y === y); if (i >= 0) return planStrike(state, u, plan.targetUid, plan.from, i); }
     if (armed === 'strike' && plan && (state.aimTiles || []).some(t => t.x === x && t.y === y)) return planStrike(state, u, plan.targetUid, { x, y });
     if (!hit && armed !== 'strike' && state.moveTiles?.has(key(x, y)) && !(x === u.x && y === u.y)) return planMove(state, u, x, y);
     return null;
@@ -92,7 +100,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     const s = getState(), u = getUnit(s, cmd.uid); if (!u) return;
     armed = null; plan = null; selectUnit(s, u.uid); refreshSelectionOverlay(s);
     if (cmd.type === 'move') plan = planMove(s, u, cmd.x, cmd.y);
-    else if (cmd.type === 'attack') { plan = planStrike(s, u, cmd.targetUid, cmd.from); armed = 'strike'; }
+    else if (cmd.type === 'attack') { aim = 'body'; plan = planStrike(s, u, cmd.targetUid, cmd.from); if (plan && cmd.pass && plan.ways) { const i = plan.ways.findIndex(w => JSON.stringify(w.dirs) === JSON.stringify(cmd.pass)); if (i > 0) plan = planStrike(s, u, cmd.targetUid, cmd.from, i); } armed = 'strike'; }
     else if (cmd.type === 'ability') {
       armed = cmd.id; refreshSelectionOverlay(s);
       const t = (s.abilityTiles || []).find(q => (q.all ? q.all.includes(cmd.target) : q.uid === cmd.target));
@@ -108,10 +116,10 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     const s = crewState || live(); if (!s) return false;
     const p = plan; if (!p) return false;
     if (!crewState) on.hand(p);
-    plan = null; armed = null; s.plan = null;
+    plan = null; armed = null; aim = 'body'; s.plan = null;
     let r = { ok: false };
     if (p.type === 'move') r = moveUnit(s, p.uid, p.x, p.y);
-    else if (p.type === 'attack') r = attackFrom(s, p.uid, p.targetUid, p.from);
+    else if (p.type === 'attack') r = attackFrom(s, p.uid, p.targetUid, p.from, p.pass, p.aim);
     else if (p.type === 'ability') r = useAbility(s, p.uid, p.id, p.target, getAbilities());
     else if (p.type === 'reload') r = reloadUnit(s, p.uid);
     else if (p.type === 'done') r = endUnitTurn(s, p.uid);
@@ -189,6 +197,14 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     out.push(dry
       ? { id: 'reload', control: 'reload', face: 0, name: 'Reload', sub: `${roundsLeft(u)}/${mag} rounds`, off: u.actedAction ? spent : '', on: armed === 'reload' }
       : { id: 'strike', control: 'strike', face: 0, name: 'Strike', sub: `${u.weapon.name}${mag == null ? '' : ` · ${roundsLeft(u)}/${mag}`}`, off: u.actedAction ? spent : reach ? '' : 'Nobody in reach', on: armed === 'strike' });
+    // With a strike in hand the two skill buttons say how: where on them, and where to.
+    if (armed === 'strike' && plan && duel(s)) {
+      const A = AIMS[aim];
+      if (plan.ways && plan.ways.length > 1) out.push({ id: 'way', control: 'way', face: 2, name: 'Send them', sub: `Way ${plan.way + 1} of ${plan.ways.length}`, off: '', on: false });
+      out.push({ id: 'aim', control: 'aim', face: 3, name: `Aim: ${A.name}`, sub: A.does, off: '', on: false });
+      out.push({ id: 'back', control: 'done', face: 1, name: 'Back', sub: 'Put it away', off: '', on: false });
+      return out;
+    }
     abilitiesFor(u, getAbilities()).forEach((a, i) => {
       const can = canAfford(u, a), legal = can && abilityTargets(s, u, a).length;
       out.push({ id: a.id, control: `ability-${a.id}`, face: i % 2 ? 3 : 2, name: a.name, cost: a.cost, have: u.momentum || 0, inert: !weaponSuits(u, a), sub: short(a), off: can ? (legal ? '' : a.requiresFlank ? 'Needs one of yours beside them' : 'Nobody in reach') : (u.momentum || 0) < a.cost && !u.actedAction && weaponSuits(u, a) ? `Run ${a.cost - (u.momentum || 0)} more first` : u.actedAction ? 'Already done this turn' : whyNot(u, a), on: armed === a.id, blurb: a.blurb });
@@ -198,7 +214,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     out.push({ id: back ? 'back' : 'done', control: 'done', face: 1, name: back ? 'Back' : 'Done', sub: back ? 'Put it away' : 'Finish with them', off: '', on: false });
     return out;
   }
-  const short = a => ({ cleave: 'Hit all beside you', takedown: '+3, hard shove', backstab: '+4 if flanked', openings: '+2 if flanked', snapshot: 'Two shots', steady: 'Cannot miss, +1', overwatch: 'Shoot who moves', cripple: '1, and slows 2', shove: 'Shove 3 tiles', wallop: '+1, slams for 3', barricade: 'Put up cover', planted: 'Guard who is near' }[a.id] || a.line);
+  const short = a => ({ roll: 'No blow, hard to hit', cleave: 'Hit all beside you', takedown: '+3, hard shove', backstab: '+4 if flanked', openings: '+2 if flanked', snapshot: 'Two shots', steady: 'Cannot miss, +1', overwatch: 'Shoot who moves', cripple: '1, and slows 2', shove: 'Shove 3 tiles', wallop: '+1, slams for 3', barricade: 'Put up cover', planted: 'Guard who is near' }[a.id] || a.line);
 
   // Pressing a card takes it up at its best target; pressing it again walks to
   // the next one, so a controller never has to aim at anything.
@@ -206,11 +222,16 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     if (crew()) { crew().press(id); return; }
     const s = live(), u = s && me(s); if (!u) return;
     if (id === 'back') { back(); return; }
+    if ((id === 'way' || id === 'aim') && plan && plan.type === 'attack') {
+      const names = Object.keys(AIMS), was = plan;
+      if (id === 'aim') aim = names[(names.indexOf(aim) + 1) % names.length];
+      plan = planStrike(s, u, was.targetUid, was.from, id === 'way' ? was.way + 1 : 0); if (plan) plan.by = 'card'; changed(); return;
+    }
     const card = cards().find(c => c.id === id); if (!card || card.off) return;
     if (id === 'done') { if (plan && plan.type === 'done') { commit(); return; } armed = 'done'; plan = { type: 'done', uid: u.uid, at: u }; changed(); return; }
     if (id === 'reload') { if (plan && plan.type === 'reload') { commit(); return; } armed = 'reload'; plan = look(s, { type: 'reload', uid: u.uid, at: u }, { type: 'reload', uid: u.uid }); changed(); return; }
     const again = armed === id; armed = id;
-    if (!again) plan = null;
+    if (!again) { plan = null; aim = 'body'; }
     refreshSelectionOverlay(s);
     const worth = f => (f ? (f.lethal ? 100 : 0) + f.chance * ((f.shots || 1) * f.damage + (f.extra || 0)) : 0);
     const list = (id === 'strike' ? s.attackTiles.map(uid => ({ uid })) : s.abilityTiles).slice()
@@ -226,7 +247,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     if (crew()) { crew().back(); return; }
     const s = live(); if (!s) return;
     on.back();
-    if (armed || plan) { armed = null; plan = null; const u = me(s); if (u) cursor = { x: u.x, y: u.y }; float = null; changed(); return; }
+    if (armed || plan) { armed = null; plan = null; aim = 'body'; const u = me(s); if (u) cursor = { x: u.x, y: u.y }; float = null; changed(); return; }
     if (s.selected) { s.selected = null; changed(); }
   }
   function endTurn() {

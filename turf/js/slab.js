@@ -16,3 +16,14 @@ export function dressing(id, cols, rows) {
   const lamp = (x, y) => ({ x, y, art: 'lamp' });
   return [lamp(Math.round(cols * 0.3) + 0.5, -0.86), lamp(-0.86, Math.round(rows * 0.62) + 0.5), lamp(cols - 0.9, -0.86)];
 }
+
+// NEW YORK (v52). These pictures are bigger than the board: a street, a sewer, a
+// train going past one. `ox,oy` is where tile 0,0 lies on them, in board units, and
+// tools/city/nyc.py's camera is what put it there. `back` runs behind the board on
+// its own, `loop` tiles long.
+export const PLACES = {
+  roofs: { w: 640, h: 400, ox: 288, oy: 159.5 },
+  sewer: { w: 640, h: 400, ox: 288, oy: 159.5 },
+  train: { w: 640, h: 400, ox: 192, oy: 159.5, back: 'train-back', loop: 12, gate: 'train-gate' },
+};
+export const RISE = 19.6;   // board units up the screen for one tile of height

@@ -24,6 +24,14 @@
       "lingers": 0,
       "lethal": true,
       "_note": "ITB's water. Nothing walks in willingly — the AI treats it as impassable and the player has no reason to step in — so its whole purpose is to be something to PUSH things into. Kills whatever ends up on it regardless of HP, which is what makes a knockback weapon worth carrying against an enemy you could never out-damage."
+    },
+    {
+      "id": "edge",
+      "name": "Over the side",
+      "onEnter": 0,
+      "lingers": 0,
+      "lethal": true,
+      "drop": true
     }
   ]
 }

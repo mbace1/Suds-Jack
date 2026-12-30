@@ -16,10 +16,11 @@
 // It is NOT the enemy brain. The rival brain (combat.js's planIntent) plans one unit at a time against a
 // telegraph the player has to be able to read; this plans a turn to win it.
 // Sharing them would make one of the two worse.
-import { manhattan, hasLOS, coverSoftens, key, shovePath } from './grid.js?v=8';
-import { movableTiles, attackableTargets, moveUnit, orderAttack, endUnitTurn, useAbility, reloadUnit } from './combat.js?v=24';
+import { manhattan, hasLOS, coverSoftens, key, shovePath } from './grid.js?v=9';
+import { movableTiles, attackableTargets, moveUnit, orderAttack, attackFrom, firingOptions, endings, endUnitTurn, useAbility, reloadUnit } from './combat.js?v=25';
+import { floorCost } from './floor.js?v=1';
 import { needsReload } from './ammo.js?v=3';
-import { abilitiesFor, canAfford, abilityTargets } from './abilities.js?v=6';
+import { abilitiesFor, canAfford, abilityTargets } from './abilities.js?v=7';
 
 // What a tile is worth to stand on and shoot from. Positive is good. The
 // weights are the ones the v24 experiment settled on; the only addition is
@@ -85,6 +86,7 @@ function objectiveMove(state, unit) {
 // One operator's whole turn: reposition if a better firing tile exists, then
 // spend the run on an ability if one is affordable and worth it, else swing.
 export function autoTurn(state, unit, abilityDefs) {
+  if (state.rules && state.rules.pass) { passTurn(state, unit); return; }
   if (objectiveMove(state, unit)) {
     if (!state.result) {
       // A free swing on the way out — but ONLY at something already in range
@@ -277,4 +279,53 @@ function shoveLandsBadly(state, unit, foe) {
   const mate = s.crash && s.crash.uid && state.units.find(u => u.uid === s.crash.uid);
   if (mate && mate.faction === unit.faction) return false;
   return !!s.crash || (s.moved > 0 && hazardCost(state, s.x, s.y) > 0);
+}
+
+
+// ── New York (v53) ─────────────────────────────────────────────────
+// The best single blow anybody could strike right now, by what it does to them,
+// minus what standing there costs. Read off the board's own previews, so it
+// can be shown as a plan before it is done (crew.js does exactly that).
+export function bestBlow(state, unit) {
+  let best = null;
+  if (unit.actedAction || needsReload(unit)) return null;
+  const foes = state.units.filter(f => f.faction === 'enemy' && f.hp > 0);
+  for (const uid of attackableTargets(state, unit)) {
+    const t = state.units.find(u => u.uid === uid);
+    for (const o of firingOptions(state, unit.uid, uid)) {
+      const ways = endings(state, unit.uid, uid, o, 2);
+      for (const w of ways.length ? ways : [{ forecast: o.forecast }]) {
+        const f = w.forecast, does = f.chance * Math.min(t.hp, f.damage * (f.shots || 1) + (f.extra || 0));
+        const worth = does + (f.lethal ? 6 * f.chance : 0) - (f.passes || 0) * 0.5 - exposure(state, o, foes) * 0.7 - placeCost(state, unit, o.x, o.y) * 1.2 - (o.steps ? 0.05 * o.steps : 0);
+        if (!best || worth > best.worth + 1e-9) best = { type: 'attack', uid: unit.uid, targetUid: uid, from: { x: o.x, y: o.y }, pass: w.dirs, worth, forecast: f };
+      }
+    }
+  }
+  return best;
+}
+const placeCost = (state, unit, x, y) => hazardCost(state, x, y) + (state.floor ? floorCost(state, unit, x, y) : 0);
+
+/** Somewhere better to be: nearer to somebody to hit, and not where the place will take them. */
+export function bestStep(state, unit) {
+  const foes = state.units.filter(f => f.faction === 'enemy' && f.hp > 0); if (unit.actedMove || !foes.length) return null;
+  const value = t => -Math.min(...foes.map(f => manhattan(t, f))) * (unit.weapon.range > 1 ? 0.5 : 1) - placeCost(state, unit, t.x, t.y) * 1.5 - exposure(state, t, foes) * 0.5;
+  let best = null, top = value(unit) + 0.01;
+  for (const t of movableTiles(state, unit).values()) { const v = value(t); if (v > top) { top = v; best = t; } }
+  return best && { type: 'move', uid: unit.uid, x: best.x, y: best.y };
+}
+export function passTurn(state, unit) {
+  const b = bestBlow(state, unit);
+  if (b) { attackFrom(state, unit.uid, b.targetUid, b.from, b.pass); if (state.result || unit.hp <= 0) return; }
+  const m = bestStep(state, unit); if (m) moveUnit(state, unit.uid, m.x, m.y);
+  if (state.result || unit.hp <= 0) return;
+  if (!b && !unit.actedAction) { const again = bestBlow(state, unit); if (again) attackFrom(state, unit.uid, again.targetUid, again.from, again.pass); else if (needsReload(unit)) reloadUnit(state, unit.uid); }
+  if (!state.result && unit.hp > 0) endUnitTurn(state, unit.uid);
+}
+/** Everybody still to go, whoever has the best blow first. */
+export function turn(state, abilityDefs) {
+  for (let i = 0; i < 8 && !state.result; i++) {
+    const left = state.units.filter(u => u.faction === 'player' && u.hp > 0 && !u.actedAction && (!u.actedMove || attackableTargets(state, u).length)); if (!left.length) break;
+    const by = left.map(u => ({ u, b: bestBlow(state, u) })).sort((a, b) => (b.b ? b.b.worth : -99) - (a.b ? a.b.worth : -99) || (a.u.uid < b.u.uid ? -1 : 1));
+    autoTurn(state, by[0].u, abilityDefs);
+  }
 }

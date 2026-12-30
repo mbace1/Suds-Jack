@@ -216,6 +216,20 @@
       "sprite": "art-src/sprites/grunt-duffy-plate.png",
       "behaviour": "holder",
       "focus": "nearest"
+    },
+    {
+      "id": "conductor",
+      "name": "The Conductor",
+      "role": "melee",
+      "weapon": "axe",
+      "hp": 44,
+      "move": 3,
+      "portrait": "art-src/sprites/heads/cleaver-head.png",
+      "sprite": "art-src/sprites/cleaver-plate.png",
+      "behaviour": "charger",
+      "focus": "nearest",
+      "grip": true,
+      "big": 1.28
     }
   ]
 }

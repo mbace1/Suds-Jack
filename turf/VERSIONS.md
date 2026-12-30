@@ -18,6 +18,109 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v62 — the board says it plainly
+
+Owner: *"The yellow dotted lines don't work, create a much more robust visual
+layer for communication."* Every dashed line and hairline on the board is gone.
+`js/signs.js` draws what replaced them, and `js/render.js` no longer draws a mark
+of its own.
+
+- **A colour means one thing.** Blue is where yours can stand, gold is what you
+  are about to do, red is what a rival is about to do, white is what the place is
+  about to do (water, low bridge, moving cover), green is the way out.
+- **Three places.** On the ground, solid tiles and a wide band along the route
+  somebody will really walk. In the air, one fat arrow for a blow or a shove.
+  Over the head, a label with a tail: the odds, the damage, KO, a rival's weapon.
+- **Labels never cover each other.** `settle` puts them down in order of how much
+  they matter and moves the later one, and keeps off other people's health bars.
+- **The picture steps back.** The city outside the floor is darkened, the floor a
+  little, the people not at all.
+- Picking somebody up brings what is aimed at them forward and lets the rest fade;
+  holding a plan fades the rest further. Nothing is hidden.
+- The menu has a key, drawn by the same code as the board.
+- No rule moved.
+
+## v61 — end of the line
+
+The last of the ten in `NEXT_TEN.md`. v52 to v61 were built together and ship
+together; each has its own entry because each is its own thing to like or cut.
+
+- **The Conductor**, the first boss, on the last train: 44 health, a head taller
+  than anybody. He cannot be put off his own train while he is above half health,
+  and every third round he pulls the brake and everybody on a roof slides.
+- Win rates with the bot, each fight cold: rooftops 100%, sewer 78%, last train
+  43%, the Conductor 48%. A whole night, with gifts, scars and keepsakes, about
+  28%. The bot does not aim or roll. No person has played it yet.
+- Fixed on the way: cover that slid left the old lines of sight behind for a
+  moment, so a warning could name the wrong tile; nunchucks threw people away
+  before their second hit; the picture's edge could show under a board.
+- Gates: `test/newyork.mjs` (23 checks, every fight, forty whole nights) and
+  `test/newyork.cjs` (a stubbed DualSense, and a finger on a phone held sideways).
+  The seven old fights read exactly what they read before.
+
+## v60 — who they are
+
+- Nine people, each with **one gift, one problem and a weapon of their own**. Pick
+  three before the night. You start with three; the rest turn up as you win.
+- **Going down leaves a scar** for the rest of the night. Going down twice puts
+  you out of it, and somebody else you know steps in.
+- After each fight you take **one keepsake** out of three, for the person it suits.
+- What somebody is holding when a fight ends, they still hold in the next.
+
+## v59 — the night is the run, and the crew can do it too
+
+- The run is four fights in New York. The seven old blocks are behind a button on
+  the title (`?run=old`).
+- **Habits know passing.** Do it by hand and you can teach it.
+
+## v58 — off a tape
+
+- Words land with the blows and get louder down a chain. Bodies spin, fall and are
+  gone over the edge.
+- An optional tape look (scanlines, colour bleed, tracking) and a tape label
+  before each fight. Both in the menu.
+- Music for the first time: a small synth band, one tune a place, made in code.
+
+## v57 — cover that does something
+
+- Stand against something and a gun has less of you: half behind low things, most
+  behind tall ones, nothing from the side. Blue shields show which.
+- **Cover that moves**: a mover shifts one step at the end of every round and shows
+  the next step. Rafts in the sewer, freight on the train.
+
+## v56 — the armoury, and the duel
+
+- Twelve new weapons beside the bat, shotgun and bottle that were here: sword,
+  machete, fire axe, crowbar, nunchucks, chain, throwing stars, throwing knives,
+  revolver, Uzi, sawn-off and crossbow. Each is good at one thing. They lie about to be picked up,
+  and you see what everybody holds.
+- **Chances, out loud.** They can slip a blow (8%) and hit back when you miss (30%).
+  The panel says both before you commit.
+- **Aim** (triangle): body, legs (slower), hands (they drop it), head (double, much
+  harder). **Roll**: two tiles past anybody instead of a blow, and very hard to hit.
+
+## v55 — the sewer
+
+- Green water that carries whoever is in it three tiles a round, off the end.
+
+## v54 — the last train
+
+- The roof of an elevated train with the city going past. **A low bridge every
+  third round**, counted down: be off the high roofs or be hit by it. Ladders.
+
+## v53 — pass him on
+
+- **Knock a rival into one of yours and they hit them on, for free, harder each
+  time.** The whole route, each hit and where they end up is drawn before you
+  commit; square changes the way they go.
+
+## v52 — rooftops
+
+- Owner: *"some turtles and streets of rage retro videos with cool look"*. The mood
+  of that, with nobody else's characters or names. 90s New York at night.
+- Heights, gaps, planks and edges. One blow leaves a rival hanging on; a second
+  hit, or a pass, sends them over. Eleven floors.
+
 ## v51 — your crew learns from you
 
 Step one of `CONCEPT.md`, in The Yard only. Owner: *"Yes, start on habits and
