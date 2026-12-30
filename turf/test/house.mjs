@@ -26,6 +26,10 @@ ok('nobody carries the same scar twice, and with every one of them they do not g
   for (const _ of SCARS) afterFight(newRun(['reed'], H.roll(h)), fallen(['reed']), [], () => 0.99);
   assert.equal(new Set(reed.scars).size, SCARS.length); assert.ok(afterFight(newRun(['reed'], H.roll(h)), fallen(['reed']), [], () => 0)[0].out);
 });
+ok('somebody met tonight who steps in and goes down keeps the scar', () => {
+  const h = H.newHouse(3), run = newRun(['reed', 'vex', 'knuckle'], H.roll(h)), id = H.meet(h); run.who[id] = H.find(h, id); run.crew[0] = id;
+  afterFight(run, fallen([id]), [], () => 0); assert.equal(H.find(h, id).scars.length, 1);
+});
 ok('three nights and they stay in; fewer than three to send and somebody knocks', () => {
   const h = H.newHouse(3), crew = ['reed', 'vex', 'knuckle'], pick = dice(4); let done; assert.equal(H.startOf(H.find(h, 'reed')), null); for (let i = 0; i < H.NIGHTS_IN_THEM; i++) ({ done } = H.nightOver(h, crew, { reed: ['cleave', 'shove'] }));
   assert.deepEqual(H.startOf(H.find(h, 'reed')).abilities, ['cleave', 'shove'], 'what they learned, they keep');
@@ -57,7 +61,7 @@ for (let q = 1; q <= HOUSES; q++) {
       const news = afterFight(run, s.units, H.free(h).map(p => p.id), pick); H.settle(h, news, id); t.lost += news.filter(v => v.out).length; t.scars += news.filter(v => v.scar).length;
       if (s.result !== 'win') break; t.fights++; if (i === RUN.length - 1) t.won++;
       C.awardXp(s); for (const u of s.units) if (u.faction === 'player') { while (u.slots > 0) { const o = C.skillOffer(s, u, A)[0]; if (!o || !C.learnSkill(s, u.uid, o, A).ok) break; } grown[u.defId] = { level: u.level, xp: u.xp, abilities: u.abilities }; }
-      H.meet(h); const o = keepsakeOffer(run, pick)[0]; if (o) (run.extras[o.who] = run.extras[o.who] || []).push(o.id);
+      const m = H.meet(h); if (m) run.who[m] = H.find(h, m); const o = keepsakeOffer(run, pick)[0]; if (o) (run.extras[o.who] = run.extras[o.who] || []).push(o.id);
     }
     H.nightOver(h, run.crew, Object.fromEntries(run.crew.filter(id => grown[id] && grown[id].abilities).map(id => [id, grown[id].abilities]))); knocked += H.fill(h, pick, skills).length;
   }

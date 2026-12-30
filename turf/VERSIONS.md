@@ -35,6 +35,9 @@ somebody out or keeps them in, triangle goes, circle goes back.
 - **Fewer than three to send, and somebody knocks**: a new name, a drawn body
   nobody at home is wearing, a gift, a problem and two skills they can use.
 - Whoever you had met before this lives in the house already.
+- Found in review before it went out: the old blocks started with a crew that
+  could not stand after a New York night, a skill picked after the last fight was
+  forgotten, and somebody met that night did not keep their scar.
 
 Measured (`node turf/test/house.mjs --houses 40`, a bot playing eight nights in a
 row). With scars that never healed, a house won 2.2 fights on its first night and

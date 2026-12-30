@@ -33,6 +33,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   await get(()=>__turf.finish('win'));await p.waitForSelector('#result:not([hidden])');for(let i=0;i<8&&await p.locator('#resultAgain').isDisabled();i++)await p.locator('#levelUps .offerBtn').first().click();}
  assert.match(await p.textContent('#resultTitle'),/END OF THE LINE/);ok('sewer, train and the Conductor each get through a round, and the night ends');
  // The house, on a pad alone: home again, walk the wall of faces, swap somebody, out.
+ assert.ok(await get(()=>{const d=JSON.parse(localStorage.getItem('turf.house'));return __turf.state().units.filter(u=>u.faction==='player'&&u.hp>0).every(u=>JSON.stringify(d.people.find(q=>q.id===u.defId).learned)===JSON.stringify(u.abilities));}),'what was picked on the last screen is kept');
  {const home=await get(()=>{const h=__turf.house();return {nights:h.nights,free:h.people.filter(q=>q.state==='home').length,behind:h.people.filter(q=>q.nights===1).length};});assert.equal(home.nights,1);assert.ok(home.free>=3&&home.behind>=1);
  await p.locator('#resultAgain').focus();await press(0);assert.ok(await p.locator('#people').isVisible());assert.match(await p.textContent('#peopleTop'),/1 night behind you/);assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('turf.house')).nights),1);
  const face=()=>p.evaluate(()=>document.activeElement.dataset.id||document.activeElement.id);assert.equal(await face(),'peopleDone');
@@ -40,7 +41,10 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  await press(15);assert.equal(await face(),first,'left and then right is where you were');
  const out=p.locator('.who.home:not(.on)').first(),swap=await out.getAttribute('data-id');await out.focus();await press(0);assert.ok(await p.locator(`.who.on[data-id="${swap}"]`).count());assert.equal(await p.locator('.who.on').count(),3);
  for(const s of ['#houseBar','#peopleList','#personCard']){const r=await p.locator(s).boundingBox();assert.ok(r.x>=0&&r.x+r.width<=p.viewportSize().width&&r.y+r.height<=p.viewportSize().height,s);}
- await press(3);await p.waitForFunction(()=>__turf.state()&&__turf.state().encounterId==='rooftops'&&document.getElementById('people').hidden);assert.ok(await p.evaluate(id=>__turf.state().units.some(u=>u.defId===id),swap));ok('home again: the house is one wide screen, walked and changed on the pad, and triangle goes out');}await c.close();}
+ await press(3);await p.waitForFunction(()=>__turf.state()&&__turf.state().encounterId==='rooftops'&&document.getElementById('people').hidden);assert.ok(await p.evaluate(id=>__turf.state().units.some(u=>u.defId===id),swap));ok('home again: the house is one wide screen, walked and changed on the pad, and triangle goes out');}
+ // The old blocks after a night out: they know nothing of the house, and the crew can stand.
+ await p.goto(url+'?run=old');await ready(p);await p.click('#titleStart');await p.waitForFunction(()=>__turf.state());assert.ok(await get(()=>__turf.state().units.filter(u=>u.faction==='player').every(u=>u.hp>0&&u.hp===u.maxHp&&u.level===1)));ok('the old blocks still start as they always did');
+ await c.close();}
  {const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2});const p=await c.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await ready(p);await p.tap('#titleStart');await p.waitForFunction(()=>__turf.state());await p.waitForTimeout(1600);
  const tap=async(x,y)=>{const a=await p.evaluate(([x,y])=>__turf.at(x,y),[x,y]);await p.touchscreen.tap(a.x,a.y-6);await p.waitForTimeout(420);};
  await tap(2,5);assert.equal(await p.evaluate(()=>__turf.state().selected),'p0');await tap(3,4);const w=await p.evaluate(()=>{const q=__turf.plan();return q&&q.ways&&q.ways.length;});assert.ok(w>1);

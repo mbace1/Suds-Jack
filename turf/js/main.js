@@ -183,6 +183,9 @@ function applyProgress(state) {
   }
 }
 function saveProgress(state) {
+  // The last fight pays out after the night has been written down (nightOver),
+  // so a skill picked on that screen has to be written down again.
+  if (state.nightOver) { for (const u of state.units) { const p = u.faction === 'player' && find(house, u.defId); if (p) p.learned = [...(u.abilities || [])]; } keep(HOUSE_KEY, house); }
   for (const u of state.units) {
     if (u.faction !== 'player') continue;
     crewProgress[u.defId] = {
@@ -610,7 +613,8 @@ function finishEncounter(result) {
     const over = result !== 'win' || seqIndex >= SEQUENCE.length - 1, place = DATA.encounters.find(e => e.id === state.encounterId).name;
     const went = [...run.crew]; let night0;
     runNews = afterFight(run, state.units, free(house).map(p => p.id), Math.random); settle(house, runNews, place);
-    if (result === 'win') { met = meet(house); if (!over) offer3 = keepsakeOffer(run, Math.random); }
+    if (result === 'win') { met = meet(house); if (met) run.who[met] = find(house, met); if (!over) offer3 = keepsakeOffer(run, Math.random); }
+    state.nightOver = over;
     if (over) night0 = nightOver(house, went, Object.fromEntries(state.units.filter(u => u.faction === 'player').map(u => [u.defId, u.abilities || []])));
     if (over) doorNews = [...night0.done.map(p => ({ done: p.id })), ...night0.mended.map(q => ({ mended: q.who, scar: q.scar })), ...fill(house, Math.random, skillsFor).map(p => ({ knock: p.id }))];
     keep(HOUSE_KEY, house);
@@ -1164,7 +1168,7 @@ bindActivation(titleStart, e => {
   if (titleStart.disabled) return;
   audio.unlock(); // a browser only allows a context to start from a gesture
   applyMute();
-  titleEl.hidden = true; $('titleArt').width = 0; night = 1; newNight();
+  titleEl.hidden = true; $('titleArt').width = 0; night = 1; if (inNewYork()) newNight(); else crewProgress = {}; // the old blocks do not know the house
   boot(Date.now());
 });
 // THE HOUSE. One wide picture: everybody on the left, the one you are on in full
