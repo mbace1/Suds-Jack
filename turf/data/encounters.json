@@ -1165,14 +1165,14 @@
           "enemy": "grunt_milo",
           "x": 5,
           "y": 6,
-          "hp": 13,
+          "hp": 9,
           "weapon": "nunchucks"
         },
         {
           "enemy": "grunt_sable",
           "x": 9,
           "y": 1,
-          "hp": 7,
+          "hp": 5,
           "weapon": "uzi"
         },
         {
@@ -1584,7 +1584,7 @@
           "enemy": "grunt_tanner",
           "x": 13,
           "y": 0,
-          "hp": 7,
+          "hp": 5,
           "weapon": "uzi"
         }
       ],
