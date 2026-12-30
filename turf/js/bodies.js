@@ -23,7 +23,7 @@ export const BODY_SHEETS = new Set([
 // The six stock fighters were one man with six weapons. They wear people who are
 // drawn, matched by what they carry. Looks only: names, stats and rules stay.
 export const STAND_INS = {
-  blade: ['otter'], niner: ['deuce'], wrench: ['rook'],
+  conductor: ['cleaver'], blade: ['otter'], niner: ['deuce'], wrench: ['rook'],
   grunt_blunt: ['grunt_duffy', 'grunt_ragged', 'knuckle'], grunt_handgun: ['grunt_track', 'denny', 'gunner'],
   grunt_shotgun: ['gunner', 'grunt_tanner', 'grunt_sable', 'denny'],
 };

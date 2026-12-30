@@ -1,5 +1,5 @@
 {
-  "_comment": "HOW A WEAPON MOVES PEOPLE (v48): a pipe shoves two tiles and a bat one; `throws` (flail) puts them down on your far side; `smashes` (hammer) takes hard cover to rubble in one crash; `chews` is how many knocks a shot spoiled by cover does to that cover. range/hp in tiles. hitChance 1 = deterministic (melee). knockback = tiles pushed along the attack line; 0 = none. Referenced by id from units.json and enemies.json \u2014 see GDD \u00a75, pipeline \u00a73. `mag` is the magazine, RANGED ONLY: firing spends a shot and reloading IS your action for the turn (MST's rhythm). A knife does not run out, and that reliability is exactly what melee trades its range for \u2014 giving every weapon a magazine would have taken the one advantage melee has.",
+  "_comment": "HOW A WEAPON MOVES PEOPLE (v48): a pipe shoves two tiles and a bat one; `throws` (flail) puts them down on your far side; `smashes` (hammer) takes hard cover to rubble in one crash; `chews` is how many knocks a shot spoiled by cover does to that cover. range/hp in tiles. hitChance 1 = deterministic (melee). knockback = tiles pushed along the attack line; 0 = none. Referenced by id from units.json and enemies.json — see GDD §5, pipeline §3. `mag` is the magazine, RANGED ONLY: firing spends a shot and reloading IS your action for the turn (MST's rhythm). A knife does not run out, and that reliability is exactly what melee trades its range for — giving every weapon a magazine would have taken the one advantage melee has.",
   "weapons": [
     {
       "id": "knife",
@@ -87,6 +87,151 @@
       "damage": 3,
       "knockback": 1,
       "hitChance": 0.9
+    },
+    {
+      "id": "sword",
+      "name": "Sword",
+      "archetype": "melee",
+      "range": 1,
+      "damage": 6,
+      "knockback": 0,
+      "hitChance": 0.85,
+      "say": "The hardest swing in the game"
+    },
+    {
+      "id": "machete",
+      "name": "Machete",
+      "archetype": "melee",
+      "range": 1,
+      "damage": 5,
+      "knockback": 0,
+      "hitChance": 0.95,
+      "say": "Sharp, and hard to miss with"
+    },
+    {
+      "id": "axe",
+      "name": "Fire axe",
+      "archetype": "melee",
+      "range": 1,
+      "damage": 7,
+      "knockback": 1,
+      "hitChance": 0.7,
+      "smashes": true,
+      "say": "Slow, heavy, breaks cover"
+    },
+    {
+      "id": "crowbar",
+      "name": "Crowbar",
+      "archetype": "melee",
+      "range": 1,
+      "damage": 3,
+      "knockback": 3,
+      "hitChance": 0.95,
+      "say": "Sends them three tiles"
+    },
+    {
+      "id": "nunchucks",
+      "name": "Nunchucks",
+      "archetype": "melee",
+      "range": 1,
+      "damage": 2,
+      "knockback": 1,
+      "hitChance": 0.9,
+      "burst": 2,
+      "say": "Two hits"
+    },
+    {
+      "id": "chain",
+      "name": "Chain",
+      "archetype": "melee",
+      "range": 2,
+      "damage": 3,
+      "knockback": 1,
+      "hitChance": 0.9,
+      "say": "Hits from two tiles off"
+    },
+    {
+      "id": "stars",
+      "name": "Throwing stars",
+      "archetype": "ranged",
+      "range": 4,
+      "damage": 2,
+      "knockback": 0,
+      "hitChance": 0.85,
+      "mag": 3,
+      "burst": 2,
+      "thrown": true,
+      "say": "Two at a time"
+    },
+    {
+      "id": "throwing-knives",
+      "name": "Throwing knives",
+      "archetype": "ranged",
+      "range": 4,
+      "damage": 4,
+      "knockback": 0,
+      "hitChance": 0.8,
+      "mag": 2,
+      "thrown": true,
+      "say": "One good one"
+    },
+    {
+      "id": "revolver",
+      "name": "Revolver",
+      "archetype": "ranged",
+      "range": 5,
+      "damage": 4,
+      "knockback": 0,
+      "hitChance": 0.75,
+      "mag": 6,
+      "say": "Six, and each one counts"
+    },
+    {
+      "id": "uzi",
+      "name": "Uzi",
+      "archetype": "ranged",
+      "range": 4,
+      "damage": 1,
+      "knockback": 0,
+      "hitChance": 0.7,
+      "mag": 3,
+      "burst": 4,
+      "chews": 2,
+      "say": "Four at a time, eats cover"
+    },
+    {
+      "id": "sawn-off",
+      "name": "Sawn-off",
+      "archetype": "ranged",
+      "range": 2,
+      "damage": 5,
+      "knockback": 3,
+      "hitChance": 0.85,
+      "mag": 2,
+      "chews": 2,
+      "say": "Close, and they go flying"
+    },
+    {
+      "id": "crossbow",
+      "name": "Crossbow",
+      "archetype": "ranged",
+      "range": 6,
+      "damage": 5,
+      "knockback": 1,
+      "hitChance": 0.8,
+      "mag": 1,
+      "say": "One bolt, a long way"
+    },
+    {
+      "id": "fists",
+      "name": "Fists",
+      "archetype": "melee",
+      "range": 1,
+      "damage": 1,
+      "knockback": 1,
+      "hitChance": 0.95,
+      "bare": true,
+      "say": "All they have left"
     }
   ]
 }

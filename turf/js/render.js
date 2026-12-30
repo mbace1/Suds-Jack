@@ -4,15 +4,15 @@
 // everything here is a one-way projection of that state onto an isometric
 // diamond grid, never fed back into it.
 import { PAL } from './palette.js?v=14';
-import { key } from './grid.js?v=8';
+import { key } from './grid.js?v=9';
 import { magOf, roundsLeft } from './ammo.js?v=3';
-import { incomingArrivals, incomingThreats } from './combat.js?v=24';
+import { incomingArrivals, incomingThreats } from './combat.js?v=25';
 import { drawStandee, footprint } from './standee.js?v=3';
 import { mstCut } from './mstcut.js?v=3';
-import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND, FINE, sheetSrc } from './bodies.js?v=2';
+import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND, FINE, sheetSrc } from './bodies.js?v=3';
 import { wreck, pop, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=3';
 import { MST_ART, MST_PROPS } from './mstart.js?v=1';
-import { blockSrc, dressing, WALL, DEPTH, RIM_BACK, RIM_FRONT } from './slab.js?v=2';
+import { blockSrc, dressing, WALL, DEPTH, RIM_BACK, RIM_FRONT, PLACES, RISE } from './slab.js?v=3';
 
 export const TILE_W = 32, TILE_H = 16, UNIT_H = 18;
 // The real on-board sprite height (drawUnitSprite) — taller than the old
@@ -185,7 +185,9 @@ function scanInkBounds(img) {
 }
 
 // The board and the block it is cut from (slab.js), in board units.
-export function computeLayout(grid) {
+export function computeLayout(grid, picture = null, z = null) {
+  const place = picture && PLACES[picture];
+  if (place) return { width: place.w, height: place.h, originX: place.ox, originY: place.oy, place, block: picture, z, cols: grid.cols, rows: grid.rows };
   const span = grid.cols + grid.rows, rim = RIM_BACK + RIM_FRONT;
   return {
     width: Math.ceil(span * (TILE_W / 2) + rim * TILE_W + SKY * 2),
@@ -198,19 +200,38 @@ export function computeLayout(grid) {
 // The block this fight stands on, once it has arrived.
 const slabFor = layout => (layout.block ? getImage(blockSrc(layout.block)) : null);
 
+// How high the ground is here, between tiles too: a body on its way from a roof
+// to a wagon comes down on the way, not at the end.
+export function heightAt(layout, gx, gy) {
+  if (!layout.z) return 0;
+  const at = (x, y) => layout.z.get(`${Math.max(0, Math.min(layout.cols - 1, x))},${Math.max(0, Math.min(layout.rows - 1, y))}`) || 0;
+  const x = Math.floor(gx), y = Math.floor(gy), u = gx - x, v = gy - y;
+  if (!u && !v) return at(x, y);
+  return (at(x, y) * (1 - u) + at(x + 1, y) * u) * (1 - v) + (at(x, y + 1) * (1 - u) + at(x + 1, y + 1) * u) * v;
+}
 export function toScreen(layout, gx, gy) {
   return {
     x: layout.originX + (gx - gy) * (TILE_W / 2),
-    y: layout.originY + (gx + gy) * (TILE_H / 2),
+    y: layout.originY + (gx + gy) * (TILE_H / 2) - (layout.z ? heightAt(layout, gx, gy) * RISE : 0),
   };
 }
 
 // Inverse of toScreen, rounded to the nearest tile — how a click becomes a
-// grid coordinate. Not clamped to the board; callers check inBounds.
+// grid coordinate. Not clamped to the board; callers check inBounds. With floors
+// at different heights a point can lie on two tiles: the one in front has it.
 export function screenToGrid(layout, px, py) {
-  const dx = px - layout.originX, dy = py - layout.originY;
-  const a = dx / (TILE_W / 2), b = dy / (TILE_H / 2);
-  return { x: Math.round((a + b) / 2), y: Math.round((b - a) / 2) };
+  const flat = h => {
+    const a = (px - layout.originX) / (TILE_W / 2), b = (py + h * RISE - layout.originY) / (TILE_H / 2);
+    return { x: Math.round((a + b) / 2), y: Math.round((b - a) / 2) };
+  };
+  if (!layout.z) return flat(0);
+  let best = null;
+  for (const h of new Set([0, ...layout.z.values()])) {
+    const t = flat(h);
+    if (t.x < 0 || t.y < 0 || t.x >= layout.cols || t.y >= layout.rows || Math.abs(heightAt(layout, t.x, t.y) - h) > 0.01) continue;
+    if (!best || t.x + t.y > best.x + best.y) best = t;
+  }
+  return best || flat(heightAt(layout, Math.max(0, flat(0).x), Math.max(0, flat(0).y)));
 }
 
 function pen(ctx) {
@@ -272,7 +293,7 @@ const HAZ = {
 // the fire beside them should be too. Still under reduced motion.
 const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const beatNow = ms => (STILL ? 0 : Math.floor(performance.now() / ms));
-const hazardList = hazards => [...(hazards || [])].map(([k, h]) => { const [x, y] = k.split(',').map(Number); return { x, y, id: h.id, seed: tileSeed(x, y) }; });
+const hazardList = hazards => [...(hazards || [])].filter(([, h]) => !h.drop).map(([k, h]) => { const [x, y] = k.split(',').map(Number); return { x, y, id: h.id, seed: tileSeed(x, y) }; });
 function drawHazards(g, layout, hazards) {
   for (const h of hazardList(hazards)) {
     const { x, y } = toScreen(layout, h.x, h.y);
@@ -532,7 +553,7 @@ export function streetOf(state) {
     streets.set(state, m = new Map());
     for (const [set, pool] of [[state.fullCover, FULL_PROPS], [state.partialCover, PARTIAL_PROPS]]) {
       const tiles = [...set].map(k => { const [x, y] = k.split(',').map(Number); return { x, y }; });
-      assignPropArt(tiles, pool).forEach((art, i) => m.set(`${tiles[i].x},${tiles[i].y}`, { ...tiles[i], art }));
+      assignPropArt(tiles, pool).map((art, i) => state.coverArt?.[`${tiles[i].x},${tiles[i].y}`] || art).forEach((art, i) => m.set(`${tiles[i].x},${tiles[i].y}`, { ...tiles[i], art }));
     }
   }
   // Something put down since: the Barricade skill, and it is a barrier. On the
@@ -541,7 +562,12 @@ export function streetOf(state) {
     const had = m.get(k);
     if (had && !had.gone) continue;
     const [x, y] = k.split(',').map(Number);
-    m.set(k, { x, y, art: 'barrier' });
+    m.set(k, { x, y, art: state.coverArt?.[k] || 'barrier' });
+  }
+  // A piece that moved on left nothing behind (combat.js moveCover).
+  if (state.movers) {
+    for (const k of state.fullCover) if (!m.has(k) || m.get(k).gone) { const [x, y] = k.split(',').map(Number); m.set(k, { x, y, art: state.coverArt?.[k] || 'crate' }); }
+    for (const [k] of m) if (!state.fullCover.has(k) && !state.partialCover.has(k) && !state.debris.has(k)) m.delete(k);
   }
   for (const [k, p] of m) p.gone = !state.fullCover.has(k) && !state.partialCover.has(k);
   return m;
@@ -620,7 +646,11 @@ function drawUnit(g, layout, unit, isSelected, anim) {
   const frame = anim ? anim.spriteFor(unit) : null;
   if (frame && frame.body) {
     const sheet = getImageEntry(sheetSrc(frame.body), true);
-    if (sheet.loaded) { drawBody(g, sheet, frame, x, feetY - (off && off.lift || 0), anim.flashFor(unit)); return drawPlate(g, unit, anim, x, feetY - SPRITE_H); }
+    if (sheet.loaded) { const wet = wading(layout, unit, off); if (wet) { g.ctx.save(); g.ctx.beginPath(); g.ctx.rect(x - 60, feetY - 90, 120, 84); g.ctx.clip(); }
+      const turn = off && off.spin ? off.spin * Math.PI * 2 * (frame.mirror ? -1 : 1) : 0;
+      if (turn) { g.ctx.save(); const my = feetY - (off.lift || 0) - SPRITE_H * 0.5; g.ctx.translate(x, my); g.ctx.rotate(turn); g.ctx.translate(-x, -my); if (off.falling) g.ctx.globalAlpha = Math.min(1, 2.4 * (1 - off.falling)); }
+      drawBody(g, sheet, frame, x, feetY - (off && off.lift || 0), anim.flashFor(unit), unit.big); if (turn) g.ctx.restore(); if (wet) { g.ctx.restore(); g.ctx.strokeStyle = 'rgba(214,255,190,.8)'; g.ctx.lineWidth = 1; g.ctx.beginPath(); g.ctx.ellipse(x, feetY - 6, 9, 3, 0, 0, Math.PI * 2); g.ctx.stroke(); }
+      return drawPlate(g, unit, anim, x, feetY - SPRITE_H); }
   }
   const src = frame && !frame.body ? frame.src : unit.sprite;
   let entry = src ? getImageEntry(src) : null;
@@ -734,6 +764,10 @@ function drawPlate(g, unit, anim, x, topY) {
   // acts — so a modifier that silently changes a hit chance and a damage
   // number cannot live in the rules only. If a unit is harder to shoot
   // because it just ran, the board has to say so, on that unit, at a glance.
+  // Holding something other than what they are drawn with.
+  if (unit.weapon && unit.drawnWith && unit.weapon.id !== unit.drawnWith) drawArm(g.ctx, unit.weapon.id, x + 17, hpY + 1, 12);
+  // Free to send somebody on, this round.
+  if (unit.rolls && !unit.passed && unit.weapon?.archetype === 'melee') { g.ctx.fillStyle = PAL.INK; g.ctx.fillRect(x - 17, hpY - 2, 6, 5); g.ctx.fillStyle = '#ffcf5a'; g.ctx.beginPath(); g.ctx.moveTo(x - 16, hpY - 1.2); g.ctx.lineTo(x - 12, hpY + 0.5); g.ctx.lineTo(x - 16, hpY + 2.2); g.ctx.fill(); }
   const mo = unit.momentum || 0;
   if (mo > 0) {
     const pipW = 2, gap = 1, total = mo * pipW + (mo - 1) * gap;
@@ -757,8 +791,8 @@ function drawPlate(g, unit, anim, x, topY) {
 }
 // One drawing of an animated fighter, set down by its feet on the board's real
 // pixels: a sprite resting between two pixels shimmers as it walks.
-function drawBody(g, sheet, frame, x, feetY, flash) {
-  const c = g.ctx, s = SPRITE_H / STAND, snap = v => Math.round(v * SUPERSAMPLE) / SUPERSAMPLE;
+function drawBody(g, sheet, frame, x, feetY, flash, big = 1) {
+  const c = g.ctx, s = SPRITE_H / STAND * big, snap = v => Math.round(v * SUPERSAMPLE) / SUPERSAMPLE;
   const sx = frame.col * CELL_W, sy = frame.row * CELL_H, top = FOOT_Y - Math.round(STAND * 0.45);
   const F = FINE, paint = () => {
     if (!frame.low) { c.drawImage(sheet.img, sx * F, sy * F, CELL_W * F, CELL_H * F, -FOOT_X * s, -FOOT_Y * s, CELL_W * s, CELL_H * s); return; }
@@ -1161,7 +1195,7 @@ function drawDrop(g, layout, drop, weaponDefs) {
     return;
   }
   const weapon = weaponDefs.find(w => w.id === drop.weaponId);
-  if (weapon) weaponGlyph(g, x, y, weapon);
+  if (weapon) drawArm(g.ctx, weapon.id, x, y - 5, 17);
 }
 
 // The keyboard/gamepad cursor (input.js) — a double-ringed reticle, visually
@@ -1189,7 +1223,13 @@ function drawCursor(g, layout, state) {
 // v50: 8 on a tablet or a desktop, so a person is 232 real pixels tall there,
 // about what they were painted at. A phone cannot show that and gets 6.
 const fine = () => (typeof screen === 'undefined' ? true : Math.min(screen.width, screen.height) * (globalThis.devicePixelRatio || 1) >= 1300 || Math.min(screen.width, screen.height) >= 700);
-export const SUPERSAMPLE = fine() ? 8 : 6;
+// A picture board is three times the size of a block, so it gets fewer to a unit.
+export let SUPERSAMPLE = fine() ? 8 : 6;
+const BLOCK_SS = SUPERSAMPLE;
+export const sampleFor = layout => (SUPERSAMPLE = layout.place ? (fine() ? 5 : 4) : BLOCK_SS);
+
+import { bridgeDue } from './floor.js?v=1';
+import { drawArm } from './arms.js?v=1';
 
 export function render(canvas, state, layout, anim = null) {
   lastRenderArgs = { canvas, state, layout, anim };
@@ -1217,6 +1257,7 @@ export function render(canvas, state, layout, anim = null) {
   drawExtraction(g, layout, state);
   drawArrivals(g, layout, state);
   drawObjectiveMark(g, layout, state);
+  if (state.floor) drawPlace(g, layout, state);
   drawHighlights(g, layout, state);
   drawAimTiles(g, layout, state);
   drawAbilityTargets(g, layout, state);
@@ -1230,13 +1271,13 @@ export function render(canvas, state, layout, anim = null) {
   const drawables = [
     ...props.filter(p => p.stage !== 'debris').map(p => ({ depth: p.x + p.y, draw: () => drawProp(g, layout, p.x, p.y, p.tall, p.art, p.stage) })),
     ...hazardDrawables(g, layout, state.hazards),
-    ...dressing(layout.block, state.grid.cols, state.grid.rows).map(d => ({ depth: -9 + d.x * 0.01, draw: () => drawProp(g, layout, d.x, d.y, true, d.art) })),
+    ...(layout.place ? [] : dressing(layout.block, state.grid.cols, state.grid.rows)).map(d => ({ depth: -9 + d.x * 0.01, draw: () => drawProp(g, layout, d.x, d.y, true, d.art) })),
     ...ghostOf(g, layout, state, plan),
     ...(state.drops || []).map(d => ({ depth: d.x + d.y, draw: () => drawDrop(g, layout, d, state.weaponDefs) })),
     // A unit at hp 0 keeps drawing for as long as its death clip is playing —
     // filtered on hp alone the corpse vanishes on the very frame the clip
     // starts, and the death animation is never seen at all.
-    ...state.units.filter(u => u.hp > 0 || (anim && (anim.isDying(u) || anim.hpFor(u) > 0))).map(u => ({
+    ...state.units.filter(u => (u.hp > 0 || (anim && (anim.isDying(u) || anim.hpFor(u) > 0))) && !(anim && anim.gone && anim.gone(u))).map(u => ({
       // The fallen lie under whoever stands on or behind their tile.
       depth: u.x + u.y - (u.hp > 0 ? 0 : 0.6),
       draw: () => drawUnit(g, layout, u, state.selected === u.uid, anim),
@@ -1247,9 +1288,14 @@ export function render(canvas, state, layout, anim = null) {
   if (plan) { ctx.save(); ctx.globalAlpha = 0.45; drawPlanPath(g, layout, state, plan); ctx.restore(); }
   if (anim) for (const f of anim.effects()) drawEffect(g, layout, f, state);
 
-  if (state.turn === 'player') {
+  // While a blow is being played out the picture is of the blow, and nothing else.
+  const playing = !!(state.floor && anim && anim.busyFor && anim.busyFor() > 0);
+  if (state.turn === 'player' && !playing) {
     drawTelegraph(g, layout, view);
-    if (plan && plan.forecast) drawShove(g, layout, plan.forecast.shove, PAL.AIM_BEST);
+    if (plan && plan.forecast) { if (plan.forecast.route) drawRoute(g, layout, state, plan.forecast); else drawShove(g, layout, plan.forecast.shove, PAL.AIM_BEST); }
+    if (plan && plan.ways && plan.ways.length > 1) drawWays(g, layout, plan);
+    if (state.floor) drawShields(g, layout, state);
+    if (state.floor) drawTurning(g, layout, plan && plan.after ? plan.after.turning || [] : state.turning || [], view);
     drawThreatBadges(g, layout, view, plan && plan.after ? plan.after.threats : incomingThreats(state));
     drawForecasts(g, layout, state);
     drawArrivalLabels(g, layout, state);
@@ -1316,6 +1362,80 @@ function drawShove(g, layout, shove, ink) {
   }
   if (hit) star(c, end.x, end.y, 7, [PAL.INK, ink, '#fffbe8']);
 }
+// ── New York: where a body goes, and what the place does ───────────
+const wading = (layout, unit, off) => layout.wet && layout.wet.has(`${Math.round(unit.x + (off ? off.gx : 0))},${Math.round(unit.y + (off ? off.gy : 0))}`) && !(off && off.lift);
+const PASS_INKS = ['#ffe9a8', '#ffb84a', '#ff7a4a', '#ff4a7a'];
+function arrow(c, a, b, ink, lift, wide = 2.4) {
+  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - lift * 2 }, ux = b.x - mid.x, uy = b.y - mid.y, l = Math.hypot(ux, uy) || 1, dx = ux / l, dy = uy / l;
+  c.lineCap = c.lineJoin = 'round';
+  for (const [col, lw] of [[PAL.INK, wide * 2.1], [ink, wide]]) {
+    c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(mid.x, mid.y, b.x, b.y); c.stroke();
+    c.beginPath(); c.moveTo(b.x - dx * 6 - dy * 4, b.y - dy * 6 + dx * 4); c.lineTo(b.x, b.y); c.lineTo(b.x - dx * 6 + dy * 4, b.y - dy * 6 - dx * 4); c.stroke();
+  }
+  c.lineCap = 'butt'; c.lineJoin = 'miter';
+  return { x: (a.x + 2 * mid.x + b.x) / 4, y: (a.y + 2 * mid.y + b.y) / 4 };
+}
+function tag(c, x, y, text, ink, back = 'rgba(7,8,11,.9)') {
+  c.font = 'bold 8px ui-rounded, sans-serif'; c.textAlign = 'center'; const w = c.measureText(text).width + 7;
+  c.fillStyle = back; c.beginPath(); c.roundRect(x - w / 2, y - 6, w, 11, 3); c.fill(); c.fillStyle = ink; c.fillText(text, x, y + 2.5);
+}
+function drawRoute(g, layout, state, f) {
+  const c = g.ctx; let last = null;
+  const at = t => { const p = toScreen(layout, t.x, t.y); return { x: p.x, y: p.y - 7 }; };
+  f.route.forEach((leg, i) => {
+    const ink = PASS_INKS[Math.min(i, 3)], next = f.route[i + 1], a = at(leg.from), b = at(next ? next.from : leg.to);
+    if (a.x === b.x && a.y === b.y) return;
+    const m = arrow(c, a, b, ink, i ? 13 : 7, 2.2 + i * 0.5); last = { ...b, to: leg.to };
+    if (i) { c.fillStyle = PAL.INK; c.beginPath(); c.arc(m.x, m.y, 6.5, 0, 7); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(m.x, m.y, 5.2, 0, 7); c.fill(); c.fillStyle = PAL.INK; c.font = 'bold 8px sans-serif'; c.textAlign = 'center'; c.fillText(String(i), m.x, m.y + 2.8); }
+  });
+  if (!last) return;
+  const hz = state.hazards.get(`${last.to.x},${last.to.y}`), crash = f.shove && f.shove.crash;
+  if (hz && hz.lethal) tag(c, last.x, last.y - 10, hz.name.toUpperCase(), '#ffcf5a');
+  else if (crash) star(c, last.x, last.y, 7, [PAL.INK, '#ff7a4a', '#fffbe8']);
+}
+// The other ways it could end: a dot on each, which is also what to tap.
+function drawWays(g, layout, plan) {
+  plan.ways.forEach((w, i) => {
+    if (i === plan.way) return; const p = toScreen(layout, w.end.x, w.end.y);
+    g.ctx.fillStyle = PAL.INK; g.ctx.beginPath(); g.ctx.arc(p.x, p.y, 5, 0, 7); g.ctx.fill(); g.ctx.fillStyle = w.forecast.lethal ? '#ff4a7a' : '#ffe9a8'; g.ctx.beginPath(); g.ctx.arc(p.x, p.y, 3.4, 0, 7); g.ctx.fill();
+  });
+}
+// Taking cover, the way it is read everywhere else: a shield on the side that is
+// covered, full behind something tall and half behind something low.
+function drawShields(g, layout, state) {
+  const u = state.units.find(q => q.uid === state.selected); if (!u || u.hp <= 0) return;
+  const at = state.plan && state.plan.ghost || u, c = g.ctx;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const k = `${at.x + dx},${at.y + dy}`, hard = state.fullCover.has(k); if (!hard && !state.partialCover.has(k)) continue;
+    const p = toScreen(layout, at.x, at.y), x = p.x + (dx - dy) * 11, y = p.y + (dx + dy) * 5.5 - 3, d = new Path2D(`M${x - 4} ${y - 5} L${x} ${y - 6.5} L${x + 4} ${y - 5} L${x + 4} ${y} Q${x + 3} ${y + 4} ${x} ${y + 5.5} Q${x - 3} ${y + 4} ${x - 4} ${y} Z`);
+    c.lineJoin = 'round'; c.strokeStyle = PAL.INK; c.lineWidth = 3; c.stroke(d); c.fillStyle = '#274a66'; c.fill(d); c.save(); c.clip(d); c.fillStyle = '#8fe3ff'; c.fillRect(x - 5, hard ? y - 8 : y - 0.5, 10, 16); c.restore();
+  }
+}
+// The water's way, the low bridge when it is due, and where moving cover goes next.
+function drawPlace(g, layout, state) {
+  const F = state.floor, c = g.ctx;
+  if (F.water) for (const k of F.water.tiles) {
+    const [x, y] = k.split(',').map(Number); if ((x + y) % 2) continue;
+    const a = toScreen(layout, x - 0.18 * F.water.dx, y - 0.18 * F.water.dy), b = toScreen(layout, x + 0.18 * F.water.dx, y + 0.18 * F.water.dy);
+    c.strokeStyle = 'rgba(230,255,210,.75)'; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(a.x - 1, a.y - 4); c.lineTo(b.x, b.y); c.lineTo(a.x - 6, a.y + 1.5); c.stroke(); c.lineCap = 'butt';
+  }
+  const due = bridgeDue(state);
+  if (due === 0) for (const [k, z] of F.z) if (z > F.bridge.above) { const [x, y] = k.split(',').map(Number), p = toScreen(layout, x, y); g.diamond(p.x, p.y, TILE_W - 3, TILE_H - 1.5, 'rgba(255,74,60,.2)', 'rgba(255,110,90,.55)', 1); }
+  for (const m of state.movers || []) {
+    const n = m.path[(m.i + 1) % m.path.length], p = toScreen(layout, n[0], n[1]);
+    c.setLineDash([3, 2.5]); g.diamond(p.x, p.y, TILE_W - 5, TILE_H - 2.5, 'rgba(255,226,150,.1)', '#ffe296', 1.4); c.setLineDash([]);
+  }
+}
+// Who will be moved when the round turns, and what it costs them.
+function drawTurning(g, layout, list, view) {
+  for (const t of list) {
+    const u = view.units.find(q => q.uid === t.uid); if (!u || u.hp <= 0) continue;
+    const a = toScreen(layout, t.from.x, t.from.y), b = toScreen(layout, t.x, t.y), ink = t.why === 'water' ? '#9dffb0' : '#ff8a6a';
+    if (a.x !== b.x || a.y !== b.y) arrow(g.ctx, { x: a.x, y: a.y - 3 }, { x: b.x, y: b.y - 3 }, ink, 3, 1.8);
+    if (u.faction === 'player' || t.killed) tag(g.ctx, b.x, b.y - 11, t.killed ? 'GONE' : t.damage ? `-${t.damage}` : 'CARRIED', t.killed ? '#ff6a5e' : ink);
+  }
+}
+
 // ── the plan ───────────────────────────────────────────────────────
 function afterPlan(state, plan) {
   if (!plan || !plan.after) return state;
@@ -1347,6 +1467,27 @@ function ghostOf(g, layout, state, plan) {
 function drawEffect(g, layout, f, state) {
   if (f.kind === 'chunks') return drawChunks(g, layout, f, state);
   const at = toScreen(layout, f.gx, f.gy), c = g.ctx;
+  if (f.kind === 'throw') {
+    const b = toScreen(layout, f.to.x, f.to.y), x = at.x + (b.x - at.x) * f.k, y = at.y + (b.y - at.y) * f.k - SPRITE_H * 0.55;
+    c.save(); c.translate(x, y); c.rotate(f.k * 14); drawArm(c, f.arm, 0, 0, f.arm === 'stars' ? 9 : 11); c.restore(); return;
+  }
+  if (f.kind === 'tracer') {
+    const b = toScreen(layout, f.to.x, f.to.y); c.strokeStyle = `rgba(255,240,190,${1 - f.k})`; c.lineWidth = 1.6; c.beginPath(); c.moveTo(at.x + (b.x - at.x) * 0.2, at.y + (b.y - at.y) * 0.2 - SPRITE_H * 0.55); c.lineTo(b.x, b.y - SPRITE_H * 0.5); c.stroke(); return;
+  }
+  if (f.kind === 'slash') {
+    c.save(); c.translate(at.x, at.y - SPRITE_H * 0.5); c.scale(f.dir, 1); c.rotate(-0.5); c.globalAlpha = 1 - f.k * f.k;
+    for (const [ink, w] of [[PAL.INK, 6], ['#fffbe8', 3.6]]) { c.strokeStyle = ink; c.lineWidth = w * (1 - f.k * 0.7); c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, 13 + f.k * 3, -1.9, -1.9 + 2.9 * Math.min(1, f.k * 2.4)); c.stroke(); }
+    c.restore(); return;
+  }
+  if (f.kind === 'gate') {
+    const img = getImage(blockSrc(layout.place.gate)); if (!img) return;
+    const p = toScreen({ ...layout, z: null }, 24 - f.k * 32, 1); c.drawImage(img, p.x - 100, p.y - 1.7 * RISE - 100, 200, 200); return;
+  }
+  if (f.kind === 'word') {
+    const s = f.k < 0.18 ? 0.5 + f.k / 0.18 * 0.7 : 1.2 - Math.min(1, (f.k - 0.18) / 0.2) * 0.2;
+    c.save(); c.translate(at.x, at.y - SPRITE_H - 16 - f.k * 8); c.rotate(-0.09); c.scale(s * (f.small ? 0.8 : 1), s * (f.small ? 0.8 : 1)); c.globalAlpha = f.k > 0.75 ? (1 - f.k) * 4 : 1; c.font = '900 13px ui-rounded, "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round';
+    c.strokeStyle = PAL.INK; c.lineWidth = 5; c.strokeText(f.text, 0, 0); c.fillStyle = f.ink || '#ffcf5a'; c.fillText(f.text, 0, 0); c.restore(); return;
+  }
   if (f.kind === 'dust') {
     c.fillStyle = `rgba(150,142,132,${0.5 * (1 - f.k)})`;
     for (const [dx, dy, r] of [[-5, 0, 2.2], [4, 1, 2.6], [-1, -1, 1.8], [7, -1, 1.6], [-8, 1, 1.5]]) {

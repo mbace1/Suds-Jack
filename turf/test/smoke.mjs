@@ -28,7 +28,7 @@ import { SPRITE_H, TILE_W, computeLayout, toScreen, FULL_PROPS, PARTIAL_PROPS, P
 import { incomingThreats, previewAbility } from '../js/combat.js';
 import { shovePath } from '../js/grid.js';
 import { wreck, STAGES } from '../js/street.js';
-import { dressing, blockSrc } from '../js/slab.js';
+import { dressing, blockSrc, PLACES } from '../js/slab.js';
 import { FINE, CELL_W, CELL_H, STAND, NAMES as BODY_NAMES, BODY_SHEETS, STAND_INS, castBodies, sheetSrc } from '../js/bodies.js';
 import { postureFor, nearestFoe, facingFor, createAnimator } from '../js/anim.js';
 import { createPlaylog, summarise, reportLines, reportText } from '../js/playlog.js';
@@ -1210,10 +1210,16 @@ check('the enemy brain never targets an objective', () => {
 // A render from the board's own camera (tools/city/build.py), which writes down
 // the frame it used. If the layout or a grid moves and nobody renders again, the
 // paving slides out from under the tiles; that is what this holds.
-const webpSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); assert.equal(b.toString('latin1', 8, 16), 'WEBPVP8X', f); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1]; };
+const webpSize = f => { const b = fs.readFileSync(path.join(ROOT, f)); if (b.toString('latin1', 8, 16) === 'WEBPVP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; assert.equal(b.toString('latin1', 8, 16), 'WEBPVP8X', f); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1]; };
 check('every fight has a street of its own, rendered for exactly this grid', () => {
-  const book = readJson('../art-src/backgrounds/city/city.json'), seen = new Set();
-  for (const enc of ENCOUNTERS) {
+  const book = readJson('../art-src/backgrounds/city/city.json'), seen = new Set(), blocks = ENCOUNTERS.filter(e => !e.picture);
+  // New York's are places, not blocks: one picture may hold two fights (nyc.py).
+  for (const enc of ENCOUNTERS.filter(e => e.picture)) {
+    const P = PLACES[enc.picture], [w, h] = webpSize(blockSrc(enc.picture)); assert.ok(P, enc.id);
+    assert.deepEqual([w / P.w, h / P.h], [4, 4], enc.picture);
+    if (P.back) { assert.equal(webpSize(blockSrc(P.back))[0] % 1, 0); assert.ok(webpSize(blockSrc(P.gate))[0] >= 800); }
+  }
+  for (const enc of blocks) {
     const { cols, rows } = enc.grid, L = computeLayout({ cols, rows });
     assert.deepEqual(book[enc.id], { cols, rows, w: L.width, h: L.height, ox: L.originX, oy: L.originY }, `${enc.id}: render it again (tools/city/build.py)`);
     const [w, h] = webpSize(blockSrc(enc.id));
@@ -1221,7 +1227,7 @@ check('every fight has a street of its own, rendered for exactly this grid', () 
     assert.ok(w / L.width >= 6, `${enc.id} is only ${w / L.width} pixels to the unit: soft on a tablet`);
     seen.add(fs.statSync(path.join(ROOT, blockSrc(enc.id))).size);
   }
-  assert.equal(seen.size, ENCOUNTERS.length, 'two fights share one street');
+  assert.equal(seen.size, blocks.length, 'two fights share one street');
 });
 // Owner, on v49: "characters are not sharp and not good looking". They were
 // drawn 276 pixels tall and shipped at 58.
@@ -1240,7 +1246,7 @@ check('nobody in a fight looks like somebody else in it', () => {
   for (const pool of Object.values(STAND_INS)) for (const b of pool) assert.ok(BODY_SHEETS.has(b) && fs.existsSync(path.join(ROOT, `art-src/sprites/heads/${b.replace('_', '-')}-head.png`)), b);
 });
 check('nothing dressing the block stands on a tile of the fight', () => {
-  for (const enc of ENCOUNTERS) for (const d of dressing(enc.id, enc.grid.cols, enc.grid.rows))
+  for (const enc of ENCOUNTERS.filter(e => !e.picture)) for (const d of dressing(enc.id, enc.grid.cols, enc.grid.rows))
     assert.ok(d.x < 0 || d.y < 0 || d.x >= enc.grid.cols || d.y >= enc.grid.rows, `${enc.id}: ${d.art} stands on ${d.x},${d.y}`);
 });
 
@@ -1383,6 +1389,9 @@ check('a preview IS the commit: the committed log equals one previewed branch, t
         const branch = !own ? preview.branches[0]
           : preview.branches.find(b => b.branch === (own.hit ? 'hit' : 'miss'));
         assert.ok(branch, `${enc.id}/${seed}: no previewed branch matches the roll`);
+        // A New York miss has odds of its own inside it (slipped, hit back), which
+        // the strip quotes as percentages: the forecast must match, not one outcome.
+        if (own && !own.hit && own.forecast.dodge != null) { assert.deepEqual(own.forecast, branch.effects.find(e => e.type === 'attack').forecast); continue; }
         assert.equal(committed.map(strip).join('\n'), branch.effects.map(strip).join('\n'),
           `${enc.id}/${seed}: ${unit.name}'s commit wrote effects the preview did not show`);
         // And the board AFTER: the rivals' replies to this move were shown too.
@@ -1550,7 +1559,11 @@ check('the badge is read off the rivals\' own previews, never off a second compu
       assert.equal(t.lethal, t.total >= target.hp, `${enc.id}: lethal is the total against hp`);
       let sum = 0;
       for (const src of t.sources) {
-        const strike = state.telegraph.get(src.uid).preview.find(e => e.type === 'attack' && e.targetUid === uid);
+        if (src.uid == null) { assert.ok(state.turning.some(c => c.uid === uid && c.damage === src.damage)); sum += src.damage; continue; }
+        const said = state.telegraph.get(src.uid).preview, strike = said.find(e => e.type === 'attack' && e.targetUid === uid);
+        if (state.rules && state.rules.duel) {   // several blows, and whoever they are knocked into
+          assert.equal(src.damage, said.filter(e => (e.type === 'attack' && e.targetUid === uid) || (['slam', 'hazard'].includes(e.type) && e.uid === uid)).reduce((n, e) => n + e.damage, 0)); sum += src.damage; continue;
+        }
         assert.ok(strike, `${enc.id}: ${src.uid} warns of a strike its own preview does not contain`);
         // The blow plus whatever the shove slams them into (v48).
         const whole = strike.damage + (strike.forecast.extra || 0);
@@ -2591,10 +2604,12 @@ for (const enc of ENCOUNTERS) playthrough(enc, 42);
 
 // v47: the first fight is the one everybody sees, so it is the one where
 // everybody has their own drawings.
-check('the run opens on The Yard, and everybody in it is drawn', () => {
+check('the old blocks open on The Yard, the night is New York, and every fight is in one of them', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/main.js'), 'utf8');
-  const order = [...src.match(/const SEQUENCE = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
-  assert.deepEqual([...order].sort(), ENCOUNTERS.map(e => e.id).sort(), 'every fight is in the run, once');
+  const list = name => [...src.match(new RegExp(`const ${name} = \\[([^\\]]+)\\]`))[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
+  const order = list('OLD_BLOCKS'), tonight = list('NIGHT_RUN');
+  assert.deepEqual([...tonight].sort(), ENCOUNTERS.filter(e => e.rules === 'new-york').map(e => e.id).sort());
+  assert.deepEqual([...order, ...tonight].sort(), ENCOUNTERS.map(e => e.id).sort(), 'every fight is in the run, once');
   assert.equal(order[0], 'the-yard');
   const yard = ENCOUNTERS.find(e => e.id === 'the-yard');
   const people = [...yard.playerSpawns.map(p => p.unit), ...yard.enemySpawns.map(p => p.enemy)];

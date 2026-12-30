@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const c=await b.newContext({viewport:{width:1194,height:834},hasTouch:true}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(()=>{window.P={connected:false,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:18},()=>({pressed:false,value:0}))};Object.defineProperty(navigator,'getGamepads',{value:()=>[P]});});
  const get=(fn,a)=>p.evaluate(fn,a),until=(fn,a)=>p.waitForFunction(fn,a,{timeout:20000});
- const url=(process.env.TURF_BASE_URL||'http://127.0.0.1:8767')+'/turf/',mode=()=>get(()=>__turf.crew.mode());
+ const url=(process.env.TURF_BASE_URL||'http://127.0.0.1:8767')+'/turf/?run=old',mode=()=>get(()=>__turf.crew.mode());
  const start=async()=>{await p.goto(url);await p.locator('#titleStart:not([disabled])').waitFor();assert.equal(await p.locator('#titleNight').isVisible(),(await get(()=>JSON.parse(localStorage.getItem('turf.night')||'1')))>1);await p.tap('#titleStart');await until(()=>__turf.state());};
  await start();assert.equal(await mode(),'play','you play until you say otherwise');
  // Watch: a plan first, with nothing done; then it is done.

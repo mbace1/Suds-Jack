@@ -20,7 +20,11 @@
 // Cleave", and a board carrying six such promises at once is not full
 // information, it is a wall of text. Same reasoning as the sync cut in v24:
 // symmetric on paper, unreadable in play.
-import { manhattan, hasLOS, inBounds, unitAt, key } from './grid.js?v=8';
+import { manhattan, hasLOS, inBounds, unitAt, key, climbs } from './grid.js?v=9';
+
+// Everybody can roll where the rules have it (rules.js `duel`). It is not a skill
+// to pick up, so it lives here and not with them in abilities.json.
+export const ROLL = Object.freeze({ id: 'roll', name: 'Roll', cost: 0, shape: 'empty-tile', range: 2, line: 'dodge', blurb: 'Instead of a blow: two tiles, past anybody, and hard to hit until your next turn.' });
 
 export function abilitiesFor(unit, defs) {
   if (!unit || !defs) return [];
@@ -33,7 +37,7 @@ export function abilitiesFor(unit, defs) {
   // crosses two lines. v25-v28 keyed this on `role` — three fixed archetypes,
   // exactly what §5.1 rejects — and every melee operator had the identical
   // pair as a result.
-  if (unit.abilities) return unit.abilities.map(id => findAbility(defs, id)).filter(Boolean);
+  if (unit.abilities) return [...unit.abilities, ...(unit.rolls ? ['roll'] : [])].map(id => findAbility(defs, id)).filter(Boolean);
   return [];
 }
 
@@ -115,6 +119,7 @@ export function abilityTargets(state, unit, ability) {
           if (unitAt(state, x, y)) continue;
           if (state.fullCover.has(key(x, y)) || state.partialCover.has(key(x, y))) continue;
           if (state.hazards && state.hazards.has(key(x, y))) continue;
+          if (!climbs(state, unit, { x, y })) continue;
           out.push({ x, y });
         }
       }
@@ -134,5 +139,6 @@ export function abilityTargets(state, unit, ability) {
 }
 
 export function findAbility(defs, id) {
+  if (id === 'roll') return ROLL;
   return (defs || []).find(a => a.id === id) || null;
 }

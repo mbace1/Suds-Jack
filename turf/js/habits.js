@@ -8,15 +8,16 @@
 // order: the first one that applies is what they do. With an empty notebook
 // they walk at the nearest rival and swing, which is what balance.mjs's bot does.
 import {
-  getUnit, firingOptions, movableTiles, previewAbility, previewCommand, incomingThreats,
-} from './combat.js?v=24';
-import { abilitiesFor, abilityTargets, canAfford, findAbility } from './abilities.js?v=6';
+  getUnit, firingOptions, endings, movableTiles, previewAbility, previewCommand, incomingThreats,
+} from './combat.js?v=25';
+import { abilitiesFor, abilityTargets, canAfford, findAbility } from './abilities.js?v=7';
 import { needsReload } from './ammo.js?v=3';
-import { manhattan, key } from './grid.js?v=8';
+import { manhattan, key } from './grid.js?v=9';
 
 export const MAX_HABITS = 3;
 // `rare` is how much one sighting is worth when picking which to offer.
 export const HABITS = [
+  { id: 'pass', rare: 4, text: 'When somebody can send them on, knock them that way.', saw: 'knock somebody to a friend who sent them on', why: 'sending them over' },
   { id: 'shove', rare: 3, text: 'When a shove would hurt, shove them into it.', saw: 'shove somebody into something that hurt', why: 'shoving them into it' },
   { id: 'guard', rare: 3, text: 'When a friend is about to go down, stop whoever would do it.', saw: 'go for whoever was about to put a friend down', why: 'saving a friend' },
   { id: 'hurt', rare: 2.5, text: 'When about to go down, get out of it.', saw: 'pull somebody out before they went down', why: 'getting out alive' },
@@ -59,6 +60,8 @@ function blows(state, u, defs, still) {
     // Walking over a dropped weapon changes what is in their hand.
     if ((o.x !== u.x || o.y !== u.y) && state.drops.some(d => d.x === o.x && d.y === o.y)) continue;
     if (onFire(state, o.x, o.y) && (o.x !== u.x || o.y !== u.y)) continue;
+    // Every way a friend could send them on from here (New York only).
+    if (state.rules && state.rules.pass) for (const w of endings(state, u.uid, foe.uid, o, 3)) if (w.forecast.passes) out.push({ foe, f: w.forecast, score: o.score, cmd: { type: 'attack', uid: u.uid, targetUid: foe.uid, from: { x: o.x, y: o.y }, pass: w.dirs } });
     out.push({ foe, f: o.forecast, score: o.score, cmd: { type: 'attack', uid: u.uid, targetUid: foe.uid, from: { x: o.x, y: o.y } } });
   }
   for (const a of abilitiesFor(u, defs)) {
@@ -91,6 +94,7 @@ const step = (u, t) => (t && !t.stay && !(t.x === u.x && t.y === u.y) ? { type: 
 
 const lethalFriends = (state, u) => [...incomingThreats(state)].filter(([uid, t]) => t.lethal && uid !== u.uid);
 const RULES = {
+  pass: (s, u, list) => { const b = hardest(list.filter(q => q.f.passes > 0)); return b && b.cmd; },
   shove: (s, u, list) => { const b = hardest(list.filter(q => q.f.extra > 0)); return b && b.cmd; },
   finish: (s, u, list) => { const b = least(list.filter(q => q.f.lethal), q => -q.f.chance * 10 - q.score); return b && b.cmd; },
   run: (s, u, list) => { const b = least(list.filter(q => q.f.bonus > 0 && !q.skill), q => manhattan(u, q.foe) - q.score * 0.1 - (q.f.lethal ? 5 : 0)); return b && b.cmd; },
@@ -162,7 +166,7 @@ export function spot(state, cmd, defs) {
     const after = previewCommand(state, forEngine(state, cmd, defs)).branches[0];
     const blow = after.effects.find(e => e.type === 'attack' && e.attackerUid === u.uid && e.targetUid === foe.uid);
     if (!blow) return out;
-    if (blow.forecast.extra > 0) out.push('shove');
+    if (blow.forecast.passes) out.push('pass'); else if (blow.forecast.extra > 0) out.push('shove');
     if (blow.forecast.lethal) out.push('finish');
     if (blow.forecast.bonus > 0) out.push('run');
     if (incomingThreats(state).get(u.uid)?.lethal && !after.threats.get(u.uid)?.lethal) out.push('hurt');

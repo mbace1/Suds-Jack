@@ -1130,6 +1130,17 @@ when the answer to a plan would come from outside the picture; an impact pushes 
 body that was hit. `battlepad.js` reads the DualSense for the fight and ignores everything
 until the press that closed a menu is let go; menus stay on `hub/pad.js`. Death that lasts
 and scars are decided and NOT built (step two).
+**90s NEW YORK IS THE RUN (v52-v61, `turf/NEXT_TEN.md`)**, four fights; the seven old
+blocks are at `?run=old`. An encounter opts in with `rules: 'new-york'` (`js/rules.js`);
+without it nothing below exists, and `balance.mjs` must read the same. **Pass him on**:
+`passRoutes` (grid.js) is the one answer to where a body can be sent, and the plan, the
+drawn route and the resolver all use it. Places are Blender pictures (`tools/city/nyc.py`,
+`pack.py`) framed by `PLACES` in `js/slab.js`; heights are `state.floor`. `js/floor.js` is
+what a place does when a round turns (water, low bridge, brake, moving cover). Odds
+(dodge, counter, aimed hits) are quoted before a blow, never hidden. `js/people.js` is the
+crew: gift, problem, scars, keepsakes. **Sight is cached per `fullCover` Set**: replace the
+Set when cover moves, never edit it. Run `python3 tools/tokens.py` before a commit.
+Mood only: no characters or names from anybody's cartoon, film or game.
 **THEY LEARN FROM YOU (v51, `turf/CONCEPT.md`), in The Yard only.** `js/habits.js` is
 pure: `decide` names one command for one person off the board's own previews, `spot`
 recognises the same habit in a hand-given plan. `js/crew.js` runs Play / Call / Watch and

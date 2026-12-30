@@ -5,7 +5,7 @@
 // either. All game logic below works in plain (x,y) grid space; the iso
 // *look* is a render-time projection only (render.js), never fed back in.
 
-import { TURF, crossesEdge, supercoverTiles, edgeProtects } from './rules.js?v=2';
+import { TURF, crossesEdge, supercoverTiles, edgeProtects } from './rules.js?v=3';
 
 export const key = (x, y) => `${x},${y}`;
 
@@ -20,7 +20,7 @@ export const manhattan = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
 export function unitAt(state, x, y, exclude) {
   for (const u of state.units) {
     if (u.hp <= 0) continue;
-    if (u === exclude) continue;
+    if (u === exclude || (exclude && exclude.uid != null && u.uid === exclude.uid)) continue;
     if (u.x === x && u.y === y) return u;
   }
   return null;
@@ -54,6 +54,7 @@ export function moveRange(state, unit) {
         if (seen.has(k)) continue;
         if (fullCover.has(k)) continue;
         if (unitAt(state, nx, ny, unit)) continue;
+        if (state.floor && (state.hazards.get(k)?.drop || !climbs(state, { x, y }, { x: nx, y: ny }))) continue;
         // A low wall on one edge (rules.js 'edge' cover) is walked AROUND:
         // the step across that edge is refused, the tile itself is not.
         if (state.partialEdges && crossesEdge(state.partialEdges, { x, y }, { x: nx, y: ny })) continue;
@@ -136,8 +137,18 @@ export const getLOSMode = () => losMode;
 
 // Full cover blocks a shot outright (and melee can never reach through it,
 // since it also blocks movement). Adjacent tiles always see each other.
+// ── floors at different heights (v52) ──────────────────────────────
+// `state.floor` exists only on a board that has them. A step taller than CLIMB
+// is a wall: nobody walks it or reaches across it, except on a ladder.
+export const CLIMB = 1.2;
+export const floorAt = (state, x, y) => (state.floor && state.floor.z.get(key(x, y))) || 0;
+export function climbs(state, a, b) {
+  if (!state.floor || Math.abs(floorAt(state, a.x, a.y) - floorAt(state, b.x, b.y)) <= CLIMB) return true;
+  return state.floor.ladders.has(`${key(a.x, a.y)}|${key(b.x, b.y)}`);
+}
+
 export function hasLOS(state, a, b) {
-  if (manhattan(a, b) <= 1) return true;
+  if (manhattan(a, b) <= 1) return climbs(state, a, b);
   if (state.rules && state.rules.sight === 'supercover') return supercoverLOS(state, a, b);
   switch (losMode) {
     case 'line': return lineLOS(state, a, b);
@@ -255,6 +266,21 @@ export function coverSoftens(state, a, b) {
   return false;
 }
 
+// Taking cover (v57): standing against something with its other side toward
+// whoever is shooting. Worth more behind something tall. 0, 'low' or 'hard'.
+export function hugs(state, from, at) {
+  let best = 0;
+  for (const [dx, dy] of N4) {
+    if (dx * (from.x - at.x) + dy * (from.y - at.y) <= 0) continue;
+    // Side on, it covers nobody.
+    if (Math.abs(dx ? from.y - at.y : from.x - at.x) > Math.abs(dx ? from.x - at.x : from.y - at.y)) continue;
+    const k = key(at.x + dx, at.y + dy);
+    if (state.fullCover.has(k)) return 'hard';
+    if (state.partialCover.has(k)) best = 'low';
+  }
+  return best || (state.partialCover.has(key(at.x, at.y)) ? 'low' : 0);
+}
+
 export function inRange(state, weapon, a, b) {
   return manhattan(a, b) <= weapon.range;
 }
@@ -296,10 +322,10 @@ export function firingTiles(state, unit, target) {
 export function firingTileScore(state, unit, target, tile) {
   let score = 0;
   // Which side you stand on decides where a shove sends them (v48).
-  if (unit.weapon.knockback && unit.weapon.damage < target.hp) score += shoveWorth(state, unit, target, tile);
+  if ((unit.weapon.knockback || passes(state, unit)) && unit.weapon.damage < target.hp) score += shoveWorth(state, unit, target, tile);
   // Cover against the unit you are shooting at is worth the most: it is the
   // one term that changes what happens to you on THEIR turn.
-  if (coverSoftens(state, target, tile)) score += 6;
+  if (state.rules && state.rules.duel ? hugs(state, target, tile) : coverSoftens(state, target, tile)) score += 6;
   // Every other gun that bears on the tile costs, softened if something is
   // between them and it.
   for (const f of state.units) {
@@ -329,10 +355,11 @@ export function firingTileScore(state, unit, target, tile) {
 //   body - somebody else. Both are hurt, neither tile changes hands.
 // A lethal hazard catches whatever is shoved across it. A weapon that `throws`
 // puts them on the attacker's far side instead, if there is a tile to land on.
-export function shovePath(state, from, target, tiles, { throws = false } = {}) {
-  const ax = target.x - from.x, ay = target.y - from.y;
+export function shovePath(state, from, target, tiles, { throws = false, dir = null, over = false } = {}) {
+  const ax = dir ? 0 : target.x - from.x, ay = dir ? 0 : target.y - from.y;
   let dx = 0, dy = 0;
-  if (Math.abs(ax) >= Math.abs(ay)) dx = Math.sign(ax) || 1;
+  if (dir) [dx, dy] = dir;
+  else if (Math.abs(ax) >= Math.abs(ay)) dx = Math.sign(ax) || 1;
   else dy = Math.sign(ay) || 1;
   const breaks = (state.rules || TURF).breaks, at = { x: target.x, y: target.y };
   // `from` is where the attacker WILL stand, which a caller scoring a tile may
@@ -342,10 +369,20 @@ export function shovePath(state, from, target, tiles, { throws = false } = {}) {
     const to = { x: from.x - dx, y: from.y - dy }, low = state.partialCover.has(key(to.x, to.y));
     return { dx: -dx, dy: -dy, moved: 2, thrown: true, ...to, crash: low ? { into: 'low', ...to } : null };
   }
-  let moved = 0, crash = null;
+  let moved = 0, crash = null, fell = 0;
+  if (over && state.units.some(u => u.uid === target.uid && u.grip && u.hp > u.maxHp / 2)) over = false;   // too big to put over until he is hurt
   for (let i = 0; i < tiles && !crash; i++) {
-    const x = at.x + dx, y = at.y + dy;
+    const x = at.x + dx, y = at.y + dy, air = state.floor && state.hazards.get(key(x, y))?.drop;
+    // One blow is not enough to put anybody over: they catch the edge. A body
+    // that has been passed is going too fast to.
+    if (air && !over) { crash = { into: 'edge', x, y }; break; }
+    if (air) { at.x = x; at.y = y; moved++; break; }
     if (!inBounds(state.grid, x, y)) break;
+    if (state.floor) {
+      const rise = floorAt(state, x, y) - floorAt(state, at.x, at.y);
+      if (rise > CLIMB) { crash = { into: 'wall', x, y }; break; }
+      if (rise < -CLIMB && !unitAt(state, x, y, target) && !state.fullCover.has(key(x, y))) fell++;
+    }
     if (state.fullCover.has(key(x, y))) { crash = { into: 'hard', x, y }; break; }
     const other = unitAt(state, x, y, target);
     if (other) { crash = { into: 'body', x, y, uid: other.uid }; break; }
@@ -353,10 +390,11 @@ export function shovePath(state, from, target, tiles, { throws = false } = {}) {
     if (breaks && state.partialCover.has(key(x, y))) crash = { into: 'low', x, y };
     if (state.hazards && state.hazards.get(key(x, y))?.lethal) break;
   }
-  return { dx, dy, moved, ...at, crash: breaks ? crash : null };
+  return { dx, dy, moved, ...at, crash: breaks ? crash : null, ...(fell ? { fell } : {}) };
 }
 
 function shoveWorth(state, unit, target, tile) {
+  if (passes(state, unit)) return (passRoutes(state, unit, tile, target)[0] || { worth: 0 }).worth;
   const s = shovePath(state, tile, target, unit.weapon.knockback, { throws: unit.weapon.throws });
   const h = s.moved && state.hazards && state.hazards.get(key(s.x, s.y));
   let worth = h ? (h.lethal ? 9 : (h.onEnter || 0) * 1.5) : 0;
@@ -365,6 +403,76 @@ function shoveWorth(state, unit, target, tile) {
     worth += hit && hit.faction === unit.faction ? -6 : hit ? 4 : 3;
   }
   return worth;
+}
+
+// ── PASS HIM ON (v53) ──────────────────────────────────────────────
+// A shoved rival who reaches one of yours is not in the way: they are hit on,
+// free, in whichever direction is wanted. Everybody can do it once a round.
+export const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+export const FALL_DAMAGE = 2, EDGE_DAMAGE = 2;
+export const passes = (state, unit) => !!(state.rules && state.rules.pass && unit.faction === 'player' && unit.weapon && (unit.weapon.archetype === 'melee' || unit.weapon.knockback > 0));
+/** Whoever sends them on next: the one they ran into, or, where they came to
+ *  rest on open floor, one of yours standing beside them. `at` is where the next
+ *  flight starts. `last` is whoever just hit them. */
+export function catches(state, unit, path, last) {
+  if (!state.rules || !state.rules.pass || unit.faction !== 'player' || !path) return null;
+  const can = u => u && u.hp > 0 && u.faction === unit.faction && !u.passed && u.uid !== last;
+  if (path.crash) {
+    const u = path.crash.into === 'body' && state.units.find(q => q.uid === path.crash.uid);
+    return can(u) ? { mate: u, at: { x: u.x, y: u.y } } : null;
+  }
+  const hz = state.hazards.get(key(path.x, path.y));
+  if (!path.moved || (hz && hz.lethal)) return null;
+  const u = state.units.filter(q => can(q) && manhattan(q, path) === 1 && climbs(state, q, path)).sort((p, q) => (p.uid < q.uid ? -1 : 1))[0];
+  return u ? { mate: u, at: { x: path.x, y: path.y } } : null;
+}
+
+/** Every way this blow could go from `tile`, best first. Pure geometry: the
+ *  resolver does the same steps, and test/newyork.mjs holds the two together.
+ *  @returns [{ dirs, legs:[{by,from,to,damage}], damage, lethal, end, worth }] */
+export function passRoutes(state, unit, tile, target, { tiles, blow } = {}) {
+  const P = state.rules.pass, out = [];
+  const st = { ...state, units: state.units.filter(u => u.uid !== target.uid).map(u => (u.uid === unit.uid ? { ...u, x: tile.x, y: tile.y } : u)) };
+  const first = blow == null ? unit.weapon.damage : blow;
+  const step = (path, from, hp, n, used, dirs, legs, dealt) => {
+    const to = { x: path.x, y: path.y }, at = [...legs, { by: legs.length ? dirs.at(-1).by : unit.uid, from, to, thrown: !!path.thrown }];
+    const c = catches(used.length ? { ...st, units: st.units.map(u => (used.includes(u.uid) ? { ...u, passed: true } : u)) } : st, unit, path, used.at(-1) || unit.uid), mate = c && c.mate;
+    if (mate && n < P.damage.length && hp > 0) {
+      const hit = Math.min(hp, P.damage[n] + (mate.sends || 0)), gone = hp - hit <= 0; let any = gone;
+      for (const dir of DIRS) {
+        const next = shovePath(st, null, { uid: target.uid, ...c.at }, P.send, { dir, over: true });
+        if (!next.moved) continue;
+        const d = [...dirs, { by: mate.uid, dir }];
+        if (gone) { out.push(close({ dirs: d, legs: at, dealt: dealt + hit, killed: true, end: to, n: n + 1, path: null })); break; }
+        any = true; step(next, c.at, hp - hit, n + 1, [...used, mate.uid], d, at, dealt + hit);
+      }
+      if (any) return;
+    }
+    out.push(close({ dirs, legs: at, dealt, hp, end: to, n, path }));
+  };
+  const close = r => {
+    const path = r.path; let extra = 0, worth = 0, over = false;
+    if (path) {
+      if (path.fell) extra += FALL_DAMAGE * path.fell;
+      const hz = path.moved && st.hazards.get(key(path.x, path.y));
+      if (hz) { over = !!hz.lethal; extra += hz.lethal ? r.hp : hz.onEnter || 0; }
+      if (path.crash) {
+        extra += path.crash.into === 'edge' ? EDGE_DAMAGE : 1;
+        const hit = path.crash.uid && st.units.find(u => u.uid === path.crash.uid);
+        worth += hit ? (hit.faction === unit.faction ? -5 : 3) : 0.5;
+      }
+      const w = st.floor && st.floor.water;
+      if (w && !over && w.tiles.has(key(path.x, path.y))) worth += 1.5;
+    }
+    const damage = r.dealt + Math.min(r.hp || 0, extra), lethal = r.killed || damage >= target.hp - first;
+    worth += damage + (lethal ? 14 : 0) - r.n * 0.6;
+    return { dirs: r.dirs.map(d => d.dir), by: r.dirs.map(d => d.by), legs: r.legs, damage, lethal, over, end: r.end, crash: path && path.crash, worth };
+  };
+  const hp = target.hp - first;
+  if (hp <= 0) return [];
+  const go = shovePath(st, tile, target, tiles || Math.max(P.shove, unit.weapon.knockback || 0), {});
+  step(go, { x: target.x, y: target.y }, hp, 0, [], [], [], 0);
+  return out.sort((a, b) => b.worth - a.worth || JSON.stringify(a.dirs).localeCompare(JSON.stringify(b.dirs)));
 }
 
 // The tile a one-tap attack uses: the BEST one, not the nearest. Ties break

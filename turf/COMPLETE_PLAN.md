@@ -1,5 +1,8 @@
 # TURF: the plan to a complete game
 
+> **NEWEST, 2026-12-30: `NEXT_TEN.md`** (90s New York, v52 to v61). It takes over
+> the order of the steps below; a full night (step two) is built without its map.
+
 > **Waiting for the owner:** `CONCEPT.md` (2026-12-29) proposes habits, auto
 > battle, cities and old crews as bosses, and a new order for the steps below.
 

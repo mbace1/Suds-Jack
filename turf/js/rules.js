@@ -54,7 +54,18 @@ export const PIRITORI_C11 = Object.freeze({
   plans: 'frozen',        // shown once per round; breaking a plan cancels it, never re-aims it
 });
 
-export const PROFILES = Object.freeze({ turf: TURF, 'piritori-c11': PIRITORI_C11 });
+// New York (v52): TURF's own rules, plus two. Floors have heights and edges to
+// go over (an encounter's `floor`), and a crew passes a body between them: a
+// blow sends a rival `shove` tiles, whoever of yours they reach sends them on
+// `send` more, and each pass in a row does the next number in `damage`.
+export const NEW_YORK = Object.freeze({
+  ...TURF, id: 'new-york',
+  pass: Object.freeze({ shove: 2, send: 3, damage: Object.freeze([5, 8, 12]) }),
+  // The duel (v56): a blow can be slipped, and a swing that misses can be answered.
+  duel: Object.freeze({ dodge: 0.08, counter: 0.3, roll: 0.35, low: 0.25, hard: 0.4 }),
+});
+
+export const PROFILES = Object.freeze({ turf: TURF, 'piritori-c11': PIRITORI_C11, 'new-york': NEW_YORK });
 
 export function resolveRules(spec) {
   if (spec == null) return TURF;

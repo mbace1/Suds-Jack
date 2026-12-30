@@ -48,19 +48,20 @@
 // Pure data in, pure data out. Nothing here touches a canvas or the DOM.
 import {
   key, inBounds, unitAt, moveRange, manhattan, hasLOS, coverSoftens, approachTile, lineTiles, shovePath,
-  firingTiles, firingTileScore,
-} from './grid.js?v=8';
+  firingTiles, firingTileScore, floorAt, catches, passes, passRoutes, FALL_DAMAGE, EDGE_DAMAGE, DIRS, hugs,
+} from './grid.js?v=9';
 // The rule-of-sight switch is re-exported from HERE, not read off grid.js by
 // a test: a test imports `../js/grid.js` bare while every engine module
 // imports `./grid.js?v=N`, and to the module loader those are two modules —
 // a switch flipped on the bare copy leaves the engine on its default, and
 // four balance columns come back bit-identical while looking like a finding.
-export { setLOSMode, getLOSMode, LOS_MODES } from './grid.js?v=8';
+export { setLOSMode, getLOSMode, LOS_MODES } from './grid.js?v=9';
 import { makeRng } from './rng.js?v=2';
 // Which rules this board is played under (rules.js). Absent = TURF's own.
-import { TURF, resolveRules, makeLcg } from './rules.js?v=2';
+import { buildFloor, roundEnds, bridgeDue, floorCost } from './floor.js?v=1';
+import { TURF, resolveRules, makeLcg } from './rules.js?v=3';
 import { addMomentum, clearMomentum, evasionOf, momentumDamage, EVADE_PER } from './momentum.js?v=1';
-import { abilityTargets, canAfford, findAbility, isFlanked } from './abilities.js?v=6';
+import { abilityTargets, canAfford, findAbility, isFlanked } from './abilities.js?v=7';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
 
 export { magOf, needsReload, roundsLeft };
@@ -83,14 +84,18 @@ export function createEncounterState(encounter, unitDefs, weaponDefs, enemyDefs,
     if (def) hazards.set(key(x, y), def); // an unknown kind is a content bug, not a crash
   }
 
+  const floor = buildFloor(encounter, hazards, hazardDefs);
+
   const units = [];
   encounter.playerSpawns.forEach((spawn, i) => {
     const def = unitDefs.find(u => u.id === spawn.unit);
-    units.push(makeUnit(`p${i}`, def, weaponById(def.weapon), 'player', spawn, rules));
+    units.push(makeUnit(`p${i}`, def, weaponById(spawn.weapon || def.weapon), 'player', spawn, rules));
   });
   encounter.enemySpawns.forEach((spawn, i) => {
     const def = enemyDefs.find(e => e.id === spawn.enemy);
-    units.push(makeUnit(`e${i}`, def, weaponById(def.weapon), 'enemy', spawn, rules));
+    units.push(makeUnit(`e${i}`, def, weaponById(spawn.weapon || def.weapon), 'enemy', spawn, rules));
+    // A board may ask for a tougher body than the roster's, never a new rule.
+    const u = units.at(-1); if (spawn.hp) u.hp = u.maxHp = spawn.hp; if (spawn.dodge != null) u.dodge = spawn.dodge;
   });
   // Objective units — the thing a `destroy` mission is about. A third
   // faction rather than a new entity type, because "a thing on a tile with
@@ -112,7 +117,7 @@ export function createEncounterState(encounter, unitDefs, weaponDefs, enemyDefs,
   const state = {
     encounterId: encounter.id,
     grid: encounter.grid,
-    fullCover, partialCover, hazards,
+    fullCover, partialCover, hazards, ...(floor ? { floor } : {}),
     // What the fight has done to the street (v48). `wear`: knocks a piece has
     // taken. `rubble`: hard cover beaten down to low. `debris`: tiles whose
     // cover is gone, which the rules ignore and the board still draws.
@@ -142,7 +147,9 @@ export function createEncounterState(encounter, unitDefs, weaponDefs, enemyDefs,
     result: null,
     rng: rules.dice === 'lcg' ? makeLcg(seed) : makeRng(seed),
     weaponDefs, enemyDefs, trinketDefs,
-    drops: [], // { x, y, weaponId | trinketId }
+    drops: (encounter.lying || []).map(([x, y, weaponId]) => ({ x, y, weaponId })), // { x, y, weaponId | trinketId }
+    ...(encounter.cover.art ? { coverArt: { ...encounter.cover.art } } : {}),
+    ...(encounter.cover.movers ? { movers: encounter.cover.movers.map(m => ({ i: 0, ...m })) } : {}),
   };
   // THE DICE, behind one seam. Everything that rolls asks `state.roll(kind,
   // actor)`, and on the real state that is the rng. A preview swaps this
@@ -150,6 +157,7 @@ export function createEncounterState(encounter, unitDefs, weaponDefs, enemyDefs,
   // mechanism by which a preview is the resolution rather than a model of
   // it. Nothing else may read `state.rng` directly.
   state.roll = () => state.rng();
+  for (const m of state.movers || []) { const k = key(...m.path[m.i]); (m.hard ? state.fullCover : state.partialCover).add(k); state.coverArt = { ...state.coverArt, [k]: m.art }; }
   planAllIntents(state);
   return state;
 }
@@ -172,7 +180,7 @@ function recomputeWeapon(unit) {
   const w = { ...base };
   for (const t of unit.trinkets) {
     const e = t.effect || {};
-    if (e.damage) w.damage += e.damage;
+    if (e.damage) w.damage = Math.max(1, w.damage + e.damage);
     if (e.range) w.range += e.range;
     if (e.hitChance) w.hitChance = Math.min(1, w.hitChance + e.hitChance);
   }
@@ -195,8 +203,9 @@ export function applyTrinkets(unit, ids, defs) {
 function applyTrinket(unit, def) {
   unit.trinkets.push(def);
   const e = def.effect || {};
-  if (e.maxHp) { unit.maxHp += e.maxHp; unit.hp += e.maxHp; }
+  if (e.maxHp) { unit.maxHp = Math.max(1, unit.maxHp + e.maxHp); unit.hp = Math.max(1, unit.hp + e.maxHp); }
   if (e.move) unit.move += e.move;
+  for (const k of ['dodge', 'counter', 'sends']) if (e[k]) unit[k] = Math.max(0, +((unit[k] || 0) + e[k]).toFixed(3));   // people.js
   recomputeWeapon(unit);
 }
 
@@ -217,6 +226,8 @@ function makeUnit(uid, def, weapon, faction, spawn, rules = TURF) {
     // The rival brain reads these; absent on player units and on any enemy
     // not given one, where the behaviour table falls back to `charger`.
     behaviour: def.behaviour, focus: def.focus,
+    ...(rules.duel ? { drawnWith: def.weapon } : {}), ...(def.grip ? { grip: true } : {}), ...(def.big ? { big: def.big } : {}),
+    ...(rules.duel ? { dodge: def.dodge ?? rules.duel.dodge, counter: def.counter ?? rules.duel.counter, ...(faction === 'player' ? { rolls: true } : {}) } : {}),
     hp: def.hp, maxHp: def.hp, move: def.move, portrait: def.portrait, sprite: def.sprite,
     x: spawn.x, y: spawn.y,
     actedMove: false, actedAction: false,
@@ -267,6 +278,21 @@ export function guardAt(state, unit) {
 
 export const COVER_PENALTY = 0.3;
 
+// WHERE YOU AIM (v56). Body is the ordinary blow. The others are harder to land
+// and do something the ordinary blow cannot.
+export const AIMS = Object.freeze({
+  body: { name: 'Body', accuracy: 0, times: 1, does: 'An ordinary hit' },
+  legs: { name: 'Legs', accuracy: -0.1, times: 0.5, slow: 2, stays: true, does: 'Two tiles slower next turn' },
+  hands: { name: 'Hands', accuracy: -0.2, times: 0.5, disarm: true, stays: true, does: 'They drop what they hold' },
+  head: { name: 'Head', accuracy: -0.35, times: 2, does: 'Twice as hard' },
+});
+// How likely a swing that misses is to be answered. Only from as close as the
+// answer reaches, and never by somebody holding a gun.
+export function counterOdds(state, attacker, target, weapon, from = attacker) {
+  if (!state.rules || !state.rules.duel || weapon.archetype !== 'melee' || !target.weapon || target.weapon.archetype !== 'melee') return 0;
+  return manhattan(from, target) <= target.weapon.range ? target.counter || 0 : 0;
+}
+
 // THE ONE PLACE the odds are worked out. resolveStrike calls this, so the
 // number quoted and the number rolled against are one piece of arithmetic.
 // Pure — no rng, no mutation. `from` lets a caller ask about a tile the
@@ -277,8 +303,14 @@ export function forecastAttack(state, attacker, target, weapon, opts = {}, from 
   const rules = state.rules || TURF;
   let chance = opts.accuracy != null ? opts.accuracy : weapon.hitChance;
   if (opts.accuracyMod) chance += opts.accuracyMod;
-  const cover = weapon.archetype === 'ranged' && coverSoftens(state, from, target);
-  if (cover) chance -= rules.coverPenalty;
+  const D = rules.duel, hug = D && weapon.archetype === 'ranged' ? hugs(state, from, target) : 0;
+  const cover = D ? !!hug : weapon.archetype === 'ranged' && coverSoftens(state, from, target);
+  if (cover) chance -= D ? D[hug] : rules.coverPenalty;
+  const aim = opts.aim && AIMS[opts.aim];
+  if (aim) chance += aim.accuracy;
+  // What they do about it: a slip, and more of one just after a roll.
+  const dodge = D && target.faction !== 'objective' ? (target.dodge || 0) + (target.rolled ? D.roll : 0) : 0;
+  chance -= dodge;
   // A moving target is harder to shoot (momentum.js) — where the rules
   // have momentum at all.
   const evade = weapon.archetype === 'ranged' && rules.momentum ? evasionOf(target, weapon) : 0;
@@ -290,8 +322,9 @@ export function forecastAttack(state, attacker, target, weapon, opts = {}, from 
   chance = Math.max(0.05, Math.min(1, chance));
   const bonus = opts.flatDamage != null ? 0 : (rules.momentum ? momentumDamage(attacker) : 0) + (opts.damageBonus || 0);
   const base = opts.flatDamage != null ? opts.flatDamage : weapon.damage;
-  const damage = opts.flatDamage != null ? opts.flatDamage : base + bonus;
-  const shots = opts.shots || 1;
+  let damage = opts.flatDamage != null ? opts.flatDamage : base + bonus;
+  if (aim) damage = Math.max(1, Math.round(damage * aim.times));
+  const shots = opts.shots || weapon.burst || 1;
   // Armour takes the blow first; a weapon's pierce ignores that much of it.
   const armour = rules.armour ? (() => {
     const armourDamage = Math.min(target.armour || 0, Math.max(0, damage - (weapon.pierce || 0)));
@@ -299,6 +332,7 @@ export function forecastAttack(state, attacker, target, weapon, opts = {}, from 
   })() : null;
   return {
     chance, cover, evade, guard, base, bonus, damage, shots,
+    ...(D ? { dodge, hug, counter: counterOdds(state, attacker, target, weapon, from), aim: opts.aim || null } : {}),
     ...(armour || {}),
     lethal: armour ? armour.hpDamage >= target.hp : damage >= target.hp,
     knockback: opts.knockback != null ? opts.knockback : weapon.knockback,
@@ -343,7 +377,7 @@ function resolveMove(state, { uid, x, y }) {
 // and so the shot is forecast from the tile you end up on with the momentum
 // the step banked. Through v34 orderAttack was two commits (a move, then an
 // attack) and the seam between them is where the forecast lost the step.
-function resolveAttackCmd(state, { uid, targetUid, from }) {
+function resolveAttackCmd(state, { uid, targetUid, from, pass, aim }) {
   const attacker = getUnit(state, uid);
   let stepped = null;
   if (from && (from.x !== attacker.x || from.y !== attacker.y)) {
@@ -361,7 +395,13 @@ function resolveAttackCmd(state, { uid, targetUid, from }) {
     state.log.push({ type: 'held', uid, targetUid, reason: 'out-of-position' });
     return { stepped, attack: null, held: 'out-of-position' };
   }
-  const attack = resolveStrike(state, attacker, target, attacker.weapon);
+  const opts = { ...(pass ? { pass } : {}), ...(aim && aim !== 'body' ? { aim } : {}) };
+  const blows = attacker.weapon.burst || 1;
+  let attack = resolveStrike(state, attacker, target, attacker.weapon, { ...opts, ...(blows > 1 ? { holds: true } : {}) });
+  for (let i = 1; i < blows; i++) {
+    if (target.hp <= 0 || attacker.hp <= 0 || manhattan(attacker, target) > attacker.weapon.range) break;
+    attack = resolveStrike(state, attacker, target, attacker.weapon, { ...opts, again: true, ...(i < blows - 1 ? { holds: true } : {}) });
+  }
   attacker.actedAction = true;
   return { stepped, attack };
 }
@@ -399,7 +439,7 @@ function resolveItem(state, { uid, itemId }) {
 // for Barricade. Each case reduces to calls this file already makes for an
 // ordinary attack, so an ability can never do something the normal path
 // cannot explain.
-function resolveAbility(state, { uid, ability, targets, tile, shots }) {
+function resolveAbility(state, { uid, ability, targets, tile, shots, pass }) {
   const unit = getUnit(state, uid);
   const results = [];
   if (ability.shape === 'self') {
@@ -408,6 +448,12 @@ function resolveAbility(state, { uid, ability, targets, tile, shots }) {
     state.log.push({ type: 'ability', uid, ability: ability.id, name: ability.name });
   } else if (ability.shape === 'empty-tile') {
     const k = key(tile.x, tile.y);
+    if (ability.id === 'roll') {
+      const from = { x: unit.x, y: unit.y }; unit.x = tile.x; unit.y = tile.y; unit.rolled = true; unit.actedAction = true;
+      state.log.push({ type: 'roll', uid, from, x: tile.x, y: tile.y });
+      pickUpDropAt(state, unit);
+      return { results };
+    }
     state.partialCover.add(k);
     for (const m of [state.wear, state.rubble, state.debris]) m?.delete(k);   // new cover, not the old piece
     state.log.push({ type: 'ability', uid, ability: ability.id, name: ability.name, x: tile.x, y: tile.y });
@@ -419,7 +465,7 @@ function resolveAbility(state, { uid, ability, targets, tile, shots }) {
     for (const tuid of sequence) {
       const t = getUnit(state, tuid);
       if (!t || t.hp <= 0) continue;
-      results.push(resolveStrike(state, unit, t, unit.weapon, abilityOpts(ability, state, unit, t)));
+      results.push(resolveStrike(state, unit, t, unit.weapon, { ...abilityOpts(ability, state, unit, t), ...(pass ? { pass } : {}) }));
     }
   }
   // Charged once, whatever the shape.
@@ -538,7 +584,7 @@ export const TRINKET_SHARE = 0.4;
 function resolveStrike(state, attacker, target, weapon, opts = {}) {
   const f = forecastAttack(state, attacker, target, weapon, opts);
   // The round is spent HERE and nowhere else, so every firing path pays.
-  if (magOf(weapon) != null) attacker.ammo = Math.max(0, roundsLeft(attacker) - 1);
+  if (magOf(weapon) != null && !opts.again) attacker.ammo = Math.max(0, roundsLeft(attacker) - 1);
   const rules = state.rules || TURF;
   const roll = state.roll('hit', attacker);
   // Piritori's dice compare in whole percentage points, exactly as it does,
@@ -565,10 +611,17 @@ function resolveStrike(state, attacker, target, weapon, opts = {}) {
     }
     // Cripple: take away the approach rather than the health.
     if (opts.slow) target.slowed = Math.max(target.slowed || 0, opts.slow);
-    const shove = opts.knockback != null ? opts.knockback : weapon.knockback;
+    const aimed = opts.aim && AIMS[opts.aim];
+    if (aimed && aimed.slow) target.slowed = Math.max(target.slowed || 0, aimed.slow);
+    if (aimed && aimed.disarm && !killed && target.weapon && !target.weapon.bare) disarm(state, target);
+    const passing = passes(state, attacker);
+    const shove = opts.holds || (aimed && aimed.stays) ? 0 : Math.max(opts.knockback != null ? opts.knockback : weapon.knockback, passing ? rules.pass.shove : 0);
     if (!killed && shove > 0) {
+      // Where the passes go is settled before anybody moves: what was asked for,
+      // or the best there is.
+      if (passing && !opts.pass) opts = { ...opts, pass: (passRoutes(state, attacker, attacker, target, { tiles: shove, blow: 0 })[0] || { dirs: [] }).dirs };
       // A weapon's own throw is its ordinary blow; a skill's shove is a shove.
-      knockback = shovePath(state, attacker, target, shove, { throws: weapon.throws && opts.knockback == null });
+      knockback = shovePath(state, attacker, target, shove, { throws: weapon.throws && opts.knockback == null && !passing });
       f.shove = { from: { x: target.x, y: target.y }, to: { x: knockback.x, y: knockback.y }, thrown: !!knockback.thrown, crash: knockback.crash };
       target.x = knockback.x; target.y = knockback.y;
     }
@@ -589,9 +642,16 @@ function resolveStrike(state, attacker, target, weapon, opts = {}) {
     forecast: f,
     dropChance: target.faction === 'enemy' ? DROP_CHANCE : 0,
   };
+  if (f.dodge && !hit && roll < f.chance + f.dodge) evt.dodged = true;
+  if (opts.aim) evt.aim = opts.aim;
+  if (opts.again) evt.again = true;
   state.log.push(evt);
+  if (!hit && f.counter && !opts.answer && target.hp > 0 && state.roll('counter', target) < f.counter) answer(state, target, attacker, evt);
   if (!hit && f.cover && rules.breaks) chipCover(state, attacker, target, weapon);
-  if (knockback && knockback.crash) crashInto(state, attacker, target, evt, { smashes: weapon.smashes, damage: opts.collide || SLAM_DAMAGE });
+  const struck = { damage: 0 };
+  if (knockback && passes(state, attacker)) knockback = passOn(state, attacker, target, evt, opts.pass || [], struck);
+  if (knockback && knockback.fell && target.hp > 0) struck.damage += fall(state, target, evt, attacker, knockback.fell);
+  if (knockback && knockback.crash && (target.hp > 0 || !struck.damage)) crashInto(state, attacker, target, evt, { smashes: weapon.smashes, damage: opts.collide || SLAM_DAMAGE });
   // The payoff the pipe exists for: a shove that lands a body in a fire or
   // a stairwell. Folded back onto the same event so a caller that only
   // looks at `killed` still learns the target died.
@@ -608,10 +668,65 @@ function resolveStrike(state, attacker, target, weapon, opts = {}) {
   // What the shove costs them on top of the blow, so the number on the badge
   // is everything this attack does to them and "KILL" means dead at the end.
   if (hit) {
-    f.extra = (evt.slam ? evt.slam.damage : 0) + (evt.hazard ? evt.hazard.damage : 0);
+    f.extra = (evt.slam ? evt.slam.damage : 0) + (evt.hazard ? evt.hazard.damage : 0) + struck.damage;
     f.lethal = target.hp <= 0;
   }
   return evt;
+}
+
+// They missed, and are answered: one blow from whoever they missed, which lands.
+function answer(state, unit, who, evt) {
+  const damage = Math.min(who.hp, unit.weapon.damage); who.hp -= damage;
+  evt.answered = { damage, killed: who.hp <= 0 };
+  if (who.hp <= 0) unit.kills += 1;
+  state.log.push({ type: 'counter', uid: unit.uid, targetUid: who.uid, name: unit.name, damage, killed: who.hp <= 0 });
+  checkWinLoss(state);
+}
+// What they held lands beside them, for whoever walks over it.
+function disarm(state, unit) {
+  const fists = getWeapon(state, 'fists'), lost = unit.baseWeapon || unit.weapon;
+  const spot = [[0, 0], ...DIRS].map(([dx, dy]) => ({ x: unit.x + dx, y: unit.y + dy })).find(t => (t.x !== unit.x || t.y !== unit.y) && inBounds(state.grid, t.x, t.y)
+    && !unitAt(state, t.x, t.y) && !state.fullCover.has(key(t.x, t.y)) && !hazardAt(state, t.x, t.y) && !state.drops.some(d => d.x === t.x && d.y === t.y));
+  if (spot) state.drops = [...state.drops, { ...spot, weaponId: lost.id }];
+  unit.baseWeapon = fists; unit.ammo = null; recomputeWeapon(unit);
+  state.log.push({ type: 'disarm', uid: unit.uid, name: unit.name, weapon: lost.name, x: unit.x, y: unit.y });
+}
+
+// ── pass him on (v53) ───────────────────────────────────────────────
+// The body has reached one of yours: they hit it on. Returns the flight that
+// ends it, which is then resolved like the end of any other shove.
+function passOn(state, attacker, target, evt, dirs, struck) {
+  const P = state.rules.pass; let path = evt.knockback, from = { x: evt.forecast.shove.from.x, y: evt.forecast.shove.from.y };
+  const route = [{ by: attacker.uid, from, to: { x: path.x, y: path.y } }];
+  for (let n = 0; n < P.damage.length && target.hp > 0; n++) {
+    const next = catches(state, attacker, path, route.at(-1).by);
+    if (!next || !DIRS.some(dir => shovePath(state, null, { uid: target.uid, ...next.at }, 1, { dir, over: true }).moved)) break;
+    const { mate, at } = next;
+    mate.passed = true;
+    const damage = Math.min(target.hp, P.damage[n] + (mate.sends || 0));
+    target.hp -= damage; struck.damage += damage;
+    const killed = target.hp <= 0;
+    path = killed ? { dx: 0, dy: 0, moved: 0, x: target.x, y: target.y, crash: null }
+      : shovePath(state, null, { uid: target.uid, ...at }, P.send, { dir: dirs[n] || [path.dx, path.dy], over: true });
+    if (!killed) {
+      target.x = path.x; target.y = path.y;
+      route.push({ by: mate.uid, from: at, to: { x: path.x, y: path.y } });
+    } else { evt.killed = true; attacker.kills += 1; }
+    state.log.push({ type: 'pass', uid: mate.uid, targetUid: target.uid, by: attacker.uid, n: n + 1, damage, killed,
+      at, dx: path.dx, dy: path.dy, moved: path.moved, x: target.x, y: target.y });
+  }
+  evt.knockback = path; evt.passes = route.length - 1 + (evt.killed ? 1 : 0);
+  evt.forecast.route = route; evt.forecast.passes = evt.passes;
+  Object.assign(evt.forecast.shove, { to: { x: path.x, y: path.y }, crash: path.crash });
+  return path;
+}
+
+// Off one floor onto another. It costs what it costs and they get up.
+function fall(state, unit, evt, attacker, floors) {
+  const damage = Math.min(unit.hp, FALL_DAMAGE * floors); unit.hp -= damage;
+  state.log.push({ type: 'hazard', uid: unit.uid, kind: 'fall', name: 'The drop', cause: 'knockback', damage, killed: unit.hp <= 0, lethal: false, x: unit.x, y: unit.y });
+  if (unit.hp <= 0) { evt.killed = true; if (unit.faction !== attacker.faction) attacker.kills += 1; }
+  return damage;
 }
 
 // ── the street breaks (v48) ─────────────────────────────────────────
@@ -655,7 +770,8 @@ function chipCover(state, attacker, target, weapon) {
 
 // A shoved body meets something solid. It is hurt, and so is what it hit.
 function crashInto(state, attacker, target, evt, { smashes, damage }) {
-  const c = evt.knockback.crash, k = key(c.x, c.y), was = c.into === 'body' ? null : coverLook(state, k);
+  const c = evt.knockback.crash, k = key(c.x, c.y), was = c.into === 'body' || c.into === 'wall' || c.into === 'edge' ? null : coverLook(state, k);
+  if (c.into === 'edge') damage = Math.max(damage, EDGE_DAMAGE);
   const became = was && knockCover(state, c.x, c.y, c.into === 'low' || smashes ? LOW_KNOCKS : 1);
   for (const u of [target, c.into === 'body' ? getUnit(state, c.uid) : null]) {
     if (!u || u.hp <= 0) continue;
@@ -765,6 +881,7 @@ function cloneState(state, roll) {
     wear: new Map(state.wear), rubble: new Set(state.rubble), debris: new Set(state.debris),
     overwatch: new Set(state.overwatch || []),
     drops: state.drops.map(d => ({ ...d })),
+    ...(state.movers ? { movers: state.movers.map(m => ({ ...m })), coverArt: { ...state.coverArt } } : {}),
     reinforcements: (state.reinforcements || []).map(r => ({ ...r })),
     telegraph: new Map(state.telegraph),
     enemyPlan: new Map(state.enemyPlan || []),
@@ -784,7 +901,7 @@ function cloneState(state, roll) {
 // preview; the chance rides on the effect instead.
 function previewOracle(actorUid, branch) {
   return (kind, actor) => {
-    if (kind !== 'hit') return kind === 'which' ? 0 : 1;
+    if (kind !== 'hit' && kind !== 'counter') return kind === 'which' ? 0 : 1;
     if (actor.uid === actorUid) return branch === 'hit' ? 0 : 1;
     return actor.faction === 'player' ? 1 : 0;
   };
@@ -813,7 +930,7 @@ export function previewCommand(state, cmd) {
     const { state: c } = dryRun(state, cmd, branch);
     checkWinLoss(c);
     planAllIntents(c);
-    return { branch, effects: c.log, telegraph: c.telegraph, threats: incomingThreats(c), result: c.result };
+    return { branch, effects: c.log, telegraph: c.telegraph, threats: incomingThreats(c), result: c.result, ...(c.turning ? { turning: c.turning } : {}) };
   };
   const hit = run('hit');
   const own = hit.effects.find(e => e.type === 'attack' && e.attackerUid === cmd.uid);
@@ -824,9 +941,13 @@ export function previewCommand(state, cmd) {
 
 // The attack event a shot from `from` would produce — one dry run, no
 // replan. Where the per-tile forecasts for the aiming UI come from.
-function dryStrike(state, uid, targetUid, from) {
-  const { state: c } = dryRun(state, { type: 'attack', uid, targetUid, from }, 'hit');
-  return c.log.find(e => e.type === 'attack' && e.attackerUid === uid) || null;
+function dryStrike(state, uid, targetUid, from, pass, aim) {
+  const { state: c } = dryRun(state, { type: 'attack', uid, targetUid, from, pass, aim }, 'hit');
+  const all = c.log.filter(e => e.type === 'attack' && e.attackerUid === uid), evt = all.at(-1) || null;
+  // Several blows in one: only the last sends them anywhere, and a run is spent on the first.
+  if (all.length > 1) { const f = evt.forecast; f.extra = (f.extra || 0) + all.reduce((n, e) => n + e.damage - f.damage, 0); f.bonus = all[0].forecast.bonus; }
+  if (evt && evt.forecast.shots > 1) evt.forecast.lethal = getUnit(c, targetUid).hp <= 0;
+  return evt;
 }
 
 // What a skill would do to each rival it could be used on, by uid: the same
@@ -850,13 +971,13 @@ export function previewAbility(state, uid, ability) {
 // Every tile this operator could shoot `target` from, each with the
 // forecast it would give FROM THERE, WITH THE STEP'S MOMENTUM. Sorted best
 // first so the UI can mark the default.
-export function firingOptions(state, attackerUid, targetUid) {
+export function firingOptions(state, attackerUid, targetUid, aim) {
   const attacker = getUnit(state, attackerUid);
   const target = getUnit(state, targetUid);
   if (!attacker || !target || attacker.actedAction || needsReload(attacker)) return [];
   return firingTiles(state, attacker, target)
     .map(t => {
-      const evt = dryStrike(state, attackerUid, targetUid, t);
+      const evt = dryStrike(state, attackerUid, targetUid, t, undefined, aim);
       return {
         ...t,
         score: firingTileScore(state, attacker, target, t),
@@ -865,6 +986,21 @@ export function firingOptions(state, attackerUid, targetUid) {
       };
     })
     .sort((a, b) => b.score - a.score || (key(a.x, a.y) < key(b.x, b.y) ? -1 : 1));
+}
+
+/** The ways a blow can end from `tile`: one per ending, best first, each with
+ *  the resolver's own forecast of it. Empty on a board without passing. */
+export function endings(state, uid, targetUid, tile, max = 4, aim) {
+  const unit = getUnit(state, uid), target = getUnit(state, targetUid), out = [];
+  const how = AIMS[aim] || AIMS.body, blow = Math.round(unit.weapon.damage * how.times);
+  if (!unit || !target || !passes(state, unit) || how.stays || blow >= target.hp) return out;
+  for (const r of passRoutes(state, unit, tile, target, { blow })) {
+    if (out.some(o => o.end.x === r.end.x && o.end.y === r.end.y)) continue;
+    const evt = dryStrike(state, uid, targetUid, tile, r.dirs, aim); if (!evt) continue;
+    out.push({ dirs: r.dirs, end: evt.knockback ? { x: evt.knockback.x, y: evt.knockback.y } : r.end, forecast: evt.forecast });
+    if (out.length === max) break;
+  }
+  return out;
 }
 
 // What the player is about to do to whoever they are pointing at, from the
@@ -917,6 +1053,14 @@ export function incomingThreats(state) {
       e.sources.push({ uid, name: attacker.name, chance: s.chance, damage: s.damage });
     }
   }
+  // What the place itself does when the round turns (floor.js).
+  for (const c of state.turning || []) {
+    const u = getUnit(state, c.uid);
+    if (!u || u.hp <= 0 || u.faction !== 'player' || !c.damage) continue;
+    const e = out.get(c.uid) || { total: 0, worst: 0, sources: [] }; out.set(c.uid, e);
+    e.total += c.damage; e.worst = Math.max(e.worst, c.damage);
+    e.sources.push({ uid: null, name: c.name, chance: 1, damage: c.damage });
+  }
   for (const [uid, e] of out) {
     const target = getUnit(state, uid);
     e.lethal = !!target && e.total >= target.hp;
@@ -933,10 +1077,10 @@ export function incomingThreats(state) {
 // What standing on a tile costs this rival, in HP. A lethal hazard is its
 // whole health bar rather than Infinity so the comparison stays arithmetic.
 function hazardCost(state, enemy, x, y) {
-  const h = state.hazards && state.hazards.get(key(x, y));
-  if (!h) return 0;
+  const h = state.hazards && state.hazards.get(key(x, y)), place = state.floor ? floorCost(state, enemy, x, y) : 0;
+  if (!h) return place;
   if (h.lethal) return enemy.hp;
-  return (h.onEnter || 0) + (h.lingers || 0);
+  return (h.onEnter || 0) + (h.lingers || 0) + place;
 }
 
 // Evasion folded into focus, scaled to tiles so it trades against distance
@@ -1060,7 +1204,48 @@ export function planAllIntents(state) {
     telegraph.set(u.uid, planIntent(state, u));
   }
   state.telegraph = telegraph;
+  if (state.floor) state.turning = previewTurning(state);
   return telegraph;
+}
+
+// COVER THAT MOVES (v57). Each piece has a path and takes one step along it when
+// the round turns, round and round, unless somebody is standing there. The next
+// step is on the board from the start of the round (render.js).
+function moveCover(state) {
+  for (const m of state.movers) {
+    const set = m.hard ? state.fullCover : state.partialCover, k = key(...m.path[m.i]);
+    if (!set.has(k)) continue;
+    const n = (m.i + 1) % m.path.length, [x, y] = m.path[n], to = key(x, y);
+    if (unitAt(state, x, y) || state.fullCover.has(to) || state.partialCover.has(to)) { state.log.push({ type: 'mover', stuck: true, x: m.path[m.i][0], y: m.path[m.i][1] }); continue; }
+    set.delete(k); set.add(to); m.i = n;
+    if (state.wear.has(k)) { state.wear.set(to, state.wear.get(k)); state.wear.delete(k); }
+    if (m.hard) state.fullCover = new Set(state.fullCover);   // sight is cached per Set (grid.js)
+    delete state.coverArt[k]; state.coverArt[to] = m.art;
+    state.log.push({ type: 'mover', from: k, x, y, art: m.art });
+  }
+}
+
+// What the round turning over will do to everybody, if they are where they
+// stand now and the rivals are where they said they would be.
+function previewTurning(state) {
+  const c = cloneState(state, () => 0);
+  for (const [uid, p] of state.telegraph) { const u = getUnit(c, uid); if (u && p.moveTo && !unitAt(c, p.moveTo.x, p.moveTo.y, u)) { u.x = p.moveTo.x; u.y = p.moveTo.y; } }
+  return turnFloor(c);
+}
+// The water takes whoever is in it; the low bridge takes whoever is up top.
+function turnFloor(state) {
+  if (state.movers) moveCover(state);
+  if (!state.floor) return [];
+  const out = roundEnds(state).map(c => {
+    const u = getUnit(state, c.uid), before = u.hp;
+    if (c.damage) u.hp = Math.max(0, u.hp - c.damage);
+    u.x = c.x; u.y = c.y;
+    state.log.push({ type: 'carried', ...c, damage: before - u.hp, killed: u.hp <= 0 });
+    enterHazard(state, u, 'carried');
+    return { ...c, damage: before - u.hp, killed: u.hp <= 0 };
+  });
+  if (out.length) checkWinLoss(state);
+  return out;
 }
 
 // ── §6 the player's commands ────────────────────────────────────────
@@ -1116,10 +1301,10 @@ export function attack(state, attackerUid, targetUid) {
   return { ok: true, ...evt };
 }
 
-function stepAndStrike(state, attackerUid, targetUid, tile) {
+function stepAndStrike(state, attackerUid, targetUid, tile, pass, aim) {
   const attacker = getUnit(state, attackerUid);
   const from = (tile.x !== attacker.x || tile.y !== attacker.y) && !attacker.actedMove ? tile : null;
-  const r = commit(state, { type: 'attack', uid: attackerUid, targetUid, from });
+  const r = commit(state, { type: 'attack', uid: attackerUid, targetUid, from, pass, aim });
   maybeDeselect(state, attacker);
   if (r.ended) return { ok: true, ended: true };
   if (!r.attack) return { ok: false, reason: r.held || 'out-of-range', stepped: !!r.stepped };
@@ -1141,13 +1326,13 @@ export function orderAttack(state, attackerUid, targetUid) {
 }
 
 // Attack from a SPECIFIC tile the player chose from firingOptions.
-export function attackFrom(state, attackerUid, targetUid, tile) {
+export function attackFrom(state, attackerUid, targetUid, tile, pass, aim) {
   const attacker = getUnit(state, attackerUid);
   if (!attacker) return { ok: false, reason: 'invalid' };
   if (state.turn !== 'player' || attacker.faction !== 'player') return { ok: false, reason: 'not-your-turn' };
   const legal = firingOptions(state, attackerUid, targetUid);
   if (!legal.some(t => t.x === tile.x && t.y === tile.y)) return { ok: false, reason: 'bad-tile' };
-  return stepAndStrike(state, attackerUid, targetUid, tile);
+  return stepAndStrike(state, attackerUid, targetUid, tile, pass, aim);
 }
 
 // Profile verbs (rules.js). Refused outright under rules that do not have
@@ -1201,14 +1386,14 @@ export function endUnitTurn(state, uid) {
 // Legality is answered by the same function the UI highlighted with
 // (abilityTargets), so a tile the board offered can never be refused here
 // and a tile it did not can never be taken by a crafted call.
-export function useAbility(state, uid, abilityId, target, abilityDefs) {
+export function useAbility(state, uid, abilityId, target, abilityDefs, pass) {
   const unit = getUnit(state, uid);
   const ability = findAbility(abilityDefs, abilityId);
   if (!unit || !ability) return { ok: false, reason: 'invalid' };
   if (state.turn !== 'player' || unit.faction !== 'player') return { ok: false, reason: 'not-your-turn' };
   if (!canAfford(unit, ability)) return { ok: false, reason: 'cannot-afford' };
   const legal = abilityTargets(state, unit, ability);
-  const cmd = { type: 'ability', uid, ability };
+  const cmd = { type: 'ability', uid, ability, ...(pass ? { pass } : {}) };
   if (ability.shape === 'self') {
     if (ability.id !== 'overwatch' && !ability.guard) return { ok: false, reason: 'unknown-self-ability' };
   } else if (ability.shape === 'adjacent-all') {
@@ -1274,7 +1459,7 @@ export function stepEnemyPhase(state) {
 
   // The round turns over. Lingering hazards bite first, then the reset and
   // the replan, so the new telegraph is computed against who survived.
-  const burns = tickLingeringHazards(state);
+  const burns = tickLingeringHazards(state), carried = state.floor || state.movers ? turnFloor(state) : [];
   state.turn = 'player';
   state.round += 1;
   for (const u of state.units) if (u.faction === 'player') {
@@ -1285,6 +1470,8 @@ export function stepEnemyPhase(state) {
     clearMomentum(u);
     u.guard = 0;
     u.slowed = 0;
+    if (u.passed) u.passed = false;
+    if (u.rolled) u.rolled = false;
   }
   state.overwatch.clear();
   // Arrivals land at the TOP of the player's turn — on the board and in the
@@ -1293,7 +1480,7 @@ export function stepEnemyPhase(state) {
   checkWinLoss(state);
   planAllIntents(state);
   state.actingUid = null;
-  return { done: true, burns };
+  return { done: true, burns, ...(carried.length ? { carried } : {}) };
 }
 
 // ── §8 arrivals, and the end of an encounter ────────────────────────
@@ -1330,8 +1517,9 @@ export function landArrivals(state) {
     if (!def) { r.landed = true; continue; }
     const tile = arrivalTile(state, r);
     if (!tile) continue;
-    const weapon = getWeapon(state, def.weapon);
-    const unit = makeUnit(`x${r.rid}`, def, weapon, 'enemy', tile);
+    const weapon = getWeapon(state, r.weapon || def.weapon);
+    const unit = makeUnit(`x${r.rid}`, def, weapon, 'enemy', tile, state.rules);
+    if (r.hp) unit.hp = unit.maxHp = r.hp;
     state.units.push(unit);
     r.landed = true;
     landed.push({ uid: unit.uid, name: unit.name, x: tile.x, y: tile.y });

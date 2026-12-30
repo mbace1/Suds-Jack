@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const page=await browser.newPage({viewport:mode==='touch'?{width:390,height:640}:{width:1280,height:800},hasTouch:mode==='touch',isMobile:mode==='touch'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   async function activate(selector){const el=page.locator(selector).first();if(mode==='keyboard'){await el.focus();await page.keyboard.press('Enter');}else await el.tap();}
-  await page.goto((process.env.TURF_BASE_URL||'http://127.0.0.1:8767')+'/turf/');
+  await page.goto((process.env.TURF_BASE_URL||'http://127.0.0.1:8767')+'/turf/?run=old');
   await page.locator('#titleStart:not([disabled])').waitFor();
   // The Backlot, by name: this walks reload and overwatch, and p1 there carries
   // a pistol. The Yard, which opens the run since v47, has no gun on its crew.
