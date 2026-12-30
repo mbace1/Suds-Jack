@@ -18,6 +18,18 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v64 — the Conductor has a body
+
+The boss of the last train was Cleaver drawn bigger. They are their own person
+now: cap, long torn coat, red scarf, and 24 drawings of walking, striking and
+falling, seen from the front and from behind. The owner chose a railway hammer
+over the fire axe, so they carry one. It hits exactly as the axe did, so the
+fight is no harder and no easier. The axe is still in the game (Beard has it).
+
+- Their health bar, marks and the place you tap now sit where a big person's
+  head is. They were placed for a normal one, and the bar covered their face.
+- The navy coat is lifted (`LIFT` in `tools/clips/pack.py`) so it holds at night.
+
 ## v63 — what the review found in v62
 
 - **Roll works.** Choosing it threw an error before its preview was drawn.

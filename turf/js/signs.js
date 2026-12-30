@@ -11,7 +11,7 @@
 //   in the AIR, over the bodies: one fat arrow a blow, and one a shove;
 //   ABOVE THE HEAD: a label, and labels never cover each other.
 // Pure drawing: takes a context and screen points, knows nothing about the rules.
-import { drawArm } from './arms.js?v=1';
+import { drawArm } from './arms.js?v=2';
 
 export const SIGN = { go: '#39c6ff', you: '#ffc62e', foe: '#ff3f55', place: '#ffffff', out: '#3df0a0', ink: '#0b0b12' };
 const W = 32, H = 16;

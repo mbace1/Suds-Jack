@@ -150,10 +150,11 @@ def shrink(a, cx, foot, k, floor=None, level=LEVEL):
     wide = (cx - xs.min()) * k > FX - 1 or (xs.max() - cx) * k > CW - FX - 1 or (foot - ys.min()) * k > FY - 1
     return np.clip(o, 0, 255), wide
 
-def dress(o):
+LIFT = {'conductor': .68}    # navy coat, black cap, night train: they need more than the rest
+def dress(o, lift=.86):
     """A touch of lift, so night clothes hold against night ground, and one dark line round the whole of them."""
     c, al = o[..., :3] / 255, o[..., 3:] / 255
-    c = c ** .86; l = c.mean(2, keepdims=True); c = np.clip(l + (c - l) * 1.08, 0, 1)
+    c = c ** lift; l = c.mean(2, keepdims=True); c = np.clip(l + (c - l) * 1.08, 0, 1)
     ring = nd.gaussian_filter((nd.distance_transform_edt(al[..., 0] < .5) <= 2.6).astype(float), .6)[..., None]
     A = al + ring * (1 - al); rgb = (c * al + np.array(INK) / 255 * ring * (1 - al)) / np.maximum(A, 1e-4)
     return (np.dstack([rgb, A]) * 255 + .5).astype('uint8')
@@ -179,7 +180,7 @@ def make(id):
             got[r, i], wide = shrink(a, cx, foot, STAND / (f['h'] or tall(f)), (2 if own else 0) if walk or stand or tipped else None, 57 if stand else STAND if tipped else LEVEL)
             if wide: lost.append(f'{row}/{n}')
     sheet = Image.new('RGBA', (CW * FINE * len(NAMES), CH * FINE * 2))
-    for (r, i), o in got.items(): sheet.paste(Image.fromarray(dress(o)), (i * CW * FINE, r * CH * FINE))
+    for (r, i), o in got.items(): sheet.paste(Image.fromarray(dress(o, LIFT.get(id, .86))), (i * CW * FINE, r * CH * FINE))
     os.makedirs(OUT, exist_ok=True); sheet.save(f'{OUT}/{id}.webp', quality=88, alpha_quality=92, method=5)
     print(f'{id}: {len(NAMES) * 2 - leaned} drawn, {leaned} leaned' + (f', CLIPPED {lost}' if lost else ''))
     # Where each walking head is, in cell units: js cannot read a webp in bare node, and the gate holds 'no bounce'.

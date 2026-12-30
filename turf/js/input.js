@@ -4,7 +4,7 @@
 // cursor. They all end in `state.plan`, and only `commit` ever gives an order.
 //
 // The four cards are the four face buttons: strike, two skills, done.
-import { screenToGrid, toScreen, TILE_W, SPRITE_H } from './render.js?v=38';
+import { screenToGrid, toScreen, TILE_W, tallOf } from './render.js?v=39';
 import {
   selectUnit, moveUnit, attackFrom, movableTiles, attackableTargets, canUnitAct, endPlayerTurn, endUnitTurn,
   getUnit, useAbility, previewAttack, previewAbility, previewCommand, reloadUnit, firingOptions, endings, AIMS,
@@ -138,7 +138,7 @@ export function createInputHandler({ stage, camera, getState, getLayout, getAbil
     for (const u of state.units) {
       if (u.hp <= 0) continue;
       const a = toScreen(getLayout(), u.x, u.y);
-      if (Math.abs(px - a.x) > TILE_W * 0.3 || py < a.y - SPRITE_H - 6 || py > a.y + 5) continue;
+      if (Math.abs(px - a.x) > TILE_W * 0.3 || py < a.y - tallOf(u) - 6 || py > a.y + 5) continue;
       if (u.x + u.y > depth) { depth = u.x + u.y; best = u; }
     }
     return best;

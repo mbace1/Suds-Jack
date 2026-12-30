@@ -8,15 +8,15 @@ import {
   AIMS, planAllIntents, skillOffer, learnSkill, incomingArrivals, pendingArrivals, incomingThreats,
   endPlayerTurn, awardXp, xpToNext, applyTrinkets,
 } from './combat.js?v=26';
-import { keyInto } from './signs.js?v=1';
-import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=38';
-import { createCamera } from './camera.js?v=10';
-import { createInputHandler } from './input.js?v=31';
-import { createAnimator } from './anim.js?v=17';
-import { castBodies } from './bodies.js?v=3';
+import { keyInto } from './signs.js?v=2';
+import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=39';
+import { createCamera } from './camera.js?v=11';
+import { createInputHandler } from './input.js?v=32';
+import { createAnimator } from './anim.js?v=18';
+import { castBodies } from './bodies.js?v=4';
 import { bridgeDue, brakeDue } from './floor.js?v=1';
 import { PEOPLE, START, EXTRAS, person, trait, newRun, readCrew, withCrew, extrasOf, afterFight, keepsakeOffer } from './people.js?v=1';
-import { armURL } from './arms.js?v=1';
+import { armURL } from './arms.js?v=2';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
 import { weaponSuits, findAbility } from './abilities.js?v=7';
@@ -44,7 +44,7 @@ const levelUpsEl = $('levelUps'), lessonEl = $('lesson'), resultRepeat = $('resu
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v63';
+const VERSION = 'v64';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 let DATA = null, state = null, layout = null, input = null, camera = null, enemyPhaseRunning = false;
