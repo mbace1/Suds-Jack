@@ -7,26 +7,26 @@ import {
   createEncounterState, getUnit, canUnitAct, stepEnemyPhase, peekEnemyQueue, moveUnit, orderAttack, useAbility,
   AIMS, planAllIntents, skillOffer, learnSkill, incomingArrivals, pendingArrivals, incomingThreats,
   endPlayerTurn, awardXp, xpToNext, applyTrinkets,
-} from './combat.js?v=25';
+} from './combat.js?v=26';
 import { keyInto } from './signs.js?v=1';
-import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=37';
-import { createCamera } from './camera.js?v=9';
-import { createInputHandler } from './input.js?v=30';
-import { createAnimator } from './anim.js?v=16';
+import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=38';
+import { createCamera } from './camera.js?v=10';
+import { createInputHandler } from './input.js?v=31';
+import { createAnimator } from './anim.js?v=17';
 import { castBodies } from './bodies.js?v=3';
 import { bridgeDue, brakeDue } from './floor.js?v=1';
 import { PEOPLE, START, EXTRAS, person, trait, newRun, readCrew, withCrew, extrasOf, afterFight, keepsakeOffer } from './people.js?v=1';
 import { armURL } from './arms.js?v=1';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
-import { weaponSuits } from './abilities.js?v=7';
-import { autoTurn } from './autoplay.js?v=12';
+import { weaponSuits, findAbility } from './abilities.js?v=7';
+import { autoTurn } from './autoplay.js?v=13';
 import { layersFor } from './impact.js?v=2';
 // What a PERSON did, as opposed to what a bot did — a reader like anim.js, and
 // local-only. See the header in playlog.js for the four questions it answers.
 import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
-import { createCrew, MODES } from './crew.js?v=2';
-import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=2';
+import { createCrew, MODES } from './crew.js?v=3';
+import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=3';
 import { audio } from './audio.js?v=5';
 import { rumble } from '../../hub/rumble.js?v=1';
 import { watchPad } from '../../hub/pad.js?v=10';
@@ -44,7 +44,7 @@ const levelUpsEl = $('levelUps'), lessonEl = $('lesson'), resultRepeat = $('resu
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v62';
+const VERSION = 'v63';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 let DATA = null, state = null, layout = null, input = null, camera = null, enemyPhaseRunning = false;
@@ -787,8 +787,8 @@ function renderStrip(mine) {
   if (p.type === 'move') head = `<b>Move ${u.name}</b>${p.after.effects.some(e => e.type === 'pickup') ? ' · picks something up' : ''}`;
   else if (p.type === 'done') head = `<b>${u.name} is done</b> for this turn`;
   else if (p.type === 'reload') head = '<b>Reload</b>';
-  else if (foe && f) head = `<b>${p.type === 'ability' ? DATA.abilities.find(a => a.id === p.id).name : 'Strike'} ${foe.name}</b> · ${f.dodge != null ? `${pct(f.chance)} hit` : pct(f.chance)} · ${f.lethal ? '<span class="kill">puts them down</span>' : `${f.shots > 1 ? `${f.shots} x ${f.damage}` : harm(f)} of ${foe.hp}`}${passWord(f)}${f.passes ? '' : shoveWord(f)}`;
-  else head = `<b>${DATA.abilities.find(a => a.id === p.id).name}</b>`;
+  else if (foe && f) head = `<b>${p.type === 'ability' ? findAbility(DATA.abilities, p.id).name : 'Strike'} ${foe.name}</b> · ${f.dodge != null ? `${pct(f.chance)} hit` : pct(f.chance)} · ${f.lethal ? '<span class="kill">puts them down</span>' : `${f.shots > 1 ? `${f.shots} x ${f.damage}` : harm(f)} of ${foe.hp}`}${passWord(f)}${f.passes ? '' : shoveWord(f)}`;
+  else head = `<b>${findAbility(DATA.abilities, p.id).name}</b>`;
   const tail = [];
   if (f && f.cover) tail.push('-30% their cover'); if (f && f.evade > 0) tail.push(`-${pct(f.evade)} they ran`); if (f && f.bonus > 0) tail.push(`+${f.bonus} your run`);
   if (f && f.hug) tail.push(`-${pct(f.hug === 'hard' ? 0.4 : 0.25)} they are tucked in`);

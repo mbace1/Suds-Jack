@@ -18,6 +18,21 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v63 — what the review found in v62
+
+- **Roll works.** Choosing it threw an error before its preview was drawn.
+- **A rival's weapon does what it says.** An Uzi in a rival's hands fired once and
+  nunchucks hit once; yours did four and two. Both sides now share `resolveBlows`,
+  and the red numbers count all of it.
+- **Three rivals are easier to put down for it.** Milo 13 to 9 and Sable 7 to 5 in
+  the sewer, Tanner 7 to 5 on the last train out. Bot wins over 60 seeds, before
+  and after: sewer 80 and 87%, last train 43 and 47%, the Conductor 42 and 45%.
+  Without that change the sewer fell to 43% and the Conductor to 30%.
+- **Nobody swings on after a counter has put them down** (Cleave).
+- **The route drawn is one they could walk.** `walkPath` knew cover and people but
+  not gaps, heights and ladders, so it drew people across the drop.
+- The browser test ends the round with the real button.
+
 ## v62 — the board says it plainly
 
 Owner: *"The yellow dotted lines don't work, create a much more robust visual

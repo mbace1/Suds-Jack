@@ -1,4 +1,4 @@
-// STAGING: when things happen on screen (v46). Pure — no DOM, no clock.
+// STAGING: when things happen on screen (v46). Pure: no DOM, no clock.
 //
 // combat.js resolves a whole order in one call: the step, the swing, the
 // shove, the death. Drawn as they arrive in the log, all of it lands on the
@@ -6,6 +6,9 @@
 // gives each log entry a time instead: a step takes as long as its path, a
 // swing gathers before it lands, and everything the blow DOES waits for the
 // contact.
+
+import { climbs } from './grid.js?v=9';
+import { crossesEdge } from './rules.js?v=3';
 
 /** Per tile walked. Slow enough to see legs, quick enough not to wait for. */
 export const STEP_MS = 115;
@@ -36,6 +39,9 @@ export function walkPath(state, uid, from, to) {
         const x = p.x + dx, y = p.y + dy, id = k(x, y);
         if (x < 0 || y < 0 || x >= cols || y >= rows || came.has(id)) continue;
         if (state.fullCover?.has(id) || (taken.has(id) && id !== goal)) continue;
+        // The same three refusals as moveRange: thin air, a height without a ladder, a low wall.
+        if (state.floor && (state.hazards?.get(id)?.drop || !climbs(state, p, { x, y }))) continue;
+        if (state.partialEdges && crossesEdge(state.partialEdges, p, { x, y })) continue;
         came.set(id, p); next.push({ x, y });
       }
     }

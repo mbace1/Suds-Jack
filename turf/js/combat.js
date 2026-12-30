@@ -396,14 +396,21 @@ function resolveAttackCmd(state, { uid, targetUid, from, pass, aim }) {
     return { stepped, attack: null, held: 'out-of-position' };
   }
   const opts = { ...(pass ? { pass } : {}), ...(aim && aim !== 'body' ? { aim } : {}) };
+  const attack = resolveBlows(state, attacker, target, opts);
+  attacker.actedAction = true;
+  return { stepped, attack };
+}
+
+// Everything one swing of a weapon is: four from an Uzi, two from nunchucks, one
+// from most. The same for yours and theirs. Only the last one shoves.
+function resolveBlows(state, attacker, target, opts = {}) {
   const blows = attacker.weapon.burst || 1;
   let attack = resolveStrike(state, attacker, target, attacker.weapon, { ...opts, ...(blows > 1 ? { holds: true } : {}) });
   for (let i = 1; i < blows; i++) {
     if (target.hp <= 0 || attacker.hp <= 0 || manhattan(attacker, target) > attacker.weapon.range) break;
     attack = resolveStrike(state, attacker, target, attacker.weapon, { ...opts, again: true, ...(i < blows - 1 ? { holds: true } : {}) });
   }
-  attacker.actedAction = true;
-  return { stepped, attack };
+  return attack;
 }
 
 function resolveReload(state, { uid }) {
@@ -463,6 +470,7 @@ function resolveAbility(state, { uid, ability, targets, tile, shots, pass }) {
     // standing for the next — a second barrel is not fired into a corpse.
     const sequence = ability.shape === 'adjacent-all' ? targets : Array(shots || 1).fill(targets[0]);
     for (const tuid of sequence) {
+      if (unit.hp <= 0) break;   // a counter can put down whoever is swinging
       const t = getUnit(state, tuid);
       if (!t || t.hp <= 0) continue;
       results.push(resolveStrike(state, unit, t, unit.weapon, { ...abilityOpts(ability, state, unit, t), ...(pass ? { pass } : {}) }));
@@ -549,7 +557,7 @@ function resolveRival(state, { uid, plan }) {
     const target = getUnit(state, plan.targetUid);
     if (!target || target.hp <= 0) note = 'target-gone';
     else if (manhattan(enemy, target) > enemy.weapon.range || !hasLOS(state, enemy, target)) note = 'out-of-position';
-    else attacked = resolveStrike(state, enemy, target, enemy.weapon);
+    else attacked = resolveBlows(state, enemy, target);
   }
   state.log.push({ type: 'enemy-turn', uid, name: enemy.name, moved, attacked, reloaded, note });
   return { moved, attacked, reloaded, note };
