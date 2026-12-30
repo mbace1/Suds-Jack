@@ -27,6 +27,7 @@ import { magOf, needsReload, roundsLeft } from '../js/ammo.js';
 import { SPRITE_H, TILE_W, computeLayout, toScreen, FULL_PROPS, PARTIAL_PROPS, PROP_H, RARE_PROPS } from '../js/render.js';
 import { incomingThreats, previewAbility } from '../js/combat.js';
 import { shovePath } from '../js/grid.js';
+import { settle } from '../js/signs.js';
 import { wreck, STAGES } from '../js/street.js';
 import { dressing, blockSrc, PLACES } from '../js/slab.js';
 import { FINE, CELL_W, CELL_H, STAND, NAMES as BODY_NAMES, BODY_SHEETS, STAND_INS, castBodies, sheetSrc } from '../js/bodies.js';
@@ -2740,6 +2741,19 @@ check('broken cover is made of the piece itself, and gets smaller each time', ()
   const bits = f => ink(wreck(data, w, h, foot, 7, 'debris', f).data);
   assert.ok(bits(4) > bits(1) * 6, `${bits(1)} -> ${bits(4)}`);
   assert.deepEqual(wreck(data, w, h, foot, 7, 'rubble').data, wreck(data, w, h, foot, 7, 'rubble').data, 'the same piece breaks the same way');
+});
+
+// Owner: "The yellow dotted lines don't work."
+check('no dashed line anywhere, and labels never cover each other', () => {
+  for (const f of fs.readdirSync(path.join(ROOT, 'js'))) assert.ok(!/setLineDash/.test(fs.readFileSync(path.join(ROOT, 'js', f), 'utf8')), `${f} draws a dashed line`);
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let round = 0; round < 200; round++) {
+    // Up to ten labels over a crowd standing in one corner of the board.
+    const ls = Array.from({ length: 2 + round % 9 }, (_, i) => ({ x: 60 + rnd() * 70, y: 90 + rnd() * 30, w: 16 + rnd() * 34, h: 13, rank: i % 4, of: `u${i}` }));
+    const put = settle(ls, ls.map(l => ({ x: l.x - 11, y: l.y, w: 22, h: 8, of: l.of })), { w: 400, h: 300 });
+    assert.equal(put.length, ls.length, 'a label went missing');
+    for (const a of put) for (const b of put) if (a !== b) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `two labels overlap in round ${round}`);
+  }
 });
 
 console.log(`\n${pass} checks passed`);

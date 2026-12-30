@@ -145,6 +145,7 @@
   .news { font-size: 15px; text-align: center; margin-inline: auto; } .news b { color: #fff; } #titleOld, #titlePeople { box-shadow: 0 3px 0 var(--ink); }
   #menu dl { display: grid; grid-template-columns: auto auto; gap: 4px 18px; text-align: left; font-weight: 600; font-size: 13px; color: #d2cec5; }
   #menu dt { color: var(--gold); }
+  #signKey { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; width: min(760px, 92vw); } #signKey div { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; text-align: left; } #signKey canvas { width: 64px; height: 38px; }
   .bigBtn { min-height: 54px; padding: 12px 30px; border-radius: 12px; border: 2px solid var(--ink); box-shadow: 0 4px 0 var(--ink); background: var(--gold); color: var(--ink); font-size: 17px; }
   .bigBtn.plain { background: var(--plum); color: var(--paper); min-height: 48px; font-size: 15px; }
   .bigBtn[aria-pressed="true"].plain { border-color: var(--gold); }
@@ -311,6 +312,7 @@
       <button id="tapeBtn" class="bigBtn plain" type="button">Video tape look</button>
       <button id="menuRestart" class="bigBtn plain" type="button">Start this fight again</button>
     </div>
+    <div id="signKey"></div>
     <dl id="controls"></dl>
   </div>
 
@@ -324,7 +326,7 @@
     <button id="resultRepeat" class="bigBtn plain" type="button" hidden></button>
   </div>
 
-  <script type="module" src="js/main.js?v=57"></script>
+  <script type="module" src="js/main.js?v=58"></script>
   <script type="module" src="../hub/shell.js?v=294"></script>
 </body>
 </html>

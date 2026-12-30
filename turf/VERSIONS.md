@@ -18,6 +18,28 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v62 — the board says it plainly
+
+Owner: *"The yellow dotted lines don't work, create a much more robust visual
+layer for communication."* Every dashed line and hairline on the board is gone.
+`js/signs.js` draws what replaced them, and `js/render.js` no longer draws a mark
+of its own.
+
+- **A colour means one thing.** Blue is where yours can stand, gold is what you
+  are about to do, red is what a rival is about to do, white is what the place is
+  about to do (water, low bridge, moving cover), green is the way out.
+- **Three places.** On the ground, solid tiles and a wide band along the route
+  somebody will really walk. In the air, one fat arrow for a blow or a shove.
+  Over the head, a label with a tail: the odds, the damage, KO, a rival's weapon.
+- **Labels never cover each other.** `settle` puts them down in order of how much
+  they matter and moves the later one, and keeps off other people's health bars.
+- **The picture steps back.** The city outside the floor is darkened, the floor a
+  little, the people not at all.
+- Picking somebody up brings what is aimed at them forward and lets the rest fade;
+  holding a plan fades the rest further. Nothing is hidden.
+- The menu has a key, drawn by the same code as the board.
+- No rule moved.
+
 ## v61 — end of the line
 
 The last of the ten in `NEXT_TEN.md`. v52 to v61 were built together and ship

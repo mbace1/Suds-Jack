@@ -8,9 +8,10 @@ import {
   AIMS, planAllIntents, skillOffer, learnSkill, incomingArrivals, pendingArrivals, incomingThreats,
   endPlayerTurn, awardXp, xpToNext, applyTrinkets,
 } from './combat.js?v=25';
-import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=36';
-import { createCamera } from './camera.js?v=8';
-import { createInputHandler } from './input.js?v=29';
+import { keyInto } from './signs.js?v=1';
+import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=37';
+import { createCamera } from './camera.js?v=9';
+import { createInputHandler } from './input.js?v=30';
 import { createAnimator } from './anim.js?v=16';
 import { castBodies } from './bodies.js?v=3';
 import { bridgeDue, brakeDue } from './floor.js?v=1';
@@ -43,7 +44,7 @@ const levelUpsEl = $('levelUps'), lessonEl = $('lesson'), resultRepeat = $('resu
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v61';
+const VERSION = 'v62';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 let DATA = null, state = null, layout = null, input = null, camera = null, enemyPhaseRunning = false;
@@ -227,7 +228,7 @@ function insets() {
   const w = stage.clientWidth, h = stage.clientHeight, narrow = w <= 700, flat = h <= 520;
   if (hud.hidden) return { top: 0, right: 0, bottom: 0, left: 0 };
   if (narrow) return { top: 126, right: 4, bottom: Math.min(h * 0.34, 214), left: 4 };
-  if (flat) return { top: 20, right: 14, bottom: 58, left: 84 };
+  if (flat) return { top: 44, right: 14, bottom: 58, left: 84 };
   const ui = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;   // a television's glass is drawn bigger
   return { top: 58 * ui, right: 14, bottom: 104 * ui, left: 112 * ui };
 }
@@ -1191,7 +1192,7 @@ bindActivation(controls.view, () => { play.used('fit'); viewLocked = !viewLocked
 bindActivation(controls.menu, () => showMenu(true));
 function showMenu(open) {
   if (!state || !resultEl.hidden || !titleEl.hidden) return;
-  menuEl.hidden = !open; labelControls();
+  menuEl.hidden = !open; labelControls(); if (open) keyInto($('signKey'));
   $('menuEnd').disabled = state.turn !== 'player' || !!state.result;
   if (open) $('menuResume').focus(); else document.activeElement?.blur?.();
 }

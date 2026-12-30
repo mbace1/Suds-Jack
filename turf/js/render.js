@@ -253,11 +253,9 @@ function pen(ctx) {
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = lw * THIN; ctx.stroke(); }
   };
-  const line = (x0, y0, x1, y1, c, dash, lw = 1) => {
+  const line = (x0, y0, x1, y1, c, _, lw = 1) => {   // never dashed: see signs.js
     ctx.strokeStyle = c; ctx.lineWidth = lw * THIN;
-    ctx.setLineDash(dash || []);
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-    ctx.setLineDash([]);
   };
   const disc = (cx, cy, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); };
   // ctx itself, for the two callers (drawUnit, drawProp) that need
@@ -320,40 +318,14 @@ function hazardDrawables(g, layout, hazards) {
 }
 
 function drawHighlights(g, layout, state) {
-  // Aiming replaces the ordinary overlays outright. Showing move range and
-  // attack targets UNDER a set of firing positions is three meanings in one
-  // colour field, and the player cannot tell which tap does what.
+  // Aiming replaces the ordinary overlays outright: two meanings in one colour
+  // field and the player cannot tell which tap does what.
   if (state.aimTiles && state.aimTiles.length) return;
   if (!state.moveTiles) return;
-  // OUTLINE THE REGION, DO NOT PAINT EVERY TILE IN IT. Owner, 2026-09-05:
-  // "readability and comprehension in general is hard". A 0.48-alpha wash on
-  // each of twenty reachable tiles, each with its own 2px border, was the
-  // loudest thing on the board and it was covering the cover — the props a
-  // player moves TOWARD were being obscured by the overlay saying they could
-  // move there. Same information, a fifth of the ink: a faint fill inside,
-  // and a hard edge drawn only where the region STOPS.
-  const reach = new Set([...state.moveTiles.values()].map(t => `${t.x},${t.y}`));
-  for (const { x: gx, y: gy } of state.moveTiles.values()) {
-    const { x, y } = toScreen(layout, gx, gy);
-    g.diamond(x, y, TILE_W - 2, TILE_H - 1, PAL.MOVE_FILL, null);
-  }
-  const hw = TILE_W / 2, hh = TILE_H / 2;
-  for (const { x: gx, y: gy } of state.moveTiles.values()) {
-    const { x, y } = toScreen(layout, gx, gy);
-    // Each grid step maps to one edge of the diamond: +x runs to the lower
-    // right, +y to the lower left. An edge is drawn only where the tile
-    // across it is out of reach, so the border traces the boundary once
-    // instead of every tile drawing its own box.
-    if (!reach.has(`${gx + 1},${gy}`)) g.line(x + hw, y, x, y + hh, PAL.MOVE_HI_EDGE, null, 1.5);
-    if (!reach.has(`${gx - 1},${gy}`)) g.line(x - hw, y, x, y - hh, PAL.MOVE_HI_EDGE, null, 1.5);
-    if (!reach.has(`${gx},${gy + 1}`)) g.line(x, y + hh, x - hw, y, PAL.MOVE_HI_EDGE, null, 1.5);
-    if (!reach.has(`${gx},${gy - 1}`)) g.line(x, y - hh, x + hw, y, PAL.MOVE_HI_EDGE, null, 1.5);
-  }
+  if (state.moveTiles.size) region(g.ctx, [...state.moveTiles.values()], t => toScreen(layout, t.x, t.y));
   for (const uid of state.attackTiles || []) {
     const u = state.units.find(t => t.uid === uid);
-    if (!u) continue;
-    const { x, y } = toScreen(layout, u.x, u.y);
-    g.diamond(x, y, TILE_W - 2, TILE_H, null, PAL.ATTACK_HI_EDGE, 2);
+    if (u) brackets(g.ctx, toScreen(layout, u.x, u.y), SIGN.you);
   }
 }
 
@@ -611,7 +583,7 @@ function drawUnit(g, layout, unit, isSelected, anim) {
   // changed with it.
   const post = anim && anim.postureFor ? anim.postureFor(unit) : null;
 
-  if (isSelected) g.diamond(tileX, tileY, TILE_W - 2, TILE_H - 1, null, PAL.SELECT_EDGE, 2);
+  if (isSelected) brackets(g.ctx, { x: tileX, y: tileY }, SIGN.you, 1);
   // The shadow is the CARD'S FOOTPRINT, not a fixed blob: a standee on its
   // feet throws a sliver the width of the card, and one lying on the floor
   // throws its whole length. That is most of what sells the thing as an
@@ -638,7 +610,7 @@ function drawUnit(g, layout, unit, isSelected, anim) {
   // above it. Same two house colours as everywhere else in this game.
   const factionColor = unit.faction === 'player' ? PAL.PLAYER
     : unit.faction === 'objective' ? PAL.OBJECTIVE_EDGE : PAL.ENEMY;
-  g.diamond(x, y, TILE_W * 0.56, TILE_H * 0.56, null, factionColor, 1);
+  ring(g.ctx, { x, y }, unit.faction === 'player' ? SIGN.go : unit.faction === 'objective' ? SIGN.out : SIGN.foe, 1.6);
 
   // The animator answers with the current frame of whatever clip this unit is
   // playing, or null for the twelve characters that have no frame set yet —
@@ -865,16 +837,7 @@ function drawUnitFallback(g, unit, x, feetY) {
 // screenshot of the depot showed the cache reading as scenery — the same
 // class of mistake as an extraction pad you cannot see.
 function drawObjectiveMark(g, layout, state) {
-  for (const u of state.units) {
-    if (u.faction !== 'objective' || u.hp <= 0) continue;
-    const p = toScreen(layout, u.x, u.y);
-    const y = p.y - SPRITE_H * 0.75;
-    g.diamond(p.x, p.y, TILE_W - 6, TILE_H - 3, null, PAL.OBJECTIVE_EDGE, 2);
-    g.line(p.x - 7, y, p.x - 3, y, PAL.OBJECTIVE_EDGE, null, 2);
-    g.line(p.x + 3, y, p.x + 7, y, PAL.OBJECTIVE_EDGE, null, 2);
-    g.line(p.x, y - 4, p.x, y - 1, PAL.OBJECTIVE_EDGE, null, 2);
-    g.line(p.x, y + 1, p.x, y + 4, PAL.OBJECTIVE_EDGE, null, 2);
-  }
+  for (const u of state.units) if (u.faction === 'objective' && u.hp > 0) tile(g.ctx, toScreen(layout, u.x, u.y), SIGN.out);
 }
 
 function drawObjectiveBody(g, x, feetY) {
@@ -887,52 +850,13 @@ function drawObjectiveBody(g, x, feetY) {
   return feetY - h - 2;
 }
 
-// The source-tile glyph names the weapon's archetype (GDD §4 requires the
-// attack type itself be visible, not just "something will happen here"): a
-// wedge for melee, a tight burst diamond for a short-range weapon (shotgun),
-// a plain dot for a steady long-range one (handgun) — three silhouettes, no
-// two of the enemy roster's weapons draw the same one.
-function weaponGlyph(g, x, y, weapon) {
-  if (weapon.archetype === 'melee') {
-    g.p(x - 2, y, 4, 1, PAL.TELEGRAPH);
-    g.p(x - 1, y - 1, 2, 1, PAL.TELEGRAPH);
-    g.p(x, y - 2, 1, 1, PAL.TELEGRAPH);
-  } else if (weapon.range <= 2) {
-    g.p(x - 2, y - 2, 4, 4, PAL.TELEGRAPH);
-  } else {
-    g.disc(x, y, 1.5, PAL.TELEGRAPH);
-  }
-}
-
-// The route, not just the destination. A diamond on the tile an enemy will
-// end up on says WHERE; it does not say that this particular body is the one
-// going there, and with four enemies telegraphing at once the board became a
-// scatter of markers nobody could attribute. A line from the unit's own feet
-// to its destination, with an arrowhead, is the attribution.
-function drawIntentPath(g, from, to, colour) {
-  const dx = to.x - from.x, dy = to.y - from.y;
-  const len = Math.hypot(dx, dy);
-  if (len < 2) return;
-  g.line(from.x, from.y - 2, to.x, to.y - 2, colour, [2, 3], 1);
-  // Arrowhead, drawn as two short strokes swept back from the destination
-  // along the path — cheap, and it survives being 3px long on a phone.
-  const ux = dx / len, uy = dy / len, h = 5;
-  g.line(to.x, to.y - 2, to.x - ux * h - uy * h * 0.6, to.y - 2 - uy * h + ux * h * 0.6, colour, null, 1);
-  g.line(to.x, to.y - 2, to.x - ux * h + uy * h * 0.6, to.y - 2 - uy * h - ux * h * 0.6, colour, null, 1);
-}
-
 // A ring under whoever is acting right now, plus a caret above it. Drawn
 // under the units (render()'s order) so it never covers a face.
 function drawSpotlight(g, layout, state) {
-  if (!state.actingUid) return;
-  const u = state.units.find(x => x.uid === state.actingUid);
+  const u = state.actingUid && state.units.find(x => x.uid === state.actingUid);
   if (!u || u.hp <= 0) return;
-  const p = toScreen(layout, u.x, u.y);
-  g.diamond(p.x, p.y, TILE_W + 4, TILE_H + 2, null, PAL.ACTING, 2);
-  g.diamond(p.x, p.y, TILE_W - 4, TILE_H - 2, null, PAL.ACTING, 1);
-  const top = p.y - SPRITE_H - 10;
-  g.line(p.x - 4, top, p.x, top + 4, PAL.ACTING, null, 2);
-  g.line(p.x + 4, top, p.x, top + 4, PAL.ACTING, null, 2);
+  const p = toScreen(layout, u.x, u.y), ink = u.faction === 'player' ? SIGN.you : SIGN.foe;
+  tile(g.ctx, p, ink); brackets(g.ctx, p, ink, 4);
 }
 
 // While an ability is armed the board is in a different mode and has to look
@@ -943,8 +867,7 @@ function drawSpotlight(g, layout, state) {
 function drawAbilityTargets(g, layout, state) {
   const tiles = state.abilityTiles;
   if (!tiles || !tiles.length) return;
-  const mark = (x, y) => g.diamond(x, y, TILE_W - 4, TILE_H - 2,
-    PAL.ABILITY_HI, PAL.ABILITY_HI_EDGE, 2);
+  const mark = (x, y) => tile(g.ctx, { x, y }, SIGN.you);
   for (const t of tiles) {
     if (t.self) {
       const u = state.units.find(x => x.uid === state.selected);
@@ -992,16 +915,7 @@ function drawOverwatch(g, layout, state) {
 // full-information game is the one unforgivable kind — the same reason v22
 // had to put the survive-N counter in the topbar.
 function drawExtraction(g, layout, state) {
-  if (!state.extract || !state.extract.size) return;
-  for (const k of state.extract) {
-    const [x, y] = k.split(',').map(Number);
-    const p = toScreen(layout, x, y);
-    g.diamond(p.x, p.y, TILE_W - 2, TILE_H - 1, PAL.OBJECTIVE, PAL.OBJECTIVE_EDGE, 2);
-    // A chevron pointing off the board: "out is this way", which a coloured
-    // tile alone does not say.
-    g.line(p.x - 5, p.y + 2, p.x, p.y - 3, PAL.OBJECTIVE_EDGE, null, 2);
-    g.line(p.x + 5, p.y + 2, p.x, p.y - 3, PAL.OBJECTIVE_EDGE, null, 2);
-  }
+  for (const k of state.extract || []) { const [x, y] = k.split(',').map(Number); tile(g.ctx, toScreen(layout, x, y), SIGN.out); }
 }
 
 // The firing positions on offer, each labelled with the odds it would give.
@@ -1012,44 +926,28 @@ function drawExtraction(g, layout, state) {
 function drawAimTiles(g, layout, state) {
   const tiles = state.aimTiles;
   if (!tiles || !tiles.length) return;
-  tiles.forEach((t, i) => {
-    const p = toScreen(layout, t.x, t.y);
-    const from = state.plan && state.plan.from, best = from ? from.x === t.x && from.y === t.y : i === 0;
-    g.diamond(p.x, p.y, TILE_W - 4, TILE_H - 2, PAL.AIM_HI, best ? PAL.AIM_BEST : PAL.AIM_EDGE, best ? 3 : 1.5);
-  });
+  const from = state.plan && state.plan.from;
+  region(g.ctx, tiles, t => toScreen(layout, t.x, t.y));
+  const best = from || tiles[0]; tile(g.ctx, toScreen(layout, best.x, best.y), SIGN.you);
 }
 
 // The blow and what the shove adds, kept apart: "1+1" says why it is not 1.
-const harmOf = f => (f.shots > 1 ? `${f.damage}x${f.shots}` : f.extra ? `${f.damage}+${f.extra}` : `${f.damage}`);
+const harmOf = f => (f.shots > 1 ? `${f.damage}x${f.shots}` : f.extra ? `${f.damage}+${f.extra}` : `-${f.damage}`);
 
-function drawForecasts(g, layout, state) {
-  const fc = state.forecasts;
-  if (!fc || !fc.size) return;
+function forecastLabels(g, layout, state, k) {
+  const fc = state.forecasts, out = [];
+  if (!fc || !fc.size) return out;
   // With a target in hand the board answers for that one alone, from the tile
   // that is actually in the plan.
   const plan = state.plan, only = plan && plan.forecast ? plan.targetUid || plan.target : null;
   for (const [uid, base] of fc) {
     if (only && uid !== only) continue;
-    const f = only ? plan.forecast : base;
-    const u = state.units.find(x => x.uid === uid);
+    const f = only ? plan.forecast : base, u = state.units.find(x => x.uid === uid);
     if (!u || u.hp <= 0) continue;
     const p = toScreen(layout, u.x, u.y);
-    const y = p.y - SPRITE_H - 16;
-    const pct = Math.round(f.chance * 100);
-    // "70% · 4" — odds then damage, the two numbers a decision needs. A
-    // lethal shot says so in words, because arithmetic against a health bar
-    // is exactly the work the player should not be doing.
-    const label = f.lethal ? `${pct}% KILL` : `${pct}% · ${harmOf(f)}`;
-    g.ctx.save();
-    g.ctx.font = 'bold 8px monospace';
-    g.ctx.textAlign = 'center';
-    const w = g.ctx.measureText(label).width + 6;
-    g.ctx.fillStyle = 'rgba(7,8,11,0.82)';
-    g.ctx.fillRect(p.x - w / 2, y - 8, w, 10);
-    g.ctx.fillStyle = f.lethal ? PAL.FORECAST_LETHAL : PAL.FORECAST;
-    g.ctx.fillText(label, p.x, y);
-    g.ctx.restore();
+    out.push(label(g.ctx, { x: p.x, y: p.y - SPRITE_H - 13, parts: [`${Math.round(f.chance * 100)}%`, f.lethal ? 'KO' : harmOf(f)], ink: SIGN.you, solid: !!only || f.lethal, rank: only ? 9 : 3, of: uid, k }));
   }
+  return out;
 }
 
 // Where the next rivals are coming in, marked a round before they land. A
@@ -1057,41 +955,17 @@ function drawForecasts(g, layout, state) {
 // this board keeps — so the tile is drawn, the arrival is named, and the
 // round it lands on is on the marker.
 function drawArrivals(g, layout, state) {
-  const due = incomingArrivals(state);
-  if (!due.length) return;
-  for (const r of due) {
-    const p = toScreen(layout, r.x, r.y);
-    g.diamond(p.x, p.y, TILE_W - 4, TILE_H - 2, PAL.ARRIVAL, PAL.ARRIVAL_EDGE, 2);
-    // A downward chevron: something is dropping in here.
-    g.line(p.x - 5, p.y - 6, p.x, p.y - 1, PAL.ARRIVAL_EDGE, null, 2);
-    g.line(p.x + 5, p.y - 6, p.x, p.y - 1, PAL.ARRIVAL_EDGE, null, 2);
-  }
+  for (const r of incomingArrivals(state)) tile(g.ctx, toScreen(layout, r.x, r.y), SIGN.foe);
 }
 
 // The arrivals' labels, over the bodies — same split as the aim labels, and
 // for the same reason a screenshot taught: a marker under a sprite is a
 // marker nobody reads.
-function drawArrivalLabels(g, layout, state) {
-  const due = incomingArrivals(state);
-  if (!due.length) return;
-  for (const r of due) {
-    const p = toScreen(layout, r.x, r.y);
-    const def = (state.enemyDefs || []).find(e => e.id === r.enemy);
-    const wait = r.round - state.round;
-    const label = wait <= 0 ? `${def ? def.name : 'RIVAL'} ARRIVING` : `${def ? def.name : 'RIVAL'} · NEXT ROUND`;
-    g.ctx.save();
-    g.ctx.font = 'bold 8px monospace';
-    g.ctx.textAlign = 'center';
-    const w = g.ctx.measureText(label).width + 6;
-    const y = p.y - TILE_H - 4;
-    g.ctx.fillStyle = 'rgba(7,8,11,0.9)';
-    g.ctx.fillRect(p.x - w / 2, y - 8, w, 11);
-    g.ctx.strokeStyle = PAL.ARRIVAL_EDGE; g.ctx.lineWidth = 1;
-    g.ctx.strokeRect(p.x - w / 2, y - 8, w, 11);
-    g.ctx.fillStyle = PAL.ARRIVAL_EDGE;
-    g.ctx.fillText(label, p.x, y);
-    g.ctx.restore();
-  }
+function arrivalLabels(g, layout, state, k) {
+  return incomingArrivals(state).map(r => {
+    const p = toScreen(layout, r.x, r.y), def = (state.enemyDefs || []).find(e => e.id === r.enemy);
+    return label(g.ctx, { x: p.x, y: p.y - 5, parts: [def ? def.name : 'Rival', r.round - state.round <= 0 ? 'lands now' : 'next round'], ink: SIGN.foe, rank: 1, k: k * 0.85 });
+  });
 }
 
 // FOCUS. With five or six rivals telegraphing at once the board carries five
@@ -1104,43 +978,38 @@ function drawArrivalLabels(g, layout, state) {
 // changes, which is the one edit that cannot cost information.
 function threatAlpha(state, intent) {
   if (!state.selected) return 1;
-  return intent.targetUid === state.selected ? 1 : 0.28;
+  return intent.targetUid === state.selected ? 1 : state.plan ? 0.22 : 0.4;
 }
 
+function plansOf(state) {
+  const out = [];
+  for (const [uid, intent] of state.telegraph || []) {
+    const u = state.units.find(q => q.uid === uid);
+    if (u && u.hp > 0 && intent.moveTo) out.push({ u, intent, target: intent.type === 'attack' ? state.units.find(q => q.uid === intent.targetUid) : null, a: threatAlpha(state, intent) });
+  }
+  return out.sort((p, q) => p.a - q.a);   // what is aimed at whoever is picked up lies on top
+}
+// Under the feet: the way each rival will walk, and the tile it will hit.
 function drawTelegraph(g, layout, state) {
-  for (const [uid, intent] of state.telegraph) {
-    const enemy = state.units.find(u => u.uid === uid);
-    if (!enemy || enemy.hp <= 0 || !intent.moveTo) continue;
-    g.ctx.save();
-    g.ctx.globalAlpha = threatAlpha(state, intent);
-    const at = toScreen(layout, intent.moveTo.x, intent.moveTo.y);
-    drawIntentPath(g, toScreen(layout, enemy.x, enemy.y), at, PAL.TELEGRAPH);
-    if (intent.type === 'attack') {
-      const target = state.units.find(u => u.uid === intent.targetUid);
-      if (target) {
-        const tp = toScreen(layout, target.x, target.y);
-        // dash rhythm also carries range: tight for melee/short, long for a
-        // steady handgun shot — one more read a glance can pick up.
-        const dash = enemy.weapon.archetype === 'melee' ? [1, 1] : enemy.weapon.range <= 2 ? [3, 1] : [2, 2];
-        g.line(at.x, at.y - UNIT_H * 0.4, tp.x, tp.y - UNIT_H * 0.3, PAL.TELEGRAPH, dash, 2);
-        g.diamond(tp.x, tp.y, TILE_W - 6, TILE_H - 3, null, PAL.TELEGRAPH, 2);
-        // Where it sends you, off the rival's own preview.
-        const blow = (intent.preview || []).find(e => e.type === 'attack' && e.attackerUid === uid);
-        drawShove(g, layout, blow && blow.forecast.shove, PAL.TELEGRAPH);
-      }
-      weaponGlyph(g, at.x, at.y - UNIT_H - 7, enemy.weapon);
-    } else if (intent.type === 'reload') {
-      // An open bracket over the destination — deliberately NOT the attack
-      // marker, because the whole value of telegraphing a reload is that the
-      // player can tell at a glance which rivals cannot hurt them this turn.
-      g.diamond(at.x, at.y, TILE_W - 8, TILE_H - 4, null, PAL.AMMO, 2);
-      g.line(at.x - 5, at.y - TILE_H * 0.9, at.x + 5, at.y - TILE_H * 0.9, PAL.AMMO, null, 2);
-      g.line(at.x - 5, at.y - TILE_H * 0.9, at.x - 5, at.y - TILE_H * 0.9 + 3, PAL.AMMO, null, 2);
-      g.line(at.x + 5, at.y - TILE_H * 0.9, at.x + 5, at.y - TILE_H * 0.9 + 3, PAL.AMMO, null, 2);
-    } else if (intent.type === 'move') {
-      g.disc(at.x, at.y, 1.5, PAL.TELEGRAPH);
-    }
-    g.ctx.restore();
+  const c = g.ctx, at = t => toScreen(layout, t.x, t.y);
+  for (const { u, intent, target, a } of plansOf(state)) {
+    c.save(); c.globalAlpha = a;
+    if (intent.moveTo.x !== u.x || intent.moveTo.y !== u.y) { ribbon(c, walkPath(state, u.uid, u, intent.moveTo).map(at), SIGN.foe); tile(c, at(intent.moveTo), SIGN.foe, { full: 0.3 }); }
+    c.restore();
+    if (target) { c.save(); c.globalAlpha = Math.max(a, 0.45); tile(c, at(target), SIGN.foe, { danger: true, full: 0.6 }); c.restore(); }
+  }
+}
+// Over the bodies: the blow itself, and where it sends whoever it hits.
+function drawBlows(g, layout, state) {
+  const c = g.ctx;
+  for (const { u, intent, target, a } of plansOf(state)) {
+    if (!target) continue;
+    const from = toScreen(layout, intent.moveTo.x, intent.moveTo.y), to = toScreen(layout, target.x, target.y), near = Math.abs(intent.moveTo.x - target.x) + Math.abs(intent.moveTo.y - target.y) <= 1;
+    c.save(); c.globalAlpha = a;
+    strike(c, { x: from.x, y: from.y - SPRITE_H * 0.4 }, { x: to.x + (from.x - to.x) * (near ? 0.22 : 0.1), y: to.y - SPRITE_H * 0.4 + (from.y - to.y) * 0.1 }, SIGN.foe, near ? 1 : 7, near ? 5 : 4);
+    const blow = (intent.preview || []).find(e => e.type === 'attack' && e.attackerUid === u.uid);
+    drawShove(g, layout, blow && blow.forecast.shove, SIGN.foe);
+    c.restore();
   }
 }
 
@@ -1150,31 +1019,22 @@ function drawTelegraph(g, layout, state) {
 // half your health is the case that kills you and the case a per-attack
 // marker hides. LETHAL is spelled out because a number you have to compare
 // against a health bar you also have to find is two reads, not one.
-function drawThreatBadges(g, layout, state, threats) {
+function threatLabels(g, layout, state, threats, k) {
+  const out = [];
   for (const [uid, t] of threats) {
     const u = state.units.find(x => x.uid === uid);
-    if (!u || u.hp <= 0) continue;
-    // Only what is coming for the CREW. A rival about to be hit by another
-    // rival is not a thing that happens, and a badge over an enemy would read
-    // as damage you are about to deal.
-    if (u.faction !== 'player') continue;
-    const { x, y } = toScreen(layout, u.x, u.y);
-    const text = t.lethal ? 'LETHAL' : `-${t.total}`;
-    const top = y - SPRITE_H - 9;
-    g.ctx.save();
-    g.ctx.font = `bold ${t.lethal ? 7 : 8}px monospace`;
-    const w = g.ctx.measureText(text).width + 6;
-    g.ctx.fillStyle = 'rgba(7,8,11,0.85)';
-    g.ctx.fillRect(x - w / 2, top - 7, w, 10);
-    g.ctx.strokeStyle = PAL.TELEGRAPH;
-    g.ctx.lineWidth = 1;
-    g.ctx.strokeRect(x - w / 2, top - 7, w, 10);
-    g.ctx.fillStyle = t.lethal ? PAL.HP_BAD : PAL.TELEGRAPH;
-    g.ctx.textAlign = 'center';
-    g.ctx.textBaseline = 'alphabetic';
-    g.ctx.fillText(text, x, top + 1);
-    g.ctx.restore();
+    if (!u || u.hp <= 0 || u.faction !== 'player') continue;
+    const p = toScreen(layout, u.x, u.y);
+    out.push(label(g.ctx, { x: p.x, y: p.y - SPRITE_H - 13, parts: [t.lethal ? 'KO' : `-${t.total}`], ink: SIGN.foe, solid: true, rank: t.lethal ? 8 : 7, of: uid, k }));
   }
+  return out;
+}
+// What a rival is going to do it with, over the rival: a weapon, or a rest.
+function intentLabels(g, layout, state, k) {
+  return plansOf(state).filter(p => p.intent.type !== 'move' && p.a === 1 && !(state.forecasts && state.forecasts.has(p.u.uid))).map(({ u, intent, a }) => {
+    const p = toScreen(layout, u.x, u.y);
+    return label(g.ctx, { x: p.x, y: p.y - SPRITE_H - 13, parts: intent.type === 'attack' ? [{ arm: u.weapon.id }] : ['reloads'], ink: intent.type === 'attack' ? SIGN.foe : '#9fc7de', rank: a, of: u.uid, k: k * 0.85 });
+  });
 }
 
 // A weapon-swap drop (combat.js's state.drops): a small pulseless marker on
@@ -1184,7 +1044,7 @@ function drawThreatBadges(g, layout, state, threats) {
 // for free instead of a fourth icon language.
 function drawDrop(g, layout, drop, weaponDefs) {
   const { x, y } = toScreen(layout, drop.x, drop.y);
-  g.diamond(x, y, TILE_W * 0.5, TILE_H * 0.5, null, PAL.TELEGRAPH);
+  g.diamond(x, y, TILE_W * 0.6, TILE_H * 0.6, 'rgba(11,11,18,.55)', '#ffffff', 1.6);
   if (drop.trinketId) {
     // A trinket has no weapon glyph to borrow, and inventing a per-item icon
     // would be a fifth icon language for five flat stat bumps. One mark for
@@ -1203,10 +1063,7 @@ function drawDrop(g, layout, drop, weaponDefs) {
 // drawn once a key or a pad has actually been used (input.js's cursorActive
 // flag): a cursor nobody asked for is just noise for a mouse/touch player.
 function drawCursor(g, layout, state) {
-  if (!state.cursor) return;
-  const { x, y } = toScreen(layout, state.cursor.x, state.cursor.y);
-  g.diamond(x, y, TILE_W - 4, TILE_H, null, PAL.CURSOR);
-  g.diamond(x, y, TILE_W - 12, TILE_H - 6, null, PAL.CURSOR);
+  if (state.cursor) brackets(g.ctx, toScreen(layout, state.cursor.x, state.cursor.y), '#ffffff', 5);
 }
 
 // How many real pixels the canvas carries per board pixel. main.js sizes the
@@ -1230,7 +1087,19 @@ export const sampleFor = layout => (SUPERSAMPLE = layout.place ? (fine() ? 5 : 4
 
 import { bridgeDue } from './floor.js?v=1';
 import { drawArm } from './arms.js?v=1';
+import { walkPath } from './stage.js?v=1';
+import { SIGN, setHeft, hush, region, tile, brackets, ring, ribbon, strike, coin, label, drawLabels } from './signs.js?v=1';
 
+// A phone held sideways shows the board at half the size, so its labels are bigger.
+const small = () => typeof innerHeight !== 'undefined' && Math.min(innerHeight, innerWidth) < 520;
+// Every tile somebody could stand on, as screen points: what the picture is about.
+function standable(state, layout) {
+  const out = [];
+  for (let y = 0; y < state.grid.rows; y++) for (let x = 0; x < state.grid.cols; x++) {
+    const k = `${x},${y}`; if (state.hazards.get(k)?.drop) continue; out.push(toScreen(layout, x, y));
+  }
+  return out;
+}
 export function render(canvas, state, layout, anim = null) {
   lastRenderArgs = { canvas, state, layout, anim };
   const ctx = canvas.getContext('2d');
@@ -1247,6 +1116,10 @@ export function render(canvas, state, layout, anim = null) {
   ctx.clearRect(0, 0, layout.width, layout.height);
   const slab = slabFor(layout);
   if (slab) ctx.drawImage(slab, 0, 0, layout.width, layout.height);
+  setHeft(layout.place ? 1 : 0.6);
+  // While a blow is being played out the picture is of the blow, and nothing else.
+  const playing = !!(state.floor && anim && anim.busyFor && anim.busyFor() > 0), talking = state.turn === 'player' && !playing && !state.units.some(u => u.bare);
+  if (slab && !state.units.some(u => u.bare)) hush(ctx, layout.width, layout.height, standable(state, layout));
   // What is being weighed, not what is: the plan the player is looking at,
   // its ghost, and the rivals' answer to it (input.js, state.plan).
   const plan = state.turn === 'player' ? state.plan : null, view = afterPlan(state, plan);
@@ -1263,6 +1136,7 @@ export function render(canvas, state, layout, anim = null) {
   drawAbilityTargets(g, layout, state);
   // Under the props and bodies, over the highlights: the ring belongs on the
   // ground the unit is standing on, not painted across its chest.
+  if (talking) drawTelegraph(g, layout, view);
   drawSpotlight(g, layout, state);
   if (plan) drawPlanPath(g, layout, state, plan);
 
@@ -1284,24 +1158,22 @@ export function render(canvas, state, layout, anim = null) {
     })),
   ].sort((a, b) => a.depth - b.depth);
   for (const d of drawables) d.draw();
-  // And again over whatever they would walk behind, thin enough to see through.
-  if (plan) { ctx.save(); ctx.globalAlpha = 0.45; drawPlanPath(g, layout, state, plan); ctx.restore(); }
   if (anim) for (const f of anim.effects()) drawEffect(g, layout, f, state);
 
-  // While a blow is being played out the picture is of the blow, and nothing else.
-  const playing = !!(state.floor && anim && anim.busyFor && anim.busyFor() > 0);
-  if (state.turn === 'player' && !playing) {
-    drawTelegraph(g, layout, view);
-    if (plan && plan.forecast) { if (plan.forecast.route) drawRoute(g, layout, state, plan.forecast); else drawShove(g, layout, plan.forecast.shove, PAL.AIM_BEST); }
+  if (talking) {
+    const turning = !state.floor ? [] : plan && plan.after ? plan.after.turning || [] : state.turning || [], f = plan && plan.forecast;
+    drawBlows(g, layout, view);
+    drawTurning(g, layout, turning, view);
+    if (f) { if (f.route) drawRoute(g, layout, state, f); else drawShove(g, layout, f.shove, SIGN.you); }
     if (plan && plan.ways && plan.ways.length > 1) drawWays(g, layout, plan);
     if (state.floor) drawShields(g, layout, state);
-    if (state.floor) drawTurning(g, layout, plan && plan.after ? plan.after.turning || [] : state.turning || [], view);
-    drawThreatBadges(g, layout, view, plan && plan.after ? plan.after.threats : incomingThreats(state));
-    drawForecasts(g, layout, state);
-    drawArrivalLabels(g, layout, state);
     drawOverwatch(g, layout, state);
     drawCursor(g, layout, state);
-  }
+    const k = (small() ? 1.12 : 1) * (layout.place ? 1 : 0.7), threats = plan && plan.after ? plan.after.threats : incomingThreats(state);
+    const bars = view.units.filter(u => u.hp > 0).map(u => { const p = toScreen(layout, u.x, u.y); return { x: p.x - 11, y: p.y - SPRITE_H - 11, w: 22, h: 8, of: u.uid }; });
+    layout.said = drawLabels(ctx, [...threatLabels(g, layout, view, threats, k), ...forecastLabels(g, layout, state, k), ...turningLabels(g, layout, turning, view, k),
+      ...(f && f.route && f.route.length ? routeLabels(g, layout, state, f, k) : []), ...intentLabels(g, layout, view, k), ...arrivalLabels(g, layout, state, k)], bars, { w: layout.width, h: layout.height });
+  } else layout.said = [];
 
   // Damage numbers last, above every unit and overlay: a number that a
   // later-drawn sprite paints over is a number the player does not read.
@@ -1347,58 +1219,33 @@ function chunkInks(entry) {
 // arced when it is thrown over somebody, and a burst on whatever it hits.
 function drawShove(g, layout, shove, ink) {
   if (!shove) return;
-  const a = toScreen(layout, shove.from.x, shove.from.y), b = toScreen(layout, shove.to.x, shove.to.y), c = g.ctx;
+  const a = toScreen(layout, shove.from.x, shove.from.y), b = toScreen(layout, shove.to.x, shove.to.y);
   const hit = shove.crash && toScreen(layout, shove.crash.x, shove.crash.y);
   const end = hit && shove.crash.into !== 'low' ? { x: (b.x + hit.x) / 2, y: (b.y + hit.y) / 2 } : b;
-  if (end.x !== a.x || end.y !== a.y) {
-    const mid = { x: (a.x + end.x) / 2, y: (a.y + end.y) / 2 - (shove.thrown ? 26 : 0) };
-    const ux = end.x - mid.x, uy = end.y - mid.y, l = Math.hypot(ux, uy) || 1, dx = ux / l, dy = uy / l;
-    for (const [col, lw] of [[PAL.INK, 4.5], [ink, 2]]) {
-      c.strokeStyle = col; c.lineWidth = lw * THIN; c.lineCap = 'round'; c.lineJoin = 'round';
-      c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(mid.x, mid.y, end.x, end.y); c.stroke();
-      c.beginPath(); c.moveTo(end.x - dx * 6 - dy * 4, end.y - dy * 6 + dx * 4); c.lineTo(end.x, end.y); c.lineTo(end.x - dx * 6 + dy * 4, end.y - dy * 6 - dx * 4); c.stroke();
-    }
-    c.lineCap = 'butt'; c.lineJoin = 'miter';
-  }
-  if (hit) star(c, end.x, end.y, 7, [PAL.INK, ink, '#fffbe8']);
+  if (end.x !== a.x || end.y !== a.y) strike(g.ctx, a, end, ink, shove.thrown ? 13 : 1, 5);
+  if (hit) star(g.ctx, end.x, end.y, 9, [PAL.INK, ink, '#ffffff']);
 }
 // ── New York: where a body goes, and what the place does ───────────
 const wading = (layout, unit, off) => layout.wet && layout.wet.has(`${Math.round(unit.x + (off ? off.gx : 0))},${Math.round(unit.y + (off ? off.gy : 0))}`) && !(off && off.lift);
-const PASS_INKS = ['#ffe9a8', '#ffb84a', '#ff7a4a', '#ff4a7a'];
-function arrow(c, a, b, ink, lift, wide = 2.4) {
-  const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - lift * 2 }, ux = b.x - mid.x, uy = b.y - mid.y, l = Math.hypot(ux, uy) || 1, dx = ux / l, dy = uy / l;
-  c.lineCap = c.lineJoin = 'round';
-  for (const [col, lw] of [[PAL.INK, wide * 2.1], [ink, wide]]) {
-    c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(mid.x, mid.y, b.x, b.y); c.stroke();
-    c.beginPath(); c.moveTo(b.x - dx * 6 - dy * 4, b.y - dy * 6 + dx * 4); c.lineTo(b.x, b.y); c.lineTo(b.x - dx * 6 + dy * 4, b.y - dy * 6 - dx * 4); c.stroke();
-  }
-  c.lineCap = 'butt'; c.lineJoin = 'miter';
-  return { x: (a.x + 2 * mid.x + b.x) / 4, y: (a.y + 2 * mid.y + b.y) / 4 };
-}
-function tag(c, x, y, text, ink, back = 'rgba(7,8,11,.9)') {
-  c.font = 'bold 8px ui-rounded, sans-serif'; c.textAlign = 'center'; const w = c.measureText(text).width + 7;
-  c.fillStyle = back; c.beginPath(); c.roundRect(x - w / 2, y - 6, w, 11, 3); c.fill(); c.fillStyle = ink; c.fillText(text, x, y + 2.5);
-}
 function drawRoute(g, layout, state, f) {
-  const c = g.ctx; let last = null;
-  const at = t => { const p = toScreen(layout, t.x, t.y); return { x: p.x, y: p.y - 7 }; };
+  const c = g.ctx, at = t => { const p = toScreen(layout, t.x, t.y); return { x: p.x, y: p.y - 7 }; };
+  let last = null; const coins = [];
   f.route.forEach((leg, i) => {
-    const ink = PASS_INKS[Math.min(i, 3)], next = f.route[i + 1], a = at(leg.from), b = at(next ? next.from : leg.to);
+    const next = f.route[i + 1], a = at(leg.from), b = at(next ? next.from : leg.to);
     if (a.x === b.x && a.y === b.y) return;
-    const m = arrow(c, a, b, ink, i ? 13 : 7, 2.2 + i * 0.5); last = { ...b, to: leg.to };
-    if (i) { c.fillStyle = PAL.INK; c.beginPath(); c.arc(m.x, m.y, 6.5, 0, 7); c.fill(); c.fillStyle = ink; c.beginPath(); c.arc(m.x, m.y, 5.2, 0, 7); c.fill(); c.fillStyle = PAL.INK; c.font = 'bold 8px sans-serif'; c.textAlign = 'center'; c.fillText(String(i), m.x, m.y + 2.8); }
+    const m = strike(c, a, b, SIGN.you, i ? 13 : 7, 5); last = { ...b, to: leg.to };
+    if (i) coins.push([m, String(i)]);
   });
-  if (!last) return;
-  const hz = state.hazards.get(`${last.to.x},${last.to.y}`), crash = f.shove && f.shove.crash;
-  if (hz && hz.lethal) tag(c, last.x, last.y - 10, hz.name.toUpperCase(), '#ffcf5a');
-  else if (crash) star(c, last.x, last.y, 7, [PAL.INK, '#ff7a4a', '#fffbe8']);
+  for (const [m, n] of coins) coin(c, m, n, '#ffffff');
+  if (last && f.shove && f.shove.crash) star(c, last.x, last.y, 9, [PAL.INK, SIGN.you, '#ffffff']);
+}
+function routeLabels(g, layout, state, f, k) {
+  const end = f.route[f.route.length - 1].to, hz = state.hazards.get(`${end.x},${end.y}`), p = toScreen(layout, end.x, end.y);
+  return hz && hz.lethal ? [label(g.ctx, { x: p.x, y: p.y - 12, parts: [hz.name], ink: SIGN.you, solid: true, rank: 8, k })] : [];
 }
 // The other ways it could end: a dot on each, which is also what to tap.
 function drawWays(g, layout, plan) {
-  plan.ways.forEach((w, i) => {
-    if (i === plan.way) return; const p = toScreen(layout, w.end.x, w.end.y);
-    g.ctx.fillStyle = PAL.INK; g.ctx.beginPath(); g.ctx.arc(p.x, p.y, 5, 0, 7); g.ctx.fill(); g.ctx.fillStyle = w.forecast.lethal ? '#ff4a7a' : '#ffe9a8'; g.ctx.beginPath(); g.ctx.arc(p.x, p.y, 3.4, 0, 7); g.ctx.fill();
-  });
+  plan.ways.forEach((w, i) => { if (i !== plan.way) ring(g.ctx, toScreen(layout, w.end.x, w.end.y), SIGN.you, w.forecast.lethal ? 4 : 2.2); });
 }
 // Taking cover, the way it is read everywhere else: a shield on the side that is
 // covered, full behind something tall and half behind something low.
@@ -1416,24 +1263,27 @@ function drawPlace(g, layout, state) {
   const F = state.floor, c = g.ctx;
   if (F.water) for (const k of F.water.tiles) {
     const [x, y] = k.split(',').map(Number); if ((x + y) % 2) continue;
-    const a = toScreen(layout, x - 0.18 * F.water.dx, y - 0.18 * F.water.dy), b = toScreen(layout, x + 0.18 * F.water.dx, y + 0.18 * F.water.dy);
-    c.strokeStyle = 'rgba(230,255,210,.75)'; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(a.x - 1, a.y - 4); c.lineTo(b.x, b.y); c.lineTo(a.x - 6, a.y + 1.5); c.stroke(); c.lineCap = 'butt';
+    const a = toScreen(layout, x - 0.3 * F.water.dx, y - 0.3 * F.water.dy), b = toScreen(layout, x + 0.3 * F.water.dx, y + 0.3 * F.water.dy);
+    c.globalAlpha = 0.75; strike(c, a, b, SIGN.place, 0, 3); c.globalAlpha = 1;
   }
-  const due = bridgeDue(state);
-  if (due === 0) for (const [k, z] of F.z) if (z > F.bridge.above) { const [x, y] = k.split(',').map(Number), p = toScreen(layout, x, y); g.diamond(p.x, p.y, TILE_W - 3, TILE_H - 1.5, 'rgba(255,74,60,.2)', 'rgba(255,110,90,.55)', 1); }
+  if (bridgeDue(state) === 0) for (const [k, z] of F.z) if (z > F.bridge.above) { const [x, y] = k.split(',').map(Number); tile(c, toScreen(layout, x, y), SIGN.place, { danger: true, full: 0.3 }); }
   for (const m of state.movers || []) {
-    const n = m.path[(m.i + 1) % m.path.length], p = toScreen(layout, n[0], n[1]);
-    c.setLineDash([3, 2.5]); g.diamond(p.x, p.y, TILE_W - 5, TILE_H - 2.5, 'rgba(255,226,150,.1)', '#ffe296', 1.4); c.setLineDash([]);
+    const n = m.path[(m.i + 1) % m.path.length], o = m.path[m.i % m.path.length], p = toScreen(layout, n[0], n[1]);
+    tile(c, p, SIGN.place, { full: 0.3 }); strike(c, toScreen(layout, o[0], o[1]), p, SIGN.place, 1, 5);
   }
 }
 // Who will be moved when the round turns, and what it costs them.
 function drawTurning(g, layout, list, view) {
   for (const t of list) {
-    const u = view.units.find(q => q.uid === t.uid); if (!u || u.hp <= 0) continue;
-    const a = toScreen(layout, t.from.x, t.from.y), b = toScreen(layout, t.x, t.y), ink = t.why === 'water' ? '#9dffb0' : '#ff8a6a';
-    if (a.x !== b.x || a.y !== b.y) arrow(g.ctx, { x: a.x, y: a.y - 3 }, { x: b.x, y: b.y - 3 }, ink, 3, 1.8);
-    if (u.faction === 'player' || t.killed) tag(g.ctx, b.x, b.y - 11, t.killed ? 'GONE' : t.damage ? `-${t.damage}` : 'CARRIED', t.killed ? '#ff6a5e' : ink);
+    const u = view.units.find(q => q.uid === t.uid), a = toScreen(layout, t.from.x, t.from.y), b = toScreen(layout, t.x, t.y);
+    if (u && u.hp > 0 && (a.x !== b.x || a.y !== b.y)) strike(g.ctx, { x: a.x, y: a.y - 3 }, { x: b.x, y: b.y - 3 }, SIGN.place, 3, 5);
   }
+}
+function turningLabels(g, layout, list, view, k) {
+  return list.filter(t => { const u = view.units.find(q => q.uid === t.uid); return u && u.hp > 0 && (u.faction === 'player' || t.killed); }).map(t => {
+    const b = toScreen(layout, t.x, t.y);
+    return label(g.ctx, { x: b.x, y: b.y - 8, parts: [t.killed ? 'gone' : t.damage ? `-${t.damage}` : 'carried'], ink: SIGN.place, solid: !!(t.killed || t.damage), rank: 5, k });
+  });
 }
 
 // ── the plan ───────────────────────────────────────────────────────
@@ -1445,13 +1295,8 @@ function afterPlan(state, plan) {
 }
 function drawPlanPath(g, layout, state, plan) {
   if (!plan.path || plan.path.length < 2) return;
-  const c = g.ctx, pts = plan.path.map(t => toScreen(layout, t.x, t.y)), end = pts[pts.length - 1];
-  for (const [col, lw] of [[PAL.INK, 5], ['#fff4cf', 2.5]]) {
-    c.strokeStyle = col; c.lineWidth = lw * THIN; c.lineJoin = 'round'; c.lineCap = 'round';
-    c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.stroke();
-  }
-  c.lineCap = 'butt'; c.lineJoin = 'miter';
-  g.diamond(end.x, end.y, TILE_W - 3, TILE_H - 1.5, 'rgba(255,244,207,0.35)', '#fff4cf', 2);
+  const pts = plan.path.map(t => toScreen(layout, t.x, t.y));
+  ribbon(g.ctx, pts, SIGN.you); tile(g.ctx, pts[pts.length - 1], SIGN.you);
 }
 // Where they would be standing, drawn through.
 function ghostOf(g, layout, state, plan) {

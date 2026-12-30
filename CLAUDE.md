@@ -1140,6 +1140,8 @@ what a place does when a round turns (water, low bridge, brake, moving cover). O
 (dodge, counter, aimed hits) are quoted before a blow, never hidden. `js/people.js` is the
 crew: gift, problem, scars, keepsakes. **Sight is cached per `fullCover` Set**: replace the
 Set when cover moves, never edit it. Run `python3 tools/tokens.py` before a commit.
+**Every mark on the board comes from `js/signs.js` (v62)**: blue yours, gold your blow, red theirs, white the place,
+green the way out; solid shapes, never a dash (a gate checks). Labels go through `settle`, so they never overlap.
 Mood only: no characters or names from anybody's cartoon, film or game.
 **THEY LEARN FROM YOU (v51, `turf/CONCEPT.md`), in The Yard only.** `js/habits.js` is
 pure: `decide` names one command for one person off the board's own previews, `spot`
