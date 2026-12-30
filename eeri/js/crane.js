@@ -13,8 +13,9 @@
 // wind back, then strike — because that read is already learned.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=120';
-import { craftMat, craftBox, snugBox } from './craft.js?v=120';
+import { PAL, mix } from './palette.js?v=121';
+import { craftMat, craftBox, snugBox } from './craft.js?v=121';
+import { GEAR } from './work-kinds.js?v=121';
 
 export function buildCraneModel(tint = 0) {
   const T = (c) => (tint > 0 ? mix(c, PAL.SKY_PALE, tint) : c);
@@ -174,6 +175,9 @@ export class Crane {
     this._v = new THREE.Vector3();
   }
 
+  dress(how, w) { this.how = how; this.gear = GEAR[how]?.(this, w) || null; }      // js/work-kinds.js
+  debug() { return this.gear?.debug() ?? null; }
+
   box() { return { x: this.x, y: this.y, hw: this.hw, h: this.h }; }
   seatWorld(v) { return this.n.seat.getWorldPosition(v); }
   stepWorld(v) { return this.n.step.getWorldPosition(v); }
@@ -190,6 +194,7 @@ export class Crane {
   heave() {
     if (this.swing !== 'rest') return false;
     this.swing = 'wind'; this.swingT = 0; this.struckThisSwing = false;
+    this.driven = false;     // a swing it began by itself, parked, is no blow of his
     return true;
   }
 
@@ -239,7 +244,7 @@ export class Crane {
       // DOWN SWINGS; it does not lower the jib as well. It did both, and a held
       // button put the ball a tile under the ground it was swinging over.
       this.boomTarget = Math.max(0.4, Math.min(0.86, this.boomTarget + dir * 0.9 * dt));
-      if (controls.swing) this.heave();
+      if (controls.swing && this.heave()) this.driven = true;
     }
     this.animate(dt, drive);
   }
@@ -321,5 +326,6 @@ export class Crane {
       p.scale.setScalar(1 + p.life * 2.2);
       p.material.opacity = 0.42 * (1 - p.life);
     }
+    this.gear?.step(dt);
   }
 }
