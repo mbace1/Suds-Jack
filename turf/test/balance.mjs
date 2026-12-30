@@ -41,7 +41,7 @@ const readJson = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'ut
 const WEAPONS = readJson('weapons.json').weapons;
 const UNITS = readJson('units.json').units;
 const ENEMIES = readJson('enemies.json').enemies;
-const ENCOUNTERS = readJson('encounters.json').encounters;
+const ENCOUNTERS = readJson('encounters.json').encounters.filter(e => e.rules !== 'new-york');   // New York is measured by newyork.mjs, with a bot that knows its rules
 const HAZARDS = readJson('hazards.json').hazards;
 const TRINKETS = readJson('trinkets.json').trinkets;
 

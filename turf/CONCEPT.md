@@ -1,5 +1,8 @@
 # TURF: where the concept goes next
 
+> **2026-12-30: the setting is now 90s New York and the hook is passing people
+> on. See `NEXT_TEN.md`.** Habits and Play / Call / Watch below are built and stay.
+
 **Proposed 2026-12-29. The owner has not approved it.** Asked for: *"expand on the
 turf concept ... closer to another Tactics game ... re think the theme, could be
 different cities globally, could be scifi ... unique hooks. Roguelike sessions and

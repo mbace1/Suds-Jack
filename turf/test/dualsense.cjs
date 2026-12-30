@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const set=(i,v)=>p.evaluate(([i,v])=>{P.buttons[i]={pressed:v>0.5,value:v};},[i,v]);
  const press=async i=>{await set(i,1);await p.waitForTimeout(90);await set(i,0);await p.waitForTimeout(160);};
  const get=fn=>p.evaluate(fn);
- await p.goto((process.env.TURF_BASE_URL||'http://127.0.0.1:8767')+'/turf/');await p.locator('#titleStart:not([disabled])').waitFor();await p.waitForTimeout(200);
+ await p.goto((process.env.TURF_BASE_URL||'http://127.0.0.1:8767')+'/turf/?run=old');await p.locator('#titleStart:not([disabled])').waitFor();await p.waitForTimeout(200);
  await press(0);await p.waitForFunction(()=>__turf.state());await p.waitForTimeout(400);
  assert.equal(await get(()=>__turf.state().log.length),0,'the press that started the run was not the first order of it');
  await press(5);const first=await get(()=>__turf.state().selected);assert(first,'R1 picks somebody up');

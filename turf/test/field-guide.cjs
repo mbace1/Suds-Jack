@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
   // edge, so on every fight and every screen there must be none.
   await Promise.all([[390,844],[844,390],[820,1180],[1280,800]].map(async ([width,height])=>{
    const page=await browser.newPage({viewport:{width,height},hasTouch:width<900,isMobile:width<900});
-   await page.goto((process.env.TURF_BASE_URL || 'http://127.0.0.1:8767') + '/turf/');
+   await page.goto((process.env.TURF_BASE_URL || 'http://127.0.0.1:8767') +'/turf/?run=old');
    for (let i=0;i<7;i++) {
     if (i) await page.reload();
     await page.locator('#titleStart:not([disabled])').waitFor();
@@ -21,7 +21,7 @@ const assert = require('node:assert/strict');
  for (const touch of [false,true]) {
    const page = await browser.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:800},hasTouch:touch,isMobile:touch});
    const errors=[]; page.on('pageerror', e=>errors.push(e.message));
-   await page.goto((process.env.TURF_BASE_URL || 'http://127.0.0.1:8767') + '/turf/');
+   await page.goto((process.env.TURF_BASE_URL || 'http://127.0.0.1:8767') +'/turf/?run=old');
    await page.locator('#titleStart:not([disabled])').waitFor();
    await page.locator('#titleStart')[touch?'tap':'click']();
    await page.locator('#title').waitFor({state:'hidden'});

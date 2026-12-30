@@ -47,7 +47,7 @@ async function boot(browser, { reduced = false } = {}) {
   });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(BASE + '/turf/');
+  await page.goto(BASE +'/turf/?run=old');
   await page.locator('#titleStart:not([disabled])').waitFor();
   await page.evaluate(() => __turf.setSequenceIndex(__turf.sequence().ids.indexOf('backlot')));
   await page.locator('#titleStart').click();

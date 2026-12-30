@@ -9,7 +9,7 @@
 //
 // The board is one canvas moved by one CSS transform, so a camera move costs
 // the compositor and never a repaint. There is no second animation loop.
-import { TILE_W, TILE_H, SPRITE_H, toScreen } from './render.js?v=35';
+import { TILE_W, TILE_H, SPRITE_H, toScreen } from './render.js?v=37';
 
 const MOVE_MS = 340, DRAG_SLOP = 10;
 const NEAR = 1.22;          // how much closer the close seat is than the wide one
@@ -25,10 +25,10 @@ const snap = z => Math.round(z / stepAt(z)) * stepAt(z);
  * @param insets () => ({top,right,bottom,left}) how much of the stage the
  *   screen furniture covers, in CSS pixels; the camera composes in the rest.
  */
-export function createCamera({ stage, canvas, layout, insets, onView, onZoom, near = 1 }) {
+export function createCamera({ stage, canvas, behind = null, layout, insets, onView, onZoom, near = 1 }) {
   let imp = { x: 0, y: 0, scale: 1 }, z = 2, x = layout.width / 2, y = layout.height / 2, seat = 'wide';
   let userNear = near, still = null;
-  canvas.style.width = `${layout.width}px`; canvas.style.height = `${layout.height}px`;
+  for (const el of [canvas, behind]) if (el) { el.style.width = `${layout.width}px`; el.style.height = `${layout.height}px`; }
 
   // The part of the stage nothing is lying on.
   function free() {
@@ -40,6 +40,16 @@ export function createCamera({ stage, canvas, layout, insets, onView, onZoom, ne
     const f = free(), hw = f.w / 2 / z, hh = f.h / 2 / z, pad = 10;
     const hold = (v, half, len) => (len + pad * 2 <= half * 2 ? len / 2 : Math.min(len + pad - half, Math.max(half - pad, v)));
     x = hold(x, hw, layout.width); y = hold(y, hh, layout.height);
+    cover();
+  }
+  // A place is a picture, so its edge never shows while there is picture to show instead.
+  function cover() {
+    if (!layout.place) return;
+    const f = free(), one = (v, at, half, whole, len) => {
+      const lo = (at + half) / z, hi = len - (whole - at - half) / z;   // nearest the middle may sit to either end
+      return lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v));
+    };
+    x = one(x, f.x, f.w / 2, stage.clientWidth, layout.width); y = one(y, f.y, f.h / 2, stage.clientHeight, layout.height);
   }
   function apply(animate) {
     clearTimeout(still);
@@ -51,6 +61,7 @@ export function createCamera({ stage, canvas, layout, insets, onView, onZoom, ne
     const tx = f.x + f.w / 2 - cx * s + imp.x * z, ty = f.y + f.h / 2 - cy * s + imp.y * z;
     const px = v => (imp.x || imp.y || imp.scale !== 1 ? v.toFixed(2) : Math.round(v));
     canvas.style.transform = `translate(${px(tx)}px, ${px(ty)}px) scale(${+s.toFixed(4)})`;
+    if (behind) { behind.style.transition = canvas.style.transition; behind.style.transform = canvas.style.transform; }
     onView && onView();
     if (animate) still = setTimeout(() => onView && onView(), MOVE_MS + 30);
   }
@@ -67,13 +78,15 @@ export function createCamera({ stage, canvas, layout, insets, onView, onZoom, ne
     return { w: x1 - x0, h: y1 - y0, x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
   }
   let everyone = null;
-  const wideZ = () => { const fit = everyone ? fitOf(boxOf(everyone), free()) : 2; const s = Math.floor(fit / stepAt(fit) + 0.02) * stepAt(fit); return s >= 0.75 ? s : Math.max(0.5, fit); };
+  // A place is a picture of somewhere: never so close that it stops being one.
+  const most = units => (layout.place ? Math.max(1.6, free().w / units) : Infinity);
+  const wideZ = () => { const fit = Math.min(everyone ? fitOf(boxOf(everyone), free()) : 2, most(400)); const s = Math.floor(fit / stepAt(fit) + 0.02) * stepAt(fit); return s >= 0.75 ? s : Math.max(0.5, fit); };
   const nearZ = () => Math.max(snap(Math.max(wideZ() * NEAR, NEAR_FLOOR) * userNear), wideZ());
 
   /** Everybody in the fight, and whatever it is about. */
   function wide(tiles, animate = true) {
     everyone = tiles; seat = 'wide'; z = wideZ();
-    const b = boxOf(tiles); x = b.x; y = b.y; hold(b); apply(animate);
+    const b = boxOf(tiles); x = b.x; y = b.y; hold(b); cover(); apply(animate);
   }
   // Clamping to the block may not push somebody out of a picture framed for them.
   function hold(b) {
@@ -89,7 +102,7 @@ export function createCamera({ stage, canvas, layout, insets, onView, onZoom, ne
     // Lean toward the middle of the block, so somebody at its edge is not
     // shown against a screenful of empty sky.
     x = b.x + (layout.width / 2 - b.x) * 0.34; y = b.y + (layout.height / 2 - b.y) * 0.2;
-    hold({ ...b, w: b.w + 40, h: b.h + 30 }); apply(animate); return true;
+    hold({ ...b, w: b.w + 40, h: b.h + 30 }); cover(); apply(animate); return true;
   }
   /** Only as much as it takes to keep this tile in the picture. */
   function keep(tile, animate = true) {
