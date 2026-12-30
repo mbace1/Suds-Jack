@@ -4,7 +4,7 @@
 //   glow   the older look: lines bend into height rings and give off light
 // A change is a wave that runs out from Ronnie and redraws the land behind it.
 import * as THREE from 'three';
-import { INK } from './pen.js?v=15';
+import { INK } from './pen.js?v=16';
 // flat dunes hills crater summit canyon terraces sea meadow clouds giant columns swell spires ribs isles folds spiral steps : [grass, glow]
 export const MIX = [[0, .1], [0, .08], [.72, .1], [0, .7], [.35, .2], [0, .25], [.45, .15], [0, .6], [1.05, .12], [0, .5], [.5, .2], [0, .75], [.15, .6], [.2, .5], [.1, .3], [.6, .2], [0, .1], [.1, .3], [0, .12]];
 export class Blend {
@@ -24,7 +24,9 @@ export const STYLE = `uniform vec4 sty,fro; uniform float fight;
 export const FIELD = `
   float own(vec2 p,float h){ float ca=cos(turn),sa=sin(turn),u=p.x*ca+p.y*sa,v=p.y*ca-p.x*sa,l=length(p); if(ab.y>.5)return pattern(u,v,h); float wob=2.6*sin(u*.09+v*.05+1.)+1.4*sin(v*.17-u*.06);
     if(kind<.5)return l*1.1+1.6*sin(atan(p.y,p.x)*3.+l*.10-t*.3); if(kind<2.5||(kind>7.5&&kind<8.5))return v*.9+h*1.25+wob; if(kind<3.5)return l*.9+h*.7+wob; if(kind<4.5||(kind>12.5&&kind<13.5))return atan(p.y,p.x)*40.7436654+l*.35+wob*.5; if(kind<5.5)return u*.95+h*.22+wob*.8; if(kind<6.5)return h*2.6+v*.25; if(kind<7.5)return v*.9+h*1.2+1.3*sin(u*.3-t*.7)+.7*sin(u*.7+v*.3+t*.9); if(kind<10.5)return h*1.1+v*.8+wob*.6; if(kind<11.5)return h*1.5+(u+v)*.5; if(kind<12.5)return l*.8-h*.5+wob; return u*.9+h*.9; }
-  float field(vec2 p,float h,float glow){ return mix(own(p,h),h*3.1+(p.x-p.y)*.06,glow*.8); }`;
+  // The part that counts turns round the middle. It must never be scaled, or the lines stop meeting where the turn closes.
+  float winds(vec2 p){ float ca=cos(turn),sa=sin(turn); if(ab.y>.5)return ab.y>2.5&&ab.y<3.5?atan(p.y*ca-p.x*sa,p.x*ca+p.y*sa)*10.1859164:0.; return (kind>3.5&&kind<4.5)||(kind>12.5&&kind<13.5)?atan(p.y,p.x)*40.7436654:0.; }
+  float field(vec2 p,float h,float glow){ float a=winds(p); return a+mix(own(p,h)-a,h*3.1+(p.x-p.y)*.06,glow*.8); }`;
 const WIND = 'float wind(vec2 p){ return sin(dot(p,vec2(.16,.11))-t*1.7)*.6+sin(dot(p,vec2(-.07,.31))-t*2.6)*.28+sin(p.x*.9+p.y*.7-t*4.2)*.12; }';
 export function grass(U, few, common, height, zones) {
   const N = few ? 22000 : 74000, g = new THREE.InstancedBufferGeometry(), off = new Float32Array(N * 4); for (let i = 0; i < N; i++) { off[i * 4] = Math.random(); off[i * 4 + 1] = Math.random(); off[i * 4 + 2] = Math.random(); off[i * 4 + 3] = i % 5 < 2 ? 30 : i % 5 < 4 ? 62 : 120; }

@@ -2,7 +2,7 @@
 // Ronnie starts as one thin line of melody. Every pill colour is an instrument, so the band is the pills you took.
 //   orange bass · yellow bells · green mallets · blue chords · purple lead
 // The last enemy plays Ronnie's tune backwards, and takes the band with the colours.
-import { actOf } from '../content/acts.js?v=15';
+import { actOf } from '../content/acts.js?v=16';
 export const HUES = { bass: 28, bell: 50, mallet: 125, chord: 205, lead: 266 };
 const SCALES = { dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 4, 5, 7, 8, 10], minor: [0, 2, 3, 5, 7, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], harmonic: [0, 2, 3, 5, 7, 8, 11], major: [0, 2, 4, 5, 7, 9, 11] };
 // Each path has its own key, so the way you choose is heard at once.

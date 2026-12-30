@@ -1,5 +1,10 @@
 # Roust — Version Log
 
+## v16 — 2026-12-30
+- What grows on Ronnie is cut like gems now: dark inside, engraved, every edge lit, so it belongs with the rest of the drawing
+- The impossible shapes in the sky are engraved too, and no longer sink into the haze
+- The spiral, summit and spires lands had a seam where their lines closed the circle. It is gone, and the spiral winds much more boldly
+
 ## v15 — 2026-12-29
 - The picture sharpens itself again when there is room, not only the other way, and never in the middle of a fight. It remembers what suited this device
 - Settings has a speed test: four heavy scenes, how long each takes to draw, and the sharpest picture that stays smooth here

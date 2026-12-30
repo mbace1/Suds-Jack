@@ -2,15 +2,15 @@
 // It draws the same game as the other look. Rides and big moments still use that one.
 // Danger is pink and nothing else is. Lines go quiet round Ronnie, under enemies and under shots.
 import * as THREE from 'three';
-import { Fluid, FLUID } from './fluid.js?v=15';
-import { ABSTRACT } from './abstract.js?v=15';
-import { Moons, BEAMS } from './moon.js?v=15';
-import { Loft } from './loft.js?v=15';
-import { Blend, STYLE, FIELD, grass } from './blend.js?v=15';
-import { shared, LAND, INK, hueTones, hash, PAINTS, WHITE, DANGER } from './pen.js?v=15';
-import { GROW, swell, telegraph, ownedPaints, foeMarks } from './figures.js?v=15';
-import { hatShape, SEAT } from './bird.js?v=15';
-import { CHAMPIONS } from '../content/effects.js?v=15';
+import { Fluid, FLUID } from './fluid.js?v=16';
+import { ABSTRACT } from './abstract.js?v=16';
+import { Moons, BEAMS } from './moon.js?v=16';
+import { Loft } from './loft.js?v=16';
+import { Blend, STYLE, FIELD, grass } from './blend.js?v=16';
+import { shared, LAND, INK, hueTones, hash, PAINTS, WHITE, DANGER } from './pen.js?v=16';
+import { GROW, swell, telegraph, ownedPaints, foeMarks } from './figures.js?v=16';
+import { hatShape, SEAT } from './bird.js?v=16';
+import { CHAMPIONS } from '../content/effects.js?v=16';
 const S = Math.sin, C = Math.cos, mix = (a, b, k) => a + (b - a) * k, sat = v => Math.min(1, Math.max(0, v)), ss = (a, b, v) => { v = sat((v - a) / (b - a)); return v * v * (3 - 2 * v); }, v3 = (x, y, z) => new THREE.Vector3(x, y, z), many = (n, f) => Array.from({ length: n }, f), UP = v3(0, 1, 0);
 const SPOTS = 24, ZONES = 8, TRAIL = 8, V4 = () => new THREE.Vector4();
 // Settled by the owner: danger 1 (the land's lines turn pink), foes 0 (black). Still open: flood, grow, lines.
@@ -38,7 +38,7 @@ function ground(U) {
     float lines(vec2 p,float h,float gl){ float f=field(p-fluid(p).zw,h,gl); vec2 d=p-hero.xz; f-=d.x*min(1.,2.4/(dot(d,d)+.8))*.8; for(int i=0;i<6;i++)if(rip[i].z<1.2){ float s=length(p-rip[i].xy)-ringAt(i); f+=2.2*exp(-s*s*.5)*(1.-rip[i].z/1.2); } return f; }
     void main(){ vec2 p=w.xz; float D=length(eye-wc),l=length(p),E=mix(.55,2.2,smoothstep(12.,80.,D)); float hh=soft(p); if(kind>14.5&&kind<15.5&&hh<-13.-3.*sin(atan(p.y,p.x)*23.))discard; vec3 n=normalize(vec3(soft(p-vec2(E,0.))-soft(p+vec2(E,0.)),2.*E,soft(p-vec2(0.,E))-soft(p+vec2(0.,E)))),V=normalize(eye-wc); n=curln(n,p);
       vec2 st=style(p); float f=lines(p,hh,st.y); vec2 g=vec2(dFdx(f),dFdy(f)); float f2=ab.y>.5?mod(f+8.,16.):mod(f+128.,256.); vec2 g2=vec2(dFdx(f2),dFdy(f2)); if(dot(g2,g2)<dot(g,g))g=g2;
-      float L=max(0.,dot(n,${LIGHT})),lit=smoothstep(.22,.95,L),air=exp(-D*.0075),puls=pow(.5+.5*sin((p.x*.21+p.y*.17+hh*.4)*1.3+t*2.*flow+f*.13),8.)*flow;
+      float L=max(0.,dot(n,${LIGHT})),lit=smoothstep(.22,.95,L),air=exp(-D*.0075),puls=pow(.5+.5*sin((p.x*.21+p.y*.17+hh*.4)*1.3+t*2.*flow+f*.0981748),8.)*flow;
       float tone=(warp<.5?.20:.09+.85*lit*lit+.10*(1.-n.y))*mix(air,1.,.15)+puls*(.12+.18*amp); { vec4 q=fluid(p); tone+=min(.4,length(q.xy)*.035)*(1.-tone); } if(l<R)tone*=.8; // the floor you fight on is calmer than the land round it
       tone*=1.-.72*min(1.,st.x)*smoothstep(3.,14.,D); tone+=st.y*.22*(1.-tone); float hd=length(p-hero.xz); tone*=.25+.75*smoothstep(1.,6.,hd); float shade=1.,pool=0.;
       float wv_=min(1.6,tide(p)); tone+=(1.-tone)*.55*smoothstep(.5,1.6,wv_); // crests catch the light

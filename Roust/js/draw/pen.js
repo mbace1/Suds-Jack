@@ -3,8 +3,8 @@
 // With no pills the ink is plain white. `amp` (0..1, from pills) is the only thing that
 // lets colour, light and motion into the line.
 import * as THREE from 'three';
-import { GRID } from '../core/land.js?v=15';
-import { TIDE } from '../core/tide.js?v=15';
+import { GRID } from '../core/land.js?v=16';
+import { TIDE } from '../core/tide.js?v=16';
 export const PAINT = { red: ['#ff5a2b', '#ff9a5c', '#d92a12'], yellow: ['#ffd21f', '#fff08a', '#ffa400'], blue: ['#2b8cff', '#7cc4ff', '#1b4dff'], silver: ['#cfd6e4', '#ffffff', '#8d97ab'], purple: ['#9a5bff', '#c9a2ff', '#6a2bf0'], green: ['#35e07a', '#b4ff5c', '#00b98a'] };
 const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 export const WHITE = [0.96, 0.96, 0.97], DANGER = [1, 0.18, 0.56], DIM = [0.3, 0.31, 0.34], BLACK = [0.035, 0.036, 0.042];
@@ -46,10 +46,10 @@ export class Pen {
           gl_Position=vec4(s/(res*.5)*cw,cz.z/cz.w*cw,cw); vc=col*smoothstep(90.,18.,-v.z); vd=vec3(e*(l+2.*w)/w-1.,position.y,l/w+1.); vy=mix(pa.y,pb.y,e); if(dat.w>0.)vd.z=-vd.z*1.; }`,
         fragmentShader: `uniform float mir,t; varying vec3 vc; varying vec3 vd; varying float vy;
         void main(){ float L=abs(vd.z); vec2 p=vec2(vd.x<0.?vd.x:max(0.,vd.x-L+1.),vd.y); if(dot(p,p)>1.)discard; if(vd.z<0.&&fract(vd.x*.12-t*1.5)>.55)discard; gl_FragColor=vec4(mir<0.?vc*.34*exp(-vy*.75):vc,1.); }` });
-      const solid = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, vertexColors: true, vertexShader: LAND + 'uniform float bend,mir; varying vec3 vc,vp,wp; varying float vy; void main(){vc=color; vec3 p=position; vy=p.y; p.y=p.y*mir+ground(p.xz)*bend; wp=p; vec4 v=modelViewMatrix*vec4(p,1.); vp=v.xyz; gl_Position=projectionMatrix*v;}',
-        fragmentShader: `uniform float mir,amp,t,ink,inkPx; varying vec3 vc,vp,wp; varying float vy;
+      const solid = new THREE.ShaderMaterial({ uniforms: uni, side: THREE.DoubleSide, vertexColors: true, vertexShader: LAND + 'uniform float bend,mir; varying vec3 bc,vc,vp,wp; varying float vy; void main(){vc=color; int k=gl_VertexID%3; bc=vec3(k==0,k==1,k==2); vec3 p=position; vy=p.y; p.y=p.y*mir+ground(p.xz)*bend; wp=p; vec4 v=modelViewMatrix*vec4(p,1.); vp=v.xyz; gl_Position=projectionMatrix*v;}',
+        fragmentShader: `uniform float mir,amp,t,ink,inkPx; varying vec3 bc,vc,vp,wp; varying float vy;
         ${INK.slice(INK.indexOf('float eng'))}
-        void main(){ if(ink>.5){ if(mir<0.)discard; vec3 N=normalize(cross(dFdx(wp),dFdy(wp))); if(dot(N,wp-cameraPosition)>0.)N=-N; float L=max(0.,dot(N,normalize(vec3(-.62,.46,-.34)))),flat_=step(.8,N.y),f=flat_>.5?(wp.x+wp.z)*2.:wp.y*3.+(wp.x-wp.z)*.35; vec2 g=vec2(dFdx(f),dFdy(f)); float s=max(vc.r,max(vc.g,vc.b)),a; if(ink>1.5&&s>.13){ a=eng(wp.y*9.+(wp.x+wp.z)*7.,vec2(dFdx(wp.y*9.+(wp.x+wp.z)*7.),dFdy(wp.y*9.+(wp.x+wp.z)*7.)),.75+.3*L,inkPx*.8); gl_FragColor=vec4(vc*a,1.); return; } a=eng(f,g,.04+.75*L*L,inkPx); gl_FragColor=vec4(mix(s<.13?vec3(.0):vc*(.78+.35*L),vec3(.96),a*(s<.13?1.:.4)),1.); return; } vec3 n=normalize(cross(dFdx(vp),dFdy(vp))); if(dot(n,vp)>0.)n=-n; float key=max(0.,dot(n,normalize(vec3(-.35,.8,.45)))),rim=pow(1.-abs(dot(n,normalize(-vp))),2.5),sat=max(vc.r,max(vc.g,vc.b))-min(vc.r,min(vc.g,vc.b));
+        void main(){ if(ink>.5){ if(mir<0.)discard; vec3 N=normalize(cross(dFdx(wp),dFdy(wp))); if(dot(N,wp-cameraPosition)>0.)N=-N; float L=max(0.,dot(N,normalize(vec3(-.62,.46,-.34)))),flat_=step(.8,N.y),f=flat_>.5?(wp.x+wp.z)*2.:wp.y*3.+(wp.x-wp.z)*.35; vec2 g=vec2(dFdx(f),dFdy(f)); float s=max(vc.r,max(vc.g,vc.b)),a; if(ink>1.5&&s>.13){ a=eng(wp.y*9.+(wp.x+wp.z)*7.,vec2(dFdx(wp.y*9.+(wp.x+wp.z)*7.),dFdy(wp.y*9.+(wp.x+wp.z)*7.)),.75+.3*L,inkPx*.8); gl_FragColor=vec4(vc*a,1.); return; } if(s>=.13&&flat_<.5){ /* cut like a gem: dark inside, engraved, every edge lit */ vec3 e=bc/max(fwidth(bc),vec3(1e-5)); float ed=1.-smoothstep(inkPx*.16,inkPx*.16+1.3,min(e.x,min(e.y,e.z))); a=eng(f*1.6,g*1.6,.22+.6*L,inkPx*.7); vec3 c=mix(vc*vc*(.16+.4*L),vc,a*.9); gl_FragColor=vec4(mix(c,mix(vc,vec3(1.),.45),ed),1.); return; } a=eng(f,g,.04+.75*L*L,inkPx); gl_FragColor=vec4(mix(s<.13?vec3(.0):vc*(.78+.35*L),vec3(.96),a*(s<.13?1.:.4)),1.); return; } vec3 n=normalize(cross(dFdx(vp),dFdy(vp))); if(dot(n,vp)>0.)n=-n; float key=max(0.,dot(n,normalize(vec3(-.35,.8,.45)))),rim=pow(1.-abs(dot(n,normalize(-vp))),2.5),sat=max(vc.r,max(vc.g,vc.b))-min(vc.r,min(vc.g,vc.b));
           vec3 c=vc*(.55+key*.75)+vec3(.05,.052,.062)*key+vec3(.1,.105,.125)*rim; if(sat>.1)c+=vc*.35*smoothstep(.6,1.,sin(vy*7.-t*3.))*amp; c*=smoothstep(95.,20.,-vp.z); gl_FragColor=vec4(mir<0.?c*.3*exp(-vy*.75):c,1.); }` });
       const a = new THREE.Mesh(g, line), b = new THREE.Mesh(f, solid); a.renderOrder = mirror < 0 ? 1 : 4; b.renderOrder = mirror < 0 ? 0 : 3; for (const m of [a, b]) { m.frustumCulled = false; scene.add(m); this.meshes.push(m); }
     }

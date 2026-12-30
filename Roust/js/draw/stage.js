@@ -1,10 +1,10 @@
 // The space around the drawing: sky, glossy floor with paint and ripples, and the light pass.
 // Everything here is quiet at amp 0 and driven by the colours the player has taken.
 import * as THREE from 'three';
-import { shared, LAND } from './pen.js?v=15';
-import { Land } from '../core/land.js?v=15';
-import { lookOf } from './abstract.js?v=15';
-import { Nature, setLand } from './nature.js?v=15';
+import { shared, LAND } from './pen.js?v=16';
+import { Land } from '../core/land.js?v=16';
+import { lookOf } from './abstract.js?v=16';
+import { Nature, setLand } from './nature.js?v=16';
 const N = 6, PAINT_R = 34,  vecs = () => Array.from({ length: N }, () => new THREE.Vector3(1, 1, 1));
 export class Stage {
   constructor(renderer, scene, calm, few) {

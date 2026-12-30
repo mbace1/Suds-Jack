@@ -1,7 +1,7 @@
 // Islands and falling water, both made of the same running lines as everything else.
 // Every far island has its own idea of down, and its water agrees with it.
 import * as THREE from 'three';
-import { hash } from './pen.js?v=15';
+import { hash } from './pen.js?v=16';
 const NI = 44, NF = 40, UP = new THREE.Vector3(0, 1, 0), C = Math.cos, S = Math.sin;
 const attr = (g, n, count, k) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(count * k), k); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a; };
 const LIGHT = 'normalize(vec3(-.62,.46,-.34))';

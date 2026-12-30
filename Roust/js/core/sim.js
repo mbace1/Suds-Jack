@@ -1,21 +1,21 @@
 // The rules of the room. No three.js, no DOM: tests drive this through the same
 // intent object the keyboard, pad and touch controls fill in.
-import { WEAPONS } from '../content/weapons.js?v=15';
-import { VERSIONS } from '../content/versions.js?v=15';
-import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=15';
-import { MAX_LEVEL } from '../content/parts.js?v=15';
-import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=15';
-import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=15';
-import { Land, FLAT, PLACES } from './land.js?v=15';
-import { KINDS } from './foes.js?v=15';
-import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=15';
-import { Ride } from './ride.js?v=15';
-import { Flight } from './flight.js?v=15';
-import { makeGear, wear } from '../content/gear.js?v=15';
-import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=15';
-import { makeMoons, stepMoon } from './moon.js?v=15';
-import { TIDE, hasTide, makeTide, tideAt, stepTide, stepWake } from './tide.js?v=15';
-import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=15';
+import { WEAPONS } from '../content/weapons.js?v=16';
+import { VERSIONS } from '../content/versions.js?v=16';
+import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=16';
+import { MAX_LEVEL } from '../content/parts.js?v=16';
+import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=16';
+import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=16';
+import { Land, FLAT, PLACES } from './land.js?v=16';
+import { KINDS } from './foes.js?v=16';
+import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=16';
+import { Ride } from './ride.js?v=16';
+import { Flight } from './flight.js?v=16';
+import { makeGear, wear } from '../content/gear.js?v=16';
+import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=16';
+import { makeMoons, stepMoon } from './moon.js?v=16';
+import { TIDE, hasTide, makeTide, tideAt, stepTide, stepWake } from './tide.js?v=16';
+import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=16';
 
 // Movement carried over from SKLTR, where it was already tuned.
 export const MOVE = { speed: 8.8, sprint: 1.45, accel: 30, airAccel: 7, dashSpeed: 35, dashTime: 0.22, dashCD: 0.8,
