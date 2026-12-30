@@ -1,23 +1,24 @@
 // node Roust/tests/lab.mjs — the room's rules, with no browser.
 import assert from 'node:assert/strict';
-import { Sim, emptyIntent, yawOf, MOVE, BODY } from '../js/core/sim.js?v=16';
-import { WEAPONS } from '../js/content/weapons.js?v=16';
-import { VERSIONS } from '../js/content/versions.js?v=16';
-import { PARTS } from '../js/content/parts.js?v=16';
-import { EFFECTS, LIMITS, FAMILIES, CHAMPIONS, baseMods } from '../js/content/effects.js?v=16';
-import { makePill, makeRoom, makeWave, applyEffect } from '../js/core/pills.js?v=16';
-import { Pace, STEPS, fit } from '../js/core/pace.js?v=16';
-import { ENEMIES, PATTERNS, WAVES } from '../js/content/enemies.js?v=16';
-import { makeGear, gearWords } from '../js/content/gear.js?v=16';
-import { Land, PLACES } from '../js/core/land.js?v=16';
-import { PATHS, GAINS, COSTS, makeExits, exitWords, actOf } from '../js/content/acts.js?v=16';
-import { LANDS } from '../js/core/land.js?v=16';
+import { Sim, emptyIntent, yawOf, MOVE, BODY } from '../js/core/sim.js?v=17';
+import { WEAPONS } from '../js/content/weapons.js?v=17';
+import { VERSIONS } from '../js/content/versions.js?v=17';
+import { PARTS } from '../js/content/parts.js?v=17';
+import { EFFECTS, LIMITS, FAMILIES, CHAMPIONS, baseMods } from '../js/content/effects.js?v=17';
+import { makePill, makeRoom, makeWave, applyEffect } from '../js/core/pills.js?v=17';
+import { morphOf, warp, PLAIN, KEYS as BODY_KEYS, Spring } from '../js/core/morph.js?v=17';
+import { Pace, STEPS, fit } from '../js/core/pace.js?v=17';
+import { ENEMIES, PATTERNS, WAVES } from '../js/content/enemies.js?v=17';
+import { makeGear, gearWords } from '../js/content/gear.js?v=17';
+import { Land, PLACES } from '../js/core/land.js?v=17';
+import { PATHS, GAINS, COSTS, makeExits, exitWords, actOf } from '../js/content/acts.js?v=17';
+import { LANDS } from '../js/core/land.js?v=17';
 import fs from 'node:fs';
-import { lookOf } from '../js/draw/abstract.js?v=16';
-import { notes, mood, HUES, KEYS, THEME, REVERSED } from '../js/core/score.js?v=16';
-import { Ride } from '../js/core/ride.js?v=16';
+import { lookOf } from '../js/draw/abstract.js?v=17';
+import { notes, mood, HUES, KEYS, THEME, REVERSED } from '../js/core/score.js?v=17';
+import { Ride } from '../js/core/ride.js?v=17';
 import { bot, mapBot } from './bot.mjs';
-import { makeFloor, neighbour } from '../js/core/floor.js?v=16';
+import { makeFloor, neighbour } from '../js/core/floor.js?v=17';
 const DT = 1 / 120; let n = 0, seen_ = 0; const arg = process.argv[2] || '', part = /^(\d+)\/(\d+)$/.exec(arg), test = (name, f) => { const i = seen_++; if (part ? i % part[2] != part[1] % part[2] : arg && !name.includes(arg)) return; f(); n++; console.log('ok  ' + name); }; // `lab.mjs 1/3` runs a third of it, `lab.mjs island` what is named so
 const run = (s, sec, over = {}) => { for (let t = 0; t < sec; t += DT) s.step(DT, { ...emptyIntent(), ...(typeof over === 'function' ? over(t) : over) }); };
 const empty = v => { const s = new Sim(v, { waves: [[]] }); s.waveT = 1e9; return s; };          // a room with no waves
@@ -86,6 +87,12 @@ test('new room and dash pills act', () => { const s = new Sim('simple', { seed: 
 test('the picture gives way at once and comes back slowly', () => { const p = new Pace(), go = (dt, sec, quiet) => { let n = 0; for (let x = 0; x < sec; x += dt) n += p.frame(dt, quiet); return n; };
   go(1 / 60, 30, true); assert.equal(p.i, 0); go(1 / 40, 3, false); assert.ok(p.i >= 1 && p.i <= 3, `${p.i}`); go(1 / 60, 1, false); const at = p.i; assert.equal(go(1 / 60, 40, false), 0, 'never up in a fight'); go(1 / 60, 1, true); assert.equal(p.i, at - 1); const w = p.wait; go(1 / 40, 1.3, true); assert.equal(p.i, at); assert.equal(p.wait, w * 2, 'and more patient after a step too far'); p.frame(3, false); assert.equal(p.i, at, 'a hidden tab says nothing'); go(1 / 120, 200, true); assert.equal(p.i, 0, 'all the way back');
   assert.equal(fit(8, 5, 0.6), 0); assert.equal(STEPS[fit(20, 9, 0.6)], 0.72); assert.equal(fit(40, 38, 0.6), STEPS.length - 1); });
+test('pills change the body itself, slightly at first and then a lot', () => { const g = (type, born = 0) => ({ type, born, size: 1, n: 2, hue: 20, seed: 1 }), at = (list, n, parts = {}) => morphOf({ growths: list, parts }, n);
+  assert.deepEqual(at([], 0), { ...PLAIN }); for (const F of Object.values(FAMILIES)) for (const t of F.growths) assert.ok(BODY_KEYS.some(k => k !== 'grow' && at([g(t)], 1)[k] !== 0), `${t} changes nothing`);
+  const a = at([g('horns')], 1), b = at([g('horns')], 8); assert.ok(b.curve > a.curve * 1.15 && b.grow > a.grow && b.grow < 1.5); assert.ok(at([g('tail')], 4).tail > 0.5 && at([g('arms'), g('arms')], 4).arms === 2 && at([], 1, { rightHand: 2 }).fistR === 2);
+  const wild = at(Object.values(FAMILIES).flatMap(F => F.growths).map(t => g(t)), 30, { head: 3, body: 3 }); for (let y = 0.45; y <= 2.42; y += 0.05) for (const x of [-0.5, -0.2, 0, 0.2, 0.5]) for (const z of [-0.2, 0.2]) { const q = warp(wild, x, y, z); assert.ok(q.every(Number.isFinite) && Math.abs(q[0]) < 2.4 && q[1] < 5 && Math.abs(q[2]) < 2, `${q}`); assert.deepEqual(warp(PLAIN, x, y, z).map(v => +v.toFixed(6) + 0), [x, y, z].map(v => +v.toFixed(6) + 0)); }
+  const s = empty('simple'), r = s.body.r; for (let i = 0; i < 8; i++) s.take({ name: 'x', scope: 'hero', scopes: ['hero'], effects: [], hue: 20, seed: i, growth: { type: 'bulbs', n: 1, size: 1 } }); assert.ok(s.morph.grow > 1.2 && s.morph.belly > 0.3); assert.equal(s.body.r, r, 'bigger to look at, no easier to hit'); });
+test('the body springs into a new shape and settles', () => { const s = new Spring(), go = { ...PLAIN, ear: 1 }; let top = 0; for (let i = 0; i < 120; i++) top = Math.max(top, s.to(go, 1 / 60).ear); assert.ok(top > 1.05 && top < 1.6, `${top}`); assert.ok(Math.abs(s.m.ear - 1) < 0.02); });
 test('a bot can walk two whole floors from any seed', () => { for (let i = 1; i <= 8; i++) { const s = mapBot(['simple', 'timed', 'mixed'][i % 3], i * 3, 1, 800, 2, true); assert.equal(s.floor.n, 3, `seed ${i * 3} stopped on floor ${s.floor.n} in a ${s.here.type} room after ${s.time.toFixed(0)} s with ${s.enemies.map(e => e.type)}`); } });
 test('land: always finite, gentle at the gates, and the same for the same seed', () => { const r = seeded(4); for (const k of PLACES) for (let i = 0; i < 6; i++) { const seed = Math.floor(r() * 1e6), a = new Land(k, seed, 25), b = new Land(k, seed, 25); for (let j = 0; j < 400; j++) { const x = (r() - 0.5) * 300, z = (r() - 0.5) * 300, h = a.at(x, z); assert.ok(Number.isFinite(h)); assert.equal(h, b.at(x, z)); } for (const [u, v] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const d = Math.abs(a.at(u * 24, v * 24) - a.at(u * 22, v * 22)); assert.ok(d < 3.2, `${k} has a cliff at a gate: ${d}`); } } });
 test('on hills an aimed shot still lands, and a jump is still a jump', () => { for (const k of ['crater', 'dunes', 'canyon', 'summit']) { const s = empty('simple'); s.room.land = new Land(k, 5, 25); const e = s.spawn('spitter', 3, -9); e.state = 'move'; e.wait = 1e9; const c = s.cameraRay(0, 0), dy = e.d.h * 0.5 + s.ground(e.x, e.z) - s.ground(0, 0) - c.y, yaw = yawOf(e.x - c.x, e.z - c.z), pitch = Math.atan2(dy, Math.hypot(e.x - c.x, e.z - c.z)), hp = e.hp; run(s, 0.8, () => ({ fire: true, yaw, pitch })); assert.ok(e.hp < hp || !e.alive, k); let top = 0; const q = empty('simple'); q.room.land = s.room.land; run(q, 1.6, t => { top = Math.max(top, q.p.y); return { jump: t === 0 }; }); assert.ok(top > 1 && q.p.y === 0, `${k} ${top}`); } });

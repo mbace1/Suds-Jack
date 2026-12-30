@@ -1,21 +1,22 @@
 // The rules of the room. No three.js, no DOM: tests drive this through the same
 // intent object the keyboard, pad and touch controls fill in.
-import { WEAPONS } from '../content/weapons.js?v=16';
-import { VERSIONS } from '../content/versions.js?v=16';
-import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=16';
-import { MAX_LEVEL } from '../content/parts.js?v=16';
-import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=16';
-import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=16';
-import { Land, FLAT, PLACES } from './land.js?v=16';
-import { KINDS } from './foes.js?v=16';
-import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=16';
-import { Ride } from './ride.js?v=16';
-import { Flight } from './flight.js?v=16';
-import { makeGear, wear } from '../content/gear.js?v=16';
-import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=16';
-import { makeMoons, stepMoon } from './moon.js?v=16';
-import { TIDE, hasTide, makeTide, tideAt, stepTide, stepWake } from './tide.js?v=16';
-import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=16';
+import { WEAPONS } from '../content/weapons.js?v=17';
+import { VERSIONS } from '../content/versions.js?v=17';
+import { ENEMIES, OTHER, BOSS_SHOTS, BOSS_MOVES, PATTERNS, WAVES, ROOM } from '../content/enemies.js?v=17';
+import { MAX_LEVEL } from '../content/parts.js?v=17';
+import { EFFECTS, FAMILIES, FAMILY_SIZE, CHAMPIONS, baseMods } from '../content/effects.js?v=17';
+import { makeFloor, neighbour, bossName, DIRS } from './floor.js?v=17';
+import { Land, FLAT, PLACES } from './land.js?v=17';
+import { KINDS } from './foes.js?v=17';
+import { FLOORS, PATHS, GAINS, COSTS, actOf, baseFloor, makeExits } from '../content/acts.js?v=17';
+import { Ride } from './ride.js?v=17';
+import { Flight } from './flight.js?v=17';
+import { makeGear, wear } from '../content/gear.js?v=17';
+import { LOFT, makeLoft, stepLoft, inFall } from './loft.js?v=17';
+import { morphOf } from './morph.js?v=17';
+import { makeMoons, stepMoon } from './moon.js?v=17';
+import { TIDE, hasTide, makeTide, tideAt, stepTide, stepWake } from './tide.js?v=17';
+import { applyEffect, limit, makePill, makeRoom, makeWave } from './pills.js?v=17';
 
 // Movement carried over from SKLTR, where it was already tuned.
 export const MOVE = { speed: 8.8, sprint: 1.45, accel: 30, airAccel: 7, dashSpeed: 35, dashTime: 0.22, dashCD: 0.8,
@@ -98,7 +99,7 @@ export class Sim {
   }
   cameraRay(yaw, pitch) {
     const p = this.p, c = Math.cos(pitch), f = { x: -Math.sin(yaw) * c, y: Math.sin(pitch), z: -Math.cos(yaw) * c }, r = { x: Math.cos(yaw), z: -Math.sin(yaw) };
-    const ox = p.x + r.x * CAM.side, oy = p.y + CAM.up * (0.45 + 0.55 * this.m.size) + (this.riding ? 0.75 : 0), oz = p.z + r.z * CAM.side; const back = CAM.back * (0.6 + 0.4 * this.m.size) + (this.riding ? 0.9 : 0); let d = back;
+    const ox = p.x + r.x * CAM.side, big = this.m.size * (this.riding ? 1 : 1 + (this.morph.grow - 1) * 0.8), oy = p.y + CAM.up * (0.45 + 0.55 * big) + (this.riding ? 0.75 : 0), oz = p.z + r.z * CAM.side; const back = CAM.back * (0.6 + 0.4 * big) + (this.riding ? 0.9 : 0); let d = back;
     for (let t = 0.6; t <= back; t += 0.3) { const y = oy - f.y * t; if (y < this.heightAt(ox - f.x * t, oz - f.z * t, 0.25) + 0.25 || this.blocked(p.x, p.y + this.body.muzzle, p.z, ox - f.x * t, y, oz - f.z * t, true)) { d = Math.max(0.6, t - 0.3); break; } }
     const x = ox - f.x * d, z = oz - f.z * d, g = this.ground(p.x, p.z); return { x, y: Math.max(oy - f.y * d, this.ground(x, z) + 0.6 - g), z, f }; // y is from the player's ground; never under a hill
   }
@@ -215,6 +216,8 @@ export class Sim {
   }
 
   // ---- pills ----
+  // The body the pills have made. Asked for every frame, worked out only when something was taken.
+  get morph() { const p = this.p, k = `${this.taken.length}/${p.growths.length}/${this.forms.length}/${Object.values(p.parts).join('')}`; if (k !== this.morphKey) { const f = this.forms.at(-1); this.morphKey = k; this.morph_ = morphOf(p, this.taken.length, f, f && FAMILIES[f].growths); } return this.morph_; }
   level(part) { return this.p.parts[part] || 0; }
   get mutation() { return this.taken.length; }
   // Three pills, each about something different. Every third time, one of them changes everything.

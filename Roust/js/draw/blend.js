@@ -1,20 +1,24 @@
 // How the styles live in one picture. Three weights share the ground and change from place to place:
 //   lines  the engraving, always there
 //   grass  the same lines, stood up: every blade is planted ON a line of the land
+//   first  the 1.0 look: soft light, every pill's own colour side by side, glowing height lines. It has whole stretches to itself,
+//          and each room holds a different share (`share`)
 //   glow   the older look: lines bend into height rings and give off light
 // A change is a wave that runs out from Ronnie and redraws the land behind it.
 import * as THREE from 'three';
-import { INK } from './pen.js?v=16';
+import { INK } from './pen.js?v=17';
 // flat dunes hills crater summit canyon terraces sea meadow clouds giant columns swell spires ribs isles folds spiral steps : [grass, glow]
 export const MIX = [[0, .1], [0, .08], [.72, .1], [0, .7], [.35, .2], [0, .25], [.45, .15], [0, .6], [1.05, .12], [0, .5], [.5, .2], [0, .75], [.15, .6], [.2, .5], [.1, .3], [.6, .2], [0, .1], [.1, .3], [0, .12]];
+export const share = (seed, kind) => [.42, .62, .5, .78, .34][Math.abs(Math.floor(seed)) % 5] * (kind === 'meadow' || kind === 'clouds' ? .45 : 1);
 export class Blend {
-  constructor() { this.u = { sty: { value: new THREE.Vector4() }, fro: { value: new THREE.Vector4(0, 0, 999, 0) }, fight: { value: 0 } }; this.cur = [0, 0]; this.key = ''; }
+  constructor() { this.u = { sty: { value: new THREE.Vector4() }, fro: { value: new THREE.Vector4(0, 0, 999, 0) }, fight: { value: 0 }, one: { value: .5 } }; this.cur = [0, 0]; this.key = ''; }
   set(g, w, x, z, now) { // where the land should go, and where the wave starts
     const s = this.u.sty.value, f = this.u.fro.value; if (now) { s.set(g, w, g, w); f.z = 999; this.cur = [g, w]; return; } if (Math.abs(g - this.cur[0]) + Math.abs(w - this.cur[1]) < .04) return; this.cur = [g, w]; if (f.z > 45) { s.x = s.z; s.y = s.w; f.set(x, z, 0, 1); } s.z = g; s.w = w;
   }
   tick(dt, sim, x, z) {
     const L = sim.ride ? null : sim.land, m = MIX[L ? L.index : 8] || MIX[0], here = sim.here, calmRoom = !!here && (here.cleared || here.type === 'start' || here.type === 'wonder') && !sim.enemies.length, room = sim.taken.filter(q => q.scopes?.includes('room')).length; let [g, w] = m;
     w = Math.min(1, w + room * .14); if (calmRoom && here.type !== 'wonder' && !['clouds', 'sea'].includes(L?.kind)) { g = Math.min(1.1, g + (here.type === 'start' ? .35 : .95)); w = Math.min(1, w + .4); } // winning a room changes it: grass takes over
+    { const go = L ? share(L.seed + L.index, L.kind) : .4; this.u.one.value += (go - this.u.one.value) * Math.min(1, dt * .9); }
     const key = `${sim.roomKey}/${L?.index}/${sim.here?.x},${sim.here?.z}/${!!sim.ride}`; this.set(g, w, x, z, key !== this.key); this.key = key; const f = this.u.fro.value; f.z = Math.min(999, f.z + dt * (14 + f.z * 1.1)); this.u.fight.value += ((sim.enemies.length ? 1 : 0) - this.u.fight.value) * Math.min(1, dt * 1.6); return f.z < 60;
   }
 }

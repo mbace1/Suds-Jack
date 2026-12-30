@@ -40,6 +40,9 @@ walls, can be jumped. `sees()` answers every question about cover.
 columns, swell, spires, ribs, flat. Each path names four; room pills can bring any. To add one, add an entry to the END of `LANDS` (the shader knows them by order), to `PLACES`, and to a path.
 - **The rules are played flat.** `y` is height above the ground, and shaders lift everything by the land.
   Only sight, unaimed shots, jumps and running speed ask about the slope.
+- **The body:** `js/core/morph.js` turns the pills taken into one set of numbers (`sim.morph`) that bend Ronnie's own body. `warp` and
+  the shader text `WARP` hold the same few lines: change both. A new growth needs a row in `DO` there. Looks only: the hit size stays.
+- **Two looks, one picture:** `first()` in `js/draw/ink.js` decides where the 1.0 look has the ground; `share()` in `js/draw/blend.js` how much per room.
 - **Sharpness:** `js/core/pace.js` decides it from frame times (down at once, up only in a quiet moment); `js/speed.js` is the
   speed test in Settings, and its answer becomes the starting point on that device (`store.step`).
 - **Moonlight:** `js/core/moon.js`, drawn by `js/draw/moon.js`. `p.glow` runs 0 to 1; at 1 the next dash is made of light.

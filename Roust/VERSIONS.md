@@ -1,5 +1,11 @@
 # Roust — Version Log
 
+## v17 — 2026-12-30
+- Pills change Ronnie's body itself. Ears stretch, curl into horns or thin into feelers; the chest broadens, the belly swells, the back hunches; a machine comes apart in slices and a ghost loses its legs
+- Real new limbs: a tail, more arms, legs that bend back, big fists, more eyes. Each change springs into place, starts slight and swells with every pill
+- Ronnie grows with every pill, to nearly half as big again, and is no easier to hit for it
+- The first look and the new one share every room: soft colour and glowing height lines flow into the engraving, on the land and in the sky, with rings of light round the sun. Each room holds a different share
+
 ## v16 — 2026-12-30
 - What grows on Ronnie is cut like gems now: dark inside, engraved, every edge lit, so it belongs with the rest of the drawing
 - The impossible shapes in the sky are engraved too, and no longer sink into the haze
