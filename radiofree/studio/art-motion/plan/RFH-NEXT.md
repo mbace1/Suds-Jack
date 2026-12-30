@@ -2010,3 +2010,8 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **Be Prepared:** still NOW, no "posted" note, no answer yet. **Field Trip:** retire when the owner says so.
 - **Not Yet Listed** also names Herttoniemi (a data centre site). If both films go out, leave some weeks between them.
 - **Nothing found that makes a waiting film wrong.**
+
+## 30 Dec 2026, 07:16 check
+- **Pitch list unchanged.** First: Helsinki v. Helsinki, then One Memory Stick.
+- **Hosts to ask for, now nine:** kho.fi, finlex.fi, oikeusasiamies.fi, sec.gov, riag.ri.gov, about.fb.com, democrats-judiciary.house.gov, metmuseum.org, and new: **ahjojulkaisu.hel.fi** (the city's own decisions).
+- **Be Prepared:** still NOW, no "posted" note, no answer yet. **Nothing found that makes a waiting film wrong.**

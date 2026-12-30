@@ -2486,3 +2486,9 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 - **Nothing new dated 29 Dec** on the watch list: AI money, town NDAs, Pentagon AI, memory prices, whistleblowers, new suits.
 - **Four states v. nine AI developers:** still no ruling, no hearing date and no filed answers found. Tomorrow is the unconfirmed date.
 - **Background, first logged today:** the Pentagon's own AI site GenAI.mil is said to hold more than 600,000 AI agents built by staff in its first year (The Defense Post, 12 Dec, UNREAD).
+
+## 30 Dec 2026, 07:16 check (search summaries only)
+- **Missed on 17 Dec, now logged: a second court has been asked to freeze AI, one day after the first.** In the case of four non-profit groups against Anthropic, Google, Meta, OpenAI and SpaceX (San Francisco Superior Court, filed 12 Nov, on file here), the groups asked for an injunction on 17 or 18 Dec: no work on models stronger than those already released in November. Their proposed timetable: the companies answer by 16 Feb 2027, the groups reply on 9 March, a hearing after that. The companies are said to accept a timetable and to oppose the freeze. Sources: axios.com/2026/12/17/california-court-ai-freeze-injunction ; casrai.org/news/california-frontier-ai-injunction-december-2026. UNREAD.
+  - **For the four-states pitch:** two courts, two days, the same request. No hurry: nothing will be decided in California before March. Anthropic is a defendant in both, so the disclosure is needed.
+- **Four states v. nine AI developers (Rhode Island):** no answer from the companies found yet. The date of 30 Dec is still unconfirmed.
+- **Everything else on the watch list:** nothing dated 29-30 Dec found.

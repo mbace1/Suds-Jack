@@ -2162,3 +2162,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **The missile:** Yle has closed its live page (29 Dec 09:11, READ). No result from today's border meeting found yet.
 - **Kela's memory stick, the ministers' minutes, Lahti, Muhos, Kajaani:** nothing new. **Reactions:** nothing visible.
 - **Pattern:** three good Finnish finds in four days (Kela, the court rulings, this one) were all old stories that the "last two days" search could not see. From now on, each check also looks back once at the year with one new phrase.
+
+## 30 Dec 2026, 07:16 check (search summaries only)
+- **Helsinki v. Helsinki:** no sign found that the city asked the top court for leave to appeal, and no reply from the city found. The city's own papers on the site seem to be at ahjojulkaisu.hel.fi, which is blocked from this session. **Careful:** the city also has a real, open daycare pavilion at Siilitie 14 (since 2025). Make sure which site is which before a script. A search for other cities that took their own committee to court found none in 2026.
+- **The missile:** no result from yesterday's border meeting found.
+- **Kela, the ministers' minutes, Lahti, Muhos, Kajaani:** nothing new. **Reactions:** nothing visible.
