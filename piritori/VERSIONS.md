@@ -1,3 +1,28 @@
+## v4.142 — 2026-12-30
+
+**Toko's bar looks lived in.** The counter was flat pink, the walls were bare and the lines too thick. It is built closer to the first painting of it now. On trial.
+
+- **Worn things.** A dark red counter with rings from bowls and wood showing at the edge, boards with grain, old paint that comes off the wall, a sign that has hung in steam.
+- **More of a kitchen:** ladles and noodle baskets on a rail, a cutting board with an onion, tins and jars, a fridge of bottles, a pipe under the ceiling, the dishes on slips of wood.
+- **The guests' side is a room:** curtains, a noren over the door, chairs, umbrellas, a shelf, small lamps on a string and the name in red tubes in the window.
+- **The lantern says ラーメン.** Its last sign was cut off.
+- **Warmer in the middle, darker at the edges,** and cold light from the street.
+
+### Port
+
+Web only: new pictures in `art/v3/stages/toko-bar`, made by `web/tools/stage/ramen.py` and `tfull.sh`.
+
+## v4.141 — 2026-12-30
+
+**A calmer map on a phone.** With a place open the map is a narrow strip, and every place still shouted its name there. On trial.
+
+- **On the narrow strip only the places on your way keep their names.** The rest are small and faint.
+- **The picture on a place's card is a little lower,** so the map above it gets more room.
+
+### Port
+
+Web only. `aside(p)` in `web/js/v3/city-board.js` and two rules in `web/stage.css`.
+
 ## v4.140 — 2026-12-30
 
 **The crew costs what it says.** A crew you cannot pay drained the money without a word before the night, and there was no way to stop it. On trial.
