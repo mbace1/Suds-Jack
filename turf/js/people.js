@@ -35,7 +35,7 @@ export const TRAITS = [
   T('proud', 'Proud', 'Never dodges', { dodge: -0.08 }),
   T('careless', 'Careless', 'Never hits back', { counter: -0.3 }),
 ];
-// Went down and got up again. One each; the second time they are out for the night.
+// Went down and got up again. A second time in one night, they do not.
 export const SCARS = [
   T('scar_ribs', 'Cracked ribs', 'Two less health', { maxHp: -2 }),
   T('scar_leg', 'A limp', 'One tile less', { move: -1 }),
@@ -56,26 +56,29 @@ export const EXTRAS = [...TRAITS, ...SCARS, ...KEEPSAKES];
 export const person = id => PEOPLE.find(p => p.id === id) || null;
 export const trait = id => EXTRAS.find(t => t.id === id) || null;
 
-export const newRun = crew => ({ crew: [...crew], arms: {}, extras: {}, scars: {}, out: [] });
+/** `who`: id -> the person as the house knows them (house.js). Without it, the nine as written. */
+export const newRun = (crew, who = null) => ({ crew: [...crew], arms: {}, extras: {}, scars: {}, out: [], ...(who ? { who } : {}) });
+export const known = (run, id) => (run.who && run.who[id]) || person(id);
 export const readCrew = (raw, known) => { const ok = (Array.isArray(raw) ? raw : []).filter((id, i, a) => known.includes(id) && a.indexOf(id) === i).slice(0, START); return ok.length === START ? ok : PEOPLE.slice(0, START).map(p => p.id); };
 
 /** The encounter with this run's people standing in it, holding what they hold. */
 export function withCrew(encounter, run) {
-  return { ...encounter, playerSpawns: encounter.playerSpawns.slice(0, run.crew.length).map((s, i) => ({ ...s, unit: run.crew[i], weapon: run.arms[run.crew[i]] || person(run.crew[i])?.arm })) };
+  return { ...encounter, playerSpawns: encounter.playerSpawns.slice(0, run.crew.length).map((s, i) => ({ ...s, unit: run.crew[i], weapon: run.arms[run.crew[i]] || known(run, run.crew[i])?.arm })) };
 }
 /** Every named effect on one person, in the order they came by them. */
-export const extrasOf = (run, id) => { const p = person(id); return [...(p ? [p.gift, p.problem] : []), ...(run.scars[id] ? [run.scars[id]] : []), ...(run.extras[id] || [])]; };
+export const extrasOf = (run, id) => { const p = known(run, id); return [...(p ? [p.gift, p.problem] : []), ...(p && p.scars ? p.scars : run.scars[id] ? [run.scars[id]] : []), ...(run.extras[id] || [])]; };
 
 /** After a won fight: what they hold is theirs, whoever went down is marked.
- *  A third of the crew can be replaced by whoever else is around. Returns news. */
-export function afterFight(run, units, known, pick) {
+ *  With a house behind them the mark is for good, and so is the second fall. Returns news. */
+export function afterFight(run, units, around, pick) {
   const news = [];
   for (const u of units) {
     if (u.faction !== 'player') continue;
     if (u.hp > 0) { if (u.baseWeapon && !u.baseWeapon.bare) run.arms[u.defId] = u.baseWeapon.id; continue; }
-    if (!run.scars[u.defId]) { const s = SCARS[Math.floor(pick() * SCARS.length)]; run.scars[u.defId] = s.id; news.push({ who: u.defId, name: u.name, scar: s }); continue; }
+    const p = run.who && run.who[u.defId], can = p ? SCARS.filter(s => !p.scars.includes(s.id)) : SCARS;
+    if (!run.scars[u.defId] && can.length) { const s = can[Math.floor(pick() * can.length)]; run.scars[u.defId] = s.id; if (p) p.scars.push(s.id); news.push({ who: u.defId, name: u.name, scar: s }); continue; }
     run.out.push(u.defId);
-    const next = known.find(id => !run.crew.includes(id) && !run.out.includes(id));
+    const next = around.find(id => !run.crew.includes(id) && !run.out.includes(id));
     run.crew = run.crew.flatMap(id => (id === u.defId ? (next ? [next] : []) : [id]));
     news.push({ who: u.defId, name: u.name, out: true, next });
   }

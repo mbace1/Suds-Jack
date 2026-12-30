@@ -37,8 +37,10 @@ PEOPLE = {
   'grunt_hollow': who('Hollow', 'hood-grey', 5, 'knife', 'a knife', 'a young person in a pale grey hoodie with the hood up and brown hair falling out of it, a black padded waistcoat, pale grey track trousers and pale trainers'),
   'grunt_beard': who('Beard', 'beanie-beard', 5, 'knife', 'a knife', 'a person with a black knitted hat, brown hair to the neck and a full beard, a worn olive army jacket over a black shirt, black track trousers with two pale stripes down the side, and grey trainers'),
   'grunt_track': who('Track', 'flatcap-blue', 4, 'gun', 'a black pistol', 'a person with stubble, a blue track suit with white stripes on the sleeves and legs, a white shirt with a red bar, and grey trainers', 'The two views in the first picture wear different hats. Use the plain dark blue knitted cap of the front view in every figure.'),
+  'conductor': who('The Conductor', 'conductor', 6, 'hammer', 'a long double-faced railway hammer with a wooden handle, worn steel head and muted red collar, held in both hands', 'a very big, heavy, older person with a wide jaw, a thick grey moustache and tired eyes, a dark navy train cap with a hard black peak and a plain brass plate, a long worn navy uniform overcoat to the knees with two rows of brass buttons and a frayed hem, an oxblood red scarf, black leather gloves, a steel ticket punch hanging on a chain at the belt, dark grey trousers and heavy black boots', 'The hammer is held in both hands; match the approved steel head and red collar. The coat moves with the body. No letters or numbers on the cap, the coat or anywhere else.'),
 }
-BATCH = {}     # nothing on order: a new batch goes here, as number: (title, why)
+NEW = {'conductor': 'sledge'}   # not on a casting sheet yet: their first picture IS the sheet, drawn in the style of this person
+BATCH = {6: ('The Conductor, our boss', 'They run the last train and are the last fight of the night. Today they are another fighter drawn bigger. **Do the first picture alone and wait for a yes from the owner**: the other six are copied from it.')}
 DONE = (1, 2, 3, 4, 5) # everybody on the casting sheets: drawn, in the game
 TITLE = {'walk': 'walking', 'strike': 'attacking', 'fall': 'hit and falling'}
 SIDE = {'front': dict(F='lower right', B='upper left', n='The character faces the viewer and to the right: a three-quarter view with the face visible, turned to the LOWER RIGHT of the picture', of='the view on the LEFT of the first picture'),
@@ -70,7 +72,7 @@ POSES = {
            'Dropping to the ground, seated. The hips are almost on the ground, the knees bent, the head hanging forward.',
            'Lying flat on the back and still, eyes closed. The head is toward the {B} and the feet are toward the {F}. The body is clearly WIDER than it is tall. The ground is not drawn.'],
 }
-plain = {'a knife with a black handle': 'knife', 'a short steel rod with a round steel ball on its end': 'rod', 'a green spray can, swung like a bottle': 'can', 'a rusty length of pipe': 'pipe', 'a broad kitchen cleaver': 'cleaver', 'a short wooden bat': 'bat', 'a small black pistol': 'pistol', 'a black pistol': 'pistol', 'a knife': 'knife'}
+plain = {'a long double-faced railway hammer with a wooden handle, worn steel head and muted red collar, held in both hands': 'hammer', 'a knife with a black handle': 'knife', 'a short steel rod with a round steel ball on its end': 'rod', 'a green spray can, swung like a bottle': 'can', 'a rusty length of pipe': 'pipe', 'a broad kitchen cleaver': 'cleaver', 'a short wooden bat': 'bat', 'a small black pistol': 'pistol', 'a black pistol': 'pistol', 'a knife': 'knife'}
 short = lambda w: plain.get(w) or ('bottle' if 'bottle' in w else 'sledgehammer')
 
 def words(p, clip, row):
@@ -99,6 +101,25 @@ BACKGROUND: completely flat magenta, #FF00FF, everywhere around the figures. Lea
 LEAVE OUT: words, numbers, arrows, lines, frames, a grid, a floor, a shadow under the feet, dust, blood, motion trails, flashes and glow.
 """
 
+def sheet_words(p, like):
+    return f"""Make one square picture, 1024 x 1024 pixels.
+
+The attached picture shows the STYLE only: how a person in this game is drawn, how big the pixels are, and how the two views stand. Do not draw that person. Draw a NEW person in the same style.
+
+THE NEW PERSON: {p['look']}. They hold {p['weapon']}. They are the boss of the game: bigger and wider than anybody else, and calm. The shape must be known from its outline alone: the cap, the long coat, the hammer. No letters or numbers on the cap, the coat or anywhere else.
+
+THE PICTURE: the same person twice, standing still, at the same size, side by side.
+- Left: seen from the front, turned to the LOWER RIGHT of the picture, the face visible.
+- Right: seen from behind, turned to the UPPER RIGHT of the picture, the back of the head and the coat visible.
+In both, the feet are apart and the hammer is held low across the body in both hands. The whole hammer can be seen.
+
+STYLE: hard-edged pixel art exactly like the attached picture, with pixels of the same size. One dark outline around the whole figure. Flat areas of colour, three or four tones for each material, light from the upper left, muted street colours. The same proportions: a large head, broad clothes.
+
+BACKGROUND: completely flat magenta, #FF00FF, everywhere. Leave clear space between the two figures and at the edges.
+
+LEAVE OUT: words, numbers, arrows, lines, frames, a floor, a shadow under the feet, a train, other people, motion trails, flashes and glow. Do not copy a character from any film, game, comic or cartoon.
+"""
+
 def main():
     for d in ('people', 'guides', 'delivered'): os.makedirs(f'{OUT}/{d}', exist_ok=True)
     for arm in D.STRIKE:
@@ -106,12 +127,16 @@ def main():
             if any(p['arm'] == arm and (clip, row) in p['want'] for p in PEOPLE.values()):
                 D.sheet(clip, 'rear' if row == 'back' else 'front', arm).quantize(64, dither=0).save(f'{OUT}/guides/{arm}-{clip}-{row}.png', optimize=True)
     for id, p in PEOPLE.items():
+        drawn = os.path.exists(f'{ROSTER}/{p["sheet"]}.png')
         W = Image.new('RGB', (1152, 912), D.KEY)
-        for x, sub in ((288, ''), (864, 'rear/')):
-            i = Image.open(f'{ROSTER}/{sub}{p["sheet"]}.png').convert('RGBA'); i = i.resize((i.width * 3, i.height * 3), 0); W.paste(i, (x - i.width // 2, 888 - i.height + (12 if sub else 0)), i)
-        W.quantize(200, dither=0).save(f'{OUT}/people/{id}.png', optimize=True)
-        t = [f"# {p['name']}", '', f"{'Done: these are in the game' if p['batch'] in DONE else 'Batch %d of 5' % p['batch']}. {len(p['want'])} pictures. [Back to the request](../README.md)", '',
-             f"Start a new chat for {p['name']}. For each picture below, attach **both** images, paste the words, and save the result under the name shown.", '', f'<img src="{id}.png" width="380">', '']
+        for x, sub in ((288, ''), (864, 'rear/')) if drawn else ():
+            i = Image.open(f'{ROSTER}/{sub}{p["sheet"]}.png').convert('RGBA'); k = min(3, 576 / i.width); i = i.resize((round(i.width * k), round(i.height * k)), 0); W.paste(i, (x - i.width // 2, 888 - i.height + (12 if sub else 0)), i)
+        # A finished person's picture is left alone: another Pillow picks slightly different colours.
+        if drawn and (p['batch'] not in DONE or not os.path.exists(f'{OUT}/people/{id}.png')): W.quantize(200, dither=0).save(f'{OUT}/people/{id}.png', optimize=True)
+        t = [f"# {p['name']}", '', f"{'Done: these are in the game' if p['batch'] in DONE else 'On order'}. {len(p['want']) + (id in NEW)} pictures. [Back to the request](../README.md)", '',
+             f"Start a new chat for {p['name']}. For each picture{' after the first' if id in NEW else ' below'}, attach **both** images, paste the words, and save the result under the name shown.", '', *([f'<img src="{id}.png" width="380">', ''] if drawn else [])]
+        if id in NEW:
+            t += [f"## First: who {p['name']} is", '', f'1. Attach **one** image, [`people/{NEW[id]}.png`]({NEW[id]}.png), for the style only.', f'2. Save the result as `turf/art-request/delivered/{id}/sheet.png`.', '3. **Stop there.** Ask the owner on the pull request whether this is the right person.', f'4. After the yes, run `python3 turf/tools/clips/intake.py {id}`. It makes `people/{id}.png`, the first picture for everything below.', '', f'<img src="{NEW[id]}.png" width="300">', '', '```text', sheet_words(p, NEW[id]).rstrip(), '```', '']
         for clip, row in p['want']:
             g = f"{p['arm']}-{clip}-{row}.png"
             t += [f"## {p['name']} {TITLE[clip]}, seen from {'the front' if row == 'front' else 'behind'}", '', f"1. Attach [`people/{id}.png`]({id}.png) first, then [`guides/{g}`](../guides/{g}).", f"2. Save the result as `turf/art-request/delivered/{id}/{clip}-{row}.png`.", '', f'<img src="../guides/{g}" width="300">', '', '```text', words(p, clip, row).rstrip(), '```', '']
@@ -119,8 +144,8 @@ def main():
     t = [] if BATCH else ['**Nothing is on order.** Every person on the list is drawn and in the game.', '']
     for b, (head, why) in BATCH.items():
         ps = {i: p for i, p in PEOPLE.items() if p['batch'] == b}
-        t += [f"### Batch {b}: {head} ({sum(len(p['want']) for p in ps.values())} pictures)", '', why, '', '| Person | Holds | Pictures |', '|---|---|---|']
-        t += [f"| [{p['name']}](people/{i}.md) | {short(p['weapon'])} | {', '.join(f'{c} {r}' for c, r in p['want']) if len(p['want']) < 6 else 'all six'} |" for i, p in ps.items()] + ['']
+        t += [f"### Batch {b}: {head} ({sum(len(p['want']) + (i in NEW) for i, p in ps.items())} pictures)", '', why, '', '| Person | Holds | Pictures |', '|---|---|---|']
+        t += [f"| [{p['name']}](people/{i}.md) | {short(p['weapon'])} | {', '.join(f'{c} {r}' for c, r in p['want']) if len(p['want']) < 6 else 'the person first, then all six' if i in NEW else 'all six'} |" for i, p in ps.items()] + ['']
     f = OUT + '/README.md'; s = open(f).read(); a, b = '<!-- list -->', '<!-- /list -->'
     open(f, 'w').write(s[:s.index(a) + len(a)] + '\n' + '\n'.join(t) + s[s.index(b):])
     print(len(PEOPLE), 'people,', sum(len(p['want']) for p in PEOPLE.values()), 'pictures')

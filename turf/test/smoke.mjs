@@ -24,7 +24,7 @@ import {
 import { abilitiesFor, abilityTargets, canAfford, whyNot, findAbility, weaponSuits, isFlanked } from '../js/abilities.js';
 import { autoTurn } from '../js/autoplay.js';
 import { magOf, needsReload, roundsLeft } from '../js/ammo.js';
-import { SPRITE_H, TILE_W, computeLayout, toScreen, FULL_PROPS, PARTIAL_PROPS, PROP_H, RARE_PROPS } from '../js/render.js';
+import { SPRITE_H, tallOf, TILE_W, computeLayout, toScreen, FULL_PROPS, PARTIAL_PROPS, PROP_H, RARE_PROPS } from '../js/render.js';
 import { incomingThreats, previewAbility } from '../js/combat.js';
 import { shovePath } from '../js/grid.js';
 import { settle } from '../js/signs.js';
@@ -2754,6 +2754,16 @@ check('no dashed line anywhere, and labels never cover each other', () => {
     assert.equal(put.length, ls.length, 'a label went missing');
     for (const a of put) for (const b of put) if (a !== b) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `two labels overlap in round ${round}`);
   }
+});
+
+// v64: the bar over the Conductor's head sat on their face, because it was hung
+// at a normal person's height. Whoever is drawn bigger carries it higher.
+check('a boss is their own person, and what hangs over them clears their head', () => {
+  const boss = ENEMIES.find(e => e.id === 'conductor');
+  assert.ok(BODY_SHEETS.has('conductor') && !STAND_INS.conductor);
+  assert.equal(tallOf(boss), SPRITE_H * boss.big); assert.equal(tallOf(ENEMIES[0]), SPRITE_H);
+  const src = fs.readFileSync(path.join(ROOT, 'js/render.js'), 'utf8');
+  assert.ok(!/(p\.y|feetY) - SPRITE_H(\)| - 1[123])/.test(src.split('\n').filter(l => !/at\.y/.test(l)).join('\n')), 'something over a head ignores how tall they are');
 });
 
 console.log(`\n${pass} checks passed`);

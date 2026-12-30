@@ -226,7 +226,7 @@ function makeUnit(uid, def, weapon, faction, spawn, rules = TURF) {
     // The rival brain reads these; absent on player units and on any enemy
     // not given one, where the behaviour table falls back to `charger`.
     behaviour: def.behaviour, focus: def.focus,
-    ...(rules.duel ? { drawnWith: def.weapon } : {}), ...(def.grip ? { grip: true } : {}), ...(def.big ? { big: def.big } : {}),
+    ...(rules.duel ? { drawnWith: def.weapon } : {}), ...(def.grip ? { grip: true } : {}), ...(def.big ? { big: def.big } : {}), ...(def.body ? { body: def.body } : {}),
     ...(rules.duel ? { dodge: def.dodge ?? rules.duel.dodge, counter: def.counter ?? rules.duel.counter, ...(faction === 'player' ? { rolls: true } : {}) } : {}),
     hp: def.hp, maxHp: def.hp, move: def.move, portrait: def.portrait, sprite: def.sprite,
     x: spawn.x, y: spawn.y,

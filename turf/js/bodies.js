@@ -15,7 +15,7 @@ export const FINE = 4;
 export const sheetSrc = id => `art-src/sprites/bodies/${id}.webp`;
 // Who has a drawn sheet, by unit or enemy id. Everyone else keeps one plate.
 export const BODY_SHEETS = new Set([
-  'cleaver', 'denny', 'deuce', 'grunt_alfie', 'grunt_barfly', 'grunt_beard', 'grunt_chain',
+  'cleaver', 'conductor', 'denny', 'deuce', 'grunt_alfie', 'grunt_barfly', 'grunt_beard', 'grunt_chain',
   'grunt_curt', 'grunt_duffy', 'grunt_hollow', 'grunt_milo', 'grunt_ragged', 'grunt_runt', 'grunt_sable',
   'grunt_smoke', 'grunt_spike', 'grunt_tanner', 'grunt_track', 'gunner', 'knuckle', 'leopard',
   'otter', 'reed', 'rook', 'sledge', 'vex',
@@ -23,7 +23,7 @@ export const BODY_SHEETS = new Set([
 // The six stock fighters were one man with six weapons. They wear people who are
 // drawn, matched by what they carry. Looks only: names, stats and rules stay.
 export const STAND_INS = {
-  conductor: ['cleaver'], blade: ['otter'], niner: ['deuce'], wrench: ['rook'],
+  blade: ['otter'], niner: ['deuce'], wrench: ['rook'],
   grunt_blunt: ['grunt_duffy', 'grunt_ragged', 'knuckle'], grunt_handgun: ['grunt_track', 'denny', 'gunner'],
   grunt_shotgun: ['gunner', 'grunt_tanner', 'grunt_sable', 'denny'],
 };
@@ -31,10 +31,14 @@ export const STAND_INS = {
 export function castBodies(units, encounter = {}, cast = new Map()) {
   const own = [...(encounter.playerSpawns || []).map(s => s.unit), ...(encounter.enemySpawns || []).map(s => s.enemy), ...(encounter.reinforcements || []).map(s => s.enemy)];
   const taken = new Set([...own, ...cast.values()]);
+  // Somebody of yours may be wearing a drawing a rival was born with (house.js):
+  // yours keeps it, and the rival looks like somebody else tonight.
+  const ours = new Set(units.filter(u => u.body).map(u => u.body)); ours.forEach(b => taken.add(b));
   for (const u of units) {
     if (cast.has(u.uid)) continue;
     const pool = STAND_INS[u.defId];
-    const body = BODY_SHEETS.has(u.defId) ? u.defId : pool && (pool.find(b => !taken.has(b)) || pool[0]);
+    const spare = () => [...BODY_SHEETS].filter(b => b.startsWith('grunt_')).find(b => !taken.has(b));
+    const body = u.body || (BODY_SHEETS.has(u.defId) ? (u.faction === 'enemy' && ours.has(u.defId) && spare()) || u.defId : pool && (pool.find(b => !taken.has(b)) || pool[0]));
     if (body) { cast.set(u.uid, body); taken.add(body); }
   }
   return cast;

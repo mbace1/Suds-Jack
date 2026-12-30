@@ -120,6 +120,17 @@
       "say": "Slow, heavy, breaks cover"
     },
     {
+      "id": "rail-hammer",
+      "name": "Railway hammer",
+      "archetype": "melee",
+      "range": 1,
+      "damage": 7,
+      "knockback": 1,
+      "hitChance": 0.7,
+      "smashes": true,
+      "say": "Slow, heavy, breaks cover"
+    },
+    {
       "id": "crowbar",
       "name": "Crowbar",
       "archetype": "melee",
