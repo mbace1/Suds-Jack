@@ -2492,3 +2492,7 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
   - **For the four-states pitch:** two courts, two days, the same request. No hurry: nothing will be decided in California before March. Anthropic is a defendant in both, so the disclosure is needed.
 - **Four states v. nine AI developers (Rhode Island):** no answer from the companies found yet. The date of 30 Dec is still unconfirmed.
 - **Everything else on the watch list:** nothing dated 29-30 Dec found.
+
+## 30 Dec 2026, 17:16 check (search summaries only; one deep search on the four states)
+- **Four states v. nine AI developers (Rhode Island):** no answer from the companies found, no hearing date, no ruling. The 30 Dec date cannot be confirmed without the docket. OpenAI is now said to have replied to the press: it supports federal rules and has taken safety steps, among them pausing the training of one model. Meta, Google and SpaceX: no reply to the press. All UNREAD.
+- **Everything else on the watch list:** nothing dated 30 Dec found.

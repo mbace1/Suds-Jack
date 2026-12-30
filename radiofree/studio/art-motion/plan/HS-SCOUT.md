@@ -2167,3 +2167,13 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **Helsinki v. Helsinki:** no sign found that the city asked the top court for leave to appeal, and no reply from the city found. The city's own papers on the site seem to be at ahjojulkaisu.hel.fi, which is blocked from this session. **Careful:** the city also has a real, open daycare pavilion at Siilitie 14 (since 2025). Make sure which site is which before a script. A search for other cities that took their own committee to court found none in 2026.
 - **The missile:** no result from yesterday's border meeting found.
 - **Kela, the ministers' minutes, Lahti, Muhos, Kajaani:** nothing new. **Reactions:** nothing visible.
+
+## 30 Dec 2026, 17:16 check (Yle READ at source, the rest search summaries)
+- **LOOKING BACK, one find: Lahti's empty Excel cell** (Yle: 74-20118827, 18 Oct 2024; 74-20119120, 23 Oct 2024; 74-20139878, 29 Jan 2025; 74-20150859, 20 Mar 2025; all READ).
+  - The city asked for prices for looking after its streets. In the form, the size of one weeding area, about 7,000 square metres, was left empty. The table multiplied the price by nothing, so every bid showed 0.00 euros on that line.
+  - One bidder, YIT, had written **1,000 euros a square metre** for weeding. The normal price is about 20 cents. The others wrote from nothing to 10 euros. Nobody noticed. YIT won, and after a year of work it was the contractor who raised it.
+  - The city's development director: "Kun tutustuu siihen mahtavaan Excel-taulukkoon, huomaa, että siinä on satoja sivuja." (hundreds of pages in "that magnificent Excel table").
+  - A settlement at 100 euros a square metre was made, then annulled by the city board. The contract was to be ended.
+  - **BE EXACT: the 3.5 million was a feared cost over five years, not money lost.** The auditors were told of no financial damage, and YIT says it had billed only a few thousand euros. Nobody was held responsible. A film that says "it cost 3.5 million" would be wrong.
+  - **Why it fits:** one empty cell, one weed, true. **Against it:** two years old, and the end of the story (what happened to the contract) has not been found.
+- **Helsinki v. Helsinki, Kela, the ministers' minutes, Lahti's data centre, Muhos, Kajaani:** nothing new. **Reactions:** nothing visible.

@@ -2015,3 +2015,8 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **Pitch list unchanged.** First: Helsinki v. Helsinki, then One Memory Stick.
 - **Hosts to ask for, now nine:** kho.fi, finlex.fi, oikeusasiamies.fi, sec.gov, riag.ri.gov, about.fb.com, democrats-judiciary.house.gov, metmuseum.org, and new: **ahjojulkaisu.hel.fi** (the city's own decisions).
 - **Be Prepared:** still NOW, no "posted" note, no answer yet. **Nothing found that makes a waiting film wrong.**
+
+## 30 Dec 2026, 17:16 check
+- **Pitch list:** 1. Helsinki v. Helsinki. 2. One Memory Stick. 3. The climate rulings and the ministers' minutes. 4. The Same Drawing. 5. **The Empty Cell** (new, Lahti, from 2024: needs its ending first). 6. Oracle's unnamed lender. 7. The paper that asks you to destroy the paper. 8. Marana. 9. The states and the AI labs.
+- **A set, if the owner likes the idea:** Helsinki v. Helsinki, One Memory Stick and The Empty Cell are three small true office stories, one object each: a tree, a stick, a cell. They could go out as a short January series.
+- **Be Prepared:** still NOW, no "posted" note, no answer yet. **Nothing found that makes a waiting film wrong.**
