@@ -17,7 +17,7 @@
 // telegraph the player has to be able to read; this plans a turn to win it.
 // Sharing them would make one of the two worse.
 import { manhattan, hasLOS, coverSoftens, key, shovePath } from './grid.js?v=9';
-import { movableTiles, attackableTargets, moveUnit, orderAttack, attackFrom, firingOptions, endings, endUnitTurn, useAbility, reloadUnit } from './combat.js?v=26';
+import { movableTiles, attackableTargets, moveUnit, orderAttack, attackFrom, firingOptions, endings, endUnitTurn, useAbility, reloadUnit } from './combat.js?v=27';
 import { floorCost } from './floor.js?v=1';
 import { needsReload } from './ammo.js?v=3';
 import { abilitiesFor, canAfford, abilityTargets } from './abilities.js?v=7';

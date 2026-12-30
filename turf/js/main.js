@@ -7,26 +7,27 @@ import {
   createEncounterState, getUnit, canUnitAct, stepEnemyPhase, peekEnemyQueue, moveUnit, orderAttack, useAbility,
   AIMS, planAllIntents, skillOffer, learnSkill, incomingArrivals, pendingArrivals, incomingThreats,
   endPlayerTurn, awardXp, xpToNext, applyTrinkets,
-} from './combat.js?v=26';
-import { keyInto } from './signs.js?v=1';
-import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=38';
-import { createCamera } from './camera.js?v=10';
-import { createInputHandler } from './input.js?v=31';
-import { createAnimator } from './anim.js?v=17';
-import { castBodies } from './bodies.js?v=3';
+} from './combat.js?v=27';
+import { keyInto } from './signs.js?v=2';
+import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=40';
+import { createCamera } from './camera.js?v=12';
+import { createInputHandler } from './input.js?v=33';
+import { createAnimator } from './anim.js?v=19';
+import { castBodies } from './bodies.js?v=5';
 import { bridgeDue, brakeDue } from './floor.js?v=1';
-import { PEOPLE, START, EXTRAS, person, trait, newRun, readCrew, withCrew, extrasOf, afterFight, keepsakeOffer } from './people.js?v=1';
-import { armURL } from './arms.js?v=1';
+import { PEOPLE, START, EXTRAS, trait, newRun, withCrew, extrasOf, afterFight, keepsakeOffer } from './people.js?v=2';
+import { NIGHTS_IN_THEM, readHouse, roll, free, find, meet, fill, settle, nightOver, suggest, defsOf, startOf } from './house.js?v=1';
+import { armURL } from './arms.js?v=2';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
 import { weaponSuits, findAbility } from './abilities.js?v=7';
-import { autoTurn } from './autoplay.js?v=13';
+import { autoTurn } from './autoplay.js?v=14';
 import { layersFor } from './impact.js?v=2';
 // What a PERSON did, as opposed to what a bot did — a reader like anim.js, and
 // local-only. See the header in playlog.js for the four questions it answers.
 import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
-import { createCrew, MODES } from './crew.js?v=3';
-import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=3';
+import { createCrew, MODES } from './crew.js?v=4';
+import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=4';
 import { audio } from './audio.js?v=5';
 import { rumble } from '../../hub/rumble.js?v=1';
 import { watchPad } from '../../hub/pad.js?v=10';
@@ -44,7 +45,7 @@ const levelUpsEl = $('levelUps'), lessonEl = $('lesson'), resultRepeat = $('resu
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v63';
+const VERSION = 'v65';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 let DATA = null, state = null, layout = null, input = null, camera = null, enemyPhaseRunning = false;
@@ -137,13 +138,28 @@ const inNewYork = () => SEQUENCE === NIGHT_RUN;
 // even if a future encounter reorders playerSpawns; uid ('p0'..) is not.
 let crewProgress = {};
 
-// WHO YOU KNOW AND WHO CAME OUT TONIGHT (v60, people.js). Knowing somebody is for
-// good; a scar, a keepsake and what is in their hands last one night.
-const KNOWN_KEY = 'turf.known', CREW_KEY = 'turf.crew';
-let known = Math.max(START, Math.min(PEOPLE.length, Number((() => { try { return localStorage.getItem(KNOWN_KEY); } catch { return 0; } })()) || START));
-const knownIds = () => PEOPLE.slice(0, known).map(p => p.id);
-let chosen = readCrew((() => { try { return JSON.parse(localStorage.getItem(CREW_KEY)); } catch { return null; } })(), knownIds());
-let run = newRun(chosen), offer3 = [], runNews = [], met = null;
+// WHO LIVES IN THE HOUSE AND WHO WENT OUT TONIGHT (house.js, v65). A scar, a
+// loss and a night behind them are for good; a keepsake, a level and what is in
+// their hands last one night. KNOWN_KEY is what v60 to v64 kept: how many of the
+// nine had been met.
+const HOUSE_KEY = 'turf.house', KNOWN_KEY = 'turf.known', CREW_KEY = 'turf.crew';
+const kept = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
+let house = readHouse(kept(HOUSE_KEY, null), Math.max(START, Math.min(PEOPLE.length, Number(kept(KNOWN_KEY, START)) || START)));
+const lastCrew = () => { const c = kept(CREW_KEY, []); return Array.isArray(c) ? c : []; };
+// Your own three stand if all of them can still go; otherwise the least hurt.
+const pickedLast = () => { const c = lastCrew(), can = free(house).map(p => p.id); return c.length === START && new Set(c).size === START && c.every(id => can.includes(id)) ? c : suggest(house, c); };
+let chosen = pickedLast(), doorNews = [];
+let run = newRun(chosen, roll(house)), offer3 = [], runNews = [], met = null;
+const unitDefs = () => [...DATA.units, ...defsOf(house)];
+const nameOf = id => (find(house, id) || {}).name || (DATA.units.find(q => q.id === id) || {}).name || 'Somebody';
+// Two skills somebody with this in their hands can really use.
+function skillsFor(arm, pick) {
+  const weapon = DATA.weapons.find(w => w.id === arm), pool = DATA.abilities.filter(a => a.line && a.id !== 'roll' && weaponSuits({ weapon }, a)).map(a => a.id), out = [];
+  while (out.length < 2 && pool.length) out.push(pool.splice(Math.floor(pick() * pool.length), 1)[0]);
+  return out;
+}
+const newNight = () => { run = newRun(chosen, roll(house)); crewProgress = Object.fromEntries(house.people.map(p => [p.id, startOf(p)]).filter(([id, s]) => s).map(([id, s]) => [id, { ...s, abilities: s.abilities || unitDefs().find(u => u.id === id).abilities }])); keep(CREW_KEY, chosen); };
 
 function applyProgress(state) {
   for (const u of state.units) {
@@ -167,6 +183,9 @@ function applyProgress(state) {
   }
 }
 function saveProgress(state) {
+  // The last fight pays out after the night has been written down (nightOver),
+  // so a skill picked on that screen has to be written down again.
+  if (state.nightOver) { for (const u of state.units) { const p = u.faction === 'player' && find(house, u.defId); if (p) p.learned = [...(u.abilities || [])]; } keep(HOUSE_KEY, house); }
   for (const u of state.units) {
     if (u.faction !== 'player') continue;
     crewProgress[u.defId] = {
@@ -182,8 +201,6 @@ function saveProgress(state) {
 // Kept for good, by person: sentences, never bigger numbers. The Yard only,
 // until it has been shown that watching your own crew is worth doing.
 const HOME = 'the-yard', BOOK_KEY = 'turf.notebook', NIGHT_KEY = 'turf.night';
-const kept = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch { return dflt; } };
-const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
 let notebook = readNotebook(kept(BOOK_KEY, {})), seen = {}, night = 1;
 const atHome = () => SEQUENCE[seqIndex] === HOME;
 // Where people learn from what you do, and can be left to it.
@@ -314,7 +331,7 @@ function frameOf(enc, st) {
 function boot(seed) {
   const laid = DATA.encounters.find(e => e.id === SEQUENCE[seqIndex]), encounter = atHome() ? nightOf(laid, night) : inNewYork() ? withCrew(laid, run) : laid;
   seen = {}; crew.stop();
-  state = createEncounterState(encounter, DATA.units, DATA.weapons, DATA.enemies, seed, DATA.hazards, DATA.trinkets);
+  state = createEncounterState(encounter, unitDefs(), DATA.weapons, DATA.enemies, seed, DATA.hazards, DATA.trinkets);
   play.begin(encounter.id, seqIndex);
   offeredOnce.clear();
   applyProgress(state);
@@ -589,11 +606,19 @@ function finishEncounter(result) {
     state.rewarded = true;
     xpEvents = awardXp(state);
     saveProgress(state);
-    if (inNewYork()) {
-      runNews = afterFight(run, state.units, knownIds(), Math.random); offer3 = seqIndex < SEQUENCE.length - 1 ? keepsakeOffer(run, Math.random) : []; met = null;
-      if (known < PEOPLE.length) { met = PEOPLE[known].id; known++; try { localStorage.setItem(KNOWN_KEY, String(known)); } catch { /* private mode */ } }
-    }
-  } else if (result !== 'win') { runNews = []; offer3 = []; met = null; }
+  }
+  runNews = []; offer3 = []; met = null; doorNews = [];
+  if (inNewYork() && !state.told) {
+    state.told = true;
+    const over = result !== 'win' || seqIndex >= SEQUENCE.length - 1, place = DATA.encounters.find(e => e.id === state.encounterId).name;
+    const went = [...run.crew]; let night0;
+    runNews = afterFight(run, state.units, free(house).map(p => p.id), Math.random); settle(house, runNews, place);
+    if (result === 'win') { met = meet(house); if (met) run.who[met] = find(house, met); if (!over) offer3 = keepsakeOffer(run, Math.random); }
+    state.nightOver = over;
+    if (over) night0 = nightOver(house, went, Object.fromEntries(state.units.filter(u => u.faction === 'player').map(u => [u.defId, u.abilities || []])));
+    if (over) doorNews = [...night0.done.map(p => ({ done: p.id })), ...night0.mended.map(q => ({ mended: q.who, scar: q.scar })), ...fill(house, Math.random, skillsFor).map(p => ({ knock: p.id }))];
+    keep(HOUSE_KEY, house);
+  }
   showResult(result, xpEvents);
 }
 
@@ -903,9 +928,10 @@ function renderLevelUps() {
     levelUpsEl.appendChild(block);
   }
   if (inNewYork()) {
-    const nameOf = id => (DATA.units.find(q => q.id === id) || {}).name, line = html => { const p = document.createElement('p'); p.className = 'news'; p.innerHTML = html; levelUpsEl.appendChild(p); };
-    for (const q of runNews) line(q.out ? `<b>${q.name}</b> is out for the night.${q.next ? ` ${nameOf(q.next)} steps in.` : ''}` : `<b>${q.name}</b> went down, and got up with ${q.scar.name.toLowerCase()}: ${q.scar.blurb.toLowerCase()}.`);
-    if (met) line(`<b>${nameOf(met)}</b> wants in. Pick who comes out from the title.`);
+    const line = html => { const p = document.createElement('p'); p.className = 'news'; p.innerHTML = html; levelUpsEl.appendChild(p); };
+    for (const q of runNews) line(q.out ? `<b>${q.name}</b> did not get up. They are on the wall now.${q.next && state.result === 'win' ? ` ${nameOf(q.next)} steps in.` : ''}` : `<b>${q.name}</b> went down, and got up with ${q.scar.name.toLowerCase()}: ${q.scar.blurb.toLowerCase()}. Only a night in will mend it.`);
+    if (met) line(`<b>${nameOf(met)}</b> wants in. They are at the house.`);
+    for (const q of doorNews) line(q.done ? `<b>${nameOf(q.done)}</b> has done ${NIGHTS_IN_THEM} nights. That is enough for anybody: they stay in now.` : q.mended ? `A night in did <b>${nameOf(q.mended)}</b> good. ${trait(q.scar).name} has healed.` : `Somebody knocked. <b>${nameOf(q.knock)}</b> needs a place.`);
     if (offer3.length) {
       pending++;
       const block = document.createElement('div'), row = document.createElement('div'); block.className = 'levelUp'; row.className = 'offer'; block.innerHTML = '<h2>Take one thing with you</h2>';
@@ -1114,12 +1140,12 @@ function showResult(result, xpEvents = []) {
     resultTitle.className = 'win';
     resultBody.textContent = inNewYork() ? 'The Conductor is off his own train. The city is yours until the sun comes up.' : "Every block on the list. The city doesn't get any nicer, but tonight it's yours."
       + (xpLine ? ` (${xpLine})` : '');
-    resultAgain.textContent = 'Run It Back';
+    resultAgain.textContent = inNewYork() ? 'Go home' : 'Run It Back';
   } else {
     resultTitle.textContent = 'CREW DOWN';
     resultTitle.className = 'lose';
-    resultBody.textContent = 'Three operators, one block. Not this time.';
-    resultAgain.textContent = 'Run It Back';
+    resultBody.textContent = inNewYork() ? 'The night ends here. Whoever can still walk goes home.' : 'Three operators, one block. Not this time.';
+    resultAgain.textContent = inNewYork() ? 'Go home' : 'Run It Back';
   }
   resultRepeat.hidden = true; lessonDone = null;
   if (atHome()) {
@@ -1142,24 +1168,49 @@ bindActivation(titleStart, e => {
   if (titleStart.disabled) return;
   audio.unlock(); // a browser only allows a context to start from a gesture
   applyMute();
-  titleEl.hidden = true; $('titleArt').width = 0; night = 1; run = newRun(chosen); crewProgress = {};
+  titleEl.hidden = true; $('titleArt').width = 0; night = 1; if (inNewYork()) newNight(); else crewProgress = {}; // the old blocks do not know the house
   boot(Date.now());
 });
-// Who comes out tonight.
-const peopleEl = $('people');
-function renderPeople() {
-  const box = $('peopleList'); box.replaceChildren(...PEOPLE.map((p, i) => {
-    const u = DATA.units.find(q => q.id === p.id), here = i < known, b = document.createElement('button'), w = DATA.weapons.find(q => q.id === p.arm);
-    b.type = 'button'; b.className = `chip who${chosen.includes(p.id) ? ' on' : ''}`; b.disabled = !here; b.setAttribute('aria-pressed', String(chosen.includes(p.id)));
-    b.innerHTML = here ? `<img class="face" src="art-src/sprites/heads/${p.id}-head.png" alt=""><span><b>${u.name}</b><em><img src="${armURL(p.arm)}" alt=""> ${w.name}</em><i class="good">${trait(p.gift).name}: ${trait(p.gift).blurb.toLowerCase()}</i><i class="bad">${trait(p.problem).name}: ${trait(p.problem).blurb.toLowerCase()}</i></span>` : '<span><b>Somebody</b><i>Win a fight and they might come out</i></span>';
-    bindActivation(b, () => { chosen = chosen.includes(p.id) ? (chosen.length > 1 ? chosen.filter(q => q !== p.id) : chosen) : [...chosen, p.id].slice(-START); renderPeople(); box.children[i].focus({ preventScroll: true }); });
-    return b;
-  }));
-  const short = START - chosen.length; $('peopleDone').disabled = short > 0; $('peopleDone').textContent = short > 0 ? `Pick ${short} more` : 'These three';
-  $('titlePeople').textContent = `Crew: ${chosen.map(id => DATA.units.find(q => q.id === id).name).join(', ')}`;
+// THE HOUSE. One wide picture: everybody on the left, the one you are on in full
+// on the right. Looking is moving onto them; pressing sends them out tonight.
+const peopleEl = $('people'), sheetOf = p => `art-src/sprites/bodies/${p.body}.webp`, headFor = p => `art-src/sprites/heads/${p.body.replace('_', '-')}-head.png`;
+let looking = null, thenGo = false;
+const nightsWord = p => (p.state === 'lost' ? `Lost on night ${p.on}${p.at ? `, ${p.at}` : ''}` : p.state === 'old' ? 'Done with going out' : p.nights >= NIGHTS_IN_THEM - 1 ? 'One night left in them' : `${NIGHTS_IN_THEM - p.nights} nights left in them`);
+function look(id) {
+  const p = find(house, id); if (!p) return; looking = id;
+  const u = unitDefs().find(q => q.id === (p.id)), w = DATA.weapons.find(q => q.id === p.arm), fx = (t, cls) => `<li class="${cls}"><b>${t.name}</b> ${t.blurb.toLowerCase()}</li>`;
+  const hp = u.hp + p.nights * 2 + [p.gift, p.problem, ...p.scars].reduce((t, q) => t + (trait(q).effect.maxHp || 0), 0), move = u.move + [p.gift, p.problem, ...p.scars].reduce((t, q) => t + (trait(q).effect.move || 0), 0);
+  $('personCard').className = p.state;
+  $('personCard').innerHTML = `<div class="stand" style="background-image:url(${sheetOf(p)})"></div><h2>${nameOf(id)}</h2><p class="when">${nightsWord(p)}</p><p class="stats"><span>${hp} health</span><span>${move} tiles</span><span><img src="${armURL(p.arm)}" alt="">${w.name}</span></p><ul>${fx(trait(p.gift), 'good')}${fx(trait(p.problem), 'bad')}${p.scars.map(q => fx(trait(q), 'scar')).join('')}</ul><p class="skills">${(p.learned || u.abilities).map(a => DATA.abilities.find(q => q.id === a).name).join(' · ')}</p>`;
+  for (const b of $('peopleList').querySelectorAll('.who')) b.classList.toggle('look', b.dataset.id === id);
 }
-bindActivation($('titlePeople'), () => { if (titleStart.disabled) return; peopleEl.hidden = false; renderPeople(); $('peopleDone').focus({ preventScroll: true }); });
-bindActivation($('peopleDone'), () => { try { localStorage.setItem(CREW_KEY, JSON.stringify(chosen)); } catch { /* private mode */ } peopleEl.hidden = true; $('titlePeople').focus({ preventScroll: true }); });
+function renderPeople() {
+  const box = $('peopleList'), had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
+  const tile = p => {
+    const b = document.createElement('button'), out = chosen.includes(p.id);
+    b.type = 'button'; b.className = `chip who ${p.state}${out ? ' on' : ''}`; b.dataset.id = p.id; if (p.state === 'home') b.setAttribute('aria-pressed', String(out)); else b.setAttribute('aria-disabled', 'true');
+    b.innerHTML = `<img class="face" src="${headFor(p)}" alt=""><b>${nameOf(p.id)}</b><span class="pips" aria-label="${nightsWord(p)}">${p.state === 'home' ? Array.from({ length: NIGHTS_IN_THEM }, (_, i) => `<i class="${i < p.nights ? 'gone' : ''}"></i>`).join('') : ''}${p.scars.map(() => '<u></u>').join('')}</span>`;
+    b.addEventListener('focus', () => look(p.id)); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') look(p.id); });
+    bindActivation(b, () => { look(p.id); if (p.state !== 'home') return; chosen = chosen.includes(p.id) ? chosen.filter(q => q !== p.id) : [...chosen, p.id].slice(-START); renderPeople(); box.querySelector(`[data-id="${p.id}"]`).focus({ preventScroll: true }); });
+    return b;
+  };
+  const head = t => { const h = document.createElement('h3'); h.textContent = t; return h; }, of = st => house.people.filter(p => p.state === st);
+  const unmet = PEOPLE.slice(house.met).map(() => { const b = document.createElement('button'); b.type = 'button'; b.disabled = true; b.className = 'chip who'; b.innerHTML = '<span class="face">?</span><b>Somebody</b>'; b.title = 'Win a fight and they might come out'; return b; });
+  box.replaceChildren(...of('home').map(tile), ...unmet, ...(of('old').length ? [head('Staying in'), ...of('old').map(tile)] : []), ...(of('lost').length ? [head('The wall'), ...of('lost').map(tile)] : []));
+  const short = START - chosen.length; $('peopleDone').disabled = short > 0; $('peopleDone').textContent = short > 0 ? `Pick ${short} more` : thenGo ? 'Go out' : 'These three';
+  $('peopleTop').textContent = house.nights ? `${house.nights} ${house.nights === 1 ? 'night' : 'nights'} behind you` : 'The first night';
+  $('titlePeople').textContent = `The house: ${chosen.map(nameOf).join(', ')}`;
+  look(had && find(house, had) ? had : looking && find(house, looking) ? looking : chosen[0] || house.people[0].id);
+}
+function openHouse(go) { thenGo = go; peopleEl.hidden = false; renderPeople(); ($('peopleDone').disabled ? $('peopleList').querySelector('.who') : $('peopleDone')).focus({ preventScroll: true }); }
+function shutHouse() { if (chosen.length < START) chosen = suggest(house, chosen); keep(CREW_KEY, chosen); renderPeople(); peopleEl.hidden = true; $('titlePeople').focus({ preventScroll: true }); }
+// A night is over. Everybody walks back in through the title, and the house is open.
+function goHome() {
+  crew.stop(); resultEl.hidden = true; hud.hidden = true; titleEl.hidden = false; seqIndex = 0; crewProgress = {}; audio.music(null);
+  chosen = suggest(house, run.crew); keep(CREW_KEY, chosen); paintTitle(); openHouse(true);
+}
+bindActivation($('titlePeople'), () => { if (!titleStart.disabled) openHouse(false); });
+bindActivation($('peopleDone'), () => { if ($('peopleDone').disabled) return; const go = thenGo; shutHouse(); if (go) titleStart.click(); });
 bindActivation($('titleOld'), () => {
   if (titleStart.disabled) return;
   audio.unlock(); applyMute(); SEQUENCE = OLD_BLOCKS; seqIndex = 0; crewProgress = {};
@@ -1182,7 +1233,8 @@ bindActivation(resultAgain, e => {
   // same as the comment on crewProgress explains.
   const advancing = state.result === 'win' && seqIndex < SEQUENCE.length - 1;
   seqIndex = advancing ? seqIndex + 1 : 0;
-  if (!advancing) { crewProgress = {}; run = newRun(chosen); }
+  if (!advancing && inNewYork()) { goHome(); return; }
+  if (!advancing) crewProgress = {};
   if (advancing) night = 1;
   boot(Date.now());
 });
@@ -1232,16 +1284,26 @@ function menuButtons() {
   const secondary = all.filter(b => b.dataset.secondary !== undefined);
   return secondary.length ? [...all.filter(b => b.dataset.secondary === undefined), ...secondary] : all;
 }
+/** The next button that way on a wide screen: straight on beats close by. */
+function nearestTo(buttons, from, dx, dy) {
+  if (!from) return buttons[0];
+  const mid = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, [x, y] = mid(from); let best = null, least = Infinity;
+  for (const b of buttons) { if (b === from) continue; const [u, v] = mid(b), on = (u - x) * dx + (v - y) * dy, off = Math.abs((u - x) * dy) + Math.abs((v - y) * dx); if (on < 4) continue; if (on + off * 2.5 < least) { least = on + off * 2.5; best = b; } }
+  return best;
+}
 watchPad({
   dir(dx, dy) {
     if (!dx && !dy) return;
     const buttons = menuButtons(); if (!buttons.length) return;
     document.documentElement.dataset.device = 'pad';
     const i = buttons.indexOf(document.activeElement);
+    if (!peopleEl.hidden) { const to = nearestTo(buttons, buttons[i], dx, dy); if (to) { to.focus(); to.scrollIntoView({ block: 'nearest' }); } return; }
     buttons[(i + (dx || dy) + buttons.length) % buttons.length].focus();
   },
   press(i) {
     if (i === 1 && !menuEl.hidden) { showMenu(false); return; }
+    if (!peopleEl.hidden && i === 1) { shutHouse(); return; }
+    if (!peopleEl.hidden && i === 3) { $('peopleDone').click(); return; }
     if (i !== 0) return;
     const buttons = menuButtons(); if (!buttons.length) return;
     const button = buttons.includes(document.activeElement) ? document.activeElement : buttons[0];
@@ -1279,7 +1341,7 @@ window.__turf = {
   // and photographed instead of caught mid-clip by a screenshot that happened
   // to land on the right millisecond.
   repaint: () => { if (state && layout) render(canvas, state, layout, anim); },
-  crew, notebook: () => notebook, seen: () => seen, night: () => night,
+  crew, notebook: () => notebook, house: () => house, seen: () => seen, night: () => night,
   teach: (who, id) => { notebook = teach(notebook, who, id); keep(BOOK_KEY, notebook); },
   boot,
   select: uid => input && input.select(uid),
@@ -1335,6 +1397,8 @@ function paintTitle() {
 
 loadData().then(data => {
   DATA = data;
+  if (fill(house, Math.random, skillsFor).length) keep(HOUSE_KEY, house);
+  chosen = pickedLast();
   titleStart.disabled = false;
   titleStart.textContent = 'Start';
   renderPeople();

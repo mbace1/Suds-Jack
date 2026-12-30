@@ -9,7 +9,7 @@
 // they walk at the nearest rival and swing, which is what balance.mjs's bot does.
 import {
   getUnit, firingOptions, endings, movableTiles, previewAbility, previewCommand, incomingThreats,
-} from './combat.js?v=26';
+} from './combat.js?v=27';
 import { abilitiesFor, abilityTargets, canAfford, findAbility } from './abilities.js?v=7';
 import { needsReload } from './ammo.js?v=3';
 import { manhattan, key } from './grid.js?v=9';

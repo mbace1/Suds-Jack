@@ -6,10 +6,10 @@
 import { PAL } from './palette.js?v=14';
 import { key } from './grid.js?v=9';
 import { magOf, roundsLeft } from './ammo.js?v=3';
-import { incomingArrivals, incomingThreats } from './combat.js?v=26';
+import { incomingArrivals, incomingThreats } from './combat.js?v=27';
 import { drawStandee, footprint } from './standee.js?v=3';
 import { mstCut } from './mstcut.js?v=3';
-import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND, FINE, sheetSrc } from './bodies.js?v=3';
+import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND, FINE, sheetSrc } from './bodies.js?v=5';
 import { wreck, pop, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=3';
 import { MST_ART, MST_PROPS } from './mstart.js?v=1';
 import { blockSrc, dressing, WALL, DEPTH, RIM_BACK, RIM_FRONT, PLACES, RISE } from './slab.js?v=3';
@@ -28,6 +28,9 @@ export const TILE_W = 32, TILE_H = 16, UNIT_H = 18;
 // 32. 29 puts a head at one tile width — you can see which square anyone
 // occupies, and the board reads as a board again.
 export const SPRITE_H = 29;
+// How tall THIS one stands: a boss is drawn bigger, so what is hung over a head
+// or tapped on goes by this and not by SPRITE_H (v64: the bar sat on the Conductor's face).
+export const tallOf = u => SPRITE_H * (u && u.big || 1);
 
 // Clear sky round the block, for its outline and a badge that hangs over it.
 const SKY = 14;
@@ -622,7 +625,7 @@ function drawUnit(g, layout, unit, isSelected, anim) {
       const turn = off && off.spin ? off.spin * Math.PI * 2 * (frame.mirror ? -1 : 1) : 0;
       if (turn) { g.ctx.save(); const my = feetY - (off.lift || 0) - SPRITE_H * 0.5; g.ctx.translate(x, my); g.ctx.rotate(turn); g.ctx.translate(-x, -my); if (off.falling) g.ctx.globalAlpha = Math.min(1, 2.4 * (1 - off.falling)); }
       drawBody(g, sheet, frame, x, feetY - (off && off.lift || 0), anim.flashFor(unit), unit.big); if (turn) g.ctx.restore(); if (wet) { g.ctx.restore(); g.ctx.strokeStyle = 'rgba(214,255,190,.8)'; g.ctx.lineWidth = 1; g.ctx.beginPath(); g.ctx.ellipse(x, feetY - 6, 9, 3, 0, 0, Math.PI * 2); g.ctx.stroke(); }
-      return drawPlate(g, unit, anim, x, feetY - SPRITE_H); }
+      return drawPlate(g, unit, anim, x, feetY - tallOf(unit)); }
   }
   const src = frame && !frame.body ? frame.src : unit.sprite;
   let entry = src ? getImageEntry(src) : null;
@@ -897,7 +900,7 @@ function drawOverwatch(g, layout, state) {
     const u = state.units.find(x => x.uid === uid);
     if (!u || u.hp <= 0) continue;
     const p = toScreen(layout, u.x, u.y);
-    const y = p.y - SPRITE_H - 12;
+    const y = p.y - tallOf(u) - 12;
     g.line(p.x - 6, y + 3, p.x - 6, y, PAL.ABILITY_HI_EDGE, null, 1);
     g.line(p.x - 6, y, p.x + 6, y, PAL.ABILITY_HI_EDGE, null, 1);
     g.line(p.x + 6, y, p.x + 6, y + 3, PAL.ABILITY_HI_EDGE, null, 1);
@@ -945,7 +948,7 @@ function forecastLabels(g, layout, state, k) {
     const f = only ? plan.forecast : base, u = state.units.find(x => x.uid === uid);
     if (!u || u.hp <= 0) continue;
     const p = toScreen(layout, u.x, u.y);
-    out.push(label(g.ctx, { x: p.x, y: p.y - SPRITE_H - 13, parts: [`${Math.round(f.chance * 100)}%`, f.lethal ? 'KO' : harmOf(f)], ink: SIGN.you, solid: !!only || f.lethal, rank: only ? 9 : 3, of: uid, k }));
+    out.push(label(g.ctx, { x: p.x, y: p.y - tallOf(u) - 13, parts: [`${Math.round(f.chance * 100)}%`, f.lethal ? 'KO' : harmOf(f)], ink: SIGN.you, solid: !!only || f.lethal, rank: only ? 9 : 3, of: uid, k }));
   }
   return out;
 }
@@ -1025,7 +1028,7 @@ function threatLabels(g, layout, state, threats, k) {
     const u = state.units.find(x => x.uid === uid);
     if (!u || u.hp <= 0 || u.faction !== 'player') continue;
     const p = toScreen(layout, u.x, u.y);
-    out.push(label(g.ctx, { x: p.x, y: p.y - SPRITE_H - 13, parts: [t.lethal ? 'KO' : `-${t.total}`], ink: SIGN.foe, solid: true, rank: t.lethal ? 8 : 7, of: uid, k }));
+    out.push(label(g.ctx, { x: p.x, y: p.y - tallOf(u) - 13, parts: [t.lethal ? 'KO' : `-${t.total}`], ink: SIGN.foe, solid: true, rank: t.lethal ? 8 : 7, of: uid, k }));
   }
   return out;
 }
@@ -1033,7 +1036,7 @@ function threatLabels(g, layout, state, threats, k) {
 function intentLabels(g, layout, state, k) {
   return plansOf(state).filter(p => p.intent.type !== 'move' && p.a === 1 && !(state.forecasts && state.forecasts.has(p.u.uid))).map(({ u, intent, a }) => {
     const p = toScreen(layout, u.x, u.y);
-    return label(g.ctx, { x: p.x, y: p.y - SPRITE_H - 13, parts: intent.type === 'attack' ? [{ arm: u.weapon.id }] : ['reloads'], ink: intent.type === 'attack' ? SIGN.foe : '#9fc7de', rank: a, of: u.uid, k: k * 0.85 });
+    return label(g.ctx, { x: p.x, y: p.y - tallOf(u) - 13, parts: intent.type === 'attack' ? [{ arm: u.weapon.id }] : ['reloads'], ink: intent.type === 'attack' ? SIGN.foe : '#9fc7de', rank: a, of: u.uid, k: k * 0.85 });
   });
 }
 
@@ -1086,9 +1089,9 @@ const BLOCK_SS = SUPERSAMPLE;
 export const sampleFor = layout => (SUPERSAMPLE = layout.place ? (fine() ? 5 : 4) : BLOCK_SS);
 
 import { bridgeDue } from './floor.js?v=1';
-import { drawArm } from './arms.js?v=1';
+import { drawArm } from './arms.js?v=2';
 import { walkPath } from './stage.js?v=2';
-import { SIGN, setHeft, hush, region, tile, brackets, ring, ribbon, strike, coin, label, drawLabels } from './signs.js?v=1';
+import { SIGN, setHeft, hush, region, tile, brackets, ring, ribbon, strike, coin, label, drawLabels } from './signs.js?v=2';
 
 // A phone held sideways shows the board at half the size, so its labels are bigger.
 const small = () => typeof innerHeight !== 'undefined' && Math.min(innerHeight, innerWidth) < 520;
@@ -1170,7 +1173,7 @@ export function render(canvas, state, layout, anim = null) {
     drawOverwatch(g, layout, state);
     drawCursor(g, layout, state);
     const k = (small() ? 1.12 : 1) * (layout.place ? 1 : 0.7), threats = plan && plan.after ? plan.after.threats : incomingThreats(state);
-    const bars = view.units.filter(u => u.hp > 0).map(u => { const p = toScreen(layout, u.x, u.y); return { x: p.x - 11, y: p.y - SPRITE_H - 11, w: 22, h: 8, of: u.uid }; });
+    const bars = view.units.filter(u => u.hp > 0).map(u => { const p = toScreen(layout, u.x, u.y); return { x: p.x - 11, y: p.y - tallOf(u) - 11, w: 22, h: 8, of: u.uid }; });
     layout.said = drawLabels(ctx, [...threatLabels(g, layout, view, threats, k), ...forecastLabels(g, layout, state, k), ...turningLabels(g, layout, turning, view, k),
       ...(f && f.route && f.route.length ? routeLabels(g, layout, state, f, k) : []), ...intentLabels(g, layout, view, k), ...arrivalLabels(g, layout, state, k)], bars, { w: layout.width, h: layout.height });
   } else layout.said = [];
