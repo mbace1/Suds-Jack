@@ -12,154 +12,62 @@
 // at its foot.
 
 import * as THREE from 'three';
-import { PAL, mix } from './palette.js?v=126';
-import { craftMat, craftBox, snugBox } from './craft.js?v=126';
+import { PAL, mix } from './palette.js?v=132';
+import { craftMat, craftBox, snugBox } from './craft.js?v=132';
+import { sheet, printOn, hang, stuffOf } from './crust.js?v=132';
+import { groundPalette } from './ground.js?v=132';
+import { grass, grassTop } from './paper.js?v=132';
 
-export function buildBankModel(rows = 3, width = 5) {
-  const root = new THREE.Group();
-  const nodes = {};
-  const M = (c) => craftMat(c, 'balsa');
-  const box = (parent, w, h, d, c, x, y, z) => {
-    const m = new THREE.Mesh(snugBox(w, h, d), M(c));
-    m.position.set(x, y, z); parent.add(m); return m;
-  };
-
-  // one state per remaining height: state0 = untouched, and each later
-  // state is a shorter bank with a cut face the bucket has left behind.
-  // The face BANDS, same as the level's own section (js/level.js) — a flat
-  // brown rectangle is a box, and this is supposed to be earth.
+/** THE HEAP: the ground's own cards, piled up, in the colours of the world it is in. The top
+ *  one is turf until the first bite; after that it is a fresh cut with the spill at its foot. */
+export function buildHeapModel(rows, width, world) {
+  const root = new THREE.Group(), nodes = {}, night = world === 'nightshift', earth = groundPalette(world).earth, tone = (r) => mix(earth[3 - r % 2], PAL.CLOUD, night ? 0.12 : 0.18), end = mix(earth[3], PAL.CLOUD, night ? 0.24 : 0.42);
   for (let s = 0; s < rows; s++) {
-    const h = rows - s;                       // tiles still standing
-    const g = new THREE.Group(); g.name = `state${s}`;
-    for (let r = 0; r < h; r++) {             // strata, darkening downward
-      const t = h === 1 ? 1 : r / (h - 1);
-      box(g, width, 1, 1.6, mix(PAL.EARTH[0], PAL.EARTH[2], 0.25 + t * 0.6),
-        width / 2, r + 0.5, 0);
+    const h = rows - s, g = new THREE.Group(), box = (w, t, d, m, x, y) => { const o = craftBox(w, t, d, m); o.position.set(x, y, 0); g.add(o); }, run = [[0.02, width - 0.02]]; g.name = `state${s}`;
+    for (let r = h - 1; r >= 0; r--) {
+      const k = r % 2, top = r + 1, wave = s && r === h - 1 ? (x) => top - 0.03 - Math.abs(Math.sin(x * 2.3 + s)) * 0.1 : () => top;
+      box(width, s && r === h - 1 ? 0.86 : 1, 1.6, craftMat(tone(r), stuffOf(world, k)), width / 2, r + (s && r === h - 1 ? 0.43 : 0.5));
+      if (r) sheet(g, world, k, tone(r), run, wave, (x) => r - hang(world, k, x), 0.834 + r * 0.002); else sheet(g, world, k, tone(r), run, wave, () => 0, 0.83);
+      printOn(g, world, k, tone(r), run, wave, () => r, 0.8345 + r * 0.002, 6);
     }
-    box(g, width, 0.16, 1.66, PAL.EARTH[2], width / 2, h - 0.08, 0);   // sunlit crown
-    if (s === 0) {
-      box(g, width, 0.14, 1.7, PAL.GREEN, width / 2, h - 0.02, 0);     // untouched: still turfed
-    } else {
-      // the cut face: raw, lighter, and it spills at the foot
-      box(g, width, 0.1, 1.72, PAL.EARTH[3], width / 2, h - 0.05, 0);
-      for (let i = 0; i < 5 + s * 3; i++) {
-        const a = (i * 2.39) % 1, b = (i * 0.77) % 1;
-        const r = 0.12 + b * 0.16;
-        const sp = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), M(mix(PAL.EARTH[1], PAL.EARTH[3], b)));
-        sp.position.set(a * width, r * 0.8, (b - 0.5) * 1.3);
-        sp.rotation.set(a * 6, b * 6, a * 3);
-        g.add(sp);
-      }
+    for (const [x, c] of [[0.13, end], [width - 0.13, mix(end, PAL.INK, 0.25)]]) box(0.26, h - 0.12, 1.7, craftMat(c, 'flutecoarse'), x, (h - 0.12) / 2);
+    if (!s) {
+      // READ ME AS DIGGABLE (owner, 2026-08-15): the site's own striped plate, on the thing and not beside the machine
+      const plate = (w, t, c, x, y, z, a = 0) => { const o = new THREE.Mesh(snugBox(w, t, 0.06), craftMat(c, 'balsa')); o.position.set(x, y, z); o.rotation.z = a; g.add(o); };
+      plate(1.5, 0.5, PAL.MACHINE, width / 2, h - 1.75, 0.87); for (let i = 0; i < 5; i++) plate(0.1, 0.42, PAL.INK, width / 2 - 0.56 + i * 0.28, h - 1.75, 0.88, 0.42);
+      box(width, 0.14, 1.7, craftMat(grassTop(world), 'felt'), width / 2, h - 0.06); g.add(grass(world, 0, width, h, 0.88)); }
+    else for (let i = 0; i < 5 + s * 3; i++) {
+      const a = (i * 2.39) % 1, b = (i * 0.77) % 1, r = 0.12 + b * 0.16, sp = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), craftMat(mix(earth[1], earth[3], b), 'card')); sp.position.set(a * width, r * 0.8, 0.95 + b * 0.35); sp.rotation.set(a * 6, b * 6, a * 3); g.add(sp);
     }
-    // ---- READ ME AS DIGGABLE (owner, 2026-08-15) --------------------
-    // CLAUDE_HANDOFF's rule stands and this obeys it: the sign labels the
-    // OBSTACLE, never the machine and never the controls, and there is no
-    // explanatory text beside the excavator. It goes ON the bank.
-    //
-    // The arrows are ▲ and ▼ because those are the two buttons that work
-    // the boom — the same glyphs the hint line and the pad plate use, so
-    // what you read on the dirt is what you press. They stand on the face
-    // of the wall, which is the thing you are being asked to act on.
-    //
-    // Only on the standing states: once the bank is dug flat there is
-    // nothing left to label, and a sign on a hole is a leftover.
-    if (h > 0) {
-      const face = 0.9;                       // just proud of the cut face
-      const arrow = (up, y) => {
-        const a = new THREE.Group();
-        // a flat chevron, built from two bars — no text, no glyph font, and
-        // it reads at 32px because it is a shape rather than a character
-        for (const dir of [-1, 1]) {
-          const bar = new THREE.Mesh(snugBox(0.42, 0.13, 0.08), M(PAL.MACHINE));
-          bar.position.set(dir * 0.14, 0, 0);
-          bar.rotation.z = dir * (up ? -0.7 : 0.7);
-          a.add(bar);
-        }
-        a.position.set(width / 2, y, face);
-        g.add(a);
-        return a;
-      };
-      // The pair sits TOGETHER at the top and the sign goes below it: up and
-      // down are one instruction ("this is the thing the boom works"), and
-      // the first cut put the board between them, which hid the ▼ entirely.
-      arrow(true, h - 0.45);                  // ▲ raise the boom
-      if (h >= 2) arrow(false, h - 0.95);     // ▼ and dig it down
-
-      // the sign itself: a small construction board bolted to the face
-      const sign = new THREE.Group();
-      const board = new THREE.Mesh(snugBox(1.5, 0.5, 0.1), M(PAL.MACHINE));
-      sign.add(board);
-      const edge = new THREE.Mesh(snugBox(1.56, 0.09, 0.11), M(PAL.INK));
-      edge.position.y = -0.29; sign.add(edge);
-      // hazard chevrons along the board, the site's own danger language
-      for (let i = 0; i < 5; i++) {
-        const st = new THREE.Mesh(snugBox(0.1, 0.34, 0.12), M(PAL.INK));
-        st.position.set(-0.56 + i * 0.28, 0.02, 0.01);
-        st.rotation.z = 0.42;
-        sign.add(st);
-      }
-      // …and the board only while there is wall to put it on. On the last
-      // standing tile there is no room, and a sign crowding a one-tile lip
-      // reads as clutter rather than as an instruction.
-      if (h >= 2) {
-        sign.position.set(width / 2, h - 1.75, face + 0.08);
-        g.add(sign);
-      }
-    }
-
     root.add(g); nodes[`state${s}`] = g;
   }
   return { root, nodes };
 }
 
-// ---- the sheet: mangled aluminium, flattened a pass at a time ------------
-// The same "read the change" rule as the bank, in a different material: a
-// half-flattened sheet is not a shorter bank — the buckled rows go DOWN
-// under the drum, and what is left keeps its jagged, torn edges rather than
-// just getting shorter and tidier.
+// ---- the tin: big cans in a stack, pressed flat a row at a time ------------
+// It was mangled plate, and to a six-year-old that is a grey block. Everybody knows what a
+// can is, and what happens to one under a roller. A row that has been pressed does not leave:
+// it lies on top as a row of flat lids, so the change is there to be read.
+const CANS = ['#e2574c', '#f3b93a', '#3fa7e0', '#5fae57', '#f08a4c', '#8f6fc4'];
 export function buildSheetModel(rows = 3, width = 5) {
-  const root = new THREE.Group();
-  const nodes = {};
-  const M = (c) => craftMat(c, 'balsa');
-
+  const root = new THREE.Group(), nodes = {}, tin = craftMat('#cfd8dc', 'balsa'), label = craftMat('#ffffff', 'card'), band = craftMat('#fff3d6', 'card'), dark = craftMat('#8d9aa3', 'balsa');
+  const q = new THREE.Object3D(), col = new THREE.Color();
   for (let s = 0; s < rows; s++) {
-    const h = rows - s;                       // passes still owed
-    const g = new THREE.Group(); g.name = `state${s}`;
-    for (let r = 0; r < h; r++) {
-      const t = h === 1 ? 1 : r / (h - 1);
-      const panelC = mix(PAL.STEEL[0], PAL.STEEL[2], 0.2 + t * 0.5);
-      const plate = new THREE.Mesh(snugBox(width, 1, 1.5), M(panelC));
-      plate.position.set(width / 2, r + 0.5, 0);
-      // the buckle: every panel kinks at a slightly different angle, which
-      // is what reads as MANGLED rather than as a tidy stacked slab
-      plate.rotation.z = (((r * 7) % 5) - 2) * 0.035;
-      g.add(plate);
-    }
-    if (s === 0) {
-      // untouched: the sheet still carries its own rivet line and a hazard
-      // stripe, the site's own danger language
-      const top = new THREE.Mesh(snugBox(width, 0.1, 1.56), M(PAL.STEEL[3]));
-      top.position.set(width / 2, h - 0.02, 0); g.add(top);
-      for (let i = 0; i < Math.ceil(width / 0.7); i++) {
-        const st = new THREE.Mesh(snugBox(0.32, 0.08, 1.58), M(i % 2 ? PAL.HAZARD : PAL.INK));
-        st.position.set(0.35 + i * 0.7, h + 0.02, 0);
-        g.add(st);
-      }
-    } else {
-      // flattened: a duller, drum-pressed top — no stripe left to warn with
-      const top = new THREE.Mesh(snugBox(width, 0.08, 1.5), M(PAL.STEEL[1]));
-      top.position.set(width / 2, h - 0.01, 0); g.add(top);
-    }
-    // torn scrap curling off the leading edge — the tell that this is metal
-    // being bent, not earth being dug
-    for (let i = 0; i < 3 + s; i++) {
-      const a = (i * 2.39) % 1, b = (i * 0.77) % 1;
-      const curl = new THREE.Mesh(snugBox(0.4 + b * 0.3, 0.05, 0.22),
-        M(mix(PAL.STEEL[0], PAL.STEEL[2], b)));
-      curl.position.set(a * width, h + 0.05 + b * 0.15, (b - 0.5) * 1.5);
-      curl.rotation.set(a * 3, b * 4, 0.6 + a * 0.8);
-      g.add(curl);
-    }
+    const h = rows - s, g = new THREE.Group(); g.name = `state${s}`;
+    const at = []; for (let r = 0; r < h; r++) for (let c = 0; c < width; c++) for (const z of [-0.42, 0.42]) at.push([c + 0.5, r, z, (c * 2 + r * 3 + (z > 0 ? 0 : 1)) % CANS.length, ((c * 5 + r * 3) % 7 - 3) * 0.12]);
+    // …and what has been pressed already: flat, on top, every which way
+    const flat = []; for (let c = 0; s && c < width; c++) for (const z of [-0.42, 0.42]) flat.push([c + 0.5, h, z, (c * 2 + (rows - s) * 3 + (z > 0 ? 0 : 1)) % CANS.length, c]);
+    const many = (list, geo, m, y, k = 1, dyed = false) => {
+      if (!list.length) return; const o = new THREE.InstancedMesh(geo, m, list.length);
+      list.forEach(([x, r, z, c, turn], i) => { q.position.set(x, r + y, z); q.rotation.set(0, turn, 0); q.scale.set(1, k, 1); q.updateMatrix(); o.setMatrixAt(i, q.matrix); if (dyed) o.setColorAt(i, col.set(CANS[c])); });
+      o.castShadow = o.receiveShadow = true; o.frustumCulled = false; g.add(o);
+    };
+    many(at, new THREE.CylinderGeometry(0.455, 0.455, 0.8, 26, 1, true), label, 0.5, 1, true);
+    many(at, new THREE.CylinderGeometry(0.462, 0.462, 0.2, 26, 1, true), band, 0.5);
+    for (const y of [0.05, 0.94]) many(at, new THREE.CylinderGeometry(0.47, 0.47, 0.1, 26), tin, y);
+    many(at.filter((o) => o[1] === h - 1), new THREE.CylinderGeometry(0.4, 0.4, 0.02, 26), dark, 0.995);
+    many(flat, new THREE.CylinderGeometry(0.56, 0.56, 0.07, 26), label, 0.03, 1, true);
+    many(flat, new THREE.CylinderGeometry(0.4, 0.4, 0.03, 26), tin, 0.08);
     root.add(g); nodes[`state${s}`] = g;
   }
   return { root, nodes };

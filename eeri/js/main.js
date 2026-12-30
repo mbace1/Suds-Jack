@@ -9,77 +9,79 @@
 // only the last gate says SITE CLEAR.
 
 import * as THREE from 'three';
-import { PAL, LAYER_Z } from './palette.js?v=126';
-import { Input, PadInput, pads } from './input.js?v=126';
-import { buildAde, Flight, Pillion, pick, unbury, spot, free } from './mate.js?v=126';
-import { Level, ROOMS, LAB } from './level.js?v=126';
+import { PAL, LAYER_Z } from './palette.js?v=132';
+import { Input, PadInput, pads } from './input.js?v=132';
+import { buildAde, Flight, Pillion, pick, unbury, spot, free } from './mate.js?v=132';
+import { Level, ROOMS, LAB } from './level.js?v=132';
 import {
-  buildBankModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
+  buildHeapModel, Bank, buildGirderModel, Girder, buildWallModel, Wall,
   buildSheetModel, Sheet, Flood,
-} from './pieces.js?v=126';
-import { JOB, POND } from './work-kinds.js?v=126';
-import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=126';
-import { Camera } from './camera.js?v=126';
-import { buildKidModel, Kid, Player } from './kid.js?v=126';
-import { Excavator } from './excavator.js?v=126';
-import { Crane } from './crane.js?v=126';
-import { Cue } from './cue.js?v=126';
-import { FOLLOW } from './distance.js?v=126';
-import { Stage, hourOf } from './stage.js?v=126';
-import { Magic } from './magic.js?v=126';
-import { Breeze } from './breeze.js?v=126';
-import { Magical } from './rules.js?v=126';
-import { Ball } from './ball.js?v=126';
-import { Buried } from './buried.js?v=126';
-import { EVENTS } from './world-events.js?v=126';
-import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=126';
-import { dominoRow } from './domino-events.js?v=126';
-import { Pals } from './pals.js?v=126';
-import { Mood } from './mood.js?v=126';
-import { Nap } from './sleep.js?v=126';
-import { Picker } from './picker.js?v=126';
-import { FloodTruck } from './floodtruck.js?v=126';
-import { buildHayModel, overgrown } from './farm-cast.js?v=126';
-import { Washer } from './washer.js?v=126';
-import { Combine } from './combine.js?v=126';
-import { Baler } from './baler.js?v=126';
-import { Mixer } from './mixer.js?v=126';
-import { CraneTruck } from './cranetruck.js?v=126';
-import { TowerCrane } from './towercrane.js?v=126';
-import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=126';
-import { SawBench, SteamVent } from './robots.js?v=126';
-import { buildJourney } from './journey.js?v=126';
-import { Folk } from './folk.js?v=126';
-import { Life } from './life.js?v=126';
-import { Clockwork } from './clockwork.js?v=126';
-import { crowded } from './street.js?v=126';
-import { Hoist } from './hoist.js?v=126';
-import { Plank } from './plank.js?v=126';
-import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=126';
-import { WreckingBall } from './hazards.js?v=126';
-import { AudioKit } from './audio.js?v=126';
-import { goldStar } from './gizmos.js?v=126';
-import { buildGate } from './gate.js?v=126';
-import { buildBoard } from './board.js?v=126';
-import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData, getTexture } from './assets.js?v=126';
-import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=126';
-import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=126';
-import { FXPool, attach as attachFX } from './fx.js?v=126';
-import { t as tr } from './lang.js?v=126';
-import { showIntro } from './intro.js?v=126';
-import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=126';
-import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=126';
-import { save } from './save.js?v=126';
-import { picture } from './costumes.js?v=126';
-import { Flip } from './flip.js?v=126';
-import { BACK } from './back.js?v=126';
-import { COSTUMES } from './costume-parts.js?v=126';
-import { Friends, PER_LEVEL as PALS } from './friends.js?v=126';
-import { Doodles } from './doodles.js?v=126';
-import { padCard, padCardOpen } from './padcard.js?v=126';
-import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=126';
-import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=126';
-import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=126';
+} from './pieces.js?v=132';
+import { JOB, POND } from './work-kinds.js?v=132';
+import { buildLayers, LAYER_RECTS, PPU, layerPx } from './layers.js?v=132';
+import { Camera } from './camera.js?v=132';
+import { buildKidModel, Kid, Player } from './kid.js?v=132';
+import { Excavator } from './excavator.js?v=132';
+import { Crane } from './crane.js?v=132';
+import { Cue } from './cue.js?v=132';
+import { FOLLOW } from './distance.js?v=132';
+import { Stage, hourOf } from './stage.js?v=132';
+import { Magic } from './magic.js?v=132';
+import { Breeze } from './breeze.js?v=132';
+import { Magical } from './rules.js?v=132';
+import { Ball } from './ball.js?v=132';
+import { Near } from './near.js?v=132';
+import { Buried } from './buried.js?v=132';
+import { EVENTS } from './world-events.js?v=132';
+import { Crates, Lid, Drum, Tower, Loose, Dominoes, Runaway } from './events.js?v=132';
+import { dominoRow } from './domino-events.js?v=132';
+import { Pals } from './pals.js?v=132';
+import { Mood } from './mood.js?v=132';
+import { Nap } from './sleep.js?v=132';
+import { Picker } from './picker.js?v=132';
+import { FloodTruck } from './floodtruck.js?v=132';
+import { buildHayModel, overgrown } from './farm-cast.js?v=132';
+import { Washer } from './washer.js?v=132';
+import { Combine } from './combine.js?v=132';
+import { Baler } from './baler.js?v=132';
+import { Mixer } from './mixer.js?v=132';
+import { CraneTruck } from './cranetruck.js?v=132';
+import { TowerCrane } from './towercrane.js?v=132';
+import { buildTowerCraneModel, buildCraneTruckModel, buildMixerModel, buildBalerModel, buildCombineModel, buildWashTruckModel, buildDiggerModel, buildBallCraneModel, buildRollerModel, buildLiftTruckModel, buildLampTruckModel, buildTractorModel, buildFellerModel, buildWheelLoaderModel, buildPumpTruckModel } from './toys.js?v=132';
+import { SawBench, SteamVent } from './robots.js?v=132';
+import { buildJourney } from './journey.js?v=132';
+import { Folk } from './folk.js?v=132';
+import { Life } from './life.js?v=132';
+import { Clockwork } from './clockwork.js?v=132';
+import { crowded } from './street.js?v=132';
+import { Hoist } from './hoist.js?v=132';
+import { Plank } from './plank.js?v=132';
+import { buildFlagModel, Flag, buildCheckpointModel, Checkpoint } from './flag.js?v=132';
+import { WreckingBall } from './hazards.js?v=132';
+import { AudioKit } from './audio.js?v=132';
+import { goldStar } from './gizmos.js?v=132';
+import { buildGate } from './gate.js?v=132';
+import { buildBoard } from './board.js?v=132';
+import { loadManifest, stock, getModel, getPiece, uiAsset, manifestData, getTexture } from './assets.js?v=132';
+import { craftMat, craftBox, setRim, setEdge } from './craft.js?v=132';
+import { CAST_RIM, CAST_LAMP, buildLamp } from './light.js?v=132';
+import { FXPool, attach as attachFX } from './fx.js?v=132';
+import { t as tr } from './lang.js?v=132';
+import { showIntro } from './intro.js?v=132';
+import { toggleMenu, closeMenu, menuOpen, menuMove, menuPick } from './menu.js?v=132';
+import { slugOf, labelOf, parseSlug, playOrder, BUILT } from './levelid.js?v=132';
+import { save } from './save.js?v=132';
+import { picture } from './costumes.js?v=132';
+import { Flip } from './flip.js?v=132';
+import { BACK } from './back.js?v=132';
+import { COSTUMES } from './costume-parts.js?v=132';
+import { Friends, PER_LEVEL as PALS } from './friends.js?v=132';
+import { Doodles } from './doodles.js?v=132';
+import { padCard, padCardOpen } from './padcard.js?v=132';
+import { SECRET_AT, SECRETS, PICTURES, secretCode, isSecret } from './secret-parts.js?v=132';
+import { ruleIn, setRule, dice, EXTRAS, EXTRA_AT, ownRoom, ownSlug, parseOwn, worldIn, setWorld as setOwnWorld, put as putPiece, pieceIn, bayX, bayMid, BAYS, BAY, ORDER } from './ownroom.js?v=132';
+import { openMakerPanel, closeMakerPanel, paintMaker, makerWaits, HAMMER } from './maker.js?v=132';
+import { buildWorldBuilding, PARTS as BUILD_PARTS } from './clockout.js?v=132';
 
 // ── Toko at the table ──────────────────────────────────────────────────────
 // The signature opens the counter over the game instead of leaving for the
@@ -198,7 +200,7 @@ async function boot() {
     el.style.height = h + 'px';
     el.style.left = left + 'px';
     el.style.top = top + 'px';
-    renderer.setSize(w, h, false);
+    renderer.setSize(w, h, false); boxAge = 99;
     document.documentElement.style.setProperty('--stage-h', h + 'px');
     document.documentElement.style.setProperty('--stage-w', w + 'px');
     document.documentElement.style.setProperty('--stage-top', el.style.top);
@@ -207,6 +209,10 @@ async function boot() {
     document.documentElement.style.setProperty('--stage-left', el.style.left);
     return { w, h };
   }
+  // where the picture is on the page: asked for when it has moved, and now and then; asking every frame makes the page lay itself out every frame
+  let boxNow = null, boxAge = 0;
+  const stageBox = () => { if (!boxNow || ++boxAge > 30) { boxNow = renderer.domElement.getBoundingClientRect(); boxAge = 0; } return boxNow; };
+  const near = new Near();
   const stage0 = fitStage();
 
   const scene = new THREE.Scene();
@@ -456,7 +462,7 @@ async function boot() {
     const def = level.def;
     const group = new THREE.Group();
     group.name = 'site';
-    level.buildMeshes(group);
+    level.solid = level.buildMeshes(group);
 
     // the lock piece this room carries, through the asset seam
     // …or what another kind of machine works on (js/work-kinds.js)
@@ -464,7 +470,7 @@ async function boot() {
     const job = (p, verb) => JOB[kindOf(p, verb)]?.(p.rows, p.c1 - p.c0 + 1);
     const bank = def.bank
       ? new Bank(group, level, def.bank,
-          job(def.bank, 'dig') || (level.world === 'farm' ? buildHayModel(def.bank.rows, def.bank.c1 - def.bank.c0 + 1) : await getPiece('bank', () => buildBankModel(def.bank.rows, def.bank.c1 - def.bank.c0 + 1))))
+          job(def.bank, 'dig') || (level.world === 'farm' ? buildHayModel(def.bank.rows, def.bank.c1 - def.bank.c0 + 1) : buildHeapModel(def.bank.rows, def.bank.c1 - def.bank.c0 + 1, level.world)))
       : null;
     const buried = def.bank ? new Buried(group, def.bank, i === OWN ? own.code.charCodeAt(1) : level.world === 'farm' ? 3 : i) : null;
     const girder = def.girder
@@ -585,8 +591,8 @@ async function boot() {
 
     // a machine whose job is on another screen has a board with its picture on
     const wood = def.events.find((e) => e.type === 'stand');
-    const far = here(def.wall) || here(def.flooded) || here(def.bank) || here(def.lift) || (here(wood && { c0: wood.xs[0] }) && { c0: wood.xs[0], c1: wood.xs[wood.xs.length - 1] }) || here(def.events.find((e) => e.type === 'Harvest' && e.c0));
-    const board = far ? buildBoard(group, i, machine.x, (far.c0 + far.c1 + 1) / 2, here(def.lift) ? -0.9 : 1.5, machine.gear && md.how) : null;      // behind the basket, which goes up where it would hang
+    const far = here(def.wall) || here(def.flooded) || here(def.bank) || here(def.lift) || (here(wood && { c0: wood.xs[0] }) && { c0: wood.xs[0], c1: wood.xs[wood.xs.length - 1] }) || here(def.events.find((e) => e.type === 'Harvest' && e.c0)) || here(def.events.find((e) => e.type === 'Road' && !e.how)) || here(def.events.find((e) => e.bridge || (e.type === 'Bridge' && e.how === 'spring')));
+    const board = far ? buildBoard(group, i, machine.x, (far.c0 + far.c1 + 1) / 2, here(def.lift) ? -0.9 : 1.5, md.how, machine.kind) : null;      // behind the basket, which goes up where it would hang
       cabs.push({ machine, nap, board });
     }
     const { machine = null, nap = null, board = null } = cabs[0] || {};
@@ -722,7 +728,7 @@ async function boot() {
   // back at the handler that just moved the level, and the game reloads the
   // room it is already standing in. Same trap gameoflife documents.
   const setHash = (i) => {
-    const want = '#' + (i === OWN ? ownSlug(own.code) : slugOf(i, ROOMS.length));
+    const want = '#' + (i === OWN && isSecret(own.code) ? slugOf(own.ret?.i ?? 0, ROOMS.length) : i === OWN ? ownSlug(own.code) : slugOf(i, ROOMS.length));
     if (location.hash !== want) history.replaceState(null, '', want);
   };
 
@@ -806,7 +812,7 @@ async function boot() {
     stage.setWorld(diorama.world, real(siteIndex) ? hourOf(diorama.world, siteIndex % 3) : 'day');       // morning, day, evening
     // …nor does anything hang across what he is looking up at
     const shown = [...(d.ladders || []).filter((l) => l.cy1 > 9).map((l) => l.c + 0.5), ...site.hoists.map((h) => h.x), ...d.events.flatMap((e) => (e.sign ? [e.sign.x] : e.type === 'timber' ? [e.c0] : e.type === 'Zip' ? [e.x0] : e.type === 'Lorry' ? [e.x0, (e.x0 + e.x1) / 2, e.x1] : [])), ...d.golden.filter(([r]) => 17 - r > 9).map(([, c]) => c + 0.5)].filter(Number.isFinite);
-    const homes = (site.def.events || []).filter((e) => e.type === 'Indoors').concat(d.events.filter((e) => e.type === 'Herd').map((e) => ({ c0: e.sty - 6, c1: e.sty + 5 })), d.events.filter((e) => e.sky).map(({ sky: [c0, c1] }) => ({ c0, c1 })));      // …nor inside a house somebody is about to walk into
+    const homes = (site.def.events || []).filter((e) => e.type === 'Indoors').concat(d.events.filter((e) => e.type === 'Herd').map((e) => ({ c0: e.sty - 6, c1: e.sty + 5 })), d.events.filter((e) => e.sky || e.type === 'Picture').map((e) => { const [c0, c1] = e.sky || e.asks; return { c0, c1 }; }));      // …nor inside a house somebody is about to walk into
     scene.traverse((o) => { if (o.name === 'hanging') o.visible = !homes.some((e) => o.userData.x > e.c0 - 1.5 && o.userData.x < e.c1 + 2.5) && !shown.some((x) => Math.abs(x - o.userData.x) < 4.5) && !d.events.some((e) => e.type === 'Bulbs' && !e.sign && e.y > 12 && o.userData.x > e.c0 - 2 && o.userData.x < e.c1 + 2); if (o.name === 'front') { const { x, half } = o.userData; o.visible = !doodles.finds.some(([a, b]) => a < x + half && b > x - half); for (let c = Math.floor(x - half - 1.5); c <= x + half + 1.5; c++) for (let y = 0; y < 4; y++) if (!site.level.solidCell(c, y)) o.visible = false; } const r = o.userData.sceneryRow; if (r && r.y === 4) o.visible = !(o.userData.away = !site.level.solidCell(Math.floor(r.x), 3) || homes.some((e) => r.x > e.c0 - 3.5 && r.x < e.c1 + 4.5)); });
     // …and what there is on the other side of all this, once he has been to the end of it (js/flip.js)
     const taken = [...busy.filter((b) => b && b.x != null), ...crowd, ...friends.all.map((o) => ({ x: o.x, r: 3.4 })), ...d.robots.map((q) => ({ x: (q.c0 + q.c1 + 1) / 2, r: (q.c1 - q.c0) / 2 + 1, hard: true }))], L = site.level;
@@ -906,7 +912,7 @@ async function boot() {
     if (p.justJumped) audio.jump();
     // his boots, one after the other
     if (p.grounded && !p.cart && Math.abs(p.vx) > 2 && (c.pace = (c.pace || 0) + Math.abs(p.vx) * dt) > 1.55) { c.pace = 0; audio.step(); }
-    if (p.justLanded) { audio.land(); if (!REDUCED) fx.burst('dirt', p.x, p.y - p.h / 2, Math.min(1.3, 0.35 + p.landVy / 14)); }
+    if (p.justLanded) { audio.land(Math.min(1, Math.max(0, (p.landVy - 6) / 16))); if (!REDUCED) fx.burst('dirt', p.x, p.y - p.h / 2, Math.min(1.3, 0.35 + p.landVy / 14)); }
     if (Math.abs(p.vx) > 4) magic.nudge(p.x, 0.8, 0.28);
     if (mode === 'foot' && exc && unmannedStrike(p) && p.struck(exc.x)) { audio.splat(); shove(0.7, c); exc.waits = true; }
 
@@ -934,7 +940,7 @@ async function boot() {
   // else it is whatever he picked in the menu, until he picks something else or
   // puts the phone down: a toy, and no harm if it also gets him past a hard bit.
   let chosen = '';
-  const rule = () => (siteIndex === OWN ? ruleIn(own.code) : chosen);
+  const rule = () => (siteIndex === OWN ? (isSecret(own.code) ? 'm' : ruleIn(own.code)) : chosen);
   const applyRule = () => { const r = rule(); E.player.setRule(r); A?.player.setRule(r); magical.set(r, site.level); if (cam) cam.near = r === 't' ? 0.68 : 1; };
 
   // ---- HUD ----------------------------------------------------------------
@@ -949,7 +955,8 @@ async function boot() {
   const paw = (on) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${on ? '#ffd64a' : 'rgba(255,255,255,0.28)'}" stroke="#1a1410" stroke-width="1.4"><ellipse cx="12" cy="16.200" rx="5.400" ry="4.600"/><circle cx="4.800" cy="10.500" r="2.300"/><circle cx="9.300" cy="6.200" r="2.500"/><circle cx="14.700" cy="6.200" r="2.500"/><circle cx="19.200" cy="10.500" r="2.300"/></svg>`;
   const setCounts = () => {
     palsEl.innerHTML = BACK.on ? flip.pups.map((q) => paw(q.state !== 'lost')).join('') : friends.all.map((o) => face(o.state === 'out')).join('');
-    boltsEl.textContent = `⬡ ${collected}/${site.def.bolts.length}`;
+    const pics = site.events.filter((e) => e.constructor.name === 'Picture');
+    boltsEl.textContent = pics.length ? `✎ ${pics.reduce((n, e) => n + e.done, 0)}/${pics.reduce((n, e) => n + e.cells.length, 0)}` : `⬡ ${collected}/${site.def.bolts.length}`;
     // BLUEPRINTS ONLY APPEAR ONCE YOU HAVE ONE. A 0/4 on the HUD from the
     // first second is a chore printed on the screen; a count that shows up
     // the moment you find the first one is a discovery that stayed.
@@ -959,13 +966,13 @@ async function boot() {
   // the address beside the name, so what is on screen is what you can paste
   // to somebody: "1-2 · LEVEL 2 — THE SCAFFOLD"
   const setSiteName = () => {
-    const tag = siteIndex === OWN ? '✎' : labelOf(siteIndex, ROOMS.length);
+    const tag = siteIndex === OWN ? (isSecret(own.code) ? '★' : '✎') : labelOf(siteIndex, ROOMS.length);
     siteEl.textContent = `${tag} · ${nameOf(siteIndex)}`;
     document.title = `EERI ${tag} — ${nameOf(siteIndex)}`;
   };
   // `def.name` is the workshop's name for a room and stays English; what he
   // sees is the level's name in his own language
-  const nameOf = (i) => (i === OWN ? `${tr('own')}${own.slot < 3 ? ' ' + (own.slot + 1) : ''}` : real(i) ? tr(`n${i}`) : SITES[i].name);
+  const nameOf = (i) => (i === OWN && isSecret(own.code) ? tr('secret') : i === OWN ? `${tr('own')}${own.slot < 3 ? ' ' + (own.slot + 1) : ''}` : real(i) ? tr(`n${i}`) : SITES[i].name);
   setSiteName();
   // ONE glyph set, for every input (DESIGN.md §5). A prompt never names a
   // key: a key name is no help to a thumb or a pad, and the on-screen
@@ -998,7 +1005,7 @@ async function boot() {
     // over the truck, not over the flower: it is the flower he has to see
     if (exc?.lights && exc.want) return over(exc.lamp().x + 0.6, exc.lamp().y + 2);
     const wood = site.events.find((e) => e.fell)?.fell; if (wood && can('fell')) return over(wood.x, G + (wood.big ? 4.4 : 3.6));
-    const field = site.events.find((e) => e.reap && !e.cleared); if (field && can('reap')) return over(field.mid + 1.2, G + 3.7);
+    const field = site.events.find((e) => e.reap && !e.cleared); if (field && can('reap')) return mode !== 'riding' && player.x < field.def.w0 ? over(field.def.w0 + 2, G + 3.7) : over(field.mid + 1.2, G + 3.7);
     const lane = site.events.find((e) => e.road && !e.cleared); if (lane && can('pour')) return mode !== 'riding' && player.x > lane.def.c0 - 6 ? over(lane.mid, G + 3) : lane.at;
     const home = site.events.find((e) => e.storeys && !e.cleared); if (home && can('house')) return mode !== 'riding' && player.x > home.def.c0 - 5 ? over(home.def.c0 + 5, G + 3) : home.at;
     const span = site.events.find((e) => e.bridge && !e.cleared); if (span && can('bridge')) return mode !== 'riding' && player.x > span.def.c0 - 6 ? over(span.def.c0 + 2, G + 3) : span.at;
@@ -1135,6 +1142,9 @@ async function boot() {
     dust: (kind, x, y, k) => { if (!REDUCED) fx.burst(kind, x, y, k); },
     paper: (x, y, n, k) => magic.burst(x, y, n, k),
     turned: () => setCounts(), gift: (n) => { save.earn(n); for (const c of both()) pals.glad(c, 1.8); }, star: () => { if (real(siteIndex)) save.star(siteIndex); }, starred: () => real(siteIndex) && save.level(siteIndex).star,
+    // the hidden room (js/secret-parts.js): is it open, and in he goes, to come out where he went in
+    hidden: () => real(siteIndex) && save.stars(Math.floor(siteIndex / 3)) === 3, through: (x) => intoSecret(Math.floor(siteIndex / 3), x),
+    pictured: (k) => { if (siteIndex !== OWN || !isSecret(own.code)) return; site.painted = (site.painted || new Set()).add(k); if (site.painted.size === PICTURES[worldIn(own.code)].length) save.won(own.slot - EXTRA_AT); },
     pup: (k) => { if (real(siteIndex)) save.pup(siteIndex, k); setCounts(); },
   };
 
@@ -1200,7 +1210,8 @@ async function boot() {
     document.getElementById('banner')?.remove();
     const el = document.createElement('div');
     el.id = 'banner';
-    el.textContent = text;
+    // on a card, like the level's own name: loose letters ran off both sides of an upright phone
+    if (text.trim()) { const q = document.createElement('div'), b = document.createElement('b'); q.className = 'slate'; b.textContent = text; q.append(b); el.append(q); }
     document.body.appendChild(el);
     if (ms) bannerT = setTimeout(() => el.remove(), ms);
   }
@@ -1250,7 +1261,7 @@ async function boot() {
     const hammer = document.getElementById('ownBtn');
     if (on) { ending?.(); openMakerPanel(makerApi); player.x = bayX(bay); }
     else closeMakerPanel();
-    if (hammer) hammer.hidden = on || siteIndex !== OWN;
+    if (hammer) hammer.hidden = on || siteIndex !== OWN || isSecret(own.code);
     refit();
     cam.setSite(on ? { shots: [{ x0: -99, x1: 999, z: 31, y: 2.4, minW: 13 }] } : site.def);
   }
@@ -1333,6 +1344,12 @@ async function boot() {
     for (const k of ['jump', 'action', 'menu']) any(k);
   }
 
+  // …behind the paper door, and out of it again to the very spot, or to where the map was opened
+  let arrive = null;
+  function intoSecret(w, x = null) {
+    if (transitioning || save.stars(w) < 3) return;
+    own.ret = { i: real(siteIndex) ? siteIndex : back(), x: real(siteIndex) ? x : null }; own.slot = SECRET_AT + w; own.code = secretCode(w); own.undo = []; makeNext = false; goSite(OWN);
+  }
   async function goSite(i, train = false) {
     transitioning = true;
     clearTimeout(curtain);
@@ -1375,6 +1392,7 @@ async function boot() {
     const s = site.def.spawn;
     player.level = site.level;
     player.x = s.kid.x; player.y = s.kid.y; player.vx = 0; player.vy = 0; player.mercyT = 0;
+    if (arrive !== null && real(i)) { player.x = arrive; player.y = site.level.groundTop(arrive, 6); } arrive = null;
     exc = site.machine;
     scene.add(kid.group);                    // out of the old seat, if he was in one
     mode = 'foot'; slingT = 0; flattenT = 0; workT = 0; toy.pocket();
@@ -1452,6 +1470,7 @@ async function boot() {
       pals: () => ({ ...pals.debug(), ready: () => { pals.wait = 0; } }),
       mate: () => (A && A.on ? { x: (A.fly || A.player).x, y: (A.fly || A.player).y, fly: !!A.fly, pipe: !!A.pipe, lead: lead === A, cart: !!A.player.cart, player: A.player, badges: A.badges.b.map((g) => g.visible) } : null),
       siteEvents: () => site.events, mateReady: () => !!A, also: () => !!cam.also,
+      hidden: (w, x) => intoSecret(w, x),
       setPos: (x, y, cut) => { const player = E.player; player.x = x; player.y = y; player.vx = 0; player.vy = 0; if (cut) cam.cut(x, y + 3); },
       cue: () => cue.id,
       excPos: () => (exc ? { x: exc.x, y: exc.y } : null),
@@ -1502,6 +1521,7 @@ async function boot() {
       // is this world point in the picture? −1…1 on both axes means yes
       onScreen: (x, y) => { const v = new THREE.Vector3(x, y, 0).project(camera); return { x: BACK.on ? -v.x : v.x, y: v.y }; }, flip: () => flip,
       job: () => jobAt(),
+      near: () => near,
       fold: () => magic.fold(),            // lay the scenery flat and let it open again
       // what one frame costs to draw, shadows included
       hour: () => stage.hour,
@@ -1661,6 +1681,7 @@ async function boot() {
     restart: () => { if (!transitioning) goSite(siteIndex); },
     home: () => { location.href = '../'; },
     own: { get list() { return [0, 1, 2, 3].map((k) => ({ k, code: save.own(k), here: siteIndex === OWN && own.slot === k })).filter((o) => o.code); }, open: (k) => openMaker(k) },
+    secrets: { get list() { return Array.from({ length: SECRETS }, (_, w) => ({ w, world: WORLDS[w], stars: save.stars(w), done: save.extra(SECRET_AT - EXTRA_AT + w), here: siteIndex === OWN && own.slot === SECRET_AT + w })); }, open: (w) => intoSecret(w) },
     extras: { get list() { return EXTRAS.map((_, k) => ({ k, world: WORLDS[worldIn(save.own(EXTRA_AT + k))], done: save.extra(k), here: siteIndex === OWN && own.slot === EXTRA_AT + k })); }, open: (k) => makerApi.extra(k) },
     padHelp: () => padCard(pad1.padKind),
     /** what they have to wear (js/costumes.js), and who is there to wear it */
@@ -1785,7 +1806,7 @@ async function boot() {
       site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
       magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); breeze.update(dt, cam.aimX, player); works.update(dt, player, cam.aimX, breeze); magic.update(dt, camera, cam.aimX, stage.high);
-      renderer.render(scene, camera);
+      near.render(renderer, scene, camera, site && [site.group, site.level.solid]);
       return;
     }
 
@@ -1825,7 +1846,7 @@ async function boot() {
       stage.update(dt, cam.aimX); diorama.look(cam.aimX, REDUCED ? 0 : dt); bgStand.position.x = (cam.aimX - 24) * FOLLOW.far; diorama.update(dt, mode === 'riding' ? kid.group.getWorldPosition(aloft) : player, breeze); friends.update(dt, player.x); life.update(dt, { x: -99, y: 0 }, cam.aimX); site.nap?.update(dt, player.x);
       if (!REDUCED) bg.auto(dt);
       magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); breeze.update(dt, cam.aimX, player); works.update(dt, player, cam.aimX, breeze); magic.update(dt, camera, cam.aimX, stage.high); doodles.update(magic.lift || 0);
-      renderer.render(scene, camera);
+      near.render(renderer, scene, camera, site && [site.group, site.level.solid]);
       return;
     }
 
@@ -1834,7 +1855,7 @@ async function boot() {
     // how you come back to find a robot standing where you were. The clock
     // `t` does not advance either, so nothing on a timer (the hopper's
     // rhythm, the ball's wind-up, mercy frames) creeps while you read.
-    if (padCardOpen()) { for (const k of ['jump', 'action', 'menu', 'up', 'down', 'left', 'right']) any(k); renderer.render(scene, camera); return; }
+    if (padCardOpen()) { for (const k of ['jump', 'action', 'menu', 'up', 'down', 'left', 'right']) any(k); near.render(renderer, scene, camera, site && [site.group, site.level.solid]); return; }
     if (any('menu')) {
       ending?.();
       toggleMenu(menuApi);
@@ -1847,7 +1868,7 @@ async function boot() {
       if (any('right')) menuMove(1, 0);
       if (any('left')) menuMove(-1, 0);
       if (any('jump') || any('action')) menuPick();
-      renderer.render(scene, camera);
+      near.render(renderer, scene, camera, site && [site.group, site.level.solid]);
       return;
     }
 
@@ -1868,7 +1889,7 @@ async function boot() {
       if (exc) { if (exc.tamed) heel(dt); else exc.work(dt); }
       if (player.justJumped) audio.jump();
       if (player.justLanded) {
-        audio.land();
+        audio.land(Math.min(1, Math.max(0, (player.landVy - 6) / 16)));
         if (player.landVy > 9) magic.nudge(player.x, 4, 0.4, 0.03);
         // scaled by the fall, so a hop kicks a wisp and a drop kicks a cloud
         // — a constant puff is the tell of an effect that was not watched
@@ -2269,7 +2290,10 @@ async function boot() {
       if (ev === 'raised') audio.music.clear();
       if (ev === 'raised' && real(siteIndex)) save.done(siteIndex);
       // he finished one he made himself: a cheer, and back to the table with it
-      if (ev === 'raised' && siteIndex === OWN) {
+      if (ev === 'raised' && siteIndex === OWN && isSecret(own.code)) {
+        audio.friend(); magic.burst(site.def.flag.x - 2, 9, 70, 1.1); const to = own.ret || { i: back(), x: null };
+        curtain = setTimeout(() => { if (siteIndex === OWN && !transitioning) { arrive = to.x; goSite(to.i); } }, 1500);
+      } else if (ev === 'raised' && siteIndex === OWN) {
         const k = own.slot - EXTRA_AT; if (k >= 0) save.won(k);
         audio.friend(); banner(k >= 0 ? '★' : tr('ownDone'), 2400);
         for (let k = 0; k < 4; k++) setTimeout(() => magic.burst(site.def.flag.x - 4 + k * 2, 9, 70, 1.1), k * 260);
@@ -2583,9 +2607,9 @@ async function boot() {
     if (!REDUCED) for (const f of site.level.live || []) f(performance.now() / 1000);
     magical.update(dt, cam.aimX, player.y, player.grounded || player.climbing); breeze.update(dt, cam.aimX, player); works.update(dt, player, cam.aimX, breeze); magic.update(dt, camera, cam.aimX, stage.high);
     doodles.update(magic.lift || 0);
-    cue.place(camera, renderer.domElement.getBoundingClientRect(), v3, mode === 'foot' && !player.climbing ? player : null);
+    cue.place(camera, stageBox(), v3, mode === 'foot' && !player.climbing ? player : null);
 
-    renderer.render(scene, camera);
+    near.render(renderer, scene, camera, site && [site.group, site.level.solid]);
   });
 }
 

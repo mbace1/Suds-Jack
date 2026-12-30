@@ -1,5 +1,54 @@
 # EERI — versions
 
+## v24.7 — a walk through all eighteen
+
+Every level looked at in pictures from start to finish, and what still looked unfinished put right:
+
+- The mud the pigs (3-3) and the ducks (2-1) sit in is a hole full of mud, in layers. It was a flat brown box.
+- The sea ends inside its own edge in 2-1, 2-2 and 2-3. A square corner of it stuck out underneath.
+- The giant tree's cut walls are wood, with bark at the edges and grain up the middle.
+
+## v24.6 — feel and sound
+
+- **Every sound is about as loud as the next.** A few (the big thunk, a new friend, clapping, the cock crow and the horn) were two or three times as loud as the rest, and footsteps were almost gone.
+- **When a lot falls at once it does not get loud.** Two of the same sound in the same moment are one, and the ones right after it are quieter.
+- **A landing sounds like how far he fell**, from a small tap to a proper thump.
+- Three sounds that were asked for but had never been made (a wooden knock, a tap on something solid, a chime) are there now.
+
+## v24.5 — smoother running
+
+- **Only what is near the picture is got ready for it** (`js/near.js`). A level is about four thousand parts and he sees a few hundred, but all of them were worked out again for every frame. In 2-3 the list is an eighth of what it was. The picture is the same to the pixel, and `test/near.cjs` draws the same moment both ways, all through a level, to prove it.
+- The button prompts no longer make the page lay itself out on every frame.
+- In the yard, the concrete mixer (6-1) and the crane truck (6-2) have a picture sign like the other machines: their silo and their gap are just out of sight from the cab.
+- At the harvester (3-2) the pointer shows the first of the corn, not the middle of the field.
+
+## v24.4 — clearer at a glance
+
+- The pipes at the back of World 2 and the scaffolding at the back of the yard are paler and hazier, so what he plays on stands out in front of them. The hard white disc that drifted through World 2 is soft steam now.
+- The heaps he digs (1-1, 5-1) are made of the ground's own layered card with grass on top, in the colours of their own world, and each bite leaves a fresh cut. In 5-1 it was a daytime orange block in the middle of the night.
+- The picture signs beside the machines are photographed again from the game as it looks now, and the tulip machine in 4-2 has its own picture: it was showing the cherry trees.
+- In the dark of 5-2 the glowing tape goes up and over the hills with him. It ran straight across the front of them.
+- Hills that end in a wall show a proper cut edge (1-3, 2-3), and the grey stone patch by the windmill hill in 3-3 is gone.
+- `test/readable.cjs` looks at the farm and the yard as well.
+
+## v24.3 — Nothing left looking half made
+
+- **No drawn faces on the trucks.** Every cab had two dots and a smile on its windscreen. It is glass now, with a shine across it and a wiper.
+- **Cliffs are made of earth.** A tall one was bare cardboard with a strip of tape in every world but the forest. They are all cut card, layer on layer. A low step is still a box.
+- **The roller has cans to press.** The grey block of tin is a stack of big coloured cans, and a pressed row stays on top as flat lids.
+- **The station has its sign:** the number of the world he gets off at.
+- **On an upright phone** "GOLDEN BOLT!" and the others are on a card that fits, and the hills at the front are round all the way down.
+- The grass goes on under anything that can be dug away.
+
+## v24.2 — A hidden room behind every world
+
+- **Three stars open a door.** Whoever has all three star runs of a world finds a paper door at the top of the steps. Behind it is that world's hidden room.
+- **Two great pale pictures to colour in.** He weighs next to nothing in there, and whatever he floats past gets its colour back, with a note going up the scale. The last few tiles wave to him. When a picture is whole it dances, and pays thirty bolts.
+- **Twelve pictures.** Digger and house, duck and boat, pig and tractor, mushroom and owl, rocket and moon, dumper and crane.
+- **Nothing can go wrong in there.** The flag at the end brings him back to the very spot he left.
+- **On the map** every world has its door, with the stars it still wants. Once open, he can walk in from there.
+- Tests: `test/secret.cjs`, where all twelve are coloured in by a boy who jumps for them.
+
 ## v24.1 — A star run in every level
 
 - **For whoever wants something hard.** In the second quiet place of every level lies a big blue button with a star on it. Jump on it, and six steps fold out over his head for a little while. At the end of them is the level's star.
