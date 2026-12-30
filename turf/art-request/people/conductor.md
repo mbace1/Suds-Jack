@@ -1,6 +1,6 @@
 # The Conductor
 
-On order. 7 pictures. [Back to the request](../README.md)
+Done: these are in the game. 7 pictures. [Back to the request](../README.md)
 
 Start a new chat for The Conductor. For each picture after the first, attach **both** images, paste the words, and save the result under the name shown.
 
