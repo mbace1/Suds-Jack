@@ -78,6 +78,7 @@ for id, name in {'deuce': 'beanie-nine', 'otter': 'dread-brown', 'denny': 'flatc
                  'grunt_tanner': 'hood-brown', 'grunt_chain': 'fade-red', 'grunt_hollow': 'hood-grey', 'grunt_beard': 'beanie-beard', 'grunt_track': 'flatcap-blue',
                  'grunt_smoke': 'beanie-bottle', 'grunt_milo': 'hood-can', 'grunt_duffy': 'cap-sweater'}.items():
     f, b = sheet(name); PEOPLE[id] = {'front': {'idle': f}, 'rear': {'idle': b}}
+if os.path.exists(f'{CAST}/roster/conductor.png'): PEOPLE['conductor'] = {'front': {'idle': sheet('conductor')[0]}, 'rear': {'idle': sheet('conductor')[1]}}   # on order
 # Drawings that came back from art-request/ and passed intake.py: these win.
 for id in PEOPLE:
     book = f'{CAST}/drawn/{id}/drawn.json'

@@ -3,17 +3,20 @@
 **For GPT**, either in ChatGPT with somebody pasting, or as Codex in this
 repository. You need nothing but this folder.
 
-TURF is a tactics game in 2D pixel art. **This order is finished**: everybody on
-the owner's casting sheets now walks, strikes and falls with drawings of their
-own. What is still open is the [six concept pictures](concepts/README.md). The
-rest of this page stays as the way to order the next people.
+TURF is a tactics game in 2D pixel art. Everybody on the owner's casting sheets
+is drawn. **What is on order now is one person: The Conductor, the boss.** Seven
+pictures: first who they are, then, after a yes from the owner, them walking,
+attacking and falling. [Start here](people/conductor.md).
 
 **New since batch 2: the game shows every drawing about four times larger.** A
 person used to be 58 pixels tall on the board and is now 232, close to the size
 you draw them. Faces, hands and weapons can all be seen. A smudged face or a
 half-drawn hand that used to pass now has to be drawn again.
 
-Every picture is one person doing one thing, seen from one side, in four
+**The Conductor is new**, so there is no picture of them to copy yet. Their first
+picture makes one. Everything else on this page is the same as before.
+
+Every picture after that is one person doing one thing, seen from one side, in four
 drawings. For most people that is six pictures: **walking, attacking, falling**,
 each from the **front** and from **behind**. The game flips them, and that
 covers all four directions on the board.
@@ -54,7 +57,13 @@ The tools need Python 3 with `numpy`, `scipy` and `Pillow`, nothing else.
 ## What to do, in order
 
 <!-- list -->
-**Nothing is on order.** Every person on the list is drawn and in the game.
+### Batch 6: The Conductor, our boss (7 pictures)
+
+They run the last train and are the last fight of the night. Today they are another fighter drawn bigger. **Do the first picture alone and wait for a yes from the owner**: the other six are copied from it.
+
+| Person | Holds | Pictures |
+|---|---|---|
+| [The Conductor](people/conductor.md) | axe | the person first, then all six |
 <!-- /list -->
 
 ## Six concept pictures, whenever you like
@@ -100,7 +109,7 @@ drawing.
 - **Final Fantasy Tactics for walking.** Four clear steps, two drawn sides, and
   the other two flipped.
 - **TURF's own people and mood.** Worn clothes, muted colours, 1990s Nordic
-  streets. Borrow how those games move, never what they look like.
+  streets; the boss belongs to a 1990s New York night train. Borrow how those games move, never what they look like.
 
 On the board a person is 232 pixels tall. The outline still comes first, and
 after it the face, the hands and the weapon.
@@ -109,7 +118,7 @@ after it the face, the hands and the weapon.
 
 Vex and batches 1 to 5 are finished, and Leopard has enough. Blade, Niner, Wrench, Blunt, Shooter and
 Close are not on the owner's casting sheets, so nobody has decided how they look
-from behind; in the game they wear other people's drawings. Scenery, broken props and bosses come later. Do not change the game's code, numbers or sizes.
+from behind; in the game they wear other people's drawings. Weapons, new rivals and a second boss wait for the owner to play. Scenery comes later. Do not change the game's code, numbers or sizes.
 
 *The lists, the pages in `people/` and the guides are written by
 `turf/tools/clips/request.py`. Change a description there and run it again.*

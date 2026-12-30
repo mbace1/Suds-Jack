@@ -22,6 +22,7 @@ TURF = os.path.join(HERE, '../..'); INBOX = TURF + '/art-request/delivered'; DRA
 WHERE = ['top left', 'top right', 'bottom left', 'bottom right']
 FRAMES = {'walk': ['run1', 'run2', 'run3', 'run4'], 'strike': ['windup', 'contact', 'follow', 'recover'], 'fall': ['impact', 'recoil', 'buckle', 'down']}
 ROW = {'front': 'front', 'back': 'rear'}
+ROSTER_H = 276                              # how tall the casting-sheet people are
 G = 128                                     # silhouettes are compared at this many px a quarter
 
 def grow(m):
@@ -141,6 +142,23 @@ def save(id, clip, row, cuts):
         J[f'{ROW[row]}/{n}'] = dict(src=f'drawn/{id}/{f}', h=round(c['h'], 1), at=[round(float(c['x'] - x0) + 4, 1), round(float(c['y'] - y0) + 4, 1)])
     json.dump(dict(sorted(J.items())), open(book, 'w'), indent=1); open(book, 'a').write('\n')
 
+def person(path, id):
+    """A new person's first picture: front on the left, back on the right -> the roster, at the roster's size."""
+    im = Image.open(path); a, ink, dark = key_out(im)
+    if ink is None: return [(None, 'the background is not flat magenta')]
+    out = []; H = im.width // 2
+    for i, x in enumerate((0, H)):
+        m = ink[:, x:x + H]; ys, xs = np.nonzero(m); side = ('left', 'right')[i]
+        if len(ys) < H * H * .04: return [(None, f'there is no figure on the {side}')]
+        x0, y0, x1, y1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+        if y0 <= 1 or y1 >= im.height - 1 or x0 <= 1 or x1 >= H - 1: return [(None, f'the {side} figure is cut off, or crosses the middle')]
+        if dark[int(y1 - (y1 - y0) * .1):, x:x + H].sum() > m.sum() * .02: return [(None, f'there is a shadow under the {side} figure')]
+        out.append(np.dstack([a[:, x:x + H], m * 255]).astype('uint8')[y0:y1, x0:x1])
+    if not .9 < out[0].shape[0] / out[1].shape[0] < 1.12: return [(None, 'the two figures are not the same height')]
+    for o, sub in zip(out, ('', 'rear/')):
+        o[o[..., 3] == 0] = 0; h = ROSTER_H; Image.fromarray(o).resize((round(o.shape[1] * h / o.shape[0]), h), Image.Resampling.NEAREST).save(f'{TURF}/art-src/sprites/cast/roster/{sub}{id}.png', optimize=True)
+    return []
+
 def report(name, bad, warn):
     print(('REDO  ' if bad else 'OK    ') + name)
     for i, t in bad: print('        ' + (f'{WHERE[i]}: ' if i is not None else '') + t)
@@ -177,6 +195,10 @@ if __name__ == '__main__':
     ids = args or sorted(d for d in os.listdir(INBOX) if os.path.isdir(f'{INBOX}/{d}')); failed = 0; done = []
     for id in ids:
         for f in sorted(os.listdir(f'{INBOX}/{id}')):
+            if f == 'sheet.png' and id in request.NEW:
+                b = person(f'{INBOX}/{id}/{f}', id); report(f'{id}/{f}', b, []); failed += bool(b)
+                if not b: request.main()
+                continue
             stem, ext = os.path.splitext(f); clip, _, row = stem.partition('-')
             if ext.lower() not in ('.png', '.webp') or clip not in FRAMES or row not in ROW: print(f'SKIP  {id}/{f}: the name must be like walk-front.png'); failed += 1; continue
             b, w, cuts = read(f'{INBOX}/{id}/{f}', clip, row, request.PEOPLE[id]['arm']); report(f'{id}/{f}', b, w); failed += bool(b)
