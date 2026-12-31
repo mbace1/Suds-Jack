@@ -2177,3 +2177,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
   - **BE EXACT: the 3.5 million was a feared cost over five years, not money lost.** The auditors were told of no financial damage, and YIT says it had billed only a few thousand euros. Nobody was held responsible. A film that says "it cost 3.5 million" would be wrong.
   - **Why it fits:** one empty cell, one weed, true. **Against it:** two years old, and the end of the story (what happened to the contract) has not been found.
 - **Helsinki v. Helsinki, Kela, the ministers' minutes, Lahti's data centre, Muhos, Kajaani:** nothing new. **Reactions:** nothing visible.
+
+## 31 Dec 2026, 07:16 check (search summaries only)
+- **The Empty Cell (Lahti):** its ending is still not found: no court case, no formal end of the contract in search. The city's own papers are at lahti-prod.oncloudos.com. Without an ending it stays third in the little series.
+- **Helsinki, small ones seen, not verified:** city staff once emptied the wrong storage room and the city paid the resident part of what they asked, about 2,500 euros (Verkkouutiset, no date seen, UNREAD). Possible fourth for the series if it is recent.
+- **Helsinki v. Helsinki, Kela, the ministers' minutes, Lahti's data centre, Muhos, Kajaani:** nothing new. **Reactions:** nothing visible.

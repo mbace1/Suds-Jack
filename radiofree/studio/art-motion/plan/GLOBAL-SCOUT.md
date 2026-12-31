@@ -2496,3 +2496,6 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 ## 30 Dec 2026, 17:16 check (search summaries only; one deep search on the four states)
 - **Four states v. nine AI developers (Rhode Island):** no answer from the companies found, no hearing date, no ruling. The 30 Dec date cannot be confirmed without the docket. OpenAI is now said to have replied to the press: it supports federal rules and has taken safety steps, among them pausing the training of one model. Meta, Google and SpaceX: no reply to the press. All UNREAD.
 - **Everything else on the watch list:** nothing dated 30 Dec found.
+
+## 31 Dec 2026, 07:16 check (search summaries only)
+- **Quiet.** Four states v. nine AI developers: no answer, hearing date or ruling found, one day after the unconfirmed date. Nothing dated 30-31 Dec on AI money, town NDAs, Pentagon AI, memory prices or whistleblowers. Background: ClearanceJobs, 21 Dec, on the Pentagon's plan to ask for about $50 billion for AI computing (UNREAD).
