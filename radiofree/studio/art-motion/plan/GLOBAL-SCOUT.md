@@ -2499,3 +2499,8 @@ Sources: [ABC/AP](https://abcnews.com/technology/wirestory/lawsuit-anthropic-ope
 
 ## 31 Dec 2026, 07:16 check (search summaries only)
 - **Quiet.** Four states v. nine AI developers: no answer, hearing date or ruling found, one day after the unconfirmed date. Nothing dated 30-31 Dec on AI money, town NDAs, Pentagon AI, memory prices or whistleblowers. Background: ClearanceJobs, 21 Dec, on the Pentagon's plan to ask for about $50 billion for AI computing (UNREAD).
+
+## 31 Dec 2026, 17:16 check (search summaries only; no page below could be opened)
+- **NEW, small: Hermantown, Minnesota.** A federal court threw out a case by landowners who sold land after a battery-storage company approached them in 2022 and learned in March 2026 that a Google data centre was planned there. As summarised, the court found the sellers were not owed the words "data center" and the contracts did not forbid it (Minnesota Lawyer, 30 Dec, UNREAD, host blocked). It belongs with "The paper that asks you to destroy the paper", not alone. Do not say Google hid behind the buyer: no source says so.
+- **UNCONFIRMED: Meta and the laid-off workers.** A low-quality page says Judge Orrick refused to give 25 former employees their jobs back in late December. Good sources only show his July refusal and a sceptical August hearing. Meta says people, not AI, made the decisions. Do not use the December claim without a court or news source.
+- **Four states v. AI developers:** no answer, hearing date or ruling found. **Pentagon AI, memory prices, whistleblowers, AI money:** nothing dated 30-31 Dec found.

@@ -2023,3 +2023,8 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 
 ## 31 Dec 2026, 07:16 check
 - **Pitch list unchanged.** **Be Prepared:** still NOW, no "posted" note, no answer yet. **Nothing found that makes a waiting film wrong.**
+
+## 31 Dec 2026, 17:16 check
+- **Little series, new order proposed (awaiting owner):** 1. Helsinki v. Helsinki. 2. **Marked Uncertain** (new, Puistola pipe map). 3. One Memory Stick. The Empty Cell drops to fourth: its ending is still not found.
+- **Marked Uncertain, first look:** one object, an old paper pipe map on a table; a pencil line with a small question mark; a steel pile comes down a few metres away and the paper goes wet from below. Last line: the map said uncertain. No people, no sewage shown.
+- **Be Prepared:** still NOW, no "posted" note, no answer from the owner. Nothing found that makes its facts wrong. **No waiting film found wrong today.**
