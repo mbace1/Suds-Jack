@@ -41,7 +41,14 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  await press(15);assert.equal(await face(),first,'left and then right is where you were');
  const out=p.locator('.who.home:not(.on)').first(),swap=await out.getAttribute('data-id');await out.focus();await press(0);assert.ok(await p.locator(`.who.on[data-id="${swap}"]`).count());assert.equal(await p.locator('.who.on').count(),3);
  for(const s of ['#houseBar','#peopleList','#personCard']){const r=await p.locator(s).boundingBox();assert.ok(r.x>=0&&r.x+r.width<=p.viewportSize().width&&r.y+r.height<=p.viewportSize().height,s);}
+ // Two who stay in bring somebody up: said with square, shown in full, swapped, and kept.
+ const stay=await p.evaluate(()=>[...document.querySelectorAll('.who:not(.on):not(.lost):not(:disabled)')].map(b=>b.dataset.id).slice(0,2));assert.equal(stay.length,2);
+ for(const id of stay){await p.locator(`.who[data-id="${id}"]`).focus();await press(2);assert.equal(await face(),id);}
+ const plan=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('turf.house')).raising),before=await plan();assert.deepEqual(before.by,stay);assert.match(await p.textContent('#raising'),/Ready when you get home/);
+ await p.locator('#raiseSwap').focus();await press(0);const after=await plan();assert.deepEqual(after.by,[...stay].reverse());assert.equal(await face(),'raiseSwap');
+ {const r=await p.locator('#raising').boundingBox();assert.ok(r.y+r.height<=p.viewportSize().height);}ok('two who stay in bring somebody up: square says so, the screen shows who, and one button swaps what they give');
  await press(3);await p.waitForFunction(()=>__turf.state()&&__turf.state().encounterId==='rooftops'&&document.getElementById('people').hidden);assert.ok(await p.evaluate(id=>__turf.state().units.some(u=>u.defId===id),swap));ok('home again: the house is one wide screen, walked and changed on the pad, and triangle goes out');}
+ await get(()=>__turf.finish('loss'));await p.waitForSelector('#result:not([hidden])');{const d=await p.evaluate(()=>JSON.parse(localStorage.getItem('turf.house'))),k=d.people.find(q=>q.came==='raised');assert.ok(k&&!d.raising);assert.match(await p.textContent('#result'),new RegExp(k.name+' is ready'));}ok('win or lose, they are ready when the others get home');
  // The old blocks after a night out: they know nothing of the house, and the crew can stand.
  await p.goto(url+'?run=old');await ready(p);await p.click('#titleStart');await p.waitForFunction(()=>__turf.state());assert.ok(await get(()=>__turf.state().units.filter(u=>u.faction==='player').every(u=>u.hp>0&&u.hp===u.maxHp&&u.level===1)));ok('the old blocks still start as they always did');
  await c.close();}

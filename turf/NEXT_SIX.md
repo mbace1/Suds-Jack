@@ -14,7 +14,7 @@ art or words from that game or anybody else's.
 | | What | You will notice | Built |
 |---|---|---|---|
 | v65 | **The house**: scars that stay, people who are lost, people who have done enough, strangers at the door | Who you take out is a real choice | yes |
-| v66 | **Bringing somebody up**: two of yours raise a newcomer, who gets a gift from one, a problem from the other, and a skill from each | "They have their hands and the other one's knee" | |
+| v66 | **Bringing somebody up**: two of yours raise a newcomer, who gets a gift from one, a problem from the other, and a skill from each | "They have their hands and the other one's knee" | yes |
 | v67 | **Jackets**: a class anybody can wear for a night, that decides which skills turn up | The same person, a different fight | |
 | v68 | **A night that forks**: a street map with a doctor, a card game, somebody who needs a favour | Every night goes a different way | |
 | v69 | **Things that combine**: wet, oil, fire and live wires, on the ground and on people | Plans you invent rather than pick | |

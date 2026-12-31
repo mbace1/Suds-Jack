@@ -16,7 +16,7 @@ import { createAnimator } from './anim.js?v=19';
 import { castBodies } from './bodies.js?v=5';
 import { bridgeDue, brakeDue } from './floor.js?v=1';
 import { PEOPLE, START, EXTRAS, trait, newRun, withCrew, extrasOf, afterFight, keepsakeOffer } from './people.js?v=2';
-import { NIGHTS_IN_THEM, readHouse, roll, free, find, meet, fill, settle, nightOver, suggest, defsOf, startOf } from './house.js?v=1';
+import { NIGHTS_IN_THEM, readHouse, roll, free, find, meet, fill, settle, nightOver, suggest, defsOf, startOf, canRaise, upbringing, CAN_RAISE } from './house.js?v=2';
 import { armURL } from './arms.js?v=2';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
@@ -45,7 +45,7 @@ const levelUpsEl = $('levelUps'), lessonEl = $('lesson'), resultRepeat = $('resu
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v65';
+const VERSION = 'v66';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 let DATA = null, state = null, layout = null, input = null, camera = null, enemyPhaseRunning = false;
@@ -159,6 +159,10 @@ function skillsFor(arm, pick) {
   while (out.length < 2 && pool.length) out.push(pool.splice(Math.floor(pick() * pool.length), 1)[0]);
   return out;
 }
+// What somebody could teach, and who two of them would bring up.
+const kitOf = id => { const p = find(house, id); return p.learned || p.skills || unitDefs().find(u => u.id === id).abilities; };
+const suitsArm = (arm, s) => { const a = DATA.abilities.find(q => q.id === s); return !!a && !!a.line && a.id !== 'roll' && weaponSuits({ weapon: DATA.weapons.find(w => w.id === arm) }, a); };
+const raisedBy = by => upbringing(house, by, kitOf, suitsArm, arm => DATA.abilities.filter(a => suitsArm(arm, a.id)).map(a => a.id));
 const newNight = () => { run = newRun(chosen, roll(house)); crewProgress = Object.fromEntries(house.people.map(p => [p.id, startOf(p)]).filter(([id, s]) => s).map(([id, s]) => [id, { ...s, abilities: s.abilities || unitDefs().find(u => u.id === id).abilities }])); keep(CREW_KEY, chosen); };
 
 function applyProgress(state) {
@@ -616,7 +620,7 @@ function finishEncounter(result) {
     if (result === 'win') { met = meet(house); if (met) run.who[met] = find(house, met); if (!over) offer3 = keepsakeOffer(run, Math.random); }
     state.nightOver = over;
     if (over) night0 = nightOver(house, went, Object.fromEntries(state.units.filter(u => u.faction === 'player').map(u => [u.defId, u.abilities || []])));
-    if (over) doorNews = [...night0.done.map(p => ({ done: p.id })), ...night0.mended.map(q => ({ mended: q.who, scar: q.scar })), ...fill(house, Math.random, skillsFor).map(p => ({ knock: p.id }))];
+    if (over) doorNews = [...night0.done.map(p => ({ done: p.id })), ...night0.mended.map(q => ({ mended: q.who, scar: q.scar })), ...(night0.raised ? [{ raised: night0.raised.id }] : []), ...fill(house, Math.random, skillsFor).map(p => ({ knock: p.id }))];
     keep(HOUSE_KEY, house);
   }
   showResult(result, xpEvents);
@@ -888,6 +892,15 @@ function xpSummaryText(events) {
   }).join(' · ');
 }
 
+// Who got hurt, who came along, and what happened at home. Told after a lost
+// night too: that is the night most of it happens.
+function renderNews() {
+  const line = html => { const p = document.createElement('p'); p.className = 'news'; p.innerHTML = html; levelUpsEl.appendChild(p); };
+  for (const q of runNews) line(q.out ? `<b>${q.name}</b> did not get up. They are on the wall now.${q.next && state.result === 'win' ? ` ${nameOf(q.next)} steps in.` : ''}` : `<b>${q.name}</b> went down, and got up with ${q.scar.name.toLowerCase()}: ${q.scar.blurb.toLowerCase()}. Only a night in will mend it.`);
+  if (met) line(`<b>${nameOf(met)}</b> wants in. They are at the house.`);
+  for (const q of doorNews) line(q.done ? `<b>${nameOf(q.done)}</b> has done ${NIGHTS_IN_THEM} nights. That is enough for anybody: they stay in now.` : q.mended ? `A night in did <b>${nameOf(q.mended)}</b> good. ${trait(q.scar).name} has healed.` : q.raised ? `<b>${nameOf(q.raised)}</b> is ready. ${find(house, q.raised).from.map(nameOf).join(' and ')} brought them up.` : `Somebody knocked. <b>${nameOf(q.knock)}</b> needs a place.`);
+}
+
 // The pick. Rebuilt on every change so a spent slot disappears and the next
 // one (if any) draws its own three. Continue stays disabled while a slot is
 // unspent: the pick is made before the next block, never during one, and a
@@ -896,7 +909,7 @@ function xpSummaryText(events) {
 // screen nobody is looking at.
 function renderLevelUps() {
   levelUpsEl.innerHTML = '';
-  if (!state || state.result !== 'win') { resultAgain.disabled = false; return; }
+  if (!state || state.result !== 'win') { resultAgain.disabled = false; if (state && inNewYork()) renderNews(); return; }
   let pending = 0;
   for (const u of state.units.filter(x => x.faction === 'player' && x.hp > 0 && x.slots > 0)) {
     const offer = skillOffer(state, u, DATA.abilities);
@@ -928,10 +941,7 @@ function renderLevelUps() {
     levelUpsEl.appendChild(block);
   }
   if (inNewYork()) {
-    const line = html => { const p = document.createElement('p'); p.className = 'news'; p.innerHTML = html; levelUpsEl.appendChild(p); };
-    for (const q of runNews) line(q.out ? `<b>${q.name}</b> did not get up. They are on the wall now.${q.next && state.result === 'win' ? ` ${nameOf(q.next)} steps in.` : ''}` : `<b>${q.name}</b> went down, and got up with ${q.scar.name.toLowerCase()}: ${q.scar.blurb.toLowerCase()}. Only a night in will mend it.`);
-    if (met) line(`<b>${nameOf(met)}</b> wants in. They are at the house.`);
-    for (const q of doorNews) line(q.done ? `<b>${nameOf(q.done)}</b> has done ${NIGHTS_IN_THEM} nights. That is enough for anybody: they stay in now.` : q.mended ? `A night in did <b>${nameOf(q.mended)}</b> good. ${trait(q.scar).name} has healed.` : `Somebody knocked. <b>${nameOf(q.knock)}</b> needs a place.`);
+    renderNews();
     if (offer3.length) {
       pending++;
       const block = document.createElement('div'), row = document.createElement('div'); block.className = 'levelUp'; row.className = 'offer'; block.innerHTML = '<h2>Take one thing with you</h2>';
@@ -1174,35 +1184,57 @@ bindActivation(titleStart, e => {
 // THE HOUSE. One wide picture: everybody on the left, the one you are on in full
 // on the right. Looking is moving onto them; pressing sends them out tonight.
 const peopleEl = $('people'), sheetOf = p => `art-src/sprites/bodies/${p.body}.webp`, headFor = p => `art-src/sprites/heads/${p.body.replace('_', '-')}-head.png`;
-let looking = null, thenGo = false;
+let looking = null, thenGo = false, teaching = [];
 const nightsWord = p => (p.state === 'lost' ? `Lost on night ${p.on}${p.at ? `, ${p.at}` : ''}` : p.state === 'old' ? 'Done with going out' : p.nights >= NIGHTS_IN_THEM - 1 ? 'One night left in them' : `${NIGHTS_IN_THEM - p.nights} nights left in them`);
 function look(id) {
   const p = find(house, id); if (!p) return; looking = id;
   const u = unitDefs().find(q => q.id === (p.id)), w = DATA.weapons.find(q => q.id === p.arm), fx = (t, cls) => `<li class="${cls}"><b>${t.name}</b> ${t.blurb.toLowerCase()}</li>`;
   const hp = u.hp + p.nights * 2 + [p.gift, p.problem, ...p.scars].reduce((t, q) => t + (trait(q).effect.maxHp || 0), 0), move = u.move + [p.gift, p.problem, ...p.scars].reduce((t, q) => t + (trait(q).effect.move || 0), 0);
   $('personCard').className = p.state;
-  $('personCard').innerHTML = `<div class="stand" style="background-image:url(${sheetOf(p)})"></div><h2>${nameOf(id)}</h2><p class="when">${nightsWord(p)}</p><p class="stats"><span>${hp} health</span><span>${move} tiles</span><span><img src="${armURL(p.arm)}" alt="">${w.name}</span></p><ul>${fx(trait(p.gift), 'good')}${fx(trait(p.problem), 'bad')}${p.scars.map(q => fx(trait(q), 'scar')).join('')}</ul><p class="skills">${(p.learned || u.abilities).map(a => DATA.abilities.find(q => q.id === a).name).join(' · ')}</p>`;
+  $('personCard').innerHTML = `<div class="stand" style="background-image:url(${sheetOf(p)})"></div><h2>${nameOf(id)}</h2><p class="when">${nightsWord(p)}</p><p class="stats"><span>${hp} health</span><span>${move} tiles</span><span><img src="${armURL(p.arm)}" alt="">${w.name}</span></p><ul>${fx(trait(p.gift), 'good')}${fx(trait(p.problem), 'bad')}${p.scars.map(q => fx(trait(q), 'scar')).join('')}</ul><p class="skills">${(p.learned || u.abilities).map(a => DATA.abilities.find(q => q.id === a).name).join(' · ')}</p>${p.from ? `<p class="from">Brought up by ${p.from.map(nameOf).join(' and ')}</p>` : ''}`;
+  if (p.state !== 'lost') {
+    const b = document.createElement('button'), can = canRaise(house, id, chosen), on = teaching.includes(id); b.type = 'button'; b.id = 'teachBtn'; b.className = 'chip'; b.disabled = !can; b.setAttribute('aria-pressed', String(on));
+    b.textContent = (p.raised | 0) >= CAN_RAISE ? 'Has brought up two already' : !can ? 'Going out tonight' : on ? 'Teaching tonight' : 'Stay in and teach';
+    bindActivation(b, () => { setTeach(id); $('teachBtn').focus({ preventScroll: true }); }); $('personCard').append(b);
+  }
   for (const b of $('peopleList').querySelectorAll('.who')) b.classList.toggle('look', b.dataset.id === id);
+}
+function setTeach(id) {
+  if (!canRaise(house, id, chosen)) return;
+  teaching = teaching.includes(id) ? teaching.filter(q => q !== id) : [...teaching, id].slice(-2); renderPeople();
+}
+// Two who stay in, and exactly who they would bring up, before it is agreed to.
+function renderRaising() {
+  teaching = teaching.filter(id => canRaise(house, id, chosen)); delete house.raising;
+  if (teaching.length === 2) house.raising = raisedBy(teaching);
+  keep(HOUSE_KEY, house);
+  const box = $('raising'), r = house.raising, able = house.people.filter(p => canRaise(house, p.id, chosen)).length; box.className = r ? 'set' : '';
+  if (!r) { box.innerHTML = `<p>${teaching.length ? `<b>${nameOf(teaching[0])}</b> is staying in to teach. Pick one more.` : able > 1 ? '<b>Two who stay in can bring somebody up.</b> Look at one of them and say so.' : 'When two can stay in, they can bring somebody up.'}</p>`; return; }
+  const [a, b] = r.by.map(nameOf), t = (id, who) => `<li><b>${trait(id).name}</b> from ${who}</li>`, skill = id => DATA.abilities.find(q => q.id === id).name;
+  box.innerHTML = `<img class="face" src="${headFor(r)}" alt=""><div><p><b>Ready when you get home</b></p><ul class="fx">${t(r.gift, a).replace('<li', '<li class="good"')}${t(r.problem, b).replace('<li', '<li class="bad"')}<li><img src="${armURL(r.arm)}" alt=""> ${DATA.weapons.find(q => q.id === r.arm).name}</li><li>${r.skills.map(skill).join(' · ')}</li></ul></div>`;
+  const swap = document.createElement('button'); swap.type = 'button'; swap.id = 'raiseSwap'; swap.className = 'chip'; swap.textContent = 'Swap who gives what';
+  bindActivation(swap, () => { teaching.reverse(); renderPeople(); $('raiseSwap').focus({ preventScroll: true }); }); box.append(swap);
 }
 function renderPeople() {
   const box = $('peopleList'), had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
   const tile = p => {
     const b = document.createElement('button'), out = chosen.includes(p.id);
-    b.type = 'button'; b.className = `chip who ${p.state}${out ? ' on' : ''}`; b.dataset.id = p.id; if (p.state === 'home') b.setAttribute('aria-pressed', String(out)); else b.setAttribute('aria-disabled', 'true');
+    b.type = 'button'; b.className = `chip who ${p.state}${out ? ' on' : ''}${teaching.includes(p.id) ? ' teach' : ''}`; b.dataset.id = p.id; if (p.state === 'home') b.setAttribute('aria-pressed', String(out)); else b.setAttribute('aria-disabled', 'true');
     b.innerHTML = `<img class="face" src="${headFor(p)}" alt=""><b>${nameOf(p.id)}</b><span class="pips" aria-label="${nightsWord(p)}">${p.state === 'home' ? Array.from({ length: NIGHTS_IN_THEM }, (_, i) => `<i class="${i < p.nights ? 'gone' : ''}"></i>`).join('') : ''}${p.scars.map(() => '<u></u>').join('')}</span>`;
     b.addEventListener('focus', () => look(p.id)); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') look(p.id); });
-    bindActivation(b, () => { look(p.id); if (p.state !== 'home') return; chosen = chosen.includes(p.id) ? chosen.filter(q => q !== p.id) : [...chosen, p.id].slice(-START); renderPeople(); box.querySelector(`[data-id="${p.id}"]`).focus({ preventScroll: true }); });
+    bindActivation(b, () => { look(p.id); if (p.state === 'lost') return; if (p.state === 'old') { setTeach(p.id); box.querySelector(`[data-id="${p.id}"]`).focus({ preventScroll: true }); return; } chosen = chosen.includes(p.id) ? chosen.filter(q => q !== p.id) : [...chosen, p.id].slice(-START); renderPeople(); box.querySelector(`[data-id="${p.id}"]`).focus({ preventScroll: true }); });
     return b;
   };
   const head = t => { const h = document.createElement('h3'); h.textContent = t; return h; }, of = st => house.people.filter(p => p.state === st);
   const unmet = PEOPLE.slice(house.met).map(() => { const b = document.createElement('button'); b.type = 'button'; b.disabled = true; b.className = 'chip who'; b.innerHTML = '<span class="face">?</span><b>Somebody</b>'; b.title = 'Win a fight and they might come out'; return b; });
   box.replaceChildren(...of('home').map(tile), ...unmet, ...(of('old').length ? [head('Staying in'), ...of('old').map(tile)] : []), ...(of('lost').length ? [head('The wall'), ...of('lost').map(tile)] : []));
+  renderRaising(); for (const b of box.querySelectorAll('.who')) b.classList.toggle('teach', teaching.includes(b.dataset.id));
   const short = START - chosen.length; $('peopleDone').disabled = short > 0; $('peopleDone').textContent = short > 0 ? `Pick ${short} more` : thenGo ? 'Go out' : 'These three';
   $('peopleTop').textContent = house.nights ? `${house.nights} ${house.nights === 1 ? 'night' : 'nights'} behind you` : 'The first night';
   $('titlePeople').textContent = `The house: ${chosen.map(nameOf).join(', ')}`;
   look(had && find(house, had) ? had : looking && find(house, looking) ? looking : chosen[0] || house.people[0].id);
 }
-function openHouse(go) { thenGo = go; peopleEl.hidden = false; renderPeople(); ($('peopleDone').disabled ? $('peopleList').querySelector('.who') : $('peopleDone')).focus({ preventScroll: true }); }
+function openHouse(go) { thenGo = go; teaching = house.raising ? [...house.raising.by] : []; peopleEl.hidden = false; renderPeople(); ($('peopleDone').disabled ? $('peopleList').querySelector('.who') : $('peopleDone')).focus({ preventScroll: true }); }
 function shutHouse() { if (chosen.length < START) chosen = suggest(house, chosen); keep(CREW_KEY, chosen); renderPeople(); peopleEl.hidden = true; $('titlePeople').focus({ preventScroll: true }); }
 // A night is over. Everybody walks back in through the title, and the house is open.
 function goHome() {
@@ -1303,6 +1335,7 @@ watchPad({
   press(i) {
     if (i === 1 && !menuEl.hidden) { showMenu(false); return; }
     if (!peopleEl.hidden && i === 1) { shutHouse(); return; }
+    if (!peopleEl.hidden && i === 2) { const id = (document.activeElement.dataset || {}).id; if (id) { look(id); setTeach(id); $('peopleList').querySelector(`[data-id="${id}"]`).focus({ preventScroll: true }); } return; }
     if (!peopleEl.hidden && i === 3) { $('peopleDone').click(); return; }
     if (i !== 0) return;
     const buttons = menuButtons(); if (!buttons.length) return;

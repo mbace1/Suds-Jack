@@ -18,6 +18,28 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v66 — bringing somebody up
+
+Two people who stay in for the night bring up a newcomer, who is ready when the
+others get home. The first gives their gift and what they hold, the second their
+problem, and each the last skill they learned that those hands can use.
+
+- **You see exactly who you will get before you go out**, and one button swaps
+  who gives what. The game keeps to it, down to the face.
+- **People who are done with going out have something to do.** A good fighter's
+  three nights end; what they learned does not.
+- Everybody can bring up two people, ever, so one lucky pair is not the answer.
+- On the pad, square on a face says "stay in and teach".
+- **Fixed:** after a lost night the screen never said who was hurt, who was lost,
+  who had healed or who had knocked. It does now.
+
+Measured over 30 houses of 8 nights: in v65 a house faded, 1.92 fights won a night
+in the first half and 1.55 in the second. With somebody being brought up every
+night it holds, 1.91 and 1.93, and strangers at the door fall from 5.8 to 2.6. The
+first two nights are identical either way, as they must be. Night five is no
+longer the pit it was (7% won, now 17%). `node test/house.mjs --nobody-teaches`
+is the other column.
+
 ## v65 — the house
 
 First of six versions about the people rather than the fight (`NEXT_SIX.md`).
