@@ -4,6 +4,8 @@
 // on a person through combat.js's applyTrinkets, so the board quotes them.
 // Pure: no DOM, no clock; what is kept between visits is main.js's to store.
 
+import { JACKETS } from './jackets.js?v=1';
+
 /** id -> what they carry in New York, their gift and their problem. First three start. */
 export const PEOPLE = [
   { id: 'reed', arm: 'pipe', gift: 'light_feet', problem: 'thin_skin' },
@@ -52,7 +54,7 @@ export const KEEPSAKES = [
   T('mouthguard', 'Mouthguard', 'Hits back 25% more often', { counter: 0.25 }),
   T('gloves', "Catcher's glove", 'Sends people on 3 harder', { sends: 3 }),
 ];
-export const EXTRAS = [...TRAITS, ...SCARS, ...KEEPSAKES];
+export const EXTRAS = [...TRAITS, ...SCARS, ...KEEPSAKES, ...JACKETS];
 export const person = id => PEOPLE.find(p => p.id === id) || null;
 export const trait = id => EXTRAS.find(t => t.id === id) || null;
 
@@ -66,7 +68,7 @@ export function withCrew(encounter, run) {
   return { ...encounter, playerSpawns: encounter.playerSpawns.slice(0, run.crew.length).map((s, i) => ({ ...s, unit: run.crew[i], weapon: run.arms[run.crew[i]] || known(run, run.crew[i])?.arm })) };
 }
 /** Every named effect on one person, in the order they came by them. */
-export const extrasOf = (run, id) => { const p = known(run, id); return [...(p ? [p.gift, p.problem] : []), ...(p && p.scars ? p.scars : run.scars[id] ? [run.scars[id]] : []), ...(run.extras[id] || [])]; };
+export const extrasOf = (run, id) => { const p = known(run, id); return [...(p ? [p.gift, p.problem] : []), ...(p && p.scars ? p.scars : run.scars[id] ? [run.scars[id]] : []), ...(run.worn && run.worn[id] ? [run.worn[id]] : []), ...(run.extras[id] || [])]; };
 
 /** After a won fight: what they hold is theirs, whoever went down is marked.
  *  With a house behind them the mark is for good, and so is the second fall. Returns news. */

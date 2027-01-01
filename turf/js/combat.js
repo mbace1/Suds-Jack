@@ -58,7 +58,8 @@ import {
 export { setLOSMode, getLOSMode, LOS_MODES } from './grid.js?v=9';
 import { makeRng } from './rng.js?v=2';
 // Which rules this board is played under (rules.js). Absent = TURF's own.
-import { buildFloor, roundEnds, bridgeDue, floorCost } from './floor.js?v=1';
+import { ownSkills } from './jackets.js?v=1';
+import { buildFloor, roundEnds, bridgeDue, floorCost } from './floor.js?v=2';
 import { TURF, resolveRules, makeLcg } from './rules.js?v=3';
 import { addMomentum, clearMomentum, evasionOf, momentumDamage, EVADE_PER } from './momentum.js?v=1';
 import { abilityTargets, canAfford, findAbility, isFlanked } from './abilities.js?v=7';
@@ -1005,7 +1006,11 @@ export function endings(state, uid, targetUid, tile, max = 4, aim) {
   for (const r of passRoutes(state, unit, tile, target, { blow })) {
     if (out.some(o => o.end.x === r.end.x && o.end.y === r.end.y)) continue;
     const evt = dryStrike(state, uid, targetUid, tile, r.dirs, aim); if (!evt) continue;
-    out.push({ dirs: r.dirs, end: evt.knockback ? { x: evt.knockback.x, y: evt.knockback.y } : r.end, forecast: evt.forecast });
+    // No push in the dry run means they stay put, whatever the route says: the step
+    // there can put another weapon in these hands, and that one may not shove.
+    const end = evt.knockback ? { x: evt.knockback.x, y: evt.knockback.y } : { x: target.x, y: target.y };
+    if (out.some(o => o.end.x === end.x && o.end.y === end.y)) continue;
+    out.push({ dirs: r.dirs, end, forecast: evt.forecast });
     if (out.length === max) break;
   }
   return out;
@@ -1244,6 +1249,8 @@ function previewTurning(state) {
 function turnFloor(state) {
   if (state.movers) moveCover(state);
   if (!state.floor) return [];
+  // It comes through whether or not anybody is in the way.
+  if (bridgeDue(state) === 0) state.log.push({ type: 'sweep' });
   const out = roundEnds(state).map(c => {
     const u = getUnit(state, c.uid), before = u.hp;
     if (c.damage) u.hp = Math.max(0, u.hp - c.damage);
@@ -1576,10 +1583,12 @@ export const MAX_SKILLS = 4;
 // purpose: §5.1's payoff is a build that goes live when a gun drops.
 export function skillOffer(state, unit, defs) {
   if (!unit || !(unit.slots > 0)) return [];
-  if ((unit.abilities || []).length >= MAX_SKILLS) return [];
+  if (ownSkills(unit).length >= MAX_SKILLS) return [];
   if (unit.offer && unit.offer.length) return unit.offer.slice();
   const held = new Set(unit.abilities || []);
-  const pool = defs.filter(a => !held.has(a.id)).map(a => a.id);
+  // A jacket (v67) decides where skills come from, until its lines have nothing left to teach.
+  const all = defs.filter(a => !held.has(a.id)), from = unit.drawsFrom ? all.filter(a => unit.drawsFrom.includes(a.line)) : all;
+  const pool = (from.length ? from : all).map(a => a.id);
   const out = [];
   while (out.length < OFFER_SIZE && pool.length) {
     const i = Math.floor(state.rng() * pool.length);

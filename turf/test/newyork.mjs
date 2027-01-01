@@ -5,13 +5,14 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as C from '../js/combat.js';
 import { passRoutes, moveRange, key, floorAt } from '../js/grid.js';
-import { bridgeDue, brakeDue } from '../js/floor.js';
+import { bridgeDue, brakeDue, roundEnds } from '../js/floor.js';
 import { PEOPLE, EXTRAS, KEEPSAKES, person, newRun, readCrew, withCrew, extrasOf, afterFight, keepsakeOffer } from '../js/people.js';
 import { decide, spot } from '../js/habits.js';
 import { ROLL } from '../js/abilities.js';
 import { hugs, climbs } from '../js/grid.js';
 import { walkPath, pathTiles } from '../js/stage.js';
 import { turn } from '../js/autoplay.js';
+import { stopsOf } from '../js/house.js';
 
 const J = f => JSON.parse(fs.readFileSync(new URL(`../data/${f}.json`, import.meta.url)));
 const W = J('weapons').weapons, U = J('units').units, N = J('enemies').enemies, H = J('hazards').hazards, T = J('trinkets').trinkets, A = J('abilities').abilities;
@@ -92,6 +93,16 @@ ok('what the round will do to you is said before you end it, and is what happens
   const s = set('last-train', [['reed', 14, 1], ['vex', 9, 1]], [[2, 1, 30]]); s.round = 2; C.planAllIntents(s);
   assert.equal(bridgeDue(s), 0); const said = C.incomingThreats(s).get('p0'); assert.equal(said.total, 4); assert.ok(!C.incomingThreats(s).get('p1'));
   C.endPlayerTurn(s); while (!C.stepEnemyPhase(s).done); const u = s.units[0]; assert.deepEqual([u.x, u.hp], [12, u.maxHp - 4]);
+});
+ok('the beam takes its row and nobody else, says so first, and swings with nobody there', () => {
+  const s = set('high-steel', [['reed', 5, 8], ['vex', 5, 9]], [[9, 8, 20], [1, 0, 30]]); s.round = 1; C.planAllIntents(s); assert.equal(bridgeDue(s), 1); assert.ok(!C.incomingThreats(s).get('p0'));
+  s.round = 2; C.planAllIntents(s); assert.equal(bridgeDue(s), 0); assert.ok(C.incomingThreats(s).get('p0')); assert.ok(!C.incomingThreats(s).get('p1'));
+  assert.deepEqual(roundEnds(s).map(c => [c.uid, c.x, c.y, c.damage]), [['e0', 11, 8, 3], ['p0', 8, 8, 3]]); assert.ok(s.hazards.get('11,8').lethal);
+  const q = set('high-steel', [['reed', 1, 5]], [[0, 9, 30]]); q.round = 2; C.endPlayerTurn(q); while (!C.stepEnemyPhase(q).done);
+  assert.ok(q.log.some(e => e.type === 'sweep') && !q.log.some(e => e.type === 'carried'));
+});
+ok('picking something up on the way: the landing shown is the one you get', () => {
+  const s = set('high-steel', [['vex', 5, 7]], [[5, 8, 14]]), d = C.endings(s, 'p0', 'e0', { x: 5, y: 9 }); assert.deepEqual(d.map(q => [q.end.x, q.end.y]), [[5, 8]]);
 });
 ok('a preview changes nothing', () => {
   const s = make('rooftops'), was = JSON.stringify(s.units); for (const u of C.livingPlayers(s)) for (const t of C.attackableTargets(s, u)) { C.firingOptions(s, u.uid, t); C.endings(s, u.uid, t, { x: u.x, y: u.y }); }
@@ -191,10 +202,10 @@ for (const e of NY) {
 }
 // THE WHOLE NIGHT, the way it is played: gifts and problems, what they pick up,
 // scars, one keepsake after each fight. Every night the bot loses, it loses somewhere.
-const NIGHTS = Math.min(SEEDS, 40), RUN = ['rooftops', 'sewer', 'last-train', 'end-of-the-line'], ids = PEOPLE.map(p => p.id), got = RUN.map(() => 0);
+const NIGHTS = Math.min(SEEDS, 40), WENT = [stopsOf(0), stopsOf(1)], RUN = WENT[0].map((a, i) => (a === WENT[1][i] ? a : `${a} or ${WENT[1][i]}`)), ids = PEOPLE.map(p => p.id), got = RUN.map(() => 0);
 for (let seed = 1; seed <= NIGHTS; seed++) {
   let k = seed * 7919; const pick = () => ((k = (k * 48271) % 2147483647) / 2147483647), run = newRun(ids.slice(0, 3)), grown = {};
-  for (const [i, id] of RUN.entries()) {
+  for (const [i, id] of WENT[seed % 2].entries()) {
     const s = make(withCrew(ALL.find(e => e.id === id), run), seed * 10 + i);
     for (const u of s.units.filter(q => q.faction === 'player')) { const g = grown[u.defId]; if (g) { u.level = g.level; u.xp = g.xp; u.maxHp += (g.level - 1) * 2; u.hp = u.maxHp; } C.applyTrinkets(u, extrasOf(run, u.defId), EXTRAS); }
     C.planAllIntents(s); let r = 0; while (!s.result && r++ < 30) { turn(s, A); if (s.result) break; if (s.turn === 'player') C.endPlayerTurn(s); while (!s.result && s.turn === 'enemy') C.stepEnemyPhase(s); }

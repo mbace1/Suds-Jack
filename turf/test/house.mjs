@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as C from '../js/combat.js'; import { turn } from '../js/autoplay.js'; import { weaponSuits } from '../js/abilities.js';
 import { PEOPLE, SCARS, EXTRAS, newRun, withCrew, extrasOf, afterFight, keepsakeOffer } from '../js/people.js';
-import * as H from '../js/house.js'; import { castBodies, BODY_SHEETS } from '../js/bodies.js';
+import * as H from '../js/house.js'; import { JACKETS, rail, brings, readWorn, nextFor, wear, ownSkills } from '../js/jackets.js'; import { castBodies, BODY_SHEETS } from '../js/bodies.js';
 const J = f => JSON.parse(fs.readFileSync(new URL(`../data/${f}.json`, import.meta.url))), U = J('units').units, W = J('weapons').weapons, E = J('enemies').enemies, ALL = J('encounters').encounters, HZ = J('hazards').hazards, T = J('trinkets').trinkets, A = J('abilities').abilities;
 let n = 0; const ok = (t, f) => { f(); n++; console.log('  ok  ' + t); };
 const dice = seed => { let k = seed * 7919 + 1; return () => ((k = (k * 48271) % 2147483647) / 2147483647); };
@@ -61,23 +61,42 @@ ok('somebody who used to run with the others looks like themselves, and the riva
   assert.equal(c.get('p0'), 'grunt_curt'); assert.notEqual(c.get('e0'), 'grunt_curt'); assert.equal(new Set(c.values()).size, 3); assert.equal(c.get('e1'), 'grunt_alfie');
 });
 
+const fits = arm => s => weaponSuits({ weapon: W.find(w => w.id === arm) }, A.find(a => a.id === s));
+ok('a jacket: real lines, real skills, a price, and the two that need a gun say so', () => {
+  for (const j of JACKETS) { assert.ok(j.lines.every(l => A.some(a => a.line === l)) && j.first.length === 4 && j.first.every(s => j.lines.includes(A.find(a => a.id === s).line)), j.id); assert.ok(EXTRAS.some(e => e.id === j.id) && Object.values(j.effect).some(v => v < 0) && Object.values(j.effect).some(v => v > 0), j.id); assert.equal(j.gun, !fits('knife')(j.first[0]), j.id); }
+  assert.equal(rail(0).length, 3); assert.equal(rail(2).length, 5); assert.equal(rail(99).length, JACKETS.length); assert.ok(rail(0).every(j => !j.gun));
+  assert.equal(brings(JACKETS[0], ['cleave'], fits('knife')), 'shove'); assert.equal(brings(JACKETS[3], [], fits('knife')), null);
+});
+ok('one each, off the rail as it is tonight, and round again to none', () => {
+  assert.deepEqual(readWorn({ a: 'butcher', b: 'butcher', c: 'raincoat', x: 'track' }, ['a', 'b', 'c'], 0), { a: 'butcher' }); assert.deepEqual(readWorn('junk', ['a'], 0), {});
+  let w = { b: 'track' }; const seen = []; for (let i = 0; i < 3; i++) { w = nextFor(w, 'a', 0); seen.push(w.a || null); assert.equal(w.b, 'track'); } assert.deepEqual(seen, ['butcher', 'doorman', null]);
+});
+ok('worn: its skill for tonight only, what they learn from its lines, and its price on the board', () => {
+  const run = newRun(['reed', 'vex', 'knuckle']); run.worn = { vex: 'track' };
+  const s = C.createEncounterState(withCrew(ALL.find(e => e.id === 'rooftops'), run), U, W, E, 5, HZ, T), u = s.units.find(q => q.defId === 'vex'), was = [...u.abilities], hp = u.maxHp;
+  wear(u, JACKETS[1], fits(u.weapon.id)); C.applyTrinkets(u, extrasOf(run, 'vex'), EXTRAS); assert.equal(u.abilities.length, was.length + 1); assert.deepEqual(ownSkills(u), was); assert.equal(u.maxHp, hp - 2);
+  u.slots = 1; for (const id of C.skillOffer(s, u, A)) assert.ok(JACKETS[1].lines.includes(A.find(a => a.id === id).line), id);
+  u.abilities = ['cleave', 'takedown', 'openings', 'shove', 'backstab']; u.lent = 'backstab'; u.offer = null; assert.deepEqual(C.skillOffer(s, u, A), []); u.abilities = ['cleave', 'takedown', 'openings', 'backstab']; assert.ok(C.skillOffer(s, u, A).length > 0, 'its lines are used up, so anything goes');
+});
+
 // ── a house, night after night ──────────────────────────────────────
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? +process.argv[i + 1] : d; }, HOUSES = arg('--houses', 6), NIGHTS = arg('--nights', 8);
-const RUN = ['rooftops', 'sewer', 'last-train', 'end-of-the-line'], tally = Array.from({ length: NIGHTS }, () => ({ won: 0, fights: 0, lost: 0, scars: 0 })); let knocked = 0, raised = 0;
+const tally = Array.from({ length: NIGHTS }, () => ({ won: 0, fights: 0, lost: 0, scars: 0 })); let knocked = 0, raised = 0;
 const BEST = ['long_arms', 'heavy_hands', 'cold_blood', 'like_a_door', 'light_feet', 'never_tired', 'trained', 'good_eye', 'quick_temper'], MILD = ['proud', 'slow_to_see', 'wild', 'careless', 'thin_skin', 'bad_knee'];
 for (let q = 1; q <= HOUSES; q++) {
   const pick = dice(q), h = H.newHouse(3); let crew = [];
   for (let night = 0; night < NIGHTS; night++) {
     crew = H.suggest(h, crew); assert.equal(crew.length, 3, 'the house ran dry');
     if (!process.argv.includes('--nobody-teaches')) { const can = h.people.filter(p => H.canRaise(h, p.id, crew)).map(p => p.id); if (can.length > 1) { const [a] = [...can].sort((p, q) => BEST.indexOf(H.find(h, p).gift) - BEST.indexOf(H.find(h, q).gift)), [b] = can.filter(q => q !== a).sort((p, q) => MILD.indexOf(H.find(h, p).problem) - MILD.indexOf(H.find(h, q).problem)); h.raising = raise(h, [a, b]); } }
-    const run = newRun(crew, H.roll(h)), grown = Object.fromEntries(h.people.map(p => [p.id, H.startOf(p)]).filter(q => q[1])), t = tally[night], defs = [...U, ...H.defsOf(h)];
-    for (const [i, id] of RUN.entries()) {
+    const run = newRun(crew, H.roll(h)); if (!process.argv.includes('--no-jackets')) { const left = rail(night).filter(j => !j.gun); run.worn = Object.fromEntries(crew.map((id, i) => [id, left[(i + q) % left.length].id])); }
+    const grown = Object.fromEntries(h.people.map(p => [p.id, H.startOf(p)]).filter(q => q[1])), t = tally[night], defs = [...U, ...H.defsOf(h)];
+    for (const [i, id] of H.stopsOf(night).entries()) {
       const s = C.createEncounterState(withCrew(ALL.find(e => e.id === id), run), defs, W, E, q * 1000 + night * 10 + i, HZ, T);
-      for (const u of s.units.filter(v => v.faction === 'player')) { const g = grown[u.defId]; if (g) { u.level = g.level; u.xp = g.xp; u.maxHp += (g.level - 1) * 2; u.hp = u.maxHp; if (g.abilities) u.abilities = [...g.abilities]; } C.applyTrinkets(u, extrasOf(run, u.defId), EXTRAS); assert.ok(u.hp > 0 && u.move > 0, `${u.name} cannot stand`); }
+      for (const u of s.units.filter(v => v.faction === 'player')) { const g = grown[u.defId]; if (g) { u.level = g.level; u.xp = g.xp; u.maxHp += (g.level - 1) * 2; u.hp = u.maxHp; if (g.abilities) u.abilities = [...g.abilities]; } wear(u, JACKETS.find(j => run.worn && j.id === run.worn[u.defId]), s => weaponSuits(u, A.find(a => a.id === s))); C.applyTrinkets(u, extrasOf(run, u.defId), EXTRAS); assert.ok(u.hp > 0 && u.move > 0, `${u.name} cannot stand`); }
       C.planAllIntents(s); let r = 0; while (!s.result && r++ < 30) { turn(s, A); if (s.result) break; if (s.turn === 'player') C.endPlayerTurn(s); while (!s.result && s.turn === 'enemy') C.stepEnemyPhase(s); }
       const news = afterFight(run, s.units, H.standIns(h), pick); H.settle(h, news, id); t.lost += news.filter(v => v.out).length; t.scars += news.filter(v => v.scar).length;
-      if (s.result !== 'win') break; t.fights++; if (i === RUN.length - 1) t.won++;
-      C.awardXp(s); for (const u of s.units) if (u.faction === 'player') { while (u.slots > 0) { const o = C.skillOffer(s, u, A)[0]; if (!o || !C.learnSkill(s, u.uid, o, A).ok) break; } grown[u.defId] = { level: u.level, xp: u.xp, abilities: u.abilities }; }
+      if (s.result !== 'win') break; t.fights++; if (i === 3) t.won++;
+      C.awardXp(s); for (const u of s.units) if (u.faction === 'player') { while (u.slots > 0) { const o = C.skillOffer(s, u, A)[0]; if (!o || !C.learnSkill(s, u.uid, o, A).ok) break; } grown[u.defId] = { level: u.level, xp: u.xp, abilities: ownSkills(u) }; }
       const m = H.meet(h); if (m) run.who[m] = H.find(h, m); const o = keepsakeOffer(run, pick)[0]; if (o) (run.extras[o.who] = run.extras[o.who] || []).push(o.id);
     }
     const was = h.people.filter(p => p.came === 'raised').length; H.nightOver(h, run.crew, Object.fromEntries(run.crew.filter(id => grown[id] && grown[id].abilities).map(id => [id, grown[id].abilities])), pick); raised += h.people.filter(p => p.came === 'raised').length - was; knocked += H.fill(h, pick, skills).length;

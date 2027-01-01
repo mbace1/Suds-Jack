@@ -148,12 +148,14 @@
   .who b { font-size: 15px; color: #fff; } .pips { display: flex; gap: 4px; height: 8px; } .pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); } .pips i.gone { background: #55525c; } .pips u { width: 8px; height: 8px; background: #ff6b5e; transform: rotate(45deg); }
   #raising { display: flex; align-items: center; gap: 14px; text-align: left; background: #24222c; border: 2px solid var(--ink); border-radius: 14px; padding: 8px 14px; min-height: 60px; font-size: 15px; color: #d2cec5; } #raising b { color: #fff; } #raising.set { border-color: #62c4bd; }
   #raising .face { width: 70px; height: 60px; object-fit: cover; object-position: 58% 100%; border-radius: 8px; background: #3a3a40; } #raising div { flex: 1; } #raising p { margin: 0; } #raising ul { list-style: none; margin: 3px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; } #raising .good b { color: var(--good); } #raising .bad b { color: #ff9c8f; } #raising li img { width: 18px; height: 18px; vertical-align: -3px; }
-  #raising .chip, #teachBtn { min-height: 44px; padding: 6px 14px; } #teachBtn { width: 100%; margin-top: 8px; } #teachBtn[aria-pressed="true"] { border-color: #62c4bd; } #teachBtn:disabled { opacity: .6; } .who.teach { border-color: #62c4bd; box-shadow: 0 0 0 2px #62c4bd, 0 4px 0 var(--ink); } #personCard .from { font-size: 14px; color: #aaa69d; }
+  #raising .chip, #teachBtn, #jacketBtn { min-height: 44px; padding: 6px 14px; } #teachBtn { width: 100%; margin-top: 8px; } #teachBtn[aria-pressed="true"] { border-color: #62c4bd; } #teachBtn:disabled { opacity: .6; } .who.teach { border-color: #62c4bd; box-shadow: 0 0 0 2px #62c4bd, 0 4px 0 var(--ink); } #personCard .from { font-size: 14px; color: #aaa69d; }
+  #jacketBtn { --coat: #6b6873; width: 100%; margin-top: 8px; display: grid; gap: 1px; text-align: left; border-left: 10px solid var(--coat); font-size: 14px; font-weight: 600; color: #d2cec5; } #jacketBtn b { color: #fff; font-size: 16px; } #jacketBtn em { font-style: normal; color: var(--good); } #jacketBtn em.cost { color: #ff9c8f; }
+  .who { position: relative; } .coat { position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 4px; border: 2px solid var(--ink); } .unitBtn .coat { top: 14px; bottom: 14px; left: -2px; width: 8px; height: auto; }
   #personCard { grid-area: 2 / 2 / 4 / 3; background: #24222c; border: 2px solid var(--ink); border-radius: 14px; padding: 10px 16px 14px; text-align: left; overflow-y: auto; } #personCard h2 { font-size: 30px; line-height: 1; color: #fff; }
   #personCard .stand { height: clamp(120px, 40vh, 380px); background-repeat: no-repeat; background-size: auto 320%; background-position: 1.31% 16.4%; aspect-ratio: 128 / 104; margin: 0 auto 6px; max-width: 100%; } #personCard.lost .stand { filter: grayscale(1) brightness(.7); }
   #personCard .when { color: var(--gold); margin: 4px 0 8px; } #personCard.lost .when { color: #ff9c8f; } #personCard .stats { display: flex; flex-wrap: wrap; gap: 4px 14px; color: #fff; } #personCard .stats img { width: 18px; height: 18px; vertical-align: -3px; margin-right: 4px; }
   #personCard ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; font-size: 14px; font-weight: 600; color: #d2cec5; } #personCard .good b { color: var(--good); } #personCard .bad b, #personCard .scar b { color: #ff9c8f; } #personCard .skills { font-size: 14px; color: #d2cec5; }
-  html[data-device="pad"] #peopleTop::after { content: ' · ✕ pick · □ teach · △ go · ○ back'; color: #aaa69d; }
+  html[data-device="pad"] #peopleTop::after { content: ' · ✕ pick · □ jacket, or teach · △ go · ○ back'; color: #aaa69d; }
   @media (max-aspect-ratio: 1/1) { #people:not([hidden]) { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); } #raising { flex-wrap: wrap; } #houseBar { grid-column: 1; flex-wrap: wrap; } #houseBar p { display: none; } #personCard { grid-area: 2 / 1; } #personCard .stand { height: 120px; float: right; margin: 0; max-width: 45%; } }
   @media (max-height: 460px) { #raising { min-height: 44px; padding: 4px 10px; font-size: 13px; gap: 8px; } #raising .face { width: 46px; height: 40px; } #personCard h2 { font-size: 22px; } #personCard .stand { height: 92px; float: right; margin: 0 -10px 0 0; } #personCard ul { clear: right; } #personCard ul, #personCard .skills { font-size: 13px; margin: 5px 0; gap: 1px; } #personCard p { line-height: 1.3; } #personCard .when { margin: 2px 0 4px; } #personCard .stats { gap: 1px 12px; font-size: 14px; } .who { min-height: 88px; } .who .face { width: 58px; height: 46px; } }
   .news { font-size: 15px; text-align: center; margin-inline: auto; } .news b { color: #fff; } #titleOld, #titlePeople { box-shadow: 0 3px 0 var(--ink); }
@@ -259,12 +261,17 @@
     #endTurnBtn { left: 8px; right: 8px; min-height: 52px; flex-direction: row; gap: 8px; }
     #details { left: 8px; right: 8px; width: auto; top: calc(130px + var(--safe-t)); }
   }
+  @media (orientation: landscape) {
+    #tray.many { left: calc(12px + var(--safe-l, 0px)); right: calc(144px + var(--safe-r)); transform: none; align-items: stretch; } .many > * { align-self: center; } .many > #cards { align-self: stretch; }
+    .many #cards { gap: 7px; justify-content: center; } .many .card { flex: 1 1 0; min-width: 0; max-width: 148px; padding-left: 9px; padding-right: 7px; } .many .card .nm { white-space: nowrap; }
+  }
   /* And held sideways: everything smaller, nothing under the thumbs. */
   @media (orientation: landscape) and (max-height: 520px) {
     #squad { top: calc(60px + var(--safe-t)); gap: 7px; } .unitBtn { width: 74px; padding: 3px 4px 4px; } .unitBtn .portrait { height: 38px; } .unitBtn .nm { display: none; } .unitBtn .hpRow { margin-top: 3px; }
     #tray { gap: 5px; bottom: calc(8px + var(--safe-b)); } .card { width: 118px; min-height: 48px; padding: 4px 9px; } .card .nm { font-size: 14px; } .card .sub { font-size: 11px; }
     #topbar { left: auto; right: calc(122px + var(--safe-r)); transform: none; padding: 4px 12px; } #turnLabel { display: none; } #toast { top: calc(58px + var(--safe-t)); } #strip { min-height: 0; padding: 4px 5px 4px 12px; } #fieldGuide { padding: 3px 12px; font-size: 12px; }
     #endTurnBtn { min-width: 92px; min-height: 48px; } #endTurnBtn small, #modeBtn small { display: none; } #modeBtn { min-width: 92px; min-height: 44px; bottom: calc(70px + var(--safe-b)); } #details { left: 96px; top: 60px; }
+    #tray.many { right: calc(112px + var(--safe-r)); } .many #cards { gap: 5px; } .many .card { padding: 4px 6px; align-items: center; } .many .card .sub { display: none; } .many .card .nm { font-size: 13px; }
   }
 </style>
 </head>
@@ -341,7 +348,7 @@
     <button id="resultRepeat" class="bigBtn plain" type="button" hidden></button>
   </div>
 
-  <script type="module" src="js/main.js?v=65"></script>
+  <script type="module" src="js/main.js?v=66"></script>
   <script type="module" src="../hub/shell.js?v=294"></script>
 </body>
 </html>

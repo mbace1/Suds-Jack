@@ -7,28 +7,29 @@ import {
   createEncounterState, getUnit, canUnitAct, stepEnemyPhase, peekEnemyQueue, moveUnit, orderAttack, useAbility,
   AIMS, planAllIntents, skillOffer, learnSkill, incomingArrivals, pendingArrivals, incomingThreats,
   endPlayerTurn, awardXp, xpToNext, applyTrinkets,
-} from './combat.js?v=27';
+} from './combat.js?v=28';
 import { keyInto } from './signs.js?v=2';
-import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=40';
-import { createCamera } from './camera.js?v=12';
-import { createInputHandler } from './input.js?v=33';
-import { createAnimator } from './anim.js?v=19';
+import { computeLayout, render, toScreen, picturesIn, sampleFor, SPRITE_H } from './render.js?v=41';
+import { createCamera } from './camera.js?v=13';
+import { createInputHandler } from './input.js?v=34';
+import { createAnimator } from './anim.js?v=20';
 import { castBodies } from './bodies.js?v=5';
-import { bridgeDue, brakeDue } from './floor.js?v=1';
-import { PEOPLE, START, EXTRAS, trait, newRun, withCrew, extrasOf, afterFight, keepsakeOffer } from './people.js?v=2';
-import { NIGHTS_IN_THEM, readHouse, roll, free, find, meet, fill, settle, nightOver, suggest, defsOf, startOf, canRaise, upbringing, standIns, CAN_RAISE } from './house.js?v=3';
+import { bridgeDue, brakeDue } from './floor.js?v=2';
+import { PEOPLE, START, EXTRAS, trait, newRun, withCrew, extrasOf, afterFight, keepsakeOffer } from './people.js?v=3';
+import { stopsOf, NIGHTS_IN_THEM, readHouse, roll, free, find, meet, fill, settle, nightOver, suggest, defsOf, startOf, canRaise, upbringing, standIns, CAN_RAISE } from './house.js?v=4';
 import { armURL } from './arms.js?v=2';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
 import { weaponSuits, findAbility } from './abilities.js?v=7';
-import { autoTurn } from './autoplay.js?v=14';
+import { autoTurn } from './autoplay.js?v=15';
 import { layersFor } from './impact.js?v=2';
 // What a PERSON did, as opposed to what a bot did — a reader like anim.js, and
 // local-only. See the header in playlog.js for the four questions it answers.
 import { createPlaylog, hubEmitter, summarise, reportLines, reportText } from './playlog.js?v=2';
-import { createCrew, MODES } from './crew.js?v=4';
-import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=4';
-import { audio } from './audio.js?v=5';
+import { createCrew, MODES } from './crew.js?v=5';
+import { jacket, rail, brings, readWorn, nextFor, wear, ownSkills } from './jackets.js?v=1';
+import { MAX_HABITS, habit, spot, offerFrom, teach, forget, readNotebook, nightOf, LAST_NIGHT } from './habits.js?v=5';
+import { audio } from './audio.js?v=6';
 import { rumble } from '../../hub/rumble.js?v=1';
 import { watchPad } from '../../hub/pad.js?v=10';
 
@@ -45,7 +46,7 @@ const levelUpsEl = $('levelUps'), lessonEl = $('lesson'), resultRepeat = $('resu
 // page said v42 while VERSIONS.md said v43, which is slaykallio's third-place-a-
 // version-lives bug in a second project. It is read from here, written into the
 // title at boot, and smoke.mjs fails if it disagrees with the log's top entry.
-const VERSION = 'v66';
+const VERSION = 'v67';
 const reportEls = { result: $('resultReport'), title: $('titleReport') };
 
 let DATA = null, state = null, layout = null, input = null, camera = null, enemyPhaseRunning = false;
@@ -124,7 +125,7 @@ function soundFor(e, what) {
 // other fight and progress is per person, so the move changes no difficulty.
 // NEW YORK, ONE NIGHT (v52): a rooftop, the last train, the sewer. The seven older
 // blocks are a run of their own, from the title.
-const NIGHT_RUN = ['rooftops', 'sewer', 'last-train', 'end-of-the-line'];
+const NIGHT_RUN = stopsOf(0);
 const OLD_BLOCKS = ['the-yard', 'backlot', 'loading-dock', 'warehouse', 'underpass', 'the-crossing', 'the-depot'];
 let SEQUENCE = /[?&]run=old/.test(location.search) ? OLD_BLOCKS : NIGHT_RUN;
 let seqIndex = 0;
@@ -163,7 +164,8 @@ function skillsFor(arm, pick) {
 const kitOf = id => { const p = find(house, id); return p.learned || p.skills || unitDefs().find(u => u.id === id).abilities; };
 const suitsArm = (arm, s) => { const a = DATA.abilities.find(q => q.id === s); return !!a && !!a.line && a.id !== 'roll' && weaponSuits({ weapon: DATA.weapons.find(w => w.id === arm) }, a); };
 const raisedBy = by => upbringing(house, by, kitOf, suitsArm, arm => DATA.abilities.filter(a => suitsArm(arm, a.id)).map(a => a.id));
-const newNight = () => { run = newRun(chosen, roll(house)); crewProgress = Object.fromEntries(house.people.map(p => [p.id, startOf(p)]).filter(([id, s]) => s).map(([id, s]) => [id, { ...s, abilities: s.abilities || unitDefs().find(u => u.id === id).abilities }])); keep(CREW_KEY, chosen); };
+const WORN_KEY = 'turf.worn'; let worn = readWorn(kept(WORN_KEY, {}), chosen, house.nights);
+const newNight = () => { worn = readWorn(worn, chosen, house.nights); NIGHT_RUN.splice(0, NIGHT_RUN.length, ...stopsOf(house.nights)); run = newRun(chosen, roll(house)); run.worn = { ...worn }; crewProgress = Object.fromEntries(house.people.map(p => [p.id, startOf(p)]).filter(([id, s]) => s).map(([id, s]) => [id, { ...s, abilities: s.abilities || unitDefs().find(u => u.id === id).abilities }])); keep(CREW_KEY, chosen); };
 
 function applyProgress(state) {
   for (const u of state.units) {
@@ -171,6 +173,7 @@ function applyProgress(state) {
     const p = crewProgress[u.defId];
     if (inNewYork()) {
       if (p) { const up = (p.level - 1) * 2; u.level = p.level; u.xp = p.xp; u.maxHp += up; u.hp += up; u.abilities = [...p.abilities]; u.slots = p.slots || 0; applyTrinkets(u, p.trinkets.filter(id => DATA.trinkets.some(t => t.id === id)), DATA.trinkets); }
+      wear(u, jacket(run.worn && run.worn[u.defId]), s => suitsArm(u.weapon.id, s));
       applyTrinkets(u, extrasOf(run, u.defId), EXTRAS); planAllIntents(state); continue;
     }
     if (!p) continue;
@@ -189,13 +192,13 @@ function applyProgress(state) {
 function saveProgress(state) {
   // The last fight pays out after the night has been written down (nightOver),
   // so a skill picked on that screen has to be written down again.
-  if (state.nightOver) { for (const u of state.units) { const p = u.faction === 'player' && find(house, u.defId); if (p) p.learned = [...(u.abilities || [])]; } keep(HOUSE_KEY, house); }
+  if (state.nightOver) { for (const u of state.units) { const p = u.faction === 'player' && find(house, u.defId); if (p) p.learned = ownSkills(u); } keep(HOUSE_KEY, house); }
   for (const u of state.units) {
     if (u.faction !== 'player') continue;
     crewProgress[u.defId] = {
       level: u.level, xp: u.xp, maxHp: u.maxHp,
       trinkets: (u.trinkets || []).map(t => t.id),
-      abilities: [...(u.abilities || [])],
+      abilities: ownSkills(u),
       slots: u.slots || 0,
     };
   }
@@ -398,7 +401,7 @@ function objectiveText(state) {
       + ` Lose more than ${countPlayers(state) - w.need} and it's over.`;
   }
   if (w.mode === 'destroy') return `Break the cache.${clock} Killing them all also wins.`;
-  if (state.floor) return { rooftops: 'Put them down, or off the roof.', 'end-of-the-line': 'He is too big to put off the train until he is at half.', 'last-train': 'Nobody rides on top when the low bridge comes.', sewer: 'The water carries whoever stands in it. Use that.' }[state.encounterId] || `Take out every rival.${backup}`;
+  if (state.floor) return { rooftops: 'Put them down, or off the roof.', 'end-of-the-line': 'He is too big to put off the train until he is at half.', 'high-steel': 'Keep off the orange row when the beam swings. Leave them on it.', 'last-train': 'Nobody rides on top when the low bridge comes.', sewer: 'The water carries whoever stands in it. Use that.' }[state.encounterId] || `Take out every rival.${backup}`;
   return `Take out every rival on the block.${backup}`;
 }
 
@@ -410,6 +413,7 @@ const countPlayers = state => state.units.filter(u => u.faction === 'player').le
 function roundText(state) {
   const w = state.win || { mode: 'eliminate' }, low = bridgeDue(state);
   if (brakeDue(state) === 0) return 'HE PULLS THE BRAKE when this round ends';
+  if (low != null && state.floor.bridge.on) return low === 0 ? 'THE BEAM SWINGS when this round ends' : `The beam swings in ${low + 1} rounds`;
   if (low != null) return low === 0 ? 'LOW BRIDGE when this round ends' : `Low bridge in ${low + 1} rounds`;
   if (state.floor && state.floor.water) return `Round ${state.round} · the water pulls ${state.floor.water.by} tiles`;
   if (w.mode === 'survive') return `Round ${state.round} / ${w.rounds} — hold`;
@@ -620,8 +624,8 @@ function finishEncounter(result) {
     if (result === 'win') { met = meet(house); if (met) run.who[met] = find(house, met); if (!over) offer3 = keepsakeOffer(run, Math.random); }
     state.nightOver = over;
     const plan = house.raising;
-    if (over) night0 = nightOver(house, went, Object.fromEntries(state.units.filter(u => u.faction === 'player').map(u => [u.defId, u.abilities || []])));
-    if (over) doorNews = [...night0.done.map(p => ({ done: p.id })), ...night0.mended.map(q => ({ mended: q.who, scar: q.scar })), ...(night0.raised ? [{ raised: night0.raised.id }] : plan ? [{ left: plan.by.filter(id => went.includes(id) || run.crew.includes(id)) }] : []), ...fill(house, Math.random, skillsFor).map(p => ({ knock: p.id }))];
+    if (over) night0 = nightOver(house, went, Object.fromEntries(state.units.filter(u => u.faction === 'player')  .map(u => [u.defId, ownSkills(u)])));
+    if (over) doorNews = [...night0.done.map(p => ({ done: p.id })), ...night0.mended.map(q => ({ mended: q.who, scar: q.scar })), ...(night0.raised ? [{ raised: night0.raised.id }] : plan ? [{ left: plan.by.filter(id => went.includes(id) || run.crew.includes(id)) }] : []), ...(rail(house.nights).length > rail(house.nights - 1).length ? [{ coat: rail(house.nights).at(-1).id }] : []), ...fill(house, Math.random, skillsFor).map(p => ({ knock: p.id }))];
     keep(HOUSE_KEY, house);
   }
   showResult(result, xpEvents);
@@ -783,6 +787,7 @@ function renderSquad(mine) {
     b.setAttribute('aria-label', `${u.name}, ${Math.max(0, u.hp)} of ${u.maxHp} health${t ? `, ${t.total} coming${t.lethal ? ', enough to put them down' : ''}` : ''}`);
     b.innerHTML = `${headOf(u) ? `<img class="portrait" src="${headOf(u)}" alt="">` : '<span class="portrait"></span>'}<span class="nm">${u.name}</span>`
       + `<span class="hpRow"><span class="hpTrack"><span class="hpFill" style="width:${frac * 100}%;background:${frac > 0.5 ? '#62dcae' : frac > 0.25 ? '#ffcf5a' : '#ff6a5e'}"></span></span>${Math.max(0, u.hp)}</span>`
+      + (u.jacket ? `<i class="coat" style="background:${jacket(u.jacket).ink}"></i>` : '')
       + (up ? `<span class="left"><i class="dot${u.actedMove ? '' : ' go'}"></i><i class="dot${u.actedAction ? '' : ' hit'}"></i></span>` : '')
       + (t ? `<span class="warn${t.lethal ? ' dead' : ''}">${t.lethal ? 'KO' : `-${t.total}`}</span>` : '');
     bindActivation(b, () => { if (state.selected === u.uid) { detailsEl.hidden = !detailsEl.hidden; updateHud(); } else input.select(u.uid); });
@@ -792,6 +797,7 @@ function renderSquad(mine) {
 
 function renderCards() {
   const list = input && !autoOn ? input.cards() : [];
+  $('tray').classList.toggle('many', list.length > 5); // more than fits in the middle: share the whole width
   cardsEl.replaceChildren(...list.map((c, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip card' + (c.off ? ' off' : '') + (c.on ? ' on' : '') + (c.small ? ' small' : '') + (c.inert ? ' inert' : '');
@@ -899,7 +905,7 @@ function renderNews() {
   const line = html => { const p = document.createElement('p'); p.className = 'news'; p.innerHTML = html; levelUpsEl.appendChild(p); };
   for (const q of runNews) line(q.out ? `<b>${q.name}</b> did not get up. They are on the wall now.${q.next && state.result === 'win' ? ` ${nameOf(q.next)} steps in.` : ''}` : `<b>${q.name}</b> went down, and got up with ${q.scar.name.toLowerCase()}: ${q.scar.blurb.toLowerCase()}. Only a night in will mend it.`);
   if (met) line(`<b>${nameOf(met)}</b> wants in. They are at the house.`);
-  for (const q of doorNews) line(q.done ? `<b>${nameOf(q.done)}</b> has done ${NIGHTS_IN_THEM} nights. That is enough for anybody: they stay in now.` : q.mended ? `A night in did <b>${nameOf(q.mended)}</b> good. ${trait(q.scar).name} has healed.` : q.left ? `${q.left.map(id => `<b>${nameOf(id)}</b>`).join(' and ')} had to go out tonight, so nobody was brought up.` : q.raised ? `<b>${nameOf(q.raised)}</b> is ready. ${find(house, q.raised).from.map(nameOf).join(' and ')} brought them up.` : `Somebody knocked. <b>${nameOf(q.knock)}</b> needs a place.`);
+  for (const q of doorNews) line(q.done ? `<b>${nameOf(q.done)}</b> has done ${NIGHTS_IN_THEM} nights. That is enough for anybody: they stay in now.` : q.mended ? `A night in did <b>${nameOf(q.mended)}</b> good. ${trait(q.scar).name} has healed.` : q.left ? `${q.left.map(id => `<b>${nameOf(id)}</b>`).join(' and ')} had to go out tonight, so nobody was brought up.` : q.coat ? `There is a new one on the rail: <b>${jacket(q.coat).name}</b>.` : q.raised ? `<b>${nameOf(q.raised)}</b> is ready. ${find(house, q.raised).from.map(nameOf).join(' and ')} brought them up.` : `Somebody knocked. <b>${nameOf(q.knock)}</b> needs a place.`);
 }
 
 // The pick. Rebuilt on every change so a spent slot disappears and the next
@@ -1190,15 +1196,28 @@ const nightsWord = p => (p.state === 'lost' ? `Lost on night ${p.on}${p.at ? `, 
 function look(id) {
   const p = find(house, id); if (!p) return; looking = id;
   const u = unitDefs().find(q => q.id === (p.id)), w = DATA.weapons.find(q => q.id === p.arm), fx = (t, cls) => `<li class="${cls}"><b>${t.name}</b> ${t.blurb.toLowerCase()}</li>`;
-  const hp = u.hp + p.nights * 2 + [p.gift, p.problem, ...p.scars].reduce((t, q) => t + (trait(q).effect.maxHp || 0), 0), move = u.move + [p.gift, p.problem, ...p.scars].reduce((t, q) => t + (trait(q).effect.move || 0), 0);
+  const marks = [p.gift, p.problem, ...p.scars, ...(worn[id] ? [worn[id]] : [])], hp = u.hp + p.nights * 2 + marks.reduce((t, q) => t + (trait(q).effect.maxHp || 0), 0), move = u.move + marks.reduce((t, q) => t + (trait(q).effect.move || 0), 0);
   $('personCard').className = p.state;
   $('personCard').innerHTML = `<div class="stand" style="background-image:url(${sheetOf(p)})"></div><h2>${nameOf(id)}</h2><p class="when">${nightsWord(p)}</p><p class="stats"><span>${hp} health</span><span>${move} tiles</span><span><img src="${armURL(p.arm)}" alt="">${w.name}</span></p><ul>${fx(trait(p.gift), 'good')}${fx(trait(p.problem), 'bad')}${p.scars.map(q => fx(trait(q), 'scar')).join('')}</ul><p class="skills">${(p.learned || u.abilities).map(a => DATA.abilities.find(q => q.id === a).name).join(' · ')}</p>${p.from ? `<p class="from">Brought up by ${p.from.map(nameOf).join(' and ')}</p>` : ''}`;
+  if (chosen.includes(id)) $('personCard').querySelector('ul').before(jacketButton(id, u));
   if (p.state !== 'lost') {
     const b = document.createElement('button'), can = canRaise(house, id, chosen), on = teaching.includes(id); b.type = 'button'; b.id = 'teachBtn'; b.className = 'chip'; b.disabled = !can; b.setAttribute('aria-pressed', String(on));
     b.textContent = (p.raised | 0) >= CAN_RAISE ? 'Has brought up two already' : !can ? 'Going out tonight' : on ? 'Teaching tonight' : 'Stay in and teach';
     bindActivation(b, () => { setTeach(id); $('teachBtn').focus({ preventScroll: true }); }); $('personCard').append(b);
   }
   for (const b of $('peopleList').querySelectorAll('.who')) b.classList.toggle('look', b.dataset.id === id);
+}
+// What they wear tonight: round the rail, one each.
+function setJacket(id) {
+  if (!chosen.includes(id)) return;
+  worn = nextFor(readWorn(worn, chosen, house.nights), id, house.nights); keep(WORN_KEY, worn); renderPeople(); look(id);
+}
+function jacketButton(id, u) {
+  const b = document.createElement('button'), j = jacket(worn[id]), kit = kitOf(id), arm = find(house, id).arm, skill = j && brings(j, kit, s => suitsArm(arm, s)), line = l => DATA.lines.find(q => q.id === l).name;
+  b.type = 'button'; b.id = 'jacketBtn'; b.className = 'chip'; if (j) b.style.setProperty('--coat', j.ink);
+  b.innerHTML = !j ? `<b>No jacket</b><span>${rail(house.nights).length} on the rail. One each, for a night.</span>`
+    : `<b>${j.name}</b><span>${skill ? `Brings <em>${DATA.abilities.find(q => q.id === skill).name}</em>. ` : j.gun && !suitsArm(arm, j.first[0]) ? 'Half of it needs a gun. ' : 'They know all it brings. '}Learns ${line(j.lines[0])} and ${line(j.lines[1])}.</span><span>${j.blurb.split('. ').map((t, i) => `<em class="${i ? 'cost' : ''}">${t}</em>`).join('. ')}</span>`;
+  bindActivation(b, () => { setJacket(id); $('jacketBtn').focus({ preventScroll: true }); }); return b;
 }
 function setTeach(id) {
   if (!canRaise(house, id, chosen)) return;
@@ -1217,11 +1236,11 @@ function renderRaising() {
   bindActivation(swap, () => { teaching.reverse(); renderPeople(); $('raiseSwap').focus({ preventScroll: true }); }); box.append(swap);
 }
 function renderPeople() {
-  const box = $('peopleList'), had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
+  worn = readWorn(worn, chosen, house.nights); const box = $('peopleList'), had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : null;
   const tile = p => {
     const b = document.createElement('button'), out = chosen.includes(p.id);
     b.type = 'button'; b.className = `chip who ${p.state}${out ? ' on' : ''}${teaching.includes(p.id) ? ' teach' : ''}`; b.dataset.id = p.id; if (p.state === 'home') b.setAttribute('aria-pressed', String(out)); else b.setAttribute('aria-disabled', 'true');
-    b.innerHTML = `<img class="face" src="${headFor(p)}" alt=""><b>${nameOf(p.id)}</b><span class="pips" aria-label="${nightsWord(p)}">${p.state === 'home' ? Array.from({ length: NIGHTS_IN_THEM }, (_, i) => `<i class="${i < p.nights ? 'gone' : ''}"></i>`).join('') : ''}${p.scars.map(() => '<u></u>').join('')}</span>`;
+    b.innerHTML = `<img class="face" src="${headFor(p)}" alt="">${worn[p.id] ? `<i class="coat" style="background:${jacket(worn[p.id]).ink}"></i>` : ''}<b>${nameOf(p.id)}</b><span class="pips" aria-label="${nightsWord(p)}">${p.state === 'home' ? Array.from({ length: NIGHTS_IN_THEM }, (_, i) => `<i class="${i < p.nights ? 'gone' : ''}"></i>`).join('') : ''}${p.scars.map(() => '<u></u>').join('')}</span>`;
     b.addEventListener('focus', () => look(p.id)); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') look(p.id); });
     bindActivation(b, () => { look(p.id); if (p.state === 'lost') return; if (p.state === 'old') { setTeach(p.id); box.querySelector(`[data-id="${p.id}"]`).focus({ preventScroll: true }); return; } chosen = chosen.includes(p.id) ? chosen.filter(q => q !== p.id) : [...chosen, p.id].slice(-START); renderPeople(); box.querySelector(`[data-id="${p.id}"]`).focus({ preventScroll: true }); });
     return b;
@@ -1336,7 +1355,7 @@ watchPad({
   press(i) {
     if (i === 1 && !menuEl.hidden) { showMenu(false); return; }
     if (!peopleEl.hidden && i === 1) { shutHouse(); return; }
-    if (!peopleEl.hidden && i === 2) { const id = (document.activeElement.dataset || {}).id; if (id) { look(id); setTeach(id); $('peopleList').querySelector(`[data-id="${id}"]`).focus({ preventScroll: true }); } return; }
+    if (!peopleEl.hidden && i === 2) { const id = (document.activeElement.dataset || {}).id; if (id) { look(id); if (chosen.includes(id)) setJacket(id); else setTeach(id); $('peopleList').querySelector(`[data-id="${id}"]`).focus({ preventScroll: true }); } return; }
     if (!peopleEl.hidden && i === 3) { $('peopleDone').click(); return; }
     if (i !== 0) return;
     const buttons = menuButtons(); if (!buttons.length) return;

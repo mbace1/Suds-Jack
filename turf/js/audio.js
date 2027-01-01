@@ -84,6 +84,7 @@ function noise({ dur = 0.14, gain = 0.2, freq = 900, q = 1.1, delay = 0, sweepTo
 // other sound, through the same master, so mute mutes it.
 const TUNES = {
   roofs: { bpm: 104, bass: [33, 0, 33, 36, 0, 33, 31, 0, 28, 0, 28, 31, 0, 28, 31, 32], lead: [69, 0, 0, 72, 0, 74, 0, 0, 76, 0, 74, 72, 0, 0, 67, 0], wave: 'sawtooth' },
+  'high-steel': { bpm: 112, bass: [31, 0, 0, 31, 34, 0, 36, 0, 29, 0, 0, 29, 31, 0, 34, 36], lead: [0, 67, 0, 70, 0, 0, 74, 72, 0, 70, 0, 67, 0, 65, 0, 0], wave: 'square' },
   train: { bpm: 126, bass: [28, 28, 40, 28, 28, 28, 38, 28, 31, 31, 43, 31, 33, 33, 45, 35], lead: [64, 0, 67, 0, 0, 71, 0, 69, 0, 67, 0, 0, 66, 0, 62, 0], wave: 'square' },
   sewer: { bpm: 92, bass: [26, 0, 0, 26, 0, 29, 0, 0, 26, 0, 0, 32, 31, 0, 29, 0], lead: [62, 0, 0, 0, 65, 0, 68, 0, 0, 0, 67, 0, 65, 0, 0, 0], wave: 'triangle' },
 };
@@ -198,6 +199,11 @@ export const audio = {
   train() {
     [311, 392].forEach(f0 => tone({ type: 'sawtooth', f0, f1: f0 * 0.94, dur: 0.5, gain: 0.06 }));
     [0, 0.13, 0.42, 0.55, 0.84].forEach(delay => noise({ dur: 0.1, gain: 0.2, freq: 240, sweepTo: 120, q: 1, delay }));
+  },
+  // The beam on the crane: chain running out, air moving, and steel.
+  beam() {
+    [0, 0.07, 0.14, 0.21, 0.28].forEach(delay => tone({ type: 'square', f0: 1400, f1: 900, dur: 0.03, gain: 0.03, delay }));
+    noise({ dur: 0.9, gain: 0.16, freq: 180, sweepTo: 620, q: 0.8 }); tone({ type: 'triangle', f0: 210, f1: 150, dur: 0.6, gain: 0.08, delay: 0.5 });
   },
   brake() { tone({ type: 'sawtooth', f0: 1900, f1: 900, dur: 0.75, gain: 0.05 }); noise({ dur: 0.7, gain: 0.13, freq: 3400, sweepTo: 1500, q: 3 }); },
   tape() { noise({ dur: 0.16, gain: 0.1, freq: 3000, sweepTo: 900, q: 0.5 }); tone({ type: 'square', f0: 70, f1: 46, dur: 0.14, gain: 0.13, delay: 0.05 }); },

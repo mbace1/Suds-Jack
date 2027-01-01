@@ -30,6 +30,7 @@ import { shovePath } from '../js/grid.js';
 import { settle } from '../js/signs.js';
 import { wreck, STAGES } from '../js/street.js';
 import { dressing, blockSrc, PLACES } from '../js/slab.js';
+import { stopsOf } from '../js/house.js';
 import { FINE, CELL_W, CELL_H, STAND, NAMES as BODY_NAMES, BODY_SHEETS, STAND_INS, castBodies, sheetSrc } from '../js/bodies.js';
 import { postureFor, nearestFoe, facingFor, createAnimator } from '../js/anim.js';
 import { createPlaylog, summarise, reportLines, reportText } from '../js/playlog.js';
@@ -2608,7 +2609,7 @@ for (const enc of ENCOUNTERS) playthrough(enc, 42);
 check('the old blocks open on The Yard, the night is New York, and every fight is in one of them', () => {
   const src = fs.readFileSync(path.join(ROOT, 'js/main.js'), 'utf8');
   const list = name => [...src.match(new RegExp(`const ${name} = \\[([^\\]]+)\\]`))[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
-  const order = list('OLD_BLOCKS'), tonight = list('NIGHT_RUN');
+  const order = list('OLD_BLOCKS'), tonight = [...new Set([...stopsOf(0), ...stopsOf(1)])];
   assert.deepEqual([...tonight].sort(), ENCOUNTERS.filter(e => e.rules === 'new-york').map(e => e.id).sort());
   assert.deepEqual([...order, ...tonight].sort(), ENCOUNTERS.map(e => e.id).sort(), 'every fight is in the run, once');
   assert.equal(order[0], 'the-yard');

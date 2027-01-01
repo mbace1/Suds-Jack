@@ -18,6 +18,40 @@
 > rule, again: **fetch and read the other lineage's log before writing a heading**,
 > and "the other lineage" includes the deployed tree.
 
+## v67 — jackets, and forty floors up
+
+**A new place: the top of a half-built skyscraper.** Two open holes with one
+girder across each, no rail on one side, and a steel beam on a crane that swings
+along the front row every second round. It is the second stop on a night, taking
+turns with the sewer.
+
+- **The beam says so first.** The bar counts it down, its row lights up the round
+  it is due, and what it would do to your people is in their numbers. It takes its
+  row and nobody else, three tiles along, and the row ends in the open air.
+- **Jackets.** One each, off the rail in the house, for one night. A jacket brings
+  one skill, decides which two lines they learn from, and is good for one thing and
+  bad for another. Three to start with, one more for every night, six in all. What
+  they learn is theirs; the jacket's own skill goes back on the rail.
+- On a pad, **square** on the house screen: a jacket for somebody going out, as
+  before teaching for somebody staying in.
+
+Mended on the way:
+
+- **The landing shown could be wrong** when the step to your spot picked up another
+  weapon: the board drew the push of the one you had been holding.
+- **Auto never used a skill in New York.** It weighs them against a plain blow now.
+  With that the bot wins the last train 92% of the time where it won 47%, so every
+  difficulty number for New York up to v66 was measured by somebody ignoring half
+  of their kit. The fights were not made harder here; v70 is the balance pass.
+- **The row of cards ran off both edges** of a phone or a tablet held sideways once
+  somebody had four skills.
+
+Measured (20 houses, 8 nights, fights won a night, first half / second half):
+nobody in a jacket 2.8 / 3.0, jackets handed out blindly 2.5 / 3.1. The first draft
+had only prices and read 1.7 / 2.2, a trap rather than a choice. Patched denim is
+still the weakest (2.3 / 2.2). High steel: the bot wins it about as often as the
+sewer. Not played on a real DualSense.
+
 ## v66 — bringing somebody up
 
 Two people who stay in for the night bring up a newcomer, who is ready when the

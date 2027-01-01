@@ -7,7 +7,10 @@
 //   ladders  [[x,y, x,y], ...]       the only way between floors a wall apart
 //   over     what going over is called
 //   water    { tiles:[rects], dx, dy, by }   carries whoever is in it, every round
-//   bridge   { first, every, above, dx, by, damage }  a low bridge, on a timetable
+//   bridge   { first, every, above, dx, by, damage }  a low bridge, on a timetable:
+//            whoever stands higher than `above`, or on `tiles` if it names them
+//            (the beam that swings through on a crane), and then `name` is what it is called.
+//            `run` [from, to, row, height, down by] is how its picture crosses the board.
 // Pure. combat.js applies what this works out; the board draws the same answer.
 import { key, inBounds, unitAt } from './grid.js?v=9';
 
@@ -29,7 +32,10 @@ export function buildFloor(encounter, hazards, defs) {
   for (const [a, b, c, d] of f.ladders || []) { ladders.add(`${key(a, b)}|${key(c, d)}`); ladders.add(`${key(c, d)}|${key(a, b)}`); }
   let water = null;
   if (f.water) { const tiles = new Set(); rects(f.water.tiles, (x, y) => tiles.add(key(x, y))); water = { ...f.water, tiles, under: new Set((f.water.under || []).map(([x, y]) => key(x, y))) }; }
-  return { z, ladders, water, bridge: f.bridge || null, ...(f.brake ? { brake: f.brake } : {}) };
+  let bridge = f.bridge || null;
+  if (bridge && bridge.tiles) { const on = new Set(); rects(bridge.tiles, (x, y) => on.add(key(x, y))); bridge = { ...bridge, on }; }
+  if (bridge) bridge = { run: [24, -8, 1, 1.7], ...bridge };
+  return { z, ladders, water, bridge, ...(f.brake ? { brake: f.brake } : {}) };
 }
 
 /** Rounds until the low bridge: 0 is the end of this one. Null when there is none. */
@@ -42,7 +48,9 @@ function dueIn(b, round) {
   if (!b) return null;
   return round <= b.first ? b.first - round : (b.every - (round - b.first) % b.every) % b.every;
 }
-export const upTop = (state, x, y) => { const b = state.floor && state.floor.bridge; return !!b && (state.floor.z.get(key(x, y)) || 0) > b.above; };
+export const upTop = (state, x, y) => { const b = state.floor && state.floor.bridge; return !!b && (b.on ? b.on.has(key(x, y)) : (state.floor.z.get(key(x, y)) || 0) > b.above); };
+/** Every tile it takes, for the board to mark. */
+export const sweptTiles = state => { const b = state.floor && state.floor.bridge; return !b ? [] : b.on ? [...b.on] : [...state.floor.z].filter(([, z]) => z > b.above).map(([k]) => k); };
 
 // Along (dx,dy) for `by` tiles from here, stopping short of anything solid.
 // Bridges over the water are passed under and never stopped on.
@@ -76,7 +84,7 @@ export function roundEnds(state) {
   };
   const standing = state.units.filter(u => u.hp > 0 && u.faction !== 'objective' && !u.rooted);
   if (F.water) take(standing.filter(u => F.water.tiles.has(key(u.x, u.y))), F.water, { why: 'water', name: 'The water', damage: 0 }, true);
-  if (F.bridge && bridgeDue(state) === 0) take(standing.filter(u => upTop(state, u.x, u.y)), F.bridge, { why: 'bridge', name: 'The low bridge', damage: F.bridge.damage }, false);
+  if (F.bridge && bridgeDue(state) === 0) take(standing.filter(u => upTop(state, u.x, u.y)), F.bridge, { why: 'bridge', name: F.bridge.name || 'The low bridge', damage: F.bridge.damage }, false);
   if (F.brake && brakeDue(state) === 0) take(standing.filter(u => u.defId !== F.brake.who), F.brake, { why: 'brake', name: 'The brake', damage: F.brake.damage || 0 }, false);
   return out;
 }

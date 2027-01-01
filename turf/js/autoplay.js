@@ -17,8 +17,8 @@
 // telegraph the player has to be able to read; this plans a turn to win it.
 // Sharing them would make one of the two worse.
 import { manhattan, hasLOS, coverSoftens, key, shovePath } from './grid.js?v=9';
-import { movableTiles, attackableTargets, moveUnit, orderAttack, attackFrom, firingOptions, endings, endUnitTurn, useAbility, reloadUnit } from './combat.js?v=27';
-import { floorCost } from './floor.js?v=1';
+import { movableTiles, attackableTargets, moveUnit, orderAttack, attackFrom, firingOptions, endings, endUnitTurn, useAbility, previewAbility, reloadUnit } from './combat.js?v=28';
+import { floorCost } from './floor.js?v=2';
 import { needsReload } from './ammo.js?v=3';
 import { abilitiesFor, canAfford, abilityTargets } from './abilities.js?v=7';
 
@@ -86,7 +86,7 @@ function objectiveMove(state, unit) {
 // One operator's whole turn: reposition if a better firing tile exists, then
 // spend the run on an ability if one is affordable and worth it, else swing.
 export function autoTurn(state, unit, abilityDefs) {
-  if (state.rules && state.rules.pass) { passTurn(state, unit); return; }
+  if (state.rules && state.rules.pass) { passTurn(state, unit, abilityDefs); return; }
   if (objectiveMove(state, unit)) {
     if (!state.result) {
       // A free swing on the way out — but ONLY at something already in range
@@ -305,6 +305,27 @@ export function bestBlow(state, unit) {
 }
 const placeCost = (state, unit, x, y) => hazardCost(state, x, y) + (state.floor ? floorCost(state, unit, x, y) : 0);
 
+/** The best skill they could use this turn (v67): where to run to first, and on whom.
+ *  Weighed on the same scale as bestBlow, so the two can be held side by side. */
+export function bestSkill(state, unit, defs) {
+  if (unit.actedAction || !defs) return null;
+  let best = null;
+  const foes = state.units.filter(f => f.faction === 'enemy' && f.hp > 0), here = { x: unit.x, y: unit.y, cost: 0 };
+  const tiles = (unit.actedMove ? [here] : [here, ...movableTiles(state, unit).values()]).map(t => ({ ...t, stand: exposure(state, t, foes) * 0.7 + placeCost(state, unit, t.x, t.y) * 1.2 + 0.05 * t.cost })).sort((a, b) => a.stand - b.stand || (key(a.x, a.y) < key(b.x, b.y) ? -1 : 1));
+  for (const ab of abilitiesFor(unit, defs)) {
+    if (!['single', 'adjacent-all'].includes(ab.shape) || (needsReload(unit) && unit.weapon.archetype === 'ranged')) continue;
+    const tried = new Map();
+    for (const t of tiles) {
+      const me = { ...unit, x: t.x, y: t.y, momentum: (unit.momentum || 0) + t.cost }; if (!canAfford(me, ab)) continue;
+      const s = { ...state, units: state.units.map(u => (u.uid === unit.uid ? me : u)) }, fresh = abilityTargets(s, me, ab).filter(q => (tried.get(q.uid || 'all') || 0) < 2); if (!fresh.length) continue;
+      for (const q of fresh) tried.set(q.uid || 'all', (tried.get(q.uid || 'all') || 0) + 1);
+      const said = previewAbility(s, unit.uid, ab);
+      const value = ids => ids.reduce((n, id) => { const f = said.get(id), v = state.units.find(u => u.uid === id); return f ? n + f.chance * Math.min(v.hp, f.damage * (f.shots || 1) + (f.extra || 0)) + (f.lethal ? 6 * f.chance : 0) : n; }, 0);
+      for (const q of fresh) { const worth = value(q.all || [q.uid]) - t.stand; if (!best || worth > best.worth + 1e-9) best = { type: 'ability', uid: unit.uid, id: ab.id, target: q, from: { x: t.x, y: t.y }, worth }; }
+    }
+  }
+  return best;
+}
 /** Somewhere better to be: nearer to somebody to hit, and not where the place will take them. */
 export function bestStep(state, unit) {
   const foes = state.units.filter(f => f.faction === 'enemy' && f.hp > 0); if (unit.actedMove || !foes.length) return null;
@@ -313,8 +334,15 @@ export function bestStep(state, unit) {
   for (const t of movableTiles(state, unit).values()) { const v = value(t); if (v > top) { top = v; best = t; } }
   return best && { type: 'move', uid: unit.uid, x: best.x, y: best.y };
 }
-export function passTurn(state, unit) {
-  const b = bestBlow(state, unit);
+export function passTurn(state, unit, defs) {
+  const k = bestSkill(state, unit, defs), b = bestBlow(state, unit);
+  if (k && k.worth > (b ? b.worth : 0)) {
+    if (k.from.x !== unit.x || k.from.y !== unit.y) moveUnit(state, unit.uid, k.from.x, k.from.y);
+    if (!state.result && unit.hp > 0 && useAbility(state, unit.uid, k.id, k.target, defs).ok) { if (!state.result && unit.hp > 0) endUnitTurn(state, unit.uid); return; }
+    if (state.result || unit.hp <= 0) return;
+    const plain = bestBlow(state, unit); if (plain) attackFrom(state, unit.uid, plain.targetUid, plain.from, plain.pass);
+    if (!state.result && unit.hp > 0) endUnitTurn(state, unit.uid); return;
+  }
   if (b) { attackFrom(state, unit.uid, b.targetUid, b.from, b.pass); if (state.result || unit.hp <= 0) return; }
   const m = bestStep(state, unit); if (m) moveUnit(state, unit.uid, m.x, m.y);
   if (state.result || unit.hp <= 0) return;

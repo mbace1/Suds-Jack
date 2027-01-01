@@ -23,6 +23,7 @@ export function dressing(id, cols, rows) {
 // its own, `loop` tiles long.
 export const PLACES = {
   roofs: { w: 640, h: 400, ox: 288, oy: 159.5 },
+  'high-steel': { w: 640, h: 400, ox: 256, oy: 159.5, gate: 'high-steel-beam' },
   sewer: { w: 640, h: 400, ox: 288, oy: 159.5 },
   train: { w: 640, h: 400, ox: 192, oy: 159.5, back: 'train-back', loop: 12, gate: 'train-gate' },
 };

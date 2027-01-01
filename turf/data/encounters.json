@@ -1377,6 +1377,213 @@
       ]
     },
     {
+      "id": "high-steel",
+      "name": "Forty floors up, half built",
+      "rules": "new-york",
+      "grid": {
+        "cols": 12,
+        "rows": 10
+      },
+      "picture": "high-steel",
+      "playerSpawns": [
+        {
+          "unit": "reed",
+          "x": 2,
+          "y": 6
+        },
+        {
+          "unit": "vex",
+          "x": 4,
+          "y": 7
+        },
+        {
+          "unit": "knuckle",
+          "x": 1,
+          "y": 4
+        }
+      ],
+      "enemySpawns": [
+        {
+          "enemy": "grunt_beard",
+          "x": 6,
+          "y": 8,
+          "hp": 13,
+          "weapon": "crowbar"
+        },
+        {
+          "enemy": "grunt_alfie",
+          "x": 2,
+          "y": 3,
+          "hp": 10,
+          "weapon": "bat"
+        },
+        {
+          "enemy": "grunt_spike",
+          "x": 6,
+          "y": 5,
+          "hp": 9,
+          "weapon": "chain"
+        },
+        {
+          "enemy": "grunt_track",
+          "x": 1,
+          "y": 1,
+          "hp": 6,
+          "weapon": "handgun"
+        },
+        {
+          "enemy": "grunt_duffy",
+          "x": 9,
+          "y": 4,
+          "hp": 12,
+          "weapon": "pipe"
+        },
+        {
+          "enemy": "grunt_smoke",
+          "x": 9,
+          "y": 8,
+          "hp": 7,
+          "weapon": "machete"
+        }
+      ],
+      "cover": {
+        "full": [
+          [
+            10,
+            1
+          ],
+          [
+            11,
+            1
+          ]
+        ],
+        "partial": [
+          [
+            2,
+            8
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            10,
+            3
+          ]
+        ],
+        "art": {
+          "10,1": "cylinders",
+          "11,1": "cabinet",
+          "2,8": "blocks",
+          "6,2": "crate",
+          "0,4": "trolley",
+          "10,3": "sandbags"
+        }
+      },
+      "floor": {
+        "levels": [
+          [
+            0,
+            0,
+            2,
+            1,
+            0.45
+          ]
+        ],
+        "gaps": [
+          [
+            3,
+            2,
+            3,
+            4
+          ],
+          [
+            5,
+            2,
+            5,
+            4
+          ],
+          [
+            7,
+            5,
+            9,
+            5
+          ],
+          [
+            7,
+            7,
+            9,
+            7
+          ],
+          [
+            11,
+            4,
+            11,
+            9
+          ]
+        ],
+        "edges": "",
+        "over": "Forty floors",
+        "bridge": {
+          "name": "The beam",
+          "first": 2,
+          "every": 2,
+          "tiles": [
+            [
+              4,
+              8,
+              10,
+              8
+            ]
+          ],
+          "run": [
+            -4,
+            16,
+            8,
+            2.6,
+            3.6
+          ],
+          "dx": 1,
+          "dy": 0,
+          "by": 3,
+          "damage": 3
+        }
+      },
+      "reinforcements": [
+        {
+          "round": 3,
+          "enemy": "grunt_milo",
+          "x": 8,
+          "y": 0,
+          "hp": 8
+        },
+        {
+          "round": 4,
+          "enemy": "grunt_sable",
+          "x": 5,
+          "y": 0,
+          "hp": 6,
+          "weapon": "uzi"
+        }
+      ],
+      "lying": [
+        [
+          8,
+          6,
+          "rail-hammer"
+        ],
+        [
+          5,
+          9,
+          "throwing-knives"
+        ]
+      ]
+    },
+    {
       "id": "last-train",
       "name": "The last train",
       "rules": "new-york",

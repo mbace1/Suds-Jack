@@ -1140,6 +1140,8 @@ what a place does when a round turns (water, low bridge, brake, moving cover). O
 (dodge, counter, aimed hits) are quoted before a blow, never hidden. `js/people.js` is the
 crew: gift, problem, scars, keepsakes. **Sight is cached per `fullCover` Set**: replace the
 Set when cover moves, never edit it. Run `python3 tools/tokens.py` before a commit.
+**Jackets (v67)** are `js/jackets.js`: `unit.lent` is the jacket's own skill, so save `ownSkills(u)`, never `u.abilities`. `floor.bridge` with
+`tiles` is the crane's beam. The NY bot used no skills before v67, so older win rates are not comparable.
 **Every mark on the board comes from `js/signs.js` (v62)**: blue yours, gold your blow, red theirs, white the place,
 green the way out; solid shapes, never a dash (a gate checks). Labels go through `settle`, so they never overlap.
 Mood only: no characters or names from anybody's cartoon, film or game.

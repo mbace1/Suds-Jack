@@ -345,6 +345,7 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
   }
 
   function addFx(kind, gx, gy, dir, at, dur, n = 0, more = null) { fx.push({ kind, gx, gy, dir, startedAt: at, dur, n, ...more }); start(); }
+  function placeStarts() { let from = now(); for (const v of busy.values()) from = Math.max(from, v); return { at: from + 120 }; }
   function ghost(k, at, was) { if (!ghosts.has(k)) ghosts.set(k, []); ghosts.get(k).push({ at, was }); }
   function sound(entry, name, at) { if (onSound) cue(at, () => { try { onSound(entry, name); } catch { /* never fatal */ } }); }
 
@@ -397,11 +398,14 @@ export function createAnimator({ onFrame, onEvent = null, onSound = null, bodyOf
         busy.set(e.uid, contact + SETTLE.attacker); busy.set(e.targetUid, contact + (e.killed ? SETTLE.fallen : SETTLE.target)); last = { contact, crash: contact + 45 };
       } else if (e.type === 'disarm') {
         addFx('word', e.x, e.y, 1, (last ? last.contact : now()) + 60, 800, 0, { text: 'DROPPED IT', ink: '#9dffb0' });
+      } else if (e.type === 'sweep') {
+        // The low bridge, or the beam on the crane: it crosses, with or without anybody to hit.
+        place = placeStarts(); const b = state.floor.bridge; addFx('gate', 0, 0, 1, place.at, 1000, 0, { run: b.run }); busy.set('place', place.at + 1000); sound(e, b.on ? 'beam' : 'train', place.at);
       } else if (e.type === 'carried') {
         // The place takes everybody at once: one bridge, one pull of the water.
         const u = state.units.find(x => x.uid === e.uid); if (!u) continue;
-        if (!place) { let from = now(); for (const v of busy.values()) from = Math.max(from, v); place = { why: e.why, at: from + 120 }; if (e.why === 'bridge') { addFx('gate', 0, 0, 1, place.at, 1000); sound(e, 'train', place.at); } else sound(e, e.why === 'brake' ? 'brake' : 'water', place.at); }
-        const at = e.why === 'bridge' ? place.at + (24 - e.from.x) / 32 * 1000 : place.at, dur = e.why === 'bridge' ? 260 : 620;
+        if (!place) { place = placeStarts(); sound(e, e.why === 'brake' ? 'brake' : 'water', place.at); }
+        const run = e.why === 'bridge' && state.floor.bridge.run, at = run ? place.at + (e.from.x - run[0]) / (run[1] - run[0]) * 1000 : place.at, dur = e.why === 'bridge' ? 260 : 620;
         glide(e.uid, [e.from, { x: e.x, y: e.y }], at, dur, e.why === 'bridge' ? 10 : 0); lastPos.set(e.uid, { x: e.x, y: e.y });
         if (e.damage) { hurt(u, e.damage, at); cue(at, () => { flashes.set(u.uid, { startedAt: at, dur: FLASH_MS }); schedule(u, e.killed ? 'death' : 'hit', null, at); floats.push({ gx: e.from.x, gy: e.from.y, text: String(e.damage), kind: e.killed ? 'kill' : 'dmg', startedAt: at, dur: FLOAT_MS }); jolt(TIERS[2], { x: e.from.x, y: e.from.y }); }); }
         busy.set(e.uid, at + dur);

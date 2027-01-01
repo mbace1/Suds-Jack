@@ -6,11 +6,14 @@
 //
 // Pure: no DOM, no clock, no storage. main.js keeps the JSON; every draw is a
 // `pick` handed in, so a house can be played ten nights deep in bare node.
-import { PEOPLE, START, TRAITS, SCARS, person } from './people.js?v=2';
+import { PEOPLE, START, TRAITS, SCARS, person } from './people.js?v=3';
 
 export const NIGHTS_IN_THEM = 3;
 export const CAN_RAISE = 2; // how many anybody brings up, ever
 const GIFTS = [...new Set(PEOPLE.map(p => p.gift))], PROBLEMS = [...new Set(PEOPLE.map(p => p.problem))];
+// Where a night goes (v67): the second stop is high up one night and deep down the next.
+export const SECOND_STOPS = ['high-steel', 'sewer'];
+export const stopsOf = nights => ['rooftops', SECOND_STOPS[nights % SECOND_STOPS.length], 'last-train', 'end-of-the-line'];
 // Street names: nobody's in particular.
 export const NAMES = ['Dime', 'Stoop', 'Juke', 'Socket', 'Pepper', 'Ferry', 'Latch', 'Quarter', 'Echo', 'Tin', 'Sparrow', 'Cricket', 'Lucky', 'Biscuit', 'Static', 'Nickel', 'Marble', 'Hydrant', 'Patch', 'Velcro', 'Domino', 'Radio', 'Payphone', 'Mustard', 'Token', 'Pigeon', 'Cable', 'Hopscotch', 'Rust', 'Half', 'Sunday', 'Button', 'Cinder', 'Gravy', 'Lefty', 'Motor', 'Penny', 'Wick', 'Shoes', 'Ditto'];
 // What a stranger turns up holding.

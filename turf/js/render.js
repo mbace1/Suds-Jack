@@ -6,13 +6,13 @@
 import { PAL } from './palette.js?v=14';
 import { key } from './grid.js?v=9';
 import { magOf, roundsLeft } from './ammo.js?v=3';
-import { incomingArrivals, incomingThreats } from './combat.js?v=27';
+import { incomingArrivals, incomingThreats } from './combat.js?v=28';
 import { drawStandee, footprint } from './standee.js?v=3';
 import { mstCut } from './mstcut.js?v=3';
 import { CELL_W, CELL_H, FOOT_X, FOOT_Y, STAND, FINE, sheetSrc } from './bodies.js?v=5';
 import { wreck, pop, tileSeed, SPILL, drawFlames, drawScorch, drawStairs, drawRail, drawGlass, dice } from './street.js?v=3';
 import { MST_ART, MST_PROPS } from './mstart.js?v=1';
-import { blockSrc, dressing, WALL, DEPTH, RIM_BACK, RIM_FRONT, PLACES, RISE } from './slab.js?v=3';
+import { blockSrc, dressing, WALL, DEPTH, RIM_BACK, RIM_FRONT, PLACES, RISE } from './slab.js?v=4';
 
 export const TILE_W = 32, TILE_H = 16, UNIT_H = 18;
 // The real on-board sprite height (drawUnitSprite) — taller than the old
@@ -1088,7 +1088,7 @@ export let SUPERSAMPLE = fine() ? 8 : 6;
 const BLOCK_SS = SUPERSAMPLE;
 export const sampleFor = layout => (SUPERSAMPLE = layout.place ? (fine() ? 5 : 4) : BLOCK_SS);
 
-import { bridgeDue } from './floor.js?v=1';
+import { bridgeDue, sweptTiles } from './floor.js?v=2';
 import { drawArm } from './arms.js?v=2';
 import { walkPath } from './stage.js?v=2';
 import { SIGN, setHeft, hush, region, tile, brackets, ring, ribbon, strike, coin, label, drawLabels } from './signs.js?v=2';
@@ -1269,7 +1269,7 @@ function drawPlace(g, layout, state) {
     const a = toScreen(layout, x - 0.3 * F.water.dx, y - 0.3 * F.water.dy), b = toScreen(layout, x + 0.3 * F.water.dx, y + 0.3 * F.water.dy);
     c.globalAlpha = 0.75; strike(c, a, b, SIGN.place, 0, 3); c.globalAlpha = 1;
   }
-  if (bridgeDue(state) === 0) for (const [k, z] of F.z) if (z > F.bridge.above) { const [x, y] = k.split(',').map(Number); tile(c, toScreen(layout, x, y), SIGN.place, { danger: true, full: 0.3 }); }
+  if (bridgeDue(state) === 0) for (const k of sweptTiles(state)) { const [x, y] = k.split(',').map(Number); tile(c, toScreen(layout, x, y), SIGN.place, { danger: true, full: 0.3 }); }
   for (const m of state.movers || []) {
     const n = m.path[(m.i + 1) % m.path.length], o = m.path[m.i % m.path.length], p = toScreen(layout, n[0], n[1]);
     tile(c, p, SIGN.place, { full: 0.3 }); strike(c, toScreen(layout, o[0], o[1]), p, SIGN.place, 1, 5);
@@ -1329,7 +1329,7 @@ function drawEffect(g, layout, f, state) {
   }
   if (f.kind === 'gate') {
     const img = getImage(blockSrc(layout.place.gate)); if (!img) return;
-    const p = toScreen({ ...layout, z: null }, 24 - f.k * 32, 1); c.drawImage(img, p.x - 100, p.y - 1.7 * RISE - 100, 200, 200); return;
+    const [a, b, row, low, from] = f.run, x = a + f.k * (b - a), up = low + (from == null ? 0 : Math.max(0, from - x) * 0.6), p = toScreen({ ...layout, z: null }, x, row); c.drawImage(img, p.x - 100, p.y - up * RISE - 100, 200, 200); return;
   }
   if (f.kind === 'word') {
     const s = f.k < 0.18 ? 0.5 + f.k / 0.18 * 0.7 : 1.2 - Math.min(1, (f.k - 0.18) / 0.2) * 0.2;
