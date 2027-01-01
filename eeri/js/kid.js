@@ -9,14 +9,14 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=142';
+import { PAL } from './palette.js?v=144';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=142';
-import { muddy } from './mud.js?v=142';
-import { Face } from './face.js?v=142';
-import { Wear } from './costumes.js?v=142';
-import { Actor } from './acting.js?v=142';
+import { outlineShell, rimLight } from './craft.js?v=144';
+import { muddy } from './mud.js?v=144';
+import { Face } from './face.js?v=144';
+import { Wear } from './costumes.js?v=144';
+import { Actor } from './acting.js?v=144';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -559,7 +559,7 @@ export class Player {
         // …and so does standing on it a moment, wondering what it is for
         || (this.still = Math.abs(this.vx) < 0.5 ? (this.still || 0) + dt : 0) > 0.6)) {
         this.still = 0;
-        this.vy = TARP_V;
+        this.vy = this.level.springV(this.x) || TARP_V;
         this.cutJump = false;         // …and this one
         this.justBounced = true;
         this.kid?.actor?.flung();
