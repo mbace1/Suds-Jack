@@ -1,10 +1,10 @@
 // THE RACE. No DOM, no three.js, no clock: 60 fixed steps a second, one seed.
 // Same seed + same inputs = the same race, which is what replays, ghosts and
 // test/sim.mjs all stand on. Anything only for the eye goes out as an event.
-import { rng, rand } from './rng.js?v=6';
-import { MACHINES, DRIVERS, CLASSES, ITEMS, ITEM_IDS, PAINTS } from './data.js?v=6';
-import { F, height, project, progress, waveY, lean, stompY } from './track.js?v=6';
-import { think } from './ai.js?v=6';
+import { rng, rand } from './rng.js?v=7';
+import { MACHINES, DRIVERS, CLASSES, ITEMS, ITEM_IDS, PAINTS } from './data.js?v=7';
+import { F, height, project, progress, waveY, lean, stompY } from './track.js?v=7';
+import { think } from './ai.js?v=7';
 
 export const DT = 1 / 60;
 export const TUNE = {

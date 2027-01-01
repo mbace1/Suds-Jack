@@ -1,8 +1,8 @@
 // Light copies of Eeri's models and paintings for the race. Run by hand:
 //   npm i @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions meshoptimizer sharp
 //   NODE_PATH=<that>/node_modules node tools/build-assets.mjs [model ...]
-// The twelve machines are made by build-machines.py. Ade and the v3 robots live
-// on the deployed site only: put those files in a folder and name it in EERI3D.
+// The twelve machines are made by build-machines.py. Ade lives
+// on the deployed site only: put the file in a folder and name that in EERI3D.
 // Reads ../eeri/assets, writes ./assets. It never writes to eeri/.
 //
 // 24 karts are on screen at once, so a 30k-triangle, 1024px machine becomes
@@ -27,8 +27,7 @@ await MeshoptSimplifier.ready;
 const MODELS = {
   vacbot: ['vacbot_v2', 3500, 256],
   eeri: ['eeri_v5', 7000, 512, ['sit']],
-  ade: ['ade_v1', 9000, 512, []], boltbot: ['boltbot_v3', 6000, 512, []],
-  hopper: ['hopper_v3', 6000, 512, []], bucket: ['bucket_v3', 6000, 512, []],
+  ade: ['ade_v1', 9000, 512, []],
   cabledrum: ['cabledrum_v1', 2500, 256], gascart: ['gascart_v1', 2500, 256],
   jackhammer: ['jackhammer_v1', 2500, 256], goldbolt: ['token_bolt_v1', 1200, 256],
   toolbox: ['token_toolbox_v1', 1500, 256], flagbig: ['flag_big_v1', 3500, 512],

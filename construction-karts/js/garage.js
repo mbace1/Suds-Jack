@@ -1,12 +1,12 @@
 // The workshop bench: where you choose, and where the podium stands. Also the
 // booth where every machine, driver and item has its picture taken.
-import { THREE, U, M as MAT, paper, Batch, S, xf } from './gfx.js?v=6';
-import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=6';
-import { newKart } from './sim.js?v=6';
-import { MACHINES, DRIVERS } from './data.js?v=6';
-import { itemMesh } from './things.js?v=6';
-import { ITEM_IDS } from './data.js?v=6';
-import { Fx, P } from './fx.js?v=6';
+import { THREE, U, M as MAT, paper, Batch, S, xf } from './gfx.js?v=7';
+import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=7';
+import { newKart } from './sim.js?v=7';
+import { MACHINES, DRIVERS } from './data.js?v=7';
+import { itemMesh } from './things.js?v=7';
+import { ITEM_IDS } from './data.js?v=7';
+import { Fx, P } from './fx.js?v=7';
 
 let env = null;
 export function studioEnv(r) {
@@ -22,7 +22,7 @@ export function photos(r) {
   const out = { item: {}, machine: {}, driver: {} };
   for (const id of ITEM_IDS) { const m = itemMesh(id); m.rotation.y = id === 'bolts' || id === 'roller' ? -0.9 : id === 'truck' ? -0.8 : id === 'power' ? -0.3 : -0.55; out.item[id] = snap(m, 0.36, id === 'truck' ? 1.12 : 1); }
   for (const q of MACHINES) { const L = LIB.machine[q.id], m = new THREE.Mesh(L.far, kartMaterial(L.map, paintHex('yellow'), { red: q.id === 'dumptruck' })); m.scale.setScalar(L.k); m.rotation.y = -0.72; out.machine[q.id] = snap(m, 0.3, 1.1); }
-  for (const q of DRIVERS) { const D = LIB.driver[q.id], m = new THREE.Mesh(D.cheer, kartMaterial(D.map, D.tint, { crew: true })); m.rotation.y = -1.2; out.driver[q.id] = snap(m, 0.12, 1.06); }
+  for (const q of DRIVERS) { const D = LIB.driver[q.id], m = new THREE.Mesh(D.cheer, kartMaterial(D.map, null)); m.rotation.y = -1.2; out.driver[q.id] = snap(m, 0.12, 1.06); }
   r.setRenderTarget(null); r.setClearColor(col, al); rt.dispose(); U.uLampK.value = lk; return out;
 }
 

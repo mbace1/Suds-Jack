@@ -1,5 +1,15 @@
 # Construction Karts — versions
 
+## v7 — 2027-01-01
+
+**The right box-heads.**
+
+- The riders are Eeri, Ade and the six cardboard robots who hide in Eeri's levels:
+  Pip, Sunny, Plum, Puddle, Pea and Oat. Box head, big eyes, a hard hat or a
+  bobble on a wire, drawn by the same measures as in Eeri (`js/boxhead.js`).
+- Hopper, Bolt, Bucket and the three recoloured Hoppers are gone, from the seats,
+  the crowd and the statues. They were robots Eeri's own game had already retired.
+
 ## v6 — 2027-01-01
 
 **Machines that hold together, and Ade.**

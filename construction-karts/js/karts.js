@@ -1,11 +1,12 @@
 // The machines and who sits in them. A machine near the camera is a tree of
 // parts (wheels turn, booms sway); far away it is the same thing as one mesh.
-import { THREE, U, LAMP_GLSL } from './gfx.js?v=6';
-import { GLTFLoader } from '../vendor/GLTFLoader.js?v=6';
-import { MACHINES, DRIVERS, PAINTS } from './data.js?v=6';
-import { waveY, F, lean } from './track.js?v=6';
+import { THREE, U, LAMP_GLSL } from './gfx.js?v=7';
+import { GLTFLoader } from '../vendor/GLTFLoader.js?v=7';
+import { boxhead } from './boxhead.js?v=7';
+import { MACHINES, DRIVERS, PAINTS } from './data.js?v=7';
+import { waveY, F, lean } from './track.js?v=7';
 
-const url = (f) => new URL(`../assets/3d/${f}.glb?v=2`, import.meta.url).href;
+const url = (f) => new URL(`../assets/3d/${f}.glb?v=3`, import.meta.url).href;
 export const LIB = { machine: {}, driver: {}, prop: {} };
 const PROPS = ['goldbolt', 'toolbox', 'vacbot', 'cabledrum', 'gascart', 'jackhammer', 'flagbig'];
 
@@ -29,27 +30,10 @@ function creased(src) {
   for (let i = 0; i < n; i++) { const t = i - i % 3, lt = Math.hypot(f[t], f[t + 1], f[t + 2]) || 1; let x = 0, y = 0, z = 0; for (const q of at.get(keys[i])) { const l = Math.hypot(f[q], f[q + 1], f[q + 2]) || 1; if ((f[q] * f[t] + f[q + 1] * f[t + 1] + f[q + 2] * f[t + 2]) / l / lt > 0.64) { x += f[q]; y += f[q + 1]; z += f[q + 2]; } } const l = Math.hypot(x, y, z) || 1; N[i * 3] = x / l; N[i * 3 + 1] = y / l; N[i * 3 + 2] = z / l; }
   g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); return g;
 }
-// The robots are hard toys and their soft skinning stretches like gum, so they are
-// posed the way a toy is: stiff arms and legs, each turned about its own joint.
-// coat hem, sleeve, how the sleeve line leans out, top of the sleeve; of its height
-const TOY = { hopper: [0.25, 0.165, 0, 0.537], boltbot: [0.255, 0.165, 0, 0.585], bucket: [0.265, 0.178, 0.26, 0.6] };
-function toy(root, [hem, sleeve, out, top]) {
-  root.updateMatrixWorld(true); root.traverse((o) => o.isSkinnedMesh && o.skeleton.update()); const b = bake(root), P = b.g.attributes.position, rest = P.array.slice(), D = { map: b.map }; let lo = 1e9, hi = -1e9; for (let i = 1; i < rest.length; i += 3) { lo = Math.min(lo, rest[i]); hi = Math.max(hi, rest[i]); } const H = hi - lo, v = new THREE.Vector3(), q = new THREE.Quaternion(), w = new THREE.Vector3(), at = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
-  for (const pose of ['sit', 'cheer']) {
-    for (let i = 0; i < P.count; i++) {
-      v.fromArray(rest, i * 3); const y = (v.y - lo) / H, side = Math.sign(v.z) || 1, z = Math.abs(v.z) / H, line = sleeve + out * Math.max(0, y - 0.44); let k = 0;
-      if (y < hem) { at.set(-0.03 * H, lo + (hem + 0.05) * H, side * 0.08 * H); q.setFromAxisAngle(Z, 1.35); k = 1; }
-      else if (y < top && z > line) { at.set(0, lo + 0.5 * H, side * (line - 0.01) * H); w.set(...(pose === 'sit' ? [0.9, -0.12, 0.2 * side] : [0.12, 1, 0.5 * side])).normalize(); q.setFromUnitVectors(new THREE.Vector3(0, 0, side), w); k = Math.min(1, (z - line) / 0.02); }
-      if (k) { w.copy(v).sub(at).applyQuaternion(q).add(at); v.lerp(w, k); } P.setXYZ(i, v.x, v.y, v.z);
-    }
-    const g = creased(b.g), f = 1 / ((1 - hem) * H); g.translate(0, -lo - hem * H, 0); g.scale(f, f, f); D[pose] = g;
-  }
-  return D;
-}
 export async function loadKarts(onStep = () => {}) {
   const L = new GLTFLoader(); L.register((p) => { p.textureLoader = new THREE.TextureLoader(p.options.manager); return { name: 'img' }; }); // an <img>, not fetch(blob:): some hosts forbid that
   const get = async (f) => { const g = await L.loadAsync(url(f)); onStep(); return g; };
-  const [ms, ds, ps] = await Promise.all([Promise.all(MACHINES.map((m) => get(m.id))), Promise.all(DRIVERS.map((d) => d.as ? null : get(d.id))), Promise.all(PROPS.map(get))]);
+  const [ms, ds, ps] = await Promise.all([Promise.all(MACHINES.map((m) => get(m.id))), Promise.all(DRIVERS.map((d) => d.box ? null : get(d.id))), Promise.all(PROPS.map(get))]);
   MACHINES.forEach((m, i) => {
     const s = ms[i].scene, root = new THREE.Group(); root.add(s); if (m.flip) s.rotation.y = Math.PI; s.updateMatrixWorld(true); const far = bake(root);
     const b = new THREE.Box3().setFromObject(s, true), k = m.len / Math.min(b.max.x - b.min.x, 3.6), hold = new THREE.Group(); hold.add(s); s.position.set(0, -b.min.y, 0);
@@ -64,11 +48,11 @@ export async function loadKarts(onStep = () => {}) {
   { const B = [], rest = {}, was = {}; eeri.scene.traverse((o) => { if (o.isBone) B.push(o); }); eeri.scene.updateMatrixWorld(true); for (const b of B) { was[b.name] = b.quaternion.clone(); rest[b.name] = wq(b); } const mx = new THREE.AnimationMixer(eeri.scene); mx.clipAction(clip).play(); mx.setTime(clip.duration * 0.5);
     const posed = B.map((b) => b.quaternion.clone()); for (const b of B) if (!LIMB.test(b.name)) b.quaternion.copy(was[b.name]); eeri.scene.updateMatrixWorld(true); for (const b of B) if (LIMB.test(b.name)) turn[b.name] = wq(b).multiply(rest[b.name].invert()); B.forEach((b, i) => b.quaternion.copy(posed[i])); }
   DRIVERS.forEach((d, i) => {
-    if (d.as) { LIB.driver[d.id] = { ...LIB.driver[d.as], tint: d.tint }; return; }
+    if (d.box) { LIB.driver[d.id] = boxhead(d.box, d.hat); return; }
     const s = ds[i].scene, out = {}, root = new THREE.Group(), bones = {}; let mesh;
     s.traverse((o) => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) mesh = o; });
-    if (i && !TOY[d.id]) { s.updateMatrixWorld(true); const rest = {}; for (const n in bones) rest[n] = wq(bones[n]); s.traverse((b) => { if (b.isBone && turn[b.name]) { b.parent.updateWorldMatrix(true, false); b.quaternion.copy(wq(b.parent).invert().multiply(turn[b.name].clone().multiply(rest[b.name]))); } }); }
-    root.add(s); s.rotation.y = Math.PI / 2; if (TOY[d.id]) { LIB.driver[d.id] = toy(root, TOY[d.id]); return; }
+    if (i) { s.updateMatrixWorld(true); const rest = {}; for (const n in bones) rest[n] = wq(bones[n]); s.traverse((b) => { if (b.isBone && turn[b.name]) { b.parent.updateWorldMatrix(true, false); b.quaternion.copy(wq(b.parent).invert().multiply(turn[b.name].clone().multiply(rest[b.name]))); } }); }
+    root.add(s); s.rotation.y = Math.PI / 2;
     const sit = {}; for (const n in bones) sit[n] = bones[n].quaternion.clone();
     for (const p of ['sit', 'cheer']) {
       for (const n in bones) bones[n].quaternion.copy(sit[n]);
@@ -85,14 +69,14 @@ export async function loadKarts(onStep = () => {}) {
 export const paintHex = (id) => (PAINTS.find((p) => p.id === id) ?? PAINTS[0]).hex;
 // yellow on a machine becomes the owner's colour; everything else stays painted
 export function kartMaterial(map, paint, o = {}) {
-  const m = new THREE.MeshStandardMaterial({ map, roughness: o.rough ?? 0.4, metalness: 0.04, envMapIntensity: 1.25 }), u = { uPaint: { value: new THREE.Color(paint ?? '#ffc21f') }, uOn: { value: paint ? (o.red ? 2 : o.crew ? 3 : 1) : 0 }, uGlow: { value: new THREE.Vector4(0, 0, 0, 0) }, uRain: { value: 0 } };
+  const m = new THREE.MeshStandardMaterial({ map, roughness: o.rough ?? 0.4, metalness: 0.04, envMapIntensity: 1.25 }), u = { uPaint: { value: new THREE.Color(paint ?? '#ffc21f') }, uOn: { value: paint ? (o.red ? 2 : 1) : 0 }, uGlow: { value: new THREE.Vector4(0, 0, 0, 0) }, uRain: { value: 0 } };
   m.userData.u = u;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u, { tLamp: U.tLamp, uLampRect: U.uLampRect, uLampK: U.uLampK, uTime: U.uTime });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW2;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 w4=vec4(transformed,1.);\n#ifdef USE_INSTANCING\n w4=instanceMatrix*w4;\n#endif\n vW2=(modelMatrix*w4).xyz; }');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW2; uniform vec3 uPaint; uniform float uOn,uRain,uTime; uniform vec4 uGlow; ${LAMP_GLSL}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-      { vec3 c=diffuseColor.rgb; float mx=max(c.r,.001); float g=c.g/mx; float y=smoothstep(.45,.7,1.-c.b/mx)*smoothstep(.2,.34,g)*(1.-smoothstep(.92,1.02,g))*smoothstep(.05,.16,mx)*min(uOn,1.); if(uOn>1.5) y=smoothstep(.5,.75,1.-c.b/mx)*(1.-smoothstep(.12,.25,g))*smoothstep(.05,.16,mx); float l=clamp(c.r*1.12,0.,1.25); vec3 p=uPaint*l; if(uOn>2.5){ y=smoothstep(.2,.36,1.-c.b/mx)*smoothstep(.05,.16,mx); p=mix(uPaint,mix(uPaint,vec3(1.),.45),smoothstep(.5,.66,g))*l; } p=mix(p,p+vec3(.05),.5*l); diffuseColor.rgb=mix(c,p,y); }`)
+      { vec3 c=diffuseColor.rgb; float mx=max(c.r,.001); float g=c.g/mx; float y=smoothstep(.45,.7,1.-c.b/mx)*smoothstep(.2,.34,g)*(1.-smoothstep(.92,1.02,g))*smoothstep(.05,.16,mx)*min(uOn,1.); if(uOn>1.5) y=smoothstep(.5,.75,1.-c.b/mx)*(1.-smoothstep(.12,.25,g))*smoothstep(.05,.16,mx); float l=clamp(c.r*1.12,0.,1.25); vec3 p=uPaint*l; p=mix(p,p+vec3(.05),.5*l); diffuseColor.rgb=mix(c,p,y); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { vec3 v=normalize(vViewPosition); float rim=pow(1.-clamp(dot(normal,v),0.,1.),3.); totalEmissiveRadiance+=diffuseColor.rgb*min(lampAt(vW2),vec3(1.4))*.34+rim*(.10+uLampK*.16)*vec3(.8,.9,1.);
         totalEmissiveRadiance+=uGlow.rgb*uGlow.a*(.25+rim); if(uRain>0.){ vec3 h=.5+.5*cos(6.283*(uTime*1.4+vW2.y*.35+vec3(0.,.33,.67))); totalEmissiveRadiance+=h*uRain*(.28+rim*1.4); } }`);
@@ -108,7 +92,7 @@ export class KartView {
   constructor(who, o = {}) {
     const m = MACHINES.find((q) => q.id === who.machine), lib = LIB.machine[m.id], D = LIB.driver[who.driver]; this.m = m; this.lib = lib; this.who = who;
     this.group = new THREE.Group(); this.body = new THREE.Group(); this.group.add(this.body); this.group.rotation.order = 'YZX';
-    const paint = paintHex(who.paint); this.mat = kartMaterial(lib.map, paint, { red: m.id === 'dumptruck' }); this.dmat = kartMaterial(D.map, D.tint, { rough: 0.62, crew: true });
+    const paint = paintHex(who.paint); this.mat = kartMaterial(lib.map, paint, { red: m.id === 'dumptruck' }); this.dmat = kartMaterial(D.map, null, { rough: 0.62 });
     this.near = lib.node.clone(true); this.near.scale.setScalar(lib.k); this.parts = {}; this.wheels = [];
     this.near.traverse((q) => { if (q.isMesh) { q.material = this.mat; q.castShadow = true; q.receiveShadow = true; } if (/^(wheel[FMRL]|drum)$/.test(q.name)) { q.userData.r = q.position.y * lib.k * (m.flip ? -1 : 1); this.wheels.push(q); } else if (/^(boom|stick|bucket|tipper|carriage|ball|mast|load)$/.test(q.name)) { this.parts[q.name] = q; q.userData.r = q.rotation.clone(); q.userData.p = q.position.clone(); } });
     this.far = new THREE.Mesh(lib.far, this.mat); this.far.scale.setScalar(lib.k); this.far.castShadow = true;

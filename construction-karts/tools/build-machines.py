@@ -120,6 +120,8 @@ def build(name):
     good = tex(binary_erosion(np.array(im), iterations=1)[..., None], SU)[:, 0] > 0
     if name in ('generator', 'compressor', 'wheelbarrow'):      # no thin dark drawing on these, so a thin dark fleck is dirt
         g = np.nonzero(good)[0]; dark = SC[g].max(1) < 120; _, k = cKDTree(S[g]).query(S[g[dark]], 260, workers=-1); good[g[dark][dark[k].mean(1) < .5]] = False
+    if name == 'pipelayer':      # torn paint: blue on the cab roof, yellow on the tracks
+        good &= ~((S[:, 1] > 1.28) & (S[:, 0] < .3) & (S[:, 0] > -.9) & (SO == 0) & (SC[:, 2] > SC[:, 0] * .62)); good &= ~((S[:, 1] < .5) & (np.abs(S[:, 2]) > .3) & yellow(SC))
     nn = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); SN = (nn / np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-12))[pick]
     P = np.vstack([p for _, _, p, _ in parts]); off = np.cumsum([0] + [len(p) for _, _, p, _ in parts]); Fa = np.vstack([f + off[k] for k, (_, _, _, f) in enumerate(parts)]); Pi = np.concatenate([np.full(len(f), i) for i, _, _, f in parts])
     nrm = np.vstack([crease(p, f) for _, _, p, f in parts])

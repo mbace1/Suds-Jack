@@ -6,13 +6,13 @@
 export const DRIVERS = [
   { id: 'eeri', name: 'Eeri', weight: 1 },
   { id: 'ade', name: 'Ade', weight: 1 },
-  { id: 'boltbot', name: 'Bolt', weight: 2 },
-  { id: 'hopper', name: 'Hopper', weight: 2 },
-  { id: 'bucket', name: 'Bucket', weight: 3 },
-  // the box-heads: Hopper's crew, each in overalls of their own
-  { id: 'brick', name: 'Brick', weight: 3, as: 'hopper', tint: '#e8452f' },
-  { id: 'moss', name: 'Moss', weight: 1, as: 'hopper', tint: '#4fb848' },
-  { id: 'denim', name: 'Denim', weight: 2, as: 'hopper', tint: '#3f8fe8' },
+  // Eeri's friends, the cardboard robots: js/boxhead.js
+  { id: 'pip', name: 'Pip', weight: 3, box: '#ff7f6e', hat: true },
+  { id: 'sunny', name: 'Sunny', weight: 2, box: '#ffc63f', hat: true },
+  { id: 'plum', name: 'Plum', weight: 2, box: '#8f7be0' },
+  { id: 'puddle', name: 'Puddle', weight: 1, box: '#5fb0e8' },
+  { id: 'pea', name: 'Pea', weight: 1, box: '#9ccb4f', hat: true },
+  { id: 'oat', name: 'Oat', weight: 3, box: '#e9e2d0', hat: true },
 ];
 
 // len = metres nose to tail on the road. seat = where the driver sits, in the

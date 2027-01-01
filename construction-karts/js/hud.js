@@ -1,7 +1,7 @@
 // What you read while driving. One pane per player, plus one map.
-import { t } from './lang.js?v=6';
-import { F } from './track.js?v=6';
-import { lapOf } from './sim.js?v=6';
+import { t } from './lang.js?v=7';
+import { F } from './track.js?v=7';
+import { lapOf } from './sim.js?v=7';
 export const el = (tag, cls, txt, up) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; up?.append(e); return e; };
 export const fmt = (s) => { if (!s && s !== 0) return '–:––.–––'; const m = Math.floor(s / 60), q = s - m * 60; return `${m}:${q.toFixed(3).padStart(6, '0')}`; };
 const put = (n, v) => { if (n._v !== v) { n._v = v; n.textContent = v; } };

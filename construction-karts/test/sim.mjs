@@ -1,9 +1,9 @@
 // The rules, in bare node: whole races, no browser. `node construction-karts/test/sim.mjs`
 // Add --table to print what each race looked like.
-import { TRACKS } from '../js/tracks.js?v=6';
-import { buildTrack, F, height, project } from '../js/track.js?v=6';
-import { newRace, step, rivals, standings, giveItem, hurt, TUNE, DT, NOINPUT } from '../js/sim.js?v=6';
-import { ITEM_IDS, CUP, MACHINES, DRIVERS } from '../js/data.js?v=6';
+import { TRACKS } from '../js/tracks.js?v=7';
+import { buildTrack, F, height, project } from '../js/track.js?v=7';
+import { newRace, step, rivals, standings, giveItem, hurt, TUNE, DT, NOINPUT } from '../js/sim.js?v=7';
+import { ITEM_IDS, CUP, MACHINES, DRIVERS } from '../js/data.js?v=7';
 
 let bad = 0, n = 0; const table = process.argv.includes('--table');
 const ok = (c, m) => { n++; if (!c) { bad++; console.log('  ✗ ' + m); } else if (table) console.log('  ✓ ' + m); };

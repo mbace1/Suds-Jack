@@ -1,7 +1,7 @@
 // The rivals. They drive the same pad a person does: a stick, gas, drift and
 // an item button. The only help they get is a small speed factor (`mul`).
-import { rand } from './rng.js?v=6';
-import { F, stompY } from './track.js?v=6';
+import { rand } from './rng.js?v=7';
+import { F, stompY } from './track.js?v=7';
 const wrapA = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 

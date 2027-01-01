@@ -2,7 +2,7 @@
 // A wheel is round about its own axle and stands on the floor. That is the one
 // thing a picture of a parked machine cannot show and a race shows at once.
 import fs from 'node:fs';
-import { MACHINES, DRIVERS } from '../js/data.js?v=6';
+import { MACHINES, DRIVERS } from '../js/data.js?v=7';
 let bad = 0, n = 0; const ok = (c, s) => { n++; if (!c) { bad++; console.log('FAIL', s); } };
 const read = (id) => { const b = fs.readFileSync(new URL(`../assets/3d/${id}.glb`, import.meta.url)), l = b.readUInt32LE(12); return { j: JSON.parse(b.subarray(20, 20 + l)), bin: b.subarray(28 + l) }; };
 for (const m of MACHINES) {
@@ -15,5 +15,5 @@ for (const m of MACHINES) {
   });
   ok(wheels > 0 || m.wheels || ['excavator', 'crane', 'pipelayer'].includes(m.id), `${m.id} has wheels`);
 }
-for (const d of DRIVERS) ok(fs.existsSync(new URL(`../assets/3d/${d.as ?? d.id}.glb`, import.meta.url)) && (!d.as || d.tint), `rider ${d.id}`);
+for (const d of DRIVERS) ok(fs.existsSync(new URL(`../assets/3d/${d.id}.glb`, import.meta.url)) || /^#/.test(d.box ?? ''), `rider ${d.id}`);
 console.log(`${n - bad}/${n} ok`); process.exit(bad ? 1 : 0);

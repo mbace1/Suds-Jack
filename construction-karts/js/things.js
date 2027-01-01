@@ -1,11 +1,11 @@
 // Items, boxes, bolts, pads, cranes with things on them. The same little models
 // are thrown on the road and photographed for the slots on screen.
-import { THREE, U, M as MAT, paper, Batch, S, xf } from './gfx.js?v=6';
-import { LIB, kartMaterial } from './karts.js?v=6';
-import { rope } from './world.js?v=6';
-import { moverAt } from './sim.js?v=6';
-import { F, height, stompY } from './track.js?v=6';
-import { ITEM_IDS } from './data.js?v=6';
+import { THREE, U, M as MAT, paper, Batch, S, xf } from './gfx.js?v=7';
+import { LIB, kartMaterial } from './karts.js?v=7';
+import { rope } from './world.js?v=7';
+import { moverAt } from './sim.js?v=7';
+import { F, height, stompY } from './track.js?v=7';
+import { ITEM_IDS } from './data.js?v=7';
 
 let mP, mGold, mShiny;
 const mats = () => { mP ??= paper({ mat: { roughness: 0.55 } }); mGold ??= new THREE.MeshStandardMaterial({ color: '#ffb81f', roughness: 0.22, metalness: 0.75, envMapIntensity: 1.7, emissive: '#7a3d00', emissiveIntensity: 0.35 }); mShiny ??= new THREE.MeshStandardMaterial({ color: '#c9d2da', roughness: 0.22, metalness: 0.85, envMapIntensity: 1.5 }); };
@@ -61,7 +61,7 @@ export class Things {
     this.swings = T.swings.map((s) => { const r = T.ribs[s.rib], l = r.half[s.i] + r.sh[s.i] + 1.4, H = 13, P = (d, u) => [s.x + r.rx[s.i] * d, s.y + u, s.z + r.rz[s.i] * d]; for (const q of [-1, 1]) rope(S2, P(q * l, -2), P(q * (l - 1), H), 0.4, '#ffc21f', MAT.CARD, 0, 6); rope(S2, P(-l, H), P(l, H), 0.45, '#ffc21f', MAT.CARD, 0, 6); const g = new THREE.Group(), b = new THREE.Mesh(new THREE.IcosahedronGeometry(1.55, 3), new THREE.MeshStandardMaterial({ color: '#3b4252', roughness: 0.35, metalness: 0.5 })), w = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 5), new THREE.MeshStandardMaterial({ color: '#5b5148' })), bd = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.2, 6, 24), new THREE.MeshStandardMaterial({ color: '#ff7a1f', roughness: 0.5, emissive: '#ff5a00', emissiveIntensity: 0.25 })); bd.rotation.x = 1.57; b.add(bd); b.castShadow = true; g.add(b, w); this.g.add(g); return { s, g, b, w, r, H }; });
     // machines and robots the size of a house
     this.giants = T.bigs.filter((b) => LIB.driver[b.k] || LIB.machine[b.k]).map((b) => {
-      const D = LIB.driver[b.k], L = LIB.machine[b.k], g = D ? D.cheer : L.far; g.computeBoundingBox(); const q = g.boundingBox, k = b.s / (D ? q.max.y - q.min.y : q.max.x - q.min.x), m = new THREE.Mesh(g, kartMaterial((D ?? L).map, D ? D.tint : ({ excavator: '#ffc21f', dumptruck: '#ff6a1a', crane: '#ffc21f', pipelayer: '#ff6a1a' })[b.k] ?? '#ffc21f', { rough: 0.6, crew: !!D }));
+      const D = LIB.driver[b.k], L = LIB.machine[b.k], g = D ? D.cheer : L.far; g.computeBoundingBox(); const q = g.boundingBox, k = b.s / (D ? q.max.y - q.min.y : q.max.x - q.min.x), m = new THREE.Mesh(g, kartMaterial((D ?? L).map, D ? null : ({ excavator: '#ffc21f', dumptruck: '#ff6a1a', crane: '#ffc21f', pipelayer: '#ff6a1a' })[b.k] ?? '#ffc21f', { rough: 0.6 }));
       let y = 1e9; for (const [a, c] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) y = Math.min(y, W.fd.y(b.x + a * b.s * 0.25, b.z + c * b.s * 0.25));
       m.scale.setScalar(k); m.position.set(b.x, y - q.min.y * k - 0.3, b.z); m.rotation.y = -(b.h ?? 0) - b.turn; m.castShadow = true; m.receiveShadow = true; this.g.add(m); return { m, b, y0: m.position.y, r0: m.rotation.y, D };
     });
