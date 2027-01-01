@@ -1185,7 +1185,7 @@ bindActivation(titleStart, e => {
 // THE HOUSE. One wide picture: everybody on the left, the one you are on in full
 // on the right. Looking is moving onto them; pressing sends them out tonight.
 const peopleEl = $('people'), sheetOf = p => `art-src/sprites/bodies/${p.body}.webp`, headFor = p => `art-src/sprites/heads/${p.body.replace('_', '-')}-head.png`;
-let looking = null, thenGo = false, teaching = [];
+let looking = null, thenGo = false, teaching = house.raising ? [...house.raising.by] : [];
 const nightsWord = p => (p.state === 'lost' ? `Lost on night ${p.on}${p.at ? `, ${p.at}` : ''}` : p.state === 'old' ? 'Done with going out' : p.nights >= NIGHTS_IN_THEM - 1 ? 'One night left in them' : `${NIGHTS_IN_THEM - p.nights} nights left in them`);
 function look(id) {
   const p = find(house, id); if (!p) return; looking = id;
