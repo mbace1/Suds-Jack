@@ -1,0 +1,39 @@
+{
+ "id": "ep02_fi",
+ "ep": "ep02",
+ "lang": "fi",
+ "sentences": [
+  "Nämä jalanjäljet jättivät lapset yli kaksikymmentätuhatta vuotta sitten!",
+  "Ollaan White Sandsissa, Yhdysvaltain New Mexicossa.",
+  "Nyt täällä on valkoista hiekkaa, mutta jääkaudella tässä oli mutainen järvenranta.",
+  "Täällä tallustivat mammutit, jättiläislaiskiaiset ja jääkauden sudet.",
+  "Ja myös ihmiset, varsinkin teinit ja lapset.",
+  "Jotkut lapset jopa loiskivat lätäköissä jättiläislaiskiaisen jalanjäljissä!",
+  "Toisella polulla aikuinen kantoi taaperoa lähes puolitoista kilometriä.",
+  "Mutta mistä tiedetään, kuinka vanhoja jäljet ovat?",
+  "Tutkijat ajoittivat pikkuruisia siemeniä, siitepölyä ja mutaa samoista kerroksista.",
+  "Kaikki viittaavat noin 21–23 tuhannen vuoden ikään.",
+  "Osa tutkijoista haluaa vielä lisää todisteita, ja niin tiede toimii.",
+  "Jos ajoitus pitää, ihmisiä oli Pohjois-Amerikassa tuhansia vuosia luultua aiemmin.",
+  "Kun seuraavan kerran hyppäät lätäkköön, muista: lapset ovat tehneet niin tosi kauan."
+ ],
+ "highlight": [
+  "lapset",
+  "kaksikymmentätuhatta",
+  "White",
+  "mammutit,",
+  "jättiläislaiskiaiset",
+  "lapset.",
+  "lätäköissä",
+  "taaperoa",
+  "siemeniä,",
+  "siitepölyä",
+  "mutaa",
+  "21–23",
+  "todisteita,",
+  "aiemmin.",
+  "lätäkköön,"
+ ],
+ "voice": "fi-FI-NooraNeural",
+ "rate": "-6%"
+}
