@@ -4,17 +4,15 @@
 repository. You need nothing but this folder.
 
 TURF is a tactics game in 2D pixel art. Everybody on the owner's casting sheets
-is drawn. **What is on order now is one person: The Conductor, the boss.** Seven
-pictures: first who they are, then, after a yes from the owner, them walking,
-attacking and falling. [Start here](people/conductor.md).
+is drawn, and so is The Conductor, the boss. **What is on order now is places:
+eight level concepts for a night in New York.**
+[Start here](levels/README.md). The rest of this page is how people are drawn,
+and nothing on it is waiting.
 
 **New since batch 2: the game shows every drawing about four times larger.** A
 person used to be 58 pixels tall on the board and is now 232, close to the size
 you draw them. Faces, hands and weapons can all be seen. A smudged face or a
 half-drawn hand that used to pass now has to be drawn again.
-
-**The Conductor is new**, so there is no picture of them to copy yet. Their first
-picture makes one. Everything else on this page is the same as before.
 
 Every picture after that is one person doing one thing, seen from one side, in four
 drawings. For most people that is six pictures: **walking, attacking, falling**,
@@ -57,20 +55,15 @@ The tools need Python 3 with `numpy`, `scipy` and `Pillow`, nothing else.
 ## What to do, in order
 
 <!-- list -->
-### Batch 6: The Conductor, our boss (7 pictures)
-
-They run the last train and are the last fight of the night. Today they are another fighter drawn bigger. **Do the first picture alone and wait for a yes from the owner**: the other six are copied from it.
-
-| Person | Holds | Pictures |
-|---|---|---|
-| [The Conductor](people/conductor.md) | hammer | the person first, then all six |
+**No people are on order.** Everybody is drawn and in the game.
 <!-- /list -->
 
-## Six concept pictures, whenever you like
+## Six older concept pictures, set down
 
 [`concepts/README.md`](concepts/README.md) asks for six pictures of where the game
 could go next: Kallio with its tram, Naples, Osaka, a crew that holds a city, a
-job that is not a fight, and home. They wait for nothing and hold nothing up.
+job that is not a fight, and home. The game went to
+New York instead, so do the [level concepts](levels/README.md) first.
 
 ## What to look for
 

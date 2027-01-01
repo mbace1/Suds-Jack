@@ -40,8 +40,8 @@ PEOPLE = {
   'conductor': who('The Conductor', 'conductor', 6, 'hammer', 'a long double-faced railway hammer with a wooden handle, worn steel head and muted red collar, held in both hands', 'a very big, heavy, older person with a wide jaw, a thick grey moustache and tired eyes, a dark navy train cap with a hard black peak and a plain brass plate, a long worn navy uniform overcoat to the knees with two rows of brass buttons and a frayed hem, an oxblood red scarf, black leather gloves, a steel ticket punch hanging on a chain at the belt, dark grey trousers and heavy black boots', 'The hammer is held in both hands; match the approved steel head and red collar. The coat moves with the body. No letters or numbers on the cap, the coat or anywhere else.'),
 }
 NEW = {'conductor': 'sledge'}   # not on a casting sheet yet: their first picture IS the sheet, drawn in the style of this person
-BATCH = {6: ('The Conductor, our boss', 'They run the last train and are the last fight of the night. Today they are another fighter drawn bigger. **Do the first picture alone and wait for a yes from the owner**: the other six are copied from it.')}
-DONE = (1, 2, 3, 4, 5) # everybody on the casting sheets: drawn, in the game
+BATCH = {}   # number: (heading, why). Empty when nobody is waiting to be drawn.
+DONE = (1, 2, 3, 4, 5, 6) # everybody on the casting sheets: drawn, in the game
 TITLE = {'walk': 'walking', 'strike': 'attacking', 'fall': 'hit and falling'}
 SIDE = {'front': dict(F='lower right', B='upper left', n='The character faces the viewer and to the right: a three-quarter view with the face visible, turned to the LOWER RIGHT of the picture', of='the view on the LEFT of the first picture'),
         'back': dict(F='upper right', B='lower left', n='The character is seen from behind and heads away from the viewer: the back and the back of the head are visible, turned to the UPPER RIGHT of the picture', of='the view on the RIGHT of the first picture')}
@@ -141,7 +141,7 @@ def main():
             g = f"{p['arm']}-{clip}-{row}.png"
             t += [f"## {p['name']} {TITLE[clip]}, seen from {'the front' if row == 'front' else 'behind'}", '', f"1. Attach [`people/{id}.png`]({id}.png) first, then [`guides/{g}`](../guides/{g}).", f"2. Save the result as `turf/art-request/delivered/{id}/{clip}-{row}.png`.", '', f'<img src="../guides/{g}" width="300">', '', '```text', words(p, clip, row).rstrip(), '```', '']
         open(f'{OUT}/people/{id}.md', 'w').write('\n'.join(t))
-    t = [] if BATCH else ['**Nothing is on order.** Every person on the list is drawn and in the game.', '']
+    t = [] if BATCH else ['**No people are on order.** Everybody is drawn and in the game.', '']
     for b, (head, why) in BATCH.items():
         ps = {i: p for i, p in PEOPLE.items() if p['batch'] == b}
         t += [f"### Batch {b}: {head} ({sum(len(p['want']) + (i in NEW) for i, p in ps.items())} pictures)", '', why, '', '| Person | Holds | Pictures |', '|---|---|---|']
