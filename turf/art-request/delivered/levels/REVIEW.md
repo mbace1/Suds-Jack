@@ -15,3 +15,23 @@ single station track/two platforms, house/four spaces, street/six destinations.
 Lighting and movable actors vary. Geometry is illustrative rather than an
 exact tile mask; use the authored plans for actual blocking and collision.
 Neither game code nor live builds were changed.
+
+## Owner review — 1 Jan 2027 (Helsinki)
+
+Owner feedback: “Subway, market, high steel are good, others not.”
+
+| Concept pair | Review status |
+|---|---|
+| dead-platform-1/2 (subway) | Approved concept direction |
+| ice-market-1/2 | Approved concept direction |
+| high-steel-1/2 | Approved concept direction |
+| laundromat-1/2 | Rejected |
+| car-ferry-1/2 | Rejected |
+| roller-rink-1/2 | Rejected |
+| the-house-1/2 | Rejected |
+| the-street-map-1/2 | Rejected |
+
+Only the three approved pairs are eligible as level art references. Keep the
+five rejected pairs for review/history only; do not promote them to runtime.
+The earlier Orchard Street and Myrtle Avenue style references and separately
+submitted character concepts are unaffected. No new runtime approval is implied.
