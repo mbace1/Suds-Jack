@@ -1,6 +1,12 @@
 # EERI — versions
 
-## v25.6 — help you can see, and nothing in the way
+## v25.7 — BACK TO THE LADDER
+
+- **He ran past a ladder and stands before a wall:** after nine seconds the orange arrow shows the ladder, or points back to it when it is out of the picture. The robot that plays like a six-year-old stood there in 1-3.
+- **No board over the pump's water, or the ducks' bath.** In 25.6 three falls laid one there, and the machine was not needed any more. His longer jump after two falls does not work over the pump's water either.
+- **An emptied pool is empty.** He used to walk across the top of it on nothing. Now it has a tiled bottom with a step at either end: down into it, along, and up again.
+
+## v25.6 — HELP YOU CAN SEE
 
 - **The big goal card is gone**, and so is the sign over the place. The small picture in the corner stays, with its dots, and there is a cheer when it is done.
 - **An arrow, only when he has to go back:** if he runs past the goal, a small red arrow shows beside its picture.

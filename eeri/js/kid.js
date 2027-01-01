@@ -9,14 +9,14 @@
 // the model came from.
 
 import * as THREE from 'three';
-import { PAL } from './palette.js?v=141';
+import { PAL } from './palette.js?v=142';
 // The silhouette line lives in craft.js, not here: robots.js needs the same
 // one, and two copies of a silhouette rule is how two silhouettes start.
-import { outlineShell, rimLight } from './craft.js?v=141';
-import { muddy } from './mud.js?v=141';
-import { Face } from './face.js?v=141';
-import { Wear } from './costumes.js?v=141';
-import { Actor } from './acting.js?v=141';
+import { outlineShell, rimLight } from './craft.js?v=142';
+import { muddy } from './mud.js?v=142';
+import { Face } from './face.js?v=142';
+import { Wear } from './costumes.js?v=142';
+import { Actor } from './acting.js?v=142';
 
 const FACE_TURN = 0.42 * Math.PI; // 3/4 view: forward ±x, tipped toward camera
 
@@ -645,7 +645,7 @@ export class Player {
       // that a jump from standing lands short, which is how a hole turns into
       // the place somebody stops playing.)
       this.falls = this.fellAt === r.x ? (this.falls || 0) + 1 : 1;
-      this.fellAt = r.x; this.helpTo = r.to ? r.to + 0.5 : -1; if (r.pit) this.level.helping?.fell(r.pit, this.falls);      // …and the third time he can see it (js/helping.js)
+      this.fellAt = r.x; this.helpTo = r.to && !(r.pit && this.level.helping?.locked(r.pit)) ? r.to + 0.5 : -1; if (r.pit) this.level.helping?.fell(r.pit, this.falls);      // …and the third time he can see it (js/helping.js)
       this.x = r.x; this.y = r.y; this.vx = 0; this.vy = 0;
     }
 
