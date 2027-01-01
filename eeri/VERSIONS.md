@@ -1,5 +1,30 @@
 # EERI — versions
 
+## v25.3 — HOME
+
+- **A place of his own** (`js/home-parts.js`, `js/home-events.js`), from a green button on the map. It starts in the farmhouse with grandma.
+- **Six plots, one for each world**: what he built there, a room for every golden bolt and a roof for nine; the three who live there once he has done what
+  there was to do in their level, and a puppy or two. Where somebody is missing there is a picture of what to do about it.
+- **They are glad to see him**: a hop and a word as he comes by, a trick when he stops beside them, and the nearest one fetches the ball.
+- **The prize machine and a clothes line**: a jump under a costume puts it on, the bare hanger takes it off. What he wins hangs there at once.
+- The flag takes him back to the level he came from. Nothing in there is counted and nothing can go wrong.
+
+## v25.2 — EVERY PLACE MORE ITSELF
+
+- **An hour or a weather for one level of each world** (`js/stage.js`, `js/weather.js`): a paper shower over the pipes in 2-2, the sun going down on the
+  farm in 3-3 and behind the cranes in 6-3, an autumn wood in 4-3, snow on the last night in 5-3. The other levels stay as they were.
+- **In front of the lens stands what belongs there**: tyres, barriers and girders in the yard, a spade and a pile of bricks on the building site, a big
+  pipe in the pipe world, barriers at night. The grass stays where grass grows.
+
+## v25.1 — ONE THING TO DO
+
+"Actions need clear goals" (owner, 2027-01-01). Every level has always had one big thing in it; now it says so.
+
+- **A picture as he sets off** (`js/goals.js`): build the house, ride the whale, take the piglets home. Eighteen of them, drawn for somebody
+  who cannot read yet, with a few words in all three languages underneath.
+- **The same picture** stays small in the corner with a dot for every part, hangs over the very place when he gets near, and is on the card between two levels.
+- **A fuss when it is done**: a gold card, paper, and it is kept in the save. A level still ends at its flag, done or not, and nothing is said about what was left.
+
 ## v25.0 — ROOM TO BREATHE, AND EVERYBODY HAS A HOME
 
 After a day of playing (owner, 2027-01-01): "maybe too many things going on, less is more"; foreground "closer to the
