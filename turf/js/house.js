@@ -37,6 +37,8 @@ export function readHouse(raw, known = START) {
 }
 export const living = h => h.people.filter(p => p.state !== 'lost');
 export const free = h => h.people.filter(p => p.state === 'home');
+/** Who steps in for somebody lost, in order: whoever is teaching tonight goes last. */
+export const standIns = h => { const busy = h.raising ? h.raising.by : []; return free(h).map(p => p.id).sort((a, b) => busy.includes(a) - busy.includes(b)); };
 export const find = (h, id) => h.people.find(p => p.id === id) || null;
 /** id -> person, for a run (people.js reads arms, gifts and scars off it). */
 export const roll = h => Object.fromEntries(h.people.map(p => [p.id, p]));

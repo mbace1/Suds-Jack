@@ -16,7 +16,7 @@ import { createAnimator } from './anim.js?v=19';
 import { castBodies } from './bodies.js?v=5';
 import { bridgeDue, brakeDue } from './floor.js?v=1';
 import { PEOPLE, START, EXTRAS, trait, newRun, withCrew, extrasOf, afterFight, keepsakeOffer } from './people.js?v=2';
-import { NIGHTS_IN_THEM, readHouse, roll, free, find, meet, fill, settle, nightOver, suggest, defsOf, startOf, canRaise, upbringing, CAN_RAISE } from './house.js?v=2';
+import { NIGHTS_IN_THEM, readHouse, roll, free, find, meet, fill, settle, nightOver, suggest, defsOf, startOf, canRaise, upbringing, standIns, CAN_RAISE } from './house.js?v=3';
 import { armURL } from './arms.js?v=2';
 import { momentumDamage, evasionOf } from './momentum.js?v=1';
 import { magOf, needsReload, roundsLeft } from './ammo.js?v=3';
@@ -616,11 +616,12 @@ function finishEncounter(result) {
     state.told = true;
     const over = result !== 'win' || seqIndex >= SEQUENCE.length - 1, place = DATA.encounters.find(e => e.id === state.encounterId).name;
     const went = [...run.crew]; let night0;
-    runNews = afterFight(run, state.units, free(house).map(p => p.id), Math.random); settle(house, runNews, place);
+    runNews = afterFight(run, state.units, standIns(house), Math.random); settle(house, runNews, place);
     if (result === 'win') { met = meet(house); if (met) run.who[met] = find(house, met); if (!over) offer3 = keepsakeOffer(run, Math.random); }
     state.nightOver = over;
+    const plan = house.raising;
     if (over) night0 = nightOver(house, went, Object.fromEntries(state.units.filter(u => u.faction === 'player').map(u => [u.defId, u.abilities || []])));
-    if (over) doorNews = [...night0.done.map(p => ({ done: p.id })), ...night0.mended.map(q => ({ mended: q.who, scar: q.scar })), ...(night0.raised ? [{ raised: night0.raised.id }] : []), ...fill(house, Math.random, skillsFor).map(p => ({ knock: p.id }))];
+    if (over) doorNews = [...night0.done.map(p => ({ done: p.id })), ...night0.mended.map(q => ({ mended: q.who, scar: q.scar })), ...(night0.raised ? [{ raised: night0.raised.id }] : plan ? [{ left: plan.by.filter(id => went.includes(id) || run.crew.includes(id)) }] : []), ...fill(house, Math.random, skillsFor).map(p => ({ knock: p.id }))];
     keep(HOUSE_KEY, house);
   }
   showResult(result, xpEvents);
@@ -898,7 +899,7 @@ function renderNews() {
   const line = html => { const p = document.createElement('p'); p.className = 'news'; p.innerHTML = html; levelUpsEl.appendChild(p); };
   for (const q of runNews) line(q.out ? `<b>${q.name}</b> did not get up. They are on the wall now.${q.next && state.result === 'win' ? ` ${nameOf(q.next)} steps in.` : ''}` : `<b>${q.name}</b> went down, and got up with ${q.scar.name.toLowerCase()}: ${q.scar.blurb.toLowerCase()}. Only a night in will mend it.`);
   if (met) line(`<b>${nameOf(met)}</b> wants in. They are at the house.`);
-  for (const q of doorNews) line(q.done ? `<b>${nameOf(q.done)}</b> has done ${NIGHTS_IN_THEM} nights. That is enough for anybody: they stay in now.` : q.mended ? `A night in did <b>${nameOf(q.mended)}</b> good. ${trait(q.scar).name} has healed.` : q.raised ? `<b>${nameOf(q.raised)}</b> is ready. ${find(house, q.raised).from.map(nameOf).join(' and ')} brought them up.` : `Somebody knocked. <b>${nameOf(q.knock)}</b> needs a place.`);
+  for (const q of doorNews) line(q.done ? `<b>${nameOf(q.done)}</b> has done ${NIGHTS_IN_THEM} nights. That is enough for anybody: they stay in now.` : q.mended ? `A night in did <b>${nameOf(q.mended)}</b> good. ${trait(q.scar).name} has healed.` : q.left ? `${q.left.map(id => `<b>${nameOf(id)}</b>`).join(' and ')} had to go out tonight, so nobody was brought up.` : q.raised ? `<b>${nameOf(q.raised)}</b> is ready. ${find(house, q.raised).from.map(nameOf).join(' and ')} brought them up.` : `Somebody knocked. <b>${nameOf(q.knock)}</b> needs a place.`);
 }
 
 // The pick. Rebuilt on every change so a spent slot disappears and the next

@@ -46,6 +46,7 @@ ok('two who stay in bring somebody up, and they are exactly who was shown', () =
 });
 ok('nobody teaches while they are out, nobody more than twice, and every pair teaches two skills those hands can use', () => {
   const h = H.newHouse(9); h.raising = raise(h, ['reed', 'vex']); assert.equal(H.nightOver(h, ['reed'], {}, dice(1)).raised, null, 'one of them went out after all'); assert.equal(H.find(h, 'vex').raised, undefined);
+  { const g = H.newHouse(6), run = newRun(['knuckle', 'sledge', 'leopard'], H.roll(g)); run.scars.sledge = 'scar_leg'; g.raising = raise(g, ['reed', 'vex']); assert.equal(afterFight(run, fallen(['sledge']), H.standIns(g), () => 0)[0].next, 'otter', 'somebody who is free steps in before a teacher does'); }
   for (const p of h.people) for (const q of h.people) if (p !== q) { const r = raise(h, [p.id, q.id]); assert.equal(new Set(r.skills).size, 2, `${p.id} ${q.id}`); assert.ok(r.skills.every(s => suits(r.arm, s))); }
   for (let i = 0; i < H.CAN_RAISE; i++) { h.raising = raise(h, ['reed', 'vex']); assert.ok(H.nightOver(h, [], {}, dice(i + 2)).raised); } assert.ok(!H.canRaise(h, 'reed', []));
   h.raising = raise(h, ['reed', 'vex']); assert.equal(H.readHouse(JSON.parse(JSON.stringify(h))).raising, undefined);
@@ -74,7 +75,7 @@ for (let q = 1; q <= HOUSES; q++) {
       const s = C.createEncounterState(withCrew(ALL.find(e => e.id === id), run), defs, W, E, q * 1000 + night * 10 + i, HZ, T);
       for (const u of s.units.filter(v => v.faction === 'player')) { const g = grown[u.defId]; if (g) { u.level = g.level; u.xp = g.xp; u.maxHp += (g.level - 1) * 2; u.hp = u.maxHp; if (g.abilities) u.abilities = [...g.abilities]; } C.applyTrinkets(u, extrasOf(run, u.defId), EXTRAS); assert.ok(u.hp > 0 && u.move > 0, `${u.name} cannot stand`); }
       C.planAllIntents(s); let r = 0; while (!s.result && r++ < 30) { turn(s, A); if (s.result) break; if (s.turn === 'player') C.endPlayerTurn(s); while (!s.result && s.turn === 'enemy') C.stepEnemyPhase(s); }
-      const news = afterFight(run, s.units, H.free(h).map(p => p.id), pick); H.settle(h, news, id); t.lost += news.filter(v => v.out).length; t.scars += news.filter(v => v.scar).length;
+      const news = afterFight(run, s.units, H.standIns(h), pick); H.settle(h, news, id); t.lost += news.filter(v => v.out).length; t.scars += news.filter(v => v.scar).length;
       if (s.result !== 'win') break; t.fights++; if (i === RUN.length - 1) t.won++;
       C.awardXp(s); for (const u of s.units) if (u.faction === 'player') { while (u.slots > 0) { const o = C.skillOffer(s, u, A)[0]; if (!o || !C.learnSkill(s, u.uid, o, A).ok) break; } grown[u.defId] = { level: u.level, xp: u.xp, abilities: u.abilities }; }
       const m = H.meet(h); if (m) run.who[m] = H.find(h, m); const o = keepsakeOffer(run, pick)[0]; if (o) (run.extras[o.who] = run.extras[o.who] || []).push(o.id);
