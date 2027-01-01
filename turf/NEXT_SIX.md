@@ -20,6 +20,12 @@ art or words from that game or anybody else's.
 | v69 | **Things that combine**: wet, oil, fire and live wires, on the ground and on people | Plans you invent rather than pick | |
 | v70 | **The city gets into you**: odd changes with two sides, rooms in the house, and a balance pass over a whole house's life | Somebody comes home from the sewer different | |
 
+**Three new places**, the owner's pick of the level concepts (2027-01-01: *"Subway,
+market, high steel are good, others not"*), one a version: the half-built
+skyscraper in v67, the abandoned platform in v68, the fish market in v69. The
+pictures are in `art-request/delivered/levels/`, the floors in
+`art-request/levels/plans/`. The house and the street map need another look.
+
 ## The rules under all six
 
 1. **You still see it before you do it.** A change, a wire or a wet floor is on the
