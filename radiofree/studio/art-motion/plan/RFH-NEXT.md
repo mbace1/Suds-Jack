@@ -2033,3 +2033,7 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **New top global pitch: Nobody Ticked It.** One object: a paper form with one empty box. A pen comes down, signs, never touches the box; the stack grows by sound, not by showing many forms. Then a new form, dated today, from California, with the same box. Last line: 160 companies. One box. No ticks. Timely all January.
 - **Little series unchanged:** Helsinki v. Helsinki, Marked Uncertain, One Memory Stick. All three are also "one paper" stories, so Nobody Ticked It could open the set.
 - **Be Prepared:** still NOW, no "posted" note, no answer. **No waiting film found wrong.** Any end card or copy that says "this year" about 2026 needs a look before posting from now on.
+
+## 1 Jan 2027, 17:16 check
+- **New for the little series: Secret. Also, It Doesn't Exist.** One object: a filing cabinet drawer. First a SECRET stamp on the folder; asked again, the drawer opens and there is no folder, only the stamp mark. Suggested order: Nobody Ticked It (global opener), Secret. Also, It Doesn't Exist., Helsinki v. Helsinki, Marked Uncertain, One Memory Stick.
+- **Be Prepared:** still NOW, no "posted" note, no answer. **No waiting film found wrong.**

@@ -2198,3 +2198,13 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **Marked Uncertain (Puistola):** the city's decision is at paatokset.hel.fi/fi/asia/hel-2026-007279 (link from Yle's story; the host is blocked from here, so still unread). No outcome of the residents' request found. The school is Puistolan peruskoulu, Koudantie 2, a city building project.
 - **Data centre register (HE 282/2026, Not Yet Listed):** still planned for 1 April 2027; no vote found. The bill itself could not be opened today.
 - **Finnish papers, 31 Dec - 1 Jan:** no new secrecy or office-error story found. The other candidates were last searched yesterday evening, not again this morning.
+
+## 1 Jan 2027, 17:16 check
+- **NEW, strong: "Secret. Also, It Doesn't Exist." (Äänekoski).** Yle analysis, 24 Sep 2026 (corrected 6 Oct), 74-20246998, and news 74-20246997, both READ through the page reader. A Yle journalist asked the city for papers about a 2022 harassment report. The city refused: they are secret, to protect privacy ("piti niitä salassa pidettävinä"). Yle asked it to think again. The new answer: there are no such papers ("ettei asiakirjoja ole olemassa"). The Deputy Chancellor of Justice (4 Sep 2026): answered only in part, after four months, with no decision that could be appealed. A second finding within two months: a request about forest felling took four and a half months; the limit is two weeks.
+  - Outcome: the Chancellor "draws the city's attention" to the law. Yle does not call it a huomautus; do not say "reprimand". Yle counts at least about twenty such complaints decided during 2026, and a professor says the decisions change nothing; the Deputy Chancellor disagrees that there are no consequences.
+  - Not known: whether the papers exist, what the city says now. The Deputy Chancellor took no position on whether they are public.
+  - **Risk, keep out of the film:** the harassment report itself, the city manager, and the police inquiry into work safety (Yle 74-20214018, headline only). The film is about the two answers, never about the people.
+  - Needed: the decision itself (Chancellor of Justice) and the city's reply.
+- **Left in the Building (Lahti):** re-read, nothing new since 16 Nov: 500 euros asked, refused, 29 people told.
+- **Muhos, Hamina, Lahti, Kajaani:** searched; nothing dated after the last check. Puistola, Siilitie and Kela were not searched again tonight. **Reactions:** no comment counts visible.
+- **Pattern:** still the same shape, an office's own words against each other. Äänekoski is the purest so far: two answers, and they cannot both be true.
