@@ -1,20 +1,20 @@
 // Construction Karts. Boots, runs the menus, and keeps the clock: the rules
 // step sixty times a second whatever the screen manages.
-import { THREE, U, loadTextures } from './gfx.js?v=5';
-import { loadKarts, KartView } from './karts.js?v=5';
-import { RaceView, loadAtlas, Chase } from './view.js?v=5';
-import { Post } from './post.js?v=5';
-import { Garage, photos } from './garage.js?v=5';
-import { Hud, el, fmt } from './hud.js?v=5';
-import { Input } from './input.js?v=5';
-import * as snd from './audio.js?v=5';
-import { t, setLang, lang, guess, LANGS } from './lang.js?v=5';
-import { TRACKS } from './tracks.js?v=5';
-import { buildTrack } from './track.js?v=5';
-import { newRace, step, standings, rivals, DT, NOINPUT } from './sim.js?v=5';
-import { DRIVERS, MACHINES, PAINTS, CLASSES, CUP, POINTS, ITEM_IDS } from './data.js?v=5';
+import { THREE, U, loadTextures } from './gfx.js?v=6';
+import { loadKarts, KartView } from './karts.js?v=6';
+import { RaceView, loadAtlas, Chase } from './view.js?v=6';
+import { Post } from './post.js?v=6';
+import { Garage, photos } from './garage.js?v=6';
+import { Hud, el, fmt } from './hud.js?v=6';
+import { Input } from './input.js?v=6';
+import * as snd from './audio.js?v=6';
+import { t, setLang, lang, guess, LANGS } from './lang.js?v=6';
+import { TRACKS } from './tracks.js?v=6';
+import { buildTrack } from './track.js?v=6';
+import { newRace, step, standings, rivals, DT, NOINPUT } from './sim.js?v=6';
+import { DRIVERS, MACHINES, PAINTS, CLASSES, CUP, POINTS, ITEM_IDS } from './data.js?v=6';
 
-const $ = (s) => document.querySelector(s), KEY = 'construction-karts', RULES = 3;
+const $ = (s) => document.querySelector(s), KEY = 'construction-karts', RULES = 4;
 const load = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(KEY + k) ?? '{}') }; } catch { return d; } }, save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} };
 const coarse = matchMedia('(pointer: coarse)').matches, calmOS = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const O = load('', { lang: guess(), music: true, sound: true, assist: coarse, autogas: coarse, calm: calmOS, quality: 'auto', pad: 'cross', cls: 'day', me: [{ driver: 'eeri', machine: 'dumptruck', paint: 'yellow' }, { driver: 'hopper', machine: 'compressor', paint: 'blue' }], track: 'groundworks', cups: 0 }), keep = () => save('', O), BEST = load('-best', {});
@@ -88,6 +88,7 @@ class Run {
 }
 
 // ---- modes --------------------------------------------------------------
+O.me.forEach((m, i) => { if (!DRIVERS.some((d) => d.id === m.driver)) m.driver = i ? 'hopper' : 'ade'; if (!MACHINES.some((q) => q.id === m.machine)) m.machine = 'dumptruck'; }); // a rider who has left the crew
 const ghostKey = (o) => `${o.track}-${o.cls}-v${RULES}`; let cup = null;
 const humans = (n) => O.me.slice(0, n).map((m, i) => ({ ...m, human: i, assist: O.assist && n === 1, auto: O.autogas && n === 1, uid: 'p' + i }));
 const field = (players, seed, at = 14) => { const h = humans(players), a = rivals(seed, 24 - players, h).map((w, i) => ({ ...w, uid: 'c' + i })); a.splice(at, 0, ...h); return a; };

@@ -1,12 +1,12 @@
 // One race, drawn: the place, the karts, the things on the road, the lens.
 // It reads the rules' state and never writes to it.
-import { THREE, U, loadTextures } from './gfx.js?v=5';
-import { buildWorld } from './world.js?v=5';
-import { buildSky } from './sky.js?v=5';
-import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=5';
-import { Things } from './things.js?v=5';
-import { Fx, P } from './fx.js?v=5';
-import { F, project, height } from './track.js?v=5';
+import { THREE, U, loadTextures } from './gfx.js?v=6';
+import { buildWorld } from './world.js?v=6';
+import { buildSky } from './sky.js?v=6';
+import { KartView, LIB, kartMaterial, paintHex } from './karts.js?v=6';
+import { Things } from './things.js?v=6';
+import { Fx, P } from './fx.js?v=6';
+import { F, project, height } from './track.js?v=6';
 
 const TIER = [[0.25, 0.65, 1], [1, 0.45, 0.08], [0.9, 0.25, 1]], BITS = [[1, 0.35, 0.1], [1, 0.8, 0.15], [0.2, 0.55, 1], [1, 0.95, 0.85], [0.35, 0.8, 0.3], [1, 0.4, 0.65]];
 export async function loadAtlas() {
@@ -45,8 +45,8 @@ export class RaceView {
   }
   // friends along the start and at the big corners
   crowd() {
-    const T = this.R.T, M = T.main, spots = [], ids = ['hopper', 'boltbot', 'bucket', 'workerbot']; for (let n = 0; n < 46; n++) { const near = n < 26, i = T.closed ? M.wrap(Math.round((near ? -26 + n * 2.3 : (n - 26) * M.n / 20) / (near ? 1 : 1))) : Math.round(18 + n * (n < 26 ? 1.6 : M.n / 60)); if (M.flags[M.wrap(i)] & (F.GAP | F.WATER | F.TUNNEL | F.BRIDGE)) continue; const j = M.wrap(i), sd = n & 1 ? 1 : -1, l = M.half[j] + M.sh[j] + 1.7 + (n % 3) * 1.3, x = M.x[j] + M.rx[j] * sd * l, z = M.z[j] + M.rz[j] * sd * l; if (this.W.fd.dist(x, z) < 0.8) continue; spots.push({ x, z, y: Math.max(this.W.fd.y(x, z), M.y[j] - 0.4), h: Math.atan2(M.rz[j] * -sd, M.rx[j] * -sd), id: ids[n % 4], n }); }
-    this.fans = ids.map((id) => { const s = spots.filter((q) => q.id === id), D = LIB.driver[id], m = new THREE.InstancedMesh(D.cheer, kartMaterial(D.map, null, { rough: 0.7 }), Math.max(1, s.length)); m.count = s.length; m.castShadow = true; m.frustumCulled = false; this.scene.add(m); return { m, s }; });
+    const T = this.R.T, M = T.main, spots = [], ids = ['hopper', 'boltbot', 'bucket', 'denim']; for (let n = 0; n < 46; n++) { const near = n < 26, i = T.closed ? M.wrap(Math.round((near ? -26 + n * 2.3 : (n - 26) * M.n / 20) / (near ? 1 : 1))) : Math.round(18 + n * (n < 26 ? 1.6 : M.n / 60)); if (M.flags[M.wrap(i)] & (F.GAP | F.WATER | F.TUNNEL | F.BRIDGE)) continue; const j = M.wrap(i), sd = n & 1 ? 1 : -1, l = M.half[j] + M.sh[j] + 1.7 + (n % 3) * 1.3, x = M.x[j] + M.rx[j] * sd * l, z = M.z[j] + M.rz[j] * sd * l; if (this.W.fd.dist(x, z) < 0.8) continue; spots.push({ x, z, y: Math.max(this.W.fd.y(x, z), M.y[j] - 0.4), h: Math.atan2(M.rz[j] * -sd, M.rx[j] * -sd), id: ids[n % 4], n }); }
+    this.fans = ids.map((id) => { const s = spots.filter((q) => q.id === id), D = LIB.driver[id], m = new THREE.InstancedMesh(D.cheer, kartMaterial(D.map, D.tint, { crew: true, rough: 0.7 }), Math.max(1, s.length)); m.count = s.length; m.castShadow = true; m.frustumCulled = false; this.scene.add(m); return { m, s }; });
     const B = []; this.crates = B;
   }
   cheerCrowd(t) { const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(1.25, 1.25, 1.25), up = new THREE.Vector3(0, 1, 0); for (const f of this.fans) { f.s.forEach((a, i) => { const b = Math.abs(Math.sin(t * 5.2 + a.n * 1.7)); m.compose(p.set(a.x, a.y + 0.75 + b * 0.55, a.z), q.setFromAxisAngle(up, -a.h), s); f.m.setMatrixAt(i, m); }); f.m.instanceMatrix.needsUpdate = true; } }

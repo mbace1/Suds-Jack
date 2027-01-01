@@ -69,7 +69,7 @@ Two slots, drag one behind as a shield, throw forward or back.
 | there | here |
 |---|---|
 | 30-odd courses, joined up | 4 courses and 1 long road, not joined up |
-| 50 characters, 40 vehicles | 5 drivers, 12 machines, 10 colours |
+| 50 characters, 40 vehicles | 8 drivers, 12 machines, 10 colours |
 | Day, night and weather that change | Each track has its hour; the Long Haul goes from morning to night |
 
 ## What it has that the other one doesn't

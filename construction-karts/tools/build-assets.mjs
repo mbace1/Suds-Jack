@@ -1,6 +1,8 @@
 // Light copies of Eeri's models and paintings for the race. Run by hand:
 //   npm i @gltf-transform/core @gltf-transform/functions @gltf-transform/extensions meshoptimizer sharp
-//   NODE_PATH=<that>/node_modules node tools/build-assets.mjs
+//   NODE_PATH=<that>/node_modules node tools/build-assets.mjs [model ...]
+// The twelve machines are made by build-machines.py. Ade and the v3 robots live
+// on the deployed site only: put those files in a folder and name it in EERI3D.
 // Reads ../eeri/assets, writes ./assets. It never writes to eeri/.
 //
 // 24 karts are on screen at once, so a 30k-triangle, 1024px machine becomes
@@ -23,16 +25,10 @@ await MeshoptSimplifier.ready;
 
 // name → [source, triangles, texture px, clips to keep]
 const MODELS = {
-  dumptruck: ['dumptruck_v1', 6500, 512], forklift: ['forklift_v1', 6500, 512],
-  roller: ['roller_v1', 6500, 512], excavator: ['excavator_v2', 6500, 512],
-  crane: ['crane_v1', 7000, 512], pipelayer: ['pipelayer_v1', 6500, 512],
-  cherrypicker: ['cherrypicker_v1', 6500, 512], floodlight: ['floodlight_v1', 6000, 512],
-  compressor: ['compressor_v1', 5000, 512], generator: ['generator_v1', 4500, 512],
-  wheelbarrow: ['wheelbarrow_v1', 4500, 512], rollerbot: ['rollerbot_v1', 4500, 512],
   vacbot: ['vacbot_v2', 3500, 256],
   eeri: ['eeri_v5', 7000, 512, ['sit']],
-  workerbot: ['workerbot_v1', 5000, 512, []], boltbot: ['boltbot_v1', 2100, 512, []],
-  hopper: ['hopper_v1', 2100, 512, []], bucket: ['bucket_v1', 2100, 512, []],
+  ade: ['ade_v1', 9000, 512, []], boltbot: ['boltbot_v3', 6000, 512, []],
+  hopper: ['hopper_v3', 6000, 512, []], bucket: ['bucket_v3', 6000, 512, []],
   cabledrum: ['cabledrum_v1', 2500, 256], gascart: ['gascart_v1', 2500, 256],
   jackhammer: ['jackhammer_v1', 2500, 256], goldbolt: ['token_bolt_v1', 1200, 256],
   toolbox: ['token_toolbox_v1', 1500, 256], flagbig: ['flag_big_v1', 3500, 512],
@@ -72,8 +68,10 @@ function creaseNormals(doc, prim) {
   prim.setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(out).setBuffer(doc.getRoot().listBuffers()[0]));
 }
 
+const only = process.argv.slice(2);
 for (const [name, [src, want, px, clips]] of Object.entries(MODELS)) {
-  const doc = await io.read(path.join(SRC, '3d', src + '.glb'));
+  if (only.length && !only.includes(name)) continue;
+  const more = path.join(process.env.EERI3D ?? '', src + '.glb'), doc = await io.read(process.env.EERI3D && fs.existsSync(more) ? more : path.join(SRC, '3d', src + '.glb'));
   const root = doc.getRoot();
   if (name === 'vacbot') {            // state1 is the squashed one; the race has no use for it
     for (const n of root.listNodes()) if (n.getName() === 'state1') n.dispose();
@@ -103,6 +101,8 @@ for (const [name, [src, want, px, clips]] of Object.entries(MODELS)) {
   await io.write(f, doc);
   console.log(name.padEnd(14), Math.round(before), '→', Math.round(triCount(doc)), (fs.statSync(f).size / 1024 | 0) + 'K');
 }
+
+if (only.length) process.exit(0);
 
 // ---- standees: the things painted on Eeri's layers, cut out one by one ----
 // Each layer is a strip with a ground band; what stands above the band and is

@@ -19,7 +19,7 @@ in a ten-second clip:
    races. This one changes *under* you.
 2. **THE KART IS SOMEBODY.** Twelve machines, each a face and a silhouette:
    you ride in the tipper, in the cherry picker's basket, astride the
-   compressor, sat in a wheelbarrow. Five drivers. Any driver on any machine.
+   compressor, sat in a wheelbarrow. Eight drivers. Any driver on any machine.
 3. **THE TABLE.** Card, felt, paint, tape and string, lit like a miniature
    photograph. It should look like something you could reach into.
 

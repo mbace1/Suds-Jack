@@ -1,5 +1,22 @@
 # Construction Karts — versions
 
+## v6 — 2027-01-01
+
+**Machines that hold together, and Ade.**
+
+- **The wheels turn on their axles.** A wheel used to come with a slice of
+  mudguard on it and turned about the middle of the two, so at speed it swung
+  through the bodywork, and the wheelbarrow went round whole. Every wheel is cut
+  out again along its own tyre. `test/models.mjs` measures each one.
+- **Clean paint.** The light copies had torn seams and streaks of the wrong
+  colour. All twelve are rebuilt as one piece and painted again
+  (`tools/build-machines.py`), with more in them: 7 to 10 thousand triangles.
+- **Ade drives.** So do the box-heads: Hopper, and Brick, Moss and Denim in red,
+  green and blue. Bolt, Hopper and Bucket are the newer, smoother robots from
+  Eeri's game, with arms and legs that bend only at the joint. The Foreman, the
+  plain yellow one, has gone home.
+- Eight riders instead of five draws different rivals, so old ghosts are put away.
+
 ## v5 — 2026-12-30
 
 **Slow machines.**

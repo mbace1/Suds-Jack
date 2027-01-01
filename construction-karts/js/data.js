@@ -5,16 +5,20 @@
 // "how it feels", and nobody should lose a race in the garage.
 export const DRIVERS = [
   { id: 'eeri', name: 'Eeri', weight: 1 },
-  { id: 'workerbot', name: 'Foreman', weight: 3 },
+  { id: 'ade', name: 'Ade', weight: 1 },
   { id: 'boltbot', name: 'Bolt', weight: 2 },
   { id: 'hopper', name: 'Hopper', weight: 2 },
   { id: 'bucket', name: 'Bucket', weight: 3 },
+  // the box-heads: Hopper's crew, each in overalls of their own
+  { id: 'brick', name: 'Brick', weight: 3, as: 'hopper', tint: '#e8452f' },
+  { id: 'moss', name: 'Moss', weight: 1, as: 'hopper', tint: '#4fb848' },
+  { id: 'denim', name: 'Denim', weight: 2, as: 'hopper', tint: '#3f8fe8' },
 ];
 
 // len = metres nose to tail on the road. seat = where the driver sits, in the
 // model's own units. Each has one line that says who it is.
 export const MACHINES = [
-  { id: 'dumptruck', name: 'Tipper', speed: 5, accel: 2, turn: 2, weight: 5, dirt: 4, len: 3.0, seat: [-0.72, 0.98, 0], ds: 1.25 },
+  { id: 'dumptruck', name: 'Tipper', speed: 5, accel: 2, turn: 2, weight: 5, dirt: 4, len: 3.0, seat: [-0.72, 1.16, 0], ds: 1.25 },
   { id: 'forklift', name: 'Forks', speed: 3, accel: 4, turn: 4, weight: 3, dirt: 2, len: 2.7, seat: [-0.33, 0.62, 0], ds: 0.95 },
   { id: 'roller', name: 'Rolla', speed: 4, accel: 2, turn: 3, weight: 5, dirt: 5, len: 2.8, seat: [-0.62, 1.16, 0], ds: 1.05 },
   { id: 'excavator', name: 'Digby', speed: 4, accel: 3, turn: 3, weight: 4, dirt: 5, len: 3.1, seat: [-1.02, 0.86, 0.06], ds: 0.95 },
@@ -24,7 +28,7 @@ export const MACHINES = [
   { id: 'floodlight', name: 'Beamer', speed: 2, accel: 5, turn: 4, weight: 2, dirt: 3, len: 2.3, seat: [-0.38, 0.92, 0], ds: 1.0 },
   { id: 'compressor', name: 'Puff', speed: 3, accel: 4, turn: 5, weight: 2, dirt: 1, len: 2.4, seat: [-0.2, 0.52, 0], ds: 0.52 },
   { id: 'generator', name: 'Genny', speed: 2, accel: 5, turn: 5, weight: 2, dirt: 2, len: 2.1, seat: [0, 0.78, 0], ds: 0.56, wheels: true },
-  { id: 'wheelbarrow', name: 'Barrow', speed: 1, accel: 5, turn: 5, weight: 1, dirt: 4, len: 2.6, seat: [-0.1, 0.3, 0], ds: 0.6, flip: true },
+  { id: 'wheelbarrow', name: 'Barrow', speed: 1, accel: 5, turn: 5, weight: 1, dirt: 4, len: 2.6, seat: [0.02, 0.36, 0], ds: 0.56, flip: true },
   { id: 'rollerbot', name: 'Dozy', speed: 3, accel: 4, turn: 4, weight: 3, dirt: 4, len: 2.2, seat: [-0.02, 0.45, 0], ds: 0.5 },
 ];
 
