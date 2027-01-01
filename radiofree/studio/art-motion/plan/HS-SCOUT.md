@@ -2193,3 +2193,8 @@ Sources: [Yle](https://yle.fi/a/74-20246367), [Google blog](https://blog.google/
 - **The altered plate (Yle, 17 Dec, 74-20262515, READ):** a woman of 74 got parking bills because someone covered one stroke on another car's plate. Settled in her favour. Not ours: nobody in office did much wrong.
 - **Helsinki v. Helsinki, Kela, the ministers' minutes, Lahti (both), Muhos, Hamina:** each searched once more this evening, nothing dated after the last check. **Reactions:** the Greens' Pitko says minister Multala dodges responsibility for the fallen climate plan (sttinfo.fi 72604592, headline only); no answer from the ministry found; no comment counts visible.
 - **Pattern:** the best small stories share one shape: an office's own paper contradicts the office. Permit v. committee, stick v. law, cell v. contract, and now map v. excuse.
+
+## 1 Jan 2027, 07:16 check
+- **Marked Uncertain (Puistola):** the city's decision is at paatokset.hel.fi/fi/asia/hel-2026-007279 (link from Yle's story; the host is blocked from here, so still unread). No outcome of the residents' request found. The school is Puistolan peruskoulu, Koudantie 2, a city building project.
+- **Data centre register (HE 282/2026, Not Yet Listed):** still planned for 1 April 2027; no vote found. The bill itself could not be opened today.
+- **Finnish papers, 31 Dec - 1 Jan:** no new secrecy or office-error story found. The other candidates were last searched yesterday evening, not again this morning.

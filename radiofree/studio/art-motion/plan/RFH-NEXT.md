@@ -2028,3 +2028,8 @@ The 20 Dec morning and evening checks did not run: the session was idle. This en
 - **Little series, new order proposed (awaiting owner):** 1. Helsinki v. Helsinki. 2. **Marked Uncertain** (new, Puistola pipe map). 3. One Memory Stick. The Empty Cell drops to fourth: its ending is still not found.
 - **Marked Uncertain, first look:** one object, an old paper pipe map on a table; a pencil line with a small question mark; a steel pile comes down a few metres away and the paper goes wet from below. Last line: the map said uncertain. No people, no sewage shown.
 - **Be Prepared:** still NOW, no "posted" note, no answer from the owner. Nothing found that makes its facts wrong. **No waiting film found wrong today.**
+
+## 1 Jan 2027, 07:16 check
+- **New top global pitch: Nobody Ticked It.** One object: a paper form with one empty box. A pen comes down, signs, never touches the box; the stack grows by sound, not by showing many forms. Then a new form, dated today, from California, with the same box. Last line: 160 companies. One box. No ticks. Timely all January.
+- **Little series unchanged:** Helsinki v. Helsinki, Marked Uncertain, One Memory Stick. All three are also "one paper" stories, so Nobody Ticked It could open the set.
+- **Be Prepared:** still NOW, no "posted" note, no answer. **No waiting film found wrong.** Any end card or copy that says "this year" about 2026 needs a look before posting from now on.
