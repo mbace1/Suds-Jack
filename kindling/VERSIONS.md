@@ -6,6 +6,14 @@
      it reads each project's VERSIONS.md and nothing else. Keeping the log with
      the SOURCE is what stops the number and the build disagreeing. -->
 
+## v26 — 2027-01-02
+**Concept-look layered pixel camp, transparent overlay UI, and full FI/JA**
+- ported the key-art layered pixel scene full-screen: live fire bands 0–5 tied to care count, spreading firelight, sparks, twinkling stars, parallax, blinks, tap-to-greet hop, fire-paced breathing, and clean empty/other-species/Kindling states
+- replaced the opaque header and 5-tab bar with transparent overlays over the scene: top fire beads, next two unfinished care goals on the main screen, and three translucent drawers (Care, Companion & camp, Road)
+- moved morning hearth signs and arcade keepsakes into subtle scene markers and turned combat into a full-screen translucent overlay
+- trimmed the UI-kit atlas from 308 KB to 20 KB and compressed/cropped the layered scene to 204 KB total; updated offline precache with versioned v26 asset names
+- completed Finnish (FI) and Japanese (JA) translations across Care, Companion & camp, Road, combat, settings, and all 17 preset goals while keeping English canon wording and v1 save compatibility
+
 ## v25 — 2027-01-02
 **Finnish & Japanese, lighter mobile load, morning hearth & arcade keepsakes**
 - full Finnish (FI) and Japanese (JA) UI translation synced with the arcade hub language (`sudsJackHubLang`), plus an in-app language switch
