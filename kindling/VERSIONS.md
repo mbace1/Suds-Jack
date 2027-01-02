@@ -6,6 +6,11 @@
      it reads each project's VERSIONS.md and nothing else. Keeping the log with
      the SOURCE is what stops the number and the build disagreeing. -->
 
+## v31 — 2027-01-02
+
+- Matched the concept video's real-time animation energy across every camp region: 20–30 bright sparks rising from the hearth into the night sky and drifting right, lively fire tongues breaking off and flaring to 1.5× height, visibly pulsing ground firelight and directional left-side rim light, 2–3 px whole-body breathing, visible scarf ripple, wagging tail with a firmly attached flickering tail flame, swaying left and right banners, swaying blurred foreground ferns, and twinkling stars with drifting moonlit cloud wisps.
+- Replaced Ember's procedural smile overlay with hand-drawn, symmetrical, on-model pixel expression frames (art/v31/ember-tender-smile1.webp and ember-tender-smile2.webp) and a clean 1–2 px whole-body lean toward the fire, eliminating the dark box/halo and pixel-sheared eyes. Removed the flat mouth box and heavy upper lids on the other species as well.
+
 ## v30 — 2027-01-02
 
 - Localized the pulsing firelight around the campfire and reduced the broad orange glow across the camp, keeping the cool blue night and the orange rim light on the companions closer to the concept video.
