@@ -1,5 +1,5 @@
-Kindling v26
-canonical source: 4f3ab04 (branch agent/v26-concept-look-overlay-ui, based on agent/v25-languages-lighter-load)
+Kindling v27
+canonical source: 997d8d6 (branch agent/v27-transparent-overlays, based on v26 4f3ab04)
 source status: kept locally at /workspace/kindling-src (not pushed to mbace1/Kindling per owner instruction)
 static hub build: npm run build:hub
-notes: concept-look layered live pixel camp scene (0-5 fire bands, spreading firelight, sparks, stars, parallax, blinks, hop, tap-to-greet, fire-paced breathing), transparent overlay UI with 3 translucent drawers (Care, Companion & camp, Road), full FI/JA translations, 617 KB raw first-load precache
+notes: transparent UI overlays over the live layered camp on every screen, Ember recut to his dark outline with a filled background plate, full FI/JA, 644 KB raw first-load precache
