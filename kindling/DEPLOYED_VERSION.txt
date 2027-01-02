@@ -1,5 +1,5 @@
-Kindling v25
-canonical source: 99e65419655c444aaf34eab79eb5fd9994ed8662 (branch agent/v25-languages-lighter-load, based on mbace1/Kindling@4e1c064ec035f0b723fa4f460b191908f21c99d1)
-source status: this commit is not in mbace1/Kindling yet; kept locally at /workspace/kindling-src
+Kindling v26
+canonical source: 4f3ab04 (branch agent/v26-concept-look-overlay-ui, based on agent/v25-languages-lighter-load)
+source status: kept locally at /workspace/kindling-src (not pushed to mbace1/Kindling per owner instruction)
 static hub build: npm run build:hub
-notes: Finnish & Japanese, lighter mobile load, morning hearth & arcade keepsakes; original English wording restored; art-src restored
+notes: concept-look layered live pixel camp scene (0-5 fire bands, spreading firelight, sparks, stars, parallax, blinks, hop, tap-to-greet, fire-paced breathing), transparent overlay UI with 3 translucent drawers (Care, Companion & camp, Road), full FI/JA translations, 617 KB raw first-load precache
