@@ -85,9 +85,10 @@
     "from": "VERSIONS.md"
   },
   "kindling": {
-    "v": "11",
-    "n": 11000,
-    "from": "VERSIONS.md"
+    "v": "25",
+    "n": 25000,
+    "from": "Finnish & Japanese, lighter mobile load, morning hearth & arcade keepsakes",
+    "d": "2027-01-02T00:25"
   },
   "radiofree": {
     "v": "38",
