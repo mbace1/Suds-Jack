@@ -1,5 +1,5 @@
-Kindling v32
-canonical source: 838fed3575b053cc3f4bd8d419fb0b6efebd4d30 (branch agent/v32-fidelity-polish, based on v31 4f3bf22)
+Kindling v33
+canonical source: 61c6b75029363bcea6a1510b996cc61fb58c01b1 (branch agent/v33-painted-fire-and-perceptibility, based on v32 838fed3)
 source status: kept locally at /workspace/kindling-src (not pushed to mbace1/Kindling per owner instruction)
 static hub build: npm run build:hub
-notes: full key-art contrast, emissive lava cracks, wide on-model Ember smile, integer-pixel breathing, rigidly attached tail flame, organic fire and seamless sky
+notes: painted 8-frame key-art fire loop with 4 overlapping tongue layers, crisp key-art ferns, in-frame banners, wide on-model Ember smile, zero-gap tail flame, restored scene brightness and doubled perceptible motion

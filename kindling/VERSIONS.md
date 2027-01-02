@@ -6,6 +6,14 @@
      it reads each project's VERSIONS.md and nothing else. Keeping the log with
      the SOURCE is what stops the number and the build disagreeing. -->
 
+## v33 — 2027-01-02
+- Restored painted key-art fire using an 8-frame hand-cleaned painted flame loop (v33/fire-sheet.webp), crossfaded across 4 independent vertical tongue layers with vertical squash, integer wobble, alpha-flicker, 1.5x flare-ups, and feathered detaching painted tongues.
+- Restored crisp painted key-art foreground ferns (v33/ferns-left.webp, v33/ferns-right.webp) and key-art scene brightness (v33/camp-clean.webp).
+- Moved the right banner inward so both banners stay fully in frame at 390x844 with clearly readable pendulum sway.
+- Redrew wider on-model Ember smile frames (v33/ember-tender-smile1.webp, smile2.webp) spanning between the eyes with big bright cheek-lifted eyes.
+- Anchored the tail flame directly onto Ember's dark tail tip (tipX=107, tipY=109) with zero gap at rest and at swing extremes.
+- Roughly doubled perceptible motion amplitudes across breathing (-3..+3 px integer rows), scarf ripple, tail wiggle, banner/fern sway, star twinkle, soft left-edge rim-light pulse, and bright glowing sparks.
+
 ## v32 — 2027-01-02
 
 - Restored Ember's full deep key-art contrast by moving ambient firelight behind the companion and added a slow emissive molten glow pulse to Ember's lava cracks.
