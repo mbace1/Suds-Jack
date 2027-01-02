@@ -6,6 +6,16 @@
      it reads each project's VERSIONS.md and nothing else. Keeping the log with
      the SOURCE is what stops the number and the build disagreeing. -->
 
+## v29 — 2027-01-02
+
+- Fixed the horizontal seams across companion bodies. Every species and growth stage now breathes as one complete sprite anchored at its feet, with blinking, hopping and idle motion following the same transform.
+- Replaced the overlapping full-width sway strips with an anchored scarf animation limited to Ember's scarf. The continuous firelight gradient is applied to the complete sprite once per frame.
+- Aligned blinks and visor effects with the actual eyes of every species and stage.
+- Added a real-time, seamlessly looping camp animation inspired by the concept video: flickering fire with detached flames and flare-ups, rising sparks, pulsing firelight and orange rim light, scarf ripples, wagging tails with flickering flames, swaying banners, blurred foreground ferns and softly twinkling stars. The camera remains fixed.
+- Companions now smile with narrowed eyes and lean toward the fire during an idle cycle and after completing a task.
+- Restored the camp scene wrapper and accessibility labels changed in v28.
+- Restored the Kindling source artwork, design documents and tools accidentally removed from the Suds-Jack deployment in v28, and restored the hub's version metadata format.
+
 ## v28 — 2027-01-02
 
 Art Drop 1: full companion growth art at Ember's fidelity, Wet Pixels-style dynamic firelight and anchored sway, plus v27 polish leftovers.

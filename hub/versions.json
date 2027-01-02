@@ -90,10 +90,9 @@
     "d": "2026-07-28T20:59"
   },
   "kindling": {
-    "v": "27",
-    "n": 27000,
-    "from": "VERSIONS.md",
-    "version": 28
+    "v": "29",
+    "n": 29000,
+    "from": "VERSIONS.md"
   },
   "radiofree": {
     "v": "74",
