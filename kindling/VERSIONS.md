@@ -6,6 +6,12 @@
      it reads each project's VERSIONS.md and nothing else. Keeping the log with
      the SOURCE is what stops the number and the build disagreeing. -->
 
+## v27 — 2027-01-02
+**Transparent overlays over the live camp, and Ember recut to his outline**
+- made the UI a transparent overlay on every screen: drawers, settings, the goal editor, journey decisions, combat, homecoming and the Kindling event now float over the animated scene with light fills (about 32–34%), thin outlines and outlined text, with no solid sheets and no heavy backdrop blur
+- recut Ember to a pixel-exact alpha mask along his dark outline, and filled the background plate behind him so the ground, stones and arches stay clean when he hops, breathes or is away
+- kept the v1 save format, English canon wording, full FI/JA, and a first load under 1 MB
+
 ## v26 — 2027-01-02
 **Concept-look layered pixel camp, transparent overlay UI, and full FI/JA**
 - ported the key-art layered pixel scene full-screen: live fire bands 0–5 tied to care count, spreading firelight, sparks, twinkling stars, parallax, blinks, tap-to-greet hop, fire-paced breathing, and clean empty/other-species/Kindling states
