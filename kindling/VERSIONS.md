@@ -6,6 +6,10 @@
      it reads each project's VERSIONS.md and nothing else. Keeping the log with
      the SOURCE is what stops the number and the build disagreeing. -->
 
+## v30 — 2027-01-02
+
+- Localized the pulsing firelight around the campfire and reduced the broad orange glow across the camp, keeping the cool blue night and the orange rim light on the companions closer to the concept video.
+
 ## v29 — 2027-01-02
 
 - Fixed the horizontal seams across companion bodies. Every species and growth stage now breathes as one complete sprite anchored at its feet, with blinking, hopping and idle motion following the same transform.
