@@ -1,0 +1,6 @@
+sphinx.jpg::1920::The Great Sphinx, Pyramids of Gizeh-1839) by David Roberts, RA.jpg
+papyrus.jpg::1920::The judgement of the dead in the presence of Osiris.jpg
+arkku.jpg::1280::Coffin of Nakhtkhnum MET DT528.jpg
+arkku2.jpg::3840::Coffin of Nakhtkhnum MET DP354909.jpg
+silma.jpg::1920::Wedjat eye Amulet MET DP164714.jpg
+purkki.jpg::1920::Canopic jar of Kay MET 11.150.18a1 2 0021.jpg

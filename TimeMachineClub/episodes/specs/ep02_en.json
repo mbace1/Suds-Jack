@@ -1,0 +1,40 @@
+{
+ "id": "ep02_en",
+ "ep": "ep02",
+ "lang": "en",
+ "sentences": [
+  "These footprints were made by kids more than twenty thousand years ago!",
+  "This is White Sands, in New Mexico, USA.",
+  "Today it's white sand, but in the Ice Age this was a muddy lakeshore.",
+  "Mammoths, giant ground sloths and dire wolves walked here.",
+  "And so did people, lots of teenagers and children.",
+  "Some kids even splashed in puddles inside a giant sloth's footprint!",
+  "On another trail, a grown-up carried a toddler for almost a mile.",
+  "Wait, how do we know how old the prints are?",
+  "Scientists dated tiny seeds, pollen and mud from the same layers.",
+  "They all point to about 21 to 23 thousand years.",
+  "A few experts still want more proof, and that's how science works.",
+  "If it's right, people reached North America thousands of years earlier than we thought.",
+  "Next time you jump in a puddle, remember: kids have done it for a very long time."
+ ],
+ "highlight": [
+  "kids",
+  "twenty",
+  "White",
+  "Mammoths,",
+  "sloths",
+  "children.",
+  "puddles",
+  "toddler",
+  "seeds,",
+  "pollen",
+  "mud",
+  "21",
+  "23",
+  "proof,",
+  "earlier",
+  "puddle,"
+ ],
+ "voice": "en-US-JennyNeural",
+ "rate": "+0%"
+}

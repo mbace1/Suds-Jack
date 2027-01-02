@@ -1,0 +1,2 @@
+import sys, glob; from PIL import Image      # sh.py <dir> <out> [columns] [step]
+F=sorted(glob.glob(sys.argv[1]+'/[0-9]*.jpg'))[::int(sys.argv[4]) if len(sys.argv)>4 else 1]; n=int(sys.argv[3]) if len(sys.argv)>3 else 10; im=[Image.open(f).convert('RGB') for f in F]; w,h=im[0].size; r=(len(im)+n-1)//n; W=Image.new('RGB',(w*n,h*r)); [W.paste(a.resize((w,h)),(i%n*w,i//n*h)) for i,a in enumerate(im)]; k=2000/W.width; W=W.resize((2000,int(W.height*k))); W.save(sys.argv[2],quality=88); print(len(im),W.size)

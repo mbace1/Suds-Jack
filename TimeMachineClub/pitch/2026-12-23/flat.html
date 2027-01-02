@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}</style><script type="module">
+// The three flat looks, one frame each: t = 0 word, 1 object, 2 page.   node lib/render.mjs pitch/2026-12-23/flat.html <out> --stills 0,1,2
+import { c, C, INK, WHITE, W, H, word, toko, spark, ground, film, FB, letter, wide } from '../../lib/sana.js';
+import { fillMaster } from '/toko/master.js';
+const GREEN = '#12783a'; for (const w of ['600', '700']) { const f = new FontFace('Poppins', `url(../../lib/poppins-latin-${w}-normal.woff2)`, { weight: w }); document.fonts.add(await f.load()); }
+const img = (s) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = s; }), M = await img('machine.png'), P = await img('abckiria.jpg');
+const disc = (x, y, r, d, f) => { c.fillStyle = d; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); const w = r * 1.18, h = w * FB.h / FB.w; fillMaster(c, x - w / 2, y - h / 2 + r * .02, w, { color: f }); };
+const say = (s, y, col, z = 50) => { c.fillStyle = col; c.font = `600 ${z}px Poppins`; c.textAlign = 'center'; s.split('\n').forEach((l, i) => c.fillText(l, W / 2, y + i * z * 1.36)); };
+film({ dur: 3, draw: (t) => {
+  if (t < .5) {   // SANA. kuume is a word that a doctor made. the two U's are thermometers
+    ground(GREEN); toko(c, W / 2, 640, 560); const Z = 214, y = 1060, s = 'KUUME', x0 = W / 2 - wide(s, Z) / 2; word(c, s, W / 2, y, Z, { col: WHITE });
+    [.42, .80].forEach((k, n) => { const x = x0 + (wide('K', Z) + .085 * Z) + n * (wide('U', Z) + .085 * Z); c.save(); c.beginPath(); c.rect(x - 9, y + Z * (1 - k), .8 * Z, Z * k + 9); c.clip(); letter(c, 'U', x, y, Z, { col: '#ff4b3a' }); c.restore(); }); say('Lääkäri Elias Lönnrot\nkeksi sanan kuume.', 1500, WHITE);
+  } else if (t < 1.5) {   // ESINE. one real thing, cut out, on one colour
+    ground(C.yellow); const w = 1010, h = w * M.height / M.width, x = 40, y = 520; disc(236, 700, 168, GREEN, WHITE); c.drawImage(M, x, y, w, h);
+    word(c, 'SÄHKÖ', W / 2, 250, 178, { col: INK }); say('Tämä kone teki kipinöitä.\nMikä ilmiön nimi olisi suomeksi?', 1690, INK, 46);
+  } else {   // SIVU. the real page. toko is one of its rings
+    ground('#0d1a12'); const w = 1320, k = w / P.width, x = -120, y = 120; c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 60; c.drawImage(P, x, y, w, P.height * k); c.restore();
+    c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#ffcc00'; c.beginPath(); c.roundRect(x + 138 * k, y + 383 * k, 340 * k, 31 * k, 14); c.fill(); c.restore();
+    disc(x + 104 * k, y + 497 * k, 80, GREEN, WHITE); const g = c.createLinearGradient(0, 1330, 0, 1620); g.addColorStop(0, 'rgba(13,26,18,0)'); g.addColorStop(1, 'rgba(13,26,18,1)'); c.fillStyle = g; c.fillRect(0, 1330, W, H); say('Ensimmäinen suomenkielinen\nkirja, 1543. Löydätkö Tokon?', 1690, WHITE); } } });
+</script>

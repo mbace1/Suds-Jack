@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Things</title><style>body{margin:0}</style><script type="module">
+import * as T from '../lib/things.js'; const q = await new FontFace('Inter', 'url(../episodes/00-trailer/fonts/inter-latin-900-normal.woff2)', { weight: '900' }).load(); document.fonts.add(q);
+const st = T.makeStage(700, 700), c = document.createElement('canvas'); c.width = 3500; c.height = 2800; document.body.append(c); const x = c.getContext('2d'), Y = '#FFC400', M = '#3FDEAB', B = '#7FA8FF', P = '#EE76C7', O = '#FF6A2B';
+const cv = (n) => { const a = document.createElement('canvas'); a.width = 128; a.height = 96; const p = a.getContext('2d'); p.fillStyle = '#5fc7ee'; p.fillRect(0, 0, 128, 96); p.fillStyle = '#3fb56b'; p.fillRect(0, 56, 128, 18); p.fillStyle = '#8a5a34'; p.fillRect(0, 72, 128, 24); p.fillStyle = '#ffd23f'; p.fillRect(30, 40, 8, 10); if (n) { p.fillStyle = '#e5203a'; p.fillRect(84, 40, 10, 10); } return a; };
+const S = [];
+{ const d = T.door({ text: [['DEMO', .5], ['FESTIVAL', .5]] }); d.userData.leaf.rotation.y = -0.7; const k = T.demo(); k.position.set(2.2, 0, 1.4); k.rotation.y = -0.4; S.push([[d, k, T.spill(2.4, 3, Y)], { ground: B, eye: [3.2, 1.9, 13], look: [0.5, 2.3, 0] }]); }
+{ const d = T.door({ bulge: true }); d.userData.swell(0.9, 1); S.push([[d], { ground: B, eye: [5, 2.4, 11], look: [0, 2.3, 0] }]); }
+{ const d = T.door({ heavy: true, leaf: '#9aa0a6', w: 3.2 }); S.push([[d], { ground: Y, eye: [3, 2.2, 13], look: [0, 2.3, 0] }]); }
+{ const k = T.demo({ hat: true, bag: false }); S.push([[k], { ground: P, eye: [1.4, 1.2, 6], look: [0, 1.0, 0] }]); }
+{ const r = T.reader(); r.position.y = 1.8; r.userData.put('136', '#d3122b'); S.push([[r], { ground: Y, eye: [2, 2.6, 11], look: [0, 1.8, 0], back: -0.35 }]); }
+{ const b = T.badge(); b.userData.rest.position.set(0.2, -0.7, 0); b.userData.rest.rotation.z = -0.3; b.userData.cut.position.z = 0.5; b.position.y = 2; S.push([[b], { ground: Y, eye: [0.8, 2.4, 11], look: [0, 1.8, 0], back: -1.4 }]); }
+{ const k = T.key({ tag: '7 / 20' }); k.position.y = 1.8; k.rotation.y = -0.3; S.push([[k], { ground: M, eye: [0, 2, 9], look: [0, 1.5, 0], back: -2 }]); }
+{ const l = T.lightbox([['APPLAUSE', '#fff', '#d3122b'], ['RUN!', '#d3122b', '#fff']]); l.position.y = 1.8; S.push([[l], { ground: B, eye: [2.4, 1, 12], look: [0, 2.1, 0], back: -3 }]); }
+{ const k = T.cake(cv(0), cv(1)); k.userData.gap(0.16); k.userData.patch(true); k.userData.S[5].s.position.z = 1.4; S.push([[k], { ground: B, eye: [-6, 4.6, 17], look: [0, 1.1, 0] }]); }
+{ const b = T.blender(); S.push([[b], { ground: Y, eye: [2, 3.4, 14], look: [0.2, 2.6, 0] }]); }
+{ const t = T.tape(); t.userData.out(20); const f = T.flag([['THE HOPE', .7]], P); f.position.set(t.userData.x(20), 0.4, 0); S.push([[t, f], { ground: Y, eye: [1, 2.6, 17], look: [2.6, 1, 0] }]); }
+{ const l = T.lamp(); l.userData.on(true); S.push([[l], { ground: B, eye: [1, 3, 14], look: [0, 2.3, 0] }]); }
+{ const l = T.till(); l.userData.pop(1); l.userData.drawer(1); const m = T.moth(); m.position.set(1.9, 3.0, 3.2); m.scale.setScalar(0.7); m.rotation.set(-0.4, 0.3, 0.5); m.userData.flap(0.5); S.push([[l, m], { ground: M, eye: [5, 5, 15], look: [0, 2.2, 0.6] }]); }
+{ const l = T.chair(); l.userData.turn(0.6); S.push([[l], { ground: M, eye: [2, 3.4, 14], look: [0, 2.3, 0] }]); }
+{ const a = T.storey(), b = T.storey({ gate: false }), k = T.bucket(); b.position.y = 2.2; b.scale.set(0.8, 1, 0.8); k.scale.set(0.8, 1, 0.8); k.position.set(0.2, 5, 0); k.rotation.z = -0.2; S.push([[a, b, k], { ground: P, eye: [2, 3.6, 18], look: [0, 3.4, 0] }]); }
+{ const n = T.sandNumber('100,000'); S.push([[n], { ground: B, eye: [-5, 2.6, 21], look: [0, 1.2, 0] }]); }
+{ const h = T.heap(), d = T.drop(); d.position.set(0, 3.2, 0); S.push([[h, d], { ground: B, eye: [1, 2.2, 13], look: [0, 1.8, 0] }]); }
+{ const k = T.carton([B, [['WATER', .3]]], [Y, [['DOES NOT', .14], ['MOVE SAND', .14]]]); k.rotation.y = -0.7; S.push([[k], { ground: Y, eye: [0, 2.6, 13], look: [0, 1.8, 0] }]); }
+{ const k = T.page(); k.position.y = 2.4; k.rotation.set(-0.1, 0.3, 0.05); S.push([[k], { ground: P, eye: [0, 2.6, 13], look: [0, 2.2, 0] }]); }
+{ const k = T.boat(); k.rotation.y = -0.4; S.push([[k], { ground: M, eye: [1, 2.4, 13], look: [0, 1.1, 0] }]); }
+S.forEach(([o, p], i) => { const X = i % 5 * 700, Yy = Math.floor(i / 5) * 700; x.drawImage(st.shoot(o, p), X, Yy); }); window.ready = true;</script>

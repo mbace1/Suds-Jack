@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Tietokone (style frame)</title><style>body{margin:0}</style><script type="module">
+// TIETOKONE, 1959: the two O's are the reels, and the tape runs between them
+import { c, C, INK, WHITE, W, wide, word, toko, ground, film } from '../../lib/sana.js';
+film({ dur: 1, draw: () => { ground(C.orange); toko(c, 540, 560, 540); const Z = 250, R = 0.47 * Z, G = 0.085 * Z, y1 = 990, y2 = 1345, reel = (cx, cy, a) => { c.fillStyle = INK; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fill(); c.fillStyle = C.orange; for (let i = 0; i < 3; i++) { const q = a + i * 2.0944; c.beginPath(); c.arc(cx + Math.cos(q) * R * 0.52, cy + Math.sin(q) * R * 0.52, R * 0.30, 0, 7); c.fill(); } c.beginPath(); c.arc(cx, cy, R * 0.10, 0, 7); c.fill(); };
+  const row = (p, q, y, a) => { const wp = wide(p, Z), wq = q ? wide(q, Z) + G : 0, x = W / 2 - (wp + G + 2 * R + wq) / 2; word(c, p, x + wp / 2, y, Z); reel(x + wp + G + R, y + Z / 2, a); if (q) word(c, q, x + wp + 2 * G + 2 * R + wide(q, Z) / 2, y, Z); }; row('TIET', '', y1, 0.4); row('K', 'NE', y2, 1.3); } });
+</script>

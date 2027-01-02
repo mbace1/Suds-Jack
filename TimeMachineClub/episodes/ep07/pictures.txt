@@ -1,0 +1,5 @@
+pharos.jpg::1280::Lighthouse - Thiersch.png
+aeoP.jpg::960::Aeolipile (from Pneumatica).jpg
+tempel.jpg::960::Heron - automatische Tempeltür.png
+newcomen.jpg::960::Newcomen Figuier.jpg
+turner.jpg::1280::Turner - Rain, Steam and Speed - National Gallery file.jpg

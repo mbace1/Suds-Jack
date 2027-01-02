@@ -1,0 +1,10 @@
+[ { "id": "open", "who": "host", "say": "Four numbers explain December in games. One ninety-nine. Twenty-five. Zero. And, a hundred thousand." , "gap": 0.25},
+  { "id": "price", "who": "host", "say": "A hundred and ninety-nine dollars is what a Playdate costs now. You know, the tiny yellow one, with the crank. It was two twenty-nine! When did you last see a console get cheaper?", "gap": 0.2 },
+  { "id": "price2", "who": "host", "say": "Two things made that happen. Their friends at Teenage Engineering build it now. And you get fewer games in the box: eight, not twenty-four. Still, they once hoped to sell twenty thousand of these. They're at ninety-five.", "gap": 0.45 },
+  { "id": "studio", "who": "host", "say": "Twenty-five is how many people were left at the studio of PUBG's creator, when it went bankrupt. Their survival game just didn't sell.", "gap": 0.3 },
+  { "id": "studio2", "who": "host", "say": "But before the lights went out, they did something kind. They made that game free, and they left the files open, so players can keep building it.", "gap": 0.5 },
+  { "id": "engine", "who": "host", "say": "Zero is what GameMaker will charge you to sell a game, starting January first. That's the tool behind UFO fifty. It's for the new version, and not for consoles, but still. Zero!", "gap": 0.3 },
+  { "id": "engine2", "who": "host", "say": "And, in the very same month, they laid people off. How many? They haven't said.", "gap": 0.5 },
+  { "id": "beach", "who": "host", "say": "And a hundred thousand is how many people bought a sandcastle. One developer. One beach. And a tide that wrecks everything you build.", "gap": 0.25 },
+  { "id": "beach2", "who": "host", "say": "Fifty thousand in two days. A hundred thousand in one week. And the developer's reaction? Quote: just so grateful.", "gap": 0.5 },
+  { "id": "close", "who": "host", "say": "So. Which number do you want the whole story on?", "gap": 0.6 } ]

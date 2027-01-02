@@ -1,0 +1,89 @@
+{
+ "episode": "mummies-excerpt",
+ "lang": "fi",
+ "channel": "Aikakoneklubi",
+ "handle": "@Aikakoneklubi",
+ "fps": 60,
+ "size": [
+  1080,
+  1920
+ ],
+ "voice": {
+  "mode": "tts",
+  "engine": "edge-tts",
+  "voice": "fi-FI-NooraNeural",
+  "rate": "-6%",
+  "pitch": "+0Hz",
+  "recording": null,
+  "sentences": [
+   "Muinaiset egyptiläiset tekivät muumioita ja kuivattivat niitä suolassa neljäkymmentä päivää.",
+   "Miksi? He uskoivat, että ihmiset tarvitsevat kehoaan tuonpuoleisessa.",
+   "Siksi muumiot haluttiin säilyttää.",
+   "Muumion osat laitettiin erityisiin purkkeihin, kuten tähän."
+  ],
+  "label": "PLACEHOLDER adult TTS, internal-only; swap in the narrator WAV via mode=recording"
+ },
+ "highlight": [
+  "suolassa",
+  "neljäkymmentä",
+  "tuonpuoleisessa.",
+  "säilyttää.",
+  "purkkeihin,"
+ ],
+ "shots": [
+  {
+   "type": "video",
+   "from_sentence": 0,
+   "bg": "media/pyramid_establishing.mp4",
+   "counter": true,
+   "credit": "Gizan pyramidit · video: Pexels",
+   "sfx_in": null
+  },
+  {
+   "type": "stage",
+   "from_sentence": 1,
+   "bg": "art/547713.jpg",
+   "host": {
+    "pose": "curious",
+    "expr": "curious",
+    "side": "right",
+    "from": 0.15,
+    "to": 1.7
+   },
+   "transition": "paper_wipe",
+   "sfx_in": "whoosh"
+  },
+  {
+   "type": "parallax",
+   "from_sentence": 2,
+   "bg": "art/544547.jpg",
+   "mid": "layers/coffin_cut.png",
+   "sfx_in": null
+  },
+  {
+   "type": "prop3d",
+   "from_sentence": 3,
+   "glb": "media/canopic.glb",
+   "credit": "Oikea esine: Cleveland Museum of Art, CC0",
+   "host": {
+    "pose": "point",
+    "expr": "happy",
+    "side": "left",
+    "from": 1.5,
+    "to": 3.4
+   },
+   "transition": "curtain",
+   "sfx_in": "paper"
+  }
+ ],
+ "end_card": {
+  "line": "Aikakoneklubi",
+  "sub": "Uusi minihistoria joka viikko",
+  "secs": 3.4,
+  "sfx_in": "pop"
+ },
+ "source": "Lähde: Smithsonian, si.edu/spotlight/ancient-egypt/mummies",
+ "music_credit": "Music: original, played on VSCO 2 CE instruments (CC0)",
+ "host_carrier": "blue",
+ "era": "egypt"
+}

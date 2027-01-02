@@ -1,0 +1,71 @@
+{
+ "id": "ep11_fi",
+ "ep": "ep11",
+ "lang": "fi",
+ "mode": "recording",
+ "gap": 0.4,
+ "lead": 0.9,
+ "sentences": [
+  "Mitä pakkaisit reppuun, jos lähtisit vuorille yli viisituhatta vuotta sitten?",
+  "Vuonna 1991 kaksi retkeilijää löysi Alpeilta jäätyneen miehen.",
+  "Hän sai nimen Ötzi. Ja hänen tavaransa olivat yhä tallessa!",
+  "Kuparikirves. Se oli aikansa huippulaite.",
+  "Kaksi tuohirasiaa. Toisessa hän luultavasti kantoi hiillosta, siis tulta mukana!",
+  "Kengät, joissa oli heinää. Se piti varpaat lämpiminä.",
+  "Neljätoista nuolta, mutta vain kaksi niistä oli valmiita. Hommat jäivät kesken!",
+  "Ja kaksi palaa kääpää, ehkä lääkkeeksi.",
+  "Entä reppu? Siitä löytyi puukehys. Jotkut tutkijat sanovat, että se olikin lumikenkä!",
+  "Kirves, tuli, lämpimät kengät ja lääkkeet. Mitä sinun repussasi on tänään?"
+ ],
+ "highlight": [
+  "reppuun,",
+  "viisituhatta",
+  "1991",
+  "jäätyneen",
+  "Ötzi.",
+  "tallessa!",
+  "Kuparikirves.",
+  "tuohirasiaa.",
+  "hiillosta,",
+  "heinää.",
+  "lämpiminä.",
+  "Neljätoista",
+  "kaksi",
+  "kesken!",
+  "kääpää,",
+  "reppu?",
+  "puukehys.",
+  "lumikenkä!",
+  "repussasi",
+  "tänään?"
+ ],
+ "voice": "supertonic-3 F1 (guide voice, never published)",
+ "rate": "0%",
+ "pace": [
+  1.05,
+  1.08,
+  1.08,
+  1.05,
+  1.08,
+  1.08,
+  1.1,
+  1.02,
+  1.08,
+  1.05
+ ],
+ "say": {
+  "1991": "tuhatyhdeksänsataayhdeksänkymmentäyksi"
+ },
+ "seed": [
+  0,
+  201,
+  202,
+  3,
+  304,
+  5,
+  6,
+  107,
+  108,
+  9
+ ]
+}

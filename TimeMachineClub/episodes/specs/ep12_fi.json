@@ -1,0 +1,73 @@
+{
+ "id": "ep12_fi",
+ "ep": "ep12",
+ "lang": "fi",
+ "mode": "recording",
+ "gap": 0.4,
+ "lead": 0.9,
+ "sentences": [
+  "Ennen vanhaan herätyskello saattoi olla ihminen!",
+  "Englannin tehdaskaupungeissa se oli ihan oikea ammatti: herättäjä!",
+  "Herättäjä kulki aamuyöllä talolta talolle pitkän kepin kanssa.",
+  "Kop, kop, kop! Hän naputti ikkunaan, kunnes nukkuja heräsi.",
+  "Palkka oli muutama kolikko viikossa.",
+  "Lontoossa Mary Smith puhalsi ikkunoihin kuivattuja herneitä. Putkella!",
+  "Mutta kuka herätti herättäjän?",
+  "Moni heistä valvoi koko yön ja meni nukkumaan vasta aamulla!",
+  "Joissain kaupungeissa herättäjiä oli vielä 1970-luvulla.",
+  "Entä sinä? Kuka sinut herättää?"
+ ],
+ "highlight": [
+  "herätyskello",
+  "ihminen!",
+  "ammatti:",
+  "herättäjä!",
+  "aamuyöllä",
+  "kepin",
+  "Kop,",
+  "kop,",
+  "kop!",
+  "heräsi.",
+  "kolikko",
+  "Mary",
+  "Smith",
+  "herneitä.",
+  "Putkella!",
+  "herätti",
+  "herättäjän?",
+  "valvoi",
+  "aamulla!",
+  "1970-luvulla.",
+  "Kuka",
+  "sinut"
+ ],
+ "voice": "supertonic-3 F1 (guide voice, never published)",
+ "rate": "0%",
+ "say": {
+  "1970-luvulla": "seitsemänkymmentäluvulla"
+ },
+ "pace": [
+  1.12,
+  1.1,
+  1.06,
+  1.1,
+  1.12,
+  1.1,
+  1.0,
+  1.1,
+  1.1,
+  1.02
+ ],
+ "seed": [
+  200,
+  501,
+  2,
+  103,
+  104,
+  5,
+  6,
+  7,
+  108,
+  9
+ ]
+}

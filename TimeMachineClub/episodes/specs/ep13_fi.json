@@ -1,0 +1,69 @@
+{
+ "id": "ep13_fi",
+ "ep": "ep13",
+ "lang": "fi",
+ "mode": "recording",
+ "gap": 0.4,
+ "lead": 0.9,
+ "sentences": [
+  "Tämän otuksen piirsi lapsi. Noin 750 vuotta sitten!",
+  "Hänen nimensä oli Onfim, ja hän oli ehkä kuusi- tai seitsemänvuotias.",
+  "Onfim asui Novgorodissa ja opetteli kirjoittamaan. Paperin sijaan hän käytti tuohta, koivun kuorta.",
+  "Kirjaimet hän raapusti terävällä puikolla.",
+  "Mutta kesken läksyjen hän alkoi piirtää!",
+  "Hän piirsi ihmisiä ja hevosia.",
+  "Ja villipedon! Viereen hän kirjoitti: ”Olen villipeto!”",
+  "Samaan tuoheen hän kirjoitti terveiset kaverille: Onfimilta Danilolle!",
+  "Tuohet hautautuivat märkään maahan. Siellä ne säilyivät satoja vuosia.",
+  "Säästä omat piirroksesi! Kuka niitä katsoo satojen vuosien päästä?"
+ ],
+ "highlight": [
+  "lapsi.",
+  "750",
+  "Onfim,",
+  "kuusi-",
+  "seitsemänvuotias.",
+  "kirjoittamaan.",
+  "tuohta,",
+  "puikolla.",
+  "piirtää!",
+  "ihmisiä",
+  "hevosia.",
+  "villipedon!",
+  "villipeto!”",
+  "terveiset",
+  "Danilolle!",
+  "maahan.",
+  "säilyivät",
+  "piirroksesi!"
+ ],
+ "voice": "supertonic-3 F1 (guide voice, never published)",
+ "rate": "0%",
+ "say": {
+  "750 vuotta": "seitsemänsataaviisikymmentä vuotta"
+ },
+ "pace": [
+  1.05,
+  1.1,
+  1.12,
+  1.08,
+  1.08,
+  1.05,
+  1.0,
+  1.1,
+  1.06,
+  1.05
+ ],
+ "seed": [
+  0,
+  1,
+  502,
+  3,
+  404,
+  105,
+  306,
+  307,
+  8,
+  409
+ ]
+}
