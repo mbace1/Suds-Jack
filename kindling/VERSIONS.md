@@ -6,6 +6,93 @@
      it reads each project's VERSIONS.md and nothing else. Keeping the log with
      the SOURCE is what stops the number and the build disagreeing. -->
 
+## v25 — 2027-01-02
+**Finnish & Japanese, lighter mobile load, morning hearth & arcade keepsakes**
+- full Finnish (FI) and Japanese (JA) UI translation synced with the arcade hub language (`sudsJackHubLang`), plus an in-app language switch
+- mobile load trimmed sharply: unused source art removed, UI atlas converted to WebP, companion/fire sheets optimized, secondary tabs lazy-loaded, and service worker precaches only the core shell
+- gentle daily-return feature ("Morning at the fire"): remembers recent mornings and shows a quiet new hearth detail each day without adding any penalty for missed days
+- arcade link ("Embers from the arcade"): other Suds-Jack games played on this device appear as small keepsakes beside the fire via shared `localStorage` score keys
+- canonical two-missed-days Kindling rule unchanged
+
+## v24 — 2026-09-10
+**World beyond the Old Gate**
+- opening the Gate unlocks Pale Reach immediately; Hollow Spire waits past that road
+- both beyond-gate regions ship Journey cards, region memory, encounter archetypes, and named rival keepers (Silver Fenward · Unlit Spireward)
+- clear travel beat: Approach Gate → ProgressionCelebration into Pale Reach → Walk the new world (interim plates)
+- PRODUCT_PLAN: epic A shipped; C→B→A complete
+- CANONICAL invariants unchanged (no wellness on loss; Kindle never clears world progress)
+
+## v23 — 2026-09-10
+**Living lineage — family on the road**
+- egg hatch names a child with parent links and visible inherited ash traits (combat + Journey flavor); child becomes the active companion
+- Keep Lineage is a firelit family tree (living pack, warming egg, Kindled names) — not a flat grayscale dump
+- optional Walk with elder: when an elder is in the pack, Journey rests warm and ambushes soften (never wellness)
+- combine fingertip + parents remain; egg warmth only gathers; Kindle still keeps the name without scolding
+- PRODUCT_PLAN: epic B done; A (world beyond Gate) next
+
+## v22 — 2026-09-10
+**Named keepers — multi-phase rival duels on every road**
+- one telegraphed keeper per major region (Birch Ruins, Drowned Courtyard, Bell Keep, Ashwood, Old Gate)
+- multi-phase duels reuse Nerve + charge/feint + Bond skills; unique pressure skill check softens later phases
+- defeat still means walk home — never touches wellness/care; no scolding copy
+- Journey/Walk surfaces rival status (looming / challenged / bested) beside region memory
+- PRODUCT_PLAN notes next epics: B living lineage, then A world beyond Gate
+
+## v21 — 2026-09-10
+**Deeper road memory, Old Gate opens a next world**
+- per-region history keeps short durable beats (finds, rests, shortcuts, fight outcomes) on Journey cards and Walk — soft place-memory, never a streak counter
+- missed care never erases or cools region memory (accumulates only; Kindle still does not touch world progress)
+- Old Gate is a real approach beat after all four roads are known: interim copy + UI + gate logic; dedicated plate not required to ship
+- opened gate celebrates through ProgressionCelebration — the world is the reward
+
+## v20 — 2026-09-10
+**Egg afterglow, road memory, camp that matters on the path**
+- combine settle shows parents remaining; Keep/Pack share an egg warmth panel so accumulation is obvious (warmth only gathers; missed days never cool)
+- Bond stage and combine afterglow celebrate through ProgressionCelebration alongside the existing game-feel bloom
+- region echoes persist per road after fights (dismissible banner still clears); Journey cards surface the last echo
+- built camp pieces appear as "Camp on the road" so Waymarker / Lens / Moss Bed / Story Stone / Ember Bowl read as consequential on Walk
+- cheap combat coach: clearer Winding → Charging line; defeat still never touches wellness
+
+## v19 — 2026-09-08
+**Charge is a real two-turn wind-up**
+- charge telegraphs on one exchange (soft poke window, no heavy yet), then lands or is interrupted on the next
+- Strike still cuts the release short; Stone Patience still punishes the interrupt — never touches wellness
+- Journey intent copy labels Winding vs Charging so the duel reads across turns
+- PRODUCT_PLAN Phase 1–2 “blocked on R1” framing refreshed to match shipped Sep combat/combine work
+
+## v18 — 2026-09-08
+**Encounters feel like a short duel, not only labeled RPS**
+- Nerve commitment: Skill spends Nerve, Guard restores it, spent Skill still lands thin — never touches wellness
+- region archetypes add charge telegraphs and feints that reward reading (Strike interrupts wind-ups and catches feints)
+- Bond/stage unlocks companion skills that meaningfully change the exchange (Hearth Focus, Spore Breath, Cinder Step, Toll Guard, …)
+- victory and defeat leave a soft road echo and journal line for Journey — no scolding, no care progress loss
+- `combat-balance.mjs` growth table realigned to runtime `companion-combat.ts`
+
+## v17 — 2026-09-08
+**Fights read clearer, and combining becomes a fingertip beat**
+- combat now names each Strike / Guard / Skill, telegraphs the enemy move, and explains the counter in the same breath
+- Bond-hardened companions enter the path with their grown Vitality and live stats, so combat growth actually changes the fight
+- two tender-or-older companions combine by reaching fingertip to fingertip; fusion energy settles as an egg and neither parent is consumed
+- Keep, Pack and Lineage copy treat combat and combine as one firelit game; warmth still only gathers
+
+## v13 — 2026-09-02
+**The road finally has its own visual identity**
+- Drowned Courtyard, Bell Keep and Ashwood now use dedicated character-free environment plates instead of cropped shared art
+- the shell, Journey cards, combat panels and progression panels share one darker firelit presentation language
+- combat has stronger intent/counter emphasis, damage pop feedback, animated hit/victory states and a clearer latest-exchange readout
+- Journey choices now visibly alter the scene: investigate reveals a glint, rest warms the road, and shortcuts add motion streaks
+- companion animation now includes species-weighted movement plus hit and victory modes
+- Bond growth immediately announces a new stage and the Keep screen shows the exact next combat-stat gains
+
+## v12 — 2026-09-02
+**Journeys read cleaner and the whole care list counts**
+- Today now tracks every editable care task separately from the five-step Fire target, so the sixth task visibly counts and still rewards Flames/Bond
+- Birch Ruins uses a clean environment-only plate and the runtime companion walks there like every other region
+- temporary shared Journey art is cropped away from its baked character while dedicated region plates are rebuilt
+- Journey progress no longer jumps backward when a decision adds travel time
+- region investigation rewards are keyed by explicit find type instead of fragile array positions
+- combat buttons now visibly identify the counter to the enemy's current intent
+
 ## v11 — 2026-09-01
 **Companions start becoming a real system**
 - mid-Journey choices now have region-specific time, reward and ambush consequences
