@@ -6,6 +6,13 @@
      it reads each project's VERSIONS.md and nothing else. Keeping the log with
      the SOURCE is what stops the number and the build disagreeing. -->
 
+## v32 — 2027-01-02
+
+- Restored Ember's full deep key-art contrast by moving ambient firelight behind the companion and added a slow emissive molten glow pulse to Ember's lava cracks.
+- Replaced Ember's smile with wider, higher-contrast hand-drawn expression frames (art/v32/ember-tender-smile1.webp and ember-tender-smile2.webp) with clearly squinted happy eyes, readable at 390x844 phone size.
+- Replaced non-integer breathing scale-stretch with exact 1:1 integer-pixel chest-row breathing with clean overlap, eliminating stretched pixels while remaining seam-free.
+- Rigidly anchored the tail flame to the dark tail tip pixel inside the same tail transform, upgraded fire to multi-layered organic turbulence with 9 detaching fading tongues, added organic noise-driven ground light and left-side rim light, smoothed spark and star fades with mostly 1px glowing cores, added wind-gust variation to banners, ferns and the independent scarf tail ripple, and removed the sky clip seam.
+
 ## v31 — 2027-01-02
 
 - Matched the concept video's real-time animation energy across every camp region: 20–30 bright sparks rising from the hearth into the night sky and drifting right, lively fire tongues breaking off and flaring to 1.5× height, visibly pulsing ground firelight and directional left-side rim light, 2–3 px whole-body breathing, visible scarf ripple, wagging tail with a firmly attached flickering tail flame, swaying left and right banners, swaying blurred foreground ferns, and twinkling stars with drifting moonlit cloud wisps.
