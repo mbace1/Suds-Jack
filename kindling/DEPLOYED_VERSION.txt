@@ -1,4 +1,5 @@
 Kindling v25
-canonical source: mbace1/Kindling@4e1c064ec035f0b723fa4f460b191908f21c99d1 (+ v25 FI/JA, mobile art/lazy-load, morning hearth & arcade keepsakes)
+canonical source: 99e65419655c444aaf34eab79eb5fd9994ed8662 (branch agent/v25-languages-lighter-load, based on mbace1/Kindling@4e1c064ec035f0b723fa4f460b191908f21c99d1)
+source status: this commit is not in mbace1/Kindling yet; kept locally at /workspace/kindling-src
 static hub build: npm run build:hub
-notes: Finnish & Japanese, lighter mobile load, morning hearth & arcade keepsakes
+notes: Finnish & Japanese, lighter mobile load, morning hearth & arcade keepsakes; original English wording restored; art-src restored
