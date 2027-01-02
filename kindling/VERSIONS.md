@@ -9,7 +9,7 @@
 ## v25 — 2027-01-02
 **Finnish & Japanese, lighter mobile load, morning hearth & arcade keepsakes**
 - full Finnish (FI) and Japanese (JA) UI translation synced with the arcade hub language (`sudsJackHubLang`), plus an in-app language switch
-- mobile load trimmed sharply: unused source art removed, UI atlas converted to WebP, companion/fire sheets optimized, secondary tabs lazy-loaded, and service worker precaches only the core shell
+- mobile load trimmed sharply: the hub build leaves out runtime art no screen loads (kept in this repo), UI atlas converted to WebP, companion/fire sheets optimized, secondary tabs lazy-loaded, and service worker precaches only the core shell
 - gentle daily-return feature ("Morning at the fire"): remembers recent mornings and shows a quiet new hearth detail each day without adding any penalty for missed days
 - arcade link ("Embers from the arcade"): other Suds-Jack games played on this device appear as small keepsakes beside the fire via shared `localStorage` score keys
 - canonical two-missed-days Kindling rule unchanged
