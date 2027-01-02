@@ -1,5 +1,5 @@
-Kindling v31
-canonical source: 4f3bf223892c0ee2d7eac4ba7dede07e71e40bc6 (branch agent/v31-concept-animations, based on v30 f949d2c)
+Kindling v32
+canonical source: 838fed3575b053cc3f4bd8d419fb0b6efebd4d30 (branch agent/v32-fidelity-polish, based on v31 4f3bf22)
 source status: kept locally at /workspace/kindling-src (not pushed to mbace1/Kindling per owner instruction)
 static hub build: npm run build:hub
-notes: concept-matched camp animations across all regions, hand-drawn on-model Ember smile frames, attached tail flame, and seamless breathing
+notes: full key-art contrast, emissive lava cracks, wide on-model Ember smile, integer-pixel breathing, rigidly attached tail flame, organic fire and seamless sky
