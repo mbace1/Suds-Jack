@@ -734,7 +734,7 @@ export const GAMES = [
       tagline: 'Merkitse pienet asiat, jotka teit, ja ne pitävät tulen palamassa. Ei pisteitä, eikä mitään viedä pois.',
       lineage: 'Finch, mutta yhdessä huoneessa',
       controls: 'napauta listaa · hengitä tulen tahdissa · lähetä se ulos',
-      note: 'v27: läpinäkyvät käyttöliittymäkerrokset elävän nuotiomaiseman päällä ja Emberin rajaus hänen tummaa ääriviivaansa myöten.',
+      note: 'v28: läpinäkyvät käyttöliittymäkerrokset elävän nuotiomaiseman päällä ja Emberin rajaus hänen tummaa ääriviivaansa myöten.',
     },
     ja: {
       tagline: 'やった小さなことに印をつけると、火が燃え続ける。点数はなく、失うものもない。',
