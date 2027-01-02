@@ -1,1 +1,5 @@
-28
+Kindling v29
+canonical source: 4651557742c8b45672b6660c4b13bd390c5eec51 (branch agent/v29-seamless-breathe, based on v28 41e4cbc)
+source status: kept locally at /workspace/kindling-src (not pushed to mbace1/Kindling per owner instruction)
+static hub build: npm run build:hub
+notes: seamless whole-sprite companion breathing for every species and stage; real-time concept-inspired camp animations; restored Kindling source artwork, documents and tools
