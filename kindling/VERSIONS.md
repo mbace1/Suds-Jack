@@ -6,6 +6,14 @@
      it reads each project's VERSIONS.md and nothing else. Keeping the log with
      the SOURCE is what stops the number and the build disagreeing. -->
 
+## v28 — 2027-01-02
+
+Art Drop 1: full companion growth art at Ember's fidelity, Wet Pixels-style dynamic firelight and anchored sway, plus v27 polish leftovers.
+
+- **Companions & growth stages**: Generated and pixel-cut all four species (`ember`, `mossling`, `ashling`, `mossknight`) across all six forms (`egg`, `spark`, `wisp`, `tender`, `keeper`, `elder`, 24 RGBA WebPs in `public/art/v28/`, 123 KB total, lazy-loaded outside the core precache). New companions start as hatchlings (`spark`). Rigged on canvas for split-body breathe, species-accurate blink/visor pulse, hop, and idle without video. Wired the same pixel key art into the Companion drawer portrait (fixing the dim SVG portrait), eggs, lineage, road, and combat.
+- **Wet Pixels-style lighting & sway**: Dynamic firelight scaling from 0/5 to 5/5 on both the camp plate and the companion (`source-atop` directional left-side rim-light), subtle wet-stone reflections on the damp hearth cobblestones, and anchored pixel-strip sway for the hanging ruin banners, foreground ferns, and companion scarves/canopies (respecting `prefers-reduced-motion`).
+- **v27 leftovers**: Blended the inpainted wall behind Ember seamlessly into the surrounding masonry and firelight; lifted small labels, `·` separators, and solid orange buttons to WCAG AA over the live art; raised the journey decision screen's see-through transparency to ~86% area-weighted over the live camp and road art.
+
 ## v27 — 2027-01-02
 **Transparent overlays over the live camp, and Ember recut to his outline**
 - made the UI a transparent overlay on every screen: drawers, settings, the goal editor, journey decisions, combat, homecoming and the Kindling event now float over the animated scene with light fills (about 32–34%), thin outlines and outlined text, with no solid sheets and no heavy backdrop blur

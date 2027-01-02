@@ -92,7 +92,8 @@
   "kindling": {
     "v": "27",
     "n": 27000,
-    "from": "VERSIONS.md"
+    "from": "VERSIONS.md",
+    "version": 28
   },
   "radiofree": {
     "v": "74",
