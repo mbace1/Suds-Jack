@@ -1,5 +1,5 @@
-Kindling v30
-canonical source: f949d2cddba1601bfbd4f36fd98ba0fb671bf91a (branch agent/v30-cool-firelight, based on v29 4651557)
+Kindling v31
+canonical source: 4f3bf223892c0ee2d7eac4ba7dede07e71e40bc6 (branch agent/v31-concept-animations, based on v30 f949d2c)
 source status: kept locally at /workspace/kindling-src (not pushed to mbace1/Kindling per owner instruction)
 static hub build: npm run build:hub
-notes: localized firelight and cooler night ambient matching the concept video; seamless whole-sprite companion breathing
+notes: concept-matched camp animations across all regions, hand-drawn on-model Ember smile frames, attached tail flame, and seamless breathing
