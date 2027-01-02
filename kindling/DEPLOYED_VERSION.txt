@@ -1,4 +1,4 @@
-Kindling v24
-canonical source: mbace1/Kindling@4e1c064ec035f0b723fa4f460b191908f21c99d1
+Kindling v25
+canonical source: mbace1/Kindling@4e1c064ec035f0b723fa4f460b191908f21c99d1 (+ v25 FI/JA, mobile art/lazy-load, morning hearth & arcade keepsakes)
 static hub build: npm run build:hub
-notes: World beyond Old Gate — Pale Reach + Hollow Spire
+notes: Finnish & Japanese, lighter mobile load, morning hearth & arcade keepsakes
